@@ -2495,6 +2495,31 @@ int MapClass::Zone_Span(CellZoneStruct * data, int zone, int & skip)
 }
 
 
+// FUNCTION: GAMEMD 0x0056D100
+bool MapClass::Is_Same_Cell_Zone(Cell const & from, Cell const & to, MZoneType mzone, bool from_bridge, bool to_bridge, bool leavemap)
+{
+	if (mzone == MZONE_NONE) {
+		return(true);
+	}
+
+	bool flocal = Map.In_Local_Radar(from);
+	bool finradar = Map.In_Radar(from);
+
+	if (!flocal && finradar) {
+		return(true);
+	}
+
+	bool tlocal = Map.In_Local_Radar(to);
+	bool tinradar = Map.In_Radar(to);
+
+	if (leavemap && flocal && !tlocal && tinradar) {
+		return(true);
+	}
+
+	int tozone = Get_Cell_Zone(&to, mzone, to_bridge);
+	return(Get_Cell_Zone(&from, mzone, from_bridge) == tozone);
+}
+
 // FUNCTION: GAMEMD 0x0056D3A0
 int MapClass::Get_Cell_Zone_ID(Cell const & cell)
 {
