@@ -933,19 +933,15 @@ int FUN_00601D20(HWND dialog, HWND control)
 	return 8;
 }
 
+inline OwnerDraw::WinData *Find_Data(HWND window);
+
 // FUNCTION: GAMEMD 0x006023F0
 int Typed_Char_Sound(HWND dialog, HWND control)
 {
-	OwnerDraw::WinData *data = NULL;
-	int type;
-
-	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		type = data->DialogID;
-	} else {
-		type = 0;
-	}
+	OwnerDraw::WinData *data = Find_Data(dialog);
+	int type = data ? data->DialogID : 0;
 	int id = GetDlgCtrlID(control);
-	if ((type == 0x103 || type == 0xbc7) && id == 0x6f4) {
+	if (Has_Main_Screen_Animation(type) && id == 0x6f4) {
 		return Rule->MessageCharTyped;
 	}
 	return -1;
@@ -1215,9 +1211,7 @@ bool Is_Special_Control(HWND dialog, HWND control)
 // FUNCTION: GAMEMD 0x00602D70
 bool Is_Unused_Control(HWND dialog, HWND control)
 {
-	OwnerDraw::WinData *data = NULL;
-
-	OwnerDraw::Dialogs.getPointer(dialog, &data);
+	Find_Data(dialog);
 	GetDlgCtrlID(control);
 	return false;
 }
@@ -1259,35 +1253,24 @@ inline bool Is_Sidebar_Button(int type, int id)
 // FUNCTION: GAMEMD 0x00602DD0
 bool Is_Typed_Control(HWND dialog, HWND control)
 {
-	OwnerDraw::WinData *data = NULL;
-	int type;
-
-	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		type = data->DialogID;
-	} else {
-		type = 0;
-	}
+	OwnerDraw::WinData *data = Find_Data(dialog);
+	int type = data ? data->DialogID : 0;
 	int id = GetDlgCtrlID(control);
 
 	if (Is_Sidebar_Button(type, id)) {
 		return true;
 	}
-	if (type == 0x94) {
-		if (id == 0x6ea || id == 0x6ec || id == 0x6eb) {
-			return true;
-		}
-	} else if (type == 0x103) {
-		if (id == 0x72b) {
-			return true;
-		}
-	} else if (type == 0xbc7) {
-		if (id == 0x72b) {
-			return true;
-		}
-	} else if (type == 0xc4) {
-		if (id == 0x7a9) {
-			return true;
-		}
+	if (type == 0x94 && (id == 0x6ea || id == 0x6ec || id == 0x6eb)) {
+		return true;
+	}
+	if (type == 0x103 && id == 0x72b) {
+		return true;
+	}
+	if (type == 0xbc7 && id == 0x72b) {
+		return true;
+	}
+	if (type == 0xc4 && id == 0x7a9) {
+		return true;
 	}
 	return false;
 }
@@ -1302,13 +1285,13 @@ int Control_Slot_Count(HWND dialog, HWND control)
 	return 12;
 }
 
+
 inline OwnerDraw::WinData *Find_Data(HWND window)
 {
 	OwnerDraw::WinData *data = NULL;
 	OwnerDraw::Dialogs.getPointer(window, &data);
 	return data;
 }
-
 
 // FUNCTION: GAMEMD 0x00603040
 int Control_Sound_Slot(HWND dialog, HWND control)
@@ -1531,12 +1514,11 @@ extern SHPStruct *DAT_00B0FB30;
 extern SHPStruct *DAT_00B0FAD0;
 
 // FUNCTION: GAMEMD 0x00603810
-int FUN_00603810(HWND dialog, HWND control)
+Surface *FUN_00603810(HWND dialog, HWND control)
 {
-	OwnerDraw::WinData *data = NULL;
-	OwnerDraw::Dialogs.getPointer(dialog, &data);
+	Find_Data(dialog);
 	GetDlgCtrlID(control);
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00603870
@@ -10294,6 +10276,76 @@ static inline void Play_Static_Movie(OwnerDraw::WinData *data, HWND window, char
 			data->StaticMovieAuxHandle = NULL;
 		}
 	}
+}
+
+namespace OwnerDraw {
+// FUNCTION: GAMEMD 0x0060A5B0
+// OwnerDraw::ResetControlDrawModeAndTimerProc
+BOOL CALLBACK ResetControlDrawModeAndTimerProc(HWND window, LPARAM lparam)
+{
+	HWND parent = GetParent(window);
+	WinData *data = Find_Data(window);
+	bool animated = false;
+	bool count_frames = false;
+	if (data != NULL) {
+		if (FUN_00602490(parent, window)) {
+			data->StaticDrawMode = 1;
+			data->StaticAnimationRunning = false;
+			data->StaticTextRevealCount = 1;
+			data->StaticTextRevealDelay = FUN_00600CA0(parent, window);
+			data->StaticTextRevealStep = FUN_006015E0(parent, window);
+			data->StaticColorAdjust = FUN_00601D20(parent, window);
+			data->StaticSoundIndex = Typed_Char_Sound(parent, window);
+		} else {
+			if (Is_Special_Control(parent, window)) {
+				data->StaticDrawMode = 2;
+			} else if (Is_Unused_Control(parent, window)) {
+				data->StaticDrawMode = 3;
+			} else if (Is_Typed_Control(parent, window)) {
+				animated = true;
+				data->StaticDrawMode = 4;
+			} else {
+				goto done;
+			}
+
+			if (!animated) {
+				count_frames = data->StaticDrawMode == 3;
+				if (data->image == NULL) {
+					data->image = FUN_00603810(parent, window);
+				}
+			} else {
+				if (data->StaticShape == NULL) {
+					bool allocated = false;
+					ConvertClass *drawer = Get_Static_Drawer(parent, window);
+					data->StaticShape = FUN_00603870(parent, window, allocated);
+					data->StaticShapeDrawer = drawer;
+					data->StaticOwnsShape = allocated;
+				}
+			}
+
+			data->StaticCurrentFrame = 0;
+			data->StaticLastFrameTick = GetTickCount();
+			data->StaticFrameDelayMs = Is_Typed_Control_Int(parent, window);
+
+done:
+			if (data->StaticFrameDelayMs > 0) {
+				SetTimer(window, 0, data->StaticFrameDelayMs, NULL);
+				if (animated) {
+					data->StaticAnimationRunning = true;
+				}
+			} else if (animated) {
+				count_frames = true;
+			}
+			if (count_frames && data->StaticShape != NULL) {
+				data->StaticFrameCount = data->StaticShape->Get_Count();
+				if (animated) {
+					data->StaticAnimationRunning = false;
+				}
+			}
+		}
+	}
+	return TRUE;
+}
 }
 
 // FUNCTION: GAMEMD 0x006153E0
