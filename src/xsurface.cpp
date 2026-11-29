@@ -599,6 +599,174 @@ bool XSurface::Fill_Rect_Trans(Rect const & rect, RGBClass const & color, unsign
 	return(false);
 }
 
+static inline bool Row_Is_Visible(int y, int top, int height)
+{
+	return(y >= top && y < top + height);
+}
+
+// FUNCTION: GAMEMD 0x007BB350
+bool XSurface::Draw_Ellipse(Point2D point, int radx, int rady, Rect cliprect, int color)
+{
+	const Point2D center = point;
+	struct EllipsePass {
+		Point2D Point;
+		Point2D Pixel;
+	};
+	EllipsePass pass;
+	int pitch = Stride() >> 1;
+
+	int bottom = center.Y + rady;
+	if (cliprect.Is_Point_Within(Point2D(center.X, bottom))) {
+		pass.Point = Point2D(center.X, bottom);
+		Put_Pixel(pass.Point, color);
+	}
+	int top = center.Y - rady;
+	if (cliprect.Is_Point_Within(Point2D(center.X, top))) {
+		pass.Point = Point2D(center.X, top);
+		Put_Pixel(pass.Point, color);
+	}
+
+	int radius_x_square = radx * radx;
+
+	int rady_squared = rady * rady;
+	pass.Point.Y = rady;
+	int product = rady * radius_x_square;
+	int yterm = 2 * product;
+	int xterm = 0;
+	int decision = radius_x_square / 4 - product;
+
+	int x = 0;
+	short * buffer = (short *)Lock();
+	int shallow_right = center.X;
+	short * bottom_right = &buffer[(pitch * bottom) + center.X + x];
+	short * top_left = &buffer[(pitch * top) + center.X - x];
+	short * top_right = &buffer[(pitch * top) + center.X + x];
+	short * bottom_left = &buffer[(pitch * bottom) + center.X - x];
+	while (true) {
+		int next_gradient = xterm + rady_squared;
+		decision += next_gradient;
+		if (decision >= 0) {
+			next_gradient = (yterm -= 2 * radius_x_square);
+			decision -= next_gradient;
+			pass.Point.Y--;
+
+			bottom_right -= pitch;
+			top_left += pitch;
+			top_right += pitch;
+			bottom_left -= pitch;
+		} else {
+			next_gradient = yterm;
+		}
+
+		int next_xterm = xterm + 2 * rady_squared;
+		xterm = next_xterm;
+		x++;
+		shallow_right++;
+		bottom_right++;
+		top_left--;
+		top_right++;
+		bottom_left--;
+
+		if (next_xterm >= next_gradient) {
+			break;
+		}
+
+		pass.Pixel.Y = center.Y + pass.Point.Y;
+		if (shallow_right >= cliprect.X && shallow_right < cliprect.X + cliprect.Width && Row_Is_Visible(pass.Pixel.Y, cliprect.Y, cliprect.Height)) {
+			*bottom_right = color;
+		}
+		int tl_row = center.Y - pass.Point.Y;
+		if (center.X - x >= cliprect.X && center.X - x < cliprect.X + cliprect.Width && Row_Is_Visible(tl_row, cliprect.Y, cliprect.Height)) {
+			*top_left = color;
+		}
+		int tr_row = center.Y - pass.Point.Y;
+		if (shallow_right >= cliprect.X && shallow_right < cliprect.X + cliprect.Width && Row_Is_Visible(tr_row, cliprect.Y, cliprect.Height)) {
+			*top_right = color;
+		}
+		int bl_row = center.Y + pass.Point.Y;
+		if (center.X - x >= cliprect.X && center.X - x < cliprect.X + cliprect.Width && Row_Is_Visible(bl_row, cliprect.Y, cliprect.Height)) {
+			*bottom_left = color;
+		}
+	}
+
+	int xright = point.X + radx;
+
+	if (cliprect.Is_Point_Within(Point2D(xright, point.Y))) {
+		pass.Pixel.X = xright;
+		pass.Pixel.Y = point.Y;
+		Put_Pixel(pass.Pixel, color);
+	}
+
+	int xleft = point.X - radx;
+	if (cliprect.Is_Point_Within(Point2D(xleft, point.Y))) {
+		pass.Pixel.X = xleft;
+		pass.Pixel.Y = point.Y;
+		Put_Pixel(pass.Pixel, color);
+	}
+	const int steep_rady_squared = rady * rady;
+	pass.Point.Y = 0;
+	product = radx * steep_rady_squared;
+	xterm = 2 * product;
+	yterm = 0;
+	int steep_decision = steep_rady_squared / 4 - product;
+
+	pass.Point.X = radx;
+	int steep_x = radx;
+
+	int bottom_offset = pitch * (point.Y + pass.Point.Y);
+	bottom_right = &buffer[bottom_offset + point.X + pass.Point.X];
+	int top_offset = pitch * (point.Y - pass.Point.Y);
+	top_left = &buffer[top_offset - pass.Point.X + point.X];
+	top_right = &buffer[top_offset + point.X + pass.Point.X];
+	bottom_left = &buffer[bottom_offset - pass.Point.X + point.X];
+
+	int ypos;
+	goto Advance_Steep;
+	while (true) {
+		ypos = pass.Point.Y + point.Y;
+		if (cliprect.Is_Point_Within(Point2D(point.X + steep_x, ypos))) {
+			*bottom_right = color;
+		}
+		ypos = point.Y - pass.Point.Y;
+		if (cliprect.Is_Point_Within(Point2D(point.X - steep_x, ypos))) {
+			*top_left = color;
+		}
+		ypos = point.Y - pass.Point.Y;
+		if (cliprect.Is_Point_Within(Point2D(point.X + steep_x, ypos))) {
+			*top_right = color;
+		}
+		ypos = point.Y + pass.Point.Y;
+		if (cliprect.Is_Point_Within(Point2D(point.X - steep_x, ypos))) {
+			*bottom_left = color;
+		}
+	Advance_Steep:
+		int midpoint = yterm + radius_x_square;
+		steep_decision += midpoint;
+		if (steep_decision >= 0) {
+			xterm -= 2 * steep_rady_squared;
+
+			bottom_right--;
+			steep_decision -= xterm;
+			steep_x--;
+			top_left++;
+			top_right--;
+			bottom_left++;
+		}
+		yterm += 2 * radius_x_square;
+		pass.Point.Y++;
+		bottom_right += pitch;
+		top_left -= pitch;
+		top_right -= pitch;
+
+		bottom_left += pitch;
+		if (yterm > xterm) {
+			break;
+		}
+	}
+
+	return Unlock();
+}
+
 // FUNCTION: GAMEMD 0x007BB920
 void XSurface::Draw_Circle(Point2D center, int radius, Rect rect, int color)
 {
