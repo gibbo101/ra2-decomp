@@ -773,8 +773,7 @@ int MapRegionClass::CellData::Get_Region(Cell const &cell)
 	if (RMGCellData == NULL) {
 		return(-1);
 	}
-	CellData & data = MapRegionClass::Get_Cell_Data(cell);
-	return(data.RegionID);
+	return(MapRegionClass::Get_Cell_Data(cell).RegionID);
 }
 
 // FUNCTION: GAMEMD 0x0058D0D0
@@ -901,10 +900,20 @@ void MapRegionClass::Increase_Height(char cell_height)
 	}
 }
 
-static inline void Delete_Cell_Search(CellNode * nodes, PriorityQueueClass<CellNode> * queue)
+static inline void Delete_Forest_Search(CellNode * nodes, PriorityQueueClass<CellNode> * queue);
+
+template <class Lookup>
+static inline void Raise_Selected_Cells(int const &region_id, char delta, Lookup const &region_for_cell)
 {
-	delete[] nodes;
-	delete queue;
+	Map.Reset_Iterator();
+	CellClass *cptr = Map.Iterate();
+	while (cptr != NULL) {
+		int rid = region_for_cell(cptr->Fetch_CellID());
+		if (rid == region_id) {
+			cptr->Height += delta;
+		}
+		cptr = Map.Iterate();
+	}
 }
 
 // FUNCTION: GAMEMD 0x0058D620
@@ -926,8 +935,8 @@ bool MapRegionClass::Split_Region(void)
 	CellData::Reset_Spreads(false);
 
 	int spread_count = 0;
-	for (i = Cells.Count() - 1; i >= 0; i--) {
-		MapRegionClass::Get_Cell_Data(source_cells[i]).RegionID = -2;
+	for (j = source_cells.Count() - 1; j >= 0; j--) {
+		MapRegionClass::Get_Cell_Data(source_cells[j]).RegionID = -2;
 	}
 
 	unsigned int target_count = Pick_Random_UInt(CellCount / 8, CellCount / 3);
@@ -950,11 +959,12 @@ bool MapRegionClass::Split_Region(void)
 
 		CellData::Set_Region(node->Element, -3);
 
-		int cell_index = node->Element.X + MapCellStride * node->Element.Y;
+		Cell const &cell = node->Element;
+		int cell_index = cell.X + MapCellStride * cell.Y;
 		CellNode * newnode = &nodes[node_count];
 
-		for (j = FACING_FIRST; j < FACING_COUNT; j += FACING_90) {
-			Cell ncell = Adjacent_Cell(node->Element, (FacingType)j);
+		for (j = 0; j < FACING_COUNT; j += 2) {
+			Cell ncell = Adjacent_Cell(cell, (FacingType)j);
 			if (My_In_Radar(ncell)) {
 				if (CellData::Get_Region(ncell) == -2 && CellData::Get_Spread(ncell) != -3 && Map[ncell].Is_Tile_Clear()) {
 					newnode->Element = ncell;
@@ -982,7 +992,7 @@ bool MapRegionClass::Split_Region(void)
 		remaining = queue->Extract_Min();
 	}
 
-	Delete_Cell_Search(nodes, queue);
+	Delete_Forest_Search(nodes, queue);
 
 	DynamicVectorClass<MapRegionClass *> new_regions;
 	for (i = source_cells.Count() - 1; i >= 0; i--) {
@@ -1115,17 +1125,16 @@ bool MapRegionClass::Split_Region(void)
 			int old_height = region->CellHeight;
 			unsigned int max_index = (unsigned int)heights.Count() - 1;
 			unsigned int index = Pick_Random_UInt(0, max_index);
-
 			region->CellHeight = heights[index];
 			int height_diff = region->CellHeight - old_height;
-			region->Increase_Height(height_diff);
+			Raise_Selected_Cells(region->ID, height_diff, &MapRegionClass::CellData::Get_Region);
 			continue;
 		}
 		if (merge_target != NULL) {
 			int old_height = region->CellHeight;
 			region->CellHeight = merge_height;
 			int height_diff = region->CellHeight - old_height;
-			region->Increase_Height(height_diff);
+			Raise_Selected_Cells(region->ID, height_diff, &MapRegionClass::CellData::Get_Region);
 
 			for (j = region->Cells.Count() - 1; j >= 0; j--) {
 				Cell c = region->Cells[j];
@@ -1138,10 +1147,10 @@ bool MapRegionClass::Split_Region(void)
 		}
 	}
 
-	for (i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
-		region = MapRegionClass::MapRegions[i];
+	for (j = MapRegionClass::MapRegions.Count() - 1; j >= 0; j--) {
+		region = MapRegionClass::MapRegions[j];
 		if (region != this && region->Discardable) {
-			delete MapRegionClass::MapRegions[i];
+			delete MapRegionClass::MapRegions[j];
 		}
 	}
 
@@ -5294,7 +5303,7 @@ DynamicVectorClass<Cell> *MapGeneratorClass::Build_Region_Border_Cell_List(int i
 		Cell cell = RMGCellData[i].CellID;
 		if (cell != Cell(0, 0) && MapRegionClass::CellData::Get_Region(cell) == id) {
 			bool add = false;
-			for (FacingType facing = FACING_FIRST; facing < FACING_COUNT; ++facing) {
+			for (FacingType facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
 				Cell ncell = Adjacent_Cell(cell, facing);
 				if (My_In_Radar(ncell)) {
 					if (MapRegionClass::CellData::Get_Region(ncell) != id) {
@@ -5312,6 +5321,8 @@ DynamicVectorClass<Cell> *MapGeneratorClass::Build_Region_Border_Cell_List(int i
 
 	return(cells);
 }
+
+static inline void Delete_Forest_Search(CellNode * nodes, PriorityQueueClass<CellNode> * queue);
 
 // FUNCTION: GAMEMD 0x005A08D0
 bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rect const & bounds, Cell const & origin, bool claim_frontier)
@@ -5344,8 +5355,7 @@ bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rec
 		if (bounds.Is_Point_Within(Point2D(seed.X, seed.Y))) {
 
 			nodes[marker_index].Element = seed;
-			double score = Get_Angle_Score(origin, seed, angle);
-			nodes[marker_index].Score = score;
+			nodes[marker_index].Score = Get_Angle_Score(origin, seed, angle);
 			queue->Insert(nodes[marker_index++]);
 		}
 	}
@@ -5355,12 +5365,8 @@ bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rec
 	double scale = log((double)seed_count);
 	scale = max(1.0, scale);
 
-	float inverse_scale = (float)(1.0 / scale);
-	float scaled_density = inverse_scale * spread_scale;
-	int spread_count = (int)(1.0f / scaled_density * 0.5f);
-	unsigned int max_extra = spread_count / 2;
-	unsigned int extra_count = Pick_Random_UInt(0, max_extra);
-	spread_count += extra_count;
+	int spread_count = (int)(1.0f / ((float)(1.0 / scale) * spread_scale) * 0.5f);
+	spread_count += Pick_Random_UInt(0, spread_count / 2);
 
 	CellNode * node = queue->Extract_Min();
 
@@ -5383,8 +5389,7 @@ bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rec
 					bounds.Is_Point_Within(Point2D(newcell.X, newcell.Y)) &&
 					Map[newcell].Is_Tile_Clear()) {
 					nodes[marker_index].Element = newcell;
-					double score = Get_Angle_Score(origin, newcell, angle);
-					nodes[marker_index].Score = score;
+					nodes[marker_index].Score = Get_Angle_Score(origin, newcell, angle);
 					Set_Cell_Data_Spread(newcell, region_id);
 					queue->Insert(nodes[marker_index++]);
 				} else {
@@ -5396,8 +5401,7 @@ bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rec
 		}
 
 		spread_step++;
-		double angle_step = Sample_Normal(0, M_PI_4);
-		angle += angle_step;
+		angle += Sample_Normal(0, M_PI_4);
 		node = queue->Extract_Min();
 	}
 
@@ -5413,8 +5417,7 @@ bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rec
 		}
 	}
 
-	delete[] nodes;
-	delete queue;
+	Delete_Forest_Search(nodes, queue);
 
 	return(result_flag);
 }
@@ -6258,6 +6261,12 @@ void MapGeneratorClass::Generate_Arctic_Vegetation(void)
 	}
 }
 
+static inline void Delete_Forest_Search(CellNode * nodes, PriorityQueueClass<CellNode> * queue)
+{
+	delete[] nodes;
+	delete queue;
+}
+
 // FUNCTION: GAMEMD 0x005A45E0
 int MapGeneratorClass::Place_Forest(CellClass const * cellptr, int count, double density)
 {
@@ -6311,7 +6320,7 @@ int MapGeneratorClass::Place_Forest(CellClass const * cellptr, int count, double
 		node = queue->Extract_Min();
 	}
 
-	Delete_Cell_Search(nodes, queue);
+	Delete_Forest_Search(nodes, queue);
 	return i;
 }
 
@@ -8991,7 +9000,7 @@ int MapGeneratorClass::FUN_0059BBC0(int size, Rect const & bounds, Point2D const
 		Map[node->Element].ITType = ISOTILE_CLEAR;
 		int facing = FACING_FIRST;
 		for (; facing < FACING_COUNT; facing += FACING_90) {
-			Cell adjacent = AdjacentCell[facing & 7] + node->Element;
+			Cell adjacent = node->Element + AdjacentCell[facing & 7];
 			if (My_In_Radar(adjacent)) {
 				MapRegionClass::CellData & data = MapRegionClass::Get_Cell_Data(adjacent);
 				if (data.RegionID == 0 && data.SpreadID != WorkingRegionID &&

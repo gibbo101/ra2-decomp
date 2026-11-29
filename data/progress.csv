@@ -4009,6 +4009,7 @@ address,name,result,size,source,symbol
 0x004BBC80,DSurface::Get_Blue_Left,MATCH,6,src/dsurface.cpp,?Get_Blue_Left@DSurface@@SIHXZ
 0x004BBC90,DSurface::Get_Primary_Color_Mode,MATCH,6,src/dsurface.cpp,?Get_Primary_Color_Mode@DSurface@@SIHXZ
 0x004BBCA0,DSurface::Draw_Depth_Glow_Line,MATCH,2735,src/dsurface.cpp,?Draw_Depth_Glow_Line@DSurface@@UAE_NABV?$TRect@H@@ABVPoint2D@@1HHH_N@Z
+0x004BC750,DSurface::Draw_Depth_Antialiased_Line,MATCH,6064,src/dsurface.cpp,?Draw_Depth_Antialiased_Line@DSurface@@UAE_NABV?$TRect@H@@ABVPoint2D@@1AAVRGBClass@@HH_N333M@Z
 0x004BDF00,DSurface::DrawRGBMultiplyingLine,MATCH,2754,src/dsurface.cpp,?DrawRGBMultiplyingLine@DSurface@@UAE_NABV?$TRect@H@@ABVPoint2D@@1ABVRGBClass@@MHH@Z
 0x004BE9D0,Brighten_Hicolor_Pixel,MATCH,226,src/dsurface.cpp,?Brighten_Hicolor_Pixel@@YIHPBVRGBClass@@HHH@Z
 0x004BEAC0,DSurface::FUN_004BEAC0,MATCH,2951,src/dsurface.cpp,?FUN_004BEAC0@DSurface@@QAE_NABV?$TRect@H@@AAVPoint2D@@1AAVRGBClass@@HHH@Z
@@ -10592,7 +10593,7 @@ address,name,result,size,source,symbol
 0x006033F0,Control_Volume,MATCH,508,src/ownrdraw.cpp,?Control_Volume@@YIHPAUHWND__@@0@Z
 0x006035F0,Get_Static_Drawer,MATCH,530,src/ownrdraw.cpp,?Get_Static_Drawer@@YIPAVConvertClass@@PAUHWND__@@0@Z
 0x00603810,FUN_00603810,MATCH,85,src/ownrdraw.cpp,?FUN_00603810@@YIHPAUHWND__@@0@Z
-0x00603870,FUN_00603870,MATCH,550,src/ownrdraw.cpp,?FUN_00603870@@YIHPAUHWND__@@0H@Z
+0x00603870,FUN_00603870,MATCH,550,src/ownrdraw.cpp,?FUN_00603870@@YIPAVSHPStruct@@PAUHWND__@@0AA_N@Z
 0x00603AA0,FUN_00603AA0,MATCH,646,src/ownrdraw.cpp,?FUN_00603AA0@@YIHPAUHWND__@@0@Z
 0x00603D30,FUN_00603D30,MATCH,116,src/ownrdraw.cpp,?FUN_00603D30@@YIXPAUHWND__@@PAVSurface@@@Z
 0x00603DB0,FUN_00603DB0,MATCH,22,src/ownrdraw.cpp,?FUN_00603DB0@@YIJPAUHWND__@@_N@Z
