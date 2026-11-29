@@ -17,12 +17,16 @@
 #include "_surface.h"
 #include "_tactica.h"
 #include "_zbuffer.h"
+#include "airstrike.h"
 #include "alphashp.h"
 #include "anim.h"
 #include "animtype.h"
+#include "beacon.h"
 #include "bitfont.h"
 #include "building.h"
 #include "builtype.h"
+#include "capmgr.h"
+#include "cast.h"
 #include "cell.h"
 #include "convert.h"
 #include "coord.h"
@@ -31,8 +35,10 @@
 #include "display.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "ebolt.h"
 #include "fog.h"
 #include "font.h"
+#include "foot.h"
 #include "globals.h"
 #include "house.h"
 #include "incdec.h"
@@ -41,15 +47,19 @@
 #include "isotype.h"
 #include "laser.h"
 #include "layer.h"
+#include "linetrail.h"
 #include "mixfile.h"
 #include "mouse.h"
 #include "overtype.h"
 #include "ovrlight.h"
+#include "radbeam.h"
 #include "rules.h"
+#include "scenario.h"
 #include "scheme.h"
 #include "session.h"
 #include "shapeset.h"
 #include "stimer.h"
+#include "stringtable.h"
 #include "sun.h"
 #include "swap.h"
 #include "swizzle.h"
@@ -99,6 +109,15 @@
 // _$E47
 // SYNTHETIC: GAMEMD 0x006D1A40 SYMBOL
 // _$E272
+
+extern BeaconManagerClass BeaconManager;
+bool __fastcall FUN_0043B150(TechnoClass * techno);
+bool __fastcall FUN_00637AA0(void);
+void __fastcall FUN_0063B0A0(void);
+void __fastcall FUN_0063B150(void);
+void __fastcall FUN_0063B2F0(void);
+
+static inline int Draw_Super_Weapon_Timers(int index);
 
 extern Rect TacticalDimensions;
 void __fastcall SetNavCycleMode(int mode);
@@ -726,6 +745,278 @@ void Tactical::Render_Terrain(Rect const & xpanrect, Rect const & ypanrect, bool
 	}
 }
 
+
+// FUNCTION: GAMEMD 0x006D3D10
+void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
+{
+	static bool scrolled_off_screen = false;
+	static int timeshift = 7;
+
+	SelectableCount = 0;
+	bool has_selectable_buildings = Contains_Selectable_Buildings(TacticalRect);
+
+	int xoffset = LastTacPixelX - TacPixelX;
+	int yoffset = LastTacPixelY - TacPixelY;
+
+	if (drawpass == DRAW_PASS_PAN) {
+		if (abs(xoffset) < TacticalRect.Width && abs(yoffset) < TacticalRect.Height) {
+			scrolled_off_screen = false;
+		} else {
+			fullredraw = true;
+			scrolled_off_screen = true;
+		}
+	} else {
+		if (scrolled_off_screen) {
+			fullredraw = true;
+		}
+	}
+
+	if (fullredraw) {
+		xoffset = 0;
+		yoffset = 0;
+	}
+
+	if (drawpass != DRAW_PASS_FOREGROUND) {
+		bool render = fullredraw;
+		bool moved = true;
+		if (!render) {
+			if (IsFirstRender) {
+				render = has_selectable_buildings;
+			} else if (has_selectable_buildings) {
+				render = true;
+			} else if (DirtyAreas.Count() == 0) {
+				if (IsToRedraw) {
+					render = true;
+				} else {
+					moved = TacticalCoord.X != LastTacticalCoord.X || TacticalCoord.Y != LastTacticalCoord.Y;
+				}
+			}
+			if (!render && moved) {
+				render = IsToRedraw || DirtyAreas.Count() != 0 || TacPixelX != LastTacPixelX || TacPixelY != LastTacPixelY;
+			}
+		}
+
+		if (render) {
+			unsigned panwidth = abs(xoffset);
+			int width = TacticalDimensions.Width - panwidth;
+			unsigned panheight = abs(yoffset);
+			int height = TacticalDimensions.Height - panheight;
+
+			Rect sourcerect(TacticalDimensions.X + ((xoffset < 0) ? -xoffset : 0), TacticalDimensions.Y + ((yoffset < 0) ? -yoffset : 0), width, height);
+			Rect destrect(TacticalDimensions.X + ((xoffset <= 0) ? 0 : xoffset), TacticalDimensions.Y + ((yoffset <= 0) ? 0 : yoffset), width, height);
+
+			if (xoffset != 0 || yoffset != 0) {
+				if (drawpass == DRAW_PASS_PAN || drawpass == DRAW_PASS_FULL) {
+					CompositeSurface->Blit_From(destrect, *TileSurface, sourcerect);
+				}
+				if (drawpass == DRAW_PASS_PAN || drawpass == DRAW_PASS_FULL) {
+					DepthBuffer->Pan(-xoffset, -yoffset, 0xFFFF);
+				}
+				if (drawpass == DRAW_PASS_PAN || drawpass == DRAW_PASS_FULL) {
+					AlphaBuffer->Pan(-xoffset, -yoffset, 0x7F);
+				}
+				if (drawpass == DRAW_PASS_PAN || drawpass == DRAW_PASS_FULL) {
+					Surface * oldcomp = CompositeSurface;
+					CompositeSurface = TileSurface;
+					TileSurface = oldcomp;
+					surface = CompositeSurface;
+					LogicalSurface = surface;
+				}
+			} else {
+				if (fullredraw && (drawpass == DRAW_PASS_PAN || drawpass == DRAW_PASS_FULL)) {
+					DepthBuffer->Fill(0xFFFF);
+					AlphaBuffer->Fill(0x7F);
+				}
+			}
+
+			if (drawpass == DRAW_PASS_PAN) {
+				return;
+			}
+
+			if (!Debug_Map) {
+				Register_Dirty_Buildings(Rect(TacticalRect.X - 64, TacticalRect.Y - 64, TacticalRect.Width + 128, TacticalRect.Height + 128));
+			}
+
+			Surface * prevlogical = LogicalSurface;
+			LogicalSurface = TileSurface;
+			TileSurface->Lock();
+
+			if (drawpass == DRAW_PASS_BACKGROUND || drawpass == DRAW_PASS_FULL) {
+				bool scrolled_left = LastTacPixelX > TacPixelX;
+				bool scrolled_right = LastTacPixelX < TacPixelX;
+				bool scrolled_up = LastTacPixelY > TacPixelY;
+				bool scrolled_down = LastTacPixelY < TacPixelY;
+
+				Rect leftstrip(TacticalRect.X, TacticalRect.Y, panwidth, TacticalRect.Height);
+				Rect rightstrip(TacticalRect.X + TacticalRect.Width - panwidth, TacticalRect.Y, panwidth, TacticalRect.Height);
+				Rect leftclip = Intersect(leftstrip, TacticalRect);
+				Rect rightclip = Intersect(rightstrip, TacticalRect);
+
+				Rect topstrip;
+				Rect bottomstrip;
+				if (scrolled_left) {
+					int strip_x = TacticalRect.X + abs(xoffset);
+					topstrip = Rect(strip_x, TacticalRect.Y, TacticalRect.Width - panwidth, panheight);
+					bottomstrip = Rect(strip_x, TacticalRect.Y + TacticalRect.Height - panheight, TacticalRect.Width - panwidth, panheight);
+				} else if (scrolled_right) {
+					topstrip = Rect(TacticalRect.X, TacticalRect.Y, TacticalRect.Width - panwidth, panheight);
+					bottomstrip = Rect(TacticalRect.X, TacticalRect.Y + TacticalRect.Height - panheight, TacticalRect.Width - panwidth, panheight);
+				} else {
+					topstrip = Rect(TacticalRect.X, TacticalRect.Y, TacticalRect.Width, panheight);
+					bottomstrip = Rect(TacticalRect.X, TacticalRect.Y + TacticalRect.Height - panheight, TacticalRect.Width, panheight);
+				}
+				Rect topclip = Intersect(topstrip, TacticalRect);
+				Rect bottomclip = Intersect(bottomstrip, TacticalRect);
+
+				Point2D offset;
+				offset.Y = scrolled_up ? panheight : 0;
+				offset.X = scrolled_left ? panwidth : 0;
+				Rect bounds(TacticalRect.X + offset.X, TacticalRect.Y + offset.Y, TacticalRect.Width - panwidth, TacticalRect.Height - panheight);
+
+
+				Rect xpanrect(0, 0, 0, 0);
+				Rect ypanrect(0, 0, 0, 0);
+				if (scrolled_left) {
+					xpanrect = leftclip;
+				} else if (scrolled_right) {
+					xpanrect = rightclip;
+				}
+				if (scrolled_up) {
+					ypanrect = topclip;
+				} else if (scrolled_down) {
+					ypanrect = bottomclip;
+				}
+
+				Wipe_Depth(fullredraw, xoffset, yoffset, bounds);
+				Render_Shroud(xpanrect, ypanrect, bounds, fullredraw);
+				Render_Tiles(xpanrect, ypanrect, fullredraw);
+				Render_Fogged_Objects(xpanrect, ypanrect, fullredraw);
+				Render_Overlays(xpanrect, ypanrect, fullredraw);
+				Render_Terrain(xpanrect, ypanrect, fullredraw);
+				Render_Tile_Shadows(xpanrect, ypanrect, fullredraw);
+				Render_Buildings(xpanrect, ypanrect, fullredraw);
+
+				for (int index = DirtyAreas.Count() - 1; index >= 0; index--) {
+					DirtyAreas.Delete_Index(index);
+				}
+
+				LogicalSurface->Unlock();
+				LogicalSurface = prevlogical;
+				CellRedrawCount = 0;
+			}
+		}
+	}
+
+	LastTacticalCoord.X = TacticalCoord.X;
+	LastTacticalCoord.Y = TacticalCoord.Y;
+	LastTacPixelX = TacPixelX;
+	LastTacPixelY = TacPixelY;
+
+	if (drawpass == DRAW_PASS_BACKGROUND || drawpass == DRAW_PASS_FULL) {
+		LogicalSurface->Blit_From(TacticalRect, *TileSurface, TacticalRect);
+		if (drawpass == DRAW_PASS_BACKGROUND) {
+			return;
+		}
+	}
+
+	if (drawpass == DRAW_PASS_FOREGROUND || drawpass == DRAW_PASS_FULL) {
+		int i;
+
+		Add_Buildings_To_Selectable(TacticalRect);
+		surface->Lock();
+		Surface * savedlogical = LogicalSurface;
+		LogicalSurface = surface;
+		Draw_Waypoints(false);
+		Draw_Rally_Points(false);
+		Draw_Placement(false);
+		IonBlastClass::Draw_All();
+		Draw_Objects(true);
+		SpotLightClass::Draw_All();
+		LaserDrawClass::Draw_All();
+		EBolt::FUN_004C2830();
+		LineTrail::Process_All();
+		RadBeam::Update_All();
+		Draw_Radial_Indicators();
+		BeaconManager.Draw(LogicalSurface, TacticalRect);
+		Draw_Rubber_Band();
+		Draw_Waypoints(true);
+		Draw_Rally_Points(true);
+		Draw_Placement(true);
+
+		bool planning = FUN_00637AA0();
+		if (planning) {
+			FUN_0063B0A0();
+			FUN_0063B150();
+		}
+
+		int count = Technos.Count();
+		for (i = 0; i < count; i++) {
+			TechnoClass * techno = Technos[i];
+			if (techno->House->Is_Player_Control()) {
+				if (planning) continue;
+				if (techno->IsSelected && TechnoClass::ActionLines) {
+					techno->Draw_Action_Line(false, 0);
+				}
+			} else {
+				if (FUN_0043B150(techno) && Is_Foot_Object(techno) && !techno->IsInLimbo) {
+					((FootClass *)techno)->FUN_004DC340();
+				}
+				if (planning) continue;
+			}
+
+			if (techno->Strength && techno->CaptureManager && techno->CaptureManager->NeedsToDrawLinks()) {
+				techno->CaptureManager->DrawLinks();
+			}
+			if (techno->Strength && techno->MindControlledBy && techno->MindControlledBy->CaptureManager && techno->MindControlledBy->CaptureManager->NeedsToDrawLinks()) {
+				techno->MindControlledBy->CaptureManager->DrawLinks();
+			}
+
+			if (techno->Airstrike && techno->Airstrike->Owner == techno) {
+				BuildingClass * target = As_Building(techno->Airstrike->Target);
+				if (target != NULL) {
+					DWORD ticks = timeGetTime();
+					DWORD phase = ticks >> timeshift;
+					Coord end = target->Center_Coord();
+					double angle = phase;
+					end.Z += fastmath::sin(angle) * 15.0;
+					end.X += fastmath::cos(angle * 0.37) * 15.0;
+					Coord start = techno->Fire_Coord(0, Coord(0, 0, 0));
+					techno->FUN_00705860(start, end);
+				}
+			}
+		}
+
+		if (planning) {
+			FUN_0063B2F0();
+		}
+
+		Draw_Sparkles(TacticalRect, TacticalRect);
+
+		LogicalSurface = savedlogical;
+		surface->Unlock();
+
+		int line = 0;
+		if (Scen->MissionTimer.Is_Active()) {
+			DrawTimer(0, ColorSchemes[PlayerPtr->Scheme], Scen->MissionTimer / 15, Scen->MissionTimerTextCSF, NULL, NULL);
+			++line;
+		}
+		line = Draw_Super_Weapon_Timers(line);
+		int houses = Houses.Count();
+		for (i = 0; i < houses; i++) {
+			int time = Houses[i]->PowerBlackoutTimer;
+			if (time > 0) {
+#line 452 "D:\\ra2mdpost\\Tactical.CPP"
+				DrawTimer(line, ColorSchemes[Houses[i]->Scheme], time / 15, StringTable::LoadString("MSG:BlackoutTimer", NULL, __FILE__, __LINE__), NULL, NULL);
+				line++;
+			}
+		}
+
+		Draw_Screen_Text(ScreenText);
+
+		IsFirstRender = false;
+		IsToRedraw = false;
+	}
+}
 
 BitFont * __fastcall FUN_004A60D0(int flags);
 #include "audtimer.h"
@@ -1523,7 +1814,7 @@ namespace Detail { unsigned GetMinFrameRate(void); }
 // FUNCTION: GAMEMD 0x006D7840
 void Tactical::Draw_Sparkles(Rect const & area, Rect const & cliprect)
 {
-	static unsigned _lasttime;
+	static unsigned _lasttime = 0;
 	Point2DStruct pixel = {0, 0};
 
 	if (FPSCounter::CurrentFrameRate >= Detail::GetMinFrameRate() && LogicalSurface->Bytes_Per_Pixel() == 2 && Options.DetailLevel != 0) {
@@ -2522,11 +2813,6 @@ void Tactical::Reset_Dirty_Rectangles(void)
 }
 
 
-static bool WaypointLinePattern[16] = {
-	true, true, true, true, true, false, false, false,
-	true, true, true, true, true, false, false, false
-};
-
 // FUNCTION: GAMEMD 0x006DA9D0
 void Tactical::Draw_Rally_Points(bool inshroud)
 {
@@ -2575,6 +2861,11 @@ void Tactical::Draw_Rally_Points(bool inshroud)
 	}
 }
 
+static bool WaypointLinePattern[16] = {
+	true, true, true, true, true, false, false, false,
+	true, true, true, true, true, false, false, false
+};
+
 // FUNCTION: GAMEMD 0x006DAD60
 void Tactical::Draw_Waypoints(bool inshroud)
 {
@@ -2592,7 +2883,7 @@ void Tactical::Draw_Waypoints(bool inshroud)
 	unsigned short saved_colors[8];
 	memcpy(saved_colors, table + 1, sizeof(saved_colors));
 
-	static ShapeSet const * mouseshapes;
+	static ShapeSet const * mouseshapes = NULL;
 	if (mouseshapes == NULL) {
 		mouseshapes = (ShapeSet const *)FileSystem::LoadFile("MOUSE.SHA", false);
 	}
@@ -3095,4 +3386,20 @@ void Tactical::Render_Tile_Shadows(Rect const & xpanrect, Rect const & ypanrect,
 			}
 		}
 	}
+}
+
+
+#include "super.h"
+
+static inline int Draw_Super_Weapon_Timers(int index)
+{
+	int supers = ShowTimers.Count();
+	for (int s = 0; s < supers; s++) {
+		bool suspended = ShowTimers[s]->IsSuspended;
+		if (!suspended || Session.Type != GAME_NORMAL || ShowTimers[s]->Control != ShowTimers[s]->GetRechargeTime()) {
+			Tactical::DrawTimer(index, ColorSchemes[ShowTimers[s]->House->Scheme], ShowTimers[s]->Control / 15, ShowTimers[s]->Class->UIName, &ShowTimers[s]->BlinkTimer, &ShowTimers[s]->BlinkState);
+			index++;
+		}
+	}
+	return(index);
 }
