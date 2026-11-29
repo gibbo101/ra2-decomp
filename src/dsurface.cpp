@@ -912,9 +912,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 	static bool onetime = false;
 	int r1, g1, b1, r2, g2, b2;
 
-	/*
-	 * One-time build of the gradient/falloff lookup table.
-	 */
+	// One-time build of the gradient/falloff lookup table.
 	if (!onetime) {
 		onetime = true;
 		for (int i = 0; i <= 256; i++) {
@@ -922,10 +920,8 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 		}
 	}
 
-	/*
-	 * Shrink the surface rectangle by one pixel on every edge and clip the supplied
-	 * clipping rectangle against it.
-	 */
+	// Shrink the surface rectangle by one pixel on every edge and clip the supplied
+	// clipping rectangle against it.
 	Rect surfrect = Get_Rect();
 	surfrect.X += 1;
 	surfrect.Y += 1;
@@ -937,17 +933,13 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 		return(false);
 	}
 
-	/*
-	 * Cache the requested gun values.
-	 */
+	// Cache the requested gun values.
 	int red = color.Get_Red();
 	int green = color.Get_Green();
 	int blue = color.Get_Blue();
 
-	/*
-	 * Bias both endpoints into the clipping rectangle, then order them left to right,
-	 * carrying the depth values with them.
-	 */
+	// Bias both endpoints into the clipping rectangle, then order them left to right,
+	// carrying the depth values with them.
 	Point2D start = Bias_To(startpoint, clip);
 	Point2D end = Bias_To(endpoint, clip);
 	int astart = start_depth;
@@ -967,9 +959,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 		int alpha_end = aend;
 		int alpha_start = astart;
 
-		/*
-		 * Re-interpolate the depth values across the portion of the line that survived clipping.
-		 */
+		// Re-interpolate the depth values across the portion of the line that survived clipping.
 		if (end.X != origend.X || end.Y != origend.Y) {
 			unsigned int amount = abs((int)((double)Distance(Point2D(px, py), end) / (double)Distance(Point2D(px, py), origend) * (double)(astart - aend)));
 			if (astart < aend) {
@@ -1006,9 +996,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 
 		if (buffer != NULL) {
 
-			/*
-			 * Distances to x, y and depth.
-			 */
+			// Distances to x, y and depth.
 			int dx = end.X - start.X;
 			int xcount = dx;
 			int dy = end.Y - start.Y;
@@ -1037,9 +1025,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 				return(false);
 			}
 
-			/*
-			 * The depth gradient changes faster than either axis: depth drives the step.
-			 */
+			// The depth gradient changes faster than either axis: depth drives the step.
 			if (abs_adelta > dx && abs_adelta > abs_dy) {
 
 				int weight = 256;
@@ -1202,9 +1188,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 
 			} else {
 
-				/*
-				 * Either axis changes at least as fast as the depth: the major axis drives the step.
-				 */
+				// Either axis changes at least as fast as the depth: the major axis drives the step.
 				int weight = 256;
 				if (dx > abs_dy) {
 
