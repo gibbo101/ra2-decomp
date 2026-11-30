@@ -21,6 +21,7 @@ Files named `ADDR_*.cpp` are function bodies or whole source files to splice int
 | `0x00547CF0.cpp` | // best 38.8% raw / 72.3% normalised (6896/6967 B), no overlay; splice after the _$E214 marker before 0x00549830 in src/isotype.cpp; start columns clamp with ma |
 | `0x00547CF0_c3.cpp` | // best 82.8% raw / 99.8% normalised (6965/6967 B), no overlay: Next_Tile_From_Set below replaces main's body at 0x00544E00; the rest splices after the _$E214 m |
 | `0x00547CF0_c4.cpp` | // best 82.8% raw / 99.8% normalised (6965/6967 B), no overlay, = c3 (no natural form moved it): Next_Tile_From_Set below replaces main's body at 0x00544E00; th |
+| `0x00547CF0_mix.cpp` | // Draw_Tile's head, clip block and setup are adapted from meastes' redalert2-decomp (https://github.com/meastes/redalert2-decomp, src/isotype.cpp, GPL-3.0-or-l |
 | `0x00547CF0_n75.cpp` | // best 15.1% raw / 35.3% normalised (6993/6967 B), no overlay; independent fresh write from the exe and TibSun (row-local zrow/destrow/arow, early returns with |
 | `0x00547CF0_n77.cpp` | // best 39.0% raw / 72.8% normalised (6898/6967 B, 261 diff lines), no overlay; splice after the _$E214 marker before 0x00549830 in src/isotype.cpp. 0x00547CF0. |
 | `0x00565C10.cpp` | // 99.7% raw, 99.6% normalised (5374/5374) with overlay 0x00565C10_coord.h (coord.h plus Cell::operator+= forwarding to BASECLASS::operator+=, point.h's TPoint3 |
