@@ -3182,6 +3182,7 @@ extern PaletteClass * DAT_00B0FC04;
 extern ConvertClass * DAT_00B0FC08;
 void __fastcall FUN_0072FC60(int width, int height);
 void FUN_0072FA10(void);
+void FUN_0072FBC0(void);
 
 // FUNCTION: GAMEMD 0x0072F1D0
 void FUN_0072F1D0(void)
@@ -3208,16 +3209,7 @@ void FUN_0072F1D0(void)
 void FUN_0072F270(void)
 {
 	FUN_0072FA10();
-	if (Scen->PlayerSideIndex == 2) {
-		FUN_0072ADE0(DAT_00844BF8, &DAT_00B0FBEC, &DAT_00B0FBF0);
-		FUN_0072ADE0(DAT_00844BFC, &DAT_00B0FBF4, &DAT_00B0FBF8);
-	} else {
-		FUN_0072ADE0(DAT_00844C00, &DAT_00B0FBF4, &DAT_00B0FBF8);
-		FUN_0072ADE0(DAT_00844BF4, &DAT_00B0FBEC, &DAT_00B0FBF0);
-	}
-	FUN_0072ADE0(DAT_00844BF0, &DAT_00B0FBE4, &DAT_00B0FBE8);
-	FUN_0072ADE0(DAT_00844C04, &DAT_00B0FBFC, &DAT_00B0FC00);
-	FUN_0072ADE0(DAT_00844C08, &DAT_00B0FC04, &DAT_00B0FC08);
+	FUN_0072FBC0();
 	FUN_0072FC60(Options.ScreenWidth, Options.ScreenHeight);
 	DAT_00B0FC0C = true;
 }
@@ -3386,27 +3378,17 @@ extern SHPStruct * DAT_00B0FAFC;
 extern SHPStruct * DAT_00B0FB08;
 namespace OwnerDraw { extern SHPStruct * SideButtonShape; }
 
-void FUN_0072FBC0(void);
-
 extern Rect VisibleRect;
 Rect __fastcall Get_Title_Screen_Area(void);
 extern int DAT_00B0FADC;
 extern int DAT_00B0F9E4;
 
-static inline void Init_Side_Shapes(void)
-{
-	if (!DAT_00B0FC0C) {
-		FUN_0072FA10();
-		FUN_0072FBC0();
-		FUN_0072FC60(Options.ScreenWidth, Options.ScreenHeight);
-		DAT_00B0FC0C = true;
-	}
-}
-
 // FUNCTION: GAMEMD 0x0072F540
 void __fastcall FUN_0072F540(Surface * surface, Rect const * area, bool flag)
 {
-	Init_Side_Shapes();
+	if (!DAT_00B0FC0C) {
+		FUN_0072F270();
+	}
 	surface->Fill(0);
 	Point2D pt(0, 0);
 	pt.X = DAT_00B0FC30->X;

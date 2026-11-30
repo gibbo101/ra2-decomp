@@ -10384,11 +10384,6 @@ void MapClass::Recalc_Cells_In_List(DynamicVectorClass<Cell> const & vec)
 	}
 }
 
-static inline Cell Bridge_Start_Cell(Cell const & cell, FacingType facing)
-{
-	return(Adjacent_Cell(cell, facing));
-}
-
 // FUNCTION: GAMEMD 0x00586AC0
 Cell MapClass::Closest_Edge_Cell(Cell const & cell, bool inset)
 {
@@ -10430,7 +10425,7 @@ void MapClass::Set_WasUnderBridge_Flags(void)
 			if (con->From.X == con->To.X) {
 				FacingType facing = con->From.Y < con->To.Y ? FACING_S : FACING_N;
 				Cell cell = Adjacent_Cell(con->From, facing);
-				for (; cell != con->To; cell = cell + AdjacentCell[(int)facing & 7]) {
+				while (cell != con->To) {
 					if (!Map[cell].IsUnderBridge) {
 						for (int offset = -2; offset <= 1; offset++) {
 							CellClass & cptr = Map[cell + Cell(offset, 0)];
@@ -10438,11 +10433,12 @@ void MapClass::Set_WasUnderBridge_Flags(void)
 							cptr.WasUnderBridge = true;
 						}
 					}
+					cell = Adjacent_Cell(cell, facing);
 				}
 			} else {
 				FacingType facing = con->From.X < con->To.X ? FACING_E : FACING_W;
-				Cell cell = Bridge_Start_Cell(con->From, facing);
-				for (; cell != con->To; cell = AdjacentCell[(int)facing & 7] + cell) {
+				Cell cell = Adjacent_Cell(con->From, facing);
+				while (cell != con->To) {
 					if (!Map[cell].IsUnderBridge) {
 						for (int offset = -2; offset <= 1; offset++) {
 							CellClass & cptr = Map[cell + Cell(0, offset)];
@@ -10450,6 +10446,7 @@ void MapClass::Set_WasUnderBridge_Flags(void)
 							cptr.WasUnderBridge = true;
 						}
 					}
+					cell = Adjacent_Cell(cell, facing);
 				}
 			}
 		}

@@ -37,7 +37,6 @@ Verdicts:
 | 0x005236A0 | InfantryTypeClass::InfantryTypeClass | src/infatype.cpp | single-use helper `Init_Controls` (evidence: none) | FORCING 72.0% (769/729) |
 | 0x0054F790 | WWKeyboardClass::Message_Handler | src/keyboard.cpp | single-use helper `Is_Chat_Editing` (evidence: none) | FORCING 67.4% (1040/1012) |
 | 0x0055DEE0 | Keyboard_Process | src/mainloop.cpp | single-use helper `Hotkey_Command` (evidence: none) | FORCING 66.2% (602/636) |
-| 0x00586BF0 | MapClass::Set_WasUnderBridge_Flags | src/map.cpp | single-use helper `Bridge_Start_Cell` (evidence: none) | FORCING 74.6% (619/604) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Reset_Cell_Data` (evidence: none) | FORCING 81.7% (763/725) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Delete_Regions` (evidence: none) | FORCING 81.7% (763/725) |
 | 0x00596300 | Map_Seed_Dialog_Proc | src/mapgen.cpp | single-use helper `Clear_Start_Bounds` (evidence: none) | FORCING 99.6% (2404/2404) |
@@ -50,7 +49,6 @@ Verdicts:
 | 0x005E6230 | LBRestoreSelections | src/netshare.cpp | single-use helper `LBSelectText` (evidence: moderate) | FORCING 60.2% (672/516) |
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | single-use helper `Build_Country_String` (evidence: none) | FORCING 63.6% (1338/1277) |
 | 0x005EDDE0 | FUN_005EDDE0 | src/netshare.cpp | single-use helper `Enable_Team` (evidence: none) | FORCING 73.2% (266/262) |
-| 0x0061D950, 0x00602490 | OwnerDraw::TrackBarHandler (via FUN_00602490) | src/ownrdraw.cpp | single-use helper `Is_Flag_Control_E` (evidence: none) | SIDE-EFFECT 99.2% |
 | 0x00636590 | PlanningTokenClass::Pop_Front | src/planmgr.cpp | single-use helper `Finish_Consumed_Step` (evidence: none) | FORCING 89.4% (577/539) |
 | 0x00638CE0 | FUN_00638CE0 | src/planmgr.cpp | single-use helper `Last_Planning_Event` (evidence: none) | FORCING 63.7% (256/221) |
 | 0x0063AD50 | FUN_0063AD50 | src/planmgr.cpp | single-use helper `Connect_Node_Target` (evidence: none) | FORCING 80.2% (741/756) |
@@ -66,7 +64,6 @@ Verdicts:
 | 0x006F9E50 | TechnoClass::AI | src/techno.cpp | single-use helper `Spark_Coord` (evidence: none) | FORCING 99.4% (4533/4533) |
 | 0x0075CEC0 | WarheadTypeClass::WarheadTypeClass | src/warhead.cpp | single-use helper `Make_ID` (evidence: none) | FORCING 59.3% (774/752) |
 | 0x0076B180 | WDTState::Create_Territories | src/wdtnet.cpp | single-use helper `Make_Territory0` (evidence: none) | FORCING 85.8% (1357/1338) |
-| 0x0072F540 | FUN_0072F540 | src/txtlabel2.cpp | single-use helper `Init_Side_Shapes` (evidence: none) | FORCING 79.1% (1379/1222) |
 | 0x00732280 | FUN_00732280 | src/uicmnds.cpp | single-use helper `Has_Unselected_Combatants` (evidence: none) | FORCING 44.8% (784/766) |
 | 0x007586F0 | Precalculate_Normal_Lookup | src/voxlib.cpp | single-use helper `Specular_Term` (evidence: none) | FORCING 98.3% (391/391) |
 | 0x00646480 | Axis_To_Quat (+ Trackball) | src/quat.cpp | single-use helper `Quat_Normalize` (evidence: moderate (site)) | FORCING 36.4% (252/266) |
@@ -89,4 +86,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 69, SIDE-EFFECT 4.
+FORCING 67, SIDE-EFFECT 3.

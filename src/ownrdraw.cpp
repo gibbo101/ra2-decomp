@@ -951,9 +951,25 @@ int Typed_Char_Sound(HWND dialog, HWND control)
 	return -1;
 }
 
-inline bool Is_Flag_Control_A(int type, int id)
+inline bool Is_Flag_Control_B(int type, int id)
 {
-	return (type == 0x10c ||
+	return Has_Button_Animation(type) && (id == 0x6ec ||
+			id == 0x5a8);
+}
+
+// FUNCTION: GAMEMD 0x00602490
+bool FUN_00602490(HWND dialog, HWND control)
+{
+	OwnerDraw::WinData *data = NULL;
+	int type;
+
+	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
+		type = *(int *)((char *)data + 0x6c);
+	} else {
+		type = 0;
+	}
+	int id = GetDlgCtrlID(control);
+	if ((type == 0x10c ||
 		type == 0x94 ||
 		type == 0xa3 ||
 		type == 0x73 ||
@@ -984,18 +1000,13 @@ inline bool Is_Flag_Control_A(int type, int id)
 		type == 0xb8 ||
 		type == 0xd6 ||
 		type == 0x103 ||
-		FUN_00602AE0(type)) && id == 0x694;
-}
-
-inline bool Is_Flag_Control_B(int type, int id)
-{
-	return Has_Button_Animation(type) && (id == 0x6ec ||
-			id == 0x5a8);
-}
-
-inline bool Is_Flag_Control_C(int type, int id)
-{
-	return Has_Main_Screen_Animation(type) && (id == 0x6f3 ||
+		FUN_00602AE0(type)) && id == 0x694) {
+		return true;
+	}
+	if (Is_Flag_Control_B(type, id)) {
+		return true;
+	}
+	if (Has_Main_Screen_Animation(type) && (id == 0x6f3 ||
 			id == 0x6f4 ||
 			id == 0x69f ||
 			id == 0x6f6 ||
@@ -1027,12 +1038,10 @@ inline bool Is_Flag_Control_C(int type, int id)
 			id == 0x73a ||
 			id == 0x739 ||
 			id == 0x73b ||
-			id == 0x738);
-}
-
-inline bool Is_Flag_Control_D(int type, int id)
-{
-	return Has_Flag_D8(type) && (id == 0x6d2 ||
+			id == 0x738)) {
+		return true;
+	}
+	if (Has_Flag_D8(type) && (id == 0x6d2 ||
 			id == 0x3ea ||
 			id == 0x69d ||
 			id == 0x69f ||
@@ -1091,39 +1100,10 @@ inline bool Is_Flag_Control_D(int type, int id)
 			id == 0x733 ||
 			id == 0x732 ||
 			id == 0x71b ||
-			id == 0x735);
-}
-
-inline bool Is_Flag_Control_E(int type, int id)
-{
-	return Is_Owner_Draw_Message(type) && id == 0x695 && !Session.FUN_0069BBE0();
-}
-
-// FUNCTION: GAMEMD 0x00602490
-bool FUN_00602490(HWND dialog, HWND control)
-{
-	OwnerDraw::WinData *data = NULL;
-	int type;
-
-	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		type = *(int *)((char *)data + 0x6c);
-	} else {
-		type = 0;
-	}
-	int id = GetDlgCtrlID(control);
-	if (Is_Flag_Control_A(type, id)) {
+			id == 0x735)) {
 		return true;
 	}
-	if (Is_Flag_Control_B(type, id)) {
-		return true;
-	}
-	if (Is_Flag_Control_C(type, id)) {
-		return true;
-	}
-	if (Is_Flag_Control_D(type, id)) {
-		return true;
-	}
-	if (Is_Flag_Control_E(type, id)) {
+	if (Is_Owner_Draw_Message(type) && id == 0x695 && !Session.FUN_0069BBE0()) {
 		return true;
 	}
 	return false;
