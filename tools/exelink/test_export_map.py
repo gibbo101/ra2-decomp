@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 import export_map
+import link
 
 PROGRESS = """address,name,result,size,source,symbol
 0x00401080,F::B,MATCH,25,src/f.cpp,?B@F@@QAEXXZ
@@ -17,12 +18,10 @@ PROGRESS = """address,name,result,size,source,symbol
 0x00403000,Asm,RECONSTRUCTED,12,src/ra2asm/a.asm,_Asm
 """
 
-PLACEMENT = {"pieces": [
-    [".text", 0x401000, 128, "project", "?A@F@@QAEXXZ", "code"],
-    [".text", 0x7D0000, 64, "library", "_memcpy", "code"],
-    [".rdata", 0x7E1664, 72, "project", "??_7F@@6B@", "vtable"],
-    [".data", 0x812004, 4, "project", "?static_00403CE0@@YAXXZ", "initialiser"],
-    [".data", 0x87E180, 16, "project", "_audioEvents", "bss"],
+PLACEMENT = {"pieces": [], "symbols": [
+    [".rdata", 0x7E1668, 68, "??_7F@@6B@", "vtable", "f.obj"],
+    [".data", 0x812004, 4, "?static_00403CE0@@YAXXZ", "initialiser", "f.obj"],
+    [".data", 0x87E180, 16, "_audioEvents", "bss", "a.obj"],
 ]}
 
 
@@ -38,16 +37,23 @@ class ExportMapTest(unittest.TestCase):
 
     def test_rows_sorted_with_exact_function_sizes(self):
         count, rows = self.export()
-        self.assertEqual(rows[0], ["address", "name", "size", "kind"])
+        self.assertEqual(rows[0], ["address", "name", "size", "kind", "object"])
         self.assertEqual(rows[1:], [
-            ["0x00401000", "?A@F@@QAEXXZ", "0x75", "function"],
-            ["0x00401080", "?B@F@@QAEXXZ", "0x19", "function"],
-            ["0x00403000", "_Asm", "0xC", "reconstructed"],
-            ["0x007E1664", "??_7F@@6B@", "0x48", "vtable"],
-            ["0x00812004", "?static_00403CE0@@YAXXZ", "0x4", "initialiser"],
-            ["0x0087E180", "_audioEvents", "0x10", "bss"],
+            ["0x00401000", "?A@F@@QAEXXZ", "0x75", "function", "f.obj"],
+            ["0x00401080", "?B@F@@QAEXXZ", "0x19", "function", "f.obj"],
+            ["0x00403000", "_Asm", "0xC", "reconstructed", "a.obj"],
+            ["0x007E1668", "??_7F@@6B@", "0x44", "vtable", "f.obj"],
+            ["0x00812004", "?static_00403CE0@@YAXXZ", "0x4", "initialiser", "f.obj"],
+            ["0x0087E180", "_audioEvents", "0x10", "bss", "a.obj"],
         ])
         self.assertEqual(count, 6)
+
+
+    def test_data_symbols_take_their_offset_in_the_piece(self):
+        piece = {"names": ["??_R4F@@6B@x", "??_7F@@6B@", "??_7G@@6B@"], "offsets": [0, 4, 4], "size": 72}
+        self.assertEqual(link.data_symbols(piece),
+                         [("??_R4F@@6B@x", 0, 4), ("??_7F@@6B@", 4, 68), ("??_7G@@6B@", 4, 68)])
+        self.assertEqual(link.data_symbols({"names": ["_a"], "size": 8}), [("_a", 0, 8)])
 
 
 if __name__ == "__main__":

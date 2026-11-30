@@ -196,7 +196,8 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
                 continue
             if sec["uninitialized"]:
                 if where == "bss":
-                    accepted.append({"names": [m[2]["name"] for m in members], "kind": "bss", "va": va, "size": size,
+                    accepted.append({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
+                                     "kind": "bss", "va": va, "size": size,
                                      "data": None, "relocs": [], "object": path.name, "region": where})
                     continue
                 body = bytes(size)
@@ -260,7 +261,8 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
                 first = next(i for i in range(size) if ours[i] != want[i])
                 reject(name, kind, sec["name"], f"contents differ from retail (first at +0x{first:X})", size, va)
                 continue
-            accepted.append({"names": [m[2]["name"] for m in members], "kind": kind, "va": va, "size": size,
+            accepted.append({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
+                             "kind": kind, "va": va, "size": size,
                              "data": body, "relocs": relocs, "object": path.name, "region": where})
     return accepted, rejected
 

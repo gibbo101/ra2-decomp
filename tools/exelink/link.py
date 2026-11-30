@@ -173,11 +173,14 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
             break
         extra |= new
     if hybrid:
-        placement = [[".text", va, size, origin, name, "code"] for va, size, origin, name in result["text_pieces"]]
+        placement = [[".text", va, size, origin, name] for va, size, origin, name in result["text_pieces"]]
+        symbols = []
         for p in result.get("_data_pieces", ()):
             section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
-            placement.append([section, p["va"], p["size"], "project", p["names"][0], p["kind"]])
-        (out / "placement.json").write_text(json.dumps({"pieces": placement}) + "\n")
+            placement.append([section, p["va"], p["size"], "project", p["names"][0]])
+            for name, off, size in data_symbols(p):
+                symbols.append([section, p["va"] + off, size, name, p["kind"], p.get("object", "")])
+        (out / "placement.json").write_text(json.dumps({"pieces": placement, "symbols": symbols}) + "\n")
     if linked_diff:
         (out / "data_linked_diff.json").write_text(json.dumps(linked_diff, indent=1) + "\n")
     summary = {k: v for k, v in result.items()
@@ -186,6 +189,14 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
                     "unresolved_symbols": sorted(unresolved), "duplicates": sorted(duplicates),
                     "warnings": sorted({l.strip() for l in log.splitlines() if "warning LNK" in l})[:200]})
     return summary
+
+
+def data_symbols(piece):
+    """(name, offset, size) of each symbol in a placed data piece, an alias sharing its address's extent."""
+    offsets = piece.get("offsets") or [0] * len(piece["names"])
+    starts = sorted(set(offsets))
+    ends = dict(zip(starts, starts[1:] + [piece["size"]]))
+    return [(name, off, ends[off] - off) for name, off in zip(piece["names"], offsets)]
 
 
 def main(argv=None):
