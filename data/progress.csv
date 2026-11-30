@@ -7999,6 +7999,7 @@ address,name,result,size,source,symbol
 0x0056C500,_$E240,MATCH,1,src/map.cpp,_$E240
 0x0056C510,MapClass::Zone_Reset,MATCH,1646,src/map.cpp,?Zone_Reset@MapClass@@QAEHXZ
 0x0056CB80,SubzoneHash,MATCH,16,src/map.cpp,?SubzoneHash@@YIHABI@Z
+0x0056D100,MapClass::Is_Same_Cell_Zone,MATCH,290,src/map.cpp,?Is_Same_Cell_Zone@MapClass@@QAE_NABVCell@@0W4MZoneType@@_N22@Z
 0x0056D230,MapClass::Get_Cell_Zone,MATCH,362,src/map.cpp,?Get_Cell_Zone@MapClass@@QAEHPBVCell@@W4MZoneType@@_N@Z
 0x0056CB90,MapClass::Zone_Span,MATCH,1386,src/map.cpp,?Zone_Span@MapClass@@QAEHPAUCellZoneStruct@@HAAH@Z
 0x0056D3A0,MapClass::Get_Cell_Zone_ID,MATCH,78,src/map.cpp,?Get_Cell_Zone_ID@MapClass@@QAEHABVCell@@@Z
@@ -14340,6 +14341,7 @@ address,name,result,size,source,symbol
 0x006D3660,Tactical::Render_Shroud,MATCH,528,src/tactical.cpp,?Render_Shroud@Tactical@@QAEXABV?$TRect@H@@00_N@Z
 0x006D3870,Tactical::Render_Buildings,MATCH,582,src/tactical.cpp,?Render_Buildings@Tactical@@QAEXABV?$TRect@H@@0_N@Z
 0x006D3AC0,Tactical::Render_Terrain,MATCH,582,src/tactical.cpp,?Render_Terrain@Tactical@@QAEXABV?$TRect@H@@0_N@Z
+0x006D3D10,Tactical::Render,MATCH,3643,src/tactical.cpp,?Render@Tactical@@QAEXPAVSurface@@_NH@Z
 0x006D4B50,Tactical::DrawTimer,MATCH,607,src/tactical.cpp,?DrawTimer@Tactical@@SIXHPAVColorScheme@@HPBGPA_KPA_N@Z
 0x006D4DB0,Tactical::Set_Caption_Text,MATCH,66,src/tactical.cpp,?Set_Caption_Text@Tactical@@QAEXPBGH@Z
 0x006D4E00,Tactical::Clear_Caption_Text,MATCH,17,src/tactical.cpp,?Clear_Caption_Text@Tactical@@QAEXXZ

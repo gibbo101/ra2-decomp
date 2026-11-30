@@ -971,11 +971,11 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 				techno->MindControlledBy->CaptureManager->DrawLinks();
 			}
 
-			if (techno->Airstrike && techno->Airstrike->Owner == techno) {
+			if (techno->Airstrike && techno->Airstrike->Owner == techno && techno->Airstrike->Target) {
 				BuildingClass * target = As_Building(techno->Airstrike->Target);
 				if (target != NULL) {
-					DWORD ticks = timeGetTime();
-					DWORD phase = ticks >> timeshift;
+					DWORD phase = timeGetTime();
+					phase >>= timeshift;
 					Coord end = target->Center_Coord();
 					double angle = phase;
 					end.Z += fastmath::sin(angle) * 15.0;

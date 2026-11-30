@@ -8356,6 +8356,7 @@ address,size,symbol,source,sha256
 0x0056C510,1646,?Zone_Reset@MapClass@@QAEHXZ,src/map.cpp,c054495a47994883c2ff7a7f654791fbd205fab54234ecc5cbaf9f49428015cf
 0x0056CB80,16,?SubzoneHash@@YIHABI@Z,src/map.cpp,18b02aad31f39a6cf194711d4e12b0484db52581793d339009f1478ee6c8a186
 0x0056CB90,1386,?Zone_Span@MapClass@@QAEHPAUCellZoneStruct@@HAAH@Z,src/map.cpp,5597952eb138a262cc5363a0bd2a79395aefa4e4dbcfd2f080e8ca526d3ed99f
+0x0056D100,290,?Is_Same_Cell_Zone@MapClass@@QAE_NABVCell@@0W4MZoneType@@_N22@Z,src/map.cpp,de78632d6560c114c6a6fbb36ce2d8a6f164ffc1eb1a18eec01bfa5f6000ef41
 0x0056D230,362,?Get_Cell_Zone@MapClass@@QAEHPBVCell@@W4MZoneType@@_N@Z,src/map.cpp,290a0599c9cbe254645c1c3d734c69b1263cb81509c65a1424d59a1a18647f9d
 0x0056D3A0,78,?Get_Cell_Zone_ID@MapClass@@QAEHABVCell@@@Z,src/map.cpp,b466a9581603b924073634ef7da7b2caebcc18561c9c7a6db6d1f5a7dc29db0b
 0x0056D3F0,54,?Get_Cell_Zone_Index@MapClass@@QAEHABVCell@@@Z,src/map.cpp,226651300930972ccc0ff20a26be3337e498166fb2d3b1b2443ccfcfe6214eab
@@ -14686,6 +14687,7 @@ address,size,symbol,source,sha256
 0x006D3660,528,?Render_Shroud@Tactical@@QAEXABV?$TRect@H@@00_N@Z,src/tactical.cpp,ed58ad93a703a3c9569027c8b0dbef9af0f1f720a77cd6d5acc950d1b4cd4de3
 0x006D3870,582,?Render_Buildings@Tactical@@QAEXABV?$TRect@H@@0_N@Z,src/tactical.cpp,84706c5b8bd5d4902134df45cb6d6aa290e366566d49626f87eecf17817a378c
 0x006D3AC0,582,?Render_Terrain@Tactical@@QAEXABV?$TRect@H@@0_N@Z,src/tactical.cpp,3ded6f4c2d4c025b8f92eb34d582e67f730f486fc822f42e2d225a2437437030
+0x006D3D10,3643,?Render@Tactical@@QAEXPAVSurface@@_NH@Z,src/tactical.cpp,8ea8378cd9fd143af362b492cf070def04abd58ee770da3abf0a262521d4233b
 0x006D4B50,607,?DrawTimer@Tactical@@SIXHPAVColorScheme@@HPBGPA_KPA_N@Z,src/tactical.cpp,0ad9111c797791c0a3d7a4ce29bbf56060d08560b67fbc0daa2cfdc19b4769f5
 0x006D4DB0,66,?Set_Caption_Text@Tactical@@QAEXPBGH@Z,src/tactical.cpp,77e2f35a3d078ba5e2d4ce2ebee3ea6b389aca2ee0e7beb23ed3f20a81e342c0
 0x006D4E00,17,?Clear_Caption_Text@Tactical@@QAEXXZ,src/tactical.cpp,9b7beb7aef857cbc8671f3f1aba1cc64d3c2426958bec5d61b464edbca01ef7d

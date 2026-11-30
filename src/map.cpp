@@ -6,6 +6,8 @@
 #include "always.h"
 #include "rect.h"
 #include "geometry.h"
+#include "astar.h"
+#include "houstype.h"
 #include "map.h"
 #include "_alpha.h"
 #include "_map.h"
@@ -15,7 +17,6 @@
 #include "_tactica.h"
 #include "_zbuffer.h"
 #include "anim.h"
-#include "astar.h"
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
@@ -26,7 +27,6 @@
 #include "globals.h"
 #include "hashtable.h"
 #include "house.h"
-#include "houstype.h"
 #include "incdec.h"
 #include "inline.h"
 #include "isotype.h"
@@ -2350,6 +2350,30 @@ int MapClass::Zone_Reset(void)
 int SubzoneHash(unsigned int const & key)
 {
 	return(key & 0xF | ((key >> 12) & 0xF));
+}
+
+// FUNCTION: GAMEMD 0x0056D100
+bool MapClass::Is_Same_Cell_Zone(Cell const & from, Cell const & to, MZoneType mzone, bool from_bridge, bool to_bridge, bool leavemap)
+{
+	if (mzone == MZONE_NONE) {
+		return(true);
+	}
+
+	bool flocal = Map.In_Local_Radar(from);
+	bool finradar = Map.In_Radar(from);
+
+	if (!flocal && finradar) {
+		return(true);
+	}
+
+	bool tlocal = Map.In_Local_Radar(to);
+	bool tinradar = Map.In_Radar(to);
+
+	if (leavemap && flocal && !tlocal && tinradar) {
+		return(true);
+	}
+
+	return(Get_Cell_Zone(&from, mzone, from_bridge) == Get_Cell_Zone(&to, mzone, to_bridge));
 }
 
 // FUNCTION: GAMEMD 0x0056D230
