@@ -38,6 +38,15 @@ original compiler turns into that function's exact bytes. MATCH means
   copies): `rm` on the files by name or by a glob in one directory, then `rmdir` the
   empty directory. Keep your best source and its header overlay.
 
+- check.py prints at most 400 diff lines; read longer diffs through a wrapper before
+  calling a hunk count final.
+- data/attempts.csv is append-only: add rows with the csv module in append mode. Rewriting
+  the file, even through the csv module, re-quotes every row.
+- Set WINEPREFIX to the worktree's own prefix before any wine or winedbg command, `--help`
+  included: a bare call rewrites the default ~/.wine.
+- tools/inlinebudget.py cannot rebuild a file that has a `#line` directive (queue.cpp); run
+  it with `--src` on a copy without the directive.
+
 ## Loop
 
 1. `uv run tools/ctx.py <ADDR>`: extent, module, names, annotated disassembly,
@@ -177,6 +186,13 @@ Each entry: what the diff showed, then the source change that fixed it.
   dialog control, five). A victim that breaks under several good changes is the fragile one.
 
 ### Evaluation order
+- The two calls of one binary expression, and the operands of a commutative operator, are
+  ordered by a tree weight: Sethi-Ullman label, then node count, then a 16-bit hash that
+  wraps. A call target's hash comes from the callee's front-end symbol number, which rises
+  with every earlier declaration in the file, so include order can swap two calls
+  (0x0056D100 needed astar.h and houstype.h before map.h). Locals and temporaries hash from
+  C2's own ids, given in order of first reference in the function, which declarations and
+  includes outside the function cannot move.
 - Arguments are evaluated right to left. To call a nested callee first (GetDlgItem, an
   INI read), put its result in a temporary.
 - For `a * b` on doubles the right operand loads first: write the operands in the
@@ -266,6 +282,16 @@ Each entry: what the diff showed, then the source change that fixed it.
   first jump target: `case X: return(false);` at the top of the switch (0x004D74E0).
 
 ### Registers
+- VC6 colours values in priority order, each taking the first free of ESI, EDI, EBX, EBP.
+  A value's priority is a sum over blocks of loop weight (1, 2, 4 by depth) times the number
+  of distinct values the block references times the reference cost (2 per variable; a
+  constant 1 to set up; a compare with zero or an in-place result 0), less loop weight times
+  values for each block the value is only carried through. Ties go to the value defined
+  first within a block and to the later block across blocks. A named local outranks the same
+  value as a temporary, and a temporary live across a call inside one statement is never
+  ranked. `build/c2log/` (a local tool with a patched copy of C2.DLL; never committed) prints
+  these numbers for one function: read its README, and treat its value labels after a
+  split as unreliable.
 - ESI and EDI swapped with every other byte identical: add one real use of a variable
   and see whether the allocation flips; if it does, look for the use the original had.
 - Before blaming register allocation, compare the tail and the length: one missing
@@ -735,7 +761,9 @@ Each entry: what the diff showed, then the source change that fixed it.
 - An EBP frame pointer in a function with no floating point (0x0047EFE0): nothing tried
   made VC6 emit one.
 - Keeping a small same-file callee out of line where other callers inline it (txtlabel2
-  0x0072D730, 0x0072E450, 0x0072F540): helpers, budget fillers and call forms all failed.
+  0x0072D730, 0x0072F540): helpers, budget fillers and call forms all failed. 0x0072E450
+  matched once FUN_0072DDB0 called FUN_0072EB50 and FUN_0072EC30 instead of writing their
+  bodies out: check whether the callee's own body should be calls to smaller functions.
 - `DynamicVectorClass<T>`'s constructor and Add are called for some T and inlined for
   others in the original; no instantiation order tried reproduces it.
 
