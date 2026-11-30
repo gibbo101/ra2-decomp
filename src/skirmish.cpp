@@ -211,15 +211,6 @@ void __fastcall FUN_005E2F60(HWND dialog);
 void __fastcall FUN_005E74E0(HWND dialog);
 bool FUN_00608070(HWND dialog);
 
-inline int Skirmish_Slot_Type(int level)
-{
-	if (level == -1) return 1;
-	if (level == 0) return 4;
-	if (level == 1) return 5;
-	if (level == 2) return 6;
-	return 0;
-}
-
 inline int Skirmish_Spot_Limit(int count)
 {
 	if (Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= count) {
@@ -346,7 +337,19 @@ allied:
 				int data = SendDlgItemMessage(window, combo, CB_GETITEMDATA, sel, 0);
 				int side = FUN_004E4170(window, country, -1);
 				int colour = FUN_004E4E20(window, color, -1);
-				Session.Skirmish.SlotData[i][0] = Skirmish_Slot_Type(data);
+				int type;
+				if (data == -1) {
+					type = 1;
+				} else if (data == 0) {
+					type = 4;
+				} else if (data == 1) {
+					type = 5;
+				} else if (data == 2) {
+					type = 6;
+				} else {
+					type = 0;
+				}
+				Session.Skirmish.SlotData[i][0] = type;
 				Session.Skirmish.SlotData[i][1] = side;
 				Session.Skirmish.SlotData[i][2] = colour;
 			}
@@ -779,15 +782,6 @@ void __fastcall FUN_005E2F60(HWND dialog);
 void __fastcall FUN_005E74E0(HWND dialog);
 void FUN_0058BB30(void);
 
-inline int Skirmish_Slot_Level(int type)
-{
-	if (type == 1) return -1;
-	if (type == 4) return 0;
-	if (type == 5) return 1;
-	if (type == 6) return 2;
-	return -1;
-}
-
 // FUNCTION: GAMEMD 0x006AE6E0
 int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lparam)
 {
@@ -829,7 +823,19 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 
 	for (int i = 1; i < 8; i++) {
 		int id = FUN_006ACB60(i - 1);
-		int level = Skirmish_Slot_Level(Session.Skirmish.SlotData[i][0]);
+		int type = Session.Skirmish.SlotData[i][0];
+		int level;
+		if (type == 1) {
+			level = -1;
+		} else if (type == 4) {
+			level = 0;
+		} else if (type == 5) {
+			level = 1;
+		} else if (type == 6) {
+			level = 2;
+		} else {
+			level = -1;
+		}
 		int count = SendDlgItemMessage(window, id, CB_GETCOUNT, 0, 0);
 		for (int k = 0; k < count; k++) {
 			if (SendDlgItemMessage(window, id, CB_GETITEMDATA, k, 0) == level) {

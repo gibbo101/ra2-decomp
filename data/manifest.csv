@@ -14490,7 +14490,7 @@ address,size,symbol,source,sha256
 0x006CB560,588,?Grant@SuperClass@@QAE_N_N00@Z,src/super.cpp,6aa1061fc45d190506a709c6eac582ce4acfd6202000957362dbf427ff8680c4
 0x006CB7B0,97,?Lose@SuperClass@@QAE_NXZ,src/super.cpp,67504ac8848a2377cae03b62c7e15f6b1f0ba7553833f33d0a1381d46173000e
 0x006CB820,10,?SetReadiness@SuperClass@@QAEX_N@Z,src/super.cpp,7c6b6c177cf09210c12be873705b4d8bb0fbc9197bd2e5b5354f41020c09ce09
-0x006CB830,230,?StopPreclickAnim@SuperClass@@QAED_N@Z,src/super.cpp,4087c66e52d59f5e9199a87d6750fd019dc3813d1febc4e64dfa2b703c26217d
+0x006CB830,230,?StopPreclickAnim@SuperClass@@QAE_N_N@Z,src/super.cpp,4087c66e52d59f5e9199a87d6750fd019dc3813d1febc4e64dfa2b703c26217d
 0x006CB920,895,?Discharged@SuperClass@@QAE_N_NABVCell@@@Z,src/super.cpp,852ba4dd2e025d57cd8d2ced6a2039c7fcf5c78f75d7d3bb09a01e02d87c5ce5
 0x006CBCA0,568,?AI@SuperClass@@QAE_N_N@Z,src/super.cpp,02763b5a0120c901d39b03420375e3c84740bb71081e89a0a5187a14a86f134d
 0x006CBEE0,397,?Anim_Stage@SuperClass@@QBEHXZ,src/super.cpp,79cd2e45d6b949d417994ef76e0b87986647511e5a4af3a71282c85dfa937701

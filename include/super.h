@@ -48,7 +48,7 @@ class SuperClass : public AbstractClass
 		bool AI(bool player=false);
 		bool Lose(void);
 		void SetReadiness(bool ready);
-		char StopPreclickAnim(bool isPlayer);
+		bool StopPreclickAnim(bool isPlayer);
 		int GetRechargeTime(void);
 		void DetachAnimation(void);
 		void CreateChronoAnim(Coord coords);

@@ -14144,7 +14144,7 @@ address,name,result,size,source,symbol
 0x006CB560,SuperClass::Grant,MATCH,588,src/super.cpp,?Grant@SuperClass@@QAE_N_N00@Z
 0x006CB7B0,SuperClass::Lose,MATCH,97,src/super.cpp,?Lose@SuperClass@@QAE_NXZ
 0x006CB820,SuperClass::SetReadiness,MATCH,10,src/super.cpp,?SetReadiness@SuperClass@@QAEX_N@Z
-0x006CB830,SuperClass::StopPreclickAnim,MATCH,230,src/super.cpp,?StopPreclickAnim@SuperClass@@QAED_N@Z
+0x006CB830,SuperClass::StopPreclickAnim,MATCH,230,src/super.cpp,?StopPreclickAnim@SuperClass@@QAE_N_N@Z
 0x006CB920,SuperClass::Discharged,MATCH,895,src/super.cpp,?Discharged@SuperClass@@QAE_N_NABVCell@@@Z
 0x006CBCA0,SuperClass::AI,MATCH,568,src/super.cpp,?AI@SuperClass@@QAE_N_N@Z
 0x006CBEE0,SuperClass::Anim_Stage,MATCH,397,src/super.cpp,?Anim_Stage@SuperClass@@QBEHXZ

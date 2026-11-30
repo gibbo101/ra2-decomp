@@ -61,10 +61,7 @@ Verdicts:
 | 0x00639130, 0x00637270 | FUN_00639130 (+ FUN_00637270) | src/planmgr.cpp | single-use helper `Slot_Valid` (evidence: none) | (inside Used_Count) |
 | 0x006547C0 | RadarClass::Compute_Background | src/radar.cpp | single-use helper `Radar_Pixel_Bounds` (evidence: none) | FORCING 99.6% (1746/1746) |
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8% |
-| 0x006ACEE0 | Skirmish_On_WM_COMMAND | src/skirmish.cpp | single-use helper `Skirmish_Slot_Type` (evidence: none) | FORCING 98.5% (3382/3382) |
-| 0x006AE6E0 | Skirmish_On_WM_INITDIALOG | src/skirmish.cpp | single-use helper `Skirmish_Slot_Level` (evidence: none) | FORCING 78.1% (2072/2082) |
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
-| 0x006CB560 | SuperClass::Grant | src/super.cpp | single-use helper `Begin_Charge` (evidence: none) | SIDE-EFFECT (0x006CE2C0 not emitted) |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
 | 0x006D6D10 | Tactical::Draw_Overlays | src/tactical.cpp | single-use helper `Draw_Cell_Overlay_Shadow` (evidence: none) | FORCING 94.1% (1267/1232) |
 | 0x006F9E50 | TechnoClass::AI | src/techno.cpp | single-use helper `Spark_Coord` (evidence: none) | FORCING 99.4% (4533/4533) |
@@ -90,7 +87,6 @@ Verdicts:
 | 0x007AB8E0 | FUN_007AB8E0 | src/wonline.cpp | single-use helper `Forget_Locale` (evidence: none) | FORCING 32.7% (765/527) |
 | 0x00787010 | Login_WOL | src/wonline.cpp | single-use helper `Clear_Channel_Lists` (evidence: none) | FORCING 45.8% (1924/1882) |
 | 0x005CB440 | UnholyAlliance::SpawnBaseUnits | src/mpunholyalliance.cpp | single-use helper `Base_Spot` (evidence: none) | FORCING 72.5% (242/242) |
-| 0x00699980 | SessionClass::Read_Scenario_Descriptions | src/session.cpp | wrapper used several times in one function `Next_File` (evidence: none) | FORCING 69.5% (2186/2155) |
 | 0x00533FD0 | Allocate_Surfaces | src/init.cpp | wrapper used several times in one function `System_Memory_Flag` (evidence: none) | FORCING 57.8% (1133/1137) |
 | 0x005C1DC0 | MPCooperative::vt_entry_18 | src/mpcoop.cpp | wrapper used several times in one function `Set_Player_Country` (evidence: none) | FORCING 86.2% (486/475) |
 | 0x0078F200 | FUN_0078F200 | src/wonline.cpp | wrapper used several times in one function `Wide_Squad_Name` (evidence: none) | FORCING 61.6% (968/959) |
@@ -98,4 +94,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 77, SIDE-EFFECT 5.
+FORCING 74, SIDE-EFFECT 4.
