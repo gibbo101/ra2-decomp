@@ -7664,14 +7664,6 @@ namespace UI {
 void __fastcall GetKeyboardKeyString(unsigned short key, wchar_t *buffer);
 }
 int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags);
-inline int Draw_Hotkey_Text0(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return ODDrawTextBG(surface, text, rect, font, color, flags); }
-inline int Draw_Hotkey_Text1(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return Draw_Hotkey_Text0(surface, text, rect, font, color, flags); }
-inline int Draw_Hotkey_Text2(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return Draw_Hotkey_Text1(surface, text, rect, font, color, flags); }
-inline int Draw_Hotkey_Text3(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return Draw_Hotkey_Text2(surface, text, rect, font, color, flags); }
-inline int Draw_Hotkey_Text4(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return Draw_Hotkey_Text3(surface, text, rect, font, color, flags); }
-inline int Draw_Hotkey_Text5(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return Draw_Hotkey_Text4(surface, text, rect, font, color, flags); }
-inline int Draw_Hotkey_Text6(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return Draw_Hotkey_Text5(surface, text, rect, font, color, flags); }
-inline int Draw_Hotkey_Text7(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags) { return Draw_Hotkey_Text6(surface, text, rect, font, color, flags); }
 
 static inline WNDPROC Find_Original_Proc(HWND &window)
 {
@@ -7796,7 +7788,7 @@ LRESULT CALLBACK OwnerDraw::HotkeyHandler(HWND window, UINT message, WPARAM wpar
 				rect.top += 4;
 				rect.right -= 4;
 				rect.bottom -= 4;
-				Draw_Hotkey_Text7(AlternateSurface, text, &rect, data->Font, OwnerDraw::PrimaryTextColor, DT_SINGLELINE | DT_VCENTER);
+				ODDrawTextBG(AlternateSurface, text, &rect, data->Font, OwnerDraw::PrimaryTextColor, DT_SINGLELINE | DT_VCENTER);
 			}
 			ValidateRect(window, NULL);
 		}
@@ -8381,17 +8373,12 @@ void ODDrawButtonRect(Surface & surf, Rect const & rect, int offset)
 	}
 }
 
-inline unsigned Color_To_Pixel(unsigned color)
-{
-	return (GetGValue(color) >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft)
-		| (GetBValue(color) >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft)
-		| (GetRValue(color) >> Drawing::RedShiftRight << Drawing::RedShiftLeft);
-}
-
 // FUNCTION: GAMEMD 0x00620F60
 int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags)
 {
-	unsigned pixel = Color_To_Pixel(color);
+	unsigned pixel = (GetRValue(color) >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
+		| (GetBValue(color) >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft)
+		| (GetGValue(color) >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft);
 	int x = rect->left;
 	int y = rect->top;
 	int width = rect->right - x;
@@ -8411,7 +8398,9 @@ int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, B
 // OwnerDraw::DrawWideText
 int __fastcall OwnerDraw::DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8)
 {
-	unsigned pixel = Color_To_Pixel(color);
+	unsigned pixel = (GetRValue(color) >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
+		| (GetBValue(color) >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft)
+		| (GetGValue(color) >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft);
 	int x = rect->Left;
 	int y = rect->Top;
 	int width = rect->Right - rect->Left;
