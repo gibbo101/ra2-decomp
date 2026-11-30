@@ -1,5 +1,5 @@
 // best 82.8% raw / 99.8% normalised (6965/6967 B), no overlay, = c3 (no natural form moved it): Next_Tile_From_Set below replaces main's body at 0x00544E00; the rest splices after the _$E214 marker before 0x00549830
-// needs rulings 1 and 7; left: no-z alpha buffer-end multiply list [W,SH,2] vs exe [SH,W,2]: C2 re-tree hash, SpanHeight field web id 53 (0x06A0) < Get_Buffer_Width return local id 1015 (0x7EE0)
+// needs rulings 1 and 7; left: the no-z alpha buffer-end multiply loads SpanHeight after SpanWidth's side (exe: mov edi,[SpanHeight]; mov edx,[SpanWidth]; mov ecx,edi; imul ecx,[ebp+0x28]; add ecx,edx); NOT the re-tree sort (the comparator log is the same in a form that gives the exe's code): set later by register pressure or scheduling
 // FUNCTION: GAMEMD 0x00544E00
 IsometricTileTypeClass * IsometricTileTypeClass::Next_Tile_From_Set(int index)
 {
