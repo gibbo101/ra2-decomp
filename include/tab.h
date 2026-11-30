@@ -44,14 +44,14 @@ class TabClass: public SidebarClass, public INoticeSink
 
 	public:
 		void FUN_006D0FD0(void);
-		void FUN_006D1200(void);
+		void Show_Buttons(void);
 		void FUN_006D04A0(void);
 		void FUN_006D04D0(void);
 		void Hide_Buttons(void);
 		void Open_Thumb(void);
 		void Close_Thumb(void);
-		void FUN_006D1570(void);
-		void FUN_006D15F0(void);
+		void Show_Thumb_Button(void);
+		void Hide_Thumb_Button(void);
 
 	private:
 

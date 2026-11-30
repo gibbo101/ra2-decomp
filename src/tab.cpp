@@ -302,14 +302,14 @@ bool TabClass::Activate(int control)
 	if (ok) {
 		if (IsSidebarActive) {
 			if (ThumbActive) {
-				FUN_006D1200();
+				Show_Buttons();
 			} else {
-				FUN_006D1570();
+				Show_Thumb_Button();
 			}
 		} else if (ThumbActive) {
 			Hide_Buttons();
 		} else {
-			FUN_006D15F0();
+			Hide_Thumb_Button();
 		}
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
@@ -648,7 +648,7 @@ void __cdecl FUN_006D1130(void)
 }
 
 // FUNCTION: GAMEMD 0x006D1200
-void TabClass::FUN_006D1200(void)
+void TabClass::Show_Buttons(void)
 {
 	FUN_006D04A0();
 	Add_A_Button(CommandBarStatics::ButtonA);
@@ -693,14 +693,14 @@ void TabClass::Hide_Buttons(void)
 }
 
 // FUNCTION: GAMEMD 0x006D1570
-void TabClass::FUN_006D1570(void)
+void TabClass::Show_Thumb_Button(void)
 {
 	Add_A_Button(CommandBarStatics::ButtonB);
 	FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
 }
 
 // FUNCTION: GAMEMD 0x006D15F0
-void TabClass::FUN_006D15F0(void)
+void TabClass::Hide_Thumb_Button(void)
 {
 	Remove_A_Button(CommandBarStatics::ButtonB);
 	ToolTips->Remove(0xF1);
@@ -710,9 +710,9 @@ void TabClass::FUN_006D15F0(void)
 void TabClass::Open_Thumb(void)
 {
 	if (!ThumbActive) {
-		FUN_006D15F0();
+		Hide_Thumb_Button();
 		ThumbActive = true;
-		FUN_006D1200();
+		Show_Buttons();
 		IsToRedraw = true;
 		Flag_To_Redraw();
 	}
@@ -724,7 +724,7 @@ void TabClass::Close_Thumb(void)
 	if (ThumbActive) {
 		Hide_Buttons();
 		ThumbActive = false;
-		FUN_006D1570();
+		Show_Thumb_Button();
 		IsToRedraw = true;
 		Flag_To_Redraw();
 	}

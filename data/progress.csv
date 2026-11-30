@@ -14287,10 +14287,10 @@ address,name,result,size,source,symbol
 0x006D0FB0,FUN_006D0FB0,MATCH,29,src/tab.cpp,?FUN_006D0FB0@@YIXPAVShapeButtonClass@@HH@Z
 0x006D0FD0,TabClass::FUN_006D0FD0,MATCH,345,src/tab.cpp,?FUN_006D0FD0@TabClass@@QAEXXZ
 0x006D1130,FUN_006D1130,MATCH,204,src/tab.cpp,?FUN_006D1130@@YAXXZ
-0x006D1200,TabClass::FUN_006D1200,MATCH,752,src/tab.cpp,?FUN_006D1200@TabClass@@QAEXXZ
+0x006D1200,TabClass::Show_Buttons,MATCH,752,src/tab.cpp,?Show_Buttons@TabClass@@QAEXXZ
 0x006D14F0,TabClass::Hide_Buttons,MATCH,116,src/tab.cpp,?Hide_Buttons@TabClass@@QAEXXZ
-0x006D1570,TabClass::FUN_006D1570,MATCH,116,src/tab.cpp,?FUN_006D1570@TabClass@@QAEXXZ
-0x006D15F0,TabClass::FUN_006D15F0,MATCH,27,src/tab.cpp,?FUN_006D15F0@TabClass@@QAEXXZ
+0x006D1570,TabClass::Show_Thumb_Button,MATCH,116,src/tab.cpp,?Show_Thumb_Button@TabClass@@QAEXXZ
+0x006D15F0,TabClass::Hide_Thumb_Button,MATCH,27,src/tab.cpp,?Hide_Thumb_Button@TabClass@@QAEXXZ
 0x006D1610,TabClass::Open_Thumb,MATCH,71,src/tab.cpp,?Open_Thumb@TabClass@@QAEXXZ
 0x006D1660,TabClass::Close_Thumb,MATCH,270,src/tab.cpp,?Close_Thumb@TabClass@@QAEXXZ
 0x006D1770,TabClass::INoticeSink_Unknown,MATCH,132,src/tab.cpp,?INoticeSink_Unknown@TabClass@@UAE_NKK@Z
