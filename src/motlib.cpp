@@ -63,6 +63,7 @@ extern HWND DAT_00ABF240;
 extern HGDIOBJ DAT_00ABF244;
 extern TEXTMETRIC DAT_00ABF1C8;
 extern void FUN_005BC530(void);
+extern void FUN_005BC3C0(void);
 extern void __fastcall FUN_0053E420(HWND);
 extern void __fastcall FUN_0053E3C0(HWND);
 extern int DAT_00ABF128;
@@ -117,20 +118,13 @@ void FUN_005BC300(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC370
-void FUN_005BC370(void)
+void Debug_Window_Show_Or_Defer(void)
 {
 	if (DAT_00ABF234 == NULL) {
 		DAT_00ABF239 = true;
 		return;
 	}
-	if (DAT_00ABF238) {
-		if (DAT_00ABF240 == NULL) {
-			FUN_005BC530();
-		}
-		DAT_00ABF23A = true;
-		ShowWindow(DAT_00ABF240, SW_SHOWNORMAL);
-		SetFocus(DAT_00ABF234);
-	}
+	FUN_005BC3C0();
 }
 
 // FUNCTION: GAMEMD 0x005BC3C0
@@ -157,7 +151,7 @@ void FUN_005BC400(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC420
-int FUN_005BC420(void)
+int Debug_Window_Is_Shown(void)
 {
 	if (DAT_00ABF23A || DAT_00ABF239) {
 		return 1;
@@ -178,7 +172,7 @@ DebugPage * __fastcall FUN_005BC450(int index)
 }
 
 // FUNCTION: GAMEMD 0x005BC460
-void __fastcall FUN_005BC460(int index)
+void __fastcall Debug_Window_Select_Page(int index)
 {
 	DebugPage * page = DAT_00ABF168[index];
 	DAT_00ABF23C = page;
@@ -187,7 +181,7 @@ void __fastcall FUN_005BC460(int index)
 }
 
 // FUNCTION: GAMEMD 0x005BC4D0
-void FUN_005BC4D0(void)
+void Debug_Window_Reset_Pages(void)
 {
 	for (int i = 0; i < 8; i++) {
 		DAT_00ABF168[i]->Reset();
@@ -408,11 +402,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		}
 	}
 	if (msg == WM_COMMAND) {
-		DAT_00ABF239 = false;
-		if (DAT_00ABF240 != NULL) {
-			DAT_00ABF23A = false;
-			ShowWindow(DAT_00ABF240, SW_HIDE);
-		}
+		FUN_005BC400();
 		return TRUE;
 	}
 	return FALSE;
@@ -617,7 +607,7 @@ void __cdecl FUN_005BD1F0(DebugPage * page, char const * format, ...)
 }
 
 // FUNCTION: GAMEMD 0x005BD240
-void __cdecl FUN_005BD240(DebugPage * page, wchar_t const * format, ...)
+void __cdecl Printf(DebugPage * page, wchar_t const * format, ...)
 {
 	char buffer[256];
 	wchar_t wide[256];

@@ -135,7 +135,7 @@ void Add_CRC(unsigned int *crc, unsigned int val);
 HWND FUN_00775B10(void);
 extern int DAT_00B779C4;
 int __fastcall FUN_005422D0(IPXManagerClass *ipx);
-int __fastcall FUN_0064BDD0(void * buf, int bufsize);
+int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
 char const * __fastcall FUN_005B3950(int mission);
 extern int DAT_00B04468;
@@ -327,41 +327,8 @@ extern unsigned int DAT_00B04474[256];
 int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClass *net, CDTimerClass<FrameTimerClass> *skip_crc, FrameSyncStruct *their);
 void __fastcall Clean_DoList(ConnManClass *net);
 
-static inline void _Clean_DoList1(ConnManClass *net)
-{
-	Clean_DoList(net);
-}
-static inline void _Clean_DoList2(ConnManClass *net)
-{
-	_Clean_DoList1(net);
-}
-static inline void _Clean_DoList3(ConnManClass *net)
-{
-	_Clean_DoList2(net);
-}
-static inline void _Clean_DoList4(ConnManClass *net)
-{
-	_Clean_DoList3(net);
-}
-static inline void _Clean_DoList5(ConnManClass *net)
-{
-	_Clean_DoList4(net);
-}
-static inline void _Clean_DoList6(ConnManClass *net)
-{
-	_Clean_DoList5(net);
-}
-static inline void _Clean_DoList7(ConnManClass *net)
-{
-	_Clean_DoList6(net);
-}
-static inline void _Clean_DoList8(ConnManClass *net)
-{
-	_Clean_DoList7(net);
-}
 void __fastcall Queue_Record(void);
-void __fastcall Queue_AI_Multiplayer(void);
-void __fastcall FUN_00652540(void *list);
+static void __fastcall Queue_AI_Multiplayer(void);
 void __fastcall FUN_0064DAB0(void);
 void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall FUN_006516F0(int index, EventClass *ev);
@@ -369,115 +336,20 @@ void __fastcall FUN_006BEC60(void);
 void __fastcall FUN_006BEC50(int code);
 extern unsigned char DAT_00B04880;
 
+static void Queue_AI_Normal(void);
+static void Queue_Playback(void);
+
 // FUNCTION: GAMEMD 0x00647260
 void Queue_AI(void)
 {
 	if (Session.Play) {
-		int numevents;
-		EventClass event;
-		int i;
-		int ok;
-		static int mx, my;
-		int max_houses;
-		HousesType base_house;
-		int key;
-		int testframe;
-
-		if (Keyboard->Check()) {
-			key = Keyboard->Get();
-			if (key == KA_ESC || Session.Attract) {
-				GameActive = 0;
-				return;
-			}
-		}
-
-		if (Session.Attract && Frame > 0 &&
-			(mx != Get_Mouse_X() || my != Get_Mouse_Y())) {
-			GameActive = 0;
-			return;
-		}
-		mx = Get_Mouse_X();
-		my = Get_Mouse_Y();
-
-		FUN_0064DAB0();
-		DAT_00B04474[Frame & 0xff] = DAT_00AC51FC;
-
-		if (Frame >= Session.TrapPrintCRC) {
-			if (DAT_00B04880) {
-				FUN_006516F0(Frame % 256, NULL);
-			} else {
-				Print_CRCs(NULL);
-			}
-			FUN_006BEC60();
-			FUN_006BEC50(0);
-		}
-
-		if (Frame == 0 && Session.Type != GAME_NORMAL) {
-			return;
-		}
-
-		testframe = ((Frame + (Session.FrameSendRate - 1)) / Session.FrameSendRate) * Session.FrameSendRate;
-		if ((Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) &&
-			Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
-			if (Frame != testframe) {
-				return;
-			}
-		}
-
-		ok = 1;
-		if (Session.RecordFile.Read(&numevents, sizeof(numevents)) == sizeof(numevents)) {
-			for (i = 0; i < numevents; i++) {
-				if (Session.RecordFile.Read(&event, sizeof(EventClass)) == sizeof(EventClass)) {
-					event.IsExecuted = 0;
-					DoList.Add(event);
-				}
-				else {
-					ok = 0;
-					break;
-				}
-			}
-		}
-		else {
-			ok = 0;
-		}
-
-		if (!ok) {
-			GameActive = 0;
-			return;
-		}
-
-		if (Session.Type == GAME_NORMAL) {
-			max_houses = 1;
-			base_house = PlayerPtr->Class->House;
-		}
-		else {
-			max_houses = Session.MaxPlayers;
-			base_house = HOUSE_FIRST;
-		}
-		if (!Execute_DoList(max_houses, base_house, NULL, NULL, NULL)) {
-			GameActive = 0;
-			return;
-		}
-
-		_Clean_DoList8(NULL);
+		Queue_Playback();
 	}
 	else {
 		switch (Session.Type) {
 			case GAME_SKIRMISH:
 			case GAME_NORMAL:
-				while (OutList.Count) {
-					OutList.First().IsExecuted = false;
-					DoList.Add(OutList.First());
-					FUN_00652540(&OutList);
-				}
-				if (Session.Record) {
-					Queue_Record();
-				}
-				if (!Execute_DoList(1, PlayerPtr->Class->House, NULL, NULL, NULL)) {
-					GameActive = 0;
-					return;
-				}
-				_Clean_DoList8(NULL);
+				Queue_AI_Normal();
 				break;
 
 			case GAME_MODEM:
@@ -718,7 +590,7 @@ static int Process_Send_Period(ConnManClass *net)
 }
 
 // FUNCTION: GAMEMD 0x006475F0
-void __fastcall Queue_AI_Multiplayer(void)
+static void __fastcall Queue_AI_Multiplayer(void)
 {
 	if (Session.Type == GAME_SKIRMISH) return;
 
@@ -1956,7 +1828,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 }
 
 // FUNCTION: GAMEMD 0x0064CD30
-void __fastcall FUN_0064CD30(int start, int count, xTargetClass whom, xTargetClass * destination)
+void __fastcall Update_Event_Destination(int start, int count, xTargetClass whom, xTargetClass * destination)
 {
 	for (int i = start; i <= start + count; i++) {
 		if (whom == MegaMissionList[i].Data.MegaMission.Whom) {
@@ -2057,14 +1929,14 @@ void __fastcall FUN_0064CDA0(int start, int count)
 				newcell = !found ? lastgood : Cell((int)pos.X, (int)pos.Y);
 				cells[n] = newcell;
 				TargetClass dest(&Map[newcell]);
-				FUN_0064CD30(start, count, TargetClass(mover), &dest);
+				Update_Event_Destination(start, count, TargetClass(mover), &dest);
 				Map[newcell].IsToGrowVeins = true;
 				taken[n] = true;
 			}
 			for (int scan = n + 1; scan < movers.Count(); scan++) {
 				if (!taken[scan] && mover->Get_Cell() == movers[scan]->Get_Cell()) {
 					TargetClass dest(&Map[newcell]);
-					FUN_0064CD30(start, count, TargetClass(movers[scan]), &dest);
+					Update_Event_Destination(start, count, TargetClass(movers[scan]), &dest);
 					taken[scan] = true;
 				}
 			}
@@ -2839,6 +2711,117 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 }
 
+static void Queue_AI_Normal(void)
+{
+	while (OutList.Count) {
+		OutList.First().IsExecuted = false;
+		DoList.Add(OutList.First());
+		OutList.Next();
+	}
+
+	if (Session.Record) {
+		Queue_Record();
+	}
+
+	if (!Execute_DoList(1, PlayerPtr->Class->House, NULL, NULL, NULL)) {
+		GameActive = 0;
+		return;
+	}
+
+	Clean_DoList(NULL);
+}
+
+static void Queue_Playback(void)
+{
+	int numevents;
+	EventClass event;
+	int i;
+	int ok;
+	static int mx, my;
+	int max_houses;
+	HousesType base_house;
+	int key;
+	int testframe;
+
+	if (Keyboard->Check()) {
+		key = Keyboard->Get();
+		if (key == KA_ESC || Session.Attract) {
+			GameActive = 0;
+			return;
+		}
+	}
+
+	if (Session.Attract && Frame > 0 &&
+		(mx != Get_Mouse_X() || my != Get_Mouse_Y())) {
+		GameActive = 0;
+		return;
+	}
+	mx = Get_Mouse_X();
+	my = Get_Mouse_Y();
+
+	FUN_0064DAB0();
+	DAT_00B04474[Frame & 0xff] = DAT_00AC51FC;
+
+	if (Frame >= Session.TrapPrintCRC) {
+		if (DAT_00B04880) {
+			FUN_006516F0(Frame % 256, NULL);
+		} else {
+			Print_CRCs(NULL);
+		}
+		FUN_006BEC60();
+		FUN_006BEC50(0);
+	}
+
+	if (Frame == 0 && Session.Type != GAME_NORMAL) {
+		return;
+	}
+
+	testframe = ((Frame + (Session.FrameSendRate - 1)) / Session.FrameSendRate) * Session.FrameSendRate;
+	if ((Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) &&
+		Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
+		if (Frame != testframe) {
+			return;
+		}
+	}
+
+	ok = 1;
+	if (Session.RecordFile.Read(&numevents, sizeof(numevents)) == sizeof(numevents)) {
+		for (i = 0; i < numevents; i++) {
+			if (Session.RecordFile.Read(&event, sizeof(EventClass)) == sizeof(EventClass)) {
+				event.IsExecuted = 0;
+				DoList.Add(event);
+			}
+			else {
+				ok = 0;
+				break;
+			}
+		}
+	}
+	else {
+		ok = 0;
+	}
+
+	if (!ok) {
+		GameActive = 0;
+		return;
+	}
+
+	if (Session.Type == GAME_NORMAL) {
+		max_houses = 1;
+		base_house = PlayerPtr->Class->House;
+	}
+	else {
+		max_houses = Session.MaxPlayers;
+		base_house = HOUSE_FIRST;
+	}
+	if (!Execute_DoList(max_houses, base_house, NULL, NULL, NULL)) {
+		GameActive = 0;
+		return;
+	}
+
+	Clean_DoList(NULL);
+}
+
 #pragma pack(push, 1)
 struct SyncHouseRecord {
 	char Name[0x14];
@@ -3428,7 +3411,7 @@ void FUN_00652100(void)
 namespace FPSCounter { extern unsigned CurrentFrameRate; }
 
 // FUNCTION: GAMEMD 0x00652110
-void __fastcall FUN_00652110(FrameSyncStruct *their, int index)
+void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index)
 {
 	long frame;
 	unsigned int delay;
@@ -3615,7 +3598,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 					}
 					if (their[player].frame < mega->Frame - mega->Delay) {
 						their[player].frame = mega->Frame - mega->Delay;
-						FUN_00652110(their, player);
+						Calc_Frames_Behind(their, player);
 						if (Ipx.Connection_Name(mega->ID)) {
 							DebugString("Got MEGAFRAMEINFO frame update from %s. New frame = %d\n",
 										FUN_007350C0(Ipx.Connection_Name(mega->ID)), their[player].frame);
@@ -3667,7 +3650,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 				DebugString("Player ready\n");
 			}
 			t->frame = event->Frame - event->Data.FrameInfo.Delay;
-			FUN_00652110(their, index);
+			Calc_Frames_Behind(their, index);
 		}
 		if (event->Data.FrameInfo.CommandCount > t->sent) {
 			t->sent = event->Data.FrameInfo.CommandCount;
@@ -3705,7 +3688,7 @@ static int Breakup_Receive_Packet(void * buf, int bufsize)
 		count = Extract_Uncompressed_Events(buf, bufsize);
 		break;
 	default:
-		count = FUN_0064BDD0(buf, bufsize);
+		count = Extract_Compressed_Events(buf, bufsize);
 		break;
 	}
 	return count;
@@ -3914,6 +3897,175 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 
 	*added = num;
 	return size;
+}
+
+extern xTargetClass DAT_00AFA468[64][128];
+
+// FUNCTION: GAMEMD 0x0064BDD0
+int __fastcall Extract_Compressed_Events(void * buf, int bufsize)
+{
+	int pos = 0;
+	int leftover = bufsize;
+	EventClass * event;
+	int count = 0;
+	int datasize = 0;
+	EventClass eventdata;
+	unsigned char numunits = 0;
+	int sender;
+	int index;
+	int units;
+	int reused;
+	xTargetClass * src;
+	xTargetClass * from;
+	xTargetClass * dest;
+
+	memset(&eventdata, 0, sizeof(EventClass));
+
+	datasize = (offsetof(EventClass, Data) + sizeof(eventdata.Data.FrameInfo)) - sizeof(eventdata.Type);
+	event = (EventClass *)(((char *)buf) + pos);
+	sender = event->ID;
+
+	while ((unsigned)leftover >= (datasize + sizeof(eventdata.Type))) {
+		if (event->Type != EventClass::FRAMESYNC) {
+			if (event->Type == EventClass::FRAMEINFO) {
+				eventdata.Frame = event->Frame;
+				eventdata.ID = event->ID;
+				pos += (offsetof(EventClass, Data) - sizeof(eventdata.Type));
+				leftover -= (offsetof(EventClass, Data) - sizeof(eventdata.Type));
+			} else if (event->Type == EventClass::MEGAMISSION) {
+				numunits = *(((unsigned char *)buf) + pos + sizeof(eventdata.Type));
+				pos += sizeof(numunits);
+				leftover -= sizeof(numunits);
+			}
+
+			memset(&eventdata.Data, 0, sizeof(eventdata.Data));
+			eventdata.Type = event->Type;
+			datasize = EventClass::EventLength[eventdata.Type];
+
+			switch (eventdata.Type) {
+			case EventClass::RESPONSE_TIME:
+				memcpy(&eventdata.Data.FrameInfo.Delay, ((char *)buf) + pos + sizeof(eventdata.Type), datasize);
+				break;
+
+			case EventClass::ADDPLAYER:
+				memcpy(&eventdata.Data.Variable.Size, ((char *)buf) + pos + sizeof(eventdata.Type), datasize);
+				eventdata.Data.Variable.Pointer = new char[eventdata.Data.Variable.Size];
+				memcpy(eventdata.Data.Variable.Pointer, ((char *)buf) + pos + sizeof(eventdata.Type) + datasize,
+					   eventdata.Data.Variable.Size);
+				pos += eventdata.Data.Variable.Size;
+				leftover -= eventdata.Data.Variable.Size;
+				break;
+
+			case EventClass::MEGAMISSION:
+				memcpy(&eventdata.Data.MegaMission, ((char *)buf) + pos + sizeof(eventdata.Type), datasize);
+
+				if (numunits > 1) {
+					pos += (datasize + sizeof(eventdata.Type));
+					leftover -= (datasize + sizeof(eventdata.Type));
+					datasize = sizeof(eventdata.Data.MegaMission.Whom);
+					DebugString("Decoding new MEGAMISSION\n");
+					index = eventdata.Data.MegaMission.Slot + sender * 8;
+					DAT_00AFA468[index][0] = eventdata.Data.MegaMission.Whom;
+					units = 1;
+					DAT_00AC50FC[index] = units;
+					if (!eventdata.Frame || !eventdata.Type) {
+						DebugString("Frame %d:Empty megamission decoded\n", Frame);
+					}
+					if (numunits) {
+						src = (xTargetClass *)(((char *)buf) + pos);
+						dest = &DAT_00AFA468[index][units];
+						while (numunits) {
+							if (!DoList.Add(eventdata)) {
+								return(-1);
+							}
+							xTargetClass const next = *src;
+							eventdata.Data.MegaMission.Whom.RTTI = next.RTTI;
+							count++;
+							numunits--;
+							eventdata.Data.MegaMission.Whom.ID = next.ID;
+							units++;
+							memcpy(dest++, &eventdata.Data.MegaMission.Whom, sizeof(xTargetClass));
+							DAT_00AC50FC[index] = units;
+							if (numunits == 1) {
+								datasize -= sizeof(eventdata.Type);
+								DebugString("Got new unit list for player %d with %d units in slot %d\n", sender, units, eventdata.Data.MegaMission.Slot);
+								break;
+							} else {
+								pos += datasize;
+								src++;
+								leftover -= datasize;
+							}
+						}
+					}
+				} else if (numunits == 0) {
+					pos += (datasize + sizeof(eventdata.Type));
+					index = eventdata.Data.MegaMission.Slot + sender * 8;
+					numunits = DAT_00AC50FC[index];
+					leftover -= (datasize + sizeof(eventdata.Type));
+					datasize = sizeof(eventdata.Data.MegaMission.Whom);
+					reused = 1;
+					eventdata.Data.MegaMission.Whom = DAT_00AFA468[index][0];
+					if (!eventdata.Frame || !eventdata.Type) {
+						DebugString("Frame %d:Empty megamission decoded from slot %d. Player %d\n", Frame, eventdata.Data.MegaMission.Slot, sender);
+					}
+					if (numunits) {
+						from = &DAT_00AFA468[index][reused];
+						while (numunits) {
+							if (!DoList.Add(eventdata)) {
+								return(-1);
+							}
+							count++;
+							numunits--;
+							reused++;
+							memcpy(&eventdata.Data.MegaMission.Whom, from++, sizeof(xTargetClass));
+							if (numunits == 1) {
+								datasize = -1;
+								DebugString("Used old unit list in slot %d - %d bytes saved\n", eventdata.Data.MegaMission.Slot, reused * sizeof(xTargetClass));
+								break;
+							}
+						}
+					}
+				}
+				break;
+
+			default:
+				memcpy(&eventdata.Data, ((char *)buf) + pos + sizeof(eventdata.Type), datasize);
+				break;
+			}
+
+			if (!eventdata.Frame || !eventdata.Type) {
+				DebugString("Frame %d: Empty event being added to queue\n", Frame);
+			}
+
+			if (!DoList.Add(eventdata)) {
+				if (eventdata.Type == EventClass::ADDPLAYER) {
+					delete [] eventdata.Data.Variable.Pointer;
+				}
+				return(-1);
+			}
+
+			count++;
+
+			pos += (datasize + sizeof(eventdata.Type));
+			leftover -= (datasize + sizeof(eventdata.Type));
+
+			if (!leftover) {
+				break;
+			}
+			event = (EventClass *)(((char *)buf) + pos);
+			datasize = EventClass::EventLength[event->Type];
+			if (event->Type == EventClass::MEGAMISSION) {
+				datasize += sizeof(numunits);
+			}
+		} else {
+			pos += (datasize + sizeof(eventdata.Type));
+			leftover -= (datasize + sizeof(eventdata.Type));
+			event = (EventClass *)(((char *)buf) + pos);
+			datasize = (offsetof(EventClass, Data) + sizeof(eventdata.Data.FrameInfo)) - sizeof(eventdata.Type);
+		}
+	}
+
+	return(count);
 }
 
 #include "_surface.h"

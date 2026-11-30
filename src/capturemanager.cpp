@@ -187,9 +187,7 @@ bool CaptureManagerClass::CaptureUnit(AbstractClass * target)
 	}
 
 	if (MaxControlNodes == 1) {
-		for (int index = ControlNodes.Count() - 1; index >= 0; index--) {
-			FreeUnit(ControlNodes[index]->Unit);
-		}
+		FreeAll();
 	}
 
 	HouseClass * previous = techno->Owner_HouseClass();

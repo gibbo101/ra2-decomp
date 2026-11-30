@@ -213,10 +213,10 @@ void GScreenClass::Render(void)
 	DrawFlags = GS_REDRAW_DIRTY;
 
 	if (!FUN_0053BAE0()) {
-		TacticalMap->Render(*CompositeSurface, redraw, DRAW_PASS_PAN);
-		TacticalMap->Render(*CompositeSurface, redraw, DRAW_PASS_BACKGROUND);
+		TacticalMap->Render(CompositeSurface, redraw, DRAW_PASS_PAN);
+		TacticalMap->Render(CompositeSurface, redraw, DRAW_PASS_BACKGROUND);
 		Draw_It(complete);
-		TacticalMap->Render(*CompositeSurface, redraw, DRAW_PASS_FOREGROUND);
+		TacticalMap->Render(CompositeSurface, redraw, DRAW_PASS_FOREGROUND);
 	}
 
 	if (SidebarClass::IsToEraseSidebarMouse && !Unsorted::ArmageddonMode) {

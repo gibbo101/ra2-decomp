@@ -29,7 +29,7 @@ rc_ptr_base::~rc_ptr_base(void)
 }
 
 // FUNCTION: GAMEMD 0x0065D480
-void rc_ptr_base::FUN_0065D480(void * ptr)
+void rc_ptr_base::Assign(void * ptr)
 {
 	rc_object * p = (rc_object *)ptr;
 	if (p != Ptr) {

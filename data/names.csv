@@ -1,6 +1,7 @@
 address,name,symbol,evidence
 0x00A83D10,Theme,,0x006EDEF0 TeamClass::TMission_PLAY_MUSIC matched with TibSun source
 0x00886080,CCPalette,?CCPalette@@3VPaletteClass@@A,CCPalette static initializer 0x0040D8A0 in _palette.cpp constructs the PaletteClass at this address
+0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
 0x00B05584,StillUpdating,?StillUpdating@@3_NA,Animate_Score_Objs at 0x00690360 clears this byte and ScorePrintClass::Update at 0x00690D60 sets it
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
 0x00A9FAE8,SpiralIndexToSurfaceLUT,?SpiralIndexToSurfaceLUT@@3PAHA,"Existing matched Calculate_Index_To_Surface_LUT at 0x0053D9F0 initializes this 289-entry int array; references at +0x5, +0x1E and +0x40."
@@ -220,6 +221,7 @@ address,name,symbol,evidence
 0x00B077BC,SHPCacheIndex,,0x0069E210 zeroes it with the cache
 0x0083F870,SHPReferenceCount,,0x0069E430 copies it into Index (+0x14) then increments it; .data initial value 1
 0x007C8D20,stricmp,,"CRT stricmp, called by the wonline functions"
+0x00774070,Is_Web_Browser_Visible,?Is_Web_Browser_Visible@@YI_NXZ,Windows_Procedure at 0x00777750 calls the matched predicate and tests AL. OwnerDraw::DefaultHandler at 0x0061261A calls the same target and tests AL.
 0x00775700,WS_Create_Dialog,,"windlg WS_Create_Dialog (TibSun windlg.h), called by wonline"
 0x00887628,PacketTransport,,YRpp WinsockInterfaceClass::Instance (UDPInterfaceClass); wonline and ipxgconn Send_To use it
 0x0053F0E0,IPXAddressClass::As_String,,called by wonline; not yet defined in src/ipxaddr.cpp
@@ -378,8 +380,8 @@ address,name,symbol,evidence
 0x00A8E390,Aircraft,,reference/YRpp/AircraftClass.h:18 Array; Recruit uses Items+4 and Count+16
 0x008B4108,Units,,reference/YRpp/UnitClass.h:20 Array; Recruit uses Items+4 and Count+16
 0x00A8ED84,Frame,?Frame@@3HA,YRpp Unsorted::CurrentFrame; canonical StageClass::Set_Rate reads this timer in matched sidebar cameo insertion 0x006A8710
-0x007EFF24,VectorClass<PlanningBranchClass *>::vftable,??_7?$VectorClass@PAVPlanningBranchClass@@@@6B@,Unique primary RTTI table for this exact vector type; destructor store in matched PlanningTokenClass::FUN_00636B50 at 0x00636B50
-0x007EFF04,VectorClass<PlanningMemberClass *>::vftable,??_7?$VectorClass@PAVPlanningMemberClass@@@@6B@,Unique primary RTTI table for this exact vector type; destructor store in matched PlanningTokenClass::FUN_00636B50 at 0x00636B50
+0x007EFF24,VectorClass<PlanningBranchClass *>::vftable,??_7?$VectorClass@PAVPlanningBranchClass@@@@6B@,Unique primary RTTI table for this exact vector type; destructor store in matched PlanningTokenClass::Remove_Node_At at 0x00636B50
+0x007EFF04,VectorClass<PlanningMemberClass *>::vftable,??_7?$VectorClass@PAVPlanningMemberClass@@@@6B@,Unique primary RTTI table for this exact vector type; destructor store in matched PlanningTokenClass::Remove_Node_At at 0x00636B50
 0x00ABC1F8,IsometricTileTypeClass::SlopeSetPieces,,0x00547230 tests HeapID in this base through base+10; TibSun Draw_Shadow_Caster slope-set selection
 0x00AA1098,IsometricTileTypeClass::SlopeSetPieces2,,0x00547230 tests the alternate slope base through base+10; TibSun Draw_Shadow_Caster slope-set selection
 0x00ABC210,ShadowCasterSlopeInfo,,0x00547230 indexes 10 records of Frame/Index/XOffset/YOffset at 16-byte stride; canonical isotype table and its initializer 0x00544690
@@ -414,6 +416,9 @@ address,name,symbol,evidence
 0x0088731C,CompositeSurface,,YRpp Surface.h Composite; TibSun _surface.h CompositeSurface; CCToolTip::Draw 0x00478E30
 0x00A9FA9C,DAT_00A9FA9C_Surface,?DAT_00A9FA9C_Surface@@3PAVDSurface@@A,Matched setup 0x0053BAF0 stores its newly constructed DSurface here; matched teardown 0x0053BB80 deletes and clears the same pointer
 0x00B0B518,SidebarClass::IsToBlitSidebar,,"Matched Blit_Sidebar 0x006A70E0 reads at 0x006A7143, clears at 0x006A7166 and sets at 0x006A723A; TibSun sidebar.cpp static flag"
+0x008A0DE8,DSurface::HalfbrightMask,?HalfbrightMask@DSurface@@1GA,DSurface::Create_Primary at 0x004BA770 stores the mask for RGB 127 at +0x354. DSurface::Blend_Pixel reads it at +0x35.
+0x008A0DEA,DSurface::QuarterbrightMask,?QuarterbrightMask@DSurface@@1GA,DSurface::Create_Primary at 0x004BA770 stores the mask for RGB 63 at +0x392. DSurface::Blend_Pixel reads it at +0x1E and +0x5B.
+0x008A0DEC,DSurface::EighthbrightMask,?EighthbrightMask@DSurface@@1GA,DSurface::Create_Primary at 0x004BA770 stores the mask for RGB 31 at +0x3CB. The address agrees with YRpp Drawing.h.
 0x00AC48B8,ODRComponentMask,?ODRComponentMask@@3GA,YRpp OwnerDraw.h ColorShiftRed; TibSun ownrdraw.h declares it; existing matched ODInitMasks 0x0061F190 confirms the reference
 0x00AC48BA,ODGComponentMask,?ODGComponentMask@@3GA,YRpp OwnerDraw.h ColorShiftGreen; TibSun ownrdraw.h declares it; existing matched ODInitMasks 0x0061F190 confirms the reference
 0x00AC48BC,ODBComponentMask,?ODBComponentMask@@3GA,YRpp OwnerDraw.h ColorShiftBlue; existing matched ODInitMasks 0x0061F190 +0x4A/+0x62/+0x71
@@ -995,3 +1000,17 @@ address,name,symbol,evidence
 0x00B07DF8,SidebarClass::Power,,Static initializer 0x006A4C60 constructs this control and 0x006A4C80 destroys it.
 0x00B0B3A0,SidebarClass::Repair,,Static initializer 0x006A4CA0 constructs this control and 0x006A4CC0 destroys it.
 0x00B07E80,SidebarClass::StripClass::SelectButton,,Array initializer 0x006A4DC0 uses this base and the matching destructor 0x006A4E10 uses the same base.
+0x0084F084,sin_tab,_sin_tab,Matching fastmath.cpp code references this address and the archived table matches all 40976 bytes
+0x00859094,asin_tab,_asin_tab,Matching fastmath.cpp code references this address and the archived table matches all 16400 bytes
+0x0085D0A4,tan_tab,_tan_tab,Matching fastmath.cpp code references this address and the archived table matches all 16400 bytes
+0x008610B4,atan_tab,_atan_tab,Matching fastmath.cpp code references this address and the archived table matches all 16392 bytes
+0x008650BC,sqrt_tab,_sqrt_tab,Matching fastmath.cpp code references this address and the archived table matches all 65544 bytes
+0x008872FC,TileSurface,?TileSurface@@3PAVSurface@@A,Allocate_Surfaces at 0x00533FD0 allocates the tile surface and Tactical::Blit_Tiles at 0x006D5F30 reads it at +0x8.
+0x00843108,TechnoClass::ActionLines,?ActionLines@TechnoClass@@2_NA,TechnoClass::Set_Action_Lines at 0x0070D180 writes its bool argument to this byte at +0x2.
+0x008428EC,Tactical::Setup_Trigger_Scroll::_speeds,_?_speeds@?1??Setup_Trigger_Scroll@Tactical@@QAEXABVCoord@@H@Z@4PAMA,0x006D2446 indexes the five scroll-speed floats at the start of a unique 108-byte initialized-data match. The next three integers are independently consumed by Render and Cell_To_Rectangular_Centered.
+0x00842900,Tactical::Render::timeshift,_?timeshift@?1??Render@Tactical@@QAEXPAVSurface@@_NH@Z@4HA,The first five floats in the unique Tactical initialized-data match belong to Setup_Trigger_Scroll. Byte offset 20 holds 7. The two -1 values at offsets 24 and 28 are independently read by Cell_To_Rectangular_Centered. Render reads the 7 as the variable shift count at 0x006D4835.
+0x00842904,Tactical::Cell_To_Rectangular_Centered::xoff,_?xoff@?1??Cell_To_Rectangular_Centered@Tactical@@QAEXHHAAH0@Z@4HA,The unique 108-byte Tactical data match places xoff at byte offset 24. The matched conversion reads and writes it at 0x006D63C2 and 0x006D63E4.
+0x00842908,Tactical::Cell_To_Rectangular_Centered::yoff,_?yoff@?1??Cell_To_Rectangular_Centered@Tactical@@QAEXHHAAH0@Z@4HA,The unique 108-byte Tactical data match places yoff at byte offset 28. The matched conversion reads and writes it at 0x006D63CD and 0x006D63DA.
+0x0084290C,Tactical::Scroll_Dir::_newdir,_?_newdir@?1??Scroll_Dir@Tactical@@QAE?AW4FacingType@@W43@@Z@4PAW43@A,The unique 108-byte Tactical data match places the facing table at byte offset 32. The matched Scroll_Dir indexes the table at 0x006DA33F.
+0x00B0E63C,Tactical::Render::scrolled_off_screen,_?scrolled_off_screen@?1??Render@Tactical@@QAEXPAVSurface@@_NH@Z@4_NA,"The explicit-zero BSS run puts this flag 4 bytes before the Draw_Sparkles last-time value, 8 before the Draw_Waypoints mouse-shape pointer, and 12 and 16 before the two Draw_Radial_Indicators pulses. Nine original operands in those three matched methods agree."
+0x00B0E640,Tactical::Draw_Sparkles::_lasttime,_?_lasttime@?1??Draw_Sparkles@Tactical@@QAEXABV?$TRect@H@@0@Z@4IA,The matched sparkle routine reads and writes its previous millisecond timestamp at 0x006D789E and 0x006D78A7. Its BSS location is independently predicted by the waypoint mouse-shape pointer and both radial pulse objects.

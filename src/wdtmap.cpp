@@ -256,7 +256,7 @@ void Map::FUN_007681E0(INIClass const & ini, Selection * selection, bool value)
 
 	ConvertClass * palette = NULL;
 	if (ini.Get_String(art, "DefaultPalette", (char const *)NULL, buffer) > 0) {
-		palette = FUN_007691E0(buffer);
+		palette = Get_Drawer(buffer);
 	}
 
 	MSShapeAnim * logo = FUN_00768F50(ini, art, "Logo", palette);
@@ -317,7 +317,7 @@ MSShapeAnim * Map::FUN_00768F50(INIClass const & ini, Wstring const & section, W
 			}
 			ConvertClass * drawer = NULL;
 			if (palette_name != (char const *)NULL && palette_name.length() > 0) {
-				drawer = FUN_007691E0(palette_name);
+				drawer = Get_Drawer(palette_name);
 			}
 			if (drawer == NULL) {
 				drawer = fallback;
@@ -332,8 +332,8 @@ MSShapeAnim * Map::FUN_00768F50(INIClass const & ini, Wstring const & section, W
 }
 
 // FUNCTION: GAMEMD 0x007691E0
-// WorldDominationTour::Map::FUN_007691E0
-ConvertClass * Map::FUN_007691E0(Wstring const & name)
+// WorldDominationTour::Map::Get_Drawer
+ConvertClass * Map::Get_Drawer(Wstring const & name)
 {
 	ConvertClass * drawer = NULL;
 	for (int i = 0; i < Palettes.Count(); i++) {
@@ -364,8 +364,8 @@ Map::AnimationPalette::~AnimationPalette(void)
 }
 
 // FUNCTION: GAMEMD 0x007692F0
-// WorldDominationTour::Map::FUN_007692F0
-void Map::FUN_007692F0(Selection * selection, YRVoices * voices)
+// WorldDominationTour::Map::Start_Intro
+void Map::Start_Intro(Selection * selection, YRVoices * voices)
 {
 	if (IntroAnim) {
 		voices->Queue(0, true, 0);
@@ -377,8 +377,8 @@ void Map::FUN_007692F0(Selection * selection, YRVoices * voices)
 }
 
 // FUNCTION: GAMEMD 0x00769330
-// WorldDominationTour::Map::FUN_00769330
-int Map::FUN_00769330(Point2D const & point)
+// WorldDominationTour::Map::Territory_At
+int Map::Territory_At(Point2D const & point)
 {
 	Point2D p = point - Origin;
 	if (p.X >= 0 && p.X < MaskSurface->Get_Width() && p.Y >= 0 && p.Y < MaskSurface->Get_Height()) {
@@ -388,8 +388,8 @@ int Map::FUN_00769330(Point2D const & point)
 }
 
 // FUNCTION: GAMEMD 0x007693A0
-// WorldDominationTour::Map::FUN_007693A0
-void Map::FUN_007693A0(Selection * selection, bool hovered)
+// WorldDominationTour::Map::Set_Back_Hot
+void Map::Set_Back_Hot(Selection * selection, bool hovered)
 {
 	if (CancelHovered != hovered) {
 		CancelHovered = hovered;
@@ -400,8 +400,8 @@ void Map::FUN_007693A0(Selection * selection, bool hovered)
 }
 
 // FUNCTION: GAMEMD 0x007693F0
-// WorldDominationTour::Map::FUN_007693F0
-void Map::FUN_007693F0(Selection * selection, bool active)
+// WorldDominationTour::Map::Set_Back_Down
+void Map::Set_Back_Down(Selection * selection, bool active)
 {
 	if (CancelActive != active) {
 		CancelActive = active;
@@ -412,8 +412,8 @@ void Map::FUN_007693F0(Selection * selection, bool active)
 }
 
 // FUNCTION: GAMEMD 0x00769440
-// WorldDominationTour::Map::FUN_00769440
-bool Map::FUN_00769440(Point2D const & point)
+// WorldDominationTour::Map::Is_Over_Back
+bool Map::Is_Over_Back(Point2D const & point)
 {
 	return (point.X >= CancelRect.X && point.X < CancelRect.X + CancelRect.Width && point.Y >= CancelRect.Y && point.Y < CancelRect.Y + CancelRect.Height);
 }
@@ -451,7 +451,7 @@ bool Centroid::operator==(Centroid const & that) const
 }
 
 // FUNCTION: GAMEMD 0x00769540
-unsigned int __fastcall FUN_00769540(unsigned int value)
+unsigned int __fastcall Territory_Index_From_Click_Map_Color(unsigned int value)
 {
 	if (value > 0x1d) {
 		return 0xff;
@@ -506,7 +506,7 @@ void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_
 	Point2D point;
 	for (point.Y = 0; point.Y < height; point.Y++) {
 		for (point.X = 0; point.X < width; point.X++) {
-			unsigned n = FUN_00769540(surf->Get_Pixel(point));
+			unsigned n = Territory_Index_From_Click_Map_Color(surf->Get_Pixel(point));
 			if (n >= 0xFF) {
 				continue;
 			}

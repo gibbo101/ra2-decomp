@@ -101,7 +101,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778710(void)
 }
 
 // FUNCTION: GAMEMD 0x00778A20
-rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const * name)
+rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name)
 {
 	CDFileClass file("wolinfoMD.ini");
 	if (!file.Is_Available()) {
@@ -115,7 +115,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const * name)
 	INIClass ini;
 	ini.Load(file, false);
 	file.Close();
-	Wstring section(*name);
+	Wstring section(name);
 	section.toLower();
 	if (!ini.GetSection(section.text())) {
 		return FUN_00778710();

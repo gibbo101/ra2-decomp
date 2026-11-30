@@ -555,8 +555,8 @@ class TechnoClass : public RadioClass
 		bool CanOpportunityFire(void) const;
 		int FUN_00709460(FireErrorType error) const;
 		bool FUN_00709480(void);
-		bool FUN_007094E0(void) const;
-		bool FUN_00709500(void) const;
+		bool Is_Moving_Guarding_Or_Harvesting(void) const;
+		bool Is_Passive_Mission(void) const;
 		void FUN_00709550(void);
 		int FUN_00709800(FireErrorType error) const;
 		bool IsMindControlled(void) const;

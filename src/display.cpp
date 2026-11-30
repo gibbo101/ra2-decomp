@@ -1263,11 +1263,6 @@ void DisplayClass::Mouse_Right_Release(Point2D const & point)
 	Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
 }
 
-static inline Cell Foundation_Cell(Cell const & cell, Cell const & offset)
-{
-	return cell + offset;
-}
-
 int __fastcall FUN_0070F0B0(int action, Cell const & cell, ObjectClass * object);
 int FUN_00731CB0(void);
 int FUN_00731CC0(void);
@@ -1674,17 +1669,19 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 	if (PendingObjectPtr) {
 		if (PendingObject->RTTI == RTTI_BUILDINGTYPE) {
 			ProximityCheck = Passes_Proximity_Check(PendingObject, PendingHouse, CursorSize,
-				Foundation_Cell(cell, ZoneOffset));
+				cell + ZoneOffset);
 		}
-		if (PendingObject->RTTI == RTTI_BUILDINGTYPE && object && object->RTTI == RTTI_BUILDING &&
-			((BuildingClass *)object)->Can_Upgrade((BuildingTypeClass const *)PendingObject, PlayerPtr)) {
-			ProximityCheck = true;
+		if (PendingObject->RTTI == RTTI_BUILDINGTYPE && object && object->RTTI == RTTI_BUILDING) {
+			BuildingClass * building = (BuildingClass *)object;
+			if (building->Can_Upgrade((BuildingTypeClass const *)PendingObject, PlayerPtr)) {
+				ProximityCheck = true;
+			}
 		}
 		if (ProximityCheck && ShroudCheck) {
 			TechnoTypeClass const * type = dynamic_cast<TechnoTypeClass const *>(PendingObject);
 			bool naval = type && type->Naval;
 			OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::PLACE, PendingObjectPtr->RTTI,
-				PendingObject->Fetch_Heap_ID(), naval, Foundation_Cell(cell, ZoneOffset)));
+				PendingObject->Fetch_Heap_ID(), naval, cell + ZoneOffset));
 			ObjectClass * pending = PendingObjectPtr;
 			BuildingClass * building;
 			if (pending == NULL) {

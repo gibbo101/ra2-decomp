@@ -1863,11 +1863,6 @@ static inline void Assign_Primary_Factory(HouseClass * house, RTTIType type, boo
 	}
 }
 
-static inline void Clear_Production_Flag(HouseClass * house, RTTIType type, bool naval, int buildcat)
-{
-	house->FUN_005007A0(type, naval, buildcat, false);
-}
-
 // FUNCTION: GAMEMD 0x004FA350
 ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, bool resume)
 {
@@ -1887,7 +1882,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, boo
 		}
 	}
 	unsigned char flag = Production_Flag(this, type, naval, buildcat);
-	Clear_Production_Flag(this, type, naval, buildcat);
+	FUN_00500660(type, naval, buildcat);
 
 	tech = Fetch_Techno_Type(type, id);
 
@@ -2612,7 +2607,7 @@ void HouseClass::MPlayer_Defeated(void)
 	if (PlayerPtr == this) {
 		BeaconManager.DeleteAllBeacons(PlayerPtr->HeapID);
 		if (DAT_00884D2C) {
-			Map.FUN_006D1660();
+			Map.Close_Thumb();
 			DAT_00824410 = true;
 		} else {
 			DAT_00824410 = false;
@@ -2626,7 +2621,7 @@ void HouseClass::MPlayer_Defeated(void)
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		memset(Session.PlayerChatEnabled, true, sizeof(Session.PlayerChatEnabled));
 		if (WS_Top_Window_ID() == 0x73) {
-			Map.FUN_00658640(WS_Top_Window());
+			Map.Update_Diplomacy_Rows(WS_Top_Window());
 		}
 		if (DAT_00AC1198 != PlayerPtr) {
 			swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 4995), UIName);
@@ -2692,7 +2687,7 @@ void HouseClass::MPlayer_Defeated(void)
 
 	if (num_alive == 1 || num_humans == 0) {
 		if (DAT_00824410) {
-			Map.FUN_006D1610();
+			Map.Open_Thumb();
 		}
 		if (PlayerPtr->IsDefeated) {
 			MultiplayerGameMode * mode = Session.MPGameMode;
@@ -3898,38 +3893,6 @@ AbstractClass * HouseClass::Find_Juicy_Target(Coord const & coord) const
 	return(NULL);
 }
 
-static inline void Assign_Production_Flag(HouseClass * house, RTTIType type, bool naval, int buildcat, bool flag)
-{
-	switch (type) {
-		case RTTI_INFANTRY:
-		case RTTI_INFANTRYTYPE:
-			house->InfantryType_53D1 = flag;
-
-		case RTTI_UNIT:
-		case RTTI_UNITTYPE:
-			if (naval) {
-				house->ShipType_53D3 = flag;
-			} else {
-				house->VehicleType_53D2 = flag;
-			}
-			break;
-
-		case RTTI_BUILDING:
-		case RTTI_BUILDINGTYPE:
-			if (buildcat == 5) {
-				house->DefenseType_53D8 = flag;
-			} else {
-				house->BuildingType_53D4 = flag;
-			}
-			break;
-
-		case RTTI_AIRCRAFT:
-		case RTTI_AIRCRAFTTYPE:
-			house->AircraftType_53D0 = flag;
-			break;
-	}
-}
-
 // FUNCTION: GAMEMD 0x005004E0
 int __fastcall Build_Category(RTTIType type, int id)
 {
@@ -3952,13 +3915,13 @@ FactoryClass * HouseClass::Fetch_Factory(RTTIType rtti, bool naval, int buildcat
 // FUNCTION: GAMEMD 0x005005B0
 void HouseClass::FUN_005005B0(RTTIType rtti, bool naval, int buildcat)
 {
-	Assign_Production_Flag(this, rtti, naval, buildcat, true);
+	FUN_005007A0(rtti, naval, buildcat, true);
 }
 
 // FUNCTION: GAMEMD 0x00500660
 void HouseClass::FUN_00500660(RTTIType rtti, bool naval, int buildcat)
 {
-	Assign_Production_Flag(this, rtti, naval, buildcat, false);
+	FUN_005007A0(rtti, naval, buildcat, false);
 }
 
 // FUNCTION: GAMEMD 0x00500700
@@ -6958,38 +6921,6 @@ void HouseClass::Update_Production_Mode(RTTIType type)
 }
 
 
-static inline void Fire_At_Preferred_Target(HouseClass * house, SuperClass * super)
-{
-	if (house->Enemy != HOUSE_NONE) {
-		Cell target = CELL_NONE;
-		if (house->PreferredTargetCell != CELL_NONE) {
-			target = house->PreferredTargetCell;
-		} else if (house->PreferredTarget == QUARRY_ANYTHING) {
-			target = house->PickIonCannonTarget();
-		} else {
-			target = house->PickTargetByType(house->PreferredTarget);
-		}
-		if (target != CELL_NONE) {
-			house->Place_Special_Blast((SuperWeaponType)house->SuperWeapon.ID(super), target);
-		}
-	}
-}
-
-static inline void Fire_At_Defensive_Cell(HouseClass * house, SuperClass * super)
-{
-	Cell target = CELL_NONE;
-	if (house->PreferredDefensiveCell2 != CELL_NONE) {
-		target = house->PreferredDefensiveCell2;
-	} else if (house->PreferredDefensiveCell != CELL_NONE && house->PreferredDefensiveCellStartTime + Rule->AISuperDefenseFrames > Unsorted::CurrentFrame) {
-		target = house->PreferredDefensiveCell;
-	} else {
-		return;
-	}
-	if (target != CELL_NONE) {
-		house->Place_Special_Blast((SuperWeaponType)house->SuperWeapon.ID(super), target);
-	}
-}
-
 // FUNCTION: GAMEMD 0x005098F0
 void HouseClass::AI_Super_Weapons(void)
 {
@@ -7000,7 +6931,7 @@ void HouseClass::AI_Super_Weapons(void)
 			if (super != NULL && super->IsReady) {
 				switch (super->Class->Type) {
 					case SUPER_MULTI_MISSILE:
-						Fire_At_Preferred_Target(this, super);
+						AI_Multi_Missile(super);
 						break;
 
 					case SUPER_LIGHTNING_STORM:
@@ -7023,7 +6954,7 @@ void HouseClass::AI_Super_Weapons(void)
 						break;
 
 					case SUPER_FORCE_SHIELD:
-						Fire_At_Defensive_Cell(this, super);
+						FUN_00509EC0(super);
 						break;
 
 					default:
@@ -7037,19 +6968,19 @@ void HouseClass::AI_Super_Weapons(void)
 // FUNCTION: GAMEMD 0x00509B20
 void HouseClass::AI_Multi_Missile(SuperClass * super)
 {
-	if (Enemy != HOUSE_NONE) {
-		Cell target = CELL_NONE;
-		if (PreferredTargetCell != CELL_NONE) {
-			target = PreferredTargetCell;
-		} else if (PreferredTarget == QUARRY_ANYTHING) {
-			target = PickIonCannonTarget();
-		} else {
-			target = PickTargetByType(PreferredTarget);
-		}
-		if (target != CELL_NONE) {
-			Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), target);
-		}
+	if (Enemy == HOUSE_NONE) return;
+
+	Cell cell = CELL_NONE;
+	if (PreferredTargetCell != CELL_NONE) {
+		cell = PreferredTargetCell;
+	} else if (PreferredTarget == QUARRY_ANYTHING) {
+		cell = PickIonCannonTarget();
+	} else {
+		cell = PickTargetByType(PreferredTarget);
 	}
+	if (cell == CELL_NONE) return;
+
+	Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), cell);
 }
 
 // FUNCTION: GAMEMD 0x00509BD0
@@ -7063,19 +6994,19 @@ void HouseClass::AI_Hunter_Seeker(SuperClass * super)
 // FUNCTION: GAMEMD 0x00509C10
 void HouseClass::AI_Chem_Missile(SuperClass * super)
 {
-	if (Enemy != HOUSE_NONE) {
-		Cell target = CELL_NONE;
-		if (PreferredTargetCell != CELL_NONE) {
-			target = PreferredTargetCell;
-		} else if (PreferredTarget == QUARRY_ANYTHING) {
-			target = PickIonCannonTarget();
-		} else {
-			target = PickTargetByType(PreferredTarget);
-		}
-		if (target != CELL_NONE) {
-			Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), target);
-		}
+	if (Enemy == HOUSE_NONE) return;
+
+	Cell cell = CELL_NONE;
+	if (PreferredTargetCell != CELL_NONE) {
+		cell = PreferredTargetCell;
+	} else if (PreferredTarget == QUARRY_ANYTHING) {
+		cell = PickIonCannonTarget();
+	} else {
+		cell = PickTargetByType(PreferredTarget);
 	}
+	if (cell == CELL_NONE) return;
+
+	Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), cell);
 }
 
 // FUNCTION: GAMEMD 0x00509CC0

@@ -517,17 +517,9 @@ void __fastcall Hold_Scenario(int seconds)
 			Scen->ElapsedTimer.Stop();
 		}
 
-		bool locked = Scen->IsInputLocked;
-		DAT_00B054CC = locked;
-		if (!locked) {
-			Map.Abort_Drag_Select();
-			if (!Get_Mouse_State()) {
-				Hide_Mouse();
-			}
-			Scen->IsInputLocked = true;
-			UserInputLocked = true;
-			Keyboard->Clear();
-			DAT_00B07784 = 0;
+		DAT_00B054CC = Scen->IsInputLocked;
+		if (!DAT_00B054CC) {
+			Lock_Scenario_Input();
 		}
 	}
 	Scen->HoldCount++;
@@ -545,15 +537,7 @@ void Release_Scenario(void)
 	}
 
 	if (!DAT_00B054CC) {
-		if (Scen->IsInputLocked == true) {
-			while (Get_Mouse_State()) {
-				Show_Mouse();
-			}
-		}
-		Scen->IsInputLocked = false;
-		UserInputLocked = false;
-		Keyboard->Clear();
-		DAT_00B07784 = 0;
+		Unlock_Scenario_Input();
 	}
 
 	Scen->ElapsedTimer.Start();
@@ -1712,22 +1696,7 @@ void Clear_Radar_Events(void);
 extern BeaconManagerClass BeaconManager;
 extern CCINIClass UIMDINI;
 
-static inline int Player_Side(void)
-{
-	int side = 0;
-	if (Session.Type == GAME_NORMAL) {
-		if (Scen->Campaign != CAMPAIGN_NONE) {
-			side = Campaigns[Scen->Campaign]->CDNumber;
-		}
-	} else {
-		int house = Session.Players[0]->Player.House;
-		if (house == -3) {
-			house = 0;
-		}
-		side = HouseTypes[house]->Side;
-	}
-	return(side);
-}
+int FUN_0068BFE0(void);
 
 // FUNCTION: GAMEMD 0x00686B20
 bool Read_Scenario_INI(CCINIClass & ini, bool is_mapgen)
@@ -1924,7 +1893,7 @@ again:
 
 	ScenarioCRC = 0;
 
-	int side = Player_Side();
+	int side = FUN_0068BFE0();
 
 	if (Session.Type == GAME_NORMAL) {
 		HouseClass::Read_All(ini);

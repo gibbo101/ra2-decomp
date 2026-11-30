@@ -38,6 +38,16 @@ original compiler turns into that function's exact bytes. MATCH means
   copies): `rm` on the files by name or by a glob in one directory, then `rmdir` the
   empty directory. Keep your best source and its header overlay.
 
+- check.py prints at most 400 diff lines; read longer diffs through a wrapper before
+  calling a hunk count final.
+- data/attempts.csv is append-only: add rows with the csv module in append mode. Rewriting
+  the file, even through the csv module, re-quotes every row.
+- Set WINEPREFIX to the worktree's own prefix before any wine or winedbg command, `--help`
+  included: a bare call rewrites the default ~/.wine.
+- tools/inlinebudget.py cannot rebuild a file that has a `#line` directive (queue.cpp); run
+  it with `--src` on a copy without the directive. It cannot place probes among a
+  constructor's member initialisers, so init-list call sites need hand-placed probes.
+
 ## Loop
 
 1. `uv run tools/ctx.py <ADDR>`: extent, module, names, annotated disassembly,
@@ -177,6 +187,20 @@ Each entry: what the diff showed, then the source change that fixed it.
   dialog control, five). A victim that breaks under several good changes is the fragile one.
 
 ### Evaluation order
+- The two calls of one binary expression, and the operands of a commutative operator, are
+  ordered by a tree weight: Sethi-Ullman label, then node count, then a 16-bit hash that
+  wraps. A call target's hash comes from the callee's front-end symbol number, which rises
+  with every earlier declaration in the file, so include order can swap two calls
+  (0x0056D100 needed astar.h and houstype.h before map.h). Locals and temporaries hash from
+  C2's own ids, which declarations and includes outside the function cannot move. The ids
+  come from one per-function counter in 32-id blocks shared by several pools (IL temporaries,
+  locals, constants, optimiser temporaries), and a freed local's id is reused last-freed
+  first, so an id moves with how many blocks other pools took first (TechnoClass::AI's spark
+  sum orders by a reused id; the build/c2log/ method logs them).
+- Of the exe's two-dimensional distance sums only four square Y before X: Approach_Target
+  0x004D5690, Projectile_Motion (missile.cpp) and WaveClass's Draw_NonMagnetic and
+  Draw_Magnetic. The order follows the squares' optimiser-temporary ids (a product hashes
+  0x2A + 3 x the operand hash), so a Y-first site needs those ids shifted, not a respelling.
 - Arguments are evaluated right to left. To call a nested callee first (GetDlgItem, an
   INI read), put its result in a temporary.
 - For `a * b` on doubles the right operand loads first: write the operands in the
@@ -266,6 +290,16 @@ Each entry: what the diff showed, then the source change that fixed it.
   first jump target: `case X: return(false);` at the top of the switch (0x004D74E0).
 
 ### Registers
+- VC6 colours values in priority order, each taking the first free of ESI, EDI, EBX, EBP.
+  A value's priority is a sum over blocks of loop weight (1, 2, 4 by depth) times the number
+  of distinct values the block references times the reference cost (2 per variable; a
+  constant 1 to set up; a compare with zero or an in-place result 0), less loop weight times
+  values for each block the value is only carried through. Ties go to the value defined
+  first within a block and to the later block across blocks. A named local outranks the same
+  value as a temporary, and a temporary live across a call inside one statement is never
+  ranked. `build/c2log/` (a local tool with a patched copy of C2.DLL; never committed) prints
+  these numbers for one function: read its README, and treat its value labels after a
+  split as unreliable.
 - ESI and EDI swapped with every other byte identical: add one real use of a variable
   and see whether the allocation flips; if it does, look for the use the original had.
 - Before blaming register allocation, compare the tail and the length: one missing
@@ -361,10 +395,12 @@ Each entry: what the diff showed, then the source change that fixed it.
 - VC6's inline budget, measured (0x00598960): size counts expression-tree nodes, so spelling
   matters (`if (p) p();` costs more than `p && p();`). The pool is max(166, 2 x own size + 5)
   units; an expansion costs its body plus 2, a one-statement body nothing. A plain function
-  auto-inlines only up to 27 units; one declared `inline` has no cap. Calls expand in source
-  order, depth first, and a call's nested expansions may spend at most (pool left - its cost)
-  / N, N being the inline-candidate sites from it to the end of its body. Inline getter reads
-  count as sites; extern, virtual and over-cap calls do not.
+  auto-inlines only up to 27 units, wherever it is defined; one declared `inline` has no cap.
+  A callee just over the cap may fit in a cheaper natural spelling: a class's own `==` costs
+  less than an inherited `!=` (AI_Multi_Missile 0x00509B20 with guard returns). Calls
+  expand in source order, depth first, and a call's nested expansions may spend at most
+  (pool left - its cost) / N, N being the inline-candidate sites from it to the end of its
+  body. Inline getter reads count as sites; extern, virtual and over-cap calls do not.
 - So code written out in the caller raises the budget, and code moved into an inline
   helper lowers it and spends it. A nested call the exe keeps out of line while every
   outer call inlines means the original spent more at that depth, later in the source
@@ -384,6 +420,16 @@ Each entry: what the diff showed, then the source change that fixed it.
   that closed our near misses were this (0x00585F40, 0x006ABD30, 0x00659FF0). Only locals
   that could live in a register count: a named reference, or a local whose address is
   taken (passed by `const &`), changes nothing (0x00506EF0).
+- A tie can follow the function's total count of counted symbols: named initialised locals,
+  class temporaries (`DirType()` counts like a named `DirType dir`), inline by-value
+  parameters (a wrapper taking a `DirType` counts 2), and an explicit conversion copied into
+  a named local (`Cell ncell = Cell(cell + *list);`, where an implicit conversion or one
+  inside an argument adds nothing). Probe both ways: a dead `int probe = 0;` is +1, and
+  writing a single-use local inline or a by-value wrapper as the sibling's member form is
+  -1 or -2. Exit_Object (0x00443C60) matched at net -1. If +1 and +2 leave the code
+  byte-identical, the tie is not count-driven (0x0060B950, 0x00617250, 0x0064BDD0,
+  0x00610CA0, 0x004BC750). Confirm with a plain check.py: a gauge's own extern
+  declarations shift its count by about 2.
 - A tie can also count inline getter reads: in 0x0073E5E0 the x87 load order followed named
   locals plus `__declspec` property reads together, so `localprobe` read flat until four
   property reads became direct field reads. Sweep both before calling a tie final.
@@ -601,7 +647,8 @@ Each entry: what the diff showed, then the source change that fixed it.
 - A heap-sensitive match flips with the weighted count of declarations before the
   function, not their names: 1 per variable, typedef, forward declaration or data member
   (named or unnamed), 2 per `enum`, 1 plus its parameter count per function declaration
-  (2 with one parameter, 8 with seven), 3 per inline definition, 8 plus its members per
+  (2 with one parameter, 8 with seven; a member function weighs at least 2, so a
+  `void X(void)` member is 2), 3 per inline definition, 8 plus its members per
   class definition; redeclarations and `#define`s weigh nothing.
   Keep a change's net weight zero before the function, or sweep it with
   `tools/declprobe.py`.
@@ -725,7 +772,9 @@ Each entry: what the diff showed, then the source change that fixed it.
 - An EBP frame pointer in a function with no floating point (0x0047EFE0): nothing tried
   made VC6 emit one.
 - Keeping a small same-file callee out of line where other callers inline it (txtlabel2
-  0x0072D730, 0x0072E450, 0x0072F540): helpers, budget fillers and call forms all failed.
+  0x0072D730, 0x0072F540): helpers, budget fillers and call forms all failed. 0x0072E450
+  matched once FUN_0072DDB0 called FUN_0072EB50 and FUN_0072EC30 instead of writing their
+  bodies out: check whether the callee's own body should be calls to smaller functions.
 - `DynamicVectorClass<T>`'s constructor and Add are called for some T and inlined for
   others in the original; no instantiation order tried reproduces it.
 

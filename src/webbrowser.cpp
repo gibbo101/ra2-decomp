@@ -19,7 +19,7 @@
 #include "session.h"
 
 bool __fastcall FUN_00551630(const char *url);
-rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const * name);
+rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
 void __fastcall FUN_00606740(HWND dialog, bool value);
 extern Wstring g_NickName;
@@ -343,7 +343,7 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnRegisterLogin(const wchar_t *nick, const
 
 	Wstring name(nickName);
 	DebugString("Register WWOnline login: %s - %s\n", nickName, password);
-	rc_ptr<PlayerProfile> profile = FUN_00778A20(&name);
+	rc_ptr<PlayerProfile> profile = FUN_00778A20(name);
 
 	WOLOptionsClass options;
 	if (options.Is_Bit1_Clear()) {
@@ -420,13 +420,10 @@ void __fastcall Do_Web_Page_Dialog(const char *page)
 }
 
 // FUNCTION: GAMEMD 0x00774070
-int __fastcall Is_Web_Browser_Visible(void)
+bool __fastcall Is_Web_Browser_Visible(void)
 {
 	WebBrowser *browser = DAT_00B72D0C;
-	if (browser && browser->Browser && browser->Visible) {
-		return 1;
-	}
-	return 0;
+	return browser && browser->Browser && browser->Visible;
 }
 
 // SYNTHETIC: GAMEMD 0x007740A0

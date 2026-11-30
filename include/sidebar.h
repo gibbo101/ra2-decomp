@@ -95,10 +95,10 @@ class SidebarClass : public PowerClass
 		void FUN_006A6820(int tab);
 		void FUN_006A74A0(int tab);
 		void SetTab(int tab);
-		void FUN_006A76F0(int tab);
+		void Start_Tab_Flash(int tab);
 		void FUN_006A7760(int tab);
-		static int FUN_006A8080(int count);
-		static int FUN_006A8090(int count);
+		static int Cameos_Width(int count);
+		static int Cameos_Height(int count);
 		void FUN_006A5130(bool flag);
 		bool Factory_Link(FactoryClass * factory, RTTIType type, int id);
 
@@ -117,7 +117,7 @@ class SidebarClass : public PowerClass
 					SelectClass(void);
 					SelectClass(NoInitClass const & x) : ControlClass(x) {};
 
-					void Set_Owner(StripClass & strip, int index); bool FUN_006ABA20(void);
+					void Set_Owner(StripClass & strip, int index); bool Is_Hover_Live(void);
 					virtual void OnMouseEnter(void) override;
 					virtual void OnMouseLeave(void) override;
 

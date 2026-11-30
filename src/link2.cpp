@@ -67,10 +67,7 @@ LineTrail::LineTrail(void) :
 // FUNCTION: GAMEMD 0x00556AD0
 LineTrail::~LineTrail(void)
 {
-	if (Owner != NULL) {
-		Owner->LineTrailer = NULL;
-		Owner = NULL;
-	}
+	Release_Owner();
 	LineTrailArray.Delete(this);
 }
 

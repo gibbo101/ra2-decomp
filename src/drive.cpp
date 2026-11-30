@@ -1715,7 +1715,7 @@ template class _com_ptr_t<_com_IIID<IPersist, &__uuidof(IPersist)> >;
 template class _com_ptr_t<_com_IIID<IPersistStream, &__uuidof(IPersistStream)> >;
 
 // TEMPLATE: GAMEMD 0x004B4D70
-// ??R?$CDTimerClass@VFrameTimerClass@@@@QBEHXZ
+// ?Value@?$CDTimerClass@VFrameTimerClass@@@@QBEHXZ
 template class CDTimerClass<FrameTimerClass>;
 
 // FUNCTION: GAMEMD 0x004B4D90

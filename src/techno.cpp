@@ -1432,11 +1432,6 @@ bool TechnoClass::Limbo(void)
 	return(BASECLASS::Limbo());
 }
 
-static inline int Sight_Bonus_For(Coord const & coord)
-{
-	return(10 * (coord.Z / Rule->LeptonsPerSightIncrease));
-}
-
 // FUNCTION: GAMEMD 0x006F6CA0
 bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 {
@@ -1464,7 +1459,7 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (Ready_To_Next_Mission()) {
 			Commence();
 		}
-		SightIncrease = Sight_Bonus_For(coord);
+		SightIncrease = Get_Sight_Bonus(coord);
 		if (!Map.In_Local_Radar(coord.As_Cell())) {
 			IsDiscoveredByPlayer = false;
 		}
@@ -2178,7 +2173,7 @@ void TechnoClass::AI(void)
 	if (UnusedCooldown) {
 		--UnusedCooldown;
 	}
-	if (TarCom && ShouldLoseTargetNow && FUN_00709500()) {
+	if (TarCom && ShouldLoseTargetNow && Is_Passive_Mission()) {
 		Assign_Target(NULL);
 	}
 	++MissionAccumulateTime;
@@ -2186,7 +2181,7 @@ void TechnoClass::AI(void)
 	if (TargetingTimer.Value() == 0) {
 		if (MegaMissionIsAttackMove()) {
 			UpdateAttackMove();
-		} else if (FUN_007094E0()) {
+		} else if (Is_Moving_Guarding_Or_Harvesting()) {
 			FUN_00709480();
 		}
 	}
@@ -4001,7 +3996,7 @@ void TechnoClass::Draw_Target_Laser(void) const
 
 bool FUN_00731BF0(void);
 bool FUN_00637AA0(void);
-void FUN_00637DD0(EventClass event);
+void Planning_Send_Event(EventClass event);
 
 // FUNCTION: GAMEMD 0x006FFBE0
 bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * target, AbstractClass * destination, AbstractClass * nearby)
@@ -4013,7 +4008,7 @@ bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * targe
 
 	if (FUN_00637AA0()) {
 		EventClass event(PlayerPtr->HeapID, TargetClass(this), order, target, destination, nearby);
-		FUN_00637DD0(event);
+		Planning_Send_Event(event);
 		return(false);
 	}
 
@@ -6523,9 +6518,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 
 	if (TarCom == target && clear_target) {
 		if (all || target->Owner_HouseClass() != House) {
-			if (TargetingTimer > 10 && !ScenarioInit) {
-				TargetingTimer = Scen->RandomNumber(4, 8);
-			}
+			FUN_0070F770();
 			Assign_Target(NULL);
 			if (Has_Suspended_Mission()) {
 				Restore_Mission();
@@ -7321,13 +7314,13 @@ bool TechnoClass::FUN_00709480(void)
 }
 
 // FUNCTION: GAMEMD 0x007094E0
-bool TechnoClass::FUN_007094E0(void) const
+bool TechnoClass::Is_Moving_Guarding_Or_Harvesting(void) const
 {
 	return(CurrentMission == MISSION_MOVE || CurrentMission == MISSION_HARVEST || CurrentMission == MISSION_GUARD);
 }
 
 // FUNCTION: GAMEMD 0x00709500
-bool TechnoClass::FUN_00709500(void) const
+bool TechnoClass::Is_Passive_Mission(void) const
 {
 	return(CurrentMission == MISSION_SLEEP || CurrentMission == MISSION_ENTER || CurrentMission == MISSION_STOP
 		|| CurrentMission == MISSION_AMBUSH || CurrentMission == MISSION_UNLOAD || CurrentMission == MISSION_CONSTRUCTION
@@ -8859,11 +8852,7 @@ void TechnoClass::GattlingRateDown(int rate)
 {
 	GattlingSoundController.EndLooping();
 	IsGattlingSoundPlaying = false;
-	int amount = Techno_Type_Class()->RateDown * rate;
-	GattlingValue -= amount;
-	if (GattlingValue < 0 || amount == 0) {
-		GattlingValue = 0;
-	}
+	FUN_0070DE40(Techno_Type_Class()->RateDown * rate);
 	int value = GattlingValue;
 	int stage = CurrentGattlingStage;
 	if (value == 0 && stage == 0) {
@@ -9072,11 +9061,6 @@ int TechnoClass::GetAirstrikeTintIntensity(int brightness) const
 	return level;
 }
 
-static inline int Timer_Left(CDTimerClass<FrameTimerClass> const & timer)
-{
-	return timer();
-}
-
 // FUNCTION: GAMEMD 0x0070E5A0
 void TechnoClass::FUN_0070E5A0(void)
 {
@@ -9112,7 +9096,7 @@ void TechnoClass::FUN_0070E5A0(void)
 		break;
 	case 5:
 		if (IronTintTimer.Value() == 0) {
-			if (Timer_Left(IronCurtainTimer) < 54) {
+			if (IronCurtainTimer() < 54) {
 				IronTintStage = 6;
 			} else {
 				IronTintStage = 4;
@@ -9121,7 +9105,7 @@ void TechnoClass::FUN_0070E5A0(void)
 		}
 		break;
 	case 6:
-		if (Timer_Left(IronCurtainTimer) <= 30) {
+		if (IronCurtainTimer() <= 30) {
 			IronTintStage = 7;
 			IronTintTimer = 6;
 		}
@@ -9187,7 +9171,7 @@ void TechnoClass::FUN_0070E920(void)
 		break;
 	case 5:
 		if (AirstrikeTintTimer.Value() == 0) {
-			if (Timer_Left(AirstrikeTimer) < 158) {
+			if (AirstrikeTimer() < 158) {
 				AirstrikeTintStage = 6;
 			} else {
 				AirstrikeTintStage = 4;
@@ -9196,7 +9180,7 @@ void TechnoClass::FUN_0070E920(void)
 		}
 		break;
 	case 6:
-		if (Timer_Left(AirstrikeTimer) <= 30) {
+		if (AirstrikeTimer() <= 30) {
 			AirstrikeTintStage = 7;
 			AirstrikeTintTimer = 6;
 		}

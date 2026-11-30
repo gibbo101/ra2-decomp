@@ -413,36 +413,12 @@ BuildingTypeClass::~BuildingTypeClass(void)
 		BuildupData = NULL;
 		BuildupLoaded = false;
 	}
-	if (BibShapeLoaded && BibShape != NULL) {
-		delete (ShapeSet *)BibShape;
-		BibShape = NULL;
-		BibShapeLoaded = false;
-	}
-	if (DeployingAnimLoaded && DeployingAnim != NULL) {
-		delete (ShapeSet *)DeployingAnim;
-		DeployingAnim = NULL;
-		DeployingAnimLoaded = false;
-	}
-	if (UnderDoorAnimLoaded && UnderDoorAnim != NULL) {
-		delete (ShapeSet *)UnderDoorAnim;
-		UnderDoorAnim = NULL;
-		UnderDoorAnimLoaded = false;
-	}
-	if (RubbleLoaded && Rubble != NULL) {
-		delete (ShapeSet *)Rubble;
-		Rubble = NULL;
-		RubbleLoaded = false;
-	}
-	if (RoofDeployingAnimLoaded && RoofDeployingAnim != NULL) {
-		delete (ShapeSet *)RoofDeployingAnim;
-		RoofDeployingAnim = NULL;
-		RoofDeployingAnimLoaded = false;
-	}
-	if (UnderRoofDoorAnimLoaded && UnderRoofDoorAnim != NULL) {
-		delete (ShapeSet *)UnderRoofDoorAnim;
-		UnderRoofDoorAnim = NULL;
-		UnderRoofDoorAnimLoaded = false;
-	}
+	Free_Bib_Shape();
+	Free_Deploying_Anim();
+	Free_Under_Door_Anim();
+	Free_Rubble();
+	Free_Roof_Deploying_Anim();
+	Free_Under_Roof_Door_Anim();
 	Detach_This_From_All(this, true);
 	BuildingTypes.Delete(this);
 }
@@ -1554,41 +1530,13 @@ void BuildingTypeClass::Compute_CRC(CRCEngine & crc) const
 // FUNCTION: GAMEMD 0x00465010
 HRESULT STDMETHODCALLTYPE BuildingTypeClass::Load(IStream * stream)
 {
-	if (IsFreeBuildup && BuildupData != NULL) {
-		delete (ShapeSet *)BuildupData;
-		BuildupData = NULL;
-		BuildupLoaded = false;
-	}
-	if (BibShapeLoaded && BibShape != NULL) {
-		delete (ShapeSet *)BibShape;
-		BibShape = NULL;
-		BibShapeLoaded = false;
-	}
-	if (DeployingAnimLoaded && DeployingAnim != NULL) {
-		delete (ShapeSet *)DeployingAnim;
-		DeployingAnim = NULL;
-		DeployingAnimLoaded = false;
-	}
-	if (UnderDoorAnimLoaded && UnderDoorAnim != NULL) {
-		delete (ShapeSet *)UnderDoorAnim;
-		UnderDoorAnim = NULL;
-		UnderDoorAnimLoaded = false;
-	}
-	if (RubbleLoaded && Rubble != NULL) {
-		delete (ShapeSet *)Rubble;
-		Rubble = NULL;
-		RubbleLoaded = false;
-	}
-	if (RoofDeployingAnimLoaded && RoofDeployingAnim != NULL) {
-		delete (ShapeSet *)RoofDeployingAnim;
-		RoofDeployingAnim = NULL;
-		RoofDeployingAnimLoaded = false;
-	}
-	if (UnderRoofDoorAnimLoaded && UnderRoofDoorAnim != NULL) {
-		delete (ShapeSet *)UnderRoofDoorAnim;
-		UnderRoofDoorAnim = NULL;
-		UnderRoofDoorAnimLoaded = false;
-	}
+	Free_Buildup_Data();
+	Free_Bib_Shape();
+	Free_Deploying_Anim();
+	Free_Under_Door_Anim();
+	Free_Rubble();
+	Free_Roof_Deploying_Anim();
+	Free_Under_Roof_Door_Anim();
 
 	HRESULT result = TechnoTypeClass::Load(stream);
 	if (FAILED(result)) {
@@ -1702,16 +1650,7 @@ void BuildingTypeClass::Post_Load_Game(void)
 		CloakingSurface = new BSurface(maxcloak + 16, maxcloak + 16, 1);
 	}
 
-	char buffer[60];
-	for (int i = 0; i < BuildingTypes.Count(); i++) {
-		BuildingTypeClass * building = BuildingTypes[i];
-		buffer[0] = '\0';
-		RuleINI->Get_String(building->Name(), "ToTile", NULL, buffer, sizeof(buffer));
-		IsometricTileType ittype = IsometricTileTypeClass::From_Name(buffer);
-		if (ittype >= ISOTILE_FIRST && ittype < IsometricTileTypes.Count()) {
-			building->ToTile = IsometricTileTypes[ittype];
-		}
-	}
+	Post_Read_Tile_Fixup();
 }
 
 // FUNCTION: GAMEMD 0x00465550

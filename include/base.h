@@ -57,7 +57,7 @@ class BaseClass
 		virtual void Compute_CRC(CRCEngine &) const;
 
 		bool Is_Built(int index) const;
-		bool FUN_0042E800(int index) const;
+		bool Is_Placed(int index) const;
 
 		BuildingClass * Get_Building(int index) const;
 

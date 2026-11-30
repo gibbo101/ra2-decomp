@@ -26,6 +26,9 @@ class TabClass: public SidebarClass, public INoticeSink
 
 		void Draw_Credits_Tab(void);
 		static void Hilite_Tab(int tab);
+		static int Get_Command_Position(int button);
+		static ShapeButtonClass * Get_Button(int button);
+		static Rect Get_Button_Rect(int button);
 		void Flash_Money(void);
 
 		virtual void One_Time(void) override;
@@ -40,18 +43,15 @@ class TabClass: public SidebarClass, public INoticeSink
 		void Set_Active(int select);
 
 	public:
-		void FUN_006D0FD0(void);
-		void FUN_006D1200(void);
-		void FUN_006D04A0(void);
-		void FUN_006D04D0(void);
-		void Close_Thumb(void);
+		void Setup_Command_Buttons(void);
+		void Show_Buttons(void);
+		void Add_Command_Buttons(void);
+		void Remove_Command_Buttons(void);
 		void Hide_Buttons(void);
 		void Open_Thumb(void);
-		void FUN_006D14F0(void);
-		void FUN_006D1610(void);
-		void FUN_006D1660(void);
-		void FUN_006D1570(void);
-		void FUN_006D15F0(void);
+		void Close_Thumb(void);
+		void Show_Thumb_Button(void);
+		void Hide_Thumb_Button(void);
 
 	private:
 

@@ -1391,12 +1391,6 @@ void Precalculate_Normal_Lookup(Vector3 const & light, int normal_type)
 	VoxelNormalTranslateTable[VOXEL_PALETTE_SIZE - 3] = VOXEL_PALETTE_LOOKUP_NEUTRAL;
 }
 
-inline float Specular_Term(Vector3 const & normal, Vector3 const & halfway, float specular_strength)
-{
-	float halfway_dot = normal * halfway;
-	return(halfway_dot / (specular_strength - halfway_dot * specular_strength + halfway_dot));
-}
-
 inline Vector3 Halfway_Vector(Vector3 const & light, Vector3 const & viewer)
 {
 	Vector3 sum = viewer + light;
@@ -1417,7 +1411,8 @@ void Precalculate_Normal_Lookup(Vector3 const & light, Vector3 const & viewer, f
 	for (int i = 0; i < VoxelNormalTableEntryCount[normal_type]; i++) {
 		Vector3 const & normal = normal_table[i];
 		float diffuse = normal * light;
-		float specular = Specular_Term(normal, halfway, specular_strength);
+		float halfway_dot = normal * halfway;
+		float specular = halfway_dot / (specular_strength - (halfway_dot * specular_strength) + halfway_dot);
 
 		specular = specular >= 0.0f ? specular : 0.0f;
 		diffuse = diffuse >= 0.0f ? diffuse : 0.0f;

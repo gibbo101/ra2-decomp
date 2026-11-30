@@ -22,7 +22,7 @@ class BombListClass
 		void AddDetector(TechnoClass * detector);
 		void RemoveDetector(TechnoClass * detector);
 		void PointerGotInvalid(AbstractClass * target);
-		void FUN_00439030(BombClass * bomb);
+		void Add_Bomb(BombClass * bomb);
 		void FUN_00439110(void);
 		HRESULT Save(IStream * stream);
 		HRESULT Load(IStream * stream);

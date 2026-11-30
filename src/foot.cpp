@@ -831,18 +831,6 @@ static inline int Point_Distance(Point2D const & a, Point2D const & b)
 	return(diff.Length());
 }
 
-static inline void Nav_Pop(FootClass * foot)
-{
-	AbstractClass * target = foot->NavQueue[0];
-	if (target != NULL) {
-		foot->Assign_Destination(target);
-		foot->NavQueue.Delete_Index(0);
-		if (foot->IsNavQueueLoop) {
-			foot->NavQueue.Add(target);
-		}
-	}
-}
-
 template<class T>
 bool TPoint2D<T>::operator == (TPoint2D<T> const & rvalue) const
 {
@@ -1189,7 +1177,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 	} else {
 		if (!House->Is_Human_Player()) {
 			if (NavQueue.Count() > 0 && NavCom == NULL && NavQueue[0] == ArchiveTarget) {
-				Nav_Pop(this);
+				Handle_Navigation_List();
 			}
 		}
 
@@ -3104,16 +3092,6 @@ void FootClass::Draw_Action_Line(bool force, int unknown) const
 
 extern bool DAT_00822540[];
 
-static inline Rect Action_Line_Rect(Point2D const & point)
-{
-	return(Rect(point - Point2D(2, 2), 3, 3));
-}
-
-static inline void Fill_Action_Rect(Point2D const & point, int pixel)
-{
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Action_Line_Rect(point)), pixel);
-}
-
 // FUNCTION: GAMEMD 0x004DC340
 void FootClass::FUN_004DC340(void)
 {
@@ -3152,10 +3130,10 @@ void FootClass::FUN_004DC340(void)
 	end_point.Y += DSurface::ViewBounds.Y;
 
 	color = House->RemapColorRGB;
-	int pixel = DSurface::Build_Hicolor_Pixel(color);
+	int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
 
-	Fill_Action_Rect(start_point, pixel);
-	Fill_Action_Rect(end_point, pixel);
+	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + start_point), pixel);
+	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + end_point), pixel);
 
 	Rect bounds = DSurface::ViewBounds;
 	if (Clip_Line_To_Rect(start_point, end_point, bounds)) {
@@ -3168,7 +3146,7 @@ void FootClass::FUN_004DC340(void)
 			color.Adjust(phase & 0xff, white);
 		}
 		int offset = (-(int)now >> 5) & 0xf;
-		DSurface::Composite->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color), DAT_00822540, offset, false);
+		DSurface::Composite->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue()), DAT_00822540, offset, false);
 	}
 }
 

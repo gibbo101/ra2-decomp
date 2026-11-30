@@ -262,6 +262,7 @@ address,name,source
 0x0052A760,INIClass::ReadTime,symbols.csv
 0x0052A940,INIClass::WriteTime,symbols.csv
 0x00535AA0,INIClass::INIClass,symbols.csv
+0x0053A0E0,LightningStorm::HasDeferment,symbols.csv
 0x0053C450,TechnoClass::CanBePermaMindControlled,symbols.csv
 0x0053CB10,IonBlastClass::IonBlastClass,symbols.csv
 0x0053CB90,IonBlastClass::~IonBlastClass,symbols.csv
@@ -277,6 +278,7 @@ address,name,source
 0x0054E7B0,Kamikaze::Load,symbols.csv
 0x0054FE60,LaserDrawClass::LaserDrawClass,symbols.csv
 0x0054FFB0,LaserDrawClass::~LaserDrawClass,symbols.csv
+0x00552D60,LoadProgressManager::Draw,symbols.csv
 0x00554760,LightSourceClass::LightSourceClass,symbols.csv
 0x00554AA0,LightSourceClass::ChangeLevels,symbols.csv
 0x00555DA0,LightConvertClass::LightConvertClass,symbols.csv
@@ -345,6 +347,7 @@ address,name,source
 0x0060F9A0,OwnerDraw::RegisterChildControlProc,names.csv
 0x00610950,OwnerDraw::DrawTooltip,symbols.csv
 0x00610B50,OwnerDraw::RestoreTooltipBackground,symbols.csv
+0x00610CA0,OwnerDraw::DefaultHandler,symbols.csv
 0x00612A60,OwnerDraw::SysListViewHandler,symbols.csv
 0x00612B70,OwnerDraw::OwnerDrawButtonHandler,symbols.csv
 0x006137D0,OwnerDraw::SysTabHandler,symbols.csv

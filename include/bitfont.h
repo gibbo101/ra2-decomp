@@ -57,7 +57,7 @@ class BitFont
 		void * Missing_Char(unsigned short * color);
 		void Widen_Space(void);
 		void Set_Wide_Space(void);
-		void FUN_004349F0(void);
+		void Init(void);
 		int FUN_00434500(wchar_t const * text, int x, int y, int w, int h);
 		bool Clip_Rect(LTRBStruct * out, LTRBStruct * rect, LTRBStruct * bounds);
 		int Blit(unsigned short ch, int x, int y, int unknown);

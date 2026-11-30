@@ -71,6 +71,7 @@ Cell DAT_00B04D48[8];
 int DAT_00B04D88;
 extern Cell DAT_00B04D68;
 int DAT_00B04DD8;
+void Remember_Radar_Event_Cell(Cell const & cell);
 
 // SYNTHETIC: GAMEMD 0x0065F9B0 SYMBOL
 // _$E122
@@ -125,9 +126,7 @@ RadarEventClass::RadarEventClass(RadarEventType type, Cell cell):
 {
 	Offset = Map.Cell_To_Radar_Pixel(cell).TopLeft - Map.RadarRect.TopLeft;
 	Radius = MAX(Offset.X, MAX(Offset.Y, MAX(Map.RadarRect.Width - Offset.X, Map.RadarRect.Height - Offset.Y)));
-	DAT_00B04D88 = (DAT_00B04D88 + 1) % 8;
-	DAT_00B04D48[DAT_00B04D88] = cell;
-	DAT_00B04DD8 = DAT_00B04D88;
+	Remember_Radar_Event_Cell(cell);
 	RadarEvents.Add(this);
 }
 

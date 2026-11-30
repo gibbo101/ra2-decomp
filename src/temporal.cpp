@@ -164,14 +164,7 @@ void TemporalClass::AI(void)
 	}
 
 	if (Target == NULL) {
-		Target = NULL;
-		PrevTemporal = NULL;
-		NextTemporal = NULL;
-		SourceSW = NULL;
-		unknown_pointer_38 = NULL;
-		if (Owner != NULL) {
-			Owner->Enter_Idle_Mode(false, true);
-		}
+		FUN_0071ADB0();
 	} else {
 		new AnimClass(Rule->WarpAway, Coord(Target->Position), 0, 1, ShapeFlags_Type(0x600), 0, false);
 	}
@@ -225,14 +218,7 @@ void TemporalClass::AI(void)
 		}
 	}
 
-	Target = NULL;
-	PrevTemporal = NULL;
-	NextTemporal = NULL;
-	SourceSW = NULL;
-	unknown_pointer_38 = NULL;
-	if (Owner != NULL) {
-		Owner->Enter_Idle_Mode(false, true);
-	}
+	FUN_0071ADB0();
 }
 
 // FUNCTION: GAMEMD 0x0071AB10
@@ -263,14 +249,7 @@ void TemporalClass::FUN_0071AB60(AbstractClass * ptr)
 			Target = NULL;
 		}
 	} else if (ptr == Target) {
-		Target = NULL;
-		PrevTemporal = NULL;
-		NextTemporal = NULL;
-		SourceSW = NULL;
-		unknown_pointer_38 = NULL;
-		if (Owner != NULL) {
-			Owner->Enter_Idle_Mode(false, true);
-		}
+		FUN_0071ADB0();
 	}
 }
 
@@ -284,16 +263,8 @@ void TemporalClass::LetGo(void)
 			}
 			PrevTemporal->NextTemporal = NULL;
 			PrevTemporal->WarpRemaining = WarpRemaining;
-		} else if (Target != NULL) {
-			Target->TemporalTargetingMe = NULL;
-			Target->BeingWarpedOut = false;
-			if (Target->Fetch_RTTI() == RTTI_BUILDING) {
-				BuildingClass * building = (BuildingClass *)Target;
-				building->House->RecalcPower = true;
-				building->EnableTemporal();
-				building->House->IsRecalcNeeded = true;
-			}
-			Target->Mark(MARK_CHANGE);
+		} else {
+			FUN_0071ACD0();
 		}
 	} else {
 		if (PrevTemporal != NULL) {

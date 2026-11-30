@@ -1029,16 +1029,6 @@ static inline DirType _Direction(ObjectClass * object, Coord const & to)
 	return(DirType().Direction(object->Center_Coord(), to));
 }
 
-static inline TPoint3D<int> _Flat_Diff(Coord b, Coord a)
-{
-	return(TPoint3D<int>(a.X - b.X, a.Y - b.Y, 0));
-}
-
-static inline int _Flat_Distance(Coord b, Coord a)
-{
-	return(_Flat_Diff(b, a).Length());
-}
-
 static inline Coord _Move_Coord(Coord const & start, DirType const & dir, int distance)
 {
 	double radians = dir.As_Radian();
@@ -1064,7 +1054,11 @@ void AnimClass::Flaming_Guy_AI(void)
 	}
 
 	if (FlamingGuyCoords != COORD_NONE && !FlamingGuyExpire) {
-		if (_Flat_Distance(FlamingGuyCoords, PositionCoord) <= _max_distance) {
+		Coord coord = PositionCoord;
+		coord.Z = 0;
+		Coord target = FlamingGuyCoords;
+		target.Z = 0;
+		if (coord.Distance_To(target) <= _max_distance) {
 			if (!IsFalling) {
 				Coord nextcoord = Next_Flaming_Guy_Coord();
 				bool sink = (Map[FlamingGuyCoords].Land_Type() == LAND_WATER || Map[FlamingGuyCoords].Land_Type() == LAND_BEACH) && HeightAGL <= LEVEL_LEPTON_H;

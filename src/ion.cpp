@@ -86,6 +86,7 @@ extern int DAT_00A9FA98;
 extern int DAT_00A9FAB0;
 void __fastcall FUN_0053AD00(int, int, int, bool);
 void __fastcall FUN_0053C280(void);
+void __fastcall FUN_0053AC50(void);
 void __fastcall FUN_0053AF40(void);
 void __fastcall FUN_0053B560(void);
 void __fastcall FUN_0053A300(Coord);
@@ -397,7 +398,7 @@ void FUN_0053A0B0(void)
 }
 
 // FUNCTION: GAMEMD 0x0053A0E0
-bool FUN_0053A0E0(void)
+bool LightningStorm::HasDeferment(void)
 {
 	return LightningStorm::Active || LightningStorm::Deferment > 0;
 }
@@ -503,11 +504,7 @@ void IonStormClass::AI(void)
 	int i;
 	if (NukeFlash::Status == 1) {
 		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < Unsorted::CurrentFrame) {
-			NukeFlash::Status = 2;
-			NukeFlash::Duration = 15;
-			NukeFlash::StartTime = Unsorted::CurrentFrame;
-			FUN_0053C280();
-			Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+			FUN_0053AC50();
 		}
 	} else if (NukeFlash::Status == 2) {
 		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < Unsorted::CurrentFrame) {
@@ -630,7 +627,7 @@ void FUN_0053AC50(void)
 }
 
 // FUNCTION: GAMEMD 0x0053AC80
-void __fastcall FUN_0053AC80(int r, int g, int b, bool tint)
+void __fastcall UpdateHashPalLighting(int r, int g, int b, bool tint)
 {
 	HashIterator it = {0, 0, false};
 	DynamicVectorClass<ColorScheme *> * schemes;
@@ -655,7 +652,7 @@ void __fastcall FUN_0053AD00(int r, int g, int b, bool tint)
 			scheme->Converter->Apply_Tint(r, g, b, tint);
 		}
 	}
-	FUN_0053AC80(r, g, b, tint);
+	UpdateHashPalLighting(r, g, b, tint);
 	Map.Update_Cell_Colors();
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 }
@@ -830,6 +827,8 @@ void Release_Scenario(void);
 void __fastcall FUN_007518C0(bool enabled);
 void __fastcall Remove_Speech_Hold(void);
 void __fastcall FUN_0053BBA0(bool forward);
+void FUN_0053BAF0(void);
+void FUN_0053BB80(void);
 
 void Audio_Stop_Events(void);
 void __fastcall FUN_007529A0(bool);
@@ -840,14 +839,7 @@ void Add_Speech_Hold(void);
 void __fastcall FUN_0053B460(int duration)
 {
 	if (duration > 0) {
-		if (DAT_00A9FA9C_Surface != NULL) {
-			delete DAT_00A9FA9C_Surface;
-			DAT_00A9FA9C_Surface = NULL;
-		}
-		DAT_00A9FA9C_Surface = new DSurface(DSurface::Composite->Get_Width(), DSurface::Composite->Get_Height(), true, false);
-		DAT_00A9FA9C_Surface->Blit_From(*DSurface::Composite, false, true);
-		DAT_00A9FAA0 = 0;
-		DAT_00A9FAA4 = 0;
+		FUN_0053BAF0();
 		DAT_00A9FA98 = duration;
 		DAT_00A9FAA8 = duration;
 		DAT_00A9FAB0 = 1;
@@ -913,10 +905,7 @@ void FUN_0053B560(void)
 			}
 			DAT_00A9FAB0 = 0;
 			DSurface::Composite->Blit_From(*DAT_00A9FA9C_Surface, false, true);
-			if (DAT_00A9FA9C_Surface != NULL) {
-				delete DAT_00A9FA9C_Surface;
-			}
-			DAT_00A9FA9C_Surface = NULL;
+			FUN_0053BB80();
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
 		break;
@@ -925,72 +914,6 @@ done:;
 }
 
 extern int DAT_007F5BFC;
-
-static inline void Fade_556(unsigned short * dest, int width, int height, int pad, unsigned short alpha)
-{
-	int row;
-	int col;
-	unsigned short * source = dest;
-	for (row = height; row > 0; row--) {
-		for (col = width; col > 0; col--) {
-			unsigned short pixel = *source;
-			unsigned short r = pixel >> 11;
-			unsigned short g = (pixel >> 6) & 0x1F;
-			unsigned short b = pixel & 0x3F;
-			r += ((0x1F - r) * alpha) >> 8;
-			g += ((0x1F - g) * alpha) >> 8;
-			b += ((0x3F - b) * alpha) >> 8;
-			*dest++ = (r << 11) | (g << 6) | b;
-			source++;
-		}
-		dest += pad;
-		source += pad;
-	}
-}
-
-static inline void Fade_565(unsigned short * dest, int width, int height, int pad, unsigned short alpha)
-{
-	int row;
-	int col;
-	unsigned short * source = dest;
-	for (row = height; row > 0; row--) {
-		for (col = width; col > 0; col--) {
-			unsigned short pixel = *source;
-			unsigned short r = pixel >> 11;
-			unsigned short g = (pixel >> 5) & 0x3F;
-			unsigned short b = pixel & 0x1F;
-			r += ((0x1F - r) * alpha) >> 8;
-			g += ((0x3F - g) * alpha) >> 8;
-			b += ((0x1F - b) * alpha) >> 8;
-			*dest++ = (r << 11) | (g << 5) | b;
-			source++;
-		}
-		dest += pad;
-		source += pad;
-	}
-}
-
-static inline void Fade_555(unsigned short * dest, int width, int height, int pad, unsigned short alpha)
-{
-	int row;
-	int col;
-	unsigned short * source = dest;
-	for (row = height; row > 0; row--) {
-		for (col = width; col > 0; col--) {
-			unsigned short pixel = *source;
-			unsigned short r = (pixel >> 10) & 0x1F;
-			unsigned short g = (pixel >> 5) & 0x1F;
-			unsigned short b = pixel & 0x1F;
-			r += ((0x1F - r) * alpha) >> 8;
-			g += ((0x1F - g) * alpha) >> 8;
-			b += ((0x1F - b) * alpha) >> 8;
-			*dest++ = (r << 10) | (g << 5) | b;
-			source++;
-		}
-		dest += pad;
-		source += pad;
-	}
-}
 
 // FUNCTION: GAMEMD 0x0053B780
 void __fastcall FUN_0053B780(DSurface * surface)
@@ -1002,18 +925,75 @@ void __fastcall FUN_0053B780(DSurface * surface)
 	int height = surface->Get_Height();
 	int pad = (surface->Stride() - width * 2) / 2;
 	height -= DAT_007F5BFC;
-	unsigned short * dest = (unsigned short *)surface->Lock(Point2D(0, 0));
+	void * buffer = surface->Lock(Point2D(0, 0));
 	unsigned short alpha = DAT_00A9FA98 * 255 / DAT_00A9FAA8;
 	switch (DSurface::Get_Primary_Color_Mode()) {
-	case 1:
-		Fade_556(dest, width, height, pad, alpha);
+	case 1: {
+		int row;
+		int col;
+		unsigned short * dest = (unsigned short *)buffer;
+		unsigned short * source = dest;
+		for (row = height; row > 0; row--) {
+			for (col = width; col > 0; col--) {
+				unsigned short pixel = *source;
+				unsigned short r = pixel >> 11;
+				unsigned short g = (pixel >> 6) & 0x1F;
+				unsigned short b = pixel & 0x3F;
+				r += ((0x1F - r) * alpha) >> 8;
+				g += ((0x1F - g) * alpha) >> 8;
+				b += ((0x3F - b) * alpha) >> 8;
+				*dest++ = (r << 11) | (g << 6) | b;
+				source++;
+			}
+			dest += pad;
+			source += pad;
+		}
 		break;
-	case 2:
-		Fade_565(dest, width, height, pad, alpha);
+	}
+	case 2: {
+		int row;
+		int col;
+		unsigned short * dest = (unsigned short *)buffer;
+		unsigned short * source = dest;
+		for (row = height; row > 0; row--) {
+			for (col = width; col > 0; col--) {
+				unsigned short pixel = *source;
+				unsigned short r = pixel >> 11;
+				unsigned short g = (pixel >> 5) & 0x3F;
+				unsigned short b = pixel & 0x1F;
+				r += ((0x1F - r) * alpha) >> 8;
+				g += ((0x3F - g) * alpha) >> 8;
+				b += ((0x1F - b) * alpha) >> 8;
+				*dest++ = (r << 11) | (g << 5) | b;
+				source++;
+			}
+			dest += pad;
+			source += pad;
+		}
 		break;
-	default:
-		Fade_555(dest, width, height, pad, alpha);
+	}
+	default: {
+		int row;
+		int col;
+		unsigned short * dest = (unsigned short *)buffer;
+		unsigned short * source = dest;
+		for (row = height; row > 0; row--) {
+			for (col = width; col > 0; col--) {
+				unsigned short pixel = *source;
+				unsigned short r = (pixel >> 10) & 0x1F;
+				unsigned short g = (pixel >> 5) & 0x1F;
+				unsigned short b = pixel & 0x1F;
+				r += ((0x1F - r) * alpha) >> 8;
+				g += ((0x1F - g) * alpha) >> 8;
+				b += ((0x1F - b) * alpha) >> 8;
+				*dest++ = (r << 10) | (g << 5) | b;
+				source++;
+			}
+			dest += pad;
+			source += pad;
+		}
 		break;
+	}
 	}
 	surface->Unlock();
 }

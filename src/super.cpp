@@ -205,19 +205,6 @@ bool SuperClass::SetOnHold(bool on)
 	return(false);
 }
 
-static inline bool Begin_Charge(SuperClass * super)
-{
-	Release_Animation(super);
-	if (super->IsPresent && !super->IsReady && (!super->IsSuspended || super->Class->PreClick)) {
-		super->OldStage = -1;
-		super->Control.Start();
-		super->Control = super->GetRechargeTime();
-		if (super->Class->UseChargeDrain) super->ChargeDrainState = SuperClass::CHARGING;
-		return(true);
-	}
-	return(false);
-}
-
 // FUNCTION: GAMEMD 0x006CB560
 bool SuperClass::Grant(bool oneTime, bool announce, bool onHold)
 {
@@ -236,7 +223,7 @@ bool SuperClass::Grant(bool oneTime, bool announce, bool onHold)
 			Control = (CustomChargeTime == -1) ? Class->RechargeTime : CustomChargeTime;
 			Control.Stop();
 		} else {
-			charged = Begin_Charge(this);
+			charged = StopPreclickAnim(announce && !onHold);
 		}
 		if (onHold) SetOnHold(true);
 		if (IsOneTime) Forced_Charge(announce);
@@ -269,13 +256,13 @@ static inline int Charge_Time(SuperClass const * super)
 }
 
 // FUNCTION: GAMEMD 0x006CB830
-char SuperClass::StopPreclickAnim(bool isPlayer)
+bool SuperClass::StopPreclickAnim(bool isPlayer)
 {
 	DetachAnimation();
 	if (IsPresent && !IsReady && (!IsSuspended || Class->PreClick)) {
 		OldStage = -1;
 		Control.Start();
-		Control = Charge_Time(this);
+		Control = GetRechargeTime();
 		if (Class->UseChargeDrain) ChargeDrainState = CHARGING;
 		return(1);
 	}
@@ -511,11 +498,10 @@ void SuperClass::SetCharge(int percentage)
 // FUNCTION: GAMEMD 0x006CC260
 int SuperClass::GetRechargeTime(void)
 {
-	int time = CustomChargeTime;
-	if (time != -1) goto done;
-	time = Class->RechargeTime;
-done:
-	return(time);
+	if (CustomChargeTime != -1) {
+		return(CustomChargeTime);
+	}
+	return(Class->RechargeTime);
 }
 
 // FUNCTION: GAMEMD 0x006CC280

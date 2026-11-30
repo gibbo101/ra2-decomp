@@ -906,15 +906,6 @@ static inline bool Is_Foot_Object(AbstractClass const * target)
 	return(target != NULL && (target->AbstractFlags & 4));
 }
 
-static inline Vector3 Normalize_Dir(const Vector3 & vec)
-{
-	float len = (float)fastmath::sqrt(vec.Z*vec.Z + vec.Y*vec.Y + vec.X*vec.X);
-	if (len != 0.0) {
-		return(vec / len);
-	}
-	return(vec);
-}
-
 // FUNCTION: GAMEMD 0x004690B0
 void BulletClass::Detonate(Coord const & coord)
 {
@@ -1014,10 +1005,9 @@ void BulletClass::Detonate(Coord const & coord)
 			double force = MIN(((DamageMultiplier * Strength) >> 8) * Rule->DirectRockingCoefficient / DAT_0081AEF8, 4.0);
 			Coord tcoord = techno->PositionCoord;
 			Coord pcoord = Payback->PositionCoord;
-			Vector3 dir((float)(pcoord.X - tcoord.X), (float)(pcoord.Y - tcoord.Y), (float)(pcoord.Z - tcoord.Z));
-			Vector3 unit = Normalize_Dir(dir);
-			Vector3 push(unit.X * 10.0f, unit.Y * 10.0f, unit.Z * 10.0f);
-			tcoord += Coord((int)push.X, (int)push.Y, (int)push.Z);
+			TPoint3D<float> dir((float)(pcoord.X - tcoord.X), (float)(pcoord.Y - tcoord.Y), (float)(pcoord.Z - tcoord.Z));
+			dir = dir.Normalize() * 10.0f;
+			tcoord += Coord((int)dir.X, (int)dir.Y, (int)dir.Z);
 			techno->vt_entry_3D8(tcoord, (float)force, true);
 			techno->DirectRockerLinkedUnit = (FootClass *)Payback;
 			Payback->DirectRockerLinkedUnit = (FootClass *)techno;

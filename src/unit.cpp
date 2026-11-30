@@ -175,25 +175,7 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 		House->Tracking_Add(this);
 	}
 
-	TechnoClass::Init();
-
-	if (Class != NULL) {
-		if (House != NULL) {
-			TypeList<UnitTypeClass const *> & list = House->Class->VeteranUnits;
-			for (int i = 0; i < list.Count(); i++) {
-				if (list[i] == Class) {
-					Veterancy.Set_Veteran(true);
-					break;
-				}
-			}
-		}
-		if (House != NULL && House->WarFactoryInfiltrated && !Class->Naval && Class->IsTrainable) {
-			Veterancy.Set_Veteran(true);
-		}
-		if (Class->Gunner) {
-			FUN_0070DC70(0);
-		}
-	}
+	Init();
 
 	TargetTracker.Add_Index(Fetch_ID(), this);
 }
@@ -783,14 +765,6 @@ static inline bool _Has_Room(int maxpass, CargoClass const & cargo, RadioClass *
 	return cargo.GetTotalSize() + from->Techno_Type_Class()->Size <= maxpass;
 }
 
-static inline bool _Is_Loadable(TechnoClass * techno)
-{
-	if (techno->IsMindControlled()) return(false);
-	if ((techno->AbstractFlags & 4) && ((FootClass *)techno)->ParasiteEatingMe != NULL) return(false);
-	if (techno->CaptureManager != NULL && techno->CaptureManager->IsControllingSomething()) return(false);
-	return(true);
-}
-
 // FUNCTION: GAMEMD 0x00737430
 RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType message, int & param)
 {
@@ -836,7 +810,10 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				if (Get_Cell_Ptr()->Cell_Building()) {
 					return(RADIO_STATIC);
 				}
-				if (!_Is_Loadable((TechnoClass *)from)) {
+				bool loadable = !((TechnoClass *)from)->IsMindControlled()
+					&& !((from->AbstractFlags & 4) && ((FootClass *)from)->ParasiteEatingMe != NULL)
+					&& !(((TechnoClass *)from)->CaptureManager != NULL && ((TechnoClass *)from)->CaptureManager->IsControllingSomething());
+				if (!loadable) {
 					return(RADIO_STATIC);
 				}
 				if (_Has_Room(Class->MaxPassengers, Cargo, from) && from->Techno_Type_Class()->Size <= Class->SizeLimit) {
@@ -5366,7 +5343,7 @@ bool UnitClass::IsDisguisedAs(HouseClass * house) const
 }
 
 // FUNCTION: GAMEMD 0x00746810
-void UnitClass::Init(void)
+inline void UnitClass::Init(void)
 {
 	TechnoClass::Init();
 	if (Class != NULL) {

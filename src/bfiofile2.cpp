@@ -95,7 +95,7 @@ BinkHandle::~BinkHandle(void)
 // FUNCTION: GAMEMD 0x00432750
 bool BinkHandle::FUN_00432750(char const * name)
 {
-	FUN_00432A60();
+	Close();
 	StartFrame = 0;
 	if (FUN_00407000()) {
 		BinkSetSoundSystem(BinkOpenDirectSound, FUN_0040A7A0());
@@ -142,7 +142,7 @@ bool BinkHandle::FUN_00432750(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00432A60
-void BinkHandle::FUN_00432A60(void)
+void BinkHandle::Close(void)
 {
 	if (Subtitles != NULL) {
 		delete Subtitles;

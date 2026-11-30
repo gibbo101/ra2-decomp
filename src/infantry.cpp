@@ -403,16 +403,16 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 
 		if (source != NULL && Fear < 100) {
 			if (Class->IsFraidyCat) {
-				Fear = 300;
+				Fear = (FearType)300;
 			} else if (!Class->IsFearless && !Has_Ability(ABILITY_FEARLESS)) {
-				Fear = 100;
+				Fear = (FearType)100;
 			}
 		} else {
 			if (!Class->IsFearless && !Has_Ability(ABILITY_FEARLESS)) {
 				int morefear = 50;
 				if (HealthRatio > Rule->ConditionRed) morefear /= 2;
 				if (HealthRatio > Rule->ConditionYellow) morefear /= 2;
-				Fear = MIN(Fear + morefear, 300);
+				Fear = FearType(MIN((int)Fear + morefear, 300));
 			}
 		}
 
@@ -2880,17 +2880,12 @@ void InfantryClass::Write_INI(CCINIClass & ini)
 	}
 }
 
-static inline void Reduce_Fear(int & fear)
-{
-	fear--;
-}
-
 // FUNCTION: GAMEMD 0x005200B0
 void InfantryClass::Fear_AI(void)
 {
 	if (Fear > 0) {
 		if (!Class->IsFearless) {
-			Reduce_Fear(Fear);
+			Fear--;
 		}
 
 		if (Fear == 0 && Ammo == 0 && Is_Weapon_Equipped()) {
@@ -3274,13 +3269,7 @@ deployed:
 			}
 		}
 		if (!Class->ImmuneToRadiation) {
-			if (!Locomotion->Is_Moving()) {
-				Do_Action((DoType)0x1b, false, false);
-				return(Class->DoControls[0x1b].Count);
-			}
-			Locomotion->Stop_Moving();
-			ShouldDeploy = true;
-			return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
+			return(FUN_00522550());
 		}
 	}
 	return(-1);
@@ -3864,7 +3853,7 @@ void InfantryClass::Cheer(bool force)
 }
 
 // FUNCTION: GAMEMD 0x00522C30
-bool InfantryClass::FUN_00522C30(DoType doing) const
+bool InfantryClass::Is_Idle_Doing(DoType doing) const
 {
 	if (doing == 9 || doing == 0xa || doing == 0x12 || doing == 0x13 || doing == 0x17 || doing == 0x20) {
 		return(true);
@@ -3873,7 +3862,7 @@ bool InfantryClass::FUN_00522C30(DoType doing) const
 }
 
 // FUNCTION: GAMEMD 0x00522C60
-bool InfantryClass::FUN_00522C60(DoType doing) const
+bool InfantryClass::Is_Death_Doing(DoType doing) const
 {
 	return(doing == 0xb || doing == 0xc || doing == 0xd || doing == 0xe || doing == 0xf || doing == 0x22 || doing == 0x23 || doing == 0x24 || doing == 0x14 || doing == 0x15);
 }
@@ -4051,7 +4040,7 @@ RTTIType InfantryClass::Fetch_RTTI(void) const
 // FUNCTION: GAMEMD 0x0051C8B0
 FireErrorType InfantryClass::Can_Fire(AbstractClass * target, int which, bool check_range) const
 {
-	if (FUN_00522C60(Doing)) {
+	if (Is_Death_Doing(Doing)) {
 		return FIRE_CANT;
 	}
 	if (Combat_Damage() < 0) {

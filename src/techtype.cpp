@@ -597,7 +597,7 @@ bool TechnoTypeClass::Is_Two_Shooter(void) const
 	return(false);
 }
 
-int __fastcall FUN_00626DA0(void);
+int __fastcall Palette_Scheme_Count(void);
 void __cdecl FUN_004068E0(char const * format, ...);
 void Exit_Process(int);
 bool FUN_00717AE0(VoxelLibrary * library);
@@ -987,7 +987,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 		}
 		ArtINI.Get_String(GraphicName, "Palette", "", PaletteFile, sizeof(PaletteFile));
 		FUN_00717820();
-		if (FUN_00626DA0() > 1) {
+		if (Palette_Scheme_Count() > 1) {
 			FUN_004068E0("You have violated the limit of having only one extra building palette.\n");
 			Exit_Process(-1);
 		}

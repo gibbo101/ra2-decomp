@@ -84,7 +84,7 @@ extern int DAT_008427CC;
 extern int DAT_00B0CB78[];
 
 // FUNCTION: GAMEMD 0x006CFC80
-void __fastcall FUN_006CFC80(int index)
+void __fastcall Free_Button_Shape(int index)
 {
 	if (DAT_00B0CBDC[index]) {
 		delete DAT_00B0C148[index];
@@ -111,13 +111,13 @@ void __fastcall FUN_006CFD20(int button, int slot)
 }
 
 // FUNCTION: GAMEMD 0x006CFD30
-int __fastcall FUN_006CFD30(int button)
+int TabClass::Get_Command_Position(int button)
 {
 	return DAT_00B0CB78[button];
 }
 
 // FUNCTION: GAMEMD 0x006CFD40
-ShapeButtonClass * __fastcall FUN_006CFD40(int button)
+ShapeButtonClass * TabClass::Get_Button(int button)
 {
 	int slot = DAT_00B0CB78[button];
 	if (slot < 0 || slot >= 25) {
@@ -148,7 +148,7 @@ namespace Unsorted { extern bool ArmageddonMode; }
 bool __fastcall FUN_0072F430(void);
 
 // FUNCTION: GAMEMD 0x006CFD60
-Rect __fastcall FUN_006CFD60(int button)
+Rect TabClass::Get_Button_Rect(int button)
 {
 	Rect r = *DAT_00B0FC68;
 	return Rect(DAT_00B0CB78[button] * DAT_00B0CC38 + r.X, DAT_00B0CC24, r.Width, r.Height);
@@ -168,13 +168,13 @@ void __fastcall FUN_006CFDB0(int count)
 }
 
 // FUNCTION: GAMEMD 0x006CFDF0
-bool __fastcall FUN_006CFDF0(int value)
+bool __fastcall Is_Team_Command(int value)
 {
 	return value >= DAT_00B0CC20 && value <= DAT_00B0CD28;
 }
 
 // FUNCTION: GAMEMD 0x006CFE10
-int __fastcall FUN_006CFE10(int value)
+int __fastcall Team_Number(int value)
 {
 	return value - DAT_00B0CC20 + 1;
 }
@@ -224,7 +224,7 @@ void TabClass::DisposeOfArt(void)
 {
 	BASECLASS::DisposeOfArt();
 	for (int i = 0; i < 25; i++) {
-		FUN_006CFC80(i);
+		Free_Button_Shape(i);
 	}
 }
 
@@ -233,19 +233,14 @@ extern Rect * DAT_00B0FC58;
 extern int DAT_00B0CD38;
 extern int DAT_00B0CB50;
 extern int DAT_00B0CD10;
+void __cdecl Load_Button_Shapes(void);
+void __cdecl FUN_006D1130(void);
 
 // FUNCTION: GAMEMD 0x006D02B0
 void TabClass::Init_For_House(void)
 {
 	BASECLASS::Init_For_House();
-
-	bool loaded = false;
-	for (int i = 0; i < 25; i++) {
-		char name[256];
-		sprintf(name, "Button%02d.SHP", i);
-		DAT_00B0C148[i] = FileSystem::LoadWholeFileEx(name, loaded);
-		DAT_00B0CBDC[i] = loaded;
-	}
+	Load_Button_Shapes();
 
 	DAT_00B0CD38 = ((ShapeSet const *)DAT_00B0C148[0])->Get_Width();
 	DAT_00B0CB50 = ((ShapeSet const *)DAT_00B0C148[0])->Get_Height();
@@ -273,31 +268,13 @@ void TabClass::Init_IO(void)
 	BASECLASS::Init_IO();
 
 	if (!Unsorted::ArmageddonMode && FUN_0072F430()) {
-		FUN_006D0FD0();
-		ShapeSet const * shape = DAT_00B0FA90;
-
-		CommandBarStatics::ButtonA.ID = 0xF0;
-		CommandBarStatics::ButtonA.ShapeDrawer = SidebarDrawer;
-		CommandBarStatics::ButtonA.IsOn = false;
-		CommandBarStatics::ButtonA.IsToggleType = 0;
-		CommandBarStatics::ButtonA.Set_Flags(5);
-		Rect ra = *DAT_00B0FC60;
-		CommandBarStatics::ButtonA.Set_Position(ra.X, ra.Y);
-		CommandBarStatics::ButtonA.Set_Shape(shape, 0, 0);
-
-		CommandBarStatics::ButtonB.ID = 0xF1;
-		CommandBarStatics::ButtonB.ShapeDrawer = SidebarDrawer;
-		CommandBarStatics::ButtonB.IsOn = false;
-		CommandBarStatics::ButtonB.IsToggleType = 0;
-		CommandBarStatics::ButtonB.Set_Flags(5);
-		Rect rb = *DAT_00B0FC64;
-		CommandBarStatics::ButtonB.Set_Position(rb.X, rb.Y);
-		CommandBarStatics::ButtonB.Set_Shape(shape, 0, 0);
+		Setup_Command_Buttons();
+		FUN_006D1130();
 	}
 }
 
 // FUNCTION: GAMEMD 0x006D04A0
-void TabClass::FUN_006D04A0(void)
+void TabClass::Add_Command_Buttons(void)
 {
 	for (int p = (int)CommandBarStatics::Buttons; p < (int)(CommandBarStatics::Buttons + 25); p += sizeof(ShapeButtonClass)) {
 		((ShapeButtonClass *)p)->Zap();
@@ -306,7 +283,7 @@ void TabClass::FUN_006D04A0(void)
 }
 
 // FUNCTION: GAMEMD 0x006D04D0
-void TabClass::FUN_006D04D0(void)
+void TabClass::Remove_Command_Buttons(void)
 {
 	for (int p = (int)CommandBarStatics::Buttons; p < (int)(CommandBarStatics::Buttons + 25); p += sizeof(ShapeButtonClass)) {
 		Remove_A_Button(*(ShapeButtonClass *)p);
@@ -316,7 +293,7 @@ void TabClass::FUN_006D04D0(void)
 #include "_tooltip.h"
 #include "cctooltip.h"
 
-void __fastcall FUN_006D09C0(ShapeButtonClass * button, char const * text);
+void __fastcall SetToolTip(ShapeButtonClass * button, char const * text);
 
 // FUNCTION: GAMEMD 0x006D04F0
 bool TabClass::Activate(int control)
@@ -325,24 +302,14 @@ bool TabClass::Activate(int control)
 	if (ok) {
 		if (IsSidebarActive) {
 			if (ThumbActive) {
-				FUN_006D1200();
+				Show_Buttons();
 			} else {
-				Add_A_Button(CommandBarStatics::ButtonB);
-				FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
+				Show_Thumb_Button();
 			}
 		} else if (ThumbActive) {
-			FUN_006D04D0();
-			Remove_A_Button(CommandBarStatics::ButtonA);
-			for (int i = 0; i < 25; i++) {
-				ShapeButtonClass * b = FUN_006CFD40(i);
-				if (b) {
-					ToolTips->Remove(b->ID);
-				}
-			}
-			ToolTips->Remove(0xF0);
+			Hide_Buttons();
 		} else {
-			Remove_A_Button(CommandBarStatics::ButtonB);
-			ToolTips->Remove(0xF1);
+			Hide_Thumb_Button();
 		}
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
@@ -382,43 +349,6 @@ void __fastcall FUN_007311C0(int group);
 void __fastcall FUN_00732950(void);
 void __fastcall FUN_007310D0(int group);
 
-inline void TabClass::Hide_Buttons(void)
-{
-	FUN_006D04D0();
-	Remove_A_Button(CommandBarStatics::ButtonA);
-	for (int i = 0; i < 25; i++) {
-		ShapeButtonClass * b = FUN_006CFD40(i);
-		if (b) {
-			ToolTips->Remove(b->ID);
-		}
-	}
-	ToolTips->Remove(0xF0);
-}
-
-inline void TabClass::Close_Thumb(void)
-{
-	if (ThumbActive) {
-		Hide_Buttons();
-		ThumbActive = false;
-		Add_A_Button(CommandBarStatics::ButtonB);
-		FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
-		IsToRedraw = true;
-		Flag_To_Redraw();
-	}
-}
-
-inline void TabClass::Open_Thumb(void)
-{
-	if (!ThumbActive) {
-		Remove_A_Button(CommandBarStatics::ButtonB);
-		ToolTips->Remove(0xF1);
-		ThumbActive = true;
-		FUN_006D1200();
-		IsToRedraw = true;
-		Flag_To_Redraw();
-	}
-}
-
 // FUNCTION: GAMEMD 0x006D0680
 void TabClass::AI(KeyNumType & input, Point2D const & xy)
 {
@@ -446,15 +376,15 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		} else if (command == DAT_00B0CB68) {
 			FUN_00730D60();
 		} else if (command == DAT_00B0CC1C) {
-			if (FUN_006CFD40(DAT_00B0CC1C)->IsOn) {
+			if (Get_Button(DAT_00B0CC1C)->IsOn) {
 				FUN_00731A50(true);
 			} else {
 				FUN_00731A70(true);
 			}
 		} else if (command == DAT_00B0CB6C) {
 			FUN_00730EA0();
-		} else if (FUN_006CFDF0(command)) {
-			int group = FUN_006CFE10(command);
+		} else if (Is_Team_Command(command)) {
+			int group = Team_Number(command);
 			if (FUN_00730A10(group) == 0) {
 				FUN_00731060(group);
 			} else if (FUN_00730990(group)) {
@@ -475,8 +405,8 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 	} else if (key >= 0xC0D6 && key < 0xC0EF) {
 		int command = (key & ~0xC000) - 0xD6;
-		if (FUN_006CFDF0(command)) {
-			FUN_007310D0(FUN_006CFE10(command));
+		if (Is_Team_Command(command)) {
+			FUN_007310D0(Team_Number(command));
 		}
 	}
 
@@ -485,7 +415,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 }
 
 // FUNCTION: GAMEMD 0x006D09C0
-void __fastcall FUN_006D09C0(ShapeButtonClass * button, char const * text)
+void __fastcall SetToolTip(ShapeButtonClass * button, char const * text)
 {
 	if (button) {
 		ToolTip tip;
@@ -517,7 +447,7 @@ void TabClass::Draw_It(bool complete)
 	bool redraw = complete || IsToRedraw;
 	if (!redraw) {
 		for (int slot = 0; slot < 25; slot++) {
-			ShapeButtonClass *button = FUN_006CFD40(slot);
+			ShapeButtonClass *button = Get_Button(slot);
 			if (button != 0 && button->IsDrawn) {
 				redraw = true;
 				break;
@@ -579,7 +509,7 @@ drawn:
 					where.X += DAT_00B0FC68->Width;
 				}
 				for (int slot = 0; slot < 25; slot++) {
-					ShapeButtonClass *button = FUN_006CFD40(slot);
+					ShapeButtonClass *button = Get_Button(slot);
 					if (button != 0 && button->Get_Shape_Data() != 0) {
 						button->Draw_Me(1);
 						button->IsDrawn = false;
@@ -633,7 +563,7 @@ void TabClass::Redraw_Tab(void)
 }
 
 // FUNCTION: GAMEMD 0x006D0F10
-void __cdecl FUN_006D0F10(void)
+void __cdecl Load_Button_Shapes(void)
 {
 	bool loaded = false;
 	for (int i = 0; i < 25; i++) {
@@ -645,7 +575,7 @@ void __cdecl FUN_006D0F10(void)
 }
 
 // FUNCTION: GAMEMD 0x006D0F70
-void __cdecl FUN_006D0F70(void)
+void __cdecl Free_Button_Shapes(void)
 {
 	for (int i = 0; i < 25; i++) {
 		if (DAT_00B0CBDC[i]) {
@@ -657,17 +587,17 @@ void __cdecl FUN_006D0F70(void)
 }
 
 // FUNCTION: GAMEMD 0x006D0FB0
-void __fastcall FUN_006D0FB0(ShapeButtonClass * button, int id, int flags)
+void __fastcall Init_Shape_Button(ShapeButtonClass * button, int id, int flags)
 {
 	button->ID = id;
 	button->ShapeDrawer = SidebarDrawer;
-	button->Set_Flags(flags);
 	button->IsOn = false;
 	button->IsToggleType = 0;
+	button->Set_Flags(flags);
 }
 
 // FUNCTION: GAMEMD 0x006D0FD0
-void TabClass::FUN_006D0FD0(void)
+void TabClass::Setup_Command_Buttons(void)
 {
 	for (int p = (int)CommandBarStatics::Buttons; p < (int)(CommandBarStatics::Buttons + 25); p += sizeof(ShapeButtonClass)) {
 		((ShapeButtonClass *)p)->ShapeButtonClass::Set_Shape(NULL, 0, 0);
@@ -676,29 +606,25 @@ void TabClass::FUN_006D0FD0(void)
 	Rect r = *DAT_00B0FC64;
 	int limit = r.X + r.Width;
 	for (int i = 0; i < 25; i++) {
-		ShapeButtonClass * button = FUN_006CFD40(i);
+		ShapeButtonClass * button = Get_Button(i);
 		if (button) {
-			r = FUN_006CFD60(i);
+			r = Get_Button_Rect(i);
 			if (r.X + r.Width <= limit) {
-				button->ID = 0xD6 + i;
-				button->ShapeDrawer = SidebarDrawer;
-				button->IsOn = false;
-				button->IsToggleType = 0;
-				button->Set_Flags(5);
+				Init_Shape_Button(button, 0xD6 + i, 5);
 				button->Set_Position(r.X, r.Y);
 				button->Set_Shape((ShapeSet const *)DAT_00B0C148[i], 0, 0);
 			}
 		}
 	}
 
-	ShapeButtonClass * planning = FUN_006CFD40(DAT_00B0CC1C);
+	ShapeButtonClass * planning = Get_Button(DAT_00B0CC1C);
 	if (planning) {
 		planning->IsToggleType = 1;
 		planning->ReflectButtonState = true;
 	}
 
 	for (int t = DAT_00B0CC20; t <= DAT_00B0CD28; t++) {
-		ShapeButtonClass * button = FUN_006CFD40(t);
+		ShapeButtonClass * button = Get_Button(t);
 		if (button) {
 			button->Set_Flags(0x55);
 		}
@@ -710,65 +636,55 @@ void __cdecl FUN_006D1130(void)
 {
 	ShapeSet const * shape = DAT_00B0FA90;
 
-	CommandBarStatics::ButtonA.ID = 0xF0;
-	CommandBarStatics::ButtonA.ShapeDrawer = SidebarDrawer;
-	CommandBarStatics::ButtonA.IsOn = false;
-	CommandBarStatics::ButtonA.IsToggleType = 0;
-	CommandBarStatics::ButtonA.Set_Flags(5);
+	Init_Shape_Button(&CommandBarStatics::ButtonA, 0xF0, 5);
 	Rect ra = *DAT_00B0FC60;
 	CommandBarStatics::ButtonA.Set_Position(ra.X, ra.Y);
 	CommandBarStatics::ButtonA.Set_Shape(shape, 0, 0);
 
-	CommandBarStatics::ButtonB.ID = 0xF1;
-	CommandBarStatics::ButtonB.ShapeDrawer = SidebarDrawer;
-	CommandBarStatics::ButtonB.IsOn = false;
-	CommandBarStatics::ButtonB.IsToggleType = 0;
-	CommandBarStatics::ButtonB.Set_Flags(5);
+	Init_Shape_Button(&CommandBarStatics::ButtonB, 0xF1, 5);
 	Rect rb = *DAT_00B0FC64;
 	CommandBarStatics::ButtonB.Set_Position(rb.X, rb.Y);
 	CommandBarStatics::ButtonB.Set_Shape(shape, 0, 0);
 }
 
 // FUNCTION: GAMEMD 0x006D1200
-void TabClass::FUN_006D1200(void)
+void TabClass::Show_Buttons(void)
 {
-	FUN_006D04A0();
+	Add_Command_Buttons();
 	Add_A_Button(CommandBarStatics::ButtonA);
 
-	ShapeButtonClass * button = FUN_006CFD40(DAT_00B0CD24);
-	FUN_006D09C0(button, "Tip:AttackMove");
-	button = FUN_006CFD40(DAT_00B0CB3C);
-	FUN_006D09C0(button, "Tip:Beacon");
-	button = FUN_006CFD40(DAT_00B0C1B8);
-	FUN_006D09C0(button, "Tip:Cheer");
-	button = FUN_006CFD40(DAT_00B0CB20);
-	FUN_006D09C0(button, "Tip:Deploy");
-	button = FUN_006CFD40(DAT_00B0CB68);
-	FUN_006D09C0(button, "Tip:Guard");
-	button = FUN_006CFD40(DAT_00B0CC1C);
-	FUN_006D09C0(button, "Tip:PlanningMode");
-	button = FUN_006CFD40(DAT_00B0CB6C);
-	FUN_006D09C0(button, "Tip:Stop");
-	button = FUN_006CFD40(DAT_00B0CC20);
-	FUN_006D09C0(button, "Tip:Team01");
-	button = FUN_006CFD40(DAT_00B0CC28);
-	FUN_006D09C0(button, "Tip:Team02");
-	button = FUN_006CFD40(DAT_00B0CD28);
-	FUN_006D09C0(button, "Tip:Team03");
-	button = FUN_006CFD40(DAT_00B0CB38);
-	FUN_006D09C0(button, "Tip:TypeSelect");
-	FUN_006D09C0(&CommandBarStatics::ButtonA, "Tip:ThumbOpen");
+	ShapeButtonClass * button = Get_Button(DAT_00B0CD24);
+	SetToolTip(button, "Tip:AttackMove");
+	button = Get_Button(DAT_00B0CB3C);
+	SetToolTip(button, "Tip:Beacon");
+	button = Get_Button(DAT_00B0C1B8);
+	SetToolTip(button, "Tip:Cheer");
+	button = Get_Button(DAT_00B0CB20);
+	SetToolTip(button, "Tip:Deploy");
+	button = Get_Button(DAT_00B0CB68);
+	SetToolTip(button, "Tip:Guard");
+	button = Get_Button(DAT_00B0CC1C);
+	SetToolTip(button, "Tip:PlanningMode");
+	button = Get_Button(DAT_00B0CB6C);
+	SetToolTip(button, "Tip:Stop");
+	button = Get_Button(DAT_00B0CC20);
+	SetToolTip(button, "Tip:Team01");
+	button = Get_Button(DAT_00B0CC28);
+	SetToolTip(button, "Tip:Team02");
+	button = Get_Button(DAT_00B0CD28);
+	SetToolTip(button, "Tip:Team03");
+	button = Get_Button(DAT_00B0CB38);
+	SetToolTip(button, "Tip:TypeSelect");
+	SetToolTip(&CommandBarStatics::ButtonA, "Tip:ThumbOpen");
 }
 
 // FUNCTION: GAMEMD 0x006D14F0
-void TabClass::FUN_006D14F0(void)
+void TabClass::Hide_Buttons(void)
 {
-	for (int p = (int)CommandBarStatics::Buttons; p < (int)(CommandBarStatics::Buttons + 25); p += sizeof(ShapeButtonClass)) {
-		Remove_A_Button(*(ShapeButtonClass *)p);
-	}
+	Remove_Command_Buttons();
 	Remove_A_Button(CommandBarStatics::ButtonA);
 	for (int i = 0; i < 25; i++) {
-		ShapeButtonClass * b = FUN_006CFD40(i);
+		ShapeButtonClass * b = Get_Button(i);
 		if (b) {
 			ToolTips->Remove(b->ID);
 		}
@@ -777,40 +693,38 @@ void TabClass::FUN_006D14F0(void)
 }
 
 // FUNCTION: GAMEMD 0x006D1570
-void TabClass::FUN_006D1570(void)
+void TabClass::Show_Thumb_Button(void)
 {
 	Add_A_Button(CommandBarStatics::ButtonB);
-	FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
+	SetToolTip(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
 }
 
 // FUNCTION: GAMEMD 0x006D15F0
-void TabClass::FUN_006D15F0(void)
+void TabClass::Hide_Thumb_Button(void)
 {
 	Remove_A_Button(CommandBarStatics::ButtonB);
 	ToolTips->Remove(0xF1);
 }
 
 // FUNCTION: GAMEMD 0x006D1610
-void TabClass::FUN_006D1610(void)
+void TabClass::Open_Thumb(void)
 {
 	if (!ThumbActive) {
-		Remove_A_Button(CommandBarStatics::ButtonB);
-		ToolTips->Remove(0xF1);
+		Hide_Thumb_Button();
 		ThumbActive = true;
-		FUN_006D1200();
+		Show_Buttons();
 		IsToRedraw = true;
 		Flag_To_Redraw();
 	}
 }
 
 // FUNCTION: GAMEMD 0x006D1660
-void TabClass::FUN_006D1660(void)
+void TabClass::Close_Thumb(void)
 {
 	if (ThumbActive) {
-		FUN_006D14F0();
+		Hide_Buttons();
 		ThumbActive = false;
-		Add_A_Button(CommandBarStatics::ButtonB);
-		FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
+		Show_Thumb_Button();
 		IsToRedraw = true;
 		Flag_To_Redraw();
 	}
@@ -823,14 +737,14 @@ void __fastcall FUN_00723EB0(ShapeButtonClass * button);
 bool TabClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 {
 	if (unknown == 0x11C7) {
-		ShapeButtonClass * b = FUN_006CFD40(DAT_00B0CC1C);
+		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
 		if (b && !b->IsOn) {
 			FUN_00723EA0(b);
 		}
 		return true;
 	}
 	if (unknown == 0x11C8) {
-		ShapeButtonClass * b = FUN_006CFD40(DAT_00B0CC1C);
+		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
 		if (b && b->IsOn) {
 			FUN_00723EB0(b);
 		}

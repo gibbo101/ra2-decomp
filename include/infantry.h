@@ -21,7 +21,7 @@ class InfantryClass : public FootClass
 
 		CDTimerClass<FrameTimerClass> Comment;
 
-		int Fear;
+		FearType Fear;
 
 		bool IsBerzerk;
 
@@ -121,8 +121,8 @@ class InfantryClass : public FootClass
 		void FUN_00522910(BuildingClass * building);
 		bool FUN_00522CB0(void);
 		void FUN_00522A50(int);
-		bool FUN_00522C30(DoType) const;
-		bool FUN_00522C60(DoType) const;
+		bool Is_Idle_Doing(DoType) const;
+		bool Is_Death_Doing(DoType) const;
 		void FUN_00522D00(void);
 		void FUN_00522D20(void);
 		bool FUN_00522D30(void);

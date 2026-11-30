@@ -764,7 +764,7 @@ BOOL CALLBACK FUN_0052D790(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 extern int DAT_00825C80;
 
 // FUNCTION: GAMEMD 0x0052D870
-BOOL CALLBACK FUN_0052D870(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	bool changed = false;
 	HWND list = GetDlgItem(window, 0x744);
@@ -1096,7 +1096,7 @@ restart:
 					break;
 
 				case 14: {
-					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)FUN_0060D380(0x129, FUN_0052D870, true);
+					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)FUN_0060D380(0x129, Movie_List_Dialog_Proc, true);
 					if (movie != (MovieUnlockableInfo *)-1 && movie != NULL) {
 						if (CD().Force_Available((DiskID)movie->DiskRequired)) {
 							Play_Movie(movie->Filename, THEME_NONE, 1, 1, 1, 0);
@@ -2753,13 +2753,13 @@ void FUN_00730F30(void);
 void FUN_00730FE0(void);
 void FUN_007315A0(void);
 void FUN_007318F0(void);
-void FUN_00731A10(void);
+void Delete_Command(void);
 void FUN_00731A30(void);
 void __fastcall FUN_00731A50(bool flag);
 void __fastcall FUN_00731A70(bool flag);
 void __fastcall FUN_00732280(bool flag);
-void FUN_00732CA0(void);
-void FUN_00732CC0(void);
+void Type_Select_Key_Down(void);
+void Type_Select_Key_Up(void);
 void __fastcall FUN_00733380(bool redraw);
 void __fastcall FUN_007336C0(bool redraw);
 void FUN_00734120(void);
@@ -3235,9 +3235,9 @@ class TypeSelectCommandClass : public CommandClass
 		virtual void Execute(int key) const
 		{
 			if (key & WWKEY_RLS_BIT) {
-				FUN_00732CC0();
+				Type_Select_Key_Up();
 			} else {
-				FUN_00732CA0();
+				Type_Select_Key_Down();
 			}
 		}
 };
@@ -4164,7 +4164,7 @@ class DeleteCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00731A10();
+			Delete_Command();
 		}
 };
 
@@ -4951,7 +4951,7 @@ ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectClass con
 }
 
 // FUNCTION: GAMEMD 0x005355C0
-ThemeType FUN_005355C0(void)
+ThemeType Fetch_Main_Menu_Theme(void)
 {
 	return(Theme.From_Name("INTRO"));
 }

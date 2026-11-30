@@ -17,11 +17,11 @@ void __cdecl FUN_004068E0(char const * format, ...);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 void __stdcall Dispatch_Variable(wchar_t const * name, wchar_t * value, SubTitle * subtitle);
 
-void __fastcall FUN_006CA6A0(wchar_t * value, SubTitle * subtitle);
-void __fastcall FUN_006CA730(wchar_t * value, SubTitle * subtitle);
-void __fastcall FUN_006CA7B0(wchar_t * value, SubTitle * subtitle);
-void __fastcall FUN_006CA670(wchar_t * value, SubTitle * subtitle);
-void __fastcall FUN_006CA680(wchar_t * value, SubTitle * subtitle);
+void __fastcall Parse_Position(wchar_t * value, SubTitle * subtitle);
+void __fastcall Parse_Color(wchar_t * value, SubTitle * subtitle);
+void __fastcall Parse_Text(wchar_t * value, SubTitle * subtitle);
+void __fastcall Parse_Time(wchar_t * value, SubTitle * subtitle);
+void __fastcall Parse_Duration(wchar_t * value, SubTitle * subtitle);
 
 struct SubtitleVariable
 {
@@ -30,11 +30,11 @@ struct SubtitleVariable
 };
 
 SubtitleVariable SubtitleVariables[] = {
-	{ L"Time", FUN_006CA670 },
-	{ L"Duration", FUN_006CA680 },
-	{ L"Position", FUN_006CA6A0 },
-	{ L"Color", FUN_006CA730 },
-	{ L"Text", FUN_006CA7B0 },
+	{ L"Time", Parse_Time },
+	{ L"Duration", Parse_Duration },
+	{ L"Position", Parse_Position },
+	{ L"Color", Parse_Color },
+	{ L"Text", Parse_Text },
 	{ NULL, NULL },
 };
 
@@ -191,7 +191,7 @@ void __stdcall Dispatch_Variable(wchar_t const * name, wchar_t * value, SubTitle
 }
 
 // FUNCTION: GAMEMD 0x006CA5A0
-unsigned long __fastcall FUN_006CA5A0(wchar_t * text)
+unsigned long __fastcall Decode_Time_String(wchar_t * text)
 {
 	wchar_t buf[0xc];
 	wchar_t * colon;
@@ -220,15 +220,15 @@ unsigned long __fastcall FUN_006CA5A0(wchar_t * text)
 }
 
 // FUNCTION: GAMEMD 0x006CA670
-void __fastcall FUN_006CA670(wchar_t * value, SubTitle * subtitle)
+void __fastcall Parse_Time(wchar_t * value, SubTitle * subtitle)
 {
-	subtitle->Set_Display_Time(FUN_006CA5A0(value));
+	subtitle->Set_Display_Time(Decode_Time_String(value));
 }
 
 // FUNCTION: GAMEMD 0x006CA680
-void __fastcall FUN_006CA680(wchar_t * value, SubTitle * subtitle)
+void __fastcall Parse_Duration(wchar_t * value, SubTitle * subtitle)
 {
-	unsigned long duration = FUN_006CA5A0(value);
+	unsigned long duration = Decode_Time_String(value);
 	if (duration > 0) {
 		subtitle->Set_Display_Duration(duration);
 	}
@@ -248,7 +248,7 @@ SubtitleAlignment SubtitleAlignments[] = {
 };
 
 // FUNCTION: GAMEMD 0x006CA6A0
-void __fastcall FUN_006CA6A0(wchar_t * value, SubTitle * subtitle)
+void __fastcall Parse_Position(wchar_t * value, SubTitle * subtitle)
 {
 	wchar_t * colon = wcschr(value, L':');
 	if (colon != NULL) {
@@ -268,7 +268,7 @@ void __fastcall FUN_006CA6A0(wchar_t * value, SubTitle * subtitle)
 }
 
 // FUNCTION: GAMEMD 0x006CA730
-void __fastcall FUN_006CA730(wchar_t * value, SubTitle * subtitle)
+void __fastcall Parse_Color(wchar_t * value, SubTitle * subtitle)
 {
 	wchar_t * colon = wcschr(value, L':');
 	*colon = 0;
@@ -285,7 +285,7 @@ void __fastcall FUN_006CA730(wchar_t * value, SubTitle * subtitle)
 }
 
 // FUNCTION: GAMEMD 0x006CA7B0
-void __fastcall FUN_006CA7B0(wchar_t * value, SubTitle * subtitle)
+void __fastcall Parse_Text(wchar_t * value, SubTitle * subtitle)
 {
 	subtitle->Set_Caption(value);
 }

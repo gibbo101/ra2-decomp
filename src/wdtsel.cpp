@@ -248,15 +248,15 @@ rc_ptr<Territory> Selection::Pick_Territory(void)
 			if (key == KN_LMOUSE) {
 				Handle_Click(point, selected);
 			} else if (key == (KN_LMOUSE | WWKEY_RLS_BIT)) {
-				WorldMap->FUN_007693A0(this, false);
-				if (WorldMap->FUN_00769440(point)) {
+				WorldMap->Set_Back_Hot(this, false);
+				if (WorldMap->Is_Over_Back(point)) {
 					Play_SFX("Canceled");
 					canceled = true;
 				}
 			}
 		} else if (point != LastPoint) {
 			LastPoint = point;
-			int zone = WorldMap->FUN_00769440(point) ? 2 : 1;
+			int zone = WorldMap->Is_Over_Back(point) ? 2 : 1;
 			if (LastHoverZone != zone) {
 				switch (LastHoverZone) {
 				case 1: On_Map_Leave(); break;
@@ -283,10 +283,10 @@ rc_ptr<Territory> Selection::Pick_Territory(void)
 // WorldDominationTour::Selection::Handle_Click
 void Selection::Handle_Click(Point2D const & point, bool & selected)
 {
-	int zone = WorldMap->FUN_00769440(point) ? 2 : 1;
+	int zone = WorldMap->Is_Over_Back(point) ? 2 : 1;
 	switch (zone) {
 		case 1:
-			WorldMap->FUN_007693A0(this, false);
+			WorldMap->Set_Back_Hot(this, false);
 			selected = Select_Territory_At(point);
 			if (selected) {
 				Play_SFX("ConflictSelected");
@@ -294,7 +294,7 @@ void Selection::Handle_Click(Point2D const & point, bool & selected)
 			break;
 
 		case 2:
-			WorldMap->FUN_007693A0(this, true);
+			WorldMap->Set_Back_Hot(this, true);
 			On_Cancel_Enter();
 			break;
 	}
@@ -313,7 +313,7 @@ bool Selection::Select_Territory_At(Point2D const & point)
 // WorldDominationTour::Selection::Update_Hovered_Territory
 void Selection::Update_Hovered_Territory(Point2D const & point)
 {
-	int id = WorldMap->FUN_00769330(point);
+	int id = WorldMap->Territory_At(point);
 	if (id != HoveredTerritoryID) {
 		HoveredTerritoryID = id;
 		Select_Territory(WorldMap->FUN_0076F000(id));
@@ -528,7 +528,7 @@ WideWstring __fastcall FUN_007B7E40(int value, int digits);
 void Selection::On_Cancel_Enter(void)
 {
 	if (!WorldMap->CancelActive) {
-		WorldMap->FUN_007693F0(this, true);
+		WorldMap->Set_Back_Down(this, true);
 		Play_SFX("MouseCancel");
 		Set_Tooltip(Load_Selection_Text("WOL:WDTTerritoryBack", 0x37e));
 	}
@@ -539,7 +539,7 @@ void Selection::On_Cancel_Enter(void)
 void Selection::On_Cancel_Leave(void)
 {
 	if (WorldMap->CancelActive) {
-		WorldMap->FUN_007693F0(this, false);
+		WorldMap->Set_Back_Down(this, false);
 		Set_Tooltip(StringTable::LoadString("WDT:TerritorySelectToolTip", NULL, "D:\\ra2mdpost\\WDTSel.cpp", 0x394));
 	}
 }
@@ -837,7 +837,7 @@ void Selection::Start(void)
 	HiddenSurface->Fill(0);
 	VisibleSurface->Blit_From(*HiddenSurface);
 	Keyboard->Clear();
-	WorldMap.Get()->FUN_007692F0(this, &VoicePlayer);
+	WorldMap.Get()->Start_Intro(this, &VoicePlayer);
 	while (MouseCursor->Get_Mouse_State() < 0) {
 		MouseCursor->Show_Mouse();
 	}

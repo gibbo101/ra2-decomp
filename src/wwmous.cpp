@@ -68,7 +68,7 @@ static inline void Unblock_Mouse(void)
 }
 
 // FUNCTION: GAMEMD 0x007B84D0
-void __cdecl FUN_007B84D0(void)
+void __cdecl Process_Mouse_Unthreaded(void)
 {
 	if (DAT_00B7816C == 0 && DAT_00B78164 != 0) {
 		DAT_00B78164->Process_Mouse();
@@ -76,7 +76,7 @@ void __cdecl FUN_007B84D0(void)
 }
 
 
-DWORD WINAPI FUN_007B8610(void * param);
+DWORD WINAPI Mouse_Thread(void * param);
 
 // FUNCTION: GAMEMD 0x007B84F0
 void __cdecl FUN_007B84F0(void)
@@ -87,7 +87,7 @@ void __cdecl FUN_007B84F0(void)
 	}
 	if (DAT_00B7816C == 0 && DAT_00B78168 != 0) {
 		DAT_00B78138.Reset();
-		DAT_00B78154 = CreateThread(0, 0x1000, FUN_007B8610, &DAT_00B78138, 0, &DAT_00B78158);
+		DAT_00B78154 = CreateThread(0, 0x1000, Mouse_Thread, &DAT_00B78138, 0, &DAT_00B78158);
 		if (DAT_00B78154 != 0) {
 			DAT_00B7816C = 1;
 			if (SetThreadPriority(DAT_00B78154, 15) == 0) {
@@ -105,7 +105,7 @@ void __cdecl FUN_007B84F0(void)
 }
 
 // FUNCTION: GAMEMD 0x007B8610
-DWORD WINAPI FUN_007B8610(void * param)
+DWORD WINAPI Mouse_Thread(void * param)
 {
 	MouseThreadInfo * info = (MouseThreadInfo *)param;
 	info->Running = 1;
@@ -246,7 +246,7 @@ void WWMouseClass::Set_Cursor(Point2D const & hotspot, ShapeSet const * cursor, 
 }
 
 // FUNCTION: GAMEMD 0x007B8C50
-bool WWMouseClass::FUN_007B8C50(void)
+bool WWMouseClass::Is_Data_Valid(void)
 {
 	return Image ? true : false;
 }

@@ -27,8 +27,8 @@ class AircraftTrackerClass
 		void FillCurrentVector(CellClass * cell, int range);
 		FootClass * Get(void);
 		int GetVectorIndex(Cell pos);
-		void FUN_004129C0(int index);
-		int FUN_00412A40(int index, Point2D offset);
+		void Append_Bin(int index);
+		int Shift_Bin(int index, Point2D offset);
 		HRESULT Load(IStream * stream);
 		HRESULT Save(IStream * stream);
 

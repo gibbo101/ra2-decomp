@@ -120,16 +120,14 @@ void YRVoices::Init_Standalone(INIClass const & ini, Wstring const & section, in
 // WorldDominationTour::YRVoices::Pick_Standard_Voice
 bool YRVoices::Pick_Standard_Voice(int category, int outcome, Wstring & out)
 {
-	int side = Side;
-	return(WDT_Random_Pick_Sound_Filename(side, Categories[category].VoiceIndexes[outcome][0], out));
+	return(Categories[category].Pick_Standard_Sound(Side, outcome, out));
 }
 
 // FUNCTION: GAMEMD 0x00770A50
 // WorldDominationTour::YRVoices::Pick_Emphasis_Voice
 bool YRVoices::Pick_Emphasis_Voice(int category, int outcome, Wstring & out)
 {
-	int side = Side;
-	return(WDT_Random_Pick_Sound_Filename(side, Categories[category].VoiceIndexes[outcome][1], out));
+	return(Categories[category].Pick_Emphasis_Sound(Side, outcome, out));
 }
 
 // FUNCTION: GAMEMD 0x00770B30
@@ -196,38 +194,18 @@ void YRVoices::Category::Read(INIClass const & ini, Wstring const & section, int
 	{ Wstring name("Draw"); Read_Voiceover(ini, section, side, OUTCOME_DRAW, name); }
 }
 
-static inline bool Make_Inline(int side, int index, Wstring & out)
-{
-	if (side == 3) {
-		out = "WWD-Soviet" + Wstring_FromInt(index, 2);
-	} else {
-		out = "WWD_Allied" + Wstring_FromInt(index, 2);
-	}
-	return(true);
-}
-
-static inline bool Pick_Inline(int side, VOICEINDEX_LIST & list, Wstring & out)
-{
-	out.clear();
-	int count = list.Count();
-	if (count <= 0) {
-		return(false);
-	}
-	return(Make_Inline(side, list[count == 1 ? 0 : NonCriticalRandomNumber(0, count - 1)], out));
-}
-
 // FUNCTION: GAMEMD 0x00770F10
 // WorldDominationTour::YRVoices::Category::Pick_Standard_Sound
 bool YRVoices::Category::Pick_Standard_Sound(int side, int outcome, Wstring & out)
 {
-	return(Pick_Inline(side, VoiceIndexes[outcome][0], out));
+	return(WDT_Random_Pick_Sound_Filename(side, VoiceIndexes[outcome][0], out));
 }
 
 // FUNCTION: GAMEMD 0x00770FE0
 // WorldDominationTour::YRVoices::Category::Pick_Emphasis_Sound
 bool YRVoices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & out)
 {
-	return(Pick_Inline(side, VoiceIndexes[outcome][1], out));
+	return(WDT_Random_Pick_Sound_Filename(side, VoiceIndexes[outcome][1], out));
 }
 
 extern bool FUN_007529E0(void);
@@ -235,17 +213,6 @@ extern int __fastcall FUN_00753250(char const * name);
 extern void __fastcall FUN_00752480(int index, int position, int flags);
 
 extern char DAT_00889F64[];
-
-static inline void Parse_Inline(Wstring const & text, VOICEINDEX_LIST & list)
-{
-	list.Clear();
-	Wstring token;
-	int pos = text.getToken(0, ",", token);
-	while (pos != -1) {
-		list.Add(token.toInt());
-		pos = text.getToken(pos, ",", token);
-	}
-}
 
 // FUNCTION: GAMEMD 0x007710B0
 // WorldDominationTour::YRVoices::Category::Read_Voiceover
@@ -257,27 +224,13 @@ void YRVoices::Category::Read_Voiceover(INIClass const & ini, Wstring const & se
 		Wstring none(DAT_00889F64);
 		ini.Get_String(section, entry, none, result);
 	}
-	Parse_Inline(result, VoiceIndexes[outcome][0]);
+	Parse_Index_List(result, VoiceIndexes[outcome][0]);
 	entry += "Emphasis";
 	{
 		Wstring none(DAT_00889F64);
 		ini.Get_String(section, entry, none, result);
 	}
-	Parse_Inline(result, VoiceIndexes[outcome][1]);
-}
-
-extern bool __fastcall FUN_00770CE0(int side, int index, Wstring & out);
-
-extern bool __fastcall FUN_00770C10(int side, VOICEINDEX_LIST & list, Wstring & out);
-
-static inline bool Pick_Extern(int side, VOICEINDEX_LIST & list, Wstring & out)
-{
-	out.clear();
-	int count = list.Count();
-	if (count <= 0) {
-		return(false);
-	}
-	return(FUN_00770CE0(side, list[count == 1 ? 0 : NonCriticalRandomNumber(0, count - 1)], out));
+	Parse_Index_List(result, VoiceIndexes[outcome][1]);
 }
 
 // FUNCTION: GAMEMD 0x007712C0
@@ -286,8 +239,7 @@ void YRVoices::Queue(int category, int outcome, bool emphasis, bool count_queued
 {
 	Discard();
 	Wstring name;
-	int side = Side;
-	if (FUN_00770C10(side, Categories[category].VoiceIndexes[outcome][0], name)) {
+	if (Pick_Standard_Voice(category, outcome, name)) {
 		if (!FUN_007529E0()) {
 			Timer = delay;
 		}
@@ -296,8 +248,7 @@ void YRVoices::Queue(int category, int outcome, bool emphasis, bool count_queued
 			QueuedSampleCount++;
 		}
 		if (emphasis) {
-			side = Side;
-			if (Pick_Extern(side, Categories[category].VoiceIndexes[outcome][1], name)) {
+			if (Pick_Emphasis_Voice(category, outcome, name)) {
 				QueuedSamples.Add(name);
 				if (count_queued) {
 					QueuedSampleCount++;
@@ -313,19 +264,13 @@ void YRVoices::Queue(int voice, bool count_queued, int delay)
 {
 	Discard();
 	Wstring name;
-	int side = Side;
-	VOICEINDEX_LIST & list = StandaloneVoices[voice];
-	name.clear();
-	int count = list.Count();
-	if (count > 0) {
-		if (FUN_00770CE0(side, list[count == 1 ? 0 : NonCriticalRandomNumber(0, count - 1)], name)) {
-			if (!FUN_007529E0()) {
-				Timer = delay;
-			}
-			QueuedSamples.Add(name);
-			if (count_queued) {
-				QueuedSampleCount++;
-			}
+	if (Pick_Standalone_Voice(voice, name)) {
+		if (!FUN_007529E0()) {
+			Timer = delay;
+		}
+		QueuedSamples.Add(name);
+		if (count_queued) {
+			QueuedSampleCount++;
 		}
 	}
 }

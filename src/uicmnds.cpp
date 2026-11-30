@@ -157,13 +157,13 @@ void __fastcall FUN_00730A90(wchar_t const * text, int timeout)
 }
 
 // FUNCTION: GAMEMD 0x00730AD0
-int FUN_00730AD0(void)
+int Command_Message_Style(void)
 {
 	return TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD;
 }
 
 // FUNCTION: GAMEMD 0x00730AE0
-int FUN_00730AE0(void)
+int Command_Message_Time(void)
 {
 	return 240;
 }
@@ -513,7 +513,7 @@ void FUN_007318F0(void)
 }
 
 // FUNCTION: GAMEMD 0x00731A10
-void FUN_00731A10(void)
+void Delete_Command(void)
 {
 	PlanningNode * node = FUN_0063AC60();
 	if (node) {
@@ -675,7 +675,7 @@ wchar_t * __fastcall FUN_00731D10(wchar_t * buffer)
 
 extern bool DAT_00B0FE64;
 extern int DAT_00A8ECC8;
-unsigned char __fastcall FUN_007342C0(ObjectClass * object);
+unsigned char __fastcall Is_Techno(ObjectClass * object);
 bool __fastcall Is_Owned_Active(TechnoClass * techno, int unused);
 int __fastcall FUN_007325C0(TechnoClass * techno, int unused);
 void __fastcall FUN_006DA770(Tactical * tactical);
@@ -708,7 +708,7 @@ void __fastcall FUN_00731D90(wchar_t * buffer, wchar_t const * name)
 }
 
 // FUNCTION: GAMEMD 0x00731EB0
-TechnoList * __fastcall FUN_00731EB0(bool (__fastcall * test)(TechnoClass *, int), int arg)
+TechnoList * __fastcall Collect_Technos(bool (__fastcall * test)(TechnoClass *, int), int arg)
 {
 	TechnoList * result = new TechnoList;
 	int count = Technos.Count();
@@ -722,7 +722,7 @@ TechnoList * __fastcall FUN_00731EB0(bool (__fastcall * test)(TechnoClass *, int
 }
 
 // FUNCTION: GAMEMD 0x00731F70
-TechnoList * __fastcall FUN_00731F70(bool (__fastcall * test)(TechnoClass *, int), int arg)
+TechnoList * __fastcall Collect_Visible(bool (__fastcall * test)(TechnoClass *, int), int arg)
 {
 	TechnoList * result = new TechnoList;
 	int count = TacticalMap->Selectable_Count();
@@ -736,7 +736,7 @@ TechnoList * __fastcall FUN_00731F70(bool (__fastcall * test)(TechnoClass *, int
 }
 
 // FUNCTION: GAMEMD 0x00732050
-TechnoList * FUN_00732050(void)
+TechnoList * Collect_Selected(void)
 {
 	TechnoList * result = new TechnoList;
 	int count = DAT_00A8ECC8;
@@ -750,7 +750,7 @@ TechnoList * FUN_00732050(void)
 }
 
 // FUNCTION: GAMEMD 0x00732110
-void __fastcall FUN_00732110(TechnoList * list, void (__fastcall * fn)(TechnoClass *, int), int arg)
+void __fastcall For_Each(TechnoList * list, void (__fastcall * fn)(TechnoClass *, int), int arg)
 {
 	int count = list->Count();
 	for (int i = 0; i < count; i++) {
@@ -759,7 +759,7 @@ void __fastcall FUN_00732110(TechnoList * list, void (__fastcall * fn)(TechnoCla
 }
 
 // FUNCTION: GAMEMD 0x00732140
-void __fastcall FUN_00732140(TechnoList * list, bool (__fastcall * test)(TechnoClass *, int), void (__fastcall * fn)(TechnoClass *, int), int test_arg, int fn_arg)
+void __fastcall For_Each_If(TechnoList * list, bool (__fastcall * test)(TechnoClass *, int), void (__fastcall * fn)(TechnoClass *, int), int test_arg, int fn_arg)
 {
 	int count = list->Count();
 	for (int i = 0; i < count; i++) {
@@ -771,7 +771,7 @@ void __fastcall FUN_00732140(TechnoList * list, bool (__fastcall * test)(TechnoC
 }
 
 // FUNCTION: GAMEMD 0x00732190
-bool __fastcall FUN_00732190(TechnoList * list, bool (__fastcall * test)(TechnoClass *, int), int arg)
+bool __fastcall All_Of(TechnoList * list, bool (__fastcall * test)(TechnoClass *, int), int arg)
 {
 	int count = list->Count();
 	for (int i = 0; i < count; i++) {
@@ -783,7 +783,7 @@ bool __fastcall FUN_00732190(TechnoList * list, bool (__fastcall * test)(TechnoC
 }
 
 // FUNCTION: GAMEMD 0x007321D0
-bool __fastcall FUN_007321D0(TechnoList * list, bool (__fastcall * test)(TechnoClass *, int), int arg)
+bool __fastcall Any_Of(TechnoList * list, bool (__fastcall * test)(TechnoClass *, int), int arg)
 {
 	int count = list->Count();
 	for (int i = 0; i < count; i++) {
@@ -795,7 +795,7 @@ bool __fastcall FUN_007321D0(TechnoList * list, bool (__fastcall * test)(TechnoC
 }
 
 // FUNCTION: GAMEMD 0x00732210
-int __fastcall FUN_00732210(DynamicVectorClass<char const *> * list, char const * name)
+int __fastcall Find_Name(DynamicVectorClass<char const *> * list, char const * name)
 {
 	for (int i = 0; i < list->Count(); i++) {
 		if (strcmp(name, (*list)[i]) == 0) {
@@ -811,7 +811,7 @@ static inline TechnoList * Collect_Owned_Visible(void)
 	int count = TacticalMap->Selectable_Count();
 	for (int i = 0; i < count; ++i) {
 		ObjectClass * object = TacticalMap->Selectable_Object(i);
-		if (FUN_007342C0(object)) {
+		if (Is_Techno(object)) {
 			TechnoClass * item = (TechnoClass *)object;
 			if (Is_Owned_Active(item, 0)) {
 				list->Add(item);
@@ -848,7 +848,7 @@ void __fastcall FUN_00732280(bool clear)
 
 	TechnoList * list;
 	if (DAT_00B0FE64) {
-		list = FUN_00731EB0(Is_Owned_Active, 0);
+		list = Collect_Technos(Is_Owned_Active, 0);
 	} else {
 		list = Collect_Owned_Visible();
 		if (!Has_Unselected_Combatants(list)) {
@@ -856,7 +856,7 @@ void __fastcall FUN_00732280(bool clear)
 		}
 		if (DAT_00B0FE64) {
 			delete list;
-			list = FUN_00731EB0(Is_Owned_Active, 0);
+			list = Collect_Technos(Is_Owned_Active, 0);
 		}
 	}
 	if (clear) {
@@ -1010,15 +1010,15 @@ void __fastcall FUN_00732950(void)
 	NameList * names = FUN_00732D10();
 	TechnoList * list;
 	if (DAT_00B0FE64) {
-		list = FUN_00731EB0(Is_Owned_Active, 0);
+		list = Collect_Technos(Is_Owned_Active, 0);
 	} else {
 		list = Collect_Owned_Visible();
-		if (!FUN_007321D0(list, Named_Selection_Test, (int)names)) {
+		if (!Any_Of(list, Named_Selection_Test, (int)names)) {
 			DAT_00B0FE64 = true;
 		}
 		if (DAT_00B0FE64) {
 			delete list;
-			list = FUN_00731EB0(Is_Owned_Active, 0);
+			list = Collect_Technos(Is_Owned_Active, 0);
 		}
 	}
 	int count = list->Count();
@@ -1061,7 +1061,7 @@ bool __fastcall Is_Named_Selectable(TechnoClass * techno, DynamicVectorClass<cha
 }
 
 // FUNCTION: GAMEMD 0x00732CA0
-void FUN_00732CA0(void)
+void Type_Select_Key_Down(void)
 {
 	if (!Unsorted::TypeSelecting) {
 		Unsorted::TypeSelecting = true;
@@ -1070,7 +1070,7 @@ void FUN_00732CA0(void)
 }
 
 // FUNCTION: GAMEMD 0x00732CC0
-void FUN_00732CC0(void)
+void Type_Select_Key_Up(void)
 {
 	if (Unsorted::TypeSelecting) {
 		Unsorted::TypeSelecting = false;
@@ -1125,7 +1125,7 @@ NameList * FUN_00732D10(void)
 }
 
 // FUNCTION: GAMEMD 0x00732FF0
-void __fastcall FUN_00732FF0(char const * name, void (__fastcall * fn)(ObjectClass *, int), int arg)
+void __fastcall For_Each_Of_Type(char const * name, void (__fastcall * fn)(ObjectClass *, int), int arg)
 {
 	TechnoList * list;
 	if (DAT_00B0FE64) {
@@ -1167,18 +1167,15 @@ bool __fastcall FUN_007335F0(TechnoClass * techno, int unused);
 // FUNCTION: GAMEMD 0x007331B0
 void FUN_007331B0(void)
 {
-	if (DAT_00B0FE6C) {
-		delete DAT_00B0FE6C;
-		DAT_00B0FE6C = NULL;
-	}
-	TechnoList * list = FUN_00732050();
+	FUN_00730970();
+	TechnoList * list = Collect_Selected();
 	DAT_00B0FE6C = list;
 	if (list->Count() == 0) {
 		if (list) {
 			delete list;
 		}
 		DAT_00B0FE6C = NULL;
-		list = FUN_00731F70(FUN_007335F0, 0);
+		list = Collect_Visible(FUN_007335F0, 0);
 		DAT_00B0FE6C = list;
 	}
 }
@@ -1256,7 +1253,7 @@ int __fastcall FUN_00733C60(TechnoClass * techno, char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00733CD0
-NameList * __fastcall FUN_00733CD0(TechnoList * objects)
+NameList * __fastcall Collect_Type_Names(TechnoList * objects)
 {
 	NameList * list = new NameList(0, NULL);
 	int count = objects->Count();
@@ -1276,7 +1273,7 @@ static inline NameList * Names_Of(TechnoList * items)
 	int count = items->Count();
 	for (int i = 0; i < count; i++) {
 		char const * name = (*items)[i]->Class_Of()->Name();
-		if (FUN_00732210(names, name) == -1) {
+		if (Find_Name(names, name) == -1) {
 			names->Add(name);
 		}
 	}
@@ -1300,7 +1297,7 @@ char * __fastcall FUN_00733E10(TechnoList * items, char const * preferred, int l
 	for (i = 0; i < count; i++) {
 		TechnoClass * item = (*items)[i];
 		char const * name = item->Class_Of()->Name();
-		int found = FUN_00732210(names, name);
+		int found = Find_Name(names, name);
 		HouseClass * key = item->House;
 		int old = (*totals)[found];
 		int cost = item->Class_Of()->Cost_Of(key);
@@ -1413,7 +1410,7 @@ BuildingClass * FUN_007342B0(void)
 }
 
 // FUNCTION: GAMEMD 0x007342C0
-unsigned char __fastcall FUN_007342C0(ObjectClass * object)
+unsigned char __fastcall Is_Techno(ObjectClass * object)
 {
 	if (!object) {
 		return 0;
@@ -1464,7 +1461,7 @@ void __fastcall FUN_00733380(bool redraw)
 		if (techno->GetHealthStatus() == status) techno->Select();
 	}
 	wchar_t const * name = FUN_00733640(status);
-	SmartPtr<TechnoList> all(FUN_00732050());
+	SmartPtr<TechnoList> all(Collect_Selected());
 	int selected = all->Count();
 	for (int j = 0; j < selected; j++) {
 		TechnoClass * techno = (*all)[j];
@@ -1504,7 +1501,7 @@ void __fastcall FUN_007336C0(bool redraw)
 		if (techno->Veterancy.Remaining_Levels() == status) techno->Select();
 	}
 	wchar_t const * name = FUN_00733930(status);
-	SmartPtr<TechnoList> all(FUN_00732050());
+	SmartPtr<TechnoList> all(Collect_Selected());
 	int selected = all->Count();
 	for (int j = 0; j < selected; j++) {
 		TechnoClass * techno = (*all)[j];
@@ -1548,8 +1545,8 @@ void __fastcall FUN_007339B0(bool redraw)
 		if (FUN_00733C60(techno, type)) techno->Select();
 	}
 	wchar_t const * name = NULL;
-	SmartPtr<TechnoList> all(FUN_00732050());
-	if (!FUN_00732190(all, (bool (__fastcall *)(TechnoClass *, int))FUN_00733C60, (int)type)) {
+	SmartPtr<TechnoList> all(Collect_Selected());
+	if (!All_Of(all, (bool (__fastcall *)(TechnoClass *, int))FUN_00733C60, (int)type)) {
 		name = StringTable::LoadString("MSG:Mixed", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x6c3);
 	}
 	if (!name && CurrentObject.Count() > 0) {
