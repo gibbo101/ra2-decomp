@@ -31,18 +31,10 @@ Verdicts:
 | 0x005B4EE0 | ModemGuest::InitDialog | src/modemgst.cpp | forwarder `Send_Control_Message` (evidence: none) | FORCING 63.6% (2038/2058) |
 | 0x00425670 | AnimClass::Flaming_Guy_AI | src/anim.cpp | single-use helper `_Flat_Distance` (evidence: moderate (site)) | FORCING 61.8% (1701/1688) |
 | 0x00425670 | AnimClass::Flaming_Guy_AI | src/anim.cpp | single-use helper `_Flat_Diff` (evidence: none) | FORCING 75.3% (1671/1688) |
-| 0x00441F60 | BuildingClass::AfterDestruction | src/building.cpp | single-use helper `Register_Dirty` (evidence: none) | FORCING 79.2% (683/718) |
-| 0x00458E50 | BuildingClass::UpdateBunker | src/building.cpp | single-use helper `Direction_From` (evidence: none) | FORCING 65.1% (1380/1348) |
-| 0x00459CA0 | BuildingClass::FUN_00459CA0 | src/building.cpp | single-use helper `_Exit_Free` (evidence: none) | FORCING 97.1% (211/211) |
 | 0x00480630 | CellClass::Wall_Update | src/cell.cpp | single-use helper `Wall_Frame` (evidence: none) | FORCING 97.7% (1015/1015) |
 | 0x004A9070 | DisplayClass::Passes_Shroud_Check | src/display.cpp | single-use helper `Foundation_Cell_Center` (evidence: none) | FORCING 73.0% (313/312) |
-| 0x004DC340 | FootClass::FUN_004DC340 | src/foot.cpp | single-use helper `Action_Line_Rect` (evidence: none) | FORCING 43.7% (956/1043) |
-| 0x004DC340 | FootClass::FUN_004DC340 | src/foot.cpp | single-use helper `Fill_Action_Rect` (evidence: none) | (holds the above) |
-| 0x004D6AA0 | FootClass::Do_MISSION_GUARD_AREA | src/foot.cpp | single-use helper `Nav_Pop` (evidence: moderate) | FORCING 65.8% (1867/1732) |
 | 0x004D5690 | FootClass::Approach_Target | src/foot.cpp | single-use helper `Flat_Distance` (evidence: none) | FORCING 94.8% (5125/5126) |
-| 0x004FA350 | HouseClass::Begin_Production | src/house.cpp | single-use helper `Clear_Production_Flag` (evidence: none) | FORCING 61.7% (1576/1464) |
 | 0x005098F0 | HouseClass::AI_Super_Weapons | src/house.cpp | single-use helper `Fire_At_Preferred_Target` (evidence: none) | FORCING 65.8% (552/552) |
-| 0x005098F0 | HouseClass::AI_Super_Weapons | src/house.cpp | single-use helper `Fire_At_Defensive_Cell` (evidence: none) | FORCING 83.2% (552/552) |
 | 0x0051D0D0 | InfantryClass::Scatter | src/infantry.cpp | single-use helper `Cell_Fraction` (evidence: none) | FORCING 82.8% (1562/1568) |
 | 0x005200B0 | InfantryClass::Fear_AI | src/infantry.cpp | single-use helper `Reduce_Fear` (evidence: none) | FORCING 67.7% (429/428) |
 | 0x005236A0 | InfantryTypeClass::InfantryTypeClass | src/infatype.cpp | single-use helper `Init_Controls` (evidence: none) | FORCING 72.0% (769/729) |
@@ -118,4 +110,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 94, SIDE-EFFECT 8.
+FORCING 87, SIDE-EFFECT 8.

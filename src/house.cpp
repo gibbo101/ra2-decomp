@@ -1863,11 +1863,6 @@ static inline void Assign_Primary_Factory(HouseClass * house, RTTIType type, boo
 	}
 }
 
-static inline void Clear_Production_Flag(HouseClass * house, RTTIType type, bool naval, int buildcat)
-{
-	house->FUN_005007A0(type, naval, buildcat, false);
-}
-
 // FUNCTION: GAMEMD 0x004FA350
 ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, bool resume)
 {
@@ -1887,7 +1882,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, boo
 		}
 	}
 	unsigned char flag = Production_Flag(this, type, naval, buildcat);
-	Clear_Production_Flag(this, type, naval, buildcat);
+	FUN_00500660(type, naval, buildcat);
 
 	tech = Fetch_Techno_Type(type, id);
 
@@ -3898,38 +3893,6 @@ AbstractClass * HouseClass::Find_Juicy_Target(Coord const & coord) const
 	return(NULL);
 }
 
-static inline void Assign_Production_Flag(HouseClass * house, RTTIType type, bool naval, int buildcat, bool flag)
-{
-	switch (type) {
-		case RTTI_INFANTRY:
-		case RTTI_INFANTRYTYPE:
-			house->InfantryType_53D1 = flag;
-
-		case RTTI_UNIT:
-		case RTTI_UNITTYPE:
-			if (naval) {
-				house->ShipType_53D3 = flag;
-			} else {
-				house->VehicleType_53D2 = flag;
-			}
-			break;
-
-		case RTTI_BUILDING:
-		case RTTI_BUILDINGTYPE:
-			if (buildcat == 5) {
-				house->DefenseType_53D8 = flag;
-			} else {
-				house->BuildingType_53D4 = flag;
-			}
-			break;
-
-		case RTTI_AIRCRAFT:
-		case RTTI_AIRCRAFTTYPE:
-			house->AircraftType_53D0 = flag;
-			break;
-	}
-}
-
 // FUNCTION: GAMEMD 0x005004E0
 int __fastcall Build_Category(RTTIType type, int id)
 {
@@ -3952,13 +3915,13 @@ FactoryClass * HouseClass::Fetch_Factory(RTTIType rtti, bool naval, int buildcat
 // FUNCTION: GAMEMD 0x005005B0
 void HouseClass::FUN_005005B0(RTTIType rtti, bool naval, int buildcat)
 {
-	Assign_Production_Flag(this, rtti, naval, buildcat, true);
+	FUN_005007A0(rtti, naval, buildcat, true);
 }
 
 // FUNCTION: GAMEMD 0x00500660
 void HouseClass::FUN_00500660(RTTIType rtti, bool naval, int buildcat)
 {
-	Assign_Production_Flag(this, rtti, naval, buildcat, false);
+	FUN_005007A0(rtti, naval, buildcat, false);
 }
 
 // FUNCTION: GAMEMD 0x00500700
@@ -6975,21 +6938,6 @@ static inline void Fire_At_Preferred_Target(HouseClass * house, SuperClass * sup
 	}
 }
 
-static inline void Fire_At_Defensive_Cell(HouseClass * house, SuperClass * super)
-{
-	Cell target = CELL_NONE;
-	if (house->PreferredDefensiveCell2 != CELL_NONE) {
-		target = house->PreferredDefensiveCell2;
-	} else if (house->PreferredDefensiveCell != CELL_NONE && house->PreferredDefensiveCellStartTime + Rule->AISuperDefenseFrames > Unsorted::CurrentFrame) {
-		target = house->PreferredDefensiveCell;
-	} else {
-		return;
-	}
-	if (target != CELL_NONE) {
-		house->Place_Special_Blast((SuperWeaponType)house->SuperWeapon.ID(super), target);
-	}
-}
-
 // FUNCTION: GAMEMD 0x005098F0
 void HouseClass::AI_Super_Weapons(void)
 {
@@ -7023,7 +6971,7 @@ void HouseClass::AI_Super_Weapons(void)
 						break;
 
 					case SUPER_FORCE_SHIELD:
-						Fire_At_Defensive_Cell(this, super);
+						FUN_00509EC0(super);
 						break;
 
 					default:

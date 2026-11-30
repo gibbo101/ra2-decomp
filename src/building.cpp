@@ -1957,11 +1957,6 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 	return(false);
 }
 
-inline void Register_Dirty(Rect const & area)
-{
-	TacticalMap->Register_Dirty_Area(area, false);
-}
-
 extern FacingType DAT_00818CB8[4];
 
 // FUNCTION: GAMEMD 0x004415F0
@@ -2092,7 +2087,7 @@ void BuildingClass::AfterDestruction(void)
 
 	if (Class->FUN_0045F160(&shape, &frame)) {
 		Cell const * offset = Occupy_List();
-		Cell origin = Render_Coord().As_Cell();
+		Cell origin = Render_Coord();
 
 		while (*offset != REFRESH_EOL) {
 			Cell newcell = origin + *offset++;
@@ -2109,7 +2104,7 @@ void BuildingClass::AfterDestruction(void)
 		CellClass * cellptr = &Map[origin];
 		cellptr->Rubble = Class;
 		Rect area = Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect());
-		Register_Dirty(area - DSurface::ViewBounds.TopLeft);
+		TacticalMap->Register_Dirty_Area(area - DSurface::ViewBounds.TopLeft, false);
 		TacticalMap->Flag_Cell(Map[origin]);
 	}
 
@@ -9196,9 +9191,9 @@ int BuildingClass::GetOccupyRangeBonus(void) const
 	return(Class->Height() / 2);
 }
 
-static inline DirType Direction_From(AbstractClass const * object, Coord const & coord)
+inline DirType ObjectClass::Direction(Coord const & coord) const
 {
-	return(::Direction(object->Center_Coord(), coord));
+	return(::Direction(Center_Coord(), coord));
 }
 
 // FUNCTION: GAMEMD 0x00458E50
@@ -9257,7 +9252,7 @@ void BuildingClass::UpdateBunker(void)
 			if (blocked) {
 				break;
 			}
-			DirType dir = Direction_From(this, unit->Center_Coord());
+			DirType dir = Direction(unit->Center_Coord());
 			unit->PrimaryFacing.Set_Desired(dir.Right_180());
 			TankBunkerState = 2;
 			break;
@@ -9507,19 +9502,16 @@ int BuildingClass::VoiceDeploy(void)
 }
 #pragma warning(pop)
 
-static inline bool _Exit_Free(Cell const & cell)
-{
-	return(Map.In_Radar(cell) && Map[cell].Cell_Occupier() == NULL && Map[cell].Is_Clear_To_Move(SPEED_FOOT, false, false));
-}
-
 // FUNCTION: GAMEMD 0x00459CA0
 bool BuildingClass::FUN_00459CA0(void) const
 {
 	Cell const * list = Class->ExitList;
 	Cell origin = Get_Cell();
+	Cell cell;
 	if (list != NULL) {
 		while (*list != REFRESH_EOL) {
-			if (_Exit_Free(origin + *list++)) {
+			cell = origin + *list++;
+			if (Map.In_Radar(cell) && Map[cell].Cell_Occupier() == NULL && Map[cell].Is_Clear_To_Move(SPEED_FOOT, false, false)) {
 				return(true);
 			}
 		}
