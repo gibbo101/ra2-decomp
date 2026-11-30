@@ -89,7 +89,7 @@ class SuperClass : public AbstractClass
 
 		unsigned char unused_41[7];
 
-		__int64 BlinkTimer;
+		unsigned __int64 BlinkTimer;
 
 		int SpecialSoundDuration;
 
