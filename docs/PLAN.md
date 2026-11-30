@@ -1,6 +1,6 @@
 # Red Alert 2: a matching decompilation of Yuri's Revenge
 
-Status, 1 December 2026: 99.0% of game code by size matches (19,338 of 19,353 functions,
+Status, 1 December 2026: 99.0% of game code by size matches (19,339 of 19,353 functions,
 99.9%; 99.9% fuzzy), landed in batches module by module. `docs/rounds/` records each round;
 `docs/REMATCH.md` lists matched functions that still need a natural form.
 

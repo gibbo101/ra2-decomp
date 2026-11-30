@@ -2849,6 +2849,7 @@ address,size,symbol,source,sha256
 0x00480CB0,1007,?Reduce_Wall@CellClass@@QAEHH@Z,src/cell.cpp,1905caa5932ae850637a88a8beb09d3a081f6d883752187be68d31eacdc5ac7f
 0x004810A0,132,?Spot_Index@CellClass@@SIHABVCoord@@@Z,src/cell.cpp,57ddc90f33b4629adcebee20afcab0d53042c7912b74b008fb2bee65603ae5ae
 0x00481130,80,?Is_Spot_Free@CellClass@@QBE_NH_N@Z,src/cell.cpp,40cad694b9f418a9701a36837403c49adcd1d12f6b0abbb10688b98b42e1d6f1
+0x00481180,795,?Closest_Free_Spot@CellClass@@QBE?AVCoord@@ABV2@_N11@Z,src/cell.cpp,07ab83e24c916e78d0cdab937eff96c90feef868f93e20fe22da814433951431
 0x004814A0,69,?Get_Gate@CellClass@@QBEPAVBuildingClass@@XZ,src/cell.cpp,1907c6f6e0c9cfaba092782e6dcc99b5ebde9d3c2365076086d71757f49d2980
 0x004814F0,377,?Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z,src/cell.cpp,1ff6f6487a0e3f0b14b5a451292f326667554846891f6adaed8841eb16e4f409
 0x00481670,413,?Incoming@CellClass@@QAEXABVCoord@@_N11@Z,src/cell.cpp,fbf0ff660478b6ba5befc80b1ca0567fbe7511e74cce2e2f36a8448e0ba64715

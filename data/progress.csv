@@ -2486,6 +2486,7 @@ address,name,result,size,source,symbol
 0x00480CB0,CellClass::Reduce_Wall,MATCH,1007,src/cell.cpp,?Reduce_Wall@CellClass@@QAEHH@Z
 0x004810A0,CellClass::Spot_Index,MATCH,132,src/cell.cpp,?Spot_Index@CellClass@@SIHABVCoord@@@Z
 0x00481130,CellClass::Is_Spot_Free,MATCH,80,src/cell.cpp,?Is_Spot_Free@CellClass@@QBE_NH_N@Z
+0x00481180,CellClass::Closest_Free_Spot,MATCH,795,src/cell.cpp,?Closest_Free_Spot@CellClass@@QBE?AVCoord@@ABV2@_N11@Z
 0x004814A0,CellClass::Get_Gate,MATCH,69,src/cell.cpp,?Get_Gate@CellClass@@QBEPAVBuildingClass@@XZ
 0x004814F0,CellClass::Clear_Icon,MATCH,377,src/cell.cpp,?Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z
 0x00481670,CellClass::Incoming,MATCH,413,src/cell.cpp,?Incoming@CellClass@@QAEXABVCoord@@_N11@Z

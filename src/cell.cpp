@@ -2081,7 +2081,9 @@ int CellClass::Reduce_Wall(int damage)
 // FUNCTION: GAMEMD 0x004810A0
 int CellClass::Spot_Index(Coord const & coord)
 {
-	Point2D rel = Coord_Fraction(coord);
+	Point2D rel;
+	rel.X = coord.X & (CELL_LEPTON_W-1);
+	rel.Y = coord.Y & (CELL_LEPTON_H-1);
 
 	if (Distance(rel, Point2D(CELL_LEPTON/2,CELL_LEPTON/2)) < 60) {
 		return(0);
@@ -2107,6 +2109,67 @@ bool CellClass::Is_Spot_Free(int spot_index, bool bridge) const
 	else {
 		return(! (Flag.Composite & (1 << spot_index)) );
 	}
+}
+
+// FUNCTION: GAMEMD 0x00481180
+Coord CellClass::Closest_Free_Spot(Coord const & xcoord, bool any, bool bridge, bool use_cell_coord) const
+{
+	int spot_index = Spot_Index(xcoord);
+
+	static unsigned char _sequence[5][4] = {
+		{1,2,3,4},
+		{0,2,3,4},
+		{0,1,4,3},
+		{0,1,4,2},
+		{0,2,3,1}
+	};
+
+	static unsigned char _alternate[4][4] = {
+		{1,2,3,4},
+		{2,3,4,1},
+		{3,4,1,2},
+		{4,1,2,3},
+	};
+
+	Coord coord;
+	if (use_cell_coord) {
+		Coord center;
+		center = Center_Coord();
+		coord = Coord(Point2D(center.X - (center.X & 0xFF), center.Y - (center.Y & 0xFF)), center.Z);
+	} else {
+		coord = Coord(Point2D(xcoord.X - (xcoord.X & 0xFF), xcoord.Y - (xcoord.Y & 0xFF)), xcoord.Z);
+	}
+
+	bool is_vehicle_occupied = bridge ? BridgeFlag.Occupy.Vehicle : Flag.Occupy.Vehicle;
+
+	if (!any && (is_vehicle_occupied || (Flag.Occupy.Monolith && (!Get_Gate() || !Get_Gate()->Is_Gate_Open())))) {
+		return(COORD_NONE);
+	}
+
+	if (any || Is_Spot_Free(spot_index, bridge)) {
+		Coord spot = coord + StoppingCoordAbs[spot_index];
+		spot.Z = Map.Get_Height_GL(xcoord);
+		if (bridge) {
+			spot.Z += BRIDGE_LEPTON_HEIGHT;
+		}
+		return(spot);
+	}
+
+	unsigned char * sequence = (spot_index == 0) ? &_alternate[Random_Pick(0, 3)][0] : &_sequence[spot_index][0];
+	for (int index = 0; index < 4; index++) {
+		int pos = *sequence++;
+
+		if (Is_Spot_Free(pos, bridge)) {
+			Coord spot = coord + StoppingCoordAbs[pos];
+			spot.Z = Map.Get_Height_GL(xcoord);
+			if (bridge) {
+				spot.Z += BRIDGE_LEPTON_HEIGHT;
+			}
+			return(spot);
+		}
+	}
+
+	return(COORD_NONE);
 }
 
 // FUNCTION: GAMEMD 0x004814A0
