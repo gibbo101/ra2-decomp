@@ -29,8 +29,6 @@ Verdicts:
 | 0x007A7EA0 | Start_Game_Now, Negotiate_Scenario_Transfer, Poke_The_Host, FUN_007A7EA0 | src/wonline.cpp | forwarder `Is_Local_Host` (evidence: none) | FORCING 56.3/50.8/47.5/45.2% |
 | 0x007ABD40, 0x007ABFA0 | FUN_007ABD40, FUN_007ABFA0 | src/wonline.cpp | forwarder `Forget_Team` (evidence: none) | FORCING 35.8%, 40.2% |
 | 0x005B4EE0 | ModemGuest::InitDialog | src/modemgst.cpp | forwarder `Send_Control_Message` (evidence: none) | FORCING 63.6% (2038/2058) |
-| 0x00425670 | AnimClass::Flaming_Guy_AI | src/anim.cpp | single-use helper `_Flat_Distance` (evidence: moderate (site)) | FORCING 61.8% (1701/1688) |
-| 0x00425670 | AnimClass::Flaming_Guy_AI | src/anim.cpp | single-use helper `_Flat_Diff` (evidence: none) | FORCING 75.3% (1671/1688) |
 | 0x00480630 | CellClass::Wall_Update | src/cell.cpp | single-use helper `Wall_Frame` (evidence: none) | FORCING 97.7% (1015/1015) |
 | 0x004A9070 | DisplayClass::Passes_Shroud_Check | src/display.cpp | single-use helper `Foundation_Cell_Center` (evidence: none) | FORCING 73.0% (313/312) |
 | 0x004D5690 | FootClass::Approach_Target | src/foot.cpp | single-use helper `Flat_Distance` (evidence: none) | FORCING 94.8% (5125/5126) |
@@ -70,7 +68,6 @@ Verdicts:
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
 | 0x006D6D10 | Tactical::Draw_Overlays | src/tactical.cpp | single-use helper `Draw_Cell_Overlay_Shadow` (evidence: none) | FORCING 94.1% (1267/1232) |
 | 0x006F9E50 | TechnoClass::AI | src/techno.cpp | single-use helper `Spark_Coord` (evidence: none) | FORCING 99.4% (4533/4533) |
-| 0x00737430 | UnitClass::Receive_Message | src/unit.cpp | single-use helper `_Is_Loadable` (evidence: none) | FORCING 84.3% (1930/1898) |
 | 0x0075CEC0 | WarheadTypeClass::WarheadTypeClass | src/warhead.cpp | single-use helper `Make_ID` (evidence: none) | FORCING 59.3% (774/752) |
 | 0x0076B180 | WDTState::Create_Territories | src/wdtnet.cpp | single-use helper `Make_Territory0` (evidence: none) | FORCING 85.8% (1357/1338) |
 | 0x0072F540 | FUN_0072F540 | src/txtlabel2.cpp | single-use helper `Init_Side_Shapes` (evidence: none) | FORCING 79.1% (1379/1222) |
@@ -85,9 +82,6 @@ Verdicts:
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Upper_Case` (evidence: none) | FORCING 79.1% (5201/5010) |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Coop_Brief_Rect` (evidence: moderate) | FORCING 57.2% (5153/5010), with Brief_Rect |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Background_Name` (evidence: none) | SIDE-EFFECT (0x005541C0 not emitted) |
-| 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Country_Name` (evidence: none) | SIDE-EFFECT |
-| 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Country_Unit_Name` (evidence: none) | SIDE-EFFECT |
-| 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Country_Brief` (evidence: none) | SIDE-EFFECT |
 | 0x007A3D90 | CNetUtilEventSink::OnNewNick | src/wonline.cpp | single-use helper `Profile_For_Nick` (evidence: none) | FORCING 76.1% (732/732) |
 | 0x007864C0 | FUN_007864C0 | src/wonline.cpp | single-use helper `Set_Locale_Entry` (evidence: none) | FORCING 89.5% (2395/2250) |
 | 0x007864C0 | FUN_007864C0 (+ OnChannelJoin) | src/wonline.cpp | single-use helper `Apply_Locale` (evidence: none) | FORCING 89.5% |
@@ -96,7 +90,6 @@ Verdicts:
 | 0x007AB8E0 | FUN_007AB8E0 | src/wonline.cpp | single-use helper `Forget_Locale` (evidence: none) | FORCING 32.7% (765/527) |
 | 0x00787010 | Login_WOL | src/wonline.cpp | single-use helper `Clear_Channel_Lists` (evidence: none) | FORCING 45.8% (1924/1882) |
 | 0x005CB440 | UnholyAlliance::SpawnBaseUnits | src/mpunholyalliance.cpp | single-use helper `Base_Spot` (evidence: none) | FORCING 72.5% (242/242) |
-| 0x004AB9B0 | DisplayClass::Mouse_Left_Release | src/display.cpp | wrapper used several times in one function `Foundation_Cell` (evidence: none) | FORCING 99.7% (2298/2298) |
 | 0x00699980 | SessionClass::Read_Scenario_Descriptions | src/session.cpp | wrapper used several times in one function `Next_File` (evidence: none) | FORCING 69.5% (2186/2155) |
 | 0x00533FD0 | Allocate_Surfaces | src/init.cpp | wrapper used several times in one function `System_Memory_Flag` (evidence: none) | FORCING 57.8% (1133/1137) |
 | 0x005C1DC0 | MPCooperative::vt_entry_18 | src/mpcoop.cpp | wrapper used several times in one function `Set_Player_Country` (evidence: none) | FORCING 86.2% (486/475) |
@@ -105,4 +98,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 81, SIDE-EFFECT 8.
+FORCING 77, SIDE-EFFECT 5.
