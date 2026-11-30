@@ -49,7 +49,6 @@ Verdicts:
 | 0x0054F790 | WWKeyboardClass::Message_Handler | src/keyboard.cpp | single-use helper `Is_Chat_Editing` (evidence: none) | FORCING 67.4% (1040/1012) |
 | 0x0055DEE0 | Keyboard_Process | src/mainloop.cpp | single-use helper `Hotkey_Command` (evidence: none) | FORCING 66.2% (602/636) |
 | 0x00586BF0 | MapClass::Set_WasUnderBridge_Flags | src/map.cpp | single-use helper `Bridge_Start_Cell` (evidence: none) | FORCING 74.6% (619/604) |
-| 0x005A1C70 | MapGeneratorClass::Init_Regions (+ Generate_Random_Map) | src/mapgen.cpp | single-use helper `Is_Special_Map_Type` (evidence: moderate) | FORCING 55.4% (447/415) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Reset_Cell_Data` (evidence: none) | FORCING 81.7% (763/725) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Delete_Regions` (evidence: none) | FORCING 81.7% (763/725) |
 | 0x00596300 | Map_Seed_Dialog_Proc | src/mapgen.cpp | single-use helper `Clear_Start_Bounds` (evidence: none) | FORCING 99.6% (2404/2404) |
@@ -61,7 +60,6 @@ Verdicts:
 | 0x005D7F20 | ??_GMultiplayerGameMode | src/multiplayer.cpp | single-use helper `Delete_Teams` (evidence: none) | FORCING 19.7% (30/170) |
 | 0x005DF410 | Request_To_Join | src/netdlg2.cpp | single-use helper `Net2_Name_Is_Reserved` (evidence: none) | FORCING 84.9% (1191/1193) |
 | 0x005EC3A0 | FUN_005EC3A0 | src/netshare.cpp | single-use helper `Format_Slot` (evidence: none) | FORCING 94.1% (1246/1247) |
-| 0x005ED5A0 | FUN_005ED5A0 | src/netshare.cpp | single-use helper `Mode_Or_First` (evidence: none) | FORCING 62.8% (1884/1882) |
 | 0x005E6230 | LBRestoreSelections | src/netshare.cpp | single-use helper `LBSelectText` (evidence: moderate) | FORCING 60.2% (672/516) |
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | single-use helper `Build_Country_String` (evidence: none) | FORCING 63.6% (1338/1277) |
 | 0x005EDDE0 | FUN_005EDDE0 | src/netshare.cpp | single-use helper `Enable_Team` (evidence: none) | FORCING 73.2% (266/262) |
@@ -120,4 +118,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 96, SIDE-EFFECT 8.
+FORCING 94, SIDE-EFFECT 8.

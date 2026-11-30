@@ -5352,11 +5352,6 @@ void MapGeneratorClass::Fixup_Cliff_Corners(void)
 	}
 }
 
-static inline bool Is_Special_Map_Type(MapSeedClass const & seed)
-{
-	return(seed.MapType == 3 || seed.MapType == 4);
-}
-
 // FUNCTION: GAMEMD 0x005A1C70
 void MapGeneratorClass::Init_Regions(void)
 {
@@ -5368,7 +5363,7 @@ void MapGeneratorClass::Init_Regions(void)
 	for (i = 0; i < MapRegionClass::MapRegions.Count(); i++) {
 		MapRegionClass *ptr = MapRegionClass::MapRegions[i];
 		if (ptr->ContainsWater) {
-			ptr->Grow(4 + (ptr->CellCount > 8000) + (!Is_Special_Map_Type(SeedData)));
+			ptr->Grow(4 + (ptr->CellCount > 8000) + !FUN_0058BD20(SeedData.MapType));
 			ptr->Claim_Expandable_Cells();
 		}
 	}

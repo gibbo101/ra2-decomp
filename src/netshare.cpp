@@ -4675,11 +4675,6 @@ void __fastcall FUN_005ED400(HWND dialog, SessionOptionsClass * out)
 int Game_Mode_Total(void);
 int FUN_0058B7D0(void);
 
-static inline MultiplayerGameMode * Mode_Or_First(MultiplayerGameMode * mode)
-{
-	return(mode ? mode : First_Game_Mode());
-}
-
 // FUNCTION: GAMEMD 0x005ED5A0
 void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 {
@@ -4691,7 +4686,8 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 		mode = First_Game_Mode();
 	}
 	if ((FUN_0077D940() || FUN_0077D970()) && mode && mode->vt_entry_04()) {
-		mode = Mode_Or_First(MultiplayerGameMode::Get(GameModeOptionsClass::Instance = opts->MPGameMode = First_Game_Mode()->MPModeIndex));
+		GameModeOptionsClass::Instance = opts->MPGameMode = First_Game_Mode()->MPModeIndex;
+		mode = FUN_005E2F80();
 	}
 	opts->MPGameMode = mode->MPModeIndex;
 	GameModeOptionsClass::Instance = mode->MPModeIndex;
