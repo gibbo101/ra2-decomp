@@ -4388,12 +4388,6 @@ void MapClass::Internal_Destroy_High_Bridge_NS_TopRight(Cell const & cell, Facin
 	}
 }
 
-static inline bool Is_Concrete_Low_Bridge(Cell const & cell)
-{
-	OverlayType overlay = Map[cell].Overlay;
-	return(overlay >= 0xCD && overlay <= 0xE8);
-}
-
 // FUNCTION: GAMEMD 0x00573540
 void MapClass::Repair_Bridge(Cell const & cell)
 {
@@ -4589,7 +4583,7 @@ void MapClass::DestroyConcreteBridgeAt(Cell const &cell)
 {
 	for (int x = -2; x < 3; ++x) {
 		for (int y = -2; y < 3; ++y) {
-			if (Is_Concrete_Low_Bridge(cell + Cell(x, y))) {
+			if (Is_Low_Bridge2(cell + Cell(x, y))) {
 				FUN_005749C0(cell + Cell(x, y));
 				return;
 			}
@@ -4782,17 +4776,17 @@ void MapClass::FUN_005749C0(Cell const & cell)
 {
 	int overlay = Map[cell].Overlay;
 	if (overlay >= 0xCD && overlay <= 0xD5 || overlay >= 0xDF && overlay <= 0xE2 || overlay == 0xE7) {
-		if (!Is_Concrete_Low_Bridge(cell + Cell(0, -1))) {
+		if (!Is_Low_Bridge2(cell + Cell(0, -1))) {
 			FUN_00575870(cell + Cell(0, 1));
-		} else if (!Is_Concrete_Low_Bridge(cell + Cell(0, -2))) {
+		} else if (!Is_Low_Bridge2(cell + Cell(0, -2))) {
 			FUN_00575870(cell);
 		} else {
 			FUN_00575870(cell + Cell(0, -1));
 		}
 	} else if (overlay >= 0xD6 && overlay <= 0xDE || overlay >= 0xE3 && overlay <= 0xE6 || overlay == 0xE8) {
-		if (!Is_Concrete_Low_Bridge(cell + Cell(-1, 0))) {
+		if (!Is_Low_Bridge2(cell + Cell(-1, 0))) {
 			FUN_00575BA0(cell + Cell(1, 0));
-		} else if (!Is_Concrete_Low_Bridge(cell + Cell(-2, 0))) {
+		} else if (!Is_Low_Bridge2(cell + Cell(-2, 0))) {
 			FUN_00575BA0(cell);
 		} else {
 			FUN_00575BA0(cell - Cell(1, 0));
@@ -5040,12 +5034,12 @@ void MapClass::FUN_00575870(Cell const & cell)
 	do {
 		c.X--;
 		back++;
-	} while (Is_Concrete_Low_Bridge(c));
+	} while (Is_Low_Bridge2(c));
 	c = start;
 	do {
 		c.X++;
 		fwd++;
-	} while (Is_Concrete_Low_Bridge(c));
+	} while (Is_Low_Bridge2(c));
 	if (fwd < back) {
 		step = -1;
 	}
@@ -5095,12 +5089,12 @@ void MapClass::FUN_00575BA0(Cell const & cell)
 	do {
 		c.Y--;
 		back++;
-	} while (Is_Concrete_Low_Bridge(c));
+	} while (Is_Low_Bridge2(c));
 	c = start;
 	do {
 		c.Y++;
 		fwd++;
-	} while (Is_Concrete_Low_Bridge(c));
+	} while (Is_Low_Bridge2(c));
 	if (fwd < back) {
 		step = -1;
 	}

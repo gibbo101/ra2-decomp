@@ -13502,22 +13502,6 @@ long __stdcall FUN_007A55F0(void * sink, long result, char const * motd)
 
 extern char DAT_0084ACA0[];
 
-static inline void Close_Wait_Window(unsigned int event)
-{
-	HWND dialog = WS_Find_Dialog(0xC4);
-	if (dialog) {
-		g_ActiveWaitFlags &= ~event;
-		if (g_ActiveWaitFlags == 0) {
-			FUN_007757E0(dialog, 0);
-		}
-	}
-	HWND top = FUN_00775B10();
-	HWND input = GetDlgItem(top, 0x540);
-	if (input) {
-		SetFocus(input);
-	}
-}
-
 // FUNCTION: GAMEMD 0x007A5690
 long __stdcall FUN_007A5690(void * sink, long result, Channel * channel)
 {
@@ -13525,7 +13509,7 @@ long __stdcall FUN_007A5690(void * sink, long result, Channel * channel)
 		FUN_005E2700(DAT_007EEF28, StringTable::LoadString("TXT_CHANCREATE_FAILED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x16C1));
 		g_IsChannelCreator = 0;
 		g_CurrentChannel.name[0] = 0;
-		Close_Wait_Window(4);
+		FUN_00792EC0(4);
 		return 0;
 	}
 	if (channel->type == 0) {
@@ -13550,7 +13534,7 @@ long __stdcall FUN_007A5690(void * sink, long result, Channel * channel)
 		info[40] = 0;
 		g_pChat->SetChannelExInfo(info);
 	}
-	Close_Wait_Window(4);
+	FUN_00792EC0(4);
 	return 0;
 }
 
@@ -15077,7 +15061,7 @@ long __stdcall FUN_007AC220(void * sink, long result, User * users)
 			FUN_0079C650(&name);
 		}
 		FUN_0079D110();
-		Close_Wait_Window(0x200);
+		FUN_00792EC0(0x200);
 		HWND list = WS_Find_Dialog(0x116);
 		if (list) {
 			FUN_0079AF10(list);
@@ -16804,7 +16788,7 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 		g_IsChannelCreator = 0;
 		g_CurrentChannel.name[0] = 0;
 		memset(&s_TempChannel, 0, sizeof(Channel));
-		Close_Wait_Window(2);
+		FUN_00792EC0(2);
 		s_TempChannel.name[0] = 0;
 		FUN_00781480();
 		Draw_Player_List(0, false);
@@ -16821,7 +16805,7 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 	if (user->flags & 0x8000) {
 		memcpy(&g_CurrentChannel, channel, sizeof(Channel));
 		memset(&s_TempChannel, 0, sizeof(Channel));
-		Close_Wait_Window(2);
+		FUN_00792EC0(2);
 		g_ChannelCount++;
 		FUN_004068E0(DAT_0084AD30);
 		if (!Is_Internal_Session()) {
