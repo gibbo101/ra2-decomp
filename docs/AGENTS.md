@@ -45,7 +45,8 @@ original compiler turns into that function's exact bytes. MATCH means
 - Set WINEPREFIX to the worktree's own prefix before any wine or winedbg command, `--help`
   included: a bare call rewrites the default ~/.wine.
 - tools/inlinebudget.py cannot rebuild a file that has a `#line` directive (queue.cpp); run
-  it with `--src` on a copy without the directive.
+  it with `--src` on a copy without the directive. It cannot place probes among a
+  constructor's member initialisers, so init-list call sites need hand-placed probes.
 
 ## Loop
 
@@ -191,8 +192,15 @@ Each entry: what the diff showed, then the source change that fixed it.
   wraps. A call target's hash comes from the callee's front-end symbol number, which rises
   with every earlier declaration in the file, so include order can swap two calls
   (0x0056D100 needed astar.h and houstype.h before map.h). Locals and temporaries hash from
-  C2's own ids, given in order of first reference in the function, which declarations and
-  includes outside the function cannot move.
+  C2's own ids, which declarations and includes outside the function cannot move. The ids
+  come from one per-function counter in 32-id blocks shared by several pools (IL temporaries,
+  locals, constants, optimiser temporaries), and a freed local's id is reused last-freed
+  first, so an id moves with how many blocks other pools took first (TechnoClass::AI's spark
+  sum orders by a reused id; the build/c2log/ method logs them).
+- Of the exe's two-dimensional distance sums only four square Y before X: Approach_Target
+  0x004D5690, Projectile_Motion (missile.cpp) and WaveClass's Draw_NonMagnetic and
+  Draw_Magnetic. The order follows the squares' optimiser-temporary ids (a product hashes
+  0x2A + 3 x the operand hash), so a Y-first site needs those ids shifted, not a respelling.
 - Arguments are evaluated right to left. To call a nested callee first (GetDlgItem, an
   INI read), put its result in a temporary.
 - For `a * b` on doubles the right operand loads first: write the operands in the
@@ -387,10 +395,12 @@ Each entry: what the diff showed, then the source change that fixed it.
 - VC6's inline budget, measured (0x00598960): size counts expression-tree nodes, so spelling
   matters (`if (p) p();` costs more than `p && p();`). The pool is max(166, 2 x own size + 5)
   units; an expansion costs its body plus 2, a one-statement body nothing. A plain function
-  auto-inlines only up to 27 units; one declared `inline` has no cap. Calls expand in source
-  order, depth first, and a call's nested expansions may spend at most (pool left - its cost)
-  / N, N being the inline-candidate sites from it to the end of its body. Inline getter reads
-  count as sites; extern, virtual and over-cap calls do not.
+  auto-inlines only up to 27 units, wherever it is defined; one declared `inline` has no cap.
+  A callee just over the cap may fit in a cheaper natural spelling: a class's own `==` costs
+  less than an inherited `!=` (AI_Multi_Missile 0x00509B20 with guard returns). Calls
+  expand in source order, depth first, and a call's nested expansions may spend at most
+  (pool left - its cost) / N, N being the inline-candidate sites from it to the end of its
+  body. Inline getter reads count as sites; extern, virtual and over-cap calls do not.
 - So code written out in the caller raises the budget, and code moved into an inline
   helper lowers it and spends it. A nested call the exe keeps out of line while every
   outer call inlines means the original spent more at that depth, later in the source
@@ -637,7 +647,8 @@ Each entry: what the diff showed, then the source change that fixed it.
 - A heap-sensitive match flips with the weighted count of declarations before the
   function, not their names: 1 per variable, typedef, forward declaration or data member
   (named or unnamed), 2 per `enum`, 1 plus its parameter count per function declaration
-  (2 with one parameter, 8 with seven), 3 per inline definition, 8 plus its members per
+  (2 with one parameter, 8 with seven; a member function weighs at least 2, so a
+  `void X(void)` member is 2), 3 per inline definition, 8 plus its members per
   class definition; redeclarations and `#define`s weigh nothing.
   Keep a change's net weight zero before the function, or sweep it with
   `tools/declprobe.py`.
