@@ -77,8 +77,6 @@ struct FileSystem {
 // _$E94
 DynamicVectorClass<ObjectTypeClass *> ObjectTypeClass::ObjectTypes;
 
-static inline bool _Add_Type(DynamicVectorClass<ObjectTypeClass *> & v, ObjectTypeClass * p) { return v.Add(p); }
-
 // FUNCTION: GAMEMD 0x005F7090
 ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	BASECLASS(ininame),
@@ -115,8 +113,9 @@ ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	LineTrailColorDecrement(16)
 {
 	GraphicName = IniName;
-	AlphaGraphicName = DAT_00889F64;
-	_Add_Type(ObjectTypes, this);
+	TStringID<24> alpha = TStringID<24>(DAT_00889F64);
+	AlphaGraphicName = alpha;
+	ObjectTypes.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x005F7320
