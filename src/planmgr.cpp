@@ -2258,6 +2258,10 @@ static inline bool Slot_Valid(int slot)
 	return slot >= 0 && slot < 24;
 }
 
+void __fastcall FUN_0063A230(char const * name);
+
+void __fastcall FUN_0063A210(char const * name);
+
 // FUNCTION: GAMEMD 0x00639F60
 void __fastcall FUN_00639F60(int slot)
 {
@@ -2317,12 +2321,7 @@ void __fastcall FUN_00639FD0(EventClass * event)
 // FUNCTION: GAMEMD 0x0063A0D0
 void __fastcall FUN_0063A0D0(void)
 {
-	if (!DAT_00AC4C08) {
-		DAT_00AC4C08 = true;
-		wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoGuardArea", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-		FUN_00730A90(text, 0x1e0);
-		VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
-	}
+	FUN_0063A230("MSG:PlanningModeNoGuardArea");
 }
 
 // FUNCTION: GAMEMD 0x0063A120
@@ -2331,17 +2330,15 @@ void __fastcall FUN_0063A120(bool button, bool intro)
 	int slot = intro ? (button == 0) : 2;
 	int limit = button ? DAT_00AC4BF4[slot] + 1 : 1;
 	if (DAT_00AC4BF4[slot] < limit) {
-		wchar_t const * text;
 		if (intro) {
 			if (button) {
-				text = StringTable::LoadString("MSG:PlanningModeIntro1Button", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
+				FUN_0063A210("MSG:PlanningModeIntro1Button");
 			} else {
-				text = StringTable::LoadString("MSG:PlanningModeIntro1Key", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
+				FUN_0063A210("MSG:PlanningModeIntro1Key");
 			}
 		} else {
-			text = StringTable::LoadString("MSG:PlanningModeIntro3", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
+			FUN_0063A210("MSG:PlanningModeIntro3");
 		}
-		FUN_00730A90(text, 0x1e0);
 		DAT_00AC4BF4[slot]++;
 	}
 }
