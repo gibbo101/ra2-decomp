@@ -2781,14 +2781,7 @@ void FUN_005E8B40(void)
 // FUNCTION: GAMEMD 0x005E8B60
 void FUN_005E8B60(void)
 {
-	int count = FUN_005E6440();
-	int i;
-	for (i = 0; i < count; i++) {
-		Session.Slots[i] = DAT_00AC119C;
-	}
-	for (i = count; i < 8; i++) {
-		Session.Slots[i] = DAT_00AC11A0;
-	}
+	FUN_005E8AE0();
 	Session.LocalSlot = -1;
 	FUN_0069B540(&Session.Options);
 	DAT_00AC0D44[0] = 0;

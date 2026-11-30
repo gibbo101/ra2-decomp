@@ -247,69 +247,26 @@ extern ConvertClass * DAT_00B0FB90;
 extern ConvertClass * DAT_00B0FB98;
 extern ConvertClass * DAT_00B0FBA0;
 
+void FUN_0072AF10(void);
+void FUN_0072DDB0(void);
+
 // FUNCTION: GAMEMD 0x0072AA40
 void FUN_0072AA40(void)
 {
-	DAT_00B0FC80 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C44, DAT_00B0FC90);
-	DAT_00B0FC84 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C48, DAT_00B0FC91);
-	DAT_00B0FC88 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C4C, DAT_00B0FC92);
-	DAT_00B0FC8C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C50, DAT_00B0FC93);
-	OwnerDraw::CloseButtonShape = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C54, DAT_00B0FC94);
-	FUN_0072ADE0(DAT_00844BA4, &DAT_00B0FB64, &DAT_00B0FB68);
-	FUN_0072ADE0(DAT_00844BA0, &DAT_00B0FB6C, &DAT_00B0FB70);
-	FUN_0072ADE0(DAT_00844B9C, &DAT_00B0FB5C, &DAT_00B0FB60);
-	FUN_0072ADE0(DAT_00844BA8, &DAT_00B0FB74, &DAT_00B0FB78);
-	if (!DAT_00B0FBE0) {
-		FUN_00534E50();
-		DAT_00B0FAC4 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
-		DAT_00B0F9DC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD8, DAT_00B0FC96);
-		DAT_00B0FAC0 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CDC, DAT_00B0FC97);
-		DAT_00B0FB50 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE0, DAT_00B0FC98);
-		DAT_00B0FA04 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE4, DAT_00B0FC99);
-		DAT_00B0FAF8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE8, DAT_00B0FC9A);
-		DAT_00B0FA74 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CEC, DAT_00B0FC9B);
-		DAT_00B0FA38 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF0, DAT_00B0FC9C);
-		DAT_00B0FAE8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF4, DAT_00B0FC9D);
-		DAT_00B0FA54 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF8, DAT_00B0FC9E);
-		FUN_0072ADE0(DAT_00844BE4, &DAT_00B0FBC8, &DAT_00B0FBCC);
-		FUN_0072ADE0(DAT_00844BE8, &DAT_00B0FBD0, &DAT_00B0FBD4);
-		FUN_0072ADE0(DAT_00844BEC, &DAT_00B0FBD8, &DAT_00B0FBDC);
-		FUN_0072EC70(VideoModeWidth, VideoModeHeight);
-		DAT_00B0FBE0 = true;
-	}
+	FUN_0072AF10();
+	FUN_0072DDB0();
 }
+
+void FUN_0072AFD0(void);
+void FUN_0072DEF0(void);
+void FUN_0072F330(void);
 
 // FUNCTION: GAMEMD 0x0072AC40
 void FUN_0072AC40(void)
 {
-	FUN_0072B130();
-	FUN_0072B230();
-	if (DAT_00B0FBE0) {
-		DAT_00B0FBE0 = false;
-		FUN_0072EF60();
-		FUN_0072F140();
-		delete DAT_00B0FC10;
-		DAT_00B0FC10 = NULL;
-		delete DAT_00B0FC14;
-		DAT_00B0FC14 = NULL;
-		delete DAT_00B0FC18;
-		DAT_00B0FC18 = NULL;
-		delete DAT_00B0FC1C;
-		DAT_00B0FC1C = NULL;
-		delete DAT_00B0FC20;
-		DAT_00B0FC20 = NULL;
-		delete DAT_00B0FC24;
-		DAT_00B0FC24 = NULL;
-		delete DAT_00B0FC28;
-		DAT_00B0FC28 = NULL;
-		delete DAT_00B0FC2C;
-		DAT_00B0FC2C = NULL;
-		FUN_00534DE0();
-	}
-	FUN_00730100();
-	FUN_00730400();
-	FUN_00730530();
-	DAT_00B0FC0C = false;
+	FUN_0072AFD0();
+	FUN_0072DEF0();
+	FUN_0072F330();
 }
 
 // FUNCTION: GAMEMD 0x0072AD90
@@ -347,18 +304,14 @@ void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, Convert
 	}
 }
 
+void FUN_0072B060(void);
+void FUN_0072B0D0(void);
+
 // FUNCTION: GAMEMD 0x0072AF10
 void FUN_0072AF10(void)
 {
-	DAT_00B0FC80 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C44, DAT_00B0FC90);
-	DAT_00B0FC84 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C48, DAT_00B0FC91);
-	DAT_00B0FC88 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C4C, DAT_00B0FC92);
-	DAT_00B0FC8C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C50, DAT_00B0FC93);
-	OwnerDraw::CloseButtonShape = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C54, DAT_00B0FC94);
-	FUN_0072ADE0(DAT_00844BA4, &DAT_00B0FB64, &DAT_00B0FB68);
-	FUN_0072ADE0(DAT_00844BA0, &DAT_00B0FB6C, &DAT_00B0FB70);
-	FUN_0072ADE0(DAT_00844B9C, &DAT_00B0FB5C, &DAT_00B0FB60);
-	FUN_0072ADE0(DAT_00844BA8, &DAT_00B0FB74, &DAT_00B0FB78);
+	FUN_0072B060();
+	FUN_0072B0D0();
 }
 
 // FUNCTION: GAMEMD 0x0072AFD0
@@ -759,37 +712,28 @@ extern ConvertClass * DAT_00B0FD64;
 extern char const * DAT_00844DC4;
 extern char const * DAT_00844DC8;
 
+void FUN_0072B9E0(void);
+void FUN_0072BA10(void);
+
 // FUNCTION: GAMEMD 0x0072B8E0
 void FUN_0072B8E0(void)
 {
 	if (!DAT_00B0FD5D) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FB54 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DC4, DAT_00B0FD5C);
-		}
-		FUN_0072ADE0(DAT_00844DC8, &DAT_00B0FD60, &DAT_00B0FD64);
+		FUN_0072B9E0();
+		FUN_0072BA10();
 		DAT_00B0FD5D = true;
 	}
 }
+
+void FUN_0072BA30(void);
+void FUN_0072BA80(void);
 
 // FUNCTION: GAMEMD 0x0072B930
 void FUN_0072B930(void)
 {
 	if (DAT_00B0FD5D) {
-		if (DAT_00B0FD5C) {
-			if (DAT_00B0FB54) {
-				delete DAT_00B0FB54;
-			}
-			DAT_00B0FD5C = false;
-		}
-		DAT_00B0FB54 = NULL;
-		if (DAT_00B0FD60) {
-			delete DAT_00B0FD60;
-			DAT_00B0FD60 = NULL;
-		}
-		if (DAT_00B0FD64) {
-			delete DAT_00B0FD64;
-			DAT_00B0FD64 = NULL;
-		}
+		FUN_0072BA30();
+		FUN_0072BA80();
 	}
 	DAT_00B0FD5D = false;
 }
@@ -859,37 +803,28 @@ extern ConvertClass * DAT_00B0FD58;
 extern char const * DAT_00844DBC;
 extern char const * DAT_00844DC0;
 
+void FUN_0072BBC0(void);
+void FUN_0072BBF0(void);
+
 // FUNCTION: GAMEMD 0x0072BAC0
 void FUN_0072BAC0(void)
 {
 	if (!DAT_00B0FD51) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FB2C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DBC, DAT_00B0FD50);
-		}
-		FUN_0072ADE0(DAT_00844DC0, &DAT_00B0FD54, &DAT_00B0FD58);
+		FUN_0072BBC0();
+		FUN_0072BBF0();
 		DAT_00B0FD51 = true;
 	}
 }
+
+void FUN_0072BC10(void);
+void FUN_0072BC60(void);
 
 // FUNCTION: GAMEMD 0x0072BB10
 void FUN_0072BB10(void)
 {
 	if (DAT_00B0FD51) {
-		if (DAT_00B0FD50) {
-			if (DAT_00B0FB2C) {
-				delete DAT_00B0FB2C;
-			}
-			DAT_00B0FD50 = false;
-		}
-		DAT_00B0FB2C = NULL;
-		if (DAT_00B0FD54) {
-			delete DAT_00B0FD54;
-			DAT_00B0FD54 = NULL;
-		}
-		if (DAT_00B0FD58) {
-			delete DAT_00B0FD58;
-			DAT_00B0FD58 = NULL;
-		}
+		FUN_0072BC10();
+		FUN_0072BC60();
 	}
 	DAT_00B0FD51 = false;
 }
@@ -959,37 +894,28 @@ extern ConvertClass * DAT_00B0FD4C;
 extern char const * DAT_00844DB4;
 extern char const * DAT_00844DB8;
 
+void FUN_0072BDA0(void);
+void FUN_0072BDD0(void);
+
 // FUNCTION: GAMEMD 0x0072BCA0
 void FUN_0072BCA0(void)
 {
 	if (!DAT_00B0FD45) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FA98 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DB4, DAT_00B0FD44);
-		}
-		FUN_0072ADE0(DAT_00844DB8, &DAT_00B0FD48, &DAT_00B0FD4C);
+		FUN_0072BDA0();
+		FUN_0072BDD0();
 		DAT_00B0FD45 = true;
 	}
 }
+
+void FUN_0072BDF0(void);
+void FUN_0072BE40(void);
 
 // FUNCTION: GAMEMD 0x0072BCF0
 void FUN_0072BCF0(void)
 {
 	if (DAT_00B0FD45) {
-		if (DAT_00B0FD44) {
-			if (DAT_00B0FA98) {
-				delete DAT_00B0FA98;
-			}
-			DAT_00B0FD44 = false;
-		}
-		DAT_00B0FA98 = NULL;
-		if (DAT_00B0FD48) {
-			delete DAT_00B0FD48;
-			DAT_00B0FD48 = NULL;
-		}
-		if (DAT_00B0FD4C) {
-			delete DAT_00B0FD4C;
-			DAT_00B0FD4C = NULL;
-		}
+		FUN_0072BDF0();
+		FUN_0072BE40();
 	}
 	DAT_00B0FD45 = false;
 }
@@ -1059,37 +985,28 @@ extern ConvertClass * DAT_00B0FD40;
 extern char const * DAT_00844DAC;
 extern char const * DAT_00844DB0;
 
+void FUN_0072BF80(void);
+void FUN_0072BFB0(void);
+
 // FUNCTION: GAMEMD 0x0072BE80
 void FUN_0072BE80(void)
 {
 	if (!DAT_00B0FD39) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FA9C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DAC, DAT_00B0FD38);
-		}
-		FUN_0072ADE0(DAT_00844DB0, &DAT_00B0FD3C, &DAT_00B0FD40);
+		FUN_0072BF80();
+		FUN_0072BFB0();
 		DAT_00B0FD39 = true;
 	}
 }
+
+void FUN_0072BFD0(void);
+void FUN_0072C020(void);
 
 // FUNCTION: GAMEMD 0x0072BED0
 void FUN_0072BED0(void)
 {
 	if (DAT_00B0FD39) {
-		if (DAT_00B0FD38) {
-			if (DAT_00B0FA9C) {
-				delete DAT_00B0FA9C;
-			}
-			DAT_00B0FD38 = false;
-		}
-		DAT_00B0FA9C = NULL;
-		if (DAT_00B0FD3C) {
-			delete DAT_00B0FD3C;
-			DAT_00B0FD3C = NULL;
-		}
-		if (DAT_00B0FD40) {
-			delete DAT_00B0FD40;
-			DAT_00B0FD40 = NULL;
-		}
+		FUN_0072BFD0();
+		FUN_0072C020();
 	}
 	DAT_00B0FD39 = false;
 }
@@ -1159,37 +1076,28 @@ extern ConvertClass * DAT_00B0FD34;
 extern char const * DAT_00844DA4;
 extern char const * DAT_00844DA8;
 
+void FUN_0072C160(void);
+void FUN_0072C190(void);
+
 // FUNCTION: GAMEMD 0x0072C060
 void FUN_0072C060(void)
 {
 	if (!DAT_00B0FD2D) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FA4C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DA4, DAT_00B0FD2C);
-		}
-		FUN_0072ADE0(DAT_00844DA8, &DAT_00B0FD30, &DAT_00B0FD34);
+		FUN_0072C160();
+		FUN_0072C190();
 		DAT_00B0FD2D = true;
 	}
 }
+
+void FUN_0072C1B0(void);
+void FUN_0072C200(void);
 
 // FUNCTION: GAMEMD 0x0072C0B0
 void FUN_0072C0B0(void)
 {
 	if (DAT_00B0FD2D) {
-		if (DAT_00B0FD2C) {
-			if (DAT_00B0FA4C) {
-				delete DAT_00B0FA4C;
-			}
-			DAT_00B0FD2C = false;
-		}
-		DAT_00B0FA4C = NULL;
-		if (DAT_00B0FD30) {
-			delete DAT_00B0FD30;
-			DAT_00B0FD30 = NULL;
-		}
-		if (DAT_00B0FD34) {
-			delete DAT_00B0FD34;
-			DAT_00B0FD34 = NULL;
-		}
+		FUN_0072C1B0();
+		FUN_0072C200();
 	}
 	DAT_00B0FD2D = false;
 }
@@ -1259,37 +1167,28 @@ extern ConvertClass * DAT_00B0FD28;
 extern char const * DAT_00844D9C;
 extern char const * DAT_00844DA0;
 
+void FUN_0072C340(void);
+void FUN_0072C370(void);
+
 // FUNCTION: GAMEMD 0x0072C240
 void FUN_0072C240(void)
 {
 	if (!DAT_00B0FD21) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FA30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D9C, DAT_00B0FD20);
-		}
-		FUN_0072ADE0(DAT_00844DA0, &DAT_00B0FD24, &DAT_00B0FD28);
+		FUN_0072C340();
+		FUN_0072C370();
 		DAT_00B0FD21 = true;
 	}
 }
+
+void FUN_0072C390(void);
+void FUN_0072C3E0(void);
 
 // FUNCTION: GAMEMD 0x0072C290
 void FUN_0072C290(void)
 {
 	if (DAT_00B0FD21) {
-		if (DAT_00B0FD20) {
-			if (DAT_00B0FA30) {
-				delete DAT_00B0FA30;
-			}
-			DAT_00B0FD20 = false;
-		}
-		DAT_00B0FA30 = NULL;
-		if (DAT_00B0FD24) {
-			delete DAT_00B0FD24;
-			DAT_00B0FD24 = NULL;
-		}
-		if (DAT_00B0FD28) {
-			delete DAT_00B0FD28;
-			DAT_00B0FD28 = NULL;
-		}
+		FUN_0072C390();
+		FUN_0072C3E0();
 	}
 	DAT_00B0FD21 = false;
 }
@@ -1359,37 +1258,28 @@ extern ConvertClass * DAT_00B0FD1C;
 extern char const * DAT_00844D94;
 extern char const * DAT_00844D98;
 
+void FUN_0072C520(void);
+void FUN_0072C550(void);
+
 // FUNCTION: GAMEMD 0x0072C420
 void FUN_0072C420(void)
 {
 	if (!DAT_00B0FD15) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FA64 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D94, DAT_00B0FD14);
-		}
-		FUN_0072ADE0(DAT_00844D98, &DAT_00B0FD18, &DAT_00B0FD1C);
+		FUN_0072C520();
+		FUN_0072C550();
 		DAT_00B0FD15 = true;
 	}
 }
+
+void FUN_0072C570(void);
+void FUN_0072C5C0(void);
 
 // FUNCTION: GAMEMD 0x0072C470
 void FUN_0072C470(void)
 {
 	if (DAT_00B0FD15) {
-		if (DAT_00B0FD14) {
-			if (DAT_00B0FA64) {
-				delete DAT_00B0FA64;
-			}
-			DAT_00B0FD14 = false;
-		}
-		DAT_00B0FA64 = NULL;
-		if (DAT_00B0FD18) {
-			delete DAT_00B0FD18;
-			DAT_00B0FD18 = NULL;
-		}
-		if (DAT_00B0FD1C) {
-			delete DAT_00B0FD1C;
-			DAT_00B0FD1C = NULL;
-		}
+		FUN_0072C570();
+		FUN_0072C5C0();
 	}
 	DAT_00B0FD15 = false;
 }
@@ -1459,37 +1349,28 @@ extern ConvertClass * DAT_00B0FD10;
 extern char const * DAT_00844D8C;
 extern char const * DAT_00844D90;
 
+void FUN_0072C700(void);
+void FUN_0072C730(void);
+
 // FUNCTION: GAMEMD 0x0072C600
 void FUN_0072C600(void)
 {
 	if (!DAT_00B0FD09) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FB0C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D8C, DAT_00B0FD08);
-		}
-		FUN_0072ADE0(DAT_00844D90, &DAT_00B0FD0C, &DAT_00B0FD10);
+		FUN_0072C700();
+		FUN_0072C730();
 		DAT_00B0FD09 = true;
 	}
 }
+
+void FUN_0072C750(void);
+void FUN_0072C7A0(void);
 
 // FUNCTION: GAMEMD 0x0072C650
 void FUN_0072C650(void)
 {
 	if (DAT_00B0FD09) {
-		if (DAT_00B0FD08) {
-			if (DAT_00B0FB0C) {
-				delete DAT_00B0FB0C;
-			}
-			DAT_00B0FD08 = false;
-		}
-		DAT_00B0FB0C = NULL;
-		if (DAT_00B0FD0C) {
-			delete DAT_00B0FD0C;
-			DAT_00B0FD0C = NULL;
-		}
-		if (DAT_00B0FD10) {
-			delete DAT_00B0FD10;
-			DAT_00B0FD10 = NULL;
-		}
+		FUN_0072C750();
+		FUN_0072C7A0();
 	}
 	DAT_00B0FD09 = false;
 }
@@ -1559,37 +1440,28 @@ extern ConvertClass * DAT_00B0FD04;
 extern char const * DAT_00844D84;
 extern char const * DAT_00844D88;
 
+void FUN_0072C8E0(void);
+void FUN_0072C910(void);
+
 // FUNCTION: GAMEMD 0x0072C7E0
 void FUN_0072C7E0(void)
 {
 	if (!DAT_00B0FCFD) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0F9E8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D84, DAT_00B0FCFC);
-		}
-		FUN_0072ADE0(DAT_00844D88, &DAT_00B0FD00, &DAT_00B0FD04);
+		FUN_0072C8E0();
+		FUN_0072C910();
 		DAT_00B0FCFD = true;
 	}
 }
+
+void FUN_0072C930(void);
+void FUN_0072C980(void);
 
 // FUNCTION: GAMEMD 0x0072C830
 void FUN_0072C830(void)
 {
 	if (DAT_00B0FCFD) {
-		if (DAT_00B0FCFC) {
-			if (DAT_00B0F9E8) {
-				delete DAT_00B0F9E8;
-			}
-			DAT_00B0FCFC = false;
-		}
-		DAT_00B0F9E8 = NULL;
-		if (DAT_00B0FD00) {
-			delete DAT_00B0FD00;
-			DAT_00B0FD00 = NULL;
-		}
-		if (DAT_00B0FD04) {
-			delete DAT_00B0FD04;
-			DAT_00B0FD04 = NULL;
-		}
+		FUN_0072C930();
+		FUN_0072C980();
 	}
 	DAT_00B0FCFD = false;
 }
@@ -1659,37 +1531,28 @@ extern ConvertClass * DAT_00B0FCF8;
 extern char const * DAT_00844D7C;
 extern char const * DAT_00844D80;
 
+void FUN_0072CAC0(void);
+void FUN_0072CAF0(void);
+
 // FUNCTION: GAMEMD 0x0072C9C0
 void FUN_0072C9C0(void)
 {
 	if (!DAT_00B0FCF1) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FA60 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D7C, DAT_00B0FCF0);
-		}
-		FUN_0072ADE0(DAT_00844D80, &DAT_00B0FCF4, &DAT_00B0FCF8);
+		FUN_0072CAC0();
+		FUN_0072CAF0();
 		DAT_00B0FCF1 = true;
 	}
 }
+
+void FUN_0072CB10(void);
+void FUN_0072CB60(void);
 
 // FUNCTION: GAMEMD 0x0072CA10
 void FUN_0072CA10(void)
 {
 	if (DAT_00B0FCF1) {
-		if (DAT_00B0FCF0) {
-			if (DAT_00B0FA60) {
-				delete DAT_00B0FA60;
-			}
-			DAT_00B0FCF0 = false;
-		}
-		DAT_00B0FA60 = NULL;
-		if (DAT_00B0FCF4) {
-			delete DAT_00B0FCF4;
-			DAT_00B0FCF4 = NULL;
-		}
-		if (DAT_00B0FCF8) {
-			delete DAT_00B0FCF8;
-			DAT_00B0FCF8 = NULL;
-		}
+		FUN_0072CB10();
+		FUN_0072CB60();
 	}
 	DAT_00B0FCF1 = false;
 }
@@ -1756,35 +1619,28 @@ extern SHPStruct * DAT_00B0FAD0;
 extern PaletteClass * DAT_00B0FC74;
 extern ConvertClass * DAT_00B0FC78;
 
+void FUN_0072CC90(void);
+void FUN_0072CCB0(void);
+
 // FUNCTION: GAMEMD 0x0072CBA0
 void FUN_0072CBA0(void)
 {
 	if (!DAT_00B0FC7C) {
-		DAT_00B0FAD0 = (SHPStruct *)FileSystem_LoadWholeFileEx("WAITCYLO.SHP", DAT_00B0FC73);
-		FUN_0072ADE0("WAITCYLO.PAL", &DAT_00B0FC74, &DAT_00B0FC78);
+		FUN_0072CC90();
+		FUN_0072CCB0();
 		DAT_00B0FC7C = true;
 	}
 }
+
+void FUN_0072CCD0(void);
+void FUN_0072CD20(void);
 
 // FUNCTION: GAMEMD 0x0072CBE0
 void FUN_0072CBE0(void)
 {
 	if (DAT_00B0FC7C) {
-		if (DAT_00B0FC73) {
-			if (DAT_00B0FAD0) {
-				delete DAT_00B0FAD0;
-			}
-			DAT_00B0FC73 = false;
-		}
-		DAT_00B0FAD0 = NULL;
-		if (DAT_00B0FC74) {
-			delete DAT_00B0FC74;
-			DAT_00B0FC74 = NULL;
-		}
-		if (DAT_00B0FC78) {
-			delete DAT_00B0FC78;
-			DAT_00B0FC78 = NULL;
-		}
+		FUN_0072CCD0();
+		FUN_0072CD20();
 	}
 	DAT_00B0FC7C = false;
 }
@@ -1851,37 +1707,28 @@ extern ConvertClass * DAT_00B0FCEC;
 extern char const * DAT_00844D74;
 extern char const * DAT_00844D78;
 
+void FUN_0072CE60(void);
+void FUN_0072CE90(void);
+
 // FUNCTION: GAMEMD 0x0072CD60
 void FUN_0072CD60(void)
 {
 	if (!DAT_00B0FCE5) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FAAC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D74, DAT_00B0FCE4);
-		}
-		FUN_0072ADE0(DAT_00844D78, &DAT_00B0FCE8, &DAT_00B0FCEC);
+		FUN_0072CE60();
+		FUN_0072CE90();
 		DAT_00B0FCE5 = true;
 	}
 }
+
+void FUN_0072CEB0(void);
+void FUN_0072CF00(void);
 
 // FUNCTION: GAMEMD 0x0072CDB0
 void FUN_0072CDB0(void)
 {
 	if (DAT_00B0FCE5) {
-		if (DAT_00B0FCE4) {
-			if (DAT_00B0FAAC) {
-				delete DAT_00B0FAAC;
-			}
-			DAT_00B0FCE4 = false;
-		}
-		DAT_00B0FAAC = NULL;
-		if (DAT_00B0FCE8) {
-			delete DAT_00B0FCE8;
-			DAT_00B0FCE8 = NULL;
-		}
-		if (DAT_00B0FCEC) {
-			delete DAT_00B0FCEC;
-			DAT_00B0FCEC = NULL;
-		}
+		FUN_0072CEB0();
+		FUN_0072CF00();
 	}
 	DAT_00B0FCE5 = false;
 }
@@ -1950,37 +1797,28 @@ extern ConvertClass * DAT_00B0FCE0;
 extern char const * DAT_00844D6C;
 extern char const * DAT_00844D70;
 
+void FUN_0072D040(void);
+void FUN_0072D070(void);
+
 // FUNCTION: GAMEMD 0x0072CF40
 void FUN_0072CF40(void)
 {
 	if (!DAT_00B0FCD9) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FA18 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D6C, DAT_00B0FCD8);
-		}
-		FUN_0072ADE0(DAT_00844D70, &DAT_00B0FCDC, &DAT_00B0FCE0);
+		FUN_0072D040();
+		FUN_0072D070();
 		DAT_00B0FCD9 = true;
 	}
 }
+
+void FUN_0072D090(void);
+void FUN_0072D0E0(void);
 
 // FUNCTION: GAMEMD 0x0072CF90
 void FUN_0072CF90(void)
 {
 	if (DAT_00B0FCD9) {
-		if (DAT_00B0FCD8) {
-			if (DAT_00B0FA18) {
-				delete DAT_00B0FA18;
-			}
-			DAT_00B0FCD8 = false;
-		}
-		DAT_00B0FA18 = NULL;
-		if (DAT_00B0FCDC) {
-			delete DAT_00B0FCDC;
-			DAT_00B0FCDC = NULL;
-		}
-		if (DAT_00B0FCE0) {
-			delete DAT_00B0FCE0;
-			DAT_00B0FCE0 = NULL;
-		}
+		FUN_0072D090();
+		FUN_0072D0E0();
 	}
 	DAT_00B0FCD9 = false;
 }
@@ -2049,37 +1887,28 @@ extern ConvertClass * DAT_00B0FCD4;
 extern char const * DAT_00844D64;
 extern char const * DAT_00844D68;
 
+void FUN_0072D220(void);
+void FUN_0072D250(void);
+
 // FUNCTION: GAMEMD 0x0072D120
 void FUN_0072D120(void)
 {
 	if (!DAT_00B0FCCE) {
-		if (VideoModeWidth == 0x320) {
-			DAT_00B0FAB8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D64, DAT_00B0FCCD);
-		}
-		FUN_0072ADE0(DAT_00844D68, &DAT_00B0FCD0, &DAT_00B0FCD4);
+		FUN_0072D220();
+		FUN_0072D250();
 		DAT_00B0FCCE = true;
 	}
 }
+
+void FUN_0072D270(void);
+void FUN_0072D2C0(void);
 
 // FUNCTION: GAMEMD 0x0072D170
 void FUN_0072D170(void)
 {
 	if (DAT_00B0FCCE) {
-		if (DAT_00B0FCCD) {
-			if (DAT_00B0FAB8) {
-				delete DAT_00B0FAB8;
-			}
-			DAT_00B0FCCD = false;
-		}
-		DAT_00B0FAB8 = NULL;
-		if (DAT_00B0FCD0) {
-			delete DAT_00B0FCD0;
-			DAT_00B0FCD0 = NULL;
-		}
-		if (DAT_00B0FCD4) {
-			delete DAT_00B0FCD4;
-			DAT_00B0FCD4 = NULL;
-		}
+		FUN_0072D270();
+		FUN_0072D2C0();
 	}
 	DAT_00B0FCCE = false;
 }
@@ -2193,40 +2022,16 @@ void __fastcall FUN_0072D300(int index)
 	}
 }
 
+void FUN_0072D650(void);
+void FUN_0072D6F0(void);
+
 // FUNCTION: GAMEMD 0x0072D350
 void FUN_0072D350(void)
 {
 	if (DAT_00B0FBAC) {
 		DAT_00B0FBAC = false;
-		if (DAT_00B0FC70) {
-			if (DAT_00B0FB34) {
-				delete DAT_00B0FB34;
-			}
-			DAT_00B0FC70 = false;
-		}
-		DAT_00B0FB34 = NULL;
-		if (DAT_00B0FC71) {
-			if (DAT_00B0FB00) {
-				delete DAT_00B0FB00;
-			}
-			DAT_00B0FC71 = false;
-		}
-		DAT_00B0FB00 = NULL;
-		if (DAT_00B0FC72) {
-			if (DAT_00B0FB30) {
-				delete DAT_00B0FB30;
-			}
-			DAT_00B0FC72 = false;
-		}
-		DAT_00B0FB30 = NULL;
-		if (DAT_00B0FBA4) {
-			delete DAT_00B0FBA4;
-			DAT_00B0FBA4 = NULL;
-		}
-		if (DAT_00B0FBA8) {
-			delete DAT_00B0FBA8;
-			DAT_00B0FBA8 = NULL;
-		}
+		FUN_0072D650();
+		FUN_0072D6F0();
 	}
 }
 
@@ -2364,26 +2169,16 @@ void __fastcall FUN_0072D730(int index)
 	}
 }
 
+void FUN_0072D910(void);
+void FUN_0072D960(void);
+
 // FUNCTION: GAMEMD 0x0072D780
 void FUN_0072D780(void)
 {
 	if (DAT_00B0FBB8) {
 		DAT_00B0FBB8 = false;
-		if (DAT_00B0FC7D) {
-			if (DAT_00B0FB1C) {
-				delete DAT_00B0FB1C;
-			}
-			DAT_00B0FC7D = false;
-		}
-		DAT_00B0FB1C = NULL;
-		if (DAT_00B0FBB0) {
-			delete DAT_00B0FBB0;
-			DAT_00B0FBB0 = NULL;
-		}
-		if (DAT_00B0FBB4) {
-			delete DAT_00B0FBB4;
-			DAT_00B0FBB4 = NULL;
-		}
+		FUN_0072D910();
+		FUN_0072D960();
 	}
 }
 
@@ -2505,24 +2300,14 @@ void FUN_0072D960(void)
 	}
 }
 
+void FUN_0072DB00(void);
+void FUN_0072DBC0(void);
+
 // FUNCTION: GAMEMD 0x0072D9A0
 void FUN_0072D9A0(void)
 {
-	if (VideoModeWidth == 0x280) {
-		DAT_00B0FB48 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CB8, DAT_00B0FCC8);
-		DAT_00B0FB10 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CC4, DAT_00B0FCCA);
-		DAT_00B0F9F8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CC8, DAT_00B0FCCB);
-		DAT_00B0FA6C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD0, DAT_00B0FCCC);
-	} else {
-		DAT_00B0FB48 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D4C, DAT_00B0FCC8);
-		DAT_00B0FB10 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D54, DAT_00B0FCCA);
-		DAT_00B0F9F8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CCC, DAT_00B0FCCB);
-		DAT_00B0FA6C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D5C, DAT_00B0FCCC);
-	}
-	FUN_0072ADE0(DAT_00844BE0, &DAT_00B0FBBC, &DAT_00B0FBC0);
-	FUN_0072ADE0(DAT_00844D50, &DAT_00B0FCB0, &DAT_00B0FCB4);
-	FUN_0072ADE0(DAT_00844D58, &DAT_00B0FCB8, &DAT_00B0FCBC);
-	FUN_0072ADE0(DAT_00844D60, &DAT_00B0FCC0, &DAT_00B0FCC4);
+	FUN_0072DB00();
+	FUN_0072DBC0();
 }
 
 void FUN_0072DC20(void);
@@ -2674,6 +2459,8 @@ void FUN_0072DDB0(void)
 	}
 }
 
+void FUN_0072F1D0(void);
+
 // FUNCTION: GAMEMD 0x0072DEF0
 void FUN_0072DEF0(void)
 {
@@ -2681,22 +2468,7 @@ void FUN_0072DEF0(void)
 		DAT_00B0FBE0 = false;
 		FUN_0072EF60();
 		FUN_0072F140();
-		delete DAT_00B0FC10;
-		DAT_00B0FC10 = NULL;
-		delete DAT_00B0FC14;
-		DAT_00B0FC14 = NULL;
-		delete DAT_00B0FC18;
-		DAT_00B0FC18 = NULL;
-		delete DAT_00B0FC1C;
-		DAT_00B0FC1C = NULL;
-		delete DAT_00B0FC20;
-		DAT_00B0FC20 = NULL;
-		delete DAT_00B0FC24;
-		DAT_00B0FC24 = NULL;
-		delete DAT_00B0FC28;
-		DAT_00B0FC28 = NULL;
-		delete DAT_00B0FC2C;
-		DAT_00B0FC2C = NULL;
+		FUN_0072F1D0();
 		FUN_00534DE0();
 	}
 }
@@ -2704,67 +2476,14 @@ void FUN_0072DEF0(void)
 // FUNCTION: GAMEMD 0x0072DFB0
 void FUN_0072DFB0(void)
 {
-	if (DAT_00B0FBE0) {
-		DAT_00B0FBE0 = false;
-		FUN_0072EF60();
-		FUN_0072F140();
-		delete DAT_00B0FC10;
-		DAT_00B0FC10 = NULL;
-		delete DAT_00B0FC14;
-		DAT_00B0FC14 = NULL;
-		delete DAT_00B0FC18;
-		DAT_00B0FC18 = NULL;
-		delete DAT_00B0FC1C;
-		DAT_00B0FC1C = NULL;
-		delete DAT_00B0FC20;
-		DAT_00B0FC20 = NULL;
-		delete DAT_00B0FC24;
-		DAT_00B0FC24 = NULL;
-		delete DAT_00B0FC28;
-		DAT_00B0FC28 = NULL;
-		delete DAT_00B0FC2C;
-		DAT_00B0FC2C = NULL;
-		FUN_00534DE0();
-	}
-	if (!DAT_00B0FBE0) {
-		FUN_00534E50();
-		DAT_00B0FAC4 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
-		DAT_00B0F9DC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD8, DAT_00B0FC96);
-		DAT_00B0FAC0 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CDC, DAT_00B0FC97);
-		DAT_00B0FB50 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE0, DAT_00B0FC98);
-		DAT_00B0FA04 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE4, DAT_00B0FC99);
-		DAT_00B0FAF8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE8, DAT_00B0FC9A);
-		DAT_00B0FA74 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CEC, DAT_00B0FC9B);
-		DAT_00B0FA38 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF0, DAT_00B0FC9C);
-		DAT_00B0FAE8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF4, DAT_00B0FC9D);
-		DAT_00B0FA54 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF8, DAT_00B0FC9E);
-		FUN_0072ADE0(DAT_00844BE4, &DAT_00B0FBC8, &DAT_00B0FBCC);
-		FUN_0072ADE0(DAT_00844BE8, &DAT_00B0FBD0, &DAT_00B0FBD4);
-		FUN_0072ADE0(DAT_00844BEC, &DAT_00B0FBD8, &DAT_00B0FBDC);
-		FUN_0072EC70(VideoModeWidth, VideoModeHeight);
-		DAT_00B0FBE0 = true;
-	}
+	FUN_0072DEF0();
+	FUN_0072DDB0();
 }
 
 // FUNCTION: GAMEMD 0x0072E1B0
 void __fastcall FUN_0072E1B0(int width, int height)
 {
-	delete DAT_00B0FC10;
-	DAT_00B0FC10 = NULL;
-	delete DAT_00B0FC14;
-	DAT_00B0FC14 = NULL;
-	delete DAT_00B0FC18;
-	DAT_00B0FC18 = NULL;
-	delete DAT_00B0FC1C;
-	DAT_00B0FC1C = NULL;
-	delete DAT_00B0FC20;
-	DAT_00B0FC20 = NULL;
-	delete DAT_00B0FC24;
-	DAT_00B0FC24 = NULL;
-	delete DAT_00B0FC28;
-	DAT_00B0FC28 = NULL;
-	delete DAT_00B0FC2C;
-	DAT_00B0FC2C = NULL;
+	FUN_0072F1D0();
 	FUN_0072EC70(width, height);
 }
 
@@ -2927,10 +2646,7 @@ void __fastcall FUN_0072E9F0(Surface * surface, Rect const * clip)
 {
 	FUN_0072E2D0(surface, clip);
 	FUN_0072E450(surface, clip, false);
-	Point2D pt(0, 0);
-	pt.X = DAT_00B0FC1C->X;
-	pt.Y = DAT_00B0FC1C->Y;
-	Draw_Shape(*surface, *DAT_00B0FBA8, (ShapeSet const *)DAT_00B0FB34, 0, pt, *clip, SHAPE_WIN_REL);
+	FUN_0072E990(surface, clip);
 }
 
 // FUNCTION: GAMEMD 0x0072EA70
@@ -2947,10 +2663,7 @@ void __fastcall FUN_0072EAD0(Surface * surface, Rect const * clip)
 {
 	FUN_0072E2D0(surface, clip);
 	FUN_0072E450(surface, clip, false);
-	Point2D pt(0, 0);
-	pt.X = DAT_00B0FC1C->X;
-	pt.Y = DAT_00B0FC1C->Y;
-	Draw_Shape(*surface, *DAT_00B0FBB4, (ShapeSet const *)DAT_00B0FB1C, 0, pt, *clip, SHAPE_WIN_REL);
+	FUN_0072EA70(surface, clip);
 }
 
 // FUNCTION: GAMEMD 0x0072EB50
@@ -3760,16 +3473,7 @@ void FUN_00730660(void)
 void FUN_00730670(void)
 {
 	FUN_00730400();
-	if (Scen->PlayerSideIndex == 2) {
-		FUN_0072ADE0(DAT_00844BF8, &DAT_00B0FBEC, &DAT_00B0FBF0);
-		FUN_0072ADE0(DAT_00844BFC, &DAT_00B0FBF4, &DAT_00B0FBF8);
-	} else {
-		FUN_0072ADE0(DAT_00844C00, &DAT_00B0FBF4, &DAT_00B0FBF8);
-		FUN_0072ADE0(DAT_00844BF4, &DAT_00B0FBEC, &DAT_00B0FBF0);
-	}
-	FUN_0072ADE0(DAT_00844BF0, &DAT_00B0FBE4, &DAT_00B0FBE8);
-	FUN_0072ADE0(DAT_00844C04, &DAT_00B0FBFC, &DAT_00B0FC00);
-	FUN_0072ADE0(DAT_00844C08, &DAT_00B0FC04, &DAT_00B0FC08);
+	FUN_0072FBC0();
 }
 
 // FUNCTION: GAMEMD 0x00730720

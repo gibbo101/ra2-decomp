@@ -233,19 +233,14 @@ extern Rect * DAT_00B0FC58;
 extern int DAT_00B0CD38;
 extern int DAT_00B0CB50;
 extern int DAT_00B0CD10;
+void __cdecl FUN_006D0F10(void);
+void __cdecl FUN_006D1130(void);
 
 // FUNCTION: GAMEMD 0x006D02B0
 void TabClass::Init_For_House(void)
 {
 	BASECLASS::Init_For_House();
-
-	bool loaded = false;
-	for (int i = 0; i < 25; i++) {
-		char name[256];
-		sprintf(name, "Button%02d.SHP", i);
-		DAT_00B0C148[i] = FileSystem::LoadWholeFileEx(name, loaded);
-		DAT_00B0CBDC[i] = loaded;
-	}
+	FUN_006D0F10();
 
 	DAT_00B0CD38 = ((ShapeSet const *)DAT_00B0C148[0])->Get_Width();
 	DAT_00B0CB50 = ((ShapeSet const *)DAT_00B0C148[0])->Get_Height();
@@ -274,25 +269,7 @@ void TabClass::Init_IO(void)
 
 	if (!Unsorted::ArmageddonMode && FUN_0072F430()) {
 		FUN_006D0FD0();
-		ShapeSet const * shape = DAT_00B0FA90;
-
-		CommandBarStatics::ButtonA.ID = 0xF0;
-		CommandBarStatics::ButtonA.ShapeDrawer = SidebarDrawer;
-		CommandBarStatics::ButtonA.IsOn = false;
-		CommandBarStatics::ButtonA.IsToggleType = 0;
-		CommandBarStatics::ButtonA.Set_Flags(5);
-		Rect ra = *DAT_00B0FC60;
-		CommandBarStatics::ButtonA.Set_Position(ra.X, ra.Y);
-		CommandBarStatics::ButtonA.Set_Shape(shape, 0, 0);
-
-		CommandBarStatics::ButtonB.ID = 0xF1;
-		CommandBarStatics::ButtonB.ShapeDrawer = SidebarDrawer;
-		CommandBarStatics::ButtonB.IsOn = false;
-		CommandBarStatics::ButtonB.IsToggleType = 0;
-		CommandBarStatics::ButtonB.Set_Flags(5);
-		Rect rb = *DAT_00B0FC64;
-		CommandBarStatics::ButtonB.Set_Position(rb.X, rb.Y);
-		CommandBarStatics::ButtonB.Set_Shape(shape, 0, 0);
+		FUN_006D1130();
 	}
 }
 
@@ -614,9 +591,9 @@ void __fastcall FUN_006D0FB0(ShapeButtonClass * button, int id, int flags)
 {
 	button->ID = id;
 	button->ShapeDrawer = SidebarDrawer;
-	button->Set_Flags(flags);
 	button->IsOn = false;
 	button->IsToggleType = 0;
+	button->Set_Flags(flags);
 }
 
 // FUNCTION: GAMEMD 0x006D0FD0
@@ -633,11 +610,7 @@ void TabClass::FUN_006D0FD0(void)
 		if (button) {
 			r = FUN_006CFD60(i);
 			if (r.X + r.Width <= limit) {
-				button->ID = 0xD6 + i;
-				button->ShapeDrawer = SidebarDrawer;
-				button->IsOn = false;
-				button->IsToggleType = 0;
-				button->Set_Flags(5);
+				FUN_006D0FB0(button, 0xD6 + i, 5);
 				button->Set_Position(r.X, r.Y);
 				button->Set_Shape((ShapeSet const *)DAT_00B0C148[i], 0, 0);
 			}
@@ -663,20 +636,12 @@ void __cdecl FUN_006D1130(void)
 {
 	ShapeSet const * shape = DAT_00B0FA90;
 
-	CommandBarStatics::ButtonA.ID = 0xF0;
-	CommandBarStatics::ButtonA.ShapeDrawer = SidebarDrawer;
-	CommandBarStatics::ButtonA.IsOn = false;
-	CommandBarStatics::ButtonA.IsToggleType = 0;
-	CommandBarStatics::ButtonA.Set_Flags(5);
+	FUN_006D0FB0(&CommandBarStatics::ButtonA, 0xF0, 5);
 	Rect ra = *DAT_00B0FC60;
 	CommandBarStatics::ButtonA.Set_Position(ra.X, ra.Y);
 	CommandBarStatics::ButtonA.Set_Shape(shape, 0, 0);
 
-	CommandBarStatics::ButtonB.ID = 0xF1;
-	CommandBarStatics::ButtonB.ShapeDrawer = SidebarDrawer;
-	CommandBarStatics::ButtonB.IsOn = false;
-	CommandBarStatics::ButtonB.IsToggleType = 0;
-	CommandBarStatics::ButtonB.Set_Flags(5);
+	FUN_006D0FB0(&CommandBarStatics::ButtonB, 0xF1, 5);
 	Rect rb = *DAT_00B0FC64;
 	CommandBarStatics::ButtonB.Set_Position(rb.X, rb.Y);
 	CommandBarStatics::ButtonB.Set_Shape(shape, 0, 0);
