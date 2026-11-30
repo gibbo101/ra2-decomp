@@ -4033,6 +4033,7 @@ int FUN_00786390(void)
 
 int __fastcall Run_Dialog_Control(int id, DLGPROC proc, OwnerDraw::DialogControl * control);
 BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+int Select_WDT_Location(void);
 extern int g_LadderServerPort;
 extern char g_LadderServerHost[];
 void __fastcall FUN_00779F10(Wstring const & value);
@@ -4047,16 +4048,6 @@ static inline Wstring Strip_Server_Prefix(Server * server)
 		text.remove(0, pos + 1);
 	}
 	return text;
-}
-
-static inline int Pick_Locale(void)
-{
-	SimpleWonlineDialogControl dialog;
-	int result = Run_Dialog_Control(0xFE, Select_WDT_Location_Proc, &dialog);
-	if (result < 0) {
-		return 0;
-	}
-	return result;
 }
 
 static inline void Check_Locale(Wstring & key, int & locale, rc_ptr<PlayerProfile> & profile, User & user)
@@ -4198,7 +4189,7 @@ bool __fastcall FUN_007864C0(Server * server)
 		pick = profile->Locale;
 	}
 	if (pick == 0) {
-		pick = Pick_Locale();
+		pick = Select_WDT_Location();
 		if (profile.Get() != NULL) {
 			profile->SetLocale(pick, 3);
 			profile->Save(&g_NickName);
@@ -4326,18 +4317,7 @@ static void Focus_Dialog_Item(HWND window, int id)
 	SetFocus(GetDlgItem(window, id));
 }
 
-static int Fetch_Server_List(void)
-{
-	{
-		WideWstring text(StringTable::LoadString("TXT_FETCHING_SERVLIST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5EEC));
-		Show_Wait_Window(0x10, text, false);
-	}
-	int sku = 0x2300;
-	if (Session.WOLWelcomeChoice != 3) {
-		sku = 0x2900;
-	}
-	return FUN_00797640(sku);
-}
+int FUN_007975E0(void);
 
 // FUNCTION: GAMEMD 0x00787010
 int Login_WOL(void)
@@ -4355,7 +4335,7 @@ int Login_WOL(void)
 	g_UserList.clear();
 	g_ChannelCount = 0;
 	result = 0;
-	int error = Fetch_Server_List();
+	int error = FUN_007975E0();
 	switch (error) {
 		case 0:
 			break;
@@ -4686,6 +4666,25 @@ extern wchar_t * _tername;
 extern int g_CurrentLobby;
 rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void);
 bool Is_Channel_Owner(void);
+bool FUN_0052F3F0(void);
+void __fastcall FUN_0079FC10(int a, int b, int c);
+void __fastcall FUN_005E7460(void);
+extern char WestwoodOnline_Clan1_Players[];
+extern char WestwoodOnline_Clan2_Players[];
+extern int DAT_00841F34;
+extern int DAT_00841F38;
+extern int DAT_00841F3C;
+
+extern long prev_stat;
+void __fastcall FUN_005E3720(char const * text);
+extern char DAT_00889F64[];
+int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
+void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall FUN_00779C90(Wstring const & value);
+extern char DAT_00889F64[];
+int __fastcall FUN_00797640(int sku);
+BOOL CALLBACK FUN_0079AE00(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+
 static inline void Set_Lobby_Number(Channel & chan)
 {
 	g_CurrentLobby = atol((char *)chan.name + strlen("Lob_41_"));
@@ -4787,25 +4786,6 @@ int __fastcall Pick_Lobby(bool flag)
 	}
 	return best;
 }
-
-bool FUN_0052F3F0(void);
-void __fastcall FUN_0079FC10(int a, int b, int c);
-void __fastcall FUN_005E7460(void);
-extern char WestwoodOnline_Clan1_Players[];
-extern char WestwoodOnline_Clan2_Players[];
-extern int DAT_00841F34;
-extern int DAT_00841F38;
-extern int DAT_00841F3C;
-
-extern long prev_stat;
-void __fastcall FUN_005E3720(char const * text);
-extern char DAT_00889F64[];
-int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
-void __fastcall FUN_00779C90(Wstring const & value);
-extern char DAT_00889F64[];
-int __fastcall FUN_00797640(int sku);
-BOOL CALLBACK FUN_0079AE00(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
 int __fastcall Run_Dialog_Control(int id, DLGPROC proc, OwnerDraw::DialogControl * control);
@@ -9172,7 +9152,7 @@ void FUN_007970D0(void)
 int __fastcall FUN_00797640(int sku);
 
 // FUNCTION: GAMEMD 0x007975E0
-void FUN_007975E0(void)
+int FUN_007975E0(void)
 {
 	{
 		WideWstring text(StringTable::LoadString("TXT_FETCHING_SERVLIST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5EEC));
@@ -9182,7 +9162,7 @@ void FUN_007975E0(void)
 	if (Session.WOLWelcomeChoice != 3) {
 		sku = 0x2900;
 	}
-	FUN_00797640(sku);
+	return FUN_00797640(sku);
 }
 
 extern int g_LastIgnoredStatus;
@@ -10179,7 +10159,7 @@ int FUN_00799D30(void)
 {
 	int result = FUN_00786390();
 	if (result == 1) {
-		result = Fetch_Server_List();
+		result = FUN_007975E0();
 		switch (result) {
 			case 0:
 				break;
