@@ -318,15 +318,12 @@ bool FUN_0058BCD0(int value)
 	return value == 1 || value == 3 || value == 4;
 }
 
-static inline bool Is_Three_Or_Four(int value)
-{
-	return value == 3 || value == 4;
-}
+bool FUN_0058BD20(int value);
 
 // FUNCTION: GAMEMD 0x0058BCF0
 bool FUN_0058BCF0(int value)
 {
-	return !Is_Three_Or_Four(value);
+	return !FUN_0058BD20(value);
 }
 
 // FUNCTION: GAMEMD 0x0058BD20

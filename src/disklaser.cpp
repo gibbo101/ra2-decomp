@@ -74,13 +74,6 @@ Point2D DiskLaserClass::DrawCoords[16] = {
 	Point2D((int)(fastmath::cos(DAT_007E5ED0 * 257.0) * 240.0), (int)(fastmath::sin(DAT_007E5ED0 * 257.0) * 240.0))
 };
 
-static inline DirType Direction_Between(Coord const & coord1, Coord const & coord2)
-{
-	int x1 = coord1.X;
-	int x2 = coord2.X;
-	return DirType(fastmath::atan2((double)coord1.Y - (double)coord2.Y, (double)x2 - (double)x1));
-}
-
 // FUNCTION: GAMEMD 0x004A71A0
 void DiskLaserClass::Fire(TechnoClass * owner, TechnoClass * target, WeaponTypeClass * weapon, int damage)
 {
@@ -100,7 +93,7 @@ void DiskLaserClass::Fire(TechnoClass * owner, TechnoClass * target, WeaponTypeC
 	Damage = damage;
 	Target = target;
 	Weapon = weapon;
-	DirType dir = Direction_Between(owner->Center_Coord(), target->Center_Coord());
+	DirType dir = ::Direction(owner->Center_Coord(), target->Center_Coord());
 	Facing = ((int)(((((unsigned int)dir.Raw >> 11) + 1) >> 1) & 0xf) + 8) % 16;
 	Delay = 0;
 	Progress = 0;

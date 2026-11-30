@@ -2678,24 +2678,15 @@ void FUN_0072DCF0(void)
 	}
 }
 
+void FUN_0072EC30(void);
+
 // FUNCTION: GAMEMD 0x0072DDB0
 void FUN_0072DDB0(void)
 {
 	if (!DAT_00B0FBE0) {
 		FUN_00534E50();
-		DAT_00B0FAC4 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
-		DAT_00B0F9DC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD8, DAT_00B0FC96);
-		DAT_00B0FAC0 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CDC, DAT_00B0FC97);
-		DAT_00B0FB50 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE0, DAT_00B0FC98);
-		DAT_00B0FA04 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE4, DAT_00B0FC99);
-		DAT_00B0FAF8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE8, DAT_00B0FC9A);
-		DAT_00B0FA74 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CEC, DAT_00B0FC9B);
-		DAT_00B0FA38 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF0, DAT_00B0FC9C);
-		DAT_00B0FAE8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF4, DAT_00B0FC9D);
-		DAT_00B0FA54 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF8, DAT_00B0FC9E);
-		FUN_0072ADE0(DAT_00844BE4, &DAT_00B0FBC8, &DAT_00B0FBCC);
-		FUN_0072ADE0(DAT_00844BE8, &DAT_00B0FBD0, &DAT_00B0FBD4);
-		FUN_0072ADE0(DAT_00844BEC, &DAT_00B0FBD8, &DAT_00B0FBDC);
+		FUN_0072EB50();
+		FUN_0072EC30();
 		FUN_0072EC70(VideoModeWidth, VideoModeHeight);
 		DAT_00B0FBE0 = true;
 	}
@@ -2843,23 +2834,10 @@ void __fastcall FUN_0072E2D0(Surface * surface, Rect const * area);
 
 #include "draw.h"
 
-void FUN_0072EC30(void);
-
-static inline void Init_Shapes(void)
-{
-	if (!DAT_00B0FBE0) {
-		FUN_00534E50();
-		FUN_0072EB50();
-		FUN_0072EC30();
-		FUN_0072EC70(VideoModeWidth, VideoModeHeight);
-		DAT_00B0FBE0 = true;
-	}
-}
-
 // FUNCTION: GAMEMD 0x0072E450
 void __fastcall FUN_0072E450(Surface * surface, Rect const * area, bool flag)
 {
-	Init_Shapes();
+	FUN_0072DDB0();
 	FUN_0072E2D0(surface, area);
 	Point2D pt(0, 0);
 	Rect r = *area;

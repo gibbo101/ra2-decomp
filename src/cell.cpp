@@ -2818,13 +2818,11 @@ bool CellClass::Can_Tiberium_Spread(void) const
 	return(true);
 }
 
-inline TiberiumType Overlay_Tiberium(CellClass const * cell) { return Which_Tiberium_Type(cell->Overlay); }
-
 // FUNCTION: GAMEMD 0x00483710
 bool CellClass::Grow_Tiberium(void)
 {
 	if (Can_Tiberium_Grow()) {
-		return(Place_Tiberium(Overlay_Tiberium(this), 1));
+		return(Place_Tiberium(Tiberium_Type_Here(), 1));
 	}
 	return(false);
 }

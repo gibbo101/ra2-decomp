@@ -1712,22 +1712,7 @@ void Clear_Radar_Events(void);
 extern BeaconManagerClass BeaconManager;
 extern CCINIClass UIMDINI;
 
-static inline int Player_Side(void)
-{
-	int side = 0;
-	if (Session.Type == GAME_NORMAL) {
-		if (Scen->Campaign != CAMPAIGN_NONE) {
-			side = Campaigns[Scen->Campaign]->CDNumber;
-		}
-	} else {
-		int house = Session.Players[0]->Player.House;
-		if (house == -3) {
-			house = 0;
-		}
-		side = HouseTypes[house]->Side;
-	}
-	return(side);
-}
+int FUN_0068BFE0(void);
 
 // FUNCTION: GAMEMD 0x00686B20
 bool Read_Scenario_INI(CCINIClass & ini, bool is_mapgen)
@@ -1924,7 +1909,7 @@ again:
 
 	ScenarioCRC = 0;
 
-	int side = Player_Side();
+	int side = FUN_0068BFE0();
 
 	if (Session.Type == GAME_NORMAL) {
 		HouseClass::Read_All(ini);
