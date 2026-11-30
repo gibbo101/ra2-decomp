@@ -6921,23 +6921,6 @@ void HouseClass::Update_Production_Mode(RTTIType type)
 }
 
 
-static inline void Fire_At_Preferred_Target(HouseClass * house, SuperClass * super)
-{
-	if (house->Enemy != HOUSE_NONE) {
-		Cell target = CELL_NONE;
-		if (house->PreferredTargetCell != CELL_NONE) {
-			target = house->PreferredTargetCell;
-		} else if (house->PreferredTarget == QUARRY_ANYTHING) {
-			target = house->PickIonCannonTarget();
-		} else {
-			target = house->PickTargetByType(house->PreferredTarget);
-		}
-		if (target != CELL_NONE) {
-			house->Place_Special_Blast((SuperWeaponType)house->SuperWeapon.ID(super), target);
-		}
-	}
-}
-
 // FUNCTION: GAMEMD 0x005098F0
 void HouseClass::AI_Super_Weapons(void)
 {
@@ -6948,7 +6931,7 @@ void HouseClass::AI_Super_Weapons(void)
 			if (super != NULL && super->IsReady) {
 				switch (super->Class->Type) {
 					case SUPER_MULTI_MISSILE:
-						Fire_At_Preferred_Target(this, super);
+						AI_Multi_Missile(super);
 						break;
 
 					case SUPER_LIGHTNING_STORM:
@@ -6985,19 +6968,19 @@ void HouseClass::AI_Super_Weapons(void)
 // FUNCTION: GAMEMD 0x00509B20
 void HouseClass::AI_Multi_Missile(SuperClass * super)
 {
-	if (Enemy != HOUSE_NONE) {
-		Cell target = CELL_NONE;
-		if (PreferredTargetCell != CELL_NONE) {
-			target = PreferredTargetCell;
-		} else if (PreferredTarget == QUARRY_ANYTHING) {
-			target = PickIonCannonTarget();
-		} else {
-			target = PickTargetByType(PreferredTarget);
-		}
-		if (target != CELL_NONE) {
-			Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), target);
-		}
+	if (Enemy == HOUSE_NONE) return;
+
+	Cell cell = CELL_NONE;
+	if (PreferredTargetCell != CELL_NONE) {
+		cell = PreferredTargetCell;
+	} else if (PreferredTarget == QUARRY_ANYTHING) {
+		cell = PickIonCannonTarget();
+	} else {
+		cell = PickTargetByType(PreferredTarget);
 	}
+	if (cell == CELL_NONE) return;
+
+	Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), cell);
 }
 
 // FUNCTION: GAMEMD 0x00509BD0
@@ -7011,19 +6994,19 @@ void HouseClass::AI_Hunter_Seeker(SuperClass * super)
 // FUNCTION: GAMEMD 0x00509C10
 void HouseClass::AI_Chem_Missile(SuperClass * super)
 {
-	if (Enemy != HOUSE_NONE) {
-		Cell target = CELL_NONE;
-		if (PreferredTargetCell != CELL_NONE) {
-			target = PreferredTargetCell;
-		} else if (PreferredTarget == QUARRY_ANYTHING) {
-			target = PickIonCannonTarget();
-		} else {
-			target = PickTargetByType(PreferredTarget);
-		}
-		if (target != CELL_NONE) {
-			Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), target);
-		}
+	if (Enemy == HOUSE_NONE) return;
+
+	Cell cell = CELL_NONE;
+	if (PreferredTargetCell != CELL_NONE) {
+		cell = PreferredTargetCell;
+	} else if (PreferredTarget == QUARRY_ANYTHING) {
+		cell = PickIonCannonTarget();
+	} else {
+		cell = PickTargetByType(PreferredTarget);
 	}
+	if (cell == CELL_NONE) return;
+
+	Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), cell);
 }
 
 // FUNCTION: GAMEMD 0x00509CC0

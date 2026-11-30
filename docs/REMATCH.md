@@ -27,7 +27,6 @@ Verdicts:
 | 0x00480630 | CellClass::Wall_Update | src/cell.cpp | single-use helper `Wall_Frame` (evidence: none) | FORCING 97.7% (1015/1015) |
 | 0x004A9070 | DisplayClass::Passes_Shroud_Check | src/display.cpp | single-use helper `Foundation_Cell_Center` (evidence: none) | FORCING 73.0% (313/312) |
 | 0x004D5690 | FootClass::Approach_Target | src/foot.cpp | single-use helper `Flat_Distance` (evidence: none) | FORCING 94.8% (5125/5126) |
-| 0x005098F0 | HouseClass::AI_Super_Weapons | src/house.cpp | single-use helper `Fire_At_Preferred_Target` (evidence: its body is AI_Multi_Missile 0x00509B20 and AI_Chem_Missile 0x00509C10, out of line; the exe inlines AI_Multi_Missile(super)) | FORCING 65.8% (552/552) |
 | 0x0051D0D0 | InfantryClass::Scatter | src/infantry.cpp | single-use helper `Cell_Fraction` (evidence: none) | FORCING 82.8% (1562/1568) |
 | 0x005236A0 | InfantryTypeClass::InfantryTypeClass | src/infatype.cpp | single-use helper `Init_Controls` (evidence: none) | FORCING 72.0% (769/729) |
 | 0x0055DEE0 | Keyboard_Process | src/mainloop.cpp | single-use helper `Hotkey_Command` (evidence: none) | FORCING 66.2% (602/636) |
@@ -61,15 +60,10 @@ Verdicts:
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Upper_Case` (evidence: none) | FORCING 79.1% (5201/5010) |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Coop_Brief_Rect` (evidence: moderate) | FORCING 57.2% (5153/5010), with Brief_Rect |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Background_Name` (evidence: none) | SIDE-EFFECT (0x005541C0 not emitted) |
-| 0x007A3D90 | CNetUtilEventSink::OnNewNick | src/wonline.cpp | single-use helper `Profile_For_Nick` (evidence: none) | FORCING 76.1% (732/732) |
-| 0x007864C0 | FUN_007864C0 | src/wonline.cpp | single-use helper `Set_Locale_Entry` (evidence: none) | FORCING 89.5% (2395/2250) |
-| 0x007864C0 | FUN_007864C0 (+ OnChannelJoin) | src/wonline.cpp | single-use helper `Apply_Locale` (evidence: none) | FORCING 89.5% |
 | 0x00796960 | Poke_The_Host | src/wonline.cpp | single-use helper `Current_Channel_Type` (evidence: none) | FORCING 47.5% (451/441) |
-| 0x0079DB50 | FUN_0079DB50 | src/wonline.cpp | single-use helper `Show_Name` (evidence: none) | FORCING 76.3% (1160/1162) |
-| 0x00787010 | Login_WOL | src/wonline.cpp | single-use helper `Clear_Channel_Lists` (evidence: none) | FORCING 45.8% (1924/1882) |
 | 0x00533FD0 | Allocate_Surfaces | src/init.cpp | wrapper used several times in one function `System_Memory_Flag` (evidence: none) | FORCING 57.8% (1133/1137) |
 | 0x0078F200 | FUN_0078F200 | src/wonline.cpp | wrapper used several times in one function `Wide_Squad_Name` (evidence: none) | FORCING 61.6% (968/959) |
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 
-FORCING 53, SIDE-EFFECT 2.
+FORCING 47, SIDE-EFFECT 2.

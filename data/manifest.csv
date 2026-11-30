@@ -18271,7 +18271,7 @@ address,size,symbol,source,sha256
 0x007786E0,27,_$E51,src/wolpersonainformation.cpp,44f041ca10d8390380932c158f3331c56f5aa0bddf0bfd246256b693dfc1c03c
 0x00778700,10,_$E49,src/wolpersonainformation.cpp,2da170bddf6715ca939cc137ae38bbb20a9b83a0ac27f4d318e94498fa509e64
 0x00778710,781,?FUN_00778710@@YI?AV?$rc_ptr@VPlayerProfile@@@@XZ,src/wolpersonainformation.cpp,d6d6ba05935b08d65dbde2b641a44f3bfcb4cf01f6bacb253abd0b3dd77e0c80
-0x00778A20,1292,?FUN_00778A20@@YI?AV?$rc_ptr@VPlayerProfile@@@@PBVWstring@@@Z,src/wolpersonainformation.cpp,379df3027da910811fbaa412641a1738bd643a64f29434d5e0ac9b3d6aa5f741
+0x00778A20,1292,?FUN_00778A20@@YI?AV?$rc_ptr@VPlayerProfile@@@@ABVWstring@@@Z,src/wolpersonainformation.cpp,379df3027da910811fbaa412641a1738bd643a64f29434d5e0ac9b3d6aa5f741
 0x00778F30,764,?FUN_00778F30@@YIXPAVWstring@@PAVWideWstring@@@Z,src/wolpersonainformation.cpp,c61ddd07b5e07be9cd30cdec62c03c963ac35496c2b8ce66b757427e06a35112
 0x00779230,1054,?FUN_00779230@@YIXPBVWideWstring@@PAVWstring@@@Z,src/wolpersonainformation.cpp,60e338ec41e520659c4900c21910fdffc0ad023cb4711cd9aef60abacf0f523d
 0x00779650,25,?FUN_00779650@@YIDPBVWstring@@PAVWideWstring@@@Z,src/wolpersonainformation.cpp,af46611c0af084630728d479a6f122a596a817b421ed91090501c35e1737aa40

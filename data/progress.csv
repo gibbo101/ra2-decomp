@@ -18051,7 +18051,7 @@ address,name,result,size,source,symbol
 0x007786E0,_$E51,MATCH,27,src/wolpersonainformation.cpp,_$E51
 0x00778700,_$E49,MATCH,10,src/wolpersonainformation.cpp,_$E49
 0x00778710,FUN_00778710,MATCH,781,src/wolpersonainformation.cpp,?FUN_00778710@@YI?AV?$rc_ptr@VPlayerProfile@@@@XZ
-0x00778A20,FUN_00778A20,MATCH,1292,src/wolpersonainformation.cpp,?FUN_00778A20@@YI?AV?$rc_ptr@VPlayerProfile@@@@PBVWstring@@@Z
+0x00778A20,FUN_00778A20,MATCH,1292,src/wolpersonainformation.cpp,?FUN_00778A20@@YI?AV?$rc_ptr@VPlayerProfile@@@@ABVWstring@@@Z
 0x00778F30,FUN_00778F30,MATCH,764,src/wolpersonainformation.cpp,?FUN_00778F30@@YIXPAVWstring@@PAVWideWstring@@@Z
 0x00779230,FUN_00779230,MATCH,1054,src/wolpersonainformation.cpp,?FUN_00779230@@YIXPBVWideWstring@@PAVWstring@@@Z
 0x00779650,FUN_00779650,MATCH,25,src/wolpersonainformation.cpp,?FUN_00779650@@YIDPBVWstring@@PAVWideWstring@@@Z

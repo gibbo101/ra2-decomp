@@ -19,7 +19,7 @@
 #include "session.h"
 
 bool __fastcall FUN_00551630(const char *url);
-rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const * name);
+rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
 void __fastcall FUN_00606740(HWND dialog, bool value);
 extern Wstring g_NickName;
@@ -343,7 +343,7 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnRegisterLogin(const wchar_t *nick, const
 
 	Wstring name(nickName);
 	DebugString("Register WWOnline login: %s - %s\n", nickName, password);
-	rc_ptr<PlayerProfile> profile = FUN_00778A20(&name);
+	rc_ptr<PlayerProfile> profile = FUN_00778A20(name);
 
 	WOLOptionsClass options;
 	if (options.Is_Bit1_Clear()) {

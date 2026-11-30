@@ -3367,7 +3367,7 @@ class CNetUtilEventSink : public AtlSinkRoot, public INetUtilEvent
 		long _InternalQueryInterface(IID const & iid, void ** object) { return InternalQueryInterface(this, _GetEntries(), iid, object); }
 };
 
-rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const * name);
+rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 void __fastcall FUN_0079C040(HWND dialog);
 void FUN_0079D110(void);
 extern char DAT_00884CF4;
@@ -3496,7 +3496,7 @@ inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, in
 		}
 
 		if (my_name == ladder_name) {
-			rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+			rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 			if (profile.Get() && profile.Get()->StatsDiffer(temp)) {
 				profile.Get()->UpdateStats(temp);
 				profile.Get()->Save(&ladder_name);
@@ -4059,21 +4059,6 @@ static inline int Pick_Locale(void)
 	return result;
 }
 
-static inline void Set_Locale_Entry(Wstring & key, int locale)
-{
-	int old;
-	if (g_UserLocales.remove(key, old)) {
-		g_UserLocales.add(key, locale);
-	}
-}
-
-static inline void Apply_Locale(Wstring & key, int locale, User & user)
-{
-	g_pChat->RequestSetLocale((Locale)locale);
-	g_pChat->RequestUserLocale(&user);
-	Set_Locale_Entry(key, locale);
-}
-
 static inline void Check_Locale(Wstring & key, int & locale, rc_ptr<PlayerProfile> & profile, User & user)
 {
 	if (profile.Get() != NULL && profile.Get()->Locale != locale) {
@@ -4085,10 +4070,7 @@ static inline void Check_Locale(Wstring & key, int & locale, rc_ptr<PlayerProfil
 		g_pChat->RequestSetLocale((Locale)value);
 		g_pChat->RequestUserLocale(&user);
 		locale = value;
-		int old;
-		if (g_UserLocales.remove(key, old)) {
-			g_UserLocales.add(key, locale);
-		}
+		g_UserLocales.updateValue(key, locale);
 	}
 }
 
@@ -4154,7 +4136,7 @@ bool __fastcall FUN_007864C0(Server * server)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(&g_NickName);
+		profile = FUN_00778A20(g_NickName);
 	} else {
 		profile = DAT_00B75E48;
 	}
@@ -4213,17 +4195,20 @@ bool __fastcall FUN_007864C0(Server * server)
 	}
 	int pick = 0;
 	if (profile.Get() != NULL) {
-		pick = profile.Get()->Locale;
+		pick = profile->Locale;
 	}
 	if (pick == 0) {
 		pick = Pick_Locale();
 		if (profile.Get() != NULL) {
-			profile.Get()->SetLocale(pick, 3);
-			profile.Get()->Save(&g_NickName);
+			profile->SetLocale(pick, 3);
+			profile->Save(&g_NickName);
 		}
 	}
 	if (pick != 0) {
-		Apply_Locale(key, pick, user);
+		g_pChat->RequestSetLocale((Locale)pick);
+		g_pChat->RequestUserLocale(&user);
+		int locale = pick;
+		g_UserLocales.updateValue(key, locale);
 	}
 	return true;
 }
@@ -4341,16 +4326,6 @@ static void Focus_Dialog_Item(HWND window, int id)
 	SetFocus(GetDlgItem(window, id));
 }
 
-static void Clear_Channel_Lists(void)
-{
-	memset(&g_CurrentChannel, 0, sizeof(g_CurrentChannel));
-	memset(&s_TempChannel, 0, sizeof(s_TempChannel));
-	g_UserChannels.setEmpty();
-	g_GameChannelList.setEmpty();
-	g_UserList.setEmpty();
-	g_ChannelCount = 0;
-}
-
 static int Fetch_Server_List(void)
 {
 	{
@@ -4373,7 +4348,12 @@ int Login_WOL(void)
 	if (result != 1) {
 		return result;
 	}
-	Clear_Channel_Lists();
+	memset(&g_CurrentChannel, 0, sizeof(g_CurrentChannel));
+	memset(&s_TempChannel, 0, sizeof(s_TempChannel));
+	g_UserChannels.clear();
+	g_GameChannelList.clear();
+	g_UserList.clear();
+	g_ChannelCount = 0;
 	result = 0;
 	int error = Fetch_Server_List();
 	switch (error) {
@@ -4395,7 +4375,7 @@ int Login_WOL(void)
 			if (persona.length() > 0 && FUN_00786DC0(persona)) {
 				int index = -1;
 				if (Is_Internal_Session()) {
-					rc_ptr<PlayerProfile> profile = FUN_00778A20(&persona);
+					rc_ptr<PlayerProfile> profile = FUN_00778A20(persona);
 					if (profile.Get()) {
 						index = FUN_00786E70(profile->Name);
 					}
@@ -4403,7 +4383,7 @@ int Login_WOL(void)
 						index = g_CurrentServerIndex;
 					}
 				} else {
-					rc_ptr<PlayerProfile> profile = FUN_00778A20(&persona);
+					rc_ptr<PlayerProfile> profile = FUN_00778A20(persona);
 					if (profile.Get()) {
 						if (profile->Name.length() == 0) {
 							index = g_CurrentServerIndex;
@@ -4456,7 +4436,7 @@ int Login_WOL(void)
 			WOLOptionsClass saved;
 			rc_ptr<PlayerProfile> profile;
 			if (saved.Is_Bit1_Clear()) {
-				profile = FUN_00778A20(&g_NickName);
+				profile = FUN_00778A20(g_NickName);
 			} else {
 				profile = DAT_00B75E48;
 			}
@@ -5222,7 +5202,7 @@ bool __fastcall FUN_007896A0(HWND win, bool combo)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(&g_NickName);
+		profile = FUN_00778A20(g_NickName);
 	} else {
 		profile = DAT_00B75E48;
 	}
@@ -9740,7 +9720,7 @@ BOOL CALLBACK FUN_007988C0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 		case 0x497:
 			{
 				if (g_NickName.length() > 0) {
-					rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+					rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 					if (profile.Get()) {
 						profile->FUN_0077A9F0(window, &g_NickName, true);
 					}
@@ -9855,7 +9835,7 @@ void __fastcall FUN_00798F50(HWND combo)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(&g_NickName);
+		profile = FUN_00778A20(g_NickName);
 	} else {
 		profile = DAT_00B75E48;
 	}
@@ -9952,7 +9932,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 									g_NickName = nick;
 								}
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 							Wstring autologin = FUN_00779B50();
 							EnableWindow(check, index != -1);
 							SendMessage(check, BM_SETCHECK, (autologin == g_NickName) ? BST_CHECKED : BST_UNCHECKED, 0);
@@ -9974,7 +9954,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 						case CBN_SELCHANGE: {
 							Wstring text;
 							FUN_00623E40((HWND)lparam, text);
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 							if (profile.Get()) {
 								profile->SetName(&text);
 								profile->Save(&g_NickName);
@@ -9992,7 +9972,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 							if (item != -1) {
 								locale = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 							if (profile.Get()) {
 								profile->SetLocale(locale, 3);
 								profile->Save(&g_NickName);
@@ -10010,7 +9990,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 							if (item != -1) {
 								country = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 							if (profile.Get()) {
 								profile->SetCountry(country);
 								profile->Save(&g_NickName);
@@ -10028,7 +10008,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 							if (item != -1) {
 								value = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 							if (profile.Get()) {
 								profile->SetField20(value);
 								profile->Save(&g_NickName);
@@ -10056,7 +10036,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 				case 0x773:
 					{
-						rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+						rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 						if (profile.Get()) {
 							profile->SetMatchByRes(SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED);
 							profile->Save(&g_NickName);
@@ -10142,7 +10122,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				FUN_004E43C0();
 				FUN_004E45A0(window, 0x6A2);
 				FUN_007896A0(GetDlgItem(window, 0x629), true);
-				rc_ptr<PlayerProfile> profile = FUN_00778A20(&g_NickName);
+				rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 				if (profile.Get()) {
 					profile->FUN_0077A9F0(window, &g_NickName, true);
 				}
@@ -11270,10 +11250,9 @@ Wstring __fastcall FUN_0079DA90(HWND list)
 	return DAT_00B76E24;
 }
 
-static inline void Show_Name(HWND window, Wstring const & name)
+static inline void Set_Item_Text(HWND item, Wstring const & text)
 {
-	HWND label = GetDlgItem(window, 0x718);
-	SendMessage(label, 0x4B4, 0, (LPARAM)name.text());
+	SendMessage(item, 0x4B4, 0, (LPARAM)text.text());
 }
 
 // FUNCTION: GAMEMD 0x0079DB50
@@ -11365,7 +11344,7 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			SendMessage(edit, EM_LIMITTEXT, 0x78, 0);
 			SendMessage(edit, 0x4B2, 0, (LPARAM)DAT_00887734);
 			EnableWindow(GetDlgItem(window, 0x5C2), FALSE);
-			Show_Name(window, FUN_0079DA90(GetDlgItem(window, 0x53F)));
+			Set_Item_Text(GetDlgItem(window, 0x718), FUN_0079DA90(GetDlgItem(window, 0x53F)));
 			if (MouseCursor) {
 				MouseCursor->Release_Mouse();
 			}
@@ -12099,7 +12078,7 @@ bool FUN_007A0690(void)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(&g_NickName);
+		profile = FUN_00778A20(g_NickName);
 	} else {
 		profile = DAT_00B75E48;
 	}
@@ -13003,19 +12982,13 @@ HRESULT CNetUtilEventSink::OnHighscore(HRESULT result, Highscore * list, int, lo
 	return 0;
 }
 
-static inline rc_ptr<PlayerProfile> Profile_For_Nick(char const * nick)
-{
-	Wstring name(nick);
-	return FUN_00778A20(&name);
-}
-
 // FUNCTION: GAMEMD 0x007A3D90
 HRESULT CNetUtilEventSink::OnNewNick(HRESULT result, LPCSTR message, LPCSTR nick, LPCSTR pass)
 {
 	FUN_004068E0("OnNewNick\n");
 	g_OnNewNickResult = result;
 	if (result == 0) {
-		rc_ptr<PlayerProfile> profile = Profile_For_Nick(nick);
+		rc_ptr<PlayerProfile> profile = FUN_00778A20(nick);
 		int nicknum = 0;
 		WOLOptionsClass options;
 		if (options.Is_Bit1_Clear()) {
@@ -13621,11 +13594,6 @@ extern wchar_t DAT_0084B020[];
 extern wchar_t DAT_0084B224[];
 HWND WS_Next_Lower_Dialog(HWND window);
 
-static inline void Set_Item_Text(HWND item, Wstring const & text)
-{
-	SendMessage(item, 0x4B4, 0, (LPARAM)text.text());
-}
-
 static inline WideWstring Widen(char const * text)
 {
 	Wstring narrow(text);
@@ -13781,7 +13749,7 @@ long __stdcall FUN_007A7110(void * sink, long result, void * channel, User * use
 				WOLOptionsClass options;
 				rc_ptr<PlayerProfile> profile;
 				if (options.Is_Bit1_Clear()) {
-					profile = FUN_00778A20(&g_NickName);
+					profile = FUN_00778A20(g_NickName);
 				} else {
 					profile = DAT_00B75E48;
 				}
@@ -15043,7 +15011,7 @@ long __stdcall FUN_007AB8E0(void * sink, long result, User * users)
 			WOLOptionsClass options;
 			rc_ptr<PlayerProfile> profile;
 			if (options.Is_Bit1_Clear()) {
-				profile = FUN_00778A20(&g_NickName);
+				profile = FUN_00778A20(g_NickName);
 			} else {
 				profile = DAT_00B75E48;
 			}
@@ -17209,7 +17177,7 @@ bool __fastcall FUN_00789B60(void)
 	wcscpy(who->Name, name.get());
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(&g_NickName);
+	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(g_NickName);
 	else profile = DAT_00B75E48;
 	if (profile.Get()) {
 		Session.FUN_0069B760(profile.Get()->Country, false);
