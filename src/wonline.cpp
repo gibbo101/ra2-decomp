@@ -3378,11 +3378,6 @@ extern int g_Col_Wins;
 extern int g_Col_Losses;
 extern int g_Col_Disconnects;
 
-static inline char Remove_Ladder(Dictionary<Wstring, Ladder> & dict, Wstring & key, Ladder & value)
-{
-	return dict.remove(key, value);
-}
-
 // FUNCTION: GAMEMD 0x007A3100
 inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, int, long, int key_rung)
 {
@@ -3475,16 +3470,13 @@ inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, in
 		ladder_name.toLower();
 
 		if (list->sku == 0x802100) {
-			Ladder old;
-			Remove_Ladder(g_BattleClansLadderDict, ladder_name, old);
+			g_BattleClansLadderDict.remove(ladder_name);
 			g_BattleClansLadderDict.add(ladder_name, *temp);
 		} else if (list->sku == 0x2300) {
-			Ladder old;
-			Remove_Ladder(g_WDTLadderDict, ladder_name, old);
+			g_WDTLadderDict.remove(ladder_name);
 			g_WDTLadderDict.add(ladder_name, *temp);
 		} else {
-			Ladder old;
-			Remove_Ladder(g_GeneralLadderDict, ladder_name, old);
+			g_GeneralLadderDict.remove(ladder_name);
 			g_GeneralLadderDict.add(ladder_name, *temp);
 		}
 
@@ -4713,6 +4705,7 @@ started:
 extern wchar_t * _tername;
 extern int g_CurrentLobby;
 rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void);
+bool Is_Channel_Owner(void);
 static inline void Set_Lobby_Number(Channel & chan)
 {
 	g_CurrentLobby = atol((char *)chan.name + strlen("Lob_41_"));
@@ -7356,6 +7349,7 @@ extern int WestwoodOnline_PingTimes[];
 extern WinsockInterfaceClass * PacketTransport;
 extern User DAT_00B777B0;
 NodeNameType * __fastcall FUN_005E8BF0(wchar_t const * name);
+bool __fastcall FUN_00793120(Wstring & name);
 User * Get_Channel_Host(void);
 
 // FUNCTION: GAMEMD 0x00792F10
@@ -7397,14 +7391,7 @@ void __fastcall User_List_To_Session_Players(User * unused)
 // FUNCTION: GAMEMD 0x007930A0
 bool Is_Channel_Owner(void)
 {
-	User * host = Get_Channel_Host();
-	if (!host) {
-		return false;
-	}
-	if (strcmpi((char *)host->name, g_NickName.text()) != 0) {
-		return false;
-	}
-	return true;
+	return FUN_00793120(g_NickName);
 }
 
 // FUNCTION: GAMEMD 0x00793120
@@ -7620,16 +7607,17 @@ void FUN_00793490(void)
 unsigned short __fastcall Get_Port_Blitz_Port_Number(int send_port, int mangled_port, int unused, int port_spread)
 {
 	int port = send_port + mangled_port;
-	if (port_spread == 1) {
-	} else if (port_spread == 2) {
-		port = mangled_port + send_port * 2;
-	} else if (port_spread > 1) {
-		port = mangled_port + send_port / 2 * port_spread + send_port % 2;
-	} else if (port_spread < 0) {
-		if (port_spread == -100) {
-			port = mangled_port + send_port * 100;
-		} else {
-			port = send_port % 2 - send_port / 2 * port_spread + mangled_port;
+	if (port_spread != 1) {
+		if (port_spread == 2) {
+			port = mangled_port + send_port * 2;
+		} else if (port_spread > 1) {
+			port = mangled_port + send_port / 2 * port_spread + send_port % 2;
+		} else if (port_spread < 0) {
+			if (port_spread == -100) {
+				port = mangled_port + send_port * 100;
+			} else {
+				port = send_port % 2 - send_port / 2 * port_spread + mangled_port;
+			}
 		}
 	}
 	FUN_004068E0("Get_Port_Blitz_Port_Number - send port = %d, mangled_port = %d, port_spread = %d, port = %d\n", send_port, mangled_port, port_spread, port);
@@ -7970,11 +7958,6 @@ unsigned char __fastcall FUN_00793D20(int partner, int tag, int retries)
 
 #include "wspudp.h"
 
-static inline bool Is_Local_Host(void)
-{
-	return Is_Channel_Owner();
-}
-
 #include <snmp.h>
 
 struct tConnInfoStruct {
@@ -8119,7 +8102,7 @@ void Start_Game_Now(void)
 	bool verified = FUN_007947B0();
 	if (!verified) {
 		g_SuspendChatPump = 0;
-		if (!Is_Local_Host()) {
+		if (!Is_Channel_Owner()) {
 			FUN_004068E0("Failed to verify connection paths\n");
 		}
 	}
@@ -8579,7 +8562,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 	Ipx.Global_Channel_Clear_FieldC8();
 	Ipx.Set_Timing(50, (unsigned int)-1, 5000);
 
-	if (Is_Local_Host()) {
+	if (Is_Channel_Owner()) {
 		memset(&packet, 0, sizeof(packet));
 
 		memset(responses, 0, sizeof(responses));
@@ -8835,7 +8818,7 @@ void Poke_The_Host(void)
 {
 	if (Session.Type != GAME_INTERNET) {
 		IPXAddressClass address;
-		if (g_UserList.length() >= 2 && !Is_Local_Host() && !g_GameStarted && Current_Channel_Type() != 0) {
+		if (g_UserList.length() >= 2 && !Is_Channel_Owner() && !g_GameStarted && Current_Channel_Type() != 0) {
 			User user;
 			g_UserList.get(user, 0);
 			user.next = NULL;
@@ -11088,15 +11071,9 @@ void __fastcall FUN_0079C8D0(Wstring * name)
 	FUN_0079D110();
 }
 
-static inline char Remove_Channel(Wstring & key, LadderC & value)
-{
-	return DAT_00B76608.remove(key, value);
-}
-
 // FUNCTION: GAMEMD 0x0079CBA0
 void __fastcall FUN_0079CBA0(Wstring * name)
 {
-	LadderC value;
 	User user;
 	for (int i = 0; i < DAT_00B73AA8.length(); i++) {
 		Wstring entry;
@@ -11104,7 +11081,7 @@ void __fastcall FUN_0079CBA0(Wstring * name)
 		if (entry == *name) {
 			DAT_00B73AA8.remove(i);
 			Wstring key(*name);
-			Remove_Channel(key, value);
+			DAT_00B76608.remove(key);
 			DAT_00B76990.remove(key);
 			memset(&user, 0, sizeof(user));
 			strncpy((char *)user.name, name->text(), 9);
@@ -13006,11 +12983,6 @@ HRESULT CNetUtilEventSink::OnGameresSent(HRESULT result)
 	return 0;
 }
 
-static inline void Remove_Highscore(Wstring & name)
-{
-	DAT_00B76640.remove(name);
-}
-
 // FUNCTION: GAMEMD 0x007A3B30
 HRESULT CNetUtilEventSink::OnHighscore(HRESULT result, Highscore * list, int, long, int)
 {
@@ -13021,7 +12993,7 @@ HRESULT CNetUtilEventSink::OnHighscore(HRESULT result, Highscore * list, int, lo
 			ladder_name.set((char const *)temp->login_name);
 			ladder_name.toLower();
 			FUN_004068E0("Hey, I just got %s's high score, which happens to be %d. Guess what, his all-time highest rank is %d\n", ladder_name.get(), temp->points, temp->rank);
-			Remove_Highscore(ladder_name);
+			DAT_00B76640.remove(ladder_name);
 			DAT_00B76640.add(ladder_name, *temp);
 			temp = temp->next;
 		}
@@ -13949,7 +13921,7 @@ long __stdcall FUN_007A7EA0(void * sink, long result, Channel * channel, User * 
 	free(buffer);
 	if (DAT_00B77DC1 || g_GameStarted || options[0] == 'Z' || options[0] == 'W') return S_OK;
 	bool isnew = false;
-	if (Is_Local_Host()) return S_OK;
+	if (Is_Channel_Owner()) return S_OK;
 	if (Is_Internal_Session()) {
 		WideWstring nickname = FUN_007B7ED0(g_NickName);
 		NodeNameType * local = FUN_005E8BF0(nickname.get());
@@ -14533,8 +14505,10 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 					sprintf(name, "%s %d", g_Lobbies[remainder], division + 1);
 			}
 		} else {
-			if (DAT_00B73ACC.length() > 0)
-				DAT_00B76608.remove(DAT_00B73ACC);
+			if (DAT_00B73ACC.length() > 0) {
+				Channel old;
+				DAT_00B76608.remove(DAT_00B73ACC, old);
+			}
 
 			if (result == 0x40131) {
 				status = (WolEntryState)3;
@@ -15049,12 +15023,6 @@ long __stdcall FUN_007AB670(void * sink, long result, Channel * channel, User * 
 	return 0;
 }
 
-static inline void Forget_Locale(Wstring & name)
-{
-	int old;
-	g_UserLocales.remove(name, old);
-}
-
 // FUNCTION: GAMEMD 0x007AB8E0
 long __stdcall FUN_007AB8E0(void * sink, long result, User * users)
 {
@@ -15068,7 +15036,7 @@ long __stdcall FUN_007AB8E0(void * sink, long result, User * users)
 		Wstring name;
 		name.set((char *)user->name);
 		name.toLower();
-		Forget_Locale(name);
+		g_UserLocales.remove(name);
 		int locale = user->locale;
 		g_UserLocales.add(name, locale);
 		if (stricmp((char *)users->name, g_NickName.get()) == 0) {
@@ -15095,11 +15063,6 @@ long __stdcall FUN_007AB8E0(void * sink, long result, User * users)
 }
 
 
-static inline void Uncache_Locale(Wstring & name)
-{
-	g_UserLocales.remove(name);
-}
-
 // FUNCTION: GAMEMD 0x007ABAF0
 long __stdcall FUN_007ABAF0(void * sink, long result, int newlocale)
 {
@@ -15109,15 +15072,10 @@ long __stdcall FUN_007ABAF0(void * sink, long result, int newlocale)
 	name.set(handle);
 	name.toLower();
 	if (g_UserLocales.contains(name)) {
-		Uncache_Locale(name);
+		g_UserLocales.remove(name);
 	}
 	g_UserLocales.add(name, newlocale);
 	return 0;
-}
-
-static inline void Forget_Team(Wstring & name)
-{
-	g_WDTTeams.remove(name);
 }
 
 // FUNCTION: GAMEMD 0x007ABD40
@@ -15129,7 +15087,7 @@ long __stdcall FUN_007ABD40(void * sink, long result, User * users)
 		while (user != NULL) {
 			name.set((char *)user->name);
 			if (g_WDTTeams.contains(name)) {
-				Forget_Team(name);
+				g_WDTTeams.remove(name);
 			}
 			int team = user->team;
 			g_WDTTeams.add(name, team);
@@ -15153,7 +15111,7 @@ long __stdcall FUN_007ABFA0(void * sink, long result, int newteam)
 		name.set(handle);
 		name.toLower();
 		if (g_WDTTeams.contains(name)) {
-			Forget_Team(name);
+			g_WDTTeams.remove(name);
 		}
 		g_WDTTeams.add(name, newteam);
 		return 0;

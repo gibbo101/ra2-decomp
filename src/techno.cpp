@@ -9072,11 +9072,6 @@ int TechnoClass::GetAirstrikeTintIntensity(int brightness) const
 	return level;
 }
 
-static inline int Timer_Left(CDTimerClass<FrameTimerClass> const & timer)
-{
-	return timer();
-}
-
 // FUNCTION: GAMEMD 0x0070E5A0
 void TechnoClass::FUN_0070E5A0(void)
 {
@@ -9112,7 +9107,7 @@ void TechnoClass::FUN_0070E5A0(void)
 		break;
 	case 5:
 		if (IronTintTimer.Value() == 0) {
-			if (Timer_Left(IronCurtainTimer) < 54) {
+			if (IronCurtainTimer() < 54) {
 				IronTintStage = 6;
 			} else {
 				IronTintStage = 4;
@@ -9121,7 +9116,7 @@ void TechnoClass::FUN_0070E5A0(void)
 		}
 		break;
 	case 6:
-		if (Timer_Left(IronCurtainTimer) <= 30) {
+		if (IronCurtainTimer() <= 30) {
 			IronTintStage = 7;
 			IronTintTimer = 6;
 		}
@@ -9187,7 +9182,7 @@ void TechnoClass::FUN_0070E920(void)
 		break;
 	case 5:
 		if (AirstrikeTintTimer.Value() == 0) {
-			if (Timer_Left(AirstrikeTimer) < 158) {
+			if (AirstrikeTimer() < 158) {
 				AirstrikeTintStage = 6;
 			} else {
 				AirstrikeTintStage = 4;
@@ -9196,7 +9191,7 @@ void TechnoClass::FUN_0070E920(void)
 		}
 		break;
 	case 6:
-		if (Timer_Left(AirstrikeTimer) <= 30) {
+		if (AirstrikeTimer() <= 30) {
 			AirstrikeTintStage = 7;
 			AirstrikeTintTimer = 6;
 		}

@@ -19,15 +19,8 @@ Verdicts:
 | 0x00743270 | UnitClass::Read_INI | src/unit.cpp | dead `double fs` used as a conversion vehicle | FORCING, 99.4% as `(double)strength * ...`, 77.3% as `strength * ...` |
 | 0x005F7090 | ObjectTypeClass::ObjectTypeClass | src/objtype.cpp | forwarder `_Add_Type` (evidence: none) | FORCING 98.7% (647/647) |
 | 0x0073CEC0 | UnitClass::Draw_It | src/unit.cpp | forwarder `Coord_Pixel` (evidence: moderate) | FORCING 93.3% (1417/1417) |
-| 0x0079CBA0 | FUN_0079CBA0 | src/wonline.cpp | forwarder `Remove_Channel` (evidence: none) | FORCING 44.3% (691/707) |
-| 0x007ABAF0 | FUN_007ABAF0 | src/wonline.cpp | forwarder `Uncache_Locale` (evidence: none) | FORCING 61.8% (604/586) |
-| 0x007A3B30 | CNetUtilEventSink::OnHighscore | src/wonline.cpp | forwarder `Remove_Highscore` (evidence: none) | SIDE-EFFECT (0x007AED20 not emitted) |
-| 0x0070E5A0, 0x0070E920 | TechnoClass::FUN_0070E5A0, FUN_0070E920 | src/techno.cpp | forwarder `Timer_Left` (evidence: none) | FORCING 57.7%, 59.4% |
 | 0x0063BE60, 0x0063B550 | Draw_Filled_Unit_Waypoints, FUN_0063B550 | src/planmgr.cpp | forwarder `Planned_Waypoint_Frame` (evidence: none) | FORCING 57.2%, 60.6% |
 | 0x00778710, 0x00778A20 | FUN_00778710, FUN_00778A20 | src/wolpersonainformation.cpp | forwarder `WOL_Int` (evidence: none) | FORCING 66.1%, 69.3% |
-| 0x007A3100 | CNetUtilEventSink::OnLadderList | src/wonline.cpp | forwarder `Remove_Ladder` (evidence: none) | FORCING 35.5% (3081/2600) |
-| 0x007A7EA0 | Start_Game_Now, Negotiate_Scenario_Transfer, Poke_The_Host, FUN_007A7EA0 | src/wonline.cpp | forwarder `Is_Local_Host` (evidence: none) | FORCING 56.3/50.8/47.5/45.2% |
-| 0x007ABD40, 0x007ABFA0 | FUN_007ABD40, FUN_007ABFA0 | src/wonline.cpp | forwarder `Forget_Team` (evidence: none) | FORCING 35.8%, 40.2% |
 | 0x005B4EE0 | ModemGuest::InitDialog | src/modemgst.cpp | forwarder `Send_Control_Message` (evidence: none) | FORCING 63.6% (2038/2058) |
 | 0x00480630 | CellClass::Wall_Update | src/cell.cpp | single-use helper `Wall_Frame` (evidence: none) | FORCING 97.7% (1015/1015) |
 | 0x004A9070 | DisplayClass::Passes_Shroud_Check | src/display.cpp | single-use helper `Foundation_Cell_Center` (evidence: none) | FORCING 73.0% (313/312) |
@@ -74,12 +67,10 @@ Verdicts:
 | 0x007864C0 | FUN_007864C0 (+ OnChannelJoin) | src/wonline.cpp | single-use helper `Apply_Locale` (evidence: none) | FORCING 89.5% |
 | 0x00796960 | Poke_The_Host | src/wonline.cpp | single-use helper `Current_Channel_Type` (evidence: none) | FORCING 47.5% (451/441) |
 | 0x0079DB50 | FUN_0079DB50 | src/wonline.cpp | single-use helper `Show_Name` (evidence: none) | FORCING 76.3% (1160/1162) |
-| 0x007AB8E0 | FUN_007AB8E0 | src/wonline.cpp | single-use helper `Forget_Locale` (evidence: none) | FORCING 32.7% (765/527) |
 | 0x00787010 | Login_WOL | src/wonline.cpp | single-use helper `Clear_Channel_Lists` (evidence: none) | FORCING 45.8% (1924/1882) |
 | 0x00533FD0 | Allocate_Surfaces | src/init.cpp | wrapper used several times in one function `System_Memory_Flag` (evidence: none) | FORCING 57.8% (1133/1137) |
 | 0x0078F200 | FUN_0078F200 | src/wonline.cpp | wrapper used several times in one function `Wide_Squad_Name` (evidence: none) | FORCING 61.6% (968/959) |
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
-| 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 63, SIDE-EFFECT 3.
+FORCING 55, SIDE-EFFECT 2.

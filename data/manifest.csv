@@ -4180,7 +4180,7 @@ address,size,symbol,source,sha256
 0x004B4D00,65,??_GDriveLocomotionClass@@UAEPAXI@Z,src/drive.cpp,d97e158bac8880d3602f4d9934b9a94396707a4e4e66bcb099edd3aa86a31501
 0x004B4D50,13,?_Release@?$_com_ptr_t@V?$_com_IIID@UIPersist@@$1?_GUID_0000010c_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEXXZ,src/drive.cpp,75d77bd0a3a4afb5d4a2bf6084d52171f3e5b72dcc4a78108c73cb70fde0c354
 0x004B4D60,13,?_Release@?$_com_ptr_t@V?$_com_IIID@UIPersistStream@@$1?_GUID_00000109_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEXXZ,src/drive.cpp,75d77bd0a3a4afb5d4a2bf6084d52171f3e5b72dcc4a78108c73cb70fde0c354
-0x004B4D70,28,??R?$CDTimerClass@VFrameTimerClass@@@@QBEHXZ,src/drive.cpp,0d6bbab6d46c5d2e42a121ca5affaf202300d59984e21c1237a33c18c1f9b6e9
+0x004B4D70,28,?Value@?$CDTimerClass@VFrameTimerClass@@@@QBEHXZ,src/drive.cpp,0d6bbab6d46c5d2e42a121ca5affaf202300d59984e21c1237a33c18c1f9b6e9
 0x004B4D90,10,?QueryInterface@DriveLocomotionClass@@W3AGJABU_GUID@@PAPAX@Z,src/drive.cpp,cc651489ae8678240008eb373ff4d7349d29eef4382f4f51f78824e46831d7e6
 0x004B4DA0,10,?AddRef@DriveLocomotionClass@@W3AGKXZ,src/drive.cpp,56213c1214a69a8ef6b065a01cf9303894bd9fe3da954ca92b6101136b52607a
 0x004B4DB0,10,?Release@DriveLocomotionClass@@W3AGKXZ,src/drive.cpp,56213c1214a69a8ef6b065a01cf9303894bd9fe3da954ca92b6101136b52607a
