@@ -25,7 +25,7 @@ Verdicts:
 | 0x00480630 | CellClass::Wall_Update | src/cell.cpp | single-use helper `Wall_Frame` (evidence: none) | FORCING 97.7% (1015/1015) |
 | 0x004A9070 | DisplayClass::Passes_Shroud_Check | src/display.cpp | single-use helper `Foundation_Cell_Center` (evidence: none) | FORCING 73.0% (313/312) |
 | 0x004D5690 | FootClass::Approach_Target | src/foot.cpp | single-use helper `Flat_Distance` (evidence: none) | FORCING 94.8% (5125/5126) |
-| 0x005098F0 | HouseClass::AI_Super_Weapons | src/house.cpp | single-use helper `Fire_At_Preferred_Target` (evidence: none) | FORCING 65.8% (552/552) |
+| 0x005098F0 | HouseClass::AI_Super_Weapons | src/house.cpp | single-use helper `Fire_At_Preferred_Target` (evidence: its body is AI_Multi_Missile 0x00509B20 and AI_Chem_Missile 0x00509C10, out of line; the exe inlines AI_Multi_Missile(super)) | FORCING 65.8% (552/552) |
 | 0x0051D0D0 | InfantryClass::Scatter | src/infantry.cpp | single-use helper `Cell_Fraction` (evidence: none) | FORCING 82.8% (1562/1568) |
 | 0x005236A0 | InfantryTypeClass::InfantryTypeClass | src/infatype.cpp | single-use helper `Init_Controls` (evidence: none) | FORCING 72.0% (769/729) |
 | 0x0055DEE0 | Keyboard_Process | src/mainloop.cpp | single-use helper `Hotkey_Command` (evidence: none) | FORCING 66.2% (602/636) |
