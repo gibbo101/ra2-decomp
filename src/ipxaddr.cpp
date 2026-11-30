@@ -386,16 +386,7 @@ top:
 	if (DAT_00AA0444 == 2) {
 		while (PeekMessageA(msg, 0, 0, 0, 1)) {
 			if (msg->message == WM_KEYDOWN && msg->wParam == VK_ESCAPE) {
-				if (DAT_00AA0448) {
-					EnterCriticalSection(&DAT_00AA0418);
-					StreamerThreadFlush();
-					DAT_00AA0444 = 0;
-					if (DAT_00AA0468) {
-						fclose(DAT_00AA0468);
-						DAT_00AA0468 = 0;
-					}
-					LeaveCriticalSection(&DAT_00AA0418);
-				}
+				FUN_0053E5F0();
 				goto top;
 			}
 			if (msg->message == WM_PAINT) DispatchMessageA(msg);

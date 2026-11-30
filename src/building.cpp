@@ -1503,15 +1503,7 @@ void BuildingClass::AI(void)
 	if (!IsBeingWarpedOut() && !IsWarpingIn()) {
 		if (CashProductionTimer == 1) {
 			CashProductionTimer = 0;
-			CashProductionTimer = Class->ProduceCashDelay;
-			if (!House->Class->IsMultiplayPassive && IsPowerOnline()) {
-				int amount = Class->ProduceCashAmount;
-				if (amount > 0) {
-					House->Refund_Money(amount);
-				} else {
-					House->Spend_Money(-amount);
-				}
-			}
+			FUN_00458750();
 		}
 
 		if (Airstrike != NULL && Airstrike->Target == this) {
@@ -1598,17 +1590,7 @@ void BuildingClass::AI(void)
 		FUN_004503F0();
 
 		if (Class->Overpowerable) {
-			for (int i = Overpowerers.Count() - 1; i >= 0; i--) {
-				if (Overpowerers[i]->TarCom != this) {
-					Overpowerers.Delete_Index(i);
-				}
-			}
-			int count = Overpowerers.Count();
-			if (count >= 3 || (House->Power_Fraction() == 1.0 && IsOn && count >= 1)) {
-				IsOverpowered = true;
-			} else {
-				IsOverpowered = false;
-			}
+			FUN_00450590();
 		}
 
 		if (Class->CanBeOccupied) {
@@ -6920,13 +6902,7 @@ void BuildingClass::DisableStuff(void)
 	if (LightSource != NULL) {
 		LightSource->Disable();
 	}
-	if (Class->IsCloakGenerator) {
-		CloakGeneratorState = -1;
-		if (CurrentCloakRadius == 0) {
-			CurrentCloakRadius = Class->CloakRadiusInCells;
-		}
-		IsToDisplay = true;
-	}
+	Disable_Cloak_Generator();
 	if (Class->GapGenerator && GeneratingGap) {
 		DestroyGap();
 	}
@@ -7824,12 +7800,7 @@ void BuildingClass::FUN_004549B0(void)
 		}
 
 		if (Class->PoweredSpecial) {
-			End_Anim(BANIM_LOW_POWER);
-			for (int i = 0; i < BANIM_COUNT; i++) {
-				if (Class->AnimData[i].PoweredSpecial) {
-					Replay_Anim(this, (BAnimType)i, HealthRatio <= Rule->ConditionYellow);
-				}
-			}
+			FUN_00454730();
 		}
 	} else {
 		if (Class->PowersUnit != NULL && RegisteredAsPoweredUnitSource) {
@@ -7868,12 +7839,7 @@ void BuildingClass::FUN_004549B0(void)
 		if (Class->PoweredSpecial) {
 			HouseClass * house = House;
 			if ((int)house->PowerBlackoutTimer != 0 || house->IsBeingDrained) {
-				Replay_Anim(this, BANIM_LOW_POWER, HealthRatio <= Rule->ConditionYellow);
-				for (int i = 0; i < BANIM_COUNT; i++) {
-					if (Class->AnimData[i].PoweredSpecial) {
-						End_Anim((BAnimType)i);
-					}
-				}
+				FUN_00454930();
 			}
 		}
 	}

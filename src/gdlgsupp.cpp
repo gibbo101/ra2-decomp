@@ -64,6 +64,7 @@ extern char *DAT_00844B20;
 
 void __fastcall FUN_00603D30(HWND dialog, Surface * surface);
 int __fastcall FUN_004E37D0(int side);
+void __fastcall FUN_004E3F70(HWND dialog, int combo, int wanted);
 
 // FUNCTION: GAMEMD 0x004E3320
 int __fastcall FUN_004E3320(int side)
@@ -297,20 +298,7 @@ void __fastcall FUN_004E3CE0(HWND dialog, int side)
 	} else if (Session.Side2 == -3) {
 		wanted = Session.Side2;
 	}
-	int combo = FUN_004E37D0(side);
-	HWND item = GetDlgItem(dialog, combo);
-	bool was_hidden = !ShowWindow(item, SW_HIDE);
-	int count = SendDlgItemMessage(dialog, combo, CB_GETCOUNT, 0, 0);
-	for (int i = 0; i < count; i++) {
-		if (SendDlgItemMessage(dialog, combo, CB_GETITEMDATA, i, 0) == wanted) {
-			SendDlgItemMessage(dialog, combo, CB_SETCURSEL, i, 0);
-			break;
-		}
-	}
-	if (!was_hidden) {
-		ShowWindow(item, SW_SHOW);
-	}
-	FUN_004E3690(dialog, FUN_004E3830(combo));
+	FUN_004E3F70(dialog, FUN_004E37D0(side), wanted);
 }
 
 // FUNCTION: GAMEMD 0x004E3F70

@@ -3269,13 +3269,7 @@ deployed:
 			}
 		}
 		if (!Class->ImmuneToRadiation) {
-			if (!Locomotion->Is_Moving()) {
-				Do_Action((DoType)0x1b, false, false);
-				return(Class->DoControls[0x1b].Count);
-			}
-			Locomotion->Stop_Moving();
-			ShouldDeploy = true;
-			return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
+			return(FUN_00522550());
 		}
 	}
 	return(-1);

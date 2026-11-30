@@ -517,17 +517,9 @@ void __fastcall Hold_Scenario(int seconds)
 			Scen->ElapsedTimer.Stop();
 		}
 
-		bool locked = Scen->IsInputLocked;
-		DAT_00B054CC = locked;
-		if (!locked) {
-			Map.Abort_Drag_Select();
-			if (!Get_Mouse_State()) {
-				Hide_Mouse();
-			}
-			Scen->IsInputLocked = true;
-			UserInputLocked = true;
-			Keyboard->Clear();
-			DAT_00B07784 = 0;
+		DAT_00B054CC = Scen->IsInputLocked;
+		if (!DAT_00B054CC) {
+			Lock_Scenario_Input();
 		}
 	}
 	Scen->HoldCount++;
@@ -545,15 +537,7 @@ void Release_Scenario(void)
 	}
 
 	if (!DAT_00B054CC) {
-		if (Scen->IsInputLocked == true) {
-			while (Get_Mouse_State()) {
-				Show_Mouse();
-			}
-		}
-		Scen->IsInputLocked = false;
-		UserInputLocked = false;
-		Keyboard->Clear();
-		DAT_00B07784 = 0;
+		Unlock_Scenario_Input();
 	}
 
 	Scen->ElapsedTimer.Start();

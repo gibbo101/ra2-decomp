@@ -19,6 +19,7 @@ Verdicts:
 | 0x00743270 | UnitClass::Read_INI | src/unit.cpp | dead `double fs` used as a conversion vehicle | FORCING, 99.4% as `(double)strength * ...`, 77.3% as `strength * ...` |
 | 0x005F7090 | ObjectTypeClass::ObjectTypeClass | src/objtype.cpp | forwarder `_Add_Type` (evidence: none) | FORCING 98.7% (647/647) |
 | 0x0073CEC0 | UnitClass::Draw_It | src/unit.cpp | forwarder `Coord_Pixel` (evidence: moderate) | FORCING 93.3% (1417/1417) |
+| 0x00659E30, 0x00659CA0 | FUN_00659E30 (via FUN_00659CA0) | src/radbeam.cpp | FUN_006599C0's body written out instead of called (evidence: base RA2's twin writes Compute_Delta out in Setup_Swing too) | FORCING FUN_00659CA0 32.6% (538/388) with the call: FUN_00659E30 falls under the inline cap |
 | 0x00610CA0 | OwnerDraw::DefaultHandler | src/ownrdraw.cpp | forwarder `Remove_Entry` for the control-message dictionary, a copy of `Dictionary::remove(key)`, 3 calls (evidence: none) | FORCING 65.6% as `ctrlmessages.remove(key)`, TrackBarHandler 99.2% |
 | 0x00610570, 0x0060D540 | ODRemoveFromDict (via ComboDropWindowHandler) | src/ownrdraw.cpp | forwarders `Remove_Entry` for the window dictionaries, copies of `Dictionary::remove(key)` (evidence: none; TibSun's ODRemoveFromDict calls `.remove(window)`) | FORCING ComboDropWindowHandler 94.3% (7628/7636) as `.remove(window)`; DefaultHandler 99.9%, TrackBarHandler 99.2% by declaration weight |
 | 0x0063BE60, 0x0063B550 | Draw_Filled_Unit_Waypoints, FUN_0063B550 | src/planmgr.cpp | forwarder `Planned_Waypoint_Frame` (evidence: none) | FORCING 57.2%, 60.6% |
@@ -66,4 +67,4 @@ Verdicts:
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 
-FORCING 48, SIDE-EFFECT 2.
+FORCING 49, SIDE-EFFECT 2.

@@ -77,13 +77,7 @@ SlaveManagerClass::SlaveManagerClass(TechnoClass * owner, InfantryTypeClass * ty
 	ReloadRate = reload;
 	for (int index = 0; index < SlaveCount; index++) {
 		SlaveControl * node = new SlaveControl;
-		node->Slave = (InfantryClass *)SlaveType->Create_One_Of(Owner->Owner_HouseClass());
-		if (node->Slave != NULL) {
-			node->Slave->Limbo();
-			node->Slave->SlaveOwner = Owner;
-			node->State = 0;
-			node->RespawnTimer = CDTimerClass<FrameTimerClass>(0);
-		}
+		CreateSlave(node);
 		SlaveNodes.Add(node);
 	}
 	RespawnTimer = CDTimerClass<FrameTimerClass>(10);
@@ -488,13 +482,7 @@ void SlaveManagerClass::LostSlave(InfantryClass * slave)
 {
 	for (int index = SlaveNodes.Count() - 1; index >= 0; index--) {
 		if (SlaveNodes[index]->Slave == slave) {
-			SlaveControl * node = SlaveNodes[index];
-			if (node->Slave != NULL) {
-				node->Slave->SlaveOwner = NULL;
-			}
-			node->Slave = NULL;
-			node->State = 6;
-			node->RespawnTimer = CDTimerClass<FrameTimerClass>(RegenRate);
+			FUN_006B0A90(index);
 			return;
 		}
 	}
@@ -569,14 +557,7 @@ void SlaveManagerClass::AllGuard(void)
 {
 	State = 0;
 	LastScanFrame = Unsorted::CurrentFrame;
-	for (int index = SlaveNodes.Count() - 1; index >= 0; index--) {
-		SlaveControl * node = SlaveNodes[index];
-		int state = node->State;
-		InfantryClass * slave = node->Slave;
-		if (state != 6 && slave != NULL) {
-			slave->Guard();
-		}
-	}
+	FUN_006B0490();
 }
 
 // FUNCTION: GAMEMD 0x006B0CC0
@@ -585,14 +566,7 @@ void SlaveManagerClass::FUN_006B0CC0(void)
 	if (State == 0) {
 		State = 1;
 		LastScanFrame = 0x7FFFFFFF;
-		for (int index = SlaveNodes.Count() - 1; index >= 0; index--) {
-			SlaveControl * node = SlaveNodes[index];
-			int state = node->State;
-			InfantryClass * slave = node->Slave;
-			if (state != 6 && slave != NULL) {
-				slave->Guard();
-			}
-		}
+		FUN_006B0490();
 	}
 }
 
@@ -602,14 +576,7 @@ void SlaveManagerClass::FUN_006B0D10(void)
 	if (State == 0) {
 		State = 4;
 		LastScanFrame = 0x7FFFFFFF;
-		for (int index = SlaveNodes.Count() - 1; index >= 0; index--) {
-			SlaveControl * node = SlaveNodes[index];
-			int state = node->State;
-			InfantryClass * slave = node->Slave;
-			if (state != 6 && slave != NULL) {
-				slave->Guard();
-			}
-		}
+		FUN_006B0490();
 	}
 }
 
@@ -619,14 +586,7 @@ void SlaveManagerClass::Deploy2(void)
 	if (State == 0) {
 		State = 4;
 		LastScanFrame = 0x7FFFFFFF;
-		for (int index = SlaveNodes.Count() - 1; index >= 0; index--) {
-			SlaveControl * node = SlaveNodes[index];
-			int state = node->State;
-			InfantryClass * slave = node->Slave;
-			if (state != 6 && slave != NULL) {
-				slave->Guard();
-			}
-		}
+		FUN_006B0490();
 	}
 }
 

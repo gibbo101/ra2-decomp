@@ -63,6 +63,7 @@ extern HWND DAT_00ABF240;
 extern HGDIOBJ DAT_00ABF244;
 extern TEXTMETRIC DAT_00ABF1C8;
 extern void FUN_005BC530(void);
+extern void FUN_005BC3C0(void);
 extern void __fastcall FUN_0053E420(HWND);
 extern void __fastcall FUN_0053E3C0(HWND);
 extern int DAT_00ABF128;
@@ -123,14 +124,7 @@ void FUN_005BC370(void)
 		DAT_00ABF239 = true;
 		return;
 	}
-	if (DAT_00ABF238) {
-		if (DAT_00ABF240 == NULL) {
-			FUN_005BC530();
-		}
-		DAT_00ABF23A = true;
-		ShowWindow(DAT_00ABF240, SW_SHOWNORMAL);
-		SetFocus(DAT_00ABF234);
-	}
+	FUN_005BC3C0();
 }
 
 // FUNCTION: GAMEMD 0x005BC3C0

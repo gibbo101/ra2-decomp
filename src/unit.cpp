@@ -175,25 +175,7 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 		House->Tracking_Add(this);
 	}
 
-	TechnoClass::Init();
-
-	if (Class != NULL) {
-		if (House != NULL) {
-			TypeList<UnitTypeClass const *> & list = House->Class->VeteranUnits;
-			for (int i = 0; i < list.Count(); i++) {
-				if (list[i] == Class) {
-					Veterancy.Set_Veteran(true);
-					break;
-				}
-			}
-		}
-		if (House != NULL && House->WarFactoryInfiltrated && !Class->Naval && Class->IsTrainable) {
-			Veterancy.Set_Veteran(true);
-		}
-		if (Class->Gunner) {
-			FUN_0070DC70(0);
-		}
-	}
+	Init();
 
 	TargetTracker.Add_Index(Fetch_ID(), this);
 }
@@ -5361,7 +5343,7 @@ bool UnitClass::IsDisguisedAs(HouseClass * house) const
 }
 
 // FUNCTION: GAMEMD 0x00746810
-void UnitClass::Init(void)
+inline void UnitClass::Init(void)
 {
 	TechnoClass::Init();
 	if (Class != NULL) {

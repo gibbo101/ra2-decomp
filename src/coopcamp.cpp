@@ -171,16 +171,7 @@ CoopCampaignClass * CoopCampaignClass::FUN_0049B610(void)
 // FUNCTION: GAMEMD 0x0049B660
 CoopCampaignClass * CoopCampaignClass::FUN_0049B660(wchar_t const * name, wchar_t const * map)
 {
-	if (name) {
-		strcpy(Name, FUN_007350C0(name));
-	} else {
-		Name[0] = 0;
-	}
-	if (map) {
-		strcpy(Map, FUN_007350C0(map));
-	} else {
-		Map[0] = 0;
-	}
+	FUN_0049B760(name, map);
 	House1 = -2;
 	House2 = -2;
 	Color1 = -2;

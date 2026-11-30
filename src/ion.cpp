@@ -86,6 +86,7 @@ extern int DAT_00A9FA98;
 extern int DAT_00A9FAB0;
 void __fastcall FUN_0053AD00(int, int, int, bool);
 void __fastcall FUN_0053C280(void);
+void __fastcall FUN_0053AC50(void);
 void __fastcall FUN_0053AF40(void);
 void __fastcall FUN_0053B560(void);
 void __fastcall FUN_0053A300(Coord);
@@ -503,11 +504,7 @@ void IonStormClass::AI(void)
 	int i;
 	if (NukeFlash::Status == 1) {
 		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < Unsorted::CurrentFrame) {
-			NukeFlash::Status = 2;
-			NukeFlash::Duration = 15;
-			NukeFlash::StartTime = Unsorted::CurrentFrame;
-			FUN_0053C280();
-			Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+			FUN_0053AC50();
 		}
 	} else if (NukeFlash::Status == 2) {
 		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < Unsorted::CurrentFrame) {
@@ -830,6 +827,7 @@ void Release_Scenario(void);
 void __fastcall FUN_007518C0(bool enabled);
 void __fastcall Remove_Speech_Hold(void);
 void __fastcall FUN_0053BBA0(bool forward);
+void FUN_0053BAF0(void);
 
 void Audio_Stop_Events(void);
 void __fastcall FUN_007529A0(bool);
@@ -840,14 +838,7 @@ void Add_Speech_Hold(void);
 void __fastcall FUN_0053B460(int duration)
 {
 	if (duration > 0) {
-		if (DAT_00A9FA9C_Surface != NULL) {
-			delete DAT_00A9FA9C_Surface;
-			DAT_00A9FA9C_Surface = NULL;
-		}
-		DAT_00A9FA9C_Surface = new DSurface(DSurface::Composite->Get_Width(), DSurface::Composite->Get_Height(), true, false);
-		DAT_00A9FA9C_Surface->Blit_From(*DSurface::Composite, false, true);
-		DAT_00A9FAA0 = 0;
-		DAT_00A9FAA4 = 0;
+		FUN_0053BAF0();
 		DAT_00A9FA98 = duration;
 		DAT_00A9FAA8 = duration;
 		DAT_00A9FAB0 = 1;
