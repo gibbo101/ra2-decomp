@@ -209,13 +209,8 @@ int FUN_0058B810(void)
 	return DAT_00ABECD0;
 }
 
-static inline Point2D Start_Point(int index)
-{
-	if (index >= 0 && index < DAT_00ABED0C) {
-		return DAT_00ABE328[index];
-	}
-	return Point2D(0, 0);
-}
+Point2D FUN_0058BB00(int index);
+void FUN_0058BB30(void);
 
 // FUNCTION: GAMEMD 0x0058B820
 void FUN_0058B820(void)
@@ -261,17 +256,7 @@ void FUN_0058B820(void)
 	DAT_00ABEC90 = maxx - minx;
 	DAT_00ABECD0 = maxy - miny;
 
-	if (Scen != NULL) {
-		Scen->NumberStartingPoints = DAT_00ABED0C;
-		for (int j = 0; j < Scen->NumberStartingPoints; j++) {
-			Scen->StartingPoints[j] = Start_Point(j);
-			Scen->HouseHomeCells[j] = DAT_00ABE304[j];
-		}
-		Scen->StartX = DAT_00ABDFD4;
-		Scen->StartY = DAT_00ABDFD0;
-		Scen->Width = DAT_00ABEC90;
-		Scen->Height = DAT_00ABECD0;
-	}
+	FUN_0058BB30();
 }
 
 // FUNCTION: GAMEMD 0x0058BB00
@@ -289,7 +274,7 @@ void FUN_0058BB30(void)
 	if (Scen != NULL) {
 		Scen->NumberStartingPoints = DAT_00ABED0C;
 		for (int j = 0; j < Scen->NumberStartingPoints; j++) {
-			Scen->StartingPoints[j] = Start_Point(j);
+			Scen->StartingPoints[j] = FUN_0058BB00(j);
 			Scen->HouseHomeCells[j] = DAT_00ABE304[j];
 		}
 		Scen->StartX = DAT_00ABDFD4;
