@@ -173,10 +173,10 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
             break
         extra |= new
     if hybrid:
-        placement = [[".text", va, size, origin, name] for va, size, origin, name in result["text_pieces"]]
+        placement = [[".text", va, size, origin, name, "code"] for va, size, origin, name in result["text_pieces"]]
         for p in result.get("_data_pieces", ()):
             section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
-            placement.append([section, p["va"], p["size"], "project", p["names"][0]])
+            placement.append([section, p["va"], p["size"], "project", p["names"][0], p["kind"]])
         (out / "placement.json").write_text(json.dumps({"pieces": placement}) + "\n")
     if linked_diff:
         (out / "data_linked_diff.json").write_text(json.dumps(linked_diff, indent=1) + "\n")

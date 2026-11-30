@@ -39,6 +39,9 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
   recorded in `data/names.csv`.
 - Everything written goes under `build/exelink/` and contains bytes of the original: never
   commit it. `link.py` refuses an `--out` outside it.
+- `export_map.py OUT.csv` writes a symbol map after a source-data link: address, decorated
+  name, size and kind for every matched or reconstructed function and every data piece placed
+  at its original address. It holds no bytes of the original, so it can be shared.
 
 ## How it keeps the image honest
 
@@ -116,6 +119,7 @@ meanwhile:
 | `datasource.py`, `rttimap.py` | source data: which data pieces equal the original's, and RTTI names |
 | `taillink.py`, `tail_layout.py`, `crt_ident.py` | find and order the library tail |
 | `mapcheck.py`, `compare_image.py` | the address check and the section comparison |
+| `export_map.py` | the shareable symbol map (address, name, size, kind) |
 | `coffgen.py`, `comdatize.py`, `implib.py`, `binkw32.def`, `link_diag.py`, `coff_equivalence.py`, `verify_vtable.py`, `verify_relocations.py` | COFF reading and writing, the Bink import library, LINK plumbing |
 
 The `test_*.py` files run with the rest of `tools/` (`python -m unittest discover -s tools`).
