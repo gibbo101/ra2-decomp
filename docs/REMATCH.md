@@ -35,14 +35,11 @@ Verdicts:
 | 0x005098F0 | HouseClass::AI_Super_Weapons | src/house.cpp | single-use helper `Fire_At_Preferred_Target` (evidence: none) | FORCING 65.8% (552/552) |
 | 0x0051D0D0 | InfantryClass::Scatter | src/infantry.cpp | single-use helper `Cell_Fraction` (evidence: none) | FORCING 82.8% (1562/1568) |
 | 0x005236A0 | InfantryTypeClass::InfantryTypeClass | src/infatype.cpp | single-use helper `Init_Controls` (evidence: none) | FORCING 72.0% (769/729) |
-| 0x0054F790 | WWKeyboardClass::Message_Handler | src/keyboard.cpp | single-use helper `Is_Chat_Editing` (evidence: none) | FORCING 67.4% (1040/1012) |
 | 0x0055DEE0 | Keyboard_Process | src/mainloop.cpp | single-use helper `Hotkey_Command` (evidence: none) | FORCING 66.2% (602/636) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Reset_Cell_Data` (evidence: none) | FORCING 81.7% (763/725) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Delete_Regions` (evidence: none) | FORCING 81.7% (763/725) |
 | 0x00596300 | Map_Seed_Dialog_Proc | src/mapgen.cpp | single-use helper `Clear_Start_Bounds` (evidence: none) | FORCING 99.6% (2404/2404) |
 | 0x00598960 | MapGeneratorClass::Generate_Random_Map | src/mapgen.cpp | single-use helper `Initialize_Map_Progress` (evidence: none) | FORCING 94.2% (3042/3018) |
-| 0x005B82F0 | ModemHost::InitDialog | src/modemhst.cpp | single-use helper `Wide_SetText` (evidence: none) | FORCING 99.7% (2538/2538) |
-| 0x005B82F0 | ModemHost::InitDialog | src/modemhst.cpp | single-use helper `Wide_AddString` (evidence: none) | FORCING 70.7% (2541/2538) |
 | 0x005D5B60 | MultiplayerGameMode::MultiplayerGameMode | src/multiplayer.cpp | single-use helper `Must_Ally_Without_Allies` (evidence: none) | FORCING 59.6% (458/448) |
 | 0x005D5B60 | MultiplayerGameMode::MultiplayerGameMode | src/multiplayer.cpp | single-use helper `Has_Section` (evidence: none) | FORCING 58.5% (453/448) |
 | 0x005EC3A0 | FUN_005EC3A0 | src/netshare.cpp | single-use helper `Format_Slot` (evidence: none) | FORCING 94.1% (1246/1247) |
@@ -65,7 +62,6 @@ Verdicts:
 | 0x0075CEC0 | WarheadTypeClass::WarheadTypeClass | src/warhead.cpp | single-use helper `Make_ID` (evidence: none) | FORCING 59.3% (774/752) |
 | 0x0076B180 | WDTState::Create_Territories | src/wdtnet.cpp | single-use helper `Make_Territory0` (evidence: none) | FORCING 85.8% (1357/1338) |
 | 0x00732280 | FUN_00732280 | src/uicmnds.cpp | single-use helper `Has_Unselected_Combatants` (evidence: none) | FORCING 44.8% (784/766) |
-| 0x007586F0 | Precalculate_Normal_Lookup | src/voxlib.cpp | single-use helper `Specular_Term` (evidence: none) | FORCING 98.3% (391/391) |
 | 0x00646480 | Axis_To_Quat (+ Trackball) | src/quat.cpp | single-use helper `Quat_Normalize` (evidence: moderate (site)) | FORCING 36.4% (252/266) |
 | 0x0042ACF0 | AStarClass::Apply_Path_Collision_Avoidance | src/astar.cpp | single-use helper `Forward_Cell` (evidence: moderate (site)) | FORCING 78.1% (895/899) |
 | 0x00434CD0 | BitText::DrawText | src/bittext.cpp | single-use helper `Char_Bitmap` (evidence: none) | FORCING 77.8% (1692/1644) |
@@ -86,4 +82,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 67, SIDE-EFFECT 3.
+FORCING 63, SIDE-EFFECT 3.

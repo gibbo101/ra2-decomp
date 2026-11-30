@@ -289,15 +289,10 @@ BOOL CALLBACK Modem_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 	return(0);
 }
 
-inline void Wide_SetText(HWND dialog, int id, wchar_t const * text)
+static inline LRESULT _Send_Dlg_Item_Message(HWND dialog, int id, UINT msg, WPARAM wparam, LPARAM lparam)
 {
-	HWND item = GetDlgItem(dialog, id);
-	SendMessage(item, 0x4b2, 0, (LPARAM)text);
-}
-
-inline int Wide_AddString(HWND handle, wchar_t const * text)
-{
-	return(SendMessage(handle, 0x4c2, 0, (LPARAM)text));
+	HWND handle = GetDlgItem(dialog, id);
+	return SendMessage(handle, msg, wparam, lparam);
 }
 
 // FUNCTION: GAMEMD 0x005B82F0
@@ -356,9 +351,9 @@ void ModemHost::InitDialog(void)
 	if (handle) {
 		ComboBox_ResetContent(handle);
 		for (int i = 0; i < HouseTypes.Count(); i++) {
-			HouseTypeClass * house = HouseTypes[i];
-			if (house->IsMultiplay) {
-				int index = Wide_AddString(handle, house->UIName);
+			if (HouseTypes[i]->IsMultiplay) {
+				LPARAM name = (LPARAM)HouseTypes[i]->UIName;
+				int index = SendMessage(handle, 0x4c2, 0, name);
 				ComboBox_SetItemData(handle, index, i);
 			}
 		}
@@ -480,7 +475,7 @@ void ModemHost::InitDialog(void)
 
 	Set_Scenario_Info_From_Index(0);
 	Session.Options.ScenarioIndex = 0;
-	Wide_SetText(_Dialog, IDC_SCENARIONAME, Session.Options.ScenarioDescription);
+	_Send_Dlg_Item_Message(_Dialog, IDC_SCENARIONAME, 0x4b2, 0, (LPARAM)Session.Options.ScenarioDescription);
 
 	Session.NetOpen = 1;
 
@@ -913,12 +908,6 @@ void ModemHost::SetCrapEngineers(void)
 		Session.Options.CrapEngineers = Button_GetCheck(handle) == TRUE;
 		Transmit = true;
 	}
-}
-
-static inline LRESULT _Send_Dlg_Item_Message(HWND dialog, int id, UINT msg, WPARAM wparam, LPARAM lparam)
-{
-	HWND handle = GetDlgItem(dialog, id);
-	return SendMessage(handle, msg, wparam, lparam);
 }
 
 // FUNCTION: GAMEMD 0x005B9A60

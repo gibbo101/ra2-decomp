@@ -333,11 +333,6 @@ void WWKeyboardClass::Clear(void)
 	Head = Tail;
 }
 
-static inline bool Is_Chat_Editing(void)
-{
-	return(Session.Messages.Is_Edit());
-}
-
 // FUNCTION: GAMEMD 0x0054F790
 int WWKeyboardClass::Message_Handler(HWND window, UINT message, UINT wParam, LONG lParam)
 {
@@ -383,13 +378,6 @@ int WWKeyboardClass::Message_Handler(HWND window, UINT message, UINT wParam, LON
 			processed = true;
 			break;
 
-		case WM_CHAR:
-			if (Is_Chat_Editing()) {
-				Put_Wheel_Message(wParam);
-			}
-			processed = true;
-			break;
-
 		case WM_MBUTTONDOWN:
 			Put_Mouse_Message(VK_MBUTTON, x, y);
 			processed = true;
@@ -403,6 +391,13 @@ int WWKeyboardClass::Message_Handler(HWND window, UINT message, UINT wParam, LON
 		case WM_MBUTTONDBLCLK:
 			Put_Mouse_Message(VK_MBUTTON, x, y);
 			Put_Mouse_Message(VK_MBUTTON, x, y, true);
+			processed = true;
+			break;
+
+		case WM_CHAR:
+			if (Session.Messages.Is_Edit()) {
+				Put_Wheel_Message(wParam);
+			}
 			processed = true;
 			break;
 
