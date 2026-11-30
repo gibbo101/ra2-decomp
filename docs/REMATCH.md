@@ -22,7 +22,6 @@ Verdicts:
 | 0x0063A230, 0x00638120 | FUN_0063A230 (via FUN_00638120) | src/planmgr.cpp | FUN_0063A210's body written out instead of called (evidence: the base-RA2 twin calls it: Planning_Refuse calls Planning_Message) | FORCING FUN_00638120 77.0% (1189/1181) with the call: Last_Node inlines, 1..8 units short; FUN_00637270 99.5% by declaration weight |
 | 0x006A6C30 | SidebarClass::Draw_It | src/sidebar.cpp | single-use helper `Max_Visible_Cameos`, a copy of Max_Visible 0x006AC3E0 (evidence: moderate, the m85 RA2 tree keeps a free inline for this term in one Draw_It) | FORCING 99.4% (1185/1185) calling Max_Visible: the two subtractions swap |
 | 0x007712C0, 0x007714B0 | YRVoices::Queue (both) | src/wdtvoice.cpp | `extern FUN_00770CE0` / `FUN_00770C10`, undefined second names for WDT_Make_Sound_Filename and WDT_Random_Pick_Sound_Filename, and helper `Pick_Extern`, keeping the calls out of line (evidence: none) | FORCING 65.8%, 69.5% with the real calls |
-| (several) | Generate_Urban_Buildings, Print_CRCs, RulesClass::General, WinMain, FUN_00781480, Pick_Lobby, CChatEventSink::OnChannelJoin | include/tab.h | declarations of Open_Thumb, Close_Thumb and Hide_Buttons, which no longer have definitions | SIDE-EFFECT: removing them flips these 7 functions by declaration weight |
 | 0x00659E30, 0x00659CA0 | FUN_00659E30 (via FUN_00659CA0) | src/radbeam.cpp | FUN_006599C0's body written out instead of called (evidence: base RA2's twin writes Compute_Delta out in Setup_Swing too) | FORCING FUN_00659CA0 32.6% (538/388) with the call: FUN_00659E30 falls under the inline cap |
 | 0x00610CA0 | OwnerDraw::DefaultHandler | src/ownrdraw.cpp | forwarder `Remove_Entry` for the control-message dictionary, a copy of `Dictionary::remove(key)`, 3 calls (evidence: none) | FORCING 65.6% as `ctrlmessages.remove(key)`, TrackBarHandler 99.2% |
 | 0x00610570, 0x0060D540 | ODRemoveFromDict (via ComboDropWindowHandler) | src/ownrdraw.cpp | forwarders `Remove_Entry` for the window dictionaries, copies of `Dictionary::remove(key)` (evidence: none; TibSun's ODRemoveFromDict calls `.remove(window)`) | FORCING ComboDropWindowHandler 94.3% (7628/7636) as `.remove(window)`; DefaultHandler 99.9%, TrackBarHandler 99.2% by declaration weight |
@@ -71,4 +70,4 @@ Verdicts:
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 
-FORCING 52, SIDE-EFFECT 3.
+FORCING 52, SIDE-EFFECT 2.

@@ -3695,14 +3695,6 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 	return 1;
 }
 
-static inline void Close_Page_Dialog(void)
-{
-	HWND window = WS_Find_Dialog(0x11E);
-	if (window) {
-		FUN_007757E0(window, 0);
-	}
-}
-
 namespace OwnerDraw {
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 }
@@ -3896,6 +3888,11 @@ void __fastcall Handle_User_Leave(User *user)
 	Draw_Player_List(0, false);
 }
 
+static inline void Reset_Wait_Event_At(int index)
+{
+	ResetEvent(g_WaitEventHandles[index]);
+}
+
 // FUNCTION: GAMEMD 0x00785EA0
 void Logout_WOnline(void)
 {
@@ -3905,7 +3902,7 @@ void Logout_WOnline(void)
 	}
 	if (g_pChat) {
 		for (int i = 0; i < 18; i++) {
-			ResetEvent(g_WaitEventHandles[i]);
+			Reset_Wait_Event_At(i);
 		}
 		WOL_Wait_Callback();
 		if (g_pChat->RequestLogout() == 0) {
@@ -3915,13 +3912,16 @@ void Logout_WOnline(void)
 				while ((index = WaitForMultipleObjects(18, g_WaitEventHandles, FALSE, 100)) == WAIT_TIMEOUT) {
 					WOL_Wait_Callback();
 				}
-				ResetEvent(g_WaitEventHandles[index]);
+				Reset_Wait_Event_At(index);
 				if (index == 0 || index == 9) {
 					break;
 				}
 			}
 		}
-		Close_Page_Dialog();
+		HWND window = WS_Find_Dialog(0x11E);
+		if (window) {
+			FUN_007757E0(window, 0);
+		}
 		FUN_00792EC0(0x20);
 	}
 }
@@ -3936,7 +3936,10 @@ void Shutdown_Chat(void)
 		delete MultiplayerMapPreview;
 		MultiplayerMapPreview = NULL;
 	}
-	Close_Page_Dialog();
+	HWND window = WS_Find_Dialog(0x11E);
+	if (window) {
+		FUN_007757E0(window, 0);
+	}
 	if (DAT_00B77E75) {
 		FUN_005E8A20();
 		if (g_pChat) {
@@ -4467,11 +4470,6 @@ void __fastcall FUN_00792EC0(unsigned int mask);
 void FUN_0072CD60(void);
 void FUN_0072CDB0(void);
 BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-
-static inline void Reset_Wait_Event_At(int index)
-{
-	ResetEvent(g_WaitEventHandles[index]);
-}
 
 static inline bool Is_WDT_Session(void)
 {

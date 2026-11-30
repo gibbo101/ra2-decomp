@@ -14261,9 +14261,9 @@ address,name,result,size,source,symbol
 0x006CFC80,FUN_006CFC80,MATCH,49,src/tab.cpp,?FUN_006CFC80@@YIXH@Z
 0x006CFCC0,FUN_006CFCC0,MATCH,89,src/tab.cpp,?FUN_006CFCC0@@YIHPBD@Z
 0x006CFD20,FUN_006CFD20,MATCH,8,src/tab.cpp,?FUN_006CFD20@@YIXHH@Z
-0x006CFD30,FUN_006CFD30,MATCH,8,src/tab.cpp,?FUN_006CFD30@@YIHH@Z
-0x006CFD40,FUN_006CFD40,MATCH,31,src/tab.cpp,?FUN_006CFD40@@YIPAVShapeButtonClass@@H@Z
-0x006CFD60,FUN_006CFD60,MATCH,71,src/tab.cpp,?FUN_006CFD60@@YI?AV?$TRect@H@@H@Z
+0x006CFD30,TabClass::Get_Command_Position,MATCH,8,src/tab.cpp,?Get_Command_Position@TabClass@@SIHH@Z
+0x006CFD40,TabClass::Get_Button,MATCH,31,src/tab.cpp,?Get_Button@TabClass@@SIPAVShapeButtonClass@@H@Z
+0x006CFD60,TabClass::Get_Button_Rect,MATCH,71,src/tab.cpp,?Get_Button_Rect@TabClass@@SI?AV?$TRect@H@@H@Z
 0x006CFDB0,FUN_006CFDB0,MATCH,57,src/tab.cpp,?FUN_006CFDB0@@YIXH@Z
 0x006CFDF0,FUN_006CFDF0,MATCH,25,src/tab.cpp,?FUN_006CFDF0@@YI_NH@Z
 0x006CFE10,FUN_006CFE10,MATCH,10,src/tab.cpp,?FUN_006CFE10@@YIHH@Z
@@ -14288,11 +14288,11 @@ address,name,result,size,source,symbol
 0x006D0FD0,TabClass::FUN_006D0FD0,MATCH,345,src/tab.cpp,?FUN_006D0FD0@TabClass@@QAEXXZ
 0x006D1130,FUN_006D1130,MATCH,204,src/tab.cpp,?FUN_006D1130@@YAXXZ
 0x006D1200,TabClass::FUN_006D1200,MATCH,752,src/tab.cpp,?FUN_006D1200@TabClass@@QAEXXZ
-0x006D14F0,TabClass::FUN_006D14F0,MATCH,116,src/tab.cpp,?FUN_006D14F0@TabClass@@QAEXXZ
+0x006D14F0,TabClass::Hide_Buttons,MATCH,116,src/tab.cpp,?Hide_Buttons@TabClass@@QAEXXZ
 0x006D1570,TabClass::FUN_006D1570,MATCH,116,src/tab.cpp,?FUN_006D1570@TabClass@@QAEXXZ
 0x006D15F0,TabClass::FUN_006D15F0,MATCH,27,src/tab.cpp,?FUN_006D15F0@TabClass@@QAEXXZ
-0x006D1610,TabClass::FUN_006D1610,MATCH,71,src/tab.cpp,?FUN_006D1610@TabClass@@QAEXXZ
-0x006D1660,TabClass::FUN_006D1660,MATCH,270,src/tab.cpp,?FUN_006D1660@TabClass@@QAEXXZ
+0x006D1610,TabClass::Open_Thumb,MATCH,71,src/tab.cpp,?Open_Thumb@TabClass@@QAEXXZ
+0x006D1660,TabClass::Close_Thumb,MATCH,270,src/tab.cpp,?Close_Thumb@TabClass@@QAEXXZ
 0x006D1770,TabClass::INoticeSink_Unknown,MATCH,132,src/tab.cpp,?INoticeSink_Unknown@TabClass@@UAE_NKK@Z
 0x006D1800,TabClass::Help_Text,MATCH,13,src/tab.cpp,?Help_Text@TabClass@@UAEPBDH@Z
 0x006D1810,ToolTip::ToolTip,MATCH,25,src/tab.cpp,??0ToolTip@@QAE@XZ

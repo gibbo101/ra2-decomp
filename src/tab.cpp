@@ -111,13 +111,13 @@ void __fastcall FUN_006CFD20(int button, int slot)
 }
 
 // FUNCTION: GAMEMD 0x006CFD30
-int __fastcall FUN_006CFD30(int button)
+int TabClass::Get_Command_Position(int button)
 {
 	return DAT_00B0CB78[button];
 }
 
 // FUNCTION: GAMEMD 0x006CFD40
-ShapeButtonClass * __fastcall FUN_006CFD40(int button)
+ShapeButtonClass * TabClass::Get_Button(int button)
 {
 	int slot = DAT_00B0CB78[button];
 	if (slot < 0 || slot >= 25) {
@@ -148,7 +148,7 @@ namespace Unsorted { extern bool ArmageddonMode; }
 bool __fastcall FUN_0072F430(void);
 
 // FUNCTION: GAMEMD 0x006CFD60
-Rect __fastcall FUN_006CFD60(int button)
+Rect TabClass::Get_Button_Rect(int button)
 {
 	Rect r = *DAT_00B0FC68;
 	return Rect(DAT_00B0CB78[button] * DAT_00B0CC38 + r.X, DAT_00B0CC24, r.Width, r.Height);
@@ -307,7 +307,7 @@ bool TabClass::Activate(int control)
 				FUN_006D1570();
 			}
 		} else if (ThumbActive) {
-			FUN_006D14F0();
+			Hide_Buttons();
 		} else {
 			FUN_006D15F0();
 		}
@@ -376,7 +376,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		} else if (command == DAT_00B0CB68) {
 			FUN_00730D60();
 		} else if (command == DAT_00B0CC1C) {
-			if (FUN_006CFD40(DAT_00B0CC1C)->IsOn) {
+			if (Get_Button(DAT_00B0CC1C)->IsOn) {
 				FUN_00731A50(true);
 			} else {
 				FUN_00731A70(true);
@@ -397,11 +397,11 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 	} else if (key == 0x80F0) {
 		VocClass::PlayGlobal(Rule->GUICloseSound, 1.0f, 0x2000);
-		FUN_006D1660();
+		Close_Thumb();
 	} else if (key == 0x80F1) {
 		if (!Unsorted::MuteSWLaunches) {
 			VocClass::PlayGlobal(Rule->GUIOpenSound, 1.0f, 0x2000);
-			FUN_006D1610();
+			Open_Thumb();
 		}
 	} else if (key >= 0xC0D6 && key < 0xC0EF) {
 		int command = (key & ~0xC000) - 0xD6;
@@ -447,7 +447,7 @@ void TabClass::Draw_It(bool complete)
 	bool redraw = complete || IsToRedraw;
 	if (!redraw) {
 		for (int slot = 0; slot < 25; slot++) {
-			ShapeButtonClass *button = FUN_006CFD40(slot);
+			ShapeButtonClass *button = Get_Button(slot);
 			if (button != 0 && button->IsDrawn) {
 				redraw = true;
 				break;
@@ -509,7 +509,7 @@ drawn:
 					where.X += DAT_00B0FC68->Width;
 				}
 				for (int slot = 0; slot < 25; slot++) {
-					ShapeButtonClass *button = FUN_006CFD40(slot);
+					ShapeButtonClass *button = Get_Button(slot);
 					if (button != 0 && button->Get_Shape_Data() != 0) {
 						button->Draw_Me(1);
 						button->IsDrawn = false;
@@ -606,9 +606,9 @@ void TabClass::FUN_006D0FD0(void)
 	Rect r = *DAT_00B0FC64;
 	int limit = r.X + r.Width;
 	for (int i = 0; i < 25; i++) {
-		ShapeButtonClass * button = FUN_006CFD40(i);
+		ShapeButtonClass * button = Get_Button(i);
 		if (button) {
-			r = FUN_006CFD60(i);
+			r = Get_Button_Rect(i);
 			if (r.X + r.Width <= limit) {
 				FUN_006D0FB0(button, 0xD6 + i, 5);
 				button->Set_Position(r.X, r.Y);
@@ -617,14 +617,14 @@ void TabClass::FUN_006D0FD0(void)
 		}
 	}
 
-	ShapeButtonClass * planning = FUN_006CFD40(DAT_00B0CC1C);
+	ShapeButtonClass * planning = Get_Button(DAT_00B0CC1C);
 	if (planning) {
 		planning->IsToggleType = 1;
 		planning->ReflectButtonState = true;
 	}
 
 	for (int t = DAT_00B0CC20; t <= DAT_00B0CD28; t++) {
-		ShapeButtonClass * button = FUN_006CFD40(t);
+		ShapeButtonClass * button = Get_Button(t);
 		if (button) {
 			button->Set_Flags(0x55);
 		}
@@ -653,38 +653,38 @@ void TabClass::FUN_006D1200(void)
 	FUN_006D04A0();
 	Add_A_Button(CommandBarStatics::ButtonA);
 
-	ShapeButtonClass * button = FUN_006CFD40(DAT_00B0CD24);
+	ShapeButtonClass * button = Get_Button(DAT_00B0CD24);
 	FUN_006D09C0(button, "Tip:AttackMove");
-	button = FUN_006CFD40(DAT_00B0CB3C);
+	button = Get_Button(DAT_00B0CB3C);
 	FUN_006D09C0(button, "Tip:Beacon");
-	button = FUN_006CFD40(DAT_00B0C1B8);
+	button = Get_Button(DAT_00B0C1B8);
 	FUN_006D09C0(button, "Tip:Cheer");
-	button = FUN_006CFD40(DAT_00B0CB20);
+	button = Get_Button(DAT_00B0CB20);
 	FUN_006D09C0(button, "Tip:Deploy");
-	button = FUN_006CFD40(DAT_00B0CB68);
+	button = Get_Button(DAT_00B0CB68);
 	FUN_006D09C0(button, "Tip:Guard");
-	button = FUN_006CFD40(DAT_00B0CC1C);
+	button = Get_Button(DAT_00B0CC1C);
 	FUN_006D09C0(button, "Tip:PlanningMode");
-	button = FUN_006CFD40(DAT_00B0CB6C);
+	button = Get_Button(DAT_00B0CB6C);
 	FUN_006D09C0(button, "Tip:Stop");
-	button = FUN_006CFD40(DAT_00B0CC20);
+	button = Get_Button(DAT_00B0CC20);
 	FUN_006D09C0(button, "Tip:Team01");
-	button = FUN_006CFD40(DAT_00B0CC28);
+	button = Get_Button(DAT_00B0CC28);
 	FUN_006D09C0(button, "Tip:Team02");
-	button = FUN_006CFD40(DAT_00B0CD28);
+	button = Get_Button(DAT_00B0CD28);
 	FUN_006D09C0(button, "Tip:Team03");
-	button = FUN_006CFD40(DAT_00B0CB38);
+	button = Get_Button(DAT_00B0CB38);
 	FUN_006D09C0(button, "Tip:TypeSelect");
 	FUN_006D09C0(&CommandBarStatics::ButtonA, "Tip:ThumbOpen");
 }
 
 // FUNCTION: GAMEMD 0x006D14F0
-void TabClass::FUN_006D14F0(void)
+void TabClass::Hide_Buttons(void)
 {
 	FUN_006D04D0();
 	Remove_A_Button(CommandBarStatics::ButtonA);
 	for (int i = 0; i < 25; i++) {
-		ShapeButtonClass * b = FUN_006CFD40(i);
+		ShapeButtonClass * b = Get_Button(i);
 		if (b) {
 			ToolTips->Remove(b->ID);
 		}
@@ -707,7 +707,7 @@ void TabClass::FUN_006D15F0(void)
 }
 
 // FUNCTION: GAMEMD 0x006D1610
-void TabClass::FUN_006D1610(void)
+void TabClass::Open_Thumb(void)
 {
 	if (!ThumbActive) {
 		FUN_006D15F0();
@@ -719,10 +719,10 @@ void TabClass::FUN_006D1610(void)
 }
 
 // FUNCTION: GAMEMD 0x006D1660
-void TabClass::FUN_006D1660(void)
+void TabClass::Close_Thumb(void)
 {
 	if (ThumbActive) {
-		FUN_006D14F0();
+		Hide_Buttons();
 		ThumbActive = false;
 		FUN_006D1570();
 		IsToRedraw = true;
@@ -737,14 +737,14 @@ void __fastcall FUN_00723EB0(ShapeButtonClass * button);
 bool TabClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 {
 	if (unknown == 0x11C7) {
-		ShapeButtonClass * b = FUN_006CFD40(DAT_00B0CC1C);
+		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
 		if (b && !b->IsOn) {
 			FUN_00723EA0(b);
 		}
 		return true;
 	}
 	if (unknown == 0x11C8) {
-		ShapeButtonClass * b = FUN_006CFD40(DAT_00B0CC1C);
+		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
 		if (b && b->IsOn) {
 			FUN_00723EB0(b);
 		}

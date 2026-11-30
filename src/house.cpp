@@ -2607,7 +2607,7 @@ void HouseClass::MPlayer_Defeated(void)
 	if (PlayerPtr == this) {
 		BeaconManager.DeleteAllBeacons(PlayerPtr->HeapID);
 		if (DAT_00884D2C) {
-			Map.FUN_006D1660();
+			Map.Close_Thumb();
 			DAT_00824410 = true;
 		} else {
 			DAT_00824410 = false;
@@ -2687,7 +2687,7 @@ void HouseClass::MPlayer_Defeated(void)
 
 	if (num_alive == 1 || num_humans == 0) {
 		if (DAT_00824410) {
-			Map.FUN_006D1610();
+			Map.Open_Thumb();
 		}
 		if (PlayerPtr->IsDefeated) {
 			MultiplayerGameMode * mode = Session.MPGameMode;
