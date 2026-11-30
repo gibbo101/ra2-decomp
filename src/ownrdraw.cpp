@@ -14,7 +14,6 @@
 class SHPStruct;
 
 extern DynamicVectorClass<char const *> DAT_00ABF390;
-MovieHandle *__fastcall OwnerDraw_InitMovieHandle(char const *, Surface *, Rect *);
 void __cdecl FUN_004068E0(char const *, ...);
 
 namespace OwnerDraw {
@@ -250,11 +249,6 @@ namespace OwnerDraw {
 
 int _mouse_counter;
 
-namespace OwnerDraw {
-char const * __fastcall GetTooltipStringLabel(HWND dialog, HWND control);
-}
-extern wchar_t const DAT_00887734[];
-
 bool Is_Owner_Draw_Message(unsigned int msg);
 bool __fastcall FUN_00602AE0(unsigned int msg);
 
@@ -475,6 +469,11 @@ inline bool Is_Quick_Control_D(int id)
 inline bool Has_Button_Animation(int type)
 {
 	return type == 0xbc || type == 0xbd || type == 0x102 || type == 0xc2 || type == 0xc9 || type == 0xbc6;
+}
+
+inline bool Has_Top_Panel_Animation(int type)
+{
+	return Has_Button_Animation(type) || type == 0x105 || type == 0x6b || type == 0x113;
 }
 
 inline bool Has_Main_Screen_Animation(int type)
@@ -951,6 +950,16 @@ int Typed_Char_Sound(HWND dialog, HWND control)
 	return -1;
 }
 
+inline bool Is_Flag_Control_A_Type(int type)
+{
+	return type == 0x10c || type == 0x94 || type == 0xa3 || type == 0x73 || type == 0xd8 || type == 0xbbb || type == 0xf5 || type == 0x105 || type == 0xe2 || type == 0xd5 || type == 0x2b5 || type == 0xb7 || type == 0x2b4 || type == 0xbc7 || type == 0x101 || type == 0x129 || type == 0xbc6 || type == 0xd7 || type == 0x108 || type == 0xbc || type == 0xbd || type == 0xbb || type == 0xb5 || type == 0xbba || type == 0xff || type == 0x6b || type == 0x100 || type == 0x102 || type == 0xb8 || type == 0xd6 || type == 0x103;
+}
+
+inline bool Is_Flag_Control_A(int type, int id)
+{
+	return (Is_Flag_Control_A_Type(type) || FUN_00602AE0(type)) && id == 0x694;
+}
+
 inline bool Is_Flag_Control_B(int type, int id)
 {
 	return Has_Button_Animation(type) && (id == 0x6ec ||
@@ -969,38 +978,7 @@ bool FUN_00602490(HWND dialog, HWND control)
 		type = 0;
 	}
 	int id = GetDlgCtrlID(control);
-	if ((type == 0x10c ||
-		type == 0x94 ||
-		type == 0xa3 ||
-		type == 0x73 ||
-		type == 0xd8 ||
-		type == 0xbbb ||
-		type == 0xf5 ||
-		type == 0x105 ||
-		type == 0xe2 ||
-		type == 0xd5 ||
-		type == 0x2b5 ||
-		type == 0xb7 ||
-		type == 0x2b4 ||
-		type == 0xbc7 ||
-		type == 0x101 ||
-		type == 0x129 ||
-		type == 0xbc6 ||
-		type == 0xd7 ||
-		type == 0x108 ||
-		type == 0xbc ||
-		type == 0xbd ||
-		type == 0xbb ||
-		type == 0xb5 ||
-		type == 0xbba ||
-		type == 0xff ||
-		type == 0x6b ||
-		type == 0x100 ||
-		type == 0x102 ||
-		type == 0xb8 ||
-		type == 0xd6 ||
-		type == 0x103 ||
-		FUN_00602AE0(type)) && id == 0x694) {
+	if (Is_Flag_Control_A(type, id)) {
 		return true;
 	}
 	if (Is_Flag_Control_B(type, id)) {
@@ -1690,6 +1668,11 @@ WideWstring FUN_00603FC0(HWND window, HWND control, WORD low, WORD high)
 	WideWstring text = FUN_00603F00(window, control, index);
 	return text;
 }
+
+namespace OwnerDraw {
+char const * __fastcall GetTooltipStringLabel(HWND dialog, HWND control);
+}
+extern wchar_t const DAT_00887734[];
 
 // FUNCTION: GAMEMD 0x00604060
 WideWstring FUN_00604060(HWND window, HWND control)
@@ -4641,7 +4624,102 @@ extern int RenderWidth;
 extern int RenderHeight;
 }
 
-void __fastcall FUN_0060B950(HWND window);
+extern int DAT_007F5BEC;
+
+// FUNCTION: GAMEMD 0x0060B950
+void __fastcall FUN_0060B950(HWND window)
+{
+	HWND parent = GetParent(window);
+	RECT frame;
+	RECT own;
+	GetWindowRect(parent, &frame);
+	GetWindowRect(window, &own);
+	int x = own.left - frame.left;
+	int y = own.top - frame.top;
+	int w = own.right - own.left;
+	int h = own.bottom - own.top;
+	OwnerDraw::WinData *data = Find_Data(parent);
+	int type = data ? data->DialogID : 0;
+	int id = GetDlgCtrlID(window);
+	int old_x = x;
+	int old_y = y;
+	int old_w = w;
+	int old_h = h;
+	if (Is_Flag_Control_A(type, id)) {
+		if (Is_Flag_Control_A_Type(type)) {
+			if (Has_Top_Panel_Animation(type)) {
+				if (!Session.FUN_0069BBE0()) {
+					y += 1;
+				}
+			} else {
+				if (!Session.FUN_0069BBE0()) {
+					y += 7;
+					h += 1;
+				}
+			}
+		} else if (Is_Owner_Draw_Subset_Message(type)) {
+			if (type != 0xc2 && type != 0xc9 && type != 0x113) {
+				y += 2;
+			}
+		}
+	} else if (type == 0x102) {
+		if (id == 0x50c) {
+			y -= 1;
+		} else if (id == 0x54e || id == 0x693 || id == 0x696 || id == 0x69a) {
+			x -= 1;
+		} else if (id == 0x6a0) {
+			x += 1;
+			w += 1;
+		}
+	} else if (type == 0xbb) {
+		if (id == 0x540) {
+			w -= 1;
+		}
+	} else if (type == 0xbc || type == 0xbd) {
+		if (id == 0x53f) {
+			w += 1;
+		} else if (id == 0x54f) {
+			y -= 1;
+		} else if (id == 0x54e || id == 1000 || id == 0x54d || id == 0x69a) {
+			x -= 1;
+		} else if (id == 0x402) {
+			y -= 1;
+		}
+	} else if (type == 0x103) {
+		if (id == 0x6f3 || id == 0x6f4 || id == 0x69f || id == 0x6f6 || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2) {
+			if (Drawing::RenderWidth >= DAT_007F5BE4) {
+				y += 10 - (DAT_007F5BF0 - DAT_007F5BEC) / 2;
+			}
+		}
+	} else if (type == 0xbc7) {
+	} else if (type == 0x108) {
+		if (id == 0x793 || id == 0x794 || id == 0x792 || id == 0x795) {
+			y += 1;
+		}
+		if (id == 0x797 || id == 0x796 || id == 0x798) {
+			y += 2;
+		}
+		if (id == 0x790 || id == 0x791 || id == 0x78f || id == 0x792 || id == 0x793 || id == 0x794 || id == 0x795 || id == 0x796 || id == 0x797 || id == 0x798) {
+			x += 1;
+		}
+	} else if (type == 0x113) {
+		if (id == 0x768) {
+			x += 1;
+		} else if (id == 0x53f) {
+			w -= 1;
+		}
+	} else if (type == 0x10e) {
+		if (id == 0x79f) {
+			x += 1;
+		}
+	}
+	if (type == 0x102) {
+		x += 0;
+	}
+	if (x != old_x || y != old_y || w != old_w || h != old_h) {
+		MoveWindow(window, x, y, w, h, FALSE);
+	}
+}
 
 // FUNCTION: GAMEMD 0x0060C0C0
 BOOL CALLBACK FUN_0060C0C0(HWND window, LPARAM lparam)
@@ -4805,7 +4883,7 @@ bool __fastcall FUN_0060CAF0(HWND dialog)
 		return false;
 	}
 	int type = data->DialogID;
-	data->HasTopPanelAnimation = (type == 0xbc || type == 0xbd || type == 0x102 || type == 0xc2 || type == 0xc9 || type == 0xbc6 || type == 0x105 || type == 0x6b || type == 0x113);
+	data->HasTopPanelAnimation = Has_Top_Panel_Animation(type);
 	return data->HasTopPanelAnimation;
 }
 
@@ -10443,6 +10521,8 @@ namespace OwnerDraw {
 	extern HWND ComboDropActiveDropHwnd;
 }
 void __fastcall FUN_0072A9E0(Rect *rect, int amount);
+MovieHandle *__fastcall OwnerDraw_InitMovieHandle(char const *, Surface *, Rect *);
+
 // FUNCTION: GAMEMD 0x0060D540
 LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
