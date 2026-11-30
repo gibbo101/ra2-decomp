@@ -50,7 +50,6 @@ Verdicts:
 | 0x005B82F0 | ModemHost::InitDialog | src/modemhst.cpp | single-use helper `Wide_AddString` (evidence: none) | FORCING 70.7% (2541/2538) |
 | 0x005D5B60 | MultiplayerGameMode::MultiplayerGameMode | src/multiplayer.cpp | single-use helper `Must_Ally_Without_Allies` (evidence: none) | FORCING 59.6% (458/448) |
 | 0x005D5B60 | MultiplayerGameMode::MultiplayerGameMode | src/multiplayer.cpp | single-use helper `Has_Section` (evidence: none) | FORCING 58.5% (453/448) |
-| 0x005D7F20 | ??_GMultiplayerGameMode | src/multiplayer.cpp | single-use helper `Delete_Teams` (evidence: none) | FORCING 19.7% (30/170) |
 | 0x005DF410 | Request_To_Join | src/netdlg2.cpp | single-use helper `Net2_Name_Is_Reserved` (evidence: none) | FORCING 84.9% (1191/1193) |
 | 0x005EC3A0 | FUN_005EC3A0 | src/netshare.cpp | single-use helper `Format_Slot` (evidence: none) | FORCING 94.1% (1246/1247) |
 | 0x005E6230 | LBRestoreSelections | src/netshare.cpp | single-use helper `LBSelectText` (evidence: moderate) | FORCING 60.2% (672/516) |
@@ -60,7 +59,6 @@ Verdicts:
 | 0x00636590 | PlanningTokenClass::Pop_Front | src/planmgr.cpp | single-use helper `Finish_Consumed_Step` (evidence: none) | FORCING 89.4% (577/539) |
 | 0x00638CE0 | FUN_00638CE0 | src/planmgr.cpp | single-use helper `Last_Planning_Event` (evidence: none) | FORCING 63.7% (256/221) |
 | 0x0063AD50 | FUN_0063AD50 | src/planmgr.cpp | single-use helper `Connect_Node_Target` (evidence: none) | FORCING 80.2% (741/756) |
-| 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `RGB_Pixel` (evidence: none) | FORCING 43.9% (2108/2085) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Waypoint_Fill_Color` (evidence: none) | FORCING 39.0% (2319/2085) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Active_Waypoint_Frame` (evidence: none) | FORCING 47.9% (2220/2085) |
 | 0x00639130, 0x00637270 | FUN_00639130 (+ FUN_00637270) | src/planmgr.cpp | single-use helper `Used_Count` (evidence: none) | FORCING 57.9% (205/215) |
@@ -111,4 +109,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 87, SIDE-EFFECT 8.
+FORCING 85, SIDE-EFFECT 8.

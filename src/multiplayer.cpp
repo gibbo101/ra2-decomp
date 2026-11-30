@@ -135,18 +135,10 @@ MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring 
 	}
 }
 
-static inline void Delete_Teams(MultiplayerGameMode * mode)
-{
-	for (int i = 0; i < mode->MPTeams.Count(); i++) {
-		delete mode->MPTeams[i];
-	}
-}
-
 // FUNCTION: GAMEMD 0x005D5D20
 MultiplayerGameMode::~MultiplayerGameMode(void)
 {
-	Delete_Teams(this);
-	MPTeams.Clear();
+	FUN_005D6750();
 	delete INI;
 }
 

@@ -969,6 +969,7 @@ void __fastcall FUN_006357D0(Rect * rect, int amount)
 extern RGBClass DAT_00A80220;
 struct Drawing {
 	static int RGB_To_Int(int red, int green, int blue);
+	static int RGB_To_Int(RGBClass const & color) {return(RGB_To_Int(color.Get_Red(), color.Get_Green(), color.Get_Blue()));}
 	static unsigned char RedShiftRight;
 	static unsigned char GreenShiftRight;
 	static unsigned char BlueShiftRight;
@@ -2777,14 +2778,9 @@ static inline bool Should_Draw_Active_Action(TechnoClass * techno, bool has_node
 		&& (has_nodes || techno->IsSelected);
 }
 
-static inline int RGB_Pixel(RGBClass const & color)
-{
-	return Drawing::RGB_To_Int(color.Get_Red(), color.Get_Green(), color.Get_Blue());
-}
-
 static inline int Waypoint_Fill_Color(TechnoClass * techno)
 {
-	int normal = RGB_Pixel(BlackColor);
+	int normal = Drawing::RGB_To_Int(BlackColor);
 	int result;
 	if (techno) {
 		int highlight = FUN_0063DAD0(DAT_00A80220);
