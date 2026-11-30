@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# tools/wcl with CL.EXE from build/c2log/BIN (the instrumented C2.DLL), under the Wine
+# environment of the checkout named by C2LOG_ROOT. Usage: C2LOG_ROOT=<dir> wcl [cl args...]
+set -euo pipefail
+
+ROOT="${C2LOG_ROOT:?set C2LOG_ROOT to the checkout whose Wine prefix to use}"
+. "$ROOT/tools/wineenv.sh"
+BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/BIN"
+
+out="$(mktemp)"
+trap 'rm -f "$out"' EXIT
+rc=0
+wine "$(winpath "$BIN")\\CL.EXE" /nologo "$@" >"$out" 2>&1 </dev/null || rc=$?
+tr -d '\r' <"$out"
+exit "$rc"

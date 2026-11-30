@@ -12,10 +12,15 @@ Files named `ADDR_*.cpp` are function bodies or whole source files to splice int
 | `0x00443C60_order.cpp` | // 0x00443C60 99.8% (6759/6759), natural (the refinery statement is TibSun's), no overlay; needs #include "airctype.h" after temporal.h (renumber _$E298 to _$E3 |
 | `0x00443C60_techno.cpp` | // best 99.8% raw, 99.8% normalised (6759/6759 bytes), no overlay; needs #include "airctype.h" after temporal.h (it renumbers _$E298 to _$E300); splice before 0 |
 | `0x00481180.cpp` | // best 70.2% (764/795 bytes), no overlay; insert after 0x00481130 in src/cell.cpp. Only diff: TPoint2D::Length inside the inlined Spot_Index stays a call (inli |
+| `0x00481180_hw.cpp` | // coordinator hand-work base: p4 (Coord_Scatter's origin form) spliced into today's cell.cpp, 53.8%; the whole file follows |
+| `0x00481180_p3.cpp` | // best natural 37.8% (752/795 bytes), no overlay; the old 70.2 bank (build/batch/cell/0x00481180.cpp, TibSun Spot_Index) still scores higher. |
+| `0x00481180_p4.cpp` | // best natural 53.8% (809/795 bytes), no overlay: the exe's exact inline decisions (operator- called, Length inlined, both Get_Gate Cell_Find_Object calls out  |
 | `0x004BC750.cpp` | // best 94.2% raw / 98.8% normalised (6070/6064 B), no overlay; splice before 0x004BDF00 in src/dsurface.cpp; slots, loops A/B/D match (loop D's lidx/oidx produ |
 | `0x004BC750_gauge.cpp` | // best 94.2% raw / 98.8% normalised (6070/6064 B, 40 diff lines), no overlay; splice before 0x004BDF00 in src/dsurface.cpp; source identical to 0x004BC750.cpp. |
 | `0x004BC750_n77.cpp` | // 94.3% raw / 98.9% normalised (6054/6064 B, 37 diff lines), no overlay; splice before 0x004BDF00 in src/dsurface.cpp. 0x004BC750.cpp with loop C's z += zwrap  |
 | `0x00547CF0.cpp` | // best 38.8% raw / 72.3% normalised (6896/6967 B), no overlay; splice after the _$E214 marker before 0x00549830 in src/isotype.cpp; start columns clamp with ma |
+| `0x00547CF0_c3.cpp` | // best 82.8% raw / 99.8% normalised (6965/6967 B), no overlay: Next_Tile_From_Set below replaces main's body at 0x00544E00; the rest splices after the _$E214 m |
+| `0x00547CF0_c4.cpp` | // best 82.8% raw / 99.8% normalised (6965/6967 B), no overlay, = c3 (no natural form moved it): Next_Tile_From_Set below replaces main's body at 0x00544E00; th |
 | `0x00547CF0_n75.cpp` | // best 15.1% raw / 35.3% normalised (6993/6967 B), no overlay; independent fresh write from the exe and TibSun (row-local zrow/destrow/arow, early returns with |
 | `0x00547CF0_n77.cpp` | // best 39.0% raw / 72.8% normalised (6898/6967 B, 261 diff lines), no overlay; splice after the _$E214 marker before 0x00549830 in src/isotype.cpp. 0x00547CF0. |
 | `0x00565C10.cpp` | // 99.7% raw, 99.6% normalised (5374/5374) with overlay 0x00565C10_coord.h (coord.h plus Cell::operator+= forwarding to BASECLASS::operator+=, point.h's TPoint3 |
@@ -55,6 +60,7 @@ Files named `ADDR_*.cpp` are function bodies or whole source files to splice int
 | `0x0060A5B0_od.cpp` | // best natural 36.2% raw / 52.4% normalised (864/1184 bytes) on 23 Nov src (main 6a3d9df); every other ownrdraw function MATCH with it. Raw-score best is still |
 | `0x0060A5B0_odh.cpp` | // best natural 45.4% (890/1184) on 23 Nov src (after 0x00612B70 landed); every other ownrdraw function MATCH with it. Inline budget is the blocker (tools/inlin |
 | `0x0060A5B0_odh2.cpp` | // best natural 31.5% raw / 57.9% normalised (1159/1184 bytes) on 23 Nov src (main 1ea946b); register-masked diff 76 lines (old _odh bank: 228). Every other own |
+| `0x0060A5B0_refit.cpp` | // best natural 95.6% (1184/1184, 0 differing inline decisions) on today's ownrdraw.cpp (DefaultHandler matched), all 256 others MATCH: _c2 body + Find_Data for |
 | `0x0060A5B0_s441.cpp` | // best 44.1% (917/1184) with src changes: Find_Data moved above Typed_Char_Sound; Typed_Char_Sound and Is_Typed_Control use Find_Data (both MATCH); Is_Typed_Co |
 | `0x0060A5B0_s728.cpp` | // best natural 44.1% raw / 72.8% normalised (1100/1184 bytes) on main 5f49d41, ShapeSet + Get_Count (today's WinData); whole module file. Previous whole-file b |
 | `0x0060A5B0_shp724.cpp` | // best natural 31.3% raw / 72.4% normalised (1128/1184 bytes) on main 56eb922; whole module file, every other ownrdraw function (249) MATCH with it. Previous 4 |
@@ -64,11 +70,14 @@ Files named `ADDR_*.cpp` are function bodies or whole source files to splice int
 | `0x0060B950_n77.cpp` | // 0x0060B950 99.8% raw / 99.6% normalised (1895/1895), 4 diff lines, n77 twin sweep 27 Nov: body identical to 0x0060B950.cpp, re-scored on today's src (splice  |
 | `0x0060B950_odraw.cpp` | // best 99.8% (1895/1895 bytes, 99.6% normalised), no overlay, re-scored 22 Nov on the flattened WinData (branch n22-odraw): only the w/old_w compare before Mov |
 | `0x0060B950_order.cpp` | // 0x0060B950 99.8% (1895/1895), no overlay, re-scored 23 Nov on main: only the w/old_w compare before MoveWindow (exe mov eax,[w]; mov ecx,[old_w]; cmp eax,ecx |
+| `0x0060B950_p1.cpp` | // 0x0060B950 99.8% raw / 99.6% normalised (1895/1895 B), no overlay, 30 Nov: one line differs, the w/old_w compare (exe mov eax,[w]; mov ecx,[old_w]; cmp eax,e |
+| `0x0060B950_ready.cpp` | // MATCH 1895/1895 with meastes' PR #454 form incl. the ruled-pending `if (type == 0x102) { x += 0; }`; full gate 19,335/19,335 exit 0 on 9892237 (fable4 branch |
 | `0x00610CA0.cpp` | // best 54.7% (7058/7265 bytes), 25 Nov src; splice in place of the file-level ActiveWindows/ProcessedMessages statics and their SYNTHETIC markers (before 0x006 |
 | `0x00610CA0_n75.cpp` | // best 54.7% raw (54.746, 7235/7265 bytes; normalised 81.5), 26 Nov src; beats the 54.690 bank on raw only (bank 91.4 normalised). Splice as the bank does, wit |
 | `0x00610CA0_n77.cpp` | // best 54.7% raw / 91.4% normalised (7069/7265 on today's src), 231 diff lines, n77 twin sweep 27 Nov: body identical to 0x00610CA0.cpp (splice the same way: l |
 | `0x00610CA0_odh.cpp` | // best 48.4% (7216/7265), normalised 78.1%, on 23 Nov src (after 0x00612B70 landed); no overlay; tools/inlinebudget.py reports no differing inlining decisions  |
 | `0x00617250.cpp` | // best 99.0% (6895/6895 bytes), normalised 98.9%, 50 changed full-context lines, on 25 Nov src (fable4); no overlay; every other ownrdraw function stays MATCH. |
+| `0x00617250_c2.cpp` | // best natural 99.0% raw / 99.0% normalised (6895/6895), 46 diff lines: body unchanged from 0x00617250_p3.cpp; c2prio: the OD_SUBCLASSED contest is data's pass |
 | `0x00617250_n77.cpp` | // best 99.0% raw / 98.9% normalised (6895/6895), 48 diff lines, n77 twin sweep 27 Nov: body identical to 0x00617250.cpp (splice as that bank says; 255 others M |
 | `0x00617250_odh.cpp` | // best 65.6% (6923/6895), normalised 84.0%, on 23 Nov src (after 0x00612B70 landed); no overlay. tools/inlinebudget.py now reports no differing inlining decisi |
 | `0x00618D40.cpp` | // 0x00618D40 OwnerDraw::ListBoxHandler: 57.0% raw, 72.9% normalised, 14666/14666 bytes, frame 0x2D2C (22 Nov). |
@@ -79,6 +88,7 @@ Files named `ADDR_*.cpp` are function bodies or whole source files to splice int
 | `0x00618D40_lbh_diag.cpp` | // 0x00618D40 OwnerDraw::ListBoxHandler DIAGNOSTIC, never landable: 49.0% raw, 75.2% normalised, 14778/14666 bytes, frame 0x2D30 (23 Nov; file checks 253/254 wi |
 | `0x00618D40_n77.cpp` | // 0x00618D40 OwnerDraw::ListBoxHandler: 58.4% raw, 80.0% normalised, 14718/14666 bytes, 237 diff lines (27 Nov, n77 twin sweep; from 57.2/79.4/14746): the 0x00 |
 | `0x00618D40_odraw.cpp` | // 0x00618D40 OwnerDraw::ListBoxHandler: 57.0% raw, 73.1% normalised, 14666/14666 bytes, frame 0x2D2C, re-scored 22 Nov on the flattened WinData (branch n22-odr |
+| `0x00618D40_refit.cpp` | // 0x00618D40 OwnerDraw::ListBoxHandler: 87.3% raw, 98.9% normalised, 14666/14666 bytes, 17 hunks, 0 differing inline decisions (30 Nov, refit): whole ownrdraw. |
 | `0x0064BDD0.cpp` | // 0x0064BDD0 99.8% raw / 99.8% normalised (1455/1455 B), no overlay; splice after 0x0064B660 (Add_Compressed_Events) in src/queue.cpp and rename FUN_0064BDD0 t |
 | `0x0064BDD0_gauge.cpp` | // 0x0064BDD0 99.8% raw / 99.8% normalised (1455/1455 B), 2 diff lines, gauge 27 Nov: no window (localprobe/flipsweep local 0-63, expr 0-40, call 0-40 one diff  |
 | `0x0064BDD0_mixed.cpp` | // 0x0064BDD0 36.0% raw / 52.2% normalised (1450/1455 B), no overlay; 0x0064BDD0_plan_exit.cpp plus a named type local (unsigned char type = event->Type) that g |
@@ -105,6 +115,7 @@ Files named `ADDR_*.cpp` are function bodies or whole source files to splice int
 | `0x00789B60_n10.cpp` | // 0x00789B60 61.9% raw / 98.3% normalised natural (2321/2312), n10 agent 23 Nov. Base: today's main wonline.cpp with (a) the stand-in trio FUN_007EF720/FUN_007 |
 | `0x00789B60_n77.cpp` | // 0x00789B60 99.8% raw / 98.6% normalised (2312/2312, only lea ebx,[edx+edi] left), n77 twin sweep 27 Nov: whole src/wonline.cpp; every other wonline function  |
 | `0x00789B60_order.cpp` | // 0x00789B60 61.9% natural on 23 Nov main (2321/2312): replace FUN_00789B60 in src/wonline.cpp with this (marker added, FUN_0077D720(user) called as the exe in |
+| `0x00789B60_p2.cpp` | // 0x00789B60 99.8% raw / 98.6% normalised (2312/2312 B), 1 differing instruction (exe lea ebx,[edx+edi], ours lea ebx,[edi+edx] in the inlined Player_Name_To_I |
 | `0x00789B60_wol.cpp` | // 0x00789B60 FUN_00789B60 (create game): 99.8% (2312/2312 bytes), whole src/wonline.cpp, every other function MATCH (469). One instruction differs: lea ebx,[ed |
 | `0x00789B60_wol2.cpp` | // 0x00789B60 FUN_00789B60 (create game): 99.8% (2312/2312 bytes), whole src/wonline.cpp = the n24-wol2 worktree src (stand-in trio unified, all 469 others MATC |
 | `0x00789B60_wolcls.cpp` | // 0x00789B60 61.9% raw (2321/2312), wolcls agent 23 Nov. Base: the n32-wolcls package (stand-in trio unified as SimpleWonlineDialogControl at the top, #include |
@@ -120,4 +131,13 @@ Files named `ADDR_*.cpp` are function bodies or whole source files to splice int
 | `0x007BB350.cpp` | // best natural 39.6% (1474/1478 B), masked 244/483, frame 0x38, no overlay; insert before Draw_Circle in src/xsurface.cpp. From W1 (38.0%, kept as 0x007BB350_3 |
 | `0x007BB350_374.cpp` | // best natural 37.4% (1472/1478 B), fine 17675 (was 18350), normalised 44.6%, no overlay; frame 0x38; insert after Fill_Rect_Trans in src/xsurface.cpp. Changes |
 | `0x007BB350_380.cpp` | // best natural 38.0% (1474/1478 B), masked 244/483, frame 0x38, no overlay; insert before Draw_Circle in src/xsurface.cpp. From the 37.4% bank (kept as 0x007BB |
+| `0x007BB350_goto.cpp` | // 89.3% raw (1476/1478 B), frame 0x38; natural goto form from _md: Row_Is_Visible written out as TibSun, gotos to the step of do/while loops, both halves' corn |
+| `0x007BB350_hwbase.cpp` | // coordinator hand-work base: 0x007BB350_goto.cpp spliced into today's xsurface.cpp before Draw_Circle, 89.3% raw / 96.0% normalised; whole file follows |
+| `0x007BB350_md.cpp` | // 99.6% raw / 99.8% norm (1478/1478 B), frame 0x38; STEERED like _steer (two gotos, Row_Is_Visible). Insert before Draw_Circle in src/xsurface.cpp. |
 | `0x007BB350_n75.cpp` | // 39.6% (1474/1478 B, normalised 44.8), ties the bank: bank form with no named bottom/top (VC6 CSEs point.Y +/- rady identically). Insert before Draw_Circle in |
+
+## The C2 priority tool and its model
+
+`c2log/` holds the tool that reads VC6 SP3's code generator (C2.DLL 8447) as it works: `patch/mkpatch.py` writes logging stubs (`patch/cave.asm`) into a copy of your own toolchain's C2.DLL under `c2log/BIN/` (the DLL itself is not included and must never be committed), and `c2prio.py` compiles one function with it and prints each block's references and each value's register priority, tie key and allowed registers. `c2log/README.md` has the usage.
+
+`c2log/notes/` holds what it found: `c2_alloc_model.md` (register priority = sum over blocks of loop weight x values referenced x reference cost, less a carry penalty; ties and the register try order), `c2_callorder.md` (the order of two calls and of commutative operands: Sethi-Ullman label, node count, then a 16-bit hash of C2's per-function symbol ids; how those ids are handed out from shared 32-id blocks with last-freed-first reuse of locals) and `c2_joinstate.md` (where reload order at a join is decided). Addresses are C2.DLL 8447's.
