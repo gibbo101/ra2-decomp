@@ -1972,27 +1972,14 @@ fail:
 	return false;
 }
 
-static inline bool Slot_Valid(int slot)
-{
-	return slot >= 0 && slot < 24;
-}
-
-static inline int Used_Count(HouseClass * house)
-{
-	int slot = house->HeapID;
-	bool valid = Slot_Valid(slot);
-	int used = 0;
-	if (valid) {
-		used = DAT_00AC4B84[slot];
-	}
-	return used;
-}
+int __fastcall FUN_00639FB0(int slot);
+AbstractClass * __fastcall FUN_0063B050(EventClass * event);
 
 // FUNCTION: GAMEMD 0x00639130
 bool __fastcall FUN_00639130(void)
 {
 	if (PlanningNodeClass::PlanningModeActive) {
-		int used = Used_Count(PlayerPtr);
+		int used = FUN_00639FB0(PlayerPtr->HeapID);
 		int count = CurrentObject.Count();
 		int fresh = 0;
 		for (int i = 0; i < count; i++) {
@@ -2266,10 +2253,15 @@ bool __fastcall FUN_00639E30(PlanningTokenClass * a, PlanningTokenClass * b)
 	return true;
 }
 
+static inline bool Slot_Valid(int slot)
+{
+	return slot >= 0 && slot < 24;
+}
+
 // FUNCTION: GAMEMD 0x00639F60
 void __fastcall FUN_00639F60(int slot)
 {
-	if (slot >= 0 && slot < 24) {
+	if (Slot_Valid(slot)) {
 		DAT_00AC4B84[slot]++;
 	}
 }
@@ -2286,7 +2278,7 @@ void __fastcall FUN_00639F80(int slot)
 // FUNCTION: GAMEMD 0x00639FB0
 int __fastcall FUN_00639FB0(int slot)
 {
-	bool valid = slot >= 0 && slot < 24;
+	bool valid = Slot_Valid(slot);
 	int value = 0;
 	if (valid) {
 		value = DAT_00AC4B84[slot];
@@ -2584,8 +2576,6 @@ bool __stdcall FUN_0063A8E0(Point2D point)
 	}
 	return selected || hit;
 }
-
-AbstractClass * __fastcall FUN_0063B050(EventClass * event);
 
 static inline void Connect_Node_Target(PlanningNodeClass * node, TechnoClass * techno)
 {

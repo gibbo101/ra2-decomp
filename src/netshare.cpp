@@ -4846,36 +4846,36 @@ WideWstring __fastcall FUN_005EDD00(HWND edit)
 	return(text);
 }
 
-static inline void Enable_Item(HWND dialog, int id, bool enable)
-{
-	HWND item = GetDlgItem(dialog, id);
-	if (item) {
-		EnableWindow(item, enable);
-	}
-}
-
-static inline void Enable_Team(HWND dialog, int id, bool enable)
-{
-	HWND item = GetDlgItem(dialog, id);
-	if (item) {
-		if (enable == 1 && Session.MPGameMode && !Session.MPGameMode->AlliesAllowed) {
-			EnableWindow(item, 0);
-		} else {
-			EnableWindow(item, enable);
-		}
-	}
-}
-
 // FUNCTION: GAMEMD 0x005EDDE0
 void __fastcall FUN_005EDDE0(HWND dialog, bool enable)
 {
 	if (dialog) {
 		int self = FUN_005E8D40();
 		if (self != DAT_008316A4) {
-			Enable_Item(dialog, FUN_004E37D0(self), enable);
-			Enable_Item(dialog, FUN_004E41D0(self), enable);
-			Enable_Item(dialog, FUN_004E4E60(self), enable);
-			Enable_Team(dialog, FUN_004E5940(self), enable);
+			int id = FUN_004E37D0(self);
+			HWND control = GetDlgItem(dialog, id);
+			if (control) {
+				EnableWindow(control, enable);
+			}
+			id = FUN_004E41D0(self);
+			control = GetDlgItem(dialog, id);
+			if (control) {
+				EnableWindow(control, enable);
+			}
+			id = FUN_004E4E60(self);
+			control = GetDlgItem(dialog, id);
+			if (control) {
+				EnableWindow(control, enable);
+			}
+			id = FUN_004E5940(self);
+			control = GetDlgItem(dialog, id);
+			if (control) {
+				if (enable == 1 && Session.MPGameMode && !Session.MPGameMode->AlliesAllowed) {
+					EnableWindow(control, 0);
+				} else {
+					EnableWindow(control, enable);
+				}
+			}
 		}
 	}
 }
