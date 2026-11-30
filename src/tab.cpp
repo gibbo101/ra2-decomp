@@ -327,22 +327,12 @@ bool TabClass::Activate(int control)
 			if (ThumbActive) {
 				FUN_006D1200();
 			} else {
-				Add_A_Button(CommandBarStatics::ButtonB);
-				FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
+				FUN_006D1570();
 			}
 		} else if (ThumbActive) {
-			FUN_006D04D0();
-			Remove_A_Button(CommandBarStatics::ButtonA);
-			for (int i = 0; i < 25; i++) {
-				ShapeButtonClass * b = FUN_006CFD40(i);
-				if (b) {
-					ToolTips->Remove(b->ID);
-				}
-			}
-			ToolTips->Remove(0xF0);
+			FUN_006D14F0();
 		} else {
-			Remove_A_Button(CommandBarStatics::ButtonB);
-			ToolTips->Remove(0xF1);
+			FUN_006D15F0();
 		}
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
@@ -381,43 +371,6 @@ void __fastcall FUN_007313A0(int group);
 void __fastcall FUN_007311C0(int group);
 void __fastcall FUN_00732950(void);
 void __fastcall FUN_007310D0(int group);
-
-inline void TabClass::Hide_Buttons(void)
-{
-	FUN_006D04D0();
-	Remove_A_Button(CommandBarStatics::ButtonA);
-	for (int i = 0; i < 25; i++) {
-		ShapeButtonClass * b = FUN_006CFD40(i);
-		if (b) {
-			ToolTips->Remove(b->ID);
-		}
-	}
-	ToolTips->Remove(0xF0);
-}
-
-inline void TabClass::Close_Thumb(void)
-{
-	if (ThumbActive) {
-		Hide_Buttons();
-		ThumbActive = false;
-		Add_A_Button(CommandBarStatics::ButtonB);
-		FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
-		IsToRedraw = true;
-		Flag_To_Redraw();
-	}
-}
-
-inline void TabClass::Open_Thumb(void)
-{
-	if (!ThumbActive) {
-		Remove_A_Button(CommandBarStatics::ButtonB);
-		ToolTips->Remove(0xF1);
-		ThumbActive = true;
-		FUN_006D1200();
-		IsToRedraw = true;
-		Flag_To_Redraw();
-	}
-}
 
 // FUNCTION: GAMEMD 0x006D0680
 void TabClass::AI(KeyNumType & input, Point2D const & xy)
@@ -467,11 +420,11 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 	} else if (key == 0x80F0) {
 		VocClass::PlayGlobal(Rule->GUICloseSound, 1.0f, 0x2000);
-		Close_Thumb();
+		FUN_006D1660();
 	} else if (key == 0x80F1) {
 		if (!Unsorted::MuteSWLaunches) {
 			VocClass::PlayGlobal(Rule->GUIOpenSound, 1.0f, 0x2000);
-			Open_Thumb();
+			FUN_006D1610();
 		}
 	} else if (key >= 0xC0D6 && key < 0xC0EF) {
 		int command = (key & ~0xC000) - 0xD6;
@@ -763,9 +716,7 @@ void TabClass::FUN_006D1200(void)
 // FUNCTION: GAMEMD 0x006D14F0
 void TabClass::FUN_006D14F0(void)
 {
-	for (int p = (int)CommandBarStatics::Buttons; p < (int)(CommandBarStatics::Buttons + 25); p += sizeof(ShapeButtonClass)) {
-		Remove_A_Button(*(ShapeButtonClass *)p);
-	}
+	FUN_006D04D0();
 	Remove_A_Button(CommandBarStatics::ButtonA);
 	for (int i = 0; i < 25; i++) {
 		ShapeButtonClass * b = FUN_006CFD40(i);
@@ -794,8 +745,7 @@ void TabClass::FUN_006D15F0(void)
 void TabClass::FUN_006D1610(void)
 {
 	if (!ThumbActive) {
-		Remove_A_Button(CommandBarStatics::ButtonB);
-		ToolTips->Remove(0xF1);
+		FUN_006D15F0();
 		ThumbActive = true;
 		FUN_006D1200();
 		IsToRedraw = true;
@@ -809,8 +759,7 @@ void TabClass::FUN_006D1660(void)
 	if (ThumbActive) {
 		FUN_006D14F0();
 		ThumbActive = false;
-		Add_A_Button(CommandBarStatics::ButtonB);
-		FUN_006D09C0(&CommandBarStatics::ButtonB, "Tip:ThumbClosed");
+		FUN_006D1570();
 		IsToRedraw = true;
 		Flag_To_Redraw();
 	}

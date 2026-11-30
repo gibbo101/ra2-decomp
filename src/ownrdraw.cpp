@@ -1703,21 +1703,17 @@ WideWstring FUN_00604060(HWND window, HWND control)
 
 
 
-inline int Get_Dialog_Type(HWND dialog)
-{
-	OwnerDraw::WinData *data = Get_Data(dialog);
-	if (data != NULL) {
-		return data->DialogID;
-	}
-	return 0;
-}
+extern RGBClass DAT_00B0F9FC;
+extern RGBClass DAT_00B0FB14;
+extern RGBClass DAT_00B0FB19;
+int __fastcall FUN_0060D320(HWND dialog);
 
 struct Game { static int ObserverMode; static int PCXInitialized; };
 
 // FUNCTION: GAMEMD 0x006040B0
 char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND control)
 {
-	int type = Get_Dialog_Type(window);
+	int type = FUN_0060D320(window);
 	int id = GetDlgCtrlID(control);
 	if (id == 0) return NULL;
 	if (id == -1) return NULL;
@@ -3079,7 +3075,7 @@ inline bool Is_Plain_Control(HWND window)
 BOOL CALLBACK FUN_00606800(HWND window, LPARAM lparam)
 {
 	HWND parent = GetParent(window);
-	int type = Get_Dialog_Type(parent);
+	int type = FUN_0060D320(parent);
 	int id = GetDlgCtrlID(window);
 	bool value = lparam != 0;
 
@@ -6387,9 +6383,6 @@ extern SHPStruct *CloseButtonShape;
 ConvertClass *GetSideButtonConvert(void);
 }
 ConvertClass *FUN_0072B050(void);
-extern RGBClass DAT_00B0F9FC;
-extern RGBClass DAT_00B0FB14;
-extern RGBClass DAT_00B0FB19;
 extern RGBClass DAT_00B0FA94;
 
 // FUNCTION: GAMEMD 0x00612B70

@@ -196,38 +196,18 @@ void YRVoices::Category::Read(INIClass const & ini, Wstring const & section, int
 	{ Wstring name("Draw"); Read_Voiceover(ini, section, side, OUTCOME_DRAW, name); }
 }
 
-static inline bool Make_Inline(int side, int index, Wstring & out)
-{
-	if (side == 3) {
-		out = "WWD-Soviet" + Wstring_FromInt(index, 2);
-	} else {
-		out = "WWD_Allied" + Wstring_FromInt(index, 2);
-	}
-	return(true);
-}
-
-static inline bool Pick_Inline(int side, VOICEINDEX_LIST & list, Wstring & out)
-{
-	out.clear();
-	int count = list.Count();
-	if (count <= 0) {
-		return(false);
-	}
-	return(Make_Inline(side, list[count == 1 ? 0 : NonCriticalRandomNumber(0, count - 1)], out));
-}
-
 // FUNCTION: GAMEMD 0x00770F10
 // WorldDominationTour::YRVoices::Category::Pick_Standard_Sound
 bool YRVoices::Category::Pick_Standard_Sound(int side, int outcome, Wstring & out)
 {
-	return(Pick_Inline(side, VoiceIndexes[outcome][0], out));
+	return(WDT_Random_Pick_Sound_Filename(side, VoiceIndexes[outcome][0], out));
 }
 
 // FUNCTION: GAMEMD 0x00770FE0
 // WorldDominationTour::YRVoices::Category::Pick_Emphasis_Sound
 bool YRVoices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & out)
 {
-	return(Pick_Inline(side, VoiceIndexes[outcome][1], out));
+	return(WDT_Random_Pick_Sound_Filename(side, VoiceIndexes[outcome][1], out));
 }
 
 extern bool FUN_007529E0(void);
@@ -235,17 +215,6 @@ extern int __fastcall FUN_00753250(char const * name);
 extern void __fastcall FUN_00752480(int index, int position, int flags);
 
 extern char DAT_00889F64[];
-
-static inline void Parse_Inline(Wstring const & text, VOICEINDEX_LIST & list)
-{
-	list.Clear();
-	Wstring token;
-	int pos = text.getToken(0, ",", token);
-	while (pos != -1) {
-		list.Add(token.toInt());
-		pos = text.getToken(pos, ",", token);
-	}
-}
 
 // FUNCTION: GAMEMD 0x007710B0
 // WorldDominationTour::YRVoices::Category::Read_Voiceover
@@ -257,13 +226,13 @@ void YRVoices::Category::Read_Voiceover(INIClass const & ini, Wstring const & se
 		Wstring none(DAT_00889F64);
 		ini.Get_String(section, entry, none, result);
 	}
-	Parse_Inline(result, VoiceIndexes[outcome][0]);
+	Parse_Index_List(result, VoiceIndexes[outcome][0]);
 	entry += "Emphasis";
 	{
 		Wstring none(DAT_00889F64);
 		ini.Get_String(section, entry, none, result);
 	}
-	Parse_Inline(result, VoiceIndexes[outcome][1]);
+	Parse_Index_List(result, VoiceIndexes[outcome][1]);
 }
 
 extern bool __fastcall FUN_00770CE0(int side, int index, Wstring & out);

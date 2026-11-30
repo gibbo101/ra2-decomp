@@ -669,34 +669,16 @@ extern char const * DAT_00844C2C;
 extern char const * DAT_00844C24;
 extern char const * DAT_00844C30;
 
-inline void Unload_Observer_Art(void)
-{
-	if (DAT_00B0FBA0) {
-		delete DAT_00B0FBA0;
-		DAT_00B0FBA0 = NULL;
-	}
-	if (DAT_00B0FB9C) {
-		delete DAT_00B0FB9C;
-		DAT_00B0FB9C = NULL;
-	}
-	if (DAT_00B0FB94) {
-		delete DAT_00B0FB94;
-		DAT_00B0FB94 = NULL;
-	}
-	if (DAT_00B0FB98) {
-		delete DAT_00B0FB98;
-		DAT_00B0FB98 = NULL;
-	}
-}
+void FUN_0072B870(void);
 
 // FUNCTION: GAMEMD 0x0072B530
 void __fastcall FUN_0072B530(int country)
 {
 	if (DAT_00B0FD68 == 1 && Game::ObserverMode) {
-		Unload_Observer_Art();
+		FUN_0072B870();
 	}
 	if (DAT_00B0FD68 == 2 && !Game::ObserverMode) {
-		Unload_Observer_Art();
+		FUN_0072B870();
 		goto zero;
 	}
 	if (!DAT_00B0FB98) {

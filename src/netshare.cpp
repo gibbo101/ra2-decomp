@@ -5054,12 +5054,6 @@ void __fastcall FUN_004E5700(HWND dialog, int id);
 int __fastcall FUN_004E5900(HWND dialog, int id, int index);
 void __fastcall FUN_004E5ED0(HWND dialog, int id, int value);
 
-static inline bool Handle_Is_Game_Name(void)
-{
-	wchar_t * name = FUN_00735120(Session.Handle);
-	return(wcscmp(name, Session.GameName) == 0);
-}
-
 // FUNCTION: GAMEMD 0x005EE3A0
 void FUN_005EE3A0(void)
 {
@@ -5086,7 +5080,7 @@ void FUN_005EE3A0(void)
 		if (id >= 0) {
 			HWND item = GetDlgItem(dialog, id);
 			if (item) {
-				if (slot && (slot == DAT_00AC11A4 || slot == DAT_00AC11A8 || slot == DAT_00AC11AC) && Handle_Is_Game_Name()) {
+				if (slot && (slot == DAT_00AC11A4 || slot == DAT_00AC11A8 || slot == DAT_00AC11AC) && FUN_005E8760()) {
 					if (enabled) {
 						EnableWindow(item, 1);
 					} else {
@@ -5104,7 +5098,7 @@ void FUN_005EE3A0(void)
 						}
 					}
 					if (!enabled) {
-						if (Handle_Is_Game_Name()) {
+						if (FUN_005E8760()) {
 							slot->Set_Team(-2);
 						}
 					}

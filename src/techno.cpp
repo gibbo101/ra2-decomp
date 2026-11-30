@@ -1432,11 +1432,6 @@ bool TechnoClass::Limbo(void)
 	return(BASECLASS::Limbo());
 }
 
-static inline int Sight_Bonus_For(Coord const & coord)
-{
-	return(10 * (coord.Z / Rule->LeptonsPerSightIncrease));
-}
-
 // FUNCTION: GAMEMD 0x006F6CA0
 bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 {
@@ -1464,7 +1459,7 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (Ready_To_Next_Mission()) {
 			Commence();
 		}
-		SightIncrease = Sight_Bonus_For(coord);
+		SightIncrease = Get_Sight_Bonus(coord);
 		if (!Map.In_Local_Radar(coord.As_Cell())) {
 			IsDiscoveredByPlayer = false;
 		}

@@ -3052,19 +3052,6 @@ int __fastcall FUN_0063CF10(TechnoClass * techno)
 }
 
 
-static inline int Pack_Wide(RGBClass const & c)
-{
-	unsigned char rr = DSurface::RedLeft;
-	unsigned char gr = DSurface::GreenLeft;
-	unsigned char br = DSurface::BlueLeft;
-	return (c.Get_Red() >> rr << Drawing::RedShiftLeft)
-		| (c.Get_Green() >> gr << Drawing::GreenShiftLeft)
-		| (c.Get_Blue() >> br << Drawing::BlueShiftLeft);
-}
-
-
-
-
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 extern bool DAT_00836880[];
 extern bool __fastcall Line_In_Bounds(Point2D & start, Point2D & end, Rect const & bounds);
