@@ -403,16 +403,16 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 
 		if (source != NULL && Fear < 100) {
 			if (Class->IsFraidyCat) {
-				Fear = 300;
+				Fear = (FearType)300;
 			} else if (!Class->IsFearless && !Has_Ability(ABILITY_FEARLESS)) {
-				Fear = 100;
+				Fear = (FearType)100;
 			}
 		} else {
 			if (!Class->IsFearless && !Has_Ability(ABILITY_FEARLESS)) {
 				int morefear = 50;
 				if (HealthRatio > Rule->ConditionRed) morefear /= 2;
 				if (HealthRatio > Rule->ConditionYellow) morefear /= 2;
-				Fear = MIN(Fear + morefear, 300);
+				Fear = FearType(MIN((int)Fear + morefear, 300));
 			}
 		}
 
@@ -2880,17 +2880,12 @@ void InfantryClass::Write_INI(CCINIClass & ini)
 	}
 }
 
-static inline void Reduce_Fear(int & fear)
-{
-	fear--;
-}
-
 // FUNCTION: GAMEMD 0x005200B0
 void InfantryClass::Fear_AI(void)
 {
 	if (Fear > 0) {
 		if (!Class->IsFearless) {
-			Reduce_Fear(Fear);
+			Fear--;
 		}
 
 		if (Fear == 0 && Ammo == 0 && Is_Weapon_Equipped()) {

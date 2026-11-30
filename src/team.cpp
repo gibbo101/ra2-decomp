@@ -134,22 +134,7 @@ bool TeamClass::Is_A_Member(void const * who) const
 FootClass * TeamClass::Fetch_A_Leader(void) const
 {
 	FootClass * m = Member;
-	FootClass * leader = m;
-	int best = -1;
-	for (; m != NULL; m = m->Member) {
-		int rating = m->TClass->LeadershipRating;
-		if (_Is_It_Playing(m) && rating > best) {
-			leader = m;
-			best = rating;
-		}
-	}
-	return(leader);
-}
-
-static inline FootClass * _Team_Leader(TeamClass const * team)
-{
-	FootClass * m = team->Member;
-	FootClass * leader = team->Member;
+	FootClass * leader = Member;
 	int best = -1;
 	for (; m != NULL; m = m->Member) {
 		int rating = m->TClass->LeadershipRating;
@@ -1605,7 +1590,7 @@ void TeamClass::TMission_PATROL(TeamMissionClass * mission, bool first_time)
 	}
 
 	if (Frame % int(Rule->PatrolTime * TICKS_PER_MINUTE) == 0) {
-		FootClass * leader = _Team_Leader(this);
+		FootClass * leader = Fetch_A_Leader();
 		if (leader != NULL) {
 			AbstractClass * target = leader->Greatest_Threat(ThreatType(THREAT_NORMAL | THREAT_RANGE), leader->PositionCoord, false);
 
@@ -2260,7 +2245,7 @@ void TeamClass::TMission_MOVETO_FRIENDLY_BUILDING_WITH_PROPERTY(TeamMissionClass
 			int type = mission->Data.Type;
 			BuildingTypeClass *btype = BuildingTypes[type];
 
-			FootClass * leader = _Team_Leader(this);
+			FootClass * leader = Fetch_A_Leader();
 
 			BuildingClass * bptr = Pick_Own_Building_With_Property(btype, NULL, leader, prop, false);
 			if (bptr != NULL) {
@@ -2342,7 +2327,7 @@ void TeamClass::TMission_SCOUT(TeamMissionClass * mission, bool)
 			should_continue = false;
 		}
 	} else {
-		leader = _Team_Leader(this);
+		leader = Fetch_A_Leader();
 		if (leader != NULL && leader->CurrentMission != MISSION_MOVE && leader->MissionQueue != MISSION_MOVE) {
 			House->Mark_Scouted(HouseToScout);
 			HouseToScout = NULL;
@@ -2617,7 +2602,7 @@ void TeamClass::TMission_MOVE_TO_ENEMY_APPROACH(
 	TeamMissionClass * mission, bool first_time)
 {
 	if (first_time) {
-		FootClass * leader = _Team_Leader(this);
+		FootClass * leader = Fetch_A_Leader();
 		if (leader == NULL) {
 			IsNextMission = true;
 			return;
@@ -2654,11 +2639,6 @@ void TeamClass::TMission_MOVE_TO_ENEMY_APPROACH(
 	Coordinate_Move();
 }
 
-static inline FootClass * _Leader_Of(TeamClass const * team)
-{
-	return(_Team_Leader(team));
-}
-
 static inline void _Fire_Super(HouseClass * house, SuperClass * super, Cell const & cell)
 {
 	house->Place_Special_Blast(super->Class->Type, cell);
@@ -2667,7 +2647,7 @@ static inline void _Fire_Super(HouseClass * house, SuperClass * super, Cell cons
 // FUNCTION: GAMEMD 0x006EFC70
 void TeamClass::TMission_IRON_CURTAIN(TeamMissionClass * mission, bool)
 {
-	FootClass * leader = _Leader_Of(this);
+	FootClass * leader = Fetch_A_Leader();
 	if (leader == NULL) {
 		IsNextMission = true;
 		return;
@@ -2685,7 +2665,7 @@ void TeamClass::TMission_IRON_CURTAIN(TeamMissionClass * mission, bool)
 		return;
 	}
 
-	if (super->IsReady && house->Power_Fraction() >= 1.0) {
+	if (super->Is_Ready() && house->Power_Fraction() >= 1.0) {
 		Cell cell = Zone->Center_Coord().As_Cell();
 		house->Place_Special_Blast(super->Class->Type, cell);
 		IsNextMission = true;
@@ -2694,7 +2674,7 @@ void TeamClass::TMission_IRON_CURTAIN(TeamMissionClass * mission, bool)
 
 	int left = super->Control;
 	double recharge = super->GetRechargeTime();
-	if (super->IsPresent) {
+	if (super->Is_Present()) {
 		if ((double)left / recharge <= 1.0f - Rule->AIMinorSuperReadyPercent) {
 			return;
 		}
@@ -2705,7 +2685,7 @@ void TeamClass::TMission_IRON_CURTAIN(TeamMissionClass * mission, bool)
 // FUNCTION: GAMEMD 0x006F0130
 void TeamClass::TMission_CHRONO_ATTACK(TeamMissionClass * mission, bool)
 {
-	FootClass * leader = _Team_Leader(this);
+	FootClass * leader = Fetch_A_Leader();
 	if (leader != NULL) {
 		HouseClass * house = leader->House;
 		SuperClass * sphere = NULL;
@@ -2778,7 +2758,7 @@ bool TeamClass::Has_Ammo(void) const
 // FUNCTION: GAMEMD 0x006EFE60
 void TeamClass::TMission_CHRONO_BUILDING(TeamMissionClass * mission, bool)
 {
-	FootClass * leader = _Team_Leader(this);
+	FootClass * leader = Fetch_A_Leader();
 	if (leader == NULL) {
 		IsNextMission = true;
 		return;

@@ -18,7 +18,6 @@ Verdicts:
 | 0x00511850 | HouseTypeClass::Read_INI | src/houstype.cpp | `char & p = Prefix; p = prefix[0];` alias for one store | FORCING, 99.7% (2325/2325) |
 | 0x00743270 | UnitClass::Read_INI | src/unit.cpp | dead `double fs` used as a conversion vehicle | FORCING, 99.4% as `(double)strength * ...`, 77.3% as `strength * ...` |
 | 0x005F7090 | ObjectTypeClass::ObjectTypeClass | src/objtype.cpp | forwarder `_Add_Type` (evidence: none) | FORCING 98.7% (647/647) |
-| 0x006D3470 | Tactical::Render_Fogged_Objects | src/tactical.cpp | forwarder `Fogged_Rect` (evidence: none) | FORCING 53.7% (462/483) |
 | 0x0073CEC0 | UnitClass::Draw_It | src/unit.cpp | forwarder `Coord_Pixel` (evidence: moderate) | FORCING 93.3% (1417/1417) |
 | 0x0079CBA0 | FUN_0079CBA0 | src/wonline.cpp | forwarder `Remove_Channel` (evidence: none) | FORCING 44.3% (691/707) |
 | 0x007ABAF0 | FUN_007ABAF0 | src/wonline.cpp | forwarder `Uncache_Locale` (evidence: none) | FORCING 61.8% (604/586) |
@@ -37,7 +36,6 @@ Verdicts:
 | 0x004D5690 | FootClass::Approach_Target | src/foot.cpp | single-use helper `Flat_Distance` (evidence: none) | FORCING 94.8% (5125/5126) |
 | 0x005098F0 | HouseClass::AI_Super_Weapons | src/house.cpp | single-use helper `Fire_At_Preferred_Target` (evidence: none) | FORCING 65.8% (552/552) |
 | 0x0051D0D0 | InfantryClass::Scatter | src/infantry.cpp | single-use helper `Cell_Fraction` (evidence: none) | FORCING 82.8% (1562/1568) |
-| 0x005200B0 | InfantryClass::Fear_AI | src/infantry.cpp | single-use helper `Reduce_Fear` (evidence: none) | FORCING 67.7% (429/428) |
 | 0x005236A0 | InfantryTypeClass::InfantryTypeClass | src/infatype.cpp | single-use helper `Init_Controls` (evidence: none) | FORCING 72.0% (769/729) |
 | 0x0054F790 | WWKeyboardClass::Message_Handler | src/keyboard.cpp | single-use helper `Is_Chat_Editing` (evidence: none) | FORCING 67.4% (1040/1012) |
 | 0x0055DEE0 | Keyboard_Process | src/mainloop.cpp | single-use helper `Hotkey_Command` (evidence: none) | FORCING 66.2% (602/636) |
@@ -69,10 +67,8 @@ Verdicts:
 | 0x006AE6E0 | Skirmish_On_WM_INITDIALOG | src/skirmish.cpp | single-use helper `Skirmish_Slot_Level` (evidence: none) | FORCING 78.1% (2072/2082) |
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
 | 0x006CB560 | SuperClass::Grant | src/super.cpp | single-use helper `Begin_Charge` (evidence: none) | SIDE-EFFECT (0x006CE2C0 not emitted) |
-| 0x006D6070 | Tactical::Set_Tactical_Position | src/tactical.cpp | single-use helper `World_To_View_Pixel` (evidence: none) | FORCING 50.0% (297/255) |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
 | 0x006D6D10 | Tactical::Draw_Overlays | src/tactical.cpp | single-use helper `Draw_Cell_Overlay_Shadow` (evidence: none) | FORCING 94.1% (1267/1232) |
-| 0x006EFC70 | TeamClass::TMission_IRON_CURTAIN | src/team.cpp | single-use helper `_Leader_Of` (evidence: none) | FORCING 82.2% (511/482) |
 | 0x006F9E50 | TechnoClass::AI | src/techno.cpp | single-use helper `Spark_Coord` (evidence: none) | FORCING 99.4% (4533/4533) |
 | 0x00737430 | UnitClass::Receive_Message | src/unit.cpp | single-use helper `_Is_Loadable` (evidence: none) | FORCING 84.3% (1930/1898) |
 | 0x0075CEC0 | WarheadTypeClass::WarheadTypeClass | src/warhead.cpp | single-use helper `Make_ID` (evidence: none) | FORCING 59.3% (774/752) |
@@ -109,4 +105,4 @@ Verdicts:
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 85, SIDE-EFFECT 8.
+FORCING 81, SIDE-EFFECT 8.

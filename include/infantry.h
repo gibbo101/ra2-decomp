@@ -21,7 +21,7 @@ class InfantryClass : public FootClass
 
 		CDTimerClass<FrameTimerClass> Comment;
 
-		int Fear;
+		FearType Fear;
 
 		bool IsBerzerk;
 

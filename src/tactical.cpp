@@ -567,22 +567,17 @@ void Tactical::Render_Overlays(Rect const & xpanrect, Rect const & ypanrect, boo
 	}
 }
 
-static inline void Fogged_Rect(Rect const & r)
-{
-	::Draw_Fogged_Objects(r);
-}
-
 // FUNCTION: GAMEMD 0x006D3470
 void Tactical::Render_Fogged_Objects(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
 {
 	if (fullredraw) {
-		::Draw_Fogged_Objects(TacticalRect);
+		Draw_Fogged_Objects(TacticalRect);
 	} else {
 		if (xpanrect.Is_Valid()) {
-			::Draw_Fogged_Objects(xpanrect);
+			Draw_Fogged_Objects(xpanrect);
 		}
 		if (ypanrect.Is_Valid()) {
-			::Draw_Fogged_Objects(ypanrect);
+			Draw_Fogged_Objects(ypanrect);
 		}
 	}
 
@@ -600,7 +595,7 @@ void Tactical::Render_Fogged_Objects(Rect const & xpanrect, Rect const & ypanrec
 			Rect rect2 = rect;
 			rect2.Y += TacticalRect.Y;
 
-			Fogged_Rect(rect2);
+			Draw_Fogged_Objects(rect2);
 		}
 	}
 
@@ -611,7 +606,7 @@ void Tactical::Render_Fogged_Objects(Rect const & xpanrect, Rect const & ypanrec
 			redraw = Intersect(TacticalRect, redraw);
 
 			if (redraw.Is_Valid()) {
-				::Draw_Fogged_Objects(redraw);
+				Draw_Fogged_Objects(redraw);
 			}
 		}
 	}
@@ -1385,28 +1380,13 @@ void Tactical::Set_Tactical_Position(Point2D const & point)
 	IsToRedraw = true;
 }
 
-static inline Point2D Project_Isometric_Point(Point2D const & iso, Coord const & coord)
-{
-	Point2D pixel = iso;
-	pixel.X /= CELL_LEPTON;
-	pixel.Y /= CELL_LEPTON;
-	pixel.Y -= Tactical::Z_Lepton_To_Pixel(coord.Z);
-	return(pixel);
-}
-
-static inline void World_To_View_Pixel(Tactical const & view, Coord const & coord, Point2D & relative)
-{
-	Point2D pixel = Tactical::Rectangular_To_Isometric(Point2D(coord.X, coord.Y));
-	relative = Project_Isometric_Point(pixel, coord);
-	relative -= Point2D(view.TacPixelX, view.TacPixelY);
-}
-
 // FUNCTION: GAMEMD 0x006D6070
 void Tactical::Set_Tactical_Position(Coord const & coord)
 {
 	Point2D pixel;
-	World_To_View_Pixel(*this, coord, pixel);
-	pixel += Point2D(TacPixelX, TacPixelY);
+	Coord_To_Pixel(coord, pixel);
+	pixel.X += TacPixelX;
+	pixel.Y += TacPixelY;
 	Set_Tactical_Position(pixel);
 }
 
