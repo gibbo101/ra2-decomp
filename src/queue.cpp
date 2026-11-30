@@ -327,41 +327,8 @@ extern unsigned int DAT_00B04474[256];
 int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClass *net, CDTimerClass<FrameTimerClass> *skip_crc, FrameSyncStruct *their);
 void __fastcall Clean_DoList(ConnManClass *net);
 
-static inline void _Clean_DoList1(ConnManClass *net)
-{
-	Clean_DoList(net);
-}
-static inline void _Clean_DoList2(ConnManClass *net)
-{
-	_Clean_DoList1(net);
-}
-static inline void _Clean_DoList3(ConnManClass *net)
-{
-	_Clean_DoList2(net);
-}
-static inline void _Clean_DoList4(ConnManClass *net)
-{
-	_Clean_DoList3(net);
-}
-static inline void _Clean_DoList5(ConnManClass *net)
-{
-	_Clean_DoList4(net);
-}
-static inline void _Clean_DoList6(ConnManClass *net)
-{
-	_Clean_DoList5(net);
-}
-static inline void _Clean_DoList7(ConnManClass *net)
-{
-	_Clean_DoList6(net);
-}
-static inline void _Clean_DoList8(ConnManClass *net)
-{
-	_Clean_DoList7(net);
-}
 void __fastcall Queue_Record(void);
-void __fastcall Queue_AI_Multiplayer(void);
-void __fastcall FUN_00652540(void *list);
+static void __fastcall Queue_AI_Multiplayer(void);
 void __fastcall FUN_0064DAB0(void);
 void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall FUN_006516F0(int index, EventClass *ev);
@@ -369,115 +336,20 @@ void __fastcall FUN_006BEC60(void);
 void __fastcall FUN_006BEC50(int code);
 extern unsigned char DAT_00B04880;
 
+static void Queue_AI_Normal(void);
+static void Queue_Playback(void);
+
 // FUNCTION: GAMEMD 0x00647260
 void Queue_AI(void)
 {
 	if (Session.Play) {
-		int numevents;
-		EventClass event;
-		int i;
-		int ok;
-		static int mx, my;
-		int max_houses;
-		HousesType base_house;
-		int key;
-		int testframe;
-
-		if (Keyboard->Check()) {
-			key = Keyboard->Get();
-			if (key == KA_ESC || Session.Attract) {
-				GameActive = 0;
-				return;
-			}
-		}
-
-		if (Session.Attract && Frame > 0 &&
-			(mx != Get_Mouse_X() || my != Get_Mouse_Y())) {
-			GameActive = 0;
-			return;
-		}
-		mx = Get_Mouse_X();
-		my = Get_Mouse_Y();
-
-		FUN_0064DAB0();
-		DAT_00B04474[Frame & 0xff] = DAT_00AC51FC;
-
-		if (Frame >= Session.TrapPrintCRC) {
-			if (DAT_00B04880) {
-				FUN_006516F0(Frame % 256, NULL);
-			} else {
-				Print_CRCs(NULL);
-			}
-			FUN_006BEC60();
-			FUN_006BEC50(0);
-		}
-
-		if (Frame == 0 && Session.Type != GAME_NORMAL) {
-			return;
-		}
-
-		testframe = ((Frame + (Session.FrameSendRate - 1)) / Session.FrameSendRate) * Session.FrameSendRate;
-		if ((Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) &&
-			Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
-			if (Frame != testframe) {
-				return;
-			}
-		}
-
-		ok = 1;
-		if (Session.RecordFile.Read(&numevents, sizeof(numevents)) == sizeof(numevents)) {
-			for (i = 0; i < numevents; i++) {
-				if (Session.RecordFile.Read(&event, sizeof(EventClass)) == sizeof(EventClass)) {
-					event.IsExecuted = 0;
-					DoList.Add(event);
-				}
-				else {
-					ok = 0;
-					break;
-				}
-			}
-		}
-		else {
-			ok = 0;
-		}
-
-		if (!ok) {
-			GameActive = 0;
-			return;
-		}
-
-		if (Session.Type == GAME_NORMAL) {
-			max_houses = 1;
-			base_house = PlayerPtr->Class->House;
-		}
-		else {
-			max_houses = Session.MaxPlayers;
-			base_house = HOUSE_FIRST;
-		}
-		if (!Execute_DoList(max_houses, base_house, NULL, NULL, NULL)) {
-			GameActive = 0;
-			return;
-		}
-
-		_Clean_DoList8(NULL);
+		Queue_Playback();
 	}
 	else {
 		switch (Session.Type) {
 			case GAME_SKIRMISH:
 			case GAME_NORMAL:
-				while (OutList.Count) {
-					OutList.First().IsExecuted = false;
-					DoList.Add(OutList.First());
-					FUN_00652540(&OutList);
-				}
-				if (Session.Record) {
-					Queue_Record();
-				}
-				if (!Execute_DoList(1, PlayerPtr->Class->House, NULL, NULL, NULL)) {
-					GameActive = 0;
-					return;
-				}
-				_Clean_DoList8(NULL);
+				Queue_AI_Normal();
 				break;
 
 			case GAME_MODEM:
@@ -718,7 +590,7 @@ static int Process_Send_Period(ConnManClass *net)
 }
 
 // FUNCTION: GAMEMD 0x006475F0
-void __fastcall Queue_AI_Multiplayer(void)
+static void __fastcall Queue_AI_Multiplayer(void)
 {
 	if (Session.Type == GAME_SKIRMISH) return;
 
@@ -2837,6 +2709,117 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 	fclose(fp);
 
+}
+
+static void Queue_AI_Normal(void)
+{
+	while (OutList.Count) {
+		OutList.First().IsExecuted = false;
+		DoList.Add(OutList.First());
+		OutList.Next();
+	}
+
+	if (Session.Record) {
+		Queue_Record();
+	}
+
+	if (!Execute_DoList(1, PlayerPtr->Class->House, NULL, NULL, NULL)) {
+		GameActive = 0;
+		return;
+	}
+
+	Clean_DoList(NULL);
+}
+
+static void Queue_Playback(void)
+{
+	int numevents;
+	EventClass event;
+	int i;
+	int ok;
+	static int mx, my;
+	int max_houses;
+	HousesType base_house;
+	int key;
+	int testframe;
+
+	if (Keyboard->Check()) {
+		key = Keyboard->Get();
+		if (key == KA_ESC || Session.Attract) {
+			GameActive = 0;
+			return;
+		}
+	}
+
+	if (Session.Attract && Frame > 0 &&
+		(mx != Get_Mouse_X() || my != Get_Mouse_Y())) {
+		GameActive = 0;
+		return;
+	}
+	mx = Get_Mouse_X();
+	my = Get_Mouse_Y();
+
+	FUN_0064DAB0();
+	DAT_00B04474[Frame & 0xff] = DAT_00AC51FC;
+
+	if (Frame >= Session.TrapPrintCRC) {
+		if (DAT_00B04880) {
+			FUN_006516F0(Frame % 256, NULL);
+		} else {
+			Print_CRCs(NULL);
+		}
+		FUN_006BEC60();
+		FUN_006BEC50(0);
+	}
+
+	if (Frame == 0 && Session.Type != GAME_NORMAL) {
+		return;
+	}
+
+	testframe = ((Frame + (Session.FrameSendRate - 1)) / Session.FrameSendRate) * Session.FrameSendRate;
+	if ((Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) &&
+		Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
+		if (Frame != testframe) {
+			return;
+		}
+	}
+
+	ok = 1;
+	if (Session.RecordFile.Read(&numevents, sizeof(numevents)) == sizeof(numevents)) {
+		for (i = 0; i < numevents; i++) {
+			if (Session.RecordFile.Read(&event, sizeof(EventClass)) == sizeof(EventClass)) {
+				event.IsExecuted = 0;
+				DoList.Add(event);
+			}
+			else {
+				ok = 0;
+				break;
+			}
+		}
+	}
+	else {
+		ok = 0;
+	}
+
+	if (!ok) {
+		GameActive = 0;
+		return;
+	}
+
+	if (Session.Type == GAME_NORMAL) {
+		max_houses = 1;
+		base_house = PlayerPtr->Class->House;
+	}
+	else {
+		max_houses = Session.MaxPlayers;
+		base_house = HOUSE_FIRST;
+	}
+	if (!Execute_DoList(max_houses, base_house, NULL, NULL, NULL)) {
+		GameActive = 0;
+		return;
+	}
+
+	Clean_DoList(NULL);
 }
 
 #pragma pack(push, 1)
