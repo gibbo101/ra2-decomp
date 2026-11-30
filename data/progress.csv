@@ -7266,6 +7266,7 @@ address,name,result,size,source,symbol
 0x005471B0,IsometricTileTypeClass::Ramp_Type,MATCH,49,src/isotype.cpp,?Ramp_Type@IsometricTileTypeClass@@QBEHH@Z
 0x00547370,IsometricTileTypeClass::Shadow_Caster_List,MATCH,2403,src/isotype.cpp,?Shadow_Caster_List@IsometricTileTypeClass@@QBEPBVCell@@XZ
 0x00547CE0,_$E214,MATCH,1,src/isotype.cpp,_$E214
+0x00547CF0,IsometricTileTypeClass::Draw_Tile,MATCH,6967,src/isotype.cpp,?Draw_Tile@IsometricTileTypeClass@@QBEXPAVLightConvertClass@@HAAVSurface@@HHV?$TRect@H@@HH_NH333H@Z
 0x00549830,IsometricTileTypeClass::Get_Tile_Image,MATCH,455,src/isotype.cpp,?Get_Tile_Image@IsometricTileTypeClass@@QAE_NHPAPAEHH@Z
 0x00549A00,World_To_Screen,MATCH,90,src/isotype.cpp,?World_To_Screen@@YIXHHAAH0@Z
 0x00549A60,IsometricTileTypeClass::Get_Y_Offset,MATCH,56,src/isotype.cpp,?Get_Y_Offset@IsometricTileTypeClass@@QAEHH@Z

@@ -11,8 +11,8 @@ over real objects or hard-coded addresses are rejected however well they score.
 `docs/AGENTS.md` holds the rules the agents follow and every lesson learned. Pull requests
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
-**Status (1 December 2026):** 3.77 MB of the game's 3.82 MB of code matches byte for byte
-(98.8%), in 19,337 of its 19,353 functions (99.9%) + 6 reconstructed. Counting each unmatched
+**Status (1 December 2026):** 3.78 MB of the game's 3.82 MB of code matches byte for byte
+(99.0%), in 19,338 of its 19,353 functions (99.9%) + 6 reconstructed. Counting each unmatched
 function at its best attempt so far, the fuzzy match is 99.9%. Each function is checked on
 its own, and `tools/exelink/` links the whole executable with every matched function at its
 original address: with the original's bytes for what isn't matched yet, the image is
@@ -96,7 +96,8 @@ out of history.
 - [meastes](https://github.com/meastes): matched functions in the map, VQA loading,
   static-sound saving, Techno line drawing, the conflict-territory lookup, unit destination assignment and the random map's
   region seeding (Create_Region_From_Cell's side cells), the lobby join's narrow-text
-  helper and Allocate_Surfaces' memory-flag helper, ported from their matching decompilation
+  helper, Allocate_Surfaces' memory-flag helper and the opening of the isometric tile
+  drawer (Draw_Tile's lock point and y-clip test), ported from their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
   GPL-3.0-or-later).
 - [r-melvin](https://github.com/r-melvin): wrote `tools/exelink/`, the whole-executable
