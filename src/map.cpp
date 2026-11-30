@@ -8293,8 +8293,7 @@ void MapClass::Repair_Low_Bridge_NS(Cell const & cell)
 	do {
 		CellClass * cellptr1 = &Map[cellnum];
 		CellClass * cellptr2 = &Map[cellnum - Cell(1, 0)];
-		CellClass * cellptr3;
-		cellptr3 = &Map[cellnum + Cell(1, 0)];
+		CellClass * cellptr3 = &Map[cellnum + Cell(1, 0)];
 
 		Rect draw_rect = Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect());
 
@@ -8336,8 +8335,8 @@ void MapClass::Repair_Low_Bridge_NS(Cell const & cell)
 			draw_rect = Union(draw_rect, Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect())) - TacticalRect.TopLeft;
 			TacticalMap->Register_Dirty_Area(draw_rect, false);
 
-			if (otype != OVERLAY_LOWBRIDGE_28) {
-			} else {
+			bool tmp0 = otype == OVERLAY_LOWBRIDGE_28;
+			if (tmp0) {
 				Map.Radar_Background(cellnum);
 				Map.Radar_Background(cellnum + Cell(1, 0));
 				Map.Radar_Background(cellnum - Cell(1, 0));
@@ -8351,16 +8350,16 @@ void MapClass::Repair_Low_Bridge_NS(Cell const & cell)
 			cellptr3->Kill_Illegal_Occupiers(false);
 		}
 
-		cellnum.Y += 1;
+		cellnum.Y++;
 	} while (Is_Low_Bridge(cellnum));
 
 	if (changed) {
 		Update_Pathfinding_1();
 	}
 
-	if (!recalc_rect.Is_Valid()) goto skip0;
-	Recalc_Cells_In_Rect(recalc_rect);
-skip0:;
+	if (recalc_rect.Is_Valid() != 0) {
+		Recalc_Cells_In_Rect(recalc_rect);
+	}
 }
 
 // FUNCTION: GAMEMD 0x005800D0
@@ -8463,8 +8462,7 @@ void MapClass::FUN_00580600(Cell const & cell)
 	do {
 		CellClass * cellptr1 = &Map[cellnum];
 		CellClass * cellptr2 = &Map[cellnum - Cell(1, 0)];
-		CellClass * cellptr3;
-		cellptr3 = &Map[cellnum + Cell(1, 0)];
+		CellClass * cellptr3 = &Map[cellnum + Cell(1, 0)];
 
 		Rect draw_rect = Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect());
 
@@ -8506,8 +8504,8 @@ void MapClass::FUN_00580600(Cell const & cell)
 			draw_rect = Union(draw_rect, Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect())) - TacticalRect.TopLeft;
 			TacticalMap->Register_Dirty_Area(draw_rect, false);
 
-			if (otype != LB2(28)) {
-			} else {
+			bool tmp0 = otype == LB2(28);
+			if (tmp0) {
 				Map.Radar_Background(cellnum);
 				Map.Radar_Background(cellnum + Cell(1, 0));
 				Map.Radar_Background(cellnum - Cell(1, 0));
@@ -8521,16 +8519,16 @@ void MapClass::FUN_00580600(Cell const & cell)
 			cellptr3->Kill_Illegal_Occupiers(false);
 		}
 
-		cellnum.Y += 1;
+		cellnum.Y++;
 	} while (Is_Low_Bridge2(cellnum));
 
 	if (changed) {
 		Update_Pathfinding_1();
 	}
 
-	if (!recalc_rect.Is_Valid()) goto skip0;
-	Recalc_Cells_In_Rect(recalc_rect);
-skip0:;
+	if (recalc_rect.Is_Valid() != 0) {
+		Recalc_Cells_In_Rect(recalc_rect);
+	}
 }
 
 // FUNCTION: GAMEMD 0x00580B20
