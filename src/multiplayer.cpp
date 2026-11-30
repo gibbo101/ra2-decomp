@@ -358,10 +358,7 @@ void MultiplayerGameMode::DrawTeamDropdown(HWND hwnd, DynamicVectorClass<MultiMi
 void MultiplayerGameMode::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 {
 	FUN_00623840(hwnd);
-	for (int i = 0; i < MPTeams.Count(); i++) {
-		delete MPTeams[i];
-	}
-	MPTeams.Clear();
+	FUN_005D6750();
 	CreateMPTeams(&MPTeams);
 	if (index >= 0 && index < Session.Players.Count()) {
 		int slot = Session.Players[index]->Slot.SpectatorFlag;
@@ -380,10 +377,7 @@ void MultiplayerGameMode::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 MultiplayerTeam * MultiplayerGameMode::FUN_005D6620(int index)
 {
 	if (MPTeams.Count() < 3) {
-		for (int i = 0; i < MPTeams.Count(); i++) {
-			delete MPTeams[i];
-		}
-		MPTeams.Clear();
+		FUN_005D6750();
 		CreateMPTeams(&MPTeams);
 	}
 	for (int i = 0; i < MPTeams.Count(); i++) {

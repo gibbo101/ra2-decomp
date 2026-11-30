@@ -1167,10 +1167,7 @@ bool __fastcall FUN_007335F0(TechnoClass * techno, int unused);
 // FUNCTION: GAMEMD 0x007331B0
 void FUN_007331B0(void)
 {
-	if (DAT_00B0FE6C) {
-		delete DAT_00B0FE6C;
-		DAT_00B0FE6C = NULL;
-	}
+	FUN_00730970();
 	TechnoList * list = FUN_00732050();
 	DAT_00B0FE6C = list;
 	if (list->Count() == 0) {

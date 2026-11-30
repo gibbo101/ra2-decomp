@@ -396,16 +396,7 @@ top:
 				unsigned int avail = STM_AccessTotalBytes(DAT_00AA0464);
 				if (avail == 0) {
 					if (DAT_00AA046C) {
-						if (DAT_00AA0448) {
-							EnterCriticalSection(&DAT_00AA0418);
-							StreamerThreadFlush();
-							DAT_00AA0444 = 0;
-							if (DAT_00AA0468) {
-								fclose(DAT_00AA0468);
-								DAT_00AA0468 = 0;
-							}
-							LeaveCriticalSection(&DAT_00AA0418);
-						}
+						FUN_0053E5F0();
 						goto top;
 					}
 					continue;

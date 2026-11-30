@@ -402,11 +402,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		}
 	}
 	if (msg == WM_COMMAND) {
-		DAT_00ABF239 = false;
-		if (DAT_00ABF240 != NULL) {
-			DAT_00ABF23A = false;
-			ShowWindow(DAT_00ABF240, SW_HIDE);
-		}
+		FUN_005BC400();
 		return TRUE;
 	}
 	return FALSE;

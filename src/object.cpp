@@ -140,10 +140,7 @@ ObjectClass::~ObjectClass(void)
 	CustomSoundController.Stop();
 	AmbientSoundController.FUN_00405C00();
 	CustomSoundController.FUN_00405C00();
-	if (LineTrailer != NULL) {
-		LineTrailer->Release_Owner();
-		LineTrailer = NULL;
-	}
+	Clear_Line_Trail();
 	if (IsSubmittedToLayer) {
 		Logic.Remove(this);
 	}
@@ -723,10 +720,7 @@ void ObjectClass::Detach(AbstractClass const * target, bool all)
 // FUNCTION: GAMEMD 0x005F5280
 void ObjectClass::Detach_All(bool all)
 {
-	if (LineTrailer != NULL) {
-		LineTrailer->Release_Owner();
-		LineTrailer = NULL;
-	}
+	Clear_Line_Trail();
 
 	HouseClass * owner = Owner_HouseClass();
 	bool sensed = false;

@@ -866,8 +866,7 @@ DialStatusType NullModemClass::Dial_Modem(char * string, DialMethodType method, 
 		DebugString("Calling dial function\n");
 		SerialPort->Dial_Modem(string);
 
-		SerialPort->Set_Abort_Function((int(*)(void))Abort_Modem);
-		ModemDialogIsOpen = false;
+		Setup_Abort_Modem();
 
 		delay = ModemWaitCarrier;
 		DebugString("Waiting for dial result\n");
@@ -943,8 +942,7 @@ DialStatusType NullModemClass::Dial_Modem(char * string, DialMethodType method, 
 			}
 		}
 
-		SerialPort->Set_Abort_Function(NULL);
-		ModemDialogIsOpen = false;
+		Remove_Abort_Modem();
 
 		OwnerDraw::End_Dialog(dialog);
 	}

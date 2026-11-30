@@ -2207,7 +2207,7 @@ MapSeedClass::MapSeedClass(void) :
 	MapDescription[0] = L'\0';
 	Description = MapDescription;
 	if (FUN_00734FD0()) {
-		wcscpy(MapDescription, StringTable::LoadString("TXT_RANDOM_MAP_DESCRIPTION", NULL, "D:\\ra2mdpost\\MapGen.cpp", 3934));
+		Reload_Description();
 	}
 }
 
@@ -2930,7 +2930,7 @@ void MapSeedClass::Randomize(void)
 	Resources = Sim_Random_Pick(0, 3);
 	Height = Width = Sim_Random_Pick(0, 3);
 	Randomize(MapType);
-	wcscpy(MapDescription, StringTable::LoadString("TXT_RANDOM_MAP_DESCRIPTION", NULL, "D:\\ra2mdpost\\MapGen.cpp", 3934));
+	Reload_Description();
 	Seed = Sim_Random_Pick(0, 65535);
 	Fixup_Settings();
 }

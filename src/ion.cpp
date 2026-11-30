@@ -828,6 +828,7 @@ void __fastcall FUN_007518C0(bool enabled);
 void __fastcall Remove_Speech_Hold(void);
 void __fastcall FUN_0053BBA0(bool forward);
 void FUN_0053BAF0(void);
+void FUN_0053BB80(void);
 
 void Audio_Stop_Events(void);
 void __fastcall FUN_007529A0(bool);
@@ -904,10 +905,7 @@ void FUN_0053B560(void)
 			}
 			DAT_00A9FAB0 = 0;
 			DSurface::Composite->Blit_From(*DAT_00A9FA9C_Surface, false, true);
-			if (DAT_00A9FA9C_Surface != NULL) {
-				delete DAT_00A9FA9C_Surface;
-			}
-			DAT_00A9FA9C_Surface = NULL;
+			FUN_0053BB80();
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
 		break;

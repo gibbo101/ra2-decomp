@@ -378,9 +378,7 @@ void AirstrikeClass::FUN_0041DC80(FootClass * foot)
 		}
 	}
 	if (PlanesLeft <= 0) {
-		TeamDissolveFrame = Unsorted::CurrentFrame;
-		IsOnMission = false;
-		unknown_bool_3D = false;
+		FUN_0041DD10();
 	}
 }
 

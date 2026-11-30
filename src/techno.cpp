@@ -6518,9 +6518,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 
 	if (TarCom == target && clear_target) {
 		if (all || target->Owner_HouseClass() != House) {
-			if (TargetingTimer > 10 && !ScenarioInit) {
-				TargetingTimer = Scen->RandomNumber(4, 8);
-			}
+			FUN_0070F770();
 			Assign_Target(NULL);
 			if (Has_Suspended_Mission()) {
 				Restore_Mission();
@@ -8854,11 +8852,7 @@ void TechnoClass::GattlingRateDown(int rate)
 {
 	GattlingSoundController.EndLooping();
 	IsGattlingSoundPlaying = false;
-	int amount = Techno_Type_Class()->RateDown * rate;
-	GattlingValue -= amount;
-	if (GattlingValue < 0 || amount == 0) {
-		GattlingValue = 0;
-	}
+	FUN_0070DE40(Techno_Type_Class()->RateDown * rate);
 	int value = GattlingValue;
 	int stage = CurrentGattlingStage;
 	if (value == 0 && stage == 0) {
