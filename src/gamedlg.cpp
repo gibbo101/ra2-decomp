@@ -323,7 +323,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 }
 
 // FUNCTION: GAMEMD 0x004E23C0
-void __fastcall FUN_004E23C0(HWND window, int id, int unused, int code)
+void __fastcall Game_Controls_Dialog_On_COMMAND(HWND window, int id, int unused, int code)
 {
 	int * retval = (int *)GetWindowLong(window, DWL_USER);
 	switch (id) {

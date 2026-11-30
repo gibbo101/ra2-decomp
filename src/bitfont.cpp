@@ -620,7 +620,7 @@ int BitFont::FUN_004349B0(wchar_t ch)
 }
 
 // FUNCTION: GAMEMD 0x004349F0
-void BitFont::FUN_004349F0(void)
+void BitFont::Init(void)
 {
 	InternalPTR = 0;
 	field_20 = 0;

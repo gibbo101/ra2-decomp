@@ -38,8 +38,8 @@ class WDTTerritory : public ReferenceCounted {
 
 		char *To_String(void);
 
-		int FUN_007667E0(void) { return(UnitCount); }
-		int FUN_007667F0(void) { return(TechLevel); }
+		int WDT_Get_Unit_Count(void) { return(UnitCount); }
+		int WDT_Get_Tech_Level(void) { return(TechLevel); }
 
 	public:
 		int Index;
@@ -536,7 +536,7 @@ namespace WorldDominationTour
 	};
 
 	template<class T>
-	rc_ptr<ValueGameOption<T> > __fastcall FUN_00766880(unsigned int bitmask, int (WDTTerritory::*getter)(void), Wstring string, int priority)
+	rc_ptr<ValueGameOption<T> > __fastcall Create(unsigned int bitmask, int (WDTTerritory::*getter)(void), Wstring string, int priority)
 	{
 		return(rc_ptr<ValueGameOption<T> >(new ValueGameOption<T>(bitmask, getter, string, priority)));
 	}

@@ -137,8 +137,8 @@ class MapClass: public GScreenClass
 		bool Can_Repair_Bridge(Cell const & cell);
 		void DestroyConcreteBridgeAt(Cell const & cell);
 		void DestroyWoodBridgeAt(Cell const & cell);
-		void FUN_00574780(Cell const & cell);
-		void FUN_005749C0(Cell const & cell);
+		void Destroy_Low_Bridge_Span(Cell const & cell);
+		void Destroy_Low_Bridge2_Span(Cell const & cell);
 		void FUN_00575220(Cell const & cell);
 		void FUN_00575540(Cell const & cell);
 		void FUN_00575870(Cell const & cell);
@@ -149,7 +149,7 @@ class MapClass: public GScreenClass
 		bool FUN_0057D530(Cell const & cell);
 		void FUN_0057E7A0(Cell const & cell);
 		void FUN_0057ED00(Cell const & cell);
-		void FUN_0057F440(Cell const & cell);
+		void Repair_Low_Bridge2_Span(Cell const & cell);
 		void FUN_005800D0(Cell const & cell);
 		void FUN_00580600(Cell const & cell);
 		static bool Is_Low_Bridge2(Cell const & cell);
@@ -376,5 +376,5 @@ extern CellClass InvalidCell;
 
 int SubzoneHash(unsigned int const & key);
 extern int MZonePassability[MZONE_COUNT][PASSABLE_COUNT];
-bool FUN_00574600(int tile, int dir, CellClass * cell);
+bool Is_Bridge_Span_End(int tile, int dir, CellClass * cell);
 bool FUN_005746C0(int tile, CellClass * cell);

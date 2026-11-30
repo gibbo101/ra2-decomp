@@ -81,7 +81,7 @@ int __fastcall FUN_004E3320(int side)
 }
 
 // FUNCTION: GAMEMD 0x004E3380
-int __fastcall FUN_004E3380(int id)
+int __fastcall Player_Flag_Slot(int id)
 {
 	if (id == 0x6da) return 0;
 	if (id == 0x6db) return 1;
@@ -403,7 +403,7 @@ void FUN_004E43C0(void)
 }
 
 // FUNCTION: GAMEMD 0x004E44E0
-int __fastcall FUN_004E44E0(int id)
+int __fastcall Combo_Color(int id)
 {
 	int color = FUN_004E4230(id);
 	for (int i = 0; i < 9; i++) {
@@ -504,7 +504,7 @@ void __fastcall FUN_004E49A0(HWND dialog, int id, int wanted)
 {
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
-	int owned = FUN_004E44E0(id);
+	int owned = Combo_Color(id);
 	if (owned != -1) {
 		DAT_008B4038[owned].Owner = -1;
 	}
@@ -528,7 +528,7 @@ void __fastcall FUN_004E49A0(HWND dialog, int id, int wanted)
 // FUNCTION: GAMEMD 0x004E4C20
 void __fastcall FUN_004E4C20(HWND dialog, int id)
 {
-	int owned = FUN_004E44E0(id);
+	int owned = Combo_Color(id);
 	if (owned != -1) {
 		DAT_008B4038[owned].Owner = -1;
 	}

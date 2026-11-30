@@ -155,7 +155,7 @@ HRESULT STDMETHODCALLTYPE ParasiteClass::GetClassID(CLSID * retval)
 }
 
 // FUNCTION: GAMEMD 0x00629710
-void ParasiteClass::FUN_00629710(void)
+void ParasiteClass::Reset_Grapple_Counters(void)
 {
 	GrappleAnimDelay = 0;
 	GrappleAnimFrame = 0;
@@ -229,7 +229,7 @@ void ParasiteClass::UpdateSquid(void)
 				}
 			}
 			GrappleState = 1;
-			FUN_00629710();
+			Reset_Grapple_Counters();
 			UpdateGrapple();
 			break;
 		}
@@ -237,7 +237,7 @@ void ParasiteClass::UpdateSquid(void)
 		case 1:
 			if (UpdateGrapple()) {
 				GrappleState = Scen->RandomNumber(0, 1) ? 2 : 3;
-				FUN_00629710();
+				Reset_Grapple_Counters();
 				UpdateGrapple();
 				Victim->CreateWakes(coord);
 			}
@@ -249,7 +249,7 @@ void ParasiteClass::UpdateSquid(void)
 		case 3:
 			if (UpdateGrapple()) {
 				GrappleState = 4;
-				FUN_00629710();
+				Reset_Grapple_Counters();
 				UpdateGrapple();
 			}
 			{
@@ -295,7 +295,7 @@ void ParasiteClass::UpdateSquid(void)
 			Victim->Take_Damage(damage, 0, warhead, Owner, false, true, NULL);
 			if (Victim != NULL) {
 				GrappleState = Scen->RandomNumber(0, 1) ? 2 : 3;
-				FUN_00629710();
+				Reset_Grapple_Counters();
 				UpdateGrapple();
 				Victim->CreateWakes(coord);
 			} else {

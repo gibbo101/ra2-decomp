@@ -4394,7 +4394,7 @@ void MapClass::Repair_Bridge(Cell const & cell)
 	for (int x = -2; x < 3; x++) {
 		for (int y = -2; y < 3; y++) {
 			if (Is_Low_Bridge2(cell + Cell(x, y))) {
-				FUN_0057F440(cell + Cell(x, y));
+				Repair_Low_Bridge2_Span(cell + Cell(x, y));
 				return;
 			}
 		}
@@ -4584,7 +4584,7 @@ void MapClass::DestroyConcreteBridgeAt(Cell const &cell)
 	for (int x = -2; x < 3; ++x) {
 		for (int y = -2; y < 3; ++y) {
 			if (Is_Low_Bridge2(cell + Cell(x, y))) {
-				FUN_005749C0(cell + Cell(x, y));
+				Destroy_Low_Bridge2_Span(cell + Cell(x, y));
 				return;
 			}
 		}
@@ -4678,7 +4678,7 @@ destroy_span:
 			    end.Y > MapRect.Y + MapRect.Height)
 				goto destroy_connections;
 			tile = spanptr->ITType - IsometricTileTypeClass::BridgeSet + 1;
-			if (FUN_00574600(tile, step, spanptr))
+			if (Is_Bridge_Span_End(tile, step, spanptr))
 				break;
 		}
 		if (tile != -1) {
@@ -4698,7 +4698,7 @@ finished:
 }
 
 // FUNCTION: GAMEMD 0x00574600
-bool FUN_00574600(int tile, int dir, CellClass * cell)
+bool Is_Bridge_Span_End(int tile, int dir, CellClass * cell)
 {
 	if (dir == 2) {
 		if (tile == IsometricTileTypeClass::BridgeBottomRight1 && cell->SubTile == 4) {
@@ -4749,7 +4749,7 @@ bool FUN_005746C0(int tile, CellClass * cell)
 }
 
 // FUNCTION: GAMEMD 0x00574780
-void MapClass::FUN_00574780(Cell const & cell)
+void MapClass::Destroy_Low_Bridge_Span(Cell const & cell)
 {
 	int overlay = Map[cell].Overlay;
 	if (overlay >= 0x4A && overlay <= 0x52 || overlay >= 0x5C && overlay <= 0x5F || overlay == 0x64) {
@@ -4772,7 +4772,7 @@ void MapClass::FUN_00574780(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x005749C0
-void MapClass::FUN_005749C0(Cell const & cell)
+void MapClass::Destroy_Low_Bridge2_Span(Cell const & cell)
 {
 	int overlay = Map[cell].Overlay;
 	if (overlay >= 0xCD && overlay <= 0xD5 || overlay >= 0xDF && overlay <= 0xE2 || overlay == 0xE7) {
@@ -4800,7 +4800,7 @@ void MapClass::DestroyWoodBridgeAt(Cell const &cell)
 	for (int x = -2; x < 3; ++x) {
 		for (int y = -2; y < 3; ++y) {
 			if (Is_Low_Bridge(cell + Cell(x, y))) {
-				FUN_00574780(cell + Cell(x, y));
+				Destroy_Low_Bridge_Span(cell + Cell(x, y));
 				return;
 			}
 		}
@@ -4894,7 +4894,7 @@ destroy_span:
 			    end.Y > MapRect.Y + MapRect.Height)
 				goto destroy_connections;
 			tile = spanptr->ITType - IsometricTileTypeClass::TrainBridgeSet + 1;
-			if (FUN_00574600(tile, step, spanptr))
+			if (Is_Bridge_Span_End(tile, step, spanptr))
 				break;
 		}
 		if (tile != -1) {
@@ -8184,7 +8184,7 @@ void MapClass::Repair_Low_Bridge_Span(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057F440
-void MapClass::FUN_0057F440(Cell const & cell)
+void MapClass::Repair_Low_Bridge2_Span(Cell const & cell)
 {
 	OverlayType overlay = Map[cell].Overlay;
 

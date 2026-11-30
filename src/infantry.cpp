@@ -3853,7 +3853,7 @@ void InfantryClass::Cheer(bool force)
 }
 
 // FUNCTION: GAMEMD 0x00522C30
-bool InfantryClass::FUN_00522C30(DoType doing) const
+bool InfantryClass::Is_Idle_Doing(DoType doing) const
 {
 	if (doing == 9 || doing == 0xa || doing == 0x12 || doing == 0x13 || doing == 0x17 || doing == 0x20) {
 		return(true);
@@ -3862,7 +3862,7 @@ bool InfantryClass::FUN_00522C30(DoType doing) const
 }
 
 // FUNCTION: GAMEMD 0x00522C60
-bool InfantryClass::FUN_00522C60(DoType doing) const
+bool InfantryClass::Is_Death_Doing(DoType doing) const
 {
 	return(doing == 0xb || doing == 0xc || doing == 0xd || doing == 0xe || doing == 0xf || doing == 0x22 || doing == 0x23 || doing == 0x24 || doing == 0x14 || doing == 0x15);
 }
@@ -4040,7 +4040,7 @@ RTTIType InfantryClass::Fetch_RTTI(void) const
 // FUNCTION: GAMEMD 0x0051C8B0
 FireErrorType InfantryClass::Can_Fire(AbstractClass * target, int which, bool check_range) const
 {
-	if (FUN_00522C60(Doing)) {
+	if (Is_Death_Doing(Doing)) {
 		return FIRE_CANT;
 	}
 	if (Combat_Damage() < 0) {

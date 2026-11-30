@@ -1828,7 +1828,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 }
 
 // FUNCTION: GAMEMD 0x0064CD30
-void __fastcall FUN_0064CD30(int start, int count, xTargetClass whom, xTargetClass * destination)
+void __fastcall Update_Event_Destination(int start, int count, xTargetClass whom, xTargetClass * destination)
 {
 	for (int i = start; i <= start + count; i++) {
 		if (whom == MegaMissionList[i].Data.MegaMission.Whom) {
@@ -1929,14 +1929,14 @@ void __fastcall FUN_0064CDA0(int start, int count)
 				newcell = !found ? lastgood : Cell((int)pos.X, (int)pos.Y);
 				cells[n] = newcell;
 				TargetClass dest(&Map[newcell]);
-				FUN_0064CD30(start, count, TargetClass(mover), &dest);
+				Update_Event_Destination(start, count, TargetClass(mover), &dest);
 				Map[newcell].IsToGrowVeins = true;
 				taken[n] = true;
 			}
 			for (int scan = n + 1; scan < movers.Count(); scan++) {
 				if (!taken[scan] && mover->Get_Cell() == movers[scan]->Get_Cell()) {
 					TargetClass dest(&Map[newcell]);
-					FUN_0064CD30(start, count, TargetClass(movers[scan]), &dest);
+					Update_Event_Destination(start, count, TargetClass(movers[scan]), &dest);
 					taken[scan] = true;
 				}
 			}
@@ -3411,7 +3411,7 @@ void FUN_00652100(void)
 namespace FPSCounter { extern unsigned CurrentFrameRate; }
 
 // FUNCTION: GAMEMD 0x00652110
-void __fastcall FUN_00652110(FrameSyncStruct *their, int index)
+void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index)
 {
 	long frame;
 	unsigned int delay;
@@ -3598,7 +3598,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 					}
 					if (their[player].frame < mega->Frame - mega->Delay) {
 						their[player].frame = mega->Frame - mega->Delay;
-						FUN_00652110(their, player);
+						Calc_Frames_Behind(their, player);
 						if (Ipx.Connection_Name(mega->ID)) {
 							DebugString("Got MEGAFRAMEINFO frame update from %s. New frame = %d\n",
 										FUN_007350C0(Ipx.Connection_Name(mega->ID)), their[player].frame);
@@ -3650,7 +3650,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 				DebugString("Player ready\n");
 			}
 			t->frame = event->Frame - event->Data.FrameInfo.Delay;
-			FUN_00652110(their, index);
+			Calc_Frames_Behind(their, index);
 		}
 		if (event->Data.FrameInfo.CommandCount > t->sent) {
 			t->sent = event->Data.FrameInfo.CommandCount;

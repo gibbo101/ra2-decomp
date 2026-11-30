@@ -998,7 +998,7 @@ void SidebarClass::SetTab(int tab)
 }
 
 // FUNCTION: GAMEMD 0x006A76F0
-void SidebarClass::FUN_006A76F0(int tab)
+void SidebarClass::Start_Tab_Flash(int tab)
 {
 	int delay = 10 - Unsorted::CurrentFrame % 10;
 	TabButtons[tab].StartFlashing(10, delay, (Unsorted::CurrentFrame + delay) / 10 % 2 == 0);
@@ -1186,13 +1186,13 @@ bool SidebarClass::Activate(int control)
 }
 
 // FUNCTION: GAMEMD 0x006A8080
-int SidebarClass::FUN_006A8080(int count)
+int SidebarClass::Cameos_Width(int count)
 {
 	return DAT_00B0B4FC * count;
 }
 
 // FUNCTION: GAMEMD 0x006A8090
-int SidebarClass::FUN_006A8090(int count)
+int SidebarClass::Cameos_Height(int count)
 {
 	return DAT_00B0B500 * count + 1;
 }
@@ -1272,7 +1272,7 @@ void SidebarClass::StripClass::Init_IO(int id)
 			SelectClass & g = SelectButton[ID * 60 + slot];
 			g.ID = 202;
 			g.X = Map.Column[ID].X + DAT_00B0B4FC * col;
-			g.Y = Map.Column[ID].Y + FUN_006A8090(row);
+			g.Y = Map.Column[ID].Y + Cameos_Height(row);
 			g.Width = 60;
 			g.Height = 48;
 			g.Set_Owner(*this, slot);
@@ -1772,8 +1772,8 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					bool production = false;
 					bool completed = false;
 					bool darken = false;
-					int x = X + SidebarClass::FUN_006A8080(col) - SidebarRect.X;
-					int y = Y + SidebarClass::FUN_006A8090(row);
+					int x = X + SidebarClass::Cameos_Width(col) - SidebarRect.X;
+					int y = Y + SidebarClass::Cameos_Height(row);
 					bool hover = false;
 					SelectClass & button = SelectButton[ID * 60 + row * columns + col];
 
@@ -1785,7 +1785,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					TechnoTypeClass const * obj = NULL;
 
 					if (index < BuildableCount) {
-						hover = button.FUN_006ABA20();
+						hover = button.Is_Hover_Live();
 
 						if (Buildables[index].BuildableType != RTTI_SPECIAL) {
 							obj = Fetch_Techno_Type(Buildables[index].BuildableType, Buildables[index].BuildableID);
@@ -1953,7 +1953,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				for (row = 0; row < count; row++) {
 					int index = row + TopIndex;
 					int x = X - SidebarRect.X;
-					int y = Y + SidebarClass::FUN_006A8090(row * 2);
+					int y = Y + SidebarClass::Cameos_Height(row * 2);
 					if (index >= Map.DiplomacyNumHouses) {
 						break;
 					}
@@ -2493,7 +2493,7 @@ void SidebarClass::StripClass::SelectClass::OnMouseLeave(void)
 }
 
 // FUNCTION: GAMEMD 0x006ABA20
-bool SidebarClass::StripClass::SelectClass::FUN_006ABA20(void)
+bool SidebarClass::StripClass::SelectClass::Is_Hover_Live(void)
 {
 	return IsMouseOver && !UserInputLocked;
 }
@@ -2568,7 +2568,7 @@ bool SidebarClass::StripClass::Abandon_Production(FactoryClass const * factory)
 
 
 // FUNCTION: GAMEMD 0x006ABC40
-void FUN_006ABC40(void)
+void Zoom_Mode_Control(void)
 {
 	if (Session.Type != GAME_NORMAL) {
 		SpecialDialog = SDLG_SPECIAL;

@@ -117,7 +117,7 @@ bool BaseClass::Is_Built(int index) const
 }
 
 // FUNCTION: GAMEMD 0x0042E800
-bool BaseClass::FUN_0042E800(int index) const
+bool BaseClass::Is_Placed(int index) const
 {
 	return(Nodes[index].Placed);
 }

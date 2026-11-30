@@ -88,7 +88,7 @@ Point2D __fastcall FUN_0072A9C0(Rect const * rect)
 }
 
 // FUNCTION: GAMEMD 0x0072A9D0
-void __fastcall FUN_0072A9D0(Point2D * dest, Point2D const * src)
+void __fastcall Assign_Point(Point2D * dest, Point2D const * src)
 {
 	*dest = *src;
 }
@@ -121,13 +121,13 @@ void * Load_Alloc_Data(FileClass & file);
 void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, ConvertClass ** convert);
 void FUN_00534E50(void);
 void FUN_00534DE0(void);
-void __fastcall FUN_0072EC70(int width, int height);
+void __fastcall Layout_Interface_Art(int width, int height);
 void FUN_0072EF60(void);
 void FUN_0072F140(void);
 void FUN_00730100(void);
 void FUN_00730400(void);
-void FUN_00730530(void);
-void FUN_0072EB50(void);
+void Free_Sidebar_Rects(void);
+void Load_Interface_Shapes(void);
 extern int DAT_00B0FA20;
 void FUN_0072B130(void);
 void FUN_0072B230(void);
@@ -2300,13 +2300,13 @@ void FUN_0072D960(void)
 	}
 }
 
-void FUN_0072DB00(void);
+void Load_Side_Animation_Shapes(void);
 void FUN_0072DBC0(void);
 
 // FUNCTION: GAMEMD 0x0072D9A0
 void FUN_0072D9A0(void)
 {
-	FUN_0072DB00();
+	Load_Side_Animation_Shapes();
 	FUN_0072DBC0();
 }
 
@@ -2351,7 +2351,7 @@ ConvertClass * FUN_0072DAF0(void)
 }
 
 // FUNCTION: GAMEMD 0x0072DB00
-void FUN_0072DB00(void)
+void Load_Side_Animation_Shapes(void)
 {
 	if (VideoModeWidth == 0x280) {
 		DAT_00B0FB48 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CB8, DAT_00B0FCC8);
@@ -2445,21 +2445,21 @@ void FUN_0072DCF0(void)
 	}
 }
 
-void FUN_0072EC30(void);
+void Load_Interface_Palettes(void);
 
 // FUNCTION: GAMEMD 0x0072DDB0
 void FUN_0072DDB0(void)
 {
 	if (!DAT_00B0FBE0) {
 		FUN_00534E50();
-		FUN_0072EB50();
-		FUN_0072EC30();
-		FUN_0072EC70(VideoModeWidth, VideoModeHeight);
+		Load_Interface_Shapes();
+		Load_Interface_Palettes();
+		Layout_Interface_Art(VideoModeWidth, VideoModeHeight);
 		DAT_00B0FBE0 = true;
 	}
 }
 
-void FUN_0072F1D0(void);
+void Free_Interface_Rects(void);
 
 // FUNCTION: GAMEMD 0x0072DEF0
 void FUN_0072DEF0(void)
@@ -2468,7 +2468,7 @@ void FUN_0072DEF0(void)
 		DAT_00B0FBE0 = false;
 		FUN_0072EF60();
 		FUN_0072F140();
-		FUN_0072F1D0();
+		Free_Interface_Rects();
 		FUN_00534DE0();
 	}
 }
@@ -2483,8 +2483,8 @@ void FUN_0072DFB0(void)
 // FUNCTION: GAMEMD 0x0072E1B0
 void __fastcall FUN_0072E1B0(int width, int height)
 {
-	FUN_0072F1D0();
-	FUN_0072EC70(width, height);
+	Free_Interface_Rects();
+	Layout_Interface_Art(width, height);
 }
 
 // FUNCTION: GAMEMD 0x0072E260
@@ -2531,7 +2531,7 @@ ConvertClass * OwnerDraw::GetSmallButtonAnimConvert(void)
 	return DAT_00B0FBDC;
 }
 
-void __fastcall FUN_0072E2D0(Surface * surface, Rect const * area);
+void __fastcall Draw_Interface_Borders(Surface * surface, Rect const * area);
 
 #include "draw.h"
 
@@ -2539,7 +2539,7 @@ void __fastcall FUN_0072E2D0(Surface * surface, Rect const * area);
 void __fastcall FUN_0072E450(Surface * surface, Rect const * area, bool flag)
 {
 	FUN_0072DDB0();
-	FUN_0072E2D0(surface, area);
+	Draw_Interface_Borders(surface, area);
 	Point2D pt(0, 0);
 	Rect r = *area;
 	if (r.Width > 0x320) {
@@ -2644,7 +2644,7 @@ void __fastcall FUN_0072E990(Surface * surface, Rect const * clip)
 // FUNCTION: GAMEMD 0x0072E9F0
 void __fastcall FUN_0072E9F0(Surface * surface, Rect const * clip)
 {
-	FUN_0072E2D0(surface, clip);
+	Draw_Interface_Borders(surface, clip);
 	FUN_0072E450(surface, clip, false);
 	FUN_0072E990(surface, clip);
 }
@@ -2661,13 +2661,13 @@ void __fastcall FUN_0072EA70(Surface * surface, Rect const * clip)
 // FUNCTION: GAMEMD 0x0072EAD0
 void __fastcall FUN_0072EAD0(Surface * surface, Rect const * clip)
 {
-	FUN_0072E2D0(surface, clip);
+	Draw_Interface_Borders(surface, clip);
 	FUN_0072E450(surface, clip, false);
 	FUN_0072EA70(surface, clip);
 }
 
 // FUNCTION: GAMEMD 0x0072EB50
-void FUN_0072EB50(void)
+void Load_Interface_Shapes(void)
 {
 	DAT_00B0FAC4 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
 	DAT_00B0F9DC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD8, DAT_00B0FC96);
@@ -2682,7 +2682,7 @@ void FUN_0072EB50(void)
 }
 
 // FUNCTION: GAMEMD 0x0072EC30
-void FUN_0072EC30(void)
+void Load_Interface_Palettes(void)
 {
 	FUN_0072ADE0(DAT_00844BE4, &DAT_00B0FBC8, &DAT_00B0FBCC);
 	FUN_0072ADE0(DAT_00844BE8, &DAT_00B0FBD0, &DAT_00B0FBD4);
@@ -2690,7 +2690,7 @@ void FUN_0072EC30(void)
 }
 
 // FUNCTION: GAMEMD 0x0072EC70
-void __fastcall FUN_0072EC70(int width, int height)
+void __fastcall Layout_Interface_Art(int width, int height)
 {
 	int left = 0;
 	int right = width;
@@ -2880,7 +2880,7 @@ void FUN_0072FA10(void);
 void FUN_0072FBC0(void);
 
 // FUNCTION: GAMEMD 0x0072F1D0
-void FUN_0072F1D0(void)
+void Free_Interface_Rects(void)
 {
 	delete DAT_00B0FC10;
 	DAT_00B0FC10 = NULL;
@@ -2914,7 +2914,7 @@ void FUN_0072F330(void)
 {
 	FUN_00730100();
 	FUN_00730400();
-	FUN_00730530();
+	Free_Sidebar_Rects();
 	DAT_00B0FC0C = false;
 }
 
@@ -3426,7 +3426,7 @@ void FUN_00730400(void)
 }
 
 // FUNCTION: GAMEMD 0x00730530
-void FUN_00730530(void)
+void Free_Sidebar_Rects(void)
 {
 	delete DAT_00B0FC30;
 	DAT_00B0FC30 = NULL;
@@ -3477,9 +3477,9 @@ void FUN_00730670(void)
 }
 
 // FUNCTION: GAMEMD 0x00730720
-void __fastcall FUN_00730720(int width, int height)
+void __fastcall Relayout_Sidebar_Art(int width, int height)
 {
-	FUN_00730530();
+	Free_Sidebar_Rects();
 	FUN_0072FC60(width, height);
 }
 
@@ -3525,7 +3525,7 @@ void __fastcall FUN_0072E920(Surface * surface, Rect const * clip)
 }
 
 // FUNCTION: GAMEMD 0x0072E2D0
-void __fastcall FUN_0072E2D0(Surface * surface, Rect const * area)
+void __fastcall Draw_Interface_Borders(Surface * surface, Rect const * area)
 {
 	if (VideoModeWidth >= 1024) {
 		int left = DAT_00B0FC1C->X;

@@ -43,10 +43,10 @@ class TabClass: public SidebarClass, public INoticeSink
 		void Set_Active(int select);
 
 	public:
-		void FUN_006D0FD0(void);
+		void Setup_Command_Buttons(void);
 		void Show_Buttons(void);
-		void FUN_006D04A0(void);
-		void FUN_006D04D0(void);
+		void Add_Command_Buttons(void);
+		void Remove_Command_Buttons(void);
 		void Hide_Buttons(void);
 		void Open_Thumb(void);
 		void Close_Thumb(void);

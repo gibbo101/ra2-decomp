@@ -46,7 +46,7 @@ class ParasiteClass : public AbstractClass
 		virtual void AI(void) override;
 
 		void FUN_00629530(void);
-		void FUN_00629710(void);
+		void Reset_Grapple_Counters(void);
 		Coord FUN_0062AC30(void);
 		bool UpdateGrapple(void);
 		void UpdateSquid(void);

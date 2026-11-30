@@ -76,7 +76,7 @@ inline bool GetVolInfo(char const * root, VolInfo * info)
 }
 
 // FUNCTION: GAMEMD 0x00751EA0
-void __fastcall FUN_00751EA0(char const * path, int * dirCount, int * fileCount, unsigned long * totalSize)
+void __fastcall CountFiles(char const * path, int * dirCount, int * fileCount, unsigned long * totalSize)
 {
 	WIN32_FIND_DATA ff;
 	char buffer[260];
@@ -91,7 +91,7 @@ void __fastcall FUN_00751EA0(char const * path, int * dirCount, int * fileCount,
 					buffer[strlen(buffer) - 1] = '\0';
 					strcat(buffer, ff.cFileName);
 					strcat(buffer, "\\*");
-					FUN_00751EA0(buffer, dirCount, fileCount, totalSize);
+					CountFiles(buffer, dirCount, fileCount, totalSize);
 				}
 			} else {
 				(*fileCount)++;
