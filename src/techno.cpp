@@ -2173,7 +2173,7 @@ void TechnoClass::AI(void)
 	if (UnusedCooldown) {
 		--UnusedCooldown;
 	}
-	if (TarCom && ShouldLoseTargetNow && FUN_00709500()) {
+	if (TarCom && ShouldLoseTargetNow && Is_Passive_Mission()) {
 		Assign_Target(NULL);
 	}
 	++MissionAccumulateTime;
@@ -2181,7 +2181,7 @@ void TechnoClass::AI(void)
 	if (TargetingTimer.Value() == 0) {
 		if (MegaMissionIsAttackMove()) {
 			UpdateAttackMove();
-		} else if (FUN_007094E0()) {
+		} else if (Is_Moving_Guarding_Or_Harvesting()) {
 			FUN_00709480();
 		}
 	}
@@ -3996,7 +3996,7 @@ void TechnoClass::Draw_Target_Laser(void) const
 
 bool FUN_00731BF0(void);
 bool FUN_00637AA0(void);
-void FUN_00637DD0(EventClass event);
+void Planning_Send_Event(EventClass event);
 
 // FUNCTION: GAMEMD 0x006FFBE0
 bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * target, AbstractClass * destination, AbstractClass * nearby)
@@ -4008,7 +4008,7 @@ bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * targe
 
 	if (FUN_00637AA0()) {
 		EventClass event(PlayerPtr->HeapID, TargetClass(this), order, target, destination, nearby);
-		FUN_00637DD0(event);
+		Planning_Send_Event(event);
 		return(false);
 	}
 
@@ -7314,13 +7314,13 @@ bool TechnoClass::FUN_00709480(void)
 }
 
 // FUNCTION: GAMEMD 0x007094E0
-bool TechnoClass::FUN_007094E0(void) const
+bool TechnoClass::Is_Moving_Guarding_Or_Harvesting(void) const
 {
 	return(CurrentMission == MISSION_MOVE || CurrentMission == MISSION_HARVEST || CurrentMission == MISSION_GUARD);
 }
 
 // FUNCTION: GAMEMD 0x00709500
-bool TechnoClass::FUN_00709500(void) const
+bool TechnoClass::Is_Passive_Mission(void) const
 {
 	return(CurrentMission == MISSION_SLEEP || CurrentMission == MISSION_ENTER || CurrentMission == MISSION_STOP
 		|| CurrentMission == MISSION_AMBUSH || CurrentMission == MISSION_UNLOAD || CurrentMission == MISSION_CONSTRUCTION

@@ -134,7 +134,7 @@ class RadarClass: public DisplayClass
 		void Complete_Radar_Refresh(void);
 
 		void FUN_00658330(HWND dialog, int index, HouseClass * house);
-		void FUN_00658640(HWND dialog);
+		void Update_Diplomacy_Rows(HWND dialog);
 		void FUN_006586D0(void);
 
 		void Queue_Next_Movie(void);

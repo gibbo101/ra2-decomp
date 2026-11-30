@@ -66,19 +66,19 @@ void FUN_00405040(void);
 void FUN_004081A0(void);
 void FUN_00407550(void);
 void FUN_00407780(void);
-void FUN_00750EC0(void);
-void FUN_00751040(void);
-void FUN_00751080(void);
-void FUN_00752290(void);
-void FUN_00752340(void);
+void Sound_Service(void);
+void Sound_Pause_All(void);
+void Sound_Resume_All(void);
+void Speech_Init(void);
+void Speech_Shutdown(void);
 void Speak_AI(void);
-void FUN_00752AD0(void);
+void Aux_Stream_Init(void);
 void Theme_Suspend(void);
 void Theme_Resume(void);
 void FUN_00753510(void);
 void FUN_007535B0(void);
 void FUN_00753620(void);
-void FUN_007B84D0(void);
+void Process_Mouse_Unthreaded(void);
 void FUN_0040A940(void);
 void FUN_0040A950(void);
 
@@ -162,8 +162,8 @@ int __fastcall FUN_00406B10(int enable)
 	if (!FUN_00403ED0(AudioMainDevice, AudioIDX)) {
 		enable = 0;
 	}
-	FUN_00752290();
-	FUN_00752AD0();
+	Speech_Init();
+	Aux_Stream_Init();
 	AudioEnabled = enable;
 	return 1;
 }
@@ -176,7 +176,7 @@ void Audio_Shutdown(void)
 	}
 	FUN_00404E70();
 	FUN_004081A0();
-	FUN_00752340();
+	Speech_Shutdown();
 	Theme_Suspend();
 	AudioEventCloseDown();
 	FUN_00407780();
@@ -245,13 +245,13 @@ void Audio_Pause_Channels(void)
 		FUN_00403770(AudioMainDevice, 1);
 	}
 	FUN_00404FD0();
-	FUN_00751040();
+	Sound_Pause_All();
 }
 
 // FUNCTION: GAMEMD 0x00406EC0
 void Audio_Resume_Channels(void)
 {
-	FUN_00751080();
+	Sound_Resume_All();
 	FUN_00405040();
 	if (AudioMainDevice) {
 		FUN_004037C0(AudioMainDevice, 1);
@@ -276,7 +276,7 @@ void FUN_00406F00(void)
 			FUN_00403770(AudioMainDevice, 1);
 		}
 		FUN_00404FD0();
-		FUN_00751040();
+		Sound_Pause_All();
 	}
 	FUN_007535B0();
 	Theme_Resume();
@@ -287,7 +287,7 @@ void FUN_00406F40(void)
 {
 	FUN_00753510();
 	FUN_00753620();
-	FUN_00751080();
+	Sound_Resume_All();
 	FUN_00405040();
 	if (AudioMainDevice) {
 		FUN_004037C0(AudioMainDevice, 1);
@@ -302,10 +302,10 @@ void FUN_00406F70(void)
 		TimeStamp now = AudioGetTime();
 		if (now - AudioServiceLast > 33) {
 			AudioServiceAllEvents();
-			FUN_00750EC0();
+			Sound_Service();
 			Speak_AI();
 			Theme.AI();
-			FUN_007B84D0();
+			Process_Mouse_Unthreaded();
 			AudioServiceLast = now;
 		}
 		AudioServiceBusy = 0;
@@ -345,7 +345,7 @@ void Audio_Focus_Regain(void)
 }
 
 // FUNCTION: GAMEMD 0x00407060
-void FUN_00407060(AudioLevel * level)
+void AudioLevelFull(AudioLevel * level)
 {
 	AudioLevelAdjust(level, AUDIO_LEVEL_MAX);
 }

@@ -2232,7 +2232,7 @@ LRESULT CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam,
 				ShowWindow(taunts, SW_HIDE);
 			}
 		}
-		Map.FUN_00658640(dialog);
+		Map.Update_Diplomacy_Rows(dialog);
 		if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 			HWND modeLabel = GetDlgItem(dialog, 0x426);
 			SendMessage(modeLabel, 0x4b2, 0, (LPARAM)Session.MPGameMode->UIName.text());
@@ -2243,7 +2243,7 @@ LRESULT CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam,
 		break;
 	}
 	case WM_TIMER:
-		Map.FUN_00658640(dialog);
+		Map.Update_Diplomacy_Rows(dialog);
 		InvalidateRect(dialog, NULL, TRUE);
 		break;
 	case WM_COMMAND: {
@@ -2375,7 +2375,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 }
 
 // FUNCTION: GAMEMD 0x00658640
-void RadarClass::FUN_00658640(HWND dialog)
+void RadarClass::Update_Diplomacy_Rows(HWND dialog)
 {
 	int local = -1;
 	int count = Houses.Count();

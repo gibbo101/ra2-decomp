@@ -88,12 +88,12 @@ extern char DAT_00A8ED64;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioGroupAttribs2;
 void FUN_00752370(void);
-VoxNode * __fastcall FUN_00752680(VoxClass * vox);
+VoxNode * __fastcall Speech_Find(VoxClass * vox);
 void __fastcall FUN_00752590(VoxClass * vox, int type, int priority);
 void Speak_AI(void);
 
 // FUNCTION: GAMEMD 0x00752290
-int FUN_00752290(void)
+int Speech_Init(void)
 {
 	DAT_00B1D3D8 = 0;
 	DAT_00B1D428 = 0;
@@ -117,7 +117,7 @@ int FUN_00752290(void)
 }
 
 // FUNCTION: GAMEMD 0x00752340
-void FUN_00752340(void)
+void Speech_Shutdown(void)
 {
 	FUN_00752370();
 	if (DAT_00B1D4CC) {
@@ -208,7 +208,7 @@ void VoxClass::PlayIndex(int index, int a, int b)
 				FUN_00752370();
 				DAT_00B1D4D0 = 0;
 			}
-			VoxNode * found = FUN_00752680(vox);
+			VoxNode * found = Speech_Find(vox);
 			if (!found || found->Type != a) {
 				FUN_00752590(vox, a, b);
 			}
@@ -251,7 +251,7 @@ void __fastcall FUN_00752590(VoxClass * vox, int type, int priority)
 }
 
 // FUNCTION: GAMEMD 0x00752680
-VoxNode * __fastcall FUN_00752680(VoxClass * vox)
+VoxNode * __fastcall Speech_Find(VoxClass * vox)
 {
 	VoxNode * node;
 	for (node = (VoxNode *)DAT_00B1D3F0.FUN_004073C0(); node; node = (VoxNode *)node->FUN_004073E0()) {
@@ -399,7 +399,7 @@ void VoxClass::SilenceIndex(int index)
 {
 	if (index >= 0 && index < VoxArray.Count()) {
 		VoxNode * node;
-		while ((node = FUN_00752680(VoxArray[index])) != NULL) {
+		while ((node = Speech_Find(VoxArray[index])) != NULL) {
 			if (node->Prev != node) {
 				node->FUN_00407450();
 			}
@@ -426,7 +426,7 @@ void __fastcall Set_Speech_Volume(int volume)
 }
 
 // FUNCTION: GAMEMD 0x00752AD0
-int FUN_00752AD0(void)
+int Aux_Stream_Init(void)
 {
 	if (!DAT_00B1D4D8) {
 		DAT_00B1D4D8 = AudioStreamerCreate(AudioGetDevice(), 3000);
@@ -760,7 +760,7 @@ void FUN_00753510(void)
 }
 
 // FUNCTION: GAMEMD 0x00753520
-int FUN_00753520(void)
+int Aux_Stream_Hold(void)
 {
 	if (DAT_00B1D4D8) {
 		return ++DAT_00B1D480;
@@ -768,7 +768,7 @@ int FUN_00753520(void)
 }
 
 // FUNCTION: GAMEMD 0x00753540
-void FUN_00753540(void)
+void Aux_Stream_Unblock(void)
 {
 	if (DAT_00B1D4D8) {
 		DAT_00B1D480--;

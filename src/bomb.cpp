@@ -307,7 +307,7 @@ void BombListClass::Plant(TechnoClass * source, ObjectClass * target)
 }
 
 // FUNCTION: GAMEMD 0x00439030
-void BombListClass::FUN_00439030(BombClass * bomb)
+void BombListClass::Add_Bomb(BombClass * bomb)
 {
 	Bombs.Add(bomb);
 }

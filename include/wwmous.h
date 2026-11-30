@@ -39,7 +39,7 @@ class WWMouseClass : public Mouse {
 		virtual void Convert_Coordinate(int & x, int & y) const override;
 
 		void Calc_Confining_Rect(void);
-		bool FUN_007B8C50(void);
+		bool Is_Data_Valid(void);
 		bool Validate_Copy_Buffer(void);
 		Rect Matching_Rect(void);
 		void Save_Background(void);

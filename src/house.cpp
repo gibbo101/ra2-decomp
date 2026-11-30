@@ -2621,7 +2621,7 @@ void HouseClass::MPlayer_Defeated(void)
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		memset(Session.PlayerChatEnabled, true, sizeof(Session.PlayerChatEnabled));
 		if (WS_Top_Window_ID() == 0x73) {
-			Map.FUN_00658640(WS_Top_Window());
+			Map.Update_Diplomacy_Rows(WS_Top_Window());
 		}
 		if (DAT_00AC1198 != PlayerPtr) {
 			swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 4995), UIName);

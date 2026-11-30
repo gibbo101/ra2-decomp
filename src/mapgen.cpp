@@ -306,7 +306,7 @@ bool FUN_0058BCD0(int value)
 bool FUN_0058BD20(int value);
 
 // FUNCTION: GAMEMD 0x0058BCF0
-bool FUN_0058BCF0(int value)
+bool Is_Not_Inland_Or_Mountain_Map(int value)
 {
 	return !FUN_0058BD20(value);
 }
@@ -318,7 +318,7 @@ bool FUN_0058BD20(int value)
 }
 
 // FUNCTION: GAMEMD 0x0058BD40
-bool FUN_0058BD40(int value)
+bool Is_Mountain_Or_Inland_Map(int value)
 {
 	return value == 4 || value == 3;
 }
@@ -4027,7 +4027,7 @@ void MapGeneratorClass::Seed_Land_Type0(void)
 		int attempt = 0;
 		int result = 0;
 		while (!result && attempt < 10) {
-			result = FUN_0059BBC0(count, region, center, true, Cell(center.X, center.Y), 0.25, false);
+			result = Spread_Land(count, region, center, true, Cell(center.X, center.Y), 0.25, false);
 			if (!result) ++WorkingRegionID;
 			++attempt;
 		}
@@ -4120,7 +4120,7 @@ double MapGeneratorClass::FUN_0059B940(Cell const & from, Cell const & to, Rect 
 }
 
 // FUNCTION: GAMEMD 0x0059BAB0
-bool MapGeneratorClass::FUN_0059BAB0(Cell const & cell, Rect const & rect, bool flag, double scale_x, double scale_y)
+bool MapGeneratorClass::Cell_In_Generation_Shape(Cell const & cell, Rect const & rect, bool flag, double scale_x, double scale_y)
 {
 	if (rect == RECT_NONE) {
 		return true;
@@ -7765,7 +7765,7 @@ void MapGeneratorClass::Seed_Land_Type1(void)
 	while (current < target && tries < 100) {
 		int size = (int)((target - current) * (double)total);
 		size = MIN(size, maximum);
-		current = (double)(placed += FUN_0059BBC0(size, bounds, seed, true, Cell(origin.X, origin.Y), 0.75, true)) / (double)total;
+		current = (double)(placed += Spread_Land(size, bounds, seed, true, Cell(origin.X, origin.Y), 0.75, true)) / (double)total;
 		tries++;
 
 		int nearest = 50000;
@@ -7839,7 +7839,7 @@ void MapGeneratorClass::Seed_Land_Type2(void)
 		while (current < target && tries < 100) {
 			int size = (int)((target - current) * (double)total);
 			size = MIN(size, maximum);
-			current = (double)(placed += FUN_0059BBC0(size, bounds, seed, true, Cell(origin.X, origin.Y), 0.75, true)) / (double)total;
+			current = (double)(placed += Spread_Land(size, bounds, seed, true, Cell(origin.X, origin.Y), 0.75, true)) / (double)total;
 			tries++;
 
 			int nearest = 50000;
@@ -7854,7 +7854,7 @@ void MapGeneratorClass::Seed_Land_Type2(void)
 				Cell const & candidate = data.CellID;
 				int sum = candidate.X + candidate.Y;
 				int diagonal = candidate.X - candidate.Y;
-				if (sum >= minimum_sum && sum <= maximum_sum && diagonal >= minimum_diagonal && diagonal <= maximum_diagonal && data.SpreadID == 0 && FUN_0059BAB0(candidate, bounds, true, inverse_x, inverse_y)) {
+				if (sum >= minimum_sum && sum <= maximum_sum && diagonal >= minimum_diagonal && diagonal <= maximum_diagonal && data.SpreadID == 0 && Cell_In_Generation_Shape(candidate, bounds, true, inverse_x, inverse_y)) {
 					double dy = (double)abs(candidate.Y - origin.Y) * y_scale;
 					double dx = (double)abs(candidate.X - origin.X) * x_scale;
 					int distance = (int)(dy + dx);
@@ -8666,7 +8666,7 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 }
 
 // FUNCTION: GAMEMD 0x0059BBC0
-int MapGeneratorClass::FUN_0059BBC0(int size, Rect const & bounds, Point2D const & seed,
+int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const & seed,
 	bool flag, Cell const & center, double ratio, bool flag2)
 {
 	size = MAX(size, 400);
@@ -8724,7 +8724,7 @@ int MapGeneratorClass::FUN_0059BBC0(int size, Rect const & bounds, Point2D const
 				MapRegionClass::CellData & data = MapRegionClass::Get_Cell_Data(adjacent);
 				if (data.RegionID == 0 && data.SpreadID != WorkingRegionID &&
 					Map[adjacent].Is_Tile_With_Water() && used < capacity &&
-					FUN_0059BAB0(adjacent, bounds, flag, scale_x, scale_y)) {
+					Cell_In_Generation_Shape(adjacent, bounds, flag, scale_x, scale_y)) {
 					nodes[used].Element = adjacent;
 					Cell moving_seed = Cell((int)(current_x + 0.5), (int)(current_y + 0.5));
 					if (flag2) {

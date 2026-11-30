@@ -100,7 +100,7 @@ bool FUN_0055CBF0(void)
 }
 
 // FUNCTION: GAMEMD 0x0055CC00
-void FUN_0055CC00(void)
+void Enter_Main_Loop(void)
 {
 	DAT_00ABCD58 = true;
 }
@@ -342,7 +342,7 @@ extern bool Debug_Trap_Check_Heap;
 void Release_Scenario(void);
 int FUN_00407000(void);
 void FUN_0053B560(void);
-void FUN_00637550(void);
+void Planning_Free_Nodes(void);
 void FUN_00637270(void);
 void FUN_00725C70(void);
 
@@ -590,7 +590,7 @@ bool Main_Loop(void)
 		Map.Scroll_Map(FACING_S, scroll, true);
 	}
 
-	FUN_00637550();
+	Planning_Free_Nodes();
 	Session.Messages.Manage();
 
 	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET)
@@ -605,7 +605,7 @@ bool Main_Loop(void)
 	Session.ProcessFrames++;
 
 	Queue_AI();
-	FUN_00637550();
+	Planning_Free_Nodes();
 	Call_Back();
 
 	if (!PlayerWins && !PlayerLoses && !PlayerRestarts && !PlayerAborts) {

@@ -118,7 +118,7 @@ class PlanningNodeClass
 		int Branch_Color(int index);
 		int Loop_Color(void);
 		void Reset_Colors(bool all);
-		static void FUN_00637640(PlanningNodeClass * node);
+		static void Planning_Unlist_Node(PlanningNodeClass * node);
 
 		DynamicVectorClass<PlanningMemberClass *> PlanningMembers;
 		int Id;
@@ -172,7 +172,7 @@ class PlanningTokenClass
 		bool Get_F99(void);
 		void Dec_Loop_Start(void);
 		void FUN_00636CE0(void);
-		void FUN_00636B50(int index);
+		void Remove_Node_At(int index);
 
 		TechnoClass * OwnerUnit;
 		DynamicVectorClass<PlanningNodeClass *> PlanningNodes;

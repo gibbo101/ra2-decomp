@@ -202,7 +202,7 @@ void EBolt::FUN_004C1F20(Coord start, Coord end, int color)
 }
 
 // FUNCTION: GAMEMD 0x004C2790
-void EBolt::FUN_004C2790(void)
+void EBolt::Draw(void)
 {
 	if (Lifetime != 0) {
 		Point2D p1;
@@ -228,7 +228,7 @@ void EBolt::FUN_004C2830(void)
 				bolt->Point1 = source;
 			}
 		}
-		bolt->FUN_004C2790();
+		bolt->Draw();
 		if (bolt->Lifetime == 0) {
 			EBoltArray.Delete(bolt);
 			delete bolt;

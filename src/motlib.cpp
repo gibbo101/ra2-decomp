@@ -118,7 +118,7 @@ void FUN_005BC300(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC370
-void FUN_005BC370(void)
+void Debug_Window_Show_Or_Defer(void)
 {
 	if (DAT_00ABF234 == NULL) {
 		DAT_00ABF239 = true;
@@ -151,7 +151,7 @@ void FUN_005BC400(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC420
-int FUN_005BC420(void)
+int Debug_Window_Is_Shown(void)
 {
 	if (DAT_00ABF23A || DAT_00ABF239) {
 		return 1;
@@ -172,7 +172,7 @@ DebugPage * __fastcall FUN_005BC450(int index)
 }
 
 // FUNCTION: GAMEMD 0x005BC460
-void __fastcall FUN_005BC460(int index)
+void __fastcall Debug_Window_Select_Page(int index)
 {
 	DebugPage * page = DAT_00ABF168[index];
 	DAT_00ABF23C = page;
@@ -181,7 +181,7 @@ void __fastcall FUN_005BC460(int index)
 }
 
 // FUNCTION: GAMEMD 0x005BC4D0
-void FUN_005BC4D0(void)
+void Debug_Window_Reset_Pages(void)
 {
 	for (int i = 0; i < 8; i++) {
 		DAT_00ABF168[i]->Reset();
@@ -607,7 +607,7 @@ void __cdecl FUN_005BD1F0(DebugPage * page, char const * format, ...)
 }
 
 // FUNCTION: GAMEMD 0x005BD240
-void __cdecl FUN_005BD240(DebugPage * page, wchar_t const * format, ...)
+void __cdecl Printf(DebugPage * page, wchar_t const * format, ...)
 {
 	char buffer[256];
 	wchar_t wide[256];

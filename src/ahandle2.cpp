@@ -65,13 +65,13 @@ AircraftTrackerClass AircraftTracker;
 void __cdecl FUN_004068E0(char const * text, ...);
 
 // FUNCTION: GAMEMD 0x004129B0
-void __fastcall FUN_004129B0(char const * text)
+void __fastcall Tracker_Debug_String(char const * text)
 {
 	FUN_004068E0(text);
 }
 
 // FUNCTION: GAMEMD 0x004129C0
-void AircraftTrackerClass::FUN_004129C0(int index)
+void AircraftTrackerClass::Append_Bin(int index)
 {
 	DynamicVectorClass<TechnoClass *> & vec = TrackerVectors[index];
 	int count = vec.Count();
@@ -81,7 +81,7 @@ void AircraftTrackerClass::FUN_004129C0(int index)
 }
 
 // FUNCTION: GAMEMD 0x00412A40
-int AircraftTrackerClass::FUN_00412A40(int index, Point2D offset)
+int AircraftTrackerClass::Shift_Bin(int index, Point2D offset)
 {
 	int x = index % 20;
 	int y = index / 20;
@@ -108,7 +108,7 @@ void AircraftTrackerClass::FillCurrentVector(CellClass *cell, int radius)
 	radius = MAX(radius, 1);
 	Cell center = Target_Cell(cell);
 	int index = GetVectorIndex(center);
-	FUN_004129C0(index);
+	Append_Bin(index);
 
 	int up = 0;
 	int down = 0;
@@ -119,88 +119,88 @@ void AircraftTrackerClass::FillCurrentVector(CellClass *cell, int radius)
 	edge.X += radius;
 	for (int right_bin = GetVectorIndex(edge);
 	     right_bin != index;
-	     right_bin = FUN_00412A40(right_bin, Point2D(-1, 0))) {
+	     right_bin = Shift_Bin(right_bin, Point2D(-1, 0))) {
 		right++;
-		FUN_004129C0(right_bin);
+		Append_Bin(right_bin);
 	}
 
 	edge = center;
 	edge.Y -= radius;
 	for (int up_bin = GetVectorIndex(edge);
 	     up_bin != index;
-	     up_bin = FUN_00412A40(up_bin, Point2D(0, 1))) {
+	     up_bin = Shift_Bin(up_bin, Point2D(0, 1))) {
 		up++;
-		FUN_004129C0(up_bin);
+		Append_Bin(up_bin);
 	}
 
 	edge = center;
 	edge.Y += radius;
 	for (int down_bin = GetVectorIndex(edge);
 	     down_bin != index;
-	     down_bin = FUN_00412A40(down_bin, Point2D(0, -1))) {
+	     down_bin = Shift_Bin(down_bin, Point2D(0, -1))) {
 		down++;
-		FUN_004129C0(down_bin);
+		Append_Bin(down_bin);
 	}
 
 	edge = center;
 	edge.X -= radius;
 	for (int left_bin = GetVectorIndex(edge);
 	     left_bin != index;
-	     left_bin = FUN_00412A40(left_bin, Point2D(1, 0))) {
+	     left_bin = Shift_Bin(left_bin, Point2D(1, 0))) {
 		left++;
-		FUN_004129C0(left_bin);
+		Append_Bin(left_bin);
 	}
 
 	if (up && left) {
 		for (int i = MIN(up, left), bin = index; i > 0; i--) {
-			bin = FUN_00412A40(bin, Point2D(-1, -1));
-			FUN_004129C0(bin);
+			bin = Shift_Bin(bin, Point2D(-1, -1));
+			Append_Bin(bin);
 		}
 		if (up >= 2 && left >= 2) {
-			FUN_004129C0(FUN_00412A40(index, Point2D(-2, -1)));
-			FUN_004129C0(FUN_00412A40(index, Point2D(-1, -2)));
+			Append_Bin(Shift_Bin(index, Point2D(-2, -1)));
+			Append_Bin(Shift_Bin(index, Point2D(-1, -2)));
 		}
 	}
 
 	if (down && left) {
 		for (int i = MIN(down, left), bin = index; i > 0; i--) {
-			bin = FUN_00412A40(bin, Point2D(-1, 1));
-			FUN_004129C0(bin);
+			bin = Shift_Bin(bin, Point2D(-1, 1));
+			Append_Bin(bin);
 		}
 		if (down >= 2 && left >= 2) {
 			int side;
-			side = FUN_00412A40(index, Point2D(-2, 1));
-			FUN_004129C0(side);
-			side = FUN_00412A40(index, Point2D(-1, 2));
-			FUN_004129C0(side);
+			side = Shift_Bin(index, Point2D(-2, 1));
+			Append_Bin(side);
+			side = Shift_Bin(index, Point2D(-1, 2));
+			Append_Bin(side);
 		}
 	}
 
 	if (up && right) {
 		for (int i = MIN(up, right), bin = index; i > 0; i--) {
-			bin = FUN_00412A40(bin, Point2D(1, -1));
-			FUN_004129C0(bin);
+			bin = Shift_Bin(bin, Point2D(1, -1));
+			Append_Bin(bin);
 		}
 		if (up >= 2 && right >= 2) {
 			int side;
-			side = FUN_00412A40(index, Point2D(2, -1));
-			FUN_004129C0(side);
-			side = FUN_00412A40(index, Point2D(1, -2));
-			FUN_004129C0(side);
+			side = Shift_Bin(index, Point2D(2, -1));
+			Append_Bin(side);
+			side = Shift_Bin(index, Point2D(1, -2));
+			Append_Bin(side);
 		}
 	}
 
 	if (down && right) {
 		for (int i = MIN(down, right), bin = index; i > 0; i--) {
-			bin = FUN_00412A40(bin, Point2D(1, 1));
-			FUN_004129C0(bin);
+			bin = Shift_Bin(bin, Point2D(1, 1));
+			Append_Bin(bin);
 		}
 		if (down >= 2 && right >= 2) {
 			int side;
-			side = FUN_00412A40(index, Point2D(2, 1));
-			FUN_004129C0(side);
-			side = FUN_00412A40(index, Point2D(1, 2));
-			FUN_004129C0(side);
+			side = Shift_Bin(index, Point2D(2, 1));
+			Append_Bin(side);
+			side = Shift_Bin(index, Point2D(1, 2));
+			Append_Bin(side);
 		}
 	}
 }

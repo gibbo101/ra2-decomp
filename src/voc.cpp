@@ -32,8 +32,8 @@ struct SoundNode : SoundLink
 	int Flag;
 	volatile int Retired;
 
-	void FUN_00750FF0(void);
-	void FUN_00751010(void);
+	void Pause(void);
+	void Resume(void);
 };
 
 struct SoundPool
@@ -48,7 +48,7 @@ extern SoundPool * DAT_00B1D3A4;
 extern int DAT_00B1D3A8;
 extern int DAT_00B1D3AC;
 
-float __fastcall FUN_00750AC0(Coord const & coord, int * panning, VocClass * voc);
+float __fastcall Volume_At(Coord const & coord, int * panning, VocClass * voc);
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 SoundPool * __fastcall FUN_004074D0(int a, int b);
 int __fastcall FUN_004067D0(char const * name, int * priority);
@@ -290,7 +290,7 @@ void * VocClass::PlayAt(int voc, Coord const & coord, AudioController * controll
 
 	if (type != NULL) {
 		int panning;
-		float volume = FUN_00750AC0(coord, &panning, type);
+		float volume = Volume_At(coord, &panning, type);
 		if (volume > 0.0f) {
 			unsigned level = (unsigned)(volume * 16384.0f);
 			if (level >= 0x4000) {
@@ -316,7 +316,7 @@ void * VocClass::PlayAt(int voc, Coord const & coord, AudioController * controll
 }
 
 // FUNCTION: GAMEMD 0x00750AC0
-float __fastcall FUN_00750AC0(Coord const & coord, int * panning, VocClass * voc)
+float __fastcall Volume_At(Coord const & coord, int * panning, VocClass * voc)
 {
 	*panning = 0;
 	float volume = 0.0f;
@@ -386,7 +386,7 @@ AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * cont
 		VocClass * type = controller->GetEventType();
 		if (type != NULL) {
 			int panning;
-			float volume = FUN_00750AC0(coord, &panning, type);
+			float volume = Volume_At(coord, &panning, type);
 			if (volume > 0.0f) {
 				if (event == NULL && type->FUN_00406650() && DAT_008464AC) {
 					event = type->FUN_00405190();
@@ -439,7 +439,7 @@ void * VocClass::PlayIndexAtPos(int voc, Coord const & coord, int flag)
 }
 
 // FUNCTION: GAMEMD 0x00750EC0
-void FUN_00750EC0(void)
+void Sound_Service(void)
 {
 	SoundNode * node = (SoundNode *)DAT_00B1D320.FUN_004073C0();
 	while (node != NULL) {
@@ -486,7 +486,7 @@ void FUN_00750FA0(void)
 }
 
 // FUNCTION: GAMEMD 0x00750FF0
-void SoundNode::FUN_00750FF0(void)
+void SoundNode::Pause(void)
 {
 	Retired++;
 	AudioEvent * event = Controller.GetEvent();
@@ -497,7 +497,7 @@ void SoundNode::FUN_00750FF0(void)
 }
 
 // FUNCTION: GAMEMD 0x00751010
-void SoundNode::FUN_00751010(void)
+void SoundNode::Resume(void)
 {
 	if (Retired != 0) {
 		if (--Retired < 0) {
@@ -511,7 +511,7 @@ void SoundNode::FUN_00751010(void)
 }
 
 // FUNCTION: GAMEMD 0x00751040
-void FUN_00751040(void)
+void Sound_Pause_All(void)
 {
 	SoundNode * node = (SoundNode *)DAT_00B1D320.FUN_004073C0();
 	while (node != NULL) {
@@ -525,11 +525,11 @@ void FUN_00751040(void)
 }
 
 // FUNCTION: GAMEMD 0x00751080
-void FUN_00751080(void)
+void Sound_Resume_All(void)
 {
 	SoundNode * node = (SoundNode *)DAT_00B1D320.FUN_004073C0();
 	while (node != NULL) {
-		node->FUN_00751010();
+		node->Resume();
 		node = (SoundNode *)node->FUN_004073E0();
 	}
 }
@@ -730,7 +730,7 @@ HRESULT __fastcall FUN_00751710(IStream * stream)
 }
 
 // FUNCTION: GAMEMD 0x007518A0
-void __fastcall FUN_007518A0(AudioController * controller, int voc)
+void __fastcall Controller_Set_Voc(AudioController * controller, int voc)
 {
 	if (voc >= 0 && voc < VocArray.Count()) {
 		controller->SetEvent(NULL, VocArray[voc]->Voc);

@@ -398,7 +398,7 @@ void FUN_0053A0B0(void)
 }
 
 // FUNCTION: GAMEMD 0x0053A0E0
-bool FUN_0053A0E0(void)
+bool LightningStorm::HasDeferment(void)
 {
 	return LightningStorm::Active || LightningStorm::Deferment > 0;
 }
@@ -627,7 +627,7 @@ void FUN_0053AC50(void)
 }
 
 // FUNCTION: GAMEMD 0x0053AC80
-void __fastcall FUN_0053AC80(int r, int g, int b, bool tint)
+void __fastcall UpdateHashPalLighting(int r, int g, int b, bool tint)
 {
 	HashIterator it = {0, 0, false};
 	DynamicVectorClass<ColorScheme *> * schemes;
@@ -652,7 +652,7 @@ void __fastcall FUN_0053AD00(int r, int g, int b, bool tint)
 			scheme->Converter->Apply_Tint(r, g, b, tint);
 		}
 	}
-	FUN_0053AC80(r, g, b, tint);
+	UpdateHashPalLighting(r, g, b, tint);
 	Map.Update_Cell_Colors();
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 }

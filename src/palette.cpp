@@ -327,7 +327,7 @@ class PaletteSchemeIterator
 };
 
 // FUNCTION: GAMEMD 0x00626DA0
-int __fastcall FUN_00626DA0(void)
+int __fastcall Palette_Scheme_Count(void)
 {
 	Library();
 	PaletteSchemeIterator it;

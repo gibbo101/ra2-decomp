@@ -30,7 +30,7 @@ struct StreamerThreadData {
 	AudioServiceInfo Timer;
 };
 
-void __fastcall FUN_0053E5F0(void);
+void __fastcall Audio_File_Close_Stream(void);
 void __fastcall StreamerThreadFlush(void);
 
 extern int DAT_00AA0374;
@@ -77,7 +77,7 @@ struct MessageRecord {
 
 extern void __cdecl FUN_004068E0(char const * fmt, ...);
 extern char const DAT_0081628C[];
-DWORD WINAPI FUN_0053E070(StreamerThreadData * data);
+DWORD WINAPI Audio_File_Thread(StreamerThreadData * data);
 void __fastcall FUN_0053E1D0(void);
 void __fastcall FUN_0053E3C0(HWND window);
 extern StreamerThreadData DAT_00AA0378;
@@ -110,7 +110,7 @@ int __fastcall FUN_0053DE00(int count, int size)
 			AudioServiceSetInterval(&DAT_00AA0378.Timer, DAT_00AA0378.Period);
 			AudioServiceSetMustServiceInterval(&DAT_00AA0378.Timer, DAT_00AA0378.Period * 4);
 			AudioServiceSetResetInterval(&DAT_00AA0378.Timer, DAT_00AA0378.Period * 4);
-			DAT_00AA03F8 = CreateThread(0, 0x1000, (LPTHREAD_START_ROUTINE)FUN_0053E070, &DAT_00AA0378, 0, &DAT_00AA03FC);
+			DAT_00AA03F8 = CreateThread(0, 0x1000, (LPTHREAD_START_ROUTINE)Audio_File_Thread, &DAT_00AA0378, 0, &DAT_00AA03FC);
 			if (DAT_00AA03F8) {
 				DAT_00AA0458 = 1;
 				if (!SetThreadPriority(DAT_00AA03F8, 2)) {
@@ -141,7 +141,7 @@ int __fastcall FUN_0053DE00(int count, int size)
 }
 
 // FUNCTION: GAMEMD 0x0053E070
-DWORD WINAPI FUN_0053E070(StreamerThreadData * data)
+DWORD WINAPI Audio_File_Thread(StreamerThreadData * data)
 {
 	data->Flag = 1;
 	data->Done = 0;
@@ -177,7 +177,7 @@ void __fastcall FUN_0053E1D0(void)
 {
 	if (DAT_00AA0448) {
 		StreamerThreadFlush();
-		FUN_0053E5F0();
+		Audio_File_Close_Stream();
 	}
 	if (DAT_00AA044C) {
 		delete DAT_00AA044C;
@@ -248,7 +248,7 @@ void __fastcall FUN_0053E420(HWND window)
 }
 
 // FUNCTION: GAMEMD 0x0053E470
-int __fastcall FUN_0053E470(int value)
+int __fastcall Audio_File_Find(int value)
 {
 	if (DAT_00AA0448) {
 		int cached = DAT_00AA0470;
@@ -267,7 +267,7 @@ int __fastcall FUN_0053E470(int value)
 }
 
 // FUNCTION: GAMEMD 0x0053E4C0
-int __fastcall FUN_0053E4C0(int index)
+int __fastcall Audio_File_Window(int index)
 {
 	if (DAT_00AA0448 && index >= 0 && index < DAT_00AA0374) return DAT_00AA044C[index];
 	return 0;
@@ -306,7 +306,7 @@ int __fastcall FUN_0053E550(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x0053E5F0
-void __fastcall FUN_0053E5F0(void)
+void __fastcall Audio_File_Close_Stream(void)
 {
 	if (DAT_00AA0448) {
 		EnterCriticalSection(&DAT_00AA0418);
@@ -386,7 +386,7 @@ top:
 	if (DAT_00AA0444 == 2) {
 		while (PeekMessageA(msg, 0, 0, 0, 1)) {
 			if (msg->message == WM_KEYDOWN && msg->wParam == VK_ESCAPE) {
-				FUN_0053E5F0();
+				Audio_File_Close_Stream();
 				goto top;
 			}
 			if (msg->message == WM_PAINT) DispatchMessageA(msg);
@@ -396,7 +396,7 @@ top:
 				unsigned int avail = STM_AccessTotalBytes(DAT_00AA0464);
 				if (avail == 0) {
 					if (DAT_00AA046C) {
-						FUN_0053E5F0();
+						Audio_File_Close_Stream();
 						goto top;
 					}
 					continue;
@@ -416,7 +416,7 @@ top:
 				LeaveCriticalSection(&DAT_00AA0400);
 			} else {
 				STM_AccessTransfer(DAT_00AA0464, msg, 0x1c);
-				msg->hwnd = (HWND)FUN_0053E4C0((int)msg->hwnd);
+				msg->hwnd = (HWND)Audio_File_Window((int)msg->hwnd);
 				if (msg->hwnd) {
 					result = 1;
 					break;
@@ -428,7 +428,7 @@ top:
 	}
 
 	if (DAT_00AA0444 == 1 && result) {
-		int index = FUN_0053E470((int)msg->hwnd);
+		int index = Audio_File_Find((int)msg->hwnd);
 		if (index < 0) {
 			if (!remove) PeekMessageA(msg, window, filter_min, filter_max, 1);
 			goto top;
