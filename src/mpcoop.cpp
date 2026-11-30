@@ -400,11 +400,6 @@ bool MPCooperative::vt_entry_14(WideWstring * message)
 	return(MultiplayerGameMode::vt_entry_14(message));
 }
 
-static inline void Set_Player_Country(int index, int country)
-{
-	Session.Players[index]->Set_Country(country);
-}
-
 // FUNCTION: GAMEMD 0x005C1DC0
 bool MPCooperative::vt_entry_18(void)
 {
@@ -459,12 +454,12 @@ bool MPCooperative::vt_entry_18(void)
 	int group = entry->ListA[index]->Count();
 	FUN_005C2500(GameoptWindow());
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		NodeNameType * player = Session.Players[i];
-		if (!vt_entry_1C(player->Get_Country())) {
+		if (!vt_entry_1C(Session.Players[i]->Get_Country())) {
 			if (group > 1) {
-				Set_Player_Country(i, -2);
+				Session.Players[i]->Set_Country(-2);
 			} else {
-				Set_Player_Country(i, FUN_0049D9F0((*entry->ListA[index])[0]));
+				int house = FUN_0049D9F0((*entry->ListA[index])[0]);
+				Session.Players[i]->Set_Country(house);
 			}
 		}
 	}

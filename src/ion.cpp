@@ -926,72 +926,6 @@ done:;
 
 extern int DAT_007F5BFC;
 
-static inline void Fade_556(unsigned short * dest, int width, int height, int pad, unsigned short alpha)
-{
-	int row;
-	int col;
-	unsigned short * source = dest;
-	for (row = height; row > 0; row--) {
-		for (col = width; col > 0; col--) {
-			unsigned short pixel = *source;
-			unsigned short r = pixel >> 11;
-			unsigned short g = (pixel >> 6) & 0x1F;
-			unsigned short b = pixel & 0x3F;
-			r += ((0x1F - r) * alpha) >> 8;
-			g += ((0x1F - g) * alpha) >> 8;
-			b += ((0x3F - b) * alpha) >> 8;
-			*dest++ = (r << 11) | (g << 6) | b;
-			source++;
-		}
-		dest += pad;
-		source += pad;
-	}
-}
-
-static inline void Fade_565(unsigned short * dest, int width, int height, int pad, unsigned short alpha)
-{
-	int row;
-	int col;
-	unsigned short * source = dest;
-	for (row = height; row > 0; row--) {
-		for (col = width; col > 0; col--) {
-			unsigned short pixel = *source;
-			unsigned short r = pixel >> 11;
-			unsigned short g = (pixel >> 5) & 0x3F;
-			unsigned short b = pixel & 0x1F;
-			r += ((0x1F - r) * alpha) >> 8;
-			g += ((0x3F - g) * alpha) >> 8;
-			b += ((0x1F - b) * alpha) >> 8;
-			*dest++ = (r << 11) | (g << 5) | b;
-			source++;
-		}
-		dest += pad;
-		source += pad;
-	}
-}
-
-static inline void Fade_555(unsigned short * dest, int width, int height, int pad, unsigned short alpha)
-{
-	int row;
-	int col;
-	unsigned short * source = dest;
-	for (row = height; row > 0; row--) {
-		for (col = width; col > 0; col--) {
-			unsigned short pixel = *source;
-			unsigned short r = (pixel >> 10) & 0x1F;
-			unsigned short g = (pixel >> 5) & 0x1F;
-			unsigned short b = pixel & 0x1F;
-			r += ((0x1F - r) * alpha) >> 8;
-			g += ((0x1F - g) * alpha) >> 8;
-			b += ((0x1F - b) * alpha) >> 8;
-			*dest++ = (r << 10) | (g << 5) | b;
-			source++;
-		}
-		dest += pad;
-		source += pad;
-	}
-}
-
 // FUNCTION: GAMEMD 0x0053B780
 void __fastcall FUN_0053B780(DSurface * surface)
 {
@@ -1002,18 +936,75 @@ void __fastcall FUN_0053B780(DSurface * surface)
 	int height = surface->Get_Height();
 	int pad = (surface->Stride() - width * 2) / 2;
 	height -= DAT_007F5BFC;
-	unsigned short * dest = (unsigned short *)surface->Lock(Point2D(0, 0));
+	void * buffer = surface->Lock(Point2D(0, 0));
 	unsigned short alpha = DAT_00A9FA98 * 255 / DAT_00A9FAA8;
 	switch (DSurface::Get_Primary_Color_Mode()) {
-	case 1:
-		Fade_556(dest, width, height, pad, alpha);
+	case 1: {
+		int row;
+		int col;
+		unsigned short * dest = (unsigned short *)buffer;
+		unsigned short * source = dest;
+		for (row = height; row > 0; row--) {
+			for (col = width; col > 0; col--) {
+				unsigned short pixel = *source;
+				unsigned short r = pixel >> 11;
+				unsigned short g = (pixel >> 6) & 0x1F;
+				unsigned short b = pixel & 0x3F;
+				r += ((0x1F - r) * alpha) >> 8;
+				g += ((0x1F - g) * alpha) >> 8;
+				b += ((0x3F - b) * alpha) >> 8;
+				*dest++ = (r << 11) | (g << 6) | b;
+				source++;
+			}
+			dest += pad;
+			source += pad;
+		}
 		break;
-	case 2:
-		Fade_565(dest, width, height, pad, alpha);
+	}
+	case 2: {
+		int row;
+		int col;
+		unsigned short * dest = (unsigned short *)buffer;
+		unsigned short * source = dest;
+		for (row = height; row > 0; row--) {
+			for (col = width; col > 0; col--) {
+				unsigned short pixel = *source;
+				unsigned short r = pixel >> 11;
+				unsigned short g = (pixel >> 5) & 0x3F;
+				unsigned short b = pixel & 0x1F;
+				r += ((0x1F - r) * alpha) >> 8;
+				g += ((0x3F - g) * alpha) >> 8;
+				b += ((0x1F - b) * alpha) >> 8;
+				*dest++ = (r << 11) | (g << 5) | b;
+				source++;
+			}
+			dest += pad;
+			source += pad;
+		}
 		break;
-	default:
-		Fade_555(dest, width, height, pad, alpha);
+	}
+	default: {
+		int row;
+		int col;
+		unsigned short * dest = (unsigned short *)buffer;
+		unsigned short * source = dest;
+		for (row = height; row > 0; row--) {
+			for (col = width; col > 0; col--) {
+				unsigned short pixel = *source;
+				unsigned short r = (pixel >> 10) & 0x1F;
+				unsigned short g = (pixel >> 5) & 0x1F;
+				unsigned short b = pixel & 0x1F;
+				r += ((0x1F - r) * alpha) >> 8;
+				g += ((0x1F - g) * alpha) >> 8;
+				b += ((0x1F - b) * alpha) >> 8;
+				*dest++ = (r << 10) | (g << 5) | b;
+				source++;
+			}
+			dest += pad;
+			source += pad;
+		}
 		break;
+	}
 	}
 	surface->Unlock();
 }

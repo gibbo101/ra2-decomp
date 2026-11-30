@@ -47,11 +47,6 @@
 
 int __fastcall FUN_00688ED0(ObjectClass * object, Cell const & cell, int flag);
 
-static inline Cell Base_Spot(Cell const & base)
-{
-	return(Cell(base.X + 3, base.Y + 3));
-}
-
 // FUNCTION: GAMEMD 0x005CB3A0
 UnholyAlliance::UnholyAlliance(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
 	MultiplayerGameMode(title, tooltip, inifile, mapfilter, aiallowed, modeindex)
@@ -98,7 +93,7 @@ bool UnholyAlliance::SpawnBaseUnits(HouseClass * house, unsigned unused)
 			failed = true;
 			continue;
 		}
-		Cell spot = Base_Spot(house->Get_Base_Center());
+		Cell spot = house->Get_Base_Center() + Cell(3, 3);
 		if (i == 0) {
 			if (unit->Unlimbo(Coord(spot, i), (Dir256)i)) {
 				continue;

@@ -46,7 +46,6 @@ Verdicts:
 | 0x005B82F0 | ModemHost::InitDialog | src/modemhst.cpp | single-use helper `Wide_AddString` (evidence: none) | FORCING 70.7% (2541/2538) |
 | 0x005D5B60 | MultiplayerGameMode::MultiplayerGameMode | src/multiplayer.cpp | single-use helper `Must_Ally_Without_Allies` (evidence: none) | FORCING 59.6% (458/448) |
 | 0x005D5B60 | MultiplayerGameMode::MultiplayerGameMode | src/multiplayer.cpp | single-use helper `Has_Section` (evidence: none) | FORCING 58.5% (453/448) |
-| 0x005DF410 | Request_To_Join | src/netdlg2.cpp | single-use helper `Net2_Name_Is_Reserved` (evidence: none) | FORCING 84.9% (1191/1193) |
 | 0x005EC3A0 | FUN_005EC3A0 | src/netshare.cpp | single-use helper `Format_Slot` (evidence: none) | FORCING 94.1% (1246/1247) |
 | 0x005E6230 | LBRestoreSelections | src/netshare.cpp | single-use helper `LBSelectText` (evidence: moderate) | FORCING 60.2% (672/516) |
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | single-use helper `Build_Country_String` (evidence: none) | FORCING 63.6% (1338/1277) |
@@ -74,8 +73,6 @@ Verdicts:
 | 0x0042ACF0 | AStarClass::Apply_Path_Collision_Avoidance | src/astar.cpp | single-use helper `Forward_Cell` (evidence: moderate (site)) | FORCING 78.1% (895/899) |
 | 0x00434CD0 | BitText::DrawText | src/bittext.cpp | single-use helper `Char_Bitmap` (evidence: none) | FORCING 77.8% (1692/1644) |
 | 0x004361D0 | BuildingLightClass::AI | src/blight.cpp | single-use helper `Light_Follow_Distance` (evidence: moderate (site)) | FORCING 66.6% (1801/1827) |
-| 0x004690B0 | BulletClass::Detonate | src/bullet.cpp | single-use helper `Normalize_Dir` (evidence: none) | FORCING 86.6% (4702/4692) |
-| 0x0053B780 | FUN_0053B780 | src/ion.cpp | single-use helper `Fade_556`, `Fade_565`, `Fade_555` (evidence: none) | FORCING 78.7% (838/838) |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Upper_Case` (evidence: none) | FORCING 79.1% (5201/5010) |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Coop_Brief_Rect` (evidence: moderate) | FORCING 57.2% (5153/5010), with Brief_Rect |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Background_Name` (evidence: none) | SIDE-EFFECT (0x005541C0 not emitted) |
@@ -86,12 +83,10 @@ Verdicts:
 | 0x0079DB50 | FUN_0079DB50 | src/wonline.cpp | single-use helper `Show_Name` (evidence: none) | FORCING 76.3% (1160/1162) |
 | 0x007AB8E0 | FUN_007AB8E0 | src/wonline.cpp | single-use helper `Forget_Locale` (evidence: none) | FORCING 32.7% (765/527) |
 | 0x00787010 | Login_WOL | src/wonline.cpp | single-use helper `Clear_Channel_Lists` (evidence: none) | FORCING 45.8% (1924/1882) |
-| 0x005CB440 | UnholyAlliance::SpawnBaseUnits | src/mpunholyalliance.cpp | single-use helper `Base_Spot` (evidence: none) | FORCING 72.5% (242/242) |
 | 0x00533FD0 | Allocate_Surfaces | src/init.cpp | wrapper used several times in one function `System_Memory_Flag` (evidence: none) | FORCING 57.8% (1133/1137) |
-| 0x005C1DC0 | MPCooperative::vt_entry_18 | src/mpcoop.cpp | wrapper used several times in one function `Set_Player_Country` (evidence: none) | FORCING 86.2% (486/475) |
 | 0x0078F200 | FUN_0078F200 | src/wonline.cpp | wrapper used several times in one function `Wide_Squad_Name` (evidence: none) | FORCING 61.6% (968/959) |
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 | 0x00793710 | Get_Port_Blitz_Port_Number | src/wonline.cpp | empty `if (port_spread == 1) { }` heading the chain | FORCING, 76.5% |
 
-FORCING 74, SIDE-EFFECT 4.
+FORCING 69, SIDE-EFFECT 4.

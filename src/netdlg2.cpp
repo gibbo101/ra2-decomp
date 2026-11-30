@@ -2042,12 +2042,6 @@ BOOL CALLBACK FUN_005DF180(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	return(0);
 }
 
-static inline bool Net2_Name_Is_Reserved(char const * text)
-{
-	Wstring name(text);
-	return(FUN_005EE100(name));
-}
-
 // FUNCTION: GAMEMD 0x005DF410
 int __fastcall Request_To_Join(int index, char flag)
 {
@@ -2075,7 +2069,7 @@ int __fastcall Request_To_Join(int index, char flag)
 		strcmp(Session.Handle, FUN_007350C0(DAT_00AC118C)) == 0 ||
 		strcmp(Session.Handle, FUN_007350C0(DAT_00AC1190)) == 0 ||
 		strcmp(Session.Handle, FUN_007350C0(DAT_00AC1194)) == 0 ||
-		Net2_Name_Is_Reserved(Session.Handle)) {
+		FUN_005EE100(Session.Handle)) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("ERROR:NameIsReservedWord", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xe9e));
 		VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
 		return(false);
