@@ -54,7 +54,7 @@
 // SYNTHETIC: GAMEMD 0x005D5AA0 SYMBOL
 // _$E41
 
-extern char const * DAT_007EED18;
+static char const * DAT_007EED18 = "MultiplayerDialogSettings";
 extern char DAT_00889F64[];
 
 bool __cdecl FUN_0077D940(void);
@@ -83,14 +83,6 @@ static int Game_Mode_Count(void)
 	return(Game_Modes().Count());
 }
 
-static inline bool Has_Section(CCINIClass * ini)
-{
-	if (ini == NULL) {
-		return(false);
-	}
-	return(ini->GetSection(DAT_007EED18) != NULL);
-}
-
 // FUNCTION: GAMEMD 0x005D5B60
 MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
 	MPTeams(),
@@ -108,7 +100,7 @@ MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring 
 	AlliesAllowed = true;
 	MustAlly = false;
 	FUN_005D67B0();
-	if (Has_Section(INI)) {
+	if (INI != NULL && INI->Is_Present(DAT_007EED18)) {
 		wolTourney = INI->Get_Bool(DAT_007EED18, "WonlineTournamentAllowed", wolTourney);
 		wolClanTourney = INI->Get_Bool(DAT_007EED18, "WonlineClanTournamentAllowed", wolClanTourney);
 		AlliesAllowed = INI->Get_Bool(DAT_007EED18, "AlliesAllowed", AlliesAllowed);
