@@ -198,7 +198,7 @@ void Map::FUN_007681E0(INIClass const & ini, Selection * selection, bool value)
 	ini.Get_String(art, "Opening", "", buffer);
 	if (buffer.length() > 0) {
 		Rect area(Origin, size.X, size.Y);
-		IntroAnim = new MSButtonAnim(buffer, (int)AlternateSurface, selection->Get_Anims(), area, false);
+		IntroAnim = new MSBinkAnim(buffer, (int)AlternateSurface, selection->Get_Anims(), area, false);
 		selection->Add_Animation(IntroAnim);
 	}
 

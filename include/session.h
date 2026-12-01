@@ -584,7 +584,7 @@ class SessionClass
 		bool Is_Random_Map(void) const;
 		bool FUN_0069B600(int color) const;
 		int FUN_0069B670(void);
-		int FUN_0069B690(void);
+		int Random_Color(void);
 		int FUN_0069B700(void) const;
 		int FUN_0069B720(void) const;
 		int FUN_0069B740(void) const;

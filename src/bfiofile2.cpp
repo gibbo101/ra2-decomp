@@ -159,7 +159,7 @@ void BinkHandle::Close(void)
 }
 
 // FUNCTION: GAMEMD 0x00432AB0
-void BinkHandle::FUN_00432AB0(int x, int y)
+void BinkHandle::Set_Position(int x, int y)
 {
 	DestRect = Intersect(DrawSurface->Get_Rect(), Rect(x, y, Bink->Width, Bink->Height));
 }
@@ -327,7 +327,7 @@ bool BinkHandle::Render_Frame(void)
 }
 
 // FUNCTION: GAMEMD 0x00433060
-void BinkHandle::FUN_00433060(void)
+void BinkHandle::Redraw(void)
 {
 	if (DrawSurface == VisibleSurface) {
 		RECT rc;
@@ -434,7 +434,7 @@ void BinkHandle::Update_Focus(void)
 		FUN_004068E0("Resume bink movie\n");
 		Playing = true;
 		BinkPause(Bink, 0);
-		FUN_00433060();
+		Redraw();
 	}
 }
 

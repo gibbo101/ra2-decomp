@@ -2325,7 +2325,7 @@ void TechnoClass::AI(void)
 			if (RTTI == RTTI_BUILDING) {
 				BuildingClass * building = (BuildingClass *)this;
 				if (building != NULL && !building->Class->IsInvisibleInGame) {
-					building->EnableStuff();
+					building->Power_On();
 					if (building->Class->IsRadar) {
 						building->House->RecalcRadar = true;
 					}
@@ -3200,7 +3200,7 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 				if (foot->IsSinking != false) {
 					target = NULL;
 				}
-				if (foot->Fetch_RTTI() == RTTI_INFANTRY && ((InfantryClass *)foot)->FUN_00522CB0()) {
+				if (foot->Fetch_RTTI() == RTTI_INFANTRY && ((InfantryClass *)foot)->Is_Dying()) {
 					target = NULL;
 				}
 			}
@@ -3551,7 +3551,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 
 	if (weapon->Spawner) {
 		SpawnManager->SetTarget(target);
-		if ((!IsOwnedByPlayer && !IsDiscoveredByPlayer) || ((Map.Is_Shrouded(Center_Coord()) || Map.IsLocationFogged(Center_Coord())) && (Fetch_RTTI() != RTTI_AIRCRAFT || !IsOwnedByPlayer))) {
+		if ((!IsOwnedByPlayer && !IsDiscoveredByPlayer) || ((Map.Is_Shrouded(Center_Coord()) || Map.Is_Fogged(Center_Coord())) && (Fetch_RTTI() != RTTI_AIRCRAFT || !IsOwnedByPlayer))) {
 			if (object != NULL) {
 				HouseClass * owner = object->Owner_HouseClass();
 				if (owner != NULL && owner->Is_Player_Control() && weapon->RevealOnFire) {
@@ -3890,7 +3890,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 				Reduce_Ammunition();
 				Mark(MARK_CHANGE);
 
-				if ((!IsOwnedByPlayer && !IsDiscoveredByPlayer) || ((Map.Is_Shrouded(Center_Coord()) || Map.IsLocationFogged(Center_Coord())) && (Fetch_RTTI() != RTTI_AIRCRAFT || !IsOwnedByPlayer))) {
+				if ((!IsOwnedByPlayer && !IsDiscoveredByPlayer) || ((Map.Is_Shrouded(Center_Coord()) || Map.Is_Fogged(Center_Coord())) && (Fetch_RTTI() != RTTI_AIRCRAFT || !IsOwnedByPlayer))) {
 					ObjectClass * obj = As_Object(target);
 					if (obj != NULL) {
 						HouseClass * tgt_owner = obj->Owner_HouseClass();
@@ -4263,7 +4263,7 @@ void TechnoClass::Renovate(void)
 }
 
 extern bool __fastcall FUN_00746DB0(UnitClass * unit);
-extern void __fastcall FUN_00638840(TechnoClass * techno);
+extern void __fastcall Planning_Cancel_Token(TechnoClass * techno);
 
 // FUNCTION: GAMEMD 0x007014A0
 bool TechnoClass::Captured(HouseClass * newowner, bool announce)
@@ -4285,9 +4285,9 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 		if (SpawnManager != NULL) {
 			SpawnManager->KillNodes();
 		}
-		FUN_00638840(this);
+		Planning_Cancel_Token(this);
 		if (!IsInLimbo) {
-			House->RegisterLoss(this, false);
+			House->Tracking_Active_Remove(this, false);
 		}
 		RegisterDestruction(NULL);
 		newowner->PointTotal += Techno_Type_Class()->Cost_Of(House);
@@ -4336,7 +4336,7 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 			if (cell != NULL) {
 				cell->Adjust_Threat(Owner(), ThreatPosed = Risk());
 			}
-			House->RegisterGain(this, true);
+			House->Tracking_Active_Add(this, true);
 		}
 		OriginallyOwnedByHouse = NULL;
 		if (CurrentMission == MISSION_RESCUE || MissionQueue == MISSION_RESCUE) {
@@ -5895,30 +5895,30 @@ void TechnoClass::FUN_00705860(Coord start, Coord end)
 		current.Y = start_point.Y + (delta.Y * step) / 4;
 		int height = start_height + (dH * step) / 4;
 
-		surface->FUN_004BEAC0(DSurface::ViewBounds, previous, current, color, 255 - ((step - 1) * 255) / 4, start_height, height);
+		surface->Draw_Trail_Line(DSurface::ViewBounds, previous, current, color, 255 - ((step - 1) * 255) / 4, start_height, height);
 
 		if (dx > dy) {
 			a.X = previous.X;
 			a.Y = previous.Y + 1;
 			b.X = current.X;
 			b.Y = current.Y + 1;
-			surface->FUN_004BEAC0(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
 			a.X = previous.X;
 			a.Y = previous.Y - 1;
 			b.X = current.X;
 			b.Y = current.Y - 1;
-			surface->FUN_004BEAC0(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
 		} else {
 			a.X = previous.X + 1;
 			a.Y = previous.Y;
 			b.X = current.X + 1;
 			b.Y = current.Y;
-			surface->FUN_004BEAC0(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
 			a.X = previous.X - 1;
 			a.Y = previous.Y;
 			b.X = current.X - 1;
 			b.Y = current.Y;
-			surface->FUN_004BEAC0(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
 		}
 		previous = current;
 		start_height = height;
@@ -7358,7 +7358,7 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 	if (TarCom == NULL) {
 		AbstractClass * found = Greatest_Threat(threat, coord, false);
 		if (Techno_Type_Class()->DistributedFire) {
-			FUN_00709550();
+			Distribute_Fire();
 		} else {
 			if (found != NULL) {
 				Assign_Target(found);
@@ -8681,7 +8681,7 @@ bool TechnoClass::FUN_0070DC50(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070DC60
-bool TechnoClass::FUN_0070DC60(void) const
+bool TechnoClass::Has_Turret_Weapons(void) const
 {
 	return(Techno_Type_Class()->HasMultipleTurrets());
 }
@@ -8904,7 +8904,7 @@ WeaponDataStruct const * TechnoClass::GetTurretWeapon(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070E1E0
-int TechnoClass::FUN_0070E1E0(int which) const
+int TechnoClass::Is_Valid_Weapon_Index(int which) const
 {
 	bool low = which < 2;
 	bool valid = Techno_Type_Class()->HasMultipleTurrets() && which < Techno_Type_Class()->WeaponCount;
@@ -9982,7 +9982,7 @@ void TechnoClass::AddPassenger(FootClass * passenger)
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAUEntry@StaticBufferClass@@@@PAU12@HABU12@@Z
 
 // FUNCTION: GAMEMD 0x00709550
-void TechnoClass::FUN_00709550(void)
+void TechnoClass::Distribute_Fire(void)
 {
 	if (CurrentTargets.Count() == 0) {
 		AttackedTargets.Clear();

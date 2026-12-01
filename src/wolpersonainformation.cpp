@@ -22,7 +22,7 @@
 // _$E46
 
 namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x); double __cdecl atan(double x); }
-wchar_t * __fastcall FUN_00735120(char const * text);
+wchar_t * __fastcall Narrow_To_Wide(char const * text);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 extern "C" wchar_t * __cdecl wcsstr(wchar_t const *, wchar_t const *);
 void __fastcall FUN_00778F30(Wstring * from, WideWstring * to);
@@ -93,7 +93,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778710(void)
 			FUN_00778F30(&text, &timeText);
 			text.clear();
 			ini.Get_String(DAT_00B73590, "UpdateDate", text, text);
-			dateText.set(FUN_00735120(text.text()));
+			dateText.set(Narrow_To_Wide(text.text()));
 		}
 	}
 	PlayerProfile * profile = new PlayerProfile(server, locale, 0, 0, country, color, -1, -1, -1, -1, -1, 1, dateText, timeText);
@@ -139,7 +139,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name)
 	text.clear();
 	WideWstring dateText;
 	ini.Get_String(section, "UpdateDate", text, text);
-	dateText.set(FUN_00735120(text.text()));
+	dateText.set(Narrow_To_Wide(text.text()));
 	PlayerProfile * profile = new PlayerProfile(server, locale, localeVerified, localeVerified ? 1 : 3, country, color, rank, points, wins, losses, disconnects, matchByRes, dateText, timeText);
 	return rc_ptr<PlayerProfile>(profile);
 }
@@ -147,7 +147,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name)
 // FUNCTION: GAMEMD 0x00778F30
 void __fastcall FUN_00778F30(Wstring * from, WideWstring * to)
 {
-	to->set(FUN_00735120(from->text()));
+	to->set(Narrow_To_Wide(from->text()));
 	if (wcsstr(to->get(), L"Jan")) {
 		to->replace(L"Jan", StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 127));
 		return;
@@ -245,7 +245,7 @@ void __fastcall FUN_00779230(WideWstring const * from, Wstring * to)
 // FUNCTION: GAMEMD 0x00779650
 char __fastcall FUN_00779650(Wstring const * from, WideWstring * to)
 {
-	return to->set(FUN_00735120(from->text()));
+	return to->set(Narrow_To_Wide(from->text()));
 }
 
 // FUNCTION: GAMEMD 0x00779670
@@ -522,14 +522,14 @@ void PlayerProfile::SetUpdateStamp(void)
 		UpdateDate.set(StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x279));
 	}
 	UpdateDate.cat(L" ");
-	UpdateDate.cat(FUN_00735120(buf));
+	UpdateDate.cat(Narrow_To_Wide(buf));
 	UpdateDate.cat(L" ");
 	strftime(buf, 16, "%Y", local);
-	UpdateDate.cat(FUN_00735120(buf));
+	UpdateDate.cat(Narrow_To_Wide(buf));
 	char timeBuf[64];
 	timeBuf[0] = 0;
 	strftime(timeBuf, 64, "%H:%M:%S", local);
-	UpdateTime.set(FUN_00735120(timeBuf));
+	UpdateTime.set(Narrow_To_Wide(timeBuf));
 	IsChanged = 1;
 }
 
@@ -691,7 +691,7 @@ void __fastcall FUN_0077A8D0(HWND dialog, bool clearBadge)
 }
 
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
-WideWstring __fastcall FUN_007B7DD0(int value);
+WideWstring __fastcall WideWstring_FromInt(int value);
 
 static inline void Profile_Text(HWND dialog, int id, WideWstring const & text)
 {
@@ -785,15 +785,15 @@ void PlayerProfile::FUN_0077A9F0(HWND dialog, Wstring const * name, bool update)
 		"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x3DB));
 
 	Profile_Text(dialog, 0x6F4,
-		Rung == -1 ? unknown : FUN_007B7DD0(Rung));
+		Rung == -1 ? unknown : WideWstring_FromInt(Rung));
 	Profile_Text(dialog, 0x6F5,
-		Points == -1 ? unknown : FUN_007B7DD0(Points));
+		Points == -1 ? unknown : WideWstring_FromInt(Points));
 	Profile_Text(dialog, 0x6F0,
-		Wins == -1 ? unknown : FUN_007B7DD0(Wins));
+		Wins == -1 ? unknown : WideWstring_FromInt(Wins));
 	Profile_Text(dialog, 0x6F1,
-		Losses == -1 ? unknown : FUN_007B7DD0(Losses));
+		Losses == -1 ? unknown : WideWstring_FromInt(Losses));
 	Profile_Text(dialog, 0x701,
-		Disconnects == -1 ? unknown : FUN_007B7DD0(Disconnects));
+		Disconnects == -1 ? unknown : WideWstring_FromInt(Disconnects));
 
 	if (name->length() > 0) {
 		WideWstring label(StringTable::LoadString(

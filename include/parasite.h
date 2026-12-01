@@ -45,7 +45,7 @@ class ParasiteClass : public AbstractClass
 		virtual void Compute_CRC(CRCEngine & crc) const override;
 		virtual void AI(void) override;
 
-		void FUN_00629530(void);
+		void Clear_Grapple(void);
 		void Reset_Grapple_Counters(void);
 		Coord FUN_0062AC30(void);
 		bool UpdateGrapple(void);

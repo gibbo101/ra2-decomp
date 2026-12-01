@@ -44,7 +44,7 @@
 // _$E49
 
 extern const CLSID CLSID_DiskLaserClass;
-extern DynamicVectorClass<AbstractClass *> DAT_00B0F698;
+extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 extern const double DAT_007E5ED0;
 
 // SYNTHETIC: GAMEMD 0x004A6C70 SYMBOL
@@ -213,11 +213,11 @@ void DiskLaserClass::PointerGotInvalid(AbstractClass * invalid)
 {
 	if (invalid == Owner) {
 		Delay = -1;
-		DAT_00B0F698.Add(this);
+		ObjectsToDelete.Add(this);
 	}
 	if (invalid == Target) {
 		Delay = -1;
-		DAT_00B0F698.Add(this);
+		ObjectsToDelete.Add(this);
 	}
 }
 
@@ -225,7 +225,7 @@ void DiskLaserClass::PointerGotInvalid(AbstractClass * invalid)
 void DiskLaserClass::Mark_For_Removal(void)
 {
 	Delay = -1;
-	DAT_00B0F698.Add(this);
+	ObjectsToDelete.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x004A7A30

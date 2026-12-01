@@ -164,7 +164,7 @@ SidebarClass::SidebarClass(NoInitClass const & x) :
 }
 
 // FUNCTION: GAMEMD 0x006A4FF0
-void SidebarClass::Set_Cameo_Text(bool state)
+void SidebarClass::Toggle_Cameo_Text(bool state)
 {
 }
 
@@ -710,7 +710,7 @@ bool SidebarClass::FUN_006A6290(int control)
 }
 
 // FUNCTION: GAMEMD 0x006A6300
-bool SidebarClass::AddCameo(RTTIType type, int id)
+bool SidebarClass::Add(RTTIType type, int id)
 {
 	if (!Unsorted::ArmageddonMode) {
 		int previous = FUN_006ABD10();
@@ -2113,7 +2113,7 @@ bool SidebarClass::StripClass::Recalc(void)
 					Map.PendingObjectPtr = NULL;
 					Map.PendingObject = NULL;
 					Map.PendingHouse = HOUSE_NONE;
-					Map.SetActiveFoundation(NULL);
+					Map.Set_Cursor_Shape(NULL);
 				}
 			}
 			if (tech != NULL && PlayerPtr->Fetch_Factory(tech->Fetch_RTTI(), tech->Naval, 0)) {
@@ -2237,7 +2237,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 						Map.PendingObjectPtr = 0;
 						Map.PendingObject = 0;
 						Map.PendingHouse = HOUSE_NONE;
-						Map.SetActiveFoundation(NULL);
+						Map.Set_Cursor_Shape(NULL);
 						Map.Repair_Mode_Control(0);
 						Map.Sell_Mode_Control(0);
 						Map.IsPowerMode = false;
@@ -2264,7 +2264,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					Map.PendingObjectPtr = 0;
 					Map.PendingObject = 0;
 					Map.PendingHouse = HOUSE_NONE;
-					Map.SetActiveFoundation(NULL);
+					Map.Set_Cursor_Shape(NULL);
 				}
 				if (!factory->Is_Building()) {
 					VocClass::PlayGlobal(

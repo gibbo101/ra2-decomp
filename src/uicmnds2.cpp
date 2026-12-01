@@ -39,7 +39,7 @@ class StringTable
 };
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
-wchar_t * __fastcall FUN_00735120(char const * text);
+wchar_t * __fastcall Narrow_To_Wide(char const * text);
 
 // SYNTHETIC: GAMEMD 0x00734430 SYMBOL
 // _$E2
@@ -451,7 +451,7 @@ char * __fastcall FUN_007350C0(wchar_t const * text)
 }
 
 // FUNCTION: GAMEMD 0x00735120
-wchar_t * __fastcall FUN_00735120(char const * text)
+wchar_t * __fastcall Narrow_To_Wide(char const * text)
 {
 	if (!text) {
 		return NULL;

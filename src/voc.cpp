@@ -704,7 +704,7 @@ HRESULT __fastcall Voc_Static_Save(IStream * stream)
 }
 
 // FUNCTION: GAMEMD 0x00751710
-HRESULT __fastcall FUN_00751710(IStream * stream)
+HRESULT __fastcall Static_Sounds_Load(IStream * stream)
 {
 	FUN_00750FA0();
 	FUN_00406E80();

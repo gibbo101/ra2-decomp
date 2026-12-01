@@ -92,7 +92,7 @@ extern int DAT_007F5BE4;
 extern int WideScreenThreshold;
 
 // FUNCTION: GAMEMD 0x00640710
-void MapPreviewClass::DrawStartPoints(HWND window)
+void MapPreviewClass::Blit_Preview(HWND window)
 {
 	ValidateRect(window, NULL);
 
@@ -537,7 +537,7 @@ bool MapPreviewClass::Read_INI_Preview(char const * filename)
 	CCFileClass file(filename);
 	if (file.Is_Available() && file.Open(FileClass::READ)) {
 		CCINIClass fullini;
-		fullini.ReadCCFile(file, true, false);
+		fullini.Load(file, true, false);
 		fullini.Reset();
 		Scen->ReadStartPoints(fullini);
 

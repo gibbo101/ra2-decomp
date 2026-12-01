@@ -431,7 +431,7 @@ void BuildingLightClass::Draw_It(Point2D const & point, Rect const & cliprect) c
 	if (building == 0 || !building->IsActive || !building->IsPowerOnline() || building->IsFogged) {
 		return;
 	}
-	if (Scen->Special.IsFogOfWar && Map.IsLocationFogged(Get_Coord())) {
+	if (Scen->Special.IsFogOfWar && Map.Is_Fogged(Get_Coord())) {
 		return;
 	}
 

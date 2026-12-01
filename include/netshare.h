@@ -66,7 +66,7 @@ extern const COLORREF ColorNoJoin;
 
 extern MapPreviewClass *MultiplayerMapPreview;
 
-inline void Draw_Preview_Start_Points(HWND window) { if (MultiplayerMapPreview) { MultiplayerMapPreview->DrawStartPoints(window); } }
+inline void Draw_Preview_Start_Points(HWND window) { if (MultiplayerMapPreview) { MultiplayerMapPreview->Blit_Preview(window); } }
 
 extern bool IsRandomMap;
 

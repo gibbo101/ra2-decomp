@@ -88,7 +88,7 @@ RadSiteClass::RadSiteClass(NoInitClass const & x) :
 RadSiteClass::~RadSiteClass(void)
 {
 	CellClass & cell = Map[BaseCell];
-	cell.FUN_00487C70(NULL);
+	cell.Set_Rad_Site(NULL);
 	Detach_This_From_All(this, true);
 	if (LightSource != NULL) {
 		delete LightSource;

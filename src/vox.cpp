@@ -89,7 +89,7 @@ extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioGroupAttribs2;
 void FUN_00752370(void);
 VoxNode * __fastcall Speech_Find(VoxClass * vox);
-void __fastcall FUN_00752590(VoxClass * vox, int type, int priority);
+void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority);
 void Speak_AI(void);
 
 // FUNCTION: GAMEMD 0x00752290
@@ -210,7 +210,7 @@ void VoxClass::PlayIndex(int index, int a, int b)
 			}
 			VoxNode * found = Speech_Find(vox);
 			if (!found || found->Type != a) {
-				FUN_00752590(vox, a, b);
+				Speech_Enqueue(vox, a, b);
 			}
 			Speak_AI();
 		}
@@ -218,7 +218,7 @@ void VoxClass::PlayIndex(int index, int a, int b)
 }
 
 // FUNCTION: GAMEMD 0x00752590
-void __fastcall FUN_00752590(VoxClass * vox, int type, int priority)
+void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority)
 {
 	VoxNode * node = (VoxNode *)operator new(0x20);
 	node->FUN_004072D0();
@@ -684,7 +684,7 @@ bool FUN_007533A0(void)
 }
 
 // FUNCTION: GAMEMD 0x007533B0
-HRESULT __fastcall FUN_007533B0(IStream * stream)
+HRESULT __fastcall Speech_Save(IStream * stream)
 {
 	unsigned tag = 0x566f7853;
 	HRESULT hr = stream->Write(&tag, 4, NULL);
@@ -696,7 +696,7 @@ HRESULT __fastcall FUN_007533B0(IStream * stream)
 }
 
 // FUNCTION: GAMEMD 0x007533F0
-HRESULT __fastcall FUN_007533F0(IStream * stream)
+HRESULT __fastcall Speech_Load(IStream * stream)
 {
 	unsigned tag;
 	int buf[3];
@@ -725,7 +725,7 @@ HRESULT __fastcall FUN_007533F0(IStream * stream)
 				break;
 			}
 			if (DAT_00B1D4CC && buf[0] >= 0 && buf[0] < VoxArray.Count()) {
-				FUN_00752590(VoxArray[buf[0]], buf[1], buf[2]);
+				Speech_Enqueue(VoxArray[buf[0]], buf[1], buf[2]);
 			}
 			hr = stream->Read(&tag, 4, NULL);
 		}

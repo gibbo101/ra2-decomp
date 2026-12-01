@@ -519,7 +519,7 @@ void BinkMovieHandle::Waiting(void)
 // FUNCTION: GAMEMD 0x005C05A0
 void BinkMovieHandle::SetPosition(int x, int y)
 {
-	((BinkHandle *)Player)->FUN_00432AB0(x, y);
+	((BinkHandle *)Player)->Set_Position(x, y);
 }
 
 // FUNCTION: GAMEMD 0x005C05C0
@@ -543,7 +543,7 @@ int BinkMovieHandle::Timing(void)
 // FUNCTION: GAMEMD 0x005C05F0
 void BinkMovieHandle::Blit(void)
 {
-	((BinkHandle *)Player)->FUN_00433060();
+	((BinkHandle *)Player)->Redraw();
 }
 
 // FUNCTION: GAMEMD 0x005C0600
@@ -827,7 +827,7 @@ bool MultiplayerBattle::vt_entry_BC(void)
 
 unsigned char __stdcall FUN_005D8C90(int index);
 unsigned char __stdcall FUN_005D8CB0(int index);
-WideWstring __fastcall FUN_007B7DD0(int value);
+WideWstring __fastcall WideWstring_FromInt(int value);
 
 class MultiplayerBattleTeam : public MultiplayerTeam
 {
@@ -846,7 +846,7 @@ MultiplayerBattleTeam::MultiplayerBattleTeam(WideWstring const & title, int inde
 // FUNCTION: GAMEMD 0x005C1030
 MultiplayerTeam * __fastcall FUN_005C1030(int index)
 {
-	return(new MultiplayerBattleTeam(FUN_007B7DD0(index), index));
+	return(new MultiplayerBattleTeam(WideWstring_FromInt(index), index));
 }
 
 // FUNCTION: GAMEMD 0x005C1090

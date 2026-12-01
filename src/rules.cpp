@@ -3170,7 +3170,7 @@ int FUN_00679CC0(void)
 	if (!CoopCampLoaded) {
 		CCINIClass ini;
 		CCFileClass file("CoopCampMD.ini");
-		if (ini.ReadCCFile(file, false, false)) {
+		if (ini.Load(file, false, false)) {
 			CoopCampUniqueID = ini.Get_Unique_ID();
 		}
 		CoopCampLoaded = true;
@@ -3209,7 +3209,7 @@ void RulesClass::Load_Art_INI(void)
 {
 	ArtINI.Clear();
 	CCFileClass art("ARTMD.INI");
-	ArtINI.ReadCCFile(art, false, false);
+	ArtINI.Load(art, false, false);
 }
 
 // FUNCTION: GAMEMD 0x00679F40

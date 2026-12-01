@@ -65,20 +65,20 @@ void __fastcall FUN_0072B3E0(int side);
 void __fastcall FUN_0072B530(int country);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 
-LoadProgressManager * LoadProgressManager::Instance;
+LoadProgressMgr * LoadProgressMgr::Instance;
 
 // FUNCTION: GAMEMD 0x00552A40
-LoadProgressManager * LoadProgressManager::Create(void)
+LoadProgressMgr * LoadProgressMgr::Create(void)
 {
 	if (Instance == NULL) {
-		LoadProgressManager * manager = new LoadProgressManager;
+		LoadProgressMgr * manager = new LoadProgressMgr;
 		Instance = manager;
 	}
 	return Instance;
 }
 
 // FUNCTION: GAMEMD 0x00552AA0
-void LoadProgressManager::Destroy(void)
+void LoadProgressMgr::Destroy(void)
 {
 	if (Instance != NULL) {
 		Instance->FUN_00554370();
@@ -88,7 +88,7 @@ void LoadProgressManager::Destroy(void)
 }
 
 // FUNCTION: GAMEMD 0x00552AD0
-LoadProgressManager::LoadProgressManager(void)
+LoadProgressMgr::LoadProgressMgr(void)
 {
 	LoadMix = 0;
 	LoadMDMix = 0;
@@ -108,7 +108,7 @@ LoadProgressManager::LoadProgressManager(void)
 
 
 // FUNCTION: GAMEMD 0x00552B10
-void LoadProgressManager::Compute_Rects(void)
+void LoadProgressMgr::Compute_Rects(void)
 {
 	int render_width = VideoModeWidth;
 	bool low_res = render_width == 640;
@@ -135,7 +135,7 @@ void LoadProgressManager::Compute_Rects(void)
 }
 
 // FUNCTION: GAMEMD 0x00552BE0
-Point2D LoadProgressManager::Text_Origin(void)
+Point2D LoadProgressMgr::Text_Origin(void)
 {
 	Point2D p;
 	if (Session.Type == GAME_NORMAL) {
@@ -160,7 +160,7 @@ Point2D LoadProgressManager::Text_Origin(void)
 }
 
 // FUNCTION: GAMEMD 0x00552C90
-int LoadProgressManager::FUN_00552C90(void)
+int LoadProgressMgr::FUN_00552C90(void)
 {
 	int result = -1;
 	if (Session.Type != GAME_NORMAL) {
@@ -170,7 +170,7 @@ int LoadProgressManager::FUN_00552C90(void)
 }
 
 // FUNCTION: GAMEMD 0x00552CC0
-void LoadProgressManager::Load_Mixes(void)
+void LoadProgressMgr::Load_Mixes(void)
 {
 	if (LoadMDMix == NULL) {
 		FUN_004A4AC0(" loadmd.MIX");
@@ -469,7 +469,7 @@ static Rect Brief_Rect(void)
 }
 
 // FUNCTION: GAMEMD 0x00552D60
-void LoadProgressManager::Draw(void)
+void LoadProgressMgr::Draw(void)
 {
 	bool low_res = (VideoModeWidth == DAT_007F5BE0);
 	ProgressSurface = new BSurface(VideoModeWidth, VideoModeHeight, 2);
@@ -570,7 +570,7 @@ void LoadProgressManager::Draw(void)
 		LoadScreenSHP = (SHPStruct *)FileSystem_LoadWholeFileEx(name, LoadScreenSHP_loaded);
 		CCINIClass ini;
 		CCFileClass file(Session.ScenarioFileName);
-		ini.ReadCCFile(file, true, false);
+		ini.Load(file, true, false);
 		MapPreviewClass * preview = new MapPreviewClass;
 		if (Scen->IsRandom) {
 			preview->Read_PCX_Preview("RandMap.img");
@@ -644,7 +644,7 @@ void LoadProgressManager::Draw(void)
 
 
 // FUNCTION: GAMEMD 0x00554350
-void LoadProgressManager::FUN_00554350(Surface * target)
+void LoadProgressMgr::FUN_00554350(Surface * target)
 {
 	if (ProgressSurface != NULL) {
 		target->Blit_From(*ProgressSurface, false, true);
@@ -652,7 +652,7 @@ void LoadProgressManager::FUN_00554350(Surface * target)
 }
 
 // FUNCTION: GAMEMD 0x00554370
-void LoadProgressManager::FUN_00554370(void)
+void LoadProgressMgr::FUN_00554370(void)
 {
 	if (TitleBarSHP_loaded && TitleBarSHP != NULL) {
 		operator delete(TitleBarSHP);
@@ -683,7 +683,7 @@ void LoadProgressManager::FUN_00554370(void)
 }
 
 // FUNCTION: GAMEMD 0x00554400
-bool LoadProgressManager::INoticeSink_Unknown(DWORD message, DWORD extra)
+bool LoadProgressMgr::INoticeSink_Unknown(DWORD message, DWORD extra)
 {
 	if (message == 0x11ae) {
 		FUN_00554350(HiddenSurface);

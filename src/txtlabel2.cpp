@@ -2481,7 +2481,7 @@ void FUN_0072DFB0(void)
 }
 
 // FUNCTION: GAMEMD 0x0072E1B0
-void __fastcall FUN_0072E1B0(int width, int height)
+void __fastcall Relayout_Interface_Art(int width, int height)
 {
 	Free_Interface_Rects();
 	Layout_Interface_Art(width, height);
@@ -2875,7 +2875,7 @@ extern PaletteClass * DAT_00B0FBFC;
 extern ConvertClass * DAT_00B0FC00;
 extern PaletteClass * DAT_00B0FC04;
 extern ConvertClass * DAT_00B0FC08;
-void __fastcall FUN_0072FC60(int width, int height);
+void __fastcall Layout_Sidebar_Art(int width, int height);
 void FUN_0072FA10(void);
 void FUN_0072FBC0(void);
 
@@ -2905,7 +2905,7 @@ void FUN_0072F270(void)
 {
 	FUN_0072FA10();
 	FUN_0072FBC0();
-	FUN_0072FC60(Options.ScreenWidth, Options.ScreenHeight);
+	Layout_Sidebar_Art(Options.ScreenWidth, Options.ScreenHeight);
 	DAT_00B0FC0C = true;
 }
 
@@ -3180,7 +3180,7 @@ extern int DAT_00B0FAA4;
 extern int DAT_00B0FA78;
 
 // FUNCTION: GAMEMD 0x0072FC60
-void __fastcall FUN_0072FC60(int width, int height)
+void __fastcall Layout_Sidebar_Art(int width, int height)
 {
 	int x0 = width;
 	SHPStruct * shape;
@@ -3480,7 +3480,7 @@ void FUN_00730670(void)
 void __fastcall Relayout_Sidebar_Art(int width, int height)
 {
 	Free_Sidebar_Rects();
-	FUN_0072FC60(width, height);
+	Layout_Sidebar_Art(width, height);
 }
 
 // FUNCTION: GAMEMD 0x00730740

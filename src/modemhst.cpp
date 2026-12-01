@@ -45,7 +45,7 @@
 // _$E54
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
-wchar_t * __fastcall FUN_00735120(char const * narrow);
+wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 void __fastcall FUN_00694760(char * name, int type, bool a, bool b);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 extern char ModemRXString[];
@@ -322,7 +322,7 @@ void ModemHost::InitDialog(void)
 	HWND handle = GetDlgItem(_Dialog, IDC_NAME);
 	if (handle) {
 		Edit_LimitText(handle, MPLAYER_NAME_MAX-1);
-		SendMessage(handle, 0x4b2, 0, (LPARAM)FUN_00735120(Session.Handle));
+		SendMessage(handle, 0x4b2, 0, (LPARAM)Narrow_To_Wide(Session.Handle));
 	}
 	DebugString("Name: %ls\n", Session.Handle);
 
@@ -1142,7 +1142,7 @@ bool ModemHost::Receive(bool silent)
 
 					Session.CommProtocol = VerNum.Version_Protocol(version);
 
-					name = FUN_00735120(receivepacket.Name);
+					name = Narrow_To_Wide(receivepacket.Name);
 					SetOther(name, receivepacket.ScenarioInfo.Color, receivepacket.ScenarioInfo.House);
 					GameOptions = true;
 				}
@@ -1155,7 +1155,7 @@ bool ModemHost::Receive(bool silent)
 
 			case (SERIAL_MESSAGE):
 				DebugString("Received serial message\n");
-				name = FUN_00735120(receivepacket.Name);
+				name = Narrow_To_Wide(receivepacket.Name);
 				DrawMessage(name, receivepacket.ID, receivepacket.Message.Message);
 
 				if (!silent) {
@@ -1264,7 +1264,7 @@ void ModemHost::SendAMessage(const wchar_t * message)
 		NullModem.Send_Message(&packet, 250, 1);
 		NullModem.Service();
 
-		wchar_t * name = FUN_00735120(Session.Handle);
+		wchar_t * name = Narrow_To_Wide(Session.Handle);
 		DrawMessage(name, Session.PrefColor, message);
 	}
 }
@@ -1348,7 +1348,7 @@ bool ModemHost::StartGame(bool load_game)
 
 	who = new NodeNameType;
 	if (who != NULL) {
-		wcscpy(who->Name, FUN_00735120(Session.Handle));
+		wcscpy(who->Name, Narrow_To_Wide(Session.Handle));
 		who->Player.House = Session.House;
 		who->Player.Color = Session.PrefColor;
 		who->Player.ProcessTime = -1;

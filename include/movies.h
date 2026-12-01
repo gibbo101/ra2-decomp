@@ -174,11 +174,11 @@ class BinkHandle
 		bool FUN_00432C50(void);
 		bool Render_Frame(void);
 		void Check_Frame_Ready(void);
-		void FUN_00432AB0(int x, int y);
+		void Set_Position(int x, int y);
 		void Set_Subtitle_Callback(void (__fastcall * callback)(void *));
 		void FUN_00432BD0(int frame);
 		int Frame_Time(void);
-		void FUN_00433060(void);
+		void Redraw(void);
 
 		bool Flag;
 		BinkInfo * Bink;

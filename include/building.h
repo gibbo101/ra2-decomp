@@ -306,7 +306,7 @@ class BuildingClass : public TechnoClass
 		virtual void Assign_Target(AbstractClass * target) override;
 		virtual void Do_Destruction(TechnoClass * last_contact, TechnoClass * source, bool forced, Cell const * offset);
 		virtual bool Toggle_Primary(void);
-		virtual void FUN_00455820(Cell cell = Cell());
+		virtual void DisguiseDetectorActivate(Cell cell = Cell());
 		virtual void SensorArrayDeactivate(Cell cell = Cell());
 		virtual void SensorArrayActivate(Cell cell = Cell());
 		virtual void DisguiseDetectorDeactivate(Cell cell = Cell());
@@ -323,9 +323,9 @@ class BuildingClass : public TechnoClass
 		void Disable_Cloak_Generator(void);
 		void Disable_Sensor_Array(void);
 		void EnableStuff(void);
-		void FUN_00452820(InfantryClass * infantry);
-		bool FUN_004528A0(AbstractClass const * target);
-		bool FUN_00452940(CellClass const * cell);
+		void Rotate_Overpowerer(InfantryClass * infantry);
+		bool Is_In_Psychic_Range(AbstractClass const * target);
+		bool Is_Cell_In_Psychic_Range(CellClass const * cell);
 		void FUN_004545D0(void);
 		void FUN_00454730(void);
 		void FUN_004547C0(void);

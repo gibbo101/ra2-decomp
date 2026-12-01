@@ -100,7 +100,7 @@ class PlanningNodeClass
 		bool Get_Queued(void);
 		void Rebuild(void);
 		void Update_Active(void);
-		int FUN_00634E10(PlanningMemberClass * member);
+		int Assign_Branch(PlanningMemberClass * member);
 		int Find_Branch(TechnoClass * techno);
 		void Detach(PlanningMemberClass * member);
 		void Clear(void);
@@ -171,7 +171,7 @@ class PlanningTokenClass
 		bool Get_F98(void);
 		bool Get_F99(void);
 		void Dec_Loop_Start(void);
-		void FUN_00636CE0(void);
+		void Reset_Node_Colors(void);
 		void Remove_Node_At(int index);
 
 		TechnoClass * OwnerUnit;

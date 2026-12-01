@@ -85,8 +85,8 @@
 #include "color.hh"
 #include "strategy.hh"
 
-extern DynamicVectorClass<FootClass *> DAT_008B3DC0;
-#define Foots DAT_008B3DC0
+extern DynamicVectorClass<FootClass *> Feet;
+#define Foots Feet
 extern DynamicVectorClass<FactoryClass *> DAT_00A83E30;
 namespace Unsorted { extern int CurrentFrame; extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; extern bool ArmageddonMode; }
 #define Factories DAT_00A83E30
@@ -1604,7 +1604,7 @@ inline bool HouseClass::Is_Human_Player(void) const
 void HouseClass::Make_Ally(HouseClass * house, bool announce)
 {
 	if (Is_Allowed_To_Ally(house)) {
-		Map.FUN_004ADEE0(false, false);
+		Map.Update_Technos_Visibility(false, false);
 
 		Allies |= (1L << house->HeapID);
 
@@ -1680,7 +1680,7 @@ void HouseClass::Make_Enemy(HouseClass * house, bool announce)
 	bool broken = false;
 
 	if (Session.Type == GAME_NORMAL || (!house->Class->IsMultiplayPassive && !Class->IsMultiplayPassive)) {
-		Map.FUN_004ADEE0(false, false);
+		Map.Update_Technos_Visibility(false, false);
 		Add_Anger(1, house);
 
 		if (house != NULL && Is_Ally(house)) {
@@ -2059,7 +2059,7 @@ abandon:
 			Map.PendingObjectPtr = 0;
 			Map.PendingObject = 0;
 			Map.PendingHouse = HOUSE_NONE;
-			Map.SetActiveFoundation(0);
+			Map.Set_Cursor_Shape(0);
 		}
 	}
 
@@ -2230,7 +2230,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 								Map.CurrentBuildingCopy = 0;
 								Map.CurrentBuildingTypeCopy = 0;
 							}
-							Map.SetActiveFoundation(0);
+							Map.Set_Cursor_Shape(0);
 							Map.PendingObjectPtr = 0;
 							Map.PendingObject = 0;
 							Map.PendingHouse = HOUSE_NONE;
@@ -2248,7 +2248,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 							Map.ZoneOffset = Map.CurrentFoundationCopy_TopLeftOffset;
 							Map.CursorSize = Map.CurrentFoundationCopy_Data;
 							if (Map.PendingObject != NULL) {
-								Map.SetActiveFoundation(Map.PendingObject->Occupy_List(true));
+								Map.Set_Cursor_Shape(Map.PendingObject->Occupy_List(true));
 								Point2D client = MouseCursor->Get_Mouse_Point();
 								TacticalMap->Pixel_To_Coord(client);
 								client -= TacticalRect.Top_Left();
@@ -2348,13 +2348,13 @@ extern bool DAT_0088099A;
 extern bool DAT_0088099B;
 extern bool DAT_0088099C;
 extern int CurrentSWType;
-void __fastcall UnselectAll(void);
+void __fastcall Unselect_All(void);
 
 // FUNCTION: GAMEMD 0x004FB840
 bool HouseClass::Manual_Place(BuildingClass * builder, BuildingClass * object)
 {
 	if (this == PlayerPtr && !DAT_00880990 && builder && object) {
-		UnselectAll();
+		Unselect_All();
 		Map.Repair_Mode_Control(0);
 		Map.Sell_Mode_Control(0);
 		DAT_0088099A = false;
@@ -2364,7 +2364,7 @@ bool HouseClass::Manual_Place(BuildingClass * builder, BuildingClass * object)
 		DAT_00880990 = (int)object->Class;
 		DAT_0088098C.Ptr = (int)object;
 		DAT_00880994 = HeapID;
-		Map.SetActiveFoundation(object->Occupy_List(true));
+		Map.Set_Cursor_Shape(object->Occupy_List(true));
 		Map.Set_Cursor_Pos(builder->Get_Cell());
 		builder->Mark(MARK_CHANGE);
 		return(true);
@@ -4605,7 +4605,7 @@ HRESULT STDMETHODCALLTYPE HouseClass::FindConnectionPoint(REFIID riid, IConnecti
 }
 
 // FUNCTION: GAMEMD 0x005025F0
-void HouseClass::RegisterLoss(TechnoClass * techno, bool keeptiberium)
+void HouseClass::Tracking_Active_Remove(TechnoClass * techno, bool keeptiberium)
 {
 	if (techno->Techno_Type_Class()->ResourceGatherer) {
 		CountResourceGatherers--;
@@ -4697,7 +4697,7 @@ void HouseClass::RegisterLoss(TechnoClass * techno, bool keeptiberium)
 }
 
 // FUNCTION: GAMEMD 0x00502A80
-void HouseClass::RegisterGain(TechnoClass * techno, bool ownerchange)
+void HouseClass::Tracking_Active_Add(TechnoClass * techno, bool ownerchange)
 {
 	if (techno->Techno_Type_Class()->ResourceGatherer) {
 		CountResourceGatherers++;
@@ -7169,7 +7169,7 @@ void HouseClass::Fire_PsyDom(SuperClass * super)
 }
 
 // FUNCTION: GAMEMD 0x0050A350
-void HouseClass::FUN_0050A350(SuperClass * super)
+void HouseClass::AI_Strike_Best_Building(SuperClass * super)
 {
 	if (Enemy != HOUSE_NONE) {
 		HouseClass * enemy = Houses[Enemy];
@@ -7508,7 +7508,7 @@ void HouseClass::AISupers(void)
 				if (found) {
 					SuperWeapon[s]->Grant(false, this == PlayerPtr, Power_Fraction() < 1.0);
 					if (this == PlayerPtr) {
-						Map.AddCameo(RTTI_SPECIAL, s);
+						Map.Add(RTTI_SPECIAL, s);
 						int id = SuperWeapon[s]->Class->Fetch_Heap_ID();
 						Map.RepaintSidebar(SidebarClass::GetObjectTabIdx(RTTI_SUPERWEAPON, id, false));
 					}
@@ -7852,7 +7852,7 @@ double HouseClass::FUN_0050C0A0(TechnoTypeClass const * type) const
 }
 
 // FUNCTION: GAMEMD 0x0050C160
-float HouseClass::FUN_0050C160(void) const
+float HouseClass::Income_Multiplier(void) const
 {
 	return Class->IncomeMult;
 }
@@ -8168,7 +8168,7 @@ void HouseClass::FUN_0050D250(Cell offset)
 }
 
 // FUNCTION: GAMEMD 0x0050D290
-void HouseClass::FUN_0050D290(HouseClass * other)
+void HouseClass::MindControlBuildings(HouseClass * other)
 {
 	for (int index = other->Buildings.Count() - 1; index >= 0; index--) {
 		BuildingClass * building = other->Buildings[index];
@@ -8179,7 +8179,7 @@ void HouseClass::FUN_0050D290(HouseClass * other)
 }
 
 // FUNCTION: GAMEMD 0x0050D2D0
-void HouseClass::FUN_0050D2D0(HouseClass * other)
+void HouseClass::RelinquishBuildings(HouseClass * other)
 {
 	for (int index = Buildings.Count() - 1; index >= 0; index--) {
 		BuildingClass * building = Buildings[index];

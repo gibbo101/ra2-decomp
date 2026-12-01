@@ -15,7 +15,7 @@
 // _$E2
 
 class Surface;
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
@@ -46,7 +46,7 @@ int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t co
 	bool has2 = (b2txt != NULL && b2txt[0] != L'\0');
 	bool has3 = (b3txt != NULL && b3txt[0] != L'\0');
 
-	FUN_0052FEC0(NULL, true);
+	Darken_Surface(NULL, true);
 
 	int id = 0xCE;
 	if (has3) {

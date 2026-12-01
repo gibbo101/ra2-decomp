@@ -119,7 +119,7 @@ class InfantryClass : public FootClass
 		virtual void Rocking_AI(void) override;
 		int Update_Deployed_Attack(void);
 		void FUN_00522910(BuildingClass * building);
-		bool FUN_00522CB0(void);
+		bool Is_Dying(void);
 		void FUN_00522A50(int);
 		bool Is_Idle_Doing(DoType) const;
 		bool Is_Death_Doing(DoType) const;

@@ -630,7 +630,7 @@ void SessionClass::Write_MultiPlayer_Settings(void)
 	INI_RA2MD.Put_Int("MultiPlayer", "PhoneIndex", CurPhoneIdx);
 	INI_RA2MD.Put_Bool("MultiPlayer", "WOLLimitResolution", WOLLimitResolution);
 	INI_RA2MD.Put_Int("MultiPlayer", "LastNickSlot", LastNicknameSlot);
-	INI_RA2MD.Put_UnicodeString("MultiPlayer", "Handle", FUN_00735120(Handle));
+	INI_RA2MD.Put_UnicodeString("MultiPlayer", "Handle", Narrow_To_Wide(Handle));
 	INI_RA2MD.Put_Int("MultiPlayer", "Color", Color);
 	INI_RA2MD.Put_Int("MultiPlayer", "ColorEx", Color2);
 	INI_RA2MD.Put_HousesType("MultiPlayer", "Side", (HousesType)Side);
@@ -1456,7 +1456,7 @@ int SessionClass::FUN_0069B670(void)
 }
 
 // FUNCTION: GAMEMD 0x0069B690
-int SessionClass::FUN_0069B690(void)
+int SessionClass::Random_Color(void)
 {
 	int color;
 	do {
@@ -1547,7 +1547,7 @@ void SessionClass::FUN_0069B8C0(void)
 			if (player->Slot.InitialColor == -2) {
 				player->Slot.InitialColor = -1;
 				player->Slot.ColorIdx = -1;
-				player->Slot.ColorIdx = Session.FUN_0069B690();
+				player->Slot.ColorIdx = Session.Random_Color();
 			}
 		} else {
 			player->Set_Country(-3);
@@ -1567,7 +1567,7 @@ void SessionClass::FUN_0069B8C0(void)
 			}
 		}
 		if (Session.Options.AISlots.Colors[k] == -2) {
-			Session.Options.AISlots.Colors[k] = Session.FUN_0069B690();
+			Session.Options.AISlots.Colors[k] = Session.Random_Color();
 		}
 		FUN_004068E0("AI %i: Side = %i, Color = %i\n", k, Session.Options.AISlots.Countries[k], Session.Options.AISlots.Colors[k]);
 	}

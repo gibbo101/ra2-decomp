@@ -1248,7 +1248,7 @@ bool TActionClass::TAction_1_SPECIAL(HouseClass * house, ObjectClass * , Trigger
 	house->SuperWeapon[Data.Special]->Grant(true, false, false);
 
 	if (PlayerPtr == house) {
-		Map.AddCameo(RTTI_SPECIAL, Data.Special);
+		Map.Add(RTTI_SPECIAL, Data.Special);
 		Map.RepaintSidebar(SidebarClass::GetObjectTabIdx(RTTI_SPECIAL, Data.Special, false));
 	}
 	return(true);
@@ -1261,7 +1261,7 @@ bool TActionClass::TAction_FULL_SPECIAL(HouseClass * house, ObjectClass * , Trig
 	house->SuperWeapon[Data.Special]->NeedsBuilding = false;
 
 	if (PlayerPtr == house) {
-		Map.AddCameo(RTTI_SPECIAL, Data.Special);
+		Map.Add(RTTI_SPECIAL, Data.Special);
 		Map.RepaintSidebar(SidebarClass::GetObjectTabIdx(RTTI_SPECIAL, Data.Special, false));
 	}
 	return(true);
@@ -1517,7 +1517,7 @@ bool TActionClass::TAction_CLEAR_MODES(HouseClass * , ObjectClass * , TriggerCla
 	DAT_0088098C.Ptr = 0;
 	DAT_0088098C.Type = 0;
 	DAT_0088098C.House = -1;
-	Map.SetActiveFoundation(NULL);
+	Map.Set_Cursor_Shape(NULL);
 	Map.Repair_Mode_Control(0);
 	Map.Sell_Mode_Control(0);
 	DAT_0088099A = false;

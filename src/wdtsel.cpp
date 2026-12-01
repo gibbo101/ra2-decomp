@@ -520,7 +520,7 @@ void Selection::On_Map_Leave(void)
 
 #undef LoadString
 #include "stringtable.h"
-WideWstring __fastcall FUN_007B7E40(int value, int digits);
+WideWstring __fastcall Int_To_WideString_Width(int value, int digits);
 
 // FUNCTION: GAMEMD 0x0076E180
 // WorldDominationTour::Selection::On_Cancel_Enter
@@ -618,7 +618,7 @@ bool Selection::Present_Ticks(int tick_from, int tick_to)
 			if (first) {
 				len = str1.length();
 			}
-			str1 += WideWstring(StringTable::LoadString("WDT:ReviewingHistoryDay", NULL, "D:\\ra2mdpost\\WDTSel.cpp", 0x3eb)) + WideWstring(L" ") + FUN_007B7E40(i + 1, 2);
+			str1 += WideWstring(StringTable::LoadString("WDT:ReviewingHistoryDay", NULL, "D:\\ra2mdpost\\WDTSel.cpp", 0x3eb)) + WideWstring(L" ") + Int_To_WideString_Width(i + 1, 2);
 			Set_Text(str1, first == 0 ? len : 0);
 			Do_Target_Anim(TourCampaign.Get()->CycleHistory->Get_State(i), false, first);
 			first = false;

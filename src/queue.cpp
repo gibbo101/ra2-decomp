@@ -132,7 +132,7 @@
 extern unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
 HWND FUN_00775B10(void);
-extern int DAT_00B779C4;
+extern int WestwoodOnline_Tournament;
 int __fastcall FUN_005422D0(IPXManagerClass *ipx);
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
@@ -1140,10 +1140,10 @@ RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_t
 	}
 
 	if (serial_packet->Command == SERIAL_MESSAGE) {
-		wchar_t *name = FUN_00735120(serial_packet->Name);
+		wchar_t *name = Narrow_To_Wide(serial_packet->Name);
 		if (!Session.Messages.Concat_Message(name,
 			serial_packet->ID, serial_packet->Message.Message, int(Rule->MessageDelay * TICKS_PER_MINUTE))) {
-			name = FUN_00735120(serial_packet->Name);
+			name = Narrow_To_Wide(serial_packet->Name);
 			Session.Messages.Add_Message(name,
 				serial_packet->ID, serial_packet->Message.Message,
 				serial_packet->ID,
@@ -1231,7 +1231,7 @@ void __fastcall Propose_Kick_Player(HWND window, int id)
 		return;
 	}
 
-	if (Session.Type == GAME_INTERNET && DAT_00B779C4) {
+	if (Session.Type == GAME_INTERNET && WestwoodOnline_Tournament) {
 		_DrawMessage(-1, StringTable::LoadString("TXT_CANT_KICK", NULL, "D:\\ra2mdpost\\Queue.CPP", 0xd39), listbox);
 		ListBox_Trim(listbox);
 		return;
@@ -1382,7 +1382,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 					g_PingsSent++;
 				}
 				DAT_00B04890++;
-				if (DAT_00B779C4) {
+				if (WestwoodOnline_Tournament) {
 					if (!DAT_00B0488C && DAT_00B04890 > 5 && !g_PingsReceived) {
 						DAT_00B0488C = 1;
 						DAT_00B04884++;

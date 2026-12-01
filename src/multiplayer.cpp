@@ -419,7 +419,7 @@ CCINIClass * MultiplayerGameMode::FUN_005D67B0(void)
 		INI = new CCINIClass;
 		CCFileClass file(INIFilename);
 		if (file.Is_Available(false)) {
-			INI->ReadCCFile(file, false, false);
+			INI->Load(file, false, false);
 		}
 	}
 	return(INI);

@@ -431,7 +431,7 @@ bool MSOverlayAnim::Has_Finished(void) const
 }
 
 // FUNCTION: GAMEMD 0x005CC760
-MSButtonAnim::MSButtonAnim(Wstring const & text, int width, MS_ANIM_LIST * vector, Rect const & rect, bool persistent) :
+MSBinkAnim::MSBinkAnim(Wstring const & text, int width, MS_ANIM_LIST * vector, Rect const & rect, bool persistent) :
 	MSAnim(rect.X, rect.Y),
 	Text(NULL),
 	Width(width),
@@ -446,7 +446,7 @@ MSButtonAnim::MSButtonAnim(Wstring const & text, int width, MS_ANIM_LIST * vecto
 }
 
 // FUNCTION: GAMEMD 0x005CC820
-MSButtonAnim::~MSButtonAnim(void)
+MSBinkAnim::~MSBinkAnim(void)
 {
 	if (Text != NULL) {
 		delete Text;
@@ -454,20 +454,20 @@ MSButtonAnim::~MSButtonAnim(void)
 }
 
 // FUNCTION: GAMEMD 0x005CC850
-Rect MSButtonAnim::Get_Rect(void) const
+Rect MSBinkAnim::Get_Rect(void) const
 {
 	return(Area);
 }
 
 
 // FUNCTION: GAMEMD 0x005CC880
-bool MSButtonAnim::Has_Finished(void) const
+bool MSBinkAnim::Has_Finished(void) const
 {
 	return(Text == NULL || Text->Is_Complete());
 }
 
 // FUNCTION: GAMEMD 0x005CC8A0
-bool MSButtonAnim::Advance(Surface * surface, Rect & rect)
+bool MSBinkAnim::Advance(Surface * surface, Rect & rect)
 {
 	if (surface == NULL) {
 		return(false);
@@ -491,7 +491,7 @@ bool MSButtonAnim::Advance(Surface * surface, Rect & rect)
 }
 
 // FUNCTION: GAMEMD 0x005CC970
-void MSButtonAnim::Redraw(Surface * surface, Rect const * rect)
+void MSBinkAnim::Redraw(Surface * surface, Rect const * rect)
 {
 	if (rect != NULL) {
 		Intersect(*rect, Area);
@@ -500,7 +500,7 @@ void MSButtonAnim::Redraw(Surface * surface, Rect const * rect)
 }
 
 // FUNCTION: GAMEMD 0x005CCA10
-void MSButtonAnim::Restore(Rect const & rect)
+void MSBinkAnim::Restore(Rect const & rect)
 {
 }
 
@@ -1232,7 +1232,7 @@ bool MSPCXAnim::Has_Finished(void) const
 // ??_GMSOverlayAnim@@UAEPAXI@Z
 
 // SYNTHETIC: GAMEMD 0x005CEC70
-// ??_GMSButtonAnim@@UAEPAXI@Z
+// ??_GMSBinkAnim@@UAEPAXI@Z
 
 // SYNTHETIC: GAMEMD 0x005CECB0
 // ??_GMSVQAnim@@UAEPAXI@Z

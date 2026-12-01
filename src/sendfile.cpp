@@ -72,9 +72,9 @@ int Send_Timeout_For_Type(int type)
 
 void __cdecl FUN_004068E0(char const * format, ...);
 User * Get_Channel_Host(void);
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 char * __fastcall FUN_007350C0(wchar_t const * text);
-wchar_t * __fastcall FUN_00735120(char const * text);
+wchar_t * __fastcall Narrow_To_Wide(char const * text);
 bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametype, bool show_progress);
 
 namespace OwnerDraw {
@@ -119,7 +119,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 		} else {
 			User * owner = Get_Channel_Host();
 			if (owner != NULL) {
-				Ipx.Send_Global_Message_To_Name(&net_send_packet, sizeof(net_send_packet), 1, FUN_00735120((char *)owner->name));
+				Ipx.Send_Global_Message_To_Name(&net_send_packet, sizeof(net_send_packet), 1, Narrow_To_Wide((char *)owner->name));
 			}
 		}
 		while (Ipx.Global_Num_Send() > 0 && response_timer) {
@@ -194,7 +194,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 		if (Session.Type == GAME_INTERNET) {
 			User * owner = Get_Channel_Host();
 			if (owner != NULL) {
-				Ipx.Send_Global_Message_To_Name(&net_send_packet, sizeof(net_send_packet), 1, FUN_00735120((char *)owner->name));
+				Ipx.Send_Global_Message_To_Name(&net_send_packet, sizeof(net_send_packet), 1, Narrow_To_Wide((char *)owner->name));
 			}
 		} else {
 			Ipx.Send_Global_Message(&net_send_packet, sizeof(net_send_packet), 1, &Session.HostAddress);
@@ -248,7 +248,7 @@ bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametyp
 		Progress.Initialize(100, 1, NULL);
 		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
 		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x163), false, true);
-		FUN_0052FEC0(NULL, true);
+		Darken_Surface(NULL, true);
 		Progress.Display_Progress();
 		Progress.Set_Progress_Percent(0, 0);
 	}
@@ -478,7 +478,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 		Progress.Initialize(100, 1, NULL);
 		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
 		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x292), false, true);
-		FUN_0052FEC0(NULL, true);
+		Darken_Surface(NULL, true);
 		Progress.Display_Progress();
 		Progress.Set_Progress_Percent(0, 0);
 	}

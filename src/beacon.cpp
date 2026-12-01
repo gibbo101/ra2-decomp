@@ -243,7 +243,7 @@ bool BeaconClass::VisibleToPlayer(void) const
 void * Load_Alloc_Data(FileClass & file);
 extern double __cdecl FUN_004CAC40(double);
 void __cdecl FUN_004068E0(char const * format, ...);
-void __fastcall UnselectAll(void);
+void __fastcall Unselect_All(void);
 
 // FUNCTION: GAMEMD 0x004309D0
 void BeaconManagerClass::LoadArt(void)
@@ -404,7 +404,7 @@ found:
 	if (!beacon) {
 		return false;
 	}
-	UnselectAll();
+	Unselect_All();
 	beacon->IsFlashing = 1;
 	return true;
 }
@@ -457,7 +457,7 @@ BeaconClass * BeaconManagerClass::FindSelected(int house)
 }
 
 extern Surface * DAT_00880A04;
-wchar_t * __fastcall FUN_00735120(char const * text);
+wchar_t * __fastcall Narrow_To_Wide(char const * text);
 extern char DAT_00889F64[];
 
 #pragma pack(push, 1)
@@ -571,7 +571,7 @@ void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id,
 		if (message) {
 			wcsncpy(packet.Text, message, 128);
 		} else {
-			wcscpy(packet.Text, FUN_00735120(DAT_00889F64));
+			wcscpy(packet.Text, Narrow_To_Wide(DAT_00889F64));
 		}
 		packet.House = (char)PlayerPtr->HeapID;
 		packet.ID = 0xff;

@@ -169,7 +169,7 @@ extern const double DAT_00839530;
 extern const double DAT_007E1738;
 
 // FUNCTION: GAMEMD 0x00659590
-void RadBeam::FUN_00659590(Coord const & from, Coord const & to, short color)
+void RadBeam::Draw_Line(Coord const & from, Coord const & to, short color)
 {
 	Point2D p1;
 	TacticalMap->Coord_To_Pixel(from, p1);
@@ -206,7 +206,7 @@ bool RadBeam::FUN_00659650(void)
 			FUN_00659AC0();
 			unsigned short green = Tint.Get_Green();
 			short color = DSurface::Build_Hicolor_Pixel(Tint.Get_Red(), green, Tint.Get_Blue());
-			FUN_00659590(PointA, PointB, color);
+			Draw_Line(PointA, PointB, color);
 		}
 	}
 	if (unknown_58) {

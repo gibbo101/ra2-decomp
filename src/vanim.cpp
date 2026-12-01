@@ -184,7 +184,7 @@ void VoxelAnimClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) cons
 	Rect fromrect;
 	Matrix3D matrix;
 
-	if (Scen->Special.IsFogOfWar && Map.IsLocationFogged(Coord(Position))) {
+	if (Scen->Special.IsFogOfWar && Map.Is_Fogged(Coord(Position))) {
 		return;
 	}
 

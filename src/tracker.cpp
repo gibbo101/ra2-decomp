@@ -142,7 +142,7 @@ DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 #include "foot.h"
 #include "kamikaze.h"
 
-void __fastcall FUN_00733160(AbstractClass * target);
+void __fastcall Detach_From_Command_List(AbstractClass * target);
 
 static inline bool Is_Object(AbstractClass const * a)
 {
@@ -163,7 +163,7 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 
 	if (Map.PendingObject == target) {
 		Map.PendingObject = NULL;
-		Map.SetActiveFoundation(NULL);
+		Map.Set_Cursor_Shape(NULL);
 	}
 
 	if (rtti == RTTI_PARTICLESYSTEM && target == GasSystem) {
@@ -197,7 +197,7 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		if (rtti == RTTI_INFANTRY || rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT) {
 			AircraftTracker.FUN_00413490((AbstractClass *)target);
 		}
-		FUN_00733160((AbstractClass *)target);
+		Detach_From_Command_List((AbstractClass *)target);
 		if (TacticalMap != NULL) {
 			TacticalMap->Detach(target, true);
 		}

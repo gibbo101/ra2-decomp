@@ -2275,7 +2275,7 @@ void Tactical::Draw_Objects(bool forced)
 				position = obj->PositionCoord;
 				if (view.Is_Point_Within(Point2D(position.X, position.Y))) {
 					obj->Destination_Coord();
-					if (Scen->Special.IsFogOfWar && Map.IsLocationFogged(position)) {
+					if (Scen->Special.IsFogOfWar && Map.Is_Fogged(position)) {
 						continue;
 					}
 					Point2D pixel;
@@ -2299,7 +2299,7 @@ void Tactical::Draw_Objects(bool forced)
 					if (view.Is_Point_Within(Point2D(position.X, position.Y))) {
 						AnimClass * anim = (AnimClass *)obj;
 						obj->IsVisible = true;
-						if (!anim->IsBuildingAnim && anim->Type->ShouldFogRemove && Map.IsLocationFogged(obj->Center_Coord())) {
+						if (!anim->IsBuildingAnim && anim->Type->ShouldFogRemove && Map.Is_Fogged(obj->Center_Coord())) {
 							continue;
 						}
 						obj->Render(TacticalRect, forced, false);
@@ -2308,7 +2308,7 @@ void Tactical::Draw_Objects(bool forced)
 					if (((TerrainClass *)obj)->Is_Animating()) {
 						position = obj->PositionCoord;
 						if (view.Is_Point_Within(Point2D(position.X, position.Y))) {
-							if (Map.IsLocationFogged(position)) {
+							if (Map.Is_Fogged(position)) {
 								continue;
 							}
 							obj->IsVisible = true;
@@ -2352,7 +2352,7 @@ void Tactical::Draw_Objects(bool forced)
 			if (obj2->IsVisible && obj2 != NULL && obj2->Is_Techno()) {
 				if (Is_Foot_Object(obj2)) {
 					obj2->Destination_Coord();
-					if (MainWindow && !Unsorted::ArmageddonMode && Scen->Special.IsFogOfWar && Map.IsLocationFogged(obj2->PositionCoord)) {
+					if (MainWindow && !Unsorted::ArmageddonMode && Scen->Special.IsFogOfWar && Map.Is_Fogged(obj2->PositionCoord)) {
 						continue;
 					}
 				}

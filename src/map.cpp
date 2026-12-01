@@ -2549,7 +2549,7 @@ static inline CellZoneStruct * Zone_Of(MapClass * map, Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0056D460
-void MapClass::ResetZones(Cell const & cell)
+void MapClass::Update_Cell_Zone(Cell const & cell)
 {
 	CellZoneStruct * cell_data = Zone_Of(this, cell);
 
@@ -5764,7 +5764,7 @@ void MapClass::Reshroud(HouseClass * house)
 		if (house == NULL) {
 			FUN_004068E0("We tried to reset the shroud without an owner");
 		}
-		Map.FUN_004ADEE0(false, false);
+		Map.Update_Technos_Visibility(false, false);
 		Reset_Iterator();
 		CellClass * cellptr = Iterate();
 		while (cellptr != NULL) {
@@ -5821,7 +5821,7 @@ void MapClass::FUN_00577C90(HouseClass * house)
 		if (house == NULL) {
 			FUN_004068E0("We tried to reset the shroud without an owner");
 		}
-		Map.FUN_004ADEE0(false, false);
+		Map.Update_Technos_Visibility(false, false);
 		Reset_Iterator();
 		CellClass * cellptr = Iterate();
 		while (cellptr != NULL) {
@@ -5854,7 +5854,7 @@ void MapClass::Reveal(HouseClass * house)
 		}
 		bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04();
 		if (!PlayerPtr->IsVisionary) {
-			Map.FUN_004ADEE0(false, false);
+			Map.Update_Technos_Visibility(false, false);
 			PlayerPtr->IsVisionary = true;
 			Map.Reset_Iterator();
 			for (CellClass * cellptr = Map.Iterate(); cellptr != NULL; cellptr = Map.Iterate()) {
@@ -10280,7 +10280,7 @@ not_fogged:
 }
 
 // FUNCTION: GAMEMD 0x005865E0
-bool MapClass::IsLocationFogged(Coord const & coord)
+bool MapClass::Is_Fogged(Coord const & coord)
 {
 	return(false);
 }
@@ -11003,7 +11003,7 @@ int MapClass::FUN_00588990(void)
 }
 
 // FUNCTION: GAMEMD 0x005889F0
-int __fastcall FUN_005889F0(int zone, int other)
+int __fastcall Find_Compatible_Passability_Row(int zone, int other)
 {
 	int best = -1;
 	int best_count = 0;

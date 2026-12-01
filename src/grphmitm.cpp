@@ -94,13 +94,13 @@ void GraphicMenuItem::On_Enabled_Change(bool)
 {
 }
 
-// FUNCTION: GAMEMD 0x004F3AF0
+// FUNCTION: GAMEMD 0x004F3B00
 bool GraphicMenuItem::Is_Input_Key(KeyNumType key)
 {
 	return(false);
 }
 
-// FUNCTION: GAMEMD 0x004F3B00
+// FUNCTION: GAMEMD 0x004F3AF0
 bool GraphicMenuItem::Is_Mouse_Over(Point2D const & mouse)
 {
 	return(false);

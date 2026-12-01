@@ -211,7 +211,7 @@ namespace UI {
 struct OwnerDraw {
 	static void __fastcall GetRectangle(HWND window, RECT * rect);
 };
-extern int DAT_00B779D4;
+extern int WestwoodOnline_GameID;
 extern Surface * AlternateSurface;
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
 void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
@@ -248,7 +248,7 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 		case 0x497:
 			Theme.Play_Song(Theme.From_Name("SCORE"));
 			if (Session.Type == GAME_INTERNET) {
-				swprintf(text, StringTable::LoadString("TXT_GAME", NULL, "D:\\ra2mdpost\\MPScore.cpp", 0x174), DAT_00B779D4);
+				swprintf(text, StringTable::LoadString("TXT_GAME", NULL, "D:\\ra2mdpost\\MPScore.cpp", 0x174), WestwoodOnline_GameID);
 			} else {
 				swprintf(text, StringTable::LoadString("TXT_GAME", NULL, "D:\\ra2mdpost\\MPScore.cpp", 0x176), Session.GamesPlayed);
 			}

@@ -387,7 +387,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	{
 		CCINIClass ini;
 		CCFileClass file(name);
-		if (ini.ReadCCFile(file, true, false)) {
+		if (ini.Load(file, true, false)) {
 			VQType movie = ini.Get_VQType("Basic", "Intro", VQ_NONE);
 			if (movie == VQ_NONE) {
 				movie = ini.Get_VQType("Basic", "Brief", movie);
@@ -691,7 +691,7 @@ bool Read_Scenario(char const * fname)
 		DebugString("Scen->IsRandom = false\n");
 	}
 
-	LoadProgressManager * manager = NULL;
+	LoadProgressMgr * manager = NULL;
 
 	if (!Debug_Map) {
 		int players = 1;
@@ -710,7 +710,7 @@ bool Read_Scenario(char const * fname)
 			prog_msg = prog_msg_buffer;
 		}
 
-		manager = LoadProgressManager::Create();
+		manager = LoadProgressMgr::Create();
 		manager->Compute_Rects();
 		Progress.Set_Callback(manager);
 
@@ -729,7 +729,7 @@ bool Read_Scenario(char const * fname)
 		Scen->PlayerSideIndex = side;
 		Progress.Set_Side(side);
 
-		LoadProgressManager::Create()->Load_Mixes();
+		LoadProgressMgr::Create()->Load_Mixes();
 
 		if (Session.Type == GAME_NORMAL) {
 			Progress.Set_Graphic_Data("SPLDBR.SHP", NULL, FUN_0072B380());
@@ -783,7 +783,7 @@ bool Read_Scenario(char const * fname)
 		Scen->IsReadingScenario = false;
 		if (manager != NULL) {
 			Progress.Set_Callback(NULL);
-			LoadProgressManager::Destroy();
+			LoadProgressMgr::Destroy();
 		}
 		return(false);
 	}
@@ -1103,7 +1103,7 @@ void __fastcall FUN_00752CA0(void);
 void __fastcall Audio_Level_Fade_To_Zero(void * p);
 void __fastcall AudioLevelWaitFade(void * p);
 bool __fastcall FUN_007529E0(void);
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 bool Net2Init_Network(void);
 namespace CopyProtection { bool CheckProtectedData(void); }
 void Disconnect_Gracefully(void);
@@ -1159,7 +1159,7 @@ void Do_Win(void)
 
 			if (Session.MPGameMode != NULL) {
 				if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode->vt_entry_08()) {
-					FUN_0052FEC0(NULL, true);
+					Darken_Surface(NULL, true);
 				} else {
 					Session.GameName[0] = 0;
 					MPScoreScreen().Present();
@@ -1377,7 +1377,7 @@ void Do_Lose(void)
 
 			if (Session.MPGameMode != NULL) {
 				if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode->vt_entry_08()) {
-					FUN_0052FEC0(NULL, true);
+					Darken_Surface(NULL, true);
 				} else {
 					Session.GameName[0] = 0;
 					MPScoreScreen().Present();
@@ -1412,7 +1412,7 @@ void Do_Lose(void)
 	}
 
 	FUN_005BF260(Scen->LoseMovie, -1, true, true, true);
-	FUN_0052FEC0(NULL, true);
+	Darken_Surface(NULL, true);
 
 	if ((Session.Type == GAME_NORMAL && !Session.Play && WWMessageBox().Process(StringTable::LoadString("TXT_TO_REPLAY", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), StringTable::LoadString("TXT_YES", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), StringTable::LoadString("TXT_NO", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), NULL, false) == 0) || finished) {
 		if (Session.Type == GAME_INTERNET) {
@@ -1858,7 +1858,7 @@ again:
 		}
 	}
 
-	LoadProgressManager::Create()->Draw();
+	LoadProgressMgr::Create()->Draw();
 	Session.Update_Progress(3);
 
 	if (preview) {
@@ -2184,7 +2184,7 @@ void Assign_Houses(void)
 		HouseClass * housep = new HouseClass(HouseTypes[player->Player.House]);
 
 		if (Session.Type == GAME_INTERNET) {
-			Wstring name = FUN_007B7F90(player->Name);
+			Wstring name = Wstring_Narrow(player->Name);
 			housep->IniName = TStringID<HOUSE_NAME_MAX>(name.get());
 		} else {
 			housep->IniName = TStringID<HOUSE_NAME_MAX>("<human player>");

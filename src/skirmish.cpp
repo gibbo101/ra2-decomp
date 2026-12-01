@@ -207,7 +207,7 @@ void __fastcall FUN_004E4FC0(int count);
 void __fastcall FUN_004E5310(HWND dialog);
 void __fastcall FUN_004E5D60(HWND dialog);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
-void __fastcall FUN_005E2F60(HWND dialog);
+void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall FUN_005E74E0(HWND dialog);
 bool FUN_00608070(HWND dialog);
 
@@ -363,7 +363,7 @@ allied:
 
 			NodeNameType * who = new NodeNameType;
 			if (who) {
-				wcscpy(who->Name, FUN_00735120(Session.Handle));
+				wcscpy(who->Name, Narrow_To_Wide(Session.Handle));
 				who->Slot.Country = Session.House;
 				who->Slot.ColorIdx = Session.PrefColor;
 				who->Slot.Start = Session.Start;
@@ -447,7 +447,7 @@ allied:
 				ShowWindow(window, SW_SHOW);
 				if (Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex)) {
 					FUN_005E2EF0(window, MultiplayerGameMode::Get(Session.Options.MPModeIndex));
-					FUN_005E2F60(window);
+					Set_Skirmish_Dialog_Text(window);
 					FUN_006ACD60(NULL);
 					if (Session.Scenarios[Session.Options.ScenarioIndex]->Is_Random_Map()) {
 						if (MultiplayerMapPreview != NULL) {
@@ -621,7 +621,7 @@ class Surface;
 BOOL CALLBACK Skirmish_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void FUN_0072CF40(void);
 void FUN_0072CF90(void);
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
@@ -667,7 +667,7 @@ bool Skirmish_Mode_Dialog(void)
 	Session.Write_MultiPlayer_Settings();
 
 	if (result == 0x5c0) {
-		FUN_0052FEC0(NULL, true);
+		Darken_Surface(NULL, true);
 	}
 
 	if (result == 0x617) return true;
@@ -707,7 +707,7 @@ BOOL CALLBACK Skirmish_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 		case WM_PAINT:
 			if (MultiplayerMapPreview) {
 				if (!FUN_006067A0(GetDlgItem(window, 0x468))) {
-					MultiplayerMapPreview->DrawStartPoints(window);
+					MultiplayerMapPreview->Blit_Preview(window);
 				}
 			}
 			ValidateRect(window, NULL);
@@ -778,7 +778,7 @@ void __fastcall FUN_004E53D0(HWND dialog, int slot);
 void __fastcall FUN_004E5E20(HWND dialog, int slot);
 void __fastcall FUN_004E4FC0(int count);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
-void __fastcall FUN_005E2F60(HWND dialog);
+void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall FUN_005E74E0(HWND dialog);
 void FUN_0058BB30(void);
 
@@ -790,7 +790,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	HWND handle = GetDlgItem(window, 0x6a0);
 	if (handle) {
 		SendMessage(handle, EM_LIMITTEXT, 0x13, 0);
-		SendMessage(handle, 0x4b2, 0, (LPARAM)FUN_00735120(Session.Handle));
+		SendMessage(handle, 0x4b2, 0, (LPARAM)Narrow_To_Wide(Session.Handle));
 		SendMessage(handle, 0x4d1, 1, 0);
 	}
 
@@ -909,7 +909,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	mode->vt_entry_20();
 	FUN_006ACD60(window);
 	FUN_005E2EF0(window, mode);
-	FUN_005E2F60(window);
+	Set_Skirmish_Dialog_Text(window);
 	Clear_Vector(&Session.Players);
 
 	Session.Options.GameSpeed = Session.Skirmish.GameSpeed;

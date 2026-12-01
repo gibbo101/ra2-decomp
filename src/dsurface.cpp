@@ -1684,7 +1684,7 @@ static inline int Alpha_Hicolor_Pixel(RGBClass const & rgb, int v, int inv_alpha
 }
 
 // FUNCTION: GAMEMD 0x004BEAC0
-bool DSurface::FUN_004BEAC0(Rect const & cliprect, Point2D & startpoint, Point2D & endpoint, RGBClass & color, int alpha, int start_height, int end_height)
+bool DSurface::Draw_Trail_Line(Rect const & cliprect, Point2D & startpoint, Point2D & endpoint, RGBClass & color, int alpha, int start_height, int end_height)
 {
 	Point2D start;
 	Point2D end;

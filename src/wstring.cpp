@@ -1332,7 +1332,7 @@ unsigned char __fastcall FUN_007B7D90(WideWstring * text)
 }
 
 // FUNCTION: GAMEMD 0x007B7DD0
-WideWstring __fastcall FUN_007B7DD0(int value)
+WideWstring __fastcall WideWstring_FromInt(int value)
 {
 	wchar_t buf[32];
 	swprintf(buf, L"%d", value);
@@ -1340,7 +1340,7 @@ WideWstring __fastcall FUN_007B7DD0(int value)
 }
 
 // FUNCTION: GAMEMD 0x007B7E40
-WideWstring __fastcall FUN_007B7E40(int value, int width)
+WideWstring __fastcall Int_To_WideString_Width(int value, int width)
 {
 	wchar_t buf[32];
 	swprintf(buf, L"%%0%dd", width);
@@ -1366,7 +1366,7 @@ char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 }
 
 // FUNCTION: GAMEMD 0x007B7F90
-Wstring __fastcall FUN_007B7F90(WideWstring const & string)
+Wstring __fastcall Wstring_Narrow(WideWstring const & string)
 {
 	int len = string.length();
 	char * narrow = new char[len + 1];
@@ -1422,7 +1422,7 @@ Wstring __fastcall Wide_To_7_Bit(WideWstring const & string)
 void __fastcall Bit_Unstuff_String(char const * source, wchar_t * dest, int count);
 
 // FUNCTION: GAMEMD 0x007B83E0
-WideWstring __fastcall FUN_007B83E0(Wstring const & text)
+WideWstring __fastcall Wide_From_7_Bit(Wstring const & text)
 {
 	unsigned int len = text.length();
 	int count = (int)(((len + 1) * 7 >> 3) + 1) / 2;

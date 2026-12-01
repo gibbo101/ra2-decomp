@@ -440,7 +440,7 @@ namespace OwnerDraw {
 	char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 }
 char * __fastcall FUN_007350C0(wchar_t const * text);
-wchar_t * __fastcall FUN_00735120(char const * narrow);
+wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 void Windows_Message_Handler(void);
 void Queue_Ipx_Clear(void);
 void __fastcall Stamp_Their_Timing(int index);
@@ -628,7 +628,7 @@ void IPX_Call_Back(void)
 						}
 
 						if (msg_ok) {
-							wchar_t * name = FUN_00735120(Session.GPacket.Name);
+							wchar_t * name = Narrow_To_Wide(Session.GPacket.Name);
 							Session.Messages.Add_Message(name,
 								Session.GPacket.Message.Color,
 								(wchar_t *)Session.GPacket.Message.Buf,

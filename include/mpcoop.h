@@ -12,11 +12,11 @@ struct NodeNameType;
 
 #include "campaignscore.h"
 
-class MPCoopReporter
+class CampaignEndScoreClass
 {
 	public:
-		MPCoopReporter(void);
-		virtual ~MPCoopReporter(void);
+		CampaignEndScoreClass(void);
+		virtual ~CampaignEndScoreClass(void);
 		virtual void Send(DynamicVectorClass<MPlayerScoreType *> stats, int total, int duration, int campaign, wchar_t const * title);
 };
 

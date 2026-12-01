@@ -68,7 +68,7 @@ GraphicMenu * __fastcall _Graphic_Menu(INIClass & ini, Wstring const & name)
 			Wstring bik = buffer + ".BIK";
 			if (CCFileClass(bik).Is_Available(false)) {
 				Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
-				anim = new MSButtonAnim(bik, (int)AlternateSurface, menu->Engine.Get_Anims(), rect, true);
+				anim = new MSBinkAnim(bik, (int)AlternateSurface, menu->Engine.Get_Anims(), rect, true);
 			}
 		}
 		if (anim == NULL) {

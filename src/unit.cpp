@@ -2078,7 +2078,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 		tkey |= (turretframe & 0xff) << 16;
 	}
 
-	if (!drawclass->IsTurretEquipped && (!FUN_0070DC60() || !FUN_0070DCE0())) {
+	if (!drawclass->IsTurretEquipped && (!Has_Turret_Weapons() || !FUN_0070DCE0())) {
 		voxl = &drawclass->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
 			main_matrix.Rotate_Y(-(BarrelPitch.Current().As_Radian32() - main_matrix.Get_Y_Rotation()));
@@ -2088,7 +2088,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	} else {
 		int charger = 0;
 		bool has_barrel;
-		if (FUN_0070DC60() && !Class->IsGattling) {
+		if (Has_Turret_Weapons() && !Class->IsGattling) {
 			charger = FUN_0070DCF0();
 			tkey |= charger << 24;
 			has_barrel = drawclass->ChargerBarrels[charger].VoxLib != NULL && drawclass->ChargerBarrels[charger].MotLib != NULL;
@@ -2118,7 +2118,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 			barrel_matrix = Get_Isometric_View_Matrix() * bmatrix;
 		}
 
-		if (FUN_0070DC60() && !Class->IsGattling) {
+		if (Has_Turret_Weapons() && !Class->IsGattling) {
 			bool draw_barrel;
 			if (Is_Barrel_Ahead(SecondaryFacing)) {
 				draw_barrel = true;
@@ -2541,7 +2541,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 			int passengers = Cargo.How_Many();
 			FacingType facing = Desired_Load_Dir(NULL, cell);
 			if (passengers && cell != CELL_NONE) {
-				if (FUN_0070DC60()) {
+				if (Has_Turret_Weapons()) {
 					if (passengers == 1) NonPassengerCount = 0;
 					else NonPassengerCount = 1;
 				}
@@ -4345,7 +4345,7 @@ AbstractClass * UnitClass::Greatest_Threat(ThreatType threat, Coord const & coor
 		return(NULL);
 	}
 	if (!(threat & (THREAT_INFANTRY|THREAT_VEHICLES|THREAT_BUILDINGS|THREAT_TIBERIUM|THREAT_CIVILIANS|THREAT_POWER|THREAT_FACTORIES|THREAT_BASE_DEFENSE|0x8000|0x10000))) {
-		if (FUN_0070DC60() && !Class->IsGattling) {
+		if (Has_Turret_Weapons() && !Class->IsGattling) {
 			threat = ThreatType(threat | Get_Class_Weapon_Data(FUN_0070DD20())->Weapon->Allowed_Threats());
 		} else {
 			if (Get_Class_Weapon_Data(0)->Weapon != NULL) {
@@ -4515,7 +4515,7 @@ void UnitClass::Write_INI(CCINIClass & ini)
 int UnitClass::Credit_Load(void) const
 {
 	float total = Storage.Get_Total_Value();
-	return((int)(House->FUN_0050C160() * total));
+	return((int)(House->Income_Multiplier() * total));
 }
 
 // FUNCTION: GAMEMD 0x007438F0
@@ -5423,7 +5423,7 @@ wchar_t const * UnitClass::Full_Name(void) const
 		}
 	}
 
-	if (FUN_0070DC60() && FUN_0070DC50()) {
+	if (Has_Turret_Weapons() && FUN_0070DC50()) {
 		wchar_t const * tip = NULL;
 		FootClass * passenger = Cargo.Attached_Object();
 		if (passenger != NULL && passenger->Fetch_RTTI() == RTTI_INFANTRY) {

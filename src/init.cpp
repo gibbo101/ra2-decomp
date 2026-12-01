@@ -191,7 +191,7 @@ void __fastcall FUN_0052B9B0(HWND dialog)
 
 void __cdecl FUN_004068E0(char const * format, ...);
 extern unsigned char DAT_00A8E960;
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 void __fastcall FUN_0046CE10(CCINIClass * ini);
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen);
 #include "audtimer.h"
@@ -315,7 +315,7 @@ int Init_Game(void)
 		return -1;
 	}
 	CCINIClass voc_ini;
-	if (!voc_ini.ReadCCFile(voc_file, false, false)) {
+	if (!voc_ini.Load(voc_file, false, false)) {
 		FUN_004068E0("Failed to load SOUNDMD.INI!\n");
 		return -1;
 	}
@@ -329,7 +329,7 @@ int Init_Game(void)
 		return -1;
 	}
 	CCINIClass eva_ini;
-	if (!eva_ini.ReadCCFile(eva_file, false, false)) {
+	if (!eva_ini.Load(eva_file, false, false)) {
 		FUN_004068E0("Failed to load EVAMD.INI!\n");
 		return -1;
 	}
@@ -343,7 +343,7 @@ int Init_Game(void)
 		return -1;
 	}
 	CCINIClass theme_ini;
-	if (!theme_ini.ReadCCFile(theme_file, false, false)) {
+	if (!theme_ini.Load(theme_file, false, false)) {
 		FUN_004068E0("Failed to load THEMEMD.INI!\n");
 		return -1;
 	}
@@ -404,7 +404,7 @@ bool FUN_0052CB50(void)
 	if (Special.IsFromInstall) {
 		Play_Movie("A00_F00E", THEME_NONE, 1, 1, 1, 0);
 	}
-	FUN_0052FEC0(NULL, true);
+	Darken_Surface(NULL, true);
 	return Game::CallBack();
 }
 
@@ -429,7 +429,7 @@ void Init_Campaigns(void)
 
 			CCFileClass file(name);
 			CCINIClass * ini = new CCINIClass;
-			ini->ReadCCFile(file, false, false);
+			ini->Load(file, false, false);
 
 			if (stricmp(name, "BATTLEMD.INI") == 0) {
 				found = true;
@@ -453,7 +453,7 @@ void Init_Campaigns(void)
 		CCINIClass * ini = new CCINIClass;
 
 		if (ini != NULL) {
-			ini->ReadCCFile(file, false, false);
+			ini->Load(file, false, false);
 			FUN_0046CE10(ini);
 			delete ini;
 		}
@@ -480,7 +480,7 @@ bool Init_Rules(void)
 
 			CCFileClass file(name);
 			CCINIClass * rule = new CCINIClass;
-			rule->ReadCCFile(file, false, false);
+			rule->Load(file, false, false);
 
 			if (stricmp(name, "RULESMD.INI") == 0) {
 				found = true;
@@ -502,7 +502,7 @@ bool Init_Rules(void)
 	if (!found) {
 		CCFileClass file("RULESMD.INI");
 		CCINIClass * rule = new CCINIClass;
-		rule->ReadCCFile(file, false, false);
+		rule->Load(file, false, false);
 		Rules.Add_Head(rule);
 	}
 
@@ -511,7 +511,7 @@ bool Init_Rules(void)
 	}
 
 	CCFileClass art_file("ARTMD.INI");
-	if (!ArtINI.ReadCCFile(art_file, false, false)) {
+	if (!ArtINI.Load(art_file, false, false)) {
 		FUN_004068E0("Failed to load ARTMD.INI!\n");
 		return false;
 	}
@@ -554,7 +554,7 @@ bool Init_Rules(void)
 	CCFileClass lang_file("LANGRULE.INI");
 	if (lang_file.Is_Available() == true) {
 		CCINIClass lang_ini;
-		if (lang_ini.ReadCCFile(lang_file, true, false) > 1) {
+		if (lang_ini.Load(lang_file, true, false) > 1) {
 			return false;
 		}
 		Rule->Addition(lang_ini);
@@ -567,7 +567,7 @@ bool Init_Rules(void)
 	}
 
 	CCFileClass ai_file("AIMD.INI");
-	AIINI.ReadCCFile(ai_file, true, false);
+	AIINI.Load(ai_file, true, false);
 
 	return true;
 }
@@ -916,7 +916,7 @@ static CampaignType Choose_Campaign(void)
 			}
 			if (SurfacesRestored) {
 				SurfacesRestored = 0;
-				FUN_0052FEC0(NULL, true);
+				Darken_Surface(NULL, true);
 				Update_Visible_Surface(false, HiddenSurface);
 			}
 		}
@@ -958,7 +958,7 @@ restart:
 	PlayerRestarts = false;
 	PlayerAborts = false;
 	Session.MultiplayerObserver = false;
-	Map.SetActiveFoundation(NULL);
+	Map.Set_Cursor_Shape(NULL);
 	Map.PendingObjectPtr = 0;
 	Map.PendingObject = 0;
 	Map.PendingHouse = HOUSE_NONE;
@@ -1076,12 +1076,12 @@ restart:
 					wchar_t const * text = StringTable::LoadString("GUI:ExitAreYouSure", NULL, "D:\\ra2mdpost\\Init.CPP", 0x9C6);
 					wchar_t const * ok = StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Init.CPP", 0x9C7);
 					wchar_t const * cancel = StringTable::LoadString("GUI:Cancel", NULL, "D:\\ra2mdpost\\Init.CPP", 0x9C8);
-					FUN_0052FEC0(NULL, true);
+					Darken_Surface(NULL, true);
 					if (WWMessageBox().Process(text, ok, cancel, NULL) == 0) {
 						selection = 7;
 						Options.Save_Settings();
 					} else {
-						FUN_0052FEC0(NULL, true);
+						Darken_Surface(NULL, true);
 						selection = 0x12;
 					}
 					break;
@@ -1090,7 +1090,7 @@ restart:
 				case 13:
 					selection = 4;
 					Play_Movie("RENEGADE.BIK", THEME_NONE, 1, 1, 1, 0);
-					FUN_0052FEC0(NULL, true);
+					Darken_Surface(NULL, true);
 					break;
 
 				case 14: {
@@ -1098,7 +1098,7 @@ restart:
 					if (movie != (MovieUnlockableInfo *)-1 && movie != NULL) {
 						if (CD().Force_Available((DiskID)movie->DiskRequired)) {
 							Play_Movie(movie->Filename, THEME_NONE, 1, 1, 1, 0);
-							FUN_0052FEC0(NULL, true);
+							Darken_Surface(NULL, true);
 						}
 					} else {
 						selection = 4;
@@ -1110,7 +1110,7 @@ restart:
 					selection = 4;
 					FUN_004C3E30();
 					Theme.Queue_Song(Theme.From_Name("INTRO"));
-					FUN_0052FEC0(NULL, true);
+					Darken_Surface(NULL, true);
 					break;
 
 				case 7: {
@@ -1336,7 +1336,7 @@ restart:
 								PacketTransport = new IPXInterfaceClass;
 								PacketTransport->Init();
 
-								FUN_0052FEC0(NULL, true);
+								Darken_Surface(NULL, true);
 
 								if (Net2Init_Network() && Net2Remote_Connect()) {
 									process = false;
@@ -2000,7 +2000,7 @@ void Init_Random(void)
 }
 
 // FUNCTION: GAMEMD 0x0052FEC0
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag)
+void __fastcall Darken_Surface(Surface * surface, bool flag)
 {
 	if (surface == NULL) {
 		surface = HiddenSurface;
@@ -2155,8 +2155,8 @@ extern MFCD * DAT_00884E64;
 extern MFCD * DAT_00884DD8;
 extern MFCD * DAT_0087E738;
 extern MFCD * DAT_00884E2C;
-extern DynamicVectorClass<MFCD *> DAT_00884DA8;
-extern DynamicVectorClass<MFCD *> DAT_00884DE0;
+extern DynamicVectorClass<MFCD *> ExpandSideMix;
+extern DynamicVectorClass<MFCD *> MoviesMixLocal;
 
 // FUNCTION: GAMEMD 0x00530460
 bool Init_Secondary_Mixfiles(void)
@@ -2213,7 +2213,7 @@ bool Init_Secondary_Mixfiles(void)
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
-					DAT_00884DA8.Add(mix);
+					ExpandSideMix.Add(mix);
 				}
 			}
 			CDFileClass::Find_Close();
@@ -2226,7 +2226,7 @@ bool Init_Secondary_Mixfiles(void)
 					DebugStringNoPrefix(" %s", name);
 					MFCD * mix = new MFCD(name, &FastKey);
 					if (mix != NULL) {
-						DAT_00884DA8.Add(mix);
+						ExpandSideMix.Add(mix);
 					}
 				}
 				CDFileClass::Find_Close();
@@ -2290,7 +2290,7 @@ bool Init_Secondary_Mixfiles(void)
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
-					DAT_00884DE0.Add(mix);
+					MoviesMixLocal.Add(mix);
 				}
 			}
 			CDFileClass::Find_Close();
@@ -2302,7 +2302,7 @@ bool Init_Secondary_Mixfiles(void)
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
-					DAT_00884DE0.Add(mix);
+					MoviesMixLocal.Add(mix);
 				}
 			}
 			CDFileClass::Find_Close();
@@ -2695,7 +2695,7 @@ BOOL CALLBACK Main_Menu_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		case 0x497: {
 			HWND control = GetDlgItem(window, 0x71D);
 			wchar_t text[128];
-			swprintf(text, L"%s %s", StringTable::LoadString("GUI:Version", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1757), FUN_00735120(VerNum.Version_Name()));
+			swprintf(text, L"%s %s", StringTable::LoadString("GUI:Version", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1757), Narrow_To_Wide(VerNum.Version_Name()));
 			SendMessage(control, 0x4B2, 0, (LPARAM)text);
 		}
 		break;
@@ -2722,7 +2722,7 @@ void Title_Screen_Restore(bool force)
 {
 	if (SurfacesRestored || force) {
 		SurfacesRestored = false;
-		FUN_0052FEC0(NULL, true);
+		Darken_Surface(NULL, true);
 		Update_Visible_Surface(false, HiddenSurface);
 	}
 }
@@ -4016,9 +4016,9 @@ class MultiplayerSyncCommandClass : public CommandClass
 		{
 			DAT_00B04880 = !DAT_00B04880;
 			if (DAT_00B04880) {
-				Session.Messages.Add_Message(NULL, 0, FUN_00735120("Extra sync info ON"), 3, TextPrintType(0x4046), 0x96, false);
+				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info ON"), 3, TextPrintType(0x4046), 0x96, false);
 			} else {
-				Session.Messages.Add_Message(NULL, 0, FUN_00735120("Extra sync info OFF"), 3, TextPrintType(0x4046), 0x96, false);
+				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info OFF"), 3, TextPrintType(0x4046), 0x96, false);
 			}
 		}
 };
@@ -4459,7 +4459,7 @@ void __fastcall FUN_00550000(void);
 void __fastcall FUN_00565B00(void * map);
 void __fastcall FUN_00430980(void * beacon);
 int __cdecl FUN_0041C610(const void * a, const void * b);
-extern DynamicVectorClass<AbstractClass *> DAT_00B0F698;
+extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 struct TargetEntryStruct {
 	int ID;
 	AbstractClass * Data;
@@ -4501,8 +4501,8 @@ extern DynamicVectorClass<AbstractClass *> DAT_00A8E968;
 void Delete_All_Objects(void)
 {
 	ScenarioInit++;
-	DAT_00B0F698.Reset_Active();
-	DAT_00B0F698.Clear();
+	ObjectsToDelete.Reset_Active();
+	ObjectsToDelete.Clear();
 	FUN_0069E210();
 	while (DAT_00B0E844) {
 		if (!DAT_00B0E84C) {
@@ -4802,7 +4802,7 @@ extern MFCD * DAT_00884E70;
 extern MFCD * DAT_00884E74;
 extern MFCD * DAT_00884E78;
 extern int DAT_0089E414;
-extern CCINIClass DAT_00887208;
+extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
 void FUN_0072F350(void);
 void __fastcall FUN_0072F440(int side);
@@ -4882,8 +4882,8 @@ bool __fastcall Prep_For_Side(int side)
 	FUN_0072F440(disk);
 
 	CCFileClass uimd("UIMD.INI");
-	if (DAT_00887208.ReadCCFile(uimd, false, false)) {
-		Rule->Read_AdvancedCommandBar(DAT_00887208, Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
+	if (UIMDINI.Load(uimd, false, false)) {
+		Rule->Read_AdvancedCommandBar(UIMDINI, Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
 		FUN_006D02B0(&Map);
 		return(true);
 	}
@@ -4959,7 +4959,7 @@ extern char DAT_00A8F314[];
 extern char DAT_00A8F4A0[];
 extern char DAT_00A8F420[];
 extern char DAT_00A8F520[];
-extern IDirectDraw * DAT_008A0094;
+extern IDirectDraw * DirectDrawObject;
 int DAT_00825C8C = -1;
 int FUN_004E6190(void);
 int FUN_005CAFC0(void);
@@ -5023,10 +5023,10 @@ int FUN_005355D0(void)
 
 		unsigned int vram = 4;
 		vram_rating = 5;
-		if (DAT_008A0094 != NULL) {
+		if (DirectDrawObject != NULL) {
 			DDCAPS_DX3 caps;
 			caps.dwSize = 0x13C;
-			if (DAT_008A0094->GetCaps((LPDDCAPS)&caps, NULL) == 0) {
+			if (DirectDrawObject->GetCaps((LPDDCAPS)&caps, NULL) == 0) {
 				DWORD total = caps.dwVidMemTotal;
 				if (total <= caps.dwVidMemFree) {
 					total = caps.dwVidMemFree;

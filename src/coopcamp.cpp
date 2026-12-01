@@ -392,7 +392,7 @@ bool CoopCampaignClass::Clear_Saved_Campaign(void)
 	char section[100];
 	CCFileClass file("coopsave.ini");
 	CCINIClass ini;
-	ini.ReadCCFile(file, false, false);
+	ini.Load(file, false, false);
 	file.Close();
 	strcpy(section, Quoted_Printable_Encode(Name));
 	strcat(section, Quoted_Printable_Encode(Map));
@@ -419,7 +419,7 @@ bool CoopCampaignClass::FUN_0049C0D0(void)
 
 	CCFileClass file("coopsave.ini");
 	CCINIClass ini;
-	if (!ini.ReadCCFile(file, false, false)) {
+	if (!ini.Load(file, false, false)) {
 		return false;
 	}
 	CurrentMap = ini.Get_Int(section, "CurrentMap", 0);
@@ -472,7 +472,7 @@ bool CoopCampaignClass::FUN_0049C5A0(void)
 		char key[32];
 		CCFileClass file("coopsave.ini");
 		CCINIClass ini;
-		ini.ReadCCFile(file, false, false);
+		ini.Load(file, false, false);
 		file.Close();
 		strcpy(section, Quoted_Printable_Encode(Name));
 		strcat(section, Quoted_Printable_Encode(Map));
@@ -569,7 +569,7 @@ bool CoopCampaignClass::Add_Score(int index, int time, MPlayerScoreType first, M
 }
 
 // FUNCTION: GAMEMD 0x0049CCF0
-bool CoopCampaignClass::FUN_0049CCF0(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
+bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
 {
 	if (!DAT_0089F518.Loaded) DAT_0089F518.FUN_0049DB00();
 	if (index >= 0 && index < DAT_0089F518.EntryCount) {
@@ -695,7 +695,7 @@ bool CoopCampaignClass::FUN_0049D120(void)
 	char section[100];
 	CCFileClass file("coopsave.ini");
 	CCINIClass ini;
-	if (!ini.ReadCCFile(file, false, false)) {
+	if (!ini.Load(file, false, false)) {
 		file.Close();
 		return false;
 	}
@@ -713,7 +713,7 @@ bool CoopCampaignClass::Saved_Map_Is_Undefined(char * out)
 		char key[32];
 		CCFileClass file("coopsave.ini");
 		CCINIClass ini;
-		if (!ini.ReadCCFile(file, false, false)) {
+		if (!ini.Load(file, false, false)) {
 			file.Close();
 			return false;
 		}
@@ -793,7 +793,7 @@ void CoopCampSource_0049E4F0::FUN_0049DB00(void)
 	char key[48];
 	char section[0x80];
 	CCFileClass file("CoopCampMD.ini");
-	if (!Ini.ReadCCFile(file, false, false)) {
+	if (!Ini.Load(file, false, false)) {
 		EntryCount = 0;
 		Entries = 0;
 		Loaded = false;

@@ -631,7 +631,7 @@ BOOL CALLBACK FUN_00560480(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 extern int SidebarWidth;
 Rect Get_Title_Screen_Area(void);
-void FUN_0072E1B0(int width, int height);
+void Relayout_Interface_Art(int width, int height);
 HWND FUN_00775B10(void);
 HWND WS_Next_Lower_Dialog(HWND window);
 
@@ -772,7 +772,7 @@ bool Change_Display_Mode(int width, int height)
 	}
 
 	Map.Set_View_Dimensions(temp);
-	FUN_0072E1B0(VideoModeWidth, VideoModeHeight);
+	Relayout_Interface_Art(VideoModeWidth, VideoModeHeight);
 	Map.Init_IO();
 	Map.Activate(1);
 	Map.Reposition_Sidebar();
@@ -793,7 +793,7 @@ bool Change_Display_Mode(int width, int height)
 }
 
 BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 
 // FUNCTION: GAMEMD 0x00561180
 bool Test_Display_Mode_Dialog(int width, int height)
@@ -812,7 +812,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 	HiddenSurface->Fill(0);
 	Update_Visible_Surface();
 	Show_Mouse();
-	FUN_0052FEC0(NULL, true);
+	Darken_Surface(NULL, true);
 
 	HWND dialog = UI::BeginDialog(0xD9, (DLGPROC)Confirm_Mode_Dialog_Proc, 0);
 	if (dialog) {

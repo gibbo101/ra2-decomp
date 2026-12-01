@@ -941,7 +941,7 @@ void BulletClass::Detonate(Coord const & coord)
 		BombListInstance.Plant(Payback, As_Techno(TarCom));
 	} else if (Warhead->ElectricAssault) {
 		if (TarCom != NULL && TarCom->Fetch_RTTI() == RTTI_BUILDING && Payback != NULL && Payback->Fetch_RTTI() == RTTI_INFANTRY) {
-			((BuildingClass *)TarCom)->FUN_00452820((InfantryClass *)Payback);
+			((BuildingClass *)TarCom)->Rotate_Overpowerer((InfantryClass *)Payback);
 		}
 	} else if (Warhead->Parasite) {
 		if (Payback != NULL) {
@@ -1226,14 +1226,14 @@ void BulletClass::Shrapnel(void)
 void BulletClass::ApplyRadiationToCell(Cell cell, int radius, int amount)
 {
 	CellClass * cptr = &Map[cell];
-	RadSiteClass * site = cptr->FUN_00487C80();
+	RadSiteClass * site = cptr->Get_Rad_Site();
 	if (site == NULL) {
 		site = new RadSiteClass();
 		site->SetBaseCell(&cell);
 		site->SetSpread(radius);
 		site->SetRadLevel(amount);
 		site->Activate();
-		cptr->FUN_00487C70(site);
+		cptr->Set_Rad_Site(site);
 	} else {
 		site->Add(amount);
 	}

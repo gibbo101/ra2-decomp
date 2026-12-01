@@ -1150,7 +1150,7 @@ void __fastcall For_Each_Of_Type(char const * name, void (__fastcall * fn)(Objec
 }
 
 // FUNCTION: GAMEMD 0x00733160
-void __fastcall FUN_00733160(AbstractClass * object)
+void __fastcall Detach_From_Command_List(AbstractClass * object)
 {
 	if (DAT_00B0FE6C) {
 		for (int i = DAT_00B0FE6C->Count() - 1; i >= 0; --i) {

@@ -275,7 +275,7 @@ class MapGeneratorClass
 		void Update_Progress(int percent_progress);
 		void Seed_Land(void);
 		int Spread_Land(int size, Rect const & bounds, Point2D const & seed, bool flag, Cell const & center, double ratio, bool flag2);
-		double FUN_0059B940(Cell const & from, Cell const & to, Rect const & rect, Cell const & center, float weight_x, float weight_y);
+		double Direction_Weighted_Cell_Distance(Cell const & from, Cell const & to, Rect const & rect, Cell const & center, float weight_x, float weight_y);
 		bool Cell_In_Generation_Shape(Cell const & cell, Rect const & rect, bool flag, double scale_x, double scale_y);
 		void Partition_Rect(DynamicVectorClass<Rect> & rects, int count, Rect const & area);
 		static void Green_Shores(void);

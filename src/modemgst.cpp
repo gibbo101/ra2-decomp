@@ -73,7 +73,7 @@ char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 // _$E77
 
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
-wchar_t * __fastcall FUN_00735120(char const * narrow);
+wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 
 // SYNTHETIC: GAMEMD 0x005B4990 SYMBOL
@@ -229,7 +229,7 @@ void ModemGuest::InitDialog(void)
 	HWND control = GetDlgItem(_Dialog, IDC_DROPSHIP_OK);
 	if (control) {
 		Send_Control_Message(control, EM_LIMITTEXT, 19);
-		Send_Control_Message(control, 0x4B2, 0, (LPARAM)FUN_00735120(Session.Handle));
+		Send_Control_Message(control, 0x4B2, 0, (LPARAM)Narrow_To_Wide(Session.Handle));
 	}
 	FUN_004068E0("Name: %ls\n", Session.Handle);
 	control = GetDlgItem(_Dialog, IDC_MODEM_YOURCOLOR);
@@ -729,7 +729,7 @@ bool ModemGuest::Receive(void)
 
 					Session.CommProtocol = VerNum.Version_Protocol(version);
 
-					name = FUN_00735120(receivepacket.Name);
+					name = Narrow_To_Wide(receivepacket.Name);
 					SetOther(name, receivepacket.ScenarioInfo.Color, receivepacket.ScenarioInfo.House);
 					if (SetGameOptions(&receivepacket) == true) {
 						SetSettings();
@@ -792,7 +792,7 @@ bool ModemGuest::Receive(void)
 
 			case (SERIAL_MESSAGE):
 				DebugString("Received serial message\n");
-				name = FUN_00735120(receivepacket.Name);
+				name = Narrow_To_Wide(receivepacket.Name);
 				DrawMessage(name, receivepacket.ID, receivepacket.Message.Message);
 				VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
 				break;
@@ -957,7 +957,7 @@ void ModemGuest::SendAMessage(const wchar_t * message)
 		NullModem.Send_Message(&packet, 250, 1);
 		NullModem.Service();
 
-		wchar_t * name = FUN_00735120(Session.Handle);
+		wchar_t * name = Narrow_To_Wide(Session.Handle);
 		DrawMessage(name, Session.PrefColor, message);
 	}
 }

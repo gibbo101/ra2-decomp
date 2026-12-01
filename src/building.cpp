@@ -151,10 +151,10 @@ bool __fastcall FUN_0043B150(TechnoClass * techno)
 		if (building->IsPowerOnline()) {
 			AbstractClass * target = techno->TarCom;
 			if (As_Techno(target) != NULL) {
-				bool in_range = building->FUN_004528A0(As_Techno(target));
+				bool in_range = building->Is_In_Psychic_Range(As_Techno(target));
 				if (in_range) return in_range;
 			} else if (Is_Cell(target)) {
-				bool in_range = building->FUN_00452940((CellClass *)target);
+				bool in_range = building->Is_Cell_In_Psychic_Range((CellClass *)target);
 				if (in_range) return in_range;
 			}
 			if (techno->Is_Foot()) {
@@ -167,10 +167,10 @@ bool __fastcall FUN_0043B150(TechnoClass * techno)
 				}
 				if (destination != NULL) {
 					if (Is_Cell(destination)) {
-						bool in_range = building->FUN_00452940((CellClass *)destination);
+						bool in_range = building->Is_Cell_In_Psychic_Range((CellClass *)destination);
 						if (in_range) return in_range;
 					} else if (destination->AbstractFlags & 1) {
-						bool in_range = building->FUN_004528A0(destination);
+						bool in_range = building->Is_In_Psychic_Range(destination);
 						if (in_range) return in_range;
 					}
 				}
@@ -883,8 +883,8 @@ void BuildingClass::Draw_Extras(Point2D & xy, Rect & rect)
 				Coord coord = techno->Destination_Coord();
 				coord.Z = techno->PositionCoord.Z;
 				if (!MainWindow || Debug_Map || !Scen->Special.IsFogOfWar
-					|| (!Map.IsLocationFogged(techno->PositionCoord)
-						&& !Map.IsLocationFogged(coord))) {
+					|| (!Map.Is_Fogged(techno->PositionCoord)
+						&& !Map.Is_Fogged(coord))) {
 					Point2D point;
 					TacticalMap->Coord_To_Pixel(techno->Render_Coord(), point);
 					techno->Draw_It(point, rect);
@@ -2078,7 +2078,7 @@ void BuildingClass::AfterDestruction(void)
 			cellptr->Overlay = (OverlayType)0xef;
 			cellptr->Rubble = NULL;
 			cellptr->Recalc_Attributes(-1);
-			Map.ResetZones(cellptr->CellID);
+			Map.Update_Cell_Zone(cellptr->CellID);
 			Map.Update_Cell_Subzones(cellptr->CellID);
 			cellptr->BecomeUntargetable();
 		}
@@ -3294,7 +3294,7 @@ void BuildingClass::Grand_Opening(bool captured)
 				Toggle_Laser_Fence_Post(false);
 			}
 			if (Class->IsSensorArray) {
-				FUN_00455820(DAT_0089C818);
+				DisguiseDetectorActivate(DAT_0089C818);
 			}
 			if (Class->DetectDisguise) {
 				SensorArrayActivate(DAT_0089C818);
@@ -3885,7 +3885,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 		IsToDisplay = true;
 		HasEngineer = true;
 		if (Class->NeedsEngineer) {
-			EnableStuff();
+			Power_On();
 		}
 		if (Session.Type == GAME_INTERNET && !Techno_Type_Class()->DontScore) {
 			newowner->CapturedBuildings.Increment_Unit_Total(Class->HeapID);
@@ -3997,7 +3997,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 			Map.PendingObjectPtr = NULL;
 			Map.PendingObject = NULL;
 			Map.PendingHouse = HOUSE_NONE;
-			Map.SetActiveFoundation(NULL);
+			Map.Set_Cursor_Shape(NULL);
 		}
 		House->Active_Add(this);
 		IsRepairing = false;
@@ -6073,7 +6073,7 @@ void BuildingClass::Read_INI(CCINIClass & ini)
 					b->IsALemon = false;
 
 					if (b->Class->NeedsEngineer && !b->HasEngineer) {
-						b->DisableStuff();
+						b->Power_Off();
 					}
 
 					if (upgradecount) {
@@ -6845,7 +6845,7 @@ void BuildingClass::Turn_On(void)
 		House->RecalcPower = true;
 		House->RecalcRadar = true;
 		House->IsRecalcNeeded = true;
-		EnableStuff();
+		Power_On();
 
 		if (Class->ToBuild != RTTI_NONE) {
 			House->Update_Factories(Class->ToBuild, Class->Naval, 0);
@@ -6879,7 +6879,7 @@ void BuildingClass::Turn_Off(void)
 }
 
 // FUNCTION: GAMEMD 0x00452410
-void BuildingClass::EnableStuff(void)
+void BuildingClass::Power_On(void)
 {
 	IsPoweredOn = true;
 	if (LightSource != NULL) {
@@ -6896,7 +6896,7 @@ void BuildingClass::EnableStuff(void)
 }
 
 // FUNCTION: GAMEMD 0x00452480
-void BuildingClass::DisableStuff(void)
+void BuildingClass::Power_Off(void)
 {
 	IsPoweredOn = false;
 	if (LightSource != NULL) {
@@ -7029,14 +7029,14 @@ bool BuildingClass::Is_Turret_Equipped(void) const
 }
 
 // FUNCTION: GAMEMD 0x00452820
-void BuildingClass::FUN_00452820(InfantryClass * infantry)
+void BuildingClass::Rotate_Overpowerer(InfantryClass * infantry)
 {
 	Overpowerers.Delete(infantry);
 	Overpowerers.Add(infantry);
 }
 
 // FUNCTION: GAMEMD 0x004528A0
-bool BuildingClass::FUN_004528A0(AbstractClass const * target)
+bool BuildingClass::Is_In_Psychic_Range(AbstractClass const * target)
 {
 	Coord a = Center_Coord();
 	Coord b = target->Center_Coord();
@@ -7045,7 +7045,7 @@ bool BuildingClass::FUN_004528A0(AbstractClass const * target)
 }
 
 // FUNCTION: GAMEMD 0x00452940
-bool BuildingClass::FUN_00452940(CellClass const * cell)
+bool BuildingClass::Is_Cell_In_Psychic_Range(CellClass const * cell)
 {
 	Coord a = Center_Coord();
 	Coord b = cell->Cell_Coord();
@@ -8071,7 +8071,7 @@ void BuildingClass::SensorArrayDeactivate(Cell cell)
 }
 
 // FUNCTION: GAMEMD 0x00455820
-void BuildingClass::FUN_00455820(Cell cell)
+void BuildingClass::DisguiseDetectorActivate(Cell cell)
 {
 	if (IsPowerOnline()) {
 		int radius = Class->SensorsSight;

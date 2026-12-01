@@ -395,7 +395,7 @@ class TechnoClass : public RadioClass
 		int FUN_0070DDF0(void);
 		int FUN_007011A0(void);
 		bool FUN_0070DC50(void) const;
-		bool FUN_0070DC60(void) const;
+		bool Has_Turret_Weapons(void) const;
 		bool FUN_0070DCE0(void) const;
 		int FUN_0070DCF0(void) const;
 		int FUN_0070DD00(void);
@@ -412,7 +412,7 @@ class TechnoClass : public RadioClass
 		void GattlingRateUp(int rate);
 		void ReleaseLocomotor(bool set_target);
 		void GattlingRateDown(int rate);
-		int FUN_0070E1E0(int which) const;
+		int Is_Valid_Weapon_Index(int which) const;
 		bool FUN_0070E240(WeaponDataStruct const * weapon) const;
 		bool FUN_0070E260(void) const;
 		bool FUN_0070FB50(void) const;
@@ -557,7 +557,7 @@ class TechnoClass : public RadioClass
 		bool FUN_00709480(void);
 		bool Is_Moving_Guarding_Or_Harvesting(void) const;
 		bool Is_Passive_Mission(void) const;
-		void FUN_00709550(void);
+		void Distribute_Fire(void);
 		int FUN_00709800(FireErrorType error) const;
 		bool IsMindControlled(void) const;
 		void FUN_00710460(void);

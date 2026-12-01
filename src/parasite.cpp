@@ -91,7 +91,7 @@ ParasiteClass::ParasiteClass(NoInitClass const & x) :
 // FUNCTION: GAMEMD 0x006293E0
 ParasiteClass::~ParasiteClass(void)
 {
-	FUN_00629530();
+	Clear_Grapple();
 	Parasites.Delete(this);
 }
 
@@ -109,7 +109,7 @@ void ParasiteClass::Compute_CRC(CRCEngine & crc) const
 }
 
 // FUNCTION: GAMEMD 0x00629530
-void ParasiteClass::FUN_00629530(void)
+void ParasiteClass::Clear_Grapple(void)
 {
 	GrappleAnimFrame = 0;
 	GrappleAnimDelay = 0;
@@ -287,7 +287,7 @@ void ParasiteClass::UpdateSquid(void)
 				victim->IsSinking = true;
 				victim->Death_Announcement(Owner);
 				victim->Stun();
-				FUN_00629530();
+				Clear_Grapple();
 				Owner->ParalysisTimer = 0;
 				return;
 			}
@@ -299,7 +299,7 @@ void ParasiteClass::UpdateSquid(void)
 				UpdateGrapple();
 				Victim->CreateWakes(coord);
 			} else {
-				FUN_00629530();
+				Clear_Grapple();
 			}
 			break;
 		}
@@ -480,7 +480,7 @@ placed:
 			Owner->Enter_Idle_Mode(false, true);
 			Owner->UpdateSight(false, false, false, NULL, 0);
 			Owner->ParalysisTimer = Owner->Get_Class_Weapon_Data(0)->Weapon->ROF * 3;
-			FUN_00629530();
+			Clear_Grapple();
 		}
 		Victim->AngleRotatedSideways = 0;
 		Victim->ParalysisTimer = 0;
@@ -667,7 +667,7 @@ template class VectorClass<ParasiteClass *>;
 // FUNCTION: GAMEMD 0x0062A980
 void ParasiteClass::TryInfect(FootClass * target)
 {
-	FUN_00629530();
+	Clear_Grapple();
 	DamageDeliveryTimer = 0;
 	if (!CanInfect(target)) {
 		if (!Owner->Unlimbo(Map[Owner->LastAdjacencyCell].Center_Coord(), DIR_N)) {

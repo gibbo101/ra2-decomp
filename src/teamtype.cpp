@@ -145,7 +145,7 @@ TeamTypeClass::~TeamTypeClass(void)
 void __cdecl FUN_004068E0(char const * format, ...);
 bool FUN_00510F60(int index);
 HouseClass * FUN_00510ED0(int index);
-int __fastcall FUN_005889F0(int zone, int other);
+int __fastcall Find_Compatible_Passability_Row(int zone, int other);
 
 // FUNCTION: GAMEMD 0x006F09C0
 TeamClass * TeamTypeClass::Create_One_Of(HouseClass * house) const
@@ -690,7 +690,7 @@ void TeamTypeClass::Process_Task_Force(void)
 				field_F1 = true;
 			}
 		}
-		field_EC = FUN_005889F0(type->MZone, field_EC);
+		field_EC = Find_Compatible_Passability_Row(type->MZone, field_EC);
 	}
 	if (IsBaseDefense) {
 		field_F0 = false;

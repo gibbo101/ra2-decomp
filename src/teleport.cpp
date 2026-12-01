@@ -102,7 +102,7 @@ void STDMETHODCALLTYPE TeleportLocomotionClass::Move_To(CoordStruct to)
 			CellClass & cell = Map[dest];
 			cell.Incoming(COORD_NONE, true, true);
 		}
-		FUN_00718B70(dest);
+		Pick_Arrival(dest);
 		if (LastCoords != COORD_NONE) {
 			IsMoving = true;
 			DestinationCoord = LastCoords;
@@ -260,7 +260,7 @@ void TeleportLocomotionClass::Check_Landing(Coord to)
 }
 
 // FUNCTION: GAMEMD 0x00718B70
-bool TeleportLocomotionClass::FUN_00718B70(Coord const & coord)
+bool TeleportLocomotionClass::Pick_Arrival(Coord const & coord)
 {
 	if (LastCoords != COORD_NONE) {
 		LinkedTo->Clear_Occupy_Bit(LastCoords);

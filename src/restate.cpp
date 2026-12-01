@@ -82,7 +82,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 	file.Close();
 	file.Set_Name(MissionININame);
 	if (file.Is_Available(0)) {
-		ini.ReadCCFile(file, false, false);
+		ini.Load(file, false, false);
 		char const * section = scen->ScenarioName;
 		bool found;
 		if (BriefingKey == NULL) {

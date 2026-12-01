@@ -175,7 +175,7 @@ void WorldDominationTour::FactionSelectDialogControl::Draw(int unused)
 	}
 }
 
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogControl * control);
 #include <stddef.h>
 #include "stringtable.h"
@@ -266,7 +266,7 @@ static inline void Load_Image(WorldDominationTour::FactionImage *& image, char c
 // FUNCTION: GAMEMD 0x007AF970
 int Do_WDT_Faction_Choice_Menu(void)
 {
-	FUN_0052FEC0(NULL, true);
+	Darken_Surface(NULL, true);
 	WorldDominationTour::FactionSelectDialogControl control;
 	Run_Dialog_Control(0x125, Faction_Select_Dialog_Proc, &control);
 	return control.FieldC;

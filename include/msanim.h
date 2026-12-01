@@ -322,11 +322,11 @@ class MSTextLayout
 		char Data[0x34];
 };
 
-class MSButtonAnim : public MSAnim
+class MSBinkAnim : public MSAnim
 {
 	public:
-		MSButtonAnim(Wstring const & text, int width, MS_ANIM_LIST * vector, Rect const & rect, bool persistent);
-		virtual ~MSButtonAnim(void) override;
+		MSBinkAnim(Wstring const & text, int width, MS_ANIM_LIST * vector, Rect const & rect, bool persistent);
+		virtual ~MSBinkAnim(void) override;
 
 		virtual bool Advance(Surface * surface, Rect & rect) override;
 		virtual void Redraw(Surface * surface, Rect const * rect=NULL) override;

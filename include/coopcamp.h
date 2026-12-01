@@ -26,7 +26,7 @@ class CoopCampaignClass
 		bool FUN_0049C0D0(void);
 		bool FUN_0049C5A0(void);
 		bool Add_Score(int index, int time, MPlayerScoreType first, MPlayerScoreType second);
-		bool FUN_0049CCF0(int index, DynamicVectorClass<int> picks, char const * map, char const * name);
+		bool Set_Campaign_Info(int index, DynamicVectorClass<int> picks, char const * map, char const * name);
 		bool Get_Map(void ** out, int index);
 		bool Get_Player1(int * house, int * color);
 		bool Get_Player2(int * house, int * color);

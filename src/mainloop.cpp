@@ -738,7 +738,7 @@ extern wchar_t IMEResultString[];
 extern int DAT_00ABCE18;
 extern char DAT_00B77E30[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
-wchar_t * __fastcall FUN_00735120(char const * text);
+wchar_t * __fastcall Narrow_To_Wide(char const * text);
 int __fastcall Parse_Page_Command(wchar_t * text);
 int __fastcall Parse_Online_Command(wchar_t * text);
 int __fastcall Reply_To_Last_Pager(wchar_t * text);
@@ -806,7 +806,7 @@ void Message_Input(KeyNumType &input)
 					label->SkipDraw = true;
 				}
 				Session.Messages.EnableOverflow = false;
-				wcscpy(name, FUN_00735120("_"));
+				wcscpy(name, Narrow_To_Wide("_"));
 				BeaconManager.EditBeaconMessage(name, -1, -1, false);
 			} else {
 				Session.Messages.EnableOverflow = true;
@@ -838,7 +838,7 @@ void Message_Input(KeyNumType &input)
 			edit[161] = 0;
 			wcsncat(edit, OwnerDraw::IMECompositionString, 162);
 			edit[161] = 0;
-			wcsncat(edit, FUN_00735120("_"), 162);
+			wcsncat(edit, Narrow_To_Wide("_"), 162);
 			edit[161] = 0;
 			BeaconManager.EditBeaconMessage(edit, -1, -1, false);
 		}
@@ -938,8 +938,8 @@ void Message_Input(KeyNumType &input)
 							while (*p != 0 && wcsncmp(p, L" ", 1) == 0) {
 								p++;
 							}
-							swprintf(prefix, L"%s > %s", Session.Players[0]->Name, FUN_00735120(DAT_00B77E30));
-							if (wcslen(FUN_00735120(DAT_00B77E30)) == 0) {
+							swprintf(prefix, L"%s > %s", Session.Players[0]->Name, Narrow_To_Wide(DAT_00B77E30));
+							if (wcslen(Narrow_To_Wide(DAT_00B77E30)) == 0) {
 								Session.Messages.Add_Message(0, Session.PrefColor,
 									StringTable::LoadString("TXT_NAME_NOT_SPECIFIED", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2136),
 									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
@@ -1033,7 +1033,7 @@ void Message_Input(KeyNumType &input)
 					Ipx.Service();
 				}
 
-				wchar_t *from = FUN_00735120(Session.GPacket.Name);
+				wchar_t *from = Narrow_To_Wide(Session.GPacket.Name);
 				Session.Messages.Add_Message(from, Session.GPacket.Message.Color,
 					(wchar_t *)Session.GPacket.Message.Buf, Session.Color_Index_To_Scheme(Session.GPacket.Message.Color),
 					TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);

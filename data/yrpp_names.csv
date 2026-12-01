@@ -84,8 +84,6 @@ address,name,source
 0x00451890,BuildingClass::PlayAnim,symbols.csv
 0x004521C0,BuildingClass::DisableTemporal,symbols.csv
 0x00452210,BuildingClass::EnableTemporal,symbols.csv
-0x00452410,BuildingClass::EnableStuff,symbols.csv
-0x00452480,BuildingClass::DisableStuff,symbols.csv
 0x004566B0,BuildingClass::GetRadialIndicatorRange,symbols.csv
 0x00457630,BuildingClass::FirstActiveSWIdx,symbols.csv
 0x00457690,BuildingClass::SecondActiveSWIdx,symbols.csv
@@ -105,7 +103,6 @@ address,name,source
 0x0046B280,BulletClass::InitScalable,symbols.csv
 0x0046B310,BulletClass::NukeMaker,symbols.csv
 0x0046BBC0,BulletTypeClass::BulletTypeClass,symbols.csv
-0x0046C790,BulletTypeClass::FindOrAllocate,symbols.csv
 0x0046C840,BulletTypeClass::SetScaledSpawnDelay,names.csv
 0x0046CB60,CampaignClass::CampaignClass,symbols.csv
 0x004717D0,CaptureManagerClass::CaptureManagerClass,names.csv
@@ -125,7 +122,6 @@ address,name,source
 0x004726C0,CaptureManagerClass::IsOverloading,symbols.csv
 0x00473500,CargoClass::IndexOf,names.csv
 0x004739F0,CCFileClass::CCFileClass,symbols.csv
-0x004741F0,CCINIClass::ReadCCFile,symbols.csv
 0x0047AA30,CDFileClass::CDFileClass,symbols.csv
 0x0047BBF0,CellClass::CellClass,symbols.csv
 0x00487630,CellClass::ReduceShroudCounter,symbols.csv
@@ -154,7 +150,6 @@ address,name,source
 0x004A71A0,DiskLaserClass::Fire,symbols.csv
 0x004A7900,DiskLaserClass::PointerGotInvalid,symbols.csv
 0x004A7A30,DiskLaserClass::DiskLaserClass,symbols.csv
-0x004A8BF0,DisplayClass::SetActiveFoundation,symbols.csv
 0x004AF540,DriveLocomotionClass::DriveLocomotionClass,symbols.csv
 0x004B4C30,LocomotionClass::IsDirty,symbols.csv
 0x004B4C50,LocomotionClass::Is_Really_Moving_Now,symbols.csv
@@ -229,8 +224,6 @@ address,name,source
 0x004E2A50,TriColorGaugeClass::TriColorGaugeClass,symbols.csv
 0x004F54A0,HouseClass::HouseClass,symbols.csv
 0x004F9AF0,HouseClass::CanOverpower,symbols.csv
-0x005025F0,HouseClass::RegisterLoss,symbols.csv
-0x00502A80,HouseClass::RegisterGain,symbols.csv
 0x00502D30,HouseClass::FindByCountryIndex,symbols.csv
 0x005051E0,HouseClass::FirstBuildableFromArray,symbols.csv
 0x00509CD0,HouseClass::Fire_ParaDrop,symbols.csv
@@ -278,7 +271,6 @@ address,name,source
 0x0054E7B0,Kamikaze::Load,symbols.csv
 0x0054FE60,LaserDrawClass::LaserDrawClass,symbols.csv
 0x0054FFB0,LaserDrawClass::~LaserDrawClass,symbols.csv
-0x00552D60,LoadProgressManager::Draw,symbols.csv
 0x00554760,LightSourceClass::LightSourceClass,symbols.csv
 0x00554AA0,LightSourceClass::ChangeLevels,symbols.csv
 0x00555DA0,LightConvertClass::LightConvertClass,symbols.csv
@@ -301,12 +293,10 @@ address,name,source
 0x005687F0,MapClass::RemoveContentAt,symbols.csv
 0x0056BCD0,MapClass::GetThreatPosed,symbols.csv
 0x0056BEC0,MapClass::PlacePowerupCrate,symbols.csv
-0x0056D460,MapClass::ResetZones,symbols.csv
 0x00574000,MapClass::DestroyConcreteBridgeAt,symbols.csv
 0x00574C20,MapClass::DestroyWoodBridgeAt,symbols.csv
 0x00577AB0,MapClass::Reshroud,symbols.csv
 0x00577D90,MapClass::Reveal,symbols.csv
-0x005865E0,MapClass::IsLocationFogged,symbols.csv
 0x00595680,MapSeedClass::MapSeedClass,symbols.csv
 0x00597F80,MapSeedClass::GetUIString_Load,symbols.csv
 0x00597FA0,MapSeedClass::GetUIString_Save,symbols.csv
@@ -357,6 +347,7 @@ address,name,source
 0x006153E0,OwnerDraw::StaticHandler,symbols.csv
 0x006163A0,OwnerDraw::CheckBoxButtonHandler,symbols.csv
 0x00616980,OwnerDraw::AutoRadioButtonHandler,symbols.csv
+0x00617250,OwnerDraw::ComboBoxHandler,symbols.csv
 0x0061C690,OwnerDraw::ScrollBarHandler,symbols.csv
 0x0061D6D0,OwnerDraw::ProgressHandler,symbols.csv
 0x0061D950,OwnerDraw::TrackBarHandler,symbols.csv
@@ -445,7 +436,6 @@ address,name,source
 0x006A4550,SideClass::SideClass,symbols.csv
 0x006A5F20,SidebarClass::OnTechnoDestroyed,symbols.csv
 0x006A60A0,SidebarClass::RepaintSidebar,symbols.csv
-0x006A6300,SidebarClass::AddCameo,symbols.csv
 0x006A6610,SidebarClass::UpdateScrollButtons,symbols.csv
 0x006A7590,SidebarClass::SetTab,symbols.csv
 0x006ABC60,SidebarClass::GetObjectTabIdx,symbols.csv
@@ -637,6 +627,7 @@ address,name,source
 0x008A0208,DiskLasers,names.csv
 0x00A8ED9C,UserInputLocked,names.csv
 0x00ABC5F8,KamikazeInstance,names.csv
+0x00ABC9BC,LoadProgressMgr::Instance,names.csv
 0x00ABCB78,LineTrailArray,names.csv
 0x00ABDC50,InvalidCell,names.csv
 0x00AC4910,Parasites,names.csv

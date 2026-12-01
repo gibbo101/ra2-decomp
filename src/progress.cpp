@@ -31,7 +31,7 @@ void __fastcall Load_Title_Page(char const * name, bool visible);
 Surface * __fastcall FUN_004E3560(int index);
 Rect __fastcall Get_Title_Screen_Area(void);
 BitFont * __fastcall FUN_004A60D0(int flags);
-wchar_t * __fastcall FUN_00735120(char const * text);
+wchar_t * __fastcall Narrow_To_Wide(char const * text);
 void __fastcall OwnerDraw_GetRectangle(HWND window, Rect * rect);
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
 void __fastcall FUN_004F4780(bool flag, Surface * surface, bool other);
@@ -278,7 +278,7 @@ void __fastcall Font_Cell_Size(int * width, int * height)
 	BitFont * font = FUN_004A60D0(0x46);
 	wchar_t text[16];
 	for (int i = 0; i < 15; i++) {
-		text[i] = *FUN_00735120("W");
+		text[i] = *Narrow_To_Wide("W");
 	}
 	text[15] = 0;
 	*width = font->String_Pixel_Width(text, 0);
@@ -421,7 +421,7 @@ void ProgressScreenClass::Draw_Label(Point2D pt, wchar_t const * name, ColorSche
 	BitFont * font = Font_From_TPF(TextPrintType(0x46));
 	wchar_t text[16];
 	for (int i = 0; i < 15; i++) {
-		text[i] = *FUN_00735120("W");
+		text[i] = *Narrow_To_Wide("W");
 	}
 	text[15] = 0;
 	int w = font->String_Pixel_Width(text, 0);

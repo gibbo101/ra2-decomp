@@ -1962,7 +1962,7 @@ void CellClass::Wall_Update(bool justneighbors)
 
 			if (newcell.Passability != old_passability) {
 				if (recalc_around) {
-					Map.ResetZones(newcell.CellID);
+					Map.Update_Cell_Zone(newcell.CellID);
 					Map.Update_Cell_Subzones(newcell.CellID);
 					for (int dir = FACING_FIRST; (unsigned)dir < FACING_COUNT; dir++) {
 						CellClass & adjacent = Map[::Adjacent_Cell(newcell.CellID, (FacingType)dir)];
@@ -2058,7 +2058,7 @@ int CellClass::Reduce_Wall(int damage)
 					Overlay = OVERLAY_NONE;
 					OverlayData = 0;
 					Recalc_Attributes();
-					Map.ResetZones(CellID);
+					Map.Update_Cell_Zone(CellID);
 					Map.Update_Cell_Subzones(CellID);
 					Map.Flag_Background_Update(CellID);
 					Adjacent_Cell(FACING_N).Wall_Update();
@@ -2657,7 +2657,7 @@ crate_money:
 				}
 				if (sindex != -1 && object->House->SuperWeapon[super->HeapID]->Grant(true, false, false) &&
 						object->IsOwnedByPlayer) {
-					Map.AddCameo(RTTI_SPECIAL, super->HeapID);
+					Map.Add(RTTI_SPECIAL, super->HeapID);
 				}
 				break;
 			}
@@ -4452,13 +4452,13 @@ bool CellClass::Can_Build_Here(void) const
 }
 
 // FUNCTION: GAMEMD 0x00487C70
-void CellClass::FUN_00487C70(RadSiteClass * site)
+void CellClass::Set_Rad_Site(RadSiteClass * site)
 {
 	RadSite = site;
 }
 
 // FUNCTION: GAMEMD 0x00487C80
-RadSiteClass * CellClass::FUN_00487C80(void)
+RadSiteClass * CellClass::Get_Rad_Site(void)
 {
 	return(RadSite);
 }

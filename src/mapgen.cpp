@@ -715,7 +715,7 @@ void MapRegionClass::Create_Water_Regions(void)
 		Cell cell = RMGCellData[i].CellID;
 		CellClass *cptr = &Map[cell];
 		if (RMGCellData[i].RegionID == -1 && RMGCellData[i].CellID != Cell(0,0)) {
-			if (cptr->Is_Tile_With_Water() || cptr->Is_Tile_Swamp()) {
+			if (cptr->Is_Tile_With_Water() || cptr->Is_Tile_Clear_To_Green_LAT()) {
 				Create_Region_From_Cell(cptr);
 			}
 		}
@@ -2933,7 +2933,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 		case WM_PAINT:
 			if (RandomMapGen.MapPreview != NULL) {
 				if (!FUN_006067A0(GetDlgItem(window, 0x468))) {
-					RandomMapGen.MapPreview->DrawStartPoints(window);
+					RandomMapGen.MapPreview->Blit_Preview(window);
 				}
 			}
 			if (Progress.Has_Dialog()) {
@@ -3798,7 +3798,7 @@ void MapGeneratorClass::Load_Settings(void)
 	CCFileClass file("RMGMD.INI");
 	CCINIClass * ini = new CCINIClass;
 	ini->Reset();
-	ini->ReadCCFile(file, false, false);
+	ini->Load(file, false, false);
 
 	RMGLevelLightSettings.Clear();
 	RMGVegetationMinimums.Clear();
@@ -4382,7 +4382,7 @@ static double Map_Cell_Distance(Cell const & from, Cell const & to)
 }
 
 // FUNCTION: GAMEMD 0x0059B940
-double MapGeneratorClass::FUN_0059B940(Cell const & from, Cell const & to, Rect const & rect, Cell const & center, float weight_x, float weight_y)
+double MapGeneratorClass::Direction_Weighted_Cell_Distance(Cell const & from, Cell const & to, Rect const & rect, Cell const & center, float weight_x, float weight_y)
 {
 	if (!(rect == RECT_NONE)) {
 		int u = abs(((to.X - to.Y) >> 1) - ((center.X - center.Y) >> 1));
@@ -5676,7 +5676,7 @@ bool MapGeneratorClass::Region_Cell_Count_At_Least(Rect const & rect, int region
 bool MapGeneratorClass::Expand_All_High_Ground(void)
 {
 	bool success = true;
-	Map.SetActiveFoundation(NULL);
+	Map.Set_Cursor_Shape(NULL);
 	Map.Reset_Iterator();
 	CellClass *cptr = cptr = Map.Iterate();
 	while (cptr != NULL) {
@@ -9010,7 +9010,7 @@ int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const 
 					nodes[used].Element = adjacent;
 					Cell moving_seed = Cell((int)(current_x + 0.5), (int)(current_y + 0.5));
 					if (flag2) {
-						nodes[used].Score = FUN_0059B940(moving_seed, adjacent, bounds, center, weight_x, weight_y);
+						nodes[used].Score = Direction_Weighted_Cell_Distance(moving_seed, adjacent, bounds, center, weight_x, weight_y);
 					} else {
 						double distance = Map_Cell_Distance(adjacent, moving_seed);
 						nodes[used].Score = distance + RMG_RANDOM_DOUBLE(5);

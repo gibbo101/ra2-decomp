@@ -65,7 +65,7 @@ extern wchar_t DAT_00887734[];
 void __fastcall FUN_004E3B90(HWND dialog);
 void __fastcall FUN_005E74E0(HWND dialog);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
-void __fastcall FUN_005E2F60(HWND dialog);
+void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall FUN_005E32D0(bool force, bool now);
 void __fastcall FUN_005C6120(DynamicVectorClass<NodeNameType *> * vec);
 extern bool DAT_0089E04C;
@@ -510,7 +510,7 @@ bool MPCooperative::vt_entry_58(int index, DynamicVectorClass<int> picks, char c
 	if (selected != index) {
 		Field340 = true;
 	}
-	Current->FUN_0049CCF0(index, picks, map, name);
+	Current->Set_Campaign_Info(index, picks, map, name);
 	CampaignIndex = index;
 	return(true);
 }
@@ -1232,7 +1232,7 @@ void MPCooperative::vt_entry_A0(bool playerWon)
 	CrapEngineers = Session.Options.CrapEngineers;
 	GameSpeed = Session.Options.GameSpeed;
 	Session.MultiplayerObserver = 0;
-	Map.SetActiveFoundation(NULL);
+	Map.Set_Cursor_Shape(NULL);
 	DAT_0088098C = 0;
 	DAT_00880990 = 0;
 	DAT_00880994 = -1;
@@ -1402,7 +1402,7 @@ void MPCooperative::vt_entry_90(void)
 		HWND options = GameoptWindow();
 		if (options) {
 			FUN_005E2EF0(options, this);
-			FUN_005E2F60(options);
+			Set_Skirmish_Dialog_Text(options);
 			FUN_005E74E0(options);
 		}
 		FUN_005E32D0(true, true);
@@ -1533,7 +1533,7 @@ void MPCooperative::vt_entry_A4(unsigned a)
 	if (index < total) {
 		return;
 	}
-	MPCoopReporter * reporter = new MPCoopReporter;
+	CampaignEndScoreClass * reporter = new CampaignEndScoreClass;
 	if (reporter == NULL) {
 		return;
 	}
@@ -1580,8 +1580,8 @@ int MPCooperative::vt_entry_B8(void)
 
 extern int g_GameSKU;
 extern int WestwoodOnline_GameSKU_TS;
-extern int DAT_00B779D4;
-extern int DAT_00B779C4;
+extern int WestwoodOnline_GameID;
+extern int WestwoodOnline_Tournament;
 extern unsigned char DAT_00A8F900;
 extern Wstring g_NickName;
 extern char WestwoodOnline_LoginName[];
@@ -1597,9 +1597,9 @@ void __fastcall FUN_005E7460(void);
 // FUNCTION: GAMEMD 0x005C46E0
 void MPCooperative::vt_entry_AC(void)
 {
-	DAT_00B779D4 = 0;
+	WestwoodOnline_GameID = 0;
 	WestwoodOnline_GameSKU_TS = g_GameSKU;
-	DAT_00B779C4 = 0;
+	WestwoodOnline_Tournament = 0;
 	DAT_00A8F900 = 0;
 	strcpy(WestwoodOnline_LoginName, g_NickName.get());
 	Session.HostAddress = Session.Players[HostIndex]->Address;

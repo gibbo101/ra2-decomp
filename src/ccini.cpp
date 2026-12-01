@@ -151,7 +151,7 @@ void CCINIClass::Invalidate_Message_Digest(void)
 }
 
 // FUNCTION: GAMEMD 0x004741F0
-int CCINIClass::ReadCCFile(FileClass & file, bool withdigest, bool loadcomments)
+int CCINIClass::Load(FileClass & file, bool withdigest, bool loadcomments)
 {
 	FileStraw straw(file);
 	return(Load(straw, withdigest, loadcomments));

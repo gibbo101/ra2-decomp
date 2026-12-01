@@ -3241,7 +3241,7 @@ deployed:
 		}
 		if (Class->DeployFire) {
 			if (Class->ImmuneToRadiation) {
-				RadSiteClass * site = Map[Get_Cell()].FUN_00487C80();
+				RadSiteClass * site = Map[Get_Cell()].Get_Rad_Site();
 				WeaponTypeClass * weapon = Get_Class_Weapon_Data(1)->Weapon;
 				int level = weapon->RadLevel / 3;
 				if (site == NULL || site->GetRadLevel() < level) {
@@ -3868,7 +3868,7 @@ bool InfantryClass::Is_Death_Doing(DoType doing) const
 }
 
 // FUNCTION: GAMEMD 0x00522CB0
-bool InfantryClass::FUN_00522CB0(void)
+bool InfantryClass::Is_Dying(void)
 {
 	return(Doing == 0xb || Doing == 0xc || Doing == 0xd || Doing == 0xe || Doing == 0xf || Doing == 0x22 || Doing == 0x23 || Doing == 0x24 || Doing == 0x14 || Doing == 0x15);
 }

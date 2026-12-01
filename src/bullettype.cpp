@@ -297,7 +297,7 @@ HRESULT STDMETHODCALLTYPE BulletTypeClass::GetClassID(CLSID * retval)
 }
 
 // FUNCTION: GAMEMD 0x0046C790
-BulletTypeClass * BulletTypeClass::FindOrAllocate(const char * name)
+BulletTypeClass * BulletTypeClass::Find_Or_Make(const char * name)
 {
 	if (stricmp("<none>", name) && stricmp("none", name)) {
 		for (int index = 0; index < BulletTypes.Count(); index++) {

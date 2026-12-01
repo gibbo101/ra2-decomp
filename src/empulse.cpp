@@ -149,7 +149,7 @@ void EMPulseClass::Create(TechnoClass * source)
 							if (building != NULL) {
 								if (building->Center_Coord().As_Cell() == cell) {
 									if (!building->Class->IsInvisibleInGame) {
-										building->DisableStuff();
+										building->Power_Off();
 										building->EMPLockRemaining = Duration;
 										if (building->Class->IsRadar) {
 											building->House->RecalcRadar = true;

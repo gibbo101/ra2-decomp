@@ -569,7 +569,7 @@ void LoadOptionsClass::Fill_List(HWND window)
 			fdata->Scenario = 0;
 			fdata->House = (HousesType)Session.House;
 			fdata->Num = -1;
-			swprintf(fdata->PlayerName, L"%s", FUN_00735120(Session.Handle));
+			swprintf(fdata->PlayerName, L"%s", Narrow_To_Wide(Session.Handle));
 		}
 		SYSTEMTIME time;
 		GetSystemTime(&time);

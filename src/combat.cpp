@@ -466,7 +466,7 @@ int __fastcall Explosion_Damage(
 		cptr->Register_For_Redraw();
 		cptr->Overlay = OVERLAY_NONE;
 		cptr->Recalc_Attributes(-1);
-		Map.ResetZones(cptr->CellID);
+		Map.Update_Cell_Zone(cptr->CellID);
 		Map.Update_Cell_Subzones(cptr->CellID);
 		cptr->BecomeUntargetable();
 

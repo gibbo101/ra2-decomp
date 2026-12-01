@@ -40,7 +40,7 @@
 // _$E38
 
 class PKey;
-extern PKey DAT_00886980;
+extern PKey FastKey;
 extern void * DAT_00816514;
 
 struct AudioIDXData;
@@ -147,9 +147,9 @@ int __fastcall FUN_00406B10(int enable)
 		} else {
 			Audio_Global_Levels = &AudioMainDevice->Attribs;
 			if (CCFileClass("AUDIOMD.MIX").Is_Available(0)) {
-				AudioMix = new MixFileClass("AUDIOMD.MIX", &DAT_00886980);
+				AudioMix = new MixFileClass("AUDIOMD.MIX", &FastKey);
 			} else {
-				AudioMix = new MixFileClass("AUDIO.MIX", &DAT_00886980);
+				AudioMix = new MixFileClass("AUDIO.MIX", &FastKey);
 			}
 			AudioIDX = FUN_004011C0("audio", 0);
 			if (!AudioIDX) {

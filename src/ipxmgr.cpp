@@ -343,7 +343,7 @@ int IPXManagerClass::Create_Multicast_Connection(void)
 
 	MulticastChannel = new IPXConnClass(Pvt_NumPackets,
 		Pvt_NumPackets, Pvt_MaxPacketLen, ProductID,
-		&Session.Players[0]->Address, -1, FUN_00735120("Multicast"));
+		&Session.Players[0]->Address, -1, Narrow_To_Wide("Multicast"));
 	if (!MulticastChannel) {
 		return(0);
 	}

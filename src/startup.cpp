@@ -568,7 +568,7 @@ static bool RegisterClasses(void)
 
 static void Read_Setup_Options(RawFileClass *config_file)
 {
-	INI_RA2MD.ReadCCFile(*config_file, false, false);
+	INI_RA2MD.Load(*config_file, false, false);
 	Game::bVideoBackBuffer = INI_RA2MD.Get_Bool("Video", "VideoBackBuffer", true);
 	Debug_IngameModeChange = INI_RA2MD.Get_Bool("Video", "AllowModeToggle", false);
 	Options.ScreenWidth = INI_RA2MD.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
@@ -940,7 +940,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	Planning_Shutdown();
 	FUN_0072AC40();
 	FUN_00730970();
-	LoadProgressManager::Destroy();
+	LoadProgressMgr::Destroy();
 	Free_Mouse_Shapes();
 	Net2Shutdown_Network();
 	if (dwRegisterMap != -1) {

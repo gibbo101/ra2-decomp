@@ -149,7 +149,7 @@ boolean STDMETHODCALLTYPE JumpjetLocomotionClass::Process(void)
 		}
 done:
 		if (LinkedTo->IsSelected && LinkedTo->House != PlayerPtr) {
-			if (Map.Is_Shrouded(LinkedTo->PositionCoord) || (Scen->Special.IsFogOfWar && Map.IsLocationFogged(LinkedTo->PositionCoord))) LinkedTo->Unselect();
+			if (Map.Is_Shrouded(LinkedTo->PositionCoord) || (Scen->Special.IsFogOfWar && Map.Is_Fogged(LinkedTo->PositionCoord))) LinkedTo->Unselect();
 		}
 		if (!LinkedTo->IsDiscoveredByPlayer && LinkedTo->House != PlayerPtr) {
 			if (!Map.Is_Shrouded(LinkedTo->PositionCoord)) LinkedTo->Revealed(PlayerPtr);

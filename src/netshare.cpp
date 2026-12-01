@@ -489,7 +489,7 @@ void __fastcall FUN_005E2F20(HWND dialog, int index)
 }
 
 // FUNCTION: GAMEMD 0x005E2F60
-void __fastcall FUN_005E2F60(HWND dialog)
+void __fastcall Set_Skirmish_Dialog_Text(HWND dialog)
 {
 	HWND item = GetDlgItem(dialog, 0x5a8);
 	SendMessage(item, 0x4b2, 0, (LPARAM)Session.Options.ScenarioDescription);
@@ -789,7 +789,7 @@ void Set_Player_Map_State(char * name, int status)
 	if (name == NULL) {
 		name = Session.Handle;
 	}
-	if (wcscmp(FUN_00735120(name), Session.GameName) == 0) {
+	if (wcscmp(Narrow_To_Wide(name), Session.GameName) == 0) {
 		status = 1;
 	}
 	for (int i = 0; i < Session.Players.Count(); i++) {
@@ -894,7 +894,7 @@ void __fastcall FUN_005EE510(int arg);
 void FUN_00785360(void);
 void FUN_005DAFD0(void);
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
-WideWstring __fastcall FUN_007B83E0(Wstring const & text);
+WideWstring __fastcall Wide_From_7_Bit(Wstring const & text);
 int FUN_005E8D40(void);
 int __fastcall Slot_Control_Id(int kind);
 bool __fastcall FUN_005E93F0(NodeNameType * slot);
@@ -1035,7 +1035,7 @@ bool DecodePubGameopt(char * options, char * name)
 			if (DAT_008316A4 != old) {
 				FUN_005EBA00(dialog);
 				wchar_t wide[256];
-				wcscpy(wide, FUN_00735120(&token[2]));
+				wcscpy(wide, Narrow_To_Wide(&token[2]));
 				if (wide[0] != 0) {
 					NodeNameType * node;
 					{
@@ -1293,7 +1293,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 		bool same_scenario = true;
 		char * scenario_description = strtok(NULL, ",");
-		WideWstring description = (Session.Type == GAME_INTERNET && FUN_0077CF40()) ? WideWstring(DAT_00887734) : FUN_007B83E0(scenario_description);
+		WideWstring description = (Session.Type == GAME_INTERNET && FUN_0077CF40()) ? WideWstring(DAT_00887734) : Wide_From_7_Bit(scenario_description);
 
 		token = strtok(NULL, ",");
 		int old_max = Session.ScenarioMaxPlayers;
@@ -1386,7 +1386,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 		HWND dialog = GameoptWindow();
 		FUN_005E2EF0(dialog, mode);
-		FUN_005E2F60(dialog);
+		Set_Skirmish_Dialog_Text(dialog);
 
 		Scen->Scenario = -1;
 		Frame = 0;
@@ -1770,7 +1770,7 @@ void __fastcall FUN_005E74E0(HWND dialog);
 void FUN_0058BB30(void);
 bool WOL_Wait_Callback(void);
 int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool flag);
 void FUN_0072D120(void);
 void FUN_0072D170(void);
 
@@ -1846,7 +1846,7 @@ bool Scenario_Select_Callback(void)
 // FUNCTION: GAMEMD 0x005E68A0
 int Scenario_Dialog(HWND top)
 {
-	FUN_0052FEC0(NULL, true);
+	Darken_Surface(NULL, true);
 	FUN_0072D120();
 	DAT_00AC0D40 = WS_Create_Dialog(ProgramInstance, 0x6b, top, Scenario_DlgProc, FALSE);
 	UI::RegisterWindow(DAT_00AC0D40, 0x6b);
@@ -1974,7 +1974,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 				Session.Options.ScenarioIndex = DAT_00AC10E0;
 				Set_Scenario_Info_From_Index(DAT_00AC10E0);
 				bool accepted = FUN_005E7160(window);
-				FUN_0052FEC0(NULL, true);
+				Darken_Surface(NULL, true);
 				if (accepted) break;
 			}
 			RunOpenAnimationIfNeeded(window);
@@ -2014,7 +2014,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 		break;
 
 	case 0x4ec:
-		FUN_0052FEC0(NULL, true);
+		Darken_Surface(NULL, true);
 		FUN_0060AAA0(window);
 		break;
 
@@ -2051,7 +2051,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 }
 
 bool FUN_0048D1D0(void);
-wchar_t * __fastcall FUN_00735120(char const * narrow);
+wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 
 void __fastcall FUN_007757E0(HWND window, int flag);
 bool __fastcall FUN_005DB650(int count, bool full, bool ai);
@@ -2205,7 +2205,7 @@ static inline int Send_To_Host(void * packet, int size, int sent)
 	} else {
 		void * owner = Get_Channel_Host();
 		if (owner != NULL) {
-			sent = Ipx.Send_Global_Message_To_Name(packet, size, 1, FUN_00735120((char *)owner + 0x24));
+			sent = Ipx.Send_Global_Message_To_Name(packet, size, 1, Narrow_To_Wide((char *)owner + 0x24));
 		}
 	}
 	return(sent);
@@ -2638,14 +2638,14 @@ bool __fastcall FUN_005E8740(int index)
 // FUNCTION: GAMEMD 0x005E8760
 bool Is_Host(void)
 {
-	wchar_t * name = FUN_00735120(Session.Handle);
+	wchar_t * name = Narrow_To_Wide(Session.Handle);
 	return(wcscmp(name, Session.GameName) == 0);
 }
 
 // FUNCTION: GAMEMD 0x005E8780
 int __fastcall Is_Local_Name(wchar_t const * name)
 {
-	return(wcscmp(name, FUN_00735120(Session.Handle)) == 0);
+	return(wcscmp(name, Narrow_To_Wide(Session.Handle)) == 0);
 }
 
 extern wchar_t const * DAT_00AC117C;
@@ -2848,7 +2848,7 @@ void __fastcall FUN_005E8D90(int slot, NodeNameType * name)
 }
 
 // FUNCTION: GAMEMD 0x005E8DA0
-void __fastcall FUN_005E8DA0(int slot)
+void __fastcall Seat_First_Player(int slot)
 {
 	Session.LocalSlot = slot;
 	Session.Slots[slot] = Session.Players[0];
@@ -3097,7 +3097,7 @@ bool __fastcall FUN_005E93F0(NodeNameType * slot)
 }
 
 // FUNCTION: GAMEMD 0x005E9440
-bool __fastcall FUN_005E9440(NodeNameType * slot)
+bool __fastcall Is_AI_Entry(NodeNameType * slot)
 {
 	return(slot != NULL && (slot == DAT_00AC11A4 || slot == DAT_00AC11A8 || slot == DAT_00AC11AC));
 }
@@ -3131,7 +3131,7 @@ int FUN_005E94D0(void)
 	int count = 0;
 
 	for (int i = 0; i < 8; i++) {
-		if (FUN_005E9440(Session.Slots[i])) {
+		if (Is_AI_Entry(Session.Slots[i])) {
 			count++;
 		}
 	}
@@ -3937,12 +3937,12 @@ void __fastcall Refill_Slot_Combos(HWND dialog)
 			text = StringTable::LoadString("GUI:Open", NULL, __FILE__, __LINE__);
 		}
 		WideWstring shown(text);
-		wchar_t * localName = FUN_00735120(Session.Handle);
+		wchar_t * localName = Narrow_To_Wide(Session.Handle);
 		if (wcscmp(localName, Session.GameName) == 0) {
 			if (node && node != DAT_00AC119C && node != DAT_00AC11A0 && node != DAT_00AC11B0 && node != DAT_00AC11B4 && node != DAT_00AC11A4 && node != DAT_00AC11A8 && node != DAT_00AC11AC) {
 				AddEntry(combo, text, node);
 			}
-			if (wcscmp(text, FUN_00735120(Session.Handle)) != 0) {
+			if (wcscmp(text, Narrow_To_Wide(Session.Handle)) != 0) {
 				if (i < limit) {
 					if (capped && i == DAT_008316A4) {
 						int count = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
@@ -4378,7 +4378,7 @@ void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 			name = Wstring_To_Wide(raw);
 		}
 		char buffer[0x100];
-		Format_Slot(buffer, FUN_007B7F90(name.get()));
+		Format_Slot(buffer, Wstring_Narrow(name.get()));
 		SendPublicGameopts(buffer);
 	}
 	DAT_00831700 = maxslots;
@@ -4452,12 +4452,12 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 	int slot = Control_Slot(id);
 	NodeNameType * old = Session.Slots[slot];
 
-	if (FUN_005E9440(wanted) && slot != DAT_008316A4) {
+	if (Is_AI_Entry(wanted) && slot != DAT_008316A4) {
 		if (Game::ObserverMode || (DAT_008316A4 > 0 && (Session.Slots[DAT_008316A4]->Slot.SpectatorFlag == -1 || Session.Slots[DAT_008316A4] == DAT_00AC11B4))) {
 #line 6150 "D:\\ra2mdpost\\netshare.cpp"
 			PMessagePrintf(-1, StringTable::LoadString("TXT_NO_AI_WITH_OBSERVER", NULL, __FILE__, __LINE__));
 			swap(node, old);
-			if (FUN_005E9440(node)) {
+			if (Is_AI_Entry(node)) {
 				node = DAT_00AC11A0;
 			}
 			Select_Combo_By_Data(dialog, id, (int)node);
@@ -4465,7 +4465,7 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 	} else if (wanted == DAT_00AC11B4) {
 		bool booted = false;
 		for (int i = 0; i < 8; i++) {
-			if (i != slot && FUN_005E9440(Session.Slots[i])) {
+			if (i != slot && Is_AI_Entry(Session.Slots[i])) {
 				int other = Slot_Control_Id(i);
 				Select_Combo_By_Data(dialog, other, (int)DAT_00AC11A0);
 				FUN_005EC9F0(dialog, other, DAT_00AC11A0, 0);
@@ -4498,8 +4498,8 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 		}
 	}
 
-	bool is_ai = FUN_005E9440(wanted);
-	bool was_ai = FUN_005E9440(old);
+	bool is_ai = Is_AI_Entry(wanted);
+	bool was_ai = Is_AI_Entry(old);
 	bool is_observer = (wanted == DAT_00AC11B4 || (FUN_005E93F0(wanted) && wanted->Slot.SpectatorFlag == -1));
 	bool was_observer = (old == DAT_00AC11B4 || (FUN_005E93F0(old) && old->Slot.SpectatorFlag == -1));
 
@@ -4918,7 +4918,7 @@ extern NodeNameType * DAT_00AC11B4;
 NodeNameType * __fastcall FUN_005EDFC0(WideWstring * name)
 {
 	if (FUN_007B7D90(name)) {
-		Wstring text = FUN_007B7F90(*name);
+		Wstring text = Wstring_Narrow(*name);
 		if (text == DAT_00831704) {
 			return(DAT_00AC119C);
 		}
