@@ -10,13 +10,14 @@ object (hybrid.data_object) that sits between sections filled from the pinned im
 order, with its relocations kept. Anything else stays retail fill and is reported.
 
 A definition's retail address comes from, in order: the pin derived from matched code
-(pindata.py), the symbol bindings. Its compiled contents must equal the bytes at that address
+(pindata.py), the symbol bindings, or the field of a placed piece of its own object that refers to
+it (retail's dword there less the addend). Its compiled contents must equal the bytes at that address
 outside relocation sites. Every relocation must resolve to `retail dword - compiled addend`.
 When searching for literals, a relocation to a string defined in the same object can also
 be verified by comparing that string's bytes at the address stored in the retail slot.
 
 Kinds: string (??_C@), float (__real@), vtable (??_7), rtti (??_R), initialiser (.CRT$XCU
-entries), global (everything else). Uninitialised definitions (.bss) are zero by construction:
+entries), global (everything else). Uninitialised definitions (.bss and commons) are zero by construction:
 their extents are validated (inside retail's bss, not overlapping) and accounted, nothing is
 emitted for them.
 """
@@ -35,6 +36,7 @@ SKIP_SECTIONS = (".text", ".debug", ".drectve", ".pdata", ".xdata", ".CRT$XCU")
 CRT_INIT = ".CRT$XCU"
 PAD_MAX = 8   # alignment padding after a plain-section symbol is shorter than the most aligned type (a double)
 TU_SCOPED = re.compile(r"_\$[ES]\d+$")
+CLASS_LABEL = 6
 
 
 def kind_of(name, section):
@@ -121,13 +123,79 @@ def matches_referenced_string(data, sections, symbols, final, idx, name, va, ret
     return bytes(data[start:start + size]) == retail.fill(va, size)
 
 
+INFER_PASSES = 8
+
+
 def candidates(path, parsed, final, address_of, resolver, retail, regions, search=()):
     """Placement candidates of one project object.
 
     parsed: verify_vtable.parse_coff of the object as compiled; final: the link copy's bytes (relocations
     retargeted to pins, symbols renamed) before sections are made droppable; address_of(idx, symbol)
     gives a symbol's retail address or None. search: kinds (string, float) whose address may instead be the
-    only place retail holds exactly their bytes. Returns (accepted, rejected) lists of dicts."""
+    only place retail holds exactly their bytes.
+
+    A definition of this object with no other address takes the one retail's field gives where a placed
+    piece of this object refers to it (target = retail dword - addend). It is checked against retail at that
+    address like any other, and a piece that refers to it this way is placed only if it is placed too.
+    Uninitialised commons are placed like .bss. Returns (accepted, rejected) lists of dicts."""
+    inferred, conflicts = {}, set()
+    for _ in range(INFER_PASSES):
+        accepted, rejected = _scan(path, parsed, final, address_of, resolver, retail, regions, search,
+                                   inferred, conflicts)
+        found = {}
+        for piece in accepted:
+            for idx, va in piece["_gives"].items():
+                found.setdefault(idx, set()).add(va)
+        clash = {idx for idx, vas in found.items() if len(vas) > 1} - conflicts
+        new = {idx: next(iter(vas)) for idx, vas in found.items()
+               if idx not in clash and idx not in conflicts and inferred.get(idx) != next(iter(vas))}
+        if not new and not clash:
+            break
+        conflicts |= clash
+        for idx in clash:
+            inferred.pop(idx, None)
+        inferred.update(new)
+    accepted, dropped = _prune(accepted)
+    for piece in accepted + dropped:
+        for key in ("_gives", "_needs", "_members", "_inferred"):
+            piece.pop(key, None)
+    rejected += [{"name": p["names"][0], "kind": p["kind"], "section": p["_section"], "why": p["_why"],
+                  "size": p["size"], "va": p["va"], "object": p["object"]} for p in dropped]
+    for piece in accepted:
+        del piece["_section"]
+    return accepted, rejected
+
+
+def zero_into_bss(regions, retail, va, size):
+    """Whether va..va+size runs from zero file-backed bytes at the end of .data into its bss."""
+    return regions.reaches_bss(va, size) and not any(retail.fill(va, size))
+
+
+def _prune(accepted):
+    """(kept, dropped): drop the pieces that refer to a definition of their object that no kept piece places,
+    and the definitions placed only by such a reference that no kept piece makes any more, until none is left."""
+    kept, dropped = list(accepted), []
+    while True:
+        placed = set().union(*(p["_members"] for p in kept))
+        given = set().union(*(p["_gives"] for p in kept))
+        drop = []
+        for p in kept:
+            missing = sorted(set(p["_needs"]) - placed)
+            if missing:
+                p["_why"] = f"relocation target {p['_needs'][missing[0]]} is not placed where retail's field says"
+                drop.append(p)
+            elif p["_inferred"] and not p["_members"] & given:
+                p["_why"] = "no retail address"
+                drop.append(p)
+        if not drop:
+            return kept, dropped
+        kept = [p for p in kept if all(p is not d for d in drop)]
+        dropped += drop
+
+
+def _scan(path, parsed, final, address_of, resolver, retail, regions, search, inferred, conflicts):
+    """One pass of candidates(): inferred {symbol index: VA} are addresses taken from referring fields;
+    conflicts are definitions whose referring fields disagree."""
     data, sections, symbols, _ = parsed
     names = {idx: (name, section, scl) for idx, name, _, section, scl, _ in coffgen.read_symbols(final)}
     symptr, = struct.unpack_from("<I", final, 8)
@@ -147,11 +215,36 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
         if s["section"] > 0 and s["storage_class"] in (coffgen.CLASS_EXTERNAL, coffgen.CLASS_STATIC) \
                 and not s["name"].startswith((".", "$L")):
             by_section.setdefault(s["section"], []).append((s["value"], idx, s))
+    local = {idx for lst in by_section.values() for _, idx, _ in lst
+             if not sections[symbols[idx]["section"]]["name"].startswith(SKIP_SECTIONS)}
+    entry = {}   # code section -> the function that starts it, as the link copy names it
+    for idx, tname, value, section, scl, _ in coffgen.read_symbols(final):
+        if section > 0 and not value and scl in (coffgen.CLASS_EXTERNAL, coffgen.CLASS_STATIC) \
+                and not tname.startswith((".", "$")) and sections.get(section, {}).get("name", "").startswith(".text"):
+            entry.setdefault(section, tname)
     accepted, rejected = [], []
 
     def reject(name, kind, section, why, size=0, va=None):
         rejected.append({"name": name, "kind": kind, "section": section, "why": why, "size": size,
                          "va": va, "object": path.name})
+
+    def accept(piece, section, members, gives=None, needs=None, by_inference=False):
+        piece.update({"_section": section, "_members": set(members), "_gives": gives or {}, "_needs": needs or {},
+                      "_inferred": by_inference})
+        accepted.append(piece)
+
+    for idx, s in sorted(symbols.items()):
+        if s["section"] == 0 and s["storage_class"] == coffgen.CLASS_EXTERNAL and s["value"]:
+            # a common: LINK allocates it in .bss, one for every object that declares the name
+            name, size = s["name"], s["value"]
+            va = address_of(idx, s)
+            if va is None:
+                reject(name, "bss", "", "no retail address", size)
+            elif regions.locate(va, size) != "bss" and not zero_into_bss(regions, retail, va, size):
+                reject(name, "bss", "", "uninitialised data at an address retail initialises", size, va)
+            else:
+                accept({"names": [name], "offsets": [0], "kind": "bss", "va": va, "size": size, "data": None,
+                        "relocs": [], "object": path.name, "region": "bss"}, "", [idx])
 
     for secno, lst in sorted(by_section.items()):
         sec = sections[secno]
@@ -174,11 +267,16 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
             kind = kind_of(name, sec["name"])
             if size <= 0:
                 continue
-            vas = set()
+            vas, by_inference = set(), False
             for value, idx, s in members:
                 va = address_of(idx, s)
                 if va is not None:
                     vas.add(va - (value - start))
+            if not vas:
+                for value, idx, s in members:
+                    if idx in inferred:
+                        vas.add(inferred[idx] - (value - start))
+                        by_inference = True
             if not vas and kind in search and not sec["uninitialized"] and not relocs_in(final, secno, start, end):
                 found = retail.search(bytes(data[sec["raw_ptr"] + start:sec["raw_ptr"] + end]))
                 if len(found) == 1:
@@ -191,14 +289,18 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
                 continue
             (va,) = vas
             where = regions.locate(va, size)
+            if where is None and sec["uninitialized"] and zero_into_bss(regions, retail, va, size):
+                where = "bss"
             if where is None:
                 reject(name, kind, sec["name"], "outside retail's data sections", size, va)
                 continue
+            member_idx = [m[1] for m in members]
             if sec["uninitialized"]:
                 if where == "bss":
-                    accepted.append({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
-                                     "kind": "bss", "va": va, "size": size,
-                                     "data": None, "relocs": [], "object": path.name, "region": where})
+                    accept({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
+                            "kind": "bss", "va": va, "size": size,
+                            "data": None, "relocs": [], "object": path.name, "region": where},
+                           sec["name"], member_idx, by_inference=by_inference)
                     continue
                 body = bytes(size)
             else:
@@ -208,7 +310,7 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
                 continue
             want = bytearray(retail.fill(va, size))
             ours = bytearray(body)
-            relocs, bad = [], None
+            relocs, bad, gives, needs = [], None, {}, {}
             for off, symidx, rtype in section_relocs(final, secno):
                 if not start <= off < end:
                     continue
@@ -231,6 +333,20 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
                 if known is None and "string" in search and matches_referenced_string(
                         data, sections, symbols, final, symidx, tname, target, retail, regions):
                     known = target
+                    gives[symidx] = target
+                label = symbols.get(symidx)
+                if known is None and label is not None and label["storage_class"] == CLASS_LABEL \
+                        and label["name"] == tname and label["section"] in entry:
+                    # a code label: where the function that holds it is, plus its offset
+                    start_va = resolver.address(entry[label["section"]])
+                    if start_va is not None:
+                        known = start_va + label["value"]
+                if known is None and symidx in local and symidx not in conflicts \
+                        and symbols[symidx]["name"] == tname and regions.locate(target, 1) is not None:
+                    # a definition of this object that nothing else places: retail's field says where it is
+                    known = inferred.get(symidx, target)
+                    gives[symidx] = target
+                    needs[symidx] = tname
                 if known is None:
                     bad = f"relocation target {tname} has no known address"
                     break
@@ -261,9 +377,10 @@ def candidates(path, parsed, final, address_of, resolver, retail, regions, searc
                 first = next(i for i in range(size) if ours[i] != want[i])
                 reject(name, kind, sec["name"], f"contents differ from retail (first at +0x{first:X})", size, va)
                 continue
-            accepted.append({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
-                             "kind": kind, "va": va, "size": size,
-                             "data": body, "relocs": relocs, "object": path.name, "region": where})
+            accept({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
+                    "kind": kind, "va": va, "size": size,
+                    "data": body, "relocs": relocs, "object": path.name, "region": where},
+                   sec["name"], member_idx, gives, needs, by_inference)
     return accepted, rejected
 
 
@@ -316,8 +433,11 @@ def initialisers(path, parsed, final, resolver, slots):
             tname = names[symidx]
             addend, = struct.unpack_from("<I", data, sec["raw_ptr"] + off)
             via = jump_thunk_target(data, sections, symbols, symidx, names)
-            if via:   # the compiler registers a `jmp body` thunk that retail's table does not have: use the body
-                tname = via
+            own = resolver.address(tname)
+            if via and (own is None or (own + addend) & 0xFFFFFFFF not in slots):
+                tname = via   # a `jmp body` thunk that retail's table does not hold: the entry names the body
+            else:
+                via = None
             va = resolver.address(tname)
             where = slots.get((va + addend) & 0xFFFFFFFF, []) if va is not None else []
             why = None
@@ -357,6 +477,10 @@ class Regions:
                 return name
         return None
 
+    def reaches_bss(self, va, size):
+        """Whether va..va+size starts in .data's file-backed bytes and ends in its bss."""
+        return self.ranges[1][1] <= va < self.ranges[1][2] and self.locate(va + size - 1, 1) == "bss"
+
 
 def assign(accepted, rejected):
     """Drop duplicates and overlaps: returns (pieces sorted by address, rejected).
@@ -373,16 +497,14 @@ def assign(accepted, rejected):
             lo = cand["va"] - prev["va"]
             if cand["kind"] == "bss":
                 if cand["va"] == prev["va"]:
-                    prev["names"] = sorted(set(prev["names"]) | set(cand["names"]))
-                    prev["objects"].append(cand["object"])
+                    _merge_names(prev, cand, 0)
                     continue
                 prev["size"] = cand["va"] - prev["va"]   # the earlier one ends where the next begins
                 prev["trimmed"] = True
             elif inside and cand["data"] == prev["data"][lo:lo + cand["size"]] and \
                     sorted(r[0] for r in prev["relocs"] if lo <= r[0] < lo + cand["size"]) == \
                     sorted(r[0] + lo for r in cand["relocs"]):
-                prev["names"] = sorted(set(prev["names"]) | set(cand["names"]))
-                prev["objects"].append(cand["object"])
+                _merge_names(prev, cand, lo)
                 continue
             else:
                 rejected.append({"name": cand["names"][0], "kind": cand["kind"], "section": "", "size": cand["size"],
@@ -390,8 +512,22 @@ def assign(accepted, rejected):
                                  "why": f"overlaps {prev['names'][0]} at 0x{prev['va']:X}"})
                 continue
         cand["objects"] = [cand["object"]]
+        cand["offsets"] = list(cand.get("offsets") or [0] * len(cand["names"]))
+        cand["owners"] = [cand["object"]] * len(cand["names"])
         group.append(cand)
     return sorted(pieces + bss, key=lambda c: c["va"]), rejected
+
+
+def _merge_names(piece, cand, lo):
+    """Add the symbols of `cand`, which starts `lo` bytes into `piece`, to the piece: names, offsets and
+    the object defining each stay aligned, and a name the piece already has keeps its first entry."""
+    have = set(zip(piece["names"], piece["offsets"]))
+    for name, off in zip(cand["names"], cand.get("offsets") or [0] * len(cand["names"])):
+        if (name, lo + off) not in have and name not in piece["names"]:
+            piece["names"].append(name)
+            piece["offsets"].append(lo + off)
+            piece["owners"].append(cand["object"])
+    piece["objects"].append(cand["object"])
 
 
 def summarise(pieces, rejected, top=8):
@@ -416,7 +552,7 @@ def summarise(pieces, rejected, top=8):
         e["symbols"] += 1
         e["bytes"] += r["size"]
         why = re.sub(r"0x[0-9A-F]+|\S*@pin\S*|\S+(?= has no known)", "N", r["why"])
-        why = re.sub(r"relocation target .* (has no known address|is at)", r"relocation target \1", why)
+        why = re.sub(r"relocation target .* (has no known address|is at|is not placed)", r"relocation target \1", why)
         reasons[why] = reasons.get(why, 0) + 1
     biggest = sorted(rejected, key=lambda r: -r["size"])[:top]
     return {"placed": placed, "rejected": refused, "reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])),

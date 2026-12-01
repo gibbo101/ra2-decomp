@@ -288,6 +288,8 @@ bool FootClass::Basic_Path(Cell cell, int path_offset, int avoidance)
 		MZONE_INFANTRY,
 		MZONE_INFANTRY,
 		MZONE_FLYER,
+		MZONE_WATER,
+		MZONE_WATER_BEACH,
 	};
 
 	PathStruct * path;

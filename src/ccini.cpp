@@ -305,7 +305,7 @@ static struct
 	{ "Tiberium", PIPSCALE_TIBERIUM },
 	{ "Passengers", PIPSCALE_PASSENGERS },
 	{ "Power", PIPSCALE_POWER },
-	{ "Charge", PIPSCALE_CHARGE }
+	{ "MindControl", PIPSCALE_CHARGE }
 };
 
 // FUNCTION: GAMEMD 0x00474940

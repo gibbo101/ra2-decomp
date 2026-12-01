@@ -55,7 +55,7 @@ static VQAConfig _defaultconfig = {
 
 	-1,
 
-	0x00FF00FF,
+	0x7FFF7FFF,
 
 	0,
 

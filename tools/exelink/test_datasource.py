@@ -102,11 +102,11 @@ class CandidateTests(Fixture):
             (".rdata", COMDAT | RDATA_FLAGS, literal, []),
         ], [("_labels", 0, 1, 2, None), (string, 0, 2, 2, None)])
         self.retail.patch(table, struct.pack("<I", target + 1))
-        accepted, _ = self.run_candidates(obj, {"_labels": table})
-        self.assertEqual(accepted, [])
-        accepted, _ = self.run_candidates(obj, {"_labels": table}, search=("string",))
-        self.assertEqual([p["relocs"] for p in accepted],
-                         [[(0, pindata.pin_name(string, target), coffgen.REL_DIR32)]])
+        for search in ((), ("string",)):
+            accepted, _ = self.run_candidates(obj, {"_labels": table}, search=search)
+            self.assertEqual([(p["names"], p["va"], p["relocs"]) for p in accepted],
+                             [(["_labels"], table, [(0, pindata.pin_name(string, target), coffgen.REL_DIR32)]),
+                              ([string], target, [])])
 
         # Byte evidence at the slot must agree and cannot override a known target.
         accepted, _ = self.run_candidates(obj, {"_labels": table}, {string: target + 0x10}, search=("string",))
@@ -114,7 +114,68 @@ class CandidateTests(Fixture):
         self.retail.patch(target, b"Other\0")
         accepted, rejected = self.run_candidates(obj, {"_labels": table}, search=("string",))
         self.assertFalse(any(p["names"] == ["_labels"] for p in accepted))
-        self.assertTrue(any(r["name"] == "_labels" and "has no known address" in r["why"] for r in rejected))
+        self.assertTrue(any(r["name"] == "_labels" and "is not placed" in r["why"] for r in rejected))
+        self.assertTrue(any(r["name"] == string and "contents differ" in r["why"] for r in rejected))
+
+    def test_a_definition_with_no_address_takes_the_one_a_placed_field_of_its_object_gives(self):
+        pointer, table, buffer = DATA + 0x100, DATA + 0x200, DATA + 0x1000 + 0x40   # buffer: in the bss tail
+        self.retail.patch(pointer, struct.pack("<I", table + 4))
+        self.retail.patch(table, struct.pack("<II", buffer, 7))
+        obj = build([
+            (".data", 0xC0300040, struct.pack("<I", 4), [(0, 1, coffgen.REL_DIR32)]),
+            (".data", 0xC0300040, struct.pack("<II", 0, 7), [(0, 2, coffgen.REL_DIR32)]),
+            (".bss", 0xC0300080, 16, []),
+        ], [("_pointer", 0, 1, 2, None), ("_table", 0, 2, 3, None), ("_buffer", 0, 3, 3, None)])
+        accepted, rejected = self.run_candidates(obj, {"_pointer": pointer})
+        self.assertEqual(sorted((p["names"][0], p["va"]) for p in accepted),
+                         [("_buffer", buffer), ("_pointer", pointer), ("_table", table)])
+        self.assertEqual(rejected, [])
+        self.assertEqual(next(p for p in accepted if p["names"] == ["_table"])["relocs"],
+                         [(0, pindata.pin_name("_buffer", buffer), coffgen.REL_DIR32)])
+
+        # a chain breaks where a definition differs from retail at the address its referrer gives
+        self.retail.patch(table + 4, struct.pack("<I", 8))
+        accepted, rejected = self.run_candidates(obj, {"_pointer": pointer})
+        self.assertEqual(accepted, [])
+        self.assertEqual(sorted((r["name"], r["why"].split(" (")[0]) for r in rejected),
+                         [("_buffer", "no retail address"), ("_pointer", "relocation target _table is not placed "
+                                                             "where retail's field says"),
+                          ("_table", "contents differ from retail")])
+
+    def test_referring_fields_that_disagree_give_no_address(self):
+        first, second = DATA + 0x100, DATA + 0x104
+        self.retail.patch(first, struct.pack("<II", DATA + 0x200, DATA + 0x300))
+        obj = build([
+            (".data", 0xC0300040, bytes(8), [(0, 2, coffgen.REL_DIR32), (4, 2, coffgen.REL_DIR32)]),
+            (".data", 0xC0300040, bytes(4), []),
+        ], [("_first", 0, 1, 2, None), ("_second", 4, 1, 2, None), ("_target", 0, 2, 3, None)])
+        accepted, rejected = self.run_candidates(obj, {"_first": first, "_second": second})
+        self.assertEqual(accepted, [])
+        self.assertEqual(sorted(r["name"] for r in rejected), ["_first", "_second", "_target"])
+        self.assertTrue(all("no known address" in r["why"] or r["why"] == "no retail address" for r in rejected))
+
+    def test_a_code_label_is_where_its_function_is_plus_its_offset(self):
+        # a scope table in .rdata names a label 0x10 bytes into the function _f placed at 0x401200
+        self.retail.patch(RDATA + 0x140, struct.pack("<I", 0x401210))
+        obj = build([(".rdata", RDATA_FLAGS, bytes(4), [(0, 2, coffgen.REL_DIR32)]),
+                     (".text", 0x60500020, bytes(0x20), [])],
+                    [("$T1", 0, 1, 3, None), ("_f", 0, 2, 2, None), ("$L2", 0x10, 2, datasource.CLASS_LABEL, None)])
+        acc, rej = self.run_candidates(obj, {"$T1": RDATA + 0x140}, {"_f": 0x401200})
+        self.assertEqual([c["relocs"] for c in acc], [[(0, "$L2@pin00401210", coffgen.REL_DIR32)]])
+        acc, rej = self.run_candidates(obj, {"$T1": RDATA + 0x140}, {"_f": 0x401204})
+        self.assertIn("is at 0x401214", rej[0]["why"])
+        acc, rej = self.run_candidates(obj, {"$T1": RDATA + 0x140}, {})
+        self.assertIn("has no known address", rej[0]["why"])
+
+    def test_a_common_is_placed_in_the_bss_tail_at_its_known_address(self):
+        bss_va = DATA + 0x1000 + 0x40
+        obj = build([], [("?x@?1??f@@YAXXZ@4HA", 12, 0, 2, None)])
+        acc, rej = self.run_candidates(obj, {"?x@?1??f@@YAXXZ@4HA": bss_va})
+        self.assertEqual([(c["kind"], c["va"], c["size"], c["data"]) for c in acc], [("bss", bss_va, 12, None)])
+        acc, rej = self.run_candidates(obj, {"?x@?1??f@@YAXXZ@4HA": DATA + 0x100})
+        self.assertIn("retail initialises", rej[0]["why"])
+        acc, rej = self.run_candidates(obj, {})
+        self.assertEqual((acc, rej[0]["why"]), ([], "no retail address"))
 
     def test_plain_section_symbols_end_where_the_next_begins(self):
         body = self.literal(DATA + 0x100, 8)
@@ -220,6 +281,16 @@ class CandidateTests(Fixture):
         self.assertIn("contents differ", rej[0]["why"])
 
 
+    def test_bss_from_the_zero_tail_of_the_file_backed_data_into_the_bss_is_accepted(self):
+        va = DATA + 0x1000 - 8   # the last 8 file-backed bytes of .data, then 8 of its bss
+        obj = build([(".bss", 0xC0300080, 16, [])], [("_bucket", 0, 1, 2, None)])
+        acc, rej = self.run_candidates(obj, {"_bucket": va})
+        self.assertIn("outside retail's data sections", rej[0]["why"])   # the file-backed bytes are not zero
+        self.retail.patch(va, bytes(8))
+        acc, rej = self.run_candidates(obj, {"_bucket": va})
+        self.assertEqual([(c["kind"], c["va"], c["size"], c["data"]) for c in acc], [("bss", va, 16, None)])
+
+
 class InitialiserTests(Fixture):
     def object(self, thunk):
         text = b"\xe9\0\0\0\0" + b"\x90" * 11
@@ -248,6 +319,21 @@ class InitialiserTests(Fixture):
         _, (acc, rej, nsec, consecutive, thunks) = self.run_init(self.object(True), {"?static_00401230@@YAXXZ": 0x401230})
         self.assertEqual((acc[0]["names"], acc[0]["thunk"], thunks), (["?static_00401230@@YAXXZ"], True, 1))
 
+    def test_a_jump_thunk_that_retails_table_holds_is_its_own_entry(self):
+        # a matched thunk at 0x401220 that jumps to the body at 0x401230: retail registers the thunk
+        thunk, body = "?static_00401220@@YAXXZ", "?static_00401230@@YAXXZ"
+        obj = build([(".CRT$XCU", 0xC0300040, bytes(4), [(0, 0, coffgen.REL_DIR32)]),
+                     (".text", 0x60500020, b"\xe9\0\0\0\0" + b"\x90" * 11, [(1, 1, coffgen.REL_REL32)])],
+                    [(thunk, 0, 2, 2, None), (body, 0, 0, 2, None)])
+        path = self.dir / "a.obj"
+        path.write_bytes(obj)
+        names = {thunk: 0x401220, body: 0x401230}
+        for registered, want, via in ((0x401220, thunk, False), (0x401230, body, True)):
+            self.retail.patch(DATA, bytes(4) + struct.pack("<I", registered) + bytes(8))
+            slots = datasource.initialiser_slots(self.retail)
+            acc, rej, _, _, thunks = datasource.initialisers(path, parse_coff(path), obj, datasource.Resolver(names), slots)
+            self.assertEqual((acc[0]["names"], acc[0]["thunk"], acc[0]["va"], thunks, rej), ([want], via, DATA + 4, int(via), []))
+
     def test_an_initialiser_with_no_address_or_no_slot_is_rejected(self):
         _, (acc, rej, *_) = self.run_init(self.object(False), {})
         self.assertIn("no known address", rej[0]["why"])
@@ -265,6 +351,17 @@ class AssignTests(unittest.TestCase):
                                               self.piece(0x100, 2, name="c")], [])
         self.assertEqual([(p["va"], p["size"], p["names"]) for p in pieces], [(0x100, 4, ["a", "b", "c"])])
         self.assertEqual(rejected, [])
+
+    def test_merged_symbols_keep_their_own_offset_and_object(self):
+        whole = dict(self.piece(0x100, 8, name="_table", data=bytes(8)), offsets=[0], object="a.obj")
+        tail = dict(self.piece(0x104, 4, name="__real@4@0", data=bytes(4)), offsets=[0], object="b.obj")
+        same = dict(self.piece(0x100, 8, name="_alias", data=bytes(8)), offsets=[0], object="c.obj")
+        pieces, _ = datasource.assign([tail, whole, same], [])
+        self.assertEqual([(p["names"], p["offsets"], p["owners"]) for p in pieces],
+                         [(["_alias", "_table", "__real@4@0"], [0, 0, 4], ["c.obj", "a.obj", "b.obj"])])
+        bss = [dict(self.piece(0x200, 4, "bss", n, data=None), object=o) for n, o in (("_x", "a.obj"), ("_y", "b.obj"))]
+        pieces, _ = datasource.assign(bss, [])
+        self.assertEqual([(p["names"], p["offsets"], p["owners"]) for p in pieces], [(["_x", "_y"], [0, 0], ["a.obj", "b.obj"])])
 
     def test_a_partial_overlap_is_rejected(self):
         pieces, rejected = datasource.assign([self.piece(0x100, 4), self.piece(0x102, 4, name="m")], [])

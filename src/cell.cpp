@@ -2304,7 +2304,7 @@ void CellClass::Adjust_Threat(HousesType house, int threat_value)
 int CellClass::Tiberium_Adjust(bool pregame)
 {
 	if (Overlay != OVERLAY_NONE) {
-		static int _adj[13] = {0,1,3,4,6,7,8,10,11,7,0,1,6};
+		static int _adj[9] = {0,1,3,4,6,7,8,10,11};
 
 		TiberiumType tibtype = Which_Tiberium_Type(Overlay);
 		if (tibtype != TIBERIUM_NONE) {
