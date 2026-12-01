@@ -233,6 +233,8 @@ class DynamicVectorClass : public VectorClass<T>
 		virtual int ID(T const * ptr) override {return(BASECLASS::ID(ptr));};
 		virtual int ID(T const & ptr) override;
 
+		DynamicVectorClass<T> & operator =(DynamicVectorClass<T> const & rvalue);
+
 		T * Uninitialized_Add(void);
 
 	protected:
@@ -251,6 +253,15 @@ DynamicVectorClass<T>::DynamicVectorClass(unsigned size, T const * array)
 {
 	GrowthStep = 10;
 	ActiveCount = 0;
+}
+
+template<class T>
+inline DynamicVectorClass<T> & DynamicVectorClass<T>::operator =(DynamicVectorClass<T> const & rvalue)
+{
+	VectorClass<T>::operator = (rvalue);
+	ActiveCount = rvalue.ActiveCount;
+	GrowthStep = rvalue.GrowthStep;
+	return(*this);
 }
 
 template<class T>

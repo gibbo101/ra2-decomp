@@ -8774,6 +8774,7 @@ address,size,symbol,source,sha256
 0x005980C0,155,??RNormalDistribution@@QAENXZ,src/mapgen.cpp,7291e9dd75d46e803456ffb7b8fbf5abf98af495f3760b837b50bb2227563a7d
 0x00598160,21,?Sample_Normal@@YINNN@Z,src/mapgen.cpp,8e7595860c9e507508cae45ef54900e2d644bed55ec644f69dd0bb2d336c7ec9
 0x00598180,111,?Sample_Truncated_Normal@@YINNNNN@Z,src/mapgen.cpp,def4046a82016c46372759e5cf397043e467402e9c02d60a4fbd5fb97a65c135
+0x005981F0,1889,?Load_Settings@MapGeneratorClass@@QAEXXZ,src/mapgen.cpp,df795245a10e85892dffe4ee7a3465eebbe77ff6e8b73b042e11ee078958d284
 0x00598960,3018,?Generate_Random_Map@MapGeneratorClass@@QAEX_NPAUHWND__@@@Z,src/mapgen.cpp,e336eefc165318751e81c0053f7da4406cfbfd274f7c476cf6784d857feb9cab
 0x00599530,276,?Cleanup@MapGeneratorClass@@QAEXXZ,src/mapgen.cpp,3c9699b9004ad04e11eddf0e8ed8bae3f82b34a4e5efa16abaa322781619e71b
 0x00599650,4124,?Init_Map@MapGeneratorClass@@QAEX_N@Z,src/mapgen.cpp,bb2dd84a06ec04cc3481f0140f9cb16260615cf6f343901903555ca461b14741

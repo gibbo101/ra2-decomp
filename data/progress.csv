@@ -8399,6 +8399,7 @@ address,name,result,size,source,symbol
 0x00598160,Sample_Normal,MATCH,21,src/mapgen.cpp,?Sample_Normal@@YINNN@Z
 0x00598180,Sample_Truncated_Normal,MATCH,111,src/mapgen.cpp,?Sample_Truncated_Normal@@YINNNNN@Z
 0x00598960,MapGeneratorClass::Generate_Random_Map,MATCH,3018,src/mapgen.cpp,?Generate_Random_Map@MapGeneratorClass@@QAEX_NPAUHWND__@@@Z
+0x005981F0,MapGeneratorClass::Load_Settings,MATCH,1889,src/mapgen.cpp,?Load_Settings@MapGeneratorClass@@QAEXXZ
 0x00599530,MapGeneratorClass::Cleanup,MATCH,276,src/mapgen.cpp,?Cleanup@MapGeneratorClass@@QAEXXZ
 0x00599650,MapGeneratorClass::Init_Map,MATCH,4124,src/mapgen.cpp,?Init_Map@MapGeneratorClass@@QAEX_N@Z
 0x0059A670,MapGeneratorClass::Update_Progress,MATCH,69,src/mapgen.cpp,?Update_Progress@MapGeneratorClass@@QAEXH@Z
