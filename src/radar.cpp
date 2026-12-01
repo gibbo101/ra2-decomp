@@ -1749,7 +1749,8 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 			RadarState = RSTATE_ACTIVATING;
 			unknown_14C0.EndLooping();
 			if (sound) {
-				VocClass::PlayGlobal(Rule->RadarOn, 1.0f, 0x2000);
+				VocType voc = Rule->RadarOn;
+				VocClass::PlayGlobal(voc, 1.0f, 0x2000);
 			}
 			DebugString("Radar: ACTIVATING\n");
 		}
@@ -1757,11 +1758,11 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 		unknown_14C0.EndLooping();
 		RadarState = RSTATE_DEACTIVATING;
 		if (sound) {
-			VocClass::PlayGlobal(Rule->RadarOff, 1.0f, 0x2000);
+			VocType voc = Rule->RadarOff;
+			VocClass::PlayGlobal(voc, 1.0f, 0x2000);
 		}
 		DebugString("Radar: DEACTIVING\n");
 	}
-	RadarAnimFrame = RadarAnimFrame;
 }
 
 // FUNCTION: GAMEMD 0x00656CA0

@@ -2239,17 +2239,12 @@ bool __fastcall Planning_Same_Last_Node(PlanningTokenClass * a, PlanningTokenCla
 	return true;
 }
 
-static inline bool Slot_Valid(int slot)
-{
-	return slot >= 0 && slot < 24;
-}
-
 void __fastcall FUN_0063A210(char const * name);
 
 // FUNCTION: GAMEMD 0x00639F60
 void __fastcall FUN_00639F60(int slot)
 {
-	if (Slot_Valid(slot)) {
+	if (slot >= 0 && slot < 24) {
 		DAT_00AC4B84[slot]++;
 	}
 }
@@ -2266,7 +2261,7 @@ void __fastcall FUN_00639F80(int slot)
 // FUNCTION: GAMEMD 0x00639FB0
 int __fastcall FUN_00639FB0(int slot)
 {
-	bool valid = Slot_Valid(slot);
+	bool valid = slot >= 0 && slot < 24;
 	int value = 0;
 	if (valid) {
 		value = DAT_00AC4B84[slot];

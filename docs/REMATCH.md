@@ -44,7 +44,6 @@ Verdicts:
 | 0x00638CE0 | FUN_00638CE0 | src/planmgr.cpp | single-use helper `Last_Planning_Event` (evidence: none) | FORCING 63.7% (256/221) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Waypoint_Fill_Color` (evidence: none) | FORCING 39.0% (2319/2085) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Active_Waypoint_Frame` (evidence: none) | FORCING 47.9% (2220/2085) |
-| 0x00639F60, 0x00639FB0 | FUN_00639F60, FUN_00639FB0 | src/planmgr.cpp | helper `Slot_Valid` used by two functions (evidence: moderate, the m85 RA2 tree's Planning_Valid_House in the same two) | FORCING (FUN_00637270 by declaration weight) |
 | 0x006547C0 | RadarClass::Compute_Background | src/radar.cpp | single-use helper `Radar_Pixel_Bounds` (evidence: none) | FORCING 99.6% (1746/1746) |
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8% |
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
@@ -64,6 +63,5 @@ Verdicts:
 | 0x00533FD0 | Allocate_Surfaces | src/init.cpp | wrapper used several times in one function `System_Memory_Flag` (evidence: none) | FORCING 57.8% (1133/1137) |
 | 0x0078F200 | FUN_0078F200 | src/wonline.cpp | wrapper used several times in one function `Wide_Squad_Name` (evidence: none) | FORCING 61.6% (968/959) |
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
-| 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 
-FORCING 48, SIDE-EFFECT 2.
+FORCING 47, SIDE-EFFECT 1.
