@@ -10707,6 +10707,7 @@ address,name,result,size,source,symbol
 0x00614B30,OwnerDraw::NewEditHandler,MATCH,2215,src/ownrdraw.cpp,?NewEditHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x006163A0,OwnerDraw::CheckBoxButtonHandler,MATCH,1497,src/ownrdraw.cpp,?CheckBoxButtonHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x00616980,OwnerDraw::AutoRadioButtonHandler,MATCH,2254,src/ownrdraw.cpp,?AutoRadioButtonHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
+0x00617250,OwnerDraw::ComboBoxHandler,MATCH,6895,src/ownrdraw.cpp,?ComboBoxHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x0061C690,OwnerDraw::ScrollBarHandler,MATCH,4148,src/ownrdraw.cpp,?ScrollBarHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x0061D6D0,OwnerDraw::ProgressHandler,MATCH,638,src/ownrdraw.cpp,?ProgressHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x0061D950,OwnerDraw::TrackBarHandler,MATCH,3489,src/ownrdraw.cpp,?TrackBarHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z

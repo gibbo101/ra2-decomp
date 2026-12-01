@@ -11,9 +11,9 @@ over real objects or hard-coded addresses are rejected however well they score.
 `docs/AGENTS.md` holds the rules the agents follow and every lesson learned. Pull requests
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
-**Status (1 December 2026):** 3.79 MB of the game's 3.82 MB of code matches byte for byte
-(99.4%), in 19,345 of its 19,353 functions (99.96%) + 6 reconstructed. Counting each unmatched
-function at its best attempt so far, the fuzzy match is 99.9%. Each function is checked on
+**Status (1 December 2026):** 3.80 MB of the game's 3.82 MB of code matches byte for byte
+(99.5%), in 19,346 of its 19,353 functions (99.96%) + 6 reconstructed. Counting each unmatched
+function at its best attempt so far, the fuzzy match is over 99.99%. Each function is checked on
 its own, and `tools/exelink/` links the whole executable with every matched function at its
 original address: with the original's bytes for what isn't matched yet, the image is
 identical to retail 1.001 in every section, and 91% of its code comes from source.
@@ -119,8 +119,8 @@ out of history.
   reset, Fire_At's turret facing, DSurface's unsigned char memory flag and the rocket
   locomotor's named turn rate, coordinate, spawner and exploded/step values and the load
   screen's briefing rectangle, nested briefing block, per-branch colours and named text area
-  Exit_Object's shipyard heading and named foot and the WDT territory reader's unbias
-  helper are adapted and the rule that placed TechnoTypeClass's self-clearing member comes.
+  Exit_Object's shipyard heading and named foot, the WDT territory reader's unbias
+  helper and the owner-draw combo box (their 1.001 port of meastes' body) are adapted and the rule that placed TechnoTypeClass's self-clearing member comes.
 
 ## You need your own copy of the game
 

@@ -11064,6 +11064,7 @@ address,size,symbol,source,sha256
 0x006153E0,4032,?StaticHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z,src/ownrdraw.cpp,9ee38c79e356e23cda3ac3bb670ce02672f9dccd1e77a58ac5dad226b5df69e6
 0x006163A0,1497,?CheckBoxButtonHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z,src/ownrdraw.cpp,4eb6e5d48e8483565ae963d1b0069ba9083d7819657a216ab99b342b492c1bc8
 0x00616980,2254,?AutoRadioButtonHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z,src/ownrdraw.cpp,e2ba7d94596698855f8e5b76ea9370a2c06dcc157fd6720d350f90da8fb59c8f
+0x00617250,6895,?ComboBoxHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z,src/ownrdraw.cpp,37fa9dc00045e126ada48462fddf017aaa643dea1427acbb72b73dcc0386958d
 0x0061C690,4148,?ScrollBarHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z,src/ownrdraw.cpp,d8f88190eaa587b3b2df1b288ea456f14aaa9b29b7086e5383ad5904359f544d
 0x0061D6D0,638,?ProgressHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z,src/ownrdraw.cpp,c882cd785ecadf3f0e59a39b45e24983e07aa845b120d768c0c68d06cb24fb47
 0x0061D950,3489,?TrackBarHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z,src/ownrdraw.cpp,044edb1dd3633514214a96e6f4e94fb915a545f46b263363b962a81788d06116
