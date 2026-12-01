@@ -18538,6 +18538,7 @@ address,size,symbol,source,sha256
 0x00789630,103,?Server_Name_Without_Prefix@@YI?AVWstring@@PAUServer@@@Z,src/wonline.cpp,5d1762efbbabfc5c69f3452ea11a09916183b7dadc42d61884d3daa14d998b68
 0x007896A0,702,?Populate_Server_Choices@@YI_NPAUHWND__@@_N@Z,src/wonline.cpp,74f4019fbfe2ccbe331db4f50b59373ccb9ba0a0f2f5fa18c0615cd662e62179
 0x00789960,507,?FUN_00789960@@YI_NPAUChannel@@_N@Z,src/wonline.cpp,4fb07435610bd20e0bd8f06a3bbc71bf5d8cf7fb6e2c6e0500eb439e62f345ca
+0x00789B60,2312,?FUN_00789B60@@YI_NXZ,src/wonline.cpp,d16e24b58d0e6d3b892d8a6751db35d8e07110910f349582ab38b7c6cd156a48
 0x0078A470,562,?Parse_Online_Command@@YIHPAG@Z,src/wonline.cpp,d16cc7072f36fecd15324b747e18da48f1b407369d58575565beb150243ea1ad
 0x0078A6B0,574,?Parse_Page_Command@@YIHPAG@Z,src/wonline.cpp,9ece9e9537cd9f005d05e28112dc40cf86ab9c1e10bfab16d9fbe1dcfac87fab
 0x0078A8F0,764,?Reply_To_Last_Pager@@YIHPAG@Z,src/wonline.cpp,d1f4d95c78ed6ca4e0f2b15f40720234597ffa39060f6cc8f02139064dd13d3d

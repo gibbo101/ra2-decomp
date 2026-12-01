@@ -18578,6 +18578,7 @@ address,name,result,size,source,symbol
 0x00791B10,WOL_Guest_Dialog_Proc,MATCH,4295,src/wonline.cpp,?WOL_Guest_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z
 0x007A5890,CChatEventSink::OnChannelJoin,MATCH,6216,src/wonline.cpp,?OnChannelJoin@CChatEventSink@@QAGJJPAUChannel@@PAUUser@@@Z
 0x007AC630,??_GCreateGameDialogControl@@UAEPAXI@Z,MATCH,52,src/wonline.cpp,??_GCreateGameDialogControl@@UAEPAXI@Z
+0x00789B60,FUN_00789B60,MATCH,2312,src/wonline.cpp,?FUN_00789B60@@YI_NXZ
 0x0077E430,Encode_Game_Options,MATCH,845,src/wonline.cpp,?Encode_Game_Options@@YIXPAD@Z
 0x007A2330,Apply_Endpoint_Map,MATCH,706,src/wonline.cpp,?Apply_Endpoint_Map@@YIXPAD@Z
 0x00535A60,??1CDFileClass@@UAE@XZ,MATCH,11,src/worlddom.cpp,??1CDFileClass@@UAE@XZ

@@ -62,5 +62,6 @@ Verdicts:
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 | 0x007BB350 | XSurface::Draw_Ellipse | src/xsurface.cpp | each arc's loop entered at its step by `goto flat_step;` / `goto steep_step;`: the exe's loops are plain step, test, plot loops, and the goto only stops VC6 sharing `2 * rady_squared` and `pitch * 2` between the two arcs (meastes' base-RA2 text) | FORCING 26.6% (1523/1478) as `for (;;) { step; if (!test) break; plot; }` |
 | 0x0060A5B0 | OwnerDraw::ResetControlDrawModeAndTimerProc | include/dict.h | `Dictionary::getPointer` without its named `offset` (`node=table[keyHash(key)];`; every Westwood copy names it) plus three compiled-out `assert(valptr);` that keep the inline cost of the named form | FORCING 72.3% (1184/1184) with Westwood's getPointer |
+| 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 
-FORCING 46, SIDE-EFFECT 1.
+FORCING 47, SIDE-EFFECT 1.
