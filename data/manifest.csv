@@ -10995,6 +10995,7 @@ address,size,symbol,source,sha256
 0x0060A300,39,?FUN_0060A300@@YIHPAUHWND__@@@Z,src/ownrdraw.cpp,59fe373d1b117b5586d33124e5ce604153cfa32aa4f160755f427e8070cd85c3
 0x0060A330,610,?ClassifyLayoutBand@OwnerDraw@@YGHPAUHWND__@@J@Z,src/ownrdraw.cpp,569cd4f86e930ad5b56579f1c70d802b090503e0d2014bc793e8a2244dba8c1f
 0x0060A5A0,15,?FUN_0060A5A0@@YIXPAUHWND__@@@Z,src/ownrdraw.cpp,58d3b795139cbfe8641e4204729ec138f42ef8fe5a3fd19696f42e184a72310d
+0x0060A5B0,1184,?ResetControlDrawModeAndTimerProc@OwnerDraw@@YGHPAUHWND__@@J@Z,src/ownrdraw.cpp,eb60bb36ea1a4145a29d86dc8044e32c6db001f54e14700a4f4d15d4927f6e17
 0x0060AA50,15,?FUN_0060AA50@@YIXPAUHWND__@@@Z,src/ownrdraw.cpp,bb63a700406db1109094cee84f79cb8fd29ae8a9947a0f27eb62759c3c653c83
 0x0060AA60,50,?SendTransitionCompleteToCustomTextChildProc@OwnerDraw@@YGHPAUHWND__@@J@Z,src/ownrdraw.cpp,7f148153ffa36afe741da433ae659809ed7e131225841bf34df19fad0177a827
 0x0060AAA0,15,?FUN_0060AAA0@@YIXPAUHWND__@@@Z,src/ownrdraw.cpp,583ca21d4e351bc787c0349d89ff21032752438b2b82e8a167850c8571fcbad8
@@ -19163,6 +19164,7 @@ address,size,symbol,source,sha256
 0x007BB020,41,?Fill_Rect@XSurface@@UAE_NABV?$TRect@H@@H@Z,src/xsurface.cpp,7e89e36bc6123e32478c7720eee4d5b47a5c182b69500f5f6882f052b5c46584
 0x007BB050,748,?Fill_Rect@XSurface@@UAE_NABV?$TRect@H@@0H@Z,src/xsurface.cpp,bcbcc956c38715302ef7b4bac6e0eeb7d12ba2b64d058ed88914a37378be94ae
 0x007BB340,5,?Fill_Rect_Trans@XSurface@@UAE_NABV?$TRect@H@@ABVRGBClass@@I@Z,src/xsurface.cpp,0c2c7a212db68f7b6d7634358b03dd94e2358f33eb8fae1ce475dab43e990c0f
+0x007BB350,1478,?Draw_Ellipse@XSurface@@UAE_NVPoint2D@@HHV?$TRect@H@@H@Z,src/xsurface.cpp,4292fcb941b8d378f7060ad1e0cc7162a5e020b9dd6b39dff9911c0931269141
 0x007BB920,393,?Draw_Circle@XSurface@@QAEXVPoint2D@@HV?$TRect@H@@H@Z,src/xsurface.cpp,dd4ba87a7ec3b7e04d40e4c4ebe564ce14e41b97ec75d02668f481e15fe68bc7
 0x007BBAB0,51,?Fill@XSurface@@UAE_NH@Z,src/xsurface.cpp,471c24f3bf42deca8e5297d789234a8692ea4d0b0760491af169549614c3196a
 0x007BBAF0,145,?Blit_From@XSurface@@UAE_NABVSurface@@_N1@Z,src/xsurface.cpp,aa45999dc37155bfaba4ab4025fa2721de9f857efad9a90ac812fe420abeb1dd

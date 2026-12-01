@@ -251,6 +251,15 @@ int _mouse_counter;
 bool Is_Owner_Draw_Message(unsigned int msg);
 bool __fastcall FUN_00602AE0(unsigned int msg);
 
+LRESULT CALLBACK Custom_Message_Box_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+
+MovieHandle *__fastcall OwnerDraw_InitMovieHandle(char const *, Surface *, Rect *);
+
+namespace UI {
+void __fastcall GetKeyboardKeyString(unsigned short key, wchar_t *buffer);
+}
+int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags);
+
 void ODInitMasks(void);
 
 int ODColorToHiColor(COLORREF color);
@@ -931,22 +940,14 @@ int FUN_00601D20(HWND dialog, HWND control)
 	return 8;
 }
 
+int __fastcall FUN_0060D320(HWND dialog);
+
 // FUNCTION: GAMEMD 0x006023F0
 int Typed_Char_Sound(HWND dialog, HWND control)
 {
-	OwnerDraw::WinData *data = NULL;
-	int type;
-
-	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		type = data->DialogID;
-	} else {
-		type = 0;
-	}
+	int type = FUN_0060D320(dialog);
 	int id = GetDlgCtrlID(control);
-	if ((type == 0x103 || type == 0xbc7) && id == 0x6f4) {
-		return Rule->MessageCharTyped;
-	}
-	return -1;
+	return (Has_Main_Screen_Animation(type) && id == 0x6f4) ? Rule->MessageCharTyped : -1;
 }
 
 inline bool Is_Flag_Control_A_Type(int type)
@@ -1172,16 +1173,14 @@ bool Is_Special_Control(HWND dialog, HWND control)
 // FUNCTION: GAMEMD 0x00602D70
 bool Is_Unused_Control(HWND dialog, HWND control)
 {
-	OwnerDraw::WinData *data = NULL;
-
-	OwnerDraw::Dialogs.getPointer(dialog, &data);
+	FUN_0060D320(dialog);
 	GetDlgCtrlID(control);
 	return false;
 }
 
-inline bool Is_Sidebar_Button(int type, int id)
+inline bool Is_Sidebar_Dialog(int type)
 {
-	return (type == 0x94 ||
+	return type == 0x94 ||
 		type == 0xd8 ||
 		type == 0xf5 ||
 		type == 0xe2 ||
@@ -1210,41 +1209,29 @@ inline bool Is_Sidebar_Button(int type, int id)
 		type == 0x10e ||
 		type == 0x108 ||
 		type == 0xbc6 ||
-		type == 0xbc7) && id == 0x71c;
+		type == 0xbc7;
 }
 
 // FUNCTION: GAMEMD 0x00602DD0
 bool Is_Typed_Control(HWND dialog, HWND control)
 {
-	OwnerDraw::WinData *data = NULL;
-	int type;
-
-	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		type = data->DialogID;
-	} else {
-		type = 0;
-	}
+	int type = FUN_0060D320(dialog);
 	int id = GetDlgCtrlID(control);
 
-	if (Is_Sidebar_Button(type, id)) {
+	if (Is_Sidebar_Dialog(type) && id == 0x71c) {
 		return true;
 	}
-	if (type == 0x94) {
-		if (id == 0x6ea || id == 0x6ec || id == 0x6eb) {
-			return true;
-		}
-	} else if (type == 0x103) {
-		if (id == 0x72b) {
-			return true;
-		}
-	} else if (type == 0xbc7) {
-		if (id == 0x72b) {
-			return true;
-		}
-	} else if (type == 0xc4) {
-		if (id == 0x7a9) {
-			return true;
-		}
+	if (type == 0x94 && (id == 0x6ea || id == 0x6ec || id == 0x6eb)) {
+		return true;
+	}
+	if (type == 0x103 && id == 0x72b) {
+		return true;
+	}
+	if (type == 0xbc7 && id == 0x72b) {
+		return true;
+	}
+	if (type == 0xc4 && id == 0x7a9) {
+		return true;
 	}
 	return false;
 }
@@ -1274,7 +1261,7 @@ int Control_Sound_Slot(HWND dialog, HWND control)
 	int type = data ? data->DialogID : 0;
 	int id = GetDlgCtrlID(control);
 
-	if (Is_Sidebar_Button(type, id)) {
+	if (Is_Sidebar_Dialog(type) && id == 0x71c) {
 		return 0x25;
 	}
 	if (type == 0xbc || type == 0xbd || type == 0xc2 || type == 0xc9 || type == 0x102 || type == 0xbc6) {
@@ -1688,7 +1675,6 @@ WideWstring FUN_00604060(HWND window, HWND control)
 extern RGBClass DAT_00B0F9FC;
 extern RGBClass DAT_00B0FB14;
 extern RGBClass DAT_00B0FB19;
-int __fastcall FUN_0060D320(HWND dialog);
 
 struct Game { static int ObserverMode; static int PCXInitialized; };
 
@@ -3064,10 +3050,10 @@ BOOL CALLBACK FUN_00606800(HWND window, LPARAM lparam)
 	if (((type == 0x10c || type == 0x94 || type == 0xa3 || type == 0x73 || type == 0xd8 || type == 0xbbb || type == 0xf5 || type == 0x105 || type == 0xe2 || type == 0xd5 || type == 0x2b5 || type == 0xb7 || type == 0x2b4 || type == 0xbc7 || type == 0x101 || type == 0x129 || type == 0xbc6 || type == 0xd7 || type == 0x108 || type == 0xbc || type == 0xbd || type == 0xbb || type == 0xb5 || type == 0xbba || type == 0xff || type == 0x6b || type == 0x100 || type == 0x102 || type == 0xb8 || type == 0xd6 || type == 0x103 || FUN_00602AE0(type)) && id == 0x694) ||
 		(Is_Owner_Draw_Message(type) && id == 0x695) ||
 		((type == 0x94 || type == 0xd8 || type == 0xf5 || type == 0xe2 || type == 0xd5 || type == 0x101 || type == 0x129 || type == 0xd7 || type == 0xbb || type == 0x100 || type == 0xd6 || type == 0x125 || type == 0x122 || type == 0x112 || type == 0xe7 || type == 0x116 || type == 0x11d || type == 0x11c || type == 0xfe || type == 0x10f || type == 0x117 || type == 0x114 || type == 0xe6 || type == 0xf3 || type == 0xf4 || type == 0x2bc || type == 0x10e || type == 0x108 || type == 0xbc6 || type == 0xbc7) && id == 0x71c) ||
-		((type == 0xbc || type == 0xbd || type == 0x102 || type == 0xc2 || type == 0xc9 || type == 0xbc6 || type == 0x105 || type == 0x6b || type == 0x113) && id == 0x468) ||
+		(Has_Top_Panel_Animation(type) && id == 0x468) ||
 		Is_Flag_Control_B(type, id) ||
-		((type == 0x103 || type == 0xbc7) && (id == 0x6f3 || id == 0x6f4 || id == 0x72b || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2 || id == 0x69f || id == 0x6f6 || id == 0x733 || id == 0x735 || id == 0x732 || id == 0x3ea || id == 0x736 || id == 0x737 || id == 0x73c || id == 0x73d || id == 0x73e || id == 0x73f || id == 0x740 || Is_Quick_Control_B(id))) ||
-		((type == 0x108 || type == 0xbc6) && (id == 0x6d2 || id == 0x3ea || id == 0x69d || id == 0x69f || id == 0x69e || id == 0x6a0 || id == 0x78b || id == 0x5c8 || id == 0x411 || id == 0x412 || id == 0x413 || id == 0x414 || id == 0x415 || id == 0x416 || id == 0x417 || id == 0x418 || Is_Quick_Control_D(id) || id == 0x733 || id == 0x732 || id == 0x71b || id == 0x735)) ||
+		(Has_Main_Screen_Animation(type) && (id == 0x6f3 || id == 0x6f4 || id == 0x72b || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2 || id == 0x69f || id == 0x6f6 || id == 0x733 || id == 0x735 || id == 0x732 || id == 0x3ea || id == 0x736 || id == 0x737 || id == 0x73c || id == 0x73d || id == 0x73e || id == 0x73f || id == 0x740 || Is_Quick_Control_B(id))) ||
+		(Has_Flag_D8(type) && (id == 0x6d2 || id == 0x3ea || id == 0x69d || id == 0x69f || id == 0x69e || id == 0x6a0 || id == 0x78b || id == 0x5c8 || id == 0x411 || id == 0x412 || id == 0x413 || id == 0x414 || id == 0x415 || id == 0x416 || id == 0x417 || id == 0x418 || Is_Quick_Control_D(id) || id == 0x733 || id == 0x732 || id == 0x71b || id == 0x735)) ||
 		(Is_Plain_Control(window) && FUN_00608CD0(parent, window)) ||
 		(Is_Plain_Control(window) && FUN_00609730(parent, window))) {
 		FUN_00606740(window, value);
@@ -5100,11 +5086,8 @@ void __fastcall FUN_0060D2C0(HWND dialog, int id)
 // FUNCTION: GAMEMD 0x0060D320
 int __fastcall FUN_0060D320(HWND dialog)
 {
-	OwnerDraw::WinData *data = Get_Data(dialog);
-	if (data != NULL) {
-		return data->DialogID;
-	}
-	return 0;
+	OwnerDraw::WinData *data = Find_Data(dialog);
+	return data ? data->DialogID : 0;
 }
 
 void __fastcall FUN_0052B9B0(HWND dialog);
@@ -8321,10 +8304,6 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 	return 0;
 }
 
-namespace UI {
-void __fastcall GetKeyboardKeyString(unsigned short key, wchar_t *buffer);
-}
-int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags);
 
 static inline WNDPROC Find_Original_Proc(HWND &window)
 {
@@ -9840,7 +9819,6 @@ int OwnerDraw::Move_Dialog(HWND window, int x, int y)
 	return(MoveWindow(window, rect2.left, rect2.top, rect2.right, rect2.bottom, FALSE));
 }
 
-LRESULT CALLBACK Custom_Message_Box_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // FUNCTION: GAMEMD 0x00623230
@@ -10520,7 +10498,6 @@ namespace OwnerDraw {
 	extern HWND ComboDropActiveDropHwnd;
 }
 void __fastcall FUN_0072A9E0(Rect *rect, int amount);
-MovieHandle *__fastcall OwnerDraw_InitMovieHandle(char const *, Surface *, Rect *);
 
 // FUNCTION: GAMEMD 0x0060D540
 LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -10946,6 +10923,71 @@ static inline void Play_Static_Movie(OwnerDraw::WinData *data, HWND window, char
 		}
 	}
 }
+
+namespace OwnerDraw {
+// FUNCTION: GAMEMD 0x0060A5B0
+// OwnerDraw::ResetControlDrawModeAndTimerProc
+BOOL CALLBACK ResetControlDrawModeAndTimerProc(HWND window, LPARAM lparam)
+{
+	HWND parent = GetParent(window);
+	WinData *data = Find_Data(window);
+	if (data != NULL) {
+		if (FUN_00602490(parent, window)) {
+			data->StaticDrawMode = 1;
+			data->StaticAnimationRunning = false;
+			data->StaticTextRevealCount = 1;
+			data->StaticTextRevealDelay = FUN_00600CA0(parent, window);
+			data->StaticTextRevealStep = FUN_006015E0(parent, window);
+			data->StaticColorAdjust = FUN_00601D20(parent, window);
+			data->StaticSoundIndex = Typed_Char_Sound(parent, window);
+			return TRUE;
+		}
+		bool animated = false;
+		if (Is_Special_Control(parent, window)) {
+			data->StaticDrawMode = 2;
+		} else if (Is_Unused_Control(parent, window)) {
+			data->StaticDrawMode = 3;
+		} else if (Is_Typed_Control(parent, window)) {
+			animated = true;
+			data->StaticDrawMode = 4;
+		} else {
+			goto done;
+		}
+
+		if (!animated) {
+			if (data->image == NULL) {
+				data->image = (Surface *)FUN_00603810(parent, window);
+			}
+		} else {
+			if (data->StaticShape == NULL) {
+				bool allocated = false;
+				ConvertClass *drawer = Get_Static_Drawer(parent, window);
+				data->StaticShape = FUN_00603870(parent, window, allocated);
+				data->StaticShapeDrawer = drawer;
+				data->StaticOwnsShape = allocated;
+			}
+		}
+
+		data->StaticCurrentFrame = 0;
+		data->StaticLastFrameTick = GetTickCount();
+		data->StaticFrameDelayMs = Is_Typed_Control_Int(parent, window);
+
+done:
+		if (data->StaticFrameDelayMs > 0) {
+			SetTimer(window, 0, data->StaticFrameDelayMs, NULL);
+			if (animated) {
+				data->StaticAnimationRunning = true;
+			}
+		} else if (animated && data->StaticShape != NULL) {
+			data->StaticFrameCount = data->StaticShape->Get_Count();
+			data->StaticAnimationRunning = false;
+			return TRUE;
+		}
+	}
+	return TRUE;
+}
+}
+
 
 // FUNCTION: GAMEMD 0x006153E0
 // OwnerDraw::StaticHandler

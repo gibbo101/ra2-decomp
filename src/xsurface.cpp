@@ -599,6 +599,132 @@ bool XSurface::Fill_Rect_Trans(Rect const & rect, RGBClass const & color, unsign
 	return(false);
 }
 
+// FUNCTION: GAMEMD 0x007BB350
+bool XSurface::Draw_Ellipse(Point2D point, int radx, int rady, Rect cliprect, int color)
+{
+	int pitch = Stride() >> 1;
+
+	int bottom = point.Y + rady;
+	if (cliprect.Is_Point_Within(Point2D(point.X, bottom))) {
+		Put_Pixel(Point2D(point.X, bottom), color);
+	}
+
+	int top = point.Y - rady;
+	if (cliprect.Is_Point_Within(Point2D(point.X, top))) {
+		Put_Pixel(Point2D(point.X, top), color);
+	}
+
+	int radx_squared = radx * radx;
+	int rady_squared = rady * rady;
+	int product = rady * radx_squared;
+	Point2D pt(0, rady);
+	int xterm = 0;
+	int yterm = 2 * product;
+	int decision = radx_squared / 4 - product;
+
+	short * buffer = (short *)Lock();
+
+	short * bottom_right = &buffer[pitch * bottom + point.X + pt.X];
+	short * top_left = &buffer[pitch * top + point.X - pt.X];
+	short * top_right = &buffer[pitch * top + point.X + pt.X];
+	short * bottom_left = &buffer[pitch * bottom + point.X - pt.X];
+
+	goto flat_step;
+	do {
+		if (cliprect.Is_Point_Within(point + pt)) {
+			*bottom_right = color;
+		}
+		if (cliprect.Is_Point_Within(point - pt)) {
+			*top_left = color;
+		}
+		if (cliprect.Is_Point_Within(Point2D(point.X + pt.X, point.Y - pt.Y))) {
+			*top_right = color;
+		}
+		if (cliprect.Is_Point_Within(Point2D(point.X - pt.X, point.Y + pt.Y))) {
+			*bottom_left = color;
+		}
+	flat_step:
+		decision += rady_squared + xterm;
+		if (decision >= 0) {
+			yterm -= 2 * radx_squared;
+			decision -= yterm;
+			pt.Y--;
+
+			bottom_right -= pitch;
+			top_left += pitch;
+			top_right += pitch;
+			bottom_left -= pitch;
+		}
+		xterm += 2 * rady_squared;
+
+		pt.X++;
+
+		bottom_right++;
+		top_left--;
+		top_right++;
+		bottom_left--;
+	} while (xterm < yterm);
+
+	int xright = point.X + radx;
+	if (cliprect.Is_Point_Within(Point2D(xright, point.Y))) {
+		Put_Pixel(Point2D(xright, point.Y), color);
+	}
+
+	int xleft = point.X - radx;
+	if (cliprect.Is_Point_Within(Point2D(xleft, point.Y))) {
+		Put_Pixel(Point2D(xleft, point.Y), color);
+	}
+
+	product = radx * rady_squared;
+	pt = Point2D(radx, 0);
+	xterm = 2 * product;
+	yterm = 0;
+	decision = rady_squared / 4 - product;
+
+	int bottom_offset = pitch * (point.Y + pt.Y);
+	bottom_right = &buffer[bottom_offset + point.X + pt.X];
+	int top_offset = pitch * (point.Y - pt.Y);
+	top_left = &buffer[top_offset + point.X - pt.X];
+	top_right = &buffer[top_offset + point.X + pt.X];
+	bottom_left = &buffer[bottom_offset + point.X - pt.X];
+
+	goto steep_step;
+	do {
+		if (cliprect.Is_Point_Within(point + pt)) {
+			*bottom_right = color;
+		}
+		if (cliprect.Is_Point_Within(point - pt)) {
+			*top_left = color;
+		}
+		if (cliprect.Is_Point_Within(Point2D(point.X + pt.X, point.Y - pt.Y))) {
+			*top_right = color;
+		}
+		if (cliprect.Is_Point_Within(Point2D(point.X - pt.X, point.Y + pt.Y))) {
+			*bottom_left = color;
+		}
+	steep_step:
+		decision += radx_squared + yterm;
+		if (decision >= 0) {
+			xterm -= 2 * rady_squared;
+			decision -= xterm;
+			bottom_right--;
+			pt.X--;
+			top_left++;
+			top_right--;
+			bottom_left++;
+		}
+		yterm += 2 * radx_squared;
+		pt.Y++;
+
+		bottom_right += pitch;
+		top_left -= pitch;
+		top_right -= pitch;
+		bottom_left += pitch;
+	} while (yterm <= xterm);
+
+	return(Unlock());
+}
+
 // FUNCTION: GAMEMD 0x007BB920
 void XSurface::Draw_Circle(Point2D center, int radius, Rect rect, int color)
 {

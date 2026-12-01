@@ -12,7 +12,7 @@ over real objects or hard-coded addresses are rejected however well they score.
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
 **Status (1 December 2026):** 3.79 MB of the game's 3.82 MB of code matches byte for byte
-(99.2%), in 19,342 of its 19,353 functions (99.9%) + 6 reconstructed. Counting each unmatched
+(99.3%), in 19,344 of its 19,353 functions (99.95%) + 6 reconstructed. Counting each unmatched
 function at its best attempt so far, the fuzzy match is 99.9%. Each function is checked on
 its own, and `tools/exelink/` links the whole executable with every matched function at its
 original address: with the original's bytes for what isn't matched yet, the image is
@@ -99,7 +99,8 @@ out of history.
   helper, Allocate_Surfaces' memory-flag helper, the opening of the isometric tile
   drawer (Draw_Tile's lock point and y-clip test), the owner-draw control position
   adjustment (0x0060B950), the random map's region lookup and water growth, which let
-  dk8827's region splitter match, and the tactical overlay pass's named steps, ported from
+  dk8827's region splitter match, the tactical overlay pass's named steps, and the surface
+  ellipse drawer (Draw_Ellipse), ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
   GPL-3.0-or-later).

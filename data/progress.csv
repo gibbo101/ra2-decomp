@@ -10805,6 +10805,7 @@ address,name,result,size,source,symbol
 0x00625990,?growVector@?$ArrayList@PAUHWND__@@@@AAEDXZ,MATCH,143,src/ownrdraw.cpp,?growVector@?$ArrayList@PAUHWND__@@@@AAEDXZ
 0x00625560,??_G?$DNode@PAUHWND__@@UWinData@OwnerDraw@@@@QAEPAXI@Z,MATCH,138,src/ownrdraw.cpp,??_G?$DNode@PAUHWND__@@UWinData@OwnerDraw@@@@QAEPAXI@Z
 0x0060D540,OwnerDraw::ComboDropWindowHandler,MATCH,7636,src/ownrdraw.cpp,?ComboDropWindowHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
+0x0060A5B0,OwnerDraw::ResetControlDrawModeAndTimerProc,MATCH,1184,src/ownrdraw.cpp,?ResetControlDrawModeAndTimerProc@OwnerDraw@@YGHPAUHWND__@@J@Z
 0x006153E0,OwnerDraw::StaticHandler,MATCH,4032,src/ownrdraw.cpp,?StaticHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x006248A0,?shrinkVector@?$ArrayList@UCellData@OwnerDraw@@@@AAEDXZ,MATCH,136,src/ownrdraw.cpp,?shrinkVector@?$ArrayList@UCellData@OwnerDraw@@@@AAEDXZ
 0x00624460,??1CellData@OwnerDraw@@QAE@XZ,MATCH,21,src/ownrdraw.cpp,??1CellData@OwnerDraw@@QAE@XZ
@@ -19305,6 +19306,7 @@ address,name,result,size,source,symbol
 0x007BB020,XSurface::Fill_Rect,MATCH,41,src/xsurface.cpp,?Fill_Rect@XSurface@@UAE_NABV?$TRect@H@@H@Z
 0x007BB050,XSurface::Fill_Rect,MATCH,748,src/xsurface.cpp,?Fill_Rect@XSurface@@UAE_NABV?$TRect@H@@0H@Z
 0x007BB340,XSurface::Fill_Rect_Trans,MATCH,5,src/xsurface.cpp,?Fill_Rect_Trans@XSurface@@UAE_NABV?$TRect@H@@ABVRGBClass@@I@Z
+0x007BB350,XSurface::Draw_Ellipse,MATCH,1478,src/xsurface.cpp,?Draw_Ellipse@XSurface@@UAE_NVPoint2D@@HHV?$TRect@H@@H@Z
 0x007BB920,XSurface::Draw_Circle,MATCH,393,src/xsurface.cpp,?Draw_Circle@XSurface@@QAEXVPoint2D@@HV?$TRect@H@@H@Z
 0x007BBAB0,XSurface::Fill,MATCH,51,src/xsurface.cpp,?Fill@XSurface@@UAE_NH@Z
 0x007BBAF0,XSurface::Blit_From,MATCH,145,src/xsurface.cpp,?Blit_From@XSurface@@UAE_NABVSurface@@_N1@Z
