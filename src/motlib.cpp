@@ -44,12 +44,6 @@
 // SYNTHETIC: GAMEMD 0x005BC130 SYMBOL
 // _$E32
 
-struct DebugPoint {
-	int X;
-	int Y;
-	DebugPoint * Cell_Origin(int col, int row);
-};
-
 extern int DAT_00ABF1D8;
 extern int DAT_00ABF1E0;
 extern DebugPage * DAT_00ABF168[8];
@@ -407,6 +401,12 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 	}
 	return FALSE;
 }
+
+struct DebugPoint {
+	int X;
+	int Y;
+	DebugPoint * Cell_Origin(int col, int row);
+};
 
 // FUNCTION: GAMEMD 0x005BCB60
 DebugPoint * DebugPoint::Cell_Origin(int col, int row)

@@ -5,7 +5,6 @@
 
 #include "always.h"
 #include "rect.h"
-#include "_rect.h"
 #include "geometry.h"
 #include "sidebar.h"
 #include "_bench.h"
