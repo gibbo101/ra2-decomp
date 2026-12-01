@@ -49,7 +49,6 @@ Verdicts:
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
 | 0x006D6D10 | Tactical::Draw_Overlays | src/tactical.cpp | single-use helper `Draw_Cell_Overlay_Shadow` (evidence: none) | FORCING 94.1% (1267/1232) |
-| 0x006F9E50 | TechnoClass::AI | src/techno.cpp | single-use helper `Spark_Coord` (evidence: none) | FORCING 99.4% (4533/4533) |
 | 0x0075CEC0 | WarheadTypeClass::WarheadTypeClass | src/warhead.cpp | single-use helper `Make_ID` (evidence: none) | FORCING 59.3% (774/752) |
 | 0x0076B180 | WDTState::Create_Territories | src/wdtnet.cpp | wrapper used several times in one function `WDT_Unbias` (evidence: moderate, RobinDigitalPro's RA2 1.001 tree has it at the same 24 reads) | FORCING 85.8% (1357/1338) |
 | 0x00732280 | FUN_00732280 | src/uicmnds.cpp | single-use helper `Has_Unselected_Combatants` (evidence: none) | FORCING 44.8% (784/766) |
@@ -64,4 +63,4 @@ Verdicts:
 | 0x0078F200 | FUN_0078F200 | src/wonline.cpp | wrapper used several times in one function `Wide_Squad_Name` (evidence: none) | FORCING 61.6% (968/959) |
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 
-FORCING 47, SIDE-EFFECT 1.
+FORCING 46, SIDE-EFFECT 1.

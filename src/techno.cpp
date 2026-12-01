@@ -2007,11 +2007,6 @@ bool TechnoClass::Is_Voxel_Loaded(void) const
 
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 
-static inline Coord Spark_Coord(TechnoClass const & unit)
-{
-	return unit.Center_Coord() + unit.TClass->GetParticleSysOffset();
-}
-
 // FUNCTION: GAMEMD 0x006F9E50
 void TechnoClass::AI(void)
 {
@@ -2317,7 +2312,7 @@ void TechnoClass::AI(void)
 																  : Rule->ConditionYellowSparkingProbability;
 			if (Random_Double(0.0, 1.0) < probability) {
 				ParticleSystems[ATTACHED_PARTICLE_SPARK] = new ParticleSystemClass(
-					sparks[Random_Pick(0, sparks.Count() - 1)], Spark_Coord(*this), NULL, this);
+					sparks[Random_Pick(0, sparks.Count() - 1)], Coord(Techno_Type_Class()->GetParticleSysOffset() + Center_Coord()), NULL, this);
 			}
 		}
 	}
