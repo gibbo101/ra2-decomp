@@ -660,6 +660,10 @@ Each entry: what the diff showed, then the source change that fixed it.
   An unused `#include` is one too: dropping overtype.h restored DrawMap 0x00640A40.
   A user-declared destructor on a widely included struct (AbilityFlagsType) flipped three.
   Header fixes that each pass alone can clash: gate a round's header changes together.
+- Renaming an extern in its declaration line can change codegen elsewhere in the file:
+  `INI_AI` → `AIINI` in startup.cpp swapped two instructions in WinMain, where `AIINI` was
+  already declared through a header. Check the whole file after such a rename; if it
+  flips, keep the old name.
 - Print_CRCs 0x0064DEA0 and RulesClass::General 0x0066D530 follow the number of
   declarations in the file, not their names or positions. A new member in house.h goes in
   one-for-one for an unused declaration of the same kind (a `void X(void)` for a
