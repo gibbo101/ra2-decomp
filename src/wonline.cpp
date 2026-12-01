@@ -17076,20 +17076,25 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 	return 0;
 }
 
+static inline wchar_t const * Wonline_Text(char const * label, int line) { return StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\wonline.cpp", line); }
+
 // SYNTHETIC: GAMEMD 0x007AC630
 // ??_GCreateGameDialogControl@@UAEPAXI@Z
 
+// FUNCTION: GAMEMD 0x00789B60
 bool __fastcall FUN_00789B60(void)
 {
 	Wstring password;
-	if (Options.ScreenWidth >= 1024) Session.WOLLimitResolution = false;
+	bool test = Options.ScreenWidth >= 1024;
+	if (test) Session.WOLLimitResolution = false;
 	CreateGameDialogControl control(Session.WOLLimitResolution, Game::ObserverMode == 1);
 	g_GameStartRequested = false;
 	if (Is_Internal_Session()) {
 		g_MaxPlayers = 2;
 	} else {
 		FUN_0052FEC0(NULL, true);
-		if (Run_Dialog_Control(0xC3, WOL_New_Game_Dialog_Proc, &control) == IDCANCEL) return false;
+		test = Run_Dialog_Control(0xC3, WOL_New_Game_Dialog_Proc, &control) == IDCANCEL;
+		if (test) return false;
 		password = control.Text;
 		password.replace(" ", "_");
 	}
@@ -17099,7 +17104,8 @@ bool __fastcall FUN_00789B60(void)
 	sprintf((char *)channel.name, "%s's_game", g_NickName.c_str());
 	channel.type = 41;
 	channel.minUsers = 1;
-	if (g_MaxPlayers < 2) g_MaxPlayers = 6;
+	test = g_MaxPlayers < 2;
+	if (test) g_MaxPlayers = 6;
 	strcpy((char *)channel.key, password.get());
 	channel.maxUsers = g_MaxPlayers;
 	char user_options[80];
@@ -17122,10 +17128,9 @@ bool __fastcall FUN_00789B60(void)
 	}
 	channel.reserved += g_CurrentLobby;
 	Leave_Channel(0xC0, false);
-	MultiplayerGameMode * mode = First_Game_Mode();
-	Session.MPGameMode = mode;
-	Session.Options.MPModeIndex = mode->MPModeIndex;
-	mode->vt_entry_20();
+	Session.MPGameMode = First_Game_Mode();
+	Session.Options.MPModeIndex = Session.MPGameMode->MPModeIndex;
+	Session.MPGameMode->vt_entry_20();
 	Set_Scenario_Info_From_Index(0);
 	FUN_005C6120(&Session.Players);
 	Clear_Slot_Lists();
@@ -17137,10 +17142,10 @@ bool __fastcall FUN_00789B60(void)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(g_NickName);
-	else profile = DAT_00B75E48;
+	else profile = DAT_00B75E48.Get();
 	if (profile.Get()) {
-		Session.FUN_0069B760(profile.Get()->Country, false);
-		Session.FUN_0069B7E0(profile.Get()->Field20, false);
+		Session.FUN_0069B760(profile->Country, false);
+		Session.FUN_0069B7E0(profile->Field20, false);
 	}
 	Session.Start = -1;
 	Session.InitialStart = -2;
@@ -17162,22 +17167,25 @@ bool __fastcall FUN_00789B60(void)
 	FUN_005E8DA0(0);
 	wcscpy(Session.GameName, name.get());
 	HRESULT result = g_pChat->RequestChannelCreate(&channel);
-	if (result == 0x800401F8) {
-		ODMessageBox(StringTable::LoadString("TXT_BAD_CHANKEY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2E0D), 0, FUN_0077D710, false);
+	test = result == 0x800401F8;
+	if (test) {
+		ODMessageBox(Wonline_Text("TXT_BAD_CHANKEY", 0x2E0D), 0, FUN_0077D710, false);
 		Close_Wonline_Wait(0x80);
 		return false;
 	}
-	if (result != 0) {
-		ODMessageBox(StringTable::LoadString("TXT_CANTCREATE_CHAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2E13), 0, FUN_0077D710, false);
+	test = result != 0;
+	if (test) {
+		ODMessageBox(Wonline_Text("TXT_CANTCREATE_CHAN", 0x2E13), 0, FUN_0077D710, false);
 		Close_Wonline_Wait(0x80);
 		return false;
 	}
-	WideWstring title(StringTable::LoadString("GUI:CreatingChannel", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2E1B));
+	WideWstring title(Wonline_Text("GUI:CreatingChannel", 0x2E1B));
 	Show_Wait_Window(4, title, false);
 	Close_Wonline_Wait(0x80);
 	Show_Wait_Window(4, title, true);
 	int index = Player_Name_To_Index(g_NickName);
-	if (index < 0) return false;
+	test = index < 0;
+	if (test) return false;
 	User * user = NULL;
 	g_UserList.getPointer(&user, index);
 	who->Address = FUN_0077D720(user);
@@ -17195,7 +17203,8 @@ bool __fastcall FUN_00789B60(void)
 		Session.MPGameMode->vt_entry_18();
 		Session.MPGameMode->UnfixAlliances();
 		ShowWindow(dialog, SW_SHOWNORMAL);
-		if (window) ShowWindow(window, SW_HIDE);
+		test = window != NULL;
+		if (test) ShowWindow(window, SW_HIDE);
 	}
 	return true;
 }
