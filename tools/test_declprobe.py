@@ -33,6 +33,8 @@ class DeclProbeTests(unittest.TestCase):
         self.assertEqual(declprobe.outcome("0x00401000 A: MATCH (1/1 bytes) _A\n"), "MATCH")
         mismatch = declprobe.outcome("0x00401000 A: 98.0% (5/5 bytes) _A\n-mov eax, 1\n+mov ecx, 1\n")
         self.assertTrue(mismatch.startswith("98.0% "))
+        targets = declprobe.outcome("0x00401000 A: WRONG TARGETS (5/5 bytes) _A\n-mov eax, [a]\n+mov eax, [b]\n")
+        self.assertTrue(targets.startswith("WRONG TARGETS "))
         self.assertEqual(declprobe.outcome("error\n"), "FAIL")
 
 

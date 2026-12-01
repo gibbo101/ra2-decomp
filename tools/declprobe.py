@@ -75,7 +75,7 @@ def outcome(stdout: str) -> str:
     """MATCH or the score, with a short fingerprint telling different diffs apart."""
     lines = stdout.splitlines()
     head = next((line for line in lines if line.startswith("0x")), "")
-    m = re.search(r": (MATCH|[0-9.]+%) \(", head)
+    m = re.search(r": (MATCH|WRONG TARGETS|[0-9.]+%) \(", head)
     if not m:
         return "FAIL"
     body = "\n".join(line for line in lines if line[:1] in "+-" and not line.startswith(("+++", "---")))
