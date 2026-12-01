@@ -1936,6 +1936,7 @@ void __fastcall FUN_00638E60(void)
 
 bool __fastcall Planning_Same_Last_Node(PlanningTokenClass * a, PlanningTokenClass * b);
 void __fastcall FUN_00730A90(wchar_t const * text, int timeout);
+void __fastcall FUN_0063A230(char const * name);
 
 // FUNCTION: GAMEMD 0x00639040
 bool __fastcall FUN_00639040(void)
@@ -1963,12 +1964,7 @@ bool __fastcall FUN_00639040(void)
 	}
 	return false;
 fail:
-	if (!DAT_00AC4C08) {
-		DAT_00AC4C08 = true;
-		wchar_t const * text = StringTable::LoadString("MSG:PlanningModeHeteroSel", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-		FUN_00730A90(text, 0x1e0);
-		VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
-	}
+	FUN_0063A230("MSG:PlanningModeHeteroSel");
 	return false;
 }
 
@@ -2057,18 +2053,8 @@ PlanningNodeClass * __fastcall Planning_Find_Drawn(Coord coord)
 // FUNCTION: GAMEMD 0x006394E0
 void __fastcall Planning_Send_Pair(AbstractClass * source, PlanningNodeClass * node)
 {
-	EventClass event = *node->PlanningMembers[0]->Packet;
-	xTargetClass * target;
-	if (event.Data.MegaMission.Target.Is_Valid()) {
-		target = &event.Data.MegaMission.Target;
-	} else if (event.Data.MegaMission.Follow.Is_Valid()) {
-		target = &event.Data.MegaMission.Follow;
-	} else if (event.Data.MegaMission.Destination.Is_Valid()) {
-		target = &event.Data.MegaMission.Destination;
-	} else {
-		return;
-	}
-	AbstractClass * object = target->As_Abstract();
+	EventClass event = node->Get_Event(0);
+	AbstractClass * object = First_Target_Object(&event);
 	if (object) {
 		EventClass connect(PlayerPtr->HeapID, EventClass::PLAN_CONNECT, TargetClass(source), TargetClass(object));
 		FUN_006521C0(connect);
@@ -2257,8 +2243,6 @@ static inline bool Slot_Valid(int slot)
 {
 	return slot >= 0 && slot < 24;
 }
-
-void __fastcall FUN_0063A230(char const * name);
 
 void __fastcall FUN_0063A210(char const * name);
 
@@ -2574,16 +2558,6 @@ bool __stdcall FUN_0063A8E0(Point2D point)
 	return selected || hit;
 }
 
-static inline void Connect_Node_Target(PlanningNodeClass * node, TechnoClass * techno)
-{
-	EventClass packet = node->Get_Event(0);
-	AbstractClass * target = First_Target_Object(&packet);
-	if (target) {
-		EventClass event(PlayerPtr->HeapID, EventClass::PLAN_CONNECT, TargetClass(techno), TargetClass(target));
-		FUN_006521C0(event);
-	}
-}
-
 // FUNCTION: GAMEMD 0x0063AD50
 void __fastcall FUN_0063AD50(void)
 {
@@ -2615,8 +2589,7 @@ void __fastcall FUN_0063AD50(void)
 		}
 		int total = units.Count();
 		for (int j = 0; j < total; ++j) {
-			TechnoClass * techno = units[j];
-			Connect_Node_Target(selected, techno);
+			Planning_Send_Pair(units[j], selected);
 		}
 		if (total > 0) FUN_0063A1B0(3);
 	} else {

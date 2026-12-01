@@ -41,7 +41,6 @@ Verdicts:
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | single-use helper `Build_Country_String` (evidence: none) | FORCING 63.6% (1338/1277) |
 | 0x00636590 | PlanningTokenClass::Pop_Front | src/planmgr.cpp | single-use helper `Finish_Consumed_Step` (evidence: none) | FORCING 89.4% (577/539) |
 | 0x00638CE0 | FUN_00638CE0 | src/planmgr.cpp | single-use helper `Last_Planning_Event` (evidence: none) | FORCING 63.7% (256/221) |
-| 0x0063AD50 | FUN_0063AD50 | src/planmgr.cpp | single-use helper `Connect_Node_Target` (evidence: none) | FORCING 80.2% (741/756) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Waypoint_Fill_Color` (evidence: none) | FORCING 39.0% (2319/2085) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Active_Waypoint_Frame` (evidence: none) | FORCING 47.9% (2220/2085) |
 | 0x00639F60, 0x00639FB0 | FUN_00639F60, FUN_00639FB0 | src/planmgr.cpp | helper `Slot_Valid` used by two functions (evidence: moderate, the m85 RA2 tree's Planning_Valid_House in the same two) | FORCING (FUN_00637270 by declaration weight) |
@@ -66,4 +65,4 @@ Verdicts:
 | 0x0051B350 | InfantryClass::Tunnel_AI | src/infantry.cpp | wrapper used several times in one function `_Tube_Divisor` (evidence: none) | FORCING 83.9% (1923/1881) |
 | 0x00656CB0, 0x00656DF0 | RadarClass::Radar_Activate, RadarClass::Toggle_Radar | src/radar.cpp | `RadarAnimFrame = RadarAnimFrame;` in Set_Radar_State | SIDE-EFFECT, 41.3% / 38.7% |
 
-FORCING 48, SIDE-EFFECT 2.
+FORCING 47, SIDE-EFFECT 2.
