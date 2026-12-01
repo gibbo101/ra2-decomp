@@ -98,8 +98,9 @@ out of history.
   region seeding (Create_Region_From_Cell's side cells), the lobby join's narrow-text
   helper, Allocate_Surfaces' memory-flag helper, the opening of the isometric tile
   drawer (Draw_Tile's lock point and y-clip test), the owner-draw control position
-  adjustment (0x0060B950) and the random map's region lookup and water growth, which let
-  dk8827's region splitter match, ported from their matching decompilation
+  adjustment (0x0060B950), the random map's region lookup and water growth, which let
+  dk8827's region splitter match, and the tactical overlay pass's named steps, ported from
+  their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
   GPL-3.0-or-later).
 - [r-melvin](https://github.com/r-melvin): wrote `tools/exelink/`, the whole-executable
