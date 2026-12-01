@@ -20,6 +20,7 @@ FirewallHelperClass::FirewallHelperClass(void)
 FirewallHelperClass FirewallHelper;
 
 #include "conquer.h"
+#include "dbgprint.h"
 #include "globals.h"
 #include "stimer.h"
 #include "timer.h"

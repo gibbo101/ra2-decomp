@@ -36,7 +36,7 @@ sizes and offsets are decimal integers.
 | `commit` | the commit HEAD names. The working tree may hold uncommitted changes, so `sources` pins each source file too |
 | `exe` | `file`, `version`, `md5`, `sha256`, `size` of the executable the bytes were read from |
 | `compiler` | `"Visual C++ 6.0 SP3 (C2.DLL 12.00.8447)"` |
-| `flags` | the compiler options, in order: `/O2 /Ob2 /Gr /GR /MT /DWIN32` (every compile also has `/c`) |
+| `flags` | the compiler options, in order: `/O2 /Ob2 /Gr /GR /MT /DWIN32 /DNDEBUG` (every compile also has `/c`) |
 | `inputs` | SHA-256 of what decides the result besides the sources: `include_tree_sha256` (below), each of `data/functions.csv`, `progress.csv`, `names.csv`, `symbols.csv`, `library.csv`, `exe_patches.csv`, and the commits of `reference/tibsun` (headers the build falls back on) and `reference/YRpp` (from which the local `data/symbols.csv` is built) |
 | `sources` | `{path: sha256}` of every source file a listed function comes from, sorted by path |
 | `functions` | one object per function, by address |

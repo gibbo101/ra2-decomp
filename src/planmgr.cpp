@@ -36,6 +36,7 @@ void __fastcall Planning_Draw_Filled_Node(PlanningNodeClass * node);
 static inline PlanningNodeClass * Hover_Node_At(Point2D point);
 PlanningNodeClass * __fastcall FUN_0063AD40(void);
 void __fastcall FUN_0063AD30(PlanningNodeClass * node);
+void __fastcall FUN_0063AD50(void);
 
 extern double __cdecl FUN_004CAC40(double);
 extern Rect __fastcall Get_Title_Screen_Area(void);
@@ -1472,6 +1473,7 @@ extern int DAT_00AC4C3C;
 extern bool DAT_00AC4C08;
 void __fastcall FUN_006DA740(Tactical * tactical);
 extern int DAT_00AC4C90;
+extern int DAT_00A8ECC8;
 
 static inline void Reset_Planning_Command_Flags(void)
 {
@@ -2443,8 +2445,6 @@ bool __fastcall FUN_0063A5A0(Point2D xy)
 	return selected || hit;
 }
 
-extern int DAT_00A8ECC8;
-
 // FUNCTION: GAMEMD 0x0063AAC0
 void __stdcall FUN_0063AAC0(Point2D xy)
 {
@@ -2514,8 +2514,6 @@ PlanningNodeClass * __fastcall FUN_0063AD40(void)
 {
 	return DAT_00AC4C38;
 }
-
-void __fastcall FUN_0063AD50(void);
 
 static inline PlanningNodeClass * Hover_Node_At(Point2D point)
 {

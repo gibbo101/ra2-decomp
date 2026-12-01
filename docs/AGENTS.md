@@ -95,7 +95,7 @@ Every compile counts as a check, including those your own scripts run.
 
 ## Rules
 
-- The flags are fixed (`/O2 /Ob2 /Gr /GR /MT /DWIN32`). No inline assembly, `__emit`,
+- The flags are fixed (`/O2 /Ob2 /Gr /GR /MT /DWIN32 /DNDEBUG`). No inline assembly, `__emit`,
   `#pragma optimize` or `auto_inline`, hard-coded addresses or `volatile` tricks, except
   Westwood's own inline asm, copied unchanged from the TibSun archive (header or .cpp),
   or from another EA Westwood source release when VC6 cannot emit those instructions from
@@ -556,7 +556,7 @@ Each entry: what the diff showed, then the source change that fixed it.
   one node more than a direct member; members of an anonymous union or a nameless struct
   cost the same as direct ones. When the exe inlines a callee that ours keeps out of line by
   a few nodes, check the struct against YRpp's flat layout before respelling code (WinData,
-  0x0060F4B0). An NDEBUG `assert` costs one node, `!= NULL` one.
+  0x0060F4B0). An `assert`, compiled out, still costs one node; `!= NULL` costs one.
 - The reverse, when inlined tails merge into the wrong arm's copy: end each arm with its
   own `return;`, which moves the shared copy to the last arm (ZBuffer::Pan).
 - Every later inline site divides an earlier call's nested budget equally, whatever its size:
@@ -642,8 +642,8 @@ Each entry: what the diff showed, then the source change that fixed it.
   only: check.py masks the field and counts `__except_list` as unverified, so it can match.
 - Code ported from TibSun brings Westwood's `/* ** */` comments and commented-out code:
   cut them to the comment rules (two `//` lines of behaviour) before landing.
-- `#define NDEBUG` before the includes is how a file whose original has its asserts
-  compiled out is built (ownrdraw.cpp, wonline.cpp).
+- Every file builds with NDEBUG, as the original did: the exe holds no assert, and a header
+  inline's assert compiles to nothing. A source file never defines NDEBUG itself (C4005).
 - A heap-sensitive match flips with the weighted count of declarations before the
   function, not their names: 1 per variable, typedef, forward declaration or data member
   (named or unnamed), 2 per `enum`, 1 plus its parameter count per function declaration

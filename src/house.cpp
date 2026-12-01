@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #define INCLUDE_COM
-#define NDEBUG
 #include "always.h"
 #include "rect.h"
 #include "velocity.h"

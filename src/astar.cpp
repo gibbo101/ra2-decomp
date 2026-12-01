@@ -88,6 +88,11 @@ Cell Follow_Path(Cell const & cell, int count, FacingType const * path)
 	}
 }
 
+static Cell Follow_Path2(Cell const & cell, int count, FacingType const * path)
+{
+	return(Follow_Path(cell, count, path));
+}
+
 
 // FUNCTION: GAMEMD 0x00429830
 double AStarClass::Get_Movement_Cost(CellClass **from, CellClass **to, bool bridge, MoveType move, FootClass * foot)
@@ -902,11 +907,6 @@ void AStarClass::Cut_Corners(PathStruct * path, FootClass * foot)
 	if (found_corner) {
 		Try_Diagonal_Shortcut(foot, &moves[leg1_start], &heights[leg1_start], leg1_len, leg2_len, start_cell);
 	}
-}
-
-static Cell Follow_Path2(Cell const & cell, int count, FacingType const * path)
-{
-	return(Follow_Path(cell, count, path));
 }
 
 // FUNCTION: GAMEMD 0x0042B420
