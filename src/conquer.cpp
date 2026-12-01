@@ -77,7 +77,7 @@
 void __fastcall SetNavCycleMode(int mode);
 extern BeaconManagerClass BeaconManager;
 
-void __fastcall FUN_00406F70(void);
+void __fastcall Audio_Update(void);
 struct CallBackObject { virtual void V0(); virtual void V1(); virtual void V2(); };
 extern CallBackObject ** DAT_00B45B5C;
 extern int DAT_00B45B68;
@@ -118,7 +118,7 @@ void Conquer_Nop(void)
 }
 
 namespace Game { extern int ObserverMode; }
-void __fastcall FUN_0065F520(ScenarioClass * scen);
+void __fastcall Restate_Mission(ScenarioClass * scen);
 namespace Unsorted { extern int ScenarioInit; extern bool ScenarioStarted; extern bool TacticalActive; }
 namespace FPSCounter { extern unsigned TotalTimeElapsed; extern unsigned TotalFramesElapsed; }
 extern bool UserInputLocked;
@@ -127,7 +127,7 @@ extern int TeamNumber;
 extern unsigned char DAT_00A8F900;
 extern int DAT_00B0BDB8;
 extern bool ConnectionLost;
-bool __fastcall FUN_0055CFD0(void);
+bool __fastcall Main_Loop_End(void);
 void __fastcall FUN_0072DFB0(void);
 void Print_MP_Stats(void);
 
@@ -159,7 +159,7 @@ void Ingame_Menu_Dialog(void)
 		while (SpecialDialog != SDLG_NONE) {
 			switch (SpecialDialog) {
 				case 9:
-					FUN_0065F520(Scen);
+					Restate_Mission(Scen);
 					if (SpecialDialog == 9) {
 						SpecialDialog = SDLG_NONE;
 					}
@@ -322,12 +322,12 @@ ret_addr:
 
 		for (;;) {
 			if (Main_Loop()) {
-				if (FUN_0055CFD0()) {
+				if (Main_Loop_End()) {
 					break;
 				}
 			}
 			Ingame_Menu_Dialog();
-			if (FUN_0055CFD0()) {
+			if (Main_Loop_End()) {
 				break;
 			}
 		}
@@ -400,7 +400,7 @@ void Serial_Call_Back(void)
 // FUNCTION: GAMEMD 0x0048D080
 void Call_Back(void)
 {
-	FUN_00406F70();
+	Audio_Update();
 	if (DAT_00B45B68 > 0 && DAT_00B45B5C[0] != NULL) {
 		DAT_00B45B5C[0]->V2();
 	}

@@ -51,7 +51,7 @@
 // SYNTHETIC: GAMEMD 0x006ACB20 SYMBOL
 // _$E103
 
-extern HWND DAT_00B0B59C;
+extern HWND SkirmishDialog;
 
 int __fastcall FUN_004E3320(int index);
 int __fastcall FUN_004E37D0(int index);
@@ -105,9 +105,9 @@ wchar_t const * __fastcall AI_Difficulty_Name(int level)
 }
 
 // FUNCTION: GAMEMD 0x006ACCA0
-bool __fastcall FUN_006ACCA0(int first)
+bool __fastcall Skirmish_Has_Computer_After(int first)
 {
-	HWND dialog = DAT_00B0B59C;
+	HWND dialog = SkirmishDialog;
 	int i = first;
 	if (i < 8) {
 		do {
@@ -645,7 +645,7 @@ bool Skirmish_Mode_Dialog(void)
 
 	HWND dialog = UI::BeginDialog(0x102, Skirmish_Dialog_Proc, 0);
 	if (dialog) {
-		DAT_00B0B59C = dialog;
+		SkirmishDialog = dialog;
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
 		UI::FocusOnWindow(dialog);
 		while (result != 0x617 && result != 0x5c0) {
@@ -655,7 +655,7 @@ bool Skirmish_Mode_Dialog(void)
 			Title_Screen_Restore(false);
 		}
 		UI::EndDialog(dialog);
-		DAT_00B0B59C = NULL;
+		SkirmishDialog = NULL;
 	}
 
 	if (MultiplayerMapPreview != NULL) {

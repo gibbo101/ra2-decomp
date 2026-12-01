@@ -3092,7 +3092,7 @@ extern Rect *DAT_00B0FC18;
 extern Rect *DAT_00B0FC1C;
 extern Rect *DAT_00B0FC20;
 Point2D __fastcall FUN_0072A9C0(Rect const *rect);
-void FUN_00406F70(void);
+void Audio_Update(void);
 int FUN_0060A230(HWND window);
 int FUN_0060A300(HWND window);
 extern Rect *DAT_00B0FC28;
@@ -3296,7 +3296,7 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		}
 		AlternateSurface->Unlock();
 		VisibleSurface->Unlock();
-		FUN_00406F70();
+		Audio_Update();
 		Sleep(30);
 	}
 	delete [] order;
@@ -3325,7 +3325,7 @@ void FUN_00607FD0(HWND dialog)
 	}
 }
 
-bool __fastcall FUN_0055CBF0(void);
+bool __fastcall Main_Loop_Flag(void);
 void __fastcall FUN_005D4D50(void);
 bool __fastcall FUN_00602490(HWND parent, HWND child);
 namespace OwnerDraw {
@@ -3364,7 +3364,7 @@ bool FUN_00608070(HWND dialog)
 		FUN_005D4D50();
 		if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 			Call_Back();
-		} else if (!FUN_0055CBF0() && Main_Loop()) {
+		} else if (!Main_Loop_Flag() && Main_Loop()) {
 			break;
 		}
 		int done = data->HasFadeAnimation == 0;
@@ -5114,7 +5114,7 @@ int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus)
 			FUN_005D4D50();
 			if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 				Call_Back();
-			} else if (!FUN_0055CBF0() && Main_Loop()) {
+			} else if (!Main_Loop_Flag() && Main_Loop()) {
 				break;
 			}
 		}
@@ -9550,10 +9550,10 @@ struct DialogStackEntry {
 	HWND handle;
 	int id;
 };
-extern DialogStackEntry DAT_00B72D28[];
-extern int DAT_00B72F50;
-extern HWND DAT_00B72F44;
-extern int DAT_00B72F48;
+extern DialogStackEntry DialogStack[];
+extern int DialogStackCount;
+extern HWND CurrentDialog;
+extern int CurrentDialogResource;
 void __fastcall Add_Modeless_Dialog(HWND dialog);
 
 // FUNCTION: GAMEMD 0x00622650
@@ -9565,10 +9565,10 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 		return NULL;
 	}
 
-	int index = DAT_00B72F50;
-	DAT_00B72D28[index].handle = NULL;
-	DAT_00B72D28[index].id = 0;
-	DAT_00B72F50++;
+	int index = DialogStackCount;
+	DialogStack[index].handle = NULL;
+	DialogStack[index].id = 0;
+	DialogStackCount++;
 
 	struct {
 		unsigned short id;
@@ -9579,17 +9579,17 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 
 	HWND dialog = CreateDialogIndirectParam(ProgramInstance, templ, MainWindow, proc, (LPARAM)&init);
 	if (dialog == NULL) {
-		DAT_00B72F50--;
+		DialogStackCount--;
 		return NULL;
 	}
 
-	DAT_00B72D28[index].handle = dialog;
-	DAT_00B72D28[index].id = id;
+	DialogStack[index].handle = dialog;
+	DialogStack[index].id = id;
 
 	Add_Modeless_Dialog(dialog);
 
-	DAT_00B72F44 = dialog;
-	DAT_00B72F48 = id;
+	CurrentDialog = dialog;
+	CurrentDialogResource = id;
 	return dialog;
 }
 
@@ -9600,24 +9600,24 @@ void __fastcall UI::EndDialog(HWND window)
 	FUN_00608070(window);
 	DestroyWindow(window);
 
-	for (int index = 0; index < DAT_00B72F50; index++) {
-		if (DAT_00B72D28[index].handle == window) {
-			memmove(&DAT_00B72D28[index], &DAT_00B72D28[index + 1], sizeof(DialogStackEntry) * (DAT_00B72F50 - (index + 1)));
+	for (int index = 0; index < DialogStackCount; index++) {
+		if (DialogStack[index].handle == window) {
+			memmove(&DialogStack[index], &DialogStack[index + 1], sizeof(DialogStackEntry) * (DialogStackCount - (index + 1)));
 
-			DAT_00B72D28[DAT_00B72F50 - 1].handle = NULL;
-			DAT_00B72D28[DAT_00B72F50 - 1].id = 0;
+			DialogStack[DialogStackCount - 1].handle = NULL;
+			DialogStack[DialogStackCount - 1].id = 0;
 
-			--DAT_00B72F50;
+			--DialogStackCount;
 
-			if (DAT_00B72F50 > 0) {
-				DAT_00B72F44 = DAT_00B72D28[DAT_00B72F50 - 1].handle;
-				DAT_00B72F48 = DAT_00B72D28[DAT_00B72F50 - 1].id;
+			if (DialogStackCount > 0) {
+				CurrentDialog = DialogStack[DialogStackCount - 1].handle;
+				CurrentDialogResource = DialogStack[DialogStackCount - 1].id;
 
-				SetForegroundWindow(DAT_00B72F44);
-				SetFocus(DAT_00B72F44);
+				SetForegroundWindow(CurrentDialog);
+				SetFocus(CurrentDialog);
 			} else {
-				DAT_00B72F44 = NULL;
-				DAT_00B72F48 = 0;
+				CurrentDialog = NULL;
+				CurrentDialogResource = 0;
 
 				SetForegroundWindow(MainWindow);
 				SetFocus(MainWindow);
@@ -9775,7 +9775,7 @@ bool UI::Updated(void)
 		Call_Back();
 		return false;
 	}
-	if (!FUN_0055CBF0() && Main_Loop()) {
+	if (!Main_Loop_Flag() && Main_Loop()) {
 		return true;
 	}
 	return false;
@@ -10066,7 +10066,7 @@ void __fastcall FUN_00623880(
 		}
 	}
 	while (*scroll < length) {
-		if (font->FUN_00433F50(&buffer[*scroll],
+		if (font->Chars_In_Width(&buffer[*scroll],
 							  rect->Width - 5, 0, 0) >= cursor - *scroll) {
 			break;
 		}
@@ -10089,7 +10089,7 @@ void __fastcall FUN_00623880(
 	text = &buffer[*scroll];
 	if (frame) {
 		Rect area(rect->X - 1, rect->Y - 1,
-				  font->FUN_00433ED0(text, 0) + 5, rect->Height + 2);
+				  font->String_Pixel_Width(text, 0) + 5, rect->Height + 2);
 		surface->Fill_Rect(area, 0);
 	}
 	if (lead) {
@@ -10176,7 +10176,7 @@ int __fastcall FUN_00623CD0(wchar_t const * text)
 		while (result < 0) {
 			FUN_005D4D50();
 			if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && !Session.NetOpen && !Session.Suspended) {
-				if (!FUN_0055CBF0() && Main_Loop()) {
+				if (!Main_Loop_Flag() && Main_Loop()) {
 					break;
 				}
 			}
@@ -10375,7 +10375,7 @@ int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogC
 		FUN_005D4D50();
 		if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 			Call_Back();
-		} else if (!FUN_0055CBF0() && Main_Loop()) {
+		} else if (!Main_Loop_Flag() && Main_Loop()) {
 			break;
 		}
 		Title_Screen_Restore(false);
@@ -10797,12 +10797,12 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			}
 			int max_width = client.right - 20;
 			int length = wcslen(text);
-			int text_width = font->FUN_00433ED0(text, 0);
+			int text_width = font->String_Pixel_Width(text, 0);
 			while (length && text_width > max_width) {
 				length--;
 				text[length] = 0;
 				wcscat(text, L"...");
-				text_width = font->FUN_00433ED0(text, 0);
+				text_width = font->String_Pixel_Width(text, 0);
 			}
 			OwnerDraw::DrawWideText(AlternateSurface, text, (LTRBStruct *)&text_rect, font, text_color, 4, 12, 0, 0, 0);
 		}

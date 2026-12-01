@@ -251,7 +251,7 @@ bool BitFont::SetFlag40(bool flag)
 }
 
 // FUNCTION: GAMEMD 0x00433ED0
-int BitFont::FUN_00433ED0(wchar_t const * text, int maxwidth)
+int BitFont::String_Pixel_Width(wchar_t const * text, int maxwidth)
 {
 	GetTextDimension(text, &maxwidth, 0, maxwidth);
 	return maxwidth;
@@ -403,7 +403,7 @@ struct Drawing {
 extern RGBClass const DAT_00A80220;
 
 // FUNCTION: GAMEMD 0x00434500
-int BitFont::FUN_00434500(wchar_t const * text, int x, int y, int w, int h)
+int BitFont::Draw_String(wchar_t const * text, int x, int y, int w, int h)
 {
 	int count = 0;
 	unsigned short ch = *text++;
@@ -459,7 +459,7 @@ unsigned char * BitFont::GetCharacterBitmap(wchar_t ch)
 }
 
 // FUNCTION: GAMEMD 0x00433F50
-int BitFont::FUN_00433F50(wchar_t const * text, int maxwidth, int maxchars, int wrap)
+int BitFont::Chars_In_Width(wchar_t const * text, int maxwidth, int maxchars, int wrap)
 {
 	int width = 0;
 	int count = 0;
@@ -606,7 +606,7 @@ void BitFont::UnLock(Surface * surface)
 }
 
 // FUNCTION: GAMEMD 0x004349B0
-int BitFont::FUN_004349B0(wchar_t ch)
+int BitFont::Char_Pixel_Width(wchar_t ch)
 {
 	InternalData * data = InternalPTR;
 	if (data) {

@@ -382,8 +382,8 @@ extern int DAT_00B04874;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall FUN_0072DDB0(void);
-void FUN_005BC400(void);
-void FUN_005BC3C0(void);
+void Mono_Window_Hide(void);
+void Mono_Window_Show(void);
 extern int DAT_00AFA338[8];
 extern int DAT_00AFA42C[8];
 extern int DAT_00AC50FC[64];
@@ -553,11 +553,11 @@ static void Generate_Process_Time_Event(ConnManClass *net)
 	net->Set_Timing(resp_time + 10, -1, MAX(120, (resp_time * 8) + 15), false);
 
 	if (DAT_00B04874) {
-		FUN_005BC3C0();
+		Mono_Window_Show();
 		DebugPage * page = FUN_005BC450(4);
 		page->Set_Cursor(0, 23);
 		FUN_005BD1F0(page, "Processing Ticks:%03d Frames:%03d\n", Session.ProcessTicks, Session.ProcessFrames);
-		FUN_005BC400();
+		Mono_Window_Hide();
 	}
 
 	avgticks = Session.ProcessTicks / Session.ProcessFrames;
@@ -581,7 +581,7 @@ static int Process_Send_Period(ConnManClass *net)
 	if (Frame != (int)(((Frame + (Session.FrameSendRate - 1)) / Session.FrameSendRate) * Session.FrameSendRate)) {
 		net->Service();
 		if (DAT_00B04874) {
-			FUN_005BC400();
+			Mono_Window_Hide();
 		}
 		return(0);
 	}
@@ -720,7 +720,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 	if (Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
 		if (!Process_Send_Period(net)) {
 			if (DAT_00B04874) {
-				FUN_005BC400();
+				Mono_Window_Hide();
 			}
 			return;
 		}
@@ -734,7 +734,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 	if (Frame == 0) {
 		if (DAT_00B04874) {
-			FUN_005BC400();
+			Mono_Window_Hide();
 		}
 		return;
 	}
@@ -793,7 +793,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 	Clean_DoList(net);
 
 	if (DAT_00B04874) {
-		FUN_005BC400();
+		Mono_Window_Hide();
 	}
 }
 
@@ -2053,7 +2053,7 @@ void Add_CRC(unsigned int *crc, unsigned int val)
 
 namespace FPSCounter { extern unsigned TotalFramesElapsed; extern unsigned TotalTimeElapsed; }
 extern WinsockInterfaceClass * PacketTransport;
-const char * FUN_004E62B0(void);
+const char * Get_CPU_Type_Name(void);
 
 // FUNCTION: GAMEMD 0x0064DEA0
 void __fastcall Print_CRCs(EventClass *ev)
@@ -2093,7 +2093,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, 0, 0);
-	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", FUN_004E62B0(), mmx ? "Yes" : "No", "Not available");
+	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
 
 	fprintf(fp, "Frames: %d\n", Frame);
 	fprintf(fp, "Average FPS: %d\n", FPSCounter::TotalTimeElapsed != 0 ? FPSCounter::TotalFramesElapsed / FPSCounter::TotalTimeElapsed : 0);
@@ -3221,7 +3221,7 @@ void __fastcall FUN_006516F0(int slot, EventClass *ev)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, 0, 0);
-	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", FUN_004E62B0(), mmx ? "Yes" : "No", "Not available");
+	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
 
 	fprintf(fp, "Frames: %d\n", Frame);
 	fprintf(fp, "Average FPS: %d\n", FPSCounter::TotalTimeElapsed != 0 ? FPSCounter::TotalFramesElapsed / FPSCounter::TotalTimeElapsed : 0);
@@ -3442,7 +3442,7 @@ void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index)
 	Session.PlayerLatency[index] = behind;
 }
 
-void FUN_005BC400(void);
+void Mono_Window_Hide(void);
 
 // FUNCTION: GAMEMD 0x006521C0
 bool __fastcall FUN_006521C0(EventClass event)
@@ -3463,7 +3463,7 @@ static inline void Stop_Game(bool is_cancelled)
 	Session.EmergencySave = 0;
 	GameActive = false;
 	if (DAT_00B04874) {
-		FUN_005BC400();
+		Mono_Window_Hide();
 	}
 	if (Session.Type == GAME_INTERNET) {
 		ConnectionLost = true;
@@ -3501,7 +3501,7 @@ void __fastcall FUN_00652230(EventClass *event)
 #include "ownertalk.h"
 
 // FUNCTION: GAMEMD 0x006523A0
-void FUN_006523A0(void)
+void Send_Port_Unreachable(void)
 {
 	DebugString("Sending NET_PORT_UNREACHABLE packets\n");
 	if (Session.Type == GAME_INTERNET) {
@@ -4361,10 +4361,10 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					FUN_00543090(&Ipx);
 				}
 				if (!DAT_00B04878) {
-					FUN_006523A0();
+					Send_Port_Unreachable();
 					return RC_CANCEL;
 				}
-				FUN_006523A0();
+				Send_Port_Unreachable();
 				return (RetcodeType)9;
 			}
 			reconnect_dlg = 1;
@@ -4375,7 +4375,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				if (reconnect_dlg) {
 					Close_Reconnect_Dialog();
 				}
-				FUN_006523A0();
+				Send_Port_Unreachable();
 				if (Session.Type == GAME_INTERNET) {
 					FUN_00543090(&Ipx);
 				}
@@ -4428,7 +4428,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 						if (Session.Type == GAME_INTERNET) {
 							FUN_00543090(&Ipx);
 						}
-						FUN_006523A0();
+						Send_Port_Unreachable();
 						return RC_NOT_RESPONDING;
 					}
 				} else if (rc != RC_NORMAL) {
@@ -4453,7 +4453,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				if (Session.Type == GAME_INTERNET) {
 					FUN_00543090(&Ipx);
 				}
-				FUN_006523A0();
+				Send_Port_Unreachable();
 				return RC_DOLIST_FULL;
 			}
 			net->Service();

@@ -32,8 +32,8 @@ class OptionsClass {
 		int Get_Scroll_Method(void) const;
 
 		bool Hotkey_Dialog(void);
-		void FUN_005FBF80(char const * name);
-		void FUN_005FC000(HWND list);
+		void Unlock_Movie(char const * name);
+		void Fill_Movie_List(HWND list);
 
 		void Load_Settings(void);
 		void Save_Settings(void);

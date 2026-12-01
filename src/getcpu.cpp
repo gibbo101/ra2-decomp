@@ -79,7 +79,7 @@ int FUN_004E6190(void)
 }
 
 // FUNCTION: GAMEMD 0x004E62B0
-const char * FUN_004E62B0(void)
+const char * Get_CPU_Type_Name(void)
 {
 	static const char * const names[9] = {
 		"486", "Pentium", "Pentium Pro", "Pentium II", "Pentium III",

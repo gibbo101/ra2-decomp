@@ -306,39 +306,39 @@ bool UnitTypeClass::Read_INI(CCINIClass & ini)
 
 		if (*this == "FV") {
 			int index = ini.Get_Int(Name(), "NormalTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "NormalTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "NormalTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "RepairTurretIndex", 1);
-			FUN_00717890(index, ini.Get_Int(Name(), "RepairTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "RepairTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "MachineGunTurretIndex", 2);
-			FUN_00717890(index, ini.Get_Int(Name(), "MachineGunTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "MachineGunTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "FlakTurretIndex", 3);
-			FUN_00717890(index, ini.Get_Int(Name(), "FlakTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "FlakTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "PistolTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "PistolTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "PistolTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "SniperTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "SniperTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "SniperTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "ShockTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "ShockTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "ShockTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "ExplodeTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "ExplodeTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "ExplodeTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "BrainBlastTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "BrainBlastTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "BrainBlastTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "RadCannonTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "RadCannonTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "RadCannonTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "ChronoTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "ChronoTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "ChronoTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "TerroristExplodeTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "TerroristExplodeTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "TerroristExplodeTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "CowTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "CowTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "CowTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "InitiateTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "InitiateTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "InitiateTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "VirusTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "VirusTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "VirusTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "YuriPrimeTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "YuriPrimeTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "YuriPrimeTurretWeapon", -1));
 			index = ini.Get_Int(Name(), "GuardianTurretIndex", 0);
-			FUN_00717890(index, ini.Get_Int(Name(), "GuardianTurretWeapon", -1));
+			Set_Turret_Weapon(index, ini.Get_Int(Name(), "GuardianTurretWeapon", -1));
 		}
 		return(true);
 	}

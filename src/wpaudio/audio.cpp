@@ -75,7 +75,7 @@ void Speak_AI(void);
 void Aux_Stream_Init(void);
 void Theme_Suspend(void);
 void Theme_Resume(void);
-void FUN_00753510(void);
+void Taunt_Resume(void);
 void FUN_007535B0(void);
 void FUN_00753620(void);
 void Process_Mouse_Unthreaded(void);
@@ -96,7 +96,7 @@ AudioAttribs AudioCompData;
 AudioAttribs AudioFadeData;
 AudioAttribs AudioGroupData2;
 AudioAttribs AudioGroupData1;
-AudioAttribs * DAT_0087E73C;
+AudioAttribs * Audio_Global_Levels;
 AudioAttribs * AudioVoiceAttribs;
 AudioAttribs * AudioScoreAttribs;
 AudioAttribs * AudioSoundAttribs;
@@ -112,7 +112,7 @@ int __fastcall FUN_00406B10(int enable)
 {
 	InitAudioTimer();
 	AudioAttribsInit(&AudioMasterData);
-	DAT_0087E73C = &AudioMasterData;
+	Audio_Global_Levels = &AudioMasterData;
 	AudioAttribsInit(&AudioScoreData);
 	AudioScoreAttribs = &AudioScoreData;
 	AudioAttribsInit(&AudioVoiceData);
@@ -145,7 +145,7 @@ int __fastcall FUN_00406B10(int enable)
 		if (!AudioMainDevice || FUN_00403530(AudioMainDevice, 0x10) != 0x10) {
 			enable = 0;
 		} else {
-			DAT_0087E73C = &AudioMainDevice->Attribs;
+			Audio_Global_Levels = &AudioMainDevice->Attribs;
 			if (CCFileClass("AUDIOMD.MIX").Is_Available(0)) {
 				AudioMix = new MixFileClass("AUDIOMD.MIX", &DAT_00886980);
 			} else {
@@ -283,9 +283,9 @@ void FUN_00406F00(void)
 }
 
 // FUNCTION: GAMEMD 0x00406F40
-void FUN_00406F40(void)
+void Audio_Resume_All(void)
 {
-	FUN_00753510();
+	Taunt_Resume();
 	FUN_00753620();
 	Sound_Resume_All();
 	FUN_00405040();
@@ -295,7 +295,7 @@ void FUN_00406F40(void)
 }
 
 // FUNCTION: GAMEMD 0x00406F70
-void FUN_00406F70(void)
+void Audio_Update(void)
 {
 	if (!AudioServiceBusy && AudioMainDevice) {
 		AudioServiceBusy = 1;
@@ -351,7 +351,7 @@ void AudioLevelFull(AudioLevel * level)
 }
 
 // FUNCTION: GAMEMD 0x00407070
-void FUN_00407070(AudioLevel * level)
+void Audio_Level_Fade_To_Zero(AudioLevel * level)
 {
 	AudioLevelAdjust(level, 0);
 }

@@ -282,7 +282,7 @@ static inline void Coop_Format_Time(char * buffer, int time)
 }
 
 // FUNCTION: GAMEMD 0x0049B930
-bool CoopCampaignClass::FUN_0049B930(void)
+bool CoopCampaignClass::Next_Map(void)
 {
 	if (!Field6C) return false;
 	MPlayerScoreType first;
@@ -384,7 +384,7 @@ bool CoopCampaignClass::Get_Scores(DynamicVectorClass<MPlayerScoreType *> * list
 }
 
 // FUNCTION: GAMEMD 0x0049BE40
-bool CoopCampaignClass::FUN_0049BE40(void)
+bool CoopCampaignClass::Clear_Saved_Campaign(void)
 {
 	if (!Name[0] || !Map[0]) {
 		return true;
@@ -706,7 +706,7 @@ bool CoopCampaignClass::FUN_0049D120(void)
 }
 
 // FUNCTION: GAMEMD 0x0049D390
-bool CoopCampaignClass::FUN_0049D390(char * out)
+bool CoopCampaignClass::Saved_Map_Is_Undefined(char * out)
 {
 	if (Name[0] && Map[0]) {
 		char section[100];
@@ -969,7 +969,7 @@ CoopCampSource_0049E4F0::~CoopCampSource_0049E4F0(void)
 }
 
 // FUNCTION: GAMEMD 0x0049E740
-bool CoopCampSource_0049E4F0::FUN_0049E740(DynamicVectorClass<wchar_t *> * list)
+bool CoopCampSource_0049E4F0::Copy_Description_Names(DynamicVectorClass<wchar_t *> * list)
 {
 	if (!Loaded) {
 		FUN_0049DB00();

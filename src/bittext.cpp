@@ -137,7 +137,7 @@ int BitText::Print(BitFont * font, Surface * surface, wchar_t const * text, int 
 	if (font) {
 		font->Lock(surface);
 		font->Set_Tab_Origin(x);
-		result = font->FUN_00434500(text, x, y, w, h);
+		result = font->Draw_String(text, x, y, w, h);
 		font->UnLock(surface);
 	}
 	return result;
@@ -152,18 +152,18 @@ int BitText::PrintBold(BitFont * font, Surface * surface, wchar_t const * text, 
 			font->State_2C = 2;
 			font->Lock(surface);
 			font->Set_Tab_Origin(x);
-			font->FUN_00434500(text, x, y, w, 0);
+			font->Draw_String(text, x, y, w, 0);
 			font->UnLock(surface);
 			int x1 = x + 1;
 			font->Lock(surface);
 			font->Set_Tab_Origin(x1);
-			result = font->FUN_00434500(text, x1, y, w, 0);
+			result = font->Draw_String(text, x1, y, w, 0);
 			font->UnLock(surface);
 			font->State_2C = 1;
 		} else {
 			font->Lock(surface);
 			font->Set_Tab_Origin(x);
-			result = font->FUN_00434500(text, x, y, w, 0);
+			result = font->Draw_String(text, x, y, w, 0);
 			font->UnLock(surface);
 		}
 	}

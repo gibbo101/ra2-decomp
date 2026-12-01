@@ -171,7 +171,7 @@ FootClass::FootClass(HouseClass * house) :
 	IsLetGoByLocomotor(false)
 {
 	Path[0] = FACING_NONE;
-	MoveSoundAudioController.FUN_00405BE0();
+	MoveSoundAudioController.Init();
 	Feet.Add(this);
 	AbstractFlags |= 4;
 	PointerExpiredNotification::NotifyInvalidTeam.Add(this);
@@ -2819,7 +2819,7 @@ HRESULT STDMETHODCALLTYPE FootClass::Load(IStream * stream)
 		Swizzle_Pointer(&PatrolCell);
 		Swizzle_Pointer(&ParasiteEatingMe);
 		Swizzle_Pointer(&ParasiteImUsing);
-		MoveSoundAudioController.FUN_00405BE0();
+		MoveSoundAudioController.Init();
 		IsMoveSoundPlaying = false;
 		MoveSoundDelay = 0;
 		for (index = 0; index < NavQueue.Count(); index++) {

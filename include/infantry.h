@@ -117,7 +117,7 @@ class InfantryClass : public FootClass
 		virtual int Do_MISSION_MOVE(void) override;
 		virtual int Do_MISSION_UNLOAD(void) override;
 		virtual void Rocking_AI(void) override;
-		int FUN_00521320(void);
+		int Update_Deployed_Attack(void);
 		void FUN_00522910(BuildingClass * building);
 		bool FUN_00522CB0(void);
 		void FUN_00522A50(int);

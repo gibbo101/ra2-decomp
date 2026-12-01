@@ -1041,7 +1041,7 @@ void __fastcall AUD_service_attribs(AudioDevice * dev)
 		AudioAttribsUpdate(AudioScoreAttribs);
 		AudioAttribsUpdate(AudioSoundAttribs);
 		AudioAttribsUpdate(AudioVoiceAttribs);
-		AudioAttribsUpdate(DAT_0087E73C);
+		AudioAttribsUpdate(Audio_Global_Levels);
 		AudioAttribsUpdate(AudioFadeAttribs);
 		AudioAttribsUpdate(AudioGroupAttribs1);
 		AudioAttribsUpdate(AudioGroupAttribs2);
@@ -1050,7 +1050,7 @@ void __fastcall AUD_service_attribs(AudioDevice * dev)
 		AudioAttribsUsed(AudioSoundAttribs);
 		AudioAttribsUsed(AudioScoreAttribs);
 		AudioAttribsUsed(AudioVoiceAttribs);
-		AudioAttribsUsed(DAT_0087E73C);
+		AudioAttribsUsed(Audio_Global_Levels);
 		AudioAttribsUsed(AudioFadeAttribs);
 		AudioAttribsUsed(AudioGroupAttribs1);
 		AudioAttribsUsed(AudioGroupAttribs2);

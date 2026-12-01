@@ -706,7 +706,7 @@ void SessionClass::Write_Chat_Settings(void)
 
 extern PKey FastKey;
 extern DynamicVectorClass<MixFileClass *> DAT_00884DC0;
-void __fastcall FUN_006994F0(char const * filename, wchar_t * description, char * digest, char * game_modes, bool * official, int * min_players, int * max_players);
+void __fastcall Read_Map_Header(char const * filename, wchar_t * description, char * digest, char * game_modes, bool * official, int * min_players, int * max_players);
 
 static inline void Add_Missions(DynamicVectorClass<MultiMission *> & scenarios, INIClass & ini, char * name_buffer)
 {
@@ -719,7 +719,7 @@ static inline void Add_Missions(DynamicVectorClass<MultiMission *> & scenarios, 
 }
 
 // FUNCTION: GAMEMD 0x006994F0
-void __fastcall FUN_006994F0(char const *filename, wchar_t *description, char *digest, char *modes, bool *official,
+void __fastcall Read_Map_Header(char const *filename, wchar_t *description, char *digest, char *modes, bool *official,
                              int *min_players, int *max_players)
 {
 	CCFileClass file(filename);
@@ -948,7 +948,7 @@ void SessionClass::Read_Scenario_Descriptions(void)
 			min_players = 2;
 			max_players = 4;
 
-			FUN_006994F0(file_name, description, digest_buffer, game_modes, &official, &min_players, &max_players);
+			Read_Map_Header(file_name, description, digest_buffer, game_modes, &official, &min_players, &max_players);
 			MultiMission * mission = new MultiMission(file_name, description, digest_buffer, official, game_modes, min_players, max_players);
 			Scenarios.Add(mission);
 		}

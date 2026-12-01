@@ -1468,13 +1468,13 @@ bool TechnoTypeClass::HasMultipleTurrets(void) const
 }
 
 // FUNCTION: GAMEMD 0x00717890
-void TechnoTypeClass::FUN_00717890(int index, int weapon)
+void TechnoTypeClass::Set_Turret_Weapon(int index, int weapon)
 {
 	TurretWeapon[weapon] = index;
 }
 
 // FUNCTION: GAMEMD 0x007178B0
-int TechnoTypeClass::FUN_007178B0(int weapon) const
+int TechnoTypeClass::Get_Turret_Weapon(int weapon) const
 {
 	return(TurretWeapon[weapon]);
 }

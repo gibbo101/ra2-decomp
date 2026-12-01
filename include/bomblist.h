@@ -14,7 +14,7 @@ class BombListClass
 {
 	public:
 		BombListClass(void) : UpdateDelay(100) {}
-		~BombListClass(void) {FUN_00439110();}
+		~BombListClass(void) {Clear();}
 
 		void Update(void);
 		void FUN_00438E60(void);
@@ -23,7 +23,7 @@ class BombListClass
 		void RemoveDetector(TechnoClass * detector);
 		void PointerGotInvalid(AbstractClass * target);
 		void Add_Bomb(BombClass * bomb);
-		void FUN_00439110(void);
+		void Clear(void);
 		HRESULT Save(IStream * stream);
 		HRESULT Load(IStream * stream);
 

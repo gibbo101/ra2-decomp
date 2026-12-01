@@ -183,7 +183,7 @@ int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogC
 void FUN_00607FD0(HWND dialog);
 
 // FUNCTION: GAMEMD 0x007AF6C0
-BOOL CALLBACK FUN_007AF6C0(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	if (message == WM_INITDIALOG && lparam != 0) {
 		SetWindowLong(window, DWL_USER, ((LONG *)lparam)[1]);
@@ -268,7 +268,7 @@ int Do_WDT_Faction_Choice_Menu(void)
 {
 	FUN_0052FEC0(NULL, true);
 	WorldDominationTour::FactionSelectDialogControl control;
-	Run_Dialog_Control(0x125, FUN_007AF6C0, &control);
+	Run_Dialog_Control(0x125, Faction_Select_Dialog_Proc, &control);
 	return control.FieldC;
 }
 

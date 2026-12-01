@@ -108,8 +108,8 @@ ObjectClass::ObjectClass(void) :
 	Position(COORD_NONE),
 	LineTrailer(NULL)
 {
-	AmbientSoundController.FUN_00405BE0();
-	CustomSoundController.FUN_00405BE0();
+	AmbientSoundController.Init();
+	CustomSoundController.Init();
 	Objects.Add(this);
 	ObjectPtrTracker.Add(this);
 	AbstractTypePtrTracker.Add(this);
@@ -1112,8 +1112,8 @@ HRESULT STDMETHODCALLTYPE ObjectClass::Load(IStream * stream)
 		Swizzle_Pointer(&AttachedBomb);
 		Swizzle_Pointer((void **)&unknown_18);
 		Swizzle_Pointer(&Parachute);
-		AmbientSoundController.FUN_00405BE0();
-		CustomSoundController.FUN_00405BE0();
+		AmbientSoundController.Init();
+		CustomSoundController.Init();
 		LineTrailer = NULL;
 		result = S_OK;
 	}

@@ -25,7 +25,7 @@ class EBolt
 		~EBolt(void);
 		void ClearOwner(void);
 		Coord GetSourceCoords(void) const;
-		void FUN_004C1F20(Coord start, Coord end, int color);
+		void Draw_Bolt(Coord start, Coord end, int color);
 		void Draw(void);
 
 		static void FUN_004C2830(void);

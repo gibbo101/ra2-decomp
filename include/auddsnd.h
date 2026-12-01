@@ -148,7 +148,7 @@ int __fastcall AudioDeviceService(AudioDevice * dev);
 void __fastcall AudioChannelSetFormat(AudioChannel * chan, AudioFormat * format);
 AudioDevice * __fastcall AudioGetDevice(void);
 
-extern AudioAttribs * DAT_0087E73C;
+extern AudioAttribs * Audio_Global_Levels;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioScoreAttribs;
 extern AudioAttribs * AudioSoundAttribs;

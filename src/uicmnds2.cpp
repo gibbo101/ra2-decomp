@@ -399,7 +399,7 @@ int FUN_00734FD0(void)
 }
 
 // FUNCTION: GAMEMD 0x00734FE0
-int __fastcall FUN_00734FE0(HWND window, wchar_t const * text, wchar_t const * caption, UINT type)
+int __fastcall Wide_Message_Box(HWND window, wchar_t const * text, wchar_t const * caption, UINT type)
 {
 	char text_buffer[0x1400];
 	char caption_buffer[0x800];

@@ -309,10 +309,10 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	Disguise(NULL),
 	DisguisedAsHouse(NULL)
 {
-	TurretRotateSoundController.FUN_00405BE0();
-	GattlingSoundController.FUN_00405BE0();
-	UnusedGattlingSoundController.FUN_00405BE0();
-	QueuedVoiceSoundController.FUN_00405BE0();
+	TurretRotateSoundController.Init();
+	GattlingSoundController.Init();
+	UnusedGattlingSoundController.Init();
+	QueuedVoiceSoundController.Init();
 	QueuedVoiceIndex = -1;
 	PlayingVoiceIndex = -1;
 	Technos.Add(this);
@@ -761,10 +761,10 @@ TechnoClass::TechnoClass(NoInitClass const & x) :
 			break;
 		}
 	}
-	TurretRotateSoundController.FUN_00405BE0();
-	GattlingSoundController.FUN_00405BE0();
-	UnusedGattlingSoundController.FUN_00405BE0();
-	QueuedVoiceSoundController.FUN_00405BE0();
+	TurretRotateSoundController.Init();
+	GattlingSoundController.Init();
+	UnusedGattlingSoundController.Init();
+	QueuedVoiceSoundController.Init();
 	QueuedVoiceIndex = -1;
 	PlayingVoiceIndex = -1;
 	if (!found) {
@@ -3990,7 +3990,7 @@ void TechnoClass::Draw_Target_Laser(void) const
 }
 
 bool FUN_00731BF0(void);
-bool FUN_00637AA0(void);
+bool Planning_Active(void);
 void Planning_Send_Event(EventClass event);
 
 // FUNCTION: GAMEMD 0x006FFBE0
@@ -4001,7 +4001,7 @@ bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * targe
 		order = MISSION_ATTACK_MOVE;
 	}
 
-	if (FUN_00637AA0()) {
+	if (Planning_Active()) {
 		EventClass event(PlayerPtr->HeapID, TargetClass(this), order, target, destination, nearby);
 		Planning_Send_Event(event);
 		return(false);
@@ -4033,14 +4033,14 @@ bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * targe
 	return(true);
 }
 
-void __fastcall FUN_00639FD0(EventClass * event);
+void __fastcall Planning_Refuse_Event(EventClass * event);
 
 // FUNCTION: GAMEMD 0x006FFE00
 bool TechnoClass::ClickedEvent(int event)
 {
 	EventClass ev(PlayerPtr->HeapID, (unsigned char)event, TargetClass(this));
-	if (FUN_00637AA0()) {
-		FUN_00639FD0(&ev);
+	if (Planning_Active()) {
+		Planning_Refuse_Event(&ev);
 		return(false);
 	}
 	OutList.Add(ev);
@@ -8046,16 +8046,16 @@ HRESULT STDMETHODCALLTYPE TechnoClass::Load(IStream * stream)
 		Swizzle_Pointer(&BehindAnim);
 		Swizzle_Pointer(&MindControlRingAnim);
 		Swizzle_Pointer(&DrainAnim);
-		TurretRotateSoundController.FUN_00405BE0();
+		TurretRotateSoundController.Init();
 		IsTurretRotateSoundPlaying = 1;
 		TurretIsRotating = 0;
-		GattlingSoundController.FUN_00405BE0();
+		GattlingSoundController.Init();
 		IsGattlingSoundPlaying = false;
 		unknown_4BC = 0;
-		UnusedGattlingSoundController.FUN_00405BE0();
+		UnusedGattlingSoundController.Init();
 		IsUnusedGattlingSoundPlaying = false;
 		unknown_4D8 = 0;
-		QueuedVoiceSoundController.FUN_00405BE0();
+		QueuedVoiceSoundController.Init();
 		QueuedVoiceIndex = -1;
 		PlayingVoiceIndex = -1;
 		result = S_OK;
@@ -8691,10 +8691,10 @@ void TechnoClass::FUN_0070DC70(int which)
 {
 	if (!Techno_Type_Class()->IsChargeTurret) {
 		if (which >= 0 && which < 18) {
-			CurrentTurretNumber = Techno_Type_Class()->FUN_007178B0(which);
+			CurrentTurretNumber = Techno_Type_Class()->Get_Turret_Weapon(which);
 			CurrentWeaponNumber = which;
 		} else {
-			CurrentTurretNumber = Techno_Type_Class()->FUN_007178B0(0);
+			CurrentTurretNumber = Techno_Type_Class()->Get_Turret_Weapon(0);
 			CurrentWeaponNumber = 0;
 		}
 	}

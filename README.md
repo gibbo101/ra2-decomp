@@ -103,7 +103,7 @@ out of history.
   ellipse drawer (Draw_Ellipse), ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
-  GPL-3.0-or-later).
+  GPL-3.0-or-later), whose names also named 179 functions and 17 globals here.
 - [r-melvin](https://github.com/r-melvin): wrote `tools/exelink/`, the whole-executable
   link, ported from their matching decompilation of Yuri's Revenge
   ([r-melvin/gagarin](https://github.com/r-melvin/gagarin)), and found the duplicate

@@ -752,7 +752,7 @@ void Theme_Resume(void)
 }
 
 // FUNCTION: GAMEMD 0x00753510
-void FUN_00753510(void)
+void Taunt_Resume(void)
 {
 	if (DAT_00B1D4D8) {
 		AudioStreamerResume(DAT_00B1D4D8);

@@ -57,7 +57,7 @@ class BuildingClass : public TechnoClass
 		AnimClass * DamageFireAnims[8];
 		bool RequiresDamageFires;
 
-		void FUN_0043C0D0(void);
+		void Create_Damage_Fires(void);
 		void FUN_0043C2A0(void);
 
 		BuildingTypeClass const * Upgrades[BUILDING_UPGRADE_MAX];
@@ -262,7 +262,7 @@ class BuildingClass : public TechnoClass
 		void FireLaser(Coord coords);
 		bool FUN_00448070(bool demote);
 		void FUN_0044EB60(FactoryClass * factory);
-		void FUN_004503F0(void);
+		void Run_Delayed_Fire(void);
 		void FUN_004504F0(int stage, CoordStruct const & coords);
 		void FUN_00450590(void);
 		void FUN_00457DE0(bool, bool);

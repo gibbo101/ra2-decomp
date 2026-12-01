@@ -24,7 +24,7 @@
 #include <string.h>
 #include <stdio.h>
 
-VocClass * __fastcall FUN_004063B0(char const * name);
+VocClass * __fastcall Audio_Event_Type_Find(char const * name);
 struct SoundNode : SoundLink
 {
 	AudioController Controller;
@@ -45,15 +45,15 @@ struct SoundPool
 
 extern SoundLink DAT_00B1D320;
 extern SoundPool * DAT_00B1D3A4;
-extern int DAT_00B1D3A8;
-extern int DAT_00B1D3AC;
+extern int Audio_Static_Sound_Count;
+extern int Audio_Static_Sound_Maximum;
 
 float __fastcall Volume_At(Coord const & coord, int * panning, VocClass * voc);
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 SoundPool * __fastcall FUN_004074D0(int a, int b);
-int __fastcall FUN_004067D0(char const * name, int * priority);
-int __fastcall FUN_00406820(int * control, char const * name);
-int __fastcall FUN_00406870(int * type, char const * name);
+int __fastcall Audio_Priority_From_Name(char const * name, int * priority);
+int __fastcall Audio_Control_Apply_Keyword(int * control, char const * name);
+int __fastcall Audio_Event_Apply_Keyword(int * type, char const * name);
 void Audio_Stop_Events(void);
 void __fastcall FUN_00406E80(void);
 
@@ -67,8 +67,8 @@ int DAT_008464C4 = 5;
 int DAT_00B1D3B0;
 SoundLink DAT_00B1D320;
 SoundPool * DAT_00B1D3A4;
-int DAT_00B1D3A8;
-int DAT_00B1D3AC;
+int Audio_Static_Sound_Count;
+int Audio_Static_Sound_Maximum;
 extern const float DAT_007EAAE0;
 
 DynamicVectorClass<VocEntry *> VocArray;
@@ -117,7 +117,7 @@ VocEntry::VocEntry(char const * name)
 {
 	Voc = NULL;
 	VocArray.Add(this);
-	Voc = FUN_004063B0(name);
+	Voc = Audio_Event_Type_Find(name);
 }
 
 // FUNCTION: GAMEMD 0x007503F0
@@ -132,14 +132,14 @@ bool VocEntry::Read_INI(INIClass & ini)
 	char buffer[2048];
 
 	ini.Reset();
-	if (Voc == NULL || !ini.Is_Present(Voc->FUN_00405170())) {
+	if (Voc == NULL || !ini.Is_Present(Voc->Audio_Event_Type_Name())) {
 		return false;
 	}
 
 	ini.Get_String(Name(), "Sounds", "", buffer, sizeof(buffer));
 	char * token = strtok(buffer, " \t\n");
 	while (token != NULL) {
-		Voc->FUN_004064A0(token);
+		Voc->Audio_Event_Type_Add_Sample(token);
 		token = strtok(NULL, " \t\n");
 	}
 
@@ -149,9 +149,9 @@ bool VocEntry::Read_INI(INIClass & ini)
 	} else if (volume <= 0.0f) {
 		volume = 0.0f;
 	}
-	Voc->FUN_00406550((int)(volume * 16384.0f));
+	Voc->Audio_Event_Type_Set_Volume((int)(volume * 16384.0f));
 
-	Voc->FUN_00406620(ini.Get_Int(Name(), "VShift", 0));
+	Voc->Audio_Event_Type_Set_Percent(ini.Get_Int(Name(), "VShift", 0));
 
 	float minVolume = ini.Get_Float(Name(), "MinVolume", DAT_008464B8) * DAT_007EAAE0;
 	if (minVolume > 1.0) {
@@ -159,15 +159,15 @@ bool VocEntry::Read_INI(INIClass & ini)
 	} else if (minVolume <= 0.0f) {
 		minVolume = 0.0f;
 	}
-	Voc->FUN_004065F0(minVolume);
+	Voc->Audio_Event_Type_Set_Min_Volume(minVolume);
 
 	ini.Get_String(Name(), "Priority", "NORMAL", buffer, sizeof(buffer));
 	int priority = DAT_008464B0;
-	FUN_004067D0(buffer, &priority);
-	Voc->FUN_00406540(priority);
+	Audio_Priority_From_Name(buffer, &priority);
+	Voc->Audio_Event_Type_Set_Priority(priority);
 
-	Voc->FUN_00406520(ini.Get_Int(Name(), "Attack", 0));
-	Voc->FUN_00406530(ini.Get_Int(Name(), "Decay", 0));
+	Voc->Audio_Event_Type_Set_Intro(ini.Get_Int(Name(), "Attack", 0));
+	Voc->Audio_Event_Type_Set_Outro(ini.Get_Int(Name(), "Decay", 0));
 
 	ini.Get_String(Name(), "Control", "", buffer, sizeof(buffer));
 	token = strtok(buffer, " \t\n");
@@ -175,11 +175,11 @@ bool VocEntry::Read_INI(INIClass & ini)
 	if (token != NULL) {
 		control = 0;
 		while (token != NULL) {
-			FUN_00406820(&control, token);
+			Audio_Control_Apply_Keyword(&control, token);
 			token = strtok(NULL, " \t\n");
 		}
 	}
-	Voc->FUN_00406570(control);
+	Voc->Audio_Event_Type_Set_Flags(control);
 
 	ini.Get_String(Name(), "Type", "", buffer, sizeof(buffer));
 	token = strtok(buffer, " \t\n");
@@ -187,15 +187,15 @@ bool VocEntry::Read_INI(INIClass & ini)
 	if (token != NULL) {
 		type = 0x20;
 		while (token != NULL) {
-			FUN_00406870(&type, token);
+			Audio_Event_Apply_Keyword(&type, token);
 			token = strtok(NULL, " \t\n");
 		}
 	}
-	Voc->FUN_004065C0(type);
+	Voc->Audio_Event_Type_Set_Type(type);
 
-	Voc->FUN_004065D0(ini.Get_Int(Name(), "Limit", DAT_008464C4));
-	Voc->FUN_00406640(ini.Get_Int(Name(), "Loop", 0));
-	Voc->FUN_004065E0(ini.Get_Int(Name(), "Range", DAT_008464C0));
+	Voc->Audio_Event_Type_Set_Limit(ini.Get_Int(Name(), "Limit", DAT_008464C4));
+	Voc->Audio_Event_Type_Set_Loop(ini.Get_Int(Name(), "Loop", 0));
+	Voc->Audio_Event_Type_Set_Range(ini.Get_Int(Name(), "Range", DAT_008464C0));
 
 	ini.Get_String(Name(), "Delay", "", buffer, sizeof(buffer));
 	token = strtok(buffer, " \t\n");
@@ -208,7 +208,7 @@ bool VocEntry::Read_INI(INIClass & ini)
 	if (token != NULL) {
 		maxDelay = atoi(token);
 	}
-	Voc->FUN_00406600(minDelay, maxDelay);
+	Voc->Audio_Event_Type_Set_Delay(minDelay, maxDelay);
 
 	ini.Get_String(Name(), "FShift", "", buffer, sizeof(buffer));
 	token = strtok(buffer, " \t\n");
@@ -221,7 +221,7 @@ bool VocEntry::Read_INI(INIClass & ini)
 	if (token != NULL) {
 		maxShift = atoi(token);
 	}
-	Voc->FUN_00406610(minShift, maxShift);
+	Voc->Audio_Event_Type_Set_FShift(minShift, maxShift);
 
 	return true;
 }
@@ -323,8 +323,8 @@ float __fastcall Volume_At(Coord const & coord, int * panning, VocClass * voc)
 	float halfWidth = TacticalRect.Width * 0.5f;
 	float halfHeight = TacticalRect.Height * 0.5f;
 	float width = halfWidth + halfWidth;
-	float range = (float)(voc->FUN_00405130() * 60);
-	int type = voc->FUN_00405160();
+	float range = (float)(voc->Audio_Event_Type_Range() * 60);
+	int type = voc->Audio_Event_Type_Flags();
 
 	if (type & 0x800) {
 		Cell cell = Cell(coord.X / 256, coord.Y / 256);
@@ -359,8 +359,8 @@ float __fastcall Volume_At(Coord const & coord, int * panning, VocClass * voc)
 	}
 
 	if (type & 0x10) {
-		if (voc->FUN_00405140() > volume) {
-			volume = voc->FUN_00405140();
+		if (voc->Audio_Event_Type_Get_Rate() > volume) {
+			volume = voc->Audio_Event_Type_Get_Rate();
 		}
 	}
 
@@ -388,10 +388,10 @@ AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * cont
 			int panning;
 			float volume = Volume_At(coord, &panning, type);
 			if (volume > 0.0f) {
-				if (event == NULL && type->FUN_00406650() && DAT_008464AC) {
+				if (event == NULL && type->Audio_Event_Type_Loops_Forever() && DAT_008464AC) {
 					event = type->FUN_00405190();
 					if (event != NULL) {
-						event->FUN_004052E0();
+						event->Audio_Event_Set_Flag_8();
 					}
 				}
 				if (event != NULL) {
@@ -424,16 +424,16 @@ void * VocClass::PlayIndexAtPos(int voc, Coord const & coord, int flag)
 		return NULL;
 	}
 
-	node->Controller.FUN_00405BE0();
+	node->Controller.Init();
 	node->FUN_004072D0();
 	node->Retired = 0;
 	node->Position = coord;
 	node->Flag = flag;
 	void * event = PlayAt(voc, node->Position, &node->Controller);
 	DAT_00B1D320.FUN_00407420(node);
-	DAT_00B1D3A8++;
-	if (DAT_00B1D3A8 > DAT_00B1D3AC) {
-		DAT_00B1D3AC = DAT_00B1D3A8;
+	Audio_Static_Sound_Count++;
+	if (Audio_Static_Sound_Count > Audio_Static_Sound_Maximum) {
+		Audio_Static_Sound_Maximum = Audio_Static_Sound_Count;
 	}
 	return event;
 }
@@ -449,10 +449,10 @@ void Sound_Service(void)
 		}
 		if (node->Controller.GetEvent() == NULL) {
 			VocClass * type = node->Controller.GetEventType();
-			if (type == NULL || !type->FUN_00406650()) {
+			if (type == NULL || !type->Audio_Event_Type_Loops_Forever()) {
 				node->FUN_00407450();
 				DAT_00B1D3A4->FUN_00407530(node);
-				DAT_00B1D3A8--;
+				Audio_Static_Sound_Count--;
 			}
 		}
 		node = next;
@@ -480,7 +480,7 @@ void FUN_00750FA0(void)
 		node->Controller.Stop();
 		node->FUN_00407450();
 		DAT_00B1D3A4->FUN_00407530(node);
-		DAT_00B1D3A8--;
+		Audio_Static_Sound_Count--;
 		node = next;
 	}
 }
@@ -493,7 +493,7 @@ void SoundNode::Pause(void)
 	if (event == NULL) {
 		return;
 	}
-	event->FUN_004053E0();
+	event->Audio_Event_Pause();
 }
 
 // FUNCTION: GAMEMD 0x00751010
@@ -505,7 +505,7 @@ void SoundNode::Resume(void)
 		}
 		AudioEvent * event = Controller.GetEvent();
 		if (event != NULL) {
-			event->FUN_00405430();
+			event->Audio_Event_Resume();
 		}
 	}
 }
@@ -518,7 +518,7 @@ void Sound_Pause_All(void)
 		node->Retired++;
 		AudioEvent * event = node->Controller.GetEvent();
 		if (event != NULL) {
-			event->FUN_004053E0();
+			event->Audio_Event_Pause();
 		}
 		node = (SoundNode *)node->FUN_004073E0();
 	}
@@ -542,22 +542,22 @@ void FUN_007510D0(INIClass & ini)
 
 	DAT_00B1D320.FUN_004072C0();
 	DAT_00B1D3A4 = FUN_004074D0(200, 60);
-	DAT_00B1D3A8 = 0;
-	DAT_00B1D3AC = 0;
+	Audio_Static_Sound_Count = 0;
+	Audio_Static_Sound_Maximum = 0;
 
 	if (ini.Is_Present("Defaults")) {
 		DAT_008464B4 = (float)ini.Get_Float("Defaults", "Volume", DAT_008464B4);
 		DAT_008464B8 = (float)ini.Get_Float("Defaults", "MinVolume", DAT_008464B8);
 
 		ini.Get_String("Defaults", "Priority", "NORMAL", buffer, sizeof(buffer));
-		FUN_004067D0(buffer, &DAT_008464B0);
+		Audio_Priority_From_Name(buffer, &DAT_008464B0);
 
 		ini.Get_String("Defaults", "Control", "", buffer, sizeof(buffer));
 		char * token = strtok(buffer, " \t\n");
 		if (token != NULL) {
 			DAT_00B1D3B0 = 0;
 			while (token != NULL) {
-				FUN_00406820(&DAT_00B1D3B0, token);
+				Audio_Control_Apply_Keyword(&DAT_00B1D3B0, token);
 				token = strtok(NULL, " \t\n");
 			}
 		}
@@ -567,7 +567,7 @@ void FUN_007510D0(INIClass & ini)
 		if (token != NULL) {
 			DAT_008464BC = 0x20;
 			while (token != NULL) {
-				FUN_00406870(&DAT_008464BC, token);
+				Audio_Event_Apply_Keyword(&DAT_008464BC, token);
 				token = strtok(NULL, " \t\n");
 			}
 		}
@@ -645,7 +645,7 @@ char const * __fastcall FUN_00751590(int index)
 	}
 	VocClass * voc = VocArray[index]->Voc;
 	if (voc != NULL) {
-		return voc->FUN_00405170();
+		return voc->Audio_Event_Type_Name();
 	}
 	return "Invalid Voc";
 }
@@ -670,11 +670,11 @@ bool __fastcall FUN_007515F0(VocEntry * entry)
 // FUNCTION: GAMEMD 0x00751600
 char const * VocEntry::Name(void)
 {
-	return Voc != NULL ? Voc->FUN_00405170() : "Invalid Voc";
+	return Voc != NULL ? Voc->Audio_Event_Type_Name() : "Invalid Voc";
 }
 
 // FUNCTION: GAMEMD 0x00751620
-HRESULT __fastcall FUN_00751620(IStream * stream)
+HRESULT __fastcall Voc_Static_Save(IStream * stream)
 {
 	int count = DAT_00B1D320.FUN_004073B0();
 	HRESULT result = stream->Write(&count, sizeof(count), NULL);
@@ -688,7 +688,7 @@ HRESULT __fastcall FUN_00751620(IStream * stream)
 			int index = -1;
 			entry.Index = index;
 			if (node->Controller.EventType) {
-				char const * name = node->Controller.EventType->FUN_00405170();
+				char const * name = node->Controller.EventType->Audio_Event_Type_Name();
 				if (name) index = VocClass::FindIndex(name);
 				entry.Index = index;
 			}
@@ -720,7 +720,7 @@ HRESULT __fastcall FUN_00751710(IStream * stream)
 			if (FAILED(result)) break;
 			if (entry.Index != -1 && entry.Index < VocArray.Count() && entry.Index >= 0) {
 				VocEntry * restored = VocArray[entry.Index];
-				if (restored->Voc != NULL && restored->Voc->FUN_00406650()) {
+				if (restored->Voc != NULL && restored->Voc->Audio_Event_Type_Loops_Forever()) {
 					VocClass::PlayIndexAtPos(entry.Index, Coord(entry.Position), 0);
 				}
 			}

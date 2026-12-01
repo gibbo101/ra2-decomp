@@ -97,7 +97,7 @@ void __fastcall UnselectAll(void);
 extern BeaconManagerClass BeaconManager;
 void __fastcall Bandbox_Selection_Callback(ObjectClass * object);
 bool __fastcall FUN_00639040(void);
-bool __fastcall FUN_00639130(void);
+bool __fastcall Planning_Can_Add(void);
 void __fastcall FUN_00731CF0(void);
 bool __fastcall IsTypeSelecting(void);
 void __fastcall FUN_00732600(char const * name);
@@ -1793,7 +1793,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			action != ACTION_SELECT_NODE &&
 			action != ACTION_PLACE_BEACON) {
 			bool valid = FUN_00639040();
-			bool available = FUN_00639130();
+			bool available = Planning_Can_Add();
 			if (!valid || !available) {
 				goto done;
 			}

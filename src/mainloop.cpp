@@ -94,7 +94,7 @@ extern bool DAT_00ABCD58;
 // _$E143
 
 // FUNCTION: GAMEMD 0x0055CBF0
-bool FUN_0055CBF0(void)
+bool Main_Loop_Flag(void)
 {
 	return DAT_00ABCD58;
 }
@@ -195,7 +195,7 @@ void Motion_Capture(void)
 #include "ownertalk.h"
 extern int DAT_00A8EA0C;
 extern void __cdecl FUN_004068E0(char const * format, ...);
-void FUN_006523A0(void);
+void Send_Port_Unreachable(void);
 
 // FUNCTION: GAMEMD 0x0055CF10
 void Disconnect_Gracefully(void)
@@ -213,7 +213,7 @@ void Disconnect_Gracefully(void)
 			}
 		}
 		if (Session.MPGameMode == NULL || !Session.MPGameMode->vt_entry_08()) {
-			FUN_006523A0();
+			Send_Port_Unreachable();
 		}
 	}
 }
@@ -235,7 +235,7 @@ static inline void Report_End_Game_Statistics(void)
 }
 
 // FUNCTION: GAMEMD 0x0055CFD0
-bool __fastcall FUN_0055CFD0(void)
+bool __fastcall Main_Loop_End(void)
 {
 	if ((Frame & 1023) == 0 && !CopyProtection::CheckProtectedData()) {
 		OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::DESTRUCT));
@@ -338,7 +338,7 @@ void Release_Scenario(void);
 int FUN_00407000(void);
 void FUN_0053B560(void);
 void Planning_Free_Nodes(void);
-void FUN_00637270(void);
+void Planning_Update(void);
 void FUN_00725C70(void);
 
 static inline void Do_Record_Playback()
@@ -611,7 +611,7 @@ bool Main_Loop(void)
 		}
 		Sync_Delay();
 		FUN_00725C70();
-		FUN_00637270();
+		Planning_Update();
 		DAT_00ABCD58 = false;
 		return !GameActive;
 	}
@@ -734,14 +734,14 @@ static inline Point2D * Scratch(Point2D const & p) { return (Point2D *)&p; }
 #include "ownertalk.h"
 #include "stringtable.h"
 extern BeaconManagerClass BeaconManager;
-extern wchar_t DAT_00B730EC[];
+extern wchar_t IMEResultString[];
 extern int DAT_00ABCE18;
 extern char DAT_00B77E30[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall FUN_00735120(char const * text);
-int __fastcall FUN_0078A6B0(wchar_t * text);
-int __fastcall FUN_0078A470(wchar_t * text);
-int __fastcall FUN_0078A8F0(wchar_t * text);
+int __fastcall Parse_Page_Command(wchar_t * text);
+int __fastcall Parse_Online_Command(wchar_t * text);
+int __fastcall Reply_To_Last_Pager(wchar_t * text);
 unsigned int Compute_Name_CRC_W(wchar_t * name);
 
 namespace OwnerDraw {
@@ -765,13 +765,13 @@ void Message_Input(KeyNumType &input)
 	wchar_t rest[224];
 	wchar_t txt[224];
 
-	int len = wcslen(DAT_00B730EC);
+	int len = wcslen(IMEResultString);
 	if (len) {
 		KeyNumType key = KN_NONE;
 		for (int k = 0; k < len; k++) {
-			Session.Messages.Input(key, DAT_00B730EC[k]);
+			Session.Messages.Input(key, IMEResultString[k]);
 		}
-		DAT_00B730EC[0] = 0;
+		IMEResultString[0] = 0;
 	}
 
 	if (input == 0) {
@@ -812,7 +812,7 @@ void Message_Input(KeyNumType &input)
 				Session.Messages.EnableOverflow = true;
 			}
 			Map.Flag_To_Redraw();
-			DAT_00B730EC[0] = 0;
+			IMEResultString[0] = 0;
 		}
 	}
 
@@ -872,7 +872,7 @@ void Message_Input(KeyNumType &input)
 					} else if (rc == 4) {
 						wcscpy(message, Session.Messages.Get_Overflow_Buf());
 					}
-					int page = FUN_0078A6B0(message);
+					int page = Parse_Page_Command(message);
 					if (page) {
 						if (page == 1) {
 							int n = 0;
@@ -918,11 +918,11 @@ void Message_Input(KeyNumType &input)
 						Session.Messages.Clear_Overflow_Buf();
 						return;
 					}
-					if (FUN_0078A470(message)) {
+					if (Parse_Online_Command(message)) {
 						Session.Messages.Clear_Overflow_Buf();
 						return;
 					}
-					int reply = FUN_0078A8F0(message);
+					int reply = Reply_To_Last_Pager(message);
 					if (reply) {
 						if (reply == 1) {
 							bool shortform = false;

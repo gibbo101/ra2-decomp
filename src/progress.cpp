@@ -281,7 +281,7 @@ void __fastcall Font_Cell_Size(int * width, int * height)
 		text[i] = *FUN_00735120("W");
 	}
 	text[15] = 0;
-	*width = font->FUN_00433ED0(text, 0);
+	*width = font->String_Pixel_Width(text, 0);
 	*height = font->field_1C;
 }
 
@@ -424,7 +424,7 @@ void ProgressScreenClass::Draw_Label(Point2D pt, wchar_t const * name, ColorSche
 		text[i] = *FUN_00735120("W");
 	}
 	text[15] = 0;
-	int w = font->FUN_00433ED0(text, 0);
+	int w = font->String_Pixel_Width(text, 0);
 	int h = font->field_1C;
 	if (width != -1) {
 		w = width;

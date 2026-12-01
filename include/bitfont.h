@@ -40,10 +40,10 @@ class BitFont
 		bool Load(char const * filename);
 		void Make_Missing_Char(void);
 		bool GetTextDimension(wchar_t const * text, int * width, int * height, int maxwidth);
-		int FUN_00433ED0(wchar_t const * text, int maxwidth);
+		int String_Pixel_Width(wchar_t const * text, int maxwidth);
 		int Bold_String_Pixel_Width(wchar_t const * text, int maxwidth);
-		int FUN_00433F50(wchar_t const * text, int maxwidth, int unknown1, int unknown2);
-		int FUN_004349B0(wchar_t ch);
+		int Chars_In_Width(wchar_t const * text, int maxwidth, int unknown1, int unknown2);
+		int Char_Pixel_Width(wchar_t ch);
 		unsigned short SetColor(unsigned short color);
 		unsigned short SetShadowColor(unsigned short color);
 		bool SetClipMode(bool clipped);
@@ -58,7 +58,7 @@ class BitFont
 		void Widen_Space(void);
 		void Set_Wide_Space(void);
 		void Init(void);
-		int FUN_00434500(wchar_t const * text, int x, int y, int w, int h);
+		int Draw_String(wchar_t const * text, int x, int y, int w, int h);
 		bool Clip_Rect(LTRBStruct * out, LTRBStruct * rect, LTRBStruct * bounds);
 		int Blit(unsigned short ch, int x, int y, int unknown);
 		void SetBounds(LTRBStruct * bounds);

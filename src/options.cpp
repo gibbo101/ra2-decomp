@@ -453,8 +453,8 @@ namespace UI {
 	void __fastcall GetKeyboardKeyString(unsigned short key, wchar_t * buffer);
 }
 
-bool __fastcall FUN_0048BB40(CommandClass const * command, int key);
-bool __fastcall FUN_0048BB60(int key);
+bool __fastcall Command_Allows_Modified_Key(CommandClass const * command, int key);
+bool __fastcall Command_Allows_Key(int key);
 
 // FUNCTION: GAMEMD 0x005FB320
 BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -479,10 +479,10 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				HWND hotkey = GetDlgItem(window, 0x4CD);
 				int key = Hotkey_To_Key(SendMessage(hotkey, 0x402, 0, 0));
 
-				if (!FUN_0048BB40(cmd, key)) {
+				if (!Command_Allows_Modified_Key(cmd, key)) {
 					HWND error = GetDlgItem(window, 0x63D);
 					SendMessage(error, 0x4B2, 0, (LPARAM)StringTable::LoadString("Error:CannotMap", NULL, "D:\\ra2mdpost\\Options.CPP", 0x3EC));
-				} else if (!FUN_0048BB60(key)) {
+				} else if (!Command_Allows_Key(key)) {
 					HWND error = GetDlgItem(window, 0x63D);
 					SendMessage(error, 0x4B2, 0, (LPARAM)StringTable::LoadString("Error:CannotRemap", NULL, "D:\\ra2mdpost\\Options.CPP", 0x3F4));
 					return(TRUE);
@@ -698,7 +698,7 @@ int OptionsClass::Get_Scroll_Method(void) const
 }
 
 // FUNCTION: GAMEMD 0x005FBF80
-void OptionsClass::FUN_005FBF80(char const * name)
+void OptionsClass::Unlock_Movie(char const * name)
 {
 	int index = 0;
 	for (MovieUnlockableInfo * info = MovieUnlockableInfo::Soviet; info->Filename; info++, index++) {
@@ -726,7 +726,7 @@ all_done:
 }
 
 // FUNCTION: GAMEMD 0x005FC000
-void OptionsClass::FUN_005FC000(HWND list)
+void OptionsClass::Fill_Movie_List(HWND list)
 {
 	if (MovieUnlockableInfo::Common[0].Filename && MovieUnlockableInfo::Common[0].Description) {
 		int item = SendMessage(list, 0x4cd, 0, (LPARAM)StringTable::LoadString(MovieUnlockableInfo::Common[0].Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));

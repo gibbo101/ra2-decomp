@@ -72,7 +72,7 @@ void __fastcall Net2EncodeGameopt(char * buffer);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 int __fastcall FUN_0069B720(SessionClass * session);
 void FUN_007A2730(void);
-void FUN_007A2750(void);
+void Show_Joiner_Status(void);
 void FUN_007A27D0(void);
 void FUN_005E2340(void);
 void FUN_005E23A0(void);
@@ -513,7 +513,7 @@ static inline MultiplayerGameMode *Get_Selected_Game_Mode(HWND window)
 }
 
 // FUNCTION: GAMEMD 0x005E2FA0
-void FUN_005E2FA0(void)
+void Refresh_Selected_Mode(void)
 {
 	if (FUN_00775B20() == 0x6b) {
 		HWND dialog = FUN_00775B10();
@@ -711,7 +711,7 @@ void FUN_005E36E0(void)
 {
 	Session.unknown_2878 = true;
 	if (g_pChat != NULL) {
-		FUN_007A2750();
+		Show_Joiner_Status();
 	} else {
 		FUN_005E2340();
 	}
@@ -784,7 +784,7 @@ void __fastcall FUN_005DBE20(char * who, int status);
 
 
 // FUNCTION: GAMEMD 0x005E39C0
-void FUN_005E39C0(char * name, int status)
+void Set_Player_Map_State(char * name, int status)
 {
 	if (name == NULL) {
 		name = Session.Handle;
@@ -856,10 +856,10 @@ extern NodeNameType * DAT_00AC11B4;
 bool FUN_007930A0(void);
 void __fastcall FUN_00793A10(char const * name, unsigned short port);
 void __fastcall FUN_00793930(char const * from, char const * to, int state);
-void __fastcall FUN_007A0EA0(char const * name, int ping);
+void __fastcall Store_User_Ping(char const * name, int ping);
 bool FUN_0077CF40(void);
 int __fastcall FUN_0077ED00(Wstring const & who, int country, int color, int start, int team);
-void __fastcall FUN_00791AA0(HWND window);
+void __fastcall Leave_Channel_With_Message(HWND window);
 int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start, int team);
 int Game_Mode_Total(void);
 void __fastcall FUN_004E4FC0(int count);
@@ -884,7 +884,7 @@ void __fastcall FUN_004E4770(HWND dialog, int id);
 void __fastcall FUN_004E49A0(HWND dialog, int id, int flag);
 NodeNameType * __fastcall FUN_005EDFC0(WideWstring * name);
 NodeNameType * __fastcall FUN_005E8BF0(wchar_t const * name);
-void __fastcall FUN_005E8EA0(wchar_t * list);
+void __fastcall Set_Slot_Names(wchar_t * list);
 void __fastcall FUN_005EBA00(HWND dialog);
 void __fastcall FUN_005EBDD0(HWND dialog, int start, int end, MultiplayerGameMode * mode);
 void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enable);
@@ -893,10 +893,10 @@ void FUN_005EE3A0(void);
 void __fastcall FUN_005EE510(int arg);
 void FUN_00785360(void);
 void FUN_005DAFD0(void);
-WideWstring __fastcall FUN_007B7ED0(Wstring const & text);
+WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 WideWstring __fastcall FUN_007B83E0(Wstring const & text);
 int FUN_005E8D40(void);
-int __fastcall FUN_005E98F0(int kind);
+int __fastcall Slot_Control_Id(int kind);
 bool __fastcall FUN_005E93F0(NodeNameType * slot);
 
 static inline void AI_Slot_String(char * buffer)
@@ -1053,14 +1053,14 @@ bool DecodePubGameopt(char * options, char * name)
 						Session.Slots[DAT_008316A4] = node;
 						int id = FUN_004E37D0(DAT_008316A4);
 						FUN_004E3B00(dialog, id);
-						SendMessage(GetDlgItem(dialog, FUN_005E98F0(DAT_008316A4)), 0x4f1, 0, 1);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(DAT_008316A4)), 0x4f1, 0, 1);
 						int combo = FUN_004E41D0(DAT_008316A4);
 						FUN_004E4770(dialog, combo);
 						FUN_004E49A0(dialog, combo, 8);
 					} else {
 						int id = FUN_004E37D0(DAT_008316A4);
 						FUN_004E3A00(dialog, id);
-						SendMessage(GetDlgItem(dialog, FUN_005E98F0(DAT_008316A4)), 0x4f1, 0, 0);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(DAT_008316A4)), 0x4f1, 0, 0);
 						int combo = FUN_004E41D0(DAT_008316A4);
 						FUN_004E45A0(dialog, combo);
 						FUN_004E49A0(dialog, combo, -2);
@@ -1157,18 +1157,18 @@ bool DecodePubGameopt(char * options, char * name)
 			free(string);
 			return(false);
 		} else if (*token == 'L') {
-			WideWstring list = FUN_007B7ED0(options + 1);
-			FUN_005E8EA0(list.get());
+			WideWstring list = Wstring_To_Wide(options + 1);
+			Set_Slot_Names(list.get());
 			HWND dialog = WS_Find_Dialog(IDD_WOL_GUEST);
 			if (dialog) {
 				int slot = FUN_005E8D40();
 				if (slot == -1) {
-					FUN_00791AA0(dialog);
+					Leave_Channel_With_Message(dialog);
 				} else if (slot != Session.LocalSlot) {
 					int id = FUN_004E37D0(slot);
 					if (Session.Slots[slot]->Slot.SpectatorFlag == -1) {
 						FUN_004E3B00(dialog, id);
-						SendMessage(GetDlgItem(dialog, FUN_005E98F0(slot)), 0x4f1, 0, 1);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), 0x4f1, 0, 1);
 						int combo = FUN_004E41D0(slot);
 						FUN_004E4770(dialog, combo);
 						FUN_004E49A0(dialog, combo, 8);
@@ -1179,7 +1179,7 @@ bool DecodePubGameopt(char * options, char * name)
 						if (Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04()) {
 							FUN_004E3A00(dialog, id);
 						}
-						SendMessage(GetDlgItem(dialog, FUN_005E98F0(slot)), 0x4f1, 0, 0);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), 0x4f1, 0, 0);
 						int combo = FUN_004E41D0(slot);
 						FUN_004E45A0(dialog, combo);
 						FUN_004E49A0(dialog, combo, -2);
@@ -1189,11 +1189,11 @@ bool DecodePubGameopt(char * options, char * name)
 					int me = FUN_005E8D40();
 					Session.LocalSlot = me;
 					for (int i = 0; i < 8; i++) {
-						HWND item = GetDlgItem(dialog, FUN_005E98F0(i));
+						HWND item = GetDlgItem(dialog, Slot_Control_Id(i));
 						EnableWindow(item, FALSE);
 						FUN_005E9E70(dialog, i, false);
 					}
-					HWND item = GetDlgItem(dialog, FUN_005E98F0(me));
+					HWND item = GetDlgItem(dialog, Slot_Control_Id(me));
 					EnableWindow(item, TRUE);
 					FUN_005E9E70(dialog, me, true);
 					FUN_004E3CE0(dialog, Session.LocalSlot);
@@ -1215,13 +1215,13 @@ bool DecodePubGameopt(char * options, char * name)
 			if (WS_Find_Dialog(IDD_WOL_GAMEOPT) || WS_Find_Dialog(IDD_MPLAYER_HOST)) {
 				switch (token[1]) {
 					case '1':
-						FUN_005E39C0(name, 1);
+						Set_Player_Map_State(name, 1);
 						break;
 					case '2':
-						FUN_005E39C0(name, 2);
+						Set_Player_Map_State(name, 2);
 						break;
 					default:
-						FUN_005E39C0(name, 0);
+						Set_Player_Map_State(name, 0);
 						break;
 				}
 			}
@@ -1249,7 +1249,7 @@ bool DecodePubGameopt(char * options, char * name)
 					number[i] = 0;
 					int ping = atol(number);
 					if (*p) p++;
-					FUN_007A0EA0(player, ping);
+					Store_User_Ping(player, ping);
 				}
 			}
 			free(string);
@@ -1704,7 +1704,7 @@ int FUN_005E6470(void)
 }
 
 // FUNCTION: GAMEMD 0x005E64C0
-int FUN_005E64C0(int index)
+int Scenario_Slot_Limit(int index)
 {
 	if (index == -1) {
 		return(8);
@@ -2056,7 +2056,7 @@ wchar_t * __fastcall FUN_00735120(char const * narrow);
 void __fastcall FUN_007757E0(HWND window, int flag);
 bool __fastcall FUN_005DB650(int count, bool full, bool ai);
 bool __fastcall FUN_007A2800(int count, bool full, bool ai);
-bool __fastcall FUN_006ACCA0(int count);
+bool __fastcall Skirmish_Has_Computer_After(int count);
 wchar_t * __fastcall FUN_007B7140(WideWstring * text);
 
 static inline int Find_Map_Index(MultiMission * data)
@@ -2118,7 +2118,7 @@ bool FUN_005E7160(HWND dialog)
 			eject = FUN_007A2800(count, first, second);
 			break;
 		case GAME_SKIRMISH:
-			eject = FUN_006ACCA0(count);
+			eject = Skirmish_Has_Computer_After(count);
 			ai = true;
 			break;
 		default:
@@ -2399,7 +2399,7 @@ bool Set_Scenario_Info_From_Index(int index)
 	strcpy(Session.ScenarioFileName, Session.Scenarios[index]->Get_Filename());
 	strcpy(Scen->ScenarioName, Session.ScenarioFileName);
 	Session.ScenarioIsOfficial = Session.Scenarios[index]->Get_Official();
-	Session.ScenarioMaxPlayers = FUN_005E64C0(index);
+	Session.ScenarioMaxPlayers = Scenario_Slot_Limit(index);
 	Session.ScenarioFileLength = CCFileClass(Session.ScenarioFileName).Size();
 	Session.ScenarioFileLength = CCFileClass(Session.ScenarioFileName).Size();
 	return(true);
@@ -2636,7 +2636,7 @@ bool __fastcall FUN_005E8740(int index)
 }
 
 // FUNCTION: GAMEMD 0x005E8760
-bool FUN_005E8760(void)
+bool Is_Host(void)
 {
 	wchar_t * name = FUN_00735120(Session.Handle);
 	return(wcscmp(name, Session.GameName) == 0);
@@ -2664,7 +2664,7 @@ extern NodeNameType * DAT_00AC11B0;
 extern NodeNameType * DAT_00AC11B4;
 
 // FUNCTION: GAMEMD 0x005E87A0
-void FUN_005E87A0(void)
+void Init_Lobby_Entries(void)
 {
 	if (DAT_00AC117C == NULL) {
 #line 4078 "D:\\ra2mdpost\\netshare.cpp"
@@ -2756,7 +2756,7 @@ void FUN_005E8A20(void)
 }
 
 // FUNCTION: GAMEMD 0x005E8AE0
-void FUN_005E8AE0(void)
+void Fill_Slots(void)
 {
 	int count = FUN_005E6440();
 	int i;
@@ -2769,7 +2769,7 @@ void FUN_005E8AE0(void)
 }
 
 // FUNCTION: GAMEMD 0x005E8B40
-void FUN_005E8B40(void)
+void Clear_Slot_Lists(void)
 {
 	DAT_00AC0AC8[0] = 0;
 	DAT_00AC0AEC[0] = 0;
@@ -2780,7 +2780,7 @@ void FUN_005E8B40(void)
 // FUNCTION: GAMEMD 0x005E8B60
 void FUN_005E8B60(void)
 {
-	FUN_005E8AE0();
+	Fill_Slots();
 	Session.LocalSlot = -1;
 	FUN_0069B540(&Session.Options);
 	DAT_00AC0D44[0] = 0;
@@ -2822,7 +2822,7 @@ NodeNameType * __fastcall FUN_005E8BF0(wchar_t const * name)
 }
 
 // FUNCTION: GAMEMD 0x005E8D00
-int __fastcall FUN_005E8D00(wchar_t const * name)
+int __fastcall Find_Slot_By_Name(wchar_t const * name)
 {
 	for (int i = 0; i < 8; i++) {
 		if (Session.Slots[i] != NULL && wcsicmp(name, Session.Slots[i]->Name) == 0) {
@@ -2838,7 +2838,7 @@ int FUN_005E8D40(void)
 	if (!Session.Players.Count()) {
 		return(-1);
 	}
-	return(FUN_005E8D00(Session.Players[0]->Name));
+	return(Find_Slot_By_Name(Session.Players[0]->Name));
 }
 
 // FUNCTION: GAMEMD 0x005E8D90
@@ -2856,7 +2856,7 @@ void __fastcall FUN_005E8DA0(int slot)
 
 extern wchar_t DAT_008304FC[];
 Wstring __fastcall FUN_005EDEF0(NodeNameType * slot);
-WideWstring __fastcall FUN_007B7ED0(Wstring const & text);
+WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 
 // FUNCTION: GAMEMD 0x005E8DC0
 void __fastcall FUN_005E8DC0(wchar_t * buffer)
@@ -2867,7 +2867,7 @@ void __fastcall FUN_005E8DC0(wchar_t * buffer)
 		WideWstring name;
 		if (slot == NULL || slot == DAT_00AC119C || slot == DAT_00AC11A0 || slot == DAT_00AC11B0 || slot == DAT_00AC11B4 || slot == DAT_00AC11A4 || slot == DAT_00AC11A8 || slot == DAT_00AC11AC) {
 			Wstring raw = FUN_005EDEF0(slot);
-			name = FUN_007B7ED0(raw);
+			name = Wstring_To_Wide(raw);
 		} else {
 			name = slot->Name;
 		}
@@ -2887,7 +2887,7 @@ void __fastcall FUN_004E49A0(HWND dialog, int id, int flag);
 NodeNameType * __fastcall FUN_005EDFC0(WideWstring * name);
 
 // FUNCTION: GAMEMD 0x005E8EA0
-void __fastcall FUN_005E8EA0(wchar_t * list)
+void __fastcall Set_Slot_Names(wchar_t * list)
 {
 	wchar_t text[170];
 	bool observer[8];
@@ -2905,7 +2905,7 @@ void __fastcall FUN_005E8EA0(wchar_t * list)
 		NodeNameType * slot = Session.Slots[i];
 		observer[i] = (slot == obs || (slot != NULL && slot != open && slot != closed && slot != wait && slot->Slot.SpectatorFlag == -1));
 	}
-	FUN_005E8AE0();
+	Fill_Slots();
 
 	i = 0;
 	wchar_t * token = wcstok(text, DAT_008304FC);
@@ -3009,7 +3009,7 @@ void __fastcall FUN_005E8EA0(wchar_t * list)
 }
 
 // FUNCTION: GAMEMD 0x005E9240
-int __fastcall FUN_005E9240(NodeNameType * node)
+int __fastcall Assign_Slot(NodeNameType * node)
 {
 	for (int i = 0; i < 8; i++) {
 		NodeNameType * slot = Session.Slots[i];
@@ -3139,7 +3139,7 @@ int FUN_005E94D0(void)
 }
 
 // FUNCTION: GAMEMD 0x005E9510
-bool FUN_005E9510(void)
+bool Slots_Filled(void)
 {
 	int count = (Session.MaxPlayers < Session.ScenarioMaxPlayers) ? Session.MaxPlayers : Session.ScenarioMaxPlayers;
 	int i;
@@ -3156,7 +3156,7 @@ bool FUN_005E9510(void)
 }
 
 // FUNCTION: GAMEMD 0x005E9560
-bool FUN_005E9560(void)
+bool No_Observer_Slot(void)
 {
 	for (int i = 0; i < 8; i++) {
 		if (Session.Slots[i] == DAT_00AC11B4) {
@@ -3167,7 +3167,7 @@ bool FUN_005E9560(void)
 }
 
 // FUNCTION: GAMEMD 0x005E9580
-bool FUN_005E9580(void)
+bool Seated_Observer(void)
 {
 	int index = DAT_008316A4;
 	NodeNameType * open = DAT_00AC119C;
@@ -3183,13 +3183,13 @@ bool FUN_005E9580(void)
 }
 
 // FUNCTION: GAMEMD 0x005E95E0
-bool FUN_005E95E0(void)
+bool Channel_Full(void)
 {
 	int count = (Session.MaxPlayers < Session.ScenarioMaxPlayers) ? Session.MaxPlayers : Session.ScenarioMaxPlayers;
 
 	int players = Session.Players.Count();
 
-	if (players - FUN_005E9580() > count) {
+	if (players - Seated_Observer() > count) {
 		FUN_004068E0("Channel full - Session.ScenarioMaxPlayers = %d\n", Session.ScenarioMaxPlayers);
 		return(true);
 	}
@@ -3284,7 +3284,7 @@ void FUN_005E9850(void)
 }
 
 // FUNCTION: GAMEMD 0x005E98F0
-int __fastcall FUN_005E98F0(int kind)
+int __fastcall Slot_Control_Id(int kind)
 {
 	if (kind == 0) return(0x411);
 	if (kind == 1) return(0x412);
@@ -3298,7 +3298,7 @@ int __fastcall FUN_005E98F0(int kind)
 }
 
 // FUNCTION: GAMEMD 0x005E9950
-int __fastcall FUN_005E9950(int id)
+int __fastcall Control_Slot(int id)
 {
 	if (id == 0x411) return(0);
 	if (id == 0x412) return(1);
@@ -3312,7 +3312,7 @@ int __fastcall FUN_005E9950(int id)
 }
 
 // FUNCTION: GAMEMD 0x005E99C0
-wchar_t const * __fastcall FUN_005E99C0(NodeNameType * slot)
+wchar_t const * __fastcall Entry_Type_Name(NodeNameType * slot)
 {
 	if (slot == DAT_00AC119C) {
 #line 4948 "D:\\ra2mdpost\\netshare.cpp"
@@ -3376,7 +3376,7 @@ int __fastcall FUN_004E4EC0(int id);
 void __fastcall FUN_004E5700(HWND dialog, int id);
 
 // FUNCTION: GAMEMD 0x005E9B60
-void __fastcall FUN_005E9B60(HWND dialog, int combo)
+void __fastcall Set_Slot_Country(HWND dialog, int combo)
 {
 	int country = FUN_004E4170(dialog, combo, -1);
 	int slot = FUN_004E3830(combo);
@@ -3434,7 +3434,7 @@ void __fastcall FUN_005E9CE0(HWND dialog, int combo)
 	Session.Options.AISlots.Starts[slot] = start;
 }
 
-void __fastcall FUN_005EB060(HWND dialog);
+void __fastcall Refill_Slot_Combos(HWND dialog);
 void FUN_007A0E50(void);
 void __fastcall FUN_005EAB30(char * buffer);
 void __fastcall FUN_005EAC00(char * buffer);
@@ -3538,7 +3538,7 @@ void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enable)
 		EnableWindow(teamItem, enable);
 	}
 
-	int limit = FUN_005E64C0(Session.Options.ScenarioIndex);
+	int limit = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
 	if (!DAT_008316A4 && limit < 7) {
 		limit++;
 	}
@@ -3553,14 +3553,14 @@ void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enable)
 
 static inline int Slot_Ctrl(int i)
 {
-	return(FUN_005E98F0(i));
+	return(Slot_Control_Id(i));
 }
 
 // FUNCTION: GAMEMD 0x005EA0D0
 void __fastcall FUN_005EA0D0(HWND dialog, int arg)
 {
 	for (int i = 0; i < 8; i++) {
-		HWND item = GetDlgItem(dialog, FUN_005E98F0(i));
+		HWND item = GetDlgItem(dialog, Slot_Control_Id(i));
 		EnableWindow(item, 1);
 		FUN_005E9E70(dialog, i, false);
 	}
@@ -3568,14 +3568,14 @@ void __fastcall FUN_005EA0D0(HWND dialog, int arg)
 }
 
 // FUNCTION: GAMEMD 0x005EA180
-void __fastcall FUN_005EA180(HWND dialog, int arg)
+void __fastcall Lock_Slots(HWND dialog, int arg)
 {
 	for (int i = 0; i < 8; i++) {
-		HWND item = GetDlgItem(dialog, FUN_005E98F0(i));
+		HWND item = GetDlgItem(dialog, Slot_Control_Id(i));
 		EnableWindow(item, 0);
 		FUN_005E9E70(dialog, i, false);
 	}
-	HWND last = GetDlgItem(dialog, FUN_005E98F0(arg));
+	HWND last = GetDlgItem(dialog, Slot_Control_Id(arg));
 	EnableWindow(last, 1);
 	FUN_005E9E70(dialog, arg, true);
 }
@@ -3639,7 +3639,7 @@ static inline void Build_Country_String(char * buffer)
 void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 {
 	if (full) {
-		FUN_005EB060(dialog);
+		Refill_Slot_Combos(dialog);
 		Update_Country_Flags(dialog);
 		Update_Country_Combos(dialog);
 		FUN_005EAEE0(dialog);
@@ -3661,7 +3661,7 @@ void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 	wcscpy(DAT_00AC0D44, DAT_00AC0B94);
 	FUN_005E8DC0(DAT_00AC0B94);
 	if (wcscmp(DAT_00AC0D44, DAT_00AC0B94) != 0) {
-		FUN_005EB060(dialog);
+		Refill_Slot_Combos(dialog);
 		if (Session.Type == GAME_INTERNET) {
 			FUN_007A0E50();
 		}
@@ -3877,7 +3877,7 @@ static inline void AddEntry(HWND combo, wchar_t const * text, NodeNameType * con
 }
 
 // FUNCTION: GAMEMD 0x005EB060
-void __fastcall FUN_005EB060(HWND dialog)
+void __fastcall Refill_Slot_Combos(HWND dialog)
 {
 	bool aiAllowed = (Session.MPGameMode == NULL || Session.MPGameMode->vt_entry_40()) && !FUN_0077D940();
 	int limit = FUN_005E6440();
@@ -3889,7 +3889,7 @@ void __fastcall FUN_005EB060(HWND dialog)
 	for (int i = 0; i < 8; i++) {
 		bool capped = false;
 		if (i == DAT_008316A4) {
-			int count = FUN_005E64C0(Session.Options.ScenarioIndex);
+			int count = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
 			if (i > count) {
 				NodeNameType * node = Session.Slots[i];
 				if (node != DAT_00AC119C) {
@@ -3904,7 +3904,7 @@ void __fastcall FUN_005EB060(HWND dialog)
 				}
 			}
 		}
-		int id = FUN_005E98F0(i);
+		int id = Slot_Control_Id(i);
 		HWND combo = GetDlgItem(dialog, id);
 		bool wasHidden = ShowWindow(combo, SW_HIDE) == 0;
 		SendDlgItemMessage(dialog, id, CB_RESETCONTENT, 0, 0);
@@ -3945,7 +3945,7 @@ void __fastcall FUN_005EB060(HWND dialog)
 			if (wcscmp(text, FUN_00735120(Session.Handle)) != 0) {
 				if (i < limit) {
 					if (capped && i == DAT_008316A4) {
-						int count = FUN_005E64C0(Session.Options.ScenarioIndex);
+						int count = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
 						if (i >= count) {
 							goto openDone;
 						}
@@ -3985,7 +3985,7 @@ bool __fastcall FUN_005EB660(HWND dialog)
 	bool changed = false;
 	int limit = FUN_005E6440();
 	for (int i = 0; i < 8; i++) {
-		int id = FUN_005E98F0(i);
+		int id = Slot_Control_Id(i);
 		int selected = SendDlgItemMessage(dialog, id, CB_GETCURSEL, 0, 0);
 		NodeNameType * node = (NodeNameType *)SendDlgItemMessage(dialog, id, CB_GETITEMDATA, selected, 0);
 		if (node && (node == DAT_00AC11A4 || node == DAT_00AC11A8 || node == DAT_00AC11AC)) {
@@ -4018,7 +4018,7 @@ void __fastcall FUN_005EB7B0(HWND dialog, int start, int count)
 	}
 	for (int i = start; i < end; i++) {
 		int labelId = Slot_Color_Control_Id(i);
-		int comboId = FUN_005E98F0(i);
+		int comboId = Slot_Control_Id(i);
 		int id1 = FUN_004E3320(i);
 		int id2 = FUN_004E41D0(i);
 		int id3 = FUN_004E37D0(i);
@@ -4224,7 +4224,7 @@ void __fastcall FUN_005EBEC0(HWND dialog, int start, int count)
 	int end = start + count;
 	int limit = FUN_005E6440();
 	for (int i = start; i < end; i++) {
-		int id = FUN_005E98F0(i);
+		int id = Slot_Control_Id(i);
 		int selected = SendDlgItemMessage(dialog, id, CB_GETCURSEL, 0, 0);
 		NodeNameType * node = (NodeNameType *)SendDlgItemMessage(dialog, id, CB_GETITEMDATA, selected, 0);
 		if ((int)node != -1 && node && node != DAT_00AC119C && node != DAT_00AC11A0 && node != DAT_00AC11B4 && node != DAT_00AC11B0) {
@@ -4243,13 +4243,13 @@ void __fastcall FUN_005EBEC0(HWND dialog, int start, int count)
 }
 
 // FUNCTION: GAMEMD 0x005EC030
-void __fastcall FUN_005EC030(HWND dialog)
+void __fastcall Clear_Observer_Slots(HWND dialog)
 {
 	bool changed = false;
 	if (DAT_008316A4 < 1) {
 		int limit = FUN_005E6440();
 		for (int i = 1; i < 8; i++) {
-			int id = FUN_005E98F0(i);
+			int id = Slot_Control_Id(i);
 			NodeNameType * node = Session.Slots[i];
 			if (i < limit) {
 				if (node == DAT_00AC11B4 || node->Slot.SpectatorFlag == -1) {
@@ -4265,7 +4265,7 @@ void __fastcall FUN_005EC030(HWND dialog)
 		}
 	} else {
 		NodeNameType * node = Session.Slots[DAT_008316A4];
-		int limit = FUN_005E64C0(Session.Options.ScenarioIndex);
+		int limit = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
 		if (DAT_008316A4 > limit) {
 			bool replace = false;
 			if (node) {
@@ -4281,10 +4281,10 @@ void __fastcall FUN_005EC030(HWND dialog)
 			}
 		}
 		FUN_005EBA00(dialog);
-		FUN_005EC9F0(dialog, FUN_005E98F0(DAT_008316A4), node, true);
+		FUN_005EC9F0(dialog, Slot_Control_Id(DAT_008316A4), node, true);
 	}
 	if (changed) {
-		FUN_005E9B60(dialog, FUN_004E37D0(DAT_008316A4));
+		Set_Slot_Country(dialog, FUN_004E37D0(DAT_008316A4));
 	}
 	FUN_005DAFD0();
 	PumpGameopts(true, false);
@@ -4297,7 +4297,7 @@ void __fastcall FUN_005EC290(HWND dialog, int start)
 {
 	int limit = FUN_005E6440();
 	for (int i = start; i < 8; i++) {
-		int id = FUN_005E98F0(i);
+		int id = Slot_Control_Id(i);
 		if (i < limit) {
 			if (i != DAT_008316A4) {
 				FUN_005EC9F0(dialog, id, DAT_00AC119C, true);
@@ -4321,9 +4321,9 @@ extern int DAT_00AC11CC;
 inline void Format_Slot(char * buffer, Wstring const & narrow) { sprintf(buffer, "O%d%s", DAT_008316A4, narrow.c_str()); }
 
 // FUNCTION: GAMEMD 0x005EC3A0
-void __fastcall FUN_005EC3A0(HWND dialog, int sel, int scenario)
+void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 {
-	int maxslots = FUN_005E64C0(scenario);
+	int maxslots = Scenario_Slot_Limit(scenario);
 	bool unlimited;
 	if ((Session.MPGameMode == NULL || Session.MPGameMode->vt_entry_40()) && !FUN_0077D940()) {
 		unlimited = true;
@@ -4364,10 +4364,10 @@ void __fastcall FUN_005EC3A0(HWND dialog, int sel, int scenario)
 	} else if (flag + maxslots >= 7) {
 		FUN_005EBEC0(dialog, 7, 1);
 	}
-	FUN_005EC030(dialog);
+	Clear_Observer_Slots(dialog);
 	if (DAT_008316A4 == -1 && Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_BC()) {
 		DAT_008316A4 = 7;
-		FUN_005EC030(dialog);
+		Clear_Observer_Slots(dialog);
 		FUN_004068E0("Sending observer slot of 7\n");
 		NodeNameType * node = Session.Slots[DAT_008316A4];
 		WideWstring name;
@@ -4375,7 +4375,7 @@ void __fastcall FUN_005EC3A0(HWND dialog, int sel, int scenario)
 			name = node->Name;
 		} else {
 			Wstring raw = FUN_005EDEF0(node);
-			name = FUN_007B7ED0(raw);
+			name = Wstring_To_Wide(raw);
 		}
 		char buffer[0x100];
 		Format_Slot(buffer, FUN_007B7F90(name.get()));
@@ -4386,13 +4386,13 @@ void __fastcall FUN_005EC3A0(HWND dialog, int sel, int scenario)
 }
 
 // FUNCTION: GAMEMD 0x005EC880
-bool __fastcall FUN_005EC880(HWND dialog, int limit, bool arg1, bool arg2)
+bool __fastcall Slots_Need_Confirm(HWND dialog, int limit, bool arg1, bool arg2)
 {
 	if (DAT_008316A4 == 0) {
 		limit++;
 	}
 	for (int i = 0; i < 8; i++) {
-		int id = FUN_005E98F0(i);
+		int id = Slot_Control_Id(i);
 		int selected = SendDlgItemMessage(dialog, id, CB_GETCURSEL, 0, 0);
 		int data = SendDlgItemMessage(dialog, id, CB_GETITEMDATA, selected, 0);
 		NodeNameType * node;
@@ -4424,11 +4424,11 @@ void __fastcall FUN_004E5260(HWND dialog, int id);
 void __fastcall FUN_004E50C0(HWND dialog, int id);
 void __fastcall FUN_004E5B60(HWND dialog, int id);
 void __fastcall FUN_005EE510(int arg);
-void FUN_0078F000(void);
-void __fastcall FUN_007A28B0(wchar_t const * wide);
-void __fastcall FUN_005DB600(NodeNameType * node);
+void Update_Channel_Player_Limit(void);
+void __fastcall Kick_Channel_User_Wide(wchar_t const * wide);
+void __fastcall Reject_Join(NodeNameType * node);
 void FUN_0077DB90(void);
-void FUN_005DAF30(void);
+void Send_Slot_Names(void);
 void __fastcall FUN_005ED270(HWND dialog, int id, int kind);
 
 static inline void Select_Node_Item(HWND dialog, int id, NodeNameType * node)
@@ -4449,7 +4449,7 @@ static inline void Select_Node_Item(HWND dialog, int id, NodeNameType * node)
 void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 {
 	NodeNameType * wanted = node;
-	int slot = FUN_005E9950(id);
+	int slot = Control_Slot(id);
 	NodeNameType * old = Session.Slots[slot];
 
 	if (FUN_005E9440(wanted) && slot != DAT_008316A4) {
@@ -4466,7 +4466,7 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 		bool booted = false;
 		for (int i = 0; i < 8; i++) {
 			if (i != slot && FUN_005E9440(Session.Slots[i])) {
-				int other = FUN_005E98F0(i);
+				int other = Slot_Control_Id(i);
 				Select_Combo_By_Data(dialog, other, (int)DAT_00AC11A0);
 				FUN_005EC9F0(dialog, other, DAT_00AC11A0, 0);
 				booted = true;
@@ -4486,15 +4486,15 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 	if (mode == 1 || mode == 2) {
 		if (!FUN_005E93F0(wanted) && FUN_005E93F0(old)) {
 			if (g_pChat) {
-				FUN_007A28B0(old->Name);
+				Kick_Channel_User_Wide(old->Name);
 			} else {
-				FUN_005DB600(old);
+				Reject_Join(old);
 			}
 		}
 		if (g_pChat) {
 			FUN_0077DB90();
 		} else {
-			FUN_005DAF30();
+			Send_Slot_Names();
 		}
 	}
 
@@ -4506,7 +4506,7 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 	if (is_observer) {
 		int country = FUN_004E37D0(slot);
 		FUN_004E3B00(dialog, country);
-		SendMessage(GetDlgItem(dialog, FUN_005E98F0(slot)), 0x4f1, 0, 1);
+		SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), 0x4f1, 0, 1);
 		int color = FUN_004E41D0(slot);
 		FUN_004E4770(dialog, color);
 		FUN_004E49A0(dialog, color, 8);
@@ -4521,7 +4521,7 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 	} else if (was_observer) {
 		int country = FUN_004E37D0(slot);
 		FUN_004E3A00(dialog, country);
-		SendMessage(GetDlgItem(dialog, FUN_005E98F0(slot)), 0x4f1, 0, 0);
+		SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), 0x4f1, 0, 0);
 		int color = FUN_004E41D0(slot);
 		FUN_004E4770(dialog, color);
 		FUN_004E49A0(dialog, color, -2);
@@ -4554,7 +4554,7 @@ void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode)
 	}
 
 	if (g_pChat) {
-		FUN_0078F000();
+		Update_Channel_Player_Limit();
 	}
 	FUN_005EE510(slot);
 
@@ -4602,7 +4602,7 @@ void __fastcall FUN_005ED270(HWND dialog, int id, int kind)
 }
 
 // FUNCTION: GAMEMD 0x005ED370
-void __fastcall FUN_005ED370(HWND dialog)
+void __fastcall Load_Random_Map_Preview(HWND dialog)
 {
 	if (Session.Scenarios[Session.Options.ScenarioIndex]->Is_Random_Map()) {
 		delete MultiplayerMapPreview;
@@ -4623,7 +4623,7 @@ void __fastcall FUN_005ED400(HWND dialog, SessionOptionsClass * out)
 	out->MPGameMode = GameModeOptionsClass::Instance;
 	out->ScenIndex = Session.Options.ScenarioIndex;
 	for (int i = 1; i < 8; i++) {
-		int id = FUN_005E98F0(i);
+		int id = Slot_Control_Id(i);
 		int selected = SendDlgItemMessage(dialog, id, CB_GETCURSEL, 0, 0);
 		int data = SendDlgItemMessage(dialog, id, CB_GETITEMDATA, selected, 0);
 		NodeNameType * node;
@@ -4726,7 +4726,7 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 		limit++;
 	}
 	for (int i = 1; i < 8; i++) {
-		int id = FUN_005E98F0(i);
+		int id = Slot_Control_Id(i);
 		int kind = opts->SlotData[i][0];
 		if (FUN_0077D940() || DAT_008316A4 == 0 || Game::ObserverMode) {
 			if (kind == 4 || kind == 5 || kind == 6) {
@@ -4788,7 +4788,7 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 			EnableWindow(team_box, FALSE);
 		} else {
 			FUN_004E3F70(dialog, country_id, opts->SlotData[i][1]);
-			FUN_005E9B60(dialog, country_id);
+			Set_Slot_Country(dialog, country_id);
 			FUN_004E49A0(dialog, color_id, opts->SlotData[i][2]);
 			FUN_005E9C00(dialog, color_id);
 			FUN_004E5480(dialog, start_id, -2);
@@ -4811,7 +4811,7 @@ int __fastcall FUN_00623EA0(HWND window, WideWstring * text);
 unsigned char __fastcall FUN_007B7D90(WideWstring * text);
 
 // FUNCTION: GAMEMD 0x005EDD00
-WideWstring __fastcall FUN_005EDD00(HWND edit)
+WideWstring __fastcall Limit_Name_Text(HWND edit)
 {
 	WideWstring text;
 	FUN_00623EA0(edit, &text);
@@ -4963,7 +4963,7 @@ void FUN_005EE190(void)
 }
 
 // FUNCTION: GAMEMD 0x005EE1B0
-void FUN_005EE1B0(void)
+void Write_Observer_Mode(void)
 {
 	RawFileClass file("RA2MD.INI");
 	INI_RA2MD.Put_Int("MultiPlayer", "ObserverMode", Game::ObserverMode, 0);
@@ -4973,7 +4973,7 @@ void FUN_005EE1B0(void)
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
 
 // FUNCTION: GAMEMD 0x005EE200
-void __fastcall FUN_005EE200(HWND dialog)
+void __fastcall Update_Observer_Controls(HWND dialog)
 {
 	if (dialog) {
 		HWND item = GetDlgItem(dialog, 0x760);
@@ -5024,19 +5024,19 @@ void __fastcall FUN_005EE200(HWND dialog)
 void __fastcall FUN_005EE350(HWND dialog)
 {
 	if (dialog) {
-		FUN_005EE200(dialog);
+		Update_Observer_Controls(dialog);
 	}
 	HWND window = WS_Find_Dialog(0x116);
 	if (window) {
-		FUN_005EE200(window);
+		Update_Observer_Controls(window);
 	}
 	window = WS_Find_Dialog(0x113);
 	if (window) {
-		FUN_005EE200(window);
+		Update_Observer_Controls(window);
 	}
 	window = WS_Find_Dialog(0xbb);
 	if (window) {
-		FUN_005EE200(window);
+		Update_Observer_Controls(window);
 	}
 }
 
@@ -5072,7 +5072,7 @@ void FUN_005EE3A0(void)
 		if (id >= 0) {
 			HWND item = GetDlgItem(dialog, id);
 			if (item) {
-				if (slot && (slot == DAT_00AC11A4 || slot == DAT_00AC11A8 || slot == DAT_00AC11AC) && FUN_005E8760()) {
+				if (slot && (slot == DAT_00AC11A4 || slot == DAT_00AC11A8 || slot == DAT_00AC11AC) && Is_Host()) {
 					if (enabled) {
 						EnableWindow(item, 1);
 					} else {
@@ -5090,7 +5090,7 @@ void FUN_005EE3A0(void)
 						}
 					}
 					if (!enabled) {
-						if (FUN_005E8760()) {
+						if (Is_Host()) {
 							slot->Set_Team(-2);
 						}
 					}

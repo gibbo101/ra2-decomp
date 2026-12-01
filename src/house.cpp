@@ -2566,7 +2566,7 @@ bool HouseClass::Flag_Attach(UnitClass * object, bool set_home)
 extern BeaconManagerClass BeaconManager;
 extern bool DAT_00884D2C;
 extern bool DAT_00824410;
-void __fastcall FUN_00637A10(void);
+void __fastcall Planning_End(void);
 void __cdecl FUN_004068E0(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x004FC0B0
@@ -2611,7 +2611,7 @@ void HouseClass::MPlayer_Defeated(void)
 		} else {
 			DAT_00824410 = false;
 		}
-		FUN_00637A10();
+		Planning_End();
 		Map.Place_Beacon_Mode_Control(0);
 		Unsorted::MuteSWLaunches = 1;
 		Map.Reveal_The_Map(this);
@@ -4095,7 +4095,7 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	Scheme = ini.Get_Scheme_Index(name, "Color", Scheme);
 
 	FUN_0050B840();
-	FUN_0050BA00();
+	Update_Laser_Color();
 
 	AIGeneral = NULL;
 
@@ -7679,7 +7679,7 @@ extern double __cdecl FUN_004CAC40(double);
 extern float DAT_007E2AC8;
 
 // FUNCTION: GAMEMD 0x0050B920
-void __fastcall FUN_0050B920(double * r, double * g, double * b)
+void __fastcall Normalize_Color(double * r, double * g, double * b)
 {
 	double len = FUN_004CAC40(*r * *r + *b * *b + *g * *g);
 	if (len == 0.0) {
@@ -7703,12 +7703,12 @@ void __fastcall FUN_0050B920(double * r, double * g, double * b)
 }
 
 // FUNCTION: GAMEMD 0x0050BA00
-void HouseClass::FUN_0050BA00(void)
+void HouseClass::Update_Laser_Color(void)
 {
 	double r = RemapColorRGB.Get_Red();
 	double g = RemapColorRGB.Get_Green();
 	double b = RemapColorRGB.Get_Blue();
-	FUN_0050B920(&r, &g, &b);
+	Normalize_Color(&r, &g, &b);
 	if (r < 96.0) {
 		r = 0.0;
 	}
@@ -7718,7 +7718,7 @@ void HouseClass::FUN_0050BA00(void)
 	if (b < 96.0) {
 		b = 0.0;
 	}
-	FUN_0050B920(&r, &g, &b);
+	Normalize_Color(&r, &g, &b);
 	LaserColor.FUN_0050E430((unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
 

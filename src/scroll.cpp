@@ -43,10 +43,10 @@ extern FacingType Facing_Between_Points(Point2D const & pt1, Point2D const & pt2
 extern ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectClass const * target);
 extern BeaconManagerClass BeaconManager;
 extern bool __fastcall FUN_0063A5A0(Point2D point);
-extern bool __stdcall FUN_0063A8E0(Point2D point);
-extern void __stdcall FUN_0063AAC0(int x, int y);
+extern bool __stdcall Planning_Left_Up(Point2D point);
+extern void __stdcall Planning_Mouse_Down(int x, int y);
 extern void __stdcall FUN_0063AB00(int x, int y);
-extern bool __stdcall FUN_0063AB60(int x, int y);
+extern bool __stdcall Planning_Mouse_Move(int x, int y);
 
 #define SCROLL_DELAY 1
 
@@ -399,7 +399,7 @@ void ScrollClass::Scroll_AI(void)
 		Point2D mouse = MouseCursor->Get_Mouse_Point();
 		Point2D point = mouse - tacti;
 
-		if (FUN_0063AB60(point.X, point.Y)) {
+		if (Planning_Mouse_Move(point.X, point.Y)) {
 			return;
 		}
 
@@ -495,7 +495,7 @@ void ScrollClass::Message_Handler(HWND hwnd, UINT & message, UINT & wParam, LONG
 			point.X = pts.x - TacticalRect.X;
 			point.Y = pts.y - TacticalRect.Y;
 
-			if (!FUN_0063A8E0(point) && IsMouseDown) {
+			if (!Planning_Left_Up(point) && IsMouseDown) {
 				Resolve_Point(point, cell, coord, object, fog, shadow);
 				Map.Mouse_Left_Release(coord, cell, object, What_Action(cell, object, false));
 				IsMouseDown = false;
@@ -509,7 +509,7 @@ void ScrollClass::Message_Handler(HWND hwnd, UINT & message, UINT & wParam, LONG
 			point.X = pts.x - TacticalRect.X;
 			point.Y = pts.y - TacticalRect.Y;
 
-			FUN_0063AAC0(point.X, point.Y);
+			Planning_Mouse_Down(point.X, point.Y);
 			if (IsMouseDown == false) {
 				if (Resolve_Point(point, cell, coord, object, fog, shadow)) {
 					Map.Mouse_Right_Press(point);

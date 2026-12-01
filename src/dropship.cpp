@@ -989,8 +989,8 @@ void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoi
 	int x1, x2;
 
 	if (center) {
-		x1 = drawpoint.X - font->FUN_00433ED0(cost_text, 0) / 2;
-		x2 = drawpoint.X - font->FUN_00433ED0(max_text, 0) / 2;
+		x1 = drawpoint.X - font->String_Pixel_Width(cost_text, 0) / 2;
+		x2 = drawpoint.X - font->String_Pixel_Width(max_text, 0) / 2;
 	} else {
 		x1 = drawpoint.X;
 		x2 = drawpoint.X;

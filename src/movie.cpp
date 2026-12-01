@@ -77,7 +77,7 @@ void Movie_Audio_Resume(void);
 void Movie_Audio_Suspend(void);
 void __fastcall Ingame_Movie_Subtitle(void * data);
 
-bool __fastcall FUN_005C0640(char const * name, char * out, bool unused);
+bool __fastcall Movie_Find_Movie_File(char const * name, char * out, bool unused);
 MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * surface, Rect * bounds);
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen);
 
@@ -104,7 +104,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen)
 {
 	char buffer[256];
-	if (!FUN_005C0640(name, buffer, true)) {
+	if (!Movie_Find_Movie_File(name, buffer, true)) {
 		return;
 	}
 	if (Session.Type != GAME_NORMAL) {

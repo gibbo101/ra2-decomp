@@ -565,7 +565,7 @@ static inline void Player_Owner_Mask(int & mask)
 }
 
 // FUNCTION: GAMEMD 0x005D6D80
-bool MultiplayerGameMode::FUN_005D6D80(void)
+bool MultiplayerGameMode::Create_Starting_Objects(void)
 {
 	int credits = 0;
 	int amount;

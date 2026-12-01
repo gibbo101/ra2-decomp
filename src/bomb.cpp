@@ -77,7 +77,7 @@ BombClass::BombClass(void) :
 	OwnerHouse = NULL;
 	Target = NULL;
 	Harmless = false;
-	Audio.FUN_00405BE0();
+	Audio.Init();
 	TickSound = Rule->BombTickingSound;
 	Bombs.Add(this);
 }
@@ -200,7 +200,7 @@ HRESULT STDMETHODCALLTYPE BombClass::Load(IStream * stream)
 	HRESULT result = BASECLASS::Load(stream);
 	if (SUCCEEDED(result)) {
 		new (this) BombClass(NoInitClass());
-		Audio.FUN_00405BE0();
+		Audio.Init();
 		ShouldPlayTickingSound = false;
 		Swizzle_Pointer(&OwnerHouse);
 		Swizzle_Pointer(&Owner);
@@ -325,7 +325,7 @@ void BombListClass::RemoveDetector(TechnoClass * detector)
 }
 
 // FUNCTION: GAMEMD 0x00439110
-void BombListClass::FUN_00439110(void)
+void BombListClass::Clear(void)
 {
 	UpdateDelay = 45;
 	Bombs.Delete_All();

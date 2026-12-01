@@ -156,7 +156,7 @@ extern bool DAT_00B054CC;
 extern int DAT_00B07784;
 extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
-void __fastcall FUN_00406F40(void);
+void __fastcall Audio_Resume_All(void);
 int __fastcall FUN_004072B0(void * p);
 void __fastcall FUN_00407150(void * p, int value);
 void __fastcall FUN_005BF500(bool pause);
@@ -496,7 +496,7 @@ void Resume_Scenario(void)
 	FUN_00407150(AudioGroupAttribs1, DAT_0083D834);
 	DAT_0083D834 = 0x4000;
 	FUN_005BF500(false);
-	FUN_00406F40();
+	Audio_Resume_All();
 }
 
 // FUNCTION: GAMEMD 0x00684060
@@ -541,7 +541,7 @@ void Release_Scenario(void)
 	}
 
 	Scen->ElapsedTimer.Start();
-	FUN_00406F40();
+	Audio_Resume_All();
 }
 
 // FUNCTION: GAMEMD 0x00684240
@@ -1062,7 +1062,7 @@ void Clear_Scenario(void)
 	VeinholeMonsterClass::Reset();
 	TiberiumClass::Deinit_Tiberium_Spread_System();
 	TiberiumClass::Deinit_Tiberium_Growth_System();
-	BombListInstance.FUN_00439110();
+	BombListInstance.Clear();
 	KamikazeInstance.Clear();
 	AircraftTracker.Clear();
 	FUN_006370B0();
@@ -1100,7 +1100,7 @@ void __fastcall FUN_005BF450(void);
 void __fastcall Audio_Stop_Events(void);
 void __fastcall FUN_007529A0(bool a);
 void __fastcall FUN_00752CA0(void);
-void __fastcall FUN_00407070(void * p);
+void __fastcall Audio_Level_Fade_To_Zero(void * p);
 void __fastcall AudioLevelWaitFade(void * p);
 bool __fastcall FUN_007529E0(void);
 void __fastcall FUN_0052FEC0(Surface * surface, bool flag);
@@ -1131,7 +1131,7 @@ void Do_Win(void)
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	MouseCursor->Hide_Mouse();
 
-	FUN_00407070(AudioGroupAttribs1);
+	Audio_Level_Fade_To_Zero(AudioGroupAttribs1);
 	AudioLevelWaitFade(AudioGroupAttribs1);
 
 	int timeout = TickCount + 300;
@@ -1350,7 +1350,7 @@ void Do_Lose(void)
 	MouseCursor->Hide_Mouse();
 	Toggle_Display_Mode(false);
 
-	FUN_00407070(AudioGroupAttribs1);
+	Audio_Level_Fade_To_Zero(AudioGroupAttribs1);
 	AudioLevelWaitFade(AudioGroupAttribs1);
 
 	int timeout = TickCount + 300;
@@ -1551,7 +1551,7 @@ void Do_Abort(void)
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Theme.Stop(true);
 
-	FUN_00407070(AudioGroupAttribs1);
+	Audio_Level_Fade_To_Zero(AudioGroupAttribs1);
 	VoxClass::Play("EVA_BattleControlTerminated", 2, -1);
 	AudioLevelWaitFade(AudioGroupAttribs1);
 
@@ -1635,7 +1635,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 		ScenarioInit = 0;
 		if (Session.MPGameMode != NULL) {
 			Session.MPGameMode->StartingPositionsToHouseBaseCells2(official);
-			Session.MPGameMode->FUN_005D6D80();
+			Session.MPGameMode->Create_Starting_Objects();
 		} else {
 			Create_Units(official);
 		}
@@ -2196,7 +2196,7 @@ void Assign_Houses(void)
 
 		housep->Scheme = Session.Color_Index_To_Scheme(player->Player.Color);
 		housep->FUN_0050B840();
-		housep->FUN_0050BA00();
+		housep->Update_Laser_Color();
 		housep->StartingPoint = player->Get_Start();
 		housep->StartingAllies = player->Slot.Team;
 
@@ -2229,7 +2229,7 @@ void Assign_Houses(void)
 			housep->Init_Data(color, (HousesType)country, Session.Options.Credits);
 			housep->Scheme = Session.Color_Index_To_Scheme(color);
 			housep->FUN_0050B840();
-			housep->FUN_0050BA00();
+			housep->Update_Laser_Color();
 			housep->StartingPoint = Session.Options.AISlots.Starts[slot];
 			housep->StartingAllies = Session.Options.AISlots.Allies[slot];
 			if (housep->StartingAllies != -1) {

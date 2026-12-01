@@ -1351,7 +1351,7 @@ WideWstring __fastcall FUN_007B7E40(int value, int width)
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
 
 // FUNCTION: GAMEMD 0x007B7ED0
-WideWstring __fastcall FUN_007B7ED0(Wstring const & text)
+WideWstring __fastcall Wstring_To_Wide(Wstring const & text)
 {
 	int len = text.length();
 	wchar_t * wide = new wchar_t[len + 1];
@@ -1408,7 +1408,7 @@ bool WideWstring::containsAny(WideWstring const & chars) const
 }
 
 // FUNCTION: GAMEMD 0x007B82E0
-Wstring __fastcall FUN_007B82E0(WideWstring const & string)
+Wstring __fastcall Wide_To_7_Bit(WideWstring const & string)
 {
 	int len = string.length();
 	int count = (len + 1) * 16;

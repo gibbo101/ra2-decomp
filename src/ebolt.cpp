@@ -105,7 +105,7 @@ struct BoltSegment
 };
 
 // FUNCTION: GAMEMD 0x004C1F20
-void EBolt::FUN_004C1F20(Coord start, Coord end, int color)
+void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 {
 	BoltSegment stack[8];
 	Coord mids[3];
@@ -210,7 +210,7 @@ void EBolt::Draw(void)
 		TacticalMap->Coord_To_Pixel(Point1, p1);
 		TacticalMap->Coord_To_Pixel(Point2, p2);
 		if (Clip_Line_To_Rect(p1, p2, DSurface::ViewBounds)) {
-			FUN_004C1F20(Point1, Point2, AlternateColor ? 5 : 10);
+			Draw_Bolt(Point1, Point2, AlternateColor ? 5 : 10);
 		}
 		Random++;
 	}

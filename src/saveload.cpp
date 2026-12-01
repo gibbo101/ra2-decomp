@@ -254,7 +254,7 @@ HRESULT Save_Vector(IStream * stream, const DynamicVectorClass<T> &list)
 
 extern DynamicVectorClass<AirstrikeClass *> Airstrikes;
 extern DynamicVectorClass<BombClass *> Bombs;
-HRESULT __fastcall FUN_00751620(IStream * stream);
+HRESULT __fastcall Voc_Static_Save(IStream * stream);
 HRESULT __fastcall FUN_007533B0(IStream * stream);
 
 _COM_SMARTPTR_TYPEDEF(ILinkStream, __uuidof(ILinkStream));
@@ -656,7 +656,7 @@ bool Put_All(IStream * stream, int save_net)
 		}
 	}
 
-	if (FAILED(FUN_00751620(stream))) {
+	if (FAILED(Voc_Static_Save(stream))) {
 		return(false);
 	}
 	if (FAILED(FUN_007533B0(stream))) {
@@ -1066,7 +1066,7 @@ bool Get_All(IStream * stream, bool save_net)
 		return(false);
 	}
 
-	BombListInstance.FUN_00439110();
+	BombListInstance.Clear();
 	if (FAILED(BombListInstance.Load(stream))) {
 		return(false);
 	}

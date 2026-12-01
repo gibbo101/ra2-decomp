@@ -15,7 +15,7 @@ struct AudioController
 	void ** AudioIndex;
 	unsigned Unused;
 
-	void FUN_00405BE0(void);
+	void Init(void);
 	void FUN_00405C00(void);
 	void Stop(void);
 	void StopLooping(void);

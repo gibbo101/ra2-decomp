@@ -364,10 +364,10 @@ namespace Unsorted { extern HANDLE AppMutex; }
 namespace CopyProtection { void ShutDown(void); }
 extern MixFileClass * DAT_00884E00;
 extern MixFileClass * DAT_00884E04;
-void FUN_005BC300(void);
+void Mono_Window_Shutdown(void);
 void FUN_005F77F0(void);
 void FUN_0060D440(void);
-void FUN_006370A0(void);
+void Planning_Shutdown(void);
 void FUN_0072AC40(void);
 void FUN_00730970(void);
 void Audio_Shutdown(void);
@@ -391,16 +391,16 @@ extern TiberianSunClassFactory TibSunFactory;
 extern int DAT_00A8F784;
 namespace CopyProtection { bool IsLauncherRunning(void); bool NotifyLauncher(void); }
 namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
-int __fastcall FUN_00734FE0(HWND, wchar_t const *, wchar_t const *, UINT);
+int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
 void __cdecl FUN_007B84F0(void);
-void __fastcall FUN_005BC180(HINSTANCE, HWND, bool);
-void FUN_00637070(void);
+void __fastcall Mono_Window_Init(HINSTANCE, HWND, bool);
+void Planning_Reset(void);
 void FUN_0052CB80(void);
 int FUN_004C1600(void);
 int FUN_004C16A0(void);
-int __fastcall FUN_0053DE00(int, int);
-int __fastcall FUN_0053E4F0(char const *);
-int __fastcall FUN_0053E550(char const *);
+int __fastcall Audio_File_Init(int, int);
+int __fastcall Audio_File_Record(char const *);
+int __fastcall Audio_File_Open_Stream(char const *);
 void Free_Game_Modes(void);
 void __cdecl Prog_End(void);
 void Emergency_Exit(void);
@@ -560,7 +560,7 @@ static bool RegisterClasses(void)
 	RegisterActiveObject((IUnknown *)&ApplicationInstance, CLSID_TiberianSun, ACTIVEOBJECT_WEAK, &DAT_00B0BCEC);
 
 	if (failed) {
-		FUN_00734FE0(NULL, START_TEXT("TXT_PREPARECOM_FAILED", 0x652), START_TEXT("TXT_SHORT_TITLE", 0x652), MB_ICONEXCLAMATION);
+		Wide_Message_Box(NULL, START_TEXT("TXT_PREPARECOM_FAILED", 0x652), START_TEXT("TXT_SHORT_TITLE", 0x652), MB_ICONEXCLAMATION);
 	}
 
 	return(failed);
@@ -739,7 +739,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		Keyboard = new KeyboardClass();
 		if (Disk_Space_Available() < INIT_FREE_DISK_SPACE) {
 			swprintf(buffer, START_TEXT("TXT_CRITICALLY_LOW", 0x78b), INIT_FREE_DISK_SPACE / (1024 * 1024));
-			int reply = FUN_00734FE0(NULL, buffer, START_TEXT("TXT_SHORT_TITLE", 0x78c), MB_ICONQUESTION | MB_YESNO);
+			int reply = Wide_Message_Box(NULL, buffer, START_TEXT("TXT_SHORT_TITLE", 0x78c), MB_ICONQUESTION | MB_YESNO);
 			if (reply == IDNO) {
 				OleUninitialize();
 				return(EXIT_FAILURE);
@@ -766,12 +766,12 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			return(EXIT_SUCCESS);
 		}
 		if (!GetSystemMetrics(SM_MOUSEPRESENT) || !GetSystemMetrics(SM_CMOUSEBUTTONS)) {
-			FUN_00734FE0(NULL, START_TEXT("TXT_MOUSE_REQUIRED", 0x7cf), START_TEXT("TXT_SHORT_TITLE", 0x7cf), MB_ICONERROR);
+			Wide_Message_Box(NULL, START_TEXT("TXT_MOUSE_REQUIRED", 0x7cf), START_TEXT("TXT_SHORT_TITLE", 0x7cf), MB_ICONERROR);
 			exit(EXIT_FAILURE);
 		}
 		if (GetDllVersion("comctl32.dll") < PACKVERSION(4, 70)) {
 			swprintf(buffer, START_TEXT("TXT_DLL_INVALID", 0x7d9), "comctl32.dll", 4, 70, "comctl32.dll");
-			FUN_00734FE0(NULL, buffer, START_TEXT("TXT_SHORT_TITLE", 0x7da), MB_ICONERROR);
+			Wide_Message_Box(NULL, buffer, START_TEXT("TXT_SHORT_TITLE", 0x7da), MB_ICONERROR);
 			exit(EXIT_FAILURE);
 		}
 		RegisterActiveObject((IUnknown *)&Map, CLSID_TiberianSun, ACTIVEOBJECT_WEAK, &dwRegisterMap);
@@ -800,7 +800,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 				VisibleRect = rect;
 				if (!video_success) {
 					Destroy_Direct_Draw();
-					FUN_00734FE0(MainWindow, START_TEXT("TXT_VIDEO_ERROR", 0x86f), START_TEXT("TXT_SHORT_TITLE", 0x870), MB_ICONWARNING);
+					Wide_Message_Box(MainWindow, START_TEXT("TXT_VIDEO_ERROR", 0x86f), START_TEXT("TXT_SHORT_TITLE", 0x870), MB_ICONWARNING);
 					exit(EXIT_FAILURE);
 				}
 			}
@@ -827,24 +827,24 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 					}
 					if (!video_success) {
 						Destroy_Direct_Draw();
-						FUN_00734FE0(MainWindow, START_TEXT("TXT_VIDEO_ERROR", 0x8a7), START_TEXT("TXT_SHORT_TITLE", 0x8a8), MB_ICONWARNING);
+						Wide_Message_Box(MainWindow, START_TEXT("TXT_VIDEO_ERROR", 0x8a7), START_TEXT("TXT_SHORT_TITLE", 0x8a8), MB_ICONWARNING);
 						exit(EXIT_FAILURE);
 					}
 				}
 			}
 		}
-		if (DAT_00A8F784 && FUN_0053DE00(1000, 102400)) {
+		if (DAT_00A8F784 && Audio_File_Init(1000, 102400)) {
 			if (DAT_00A8F784 == 1) {
-				FUN_0053E4F0("session.ipb");
+				Audio_File_Record("session.ipb");
 			} else if (DAT_00A8F784 == 2) {
-				FUN_0053E550("session.ipb");
+				Audio_File_Open_Stream("session.ipb");
 			}
 		}
 		VisibleSurface = DSurface::Create_Primary();
 		int bpp = VisibleSurface->Bytes_Per_Pixel();
 		HicolorFlag = bpp == 2;
 		if (!HicolorFlag) {
-			FUN_00734FE0(MainWindow, START_TEXT("TXT_INVALIDMODE", 0x8c5), START_TEXT("TXT_SHORT_TITLE", 0x8c5), MB_ICONEXCLAMATION);
+			Wide_Message_Box(MainWindow, START_TEXT("TXT_INVALIDMODE", 0x8c5), START_TEXT("TXT_SHORT_TITLE", 0x8c5), MB_ICONEXCLAMATION);
 			Emergency_Exit();
 		}
 		for (;;) {
@@ -867,8 +867,8 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		if (!WindowedMode) {
 			VisibleSurface->Fill(0);
 		}
-		FUN_005BC180(ProgramInstance, MainWindow, WindowedMode);
-		FUN_00637070();
+		Mono_Window_Init(ProgramInstance, MainWindow, WindowedMode);
+		Planning_Reset();
 		FUN_0052CB80();
 		if (DirectDrawWrap::DoSmth) {
 			if ((result = FUN_004C1600()) != DD_OK) {
@@ -934,10 +934,10 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	RadarEventClass::Clear();
 	Map.TabClass::DisposeOfArt();
 	SchemeLibrary_Destroy();
-	FUN_005BC300();
+	Mono_Window_Shutdown();
 	FUN_005F77F0();
 	FUN_0060D440();
-	FUN_006370A0();
+	Planning_Shutdown();
 	FUN_0072AC40();
 	FUN_00730970();
 	LoadProgressManager::Destroy();
@@ -1009,7 +1009,7 @@ void FUN_005DB6F0(void);
 void FUN_007513F0(void);
 void FUN_0047ADC0(void);
 void FUN_005DA720(void);
-void FUN_0053E1D0(void);
+void Audio_File_Shutdown(void);
 void FUN_007B86B0(void);
 
 // FUNCTION: GAMEMD 0x006BE1C0
@@ -1327,10 +1327,10 @@ void __cdecl Prog_End(void)
 	FUN_0065FD50();
 	FUN_006D0270(&Map);
 	FUN_00626FF0();
-	FUN_005BC300();
+	Mono_Window_Shutdown();
 	FUN_005F77F0();
 	FUN_0060D440();
-	FUN_006370A0();
+	Planning_Shutdown();
 	FUN_0072AC40();
 	FUN_00730970();
 	FUN_00552AA0();
@@ -1379,7 +1379,7 @@ void __cdecl Prog_End(void)
 		Unsorted::AppMutex = NULL;
 	}
 
-	FUN_0053E1D0();
+	Audio_File_Shutdown();
 	Theme.Free_Themes();
 	Audio_Shutdown();
 	StringTable::Unload();

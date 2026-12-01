@@ -123,7 +123,7 @@ extern HouseClass * DAT_00AC1198;
 void __cdecl FUN_004068E0(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x005C98A0
-void FUN_005C98A0(void)
+void MP_Tally_Scores(void)
 {
 	Session.NumScores = 0;
 	int count = Houses.Count();
@@ -267,7 +267,7 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 			Format_Time(text, Scen->ElapsedTimer.Value() / 60);
 			item = GetDlgItem(window, 0x3ea);
 			SendMessage(item, 0x4b2, 0, (LPARAM)text);
-			FUN_005C98A0();
+			MP_Tally_Scores();
 			for (i = 0; i < Session.NumScores; i++) {
 				DAT_00ABF958[i] = &Session.Score[i];
 			}

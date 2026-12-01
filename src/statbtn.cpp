@@ -35,7 +35,7 @@ StaticButtonClass::StaticButtonClass(unsigned , wchar_t const * text, TextPrintT
 	if (w == -1 || h == -1) {
 		BitFont *font = Font_From_TPF(PrintFlags);
 		if (w == -1) {
-			Width = font->FUN_00433ED0(String, 0);
+			Width = font->String_Pixel_Width(String, 0);
 		}
 		if (h == -1) {
 			Height = font->field_1C;
@@ -89,7 +89,7 @@ void StaticButtonClass::Set_Text(wchar_t const * text, bool resize)
 	if (resize && String != NULL) {
 		Draw_Background();
 		BitFont *font = Font_From_TPF(PrintFlags);
-		Width = font->FUN_00433ED0(String, 0);
+		Width = font->String_Pixel_Width(String, 0);
 		Height = font->field_1C;
 		Background = Buffer();
 	}

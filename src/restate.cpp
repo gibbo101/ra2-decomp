@@ -72,7 +72,7 @@ extern GScreenClassStub Map;
 extern int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x0065F520
-void __fastcall FUN_0065F520(ScenarioClass * scen)
+void __fastcall Restate_Mission(ScenarioClass * scen)
 {
 	bool started = Unsorted::ScenarioStarted;
 	Unsorted::ScenarioStarted = false;

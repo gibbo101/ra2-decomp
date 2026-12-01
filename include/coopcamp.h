@@ -17,12 +17,12 @@ class CoopCampaignClass
 		CoopCampaignClass * FUN_0049B660(wchar_t const * name, wchar_t const * map);
 		void FUN_0049B720(void);
 		void Set_Players(wchar_t const * name, wchar_t const * map);
-		bool FUN_0049B930(void);
+		bool Next_Map(void);
 		bool Get_Campaign_Type(int * out);
 		bool Get_Map_Count(int * out);
 		bool Get_Current_Map(int * out);
 		bool Get_Scores(DynamicVectorClass<MPlayerScoreType *> * list, int * out);
-		bool FUN_0049BE40(void);
+		bool Clear_Saved_Campaign(void);
 		bool FUN_0049C0D0(void);
 		bool FUN_0049C5A0(void);
 		bool Add_Score(int index, int time, MPlayerScoreType first, MPlayerScoreType second);
@@ -32,7 +32,7 @@ class CoopCampaignClass
 		bool Get_Player2(int * house, int * color);
 		bool FUN_0049CAF0(int index);
 		bool FUN_0049D120(void);
-		bool FUN_0049D390(char * out);
+		bool Saved_Map_Is_Undefined(char * out);
 		bool FUN_0049D680(void);
 
 		char Name[0x14];
@@ -82,7 +82,7 @@ class CoopCampSource_0049E4F0
 		bool FUN_0049E3B0(int index, CoopCampEntry ** out);
 		bool FUN_0049E400(char const * name, CoopCampEntry ** out);
 		bool FUN_0049E4F0(int * count);
-		bool FUN_0049E740(DynamicVectorClass<wchar_t *> * list);
+		bool Copy_Description_Names(DynamicVectorClass<wchar_t *> * list);
 		void FUN_0049DB00(void);
 
 		CoopCampEntry * Entries;

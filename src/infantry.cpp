@@ -2593,7 +2593,7 @@ deploy_fire:
 // FUNCTION: GAMEMD 0x0051F620
 int InfantryClass::Do_MISSION_GUARD(void)
 {
-	int delay = FUN_00521320();
+	int delay = Update_Deployed_Attack();
 	if (delay == -1) {
 		delay = BASECLASS::Do_MISSION_GUARD();
 	}
@@ -2603,7 +2603,7 @@ int InfantryClass::Do_MISSION_GUARD(void)
 // FUNCTION: GAMEMD 0x0051F640
 int InfantryClass::Do_MISSION_GUARD_AREA(void)
 {
-	int delay = FUN_00521320();
+	int delay = Update_Deployed_Attack();
 	if (delay == -1) {
 		delay = BASECLASS::Do_MISSION_GUARD_AREA();
 	}
@@ -3228,7 +3228,7 @@ void InfantryClass::Movement_AI(void)
 }
 
 // FUNCTION: GAMEMD 0x00521320
-int InfantryClass::FUN_00521320(void)
+int InfantryClass::Update_Deployed_Attack(void)
 {
 	if (Doing == 0x1b) goto deployed;
 	if (Doing == 0x1c) goto deployed;

@@ -510,8 +510,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual int Max_Pips(void) const override;
 		bool In_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon) const;
 		bool HasMultipleTurrets(void) const;
-		void FUN_00717890(int index, int weapon);
-		int FUN_007178B0(int weapon) const;
+		void Set_Turret_Weapon(int index, int weapon);
+		int Get_Turret_Weapon(int weapon) const;
 		Coord GetParticleSysOffset(void) const;
 		void FUN_00717820(void);
 		static void FUN_00717840(void);

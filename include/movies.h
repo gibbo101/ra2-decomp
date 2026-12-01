@@ -160,7 +160,7 @@ class BinkHandle
 		BinkHandle(char const * name);
 		BinkHandle(char const * name, Surface * surface);
 		~BinkHandle(void);
-		bool FUN_00432750(char const * name);
+		bool Open(char const * name);
 		void Close(void);
 		bool FUN_00432E40(Surface * surface, int x, int y);
 		void Redraw_Frame(Surface * surface, int x, int y);

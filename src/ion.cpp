@@ -845,7 +845,7 @@ void __fastcall FUN_0053B460(int duration)
 		DAT_00A9FAB0 = 1;
 		Audio_Stop_Events();
 		FUN_007529A0(true);
-		DAT_00A9F9B8.FUN_00405BE0();
+		DAT_00A9F9B8.Init();
 		VocClass::PlayGlobal(Rule->LetsDoTheTimeWarpOutAgain, 1.0f, 0x2000, &DAT_00A9F9B8);
 		FUN_007518C0(false);
 		DAT_00A9FAD1 = Scen->IsInputLocked;

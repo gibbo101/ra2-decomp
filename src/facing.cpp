@@ -178,7 +178,7 @@ int Exception_Dialog(void)
 #include "geometry.h"
 #include <imagehlp.h>
 
-const char * FUN_004E62B0(void);
+const char * Get_CPU_Type_Name(void);
 
 typedef BOOL  (WINAPI *SymCleanupType) (HANDLE hProcess);
 typedef BOOL  (WINAPI *SymGetSymFromAddrType) (HANDLE hProcess, DWORD Address, LPDWORD Displacement, PIMAGEHLP_SYMBOL Symbol);
@@ -406,7 +406,7 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, NULL, 0);
-	wsprintf(scrap, "CPU %s, MMX %s, Vendor: %s\r\n", FUN_004E62B0(), mmx ? "Yes" : "No", "Not available");
+	wsprintf(scrap, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
 	Add_Txt(scrap);
 
 	Add_Txt("\r\nDetails:\r\n");

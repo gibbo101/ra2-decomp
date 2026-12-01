@@ -78,7 +78,7 @@ int __fastcall FUN_005E6520(int value);
 extern int DAT_0088098C;
 extern int DAT_00880990;
 extern int DAT_00880994;
-void __fastcall FUN_0049B930(CoopCampaignClass * camp);
+void __fastcall Next_Map(CoopCampaignClass * camp);
 void Init_Random(void);
 
 HWND WS_Find_Dialog(int id);
@@ -93,7 +93,7 @@ extern int DAT_00ABF460[8];
 void __fastcall FUN_005EBC00(HWND dialog, int count);
 int __fastcall FUN_004E37D0(int index);
 void __fastcall FUN_004E3F70(HWND dialog, int slot, int value);
-bool __fastcall FUN_005E8760(void);
+bool __fastcall Is_Host(void);
 
 DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
 
@@ -584,7 +584,7 @@ void MPCooperative::FUN_005C21D0(HWND dialog, bool show)
 		} else {
 			ShowWindow(button, SW_HIDE);
 		}
-		if (FUN_005E8760()) {
+		if (Is_Host()) {
 			EnableWindow(button, TRUE);
 		} else {
 			EnableWindow(button, FALSE);
@@ -1170,7 +1170,7 @@ void MPCooperative::vt_entry_A0(bool playerWon)
 	if (playerWins) {
 		int scheme = GadgetClass::Get_Color_Scheme();
 		if (Current != NULL) {
-			FUN_0049B930(Current);
+			Next_Map(Current);
 			if (Current->FUN_0049C5A0()) {
 				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_COOP_SAVE_SUCCESS", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x5a8), scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			} else {
@@ -1269,7 +1269,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 		}
 	}
 	DynamicVectorClass<wchar_t *> names;
-	DAT_0089F518.FUN_0049E740(&names);
+	DAT_0089F518.Copy_Description_Names(&names);
 	int count = names.Length();
 	int i;
 	for (i = 0; i < count; i++) {
@@ -1302,7 +1302,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 	}
 	if (Current != 0 && Current->FUN_0049D120() && !Field49) {
 		char name[260];
-		Current->FUN_0049D390(name);
+		Current->Saved_Map_Is_Undefined(name);
 		strcat(name, ".MAP");
 		int map_count = maps->Count();
 		MultiMission const *found = 0;
@@ -1433,7 +1433,7 @@ void MPCooperative::vt_entry_94(void)
 	if (FUN_00775B20() == 0x6b) {
 		if (!Field49) {
 			char buffer[_MAX_PATH];
-			Current->FUN_0049D390(buffer);
+			Current->Saved_Map_Is_Undefined(buffer);
 			strcat(buffer, ".MAP");
 			MultiMission * found = NULL;
 			int n = Session.Scenarios.Count();

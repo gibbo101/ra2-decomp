@@ -55,7 +55,7 @@ class RadarClass: public DisplayClass
 
 	public:
 		RadarClass(void);
-		RadarClass(NoInitClass const & x) : BASECLASS(x) { unknown_14C0.FUN_00405BE0(); }
+		RadarClass(NoInitClass const & x) : BASECLASS(x) { unknown_14C0.Init(); }
 		virtual ~RadarClass(void) override;
 
 		int RadX;

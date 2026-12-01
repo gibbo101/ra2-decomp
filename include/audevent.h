@@ -56,10 +56,10 @@ void __cdecl FUN_004068E0(char const * fmt, ...);
 class AudioEvent
 {
 	public:
-		void FUN_004052E0(void);
+		void Audio_Event_Set_Flag_8(void);
 		void FUN_004052F0(void);
-		void FUN_004053E0(void);
-		void FUN_00405430(void);
+		void Audio_Event_Pause(void);
+		void Audio_Event_Resume(void);
 
 		ListNode nd;
 		ListNode local;

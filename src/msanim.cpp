@@ -33,7 +33,7 @@ extern ShapeFlags_Type FadeStages[4];
 extern int VideoModeWidth;
 extern int VideoModeHeight;
 
-SHPStruct * __fastcall FUN_004A3970(Wstring const & name, bool * loaded);
+SHPStruct * __fastcall Load_Cached_Or_Allocated_File_Wstring(Wstring const & name, bool * loaded);
 void __fastcall FUN_00406670(char const * name, int volume);
 
 // FUNCTION: GAMEMD 0x005CB590
@@ -81,7 +81,7 @@ MSShapeAnim::MSShapeAnim(Wstring const & name, int x, int y, ConvertClass * draw
 	ShapeFlags(flags),
 	AllocLoaded(false)
 {
-	Shape = FUN_004A3970(name, &AllocLoaded);
+	Shape = Load_Cached_Or_Allocated_File_Wstring(name, &AllocLoaded);
 	StartFrame = 0;
 	StopFrame = Shape->Get_Count() - 1;
 }

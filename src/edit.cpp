@@ -45,9 +45,9 @@ EditClass::EditClass(int id, wchar_t * text, int max_len, TextPrintType flags, i
 		}
 		if (w == -1) {
 			if (wcslen(String) > 0) {
-				Width = font->FUN_00433ED0(String, 0) + 6;
+				Width = font->String_Pixel_Width(String, 0) + 6;
 			} else {
-				Width = (font->FUN_00433ED0(L"X", 0) * (MaxLength+1)) + 2;
+				Width = (font->String_Pixel_Width(L"X", 0) * (MaxLength+1)) + 2;
 			}
 		}
 	}
@@ -153,8 +153,8 @@ void EditClass::Draw_Text(wchar_t const * text)
 	Conquer_Clip_Text_Print_Wide(text, DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(X+1, Y+1), ColorSchemes[Color], TBLACK, (TextPrintType)(TextFlags | flags), Width-2, 0);
 	BitFont * font = Font_From_TPF(TextFlags);
 	if (Has_Focus() && wcslen(text) < (unsigned)MaxLength &&
-		(font->FUN_00433ED0(text, 0) + font->FUN_00433ED0(L"_", 0) < Width-2)) {
-		Conquer_Clip_Text_Print_Wide(L"_", DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(X+1+font->FUN_00433ED0(text, 0), Y+1), ColorSchemes[Color], TBLACK, (TextPrintType)(TextFlags | flags), -1, 0);
+		(font->String_Pixel_Width(text, 0) + font->String_Pixel_Width(L"_", 0) < Width-2)) {
+		Conquer_Clip_Text_Print_Wide(L"_", DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(X+1+font->String_Pixel_Width(text, 0), Y+1), ColorSchemes[Color], TBLACK, (TextPrintType)(TextFlags | flags), -1, 0);
 	}
 }
 
@@ -180,7 +180,7 @@ bool EditClass::Handle_Key(KeyASCIIType ascii)
 			break;
 
 		default:
-			if ((font->FUN_00433ED0(String, 0) + font->FUN_004349B0(ascii)) >= (Width-2)) {
+			if ((font->String_Pixel_Width(String, 0) + font->Char_Pixel_Width(ascii)) >= (Width-2)) {
 				break;
 			}
 

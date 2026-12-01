@@ -51,8 +51,8 @@
 // _$E2
 
 extern ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectClass const * target);
-extern bool __fastcall FUN_00637AA0();
-extern int __fastcall FUN_00639DA0();
+extern bool __fastcall Planning_Active();
+extern int __fastcall Planning_Selection_Kind();
 
 extern const double ONE_RAD;
 extern const double DAT_007F02A8;
@@ -196,7 +196,7 @@ RadarClass::RadarClass(void) :
 {
 	Init_Radar();
 	PixelStack.Set_Growth_Step(500);
-	unknown_14C0.FUN_00405BE0();
+	unknown_14C0.Init();
 }
 
 // FUNCTION: GAMEMD 0x00652C00
@@ -686,7 +686,7 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key, int mod
 					object = NULL;
 					break;
 			}
-			if ((!FUN_00637AA0() || FUN_00639DA0() == -1) && action != ACTION_NONE) {
+			if ((!Planning_Active() || Planning_Selection_Kind() == -1) && action != ACTION_NONE) {
 				if (flags & LEFTUP) {
 					Map.Mouse_Left_Up(cell, shadow, object, action, true);
 				}
@@ -1634,7 +1634,7 @@ HRESULT RadarClass::Load(IStream * stream)
 			return(result);
 		}
 
-		unknown_14C0.FUN_00405BE0();
+		unknown_14C0.Init();
 
 		new (&PixelStack) FOUNDATION_LIST;
 
@@ -1684,7 +1684,7 @@ HRESULT RadarClass::Load(IStream * stream)
 			return(result);
 		}
 
-		unknown_14C0.FUN_00405BE0();
+		unknown_14C0.Init();
 		result = S_OK;
 	}
 	return(result);

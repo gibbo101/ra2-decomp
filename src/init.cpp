@@ -775,7 +775,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 	switch (message) {
 		case 0x497:
 			if (list) {
-				Options.FUN_005FC000(list);
+				Options.Fill_Movie_List(list);
 				if (SendMessage(list, LB_SETCURSEL, DAT_00825C80, 0) == -1) {
 					SendMessage(list, LB_SETCURSEL, 0, 0);
 				}
@@ -900,7 +900,7 @@ static CampaignType Choose_Campaign(void)
 	}
 
 	FUN_0072D9A0();
-	DAT_00A8F300.FUN_00405BE0();
+	DAT_00A8F300.Init();
 	DAT_00A8F7A0 = 0;
 	DAT_00A8F7A8 = 0;
 	HWND dialog = UI::BeginDialog(0x94, Campaign_Choice_Dialog_Proc, 0);
@@ -2412,13 +2412,13 @@ void FUN_005312A0(void)
 	textpt.X = 0;
 	textpt.Y = bounds.Height - 40;
 	if (font) {
-		textpt.X = bounds.Width - font->FUN_00433ED0(text, 0) - 10;
+		textpt.X = bounds.Width - font->String_Pixel_Width(text, 0) - 10;
 	}
 	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
 
 	text = StringTable::LoadString("GUI:WWBrand", NULL, "D:\\ra2mdpost\\Init.CPP", 0x134D);
 	if (font) {
-		textpt.X = bounds.Width - font->FUN_00433ED0(text, 0) - 10;
+		textpt.X = bounds.Width - font->String_Pixel_Width(text, 0) - 10;
 		textpt.Y = textpt.Y + font->field_1C + 3;
 	}
 	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
@@ -4963,7 +4963,7 @@ extern IDirectDraw * DAT_008A0094;
 int DAT_00825C8C = -1;
 int FUN_004E6190(void);
 int FUN_005CAFC0(void);
-char const * FUN_004E62B0(void);
+char const * Get_CPU_Type_Name(void);
 
 // FUNCTION: GAMEMD 0x005355D0
 int FUN_005355D0(void)
@@ -4999,8 +4999,8 @@ int FUN_005355D0(void)
 				cpu_rating = 1;
 				break;
 		}
-		FUN_004068E0("Profile: CPU:%d (%dMhz %s)\n", cpu_rating, mhz, FUN_004E62B0());
-		sprintf(DAT_00A8F314, "CPU: %d Mhz %s", mhz, FUN_004E62B0());
+		FUN_004068E0("Profile: CPU:%d (%dMhz %s)\n", cpu_rating, mhz, Get_CPU_Type_Name());
+		sprintf(DAT_00A8F314, "CPU: %d Mhz %s", mhz, Get_CPU_Type_Name());
 
 		MEMORYSTATUS memory;
 		memory.dwLength = sizeof(memory);

@@ -11,14 +11,14 @@
 #include "index.h"
 #include "keyboard.h"
 
-bool __fastcall FUN_0048BB40(CommandClass const * command, int key);
-bool __fastcall FUN_0048BB60(int key);
+bool __fastcall Command_Allows_Modified_Key(CommandClass const * command, int key);
+bool __fastcall Command_Allows_Key(int key);
 
 // SYNTHETIC: GAMEMD 0x0048BB20 SYMBOL
 // _$E2
 
 // FUNCTION: GAMEMD 0x0048BB40
-bool __fastcall FUN_0048BB40(CommandClass const * command, int key)
+bool __fastcall Command_Allows_Modified_Key(CommandClass const * command, int key)
 {
 	key &= ~KN_RLSE_BIT;
 	int plain = key & ~(WWKEY_SHIFT_BIT|WWKEY_ALT_BIT|WWKEY_CTRL_BIT|WWKEY_VK_BIT);
@@ -29,7 +29,7 @@ bool __fastcall FUN_0048BB40(CommandClass const * command, int key)
 }
 
 // FUNCTION: GAMEMD 0x0048BB60
-bool __fastcall FUN_0048BB60(int input)
+bool __fastcall Command_Allows_Key(int input)
 {
 	int key = input & ~KN_RLSE_BIT;
 	int plain = key & ~(WWKEY_SHIFT_BIT|WWKEY_ALT_BIT|WWKEY_CTRL_BIT|WWKEY_VK_BIT);

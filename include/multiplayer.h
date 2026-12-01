@@ -47,7 +47,7 @@ class MultiplayerGameMode
 		bool FUN_005D63E0(MultiMission const * map);
 		MultiplayerTeam * FUN_005D6620(int index);
 		void FUN_005D6750(void);
-		bool FUN_005D6D80(void);
+		bool Create_Starting_Objects(void);
 
 		MultiplayerGameMode(NoInitClass const &) {}
 		MultiplayerGameMode(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex);

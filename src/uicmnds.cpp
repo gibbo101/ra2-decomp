@@ -77,8 +77,8 @@ extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
 extern int DAT_0084555C;
 namespace Unsorted { extern int MuteSWLaunches; extern int CurrentFrame; }
-bool FUN_00637AA0(void);
-void FUN_0063A0D0(void);
+bool Planning_Active(void);
+void Planning_Refuse_No_Guard_Area(void);
 extern int DAT_00845550;
 extern int DAT_00845554;
 void __fastcall FUN_007313A0(int group);
@@ -92,9 +92,9 @@ extern int DAT_00880990;
 class PlanningNode;
 PlanningNode * FUN_0063AC60(void);
 void __fastcall FUN_00637D00(PlanningNode * node);
-void FUN_006379C0(void);
-void FUN_00637A10(void);
-void __fastcall FUN_0063A120(bool a, bool b);
+void Planning_Begin(void);
+void Planning_End(void);
+void __fastcall Planning_Intro(bool a, bool b);
 #include "beacon.h"
 extern BeaconManagerClass BeaconManager;
 
@@ -235,8 +235,8 @@ void FUN_00730AF0(void)
 // FUNCTION: GAMEMD 0x00730D60
 void FUN_00730D60(void)
 {
-	if (FUN_00637AA0()) {
-		FUN_0063A0D0();
+	if (Planning_Active()) {
+		Planning_Refuse_No_Guard_Area();
 		return;
 	}
 	if (CurrentObject.Count() > 0) {
@@ -535,17 +535,17 @@ void FUN_00731A30(void)
 void __fastcall FUN_00731A50(bool flag)
 {
 	if (!Unsorted::MuteSWLaunches) {
-		FUN_006379C0();
-		FUN_0063A120(flag, true);
+		Planning_Begin();
+		Planning_Intro(flag, true);
 	}
 }
 
 // FUNCTION: GAMEMD 0x00731A70
 void __fastcall FUN_00731A70(bool flag)
 {
-	FUN_00637A10();
+	Planning_End();
 	if (!Unsorted::MuteSWLaunches) {
-		FUN_0063A120(flag, false);
+		Planning_Intro(flag, false);
 	}
 }
 
@@ -556,7 +556,7 @@ namespace Unsorted { extern int NavCycleMode; }
 // FUNCTION: GAMEMD 0x00731A90
 bool FUN_00731A90(void)
 {
-	return FUN_00637AA0();
+	return Planning_Active();
 }
 
 static inline bool All_Selected_Can_Attack_Move(void)

@@ -52,7 +52,7 @@
 // _$E103
 
 int MovieInt1 = 0;
-extern MovieHandle * DAT_00ABF3F8;
+extern MovieHandle * CurrentMovieHandle;
 namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie(void); }
 
 extern int FUN_00407000(void);
@@ -406,9 +406,9 @@ void VQMovieHandle::Pause(bool pause)
 // FUNCTION: GAMEMD 0x005C02C0
 void VQMovieHandle::Stop(void)
 {
-	DAT_00ABF3F8 = this;
+	CurrentMovieHandle = this;
 	Movie_Play(Player, true, THEME_NONE, false);
-	DAT_00ABF3F8 = NULL;
+	CurrentMovieHandle = NULL;
 }
 
 // FUNCTION: GAMEMD 0x005C02E0
@@ -493,9 +493,9 @@ void BinkMovieHandle::Pause(bool pause)
 // FUNCTION: GAMEMD 0x005C0550
 void BinkMovieHandle::Stop(void)
 {
-	DAT_00ABF3F8 = this;
+	CurrentMovieHandle = this;
 	((BinkHandle *)Player)->FUN_00432C70();
-	DAT_00ABF3F8 = NULL;
+	CurrentMovieHandle = NULL;
 }
 
 // FUNCTION: GAMEMD 0x005C0570
@@ -563,7 +563,7 @@ MovieHandle::~MovieHandle(void)
 }
 
 // FUNCTION: GAMEMD 0x005C0640
-bool __fastcall FUN_005C0640(char const * name, char * out, bool unused)
+bool __fastcall Movie_Find_Movie_File(char const * name, char * out, bool unused)
 {
 	char buffer[200];
 	strcpy(buffer, name);
@@ -572,7 +572,7 @@ bool __fastcall FUN_005C0640(char const * name, char * out, bool unused)
 		ext++;
 	}
 	*ext = '\0';
-	Options.FUN_005FBF80(buffer);
+	Options.Unlock_Movie(buffer);
 	strcpy(ext, ".BIK");
 	if (CCFileClass(buffer).Is_Available()) {
 		if (out != NULL) {
@@ -596,7 +596,7 @@ void __cdecl FUN_004068E0(char const *, ...);
 MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * surface, Rect * bounds)
 {
 	char buffer[200];
-	if (surface == NULL || !FUN_005C0640(name, buffer, true)) {
+	if (surface == NULL || !Movie_Find_Movie_File(name, buffer, true)) {
 		return(NULL);
 	}
 	Rect r;
@@ -620,19 +620,19 @@ MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * 
 }
 
 
-extern int DAT_00ABF3F4;
+extern int CurrentVQAMovie;
 
 // FUNCTION: GAMEMD 0x005C0980
 bool __fastcall Game::IsMoviePlaying(void)
 {
-	return(DAT_00ABF3F4 != 0 || DAT_00ABF3F8 != NULL);
+	return(CurrentVQAMovie != 0 || CurrentMovieHandle != NULL);
 }
 
 // FUNCTION: GAMEMD 0x005C09A0
 void __fastcall Game::BlitMovie(void)
 {
-	if (DAT_00ABF3F8 != NULL) {
-		DAT_00ABF3F8->Blit();
+	if (CurrentMovieHandle != NULL) {
+		CurrentMovieHandle->Blit();
 	}
 }
 

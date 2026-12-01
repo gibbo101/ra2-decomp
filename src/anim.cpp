@@ -147,8 +147,8 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 {
 	PaletteName[0] = 0;
 	Create_ID();
-	StartSoundAudioController.FUN_00405BE0();
-	StopSoundAudioController.FUN_00405BE0();
+	StartSoundAudioController.Init();
+	StopSoundAudioController.Init();
 	Array.Add(this);
 	IsActive = true;
 
@@ -285,8 +285,8 @@ AnimClass::AnimClass(void) :
 	PowerOff(false)
 {
 	Array.Add(this);
-	StartSoundAudioController.FUN_00405BE0();
-	StopSoundAudioController.FUN_00405BE0();
+	StartSoundAudioController.Init();
+	StopSoundAudioController.Init();
 	IsActive = true;
 }
 
@@ -919,8 +919,8 @@ HRESULT STDMETHODCALLTYPE AnimClass::Load(IStream * stream)
 	HRESULT result = BASECLASS::Load(stream);
 	if (SUCCEEDED(result)) {
 		new (this) AnimClass(NoInitClass());
-		StartSoundAudioController.FUN_00405BE0();
-		StopSoundAudioController.FUN_00405BE0();
+		StartSoundAudioController.Init();
+		StopSoundAudioController.Init();
 
 		Swizzle_Pointer(&Type);
 		Swizzle_Pointer(&OwnerObject);

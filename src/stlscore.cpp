@@ -59,7 +59,7 @@ void __fastcall FUN_0072D300(int side);
 void FUN_0072D350(void);
 void __fastcall FUN_0072E9F0(Surface * surface, Rect * rect);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
-int CALLBACK FUN_006C8FF0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int __fastcall FUN_00622B50(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // SYNTHETIC: GAMEMD 0x006C8E50 SYMBOL
@@ -84,7 +84,7 @@ void STLScoreScreen::Present(void)
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
 	FUN_0072E9F0(HiddenSurface, &rect);
 	FUN_004F4780(true, HiddenSurface, false);
-	FUN_0060D380(0x103, FUN_006C8FF0, false);
+	FUN_0060D380(0x103, Score_Dialog_Proc, false);
 	FUN_0072E9F0(HiddenSurface, &rect);
 	FUN_004F4780(true, HiddenSurface, false);
 	FUN_0072D350();
@@ -116,7 +116,7 @@ extern HouseClass ** DAT_00A8022C;
 extern int DAT_00A80238;
 
 // FUNCTION: GAMEMD 0x006C8FF0
-int CALLBACK FUN_006C8FF0(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int handled = FUN_00622B50(window, message, wparam, lparam);
 	if (handled) {
@@ -141,7 +141,7 @@ int CALLBACK FUN_006C8FF0(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 		break;
 	case 0x497:
 	{
-		DAT_00B0BF28.FUN_00405BE0();
+		DAT_00B0BF28.Init();
 		DAT_00B0BF64 = 1;
 		int par = 0;
 		if (Scen->Difficulty == 0) {

@@ -309,8 +309,8 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	memset(Anims, 0, sizeof(Anims));
 	for (int k = 0; k < 8; k++) DamageFireAnims[k] = NULL;
 	for (int j = 0; j < BANIM_COUNT; j++) AnimStates[j] = false;
-	Audio7.FUN_00405BE0();
-	Audio8.FUN_00405BE0();
+	Audio7.Init();
+	Audio8.Init();
 	BarrelPitch.Set_Desired(Dir256(DIR_E));
 	BuildingStage.Set_Stage(0);
 
@@ -395,7 +395,7 @@ BuildingClass::~BuildingClass(void)
 }
 
 // FUNCTION: GAMEMD 0x0043C0D0
-void BuildingClass::FUN_0043C0D0(void)
+void BuildingClass::Create_Damage_Fires(void)
 {
 	int count = Rule->DamageFireTypes.Count();
 	if (count) {
@@ -1483,7 +1483,7 @@ void BuildingClass::AI(void)
 	}
 	if (damaged != RequiresDamageFires) {
 		if (damaged) {
-			FUN_0043C0D0();
+			Create_Damage_Fires();
 		} else {
 			FUN_0043C2A0();
 		}
@@ -1587,7 +1587,7 @@ void BuildingClass::AI(void)
 			return;
 		}
 
-		FUN_004503F0();
+		Run_Delayed_Fire();
 
 		if (Class->Overpowerable) {
 			FUN_00450590();
@@ -6236,7 +6236,7 @@ void BuildingClass::Rotation_AI(void)
 }
 
 // FUNCTION: GAMEMD 0x004503F0
-void BuildingClass::FUN_004503F0(void)
+void BuildingClass::Run_Delayed_Fire(void)
 {
 	if (PrismStage != 0) {
 		if (--DelayBeforeFiring <= 0) {
@@ -7525,8 +7525,8 @@ HRESULT STDMETHODCALLTYPE BuildingClass::Load(IStream * stream)
 		Swizzle_Pointer(&AnimToTrack);
 		Swizzle_Pointer(&PsiWarnAnim);
 		Swizzle_Pointer(&BuildingLight);
-		Audio7.FUN_00405BE0();
-		Audio8.FUN_00405BE0();
+		Audio7.Init();
+		Audio8.Init();
 		Swizzle_Pointer(&SecretProduction);
 
 		hr = stream->Read(&count, sizeof(count), NULL);

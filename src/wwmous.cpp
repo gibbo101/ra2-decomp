@@ -40,10 +40,10 @@ struct MouseThreadInfo {
 };
 
 extern MouseThreadInfo DAT_00B78138;
-extern WWMouseClass * DAT_00B78164;
+extern WWMouseClass * _Mouse;
 extern HANDLE DAT_00B78168;
-extern int DAT_00B7816C;
-extern HANDLE DAT_00B78154;
+extern int MouseThreadActive;
+extern HANDLE MouseThread;
 extern DWORD DAT_00B78158;
 #include "_surface.h"
 extern int DAT_00886FB8;
@@ -70,8 +70,8 @@ static inline void Unblock_Mouse(void)
 // FUNCTION: GAMEMD 0x007B84D0
 void __cdecl Process_Mouse_Unthreaded(void)
 {
-	if (DAT_00B7816C == 0 && DAT_00B78164 != 0) {
-		DAT_00B78164->Process_Mouse();
+	if (MouseThreadActive == 0 && _Mouse != 0) {
+		_Mouse->Process_Mouse();
 	}
 }
 
@@ -85,20 +85,20 @@ void __cdecl FUN_007B84F0(void)
 	if (DAT_00B78168 == 0) {
 		DAT_00B78168 = CreateMutexA(0, 0, 0);
 	}
-	if (DAT_00B7816C == 0 && DAT_00B78168 != 0) {
+	if (MouseThreadActive == 0 && DAT_00B78168 != 0) {
 		DAT_00B78138.Reset();
-		DAT_00B78154 = CreateThread(0, 0x1000, Mouse_Thread, &DAT_00B78138, 0, &DAT_00B78158);
-		if (DAT_00B78154 != 0) {
-			DAT_00B7816C = 1;
-			if (SetThreadPriority(DAT_00B78154, 15) == 0) {
+		MouseThread = CreateThread(0, 0x1000, Mouse_Thread, &DAT_00B78138, 0, &DAT_00B78158);
+		if (MouseThread != 0) {
+			MouseThreadActive = 1;
+			if (SetThreadPriority(MouseThread, 15) == 0) {
 				FormatMessageA(0x1000, 0, GetLastError(), 0, message, 0x400, 0);
 				FUN_004068E0("Unable to change the priority of the mouse thread - %s\n", message);
 				while (DAT_00B78138.Done == 0) {
 					Sleep(0);
 				}
-				WaitForSingleObject(DAT_00B78154, 5000);
-				CloseHandle(DAT_00B78154);
-				DAT_00B7816C = 0;
+				WaitForSingleObject(MouseThread, 5000);
+				CloseHandle(MouseThread);
+				MouseThreadActive = 0;
 			}
 		}
 	}
@@ -113,8 +113,8 @@ DWORD WINAPI Mouse_Thread(void * param)
 	if (info->Stop == 0) {
 		do {
 			Block_Mouse();
-			if (DAT_00B78164 != 0) {
-				DAT_00B78164->Process_Mouse();
+			if (_Mouse != 0) {
+				_Mouse->Process_Mouse();
 			}
 			Unblock_Mouse();
 			Sleep((DWORD)info->Delay);
@@ -128,14 +128,14 @@ DWORD WINAPI Mouse_Thread(void * param)
 // FUNCTION: GAMEMD 0x007B86B0
 void __cdecl FUN_007B86B0(void)
 {
-	if (DAT_00B7816C != 0) {
+	if (MouseThreadActive != 0) {
 		DAT_00B78138.Stop = 1;
 		while (DAT_00B78138.Done == 0) {
 			Sleep(0);
 		}
-		WaitForSingleObject(DAT_00B78154, 5000);
-		CloseHandle(DAT_00B78154);
-		DAT_00B7816C = 0;
+		WaitForSingleObject(MouseThread, 5000);
+		CloseHandle(MouseThread);
+		MouseThreadActive = 0;
 	}
 	if (DAT_00B78168 != 0) {
 		CloseHandle(DAT_00B78168);
@@ -172,7 +172,7 @@ WWMouseClass::WWMouseClass(DSurface * surface, HWND window) :
 	Calc_Confining_Rect();
 	MouseXHot = Rect0.X + Rect0.Width / 2;
 	MouseYHot = Rect0.Y + Rect0.Height / 2;
-	DAT_00B78164 = this;
+	_Mouse = this;
 	Unblock_Mouse();
 	Hide_System_Cursor();
 }
@@ -181,8 +181,8 @@ WWMouseClass::WWMouseClass(DSurface * surface, HWND window) :
 WWMouseClass::~WWMouseClass(void)
 {
 	Block_Mouse();
-	if (DAT_00B78164 == this) {
-		DAT_00B78164 = 0;
+	if (_Mouse == this) {
+		_Mouse = 0;
 	}
 	Unblock_Mouse();
 	if (field_44 != 0) {

@@ -230,12 +230,12 @@ int MessageListClass::Concat_Message(wchar_t const * name, int id, wchar_t const
 	if ((wcslen(msg) + wcslen(txt)) < (unsigned)MaxChars) {
 		wchar_t * concat_test = new wchar_t [MaxChars + 1];
 		BitFont * font = Font_From_TPF(tlabel->Style);
-		int name_width = font->FUN_00433ED0(tlabel->Text, 0) - font->FUN_00433ED0(msg, 0);
+		int name_width = font->String_Pixel_Width(tlabel->Text, 0) - font->String_Pixel_Width(msg, 0);
 		int width;
 
 		wcscpy(concat_test, msg);
 		wcscat(concat_test, txt);
-		width = font->FUN_00433ED0(concat_test, 0) + name_width;
+		width = font->String_Pixel_Width(concat_test, 0) + name_width;
 		min_chars = 10;
 		while (width >= Width) {
 			max_chars = wcslen(msg);
@@ -245,7 +245,7 @@ int MessageListClass::Concat_Message(wchar_t const * name, int id, wchar_t const
 			Trim_Message(NULL, msg, min_chars, max_chars, 0);
 			wcscpy(concat_test, msg);
 			wcscat(concat_test, txt);
-			width = font->FUN_00433ED0(concat_test, 0) + name_width;
+			width = font->String_Pixel_Width(concat_test, 0) + name_width;
 		}
 		delete [] concat_test;
 		wcscat(msg, txt);
@@ -498,7 +498,7 @@ int MessageListClass::Input(KeyNumType &input, wchar_t definput)
 						EditBuf[EditCurPos] = 0;
 						retcode = 1;
 						font = Font_From_TPF(EditLabel->Style);
-						width = font->FUN_00433ED0(EditBuf, 0);
+						width = font->String_Pixel_Width(EditBuf, 0);
 						if (width < Width - 10) {
 							goto key_done;
 						}
@@ -534,7 +534,7 @@ void MessageListClass::Draw(void)
 		Hide_Mouse();
 		EditLabel->Draw_Me(true);
 		BitFont * font = Font_From_TPF(EditLabel->Style);
-		int textwidth = font->FUN_00433ED0(EditLabel->Text, 0);
+		int textwidth = font->String_Pixel_Width(EditLabel->Text, 0);
 		if (CursorChar && (EditCurPos - EditInitPos) < (MaxChars - 1) && EditLabel->Has_Focus()) {
 			txt[0] = CursorChar;
 			Point2D pt(EditLabel->X + textwidth, EditLabel->Y);
@@ -680,11 +680,11 @@ TextLabelClass * MessageListClass::Add_Message(wchar_t const * name, int id, wch
 		wcscat(message, L":");
 	}
 	int namelen = wcslen(message);
-	int namewidth = font->FUN_00433ED0(message, 0);
+	int namewidth = font->String_Pixel_Width(message, 0);
 	int textlen = wcslen(txt);
 	int width = Width - namewidth - 8;
 	if (width <= 0) return NULL;
-	int print_this_pass = font->FUN_00433F50(txt, width, MAX_MESSAGE_LENGTH - 1, 1);
+	int print_this_pass = font->Chars_In_Width(txt, width, MAX_MESSAGE_LENGTH - 1, 1);
 	if (print_this_pass < 0) return NULL;
 	wcsncat(message, txt, print_this_pass);
 	message[namelen + print_this_pass] = 0;

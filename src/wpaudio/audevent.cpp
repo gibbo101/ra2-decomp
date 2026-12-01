@@ -19,8 +19,8 @@ namespace Randomizer { extern Random2Class Global; }
 
 extern AudioAttribs * AudioSoundAttribs;
 extern AudioAttribs * AudioGroupAttribs1;
-extern int DAT_00B1D3A8;
-extern int DAT_00B1D3AC;
+extern int Audio_Static_Sound_Count;
+extern int Audio_Static_Sound_Maximum;
 AudioSample * __fastcall eventNextSample(AudioEvent * event);
 AudioSample * __fastcall eventFirstSample(AudioEvent * event);
 int __fastcall eventLoadSchedule(AudioEvent * event);
@@ -743,7 +743,7 @@ void AudioFlushAllDeadEvents(void)
 }
 
 // FUNCTION: GAMEMD 0x00405130
-int VocClass::FUN_00405130(void)
+int VocClass::Audio_Event_Type_Range(void)
 {
 	if (!initialized) {
 		return 0;
@@ -752,7 +752,7 @@ int VocClass::FUN_00405130(void)
 }
 
 // FUNCTION: GAMEMD 0x00405140
-float VocClass::FUN_00405140(void)
+float VocClass::Audio_Event_Type_Get_Rate(void)
 {
 	if (!initialized) {
 		return 0.0f;
@@ -761,7 +761,7 @@ float VocClass::FUN_00405140(void)
 }
 
 // FUNCTION: GAMEMD 0x00405160
-int VocClass::FUN_00405160(void)
+int VocClass::Audio_Event_Type_Flags(void)
 {
 	if (!initialized) {
 		return 0;
@@ -770,7 +770,7 @@ int VocClass::FUN_00405160(void)
 }
 
 // FUNCTION: GAMEMD 0x00405170
-char const * VocClass::FUN_00405170(void)
+char const * VocClass::Audio_Event_Type_Name(void)
 {
 	if (!initialized) {
 		return "no events";
@@ -813,7 +813,7 @@ AudioEvent * __fastcall AudioEventCreate(VocClass * eclass)
 }
 
 // FUNCTION: GAMEMD 0x004052E0
-void AudioEvent::FUN_004052E0(void)
+void AudioEvent::Audio_Event_Set_Flag_8(void)
 {
 	flags |= mAUDIO_EVENT_NO_ATTACK;
 }
@@ -833,7 +833,7 @@ void __fastcall AudioEventKill(AudioEvent * event)
 }
 
 // FUNCTION: GAMEMD 0x004053E0
-void AudioEvent::FUN_004053E0(void)
+void AudioEvent::Audio_Event_Pause(void)
 {
 	if (!AudioEventIsPaused(this)) {
 		if (state == AUDIO_EVENT_WAITING) {
@@ -844,7 +844,7 @@ void AudioEvent::FUN_004053E0(void)
 }
 
 // FUNCTION: GAMEMD 0x00405430
-void AudioEvent::FUN_00405430(void)
+void AudioEvent::Audio_Event_Resume(void)
 {
 	if (AudioEventIsPaused(this)) {
 		LockRelease(&paused);
@@ -1106,7 +1106,7 @@ AudioChannel * __fastcall audioPrepareChannel(int pri, int flags)
 }
 
 // FUNCTION: GAMEMD 0x00405BE0
-void AudioController::FUN_00405BE0(void)
+void AudioController::Init(void)
 {
 	AudioIndex = (void **)&AudioIDXData::Instance;
 	Event = NULL;
@@ -1138,7 +1138,7 @@ void AudioController::StopLooping(void)
 {
 	AudioEvent * event = GetEvent();
 
-	if (event && event->eclass->FUN_00406650()) {
+	if (event && event->eclass->Audio_Event_Type_Loops_Forever()) {
 		AudioEventKill(event);
 		Event = NULL;
 	}
@@ -1162,7 +1162,7 @@ void AudioController::EndLooping(void)
 {
 	AudioEvent * event = GetEvent();
 
-	if (event && event->eclass->FUN_00406650()) {
+	if (event && event->eclass->Audio_Event_Type_Loops_Forever()) {
 		AudioEventEnd(event);
 		Event = NULL;
 	}
@@ -1282,7 +1282,7 @@ VocClass * __fastcall AudioController::FUN_00406310(AudioEvent * event)
 // FUNCTION: GAMEMD 0x00406320
 int __fastcall AudioEventNeverEnds(AudioEvent * event)
 {
-	return event->eclass->FUN_00406650();
+	return event->eclass->Audio_Event_Type_Loops_Forever();
 }
 
 // FUNCTION: GAMEMD 0x00406340
@@ -1313,7 +1313,7 @@ VocClass * __fastcall AudioEventClassFind(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x004063B0
-VocClass * __fastcall FUN_004063B0(char const * name)
+VocClass * __fastcall Audio_Event_Type_Find(char const * name)
 {
 	VocClass * eclass;
 
@@ -1349,7 +1349,7 @@ VocClass * __fastcall FUN_004063B0(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x004064A0
-int __fastcall VocClass::FUN_004064A0(char const * sample)
+int __fastcall VocClass::Audio_Event_Type_Add_Sample(char const * sample)
 {
 	int index;
 
@@ -1373,32 +1373,32 @@ int __fastcall VocClass::FUN_004064A0(char const * sample)
 }
 
 // FUNCTION: GAMEMD 0x00406520
-void __fastcall VocClass::FUN_00406520(int attack)
+void __fastcall VocClass::Audio_Event_Type_Set_Intro(int attack)
 {
 	Attack = attack;
 }
 
 // FUNCTION: GAMEMD 0x00406530
-void __fastcall VocClass::FUN_00406530(int decay)
+void __fastcall VocClass::Audio_Event_Type_Set_Outro(int decay)
 {
 	Decay = decay;
 }
 
 // FUNCTION: GAMEMD 0x00406540
-void __fastcall VocClass::FUN_00406540(int priority)
+void __fastcall VocClass::Audio_Event_Type_Set_Priority(int priority)
 {
 	Priority = priority;
 }
 
 // FUNCTION: GAMEMD 0x00406550
-void __fastcall VocClass::FUN_00406550(int volume)
+void __fastcall VocClass::Audio_Event_Type_Set_Volume(int volume)
 {
 	AudioLevelSet(&Volume, volume);
 	AudioLevelUpdate(&Volume);
 }
 
 // FUNCTION: GAMEMD 0x00406570
-void __fastcall VocClass::FUN_00406570(int control)
+void __fastcall VocClass::Audio_Event_Type_Set_Flags(int control)
 {
 	Control = control;
 	if (control & AUDIO_EVENT_CTRL_ATTACK) {
@@ -1418,45 +1418,45 @@ void __fastcall VocClass::FUN_00406570(int control)
 }
 
 // FUNCTION: GAMEMD 0x004065C0
-void __fastcall VocClass::FUN_004065C0(int type)
+void __fastcall VocClass::Audio_Event_Type_Set_Type(int type)
 {
 	Type = type;
 }
 
 // FUNCTION: GAMEMD 0x004065D0
-void __fastcall VocClass::FUN_004065D0(int limit)
+void __fastcall VocClass::Audio_Event_Type_Set_Limit(int limit)
 {
 	Limit = limit;
 }
 
 // FUNCTION: GAMEMD 0x004065E0
-void __fastcall VocClass::FUN_004065E0(int range)
+void __fastcall VocClass::Audio_Event_Type_Set_Range(int range)
 {
 	Range = range;
 }
 
 // FUNCTION: GAMEMD 0x004065F0
-void VocClass::FUN_004065F0(float minVolume)
+void VocClass::Audio_Event_Type_Set_Min_Volume(float minVolume)
 {
 	MinVolume = minVolume;
 }
 
 // FUNCTION: GAMEMD 0x00406600
-void __fastcall VocClass::FUN_00406600(int minDelay, int maxDelay)
+void __fastcall VocClass::Audio_Event_Type_Set_Delay(int minDelay, int maxDelay)
 {
 	MinDelay = minDelay;
 	MaxDelay = maxDelay;
 }
 
 // FUNCTION: GAMEMD 0x00406610
-void __fastcall VocClass::FUN_00406610(int minShift, int maxShift)
+void __fastcall VocClass::Audio_Event_Type_Set_FShift(int minShift, int maxShift)
 {
 	MinFDelta = minShift;
 	MaxFDelta = maxShift;
 }
 
 // FUNCTION: GAMEMD 0x00406620
-void __fastcall VocClass::FUN_00406620(int shift)
+void __fastcall VocClass::Audio_Event_Type_Set_Percent(int shift)
 {
 	if (shift > 100) {
 		shift = 100;
@@ -1467,13 +1467,13 @@ void __fastcall VocClass::FUN_00406620(int shift)
 }
 
 // FUNCTION: GAMEMD 0x00406640
-void __fastcall VocClass::FUN_00406640(int loop)
+void __fastcall VocClass::Audio_Event_Type_Set_Loop(int loop)
 {
 	Loop = loop;
 }
 
 // FUNCTION: GAMEMD 0x00406650
-int VocClass::FUN_00406650(void)
+int VocClass::Audio_Event_Type_Loops_Forever(void)
 {
 	if ((Control & AUDIO_EVENT_CTRL_LOOP) && !Loop) {
 		return 1;
@@ -1525,13 +1525,13 @@ void __fastcall AudioEventsDump(void (__fastcall * print)(char const * line))
 	if (audioCache) {
 		sprintf(buffer, "AudioEvents : %05d - Max: %05d", AudioEventsCount, AudioEventsPeak);
 		print(buffer);
-		sprintf(buffer, "StaticSounds: %05d - Max: %05d", DAT_00B1D3A8, DAT_00B1D3AC);
+		sprintf(buffer, "StaticSounds: %05d - Max: %05d", Audio_Static_Sound_Count, Audio_Static_Sound_Maximum);
 		print(buffer);
 	}
 }
 
 // FUNCTION: GAMEMD 0x004067D0
-int __fastcall FUN_004067D0(char const * name, int * priority)
+int __fastcall Audio_Priority_From_Name(char const * name, int * priority)
 {
 	EventKeyword * entry;
 
@@ -1547,7 +1547,7 @@ int __fastcall FUN_004067D0(char const * name, int * priority)
 }
 
 // FUNCTION: GAMEMD 0x00406820
-int __fastcall FUN_00406820(int * control, char const * name)
+int __fastcall Audio_Control_Apply_Keyword(int * control, char const * name)
 {
 	EventKeyword * entry;
 
@@ -1563,7 +1563,7 @@ int __fastcall FUN_00406820(int * control, char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00406870
-int __fastcall FUN_00406870(int * type, char const * name)
+int __fastcall Audio_Event_Apply_Keyword(int * type, char const * name)
 {
 	EventKeyword * entry;
 

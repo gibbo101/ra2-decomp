@@ -62,8 +62,8 @@ extern DebugPage * DAT_00ABF23C;
 extern HWND DAT_00ABF240;
 extern HGDIOBJ DAT_00ABF244;
 extern TEXTMETRIC DAT_00ABF1C8;
-extern void FUN_005BC530(void);
-extern void FUN_005BC3C0(void);
+extern void Mono_Window_Create(void);
+extern void Mono_Window_Show(void);
 extern void __fastcall FUN_0053E420(HWND);
 extern void __fastcall FUN_0053E3C0(HWND);
 extern int DAT_00ABF128;
@@ -77,7 +77,7 @@ extern BOOL CALLBACK FUN_005BC6E0(HWND, UINT, WPARAM, LPARAM);
 // _$E38
 
 // FUNCTION: GAMEMD 0x005BC180
-void __fastcall FUN_005BC180(HINSTANCE instance, HWND window, bool enabled)
+void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 {
 	DAT_00ABF230 = instance;
 	DAT_00ABF234 = window;
@@ -91,7 +91,7 @@ void __fastcall FUN_005BC180(HINSTANCE instance, HWND window, bool enabled)
 	}
 	if (DAT_00ABF239 && DAT_00ABF238) {
 		if (DAT_00ABF240 == NULL) {
-			FUN_005BC530();
+			Mono_Window_Create();
 		}
 		DAT_00ABF23A = true;
 		ShowWindow(DAT_00ABF240, SW_SHOWNORMAL);
@@ -100,7 +100,7 @@ void __fastcall FUN_005BC180(HINSTANCE instance, HWND window, bool enabled)
 }
 
 // FUNCTION: GAMEMD 0x005BC300
-void FUN_005BC300(void)
+void Mono_Window_Shutdown(void)
 {
 	for (int i = 0; i < 8; i++) {
 		if (DAT_00ABF168[i] != NULL) {
@@ -124,15 +124,15 @@ void Debug_Window_Show_Or_Defer(void)
 		DAT_00ABF239 = true;
 		return;
 	}
-	FUN_005BC3C0();
+	Mono_Window_Show();
 }
 
 // FUNCTION: GAMEMD 0x005BC3C0
-void FUN_005BC3C0(void)
+void Mono_Window_Show(void)
 {
 	if (DAT_00ABF238) {
 		if (DAT_00ABF240 == NULL) {
-			FUN_005BC530();
+			Mono_Window_Create();
 		}
 		DAT_00ABF23A = true;
 		ShowWindow(DAT_00ABF240, SW_SHOWNORMAL);
@@ -141,7 +141,7 @@ void FUN_005BC3C0(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC400
-void FUN_005BC400(void)
+void Mono_Window_Hide(void)
 {
 	DAT_00ABF239 = false;
 	if (DAT_00ABF240 != NULL) {
@@ -189,7 +189,7 @@ void Debug_Window_Reset_Pages(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC530
-void FUN_005BC530(void)
+void Mono_Window_Create(void)
 {
 	DAT_00ABF240 = CreateDialogParamA(DAT_00ABF230, MAKEINTRESOURCE(248), DAT_00ABF234, (DLGPROC)FUN_005BC6E0, 0);
 	FUN_0053E3C0(DAT_00ABF240);
@@ -275,7 +275,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		if (DAT_00ABF224 == NULL) {
 			AudioController * controller = &DAT_00ABF198;
 			DAT_00ABF224 = controller;
-			controller->FUN_00405BE0();
+			controller->Init();
 		}
 		switch (wparam) {
 		case '1':
@@ -402,7 +402,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		}
 	}
 	if (msg == WM_COMMAND) {
-		FUN_005BC400();
+		Mono_Window_Hide();
 		return TRUE;
 	}
 	return FALSE;

@@ -82,8 +82,8 @@ VoxelAnimClass::VoxelAnimClass(VoxelAnimTypeClass const * type, Coord const & co
 	ECCounter(0)
 {
 	Create_ID();
-	Audio3.FUN_00405BE0();
-	Audio4.FUN_00405BE0();
+	Audio3.Init();
+	Audio4.Init();
 	ECCounter = Class->Duration;
 	VoxelAnims.Add(this);
 
@@ -140,8 +140,8 @@ VoxelAnimClass::VoxelAnimClass(void) :
 	ECCounter(0)
 {
 	Create_ID();
-	Audio3.FUN_00405BE0();
-	Audio4.FUN_00405BE0();
+	Audio3.Init();
+	Audio4.Init();
 	VoxelAnims.Add(this);
 }
 
@@ -391,8 +391,8 @@ HRESULT STDMETHODCALLTYPE VoxelAnimClass::Load(IStream * stream)
 	HRESULT result = BASECLASS::Load(stream);
 	if (SUCCEEDED(result)) {
 		new (this) VoxelAnimClass(NoInitClass());
-		Audio3.FUN_00405BE0();
-		Audio4.FUN_00405BE0();
+		Audio3.Init();
+		Audio4.Init();
 
 		Swizzle_Pointer(&Class);
 		Swizzle_Pointer(&AttachedParticleSys);

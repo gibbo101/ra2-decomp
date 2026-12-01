@@ -50,7 +50,7 @@ extern CRITICAL_SECTION DAT_00AA0400;
 extern int DAT_00AA0434;
 extern int DAT_00AA0438;
 extern short DAT_00AA0168[256];
-extern int DAT_00828140;
+extern int IPXProtocol;
 extern int MessageLoopCount;
 extern int DAT_00AA043C;
 extern int DAT_00AA0440;
@@ -78,7 +78,7 @@ struct MessageRecord {
 extern void __cdecl FUN_004068E0(char const * fmt, ...);
 extern char const DAT_0081628C[];
 DWORD WINAPI Audio_File_Thread(StreamerThreadData * data);
-void __fastcall FUN_0053E1D0(void);
+void __fastcall Audio_File_Shutdown(void);
 void __fastcall FUN_0053E3C0(HWND window);
 extern StreamerThreadData DAT_00AA0378;
 extern HANDLE DAT_00AA03F8;
@@ -87,7 +87,7 @@ extern int DAT_00AA0454;
 extern int DAT_00AA0458;
 
 // FUNCTION: GAMEMD 0x0053DE00
-int __fastcall FUN_0053DE00(int count, int size)
+int __fastcall Audio_File_Init(int count, int size)
 {
 	char message[0x400];
 
@@ -136,7 +136,7 @@ int __fastcall FUN_0053DE00(int count, int size)
 			}
 		}
 	}
-	FUN_0053E1D0();
+	Audio_File_Shutdown();
 	return 0;
 }
 
@@ -173,7 +173,7 @@ DWORD WINAPI Audio_File_Thread(StreamerThreadData * data)
 }
 
 // FUNCTION: GAMEMD 0x0053E1D0
-void __fastcall FUN_0053E1D0(void)
+void __fastcall Audio_File_Shutdown(void)
 {
 	if (DAT_00AA0448) {
 		StreamerThreadFlush();
@@ -274,7 +274,7 @@ int __fastcall Audio_File_Window(int index)
 }
 
 // FUNCTION: GAMEMD 0x0053E4F0
-int __fastcall FUN_0053E4F0(char const * name)
+int __fastcall Audio_File_Record(char const * name)
 {
 	if (DAT_00AA0448 && !DAT_00AA0468) {
 		EnterCriticalSection(&DAT_00AA0418);
@@ -287,7 +287,7 @@ int __fastcall FUN_0053E4F0(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x0053E550
-int __fastcall FUN_0053E550(char const * name)
+int __fastcall Audio_File_Open_Stream(char const * name)
 {
 	if (DAT_00AA0448 && !DAT_00AA0468) {
 		EnterCriticalSection(&DAT_00AA0418);
@@ -495,7 +495,7 @@ IPXAddressClass::IPXAddressClass(void)
 IPXAddressClass::IPXAddressClass(NetNumType net, NetNodeType node, unsigned short port)
 {
 	memcpy(NodeAddress, node, 6);
-	if (DAT_00828140 == 1) {
+	if (IPXProtocol == 1) {
 		memcpy(NetworkNumber, net, 4);
 	} else {
 		*(unsigned long *)NetworkNumber = 0;
@@ -507,7 +507,7 @@ IPXAddressClass::IPXAddressClass(NetNumType net, NetNodeType node, unsigned shor
 void IPXAddressClass::Set_Address(NetNumType net, NetNodeType node, unsigned short port)
 {
 	memcpy(NodeAddress, node, 6);
-	if (DAT_00828140 == 1) {
+	if (IPXProtocol == 1) {
 		memcpy(NetworkNumber, net, 4);
 	} else {
 		*(unsigned long *)NetworkNumber = 0;
@@ -519,7 +519,7 @@ void IPXAddressClass::Set_Address(NetNumType net, NetNodeType node, unsigned sho
 void IPXAddressClass::Get_Address(NetNumType net, NetNodeType node, unsigned short * port)
 {
 	memcpy(node, NodeAddress, 6);
-	if (DAT_00828140 == 1) {
+	if (IPXProtocol == 1) {
 		memcpy(net, NetworkNumber, 4);
 	} else {
 		*port = *(unsigned short *)NetworkNumber;
@@ -548,7 +548,7 @@ void IPXAddressClass::Set_Node(NetNodeType node)
 // FUNCTION: GAMEMD 0x0053EE00
 int IPXAddressClass::Is_Broadcast(void)
 {
-	if (DAT_00828140 == 1) {
+	if (IPXProtocol == 1) {
 		if (NetworkNumber[0] == 0xff && NetworkNumber[1] == 0xff && NetworkNumber[2] == 0xff && NetworkNumber[3] == 0xff &&
 			NodeAddress[0] == 0xff && NodeAddress[1] == 0xff && NodeAddress[2] == 0xff && NodeAddress[3] == 0xff &&
 			NodeAddress[4] == 0xff && NodeAddress[5] == 0xff) {
@@ -566,7 +566,7 @@ int IPXAddressClass::Is_Broadcast(void)
 // FUNCTION: GAMEMD 0x0053EE70
 bool IPXAddressClass::operator == (IPXAddressClass & addr)
 {
-	if (DAT_00828140 == 2) {
+	if (IPXProtocol == 2) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 4) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 2) == 0) {
 			return 1;
 		}
@@ -589,13 +589,13 @@ bool IPXAddressClass::operator == (IPXAddressClass & addr)
 // FUNCTION: GAMEMD 0x0053EF30
 bool IPXAddressClass::FUN_0053EF30(IPXAddressClass & addr)
 {
-	return memcmp(NodeAddress, addr.NodeAddress, (DAT_00828140 == 2) ? 4 : 6) == 0;
+	return memcmp(NodeAddress, addr.NodeAddress, (IPXProtocol == 2) ? 4 : 6) == 0;
 }
 
 // FUNCTION: GAMEMD 0x0053EF60
 bool IPXAddressClass::operator != (IPXAddressClass & addr)
 {
-	if (DAT_00828140 == 2) {
+	if (IPXProtocol == 2) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 4) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 2) == 0) {
 			return 0;
 		}
@@ -648,7 +648,7 @@ const char * IPXAddressClass::As_String(IPXAddressClass * address)
 
 	if (!address) address = this;
 	memcpy(node, address->NodeAddress, 6);
-	if (DAT_00828140 == 1) {
+	if (IPXProtocol == 1) {
 		memcpy(num, address->NetworkNumber, 4);
 		sprintf(_addr_str, "%02X %02X %02X %02X : %02X %02X %02X %02X %02X %02X",
 			num[0], num[1], num[2], num[3], node[0], node[1], node[2], node[3], node[4], node[5]);
@@ -661,13 +661,13 @@ const char * IPXAddressClass::As_String(IPXAddressClass * address)
 // FUNCTION: GAMEMD 0x0053F1F0
 void __fastcall FUN_0053F1F0(int value)
 {
-	DAT_00828140 = value;
+	IPXProtocol = value;
 }
 
 // FUNCTION: GAMEMD 0x0053F200
 void IPXAddressClass::Set_Port(unsigned short port)
 {
-	if (DAT_00828140 == 2) {
+	if (IPXProtocol == 2) {
 		*(unsigned short *)NetworkNumber = port;
 	}
 }

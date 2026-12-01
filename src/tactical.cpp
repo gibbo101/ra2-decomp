@@ -112,10 +112,10 @@
 
 extern BeaconManagerClass BeaconManager;
 bool __fastcall FUN_0043B150(TechnoClass * techno);
-bool __fastcall FUN_00637AA0(void);
-void __fastcall FUN_0063B0A0(void);
+bool __fastcall Planning_Active(void);
+void __fastcall Planning_Redraw(void);
 void __fastcall FUN_0063B150(void);
-void __fastcall FUN_0063B2F0(void);
+void __fastcall Planning_Draw_Remembered(void);
 
 static inline int Draw_Super_Weapon_Timers(int index);
 
@@ -938,9 +938,9 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 		Draw_Rally_Points(true);
 		Draw_Placement(true);
 
-		bool planning = FUN_00637AA0();
+		bool planning = Planning_Active();
 		if (planning) {
-			FUN_0063B0A0();
+			Planning_Redraw();
 			FUN_0063B150();
 		}
 
@@ -982,7 +982,7 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 		}
 
 		if (planning) {
-			FUN_0063B2F0();
+			Planning_Draw_Remembered();
 		}
 
 		Draw_Sparkles(TacticalRect, TacticalRect);

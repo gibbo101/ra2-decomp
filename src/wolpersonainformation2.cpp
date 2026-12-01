@@ -67,7 +67,7 @@ extern Wstring g_NickName;
 extern int DAT_00B73678;
 Wstring FUN_00779B50(void);
 Wstring FUN_00779DD0(void);
-void FUN_00799CD0(void);
+void Clear_Channel_State(void);
 void FUN_00799D10(void);
 int FUN_00799D30(void);
 void Read_WOL_Settings(void);
@@ -79,7 +79,7 @@ int FUN_00798DE0(void);
 int FUN_0079FC40(void);
 int FUN_0079F140(bool first_time);
 int WDT_Setup_Game(bool first_time);
-void FUN_007A2970(void);
+void Open_Buddy_Dialog(void);
 int FUN_00787770(HWND window, bool first_time);
 
 // FUNCTION: GAMEMD 0x0077B2A0
@@ -88,7 +88,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 	while (MouseCursor->Get_Mouse_State() < 0) {
 		MouseCursor->Show_Mouse();
 	}
-	FUN_00799CD0();
+	Clear_Channel_State();
 	ThemeType theme = Theme.What_Is_Playing();
 	if (theme == Theme.From_Name("INTRO")) {
 		Theme.Queue_Song(THEME_QUIET);
@@ -146,7 +146,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			break;
 		case 1:
 			if (first_time) {
-				FUN_007A2970();
+				Open_Buddy_Dialog();
 				Session.WOLWelcomeChoice = 0;
 			} else {
 				result = FUN_0079FC40();
@@ -160,7 +160,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			break;
 		case 2:
 			if (first_time) {
-				FUN_007A2970();
+				Open_Buddy_Dialog();
 				Session.WOLWelcomeChoice = 0;
 			} else {
 				result = FUN_0079FC40();
@@ -185,7 +185,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			break;
 		case 3:
 			if (first_time) {
-				FUN_007A2970();
+				Open_Buddy_Dialog();
 			}
 			result = WDT_Setup_Game(first_time);
 			first_time = false;

@@ -28,7 +28,7 @@
 namespace Unsorted { extern int MuteSWLaunches; }
 extern BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-extern void __fastcall FUN_0065F520(ScenarioClass * scen);
+extern void __fastcall Restate_Mission(ScenarioClass * scen);
 // SYNTHETIC: GAMEMD 0x004F0ED0 SYMBOL
 // _$E2
 
@@ -89,7 +89,7 @@ void Game_Options_Dialog(void)
 	}
 
 	if (rc == 1004) {
-		FUN_0065F520(Scen);
+		Restate_Mission(Scen);
 	}
 
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);

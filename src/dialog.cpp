@@ -31,7 +31,7 @@
 Rect Drawing_GetTextDimensions(wchar_t const * text, Point2D loc, unsigned short flags, int marginX, int marginY)
 {
 	BitFont * font = BitFont::Instance;
-	int width = font->FUN_00433ED0(text, 0);
+	int width = font->String_Pixel_Width(text, 0);
 	int height = font->field_1C;
 	int x = loc.X;
 
@@ -92,7 +92,7 @@ int Count_Text_Lines(wchar_t const * text, int unused, int columns, int * width,
 	*height = 0;
 	BitFont * font = BitFont::Instance;
 	if (text && font) {
-		font->GetTextDimension(text, width, height, font->FUN_004349B0(0x57) * columns);
+		font->GetTextDimension(text, width, height, font->Char_Pixel_Width(0x57) * columns);
 		return *height / font->field_1C;
 	}
 	return 0;
@@ -200,12 +200,12 @@ Point2D Conquer_Clip_Text_Print_Wide(wchar_t const * text, Surface * surface, Re
 				int w = 0;
 				wchar_t * bptr = source;
 				do {
-					w += font->FUN_004349B0(*bptr++);
+					w += font->Char_Pixel_Width(*bptr++);
 				} while (*bptr && offset+w < (unsigned)width);
 
 				if (offset+w >= (unsigned)width) {
 					bptr--;
-					w -= font->FUN_004349B0(*bptr);
+					w -= font->Char_Pixel_Width(*bptr);
 					*bptr = L'\0';
 					processing = 0;
 				}

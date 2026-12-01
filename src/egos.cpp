@@ -108,7 +108,7 @@ void EgoClass::Render(bool fresh)
 void EgoClass::Wipe (Surface *background)
 {
 	BitFont * font = Font_From_TPF(Flags);
-	font->FUN_00433ED0(Text, 0);
+	font->String_Pixel_Width(Text, 0);
 
 	Rect r(0, YPos, VideoModeWidth, 18);
 	DSurface::Temp->Blit_From(r, *background, r);

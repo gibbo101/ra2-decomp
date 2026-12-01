@@ -20,7 +20,7 @@
 // _$E2
 
 int FUN_00407000(void);
-WideWstring __fastcall FUN_007B7ED0(Wstring const & text);
+WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 
 // FUNCTION: GAMEMD 0x005CEDD0
 MapChoice::MapChoice(void)
@@ -300,7 +300,7 @@ MapStage::MapStage(INIClass const & ini, Wstring const & label) :
 
 	for (index = 1; index < 8; index++) {
 		if (ini.Get_String(label, "Text" + Wstring_FromInt(index), NULL, buffer) > 0) {
-			text = FUN_007B7ED0(buffer);
+			text = Wstring_To_Wide(buffer);
 			MSTextEntry * entry = new MSTextEntry(text);
 			if (entry) {
 				TextEntries.Add(entry);
