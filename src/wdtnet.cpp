@@ -58,15 +58,15 @@
 
 #define PEEK_AT(data, pos) (*((unsigned char*)(data) + pos))
 
-static inline rc_ptr<WDTTerritory> Make_Territory0(WDTTerritory *t)
+static inline unsigned char WDT_Unbias(unsigned char const & value)
 {
-	return rc_ptr<WDTTerritory>(t);
+	return(value > 0x7F ? value - 0x80 : value);
 }
 
 // FUNCTION: GAMEMD 0x0076AAB0
 rc_ptr<WDTTerritory> FUN_0076AAB0(void)
 {
-	return Make_Territory0(new WDTTerritory);
+	return rc_ptr<WDTTerritory>(new WDTTerritory);
 }
 
 // FUNCTION: GAMEMD 0x0076AAF0
@@ -363,37 +363,37 @@ bool WDTState::Create_Territories(void *data, int size)
 		(*h).NumPlayers = PEEK_AT(data, pos++) - 0x80;
 		(*h).Resources = PEEK_AT(data, pos++) - 0x80;
 
-		(*h).CliffsMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).CliffsMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).CliffsDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).CliffsMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).CliffsMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).CliffsDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
-		(*h).AccessibilityMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).AccessibilityMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).AccessibilityDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).AccessibilityMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).AccessibilityMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).AccessibilityDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
-		(*h).HillsMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).HillsMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).HillsDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).HillsMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).HillsMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).HillsDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
-		(*h).TiberiumAmountMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).TiberiumAmountMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).TiberiumAmountDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).TiberiumAmountMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).TiberiumAmountMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).TiberiumAmountDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
-		(*h).TiberiumFieldsMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).TiberiumFieldsMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).TiberiumFieldsDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).TiberiumFieldsMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).TiberiumFieldsMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).TiberiumFieldsDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
-		(*h).WaterMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).WaterMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).WaterDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).WaterMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).WaterMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).WaterDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
-		(*h).VegetationMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).VegetationMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).VegetationDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).VegetationMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).VegetationMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).VegetationDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
-		(*h).CitiesMin = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).CitiesMax = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
-		(*h).CitiesDefault = PEEK_AT(data, pos) > 0x7F ? PEEK_AT(data, pos++) - 0x80 : PEEK_AT(data, pos++);
+		(*h).CitiesMin = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).CitiesMax = WDT_Unbias(PEEK_AT(data, pos)); pos++;
+		(*h).CitiesDefault = WDT_Unbias(PEEK_AT(data, pos)); pos++;
 
 		(*h).UserModBooleans = PEEK_AT(data, pos++) << 24;
 		(*h).UserModBooleans += PEEK_AT(data, pos++) << 16;

@@ -723,19 +723,13 @@ void AStarClass::Update_Map_Dimensions(Rect const & dimensions)
 	AStarFacingToOffset[FACING_NW]	= -1 - MapCellStride;
 }
 
-static inline Cell Forward_Cell(Cell const & cell, DirType const & dir)
-{
-	FacingType facing = dir.As_Dir8();
-	return Cell(cell + AdjacentCell[facing]);
-}
-
 // FUNCTION: GAMEMD 0x0042ACF0
 void AStarClass::Apply_Path_Collision_Avoidance(FootClass * foot)
 {
 	if (IsAvoidPathCollision) {
 		Cell current_cell = foot->Get_Cell();
 		CellClass * current_cell_ptr = &Map[current_cell];
-		CellClass * next_cell_ptr = &Map[Forward_Cell(current_cell, foot->PrimaryFacing.Current())];
+		CellClass * next_cell_ptr = &Map[::Adjacent_Cell(current_cell, foot->PrimaryFacing.Current().As_Dir8())];
 
 		FootClass * blocker;
 		bool on_bridge;
@@ -779,7 +773,8 @@ void AStarClass::Apply_Path_Collision_Avoidance(FootClass * foot)
 
 				marked_path = true;
 				while (blocker->Path[index] != FACING_NONE && index < ARRAY_SIZE(blocker->Path)) {
-					blocker_cell = Next_Cell(blocker_cell, blocker->Path[index]);
+					FacingType facing = blocker->Path[index];
+					blocker_cell = Next_Cell(blocker_cell, facing);
 					Map[blocker_cell].IsPredictedPath = !Map[blocker_cell].IsPredictedPath;
 					index++;
 				}
@@ -794,7 +789,8 @@ void AStarClass::Apply_Path_Collision_Avoidance(FootClass * foot)
 
 		for (int x = -2; x < 3; x++) {
 			for (int y = -2; y < 3; y++) {
-				CellClass * cellptr = &Map[next_cell_ptr->Fetch_CellID() + Cell(x, y)];
+				Cell cell = Cell(next_cell_ptr->Fetch_CellID() + Cell(x, y));
+				CellClass * cellptr = &Map[cell];
 				if (cellptr->Flag.Composite && cellptr->Fetch_CellID() != current_cell) {
 					cellptr->IsPredictedPath = !cellptr->IsPredictedPath;
 				}

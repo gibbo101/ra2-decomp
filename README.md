@@ -116,8 +116,8 @@ out of history.
   reset, Fire_At's turret facing, DSurface's unsigned char memory flag and the rocket
   locomotor's named turn rate, coordinate, spawner and exploded/step values and the load
   screen's briefing rectangle, nested briefing block, per-branch colours and named text area
-  and Exit_Object's shipyard heading and named foot are adapted and
-  the rule that placed TechnoTypeClass's self-clearing member comes.
+  Exit_Object's shipyard heading and named foot and the WDT territory reader's unbias
+  helper are adapted and the rule that placed TechnoTypeClass's self-clearing member comes.
 
 ## You need your own copy of the game
 
