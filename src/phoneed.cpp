@@ -190,7 +190,7 @@ BOOL CALLBACK Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 							if (Session.CurPhoneIdx == -1) {
 								handle = GetDlgItem(_this->_Dialog, IDC_PHONE_NAME);
 								if (handle != 0) {
-									Edit_SetText(handle, &CELL_CENTER_COORD);
+									Edit_SetText(handle, "");
 								}
 							}
 						}
@@ -440,7 +440,7 @@ void PhoneEdit::Delete(void)
 	if (Session.CurPhoneIdx == -1) {
 		handle = GetDlgItem(_Dialog, IDC_PHONE_NAME);
 		if (handle != 0) {
-			Edit_SetText(handle, &CELL_CENTER_COORD);
+			Edit_SetText(handle, "");
 		}
 	}
 }

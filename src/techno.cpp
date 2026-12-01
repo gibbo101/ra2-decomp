@@ -8532,7 +8532,7 @@ int TechnoClass::FireDeathWeapon(int additional_damage)
 			damage = (int)(weapon->Attack * type->DeathWeaponDamageModifier);
 		} else {
 			weapon = Rule->DeathWeapon;
-			damage = (int)(Techno_Type_Class()->MaxStrength * RAD_90);
+			damage = (int)(Techno_Type_Class()->MaxStrength * 0.5);
 		}
 	}
 	if (weapon == NULL) {
