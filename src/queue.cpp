@@ -1592,7 +1592,7 @@ bool __fastcall FUN_0064B4D0(unsigned char * type, int * size, EventClass::Event
 	return(found);
 }
 
-extern QueueClass<EventClass, 256> MegaMissionList;
+extern QueueClass<EventClass, (MAX_EVENTS * 2)> MirrorList;
 extern unsigned int DAT_008373A0;
 int CountOtherUndefeatedHumanHouses(HouseClass * house);
 void __fastcall FUN_0064CDA0(int start, int count);
@@ -1774,7 +1774,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 					unsigned long timing = DoList.Timing(j);
 					DAT_008373A0 = timeGetTime() - timing;
 					if (DoList[j].Type == EventClass::MEGAMISSION) {
-						MegaMissionList.Add(DoList[j]);
+						MirrorList.Add(DoList[j]);
 					} else {
 						DoList[j].Execute();
 					}
@@ -1791,34 +1791,34 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 			prevtarget.Invalidate();
 			prevdest.Invalidate();
 			int start = 0;
-			for (int m = 0; m < MegaMissionList.Count; m++) {
+			for (int m = 0; m < MirrorList.Count; m++) {
 				bool differ = false;
 				if (prevmission != -1) {
-					if (MegaMissionList[m].Data.MegaMission.Mission != (char)prevmission) {
+					if (MirrorList[m].Data.MegaMission.Mission != (char)prevmission) {
 						differ = true;
 					}
-					if (!(MegaMissionList[m].Data.MegaMission.Target == prevtarget &&
-						MegaMissionList[m].Data.MegaMission.Destination == prevdest)) {
+					if (!(MirrorList[m].Data.MegaMission.Target == prevtarget &&
+						MirrorList[m].Data.MegaMission.Destination == prevdest)) {
 						differ = true;
 					}
 				}
-				prevmission = MegaMissionList[m].Data.MegaMission.Mission;
-				prevtarget = MegaMissionList[m].Data.MegaMission.Target;
-				prevdest = MegaMissionList[m].Data.MegaMission.Destination;
+				prevmission = MirrorList[m].Data.MegaMission.Mission;
+				prevtarget = MirrorList[m].Data.MegaMission.Target;
+				prevdest = MirrorList[m].Data.MegaMission.Destination;
 				if (differ) {
 					if (m - start > 1) {
 						FUN_0064CDA0(start, m - start);
 					}
 					start = m;
-				} else if (m == MegaMissionList.Count - 1) {
+				} else if (m == MirrorList.Count - 1) {
 					if (m - start + 1 > 1) {
 						FUN_0064CDA0(start, m - start + 1);
 					}
 				}
 			}
-			while (MegaMissionList.Count) {
-				MegaMissionList.First().Execute();
-				MegaMissionList.Next();
+			while (MirrorList.Count) {
+				MirrorList.First().Execute();
+				MirrorList.Next();
 			}
 		}
 	}
@@ -1830,8 +1830,8 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 void __fastcall Update_Event_Destination(int start, int count, xTargetClass whom, xTargetClass * destination)
 {
 	for (int i = start; i <= start + count; i++) {
-		if (whom == MegaMissionList[i].Data.MegaMission.Whom) {
-			MegaMissionList[i].Data.MegaMission.Destination = *destination;
+		if (whom == MirrorList[i].Data.MegaMission.Whom) {
+			MirrorList[i].Data.MegaMission.Destination = *destination;
 			return;
 		}
 	}
@@ -1840,9 +1840,9 @@ void __fastcall Update_Event_Destination(int start, int count, xTargetClass whom
 // FUNCTION: GAMEMD 0x0064CDA0
 void __fastcall FUN_0064CDA0(int start, int count)
 {
-	if (!MegaMissionList[start].Data.MegaMission.Destination.Is_Valid() || MegaMissionList[start].Data.MegaMission.Destination != RTTI_CELL) return;
+	if (!MirrorList[start].Data.MegaMission.Destination.Is_Valid() || MirrorList[start].Data.MegaMission.Destination != RTTI_CELL) return;
 
-	CellClass * cellptr = MegaMissionList[start].Data.MegaMission.Destination.As_Cell();
+	CellClass * cellptr = MirrorList[start].Data.MegaMission.Destination.As_Cell();
 	if (cellptr == NULL || cellptr == &InvalidCell) return;
 
 	Cell cell = cellptr->CellID;
@@ -1850,7 +1850,7 @@ void __fastcall FUN_0064CDA0(int start, int count)
 
 	DynamicVectorClass<ObjectClass *> movers;
 	for (int i = start; i < start + count; i++) {
-		TechnoClass * techno = MegaMissionList[i].Data.MegaMission.Whom.As_Techno();
+		TechnoClass * techno = MirrorList[i].Data.MegaMission.Whom.As_Techno();
 		if (techno != NULL && techno->Is_Foot() && ((FootClass *)techno)->CurrentTube < 0) {
 			movers.Add(techno);
 		}

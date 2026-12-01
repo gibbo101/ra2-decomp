@@ -291,13 +291,35 @@ def known_decorated(addresses=None) -> dict[str, int]:
     return {name: next(iter(values)) for name, values in addresses.items() if len(values) == 1}
 
 
+# A names.csv symbol "src/<file>::<symbol>" binds an object only that source file defines.
+SCOPED = re.compile(r"^(src/[^:]+)::(.+)$")
+
+
+def scoped_bindings(known: dict[str, int], src: Path) -> dict[str, int]:
+    """The bindings `src` sees: every unscoped one, and its own scoped ones by bare symbol."""
+    try:
+        tu = src.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        tu = None
+    out, own = {}, {}
+    for key, address in known.items():
+        m = SCOPED.match(key)
+        if not m:
+            out[key] = address
+        elif m.group(1) == tu:
+            own[m.group(2)] = address
+    out.update(own)
+    return out
+
+
 def known_names() -> dict[str, int]:
     """Qualified name -> address, from Westwood's proven names, YRpp and the CRT."""
     names = {}
     # Westwood's names, proven by matches, before YRpp's.
     with (ROOT / "data/names.csv").open() as f:
         for r in csv.DictReader(f):
-            names.setdefault(r["name"], int(r["address"], 16))
+            if not SCOPED.match(r.get("symbol") or ""):
+                names.setdefault(r["name"], int(r["address"], 16))
     with (ROOT / "data/symbols.csv").open() as f:
         for r in csv.DictReader(f):
             names.setdefault(r["name"], int(r["address"], 16))
@@ -714,20 +736,38 @@ def ref_checks(orig, obj, raw, pick, ours: bytes, theirs: bytes, address: int, n
         else:
             continue
         status, want = check_ref(orig, obj, raw, target_sym, sec, start, address, got, names, local)
-        if status == "unverified" and names and r.type == REL_DIR32 and target_sym.name.endswith("@@6B@"):
+        if status == "unverified" and names and r.type == REL_DIR32:
             body = vftable_type(target_sym.name)
-            if body:
+            offset = vftable_offset(obj, target_sym) if body else None
+            if offset is not None:
+                want = orig.rtti().unique_tables.get((body, offset))
+            elif body and target_sym.name.endswith("@@6B@"):
                 want = orig.rtti().unique_primary_tables.get(body)
-                if want is not None:
-                    status = "ok" if got == want else "mismatch"
+            if body and want is not None:
+                status = "ok" if got == want else "mismatch"
         out.append(RefCheck(off, r.type, addend, target_sym, got, status, want))
     return out
+
+
+def vftable_offset(obj, target) -> int | None:
+    """The subobject offset that the complete object locator before a vftable this object
+    defines gives it; None where the object holds no locator there."""
+    if target.section <= 0:
+        return None
+    for r in obj.sections[target.section - 1].relocs:
+        if r.offset == target.value - 4 and r.type == REL_DIR32:
+            col = obj.by_index[r.symbol]
+            if col.name.startswith("??_R4") and col.section > 0:
+                data = obj.sections[col.section - 1].data
+                if col.value + 8 <= len(data):
+                    return struct.unpack_from("<I", data, col.value + 4)[0]
+    return None
 
 
 def bind_annotations(orig, obj, raw, src: Path) -> tuple[dict[str, int], list[str]]:
     """Decorated symbol -> address for every known match, with each annotated function of
     `src` bound to the compiled function its bytes pick; and a line per double claim."""
-    local = known_decorated(orig.decorated_addresses)
+    local = scoped_bindings(known_decorated(orig.decorated_addresses), src)
     known = dict(local)
     claimed: dict[str, int] = {}
     duplicates = []
@@ -796,8 +836,10 @@ def check_ref(orig, obj, raw, target, sec, start, address, got, names, local):
             if content:
                 return ("ok" if orig.read(got, len(content)) == content else "mismatch"), None
     if target.name.startswith("__imp_"):
-        imported = target.name[len("__imp_"):].lstrip("_").split("@", 1)[0]
-        want = orig.imports().get(imported)
+        # A DLL may export the decorated stdcall name (_BinkOpen@8) rather than the plain one.
+        exported = target.name[len("__imp_"):]
+        imported = exported.lstrip("_").split("@", 1)[0]
+        want = orig.imports().get(imported, orig.imports().get(exported))
         if want is not None:
             return ("ok" if got == want else "mismatch"), want
     # A placeholder name carries its own address.

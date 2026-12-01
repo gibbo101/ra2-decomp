@@ -83,6 +83,20 @@ class Rtti:
             seen.add(body)
         return primary
 
+    @cached_property
+    def unique_tables(self) -> dict[tuple[str, int], int]:
+        """(class body, subobject offset) -> the one vtable whose locator gives both."""
+        tables = {}
+        seen = set()
+        for address, (name, offset, _) in self.vtables.items():
+            key = (name[4:], offset)
+            if key in seen:
+                tables.pop(key, None)
+            else:
+                tables[key] = address
+            seen.add(key)
+        return tables
+
     def base_classes(self, hierarchy: int, names: dict[int, str]) -> set[str]:
         """Every class in a class hierarchy descriptor's base class array, itself included."""
         def readable(address, size):

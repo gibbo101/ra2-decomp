@@ -336,6 +336,7 @@ address,name,source
 0x006040B0,OwnerDraw::GetTooltipStringLabel,symbols.csv
 0x006071E0,OwnerDraw::DrawCampaignMenuTransition,symbols.csv
 0x0060A330,OwnerDraw::ClassifyLayoutBand,symbols.csv
+0x0060A5B0,OwnerDraw::ResetControlDrawModeAndTimerProc,symbols.csv
 0x0060AA60,OwnerDraw::SendTransitionCompleteToCustomTextChildProc,symbols.csv
 0x0060AAB0,OwnerDraw::InitCompactDialogControlsProc,symbols.csv
 0x0060C4A0,OwnerDraw::UpdateControlPosition,symbols.csv
@@ -625,6 +626,7 @@ address,name,source
 0x007C8E17,operator new,names.csv
 0x007CC2AC,mbstowcs,names.csv
 0x00819088,_GUID_92fea800_a184_11d1_b70a_00a024ddafd1,names.csv
+0x0083ED14,PlayerColorToColorSchemeLUT,names.csv
 0x0087E294,AudioIDXData::Instance,names.csv
 0x0087F5D8,BombListInstance,names.csv
 0x008809A0,CurrentSWType,names.csv

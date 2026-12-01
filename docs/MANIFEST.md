@@ -105,11 +105,15 @@ Each entry, by ascending `offset`:
 - `ok`: our records give the symbol an address, and it equals `target_address`. A label in the
   function: its place in the function. A string literal (`??_C@...`) or floating constant
   (`__real@...`) our object defines: the exe's bytes at `target_address` equal the constant's.
-  An import (`__imp_...`): the exe's import slot for that name. A `FUN_xxxxxxxx` or
-  `DAT_xxxxxxxx` name: the address it carries. Another function of the same source file: its
-  marked address. Any other symbol: its address by decorated name in `data/progress.csv` (our
-  matches) or `data/names.csv` (addresses proven by matches); failing that, by qualified name in
-  `data/names.csv`, `data/symbols.csv` (YRpp's table, a third-party reference) or
+  An import (`__imp_...`): the exe's import slot for that name, plain or as the DLL exports it
+  decorated (`_BinkOpen@8`). A vftable (`??_7...`) our object defines: the one exe vtable whose
+  complete object locator names its class with the subobject offset our locator gives. A
+  `FUN_xxxxxxxx` or `DAT_xxxxxxxx` name: the address it carries. Another function of the same
+  source file: its marked address. Any other symbol: its address by decorated name in
+  `data/progress.csv` (our matches) or `data/names.csv` (addresses proven by matches), where a
+  `names.csv` symbol written `src/<file>::<symbol>` binds only that source file's own object (a
+  `static`, or a header constant each file defines a copy of); failing that, by qualified name in
+  `data/names.csv` (unscoped rows), `data/symbols.csv` (YRpp's table, a third-party reference) or
   `data/library.csv` (identified CRT functions), in that order, unless the name is an overload
   the tables cannot tell apart.
 - `mismatch`: an address is known and differs. A MATCH never has one.
