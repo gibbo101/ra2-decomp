@@ -88,10 +88,6 @@ static inline int Min_Ref(int a, int b) { return (b < a) ? b : a; }
 #include "house.h"
 #include "lightcon.h"
 
-struct Drawing {
-	static int RenderWidth;
-};
-
 extern int DAT_007F5BE4;
 extern int WideScreenThreshold;
 
@@ -188,9 +184,9 @@ void MapPreviewClass::DrawMap(XSurface & surface)
 		}
 
 		Rect framerect;
-		if (Drawing::RenderWidth == DAT_007F5BE4) {
+		if (VideoModeWidth == DAT_007F5BE4) {
 			framerect = Rect(499, 379, 216, 166);
-		} else if (Drawing::RenderWidth == WideScreenThreshold) {
+		} else if (VideoModeWidth == WideScreenThreshold) {
 			framerect = Rect(570, 424, 300, 260);
 		} else {
 			framerect = Rect(385, 270, 200, 200);

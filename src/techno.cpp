@@ -8257,7 +8257,7 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 	CellClass *cptr = (CellClass *)abstract;
 
 	if (!target_found) {
-		ObjectClass *obj = abstract != NULL && (abstract->AbstractFlags & 2) ? static_cast<ObjectClass *>(abstract) : NULL;
+		ObjectClass *obj = As_Object(abstract);
 
 		if (obj != NULL) {
 			if (targets.Count() == 0 || targets.ID(obj) == -1) {

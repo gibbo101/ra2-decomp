@@ -84,7 +84,7 @@ from exebuild import build_of, restore  # noqa: E402
 from rtti import VIRTUAL_CODES, Rtti, vftable_type  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-FLAGS = ["/c", "/O2", "/Ob2", "/Gr", "/GR", "/MT", "/DWIN32"]
+FLAGS = ["/c", "/O2", "/Ob2", "/Gr", "/GR", "/MT", "/DWIN32", "/DNDEBUG"]
 ANNOTATION = re.compile(r"^\s*//\s*(?:FUNCTION|TEMPLATE|SYNTHETIC|LIBRARY):\s*GAMEMD\s+(0x[0-9A-Fa-f]+)"
                         r"((?:\s+(?:FOLDED|SYMBOL))*)\s*$")
 ASM_ANNOTATION = re.compile(r"^\s*;\s*FUNCTION:\s*GAMEMD\s+(0x[0-9A-Fa-f]+)\s*$")

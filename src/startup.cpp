@@ -357,7 +357,6 @@ namespace FileSystem { extern SHPStruct * GRFXTXT_SHP; extern ConvertClass * GRF
 extern CCINIClass INI_AI, INI_UIMD, DAT_00887058, INI_RA2MD;
 struct OutOfLineDtor { ~OutOfLineDtor(); };
 extern OutOfLineDtor * DAT_00A83DB8;
-extern HINSTANCE DAT_0089F974;
 extern HANDLE DAT_00B0BCE8;
 extern DWORD DAT_00B0BCEC;
 namespace Unsorted { extern HANDLE AppMutex; }
@@ -994,6 +993,7 @@ extern VirtualObject * DAT_00887320;
 extern VirtualObject * DAT_0089DDC0;
 extern VirtualObject * DAT_00B1D140;
 extern unsigned char * DAT_0089DDBC;
+extern HINSTANCE DAT_0089F974;
 void FUN_007531A0(void);
 void FUN_00534450(void);
 void FUN_0069E180(void);
