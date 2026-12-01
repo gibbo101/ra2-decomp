@@ -321,11 +321,6 @@ extern unsigned DAT_00ABCE14;
 extern int DAT_00ABCD40;
 namespace FPSCounter { extern unsigned CurrentFrameRate; extern unsigned TotalFramesElapsed; extern unsigned TotalTimeElapsed; }
 
-static inline const CommandClass * Hotkey_Command(KeyNumType key)
-{
-	return HotkeyCommands[key];
-}
-
 #include "saveload.h"
 #include "cell.h"
 #include "object.h"
@@ -640,7 +635,7 @@ void Keyboard_Process(KeyNumType & input)
 	if (cmd == NULL) {
 		cmd = HotkeyCommands[key];
 	} else if (!cmd->PreventCombinationOverride(key)) {
-		cmd = Hotkey_Command(key);
+		cmd = HotkeyCommands[key];
 	}
 
 	if (cmd != NULL && (!UserInputLocked || wcsicmp(cmd->Get_Category(), L"Debug") == 0)) {
@@ -666,29 +661,13 @@ void Keyboard_Process(KeyNumType & input)
 	} else if (plain == KN_TAB) {
 		Map.Zoom_Mode_Control();
 	} else if (plain == KN_LEFT) {
-		if (input & KN_RLSE_BIT) {
-			DAT_00ABCE14 &= ~0x100;
-		} else {
-			DAT_00ABCE14 |= 0x100;
-		}
+		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x100) : (DAT_00ABCE14 | 0x100);
 	} else if (plain == KN_RIGHT) {
-		if (input & KN_RLSE_BIT) {
-			DAT_00ABCE14 &= ~0x1000;
-		} else {
-			DAT_00ABCE14 |= 0x1000;
-		}
+		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x1000) : (DAT_00ABCE14 | 0x1000);
 	} else if (plain == KN_UP) {
-		if (input & KN_RLSE_BIT) {
-			DAT_00ABCE14 &= ~1;
-		} else {
-			DAT_00ABCE14 |= 1;
-		}
+		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~1) : (DAT_00ABCE14 | 1);
 	} else if (plain == KN_DOWN) {
-		if (input & KN_RLSE_BIT) {
-			DAT_00ABCE14 &= ~0x10;
-		} else {
-			DAT_00ABCE14 |= 0x10;
-		}
+		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x10) : (DAT_00ABCE14 | 0x10);
 	}
 }
 
