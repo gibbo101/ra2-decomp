@@ -91,8 +91,10 @@ out of history.
   and load progress, cells, the display, pathfinding, the INI readers, UI commands, the
   World Domination Tour, the dropship and score screens, bridge destruction,
   reinforcements, spawn managers and ion blasts; brought Westwood's archived
-  assembly into the build with MASM; and added the checker's completion checks and
-  function-map callbacks.
+  assembly into the build with MASM; added the checker's completion checks and
+  function-map callbacks; wrote out natural forms that retired nine steered matches,
+  among them the default owner-draw handler's dictionary removal; and named and bound
+  globals across the audio, INI, trigger, terrain and exception code.
 - [meastes](https://github.com/meastes): matched functions in the map, VQA loading,
   static-sound saving, Techno line drawing, the conflict-territory lookup, unit destination assignment and the random map's
   region seeding (Create_Region_From_Cell's side cells), the lobby join's narrow-text
