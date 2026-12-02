@@ -1777,7 +1777,7 @@ bool InfantryClass::Random_Animate(void)
 				break;
 
 			case 6:
-				PrimaryFacing.Set(DirType(DirType(Facing_Dir(Random_Pick(FACING_N, FACING_NW))).As_Dir256()));
+				PrimaryFacing.Set(DirType(DirType(Random_Pick(FACING_N, FACING_NW)).As_Dir256()));
 				break;
 
 			case 1:
@@ -1790,7 +1790,7 @@ bool InfantryClass::Random_Animate(void)
 				break;
 
 			case 8:
-				PrimaryFacing.Set(DirType(DirType(Facing_Dir(Random_Pick(FACING_N, FACING_NW))).As_Dir256()));
+				PrimaryFacing.Set(DirType(DirType(Random_Pick(FACING_N, FACING_NW)).As_Dir256()));
 				if (cow || (!House->Is_Human_Player() && Class->IsFraidyCat)) {
 					Scatter(COORD_NONE, true);
 				}
@@ -1798,7 +1798,7 @@ bool InfantryClass::Random_Animate(void)
 
 			case 9:
 			case 10:
-				PrimaryFacing.Set(DirType(DirType(Facing_Dir(Random_Pick(FACING_N, FACING_NW))).As_Dir256()));
+				PrimaryFacing.Set(DirType(DirType(Random_Pick(FACING_N, FACING_NW)).As_Dir256()));
 				break;
 		}
 		return(true);
@@ -3128,8 +3128,8 @@ void InfantryClass::Doing_AI(void)
 
 			default:
 				if (Doing != -1) {
-					if (Class->DoControls[Doing].Facing != -1) {
-						PrimaryFacing.Set((DirType)(Class->DoControls[Doing].Facing << 13));
+					if (Class->DoControls[Doing].Facing != FACING_NONE) {
+						PrimaryFacing.Set(Class->DoControls[Doing].Facing);
 					}
 				}
 

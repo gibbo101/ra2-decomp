@@ -1117,7 +1117,7 @@ void BulletClass::Detonate(Coord const & coord)
 		CellClass * cell = Get_Cell_Ptr();
 		for (int i = 0; i < 8; i++) {
 			CellClass * adjacent = &cell->Adjacent_Cell(face);
-			face = FacingType((face + 1) & 7);
+			face = Facing_Add(face, 1);
 			BulletClass * bullet = Create_Bullet(btype, adjacent, Payback, weapon->Attack, weapon->WarheadPtr, 50, false);
 			if (bullet != NULL) {
 				TVelocity3D<double> velocity(DirType((Dir256)Random_Pick(DIR_MIN, DIR_NE)), DirType(DIR_S), weapon->MaxSpeed / 10);

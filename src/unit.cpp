@@ -2568,7 +2568,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 					bool prefer_far = true;
 					bool placed = false;
 					for (; attempt < FACING_COUNT; ++attempt) {
-						FacingType facing = (FacingType)((toface + attempt) & 7);
+						FacingType facing = Facing_Add(toface, attempt);
 						Cell near_cell = Adjacent_Cell(PositionCell, facing);
 						Cell far_cell = Adjacent_Cell(near_cell, facing);
 						bool far_allowed = passenger->Can_Enter_Cell(&Map[far_cell], facing, Get_Cell_Height(), NULL, true) == MOVE_OK;

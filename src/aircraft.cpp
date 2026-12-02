@@ -750,7 +750,7 @@ int AircraftClass::Exit_Object(TechnoClass * unit, Cell)
 		if (unit->Can_Enter_Cell(&Map[cell]) == MOVE_OK) break;
 	}
 
-	if (unit->Unlimbo(PositionCoord, DirType(Facing_Dir(_toface[face])).As_Dir256())) {
+	if (unit->Unlimbo(PositionCoord, DirType(_toface[face]).As_Dir256())) {
 		unit->QueueMission(MISSION_MOVE, false);
 		unit->Assign_Destination(&Map[cell]);
 		if (Transmit_Message(RADIO_HELLO, unit) == RADIO_ROGER) {

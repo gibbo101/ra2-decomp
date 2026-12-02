@@ -68,3 +68,45 @@ Header body pinned by 0x0050E3A0. coord.cpp `_Move_Coord` is a pure forwarder: a
 
 ### Summary for OpenTS
 TibSun's `Distance` body `(a - b).Length()` is right: Close_Object and Basic_Path match only with it, and the converted variant breaks them. Every YR site that still needs a variant is either the TPoint3D<int>(int,int,int) constructor (0x41C230) kept out of line by the budget, or a scheduling-only swap of Length's three x87 loads. DirType::Direction is right as written, including the qualified TPoint2D<int>::operator== (a plain == or Point2D parameters break hover Motion_AI); whether the compare survives follows each site's inline decision, but the sites where the member or its operator== stays a call need one more inline level than TibSun's spelling gives, and the natural source for that level is still open.
+
+## DirType and Facing conversions (2 December 2026)
+
+### Exe facts
+- No out-of-line copy of As_Dir8, As_Facing, Round_To_*, Dir_Facing, Facing_Dir, Facing_Add or Facing_Sub (scan of every function under 64 bytes): every site expands them, before and after each candidate below. Evidence comes from the expanded code only.
+- As_Dir8 loads the whole dword (`mov eax, dword ptr [eax]`, AircraftClass::Landing_Direction 0x0041B760, AStarClass::Get_Movement_Cost 0x00429830) and never folds. Dir_Facing of a constant folds to a constant index (`Adjacent_Cell(cell, DIR_N)` in TechnoClass::Get_Z_Fudge_Tunnel 0x00704000; Do_MISSION_DECONSTRUCTION 0x00449C30), which only the signed 16-bit read of As_Facing allows.
+- FacingType to direction, rounded to 256 (`shl 0xd`, word store, dword reload, `shr 7; inc; shr 1; and 0xff`): Exit_Object 0x00415B10, Random_Animate 0x0051CDB0 (3 sites, then From_Dir256 into Set), Connect_Laser_Fence 0x00452DC0.
+- Not rounded (`shl 0xd` only): New_LZ 0x00418E20 (`movsx; and 0xffffe000`), FlyLocomotionClass::Nearing_Target 0x004CEFB0 (stored into `land`), UnitClass::Draw_It 0x0073CEC0 (Move_Coord), InfantryClass::Doing_AI 0x00520AE0 (DoControls facing into Set). Nearing_Target keeps DirType::operator>= 0x004D03D0 a call.
+
+### As_Dir8 / As_Facing
+| Body | Functions lost (232 modules including face.h) |
+|---|---|
+| A0 both as written: As_Dir8 `Round_To_8() % 8` on Raw, As_Facing on `(unsigned)Facing` (TibSun, current) | 0 |
+| A1 `As_Facing() { return As_Dir8(); }` | 8: (a) Get_Z_Fudge_Tunnel 0x00704000 18.6%, Do_MISSION_DECONSTRUCTION 0x00449C30 73.0% (constant direction no longer folds: store, reload, round); (b) LaserDrawClass::Draw_It 0x00550260 (load order); the heap-sensitive set Init_Secondary_Mixfiles, DefaultHandler, DrawMap, Print_CRCs, RulesClass::General |
+| A2 `As_Dir8() { return As_Facing(); }` | 30, (a) in each one sampled: word load where the exe loads the dword (Landing_Direction 0x0041B760, Get_Movement_Cost 0x00429830; also astar, drive, ship, techno, unit, parasite, kamikaze) |
+
+Neither is derived from the other: As_Dir8 (and Round_To_8, As_Axis) reads Raw, As_Facing reads the signed Facing, and Dir_Facing goes through As_Facing. Both bodies stay as written.
+
+### Facing_Dir
+| Body | Site spellings | Functions lost (50 modules including inline.h) |
+|---|---|---|
+| C0 `(Dir256)((int)facing << 5)` (TibSun, current) | rounded sites `DirType(facing).As_Dir256()` | 0 |
+| C2 rounded: `return DirType(facing).As_Dir256();` | TibSun's exactly (`Unlimbo(PositionCoord, Facing_Dir(...))`, `PrimaryFacing.Set(Facing_Dir(...))`) | 2, both (a): New_LZ 0x00418E20 74.2%, Nearing_Target 0x004CEFB0 87.2% (rounding emitted where the exe has none) |
+| C1 `DirType Facing_Dir(FacingType)` returning `DirType(facing)` | `Facing_Dir(x).As_Dir256()` at rounded sites | 2: Nearing_Target 68.3% (a) (operator>= 0x004D03D0 inlined; same with `DirType(Facing_Dir(x))`), Random_Animate 0x0051CDB0 95.3% (b) |
+
+C0 is the true body. The rounded sites are not a Facing_Dir variant: they are the `DirType(facing).As_Dir256()` idiom that TibSun's Connect_Laser_Fence already uses, needed wherever a FacingType goes to a Dir256 parameter (Unlimbo). Exit_Object and the three Random_Animate sites match written that way, without Facing_Dir. For OpenTS: TS's Exit_Object should match with `DirType(_toface[face]).As_Dir256()` and no selector.
+
+### Facing_Add and the signed-facing Adjacent_Cell
+Facing_Add `(FacingType)((first + second) & 7)` with int parameters (TibSun facing.h, unchanged here). The YR tree has no signed-facing Adjacent_Cell: FlyLocomotionClass::Process_Landing 0x004CE840 matches with `::Adjacent_Cell(cell, FacingType(fa))` and the header's `& 7` body, so one canonical form covers it. Three written-out `(FacingType)((a + b) & 7)` (UnitClass::Do_MISSION_UNLOAD 0x0073D630, BuildingClass::Do_MISSION_UNLOAD 0x0044D880, BulletClass::Detonate 0x004690B0) match as Facing_Add.
+
+### Sites
+| Site | Function | Before | After | Notes |
+|---|---|---|---|---|
+| aircraft.cpp | Exit_Object 0x00415B10 | `DirType(Facing_Dir(f)).As_Dir256()` | `DirType(f).As_Dir256()` | match; conversion expanded both ways |
+| infantry.cpp x3 | Random_Animate 0x0051CDB0 | `DirType(DirType(Facing_Dir(f)).As_Dir256())` | `DirType(DirType(f).As_Dir256())` | match |
+| infantry.cpp | Doing_AI 0x00520AE0 | `Facing != -1`, `(DirType)(Facing << 13)` | TibSun's `Facing != FACING_NONE`, `Set(Facing)` | match |
+| unit.cpp, building.cpp, bullet.cpp | 0x0073D630, 0x0044D880, 0x004690B0 | `(FacingType)((a + b) & 7)` | `Facing_Add(a, b)` | match |
+| fly.cpp | Nearing_Target 0x004CEFB0 | `DirType(Facing_Dir(FacingType(x)))` | unchanged | TibSun's `DirType(FacingType(x))` loses (a) at 68.3%: operator>= 0x004D03D0 inlines where the exe calls it, so the exe spent one more expansion here; same nesting problem as fly's `_Direction` wrappers |
+| aircraft.cpp | New_LZ 0x00418E20 | TibSun's `DirType(Facing_Dir(...)).As_Int() & -(DIR_STEP_8 << 8)` | unchanged | matches under C0 only |
+
+### Kept
+Headers unchanged (A0, C0 and TibSun's Facing_Add are the true forms). Source: the eight site changes above (aircraft, infantry x4, unit, building, bullet); fly keeps its Facing_Dir level. Gate: full `tools/checkall.py` (result below).
