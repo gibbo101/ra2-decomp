@@ -799,8 +799,9 @@ void MapRegionClass::Reassign_Border_Cells(int rings, unsigned int region_id)
 
 	for (int i = 0; i < rings; i++) {
 
-		for (int j = cells->Count() - 1; j >= 0; j--) {
-			Cell c = (*cells)[j];
+		int index;
+		for (index = cells->Count() - 1; index >= 0; index--) {
+			Cell c = (*cells)[index];
 			CellData::Set_Region(c, region_id);
 		}
 
@@ -808,10 +809,11 @@ void MapRegionClass::Reassign_Border_Cells(int rings, unsigned int region_id)
 			DynamicVectorClass<Cell> * ncells = new DynamicVectorClass<Cell>;
 			ncells->Set_Growth_Step(cells->Count());
 
-			for (int k = cells->Count() - 1; k >= 0; k--) {
-				Cell cell = (*cells)[k];
+			for (index = cells->Count() - 1; index >= 0; index--) {
+				Cell cell = (*cells)[index];
+				Cell ncell;
 				for (int dir = 0; dir < FACING_COUNT; dir++) {
-					Cell ncell = cell + AdjacentCell[dir & 7];
+					ncell = Adjacent_Cell(cell, (FacingType)dir);
 					if (My_In_Radar(ncell)) {
 						MapRegionClass::CellData * data = &MapRegionClass::Get_Cell_Data(ncell);
 						if (data->RegionID == ID && data->SpreadID != i + 1) {
