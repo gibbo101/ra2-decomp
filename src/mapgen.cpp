@@ -8818,8 +8818,9 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 		unsigned index = position.Y * MapCellStride + position.X;
 		RMGCellData[index].SpreadID = 0;
 	}
+	Cell const no_origin(0, 0);
 	int gridSize = MapCellStride * MapCellStride;
-	if (origin == Cell(0, 0)) {
+	if (origin == no_origin) {
 		for (int i = 0; i < gridSize; ++i)
 			MapRegionClass::Get_Cell_Data(i).Interior = 0;
 		Clear_Region_Border(0, 2, -2);
@@ -8836,12 +8837,11 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 	}
 	int tries = 0;
 	Cell seed;
-	if (origin == Cell(0, 0)) {
+	if (origin == no_origin) {
 		for (;;) {
 			int x = (int)Pick_Random_UInt(0, Map.PlayRect.Width - 1);
 			int y = (int)Pick_Random_UInt(0, Map.PlayRect.Height - 1);
-			Cell firstOffset = Cell(1, Map.PlayRect.Width) + Cell(x, -x);
-			seed = firstOffset + Cell(y, y);
+			seed = Cell(1, Map.PlayRect.Width) + Cell(x, -x) + Cell(y, y);
 			if (++tries >= 200)
 				return false;
 			int region = MapRegionClass::CellData::Get_Region(seed);
@@ -8865,8 +8865,7 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 	int used = 1;
 	nodes[0].Element = seed;
 	nodes[0].Score = 0.0f;
-	unsigned seedIndex = seed.Y * MapCellStride + seed.X;
-	RMGCellData[seedIndex].SpreadID = WorkingRegionID;
+	MapRegionClass::CellData::Set_Spread(seed, WorkingRegionID);
 	heap->Insert(nodes[0]);
 	CellNode * node = heap->Extract_Min();
 	while (processed < spreadCount) {
@@ -8877,10 +8876,10 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 			CellClass * current = &Map[node->Element];
 			current->ITType = IsometricTileTypeClass::WaterSet;
 			current->SubTile = 0;
-			int facing = 0;
+			FacingType facing = FACING_FIRST;
 			CellNode * next = nodes + used;
-			for (; facing < 8; facing += 2) {
-				Cell adjacent = node->Element + AdjacentCell[facing & 7];
+			for (; facing < FACING_COUNT; facing = FacingType(facing + FACING_90)) {
+				Cell adjacent = Adjacent_Cell(node->Element, facing);
 				if (My_In_Radar(adjacent)) {
 					unsigned index = adjacent.Y * MapCellStride + adjacent.X;
 					MapRegionClass::CellData & data = RMGCellData[index];
@@ -8920,11 +8919,11 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 			success = 0;
 		else {
 			success = 1;
-			if (origin == Cell(0, 0))
+			if (origin == no_origin)
 				success = Map.Build_All_Shores(WorkingRegionID, false);
 		}
 	}
-	if (success && origin == Cell(0, 0)) {
+	if (success && origin == no_origin) {
 		success = Grow_Region(WorkingRegionID, 1, Rect(0, 0, MAP_CELL_W, MAP_CELL_H), 0, 0);
 		if (success) {
 			int region = WorkingRegionID;
