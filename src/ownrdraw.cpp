@@ -11538,8 +11538,9 @@ BOOL CALLBACK ResetControlDrawModeAndTimerProc(HWND window, LPARAM lparam)
 			if (data->StaticShape == NULL) {
 				bool allocated = false;
 				ConvertClass *drawer = Get_Static_Drawer(parent, window);
-				data->StaticShape = FUN_00603870(parent, window, allocated);
+				SHPStruct *shape = FUN_00603870(parent, window, allocated);
 				data->StaticShapeDrawer = drawer;
+				data->StaticShape = shape;
 				data->StaticOwnsShape = allocated;
 			}
 		}
