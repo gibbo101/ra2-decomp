@@ -3890,6 +3890,7 @@ address,name,symbol,evidence
 0x00AC5090,CELL_NONE,src/ptype.cpp::_CELL_NONE,Matched initializer _$E32 in src/ptype.cpp initializes it; 2 references in 1 matched function agree
 0x00AFA460,LEPTONS_PER_PIXEL,src/queue.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/queue.cpp initializes it; 2 references in 2 matched functions agree
 0x00AFA260,RAD_60,src/queue.cpp::_RAD_60,Matched initializer _$E14 in src/queue.cpp initializes it; 2 references in 2 matched functions agree
+0x00AFA268,Queue_AI_Multiplayer::$S224,src/queue.cpp::_?$S224@?3??Queue_AI_Multiplayer@@YIXXZ@4EA,0x00647608 tests bit zero and 0x00647624 sets it before initializing skip_crc at 0x0064762A and registering its exit handler.
 0x00AC5208,RAD_90,src/queue.cpp::_RAD_90,Matched initializer _$E17 in src/queue.cpp initializes it; 2 references in 2 matched functions agree
 0x00837300,SyncNameButtonControlsIDs,src/queue.cpp::_SyncNameButtonControlsIDs,Its 32 initial bytes in src/queue.cpp equal the exe's here; 2 references in 1 matched function agree
 0x00B04AC8,LEPTONS_PER_PIXEL,src/radbeam.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/radbeam.cpp initializes it; 2 references in 2 matched functions agree
@@ -5297,9 +5298,11 @@ address,name,symbol,evidence
 0x007F0290,ISO_TILE_SIZE,src/queue.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/queue.cpp equal the exe's here; src/queue.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00AFA410,PIXELS_PER_LEPTON,src/queue.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/queue.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AFA408,RAD_45,src/queue.cpp::_RAD_45,Matched initializer _$E11 in src/queue.cpp initializes it; 1 reference in 1 matched function agrees
+0x00AFA400,SentCommandCount,?SentCommandCount@@3GA,Queue_AI_Multiplayer clears this word at 0x00647872. At 0x00647F93 it passes the low 16 bits to Send_Packets and at 0x00647FBE adds the return value to the same word as in TibSun queue.cpp.
 0x00AFA270,CELL_SLOPE_ANGLE,src/queue.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/queue.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AFA330,CELL_DIAG_SLOPE_ANGLE,src/queue.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/queue.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AFA45C,BRIDGE_LEPTON_HEIGHT,src/queue.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/queue.cpp initializes it; 1 reference in 1 matched function agrees
+0x00AFA450,Queue_AI_Multiplayer::skip_crc,src/queue.cpp::_?skip_crc@?3??Queue_AI_Multiplayer@@YIXXZ@4V?$CDTimerClass@VFrameTimerClass@@@@A,Queue_AI_Multiplayer sets the timer fields at 0x0064784F through 0x00647861 using the 256-frame delay. At 0x00648227 it passes the timer address to Execute_DoList for the CRC check as in TibSun queue.cpp.
 0x007F0470,ISO_TILE_SIZE,src/radbeam.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/radbeam.cpp equal the exe's here; src/radbeam.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B04AB0,PIXELS_PER_LEPTON,src/radbeam.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/radbeam.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B04AA8,RAD_45,src/radbeam.cpp::_RAD_45,Matched initializer _$E11 in src/radbeam.cpp initializes it; 1 reference in 1 matched function agrees
