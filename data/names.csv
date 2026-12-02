@@ -1352,6 +1352,11 @@ address,name,symbol,evidence
 0x007E36C0,IID_IApplication,_IID_IApplication,5 references across 2 translation units agree on this base
 0x007F4890,TechnoClass::BodyShape,?BodyShape@TechnoClass@@2QBHB,5 references across 2 translation units agree on this base
 0x007E3E88,BuildingClass::INI_NAME,?INI_NAME@BuildingClass@@0QBDB,Src/building.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 5 references in 3 matched functions agree
+0x007E2A18,AITriggerTypeClass::INI_NAME,?INI_NAME@AITriggerTypeClass@@0QBDB,This pointer in the executable names the AITriggerTypes INI section. AITriggerTypeClass::Write_All reads it at 0x0041F490 and the corresponding reader uses the same pointer.
+0x007E2A1C,AITriggerTypeClass::INI_NAME_ENABLE,?INI_NAME_ENABLE@AITriggerTypeClass@@0QBDB,This pointer in the executable names the AITriggerTypesEnable INI section. AITriggerTypeClass::Write_All reads it at 0x0041F529 and the corresponding reader uses the same pointer.
+0x007F58C8,TriggerTypeClass::INI_NAME,?INI_NAME@TriggerTypeClass@@2QBDB,This pointer in the executable names the Triggers INI section. TriggerTypeClass::Write_All reads it at 0x00727880 and the corresponding reader uses the same pointer.
+0x007F58CC,TriggerTypeClass::INI_ACTION_NAME,?INI_ACTION_NAME@TriggerTypeClass@@2QBDB,This pointer in the executable names the Actions INI section. TriggerTypeClass::Write_All reads it at 0x00727948 and the corresponding reader uses the same pointer.
+0x007F58D0,TriggerTypeClass::INI_EVENT_NAME,?INI_EVENT_NAME@TriggerTypeClass@@2QBDB,This pointer in the executable names the Events INI section. TriggerTypeClass::Write_All reads it at 0x007278E7 and the corresponding reader uses the same pointer.
 0x008192B8,BuildingTypeClass::SizeWidth,?SizeWidth@BuildingTypeClass@@2PAHA,5 references across 2 translation units agree on this base
 0x00819310,BuildingTypeClass::SizeHeight,?SizeHeight@BuildingTypeClass@@2PAHA,5 references across 2 translation units agree on this base
 0x007E5210,ArmorName,?ArmorName@@3QBQBDB,5 references across 3 translation units agree on this base
