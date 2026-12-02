@@ -39,6 +39,7 @@ address,name,symbol,evidence
 0x00A83C98,HouseTypes,,YRpp HouseTypeClass::Array
 0x00A8E348,InfantryTypes,,YRpp InfantryTypeClass::Array
 0x00A8E3A8,MissionControl,,YRpp MissionControlClass::Array
+0x00816CAC,Missions,?Missions@@3PAPBDA,The 32 retail pointers name the missions in MissionType order. Mission_From_Name scans the table at 0x005B391B and Mission_Name indexes it at 0x005B3955.
 0x00A83D80,OverlayTypes,,YRpp OverlayTypeClass::Array
 0x00A83D68,ParticleSystemTypes,,YRpp ParticleSystemTypeClass::Array
 0x00A83D98,ParticleTypes,,YRpp ParticleTypeClass::Array
