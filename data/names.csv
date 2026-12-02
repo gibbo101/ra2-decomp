@@ -2132,6 +2132,7 @@ address,name,symbol,evidence
 0x00ABFB80,LEVEL_LEPTON_H,src/mpunholyalliance.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mpunholyalliance.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFB10,RECT_NONE,src/mpunholyalliance.cpp::_RECT_NONE,Matched initializer _$E41 in src/mpunholyalliance.cpp initializes it; 4 references in 1 matched function agree
 0x00ABFB88,RECT_NONE,src/msanim.cpp::_RECT_NONE,Matched initializer _$E2 in src/msanim.cpp initializes it; 4 references in 1 matched function agree
+0x00830078,FadeStages,?FadeStages@@3PAW4ShapeFlags_Type@@A,"The four retail flags (0x406, 0x404, 0x402, 0x400) equal the TibSun msanim.cpp FadeStages initializer. MSFadeAnim::Advance indexes the table at 0x005CBDFE and reads its final entry directly at 0x005CBE0D."
 0x00ABFBB0,RECT_NONE,src/mschoice.cpp::_RECT_NONE,Matched initializer _$E2 in src/mschoice.cpp initializes it; 4 references in 1 matched function agree
 0x00ABFBC0,RECT_NONE,src/msengine.cpp::_RECT_NONE,Matched initializer _$E2 in src/msengine.cpp initializes it; 4 references in 1 matched function agree
 0x00ABFBD0,RECT_NONE,src/msfont.cpp::_RECT_NONE,Matched initializer _$E2 in src/msfont.cpp initializes it; 4 references in 1 matched function agree
