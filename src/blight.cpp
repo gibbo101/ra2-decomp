@@ -83,16 +83,6 @@ BuildingLightClass::BuildingLightClass(TechnoClass * owner) :
 	}
 }
 
-static inline int Light_Follow_Distance(
-	ObjectClass const * object, Coord const & to)
-{
-	Point3D delta = object->Center_Coord() - to;
-	double y = delta.Y;
-	double z = delta.Z;
-	double x = delta.X;
-	return(int(fastmath::sqrt(y * y + (z * z + x * x))));
-}
-
 // FUNCTION: GAMEMD 0x004361D0
 void BuildingLightClass::AI()
 {
@@ -174,8 +164,7 @@ void BuildingLightClass::AI()
 	case LIGHT_BEHAVIOR_FOLLOW:
 		following = Target;
 		if (following != 0 && following->IsActive) {
-			int dist = Light_Follow_Distance(
-				following, Owner->Center_Coord());
+			int dist = following->Distance(Owner->Center_Coord());
 			if (dist < Rule->SpotlightMovementRadius) {
 				coord = Lerp(
 					Get_Coord(), following->Get_Coord(), 0.25f);
@@ -211,8 +200,7 @@ void BuildingLightClass::AI()
 						if ((occupier->Fetch_RTTI() == RTTI_INFANTRY
 							 || occupier->Fetch_RTTI() == RTTI_UNIT)
 							&& !house->Is_Ally(techno)) {
-							int dist = occupier->Center_Coord()
-								.Distance_To(Get_Coord());
+							int dist = occupier->Distance(Get_Coord());
 							if (dist < detection) {
 								found = true;
 							}

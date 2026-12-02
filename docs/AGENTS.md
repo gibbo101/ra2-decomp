@@ -635,6 +635,10 @@ Each entry: what the diff showed, then the source change that fixed it.
   Subposition is Closest_Free_Spot): compare with TibSun before adding a member.
 - A call into a function landed in the same round stays unverified until --record: the
   plain re-run after it caught audevent calling AudioCacheGetItem for AudioCacheLoadItem.
+- Renaming a matched function that other files call makes `checkall --record` fail its
+  first pass with WRONG TARGETS: the callers still bind through the old name in
+  data/progress.csv. Update that row's name and symbol by hand first; --record then writes
+  the same table.
 - An unverified reference proves nothing: a wrong offset into a global object whose
   address check.py does not know passes. Give each object you reach into a names.csv
   row; `uv run tools/refaudit.py` lists symbols whose references imply different bases.
@@ -664,6 +668,11 @@ Each entry: what the diff showed, then the source change that fixed it.
   `INI_AI` → `AIINI` in startup.cpp swapped two instructions in WinMain, where `AIINI` was
   already declared through a header. Check the whole file after such a rename; if it
   flips, keep the old name.
+- A rename that overloads a name already declared is not weight-neutral either: renaming
+  AudioController::FUN_00406310 to GetEventType in audioctl.h flipped five functions
+  (RulesClass::General, WinMain, DefaultHandler, Print_CRCs, OnChannelJoin). Renaming a
+  `.bss` global can move `.bss` order (CustomSeed flipped Init_Secondary_Mixfiles). Check
+  every function in each including file after either, or skip the rename.
 - Print_CRCs 0x0064DEA0 and RulesClass::General 0x0066D530 follow the number of
   declarations in the file, not their names or positions. A new member in house.h goes in
   one-for-one for an unused declaration of the same kind (a `void X(void)` for a

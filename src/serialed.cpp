@@ -93,13 +93,13 @@ bool SerialEdit::Dialog(SerialSettingsType *settings)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 
 		if (RC == 1) {
 			memcpy(settings, &TempSettings, sizeof(SerialSettingsType));
@@ -256,7 +256,7 @@ BOOL CALLBACK Com_Settings_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 {
 	int rc;
 
-	rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc != 0) {
 		return(rc);

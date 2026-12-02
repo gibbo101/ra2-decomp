@@ -210,14 +210,6 @@ int FUN_0058B810(void)
 Point2D FUN_0058BB00(int index);
 void FUN_0058BB30(void);
 
-static inline void Set_Start_Bounds(int x, int y, int width, int height)
-{
-	DAT_00ABDFD4 = x;
-	DAT_00ABDFD0 = y;
-	DAT_00ABEC90 = width;
-	DAT_00ABECD0 = height;
-}
-
 // FUNCTION: GAMEMD 0x0058B820
 void FUN_0058B820(void)
 {
@@ -257,7 +249,10 @@ void FUN_0058B820(void)
 			if (py > maxy) maxy = py;
 		}
 	}
-	Set_Start_Bounds(minx, miny, maxx - minx, maxy - miny);
+	DAT_00ABDFD0 = miny;
+	DAT_00ABDFD4 = minx;
+	DAT_00ABEC90 = maxx - minx;
+	DAT_00ABECD0 = maxy - miny;
 
 	FUN_0058BB30();
 }
@@ -2737,6 +2732,52 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 	switch (message) {
 
+		case WM_PAINT:
+			if (RandomMapGen.MapPreview != NULL) {
+				if (!FUN_006067A0(GetDlgItem(window, 0x468))) {
+					RandomMapGen.MapPreview->Blit_Preview(window);
+				}
+			}
+			if (Progress.Has_Dialog()) {
+				Progress.Display_Progress();
+			}
+			ValidateRect(window, NULL);
+			return(0);
+
+		case 0x497: {
+			_unused = -1;
+			HWND preview = GetDlgItem(window, 0x620);
+			if (Debug_Map) {
+				EnableWindow(preview, false);
+			} else {
+				EnableWindow(preview, true);
+			}
+			if (RandomMapGen.SeedData.Seed == -1) {
+				RandomMapGen.SeedData.Seed = Scen->RandomNumber(0, 65535);
+				RandomMapGen.PreviewStale = true;
+			}
+			DAT_0082B030 = true;
+			RandomMapGen.SeedData.Set_Settings(window);
+			enable = RandomMapGen.SeedData.Files_Present();
+			handle = GetDlgItem(window, 0x6C2);
+			if (handle != NULL) {
+				EnableWindow(handle, enable);
+			}
+			handle = GetDlgItem(window, 0x6C4);
+			if (handle != NULL) {
+				EnableWindow(handle, enable);
+			}
+			handle = GetDlgItem(window, 0x6C5);
+			if (handle != NULL) {
+				EnableWindow(handle, false);
+			}
+			handle = GetDlgItem(window, 0x6C3);
+			if (handle != NULL) {
+				EnableWindow(handle, false);
+			}
+			return(0);
+		}
+
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 
@@ -2779,7 +2820,10 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						DAT_00ABE304[i] = CELL_NONE;
 						DAT_00ABE328[i] = Point2D(0, 0);
 					}
-					Set_Start_Bounds(0, 0, 0, 0);
+					DAT_00ABDFD4 = 0;
+					DAT_00ABDFD0 = 0;
+					DAT_00ABEC90 = 0;
+					DAT_00ABECD0 = 0;
 					if (Scen != NULL) {
 						Scen->NumberStartingPoints = DAT_00ABED0C;
 						for (i = 0; i < Scen->NumberStartingPoints; i++) {
@@ -2927,18 +2971,6 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			}
 			break;
 
-		case WM_PAINT:
-			if (RandomMapGen.MapPreview != NULL) {
-				if (!FUN_006067A0(GetDlgItem(window, 0x468))) {
-					RandomMapGen.MapPreview->Blit_Preview(window);
-				}
-			}
-			if (Progress.Has_Dialog()) {
-				Progress.Display_Progress();
-			}
-			ValidateRect(window, NULL);
-			return(0);
-
 		case WM_HSCROLL:
 			if (lparam != 0 && GetDlgCtrlID((HWND)lparam) == 0x3EB) {
 				handle = GetDlgItem(window, 0x6C5);
@@ -2954,40 +2986,6 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 				return(0);
 			}
 			return(0);
-
-		case 0x497: {
-			_unused = -1;
-			HWND preview = GetDlgItem(window, 0x620);
-			if (Debug_Map) {
-				EnableWindow(preview, false);
-			} else {
-				EnableWindow(preview, true);
-			}
-			if (RandomMapGen.SeedData.Seed == -1) {
-				RandomMapGen.SeedData.Seed = Scen->RandomNumber(0, 65535);
-				RandomMapGen.PreviewStale = true;
-			}
-			DAT_0082B030 = true;
-			RandomMapGen.SeedData.Set_Settings(window);
-			enable = RandomMapGen.SeedData.Files_Present();
-			handle = GetDlgItem(window, 0x6C2);
-			if (handle != NULL) {
-				EnableWindow(handle, enable);
-			}
-			handle = GetDlgItem(window, 0x6C4);
-			if (handle != NULL) {
-				EnableWindow(handle, enable);
-			}
-			handle = GetDlgItem(window, 0x6C5);
-			if (handle != NULL) {
-				EnableWindow(handle, false);
-			}
-			handle = GetDlgItem(window, 0x6C3);
-			if (handle != NULL) {
-				EnableWindow(handle, false);
-			}
-			return(0);
-		}
 	}
 
 	return(0);

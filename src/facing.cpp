@@ -539,7 +539,7 @@ int Exception_Handler(int exception_code, EXCEPTION_POINTERS *e_info)
 		return(EXCEPTION_CONTINUE_SEARCH);
 	}
 	if (g_TopWindow) {
-		OwnerDraw::End_Dialog(g_TopWindow);
+		UI::EndDialog(g_TopWindow);
 	}
 
 	return(EXCEPTION_EXECUTE_HANDLER);
