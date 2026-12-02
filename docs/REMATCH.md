@@ -18,7 +18,6 @@ Verdicts:
 | 0x0073CEC0 | UnitClass::Draw_It | src/unit.cpp | forwarder `Coord_Pixel` (evidence: moderate) | FORCING 93.3% (1417/1417) |
 | 0x00659E30, 0x00659CA0 | FUN_00659E30 (via FUN_00659CA0) | src/radbeam.cpp | FUN_006599C0's body written out instead of called (evidence: base RA2's twin writes Compute_Delta out in Setup_Swing too) | FORCING FUN_00659CA0 32.6% (538/388) with the call: FUN_00659E30 falls under the inline cap |
 | 0x00610CA0 | OwnerDraw::DefaultHandler | src/ownrdraw.cpp | forwarder `Remove_Entry` for the control-message dictionary, a copy of `Dictionary::remove(key)`, 3 calls (evidence: none) | FORCING 65.6% as `ctrlmessages.remove(key)`, TrackBarHandler 99.2% |
-| 0x0063BE60, 0x0063B550 | Draw_Filled_Unit_Waypoints, FUN_0063B550 | src/planmgr.cpp | forwarder `Planned_Waypoint_Frame` (evidence: none) | FORCING 57.2%, 60.6% |
 | 0x00778710, 0x00778A20 | FUN_00778710, FUN_00778A20 | src/wolpersonainformation.cpp | forwarder `WOL_Int` (evidence: none) | FORCING 66.1%, 69.3% |
 | 0x005B4EE0 | ModemGuest::InitDialog | src/modemgst.cpp | forwarder `Send_Control_Message` (evidence: none) | FORCING 63.6% (2038/2058) |
 | 0x004A9070 | DisplayClass::Passes_Shroud_Check | src/display.cpp | single-use helper `Foundation_Cell_Center` (evidence: none) | FORCING 73.0% (313/312) |
@@ -35,7 +34,6 @@ Verdicts:
 | 0x00636590 | PlanningTokenClass::Pop_Front | src/planmgr.cpp | single-use helper `Finish_Consumed_Step` (evidence: none) | FORCING 89.4% (577/539) |
 | 0x00638CE0 | FUN_00638CE0 | src/planmgr.cpp | single-use helper `Last_Planning_Event` (evidence: none) | FORCING 63.7% (256/221) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Waypoint_Fill_Color` (evidence: none) | FORCING 39.0% (2319/2085) |
-| 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Active_Waypoint_Frame` (evidence: none) | FORCING 47.9% (2220/2085) |
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8% |
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
@@ -54,4 +52,4 @@ Verdicts:
 | 0x0060A5B0 | OwnerDraw::ResetControlDrawModeAndTimerProc | include/dict.h | `Dictionary::getPointer` without its named `offset` (`node=table[keyHash(key)];`; every Westwood copy names it) plus three compiled-out `assert(valptr);` that keep the inline cost of the named form | FORCING 72.3% (1184/1184) with Westwood's getPointer |
 | 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 
-FORCING 43, SIDE-EFFECT 1.
+FORCING 36, SIDE-EFFECT 1.
