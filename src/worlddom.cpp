@@ -189,7 +189,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		SetWindowLong(window, DWL_USER, ((LONG *)lparam)[1]);
 	}
 
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc == 0) {
 		WorldDominationTour::FactionSelectDialogControl * control = (WorldDominationTour::FactionSelectDialogControl *)GetWindowLong(window, DWL_USER);
 

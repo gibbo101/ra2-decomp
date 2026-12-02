@@ -346,12 +346,6 @@ void DisplayClass::FUN_004A8D50(Cell const * list)
 
 // SYNTHETIC: GAMEMD 0x004A8EA0 SYMBOL
 // _$E252
-static inline Rect Foundation_Rect(Cell const & origin, BuildingTypeClass const * building)
-{
-	int height = building->Height();
-	int width = building->Width();
-	return Rect(origin.X, origin.Y, width, height);
-}
 
 // FUNCTION: GAMEMD 0x004A8EB0
 bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, HousesType house, Cell const * list, Cell const & trycell) const
@@ -373,7 +367,7 @@ bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, Houses
 	}
 
 	BuildingTypeClass const * building = static_cast<BuildingTypeClass const *>(object);
-	Rect footprint = Foundation_Rect(trycell, building);
+	Rect footprint(trycell.X, trycell.Y, building->Width(), building->Height());
 	int adj = building->Adjacent + 1;
 	Rect range(footprint.X - adj, footprint.Y - adj, footprint.Width + adj * 2, footprint.Height + adj * 2);
 	bool retval = false;
@@ -399,11 +393,6 @@ bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, Houses
 	return(retval);
 }
 
-static inline Coord Foundation_Cell_Center(Cell const & cell)
-{
-	return(cell.As_Coord());
-}
-
 // FUNCTION: GAMEMD 0x004A9070
 bool DisplayClass::Passes_Shroud_Check(ObjectTypeClass const * object, HousesType house, Cell const * list, Cell const & trycell) const
 {
@@ -415,12 +404,12 @@ bool DisplayClass::Passes_Shroud_Check(ObjectTypeClass const * object, HousesTyp
 	}
 
 	BuildingTypeClass const * building = static_cast<BuildingTypeClass const *>(object);
-	Rect footprint = Foundation_Rect(trycell, building);
+	Rect footprint(trycell.X, trycell.Y, building->Width(), building->Height());
 	int x = footprint.X;
 	if (x < footprint.X + footprint.Width) {
 		do {
 			for (int y = footprint.Y; y < footprint.Y + footprint.Height; ++y) {
-				Coord coord = Foundation_Cell_Center(Cell(x, y));
+				Coord coord = Cell(x, y).As_Coord();
 				coord.Z = Map.Get_Height_GL(coord);
 				if (Map.Is_Shrouded(coord)) {
 					if (building->ToTile == NULL) {

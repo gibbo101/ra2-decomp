@@ -1888,18 +1888,6 @@ bool CellClass::Has_Wall_Or_Gate(OverlayType type, FacingType facing) const
 	return(false);
 }
 
-static inline int Wall_Frame(CellClass & cell, FacingType const * offsets)
-{
-	int icon = 0;
-	for (unsigned i = 0; i < FACING_COUNT / 2; i++) {
-		CellClass & adjacent = cell.Adjacent_Cell(offsets[i]);
-		if (adjacent.Has_Wall_Or_Gate(cell.Overlay, offsets[i])) {
-			icon |= 1 << i;
-		}
-	}
-	return(icon);
-}
-
 // FUNCTION: GAMEMD 0x00480630
 void CellClass::Wall_Update(bool justneighbors)
 {
@@ -1914,7 +1902,12 @@ void CellClass::Wall_Update(bool justneighbors)
 		newcell.Register_For_Redraw();
 
 		if (newcell.Overlay != OVERLAY_NONE && OverlayTypes[newcell.Overlay]->IsWall) {
-			int icon = Wall_Frame(newcell, _offsets);
+			int icon = 0;
+			for (unsigned i = 0; i < FACING_COUNT / 2; i++) {
+				if (newcell.Adjacent_Cell(_offsets[i]).Has_Wall_Or_Gate(newcell.Overlay, _offsets[i])) {
+					icon |= 1 << i;
+				}
+			}
 			newcell.OverlayData = (newcell.OverlayData & 0xFFF0) | icon;
 
 			bool recalc_around = false;
@@ -1965,7 +1958,8 @@ void CellClass::Wall_Update(bool justneighbors)
 					Map.Update_Cell_Zone(newcell.CellID);
 					Map.Update_Cell_Subzones(newcell.CellID);
 					for (int dir = FACING_FIRST; (unsigned)dir < FACING_COUNT; dir++) {
-						CellClass & adjacent = Map[::Adjacent_Cell(newcell.CellID, (FacingType)dir)];
+						Cell pos = ::Adjacent_Cell(newcell.CellID, (FacingType)dir);
+						CellClass & adjacent = Map[pos];
 						adjacent.AdjacentObjectCount--;
 					}
 				} else {
