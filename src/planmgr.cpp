@@ -1363,7 +1363,7 @@ EventClass PlanningTokenClass::Event_At(int index)
 {
 	PlanningNodeClass * node = PlanningNodes[index];
 	TechnoClass * owner = OwnerUnit;
-	return *node->Get_Member(owner)->Packet;
+	return *node->Get_Member(owner)->Get_Packet();
 }
 
 // FUNCTION: GAMEMD 0x00636F60
@@ -1850,11 +1850,6 @@ static inline TargetClass Planning_Target(xTargetClass const & packed)
 	return target;
 }
 
-static inline EventClass Last_Planning_Event(PlanningTokenClass * token)
-{
-	return token->Event_At(token->Node_Count() - 1);
-}
-
 // FUNCTION: GAMEMD 0x00638CE0
 int __fastcall Planning_Order_Kind(TechnoClass * techno, EventClass const & event)
 {
@@ -1867,8 +1862,12 @@ int __fastcall Planning_Order_Kind(TechnoClass * techno, EventClass const & even
 		return 0;
 	}
 	PlanningTokenClass * token = techno->FUN_00705D20();
-	if (token != NULL && token->Node_Count() > 0) {
-		EventClass previous = Last_Planning_Event(token);
+	if (token == NULL) {
+		return -1;
+	}
+	int count = token->Node_Count();
+	if (count > 0) {
+		EventClass const & previous = token->Event_At(count - 1);
 		int last = previous.Data.MegaMission.Mission;
 		if (Planning_Terminal_Mission(last)) {
 			return 1;
