@@ -49,4 +49,4 @@ Verdicts:
 | 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 | 0x00618D40 | OwnerDraw::ListBoxHandler | src/ownrdraw.cpp | WM_PAINT's row index declared with a dead initialiser between the count and style reads (`int index = 0;`, then assigned from LB_GETTOPINDEX after the style read); it only puts the index ahead of the style in symbol order (evidence: none; the plain declaration matches at none of 64 declaration weights) | FORCING 81.4% (14670/14666) with `int index = SendMessage(...)` after the style read |
 
-FORCING 34, SIDE-EFFECT 1.
+FORCING 33, SIDE-EFFECT 1.

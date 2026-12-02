@@ -144,14 +144,12 @@ static float project_to_sphere(float radius, float x, float y)
 {
 	const float sqrt_two = 1.41421356f;
 	float distance = fastmath::sqrt(x * x + y * y);
-	float z;
 	if (distance < radius * (sqrt_two / 2.0f)) {
-		z = fastmath::sqrt(radius * radius - distance * distance);
+		return fastmath::sqrt(radius * radius - distance * distance);
 	} else {
 		float tangent = radius / sqrt_two;
-		z = tangent * tangent / distance;
+		return tangent * tangent / distance;
 	}
-	return z;
 }
 
 // FUNCTION: GAMEMD 0x00646160
@@ -190,7 +188,7 @@ Quaternion Axis_To_Quat(const Vector3 &a, float phi)
 	Quaternion q;
 	Vector3 tmp = a;
 
-	tmp = Normalize_Axis(tmp);
+	tmp = Normalize(tmp);
 	q.X = tmp.X;
 	q.Y = tmp.Y;
 	q.Z = tmp.Z;

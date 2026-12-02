@@ -137,9 +137,9 @@ inline void Vector3::Normalize(void)
 
 inline Vector3 Normalize(const Vector3 & vec)
 {
-	float len = vec.Length();
+	double len = vec.Length();
 	if (len != 0.0) {
-		return(vec / len);
+		return Vector3((vec.X / len), (vec.Y / len), (vec.Z / len));
 	}
 	return(vec);
 }
