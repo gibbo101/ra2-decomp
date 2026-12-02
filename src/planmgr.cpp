@@ -1187,14 +1187,6 @@ bool PlanningTokenClass::Has_Started(void)
 	return PlanningNodes.Count() > 0 && (F8C == -1 || F8C > 0);
 }
 
-static inline void Finish_Consumed_Step(PlanningTokenClass * token)
-{
-	token->F8C = max(-1, token->F8C - 1);
-	if (token->Node_Count() == 0) {
-		Planning_Unlist_Techno(token->Get_Owner());
-	}
-}
-
 // FUNCTION: GAMEMD 0x00636590
 EventClass PlanningTokenClass::Pop_Front(void)
 {
@@ -1212,7 +1204,10 @@ EventClass PlanningTokenClass::Pop_Front(void)
 			Dec_Loop_Start();
 		}
 	}
-	Finish_Consumed_Step(this);
+	F8C = max(-1, F8C - 1);
+	if (Node_Count() == 0) {
+		Planning_Unlist_Techno(Get_Owner());
+	}
 	return packet;
 }
 
@@ -2260,7 +2255,11 @@ void __fastcall Planning_Uncount(int slot)
 {
 	if (slot >= 0 && slot < 24) {
 		int value = DAT_00AC4B84[slot] - 1;
-		DAT_00AC4B84[slot] = (value < 0) ? 0 : value;
+		if (value < 0) {
+			DAT_00AC4B84[slot] = 0;
+		} else {
+			DAT_00AC4B84[slot] = value;
+		}
 	}
 }
 
