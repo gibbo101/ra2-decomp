@@ -3616,17 +3616,10 @@ bool MapClass::Destroy_Train_Bridge_Span(Cell const &cell, FacingType dir, Rect 
 
 		if (dirty != 0) {
 			Point2D startpix;
-			Coord coord;
-			coord.X = cell.X * 256 + 128;
-			coord.Y = cell.Y * 256 + 128;
-			coord.Z = LEVEL_LEPTON_H * startptr->Height;
-			TacticalMap->Coord_To_Pixel(coord, startpix);
+			TacticalMap->Coord_To_Pixel(Coord(cell, LEVEL_LEPTON_H * startptr->Height), startpix);
 
 			Point2D endpix;
-			coord.X = lastcell.X * 256 + 128;
-			coord.Y = lastcell.Y * 256 + 128;
-			coord.Z = LEVEL_LEPTON_H * startptr->Height;
-			TacticalMap->Coord_To_Pixel(coord, endpix);
+			TacticalMap->Coord_To_Pixel(Coord(lastcell, LEVEL_LEPTON_H * startptr->Height), endpix);
 
 			Rect bounds;
 			bounds.X = min(startpix.X, endpix.X) - 64;
@@ -3665,8 +3658,7 @@ bool MapClass::Destroy_Train_Bridge_Span(Cell const &cell, FacingType dir, Rect 
 				Spring_Bridge_Destruction_Triggers(spanstart, lastcell);
 			}
 
-			Cell const &origin = startptr->Fetch_CellID();
-			Cell next = origin + AdjacentCell[dir & 7];
+			Cell next = Adjacent_Cell(startptr->Fetch_CellID(), dir);
 			startptr = &Map[next];
 		}
 	}
@@ -5238,17 +5230,10 @@ bool MapClass::Destroy_High_Bridge_Span(Cell const &cell, FacingType dir, Rect *
 
 		if (dirty != 0) {
 			Point2D startpix;
-			Coord coord;
-			coord.X = cell.X * 256 + 128;
-			coord.Y = cell.Y * 256 + 128;
-			coord.Z = LEVEL_LEPTON_H * startptr->Height;
-			TacticalMap->Coord_To_Pixel(coord, startpix);
+			TacticalMap->Coord_To_Pixel(Coord(cell, LEVEL_LEPTON_H * startptr->Height), startpix);
 
 			Point2D endpix;
-			coord.X = lastcell.X * 256 + 128;
-			coord.Y = lastcell.Y * 256 + 128;
-			coord.Z = LEVEL_LEPTON_H * startptr->Height;
-			TacticalMap->Coord_To_Pixel(coord, endpix);
+			TacticalMap->Coord_To_Pixel(Coord(lastcell, LEVEL_LEPTON_H * startptr->Height), endpix);
 
 			Rect bounds;
 			bounds.X = min(startpix.X, endpix.X) - 64;
@@ -5289,8 +5274,7 @@ bool MapClass::Destroy_High_Bridge_Span(Cell const &cell, FacingType dir, Rect *
 				Spring_Bridge_Destruction_Triggers(spanstart, lastcell);
 			}
 
-			Cell const &origin = startptr->Fetch_CellID();
-			Cell next = origin + AdjacentCell[dir & 7];
+			Cell next = Adjacent_Cell(startptr->Fetch_CellID(), dir);
 			startptr = &Map[next];
 		}
 	}
@@ -6441,7 +6425,7 @@ bool MapClass::Expand_High_Ground(CellClass * cellptr, int region_id)
 }
 
 // SYNTHETIC: GAMEMD 0x00579320 SYMBOL
-// _$E245
+// _$E243
 const Cell CliffVariantOffsets[] = {
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
@@ -6842,7 +6826,7 @@ int ShorePieceFacings[] = {
 };
 
 // SYNTHETIC: GAMEMD 0x0057A9C0 SYMBOL
-// _$E249
+// _$E247
 Cell ShorePieceOffsets[] = {
 	Cell(0, -1),
 	Cell(0, -1),
@@ -10118,7 +10102,7 @@ bool MapClass::Rebuild_Cliffs_At(Cell const & cell)
 }
 
 // SYNTHETIC: GAMEMD 0x00585EE0 SYMBOL
-// _$E254
+// _$E252
 Cell RegionQuadrantOffsets[4] = {
 	Cell(0, 0), Cell(REGION_WIDTH, 0), Cell(0, REGION_HEIGHT), Cell(REGION_WIDTH, REGION_HEIGHT),
 };
