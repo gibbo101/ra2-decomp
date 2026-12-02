@@ -1454,6 +1454,13 @@ address,name,symbol,evidence
 0x008467FC,SomeNumbers,?SomeNumbers@@3PAHA,Its 68 initial bytes in src/voxel.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x008467E4,ExtraLightTiltAngles,?ExtraLightTiltAngles@@3PAMA,Its 24 initial bytes in src/voxel.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00844A60,TubeClass::INI_NAME,?INI_NAME@TubeClass@@2PBDB,In src/tube.cpp its; 5 references in 2 matched functions agree
+0x007E2248,AircraftClass::INI_NAME,?INI_NAME@AircraftClass@@0QBDB,This retail pointer names the Aircraft INI section. AircraftClass::Read_INI loads it at 0x0041B11E and Write_INI loads it at 0x0041AF86.
+0x007EAEF8,InfantryClass::INI_Name,?INI_Name@InfantryClass@@0QBDB,This retail pointer names the Infantry INI section. InfantryClass::Read_INI loads it at 0x0051FB0E and Write_INI loads it at 0x0051FEF6.
+0x007EF3A0,OverlayClass::INI_NAME,?INI_NAME@OverlayClass@@0QBDB,This retail pointer names the OVERLAY INI section. OverlayClass::Write_INI loads it at 0x005FD6A6 to clear that section.
+0x007F32C8,SmudgeClass::INI_NAME,?INI_NAME@SmudgeClass@@0QBDB,This retail pointer names the Smudge INI section. SmudgeClass::Read_INI loads it at 0x006B4C8E and Write_INI loads it at 0x006B4DD6.
+0x007F4550,TagTypeClass::INI_NAME,?INI_NAME@TagTypeClass@@0QBDB,This retail pointer names the Tags INI section. TagTypeClass::Read_INI loads it at 0x006E6098 and Write_INI loads it at 0x006E6187.
+0x007F51F0,TerrainClass::INI_NAME,?INI_NAME@TerrainClass@@0QBDB,This retail pointer names the Terrain INI section. TerrainClass::Read_INI loads it at 0x0071CA7F and Write_INI loads it at 0x0071CB90.
+0x007F5C38,UnitClass::INI_NAME,?INI_NAME@UnitClass@@0QBDB,This retail pointer names the Units INI section. UnitClass::Read_INI loads it at 0x00743284 and Write_INI loads it at 0x007436E6.
 0x008255C8,SequenceName,?SequenceName@@3PAPBDA,In src/infatype.cpp its; 2 references in 1 matched function agree
 0x007DD0F8,wcsicmp,_wcsicmp,"OLDNAMES alias of __wcsicmp, which data/library.csv places here (LIBCMT wcsicmp.obj); 26 references across 13 translation units agree"
 0x007CD680,strnicmp,_strnicmp,"OLDNAMES alias of __strnicmp, which data/library.csv places here (LIBCMT strnicmp.obj); 20 references across 4 translation units agree"
