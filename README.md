@@ -104,7 +104,8 @@ out of history.
   mode's written-out house count step, ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
-  GPL-3.0-or-later), whose names also named 328 functions and 58 globals here and confirmed 8 more.
+  GPL-3.0-or-later), whose names also named 328 functions and 58 globals here and confirmed 8 more, placed six
+  contested audio and lobby names, and gave twin evidence for 149 data bindings.
 - [r-melvin](https://github.com/r-melvin): wrote `tools/exelink/`, the whole-executable
   link, ported from their matching decompilation of Yuri's Revenge
   ([r-melvin/gagarin](https://github.com/r-melvin/gagarin)), and found the duplicate
@@ -123,8 +124,8 @@ out of history.
   screen's briefing rectangle, nested briefing block, per-branch colours and named text area
   Exit_Object's shipyard heading and named foot, the WDT territory reader's unbias
   helper and the owner-draw combo box (their 1.001 port of meastes' body) are adapted and the rule that placed TechnoTypeClass's self-clearing member comes;
-  their function pairs named 48 functions here and confirmed 71 more, and their sidebar Draw_It's shared row-count inline
-  made ours natural.
+  their function pairs named 48 functions here and confirmed 71 more, their sidebar Draw_It's shared row-count inline
+  made ours natural, and their tree evidenced 16 data bindings.
 
 ## You need your own copy of the game
 
