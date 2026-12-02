@@ -103,14 +103,15 @@ out of history.
   ellipse drawer (Draw_Ellipse), ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
-  GPL-3.0-or-later), whose names also named 179 functions and 17 globals here and confirmed 8 more.
+  GPL-3.0-or-later), whose names also named 328 functions and 58 globals here and confirmed 8 more.
 - [r-melvin](https://github.com/r-melvin): wrote `tools/exelink/`, the whole-executable
   link, ported from their matching decompilation of Yuri's Revenge
   ([r-melvin/gagarin](https://github.com/r-melvin/gagarin)), and found the duplicate
   definitions and the padding row it exposed.
 - [mischa85](https://github.com/mischa85): named 102 functions and globals in audio, Bink,
   the bit font, dialogs, the radar and the window stub from their byte-for-byte rebuild of
-  Red Alert 2 1.006 ([mischa85/RedAlert2](https://github.com/mischa85/RedAlert2), GPL-3.0).
+  Red Alert 2 1.006 ([mischa85/RedAlert2](https://github.com/mischa85/RedAlert2), GPL-3.0), and, through
+  meastes' tree, 83 more.
 - [RobinDigitalPro](https://github.com/RobinDigitalPro): shared matched source and names from
   their byte-matching rebuild of Red Alert 2 1.001
   ([RobinDigitalPro/ra2-1001-decomp](https://github.com/RobinDigitalPro/ra2-1001-decomp) and
@@ -121,7 +122,7 @@ out of history.
   screen's briefing rectangle, nested briefing block, per-branch colours and named text area
   Exit_Object's shipyard heading and named foot, the WDT territory reader's unbias
   helper and the owner-draw combo box (their 1.001 port of meastes' body) are adapted and the rule that placed TechnoTypeClass's self-clearing member comes;
-  their function pairs named 48 functions here.
+  their function pairs named 48 functions here and confirmed 71 more.
 
 ## You need your own copy of the game
 
