@@ -264,7 +264,7 @@ void TemporalClass::LetGo(void)
 			PrevTemporal->NextTemporal = NULL;
 			PrevTemporal->WarpRemaining = WarpRemaining;
 		} else {
-			FUN_0071ACD0();
+			Restore_Target();
 		}
 	} else {
 		if (PrevTemporal != NULL) {
@@ -294,7 +294,7 @@ void TemporalClass::FUN_0071ACB0(void)
 }
 
 // FUNCTION: GAMEMD 0x0071ACD0
-void TemporalClass::FUN_0071ACD0(void)
+void TemporalClass::Restore_Target(void)
 {
 	if (Target != NULL) {
 		Target->TemporalTargetingMe = NULL;

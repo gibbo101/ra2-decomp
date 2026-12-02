@@ -48,7 +48,7 @@ class TeleportLocomotionClass : public LocomotionClass, public IPiggyback
 
 		bool Pick_Arrival(Coord const & coord);
 		void Check_Landing(Coord to);
-		bool FUN_00718260(Coord to, bool flag);
+		bool Clear_Arrival(Coord to, bool flag);
 
 	private:
 

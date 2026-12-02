@@ -418,13 +418,13 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		static void Computer_Paranoid(void);
 		static HouseClass * FindByCountryIndex(int index);
 		static int FindIndexByName(char const * name);
-		bool FUN_0050C340(int node);
+		bool Add_Wall_Nodes(int node);
 		bool Is_Allowed_To_Ally(HouseClass * house) const;
 		void Super_Weapon_Handler(void);
 		int * Factory_Counter(RTTIType rtti, unsigned char naval);
 		int Factory_Count(RTTIType rtti) const;
 		void CalculateCostMultipliers(void);
-		double FUN_0050C050(TechnoTypeClass const * type) const;
+		double Speed_Multiplier(TechnoTypeClass const * type) const;
 		double FUN_0050C0A0(TechnoTypeClass const * type) const;
 		bool FUN_0050B370(TechnoTypeClass const * type);
 		void FUN_0050E010(UnitTypeClass * type);

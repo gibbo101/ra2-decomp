@@ -29,7 +29,7 @@ class LoadProgressMgr : public INoticeSink
 
 		void Compute_Rects(void);
 		Point2D Text_Origin(void);
-		int FUN_00552C90(void);
+		int Get_Row_Width(void);
 		void Load_Mixes(void);
 		void Draw(void);
 

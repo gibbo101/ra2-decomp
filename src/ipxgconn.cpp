@@ -378,7 +378,7 @@ int IPXGlobalConnClass::vt_entry_40(IPXAddressClass *address, unsigned short por
 		SendQueueType *send_entry = Queue->Get_Send(i);
 
 		if (!send_entry->IsACK && send_entry->ExtraLen &&
-			((IPXAddressClass *)send_entry->ExtraBuffer)->FUN_0053EF30(*address) &&
+			((IPXAddressClass *)send_entry->ExtraBuffer)->Is_Same_Node(*address) &&
 			send_entry->Port == port) {
 			IPXAddressClass dest;
 			char buf[1024];
@@ -432,7 +432,7 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 
 		dest = Session.PacketRouterAddress;
 		dest_port = DAT_00841F3C;
-		if (Session.PacketRouterAddressTranslate == Session.Players[0]->Address && dest.FUN_0053EF30(Session.Players[0]->Address)) {
+		if (Session.PacketRouterAddressTranslate == Session.Players[0]->Address && dest.Is_Same_Node(Session.Players[0]->Address)) {
 			((GlobalHeaderType *)buf)->ForwardPort = 0;
 			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
 		}

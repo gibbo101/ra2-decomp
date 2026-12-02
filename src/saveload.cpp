@@ -670,7 +670,7 @@ bool Put_All(IStream * stream, int save_net)
 }
 
 
-void __fastcall FUN_0072DEF0(void);
+void __fastcall Free_Interface_Art(void);
 bool Get_All(IStream * stream, bool save_net);
 
 // FUNCTION: GAMEMD 0x0067E440
@@ -723,7 +723,7 @@ bool Load_Game(const char * file_name)
 	ScenarioActive = true;
 	TacticalActive = true;
 	Toggle_Display_Mode(true);
-	FUN_0072DEF0();
+	Free_Interface_Art();
 	FUN_004068E0("LOADING GAME [%s] - Complete\n\n", file_name);
 	return(true);
 }

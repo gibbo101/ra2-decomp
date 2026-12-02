@@ -444,7 +444,7 @@ top:
 }
 
 // FUNCTION: GAMEMD 0x0053EC00
-void __fastcall FUN_0053EC00(int * x, int * y)
+void __fastcall Audio_File_Get_Cursor(int * x, int * y)
 {
 	if (DAT_00AA0448 && DAT_00AA0444) {
 		EnterCriticalSection(&DAT_00AA0400);
@@ -455,7 +455,7 @@ void __fastcall FUN_0053EC00(int * x, int * y)
 }
 
 // FUNCTION: GAMEMD 0x0053EC40
-void __fastcall FUN_0053EC40(int key, bool up)
+void __fastcall Set_Key_State(int key, bool up)
 {
 	if (DAT_00AA0444) {
 		DAT_00AA0168[key & 0xff] = up ? 0 : -0x8000;
@@ -587,7 +587,7 @@ bool IPXAddressClass::operator == (IPXAddressClass & addr)
 }
 
 // FUNCTION: GAMEMD 0x0053EF30
-bool IPXAddressClass::FUN_0053EF30(IPXAddressClass & addr)
+bool IPXAddressClass::Is_Same_Node(IPXAddressClass & addr)
 {
 	return memcmp(NodeAddress, addr.NodeAddress, (IPXProtocol == 2) ? 4 : 6) == 0;
 }

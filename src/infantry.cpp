@@ -2161,7 +2161,7 @@ AbstractClass * InfantryClass::Greatest_Threat(ThreatType threat, Coord const & 
 	return(BASECLASS::Greatest_Threat(threat, coord, onlyenemy));
 }
 
-extern bool __fastcall FUN_00637DB0(int action);
+extern bool __fastcall Planning_Allows_Event_Type(int action);
 
 // FUNCTION: GAMEMD 0x0051E3B0
 ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_force) const
@@ -2333,7 +2333,7 @@ not_engineer_building:
 				return(ACTION_NOMOVE);
 			}
 		} else if (action == ACTION_SELF) {
-			if (!FUN_00637DB0(ACTION_SELF)) {
+			if (!Planning_Allows_Event_Type(ACTION_SELF)) {
 				return(ACTION_NO_DEPLOY);
 			}
 			if (Class->UndeployDelay > -1) {
@@ -2347,7 +2347,7 @@ not_engineer_building:
 	}
 
 	if (action == ACTION_SELF) {
-		if (FUN_00637DB0(ACTION_SELF)) {
+		if (Planning_Allows_Event_Type(ACTION_SELF)) {
 			if (!House->Is_Player_Control()) {
 				action = ACTION_NONE;
 			} else if (GetDeployWeapon()->Weapon != NULL && GetDeployWeapon()->Weapon->AreaFire) {
@@ -3078,7 +3078,7 @@ void InfantryClass::Doing_AI(void)
 				if (!Class->DeployedCrushable) {
 					Uncrushable = true;
 				}
-				FUN_0070F770();
+				Shorten_Targeting_Timer();
 				break;
 
 			case 0x26:
@@ -3269,7 +3269,7 @@ deployed:
 			}
 		}
 		if (!Class->ImmuneToRadiation) {
-			return(FUN_00522550());
+			return(Deploy_Or_Stop());
 		}
 	}
 	return(-1);
@@ -3638,13 +3638,13 @@ bool InfantryClass::FUN_005224E0(void) const
 }
 
 // FUNCTION: GAMEMD 0x005224F0
-bool InfantryClass::FUN_005224F0(void) const
+bool InfantryClass::Has_Undeploy_Delay(void) const
 {
 	return(Class->UndeployDelay > -1);
 }
 
 // FUNCTION: GAMEMD 0x00522510
-bool InfantryClass::FUN_00522510(void) const
+bool InfantryClass::Is_Deploying(void) const
 {
 	return(Is_Deploy_Doing(Doing));
 }
@@ -3656,7 +3656,7 @@ bool InfantryClass::FUN_00522540(void) const
 }
 
 // FUNCTION: GAMEMD 0x00522550
-int InfantryClass::FUN_00522550(void)
+int InfantryClass::Deploy_Or_Stop(void)
 {
 	if (!Locomotion->Is_Moving()) {
 		Do_Action((DoType)0x1b, false, false);

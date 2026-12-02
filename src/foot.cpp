@@ -1710,8 +1710,8 @@ void FootClass::Per_Cell_Process(PCPType why)
 
 		if (LastAdjacencyCell != Cell(0, 0)) {
 			if (Map.Cell_Region(LastAdjacencyCell) != Map.Cell_Region(Get_Cell())) {
-				FUN_0070F6A0(&Map[LastAdjacencyCell]);
-				FUN_0070F670(Get_Cell_Ptr());
+				Remove_Cell_Threat(&Map[LastAdjacencyCell]);
+				Add_Cell_Threat(Get_Cell_Ptr());
 			}
 			int face;
 			for (face = FACING_FIRST; face < FACING_COUNT; face++) {
@@ -2716,7 +2716,7 @@ void FootClass::Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_i
 // FUNCTION: GAMEMD 0x004DB1A0
 int FootClass::Current_Speed(void)
 {
-	int speed = Get_Max_Speed() * House->FUN_0050C050(TClass) * SpeedBias;
+	int speed = Get_Max_Speed() * House->Speed_Multiplier(TClass) * SpeedBias;
 	if (Has_Ability(ABILITY_FASTER)) {
 		speed *= Rule->VeteranSpeed;
 	}

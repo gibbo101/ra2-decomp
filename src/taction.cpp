@@ -88,8 +88,8 @@ void __fastcall FUN_004549B0(BuildingClass * building);
 
 DynamicVectorClass<TActionClass *> Actions;
 
-void __fastcall FUN_0072DDB0(void);
-void __fastcall FUN_0072DEF0(void);
+void __fastcall Load_Interface_Art(void);
+void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_006842F0(bool enable);
 void __fastcall FUN_005BF260(VQType movie, ThemeType theme, bool a, bool b, bool c);
 void __fastcall FUN_00752480(int index, int a, int b);
@@ -1119,13 +1119,13 @@ bool TActionClass::TAction_SET_TIMER_TEXT(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E16D0
 bool TActionClass::TAction_PLAY_MOVIE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_0072DDB0();
+	Load_Interface_Art();
 	MouseCursor->Release_Mouse();
 	FUN_006842F0(false);
 	FUN_005BF260(Data.Movie, THEME_NONE, true, true, true);
 	FUN_006842F0(true);
 	MouseCursor->Capture_Mouse();
-	FUN_0072DEF0();
+	Free_Interface_Art();
 	return(true);
 }
 
@@ -1188,7 +1188,7 @@ bool TActionClass::TAction_PLAY_SOUND_AT(HouseClass * , ObjectClass * , TriggerC
 	Coord coord = Scen->Get_Waypoint_Coord(EffectLocation);
 	ObjectClass * object = Coord_Object(coord);
 	if (object != NULL) {
-		object->FUN_005F6CB0(Data.Sound);
+		object->Set_Ambient_Sound(Data.Sound);
 	} else {
 		VocClass::PlayIndexAtPos(Data.Sound, coord, 1);
 	}
@@ -1201,7 +1201,7 @@ bool TActionClass::TAction_STOP_SOUND_AT(HouseClass * , ObjectClass * , TriggerC
 	Coord coord = Scen->Get_Waypoint_Coord(EffectLocation);
 	ObjectClass * object = Coord_Object(coord);
 	if (object != NULL) {
-		object->FUN_005F6CB0(-1);
+		object->Set_Ambient_Sound(-1);
 	} else {
 		FUN_00750F40(&coord, 1);
 	}

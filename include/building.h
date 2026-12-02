@@ -58,7 +58,7 @@ class BuildingClass : public TechnoClass
 		bool RequiresDamageFires;
 
 		void Create_Damage_Fires(void);
-		void FUN_0043C2A0(void);
+		void Remove_Damage_Fires(void);
 
 		BuildingTypeClass const * Upgrades[BUILDING_UPGRADE_MAX];
 
@@ -261,16 +261,16 @@ class BuildingClass : public TechnoClass
 		int GetRadialIndicatorRange(void) const;
 		void FireLaser(Coord coords);
 		bool FUN_00448070(bool demote);
-		void FUN_0044EB60(FactoryClass * factory);
+		void Abandon_Orphaned_Production(FactoryClass * factory);
 		void Run_Delayed_Fire(void);
-		void FUN_004504F0(int stage, CoordStruct const & coords);
-		void FUN_00450590(void);
+		void Start_Delayed_Fire(int stage, CoordStruct const & coords);
+		void Update_Overpowerers(void);
 		void FUN_00457DE0(bool, bool);
 		void FUN_00458200(void);
 		void FUN_00458330(void);
-		void FUN_00458750(void);
+		void Produce_Cash(void);
 		bool FUN_004587D0(ObjectTypeClass const * type);
-		int FUN_004589C0(void) const;
+		int Storage_Level(void) const;
 		bool FUN_00458A00(CellClass const * cell);
 		bool FUN_00458A80(Coord const & coord, Dir256 dir);
 		void UpdateBunker(void);

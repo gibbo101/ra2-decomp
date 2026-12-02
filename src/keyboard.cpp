@@ -44,7 +44,7 @@
 
 extern bool UserInputLocked;
 struct ChronoScreenEffect { static bool Active(void); };
-void __fastcall FUN_0053EC40(int key, bool release);
+void __fastcall Set_Key_State(int key, bool release);
 short __fastcall FUN_0053EC70(int vk);
 
 // FUNCTION: GAMEMD 0x0054EE50
@@ -123,7 +123,7 @@ bool WWKeyboardClass::Put_Key_Message(unsigned short vk_key, bool release)
 {
 	if (!ChronoScreenEffect::Active()) {
 		if (!UserInputLocked || vk_key == VK_ESCAPE) {
-			FUN_0053EC40(vk_key, release);
+			Set_Key_State(vk_key, release);
 
 			if (!Is_Mouse_Key(vk_key) && !Is_Wheel_Key(vk_key)) {
 				if (FUN_0053EC70(VK_SHIFT) & 0x8000) {

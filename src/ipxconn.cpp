@@ -185,7 +185,7 @@ int IPXConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 
 		dest = Session.PacketRouterAddress;
 		dest_port = DAT_00841F3C;
-		if (Session.PacketRouterAddressTranslate == Session.Players[0]->Address && dest.FUN_0053EF30(Session.Players[0]->Address)) {
+		if (Session.PacketRouterAddressTranslate == Session.Players[0]->Address && dest.Is_Same_Node(Session.Players[0]->Address)) {
 			((GlobalHeaderType *)buf)->ForwardPort = 0;
 			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
 		}
@@ -201,7 +201,7 @@ int IPXConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 	}
 
 	if (Session.Type == GAME_INTERNET && !Session.ViaPacketRouter) {
-		int index = Ipx.FUN_00541070(this);
+		int index = Ipx.Index_Of_Connection(this);
 		switch (index) {
 		case -3:
 		case -2:
@@ -214,7 +214,7 @@ int IPXConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 				}
 			}
 			else if (index >= 0 && index < Ipx.Num_Connections()) {
-				dest_port = Session.FUN_0069BC20(Ipx.Connection_ID(index));
+				dest_port = Session.Player_Port(Ipx.Connection_ID(index));
 			}
 			break;
 		case -4:

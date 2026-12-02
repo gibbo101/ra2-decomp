@@ -1395,7 +1395,7 @@ void RadarClass::Plot_Radar_Pixel(Point2D const & point)
 	Coord coord = Radar_Pixel_To_Cell(point);
 	coord.Z = Map.Get_Height_GL(coord);
 	bool shadow = MainWindow && Map.Is_Shrouded(coord);
-	bool fog = MainWindow && Map.FUN_005864A0(coord);
+	bool fog = MainWindow && Map.Is_Under_Fog(coord);
 
 	int hash = (point.X - 5 * point.Y) & 0xFF;
 	RADAR_HASH_TABLE::BucketType & bucket = RadarTrackingTable->Buckets[hash];
@@ -1856,7 +1856,7 @@ void RadarClass::Redraw_Radar(bool complete)
 	FullRedraw = FullRedraw || complete;
 }
 
-void FUN_00752370(void);
+void Flush_Speech(void);
 void FUN_00752480(int index, int position, int flags);
 void Add_Speech_Hold(void);
 bool Is_Speech_Finished(int index);
@@ -1984,7 +1984,7 @@ void RadarClass::Update_Transmission(void)
 {
 	switch (unknown_14B8) {
 		case 0:
-			FUN_00752370();
+			Flush_Speech();
 			FUN_00752480(TransmissionVox, 0, 3);
 			Add_Speech_Hold();
 			unknown_14B8 = 1;

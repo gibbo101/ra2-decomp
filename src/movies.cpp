@@ -487,7 +487,7 @@ BinkMovieHandle::BinkMovieHandle(BinkHandle * player)
 // FUNCTION: GAMEMD 0x005C0540
 void BinkMovieHandle::Pause(bool pause)
 {
-	((BinkHandle *)Player)->FUN_00432C30(pause);
+	((BinkHandle *)Player)->Pause(pause);
 }
 
 // FUNCTION: GAMEMD 0x005C0550
@@ -844,7 +844,7 @@ MultiplayerBattleTeam::MultiplayerBattleTeam(WideWstring const & title, int inde
 }
 
 // FUNCTION: GAMEMD 0x005C1030
-MultiplayerTeam * __fastcall FUN_005C1030(int index)
+MultiplayerTeam * __fastcall Create_Battle_Team(int index)
 {
 	return(new MultiplayerBattleTeam(WideWstring_FromInt(index), index));
 }

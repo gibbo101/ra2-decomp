@@ -81,7 +81,7 @@ bool Planning_Active(void);
 void Planning_Refuse_No_Guard_Area(void);
 extern int DAT_00845550;
 extern int DAT_00845554;
-void __fastcall FUN_007313A0(int group);
+void __fastcall Group_Reselect(int group);
 void __fastcall FUN_006DA740(Tactical * tactical);
 void FUN_0070D150(void);
 namespace Unsorted { extern bool MoveFeedback; }
@@ -117,7 +117,7 @@ static inline bool Player_Owned(TechnoClass * techno)
 }
 
 // FUNCTION: GAMEMD 0x00730990
-bool __fastcall FUN_00730990(int group)
+bool __fastcall Group_Is_All_Selected(int group)
 {
 	int count = Technos.Count();
 	for (int i = 0; i < count; i++) {
@@ -192,7 +192,7 @@ void FUN_00730AF0(void)
 		object = CurrentObject[i];
 		if (object) {
 			if (object->RTTI == RTTI_INFANTRY && ((InfantryClass *)object)->FUN_005224E0()) {
-				if (((InfantryClass *)object)->FUN_00522510()) {
+				if (((InfantryClass *)object)->Is_Deploying()) {
 					deployed = true;
 				} else {
 					undeployed = true;
@@ -215,7 +215,7 @@ void FUN_00730AF0(void)
 			if (techno->Can_Attack_Now() && techno->Can_Deploy_Now() && !techno->Berzerk) {
 				InfantryClass * infantry = (object->RTTI == RTTI_INFANTRY) ? (InfantryClass *)object : NULL;
 				UnitClass * unit = (object->RTTI == RTTI_UNIT) ? (UnitClass *)object : NULL;
-				if (infantry && infantry->FUN_005224E0() && deployed && undeployed && infantry->FUN_00522510()) {
+				if (infantry && infantry->FUN_005224E0() && deployed && undeployed && infantry->Is_Deploying()) {
 					continue;
 				}
 				if (unit && unit->Class->IsSimpleDeployer && deployed && undeployed && unit->FUN_00746D90()) {
@@ -318,7 +318,7 @@ void FUN_00730FE0(void)
 }
 
 // FUNCTION: GAMEMD 0x00731060
-void __fastcall FUN_00731060(int group)
+void __fastcall Group_Assign(int group)
 {
 	int count = Technos.Count();
 	for (int i = 0; i < count; i++) {
@@ -335,7 +335,7 @@ void __fastcall FUN_00731060(int group)
 }
 
 // FUNCTION: GAMEMD 0x007310D0
-void __fastcall FUN_007310D0(int group)
+void __fastcall Group_Clear(int group)
 {
 	int count = Technos.Count();
 	for (int i = 0; i < count; i++) {
@@ -377,7 +377,7 @@ void __fastcall FUN_007311C0(int group)
 {
 	Cancel_Modes();
 	if (timeGetTime() - DAT_00845550 < 800 && group == DAT_00845554 && FUN_00731130(group)) {
-		FUN_007313A0(group);
+		Group_Reselect(group);
 		return;
 	}
 	DAT_00845550 = timeGetTime();
@@ -397,7 +397,7 @@ void __fastcall FUN_007311C0(int group)
 }
 
 // FUNCTION: GAMEMD 0x007313A0
-void __fastcall FUN_007313A0(int group)
+void __fastcall Group_Reselect(int group)
 {
 	Cancel_Modes();
 	if (CurrentObject.Count()) {
@@ -418,7 +418,7 @@ void __fastcall FUN_007313A0(int group)
 }
 
 // FUNCTION: GAMEMD 0x007314C0
-void __fastcall FUN_007314C0(int group)
+void __fastcall Group_Select_Members(int group)
 {
 	Cancel_Modes();
 	Unsorted::MoveFeedback = true;
@@ -524,7 +524,7 @@ void Delete_Command(void)
 }
 
 // FUNCTION: GAMEMD 0x00731A30
-void FUN_00731A30(void)
+void Command_Beacon(void)
 {
 	if (!Unsorted::MuteSWLaunches) {
 		Map.Place_Beacon_Mode_Control(-1);
@@ -532,7 +532,7 @@ void FUN_00731A30(void)
 }
 
 // FUNCTION: GAMEMD 0x00731A50
-void __fastcall FUN_00731A50(bool flag)
+void __fastcall Command_Planning_Mode_On(bool flag)
 {
 	if (!Unsorted::MuteSWLaunches) {
 		Planning_Begin();
@@ -541,7 +541,7 @@ void __fastcall FUN_00731A50(bool flag)
 }
 
 // FUNCTION: GAMEMD 0x00731A70
-void __fastcall FUN_00731A70(bool flag)
+void __fastcall Command_Planning_Mode_Off(bool flag)
 {
 	Planning_End();
 	if (!Unsorted::MuteSWLaunches) {
@@ -959,7 +959,7 @@ int __fastcall Is_Player_Alive_Unit_Of(TechnoClass * techno, char const * name)
 }
 
 namespace Unsorted { extern bool TypeSelecting; }
-extern unsigned DAT_00B0FE68;
+extern unsigned TypeSelectKeyTime;
 void __fastcall FUN_00732950(void);
 
 typedef DynamicVectorClass<char const *> NameList;
@@ -1065,7 +1065,7 @@ void Type_Select_Key_Down(void)
 {
 	if (!Unsorted::TypeSelecting) {
 		Unsorted::TypeSelecting = true;
-		DAT_00B0FE68 = timeGetTime();
+		TypeSelectKeyTime = timeGetTime();
 	}
 }
 
@@ -1074,7 +1074,7 @@ void Type_Select_Key_Up(void)
 {
 	if (Unsorted::TypeSelecting) {
 		Unsorted::TypeSelecting = false;
-		if (abs((int)(timeGetTime() - DAT_00B0FE68)) <= 500) {
+		if (abs((int)(timeGetTime() - TypeSelectKeyTime)) <= 500) {
 			FUN_00732950();
 			Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 		}
@@ -1165,7 +1165,7 @@ void __fastcall Detach_From_Command_List(AbstractClass * object)
 bool __fastcall FUN_007335F0(TechnoClass * techno, int unused);
 
 // FUNCTION: GAMEMD 0x007331B0
-void FUN_007331B0(void)
+void Refresh_Type_Select_List(void)
 {
 	FUN_00730970();
 	TechnoList * list = Collect_Selected();
@@ -1281,7 +1281,7 @@ static inline NameList * Names_Of(TechnoList * items)
 }
 
 // FUNCTION: GAMEMD 0x00733E10
-char * __fastcall FUN_00733E10(TechnoList * items, char const * preferred, int limit, int * best)
+char * __fastcall Pick_Type_By_Cost(TechnoList * items, char const * preferred, int limit, int * best)
 {
 	IntList * totals;
 	NameList * names = Names_Of(items);
@@ -1447,7 +1447,7 @@ void __fastcall FUN_00733380(bool redraw)
 	if (Unsorted::MuteSWLaunches) return;
 	int status;
 	if (Unsorted::NavCycleMode != 3) {
-		FUN_007331B0();
+		Refresh_Type_Select_List();
 		FUN_006DA740(TacticalMap);
 		status = 0;
 	} else {
@@ -1487,7 +1487,7 @@ void __fastcall FUN_007336C0(bool redraw)
 	if (Unsorted::MuteSWLaunches) return;
 	int status;
 	if (Unsorted::NavCycleMode != 4) {
-		FUN_007331B0();
+		Refresh_Type_Select_List();
 		FUN_006DA740(TacticalMap);
 		status = 0;
 	} else {
@@ -1531,11 +1531,11 @@ void __fastcall FUN_007339B0(bool redraw)
 	int cost;
 	char * type;
 	if (Unsorted::NavCycleMode != 5) {
-		FUN_007331B0();
+		Refresh_Type_Select_List();
 		FUN_006DA740(TacticalMap);
-		type = FUN_00733E10(DAT_00B0FE6C, NULL, INT_MAX, &cost);
+		type = Pick_Type_By_Cost(DAT_00B0FE6C, NULL, INT_MAX, &cost);
 	} else {
-		type = FUN_00733E10(DAT_00B0FE6C, DAT_00B0FD70, DAT_00B0FE70, &cost);
+		type = Pick_Type_By_Cost(DAT_00B0FE6C, DAT_00B0FD70, DAT_00B0FE70, &cost);
 		if (redraw) FUN_006DA740(TacticalMap);
 	}
 	TechnoList * list = DAT_00B0FE6C;

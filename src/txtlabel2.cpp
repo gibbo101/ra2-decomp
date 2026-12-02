@@ -248,24 +248,24 @@ extern ConvertClass * DAT_00B0FB98;
 extern ConvertClass * DAT_00B0FBA0;
 
 void FUN_0072AF10(void);
-void FUN_0072DDB0(void);
+void Load_Interface_Art(void);
 
 // FUNCTION: GAMEMD 0x0072AA40
-void FUN_0072AA40(void)
+void Load_All_Art(void)
 {
 	FUN_0072AF10();
-	FUN_0072DDB0();
+	Load_Interface_Art();
 }
 
 void FUN_0072AFD0(void);
-void FUN_0072DEF0(void);
+void Free_Interface_Art(void);
 void FUN_0072F330(void);
 
 // FUNCTION: GAMEMD 0x0072AC40
 void FUN_0072AC40(void)
 {
 	FUN_0072AFD0();
-	FUN_0072DEF0();
+	Free_Interface_Art();
 	FUN_0072F330();
 }
 
@@ -713,14 +713,14 @@ extern char const * DAT_00844DC4;
 extern char const * DAT_00844DC8;
 
 void FUN_0072B9E0(void);
-void FUN_0072BA10(void);
+void Load_Side_Animation_Palette(void);
 
 // FUNCTION: GAMEMD 0x0072B8E0
 void FUN_0072B8E0(void)
 {
 	if (!DAT_00B0FD5D) {
 		FUN_0072B9E0();
-		FUN_0072BA10();
+		Load_Side_Animation_Palette();
 		DAT_00B0FD5D = true;
 	}
 }
@@ -765,7 +765,7 @@ void FUN_0072B9E0(void)
 }
 
 // FUNCTION: GAMEMD 0x0072BA10
-void FUN_0072BA10(void)
+void Load_Side_Animation_Palette(void)
 {
 	FUN_0072ADE0(DAT_00844DC8, &DAT_00B0FD60, &DAT_00B0FD64);
 }
@@ -2448,7 +2448,7 @@ void FUN_0072DCF0(void)
 void Load_Interface_Palettes(void);
 
 // FUNCTION: GAMEMD 0x0072DDB0
-void FUN_0072DDB0(void)
+void Load_Interface_Art(void)
 {
 	if (!DAT_00B0FBE0) {
 		FUN_00534E50();
@@ -2462,7 +2462,7 @@ void FUN_0072DDB0(void)
 void Free_Interface_Rects(void);
 
 // FUNCTION: GAMEMD 0x0072DEF0
-void FUN_0072DEF0(void)
+void Free_Interface_Art(void)
 {
 	if (DAT_00B0FBE0) {
 		DAT_00B0FBE0 = false;
@@ -2474,10 +2474,10 @@ void FUN_0072DEF0(void)
 }
 
 // FUNCTION: GAMEMD 0x0072DFB0
-void FUN_0072DFB0(void)
+void Reload_Art_Set(void)
 {
-	FUN_0072DEF0();
-	FUN_0072DDB0();
+	Free_Interface_Art();
+	Load_Interface_Art();
 }
 
 // FUNCTION: GAMEMD 0x0072E1B0
@@ -2538,7 +2538,7 @@ void __fastcall Draw_Interface_Borders(Surface * surface, Rect const * area);
 // FUNCTION: GAMEMD 0x0072E450
 void __fastcall FUN_0072E450(Surface * surface, Rect const * area, bool flag)
 {
-	FUN_0072DDB0();
+	Load_Interface_Art();
 	Draw_Interface_Borders(surface, area);
 	Point2D pt(0, 0);
 	Rect r = *area;

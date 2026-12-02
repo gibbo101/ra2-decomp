@@ -5776,7 +5776,7 @@ void MapClass::Reshroud(HouseClass * house)
 			cellptr->IsFogVisible = false;
 			cellptr = Iterate();
 		}
-		Map.FUN_004ADCD0(false, false);
+		Map.Reveal_Technos(false, false);
 		PlayerPtr->IsVisionary = false;
 		Map.sub_657CE0();
 		Flag_To_Redraw(GS_REDRAW_ALL);
@@ -5803,7 +5803,7 @@ void MapClass::Shroud_The_Map(HouseClass * house)
 			cellptr->IsFogVisible = false;
 			cellptr = Iterate();
 		}
-		Map.FUN_004ADFF0(false, false);
+		Map.All_To_Look(false, false);
 		PlayerPtr->IsVisionary = false;
 		Map.sub_657CE0();
 		Flag_To_Redraw(GS_REDRAW_ALL);
@@ -5834,7 +5834,7 @@ void MapClass::FUN_00577C90(HouseClass * house)
 			}
 			cellptr = Iterate();
 		}
-		Map.FUN_004ADCD0(false, false);
+		Map.Reveal_Technos(false, false);
 		PlayerPtr->IsVisionary = false;
 		Map.sub_657CE0();
 		Flag_To_Redraw(GS_REDRAW_ALL);
@@ -5884,7 +5884,7 @@ void MapClass::Reveal(HouseClass * house)
 					cellptr->IsFogVisible = true;
 				}
 			}
-			Map.FUN_004ADCD0(false, false);
+			Map.Reveal_Technos(false, false);
 			Map.sub_657CE0();
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
@@ -7600,7 +7600,7 @@ int MapClass::FUN_0057CAB0(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057CBE0
-int MapClass::FUN_0057CBE0(Cell const & cell)
+int MapClass::Get_Low_Bridge2_NS_Neighbor_Mask(Cell const & cell)
 {
 	OverlayType o1 = Map[cell + Cell(0, -1)].Overlay;
 	OverlayType o2 = Map[cell + Cell(0, 1)].Overlay;
@@ -8113,7 +8113,7 @@ void MapClass::FUN_0057ED00(Cell const & cell)
 		OVERLAY_NONE
 	};
 
-	int mask = FUN_0057CBE0(cell);
+	int mask = Get_Low_Bridge2_NS_Neighbor_Mask(cell);
 	OverlayType current = cellptr1->Overlay;
 
 	if (mask > 0) {
@@ -9183,7 +9183,7 @@ void MapClass::Register_Subzone_Zone_Connections(int subzone)
 	}
 }
 
-extern FacingType DAT_0082A944[];
+extern FacingType BridgeSideFacings[];
 
 static inline void Set_Zone_Record(SUBZONE_CONNECTION_HASH_SET::ObjectType & record, unsigned int key)
 {
@@ -9235,7 +9235,7 @@ void MapClass::Register_Zone_Connection_Entries(
 		} else {
 			tile_offset = cell1ptr->ITType - IsometricTileTypeClass::TrainBridgeSet;
 		}
-		FacingType dir = DAT_0082A944[tile_offset];
+		FacingType dir = BridgeSideFacings[tile_offset];
 		enter1 = Adjacent_Cell(from, dir);
 		enter2 = Adjacent_Cell(from, (FacingType)(dir - FACING_180));
 		newcell1 = Adjacent_Cell(to, dir);
@@ -9813,7 +9813,7 @@ void MapClass::Unregister_Subzone_Connection(ZoneConnectionClass * connection)
 		} else {
 			faceindex = from_cptr->ITType - IsometricTileTypeClass::TrainBridgeSet;
 		}
-		FacingType facing = DAT_0082A944[faceindex];
+		FacingType facing = BridgeSideFacings[faceindex];
 		from_adj1 = Adjacent_Cell(from, facing);
 		from_adj2 = Adjacent_Cell(from, Facing_Sub(facing, FACING_180));
 		to_adj1 = Adjacent_Cell(to, facing);
@@ -9865,7 +9865,7 @@ void MapClass::Register_Subzone_Connection(ZoneConnectionClass * connection)
 		} else {
 			faceindex = from_cptr->ITType - IsometricTileTypeClass::TrainBridgeSet;
 		}
-		FacingType facing = DAT_0082A944[faceindex];
+		FacingType facing = BridgeSideFacings[faceindex];
 		from_adj1 = Adjacent_Cell(from, facing);
 		from_adj2 = Adjacent_Cell(from, Facing_Sub(facing, FACING_180));
 		to_adj1 = Adjacent_Cell(to, facing);
@@ -10255,7 +10255,7 @@ bool MapClass::Is_Shrouded(Coord const & coord)
 }
 
 // FUNCTION: GAMEMD 0x005864A0
-bool MapClass::FUN_005864A0(Coord const & coord)
+bool MapClass::Is_Under_Fog(Coord const & coord)
 {
 	CellClass * cptr;
 	int level_height = coord.Z / DAT_00ABDE88;
@@ -10981,21 +10981,21 @@ void MapClass::Place_Wall(Cell const & cell, HouseClass * owner, BuildingTypeCla
 }
 
 // FUNCTION: GAMEMD 0x00588960
-void MapClass::FUN_00588960(int level)
+void MapClass::Lower_Max_Level(int level)
 {
 	MaxLevel = MIN(MaxLevel, level);
 	MaxLevel = MAX(MaxLevel, 0);
 }
 
 // FUNCTION: GAMEMD 0x00588990
-int MapClass::FUN_00588990(void)
+int MapClass::Get_Max_Level(void)
 {
 	if (MaxLevel >= 13) {
 		int count = Array.Length();
 		for (int index = 0; index < count; index++) {
 			CellClass * cell = Array[index];
 			if (cell != NULL) {
-				FUN_00588960(cell->Height);
+				Lower_Max_Level(cell->Height);
 			}
 		}
 	}

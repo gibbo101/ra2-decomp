@@ -288,7 +288,7 @@ class ObjectClass : public AbstractClass
 		virtual bool IsNotWarping(void) const;
 		virtual LightConvertClass * GetRemapColour(void) const;
 		void Set_Height(int height);
-		void FUN_005F6CB0(int sound);
+		void Set_Ambient_Sound(int sound);
 
 		__declspec( property( get=Get_Height, put=Set_Height ) ) int Height;
 

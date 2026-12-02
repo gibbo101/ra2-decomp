@@ -219,7 +219,7 @@ void Disconnect_Gracefully(void)
 }
 
 extern unsigned char DAT_00A8F900;
-void __fastcall FUN_0072DFB0(void);
+void __fastcall Reload_Art_Set(void);
 void __fastcall Send_Statistics_Packet(bool);
 namespace CopyProtection { bool CheckProtectedData(void); }
 
@@ -260,7 +260,7 @@ bool __fastcall Main_Loop_End(void)
 					PlayerWins = false;
 					PlayerRestarts = false;
 					PlayerAborts = false;
-					FUN_0072DFB0();
+					Reload_Art_Set();
 					Session.Pause();
 					Do_Win();
 					Session.Resume();
@@ -275,7 +275,7 @@ bool __fastcall Main_Loop_End(void)
 					PlayerLoses = false;
 					PlayerRestarts = false;
 					PlayerAborts = false;
-					FUN_0072DFB0();
+					Reload_Art_Set();
 					Session.Pause();
 					Do_Lose();
 					Session.Resume();
@@ -302,7 +302,7 @@ bool __fastcall Main_Loop_End(void)
 			PlayerLoses = false;
 			PlayerRestarts = false;
 			PlayerAborts = false;
-			FUN_0072DFB0();
+			Reload_Art_Set();
 			Session.Pause();
 			Do_Abort();
 			Session.Resume();

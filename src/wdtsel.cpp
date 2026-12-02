@@ -103,7 +103,7 @@ Selection::Selection(rc_ptr<Campaign> const & campaign, int theater) :
 	int pixel = DSurface::Build_Hicolor_Pixel(GetRValue(OwnerDraw::PrimaryTextColor), GetGValue(OwnerDraw::PrimaryTextColor), GetBValue(OwnerDraw::PrimaryTextColor));
 	TextColor = BitFont::Instance->SetColor(pixel);
 
-	Add_Animation(VoicePlayer.FUN_00771800());
+	Add_Animation(VoicePlayer.Create_Anim());
 
 	CCFileClass file("WDTMAPMD.INI");
 	INIClass ini;
@@ -116,7 +116,7 @@ Selection::Selection(rc_ptr<Campaign> const & campaign, int theater) :
 	ini.Get_String("LAYOUTS", Wstring_FromInt(campaign->Properties->Get_Layout()), "", layout);
 	Init_Target(ini, layout);
 
-	WorldMap->FUN_007681E0(ini, this, campaign->Is_Different(theater));
+	WorldMap->Load(ini, this, campaign->Is_Different(theater));
 
 	WideWstring play_text = Load_Selection_Text("GUI:PlayWDT", 0x9d);
 	MSBitPrintAnim * play = new MSBitPrintAnim(play_text, WorldMap->TitleRect, true);

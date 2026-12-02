@@ -165,7 +165,7 @@ void RadBeam::Set_Segment_Length(int value)
 extern bool __fastcall Line_In_Bounds(Point2D & start, Point2D & end, Rect const & bounds);
 extern const double DAT_007F04C0;
 extern const double DAT_007E2800;
-extern const double DAT_00839530;
+extern const double DegreesToRadians;
 extern const double DAT_007E1738;
 
 // FUNCTION: GAMEMD 0x00659590
@@ -244,18 +244,18 @@ void RadBeam::FUN_00659A30(void)
 }
 
 // FUNCTION: GAMEMD 0x00659CA0
-bool RadBeam::FUN_00659CA0(void)
+bool RadBeam::Draw_Swing(void)
 {
 	if (!IsInitialized) {
 		IsInitialized = 1;
-		FUN_00659E30();
+		Setup_Swing();
 	}
 	if (IsVisible) {
-		FUN_00659EE0();
+		Update_Swing();
 		Segment = 0;
 		if (SegmentCount > 0) {
 			do {
-				FUN_00659FF0();
+				Compute_Swing_Step();
 				short color = DSurface::Build_Hicolor_Pixel(Tint);
 				Coord * b = &PointB;
 				Coord * a = &PointA;
@@ -277,7 +277,7 @@ bool RadBeam::FUN_00659CA0(void)
 }
 
 // FUNCTION: GAMEMD 0x00659E30
-void RadBeam::FUN_00659E30(void)
+void RadBeam::Setup_Swing(void)
 {
 	Delta = TargetLocation - SourceLocation;
 	int squared_length = Delta.X * Delta.X + Delta.Y * Delta.Y + Delta.Z * Delta.Z;
@@ -289,7 +289,7 @@ void RadBeam::FUN_00659E30(void)
 }
 
 // FUNCTION: GAMEMD 0x00659EE0
-void RadBeam::FUN_00659EE0(void)
+void RadBeam::Update_Swing(void)
 {
 	int period = Period;
 	double phase;
@@ -399,7 +399,7 @@ void RadBeam::Update_All(void)
 					beam->Hide();
 				}
 			}
-			finished = beam->FUN_00659CA0();
+			finished = beam->Draw_Swing();
 		} else {
 			continue;
 		}
@@ -427,7 +427,7 @@ void RadBeam::FUN_00659AC0(void)
 	double i = Segment;
 	double fraction = i / SegmentCount;
 	double angle = fraction * span;
-	double wave = fastmath::sin(angle * DAT_00839530) * CurrentAmplitude;
+	double wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
 	Point3D offset = AndAnotherLocation * (int)i;
 	PointA = SourceLocation + offset;
 	double first_z = PointA.Z;
@@ -436,7 +436,7 @@ void RadBeam::FUN_00659AC0(void)
 	double j = Segment + 1;
 	fraction = j / SegmentCount;
 	angle = fraction * span;
-	wave = fastmath::sin(angle * DAT_00839530) * CurrentAmplitude;
+	wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
 	offset = AndAnotherLocation * (int)j;
 	PointB = SourceLocation + offset;
 	double next_z = PointB.Z;
@@ -453,12 +453,12 @@ void RadBeam::FUN_00659AC0(void)
 }
 
 // FUNCTION: GAMEMD 0x00659FF0
-void RadBeam::FUN_00659FF0(void)
+void RadBeam::Compute_Swing_Step(void)
 {
 	double i = Segment;
 	double fraction = i / SegmentCount;
 	double angle = fraction * 180.0;
-	double wave = fastmath::sin(angle * DAT_00839530) * CurrentAmplitude;
+	double wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
 	Coord offset = AndAnotherLocation * (int)i;
 	PointA = SourceLocation + offset;
 	double first_z = PointA.Z;
@@ -467,7 +467,7 @@ void RadBeam::FUN_00659FF0(void)
 	double j = Segment + 1;
 	fraction = j / SegmentCount;
 	angle = fraction * 180.0;
-	wave = fastmath::sin(angle * DAT_00839530) * CurrentAmplitude;
+	wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
 	PointB = SourceLocation + AndAnotherLocation * (int)j;
 	double next_z = PointB.Z;
 	next_z += wave;

@@ -4132,8 +4132,8 @@ bool TechnoClass::Can_Deploy_Now(void) const
 		}
 		case RTTI_INFANTRY: {
 			InfantryClass const * infantry = (InfantryClass const *)this;
-			if (infantry->FUN_005224F0() && (infantry->FUN_00522510() || infantry->Doing == 0x1f)) return(false);
-			if (infantry->FUN_005224F0() && infantry->Arm) return(false);
+			if (infantry->Has_Undeploy_Delay() && (infantry->Is_Deploying() || infantry->Doing == 0x1f)) return(false);
+			if (infantry->Has_Undeploy_Delay() && infantry->Arm) return(false);
 			return(infantry->FUN_005224E0());
 		}
 		default:
@@ -4178,7 +4178,7 @@ bool TechnoClass::IsPowerOnline(void) const
 }
 
 // FUNCTION: GAMEMD 0x007011A0
-int TechnoClass::FUN_007011A0(void)
+int TechnoClass::Elevation_Bonus(void)
 {
 	if (In_Air()) {
 		return(0);
@@ -4190,7 +4190,7 @@ int TechnoClass::FUN_007011A0(void)
 	double bonus = Rule->ElevationIncrementBonus;
 	Cell where = Center_Coord().As_Cell();
 	CellClass * cell = &Map[where];
-	int lowest = Map.FUN_00588990();
+	int lowest = Map.Get_Max_Level();
 	int diff = (cell->Height - lowest) / increment;
 	double scaled = diff * bonus;
 	double cap = Rule->ElevationBonusCap;
@@ -5780,7 +5780,7 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 }
 
 // FUNCTION: GAMEMD 0x00705270
-void TechnoClass::FUN_00705270(Coord src, Coord dst, RGBClass color, unsigned char shadow)
+void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigned char shadow)
 {
 	RGBClass mixed;
 	Point2D start_point;
@@ -5938,7 +5938,7 @@ PlanningTokenClass * TechnoClass::FUN_00705D20(void)
 }
 
 // FUNCTION: GAMEMD 0x00705D30
-bool TechnoClass::FUN_00705D30(void)
+bool TechnoClass::Has_Planning_Nodes(void)
 {
 	if (PlanningToken == NULL) {
 		return(false);
@@ -6513,7 +6513,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 
 	if (TarCom == target && clear_target) {
 		if (all || target->Owner_HouseClass() != House) {
-			FUN_0070F770();
+			Shorten_Targeting_Timer();
 			Assign_Target(NULL);
 			if (Has_Suspended_Mission()) {
 				Restore_Mission();
@@ -7113,7 +7113,7 @@ int TechnoClass::VoiceCapture(void)
 int TechnoClass::VoiceDeploy(void)
 {
 	if (!unknown_bool_4F8) {
-		if (this != NULL && Is_Infantry() && As_Infantry(this)->FUN_00522510()) {
+		if (this != NULL && Is_Infantry() && As_Infantry(this)->Is_Deploying()) {
 			if (Techno_Type_Class()->VoiceUndeploy != -1) {
 				QueueVoice(Techno_Type_Class()->VoiceUndeploy);
 			}
@@ -7324,7 +7324,7 @@ bool TechnoClass::Is_Passive_Mission(void) const
 }
 
 // FUNCTION: GAMEMD 0x00709800
-int TechnoClass::FUN_00709800(FireErrorType error) const
+int TechnoClass::Is_Not_Guard_Or_Sticky(FireErrorType error) const
 {
 	if (error == FIRE_ILLEGAL || error == FIRE_CANT) {
 		return(false);
@@ -8687,7 +8687,7 @@ bool TechnoClass::Has_Turret_Weapons(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070DC70
-void TechnoClass::FUN_0070DC70(int which)
+void TechnoClass::Set_Current_Weapon(int which)
 {
 	if (!Techno_Type_Class()->IsChargeTurret) {
 		if (which >= 0 && which < 18) {
@@ -8721,7 +8721,7 @@ int TechnoClass::FUN_0070DD00(void)
 }
 
 // FUNCTION: GAMEMD 0x0070DD20
-int TechnoClass::FUN_0070DD20(void) const
+int TechnoClass::Get_Current_Weapon_Number(void) const
 {
 	if (Techno_Type_Class()->HasMultipleTurrets()) {
 		return(CurrentWeaponNumber);
@@ -9413,7 +9413,7 @@ bool TechnoClass::RefreshMegaMission(void)
 }
 
 // FUNCTION: GAMEMD 0x0070F0B0
-int __fastcall FUN_0070F0B0(int action, Cell const & cell, ObjectClass * object)
+int __fastcall Attack_Move_Action(int action, Cell const & cell, ObjectClass * object)
 {
 	bool held = FUN_00731BF0();
 	if (action == 1) {
@@ -9486,7 +9486,7 @@ void TechnoClass::FUN_0070F1D0(Point2D const &center, Rect const &rect)
 }
 
 // FUNCTION: GAMEMD 0x0070F670
-void TechnoClass::FUN_0070F670(CellClass * cell)
+void TechnoClass::Add_Cell_Threat(CellClass * cell)
 {
 	if (cell != NULL) {
 		ThreatPosed = Risk();
@@ -9495,7 +9495,7 @@ void TechnoClass::FUN_0070F670(CellClass * cell)
 }
 
 // FUNCTION: GAMEMD 0x0070F6A0
-void TechnoClass::FUN_0070F6A0(CellClass * cell)
+void TechnoClass::Remove_Cell_Threat(CellClass * cell)
 {
 	if (cell != NULL) {
 		cell->Adjust_Threat(Owner(), -(int)ThreatPosed);
@@ -9515,13 +9515,13 @@ void TechnoClass::UpdateThreatInCell(CellClass * cell)
 }
 
 // FUNCTION: GAMEMD 0x0070F740
-void TechnoClass::FUN_0070F740(int delay)
+void TechnoClass::Set_Targeting_Timer(int delay)
 {
 	TargetingTimer = delay;
 }
 
 // FUNCTION: GAMEMD 0x0070F770
-void TechnoClass::FUN_0070F770(void)
+void TechnoClass::Shorten_Targeting_Timer(void)
 {
 	if (TargetingTimer > 10 && !ScenarioInit) {
 		TargetingTimer = Scen->RandomNumber(4, 8);

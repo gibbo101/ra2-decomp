@@ -160,8 +160,8 @@ Map::~Map(void)
 extern int VideoModeWidth;
 
 // FUNCTION: GAMEMD 0x007681E0
-// WorldDominationTour::Map::FUN_007681E0
-void Map::FUN_007681E0(INIClass const & ini, Selection * selection, bool value)
+// WorldDominationTour::Map::Load
+void Map::Load(INIClass const & ini, Selection * selection, bool value)
 {
 	Wstring name;
 	ini.Get_String("MAPS", Wstring_FromInt(ID), "", name);
@@ -258,14 +258,14 @@ void Map::FUN_007681E0(INIClass const & ini, Selection * selection, bool value)
 		palette = Get_Drawer(buffer);
 	}
 
-	MSShapeAnim * logo = FUN_00768F50(ini, art, "Logo", palette);
+	MSShapeAnim * logo = Load_Anim(ini, art, "Logo", palette);
 	if (logo != NULL) {
 		selection->Add_Animation(logo);
 	}
 
 	for (int index = 0; index < 10; index++) {
 		buffer = "Animation" + Wstring_FromInt(index);
-		MSShapeAnim * anim = FUN_00768F50(ini, art, buffer, palette);
+		MSShapeAnim * anim = Load_Anim(ini, art, buffer, palette);
 		if (anim != NULL) {
 			selection->Add_Animation(anim);
 		}
@@ -287,8 +287,8 @@ void Map::FUN_007681E0(INIClass const & ini, Selection * selection, bool value)
 }
 
 // FUNCTION: GAMEMD 0x00768F50
-// WorldDominationTour::Map::FUN_00768F50
-MSShapeAnim * Map::FUN_00768F50(INIClass const & ini, Wstring const & section, Wstring const & entry, ConvertClass * fallback)
+// WorldDominationTour::Map::Load_Anim
+MSShapeAnim * Map::Load_Anim(INIClass const & ini, Wstring const & section, Wstring const & entry, ConvertClass * fallback)
 {
 	Wstring buffer;
 	bool found;

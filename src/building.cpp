@@ -141,7 +141,7 @@ static inline bool Is_Cell(AbstractClass const * target)
 }
 
 // FUNCTION: GAMEMD 0x0043B150
-bool __fastcall FUN_0043B150(TechnoClass * techno)
+bool __fastcall Building_Player_Detector_Covers_Target(TechnoClass * techno)
 {
 	HouseClass * owner = techno->House;
 	if (PlayerPtr->Is_Ally(owner)) return false;
@@ -182,7 +182,7 @@ bool __fastcall FUN_0043B150(TechnoClass * techno)
 
 
 // FUNCTION: GAMEMD 0x0043B4C0
-bool __fastcall FUN_0043B4C0(HouseClass * house, CellClass * cell)
+bool __fastcall Psychic_Detector_Covers_Cell(HouseClass * house, CellClass * cell)
 {
 	if (PlayerPtr->Is_Ally(house)) return false;
 	int count = PlayerPtr->PsychicDetectionBuildings.Count();
@@ -351,7 +351,7 @@ BuildingClass::~BuildingClass(void)
 	DAT_008B41E0.Delete(this);
 	End_Anim(BANIM_ALL);
 	Class->Free_Buildup_Data();
-	FUN_0043C2A0();
+	Remove_Damage_Fires();
 
 	if (GameActive && Class != NULL && Class->IsCloakGenerator) {
 		Disable_Cloak_Generator();
@@ -418,7 +418,7 @@ void BuildingClass::Create_Damage_Fires(void)
 }
 
 // FUNCTION: GAMEMD 0x0043C2A0
-void BuildingClass::FUN_0043C2A0(void)
+void BuildingClass::Remove_Damage_Fires(void)
 {
 	for (int i = 0; i < 8; i++) {
 		if (DamageFireAnims[i]) {
@@ -1485,7 +1485,7 @@ void BuildingClass::AI(void)
 		if (damaged) {
 			Create_Damage_Fires();
 		} else {
-			FUN_0043C2A0();
+			Remove_Damage_Fires();
 		}
 		RequiresDamageFires = damaged;
 	}
@@ -1503,7 +1503,7 @@ void BuildingClass::AI(void)
 	if (!IsBeingWarpedOut() && !IsWarpingIn()) {
 		if (CashProductionTimer == 1) {
 			CashProductionTimer = 0;
-			FUN_00458750();
+			Produce_Cash();
 		}
 
 		if (Airstrike != NULL && Airstrike->Target == this) {
@@ -1576,7 +1576,7 @@ void BuildingClass::AI(void)
 		}
 
 		if (Strength == 0) {
-			FUN_0043C2A0();
+			Remove_Damage_Fires();
 			if (CountDown == 0) {
 				Limbo();
 				Drop_Debris(WhomToRepay);
@@ -1590,7 +1590,7 @@ void BuildingClass::AI(void)
 		Run_Delayed_Fire();
 
 		if (Class->Overpowerable) {
-			FUN_00450590();
+			Update_Overpowerers();
 		}
 
 		if (Class->CanBeOccupied) {
@@ -1944,7 +1944,7 @@ extern FacingType DAT_00818CB8[4];
 // FUNCTION: GAMEMD 0x004415F0
 void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * source, bool forced, Cell const * offset)
 {
-	FUN_0043C2A0();
+	Remove_Damage_Fires();
 
 	if (SpiedBy) {
 		SpiedBy = 0;
@@ -4316,7 +4316,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 		IsReadyToCommence = false;
 		SendToEachLink(RADIO_RUN_AWAY);
 		if (Class->IsLaserFencePost) Toggle_Laser_Fence_Post(false);
-		FUN_0043C2A0();
+		Remove_Damage_Fires();
 		Status = HOLDING;
 		break;
 
@@ -4705,16 +4705,16 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 				}
 				if (best != NULL) {
 					SupportingPrisms++;
-					best->FUN_004504F0(2, Fire_Coord(0, Coord(0, 0, 0)));
+					best->Start_Delayed_Fire(2, Fire_Coord(0, Coord(0, 0, 0)));
 				} else {
 					CoordStruct coord;
 					coord.X = 0;
-					FUN_004504F0(1, coord);
+					Start_Delayed_Fire(1, coord);
 				}
 			} else if (Class->IsAnimDelayedFire) {
 				CoordStruct coord;
 				coord.X = primary;
-				FUN_004504F0(1, coord);
+				Start_Delayed_Fire(1, coord);
 			} else {
 				Fire_At(TarCom, primary);
 			}
@@ -5708,7 +5708,7 @@ InfantryTypeClass const * BuildingClass::Crew_Type(void) const
 }
 
 // FUNCTION: GAMEMD 0x0044EB60
-void BuildingClass::FUN_0044EB60(FactoryClass * factory)
+void BuildingClass::Abandon_Orphaned_Production(FactoryClass * factory)
 {
 	if (factory != NULL) {
 		TechnoClass * object = factory->Get_Object();
@@ -5733,15 +5733,15 @@ void BuildingClass::Detach_All(bool all)
 
 		if (House) {
 			if (Class->ToBuild == RTTI_BUILDINGTYPE) {
-				FUN_0044EB60(House->BuildingFactory);
-				FUN_0044EB60(House->Primary_Unused1);
-				FUN_0044EB60(House->Primary_Unused2);
-				FUN_0044EB60(House->Primary_Unused3);
-				FUN_0044EB60(House->Primary_ForDefenses);
+				Abandon_Orphaned_Production(House->BuildingFactory);
+				Abandon_Orphaned_Production(House->Primary_Unused1);
+				Abandon_Orphaned_Production(House->Primary_Unused2);
+				Abandon_Orphaned_Production(House->Primary_Unused3);
+				Abandon_Orphaned_Production(House->Primary_ForDefenses);
 			} else {
 				FactoryClass * factory = House->Fetch_Factory(Class->ToBuild, Class->Naval, 0);
 				if (factory) {
-					FUN_0044EB60(factory);
+					Abandon_Orphaned_Production(factory);
 				}
 			}
 		}
@@ -6267,7 +6267,7 @@ void BuildingClass::Run_Delayed_Fire(void)
 }
 
 // FUNCTION: GAMEMD 0x004504F0
-void BuildingClass::FUN_004504F0(int stage, CoordStruct const & coords)
+void BuildingClass::Start_Delayed_Fire(int stage, CoordStruct const & coords)
 {
 	DelayBeforeFiring = Class->DelayedFireDelay;
 	PrismStage = stage;
@@ -6277,7 +6277,7 @@ void BuildingClass::FUN_004504F0(int stage, CoordStruct const & coords)
 }
 
 // FUNCTION: GAMEMD 0x00450590
-void BuildingClass::FUN_00450590(void)
+void BuildingClass::Update_Overpowerers(void)
 {
 	for (int i = Overpowerers.Count() - 1; i >= 0; i--) {
 		if (Overpowerers[i]->TarCom != this) {
@@ -8997,7 +8997,7 @@ void BuildingClass::KillOccupants(TechnoClass *killer)
 }
 
 // FUNCTION: GAMEMD 0x00458750
-void BuildingClass::FUN_00458750(void)
+void BuildingClass::Produce_Cash(void)
 {
 	CashProductionTimer = Class->ProduceCashDelay;
 	if (!House->Class->IsMultiplayPassive && IsPowerOnline()) {
@@ -9048,7 +9048,7 @@ Matrix3D BuildingClass::Get_Barrel_Matrix(void) const
 }
 
 // FUNCTION: GAMEMD 0x004589C0
-int BuildingClass::FUN_004589C0(void) const
+int BuildingClass::Storage_Level(void) const
 {
 	if ((int)Storage.Get_Total_Amount() == 0) {
 		return(0);

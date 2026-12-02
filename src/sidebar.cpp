@@ -1006,7 +1006,7 @@ void SidebarClass::Start_Tab_Flash(int tab)
 }
 
 // FUNCTION: GAMEMD 0x006A7760
-void SidebarClass::FUN_006A7760(int tab)
+void SidebarClass::Stop_Tab_Flash(int tab)
 {
 	TabButtons[tab].StopFlashing();
 }

@@ -195,7 +195,7 @@ void Apply_Game_Settings(HWND window)
 }
 
 BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-BOOL CALLBACK FUN_00560480(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x0055FC80
 void Main_Options_Dialog(void)
@@ -230,7 +230,7 @@ void Main_Options_Dialog(void)
 			case 0x5CD:
 				in_rc = -1;
 				Session.Read_MultiPlayer_Settings();
-				handle = UI::BeginDialog(0xD7, (DLGPROC)FUN_00560480, 0);
+				handle = UI::BeginDialog(0xD7, (DLGPROC)IPX_Options_Proc, 0);
 				if (handle) {
 					SetWindowLong(handle, DWL_USER, (LONG)&in_rc);
 					OwnerDraw::Display_Dialog(handle);
@@ -441,7 +441,7 @@ extern CCINIClass INI_RA2MD;
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
 
 // FUNCTION: GAMEMD 0x00560480
-BOOL CALLBACK FUN_00560480(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	static int _current_ipx = -1;
 

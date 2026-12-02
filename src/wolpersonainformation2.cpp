@@ -68,7 +68,7 @@ extern int DAT_00B73678;
 Wstring FUN_00779B50(void);
 Wstring FUN_00779DD0(void);
 void Clear_Channel_State(void);
-void FUN_00799D10(void);
+void Close_All_Dialogs(void);
 int FUN_00799D30(void);
 void Read_WOL_Settings(void);
 void Apply_WOL_Settings(void);
@@ -118,7 +118,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 					Session.Type = GAME_NORMAL;
 					Shutdown_Chat();
 					Theme.Set_Shuffle(shuffle);
-					FUN_00799D10();
+					Close_All_Dialogs();
 					return result;
 				}
 				Session.WOLWelcomeChoice = 0;
@@ -133,7 +133,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 				Session.unknown_10 = 0;
 				Shutdown_Chat();
 				Theme.Set_Shuffle(shuffle);
-				FUN_00799D10();
+				Close_All_Dialogs();
 				return result;
 			}
 		}
@@ -216,7 +216,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 				Session.unknown_10 = 0;
 				Shutdown_Chat();
 				Theme.Set_Shuffle(shuffle);
-				FUN_00799D10();
+				Close_All_Dialogs();
 				return result;
 			}
 			if (result == 0) {
@@ -237,7 +237,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 		}
 		if (done) {
 			if (result == 1) {
-				FUN_00799D10();
+				Close_All_Dialogs();
 				return result;
 			}
 			Shutdown_Chat();
@@ -245,7 +245,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			Theme.Set_Shuffle(shuffle);
 			Session.WOLWelcomeChoice = 0;
 			Session.unknown_10 = 0;
-			FUN_00799D10();
+			Close_All_Dialogs();
 			return 0;
 		}
 	}

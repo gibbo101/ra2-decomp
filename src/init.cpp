@@ -214,12 +214,12 @@ void Init_Random(void);
 
 DebugPage * __fastcall FUN_005BC450(int page);
 void __fastcall FUN_0060D430(void);
-void __fastcall FUN_0072AA40(void);
+void __fastcall Load_All_Art(void);
 void __fastcall FUN_00406B10(int value);
 void * __fastcall FileSystem_LoadWholeFileEx(char const * filename, bool & allocated);
 void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
-void __fastcall FUN_007531A0(void);
+void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 extern int DAT_00840A70;
 extern RGBStruct DAT_00B2FB78[256];
@@ -333,7 +333,7 @@ int Init_Game(void)
 		FUN_004068E0("Failed to load EVAMD.INI!\n");
 		return -1;
 	}
-	FUN_007531A0();
+	Speech_Free_All();
 	FUN_00753000(eva_ini);
 
 	FUN_004068E0("Reading THEMEMD.INI\n");
@@ -665,7 +665,7 @@ namespace UI {
 }
 
 // FUNCTION: GAMEMD 0x0052D640
-BOOL CALLBACK FUN_0052D640(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Single_Player_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc) {
@@ -864,7 +864,7 @@ namespace UI {
 
 BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int Main_Menu(unsigned int timeout);
-bool FUN_0052F3F0(void);
+bool Start_Network_Session(void);
 int __fastcall FUN_0077B2A0(bool returning);
 void FUN_0072D9A0(void);
 void FUN_0072DAA0(void);
@@ -872,7 +872,7 @@ int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 void __fastcall FUN_0053F1F0(int value);
 bool Skirmish_Mode_Dialog(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
-void FUN_006370B0(void);
+void Planning_Reset_State(void);
 void FUN_004C3E30(void);
 extern unsigned char DAT_008A00A0;
 extern int DAT_00825C84;
@@ -1010,7 +1010,7 @@ restart:
 				}
 				delete PacketTransport;
 				PacketTransport = NULL;
-				FUN_0052F3F0();
+				Start_Network_Session();
 			}
 
 			if (selection == 0x12 && !Debug_ForceScenario) {
@@ -1048,7 +1048,7 @@ restart:
 
 				case 1:
 					Game::ObserverMode = false;
-					selection = FUN_0060D380(0x100, FUN_0052D640, true);
+					selection = FUN_0060D380(0x100, Single_Player_Dialog_Proc, true);
 					break;
 
 				case 2:
@@ -1244,7 +1244,7 @@ restart:
 							FUN_004068E0("Init.cpp - GAME_INTERNET\n");
 							memset(Session.PlayerFirewall, 0, sizeof(Session.PlayerFirewall));
 							Session.unknown_3070 = 0;
-							bool success = FUN_0052F3F0();
+							bool success = Start_Network_Session();
 							int res = FUN_0077B2A0(selection == 0x11);
 							selection = 0x10;
 							Session.NetOpen = false;
@@ -1369,7 +1369,7 @@ restart:
 	Keyboard->Clear();
 
 	Init_Random();
-	FUN_006370B0();
+	Planning_Reset_State();
 
 	if (!gameloaded && !Session.LoadGame) {
 		FUN_004068E0("About to load a %d player game.\n", Session.Players.Count());
@@ -1705,7 +1705,7 @@ extern CCINIClass INI_RA2MD;
 extern int DAT_00ABFED8;
 
 // FUNCTION: GAMEMD 0x0052F3F0
-bool FUN_0052F3F0(void)
+bool Start_Network_Session(void)
 {
 	if (PacketTransport != NULL) {
 		delete PacketTransport;
@@ -2740,10 +2740,10 @@ void FUN_00532140(void)
 extern char DAT_00A8F5B4[];
 extern wchar_t DAT_00A8F654[];
 extern unsigned char DAT_00A8F7D8;
-void __fastcall FUN_00731060(int group);
+void __fastcall Group_Assign(int group);
 void __fastcall FUN_007311C0(int group);
-void __fastcall FUN_007313A0(int group);
-void __fastcall FUN_007314C0(int group);
+void __fastcall Group_Reselect(int group);
+void __fastcall Group_Select_Members(int group);
 void FUN_00730AF0(void);
 void FUN_00730D60(void);
 void FUN_00730EA0(void);
@@ -2752,9 +2752,9 @@ void FUN_00730FE0(void);
 void FUN_007315A0(void);
 void FUN_007318F0(void);
 void Delete_Command(void);
-void FUN_00731A30(void);
-void __fastcall FUN_00731A50(bool flag);
-void __fastcall FUN_00731A70(bool flag);
+void Command_Beacon(void);
+void __fastcall Command_Planning_Mode_On(bool flag);
+void __fastcall Command_Planning_Mode_Off(bool flag);
 void __fastcall FUN_00732280(bool flag);
 void Type_Select_Key_Down(void);
 void Type_Select_Key_Up(void);
@@ -2795,7 +2795,7 @@ class CreateTeamCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00731060(Team);
+			Group_Assign(Team);
 		}
 
 	private:
@@ -2977,7 +2977,7 @@ class AddTeamCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_007314C0(Team);
+			Group_Select_Members(Team);
 		}
 
 	private:
@@ -3010,7 +3010,7 @@ class CenterTeamCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_007313A0(Team);
+			Group_Reselect(Team);
 		}
 
 	private:
@@ -3163,9 +3163,9 @@ class PlanningModeCommandClass : public CommandClass
 		virtual void Execute(int key) const
 		{
 			if (key & WWKEY_RLS_BIT) {
-				FUN_00731A70(false);
+				Command_Planning_Mode_Off(false);
 			} else {
-				FUN_00731A50(false);
+				Command_Planning_Mode_On(false);
 			}
 		}
 };
@@ -3608,7 +3608,7 @@ class BeaconPlacementCommandClass : public CommandClass
 		virtual void Execute(int key) const
 		{
 			if (Session.Type != GAME_NORMAL && Session.Type != 5) {
-				FUN_00731A30();
+				Command_Beacon();
 			}
 		}
 };
@@ -4966,7 +4966,7 @@ int FUN_005CAFC0(void);
 char const * Get_CPU_Type_Name(void);
 
 // FUNCTION: GAMEMD 0x005355D0
-int FUN_005355D0(void)
+int Get_Performance_Profile(void)
 {
 	if (DAT_00825C8C == -1) {
 		DAT_00A8F394[0] = 0;
@@ -5841,7 +5841,7 @@ static bool Bootstrap(void)
 
 	BitText::Instance = new BitText;
 	FUN_0060D430();
-	FUN_0072AA40();
+	Load_All_Art();
 	FUN_00406B10(DAT_00840A70);
 	Keyboard->Clear();
 

@@ -79,7 +79,7 @@ void __cdecl Process_Mouse_Unthreaded(void)
 DWORD WINAPI Mouse_Thread(void * param);
 
 // FUNCTION: GAMEMD 0x007B84F0
-void __cdecl FUN_007B84F0(void)
+void __cdecl Start_Mouse_Thread(void)
 {
 	char message[1024];
 	if (DAT_00B78168 == 0) {

@@ -574,7 +574,7 @@ class SessionClass
 		void Load_Call_Wait_Strings(void);
 
 		int Create_Connections(void);
-		void FUN_0069BBF0(int index);
+		void Remove_Player_Port(int index);
 		bool Am_I_Master(HouseClass * who = NULL);
 		unsigned int Compute_Unique_ID(void);
 		void Update_Progress(int percent);
@@ -582,19 +582,19 @@ class SessionClass
 		void Trap_Object(void);
 		int Color_Index_To_Scheme(int id);
 		bool Is_Random_Map(void) const;
-		bool FUN_0069B600(int color) const;
+		bool Is_Color_Used(int color) const;
 		int FUN_0069B670(void);
 		int Random_Color(void);
 		int FUN_0069B700(void) const;
 		int FUN_0069B720(void) const;
 		int FUN_0069B740(void) const;
 		void FUN_0069B760(int side, bool random);
-		void FUN_0069B7E0(int color, bool random);
+		void Set_Color(int color, bool random);
 		void FUN_0069B8C0(void);
 		void Resume(void);
 		void Pause(void);
-		unsigned short FUN_0069BC20(int connection_id);
-		int FUN_0069BC60(int index);
+		unsigned short Player_Port(int connection_id);
+		int Player_To_Slot(int index);
 		int FUN_0069BCC0(char const * name);
 		int FUN_0069BD00(int slot);
 		void FUN_0069BD60(void);

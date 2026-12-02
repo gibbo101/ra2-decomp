@@ -69,7 +69,7 @@ extern const double DAT_007E3570;
 
 class AudioEvent;
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
-bool __fastcall FUN_0043B4C0(HouseClass * house, CellClass * cell);
+bool __fastcall Psychic_Detector_Covers_Cell(HouseClass * house, CellClass * cell);
 SideType FUN_006A46D0(char const * name);
 
 namespace FPSCounter { extern unsigned CurrentFrameRate; }
@@ -474,7 +474,7 @@ void AnimClass::AI(void)
 	}
 
 	if (Type->PsiWarning) {
-		Invisible = !FUN_0043B4C0(Owner, &Map[Center_Coord()]);
+		Invisible = !Psychic_Detector_Covers_Cell(Owner, &Map[Center_Coord()]);
 	}
 
 	if (Type == Rule->Behind) {

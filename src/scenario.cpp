@@ -146,7 +146,7 @@ bool Read_Scenario(char const * fname);
 int __fastcall FUN_004790A0(int timeout);
 void __fastcall FUN_005BF260(int movie, int theme, bool a, bool b, bool c);
 void __fastcall FUN_004B6C30(void);
-void __fastcall FUN_0072DEF0(void);
+void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_007781A0(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 extern bool ScenarioStarted;
@@ -430,7 +430,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 		Change_Display_Mode(Options.ScreenWidth, Options.ScreenHeight);
 	}
 
-	FUN_0072DEF0();
+	Free_Interface_Art();
 	Options.Set();
 
 	HiddenSurface->Fill(0);
@@ -739,7 +739,7 @@ bool Read_Scenario(char const * fname)
 
 		bool single = (Session.Type == GAME_NORMAL);
 		Progress.Set_Layout(manager->Text_Origin(), prog_msg, !single, !single);
-		Progress.Set_Field78(manager->FUN_00552C90());
+		Progress.Set_Field78(manager->Get_Row_Width());
 
 		if (PacketTransport != NULL && Session.Type == GAME_INTERNET && Session.Players.Count() > 1) {
 			DebugString("Setting addresses for UDP broadcast\n");
@@ -922,7 +922,7 @@ void Fill_In_Data(void)
 		}
 	}
 
-	Map.FUN_004ADCD0(true, false);
+	Map.Reveal_Technos(true, false);
 	WaveClass::Init_Statics();
 
 	Map.Reset_Iterator();
@@ -984,8 +984,8 @@ void Post_Load_Game(void)
 	FUN_00660C50();
 }
 
-void __fastcall FUN_00750FA0(void);
-void __fastcall FUN_006370B0(void);
+void __fastcall Sound_Clear_Static(void);
+void __fastcall Planning_Reset_State(void);
 void __fastcall Init_Campaigns(void);
 
 // FUNCTION: GAMEMD 0x006851F0
@@ -997,7 +997,7 @@ void Clear_Scenario(void)
 	Scen->RandomNumber.unknown_00 = true;
 	DAT_0083D834 = 0x4000;
 	FUN_00407150(AudioGroupAttribs1, 0x4000);
-	FUN_00750FA0();
+	Sound_Clear_Static();
 
 	PlayerPtr = NULL;
 
@@ -1065,7 +1065,7 @@ void Clear_Scenario(void)
 	BombListInstance.Clear();
 	KamikazeInstance.Clear();
 	AircraftTracker.Clear();
-	FUN_006370B0();
+	Planning_Reset_State();
 
 	Map.PlayRect = Rect(0, 0, 0, 0);
 	DebugString("Map.Init_Clear()\n");
@@ -1095,10 +1095,10 @@ void Clear_Scenario(void)
 	Scen->UniqueID = 1000 * 1000;
 }
 
-void __fastcall FUN_0072DDB0(void);
+void __fastcall Load_Interface_Art(void);
 void __fastcall FUN_005BF450(void);
 void __fastcall Audio_Stop_Events(void);
-void __fastcall FUN_007529A0(bool a);
+void __fastcall Speech_Stop(bool a);
 void __fastcall FUN_00752CA0(void);
 void __fastcall Audio_Level_Fade_To_Zero(void * p);
 void __fastcall AudioLevelWaitFade(void * p);
@@ -1140,10 +1140,10 @@ void Do_Win(void)
 		Call_Back();
 	}
 
-	FUN_007529A0(true);
+	Speech_Stop(true);
 	FUN_00752CA0();
 	Audio_Stop_Events();
-	FUN_00750FA0();
+	Sound_Clear_Static();
 	FUN_00407150(AudioGroupAttribs1, 0x4000);
 	Toggle_Display_Mode(false);
 
@@ -1359,10 +1359,10 @@ void Do_Lose(void)
 		Call_Back();
 	}
 
-	FUN_007529A0(true);
+	Speech_Stop(true);
 	FUN_00752CA0();
 	Audio_Stop_Events();
-	FUN_00750FA0();
+	Sound_Clear_Static();
 	FUN_00407150(AudioGroupAttribs1, 0x4000);
 
 	bool finished = false;
@@ -1497,7 +1497,7 @@ void Do_Lose(void)
 // FUNCTION: GAMEMD 0x006863E0
 void Do_Restart(void)
 {
-	FUN_0072DDB0();
+	Load_Interface_Art();
 	Toggle_Display_Mode(false);
 	ScenarioStarted = false;
 	TacticalActive = false;
@@ -1514,8 +1514,8 @@ void Do_Restart(void)
 	Theme.Stop(true);
 
 	Audio_Stop_Events();
-	FUN_00750FA0();
-	FUN_007529A0(true);
+	Sound_Clear_Static();
+	Speech_Stop(true);
 	FUN_00752CA0();
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Keyboard->Clear();
@@ -1561,10 +1561,10 @@ void Do_Abort(void)
 		Call_Back();
 	}
 
-	FUN_007529A0(true);
+	Speech_Stop(true);
 	FUN_00752CA0();
 	Audio_Stop_Events();
-	FUN_00750FA0();
+	Sound_Clear_Static();
 	FUN_00407150(AudioGroupAttribs1, 0x4000);
 	Toggle_Display_Mode(false);
 	GameActive = false;

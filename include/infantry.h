@@ -138,11 +138,11 @@ class InfantryClass : public FootClass
 		bool Edge_Of_World_AI(void);
 		void Firing_AI(void);
 		void Doing_AI(void);
-		bool FUN_005224F0(void) const;
-		bool FUN_00522510(void) const;
+		bool Has_Undeploy_Delay(void) const;
+		bool Is_Deploying(void) const;
 		bool FUN_005224E0(void) const;
 		bool FUN_00522540(void) const;
-		int FUN_00522550(void);
+		int Deploy_Or_Stop(void);
 		void Movement_AI(void);
 		void Tunnel_AI(void);
 		bool Theft_AI(void);

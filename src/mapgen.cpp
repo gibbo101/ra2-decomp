@@ -4285,7 +4285,7 @@ void MapGeneratorClass::Partition_Rect(DynamicVectorClass<Rect> & rects, int cou
 	}
 }
 
-extern const double DAT_007ED898;
+extern const double RMGRandomScale;
 extern const double DAT_007ED990;
 
 // FUNCTION: GAMEMD 0x0059AD10
@@ -4303,7 +4303,7 @@ void MapGeneratorClass::Seed_Land_Type0(void)
 	Clear_Cell_Data_Spreads();
 	while (regions.Count() > 0) {
 		Rect region = regions[0];
-		int count = (int)(((unsigned int)RMGRandom() * DAT_007ED898 * 0.05 + DAT_007ED990) * (region.Width * region.Height * 2));
+		int count = (int)(((unsigned int)RMGRandom() * RMGRandomScale * 0.05 + DAT_007ED990) * (region.Width * region.Height * 2));
 		Point2D center;
 		center.X = region.Width / 2 + region.Height / 2 + region.Y + region.X + 1;
 		center.Y = region.Height / 2 - region.Width / 2 - region.X + Map.PlayRect.Width + region.Y;

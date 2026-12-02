@@ -42,7 +42,7 @@ class IPXManagerClass : public ConnManClass
 		virtual void Save_Timing(void);
 		virtual void Restore_Timing(void);
 		virtual void Set_Lobby_Timing(unsigned int retrydelta, unsigned int maxretries, unsigned int timeout);
-		virtual int FUN_00541070(IPXConnClass * connection);
+		virtual int Index_Of_Connection(IPXConnClass * connection);
 		virtual int Num_Connections(void) override;
 		virtual int Connection_ID(int index) override;
 		wchar_t *Connection_Name(int id);
@@ -64,9 +64,9 @@ class IPXManagerClass : public ConnManClass
 		virtual int Lobby_Num_Send(void);
 		virtual int Lobby_Num_Receive(void);
 		void Set_Connection_Address(int id, IPXAddressClass *address);
-		bool FUN_00541680(CommHeaderType *packet, void *buf, int buflen,
+		bool Forward_Router_Packet(CommHeaderType *packet, void *buf, int buflen,
 			char *from, unsigned short port);
-		void FUN_00543050(IPXAddressClass *address);
+		void Set_Lobby_Address(IPXAddressClass *address);
 		void Global_Channel_Clear_FieldC8(void);
 		void Global_Channel_Set_FieldC8(void);
 		void Global_Channel_Op_40(IPXAddressClass *address, unsigned short port);

@@ -51,7 +51,7 @@
 using namespace WorldDominationTour;
 
 Wstring operator+(Wstring const & a, Wstring const & b);
-extern void __fastcall FUN_007529A0(bool stop);
+extern void __fastcall Speech_Stop(bool stop);
 extern void * AudioGetDevice(void);
 
 void __fastcall Parse_Index_List(Wstring const & text, VOICEINDEX_LIST & list);
@@ -80,7 +80,7 @@ YRVoices::YRVoices(int side) :
 YRVoices::~YRVoices(void)
 {
 	if (QueuedSamples.Count() > 0) {
-		FUN_007529A0(true);
+		Speech_Stop(true);
 		QueuedSamples.Clear();
 	}
 	Timer = 0;
@@ -324,7 +324,7 @@ void FUN_00771790(void)
 void YRVoices::Cleanup(void)
 {
 	if (QueuedSamples.Count() > 0) {
-		FUN_007529A0(true);
+		Speech_Stop(true);
 		QueuedSamples.Clear();
 	}
 	Timer = 0;
@@ -338,8 +338,8 @@ bool YRVoices::Playing(void)
 }
 
 // FUNCTION: GAMEMD 0x00771800
-// WorldDominationTour::YRVoices::FUN_00771800
-MSAnim * YRVoices::FUN_00771800(void)
+// WorldDominationTour::YRVoices::Create_Anim
+MSAnim * YRVoices::Create_Anim(void)
 {
 	return(new Anim(this));
 }

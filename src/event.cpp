@@ -362,8 +362,8 @@ EventClass::EventClass(int index, IPXAddressClass & addr, signed char value)
 	}
 }
 
-void __fastcall FUN_00637E00(EventClass * event);
-void __fastcall FUN_006386E0(TechnoClass * techno, EventClass * event);
+void __fastcall Planning_Execute(EventClass * event);
+void __fastcall Planning_Clear_Techno(TechnoClass * techno, EventClass * event);
 namespace Game { namespace Network { extern int Tournament; } }
 
 // FUNCTION: GAMEMD 0x004C6CB0
@@ -385,12 +385,12 @@ void EventClass::Execute(void)
 		case PLAN_CONNECT:
 		case PLAN_COMMIT:
 		case PLAN_NODE_DELETE:
-			FUN_00637E00(this);
+			Planning_Execute(this);
 			break;
 
 		case POWERON:
 			building = Data.Target.Whom.As_Building();
-			FUN_006386E0(building, NULL);
+			Planning_Clear_Techno(building, NULL);
 			if (building && building->IsActive && !building->IsInLimbo && !building->Class->IsFirestormWall) {
 				building->Turn_On();
 			}
@@ -398,7 +398,7 @@ void EventClass::Execute(void)
 
 		case POWEROFF:
 			building = Data.Target.Whom.As_Building();
-			FUN_006386E0(building, NULL);
+			Planning_Clear_Techno(building, NULL);
 			if (building && building->IsActive && !building->IsInLimbo && !building->Class->IsFirestormWall) {
 				building->Turn_Off();
 			}
@@ -406,7 +406,7 @@ void EventClass::Execute(void)
 
 		case ARCHIVE:
 			techno = Data.NavCom.Whom.As_Techno();
-			FUN_006386E0(techno, NULL);
+			Planning_Clear_Techno(techno, NULL);
 			if (techno && techno->IsActive) {
 				techno->ArchiveTarget = Data.NavCom.Where.As_Abstract();
 			}
@@ -444,7 +444,7 @@ void EventClass::Execute(void)
 
 		case REPAIR:
 			techno = Data.Target.Whom.As_Techno();
-			FUN_006386E0(techno, NULL);
+			Planning_Clear_Techno(techno, NULL);
 			if (techno && techno->IsActive) {
 				techno->Repair(-1);
 			}
@@ -452,7 +452,7 @@ void EventClass::Execute(void)
 
 		case SELL:
 			techno = Data.Target.Whom.As_Techno();
-			FUN_006386E0(techno, NULL);
+			Planning_Clear_Techno(techno, NULL);
 			if (techno && techno->IsActive && techno->House->HeapID == ID) {
 				if (techno->Fetch_RTTI() == RTTI_BUILDING || ((techno->Fetch_RTTI() == RTTI_UNIT || techno->Fetch_RTTI() == RTTI_AIRCRAFT) && Map[techno->Center_Coord()].Cell_Building() != NULL)) {
 					techno->Sell_Back(-1);
@@ -506,7 +506,7 @@ void EventClass::Execute(void)
 
 		case PRIMARY:
 			building = Data.Target.Whom.As_Building();
-			FUN_006386E0(building, NULL);
+			Planning_Clear_Techno(building, NULL);
 			if (building && building->IsActive) {
 				building->Toggle_Primary();
 			}
@@ -516,10 +516,10 @@ void EventClass::Execute(void)
 		case MEGAMISSION:
 			techno = Data.MegaMission.Whom.As_Techno();
 			if (Data.MegaMission.IsPlanningEvent == true) {
-				FUN_00637E00(this);
+				Planning_Execute(this);
 				break;
 			}
-			FUN_006386E0(techno, this);
+			Planning_Clear_Techno(techno, this);
 			if (techno != NULL && techno->IsActive && techno->Strength > 0 && !techno->IsInLimbo) {
 
 				ObjectClass * object = NULL;
@@ -610,7 +610,7 @@ void EventClass::Execute(void)
 
 		case IDLE:
 			techno = Data.Target.Whom.As_Techno();
-			FUN_006386E0(techno, NULL);
+			Planning_Clear_Techno(techno, NULL);
 			if (techno != NULL && techno->IsActive && !techno->IsInLimbo && !techno->IsTethered) {
 
 				if (techno->CurrentMission == MISSION_CONSTRUCTION || techno->CurrentMission == MISSION_DECONSTRUCTION) {
@@ -656,7 +656,7 @@ void EventClass::Execute(void)
 
 		case DEPLOY:
 			techno = Data.Target.Whom.As_Techno();
-			FUN_006386E0(techno, NULL);
+			Planning_Clear_Techno(techno, NULL);
 			if (techno != NULL && techno->IsActive && !techno->IsInLimbo && !techno->IsTethered && techno->EMPLockRemaining == 0) {
 
 				if (!techno->IsOnBridge) {
@@ -691,7 +691,7 @@ void EventClass::Execute(void)
 
 		case DETONATE:
 			techno = Data.Target.Whom.As_Techno();
-			FUN_006386E0(techno, NULL);
+			Planning_Clear_Techno(techno, NULL);
 			if (techno != NULL && techno->AttachedBomb != NULL) {
 				techno->AttachedBomb->Detonate();
 			}
@@ -699,7 +699,7 @@ void EventClass::Execute(void)
 
 		case SCATTER:
 			techno = Data.Target.Whom.As_Techno();
-			FUN_006386E0(techno, NULL);
+			Planning_Clear_Techno(techno, NULL);
 			if (techno != NULL && techno->Is_Foot() && techno->IsActive && !techno->IsInLimbo && !techno->IsTethered) {
 				((FootClass *)techno)->IsScattering = true;
 				techno->Scatter(COORD_NONE, true, false);
@@ -837,7 +837,7 @@ void EventClass::Execute(void)
 						DebugString("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(NULL));
 						DebugString("Session.PacketRouterPort = %d\n", Session.PacketRouterPort);
 						if (!Session.Am_I_Master()) {
-							Ipx.FUN_00543050(&Session.PacketRouterAddress);
+							Ipx.Set_Lobby_Address(&Session.PacketRouterAddress);
 						}
 					}
 					wcscpy(Session.MasterPlayerName, hptr->UIName);

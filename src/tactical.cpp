@@ -111,10 +111,10 @@
 // _$E272
 
 extern BeaconManagerClass BeaconManager;
-bool __fastcall FUN_0043B150(TechnoClass * techno);
+bool __fastcall Building_Player_Detector_Covers_Target(TechnoClass * techno);
 bool __fastcall Planning_Active(void);
 void __fastcall Planning_Redraw(void);
-void __fastcall FUN_0063B150(void);
+void __fastcall Planning_Draw_All(void);
 void __fastcall Planning_Draw_Remembered(void);
 
 static inline int Draw_Super_Weapon_Timers(int index);
@@ -941,7 +941,7 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 		bool planning = Planning_Active();
 		if (planning) {
 			Planning_Redraw();
-			FUN_0063B150();
+			Planning_Draw_All();
 		}
 
 		int count = Technos.Count();
@@ -953,7 +953,7 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 					techno->Draw_Action_Line(false, 0);
 				}
 			} else {
-				if (FUN_0043B150(techno) && Is_Foot_Object(techno) && !techno->IsInLimbo) {
+				if (Building_Player_Detector_Covers_Target(techno) && Is_Foot_Object(techno) && !techno->IsInLimbo) {
 					((FootClass *)techno)->FUN_004DC340();
 				}
 				if (planning) continue;

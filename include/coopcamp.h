@@ -33,7 +33,7 @@ class CoopCampaignClass
 		bool FUN_0049CAF0(int index);
 		bool FUN_0049D120(void);
 		bool Saved_Map_Is_Undefined(char * out);
-		bool FUN_0049D680(void);
+		bool Send_Campaign_Options(void);
 
 		char Name[0x14];
 		int House1;

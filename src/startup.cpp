@@ -385,14 +385,14 @@ void Audio_Shutdown(void);
 extern int SidebarWidth;
 void __cdecl FUN_004068E0(char const *, ...);
 namespace Powerups { extern bool Naval[19]; }
-int FUN_005355D0(void);
+int Get_Performance_Profile(void);
 extern "C" void __cdecl set_control_word(void);
 extern TiberianSunClassFactory TibSunFactory;
 extern int DAT_00A8F784;
 namespace CopyProtection { bool IsLauncherRunning(void); bool NotifyLauncher(void); }
 namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
 int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
-void __cdecl FUN_007B84F0(void);
+void __cdecl Start_Mouse_Thread(void);
 void __fastcall Mono_Window_Init(HINSTANCE, HWND, bool);
 void Planning_Reset(void);
 void FUN_0052CB80(void);
@@ -757,7 +757,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		DAT_00884E00 = new MixFileClass("LANGUAGE.MIX", &FastKey);
 		CD::Set_Required_Disk(cur_cd);
 		atexit(Prog_End);
-		FUN_007B84F0();
+		Start_Mouse_Thread();
 		if (!StringTable::LoadFile("ra2md.str")) {
 			MessageBoxA(NULL, "Unable to initialize 'ra2.csf', please reinstall Red Alert.\nKeine Initialisierung von 'ra2.csf' m\xf6glich. Bitte installieren Sie Red Alert erneut.\nInitialisation de 'ra2.csf' impossible. Veuillez r\xe9installer Red Alert.", "Red Alert 2", MB_ICONERROR);
 			return(EXIT_SUCCESS);
@@ -897,7 +897,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		MouseCursor = mouse;
 		mouse->Hide_Mouse();
 		CDFileClass::Set_CD_Drive(CDList.Get_First_CD_Drive());
-		FUN_005355D0();
+		Get_Performance_Profile();
 		Special.IsFromInstall = INI_RA2MD.Get_Bool("Intro", "Play", true);
 		WOLOptionsClass wolopt;
 		if (!wolopt.Is_Bit0_Clear() && !wolopt.Is_Bit2_Clear() && !wolopt.Is_Bit1_Clear()) {
@@ -994,7 +994,7 @@ extern VirtualObject * DAT_0089DDC0;
 extern VirtualObject * DAT_00B1D140;
 extern unsigned char * DAT_0089DDBC;
 extern HINSTANCE DAT_0089F974;
-void FUN_007531A0(void);
+void Speech_Free_All(void);
 void FUN_00534450(void);
 void FUN_0069E180(void);
 void FUN_0069E210(void);
@@ -1337,7 +1337,7 @@ void __cdecl Prog_End(void)
 	FUN_005BE940();
 	FUN_005DB6F0();
 	FUN_007513F0();
-	FUN_007531A0();
+	Speech_Free_All();
 	FUN_0047ADC0();
 
 	if (Keyboard != NULL) {

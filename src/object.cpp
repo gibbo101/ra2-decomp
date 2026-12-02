@@ -1500,7 +1500,7 @@ Coord ObjectClass::Docking_Coord(TechnoClass * ) const
 }
 
 // FUNCTION: GAMEMD 0x005F6CB0
-void ObjectClass::FUN_005F6CB0(int sound)
+void ObjectClass::Set_Ambient_Sound(int sound)
 {
 	CustomSound = sound;
 	if (sound == -1) {

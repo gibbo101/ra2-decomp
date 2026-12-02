@@ -138,7 +138,7 @@ class UnitClass : public FootClass
 		bool FUN_00746D80(void) const;
 		bool FUN_00746D90(void) const;
 		bool FUN_00746DB0(void) const;
-		void FUN_00746630(ObjectTypeClass * type);
+		void Disguise_As_Type(ObjectTypeClass * type);
 		void UpdateDisguise(void);
 		virtual void Overrun_Square(Cell const & cell, bool threaten=true) override;
 		virtual AbstractClass * Approach_Target(bool = false) override;

@@ -3252,7 +3252,7 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const *cellptr, FacingType dir, int
 	return (retval);
 }
 
-bool __fastcall FUN_00637DB0(int action);
+bool __fastcall Planning_Allows_Event_Type(int action);
 
 // FUNCTION: GAMEMD 0x0073FD50
 ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_force) const
@@ -3289,7 +3289,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 	}
 
 	if (action == ACTION_SELF) {
-		if (FUN_00637DB0(action)) {
+		if (Planning_Allows_Event_Type(action)) {
 			if (Class->DeploysInto != NULL) {
 				Cell cell = Center_Coord().As_Cell();
 				if (Class->DeploysInto->Width() > 2 ||
@@ -4346,7 +4346,7 @@ AbstractClass * UnitClass::Greatest_Threat(ThreatType threat, Coord const & coor
 	}
 	if (!(threat & (THREAT_INFANTRY|THREAT_VEHICLES|THREAT_BUILDINGS|THREAT_TIBERIUM|THREAT_CIVILIANS|THREAT_POWER|THREAT_FACTORIES|THREAT_BASE_DEFENSE|0x8000|0x10000))) {
 		if (Has_Turret_Weapons() && !Class->IsGattling) {
-			threat = ThreatType(threat | Get_Class_Weapon_Data(FUN_0070DD20())->Weapon->Allowed_Threats());
+			threat = ThreatType(threat | Get_Class_Weapon_Data(Get_Current_Weapon_Number())->Weapon->Allowed_Threats());
 		} else {
 			if (Get_Class_Weapon_Data(0)->Weapon != NULL) {
 				threat = ThreatType(threat | Get_Class_Weapon_Data(0)->Weapon->Allowed_Threats());
@@ -5221,13 +5221,13 @@ void UnitClass::ReceiveGunner(FootClass * gunner)
 		TemporalImUsing = temporal;
 		temporal->Owner = this;
 		gunner->TemporalImUsing = NULL;
-		FUN_0070DC70(7);
+		Set_Current_Weapon(7);
 		if (rearming) {
 			BurstIndex++;
 			Arm = Rearm_Delay(7);
 		}
 	}
-	FUN_0070DC70(gunner->Techno_Type_Class()->IFVMode);
+	Set_Current_Weapon(gunner->Techno_Type_Class()->IFVMode);
 }
 
 // FUNCTION: GAMEMD 0x007464E0
@@ -5252,7 +5252,7 @@ void UnitClass::RemoveGunner(FootClass * gunner)
 			}
 		}
 	}
-	FUN_0070DC70(0);
+	Set_Current_Weapon(0);
 }
 
 // FUNCTION: GAMEMD 0x007465B0
@@ -5274,7 +5274,7 @@ HouseClass * UnitClass::GetDisguiseHouse(bool against_allies) const
 }
 
 // FUNCTION: GAMEMD 0x00746630
-void UnitClass::FUN_00746630(ObjectTypeClass * type)
+void UnitClass::Disguise_As_Type(ObjectTypeClass * type)
 {
 	if (type != NULL) {
 		Disguise = type;
@@ -5360,7 +5360,7 @@ inline void UnitClass::Init(void)
 			Veterancy.Set_Veteran(true);
 		}
 		if (Class->Gunner) {
-			FUN_0070DC70(0);
+			Set_Current_Weapon(0);
 		}
 	}
 }
@@ -5396,7 +5396,7 @@ void UnitClass::UpdateDisguise(void)
 		if (InfantryBlinkTimer.Value() == 0) {
 			int index = Random_Pick(0, Rule->DefaultMirageDisguises.Count() - 1);
 			index = MIN(index, Rule->DefaultMirageDisguises.Count() - 1);
-			FUN_00746630((ObjectTypeClass *)Rule->DefaultMirageDisguises[index]);
+			Disguise_As_Type((ObjectTypeClass *)Rule->DefaultMirageDisguises[index]);
 		}
 	}
 

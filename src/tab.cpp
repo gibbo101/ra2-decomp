@@ -334,20 +334,20 @@ extern int DAT_00B0CD28;
 extern int DAT_00B0CB38;
 
 void FUN_00731AF0(void);
-void FUN_00731A30(void);
+void Command_Beacon(void);
 void FUN_00730F30(void);
 void FUN_00730AF0(void);
 void FUN_00730D60(void);
-void __fastcall FUN_00731A50(bool flag);
-void __fastcall FUN_00731A70(bool flag);
+void __fastcall Command_Planning_Mode_On(bool flag);
+void __fastcall Command_Planning_Mode_Off(bool flag);
 void FUN_00730EA0(void);
 int __fastcall FUN_00730A10(int group);
-void __fastcall FUN_00731060(int group);
-bool __fastcall FUN_00730990(int group);
-void __fastcall FUN_007313A0(int group);
+void __fastcall Group_Assign(int group);
+bool __fastcall Group_Is_All_Selected(int group);
+void __fastcall Group_Reselect(int group);
 void __fastcall FUN_007311C0(int group);
 void __fastcall FUN_00732950(void);
-void __fastcall FUN_007310D0(int group);
+void __fastcall Group_Clear(int group);
 
 // FUNCTION: GAMEMD 0x006D0680
 void TabClass::AI(KeyNumType & input, Point2D const & xy)
@@ -368,7 +368,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		if (command == DAT_00B0CD24) {
 			FUN_00731AF0();
 		} else if (command == DAT_00B0CB3C) {
-			FUN_00731A30();
+			Command_Beacon();
 		} else if (command == DAT_00B0C1B8) {
 			FUN_00730F30();
 		} else if (command == DAT_00B0CB20) {
@@ -377,18 +377,18 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 			FUN_00730D60();
 		} else if (command == DAT_00B0CC1C) {
 			if (Get_Button(DAT_00B0CC1C)->IsOn) {
-				FUN_00731A50(true);
+				Command_Planning_Mode_On(true);
 			} else {
-				FUN_00731A70(true);
+				Command_Planning_Mode_Off(true);
 			}
 		} else if (command == DAT_00B0CB6C) {
 			FUN_00730EA0();
 		} else if (Is_Team_Command(command)) {
 			int group = Team_Number(command);
 			if (FUN_00730A10(group) == 0) {
-				FUN_00731060(group);
-			} else if (FUN_00730990(group)) {
-				FUN_007313A0(group);
+				Group_Assign(group);
+			} else if (Group_Is_All_Selected(group)) {
+				Group_Reselect(group);
 			} else {
 				FUN_007311C0(group);
 			}
@@ -406,7 +406,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 	} else if (key >= 0xC0D6 && key < 0xC0EF) {
 		int command = (key & ~0xC000) - 0xD6;
 		if (Is_Team_Command(command)) {
-			FUN_007310D0(Team_Number(command));
+			Group_Clear(Team_Number(command));
 		}
 	}
 

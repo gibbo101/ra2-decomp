@@ -441,7 +441,7 @@ int IPXManagerClass::Connection_Index(int id)
 }
 
 // FUNCTION: GAMEMD 0x00541070
-int IPXManagerClass::FUN_00541070(IPXConnClass * connection)
+int IPXManagerClass::Index_Of_Connection(IPXConnClass * connection)
 {
 	int i;
 
@@ -661,7 +661,7 @@ int IPXManagerClass::Get_Private_Message(void *buf, int *buflen, int *conn_id)
 }
 
 // FUNCTION: GAMEMD 0x00541680
-bool IPXManagerClass::FUN_00541680(CommHeaderType *packet, void *buf, int buflen,
+bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, int buflen,
 	char *from, unsigned short port)
 {
 	static unsigned long loopback[2] = {0, htonl(0x7F000001)};
@@ -729,7 +729,7 @@ int IPXManagerClass::Service(void)
 				packet = (CommHeaderType *)CurDataBuf;
 				if (packet->MagicNumber == GlobalChannel->Magic_Num()) {
 
-					if (FUN_00541680(packet, temp_receive_buffer, packetlen, temp_address, port)) {
+					if (Forward_Router_Packet(packet, temp_receive_buffer, packetlen, temp_address, port)) {
 						continue;
 					}
 
@@ -744,7 +744,7 @@ int IPXManagerClass::Service(void)
 					if (Session.Type == GAME_INTERNET && Session.UsePacketRouter) {
 						bool known = false;
 						for (i = 0; i < Session.Players.Count(); i++) {
-							if (Session.Players[i]->Address.FUN_0053EF30(address) && Session.PlayerPorts[i] == port) {
+							if (Session.Players[i]->Address.Is_Same_Node(address) && Session.PlayerPorts[i] == port) {
 								known = true;
 								break;
 							}
@@ -759,7 +759,7 @@ int IPXManagerClass::Service(void)
 									for (i = 0; i < Session.Players.Count(); i++) {
 										wchar_t const *player_name = Session.Players[i]->Name;
 										if (stricmp(FUN_007350C0(player_name), name) == 0) {
-											if (Session.Players[i]->Address.FUN_0053EF30(address) && Session.Players[i]->Address.Get_Port() == port) {
+											if (Session.Players[i]->Address.Is_Same_Node(address) && Session.Players[i]->Address.Get_Port() == port) {
 												break;
 											}
 											DebugString("Player %s is having his port translated to %d\n", name, port);
@@ -771,8 +771,8 @@ int IPXManagerClass::Service(void)
 											Session.Players[i]->Address = address;
 											Session.Players[i]->Address.Set_Port(port);
 											OwnerTalk.Set_Address(Session.Players[i]->Player.ID, &Session.Players[i]->Address);
-											Session.Slots[Session.FUN_0069BC60(i)]->Address = address;
-											Session.Slots[Session.FUN_0069BC60(i)]->Address.Set_Port(port);
+											Session.Slots[Session.Player_To_Slot(i)]->Address = address;
+											Session.Slots[Session.Player_To_Slot(i)]->Address.Set_Port(port);
 
 											for (int j = 0; j < NumConnections; j++) {
 												wchar_t const *conn_name = Connection[j]->Name;
@@ -813,7 +813,7 @@ int IPXManagerClass::Service(void)
 					}
 				} else if (packet->MagicNumber == ProductID) {
 
-					if (FUN_00541680(packet, temp_receive_buffer, packetlen, temp_address, port)) {
+					if (Forward_Router_Packet(packet, temp_receive_buffer, packetlen, temp_address, port)) {
 						continue;
 					}
 
@@ -862,7 +862,7 @@ int IPXManagerClass::Service(void)
 
 					if (found_address && Session.Type == GAME_INTERNET && Session.ViaPacketRouter && address != MulticastChannel->Address) {
 						for (i = 1; i < Session.Players.Count(); i++) {
-							if (Session.Players[i]->Address.FUN_0053EF30(MulticastChannel->Address) &&
+							if (Session.Players[i]->Address.Is_Same_Node(MulticastChannel->Address) &&
 								Session.Am_I_Master(Houses[Session.Players[i]->Player.ID])) {
 								DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(0), address.As_String(0));
 								Session.Players[i]->Address = address;
@@ -1323,7 +1323,7 @@ void IPXManagerClass::Mono_Debug_Print(int, int)
 }
 
 // FUNCTION: GAMEMD 0x00543050
-void IPXManagerClass::FUN_00543050(IPXAddressClass *address)
+void IPXManagerClass::Set_Lobby_Address(IPXAddressClass *address)
 {
 	if (LobbyChannel) {
 		*(IPXAddressRaw *)((char *)LobbyChannel + 0x4c) = *(IPXAddressRaw *)address;

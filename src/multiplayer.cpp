@@ -60,7 +60,7 @@ extern char DAT_00889F64[];
 bool __cdecl FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
 int __fastcall FUN_0069B670(SessionClass * session);
-MultiplayerTeam * __fastcall FUN_005C1030(int index);
+MultiplayerTeam * __fastcall Create_Battle_Team(int index);
 extern bool DAT_00ABFDD4;
 extern bool DAT_00ABFDD5;
 void __cdecl FUN_004068E0(char const * format, ...);
@@ -99,7 +99,7 @@ MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring 
 	wolClanTourney = true;
 	AlliesAllowed = true;
 	MustAlly = false;
-	FUN_005D67B0();
+	GetINI();
 	if (INI != NULL && INI->Is_Present(DAT_007EED18)) {
 		wolTourney = INI->Get_Bool(DAT_007EED18, "WonlineTournamentAllowed", wolTourney);
 		wolClanTourney = INI->Get_Bool(DAT_007EED18, "WonlineClanTournamentAllowed", wolClanTourney);
@@ -295,7 +295,7 @@ int MultiplayerGameMode::FirstValidMapIndex(void)
 }
 
 // FUNCTION: GAMEMD 0x005D63E0
-bool MultiplayerGameMode::FUN_005D63E0(MultiMission const * map)
+bool MultiplayerGameMode::IsMapAllowed(MultiMission const * map)
 {
 	if (map->Is_Random_Map()) {
 		return(IsAIAllowed());
@@ -386,7 +386,7 @@ void MultiplayerGameMode::CreateMPTeams(DynamicVectorClass<MultiplayerTeam *> * 
 {
 	teams->Add(new MultiplayerObserverTeam);
 	for (int i = 1; i <= Session.MaxPlayers; i++) {
-		teams->Add(FUN_005C1030(i));
+		teams->Add(Create_Battle_Team(i));
 	}
 }
 
@@ -413,7 +413,7 @@ bool MultiplayerGameMode::vt_entry_1C(unsigned a)
 }
 
 // FUNCTION: GAMEMD 0x005D67B0
-CCINIClass * MultiplayerGameMode::FUN_005D67B0(void)
+CCINIClass * MultiplayerGameMode::GetINI(void)
 {
 	if (INI == NULL) {
 		INI = new CCINIClass;

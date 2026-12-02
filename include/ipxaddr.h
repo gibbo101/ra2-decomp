@@ -37,7 +37,7 @@ class IPXAddressClass
 		bool operator <= (IPXAddressClass &addr);
 
 		// Compares node addresses only: the first 4 bytes when IPXProtocol is 2, else all 6.
-		bool FUN_0053EF30(IPXAddressClass & addr);
+		bool Is_Same_Node(IPXAddressClass & addr);
 
 		const char *As_String(IPXAddressClass *address);
 

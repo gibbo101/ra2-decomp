@@ -87,7 +87,7 @@ extern int DAT_00B1D3E0;
 extern char DAT_00A8ED64;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioGroupAttribs2;
-void FUN_00752370(void);
+void Flush_Speech(void);
 VoxNode * __fastcall Speech_Find(VoxClass * vox);
 void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority);
 void Speak_AI(void);
@@ -119,7 +119,7 @@ int Speech_Init(void)
 // FUNCTION: GAMEMD 0x00752340
 void Speech_Shutdown(void)
 {
-	FUN_00752370();
+	Flush_Speech();
 	if (DAT_00B1D4CC) {
 		AudioStreamerStop(DAT_00B1D4CC);
 		AudioStreamerDestroy(DAT_00B1D4CC);
@@ -144,7 +144,7 @@ static inline VoxClass * Release_Vox_Node(VoxNode * node, bool cancel, int * typ
 }
 
 // FUNCTION: GAMEMD 0x00752370
-void FUN_00752370(void)
+void Flush_Speech(void)
 {
 	if (!DAT_00B1D4BC) {
 		return;
@@ -205,7 +205,7 @@ void VoxClass::PlayIndex(int index, int a, int b)
 				if (DAT_00B1D4CC) {
 					AudioStreamerStop(DAT_00B1D4CC);
 				}
-				FUN_00752370();
+				Flush_Speech();
 				DAT_00B1D4D0 = 0;
 			}
 			VoxNode * found = Speech_Find(vox);
@@ -358,7 +358,7 @@ void Speak_AI(void)
 }
 
 // FUNCTION: GAMEMD 0x007529A0
-void __fastcall FUN_007529A0(bool clear)
+void __fastcall Speech_Stop(bool clear)
 {
 	if (DAT_00B1D4C4) {
 		DAT_00B1D4C4->State = 2;
@@ -368,7 +368,7 @@ void __fastcall FUN_007529A0(bool clear)
 		AudioStreamerStop(DAT_00B1D4CC);
 	}
 	if (clear) {
-		FUN_00752370();
+		Flush_Speech();
 	}
 }
 
@@ -603,7 +603,7 @@ void __fastcall FUN_00753000(INIClass & ini)
 }
 
 // FUNCTION: GAMEMD 0x007531A0
-void FUN_007531A0(void)
+void Speech_Free_All(void)
 {
 	if (DAT_00B1D4C4) {
 		DAT_00B1D4C4->State = 2;
@@ -612,7 +612,7 @@ void FUN_007531A0(void)
 	if (DAT_00B1D4CC) {
 		AudioStreamerStop(DAT_00B1D4CC);
 	}
-	FUN_00752370();
+	Flush_Speech();
 	while (VoxArray.Count() > 0) {
 		VoxClass * vox = VoxArray[0];
 		delete vox;
@@ -708,7 +708,7 @@ HRESULT __fastcall Speech_Load(IStream * stream)
 	if (DAT_00B1D4CC) {
 		AudioStreamerStop(DAT_00B1D4CC);
 	}
-	FUN_00752370();
+	Flush_Speech();
 	HRESULT hr = stream->Read(&tag, 4, NULL);
 	if (hr >= 0 && tag == 0x566f7853) {
 		hr = stream->Read(&tag, 4, NULL);
@@ -808,7 +808,7 @@ int FUN_007535B0(void)
 }
 
 // FUNCTION: GAMEMD 0x007535D0
-void FUN_007535D0(void)
+void Speech_Reset(void)
 {
 	if (DAT_00B1D4C4) {
 		DAT_00B1D4C4->State = 2;
@@ -817,7 +817,7 @@ void FUN_007535D0(void)
 	if (DAT_00B1D4CC) {
 		AudioStreamerStop(DAT_00B1D4CC);
 	}
-	FUN_00752370();
+	Flush_Speech();
 	DAT_00B1D428 = 0;
 	DAT_00B1D3D8 = 0;
 }

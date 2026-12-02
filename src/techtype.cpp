@@ -983,7 +983,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 			ImageData = FileSystem::LoadFile(filename, false);
 		}
 		ArtINI.Get_String(GraphicName, "Palette", "", PaletteFile, sizeof(PaletteFile));
-		FUN_00717820();
+		Load_Palette();
 		if (Palette_Scheme_Count() > 1) {
 			FUN_004068E0("You have violated the limit of having only one extra building palette.\n");
 			Exit_Process(-1);
@@ -1446,7 +1446,7 @@ int TechnoTypeClass::GetFlightLevel(void) const
 }
 
 // FUNCTION: GAMEMD 0x00717820
-void TechnoTypeClass::FUN_00717820(void)
+void TechnoTypeClass::Load_Palette(void)
 {
 	if (PaletteFile[0]) {
 		Palette = ColorScheme::GeneratePalette(PaletteFile);
@@ -1457,7 +1457,7 @@ void TechnoTypeClass::FUN_00717820(void)
 void TechnoTypeClass::FUN_00717840(void)
 {
 	for (int index = 0; index < TechnoTypes.Count(); index++) {
-		TechnoTypes[index]->FUN_00717820();
+		TechnoTypes[index]->Load_Palette();
 	}
 }
 

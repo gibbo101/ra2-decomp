@@ -89,7 +89,7 @@ void Shutdown_Network(void)
 namespace Unsorted { extern int CurrentFrame; }
 namespace Game { namespace Network { extern int Tournament; } }
 extern void __cdecl FUN_004068E0(char const *, ...);
-extern NodeNameType * DAT_00AC119C;
+extern NodeNameType * LobbyOpenEntry;
 
 #include "ownertalk.h"
 
@@ -161,7 +161,7 @@ void __fastcall Destroy_Connection(int id, int error)
 					Session.PacketRouterAddress.Set_Address(net, node, 0);
 					FUN_004068E0("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(0));
 					FUN_004068E0("Session.PacketRouterPort = %d\n", Session.PacketRouterPort);
-					Ipx.FUN_00543050(&Session.PacketRouterAddress);
+					Ipx.Set_Lobby_Address(&Session.PacketRouterAddress);
 				}
 				wcscpy(Session.MasterPlayerName, newmaster->UIName);
 				FUN_004068E0("New game host is %ls\n", Session.MasterPlayerName);
@@ -177,13 +177,13 @@ void __fastcall Destroy_Connection(int id, int error)
 		if (Session.Players[i]->Player.ID == id) {
 			for (int j = 0; j < 8; j++) {
 				if (Session.Slots[j] == Session.Players[i]) {
-					Session.Slots[j] = DAT_00AC119C;
+					Session.Slots[j] = LobbyOpenEntry;
 					break;
 				}
 			}
 			delete Session.Players[i];
 			Session.Players.Delete(Session.Players[i]);
-			Session.FUN_0069BBF0(i);
+			Session.Remove_Player_Port(i);
 			if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
 				OwnerTalk.Send_Remove_Player(id);
 			}

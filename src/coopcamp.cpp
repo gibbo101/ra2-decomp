@@ -731,7 +731,7 @@ bool CoopCampaignClass::Saved_Map_Is_Undefined(char * out)
 }
 
 // FUNCTION: GAMEMD 0x0049D680
-bool CoopCampaignClass::FUN_0049D680(void)
+bool CoopCampaignClass::Send_Campaign_Options(void)
 {
 	if (!Field6C) {
 		return false;

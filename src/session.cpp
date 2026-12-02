@@ -55,8 +55,8 @@ extern CCToolTip * ToolTips;
 void FUN_00532130(void);
 void FUN_005BF450(void);
 void Audio_Stop_Events(void);
-void FUN_00750FA0(void);
-void FUN_007535D0(void);
+void Sound_Clear_Static(void);
+void Speech_Reset(void);
 void FUN_00752CA0(void);
 extern int DAT_00B07784;
 namespace Unsorted { extern int CurrentFrame; }
@@ -400,7 +400,7 @@ int SessionClass::Create_Connections(void)
 				MasterPlayerID = Players[i]->Player.ID;
 				Session.Players[i]->Address.Get_Address(net, node);
 				Session.PacketRouterAddress.Set_Address(net, node, 0);
-				Ipx.FUN_00543050(&Session.PacketRouterAddress);
+				Ipx.Set_Lobby_Address(&Session.PacketRouterAddress);
 			}
 
 			Houses[Players[i]->Player.ID]->SquadID = Players[i]->Player.SquadID;
@@ -1431,7 +1431,7 @@ bool GameOptionsType::Load(IStream * stream)
 }
 
 // FUNCTION: GAMEMD 0x0069B600
-bool SessionClass::FUN_0069B600(int color) const
+bool SessionClass::Is_Color_Used(int color) const
 {
 	if (color == -2) {
 		return false;
@@ -1461,7 +1461,7 @@ int SessionClass::Random_Color(void)
 	int color;
 	do {
 		color = Scen->RandomNumber(0, 7);
-	} while (FUN_0069B600(color));
+	} while (Is_Color_Used(color));
 	return color;
 }
 
@@ -1502,14 +1502,14 @@ void SessionClass::FUN_0069B760(int side, bool random)
 }
 
 // FUNCTION: GAMEMD 0x0069B7E0
-void SessionClass::FUN_0069B7E0(int color, bool random)
+void SessionClass::Set_Color(int color, bool random)
 {
 	if (color == -2) {
 		if (random) {
 			int pick;
 			do {
 				pick = Scen->RandomNumber(0, 7);
-			} while (FUN_0069B600(pick));
+			} while (Is_Color_Used(pick));
 			Color = pick;
 		} else {
 			Color = 0;
@@ -1607,8 +1607,8 @@ void SessionClass::Pause(void)
 		FUN_00532130();
 		FUN_005BF450();
 		Audio_Stop_Events();
-		FUN_00750FA0();
-		FUN_007535D0();
+		Sound_Clear_Static();
+		Speech_Reset();
 		FUN_00752CA0();
 		FUN_00407150(AudioGroupAttribs1, 0x4000);
 		if (ToolTips) {
@@ -1629,7 +1629,7 @@ bool SessionClass::FUN_0069BBE0(void) const
 }
 
 // FUNCTION: GAMEMD 0x0069BBF0
-void SessionClass::FUN_0069BBF0(int index)
+void SessionClass::Remove_Player_Port(int index)
 {
 	for (int i = index; i < MAX_PLAYERS - 1; i++) {
 		PlayerPorts[i] = PlayerPorts[i + 1];
@@ -1637,7 +1637,7 @@ void SessionClass::FUN_0069BBF0(int index)
 }
 
 // FUNCTION: GAMEMD 0x0069BC20
-unsigned short SessionClass::FUN_0069BC20(int connection_id)
+unsigned short SessionClass::Player_Port(int connection_id)
 {
 	int count = Session.Players.Count();
 	for (int i = 0; i < count; i++) {
@@ -1649,7 +1649,7 @@ unsigned short SessionClass::FUN_0069BC20(int connection_id)
 }
 
 // FUNCTION: GAMEMD 0x0069BC60
-int SessionClass::FUN_0069BC60(int index)
+int SessionClass::Player_To_Slot(int index)
 {
 	int i = 0;
 	NodeNameType * node;
@@ -1712,7 +1712,7 @@ void SessionClass::FUN_0069BD60(void)
 	unknown_3018 = true;
 
 	for (player = 0; player < Players.Count(); player++) {
-		int slot = FUN_0069BC60(player);
+		int slot = Player_To_Slot(player);
 		if (slot >= 0 && slot < MAX_PLAYERS) {
 			Players[player]->Address.Set_Port(PlayerPortBase[slot]);
 			FUN_004068E0("Allocated port for player %s - %s\n", Narrow_Text(Players[player]->Name), Players[player]->Address.As_String(NULL));
@@ -1753,7 +1753,7 @@ void SessionClass::FUN_0069BD60(void)
 
 			for (int j = 0; j < ordered.Count(); j++) {
 				if (j != i && !used[j] &&
-					address.FUN_0053EF30(ordered[j]->Address)) {
+					address.Is_Same_Node(ordered[j]->Address)) {
 					int peer_slot =
 						FUN_0069BCC0(FUN_007350C0(ordered[j]->Name));
 					int local_slot =
@@ -1789,7 +1789,7 @@ void SessionClass::FUN_0069BD60(void)
 	if (PortNumberOverride) {
 		FUN_004068E0("Using %d for local port\n", PortNumberOverride);
 		Players[0]->Address.Set_Port(PortNumberOverride);
-		Slots[FUN_0069BC60(0)]->Address.Set_Port(PortNumberOverride);
+		Slots[Player_To_Slot(0)]->Address.Set_Port(PortNumberOverride);
 	}
 
 	for (i = 0; i < Players.Count(); i++) {
@@ -1804,7 +1804,7 @@ void SessionClass::FUN_0069BD60(void)
 	own_address.Get_Node(own_node);
 
 	for (i = 1; i < Players.Count(); i++) {
-		if (own_address.FUN_0053EF30(Players[i]->Address)) {
+		if (own_address.Is_Same_Node(Players[i]->Address)) {
 			FUN_004068E0(
 				"%s has the same IP address as me\n",
 				FUN_007350C0(Players[i]->Name));

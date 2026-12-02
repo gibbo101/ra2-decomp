@@ -85,8 +85,8 @@ class MapClass: public GScreenClass
 		bool Base_Region(Cell const & cell, HousesType & house, ZoneType & zone) const;
 		int Cell_Region(Cell const & cell);
 		Cell Region_To_Cell(int region) const;
-		void FUN_00588960(int level);
-		int FUN_00588990(void);
+		void Lower_Max_Level(int level);
+		int Get_Max_Level(void);
 		int GetThreatPosed(Cell const & cell, HouseClass * house) const;
 		int Cell_Threat(Cell const & cell, HouseClass const & house);
 		Cell Pick_Random_Location(void) const;
@@ -156,7 +156,7 @@ class MapClass: public GScreenClass
 		void FUN_0057DAF0(Cell cell);
 		void FUN_0057DC20(Cell cell);
 		static int FUN_0057CAB0(Cell const & cell);
-		static int FUN_0057CBE0(Cell const & cell);
+		static int Get_Low_Bridge2_NS_Neighbor_Mask(Cell const & cell);
 		void FUN_00576770(Cell const & cell);
 		void Update_Pathfinding_1(void);
 
@@ -266,7 +266,7 @@ class MapClass: public GScreenClass
 
 		bool Is_Shrouded(Coord const & coord);
 		bool Is_Fogged(Coord const & coord);
-		bool FUN_005864A0(Coord const & coord);
+		bool Is_Under_Fog(Coord const & coord);
 		bool IsLocationFogged(Coord const & coord);
 		void Init_Fog_System(void);
 		void Deinit_Fog_System(void);

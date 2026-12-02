@@ -96,7 +96,7 @@ extern bool DAT_00884D44;
 void __fastcall Unselect_All(void);
 extern BeaconManagerClass BeaconManager;
 void __fastcall Bandbox_Selection_Callback(ObjectClass * object);
-bool __fastcall FUN_00639040(void);
+bool __fastcall Is_Planning_Selection_Valid(void);
 bool __fastcall Planning_Can_Add(void);
 void __fastcall FUN_00731CF0(void);
 bool __fastcall IsTypeSelecting(void);
@@ -1263,7 +1263,7 @@ void DisplayClass::Mouse_Right_Release(Point2D const & point)
 	Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
 }
 
-int __fastcall FUN_0070F0B0(int action, Cell const & cell, ObjectClass * object);
+int __fastcall Attack_Move_Action(int action, Cell const & cell, ObjectClass * object);
 int FUN_00731CB0(void);
 int FUN_00731CC0(void);
 
@@ -1362,7 +1362,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 
 	}
 
-	waypoint_action = (ActionType)FUN_0070F0B0(waypoint_action, cell, object);
+	waypoint_action = (ActionType)Attack_Move_Action(waypoint_action, cell, object);
 	if (shadow) {
 		switch (waypoint_action) {
 		case ACTION_NO_ENTER:
@@ -1792,7 +1792,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			action != ACTION_PSYCHIC_REVEAL &&
 			action != ACTION_SELECT_NODE &&
 			action != ACTION_PLACE_BEACON) {
-			bool valid = FUN_00639040();
+			bool valid = Is_Planning_Selection_Valid();
 			bool available = Planning_Can_Add();
 			if (!valid || !available) {
 				goto done;
@@ -2406,7 +2406,7 @@ void DisplayClass::Read_INI(CCINIClass & ini)
 	LocalRect = ini.Get_Rect(name, "LocalSize", PlayRect);
 
 	Map.Set_Local_Dimensions(LocalRect);
-	Map.FUN_00588990();
+	Map.Get_Max_Level();
 
 	LastTheater = Scen->Theater;
 }
@@ -2608,7 +2608,7 @@ void DisplayClass::Restore_Map_State(void * stash)
 
 
 // FUNCTION: GAMEMD 0x004ADCD0
-void DisplayClass::FUN_004ADCD0(bool units_only, bool is_fog)
+void DisplayClass::Reveal_Technos(bool units_only, bool is_fog)
 {
 	int count = Technos.Count();
 	for (int index = 0; index < count; index++) {
@@ -2666,7 +2666,7 @@ void DisplayClass::Update_Technos_Visibility(bool units_only, bool is_fog)
 }
 
 // FUNCTION: GAMEMD 0x004ADFF0
-void DisplayClass::FUN_004ADFF0(bool units_only, bool is_fog)
+void DisplayClass::All_To_Look(bool units_only, bool is_fog)
 {
 	for (int index = 0; index < Layer[LAYER_GROUND].Count(); index++) {
 		ObjectClass * object = Layer[LAYER_GROUND][index];

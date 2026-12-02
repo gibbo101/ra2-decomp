@@ -96,7 +96,7 @@ class SidebarClass : public PowerClass
 		void FUN_006A74A0(int tab);
 		void SetTab(int tab);
 		void Start_Tab_Flash(int tab);
-		void FUN_006A7760(int tab);
+		void Stop_Tab_Flash(int tab);
 		static int Cameos_Width(int count);
 		static int Cameos_Height(int count);
 		void FUN_006A5130(bool flag);

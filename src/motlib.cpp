@@ -52,11 +52,11 @@ struct DebugPoint {
 
 extern int DAT_00ABF1D8;
 extern int DAT_00ABF1E0;
-extern DebugPage * DAT_00ABF168[8];
-extern HINSTANCE DAT_00ABF230;
-extern HWND DAT_00ABF234;
-extern bool DAT_00ABF238;
-extern bool DAT_00ABF239;
+extern DebugPage * MonoPages[8];
+extern HINSTANCE MonoInstance;
+extern HWND MonoParent;
+extern bool MonoWindowAllowed;
+extern bool MonoWindowRequested;
 extern bool DAT_00ABF23A;
 extern DebugPage * DAT_00ABF23C;
 extern HWND DAT_00ABF240;
@@ -79,23 +79,23 @@ extern BOOL CALLBACK FUN_005BC6E0(HWND, UINT, WPARAM, LPARAM);
 // FUNCTION: GAMEMD 0x005BC180
 void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 {
-	DAT_00ABF230 = instance;
-	DAT_00ABF234 = window;
-	DAT_00ABF238 = enabled;
+	MonoInstance = instance;
+	MonoParent = window;
+	MonoWindowAllowed = enabled;
 	for (int i = 0; i < 8; i++) {
-		DAT_00ABF168[i] = new DebugPage(i);
+		MonoPages[i] = new DebugPage(i);
 	}
-	DAT_00ABF23C = DAT_00ABF168[0];
+	DAT_00ABF23C = MonoPages[0];
 	for (int j = 0; j < 8; j++) {
-		DAT_00ABF168[j]->Reset();
+		MonoPages[j]->Reset();
 	}
-	if (DAT_00ABF239 && DAT_00ABF238) {
+	if (MonoWindowRequested && MonoWindowAllowed) {
 		if (DAT_00ABF240 == NULL) {
 			Mono_Window_Create();
 		}
 		DAT_00ABF23A = true;
 		ShowWindow(DAT_00ABF240, SW_SHOWNORMAL);
-		SetFocus(DAT_00ABF234);
+		SetFocus(MonoParent);
 	}
 }
 
@@ -103,9 +103,9 @@ void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 void Mono_Window_Shutdown(void)
 {
 	for (int i = 0; i < 8; i++) {
-		if (DAT_00ABF168[i] != NULL) {
-			delete DAT_00ABF168[i];
-			DAT_00ABF168[i] = NULL;
+		if (MonoPages[i] != NULL) {
+			delete MonoPages[i];
+			MonoPages[i] = NULL;
 		}
 	}
 	if (DAT_00ABF240 != NULL) {
@@ -120,8 +120,8 @@ void Mono_Window_Shutdown(void)
 // FUNCTION: GAMEMD 0x005BC370
 void Debug_Window_Show_Or_Defer(void)
 {
-	if (DAT_00ABF234 == NULL) {
-		DAT_00ABF239 = true;
+	if (MonoParent == NULL) {
+		MonoWindowRequested = true;
 		return;
 	}
 	Mono_Window_Show();
@@ -130,20 +130,20 @@ void Debug_Window_Show_Or_Defer(void)
 // FUNCTION: GAMEMD 0x005BC3C0
 void Mono_Window_Show(void)
 {
-	if (DAT_00ABF238) {
+	if (MonoWindowAllowed) {
 		if (DAT_00ABF240 == NULL) {
 			Mono_Window_Create();
 		}
 		DAT_00ABF23A = true;
 		ShowWindow(DAT_00ABF240, SW_SHOWNORMAL);
-		SetFocus(DAT_00ABF234);
+		SetFocus(MonoParent);
 	}
 }
 
 // FUNCTION: GAMEMD 0x005BC400
 void Mono_Window_Hide(void)
 {
-	DAT_00ABF239 = false;
+	MonoWindowRequested = false;
 	if (DAT_00ABF240 != NULL) {
 		DAT_00ABF23A = false;
 		ShowWindow(DAT_00ABF240, SW_HIDE);
@@ -153,7 +153,7 @@ void Mono_Window_Hide(void)
 // FUNCTION: GAMEMD 0x005BC420
 int Debug_Window_Is_Shown(void)
 {
-	if (DAT_00ABF23A || DAT_00ABF239) {
+	if (DAT_00ABF23A || MonoWindowRequested) {
 		return 1;
 	}
 	return 0;
@@ -168,13 +168,13 @@ DebugPage * FUN_005BC440(void)
 // FUNCTION: GAMEMD 0x005BC450
 DebugPage * __fastcall FUN_005BC450(int index)
 {
-	return DAT_00ABF168[index];
+	return MonoPages[index];
 }
 
 // FUNCTION: GAMEMD 0x005BC460
 void __fastcall Debug_Window_Select_Page(int index)
 {
-	DebugPage * page = DAT_00ABF168[index];
+	DebugPage * page = MonoPages[index];
 	DAT_00ABF23C = page;
 	page->Reset();
 	DAT_00ABF23C->Refresh(0, 0, 80, 25);
@@ -184,14 +184,14 @@ void __fastcall Debug_Window_Select_Page(int index)
 void Debug_Window_Reset_Pages(void)
 {
 	for (int i = 0; i < 8; i++) {
-		DAT_00ABF168[i]->Reset();
+		MonoPages[i]->Reset();
 	}
 }
 
 // FUNCTION: GAMEMD 0x005BC530
 void Mono_Window_Create(void)
 {
-	DAT_00ABF240 = CreateDialogParamA(DAT_00ABF230, MAKEINTRESOURCE(248), DAT_00ABF234, (DLGPROC)FUN_005BC6E0, 0);
+	DAT_00ABF240 = CreateDialogParamA(MonoInstance, MAKEINTRESOURCE(248), MonoParent, (DLGPROC)FUN_005BC6E0, 0);
 	FUN_0053E3C0(DAT_00ABF240);
 	HDC dc = GetDC(DAT_00ABF240);
 
@@ -224,10 +224,10 @@ void Mono_Window_Create(void)
 	rect.bottom = (DAT_00ABF1C8.tmHeight + DAT_00ABF1C8.tmExternalLeading) * 25 + 20;
 	AdjustWindowRect(&rect, WS_CAPTION, FALSE);
 	RECT parent;
-	GetWindowRect(DAT_00ABF234, &parent);
+	GetWindowRect(MonoParent, &parent);
 	MoveWindow(DAT_00ABF240, parent.right + 5, 0, rect.right - rect.left, rect.bottom - rect.top, TRUE);
 	ShowWindow(DAT_00ABF240, SW_HIDE);
-	SetFocus(DAT_00ABF234);
+	SetFocus(MonoParent);
 	ReleaseDC(DAT_00ABF240, dc);
 }
 
@@ -381,7 +381,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (next == 8) {
 				next = 0;
 			}
-			DAT_00ABF23C = DAT_00ABF168[next];
+			DAT_00ABF23C = MonoPages[next];
 			DAT_00ABF23C->Clear();
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
@@ -392,7 +392,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (prev < 0) {
 				prev = 7;
 			}
-			DAT_00ABF23C = DAT_00ABF168[prev];
+			DAT_00ABF23C = MonoPages[prev];
 			DAT_00ABF23C->Clear();
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;

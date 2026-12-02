@@ -1370,7 +1370,7 @@ void HouseClass::AI()
 		DidRepair = false;
 	if (this == PlayerPtr && IsToLook) {
 		IsToLook = false;
-		Map.FUN_004ADCD0(false, false);
+		Map.Reveal_Technos(false, false);
 	}
 }
 
@@ -1664,7 +1664,7 @@ void HouseClass::Make_Ally(HouseClass * house, bool announce)
 			Map.Flag_To_Redraw();
 		}
 
-		Map.FUN_004ADCD0(false, false);
+		Map.Reveal_Technos(false, false);
 	}
 }
 
@@ -1717,7 +1717,7 @@ void HouseClass::Make_Enemy(HouseClass * house, bool announce)
 			}
 		}
 
-		Map.FUN_004ADCD0(false, false);
+		Map.Reveal_Technos(false, false);
 	}
 }
 
@@ -3319,7 +3319,7 @@ int HouseClass::AI_Building(void)
 		BaseNodeClass saved(*node);
 		if (node->Type == DEFENSE || (BuildingTypes[node->Type] == Rule->WallTower && node->CellID == Cell(0, 0))) {
 			int nodeid = Base.Nodes.ID(node);
-			if (Random_Pick(0, 99) < Rule->AIPickWallDefensePercent[Difficulty] && FUN_0050C340(nodeid)) {
+			if (Random_Pick(0, 99) < Rule->AIPickWallDefensePercent[Difficulty] && Add_Wall_Nodes(nodeid)) {
 				Base.Nodes.Delete_Index(Base.Nodes.ID(saved));
 				return(1);
 			}
@@ -7819,7 +7819,7 @@ void HouseClass::CalculateCostMultipliers(void)
 }
 
 // FUNCTION: GAMEMD 0x0050C050
-double HouseClass::FUN_0050C050(TechnoTypeClass const * type) const
+double HouseClass::Speed_Multiplier(TechnoTypeClass const * type) const
 {
 	switch (type->Fetch_RTTI()) {
 	case RTTI_AIRCRAFTTYPE:
@@ -7895,7 +7895,7 @@ void HouseClass::FUN_0050C210(void)
 }
 
 // FUNCTION: GAMEMD 0x0050C340
-bool HouseClass::FUN_0050C340(int i)
+bool HouseClass::Add_Wall_Nodes(int i)
 {
 	int width;
 	int height;

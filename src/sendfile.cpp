@@ -152,7 +152,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 			Call_Back();
 			int receive_packet_length = sizeof(net_receive_packet);
 			if (Ipx.Get_Global_Message(&net_receive_packet, &receive_packet_length, &sender_address, &product_id)) {
-				bool from_host = sender_address.FUN_0053EF30(Session.HostAddress);
+				bool from_host = sender_address.Is_Same_Node(Session.HostAddress);
 				if (Session.Type == GAME_INTERNET) {
 					User * owner = Get_Channel_Host();
 					if (owner != NULL && stricmp((char *)owner->name, net_receive_packet.Name) == 0) {
@@ -294,7 +294,7 @@ bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametyp
 
 			int receive_packet_length = sizeof(RemoteFileTransferType);
 			if (Ipx.Get_Global_Message(receive_packet, &receive_packet_length, &sender_address, &product_id)) {
-				bool from_host = sender_address.FUN_0053EF30(Session.HostAddress);
+				bool from_host = sender_address.Is_Same_Node(Session.HostAddress);
 				if (Session.Type == GAME_INTERNET) {
 					User * owner = Get_Channel_Host();
 					if (owner != NULL && stricmp((char *)owner->name, receive_packet->Name) == 0) {

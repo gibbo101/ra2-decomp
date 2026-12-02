@@ -360,11 +360,11 @@ namespace WorldDominationTour
 			bool Is_Over_Back(Point2D const & point);
 			void Set_Back_Hot(Selection * selection, bool hovered);
 			void Set_Back_Down(Selection * selection, bool hovered);
-			void FUN_007681E0(INIClass const & ini, Selection * selection, bool value);
+			void Load(INIClass const & ini, Selection * selection, bool value);
 			void Start_Intro(Selection * selection, YRVoices * voices);
 			rc_ptr<Territory> FUN_0076F000(int id);
 			ConvertClass * Get_Drawer(Wstring const & name);
-			MSShapeAnim * FUN_00768F50(INIClass const & ini, Wstring const & section, Wstring const & entry, ConvertClass * fallback);
+			MSShapeAnim * Load_Anim(INIClass const & ini, Wstring const & section, Wstring const & entry, ConvertClass * fallback);
 
 		public:
 			int ID;
@@ -721,7 +721,7 @@ namespace WorldDominationTour
 			bool Pick_Standard_Voice(int category, int outcome, Wstring & out);
 			bool Pick_Emphasis_Voice(int category, int outcome, Wstring & out);
 			bool Pick_Standalone_Voice(int voice, Wstring & out);
-			MSAnim * FUN_00771800(void);
+			MSAnim * Create_Anim(void);
 			void Queue(int voice, bool count_queued, int delay);
 			void Queue(int category, int outcome, bool emphasis, bool count_queued, int delay);
 			bool Playing(void);

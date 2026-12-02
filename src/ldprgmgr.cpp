@@ -160,7 +160,7 @@ Point2D LoadProgressMgr::Text_Origin(void)
 }
 
 // FUNCTION: GAMEMD 0x00552C90
-int LoadProgressMgr::FUN_00552C90(void)
+int LoadProgressMgr::Get_Row_Width(void)
 {
 	int result = -1;
 	if (Session.Type != GAME_NORMAL) {

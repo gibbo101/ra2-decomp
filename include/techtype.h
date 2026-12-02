@@ -513,7 +513,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Set_Turret_Weapon(int index, int weapon);
 		int Get_Turret_Weapon(int weapon) const;
 		Coord GetParticleSysOffset(void) const;
-		void FUN_00717820(void);
+		void Load_Palette(void);
 		static void FUN_00717840(void);
 		virtual bool Read_INI(CCINIClass & ini) override;
 
