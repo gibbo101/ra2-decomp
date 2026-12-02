@@ -164,7 +164,7 @@ bool ModemHost::Dialog(void)
 // FUNCTION: GAMEMD 0x005B7970
 BOOL CALLBACK Modem_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc != 0) {
 		return(rc);

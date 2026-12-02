@@ -79,7 +79,7 @@ GameOptionsClass TempOptions;
 // FUNCTION: GAMEMD 0x0055F980
 BOOL CALLBACK Mode_Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc == 0) {
 		int * result = (int *)GetWindowLong(window, DWL_USER);
 		switch (message) {
@@ -848,7 +848,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 // FUNCTION: GAMEMD 0x00561350
 BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc == 0) {
 		int * result = (int *)GetWindowLong(window, DWL_USER);
 		switch (message) {

@@ -186,7 +186,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 	HWND handle;
 	HWND Tmp;
 
-	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}

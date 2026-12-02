@@ -253,7 +253,7 @@ GameType Select_Serial_Dialog(void)
 BOOL CALLBACK Select_Serial_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int *retval;
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc == 0) {
 		switch (message) {
 			case WM_COMMAND:

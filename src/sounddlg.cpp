@@ -63,7 +63,7 @@ void SoundControlsClass::Dialog(void)
 // FUNCTION: GAMEMD 0x006B6300
 BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		switch (message) {

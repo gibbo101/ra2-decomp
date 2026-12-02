@@ -121,7 +121,7 @@ BOOL CALLBACK Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 {
 	HWND handle;
 
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		PhoneEdit * _this = (PhoneEdit *)GetWindowLong(window, DWL_USER);
@@ -483,7 +483,7 @@ BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 
 	int rc;
 
-	rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		PhoneEntryEdit * _this = (PhoneEntryEdit *)GetWindowLong(window, DWL_USER);
