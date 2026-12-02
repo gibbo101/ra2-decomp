@@ -11383,7 +11383,7 @@ address,name,result,size,source,symbol
 0x0063D810,Planning_Draw_Line,MATCH,252,src/planmgr.cpp,?Planning_Draw_Line@@YIXVPoint2D@@0HH_N@Z
 0x0063D910,Planning_Draw_Thick_Line,MATCH,67,src/planmgr.cpp,?Planning_Draw_Thick_Line@@YIXVPoint2D@@0HH@Z
 0x0063D960,Planning_Draw_Dashed_Thick_Line,MATCH,86,src/planmgr.cpp,?Planning_Draw_Dashed_Thick_Line@@YIXVPoint2D@@0HH@Z
-0x0063DAD0,Planning_Pixel,MATCH,75,src/planmgr.cpp,?Planning_Pixel@@YIHABVRGBClass@@@Z
+0x0063DAD0,?Build_Hicolor_Pixel@DSurface@@SIHABVRGBClass@@@Z,MATCH,75,src/planmgr.cpp,?Build_Hicolor_Pixel@DSurface@@SIHABVRGBClass@@@Z
 0x0063DB20,?Is_Point_Within@?$TRect@H@@QBE_NABV?$TPoint2D@H@@@Z,MATCH,58,src/planmgr.cpp,?Is_Point_Within@?$TRect@H@@QBE_NABV?$TPoint2D@H@@@Z
 0x0063DC80,?Clear@?$DynamicVectorClass@PAVEventClass@@@@UAEXXZ,MATCH,42,src/planmgr.cpp,?Clear@?$DynamicVectorClass@PAVEventClass@@@@UAEXXZ
 0x0063DCB0,?ID@?$DynamicVectorClass@PAVEventClass@@@@UAEHPBQAVEventClass@@@Z,MATCH,27,src/planmgr.cpp,?ID@?$DynamicVectorClass@PAVEventClass@@@@UAEHPBQAVEventClass@@@Z

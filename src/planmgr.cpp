@@ -968,25 +968,15 @@ void __fastcall Planning_Inflate(Rect * rect, int amount)
 }
 
 extern RGBClass WhiteColor;
-struct Drawing {
-	static int RGB_To_Int(int red, int green, int blue);
-	static int RGB_To_Int(RGBClass const & color) {return(RGB_To_Int(color.Get_Red(), color.Get_Green(), color.Get_Blue()));}
-	static unsigned char RedShiftRight;
-	static unsigned char GreenShiftRight;
-	static unsigned char BlueShiftRight;
-	static int RedShiftLeft;
-	static int GreenShiftLeft;
-	static int BlueShiftLeft;
-};
 
 // FUNCTION: GAMEMD 0x0063D070
 int __fastcall Planning_Adjusted_Pixel(RGBClass const & color, RGBClass const & other, int ratio)
 {
 	RGBClass mixed = color;
 	mixed.Adjust(ratio, other);
-	return (mixed.Get_Red() >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
-		| (mixed.Get_Green() >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft)
-		| (mixed.Get_Blue() >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft);
+	return (mixed.Get_Red() >> DSurface::RedLeft << DSurface::RedRight)
+		| (mixed.Get_Green() >> DSurface::GreenLeft << DSurface::GreenRight)
+		| (mixed.Get_Blue() >> DSurface::BlueLeft << DSurface::BlueRight);
 }
 
 enum WaypointTint { WAYPOINT_NORMAL, WAYPOINT_BRIGHT };
@@ -2678,12 +2668,10 @@ void __fastcall Planning_Draw_All(void)
 	}
 }
 
-int __fastcall Planning_Pixel(RGBClass const & color);
-
 // FUNCTION: GAMEMD 0x0063B2F0
 void __fastcall Planning_Draw_Remembered(void)
 {
-	int color = Planning_Pixel(WhiteColor);
+	int color = DSurface::Build_Hicolor_Pixel(WhiteColor);
 	if (DAT_00AC4CCC) DAT_00AC4CCC->Frame_Lead_Box(color);
 	if (DAT_00AC4BF0) DAT_00AC4BF0->Frame_Lead_Box_Outer(color);
 }
@@ -2703,7 +2691,7 @@ bool __fastcall Planning_Idle_Mover(TechnoClass * techno)
 	return false;
 }
 Coord __fastcall Planning_Event_Or_Object_Coord(EventClass const & event, TechnoClass * owner);
-int __fastcall Planning_Pixel(RGBClass const & color);
+int __fastcall Planning_Techno_Color(TechnoClass * techno);
 void __fastcall Planning_Fill_Dot(Point2D p, int color);
 int __fastcall FUN_0063D520(TechnoClass * techno);
 int __fastcall Get_Event_Frame(EventClass const & event);
@@ -2725,26 +2713,6 @@ static inline bool Should_Draw_Active_Action(TechnoClass * techno, bool has_node
 {
 	return techno->Get_Mission() != MISSION_GUARD && !Planning_Idle_Mover(techno)
 		&& (has_nodes || techno->IsSelected);
-}
-
-static inline int Waypoint_Fill_Color(TechnoClass * techno)
-{
-	int normal = Drawing::RGB_To_Int(BlackColor);
-	int result;
-	if (techno) {
-		int highlight = Planning_Pixel(WhiteColor);
-		if (DAT_00AC4BF0) {
-			if (DAT_00AC4BF0->Find_Member(techno) != -1) result = highlight;
-			else result = normal;
-		} else if (techno->IsSelected) {
-			result = highlight;
-		} else {
-			result = normal;
-		}
-	} else {
-		result = normal;
-	}
-	return result;
 }
 
 static inline int Active_Waypoint_Frame(TechnoClass * techno, bool mega_mission, bool attack_move)
@@ -2769,7 +2737,7 @@ void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
 	bool has_nodes = Has_Planned_Nodes(token);
 	bool draw_action = Should_Draw_Active_Action(techno, has_nodes);
 	int width = 4;
-	int fill = Waypoint_Fill_Color(techno);
+	int fill = Planning_Techno_Color(techno);
 	if (token && token->Owner_Is_Mission()) {
 		EventClass packet = token->Popped;
 		Coord coord = Planning_Event_Or_Object_Coord(packet, techno);
@@ -2828,7 +2796,6 @@ void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
 	if (frame != -1) Planning_Draw_Midpoint_Shape(source, target, path_color, fill, frame);
 }
 
-int __fastcall Planning_Techno_Color(TechnoClass * techno);
 void __fastcall Planning_Draw_Dot(Point2D p, int color);
 void __fastcall Planning_Draw_Midpoint(Point2D a, Point2D b, int color);
 void __fastcall Planning_Draw_Thick_Line(Point2D p1, Point2D p2, int width, int color);
@@ -3007,10 +2974,7 @@ int __fastcall FUN_0063CF10(TechnoClass * techno)
 {
 	int slot = Planning_House(techno);
 	RGBClass mixed = Houses[slot]->RemapColorRGB;
-	mixed.Adjust(0x50, BlackColor);
-	return (mixed.Get_Green() >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft)
-		| (mixed.Get_Red() >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
-		| (mixed.Get_Blue() >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft);
+	return Planning_Adjusted_Pixel(mixed, BlackColor, 0x50);
 }
 
 
@@ -3023,21 +2987,16 @@ int __fastcall Planning_Bright_Color(TechnoClass * techno)
 {
 	int slot = Planning_House(techno);
 	RGBClass mixed = Houses[slot]->RemapColorRGB;
-	mixed.Adjust(0x64, WhiteColor);
-	return (mixed.Get_Green() >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft)
-		| (mixed.Get_Red() >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
-		| (mixed.Get_Blue() >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft);
+	return Planning_Adjusted_Pixel(mixed, WhiteColor, 0x64);
 }
-
-int __fastcall Planning_Pixel(RGBClass const & c);
 
 // FUNCTION: GAMEMD 0x0063D0F0
 int __fastcall Planning_Techno_Color(TechnoClass * techno)
 {
-	int normal = Planning_Pixel(BlackColor);
+	int normal = DSurface::Build_Hicolor_Pixel(BlackColor);
 	int result;
 	if (techno) {
-		int highlight = Planning_Pixel(WhiteColor);
+		int highlight = DSurface::Build_Hicolor_Pixel(WhiteColor);
 		if (DAT_00AC4BF0) {
 			if (DAT_00AC4BF0->Has_Member(techno)) result = highlight;
 			else result = normal;
@@ -3180,15 +3139,7 @@ void __fastcall Planning_Draw_Dashed_Thick_Line(Point2D p1, Point2D p2, int widt
 }
 
 // FUNCTION: GAMEMD 0x0063DAD0
-int __fastcall Planning_Pixel(RGBClass const & c)
-{
-	unsigned char rr = DSurface::RedLeft;
-	unsigned char gr = DSurface::GreenLeft;
-	unsigned char br = DSurface::BlueLeft;
-	return (c.Get_Red() >> rr << Drawing::RedShiftLeft)
-		| (c.Get_Green() >> gr << Drawing::GreenShiftLeft)
-		| (c.Get_Blue() >> br << Drawing::BlueShiftLeft);
-}
+// ?Build_Hicolor_Pixel@DSurface@@SIHABVRGBClass@@@Z
 
 // FUNCTION: GAMEMD 0x0063DB20
 // ?Is_Point_Within@?$TRect@H@@QBE_NABV?$TPoint2D@H@@@Z
