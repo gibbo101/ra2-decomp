@@ -39,7 +39,6 @@ Verdicts:
 | 0x00638CE0 | FUN_00638CE0 | src/planmgr.cpp | single-use helper `Last_Planning_Event` (evidence: none) | FORCING 63.7% (256/221) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Waypoint_Fill_Color` (evidence: none) | FORCING 39.0% (2319/2085) |
 | 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Active_Waypoint_Frame` (evidence: none) | FORCING 47.9% (2220/2085) |
-| 0x006547C0 | RadarClass::Compute_Background | src/radar.cpp | single-use helper `Radar_Pixel_Bounds` (evidence: none) | FORCING 99.6% (1746/1746) |
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8% |
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
@@ -60,4 +59,4 @@ Verdicts:
 | 0x0060A5B0 | OwnerDraw::ResetControlDrawModeAndTimerProc | include/dict.h | `Dictionary::getPointer` without its named `offset` (`node=table[keyHash(key)];`; every Westwood copy names it) plus three compiled-out `assert(valptr);` that keep the inline cost of the named form | FORCING 72.3% (1184/1184) with Westwood's getPointer |
 | 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 
-FORCING 44, SIDE-EFFECT 1.
+FORCING 43, SIDE-EFFECT 1.
