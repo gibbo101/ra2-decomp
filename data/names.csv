@@ -1353,6 +1353,7 @@ address,name,symbol,evidence
 0x0089E414,CDFileClass::CurrentCDDrive,?CurrentCDDrive@CDFileClass@@0HA,7 references across 3 translation units agree on this base
 0x00ABC2C8,IsometricTileTypeClass::DestroyableCliffs,?DestroyableCliffs@IsometricTileTypeClass@@2W4IsometricTileType@@A,7 references across 3 translation units agree on this base
 0x008B3E8C,GadgetClass::LastList,?LastList@GadgetClass@@1PAV1@A,7 references across 2 translation units agree on this base
+0x008B3E90,GadgetClass::Focused,?Focused@GadgetClass@@1PAV1@A,Set_Focus stores this at 0x004E19C6. Clear_Focus compares this with the slot at 0x004E19D0 and clears it on equality. Has_Focus reads the same slot at 0x004E19F0.
 0x008205D4,DSurface::AllowHWFill,?AllowHWFill@DSurface@@2_NA,7 references across 2 translation units agree on this base
 0x00B0487C,SentFrameSyncCount,?SentFrameSyncCount@@3HA,7 references across 2 translation units agree on this base
 0x00884D88,MillisecondTimer,?MillisecondTimer@@3VMillisecondTimerClass@@A,6 references across 2 translation units agree on this base; matched initializer _$E2 in src/_milsectmr.cpp initializes it
