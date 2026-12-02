@@ -7034,9 +7034,9 @@ void Update_Channel_Player_Limit(void)
 
 extern wchar_t DAT_00B76238[];
 
-static inline wchar_t * Wide_Squad_Name(User const & user)
+static inline wchar_t * Wide_User_Text(unsigned char const * text)
 {
-	return Narrow_To_Wide((char const *)user.squadname);
+	return Narrow_To_Wide((char const *)text);
 }
 
 // FUNCTION: GAMEMD 0x0078F200
@@ -7067,11 +7067,11 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	if (player_found) {
 		if (has_squad) {
 			if (squad_found) {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_User_Text(user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_R_C_CR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D5C),
 					StringTable::LoadString("TXT_RANK", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D5C), player_ladder.rung, squad_name, squad_ladder.rung);
 			} else {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_User_Text(user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_R_C_CUNR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D60),
 					StringTable::LoadString("TXT_RANK", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D60), player_ladder.rung, squad_name);
 			}
@@ -7082,11 +7082,11 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	} else {
 		if (has_squad) {
 			if (squad_found) {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_User_Text(user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_UNR_C_CR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D6A),
 					StringTable::LoadString("TXT_UNRANKED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D6A), squad_name, squad_ladder.rung);
 			} else {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_User_Text(user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_UNR_C_CUNR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D6E),
 					StringTable::LoadString("TXT_UNRANKED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D6E), squad_name);
 			}
@@ -7314,13 +7314,13 @@ void __fastcall User_List_To_Session_Players(User * unused)
 	for (int i = 0; i < g_UserList.length(); i++) {
 		User user;
 		g_UserList.get(user, i);
-		NodeNameType * node = FUN_005E8BF0(Narrow_To_Wide((char *)user.name));
+		NodeNameType * node = FUN_005E8BF0(Wide_User_Text(user.name));
 		if (node && FUN_005E93F0(node)) {
 			node->Player.SquadID = user.squadID;
 		}
 		if (strcmpi((char *)user.name, g_NickName.get()) != 0) {
 			if (user.flags & 1) {
-				NodeNameType * host = FUN_005E8BF0(Narrow_To_Wide((char *)user.name));
+				NodeNameType * host = FUN_005E8BF0(Wide_User_Text(user.name));
 				NetNumType net;
 				NetNodeType addr;
 				host->Address.Get_Address(net, addr);
