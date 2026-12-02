@@ -39,7 +39,6 @@ Verdicts:
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8% |
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
-| 0x0075CEC0 | WarheadTypeClass::WarheadTypeClass | src/warhead.cpp | single-use helper `Make_ID` (evidence: none) | FORCING 59.3% (774/752) |
 | 0x0076B180 | WDTState::Create_Territories | src/wdtnet.cpp | wrapper used several times in one function `WDT_Unbias` (evidence: moderate, RobinDigitalPro's RA2 1.001 tree has it at the same 24 reads) | FORCING 85.8% (1357/1338) |
 | 0x00732280 | FUN_00732280 | src/uicmnds.cpp | single-use helper `Has_Unselected_Combatants` (evidence: none) | FORCING 44.8% (784/766) |
 | 0x00646480 | Axis_To_Quat (+ Trackball) | src/quat.cpp | single-use helper `Quat_Normalize` (evidence: moderate (site)) | FORCING 36.4% (252/266) |
