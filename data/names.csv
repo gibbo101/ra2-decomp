@@ -691,6 +691,8 @@ address,name,symbol,evidence
 0x00A8ED9D,drag_select_aborted,,Existing DisplayClass::Abort_Drag_Select sets this bool at 004AEAF0; native radar uses the named flag to suppress left release
 0x00ABCDFC,TeamEvent,,Existing Main_Game initializes the playback pair at operand 0048CE23; native Do_Record_Playback writes and clears TeamEvent before TeamNumber
 0x00ABCE00,TeamNumber,,Existing Main_Game initializes the playback pair at operand 0048CE29; native Do_Record_Playback writes and clears TeamNumber after TeamEvent
+0x00ABCE0C,Motion_Capture::_array,src/mainloop.cpp::_?_array@?4??Motion_Capture@@YIXXZ@4PAPAVSurface@@A,Motion_Capture checks this pointer for null at 0x0055CC64 and stores the allocated surface pointer array at 0x0055CC89. The capture and playback loops index it at 0x0055CD7B and 0x0055CE86 as in TibSun mainloop.cpp.
+0x00ABCE10,Motion_Capture::_sequence,src/mainloop.cpp::_?_sequence@?4??Motion_Capture@@YIXXZ@4HA,Motion_Capture compares this index with _seqsize at 0x0055CD68 and increments it at 0x0055CE20 after the blit. Playback reads the count and clears it at 0x0055CEF0 as in TibSun mainloop.cpp.
 0x00822CF2,AllowVoice,,Known Unsorted::MoveFeedback alias; existing Tactical::Select_These bool store operand 006DA5C8
 0x0067CEF0,Save_Game,,Known ScenarioClass::SaveGame alias; existing LoadOptionsClass::Save_File call 00559E85
 0x00A83D49,PlayerWins,,Existing matched end-game handler Main_Loop_End tests PlayerWins first at operand 0055D05A
@@ -2787,7 +2789,9 @@ address,name,symbol,evidence
 0x00ABCD20,CELL_CENTER_COORD,src/logic.cpp::_CELL_CENTER_COORD,Matched initializer _$E159 in src/logic.cpp initializes it; 3 references in 1 matched function agree
 0x007ED3A8,ONE_RAD,src/mainloop.cpp::?ONE_RAD@@3NB,Its 8 initial bytes in src/mainloop.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00ABCDB0,COORD_NONE,src/mainloop.cpp::?COORD_NONE@@3VCoord@@B,Matched initializer _$E140 in src/mainloop.cpp initializes it; 3 references in 1 matched function agree
+0x00ABCDA8,Motion_Capture::$S145,src/mainloop.cpp::_?$S145@?4??Motion_Capture@@YIXXZ@4EA,0x0055CC39 tests bit zero and 0x0055CC44 sets it on first entry. The guarded block computes MovieTime in ticks and stores Motion_Capture::_seqsize at 0x0055CC5F.
 0x00ABCDE0,CELL_CENTER_COORD,src/mainloop.cpp::_CELL_CENTER_COORD,Matched initializer _$E143 in src/mainloop.cpp initializes it; 3 references in 1 matched function agree
+0x00ABCDD8,Motion_Capture::_seqsize,src/mainloop.cpp::_?_seqsize@?4??Motion_Capture@@YIXXZ@4HA,Motion_Capture stores Rule->MovieTime in ticks at 0x0055CC5F. The value sizes the surface pointer array at 0x0055CC6C and bounds the sequence index at 0x0055CD6D as in TibSun mainloop.cpp.
 0x007ED3B8,ONE_RAD,src/mainopt.cpp::?ONE_RAD@@3NB,Its 8 initial bytes in src/mainopt.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00ABCE58,COORD_NONE,src/mainopt.cpp::?COORD_NONE@@3VCoord@@B,Matched initializer _$E137 in src/mainopt.cpp initializes it; 3 references in 1 matched function agree
 0x00ABCF38,CELL_CENTER_COORD,src/mainopt.cpp::_CELL_CENTER_COORD,Matched initializer _$E140 in src/mainopt.cpp initializes it; 3 references in 1 matched function agree
