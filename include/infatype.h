@@ -22,7 +22,7 @@ class InfantryTypeClass : public TechnoTypeClass
 		PipEnum OccupyPip;
 		YRWeaponDataStruct OccupyWeapon;
 		YRWeaponDataStruct EliteOccupyWeapon;
-		DoInfoStruct const * DoControls;
+		DoInfoStruct * DoControls;
 		int FireLaunch;
 		int ProneLaunch;
 		int SecondaryFire;
