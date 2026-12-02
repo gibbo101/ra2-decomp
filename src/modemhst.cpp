@@ -26,6 +26,7 @@
 #include "netshare.h"
 #include "nulldlg.h"
 #include "nullmgr.h"
+#include "odcombo.h"
 #include "ownrdraw.h"
 #include "rules.h"
 #include "scenario.h"
@@ -329,14 +330,14 @@ void ModemHost::InitDialog(void)
 	handle = GetDlgItem(_Dialog, IDC_MODEM_YOURCOLOR);
 	if (handle) {
 		ComboBox_ResetContent(handle);
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_GOLD", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x197));
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_RED", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x198));
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_BLUE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x199));
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_GREEN", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19a));
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_ORANGE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19b));
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_SKY_BLUE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19c));
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_PURPLE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19d));
-		SendMessage(handle, 0x4c1, -1, (LPARAM)StringTable::LoadString("TXT_PINK", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19e));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_GOLD", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x197));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_RED", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x198));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_BLUE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x199));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_GREEN", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19a));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_ORANGE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19b));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_SKY_BLUE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19c));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_PURPLE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19d));
+		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_PINK", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19e));
 
 		for (int i = 0; i < ARRAY_SIZE(PlayerColorTable); i++) {
 			SendMessage(handle, OD_SETCOLOR, i, PlayerColorTable[i]);
