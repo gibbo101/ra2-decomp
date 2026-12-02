@@ -100,7 +100,7 @@ out of history.
   drawer (Draw_Tile's lock point and y-clip test), the owner-draw control position
   adjustment (0x0060B950), the random map's region lookup and water growth, which let
   dk8827's region splitter match, the tactical overlay pass's named steps, and the surface
-  ellipse drawer (Draw_Ellipse), ported from
+  ellipse drawer (Draw_Ellipse) and the float-then-double strength conversion of both Read_INIs, ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
   GPL-3.0-or-later), whose names also named 328 functions and 58 globals here and confirmed 8 more.
@@ -122,7 +122,8 @@ out of history.
   screen's briefing rectangle, nested briefing block, per-branch colours and named text area
   Exit_Object's shipyard heading and named foot, the WDT territory reader's unbias
   helper and the owner-draw combo box (their 1.001 port of meastes' body) are adapted and the rule that placed TechnoTypeClass's self-clearing member comes;
-  their function pairs named 48 functions here and confirmed 71 more.
+  their function pairs named 48 functions here and confirmed 71 more, and their sidebar Draw_It's shared row-count inline
+  made ours natural.
 
 ## You need your own copy of the game
 
