@@ -1494,6 +1494,7 @@ address,name,symbol,evidence
 0x00A8F200,COORD_NONE,src/infantry.cpp::_COORD_NONE,Matched initializer _$E35 in src/infantry.cpp initializes it; 39 references in 12 matched functions agree
 0x00ABC5A8,COORD_NONE,src/jumpjet.cpp::?COORD_NONE@@3VCoord@@B,Matched initializer _$E136 in src/jumpjet.cpp initializes it; 36 references in 8 matched functions agree
 0x0083D658,Stream_Name_From_ID::_ids,src/savever.cpp::_?_ids@?1??Stream_Name_From_ID@@YIPBGH@Z@4PAUpidsiStruct@@A,"Its 104 initial bytes in src/savever.cpp equal the exe's here, and its 13 string pointers lead to the same text as the exe's; 36 references in 10 matched functions agree"
+0x007F7D10,FMTID_SummaryInformation,_FMTID_SummaryInformation,The 16 retail bytes match FMTID_SummaryInformation in UUID.LIB. Save_String_Set passes this GUID to IPropertySetStorage::Open at 0x006828B5 and Create at 0x006828E8.
 0x00B76914,Init_WDT_Sounds::_sound_names,src/wonline.cpp::_?_sound_names@?4??Init_WDT_Sounds@@YIXXZ@4PAVWstring@@A,Matched initializer _$E366 in src/wonline.cpp initializes it; 34 references in 2 matched functions agree
 0x0089C848,COORD_NONE,src/building.cpp::_COORD_NONE,Matched initializer _$E35 in src/building.cpp initializes it; 33 references in 8 matched functions agree
 0x00B0EA90,COORD_NONE,src/techno.cpp::_COORD_NONE,Matched initializer _$E35 in src/techno.cpp initializes it; 31 references in 13 matched functions agree
