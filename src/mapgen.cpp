@@ -1360,8 +1360,8 @@ void MapRegionClass::Build_Neighbor_Regions(void)
 
 	for (int j = 0; j < cells->Count(); j++) {
 		Cell cell = (*cells)[j];
-		for (int facing = 0; facing < FACING_COUNT; facing++) {
-			Cell ncell = AdjacentCell[facing & 7] + cell;
+		for (FacingType facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
+			Cell ncell = Adjacent_Cell(cell, facing);
 			if (My_In_Radar(ncell)) {
 				int id = CellData::Get_Region(ncell);
 				if (id >= 0) {
