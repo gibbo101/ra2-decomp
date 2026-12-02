@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "listselection.h"
 #include "serialed.h"
 #include "data.h"
 #include "dbgprint.h"
@@ -625,9 +626,7 @@ void SerialEdit::Build_Init_String_Listbox(void)
 		} else {
 			TempSettings.InitStringIndex = -1;
 		}
-		if (TempSettings.InitStringIndex != -1) {
-			ListBox_SetCurSel(handle, TempSettings.InitStringIndex);
-		}
+		Select_List_Row_If_Found(handle, TempSettings.InitStringIndex);
 	}
 }
 

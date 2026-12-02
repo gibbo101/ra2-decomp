@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "listselection.h"
 #include "firewall.h"
 #include "geometry.h"
 #include "netshare.h"
@@ -1599,17 +1600,6 @@ static inline void LBGetText(HWND win, int index, wchar_t * wide, char * narrow)
 	}
 }
 
-static inline void LBSelectText(HWND win, WideWstring & key, wchar_t * wide)
-{
-	wcscpy(wide, key.get());
-	int index = SendMessage(win, 0x4ca, -1, (LPARAM)wide);
-	if (index != LB_ERR) {
-		ListBox_SetCurSel(win, index);
-	}
-}
-
-
-
 // FUNCTION: GAMEMD 0x005E5F10
 void LBSaveSelections(HWND win, Dictionary<WideWstring,bool> & lbdict)
 {
@@ -1655,7 +1645,6 @@ void LBRestoreSelections(HWND win, Dictionary<WideWstring,bool> & lbdict)
 	WideWstring key;
 	wchar_t wide[0x400];
 	char narrow[0x400];
-	bool value;
 
 	if (count) {
 		int style = GetWindowLong(win, GWL_STYLE);
@@ -1668,8 +1657,11 @@ void LBRestoreSelections(HWND win, Dictionary<WideWstring,bool> & lbdict)
 				}
 			}
 		} else if (!(style & LBS_NOSEL)) {
+			bool value;
 			if (lbdict.removeAny(key, value)) {
-				LBSelectText(win, key, wide);
+				wcscpy(wide, key.get());
+				int index = SendMessage(win, 0x4ca, -1, (LPARAM)wide);
+				Select_List_Row_If_Found(win, index);
 			}
 		}
 	}
