@@ -240,6 +240,9 @@ address,name,symbol,evidence
 0x0069E740,SHPStruct::GetPixels,?GetPixels@SHPStruct@@QBEPAEH@Z,Independently matched complete 152-byte SHPStruct::GetPixels body and all 14 shapipe annotations with the YRpp unsigned-byte pointer return contract; existing layout and calling convention unchanged.
 0x00887300,SidebarSurface,,TibSun SidebarSurface (_surface.h); YRpp DSurface::Sidebar; read by 0x0069DEB0
 0x008469E0,VoxelNormalTables,,five table pointers {0, 0x846A08, 0x846AC8, 0x846C78, 0x846F78}: TibSun voxlib NULL plus VoxelNormals1..4
+0x00846840,VoxelDrawFunctions,?VoxelDrawFunctions@@3PAP6AXPAUVoxelFuncArgumentStruct@@@ZA,"Render_Object calls through this 32-entry table at 0x00756843. Every retail slot selects the corresponding named routine in the TibSun voxlib.cpp initializer, including the repeated regular and reverse entries."
+0x008468C0,VoxelRenderOrientations,?VoxelRenderOrientations@@3PAUVoxelRenderOrientation@@A,"All eight nine-integer orientation records match the TibSun voxlib.cpp initializer. Render_Object indexes the corner, stride and reversal fields of these records."
+0x00B45990,VoxelNormalTranslateTable,_VoxelNormalTranslateTable,Precalculate_Normal_Lookup writes the byte lookup and sets its final three entries at 0x007586D7 through 0x007586E1. The voxel draw routines translate normal indices through the same base.
 0x008469F4,VoxelNormalTableEntryCount,,{0, 16, 36, 64, 245}: entries per normal table, matching the 12-byte table spacing
 0x00A8E9C0,Ipx,,TibSun globals.h IPXManagerClass Ipx; YRpp IPXManagerClass::Instance; beacon Send_Global_Message reads it
 0x0056D230,MapClass::Get_Cell_Zone,?Get_Cell_Zone@MapClass@@QAEHPBVCell@@W4MZoneType@@_N@Z,Matched 362-byte pointer API; bridge walk selects a connection endpoint; all 83 source calls retain exact bytes.
