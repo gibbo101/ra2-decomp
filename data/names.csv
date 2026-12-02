@@ -1795,6 +1795,7 @@ address,name,symbol,evidence
 0x0089E8B8,CELL_LEPTON_DIAG,src/connect.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/connect.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E910,LEVEL_LEPTON_H,src/connect.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/connect.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E930,RECT_NONE,src/conquer.cpp::_RECT_NONE,Matched initializer _$E2 in src/conquer.cpp initializes it; 4 references in 1 matched function agree
+0x0089E920,IPX_Call_Back::_probe_timer,src/conquer.cpp::_?_probe_timer@?1??IPX_Call_Back@@YIXXZ@4V?$CDTimerClass@VSystemTimerClass@@@@A,IPX_Call_Back initializes the probe timer with the interval from 0x0081D4E4. After processing the send queue it reloads the same interval at 0x0048D4F3 and resets the timer at 0x0048D502 through 0x0048D515.
 0x0089E948,CELL_LEPTON_DIAG,src/conquer.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E106 in src/conquer.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E9A8,LEVEL_LEPTON_H,src/conquer.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E106 in src/conquer.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E9C0,RECT_NONE,src/const.cpp::_RECT_NONE,Matched initializer _$E41 in src/const.cpp initializes it; 4 references in 1 matched function agree
@@ -2001,6 +2002,7 @@ address,name,symbol,evidence
 0x00ABCD38,LEVEL_LEPTON_H,src/logic.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E141 in src/logic.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABCD68,RECT_NONE,src/mainloop.cpp::_RECT_NONE,Matched initializer _$E2 in src/mainloop.cpp initializes it; 4 references in 1 matched function agree
 0x00ABCD80,CELL_LEPTON_DIAG,src/mainloop.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E107 in src/mainloop.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABCD88,Sync_Delay::fps_timer,src/mainloop.cpp::_?fps_timer@?BJ@??Sync_Delay@@YIXXZ@4V?$CDTimerClass@VSystemTimerClass@@@@A,"Sync_Delay tests this timer before updating the frame-rate counters and writes 60 ticks at 0x0055E3F7, matching the TIMER_SECOND reset in TibSun mainloop.cpp."
 0x00ABCDF8,LEVEL_LEPTON_H,src/mainloop.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E125 in src/mainloop.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABCE28,RECT_NONE,src/mainopt.cpp::_RECT_NONE,Matched initializer _$E2 in src/mainopt.cpp initializes it; 4 references in 1 matched function agree
 0x00ABCE40,CELL_LEPTON_DIAG,src/mainopt.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E104 in src/mainopt.cpp initializes it; 4 references in 4 matched functions agree
