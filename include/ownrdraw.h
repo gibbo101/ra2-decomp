@@ -14,6 +14,12 @@
 
 class BitFont;
 
+namespace UI {
+	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	void __fastcall EndDialog(HWND window);
+	bool Updated(void);
+}
+
 namespace OwnerDraw {
 
 	struct CellData {
@@ -146,10 +152,6 @@ namespace OwnerDraw {
 	HWND Begin_Dialog(int id, DLGPROC proc, LPARAM lparam);
 	void Display_Dialog(HWND window);
 	int Move_Dialog(HWND window, int x, int y);
-	void End_Dialog(HWND window);
-
-	int Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	bool Dialog_Message_Handler(void);
 
 	bool Start_Tooltip(Rect const & rect, wchar_t const * text, HWND window);
 	bool DrawTooltip(bool save_background);

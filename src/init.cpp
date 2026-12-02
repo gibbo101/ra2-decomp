@@ -2588,7 +2588,7 @@ void Version_Dialog(void)
 		OwnerDraw::Display_Dialog(dialog);
 
 		while (res == 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
@@ -2650,7 +2650,7 @@ int Main_Menu(unsigned int timeout)
 		FUN_0052B9B0(dialog);
 
 		do {
-			if (OwnerDraw::Dialog_Message_Handler()) {
+			if (UI::Updated()) {
 				retval = 7;
 			}
 			Title_Screen_Restore();

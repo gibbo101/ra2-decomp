@@ -10809,6 +10809,7 @@ address,name,result,size,source,symbol
 0x0060A5B0,OwnerDraw::ResetControlDrawModeAndTimerProc,MATCH,1184,src/ownrdraw.cpp,?ResetControlDrawModeAndTimerProc@OwnerDraw@@YGHPAUHWND__@@J@Z
 0x006153E0,OwnerDraw::StaticHandler,MATCH,4032,src/ownrdraw.cpp,?StaticHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x006248A0,?shrinkVector@?$ArrayList@UCellData@OwnerDraw@@@@AAEDXZ,MATCH,136,src/ownrdraw.cpp,?shrinkVector@?$ArrayList@UCellData@OwnerDraw@@@@AAEDXZ
+0x00618D40,OwnerDraw::ListBoxHandler,MATCH,14666,src/ownrdraw.cpp,?ListBoxHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z
 0x00624460,??1CellData@OwnerDraw@@QAE@XZ,MATCH,21,src/ownrdraw.cpp,??1CellData@OwnerDraw@@QAE@XZ
 0x006244E0,?clear@?$ArrayList@UCellData@OwnerDraw@@@@QAEXXZ,MATCH,68,src/ownrdraw.cpp,?clear@?$ArrayList@UCellData@OwnerDraw@@@@QAEXXZ
 0x006254D0,?shrinkVector@?$ArrayList@UColumnData@OwnerDraw@@@@AAEDXZ,MATCH,136,src/ownrdraw.cpp,?shrinkVector@?$ArrayList@UColumnData@OwnerDraw@@@@AAEDXZ

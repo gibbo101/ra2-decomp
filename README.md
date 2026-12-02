@@ -11,9 +11,9 @@ over real objects or hard-coded addresses are rejected however well they score.
 `docs/AGENTS.md` holds the rules the agents follow and every lesson learned. Pull requests
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
-**Status (1 December 2026):** 3.80 MB of the game's 3.82 MB of code matches byte for byte
-(99.5%), in 19,346 of its 19,353 functions (99.96%) + 6 reconstructed. Counting each unmatched
-function at its best attempt so far, the fuzzy match is over 99.99%. Each function is checked on
+**Status (2 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
+of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its 19,353 functions,
+and the other 6 are hand-written assembly routines reconstructed from the executable. Each function is checked on
 its own, and `tools/exelink/` links the whole executable with every matched function at its
 original address: with the original's bytes for what isn't matched yet, the image is
 identical to retail 1.001 in every section, and 91% of its code comes from source.
@@ -91,8 +91,10 @@ out of history.
   and load progress, cells, the display, pathfinding, the INI readers, UI commands, the
   World Domination Tour, the dropship and score screens, bridge destruction,
   reinforcements, spawn managers and ion blasts; brought Westwood's archived
-  assembly into the build with MASM; and added the checker's completion checks and
-  function-map callbacks.
+  assembly into the build with MASM; added the checker's completion checks and
+  function-map callbacks; wrote out natural forms that retired nine steered matches,
+  among them the default owner-draw handler's dictionary removal; and named and bound
+  globals across the audio, INI, trigger, terrain and exception code.
 - [meastes](https://github.com/meastes): matched functions in the map, VQA loading,
   static-sound saving, Techno line drawing, the conflict-territory lookup, unit destination assignment and the random map's
   region seeding (Create_Region_From_Cell's side cells), the lobby join's narrow-text
@@ -101,7 +103,9 @@ out of history.
   adjustment (0x0060B950), the random map's region lookup and water growth, which let
   dk8827's region splitter match, the tactical overlay pass's named steps, and the surface
   ellipse drawer (Draw_Ellipse), the float-then-double strength conversion of both Read_INIs and the planning
-  mode's written-out house count step, ported from
+  mode's written-out house count step, the owner-draw combo drop-down, and their exact
+  list box handler, the base of ours, with its dictionary removal and colour helpers (with them the default and track bar
+  handlers match unsteered), ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
   GPL-3.0-or-later), whose names also named 328 functions and 58 globals here and confirmed 8 more, placed six
