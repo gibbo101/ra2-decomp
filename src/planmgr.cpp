@@ -1474,6 +1474,10 @@ extern bool DAT_00AC4C08;
 void __fastcall FUN_006DA740(Tactical * tactical);
 extern int DAT_00AC4C90;
 extern int DAT_00A8ECC8;
+extern char * DAT_00AC4C1C;
+extern int DAT_00AC4C28;
+extern bool DAT_00AC4C25;
+extern int DAT_00AC4C20;
 
 static inline void Reset_Planning_Command_Flags(void)
 {
@@ -2247,7 +2251,7 @@ void __fastcall Planning_Message(char const * name);
 void __fastcall FUN_00639F60(int slot)
 {
 	if (slot >= 0 && slot < 24) {
-		DAT_00AC4B84[slot]++;
+		DAT_00AC4B84[slot] = DAT_00AC4B84[slot] + 1;
 	}
 }
 
@@ -2351,8 +2355,7 @@ void __fastcall Planning_Refuse(char const * name)
 {
 	if (!DAT_00AC4C08) {
 		DAT_00AC4C08 = true;
-		wchar_t const * text = StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-		FUN_00730A90(text, 0x1e0);
+		Planning_Message(name);
 		VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
 	}
 }
@@ -2616,11 +2619,6 @@ void __fastcall FUN_0063B090(void)
 {
 	DAT_00AC4BF0 = 0;
 }
-
-extern char * DAT_00AC4C1C;
-extern int DAT_00AC4C28;
-extern bool DAT_00AC4C25;
-extern int DAT_00AC4C20;
 
 void __fastcall Planning_Draw_Techno(TechnoClass * techno);
 

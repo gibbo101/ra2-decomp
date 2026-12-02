@@ -16,7 +16,6 @@ Verdicts:
 |---|---|---|---|---|
 | 0x00511850 | HouseTypeClass::Read_INI | src/houstype.cpp | `char & p = Prefix; p = prefix[0];` alias for one store | FORCING, 99.7% (2325/2325) |
 | 0x0073CEC0 | UnitClass::Draw_It | src/unit.cpp | forwarder `Coord_Pixel` (evidence: moderate) | FORCING 93.3% (1417/1417) |
-| 0x0063A230, 0x00638120 | FUN_0063A230 (via FUN_00638120) | src/planmgr.cpp | FUN_0063A210's body written out instead of called (evidence: the base-RA2 twin calls it: Planning_Refuse calls Planning_Message) | FORCING FUN_00638120 77.0% (1189/1181) with the call: Last_Node inlines, 1..8 units short; FUN_00637270 99.5% by declaration weight |
 | 0x00659E30, 0x00659CA0 | FUN_00659E30 (via FUN_00659CA0) | src/radbeam.cpp | FUN_006599C0's body written out instead of called (evidence: base RA2's twin writes Compute_Delta out in Setup_Swing too) | FORCING FUN_00659CA0 32.6% (538/388) with the call: FUN_00659E30 falls under the inline cap |
 | 0x00610CA0 | OwnerDraw::DefaultHandler | src/ownrdraw.cpp | forwarder `Remove_Entry` for the control-message dictionary, a copy of `Dictionary::remove(key)`, 3 calls (evidence: none) | FORCING 65.6% as `ctrlmessages.remove(key)`, TrackBarHandler 99.2% |
 | 0x00610570, 0x0060D540 | ODRemoveFromDict (via ComboDropWindowHandler) | src/ownrdraw.cpp | forwarders `Remove_Entry` for the window dictionaries, copies of `Dictionary::remove(key)` (evidence: none; TibSun's ODRemoveFromDict calls `.remove(window)`) | FORCING ComboDropWindowHandler 94.3% (7628/7636) as `.remove(window)`; DefaultHandler 99.9%, TrackBarHandler 99.2% by declaration weight |
@@ -61,4 +60,4 @@ Verdicts:
 | 0x0060A5B0 | OwnerDraw::ResetControlDrawModeAndTimerProc | include/dict.h | `Dictionary::getPointer` without its named `offset` (`node=table[keyHash(key)];`; every Westwood copy names it) plus three compiled-out `assert(valptr);` that keep the inline cost of the named form | FORCING 72.3% (1184/1184) with Westwood's getPointer |
 | 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 
-FORCING 45, SIDE-EFFECT 1.
+FORCING 44, SIDE-EFFECT 1.
