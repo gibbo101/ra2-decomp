@@ -1901,6 +1901,9 @@ address,name,symbol,evidence
 0x00A8ED58,LEVEL_LEPTON_H,src/globals.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/globals.cpp initializes it; 4 references in 4 matched functions agree
 0x00A83C58,RECT_NONE,src/globals.cpp::_RECT_NONE,Matched initializer _$E41 in src/globals.cpp initializes it; 4 references in 1 matched function agree
 0x00A8EDE8,RECT_NONE,src/goptions.cpp::_RECT_NONE,Matched initializer _$E2 in src/goptions.cpp initializes it; 4 references in 1 matched function agree
+0x00A8EDF8,Game_Options_On_COMMAND::$S109,src/goptions.cpp::_?$S109@?1??Game_Options_On_COMMAND@@YIHPAUHWND__@@I@Z@4EA,The inlined command handler tests bits 0 and 1 at 0x004F12B8 and 0x004F12F6. They guard SpeedTimer and LatencyTimer initialization respectively.
+0x00A8EE30,Game_Options_On_COMMAND::SpeedTimer,src/goptions.cpp::_?SpeedTimer@?1??Game_Options_On_COMMAND@@YIHPAUHWND__@@I@Z@4V?$CDTimerClass@VSystemTimerClass@@@@A,The game-speed command reads this timer at 0x004F1623 and copies a fresh 900-tick timer into its three fields before queuing the GAMESPEED event.
+0x00A8EE40,Game_Options_On_COMMAND::LatencyTimer,src/goptions.cpp::_?LatencyTimer@?1??Game_Options_On_COMMAND@@YIHPAUHWND__@@I@Z@4V?$CDTimerClass@VSystemTimerClass@@@@A,The latency command reads this timer at 0x004F1579 and copies a fresh 900-tick timer into its three fields before queuing the LATENCYFUDGE event.
 0x00A8EE00,CELL_LEPTON_DIAG,src/goptions.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E70 in src/goptions.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8EE78,LEVEL_LEPTON_H,src/goptions.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E88 in src/goptions.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8EE88,RECT_NONE,src/grphmenu.cpp::_RECT_NONE,Matched initializer _$E2 in src/grphmenu.cpp initializes it; 4 references in 1 matched function agree
