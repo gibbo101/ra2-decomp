@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vectornorm.h"
 #include "rect.h"
 #include "geometry.h"
 #include "bounce.h"
@@ -59,15 +60,6 @@
 
 // SYNTHETIC: GAMEMD 0x00439670 SYMBOL
 // _$E41
-
-static inline Vector3 Normalize_Axis(const Vector3 & vec)
-{
-	float len = (float)fastmath::sqrt(vec.Z*vec.Z + vec.Y*vec.Y + vec.X*vec.X);
-	if (len != 0.0) {
-		return(vec / len);
-	}
-	return(vec);
-}
 
 inline double Bounce_Random(double minimum, double maximum)
 {

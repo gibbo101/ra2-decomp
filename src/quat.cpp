@@ -184,26 +184,13 @@ Quaternion Trackball(float x0, float y0, float x1, float y1, float radius)
 	return Axis_To_Quat(axis, angle);
 }
 
-inline Vector3 Quat_Normalize(Vector3 const &vector)
-{
-	float length = fastmath::sqrt(vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z);
-	if (length != 0.0) {
-		double divisor = length;
-		return Vector3(
-			(float)(vector.X / divisor),
-			(float)(vector.Y / divisor),
-			(float)(vector.Z / divisor));
-	}
-	return vector;
-}
-
 // FUNCTION: GAMEMD 0x00646480
 Quaternion Axis_To_Quat(const Vector3 &a, float phi)
 {
 	Quaternion q;
 	Vector3 tmp = a;
 
-	tmp = Quat_Normalize(tmp);
+	tmp = Normalize_Axis(tmp);
 	q.X = tmp.X;
 	q.Y = tmp.Y;
 	q.Z = tmp.Z;

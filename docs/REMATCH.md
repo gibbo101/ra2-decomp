@@ -46,7 +46,6 @@ Verdicts:
 | 0x0075CEC0 | WarheadTypeClass::WarheadTypeClass | src/warhead.cpp | single-use helper `Make_ID` (evidence: none) | FORCING 59.3% (774/752) |
 | 0x0076B180 | WDTState::Create_Territories | src/wdtnet.cpp | wrapper used several times in one function `WDT_Unbias` (evidence: moderate, RobinDigitalPro's RA2 1.001 tree has it at the same 24 reads) | FORCING 85.8% (1357/1338) |
 | 0x00732280 | FUN_00732280 | src/uicmnds.cpp | single-use helper `Has_Unselected_Combatants` (evidence: none) | FORCING 44.8% (784/766) |
-| 0x00646480 | Axis_To_Quat (+ Trackball) | src/quat.cpp | single-use helper `Quat_Normalize` (evidence: moderate (site)) | FORCING 36.4% (252/266) |
 | 0x00434CD0 | BitText::DrawText | src/bittext.cpp | single-use helper `Char_Bitmap` (evidence: none) | FORCING 77.8% (1692/1644) |
 | 0x004361D0 | BuildingLightClass::AI | src/blight.cpp | single-use helper `Light_Follow_Distance` (evidence: moderate (site)) | FORCING 66.6% (1801/1827) |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Upper_Case` (evidence: none) | FORCING 79.1% (5201/5010) |
