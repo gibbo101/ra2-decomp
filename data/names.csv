@@ -2134,6 +2134,7 @@ address,name,symbol,evidence
 0x00AC01A8,RECT_NONE,src/netdlg2.cpp::_RECT_NONE,Matched initializer _$E2 in src/netdlg2.cpp initializes it; 4 references in 1 matched function agree
 0x00AC01C0,CELL_LEPTON_DIAG,src/netdlg2.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E104 in src/netdlg2.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC0258,LEVEL_LEPTON_H,src/netdlg2.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E104 in src/netdlg2.cpp initializes it; 4 references in 4 matched functions agree
+0x00AC0268,Net2GameStarted,?Net2GameStarted@@3_NA,Net2Remote_Connect clears the byte at 0x005DC3B3. MPlayer_Host_Dialog_Proc sets it at 0x005DE83F when starting the game and tests it before accepting slot changes. TibSun netdlg2.cpp names the same flag.
 0x00AC0B38,RECT_NONE,src/netshare.cpp::_RECT_NONE,Matched initializer _$E51 in src/netshare.cpp initializes it; 4 references in 1 matched function agree
 0x00AC0CE8,CELL_LEPTON_DIAG,src/netshare.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/netshare.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC1168,LEVEL_LEPTON_H,src/netshare.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/netshare.cpp initializes it; 4 references in 4 matched functions agree
