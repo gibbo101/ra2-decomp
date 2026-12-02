@@ -251,6 +251,7 @@ address,name,symbol,evidence
 0x00889FB8,Airstrikes,,YRpp AirstrikeClass::Array; AirstrikeClass's constructors and destructor add and remove themselves through it
 0x007E98E0,CLSID_AirstrikeClass,,read by AirstrikeClass::GetClassID
 0x00AA1020,IsometricTileTypeClass::CliffSet,?CliffSet@IsometricTileTypeClass@@2W4IsometricTileType@@A,Retail Read_Control_File at 0x00545150 reads General/CliffSet at 0x00545725; its result is stored in normal-frame slot 0xF8 at 0x00545739; setid is compared to that slot at 0x00545DF0; and heap ID is stored at 0x00AA1020 by 0x00545DF9. Existing native src/isotype.cpp and include/isotype.h corroborate the static member.
+0x00AA1024,IsometricTileTypeClass::MonorailSlopes,?MonorailSlopes@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File reads the MonorailSlopes INI key at 0x0054579B. When the set ID equals that result it stores the heap ID at 0x00545E44 as in TibSun isotype.cpp.
 0x007DCFC4,strupr,_strupr,Independent YRpp CRT.h declares CRT::strupr as cdecl(char*) and jumps to 0x007DCFC4; VC6 legacy C runtime spelling emits _strupr.
 0x00A8EA70,NullModem,?NullModem@@3VNullModemClass@@A,"Matched globals static initializer 0x004E8060 constructs NullModemClass(16,16,0xEC,0x1234) at 0x00A8EA70; matched destructor 0x004E8090 uses same object."
 0x007EAF7C,InfantryClass::MasterDoControls,,Existing matched Scatter 0x0051D0D0 and Ready_To_Next_Mission 0x00521B60 index Interrupt at stride 4; Do_Action 0x0051D6F0 indexes Interrupt at this base and Rate at base+3; first nine DoStruct entries equal the TibSun Infantry array
@@ -335,11 +336,13 @@ address,name,symbol,evidence
 0x00ABC2B8,IsometricTileTypeClass::RoughTile,,stored from the RoughTile lookup result in 0x00545150 (isotype.h static)
 0x00ABB104,IsometricTileTypeClass::SandTile,,stored from the SandTile lookup result in 0x00545150 (isotype.h static)
 0x00AA0E18,IsometricTileTypeClass::GreenTile,,stored from the GreenTile lookup result in 0x00545150 (isotype.h static)
+0x00AA0E1C,IsometricTileTypeClass::RoughGround,?RoughGround@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File reads the RoughGround INI key at 0x005458FA. When the set ID equals that result it stores the heap ID at 0x00545F07 as in TibSun isotype.cpp.
 0x00AA1090,IsometricTileTypeClass::WaterBridge,?WaterBridge@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/WaterBridge and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00ABAD28,IsometricTileTypeClass::ShorePieces,?ShorePieces@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/ShorePieces and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00AA1134,IsometricTileTypeClass::ClearToRoughLat,?ClearToRoughLat@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/ClearToRoughLat and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00AA0E24,IsometricTileTypeClass::ClearToSandLat,?ClearToSandLat@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/ClearToSandLat and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00AA0748,IsometricTileTypeClass::ClearToGreenLat,?ClearToGreenLat@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/ClearToGreenLat and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
+0x00AA0744,IsometricTileTypeClass::HeightBase,?HeightBase@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File reads the HeightBase INI key at 0x005456A8. When the set ID equals that result it stores the heap ID at 0x00545DBD as in TibSun isotype.cpp.
 0x00AA10A8,IsometricTileTypeClass::ClearToPaveLat,?ClearToPaveLat@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/ClearToPaveLat and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00ABBEC8,IsometricTileTypeClass::PavedRoads,?PavedRoads@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/PavedRoads and assigns the matching set's heap ID; Fixup_LAT reads that tile base; CellClass::Is_Tile_Paved_Road reads the base at 0x004866D0
 0x00AA0E20,IsometricTileTypeClass::Medians,?Medians@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/Medians and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
@@ -392,7 +395,9 @@ address,name,symbol,evidence
 0x00ABC210,ShadowCasterSlopeInfo,,0x00547230 indexes 10 records of Frame/Index/XOffset/YOffset at 16-byte stride; canonical isotype table and its initializer 0x00544690
 0x00AA102C,IsometricTileTypeClass::ShadowCasterTiles,,0x00547230 scans five consecutive cliff tile bases ending before 0x00AA1040; TibSun Draw_Shadow_Caster and canonical five-element array
 0x00ABC2D0,ShadowCasterCliffInfo,,0x00547230 indexes 40 records of Frame/Index/XOffset/YOffset at 16-byte stride; canonical isotype table and initializer 0x00543F10
+0x00ABC2CC,IsometricTileTypeClass::BlackTile,?BlackTile@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File reads the BlackTile INI key at 0x005456C3. When the set ID equals that result it stores the heap ID at 0x00545DCC as in TibSun isotype.cpp.
 0x00ABC554,IsometricTileTypeClass::CellShadowShapes,,0x00547230 passes this SHP storage to Draw_Shape; TibSun CellShadowShapes and theater C_SHADOW.SHP loading
+0x00ABC558,TileSetLookupCount,?TileSetLookupCount@@3HA,Read_Control_File clears the count at 0x00545C3F and increments it after indexing TileSetIDLookup at 0x00545CDD. The loads at 0x005464BB and 0x00546AFE index the previous entry.
 0x0087F698,TileDrawers,,0x00547230 dereferences Items at base+4 and its first LightConvertClass pointer; canonical dynamic vector and matched Get_Light_Convert
 0x00480350,CellClass::Draw_It,?Draw_It@CellClass@@QBEXABVPoint2D@@ABV?$TRect@H@@_N@Z,"The clipped tile loop calls this method at 0x006D77FF with the pixel, clip rectangle and object flag. It initializes the cell drawer at 0x00480384 and draws the isometric tile at 0x00480499, as in TibSun CellClass::Draw_It."
 0x00A8ECB8,CurrentObject,,"YRpp ObjectClass.h CurrentObjects; canonical DynamicVectorClass<ObjectClass*> selection vector, Count/Items in matched 0x006DA770 and 0x006DA740"
@@ -444,6 +449,7 @@ address,name,symbol,evidence
 0x00421EA0,AnimClass::AnimClass,??0AnimClass@@QAE@PBVAnimTypeClass@@ABVCoord@@HHW4ShapeFlags_Type@@H_N@Z,"YRpp AnimClass constructor with animation type, location, timing, flags, z adjustment and reverse flag"
 0x00AA1054,IsometricTileTypeClass::Tunnels,,The General/Tunnels tile-set index in 0x00545150 selects the heap ID stored at 0x00545E71
 0x00ABB108,IsometricTileTypeClass::TrackTunnels,,The General/TrackTunnels tile-set index in 0x00545150 selects the heap ID stored at 0x00545E80
+0x00ABB10C,IsometricTileTypeClass::Rocks,?Rocks@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File reads the Rocks INI key at 0x005459EE. When the set ID equals that result it stores the heap ID at 0x00545F8E as in TibSun isotype.cpp.
 0x00AA10B4,IsometricTileTypeClass::DirtTunnels,,The General/DirtTunnels tile-set index in 0x00545150 selects the heap ID stored at 0x00545E53
 0x00ABAD2C,IsometricTileTypeClass::DirtTrackTunnels,,The General/DirtTrackTunnels tile-set index in 0x00545150 selects the heap ID stored at 0x00545E62
 0x0047EC90,CellClass::Draw_Placement_Cursor,,TibSun tactical.cpp and call sites in 0x006D5030. Both footprint loops call this method after checking the map cell and project its coordinates into TacticalRect.
@@ -4881,6 +4887,7 @@ address,name,symbol,evidence
 0x00ABC1F0,PIXELS_PER_LEPTON,src/isotype.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/isotype.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABC1E0,RAD_45,src/isotype.cpp::_RAD_45,Matched initializer _$E11 in src/isotype.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AA1138,CELL_SLOPE_ANGLE,src/isotype.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/isotype.cpp initializes it; 1 reference in 1 matched function agrees
+0x00AA1140,TileSetIDLookup,?TileSetIDLookup@@3PAHA,Read_Control_File stores the first heap ID for each tile set at 0x00545CE2. The MarbleMadness and NonMarbleMadness lookups at 0x00546C55 and 0x00546C72 index the same table as in TibSun isotype.cpp.
 0x00ABB118,CELL_DIAG_SLOPE_ANGLE,src/isotype.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/isotype.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABC2BC,BRIDGE_LEPTON_HEIGHT,src/isotype.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/isotype.cpp initializes it; 1 reference in 1 matched function agrees
 0x008288E4,IsometricTileTypeClass::Land_Type::_land,src/isotype.cpp::_?_land@?7??Land_Type@IsometricTileTypeClass@@QBE?AW4LandType@@H@Z@4PAW43@A,Its 64 initial bytes in src/isotype.cpp equal the exe's here; src/isotype.cpp .data places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
