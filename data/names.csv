@@ -2447,6 +2447,11 @@ address,name,symbol,evidence
 0x00B72D10,RECT_NONE,src/wincomm.cpp::_RECT_NONE,Matched initializer _$E2 in src/wincomm.cpp initializes it; 4 references in 1 matched function agree
 0x00B72F28,RECT_NONE,src/windlg.cpp::_RECT_NONE,Matched initializer _$E2 in src/windlg.cpp initializes it; 4 references in 1 matched function agree
 0x00B73088,RECT_NONE,src/winfix.cpp::_RECT_NONE,Matched initializer _$E3 in src/winfix.cpp initializes it; 4 references in 1 matched function agree
+0x00B73080,TreeView_Text,?TreeView_Text@@3PADA,TreeView_set_edit_text saves its text argument at 0x007767DC. TreeView_set_item_text loads the pointer at 0x00776815 as the destination for the edited text.
+0x00B7309C,s_dragging,src/winfix.cpp::_s_dragging,TreeView_Begin_Drag sets this byte at 0x007762FB. TreeView_End_Drag tests it on entry at 0x00776320 and clears it at 0x0077640F.
+0x00B730A0,TreeView_LastHandle,?TreeView_LastHandle@@3PAUHWND__@@A,TreeView_Begin_Drag saves the tree window handle at 0x00776302. TreeView_set_edit_text stores its window argument in the same slot at 0x007767E2.
+0x00B730A4,TreeView_DraggedItem,?TreeView_DraggedItem@@3PAU_TREEITEM@@A,TreeView_Begin_Drag stores itemNew.hItem at 0x0077627A. TreeView_get_item_data reads the slot at 0x00776535 for the dragged item.
+0x00B730A8,TreeView_ImageList,?TreeView_ImageList@@3PAU_IMAGELIST@@A,TreeView_Begin_Drag stores the drag image list at 0x00776294. TreeView_End_Drag loads it at 0x007763F1 for ImageList_Destroy and clears the slot at 0x00776405.
 0x00B730B8,RECT_NONE,src/winstub.cpp::_RECT_NONE,Matched initializer _$E2 in src/winstub.cpp initializes it; 4 references in 1 matched function agree
 0x00B730D0,CELL_LEPTON_DIAG,src/winstub.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E67 in src/winstub.cpp initializes it; 4 references in 4 matched functions agree
 0x00B73540,LEVEL_LEPTON_H,src/winstub.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E85 in src/winstub.cpp initializes it; 4 references in 4 matched functions agree
