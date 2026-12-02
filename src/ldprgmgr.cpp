@@ -423,24 +423,6 @@ static wchar_t const * Country_Brief(int country)
 	return brief;
 }
 
-static Rect Coop_Brief_Rect(void)
-{
-	Rect rect;
-	if (VideoModeWidth == DAT_007F5BE0) {
-		rect.X = 0x10;
-		rect.Y = 0x7e;
-		rect.Width = 0x13e;
-		rect.Height = 0x68;
-	} else {
-		rect.X = 0x14;
-		rect.Y = 0x17c;
-		rect.Width = 0x18e;
-		rect.Height = 0x82;
-	}
-	FUN_00554100(&rect);
-	return rect;
-}
-
 static void Upper_Case(wchar_t * text)
 {
 	for (; *text; text++) {
@@ -450,7 +432,7 @@ static void Upper_Case(wchar_t * text)
 	}
 }
 
-static Rect Brief_Rect(void)
+static Rect Brief_Rect(int high_res_y)
 {
 	Rect rect;
 	if (VideoModeWidth == DAT_007F5BE0) {
@@ -460,7 +442,7 @@ static Rect Brief_Rect(void)
 		rect.Height = 0x68;
 	} else {
 		rect.X = 0x14;
-		rect.Y = 0x9e;
+		rect.Y = high_res_y;
 		rect.Width = 0x18e;
 		rect.Height = 0x82;
 	}
@@ -625,9 +607,9 @@ void LoadProgressMgr::Draw(void)
 
 			wchar_t const * brief = Country_Brief(country);
 			if (Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
-				box = Coop_Brief_Rect();
+				box = Brief_Rect(0x17c);
 			} else {
-				box = Brief_Rect();
+				box = Brief_Rect(0x9e);
 			}
 			origin = FUN_0072A9C0(&box);
 			FUN_005541C0(brief, ProgressSurface, origin, box.Width, 0, true);
