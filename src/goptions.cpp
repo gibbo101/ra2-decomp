@@ -81,11 +81,11 @@ void Game_Options_Dialog(void)
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
 		while (rc == 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				rc = IDOK;
 			}
 		}
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 
 	if (rc == 1004) {
@@ -323,11 +323,11 @@ int Abort_Dialog(void)
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
 		while (rc == 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				rc = IDOK;
 			}
 		}
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 	return rc;
 }

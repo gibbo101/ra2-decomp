@@ -104,7 +104,7 @@ void GameControlsClass::Dialog(void)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (res == -1) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				res = 2;
 			}
 			if (!GameActive) {
@@ -116,7 +116,7 @@ void GameControlsClass::Dialog(void)
 			Options.Save_Settings();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 	}
 
 	DebugString("GameControls: GameSpeed = %d, ScrollRate = %d, Detail = %d\n", Options.GameSpeed, Options.ScrollRate, Options.DetailLevel);

@@ -93,13 +93,13 @@ bool SerialEdit::Dialog(SerialSettingsType *settings)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 
 		if (RC == 1) {
 			memcpy(settings, &TempSettings, sizeof(SerialSettingsType));

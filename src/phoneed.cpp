@@ -98,13 +98,13 @@ bool PhoneEdit::Dialog(void)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
@@ -463,13 +463,13 @@ bool PhoneEntryEdit::Dialog(PhoneEntryClass *phone)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 	}
 
 	const int result = RC;

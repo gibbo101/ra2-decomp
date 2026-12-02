@@ -123,7 +123,7 @@ bool Mode_Prompt_Dialog(void)
 		OwnerDraw::Display_Dialog(dialog);
 
 		while (res < 0) {
-			if (OwnerDraw::Dialog_Message_Handler()) {
+			if (UI::Updated()) {
 				break;
 			}
 			Title_Screen_Restore();
@@ -217,7 +217,7 @@ void Main_Options_Dialog(void)
 		OwnerDraw::Display_Dialog(handle);
 
 		while (rc < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
@@ -236,7 +236,7 @@ void Main_Options_Dialog(void)
 					OwnerDraw::Display_Dialog(handle);
 
 					while (in_rc < 0) {
-						if (OwnerDraw::Dialog_Message_Handler() == true) {
+						if (UI::Updated() == true) {
 							break;
 						}
 						Title_Screen_Restore();
@@ -821,7 +821,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 
 		CDTimerClass<SystemTimerClass> timer = 10 * TIMER_SECOND;
 		while (rc < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();

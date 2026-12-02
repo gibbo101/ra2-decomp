@@ -125,7 +125,7 @@ bool ModemHost::Dialog(void)
 		while (true) {
 			RC = -1;
 			while (RC < 0) {
-				if (OwnerDraw::Dialog_Message_Handler() == true) {
+				if (UI::Updated() == true) {
 					break;
 				}
 				Send(false);
@@ -146,7 +146,7 @@ bool ModemHost::Dialog(void)
 			ShowWindow(_Dialog, SW_SHOW);
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 		_ModemHost = NULL;
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
@@ -1318,7 +1318,7 @@ void ModemHost::SignOff(void)
 	}
 	Shutdown_Modem();
 	if (dialog) {
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 }
 
@@ -1440,7 +1440,7 @@ bool ModemHost::StartGame(bool load_game)
 	} while (TickCount - starttime < 20 * TIMER_SECOND);
 
 	if (msgbox) {
-		OwnerDraw::End_Dialog(msgbox);
+		UI::EndDialog(msgbox);
 	}
 
 	NullModem.Init_Send_Queue();
