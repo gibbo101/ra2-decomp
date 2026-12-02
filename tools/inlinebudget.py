@@ -43,6 +43,7 @@ CALL = re.compile(r"^(call|jmp) (?:0x([0-9a-f]+)|<unresolved:([^>]+)>)", re.I)
 PROBE = "Inline_Probe"
 LISTING_LINE = re.compile(r"^; (\d+)\s*:")
 LISTING_CODE = re.compile(r"^\s{2}([0-9a-fA-F]{5,8})\s")
+LINE_DIRECTIVE = re.compile(r"^\s*#\s*line\b")
 
 
 def spend_kind(units: int) -> Kind:
@@ -140,6 +141,12 @@ def listing_lines(text: str, symbol: str) -> dict[int, int]:
         if m and line is not None:
             out[int(m[1], 16)] = line
     return out
+
+
+def without_line_directives(lines: list[str]) -> list[str]:
+    """The lines with each `#line` directive blanked: the listing then numbers the file's own
+    lines, and the compiler never opens the file a directive names."""
+    return ["" if LINE_DIRECTIVE.match(line) else line for line in lines]
 
 
 def line_at(lines: dict[int, int], offset: int) -> int | None:
@@ -288,7 +295,7 @@ class Budget:
             return
         ref = self.analyse(self.lines)
         asm = OUT / (self.probe.stem + ".asm")
-        listed = self.analyse(self.lines, ("/FAcs", "/Fa" + check.winpath(asm)))
+        listed = self.analyse(without_line_directives(self.lines), ("/FAcs", "/Fa" + check.winpath(asm)))
         if ref is None or listed is None:
             raise SystemExit("the source does not compile with the probes' declarations")
         if listed.ours != ref.ours:

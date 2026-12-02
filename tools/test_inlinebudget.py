@@ -63,6 +63,10 @@ class InlineBudgetTests(unittest.TestCase):
         self.assertEqual(inlinebudget.line_at(lines, 3), 13)
         self.assertIsNone(inlinebudget.line_at({4: 1}, 3))
 
+    def test_listing_build_drops_line_directives(self):
+        lines = ["int a;", '#line 4636 "D:\\ra2mdpost\\Infantry.CPP"', "  # line 7", "int b; // #line"]
+        self.assertEqual(inlinebudget.without_line_directives(lines), ["int a;", "", "", "int b; // #line"])
+
     def test_statement_end(self):
         lines = ["\tCleanup();", "\tif (x) {", "\t\ty();", "\t}", "\tFoo(a,", "\t    b);", "\tif (p) p();"]
         self.assertEqual(inlinebudget.statement_end(lines, 0), 0)
