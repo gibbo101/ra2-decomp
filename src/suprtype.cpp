@@ -20,7 +20,7 @@
 #include "sun.h"
 #include "swizzle.h"
 #include "weapon.h"
-#include "voc.h"
+#include "voclookup.h"
 
 // SYNTHETIC: GAMEMD 0x006CE360 SYMBOL
 // _$E47
@@ -217,11 +217,7 @@ static inline int Get_Sound(CCINIClass const & ini, char const * section, char c
 	if (ini.Get_String(section, entry, "", buffer, sizeof(buffer)) == 0) {
 		return(defvalue);
 	}
-	int index = VocClass::FindIndex(buffer);
-	if (index == -1) {
-		return(defvalue);
-	}
-	return(index);
+	return Sound_Index_Or_Default(buffer, defvalue);
 }
 
 // FUNCTION: GAMEMD 0x006CEA20

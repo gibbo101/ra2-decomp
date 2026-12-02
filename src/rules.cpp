@@ -49,6 +49,7 @@
 #include "unittype.h"
 #include "vanimtype.h"
 #include "vector.h"
+#include "voclookup.h"
 #include "warhead.h"
 #include "weapon.h"
 #include "bench.hh"
@@ -62,7 +63,6 @@ template<> void VectorClass<ColorScheme *>::Clear(void);
 void FUN_006269A0(void);
 void __fastcall FUN_00626AB0(char const * name, HSVClass & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
-extern unsigned int CoopCampUniqueID;
 int FUN_005D5ED0(void);
 namespace Powerups {
 extern char const * Effects[19];
@@ -1051,17 +1051,11 @@ bool RulesClass::Special_Weapons(CCINIClass & ini)
 
 static char const * AUDIOVISUAL = "AudioVisual";
 
-static inline int Sound_From_Name(char const * name, int fallback)
-{
-	int index = VocClass::FindIndex(name);
-	return index == -1 ? fallback : index;
-}
-
 static inline int Read_Sound(CCINIClass const & ini, char const * section, char const * key, int fallback)
 {
 	char name[128];
 	if (ini.Get_String(section, key, "", name, sizeof(name)))
-		return Sound_From_Name(name, fallback);
+		return Sound_Index_Or_Default(name, fallback);
 	return fallback;
 }
 
@@ -3162,6 +3156,7 @@ bool RulesClass::Objects(CCINIClass & ini)
 	return(true);
 }
 
+extern unsigned int CoopCampUniqueID;
 extern bool CoopCampLoaded;
 
 // FUNCTION: GAMEMD 0x00679CC0
