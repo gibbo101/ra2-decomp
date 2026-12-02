@@ -30,7 +30,6 @@ Verdicts:
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | single-use helper `Build_Country_String` (evidence: none) | FORCING 63.6% (1338/1277) |
 | 0x00636590 | PlanningTokenClass::Pop_Front | src/planmgr.cpp | single-use helper `Finish_Consumed_Step` (evidence: none) | FORCING 89.4% (577/539) |
 | 0x00638CE0 | FUN_00638CE0 | src/planmgr.cpp | single-use helper `Last_Planning_Event` (evidence: none) | FORCING 63.7% (256/221) |
-| 0x0063BE60 | Draw_Filled_Unit_Waypoints | src/planmgr.cpp | single-use helper `Waypoint_Fill_Color` (evidence: none) | FORCING 39.0% (2319/2085) |
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8% |
 | 0x006BB9A0 | WinMain | src/startup.cpp | single-use helper `Read_Setup_Options` (evidence: none) | FORCING 67.7% (10307/10261) |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730) |
@@ -50,4 +49,4 @@ Verdicts:
 | 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 | 0x00618D40 | OwnerDraw::ListBoxHandler | src/ownrdraw.cpp | WM_PAINT's row index declared with a dead initialiser between the count and style reads (`int index = 0;`, then assigned from LB_GETTOPINDEX after the style read); it only puts the index ahead of the style in symbol order (evidence: none; the plain declaration matches at none of 64 declaration weights) | FORCING 81.4% (14670/14666) with `int index = SendMessage(...)` after the style read |
 
-FORCING 34, SIDE-EFFECT 1.
+FORCING 33, SIDE-EFFECT 1.
