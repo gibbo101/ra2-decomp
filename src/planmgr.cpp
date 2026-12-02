@@ -2757,11 +2757,6 @@ static inline int Active_Waypoint_Frame(TechnoClass * techno, bool mega_mission,
 	return frame;
 }
 
-static inline int Planned_Waypoint_Frame(EventClass order)
-{
-	return Get_Event_Frame(order);
-}
-
 // FUNCTION: GAMEMD 0x0063BE60
 void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
 {
@@ -2778,7 +2773,7 @@ void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
 	int width = 4;
 	int fill = Waypoint_Fill_Color(techno);
 	if (token && token->Owner_Is_Mission()) {
-		EventClass packet(token->Popped);
+		EventClass packet = token->Popped;
 		Coord coord = Planning_Event_Or_Object_Coord(packet, techno);
 		Point2D target = Planning_Coord_Pixel(coord);
 		Planning_Fill_Dot(center, color);
@@ -2827,7 +2822,11 @@ void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
 	Planning_Fill_Dot(source, path_color);
 	Planning_Draw_Dashed_Thick_Line(source, target, width, path_color);
 	if (branch) Planning_Fill_Dot(target, path_color);
-	int frame = Planned_Waypoint_Frame(node->Get_Event_For(techno));
+	int frame;
+	{
+		EventClass const event = node->Get_Event_For(techno);
+		frame = Get_Event_Frame(event);
+	}
 	if (frame != -1) Planning_Draw_Midpoint_Shape(source, target, path_color, fill, frame);
 }
 
@@ -2899,7 +2898,11 @@ void __fastcall Planning_Draw_Techno(TechnoClass * techno)
 	Planning_Draw_Dot(source, color);
 	Planning_Draw_Thick_Line(source, target, width, color);
 	if (branch) Planning_Draw_Dot(target, color);
-	int frame = Planned_Waypoint_Frame(node->Get_Event_For(techno));
+	int frame;
+	{
+		EventClass const event = node->Get_Event_For(techno);
+		frame = Get_Event_Frame(event);
+	}
 	if (frame != -1) Planning_Draw_Midpoint(source, target, color);
 }
 
