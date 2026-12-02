@@ -27,10 +27,12 @@ char * __fastcall FUN_007350C0(wchar_t const * text);
 extern "C" wchar_t * __cdecl wcsstr(wchar_t const *, wchar_t const *);
 void __fastcall FUN_00778F30(Wstring * from, WideWstring * to);
 
-static inline int WOL_Int(INIClass & ini, Wstring const & section, char const * key, int def)
+static inline void Read_Profile_Update_Time(INIClass & ini, Wstring const & section, Wstring & text, WideWstring & timeText)
 {
-	return ini.Get_Int(section, key, def);
+	ini.Get_String(section, "UpdateTime", text, text);
+	FUN_00778F30(&text, &timeText);
 }
+
 // SYNTHETIC: GAMEMD 0x007784F0 SYMBOL
 // _$E7
 // SYNTHETIC: GAMEMD 0x00778520 SYMBOL
@@ -86,11 +88,10 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778710(void)
 		file.Close();
 		if (ini.GetSection(DAT_00B73590.text())) {
 			ini.Get_String(DAT_00B73590, "Server", server, server);
-			locale = WOL_Int(ini, DAT_00B73590, "Locale", 0);
+			locale = ini.Get_Int(DAT_00B73590, "Locale", 0);
 			country = ini.Get_Int(DAT_00B73590, "Country", -2);
 			color = ini.Get_Int(DAT_00B73590, "Color", -2);
-			ini.Get_String(DAT_00B73590, "UpdateTime", text, text);
-			FUN_00778F30(&text, &timeText);
+			Read_Profile_Update_Time(ini, DAT_00B73590, text, timeText);
 			text.clear();
 			ini.Get_String(DAT_00B73590, "UpdateDate", text, text);
 			dateText.set(Narrow_To_Wide(text.text()));
@@ -122,7 +123,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name)
 	}
 	Wstring server;
 	ini.Get_String(section, "Server", server, server);
-	int locale = WOL_Int(ini, section, "Locale", 0);
+	int locale = ini.Get_Int(section, "Locale", 0);
 	bool localeVerified = ini.Get_Bool(section.get(), "LocaleVerified", false);
 	int country = ini.Get_Int(section, "Country", -2);
 	int color = ini.Get_Int(section, "Color", -2);
@@ -134,8 +135,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name)
 	bool matchByRes = ini.Get_Bool(section.get(), "MatchByRes", true);
 	Wstring text;
 	WideWstring timeText;
-	ini.Get_String(section, "UpdateTime", text, text);
-	FUN_00778F30(&text, &timeText);
+	Read_Profile_Update_Time(ini, section, text, timeText);
 	text.clear();
 	WideWstring dateText;
 	ini.Get_String(section, "UpdateDate", text, text);
