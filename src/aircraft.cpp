@@ -2341,8 +2341,7 @@ void AircraftClass::Read_INI(CCINIClass & ini)
 					}
 
 					if (air->Unlimbo(coord, dir)) {
-						double fs;
-						air->Strength = (fs = strength) * air->Class->MaxStrength / 256.0;
+						air->Strength = (int)((double)(float)strength * air->Class->MaxStrength / 256.0);
 						if (air->Strength > air->Class->MaxStrength - 3) air->Strength = air->Class->MaxStrength;
 						if (air->Strength == 0) air->Strength = 1;
 						air->EstimatedHealth = air->Strength;

@@ -2912,12 +2912,7 @@ char const * SidebarClass::Help_Text(int id)
 		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
 		disabled = !FUN_004E1470(&TabButtons[tab]);
 	} else {
-		int side = Scen->PlayerSideIndex;
-		int reserved;
-		if (side == 0) reserved = 26;
-		else if (side == 1) reserved = 18;
-		else reserved = 18;
-		int rows = (SidebarRect.Y - DAT_00B0B4F8 - reserved + SidebarRect.Height - 7) / 50;
+		int rows = Max_Visible_Cameos();
 		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);
 	}
 	if (disabled) {

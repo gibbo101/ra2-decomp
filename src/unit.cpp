@@ -4448,8 +4448,7 @@ void UnitClass::Read_INI(CCINIClass & ini)
 					}
 
 					if (unit->Unlimbo(coord, dir)) {
-						double fs;
-						unit->Strength = (fs = strength) * unit->Class->MaxStrength / 256.0;
+						unit->Strength = (int)((double)(float)strength * unit->Class->MaxStrength / 256.0);
 						if (unit->Strength > unit->Class->MaxStrength - 3) unit->Strength = unit->Class->MaxStrength;
 						if (unit->Strength == 0) unit->Strength = 1;
 						unit->EstimatedHealth = unit->Strength;
