@@ -402,15 +402,15 @@ char Dictionary<K,V>::getValue(K &key,V &value)
 template <class K,class V>
 char Dictionary<K,V>::getPointer(K &key, V **valptr)
 {
+	int offset;
 	DNode<K,V> *node;
 
 	if (entries==0)
 		return(FALSE);
 
-	assert(valptr);
-	assert(valptr);
-	assert(valptr);
-	node=table[keyHash(key)];
+	offset=keyHash(key);
+
+	node=table[offset];
 
 	if (node==NULL)
 		return(FALSE);
