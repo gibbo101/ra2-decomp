@@ -356,8 +356,8 @@ OwnerDraw::CellData::CellData(void)
 {
 	type = CellData::INVALID;
 	color = -1;
-	pingtime = -1;
 	surf = NULL;
+	pingtime = -1;
 }
 
 // FUNCTION: GAMEMD 0x00600660
@@ -392,6 +392,8 @@ namespace OwnerDraw { Dictionary<HWND, WNDPROC> DialogProcs(Hash_HWND); }
 // SYNTHETIC: GAMEMD 0x00600920 SYMBOL
 // _$E106
 namespace OwnerDraw { Dictionary<HWND, WNDPROC> SubclassProcs(Hash_HWND); }
+
+bool ODDrawEdgeGlow(Surface & surf, Point2D const & start, Point2D const & end, int color, int steps);
 
 // SYNTHETIC: GAMEMD 0x00600A50 SYMBOL
 // _$E113
@@ -5388,18 +5390,6 @@ void DrawBeveledBorder(Surface & surface, Rect const & rect, int offset, int col
 void __fastcall FUN_0053E420(HWND window);
 BOOL CALLBACK ODRemoveFromDict(HWND window, LPARAM lparam);
 
-static inline char Remove_Entry(Dictionary<HWND, WNDPROC> & dict, HWND & window)
-{
-	WNDPROC proc;
-	return(dict.remove(window, proc));
-}
-
-static inline char Remove_Entry(Dictionary<HWND, OwnerDraw::WinData> & dict, HWND & window)
-{
-	OwnerDraw::WinData data;
-	return(dict.remove(window, data));
-}
-
 // FUNCTION: GAMEMD 0x00610360
 BOOL __fastcall ODCleanupDicts(HWND window)
 {
@@ -5411,9 +5401,9 @@ BOOL __fastcall ODCleanupDicts(HWND window)
 // FUNCTION: GAMEMD 0x00610570
 BOOL CALLBACK ODRemoveFromDict(HWND window, LPARAM lparam)
 {
-	Remove_Entry(OwnerDraw::DialogProcs, window);
-	Remove_Entry(OwnerDraw::Dialogs, window);
-	Remove_Entry(OwnerDraw::SubclassProcs, window);
+	OwnerDraw::DialogProcs.remove(window);
+	OwnerDraw::Dialogs.remove(window);
+	OwnerDraw::SubclassProcs.remove(window);
 
 	void *userdata = (void *)GetWindowLong(window, GWL_USERDATA);
 	if (userdata != NULL) {
@@ -7621,7 +7611,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 					OwnerDraw::CachedSurfaceCount--;
 				}
 
-				Remove_Entry(OwnerDraw::Dialogs, dropdown_window);
+				OwnerDraw::Dialogs.remove(dropdown_window);
 				data->ComboBox.dropdown = NULL;
 			}
 			break;
@@ -8879,7 +8869,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		InvalidateRect(window, NULL, FALSE);
 
 		HWND parent = GetParent(window);
-		SendMessage(parent, WM_HSCROLL, MAKEWPARAM(TB_THUMBTRACK, (unsigned short)(minimum + value)), (LPARAM)window);
+		SendMessage(parent, WM_HSCROLL, MAKEWPARAM(TB_THUMBTRACK, value + minimum), (LPARAM)window);
 
 		if (play_click == true && !data->TrackBar.clickSuppress) {
 			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
@@ -9286,7 +9276,6 @@ void ODCacheImages(void)
 	SurfaceCache.CachePCX("mpyscrnlbar10.pcx");
 }
 
-bool ODDrawEdgeGlow(Surface & surf, Point2D const & start, Point2D const & end, int color, int steps);
 
 // FUNCTION: GAMEMD 0x00620050
 bool ODDrawEdgeGlow(Surface & surf, Point2D const & start, Point2D const & end, int color, int steps)
@@ -9467,14 +9456,12 @@ int ODColorToHiColor(COLORREF color)
 	if (color == 0xFFFFFFFF) {
 		return(0xFFFFFFFF);
 	}
-	struct ColorBytes {
-		unsigned int red : 8;
-		unsigned int green : 8;
-		unsigned int blue : 8;
-		unsigned int a : 8;
-	};
-
-	return(DSurface::Build_Hicolor_Pixel(((ColorBytes *)&color)->red, ((ColorBytes *)&color)->green, ((ColorBytes *)&color)->blue));
+	union ColorChannels {
+		struct { unsigned int red : 8; unsigned int green : 8; unsigned int blue : 8; unsigned int alpha : 8; } channels;
+		int value;
+	} packed;
+	packed.value = color;
+	return(DSurface::Build_Hicolor_Pixel(color & 0xff, packed.channels.green, (color >> 16) & 0xff));
 }
 
 namespace OwnerDraw
@@ -10485,9 +10472,11 @@ void OwnerDraw::WinData::Remove_Node(WinNode * node)
 	}
 	if (cur != NULL) {
 		if (prev != NULL) {
-			prev->next = cur->next;
+			WinNode * next = cur->next;
+			prev->next = next;
 		} else {
-			nodes = cur->next;
+			WinNode * next = cur->next;
+			nodes = next;
 		}
 		delete cur;
 	}
@@ -11078,6 +11067,23 @@ namespace OwnerDraw {
 }
 void __fastcall FUN_0072A9E0(Rect *rect, int amount);
 
+inline int Get_Item_Text(HWND window, int index, wchar_t * buffer, int size)
+{
+	WNDPROC proc = NULL;
+	OwnerDraw::DialogProcs.getValue(window, proc);
+	buffer[0] = 0;
+	OwnerDraw::WinNode * item = (OwnerDraw::WinNode *)CallWindowProc(proc, window, LB_GETITEMDATA, index, 0);
+	if (item == (OwnerDraw::WinNode *)LB_ERR || item == NULL) {
+		item = (OwnerDraw::WinNode *)CallWindowProc(proc, window, CB_GETITEMDATA, index, 0);
+	}
+	if (item != (OwnerDraw::WinNode *)LB_ERR && item != NULL) {
+		wcsncpy(buffer, item->text, size);
+		buffer[size - 1] = 0;
+		return(wcslen(buffer));
+	}
+	return(0);
+}
+
 // FUNCTION: GAMEMD 0x0060D540
 LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -11118,10 +11124,8 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		if (item_height <= 1) {
 			item_height = 1;
 		}
-		int content_height = item_count * item_height;
-		need_scrollbar = content_height > client.bottom - client.top;
-		int visible_items = (client.bottom - client.top) / item_height;
-		max_top = item_count - visible_items;
+		need_scrollbar = item_count * item_height > client.bottom - client.top;
+		max_top = item_count - (client.bottom - client.top) / item_height;
 		if (data) {
 			if ((unsigned int)data->attachedWindow > 1) {
 				SCROLLINFO info;
@@ -11293,7 +11297,11 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		int client_height = client.bottom - client.top;
 		Rect dest_rect(rect.left, rect.top, rect.right - rect.left, client_height);
 		int selected = data->ComboDrop.selection;
-		Rect src(dest_rect.Top_Left() - Point2D(parent_rect.left, parent_rect.top), client.right, client.bottom);
+		Rect src;
+		src.X = rect.left - parent_rect.left;
+		src.Y = rect.top - parent_rect.top;
+		src.Width = client.right;
+		src.Height = client.bottom;
 		if (data->cachedSurface == 0) {
 			Rect dst(0, 0, client.right, client.bottom);
 			BSurface *surface = new BSurface(client.right, client.bottom, 2);
@@ -11306,13 +11314,16 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			unsigned short *pixels = (unsigned short *)surface->Lock();
 			for (int i = 0; i < total; i++) {
 				unsigned short pixel = pixels[i];
-				unsigned char alpha = data->alpha;
-				pixels[i] = OD_Blend_Color(pixel, 0, alpha);
+				pixels[i] = OD_Blend_Color(pixel, 0, data->alpha);
 			}
 			surface->Unlock();
 		}
 		{
-			Rect from(0, 0, dest_rect.Width, dest_rect.Height);
+			Rect from;
+			from.X = 0;
+			from.Y = 0;
+			from.Width = dest_rect.Width;
+			from.Height = dest_rect.Height;
 			AlternateSurface->Blit_From(dest_rect, *data->cachedSurface, from, false, true);
 		}
 		Rect frame(dest_rect);
@@ -11329,25 +11340,19 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		int first = data->ComboDrop.scrollTop;
 		Rect row;
 		for (int index = first; index < item_count; index++) {
-			row.Set(rect.left, rect.top, rect.right - rect.left, item_height);
-			row.Y += (index - first) * item_height;
-			wchar_t text[128];
+			row.X = rect.left;
+			int width = rect.right - rect.left;
+			row.Y = (index - first) * item_height + rect.top;
 			if ((index - first) * item_height + item_height > client_height) {
 				break;
-			} else {
-				HWND owner = DAT_00AC48D0;
-				WNDPROC proc = Find_Original_Proc(owner);
-				text[0] = 0;
-				int item = CallWindowProcA(proc, owner, 0x199, index, 0);
-				if (item == -1 || item == 0) {
-					item = CallWindowProcA(proc, owner, 0x150, index, 0);
-				}
-				if (item != -1 && item != 0) {
-					Copy_Wide_Text(text, ((OwnerDraw::WinNode *)item)->text, 0x80);
-				}
 			}
+			wchar_t text[128];
+			Get_Item_Text(DAT_00AC48D0, index, text, 0x80);
 			if (index == selected) {
-				fill.Set(row.X, row.Y, row.Width, row.Height);
+				fill.X = row.X;
+				fill.Y = row.Y;
+				fill.Width = width;
+				fill.Height = item_height;
 				int fill_color;
 				if (master ? master->disabled : false) {
 					fill_color = ODColorToHiColor(OwnerDraw::AltSelectionFillColor);
@@ -11359,8 +11364,8 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			RECT text_rect;
 			text_rect.top = row.Y;
 			text_rect.left = row.X + 3;
-			text_rect.right = row.X + row.Width;
-			text_rect.bottom = row.Y + row.Height;
+			text_rect.right = row.X + width;
+			text_rect.bottom = row.Y + item_height;
 			unsigned long text_color = OwnerDraw::PrimaryTextColor;
 			if (master && master->disabled) {
 				text_color = OwnerDraw::AltComboTextColor;
@@ -11369,7 +11374,10 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 				text_color = master->ComboBox.itemColors[index];
 				if (master->UseItemColorOverrides) {
 					Rect fill2;
-					fill2.Set(row.X, row.Y, row.Width, row.Height);
+					fill2.X = row.X;
+					fill2.Y = row.Y;
+					fill2.Width = width;
+					fill2.Height = item_height;
 					FUN_0072A9E0(&fill2, 2);
 					AlternateSurface->Fill_Rect(fill2, ODColorToHiColor(text_color));
 				}
@@ -11941,37 +11949,35 @@ char * __fastcall FUN_007350C0(wchar_t const *source);
 LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	BOOL wide_messages = TRUE;
-	WNDPROC original_proc = NULL;
-	DialogProcs.getValue(window, original_proc);
+	WinData * data;
+	WNDPROC previous = NULL;
+	DialogProcs.getValue(window, previous);
 	HWND parent = GetParent(window);
 	int needs_scrollbar = -1;
 	int max_position = 0;
-	char call_default = 1;
+	bool call_default = true;
 	LRESULT result = 0;
 
-	WinData *data = Find_Data(window);
+	data = Find_Data(window);
 	if (data == NULL) return 0;
-	wchar_t converted[0x1400];
 
 	int scrollbar_width = 2 * ControlInsetPx + 18;
 
 	RECT client_rect;
-	GetClientRect(window, &client_rect);
 	RECT display_rect;
+	GetClientRect(window, &client_rect);
 	Get_Display_Rect(window, &display_rect);
-	display_rect.right -= ControlInsetPx;
-	display_rect.left += ControlInsetPx;
-
 	Rect content_rect;
-	content_rect.X = display_rect.left;
-	client_rect.right -= 2 * ControlInsetPx;
-	content_rect.Width = client_rect.right - client_rect.left;
-	display_rect.top += ControlInsetPx;
-	content_rect.Y = display_rect.top;
 	client_rect.bottom -= 2 * ControlInsetPx;
+	client_rect.right -= 2 * ControlInsetPx;
+	display_rect.left += ControlInsetPx;
+	display_rect.right -= ControlInsetPx;
+	display_rect.top += ControlInsetPx;
 	display_rect.bottom -= ControlInsetPx;
+	content_rect.X = display_rect.left;
+	content_rect.Y = display_rect.top;
+	content_rect.Width = client_rect.right - client_rect.left;
 	content_rect.Height = client_rect.bottom - client_rect.top;
-
 
 	if (message != LB_GETCOUNT && message != LB_GETITEMHEIGHT && message != WM_VSCROLL) {
 		int count = SendMessage(window, LB_GETCOUNT, 0, 0);
@@ -11992,260 +11998,182 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		}
 	}
 
-
 	int index;
+	int height;
+	wchar_t converted[0x1400];
 	switch (message) {
-		case LB_SETSEL: {
-			index = (int)lparam;
-			if (index < -1) {
-				return(-1);
-			}
-			ArrayList<int> * sel_states = data->ListBox.selStates;
-			if (sel_states == NULL) {
-				sel_states = new ArrayList<int>;
-				data->ListBox.selStates = sel_states;
-			}
-			if (index >= SendMessage(window, LB_GETCOUNT, 0, 0) - 1) {
-				index = SendMessage(window, LB_GETCOUNT, 0, 0) - 1;
-			}
-			int max_index = MAX(index, SendMessage(window, LB_GETCOUNT, 0, 0) - 1);
-			if (max_index >= sel_states->length()) {
-				int unselected = 0;
-				sel_states->setSize(max_index + 1, unselected);
-			}
-			if (index == -1) {
-				for (int i = 0; i < sel_states->length(); i++) {
-					int selected = (int)wparam;
-					sel_states->replace(selected, i);
+		case OD_GETCELLTIP: {
+			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
+			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
+			ArrayList<ColumnData> * columns = data->ListBox.columns;
+			if (columns == NULL) return 0;
+			int x = LOWORD(wparam);
+			ColumnData * column = NULL;
+			int best_x = 0;
+			int best = -1;
+			int row = HIWORD(wparam) / item_height + data->ListBox.topIndex;
+			for (int col = 0; col < columns->length(); ++col) {
+				columns->getPointer(&column, col);
+				if (column->xPos <= x && column->xPos > best_x) {
+					best = col;
+					best_x = column->xPos;
 				}
-			} else {
-				int selected = (int)wparam;
-				sel_states->replace(selected, index);
 			}
-			parent = GetParent(window);
-			SendMessage(parent, WM_COMMAND, (GetWindowLong(window, GWL_ID) & 0xFFFF) | 0x10000, (LPARAM)window);
-			InvalidateRect(window, NULL, FALSE);
+			if (best == -1) return 0;
+			if (row < 0 || row >= count) return 0;
+			columns->getPointer(&column, best);
+			if (column == NULL) return 0;
+			CellData * cell = NULL;
+			if (column->cells.getPointer(&cell, row) && cell != NULL && lparam != 0) {
+				wcscpy((wchar_t *)lparam, cell->hint.get());
+				if (!wcslen(cell->hint.get())) return 1;
+			}
 			return 0;
 		}
 
-
-		case LB_GETITEMDATA:
-		case LB_SETITEMDATA:
-		case CB_GETITEMDATA:
-		case CB_SETITEMDATA: {
-			call_default = 0;
-			result = CallWindowProc(original_proc, window, LB_GETITEMDATA, wparam, 0);
-			if (result == -1) break;
-			WinNode *node = (WinNode *)result;
-			if (node == NULL) {
-				result = -1;
-				break;
-			}
-			if (message == LB_GETITEMDATA || message == CB_GETITEMDATA) {
-				result = node->id;
-			} else {
-				node->id = lparam;
-			}
-			break;
-		}
-
-
-		case LB_SETTOPINDEX: {
-			index = (int)wparam;
+		case WM_USER + 196:
+		case WM_USER + 197:
+		case WM_USER + 198:
+			FUN_00735060(converted, (char const *)lparam, 0x1400);
+			lparam = (LPARAM)converted;
+		case WM_USER + 201:
+		case WM_USER + 202:
+		case WM_USER + 203: {
+			call_default = false;
 			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
-			if (!count || !item_height) {
-				break;
+			BOOL found = FALSE;
+			if (count == -1) break;
+			for (index = (int)wparam; index < count; ++index) {
+				if (found) break;
+				result = CallWindowProc(previous, window, LB_GETITEMDATA, index, 0);
+				if (result != -1) {
+					WinNode * node = (WinNode *)result;
+					if (message == WM_USER + 197 || message == WM_USER + 202) {
+						found = (_wcsicmp((wchar_t *)lparam, node->text) == 0);
+					} else {
+						found = (_wcsnicmp((wchar_t *)lparam, node->text, wcslen((wchar_t *)lparam)) == 0);
+					}
+					result = index;
+				}
 			}
-			int visible = (client_rect.bottom - client_rect.top) / item_height;
-			if (index < 0) {
-				index = 0;
+			if (!found) {
+				result = -1;
+			} else if (message == WM_USER + 198) {
+				result = SendMessage(window, LB_SETCURSEL, result, 0);
 			}
-			if (count - visible > 0) {
-				if (index > count - visible) {
-					index = count - visible;
+			break;
+		}
+
+		case LB_SELITEMRANGE: {
+			int first = LOWORD(lparam);
+			int last = HIWORD(lparam);
+			int count = SendMessageA(window, LB_GETCOUNT, 0, 0);
+			if (first < 0 || last < 0 || last < first) {
+				return(LB_ERR);
+			}
+			if (last >= count) {
+				last = count - 1;
+			}
+			ArrayList<int> * selections = data->ListBox.selStates;
+			if (!selections) {
+				selections = new ArrayList<int>;
+				data->ListBox.selStates = selections;
+			}
+			if (last >= selections->length()) {
+				int clear = 0;
+				selections->setSize(last + 1, clear);
+			}
+			for (int row = first; row <= last; row++) {
+				int selected = (int)wparam;
+				selections->replace(selected, row);
+			}
+			parent = GetParent(window);
+			SendMessage(parent, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_SELCHANGE), (LPARAM)window);
+			return(0);
+		}
+
+		case WM_USER + 199:
+		case WM_USER + 200:
+			wide_messages = FALSE;
+		case WM_USER + 204:
+		case WM_USER + 205: {
+			call_default = false;
+			if (message == WM_USER + 200 || message == WM_USER + 205) {
+				if (!wide_messages) {
+					result = CallWindowProc(previous, window, LB_ADDSTRING, 0, lparam);
+				} else {
+					result = CallWindowProc(previous, window, LB_ADDSTRING, 0, (LPARAM)FUN_007350C0((wchar_t *)lparam));
 				}
 			} else {
-				index = 0;
-			}
-			if (index != data->ListBox.topIndex) {
-				data->ListBox.topIndex = index;
-				InvalidateRect(window, NULL, FALSE);
-			}
-			return(0);
-		}
-
-
-		case LB_GETTOPINDEX:
-			return(data->ListBox.topIndex);
-
-
-		case LB_GETSELCOUNT: {
-			ArrayList<int> * sel_states = data->ListBox.selStates;
-			if (sel_states == NULL) {
-				return(0);
-			}
-			int count = sel_states->length();
-			int selected = 0;
-			int total = 0;
-			for (int i = 0; i < count; i++) {
-				sel_states->get(selected, i);
-				if (selected) {
-					total++;
+				if (!wide_messages) {
+					result = CallWindowProc(previous, window, LB_INSERTSTRING, wparam, lparam);
+				} else {
+					result = CallWindowProc(previous, window, LB_INSERTSTRING, wparam, (LPARAM)FUN_007350C0((wchar_t *)lparam));
 				}
 			}
-			return(total);
-		}
-
-
-		case LB_GETSELITEMS: {
-			ArrayList<int> * sel_states = data->ListBox.selStates;
-			int selected = 0;
-			int total = 0;
-			if (sel_states == NULL) {
-				return(0);
-			}
-			int * out = (int *)lparam;
-			int max = (int)wparam;
-			for (int i = 0; i < sel_states->length(); i++) {
-				sel_states->get(selected, i);
-				if (selected) {
-					*out = i;
-					total++;
-					out++;
+			if (result == -1 || result == -2) break;
+			{
+				LRESULT position = result;
+				int length;
+				if (wide_messages) {
+					length = wcslen((wchar_t *)lparam);
+				} else {
+					length = strlen((char *)lparam);
 				}
-				if (total >= max) {
-					break;
+				WinNode * node = data->Add_Node(length);
+				if (node != NULL) {
+					node->id = 0;
+					node->data = wide_messages;
+					if (wide_messages) {
+						wcscpy(node->text, (wchar_t *)lparam);
+					} else {
+						FUN_00735060(node->text, (char *)lparam, -1);
+					}
+					result = CallWindowProc(previous, window, LB_SETITEMDATA, position, (LPARAM)node);
+				} else {
+					result = LB_ERRSPACE;
 				}
-			}
-			return(total);
-		}
-
-
-		case LB_GETSEL: {
-			ArrayList<int> * sel_states = data->ListBox.selStates;
-			int selected = 0;
-			if (sel_states == NULL) {
-				return(0);
-			}
-			if ((int)wparam >= sel_states->length()) {
-				return(0);
-			}
-			sel_states->get(selected, (int)wparam);
-			return(selected);
-		}
-
-
-		case LB_SETCURSEL: {
-			index = (int)wparam;
-			if ((int)wparam >= -1 && index < SendMessage(window, LB_GETCOUNT, 0, 0)) {
-				if (data->ListBox.curSel != -1) {
-					SendMessage(window, LB_SETSEL, 0, data->ListBox.curSel);
+				if (result == LB_ERR || result == LB_ERRSPACE) {
+					CallWindowProc(previous, window, LB_DELETESTRING, position, 0);
+					if (node != NULL) {
+						data->Remove_Node(node);
+					}
+				} else {
+					result = position;
+					if (message != WM_USER + 200 && position != -1) {
+						ArrayList<int> * row_colors = data->ListBox.rowColors;
+						if (row_colors != NULL && row_colors->length() > position) {
+							int color = -1;
+							row_colors->add(color, position);
+						}
+						ArrayList<int> * sel_states = data->ListBox.selStates;
+						if (sel_states != NULL && sel_states->length() > position) {
+							int selected = 0;
+							sel_states->add(selected, position);
+						}
+					}
+					if (message == WM_USER + 200 || position < 0) {
+						position = SendMessage(window, LB_GETCOUNT, 0, 0);
+					}
+					ArrayList<ColumnData> * columns = data->ListBox.columns;
+					CellData cell;
+					if (columns != NULL) {
+						ColumnData * column = NULL;
+						int col = 0;
+						for (; col < columns->length(); ++col) {
+							columns->getPointer(&column, col);
+							if (col == 0) {
+								cell.type = CellData::PRIMARY;
+							} else {
+								cell.type = CellData::INVALID;
+							}
+							column->cells.add(cell, position);
+						}
+					}
 				}
-				data->ListBox.curSel = index;
-				if (index != -1) {
-					SendMessage(window, LB_SETSEL, TRUE, index);
-				}
-			}
-			parent = GetParent(window);
-			SendMessage(parent, WM_COMMAND, (GetWindowLong(window, GWL_ID) & 0xFFFF) | 0x10000, (LPARAM)window);
-			InvalidateRect(window, NULL, FALSE);
-			return(0);
-		}
-
-
-		case LB_GETCURSEL:
-			return(data->ListBox.curSel);
-
-
-		case LB_GETITEMRECT: {
-			index = (int)wparam;
-			if (index < data->ListBox.topIndex) {
-				return(-1);
-			}
-			if (index >= SendMessage(window, LB_GETCOUNT, 0, 0)) {
-				return(-1);
-			}
-			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
-			int relative = index - data->ListBox.topIndex;
-			if (relative > (client_rect.bottom - client_rect.top) / item_height) {
-				return(-1);
-			}
-			RECT * out = (RECT *)lparam;
-			out->top = relative * item_height;
-			out->bottom = out->top + item_height;
-			out->left = client_rect.left;
-			out->right = client_rect.right - client_rect.left;
-			return(0);
-		}
-
-
-		case WM_LBUTTONDBLCLK:
-			PostMessage(parent, WM_COMMAND, (GetWindowLong(window, GWL_ID) & 0xFFFF) | 0x20000, (LPARAM)window);
-			return(0);
-
-
-		case WM_LBUTTONDOWN: {
-			int top = SendMessage(window, LB_GETTOPINDEX, 0, 0);
-			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
-			index = top + (int)HIWORD(lparam) / item_height;
-			if (index >= SendMessage(window, LB_GETCOUNT, 0, 0)) {
-				return 0;
-			}
-			LONG style = GetWindowLong(window, GWL_STYLE);
-			SetFocus(window);
-			int paint_disabled = SendMessage(window, OD_DISABLEPAINT, 0, 1);
-			if ((style & LBS_MULTIPLESEL) != 0) {
-				int select = (SendMessage(window, LB_GETSEL, index, 0) == 0);
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
-				SendMessage(window, LB_SETSEL, select, index);
-			} else if ((style & LBS_NOSEL) == 0) {
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
-				SendMessage(window, LB_SETCURSEL, index, 0);
-			}
-			SendMessage(window, OD_DISABLEPAINT, 0, paint_disabled);
-			InvalidateRect(window, NULL, FALSE);
-			parent = GetParent(window);
-			SendMessage(parent, WM_COMMAND, (GetWindowLong(window, GWL_ID) & 0xFFFF) | 0x10000, (LPARAM)window);
-			return(0);
-		}
-
-
-		case WM_RBUTTONDOWN:
-			if (GetWindowLong(window, GWL_STYLE) & LBS_MULTIPLESEL) {
-			SendMessage(window, LB_SETSEL, 0, -1);
-			SendMessage(window, LB_SETCURSEL, (WPARAM)-1, 0);
-			parent = GetParent(window);
-			SendMessage(parent, WM_COMMAND, (GetWindowLong(window, GWL_ID) & 0xFFFF) | 0x10000, (LPARAM)window);
-			InvalidateRect(window, NULL, FALSE);
-				return(0);
 			}
 			break;
-
-
-		case OD_SETCOLOR: {
-			ArrayList<int> * row_colors = data->ListBox.rowColors;
-			if (row_colors == NULL) {
-				row_colors = new ArrayList<int>;
-				data->ListBox.rowColors = row_colors;
-			}
-			index = (int)wparam;
-			if (index >= row_colors->length()) {
-				int blank = -1;
-				row_colors->setSize(index + 1, blank);
-			}
-			int color = (int)lparam;
-			row_colors->replace(color, index);
-			InvalidateRect(window, NULL, FALSE);
-			break;
 		}
-
-
-		case OD_SUBCLASSED:
-			data->ListBox.curSel = -1;
-			SendMessage(window, LB_SETITEMHEIGHT, (WPARAM)-1, ((data->Font->field_1C + 2) & 0xFFFF));
-			break;
-
 
 		case OD_ADDCOLUMN: {
 			ArrayList<ColumnData> * columns = data->ListBox.columns;
@@ -12269,40 +12197,10 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			return(lparam);
 		}
 
-
-		case OD_GETCELLTIP: {
-			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
-			ArrayList<ColumnData> * columns = data->ListBox.columns;
-			if (columns != NULL) {
-				int row = data->ListBox.topIndex + (int)HIWORD(wparam) / item_height;
-				int best_column = -1;
-				int best_x = 0;
-				ColumnData * column = NULL;
-				for (int col = 0; col < columns->length(); col++) {
-					columns->getPointer(&column, col);
-					if (column->xPos <= (int)LOWORD(wparam)) {
-						if (column->xPos > best_x) {
-							best_column = col;
-							best_x = column->xPos;
-						}
-					}
-				}
-				if (best_column != -1 && row >= 0 && row < count) {
-					columns->getPointer(&column, best_column);
-					if (column != NULL) {
-						CellData * cell;
-						if (!column->cells.getPointer(&cell, row)) return 0;
-						if (cell != NULL && lparam != 0) {
-							wcscpy((wchar_t *)lparam, cell->hint.get());
-							return(wcslen(cell->hint.get()) == 0);
-						}
-					}
-				}
-			}
-			return(0);
-		}
-
+		case WM_DELETEITEM:
+			data->Remove_Node((WinNode *)((DELETEITEMSTRUCT *)lparam)->itemData);
+			result = 1;
+			break;
 
 		case OD_REMOVECOLUMN: {
 			ArrayList<ColumnData> * columns = data->ListBox.columns;
@@ -12311,15 +12209,14 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			}
 			ColumnData * column = NULL;
 			for (int col = 0; col < columns->length(); col++) {
-					columns->getPointer(&column, col);
-					if (column->xPos == lparam) {
-						columns->remove(col);
-						return(lparam);
-					}
+				columns->getPointer(&column, col);
+				if (column->xPos == lparam) {
+					columns->remove(col);
+					return(lparam);
+				}
 			}
 			return(-1);
 		}
-
 
 		case OD_SETCELL: {
 			ArrayList<ColumnData> * columns = data->ListBox.columns;
@@ -12354,167 +12251,302 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			return(column_id);
 		}
 
+		case OD_SUBCLASSED:
+			data->ListBox.curSel = -1;
+			height = data->Font->field_1C;
+			ListBox_SetItemHeight(window, -1, height + 2);
+			break;
 
-		case 0x4C4:
-		case 0x4C5:
-		case 0x4C6:
-			::FUN_00735060(converted, (char *)lparam, 0x1400);
-			lparam = (LPARAM)converted;
-		case 0x4C9:
-		case 0x4CA:
-		case 0x4CB: {
+		case LB_GETITEMDATA:
+		case LB_SETITEMDATA:
+
+		case CB_GETITEMDATA:
+		case CB_SETITEMDATA: {
 			call_default = 0;
-			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-			BOOL found = FALSE;
-			if (count == -1) break;
-			for (index = (int)wparam; index < count; ++index) {
-				if (found) break;
-				result = CallWindowProc(original_proc, window, LB_GETITEMDATA, index, 0);
-				if (result != -1) {
-					WinNode *node = (WinNode *)result;
-					if (message == 0x4C5 || message == 0x4CA) {
-						found = (_wcsicmp((wchar_t *)lparam, node->text) == 0);
+			result = CallWindowProc(previous, window, LB_GETITEMDATA, wparam, 0);
+			if (result != LB_ERR) {
+				if (result == 0) {
+					result = LB_ERR;
+				} else {
+					WinNode * item = (WinNode *)result;
+					if (message == LB_GETITEMDATA || message == CB_GETITEMDATA) {
+						result = item->id;
 					} else {
-						found = (_wcsnicmp((wchar_t *)lparam, node->text, wcslen((wchar_t *)lparam)) == 0);
+						item->id = lparam;
 					}
-					result = index;
 				}
-			}
-			if (!found) {
-				result = -1;
-			} else if (message == 0x4C6) {
-				result = SendMessage(window, LB_SETCURSEL, result, 0);
 			}
 			break;
 		}
 
-
-		case 0x4C7:
-		case 0x4C8:
-			wide_messages = FALSE;
-		case 0x4CC:
-		case 0x4CD: {
-			call_default = 0;
-			if (message == 0x4C8 || message == 0x4CD) {
-				if (wide_messages) {
-					result = CallWindowProc(original_proc, window, LB_ADDSTRING, 0, (LPARAM)::FUN_007350C0((wchar_t *)lparam));
-				} else {
-					result = CallWindowProc(original_proc, window, LB_ADDSTRING, 0, lparam);
+		case LB_SETTOPINDEX: {
+			int index = (int)wparam;
+			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
+			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
+			if (!count || !item_height) {
+				break;
+			}
+			int visible = (client_rect.bottom - client_rect.top) / item_height;
+			if (index < 0) {
+				index = 0;
+			}
+			if (count - visible > 0) {
+				if (index > count - visible) {
+					index = count - visible;
 				}
 			} else {
-				if (wide_messages) {
-					result = CallWindowProc(original_proc, window, LB_INSERTSTRING, wparam, (LPARAM)::FUN_007350C0((wchar_t *)lparam));
-				} else {
-					result = CallWindowProc(original_proc, window, LB_INSERTSTRING, wparam, lparam);
+				index = 0;
+			}
+			if (index != data->ListBox.topIndex) {
+				data->ListBox.topIndex = index;
+				InvalidateRect(window, NULL, FALSE);
+			}
+			return(0);
+		}
+
+		case LB_SETSEL: {
+			int index = (int)lparam;
+			if (index < -1) {
+				return(-1);
+			}
+			ArrayList<int> * sel_states = data->ListBox.selStates;
+			if (sel_states == NULL) {
+				sel_states = new ArrayList<int>;
+				data->ListBox.selStates = sel_states;
+			}
+			if (index >= SendMessage(window, LB_GETCOUNT, 0, 0) - 1) {
+				index = SendMessage(window, LB_GETCOUNT, 0, 0) - 1;
+			}
+			int last = MAX(index, SendMessage(window, LB_GETCOUNT, 0, 0) - 1);
+			if (last >= sel_states->length()) {
+				int unselected = 0;
+				sel_states->setSize(last + 1, unselected);
+			}
+			if (index == -1) {
+				for (int i = 0; i < sel_states->length(); i++) {
+					int selected = (int)wparam;
+					sel_states->replace(selected, i);
+				}
+			} else {
+				int selected = (int)wparam;
+				sel_states->replace(selected, index);
+			}
+			HWND owner = GetParent(window);
+			SendMessage(owner, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_SELCHANGE), (LPARAM)window);
+			InvalidateRect(window, NULL, FALSE);
+			return(0);
+		}
+
+		case LB_GETTOPINDEX:
+			return(data->ListBox.topIndex);
+
+		case LB_GETSELCOUNT: {
+			ArrayList<int> * sel_states = data->ListBox.selStates;
+			if (sel_states == NULL) {
+				return(0);
+			}
+			int count = sel_states->length();
+			int selected = 0;
+			int total = 0;
+			for (int i = 0; i < count; i++) {
+				sel_states->get(selected, i);
+				if (selected) {
+					total++;
 				}
 			}
-			if (result == -1 || result == -2) break;
-			int position = result;
-			int length = wide_messages ? wcslen((wchar_t *)lparam) : strlen((char *)lparam);
-			WinNode *node = data->Add_Node(length);
-			if (node != NULL) {
-				node->data = wide_messages;
-				if (wide_messages) {
-					wcscpy(node->text, (wchar_t *)lparam);
-				} else {
-					::FUN_00735060(node->text, (char *)lparam, -1);
+			return(total);
+		}
+
+		case LB_GETSELITEMS: {
+			ArrayList<int> * sel_states = data->ListBox.selStates;
+			int selected = 0;
+			int total = 0;
+			if (sel_states == NULL) {
+				return(0);
+			}
+			int * out = (int *)lparam;
+			int max = (int)wparam;
+			for (int i = 0; i < sel_states->length(); i++) {
+				sel_states->get(selected, i);
+				if (selected) {
+					out[total++] = i;
 				}
-				result = CallWindowProc(original_proc, window, LB_SETITEMDATA, position, (LPARAM)node);
-				if (result != -1 && result != -2) {
-					result = position;
-					if (message != 0x4C8 && position != -1) {
-						ArrayList<int> *row_colors = data->ListBox.rowColors;
-						if (row_colors != NULL && position < row_colors->length()) {
-							int color = -1;
-							row_colors->add(color, position);
-							}
-						ArrayList<int> *sel_states = data->ListBox.selStates;
-						if (sel_states != NULL && position < sel_states->length()) {
-							int selected = 0;
-							sel_states->add(selected, position);
-						}
-					}
-					if (message == 0x4C8 || position < 0) {
-						position = SendMessage(window, LB_GETCOUNT, 0, 0);
-					}
-					ArrayList<ColumnData> *columns = data->ListBox.columns;
-					CellData cell;
-					if (columns != NULL) {
-						ColumnData *column = NULL;
-						for (int col = 0; col < columns->length(); ++col) {
-							columns->getPointer(&column, col);
-							cell.type = (col == 0) ? CellData::PRIMARY : CellData::INVALID;
-							column->cells.add(cell, position);
-						}
-					}
+				if (total >= max) {
 					break;
 				}
-			} else {
-				result = -2;
 			}
-			CallWindowProc(original_proc, window, LB_DELETESTRING, position, 0);
-			if (node != NULL) data->Remove_Node(node);
+			return(total);
+		}
+
+		case LB_GETSEL: {
+			int selected = 0;
+			ArrayList<int> * sel_states = data->ListBox.selStates;
+			if (sel_states == NULL) {
+				return(0);
+			}
+			if ((int)wparam >= sel_states->length()) {
+				return(0);
+			}
+			sel_states->get(selected, (int)wparam);
+			return(selected);
+		}
+
+		case LB_SETCURSEL: {
+			int index = (int)wparam;
+			if ((int)wparam >= -1 && index < SendMessage(window, LB_GETCOUNT, 0, 0)) {
+				if (data->ListBox.curSel != -1) {
+					SendMessage(window, LB_SETSEL, 0, data->ListBox.curSel);
+				}
+				data->ListBox.curSel = index;
+				if (index != -1) {
+					SendMessage(window, LB_SETSEL, TRUE, index);
+				}
+			}
+			HWND owner = GetParent(window);
+			SendMessage(owner, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_SELCHANGE), (LPARAM)window);
+			InvalidateRect(window, NULL, FALSE);
+			return(0);
+		}
+
+		case LB_GETCURSEL:
+			return(data->ListBox.curSel);
+
+		case LB_GETITEMRECT: {
+			index = (int)wparam;
+			if (index < data->ListBox.topIndex) {
+				return(-1);
+			}
+			if (index >= SendMessage(window, LB_GETCOUNT, 0, 0)) {
+				return(-1);
+			}
+			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
+			if (index - data->ListBox.topIndex > (client_rect.bottom - client_rect.top) / item_height) {
+				return(-1);
+			}
+			RECT * out = (RECT *)lparam;
+			int relative = index - data->ListBox.topIndex;
+			out->top = relative * item_height;
+			out->bottom = out->top + item_height;
+			out->left = client_rect.left;
+			out->right = client_rect.right - client_rect.left;
+			return(0);
+		}
+
+		case WM_LBUTTONDBLCLK:
+			PostMessage(parent, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_DBLCLK), (LPARAM)window);
+			return(0);
+
+		case WM_LBUTTONDOWN: {
+			int top = SendMessage(window, LB_GETTOPINDEX, 0, 0);
+			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
+			index = top + (int)HIWORD(lparam) / item_height;
+			if (index >= SendMessage(window, LB_GETCOUNT, 0, 0)) {
+				return(0);
+			}
+			LONG style = GetWindowLong(window, GWL_STYLE);
+			SetFocus(window);
+			LRESULT paint_disabled = SendMessage(window, OD_DISABLEPAINT, 0, TRUE);
+			if (style & LBS_MULTIPLESEL) {
+				int select = (SendMessage(window, LB_GETSEL, index, 0) == 0);
+				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
+				SendMessage(window, LB_SETSEL, select, index);
+			} else if (!(style & LBS_NOSEL)) {
+				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
+				SendMessage(window, LB_SETCURSEL, index, 0);
+			}
+			SendMessage(window, OD_DISABLEPAINT, 0, paint_disabled);
+			InvalidateRect(window, NULL, FALSE);
+			HWND owner = GetParent(window);
+			SendMessage(owner, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_SELCHANGE), (LPARAM)window);
+			return(0);
+		}
+
+		case WM_RBUTTONDOWN:
+			if (GetWindowLong(window, GWL_STYLE) & LBS_MULTIPLESEL) {
+				SendMessage(window, LB_SETSEL, 0, -1);
+				SendMessage(window, LB_SETCURSEL, (WPARAM)-1, 0);
+				HWND owner = GetParent(window);
+				SendMessage(owner, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_SELCHANGE), (LPARAM)window);
+				InvalidateRect(window, NULL, FALSE);
+				return(0);
+			}
+			break;
+
+		case OD_SETCOLOR: {
+			ArrayList<int> * row_colors = data->ListBox.rowColors;
+			if (row_colors == NULL) {
+				row_colors = new ArrayList<int>;
+				data->ListBox.rowColors = row_colors;
+			}
+			index = (int)wparam;
+			if (index >= row_colors->length()) {
+				int blank = -1;
+				row_colors->setSize(index + 1, blank);
+			}
+			int color = (int)lparam;
+			row_colors->replace(color, index);
+			InvalidateRect(window, NULL, FALSE);
 			break;
 		}
 
-
-		case 0x4B5:
-		case 0x4B7:
+		case WM_USER + 181:
+		case WM_USER + 183:
 			wide_messages = FALSE;
-		case 0x4B3:
-		case 0x4B6:
-		case 0x4CF:
+		case WM_USER + 179:
+		case WM_USER + 182:
+		case WM_USER + 207:
 		case LB_GETTEXTLEN: {
-			call_default = 0;
-			if (lparam && message != LB_GETTEXTLEN && message != 0x4CF) {
-				if (wide_messages) *(wchar_t *)lparam = 0;
-				else *(char *)lparam = 0;
+			call_default = false;
+			if (lparam && message != LB_GETTEXTLEN && message != WM_USER + 207) {
+				if (wide_messages) {
+					*(wchar_t *)lparam = 0;
+				} else {
+					*(char *)lparam = 0;
+				}
 			}
-			result = CallWindowProc(original_proc, window, LB_GETITEMDATA, wparam, 0);
-			if (result != -1) {
-				WinNode *node = (WinNode *)result;
-				if (node == NULL) break;
-				if (message == 0x4CF) {
+			result = CallWindowProcA(previous, window, LB_GETITEMDATA, wparam, 0);
+			if (result != LB_ERR && result != 0) {
+				WinNode * node = (WinNode *)result;
+				if (message == WM_USER + 207) {
 					result = node->data;
 				} else {
 					result = wcslen(node->text);
 					if (message != LB_GETTEXTLEN) {
-						if (wide_messages) wcscpy((wchar_t *)lparam, node->text);
-						else WideToCharString((char *)lparam, node->text, -1);
+						if (wide_messages) {
+							wcscpy((wchar_t *)lparam, node->text);
+						} else {
+							WideToCharString((char *)lparam, node->text, -1);
+						}
 					}
 				}
 			}
-			if (result < 0) result = 0;
+			if (result < 0) {
+				result = 0;
+			}
 			break;
 		}
 
-
-		case 0x4E8: {
+		case WM_USER + 232: {
 			int x = LOWORD(lparam);
 			int y = HIWORD(lparam);
-			if (x < 0 || y < 0 || x >= client_rect.right || y >= client_rect.bottom) return -1;
-			int height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
-			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-			index = y / height + data->ListBox.topIndex;
-			if (index < 0 || index > count - 1) return -1;
+			index = -1;
+			if (x >= 0 && y >= 0 && x < client_rect.right && y < client_rect.bottom) {
+				int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
+				int count = SendMessage(window, LB_GETCOUNT, 0, 0);
+				index = y / item_height + data->ListBox.topIndex;
+				if (index < 0 || index > count - 1) return -1;
+			}
 			return index;
 		}
 
-
-		case 0x4EF:
+		case WM_USER + 239:
 			return (LRESULT)data->attachedWindow;
-
-
-		case WM_DELETEITEM:
-			data->Remove_Node((WinNode *)((DELETEITEMSTRUCT *)lparam)->itemData);
-			result = 1;
-			break;
-
 
 		case WM_SIZE: {
 			if ((int)data->attachedWindow > 1) {
+				parent = GetParent(window);
 				RECT parent_display;
-				Get_Display_Rect(GetParent(window), &parent_display);
+				Get_Display_Rect(parent, &parent_display);
 				Rect win_display;
 				Get_Display_Rect(window, (LPRECT)&win_display);
 				MoveWindow(data->attachedWindow, win_display.Width - parent_display.left, win_display.Y - parent_display.top, scrollbar_width, win_display.Height - win_display.Y, TRUE);
@@ -12528,7 +12560,6 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			break;
 		}
 
-
 		case WM_SETFONT: {
 			HDC dc = GetDC(window);
 			TEXTMETRIC tm;
@@ -12539,192 +12570,145 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			return(0);
 		}
 
-
 		case WM_ERASEBKGND:
 			return(0);
 
-
 		case WM_PAINT: {
-			wchar_t string[512];
-			call_default = 0;
-			BitFont *font = data->Font;
+			call_default = false;
+			BitFont * font = data->Font;
 			CopyDimmedBackground(content_rect, window, data->alpha);
 			DrawBeveledBorder(*AlternateSurface, content_rect, 2, -1);
 			int fill_color = ODColorToHiColor(ListSelectionFillColor);
 			RECT update_rect;
-			if (!GetUpdateRect(window, &update_rect, FALSE)) {
-				break;
-			}
-			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-			LONG style = GetWindowLong(window, GWL_STYLE);
-			index = SendMessage(window, LB_GETTOPINDEX, 0, 0);
-			while (index < count) {
-				RECT item_rect;
-				if (SendMessage(window, LB_GETITEMRECT, index, (LPARAM)&item_rect) != -1) {
-					if (client_rect.top + item_rect.bottom > client_rect.bottom) {
-						break;
-					}
-					string[0] = 0;
-					LRESULT item = CallWindowProc(original_proc, window, LB_GETITEMDATA, index, 0);
-					if (item != LB_ERR && item != 0) {
-						Copy_Wide_Text(string, ((WinNode *)item)->text, 512);
-					}
-					ArrayList<ColumnData> *columns = data->ListBox.columns;
-					if (columns != NULL) {
-						if (SendMessage(window, LB_GETSEL, index, 0) > 0) {
-							Rect fill;
-							fill.X = item_rect.left + display_rect.left;
-							fill.Y = item_rect.top + display_rect.top;
-							fill.Width = item_rect.right - item_rect.left;
-							fill.Height = item_rect.bottom - item_rect.top;
-							AlternateSurface->Fill_Rect(fill, fill_color);
+			if (GetUpdateRect(window, &update_rect, FALSE)) {
+				int count = SendMessage(window, LB_GETCOUNT, 0, 0);
+				LONG style = GetWindowLong(window, GWL_STYLE);
+				int index = SendMessage(window, LB_GETTOPINDEX, 0, 0);
+				while (index < count) {
+					RECT item_rect;
+					if (SendMessage(window, LB_GETITEMRECT, index, (LPARAM)&item_rect) != -1) {
+						if (client_rect.top + item_rect.bottom > client_rect.bottom) {
+							break;
 						}
-						ColumnData *column = NULL;
-						HDC dc = GetDC(window);
-						for (int col = 0; col < columns->length(); ++col) {
-							columns->getPointer(&column, col);
-							CellData *cell;
-							if (!column->cells.getPointer(&cell, index)) {
-								continue;
+						wchar_t string[512];
+						Get_Item_Text(window, index, string, 512);
+						ArrayList<ColumnData> * columns = data->ListBox.columns;
+						if (columns != NULL) {
+							if (SendMessage(window, LB_GETSEL, index, 0) > 0) {
+								Rect fill;
+								fill.X = item_rect.left + display_rect.left;
+								fill.Y = item_rect.top + display_rect.top;
+								fill.Width = item_rect.right - item_rect.left;
+								fill.Height = item_rect.bottom - item_rect.top;
+								AlternateSurface->Fill_Rect(fill, fill_color);
 							}
-							if (cell == NULL || cell->type == CellData::INVALID) {
-								continue;
-							}
-							if (cell->type == CellData::TEXT || cell->type == CellData::PRIMARY) {
-								Rect text_rect;
-								text_rect.X = display_rect.left + item_rect.left + column->xPos;
-								text_rect.Y = display_rect.top + item_rect.top;
-								text_rect.Width = item_rect.right - item_rect.left;
-								text_rect.Height = item_rect.bottom - item_rect.top;
-								if (cell->type == CellData::TEXT) {
-									wcscpy(string, cell->string.get());
-								} else if (cell->type == CellData::PRIMARY) {
-									string[0] = 0;
-									LRESULT item = CallWindowProc(original_proc, window, LB_GETITEMDATA, index, 0);
-									if (item != LB_ERR && item != 0) {
-										Copy_Wide_Text(string, ((WinNode *)item)->text, 512);
+							ColumnData * column = NULL;
+							HDC dc = GetDC(window);
+							for (int col = 0; col < columns->length(); ++col) {
+								columns->getPointer(&column, col);
+								CellData * cell;
+								if (!column->cells.getPointer(&cell, index) || cell == NULL || cell->type == CellData::INVALID) {
+									continue;
+								}
+								if (cell->type == CellData::TEXT || cell->type == CellData::PRIMARY) {
+									Rect area((display_rect.left + item_rect.left) + column->xPos, item_rect.top + display_rect.top, item_rect.right - item_rect.left, item_rect.bottom - item_rect.top);
+									if (cell->type == CellData::TEXT) {
+										wcscpy(string, cell->string.get());
+									} else if (cell->type == CellData::PRIMARY) {
+										Get_Item_Text(window, index, string, 0x200);
 									}
+									int color = cell->color;
+									if (color == -1) {
+										color = PrimaryTextColor;
+									}
+									if (style & WS_DISABLED) {
+										color = DisabledTextColor;
+									}
+									if (column->width) {
+										area.Width = column->width;
+									}
+									int limit = area.Width;
+									if (limit == 0) {
+										limit = 0xffff;
+									}
+									int room = display_rect.right - limit - item_rect.left - display_rect.left - column->xPos;
+									if (room < 0) limit += room;
+									SendMessageA(window, OD_RESTOREDC, 0, (LPARAM)dc);
+									Point2D dim;
+									int length = wcslen(string);
+									font->GetTextDimension(string, &dim.X, &dim.Y, 0);
+									while (length && dim.X > limit) {
+										length--;
+										string[length] = 0;
+										wcscat(string, L"...");
+										font->GetTextDimension(string, &dim.X, &dim.Y, 0);
+									}
+									PrintTextFixedLength(color, font, area, string, wcslen(string), 0, 0, 0, 0);
+								} else if (cell->type == CellData::SURFACE) {
+									if (cell->surf) {
+										height = cell->surf->Get_Height();
+										int width = cell->surf->Get_Width();
+										Rect image(column->xPos + item_rect.left + display_rect.left, (item_rect.bottom - item_rect.top - height) / 2 + item_rect.top + display_rect.top, width, height);
+										SurfaceCache.DrawTrans(image, *AlternateSurface, *cell->surf, DSurface::Build_Hicolor_Pixel(0xff, 0, 0xff));
+									}
+								} else if (cell->type == CellData::PING) {
+									Rect bar;
+									bar.X = column->xPos + item_rect.left + display_rect.left;
+									bar.Y = item_rect.top + display_rect.top;
+									bar.Width = 32;
+									bar.Height = 12;
+									int ping = cell->pingtime;
+									int color;
+									if (ping < 0) {
+										color = DSurface::Build_Hicolor_Pixel(0, 0, 0xc0);
+										ping = 1000;
+									} else if (ping < 300) {
+										color = DSurface::Build_Hicolor_Pixel(0, 0xc0, 0);
+									} else if (ping < 500) {
+										color = DSurface::Build_Hicolor_Pixel(0xc0, 0xc0, 0);
+									} else {
+										color = DSurface::Build_Hicolor_Pixel(0xc0, 0, 0);
+									}
+									BlendGradientRect(bar, *AlternateSurface, color, (ping << 16) / 1000);
 								}
-								COLORREF text_color = cell->color;
-								if (text_color == -1) {
-									text_color = PrimaryTextColor;
-								}
-								if (style & WS_DISABLED) {
-									text_color = DisabledTextColor;
-								}
-								if (column->width != 0) {
-									text_rect.Width = column->width;
-								}
-								int max_width = text_rect.Width;
-								if (max_width == 0) max_width = 0xFFFF;
-								int overflow = display_rect.right - max_width - item_rect.left - display_rect.left - column->xPos;
-								if (overflow < 0) {
-									max_width += overflow;
-								}
-								SendMessage(window, OD_RESTOREDC, 0, (LPARAM)dc);
-								int length = wcslen(string);
-								Point2D text_dimensions;
-								font->GetTextDimension(string, &text_dimensions.X, &text_dimensions.Y, 0);
-								while (length && text_dimensions.X > max_width) {
-									string[--length] = 0;
-									wcscat(string, L"...");
-									font->GetTextDimension(string, &text_dimensions.X, &text_dimensions.Y, 0);
-								}
-								PrintTextFixedLength(text_color, font, text_rect, string, wcslen(string), 0, 0, NULL, 0);
-							} else if (cell->type == CellData::SURFACE) {
-								if (cell->surf != NULL) {
-									int height = cell->surf->Get_Height();
-									int width = cell->surf->Get_Width();
-									Rect surface_rect;
-									surface_rect.Width = width;
-									surface_rect.X = display_rect.left + item_rect.left + column->xPos;
-									surface_rect.Height = height;
-									surface_rect.Y = display_rect.top + item_rect.top + (item_rect.bottom - item_rect.top - height) / 2;
-									SurfaceCache.DrawTrans(surface_rect, *AlternateSurface, *cell->surf, DSurface::Build_Hicolor_Pixel(255, 0, 255));
-								}
-							} else if (cell->type == CellData::PING) {
-								int ping = cell->pingtime;
-								Rect ping_rect;
-								ping_rect.X = display_rect.left + item_rect.left + column->xPos;
-								ping_rect.Y = display_rect.top + item_rect.top;
-								ping_rect.Width = 32;
-								ping_rect.Height = 12;
-								unsigned color;
-								if (ping < 0) {
-									color = DSurface::Build_Hicolor_Pixel(0, 0, 192);
-									ping = 1000;
-								} else if (ping < 300) {
-									color = DSurface::Build_Hicolor_Pixel(0, 192, 0);
-								} else if (ping < 500) {
-									color = DSurface::Build_Hicolor_Pixel(192, 192, 0);
-								} else {
-									color = DSurface::Build_Hicolor_Pixel(192, 0, 0);
-								}
-								BlendGradientRect(ping_rect, *AlternateSurface, color, (ping << 16) / 1000);
 							}
+							ReleaseDC(window, dc);
+						} else {
+							ArrayList<int> * row_colors = data->ListBox.rowColors;
+							int text_color;
+							int value;
+							if (row_colors == NULL || !row_colors->get(value, index) || value == -1) {
+								text_color = PrimaryTextColor;
+							} else {
+								text_color = value;
+							}
+							if ((style & WS_DISABLED) != 0) text_color = DisabledTextColor;
+							if (SendMessage(window, LB_GETSEL, index, 0) > 0) {
+								Rect fill;
+								fill.X = item_rect.left + display_rect.left;
+								fill.Y = item_rect.top + display_rect.top;
+								fill.Width = item_rect.right - item_rect.left;
+								fill.Height = item_rect.bottom - item_rect.top;
+								AlternateSurface->Fill_Rect(fill, fill_color);
+							}
+							Rect text_rect;
+							text_rect.X = item_rect.left + display_rect.left + 2;
+							text_rect.Y = display_rect.top + item_rect.top;
+							text_rect.Width = item_rect.right - item_rect.left;
+							text_rect.Height = item_rect.bottom - item_rect.top;
+							PrintTextFixedLength(text_color, font, text_rect, string, wcslen(string), 0, 0, NULL, 0);
 						}
-						ReleaseDC(window, dc);
-					} else {
-						ArrayList<int> *row_colors = data->ListBox.rowColors;
-						int text_color;
-						if (row_colors == NULL || !row_colors->get(text_color, index) || text_color == -1) {
-							text_color = PrimaryTextColor;
-						}
-						if (style & WS_DISABLED) text_color = DisabledTextColor;
-						if (SendMessage(window, LB_GETSEL, index, 0) > 0) {
-							Rect fill;
-							fill.X = item_rect.left + display_rect.left;
-							fill.Y = item_rect.top + display_rect.top;
-							fill.Width = item_rect.right - item_rect.left;
-							fill.Height = item_rect.bottom - item_rect.top;
-							AlternateSurface->Fill_Rect(fill, fill_color);
-						}
-						Rect text_rect;
-						text_rect.X = item_rect.left + display_rect.left + 2;
-						text_rect.Y = display_rect.top + item_rect.top;
-						text_rect.Width = item_rect.right - item_rect.left;
-						text_rect.Height = item_rect.bottom - item_rect.top;
-						PrintTextFixedLength(text_color, font, text_rect, string, wcslen(string), 0, 0, NULL, 0);
 					}
+					++index;
 				}
-				++index;
+				ValidateRect(window, &update_rect);
+				if (data->attachedWindow != NULL) InvalidateRect(data->attachedWindow, NULL, FALSE);
 			}
-			ValidateRect(window, &update_rect);
-			if (data->attachedWindow) InvalidateRect(data->attachedWindow, NULL, FALSE);
 			break;
 		}
 
-		case LB_SELITEMRANGE: {
-			int last = HIWORD(lparam);
-			int first = LOWORD(lparam);
-			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-			if (first < 0 || last < 0 || last < first) {
-				return(-1);
-			}
-			if (last >= count) {
-				last = count - 1;
-			}
-			ArrayList<int> * sel_states = data->ListBox.selStates;
-			if (sel_states == NULL) {
-				sel_states = new ArrayList<int>;
-				data->ListBox.selStates = sel_states;
-			}
-			if (last >= sel_states->length()) {
-				int unselected = 0;
-				sel_states->setSize(last + 1, unselected);
-			}
-			for (int i = first; i <= last; i++) {
-				int selected = (int)wparam;
-				sel_states->replace(selected, i);
-			}
-			parent = GetParent(window);
-			SendMessage(parent, WM_COMMAND, (GetWindowLong(window, GWL_ID) & 0xFFFF) | 0x10000, (LPARAM)window);
-			return(0);
-		}
-
-
 		case WM_VSCROLL: {
-			call_default = 0;
+			call_default = false;
 			LRESULT position = SendMessage(data->attachedWindow, SBM_GETPOS, 0, 0);
 			if (position != SendMessage(window, LB_GETTOPINDEX, 0, 0)) {
 				SendMessage(window, LB_SETTOPINDEX, position, 0);
@@ -12732,15 +12716,14 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			break;
 		}
 
-
 		case LB_DELETESTRING: {
-			ArrayList<int> * row_colors = data->ListBox.rowColors;
-			if (row_colors != NULL && row_colors->length() > (int)wparam) {
-				row_colors->remove((int)wparam);
+			ArrayList<int> * list = data->ListBox.rowColors;
+			if (list != NULL && list->length() > (int)wparam) {
+				list->remove((int)wparam);
 			}
-			ArrayList<int> * sel_states = data->ListBox.selStates;
-			if (sel_states != NULL && sel_states->length() > (int)wparam) {
-				sel_states->remove((int)wparam);
+			list = data->ListBox.selStates;
+			if (list != NULL && list->length() > (int)wparam) {
+				list->remove((int)wparam);
 			}
 			ArrayList<ColumnData> * columns = data->ListBox.columns;
 			if (columns != NULL) {
@@ -12753,16 +12736,15 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			break;
 		}
 
-
 		case WM_NCDESTROY:
 		case LB_RESETCONTENT: {
-			ArrayList<int> * row_colors = data->ListBox.rowColors;
-			if (row_colors != NULL) {
-				delete row_colors;
+			ArrayList<int> * list = data->ListBox.rowColors;
+			if (list != NULL) {
+				delete list;
 			}
-			ArrayList<int> * sel_states = data->ListBox.selStates;
-			if (sel_states != NULL) {
-				delete sel_states;
+			list = data->ListBox.selStates;
+			if (list != NULL) {
+				delete list;
 			}
 			data->ListBox.rowColors = 0;
 			data->ListBox.selStates = 0;
@@ -12784,16 +12766,12 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				}
 				data->ListBox.columns = NULL;
 			} else {
-				parent = GetParent(window);
-				SendMessage(parent, WM_COMMAND, (GetWindowLong(window, GWL_ID) & 0xFFFF) | 0x10000, (LPARAM)window);
+				HWND owner = GetParent(window);
+				SendMessage(owner, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_SELCHANGE), (LPARAM)window);
 			}
 			break;
 		}
-
-
-
 	}
-
 
 	if (needs_scrollbar == 1) {
 		if (data->attachedWindow == NULL) {
@@ -12801,14 +12779,14 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			GetWindowLong(window, GWL_ID);
 			parent = GetParent(window);
 			RECT parent_display;
-			Get_Display_Rect(parent, &parent_display);
 			RECT win_display;
+			Get_Display_Rect(parent, &parent_display);
 			Get_Display_Rect(window, &win_display);
 			int x = win_display.left - parent_display.left;
 			int y = win_display.top - parent_display.top;
 			data->attachedWindow = CreateWindowEx(0, "Scrollbar", NULL, 0x50010001,
-				win_display.left - parent_display.left - scrollbar_width + client_rect.right + 1,
-				client_rect.top + win_display.top - parent_display.top,
+				x - scrollbar_width + client_rect.right + 1,
+				y + client_rect.top,
 				scrollbar_width, win_display.bottom - win_display.top,
 				parent, NULL, ProgramInstance, NULL);
 			data->scrollBarWidth = scrollbar_width;
@@ -12842,24 +12820,25 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		}
 	} else if (needs_scrollbar == 0 && data->attachedWindow != NULL && !data->paintDisabled) {
 		DestroyWindow(data->attachedWindow);
-		HWND scrollbar = data->attachedWindow;
-		ODRemoveFromDict(scrollbar, 0);
+		ODRemoveFromDict(data->attachedWindow, 0);
 		data->attachedWindow = NULL;
 		data->scrollBarWidth = 0;
-		SetWindowPos(window, NULL, 0, 0, client_rect.right + ControlInsetPx - client_rect.left + scrollbar_width + 1, client_rect.bottom + 2 * ControlInsetPx - client_rect.top, SWP_NOMOVE);
+		SetWindowPos(window, NULL, 0, 0, client_rect.right - client_rect.left + ControlInsetPx + scrollbar_width + 1, client_rect.bottom - client_rect.top + 2 * ControlInsetPx, SWP_NOMOVE);
 		parent = GetParent(window);
 		RECT parent_display;
 		Get_Display_Rect(parent, &parent_display);
 		RECT validate_rect;
-		validate_rect.left = display_rect.left - parent_display.left - 1;
-		validate_rect.top = display_rect.top - parent_display.top - 1;
-		validate_rect.right = scrollbar_width + client_rect.right + display_rect.left - parent_display.left;
-		validate_rect.bottom = display_rect.top - parent_display.top + client_rect.bottom + 1;
+		int x = display_rect.left - parent_display.left;
+		int y = display_rect.top - parent_display.top;
+		validate_rect.left = x - 1;
+		validate_rect.top = y - 1;
+		validate_rect.right = x + client_rect.right + scrollbar_width;
+		validate_rect.bottom = y + client_rect.bottom + 1;
 		ValidateRect(parent, &validate_rect);
 	}
 
 	if (call_default) {
-		result = CallWindowProc(original_proc, window, message, wparam, lparam);
+		result = CallWindowProc(previous, window, message, wparam, lparam);
 	}
 
 	if (message == WM_NCDESTROY) {

@@ -101,7 +101,9 @@ out of history.
   adjustment (0x0060B950), the random map's region lookup and water growth, which let
   dk8827's region splitter match, the tactical overlay pass's named steps, and the surface
   ellipse drawer (Draw_Ellipse), the float-then-double strength conversion of both Read_INIs and the planning
-  mode's written-out house count step, ported from
+  mode's written-out house count step, the owner-draw combo drop-down and the
+  list box's dictionary removal and colour helpers (with them the default and track bar
+  handlers match unsteered), ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
   GPL-3.0-or-later), whose names also named 328 functions and 58 globals here and confirmed 8 more, placed six
