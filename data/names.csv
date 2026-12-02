@@ -1752,6 +1752,8 @@ address,name,symbol,evidence
 0x0088A0A8,RECT_NONE,src/alphashp.cpp::_RECT_NONE,Matched initializer _$E2 in src/alphashp.cpp initializes it; 4 references in 1 matched function agree
 0x0088A0C0,CELL_LEPTON_DIAG,src/alphashp.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E16 in src/alphashp.cpp initializes it; 4 references in 4 matched functions agree
 0x0089A130,LEVEL_LEPTON_H,src/alphashp.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E34 in src/alphashp.cpp initializes it; 4 references in 4 matched functions agree
+0x0088A118,AlphaShapeClass::BrightnessTable,?BrightnessTable@AlphaShapeClass@@0PAY0BAA@EA,Calculate_Brightness_Table fills 65536 byte entries at 0x0042171F. Draw_In_Area and Draw_All read the same table with the two pixel values as indices.
+0x0089A134,BrightnessCalculated,src/alphashp.cpp::_BrightnessCalculated,Calculate_Brightness_Table sets the flag at 0x004216C1. Both constructors and Update_All test it before initializing the table.
 0x0089A140,RECT_NONE,src/anim.cpp::_RECT_NONE,Matched initializer _$E2 in src/anim.cpp initializes it; 4 references in 1 matched function agree
 0x0089A158,CELL_LEPTON_DIAG,src/anim.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E106 in src/anim.cpp initializes it; 4 references in 4 matched functions agree
 0x0089A1C8,RECT_NONE,src/animfile.cpp::_RECT_NONE,Matched initializer _$E2 in src/animfile.cpp initializes it; 4 references in 1 matched function agree
