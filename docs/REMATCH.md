@@ -17,7 +17,6 @@ Verdicts:
 | 0x00511850 | HouseTypeClass::Read_INI | src/houstype.cpp | `char & p = Prefix; p = prefix[0];` alias for one store | FORCING, 99.7% (2325/2325) |
 | 0x0073CEC0 | UnitClass::Draw_It | src/unit.cpp | forwarder `Coord_Pixel` (evidence: moderate) | FORCING 93.3% (1417/1417) |
 | 0x00659E30, 0x00659CA0 | FUN_00659E30 (via FUN_00659CA0) | src/radbeam.cpp | FUN_006599C0's body written out instead of called (evidence: base RA2's twin writes Compute_Delta out in Setup_Swing too) | FORCING FUN_00659CA0 32.6% (538/388) with the call: FUN_00659E30 falls under the inline cap |
-| 0x00610CA0 | OwnerDraw::DefaultHandler | src/ownrdraw.cpp | forwarder `Remove_Entry` for the control-message dictionary, a copy of `Dictionary::remove(key)`, 3 calls (evidence: none) | FORCING 65.6% as `ctrlmessages.remove(key)`, TrackBarHandler 99.2% |
 | 0x0063BE60, 0x0063B550 | Draw_Filled_Unit_Waypoints, FUN_0063B550 | src/planmgr.cpp | forwarder `Planned_Waypoint_Frame` (evidence: none) | FORCING 57.2%, 60.6% |
 | 0x00778710, 0x00778A20 | FUN_00778710, FUN_00778A20 | src/wolpersonainformation.cpp | forwarder `WOL_Int` (evidence: none) | FORCING 66.1%, 69.3% |
 | 0x005B4EE0 | ModemGuest::InitDialog | src/modemgst.cpp | forwarder `Send_Control_Message` (evidence: none) | FORCING 63.6% (2038/2058) |
@@ -59,4 +58,4 @@ Verdicts:
 | 0x0060A5B0 | OwnerDraw::ResetControlDrawModeAndTimerProc | include/dict.h | `Dictionary::getPointer` without its named `offset` (`node=table[keyHash(key)];`; every Westwood copy names it) plus three compiled-out `assert(valptr);` that keep the inline cost of the named form | FORCING 72.3% (1184/1184) with Westwood's getPointer |
 | 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 
-FORCING 43, SIDE-EFFECT 1.
+FORCING 42, SIDE-EFFECT 1.

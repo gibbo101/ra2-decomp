@@ -5562,12 +5562,6 @@ char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 }
 bool __fastcall Is_Web_Browser_Visible(void);
 
-static inline void Remove_Entry(Dictionary<OwnerDraw::CtrlMsgData, bool> & dict, OwnerDraw::CtrlMsgData & key)
-{
-	bool value;
-	dict.remove(key, value);
-}
-
 void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
 
 // FUNCTION: GAMEMD 0x00610CA0
@@ -5668,7 +5662,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 		}
 	}
 
-	Remove_Entry(ctrlmessages, key);
+	ctrlmessages.remove(key);
 	bool processing = true;
 	ctrlmessages.add(key, processing);
 
@@ -5682,7 +5676,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 		is_paint = true;
 		if (!GameInFocus) {
 			ValidateRect(window, NULL);
-			Remove_Entry(ctrlmessages, key);
+			ctrlmessages.remove(key);
 			return(0);
 		}
 	}
@@ -6080,16 +6074,11 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 	}
 
 	if (message == WM_NCDESTROY) {
-		WinData *destroydata = Find_Data(window);
-		if (destroydata && destroydata->cachedSurface) {
-			delete destroydata->cachedSurface;
-			destroydata->cachedSurface = NULL;
-			OwnerDraw::CachedSurfaceCount--;
-		}
+		On_WM_NCDESTROY(window);
 		ODRemoveFromDict(window, 0);
 	}
 
-	Remove_Entry(ctrlmessages, key);
+	ctrlmessages.remove(key);
 
 	if (data && is_paint) {
 		if (GetWindowLong(window, DWL_DLGPROC)) {
