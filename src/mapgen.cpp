@@ -42,6 +42,7 @@
 #include "smudtype.h"
 #include "stringtable.h"
 #include "mapgen.h"
+#include "mapprogress.h"
 #include "tactical.h"
 #include "tagtype.h"
 #include "terrain.h"
@@ -3602,15 +3603,6 @@ static inline void Show_Progress_Control(HWND dialog, int show)
 	if (control) ShowWindow(control, show);
 }
 
-static inline void Initialize_Map_Progress(HWND dialog)
-{
-	Progress.Initialize(100.0, 1, dialog);
-	Progress.Set_Graphic_Data("PROGBAR2.SHP", NULL, 0);
-	Progress.Set_Layout(Point2D(-1, -1), NULL, false, true);
-	Progress.Display_Progress();
-	Show_Progress_Control(dialog, SW_SHOW);
-}
-
 // FUNCTION: GAMEMD 0x00598960
 void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 {
@@ -3624,7 +3616,8 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 
 	bool showProgress = !Scen->IsReadingScenario;
 	if (showProgress) {
-		Initialize_Map_Progress(dialog);
+		Display_Map_Progress(MAP_PROGRESS_GENERATE, dialog);
+		Show_Progress_Control(dialog, SW_SHOW);
 	}
 	if (RMGCallback) RMGCallback();
 	DebugString("RMG: Init random map\n");

@@ -20,7 +20,7 @@
 #include "stimer.h"
 #include "wolapi\wolapi.h"
 #undef LoadString
-#include "stringtable.h"
+#include "mapprogress.h"
 
 
 // SYNTHETIC: GAMEMD 0x00693940 SYMBOL
@@ -72,7 +72,6 @@ int Send_Timeout_For_Type(int type)
 
 void __cdecl FUN_004068E0(char const * format, ...);
 User * Get_Channel_Host(void);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametype, bool show_progress);
@@ -245,11 +244,7 @@ bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametyp
 	char * file_buffer = new char[file_length];
 
 	if (show_progress) {
-		Progress.Initialize(100, 1, NULL);
-		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
-		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x163), false, true);
-		Darken_Surface(NULL, true);
-		Progress.Display_Progress();
+		Display_Map_Progress(MAP_PROGRESS_TRANSFER, NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x163);
 		Progress.Set_Progress_Percent(0, 0);
 	}
 
@@ -475,11 +470,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 	block_number = 0;
 
 	if (show_progress) {
-		Progress.Initialize(100, 1, NULL);
-		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
-		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x292), false, true);
-		Darken_Surface(NULL, true);
-		Progress.Display_Progress();
+		Display_Map_Progress(MAP_PROGRESS_TRANSFER, NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x292);
 		Progress.Set_Progress_Percent(0, 0);
 	}
 
