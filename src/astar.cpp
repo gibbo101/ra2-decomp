@@ -1029,7 +1029,7 @@ void AStarClass::Optimize_Moves(PathStruct * path, FootClass * foot)
 		}
 
 		Cell new_offset = Cell(path_offset + AdjacentCell[(int)move & 7]);
-		Cell new_candidate_offset = AdjacentCell[(int)move & 7] + candidate_offset;
+		Cell new_candidate_offset = Adjacent_Cell(candidate_offset, move);
 		if (abs(new_candidate_offset.X) >= max_dev_x && abs(new_candidate_offset.Y) >= max_dev_y) {
 
 			candidate_offset = new_candidate_offset;
@@ -1220,7 +1220,7 @@ bool AStarClass::Plot_Straight_Line(FacingType * moves, int move_count, Cell con
 
 			while (count2 > 0 && !blocked) {
 
-				current = Cell(current + AdjacentCell[(int)second_dir & 7]);
+				current = Adjacent_Cell(current, second_dir);
 				CellClass * cellptr = &Map[current];
 
 				if (avoid_threats && Map.GetThreatPosed(current, house) * avoidance >= 0.01) {
