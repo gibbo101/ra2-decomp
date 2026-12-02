@@ -37,13 +37,15 @@ class BytematchReportTests(unittest.TestCase):
     def test_reconstruction_counts_as_matched_code_but_not_as_a_matched_function(self):
         game, _ = gamecode.split_functions()
         rebuilt = gamecode.reconstructed()
-        spare = min(game.keys() - gamecode.matched() - rebuilt)
-        with patch.object(gamecode, "reconstructed", return_value=rebuilt | {spare}):
+        matched = gamecode.matched()
+        spare = min(matched & game.keys())
+        with patch.object(gamecode, "matched", return_value=matched - {spare}), \
+                patch.object(gamecode, "reconstructed", return_value=rebuilt | {spare}):
             report = bytematch_report.build()
         before = next(c for c in self.report["categories"] if c["id"] == "game")["measures"]
         after = next(c for c in report["categories"] if c["id"] == "game")["measures"]
-        self.assertEqual(after["matched_functions"], before["matched_functions"])
-        self.assertEqual(after["matched_code"], before["matched_code"] + game[spare])
+        self.assertEqual(after["matched_functions"], before["matched_functions"] - 1)
+        self.assertEqual(after["matched_code"], before["matched_code"])
         scored = [f for u in report["units"] for f in u["functions"] if f["metadata"]["virtual_address"] == spare]
         self.assertEqual([f["fuzzy_match_percent"] for f in scored], [100])
 

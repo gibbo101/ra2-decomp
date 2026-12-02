@@ -62,8 +62,6 @@ float _Parse_Percentage(const char * string)
 
 namespace LocomotionClass { namespace CLSIDs { extern const CLSID Teleport; } }
 
-inline void Make_ID(WarheadTypeClass * w) { w->AbstractClass::Create_ID(); }
-
 // FUNCTION: GAMEMD 0x0075CEC0
 WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	BASECLASS(ininame),
@@ -126,17 +124,15 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	MaxDebris(0),
 	MinDebris(0)
 {
-	Make_ID(this);
+	Create_ID();
 
-	TypeList<VoxelAnimTypeClass const *> * debris = &DebrisTypes;
-	TypeList<int> * maximums = &DebrisMaximums;
-	debris->Clear();
-	maximums->Clear();
+	DebrisTypes.Clear();
+	DebrisMaximums.Clear();
 
 	Warheads.Add(this);
 	AbstractTypePtrTracker.Add(this);
 
-	for (int armor = ARMOR_FIRST; armor < ARMOR_COUNT; armor++) {
+	for (ArmorType armor = ARMOR_FIRST; armor < ARMOR_COUNT; armor++) {
 		Modifier[armor] = 1;
 	}
 }

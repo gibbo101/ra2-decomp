@@ -26,12 +26,7 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 extern "C" wchar_t * __cdecl wcsstr(wchar_t const *, wchar_t const *);
 void __fastcall FUN_00778F30(Wstring * from, WideWstring * to);
-
-static inline void Read_Profile_Update_Time(INIClass & ini, Wstring const & section, Wstring & text, WideWstring & timeText)
-{
-	ini.Get_String(section, "UpdateTime", text, text);
-	FUN_00778F30(&text, &timeText);
-}
+char __fastcall FUN_00779650(Wstring const * from, WideWstring * to);
 
 // SYNTHETIC: GAMEMD 0x007784F0 SYMBOL
 // _$E7
@@ -86,15 +81,16 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778710(void)
 		INIClass ini;
 		ini.Load(file, false);
 		file.Close();
-		if (ini.GetSection(DAT_00B73590.text())) {
+		if (ini.Find_Section(DAT_00B73590.text())) {
 			ini.Get_String(DAT_00B73590, "Server", server, server);
 			locale = ini.Get_Int(DAT_00B73590, "Locale", 0);
 			country = ini.Get_Int(DAT_00B73590, "Country", -2);
 			color = ini.Get_Int(DAT_00B73590, "Color", -2);
-			Read_Profile_Update_Time(ini, DAT_00B73590, text, timeText);
+			ini.Get_String(DAT_00B73590, "UpdateTime", text, text);
+			FUN_00778F30(&text, &timeText);
 			text.clear();
 			ini.Get_String(DAT_00B73590, "UpdateDate", text, text);
-			dateText.set(Narrow_To_Wide(text.text()));
+			FUN_00779650(&text, &dateText);
 		}
 	}
 	PlayerProfile * profile = new PlayerProfile(server, locale, 0, 0, country, color, -1, -1, -1, -1, -1, 1, dateText, timeText);
@@ -118,7 +114,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name)
 	file.Close();
 	Wstring section(name);
 	section.toLower();
-	if (!ini.GetSection(section.text())) {
+	if (!ini.Find_Section(section.text())) {
 		return FUN_00778710();
 	}
 	Wstring server;
@@ -135,11 +131,12 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name)
 	bool matchByRes = ini.Get_Bool(section.get(), "MatchByRes", true);
 	Wstring text;
 	WideWstring timeText;
-	Read_Profile_Update_Time(ini, section, text, timeText);
+	ini.Get_String(section, "UpdateTime", text, text);
+	FUN_00778F30(&text, &timeText);
 	text.clear();
 	WideWstring dateText;
 	ini.Get_String(section, "UpdateDate", text, text);
-	dateText.set(Narrow_To_Wide(text.text()));
+	FUN_00779650(&text, &dateText);
 	PlayerProfile * profile = new PlayerProfile(server, locale, localeVerified, localeVerified ? 1 : 3, country, color, rank, points, wins, losses, disconnects, matchByRes, dateText, timeText);
 	return rc_ptr<PlayerProfile>(profile);
 }

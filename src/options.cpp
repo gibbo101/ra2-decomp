@@ -679,14 +679,14 @@ bool OptionsClass::Hotkey_Dialog(void)
 		SetWindowLong(handle, DWL_USER, (LONG)&res);
 		OwnerDraw::Display_Dialog(handle);
 		while (res < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				res = 2;
 			}
 			if (!GameActive) {
 				Title_Screen_Restore();
 			}
 		}
-		OwnerDraw::End_Dialog(handle);
+		UI::EndDialog(handle);
 	}
 	return(true);
 }

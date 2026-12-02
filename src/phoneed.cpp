@@ -98,13 +98,13 @@ bool PhoneEdit::Dialog(void)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
@@ -121,7 +121,7 @@ BOOL CALLBACK Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 {
 	HWND handle;
 
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		PhoneEdit * _this = (PhoneEdit *)GetWindowLong(window, DWL_USER);
@@ -463,13 +463,13 @@ bool PhoneEntryEdit::Dialog(PhoneEntryClass *phone)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 	}
 
 	const int result = RC;
@@ -483,7 +483,7 @@ BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 
 	int rc;
 
-	rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		PhoneEntryEdit * _this = (PhoneEntryEdit *)GetWindowLong(window, DWL_USER);

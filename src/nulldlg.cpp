@@ -100,7 +100,7 @@ GameType Select_Serial_Dialog(void)
 
 		while (retval == -1) {
 			while (rc < 0) {
-				if (OwnerDraw::Dialog_Message_Handler() == true) {
+				if (UI::Updated() == true) {
 					break;
 				}
 				Title_Screen_Restore();
@@ -242,7 +242,7 @@ GameType Select_Serial_Dialog(void)
 			rc = -1;
 		}
 
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 		return(retval);
 	}
 
@@ -253,7 +253,7 @@ GameType Select_Serial_Dialog(void)
 BOOL CALLBACK Select_Serial_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int *retval;
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc == 0) {
 		switch (message) {
 			case WM_COMMAND:
@@ -432,7 +432,7 @@ static int Test_Null_Modem(void)
 
 				while (true) {
 
-					if (OwnerDraw::Dialog_Message_Handler() == 1 || ModemDialogIsOpen) {
+					if (UI::Updated() == 1 || ModemDialogIsOpen) {
 						retval = 0;
 						break;
 					}
@@ -482,7 +482,7 @@ static int Test_Null_Modem(void)
 					}
 				}
 
-				OwnerDraw::End_Dialog(dialog);
+				UI::EndDialog(dialog);
 			}
 		}
 	}
@@ -599,7 +599,7 @@ bool Reconnect_Null_Modem(void)
 
 		starttime = lastmsgtime = TickCount;
 		while (process == true) {
-			if (OwnerDraw::Dialog_Message_Handler() == true || ModemDialogIsOpen != false) {
+			if (UI::Updated() == true || ModemDialogIsOpen != false) {
 				retval = false;
 				break;
 			}
@@ -644,7 +644,7 @@ bool Reconnect_Null_Modem(void)
 			}
 		}
 
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 
 	return(retval);
