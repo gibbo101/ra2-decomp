@@ -114,7 +114,7 @@ bool ModemGuest::Dialog(void)
 		AICheatCheck = RulesClass::Get_AI_Unique_ID();
 
 		while (RC < 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				break;
 			}
 			Send(false);
@@ -124,7 +124,7 @@ bool ModemGuest::Dialog(void)
 			Title_Screen_Restore();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
 		}
@@ -144,7 +144,7 @@ bool ModemGuest::Dialog(void)
 // FUNCTION: GAMEMD 0x005B4B10
 BOOL CALLBACK Modem_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		ModemGuest * _this = (ModemGuest *)GetWindowLong(window, DWL_USER);
@@ -1011,7 +1011,7 @@ void ModemGuest::SignOff(void)
 	}
 	Shutdown_Modem();
 	if (dialog) {
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 }
 
@@ -1064,7 +1064,7 @@ bool ModemGuest::StartGame(bool load_game)
 		NullModem.Service();
 	}
 	if (msgbox) {
-		OwnerDraw::End_Dialog(msgbox);
+		UI::EndDialog(msgbox);
 	}
 
 	NullModem.Init_Send_Queue();

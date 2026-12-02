@@ -742,7 +742,7 @@ bool LoadOptionsClass::Load_File(const char * file_name)
 		Hide_Mouse();
 	}
 	if (dialog != 0) {
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 	return(loaded);
 }
@@ -758,7 +758,7 @@ bool LoadOptionsClass::Save_File(const char * file_name, const wchar_t * descr)
 	bool saved = Save_Game(file_name, descr);
 	Show_Mouse();
 	if (dialog != 0) {
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 	return(saved);
 }

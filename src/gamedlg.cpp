@@ -104,7 +104,7 @@ void GameControlsClass::Dialog(void)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (res == -1) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				res = 2;
 			}
 			if (!GameActive) {
@@ -116,7 +116,7 @@ void GameControlsClass::Dialog(void)
 			Options.Save_Settings();
 		}
 
-		OwnerDraw::End_Dialog(_Dialog);
+		UI::EndDialog(_Dialog);
 	}
 
 	DebugString("GameControls: GameSpeed = %d, ScrollRate = %d, Detail = %d\n", Options.GameSpeed, Options.ScrollRate, Options.DetailLevel);
@@ -186,7 +186,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 	HWND handle;
 	HWND Tmp;
 
-	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}

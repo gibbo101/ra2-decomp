@@ -81,11 +81,11 @@ void Game_Options_Dialog(void)
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
 		while (rc == 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				rc = IDOK;
 			}
 		}
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 
 	if (rc == 1004) {
@@ -228,7 +228,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 // FUNCTION: GAMEMD 0x004F11B0
 BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
 
 	HWND handle;
 
@@ -323,11 +323,11 @@ int Abort_Dialog(void)
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
 		while (rc == 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == true) {
+			if (UI::Updated() == true) {
 				rc = IDOK;
 			}
 		}
-		OwnerDraw::End_Dialog(dialog);
+		UI::EndDialog(dialog);
 	}
 	return rc;
 }
@@ -342,7 +342,7 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 	HWND leave;
 	HWND restart;
 
-	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
+	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
