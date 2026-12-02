@@ -22,7 +22,6 @@ Verdicts:
 | 0x005236A0 | InfantryTypeClass::InfantryTypeClass | src/infatype.cpp | single-use helper `Init_Controls` (evidence: none) | FORCING 72.0% (769/729) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Reset_Cell_Data` (evidence: none) | FORCING 81.7% (763/725) |
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Delete_Regions` (evidence: none) | FORCING 81.7% (763/725) |
-| 0x00596300 | Map_Seed_Dialog_Proc | src/mapgen.cpp | single-use helper `Clear_Start_Bounds` (evidence: none) | FORCING 99.6% (2404/2404) |
 | 0x00598960 | MapGeneratorClass::Generate_Random_Map | src/mapgen.cpp | single-use helper `Initialize_Map_Progress` (evidence: none) | FORCING 94.2% (3042/3018) |
 | 0x005A45E0 | MapGeneratorClass::Place_Forest | src/mapgen.cpp | single-use helper `Delete_Forest_Search` (evidence: moderate, RobinDigitalPro's and meastes' trees keep it in Place_Forest) | FORCING 98.8% (1276/1267) |
 | 0x005EC3A0 | FUN_005EC3A0 | src/netshare.cpp | single-use helper `Format_Slot` (evidence: none) | FORCING 94.1% (1246/1247) |
@@ -50,4 +49,4 @@ Verdicts:
 | 0x00789B60 | FUN_00789B60 (WOL create-game dialog) | src/wonline.cpp | one `bool test` reused in seven split comparisons (`test = cond; if (test)`): `ScreenWidth >= 1024`, `== IDCANCEL`, `g_MaxPlayers < 2`, `result == 0x800401F8`, `result != 0`, `index < 0`, `window != NULL` (evidence: none) | FORCING 99.8% (2312/2312) without any one of the seven |
 | 0x00618D40 | OwnerDraw::ListBoxHandler | src/ownrdraw.cpp | WM_PAINT's row index declared with a dead initialiser between the count and style reads (`int index = 0;`, then assigned from LB_GETTOPINDEX after the style read); it only puts the index ahead of the style in symbol order (evidence: none; the plain declaration matches at none of 64 declaration weights) | FORCING 81.4% (14670/14666) with `int index = SendMessage(...)` after the style read |
 
-FORCING 34, SIDE-EFFECT 1.
+FORCING 33, SIDE-EFFECT 1.
