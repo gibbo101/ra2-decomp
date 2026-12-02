@@ -48,7 +48,6 @@ Verdicts:
 | 0x00732280 | FUN_00732280 | src/uicmnds.cpp | single-use helper `Has_Unselected_Combatants` (evidence: none) | FORCING 44.8% (784/766) |
 | 0x00646480 | Axis_To_Quat (+ Trackball) | src/quat.cpp | single-use helper `Quat_Normalize` (evidence: moderate (site)) | FORCING 36.4% (252/266) |
 | 0x00434CD0 | BitText::DrawText | src/bittext.cpp | single-use helper `Char_Bitmap` (evidence: none) | FORCING 77.8% (1692/1644) |
-| 0x004361D0 | BuildingLightClass::AI | src/blight.cpp | single-use helper `Light_Follow_Distance` (evidence: moderate (site)) | FORCING 66.6% (1801/1827) |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Upper_Case` (evidence: none) | FORCING 79.1% (5201/5010) |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Coop_Brief_Rect` (evidence: moderate) | FORCING 57.2% (5153/5010), with Brief_Rect |
 | 0x00552D60 | LoadProgressManager::Draw | src/ldprgmgr.cpp | single-use helper `Background_Name` (evidence: none) | SIDE-EFFECT (0x005541C0 not emitted) |
