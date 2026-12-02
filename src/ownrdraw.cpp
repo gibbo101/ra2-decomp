@@ -11073,6 +11073,39 @@ inline int Get_Item_Text(HWND window, int index, wchar_t * buffer, int size)
 	return(0);
 }
 
+static inline void Stop_Static_Movie(OwnerDraw::WinData *data, HWND window)
+{
+	if (data->StaticMovieHandle != NULL) {
+		delete data->StaticMovieHandle;
+		data->StaticMovieHandle = NULL;
+	}
+	KillTimer(window, 101);
+	if (data->StaticMovieAuxHandle != NULL) {
+		delete data->StaticMovieAuxHandle;
+		data->StaticMovieAuxHandle = NULL;
+	}
+}
+
+static inline void Play_Static_Movie(OwnerDraw::WinData *data, HWND window, char const *movieName)
+{
+	Stop_Static_Movie(data, window);
+	RECT drect;
+	Get_Display_Rect(window, &drect);
+	data->StaticMovieHandle = OwnerDraw_InitMovieHandle(movieName, AlternateSurface, NULL);
+	if (data->StaticMovieHandle != NULL) {
+		data->StaticMovieHandle->SetPosition(drect.left, drect.top);
+		MovieHandle *movie = data->StaticMovieHandle;
+		MoveWindow(window, drect.left, drect.top, movie->Width, movie->Height, FALSE);
+		SetTimer(window, 101, 34, NULL);
+	} else {
+		KillTimer(window, 101);
+		if (data->StaticMovieAuxHandle != NULL) {
+			delete data->StaticMovieAuxHandle;
+			data->StaticMovieAuxHandle = NULL;
+		}
+	}
+}
+
 // FUNCTION: GAMEMD 0x0060D540
 LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -11465,39 +11498,6 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		ValidateRect(parent, &validate);
 	}
 	return DefWindowProcA(window, message, wparam, lparam);
-}
-
-static inline void Stop_Static_Movie(OwnerDraw::WinData *data, HWND window)
-{
-	if (data->StaticMovieHandle != NULL) {
-		delete data->StaticMovieHandle;
-		data->StaticMovieHandle = NULL;
-	}
-	KillTimer(window, 101);
-	if (data->StaticMovieAuxHandle != NULL) {
-		delete data->StaticMovieAuxHandle;
-		data->StaticMovieAuxHandle = NULL;
-	}
-}
-
-static inline void Play_Static_Movie(OwnerDraw::WinData *data, HWND window, char const *movieName)
-{
-	Stop_Static_Movie(data, window);
-	RECT drect;
-	Get_Display_Rect(window, &drect);
-	data->StaticMovieHandle = OwnerDraw_InitMovieHandle(movieName, AlternateSurface, NULL);
-	if (data->StaticMovieHandle != NULL) {
-		data->StaticMovieHandle->SetPosition(drect.left, drect.top);
-		MovieHandle *movie = data->StaticMovieHandle;
-		MoveWindow(window, drect.left, drect.top, movie->Width, movie->Height, FALSE);
-		SetTimer(window, 101, 34, NULL);
-	} else {
-		KillTimer(window, 101);
-		if (data->StaticMovieAuxHandle != NULL) {
-			delete data->StaticMovieAuxHandle;
-			data->StaticMovieAuxHandle = NULL;
-		}
-	}
 }
 
 namespace OwnerDraw {
@@ -11935,6 +11935,7 @@ char * __fastcall FUN_007350C0(wchar_t const *source);
 // ?shrinkVector@?$ArrayList@UCellData@OwnerDraw@@@@AAEDXZ
 
 
+// FUNCTION: GAMEMD 0x00618D40
 LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	BOOL wide_messages = TRUE;
@@ -11989,6 +11990,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 
 	int index;
 	int height;
+	ColumnData * column;
 	wchar_t converted[0x1400];
 	switch (message) {
 		case OD_GETCELLTIP: {
@@ -11997,7 +11999,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			ArrayList<ColumnData> * columns = data->ListBox.columns;
 			if (columns == NULL) return 0;
 			int x = LOWORD(wparam);
-			ColumnData * column = NULL;
+			column = NULL;
 			int best_x = 0;
 			int best = -1;
 			int row = HIWORD(wparam) / item_height + data->ListBox.topIndex;
@@ -12170,7 +12172,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				columns = new ArrayList<ColumnData>;
 				data->ListBox.columns = columns;
 			}
-			ColumnData * column = NULL;
+			column = NULL;
 			int col = 0;
 			while (col < columns->length()) {
 				columns->getPointer(&column, col);
@@ -12196,7 +12198,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			if (columns == NULL) {
 				return -1;
 			}
-			ColumnData * column = NULL;
+			column = NULL;
 			for (int col = 0; col < columns->length(); col++) {
 				columns->getPointer(&column, col);
 				if (column->xPos == lparam) {
@@ -12214,7 +12216,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			}
 			int column_id = LOWORD(wparam);
 			int row = HIWORD(wparam);
-			ColumnData * column = NULL;
+			column = NULL;
 			int found = -1;
 			for (int col = 0; col < columns->length(); col++) {
 				columns->getPointer(&column, col);
@@ -12401,7 +12403,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			return(data->ListBox.curSel);
 
 		case LB_GETITEMRECT: {
-			index = (int)wparam;
+			int index = (int)wparam;
 			if (index < data->ListBox.topIndex) {
 				return(-1);
 			}
@@ -12428,7 +12430,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		case WM_LBUTTONDOWN: {
 			int top = SendMessage(window, LB_GETTOPINDEX, 0, 0);
 			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
-			index = top + (int)HIWORD(lparam) / item_height;
+			int index = top + (int)HIWORD(lparam) / item_height;
 			if (index >= SendMessage(window, LB_GETCOUNT, 0, 0)) {
 				return(0);
 			}
@@ -12467,7 +12469,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				row_colors = new ArrayList<int>;
 				data->ListBox.rowColors = row_colors;
 			}
-			index = (int)wparam;
+			int index = (int)wparam;
 			if (index >= row_colors->length()) {
 				int blank = -1;
 				row_colors->setSize(index + 1, blank);
@@ -12571,8 +12573,9 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			RECT update_rect;
 			if (GetUpdateRect(window, &update_rect, FALSE)) {
 				int count = SendMessage(window, LB_GETCOUNT, 0, 0);
+				int index = 0;
 				LONG style = GetWindowLong(window, GWL_STYLE);
-				int index = SendMessage(window, LB_GETTOPINDEX, 0, 0);
+				index = SendMessage(window, LB_GETTOPINDEX, 0, 0);
 				while (index < count) {
 					RECT item_rect;
 					if (SendMessage(window, LB_GETITEMRECT, index, (LPARAM)&item_rect) != -1) {
@@ -12728,13 +12731,9 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		case WM_NCDESTROY:
 		case LB_RESETCONTENT: {
 			ArrayList<int> * list = data->ListBox.rowColors;
-			if (list != NULL) {
-				delete list;
-			}
+			delete list;
 			list = data->ListBox.selStates;
-			if (list != NULL) {
-				delete list;
-			}
+			delete list;
 			data->ListBox.rowColors = 0;
 			data->ListBox.selStates = 0;
 			data->ListBox.topIndex = 0;
@@ -12750,9 +12749,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			}
 
 			if (message == WM_NCDESTROY) {
-				if (columns != NULL) {
-					delete columns;
-				}
+				delete columns;
 				data->ListBox.columns = NULL;
 			} else {
 				HWND owner = GetParent(window);
@@ -12832,13 +12829,9 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 
 	if (message == WM_NCDESTROY) {
 		ArrayList<int> * row_colors = data->ListBox.rowColors;
-		if (row_colors != NULL) {
-			delete row_colors;
-		}
+		delete row_colors;
 		ArrayList<int> * sel_states = data->ListBox.selStates;
-		if (sel_states != NULL) {
-			delete sel_states;
-		}
+		delete sel_states;
 	}
 
 	return(result);
