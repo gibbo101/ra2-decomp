@@ -425,17 +425,19 @@ MapRegionClass::~MapRegionClass(void)
 	MapRegions.Delete(this);
 }
 
+static inline void Delete_Regions(void)
+{
+	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
+		delete MapRegionClass::MapRegions[i];
+	}
+}
+
 // FUNCTION: GAMEMD 0x0058C100
 void MapRegionClass::Delete_All_Regions(void)
 {
 	MapRegionClass::TotalCount = 0;
 
-	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
-		MapRegionClass * region = MapRegionClass::MapRegions[i];
-		if (region != NULL) {
-			delete region;
-		}
-	}
+	Delete_Regions();
 }
 
 // FUNCTION: GAMEMD 0x0058C1C0
@@ -2486,13 +2488,6 @@ static inline void Reset_Cell_Data(void)
 	}
 }
 
-static inline void Delete_Regions(void)
-{
-	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
-		delete MapRegionClass::MapRegions[i];
-	}
-}
-
 // FUNCTION: GAMEMD 0x005958E0
 MapGeneratorClass::~MapGeneratorClass(void)
 {
@@ -4198,13 +4193,7 @@ void MapGeneratorClass::Seed_Land(void)
 
 	Map.Build_All_Shores(0, 0);
 
-	if (RMGCellData != NULL) {
-		int grid_size = MapCellStride * MapCellStride;
-		for (int i = 0; i < grid_size; i++) {
-			MapRegionClass::Get_Cell_Data(i).RegionID = -1;
-			MapRegionClass::Get_Cell_Data(i).SpreadID = -1;
-		}
-	}
+	Reset_Cell_Data();
 
 	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
 		MapRegionClass * region = MapRegionClass::MapRegions[i];
