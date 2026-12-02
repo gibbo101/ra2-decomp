@@ -210,6 +210,14 @@ int FUN_0058B810(void)
 Point2D FUN_0058BB00(int index);
 void FUN_0058BB30(void);
 
+static inline void Set_Start_Bounds(int x, int y, int width, int height)
+{
+	DAT_00ABDFD4 = x;
+	DAT_00ABDFD0 = y;
+	DAT_00ABEC90 = width;
+	DAT_00ABECD0 = height;
+}
+
 // FUNCTION: GAMEMD 0x0058B820
 void FUN_0058B820(void)
 {
@@ -249,10 +257,7 @@ void FUN_0058B820(void)
 			if (py > maxy) maxy = py;
 		}
 	}
-	DAT_00ABDFD0 = miny;
-	DAT_00ABDFD4 = minx;
-	DAT_00ABEC90 = maxx - minx;
-	DAT_00ABECD0 = maxy - miny;
+	Set_Start_Bounds(minx, miny, maxx - minx, maxy - miny);
 
 	FUN_0058BB30();
 }
@@ -2716,14 +2721,6 @@ namespace UI {
 char FUN_006067A0(HWND dialog);
 extern bool DAT_0082B030;
 
-static inline void Clear_Start_Bounds(void)
-{
-	DAT_00ABDFD4 = 0;
-	DAT_00ABDFD0 = 0;
-	DAT_00ABEC90 = 0;
-	DAT_00ABECD0 = 0;
-}
-
 // FUNCTION: GAMEMD 0x00596300
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -2782,7 +2779,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						DAT_00ABE304[i] = CELL_NONE;
 						DAT_00ABE328[i] = Point2D(0, 0);
 					}
-					Clear_Start_Bounds();
+					Set_Start_Bounds(0, 0, 0, 0);
 					if (Scen != NULL) {
 						Scen->NumberStartingPoints = DAT_00ABED0C;
 						for (i = 0; i < Scen->NumberStartingPoints; i++) {
