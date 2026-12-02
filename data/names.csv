@@ -370,6 +370,10 @@ address,name,symbol,evidence
 0x008758E4,wCODECStepTab,,olsosdec.asm step table follows its index table at offset 0x20
 0x008759A4,DeformPointWidth,_DeformPointWidth,0x006B24A0 and Asm_Ripple_Deform_Points use this grid stride
 0x00B0B6EC,DeformPoints,_DeformPoints,0x006B24A0 and Asm_Ripple_Deform_Points index this deform point grid
+0x0083FF18,_ramp_corners,?_ramp_corners@@3PAPAHA,All 21 pointers lead to the four corner heights for the corresponding TibSun ramp type at the YR tile height. Init_Deform_Grid indexes the pointer table at 0x006B2902.
+0x008759A0,DeformPointHeight,_DeformPointHeight,Init_Deform_Grid stores MapRect.Height plus one at 0x006B2784. Init_Deform_Grid_RMG also uses it as the row limit.
+0x008759A8,DeformPointXAdd,_DeformPointXAdd,Init_Deform_Grid saves MapRect.X at 0x006B27FE and reads it at 0x006B2877 to form the X coordinate of the map cell.
+0x008759AC,DeformPointYAdd,_DeformPointYAdd,Init_Deform_Grid saves MapRect.Y at 0x006B2790 and reads it at 0x006B287C to form the Y coordinate of the map cell.
 0x008759B4,dwDiffTable,,soscodec.asm difference table at offset 4 in its verified 9060-byte data section
 0x00876FF4,wIndexTable,,soscodec.asm index table at offset 0x1644 in its codec data section
 0x00877B14,bNybbleTableLow,,soscodec.asm low nibble table at offset 0x2164 in its codec data section
