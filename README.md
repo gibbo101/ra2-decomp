@@ -100,7 +100,8 @@ out of history.
   drawer (Draw_Tile's lock point and y-clip test), the owner-draw control position
   adjustment (0x0060B950), the random map's region lookup and water growth, which let
   dk8827's region splitter match, the tactical overlay pass's named steps, and the surface
-  ellipse drawer (Draw_Ellipse) and the float-then-double strength conversion of both Read_INIs, ported from
+  ellipse drawer (Draw_Ellipse), the float-then-double strength conversion of both Read_INIs and the planning
+  mode's written-out house count step, ported from
   their matching decompilation
   of Red Alert 2 ([meastes/redalert2-decomp](https://github.com/meastes/redalert2-decomp),
   GPL-3.0-or-later), whose names also named 328 functions and 58 globals here and confirmed 8 more.
