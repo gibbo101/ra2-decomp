@@ -2832,7 +2832,6 @@ void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
 
 int __fastcall Planning_Techno_Color(TechnoClass * techno);
 void __fastcall Planning_Draw_Dot(Point2D p, int color);
-int __fastcall FUN_0063D500(TechnoClass * techno);
 void __fastcall Planning_Draw_Midpoint(Point2D a, Point2D b, int color);
 void __fastcall Planning_Draw_Thick_Line(Point2D p1, Point2D p2, int width, int color);
 
@@ -2843,6 +2842,7 @@ void __fastcall Planning_Draw_Techno(TechnoClass * techno)
 	Coord origin = techno->As_Coord();
 	Point2D center = Planning_Coord_Pixel(origin);
 	Point2D source;
+	Point2D target;
 	source.X = center.X;
 	source.Y = center.Y;
 	int color = Planning_Techno_Color(techno);
@@ -2852,7 +2852,7 @@ void __fastcall Planning_Draw_Techno(TechnoClass * techno)
 	if (token && token->Owner_Is_Mission()) {
 		EventClass packet(token->Popped);
 		Coord coord = Planning_Event_Or_Object_Coord(packet, techno);
-		Point2D target = Planning_Coord_Pixel(coord);
+		target = Planning_Coord_Pixel(coord);
 		Planning_Draw_Dot(center, color);
 		Planning_Draw_Thick_Line(center, target, 3, color);
 		int frame = Get_Event_Frame(packet);
@@ -2872,7 +2872,7 @@ void __fastcall Planning_Draw_Techno(TechnoClass * techno)
 		}
 		Planning_Draw_Dot(center, color);
 		Planning_Draw_Thick_Line(center, action, 3, color);
-		int frame = (mega_mission && !attack_move) ? FUN_0063D520(techno) : FUN_0063D500(techno);
+		int frame = Active_Waypoint_Frame(techno, mega_mission, attack_move);
 		if (frame != -1) Planning_Draw_Midpoint(center, action, color);
 		Planning_Draw_Dot(action, color);
 		if (attack_move) {
@@ -2892,7 +2892,7 @@ void __fastcall Planning_Draw_Techno(TechnoClass * techno)
 	}
 
 	PlanningNodeClass * node = token->Node_At(0);
-	Point2D target = node->Lead_Pixel();
+	target = node->Lead_Pixel();
 	PlanningBranchClass * branch = node->Branch_Of(techno);
 	if (branch) target = Planning_Event_Pixel(&branch->Event, techno);
 	Planning_Draw_Dot(source, color);
