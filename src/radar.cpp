@@ -973,15 +973,6 @@ void RadarClass::Compute_Radar_Image(void)
 	Compute_Foundations();
 }
 
-static inline void Radar_Pixel_Bounds(Rect const &rect, float zoom, int width, int height,
-                                     int &left, int &right, int &top, int &bottom)
-{
-	left = (int)(rect.X * zoom);
-	right = MIN((int)((rect.X + rect.Width) * zoom) + 1, width);
-	top = (int)(rect.Y * zoom);
-	bottom = MIN((int)((rect.Y + rect.Height) * zoom) + 1, height);
-}
-
 // FUNCTION: GAMEMD 0x006547C0
 Rect RadarClass::Compute_Background(Rect const & cell_rect, Rect & update_rect, bool fill_in)
 {
@@ -1026,8 +1017,11 @@ Rect RadarClass::Compute_Background(Rect const & cell_rect, Rect & update_rect, 
 	float pixels_per_cell_y = (float)cell_rect.Height / (float)surface_height;
 	float inv_area = 1.0 / (pixels_per_cell_x * pixels_per_cell_y);
 	unsigned short *data = (unsigned short *)BackgroundSurface->Lock();
-	int surf_left, surf_right, surf_top, surf_bottom;
-	Radar_Pixel_Bounds(update_rect, zoom_scale, surface_width, surface_height, surf_left, surf_right, surf_top, surf_bottom);
+	int surf_left = (int)(update_rect.X * zoom_scale);
+	int surf_right = min((int)((update_rect.X + update_rect.Width) * zoom_scale) + 1, surface_width);
+	int surf_top = (int)(update_rect.Y * zoom_scale);
+	float scaled_bottom = (update_rect.Y + update_rect.Height) * zoom_scale;
+	int surf_bottom = MIN((int)scaled_bottom + 1, surface_height);
 	float src_x = surf_left / zoom_scale;
 	float src_y = surf_top / zoom_scale;
 	if (surf_top < surf_bottom) {
