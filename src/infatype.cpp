@@ -51,16 +51,9 @@
 
 enum { DOINFO_COUNT = 42 };
 
-static inline void Init_Controls(InfantryTypeClass * type)
+static inline DoInfoStruct * Allocate_Sequence_Controls(void)
 {
-	type->DoControls = new DoInfoStruct[DOINFO_COUNT];
-	for (int i = 0; i < DOINFO_COUNT; i++) {
-		((DoInfoStruct *)type->DoControls)[i].Frame = 0;
-		((DoInfoStruct *)type->DoControls)[i].Count = 0;
-		((DoInfoStruct *)type->DoControls)[i].Jump = 0;
-		((DoInfoStruct *)type->DoControls)[i].Facing = FACING_NONE;
-		((DoInfoStruct *)type->DoControls)[i].SoundCount = 0;
-	}
+	return new DoInfoStruct[DOINFO_COUNT];
 }
 
 // FUNCTION: GAMEMD 0x005236A0
@@ -131,7 +124,14 @@ InfantryTypeClass::InfantryTypeClass(char const * ininame) :
 	ConsideredAircraft = false;
 	Bunkerable = false;
 
-	Init_Controls(this);
+	DoControls = Allocate_Sequence_Controls();
+	for (int i = 0; i < DOINFO_COUNT; i++) {
+		((DoInfoStruct *)DoControls)[i].Frame = 0;
+		((DoInfoStruct *)DoControls)[i].Count = 0;
+		((DoInfoStruct *)DoControls)[i].Jump = 0;
+		((DoInfoStruct *)DoControls)[i].Facing = FACING_NONE;
+		((DoInfoStruct *)DoControls)[i].SoundCount = 0;
+	}
 }
 
 // FUNCTION: GAMEMD 0x00523980
@@ -417,7 +417,7 @@ HRESULT __stdcall InfantryTypeClass::Load(IStream *stream)
 		for (index = 0; index < DeathAnims.Count(); index++) {
 			Swizzle_Pointer(&DeathAnims[index]);
 		}
-		DoControls = (DoInfoStruct *)operator new(DOINFO_COUNT * sizeof(DoInfoStruct));
+		DoControls = Allocate_Sequence_Controls();
 		stream->Read((void *)DoControls, DOINFO_COUNT * sizeof(DoInfoStruct), 0);
 		Swizzle_Pointer(&OccupyWeapon.Weapon);
 		Swizzle_Pointer(&EliteOccupyWeapon.Weapon);
