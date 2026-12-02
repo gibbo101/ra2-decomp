@@ -8505,6 +8505,11 @@ bool __fastcall FUN_00693B70(char * name, int type, bool flag);
 bool __fastcall FUN_00694760(char * name, int type, bool a, bool b);
 void FUN_0058BC20(void);
 
+static inline void Set_Map_Transfer_Timing(void)
+{
+	Ipx.Set_Timing(50, -1, 5000);
+}
+
 // FUNCTION: GAMEMD 0x00795CD0
 int __fastcall Negotiate_Scenario_Transfer(bool go)
 {
@@ -8515,7 +8520,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 	int result = 0;
 
 	Ipx.Global_Channel_Clear_FieldC8();
-	Ipx.Set_Timing(50, (unsigned int)-1, 5000);
+	Set_Map_Transfer_Timing();
 
 	if (Is_Channel_Owner()) {
 		memset(&packet, 0, sizeof(packet));
@@ -8750,7 +8755,7 @@ bool Handle_Preview_Download(void)
 				User * host = Get_Channel_Host();
 				if (host && stricmp(packet.Name, (char *)host->name) == 0) {
 					FUN_004068E0("Received NET_PREVIEW_MODE packet from host\n");
-					Ipx.Set_Timing(50, -1, 5000);
+					Set_Map_Transfer_Timing();
 					g_RecievingPreview = true;
 					Receive_Random_Map_Preview();
 					g_RecievingPreview = false;
@@ -8763,23 +8768,18 @@ bool Handle_Preview_Download(void)
 	return false;
 }
 
-static inline int Current_Channel_Type(void)
-{
-	return g_CurrentChannel.type;
-}
-
 // FUNCTION: GAMEMD 0x00796960
 void Poke_The_Host(void)
 {
 	if (Session.Type != GAME_INTERNET) {
 		IPXAddressClass address;
-		if (g_UserList.length() >= 2 && !Is_Channel_Owner() && !g_GameStarted && Current_Channel_Type() != 0) {
+		if (g_UserList.length() >= 2 && !Is_Channel_Owner() && !g_GameStarted && g_CurrentChannel.type != 0) {
 			User user;
 			g_UserList.get(user, 0);
 			user.next = NULL;
 			User_List_To_Session_Players(&user);
 			Call_Back();
-			Ipx.Set_Timing(50, -1, 5000);
+			Set_Map_Transfer_Timing();
 			FUN_004068E0("Poke_The_Host - Host address is %s\n", Session.HostAddress.As_String(NULL));
 			GlobalPacketType packet;
 			memset(&packet, 0, sizeof(packet));
