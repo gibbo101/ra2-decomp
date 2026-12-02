@@ -1133,7 +1133,7 @@ DynamicVectorClass<Cell> *MapRegionClass::Build_Border_Cell_List2(void)
 		Cell cell = Cells[i];
 		bool add = false;
 		for (int facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
-			Cell ncell = AdjacentCell[facing & 7] + cell;
+			Cell ncell = Adjacent_Cell(cell, (FacingType)facing);
 			if (My_In_Radar(ncell)) {
 				if (CellData::Get_Region(ncell) != ID) {
 					add = true;
