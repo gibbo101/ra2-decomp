@@ -621,6 +621,8 @@ address,name,source
 0x0087F5D8,BombListInstance,names.csv
 0x008809A0,CurrentSWType,names.csv
 0x008870C0,INI_RA2MD,names.csv
+0x00887128,INI_AI,names.csv
+0x00887208,INI_UIMD,names.csv
 0x00887888,AircraftTracker,names.csv
 0x00889FB8,Airstrikes,names.csv
 0x0089C3B0,BeaconManager,names.csv

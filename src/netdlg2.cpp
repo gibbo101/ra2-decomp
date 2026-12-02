@@ -1350,7 +1350,7 @@ void __fastcall FUN_00607FD0(HWND window);
 void __fastcall FUN_0060AAA0(HWND window);
 void __fastcall Update_Observer_Buttons(HWND window);
 void Write_Observer_Mode(void);
-void __fastcall FUN_005DE360(HWND window, int printcolor, int color);
+void __fastcall Send_Chat_Message(HWND window, int printcolor, int color);
 void __fastcall FUN_00600C70(LPARAM lparam, bool flag);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 void __fastcall FUN_005C6120(DynamicVectorClass<NodeNameType *> * vec);
@@ -1472,7 +1472,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		case 0x540: {
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				FUN_005DE360(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
 			}
 			return(0);
 		}
@@ -1565,7 +1565,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 }
 
 // FUNCTION: GAMEMD 0x005DE360
-void __fastcall FUN_005DE360(HWND window, int printcolor, int color)
+void __fastcall Send_Chat_Message(HWND window, int printcolor, int color)
 {
 	wchar_t text[112];
 
@@ -1756,7 +1756,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				FUN_005DE360(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
 			}
 			break;
 
@@ -3107,7 +3107,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				FUN_005DE360(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
 			}
 			return(0);
 

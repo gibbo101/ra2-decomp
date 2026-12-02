@@ -442,7 +442,7 @@ int Aux_Stream_Init(void)
 }
 
 // FUNCTION: GAMEMD 0x00752B40
-void Theme_Suspend(void)
+void Aux_Stream_Shutdown(void)
 {
 	if (DAT_00B1D4D8) {
 		AudioStreamerStop(DAT_00B1D4D8);
@@ -635,15 +635,15 @@ bool __fastcall Is_Speech_Finished(int index)
 }
 
 // FUNCTION: GAMEMD 0x007532D0
-VocClass * VocClass_From_Name(char const * name)
+VoxClass * FUN_007532D0(char const * name)
 {
 	if (name == NULL) return(NULL);
 
 	if (!strcmpi(name, "<none>")) return(NULL);
 
-	for (VocType voc = VOC_FIRST; voc < Vocs.Count(); voc = VocType(voc + 1)) {
-		if (stricmp(name, (char const *)Vocs[voc]) == 0) {
-			return(Vocs[voc]);
+	for (VoxType vox = VOX_FIRST; vox < VoxArray.Count(); vox = VoxType(vox + 1)) {
+		if (stricmp(name, (char const *)VoxArray[vox]) == 0) {
+			return(VoxArray[vox]);
 		}
 	}
 
@@ -651,10 +651,10 @@ VocClass * VocClass_From_Name(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00753330
-char const * Voc_Name(VocType voc)
+char const * Vox_Name(VoxType vox)
 {
-	if (voc != VOC_NONE && voc < Vocs.Count()) {
-		return((char const *)Vocs[voc]);
+	if (vox != VOX_NONE && vox < VoxArray.Count()) {
+		return((char const *)VoxArray[vox]);
 	}
 	return("<none>");
 }
@@ -744,7 +744,7 @@ void Set_EVA_Index(int index = 0)
 }
 
 // FUNCTION: GAMEMD 0x00753500
-void Theme_Resume(void)
+void Aux_Stream_Pause(void)
 {
 	if (DAT_00B1D4D8) {
 		AudioStreamerPause(DAT_00B1D4D8);
@@ -797,7 +797,7 @@ void Remove_Speech_Hold(void)
 }
 
 // FUNCTION: GAMEMD 0x007535B0
-int FUN_007535B0(void)
+int Theme_Suspend(void)
 {
 	if (DAT_00B1D4CC) {
 		AudioStreamerPause(DAT_00B1D4CC);
@@ -823,7 +823,7 @@ void Speech_Reset(void)
 }
 
 // FUNCTION: GAMEMD 0x00753620
-void FUN_00753620(void)
+void Theme_Resume(void)
 {
 	if (DAT_00B1D4CC) {
 		AudioStreamerResume(DAT_00B1D4CC);

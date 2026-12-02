@@ -183,7 +183,7 @@ static inline int Game_Mode_ID(MultiplayerGameMode const & mode)
 }
 
 // FUNCTION: GAMEMD 0x005D6000
-void __fastcall Fill_Game_Mode_List(HWND combo, int id)
+void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 {
 	FUN_00623840(combo);
 	bool listed = Session.Type == 5;
@@ -202,7 +202,7 @@ bool __cdecl FUN_0077D970(void);
 extern int DAT_008316A4;
 
 // FUNCTION: GAMEMD 0x005D6130
-void __fastcall FUN_005D6130(HWND list, int id)
+void __fastcall Fill_Game_Mode_List(HWND list, int id)
 {
 	SendMessage(list, LB_RESETCONTENT, 0, 0);
 	bool listed = Session.Type == 5;

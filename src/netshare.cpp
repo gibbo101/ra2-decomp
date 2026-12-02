@@ -1864,7 +1864,7 @@ bool FUN_00608070(HWND dialog);
 namespace OwnerDraw { void __fastcall Paint(HWND window); }
 bool RunOpenAnimationIfNeeded(HWND dialog);
 void __fastcall FUN_0060AAA0(HWND dialog);
-void __fastcall FUN_005D6130(HWND list, int mode);
+void __fastcall Fill_Game_Mode_List(HWND list, int mode);
 
 bool FUN_005E7160(HWND dialog);
 int CreateRandomMap(void);
@@ -2033,7 +2033,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 		DAT_00AC11C8 = true;
 		MultiplayerGameMode * mode = Get_Current_Game_Mode();
 		HWND list = GetDlgItem(window, 0x6eb);
-		FUN_005D6130(list, mode->MPModeIndex);
+		Fill_Game_Mode_List(list, mode->MPModeIndex);
 		if (mode) {
 			Populate_Scenario_List(window, mode);
 		}

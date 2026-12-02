@@ -625,7 +625,7 @@ int __fastcall VocClass::FindIndex(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00751520
-VocEntry * __fastcall FUN_00751520(char const * name)
+VocEntry * __fastcall VocClass_From_Name(char const * name)
 {
 	if (name != NULL && stricmp(name, "<none>") != 0) {
 		for (int i = 0; i < VocArray.Count(); i++) {
@@ -638,7 +638,7 @@ VocEntry * __fastcall FUN_00751520(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00751590
-char const * __fastcall FUN_00751590(int index)
+char const * __fastcall Voc_Name(int index)
 {
 	if (index < 0 || index >= VocArray.Count()) {
 		return "<none>";

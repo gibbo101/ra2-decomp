@@ -67,7 +67,7 @@
 
 void __fastcall FUN_00489280(Coord const & coord, int damage, TechnoClass * source, WarheadTypeClass const * warhead, bool affecttiberium, HouseClass * house);
 void __fastcall FUN_0048A620(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced, int flags);
-char const * __fastcall FUN_00751590(int index);
+char const * __fastcall Voc_Name(int index);
 int __fastcall FUN_00753250(char const * name);
 void __fastcall FUN_0070F120(FootClass * unit, TalkType bubble);
 void __fastcall Hold_Scenario(int seconds);
@@ -259,7 +259,7 @@ void TActionClass::Build_INI_Entry(char * ptr) const
 		str = Speech_Name((VoxType)val);
 	} else if (mode == 3 || mode == 0x26) {
 		type = 7;
-		str = FUN_00751590(val);
+		str = Voc_Name(val);
 	} else if (mode == 1) {
 		type = 8;
 		str = Theme.GetID((ThemeType)val);

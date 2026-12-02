@@ -60,7 +60,7 @@ extern void * AudioGroupAttribs1;
 extern void * AudioGroupAttribs2;
 
 void __cdecl FUN_004068E0(char const *, ...);
-void FUN_007535B0(void);
+void Theme_Suspend(void);
 void FUN_00408200(void);
 void FUN_00408270(void);
 void __fastcall FUN_00407170(void *, int);
@@ -71,7 +71,7 @@ void Audio_Resume_Channels(void);
 void FUN_00408230(void);
 void FUN_004082F0(void);
 void FUN_004083D0(void);
-void FUN_00753620(void);
+void Theme_Resume(void);
 
 void Movie_Audio_Resume(void);
 void Movie_Audio_Suspend(void);
@@ -284,7 +284,7 @@ void Movie_Audio_Resume(void)
 		FUN_004083D0();
 		FUN_00407170(AudioGroupAttribs1, 0x4000);
 		FUN_00407170(AudioGroupAttribs2, 0x4000);
-		FUN_00753620();
+		Theme_Resume();
 		DAT_00ABF35C = false;
 	}
 }
@@ -293,7 +293,7 @@ void Movie_Audio_Resume(void)
 void Movie_Audio_Suspend(void)
 {
 	if (!DAT_00ABF35C) {
-		FUN_007535B0();
+		Theme_Suspend();
 		FUN_00408200();
 		FUN_00408270();
 		FUN_00407170(AudioGroupAttribs1, 0x2000);

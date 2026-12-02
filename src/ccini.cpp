@@ -70,7 +70,7 @@ int __fastcall FUN_0050C170(char const * name);
 int __fastcall FUN_00510FB0(char const * name);
 bool FUN_00510F60(int index);
 char const * __fastcall FUN_00510E10(int index, char * buffer, int size);
-char const * __fastcall FUN_00751590(int index);
+char const * __fastcall Voc_Name(int index);
 char const * Name_From_BuildCat(int value);
 int BuildCat_From_Name(char const * name);
 VoxType Vox_From_Name(char const * name);
@@ -666,7 +666,7 @@ bool CCINIClass::Put_VocType(char const * section, char const * entry, VocType v
 	if ((char)value == VOC_NONE) {
 		return(Put_String(section, entry, "<none>"));
 	}
-	return(Put_String(section, entry, FUN_00751590(value)));
+	return(Put_String(section, entry, Voc_Name(value)));
 }
 
 // FUNCTION: GAMEMD 0x004754B0
@@ -903,7 +903,7 @@ bool CCINIClass::Put_VocType_List(char const * section, char const * entry, Type
 		if (buffer[0]) {
 			strcat(buffer, ",");
 		}
-		strcat(buffer, FUN_00751590(value[index]));
+		strcat(buffer, Voc_Name(value[index]));
 	}
 	return(Put_String(section, entry, buffer));
 }
