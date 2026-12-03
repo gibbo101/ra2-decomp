@@ -191,3 +191,9 @@ With the earlier retail owners first, all 24 distances match. The link map place
 Control, in agreement with the manifest at 0x00488690, 0x004886A0 and 0x0048E650.
 Each takes 16 bytes of aligned space in the Dial8-only ordering. Adding Cheklist alone
 removes 32 bytes of the gap. Adding Control as well removes the final 16.
+
+The source-data link also places whole VC6 archive data sections and sized
+common symbols from CRT and SDK members at verified addresses. It resolves
+file-local symbols within their member, checks relocation addends, and keeps
+ambiguous or overlapping ranges as fill. The placement report credits those
+bytes to the library. Uninitialized storage counts toward virtual size only.

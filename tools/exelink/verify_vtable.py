@@ -39,7 +39,11 @@ def _cstring(data, offset, limit=None):
 
 def parse_coff(path):
     """Return sections, primary symbols by index, and section relocations."""
-    data = Path(path).read_bytes()
+    return parse_coff_bytes(Path(path).read_bytes())
+
+
+def parse_coff_bytes(data):
+    """Parse a COFF object or an object member read directly from an archive."""
     if len(data) < 20:
         raise VerifyError("truncated COFF header")
     machine, nsec, _, symptr, nsyms, optsize, _ = struct.unpack_from("<HHIIIHH", data)

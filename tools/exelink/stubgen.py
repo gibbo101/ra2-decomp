@@ -46,6 +46,7 @@ from pathlib import Path
 
 import coffgen
 import datasource
+import libdata
 import hybrid as hybrid_module
 import pindata
 import rttimap
@@ -833,6 +834,11 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
     data_pieces, data_report = [], None
     if source_data:
         data_pieces, data_rejected = datasource.assign(data_candidates, data_rejected)
+        if tail_plan:
+            data_pieces.extend(libdata.placements(libdir or paths.LIBDIR, tail_layout, tail_pins, resolver,
+                                                  retail, regions, data_pieces, tail_sites=tail_sites,
+                                                  rejected_extents=data_reject))
+            data_pieces.sort(key=lambda p: p["va"])
         for piece in data_pieces:   # data targets of a piece are absolute, like the references of matched code
             for _, tname, _ in piece["relocs"]:
                 va = datasource.pin_address(tname)

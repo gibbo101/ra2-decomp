@@ -177,7 +177,7 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
         symbols = []
         for p in result.get("_data_pieces", ()):
             section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
-            placement.append([section, p["va"], p["size"], "project", p["names"][0]])
+            placement.append([section, p["va"], p["size"], p.get("origin", "project"), p["names"][0]])
             owners = p.get("owners") or [p.get("object", "")] * len(p["names"])
             for (name, off, size), owner in zip(data_symbols(p), owners):
                 symbols.append([section, p["va"] + off, size, name, p["kind"], owner])

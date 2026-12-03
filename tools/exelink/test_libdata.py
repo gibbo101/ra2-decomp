@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: MIT
+"""Archive sections need a real object, an address and verified relocation targets."""
+
+from pathlib import Path
+import struct
+import unittest
+from unittest.mock import patch
+
+import coffgen
+import datasource
+import libdata
+from test_datasource import build
+from test_hybrid import DATA, FakeRetail, RDATA
+from verify_vtable import parse_coff_bytes
+
+TABLE = DATA + 0x40
+LEAF = RDATA + 0x40
+BSS = DATA + 0x1010
+DIR32 = coffgen.REL_DIR32
+FLAGS = 0xC0300040
+
+
+def symbol(name, section, value=0, storage=coffgen.CLASS_EXTERNAL):
+    return name, value, section, storage, None
+
+
+class LibraryDataTests(unittest.TestCase):
+    def setUp(self):
+        self.retail = FakeRetail()
+        self.regions = datasource.Regions(self.retail)
+
+    def member(self, sections, symbols, locs=None, local=None, code=None):
+        parsed = parse_coff_bytes(build(sections, symbols))
+        locs = {"_table": {TABLE}} if locs is None else locs
+        code = {9: 0x401010} if code is None else code
+        return libdata.member_pieces("a.lib(b.obj)", parsed, local or {}, code,
+                                     lambda name: locs.get(name, set()), self.retail, self.regions)
+
+    def table(self, offsets=(0,), addend=3, leaf=b"archive string"):
+        raw = struct.pack("<I", addend) * len(offsets) + b"suffix"
+        sections = [(".data", FLAGS, raw, [(off, 1, DIR32) for off in offsets]), (".rdata", FLAGS, leaf, [])]
+        return sections, [symbol("_table", 1), symbol("_str", 2)]
+
+    def test_referring_table_proves_local_literal_and_preserves_archive_addend(self):
+        sections, symbols = self.table()
+        self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")
+        self.retail.patch(LEAF, b"archive string")
+        pieces = libdata.available(self.member(sections, symbols), [])
+        table, leaf = sorted(pieces, key=lambda p: -p["va"])
+        self.assertEqual((table["data"], table["relocs"]),
+                         (sections[0][2], [(0, f"_str@pin{LEAF:08X}", DIR32)]))
+        self.assertEqual((leaf["va"], leaf["data"], leaf["origin"]), (LEAF, b"archive string", "library"))
+
+    def test_missing_table_pin_or_unverified_leaf_cannot_place_either(self):
+        sections, symbols = self.table()
+        self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")
+        self.assertEqual(self.member(sections, symbols), [])
+        self.retail.patch(LEAF, b"archive string")
+        self.assertEqual(self.member(sections, symbols, locs={}), [])
+        self.retail.patch(TABLE + 4, b"X")
+        self.assertEqual(self.member(sections, symbols), [])
+
+    def test_same_reference_must_resolve_consistently_across_slots(self):
+        sections, symbols = self.table(offsets=(0, 4))
+        self.retail.patch(TABLE, struct.pack("<II", LEAF + 3, LEAF + 35) + b"suffix")
+        for address in (LEAF, LEAF + 32):
+            self.retail.patch(address, b"archive string")
+        self.assertEqual(self.member(sections, symbols), [])
+
+    def test_file_local_symbol_uses_its_index_and_all_section_anchors_must_agree(self):
+        raw = b"abcdefgh"
+        sections = [(".data", FLAGS, raw, [])]
+        symbols = [symbol("x", 1, 4, coffgen.CLASS_STATIC), symbol("_global", 1)]
+        self.retail.patch(TABLE, raw)
+        local = {0: {TABLE + 4}}
+        self.assertEqual(self.member(sections, symbols, locs={"x": {TABLE + 4}}), [])
+        pieces = self.member(sections, symbols, locs={}, local=local)
+        self.assertEqual((pieces[0]["va"], pieces[0]["data"]), (TABLE, raw))
+        self.assertEqual(self.member(sections, symbols, locs={"_global": {TABLE + 8}}, local=local), [])
+
+    def test_conflicting_external_evidence_and_pointer_disagreement_are_rejected(self):
+        sections, syms = self.table()
+        self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")
+        self.retail.patch(LEAF, b"archive string")
+        for locs in ({"_table": {TABLE, TABLE + 16}}, {"_table": {TABLE}, "_str": {LEAF + 32}}):
+            self.assertEqual(self.member(sections, syms, locs=locs), [])
+
+    def test_unknown_external_and_unsupported_or_overlapping_relocations_are_rejected(self):
+        syms = [symbol("_table", 1), symbol("_unbound", 0)]
+        for relocs in ([(0, 1, DIR32)], [(0, 1, coffgen.REL_REL32)], [(0, 1, DIR32), (2, 1, DIR32)]):
+            self.retail.patch(TABLE, bytes(8))
+            locs = {"_table": {TABLE}}
+            if len(relocs) == 2 or relocs[0][2] != DIR32:
+                locs["_unbound"] = {0}
+            self.assertEqual(self.member([(".data", FLAGS, bytes(8), relocs)], syms, locs=locs), [])
+
+    def test_sized_common_must_fit_virtual_bss_and_belong_to_a_used_member(self):
+        sections = [(".data", FLAGS, bytes(4), [(0, 1, DIR32)])]
+        syms = [symbol("_table", 1), symbol("_buffer", 0, 100)]
+        self.retail.patch(TABLE, struct.pack("<I", BSS))
+        pieces = self.member(sections, syms)
+        self.assertEqual([(p["va"], p["size"], p["data"]) for p in pieces], [(TABLE, 4, bytes(4)), (BSS, 100, None)])
+        self.retail.patch(TABLE, struct.pack("<I", DATA + 0xfff))
+        self.assertEqual(self.member(sections, syms), [])
+        self.retail.patch(TABLE, struct.pack("<I", BSS))
+        self.assertEqual(self.member(sections, syms, code={}), [])
+
+    def test_bss_requires_zeros_in_file_and_has_no_raw_body_past_file(self):
+        sec = [(".bss", 0xC0300080, 8, [])]
+        syms = [symbol("_table", 1)]
+        self.assertEqual(self.member(sec, syms), [])
+        self.retail.patch(TABLE, bytes(8))
+        self.assertEqual(self.member(sec, syms)[0]["data"], bytes(8))
+        self.assertIsNone(self.member(sec, syms, locs={"_table": {BSS}})[0]["data"])
+
+    def test_overlap_rejects_competing_claims_and_leaves_orphans_unclaimed(self):
+        sections, syms = self.table()
+        self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")
+        self.retail.patch(LEAF, b"archive string")
+        pieces = self.member(sections, syms)
+        self.assertEqual(libdata.available(pieces, [{"va": TABLE + 1, "size": 1}]), [])
+        competing = dict(pieces[0], object="another.lib(competing.obj)")
+        self.assertEqual(libdata.available(self.member(sections, syms) + [competing], []), [])
+
+    def test_inferred_project_literal_requires_a_matching_definition(self):
+        sections, syms = self.table()
+        self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")
+        self.retail.patch(LEAF, b"archive string")
+        pieces = self.member(sections, syms)
+        leaf = next(p for p in pieces if p["va"] == LEAF)
+        project = dict(leaf, object="p.obj", origin="project")
+        self.assertEqual([p["va"] for p in libdata.available(pieces, [project])], [TABLE])
+        for mismatch in ({"names": ["wrong"]}, {"data": b"X" * leaf["size"]}, {"size": 1}):
+            self.assertEqual(libdata.available(pieces, [dict(project, **mismatch)]), [])
+
+    def test_link_rejection_drops_dependent_table_and_orphan_leaf_on_retry(self):
+        sections, syms = self.table()
+        self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")
+        self.retail.patch(LEAF, b"archive string")
+        pieces = self.member(sections, syms)
+        table, leaf = sorted(pieces, key=lambda p: -p["va"])
+        for failed in (table, leaf):
+            rejected = {(failed["va"], failed["size"])}
+            self.assertEqual(libdata.available(pieces, [], rejected_extents=rejected), [])
+        project = dict(leaf, object="p.obj", origin="project")
+        self.assertEqual(libdata.available(pieces, [project], rejected_extents={(LEAF, leaf["size"])}), [])
+
+    def test_per_site_conflicts_follow_the_original_symbol_index_and_member_identity(self):
+        raw = self.retail.fill(TABLE, 4)
+        object_bytes = build([(".text", 0x60000020, bytes(8), [(0, 0, DIR32), (4, 0, DIR32)]),
+                              (".data", FLAGS, raw, [])], [symbol("_global", 2)])
+        layout = {"sections": [{"library": "LIBCMT.LIB", "member_index": 0, "member": "a.obj",
+                                "section": 1, "addr": "0x401010"}]}
+        copy = Path("tail/libcmt_0000.obj")
+        resolver = datasource.Resolver({"_global": TABLE})
+        sites = {copy: {(1, 0): ("_global", TABLE + 4), (1, 4): ("_global", TABLE)}}
+
+        def archive(path):
+            return [("a.obj", object_bytes)] if path.name == "LIBCMT.LIB" else []
+
+        args = (Path("."), layout, {}, resolver, self.retail, self.regions, [])
+        with patch.object(libdata.crt_ident, "archive_members", side_effect=archive):
+            self.assertEqual(libdata.placements(*args, tail_sites=sites), [])
+            # Metadata from another archive version must not attach to the object at this index.
+            layout["sections"][0]["member"] = "other.obj"
+            piece, = libdata.placements(*args, tail_sites=sites)
+            self.assertEqual(piece["data"], raw)
+
+    def test_data_only_member_comes_from_actual_archive_and_keeps_project_priority(self):
+        raw = b"0123456789abcdef"
+        uuid = build([(".rdata", FLAGS, raw, [])], [symbol("_IID_A", 1)])
+        self.retail.patch(LEAF, raw)
+        resolver = datasource.Resolver({"_IID_A": LEAF})
+
+        def archive(path):
+            return [("guid.obj", uuid)] if path.name == "UUID.LIB" else []
+        with patch.object(libdata.crt_ident, "archive_members", side_effect=archive):
+            args = (Path("."), {"sections": []}, {}, resolver, self.retail, self.regions)
+            piece, = libdata.placements(*args, [])
+            self.assertEqual((piece["object"], piece["data"]), ("UUID.LIB(guid.obj)", raw))
+            self.assertEqual(libdata.placements(*args, [{"va": LEAF, "size": 16}]), [])
+            self.assertEqual(libdata.placements(*args, [], rejected_extents={(LEAF, 16)}), [])
