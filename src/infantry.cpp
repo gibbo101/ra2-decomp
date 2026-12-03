@@ -36,6 +36,7 @@
 #include "incdec.h"
 #include "infatype.h"
 #include "inline.h"
+#include "diagonalfacing.h"
 #include "ion.h"
 #include "lightstorm.h"
 #include "piggyback.h"
@@ -1166,11 +1167,6 @@ deploy_fire:
 	unknown_bool_68E = false;
 }
 
-static inline double _Tube_Divisor(FacingType dir)
-{
-	return((dir % 2) ? CELL_LEPTON_H * M_SQRT2 : CELL_LEPTON_H);
-}
-
 // FUNCTION: GAMEMD 0x0051B350
 void InfantryClass::Tunnel_AI(void)
 {
@@ -1201,7 +1197,7 @@ void InfantryClass::Tunnel_AI(void)
 
 				DirType dir = Direction(LastTubeCoord);
 				Coord new_coord = Move_Coord(PositionCoord, dir, speed - distance);
-				double divisor = _Tube_Divisor(tube_dir);
+				double divisor = Facing_Is_Diagonal(tube_dir) ? CELL_LEPTON_H * M_SQRT2 : CELL_LEPTON_H;
 				new_coord.Z += (speed - distance) / divisor * height_step;
 				PositionCoord = new_coord;
 				return;
@@ -1209,7 +1205,7 @@ void InfantryClass::Tunnel_AI(void)
 		} else {
 			FacingType tube_dir = tube->Dirs[CurrentTubeDir];
 			Coord new_coord = Move_Coord(Get_Coord(), direction, speed);
-			double divisor = _Tube_Divisor(tube_dir);
+			double divisor = Facing_Is_Diagonal(tube_dir) ? CELL_LEPTON_H * M_SQRT2 : CELL_LEPTON_H;
 			new_coord.Z += speed / divisor * height_step;
 			PositionCoord = new_coord;
 			return;
