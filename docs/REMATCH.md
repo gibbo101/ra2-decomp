@@ -47,6 +47,5 @@ Verdicts:
 | 0x00481A00 | CellClass::Goodie_Check | src/cell.cpp | forwarder `Crate_Sound_Coord` returning `Cell_Coord()` by value at the money-crate sound site (evidence: none); the other ten sound sites use `Cell_Coord()` directly | FORCING 55.1% (6644/6668) with the last forwarder call written out; class (a): VC6 expands TPoint3D<int>(int,int,int) where the exe calls 0x0041C230 at 0x00482515 |
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | named locals `int const country` and `int const color` (at two sites) that only split call arguments (evidence: none) | FORCING 63.6% (1338/1277) with the values passed directly |
 | 0x00598960 | MapGeneratorClass::Generate_Random_Map | src/mapgen.cpp | named local `int const scenario_percent` in MapGeneratorClass::Update_Progress 0x0059A670, which Generate_Random_Map expands (evidence: none) | FORCING 94.2% (3042/3018) with the sum passed directly: `VectorClass<Cell>::Clear` then expands inside `Cleanup()` where the exe calls it |
-| 0x006622C0 | RocketLocomotionClass::Process | src/rocket.cpp | named locals `target_pitch` and `final_pitch` splitting one sum (evidence: none) | FORCING 95.2% (3432/3432) as one expression; class (b): an operand-order tie |
 
-FORCING 31, SIDE-EFFECT 2.
+FORCING 30, SIDE-EFFECT 2.

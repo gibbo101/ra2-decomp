@@ -271,9 +271,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 				int dist = _Planar_Distance(LinkedTo, MovingDestination);
 				double ratio = (double)dist / Unknown58;
 				double inverse = 1.0 - ratio;
-				double target_pitch = Pitch_To_Target() * inverse;
-				double final_pitch = data->PitchFinal * ratio * 1.5707963267948966;
-				CurrentPitch = target_pitch + final_pitch;
+				CurrentPitch = Pitch_To_Target() * inverse + data->PitchFinal * ratio * 1.5707963267948966;
 			} else {
 				if (CurrentPitch > 0.0f) {
 					CurrentPitch -= data->TurnRate;
@@ -282,11 +280,9 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 					}
 				}
 				Coord dest = MovingDestination;
-				Coord coord = LinkedTo->PositionCoord;
-				int height = coord.Z - dest.Z;
+				int height = (LinkedTo->PositionCoord - dest).Z;
 				dest.Z = LinkedTo->PositionCoord.Z;
-				int distance = LinkedTo->Distance(dest);
-				if (distance <= height) {
+				if (LinkedTo->Distance(dest) <= height) {
 					MissionState = 5;
 				}
 			}
