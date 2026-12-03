@@ -184,6 +184,18 @@ def stub_layout(entries):
     return out
 
 
+def native_text_padding(start, data, align):
+    """Length of the trailing INT3 run explained by the incoming COFF contribution.
+
+    Retain a mixed gap's non-padding prefix. If a whole INT3 run is longer than
+    the alignment can explain, its boundary is unknown and it stays fill.
+    """
+    prefix = len(data.rstrip(b"\xcc"))
+    if taillink.align_up(start + prefix, align) != start + len(data):
+        return 0
+    return len(data) - prefix
+
+
 def body_signature(parsed, symbol):
     """(section bytes, [(offset, target name, kind)]) of the one COMDAT section that defines `symbol`,
     or None when the object does not define it exactly once. Two definers with equal signatures
@@ -515,6 +527,33 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
                 continue
             merged.append([item, e])
         layout, ordered = [m[0] for m in merged], [m[1] for m in merged]
+
+    def project_alignment(va):
+        row = provider_rows.get(va)
+        if row is None:
+            return 1
+        name = row["sym"]
+        obj = tu_object.get(row["tu"])
+        if provider[va] == name and name in defined_in:
+            obj = defined_in[name][0]  # LINK's winning COMDAT in link order
+        parsed = parsed_of(obj) if obj is not None else None
+        if parsed is None:
+            return 1
+        sections = [s["section"] for s in parsed[2].values() if s["name"] == name
+                    and s["section"] in parsed[1] and s["value"] == 0]
+        if len(sections) != 1:
+            return 1
+        align = coffgen.section_alignment(parsed[0], sections[0])
+        return min(align, va & -va) if va in asm_heads else align
+
+    def remaining_fill(va, size, align, next_symbol):
+        padding = native_text_padding(va, retail.fill(va, size), align)
+        start = va + size - padding
+        if padding:
+            text_pieces.append([start, padding, "linker", "LINK alignment before " + next_symbol])
+            return size - padding
+        return size
+
     for (va, slot, align), e in zip(layout, ordered):
         if va in provider:
             sym = provider[va]
@@ -530,15 +569,18 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
                 oversize.append({"addr": f"0x{va:X}", "symbol": sym, "object_size": f"0x{size:X}",
                                  "retail_slot": f"0x{slot:X}"})
                 debt += size - slot
-            elif size < slot and (va + slot) % 16 or slot - size >= 16 or e[3] == "mixed" or va in trimmed \
-                    or (size < slot and va in asm_heads):
-                # Retail keeps bytes after this function that the compiled COMDAT
-                # (padded to 16) does not cover: hold their place with a filler.
-                filler = f"?gap_{va:08X}@@YAXXZ"
-                writer.add_code_comdat([filler], slot - size, 1, fill=code_fill(va + size, slot - size))
-                order.append(filler)
-                placed.append({"addr": f"0x{va + size:X}", "symbol": filler, "kind": "filler",
-                               "len": f"0x{slot - size:X}"})
+            elif size < slot and (hybrid or (va + slot) % 16 or slot - size >= 16
+                                  or e[3] == "mixed" or va in trimmed or va in asm_heads):
+                length = slot - size
+                following = va + slot
+                if hybrid and following in provider:
+                    length = remaining_fill(va + size, length, project_alignment(following), provider[following])
+                if length:
+                    filler = f"?gap_{va:08X}@@YAXXZ"
+                    writer.add_code_comdat([filler], length, 1, fill=code_fill(va + size, length))
+                    order.append(filler)
+                    placed.append({"addr": f"0x{va + size:X}", "symbol": filler, "kind": "filler",
+                                   "len": f"0x{length:X}"})
             continue
         names = sorted(n for n in names_at.get(va, ()) if n not in library_names and n not in provided_names
                        and n not in stub_names)
@@ -577,12 +619,34 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
         engine_end = max(va + slot for va, slot, _ in layout)
         tail_plan = taillink.plan_tail(tail_layout, libdir or paths.LIBDIR,
                                   engine_end, out / "tail", tail_project)
+        incoming = {}
+        if hybrid:
+            gap_ends = {int(name[9:17], 16) + size for name, size in tail_plan["fillers"]}
+            for va, _, symbol in tail_plan["project_sections"]:
+                incoming[va] = (project_alignment(va), symbol)
+            sections = {hx(s["addr"]): s for s in tail_layout["sections"]}
+            for va, _, symbol in tail_plan["library_sections"]:
+                if va in gap_ends:
+                    s = sections[va]
+                    obj = out / "tail" / f"{Path(s['library']).stem.lower()}_{s['member_index']:04d}.obj"
+                    incoming[va] = (coffgen.section_alignment(obj.read_bytes(), s["section"]), symbol)
+        omitted = set()
+        retained = []
         for name, size in tail_plan["fillers"]:
-            writer.add_code_comdat([name], size, 1, fill=code_fill(int(name[9:17], 16), size) if hybrid else 0xCC)
-        order.extend(tail_plan["order"])
+            va = int(name[9:17], 16)
+            if va not in names_at and va + size in incoming:
+                size = remaining_fill(va, size, *incoming[va + size])
+            if size:
+                writer.add_code_comdat([name], size, 1, fill=code_fill(va, size))
+                retained.append((name, size))
+            else:
+                omitted.add(name)
+                tail_plan["names_at"].pop(va, None)
+        tail_plan["report"].update(fillers=len(retained), filler_bytes=sum(size for _, size in retained))
+        order.extend(name for name in tail_plan["order"] if name not in omitted)
         text_pieces.extend([va, size, "library", name] for va, size, name in tail_plan["library_sections"])
         text_pieces.extend([va, size, "project", name] for va, size, name in tail_plan["project_sections"])
-        stub_names.update(n for n, _ in tail_plan["fillers"])
+        stub_names.update(n for n, _ in retained)
         if hybrid and retail.text_end() > tail_plan["end"]:
             # Retail's .text continues past the last identified library section (code the toolchain
             # libraries do not explain); the image keeps its bytes so .rdata begins where retail's does.
