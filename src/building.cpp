@@ -6587,7 +6587,14 @@ bool BuildingClass::Remove_Upgrade(void)
 // FUNCTION: GAMEMD 0x00451750
 void BuildingClass::PlayNthAnim(BAnimType anim, bool damaged, bool garrisoned, int delay)
 {
-	char const * name = damaged ? Class->AnimData[anim].AnimDamaged : (garrisoned ? Class->AnimData[anim].AnimGarrisoned : Class->AnimData[anim].Anim);
+	char const * name;
+	if (damaged) {
+		name = Class->AnimData[anim].AnimDamaged;
+	} else if (garrisoned) {
+		name = Class->AnimData[anim].AnimGarrisoned;
+	} else {
+		name = Class->AnimData[anim].Anim;
+	}
 	if (name != NULL && *name) {
 		PlayAnim(name, anim, damaged, garrisoned, delay);
 	}
@@ -6602,13 +6609,6 @@ void BuildingClass::Set_Anim_Coords(void)
 		if (anim != NULL) {
 			anim->Set_Coord(TacticalMap->Pixel_To_Coord_Absolute(Class->AnimData[i].Location) + render);
 		}
-	}
-}
-
-static inline void Power_Disable(BuildingClass * building, AnimClass * anim, int index)
-{
-	if (!(building->IsPoweredOn && building->IsPowerOnline()) && building->Class->IsPowered && building->Class->AnimData[index].Powered) {
-		anim->Disable();
 	}
 }
 
@@ -6641,7 +6641,9 @@ void BuildingClass::PlayAnim(char const * name, BAnimType anim, bool damaged, bo
 
 		Anims[anim] = animptr;
 
-		Power_Disable(this, animptr, anim);
+		if (!(IsPoweredOn && IsPowerOnline()) && Class->IsPowered && Class->AnimData[anim].Powered) {
+			animptr->Disable();
+		}
 
 		if (animptr->Type->ShouldUseCellDrawer) {
 			animptr->LightConvert = GetRemapColour();
