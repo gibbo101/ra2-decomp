@@ -52,8 +52,7 @@ Verdicts:
 | 0x007346A0 | StringTable::LoadFile | src/uicmnds2.cpp | single-use helper `_Read_Header` (evidence: none) | FORCING 82.8% (750/752) written out in a scoped block that closes the file; class (b): block layout and where `ok` is zeroed. Without the early return 58.4% |
 | 0x00733E10 | Pick_Type_By_Cost | src/uicmnds.cpp | single-use helper `Names_Of` (evidence: none) | FORCING 37.2% (981/776) written out; class (a): 0x00732210, 0x00734330 and 0x00734390 expand where the exe calls them |
 | 0x00481A00 | CellClass::Goodie_Check | src/cell.cpp | forwarder `Crate_Sound_Coord` returning `Cell_Coord()` by value at two of the function's eleven sound sites (evidence: none) | FORCING 55.1% (6644/6668) with `Cell_Coord()` at both, as at the other nine; class (a): TPoint3D<int>(int,int,int) 0x0041C230 expands where the exe calls it |
-| 0x006163A0 | OwnerDraw::CheckBoxButtonHandler | src/ownrdraw.cpp | single-use helper `Rect_From_RECT` (evidence: none) | FORCING 77.7% (1477/1497) as `Rect drect(disprect.left, ...)`, 20 bytes short (not yet classed); TrackBarHandler 0x0061D950 also falls to 99.2% by declaration weight |
 | 0x005C2710 | MPCooperative::vt_entry_64 | src/mpcoop.cpp | single-use helper `Slot_Taken`, a colour search in a `do {} while` condition (evidence: none) | FORCING 89.9% (843/833) written out as a search setting a `taken` flag; class (a): the exe tests `pick != -2` before the search and loops straight from a hit, where the flag adds a byte and a second test |
 | 0x00640A40 | MapPreviewClass::DrawMap | src/preview.cpp | unused helper `Scratch` (evidence: none; identical unused copies in dropship, ipxmgr, mainloop and statbtn went) | SIDE-EFFECT: removing it flips DrawMap to 99.8% by declaration weight; declprobe restores it at +3 or more, and the file has only one later declaration (+2) to move up |
 
-FORCING 38, SIDE-EFFECT 3.
+FORCING 37, SIDE-EFFECT 3.

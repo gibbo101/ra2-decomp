@@ -6195,11 +6195,6 @@ namespace OwnerDraw {
 int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8);
 }
 
-inline Rect Rect_From_RECT(RECT const & r)
-{
-	return Rect(r.left, r.top, r.right - r.left, r.bottom - r.top);
-}
-
 int __fastcall FUN_006149B0(HWND window, wchar_t *out, int size, int *cursor);
 void __fastcall FUN_00623880(Surface * surface, Rect * rect, wchar_t * text, int cursor, BitFont * font, unsigned color, int * scroll, int focused, int mask, int draw, int unknown);
 namespace OwnerDraw {
@@ -7160,18 +7155,18 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 		if (data->paintDisabled == 0) {
 			RECT client;
 			GetClientRect(window, &client);
+			Rect drect;
 			RECT disprect;
-			LTRBStruct trect;
-			Get_Display_Rect(window, (RECT *)&trect);
+			RECT trect;
+			Get_Display_Rect(window, &trect);
 			Get_Display_Rect(window, &disprect);
-			Rect drect = Rect_From_RECT(disprect);
+			drect = Rect(disprect.left, disprect.top, disprect.right - disprect.left, disprect.bottom - disprect.top);
 			drect.Width = 18;
 			drect.Height = 18;
 			int style = GetWindowLong(window, GWL_STYLE);
-			int state = data->CheckBox.checkState;
+			bool checked = data->CheckBox.checkState == 1;
 			unsigned char skinned = data->skinned;
 			unsigned char variant = data->variant;
-			bool checked = state == 1;
 			char name[64];
 			if (skinned) {
 				if (checked) {
@@ -7201,7 +7196,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 			if (style & WS_DISABLED) {
 				ODFillRectTrans(&drect, AlternateSurface, 0, OwnerDraw::DisabledOverlayAlpha);
 			}
-			trect.Left += 26;
+			trect.left += 26;
 			if (data->text) {
 				int color = OwnerDraw::PrimaryTextColor;
 				if (style & WS_DISABLED) {
