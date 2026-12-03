@@ -109,4 +109,4 @@ Facing_Add `(FacingType)((first + second) & 7)` with int parameters (TibSun faci
 | aircraft.cpp | New_LZ 0x00418E20 | TibSun's `DirType(Facing_Dir(...)).As_Int() & -(DIR_STEP_8 << 8)` | unchanged | matches under C0 only |
 
 ### Kept
-Headers unchanged (A0, C0 and TibSun's Facing_Add are the true forms). Source: the eight site changes above (aircraft, infantry x4, unit, building, bullet); fly keeps its Facing_Dir level. Gate: full `tools/checkall.py` (result below).
+Headers unchanged (A0, C0 and TibSun's Facing_Add are the true forms). Source: the eight site changes above (aircraft, infantry x4, unit, building, bullet); fly keeps its Facing_Dir level. Gate: full `tools/checkall.py` exits 0, 19,347 of 19,347 MATCH and 6 RECONSTRUCTED.

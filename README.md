@@ -11,12 +11,12 @@ over real objects or hard-coded addresses are rejected however well they score.
 `docs/AGENTS.md` holds the rules the agents follow and every lesson learned. Pull requests
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
-**Status (2 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
+**Status (3 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
 of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its 19,353 functions,
 and the other 6 are hand-written assembly routines reconstructed from the executable. Each function is checked on
 its own, and `tools/exelink/` links the whole executable with every matched function at its
-original address: with the original's bytes for what isn't matched yet, the image is
-identical to retail 1.001 in every section, and 91% of its code comes from source.
+original address. The image is identical to retail 1.001 in every section: 97.8% of its code
+comes from source, 2.2% from VC6's runtime library, and the original's bytes fill the last 0.1%.
 `docs/PLAN.md` has the method, and `docs/rounds/` records every batch. Live progress,
 updated on every push:
 https://bytematch.dev/gibbo101/ra2-decomp
