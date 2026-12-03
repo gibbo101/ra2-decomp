@@ -331,8 +331,7 @@ int __fastcall Explosion_Damage(
 								(float)(scoord.Z - tcoord.Z));
 
 							dir = dir.Normalize() * 10.0f;
-							tcoord += Coord(
-								(int)dir.X, (int)dir.Y, (int)dir.Z);
+							tcoord += Coord(dir.X, dir.Y, dir.Z);
 
 							techno->vt_entry_3D8(
 								tcoord, (float)force, false);

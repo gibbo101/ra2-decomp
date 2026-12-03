@@ -110,3 +110,58 @@ Facing_Add `(FacingType)((first + second) & 7)` with int parameters (TibSun faci
 
 ### Kept
 Headers unchanged (A0, C0 and TibSun's Facing_Add are the true forms). Source: the eight site changes above (aircraft, infantry x4, unit, building, bullet); fly keeps its Facing_Dir level. Gate: full `tools/checkall.py` exits 0, 19,347 of 19,347 MATCH and 6 RECONSTRUCTED.
+
+## Vector3 and Coord conversions (3 December 2026)
+
+### Exe facts
+- Neither our headers nor TibSun's (vector3.h, point.h, coord.h) have a conversion between Vector3 / TPoint3D<float> and Coord / Point3D: every conversion is written out per component at the site. The exe has none out of line either (no `Coord(Vector3)`, `Vector3(Coord)` or conversion operator among the named or matched functions).
+- Out-of-line copies the conversions reach: 0x00437090 Coord::Coord(int,int,int) (13 callers), 0x0041C230 TPoint3D<int>::TPoint3D(int,int,int) (72), 0x0043A0B0 Vector3::Vector3(float,float,float) (7: BounceClass::AI, BulletClass::AI, Gas_Behavior_AI, Spark_Behavior_AI, Quaternion::Trackball, Draw_Shroud, Draw_Tile_Shadows), 0x0075F540 Lerp(Coord,Coord,float).
+- The ballistic step (`Coord a(pos.X, pos.Y, pos.Z); pos += vel; Coord b(...)`, then Map.Get_Height_GL: OpenTS's pragma region in bounce, particle and bullet):
+  - BounceClass::AI 0x00439B00, Gas_Behavior_AI 0x0062BD50, Spark_Behavior_AI 0x0062C6E0: both conversions are `_ftol` x3 then `call 0x00437090` (Coord's constructor a call), and the slope vector `Vector3 v(velocity.X, -velocity.Y, velocity.Z)` calls 0x0043A0B0.
+  - BulletClass::AI 0x004666E0 (bullet.cpp's local Ballistic_Move, TVelocity3D<double>): `old_coord` expands Coord's constructor and calls 0x0041C230 (0x00467457); `new_coord` calls 0x00437090 (0x0046748F).
+  - The same functions' own conversions outside the step go one level deeper: BounceClass::AI's `impact_coord` / `previous_impact_coord` and Spark's `Set_Coord(Coord(position.X, position.Y, position.Z))` expand Coord's constructor and call 0x0041C230.
+  - Short callers expand everything: Get_Bounce_Coord 0x004399A0, Get_Remaining_Motion 0x00439A10 (`Coord coord(MyCoord.X, ...)` then Get_Height_GL, and `Point3D(Velocity.X, ...).Length()`), Railgun_Behavior_AI 0x0062C3A0 call only `_ftol`.
+- This tree has no pragma on any of these. BounceClass::AI, Gas and Spark expand ballistic.h's shared inline `Ballistic_Move` (one more nesting level than TibSun's written-out step), and Bullet AI expands bullet.cpp's local one.
+
+### The ballistic step's conversions (ballistic.h)
+Current: `Coord previous_coord(position[0], position[1], position[2])` and the same for `current_coord` (Vector3::operator[] spelling; the RA2 1.001 twin in reference/ra2-1001-decomp has the same header).
+
+| Candidate | Functions lost (bounce, particle, the two modules including ballistic.h) | Class |
+|---|---|---|
+| C1 both conversions as TibSun's `Coord c(position.X, position.Y, position.Z)` | 1: BounceClass::AI (WRONG TARGETS) | (a): at `previous_coord` Coord's constructor expands and 0x0041C230 is called where the exe calls 0x00437090. inlinebudget: flips back with 1 more inline site after the Ballistic_Move call, or 0..8 units less pool |
+| C1a `previous_coord` only | BounceClass::AI | (a), same site |
+| C1b `current_coord` only | BounceClass::AI | (a), and still at `previous_coord`: the cheaper later site leaves it room |
+| C1c every `position[i]` in the helper as `.X/.Y/.Z` | 2: BounceClass::AI 93.7%, Spark_Behavior_AI (WRONG TARGETS) | (a) the same flip in both; Bounce also moves three stack slots |
+| C1e `(int)position.X` etc. | BounceClass::AI | (a) as C1: the casts weigh nothing |
+| C1g `(int)position[0]` etc. | 0 | the casts weigh nothing |
+
+Gas and Spark match with C1; only BounceClass::AI needs the `[]` spelling, by one site of pool. The exe's Coord constructor is a Coord (0x00437090), not a Point3D, so TibSun bounce's `Point3D previous_coord` with `(Coord const &)` casts is ruled out by the call target.
+
+### Other sites departing from TibSun
+| Candidate (TibSun's spelling) | Function | Result | Class |
+|---|---|---|---|
+| V1 vanim `Coord(MyCoord.X, MyCoord.Y, MyCoord.Z)` without `(int)` | VoxelAnimClass::AI 0x00749F30 | match | kept |
+| V2 vanim trailer `Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * ... + 0.5))` without `(int)` | VoxelAnimClass::AI 0x00749F30 | match | kept |
+| K1 combat `tcoord += Coord(dir.X, dir.Y, dir.Z)` without `(int)` | Explosion_Damage 0x00489280 | match | kept |
+| K2 bullet DirectRocker, the same | BulletClass::Detonate 0x004690B0 | match | kept |
+| U1 vanim `int x = ...; Coord ucoord(x, y, z); Unlimbo(ucoord);` | VoxelAnimClass::VoxelAnimClass 0x007493B0 99.5% | lost | (b): one `add` with its registers swapped |
+| S1 particle `Point3D new_position(position.X, ...); Set_Coord((Coord const &)new_position);` | Spark_Behavior_AI 0x0062C6E0 80.7% | lost | (a): 0x0041C230 expands where the exe calls it; frame 0x124 vs 0x130. The exe's two-level shape is a Coord temporary, so YR writes `Set_Coord(Coord(position.X, ...))` |
+| P1 partsys `Coord ic((int)scaled.X, ...); Coord particle_pos = ic + Lerp(...)` | Railgun_AI 0x0062F230 73.4% | lost | (a): the later `Normalize(particle->MovementDirection)` calls 0x0043A0B0 where the exe expands it |
+| SP1 partsys `MovementDirection = spark + MovementDirection` | Spark_AI 0x0062E840 83.8% | lost | (a): Normalize's Vector3 constructor called, as P1 |
+| SP2 partsys `Vector3 & spawndir = (Vector3 &)Class->SpawnDirection; ... = spawndir + ...` | Spark_AI 82.7% | lost | (a), as SP1 |
+| B1 blight Draw_It reuses `vec` for the second arc | BuildingLightClass::Draw_It 0x00435BE0 94.3% | lost | (b): stack slots only |
+| B2 blight AI `Vector3 vec = mtx * v` in sweep and circle | BuildingLightClass::AI 0x004361D0 78.6% | lost | (b): stack slots only; frame 0xc0 vs 0xc8 (the exe keeps one vector, as ours) |
+| I1 ionblast `Vector3 to_blast((float)(...), ...)` for the member-wise stores | IonBlastClass::AI 0x0053CBE0 98.6% | lost | (b): x87 register order (`fld st(n)` / `fmul st(n)`) |
+| W1, W2 wave `start_coord = Lerp(target_coord, start_coord, f)` for the local `Lerp_From` | Draw_NonMagnetic 0x00761640 97.9%, Draw_Magnetic 0x00762070 96.6% | lost | (b): stack slots only, Lerp expanded both ways |
+| Q1 queue line walk as display.cpp's `Vector3` with `Length()` and a divide, for `TPoint3D<float>` and Normalize | Spread_Units_Around_Cell 0x0064CDA0 75.5%; Print_CRCs (heap) | lost | (a): ours copies a 12-byte value through a pointer the exe does not |
+
+Pattern: every (a) is an inline-level shift. TibSun's spelling adds or removes one level (an `operator+`, a named Point3D, a cheaper `.X` argument), and the next constructor in the caller (Coord 0x00437090, TPoint3D 0x0041C230, Vector3 0x0043A0B0) flips between call and expansion. The written-out conversions themselves are TibSun's form everywhere.
+
+### Sites already in TibSun's form (no pragma)
+Bounce Get_Bounce_Coord, Get_Remaining_Motion and AI's impact coords; anim's ExpireAnim `Coord(bouncecoord.X, ...)`; particle Railgun_Behavior_AI's `Coord pos(PrecisePosition.X, ...)`, Gas/Spark `Vector3 position(coord.X, ...)`, FireMoveDelta; bullet's helper (`old_coord`/`new_coord`, member-wise `(int)` result as TibSun); missile's `Point3D(frame_velocity.X, ...)`; techno Fire_Coord's `Coord(firevec.X, -firevec.Y, firevec.Z)`, Rock's member-wise vec1 and the railgun line's Vector3s; building's barrel; bounce Init's member-wise MyCoord; Lerp's body. Their inline decisions are in the exe facts above.
+
+### For OpenTS
+`Coord c(v.X, v.Y, v.Z)` is the right spelling; whether Coord's constructor and its base expand is the caller's budget. In YR the step that OpenTS wraps in pragmas leaves Coord::Coord(int,int,int) a call in all four functions, and this tree gets that with no pragma from a shared inline step (ballistic.h, one more nesting level) plus a one-site margin in BounceClass::AI. If TS's exe also calls an out-of-line Coord(int,int,int) at those sites, a shared step inline is the likely source form behind the pragma regions.
+
+### Kept
+Headers unchanged. Source: V1, V2 (vanim.cpp), K1 (combat.cpp), K2 (bullet.cpp): TibSun's implicit conversions in place of `(int)` casts. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings, no lost MATCH.

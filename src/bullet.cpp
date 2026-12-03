@@ -1007,7 +1007,7 @@ void BulletClass::Detonate(Coord const & coord)
 			Coord pcoord = Payback->PositionCoord;
 			TPoint3D<float> dir((float)(pcoord.X - tcoord.X), (float)(pcoord.Y - tcoord.Y), (float)(pcoord.Z - tcoord.Z));
 			dir = dir.Normalize() * 10.0f;
-			tcoord += Coord((int)dir.X, (int)dir.Y, (int)dir.Z);
+			tcoord += Coord(dir.X, dir.Y, dir.Z);
 			techno->vt_entry_3D8(tcoord, (float)force, true);
 			techno->DirectRockerLinkedUnit = (FootClass *)Payback;
 			Payback->DirectRockerLinkedUnit = (FootClass *)techno;

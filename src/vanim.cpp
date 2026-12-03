@@ -291,7 +291,7 @@ void VoxelAnimClass::AI(void)
 			}
 		} else if (Class->ExpireAnim != 0) {
 			new AnimClass(Class->ExpireAnim,
-				Coord((int)MyCoord.X, (int)MyCoord.Y, (int)MyCoord.Z),
+				Coord(MyCoord.X, MyCoord.Y, MyCoord.Z),
 				0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), -30);
 			Explosion_Damage(Get_Bounce_Coord(), Class->Damage, 0, Class->Warhead, 1);
 			Combat_Lighting(Get_Bounce_Coord(), Class->Damage, Class->Warhead, 0, 0);
@@ -347,8 +347,7 @@ void VoxelAnimClass::AI(void)
 	}
 	if (Class->TrailerAnim != 0 && Frame % 2 == 0) {
 		new AnimClass(Class->TrailerAnim,
-			Coord((int)MyCoord.X, (int)MyCoord.Y,
-						(int)(MyCoord.Z * CELL_LEPTON_DIAG * 0.019245008972988385 + 0.5)),
+			Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * CELL_LEPTON_DIAG * 0.019245008972988385 + 0.5)),
 			1, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 	}
 	int result = BounceClass::AI();
