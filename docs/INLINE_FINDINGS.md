@@ -403,3 +403,65 @@ Nothing in `src/` or `include/`: no single body matches both callers. The eviden
 - A natural two-level form for the RA2-era sound reads: one inline level that every int-field read adds and no TS-era read does.
 - Retyping RA2's int sound fields as VocType (TibSun's type, no casts) brings Read_INI to within 1..2 conversions (T3, T10) but costs Audio_Visual_Rules; worth retrying with any new rules form.
 - 0x007514D0 is TibSun's VocClass::From_Name; the YRpp name FindIndex could be retired for it (returns VocType, removes the casts).
+
+## Inline cost weights (3 December 2026)
+
+OpenTS open question 1 (and the tiny-leaf criterion, and how `available` depends on the caller), measured with synthetic probes under the game flags (`/O2 /Ob2 /Gr /GR /MT`, C2 8447). Each weight is pinned exactly: m copies of the statement plus j fillers of known weight in one explicit-inline leaf, the expand/call threshold read for j = 0..15, and the single integer that fits every case kept. `tools/inlinecost.py` holds the weights, the token estimator and the budget replay (`decide`).
+
+### Units
+- The units are the compiler's own: integer expression-tree nodes. OpenTS's normalization is the same scale: their update `x = (x * 33u) ^ p[i]` (p a parameter) weighs 13, their leaf costs 13N + 17, and the single-site capacity is exactly 983 + 17 = 1000.
+- The unit of inlinebudget and docs/AGENTS.md ("166-unit floor", spend probes of S units) is one `f(1);` statement, 6 nodes. A spend probe of S = 8 has own size 60 and its statement adds 6 own (12 pool above the floor): 48 nodes net per probe. The trivial probe is tiny: it costs nothing and adds one site.
+
+### Weights (nodes; a statement's cost is the sum of its parts)
+| Construct | Weight | Measured statements |
+|---|---|---|
+| Statement; block `{ }`; `break` | 1; 2; 1 | `x ^= 7;` 4, `{ x ^= p[7]; }` 10 |
+| Constant (int, float, `sizeof`); string literal | 1; 3 | `exts("abc");` 8 |
+| Read of a local, parameter, global scalar or `this`; its address as a target or `&x` | 2; 1 | `x ^= x;` 5, `x ^= gi;` 5 |
+| Binary arithmetic/bitwise operator; unary `-` `~`; `++`/`--` | 1; 1; 2 | `x ^= p[7] & 5u;` 10, `x++;` 4 |
+| Compare, `&&`, `\|\|`, `!` | 1, +1 when the result is a value, 0 extra as a condition | `x ^= p[7] == 5u;` 11, `if (p[7] == 5u) x ^= 7;` 17, `x ^= !p[7];` 10 |
+| `?:` | 2 | `x ^= p[7] ? 3u : 5u;` 12 |
+| Explicit cast, C or functional; to char/short | 1; 2 | `x ^= (int)p[7];` 9, `x ^= uchar(p[7]);` 10 |
+| Implicit conversion: an argument to a parameter of another signedness; float to double | 1; 1 | `ext1(p[7]);` 11 (`int` parameter), one more than with `unsigned` |
+| `a[i]`: base + index + 2 (load); variable index | +2 (scale) | `x ^= p[7];` 8, `x ^= g[7];` 7 (array base 1), `x ^= p[x];` 11 |
+| `p->f` read (pointer or reference + offset, add, load); as a target | +3; +2 | `x ^= gp->n->a;` 11, `gp->a = 7;` 7 |
+| `s.f` on an object (address 1) | +3 | `x ^= gs.a;` 7 |
+| Call: 3 + per argument (1 + the argument) | 3 | `ext0();` 4, `ext3(7, 1, 2);` 10, `x ^= ext1(7);` 8 |
+| Member call, beyond the call: through `p->` or implicit `this` (plus the pointer); through an object (plus its address); virtual | +2; +6; +1 | `gp->f();` 8, `f();` 8, `gs.f();` 11, `gp->v();` 9 |
+| Nested inline call | as a call; its body is charged only when it expands, as its own site | `x ^= I1(p[7]);` 12 = `extu`, at any depth (I1, I2, I3) |
+| `if`; `else`; `while`/`do`; `for`; `switch` | 6; 4; 6; 12; 8 (+3 per `case`, 1 per `default`) | `if (p[7]) x ^= 7;` 15, `p[7] && ext1(0);` 12, `{ for (int k = 0; k < 5; k++) x ^= p[k]; }` 36 |
+| `return;`; `return e;`; returning a class by value | 1; 2 + e; 9 + e | `if (p[7]) return 7;` 14 |
+| Local with initializer; without | as the assignment; 0 | `{ unsigned t = p[7]; x ^= t; }` 15 |
+| Class local: inline constructor; extern constructor and destructor | 11 + 2 per argument; +13 | `{ C c(7); x ^= c.a; }` 22, `{ E e(7); x ^= e.a; }` 35 |
+| Temporary `C(7)`: a member call on its address; with a destructor | 8 for one argument; +14 | `x ^= C(7).a;` 14, `x ^= E(7).a;` 28 |
+| By-value class result of a call (4-byte class with ctor; 8-byte POD; with dtor); class operator `v / 2.0` | +3; +4; +17; 8 + operands | `x ^= mkd(7).a;` 15 |
+| `new D`; `new E(7)`; `delete` POD / with a destructor | 10; 24; 12 / 23 | `gd = new D;` 13, `delete ge;` 24 |
+| Function scaffold (own size = body + scaffold) | 11, +1 per used parameter, +1 void, +5 member | `unsigned f(unsigned x, unsigned *p) { ... return x; }` 17 |
+
+Floats and doubles weigh as ints. 96 statements were pinned; the token estimator reproduces 89 exactly, and the other 7 need types (virtual calls, an argument conversion, by-value class results, deleting a class with a destructor).
+
+### The budget, with these weights
+- **Own size** of a function: its scaffold plus every statement, with its inline calls counted as calls.
+- **Pool** of a caller = max(1000, 2 × own size). This answers question 3: P counts in the same nodes, twice. OpenTS's `50 + 24S + 26P` is `2 × (17 + 12S + 13P) + 16`; with 34 in place of 50 their family fits 600 of 600 fresh cases (50: 578).
+- **Cost** of an expansion = the callee's own size. A top-level site expands if its cost fits what is left of the pool; sites are taken in source order, and a site that stays a call costs nothing.
+- **Tiny rule**: own size ≤ 40 always expands and costs nothing (one-update leaf 30, an empty or one-store inline). The boundary is on own size, not body: 24 nodes of body with one parameter, 23 with two, 18 in a member, 26 in a void function. A tiny site still counts as a site, and its call statement still adds to the caller's own size, which is why ninety one-update calls raised the large leaves that fit.
+- **Plain (/Ob2 auto) cap**: own size ≤ 174; a plain helper under it is budgeted like an explicit inline, one over it is never a candidate.
+- **Nested sites**: when a site expands, its own candidate sites share floor(left / N), N being the candidate sites from it to the end of its level, itself included. Tiny sites and inline sites over the pool count in N; extern calls and over-cap plain calls do not. Inside a level each site is checked against that share's running remainder, so a site after a child never changes the child's own decision, only the budget of the child's children.
+
+### Coverage
+- Calibration: about 130 statement lattices; the single-site capacity (202 cases); pool and per-site cost (87 multi-site cases, 17 caller mixes pinned to within 5 nodes); tiny rule (4 scaffolds x 20 sizes, 79 sites each); plain cap (60 cases); nesting (678 cases). Every calibration case fits.
+- Held out: 1,350 random callers mixing 38 measured statement kinds, explicit and plain helpers, up to three nesting levels and hidden inline constructor sites: 27,791 site decisions, 0 errors. The last 900 callers (18,282 decisions) were generated after the final rule change.
+- How to reproduce: `nice -n 19 uv run tools/inlinecost_verify.py --n 100 --seed 1` compiles that family of random callers and compares every visible site with `decide` (100 callers, 2,017 decisions, 0 mismatches; exit 1 on any).
+- Token estimator on real helpers (12 in quat.cpp's TU, own sizes measured with the compiler): mean error 8 nodes, always under, worst -22 (Quaternion::operator=, whose `q[i]` reads are member operator calls). When a margin is under about 25 nodes, measure the helper with the compiler.
+
+### Real-tree validation
+| Row | inlinebudget on the natural form | Model |
+|---|---|---|
+| Axis_To_Quat 0x00646480 via Trackball 0x00646160, TibSun's `Normalize(tmp)` | Scale 0x00645CD0 expanded where the exe calls it; flips with 1 site after `return Axis_To_Quat`, or 2 spend probes; no flip from sites at the end of Axis_To_Quat | Replayed with compiler-measured own sizes (Trackball 281, pool 1000; Axis_To_Quat 129, Normalize 72, Length 60, operator/ 67, Scale 82, ...): Length expands, operator/ stays a call, Scale expands with 2 nodes to spare. It predicts every probe count above, and that a calibrated spend before the call turns Length into a call at own 42 and Scale at 66: measured 42 and 66 exactly. The exe's pattern (operator/ expanded, its Vector3 ctor and Scale called) needs Normalize's share (r / N, r being what Axis_To_Quat's level has left after Normalize) to hold Length and operator/ (127) while r - 127 stays under Scale's 82. Scale follows Normalize and is a candidate, so N = 2: r >= 254 and r < 209 cannot both hold, and with these helper bodies no budget gives the exe's code: REMATCH's 0 of 96 spellings. |
+| Place_Forest 0x005A45E0, `delete queue;` written out | ??_G 0x005AC340 expanded where the exe calls it; no flip from sites after; 2 spend probes (8..16 units) | A top-level site: sites after cannot flip it. ??_G's own size is 50; calibrated spends put the slack at 88..95 nodes, inside the tool's 48..96. The original spent 89..96 more nodes before the delete, or was 45..48 nodes smaller. |
+| Goodie_Check 0x00481A00, `Cell_Coord()` at the money-crate sound | 0x0041C230 expanded where the exe calls it; flips with 4 sites after, 4 spend probes, or 1 site at the end of Cell_Coord | A decision two levels down: a site added inside Cell_Coord, after its child, changes only the grandchild's share, which is what flips; four sites after the statement or four probes before it are the same margin seen through N and through the pool. Not replayed (123 calls). |
+
+### Open
+- Not measured: calls through function pointers, `goto` and labels, bit-fields, `__int64`, arrays of classes with `new[]`/`delete[]`, and argument order inside one call (OpenTS: right first); `decide` does not model argument sites.
+- The weights are for `/Ob2` with the game flags; `/Ob1` modules were not probed.
+- Audio_Visual_Rules (2..8 units short) and BounceClass::AI were not replayed: their natural forms live in headers. The Get_VocType note that extra extern calls before the sounds change nothing is worth re-reading against the pool rule, under which each extern call statement in the caller raises a pool above its floor by twice its weight.
