@@ -111,8 +111,14 @@ bool SerialEdit::Dialog(SerialSettingsType *settings)
 	return(true);
 }
 
-BOOL SerialEdit::Handle_Message(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// FUNCTION: GAMEMD 0x00695760
+BOOL CALLBACK Com_Settings_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
+	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	if (rc != 0) {
+		return(rc);
+	}
+
 	HWND handle;
 	int i;
 	SerialEdit * _this = (SerialEdit *)GetWindowLong(window, DWL_USER);
@@ -131,7 +137,7 @@ BOOL SerialEdit::Handle_Message(HWND window, UINT message, WPARAM wparam, LPARAM
 			if (handle != 0) {
 				Edit_LimitText(handle, CWAITSTRBUF_MAX-1);
 			}
-			return(FALSE);
+			break;
 
 		case WM_COMMAND:
 			{
@@ -249,20 +255,6 @@ BOOL SerialEdit::Handle_Message(HWND window, UINT message, WPARAM wparam, LPARAM
 	}
 
 	return(0);
-}
-
-// FUNCTION: GAMEMD 0x00695760
-BOOL CALLBACK Com_Settings_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
-{
-	int rc;
-
-	rc = UI::StandardWndProc(window, message, wparam, lparam);
-
-	if (rc != 0) {
-		return(rc);
-	}
-
-	return(SerialEdit::Handle_Message(window, message, wparam, lparam));
 }
 
 // FUNCTION: GAMEMD 0x00695BC0

@@ -13,7 +13,6 @@ class SerialEdit
 		bool Dialog(SerialSettingsType *settings);
 
 	private:
-		static __forceinline BOOL Handle_Message(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 		bool Save(void);
 		void Init(SerialSettingsType *settings);
 		void Build_Port_Listbox(void);
