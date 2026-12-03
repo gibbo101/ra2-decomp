@@ -1618,7 +1618,7 @@ address,name,symbol,evidence
 0x00B45C28,LEVEL_LEPTON_H,src/walk.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E115 in src/walk.cpp initializes it; 9 references in 7 matched functions agree
 0x0089A1C0,LEVEL_LEPTON_H,src/anim.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E124 in src/anim.cpp initializes it; 8 references in 6 matched functions agree
 0x0089C808,RECT_NONE,src/building.cpp::_RECT_NONE,Matched initializer _$E41 in src/building.cpp initializes it; 8 references in 2 matched functions agree
-0x0089F7F8,CELL_NONE,src/crate.cpp::_CELL_NONE,Matched initializer _$E32 in src/crate.cpp initializes it; 8 references in 3 matched functions agree
+0x0089F7F8,CELL_NONE,src/crate.cpp::_CELL_NONE,Matched initializer _$E35 in src/crate.cpp initializes it; 8 references in 3 matched functions agree
 0x008A0748,RECT_NONE,src/draw.cpp::_RECT_NONE,Matched initializer _$E2 in src/draw.cpp initializes it; 8 references in 2 matched functions agree
 0x008B3CAC,BRIDGE_LEPTON_HEIGHT,src/fly.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/fly.cpp initializes it; 8 references in 5 matched functions agree
 0x00ABF8C4,_modulus_shift,src/mpmath.cpp::__modulus_shift,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 8 references in 5 matched functions agree
@@ -1861,9 +1861,9 @@ address,name,symbol,evidence
 0x0089F768,RECT_NONE,src/cpoint.cpp::_RECT_NONE,Matched initializer _$E2 in src/cpoint.cpp initializes it; 4 references in 1 matched function agree
 0x0089F780,CELL_LEPTON_DIAG,src/cpoint.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E11 in src/cpoint.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F7D8,LEVEL_LEPTON_H,src/cpoint.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E26 in src/cpoint.cpp initializes it; 4 references in 4 matched functions agree
-0x0089F7E8,RECT_NONE,src/crate.cpp::_RECT_NONE,Matched initializer _$E47 in src/crate.cpp initializes it; 4 references in 1 matched function agree
-0x0089F800,CELL_LEPTON_DIAG,src/crate.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
-0x0089F858,LEVEL_LEPTON_H,src/crate.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
+0x0089F7E8,RECT_NONE,src/crate.cpp::_RECT_NONE,Matched initializer _$E2 in src/crate.cpp initializes it; 4 references in 1 matched function agree
+0x0089F800,CELL_LEPTON_DIAG,src/crate.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E5 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
+0x0089F858,LEVEL_LEPTON_H,src/crate.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F8E8,RECT_NONE,src/credits.cpp::_RECT_NONE,Matched initializer _$E2 in src/credits.cpp initializes it; 4 references in 1 matched function agree
 0x0089F900,CELL_LEPTON_DIAG,src/credits.cpp::?CELL_LEPTON_DIAG@@3NB,Matched initializer _$E73 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F958,LEVEL_LEPTON_H,src/credits.cpp::?LEVEL_LEPTON_H@@3HB,Matched initializer _$E100 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
@@ -2694,8 +2694,8 @@ address,name,symbol,evidence
 0x0089F798,COORD_NONE,src/cpoint.cpp::?COORD_NONE@@3VCoord@@B,Matched initializer _$E41 in src/cpoint.cpp initializes it; 3 references in 1 matched function agree
 0x0089F7C0,CELL_CENTER_COORD,src/cpoint.cpp::_CELL_CENTER_COORD,Matched initializer _$E44 in src/cpoint.cpp initializes it; 3 references in 1 matched function agree
 0x007E5D70,ONE_RAD,src/crate.cpp::_ONE_RAD,Its 8 initial bytes in src/crate.cpp equal the exe's here; src/crate.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x0089F818,COORD_NONE,src/crate.cpp::_COORD_NONE,Matched initializer _$E35 in src/crate.cpp initializes it; 3 references in 1 matched function agree
-0x0089F840,CELL_CENTER_COORD,src/crate.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/crate.cpp initializes it; 3 references in 1 matched function agree
+0x0089F818,COORD_NONE,src/crate.cpp::_COORD_NONE,Matched initializer _$E38 in src/crate.cpp initializes it; 3 references in 1 matched function agree
+0x0089F840,CELL_CENTER_COORD,src/crate.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/crate.cpp initializes it; 3 references in 1 matched function agree
 0x007E5D88,ONE_RAD,src/credits.cpp::?ONE_RAD@@3NB,Its 8 initial bytes in src/credits.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x0089F918,COORD_NONE,src/credits.cpp::?COORD_NONE@@3VCoord@@B,Matched initializer _$E106 in src/credits.cpp initializes it; 3 references in 1 matched function agree
 0x0089F940,CELL_CENTER_COORD,src/credits.cpp::_CELL_CENTER_COORD,Matched initializer _$E109 in src/credits.cpp initializes it; 3 references in 1 matched function agree
@@ -3501,9 +3501,9 @@ address,name,symbol,evidence
 0x0089F788,RAD_60,src/cpoint.cpp::?RAD_60@@3NB,Matched initializer _$E20 in src/cpoint.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F760,RAD_90,src/cpoint.cpp::?RAD_90@@3NB,Matched initializer _$E23 in src/cpoint.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F778,CELL_NONE,src/cpoint.cpp::?CELL_NONE@@3VCell@@B,Matched initializer _$E38 in src/cpoint.cpp initializes it; 2 references in 1 matched function agree
-0x0089F850,LEPTONS_PER_PIXEL,src/crate.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
-0x0089F808,RAD_60,src/crate.cpp::_RAD_60,Matched initializer _$E14 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
-0x0089F7E0,RAD_90,src/crate.cpp::_RAD_90,Matched initializer _$E17 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
+0x0089F850,LEPTONS_PER_PIXEL,src/crate.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E8 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
+0x0089F808,RAD_60,src/crate.cpp::_RAD_60,Matched initializer _$E17 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
+0x0089F7E0,RAD_90,src/crate.cpp::_RAD_90,Matched initializer _$E20 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F950,LEPTONS_PER_PIXEL,src/credits.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E76 in src/credits.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F908,RAD_60,src/credits.cpp::?RAD_60@@3NB,Matched initializer _$E85 in src/credits.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F8E0,RAD_90,src/credits.cpp::?RAD_90@@3NB,Matched initializer _$E88 in src/credits.cpp initializes it; 2 references in 2 matched functions agree
@@ -4688,11 +4688,11 @@ address,name,symbol,evidence
 0x0089F7A8,CELL_DIAG_SLOPE_ANGLE,src/cpoint.cpp::?CELL_DIAG_SLOPE_ANGLE@@3NB,Matched initializer _$E32 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089F7CC,BRIDGE_LEPTON_HEIGHT,src/cpoint.cpp::?BRIDGE_LEPTON_HEIGHT@@3HB,Matched initializer _$E35 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E5D68,ISO_TILE_SIZE,src/crate.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/crate.cpp equal the exe's here; src/crate.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x0089F838,PIXELS_PER_LEPTON,src/crate.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F830,RAD_45,src/crate.cpp::_RAD_45,Matched initializer _$E11 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F810,CELL_SLOPE_ANGLE,src/crate.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F828,CELL_DIAG_SLOPE_ANGLE,src/crate.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F84C,BRIDGE_LEPTON_HEIGHT,src/crate.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F838,PIXELS_PER_LEPTON,src/crate.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F830,RAD_45,src/crate.cpp::_RAD_45,Matched initializer _$E14 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F810,CELL_SLOPE_ANGLE,src/crate.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F828,CELL_DIAG_SLOPE_ANGLE,src/crate.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F84C,BRIDGE_LEPTON_HEIGHT,src/crate.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E5D80,ISO_TILE_SIZE,src/credits.cpp::?ISO_TILE_SIZE@@3NB,Its 8 initial bytes in src/credits.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0089F938,PIXELS_PER_LEPTON,src/credits.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E79 in src/credits.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089F930,RAD_45,src/credits.cpp::?RAD_45@@3NB,Matched initializer _$E82 in src/credits.cpp initializes it; 1 reference in 1 matched function agrees
