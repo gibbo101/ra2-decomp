@@ -11,11 +11,13 @@ Writes a JSON list of placed sections (not tracked) and, with --symbols, a
 names-and-addresses census file (no bytes).
 """
 import argparse
+import csv
 import json
 import os
 import re
 import struct
 import sys
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,8 +65,10 @@ def code_sections(obj):
         return []
     nsec = struct.unpack_from("<H", obj, 2)[0]
     optsize = struct.unpack_from("<H", obj, 16)[0]
-    syms = {}
-    for _, name, value, sec, scl, _ in coffgen.read_symbols(obj):
+    syms, externals = {}, {}
+    for index, name, value, sec, scl, _ in coffgen.read_symbols(obj):
+        if scl == coffgen.CLASS_EXTERNAL:
+            externals[index] = (name, sec)
         if sec > 0 and scl in (2, 3) and not name.startswith("."):
             syms.setdefault(sec, []).append((name, value, scl == 2))
     out = []
@@ -75,14 +79,18 @@ def code_sections(obj):
             continue
         data = obj[rawptr:rawptr + rawsize]
         mask = bytearray(rawsize)
+        calls = []
         for r in range(nreloc):
-            roff, _, rtype = struct.unpack_from("<IIH", obj, relptr + 10 * r)
+            roff, target, rtype = struct.unpack_from("<IIH", obj, relptr + 10 * r)
+            if (rtype == coffgen.REL_REL32 and roff + 4 <= rawsize and target in externals
+                    and externals[target][1] != i + 1):
+                calls.append((roff, externals[target][0]))
             for k in range(RELOC_SIZES.get(rtype, 0)):
                 if roff + k < rawsize:
                     mask[roff + k] = 1
         align = 1 << (((flags >> 20) & 0xF) - 1) if (flags >> 20) & 0xF else 16
         out.append({"index": i + 1, "size": rawsize, "align": align, "data": data, "mask": bytes(mask),
-                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, [])})
+                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []), "calls": calls})
     return out
 
 
@@ -125,9 +133,64 @@ def align_up(value, align):
     return (value + align - 1) // align * align
 
 
-def identify(sections, tail):
+def named_extents(rows, base):
+    """Unambiguous names in the tail's function census, expressed as (offset, size)."""
+    functions = {}
+    for row in rows:
+        name, pos = row["name"], int(row["address"], 16) - base
+        if name and pos >= 0:
+            extent = (pos, int(row["size"]))
+            if name in functions and functions[name] != extent:
+                functions[name] = None
+            else:
+                functions[name] = extent
+    return functions
+
+
+def referenced_sections(sections, tail, functions, placed):
+    """Anchor ambiguous bodies with a named function extent and a caller's COFF REL32.
+
+    The caller must already occupy its census address. Both complete sections
+    must match their named extents, which excludes calls to a folded alias.
+    Addresses throughout are offsets in tail.
+    """
+    matches = {}
+    for sec in sections:
+        for name, value, _ in sec["symbols"]:
+            extent = functions.get(name)
+            if value == 0 and extent and extent[1] == sec["size"] and extent[0] in sec["cands"]:
+                matches.setdefault((name, extent[0]), []).append(sec)
+
+    targets = {}
+    for (_, pos), defs in matches.items():
+        if len(defs) != 1:
+            continue
+        caller = defs[0]
+        if placed.get(caller["id"]) != pos:
+            continue
+        for off, target in caller["calls"]:
+            delta = struct.unpack_from("<i", tail, pos + off)[0]
+            addend = struct.unpack_from("<i", caller["data"], off)[0]
+            targets.setdefault(target, set()).add(pos + off + 4 + delta - addend)
+
+    claims = set()
+    for (name, pos), defs in matches.items():
+        if len(defs) == 1 and targets.get(name) == {pos} and (name, 0, True) in defs[0]["symbols"]:
+            claims.add((defs[0]["id"], pos, pos + defs[0]["size"]))
+
+    # Aliases can name one section. A section needs one position, and its
+    # complete body must be disjoint from every other directly evidenced body.
+    conflicts = set()
+    for (sid, a, b), (other, c, d) in combinations(claims, 2):
+        if sid == other or (a < d and c < b):
+            conflicts.update((sid, other))
+    return {sid: pos for sid, pos, _ in sorted(claims) if sid not in conflicts}
+
+
+def identify(sections, tail, placements=None):
     """Place sections; returns {section id: tail offset}. Sections are dicts with
-    'id', 'member_key', 'cands' (offsets), 'size', 'align'."""
+    'id', 'member_key', 'cands' (offsets), 'size', 'align'. When placements are
+    supplied, replay only those candidates in descending order of evidence."""
     placed, taken = {}, []   # taken: sorted list of (start, end)
     alive = {s["id"]: set(s["cands"]) for s in sections if s["cands"]}
     by_id = {s["id"]: s for s in sections}
@@ -149,6 +212,12 @@ def identify(sections, tail):
             cs.difference_update([c for c in cs if c < pos + s["size"] and pos < c + o["size"]])
             if not cs:
                 del alive[other]
+
+    if placements is not None:
+        for sid, pos in placements.items():
+            if pos in alive.get(sid, ()):
+                place(sid, pos)
+        return placed, alive, inferred
 
     progress = True
     while progress:
@@ -308,6 +377,18 @@ def run(libdir, start, hints=None):
                     if s["id"] not in placed and hints[name] - base - value in s["cands"]:
                         s["cands"] = [hints[name] - base - value]
         placed, alive, inferred = identify(sections, tail)
+    with (ROOT / "data/functions.csv").open() as f:
+        functions = named_extents(csv.DictReader(f), base)
+    anchors = referenced_sections(sections, tail, functions, placed)
+    # Retain every independent placement that can coexist with the named REL32 targets.
+    if any(placed.get(sid) != pos for sid, pos in anchors.items()):
+        previous = placed
+        seeds = anchors.copy()
+        for sid, pos in previous.items():
+            seeds.setdefault(sid, pos)
+        placed, alive, _ = identify(sections, tail, seeds)
+        inferred = {sid for sid in inferred if placed.get(sid) == previous[sid]}
+    inferred.difference_update(anchors)
     records, covered = [], []
     for sid, pos in placed.items():
         s = sections[sid]
