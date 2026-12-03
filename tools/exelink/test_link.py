@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import coffgen
 import link_diag
@@ -26,6 +27,28 @@ class LibraryOrderTests(unittest.TestCase):
         self.assertEqual(libs[-1], "bink.lib")
         self.assertEqual(len(libs), len(set(libs)))
         self.assertEqual(set(link.IMPORT_LIBS) - set(libs), set())
+
+
+class HybridExitStatus(unittest.TestCase):
+    def test_successful_link_returns_image_comparison_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "hybrid"
+            out.mkdir()
+            (out / "image.map").touch()
+            retail = root / "retail.exe"
+            retail.touch()
+            summary = dict(link_exit_code=0, unresolved_after_stubs=0, duplicates=[], rounds=[], ordered_entries=0,
+                           matched_placed=0, stubs_placed=0, hybrid_rows_demoted_to_retail_bytes=[])
+            tail = dict(at_retail_address=0, symbols=0, displaced=0, not_in_map=0)
+            with (patch.object(paths, "WORK", root), patch.object(paths, "RETAIL", retail),
+                  patch.object(link, "run", return_value=summary), patch.object(mapcheck, "check", return_value={}),
+                  patch.object(mapcheck, "print_summary"), patch.object(link.taillink, "load_layout", return_value={}),
+                  patch.object(link.taillink, "check_map", return_value=tail),
+                  patch.object(link.compare_image, "main", return_value=1) as compare):
+                self.assertEqual(link.main(["--hybrid", "--out", str(out)]), 1)
+                compare.assert_called_once()
+
 
 
 def toolchain_ready():

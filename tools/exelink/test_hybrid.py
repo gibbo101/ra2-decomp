@@ -380,6 +380,11 @@ class CompareImageTests(unittest.TestCase):
         self.assertEqual(compare_image.differing_ranges(bytes(ours), text, 16), [(0x10, 0x21), (0x200, 0x201)])
         self.assertEqual(compare_image.differing_ranges(bytes(ours), text, 4), [(0x10, 0x11), (0x20, 0x21), (0x200, 0x201)])
         image = bytearray(0x700)
+        image[:2] = b"MZ"
+        image[0x80:0x84] = b"PE\0\0"
+        struct.pack_into("<H", image, 0x94, 0xe0)
+        struct.pack_into("<H", image, 0x98, 0x10b)
+        retail.by_name = {".text": retail.by_name[".text"]}
         struct.pack_into("<I", image, 0x3C, 0x80)
         struct.pack_into("<H", image, 0x86, 1)
         struct.pack_into("<I", image, 0x80 + 24 + 28, 0x400000)

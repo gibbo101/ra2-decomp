@@ -242,7 +242,7 @@ def main(argv=None):
         print(f"library tail: {tail['at_retail_address']} of {tail['symbols']} symbols at their original addresses "
               f"({tail['displaced']} displaced, {tail['not_in_map']} not in map)")
         if summary["link_exit_code"] == 0:
-            compare_image.main([str(out / "image.exe"), "--json", str(out / "compare.json")])
+            return compare_image.main([str(out / "image.exe"), "--json", str(out / "compare.json")])
     return 0 if summary["link_exit_code"] == 0 else 1
 
 
