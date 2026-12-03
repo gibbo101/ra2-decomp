@@ -44,6 +44,9 @@ original compiler turns into that function's exact bytes. MATCH means
   the file, even through the csv module, re-quotes every row.
 - Set WINEPREFIX to the worktree's own prefix before any wine or winedbg command, `--help`
   included: a bare call rewrites the default ~/.wine.
+- `check.compile_source` names its header directory after the process ID: run parallel
+  compiles as separate processes, never as threads in one process, or they delete each
+  other's headers.
 - tools/inlinebudget.py cannot rebuild a file that has a `#line` directive (queue.cpp); run
   it with `--src` on a copy without the directive. It cannot place probes among a
   constructor's member initialisers, so init-list call sites need hand-placed probes.
