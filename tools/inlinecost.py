@@ -491,6 +491,19 @@ class Site:
         return self.inline or self.own <= PLAIN_CAP
 
 
+def call_sites(callee: Site | None, *arguments: list[Site], receiver=()) -> list[Site]:
+    """Sites in a call expression, given argument expressions in C++ source order.
+
+    Argument and receiver sites spend the caller's budget even if the callee stays out
+    of line. Site.children describes only calls made inside the callee's body.
+    """
+    sites = [site for argument in reversed(arguments) for site in argument]
+    sites.extend(receiver)
+    if callee is not None:
+        sites.append(callee)
+    return sites
+
+
 def decide(caller_own: int, sites: list[Site]) -> dict[str, bool]:
     """Each site's expand (True) or call decision under the measured budget rules."""
     out = {}

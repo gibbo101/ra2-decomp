@@ -8,7 +8,8 @@ if/else, locals, class locals and temporaries, by-value class results, nested in
 with fillers in the caller and up to three nesting levels; some statements hold a tiny inline
 site of their own. Compiles them with the game flags under build/inlinecost_verify/ (deleted
 afterwards), reads which helper calls survive in each caller's listing, and compares every
-visible site with inlinecost.decide(). Exits 1 on any mismatch.
+visible site with inlinecost.decide(). --arguments selects call expressions with competing
+argument, receiver and callee sites instead. Exits 1 on any mismatch.
 """
 import argparse
 import random
@@ -20,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check  # noqa: E402
-from inlinecost import Site, decide  # noqa: E402
+from inlinecost import Site, call_sites, decide, own_size  # noqa: E402
 
 ROOT = check.ROOT
 OUT = ROOT / "build/inlinecost_verify"
@@ -135,6 +136,59 @@ def generate(seed: int, n: int) -> list[tuple[str, str, int, list[Site]]]:
     return [gen.case(c) for c in range(n)]
 
 
+def argument_cases(seed: int, n: int):
+    """Budget competition inside a call, using independent helper sizes and argument positions."""
+    rng = random.Random(seed)
+    cases = []
+    for i in range(n):
+        prefix = f"Arg{i}"
+        decls = []
+        leaves = []
+        for suffix in "ABC":
+            name = prefix + suffix
+            reps = rng.choice((20, 31, 40, 46, 62))
+            body = "".join(f"x = (x * 33u) ^ p[{j}];\n" for j in range(reps))
+            decls.append(f"inline unsigned {name}(unsigned x, unsigned *p) {{ {body} return x; }}")
+            leaves.append((f"{name}(x,p)", [Site(name, SCAFFOLD + 13 * reps)]))
+        rng.shuffle(leaves)
+        (a, sa), (b, sb), (c, sc) = leaves
+        # Each caller fits the 1000-node floor. Its argument sites compete at that level.
+        style = i % 6
+        convention = ("__cdecl", "__stdcall", "__fastcall")[(i // 6) % 3]
+        pair = prefix + "Pair"
+        decls.append(f"unsigned {convention} {pair}(unsigned,unsigned);")
+        if style == 0:
+            expr, sites = f"{pair}({a},{b})", call_sites(None, sa, sb)
+        elif style == 1:
+            expr = f"{pair}({pair}({a},{b}),{c})"
+            sites = call_sites(None, call_sites(None, sa, sb), sc)
+        elif style == 2:
+            expr = f"{pair}({a},{pair}({b},{c}))"
+            sites = call_sites(None, sa, call_sites(None, sb, sc))
+        else:
+            cls, recv, obj = prefix + "Box", prefix + "Recv", prefix + "Obj"
+            repeats = rng.choice((31, 46, 62))
+            mix = "".join(f"x = (x * 33u) ^ p[{j}];\n" for j in range(repeats))
+            method = mix + "return x ^ y;"
+            decls.append(f"struct {cls} {{ unsigned f(unsigned x,unsigned y,unsigned *p)"
+                         f" {{ {method} }} }}; extern {cls} {obj}[2];")
+            target = Site(cls + "::f", own_size(method, 3, member=True))
+            if style == 3:
+                expr, sites = f"{obj}[0].f({a},{b},p)", call_sites(target, sa, sb, [])
+            else:
+                # Use the receiver's result so both the computation and call remain observable.
+                receiver_body = mix + f"return &{obj}[x & 1u];"
+                decls.append(f"inline {cls} *{recv}(unsigned x,unsigned *p) {{ {receiver_body} }}")
+                receiver = [Site(recv, own_size(receiver_body, 2))]
+                arg, arg_sites = (a, sa) if style == 4 else ("x", [])
+                expr = f"{recv}(x,p)->f({arg},x,p)"
+                sites = call_sites(target, arg_sites, [], [], receiver=receiver)
+        name = f"ArgCaller{i}"
+        decls.append(f"unsigned {name}(unsigned x,unsigned *p) {{ return {expr}; }}")
+        cases.append((name, "\n".join(decls) + "\n", SCAFFOLD + SITE * len(sites), sites))
+    return cases
+
+
 def surviving_calls(listing: str) -> dict[str, list[str]]:
     """Function name -> the names its calls and tail jumps target, from a /FAs listing."""
     out, current = {}, None
@@ -195,8 +249,9 @@ def main():
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--arguments", action="store_true", help="verify inline sites inside call expressions")
     a = ap.parse_args()
-    cases = generate(a.seed, a.n)
+    cases = argument_cases(a.seed, a.n) if a.arguments else generate(a.seed, a.n)
     chunks = [cases[i:i + 4] for i in range(0, len(cases), 4)]
     OUT.mkdir(parents=True, exist_ok=True)
     try:
