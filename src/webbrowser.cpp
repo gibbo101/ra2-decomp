@@ -9,6 +9,7 @@
 #include <math.h>
 #include "dbgprint.h"
 #include "webbrowser.h"
+#include <atlbase.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
@@ -17,6 +18,45 @@
 #include "playerprofile.h"
 #include "wolopt.h"
 #include "session.h"
+
+class WebBrowser : public IWOLBrowserEvent
+{
+	public:
+		WebBrowser(void);
+		virtual ~WebBrowser(void);
+
+		bool Init(HWND window, RECT *rect);
+		void Show(void);
+		void Hide(void);
+		bool Show_Page(char *page);
+		bool Get_Page_URL(const char *page, char *url, int size);
+		bool Get_HTML_Path(char *path, int size);
+
+		virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppvObject);
+		virtual ULONG STDMETHODCALLTYPE AddRef(void);
+		virtual ULONG STDMETHODCALLTYPE Release(void);
+
+		virtual HRESULT STDMETHODCALLTYPE OnScriptQuit(void);
+		virtual HRESULT STDMETHODCALLTYPE OnBeforeNavigate(const wchar_t *url, const wchar_t *targetFrame);
+		virtual HRESULT STDMETHODCALLTYPE OnDocumentComplete(const wchar_t *url, BOOL isTopFrame);
+		virtual HRESULT STDMETHODCALLTYPE OnDownloadBegin(void);
+		virtual HRESULT STDMETHODCALLTYPE OnProgressChange(LONG progress, LONG progressMax);
+		virtual HRESULT STDMETHODCALLTYPE OnDownloadComplete(void);
+		virtual HRESULT STDMETHODCALLTYPE OnNavigateComplete(const wchar_t *url);
+		virtual HRESULT STDMETHODCALLTYPE OnStatusTextChange(const wchar_t *statusText);
+		virtual HRESULT STDMETHODCALLTYPE OnTitleChange(const wchar_t *title);
+		virtual HRESULT STDMETHODCALLTYPE OnNewWindow(void);
+		virtual HRESULT STDMETHODCALLTYPE OnShowMessage(const wchar_t *text, const wchar_t *caption, ULONG type, LONG *result);
+		virtual HRESULT STDMETHODCALLTYPE OnFailedPageCertification(void);
+		virtual HRESULT STDMETHODCALLTYPE OnErrorMsg(const wchar_t *error);
+		virtual HRESULT STDMETHODCALLTYPE OnRegisterLogin(const wchar_t *nick, const wchar_t *pass);
+
+		ULONG RefCount;
+		ATL::CComPtr<IWOLBrowser> Browser;
+		wchar_t PendingURL[512];
+		bool Visible;
+		HWND Window;
+};
 
 bool __fastcall FUN_00551630(const char *url);
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
