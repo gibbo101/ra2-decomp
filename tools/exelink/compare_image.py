@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Compare a linked image with the pinned retail image, section by section.
 
-Every section of IMAGE is compared with the bytes retail has at the same VAs (file-backed part
-only). Prints the sections' sizes against retail's and the differing byte ranges (ranges closer
+IMAGE must contain the same sections at the same addresses. Each section is compared
+through its virtual extent, including any zero-initialized tail. Prints the sections' sizes against retail's and the differing byte ranges (ranges closer
 than --merge bytes are joined). The PE headers are not compared (the linker writes its own). Exit status 0 when every section's bytes and virtual size equal retail's.
 
 With a placement.json (link.py --hybrid writes one next to image.exe) it also reports, per section, how
@@ -14,24 +14,19 @@ Usage:  GAMEMD_BINARY=gamemd.exe tools/exelink/compare_image.py IMAGE [--merge 1
 import argparse
 import json
 import os
-import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hybrid  # noqa: E402
+from verify_vtable import VerifyError, pe_sections  # noqa: E402
 
 
 def image_sections(data):
     """[(name, VA, virtual size, file bytes)] of a PE image."""
-    pe = struct.unpack_from("<I", data, 0x3C)[0]
-    base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
-    out = []
-    for i in range(struct.unpack_from("<H", data, pe + 6)[0]):
-        off = pe + 0xF8 + 40 * i
-        vsize, rva, rawsize, rawptr = struct.unpack_from("<IIII", data, off + 8)
-        out.append((data[off:off + 8].rstrip(b"\0").decode(), base + rva, vsize, data[rawptr:rawptr + min(vsize, rawsize)]))
-    return out
+    _, sections = pe_sections(data)
+    return [(name, va, size, data[ptr:ptr + min(size, rawsize)])
+            for name, va, size, ptr, rawsize in sections]
 
 
 def differing_ranges(ours, want, merge=16):
@@ -56,12 +51,26 @@ def differing_ranges(ours, want, merge=16):
 
 def compare(image, retail, merge=16):
     """{section: {"va", "vsize", "retail_vsize", "diff_bytes", "ranges": [(VA, length)]}}"""
+    sections = image_sections(image)
+    names = [name for name, *_ in sections]
+    if len(set(names)) != len(names):
+        raise VerifyError("duplicate linked section name")
+    missing = retail.by_name.keys() - set(names)
+    extra = set(names) - retail.by_name.keys()
+    if missing or extra:
+        raise VerifyError(f"section inventory differs: missing {sorted(missing)}, unexpected {sorted(extra)}")
     out = {}
-    for name, va, vsize, data in image_sections(image):
-        have = retail.by_name.get(name)
-        want = retail.fill(va, len(data))
+    for name, va, vsize, data in sections:
+        expected_va, expected_size, _, rawsize = retail.by_name[name]
+        if va != expected_va:
+            raise VerifyError(f"{name} starts at {va:#x}, expected {expected_va:#x}")
+        # Compare the common virtual extent, skipping the tail where both sides read as zeros.
+        # A virtual-size mismatch is reported separately, even when the common bytes match.
+        length = min(vsize, expected_size, max(len(data), rawsize))
+        data = data[:length].ljust(length, b"\0")
+        want = retail.fill(va, length) if length else b""
         ranges = differing_ranges(data, want, merge)
-        out[name] = {"va": va, "vsize": vsize, "retail_vsize": have[1] if have else None,
+        out[name] = {"va": va, "vsize": vsize, "retail_vsize": expected_size,
                      "diff_bytes": sum(a != b for a, b in zip(data, want)),
                      "ranges": [(va + lo, hi - lo) for lo, hi in ranges]}
     return out
@@ -114,7 +123,14 @@ def main(argv=None):
     if not binary:
         raise SystemExit("compare_image: GAMEMD_BINARY is not set")
     image = args.image.read_bytes()
-    result = compare(image, hybrid.Retail(binary), args.merge)
+    try:
+        result = compare(image, hybrid.Retail(binary), args.merge)
+    except VerifyError as exc:
+        print(f"image comparison failed: {exc}", file=sys.stderr)
+        if args.json:
+            args.json.write_text(json.dumps({"identical": False, "sections": {}, "origins": None,
+                                             "error": str(exc)}, indent=1) + "\n")
+        return 1
     clean = True
     for name, r in result.items():
         same_size = r["vsize"] == r["retail_vsize"]

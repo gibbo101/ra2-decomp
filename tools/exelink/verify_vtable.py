@@ -191,11 +191,17 @@ def load_pe(path, expected_sha):
     actual_sha = hashlib.sha256(data).hexdigest()
     if actual_sha.lower() != expected_sha.lower():
         raise VerifyError(f"binary SHA-256 mismatch: expected {expected_sha}, got {actual_sha}")
-    if data[:2] != b"MZ":
-        raise VerifyError("retail input has no DOS MZ header")
+    base, sections = pe_sections(data)
+    return data, base, sections
+
+
+def pe_sections(data):
+    """Read a PE32 section table and check that its declared file extents exist."""
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        raise VerifyError("input has no DOS MZ header")
     peoff = struct.unpack_from("<I", data, 0x3C)[0]
     if peoff + 24 > len(data) or data[peoff:peoff + 4] != b"PE\0\0":
-        raise VerifyError("retail input has no valid PE signature")
+        raise VerifyError("input has no valid PE signature")
     nsec = struct.unpack_from("<H", data, peoff + 6)[0]
     optsize = struct.unpack_from("<H", data, peoff + 20)[0]
     opt = peoff + 24
@@ -203,7 +209,7 @@ def load_pe(path, expected_sha):
         raise VerifyError("truncated PE optional header")
     magic = struct.unpack_from("<H", data, opt)[0]
     if magic != 0x10B:
-        raise VerifyError("retail PE is not PE32")
+        raise VerifyError("image is not PE32")
     image_base = struct.unpack_from("<I", data, opt + 28)[0]
     sec_table = opt + optsize
     if sec_table + nsec * 40 > len(data):
@@ -220,7 +226,7 @@ def load_pe(path, expected_sha):
             raise VerifyError(f"PE section {label} raw data exceeds file bounds")
         sections.append((name.rstrip(b"\0").decode("ascii", errors="replace"),
                          image_base + rva, vsize, rawptr, rawsize))
-    return data, image_base, sections
+    return image_base, sections
 
 
 def pe_dword(pe_data, sections, va):
