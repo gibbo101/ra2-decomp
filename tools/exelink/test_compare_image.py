@@ -24,7 +24,7 @@ class SectionComparison(unittest.TestCase):
             binary = Path(tmp) / "linked.exe"
             report = Path(tmp) / "report.json"
             original = pe_image()
-            retail = SimpleNamespace(by_name={".rdata": (0x401000, 8, 0x200, 8)},
+            retail = SimpleNamespace(pe=original, by_name={".rdata": (0x401000, 8, 0x200, 8)},
                                      fill=lambda va, size: original[0x200:0x200 + size])
             missing = bytearray(original)
             struct.pack_into("<H", missing, 0x86, 0)
@@ -42,10 +42,33 @@ class SectionComparison(unittest.TestCase):
                         self.assertEqual(compare_image.main([str(binary), "--json", str(report)]), expected)
                         self.assertEqual(json.loads(report.read_text())["identical"], expected == 0)
 
+    def test_loader_fields_checked_independently_of_section_bytes(self):
+        good = bytearray(pe_image())
+        opt = 0x98
+        struct.pack_into("<I", good, opt + 92, 16)
+        for index in (1, 2, 12):
+            struct.pack_into("<II", good, opt + 96 + 8 * index, 0x1000, 8)
+        retail = SimpleNamespace(pe=good, by_name={".rdata": (0x401000, 8, 0x200, 8)},
+                                 fill=lambda va, size: good[0x200:0x200 + size])
+        for off, fmt, value, message in (
+                (opt + 16, "I", 0x1234, "entry point"), (opt + 68, "H", 3, "subsystem"),
+                (0x84, "H", 0x8664, "machine"), (0x178 + 36, "I", 0xe0000040, "permissions"),
+                (opt + 104, "I", 0, "import directory"), (opt + 116, "I", 0, "resource directory"),
+                (opt + 192, "I", 0, "import address table"), (opt + 92, "I", 12, "import address table"),
+                (opt + 92, "I", 17, "exceeds optional header")):
+            with self.subTest(field=message, offset=off):
+                image = bytearray(good)
+                struct.pack_into("<" + fmt, image, off, value)
+                with self.assertRaisesRegex(compare_image.VerifyError, message):
+                    compare_image.compare(image, retail)
+        linked = bytearray(good)
+        struct.pack_into("<I", linked, 0x88, 12345)  # independent link timestamp
+        self.assertEqual(compare_image.compare(linked, retail)[".rdata"]["diff_bytes"], 0)
+
     def test_implicit_zero_tail_matches_explicit_zeroes(self):
         image = bytearray(pe_image(targets=(123, 0)))
         struct.pack_into("<I", image, 0x178 + 16, 4)
-        retail = SimpleNamespace(by_name={".rdata": (0x401000, 8, 0x200, 8)},
+        retail = SimpleNamespace(pe=image, by_name={".rdata": (0x401000, 8, 0x200, 8)},
                                  fill=lambda va, size: image[0x200:0x200 + size])
         self.assertEqual(compare_image.compare(image, retail)[".rdata"]["diff_bytes"], 0)
 

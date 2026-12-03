@@ -391,6 +391,7 @@ class CompareImageTests(unittest.TestCase):
         struct.pack_into("<IIII", image, 0x80 + 0xF8 + 8, 0x300, 0x1000, 0x300, 0x400)
         image[0x80 + 0xF8:0x80 + 0x100] = b".text\0\0\0"
         image[0x400:0x700] = ours
+        retail.pe[:0x200] = image[:0x200]
         result = compare_image.compare(bytes(image), retail)
         self.assertEqual(result[".text"]["diff_bytes"], 3)
         self.assertEqual(result[".text"]["ranges"], [(0x401010, 0x11), (0x401200, 1)])

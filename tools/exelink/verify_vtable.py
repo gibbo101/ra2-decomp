@@ -195,8 +195,8 @@ def load_pe(path, expected_sha):
     return data, base, sections
 
 
-def pe_sections(data):
-    """Read a PE32 section table and check that its declared file extents exist."""
+def pe_header_layout(data):
+    """Validate PE32 header bounds and return COFF, optional and section table offsets and count."""
     if len(data) < 0x40 or data[:2] != b"MZ":
         raise VerifyError("input has no DOS MZ header")
     peoff = struct.unpack_from("<I", data, 0x3C)[0]
@@ -210,10 +210,16 @@ def pe_sections(data):
     magic = struct.unpack_from("<H", data, opt)[0]
     if magic != 0x10B:
         raise VerifyError("image is not PE32")
-    image_base = struct.unpack_from("<I", data, opt + 28)[0]
     sec_table = opt + optsize
     if sec_table + nsec * 40 > len(data):
         raise VerifyError("truncated PE section table")
+    return peoff + 4, opt, sec_table, nsec
+
+
+def pe_sections(data):
+    """Read a PE32 section table and check that its declared file extents exist."""
+    _, opt, sec_table, nsec = pe_header_layout(data)
+    image_base = struct.unpack_from("<I", data, opt + 28)[0]
     section_table_end = sec_table + nsec * 40
     sections = []
     for i in range(nsec):
