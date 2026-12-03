@@ -1184,15 +1184,14 @@ void InfantryClass::Tunnel_AI(void)
 	if (!finished) {
 		int distance = Distance(LastTubeCoord);
 		TubeClass * tube = Tubes[CurrentTube];
-		DirType direction = DirType(Direction(LastTubeCoord));
+		DirType direction = Direction(LastTubeCoord);
 		int speed = Class->MaxSpeed;
 
 		int height_step;
 		{
 			Coord exit(tube->Get_Exit());
 			Coord enter(Cell(tube->Enter));
-			int count = tube->Get_Count();
-			height_step = (Map.Get_Height_GL(exit) - Map.Get_Height_GL(enter)) / count;
+			height_step = (Map.Get_Height_GL(exit) - Map.Get_Height_GL(enter)) / tube->Get_Count();
 		}
 
 		if (distance <= speed) {
@@ -1203,10 +1202,10 @@ void InfantryClass::Tunnel_AI(void)
 
 			if (!finished) {
 				Coord delta = Map[Adjacent_Cell(LastTubeCoord, tube->Dirs[CurrentTubeDir])].Cell_Coord() - Map[LastTubeCoord].Cell_Coord();
-				LastTubeCoord = LastTubeCoord + TPoint2D<int>(delta.X, delta.Y);
+				LastTubeCoord = LastTubeCoord + (TPoint2D<int> const &)delta;
 				LastTubeCoord.Z += height_step;
 
-				DirType dir = DirType(Direction(LastTubeCoord));
+				DirType dir = Direction(LastTubeCoord);
 				Coord new_coord = Move_Coord(PositionCoord, dir, speed - distance);
 				double divisor = _Tube_Divisor(tube_dir);
 				new_coord.Z += (speed - distance) / divisor * height_step;

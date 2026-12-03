@@ -881,7 +881,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, CoordStruct coord)
 		} else {
 			DirType land(DIR_N);
 			if (flyctrl != NULL) {
-				land = DirType(Facing_Dir(FacingType(flyctrl->Landing_Direction())));
+				land = DirType(FacingType(flyctrl->Landing_Direction()));
 			}
 			if (flyctrl == NULL || !flyctrl->Is_Locked()) {
 				LinkedTo->SecondaryFacing.Set_Desired(land);

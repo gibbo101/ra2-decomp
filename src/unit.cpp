@@ -3593,23 +3593,16 @@ int UnitClass::Do_MISSION_PATROL(void)
 	return(BASECLASS::Do_MISSION_PATROL());
 }
 
-static inline DirType & _Direction(DirType & dir, ObjectClass const * from, ObjectClass const * to)
-{
-	return(dir.Direction(from->Center_Coord(), to->Center_Coord()));
-}
-
 // FUNCTION: GAMEMD 0x00740B60
 FacingType UnitClass::Desired_Load_Dir(ObjectClass * passenger, Cell & moveto) const
 {
 	FacingType face = FACING_N;
 	FacingType faceto;
 	if (passenger != NULL) {
-		DirType direction = _Direction(direction, this, passenger);
-		faceto = (FacingType)direction.As_Dir256();
+		faceto = (FacingType)Direction(passenger->Center_Coord()).As_Dir256();
 	} else {
 		faceto = (FacingType)(PrimaryFacing.Current().Right_180()).As_Dir256();
 	}
-	int desired = (int)(signed char)faceto;
 
 	FacingType bestdir = FACING_N;
 	int bestval = -1;
@@ -3632,7 +3625,7 @@ FacingType UnitClass::Desired_Load_Dir(ObjectClass * passenger, Cell & moveto) c
 			}
 		}
 
-		value -= (int)abs((int)(signed char)DirType(face).As_Dir256() - desired);
+		value -= (int)abs((int)(signed char)DirType(face).As_Dir256() - (int)(signed char)faceto);
 		if (face == FACING_S) {
 			value -= 100;
 		}

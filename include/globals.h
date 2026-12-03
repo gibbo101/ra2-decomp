@@ -293,7 +293,6 @@ extern char BuildNumber[64];
 extern char BuildDate[64];
 
 extern int ReadyToQuit;
-extern bool IsOldSaveGame;
 
 extern bool TacticalActive;
 
@@ -301,7 +300,6 @@ extern CDTimerClass<FrameTimerClass> TournamentTimer;
 
 extern char Debug_ScenarioName[];
 
-extern Buffer * UnkBuffer;
 
 extern TiberianSunClassFactory TibSunFactory;
 

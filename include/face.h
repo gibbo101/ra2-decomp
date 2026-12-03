@@ -154,7 +154,7 @@ class DirType
 		const DirType & operator *= (int rvalue) { Facing *= rvalue; return *this; }
 		const DirType & operator /= (int rvalue) { Facing /= rvalue; return *this; }
 
-		bool operator >= (DirType const & rvalue) const {return abs(As_Int()) >= abs(rvalue.As_Int()); }
+		bool operator >= (DirType const & rvalue) const {int a = abs(As_Int()); int b = abs(rvalue.As_Int()); return a >= b;}
 
 		bool Is_Complete_Turn(DirType const & towards, DirType const & by)
 		{
