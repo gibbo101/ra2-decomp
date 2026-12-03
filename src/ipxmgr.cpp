@@ -1146,8 +1146,6 @@ void IPXManagerClass::Store_Stats(void)
 
 extern unsigned int DAT_00AC5210[];
 
-static inline Point2D * Scratch(Point2D const & p) { return (Point2D *)&p; }
-
 // FUNCTION: GAMEMD 0x00542620
 void IPXManagerClass::Multiplayer_Debug_Print(void)
 {

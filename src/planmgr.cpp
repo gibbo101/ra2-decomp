@@ -918,16 +918,6 @@ void PlanningNodeClass::Fill_Lead_Box(int color)
 	DSurface::Composite->Fill_Rect(clip, rect, color);
 }
 
-static inline Rect Inflated(Rect const & r, int n)
-{
-	Rect o = r;
-	o.X -= n;
-	o.Y -= n;
-	o.Width += 2 * n;
-	o.Height += 2 * n;
-	return o;
-}
-
 // FUNCTION: GAMEMD 0x00635560
 void PlanningNodeClass::Frame_Lead_Box(int color)
 {

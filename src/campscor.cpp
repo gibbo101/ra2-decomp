@@ -1086,21 +1086,6 @@ void __fastcall FUN_0046F8F0(HWND dialog)
 	}
 }
 
-inline void _Set_Image(HWND item, int i, Surface * first, Surface * second)
-{
-	if (item != NULL) {
-		if (DAT_0089E000[i]) {
-			if (i == 0) {
-				FUN_00603D30(item, first);
-			} else {
-				FUN_00603D30(item, second);
-			}
-		} else {
-			FUN_00603D30(item, NULL);
-		}
-	}
-}
-
 // FUNCTION: GAMEMD 0x0046FA20
 void __fastcall FUN_0046FA20(HWND dialog)
 {
@@ -1116,7 +1101,18 @@ void __fastcall FUN_0046FA20(HWND dialog)
 			} else {
 				continue;
 			}
-			_Set_Image(GetDlgItem(dialog, id), i, first, second);
+			HWND item = GetDlgItem(dialog, id);
+			if (item != NULL) {
+				if (DAT_0089E000[i]) {
+					if (i == 0) {
+						FUN_00603D30(item, first);
+					} else {
+						FUN_00603D30(item, second);
+					}
+				} else {
+					FUN_00603D30(item, NULL);
+				}
+			}
 		}
 	}
 }

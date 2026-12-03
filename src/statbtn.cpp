@@ -22,8 +22,6 @@
 // SYNTHETIC: GAMEMD 0x006C6520 SYMBOL
 // _$E2
 
-static inline Point2D * Scratch(Point2D const & p) { return (Point2D *)&p; }
-
 // FUNCTION: GAMEMD 0x006C6540
 StaticButtonClass::StaticButtonClass(unsigned , wchar_t const * text, TextPrintType style, int x, int y, int w, int h) :
 	BASECLASS(x, y, w, h, FlagEnum(0)),

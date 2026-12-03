@@ -554,16 +554,6 @@ bool MultiplayerGameMode::StartingPositionsToHouseBaseCells2(bool arg)
 	return(true);
 }
 
-static inline void Player_Owner_Mask(int & mask)
-{
-	for (int h = 0; h < Houses.Count(); h++) {
-		HouseTypeClass * type = Houses[h]->Class;
-		if (!type->IsMultiplayPassive) {
-			mask |= 1 << Houses[h]->Class->HeapID;
-		}
-	}
-}
-
 // FUNCTION: GAMEMD 0x005D6D80
 bool MultiplayerGameMode::Create_Starting_Objects(void)
 {
@@ -571,7 +561,12 @@ bool MultiplayerGameMode::Create_Starting_Objects(void)
 	int amount;
 	if (Session.Options.UnitCount > 0) {
 		amount = 0;
-		Player_Owner_Mask(amount);
+		for (int h = 0; h < Houses.Count(); h++) {
+			HouseTypeClass * type = Houses[h]->Class;
+			if (!type->IsMultiplayPassive) {
+				amount |= 1 << Houses[h]->Class->HeapID;
+			}
+		}
 		int total = 0;
 		int count = 0;
 		for (int u = 0; u < UnitTypes.Count(); u++) {

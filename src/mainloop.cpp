@@ -724,8 +724,6 @@ void Sync_Delay(void)
 
 extern unsigned DAT_008373A0;
 
-static inline Point2D * Scratch(Point2D const & p) { return (Point2D *)&p; }
-
 #include "_keyboar.h"
 #include "houstype.h"
 #include "dbgprint.h"

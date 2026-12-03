@@ -416,12 +416,6 @@ PlayerProfile::~PlayerProfile(void)
 {
 }
 
-static inline void WOL_PutInt(INIClass & ini, Wstring const & section, char const * key, int value)
-{
-	Wstring k(key);
-	ini.Put_Int(section, k, value, 0);
-}
-
 // FUNCTION: GAMEMD 0x0077A080
 void PlayerProfile::Save(Wstring const * name)
 {

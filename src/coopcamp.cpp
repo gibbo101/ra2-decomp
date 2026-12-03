@@ -269,7 +269,7 @@ void __fastcall FUN_0049B7E0(MPlayerScoreType * stats, bool second)
 	}
 }
 
-static inline void Coop_Format_Time(char * buffer, int time)
+inline void Format_Time(char * buffer, int time)
 {
 	if (buffer != NULL) {
 		if (time / 3600 > 99) time = 100 * 3600 - 1;
@@ -313,9 +313,9 @@ bool CoopCampaignClass::Next_Map(void)
 		Score2 += first.Score[0];
 		Score1 += second.Score[0];
 	}
-	Coop_Format_Time(gameTime, Scen->ElapsedTimer / 60);
+	Format_Time(gameTime, Scen->ElapsedTimer / 60);
 	Time += Scen->ElapsedTimer;
-	Coop_Format_Time(totalTime, Time);
+	Format_Time(totalTime, Time);
 	FUN_004068E0("@@@@ Game Time: %s, Total Time: %s\n", gameTime, totalTime);
 	CurrentMap++;
 	return true;

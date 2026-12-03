@@ -46,8 +46,6 @@ void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoi
 void Draw_Unit_Info(Surface * surface, ConvertClass * drawer, TechnoTypeClass * techtype, bool allowed);
 BitFont * __fastcall FUN_004A60D0(int flags);
 
-static inline Point2D * Scratch(Point2D const & p) { return (Point2D *)&p; }
-
 // SYNTHETIC: GAMEMD 0x004B67A0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004B67D0 SYMBOL

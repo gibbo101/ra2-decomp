@@ -715,28 +715,6 @@ void Send_Slot_Names(void);
 void PregameSetup(void);
 
 // True unless every player shares one team and the game mode forbids that.
-static inline bool Net2_Teams_Allowed(MultiplayerGameMode * mode)
-{
-	int team = -1;
-	for (int i = 0; i < 8; i++) {
-		NodeNameType * slot = Session.Slots[i];
-		if (FUN_005E9470(slot)) {
-			if (FUN_005E93F0(slot) && slot->Slot.SpectatorFlag != -1) {
-				if (i == 0) {
-					team = slot->Slot.Team;
-				} else if (team != slot->Slot.Team) {
-					return(true);
-				}
-			} else if (Is_AI_Entry(slot) && slot->Slot.SpectatorFlag != -1) {
-				if (team != Session.Options.AISlots.Allies[i]) {
-					return(true);
-				}
-			}
-		}
-	}
-	return(team < 0 || mode->vt_entry_04());
-}
-
 // FUNCTION: GAMEMD 0x005DC350
 bool Net2Remote_Connect(void)
 {
@@ -1144,7 +1122,27 @@ bool Net2Remote_Connect(void)
 		FUN_005E9E00(WS_Top_Window());
 
 		if (_netresponse == 0x588) {
-			if (!Net2_Teams_Allowed(mode)) {
+			int team = -1;
+			bool all_allied = true;
+			for (i = 0; i < 8; i++) {
+				NodeNameType * slot = Session.Slots[i];
+				if (FUN_005E9470(slot)) {
+					if (FUN_005E93F0(slot) && slot->Slot.SpectatorFlag != -1) {
+						if (i == 0) {
+							team = slot->Slot.Team;
+						} else if (team != slot->Slot.Team) {
+							all_allied = false;
+							break;
+						}
+					} else if (Is_AI_Entry(slot) && slot->Slot.SpectatorFlag != -1) {
+						if (team != Session.Options.AISlots.Allies[i]) {
+							all_allied = false;
+							break;
+						}
+					}
+				}
+			}
+			if (all_allied && team >= 0 && !mode->vt_entry_04()) {
 				PMessagePrintf(-1, StringTable::LoadString("TXT_CANNOT_ALLY", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x79a));
 				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
 				_netresponse = 0;

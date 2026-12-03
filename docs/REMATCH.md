@@ -54,5 +54,7 @@ Verdicts:
 | 0x00481A00 | CellClass::Goodie_Check | src/cell.cpp | forwarder `Crate_Sound_Coord` returning `Cell_Coord()` by value at two of the function's eleven sound sites (evidence: none) | FORCING 55.1% (6644/6668) with `Cell_Coord()` at both, as at the other nine; class (a): TPoint3D<int>(int,int,int) 0x0041C230 expands where the exe calls it |
 | 0x006163A0 | OwnerDraw::CheckBoxButtonHandler | src/ownrdraw.cpp | single-use helper `Rect_From_RECT` (evidence: none) | FORCING 77.7% (1477/1497) as `Rect drect(disprect.left, ...)`, 20 bytes short (not yet classed); TrackBarHandler 0x0061D950 also falls to 99.2% by declaration weight |
 | 0x004D6AA0 | FootClass::Do_MISSION_GUARD_AREA | src/foot.cpp | single-use helper `Is_Foot_Object`, ObjectClass::Is_Foot's body on an AbstractClass pointer (evidence: the exe's shift-and-mask test is Is_Foot's) | FORCING 81.3% (1723/1732) as cast.h's `As_Foot(ArchiveTarget)`; class (b): frame 0x38 against 0x3c, the helper's byte local holds a slot |
+| 0x005C2710 | MPCooperative::vt_entry_64 | src/mpcoop.cpp | single-use helper `Slot_Taken`, a colour search in a `do {} while` condition (evidence: none) | FORCING 89.9% (843/833) written out as a search setting a `taken` flag; class (a): the exe tests `pick != -2` before the search and loops straight from a hit, where the flag adds a byte and a second test |
+| 0x00640A40 | MapPreviewClass::DrawMap | src/preview.cpp | unused helper `Scratch` (evidence: none; identical unused copies in dropship, ipxmgr, mainloop and statbtn went) | SIDE-EFFECT: removing it flips DrawMap to 99.8% by declaration weight; declprobe restores it at +3 or more, and the file has only one later declaration (+2) to move up |
 
-FORCING 38, SIDE-EFFECT 2.
+FORCING 39, SIDE-EFFECT 3.

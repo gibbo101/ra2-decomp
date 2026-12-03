@@ -128,29 +128,6 @@ int __fastcall Map_Player_Count(char const * name)
 	return(count);
 }
 
-static inline void Reload_Campaigns(MPCooperative * coop)
-{
-	for (int j = coop->Campaigns.Count() - 1; j >= 0; --j) {
-		CoopCampaignClass * camp = coop->Campaigns[j];
-		if (camp) {
-			camp->FUN_0049B720();
-			operator delete(camp);
-		}
-	}
-	DynamicVectorClass<CoopCampaignClass *> * vec = &coop->Campaigns;
-	int max = vec->Length();
-	vec->Clear();
-	vec->Resize(max, 0);
-	int count;
-	DAT_0089F518.FUN_0049E4F0(&count);
-	for (int i = 0; i < count; ++i) {
-		CoopCampaignClass * raw = (CoopCampaignClass *)operator new(sizeof(CoopCampaignClass));
-		CoopCampaignClass * camp = raw ? raw->FUN_0049B610() : 0;
-		camp->FUN_0049CAF0(i);
-		vec->Add(camp);
-	}
-}
-
 // FUNCTION: GAMEMD 0x005C1470
 MPCooperative::MPCooperative(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
 	MultiplayerGameMode(title, tooltip, inifile, mapfilter, false, modeindex)
@@ -255,7 +232,25 @@ bool MPCooperative::vt_entry_1C(unsigned a)
 // FUNCTION: GAMEMD 0x005C18A0
 bool MPCooperative::vt_entry_10(void)
 {
-	Reload_Campaigns(this);
+	for (int j = Campaigns.Count() - 1; j >= 0; --j) {
+		CoopCampaignClass * camp = Campaigns[j];
+		if (camp) {
+			camp->FUN_0049B720();
+			operator delete(camp);
+		}
+	}
+	DynamicVectorClass<CoopCampaignClass *> * vec = &Campaigns;
+	int max = vec->Length();
+	vec->Clear();
+	vec->Resize(max, 0);
+	int count;
+	DAT_0089F518.FUN_0049E4F0(&count);
+	for (int i = 0; i < count; ++i) {
+		CoopCampaignClass * raw = (CoopCampaignClass *)operator new(sizeof(CoopCampaignClass));
+		CoopCampaignClass * camp = raw ? raw->FUN_0049B610() : 0;
+		camp->FUN_0049CAF0(i);
+		vec->Add(camp);
+	}
 	return(true);
 }
 
@@ -860,16 +855,6 @@ void MPCooperative::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 }
 
 
-static inline int Find_Player_Node(int house)
-{
-	for (int k = 0; k < Session.Players.Count(); k++) {
-		if (Session.Players[k]->Slot.HouseIndex == house) {
-			return(k);
-		}
-	}
-	return(-1);
-}
-
 // FUNCTION: GAMEMD 0x005C2D00
 int MPCooperative::FUN_005C2D00(int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied)
 {
@@ -965,7 +950,13 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 			if (!found) {
 				FUN_004068E0("Assigning Starting Points for house %d (%s)\n", h, (char const *)house->Class->IniName);
 				int start = FUN_005C2D00(h, &cells, satisfied);
-				int node = Find_Player_Node(h);
+				int node = -1;
+				for (int k = 0; k < Session.Players.Count(); k++) {
+					if (Session.Players[k]->Slot.HouseIndex == h) {
+						node = k;
+						break;
+					}
+				}
 				if (node != -1) {
 					Session.Players[node]->Set_Start(start);
 					Session.Players[node]->Set_Team(0);
