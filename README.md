@@ -23,7 +23,7 @@ section, and this is where its bytes come from:
 | Code | 97.8% | 2.2% | under 0.01% |
 | Initialised data (vtables, RTTI, strings, floats, globals, initialiser tables) | 86.8% | 3.7% | 9.5% |
 | Zero-initialised data | 97.4% declared | 0.2% | 2.4% undeclared |
-| Resources | | | 100% |
+| Resources (dialog, menu and version templates; artwork from your copy) | 16.5% | | 83.5% |
 
 Because everything is pinned to its retail address, the build is not yet relocatable: adding a
 class member or a virtual function and relinking breaks the layout. The next milestone is the
