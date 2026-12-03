@@ -205,14 +205,18 @@ void ScoreClass::Presentation()
 	FullFont->String_Width(str);
 	x = XPos - FullFont->String_Width(str) / 2 + 552;
 	PRINT(str, x, YPos + 13, FullFont);
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 	Keyboard->Clear();
 
 	total = Do_Calc(PlayerPtr);
 	wchar_t dest[64];
 	swprintf(dest, L"%3d%%", total);
 	PRINT(dest, XPos + 520, YPos + 60, BigFont);
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 
 	for (i = 0; i < 10; i++) {
 		WIPE(curr01shape, XPos + 481, YPos + 148);
@@ -225,7 +229,9 @@ void ScoreClass::Presentation()
 	FullFont->String_Width(str);
 	x = XPos - FullFont->String_Width(str) / 2 + 560;
 	PRINT(str, x, YPos + 193, FullFont);
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 	rect.Set(XPos + 481, YPos + 148, 150, 120);
 	SurfacePtr->Blit_From(rect, *HiddenSurface, rect, false, true);
 	AlternateSurface->Blit_From(rect, *HiddenSurface, rect, false, true);
@@ -242,7 +248,9 @@ void ScoreClass::Presentation()
 	FullFont->String_Width(str);
 	x = XPos - FullFont->String_Width(str) / 2 + 542;
 	PRINT(str, x, YPos + 366, FullFont);
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 	Print_Minutes(Scen->ElapsedTimer / 60);
 
 	DoSound("Emblem", 256);
@@ -258,20 +266,26 @@ void ScoreClass::Presentation()
 	FullFont->String_Width(str);
 	x = XPos - FullFont->String_Width(str) / 2 + 316;
 	PRINT(str, x, YPos + 300, FullFont);
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 
 	str = FETCH("TXT_STRUCTURES", 613);
 	x = XPos + 194;
 	PRINT(str, x, YPos + 247, FullFont);
 	x = XPos + 328;
 	PRINT(str, x, YPos + 247, FullFont);
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 	str = FETCH("TXT_UNITS", 628);
 	x = XPos - FullFont->String_Width(str) / 2 + 290;
 	PRINT(str, x, YPos + 247, FullFont);
 	x = XPos - FullFont->String_Width(str) / 2 + 422;
 	PRINT(str, x, YPos + 247, FullFont);
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 	Do_Graphs();
 	while (StillUpdating) {
 		Call_Back_Delay(1);
@@ -327,7 +341,9 @@ void ScoreClass::Presentation()
 			char *levelstr = scorestr + 16;
 			sprintf(levelstr, "%02d", hallfame[i].level);
 			PRINT(levelstr, XPos + 151, YPos + 242 + i * 16, FullFont);
-			Wait_For_Print(obj);
+			while (!Score_Object_Not_Present(obj)) {
+				Call_Back_Delay(1);
+			}
 		}
 		Call_Back_Delay(1);
 	}
@@ -446,13 +462,6 @@ void ScoreClass::Cycle_Wait_Click(bool cycle)
 		}
 	}
 	Keyboard->Clear();
-}
-
-void ScoreClass::Wait_For_Print(ScoreAnimClass * obj)
-{
-	while (!Score_Object_Not_Present(obj)) {
-		Call_Back_Delay(1);
-	}
 }
 
 // FUNCTION: GAMEMD 0x0068ED80
@@ -643,7 +652,9 @@ void ScoreClass::Show_Credits(void)
 	ScoreAnimClass *obj = new ScorePrintClass(str, XPos + x, YPos + 214, FullFont, false);
 	Alloc_Object(obj);
 
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 }
 
 // FUNCTION: GAMEMD 0x0068F9B0
@@ -666,7 +677,9 @@ void ScoreClass::Print_Minutes(int time)
 	ScoreAnimClass *obj = new ScorePrintClass(str, x, YPos + 322, BigFont, false);
 	Alloc_Object(obj);
 
-	Wait_For_Print(obj);
+	while (!Score_Object_Not_Present(obj)) {
+		Call_Back_Delay(1);
+	}
 }
 
 // FUNCTION: GAMEMD 0x0068FB10

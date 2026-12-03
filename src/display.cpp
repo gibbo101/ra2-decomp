@@ -84,13 +84,6 @@ namespace Unsorted {
 	extern int MuteSWLaunches;
 }
 extern bool Debug_ForceScenario;
-template<class T> inline T Bound2(T original, T minval, T maxval)
-{
-	T ret = original;
-	if (ret < minval) ret = minval;
-	if (ret >= maxval) ret = maxval-1;
-	return(ret);
-}
 
 extern bool DAT_00884D44;
 void __fastcall Unselect_All(void);
@@ -1854,8 +1847,12 @@ void DisplayClass::Mouse_Left_Held(Point2D const & point)
 	if (IsRubberBand && !IsWaypointMode && !PlaceBeaconMode) {
 		Rect rect = DSurface::ViewBounds;
 		Point2D npoint = point;
-		int x = Bound2(npoint.X, 0, rect.Width);
-		int y = Bound2(npoint.Y, 0, rect.Height);
+		int x = npoint.X;
+		if (x < 0) x = 0;
+		if (x >= rect.Width) x = rect.Width - 1;
+		int y = npoint.Y;
+		if (y < 0) y = 0;
+		if (y >= rect.Height) y = rect.Height - 1;
 		npoint.X = x;
 		npoint.Y = y;
 		if (npoint != (Point2D &)NewX) {

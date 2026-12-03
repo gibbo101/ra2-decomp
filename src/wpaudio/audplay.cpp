@@ -138,7 +138,7 @@ static int threadCreated;
 
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 
-static __forceinline int recalcBuffering(AudioStreamer * as, TimeStamp buffering, AudioFormat * format)
+static int recalcBuffering(AudioStreamer * as, TimeStamp buffering, AudioFormat * format)
 {
 	unsigned size;
 	StmStream * stm;
