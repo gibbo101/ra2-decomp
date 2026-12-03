@@ -2481,7 +2481,7 @@ bool CellClass::Goodie_Check(FootClass * object)
 			case CRATE_REVEAL:
 				FUN_004068E0("Crate at %d,%d contains 'reveal'\n", CellID.X, CellID.Y);
 				Map.Reveal(object->House);
-				VocClass::PlayAt(Rule->CrateRevealSound, Crate_Sound_Coord(*this));
+				VocClass::PlayAt(Rule->CrateRevealSound, Cell_Coord());
 				break;
 
 			case CRATE_UNIT: {
