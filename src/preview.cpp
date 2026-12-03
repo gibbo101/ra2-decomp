@@ -79,7 +79,6 @@ MapPreviewClass::~MapPreviewClass(void)
 	}
 }
 
-static inline Point2D * Scratch(Point2D const & p) { return (Point2D *)&p; }
 void * __fastcall FileSystem_LoadWholeFileEx(char const * name, bool & loaded);
 ConvertClass * FUN_0072E280(void);
 
@@ -176,8 +175,10 @@ void MapPreviewClass::DrawMap(XSurface & surface)
 			if (j == 0 || j <= i) {
 				if (Scen->Is_Valid_Waypoint(j)) {
 					Point2D pixel = Cell_To_Preview_Pixel(Scen->Get_Waypoint_Cell(j));
-					pixel = pixel - Point2D(minx, miny);
-					Rect rect(2 * pixel.X - 1, pixel.Y - 1, 4, 4);
+					Point2D offset = pixel - Point2D(minx, miny);
+					int x = 2 * offset.X - 1;
+					int y = offset.Y - 1;
+					Rect rect(x, y, 4, 4);
 					SurfacePtr->Fill_Rect(SurfacePtr->Get_Rect(), rect, DSurface::Build_Hicolor_Pixel(0, 0, 0));
 				}
 			}
