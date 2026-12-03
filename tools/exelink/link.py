@@ -48,6 +48,7 @@ import compare_image  # noqa: E402
 import datasource  # noqa: E402
 import hybrid as hybrid_module  # noqa: E402
 import implib  # noqa: E402
+import idata
 import import_thunks  # noqa: E402
 import link_diag  # noqa: E402
 import mapcheck  # noqa: E402
@@ -140,6 +141,7 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
     bink = out / "binkw32.lib"
     implib.build_from_def(paths.BINKDEF, bink)
     import_archives = import_thunks.long_libraries(paths.LIBDIR, bink, out / "import_libs") if source_data else None
+    import_pieces, import_targets = idata.plan(retail, import_archives) if source_data else ([], {})
     library_names = library_symbols([bink])
     extra, rounds = set(), []
     pin_plan = None
@@ -151,10 +153,10 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
         result = stubgen.plan(objdir, library_names, out / "stubs", extra, pin_data=pin_data, pin_plan=pin_plan,
                               order_tail=order_tail, libdir=paths.LIBDIR, retail=retail,
                               source_data=source_data, data_reject=reject, data_search=search,
-                              import_archives=import_archives)
+                              import_archives=import_archives, import_pieces=import_pieces)
         objects = result["objects"]
         if source_data:
-            data_obj, _ = hybrid_module.data_object(retail, result["_data_pieces"])
+            data_obj, _ = hybrid_module.data_object(retail, result["_data_pieces"], import_targets=import_targets)
             (out / "hybrid_data.obj").write_bytes(data_obj)
         includes = ()
         if hybrid:
@@ -180,7 +182,7 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
         symbols = []
         for p in result.get("_data_pieces", ()):
             section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
-            placement.append([section, p["va"], p["size"], "project", p["names"][0]])
+            placement.append([section, p["va"], p["size"], p.get("origin", "project"), p["names"][0]])
             owners = p.get("owners") or [p.get("object", "")] * len(p["names"])
             for (name, off, size), owner in zip(data_symbols(p), owners):
                 symbols.append([section, p["va"] + off, size, name, p["kind"], owner])

@@ -42,12 +42,12 @@ def parse_coff(path):
     return parse_coff_bytes(Path(path).read_bytes())
 
 
-def parse_coff_bytes(data):
+def parse_coff_bytes(data, *, allow_optional_header=False):
     """Parse a COFF object, including a member read directly from an archive."""
     if len(data) < 20:
         raise VerifyError("truncated COFF header")
     machine, nsec, _, symptr, nsyms, optsize, _ = struct.unpack_from("<HHIIIHH", data)
-    if machine != 0x14C or optsize != 0:
+    if machine != 0x14C or (optsize and not allow_optional_header):
         raise VerifyError("input is not an i386 COFF object")
     section_table = 20 + optsize
     if section_table + nsec * 40 > len(data):

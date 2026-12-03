@@ -47,6 +47,7 @@ from pathlib import Path
 import coffgen
 import datasource
 import hybrid as hybrid_module
+import idata
 import import_thunks
 import pindata
 import rttimap
@@ -228,7 +229,7 @@ def link_order(index, manifest):
 
 def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents=None, symbol_bindings=None,
          pin_data=False, pin_plan=None, order_tail=False, libdir=None, tail_layout=None, retail=None,
-         source_data=False, data_reject=(), data_search=(), library_imports=False, keep=(), import_archives=None):
+         source_data=False, data_reject=(), data_search=(), library_imports=False, keep=(), import_archives=None, import_pieces=()):
     hybrid = retail is not None   # hybrid.Retail: stubs carry retail bytes, leftovers leave the image
 
     def code_fill(va, size):
@@ -843,6 +844,8 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
     data_pieces, data_report = [], None
     if source_data:
         data_pieces, data_rejected = datasource.assign(data_candidates, data_rejected)
+        data_pieces.extend(idata.unclaimed(import_pieces, data_pieces))
+        data_pieces.sort(key=lambda p: p["va"])
         for piece in data_pieces:   # data targets of a piece are absolute, like the references of matched code
             for _, tname, _ in piece["relocs"]:
                 va = datasource.pin_address(tname)
