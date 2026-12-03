@@ -4,7 +4,7 @@
 
 IMAGE must contain the same sections at the same addresses. Each section is compared
 through its virtual extent, including any zero-initialized tail. Prints the sections' sizes against retail's and the differing byte ranges (ranges closer
-than --merge bytes are joined). The PE headers are not compared (the linker writes its own). Exit status 0 when every section's bytes and virtual size equal retail's.
+than --merge bytes are joined). The entry point, loader directories, subsystem and section permissions must also agree with retail.
 
 With a placement.json (link.py --hybrid writes one next to image.exe) it also reports, per section, how
 many bytes of the image come from compiled project objects, from toolchain libraries and from retail fill.
@@ -14,12 +14,13 @@ Usage:  GAMEMD_BINARY=gamemd.exe tools/exelink/compare_image.py IMAGE [--merge 1
 import argparse
 import json
 import os
+import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hybrid  # noqa: E402
-from verify_vtable import VerifyError, pe_sections  # noqa: E402
+from verify_vtable import VerifyError, pe_header_layout, pe_sections  # noqa: E402
 
 
 def image_sections(data):
@@ -27,6 +28,31 @@ def image_sections(data):
     _, sections = pe_sections(data)
     return [(name, va, size, data[ptr:ptr + min(size, rawsize)])
             for name, va, size, ptr, rawsize in sections]
+
+
+def loader_fields(data):
+    """PE32 fields which describe how the executable is mapped and entered."""
+    coff, opt, table, count = pe_header_layout(data)
+    if table - opt < 96:
+        raise VerifyError("truncated PE32 loader fields")
+    directories = struct.unpack_from("<I", data, opt + 92)[0]
+    if directories > (table - opt - 96) // 8:
+        raise VerifyError("PE data directory count exceeds optional header")
+    fields = {
+        "machine": struct.unpack_from("<H", data, coff)[0],
+        "entry point RVA": struct.unpack_from("<I", data, opt + 16)[0],
+        "image base": struct.unpack_from("<I", data, opt + 28)[0],
+        "subsystem": struct.unpack_from("<H", data, opt + 68)[0],
+    }
+    for index, name in ((1, "import"), (2, "resource"), (12, "import address table")):
+        fields[name + " directory"] = (struct.unpack_from("<II", data, opt + 96 + 8 * index)
+                                       if index < directories else (0, 0))
+    for i in range(count):
+        section = table + 40 * i
+        name = data[section:section + 8].rstrip(b"\0").decode("ascii", errors="replace")
+        flags = struct.unpack_from("<I", data, section + 36)[0]
+        fields[name + " permissions"] = flags & 0xE0000000  # execute, read, write
+    return fields
 
 
 def differing_ranges(ours, want, merge=16):
@@ -59,6 +85,10 @@ def compare(image, retail, merge=16):
     extra = set(names) - retail.by_name.keys()
     if missing or extra:
         raise VerifyError(f"section inventory differs: missing {sorted(missing)}, unexpected {sorted(extra)}")
+    actual = loader_fields(image)
+    for field, expected in loader_fields(retail.pe).items():
+        if actual[field] != expected:
+            raise VerifyError(f"{field}: linked {actual[field]}, expected {expected}")
     out = {}
     for name, va, vsize, data in sections:
         expected_va, expected_size, _, rawsize = retail.by_name[name]
