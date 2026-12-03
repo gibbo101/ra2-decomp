@@ -1799,11 +1799,6 @@ static inline Point2D Cell_Fraction(Coord const & x, Coord const & y)
 	return Point2D(x.X & (CELL_LEPTON_W - 1), y.Y & (CELL_LEPTON_H - 1));
 }
 
-static inline DirType Coord_Direction(Coord const & coord1, Coord const & coord2)
-{
-	return(fastmath::atan2((double)coord1.Y - (double)coord2.Y, (double)coord2.X - (double)coord1.X));
-}
-
 // FUNCTION: GAMEMD 0x0051D0D0
 void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 {
@@ -1827,7 +1822,7 @@ void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 		FacingType toface;
 
 		if (threat != COORD_NONE) {
-			toface = Dir_Facing(Coord_Direction(threat, PositionCoord));
+			toface = DirType().Direction(threat, PositionCoord).As_Dir8();
 			toface = (FacingType)(toface + Random_Pick(FACING_FIRST, FACING_180) - FACING_90);
 		} else {
 			Point2D coord = Cell_Fraction(Center_Coord(), Center_Coord());

@@ -35,7 +35,7 @@ Sites still needing a local form under F1:
 Pattern: every (a) loss is 0x0041C230 kept out of line in the exe; every (b) loss is the order of Length's three `fild` loads.
 
 ### Free Direction(Coord, Coord)
-V1 current (`int x1,x2; double angle; return DirType(angle)`): 0 lost. V2 TibSun's: 6 lost (Scatter, LaserDraw Draw_It, Exit_Object, Docking_Coord, Do_MISSION_MISSILE, Rocket Process). V3 infantry's local copy: 17 lost. V1 stays. Infantry `Coord_Direction` (Scatter 0x0051D0D0) loses (b) under V1 at 86.1%.
+V1 current (`int x1,x2; double angle; return DirType(angle)`): 0 lost. V2 TibSun's: 6 lost (Scatter, LaserDraw Draw_It, Exit_Object, Docking_Coord, Do_MISSION_MISSILE, Rocket Process). V3 infantry's local copy: 17 lost. V1 stays. Scatter (0x0051D0D0) scores 86.1%, (b), with the free V1 function and `Dir_Facing`. The member form `DirType().Direction(threat, PositionCoord).As_Dir8()` matches 1,568/1,568.
 
 ### ObjectClass::Direction(Coord) const
 object.h declares it without a body; walk, building and rocket each define it inline as `::Direction(Center_Coord(), coord)`, and all three need that level (calling `::Direction` directly loses walk Movement_AI 0x0075AEC0, UpdateBunker 0x00458E50, Rocket Process 0x006622C0). Good evidence of a real object.h inline with the free-form body. Moving it into object.h keeps those three exact but flips 9 heap-sensitive non-callers, all (b): Generate_Urban_Buildings 0x005A6510, DefaultHandler 0x00610CA0, TrackBarHandler 0x0061D950, DrawMap 0x00640A40, Print_CRCs 0x0064DEA0, RulesClass::General 0x0066D530, WinMain 0x006BB9A0, OnLadderList 0x007A3100, OnChannelJoin 0x007A5890. Not a plain weight shift (declprobe 0..10 on Print_CRCs finds no count). Better source, (b)-only losses, not landable yet.
@@ -56,7 +56,7 @@ Header body pinned by 0x0050E3A0. coord.cpp `_Move_Coord` is a pure forwarder: a
 ### Open question 8 (steered matches and local copies in this family)
 | Function(s) | Helper | What the use site carries |
 |---|---|---|
-| Scatter 0x0051D0D0 | Direction | `Coord_Direction` + REMATCH `Cell_Fraction` |
+| Scatter 0x0051D0D0 | Direction | `DirType::Direction` + REMATCH `Cell_Fraction` |
 | Bullet_Explodes 0x00468D80 | Distance | `Coord_Dist` (converted form) |
 | Building_Player_Detector_Covers_Target 0x0043B150 | Distance | converted form written out in its two inlined callees |
 | Can_Demolish, Lagging_Units | Distance | single-use named-local helpers |
@@ -270,7 +270,7 @@ P is the best-supported form: the RA2 1.001 decomp matched Nearing_Target, hover
 | unit `_Direction` x2 | Tunnel_AI 0x007359F0 | keep; P matches |
 | unit `_Direction(DirType &, ...)` | Desired_Load_Dir 0x00740B60 | keep; P loses the Adjacent_Cell tie (5+ named locals) |
 | hover `Facing_To` x2 | Process 0x00514310, Motion_AI 0x00515ED0 | keep; P matches |
-| infantry `Coord_Direction` | Scatter 0x0051D0D0 | keep: the free-body family, not this level (see Distance and direction) |
+| infantry `Coord_Direction` | Scatter 0x0051D0D0 | removed: the member followed by `As_Dir8()` matches |
 
 ### Nearing_Target's Facing_Dir
 The extra site is not a nesting level: inlinebudget on TibSun's `land = DirType(FacingType(x))` flips DirType::operator>= 0x004D03D0 back to a call with 1 more inline site anywhere after it, or 0..8 units less pool. `land = Facing_Dir(FacingType(x))` (TibSun's implicit Dir256 conversion, as in `PrimaryFacing.Set(Facing_Dir(...))`) matches too, but only because Facing_Dir is that site.
@@ -304,7 +304,6 @@ The ties above follow the function's counted symbols (localprobe), so each fix i
 
 ### Open
 - Rocket Process keeps `DirType(LinkedTo->Direction(MovingDestination))`: it needs +1 or more (any count up to +17 matches), and no natural form gave it. A named `DirType dir` is 93.8%, TibSun's jumpjet spelling `DirType().Direction(LinkedTo->Center_Coord(), MovingDestination)` 67.7%, the free Direction 78.4%. meastes' base twin reaches it through a by-value `Direction_To(ObjectClass *, CoordStruct const &)` helper.
-- Infantry `Coord_Direction` (Scatter) is the free-body family, not this level.
 - TS 2.03 Tunnel_AI calls the member at its first site only. If OpenTS's ObjectClass::Direction(Coord) carries this body, that split should follow from the TS budget.
 
 ## AbstractClass flag tests (3 December 2026)
