@@ -4492,16 +4492,11 @@ int CellClass::GetLevel(void) const
 	return(Height + (IsBridgeDeck ? BRIDGE_CELL_HEIGHT : 0));
 }
 
-inline bool Is_Foot_Object(AbstractClass * const & p)
-{
-	return(p != NULL && (p->AbstractFlags & 4) != 0);
-}
-
 // FUNCTION: GAMEMD 0x00487D70
 bool CellClass::TryAssignJumpjet(FootClass * foot)
 {
 	if (foot == NULL) {
-		if (Is_Foot_Object(Jumpjet)) {
+		if (As_Foot(Jumpjet)) {
 			As_Foot(Jumpjet)->Jumpjet_OccupyCell(CELL_NONE);
 		}
 		Jumpjet = NULL;

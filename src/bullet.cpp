@@ -896,16 +896,6 @@ void BulletClass::Bullet_Explodes(bool forced)
 	}
 }
 
-static inline ObjectClass * Object_Of(AbstractClass * target)
-{
-	return(target == NULL ? NULL : ((target->AbstractFlags & 2) ? (ObjectClass *)target : NULL));
-}
-
-static inline bool Is_Foot_Object(AbstractClass const * target)
-{
-	return(target != NULL && (target->AbstractFlags & 4));
-}
-
 // FUNCTION: GAMEMD 0x004690B0
 void BulletClass::Detonate(Coord const & coord)
 {
@@ -925,7 +915,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	if (Warhead->MindControl) {
 		if (Payback != NULL && Payback->CaptureManager != NULL) {
-			ObjectClass * object = Object_Of(TarCom);
+			ObjectClass * object = TarCom == NULL ? NULL : ((TarCom->AbstractFlags & 2) ? (ObjectClass *)TarCom : NULL);
 			bool player = (TarCom != NULL && (TarCom->AbstractFlags & 1) && ((TechnoClass *)TarCom)->House->Is_Player_Control());
 			if (object != NULL && object->IsActive && object->Tag != NULL) {
 				object->Tag->Spring(TEVENT_ATTACKED, object, DAT_0089DDF0, false, Payback);
@@ -964,7 +954,7 @@ void BulletClass::Detonate(Coord const & coord)
 		}
 	} else if (Warhead->IsLocomotor) {
 		if (Payback != NULL && Payback->LocomotorTarget != TarCom && Payback->LocomotorSource == NULL) {
-			if (!Is_Foot_Object(Payback) || !As_Foot(Payback)->IsAttackedByLocomotor) {
+			if (!As_Foot(Payback) || !As_Foot(Payback)->IsAttackedByLocomotor) {
 				bool infactory = false;
 				if (TarCom != NULL && TarCom->Fetch_RTTI() == RTTI_UNIT) {
 					TechnoClass * contact = As_Unit(TarCom)->FUN_0065AD30(0);
@@ -980,9 +970,9 @@ void BulletClass::Detonate(Coord const & coord)
 				}
 
 				if (TarCom != NULL && !infactory) {
-					if (!Is_Foot_Object(TarCom) || As_Foot(TarCom)->In_Which_Layer() == LAYER_GROUND) {
+					if (!As_Foot(TarCom) || As_Foot(TarCom)->In_Which_Layer() == LAYER_GROUND) {
 						FootClass * foot = (FootClass *)TarCom;
-						if (Is_Foot_Object(foot) && !foot->IsIronCurtained()) {
+						if (As_Foot(foot) && !foot->IsIronCurtained()) {
 							if ((TarCom != NULL && TarCom->Fetch_RTTI() == RTTI_UNIT) || (TarCom != NULL && TarCom->Fetch_RTTI() == RTTI_AIRCRAFT)) {
 								if (!foot->IsAttackedByLocomotor && foot->Techno_Type_Class()->Size < Strength) {
 									Payback->ImbueLocomotor(foot, Warhead->Locomotor);

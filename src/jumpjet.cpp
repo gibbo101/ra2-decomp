@@ -392,13 +392,6 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 	}
 }
 
-static inline void Release_Jumpjet(FootClass * const & foot)
-{
-	if (foot->Get_Cell_Ptr()->Jumpjet == foot) {
-		foot->Get_Cell_Ptr()->TryAssignJumpjet(NULL);
-	}
-}
-
 // FUNCTION: GAMEMD 0x0054BD30
 void JumpjetLocomotionClass::Process_Hover(void)
 {
@@ -649,7 +642,9 @@ void JumpjetLocomotionClass::Process_Descent(void)
 				Map.RevealArea3(LinkedTo->PositionCoord, LinkedTo->LastSightRange - 3, LinkedTo->LastSightRange + 3, 0);
 			}
 
-			Release_Jumpjet(LinkedTo);
+			if (LinkedTo->Get_Cell_Ptr()->Jumpjet == LinkedTo) {
+				LinkedTo->Get_Cell_Ptr()->TryAssignJumpjet(NULL);
+			}
 			AircraftTracker.Remove(LinkedTo);
 			CurrentState = GROUNDED;
 			LinkedTo->Get_Cell_Ptr()->Goodie_Check(LinkedTo);

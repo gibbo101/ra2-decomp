@@ -132,15 +132,6 @@ struct FileSystem {
 };
 Point2D Lerp(Point2D const & a, Point2D const & b, float t);
 
-static inline bool Is_Foot_Object(ObjectClass const * object)
-{
-	if (object == NULL) {
-		return(false);
-	}
-	unsigned char flag = (object->AbstractFlags >> 2) & 1;
-	return(flag != 0);
-}
-
 
 DynamicVectorClass<DirtyAreaStruct> Tactical::DirtyAreas;
 
@@ -953,7 +944,7 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 					techno->Draw_Action_Line(false, 0);
 				}
 			} else {
-				if (Building_Player_Detector_Covers_Target(techno) && Is_Foot_Object(techno) && !techno->IsInLimbo) {
+				if (Building_Player_Detector_Covers_Target(techno) && techno->Is_Foot() && !techno->IsInLimbo) {
 					((FootClass *)techno)->FUN_004DC340();
 				}
 				if (planning) continue;
@@ -2271,7 +2262,7 @@ void Tactical::Draw_Objects(bool forced)
 			ObjectClass * obj = DisplayClass::Layer[layer][index];
 			obj->IsVisible = false;
 
-			if (Is_Foot_Object(obj)) {
+			if (obj->Is_Foot()) {
 				position = obj->PositionCoord;
 				if (view.Is_Point_Within(Point2D(position.X, position.Y))) {
 					obj->Destination_Coord();
@@ -2350,7 +2341,7 @@ void Tactical::Draw_Objects(bool forced)
 		for (int index2 = 0; index2 < count; index2++) {
 			ObjectClass * obj2 = DisplayClass::Layer[layer2][index2];
 			if (obj2->IsVisible && obj2 != NULL && obj2->Is_Techno()) {
-				if (Is_Foot_Object(obj2)) {
+				if (obj2->Is_Foot()) {
 					obj2->Destination_Coord();
 					if (MainWindow && !Unsorted::ArmageddonMode && Scen->Special.IsFogOfWar && Map.Is_Fogged(obj2->PositionCoord)) {
 						continue;

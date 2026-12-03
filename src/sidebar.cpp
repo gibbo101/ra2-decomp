@@ -2531,15 +2531,10 @@ bool SidebarClass::Abandon_Production(RTTIType type, int id, FactoryClass * fact
 	return Column[GetObjectTabIdx(type, id, false)].Abandon_Production(factory);
 }
 
-static inline bool Is_Building(TechnoClass * object)
-{
-	return object && object->Fetch_RTTI() == RTTI_BUILDING;
-}
-
 // FUNCTION: GAMEMD 0x006ABB60
 bool SidebarClass::StripClass::Abandon_Production(FactoryClass const * factory)
 {
-	if (factory && factory->Get_Object() && Is_Building(factory->Get_Object())) {
+	if (factory && factory->Get_Object() && As_Building(factory->Get_Object())) {
 		As_Building(factory->Get_Object())->ClearSidebarTabObject();
 	}
 	bool abandoned = false;

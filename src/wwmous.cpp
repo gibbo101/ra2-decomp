@@ -57,11 +57,6 @@ static inline void Block_Mouse(void)
 	}
 }
 
-static inline void Hide_System_Cursor(void)
-{
-	::ShowCursor(FALSE);
-}
-
 static inline void Unblock_Mouse(void)
 {
 	ReleaseMutex(DAT_00B78168);
@@ -174,7 +169,7 @@ WWMouseClass::WWMouseClass(DSurface * surface, HWND window) :
 	MouseYHot = Rect0.Y + Rect0.Height / 2;
 	_Mouse = this;
 	Unblock_Mouse();
-	Hide_System_Cursor();
+	::ShowCursor(FALSE);
 }
 
 // FUNCTION: GAMEMD 0x007B88D0

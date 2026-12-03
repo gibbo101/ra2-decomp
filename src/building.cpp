@@ -6605,13 +6605,6 @@ void BuildingClass::Set_Anim_Coords(void)
 	}
 }
 
-static inline void Warp_Pause(BuildingClass * building, AnimClass * anim)
-{
-	if (building->IsBeingWarpedOut()) {
-		anim->Paused = true;
-	}
-}
-
 static inline void Power_Disable(BuildingClass * building, AnimClass * anim, int index)
 {
 	if (!(building->IsPoweredOn && building->IsPowerOnline()) && building->Class->IsPowered && building->Class->AnimData[index].Powered) {
@@ -6664,7 +6657,9 @@ void BuildingClass::PlayAnim(char const * name, BAnimType anim, bool damaged, bo
 			animptr->Make_Invisible();
 		}
 
-		Warp_Pause(this, animptr);
+		if (IsBeingWarpedOut()) {
+			animptr->Paused = true;
+		}
 	}
 }
 

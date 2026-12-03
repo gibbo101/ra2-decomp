@@ -704,11 +704,6 @@ void __fastcall FUN_0053AE50(HouseClass * owner, Cell cell)
 
 void FUN_0053B080(void);
 
-static inline float Stage_Ratio(int stage, SHPStruct const * shape)
-{
-	return (float)stage / shape->Get_Count();
-}
-
 // FUNCTION: GAMEMD 0x0053AF40
 void FUN_0053AF40(void)
 {
@@ -725,7 +720,7 @@ void FUN_0053AF40(void)
 		case 2:
 			{
 			anim = PsyDom::Anim;
-			float ratio = Stage_Ratio(anim->Animation.Fetch_Stage(), (SHPStruct const *)PsyDom::Anim->Type->Get_Image_Data());
+			float ratio = (float)anim->Animation.Fetch_Stage() / ((SHPStruct const *)PsyDom::Anim->Type->Get_Image_Data())->Get_Count();
 			if (ratio >= Rule->DominatorFireAtPercentage * 0.01) {
 				PsyDom::Status = 3;
 				FUN_0053B080();

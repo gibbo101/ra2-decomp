@@ -935,15 +935,6 @@ bool TechnoClass::Mark(MarkType mark)
 	return(false);
 }
 
-static inline bool Is_Foot_Object(AbstractClass const * object)
-{
-	if (object == NULL) {
-		return(false);
-	}
-	unsigned char flag = (object->AbstractFlags >> 2) & 1;
-	return(flag != 0);
-}
-
 // FUNCTION: GAMEMD 0x006F4AB0
 RadioMessageType TechnoClass::Receive_Message(RadioClass * from, RadioMessageType message, int & param)
 {
@@ -1035,7 +1026,7 @@ RadioMessageType TechnoClass::Receive_Message(RadioClass * from, RadioMessageTyp
 					Strength += step;
 					EstimatedHealth += step;
 
-					if (Is_Foot_Object(this) && ((FootClass *)this)->ParasiteEatingMe != NULL) {
+					if (Is_Foot() && ((FootClass *)this)->ParasiteEatingMe != NULL) {
 						((FootClass *)this)->ParasiteEatingMe->ParasiteImUsing->SuppressionTimer = 50;
 						((FootClass *)this)->ParasiteEatingMe->ParasiteImUsing->ExitUnit();
 					}
