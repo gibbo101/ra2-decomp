@@ -165,3 +165,77 @@ Bounce Get_Bounce_Coord, Get_Remaining_Motion and AI's impact coords; anim's Exp
 
 ### Kept
 Headers unchanged. Source: V1, V2 (vanim.cpp), K1 (combat.cpp), K2 (bullet.cpp): TibSun's implicit conversions in place of `(int)` casts. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings, no lost MATCH.
+
+## map.cpp and mapgen.cpp (3 December 2026)
+
+### Exe facts
+- MapClass::operator[](Cell) 0x005657A0 (535 callers), operator[](Coord) 0x00565730 (213), Is_Valid 0x005657E0, In_Radar(Cell) 0x00568300 (43), In_Radar(Coord) 0x00568350, Get_Cell_Zone_Index 0x0056D3F0 (clamps, then calls Get_Cell_Subzone_Index 0x0056D430), Zone_Reset 0x0056C510. mapgen: My_In_Radar 0x005AC230, CellData::Get_Region 0x0058D0A0, Destroy_Cell_Regions 0x0058CE90, Sample_Truncated_Normal 0x00598180 (no caller: every site expands it).
+- None of these is inline in a header, here or in TibSun: all are out-of-line members defined in map.cpp or mapgen.cpp, so /Ob2 auto-inlines them in their own module only. Every other module calls them.
+- Decisions in map.cpp (exe, all matched in this tree with no pragma):
+
+| Helper | Expanded | Called | Where the calls are |
+|---|---:|---:|---|
+| operator[](Cell) | 424 | 74 | bridge code only: 2 of 8 in each Internal_Destroy_{Train,High}_Bridge_{EW,NS}_*; 1 in Repair_All_High_Bridges, Repair_Train_Bridge, Repair_Bridge, DestroyConcreteBridgeAt, DestroyWoodBridgeAt, Spring_Bridge_Destruction_Triggers, the Damage/Repair_Low_Bridge pieces; 4 of 5 in Destroy_Low_Bridge_Span/2_Span, Damage_Low_Bridge, FUN_0057CCF0, Repair_Low_Bridge_Span/2; 2 of 5 in FUN_00575220/540/870/BA0; 10 of 22 in Can_Repair_Bridge; 2 of 2 in Find_Water_Cells_Around |
+| operator[](Coord) | 3 | 3 | Find_Nearby_Shroud (3 of 4) |
+| In_Radar(Cell) | 26 | 8 | Get_High_Ground_Mask (7 of 9), Mark_Fill_Area (1 of 3) |
+| Is_Valid | 7 | 0 | |
+| Get_Cell_Zone_Index | 25 | 14 | Collapse_Cliff 2, Update_Cell_Subzones 2, Unregister_Subzone_Connection 4 (the first four; the last two expand), Register_Subzone_Connection 6 |
+| Get_Cell_Subzone_Index | 12 | 14 | inside expanded Get_Cell_Zone_Index, and all 6 in Register_Zone_Connection_Entries |
+| Is_Low_Bridge, Is_Low_Bridge2 | 31 each | 2 each | Repair_Low_Bridge_EW/NS, FUN_005800D0/600 |
+| Set_Bridge_Middle_State, Set_Bridge_End_State, Unregister_Subzone_Connections | 0 | 58, 32, 6 | always calls |
+
+- mapgen.cpp: My_In_Radar 74 expanded, 37 called (all in the eight Build_*_Ramp functions, inside their expanded Flatten_Area); Get_Region 44 / 2 (Split_Region); Destroy_Cell_Regions 6 / 1 (Generate_Starting_Points); Sample_Truncated_Normal and its local copy 18 / 0.
+
+### MapClass::operator[](Cell)
+TibSun's body (`cellnum = cell.X + cell.Y * MAP_CELL_H`; `cellnum >= 0 && cellnum < MAP_CELL_TOTAL && Array[cellnum] != NULL`; else the invalid cell) is the true form. Variants that compile to the same out-of-line bytes, judged on all 498 sites in map.cpp:
+
+| Body | Functions lost (map.cpp) | Class |
+|---|---|---|
+| O0 TibSun (current) | 0 | |
+| O5 `cell.Y * MAP_CELL_H + cell.X` | 0 | no evidence either way |
+| O1 `&& Array[cellnum])` without `!= NULL` | 7 | (a): lighter; operator[] (Can_Repair_Bridge) and TPoint2D<short>::operator+ expand where the exe calls them |
+| O3 inverted test, invalid cell returned first | 4 | (a): heavier; Cell::Cell called where the exe expands it (Get_High_Ground_Mask, Damage_Low_Bridge_EW/NS, FUN_0057CF60) |
+| O6 `else` branch / O7 nested `if`s | 12 each | (a), as O3 |
+| O2 `CellClass * ptr = Array[cellnum]` | 25 | (a) and (b) |
+The Coord overload, In_Radar and Is_Valid are TibSun's as written and every site matches; no variant was needed.
+
+### Local helpers and written-out bodies
+Each tested by writing TibSun's spelling (or, for YR-only code, the helper's body) at every site and removing the helper.
+
+| Helper (sites) | Candidate | Lost | Class |
+|---|---|---|---|
+| map `Destroy_Bridge_At` (4, the third Destroy_Bridge of the `else` branch in the four Internal_Destroy_*_NS_*) | D1 TibSun `Map[adjacent + Cell(1, 0)].Destroy_Bridge()` | 4: all four NS functions 86.0% | (a): operator[] at the (1,-1) site and one Set_Bridge_Middle_State expand where the exe calls them. Also lost with `(*this)[...]`, `Cell(1, 0) + adjacent`, `Cell(adjacent.X + 1, adjacent.Y)`, `Adjacent_Cell(adjacent, FACING_E)`. Under the heavier O3/O6 bodies D1 matches but the four functions in the O3 row lose, so no one operator[] body fits both |
+| map `Is_Severely_Damaged_Bridge_Middle` (2) and `Is_Valid(cell)` in Repair_All_High_Bridges | R1 TibSun (`Array[(short)x + (short)y * MAP_CELL_W] == NULL`, `BridgeMiddle1 + 3 || ... + 4` written out) | Repair_All_High_Bridges | (a): TPoint2D<short>::operator+ expanded where the exe calls it (also each half alone) |
+| map `Zone_Of` (4) | `&CellZones[Get_Cell_Zone_Index(cell)]` | Update_Cell_Subzones | (a): Get_Cell_Zone_Index expanded where the exe calls it |
+| map `Subzone_Of` (21), `Cell_Subzone` (2) | `CellSubzones[Get_Cell_Zone_Index(c)].SubzoneID[...]` | Collapse_Cliff, Build_Reachable_Subzones, Update_Cell_Subzones, Unregister_Subzone_Connection, Register_Subzone_Connection | (a): Get_Cell_Zone_Index / Get_Cell_Subzone_Index expanded where the exe calls them; the wrapper is one nesting level |
+| map `Set_Zone_Record` (3) | TibSun's member-wise record (either spelling) | Register_Zone_Connection_Entries | (a): Get_Cell_Subzone_Index x4 and HashTableClass::Add_Object expand |
+| map Register_Zone_Connection_Entries, other TibSun spellings | `Follow_Path(enter1, tube1->Count, ...)` without the count locals | same | (a): operand loads differ |
+| same | `bridge_set` ternary | same | (b) |
+| map `Update_Bridge_Zones` (8, Damage_High_Bridge) | TibSun's `if (Unregister_Subzone_Connections(c)) {...}` at all 8 | Damage_High_Bridge | (a): VectorClass<Cell>::Clear expands where the exe calls it |
+| same | at the two `zone_cell` sites only | 0 | kept |
+| same | TibSun's switch (`break` per case, one tail after it) | Damage_High_Bridge | (a): Set_Bridge_Middle_State and Internal_Destroy_High_Bridge_EW_TopLeft expand |
+| map `Init_Fill_Cells` (2) | TibSun `Clear(); Set_Growth_Step(n);` | Mark_Fill_Area | (a): Cell::Cell called where the exe expands it, Add expanded where called |
+| map `Update_Pathfinding_1()` (14; an undefined second name for Zone_Reset) | `Zone_Reset()` | 0 | kept (scenario.cpp's call too) |
+| map `Reveal_Radius` (1, RevealArea3, YR-only) | body written in the function | 0 | kept |
+| map `Cell_In_Range` macro (3, RemoveContentAt, YR-only) | AddContentAt's `cellnum` test with Is_Valid | 0 | kept |
+| map.h `Spring_Low_Bridge_*_Call` (4 unused inline members) | removed | Split_Region | (b): declaration weight |
+| map.h `Update_Pathfinding_1` declaration | removed | Init_Secondary_Mixfiles, DrawMap, Print_CRCs, RulesClass::General | (b): the heap-sensitive set |
+| mapgen `Sample_Truncated_Normal_Inline` (17, explicit `inline`, single `do {} while (v < lo || v > hi)`) | calls of TibSun's Sample_Truncated_Normal (nested do/while) | 6: Seed_Lake, Seed_River, Create_Tiberium, Generate_Vegetation (a); Seed_Hill_Heights, Generate_Arctic_Vegetation (b) | (a): the loop shape |
+| same | Sample_Truncated_Normal itself given the single loop, no `inline` | 0; 0x00598180 still matches | kept |
+| mapgen `In_Zone_Map_Bounds` (2, My_In_Radar re-reading cell.X) | My_In_Radar | Create_Region_From_Cell, Create_Zone_Region | (b) |
+| mapgen `Offset_Cell` (2) | TibSun's `seed` local and `Cell(seed.X - 1, seed.Y)`, or written out | Create_Region_From_Cell | (a): Clear and TPoint2D<short>::operator!= expand |
+| mapgen Get_Cell_Data `(int)MapCellStride` | TibSun's unsigned multiply | Split_Region, Create_Urban_Area | (b) |
+| mapgen Get_Region written out | TibSun's `Get_Cell_Data(cell).RegionID` | Split_Region, Grow_Water_Region | (a): Get_Region expands at the two sites the exe calls it |
+| mapgen `Reset_Cell_Data` + `Delete_Regions` (destructor) | TibSun's `Destroy_Cell_Regions()` | ~MapGeneratorClass | (a) |
+| mapgen `Fixup_Vegetation_LAT`, `Delete_Forest_Search`, `Road_Tile_Set`, `Initialize_Map_Progress`/`Show_Progress_Control` | written out | 1 each | (a): a later constructor or Clear flips |
+| mapgen `Map_Cell_Distance` (3) | written out | 3 | 2 (b), Create_Tiberium (a) |
+
+No `__forceinline`, pragma or index-search helper is in either file; the twin in reference/ra2-1001-decomp carries the same map.cpp helpers copied from this tree, so it is no independent evidence for them.
+
+### For OpenTS
+- operator[], In_Radar, Is_Valid and My_In_Radar are right as TibSun writes them, defined out of line in map.cpp/mapgen.cpp. YR's map.cpp has every decision above with no pragma, so the pragma regions in TS's map.cpp are where TS's own spelling differs, not where the helpers are wrong.
+- Every (a) above is one nesting level: a wrapper (Destroy_Bridge_At, Subzone_Of, Zone_Of, Update_Bridge_Zones, Offset_Cell) makes the exe's call survive where TibSun's flat spelling lets it expand. The bridge pragma regions (Internal_Destroy_*_NS_*, the subzone registration, Damage_High_Bridge) are the same sites; a source form with one more level there is the likely answer, and it is not found yet.
+- Sample_Truncated_Normal: TibSun's nested do/while and a single `while (v < lo || v > hi)` loop compile to the same out-of-line copy, but only the single loop matches the 18 expanded sites. TS should test the single loop.
+
+### Kept
+Source: map.cpp `Update_Pathfinding_1()` to `Zone_Reset()` (and scenario.cpp), the two `zone_cell` Update_Bridge_Zones sites written out, Reveal_Radius written into RevealArea3, Cell_In_Range replaced by AddContentAt's test; mapgen.cpp Sample_Truncated_Normal given the single loop and its `_Inline` copy removed. Headers unchanged. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings, no lost MATCH.

@@ -934,7 +934,7 @@ void Fill_In_Data(void)
 	}
 
 	Map.Compute_Zone_Connections();
-	Map.Update_Pathfinding_1();
+	Map.Zone_Reset();
 	Map.Reset_All_Subzones();
 	Map.Set_WasUnderBridge_Flags();
 

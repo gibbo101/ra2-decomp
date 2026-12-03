@@ -888,7 +888,8 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 	}
 }
 
-static inline void Reveal_Radius(int & height, int & radius)
+// FUNCTION: GAMEMD 0x00567DA0
+void MapClass::RevealArea3(Coord const & coord, int height, int radius, int skipreveal)
 {
 	if (radius > 11) {
 		radius = 11;
@@ -909,12 +910,6 @@ base:
 	} else {
 		radius = DAT_007ED3D0[radius] - DAT_007ED3CC[height];
 	}
-}
-
-// FUNCTION: GAMEMD 0x00567DA0
-void MapClass::RevealArea3(Coord const & coord, int height, int radius, int skipreveal)
-{
-	Reveal_Radius(height, radius);
 
 	if (!skipreveal) {
 		Coord c = coord;
@@ -1000,8 +995,6 @@ bool MapClass::In_Radar(Coord const & coord) const
 {
 	return(In_Radar(coord.As_Cell()));
 }
-
-#define Cell_In_Range(c, len) ((c).X + (c).Y * 512 >= 0 && (c).X + (c).Y * 512 < (len) && Array[(c).X + (c).Y * 512] != NULL)
 
 // FUNCTION: GAMEMD 0x005683C0
 void MapClass::AddContentAt(Cell const * coords, TechnoClass * content)
@@ -1097,7 +1090,8 @@ void MapClass::RemoveContentAt(Cell const * coords, TechnoClass * content)
 		List_Copy(content->Occupy_List(), ARRAY_SIZE(xlist), xlist);
 		for (list = xlist; *list != REFRESH_EOL; list++) {
 			Cell newcell = *coords + *list;
-			if (Cell_In_Range(newcell, length)) {
+			int cellnum = newcell.X + newcell.Y * MAP_CELL_H;
+			if (cellnum >= 0 && cellnum < length && Is_Valid(newcell)) {
 				(*this)[newcell].Occupy_Up(content, content->IsOnBridge);
 				(*this)[newcell].Recalc_Attributes();
 			}
@@ -1121,7 +1115,8 @@ void MapClass::RemoveContentAt(Cell const * coords, TechnoClass * content)
 						if (ry < 0) ry += 16;
 						if (!seen[ry * 16 + rx]) {
 							seen[ry * 16 + rx] = 1;
-							if (Cell_In_Range(newcell, length)) {
+							int cellnum = newcell.X + newcell.Y * MAP_CELL_H;
+							if (cellnum >= 0 && cellnum < length && Is_Valid(newcell)) {
 								CellClass & cell = (*this)[newcell];
 								if (cell.OccupyHeightsCoveringMe) cell.OccupyHeightsCoveringMe--;
 							}
@@ -1138,7 +1133,8 @@ void MapClass::RemoveContentAt(Cell const * coords, TechnoClass * content)
 						Cell newcell = *coords;
 						newcell.X += building->Class->RemoveOccupy[i].X;
 						newcell.Y += building->Class->RemoveOccupy[i].Y;
-						if (Cell_In_Range(newcell, length)) {
+						int cellnum = newcell.X + newcell.Y * MAP_CELL_H;
+						if (cellnum >= 0 && cellnum < length && Is_Valid(newcell)) {
 							CellClass & cell = (*this)[newcell];
 							if (cell.OccupyHeightsCoveringMe) cell.OccupyHeightsCoveringMe--;
 						}
@@ -4686,7 +4682,7 @@ destroy_span:
 	}
 
 finished:
-	Update_Pathfinding_1();
+	Zone_Reset();
 }
 
 // FUNCTION: GAMEMD 0x00574600
@@ -4902,7 +4898,7 @@ destroy_span:
 	}
 
 finished:
-	Update_Pathfinding_1();
+	Zone_Reset();
 }
 
 // FUNCTION: GAMEMD 0x00575220
@@ -4956,7 +4952,7 @@ void MapClass::FUN_00575220(Cell const & cell)
 			break;
 		}
 	}
-	Update_Pathfinding_1();
+	Zone_Reset();
 	TacticalMap->IsFirstRender = true;
 }
 
@@ -5011,7 +5007,7 @@ void MapClass::FUN_00575540(Cell const & cell)
 			break;
 		}
 	}
-	Update_Pathfinding_1();
+	Zone_Reset();
 	TacticalMap->IsFirstRender = true;
 }
 
@@ -5066,7 +5062,7 @@ void MapClass::FUN_00575870(Cell const & cell)
 			break;
 		}
 	}
-	Update_Pathfinding_1();
+	Zone_Reset();
 	TacticalMap->IsFirstRender = true;
 }
 
@@ -5121,7 +5117,7 @@ void MapClass::FUN_00575BA0(Cell const & cell)
 			break;
 		}
 	}
-	Update_Pathfinding_1();
+	Zone_Reset();
 	TacticalMap->IsFirstRender = true;
 }
 
@@ -5393,7 +5389,7 @@ static inline void Update_Bridge_Zones(MapClass & map, Cell const & cell)
 	if (!map.Unregister_Subzone_Connections(cell)) {
 		return;
 	}
-	map.Update_Pathfinding_1();
+	map.Zone_Reset();
 }
 
 // FUNCTION: GAMEMD 0x00576BA0
@@ -5481,7 +5477,9 @@ bool MapClass::Damage_High_Bridge(Cell const & cell)
 				Destroy_High_Bridge_Connections(
 					Adjacent_Cell(middle_cellptr->Fetch_CellID(), FACING_E));
 
-				Update_Bridge_Zones(*this, zone_cell);
+				if (Unregister_Subzone_Connections(zone_cell)) {
+					Zone_Reset();
+				}
 
 				DynamicVectorClass<Cell> cells;
 				for (int x = 0; x < 2; x++) {
@@ -5570,7 +5568,9 @@ bool MapClass::Damage_High_Bridge(Cell const & cell)
 					Destroy_High_Bridge_Connections(
 						middle_cellptr->Fetch_CellID() + AdjacentCell[FACING_S]);
 
-					Update_Bridge_Zones(*this, zone_cell);
+					if (Unregister_Subzone_Connections(zone_cell)) {
+						Zone_Reset();
+					}
 
 					DynamicVectorClass<Cell> cells;
 					for (int y = 0; y < 2; y++) {
@@ -8272,7 +8272,7 @@ void MapClass::Repair_Low_Bridge_EW(Cell const & cell)
 	} while (Is_Low_Bridge(cellnum));
 
 	if (changed) {
-		Update_Pathfinding_1();
+		Zone_Reset();
 	}
 
 	if (recalc_rect.Is_Valid() != 0) {
@@ -8356,7 +8356,7 @@ void MapClass::Repair_Low_Bridge_NS(Cell const & cell)
 	} while (Is_Low_Bridge(cellnum));
 
 	if (changed) {
-		Update_Pathfinding_1();
+		Zone_Reset();
 	}
 
 	if (recalc_rect.Is_Valid() != 0) {
@@ -8441,7 +8441,7 @@ void MapClass::FUN_005800D0(Cell const & cell)
 	} while (Is_Low_Bridge2(cellnum));
 
 	if (changed) {
-		Update_Pathfinding_1();
+		Zone_Reset();
 	}
 
 	if (recalc_rect.Is_Valid() != 0) {
@@ -8525,7 +8525,7 @@ void MapClass::FUN_00580600(Cell const & cell)
 	} while (Is_Low_Bridge2(cellnum));
 
 	if (changed) {
-		Update_Pathfinding_1();
+		Zone_Reset();
 	}
 
 	if (recalc_rect.Is_Valid() != 0) {
@@ -8681,7 +8681,7 @@ void MapClass::Collapse_Cliff(CellClass *cptr)
 		slope1->Unlimbo(Coord(point), DIR_N);
 		ObjectClass *slope2 = IsometricTileTypes[IsometricTileTypeClass::SlopeSetPieces + 1]->Create_One_Of(NULL);
 		slope2->Unlimbo(Coord(point + Cell(3, 0)), DIR_N);
-		Update_Pathfinding_1();
+		Zone_Reset();
 		IsometricTileTypeClass *ittype = IsometricTileTypes[IsometricTileTypeClass::DestroyableCliffs];
 		IsoTileSet const *image = (IsoTileSet const *)ittype->Get_Image_Data();
 		int x;
@@ -8769,7 +8769,7 @@ void MapClass::Collapse_Cliff(CellClass *cptr)
 		slope1->Unlimbo(Coord(point), DIR_N);
 		ObjectClass *slope2 = IsometricTileTypes[IsometricTileTypeClass::SlopeSetPieces + 2]->Create_One_Of(NULL);
 		slope2->Unlimbo(Coord(point + Cell(0, 3)), DIR_N);
-		Update_Pathfinding_1();
+		Zone_Reset();
 		IsometricTileTypeClass *ittype =
 		    IsometricTileTypes[IsometricTileTypeClass::DestroyableCliffs + DESTROYABLE_CLIFFS_COUNT - 1];
 		IsoTileSet const *image = (IsoTileSet const *)ittype->Get_Image_Data();
