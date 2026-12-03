@@ -194,7 +194,8 @@ removes 32 bytes of the gap. Adding Control as well removes the final 16.
 
 With `--hybrid --source-resources`, RC compiles the dialog, menu and version
 templates in `src/resources/gamemd.rc`. CVTRES and LINK resolve their resource
-directory. The hybrid link places each compiled payload in the player's image
-by type, ID and language. Icons, cursors, directory records and alignment still
-come from that image. A missing, changed or unexpected template fails the
-build. The final linked resource section must also match in full.
+directory. The hybrid link builds the complete ordinal directory, data records
+and DWORD-aligned payload layout. The player's image supplies the artwork groups
+listed in `src/resources/artwork_groups.csv` and the icon and cursor images
+they reference. Only the templates, directory and padding count toward project
+coverage. Both the assembled section and its final linked image must match retail.

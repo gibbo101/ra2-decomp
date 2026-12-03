@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Build Win32 templates and place their payloads at the pinned image's resource entries."""
+"""Build the ordinal PE resource section from Win32 templates and player-supplied artwork."""
+import csv
 import json
 import struct
 import subprocess
@@ -47,30 +48,85 @@ def leaves(section, rva):
     return result
 
 
-def place(retail, base, compiled, compiled_base):
-    slots = leaves(retail, base - hybrid.IMAGE_BASE)
-    inputs = leaves(compiled, compiled_base - hybrid.IMAGE_BASE)
-    wanted = {key for key in slots if key[0] in TEMPLATES}
-    if inputs.keys() != wanted or not wanted:
-        raise VerifyError(f"RC resource keys differ: missing {sorted(wanted - inputs.keys())}, "
-                          f"unexpected {sorted(inputs.keys() - wanted)}")
-    image = bytearray(retail)
-    pieces = []
-    end = 0
-    for key, (dst, size) in sorted(slots.items(), key=lambda item: item[1]):
-        if dst < end:
-            raise VerifyError(f"overlapping resource payload {key}")
-        end = dst + size
-        if key not in wanted:
-            continue
-        src, length = inputs[key]
-        payload = compiled[src:src + length]
-        if length != size or payload != retail[dst:end]:
-            raise VerifyError(f"RC payload differs for {key}")
-        image[dst:end] = payload
-        typ, ident, lang = key
-        pieces.append([".rsrc", base + dst, size, "project", f"{TEMPLATES[typ]} {ident} lang {lang:#06x}"])
+def artwork(section, slots, groups):
+    """Read group records and the icon or cursor images they reference from the player's image."""
+    result = {}
+
+    def take(key):
+        if key not in slots:
+            raise VerifyError(f"missing artwork resource {key}")
+        off, size = slots[key]
+        result[key] = section[off:off + size]
+        return result[key]
+
+    for kind, ordinal, language in groups:
+        group_type, image_type, tag = {"cursor": (12, 1, 2), "icon": (14, 3, 1)}[kind]
+        key = group_type, ordinal, language
+        group = take(key)
+        if len(group) < 6:
+            raise VerifyError(f"truncated artwork group {key}")
+        reserved, group_tag, count = struct.unpack_from("<HHH", group)
+        if reserved or group_tag != tag or not count or len(group) != 6 + 14 * count:
+            raise VerifyError(f"invalid artwork group {key}")
+        for i in range(count):
+            size, child = struct.unpack_from("<IH", group, 6 + 14 * i + 8)
+            if len(take((image_type, child, language))) != size:
+                raise VerifyError(f"artwork size differs for {key} image {child}")
+    return result
+
+
+def pack(payloads, base):
+    """Lay out the three ordinal directory levels, data records and DWORD-aligned payloads."""
+    children = {}
+    for key in payloads:
+        for depth, ident in enumerate(key):
+            children.setdefault(key[:depth], set()).add(ident)
+    offsets = {}
+    image = bytearray()
+    for prefix in sorted(children, key=lambda p: (len(p), p)):
+        offsets[prefix] = len(image)
+        image.extend(bytes(16 + 8 * len(children[prefix])))
+    for key in sorted(payloads):
+        offsets[key] = len(image)
+        image.extend(bytes(16))
+
+    for prefix, ids in children.items():
+        pos = offsets[prefix]
+        struct.pack_into("<H", image, pos + 14, len(ids))
+        for i, ident in enumerate(sorted(ids)):
+            dest = offsets[(*prefix, ident)]
+            if len(prefix) < 2:
+                dest |= 0x80000000
+            struct.pack_into("<II", image, pos + 16 + i * 8, ident, dest)
+
+    pieces = [[".rsrc", base, len(image), "project", "ordinal resource directory"]]
+    for (typ, ident, lang), data in sorted(payloads.items()):
+        pad = -len(image) % 4
+        if pad:
+            pieces.append([".rsrc", base + len(image), pad, "project", "resource alignment"])
+            image.extend(bytes(pad))
+        addr = base + len(image)
+        struct.pack_into("<II", image, offsets[typ, ident, lang], addr - hybrid.IMAGE_BASE, len(data))
+        image.extend(data)
+        if typ in TEMPLATES:
+            pieces.append([".rsrc", addr, len(data), "project", f"{TEMPLATES[typ]} {ident} lang {lang:#06x}"])
     return image, pieces
+
+
+def place(retail, base, compiled, compiled_base, groups):
+    slots = leaves(retail, base - hybrid.IMAGE_BASE)
+    payloads = artwork(retail, slots, groups)
+    inputs = leaves(compiled, compiled_base - hybrid.IMAGE_BASE)
+    if not inputs or any(key[0] not in TEMPLATES for key in inputs):
+        raise VerifyError("expected compiled Win32 templates")
+    for key, (src, size) in inputs.items():
+        payloads[key] = compiled[src:src + size]
+    if payloads.keys() != slots.keys():
+        raise VerifyError("resource IDs or languages differ from retail")
+    section, pieces = pack(payloads, base)
+    if section != retail:
+        raise VerifyError("resource directory, alignment or payload differs from retail")
+    return section, pieces
 
 
 def build(retail, out):
@@ -93,7 +149,9 @@ def build(retail, out):
         _, compiled_va, _, compiled = next(s for s in images if s[0] == ".rsrc")
         base, size, _, _ = retail.by_name[".rsrc"]
         original = retail.fill(base, size)
-        section, pieces = place(original, base, compiled, compiled_va)
+        with rc.with_name("artwork_groups.csv").open(newline="") as manifest:
+            groups = [(r["kind"], int(r["ordinal"]), int(r["language"])) for r in csv.DictReader(manifest)]
+        section, pieces = place(original, base, compiled, compiled_va, groups)
         counts = {}
         for (typ, _, _), (_, length) in leaves(original, base - hybrid.IMAGE_BASE).items():
             row = counts.setdefault(typ, {"payloads": 0, "bytes": 0,
