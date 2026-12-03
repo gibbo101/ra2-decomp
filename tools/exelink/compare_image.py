@@ -105,6 +105,9 @@ def print_origins(counts):
         else:
             for k, v in c.items():
                 totals[k] = totals.get(k, 0) + v
+        if not c["vsize"]:
+            print(f"{name:7} {0:9} bytes")
+            continue
         print(f"{name:7} {c['vsize']:9} project {c['project']:9} ({100 * c['project'] / c['vsize']:5.2f}%)  "
               f"library {c['library']:8} ({100 * c['library'] / c['vsize']:5.2f}%)  "
               f"retail fill {c['retail']:9} ({100 * c['retail'] / c['vsize']:5.2f}%)")

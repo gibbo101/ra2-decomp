@@ -32,8 +32,11 @@ class SectionComparison(unittest.TestCase):
             struct.pack_into("<I", moved, 0x178 + 12, 0x2000)
             short = bytearray(original)
             struct.pack_into("<I", short, 0x178 + 16, 4)
+            empty = bytearray(original)
+            struct.pack_into("<I", empty, 0x178 + 8, 0)
+            (binary.parent / "placement.json").write_text('{"pieces": []}')
             with patch.object(compare_image.hybrid, "Retail", return_value=retail), patch.dict(os.environ, GAMEMD_BINARY="ref"):
-                for data, expected in [(original, 0), (original[:-1], 1), (missing, 1), (moved, 1), (short, 1)]:
+                for data, expected in [(original, 0), (original[:-1], 1), (missing, 1), (moved, 1), (short, 1), (empty, 1)]:
                     with self.subTest(size=len(data), expected=expected):
                         binary.write_bytes(data)
                         self.assertEqual(compare_image.main([str(binary), "--json", str(report)]), expected)
