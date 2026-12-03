@@ -1735,12 +1735,6 @@ static inline Point2D Pixel_To_Ground_Point(Matrix3D const & matrix, Point2D con
 	return(Point2D(ground.X, ground.Y));
 }
 
-static inline void Project_Tile_Left(Tactical & view, Coord const & coord, Point2D & pixel)
-{
-	view.Coord_To_Pixel(coord, pixel);
-	pixel.X -= ISO_TILE_PIXEL_W / 2;
-}
-
 // FUNCTION: GAMEMD 0x006D7560
 void Tactical::Draw_Tiles(Rect const & area, Rect const & cliprect)
 {
@@ -1758,18 +1752,18 @@ void Tactical::Draw_Tiles(Rect const & area, Rect const & cliprect)
 		Cell step(iy / 2, (iy + 1) / 2);
 		Cell cell = base + step;
 
-		for (ix = xcount; ix > 0; ix--) {
+		for (ix = xcount; ix > 0; ix--, cell += Cell(1, -1)) {
 			if (Map.In_Radar(cell)) {
 				CellClass * cellptr = &Map[cell];
 				Rect render = cellptr->Cell_Render_Rect();
 				Rect inter = Intersect(area, render);
 				Point2D pixel;
-				Project_Tile_Left(*this, Coord_Whole(Coord(cell)), pixel);
+				Coord_To_Pixel(Coord_Whole(Coord(cell)), pixel);
+				pixel.X -= ISO_TILE_PIXEL_W / 2;
 				if (render.Is_Valid() && inter.Is_Valid()) {
 					cellptr->Draw_It(pixel, cliprect, 0);
 				}
 			}
-			cell += Cell(1, -1);
 		}
 	}
 }
