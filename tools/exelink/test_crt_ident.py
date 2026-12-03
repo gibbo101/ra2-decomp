@@ -8,17 +8,19 @@ import unittest
 import crt_ident
 
 
-def obj_with_text(code, reloc_offsets=()):
+def obj_with_text(code, reloc_offsets=(), target=None):
     """Minimal COFF object with one .text section and one external symbol."""
     hdr_size, sec_hdr = 20, 40
     rawptr = hdr_size + sec_hdr
     relptr = rawptr + len(code)
-    relocs = b"".join(struct.pack("<IIH", o, 0, 0x14) for o in reloc_offsets)
+    relocs = b"".join(struct.pack("<IIH", o, int(target is not None), 0x14) for o in reloc_offsets)
     symptr = relptr + len(relocs)
     sec = struct.pack("<8sIIIIIIHHI", b".text", 0, 0, len(code), rawptr, relptr, 0, len(reloc_offsets), 0,
                       0x60500020)
     sym = struct.pack("<8sIhHBB", b"_f", 0, 1, 0x20, 2, 0)
-    return struct.pack("<HHIIIHH", 0x14C, 1, 0, symptr, 1, 0, 0) + sec + code + relocs + sym + struct.pack("<I", 4)
+    if target is not None:
+        sym += struct.pack("<8sIhHBB", target.encode(), 0, 0, 0, 2, 0)
+    return struct.pack("<HHIIIHH", 0x14C, 1, 0, symptr, len(sym) // 18, 0, 0) + sec + code + relocs + sym + struct.pack("<I", 4)
 
 
 def archive(members):
@@ -45,6 +47,54 @@ class CrtIdentTests(unittest.TestCase):
         sec["runs"] = crt_ident.runs(sec)
         tail = b"\xcc" * 3 + b"\x55\x8b\xec\xe8\x12\x34\x56\x78\x5d\xc3" + b"\xcc" * 3
         self.assertEqual(crt_ident.candidates(sec, tail), [3])
+
+    def test_census_rejects_a_name_at_multiple_addresses(self):
+        def row(pos):
+            return {"name": "_callee", "address": hex(pos), "size": "3"}
+        self.assertEqual(crt_ident.named_extents([row(32), row(32)], 16), {"_callee": (16, 3)})
+        self.assertIsNone(crt_ident.named_extents([row(32), row(64), row(32)], 16)["_callee"])
+
+    def test_named_rel32_places_complete_body_before_a_one_byte_suffix(self):
+        # Object addend +2: the linked operand refers to callee+2.
+        (caller,) = crt_ident.code_sections(obj_with_text(b"\xe8\x02\0\0\0", [1], "_callee"))
+        self.assertEqual(caller["calls"], [(1, "_callee")])
+        caller.update(id=0, member_key=0, cands=[0])
+        callee = {"id": 1, "member_key": 1, "cands": [10, 20], "size": 3, "align": 1,
+                  "symbols": [("_callee", 0, True)], "calls": []}
+        suffix = {"id": 2, "member_key": 2, "cands": [12], "size": 1, "align": 1,
+                  "symbols": [("_other", 0, True)], "calls": []}
+        secs = [caller, callee, suffix]
+        fn = {"_f": (0, 5), "_callee": (10, 3)}
+        tail = b"\xe8\x07\0\0\0" + bytes(5) + b"\x33\xc0\xc3"
+        anchors = crt_ident.referenced_sections(secs, tail, fn, {0: 0})
+        self.assertEqual(anchors, {1: 10})
+        for hypothetical in ({}, {0: 1}):
+            self.assertFalse(crt_ident.referenced_sections(secs, tail, fn, hypothetical))
+        placed, _, _ = crt_ident.identify(secs, tail, {**anchors, 0: 0, 2: 12})
+        self.assertEqual(placed, {1: 10, 0: 0})
+        for extent in ((20, 3), (10, 1), (11, 3)):
+            with self.subTest(extent=extent):
+                self.assertFalse(crt_ident.referenced_sections(secs, tail, {**fn, "_callee": extent}, {0: 0}))
+        self.assertFalse(crt_ident.referenced_sections(secs + [dict(callee, id=3)], tail, fn, {0: 0}))
+        second = dict(caller, id=3, cands=[15], symbols=[("_second", 0, True)])
+        conflict = tail.ljust(15, b"\0") + b"\xe8\x02\0\0\0"
+        self.assertFalse(crt_ident.referenced_sections(secs + [second], conflict, {**fn, "_second": (15, 5)}, {0: 0, 3: 15}))
+
+    def test_conflicting_alias_positions_and_overlapping_bodies_have_no_anchor(self):
+        caller = {"id": 0, "size": 10, "symbols": [("_caller", 0, True)], "cands": [0],
+                  "calls": [(1, "_first"), (6, "_second")], "data": bytes(10)}
+        first = {"id": 1, "size": 3, "symbols": [("_first", 0, True)], "cands": [20], "calls": []}
+        for second_va, alias, expected in [(20, True, {1: 20}), (24, True, {}),
+                                           (22, False, {}), (23, False, {1: 20, 2: 23})]:
+            with self.subTest(addr=second_va, alias=alias):
+                tail = b"\xe8" + struct.pack("<i", 20 - 5) + b"\xe8" + struct.pack("<i", second_va - 10)
+                fn = {"_caller": (0, 10), "_first": (20, 3), "_second": (second_va, 3)}
+                if alias:
+                    callees = [dict(first, symbols=first["symbols"] + [("_second", 0, True)],
+                                    cands=[20, second_va])]
+                else:
+                    callees = [first, dict(first, id=2, symbols=[("_second", 0, True)], cands=[second_va])]
+                self.assertEqual(crt_ident.referenced_sections([caller, *callees], tail, fn, {0: 0}), expected)
 
     def test_identify_uses_member_contiguity(self):
         def sec(i, member, size, cands):
