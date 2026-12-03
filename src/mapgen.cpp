@@ -3643,7 +3643,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	Scatter_Green_Tiles();
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
+	while ((cell = Map.Iterate()) != NULL) {
+		cell->Recalc_Attributes(-1);
+	}
 	if (RMGCallback) RMGCallback();
 	Update_Progress(75);
 	DebugString("RMG: Creating starting points\n");
@@ -3673,7 +3675,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	MapRegionClass::TotalCount = 0;
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
+	while ((cell = Map.Iterate()) != NULL) {
+		cell->Recalc_Attributes(-1);
+	}
 	Update_Progress(80);
 	if (RMGCallback) RMGCallback();
 	if (full_init) {
@@ -3696,7 +3700,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (RMGCallback) RMGCallback();
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
+	while ((cell = Map.Iterate()) != NULL) {
+		cell->Recalc_Attributes(-1);
+	}
 	if (RMGCallback) RMGCallback();
 	DebugString("RMG: Creating hills\n");
 	Generate_Hills();
@@ -3732,7 +3738,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (RMGCallback) RMGCallback();
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
+	while ((cell = Map.Iterate()) != NULL) {
+		cell->Recalc_Attributes(-1);
+	}
 	if (RMGCallback) RMGCallback();
 	TiberiumClass::Init_Tiberium_Growth_System();
 	TiberiumClass::Init_Tiberium_Spread_System();
@@ -4108,8 +4116,7 @@ void MapGeneratorClass::Init_Map(bool full_init)
 void MapGeneratorClass::Update_Progress(int percent_progress)
 {
 	if (Scen->IsReadingScenario) {
-		int const scenario_percent = percent_progress + 99;
-		Session.Update_Progress(scenario_percent);
+		Session.Update_Progress(percent_progress + 99);
 	} else {
 		Progress.Set_Progress_Percent(0, percent_progress);
 	}
