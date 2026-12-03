@@ -1243,7 +1243,10 @@ NameList * __fastcall Collect_Type_Names(TechnoList * objects)
 	NameList * list = new NameList(0, NULL);
 	int count = objects->Count();
 	for (int i = 0; i < count; i++) {
-		Add_Name(list, (*objects)[i]->Class_Of()->IniName);
+		char const * name = (*objects)[i]->Class_Of()->Name();
+		if (Find_Name(list, name) == -1) {
+			list->Add(name);
+		}
 	}
 	return list;
 }
@@ -1252,24 +1255,11 @@ extern int DAT_00845558;
 
 typedef DynamicVectorClass<int> IntList;
 
-static inline NameList * Names_Of(TechnoList * items)
-{
-	NameList * names = new NameList(0, 0);
-	int count = items->Count();
-	for (int i = 0; i < count; i++) {
-		char const * name = (*items)[i]->Class_Of()->Name();
-		if (Find_Name(names, name) == -1) {
-			names->Add(name);
-		}
-	}
-	return names;
-}
-
 // FUNCTION: GAMEMD 0x00733E10
 char * __fastcall Pick_Type_By_Cost(TechnoList * items, char const * preferred, int limit, int * best)
 {
 	IntList * totals;
-	NameList * names = Names_Of(items);
+	NameList * names = Collect_Type_Names(items);
 	int i;
 	int j;
 	int count;
