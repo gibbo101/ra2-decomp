@@ -45,14 +45,6 @@
 // SYNTHETIC: GAMEMD 0x0065A730 SYMBOL
 // _$E10
 
-static inline int Index_Of(VectorClass<TechnoClass *> const & links, TechnoClass * link)
-{
-	for (int i = 0; i < links.Length(); i++) {
-		if (links[i] == link) return i;
-	}
-	return -1;
-}
-
 // FUNCTION: GAMEMD 0x0065A750
 RadioClass::RadioClass(void) :
 	BASECLASS(),
@@ -91,9 +83,7 @@ RadioMessageType RadioClass::Receive_Message(RadioClass * from, RadioMessageType
 	} else if (message == RADIO_HELLO && Strength) {
 		if (!((TechnoClass *)from)->House->Is_Ally(this)) return RADIO_NEGATIVE;
 		if (this != NULL && (AbstractFlags & 1) && !((TechnoClass *)this)->House->Is_Ally(from)) return RADIO_NEGATIVE;
-		if (from != NULL) {
-			if (Index_Of(RadioLinks, (TechnoClass *)from) != -1) return RADIO_ROGER;
-		}
+		if (ContainsLink((TechnoClass *)from)) return RADIO_ROGER;
 		for (int i = 0; i < RadioLinks.Length(); i++) {
 			if (RadioLinks[i] == NULL) {
 				RadioLinks[i] = (TechnoClass *)from;

@@ -396,7 +396,7 @@ void MSOverlayAnim::Redraw(Surface * surface, Rect const * rect)
 			}
 		}
 
-		int fading_stage = FadeStage < 3 ? FadeStage : 3;
+		int fading_stage = MIN(FadeStage, 3);
 		Draw_Shape(*surface, *Drawer, (ShapeSet *)Shape, CurFrame, Point2D(XPos, YPos), surface->Get_Rect(), ShapeFlags_Type(ShapeFlags | FadeStages[fading_stage]));
 	}
 }
@@ -417,7 +417,7 @@ void MSOverlayAnim::Set_Frame(int frame)
 // FUNCTION: GAMEMD 0x005CC6C0
 void MSOverlayAnim::Restore(Rect const & rect)
 {
-	int fading_stage = FadeStage < 3 ? FadeStage : 3;
+	int fading_stage = MIN(FadeStage, 3);
 
 	if (Active) {
 		Draw_Shape(*AlternateSurface, *Drawer, (ShapeSet *)Shape, CurFrame, Point2D(XPos, YPos), AlternateSurface->Get_Rect(), ShapeFlags_Type(ShapeFlags | FadeStages[fading_stage]));

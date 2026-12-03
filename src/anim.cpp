@@ -244,9 +244,9 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 		Map.RevealArea2((Coord *)&coord, Rule->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 1);
 	}
 
-	loop = (loop > 1) ? loop : 1;
+	loop = MAX(loop, 1);
 	RemainingIterations = loop * Type->LoopCount;
-	RemainingIterations = (RemainingIterations > 1) ? RemainingIterations : 1;
+	RemainingIterations = MAX(RemainingIterations, 1);
 
 	if (LoopDelay == 0) {
 		Start();

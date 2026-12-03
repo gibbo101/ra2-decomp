@@ -659,9 +659,9 @@ void ParticleClass::Gas_Behavior_AI(void)
 		Ballistic_Move(position, velocity, Rule->Gravity, 1.0, 0.0);
 
 		if (Get_Height_AGL() > 5 && (Frame % 2) == 0) {
-			GasDrift.Z = (-5 > GasDrift.Z - 1) ? -5 : GasDrift.Z - 1;
+			GasDrift.Z = MAX(-5, GasDrift.Z - 1);
 		} else {
-			GasDrift.Z = (GasDrift.Z > 0) ? GasDrift.Z : 0;
+			GasDrift.Z = MAX(GasDrift.Z, 0);
 		}
 	}
 

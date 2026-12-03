@@ -678,18 +678,6 @@ BuildingClass * FootClass::Adjacent_Overpowerable_Building(void)
 	return(NULL);
 }
 
-static inline BuildingClass * Adjacent_Overpowerable(FootClass * foot)
-{
-	for (int face = FACING_FIRST; face < FACING_COUNT; face++) {
-		Cell cell = Adjacent_Cell(foot->Get_Cell(), (FacingType)face);
-		BuildingClass * building = Map[cell].Cell_Building();
-		if (building != NULL && building->Class->Overpowerable && building->Owner_HouseClass() == foot->Owner_HouseClass()) {
-			return(building);
-		}
-	}
-	return(NULL);
-}
-
 // FUNCTION: GAMEMD 0x004D5070
 int FootClass::Do_MISSION_GUARD(void)
 {
@@ -702,7 +690,7 @@ int FootClass::Do_MISSION_GUARD(void)
 	} else {
 		if (TarCom == NULL) {
 			if (Get_Secondary_Weapon() != NULL && Get_Secondary_Weapon()->WarheadPtr->ElectricAssault) {
-				BuildingClass * building = Adjacent_Overpowerable(this);
+				BuildingClass * building = Adjacent_Overpowerable_Building();
 				if (building != NULL) {
 					Assign_Target(building);
 					unknown_bool_68E = true;
@@ -1213,7 +1201,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 
 		if (TarCom == NULL) {
 			if (Get_Secondary_Weapon() != NULL && Get_Secondary_Weapon()->WarheadPtr->ElectricAssault) {
-				BuildingClass * building = Adjacent_Overpowerable(this);
+				BuildingClass * building = Adjacent_Overpowerable_Building();
 				if (building != NULL) {
 					Assign_Target(building);
 					unknown_bool_68E = true;

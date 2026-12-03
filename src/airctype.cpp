@@ -52,8 +52,6 @@
 // SYNTHETIC: GAMEMD 0x0041C890 SYMBOL
 // _$E41
 
-extern char DAT_00889F64[];
-
 #include "filesystem.h"
 
 void const * AircraftTypeClass::LRotorData = NULL;
@@ -175,12 +173,7 @@ bool AircraftTypeClass::Read_INI(CCINIClass & ini)
 		IsCarryall = ini.Get_Bool(Name(), "Carryall", IsCarryall);
 		IsRotorEquipped = ArtINI.Get_Bool(Graphic_Name(), "Rotors", IsRotorEquipped);
 		IsRotorCustom = ArtINI.Get_Bool(Graphic_Name(), "CustomRotor", IsRotorCustom);
-		char buffer[128];
-		AnimTypeClass * trailer = Trailer;
-		if (ArtINI.Get_String(Graphic_Name(), "Trailer", DAT_00889F64, buffer, sizeof(buffer))) {
-			trailer = AnimTypeClass::Find_Or_Make(buffer);
-		}
-		Trailer = trailer;
+		Trailer = TGet_Class(ArtINI, Graphic_Name(), "Trailer", Trailer);
 		SpawnDelay = ArtINI.Get_Int(Graphic_Name(), "SpawnDelay", SpawnDelay);
 		IsFlyBy = ini.Get_Bool(Name(), "FlyBy", IsFlyBy);
 		IsFlyBack = ini.Get_Bool(Name(), "FlyBack", IsFlyBack);

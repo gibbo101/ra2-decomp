@@ -2907,7 +2907,7 @@ char const * SidebarClass::Help_Text(int id)
 		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
 		disabled = !FUN_004E1470(&TabButtons[tab]);
 	} else {
-		int rows = Max_Visible_Cameos();
+		int rows = Max_Visible();
 		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);
 	}
 	if (disabled) {

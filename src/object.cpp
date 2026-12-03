@@ -759,7 +759,7 @@ RadioMessageType ObjectClass::Receive_Message(RadioClass *, RadioMessageType mes
 			return(RADIO_ROGER);
 
 		case RADIO_NEED_REPAIR:
-			if ((double)Strength / Class_Of()->MaxStrength >= Rule->ConditionGreen) {
+			if (HealthRatio >= Rule->ConditionGreen) {
 				return(RADIO_NEGATIVE);
 			}
 			return(RADIO_ROGER);

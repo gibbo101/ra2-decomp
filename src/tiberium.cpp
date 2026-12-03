@@ -131,28 +131,6 @@ TiberiumClass::~TiberiumClass(void)
 	GrowthCount = 0;
 }
 
-static TypeList<AnimTypeClass const *> Get_Debris(CCINIClass const & ini, char const * section, TypeList<AnimTypeClass const *> const & defvalue)
-{
-	char buffer[128];
-
-	if (ini.Get_String(section, "Debris", "", buffer, sizeof(buffer)) != 0) {
-		TypeList<AnimTypeClass const *> list;
-
-		const char * token = strtok(buffer, ",");
-
-		while (token != NULL && token[0] != '\0') {
-			AnimTypeClass const * ptr = AnimTypeClass::Find_Or_Make(token);
-			if (ptr) {
-				list.Add(ptr);
-			}
-			token = strtok(NULL, ",");
-		}
-		return(list);
-	}
-
-	return(defvalue);
-}
-
 // FUNCTION: GAMEMD 0x00721A50
 bool TiberiumClass::Read_INI(CCINIClass & ini)
 {
@@ -166,7 +144,7 @@ bool TiberiumClass::Read_INI(CCINIClass & ini)
 		CreditValue = ini.Get_Int(IniName, "Value", CreditValue);
 		Power = ini.Get_Int(IniName, "Power", Power);
 		Color = ini.Get_Scheme_Index(IniName, "Color", Color);
-		Debris = Get_Debris(ini, IniName, Debris);
+		Debris = TGet_TypeList<AnimTypeClass>(ini, IniName, "Debris", Debris);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:

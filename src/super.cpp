@@ -46,21 +46,6 @@ extern Cell DAT_00B0C038[9];
 extern wchar_t DAT_00887734[];
 extern int CurrentSWType;
 
-
-
-static inline void Release_Animation(SuperClass * super)
-{
-	if (super->Animation != NULL) {
-		super->Animation->RemainingIterations = 0;
-		super->Animation = NULL;
-		PointerExpiredNotification::NotifyInvalidAnim.Delete(super);
-	}
-	if (super->AnimationGotInvalid) {
-		PointerExpiredNotification::NotifyInvalidAnim.Delete(super);
-		super->AnimationGotInvalid = false;
-	}
-}
-
 // SYNTHETIC: GAMEMD 0x006CABF0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006CAC10 SYMBOL
@@ -182,7 +167,7 @@ void SuperClass::DetachAnimation(void)
 // FUNCTION: GAMEMD 0x006CB3A0
 void SuperClass::CreateChronoAnim(Coord coords)
 {
-	Release_Animation(this);
+	DetachAnimation();
 	AnimClass * anim = new AnimClass(Rule->ChronoPlacement, coords + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 	if (anim != NULL) {
 		Animation = anim;
@@ -1085,11 +1070,11 @@ void SuperClass::Compute_CRC(CRCEngine & crc) const
 // FUNCTION: GAMEMD 0x006CE0B0
 void SuperClass::Reset(void)
 {
-	Release_Animation(this);
+	DetachAnimation();
 	IsReady = false;
 	OldStage = -1;
 	bool active = Control.Is_Active();
-	Control = Charge_Time(this);
+	Control = GetRechargeTime();
 	if (!active) Control.Stop();
 }
 

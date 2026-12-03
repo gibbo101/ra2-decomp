@@ -599,7 +599,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 			}
 		}
 
-		if (what != 0 && what->IsLaserFence && (Overlay == 0x7E || Which_Tiberium_Type(Overlay) != -1)) {
+		if (what != 0 && what->IsLaserFence && (Overlay == 0x7E || Tiberium_Type_Here() != -1)) {
 			if (Is_Bridge_Here() || WasUnderBridge || Ramp != 0) {
 				return false;
 			}
@@ -1249,7 +1249,7 @@ void CellClass::Occupy_Down(ObjectClass * object, bool bridge)
 		}
 	}
 
-	if (!Map.Is_Shrouded(Cell_Coord()) && !Map.Is_Fogged(Cell_Coord()) || Session.Type != GAME_NORMAL) {
+	if (!Is_Shrouded() && !Is_Fogged() || Session.Type != GAME_NORMAL) {
 		object->Revealed(PlayerPtr);
 	}
 
@@ -1501,7 +1501,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 	OverlayTypeClass * otype = OverlayTypes[Overlay];
 
 	Point2D point = Overlay_Draw_Offset() + xpoint;
-	int yoffset = 15 * (Height + (IsBridgeDeck ? BRIDGE_CELL_HEIGHT : 0));
+	int yoffset = 15 * GetLevel();
 	point -= cliprect.Top_Left();
 
 	if (Drawer == NULL) {
@@ -1533,7 +1533,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 	}
 
 	if (otype->IsTiberium) {
-		TiberiumType tibtype = Which_Tiberium_Type(Overlay);
+		TiberiumType tibtype = Tiberium_Type_Here();
 		if (tibtype == TIBERIUM_NONE) {
 			return;
 		}
@@ -1593,7 +1593,7 @@ Rect CellClass::Overlay_Render_Rect(void) const
 	ShapeSet const * image = NULL;
 
 	if (overlay->IsTiberium) {
-		TiberiumType tib = Which_Tiberium_Type(Overlay);
+		TiberiumType tib = Tiberium_Type_Here();
 		if (tib != TIBERIUM_NONE) {
 			TiberiumClass * tiberium = Tiberiums[tib];
 			if (Ramp != 0) {
@@ -2300,7 +2300,7 @@ int CellClass::Tiberium_Adjust(bool pregame)
 	if (Overlay != OVERLAY_NONE) {
 		static int _adj[9] = {0,1,3,4,6,7,8,10,11};
 
-		TiberiumType tibtype = Which_Tiberium_Type(Overlay);
+		TiberiumType tibtype = Tiberium_Type_Here();
 		if (tibtype != TIBERIUM_NONE) {
 			TiberiumClass * tiberium = Tiberiums[tibtype];
 			int	count = 0;
@@ -2840,7 +2840,7 @@ bool CellClass::Can_Tiberium_Grow(void) const
 {
 	if (!Scen->IsTibGrowth) return(false);
 
-	TiberiumType tiberium = Which_Tiberium_Type(Overlay);
+	TiberiumType tiberium = Tiberium_Type_Here();
 
 	if (tiberium == TIBERIUM_NONE) return(false);
 
@@ -2860,7 +2860,7 @@ bool CellClass::Can_Tiberium_Spread(void) const
 {
 	if (!Scen->Special.IsTSpread) return(false);
 
-	TiberiumType tiberium = Which_Tiberium_Type(Overlay);
+	TiberiumType tiberium = Tiberium_Type_Here();
 
 	if (tiberium == TIBERIUM_NONE) return(false);
 
@@ -2891,7 +2891,7 @@ bool CellClass::Spread_Tiberium(bool forced)
 		if (!Can_Tiberium_Spread()) return(false);
 	}
 
-	TiberiumType tibtype = Which_Tiberium_Type(Overlay);
+	TiberiumType tibtype = Tiberium_Type_Here();
 
 	if (!forced) {
 		if (tibtype == TIBERIUM_NONE) return(false);
@@ -3494,7 +3494,7 @@ void CellClass::Force_New_Slope_For_Occupiers(void) const
 // FUNCTION: GAMEMD 0x00484FF0
 wchar_t const * CellClass::Tiberium_Name(void) const
 {
-	TiberiumType tib = Which_Tiberium_Type(Overlay);
+	TiberiumType tib = Tiberium_Type_Here();
 	if (tib != TIBERIUM_NONE) {
 		return(Tiberiums[tib]->UIName);
 	}
@@ -3977,7 +3977,7 @@ bool CellClass::Is_Tile_Clear_To_Green_LAT(void) const
 // FUNCTION: GAMEMD 0x004867E0
 bool CellClass::Is_Tile_Not_Water(void) const
 {
-	if (ITType >= IsometricTileTypeClass::WaterSet && ITType < IsometricTileTypeClass::WaterSet + 14) {
+	if (Is_Tile_Water()) {
 		return(false);
 	}
 

@@ -549,7 +549,7 @@ int TechnoClass::Combat_Damage(int which) const
 
 	if (which == -1) {
 		int divisor = 0;
-		if (Techno_Type_Class()->HasMultipleTurrets() && !Techno_Type_Class()->IsGattling) {
+		if (Has_Turret_Weapons() && !Techno_Type_Class()->IsGattling) {
 			WeaponDataStruct const * wdata = Get_Class_Weapon_Data(CurrentWeaponNumber);
 			if (wdata == NULL) {
 				return(0);
@@ -2142,7 +2142,7 @@ void TechnoClass::AI(void)
 		BarrelRecoil.Update();
 	}
 
-	if (Techno_Type_Class()->IsChargeTurret && Techno_Type_Class()->HasMultipleTurrets() &&
+	if (Techno_Type_Class()->IsChargeTurret && Has_Turret_Weapons() &&
 		!Techno_Type_Class()->IsGattling) {
 		int n = 0;
 		if (ChargeTurretDelay > 0) {
@@ -2918,7 +2918,7 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int weaponIndex, boo
 	if (weapon->DrainWeapon && techno && techno->DrainingMe) {
 		return FIRE_ILLEGAL;
 	}
-	if (weapon->DrainWeapon && techno && !techno->Techno_Type_Class()->Drainable) {
+	if (weapon->DrainWeapon && techno && !techno->FUN_0070FED0()) {
 		return FIRE_ILLEGAL;
 	}
 	if (techno && techno->BunkerLinkedItem && techno->Fetch_RTTI() == RTTI_UNIT && weapon->Range < 384.0) {
@@ -3559,7 +3559,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		if (!(target->AbstractFlags & 1)) {
 			return(NULL);
 		}
-		if (!((TechnoClass *)target)->Techno_Type_Class()->Drainable) {
+		if (!((TechnoClass *)target)->FUN_0070FED0()) {
 			return(NULL);
 		}
 		FUN_0070FD70((BuildingClass *)target);
@@ -4926,7 +4926,7 @@ AbstractClass * TechnoClass::Greatest_Threat(ThreatType method, Coord const & co
 
 		int crange = range / CELL_LEPTON;
 		if (range == 0) {
-			if (Techno_Type_Class()->HasMultipleTurrets() && !Techno_Type_Class()->IsGattling) {
+			if (Has_Turret_Weapons() && !Techno_Type_Class()->IsGattling) {
 				crange = Weapon_Range(CurrentWeaponNumber) / CELL_LEPTON;
 			} else if (Techno_Type_Class()->Underwater && Techno_Type_Class()->Organic && Techno_Type_Class()->IsSelfHealing) {
 				crange = Techno_Type_Class()->ThreatRange / CELL_LEPTON;
@@ -8707,7 +8707,7 @@ int TechnoClass::FUN_0070DD00(void)
 // FUNCTION: GAMEMD 0x0070DD20
 int TechnoClass::Get_Current_Weapon_Number(void) const
 {
-	if (Techno_Type_Class()->HasMultipleTurrets()) {
+	if (Has_Turret_Weapons()) {
 		return(CurrentWeaponNumber);
 	}
 	return(0);
@@ -8884,14 +8884,14 @@ WeaponDataStruct const * TechnoClass::Get_Class_Weapon_Data(int which) const
 // FUNCTION: GAMEMD 0x0070E1A0
 WeaponDataStruct const * TechnoClass::GetTurretWeapon(void) const
 {
-	return(Get_Class_Weapon_Data(Techno_Type_Class()->HasMultipleTurrets() ? CurrentWeaponNumber : 0));
+	return(Get_Class_Weapon_Data(Has_Turret_Weapons() ? CurrentWeaponNumber : 0));
 }
 
 // FUNCTION: GAMEMD 0x0070E1E0
 int TechnoClass::Is_Valid_Weapon_Index(int which) const
 {
 	bool low = which < 2;
-	bool valid = Techno_Type_Class()->HasMultipleTurrets() && which < Techno_Type_Class()->WeaponCount;
+	bool valid = Has_Turret_Weapons() && which < Techno_Type_Class()->WeaponCount;
 	if (which >= -1 && (low || valid)) {
 		return(1);
 	}

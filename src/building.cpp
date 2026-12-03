@@ -446,7 +446,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 			}
 			if (((TechnoClass *)from)->Techno_Type_Class()->BalloonHover) return(RADIO_NEGATIVE);
 			if (!IsOn) return(RADIO_NEGATIVE);
-			if (Class->UnitAbsorb || Class->InfantryAbsorb) {
+			if (IsAbsorbAllowed()) {
 				if ((from->Fetch_RTTI() == RTTI_UNIT && !Class->UnitAbsorb) || (from->Fetch_RTTI() == RTTI_INFANTRY && !Class->InfantryAbsorb)) {
 					return(RADIO_NEGATIVE);
 				}
@@ -496,7 +496,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 			if (Mission == MISSION_DECONSTRUCTION) {
 				return(RADIO_NEGATIVE);
 			}
-			if (Class->UnitAbsorb || Class->InfantryAbsorb) {
+			if (IsAbsorbAllowed()) {
 				goto roger;
 			}
 			if (Class->IsCanUnitRepair || Class->IsCanUnitReload || Class->IsHospital || Class->IsArmory) {
@@ -1902,7 +1902,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (Class->Grinding) {
 			House->Grinders.Add(this);
 		}
-		if (Class->UnitAbsorb || Class->InfantryAbsorb) {
+		if (IsAbsorbAllowed()) {
 			House->Absorbers.Add(this);
 		}
 		if (Class->Bunker) {
@@ -2302,7 +2302,7 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 	if (IsCaptured) odds += 6;
 	int count = How_Many_Survivors();
 
-	if ((Class->UnitAbsorb || Class->InfantryAbsorb) && Cargo.How_Many() > 0) {
+	if (IsAbsorbAllowed() && Cargo.How_Many() > 0) {
 		FootClass * passenger = Cargo.Detach_Object();
 		do {
 			if (passenger != NULL) {
@@ -2405,7 +2405,7 @@ bool BuildingClass::Active_Click_With(ActionType action, ObjectClass * object, b
 		if (Class->GapGenerator) {
 			Player_Assign_Mission(MISSION_UNLOAD, object, NULL, NULL);
 		}
-		if (Class->UnitAbsorb || Class->InfantryAbsorb) {
+		if (IsAbsorbAllowed()) {
 			Player_Assign_Mission(MISSION_UNLOAD, object, NULL, NULL);
 		}
 		if (GetOccupantCount() > 0) {
@@ -3532,7 +3532,7 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 				goto none;
 			}
 			action = ACTION_SELF;
-		} else if (((Class->UnitAbsorb || Class->InfantryAbsorb) && Cargo.How_Many() > 0) || GetOccupantCount() > 0) {
+		} else if ((IsAbsorbAllowed() && Cargo.How_Many() > 0) || GetOccupantCount() > 0) {
 			action = ACTION_SELF;
 		} else if (Class->ToBuild == RTTI_NONE) {
 			action = ACTION_NONE;
@@ -3933,7 +3933,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 		if (Class->Grinding) {
 			oldowner->Grinders.Delete(this);
 		}
-		if (Class->UnitAbsorb || Class->InfantryAbsorb) {
+		if (IsAbsorbAllowed()) {
 			oldowner->Absorbers.Delete(this);
 		}
 		if (Class->Bunker) {
@@ -4023,7 +4023,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 		if (Class->Grinding) {
 			newowner->Grinders.Add(this);
 		}
-		if (Class->UnitAbsorb || Class->InfantryAbsorb) {
+		if (IsAbsorbAllowed()) {
 			newowner->Absorbers.Add(this);
 		}
 		if (Class->Bunker) {
@@ -5305,7 +5305,7 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 		FUN_00457DE0(false, false);
 	}
 
-	if ((Class->UnitAbsorb || Class->InfantryAbsorb) && Cargo.How_Many() > 0) {
+	if (IsAbsorbAllowed() && Cargo.How_Many() > 0) {
 		FootClass * passenger = Cargo.Detach_Object();
 		if (passenger != NULL) {
 			DirType opposite = PrimaryFacing.Current().Right_180();
@@ -5606,7 +5606,7 @@ int BuildingClass::Power_Output(void) const
 		if (HasExtraPowerBonus) {
 			power += Class->ExtraPower;
 		}
-		if ((Class->UnitAbsorb || Class->InfantryAbsorb) && Class->ExtraPower > 0) {
+		if (IsAbsorbAllowed() && Class->ExtraPower > 0) {
 			int n = Cargo.How_Many();
 			if (n > 0) {
 				power += Class->ExtraPower * n;

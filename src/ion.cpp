@@ -448,8 +448,7 @@ void __fastcall FUN_0053A300(Coord coord)
 {
 	CellClass &cellptr = Map[coord];
 	Coord center = Coord(cellptr.Cell_Coord());
-	int pick = Scen->RandomNumber();
-	AnimTypeClass const *type = Rule->WeatherConBolts[(unsigned)pick % Rule->WeatherConBolts.Count()];
+	AnimTypeClass const *type = Rule->WeatherConBolts.Pick(Scen->RandomNumber);
 	AnimClass *bolt = new AnimClass(type, center, 0, 1, ShapeFlags_Type(0x600), 0, false);
 	LightningStorm::BoltsPresent.Add(bolt);
 
