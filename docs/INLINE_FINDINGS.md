@@ -415,14 +415,25 @@ same final clear difference, while OnFire also calls a different constructor.
 
 A single-level `Read_Sound(INIClass const &, ..., VocType)` for the 77 integer
 fields, together with `Facing_Dir` applied to the parsed DeployDir facing,
-matches Audio_Visual_Rules (10,016 bytes). With General's six prerequisite
-assignments written directly, 163 of the 164 rules.cpp functions match.
-General emits 18,791 of 18,793 bytes. The ordered relocation targets in General
+matches Audio_Visual_Rules (10,016 bytes). Keeping General's existing const
+reference for PrerequisiteBarracks gives 163 of 164 module matches. General
+emits 18,791 bytes against retail's 18,793. Writing all six assignments directly,
+as in TibSun, gives 18,790 bytes. The ordered relocation targets in General
 are identical. After aligning branches and relocations, the first different instruction is
 at 0x0066E756. Retail saves the address of PrerequisitePower on the stack
 before copying the default. Writing the 77 reader bodies in place with the field as the fallback
 gives 11,044 bytes in Audio_Visual_Rules and an exact General. The rematch
 remains open. [Single-level reader and facing conversion](https://github.com/MiaoGua/ra2-decomp/blob/cb5e11068afb3a78f17b3d2837b46b91cb1f83ef/src/rules.cpp#L1040)
+
+TechnoTypeClass::Read_INI (0x00712170) makes two direct assignments from
+`Get_BuildingType_List`. Its matching 16,337-byte body keeps the first
+destination in EDI across the dynamic-vector copy and the reader call. General
+instead calls the base-vector copy constructor and spills the destination.
+Giving the parsed result a local by value or const reference loses the TechnoType
+match (16,335 or 16,403 bytes) and General still differs (18,785 or 18,787
+bytes with the single-level sound reader). Restoring TibSun's explicit
+`TypeList::operator=` also loses the direct TechnoType control (16,323 bytes).
+
 
 ### Kept
 Nothing in `src/` or `include/`: no single body matches both callers. The evidence points to two mechanisms in the original's AudioVisual reader (two-level for RA2's int fields, Get_VocType for TS's VocType fields, exactly the tree's split), but no natural two-level source is known. REMATCH gains the techtype `sound_section` row. Gate on the unchanged sources: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
