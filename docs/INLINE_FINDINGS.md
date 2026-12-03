@@ -428,6 +428,7 @@ OpenTS open question 1 (and the tiny-leaf criterion, and how `available` depends
 | `s.f` on an object (address 1) | +3 | `x ^= gs.a;` 7 |
 | Call: 3 + per argument (1 + the argument) | 3 | `ext0();` 4, `ext3(7, 1, 2);` 10, `x ^= ext1(7);` 8 |
 | Member call, beyond the call: through `p->` or implicit `this` (plus the pointer); through an object (plus its address); virtual | +2; +6; +1 | `gp->f();` 8, `f();` 8, `gs.f();` 11, `gp->v();` 9 |
+| Call through a global function pointer, `hook()` or `(*hook)()` (measured on #488) | +1 | `hook();` 5, `if (hook) hook();` 13, `if (hook != 0) hook();` 15, `hook && hook();` 8 |
 | Nested inline call | as a call; its body is charged only when it expands, as its own site | `x ^= I1(p[7]);` 12 = `extu`, at any depth (I1, I2, I3) |
 | `if`; `else`; `while`/`do`; `for`; `switch` | 6; 4; 6; 12; 8 (+3 per `case`, 1 per `default`) | `if (p[7]) x ^= 7;` 15, `p[7] && ext1(0);` 12, `{ for (int k = 0; k < 5; k++) x ^= p[k]; }` 36 |
 | `return;`; `return e;`; returning a class by value | 1; 2 + e; 9 + e | `if (p[7]) return 7;` 14 |
@@ -462,6 +463,6 @@ Floats and doubles weigh as ints. 96 statements were pinned; the token estimator
 | Goodie_Check 0x00481A00, `Cell_Coord()` at the money-crate sound | 0x0041C230 expanded where the exe calls it; flips with 4 sites after, 4 spend probes, or 1 site at the end of Cell_Coord | A decision two levels down: a site added inside Cell_Coord, after its child, changes only the grandchild's share, which is what flips; four sites after the statement or four probes before it are the same margin seen through N and through the pool. Not replayed (123 calls). |
 
 ### Open
-- Not measured: calls through function pointers, `goto` and labels, bit-fields, `__int64`, arrays of classes with `new[]`/`delete[]`, and argument order inside one call (OpenTS: right first); `decide` does not model argument sites.
+- Not measured: `goto` and labels, bit-fields, `__int64`, arrays of classes with `new[]`/`delete[]`, and argument order inside one call (OpenTS: right first); `decide` does not model argument sites.
 - The weights are for `/Ob2` with the game flags; `/Ob1` modules were not probed.
 - Audio_Visual_Rules (2..8 units short) and BounceClass::AI were not replayed: their natural forms live in headers. The Get_VocType note that extra extern calls before the sounds change nothing is worth re-reading against the pool rule, under which each extern call statement in the caller raises a pool above its floor by twice its weight.
