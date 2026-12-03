@@ -821,17 +821,12 @@ static inline TechnoList * Collect_Owned_Visible(void)
 	return list;
 }
 
-static inline bool Has_Unselected_Combatants(TechnoList * list)
+static bool __fastcall Combatant_Selection_Test(TechnoClass * techno, int unused)
 {
-	int count = list->Count();
-	for (int i = 0; i < count; ++i) {
-		TechnoClass * techno = (*list)[i];
-		if (techno->Fetch_RTTI() != RTTI_BUILDING && techno->Techno_Type_Class()->IsSelectableCombatant &&
-		    techno->CanBeSelectedNow() && !techno->IsSelected) {
-			return true;
-		}
-	}
-	return false;
+	bool selectable = techno->Fetch_RTTI() != RTTI_BUILDING && techno->Techno_Type_Class()->IsSelectableCombatant &&
+		techno->CanBeSelectedNow();
+	bool selected = techno->IsSelected;
+	return selectable && !selected;
 }
 
 // FUNCTION: GAMEMD 0x00732280
@@ -851,7 +846,7 @@ void __fastcall FUN_00732280(bool clear)
 		list = Collect_Technos(Is_Owned_Active, 0);
 	} else {
 		list = Collect_Owned_Visible();
-		if (!Has_Unselected_Combatants(list)) {
+		if (!Any_Of(list, Combatant_Selection_Test, 0)) {
 			DAT_00B0FE64 = true;
 		}
 		if (DAT_00B0FE64) {

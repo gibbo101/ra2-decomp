@@ -2265,9 +2265,9 @@ plain:
 
 #include "filesystem.h"
 
-inline void Coord_Pixel(Coord coord, Point2D & pixel)
+inline bool Coord_Pixel(Coord coord, Point2D & pixel)
 {
-	TacticalMap->Coord_To_Pixel(coord, pixel);
+	return TacticalMap->Coord_To_Pixel(coord, pixel);
 }
 
 // FUNCTION: GAMEMD 0x0073C5F0
