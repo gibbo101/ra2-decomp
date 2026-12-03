@@ -24,7 +24,6 @@ Verdicts:
 | 0x005A45E0 | MapGeneratorClass::Place_Forest | src/mapgen.cpp | single-use helper `Delete_Forest_Search` (evidence: moderate, RobinDigitalPro's and meastes' trees keep it in Place_Forest) | FORCING 98.8% (1276/1267); class (a): `delete queue` expands ??_G 0x005AC340 where the exe calls it; 8..16 units of slack, no flip from sites after it |
 | 0x005EC3A0 | FUN_005EC3A0 | src/netshare.cpp | single-use helper `Format_Slot` (evidence: none) | FORCING 94.1% (1246/1247) |
 | 0x005E6230 | LBRestoreSelections | src/netshare.cpp | single-use helper `LBSelectText` (evidence: moderate) | FORCING 60.2% (672/516) |
-| 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | single-use helper `Build_Country_String` (evidence: none) | FORCING 63.6% (1338/1277) |
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8%; class (a) in Audio_Visual_Rules (TypeList/VectorClass constructors and operator= flip), (b) in General; ccini.h's Get_VocType at all 102 sites gives 77.6% (9836/10016), (a): 2..8 units short at CreditTicks, LightningSounds, TreeFire, OnFire and IceCrackSounds; none of 18 Get_VocType bodies or 6 single-level Read_Sound bodies fits |
 | 0x00712170 | TechnoTypeClass::Read_INI | src/techtype.cpp | named copy `char const * sound_section = IniName;` passed to six Read_Sound calls in place of `IniName` (evidence: none; TibSun passes `Name()` at each read) | FORCING 83.2% (16447/16337) with `IniName` at all six; class (a): DynamicVectorClass<int>'s constructor expands where the exe calls it, and 14 TStringID conversions are calls where the exe expands them |
 | 0x006D7560 | Tactical::Draw_Tiles | src/tactical.cpp | single-use helper `Project_Tile_Left` (evidence: none) | FORCING 54.9% (810/730); class (a): TibSun's site spelling expands Coord_To_Pixel 0x006D2140 where the exe calls it |
@@ -48,4 +47,4 @@ Verdicts:
 | 0x007346A0 | StringTable::LoadFile | src/uicmnds2.cpp | single-use helper `_Read_Header` (evidence: none) | FORCING 82.8% (750/752) written out in a scoped block that closes the file; class (b): block layout and where `ok` is zeroed. Without the early return 58.4% |
 | 0x00481A00 | CellClass::Goodie_Check | src/cell.cpp | forwarder `Crate_Sound_Coord` returning `Cell_Coord()` by value at the money-crate sound site (evidence: none); the other ten sound sites use `Cell_Coord()` directly | FORCING 55.1% (6644/6668) with the last forwarder call written out; class (a): VC6 expands TPoint3D<int>(int,int,int) where the exe calls 0x0041C230 at 0x00482515 |
 
-FORCING 31, SIDE-EFFECT 2.
+FORCING 30, SIDE-EFFECT 2.

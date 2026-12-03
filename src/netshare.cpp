@@ -3620,18 +3620,9 @@ static inline void Update_Country_Flags(HWND dialog)
 static inline void Update_Country_Combos(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
-		int id = FUN_004E37D0(i);
-		FUN_004E3F70(dialog, id, FUN_005EA920(i));
-	}
-}
-
-static inline void Build_Country_String(char * buffer)
-{
-	buffer[0] = '\0';
-	for (int i = 0; i < 8; i++) {
-		char text[4];
-		sprintf(text, "%d,", FUN_005EA920(i));
-		strcat(buffer, text);
+		int const id = FUN_004E37D0(i);
+		int const country = FUN_005EA920(i);
+		FUN_004E3F70(dialog, id, country);
 	}
 }
 
@@ -3668,7 +3659,12 @@ void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 	}
 	Update_Country_Flags(dialog);
 	strcpy(DAT_00AC0EA4, DAT_00AC0B10);
-	Build_Country_String(DAT_00AC0B10);
+	DAT_00AC0B10[0] = '\0';
+	for (int i = 0; i < 8; i++) {
+		char text[4];
+		sprintf(text, "%d,", FUN_005EA920(i));
+		strcat(DAT_00AC0B10, text);
+	}
 	if (strcmp(DAT_00AC0EA4, DAT_00AC0B10) != 0) {
 		Update_Country_Combos(dialog);
 	}
@@ -3856,15 +3852,17 @@ void __fastcall FUN_005EAE40(HWND dialog)
 // FUNCTION: GAMEMD 0x005EAEE0
 void __fastcall FUN_005EAEE0(HWND dialog)
 {
-	int self = FUN_005E8D40();
+	int const self = FUN_005E8D40();
 	if (self != -1) {
-		int id = FUN_004E41D0(self);
-		FUN_004E49A0(dialog, id, Slot_Color(self));
+		int const id = FUN_004E41D0(self);
+		int const color = Slot_Color(self);
+		FUN_004E49A0(dialog, id, color);
 	}
 	for (int i = 0; i < 8; i++) {
 		if (i != self) {
-			int id = FUN_004E41D0(i);
-			FUN_004E49A0(dialog, id, Slot_Color(i));
+			int const id = FUN_004E41D0(i);
+			int const color = Slot_Color(i);
+			FUN_004E49A0(dialog, id, color);
 		}
 	}
 }
