@@ -391,10 +391,38 @@ Every Read_Sound site in techtype (34) and rules (77) replaced by `ini.Get_VocTy
 Every Read_INI and Audio_Visual_Rules loss is (a) in kind: inline decisions only (TStringID conversions and DynamicVectorClass<int> at the end of Read_INI; DVC/TypeList constructors, operator= and Clear inside Get_VocType_List and TGet_TypeList in Audio_Visual_Rules).
 
 ### Which way each function needs to move
-- Audio_Visual_Rules: Get_VocType at all 102 sites is 2..8 units short; the tree's two-level Read_Sound (with Sound_From_Name) at all 102 overshoots (87.2%: DVC ctor expands where the exe calls it). Single-level rules helpers are all short: R2 (B0's shape, free, int) 78.1%, ternary-in-if 75.9%, `== 0` 74.2%, `if (index != -1) return` 69.2%, techtype's body 69.9%. Extra extern calls before the sounds change nothing; only inline sites move the decisions, so the gap is an inline-site count, not own size.
+- Audio_Visual_Rules: Get_VocType at all 103 sites is 2..8 units short; the tree's two-level Read_Sound (with Sound_From_Name) at all 103 overshoots (87.2%: DVC ctor expands where the exe calls it). The following single-level rules helpers fall short: R2 (B0's shape, free, int) 78.1%, ternary-in-if 75.9%, `== 0` 74.2%, `if (index != -1) return` 69.2%, techtype's body 69.9%. A single extra external call before DigSound leaves the other direct calls unchanged. Four extra calls already change some vector/list calls, so caller size also affects these decisions.
 - TechnoTypeClass::Read_INI: two-level Read_Sound is far over (82.1%: 33 conversions called). The single-level helper matches only with the `sound_section` copy (REMATCH): with `IniName` at its six sites it is 83.2%, (a), 14 conversions called and the DVC ctor expanded.
 - RulesClass::General (heap-sensitive, calls no sound reader) flips with the body's form, not its cost: B1..B5, B8, T4, T10 and every R* lose it; B0, B6, B7, B9, T1..T3, T5..T7 keep it. Every single-level rules Read_Sound (Sound_From_Name gone) loses it too.
 - Explicit same-type casts (`(VocType)DigSound`), TibSun's `ConditionGreen = 1;` and a function-local `static char const * AUDIOVISUAL` (TibSun's place) change nothing.
+
+### AudioVisual sound-site replay
+- The matched body contains 103 direct calls to 0x007514D0. They correspond to 77 integer fields using Read_Sound and 26 VocType fields using Get_VocType. Replacing all 77 integer reads with Get_VocType still emits all 103 lookups. The changed constructor, assignment and Clear calls belong to the list reads that follow or interrupt the scalar reads.
+- A replay restricted to the scalar sound reads estimates 62 nodes for Read_Sound, 36 for Sound_From_Name and 73 for Get_VocType. Counting the 162 unqualified assignment targets as members gives a caller estimate of 4,500 nodes. With those inputs, inlinecost predicts expansion of all 103 scalar readers in both forms, as VC6 does. The list helpers need their own call trees to predict their decisions.
+- A source-order diagnostic keeps the first N integer reads in their current form and uses Get_VocType for the rest. The 68/77 form produces 10,004 bytes, the 69/77 form 9,997 bytes, and the 70/77 form matches all 10,016 bytes. This crossover measures the budget for that specific field order.
+- On the all-Get_VocType form, injecting 1, 4, 16 and 64 calls to one external void function before DigSound leaves all 103 scalar lookups expanded. Excluding the probe itself, the one-call run retains the original direct-call sequence of this form. The four-call run changes two call targets in the aggregate; at 64 calls the vector/list sequence still differs from retail.
+
+### The list calls in Audio_Visual_Rules
+
+With all 103 sound fields using `Get_VocType`, the three `Get_VocType_List`
+calls still take their defaults by value. At CreditTicks and LightningSounds,
+VC6 calls the same list reader and base-vector assignment as retail. When the
+returned temporary goes out of scope, VC6 calls `VectorClass<int>::Clear`;
+retail expands that clear and calls `operator delete`. IceCrackSounds also
+calls the derived-vector assignment where retail calls the base assignment.
+The animation reader takes its default by const reference. TreeFire has the
+same final clear difference, while OnFire also calls a different constructor.
+
+A single-level `Read_Sound(INIClass const &, ..., VocType)` for the 77 integer
+fields, together with `Facing_Dir` applied to the parsed DeployDir facing,
+matches Audio_Visual_Rules (10,016 bytes). With General's six prerequisite
+assignments written directly, 163 of the 164 rules.cpp functions match.
+General emits 18,791 of 18,793 bytes. The ordered relocation targets in General
+are identical. After aligning branches and relocations, the first different instruction is
+at 0x0066E756. Retail saves the address of PrerequisitePower on the stack
+before copying the default. Writing the 77 reader bodies in place with the field as the fallback
+gives 11,044 bytes in Audio_Visual_Rules and an exact General. The rematch
+remains open. [Single-level reader and facing conversion](https://github.com/MiaoGua/ra2-decomp/blob/cb5e11068afb3a78f17b3d2837b46b91cb1f83ef/src/rules.cpp#L1040)
 
 ### Kept
 Nothing in `src/` or `include/`: no single body matches both callers. The evidence points to two mechanisms in the original's AudioVisual reader (two-level for RA2's int fields, Get_VocType for TS's VocType fields, exactly the tree's split), but no natural two-level source is known. REMATCH gains the techtype `sound_section` row. Gate on the unchanged sources: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
