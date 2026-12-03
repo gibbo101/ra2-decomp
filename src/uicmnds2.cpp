@@ -168,8 +168,8 @@ int __fastcall StringTable::LoadFile(char const * filename)
 
 extern void * DAT_00B1CF8C;
 
-extern char DAT_00B1BF38[0x1000];
-extern wchar_t DAT_00B17F24[0x1000];
+char DAT_00B1BF38[0x1000];
+wchar_t DAT_00B17F24[0x1000];
 
 static void Decode_String(wchar_t *string)
 {
