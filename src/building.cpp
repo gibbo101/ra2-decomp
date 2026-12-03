@@ -4426,8 +4426,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 						place = PositionCoord;
 					} else {
 						Coord adjacent = Adjacent_Cell(PositionCoord, DIR_SE);
-						place = Coord(adjacent.X / CELL_LEPTON_W * CELL_LEPTON_W + CELL_LEPTON_W / 2,
-							adjacent.Y / CELL_LEPTON_H * CELL_LEPTON_H + CELL_LEPTON_H / 2, adjacent.Z);
+						place = Coord_Snap(adjacent);
 					}
 					if (LightSource != NULL) LightSource->Disable(false);
 					DynamicVectorClass<TechnoClass *> targetters;

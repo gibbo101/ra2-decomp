@@ -621,7 +621,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool
 	if (facing != FACING_NONE) {
 		if ((LinkedTo->NavCom != NULL && LinkedTo->NavCom->Fetch_RTTI() == RTTI_UNIT) ||
 			(LinkedTo->NavCom != NULL && LinkedTo->NavCom->Fetch_RTTI() == RTTI_INFANTRY)) {
-			int dist = LinkedTo->Distance(DestinationCoord) / CELL_LEPTON_W;
+			int dist = Lepton_To_Cell((LEPTON)LinkedTo->Distance(DestinationCoord));
 			if (dist < CONQUER_PATH_MAX) {
 				LinkedTo->Path[dist] = FACING_NONE;
 				facing = LinkedTo->Path[0];
