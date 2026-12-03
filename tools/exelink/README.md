@@ -196,3 +196,10 @@ With the earlier retail owners first, all 24 distances match. The link map place
 Control, in agreement with the manifest at 0x00488690, 0x004886A0 and 0x0048E650.
 Each takes 16 bytes of aligned space in the Dial8-only ordering. Adding Cheklist alone
 removes 32 bytes of the gap. Adding Control as well removes the final 16.
+
+With `--hybrid --source-resources`, RC compiles the dialog, menu and version
+templates in `src/resources/gamemd.rc`. CVTRES and LINK resolve their resource
+directory. The hybrid link places each compiled payload in the player's image
+by type, ID and language. Icons, cursors, directory records and alignment still
+come from that image. A missing, changed or unexpected template fails the
+build. The final linked resource section must also match in full.

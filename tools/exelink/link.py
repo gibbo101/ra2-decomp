@@ -29,7 +29,7 @@ everything written goes under build/exelink/, which git ignores. Never commit it
 
 Usage:
   uv run tools/exelink/prepare.py && uv run tools/exelink/build.py
-  uv run tools/exelink/link.py [--hybrid [--source-data [--search-literals]]] [--out DIR]
+  uv run tools/exelink/link.py [--hybrid [--source-resources] [--source-data [--search-literals]]] [--out DIR]
 """
 
 import argparse
@@ -53,6 +53,7 @@ import import_thunks  # noqa: E402
 import link_diag  # noqa: E402
 import mapcheck  # noqa: E402
 import pindata  # noqa: E402
+import rsrc_pack  # noqa: E402
 import stubgen  # noqa: E402
 import taillink  # noqa: E402
 
@@ -128,15 +129,18 @@ def equal_rows(objdir, index, manifest, retail):
     return out
 
 
-def run(objdir, out, hybrid=False, source_data=False, search=()):
+def run(objdir, out, hybrid=False, source_data=False, search=(), source_resources=False):
     out.mkdir(parents=True, exist_ok=True)
     retail = None
     linked_diff = {}
     reject = set()   # (VA, size) of source-placed data that did not come out equal to the original's bytes
     pin_data = order_tail = hybrid
+    resource_pieces = []
     if hybrid:
         retail = hybrid_module.Retail(pindata.retail_path())
-        data_obj, _ = hybrid_module.data_object(retail)
+        if source_resources:
+            resource_obj, resource_pieces = rsrc_pack.build(retail, out)
+        data_obj, _ = hybrid_module.data_object(retail, rsrc=not source_resources)
         (out / "hybrid_data.obj").write_bytes(data_obj)
     bink = out / "binkw32.lib"
     implib.build_from_def(paths.BINKDEF, bink)
@@ -156,12 +160,15 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
                               import_archives=import_archives, import_pieces=import_pieces)
         objects = result["objects"]
         if source_data:
-            data_obj, _ = hybrid_module.data_object(retail, result["_data_pieces"], import_targets=import_targets)
+            data_obj, _ = hybrid_module.data_object(retail, result["_data_pieces"], rsrc=not source_resources,
+                                                    import_targets=import_targets)
             (out / "hybrid_data.obj").write_bytes(data_obj)
         includes = ()
         if hybrid:
             objects = [out / "hybrid_data.obj"] + objects
             includes = result["order_symbols"]
+        if source_resources:
+            objects = [resource_obj] + objects
         code, log = link(objects, library_order(bink), out, includes)
         unresolved, duplicates = link_diag.parse_link_log(log)
         rounds.append({"exit": code, "unresolved": len(unresolved), "duplicates": len(duplicates)})
@@ -179,6 +186,9 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
         extra |= new
     if hybrid:
         placement = [[".text", va, size, origin, name] for va, size, origin, name in result["text_pieces"]]
+        if source_resources and code == 0:
+            rsrc_pack.check_image(out / "image.exe", retail)
+            placement.extend(resource_pieces)
         symbols = []
         for p in result.get("_data_pieces", ()):
             section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
@@ -212,7 +222,10 @@ def main(argv=None):
     ap.add_argument("--hybrid", action="store_true", help="runnable image over the original's bytes (see above)")
     ap.add_argument("--source-data", action="store_true", help="with --hybrid: data from the objects where it equals the original's")
     ap.add_argument("--search-literals", action="store_true", help="with --source-data: place unbound literals by content")
+    ap.add_argument("--source-resources", action="store_true", help="with --hybrid: compile the Win32 resource templates")
     args = ap.parse_args(argv)
+    if args.source_resources and not args.hybrid:
+        ap.error("--source-resources needs --hybrid")
     if args.source_data and not args.hybrid:
         ap.error("--source-data needs --hybrid")
     if args.search_literals and not args.source_data:
@@ -223,7 +236,7 @@ def main(argv=None):
     if paths.WORK.resolve() not in out.parents:
         ap.error("the link writes bytes derived from the original: --out must be under build/exelink/")
     summary = run(args.objdir.resolve(), out, hybrid=args.hybrid, source_data=args.source_data,
-                  search=("string", "float") if args.search_literals else ())
+                  source_resources=args.source_resources, search=("string", "float") if args.search_literals else ())
     (out / "link_report.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(f"LINK exit {summary['link_exit_code']}; unresolved after stubs: {summary['unresolved_after_stubs']}; "
           f"duplicates: {len(summary['duplicates'])}; rounds: {summary['rounds']}")
