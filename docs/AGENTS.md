@@ -138,6 +138,32 @@ maintainer's approval, one is rebuilt from the exe as MASM in `src/ra2asm/`:
 - MASM picks some encodings differently from the original's compiler: `[ecx+edx]` makes
   `edx` the base, so the C part of a routine writes `[edx+ecx]` where the exe has base `ecx`.
 
+## Inline forms across call sites
+
+`tools/inlinesites.py` judges a candidate form of a shared inline helper (inline.h, coord.h,
+face.h, point.h, velocity.h, or a file-local copy) against every call site in the modules
+named, as `docs/INLINE_RESEARCH_OPENTS.md` asks:
+
+    uv run tools/inlinesites.py src/foot.cpp src/map.cpp \
+        --helper 'inline.h:int Distance\(Coord const' --patch candidate.diff
+
+- `--helper FILE:REGEX` names the helper by its defining file and a regex for its declarator;
+  repeat it for nested helpers (`point.h:TPoint3D\(T x`) or a local copy (`src/bullet.cpp:int
+  Coord_Dist\(`). The candidate is a `-p1` diff (`--patch`) or a directory whose `include/` and
+  `src/` files replace the tree's (`--candidate`); without one, only the tree is reported.
+- Per site, under the line the listing gives it: `expanded`, `called` or `tail`, for the exe, the
+  tree and the candidate, with `+0xADDR` for each call the expansion still makes (`+?` when two
+  sites on one line cannot be told apart, `~` when the exe side is lined up by call order only).
+- Each function that matches in one build and not the other gets (a) or (b): (a) the call
+  targets or the operations differ, with the items listed; (b) scheduling only. A (b) loss can
+  still be the better form; an (a) loss names what the form gets wrong.
+- Sites come from a second compile with the helper's body removed. Removing it changes the
+  caller's inline budget, so a site hidden inside a wrapper that compile no longer inlines is
+  missed. The (a)/(b) test counts operations, not operand order: `a - b` and `b - a` both read (b).
+- A header change can flip functions in any module that includes it: name them all (`--grep
+  REGEX` adds every `src/*.cpp` whose text matches). Each module compiles twice, plus twice per
+  helper, in `build/inlinesites/` (`--keep` keeps the copies); run a long list alone, like a gate.
+
 ## What has worked
 
 Each entry: what the diff showed, then the source change that fixed it.
