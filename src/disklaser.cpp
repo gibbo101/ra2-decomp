@@ -7,6 +7,7 @@
 #include "always.h"
 #include "geometry.h"
 #include <math.h>
+#include "vector.h"
 #include "disklaser.h"
 #include "crc.h"
 #include "face.h"
