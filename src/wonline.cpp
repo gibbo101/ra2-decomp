@@ -28,6 +28,7 @@
 #include "wolopt.h"
 
 #include <windows.h>
+#pragma push_macro("LoadString")
 #undef LoadString
 #include <ole2.h>
 #include <ocidl.h>
@@ -3158,211 +3159,108 @@ void Display_Users(void)
 	Draw_Player_List(0, false);
 }
 
-struct AtlObjectEntry;
+#pragma pop_macro("LoadString")
+#include <atlbase.h>
+extern CComModule _Module;
+#include <atlcom.h>
+#undef LoadString
 
-struct AtlExitNode {
-	void (__stdcall * Function)(void * argument);
-	void * Argument;
-	AtlExitNode * Next;
+CComModule _Module;
+
+// The retail chat sink has 45 callbacks and ends at OnSetLocalIP.
+namespace WOL {
+
+MIDL_INTERFACE("4DD3BAF6-7579-11D1-B1C6-006097176556")
+IChatEvent : public IUnknown
+{
+	STDMETHOD(OnServerList)(HRESULT res, Server * servers) = 0;
+	STDMETHOD(OnUpdateList)(HRESULT res, Update * updates) = 0;
+	STDMETHOD(OnServerError)(HRESULT res, LPCSTR ircmsg) = 0;
+	STDMETHOD(OnConnection)(HRESULT res, LPCSTR motd) = 0;
+	STDMETHOD(OnMessageOfTheDay)(HRESULT res, LPCSTR motd) = 0;
+	STDMETHOD(OnChannelList)(HRESULT res, Channel * channels) = 0;
+	STDMETHOD(OnChannelCreate)(HRESULT res, Channel * channel) = 0;
+	STDMETHOD(OnChannelJoin)(HRESULT res, Channel * channel, User * user) = 0;
+	STDMETHOD(OnChannelLeave)(HRESULT res, Channel * channel, User * user) = 0;
+	STDMETHOD(OnChannelTopic)(HRESULT res, Channel * channel, LPCSTR topic) = 0;
+	STDMETHOD(OnPrivateAction)(HRESULT res, User * user, LPCSTR action) = 0;
+	STDMETHOD(OnPublicAction)(HRESULT res, Channel * channel, User * user, LPCSTR action) = 0;
+	STDMETHOD(OnUserList)(HRESULT res, Channel * channel, User * users) = 0;
+	STDMETHOD(OnPublicMessage)(HRESULT res, Channel * channel, User * user, LPCSTR message) = 0;
+	STDMETHOD(OnPrivateMessage)(HRESULT res, User * user, LPCSTR message) = 0;
+	STDMETHOD(OnSystemMessage)(HRESULT res, LPCSTR message) = 0;
+	STDMETHOD(OnNetStatus)(HRESULT res) = 0;
+	STDMETHOD(OnLogout)(HRESULT status, User * user) = 0;
+	STDMETHOD(OnPrivateGameOptions)(HRESULT res, User * user, LPCSTR options) = 0;
+	STDMETHOD(OnPublicGameOptions)(HRESULT res, Channel * channel, User * user, LPCSTR options) = 0;
+	STDMETHOD(OnGameStart)(HRESULT res, Channel * channel, User * users, int gameid) = 0;
+	STDMETHOD(OnUserKick)(HRESULT res, Channel * channel, User * kicked, User * kicker) = 0;
+	STDMETHOD(OnUserIP)(HRESULT res, User * user) = 0;
+	STDMETHOD(OnFind)(HRESULT res, Channel * chan) = 0;
+	STDMETHOD(OnPageSend)(HRESULT res) = 0;
+	STDMETHOD(OnPaged)(HRESULT res, User * user, LPCSTR message) = 0;
+	STDMETHOD(OnServerBannedYou)(HRESULT res, time_t bannedTill) = 0;
+	STDMETHOD(OnUserFlags)(HRESULT res, LPCSTR name, unsigned int flags, unsigned int mask) = 0;
+	STDMETHOD(OnChannelBan)(HRESULT res, LPCSTR name, int banned) = 0;
+	STDMETHOD(OnSquadInfo)(HRESULT res, unsigned long id, Squad * squad) = 0;
+	STDMETHOD(OnUserLocale)(HRESULT res, User * users) = 0;
+	STDMETHOD(OnUserTeam)(HRESULT res, User * users) = 0;
+	STDMETHOD(OnSetLocale)(HRESULT res, Locale newlocale) = 0;
+	STDMETHOD(OnSetTeam)(HRESULT res, int newteam) = 0;
+	STDMETHOD(OnBuddyList)(HRESULT res, User * buddy_list) = 0;
+	STDMETHOD(OnBuddyAdd)(HRESULT res, User * buddy_added) = 0;
+	STDMETHOD(OnBuddyDelete)(HRESULT res, User * buddy_deleted) = 0;
+	STDMETHOD(OnPublicUnicodeMessage)(HRESULT res, Channel * channel, User * user, const unsigned short * message) = 0;
+	STDMETHOD(OnPrivateUnicodeMessage)(HRESULT res, User * user, const unsigned short * message) = 0;
+	STDMETHOD(OnPrivateUnicodeAction)(HRESULT res, User * user, const unsigned short * action) = 0;
+	STDMETHOD(OnPublicUnicodeAction)(HRESULT res, Channel * channel, User * user, const unsigned short * action) = 0;
+	STDMETHOD(OnPagedUnicode)(HRESULT res, User * user, const unsigned short * message) = 0;
+	STDMETHOD(OnServerTime)(HRESULT res, time_t stime) = 0;
+	STDMETHOD(OnInsiderStatus)(HRESULT res, User * users) = 0;
+	STDMETHOD(OnSetLocalIP)(HRESULT res, LPCSTR message) = 0;
 };
 
-struct AtlModule {
-	unsigned int cbSize;
-	HINSTANCE Instance;
-	HINSTANCE ResourceInstance;
-	HINSTANCE TypeLibInstance;
-	AtlObjectEntry * Entries;
-	long LockCount;
-	HANDLE Heap;
-	CRITICAL_SECTION Lock0;
-	CRITICAL_SECTION Lock1;
-	CRITICAL_SECTION Lock2;
-	unsigned int BuildVersion;
-	void * CreateWndList;
-	bool OwnsHeaps;
-	char Pad3[3];
-	GUID const * VersionGuid;
-	unsigned int HeapCount;
-	HANDLE * Heaps;
-	int HeapIndex;
-	AtlExitNode * ExitList;
-
-	long Init(void * objects, HINSTANCE instance, GUID const * libid = NULL);
-	long Lock(void);
-	long Unlock(void);
+MIDL_INTERFACE("B832B0AC-A7D3-11D1-97C3-00609706FA0C")
+INetUtilEvent : public IUnknown
+{
+	STDMETHOD(OnPing)(HRESULT res, int time, unsigned long ip, int handle) = 0;
+	STDMETHOD(OnLadderList)(HRESULT res, Ladder * list, int totalCount, long timeStamp, int keyRung) = 0;
+	STDMETHOD(OnGameresSent)(HRESULT res) = 0;
+	STDMETHOD(OnNewNick)(HRESULT res, LPCSTR message, LPCSTR nick, LPCSTR pass) = 0;
+	STDMETHOD(OnAgeCheck)(HRESULT res, int years, int consent) = 0;
+	STDMETHOD(OnWDTState)(HRESULT res, unsigned char * state, int length) = 0;
+	STDMETHOD(OnHighscore)(HRESULT res, Highscore * list, int totalCount, long timeStamp, int keyRung) = 0;
 };
 
-extern AtlModule _Module;
-long __stdcall AtlModuleTerm(AtlModule * module);
-
-struct AtlIntMapEntry {
-	IID const * piid;
-	DWORD dw;
-	long (__stdcall * pFunc)(void * pThis, IID const & iid, void ** object, DWORD dw);
+MIDL_INTERFACE("6869E99D-9FB4-11D1-9DC8-006097C54321")
+IDownloadEvent : public IUnknown
+{
+	STDMETHOD(OnEnd)(void) = 0;
+	STDMETHOD(OnError)(int error) = 0;
+	STDMETHOD(OnProgressUpdate)(int bytesread, int totalsize, int timetaken, int timeleft) = 0;
+	STDMETHOD(OnQueryResume)(void) = 0;
+	STDMETHOD(OnStatusUpdate)(int status) = 0;
 };
 
-extern AtlIntMapEntry DAT_007F7698[];
-extern AtlIntMapEntry DAT_007F7650[];
-extern AtlIntMapEntry DAT_007F7638[];
-extern AtlModule * _pModule;
-extern GUID const GUID_ATLVer30;
-long __stdcall AtlModuleInit(AtlModule * module, void * objects, HINSTANCE instance);
+} // namespace WOL
 
-namespace ATL {
-
-template <class T>
-class _NoAddRefReleaseOnCComPtr : public T
+// VC6 lays out the polymorphic interface at offset 0 and the ATL root at 4.
+class CNetUtilEventSink : public ATL::CComObjectRoot, public WOL::INetUtilEvent
 {
-	private:
-		virtual unsigned long __stdcall AddRef(void) = 0;
-		virtual unsigned long __stdcall Release(void) = 0;
-};
+public:
+	CNetUtilEventSink(void);
 
-template <class T>
-class CComPtr
-{
-	public:
-		CComPtr(void) { p = NULL; }
-		~CComPtr(void)
-		{
-			if (p) {
-				p->Release();
-			}
-		}
-		T ** operator&(void) { return &p; }
-		_NoAddRefReleaseOnCComPtr<T> * operator->(void) const { return (_NoAddRefReleaseOnCComPtr<T> *)p; }
+	BEGIN_COM_MAP(CNetUtilEventSink)
+		COM_INTERFACE_ENTRY(WOL::INetUtilEvent)
+	END_COM_MAP()
 
-		T * p;
-};
-
-}
-
-inline long __stdcall AtlAdvise(IUnknown * source, IUnknown * sink, IID const & iid, DWORD * cookie)
-{
-	ATL::CComPtr<IConnectionPointContainer> container;
-	ATL::CComPtr<IConnectionPoint> point;
-	HRESULT result = source->QueryInterface(IID_IConnectionPointContainer, (void **)&container);
-	if (SUCCEEDED(result)) {
-		result = container->FindConnectionPoint(iid, &point);
-	}
-	if (SUCCEEDED(result)) {
-		result = point->Advise(sink, cookie);
-	}
-	return result;
-}
-
-static inline bool InlineIsEqualUnknown(IID const & iid)
-{
-	long const * words = (long const *)&iid;
-	return words[0] == 0 && words[1] == 0 && words[2] == 0xC0 && words[3] == 0x46000000;
-}
-
-static inline bool InlineIsEqualGUID(IID const & a, IID const & b)
-{
-	long const * x = (long const *)&a;
-	long const * y = (long const *)&b;
-	return x[0] == y[0] && x[1] == y[1] && x[2] == y[2] && x[3] == y[3];
-}
-
-static inline long AtlInternalQueryInterface(void * pThis, AtlIntMapEntry * entries, IID const & iid, void ** object)
-{
-	if (object == NULL) {
-		return E_POINTER;
-	}
-	*object = NULL;
-	if (InlineIsEqualUnknown(iid)) {
-		IUnknown * unknown = (IUnknown *)((int)pThis + entries->dw);
-		unknown->AddRef();
-		*object = unknown;
-		return 0;
-	}
-	while (entries->pFunc != NULL) {
-		BOOL blind = (entries->piid == NULL);
-		if (blind || InlineIsEqualGUID(*entries->piid, iid)) {
-			if (entries->pFunc == (void *)1) {
-				IUnknown * unknown = (IUnknown *)((int)pThis + entries->dw);
-				unknown->AddRef();
-				*object = unknown;
-				return 0;
-			}
-			long result = entries->pFunc(pThis, iid, object, entries->dw);
-			if (result == 0 || (!blind && result < 0)) {
-				return result;
-			}
-		}
-		entries++;
-	}
-	return E_NOINTERFACE;
-}
-
-struct AtlCriticalSection {
-	CRITICAL_SECTION Section;
-	AtlCriticalSection(void) { InitializeCriticalSection(&Section); }
-	~AtlCriticalSection(void) { DeleteCriticalSection(&Section); }
-};
-
-struct AtlThreadModel {
-	static unsigned long __stdcall Increment(long * p) { return InterlockedIncrement(p); }
-	static unsigned long __stdcall Decrement(long * p) { return InterlockedDecrement(p); }
-};
-
-inline long AtlModule::Init(void * objects, HINSTANCE instance, GUID const * libid)
-{
-	VersionGuid = &GUID_ATLVer30;
-	_pModule = this;
-	cbSize = 0x84;
-	BuildVersion = 0x300;
-	AtlModuleInit(this, objects, instance);
-	return S_OK;
-}
-
-inline long AtlModule::Lock(void)
-{
-	return AtlThreadModel::Increment(&LockCount);
-}
-
-inline long AtlModule::Unlock(void)
-{
-	return AtlThreadModel::Decrement(&LockCount);
-}
-
-struct AtlRootBase {
-	AtlRootBase(void) { RefCount = 0; }
-	long FinalConstruct(void) { return S_OK; }
-	void FinalRelease(void) {}
-	void SetVoid(void *) {}
-	void InternalFinalConstructAddRef(void) {}
-	void InternalFinalConstructRelease(void) {}
-	static long __stdcall InternalQueryInterface(void * pThis, AtlIntMapEntry * entries, IID const & iid, void ** object)
-	{
-		return AtlInternalQueryInterface(pThis, entries, iid, object);
-	}
-
-	long RefCount;
-};
-
-struct AtlSinkRoot : AtlRootBase {
-	unsigned long InternalAddRef(void) { return AtlThreadModel::Increment(&RefCount); }
-	unsigned long InternalRelease(void) { return AtlThreadModel::Decrement(&RefCount); }
-
-	AtlCriticalSection Lock;
-};
-
-class CNetUtilEventSink : public AtlSinkRoot, public INetUtilEvent
-{
-	public:
-		CNetUtilEventSink(void);
-		HRESULT __stdcall OnPing(HRESULT res, int time, unsigned long ip, int handle);
-		HRESULT __stdcall OnLadderList(HRESULT res, Ladder * list, int totalCount, long timeStamp, int keyRung);
-		HRESULT __stdcall OnGameresSent(HRESULT res);
-		HRESULT __stdcall OnNewNick(HRESULT res, LPCSTR message, LPCSTR nick, LPCSTR pass);
-		HRESULT __stdcall OnAgeCheck(HRESULT res, int years, int consent);
-		HRESULT __stdcall OnWDTState(HRESULT res, unsigned char * state, int length);
-		HRESULT __stdcall OnHighscore(HRESULT res, Highscore * list, int totalCount, long timeStamp, int keyRung);
-		static AtlIntMapEntry * __stdcall _GetEntries(void) { return DAT_007F7650; }
-		IUnknown * _GetRawUnknown(void) { return (IUnknown *)((int)this + _GetEntries()->dw); }
-		IUnknown * GetUnknown(void) { return _GetRawUnknown(); }
-		long _InternalQueryInterface(IID const & iid, void ** object) { return InternalQueryInterface(this, _GetEntries(), iid, object); }
+	STDMETHOD(OnPing)(HRESULT res, int time, unsigned long ip, int handle);
+	STDMETHOD(OnLadderList)(HRESULT res, Ladder * list, int totalCount, long timeStamp, int keyRung);
+	STDMETHOD(OnGameresSent)(HRESULT res);
+	STDMETHOD(OnNewNick)(HRESULT res, LPCSTR message, LPCSTR nick, LPCSTR pass);
+	STDMETHOD(OnAgeCheck)(HRESULT res, int years, int consent);
+	STDMETHOD(OnWDTState)(HRESULT res, unsigned char * state, int length);
+	STDMETHOD(OnHighscore)(HRESULT res, Highscore * list, int totalCount, long timeStamp, int keyRung);
 };
 
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
@@ -3379,7 +3277,6 @@ extern int g_Col_Disconnects;
 // FUNCTION: GAMEMD 0x007A3100
 inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, int, long, int key_rung)
 {
-	Ladder * temp = NULL;
 	if (result != 0) {
 		list = NULL;
 	}
@@ -3402,7 +3299,7 @@ inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, in
 		return 0;
 	}
 
-	temp = list;
+	Ladder * temp = list;
 	wchar_t list_string[128];
 	int top_rung = list->rung;
 	OwnerDraw::CellData thecell;
@@ -3527,80 +3424,81 @@ inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, in
 
 
 
-class CChatEventSink : public AtlSinkRoot, public IUnknown
+class CChatEventSink : public ATL::CComObjectRoot, public WOL::IChatEvent
 {
-	public:
-		CChatEventSink(void);
-		HRESULT __stdcall OnFind(HRESULT result, Channel *channel);
-		HRESULT __stdcall OnChannelJoin(HRESULT result, Channel *channel, User *user);
-		static AtlIntMapEntry * __stdcall _GetEntries(void) { return DAT_007F7698; }
-		IUnknown * _GetRawUnknown(void) { return (IUnknown *)((int)this + _GetEntries()->dw); }
-		IUnknown * GetUnknown(void) { return _GetRawUnknown(); }
-		long _InternalQueryInterface(IID const & iid, void ** object) { return InternalQueryInterface(this, _GetEntries(), iid, object); }
+public:
+	CChatEventSink(void);
+
+	BEGIN_COM_MAP(CChatEventSink)
+		COM_INTERFACE_ENTRY(WOL::IChatEvent)
+	END_COM_MAP()
+
+	STDMETHOD(OnServerList)(HRESULT res, Server * servers);
+	STDMETHOD(OnUpdateList)(HRESULT res, Update * updates);
+	STDMETHOD(OnServerError)(HRESULT res, LPCSTR ircmsg);
+	STDMETHOD(OnConnection)(HRESULT res, LPCSTR motd);
+	STDMETHOD(OnMessageOfTheDay)(HRESULT res, LPCSTR motd);
+	STDMETHOD(OnChannelList)(HRESULT res, Channel * channels);
+	STDMETHOD(OnChannelCreate)(HRESULT res, Channel * channel);
+	STDMETHOD(OnChannelJoin)(HRESULT res, Channel * channel, User * user);
+	STDMETHOD(OnChannelLeave)(HRESULT res, Channel * channel, User * user);
+	STDMETHOD(OnChannelTopic)(HRESULT res, Channel * channel, LPCSTR topic);
+	STDMETHOD(OnPrivateAction)(HRESULT res, User * user, LPCSTR action);
+	STDMETHOD(OnPublicAction)(HRESULT res, Channel * channel, User * user, LPCSTR action);
+	STDMETHOD(OnUserList)(HRESULT res, Channel * channel, User * users);
+	STDMETHOD(OnPublicMessage)(HRESULT res, Channel * channel, User * user, LPCSTR message);
+	STDMETHOD(OnPrivateMessage)(HRESULT res, User * user, LPCSTR message);
+	STDMETHOD(OnSystemMessage)(HRESULT res, LPCSTR message);
+	STDMETHOD(OnNetStatus)(HRESULT res);
+	STDMETHOD(OnLogout)(HRESULT status, User * user);
+	STDMETHOD(OnPrivateGameOptions)(HRESULT res, User * user, LPCSTR options);
+	STDMETHOD(OnPublicGameOptions)(HRESULT res, Channel * channel, User * user, LPCSTR options);
+	STDMETHOD(OnGameStart)(HRESULT res, Channel * channel, User * users, int gameid);
+	STDMETHOD(OnUserKick)(HRESULT res, Channel * channel, User * kicked, User * kicker);
+	STDMETHOD(OnUserIP)(HRESULT res, User * user);
+	STDMETHOD(OnFind)(HRESULT res, Channel * chan);
+	STDMETHOD(OnPageSend)(HRESULT res);
+	STDMETHOD(OnPaged)(HRESULT res, User * user, LPCSTR message);
+	STDMETHOD(OnServerBannedYou)(HRESULT res, time_t bannedTill);
+	STDMETHOD(OnUserFlags)(HRESULT res, LPCSTR name, unsigned int flags, unsigned int mask);
+	STDMETHOD(OnChannelBan)(HRESULT res, LPCSTR name, int banned);
+	STDMETHOD(OnSquadInfo)(HRESULT res, unsigned long id, Squad * squad);
+	STDMETHOD(OnUserLocale)(HRESULT res, User * users);
+	STDMETHOD(OnUserTeam)(HRESULT res, User * users);
+	STDMETHOD(OnSetLocale)(HRESULT res, Locale newlocale);
+	STDMETHOD(OnSetTeam)(HRESULT res, int newteam);
+	STDMETHOD(OnBuddyList)(HRESULT res, User * buddy_list);
+	STDMETHOD(OnBuddyAdd)(HRESULT res, User * buddy_added);
+	STDMETHOD(OnBuddyDelete)(HRESULT res, User * buddy_deleted);
+	STDMETHOD(OnPublicUnicodeMessage)(HRESULT res, Channel * channel, User * user, const unsigned short * message);
+	STDMETHOD(OnPrivateUnicodeMessage)(HRESULT res, User * user, const unsigned short * message);
+	STDMETHOD(OnPrivateUnicodeAction)(HRESULT res, User * user, const unsigned short * action);
+	STDMETHOD(OnPublicUnicodeAction)(HRESULT res, Channel * channel, User * user, const unsigned short * action);
+	STDMETHOD(OnPagedUnicode)(HRESULT res, User * user, const unsigned short * message);
+	STDMETHOD(OnServerTime)(HRESULT res, time_t stime);
+	STDMETHOD(OnInsiderStatus)(HRESULT res, User * users);
+	STDMETHOD(OnSetLocalIP)(HRESULT res, LPCSTR message);
 };
 
-class CDownloadEventSink : public AtlSinkRoot, public IDownloadEvent
+class CDownloadEventSink : public ATL::CComObjectRoot, public WOL::IDownloadEvent
 {
-	public:
-		CDownloadEventSink(void) {}
-		HRESULT __stdcall OnEnd(void);
-		HRESULT __stdcall OnError(int error);
-		HRESULT __stdcall OnProgressUpdate(int bytesread, int totalsize, int timetaken, int timeleft);
-		HRESULT __stdcall OnQueryResume(void);
-		HRESULT __stdcall OnStatusUpdate(int status);
-		static AtlIntMapEntry * __stdcall _GetEntries(void) { return DAT_007F7638; }
-		IUnknown * _GetRawUnknown(void) { return (IUnknown *)((int)this + _GetEntries()->dw); }
-		IUnknown * GetUnknown(void) { return _GetRawUnknown(); }
-		long _InternalQueryInterface(IID const & iid, void ** object) { return InternalQueryInterface(this, _GetEntries(), iid, object); }
+public:
+	CDownloadEventSink(void) {}
+
+	BEGIN_COM_MAP(CDownloadEventSink)
+		COM_INTERFACE_ENTRY(WOL::IDownloadEvent)
+	END_COM_MAP()
+
+	STDMETHOD(OnEnd)(void);
+	STDMETHOD(OnError)(int error);
+	STDMETHOD(OnProgressUpdate)(int bytesread, int totalsize, int timetaken, int timeleft);
+	STDMETHOD(OnQueryResume)(void);
+	STDMETHOD(OnStatusUpdate)(int status);
 };
 
-namespace ATL {
-
-template <class Base>
-class CComObject : public Base
-{
-	public:
-		CComObject(void * = NULL) { InterlockedIncrement(&_Module.LockCount); }
-		~CComObject(void)
-		{
-			RefCount = 1;
-			FinalRelease();
-			_Module.Unlock();
-		}
-		virtual unsigned long __stdcall AddRef(void) { return InternalAddRef(); }
-		virtual unsigned long __stdcall Release(void)
-		{
-			unsigned long count = InternalRelease();
-			if (count == 0) {
-				delete this;
-			}
-			return count;
-		}
-		virtual long __stdcall QueryInterface(IID const & iid, void ** object) { return _InternalQueryInterface(iid, object); }
-		static long __stdcall CreateInstance(CComObject<Base> ** pp);
-};
-
-template <class Base>
-long __stdcall CComObject<Base>::CreateInstance(CComObject<Base> ** pp)
-{
-	long result = E_OUTOFMEMORY;
-	CComObject<Base> * p = NULL;
-	p = new CComObject<Base>();
-	if (p != NULL) {
-		p->SetVoid(NULL);
-		p->InternalFinalConstructAddRef();
-		result = p->FinalConstruct();
-		p->InternalFinalConstructRelease();
-		if (result != S_OK) {
-			delete p;
-			p = NULL;
-		}
-	}
-	*pp = p;
-	return result;
-}
-
-}
+ATL::CComObject<CChatEventSink> * g_pChatSink;
+ATL::CComObject<CNetUtilEventSink> * g_pNetUtilSink;
+ATL::CComObject<CDownloadEventSink> * g_pDownloadSink;
 
 extern GUID const DAT_007F75E0;
 extern GUID const DAT_007F7600;
@@ -3611,30 +3509,13 @@ extern IID const DAT_007F7560;
 extern IID const DAT_007F7550;
 extern IID const DAT_007F7590;
 extern IID const DAT_007F7570;
-extern ATL::CComObject<CChatEventSink> * g_pChatSink;
-extern ATL::CComObject<CNetUtilEventSink> * g_pNetUtilSink;
-extern ATL::CComObject<CDownloadEventSink> * g_pDownloadSink;
-
-static inline HRESULT AtlUnadvise(IUnknown * source, IID const & iid, DWORD cookie)
-{
-	ATL::CComPtr<IConnectionPointContainer> container;
-	ATL::CComPtr<IConnectionPoint> point;
-	HRESULT result = source->QueryInterface(IID_IConnectionPointContainer, (void **)&container.p);
-	if (SUCCEEDED(result)) {
-		result = container.p->FindConnectionPoint(iid, &point.p);
-	}
-	if (SUCCEEDED(result)) {
-		result = point.p->Unadvise(cookie);
-	}
-	return result;
-}
 
 #define APP_REG_KEY "SOFTWARE\\Westwood\\Yuri's Revenge"
 
 // FUNCTION: GAMEMD 0x00785370
 int __fastcall Startup_Chat(HINSTANCE instance)
 {
-	HRESULT result = 0;
+	HRESULT result = S_OK;
 	_Module.Init(NULL, instance);
 	g_pChat = NULL;
 	g_pNetUtil = NULL;
@@ -3643,7 +3524,7 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 	g_dwNetUtilAdvise = 0;
 	g_dwDownloadAdvise = 0;
 	CoCreateInstance(DAT_007F75E0, NULL, CLSCTX_INPROC_SERVER, DAT_007F7540, (void **)&g_pChat);
-	if (g_pChat) {
+	if (g_pChat != NULL) {
 		ATL::CComObject<CChatEventSink>::CreateInstance(&g_pChatSink);
 		result = AtlAdvise(g_pChat, g_pChatSink->GetUnknown(), DAT_007F7550, &g_dwChatAdvise);
 	}
@@ -3652,7 +3533,7 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 		return -2;
 	}
 	CoCreateInstance(DAT_007F7600, NULL, CLSCTX_INPROC_SERVER, DAT_007F7580, (void **)&g_pNetUtil);
-	if (g_pNetUtil) {
+	if (g_pNetUtil != NULL) {
 		ATL::CComObject<CNetUtilEventSink>::CreateInstance(&g_pNetUtilSink);
 		result = AtlAdvise(g_pNetUtil, g_pNetUtilSink->GetUnknown(), DAT_007F7590, &g_dwNetUtilAdvise);
 	}
@@ -3661,7 +3542,7 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 		return -2;
 	}
 	CoCreateInstance(DAT_007F75F0, NULL, CLSCTX_INPROC_SERVER, DAT_007F7560, (void **)&g_pDownload);
-	if (g_pDownload) {
+	if (g_pDownload != NULL) {
 		ATL::CComObject<CDownloadEventSink>::CreateInstance(&g_pDownloadSink);
 		result = AtlAdvise(g_pDownload, g_pDownloadSink->GetUnknown(), DAT_007F7570, &g_dwDownloadAdvise);
 	}
@@ -3678,7 +3559,7 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 	g_pChat->SetAttributeValue("RegPath", APP_REG_KEY);
 	HKEY key;
 	char path[256];
-	if (APP_REG_KEY != NULL && strlen(APP_REG_KEY)) {
+	if (APP_REG_KEY != NULL && strlen(APP_REG_KEY) != 0) {
 		strcpy(path, APP_REG_KEY);
 		if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, path, 0, KEY_READ, &key) == ERROR_SUCCESS) {
 			DWORD type;
@@ -3958,7 +3839,7 @@ void Shutdown_Chat(void)
 		for (int i = 0; i < 18; i++) {
 			CloseHandle(g_WaitEventHandles[i]);
 		}
-		AtlModuleTerm(&_Module);
+		_Module.Term();
 		DAT_00B77E75 = 0;
 	}
 }
@@ -4457,9 +4338,68 @@ int Login_WOL(void)
 	return result;
 }
 
-extern char g_WDTSoundsInited;
-extern char DAT_0084A210;
-void Init_WDT_Sounds(void);
+#include "mixfile.h"
+
+char g_WDTSoundsInited;
+
+// FUNCTION: GAMEMD 0x00797C20
+void Init_WDT_Sounds(void)
+{
+	if (g_WDTSoundsInited) {
+		return;
+	}
+	static Wstring _sound_names[16];
+
+	_sound_names[0].set("01-W024.V01");
+	_sound_names[1].set("01-W026.V01");
+	_sound_names[2].set("01-W028.V01");
+	_sound_names[3].set("01-W018.V01");
+	_sound_names[4].set("01-W020.V01");
+	_sound_names[5].set("01-W022.V01");
+	_sound_names[6].set("00-W022.V00");
+	_sound_names[7].set("00-W024.V00");
+	_sound_names[8].set("00-W026.V00");
+	_sound_names[9].set("00-W017.V00");
+	_sound_names[10].set("00-W018.V00");
+	_sound_names[11].set("00-W020.V00");
+	_sound_names[12].set("01-W032.V01");
+	_sound_names[13].set("01-W030.V01");
+	_sound_names[14].set("00-W031.V00");
+	_sound_names[15].set("00-W029.V00");
+
+	g_WDT_NodWinEmphasisSounds.clear();
+	g_WDT_GDIWinEmphasisSounds.clear();
+	g_WDT_NodLoseEmphasisSounds.clear();
+	g_WDT_GDILoseEmphasisSounds.clear();
+	g_WDT_NodTerritoryWinSounds.clear();
+	g_WDT_GDITerritoryWinSounds.clear();
+	g_WDT_NodTerritoryLoseSounds.clear();
+	g_WDT_GDITerritoryLoseSounds.clear();
+
+	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[0]);
+	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[1]);
+	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[2]);
+	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[3]);
+	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[4]);
+	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[5]);
+	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[6]);
+	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[7]);
+	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[8]);
+	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[9]);
+	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[10]);
+	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[11]);
+	g_WDT_NodTerritoryWinSounds.addHead(_sound_names[12]);
+	g_WDT_NodTerritoryLoseSounds.addHead(_sound_names[13]);
+	g_WDT_GDITerritoryWinSounds.addHead(_sound_names[14]);
+	g_WDT_GDITerritoryLoseSounds.addHead(_sound_names[15]);
+
+	g_WDTSoundsInited = 1;
+}
+
+// SYNTHETIC: GAMEMD 0x00798120 SYMBOL
+// _$E368
+
+char DAT_0084A210 = 1;
 void Play_WDT_Sound(ArrayList<Wstring> list);
 void FUN_0079D4E0(void);
 bool Start_Network_Session(void);
@@ -4653,7 +4593,6 @@ started:
 
 #include "_pk.h"
 #include "ccfile.h"
-#include "mixfile.h"
 #include "worlddom.h"
 #include "wdtnet.h"
 
@@ -7911,6 +7850,7 @@ unsigned char __fastcall FUN_00793D20(int partner, int tag, int retries)
 }
 
 
+
 #include "wspudp.h"
 
 #include <snmp.h>
@@ -9342,64 +9282,6 @@ failed:
 	return true;
 }
 
-extern char g_WDTSoundsInited;
-
-// FUNCTION: GAMEMD 0x00797C20
-void Init_WDT_Sounds(void)
-{
-	if (g_WDTSoundsInited) {
-		return;
-	}
-	static Wstring _sound_names[16];
-
-	_sound_names[0].set("01-W024.V01");
-	_sound_names[1].set("01-W026.V01");
-	_sound_names[2].set("01-W028.V01");
-	_sound_names[3].set("01-W018.V01");
-	_sound_names[4].set("01-W020.V01");
-	_sound_names[5].set("01-W022.V01");
-	_sound_names[6].set("00-W022.V00");
-	_sound_names[7].set("00-W024.V00");
-	_sound_names[8].set("00-W026.V00");
-	_sound_names[9].set("00-W017.V00");
-	_sound_names[10].set("00-W018.V00");
-	_sound_names[11].set("00-W020.V00");
-	_sound_names[12].set("01-W032.V01");
-	_sound_names[13].set("01-W030.V01");
-	_sound_names[14].set("00-W031.V00");
-	_sound_names[15].set("00-W029.V00");
-
-	g_WDT_NodWinEmphasisSounds.clear();
-	g_WDT_GDIWinEmphasisSounds.clear();
-	g_WDT_NodLoseEmphasisSounds.clear();
-	g_WDT_GDILoseEmphasisSounds.clear();
-	g_WDT_NodTerritoryWinSounds.clear();
-	g_WDT_GDITerritoryWinSounds.clear();
-	g_WDT_NodTerritoryLoseSounds.clear();
-	g_WDT_GDITerritoryLoseSounds.clear();
-
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[0]);
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[1]);
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[2]);
-	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[3]);
-	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[4]);
-	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[5]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[6]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[7]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[8]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[9]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[10]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[11]);
-	g_WDT_NodTerritoryWinSounds.addHead(_sound_names[12]);
-	g_WDT_NodTerritoryLoseSounds.addHead(_sound_names[13]);
-	g_WDT_GDITerritoryWinSounds.addHead(_sound_names[14]);
-	g_WDT_GDITerritoryLoseSounds.addHead(_sound_names[15]);
-
-	g_WDTSoundsInited = 1;
-}
-
-// SYNTHETIC: GAMEMD 0x00798120 SYMBOL
-// _$E366
 // FUNCTION: GAMEMD 0x00798140
 void Deinit_WDT_Sounds(void)
 {
@@ -12825,19 +12707,6 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 // SYNTHETIC: GAMEMD 0x007A2E70
 // ??_GSimpleWonlineDialogControl@@UAEPAXI@Z
 
-struct AtlObjectEntry {
-	GUID const * Clsid;
-	void * UpdateRegistry;
-	void * GetClassObject;
-	void * CreateInstance;
-	IUnknown * Factory;
-	DWORD Register;
-	void * GetObjectDescription;
-	void * GetCategoryMap;
-	void (__stdcall * ObjectMain)(BOOL start);
-};
-
-
 extern int g_AgeCheckResult;
 extern int g_SuspendChatPump;
 extern HANDLE DAT_00B736A4;
@@ -12856,44 +12725,10 @@ void __fastcall WDT_Resume_Campaign(rc_ptr<WDTState> const & state);
 void __fastcall WDT_Start_New_Campaign(rc_ptr<WDTState> const & state);
 
 // FUNCTION: GAMEMD 0x007A2EA0
-// AtlAdvise
-
-static inline AtlObjectEntry * _NextObjectMapEntry(AtlModule * module, AtlObjectEntry * entry)
-{
-	if (module->cbSize == 0x64) {
-		return (AtlObjectEntry *)((char *)entry + 0x1C);
-	}
-	return entry + 1;
-}
+// ATL::AtlAdvise
 
 // FUNCTION: GAMEMD 0x007A2F30
-long __stdcall AtlModuleInit(AtlModule * module, void * objects, HINSTANCE instance)
-{
-	if (module == NULL) {
-		return E_INVALIDARG;
-	}
-	module->Entries = (AtlObjectEntry *)objects;
-	module->Instance = module->TypeLibInstance = module->ResourceInstance = instance;
-	module->LockCount = 0;
-	module->Heap = NULL;
-	InitializeCriticalSection(&module->Lock0);
-	InitializeCriticalSection(&module->Lock1);
-	InitializeCriticalSection(&module->Lock2);
-	module->CreateWndList = NULL;
-	module->OwnsHeaps = true;
-	module->HeapCount = 0;
-	module->HeapIndex = 0;
-	module->Heaps = NULL;
-	module->ExitList = NULL;
-	if (module->Entries != NULL) {
-		AtlObjectEntry * entry = module->Entries;
-		while (entry->Clsid != NULL) {
-			entry->ObjectMain(TRUE);
-			entry = _NextObjectMapEntry(module, entry);
-		}
-	}
-	return S_OK;
-}
+// ATL::AtlModuleInit
 
 // FUNCTION: GAMEMD 0x007A2FC0
 CNetUtilEventSink::CNetUtilEventSink(void)
@@ -13107,7 +12942,7 @@ extern int DAT_00B76338[64];
 #include "ccrand.h"
 
 // FUNCTION: GAMEMD 0x007A41C0
-long __stdcall FUN_007A41C0(void * sink, long result, Server * servers)
+STDMETHODIMP CChatEventSink::OnServerList(HRESULT result, Server * servers)
 {
 	Server * tmp = servers;
 	Server * server = NULL;
@@ -13266,7 +13101,7 @@ long __stdcall FUN_007A41C0(void * sink, long result, Server * servers)
 
 
 // FUNCTION: GAMEMD 0x007A4C10
-long __stdcall FUN_007A4C10(void * sink, long result, Update * updates)
+STDMETHODIMP CChatEventSink::OnUpdateList(HRESULT result, Update * updates)
 {
 	int count = 0;
 	char working_dir[257];
@@ -13327,7 +13162,7 @@ long __stdcall FUN_007A4C10(void * sink, long result, Update * updates)
 }
 
 // FUNCTION: GAMEMD 0x007A4EC0
-long __stdcall FUN_007A4EC0(void * sink, long result, unsigned long id, Squad * squad)
+STDMETHODIMP CChatEventSink::OnSquadInfo(HRESULT result, unsigned long id, Squad * squad)
 {
 	g_SquadInfoRequests--;
 	if (g_RequestingOwnSquadInfo) {
@@ -13367,7 +13202,7 @@ long __stdcall FUN_007A4EC0(void * sink, long result, unsigned long id, Squad * 
 }
 
 // FUNCTION: GAMEMD 0x007A5220
-long __stdcall OnLogout(void * sink, long result, User * user)
+STDMETHODIMP CChatEventSink::OnLogout(HRESULT result, User * user)
 {
 	if (result >= 0) {
 		Handle_User_Leave(user);
@@ -13376,7 +13211,7 @@ long __stdcall OnLogout(void * sink, long result, User * user)
 }
 
 // FUNCTION: GAMEMD 0x007A5240
-long __stdcall FUN_007A5240(void * sink, long result, void * unused)
+STDMETHODIMP CChatEventSink::OnServerError(HRESULT result, LPCSTR ircmsg)
 {
 	wchar_t text[512];
 	if (!DAT_00B77DC1) {
@@ -13394,7 +13229,7 @@ extern int icons_loaded;
 extern int g_ListIconHeight;
 
 // FUNCTION: GAMEMD 0x007A5290
-long __stdcall FUN_007A5290(void * sink, long result, char const * motd)
+STDMETHODIMP CChatEventSink::OnConnection(HRESULT result, LPCSTR motd)
 {
 	g_OnConnectionResult = result;
 	if (result < 0) {
@@ -13477,7 +13312,7 @@ long __stdcall FUN_007A5290(void * sink, long result, char const * motd)
 }
 
 // FUNCTION: GAMEMD 0x007A55F0
-long __stdcall OnMessageOfTheDay(void * sink, long result, char const * motd)
+STDMETHODIMP CChatEventSink::OnMessageOfTheDay(HRESULT result, LPCSTR motd)
 {
 	if (result < 0) {
 		return 0;
@@ -13498,7 +13333,7 @@ long __stdcall OnMessageOfTheDay(void * sink, long result, char const * motd)
 extern char DAT_0084ACA0[];
 
 // FUNCTION: GAMEMD 0x007A5690
-long __stdcall FUN_007A5690(void * sink, long result, Channel * channel)
+STDMETHODIMP CChatEventSink::OnChannelCreate(HRESULT result, Channel * channel)
 {
 	if (result < 0) {
 		FUN_005E2700(DAT_007EEF28, StringTable::LoadString("TXT_CHANCREATE_FAILED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x16C1));
@@ -13536,7 +13371,7 @@ long __stdcall FUN_007A5690(void * sink, long result, Channel * channel)
 extern char DAT_0084AD84[];
 
 // FUNCTION: GAMEMD 0x007A70E0
-long __stdcall OnChannelLeave(void * sink, long result, void * unused, User * user)
+STDMETHODIMP CChatEventSink::OnChannelLeave(HRESULT result, Channel * channel, User * user)
 {
 	if (result < 0) {
 		FUN_004068E0(DAT_0084AD84);
@@ -13575,7 +13410,7 @@ static inline void Set_Initial_Player_Options(NodeNameType *node)
 }
 
 // FUNCTION: GAMEMD 0x007A7110
-long __stdcall FUN_007A7110(void * sink, long result, void * channel, User * users)
+STDMETHODIMP CChatEventSink::OnUserList(HRESULT result, Channel * channel, User * users)
 {
 	if (DAT_00B77DC1) {
 		return 0;
@@ -13764,7 +13599,7 @@ extern long PlanetWestwoodStartTime;
 extern char WestwoodOnline_UserName[];
 
 // FUNCTION: GAMEMD 0x007A7B60
-long __stdcall FUN_007A7B60(void *sink, long result, Channel *channel, User *users, int game_id)
+STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User * users, int game_id)
 {
 	bool all_found = true;
 	int count = g_UserList.length();
@@ -13839,7 +13674,7 @@ extern char DAT_0084AE4C[];
 extern char DAT_0084AE08[];
 
 // FUNCTION: GAMEMD 0x007A7EA0
-long __stdcall FUN_007A7EA0(void * sink, long result, Channel * channel, User * user, char const * options)
+STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * channel, User * user, LPCSTR options)
 {
 	static BasicTimerClass<SystemTimerClass> timer;
 	if (result < 0) return S_OK;
@@ -13912,7 +13747,7 @@ update_dialog:
 }
 
 // FUNCTION: GAMEMD 0x007A8DA0
-long __stdcall FUN_007A8DA0(void * sink, long result, void * channel, User * user, char const * text)
+STDMETHODIMP CChatEventSink::OnPublicMessage(HRESULT result, Channel * channel, User * user, LPCSTR text)
 {
 	if (DAT_00B77DC1)
 		return 0;
@@ -13956,7 +13791,7 @@ bool __fastcall Is_Color_Taken(int id);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 
 // FUNCTION: GAMEMD 0x007A8260
-long __stdcall FUN_007A8260(void * sink, long result, User * user, char const * options)
+STDMETHODIMP CChatEventSink::OnPrivateGameOptions(HRESULT result, User * user, LPCSTR options)
 {
 	if (DAT_00B77DC1) return S_OK;
 	if (g_GameStarted && options[0] != 'Z') return S_OK;
@@ -14152,7 +13987,7 @@ request_done:
 }
 
 // FUNCTION: GAMEMD 0x007A8ED0
-long __stdcall FUN_007A8ED0(void * sink, long result, void * channel, User * user, wchar_t const * text)
+STDMETHODIMP CChatEventSink::OnPublicUnicodeMessage(HRESULT result, Channel * channel, User * user, const unsigned short * text)
 {
 	if (DAT_00B77DC1) {
 		return 0;
@@ -14178,7 +14013,7 @@ long __stdcall FUN_007A8ED0(void * sink, long result, void * channel, User * use
 }
 
 // FUNCTION: GAMEMD 0x007A8FC0
-long __stdcall FUN_007A8FC0(void * sink, long result, User * user, char const * text)
+STDMETHODIMP CChatEventSink::OnPrivateMessage(HRESULT result, User * user, LPCSTR text)
 {
 	if (DAT_00B77DC1)
 		return 0;
@@ -14213,7 +14048,7 @@ long __stdcall FUN_007A8FC0(void * sink, long result, User * user, char const * 
 }
 
 // FUNCTION: GAMEMD 0x007A9110
-long __stdcall FUN_007A9110(void * sink, long result, User * user, wchar_t const * text)
+STDMETHODIMP CChatEventSink::OnPrivateUnicodeMessage(HRESULT result, User * user, const unsigned short * text)
 {
 	if (DAT_00B77DC1) {
 		return 0;
@@ -14240,7 +14075,7 @@ long __stdcall FUN_007A9110(void * sink, long result, User * user, wchar_t const
 
 
 // FUNCTION: GAMEMD 0x007A9200
-long __stdcall FUN_007A9200(void * sink, long result, User * user, char const * text)
+STDMETHODIMP CChatEventSink::OnPaged(HRESULT result, User * user, LPCSTR text)
 {
 	if (result < 0) {
 		return 0;
@@ -14294,7 +14129,7 @@ long __stdcall FUN_007A9200(void * sink, long result, User * user, char const * 
 }
 
 // FUNCTION: GAMEMD 0x007A9550
-long __stdcall FUN_007A9550(void * sink, long result, User * user, wchar_t const * text)
+STDMETHODIMP CChatEventSink::OnPagedUnicode(HRESULT result, User * user, const unsigned short * text)
 {
 	if (result < 0) {
 		return 0;
@@ -14347,7 +14182,7 @@ long __stdcall FUN_007A9550(void * sink, long result, User * user, wchar_t const
 }
 
 // FUNCTION: GAMEMD 0x007A9800
-long __stdcall FUN_007A9800(void * sink, long result)
+STDMETHODIMP CChatEventSink::OnPageSend(HRESULT result)
 {
 	wchar_t message[128];
 	if (result == 0) {
@@ -14570,10 +14405,10 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 }
 
 // FUNCTION: GAMEMD 0x007AA6A0
-long __stdcall OnSystemMessage(void * sink, long result, int value)
+STDMETHODIMP CChatEventSink::OnSystemMessage(HRESULT result, LPCSTR message)
 {
 	if (!DAT_00B77DC1 && result >= 0) {
-		FUN_005E2700(DAT_007EEF28, DAT_0084B128, value);
+		FUN_005E2700(DAT_007EEF28, DAT_0084B128, message);
 	}
 	return 0;
 }
@@ -14584,7 +14419,7 @@ static inline void Clear_Channel(Channel & channel)
 }
 
 // FUNCTION: GAMEMD 0x007AA6D0
-long __stdcall FUN_007AA6D0(void * sink, long result)
+STDMETHODIMP CChatEventSink::OnNetStatus(HRESULT result)
 {
 	wchar_t message[256];
 	if (g_IgnoreNetStatus) {
@@ -14622,7 +14457,7 @@ long __stdcall FUN_007AA6D0(void * sink, long result)
 }
 
 // FUNCTION: GAMEMD 0x007AA870
-long __stdcall FUN_007AA870(void * sink, long result, Channel * channels)
+STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
 {
 	Wstring name;
 	char keys[512 + 1];
@@ -14764,7 +14599,7 @@ long __stdcall FUN_007AA870(void * sink, long result, Channel * channels)
 }
 
 // FUNCTION: GAMEMD 0x007AAFB0
-long __stdcall FUN_007AAFB0(void * sink, long result, User * user, char const * text)
+STDMETHODIMP CChatEventSink::OnPrivateAction(HRESULT result, User * user, LPCSTR text)
 {
 	if (!DAT_00B77DC1 && result >= 0) {
 		bool allowed;
@@ -14783,7 +14618,7 @@ long __stdcall FUN_007AAFB0(void * sink, long result, User * user, char const * 
 }
 
 // FUNCTION: GAMEMD 0x007AB0A0
-long __stdcall FUN_007AB0A0(void * sink, long result, User * user, wchar_t const * text)
+STDMETHODIMP CChatEventSink::OnPrivateUnicodeAction(HRESULT result, User * user, const unsigned short * text)
 {
 	if (!DAT_00B77DC1 && result >= 0) {
 		bool allowed;
@@ -14801,7 +14636,7 @@ long __stdcall FUN_007AB0A0(void * sink, long result, User * user, wchar_t const
 }
 
 // FUNCTION: GAMEMD 0x007AB170
-long __stdcall FUN_007AB170(void * sink, long result, void * channel, User * user, char const * text)
+STDMETHODIMP CChatEventSink::OnPublicAction(HRESULT result, Channel * channel, User * user, LPCSTR text)
 {
 	if (!DAT_00B77DC1 && result >= 0) {
 		bool allowed;
@@ -14820,7 +14655,7 @@ long __stdcall FUN_007AB170(void * sink, long result, void * channel, User * use
 }
 
 // FUNCTION: GAMEMD 0x007AB260
-long __stdcall FUN_007AB260(void * sink, long result, void * channel, User * user, wchar_t const * text)
+STDMETHODIMP CChatEventSink::OnPublicUnicodeAction(HRESULT result, Channel * channel, User * user, const unsigned short * text)
 {
 	if (!DAT_00B77DC1 && result >= 0) {
 		bool allowed;
@@ -14838,13 +14673,13 @@ long __stdcall FUN_007AB260(void * sink, long result, void * channel, User * use
 }
 
 // FUNCTION: GAMEMD 0x007AB330
-long __stdcall OnChannelTopic(void * sink, long result, int first, int second)
+STDMETHODIMP CChatEventSink::OnChannelTopic(HRESULT result, Channel * channel, LPCSTR topic)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AB340
-long __stdcall FUN_007AB340(void * sink, long result, void * arg)
+STDMETHODIMP CChatEventSink::OnUserIP(HRESULT result, User * user)
 {
 	return 0;
 }
@@ -14852,7 +14687,7 @@ long __stdcall FUN_007AB340(void * sink, long result, void * arg)
 
 
 // FUNCTION: GAMEMD 0x007AB350
-long __stdcall FUN_007AB350(void * sink, long result, time_t bannedTill)
+STDMETHODIMP CChatEventSink::OnServerBannedYou(HRESULT result, time_t bannedTill)
 {
 	if (!DAT_00B77DC1 && result == 0) {
 		wchar_t text[200];
@@ -14863,7 +14698,7 @@ long __stdcall FUN_007AB350(void * sink, long result, time_t bannedTill)
 }
 
 // FUNCTION: GAMEMD 0x007AB3C0
-long __stdcall FUN_007AB3C0(void * sink, long result, char const * name, int banned)
+STDMETHODIMP CChatEventSink::OnChannelBan(HRESULT result, LPCSTR name, int banned)
 {
 	if (!DAT_00B77DC1) {
 		if (banned) {
@@ -14876,7 +14711,7 @@ long __stdcall FUN_007AB3C0(void * sink, long result, char const * name, int ban
 }
 
 // FUNCTION: GAMEMD 0x007AB440
-long __stdcall FUN_007AB440(void * sink, long result, char const * name, unsigned int flags, unsigned int mask)
+STDMETHODIMP CChatEventSink::OnUserFlags(HRESULT result, LPCSTR name, unsigned int flags, unsigned int mask)
 {
 	if (result == 0) {
 		for (int i = 0; i < g_UserList.length(); i++) {
@@ -14901,7 +14736,7 @@ bool Slots_Filled(void);
 void _DrawMessage(int color, const wchar_t * message, HWND window);
 
 // FUNCTION: GAMEMD 0x007AB670
-long __stdcall FUN_007AB670(void * sink, long result, Channel * channel, User * kicked, User * kicker)
+STDMETHODIMP CChatEventSink::OnUserKick(HRESULT result, Channel * channel, User * kicked, User * kicker)
 {
 	if (DAT_00B77DC1) {
 		return 0;
@@ -14951,7 +14786,7 @@ long __stdcall FUN_007AB670(void * sink, long result, Channel * channel, User * 
 }
 
 // FUNCTION: GAMEMD 0x007AB8E0
-long __stdcall OnUserLocale(void * sink, long result, User * users)
+STDMETHODIMP CChatEventSink::OnUserLocale(HRESULT result, User * users)
 {
 	bool found = false;
 	if (result < 0) {
@@ -14991,7 +14826,7 @@ long __stdcall OnUserLocale(void * sink, long result, User * users)
 
 
 // FUNCTION: GAMEMD 0x007ABAF0
-long __stdcall OnSetLocale(void * sink, long result, int newlocale)
+STDMETHODIMP CChatEventSink::OnSetLocale(HRESULT result, Locale newlocale)
 {
 	Wstring name;
 	char handle[64];
@@ -15001,12 +14836,13 @@ long __stdcall OnSetLocale(void * sink, long result, int newlocale)
 	if (g_UserLocales.contains(name)) {
 		g_UserLocales.remove(name);
 	}
-	g_UserLocales.add(name, newlocale);
+	int locale = newlocale;
+	g_UserLocales.add(name, locale);
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007ABD40
-long __stdcall OnUserTeam(void * sink, long result, User * users)
+STDMETHODIMP CChatEventSink::OnUserTeam(HRESULT result, User * users)
 {
 	if (result >= 0) {
 		User * user = users;
@@ -15028,7 +14864,7 @@ long __stdcall OnUserTeam(void * sink, long result, User * users)
 }
 
 // FUNCTION: GAMEMD 0x007ABFA0
-long __stdcall OnSetTeam(void * sink, long result, int newteam)
+STDMETHODIMP CChatEventSink::OnSetTeam(HRESULT result, int newteam)
 {
 	if (result == 0) {
 		Session.House = newteam;
@@ -15048,7 +14884,7 @@ long __stdcall OnSetTeam(void * sink, long result, int newteam)
 }
 
 // FUNCTION: GAMEMD 0x007AC220
-long __stdcall FUN_007AC220(void * sink, long result, User * users)
+STDMETHODIMP CChatEventSink::OnBuddyList(HRESULT result, User * users)
 {
 	if (result >= 0) {
 		for (User * user = users; user != NULL; user = user->next) {
@@ -15069,13 +14905,13 @@ long __stdcall FUN_007AC220(void * sink, long result, User * users)
 
 
 // FUNCTION: GAMEMD 0x007AC4A0
-long __stdcall FUN_007AC4A0(void * sink, long result, void * arg)
+STDMETHODIMP CChatEventSink::OnBuddyAdd(HRESULT result, User * buddy_added)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AC4B0
-long __stdcall FUN_007AC4B0(void * sink, long result, void * arg)
+STDMETHODIMP CChatEventSink::OnBuddyDelete(HRESULT result, User * buddy_deleted)
 {
 	return 0;
 }
@@ -15089,69 +14925,28 @@ WonlineStringDialogControl::WonlineStringDialogControl(void)
 }
 
 // FUNCTION: GAMEMD 0x007AC4C0
-long __stdcall FUN_007AC4C0(void * sink, long result, void * arg)
+STDMETHODIMP CChatEventSink::OnServerTime(HRESULT result, time_t stime)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AC4D0
-long __stdcall FUN_007AC4D0(void * sink, long result, void * arg)
+STDMETHODIMP CChatEventSink::OnInsiderStatus(HRESULT result, User * users)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AC4E0
-long __stdcall FUN_007AC4E0(void * sink, long result, void * arg)
+STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 {
 	return 0;
 }
 
 // SYNTHETIC: GAMEMD 0x007AC4F0 SYMBOL
-// _$E372
+// _$E375
 
 // FUNCTION: GAMEMD 0x007AC500
-long __stdcall AtlModuleTerm(AtlModule * module)
-{
-	if (module == NULL) {
-		return E_INVALIDARG;
-	}
-	AtlObjectEntry * entry = module->Entries;
-	if (entry != NULL) {
-		while (entry->Clsid != NULL) {
-			if (entry->Factory != NULL) {
-				entry->Factory->Release();
-			}
-			entry->Factory = NULL;
-			entry->ObjectMain(FALSE);
-			if (module->cbSize == 0x64) {
-				entry = (AtlObjectEntry *)((char *)entry + 0x1C);
-			} else {
-				entry = (AtlObjectEntry *)((char *)entry + 0x24);
-			}
-		}
-	}
-	DeleteCriticalSection(&module->Lock0);
-	DeleteCriticalSection(&module->Lock1);
-	DeleteCriticalSection(&module->Lock2);
-	AtlExitNode * node = module->ExitList;
-	while (node != NULL) {
-		node->Function(node->Argument);
-		AtlExitNode * next = node->Next;
-		delete node;
-		node = next;
-	}
-	if (module->Heap != NULL && module->OwnsHeaps) {
-		if (module->Heaps != NULL) {
-			unsigned int i = 0;
-			do {
-				HeapDestroy(module->Heaps[i]);
-				i++;
-			} while (i <= module->HeapCount);
-		}
-		HeapDestroy(module->Heap);
-	}
-	return 0;
-}
+// ATL::AtlModuleTerm
 
 // TEMPLATE: GAMEMD 0x007AC670
 // ??1?$CComPtr@UIConnectionPointContainer@@@ATL@@QAE@XZ
