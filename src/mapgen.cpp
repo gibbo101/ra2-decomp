@@ -698,9 +698,7 @@ void MapRegionClass::Destroy_Cell_Regions(void)
 
 	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
 		MapRegionClass * region = MapRegionClass::MapRegions[i];
-		if (region != NULL) {
-			delete region;
-		}
+		delete region;
 	}
 
 	MapRegionClass::TotalCount = 0;
@@ -2477,30 +2475,10 @@ MapGeneratorClass::MapGeneratorClass(void) :
 {
 }
 
-static inline void Reset_Cell_Data(void)
-{
-	if (RMGCellData != NULL) {
-		int grid_size = MapCellStride * MapCellStride;
-		for (int i = 0; i < grid_size; i++) {
-			RMGCellData[i].RegionID = -1;
-			RMGCellData[i].SpreadID = -1;
-		}
-	}
-}
-
-static inline void Delete_Regions(void)
-{
-	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
-		delete MapRegionClass::MapRegions[i];
-	}
-}
-
 // FUNCTION: GAMEMD 0x005958E0
 MapGeneratorClass::~MapGeneratorClass(void)
 {
-	Reset_Cell_Data();
-	Delete_Regions();
-	MapRegionClass::TotalCount = 0;
+	MapRegionClass::Destroy_Cell_Regions();
 
 	if (RMGCellData != NULL) {
 		delete [] RMGCellData;
@@ -4130,7 +4108,8 @@ void MapGeneratorClass::Init_Map(bool full_init)
 void MapGeneratorClass::Update_Progress(int percent_progress)
 {
 	if (Scen->IsReadingScenario) {
-		Session.Update_Progress(percent_progress + 99);
+		int const scenario_percent = percent_progress + 99;
+		Session.Update_Progress(scenario_percent);
 	} else {
 		Progress.Set_Progress_Percent(0, percent_progress);
 	}
