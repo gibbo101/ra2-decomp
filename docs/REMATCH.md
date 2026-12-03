@@ -22,7 +22,6 @@ Verdicts:
 | 0x005958E0 | MapGeneratorClass::~MapGeneratorClass | src/mapgen.cpp | single-use helper `Delete_Regions` (evidence: none) | FORCING 81.7% (763/725); class (a), as Reset_Cell_Data |
 | 0x00598960 | MapGeneratorClass::Generate_Random_Map | src/mapgen.cpp | single-use helper `Initialize_Map_Progress` (evidence: none) | FORCING 94.2% (3042/3018) |
 | 0x005A45E0 | MapGeneratorClass::Place_Forest | src/mapgen.cpp | single-use helper `Delete_Forest_Search` (evidence: moderate, RobinDigitalPro's and meastes' trees keep it in Place_Forest) | FORCING 98.8% (1276/1267); class (a): `delete queue` expands ??_G 0x005AC340 where the exe calls it; 8..16 units of slack, no flip from sites after it |
-| 0x005EC3A0 | FUN_005EC3A0 | src/netshare.cpp | single-use helper `Format_Slot` (evidence: none) | FORCING 94.1% (1246/1247) |
 | 0x005E6230 | LBRestoreSelections | src/netshare.cpp | single-use helper `LBSelectText` (evidence: moderate) | FORCING 60.2% (672/516) |
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | single-use helper `Build_Country_String` (evidence: none) | FORCING 63.6% (1338/1277) |
 | 0x006691E0, 0x0066D530 | RulesClass::Audio_Visual_Rules, RulesClass::General | src/rules.cpp | single-use helper `Sound_From_Name` (evidence: none) | FORCING 69.3%, 73.8%; class (a) in Audio_Visual_Rules (TypeList/VectorClass constructors and operator= flip), (b) in General; ccini.h's Get_VocType at all 102 sites gives 77.6% (9836/10016), (a): 2..8 units short at CreditTicks, LightningSounds, TreeFire, OnFire and IceCrackSounds; none of 18 Get_VocType bodies or 6 single-level Read_Sound bodies fits |
@@ -56,4 +55,4 @@ Verdicts:
 | 0x005C2710 | MPCooperative::vt_entry_64 | src/mpcoop.cpp | single-use helper `Slot_Taken`, a colour search in a `do {} while` condition (evidence: none) | FORCING 89.9% (843/833) written out as a search setting a `taken` flag; class (a): the exe tests `pick != -2` before the search and loops straight from a hit, where the flag adds a byte and a second test |
 | 0x00640A40 | MapPreviewClass::DrawMap | src/preview.cpp | unused helper `Scratch` (evidence: none; identical unused copies in dropship, ipxmgr, mainloop and statbtn went) | SIDE-EFFECT: removing it flips DrawMap to 99.8% by declaration weight; declprobe restores it at +3 or more, and the file has only one later declaration (+2) to move up |
 
-FORCING 38, SIDE-EFFECT 3.
+FORCING 37, SIDE-EFFECT 3.

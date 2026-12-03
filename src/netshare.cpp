@@ -4318,8 +4318,6 @@ void __fastcall FUN_005EC290(HWND dialog, int start)
 extern int DAT_00831700;
 extern int DAT_00AC11CC;
 
-inline void Format_Slot(char * buffer, Wstring const & narrow) { sprintf(buffer, "O%d%s", DAT_008316A4, narrow.c_str()); }
-
 // FUNCTION: GAMEMD 0x005EC3A0
 void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 {
@@ -4378,7 +4376,7 @@ void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 			name = Wstring_To_Wide(raw);
 		}
 		char buffer[0x100];
-		Format_Slot(buffer, Wstring_Narrow(name.get()));
+		sprintf(buffer, "O%d%s", DAT_008316A4, Wstring_Narrow(name.get()).str);
 		SendPublicGameopts(buffer);
 	}
 	DAT_00831700 = maxslots;

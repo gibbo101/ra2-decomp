@@ -67,7 +67,6 @@ public:
 	Wstring			operator+(char const* other) const;
 	Wstring			operator+(Wstring const& other) const;
 
-private:
 	char*			str;
 };
 
