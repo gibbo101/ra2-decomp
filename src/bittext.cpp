@@ -46,15 +46,6 @@ inline int Align_Offset(int w, int width, int flags)
 	return offset;
 }
 
-inline unsigned char * Char_Bitmap(BitFont * font, wchar_t ch)
-{
-	unsigned char * bmp = font->GetCharacterBitmap(ch);
-	if (!bmp) {
-		bmp = font->GetCharacterBitmap('?');
-	}
-	return bmp;
-}
-
 inline bool Draw_Line(BitFont * font, wchar_t const * & start, wchar_t const * end, int x, int y, int w, int width, int flags, int & index, int & xpos, int color, int count, int fade)
 {
 	xpos = x + Align_Offset(w, width, flags);
@@ -190,9 +181,9 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 	int color = font->Color;
 	int index = 0;
 	int xpos;
-	wchar_t ch = *text;
+	wchar_t ch;
 
-	while (ch) {
+	while ((ch = *text) != 0) {
 		switch (ch) {
 			case '\r':
 			case '\n':
@@ -224,8 +215,8 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 
 			default:
 				{
-					unsigned char * bmp = Char_Bitmap(font, ch);
-					if (!bmp) {
+					unsigned char * bmp = font->GetCharacterBitmap(ch);
+					if (!bmp && !(bmp = font->GetCharacterBitmap('?'))) {
 						break;
 					}
 					count++;
@@ -281,7 +272,6 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 		}
 		prev = ch;
 		text++;
-		ch = *text;
 	}
 
 	xpos = x + Align_Offset(w, width, a8);
