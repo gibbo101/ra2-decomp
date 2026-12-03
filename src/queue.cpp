@@ -3898,7 +3898,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 	return size;
 }
 
-extern xTargetClass DAT_00AFA468[64][128];
+xTargetClass DAT_00AFA468[64][128];
 
 // FUNCTION: GAMEMD 0x0064BDD0
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize)
