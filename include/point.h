@@ -16,7 +16,7 @@ class TPoint2D {
 		TPoint2D(void) {}
 		TPoint2D(T x, T y) : X(x), Y(y) {}
 
-		bool operator == (TPoint2D<T> const & rvalue) const;
+		bool operator == (TPoint2D<T> const & rvalue) const {return(X==rvalue.X && Y==rvalue.Y);}
 		bool operator != (TPoint2D<T> const & rvalue) const {return(X!=rvalue.X || Y!=rvalue.Y);}
 
 		TPoint2D<T> const & operator += (TPoint2D<T> const & rvalue) {X += rvalue.X;Y += rvalue.Y;return(*this);}

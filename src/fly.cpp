@@ -821,11 +821,6 @@ static inline int _Distance(FootClass * object, Coord const & to)
 	return(diff.Length());
 }
 
-static inline DirType _Direction(FootClass * object, Coord const & to)
-{
-	return(DirType().Direction(object->Center_Coord(), to));
-}
-
 // FUNCTION: GAMEMD 0x004CEFB0
 int FlyLocomotionClass::Nearing_Target(bool stage_approach, CoordStruct coord)
 {
@@ -865,12 +860,12 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, CoordStruct coord)
 	int dist = _Distance(LinkedTo, aim);
 
 	if (flyctrl == NULL || !flyctrl->Is_Locked()) {
-		DirType dir = _Direction(LinkedTo, coord);
+		DirType dir = LinkedTo->Direction(coord);
 
 		if (flyctrl == NULL || !flyctrl->Is_Strafe() ||
 			_Distance(LinkedTo, coord) > CELL_LEPTON * 3 ||
 			dir.Is_Complete_Turn(LinkedTo->PrimaryFacing.Current(), DIR_STEP_8)) {
-			LinkedTo->PrimaryFacing.Set_Desired(_Direction(LinkedTo, coord));
+			LinkedTo->PrimaryFacing.Set_Desired(LinkedTo->Direction(coord));
 		}
 	}
 

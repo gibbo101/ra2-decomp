@@ -835,12 +835,6 @@ static inline int Point_Distance(Point2D const & a, Point2D const & b)
 	return((int)fastmath::sqrt(x*x + y*y));
 }
 
-template<class T>
-bool TPoint2D<T>::operator == (TPoint2D<T> const & rvalue) const
-{
-	return(X==rvalue.X && Y==rvalue.Y);
-}
-
 // FUNCTION: GAMEMD 0x004D5690
 AbstractClass * FootClass::Approach_Target(bool force)
 {

@@ -171,11 +171,6 @@ void STDMETHODCALLTYPE WalkLocomotionClass::Force_Immediate_Destination(CoordStr
 	}
 }
 
-inline DirType ObjectClass::Direction(Coord const & coord) const
-{
-	return(::Direction(Center_Coord(), coord));
-}
-
 // FUNCTION: GAMEMD 0x0075AEC0
 void WalkLocomotionClass::Movement_AI(bool first_pass)
 {

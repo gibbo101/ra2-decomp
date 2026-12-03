@@ -210,7 +210,6 @@ extern DynamicVectorClass<TagClass *>					MapTags;
 extern HousesType					Whom;
 
 extern int							SpareTicks;
-extern int							PathCount;
 extern int							CellCount;
 extern int							TargetScan;
 extern int							SidebarRedraws;
@@ -295,7 +294,6 @@ extern char BuildDate[64];
 
 extern int ReadyToQuit;
 extern bool IsOldSaveGame;
-void Memory_Error_Handler(void);
 
 extern bool TacticalActive;
 

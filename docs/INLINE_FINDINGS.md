@@ -285,10 +285,19 @@ The operator's own body can give it instead: a body with statements is cut where
 
 So the two-local body is the best-supported form of operator>=: it alone gives the out-of-line copy's exact bytes, and it gives Nearing_Target TibSun's `land` spelling. It is not landable until the heap-sensitive set is rematched by declaration weight (docs/AGENTS.md, "Declarations"). Until then fly keeps `DirType(Facing_Dir(FacingType(x)))`.
 
-### Kept
+### Kept (first pass)
 Nothing in `src/` or `include/`: every candidate above loses matched functions, and the tree is restored byte for byte (all eleven touched sources and four headers compared with `cmp`). Gate on the restored tree: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
 
+### Landed
+P, with three blockers solved:
+- Mapgen's six compares: the calls are Cell::operator==, which the linker folded with TPoint2D<short>::operator== into 0x0050E470. They read WRONG TARGETS only because mapgen's `template class TPoint2D<short>;` now emitted the base operator too. The instantiation is dropped: mapgen's own calls still emit operator!= 0x005AC370. Removing Cell's own `==` (TibSun's Cell) binds them too, but loses AI_Super_Weapons, Zone_Reset, Can_Repair_Bridge, two slave-manager functions and Generate_Arctic_Vegetation, and mech.cpp stops compiling.
+- Heap-sensitive set: the object.h body weighs +5, not +1 (declprobe fingerprints of queue and rules match the old tree's at +5). Three unused declarations went, 5 in all: object.h `Not_Underground`, globals.h `PathCount` and `Memory_Error_Handler`. Removing map.h's `Update_Pathfinding_1` instead fixed the files that include map.h early, but not wonline (OnChannelJoin), which includes it after the point that counts.
+- Ties: infantry Tunnel_AI takes `DirType(Direction(LastTubeCoord))` at both sites, and Rocket Process `Set_Desired(DirType(LinkedTo->Direction(MovingDestination)))`. That is fly Nearing_Target's spelling, `Set_Desired(DirType(Direction(...)))`. Each explicit copy counts as one class temporary; Tunnel_AI needs exactly +2 and Rocket +1 or more (localprobe).
+
+Wrappers removed: anim, fly x2, infantry, unit Tunnel_AI, hover `Facing_To`; the operator== copies in foot, unit, aircraft, hover, house and anim; the ObjectClass::Direction copies in walk, rocket and building. Start_Driver calls `Direction(headto)`. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
+
 ### Open
-- Land P: operator== into point.h's class needs the six mapgen compares rebound to 0x0050E470 first, and the object.h member the heap-sensitive set; then the Adjacent_Cell operand-order ties in infantry Tunnel_AI and Desired_Load_Dir.
-- Land the two-local operator>= with the same declaration-weight rematch; then fly drops Facing_Dir.
+- Unit `_Direction(DirType &, ...)` stays for Desired_Load_Dir: with `Direction(passenger->Center_Coord())` it needs +5 or +6 counted symbols, and `DirType(...)` around it gives none.
+- Infantry `Coord_Direction` (Scatter) is the free-body family, not this level.
+- Land the two-local operator>= with a declaration-weight rematch; then fly drops Facing_Dir.
 - TS 2.03 Tunnel_AI calls the member at its first site only. If OpenTS's ObjectClass::Direction(Coord) carries this body, that split should follow from the TS budget.

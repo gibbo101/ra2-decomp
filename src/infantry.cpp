@@ -1177,11 +1177,6 @@ static inline double _Tube_Divisor(FacingType dir)
 	return((dir % 2) ? CELL_LEPTON_H * M_SQRT2 : CELL_LEPTON_H);
 }
 
-static inline DirType _Direction(ObjectClass const * from, Coord const & to)
-{
-	return(DirType().Direction(from->Center_Coord(), to));
-}
-
 // FUNCTION: GAMEMD 0x0051B350
 void InfantryClass::Tunnel_AI(void)
 {
@@ -1189,7 +1184,7 @@ void InfantryClass::Tunnel_AI(void)
 	if (!finished) {
 		int distance = Distance(LastTubeCoord);
 		TubeClass * tube = Tubes[CurrentTube];
-		DirType direction = _Direction(this, LastTubeCoord);
+		DirType direction = DirType(Direction(LastTubeCoord));
 		int speed = Class->MaxSpeed;
 
 		int height_step;
@@ -1211,7 +1206,7 @@ void InfantryClass::Tunnel_AI(void)
 				LastTubeCoord = LastTubeCoord + TPoint2D<int>(delta.X, delta.Y);
 				LastTubeCoord.Z += height_step;
 
-				DirType dir = _Direction(this, LastTubeCoord);
+				DirType dir = DirType(Direction(LastTubeCoord));
 				Coord new_coord = Move_Coord(PositionCoord, dir, speed - distance);
 				double divisor = _Tube_Divisor(tube_dir);
 				new_coord.Z += (speed - distance) / divisor * height_step;
@@ -2042,9 +2037,9 @@ bool InfantryClass::Start_Driver(Coord & headto)
 {
 	Coord old = headto;
 
-	headto = Map[headto].Closest_Free_Spot(Move_Coord(headto, DirType().Direction(Center_Coord(), headto) + ((DIR_S << 8) - 1), CELL_LEPTON / 2 - 4), false, Map[headto].IsUnderBridge, false);
+	headto = Map[headto].Closest_Free_Spot(Move_Coord(headto, Direction(headto) + ((DIR_S << 8) - 1), CELL_LEPTON / 2 - 4), false, Map[headto].IsUnderBridge, false);
 	if (headto == COORD_NONE && Can_Enter_Cell(&Map[old]) == MOVE_OK) {
-		headto = Map[old].Closest_Free_Spot(Move_Coord(old, DirType().Direction(Center_Coord(), headto) + ((DIR_S << 8) - 1), CELL_LEPTON / 2), true, Map[old].IsUnderBridge, false);
+		headto = Map[old].Closest_Free_Spot(Move_Coord(old, Direction(headto) + ((DIR_S << 8) - 1), CELL_LEPTON / 2), true, Map[old].IsUnderBridge, false);
 	}
 
 	if (headto != COORD_NONE && BASECLASS::Start_Driver(headto)) {

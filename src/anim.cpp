@@ -1024,11 +1024,6 @@ int AnimClass::Get_Height(void) const
 	return(z);
 }
 
-static inline DirType _Direction(ObjectClass * object, Coord const & to)
-{
-	return(DirType().Direction(object->Center_Coord(), to));
-}
-
 static inline Coord _Move_Coord(Coord const & start, DirType const & dir, int distance)
 {
 	double radians = dir.As_Radian();
@@ -1083,7 +1078,7 @@ void AnimClass::Flaming_Guy_AI(void)
 			}
 		} else {
 			int z = PositionCoord.Z;
-			DirType direction = _Direction(this, FlamingGuyCoords);
+			DirType direction = Direction(FlamingGuyCoords);
 			Coord newcoord = _Move_Coord(PositionCoord, direction, _max_distance);
 			if (z <= Map.Get_Height_GL(newcoord) + 2 * LEVEL_LEPTON_H) {
 				newcoord.Z = Map.Get_Height_GL(newcoord);
@@ -1390,11 +1385,6 @@ RTTIType AnimClass::Fetch_RTTI(void) const
 
 // FUNCTION: GAMEMD 0x004265B0
 // DirType::Direction
-template<class T>
-bool TPoint2D<T>::operator == (TPoint2D<T> const & rvalue) const
-{
-	return(X==rvalue.X && Y==rvalue.Y);
-}
 
 // TEMPLATE: GAMEMD 0x00426620
 // ??0?$CDTimerClass@VFrameTimerClass@@@@QAE@ABVNoInitClass@@@Z

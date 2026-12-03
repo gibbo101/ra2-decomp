@@ -144,11 +144,6 @@ static inline int _Planar_Distance(ObjectClass const * object, Coord const & to)
 	return(distance);
 }
 
-inline DirType ObjectClass::Direction(Coord const & coord) const
-{
-	return(::Direction(Center_Coord(), coord));
-}
-
 // FUNCTION: GAMEMD 0x006622C0
 boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 {
@@ -293,7 +288,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 					MissionState = 5;
 				}
 			}
-			LinkedTo->PrimaryFacing.Set_Desired(LinkedTo->Direction(MovingDestination));
+			LinkedTo->PrimaryFacing.Set_Desired(DirType(LinkedTo->Direction(MovingDestination)));
 			break;
 		}
 

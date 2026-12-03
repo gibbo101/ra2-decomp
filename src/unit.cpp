@@ -220,11 +220,6 @@ UnitClass::~UnitClass(void)
 	IsActive = false;
 }
 
-static inline DirType _Direction(ObjectClass const * from, Coord const & to)
-{
-	return(DirType().Direction(from->Center_Coord(), to));
-}
-
 // FUNCTION: GAMEMD 0x007359F0
 void UnitClass::Tunnel_AI(void)
 {
@@ -234,7 +229,7 @@ void UnitClass::Tunnel_AI(void)
 		TubeClass * tube = Tubes[CurrentTube];
 		Get_Coord();
 
-		DirType direction = _Direction(this, LastTubeCoord);
+		DirType direction = Direction(LastTubeCoord);
 		int speed = (int)(Class->MaxSpeed * 1.5);
 
 		int height_step;
@@ -255,7 +250,7 @@ void UnitClass::Tunnel_AI(void)
 				LastTubeCoord = LastTubeCoord + TPoint2D<int>(delta.X, delta.Y);
 				LastTubeCoord.Z += height_step;
 
-				DirType dir = _Direction(this, LastTubeCoord);
+				DirType dir = Direction(LastTubeCoord);
 				Coord new_coord = Move_Coord(PositionCoord, dir, speed - distance);
 				double divisor;
 				if (tube_dir % 2) {
@@ -4531,12 +4526,6 @@ bool UnitClass::Should_Crush_It(TechnoClass const * it) const
 	if (it->IsDisguisedAs(House)) return(false);
 
 	return(true);
-}
-
-template<class T>
-bool TPoint2D<T>::operator == (TPoint2D<T> const & rvalue) const
-{
-	return(X==rvalue.X && Y==rvalue.Y);
 }
 
 // FUNCTION: GAMEMD 0x00743A50

@@ -450,7 +450,8 @@ Each entry: what the diff showed, then the source change that fixed it.
   class temporaries (`DirType()` counts like a named `DirType dir`), inline by-value
   parameters (a wrapper taking a `DirType` counts 2), and an explicit conversion copied into
   a named local (`Cell ncell = Cell(cell + *list);`, where an implicit conversion or one
-  inside an argument adds nothing). Probe both ways: a dead `int probe = 0;` is +1, and
+  inside an argument adds nothing). An explicit copy of a class a call returns counts even
+  as an argument (`Set_Desired(DirType(LinkedTo->Direction(c)))`, 0x006622C0). Probe both ways: a dead `int probe = 0;` is +1, and
   writing a single-use local inline or a by-value wrapper as the sibling's member form is
   -1 or -2. Exit_Object (0x00443C60) matched at net -1. If +1 and +2 leave the code
   byte-identical, the tie is not count-driven (0x0060B950, 0x00617250, 0x0064BDD0,
@@ -682,6 +683,14 @@ Each entry: what the diff showed, then the source change that fixed it.
   class definition; redeclarations and `#define`s weigh nothing.
   Keep a change's net weight zero before the function, or sweep it with
   `tools/declprobe.py`.
+- An inline body can weigh more than 3: ObjectClass::Direction's one-line body weighed +5
+  over its declaration. Read the real weight off declprobe's fingerprints: the old tree at
+  +N matches the new one at +0. A header included late in a file may not count for its
+  victim (map.h in wonline), so balance in the headers every victim includes early.
+- `template class X<T>;` emits every member with a body. Once TPoint2D's `==` had one,
+  mapgen's instantiation emitted TPoint2D<short>::operator==, which progress.csv binds to
+  0x0050E470, and six Cell compares the linker folded into it read WRONG TARGETS. Drop an
+  instantiation when the file's own calls already emit its marked member.
 - When no body form helps, moving real declarations the file already uses to before or
   after the function shifts its heap offsets too (wonline 0x00788180). Never invent
   declarations; one TibSun's header has at that place may be restored to keep the count.

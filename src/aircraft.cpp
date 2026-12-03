@@ -1570,12 +1570,6 @@ Dir256 AircraftClass::Pose_Dir(void) const
 	return(Rule->PoseDir);
 }
 
-template<class T>
-bool TPoint2D<T>::operator == (TPoint2D<T> const & rvalue) const
-{
-	return(X==rvalue.X && Y==rvalue.Y);
-}
-
 // FUNCTION: GAMEMD 0x00417FE0
 int AircraftClass::Do_MISSION_ATTACK(void)
 {

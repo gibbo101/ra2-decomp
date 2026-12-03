@@ -134,7 +134,6 @@ class ObjectClass : public AbstractClass
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const;
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const;
 		virtual LayerType In_Which_Layer(void) const;
-		bool Not_Underground(void) const;
 		virtual bool Considered_Vehicle(void) const;
 		virtual bool IsStrange(void) const;
 		virtual TechnoTypeClass const * Techno_Type_Class(void) const;
@@ -175,7 +174,7 @@ class ObjectClass : public AbstractClass
 		int Relative_Distance(AbstractClass const * target) const;
 		int Relative_Distance(Coord const & coord) const;
 
-		DirType Direction(Coord const & coord) const;
+		DirType Direction(Coord const & coord) const {return(DirType().Direction(Center_Coord(), coord));}
 
 		virtual bool Limbo(void);
 		virtual bool Unlimbo(Coord const & , Dir256 facing = DIR_N);

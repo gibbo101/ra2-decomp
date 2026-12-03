@@ -189,11 +189,6 @@ Matrix3DStruct STDMETHODCALLTYPE HoverLocomotionClass::Shadow_Matrix(int *key)
 	return(BASECLASS::Shadow_Matrix(key));
 }
 
-static inline DirType Facing_To(Coord const & from, Coord const & to)
-{
-	return(DirType().Direction(from, to));
-}
-
 // FUNCTION: GAMEMD 0x00514310
 boolean STDMETHODCALLTYPE HoverLocomotionClass::Process(void)
 {
@@ -205,7 +200,7 @@ boolean STDMETHODCALLTYPE HoverLocomotionClass::Process(void)
 
 		int height = LinkedTo->Get_Height();
 		int speed = (int)(LinkedTo->Current_Speed() * Acceleration);
-		DirType direction = Facing_To(LinkedTo->Center_Coord(), HeadToCoord);
+		DirType direction = LinkedTo->Direction(HeadToCoord);
 
 		if (speed == 0 && Facing.Current().Is_Complete_Turn(direction, 0)) {
 			Start();
@@ -606,7 +601,7 @@ void HoverLocomotionClass::Stop_Driver(void)
 void HoverLocomotionClass::Motion_AI(void)
 {
 	if (Is_Moving() && HeadToCoord != COORD_NONE) {
-		DirType newdir = Facing_To(LinkedTo->Center_Coord(), HeadToCoord);
+		DirType newdir = LinkedTo->Direction(HeadToCoord);
 		if (!WasPushed) {
 			Facing.Set_Desired(newdir);
 		} else {
@@ -1018,12 +1013,6 @@ boolean STDMETHODCALLTYPE HoverLocomotionClass::Is_Moving_Here(CoordStruct to)
 
 // TEMPLATE: GAMEMD 0x00517310
 // ??8?$TPoint2D@H@@QBE_NABV0@@Z
-template<class T>
-bool TPoint2D<T>::operator == (TPoint2D<T> const & rvalue) const
-{
-	return(X==rvalue.X && Y==rvalue.Y);
-}
-
 template class TPoint2D<int>;
 
 extern unsigned char DAT_00A8F1C4;

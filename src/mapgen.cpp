@@ -7736,7 +7736,6 @@ template class PriorityQueueClass<CellNode>;
 
 // TEMPLATE: GAMEMD 0x005AC370
 // ??9?$TPoint2D@F@@QBE_NABV0@@Z
-template class TPoint2D<short>;
 
 // TEMPLATE: GAMEMD 0x005AC3A0
 // ?Clear@?$DynamicVectorClass@PAVMapRegionClass@@@@UAEXXZ

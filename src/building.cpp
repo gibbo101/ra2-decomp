@@ -9157,11 +9157,6 @@ int BuildingClass::GetOccupyRangeBonus(void) const
 	return(Class->Height() / 2);
 }
 
-inline DirType ObjectClass::Direction(Coord const & coord) const
-{
-	return(::Direction(Center_Coord(), coord));
-}
-
 // FUNCTION: GAMEMD 0x00458E50
 void BuildingClass::UpdateBunker(void)
 {

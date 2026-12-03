@@ -8620,11 +8620,6 @@ int HouseClass::Fetch_Heap_ID(void) const
 
 // TEMPLATE: GAMEMD 0x0050E470
 // ??8?$TPoint2D@F@@QBE_NABV0@@Z
-template<class T>
-bool TPoint2D<T>::operator == (TPoint2D<T> const & rvalue) const
-{
-	return(X==rvalue.X && Y==rvalue.Y);
-}
 
 // TEMPLATE: GAMEMD 0x0050E4A0
 // ?Clear@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEXXZ
