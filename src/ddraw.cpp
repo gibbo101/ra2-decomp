@@ -562,7 +562,6 @@ int * EnumDisplayModes(DWORD minw, DWORD minh, DWORD maxw, DWORD maxh, DWORD bit
 
 // TEMPLATE: GAMEMD 0x004A4AD0
 // ?Clear@?$DynamicVectorClass@PAU_DDSURFACEDESC@@@@UAEXXZ
-template class DynamicVectorClass<DDSURFACEDESC *>;
 
 // TEMPLATE: GAMEMD 0x004A4B00
 // ?ID@?$DynamicVectorClass@PAU_DDSURFACEDESC@@@@UAEHPBQAU_DDSURFACEDESC@@@Z
