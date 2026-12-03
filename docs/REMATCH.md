@@ -2,7 +2,8 @@
 
 These functions match only through a construct the rules do not allow, one that exists to
 steer the compiler: a dead local, a statement with no effect, a constant test, an empty
-block, or a helper or forwarder with no evidence that the original had it. Each one needs a
+block, a helper or forwarder with no evidence that the original had it, or a named local
+that only splits an expression to spend the inline budget. Each one needs a
 natural form that matches before the construct can go, and each stays matched with the
 construct until then.
 
@@ -44,5 +45,8 @@ Verdicts:
 | 0x007586F0 | Precalculate_Normal_Lookup | src/voxlib.cpp | single-use helper `Halfway_Vector` (evidence: none) | FORCING 97.5% (391/391) with TibSun's `Normalize(viewer + light)`; class (b): the x87 sum of squares evaluates Y before X. The helper now uses `Vector3::Length`. |
 | 0x007346A0 | StringTable::LoadFile | src/uicmnds2.cpp | single-use helper `_Read_Header` (evidence: none) | FORCING 82.8% (750/752) written out in a scoped block that closes the file; class (b): block layout and where `ok` is zeroed. Without the early return 58.4% |
 | 0x00481A00 | CellClass::Goodie_Check | src/cell.cpp | forwarder `Crate_Sound_Coord` returning `Cell_Coord()` by value at the money-crate sound site (evidence: none); the other ten sound sites use `Cell_Coord()` directly | FORCING 55.1% (6644/6668) with the last forwarder call written out; class (a): VC6 expands TPoint3D<int>(int,int,int) where the exe calls 0x0041C230 at 0x00482515 |
+| 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | named locals `int const country` and `int const color` (at two sites) that only split call arguments (evidence: none) | FORCING 63.6% (1338/1277) with the values passed directly |
+| 0x00598960 | MapGeneratorClass::Generate_Random_Map | src/mapgen.cpp | named local `int const scenario_percent` in MapGeneratorClass::Update_Progress 0x0059A670, which Generate_Random_Map expands (evidence: none) | FORCING 94.2% (3042/3018) with the sum passed directly: `VectorClass<Cell>::Clear` then expands inside `Cleanup()` where the exe calls it |
+| 0x006622C0 | RocketLocomotionClass::Process | src/rocket.cpp | named locals `target_pitch` and `final_pitch` splitting one sum (evidence: none) | FORCING 95.2% (3432/3432) as one expression; class (b): an operand-order tie |
 
-FORCING 28, SIDE-EFFECT 2.
+FORCING 31, SIDE-EFFECT 2.
