@@ -432,8 +432,8 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int max)
 	*dest = 0;
 }
 
-extern char DAT_00B0FE94[8][0x400];
-extern wchar_t DAT_00B13F24[8][0x400];
+char DAT_00B0FE94[8][0x400];
+wchar_t DAT_00B13F24[8][0x400];
 extern int DAT_00B1CF90;
 extern int DAT_00B1CF94;
 
