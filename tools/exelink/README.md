@@ -135,3 +135,40 @@ Ported from the link pipeline of [gagarin](https://github.com/r-melvin/gagarin),
 matching decompilation of the same executable. Its author contributes it here under the MIT
 licence, as for the rest of `tools/`. The `M1`/`M2`/`M3` that some comments mention are
 gagarin's names for the stub link, the hybrid image and source data.
+
+## Unpinned object-order probe
+
+`order_probe.py` links the supplied objects in command-line order with VC6 LINK, keeps the
+external functions in the specified manifest range, and reads the map. It compares each start
+with its immediate neighbour in retail. An absolute base address is unnecessary. A negative
+linked distance indicates a reversal. The probe reports missing functions by object and symbol.
+It uses a temporary no-entry DLL with unresolved external references allowed for layout only.
+
+After building the checker objects, this shell command measures the eight modules from Crate
+through Data. CCFile supplies earlier definitions of shared functions, and Pipe and Straw
+satisfy base-class references.
+
+```sh
+obj=build/obj/src
+uv run tools/exelink/order_probe.py 0x004A1540 0x004A3C03 \
+  "$obj/ccfile.obj" "$obj/crate.obj" "$obj/crc.obj" "$obj/crcpipe.obj" \
+  "$obj/crcstraw.obj" "$obj/credits.obj" "$obj/cstraw.obj" "$obj/cstream.obj" \
+  "$obj/data.obj" "$obj/pipe.obj" "$obj/straw.obj" --group-text src/cstream.cpp
+```
+
+| Configuration | Starts found | Exact adjacent spacings |
+|---|---:|---:|
+| Stock objects, omit CCFile | 96/96 | 90/95 |
+| Stock objects, CCFile first | 96/96 | 91/95 |
+| CCFile first, group CStream's ordinary functions | 96/96 | 94/95 |
+
+CCFile supplies four shared functions that otherwise occupy 160 bytes before
+`Load_Cached_Or_Allocated_File_Wstring` at 0x004A3970. The CStream object from the usual
+build puts the scalar deleting destructor (0x004A3110) immediately after the constructor.
+Compiling with `/Og /Oi /Ot /Oy /Ob2 /Gs /GF` groups the ordinary functions in one text
+section and leaves the compiler-generated destructor in a separate COMDAT. All 25 CStream
+functions still match. Adding `/Gy` to those same options reproduces the earlier placement.
+VC6 SP3 ignores `/Gy-`, so appending that switch to `/O2` does not perform this test.
+
+With both changes, every measured start is in retail order. The remaining 32 bytes are
+between 0x004A1730 and 0x004A1750 in Crate. This measures code layout in this range only.
