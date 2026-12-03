@@ -737,16 +737,6 @@ void Init_Coop_Player_Colors(void)
 	}
 }
 
-static inline bool Slot_Taken(int value)
-{
-	for (int q = 0; q < 8; q++) {
-		if (DAT_00ABF460[q] == value) {
-			return(true);
-		}
-	}
-	return(false);
-}
-
 // FUNCTION: GAMEMD 0x005C2710
 bool MPCooperative::vt_entry_64(void)
 {
@@ -765,13 +755,7 @@ bool MPCooperative::vt_entry_64(void)
 	}
 	int count = Session.Players.Count();
 	for (int k = 0; k < entry->MapCount; k++) {
-		for (int m = 0; m < 8; m++) {
-			DAT_00ABF460[m] = -2;
-		}
-		int humans = Session.Players.Count();
-		for (int p = 0; p < humans; p++) {
-			DAT_00ABF460[p] = Session.Players[p]->Get_Color_Or_Random();
-		}
+		Init_Coop_Player_Colors();
 		for (int j = 0; j < 8; j++) {
 			if (j < count) {
 				Lists[j].Add(RandomHumanCountryIndex());
@@ -779,9 +763,19 @@ bool MPCooperative::vt_entry_64(void)
 			} else {
 				Lists[j].Add(RandomAICountryIndex());
 				int pick;
+				bool taken;
 				do {
 					pick = Scen->RandomNumber(0, 7);
-				} while (pick != -2 && Slot_Taken(pick));
+					taken = false;
+					if (pick != -2) {
+						for (int index = 0; index < 8; index++) {
+							if (DAT_00ABF460[index] == pick) {
+								taken = true;
+								break;
+							}
+						}
+					}
+				} while (taken);
 				DAT_00ABF460[j] = pick;
 				Lists2[j].Add(pick);
 			}
