@@ -144,13 +144,6 @@ DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 
 void __fastcall Detach_From_Command_List(AbstractClass * target);
 
-static inline bool Is_Object(AbstractClass const * a)
-{
-	if (a == NULL) return(false);
-	unsigned char flag = (a->AbstractFlags >> 1) & 1;
-	return(flag != 0);
-}
-
 // FUNCTION: GAMEMD 0x007258D0
 void Detach_This_From_All(AbstractClass const * target, bool all)
 {
@@ -185,7 +178,7 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		return;
 	}
 
-	if (Is_Object(target)) {
+	if (target->Is_Object()) {
 		for (index = 0; index < ObjectPtrTracker.Count(); index++) {
 			ObjectPtrTracker[index]->Detach(target, all);
 		}

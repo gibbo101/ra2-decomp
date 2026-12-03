@@ -379,19 +379,12 @@ void ParticleSystemClass::Spark_AI(void)
 
 #include "cast.h"
 
-static inline bool Is_Object(AbstractClass const * a)
-{
-	if (a == NULL) return(false);
-	unsigned char flag = (a->AbstractFlags >> 1) & 1;
-	return(flag != 0);
-}
-
 // FUNCTION: GAMEMD 0x0062ED40
 void ParticleSystemClass::Smoke_AI(void)
 {
 	int i;
 
-	if (Is_Object(Source) && Source->What_Am_I() != RTTI_BUILDING) {
+	if (Source->Is_Object() && Source->What_Am_I() != RTTI_BUILDING) {
 		Set_Coord(Source->Center_Coord() + CoordOffset);
 	}
 

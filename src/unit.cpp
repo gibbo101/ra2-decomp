@@ -3903,7 +3903,7 @@ AbstractClass * UnitClass::Approach_Target(bool force)
 		}
 	}
 
-	if (Class->OmniCrusher && TarCom != NULL && (!House->IsHuman || !ShouldLoseTargetNow) && Is_Object(TarCom) && Object_Of(TarCom)->IsCrushable(this)) {
+	if (Class->OmniCrusher && TarCom != NULL && (!House->IsHuman || !ShouldLoseTargetNow) && ::Is_Object(TarCom) && Object_Of(TarCom)->IsCrushable(this)) {
 		if (!force) {
 			Assign_Destination(TarCom, true);
 		}

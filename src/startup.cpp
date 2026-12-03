@@ -181,8 +181,6 @@
 namespace DirectDrawWrap { extern bool DoSmth; void DisposeOfStuff(void); }
 void FUN_004C19B0(void);
 extern int ReadyToQuit;
-extern SHPReference * DAT_00B0BCF0;
-extern bool DAT_00B0BCF4;
 
 DWORD dwRegisterMap = -1;
 
@@ -1392,6 +1390,9 @@ void Exit_Process(int code)
 {
 	exit(code);
 }
+
+extern SHPReference * DAT_00B0BCF0;
+extern bool DAT_00B0BCF4;
 
 // FUNCTION: GAMEMD 0x006BEC60
 void Emergency_Exit(void)

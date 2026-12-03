@@ -90,6 +90,8 @@ class AbstractClass : public IPersistStream, public IRTTITypeInfo, public INotic
 		virtual bool Is_Inactive(void) const;
 
 		bool Is_Techno(void) const { if (this == NULL) return(false); unsigned char flag = AbstractFlags & 1; return(flag != 0); }
+		bool Is_Object(void) const { if (this == NULL) return(false); unsigned char flag = (AbstractFlags >> 1) & 1; return(flag != 0); }
+		bool Is_Foot(void) const { if (this == NULL) return(false); unsigned char flag = (AbstractFlags >> 2) & 1; return(flag != 0); }
 
 		virtual Coord Center_Coord(void) const;
 		virtual Coord Destination_Coord(TechnoClass * docker = NULL) const;

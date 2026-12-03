@@ -818,15 +818,6 @@ inline Cell Adjacent_Cell_From_Offset(Cell const & cell, FacingType dir)
 	return(Cell(offset.X + cell.X, offset.Y + cell.Y));
 }
 
-static inline bool Is_Foot_Object(AbstractClass const * object)
-{
-	if (object == NULL) {
-		return(false);
-	}
-	unsigned char flag = (object->AbstractFlags >> 2) & 1;
-	return(flag != 0);
-}
-
 static inline int Point_Distance(Point2D const & a, Point2D const & b)
 {
 	Point2D diff = a - b;
@@ -1202,7 +1193,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 
 		int maxrange = (int)(Threat_Range(1) * 1.1);
 
-		if (Is_Foot_Object(ArchiveTarget)) {
+		if (ArchiveTarget->Is_Foot()) {
 			maxrange = Rule->GuardModeStray;
 		}
 		if (ArchiveTarget != NULL) {

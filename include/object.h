@@ -142,7 +142,6 @@ class ObjectClass : public AbstractClass
 		bool Is_Type_Named(char const * name) const;
 		void Clear_Line_Trail(void);
 		bool Is_Infantry(void) const {return(Fetch_RTTI() == RTTI_INFANTRY);}
-		bool Is_Foot(void) const { if (this == NULL) return(false); unsigned char flag = ((unsigned char)AbstractFlags >> 2) & 1; return(flag != 0); }
 		virtual int Get_Ownable(void) const;
 		virtual wchar_t const * Full_Name(void) const {return(L"No name");}
 		virtual bool Can_Repair(void) const;

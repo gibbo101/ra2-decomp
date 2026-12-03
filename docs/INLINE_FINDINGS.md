@@ -306,3 +306,32 @@ The ties above follow the function's counted symbols (localprobe), so each fix i
 - Rocket Process keeps `DirType(LinkedTo->Direction(MovingDestination))`: it needs +1 or more (any count up to +17 matches), and no natural form gave it. A named `DirType dir` is 93.8%, TibSun's jumpjet spelling `DirType().Direction(LinkedTo->Center_Coord(), MovingDestination)` 67.7%, the free Direction 78.4%. meastes' base twin reaches it through a by-value `Direction_To(ObjectClass *, CoordStruct const &)` helper.
 - Infantry `Coord_Direction` (Scatter) is the free-body family, not this level.
 - TS 2.03 Tunnel_AI calls the member at its first site only. If OpenTS's ObjectClass::Direction(Coord) carries this body, that split should follow from the TS budget.
+
+## AbstractClass flag tests (3 December 2026)
+
+### Exe facts
+- AbstractFlags (+0x14) bit 1 is techno, bit 2 object, bit 4 foot (TechnoClass, ObjectClass and FootClass constructors set them; YRpp's AbstractFlags enum names them Techno, Object, Foot). TibSun has `AbstractClass::Is_Techno` and `ObjectClass::Is_Foot` as out-of-line dynamic casts and no Is_Object; YR has no out-of-line copy of any of the three.
+- The shift-and-mask object test (`mov r8, [p+0x14]; shr r8, 1; and r8, 1`) occurs exactly three times in gamemd.exe: Smoke_AI 0x0062ED40, Base_Is_Attacked 0x00708080 and Detach_This_From_All 0x007258D0, all on an AbstractClass pointer and all in this tree's three identical file-local `Is_Object` copies (partsys, techno, tracker) with Is_Techno's shape. The foot form (`shr r8, 2; and r8, 1`) occurs 46 times.
+- FootClass::Do_MISSION_GUARD_AREA 0x004D6AA0 tests ArchiveTarget, an AbstractClass pointer, with ObjectClass::Is_Foot's exact body, including the byte local that holds a frame slot.
+- The other object tests are a different form: `and r8, 2` (then `neg; sbb; and` for a pointer result) in Do_MISSION_PATROL 0x004D4280 (foot `To_Object`, 4 sites), UnitClass::Approach_Target 0x007414E0 (unit `Is_Object`/`Object_Of`), and the written-out tests in bullet, techno and elsewhere.
+
+### Candidates
+| Candidate | Result | Class |
+|---|---|---|
+| M1 `Is_Object` beside Is_Techno in abstract.h (`unsigned char flag = (AbstractFlags >> 1) & 1;`), `Is_Foot` moved there from object.h, the three copies and foot's `Is_Foot_Object` replaced by member calls | every site matches, Do_MISSION_GUARD_AREA included; unit.cpp stops compiling (its own `Is_Object(TarCom)` inside a UnitClass member finds the member); 9 heap-sensitive non-callers lost: Generate_Urban_Buildings 0x005A6510, DefaultHandler 0x00610CA0, TrackBarHandler 0x0061D950, DrawMap 0x00640A40, Print_CRCs 0x0064DEA0, RulesClass::General 0x0066D530, WinMain 0x006BB9A0, OnLadderList 0x007A3100, OnChannelJoin 0x007A5890 | declaration weight (the set ObjectClass::Direction's move flipped) |
+| T1 foot `To_Object(x)` as `x->Is_Object() ? (ObjectClass *)x : NULL` | Do_MISSION_PATROL 74.1% (2204/2196) | (a): `shr; and` where the exe has `and 2` |
+| U1 unit's single-use `Is_Object` written out (`(TarCom->AbstractFlags & 2)`, with or without `TarCom != NULL`) | Approach_Target 89.8% (431/435) | not classed; `Object_Of(TarCom) != NULL` gives 48.4% |
+
+Weight of M1 (declprobe var sweeps into globals.h after 8 removals): Print_CRCs matches at +2 and +3, RulesClass::General only at +3, ownrdraw and wonline at both, so the net is 5 declarations over. WinMain matches at +1, +5 and +7 only, so startup.cpp needs 2 fewer before it on top.
+
+### Landed
+M1, with:
+- globals.h: five unreferenced externs removed (Debug_Create_Maps, Debug_SpeedBuild, Debug_Inert, Debug_Quiet, Debug_Cheat; no reference in src/, include/ or data/).
+- startup.cpp: `DAT_00B0BCF0` and `DAT_00B0BCF4` moved from the top of the file to just above Emergency_Exit 0x006BEC60, their only user.
+- unit.cpp keeps its `& 2` helper, called as `::Is_Object(TarCom)`.
+
+REMATCH's `Is_Foot_Object` row (0x004D6AA0) is resolved. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
+
+### Open
+- The `& 2` family (foot `To_Object`, unit `Is_Object`/`Object_Of`, the bullet and techno ternaries) is a second form, YRpp's abstract_cast shape; object.h's `As_Object` gives Do_MISSION_PATROL 84.3% (a). Its natural source is still open.
+- Written-out `this != NULL && (AbstractFlags & 1)` in object.cpp and radio.cpp has Is_Techno's operations and was not tried as `Is_Techno()`. The `& 4` forms in techno.cpp compile to `test 4`, not Is_Foot's shift, so they are not Is_Foot.

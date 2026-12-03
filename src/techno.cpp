@@ -6710,13 +6710,6 @@ bool TechnoClass::Is_In_Same_Zone(Coord const & coord) const
 	return(true);
 }
 
-static inline bool Is_Object(AbstractClass const * a)
-{
-	if (a == NULL) return(false);
-	unsigned char flag = (a->AbstractFlags >> 1) & 1;
-	return(flag != 0);
-}
-
 // FUNCTION: GAMEMD 0x00708080
 void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 {
@@ -6969,7 +6962,7 @@ bool TechnoClass::Is_Allowed_To_Retaliate(ObjectClass * attacker, WarheadTypeCla
 		return(false);
 	}
 
-	if (!House->Is_Human_Player() && Is_Object(TarCom)
+	if (!House->Is_Human_Player() && TarCom->Is_Object()
 			&& Target_Threat((TechnoClass *)TarCom) > Target_Threat((TechnoClass *)attacker)) {
 		return(false);
 	}
