@@ -462,7 +462,23 @@ Floats and doubles weigh as ints. 96 statements were pinned; the token estimator
 | Place_Forest 0x005A45E0, `delete queue;` written out | ??_G 0x005AC340 expanded where the exe calls it; no flip from sites after; 2 spend probes (8..16 units) | A top-level site: sites after cannot flip it. ??_G's own size is 50; calibrated spends put the slack at 88..95 nodes, inside the tool's 48..96. The original spent 89..96 more nodes before the delete, or was 45..48 nodes smaller. |
 | Goodie_Check 0x00481A00, `Cell_Coord()` at the money-crate sound | 0x0041C230 expanded where the exe calls it; flips with 4 sites after, 4 spend probes, or 1 site at the end of Cell_Coord | A decision two levels down: a site added inside Cell_Coord, after its child, changes only the grandchild's share, which is what flips; four sites after the statement or four probes before it are the same margin seen through N and through the pool. Not replayed (123 calls). |
 
+### Sites in call arguments
+
+With the game flags, VC6 considers argument expressions from right to left, recursively.
+It then considers the member receiver expression, then the callee. These sites spend the
+caller's budget even when the callee stays out of line. This describes inline selection;
+a listing's instruction schedule can differ. In `pair(a(), b())`, when either helper
+fits on its own but both exceed the budget, `b` expands. Swapping the arguments flips the
+winner. In `get_receiver()->f(a(), x)`, the competition order is `a`, `get_receiver`, `f`.
+
+`inlinecost.call_sites` takes argument site lists in source order and produces the list
+for `decide`. It can be nested for expressions such as `pair(a(), pair(b(), c()))`.
+The argument verifier covers nested pairs, three free calling conventions, member calls,
+and a computed receiver. Independent helper sizes exercise cases where one or two sites fit.
+`uv run tools/inlinecost_verify.py --arguments --n 108 --seed 7351` compared 288 visible
+decisions with VC6 with zero differences.
+
 ### Open
-- Not measured: `goto` and labels, bit-fields, `__int64`, arrays of classes with `new[]`/`delete[]`, and argument order inside one call (OpenTS: right first); `decide` does not model argument sites.
+- Not measured: `goto` and labels, bit-fields, `__int64`, and arrays of classes with `new[]`/`delete[]`.
 - The weights are for `/Ob2` with the game flags; `/Ob1` modules were not probed.
 - Audio_Visual_Rules (2..8 units short) and BounceClass::AI were not replayed: their natural forms live in headers. The Get_VocType note that extra extern calls before the sounds change nothing is worth re-reading against the pool rule, under which each extern call statement in the caller raises a pool above its floor by twice its weight.

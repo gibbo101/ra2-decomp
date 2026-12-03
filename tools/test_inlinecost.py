@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inlinecost
-from inlinecost import Site, decide
+from inlinecost import Site, call_sites, decide
 
 # Statement weights measured with the game flags, in a leaf `unsigned L(unsigned x, unsigned *p)`.
 MEASURED = [
@@ -76,6 +76,16 @@ class BudgetTests(unittest.TestCase):
     def test_pool_is_twice_own_size_with_a_floor(self):
         self.assertEqual(inlinecost.pool(300), 1000)
         self.assertEqual(inlinecost.pool(700), 1400)
+
+    def test_argument_expressions_spend_the_callers_budget(self):
+        left, right, receiver, method = (Site(name, 400) for name in ("left", "right", "recv", "method"))
+        sites = call_sites(method, [left], [right], receiver=[receiver])
+        self.assertEqual(decide(20, sites), {"right": True, "left": True, "recv": False, "method": False})
+
+    def test_nested_argument_stays_in_its_expression(self):
+        a, b, c = (Site(name, 600) for name in "abc")
+        sites = call_sites(None, [a], call_sites(None, [b], [c]))
+        self.assertEqual(decide(20, sites), {"c": True, "b": False, "a": False})
 
     def test_equal_sites_expand_in_source_order(self):
         out = decide(17 + 12 * 30, [Site(f"s{i}", 100) for i in range(30)])
