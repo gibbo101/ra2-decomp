@@ -111,7 +111,7 @@ def origin_counts(sections, pieces):
 
     sections: [(name, VA, virtual size, file bytes)]; pieces: [[section, VA, size, origin, name]] for every
     byte that does not come from the pinned image (origin "project": compiled project objects, "library":
-    toolchain library members). Every other byte of the section is retail fill. Counts are bytes of the
+    toolchain library members, "linker": native code alignment). Every other byte of the section is retail fill. Counts are bytes of the
     virtual size, so an uninitialised symbol past the file-backed part counts too."""
     out = {}
     for name, va, vsize, data in sections:
@@ -138,9 +138,11 @@ def print_origins(counts):
         else:
             for k, v in c.items():
                 totals[k] = totals.get(k, 0) + v
-        print(f"{name:7} {c['vsize']:9} project {c['project']:9} ({100 * c['project'] / c['vsize']:5.2f}%)  "
-              f"library {c['library']:8} ({100 * c['library'] / c['vsize']:5.2f}%)  "
-              f"retail fill {c['retail']:9} ({100 * c['retail'] / c['vsize']:5.2f}%)")
+        size = c['vsize'] or 1
+        padding = f"linker {c['linker']:7} ({100 * c['linker'] / size:5.2f}%)  " if c.get("linker") else ""
+        print(f"{name:7} {c['vsize']:9} project {c['project']:9} ({100 * c['project'] / size:5.2f}%)  "
+              f"library {c['library']:8} ({100 * c['library'] / size:5.2f}%)  {padding}"
+              f"retail fill {c['retail']:9} ({100 * c['retail'] / size:5.2f}%)")
 
 
 def main(argv=None):

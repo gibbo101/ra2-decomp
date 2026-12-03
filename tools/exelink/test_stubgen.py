@@ -11,6 +11,17 @@ import coffgen
 import stubgen
 
 
+class NativePaddingTests(unittest.TestCase):
+    def test_exact_alignment_and_mixed_prefix(self):
+        self.assertEqual(stubgen.native_text_padding(0x100c, b"\xcc" * 4, 16), 4)
+        self.assertEqual(stubgen.native_text_padding(0x100b, b"\xc3" + b"\xcc" * 4, 16), 4)
+
+    def test_larger_gap_wrong_alignment_and_nonpadding(self):
+        self.assertEqual(stubgen.native_text_padding(0x1000, b"\xcc" * 16, 16), 0)
+        self.assertEqual(stubgen.native_text_padding(0x100c, b"\xcc" * 4, 1), 0)
+        self.assertEqual(stubgen.native_text_padding(0x100c, b"\x90" * 4, 16), 0)
+
+
 class HelperTests(unittest.TestCase):
     def test_name_address(self):
         self.assertEqual(stubgen.name_address("?FUN_0041EC90@AITriggerTypeClass@@QAE_NXZ"), 0x41EC90)
