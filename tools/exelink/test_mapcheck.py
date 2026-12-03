@@ -61,6 +61,14 @@ class MapcheckTests(unittest.TestCase):
                          ("stub", 0x10, 0x30, 0x20))
         self.assertEqual(self.c["matched_delta_histogram_top"][0], ["+0x10", 2])
 
+    def test_archive_member_provenance_for_repacked_import_thunks(self):
+        plan = {"tail": {"import_thunk_members": {"a": "X.LIB[2]", "b": "X.LIB[5]", "absent": "X.LIB[6]"}},
+                "thunk_names": [("a", 0x7C8362), ("b", 0x7DCE62), ("fallback", 0x7DCE68), ("absent", 0x7DCE6E)]}
+        lm = mapcheck.landmarks("", {"a": 0x7C8362, "b": 0x7DCE60, "fallback": 0x7DCE68}, plan)
+        self.assertEqual(lm["import thunks linked"], 2)
+        self.assertEqual(lm["first import thunk block"]["delta"], 0)
+        self.assertEqual(lm["second import thunk block (KERNEL32)"]["delta"], -2)
+
     def test_landmarks(self):
         lm = self.c["landmarks"]
         self.assertEqual(lm["first import thunk block"]["linked"], "0x401060")

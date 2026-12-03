@@ -70,6 +70,11 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
   placed data piece points at a definition in its own object that has no other known address, the
   original's dword there, less the addend, gives that address. The definition is then checked
   against the original like any other, and the piece pointing at it is placed only if it is.
+- With pinned import tables, the hybrid link takes a six-byte import thunk from its VC6
+  import library when the archive member identifies the DLL and export, its relocation names
+  the import slot, and linking that instruction to the independently identified slot reproduces
+  the retail bytes. Short import members are expanded by VC6 LIB. The link report records the
+  archive and member index for each verified thunk. Other thunks remain retail fill.
 - **The linker resolves everything.** There is no `/FORCE`. A name no placed code explains
   gets a stub, and `link_report.json` lists every one.
 
