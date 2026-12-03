@@ -18310,6 +18310,8 @@ address,name,result,size,source,symbol
 0x00786E70,Find_Server_Suffix,MATCH,117,src/wonline.cpp,?Find_Server_Suffix@@YIHAAVWstring@@@Z
 0x00786EF0,FUN_00786EF0,MATCH,276,src/wonline.cpp,?FUN_00786EF0@@YI_NXZ
 0x00787010,Login_WOL,MATCH,1882,src/wonline.cpp,?Login_WOL@@YIHXZ
+0x00797C20,Init_WDT_Sounds,MATCH,1268,src/wonline.cpp,?Init_WDT_Sounds@@YIXXZ
+0x00798120,_$E368,MATCH,28,src/wonline.cpp,_$E368
 0x00787770,Join_WOL_Lobby,MATCH,2568,src/wonline.cpp,?Join_WOL_Lobby@@YIHPAUHWND__@@_N@Z
 0x00788180,Pick_Lobby,MATCH,1412,src/wonline.cpp,?Pick_Lobby@@YIH_N@Z
 0x00788710,Leave_Channel,MATCH,237,src/wonline.cpp,?Leave_Channel@@YI_NHH@Z
@@ -18377,8 +18379,6 @@ address,name,result,size,source,symbol
 0x007975E0,Request_Server_List_With_Wait,MATCH,85,src/wonline.cpp,?Request_Server_List_With_Wait@@YIHXZ
 0x00797640,Request_And_Wait_Server_List,MATCH,433,src/wonline.cpp,?Request_And_Wait_Server_List@@YIHH@Z
 0x00797800,Request_WDT_Cycle,MATCH,1042,src/wonline.cpp,?Request_WDT_Cycle@@YI_NXZ
-0x00797C20,Init_WDT_Sounds,MATCH,1268,src/wonline.cpp,?Init_WDT_Sounds@@YIXXZ
-0x00798120,_$E368,MATCH,28,src/wonline.cpp,_$E368
 0x00798140,Deinit_WDT_Sounds,MATCH,338,src/wonline.cpp,?Deinit_WDT_Sounds@@YIXXZ
 0x007982A0,Play_WDT_Sound,MATCH,45,src/wonline.cpp,?Play_WDT_Sound@@YIXV?$ArrayList@VWstring@@@@@Z
 0x007982D0,Wait_For_Wait_Event,MATCH,111,src/wonline.cpp,?Wait_For_Wait_Event@@YIHHH@Z
