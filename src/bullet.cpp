@@ -915,7 +915,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	if (Warhead->MindControl) {
 		if (Payback != NULL && Payback->CaptureManager != NULL) {
-			ObjectClass * object = TarCom == NULL ? NULL : ((TarCom->AbstractFlags & 2) ? (ObjectClass *)TarCom : NULL);
+			ObjectClass * object = As_Object(TarCom);
 			bool player = (TarCom != NULL && (TarCom->AbstractFlags & 1) && ((TechnoClass *)TarCom)->House->Is_Player_Control());
 			if (object != NULL && object->IsActive && object->Tag != NULL) {
 				object->Tag->Spring(TEVENT_ATTACKED, object, DAT_0089DDF0, false, Payback);

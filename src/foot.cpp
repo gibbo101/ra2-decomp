@@ -436,10 +436,6 @@ int FootClass::Do_MISSION_MOVE(void)
 	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 }
 
-static inline ObjectClass * To_Object(AbstractClass * a)
-{
-	return(a == NULL ? NULL : ((a->AbstractFlags & 2) ? (ObjectClass *)a : NULL));
-}
 // FUNCTION: GAMEMD 0x004D4280
 int FootClass::Do_MISSION_PATROL(void)
 {
@@ -465,7 +461,7 @@ int FootClass::Do_MISSION_PATROL(void)
 
 		case PATROL_FIND_TARGET: {
 			AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
-			ObjectClass * optr = To_Object(target);
+			ObjectClass * optr = As_Object(target);
 			int primary = What_Weapon_Should_I_Use(optr);
 
 			if (optr != NULL && (In_Range(optr, primary) || Search.Test_Cell_Walk(Cell(Destination_Coord()), Cell(optr->Destination_Coord()), this, Is_Moving_Onto_Bridge(), optr->Is_Moving_Onto_Bridge(), MZONE_NONE) < dist)) {
@@ -503,7 +499,7 @@ int FootClass::Do_MISSION_PATROL(void)
 		}
 
 		case PATROL_ENGAGE_TARGET: {
-			ObjectClass * optr = To_Object(TarCom);
+			ObjectClass * optr = As_Object(TarCom);
 			int primary = What_Weapon_Should_I_Use(optr);
 
 			if (Is_Renovator() && optr != NULL && optr->RTTI == RTTI_BUILDING && House->Is_Ally(((TechnoClass *)optr)->House) && optr->HealthRatio > Rule->ConditionRed) {
@@ -522,7 +518,7 @@ int FootClass::Do_MISSION_PATROL(void)
 
 			if (TarCom == NULL) {
 				AbstractClass * target = Greatest_Threat(THREAT_AREA, PatrolCell->Center_Coord(), false);
-				ObjectClass * scanptr = To_Object(target);
+				ObjectClass * scanptr = As_Object(target);
 				int scanweapon = What_Weapon_Should_I_Use(scanptr);
 				if (scanptr != NULL && (In_Range(scanptr, scanweapon) || Search.Test_Cell_Walk(PatrolCell->CellID, Cell(scanptr->Destination_Coord()), this, PatrolCell->IsUnderBridge, scanptr->Is_Moving_Onto_Bridge(), MZONE_NONE) < dist)) {
 					Assign_Target(target);
@@ -553,7 +549,7 @@ int FootClass::Do_MISSION_PATROL(void)
 
 		case PATROL_RETURN: {
 			AbstractClass * target = Greatest_Threat(THREAT_AREA, PatrolCell->Center_Coord(), false);
-			ObjectClass * optr = To_Object(target);
+			ObjectClass * optr = As_Object(target);
 			int primary = What_Weapon_Should_I_Use(optr);
 
 			if (optr != NULL && (In_Range(optr, primary) || Search.Test_Cell_Walk(PatrolCell->CellID, Cell(optr->Destination_Coord()), this, PatrolCell->IsUnderBridge, optr->Is_Moving_Onto_Bridge(), MZONE_NONE) < dist)) {

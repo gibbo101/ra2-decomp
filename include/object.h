@@ -315,9 +315,10 @@ inline ObjectClass const * AbstractClass::As_ObjectClass(void) const
 
 inline ObjectClass * As_Object(AbstractClass * target)
 {
-	return(target != NULL && (target->AbstractFlags & 2) ? (ObjectClass *)target : NULL);
+	if (target == NULL) return(NULL);
+	if (target->AbstractFlags & 2) return((ObjectClass *)target);
+	return(NULL);
 }
 
-Rect Vector_Rect(DynamicVectorClass<ObjectClass *> const & list);
 Coord Vector_Center(DynamicVectorClass<ObjectClass *> const & list);
 ObjectClass * Vector_Closest_Object(DynamicVectorClass<ObjectClass *> const & list, Coord const & coord);

@@ -560,7 +560,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 
 			if (ContainsLink((TechnoClass *)from)) {
 				if (Class->IsDockUnload || Class->IsWeeder) {
-					FootClass * foot = !from ? NULL : ((from->AbstractFlags & 4) ? (FootClass *)from : NULL);
+					FootClass * foot = As_Foot(from);
 					CellClass * docking_cell = &Map[Docking_Coord(foot)];
 					AbstractClass * navcom = foot->NavCom;
 					if (navcom != NULL && docking_cell != navcom) {

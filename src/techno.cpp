@@ -3515,7 +3515,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
-	ObjectClass * object = target == NULL ? NULL : ((target->AbstractFlags & 2) ? (ObjectClass *)target : NULL);
+	ObjectClass * object = As_Object(target);
 	BulletTypeClass const * btype = weapon->Bullet;
 
 	if (Debug_Map || target == NULL) {
@@ -7348,7 +7348,7 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 				Assign_Target(found);
 			}
 			int weapon = What_Weapon_Should_I_Use(TarCom);
-			TechnoClass * target = (found == NULL) ? NULL : ((found->AbstractFlags & 1) ? (TechnoClass *)found : NULL);
+			TechnoClass * target = As_Techno(found);
 			WeaponTypeClass const * wp = Get_Class_Weapon_Data(weapon)->Weapon;
 			if (target != NULL && wp != NULL && !wp->Bullet->IsInaccurate) {
 				target->EstimatedHealth -= Estimate_Damage(target, wp);
@@ -8435,7 +8435,7 @@ bool TechnoClass::Is_Sensed_By_House(HouseClass const * house) const
 // FUNCTION: GAMEMD 0x0070D4A0
 void AbstractClass::BecomeUntargetable(void)
 {
-	TechnoClass * self = this == NULL ? NULL : ((AbstractFlags & 1) ? (TechnoClass *)this : NULL);
+	TechnoClass * self = As_Techno(this);
 	for (int i = Technos.Count() - 1; i >= 0; i--) {
 		TechnoClass * techno = Technos[i];
 		bool allowed = true;
@@ -9867,7 +9867,7 @@ void TechnoClass::MarkPassengersAsExited(void)
 	while (passenger != NULL) {
 		ExitedOpenTopped(passenger);
 		ObjectClass * next = passenger->Next;
-		passenger = (next != NULL && (next->AbstractFlags & 4)) ? (TechnoClass *)next : NULL;
+		passenger = As_Foot(next);
 	}
 }
 

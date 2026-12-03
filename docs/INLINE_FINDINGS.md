@@ -332,6 +332,34 @@ M1, with:
 
 REMATCH's `Is_Foot_Object` row (0x004D6AA0) is resolved. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
 
-### Open
+### Open (first pass)
 - The `& 2` family (foot `To_Object`, unit `Is_Object`/`Object_Of`, the bullet and techno ternaries) is a second form, YRpp's abstract_cast shape; object.h's `As_Object` gives Do_MISSION_PATROL 84.3% (a). Its natural source is still open.
 - Written-out `this != NULL && (AbstractFlags & 1)` in object.cpp and radio.cpp has Is_Techno's operations and was not tried as `Is_Techno()`. The `& 4` forms in techno.cpp compile to `test 4`, not Is_Foot's shift, so they are not Is_Foot.
+
+### Exe facts (second pass)
+A scan of every `byte ptr [r+0x14]` flag test in gamemd.exe sorts them by form:
+- Is_Techno's byte local always spills: `mov r8, [p+0x14]; and r8, 1; mov [esp+N], r8` occurs 52 times (0x005F4520 in object.cpp among them). The 55 `test byte ptr [p+0x14], 1` sites are not Is_Techno.
+- A branch-free pointer result (`and r8, N; neg; sbb; and`) occurs 20 times for 1, 7 for 2 and 12 for 4: cast.h's As_Techno and As_Foot, and the object form at Do_MISSION_PATROL (4), Fire_At, Detonate and UnitClass::Approach_Target.
+- The other branching tests are `test 1/2/4` (55, 28, 59); the shifts are Is_Object (3) and Is_Foot (46).
+- uicmnds.cpp's free `Is_Techno(ObjectClass *)` 0x007342C0 is the member's body out of line (`and 1; ret`).
+- YRpp's `abstract_cast`/`generic_cast` (Helpers/Cast.h) are Ares-era templates: a null test, then the flag test, then the cast. They give the same operations as cast.h, but they are not the original's code.
+
+### Candidates (second pass)
+| Candidate | Result | Class |
+|---|---|---|
+| `Is_Techno()` at object.cpp Delete_Me, IsCrushable (two sites) and radio.cpp Receive_Message (TibSun radio.cpp:189 has `Is_Techno()` there) | Delete_Me 46.9%, IsCrushable 73.0%, Receive_Message 88.6% | (a): the flag byte spills to a frame slot the exe lacks |
+| C1: TibSun's `As_Object(AbstractClass *)` in object.h with cast.h's body (`if (target == NULL) return(NULL); if (target->AbstractFlags & 2) return((ObjectClass *)target); return(NULL);`); foot's `To_Object` and unit's `Is_Object`/`Object_Of` removed; bullet's and Fire_At's ternaries and unit's test as `As_Object(TarCom) != NULL && As_Object(TarCom)->IsCrushable(this)` | every site matches, including the existing As_Object callers (InfantryClass::Can_Fire, Railgun_Beam_Damage, techno.cpp:3885); 7 heap-sensitive non-callers lost: Generate_Urban_Buildings, DefaultHandler, Print_CRCs, RulesClass::General, WinMain, Draw_Player_List 0x00783C80, OnChannelJoin | declaration weight: declprobe in object.h puts C1 at the old body's +2 (Print_CRCs, General and Generate_Urban_Buildings agree) |
+| C2: the body as one `return(target == NULL ? NULL : (... ? ... : NULL))` | the seven hold; Approach_Target 55.0%, InfantryClass::Can_Fire 91.7%, Fire_At 97.6%, Railgun_Beam_Damage 65.8% | (a) |
+| C3: the body as Object_Of's two statements | Approach_Target 48.4%, the other three as C2 | (a) |
+| As_Techno/As_Foot for the null-tested ternaries at Target_Something_Nearby, BecomeUntargetable, MarkPassengersAsExited and BuildingClass::Receive_Message | all match | none |
+
+### Landed (second pass)
+- C1, with object.h's `Vector_Rect` declaration removed (2 units). Nothing calls Vector_Rect; object.cpp defines it, and TibSun's object.h lacks it.
+- techno.cpp: `As_Techno(found)`, `As_Techno(this)`, `As_Foot(next)`; building.cpp: `As_Foot(from)`.
+
+Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings. No REMATCH row changed.
+
+### Kept (second pass)
+- `this != NULL && (AbstractFlags & 1)` in object.cpp and radio.cpp: not Is_Techno (no spill in the exe). `As_Techno(this) != NULL` gives the same operations; nothing tells the two apart.
+- Ternaries with no null test (airstrike.cpp:105, display.cpp's Next_Object/Prev_Object, capturemanager.cpp's CaptureUnit and DecideUnitFate, techno.cpp's What_Weapon_Should_I_Use, Can_Fire (three), CanOpportunityFire, ReleaseLocomotor, reinf.cpp's Create_Airstrike_Planes): a cast.h form would add a null test the exe does not have.
+- Branching `x != NULL && (x->AbstractFlags & N)` tests compile the same as `As_X(x) != NULL`. Only inline-budget effects can tell them apart, as at UnitClass::Approach_Target, where the written-out test gave 89.8%.

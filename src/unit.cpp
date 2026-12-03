@@ -3856,17 +3856,6 @@ double UnitClass::Tiberium_Load(void) const
 
 
 
-static inline bool Is_Object(AbstractClass * a)
-{
-	return(a != NULL && (a->AbstractFlags & 2));
-}
-
-static inline ObjectClass * Object_Of(AbstractClass * a)
-{
-	if (a == NULL) return(NULL);
-	return((a->AbstractFlags & 2) ? (ObjectClass *)a : NULL);
-}
-
 // FUNCTION: GAMEMD 0x007414E0
 AbstractClass * UnitClass::Approach_Target(bool force)
 {
@@ -3890,7 +3879,7 @@ AbstractClass * UnitClass::Approach_Target(bool force)
 		}
 	}
 
-	if (Class->OmniCrusher && TarCom != NULL && (!House->IsHuman || !ShouldLoseTargetNow) && ::Is_Object(TarCom) && Object_Of(TarCom)->IsCrushable(this)) {
+	if (Class->OmniCrusher && TarCom != NULL && (!House->IsHuman || !ShouldLoseTargetNow) && As_Object(TarCom) != NULL && As_Object(TarCom)->IsCrushable(this)) {
 		if (!force) {
 			Assign_Destination(TarCom, true);
 		}
