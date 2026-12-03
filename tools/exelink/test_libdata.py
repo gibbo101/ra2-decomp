@@ -2,6 +2,7 @@
 """Archive sections need a real object, an address and verified relocation targets."""
 
 from pathlib import Path
+import tempfile
 import struct
 import unittest
 from unittest.mock import patch
@@ -28,6 +29,32 @@ class LibraryDataTests(unittest.TestCase):
     def setUp(self):
         self.retail = FakeRetail()
         self.regions = datasource.Regions(self.retail)
+
+    def test_sdk_guid_needs_unique_aligned_readonly_contents_and_consistent_binding(self):
+        guid = bytes.fromhex("d25ab5c14368274f88baff198a220182")
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "DXGUID.LIB"
+            archive.touch()
+
+            def placements(labels=None, relocs=(), pins=()):
+                raw = build([(".rdata", FLAGS, guid, list(relocs))], labels or [symbol("_IID_example", 1)])
+                with patch.object(libdata.crt_ident, "archive_members", return_value=[("guid.obj", raw)]):
+                    return list(libdata.sdk_guid_sections(archive, lambda name: set(pins), self.retail, self.regions))
+
+            address = RDATA + 0x1c0
+            for va in (DATA + 0x100, address + 1, RDATA + 0x240):
+                self.retail.patch(va, guid)
+                self.assertEqual(placements(), [])
+                self.retail.patch(va, bytes(16))
+            self.retail.patch(address, guid)
+            piece, = placements(pins=[address])
+            self.assertEqual((piece["va"], piece["data"], piece["object"]), (address, guid, "DXGUID.LIB(guid.obj)"))
+            self.assertEqual(placements(pins=[address + 16]), [])
+            self.assertEqual(placements(relocs=[(0, 0, DIR32)]), [])
+            self.assertEqual(placements(labels=[symbol("_a", 1), symbol("_b", 1)]), [])
+            self.assertEqual(placements(labels=[symbol("_a", 1, 4)]), [])
+            self.retail.patch(DATA + 0x100, guid)
+            self.assertEqual(placements(), [])
 
     def member(self, sections, symbols, locs=None, local=None, code=None):
         parsed = parse_coff_bytes(build(sections, symbols))

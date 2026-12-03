@@ -200,7 +200,39 @@ def member_pins(parsed, pins, sites):
     return result
 
 
-def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, tail_sites=None, rejected_extents=()):
+def sdk_guid_sections(path, external, retail, regions):
+    """DXGUID.LIB defines each GUID as one named, relocation-free 16-byte constant."""
+    if not path.is_file():
+        return
+    start, virtual_size, _, raw_size = retail.by_name[".rdata"]
+    end = start + min(virtual_size, raw_size)
+    for member, raw in crt_ident.archive_members(path):
+        if raw[:2] != b"L\x01":
+            continue
+        parsed = parse_coff_bytes(raw)
+        _, sections, symbols, _ = parsed
+        for n, sec in sections.items():
+            if sec["name"] != ".rdata" or sec["raw_size"] != 16 or sec["relocs"]:
+                continue
+            labels = [s for s in symbols.values() if s["section"] == n
+                      and s["storage_class"] == coffgen.CLASS_EXTERNAL]
+            if len(labels) != 1 or labels[0]["value"] != 0:
+                continue
+            body = raw[sec["raw_ptr"]:sec["raw_ptr"] + 16]
+            if not any(body):
+                continue
+            hits = retail.search(body)
+            if len(hits) != 1:
+                continue
+            va = hits[0]
+            if va % 4 or not start <= va <= end - 16 or external(labels[0]["name"]) - {va}:
+                continue
+            piece = section_piece(f"{path.name}({member})", n, parsed, va, None, retail, regions)
+            if piece:
+                yield piece
+
+
+def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, tail_sites=None, rejected_extents=(), search_guids=False):
     """Archive data with addresses established by code references or symbol bindings.
 
     Tail pins are indexed by the symbol indices of the actual member copies used by taillink.
@@ -242,4 +274,6 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
     candidates = []
     for owner, parsed, local, code_bases in members:
         candidates.extend(member_pieces(owner, parsed, local, code_bases, external_addresses, retail, regions))
+    if search_guids:
+        candidates.extend(sdk_guid_sections(libdir / "DXGUID.LIB", external_addresses, retail, regions))
     return available(candidates, placed, rejected_extents=rejected_extents)

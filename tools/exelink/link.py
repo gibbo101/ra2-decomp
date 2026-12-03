@@ -21,8 +21,8 @@ Three levels, each a superset of the last:
                   original and counts the bytes that come from source.
   --source-data   (with --hybrid) data the objects define at a known address and whose
                   compiled contents and relocation targets equal the original's come from the
-                  objects (datasource.py); --search-literals also places string and float
-                  literals with no known address where the original holds exactly their bytes.
+                  objects (datasource.py). --search-literals also places string and float literals
+                  and uniquely occurring GUID constants from DXGUID.LIB by their contents.
 
 The original's bytes are read from build/exelink/gamemd_1001.exe (prepare.py) while linking;
 everything written goes under build/exelink/, which git ignores. Never commit its outputs.
@@ -218,7 +218,7 @@ def main(argv=None):
     if paths.WORK.resolve() not in out.parents:
         ap.error("the link writes bytes derived from the original: --out must be under build/exelink/")
     summary = run(args.objdir.resolve(), out, hybrid=args.hybrid, source_data=args.source_data,
-                  search=("string", "float") if args.search_literals else ())
+                  search=("string", "float", "guid") if args.search_literals else ())
     (out / "link_report.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(f"LINK exit {summary['link_exit_code']}; unresolved after stubs: {summary['unresolved_after_stubs']}; "
           f"duplicates: {len(summary['duplicates'])}; rounds: {summary['rounds']}")
