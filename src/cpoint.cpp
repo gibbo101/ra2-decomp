@@ -6,9 +6,9 @@
 #include "always.h"
 #include "rect.h"
 #include "cpoint.h"
+#include "geometry.h"
 #include "globals.h"
 #include "scenario.h"
-#include "geometry.h"
 #include "vector.h"
 #include "win.h"
 #include <math.h>
@@ -20,31 +20,31 @@ extern ULONG COMRefCount;
 
 
 // SYNTHETIC: GAMEMD 0x0049FD50 SYMBOL
-// _$E8
+// _$E5
 // SYNTHETIC: GAMEMD 0x0049FD80 SYMBOL
-// _$E11
+// _$E8
 // SYNTHETIC: GAMEMD 0x0049FDA0 SYMBOL
-// _$E14
+// _$E11
 // SYNTHETIC: GAMEMD 0x0049FDC0 SYMBOL
-// _$E17
+// _$E14
 // SYNTHETIC: GAMEMD 0x0049FDE0 SYMBOL
-// _$E20
+// _$E17
 // SYNTHETIC: GAMEMD 0x0049FE00 SYMBOL
-// _$E23
+// _$E20
 // SYNTHETIC: GAMEMD 0x0049FE20 SYMBOL
-// _$E26
+// _$E23
 // SYNTHETIC: GAMEMD 0x0049FE60 SYMBOL
-// _$E29
+// _$E26
 // SYNTHETIC: GAMEMD 0x0049FE90 SYMBOL
-// _$E32
+// _$E29
 // SYNTHETIC: GAMEMD 0x0049FEC0 SYMBOL
-// _$E35
+// _$E32
 // SYNTHETIC: GAMEMD 0x0049FEF0 SYMBOL
-// _$E38
+// _$E35
 // SYNTHETIC: GAMEMD 0x0049FF00 SYMBOL
-// _$E41
+// _$E38
 // SYNTHETIC: GAMEMD 0x0049FF20 SYMBOL
-// _$E44
+// _$E41
 
 // FUNCTION: GAMEMD 0x0049FF40
 bool operator!=(CONNECTDATA const &left, CONNECTDATA const &right)
