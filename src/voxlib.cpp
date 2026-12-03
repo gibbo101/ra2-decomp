@@ -14,6 +14,9 @@
 // SYNTHETIC: GAMEMD 0x00755C90 SYMBOL
 // _$E2
 
+short VoxelPixelDeltaTable[VOXEL_BITMAP_WIDTH][2];
+unsigned char VoxelNormalTranslateTable[VOXEL_PALETTE_SIZE];
+
 extern const Vector3 * VoxelNormalTables[];
 extern int VoxelNormalTableEntryCount[];
 

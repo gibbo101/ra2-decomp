@@ -61,6 +61,9 @@ int VoxelRenderDataCount;
 
 int VoxelShadowRenderDataCount;
 
+RGBStruct VoxelRGBColors[VOXEL_PALETTE_SIZE];
+unsigned char VoxelPaletteTranslateTable[MAX_PALETTE_LOOKUP_ENTRIES][VOXEL_PALETTE_SIZE];
+
 unsigned short Voxel16BitColors[VOXEL_PALETTE_SIZE];
 
 int VPLRemapStart;
