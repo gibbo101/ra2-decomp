@@ -39,8 +39,6 @@ int __stdcall FUN_007C897A(void);
 extern int DAT_00B77E1C;
 extern int DAT_00B77E20;
 extern int DAT_00B77E18;
-extern char DAT_00B73E44[64][128];
-extern int DAT_00B76338[64];
 
 // SYNTHETIC: GAMEMD 0x005D8D80 SYMBOL
 // _$E2

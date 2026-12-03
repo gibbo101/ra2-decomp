@@ -13101,9 +13101,9 @@ extern char g_GameServerHost[];
 extern int g_GameServerPort;
 extern char DAT_00B77CE8[];
 extern int DAT_00B75F5C;
-extern char DAT_00B73E44[64][128];
+char DAT_00B73E44[64][128];
 extern int DAT_00B77E1C;
-extern int DAT_00B76338[64];
+int DAT_00B76338[64];
 #include "ccrand.h"
 
 // FUNCTION: GAMEMD 0x007A41C0

@@ -16,6 +16,7 @@
 #include "conquer.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "firewall.h"
 #include "globals.h"
 #include "goptions.h"
 #include "ipxmgr.h"
@@ -47,8 +48,6 @@ char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall FUN_00684240(void);
 void __fastcall FUN_00407150(void * p, int value);
-extern int DAT_00B73E44[0x800];
-extern int DAT_00B76338[0x40];
 extern void * AudioGroupAttribs1;
 extern int DAT_0083ED20;
 extern CCToolTip * ToolTips;
