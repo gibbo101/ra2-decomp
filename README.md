@@ -14,9 +14,20 @@ from people are just as welcome and go through the same checker and rules (`CONT
 **Status (3 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
 of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its 19,353 functions,
 and the other 6 are hand-written assembly routines reconstructed from the executable. Each function is checked on
-its own, and `tools/exelink/` links the whole executable with every matched function at its
-original address. The image is identical to retail 1.001 in every section: 97.8% of its code
-comes from source, 2.2% from VC6's runtime library, and the original's bytes fill the last 0.1%.
+its own, and `tools/exelink/` links the whole executable from our objects, every function and
+data definition pinned at its original address. The image is identical to retail 1.001 in every
+section, and this is where its bytes come from:
+
+| Section | From source | VC6 runtime library | The original's bytes |
+|---|---:|---:|---:|
+| Code | 97.8% | 2.2% | 0.1% |
+| Initialised data (vtables, RTTI, strings, floats, globals, initialiser tables) | 84% | | 16% |
+| Zero-initialised data | 89% declared | | 11% undeclared |
+| Resources | | | 100% |
+
+Because everything is pinned to its retail address, the build is not yet relocatable: adding a
+class member or a virtual function and relinking breaks the layout. The next milestone is the
+original's link order, so that a plain VC6 link with no pinning reproduces the image.
 `docs/PLAN.md` has the method, and `docs/rounds/` records every batch. Live progress,
 updated on every push:
 https://bytematch.dev/gibbo101/ra2-decomp
