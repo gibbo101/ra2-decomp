@@ -3581,34 +3581,28 @@ static inline void Show_Progress_Control(HWND dialog, int show)
 	if (control) ShowWindow(control, show);
 }
 
-static inline void Initialize_Map_Progress(HWND dialog)
-{
-	Progress.Initialize(100.0, 1, dialog);
-	Progress.Set_Graphic_Data("PROGBAR2.SHP", NULL, 0);
-	Progress.Set_Layout(Point2D(-1, -1), NULL, false, true);
-	Progress.Display_Progress();
-	Show_Progress_Control(dialog, SW_SHOW);
-}
-
 // FUNCTION: GAMEMD 0x00598960
 void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 {
 	int index;
-	CellClass *cell;
 
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	RMGRandom = Random2Class(SeedData.Seed);
 	RMGGaussian = NormalDistribution(Random_Fraction);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 
 	bool showProgress = !Scen->IsReadingScenario;
 	if (showProgress) {
-		Initialize_Map_Progress(dialog);
+		Progress.Initialize(100.0, 1, dialog);
+		Progress.Set_Graphic_Data("PROGBAR2.SHP", NULL, 0);
+		Progress.Set_Layout(Point2D(-1, -1), NULL, false, true);
+		Progress.Display_Progress();
+		Show_Progress_Control(dialog, SW_SHOW);
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Init random map\n");
 	Init_Map(full_init);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	ScenarioInit++;
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
@@ -3617,7 +3611,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	Load_Settings();
 	DebugString("RMG: Seeding water\n");
 	if (SeedData.MapType == 3 || SeedData.MapType == 4) {
@@ -3627,7 +3621,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	}
 	Vary_Water_Tiles();
 	Update_Progress(55);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
@@ -3635,9 +3629,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	Update_Progress(60);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
@@ -3645,15 +3639,15 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Init regions\n");
 	Init_Regions();
 	Update_Progress(65);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Making regions\n");
 	Make_Regions();
 	Update_Progress(70);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
@@ -3661,12 +3655,14 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	Scatter_Green_Tiles();
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
-	if (RMGCallback) RMGCallback();
+	while (CellClass *cell = Map.Iterate()) {
+		cell->Recalc_Attributes(-1);
+	}
+	RMGCallback && RMGCallback();
 	Update_Progress(75);
 	DebugString("RMG: Creating starting points\n");
 	bool starts = false;
@@ -3676,10 +3672,10 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	}
 	DebugString("RMG: Adding tech buildings\n");
 	if (SeedData.MapType != 0) Generate_Neutral_Buildings();
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Creating tiberium\n");
 	Create_Tiberium();
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 
 	if (RMGCellData) {
 		int size = MapCellStride * MapCellStride;
@@ -3695,9 +3691,11 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	MapRegionClass::TotalCount = 0;
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
+	while (CellClass *cell = Map.Iterate()) {
+		cell->Recalc_Attributes(-1);
+	}
 	Update_Progress(80);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
@@ -3705,9 +3703,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	Update_Progress(85);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
@@ -3715,15 +3713,17 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
-	if (RMGCallback) RMGCallback();
+	while (CellClass *cell = Map.Iterate()) {
+		cell->Recalc_Attributes(-1);
+	}
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Creating hills\n");
 	Generate_Hills();
 	Update_Progress(90);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
@@ -3731,7 +3731,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Creating LATs, rocks etc\n");
 	if (SeedData.Biome == 0) {
 		Seed_Vegetation();
@@ -3740,9 +3740,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 		Seed_Arctic_Vegetation();
 		Generate_Arctic_Vegetation();
 	}
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	Update_Progress(95);
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
@@ -3751,11 +3751,13 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 		}
 	}
 	ScenarioInit--;
-	if (RMGCallback) RMGCallback();
+	RMGCallback && RMGCallback();
 	DebugString("RMG: Recalculating cell attributes\n");
 	Map.Reset_Iterator();
-	for (cell = Map.Iterate(); cell; cell = Map.Iterate()) cell->Recalc_Attributes(-1);
-	if (RMGCallback) RMGCallback();
+	while (CellClass *cell = Map.Iterate()) {
+		cell->Recalc_Attributes(-1);
+	}
+	RMGCallback && RMGCallback();
 	TiberiumClass::Init_Tiberium_Growth_System();
 	TiberiumClass::Init_Tiberium_Spread_System();
 	DebugString("RMG: Cleanup\n");
