@@ -72,7 +72,7 @@ enum {
 	_INTENSITY_TABLE_OFFSET = 110,
 };
 
-extern unsigned short RadiusTable[_RADIUS_TABLE_SIZE][_RADIUS_TABLE_SIZE];
+unsigned short RadiusTable[_RADIUS_TABLE_SIZE][_RADIUS_TABLE_SIZE];
 extern short SineTable[_SINE_TABLE_SIZE];
 extern short SineTable2[496];
 extern int IntensityTable[_INTENSITY_TABLE_SIZE];
