@@ -363,3 +363,44 @@ Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions 
 - `this != NULL && (AbstractFlags & 1)` in object.cpp and radio.cpp: not Is_Techno (no spill in the exe). `As_Techno(this) != NULL` gives the same operations; nothing tells the two apart.
 - Ternaries with no null test (airstrike.cpp:105, display.cpp's Next_Object/Prev_Object, capturemanager.cpp's CaptureUnit and DecideUnitFate, techno.cpp's What_Weapon_Should_I_Use, Can_Fire (three), CanOpportunityFire, ReleaseLocomotor, reinf.cpp's Create_Airstrike_Planes): a cast.h form would add a null test the exe does not have.
 - Branching `x != NULL && (x->AbstractFlags & N)` tests compile the same as `As_X(x) != NULL`. Only inline-budget effects can tell them apart, as at UnitClass::Approach_Target, where the written-out test gave 89.8%.
+
+## CCINIClass::Get_VocType (3 December 2026)
+
+### Exe facts
+- No out-of-line Get_VocType in gamemd.exe. Every site expands to `ReadString; test; je; lea ecx, buf; call 0x007514D0; cmp eax, -1; jne/je; mov eax, fallback`, with a 0x80-byte buffer. The TS-era VocType fields (DigSound, CloakSound, AuxSound1) and the RA2-era int fields (GUIMainButtonSound, CreateSound) expand identically.
+- 0x007514D0 (YRpp's VocClass::FindIndex) has TibSun's `VocClass::From_Name` body: a null test, then a stricmp loop returning the index or -1.
+- Callers of 0x007514D0: animtype, builtype, infatype (2), Init, motlib, objtype, Audio_Visual_Rules, Crate_Rules, suprtype, TAction LoadFromINI, TechnoTypeClass::Read_INI, vanimtype.
+
+### Candidates
+Every Read_Sound site in techtype (34) and rules (77) replaced by `ini.Get_VocType(section, key, X)`, with `(VocType)X` for int fields; Read_Sound and Sound_From_Name removed. Tested over techtype and rules, and over animtype, builtype, infatype, objtype, suprtype, vanimtype and weapon (no body changes anything there).
+
+| Body | Read_INI 0x00712170 | Audio_Visual_Rules 0x006691E0 | General 0x0066D530 |
+|---|---|---|---|
+| B0 current: `if (!GS) return; int id = FindIndex; return id == -1 ? fallback : (VocType)id;` | 81.8%: DVC<int> ctor expands where the exe calls it, 10 TStringID conversions called | 77.6%: 2..8 units short (CreditTicks, LightningSounds, TreeFire, OnFire, IceCrackSounds) | match |
+| B1 TibSun (`== 0`, `VocType voc`, `voc == VOC_NONE`, casts) | 80.3% | 68.9% | 73.9% (a) |
+| B2 TibSun with `!` | 80.5% | 72.9% | 73.9% |
+| B3 meastes' nested `if (GS) { voc; if (voc != VOC_NONE) return voc; }` | 86.7%: 13 conversions called | 70.7% | 73.9% |
+| B4 techtype's Read_Sound shape as the member (`!= 0`) | 88.0%: 11 conversions called | 73.8% | 73.9% |
+| B5 B4 with an implicit test | 82.2% | 73.7% | 73.9% |
+| B6 `if (GS) { int; return ternary; }` | 83.9% | 76.9% | match |
+| B7 B0 with `== 0` | 81.8% | 75.2% | match |
+| B8 B0 with `if (id == -1) return fallback;` | 85.9% | 72.7% | 73.9% |
+| B9 B0 with a VocType local | 81.3% | 75.2% | match |
+| T1..T7, T10: B1..B6 shapes with no casts (lookup typed VocType, as TibSun's From_Name) | 79.1..88.0% | 55.8..77.6% | T4, T10 lose (a); T7 also loses Crate_Rules 0x0066B900 97.8% (a); the rest match |
+| R*: the same bodies with the 109 int sound fields retyped VocType (no casts) | 80.5..88.7% (T10: 2 conversions called; T3: 1, plus DVC) | 59.5..73.5% | 73.9% (b) |
+
+Every Read_INI and Audio_Visual_Rules loss is (a) in kind: inline decisions only (TStringID conversions and DynamicVectorClass<int> at the end of Read_INI; DVC/TypeList constructors, operator= and Clear inside Get_VocType_List and TGet_TypeList in Audio_Visual_Rules).
+
+### Which way each function needs to move
+- Audio_Visual_Rules: Get_VocType at all 102 sites is 2..8 units short; the tree's two-level Read_Sound (with Sound_From_Name) at all 102 overshoots (87.2%: DVC ctor expands where the exe calls it). Single-level rules helpers are all short: R2 (B0's shape, free, int) 78.1%, ternary-in-if 75.9%, `== 0` 74.2%, `if (index != -1) return` 69.2%, techtype's body 69.9%. Extra extern calls before the sounds change nothing; only inline sites move the decisions, so the gap is an inline-site count, not own size.
+- TechnoTypeClass::Read_INI: two-level Read_Sound is far over (82.1%: 33 conversions called). The single-level helper matches only with the `sound_section` copy (REMATCH): with `IniName` at its six sites it is 83.2%, (a), 14 conversions called and the DVC ctor expanded.
+- RulesClass::General (heap-sensitive, calls no sound reader) flips with the body's form, not its cost: B1..B5, B8, T4, T10 and every R* lose it; B0, B6, B7, B9, T1..T3, T5..T7 keep it. Every single-level rules Read_Sound (Sound_From_Name gone) loses it too.
+- Explicit same-type casts (`(VocType)DigSound`), TibSun's `ConditionGreen = 1;` and a function-local `static char const * AUDIOVISUAL` (TibSun's place) change nothing.
+
+### Kept
+Nothing in `src/` or `include/`: no single body matches both callers. The evidence points to two mechanisms in the original's AudioVisual reader (two-level for RA2's int fields, Get_VocType for TS's VocType fields, exactly the tree's split), but no natural two-level source is known. REMATCH gains the techtype `sound_section` row. Gate on the unchanged sources: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
+
+### Open
+- A natural two-level form for the RA2-era sound reads: one inline level that every int-field read adds and no TS-era read does.
+- Retyping RA2's int sound fields as VocType (TibSun's type, no casts) brings Read_INI to within 1..2 conversions (T3, T10) but costs Audio_Visual_Rules; worth retrying with any new rules form.
+- 0x007514D0 is TibSun's VocClass::From_Name; the YRpp name FindIndex could be retired for it (returns VocType, removes the casts).
