@@ -239,3 +239,56 @@ No `__forceinline`, pragma or index-search helper is in either file; the twin in
 
 ### Kept
 Source: map.cpp `Update_Pathfinding_1()` to `Zone_Reset()` (and scenario.cpp), the two `zone_cell` Update_Bridge_Zones sites written out, Reveal_Radius written into RevealArea3, Cell_In_Range replaced by AddContentAt's test; mapgen.cpp Sample_Truncated_Normal given the single loop and its `_Inline` copy removed. Headers unchanged. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings, no lost MATCH.
+## The missing inline level: _Direction wrappers and Nearing_Target (3 December 2026)
+
+### Exe facts
+- 0x004265B0 DirType::Direction is called from the same sites in all three games: YR (Flaming_Guy_AI, Nearing_Target x2, both Tunnel_AI x2, Desired_Load_Dir), RA2 1.006 0x00423EF0 (the same functions; Nearing_Target once) and TS 2.03 0x004D9EB0 (Desired_Load_Dir twin 0x006568E0, infantry Tunnel_AI twin 0x004D4830 at its first site; its second site expands the member and calls TPoint2D<int>::operator== 0x00417570). The level is older than YR.
+- At a call site written directly in the caller the member always expands: Desired_Load_Dir with TibSun's `direction.Direction(Center_Coord(), passenger->Center_Coord())` keeps it inline with 40 trivial inline sites after it, and with spend probes until they stop expanding (7 x 32 units). Only a call nested one level down is cut, as the budget model in docs/AGENTS.md predicts (a nested expansion gets a share of the pool divided by the sites left).
+- The level returns the DirType by value: after each call the exe copies `*result` into the variable's slot (`mov ecx, [eax]; mov [esp+0x3c], ecx`, 0x0051B3DF).
+- TPoint2D<T>::operator== has no body in point.h here; foot, unit, aircraft, hover, house and anim define it, so in every other module the member's compare is a call wherever the member expands. TibSun's point.h, and the RA2 1.001 decomp's, define it in the class.
+
+### Candidates for the level
+Sites: anim Flaming_Guy_AI, fly Nearing_Target (2), infantry and unit Tunnel_AI (2 each), Desired_Load_Dir, hover Process and Motion_AI (`Facing_To`, where the exe expands the member and calls its operator==), with the sites that expand it (Start_Driver, Scatter, Approach_Target, Do_MISSION_ATTACK) and ObjectClass::Direction's callers (walk Movement_AI, UpdateBunker, Rocket Process).
+
+| Candidate | Result | Class |
+|---|---|---|
+| D1 member body `*this = ::Direction(coord1, coord2);` (face.h declares the free Direction ahead of the class) | 8 lost (Flaming_Guy_AI, Nearing_Target, hover x2, Start_Driver, Approach_Target, Desired_Load_Dir, unit Scatter) | (a): the free Direction stays a call, and the member expands where the exe calls it |
+| K1 constructor `DirType(Coord const &, Coord const &) { Direction(coord1, coord2); }`, sites `DirType d(Center_Coord(), to)` | every Direction decision right; 6 lost: Flaming_Guy_AI, both Tunnel_AI, Desired_Load_Dir (the result copy is missing), Nearing_Target (operator>= inlined), Motion_AI (a compare kept) | (a) |
+| W free `Direction(Coord, Coord)` as `return(DirType().Direction(coord1, coord2));`, every site through it | 24 lost over the 31 modules calling Direction, 22 (a): operator== called where the exe has no compare (walk, building x7, laser x2, mech, GetTargetDirection, techno Fire_At, voxel _Direction256, ...) | (a) |
+| C2 ObjectClass::Direction(Coord) const as `return(DirType().Direction(Center_Coord(), coord));` in walk, building, rocket, each with operator== defined | walk Movement_AI and UpdateBunker match, Rocket Process (b) | without operator== in the file all three lose (a): operator== called |
+| P = C2 in object.h, operator== in point.h's class (TibSun), every wrapper replaced by `Direction(coord)` / `LinkedTo->Direction(coord)`, Start_Driver `Direction(headto) + ((DIR_S << 8) - 1)` | every site's decision matches the exe; anim, fly, hover x2, unit Tunnel_AI, Start_Driver, walk, building match. Lost: infantry Tunnel_AI 86.3%, Desired_Load_Dir 98.1%, Rocket Process | (b) in kind: all three are the operand order of Adjacent_Cell's add (table first in the exe), a temporary-id tie; Tunnel_AI flips back with exactly 2 dead named locals, Desired_Load_Dir with 5 or more |
+| A (part of P) operator== in point.h's class alone | 6 mapgen functions (Connect_Regions_With_Bridge, Generate_Vegetation, Generate_Arctic_Vegetation, Generate_Urban_Areas, Generate_Rural_Areas, Generate_Neutral_Buildings) bind their compare to Cell::operator== instead of 0x0050E470; Start_Driver (a) until it takes the member | WRONG TARGETS |
+
+P is the best-supported form: the RA2 1.001 decomp matched Nearing_Target, hover Process and Start_Driver with the same object.h member, and in YR it gives every call/expand decision. It is not landable yet: it needs operator== in point.h (the mapgen bindings above), object.h's member body (the earlier ObjectClass::Direction move flipped nine heap-sensitive functions, (b)), and the two Adjacent_Cell ties.
+
+### Per-site decisions
+| Site | Function | Decision |
+|---|---|---|
+| anim `_Direction` | Flaming_Guy_AI 0x00425670 | keep; P matches |
+| fly `_Direction` x2 | Nearing_Target 0x004CEFB0 | keep; P matches |
+| infantry `_Direction` x2 | Tunnel_AI 0x0051B350 | keep; P loses the Adjacent_Cell tie (2 named locals) |
+| unit `_Direction` x2 | Tunnel_AI 0x007359F0 | keep; P matches |
+| unit `_Direction(DirType &, ...)` | Desired_Load_Dir 0x00740B60 | keep; P loses the Adjacent_Cell tie (5+ named locals) |
+| hover `Facing_To` x2 | Process 0x00514310, Motion_AI 0x00515ED0 | keep; P matches |
+| infantry `Coord_Direction` | Scatter 0x0051D0D0 | keep: the free-body family, not this level (see Distance and direction) |
+
+### Nearing_Target's Facing_Dir
+The extra site is not a nesting level: inlinebudget on TibSun's `land = DirType(FacingType(x))` flips DirType::operator>= 0x004D03D0 back to a call with 1 more inline site anywhere after it, or 0..8 units less pool. `land = Facing_Dir(FacingType(x))` (TibSun's implicit Dir256 conversion, as in `PrimaryFacing.Set(Facing_Dir(...))`) matches too, but only because Facing_Dir is that site.
+
+The operator's own body can give it instead: a body with statements is cut where the one-expression body never is (the RA2 1.001 decomp found the same for its Nearing_Target). With either body below, TibSun's `land = DirType(FacingType(flyctrl->Landing_Direction()))` matches under the wrappers and under P.
+
+| operator>= body | 0x004D03D0 itself | Full gate |
+|---|---|---|
+| `{if (abs(As_Int()) >= abs(rvalue.As_Int())) {return(true);} return(false);}` (Is_Complete_Turn's style) | 87.5%: `setge al` where the exe has `xor ecx, ecx; setge cl; mov al, cl` | exit 1: "19341 of 19347 functions match (3759410 of 3813223 bytes), 6 reconstructed"; lost 0x004D03D0 and the heap-sensitive set DefaultHandler 0x00610CA0, Print_CRCs 0x0064DEA0, RulesClass::General 0x0066D530, WinMain 0x006BB9A0, OnChannelJoin 0x007A5890 |
+| `bool result = ...; return(result);`, or the inverted `if` | 87.5%, as above | not run |
+| `{int a = abs(As_Int()); int b = abs(rvalue.As_Int()); return a >= b;}` | MATCH | not run; check.py on the heap-sensitive set: WinMain matches again, the other four still lose |
+
+So the two-local body is the best-supported form of operator>=: it alone gives the out-of-line copy's exact bytes, and it gives Nearing_Target TibSun's `land` spelling. It is not landable until the heap-sensitive set is rematched by declaration weight (docs/AGENTS.md, "Declarations"). Until then fly keeps `DirType(Facing_Dir(FacingType(x)))`.
+
+### Kept
+Nothing in `src/` or `include/`: every candidate above loses matched functions, and the tree is restored byte for byte (all eleven touched sources and four headers compared with `cmp`). Gate on the restored tree: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
+
+### Open
+- Land P: operator== into point.h's class needs the six mapgen compares rebound to 0x0050E470 first, and the object.h member the heap-sensitive set; then the Adjacent_Cell operand-order ties in infantry Tunnel_AI and Desired_Load_Dir.
+- Land the two-local operator>= with the same declaration-weight rematch; then fly drops Facing_Dir.
+- TS 2.03 Tunnel_AI calls the member at its first site only. If OpenTS's ObjectClass::Direction(Coord) carries this body, that split should follow from the TS budget.
