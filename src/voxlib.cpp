@@ -1394,7 +1394,7 @@ void Precalculate_Normal_Lookup(Vector3 const & light, int normal_type)
 inline Vector3 Halfway_Vector(Vector3 const & light, Vector3 const & viewer)
 {
 	Vector3 sum = viewer + light;
-	float len = (float)fastmath::sqrt(sum.X*sum.X + sum.Y*sum.Y + sum.Z*sum.Z);
+	float len = sum.Length();
 	if (len != 0.0) {
 		return(sum / len);
 	}
@@ -1408,7 +1408,7 @@ void Precalculate_Normal_Lookup(Vector3 const & light, Vector3 const & viewer, f
 
 	Vector3 halfway = Halfway_Vector(light, viewer);
 
-	for (int i = 0; i < VoxelNormalTableEntryCount[normal_type]; i++) {
+	for (int i = 0, count = VoxelNormalTableEntryCount[normal_type]; i < count; i++) {
 		Vector3 const & normal = normal_table[i];
 		float diffuse = normal * light;
 		float halfway_dot = normal * halfway;
