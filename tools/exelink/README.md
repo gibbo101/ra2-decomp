@@ -172,3 +172,22 @@ VC6 SP3 ignores `/Gy-`, so appending that switch to `/O2` does not perform this 
 
 With both changes, every measured start is in retail order. The remaining 32 bytes are
 between 0x004A1730 and 0x004A1750 in Crate. This measures code layout in this range only.
+
+The same probe finds all 25 starts from Dial8 through DIB. With stock Dial8, Dialog and DIB
+objects alone, 20 of the 24 adjacent distances match. Grouping ordinary functions in Dial8
+and DIB brings that to 23. The remaining 48 bytes appear between
+`Dial8Class::Set_Direction` (0x004A5960) and its class's scalar deleting destructor
+(0x004A59A0).
+
+```sh
+obj=build/obj/src
+uv run tools/exelink/order_probe.py 0x004A5390 0x004A6A59 \
+  "$obj/cheklist.obj" "$obj/control.obj" "$obj/dial8.obj" "$obj/dialog.obj" "$obj/dib.obj" \
+  --group-text src/dial8.cpp --group-text src/dib.cpp
+```
+
+With the earlier retail owners first, all 24 distances match. The link map places
+`GadgetClass::Flag_List_To_Redraw` and `Is_To_Redraw` in Cheklist, and `Peer_To_Peer` in
+Control, in agreement with the manifest at 0x00488690, 0x004886A0 and 0x0048E650.
+Each takes 16 bytes of aligned space in the Dial8-only ordering. Adding Cheklist alone
+removes 32 bytes of the gap. Adding Control as well removes the final 16.
