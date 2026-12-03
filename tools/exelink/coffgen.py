@@ -33,23 +33,24 @@ class ObjectWriter:
     then writes one object."""
 
     def __init__(self):
-        self.sections = []   # (name, characteristics, data, [external names], comdat)
+        self.sections = []   # (section name, flags, data, external names, COMDAT, relocations)
         self.commons = []    # (name, size)
         self.anchor = []     # names the anchor table points at
         self.aliases = []    # (name, target) weak externals
         self.absolutes = []  # (name, va) absolute symbols (pinned retail addresses)
 
-    def add_code_comdat(self, names, size, align=16, fill=0xCC, section=".text"):
+    def add_code_comdat(self, names, size, align=16, fill=0xCC, section=".text", relocs=()):
         """One .text COMDAT of `size` fill bytes (`fill`: a byte value, or a bytes object of
         exactly `size` bytes for retail-content stubs); names[0] is the COMDAT key,
-        the rest are extra external labels at offset 0 of the same section."""
+        the rest are extra external labels at offset 0 of the same section. relocs are
+        (section offset, target symbol, COFF type), e.g. a library thunk's IAT relocation."""
         if not names or size <= 0:
             raise ValueError("a code stub needs at least one name and a positive size")
         flags = SCN_CNT_CODE | SCN_LNK_COMDAT | SCN_MEM_EXECUTE | SCN_MEM_READ | ALIGN[align]
         content = bytes(fill) if isinstance(fill, (bytes, bytearray)) else bytes([fill]) * size
         if len(content) != size:
             raise ValueError("code stub fill must be exactly `size` bytes")
-        self.sections.append((section, flags, content, list(names), True))
+        self.sections.append((section, flags, content, list(names), True, tuple(relocs)))
 
     def add_common(self, name, size):
         self.commons.append((name, max(1, size)))
@@ -81,19 +82,20 @@ class ObjectWriter:
                 strtab.extend(raw + b"\0")
             return struct.pack("<II", 0, strings[raw])
 
-        sections = list(self.sections)
+        sections = [s + ((),) if len(s) == 5 else s for s in self.sections]
         if self.anchor:
             sections.append((".data$zz", SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | SCN_MEM_WRITE | ALIGN[4],
-                             bytes(4 * len(self.anchor)), [], False))
+                             bytes(4 * len(self.anchor)), [], False,
+                             [(4 * i, name, REL_DIR32) for i, name in enumerate(self.anchor)]))
         nsec = len(sections)
         if nsec > 0x7FFF:
             raise ValueError("too many sections for one COFF object")
         symbols = bytearray()
         index = {}
         count = 0
-        for i, (name, flags, data, externals, comdat) in enumerate(sections, 1):
+        for i, (name, flags, data, externals, comdat, relocs) in enumerate(sections, 1):
             symbols += name_field(name) + struct.pack("<IhHBB", 0, i, 0, CLASS_STATIC, 1)
-            symbols += struct.pack("<IHHIHB3x", len(data), len(self.anchor) if name == ".data$zz" else 0,
+            symbols += struct.pack("<IHHIHB3x", len(data), min(len(relocs), 0xffff),
                                    0, 0, 0, COMDAT_ANY if comdat else 0)
             count += 2
             for ext in externals:
@@ -121,14 +123,13 @@ class ObjectWriter:
             symbols += name_field(name) + struct.pack("<IhHBB", 0, 0, DT_FUNCTION, CLASS_WEAK_EXTERNAL, 1)
             symbols += struct.pack("<II10x", tag, WEAK_EXTERN_SEARCH_ALIAS)
             count += 2
-        relocs = bytearray()
-        for k, name in enumerate(self.anchor):
-            relocs += struct.pack("<IIH", 4 * k, undefined(name), REL_DIR32)
+        reloc_tables = [b"".join(struct.pack("<IIH", off, undefined(target), kind)
+                                 for off, target, kind in records) for *_, records in sections]
         struct.pack_into("<I", strtab, 0, len(strtab))
         offset = 20 + 40 * nsec
         headers, body = bytearray(), bytearray()
-        for name, flags, data, _, _ in sections:
-            nrel = len(self.anchor) if name == ".data$zz" else 0
+        for (name, flags, data, _, _, records), relocs in zip(sections, reloc_tables):
+            nrel = len(records)
             if nrel > 0xFFFF:
                 flags |= SCN_LNK_NRELOC_OVFL
             rel_ptr = offset + len(data) if nrel else 0

@@ -58,9 +58,8 @@ def parse_map(text):
     return publics, sections
 
 
-def landmarks(text, publics):
+def landmarks(text, publics, plan=None):
     out = {}
-    m = ENTRY.search(text)
     entry = publics.get("_WinMainCRTStartup")
     thunks = []
     for line in text.splitlines():
@@ -69,12 +68,25 @@ def landmarks(text, publics):
             thunks.append((int(t.group(2), 16), t.group(3).upper()))
     first = min((a for a, _ in thunks), default=None)
     kernel = min((a for a, d in thunks if d == "KERNEL32"), default=None)
-    for label, linked in (("entry point (WinMainCRTStartup)", entry), ("first import thunk block", first),
-                          ("second import thunk block (KERNEL32)", kernel)):
-        retail = LANDMARKS[label]
+    retail_first = LANDMARKS["first import thunk block"]
+    retail_second = LANDMARKS["second import thunk block (KERNEL32)"]
+    count = len(thunks)
+    # Repacked archive COMDATs appear under the containing .obj in LINK's map.
+    # Use the archive inventory to distinguish these publics from retail-filled stubs.
+    archive_names = ((plan or {}).get("tail") or {}).get("import_thunk_members", {})
+    if archive_names:
+        by_va = {va: name for name, va in plan["thunk_names"]}
+        retail_first = min(by_va)
+        first = publics.get(by_va[retail_first]) if by_va[retail_first] in archive_names else None
+        second_name = by_va.get(retail_second)
+        kernel = publics.get(second_name) if second_name in archive_names else None
+        count = sum(n in publics for n in archive_names)
+    for label, retail, linked in (("entry point (WinMainCRTStartup)", LANDMARKS["entry point (WinMainCRTStartup)"], entry),
+                                  ("first import thunk block", retail_first, first),
+                                  ("second import thunk block (KERNEL32)", retail_second, kernel)):
         out[label] = {"retail": f"0x{retail:X}", "linked": None if linked is None else f"0x{linked:X}",
                       "delta": None if linked is None else linked - retail}
-    out["import thunks linked"] = len(thunks)
+    out["import thunks linked"] = count
     return out
 
 
@@ -124,7 +136,7 @@ def check(map_path, plan_path):
         "largest_drift_events": sorted(events, key=lambda e: -abs(e["change"]))[:40],
         "events": events,
         "matched_delta_histogram_top": [[f"{d:+#x}", n] for d, n in deltas.most_common(15)],
-        "landmarks": landmarks(text, publics),
+        "landmarks": landmarks(text, publics, plan),
     }
 
 

@@ -48,6 +48,7 @@ import compare_image  # noqa: E402
 import datasource  # noqa: E402
 import hybrid as hybrid_module  # noqa: E402
 import implib  # noqa: E402
+import import_thunks  # noqa: E402
 import link_diag  # noqa: E402
 import mapcheck  # noqa: E402
 import pindata  # noqa: E402
@@ -138,6 +139,7 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
         (out / "hybrid_data.obj").write_bytes(data_obj)
     bink = out / "binkw32.lib"
     implib.build_from_def(paths.BINKDEF, bink)
+    import_archives = import_thunks.long_libraries(paths.LIBDIR, bink, out / "import_libs") if source_data else None
     library_names = library_symbols([bink])
     extra, rounds = set(), []
     pin_plan = None
@@ -148,7 +150,8 @@ def run(objdir, out, hybrid=False, source_data=False, search=()):
     for _ in range(MAX_ROUNDS + 4):
         result = stubgen.plan(objdir, library_names, out / "stubs", extra, pin_data=pin_data, pin_plan=pin_plan,
                               order_tail=order_tail, libdir=paths.LIBDIR, retail=retail,
-                              source_data=source_data, data_reject=reject, data_search=search)
+                              source_data=source_data, data_reject=reject, data_search=search,
+                              import_archives=import_archives)
         objects = result["objects"]
         if source_data:
             data_obj, _ = hybrid_module.data_object(retail, result["_data_pieces"])
