@@ -144,8 +144,10 @@ class DriveLocomotionClass : public LocomotionClass, public IPiggyback
 		void Lay_Track(void);
 		Point2D Smooth_Turn(Point2D const & adj, Dir256 & dir);
 
-		static TurnTrackType const TrackControl[67];
-		static RawTrackType const RawTracks[13];
+		static TurnTrackType const TrackControl[72];
+		static RawTrackType const RawTracks[15];
+		static TrackType const BunkerEntryTrack[];
+		static TrackType const BunkerExitTrack[17];
 		static TrackType const Track13[];
 		static TrackType const Track12[];
 		static TrackType const Track11[];

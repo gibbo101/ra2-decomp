@@ -1692,7 +1692,7 @@ address,name,result,size,source,symbol
 0x00456640,BuildingClass::Plot_On_Radar,MATCH,102,src/building.cpp,?Plot_On_Radar@BuildingClass@@UBEXXZ
 0x004566B0,BuildingClass::GetRadialIndicatorRange,MATCH,159,src/building.cpp,?GetRadialIndicatorRange@BuildingClass@@QBEHXZ
 0x00456750,BuildingClass::Draw_Radial_Indicator,MATCH,538,src/building.cpp,?Draw_Radial_Indicator@BuildingClass@@UAEXK@Z
-0x00456970,_$E300,MATCH,1,src/building.cpp,_$E300
+0x00456970,_$E302,MATCH,1,src/building.cpp,_$E302
 0x00456980,DrawRadialIndicator,MATCH,1148,src/building.cpp,?DrawRadialIndicator@@YIXVCoord@@VRGBClass@@M_N222@Z
 0x00456E00,BuildingClass::Clicked_As_Target,MATCH,384,src/building.cpp,?Clicked_As_Target@BuildingClass@@UAEXH@Z
 0x00456F80,BuildingClass::Apparent_Brightness,MATCH,40,src/building.cpp,?Apparent_Brightness@BuildingClass@@UBEHH@Z
@@ -13510,8 +13510,8 @@ address,name,result,size,source,symbol
 0x006BB210,_$E32,MATCH,15,src/startup.cpp,_$E32
 0x006BB220,_$E35,MATCH,18,src/startup.cpp,_$E35
 0x006BB240,_$E38,MATCH,26,src/startup.cpp,_$E38
-0x006BB260,_$E329,MATCH,61,src/startup.cpp,_$E329
-0x006BB2A0,_$E327,MATCH,59,src/startup.cpp,_$E327
+0x006BB260,_$E331,MATCH,61,src/startup.cpp,_$E331
+0x006BB2A0,_$E329,MATCH,59,src/startup.cpp,_$E329
 0x006BB2E0,SetRegKeyValue,MATCH,164,src/startup.cpp,?SetRegKeyValue@@YI_NQBD00@Z
 0x006BB390,RegisterServer,MATCH,961,src/startup.cpp,?RegisterServer@@YIJXZ
 0x006BB760,UnregisterServer,MATCH,378,src/startup.cpp,?UnregisterServer@@YIJXZ

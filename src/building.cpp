@@ -8394,7 +8394,7 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 }
 
 // SYNTHETIC: GAMEMD 0x00456970 SYMBOL
-// _$E300
+// _$E302
 
 namespace Unsorted { extern int CurrentFrame; }
 
