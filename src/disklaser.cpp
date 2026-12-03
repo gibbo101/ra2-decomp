@@ -304,7 +304,6 @@ RTTIType DiskLaserClass::Fetch_RTTI(void) const
 
 // TEMPLATE: GAMEMD 0x004A7D20
 // ?Clear@?$DynamicVectorClass@PAVDiskLaserClass@@@@UAEXXZ
-template class DynamicVectorClass<DiskLaserClass *>;
 
 // TEMPLATE: GAMEMD 0x004A7D50
 // ?ID@?$DynamicVectorClass@PAVDiskLaserClass@@@@UAEHPBQAVDiskLaserClass@@@Z
@@ -323,7 +322,6 @@ template class DynamicVectorClass<DiskLaserClass *>;
 
 // TEMPLATE: GAMEMD 0x004A7EA0
 // ?ID@?$VectorClass@PAVDiskLaserClass@@@@UAEHABQAVDiskLaserClass@@@Z
-template class VectorClass<DiskLaserClass *>;
 
 // TEMPLATE: GAMEMD 0x004A7EE0
 // ?ID@?$VectorClass@PAVDiskLaserClass@@@@UAEHPBQAVDiskLaserClass@@@Z
