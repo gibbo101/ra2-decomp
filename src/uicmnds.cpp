@@ -432,16 +432,6 @@ void __fastcall Group_Select_Members(int group)
 	Unsorted::MoveFeedback = true;
 }
 
-static inline bool Is_Base_Unit(UnitTypeClass const * type)
-{
-	for (int k = 0; k < Rule->BaseUnit.Count(); k++) {
-		if (Rule->BaseUnit[k] == type) {
-			return true;
-		}
-	}
-	return false;
-}
-
 // FUNCTION: GAMEMD 0x007315A0
 void FUN_007315A0(void)
 {
@@ -470,7 +460,7 @@ void FUN_007315A0(void)
 		for (int j = Units.Count() - 1; j >= 0; j--) {
 			UnitClass * unit = Units[j];
 			if (unit && !unit->IsInLimbo && unit->House->Is_Player_Control()) {
-				if (Is_Base_Unit(unit->Class)) {
+				if (Rule->BaseUnit.Is_In_List(unit->Class)) {
 					yard = unit->Center_Coord();
 					break;
 				}

@@ -211,19 +211,6 @@ int SuperWeaponTypeClass::Fetch_Heap_ID(void) const
 	return(HeapID);
 }
 
-static inline int Get_Sound(CCINIClass const & ini, char const * section, char const * entry, int defvalue)
-{
-	char buffer[128];
-	if (ini.Get_String(section, entry, "", buffer, sizeof(buffer)) == 0) {
-		return(defvalue);
-	}
-	int index = VocClass::FindIndex(buffer);
-	if (index == -1) {
-		return(defvalue);
-	}
-	return(index);
-}
-
 // FUNCTION: GAMEMD 0x006CEA20
 bool SuperWeaponTypeClass::Read_INI(CCINIClass & ini)
 {
@@ -239,8 +226,8 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass & ini)
 		PostClick = ini.Get_Bool(IniName, "PostClick", PostClick);
 		ShowTimer = ini.Get_Bool(IniName, "ShowTimer", ShowTimer);
 
-		SpecialSound = Get_Sound(ini, IniName, "SpecialSound", SpecialSound);
-		StartSound = Get_Sound(ini, IniName, "StartSound", StartSound);
+		SpecialSound = ini.Get_VocType(IniName, "SpecialSound", (VocType)SpecialSound);
+		StartSound = ini.Get_VocType(IniName, "StartSound", (VocType)StartSound);
 
 		Range = ini.Get_Float(IniName, "Range", Range);
 		LineMultiplier = ini.Get_Int(IniName, "LineMultiplier", LineMultiplier);

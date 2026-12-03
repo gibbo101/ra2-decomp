@@ -141,14 +141,8 @@ void AircraftClass::Init(void)
 {
 	BASECLASS::Init();
 	if (Class != NULL) {
-		if (House != NULL) {
-			TypeList<AircraftTypeClass const *> & list = House->Class->VeteranAircraft;
-			for (int index = 0; index < list.Count(); index++) {
-				if (list[index] == Class) {
-					Veterancy.Set_Veteran(true);
-					break;
-				}
-			}
+		if (House != NULL && House->Class->VeteranAircraft.Is_In_List(Class)) {
+			Veterancy.Set_Veteran(true);
 		}
 		PrimaryFacing.Set_ROT(Class->ROT);
 		SecondaryFacing.Set_ROT(Class->ROT);

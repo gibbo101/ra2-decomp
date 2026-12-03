@@ -479,17 +479,6 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	unknown->Release();
 }
 
-inline UnitTypeClass const * First_Ownable(HouseClass const * house, TypeList<UnitTypeClass const *> const & list)
-{
-	int owners = 1 << HouseTypeClass::From_Name(house->Class->ParentCountry);
-	for (int i = 0; i < list.Count(); i++) {
-		if (owners & list[i]->Ownable) {
-			return(list[i]);
-		}
-	}
-	return(NULL);
-}
-
 // FUNCTION: GAMEMD 0x004F6540
 bool HouseClass::Can_Make_Money(void)
 {
@@ -498,7 +487,7 @@ bool HouseClass::Can_Make_Money(void)
 	bool haswf = CountWarfactories > 0;
 	bool hascy = ConYards.Count() > 0;
 
-	if (AUQuantity.Value(First_Ownable(this, Rule->BaseUnit)->HeapID)) {
+	if (AUQuantity.Value(Get_First_Ownable(Rule->BaseUnit)->HeapID)) {
 		hascy = true;
 	}
 
@@ -510,11 +499,11 @@ bool HouseClass::Can_Make_Money(void)
 
 	bool canbuildref = FirstBuildableFromArray(Rule->BuildRefinery) != NULL;
 
-	bool hasharvtype = First_Ownable(this, Rule->HarvesterUnit) != NULL;
+	bool hasharvtype = Get_First_Ownable(Rule->HarvesterUnit) != NULL;
 
 	int harvcost;
 	if (hasharvtype) {
-		harvcost = First_Ownable(this, Rule->HarvesterUnit)->Cost_Of(this);
+		harvcost = Get_First_Ownable(Rule->HarvesterUnit)->Cost_Of(this);
 	} else {
 		harvcost = 0x7FFFFFFF;
 	}
@@ -896,14 +885,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 		if (!Unsorted::SWAllowed && ttype->Fetch_RTTI() == RTTI_BUILDINGTYPE) {
 			BuildingTypeClass const * btype = (BuildingTypeClass const *)ttype;
 			if (btype->SuperWeapon != -1) {
-				bool listed = false;
-				for (int b = 0; b < Rule->BuildTech.Count(); b++) {
-					if (Rule->BuildTech[b] == btype) {
-						listed = true;
-						break;
-					}
-				}
-				if (!listed && SuperWeapon[btype->SuperWeapon]->Class->DisableableFromShell) return(0);
+				if (!Rule->BuildTech.Is_In_List(btype) && SuperWeapon[btype->SuperWeapon]->Class->DisableableFromShell) return(0);
 			}
 		}
 
@@ -1332,7 +1314,7 @@ void HouseClass::AI()
 			}
 		} else if (mode == 2) {
 			AI_Unit();
-			if (!First_Ownable(this, Rule->HarvesterUnit) || BuildUnit != First_Ownable(this, Rule->HarvesterUnit)->HeapID) {
+			if (!Get_First_Ownable(Rule->HarvesterUnit) || BuildUnit != Get_First_Ownable(Rule->HarvesterUnit)->HeapID) {
 				AI_Infantry();
 				AI_Aircraft();
 			}
@@ -3109,7 +3091,7 @@ UrgencyType HouseClass::Check_Raise_Money(void)
 
 	if (!Can_Make_Money()) {
 		bool hasdest = CountResourceDestinations > 0;
-		UnitTypeClass const * harv = First_Ownable(this, Rule->HarvesterUnit);
+		UnitTypeClass const * harv = Get_First_Ownable(Rule->HarvesterUnit);
 
 		if (hasdest) {
 			for (i = 0; i < Buildings.Count(); i++) {
@@ -3207,11 +3189,11 @@ bool HouseClass::AI_Raise_Money(UrgencyType urgency)
 	bool can_build_harvester = CountResourceDestinations > 0 && CountWarfactories > 0;
 	bool can_build_refinery = true;
 	if (FirstBuildableFromArray(Rule->BuildRefinery) == NULL) can_build_refinery = false;
-	bool has_harvester = First_Ownable(this, Rule->HarvesterUnit) != NULL;
+	bool has_harvester = Get_First_Ownable(Rule->HarvesterUnit) != NULL;
 	bool build_harvester = false;
 	bool build_weapons = false;
 	if (has_harvester && (can_build_harvester || (!can_build_refinery && CountWarfactories > 0))) {
-		needed = First_Ownable(this, Rule->HarvesterUnit)->Cost_Of(this);
+		needed = Get_First_Ownable(Rule->HarvesterUnit)->Cost_Of(this);
 		build_harvester = true;
 	} else if (!can_build_refinery) {
 		if (CountWarfactories != 0) return false;
@@ -3254,7 +3236,7 @@ bool HouseClass::AI_Raise_Money(UrgencyType urgency)
 			BuildAircraft = AIRCRAFT_NONE;
 			BuildStructure = STRUCT_NONE;
 			if (build_harvester) {
-				BuildUnit = First_Ownable(this, Rule->HarvesterUnit)->HeapID;
+				BuildUnit = Get_First_Ownable(Rule->HarvesterUnit)->HeapID;
 				ProductionMode = UNITS;
 			} else if (build_weapons) {
 				int next = Base.Next_Buildable_Index();
@@ -3387,7 +3369,7 @@ int HouseClass::AI_Unit(void)
 {
 	if (BuildUnit != UNIT_NONE) return(TICKS_PER_SECOND);
 
-	UnitTypeClass const * harvtype = First_Ownable(this, Rule->HarvesterUnit);
+	UnitTypeClass const * harvtype = Get_First_Ownable(Rule->HarvesterUnit);
 	if (harvtype != NULL) {
 		int gatherers = CountResourceGatherers;
 		int wanted = Rule->HarvestersPerRefinery[Difficulty] * CountResourceDestinations;
@@ -5643,10 +5625,8 @@ TechnoTypeClass const * HouseClass::FirstBuildableFromArray(DynamicVectorClass<B
 						if (Session.Options.SWAllowed || b->SuperWeapon == -1) {
 							return(b);
 						}
-						for (int j = 0; j < Rule->BuildTech.Count(); j++) {
-							if (Rule->BuildTech[j] == b) {
-								return(b);
-							}
+						if (Rule->BuildTech.Is_In_List(b)) {
+							return(b);
 						}
 						if (!SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
 							return(b);
@@ -5756,14 +5736,7 @@ void HouseClass::Make_Base_Nodes(void)
 			continue;
 		}
 		if (!Session.Options.SWAllowed && b->SuperWeapon != -1) {
-			bool allowed = false;
-			for (int k = 0; k < Rule->BuildTech.Count(); ++k) {
-				if (Rule->BuildTech[k] == b) {
-					allowed = true;
-					break;
-				}
-			}
-			if (!allowed && SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
+			if (!Rule->BuildTech.Is_In_List(b) && SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
 				continue;
 			}
 		}
@@ -7875,21 +7848,16 @@ void HouseClass::FUN_0050C210(void)
 {
 	for (int index = Buildings.Count() - 1; index >= 0; index--) {
 		BuildingClass * building = Buildings[index];
-		for (int i = 0; i < Rule->BuildConst.Count(); i++) {
-			if (Rule->BuildConst[i] == building->Class) {
-				if (!building->IsInLimbo) {
-					if (building == NULL) {
-						return;
-					}
-					Cell center = building->PositionCoord.As_Cell();
-					BaseSpawnCell = center;
-					Begin_Construction();
-					Base.Nodes[0].CellID = center;
-					Base.PlacementCenter = center;
-					return;
-				}
-				break;
+		if (Rule->BuildConst.Is_In_List(building->Class) && !building->IsInLimbo) {
+			if (building == NULL) {
+				return;
 			}
+			Cell center = building->PositionCoord.As_Cell();
+			BaseSpawnCell = center;
+			Begin_Construction();
+			Base.Nodes[0].CellID = center;
+			Base.PlacementCenter = center;
+			return;
 		}
 	}
 }

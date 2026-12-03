@@ -2309,16 +2309,6 @@ DynamicVectorClass<Cell> Build_Start_Waypoint_List(void)
 
 DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
 
-static inline bool Is_Base_Unit(UnitTypeClass const * type)
-{
-	for (int i = 0; i < Rule->BaseUnit.Count(); i++) {
-		if (Rule->BaseUnit[i] == type) {
-			return true;
-		}
-	}
-	return false;
-}
-
 // FUNCTION: GAMEMD 0x006886B0
 void Create_Units(bool official)
 {
@@ -2338,7 +2328,7 @@ void Create_Units(bool official)
 	for (int u = 0; u < UnitTypes.Count(); u++) {
 		UnitTypeClass * utype = UnitTypes[u];
 		if (utype->IsAllowedToStartInMultiplayer) {
-			if (!Is_Base_Unit(utype)) {
+			if (!Rule->BaseUnit.Is_In_List(utype)) {
 				total_cost += utype->Raw_Cost();
 				total_objs++;
 			}
@@ -2378,7 +2368,7 @@ void Create_Units(bool official)
 			UnitTypeClass * utype = UnitTypes[unit];
 			if (utype->IsAllowedToStartInMultiplayer) {
 				if (utype->Level <= hptr->Control.TechLevel && (utype->Ownable & mask)) {
-					if (!Is_Base_Unit(utype)) {
+					if (!Rule->BaseUnit.Is_In_List(utype)) {
 						units.Add(utype);
 					}
 				}

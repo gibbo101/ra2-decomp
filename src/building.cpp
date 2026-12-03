@@ -8521,17 +8521,6 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 
 extern bool DAT_00884B8E;
 
-static inline bool Is_Tech_Building(BuildingTypeClass const * type)
-{
-	int count = Rule->BuildTech.Count();
-	for (int i = 0; i < count; i++) {
-		if (Rule->BuildTech[i] == type) {
-			return(true);
-		}
-	}
-	return(false);
-}
-
 // FUNCTION: GAMEMD 0x004571E0
 void BuildingClass::Infiltrate(HouseClass * house)
 {
@@ -8558,7 +8547,7 @@ void BuildingClass::Infiltrate(HouseClass * house)
 				VoxClass::Play("EVA_BuildingInfiltrated", -1, -1);
 				VoxClass::Play("EVA_EnemyBasePoweredDown", -1, -1);
 			}
-		} else if (Is_Tech_Building(Class)) {
+		} else if (Rule->BuildTech.Is_In_List(Class)) {
 			if (Class->AIBasePlanningSide == 0) {
 				house->Side0TechInfiltrated = true;
 			} else if (Class->AIBasePlanningSide == 1) {

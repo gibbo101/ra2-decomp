@@ -144,14 +144,8 @@ void InfantryClass::Init(void)
 	}
 
 	if (Class != NULL) {
-		if (House != NULL) {
-			TypeList<InfantryTypeClass const *> & list = House->Class->VeteranInfantry;
-			for (int index = 0; index < list.Count(); index++) {
-				if (list[index] == Class) {
-					Veterancy.Set_Veteran(true);
-					break;
-				}
-			}
+		if (House != NULL && House->Class->VeteranInfantry.Is_In_List(Class)) {
+			Veterancy.Set_Veteran(true);
 		}
 
 		if (House != NULL && House->BarracksInfiltrated && Class->IsTrainable) {

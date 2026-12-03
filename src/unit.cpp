@@ -389,15 +389,10 @@ void UnitClass::AI(void)
 
 	FiringSyncDelay = MAX(-1, FiringSyncDelay - 1);
 
-	if (Class->DeploysInto != NULL) {
-		for (int i = 0; i < Rule->BuildConst.Count(); i++) {
-			if (Rule->BuildConst[i] == Class->DeploysInto) {
-				if (House->IsBaseBuilding && !House->Is_Human_Player() && Session.Type != GAME_NORMAL && House->ConYards.Count() == 0) {
-					if (CurrentMission != MISSION_HUNT && CurrentMission != MISSION_UNLOAD) {
-						QueueMission(MISSION_HUNT, false);
-					}
-				}
-				break;
+	if (Class->DeploysInto != NULL && Rule->BuildConst.Is_In_List(Class->DeploysInto)) {
+		if (House->IsBaseBuilding && !House->Is_Human_Player() && Session.Type != GAME_NORMAL && House->ConYards.Count() == 0) {
+			if (CurrentMission != MISSION_HUNT && CurrentMission != MISSION_UNLOAD) {
+				QueueMission(MISSION_HUNT, false);
 			}
 		}
 	}
@@ -1306,15 +1301,7 @@ bool UnitClass::Goto_Clear_Spot(void)
 
 	Mark(MARK_UP);
 
-	bool isconst = false;
-	for (int i = 0; i < Rule->BuildConst.Count(); i++) {
-		if (Rule->BuildConst[i] == Class->DeploysInto) {
-			isconst = true;
-			break;
-		}
-	}
-
-	if (!(isconst && Owner_HouseClass()->ShipYardConst_1F1)) {
+	if (!(Rule->BuildConst.Is_In_List(Class->DeploysInto) && Owner_HouseClass()->ShipYardConst_1F1)) {
 		if (NavCom == NULL && Class->DeploysInto->Legal_Placement(Adjacent_Cell(Center_Coord().As_Cell(), FACING_NW), NULL)) {
 			Mark(MARK_DOWN);
 			return(true);
@@ -5328,14 +5315,8 @@ inline void UnitClass::Init(void)
 {
 	TechnoClass::Init();
 	if (Class != NULL) {
-		if (House != NULL) {
-			TypeList<UnitTypeClass const *> & list = House->Class->VeteranUnits;
-			for (int i = 0; i < list.Count(); i++) {
-				if (list[i] == Class) {
-					Veterancy.Set_Veteran(true);
-					break;
-				}
-			}
+		if (House != NULL && House->Class->VeteranUnits.Is_In_List(Class)) {
+			Veterancy.Set_Veteran(true);
 		}
 		if (House != NULL && House->WarFactoryInfiltrated && !Class->Naval && Class->IsTrainable) {
 			Veterancy.Set_Veteran(true);
