@@ -8080,14 +8080,14 @@ address,name,result,size,source,symbol
 0x00578D80,MapClass::Is_Tile_Cliff,MATCH,219,src/map.cpp,?Is_Tile_Cliff@MapClass@@SI_NW4IsometricTileType@@H@Z
 0x00578E60,MapClass::Build_All_Cliffs,MATCH,428,src/map.cpp,?Build_All_Cliffs@MapClass@@QAE_NHH@Z
 0x00579010,MapClass::Expand_High_Ground,MATCH,771,src/map.cpp,?Expand_High_Ground@MapClass@@QAE_NPAVCellClass@@H@Z
-0x00579320,_$E245,MATCH,762,src/map.cpp,_$E245
+0x00579320,_$E243,MATCH,762,src/map.cpp,_$E243
 0x00579620,MapClass::Place_Cliff,MATCH,1352,src/map.cpp,?Place_Cliff@MapClass@@QAE_NPAVCellClass@@H@Z
 0x00579B70,MapClass::Get_High_Ground_Mask,MATCH,1353,src/map.cpp,?Get_High_Ground_Mask@MapClass@@QAEHPAVCellClass@@@Z
 0x0057A0C0,MapClass::Build_All_Shores,MATCH,595,src/map.cpp,?Build_All_Shores@MapClass@@QAE_NH_N@Z
 0x0057A320,MapClass::Prune_Water,MATCH,264,src/map.cpp,?Prune_Water@MapClass@@QAEXPAVCellClass@@H_N@Z
 0x0057A430,MapClass::Expand_Water,MATCH,1220,src/map.cpp,?Expand_Water@MapClass@@QAE_NPAVCellClass@@H_N@Z
 0x0057A900,MapClass::Straight_Shore_Length,MATCH,178,src/map.cpp,?Straight_Shore_Length@MapClass@@SIHPAVCellClass@@W4FacingType@@@Z
-0x0057A9C0,_$E249,MATCH,809,src/map.cpp,_$E249
+0x0057A9C0,_$E247,MATCH,809,src/map.cpp,_$E247
 0x0057ACF0,MapClass::Place_Shore,MATCH,1304,src/map.cpp,?Place_Shore@MapClass@@QAE_NPAVCellClass@@HH_N@Z
 0x0057B210,MapClass::Get_Water_Mask,MATCH,549,src/map.cpp,?Get_Water_Mask@MapClass@@QAEHPAVCellClass@@H@Z
 0x0057B440,MapClass::Pick_Random_Tile_Variant,MATCH,848,src/map.cpp,?Pick_Random_Tile_Variant@MapClass@@QAE_NW4IsometricTileType@@HHHAA_N_N@Z
@@ -8141,7 +8141,7 @@ address,name,result,size,source,symbol
 0x005856B0,MapClass::Rebuild_Shores_At,MATCH,628,src/map.cpp,?Rebuild_Shores_At@MapClass@@QAE_NABVCell@@@Z
 0x00585930,MapClass::Mark_Fill_Area,MATCH,969,src/map.cpp,?Mark_Fill_Area@MapClass@@QAEXABVCell@@_N@Z
 0x00585D00,MapClass::Rebuild_Cliffs_At,MATCH,477,src/map.cpp,?Rebuild_Cliffs_At@MapClass@@QAE_NABVCell@@@Z
-0x00585EE0,_$E254,MATCH,89,src/map.cpp,_$E254
+0x00585EE0,_$E252,MATCH,89,src/map.cpp,_$E252
 0x00585F40,MapClass::Region_Threat,MATCH,885,src/map.cpp,?Region_Threat@MapClass@@QAEHPAVHouseClass@@HHH@Z
 0x005862C0,MapClass::Is_Something_Nearby,MATCH,145,src/map.cpp,?Is_Something_Nearby@MapClass@@QAE_NABVCell@@H@Z
 0x00586360,MapClass::Is_Shrouded,MATCH,309,src/map.cpp,?Is_Shrouded@MapClass@@QAE_NABVCoord@@@Z

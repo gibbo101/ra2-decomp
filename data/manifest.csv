@@ -8436,14 +8436,14 @@ address,size,symbol,source,sha256
 0x00578D80,219,?Is_Tile_Cliff@MapClass@@SI_NW4IsometricTileType@@H@Z,src/map.cpp,ff0370da46f6578c3ecef8127735dd778ff9fb1f2ec2700c65f74ccfe3ffda65
 0x00578E60,428,?Build_All_Cliffs@MapClass@@QAE_NHH@Z,src/map.cpp,3bfd5b3aa26f42147ba9a79063b9205f00e695f1c69702730e5029fd3a70583f
 0x00579010,771,?Expand_High_Ground@MapClass@@QAE_NPAVCellClass@@H@Z,src/map.cpp,4df26a0b67444c538ca4eca08a9fb5834f6d2a84dc95524972bce1c51f71dc44
-0x00579320,762,_$E245,src/map.cpp,aeabaab3da86b8420e61043e3fa0e16be8f372b57f16ec781ed8c22ec32935fc
+0x00579320,762,_$E243,src/map.cpp,aeabaab3da86b8420e61043e3fa0e16be8f372b57f16ec781ed8c22ec32935fc
 0x00579620,1352,?Place_Cliff@MapClass@@QAE_NPAVCellClass@@H@Z,src/map.cpp,06bde44f63447e80189e9452fbf0f6b32794ad50e9b7c6b700123cecad1bf676
 0x00579B70,1353,?Get_High_Ground_Mask@MapClass@@QAEHPAVCellClass@@@Z,src/map.cpp,eb4c372dea7a7d45b6c7cc3b507f8b12d1e12793c95a946aa4b8fb394a12370c
 0x0057A0C0,595,?Build_All_Shores@MapClass@@QAE_NH_N@Z,src/map.cpp,1f704ff3b26508fa6917e8ef7aa7c6a00ebc347a6789c54fcef7171bae1c84ae
 0x0057A320,264,?Prune_Water@MapClass@@QAEXPAVCellClass@@H_N@Z,src/map.cpp,b52010a67be622bd10bbda415a91191dcf5ad687c8ceb31e4cccce72d8d9ab0f
 0x0057A430,1220,?Expand_Water@MapClass@@QAE_NPAVCellClass@@H_N@Z,src/map.cpp,a2ecd988707f204ea5ddb97cd0b047b3d638d4eb31bc28a08a38657543caa900
 0x0057A900,178,?Straight_Shore_Length@MapClass@@SIHPAVCellClass@@W4FacingType@@@Z,src/map.cpp,676275196495eb2583b792009b2eeb20887a291b7db3791df7c566ba5f027ae5
-0x0057A9C0,809,_$E249,src/map.cpp,445550ba38c676bb8e70afb83db1cc68c62dc1105a29d842e45a5abacbff72b0
+0x0057A9C0,809,_$E247,src/map.cpp,445550ba38c676bb8e70afb83db1cc68c62dc1105a29d842e45a5abacbff72b0
 0x0057ACF0,1304,?Place_Shore@MapClass@@QAE_NPAVCellClass@@HH_N@Z,src/map.cpp,0e35ef410cfa996ce9b3ba85749e8eb0f539592727e28fc61d3844cb9974152f
 0x0057B210,549,?Get_Water_Mask@MapClass@@QAEHPAVCellClass@@H@Z,src/map.cpp,20d804cabe274ffa7338e1726bd6a29fbced212095b02bfe9b130788db725bcb
 0x0057B440,848,?Pick_Random_Tile_Variant@MapClass@@QAE_NW4IsometricTileType@@HHHAA_N_N@Z,src/map.cpp,901bf8534f4df8ad175e147d69302f7ee0059b59f7e8587ece9373e429735165
@@ -8497,7 +8497,7 @@ address,size,symbol,source,sha256
 0x005856B0,628,?Rebuild_Shores_At@MapClass@@QAE_NABVCell@@@Z,src/map.cpp,4546884e57874a9fa3cd33da1d35183661eace12901cb2ad24b680d4ae142b05
 0x00585930,969,?Mark_Fill_Area@MapClass@@QAEXABVCell@@_N@Z,src/map.cpp,903b0d5d59aa1b8af926564b5fc69add2f8f89060737829182ca2196263b712c
 0x00585D00,477,?Rebuild_Cliffs_At@MapClass@@QAE_NABVCell@@@Z,src/map.cpp,acf7d4f20f5ceceb5fc9bfbc9fda5db507f0ca77ff8c5e9d30199e12c813aa58
-0x00585EE0,89,_$E254,src/map.cpp,9772e9c7f46b744710f8c1707142a556a4af11a574a4d36ebb7dd1609a57fc7b
+0x00585EE0,89,_$E252,src/map.cpp,9772e9c7f46b744710f8c1707142a556a4af11a574a4d36ebb7dd1609a57fc7b
 0x00585F40,885,?Region_Threat@MapClass@@QAEHPAVHouseClass@@HHH@Z,src/map.cpp,31bc8447c835c8bf5ecca49e4b3358e3497dbf351fff649b42fb97ddb633626d
 0x005862C0,145,?Is_Something_Nearby@MapClass@@QAE_NABVCell@@H@Z,src/map.cpp,4fb77cf58be380c9602ba81b8855f9500f61b448ac45f27d8f6377c07d8a9d7e
 0x00586360,309,?Is_Shrouded@MapClass@@QAE_NABVCoord@@@Z,src/map.cpp,d63093174075999e4457c40fe5c28121d3a33666a7edee5e0a42ad4e6f892001
@@ -11724,7 +11724,7 @@ address,size,symbol,source,sha256
 0x0063D910,67,?Planning_Draw_Thick_Line@@YIXVPoint2D@@0HH@Z,src/planmgr.cpp,da46e6bb7b53acf18f7d456db6d20489a164247e95aeda8594bc12de795b2f1b
 0x0063D960,86,?Planning_Draw_Dashed_Thick_Line@@YIXVPoint2D@@0HH@Z,src/planmgr.cpp,a3be8effe0691f362bdff7408d42550e7b0045b8df0602c4f8ff923631494a28
 0x0063D9C0,267,??_GPlanningNodeClass@@QAEPAXI@Z,src/planmgr.cpp,08f4ac2083e6e93657449672a43de423f005ca1d7be011607802ba3dfff988cb
-0x0063DAD0,75,?Planning_Pixel@@YIHABVRGBClass@@@Z,src/planmgr.cpp,a5397b85b3ae6191f0976f6cbe01be729279fe8daffe485f9f4844ce1469bd00
+0x0063DAD0,75,?Build_Hicolor_Pixel@DSurface@@SIHABVRGBClass@@@Z,src/planmgr.cpp,a5397b85b3ae6191f0976f6cbe01be729279fe8daffe485f9f4844ce1469bd00
 0x0063DB20,58,?Is_Point_Within@?$TRect@H@@QBE_NABV?$TPoint2D@H@@@Z,src/planmgr.cpp,b5791478dd25baf1b039d4b2b6a66c650808f3c393484db3f80b06c2c232ccc2
 0x0063DB60,42,?Clear@?$DynamicVectorClass@PAVPlanningMemberClass@@@@UAEXXZ,src/planmgr.cpp,66b7d0d68cb1f9ef9a68a1bd3039e022c71acd19ffb2b9bce7a837f319c0a2d5
 0x0063DB90,27,?ID@?$DynamicVectorClass@PAVPlanningMemberClass@@@@UAEHPBQAVPlanningMemberClass@@@Z,src/planmgr.cpp,eeb29d112613b0653ee85b4ff58bddb59157c8b4fc65a386db3052b948d71bbb
