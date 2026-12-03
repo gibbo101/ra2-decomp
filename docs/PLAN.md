@@ -657,7 +657,8 @@ Alongside them:
 - **Guide-keeper:** Opus 5.5, after each batch, folds new techniques into the shared
   matching guide, so later agents start from solved patterns.
 - **Merge gate:** a script, not an agent: re-run the checker on every claimed MATCH before
-  merge.
+  merge. Fetch each PR with a forced refspec (`git fetch origin +pull/N/head:refs/prs/N`):
+  without the `+`, a PR updated by force-push keeps its old local ref with no error.
 - **Haiku 4.5:** no role. Matching needs hard reasoning over assembly, and 200K context is
   tight beside a large function plus the guide.
 
