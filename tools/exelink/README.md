@@ -203,3 +203,9 @@ directory. The hybrid link places each compiled payload in the player's image
 by type, ID and language. Icons, cursors, directory records and alignment still
 come from that image. A missing, changed or unexpected template fails the
 build. The final linked resource section must also match in full.
+
+The source-data link also places whole VC6 archive data sections and sized
+common symbols from CRT and SDK members at verified addresses. It resolves
+file-local symbols within their member, checks relocation addends, and keeps
+ambiguous or overlapping ranges as fill. The placement report credits those
+bytes to the library. Uninitialized storage counts toward virtual size only.
