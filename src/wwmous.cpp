@@ -39,11 +39,11 @@ struct MouseThreadInfo {
 	}
 };
 
-extern MouseThreadInfo DAT_00B78138;
-extern WWMouseClass * _Mouse;
+MouseThreadInfo DAT_00B78138;
+WWMouseClass * _Mouse;
 extern HANDLE DAT_00B78168;
-extern int MouseThreadActive;
-extern HANDLE MouseThread;
+int MouseThreadActive;
+HANDLE MouseThread;
 extern DWORD DAT_00B78158;
 #include "_surface.h"
 extern int DAT_00886FB8;
