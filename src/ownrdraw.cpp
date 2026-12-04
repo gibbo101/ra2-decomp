@@ -10697,7 +10697,7 @@ void __fastcall FUN_00623880(
 }
 
 // FUNCTION: GAMEMD 0x00623CD0
-int __fastcall FUN_00623CD0(wchar_t const * text)
+bool __fastcall FUN_00623CD0(wchar_t const * text)
 {
 	int result = -1;
 	HWND dialog = UI::BeginDialog(0x10d, (DLGPROC)FUN_00623DA0, 0);
