@@ -328,11 +328,11 @@ void __fastcall Clean_DoList(ConnManClass *net);
 
 void __fastcall Queue_Record(void);
 static void __fastcall Queue_AI_Multiplayer(void);
-void __fastcall FUN_0064DAB0(void);
+void __fastcall Compute_Game_CRC(void);
 void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall Write_Sync_File(int index, EventClass *ev);
-void __fastcall FUN_006BEC60(void);
-void __fastcall FUN_006BEC50(int code);
+void __fastcall Emergency_Exit(void);
+void __fastcall Exit_Process(int code);
 extern unsigned char DAT_00B04880;
 
 static void Queue_AI_Normal(void);
@@ -624,7 +624,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 		net = &NullModem;
 	}
 
-	FUN_0064DAB0();
+	Compute_Game_CRC();
 	DAT_00B04474[Frame & 255] = DAT_00AC51FC;
 
 	if (Frame == 0 || Session.LoadGame) {
@@ -2758,7 +2758,7 @@ static void Queue_Playback(void)
 	mx = Get_Mouse_X();
 	my = Get_Mouse_Y();
 
-	FUN_0064DAB0();
+	Compute_Game_CRC();
 	DAT_00B04474[Frame & 0xff] = DAT_00AC51FC;
 
 	if (Frame >= Session.TrapPrintCRC) {
@@ -2767,8 +2767,8 @@ static void Queue_Playback(void)
 		} else {
 			Print_CRCs(NULL);
 		}
-		FUN_006BEC60();
-		FUN_006BEC50(0);
+		Emergency_Exit();
+		Exit_Process(0);
 	}
 
 	if (Frame == 0 && Session.Type != GAME_NORMAL) {

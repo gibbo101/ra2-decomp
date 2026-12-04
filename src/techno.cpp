@@ -8496,7 +8496,7 @@ void TechnoClass::Reduce_Ammunition(void)
 	}
 }
 
-extern BulletClass * __fastcall FUN_0046B050(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
+extern BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
 
 // FUNCTION: GAMEMD 0x0070D690
 int TechnoClass::FireDeathWeapon(int additional_damage)
@@ -8523,7 +8523,7 @@ int TechnoClass::FireDeathWeapon(int additional_damage)
 		return(0);
 	}
 	damage += additional_damage;
-	BulletClass * bullet = FUN_0046B050(weapon->Bullet, this, this, damage, weapon->WarheadPtr, 0, weapon->IsBright);
+	BulletClass * bullet = Create_Bullet(weapon->Bullet, this, this, damage, weapon->WarheadPtr, 0, weapon->IsBright);
 	if (bullet != NULL) {
 		bullet->Set_Weapon_Type((WeaponTypeClass *)weapon);
 		bullet->Limbo();

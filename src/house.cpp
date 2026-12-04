@@ -8,6 +8,7 @@
 #include "rect.h"
 #include "velocity.h"
 #include "geometry.h"
+#include "fastmath.h"
 #include "house.h"
 #include "_logic.h"
 #include "_map.h"
@@ -7648,13 +7649,12 @@ void HouseClass::FUN_0050B840(void)
 	RemapColorRGB = DSurface::Deconstruct_Hicolor_Pixel(scheme->Converter->Convert_Pixel(scheme->Bright));
 }
 
-extern double __cdecl FUN_004CAC40(double);
 extern float DAT_007E2AC8;
 
 // FUNCTION: GAMEMD 0x0050B920
 void __fastcall Normalize_Color(double * r, double * g, double * b)
 {
-	double len = FUN_004CAC40(*r * *r + *b * *b + *g * *g);
+	double len = fastmath::sqrt(*r * *r + *b * *b + *g * *g);
 	if (len == 0.0) {
 		*b = 255.0;
 		*g = 255.0;

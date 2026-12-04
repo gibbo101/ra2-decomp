@@ -31,7 +31,6 @@ extern const GUID DAT_007F7D50;
 extern const GUID DAT_007F8070;
 extern const GUID DAT_007F80B0;
 extern const double DAT_007E3D90;
-extern double __cdecl FUN_004CAC40(double);
 
 #include "texture3d.h"
 
@@ -3036,7 +3035,7 @@ int FUN_004C16A0(void)
 				y = j - 128;
 				for (i = 0; i < 256; i++) {
 					x = i - 128;
-					value = 400 - (int)(FUN_004CAC40((double)(x * x + y * y)) * DAT_007E3D90);
+					value = 400 - (int)(fastmath::sqrt((double)(x * x + y * y)) * DAT_007E3D90);
 					if (value < 0) {
 						value = 0;
 					} else if (value > 255) {

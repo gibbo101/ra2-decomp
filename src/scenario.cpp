@@ -653,7 +653,7 @@ bool Wait_For_Players_To_Load(void)
 }
 
 void __fastcall FUN_0071DCA0(TheaterType theater);
-void __fastcall FUN_00660C50(void);
+void __fastcall Reset_Radar_Event_Cells(void);
 void __fastcall FUN_00734210(void);
 void __fastcall FUN_0074D450(TheaterType theater);
 void __fastcall FUN_006B5490(TheaterType theater);
@@ -981,7 +981,7 @@ void Post_Load_Game(void)
 	InvalidateRect(MainWindow, NULL, FALSE);
 	FUN_00734210();
 	((TechnoClass *)NULL)->ClearSidebarTabObject();
-	FUN_00660C50();
+	Reset_Radar_Event_Cells();
 }
 
 void __fastcall Sound_Clear_Static(void);
@@ -1091,7 +1091,7 @@ void Clear_Scenario(void)
 	Scen->RandomNumber.unknown_00 = false;
 	FUN_00734210();
 	((TechnoClass *)NULL)->ClearSidebarTabObject();
-	FUN_00660C50();
+	Reset_Radar_Event_Cells();
 	Scen->UniqueID = 1000 * 1000;
 }
 

@@ -59,7 +59,7 @@ struct FileSystem {
 };
 
 template<> void VectorClass<ColorScheme *>::Clear(void);
-void FUN_006269A0(void);
+void SchemeLibrary_Free(void);
 void __fastcall FUN_00626AB0(char const * name, HSVClass & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 extern unsigned int CoopCampUniqueID;
@@ -901,7 +901,7 @@ void RulesClass::Initialize(CCINIClass & ini)
 		delete ColorSchemes[0];
 	}
 	ColorSchemes.Clear();
-	FUN_006269A0();
+	SchemeLibrary_Free();
 	while (TeamTypes.Count()) {
 		delete TeamTypes[0];
 	}

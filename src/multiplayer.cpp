@@ -64,7 +64,6 @@ MultiplayerTeam * __fastcall Create_Battle_Team(int index);
 extern bool DAT_00ABFDD4;
 extern bool DAT_00ABFDD5;
 void __cdecl FUN_004068E0(char const * format, ...);
-double __cdecl FUN_004CAC40(double);
 DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
 
 
@@ -615,7 +614,7 @@ bool MultiplayerGameMode::Create_Starting_Objects(void)
 	return(true);
 }
 
-int __fastcall FUN_00688ED0(ObjectClass * object, Cell const & cell, int flag);
+int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 
 // FUNCTION: GAMEMD 0x005D7030
 bool MultiplayerGameMode::SpawnBaseUnits(HouseClass * house, unsigned unused)
@@ -630,7 +629,7 @@ bool MultiplayerGameMode::SpawnBaseUnits(HouseClass * house, unsigned unused)
 			if (unit->Unlimbo(house->FUN_0050DF30())) {
 				return(true);
 			}
-			if (FUN_00688ED0(unit, house->Get_Base_Center(), 1)) {
+			if (Scan_Place_Object(unit, house->Get_Base_Center(), 1)) {
 				return(true);
 			}
 			delete unit;
@@ -674,7 +673,7 @@ bool MultiplayerGameMode::GenerateStartingUnits(HouseClass * house, int & amount
 			}
 			ObjectClass * object = type->Create_One_Of(house);
 			TechnoClass * techno = dynamic_cast<TechnoClass *>(object);
-			if (!FUN_00688ED0(techno, house->Get_Base_Center(), 4)) {
+			if (!Scan_Place_Object(techno, house->Get_Base_Center(), 4)) {
 				delete techno;
 				tries--;
 			} else {

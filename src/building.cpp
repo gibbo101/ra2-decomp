@@ -4520,7 +4520,7 @@ void BuildingClass::FireLaser(Coord coords)
 }
 
 namespace Unsorted { extern bool ArmageddonMode; }
-void __fastcall FUN_00660B80(Cell const & cell);
+void __fastcall Remember_Radar_Event_Cell(Cell const & cell);
 
 // FUNCTION: GAMEMD 0x0044ACF0
 int BuildingClass::Do_MISSION_ATTACK(void)
@@ -5281,7 +5281,7 @@ void BuildingClass::Death_Announcement(TechnoClass const * source) const
 {
 	if (source != NULL && House->Is_Player_Control()) {
 		Cell cell = Destination_Coord().As_Cell();
-		FUN_00660B80(cell);
+		Remember_Radar_Event_Cell(cell);
 	}
 }
 

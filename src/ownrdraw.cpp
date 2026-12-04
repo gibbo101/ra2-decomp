@@ -3328,7 +3328,7 @@ void FUN_00607FD0(HWND dialog)
 }
 
 bool __fastcall Main_Loop_Flag(void);
-void __fastcall FUN_005D4D50(void);
+void __fastcall Windows_Message_Handler(void);
 bool __fastcall FUN_00602490(HWND parent, HWND child);
 namespace OwnerDraw {
 BOOL CALLBACK ClassifyLayoutBand(HWND window, LPARAM lparam);
@@ -3363,7 +3363,7 @@ bool FUN_00608070(HWND dialog)
 	InvalidateRect(dialog, NULL, FALSE);
 	DWORD start = GetTickCount();
 	do {
-		FUN_005D4D50();
+		Windows_Message_Handler();
 		if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 			Call_Back();
 		} else if (!Main_Loop_Flag() && Main_Loop()) {
@@ -5113,7 +5113,7 @@ int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus)
 			FUN_0052B9B0(dialog);
 		}
 		while (result == 0) {
-			FUN_005D4D50();
+			Windows_Message_Handler();
 			if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 				Call_Back();
 			} else if (!Main_Loop_Flag() && Main_Loop()) {
@@ -10320,7 +10320,7 @@ namespace UI { bool Updated(void); }
 // UI::Updated
 bool UI::Updated(void)
 {
-	FUN_005D4D50();
+	Windows_Message_Handler();
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 		Call_Back();
 		return false;
@@ -10726,7 +10726,7 @@ int __fastcall FUN_00623CD0(wchar_t const * text)
 		SetForegroundWindow(dialog);
 		Keyboard->Clear();
 		while (result < 0) {
-			FUN_005D4D50();
+			Windows_Message_Handler();
 			if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && !Session.NetOpen && !Session.Suspended) {
 				if (!Main_Loop_Flag() && Main_Loop()) {
 					break;
@@ -10924,7 +10924,7 @@ int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogC
 	SetForegroundWindow(dialog);
 	Keyboard->Clear();
 	while (!control->F2() && !control->F4()) {
-		FUN_005D4D50();
+		Windows_Message_Handler();
 		if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 			Call_Back();
 		} else if (!Main_Loop_Flag() && Main_Loop()) {

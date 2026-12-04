@@ -93,7 +93,7 @@ bool __fastcall Is_Planning_Selection_Valid(void);
 bool __fastcall Planning_Can_Add(void);
 void __fastcall FUN_00731CF0(void);
 bool __fastcall IsTypeSelecting(void);
-void __fastcall FUN_00732600(char const * name);
+void __fastcall Unselect_Units_Of_Type(char const * name);
 namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name); }
 
 // SYNTHETIC: GAMEMD 0x004A8420 SYMBOL
@@ -1721,7 +1721,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			action = ACTION_SELECT;
 		} else if (object->IsSelected) {
 			if (IsTypeSelecting()) {
-				FUN_00732600(object->Class_Of()->IniName);
+				Unselect_Units_Of_Type(object->Class_Of()->IniName);
 			} else {
 				object->Unselect();
 			}

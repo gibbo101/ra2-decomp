@@ -272,7 +272,7 @@ int Do_WDT_Faction_Choice_Menu(void)
 	return control.FieldC;
 }
 
-GraphicMenu * __fastcall FUN_004F1B80(Wstring const & ini, Wstring const & name);
+GraphicMenu * __fastcall Do_Graphic_Menu(Wstring const & ini, Wstring const & name);
 
 // FUNCTION: GAMEMD 0x007AFAD0
 int __fastcall WDT_Theater_Choice_Menu(int side)
@@ -280,7 +280,7 @@ int __fastcall WDT_Theater_Choice_Menu(int side)
 	char buffer[128];
 
 	sprintf(buffer, "TheaterChoice%sMenu", *WorldDominationTour::FUN_007AF2A0(side));
-	GraphicMenu * gmenu = FUN_004F1B80("WDTChoiceMD.ini", buffer);
+	GraphicMenu * gmenu = Do_Graphic_Menu("WDTChoiceMD.ini", buffer);
 	if (gmenu == NULL) {
 		return 0;
 	}

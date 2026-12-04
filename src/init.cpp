@@ -873,7 +873,7 @@ void __fastcall FUN_0053F1F0(int value);
 bool Skirmish_Mode_Dialog(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 void Planning_Reset_State(void);
-void FUN_004C3E30(void);
+void Show_Who_Was_Responsible(void);
 extern unsigned char DAT_008A00A0;
 extern int DAT_00825C84;
 
@@ -1108,7 +1108,7 @@ restart:
 
 				case 15:
 					selection = 4;
-					FUN_004C3E30();
+					Show_Who_Was_Responsible();
 					Theme.Queue_Song(Theme.From_Name("INTRO"));
 					Darken_Surface(NULL, true);
 					break;
@@ -4453,7 +4453,7 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 	return(true);
 }
 
-void __fastcall FUN_0069E210(void);
+void __fastcall SHPUnloadAll(void);
 void __fastcall FUN_004C29E0(void);
 void __fastcall FUN_00550000(void);
 void __fastcall FUN_00565B00(void * map);
@@ -4503,7 +4503,7 @@ void Delete_All_Objects(void)
 	ScenarioInit++;
 	ObjectsToDelete.Reset_Active();
 	ObjectsToDelete.Clear();
-	FUN_0069E210();
+	SHPUnloadAll();
 	while (DAT_00B0E844) {
 		if (!DAT_00B0E84C) {
 			qsort(DAT_00B0E840, DAT_00B0E844, 8, FUN_0041C610);
@@ -4962,7 +4962,7 @@ extern char DAT_00A8F520[];
 extern IDirectDraw * DirectDrawObject;
 int DAT_00825C8C = -1;
 int FUN_004E6190(void);
-int FUN_005CAFC0(void);
+int Get_RDTSC_CPU_Speed(void);
 char const * Get_CPU_Type_Name(void);
 
 // FUNCTION: GAMEMD 0x005355D0
@@ -4976,7 +4976,7 @@ int Get_Performance_Profile(void)
 		DAT_00A8F520[0] = 0;
 
 		int cpu_type = FUN_004E6190();
-		int mhz = FUN_005CAFC0();
+		int mhz = Get_RDTSC_CPU_Speed();
 		int cpu_rating;
 		int ram_rating;
 		int vram_rating;

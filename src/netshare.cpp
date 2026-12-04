@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "fastmath.h"
 #include "firewall.h"
 #include "geometry.h"
 #include "netshare.h"
@@ -5159,7 +5160,6 @@ void __fastcall FUN_005EE6A0(HWND dialog)
 	}
 }
 
-double __cdecl FUN_004CAC40(double);
 
 // FUNCTION: GAMEMD 0x005EE6F0
 Cell * __fastcall FUN_005EE6F0(Cell * result, int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied, bool random)
@@ -5203,7 +5203,7 @@ Cell * __fastcall FUN_005EE6F0(Cell * result, int house, DynamicVectorClass<Cell
 					if (satisfied[jq]) {
 						short dx = (*coords)[q].X - (*coords)[jq].X;
 						short dy = (*coords)[q].Y - (*coords)[jq].Y;
-						sum += (short)FUN_004CAC40((double)dx * dx + (double)dy * dy);
+						sum += (short)fastmath::sqrt((double)dx * dx + (double)dy * dy);
 					}
 				}
 				if (sum < best || best < 0) {
@@ -5226,7 +5226,7 @@ Cell * __fastcall FUN_005EE6F0(Cell * result, int house, DynamicVectorClass<Cell
 				if (satisfied[jr]) {
 					short dx = (*coords)[r].X - (*coords)[jr].X;
 					short dy = (*coords)[r].Y - (*coords)[jr].Y;
-					sum += (short)FUN_004CAC40((double)dx * dx + (double)dy * dy);
+					sum += (short)fastmath::sqrt((double)dx * dx + (double)dy * dy);
 				}
 			}
 			if (sum > furthest) {

@@ -6,6 +6,7 @@
 #include "always.h"
 #include <string.h>
 #include "geometry.h"
+#include "fastmath.h"
 #include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
@@ -38,7 +39,6 @@ PlanningNodeClass * __fastcall FUN_0063AD40(void);
 void __fastcall FUN_0063AD30(PlanningNodeClass * node);
 void __fastcall Planning_Connect_Selection(void);
 
-extern double __cdecl FUN_004CAC40(double);
 extern Rect __fastcall Get_Title_Screen_Area(void);
 Coord __fastcall Planning_Event_Coord(EventClass const & event);
 extern ConvertClass * FileSystem_MOUSE_PAL;
@@ -198,7 +198,7 @@ void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, 
 		Point2D d(a.X - b.X, a.Y - b.Y);
 		double dx = d.X;
 		double dy = d.Y;
-		if ((int)FUN_004CAC40(dx * dx + dy * dy) < 37) {
+		if ((int)fastmath::sqrt(dx * dx + dy * dy) < 37) {
 			return;
 		}
 	}

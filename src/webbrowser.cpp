@@ -58,7 +58,7 @@ class WebBrowser : public IWOLBrowserEvent
 		HWND Window;
 };
 
-bool __fastcall FUN_00551630(const char *url);
+bool __fastcall ViewHTML(const char *url);
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
 void __fastcall FUN_00606740(HWND dialog, bool value);
@@ -178,7 +178,7 @@ bool WebBrowser::Show_Page(char *page)
 				}
 			}
 		} else {
-			return FUN_00551630(url);
+			return ViewHTML(url);
 		}
 	}
 	return false;
