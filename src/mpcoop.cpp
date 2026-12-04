@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "windlg.h"
 #include "geometry.h"
 #include "mpcoop.h"
 #include "ccfile.h"
@@ -83,7 +84,6 @@ void Init_Random(void);
 
 HWND WS_Find_Dialog(int id);
 HWND GameoptWindow(void);
-HWND FUN_00775B10(void);
 void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
 int FUN_00775B20(void);
 extern char DAT_0082DC84[];
@@ -1345,7 +1345,7 @@ void MPCooperative::vt_entry_90(void)
 {
 	if (FUN_00775B20() == 0x6b) {
 		if (Field49) {
-			HWND list = GetDlgItem(FUN_00775B10(), 0x553);
+			HWND list = GetDlgItem(WS_Top_Window(), 0x553);
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
 			if (count == -1) {
 				if (Current) {
@@ -1434,7 +1434,7 @@ void MPCooperative::vt_entry_94(void)
 			if (!found) {
 				return;
 			}
-			HWND list = GetDlgItem(FUN_00775B10(), 0x553);
+			HWND list = GetDlgItem(WS_Top_Window(), 0x553);
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
 			if (count == -1) {
 				return;

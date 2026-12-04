@@ -94,7 +94,6 @@ void Focus_Loss(void)
 	}
 }
 
-HWND FUN_00775B10(void);
 
 // FUNCTION: GAMEMD 0x00777420
 void Focus_Restore(void)
@@ -137,9 +136,9 @@ void Focus_Restore(void)
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	InvalidateRect(MainWindow, 0, 0);
 	FUN_005BF500(false);
-	if (FUN_00775B10()) {
-		SetActiveWindow(FUN_00775B10());
-		SetFocus(FUN_00775B10());
+	if (WS_Top_Window()) {
+		SetActiveWindow(WS_Top_Window());
+		SetFocus(WS_Top_Window());
 	}
 }
 

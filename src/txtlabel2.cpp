@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "filesystem.h"
 #include "geometry.h"
 #include "rect.h"
 #include "rgb.h"
@@ -116,7 +117,6 @@ extern int VideoModeHeight;
 
 namespace OwnerDraw { extern SHPStruct * CloseButtonShape; }
 
-void * __fastcall FileSystem_LoadWholeFileEx(char const * name, bool & allocated);
 void * Load_Alloc_Data(FileClass & file);
 void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, ConvertClass ** convert);
 void FUN_00534E50(void);
@@ -372,11 +372,11 @@ ConvertClass * FUN_0072B050(void)
 // FUNCTION: GAMEMD 0x0072B060
 void FUN_0072B060(void)
 {
-	DAT_00B0FC80 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C44, DAT_00B0FC90);
-	DAT_00B0FC84 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C48, DAT_00B0FC91);
-	DAT_00B0FC88 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C4C, DAT_00B0FC92);
-	DAT_00B0FC8C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C50, DAT_00B0FC93);
-	OwnerDraw::CloseButtonShape = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C54, DAT_00B0FC94);
+	DAT_00B0FC80 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C44, DAT_00B0FC90);
+	DAT_00B0FC84 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C48, DAT_00B0FC91);
+	DAT_00B0FC88 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C4C, DAT_00B0FC92);
+	DAT_00B0FC8C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C50, DAT_00B0FC93);
+	OwnerDraw::CloseButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C54, DAT_00B0FC94);
 }
 
 // FUNCTION: GAMEMD 0x0072B0D0
@@ -760,7 +760,7 @@ ConvertClass * FUN_0072B9D0(void)
 void FUN_0072B9E0(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FB54 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DC4, DAT_00B0FD5C);
+		DAT_00B0FB54 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DC4, DAT_00B0FD5C);
 	}
 }
 
@@ -851,7 +851,7 @@ ConvertClass * FUN_0072BBB0(void)
 void FUN_0072BBC0(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FB2C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DBC, DAT_00B0FD50);
+		DAT_00B0FB2C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DBC, DAT_00B0FD50);
 	}
 }
 
@@ -942,7 +942,7 @@ ConvertClass * FUN_0072BD90(void)
 void FUN_0072BDA0(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FA98 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DB4, DAT_00B0FD44);
+		DAT_00B0FA98 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DB4, DAT_00B0FD44);
 	}
 }
 
@@ -1033,7 +1033,7 @@ ConvertClass * FUN_0072BF70(void)
 void FUN_0072BF80(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FA9C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DAC, DAT_00B0FD38);
+		DAT_00B0FA9C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DAC, DAT_00B0FD38);
 	}
 }
 
@@ -1124,7 +1124,7 @@ ConvertClass * FUN_0072C150(void)
 void FUN_0072C160(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FA4C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844DA4, DAT_00B0FD2C);
+		DAT_00B0FA4C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DA4, DAT_00B0FD2C);
 	}
 }
 
@@ -1215,7 +1215,7 @@ ConvertClass * FUN_0072C330(void)
 void FUN_0072C340(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FA30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D9C, DAT_00B0FD20);
+		DAT_00B0FA30 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D9C, DAT_00B0FD20);
 	}
 }
 
@@ -1306,7 +1306,7 @@ ConvertClass * FUN_0072C510(void)
 void FUN_0072C520(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FA64 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D94, DAT_00B0FD14);
+		DAT_00B0FA64 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D94, DAT_00B0FD14);
 	}
 }
 
@@ -1397,7 +1397,7 @@ ConvertClass * FUN_0072C6F0(void)
 void FUN_0072C700(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FB0C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D8C, DAT_00B0FD08);
+		DAT_00B0FB0C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D8C, DAT_00B0FD08);
 	}
 }
 
@@ -1488,7 +1488,7 @@ ConvertClass * FUN_0072C8D0(void)
 void FUN_0072C8E0(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0F9E8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D84, DAT_00B0FCFC);
+		DAT_00B0F9E8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D84, DAT_00B0FCFC);
 	}
 }
 
@@ -1579,7 +1579,7 @@ ConvertClass * FUN_0072CAB0(void)
 void FUN_0072CAC0(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FA60 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D7C, DAT_00B0FCF0);
+		DAT_00B0FA60 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D7C, DAT_00B0FCF0);
 	}
 }
 
@@ -1666,7 +1666,7 @@ ConvertClass * FUN_0072CC80(void)
 // FUNCTION: GAMEMD 0x0072CC90
 void FUN_0072CC90(void)
 {
-	DAT_00B0FAD0 = (SHPStruct *)FileSystem_LoadWholeFileEx("WAITCYLO.SHP", DAT_00B0FC73);
+	DAT_00B0FAD0 = (SHPStruct *)FileSystem::LoadWholeFileEx("WAITCYLO.SHP", DAT_00B0FC73);
 }
 
 // FUNCTION: GAMEMD 0x0072CCB0
@@ -1755,7 +1755,7 @@ ConvertClass * FUN_0072CE50(void)
 void FUN_0072CE60(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FAAC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D74, DAT_00B0FCE4);
+		DAT_00B0FAAC = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D74, DAT_00B0FCE4);
 	}
 }
 
@@ -1845,7 +1845,7 @@ ConvertClass * FUN_0072D030(void)
 void FUN_0072D040(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FA18 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D6C, DAT_00B0FCD8);
+		DAT_00B0FA18 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D6C, DAT_00B0FCD8);
 	}
 }
 
@@ -1935,7 +1935,7 @@ ConvertClass * FUN_0072D210(void)
 void FUN_0072D220(void)
 {
 	if (VideoModeWidth == 0x320) {
-		DAT_00B0FAB8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D64, DAT_00B0FCCD);
+		DAT_00B0FAB8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D64, DAT_00B0FCCD);
 	}
 }
 
@@ -2058,33 +2058,33 @@ void __fastcall FUN_0072D460(int index)
 {
 	if (index == 0) {
 		if (VideoModeWidth == 0x280) {
-			DAT_00B0FB34 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C58, DAT_00B0FC70);
-			DAT_00B0FB00 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C60, DAT_00B0FC71);
-			DAT_00B0FB30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C68, DAT_00B0FC72);
+			DAT_00B0FB34 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C58, DAT_00B0FC70);
+			DAT_00B0FB00 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C60, DAT_00B0FC71);
+			DAT_00B0FB30 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C68, DAT_00B0FC72);
 		} else {
-			DAT_00B0FB34 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C5C, DAT_00B0FC70);
-			DAT_00B0FB00 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C64, DAT_00B0FC71);
-			DAT_00B0FB30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C6C, DAT_00B0FC72);
+			DAT_00B0FB34 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C5C, DAT_00B0FC70);
+			DAT_00B0FB00 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C64, DAT_00B0FC71);
+			DAT_00B0FB30 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C6C, DAT_00B0FC72);
 		}
 	} else if (index == 1) {
 		if (VideoModeWidth == 0x280) {
-			DAT_00B0FB34 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C70, DAT_00B0FC70);
-			DAT_00B0FB00 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C78, DAT_00B0FC71);
-			DAT_00B0FB30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C80, DAT_00B0FC72);
+			DAT_00B0FB34 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C70, DAT_00B0FC70);
+			DAT_00B0FB00 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C78, DAT_00B0FC71);
+			DAT_00B0FB30 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C80, DAT_00B0FC72);
 		} else {
-			DAT_00B0FB34 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C74, DAT_00B0FC70);
-			DAT_00B0FB00 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C7C, DAT_00B0FC71);
-			DAT_00B0FB30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C84, DAT_00B0FC72);
+			DAT_00B0FB34 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C74, DAT_00B0FC70);
+			DAT_00B0FB00 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C7C, DAT_00B0FC71);
+			DAT_00B0FB30 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C84, DAT_00B0FC72);
 		}
 	} else {
 		if (VideoModeWidth == 0x280) {
-			DAT_00B0FB34 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C88, DAT_00B0FC70);
-			DAT_00B0FB00 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C90, DAT_00B0FC71);
-			DAT_00B0FB30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C98, DAT_00B0FC72);
+			DAT_00B0FB34 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C88, DAT_00B0FC70);
+			DAT_00B0FB00 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C90, DAT_00B0FC71);
+			DAT_00B0FB30 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C98, DAT_00B0FC72);
 		} else {
-			DAT_00B0FB34 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C8C, DAT_00B0FC70);
-			DAT_00B0FB00 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C94, DAT_00B0FC71);
-			DAT_00B0FB30 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844C9C, DAT_00B0FC72);
+			DAT_00B0FB34 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C8C, DAT_00B0FC70);
+			DAT_00B0FB00 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C94, DAT_00B0FC71);
+			DAT_00B0FB30 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C9C, DAT_00B0FC72);
 		}
 	}
 }
@@ -2205,31 +2205,31 @@ void __fastcall FUN_0072D830(int index)
 {
 	if (index == 0) {
 		if (VideoModeWidth == 0x280) {
-			DAT_00B0FB1C = (SHPStruct *)FileSystem_LoadWholeFileEx(
+			DAT_00B0FB1C = (SHPStruct *)FileSystem::LoadWholeFileEx(
 				DAT_00844CA0, DAT_00B0FC7D);
 			return;
 		} else {
-			DAT_00B0FB1C = (SHPStruct *)FileSystem_LoadWholeFileEx(
+			DAT_00B0FB1C = (SHPStruct *)FileSystem::LoadWholeFileEx(
 				DAT_00844CA4, DAT_00B0FC7D);
 			return;
 		}
 	} else if (index == 1) {
 		if (VideoModeWidth == 0x280) {
-			DAT_00B0FB1C = (SHPStruct *)FileSystem_LoadWholeFileEx(
+			DAT_00B0FB1C = (SHPStruct *)FileSystem::LoadWholeFileEx(
 				DAT_00844CA8, DAT_00B0FC7D);
 			return;
 		} else {
-			DAT_00B0FB1C = (SHPStruct *)FileSystem_LoadWholeFileEx(
+			DAT_00B0FB1C = (SHPStruct *)FileSystem::LoadWholeFileEx(
 				DAT_00844CAC, DAT_00B0FC7D);
 			return;
 		}
 	} else {
 		if (VideoModeWidth == 0x280) {
-			DAT_00B0FB1C = (SHPStruct *)FileSystem_LoadWholeFileEx(
+			DAT_00B0FB1C = (SHPStruct *)FileSystem::LoadWholeFileEx(
 				DAT_00844CB0, DAT_00B0FC7D);
 			return;
 		} else {
-			DAT_00B0FB1C = (SHPStruct *)FileSystem_LoadWholeFileEx(
+			DAT_00B0FB1C = (SHPStruct *)FileSystem::LoadWholeFileEx(
 				DAT_00844CB4, DAT_00B0FC7D);
 			return;
 		}
@@ -2354,15 +2354,15 @@ ConvertClass * FUN_0072DAF0(void)
 void Load_Side_Animation_Shapes(void)
 {
 	if (VideoModeWidth == 0x280) {
-		DAT_00B0FB48 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CB8, DAT_00B0FCC8);
-		DAT_00B0FB10 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CC4, DAT_00B0FCCA);
-		DAT_00B0F9F8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CC8, DAT_00B0FCCB);
-		DAT_00B0FA6C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD0, DAT_00B0FCCC);
+		DAT_00B0FB48 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CB8, DAT_00B0FCC8);
+		DAT_00B0FB10 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC4, DAT_00B0FCCA);
+		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC8, DAT_00B0FCCB);
+		DAT_00B0FA6C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD0, DAT_00B0FCCC);
 	} else {
-		DAT_00B0FB48 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D4C, DAT_00B0FCC8);
-		DAT_00B0FB10 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D54, DAT_00B0FCCA);
-		DAT_00B0F9F8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CCC, DAT_00B0FCCB);
-		DAT_00B0FA6C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D5C, DAT_00B0FCCC);
+		DAT_00B0FB48 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D4C, DAT_00B0FCC8);
+		DAT_00B0FB10 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D54, DAT_00B0FCCA);
+		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CCC, DAT_00B0FCCB);
+		DAT_00B0FA6C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D5C, DAT_00B0FCCC);
 	}
 }
 
@@ -2669,16 +2669,16 @@ void __fastcall FUN_0072EAD0(Surface * surface, Rect const * clip)
 // FUNCTION: GAMEMD 0x0072EB50
 void Load_Interface_Shapes(void)
 {
-	DAT_00B0FAC4 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
-	DAT_00B0F9DC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CD8, DAT_00B0FC96);
-	DAT_00B0FAC0 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CDC, DAT_00B0FC97);
-	DAT_00B0FB50 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE0, DAT_00B0FC98);
-	DAT_00B0FA04 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE4, DAT_00B0FC99);
-	DAT_00B0FAF8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CE8, DAT_00B0FC9A);
-	DAT_00B0FA74 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CEC, DAT_00B0FC9B);
-	DAT_00B0FA38 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF0, DAT_00B0FC9C);
-	DAT_00B0FAE8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF4, DAT_00B0FC9D);
-	DAT_00B0FA54 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CF8, DAT_00B0FC9E);
+	DAT_00B0FAC4 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
+	DAT_00B0F9DC = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD8, DAT_00B0FC96);
+	DAT_00B0FAC0 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CDC, DAT_00B0FC97);
+	DAT_00B0FB50 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CE0, DAT_00B0FC98);
+	DAT_00B0FA04 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CE4, DAT_00B0FC99);
+	DAT_00B0FAF8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CE8, DAT_00B0FC9A);
+	DAT_00B0FA74 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CEC, DAT_00B0FC9B);
+	DAT_00B0FA38 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CF0, DAT_00B0FC9C);
+	DAT_00B0FAE8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CF4, DAT_00B0FC9D);
+	DAT_00B0FA54 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CF8, DAT_00B0FC9E);
 }
 
 // FUNCTION: GAMEMD 0x0072EC30
@@ -3134,28 +3134,28 @@ void __fastcall FUN_0072F540(Surface * surface, Rect const * area, bool flag)
 void FUN_0072FA10(void)
 {
 	if (Scen->PlayerSideIndex == 2) {
-		RadarAnimShape = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D48, DAT_00B0FCA5);
-		DAT_00B0FAC8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D3C, DAT_00B0FCA1);
-		DAT_00B0FAD4 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D40, DAT_00B0FCA0);
-		DAT_00B0FA50 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D44, DAT_00B0FCA2);
+		RadarAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D48, DAT_00B0FCA5);
+		DAT_00B0FAC8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D3C, DAT_00B0FCA1);
+		DAT_00B0FAD4 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D40, DAT_00B0FCA0);
+		DAT_00B0FA50 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D44, DAT_00B0FCA2);
 	} else {
-		RadarAnimShape = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D14, DAT_00B0FCA5);
-		DAT_00B0FAC8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D04, DAT_00B0FCA1);
-		DAT_00B0FAD4 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D00, DAT_00B0FCA0);
-		DAT_00B0FA50 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D08, DAT_00B0FCA2);
+		RadarAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D14, DAT_00B0FCA5);
+		DAT_00B0FAC8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D04, DAT_00B0FCA1);
+		DAT_00B0FAD4 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D00, DAT_00B0FCA0);
+		DAT_00B0FA50 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D08, DAT_00B0FCA2);
 	}
-	OwnerDraw::SideButtonShape = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844CFC, DAT_00B0FC9F);
-	DAT_00B0FB08 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D0C, DAT_00B0FCA3);
-	RadarFrameShape = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D10, DAT_00B0FCA4);
-	DAT_00B0FA70 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D18, DAT_00B0FCA6);
-	DAT_00B0FAFC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D1C, DAT_00B0FCA7);
-	DAT_00B0FA00 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D20, DAT_00B0FCA8);
-	DAT_00B0FA8C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D24, DAT_00B0FCA9);
-	DAT_00B0FA48 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D28, DAT_00B0FCAA);
-	DAT_00B0FA3C = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D2C, DAT_00B0FCAB);
-	DAT_00B0FA90 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D30, DAT_00B0FCAC);
-	DAT_00B0FAA8 = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D34, DAT_00B0FCAD);
-	DAT_00B0FABC = (SHPStruct *)FileSystem_LoadWholeFileEx(DAT_00844D38, DAT_00B0FCAE);
+	OwnerDraw::SideButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CFC, DAT_00B0FC9F);
+	DAT_00B0FB08 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D0C, DAT_00B0FCA3);
+	RadarFrameShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D10, DAT_00B0FCA4);
+	DAT_00B0FA70 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D18, DAT_00B0FCA6);
+	DAT_00B0FAFC = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D1C, DAT_00B0FCA7);
+	DAT_00B0FA00 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D20, DAT_00B0FCA8);
+	DAT_00B0FA8C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D24, DAT_00B0FCA9);
+	DAT_00B0FA48 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D28, DAT_00B0FCAA);
+	DAT_00B0FA3C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D2C, DAT_00B0FCAB);
+	DAT_00B0FA90 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D30, DAT_00B0FCAC);
+	DAT_00B0FAA8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D34, DAT_00B0FCAD);
+	DAT_00B0FABC = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D38, DAT_00B0FCAE);
 }
 
 // FUNCTION: GAMEMD 0x0072FBC0

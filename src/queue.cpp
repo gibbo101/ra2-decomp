@@ -131,7 +131,6 @@
 
 extern unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
-HWND FUN_00775B10(void);
 extern int WestwoodOnline_Tournament;
 int __fastcall FUN_005422D0(IPXManagerClass *ipx);
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
@@ -1215,6 +1214,11 @@ void ListBox_Trim(HWND listbox)
 
 void __fastcall Cast_Kick_Vote(int kicker, int kickee);
 
+static HWND Reconnect_Message_List(HWND dialog)
+{
+	return GetDlgItem(dialog, 0x651);
+}
+
 // FUNCTION: GAMEMD 0x0064AAE0
 void __fastcall Propose_Kick_Player(HWND window, int id)
 {
@@ -1223,7 +1227,7 @@ void __fastcall Propose_Kick_Player(HWND window, int id)
 	}
 
 	DebugString("Propose_Kick_Player %d - %s. Local id is %d\n", id, Session.Players[id]->Name, Session.Players[0]->Player.ID);
-	HWND listbox = GetDlgItem(window, 0x651);
+	HWND listbox = Reconnect_Message_List(window);
 
 	if (id == 0) {
 		_DrawMessage(-1, StringTable::LoadString("TXT_RECONNECT_KICK_SELF", NULL, "D:\\ra2mdpost\\Queue.CPP", 0xd2f), listbox);
@@ -1283,8 +1287,7 @@ void __fastcall Cast_Kick_Vote(int kicker, int kickee)
 		DebugString("Player %s votes to kick player %s from the game\n", kicker_name, Ipx.Connection_Name(kickee));
 		swprintf(buffer, StringTable::LoadString("TXT_RECONNECT_KICK_RECEIVED", NULL, "D:\\ra2mdpost\\Queue.CPP", 0xd9d), kicker_name, Ipx.Connection_Name(kickee));
 
-		HWND topwindow = FUN_00775B10();
-		HWND listbox = GetDlgItem(topwindow, 0x651);
+		HWND listbox = Reconnect_Message_List(WS_Top_Window());
 		_DrawMessage(-1, buffer, listbox);
 		ListBox_Trim(listbox);
 	}

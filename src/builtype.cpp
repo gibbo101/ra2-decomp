@@ -782,7 +782,6 @@ bool BuildingTypeClass::FUN_0045F1D0(ShapeSet const ** shape, int * frame)
 
 extern char DAT_00889F64[];
 void FUN_005F96B0(char * name, TheaterType theater);
-void * __fastcall FileSystem_LoadWholeFileEx(char const * name, bool & allocated);
 
 // FUNCTION: GAMEMD 0x0045F230
 void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
@@ -819,11 +818,11 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
 		Free_Deploying_Anim();
-		DeployingAnim = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, DeployingAnimLoaded);
+		DeployingAnim = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, DeployingAnimLoaded);
 		if (DeployingAnim == NULL) {
 			FUN_005F9710(fullname);
 			Free_Deploying_Anim();
-			DeployingAnim = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, DeployingAnimLoaded);
+			DeployingAnim = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, DeployingAnimLoaded);
 		}
 	}
 
@@ -832,11 +831,11 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
 		Free_Roof_Deploying_Anim();
-		RoofDeployingAnim = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, RoofDeployingAnimLoaded);
+		RoofDeployingAnim = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, RoofDeployingAnimLoaded);
 		if (RoofDeployingAnim == NULL) {
 			FUN_005F9710(fullname);
 			Free_Roof_Deploying_Anim();
-			RoofDeployingAnim = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, DeployingAnimLoaded);
+			RoofDeployingAnim = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, DeployingAnimLoaded);
 		}
 	}
 
@@ -856,7 +855,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
 		Free_Under_Door_Anim();
-		UnderDoorAnim = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, UnderDoorAnimLoaded);
+		UnderDoorAnim = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, UnderDoorAnimLoaded);
 		if (UnderDoorAnim == NULL) {
 			FUN_005F9710(fullname);
 			Free_Under_Door_Anim();
@@ -869,7 +868,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
-		Rubble = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, RubbleLoaded);
+		Rubble = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, RubbleLoaded);
 		if (Rubble == NULL) {
 			FUN_005F9710(fullname);
 			Free_Rubble();
@@ -882,7 +881,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
 		Free_Under_Roof_Door_Anim();
-		UnderRoofDoorAnim = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, UnderRoofDoorAnimLoaded);
+		UnderRoofDoorAnim = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, UnderRoofDoorAnimLoaded);
 		if (UnderRoofDoorAnim == NULL) {
 			FUN_005F9710(fullname);
 			Free_Under_Roof_Door_Anim();
@@ -906,7 +905,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
 		Free_Bib_Shape();
-		BibShape = (ShapeSet const *)FileSystem_LoadWholeFileEx(fullname, BibShapeLoaded);
+		BibShape = (ShapeSet const *)FileSystem::LoadWholeFileEx(fullname, BibShapeLoaded);
 		if (BibShape == NULL) {
 			FUN_005F9710(fullname);
 			Free_Bib_Shape();

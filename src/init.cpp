@@ -216,7 +216,7 @@ DebugPage * __fastcall FUN_005BC450(int page);
 void __fastcall FUN_0060D430(void);
 void __fastcall Load_All_Art(void);
 void __fastcall FUN_00406B10(int value);
-void * __fastcall FileSystem_LoadWholeFileEx(char const * filename, bool & allocated);
+static ShapeSet const * Load_Mouse_Shapes(bool & allocated);
 void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
@@ -226,17 +226,17 @@ extern RGBStruct DAT_00B2FB78[256];
 extern void * DAT_00A8F790;
 extern void * DAT_00A8F794;
 extern ConvertClass * DAT_00A8F798;
-extern SHPStruct * DAT_00B0BCF0;
+extern ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
 static bool Bootstrap(void);
 static void Init_Mouse(void)
 {
-	DAT_00B0BCF0 = (SHPStruct *)FileSystem_LoadWholeFileEx("MOUSE.SHA", DAT_00B0BCF4);
+	DAT_00B0BCF0 = Load_Mouse_Shapes(DAT_00B0BCF4);
 	if (DAT_00B0BCF0 != NULL) {
 		MouseCursor->Hide_Mouse();
 		Point2D point = Point2D(0, 0);
-		MouseCursor->Set_Cursor(point, (ShapeSet const *)DAT_00B0BCF0, 0);
+		MouseCursor->Set_Cursor(point, DAT_00B0BCF0, 0);
 	}
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Call_Back();
@@ -2371,7 +2371,13 @@ static bool Init_One_Time_Systems(void)
 #include "bitfont.h"
 #include "draw.h"
 
+
 #include "filesystem.h"
+
+static ShapeSet const * Load_Mouse_Shapes(bool & allocated)
+{
+	return static_cast<ShapeSet const *>(FileSystem::LoadWholeFileEx("MOUSE.SHA", allocated));
+}
 
 // FUNCTION: GAMEMD 0x005312A0
 void FUN_005312A0(void)

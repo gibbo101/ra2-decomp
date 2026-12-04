@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "windlg.h"
 
 #include "mainopt.h"
 
@@ -632,7 +633,6 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 extern int SidebarWidth;
 Rect Get_Title_Screen_Area(void);
 void Relayout_Interface_Art(int width, int height);
-HWND FUN_00775B10(void);
 HWND WS_Next_Lower_Dialog(HWND window);
 
 namespace OwnerDraw {
@@ -778,7 +778,7 @@ bool Change_Display_Mode(int width, int height)
 	Map.Reposition_Sidebar();
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 
-	HWND dialog = FUN_00775B10();
+	HWND dialog = WS_Top_Window();
 	while (dialog != NULL) {
 		On_WM_NCDESTROY(dialog);
 		OwnerDraw::UpdateControlPosition(dialog, (LPARAM)&oldsize);

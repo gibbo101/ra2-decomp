@@ -2984,7 +2984,6 @@ static void Get_Join_Responses(void)
 	}
 }
 
-HWND FUN_00775B10(void);
 
 // FUNCTION: GAMEMD 0x005E1CA0
 BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -3177,7 +3176,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 // FUNCTION: GAMEMD 0x005E2340
 void FUN_005E2340(void)
 {
-	HWND top = FUN_00775B10();
+	HWND top = WS_Top_Window();
 	HWND item = GetDlgItem(top, 0x59f);
 	if (Net2GetAccept(NULL) != 1) {
 		SendMessage(item, 0x4dc, 0, 1);
@@ -3188,7 +3187,7 @@ void FUN_005E2340(void)
 // FUNCTION: GAMEMD 0x005E23A0
 void FUN_005E23A0(void)
 {
-	HWND top = FUN_00775B10();
+	HWND top = WS_Top_Window();
 	HWND item = GetDlgItem(top, 0x59f);
 	SendMessage(item, 0x4dc, 0, 0);
 }

@@ -64,7 +64,6 @@ namespace UI { void RegisterWindow(HWND window, int id); }
 
 class GameModeOptionsClass { public: static int Instance; };
 MultiplayerGameMode * First_Game_Mode(void);
-HWND FUN_00775B10(void);
 int FUN_00775B20(void);
 
 void __fastcall FUN_0077E430(char * buffer);
@@ -516,7 +515,7 @@ static inline MultiplayerGameMode *Get_Selected_Game_Mode(HWND window)
 void Refresh_Selected_Mode(void)
 {
 	if (FUN_00775B20() == 0x6b) {
-		HWND dialog = FUN_00775B10();
+		HWND dialog = WS_Top_Window();
 		MultiplayerGameMode *mode = Get_Selected_Game_Mode(dialog);
 		if (mode != NULL) {
 			mode->vt_entry_94();
@@ -1425,8 +1424,8 @@ bool DecodePubGameopt(char * options, char * name)
 			int count = (Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= Session.ScenarioMaxPlayers) ? Scen->NumCoopHumanStartSpots : Session.ScenarioMaxPlayers;
 			FUN_004E4FC0(count);
 			if (topid == IDD_MPLAYER_GUEST || topid == IDD_WOL_GUEST) {
-				FUN_004E5310(FUN_00775B10());
-				FUN_004E5D60(FUN_00775B10());
+				FUN_004E5310(WS_Top_Window());
+				FUN_004E5D60(WS_Top_Window());
 				FUN_005EE510(-1);
 			}
 		}
@@ -2356,7 +2355,7 @@ void Receive_Random_Map_Preview(void)
 	}
 	MultiplayerMapPreview = new MapPreviewClass;
 	MultiplayerMapPreview->Create_Preview_Surface(preview);
-	InvalidateRect(FUN_00775B10(), NULL, FALSE);
+	InvalidateRect(WS_Top_Window(), NULL, FALSE);
 
 	FUN_004068E0("Cleaning up the temporary decompression buffers\n");
 	delete [] preview;
