@@ -88,9 +88,8 @@
 // _$E47
 
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
-bool __fastcall FUN_005224E0(FootClass * infantry);
-void __fastcall LightningStorm_Start(int duration, int deferment, int center, bool flag);
-extern int DAT_00B0E948;
+
+#include "ion.h"
 void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 
 BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
@@ -530,7 +529,7 @@ void TeamClass::Regroup(void)
 
 			if (b != NULL && !b->IsInLimbo && b->PrimaryWeapon == NULL) {
 				Cell cell = b->Center_Coord().As_Cell();
-				int dist = b->Distance(Zone->Center_Coord()) * (Map.Cell_Threat(cell, *House) + 1);
+				int dist = b->Distance(Zone->Center_Coord()) * (Map.GetThreatPosed(cell, House) + 1);
 
 				if (b->Class->IsCanUnitRepair) {
 					dist /= 2;
@@ -1774,7 +1773,7 @@ void TeamClass::TMission_DEPLOY(TeamMissionClass * mission, bool)
 		if (_Is_It_Playing(obj)) {
 			bool deploys = obj->RTTI == RTTI_UNIT && ((UnitClass *)obj)->Class->DeploysInto != NULL;
 			bool simple = obj->RTTI == RTTI_UNIT && ((UnitClass *)obj)->Class->IsSimpleDeployer;
-			bool infdeploy = obj->RTTI == RTTI_INFANTRY && FUN_005224E0(obj);
+			bool infdeploy = obj->RTTI == RTTI_INFANTRY && ((InfantryClass *)obj)->FUN_005224E0();
 
 			if (deploys) {
 				UnitClass * unit = (UnitClass *)obj;
@@ -2085,7 +2084,7 @@ void TeamClass::TMission_DESTROY_MEMBERS(TeamMissionClass * mission, bool)
 void TeamClass::TMission_ION_STORM_START(TeamMissionClass * mission, bool)
 {
 	if (!IonStormClass::Is_Ion_Storm_Active()) {
-		LightningStorm_Start(mission->Data.Value, Rule->LightningDeferment, DAT_00B0E948, false);
+		IonStormClass::Ion_Storm_Begin(mission->Data.Value, Rule->LightningDeferment, CELL_NONE, NULL);
 	}
 	IsNextMission = true;
 }
