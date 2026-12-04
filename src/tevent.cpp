@@ -56,7 +56,6 @@
 // _$E84
 DynamicVectorClass<TEventClass *> Events;
 
-namespace Unsorted { extern bool ArmageddonMode; }
 
 // FUNCTION: GAMEMD 0x0071E6A0
 TEventClass::TEventClass(void) :
@@ -195,7 +194,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 		Event != TEVENT_BUILD_INFANTRY &&
 		Event != TEVENT_BUILD_AIRCRAFT &&
 		Is_Time_Based()) {
-		if ((event != Event) || Unsorted::ArmageddonMode) {
+		if ((event != Event) || Debug_Map) {
 			return(false);
 		}
 	}

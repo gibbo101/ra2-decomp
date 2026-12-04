@@ -12,7 +12,6 @@
 #include "session.h"
 #include "globals.h"
 
-namespace Unsorted { extern bool ArmageddonMode; }
 
 
 // SYNTHETIC: GAMEMD 0x006B88D0 SYMBOL
@@ -152,7 +151,7 @@ void SpecialClass::Read_INI(CCINIClass & ini)
 	IsTiberiumMeteorites = ini.Get_Bool(SPECIAL, "Meteorites", IsTiberiumMeteorites);
 	IsVisceroid = ini.Get_Bool(SPECIAL, "Visceroids", IsVisceroid);
 
-	if (Session.Type == GAME_NORMAL || Unsorted::ArmageddonMode) {
+	if (Session.Type == GAME_NORMAL || Debug_Map) {
 		IsTGrowth = ini.Get_Bool(SPECIAL, "TiberiumGrows", IsTGrowth);
 		IsTSpread = ini.Get_Bool(SPECIAL, "TiberiumSpreads", IsTSpread);
 		IsDestroyBridges = ini.Get_Bool(SPECIAL, "DestroyableBridges", IsDestroyBridges);

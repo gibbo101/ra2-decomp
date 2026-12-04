@@ -68,6 +68,10 @@
 #include "tube.hh"
 #include "cast.h"
 
+extern bool AllowVoice;
+
+extern bool ScenarioActive;
+
 // TEMPLATE: GAMEMD 0x0045AF20
 // ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIPiggyback@@$1?_GUID_92fea800_a184_11d1_b70a_00a024ddafd1@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@@Z
 
@@ -1479,7 +1483,7 @@ bool FootClass::Active_Click_With(ActionType action, ObjectClass * object, bool 
 	return(true);
 }
 
-extern bool MoveFeedback;
+
 
 // FUNCTION: GAMEMD 0x004D7D50
 bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool is_waypoint)
@@ -1519,7 +1523,7 @@ bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell con
 
 		case ACTION_MOVE:
 		case 62:
-			if (MoveFeedback) {
+			if (AllowVoice) {
 				Coord coord = cell;
 				coord.Z = Map.Get_Height_GL(coord);
 				if (Map[coord].IsUnderBridge) {
@@ -2095,7 +2099,7 @@ AbstractClass * FootClass::Greatest_Threat(ThreatType method, Coord const & coor
 	return(target);
 }
 
-extern bool ScenarioStarted;
+
 
 // FUNCTION: GAMEMD 0x004D9960
 void FootClass::Detach(AbstractClass const * target, bool all)
@@ -2109,7 +2113,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 	}
 
 	if (ParasiteEatingMe == target) {
-		if (ParasiteEatingMe->Strength == 0 || !ScenarioStarted) {
+		if (ParasiteEatingMe->Strength == 0 || !ScenarioActive) {
 			ParasiteEatingMe = NULL;
 		}
 	}

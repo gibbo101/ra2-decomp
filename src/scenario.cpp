@@ -149,7 +149,7 @@ void __fastcall FUN_004B6C30(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_007781A0(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
-extern bool ScenarioStarted;
+
 extern void * AudioGroupAttribs1;
 extern int DAT_0083D834;
 extern bool DAT_00B054CC;
@@ -446,7 +446,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 
 	FUN_007781A0();
 
-	ScenarioStarted = true;
+	ScenarioActive = true;
 	TacticalActive = true;
 
 	if (Session.Type == GAME_INTERNET) {
@@ -1120,7 +1120,7 @@ void Do_Win(void)
 		}
 	}
 
-	ScenarioStarted = false;
+	ScenarioActive = false;
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
@@ -1338,7 +1338,7 @@ void Do_Lose(void)
 		}
 	}
 
-	ScenarioStarted = false;
+	ScenarioActive = false;
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
@@ -1499,7 +1499,7 @@ void Do_Restart(void)
 {
 	Load_Interface_Art();
 	Toggle_Display_Mode(false);
-	ScenarioStarted = false;
+	ScenarioActive = false;
 	TacticalActive = false;
 
 	if (ToolTips != NULL) {
@@ -1537,7 +1537,7 @@ void Do_Restart(void)
 // FUNCTION: GAMEMD 0x00686570
 void Do_Abort(void)
 {
-	ScenarioStarted = false;
+	ScenarioActive = false;
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();

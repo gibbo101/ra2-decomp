@@ -164,6 +164,8 @@ extern double const DAT_007ED720;
 extern double const DAT_007ED728;
 extern double const DAT_007ED730;
 
+extern bool Debug_Map;
+
 // SYNTHETIC: GAMEMD 0x0058B740 SYMBOL
 // _$E186
 // SYNTHETIC: GAMEMD 0x0058B760 SYMBOL
@@ -7215,7 +7217,6 @@ void MapGeneratorClass::Generate_Rural_Units(const Cell & cell)
 	}
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 
 static int Road_N_1Way[] = {95, 96, 97};
 static int Road_N_2Way[] = {0, 1, 2, 3, 4, 5, 11, 84, 85, 86, 87, 88, 89, 90, 91, 98, 99};
@@ -7348,8 +7349,8 @@ void MapGeneratorClass::Generate_Lights(void)
 	if (glite != STRUCT_NONE) {
 		HouseClass * hptr = House_From_HousesType(HouseTypeClass::From_Name("Special"));
 		if (hptr != NULL) {
-			bool old = Unsorted::ArmageddonMode;
-			Unsorted::ArmageddonMode = true;
+			bool old = Debug_Map;
+			Debug_Map = true;
 			int i;
 			for (i = 0; i < SeedData.NumPlayers; i++) {
 				Cell waypoint = Scen->Get_Waypoint_Cell(i);
@@ -7387,7 +7388,7 @@ void MapGeneratorClass::Generate_Lights(void)
 					tries--;
 				}
 			}
-			Unsorted::ArmageddonMode = old;
+			Debug_Map = old;
 		}
 	}
 }

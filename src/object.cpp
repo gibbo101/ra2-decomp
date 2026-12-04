@@ -43,6 +43,8 @@
 #include "vector.h"
 #include "voc.h"
 
+extern bool Debug_Map;
+
 // SYNTHETIC: GAMEMD 0x005F36F0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x005F3720 SYMBOL
@@ -71,7 +73,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F38E0 SYMBOL
 // _$E47
-namespace Unsorted { extern bool ArmageddonMode; }
 void __fastcall SetNavCycleMode(int mode);
 #include "msanim.h"
 
@@ -448,12 +449,12 @@ void ObjectClass::Unselect(void)
 // FUNCTION: GAMEMD 0x005F4520
 bool ObjectClass::Select(void)
 {
-	if (!Unsorted::ArmageddonMode && (IsInLimbo || IsSelected || !CanBeSelected())) {
+	if (!Debug_Map && (IsInLimbo || IsSelected || !CanBeSelected())) {
 		return(false);
 	}
 
 	TechnoClass * techno = Dynamic_Cast<TechnoClass *>(this);
-	if (!Unsorted::ArmageddonMode && Can_Player_Move() && techno && techno->IsALoaner) {
+	if (!Debug_Map && Can_Player_Move() && techno && techno->IsALoaner) {
 		return(false);
 	}
 	if (techno && techno->IsBeingWarpedOut()) {
@@ -547,7 +548,7 @@ bool ObjectClass::Render(Rect & cliprect, bool forced, bool extras_only) const
 {
 	Point2D point;
 
-	if (Unsorted::ArmageddonMode || !MainWindow || (forced || IsToDisplay) && !IsInLimbo) {
+	if (Debug_Map || !MainWindow || (forced || IsToDisplay) && !IsInLimbo) {
 		IsToDisplay = false;
 
 		if (TacticalMap->Coord_To_Pixel(Render_Coord(), point) || RTTI == RTTI_PARTICLESYSTEM) {

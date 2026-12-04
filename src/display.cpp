@@ -79,8 +79,6 @@
 #include <cmath>
 
 namespace Unsorted {
-	extern bool MoveFeedback;
-	extern bool ArmageddonMode;
 	extern int MuteSWLaunches;
 }
 extern bool Debug_ForceScenario;
@@ -347,7 +345,7 @@ bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, Houses
 		return(true);
 	}
 
-	if (Unsorted::ArmageddonMode) {
+	if (Debug_Map) {
 		return(true);
 	}
 
@@ -389,7 +387,7 @@ bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, Houses
 // FUNCTION: GAMEMD 0x004A9070
 bool DisplayClass::Passes_Shroud_Check(ObjectTypeClass const * object, HousesType house, Cell const * list, Cell const & trycell) const
 {
-	if (house != PlayerPtr->HeapID || Unsorted::ArmageddonMode) {
+	if (house != PlayerPtr->HeapID || Debug_Map) {
 		return(true);
 	}
 	if (list == NULL || trycell == CELL_NONE || object == NULL || object->RTTI != RTTI_BUILDINGTYPE) {
@@ -1645,7 +1643,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 // FUNCTION: GAMEMD 0x004AB9B0
 void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, ObjectClass * object, ActionType action, bool wsmall)
 {
-	if (object && ScenarioActive && GameActive && !Unsorted::ArmageddonMode && object->Visual_Character() == VISUAL_HIDDEN) {
+	if (object && ScenarioActive && GameActive && !Debug_Map && object->Visual_Character() == VISUAL_HIDDEN) {
 		object = NULL;
 	}
 	if (PendingObjectPtr) {
@@ -1672,7 +1670,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 				building = pending->RTTI == RTTI_BUILDING ? (BuildingClass *)pending : NULL;
 			}
 			building->ClearSidebarTabObject();
-			if (!Unsorted::ArmageddonMode) {
+			if (!Debug_Map) {
 				CurrentBuildingTypeCopy = PendingObject;
 				CurrentBuildingCopy = PendingObjectPtr;
 				CurrentFoundationCopy_CenterCell = cell;
@@ -1825,7 +1823,7 @@ void __fastcall Bandbox_Selection_Callback(ObjectClass * object)
 {
 	HouseClass * owner = object->Owner_HouseClass();
 	if (owner && owner->Is_Player_Control() && object->CanBeSelected() && object->CanBeSelectedNow() && !object->IsInLimbo && object->Select()) {
-		Unsorted::MoveFeedback = false;
+		AllowVoice = false;
 	}
 }
 
@@ -2384,7 +2382,7 @@ void DisplayClass::Read_INI(CCINIClass & ini)
 	Session.Update_Progress(68);
 	Call_Back();
 
-	IsometricTileTypeClass::Load_Tiles(Unsorted::ArmageddonMode || Debug_ForceScenario, Scen->IsRandom);
+	IsometricTileTypeClass::Load_Tiles(Debug_Map || Debug_ForceScenario, Scen->IsRandom);
 
 	Session.Update_Progress(69);
 	Call_Back();
@@ -2847,7 +2845,7 @@ void DisplayClass::Active_Click(ObjectClass * object, Cell cell, ActionType acti
 	ObjectClass * selected;
 	PathType waypoint_path = PATH_NONE;
 	char waypoint_id = 0;
-	if (Unsorted::ArmageddonMode) {
+	if (Debug_Map) {
 		return;
 	}
 	cell = Map.Clip_To_Map(cell);
@@ -2867,30 +2865,30 @@ void DisplayClass::Active_Click(ObjectClass * object, Cell cell, ActionType acti
 		for (index = 0; index < CurrentObject.Count(); index++) {
 			selected = CurrentObject[index];
 			CurrentObject[index]->Active_Click_With(selected->What_Action(object), object, false);
-			Unsorted::MoveFeedback = false;
+			AllowVoice = false;
 		}
 	} else if (action == ACTION_MOVE || action == ACTION_PATROL_WAYPOINT) {
 		for (index = 0; index < CurrentObject.Count(); index++) {
 			selected = CurrentObject[index];
 			CurrentObject[index]->Active_Click_With(selected->What_Action(cell), cell, cell, false);
-			Unsorted::MoveFeedback = false;
+			AllowVoice = false;
 		}
 	} else if (action == ACTION_NOMOVE) {
 		int count = CurrentObject.Count();
 		for (index = 0; index < count; index++) {
 			selected = CurrentObject[index];
 			CurrentObject[index]->Active_Click_With(selected->What_Action(cell), cell, cell, false);
-			Unsorted::MoveFeedback = false;
+			AllowVoice = false;
 		}
 	} else {
 		for (index = 0; index < CurrentObject.Count(); index++) {
 			Cell empty(-1, -1);
 			selected = CurrentObject[index];
 			CurrentObject[index]->Active_Click_With(selected->What_Action(cell), cell, empty, false);
-			Unsorted::MoveFeedback = false;
+			AllowVoice = false;
 		}
 	}
-	Unsorted::MoveFeedback = true;
+	AllowVoice = true;
 }
 
 // FUNCTION: GAMEMD 0x004AE9B0

@@ -15,6 +15,8 @@
 #include "_rect.h"
 #include <math.h>
 
+extern bool Debug_Map;
+
 // SYNTHETIC: GAMEMD 0x0072A690 SYMBOL
 // _$E41
 
@@ -133,7 +135,6 @@ void FUN_0072B130(void);
 void FUN_0072B230(void);
 #include "goptions.h"
 extern GameOptionsClass Options;
-namespace Unsorted { extern bool ArmageddonMode; }
 extern char const * DAT_00844C44;
 extern char const * DAT_00844C48;
 extern char const * DAT_00844C4C;
@@ -277,7 +278,7 @@ Rect __fastcall FUN_0072AD90(void)
 	r.X = 0;
 	r.Y = 0;
 	r.Height = Options.ScreenHeight;
-	if (!Options.IsSidebarOnRight && !Unsorted::ArmageddonMode) {
+	if (!Options.IsSidebarOnRight && !Debug_Map) {
 		r.X = 0xa8;
 	}
 	r.Width -= 0xa8;
@@ -3502,7 +3503,7 @@ Rect __fastcall Get_Title_Screen_Area(void)
 	Rect rect = VisibleRect;
 	rect.X = 0;
 	rect.Y = 0;
-	if (!Options.IsSidebarOnRight && !Unsorted::ArmageddonMode) {
+	if (!Options.IsSidebarOnRight && !Debug_Map) {
 		rect.X = 168;
 	}
 	rect.Width -= 168;

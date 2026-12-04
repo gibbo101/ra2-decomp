@@ -3212,7 +3212,7 @@ static inline void Replay_Anim(BuildingClass * building, BAnimType anim, bool da
 	}
 }
 
-namespace Unsorted { extern int MuteSWLaunches; extern bool ArmageddonMode; }
+namespace Unsorted { extern int MuteSWLaunches; }
 
 // FUNCTION: GAMEMD 0x00445F80
 void BuildingClass::Grand_Opening(bool captured)
@@ -3364,7 +3364,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			CreateGap();
 		}
 
-		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Unsorted::ArmageddonMode && (!House->FUN_0050B730() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
+		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Debug_Map && (!House->FUN_0050B730() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
 			Cell cell = Adjacent_Cell(Center_Coord().As_Cell(), FACING_S);
 
 			bool placed = false;
@@ -4277,7 +4277,6 @@ bool BuildingClass::Can_Be_Undeployed(void)
 	return(false);
 }
 
-namespace Unsorted { extern bool MoveFeedback; }
 
 // FUNCTION: GAMEMD 0x00449C30
 int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
@@ -4463,10 +4462,10 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 						QueuedVoiceIndex = -1;
 						PlayingVoiceIndex = -1;
 						if (selected) {
-							bool feedback = Unsorted::MoveFeedback;
-							Unsorted::MoveFeedback = false;
+							bool feedback = AllowVoice;
+							AllowVoice = false;
 							unit->Select();
-							Unsorted::MoveFeedback = feedback;
+							AllowVoice = feedback;
 						}
 						for (i = 0; i < targetters.Count(); i++) targetters[i]->Assign_Target(unit);
 					} else {
@@ -4519,7 +4518,6 @@ void BuildingClass::FireLaser(Coord coords)
 	SupportingPrisms = 0;
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 void __fastcall FUN_00660B80(Cell const & cell);
 
 // FUNCTION: GAMEMD 0x0044ACF0
@@ -5252,7 +5250,7 @@ bool BuildingClass::Revealed(HouseClass * house)
 bool BuildingClass::Enter_Idle_Mode(bool initial, bool)
 {
 	MissionType mission = MISSION_GUARD;
-	if (!initial || ScenarioInit || Unsorted::ArmageddonMode) {
+	if (!initial || ScenarioInit || Debug_Map) {
 		Begin_Mode(BSTATE_IDLE);
 		mission = MISSION_GUARD;
 	} else {

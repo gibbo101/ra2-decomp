@@ -68,7 +68,7 @@
 // _$E100
 
 namespace Game { extern void * hIMC; }
-namespace Unsorted { extern bool ScenarioStarted; extern int CurrentFrame; extern bool ArmageddonMode; }
+namespace Unsorted { extern int CurrentFrame; }
 
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall FUN_005BF500(bool state);
@@ -102,7 +102,7 @@ void Focus_Restore(void)
 	FUN_004068E0("Focus_Restore()\n");
 	Audio_Focus_Regain();
 	FUN_004068E0("Focus_Restore(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
-	if (DAT_00887640 && DAT_00B73560 == true && !Unsorted::ArmageddonMode) {
+	if (DAT_00887640 && DAT_00B73560 == true && !Debug_Map) {
 		DAT_00887640->Capture_Mouse();
 	}
 	if (!WindowedMode) {
@@ -113,23 +113,23 @@ void Focus_Restore(void)
 			((DSurface *)HiddenSurface)->Restore_Check();
 		}
 		if (CompositeSurface != NULL && ((DSurface *)CompositeSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!ScenarioActive || Unsorted::CurrentFrame > 16) {
 				CompositeSurface->Fill(0);
 			}
 		}
 		if (TileSurface != NULL && ((DSurface *)TileSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!ScenarioActive || Unsorted::CurrentFrame > 16) {
 				TileSurface->Fill(0);
 			}
 		}
 		if (SidebarSurface != NULL && ((DSurface *)SidebarSurface)->Restore_Check()) {
 			Map.IsForceCompleteRedraw = true;
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!ScenarioActive || Unsorted::CurrentFrame > 16) {
 				SidebarSurface->Fill(0);
 			}
 		}
 		if (VisibleSurface != NULL && ((DSurface *)VisibleSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!ScenarioActive || Unsorted::CurrentFrame > 16) {
 				VisibleSurface->Fill_Rect(VisibleRect, 0);
 			}
 		}
@@ -192,7 +192,7 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 			if (SpecialDialog == 0) {
 				if (GameInFocus == true || WindowedMode == true) {
 					if (DAT_00887640 != NULL && VisibleSurface != NULL && HiddenSurface != NULL && CompositeSurface != NULL) {
-						if (Unsorted::ScenarioStarted == true) {
+						if (ScenarioActive == true) {
 							Update_Visible_Surface(DAT_00887640->Is_Captured(), CompositeSurface);
 							Map.Blit_Sidebar(true);
 							ValidateRect(hwnd, NULL);

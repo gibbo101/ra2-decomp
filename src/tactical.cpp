@@ -124,7 +124,6 @@ void __fastcall SetNavCycleMode(int mode);
 extern ObjectClass const * DAT_00880978;
 extern int DAT_0088097C;
 extern int DAT_00880980;
-namespace Unsorted { extern bool ArmageddonMode; }
 struct FileSystem {
 	static void const * LoadFile(char const * name, bool as_shape);
 	static ShapeSet * GRFXTXT_SHP;
@@ -1072,7 +1071,7 @@ void Tactical::Clear_Caption_Text(void)
 // FUNCTION: GAMEMD 0x006D4E20
 void Tactical::Draw_Screen_Text(wchar_t const * text)
 {
-	if (Unsorted::ArmageddonMode) {
+	if (Debug_Map) {
 		return;
 	}
 	if (text == NULL || wcslen(text) == 0) {
@@ -1144,7 +1143,7 @@ void Tactical::Draw_Placement(bool drawtrans)
 
 		RTTIType rtti = Map.PendingObject->Fetch_RTTI();
 
-		if (Unsorted::ArmageddonMode && Map.PendingObjectPtr != NULL) {
+		if (Debug_Map && Map.PendingObjectPtr != NULL) {
 			Coord coord = Coord(start + Map.ZoneCell + Map.ZoneOffset, 0);
 			if (rtti == RTTI_BUILDINGTYPE) {
 				coord = Coord_Whole(coord);
@@ -1170,7 +1169,7 @@ void Tactical::Draw_Placement(bool drawtrans)
 		}
 	}
 
-	if (!Unsorted::ArmageddonMode && Map.CurrentBuildingTypeCopy) {
+	if (!Debug_Map && Map.CurrentBuildingTypeCopy) {
 		if (Map.CurrentBuildingTypeCopy->Fetch_RTTI() == RTTI_BUILDINGTYPE && ((BuildingTypeClass const *)Map.CurrentBuildingTypeCopy)->IsGate) {
 			dims = Cell(3, 3);
 			start = Cell(-1, -1);
@@ -1360,7 +1359,7 @@ void Tactical::Set_Tactical_Position(Point2D const & point)
 {
 	Point2D clamped = point;
 	Point2D result;
-	if (Clamp_To_Tactical_Rect(clamped) && !Unsorted::ArmageddonMode) {
+	if (Clamp_To_Tactical_Rect(clamped) && !Debug_Map) {
 		result = clamped;
 	} else {
 		result = point;
@@ -2337,7 +2336,7 @@ void Tactical::Draw_Objects(bool forced)
 			if (obj2->IsVisible && obj2 != NULL && obj2->Is_Techno()) {
 				if (obj2->Is_Foot()) {
 					obj2->Destination_Coord();
-					if (MainWindow && !Unsorted::ArmageddonMode && Scen->Special.IsFogOfWar && Map.Is_Fogged(obj2->PositionCoord)) {
+					if (MainWindow && !Debug_Map && Scen->Special.IsFogOfWar && Map.Is_Fogged(obj2->PositionCoord)) {
 						continue;
 					}
 				}
@@ -2379,7 +2378,7 @@ void Tactical::Draw_Buildings(bool forced, Rect const & area, Rect const & clipr
 	Rect inter = Intersect(area, cliprect);
 	for (int i = 0; i < DisplayClass::Layer[LAYER_GROUND].Count(); i++) {
 		ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
-		if (obj->RTTI == RTTI_BUILDING && (!((BuildingClass*)obj)->IsFogged || Unsorted::ArmageddonMode)) {
+		if (obj->RTTI == RTTI_BUILDING && (!((BuildingClass*)obj)->IsFogged || Debug_Map)) {
 			Rect render = obj->Get_Render_Rect() + Point2D(TacticalRect.X, TacticalRect.Y);
 			if (render.Is_Overlapping(inter)) {
 				Rect clip = cliprect;
@@ -2837,7 +2836,7 @@ void Tactical::Draw_Waypoints(bool inshroud)
 	int framecount = Map.Get_Mouse_Frame_Count(cursor);
 	int frame = WaypointAnimCounter % framecount + start;
 
-	if (Unsorted::ArmageddonMode) {
+	if (Debug_Map) {
 		return;
 	}
 
