@@ -6330,3 +6330,4 @@ address,name,symbol,evidence
 0x007EEF3C,ColorOp,?ColorOp@@3KB,4 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
+0x00ABECA0,seed_text,src/mapgen.cpp::_?seed_text@?1??Set_Settings@MapSeedClass@@QAEXPAUHWND__@@@Z@4PADA,MapSeedClass::Set_Settings at 0x00596E50 formats Seed and sends the same buffer to the dialog; the base RA2 function uses a 24-byte static buffer.
