@@ -64,7 +64,6 @@ namespace UI { void RegisterWindow(HWND window, int id); }
 
 class GameModeOptionsClass { public: static int Instance; };
 MultiplayerGameMode * First_Game_Mode(void);
-int FUN_00775B20(void);
 
 void __fastcall FUN_0077E430(char * buffer);
 void __fastcall Net2EncodeGameopt(char * buffer);
@@ -514,7 +513,7 @@ static inline MultiplayerGameMode *Get_Selected_Game_Mode(HWND window)
 // FUNCTION: GAMEMD 0x005E2FA0
 void Refresh_Selected_Mode(void)
 {
-	if (FUN_00775B20() == 0x6b) {
+	if (WS_Top_Window_ID() == 0x6b) {
 		HWND dialog = WS_Top_Window();
 		MultiplayerGameMode *mode = Get_Selected_Game_Mode(dialog);
 		if (mode != NULL) {
@@ -887,7 +886,6 @@ void __fastcall Set_Slot_Names(wchar_t * list);
 void __fastcall FUN_005EBA00(HWND dialog);
 void __fastcall FUN_005EBDD0(HWND dialog, int start, int end, MultiplayerGameMode * mode);
 void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enable);
-void __fastcall FUN_005E74E0(HWND dialog);
 void FUN_005EE3A0(void);
 void __fastcall FUN_005EE510(int arg);
 void FUN_00785360(void);
@@ -1255,7 +1253,7 @@ bool DecodePubGameopt(char * options, char * name)
 			return(false);
 		}
 
-		int topid = FUN_00775B20();
+		int topid = WS_Top_Window_ID();
 		if (topid != IDD_MPLAYER_HOST && topid != IDD_MPLAYER_GUEST) {
 			SendDlgItemMessage(GameoptWindow(), IDC_USERS, OD_DISABLEPAINT, 0, 1);
 		}
@@ -1420,7 +1418,7 @@ bool DecodePubGameopt(char * options, char * name)
 					SendPublicGameopts("K1");
 				}
 			}
-			FUN_005E74E0(GameoptWindow());
+			Update_Network_Dialog_Preview(GameoptWindow());
 			int count = (Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= Session.ScenarioMaxPlayers) ? Scen->NumCoopHumanStartSpots : Session.ScenarioMaxPlayers;
 			FUN_004E4FC0(count);
 			if (topid == IDD_MPLAYER_GUEST || topid == IDD_WOL_GUEST) {
@@ -1765,7 +1763,6 @@ extern int DAT_00AC0D30;
 extern int DAT_00AC10E0;
 extern wchar_t DAT_00AC0EC8[];
 void __fastcall FUN_005E7BF0(int slot);
-void __fastcall FUN_005E74E0(HWND dialog);
 void FUN_0058BB30(void);
 bool WOL_Wait_Callback(void);
 int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -1816,12 +1813,12 @@ bool Scenario_Select_Callback(void)
 				MultiplayerMapPreview = new MapPreviewClass;
 				MultiplayerMapPreview->Read_PCX_Preview("RandMap.img");
 				if (MultiplayerMapPreview->Get_Preview_Surface() == NULL) {
-					FUN_005E74E0(DAT_00AC0D40);
+					Update_Network_Dialog_Preview(DAT_00AC0D40);
 				}
 				InvalidateRect(DAT_00AC0D40, NULL, FALSE);
 				FUN_0058BB30();
 			} else {
-				FUN_005E74E0(DAT_00AC0D40);
+				Update_Network_Dialog_Preview(DAT_00AC0D40);
 			}
 			DAT_00AC0D30 = found;
 			Session.Options.ScenarioIndex = DAT_00AC10E0;
@@ -2052,7 +2049,6 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 bool FUN_0048D1D0(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 
-void __fastcall FUN_007757E0(HWND window, int flag);
 bool __fastcall FUN_005DB650(int count, bool full, bool ai);
 bool __fastcall FUN_007A2800(int count, bool full, bool ai);
 bool __fastcall Skirmish_Has_Computer_After(int count);
@@ -2151,7 +2147,7 @@ apply:
 	mode->vt_entry_18();
 	mode->UnfixAlliances();
 
-	FUN_007757E0(dialog, 1);
+	WS_Destroy_Dialog(dialog, 1);
 	HWND window = WS_Find_Dialog(0xc2);
 	if (window == NULL) {
 		window = WS_Find_Dialog(0xc9);
@@ -3261,7 +3257,7 @@ NodeNameType * __fastcall FUN_005E9800(int kind)
 // FUNCTION: GAMEMD 0x005E9850
 void FUN_005E9850(void)
 {
-	if (FUN_00775B20() != 0xbc) {
+	if (WS_Top_Window_ID() != 0xbc) {
 		HWND window = WS_Find_Dialog(0xc2);
 		if (!window) {
 			window = WS_Find_Dialog(0xc9);
@@ -4606,11 +4602,11 @@ void __fastcall Load_Random_Map_Preview(HWND dialog)
 		MultiplayerMapPreview = new MapPreviewClass;
 		MultiplayerMapPreview->Read_PCX_Preview("RandMap.img");
 		if (MultiplayerMapPreview->Get_Preview_Surface() == NULL) {
-			FUN_005E74E0(dialog);
+			Update_Network_Dialog_Preview(dialog);
 		}
 		InvalidateRect(dialog, NULL, FALSE);
 	} else {
-		FUN_005E74E0(dialog);
+		Update_Network_Dialog_Preview(dialog);
 	}
 }
 

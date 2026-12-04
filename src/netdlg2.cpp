@@ -1651,14 +1651,12 @@ void __fastcall FUN_004E4FC0(int count);
 void __fastcall Clear_Observer_Slots(HWND dialog);
 bool __fastcall Reset_AI_Slots(HWND dialog);
 int __fastcall FUN_005E68A0(HWND window);
-void __fastcall FUN_005E74E0(HWND dialog);
 bool FUN_00608070(HWND dialog);
 void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass * out);
 void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int flag);
 bool Is_Host(void);
 void Send_Slot_Names(void);
 namespace UI { void __fastcall CenterWindow(HWND window); }
-void __fastcall FUN_005E32D0(bool force, bool now);
 namespace Randomizer { extern Random2Class Global; }
 BOOL CALLBACK Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern int DAT_008316A4;
@@ -1770,7 +1768,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x6a1:
 			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
 				Set_Slot_Country(window, LOWORD(wparam));
-				FUN_005E32D0(true, false);
+				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
 			}
 			break;
@@ -1779,7 +1777,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x6a2:
 			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
 				FUN_005E9C00(window, LOWORD(wparam));
-				FUN_005E32D0(true, false);
+				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
 			}
 			break;
@@ -1797,11 +1795,11 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			if (FUN_005E68A0(MainWindow) == 2) {
 				Session.Options.ScenarioIndex = scenario;
 				FUN_005E7BF0(scenario);
-				FUN_005E74E0(window);
+				Update_Network_Dialog_Preview(window);
 				IsRandomMap = true;
 				ShowWindow(window, SW_SHOW);
 				Load_Random_Map_Preview(window);
-				FUN_005E32D0(true, false);
+				PumpGameopts(true, false);
 				InvalidateRect(window, NULL, FALSE);
 				break;
 			}
@@ -1829,7 +1827,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				Session.Options.AIPlayers = 0;
 				Send_Slot_Names();
 				_Net2DisplayUsers(false);
-				FUN_005E32D0(true, false);
+				PumpGameopts(true, false);
 				break;
 			}
 			_Net2DisplayUsers(true);
@@ -1840,7 +1838,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x6aa: case 0x6ab:
 			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
 				Set_Slot_Color(window, LOWORD(wparam));
-				FUN_005E32D0(true, false);
+				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
 			}
 			break;
@@ -1848,7 +1846,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x76d: case 0x76e: case 0x76f: case 0x770: case 0x771: case 0x772: case 0x773: case 0x774:
 			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
 				FUN_005E9DB0(window, LOWORD(wparam));
-				FUN_005E32D0(true, false);
+				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
 			}
 			break;
@@ -2262,7 +2260,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 		Ipx.Send_Global_Message(&mypacket, sizeof(GlobalPacketType), 1, address, 0, 0);
 
 		if (!stricmp(packet->Name, FUN_007350C0(Session.Players[0]->Name))) {
-			FUN_005E32D0(true, true);
+			PumpGameopts(true, true);
 			if (Session.MPGameMode) {
 				Session.MPGameMode->vt_entry_60();
 			}

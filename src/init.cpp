@@ -199,7 +199,6 @@ namespace Game {
 	bool __cdecl CallBack(void);
 	extern int Seed;
 	extern unsigned char RecordingFlag;
-	extern HWND hWnd;
 	extern HINSTANCE hInstance;
 	extern int ObserverMode;
 }
@@ -519,7 +518,7 @@ bool Init_Rules(void)
 	if (Rules.Count() == 1) {
 		RuleINI = Rules[0];
 	} else {
-		int rules_choice = DialogBoxParam(Game::hInstance, MAKEINTRESOURCE(147), Game::hWnd, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
+		int rules_choice = DialogBoxParam(Game::hInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
 		if (rules_choice == -1) {
 			rules_choice = 0;
 		}
@@ -906,7 +905,7 @@ static CampaignType Choose_Campaign(void)
 	HWND dialog = UI::BeginDialog(0x94, Campaign_Choice_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&pick);
-		Center_Window_Within_Window(dialog, Game::hWnd);
+		Center_Window_Within_Window(dialog, MainWindow);
 		OwnerDraw::Display_Dialog(dialog);
 		while (!pick.Done && UI::Updated() != true) {
 			if (DAT_00825C20 != -1 && DAT_00A8F7A0 < AudioGetTime()) {
@@ -2405,7 +2404,7 @@ void FUN_005312A0(void)
 	}
 
 	RECT client;
-	GetClientRect(Game::hWnd, &client);
+	GetClientRect(MainWindow, &client);
 	Rect bounds(0, 0, client.right - client.left, client.bottom - client.top);
 	if (shp != NULL) {
 		Point2D pt((bounds.Width - shp->Get_Width()) / 2, (bounds.Height - shp->Get_Height()) / 2);

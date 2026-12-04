@@ -64,10 +64,10 @@
 extern int DAT_008316A4;
 extern wchar_t DAT_00887734[];
 void __fastcall Fill_Side_Combos(HWND dialog);
-void __fastcall FUN_005E74E0(HWND dialog);
+void Update_Network_Dialog_Preview(HWND dialog);
+void PumpGameopts(bool force, bool now);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
-void __fastcall FUN_005E32D0(bool force, bool now);
 void __fastcall FUN_005C6120(DynamicVectorClass<NodeNameType *> * vec);
 extern bool DAT_0089E04C;
 int __fastcall Get_Selected_Scenario_Row(void);
@@ -85,7 +85,6 @@ void Init_Random(void);
 HWND WS_Find_Dialog(int id);
 HWND GameoptWindow(void);
 void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
-int FUN_00775B20(void);
 extern char DAT_0082DC84[];
 extern char DAT_0081F1D4[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
@@ -284,11 +283,11 @@ void MPCooperative::vt_entry_20(void)
 			Current->Get_Campaign_Type(&index);
 			bool remove = false;
 			if (FUN_005C1980(this) != index) {
-				if (FUN_00775B20() == 0x6b) {
+				if (WS_Top_Window_ID() == 0x6b) {
 					remove = true;
 				}
 			}
-			if (!remove && FUN_00775B20() != 0x6b) {
+			if (!remove && WS_Top_Window_ID() != 0x6b) {
 				remove = true;
 			}
 			if (remove) {
@@ -412,7 +411,7 @@ bool MPCooperative::vt_entry_18(void)
 			return(false);
 		}
 		Field48 = true;
-	} else if (FUN_00775B20() == 0x6b) {
+	} else if (WS_Top_Window_ID() == 0x6b) {
 		CoopCampaignClass * old = Current;
 		if (old) {
 			old->FUN_0049B720();
@@ -1343,7 +1342,7 @@ void MPCooperative::vt_entry_9C(void)
 // FUNCTION: GAMEMD 0x005C3F80
 void MPCooperative::vt_entry_90(void)
 {
-	if (FUN_00775B20() == 0x6b) {
+	if (WS_Top_Window_ID() == 0x6b) {
 		if (Field49) {
 			HWND list = GetDlgItem(WS_Top_Window(), 0x553);
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
@@ -1388,9 +1387,9 @@ void MPCooperative::vt_entry_90(void)
 		if (options) {
 			FUN_005E2EF0(options, this);
 			Set_Skirmish_Dialog_Text(options);
-			FUN_005E74E0(options);
+			Update_Network_Dialog_Preview(options);
 		}
-		FUN_005E32D0(true, true);
+		PumpGameopts(true, true);
 	}
 	if (Current) {
 		Current->Set_Players(DAT_00887734, DAT_00887734);
@@ -1415,7 +1414,7 @@ void MPCooperative::vt_entry_94(void)
 	if (!Current->FUN_0049D120()) {
 		return;
 	}
-	if (FUN_00775B20() == 0x6b) {
+	if (WS_Top_Window_ID() == 0x6b) {
 		if (!Field49) {
 			char buffer[_MAX_PATH];
 			Current->Saved_Map_Is_Undefined(buffer);
