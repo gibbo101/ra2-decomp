@@ -823,11 +823,11 @@ HouseClass::~HouseClass(void)
 
 	PowerEvents = NULL;
 
-	PointerExpiredNotification::NotifyInvalidType.Delete(this);
-	PointerExpiredNotification::NotifyInvalidFactory.Delete(this);
-	PointerExpiredNotification::NotifyInvalidWaypoint.Delete(this);
-	PointerExpiredNotification::NotifyInvalidTag.Delete(this);
-	PointerExpiredNotification::NotifyInvalidObject.Delete(this);
+	AbstractTypePtrTracker.Delete(this);
+	FactoryPtrTracker.Delete(this);
+	WaypointPathPtrTracker.Delete(this);
+	TagPtrTracker.Delete(this);
+	ObjectPtrTracker.Delete(this);
 
 	if (DAT_0089C374 == this) {
 		DAT_0089C374 = NULL;

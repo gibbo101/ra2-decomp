@@ -326,7 +326,7 @@ AnimClass::~AnimClass(void)
 		AnimClass::Limbo();
 	}
 
-	PointerExpiredNotification::NotifyInvalidType.Delete(this);
+	AbstractTypePtrTracker.Delete(this);
 
 	if (Type != NULL) {
 		Type->Free_Image();

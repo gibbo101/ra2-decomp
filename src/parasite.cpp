@@ -12,6 +12,7 @@
 #include "foot.h"
 #include "globals.h"
 #include "notify.h"
+#include "tracker.h"
 #include "swizzle.h"
 #include "_map.h"
 #include "cell.h"
@@ -119,7 +120,7 @@ void ParasiteClass::Clear_Grapple(void)
 		GrappleAnim = NULL;
 	}
 	if (GrappleAnimGotInvalid) {
-		PointerExpiredNotification::NotifyInvalidAnim.Delete(this);
+		AnimPtrTracker.Delete(this);
 		GrappleAnimGotInvalid = false;
 	}
 }
@@ -131,7 +132,7 @@ HRESULT STDMETHODCALLTYPE ParasiteClass::Load(IStream * stream)
 	if (result >= 0) {
 		new (this) ParasiteClass(NoInitClass());
 		if (GrappleAnim != NULL) {
-			PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+			AnimPtrTracker.Add(this);
 		}
 		Swizzle_Pointer(&Owner);
 		Swizzle_Pointer(&Victim);
@@ -224,7 +225,7 @@ void ParasiteClass::UpdateSquid(void)
 					AnimClass * grapple = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
 					if (grapple != NULL) {
 						GrappleAnim = grapple;
-						PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+						AnimPtrTracker.Add(this);
 					}
 				}
 			}

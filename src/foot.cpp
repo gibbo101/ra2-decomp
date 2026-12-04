@@ -174,7 +174,7 @@ FootClass::FootClass(HouseClass * house) :
 	MoveSoundAudioController.Init();
 	Feet.Add(this);
 	AbstractFlags |= 4;
-	PointerExpiredNotification::NotifyInvalidTeam.Add(this);
+	TeamPtrTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x004D3540
@@ -198,7 +198,7 @@ FootClass::~FootClass(void)
 	}
 
 	Feet.Delete(this);
-	PointerExpiredNotification::NotifyInvalidTeam.Delete(this);
+	TeamPtrTracker.Delete(this);
 
 	if (ParasiteImUsing != NULL) {
 		delete ParasiteImUsing;
