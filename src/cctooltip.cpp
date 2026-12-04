@@ -19,6 +19,8 @@
 #include <math.h>
 #include "bitfont.h"
 
+CCToolTip * ToolTips;
+
 // SYNTHETIC: GAMEMD 0x00478990 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004789B0 SYMBOL
