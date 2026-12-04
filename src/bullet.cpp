@@ -1021,7 +1021,7 @@ void BulletClass::Detonate(Coord const & coord)
 		if (Payback != NULL) {
 			house = Payback->House;
 		}
-		result = MapClass::DamageArea(coord, damage, Payback, Warhead, true, house);
+		result = Explosion_Damage(coord, damage, Payback, Warhead, true, house);
 		if (!IsActive) return;
 		if (result == 2) {
 			nullified = true;

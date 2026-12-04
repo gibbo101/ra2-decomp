@@ -880,7 +880,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 				return;
 			} else {
 				if (&Map[Center_Coord()] == NavCom) {
-					MapClass::DamageArea(PositionCoord, Rule->BridgeStrength, this, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rule->BridgeStrength, this, Rule->C4Warhead, true, NULL);
 
 					Stop_Driver();
 					Scatter(Adjacent_Cell(PositionCoord, (FacingType)PrimaryFacing.Current().As_Dir8()), true, true);
@@ -889,8 +889,8 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 					if (NavCom == NULL || Map[NavCom->Center_Coord()].Land_Type() == LAND_WATER) {
 						Mark(MARK_DOWN);
 					}
-					MapClass::DamageArea(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
-					MapClass::DamageArea(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
 					if (!IsActive) {
 						return;
 					}
