@@ -70,7 +70,6 @@ int FUN_00775B20(void);
 void __fastcall FUN_0077E430(char * buffer);
 void __fastcall Net2EncodeGameopt(char * buffer);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
-int __fastcall FUN_0069B720(SessionClass * session);
 void Wol_Send_Start_Reminder(void);
 void Show_Joiner_Status(void);
 void FUN_007A27D0(void);
@@ -766,7 +765,7 @@ void SendPrivateGameopts(char const * player, char const * options)
 		packet.Command = NET_PRIV_GAMEOPT;
 		strcpy(packet.Name, Session.Handle);
 		strcpy(packet.Options.Buf, options);
-		Session.GPacket.Options.Color = FUN_0069B720(&Session);
+		Session.GPacket.Options.Color = Session.FUN_0069B720();
 		Session.GPacket.Options.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		for (int i = 1; i < Session.Players.Count(); i++) {
 			if (stricmp(FUN_007350C0(Session.Players[i]->Name), player) == 0) {
