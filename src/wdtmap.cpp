@@ -28,7 +28,7 @@ extern char DAT_00889F64[];
 
 extern bool DAT_008487BC;
 extern bool DAT_008487BD;
-void __fastcall FUN_0072E450(Surface * surface, Rect * rect, int flag);
+void __fastcall FUN_0072E450(Surface * surface, Rect const * rect, bool flag);
 
 class MSFrameAnim : public MSAnim
 {

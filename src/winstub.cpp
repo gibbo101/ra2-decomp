@@ -574,7 +574,7 @@ int __fastcall OwnerDraw::ServiceIMEMessage(HWND hwnd, UINT message, WPARAM wPar
 }
 
 extern int WideScreenThreshold;
-extern bool __fastcall Fill_Surface_Rect(Surface * surface, Rect const & rect, int color);
+void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool flag);
 extern Rect __fastcall Get_Title_Screen_Area(void);
 
 namespace OwnerDraw {
@@ -651,7 +651,7 @@ void __fastcall Load_Title_Screen(char const * name, Surface * surface, PaletteC
 		int surface_height = surface->Get_Height();
 		Rect screen(0, 0, surface_width, surface_height);
 		BSurface * black = new BSurface(surface_width, surface_height, 2);
-		Fill_Surface_Rect(black, screen, 0);
+		Fill_Surface_Rect(black, &screen, false);
 		surface->Blit_From(*black, false, true);
 		delete black;
 

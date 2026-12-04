@@ -1948,7 +1948,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 	return(true);
 }
 
-void __fastcall Fill_Surface_Rect(BSurface * image, Rect * rect, int flag);
+void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool flag);
 
 extern RandomStraw CryptRandom;
 int __cdecl FUN_0053E720(void);
