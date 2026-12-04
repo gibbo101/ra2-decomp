@@ -85,7 +85,7 @@ void __fastcall FUN_0046D360(wchar_t * buffer, int seconds)
 
 bool __fastcall FUN_005E93F0(NodeNameType * slot);
 bool __fastcall Is_AI_Entry(NodeNameType * slot);
-extern bool DAT_0089E000[8];
+bool DAT_0089E000[8];
 
 // FUNCTION: GAMEMD 0x0046D400
 void __fastcall FUN_0046D400(int count)
