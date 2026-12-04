@@ -3048,7 +3048,7 @@ SHPStruct * DAT_00B0FA00;
 SHPStruct * DAT_00B0FA3C;
 SHPStruct * DAT_00B0FA48;
 SHPStruct * DAT_00B0FA50;
-extern SHPStruct * RadarAnimShape;
+SHPStruct * RadarAnimShape;
 SHPStruct * DAT_00B0FA70;
 SHPStruct * DAT_00B0FA8C;
 SHPStruct * DAT_00B0FA90;

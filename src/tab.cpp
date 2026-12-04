@@ -79,11 +79,11 @@ ShapeButtonClass CommandBarStatics::ButtonA;
 // _$E129
 ShapeButtonClass CommandBarStatics::ButtonB;
 
-extern void * DAT_00B0C148[];
-extern bool DAT_00B0CBDC[];
+void * DAT_00B0C148[25];
+bool DAT_00B0CBDC[25];
 extern char const * DAT_008427D0[11];
 int DAT_008427CC = -1;
-extern int DAT_00B0CB78[];
+int DAT_00B0CB78[25];
 
 // FUNCTION: GAMEMD 0x006CFC80
 void __fastcall Free_Button_Shape(int index)
@@ -184,7 +184,7 @@ int __fastcall Team_Number(int value)
 int DAT_00B0CD24;
 int DAT_00B0CB3C;
 int DAT_00B0C1B8;
-extern int DAT_00B0CB20;
+int DAT_00B0CB20;
 int DAT_00B0CB68;
 int DAT_00B0CC1C;
 int DAT_00B0CB6C;
@@ -731,8 +731,7 @@ void TabClass::Close_Thumb(void)
 	}
 }
 
-void __fastcall FUN_00723EA0(ShapeButtonClass * button);
-void __fastcall FUN_00723EB0(ShapeButtonClass * button);
+
 
 // FUNCTION: GAMEMD 0x006D1770
 bool TabClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
@@ -740,14 +739,14 @@ bool TabClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 	if (unknown == 0x11C7) {
 		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
 		if (b && !b->IsOn) {
-			FUN_00723EA0(b);
+			b->Turn_On();
 		}
 		return true;
 	}
 	if (unknown == 0x11C8) {
 		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
 		if (b && b->IsOn) {
-			FUN_00723EB0(b);
+			b->Turn_Off();
 		}
 		return true;
 	}

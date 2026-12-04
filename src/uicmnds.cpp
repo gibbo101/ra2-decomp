@@ -86,10 +86,10 @@ int DAT_00845550 = -100;
 int DAT_00845554 = -1;
 void __fastcall Group_Reselect(int group);
 void __fastcall FUN_006DA740(Tactical * tactical);
-void FUN_0070D150(void);
-class PlanningNode;
-PlanningNode * FUN_0063AC60(void);
-void __fastcall FUN_00637D00(PlanningNode * node);
+
+class PlanningNodeClass;
+PlanningNodeClass * FUN_0063AC60(void);
+void __fastcall FUN_00637D00(PlanningNodeClass * node);
 void Planning_Begin(void);
 void Planning_End(void);
 void __fastcall Planning_Intro(bool a, bool b);
@@ -391,7 +391,7 @@ void __fastcall FUN_007311C0(int group)
 		}
 	}
 	AllowVoice = true;
-	FUN_0070D150();
+	TechnoClass::Reset_Action_Line_Timer();
 }
 
 // FUNCTION: GAMEMD 0x007313A0
@@ -466,7 +466,7 @@ void FUN_007315A0(void)
 		}
 	}
 place:
-	Coord base = PlayerPtr->Get_Base_Coord();
+	Coord base = PlayerPtr->FUN_0050DF30();
 	if (!(base == COORD_NONE) && !(base == CELL_CENTER_COORD)) {
 		other = base;
 	}
@@ -503,7 +503,7 @@ void FUN_007318F0(void)
 // FUNCTION: GAMEMD 0x00731A10
 void Delete_Command(void)
 {
-	PlanningNode * node = FUN_0063AC60();
+	PlanningNodeClass * node = FUN_0063AC60();
 	if (node) {
 		FUN_00637D00(node);
 	} else {
@@ -665,7 +665,7 @@ extern bool DAT_00B0FE64;
 unsigned char __fastcall Is_Techno(ObjectClass * object);
 bool __fastcall Is_Owned_Active(TechnoClass * techno, int unused);
 int __fastcall FUN_007325C0(TechnoClass * techno, int unused);
-void __fastcall FUN_006DA770(Tactical * tactical);
+bool __fastcall FUN_006DA770(Tactical * tactical);
 extern Tactical * TacticalMap;
 
 // FUNCTION: GAMEMD 0x00731D90
@@ -941,7 +941,7 @@ int __fastcall Is_Player_Alive_Unit_Of(TechnoClass * techno, char const * name)
 }
 
 namespace Unsorted { bool TypeSelecting; }
-extern unsigned TypeSelectKeyTime;
+unsigned TypeSelectKeyTime;
 void __fastcall FUN_00732950(void);
 
 typedef DynamicVectorClass<char const *> NameList;

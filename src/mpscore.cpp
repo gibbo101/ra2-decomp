@@ -208,9 +208,7 @@ int __cdecl Sort_Scores(void const * a, void const * b)
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
-struct OwnerDraw {
-	static void __fastcall GetRectangle(HWND window, RECT * rect);
-};
+#include "windlg.h"
 extern int WestwoodOnline_GameID;
 extern Surface * AlternateSurface;
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
@@ -325,10 +323,10 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 
 		case WM_PAINT:
 			item = GetDlgItem(window, 0x6d2);
-			OwnerDraw::GetRectangle(item, &first);
+			Get_Display_Rect(item, &first);
 			int last_id = DAT_0082FD5C[Session.NumScores - 1][4];
 			item = GetDlgItem(window, last_id);
-			OwnerDraw::GetRectangle(item, &last);
+			Get_Display_Rect(item, &last);
 			Rect rect(first.left, first.top, last.right - first.left, last.bottom - first.top);
 			FUN_0072AA10(&rect, -4, -8);
 			ODFillRectTrans(&rect, AlternateSurface, 0, 0x9f);

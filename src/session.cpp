@@ -43,7 +43,9 @@
 
 MultiplayerGameMode * First_Game_Mode(void);
 extern CCINIClass RA2MDINI;
-extern signed char PlayerColorToColorSchemeLUT[9];
+signed char PlayerColorToColorSchemeLUT[9] = {
+	3, 11, 21, 29, 13, 25, 17, 15, 5,
+};
 extern char DAT_00889F64[];
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
 char * __fastcall FUN_007350C0(wchar_t const * text);

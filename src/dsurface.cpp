@@ -34,7 +34,6 @@ LPDIRECT3DVIEWPORT2 DAT_008A0DFC;
 EXTERN_C const GUID IID_IDirectDraw2;
 EXTERN_C const GUID IID_IDirect3D2;
 EXTERN_C const GUID IID_IDirect3DHALDevice;
-extern const double DAT_007E3D90;
 
 #include "texture3d.h"
 
@@ -3046,7 +3045,7 @@ int FUN_004C16A0(void)
 				y = j - 128;
 				for (i = 0; i < 256; i++) {
 					x = i - 128;
-					value = 400 - (int)(fastmath::sqrt((double)(x * x + y * y)) * DAT_007E3D90);
+					value = 400 - (int)(fastmath::sqrt((double)(x * x + y * y)) * 3.0);
 					if (value < 0) {
 						value = 0;
 					} else if (value > 255) {
@@ -3144,3 +3143,5 @@ bool HicolorFlag = true;
 Surface * EightBitSurface;
 
 bool DSurface::OverlappedVideoBlits = true;
+
+bool DirectDrawWrap::DoSmth;

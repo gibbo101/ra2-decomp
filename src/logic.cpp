@@ -114,10 +114,10 @@ unsigned Detail::GetMinFrameRate(void)
 #include "kamikaze.h"
 #include "radsite.h"
 
-bool FUN_0053A110(void);
 bool FUN_0053A120(void);
-bool FUN_0053BAD0(void);
-bool FUN_0053B400(void);
+
+#include "lightstorm.h"
+#include "chronoscreen.h"
 
 // FUNCTION: GAMEMD 0x0055AFB0
 void LogicClass::AI(void)
@@ -178,9 +178,9 @@ void LogicClass::AI(void)
 	}
 
 	if (Scen->DesiredAmbientLight != Scen->CurrentAmbientLight && Rule->AmbientLightChangeRate != 0 && Scen->AmbientChangeTimer == 0) {
-		if (FUN_0053A110() || FUN_0053A120() || FUN_0053BAD0()) {
+		if (NukeFlash::IsFadingIn() || FUN_0053A120() || ChronoScreenEffect::Active()) {
 			Scen->AmbientChangeTimer = Scen->NukeAmbientChangeRate;
-		} else if (FUN_0053B400()) {
+		} else if (PsyDom::Active()) {
 			Scen->AmbientChangeTimer = Scen->DominatorAmbientChangeRate;
 		} else {
 			Scen->AmbientChangeTimer = TICKS_PER_MINUTE * Rule->AmbientLightChangeRate;

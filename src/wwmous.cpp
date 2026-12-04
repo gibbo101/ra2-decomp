@@ -45,7 +45,7 @@ WWMouseClass * _Mouse;
 HANDLE DAT_00B78168;
 int MouseThreadActive;
 HANDLE MouseThread;
-extern DWORD DAT_00B78158;
+DWORD DAT_00B78158;
 #include "_surface.h"
 extern ConvertClass * MouseDrawer;
 
@@ -121,7 +121,7 @@ DWORD WINAPI Mouse_Thread(void * param)
 }
 
 // FUNCTION: GAMEMD 0x007B86B0
-void __cdecl FUN_007B86B0(void)
+void FUN_007B86B0(void)
 {
 	if (MouseThreadActive != 0) {
 		DAT_00B78138.Stop = 1;

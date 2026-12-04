@@ -1425,7 +1425,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 }
 
 // FUNCTION: GAMEMD 0x007177C0
-YRWeaponDataStruct * TechnoTypeClass::GetWeapon(int index)
+YRWeaponDataStruct const * TechnoTypeClass::GetWeapon(int index) const
 {
 	return(&Weapons[index]);
 }

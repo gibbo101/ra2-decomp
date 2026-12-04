@@ -16,11 +16,11 @@
 #include "geometry.h"
 
 char DAT_0089ED18[1024];
-extern char DAT_0089F118[];
+char DAT_0089F118[1024];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall SendPublicGameopts(char const * text);
-extern char DAT_0089F5D8[];
+char DAT_0089F5D8[128];
 
 char __fastcall Hex_Digit(int nibble);
 void __fastcall FUN_0049B7E0(MPlayerScoreType * stats, bool second);

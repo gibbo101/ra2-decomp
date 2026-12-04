@@ -518,7 +518,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual bool Read_INI(CCINIClass & ini) override;
 
 		WeaponDataStruct const * Get_Weapon(int which) const;
-		YRWeaponDataStruct * GetWeapon(int index);
+		YRWeaponDataStruct const * GetWeapon(int index) const;
 		YRWeaponDataStruct * GetEliteWeapon(int index);
 		void Set_Weapon(WeaponDataStruct const & weapon, int which);
 

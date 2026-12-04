@@ -45,7 +45,8 @@ KeyboardClass * Keyboard;
 // _$E66
 
 extern bool UserInputLocked;
-struct ChronoScreenEffect { static bool Active(void); };
+#include "lightstorm.h"
+#include "chronoscreen.h"
 void __fastcall Set_Key_State(int key, bool release);
 short __fastcall FUN_0053EC70(int vk);
 

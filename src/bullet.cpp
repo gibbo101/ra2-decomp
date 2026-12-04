@@ -1123,7 +1123,6 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 }
 
-extern int DAT_007ED3D0[];
 namespace Unsorted { extern Cell CellSpreadTable[]; }
 
 // FUNCTION: GAMEMD 0x0046A310
@@ -1156,8 +1155,8 @@ void BulletClass::Shrapnel(void)
 	int fired = 0;
 	TVelocity3D<double> velocity;
 	for (int radius = 1; radius <= range; radius++) {
-		int end = DAT_007ED3D0[radius];
-		for (int index = DAT_007ED3D0[radius - 1]; index < end; index++) {
+		int end = MapClass::RadiusCount[radius];
+		for (int index = MapClass::RadiusCount[radius - 1]; index < end; index++) {
 			CellClass * cellptr = &Map[center + Unsorted::CellSpreadTable[index]];
 			ObjectClass * object = cellptr->Cell_Occupier();
 			if (object != NULL && object != Payback && Payback != NULL &&

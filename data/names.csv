@@ -356,8 +356,8 @@ address,name,symbol,evidence
 0x00ABC2B0,IsometricTileTypeClass::PaveTile,?PaveTile@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/PaveTile and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x008B4138,Tubes,,0x00727FD0 TubeClass::TubeClass adds this to the vector at 0x008B4138 (mov ecx and call through [0x8b4138])
 0x00B1CFC0,UnitCompositeDirtyRect,,0x0073B470 UnitClass::Unit_Draw_Voxel reads and writes it at +0/+4/+8/+C
-0x00816328,_AUD_driver,,"drv_dsnd static AudioDriver: NULL then the 11 driver entry points 0x0040A260-0x0040A790; held by _AUD_system_master"
-0x00816358,_AUD_system_master,,"drv_dsnd static AudioSystemMaster {""Direct Sound Driver V2.0"",0,0,0,'AUDm',load,unload,open,close,&_AUD_driver}; layout equals EA WPAudio AUD_DSoundDriver.cpp"
+0x00816328,_AUD_driver,src/wpaudio/drv_dsnd.cpp::__AUD_driver,"drv_dsnd static AudioDriver: NULL then the 11 driver entry points 0x0040A260-0x0040A790; held by _AUD_system_master"
+0x00816358,_AUD_system_master,src/wpaudio/drv_dsnd.cpp::__AUD_system_master,"drv_dsnd static AudioSystemMaster {""Direct Sound Driver V2.0"",0,0,0,'AUDm',load,unload,open,close,&_AUD_driver}; layout equals EA WPAudio AUD_DSoundDriver.cpp"
 0x00816380,AUD_log_table,,"drv_dsnd static int[101] {-10000,-6644,...,0}, EA AUD_DSoundDriver.cpp's table; read by audioUpdate 0x0040A6D0"
 0x00815E98,audioData,,"auddev static AudioData * initialised to &audioDataStruct (0x0087DD88); read by AudioSetUp 0x00402940"
 0x0087DD88,audioDataStruct,,"auddev static AudioData; only 0x00815E98 holds its address"
@@ -5568,7 +5568,7 @@ address,name,symbol,evidence
 0x00B0BC80,CELL_SLOPE_ANGLE,src/startup.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCB0,CELL_DIAG_SLOPE_ANGLE,src/startup.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCD4,BRIDGE_LEPTON_HEIGHT,src/startup.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
-0x007F3718,$T134645,src/startup.cpp::$T134645,Its 12 initial bytes in src/startup.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007F3718,$T134680,src/startup.cpp::$T134680,The three exception scope words match the original including both handler addresses inside WinMain.
 0x007F3F30,ISO_TILE_SIZE,src/stats.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/stats.cpp equal the exe's here; src/stats.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B0BD88,PIXELS_PER_LEPTON,src/stats.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BD80,RAD_45,src/stats.cpp::_RAD_45,Matched initializer _$E11 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6291,3 +6291,42 @@ address,name,symbol,evidence
 0x007F80B0,IID_IDirect3DHALDevice,_IID_IDirect3DHALDevice,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c16c6 in src/dsurface.cpp references it.
 0x007F8130,IID_IDirect3DTexture2,_IID_IDirect3DTexture2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4a3351 in src/data.cpp references it.
 0x0089F974,LanguageResources,?LanguageResources@@3PAUHINSTANCE__@@A,The data.obj definition and the original operand at 0x6bebeb in src/startup.cpp identify this storage.
+0x00B0B6DC,_ramp_corners0,src/smartdeform.cpp::__ramp_corners0,Entry 0 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FDD8,_ramp_corners1,src/smartdeform.cpp::__ramp_corners1,Entry 1 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FDE8,_ramp_corners2,src/smartdeform.cpp::__ramp_corners2,Entry 2 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FDF8,_ramp_corners3,src/smartdeform.cpp::__ramp_corners3,Entry 3 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE08,_ramp_corners4,src/smartdeform.cpp::__ramp_corners4,Entry 4 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE18,_ramp_corners5,src/smartdeform.cpp::__ramp_corners5,Entry 5 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE28,_ramp_corners6,src/smartdeform.cpp::__ramp_corners6,Entry 6 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE38,_ramp_corners7,src/smartdeform.cpp::__ramp_corners7,Entry 7 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE48,_ramp_corners8,src/smartdeform.cpp::__ramp_corners8,Entry 8 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE58,_ramp_corners9,src/smartdeform.cpp::__ramp_corners9,Entry 9 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE68,_ramp_corners10,src/smartdeform.cpp::__ramp_corners10,Entry 10 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE78,_ramp_corners11,src/smartdeform.cpp::__ramp_corners11,Entry 11 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE88,_ramp_corners12,src/smartdeform.cpp::__ramp_corners12,Entry 12 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE98,_ramp_corners13,src/smartdeform.cpp::__ramp_corners13,Entry 13 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEA8,_ramp_corners14,src/smartdeform.cpp::__ramp_corners14,Entry 14 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEB8,_ramp_corners15,src/smartdeform.cpp::__ramp_corners15,Entry 15 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEC8,_ramp_corners16,src/smartdeform.cpp::__ramp_corners16,Entry 16 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FED8,_ramp_corners17,src/smartdeform.cpp::__ramp_corners17,Entry 17 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEE8,_ramp_corners18,src/smartdeform.cpp::__ramp_corners18,Entry 18 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEF8,_ramp_corners19,src/smartdeform.cpp::__ramp_corners19,Entry 19 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FF08,_ramp_corners20,src/smartdeform.cpp::__ramp_corners20,Entry 20 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
+0x00B04A38,RadarClass::RadarAnim,?RadarAnim@RadarClass@@0PBXB,7 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
+0x00B0B468,SidebarClass::SidebarShape,?SidebarShape@SidebarClass@@2PBVShapeSet@@B,3 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
+0x00B0B46C,SidebarClass::SidebarMiddleShape,?SidebarMiddleShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
+0x00B0B470,SidebarClass::SidebarBottomShape,?SidebarBottomShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
+0x007ED3D0,MapClass::RadiusCount,?RadiusCount@MapClass@@2QBHB,15 original operands in 9 matched functions resolve to this storage after accounting for the field offsets.
+0x007ED3D0,MapClass::RadiusCount,?RadiusCount@MapClass@@2QBHB,15 original operands in 9 matched functions resolve to this storage after accounting for the field offsets.
+0x00816514,AudioSystemDSD,?AudioSystemDSD@@3PAUAudioSystemMaster@@A,2 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
+0x00A8F7F8,Int<64>::Remainder,?Remainder@?$Int@$0EA@@@2V1@A,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
+0x00822D00,BuildNumber,?BuildNumber@@3PADA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
+0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF38,ColorAction,?ColorAction@@3KB,8 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF34,ColorPrivAction,?ColorPrivAction@@3KB,5 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF30,ColorPriv,?ColorPriv@@3KB,12 original operands in 6 matched functions resolve to this storage after accounting for the field offsets.
+0x00AC1178,IsColorChangePending,?IsColorChangePending@@3HA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
+0x007EEF3C,ColorOp,?ColorOp@@3KB,4 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.

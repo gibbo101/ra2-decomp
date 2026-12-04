@@ -496,8 +496,8 @@ void IsometricTileTypeClass::Init_Drawers(void)
 
 	TileDrawers.Add(new LightConvertClass(IsoTilePalette, GamePalette, *VisibleSurface, 1000, 1000, 1000, false, NULL, 53));
 
-	BlubCell.Drawer = NULL;
-	BlubCell.Init_Drawer();
+	InvalidCell.Drawer = NULL;
+	InvalidCell.Init_Drawer();
 
 	Map.Reset_Iterator();
 	CellClass * cptr = Map.Iterate();

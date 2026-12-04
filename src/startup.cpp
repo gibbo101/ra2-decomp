@@ -353,8 +353,8 @@ struct VirtualObject { virtual ~VirtualObject(); };
 class BitText { public: virtual ~BitText(); static BitText * Instance; };
 #include "filesystem.h"
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
-struct OutOfLineDtor { ~OutOfLineDtor(); };
-OutOfLineDtor * DAT_00A83DB8;
+#include "buff.h"
+Buffer * DAT_00A83DB8;
 HANDLE DAT_00B0BCE8;
 DWORD DAT_00B0BCEC;
 namespace Unsorted { HANDLE AppMutex; }
@@ -954,7 +954,7 @@ extern DynamicVectorClass<MixFileClass *> ExpandMix;
 extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
-extern VirtualObject * DAT_0087F6D0;
+extern ConvertClass * DAT_0087F6D0;
 extern MixFileClass * DAT_00884DD8;
 extern MixFileClass * DAT_00884DDC;
 extern MixFileClass * DAT_00884DF8;
@@ -992,16 +992,15 @@ VirtualObject * DAT_00887320;
 #include "bsurface.h"
 extern BSurface * CloakingSurface;
 extern ConvertClass * EightBitDrawer;
-extern unsigned char * DAT_0089DDBC;
 extern HINSTANCE LanguageResources;
 void Speech_Free_All(void);
 void Delete_All_Objects(void);
 void SHPFreeAll(void);
 void SHPUnloadAll(void);
-void FUN_0065FD50(void);
-void FUN_006D0270(MouseClass *);
+
+
 void SchemeLibrary_Destroy(void);
-void FUN_00552AA0(void);
+
 void Free_Mouse_Shapes(void);
 void Net2Shutdown_Network(void);
 void Free_Vocs(void);
@@ -1131,9 +1130,9 @@ void __cdecl Prog_End(void)
 		delete CloakingSurface;
 		CloakingSurface = NULL;
 	}
-	if (DAT_0089DDBC != NULL) {
-		delete DAT_0089DDBC;
-		DAT_0089DDBC = NULL;
+	if (BuildingTypeClass::BuildingZShape != NULL) {
+		delete (unsigned char *)BuildingTypeClass::BuildingZShape;
+		BuildingTypeClass::BuildingZShape = NULL;
 	}
 
 	Map.Shutdown();
@@ -1321,8 +1320,8 @@ void __cdecl Prog_End(void)
 		TacticalMap = NULL;
 	}
 
-	FUN_0065FD50();
-	FUN_006D0270(&Map);
+	RadarEventClass::Clear();
+	Map.TabClass::DisposeOfArt();
 	SchemeLibrary_Destroy();
 	Mono_Window_Shutdown();
 	FUN_005F77F0();
@@ -1330,7 +1329,7 @@ void __cdecl Prog_End(void)
 	Planning_Shutdown();
 	FUN_0072AC40();
 	FUN_00730970();
-	FUN_00552AA0();
+	LoadProgressMgr::Destroy();
 	Free_Mouse_Shapes();
 	Net2Shutdown_Network();
 	Free_Vocs();

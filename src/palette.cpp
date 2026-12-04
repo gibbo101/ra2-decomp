@@ -98,7 +98,7 @@ int PaletteClass::Closest_Color(RGBClass const & rgb) const
 
 #include "filesystem.h"
 
-extern char * DAT_00836464;
+char * DAT_00836464 = "PAL";
 
 class SchemeNode
 {

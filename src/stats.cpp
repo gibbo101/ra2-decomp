@@ -153,7 +153,7 @@ void Queue_Send(void)
 extern HouseClass * DAT_00AC1198;
 extern int WestwoodOnline_GameID;
 extern int WestwoodOnline_GameSKU_TS;
-extern int DAT_00B73814;
+namespace Game { namespace Network { extern int GameStockKeepingUnit; } }
 extern int WestwoodOnline_Tournament;
 extern int g_PingsSent;
 extern int g_PingsReceived;
@@ -237,7 +237,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		if (wdt) {
 			stats.Add_Field("GSKU", (unsigned int)WestwoodOnline_GameSKU_TS);
 		} else {
-			stats.Add_Field("GSKU", (unsigned int)DAT_00B73814);
+			stats.Add_Field("GSKU", (unsigned int)Game::Network::GameStockKeepingUnit);
 		}
 	} else {
 		stats.Add_Field("GSKU", (unsigned int)WestwoodOnline_GameSKU_TS);

@@ -31,7 +31,7 @@ void __fastcall Load_Title_Page(char const * name, bool visible);
 Surface * __fastcall FUN_004E3560(int index);
 Rect __fastcall Get_Title_Screen_Area(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
-void __fastcall OwnerDraw_GetRectangle(HWND window, Rect * rect);
+BOOL Get_Display_Rect(HWND window, LPRECT rect);
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 extern Surface * AlternateSurface;
@@ -487,10 +487,10 @@ void ProgressScreenClass::Display_Progress(Point2D xpt)
 	if (IsActive && Buffer != 0) {
 		Point2D pt;
 		if (Dialog != 0) {
-			Rect rect;
+			RECT rect;
 			HWND item = GetDlgItem((HWND)Dialog, 0x639);
-			OwnerDraw_GetRectangle(item, &rect);
-			pt = Point2D(rect.X, rect.Y);
+			Get_Display_Rect(item, &rect);
+			pt = Point2D(rect.left, rect.top);
 			Draw_Bar(pt, Get_Current_Progress(0), AlternateSurface, 0);
 			return;
 		}
