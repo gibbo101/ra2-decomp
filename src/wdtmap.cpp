@@ -25,8 +25,8 @@ using namespace WorldDominationTour;
 
 extern char DAT_00889F64[];
 
-extern bool DAT_008487BC;
-extern bool DAT_008487BD;
+bool DAT_008487BC = true;
+bool DAT_008487BD = true;
 void __fastcall FUN_0072E450(Surface * surface, Rect * rect, int flag);
 
 class MSFrameAnim : public MSAnim
