@@ -193,9 +193,10 @@ void __fastcall FUN_0052B9B0(HWND dialog)
 void __cdecl FUN_004068E0(char const * format, ...);
 extern unsigned char DAT_00A8E960;
 void __fastcall Darken_Surface(Surface * surface, bool flag);
-void __fastcall FUN_0046CE10(CCINIClass * ini);
+void __fastcall Read_Battle_INI(CCINIClass & ini);
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen);
 #include "audtimer.h"
+extern HINSTANCE ProgramInstance;
 namespace Game {
 	bool __cdecl CallBack(void);
 	extern int Seed;
@@ -243,7 +244,7 @@ static void Init_Mouse(void)
 static bool Init_CDROM_Access(void);
 
 
-void __cdecl FUN_004A4AC0(const char * text);
+void __cdecl DebugStringNoPrefix(char const * text, ...);
 bool Init_Secondary_Mixfiles(void);
 void FUN_005312A0(void);
 void Init_Campaigns(void);
@@ -253,7 +254,7 @@ unsigned __int64 DAT_00A8F788;
 void Init_Commands(void);
 
 // FUNCTION: GAMEMD 0x0052BA60
-int Init_Game(void)
+int Init_Game(int, char *[])
 {
 	FUN_004068E0("Init Game\n");
 	Scen = new ScenarioClass;
@@ -268,10 +269,10 @@ int Init_Game(void)
 	}
 	FUN_004068E0("Bootstrap.....");
 	if (!Bootstrap()) {
-		FUN_004A4AC0(" ..Failed to bootstrap!\n");
+		DebugStringNoPrefix(" ..Failed to bootstrap!\n");
 		return -1;
 	}
-	FUN_004A4AC0(" ...OK\n");
+	DebugStringNoPrefix(" ...OK\n");
 	FUN_004068E0("Init Mouse\n");
 	Init_Mouse();
 	FUN_004068E0("Init CDROM\n");
@@ -281,10 +282,10 @@ int Init_Game(void)
 	}
 	FUN_004068E0("Init Secondary Mixfiles.....");
 	if (!Init_Secondary_Mixfiles()) {
-		FUN_004A4AC0(" ...Failed!!!\n");
+		DebugStringNoPrefix(" ...Failed!!!\n");
 		return -1;
 	}
-	FUN_004A4AC0(" ...OK\n");
+	DebugStringNoPrefix(" ...OK\n");
 	Play_Movie("EA_WWLOGO", THEME_NONE, 1, 1, 1, 0);
 	FUN_005312A0();
 	FUN_004068E0("Init Campaigns\n");
@@ -434,7 +435,7 @@ void Init_Campaigns(void)
 				found = true;
 			}
 
-			FUN_0046CE10(ini);
+			Read_Battle_INI(*ini);
 			delete ini;
 		}
 
@@ -453,7 +454,7 @@ void Init_Campaigns(void)
 
 		if (ini != NULL) {
 			ini->Load(file, false, false);
-			FUN_0046CE10(ini);
+			Read_Battle_INI(*ini);
 			delete ini;
 		}
 	}
@@ -518,7 +519,7 @@ bool Init_Rules(void)
 	if (Rules.Count() == 1) {
 		RuleINI = Rules[0];
 	} else {
-		int rules_choice = DialogBoxParam(Game::hInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
+		int rules_choice = DialogBoxParam(ProgramInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
 		if (rules_choice == -1) {
 			rules_choice = 0;
 		}
@@ -1773,7 +1774,7 @@ extern unsigned char DAT_00A8ED6B;
 extern int DAT_00840A70;
 extern int DAT_00A8F784;
 extern unsigned char DAT_0089E3A0;
-extern unsigned char DAT_00B04880;
+namespace Game { unsigned char EnableMPSyncDebug; }
 extern bool DAT_00A8EDDC;
 int DAT_00B77E18;
 extern unsigned char DAT_008175B0;
@@ -1877,7 +1878,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 		FUN_007B2720(0);
 
 		if (strstr(string, "-MPDEBUG")) {
-			DAT_00B04880 = true;
+			Game::EnableMPSyncDebug = true;
 			Session.EnableMultiplayerDebug = true;
 		}
 
@@ -2501,11 +2502,11 @@ bool Load_Recording_Values(CCFileClass & file)
 	return(true);
 }
 
-extern char DAT_00A8F314[];
-extern char DAT_00A8F4A0[];
-extern char DAT_00A8F420[];
-extern char DAT_00A8F520[];
-extern char DAT_00A8F394[];
+char DAT_00A8F314[128];
+char DAT_00A8F4A0[128];
+char DAT_00A8F420[128];
+char DAT_00A8F520[128];
+char DAT_00A8F394[128];
 
 // FUNCTION: GAMEMD 0x00531A00
 BOOL CALLBACK Version_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -2609,7 +2610,7 @@ static bool Cheat_Key_Process(char chr)
 	char tmp[2];
 	tmp[0] = chr;
 	tmp[1] = 0;
-	FUN_004A4AC0(tmp);
+	DebugStringNoPrefix(tmp);
 
 	int len = strlen(DAT_00A8F7B8);
 	if (len >= (int)sizeof(DAT_00A8F7B8) - 1) {
@@ -2736,7 +2737,7 @@ void FUN_00532140(void)
 }
 
 extern char DAT_00A8F5B4[];
-extern wchar_t DAT_00A8F654[];
+wchar_t DAT_00A8F654[128];
 extern bool DAT_00A8F7D8;
 void __fastcall Group_Assign(int group);
 void __fastcall FUN_007311C0(int group);
@@ -4012,8 +4013,8 @@ class MultiplayerSyncCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			DAT_00B04880 = !DAT_00B04880;
-			if (DAT_00B04880) {
+			Game::EnableMPSyncDebug = !Game::EnableMPSyncDebug;
+			if (Game::EnableMPSyncDebug) {
 				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info ON"), 3, TextPrintType(0x4046), 0x96, false);
 			} else {
 				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info OFF"), 3, TextPrintType(0x4046), 0x96, false);
@@ -4453,9 +4454,9 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 
 void __fastcall SHPUnloadAll(void);
 void __fastcall FUN_004C29E0(void);
-void __fastcall FUN_00565B00(void * map);
-void __fastcall FUN_00430980(void * beacon);
-int __cdecl FUN_0041C610(const void * a, const void * b);
+
+#include "beacon.h"
+
 #include "abstype.h"
 #include "airstrike.h"
 #include "bomb.h"
@@ -4467,14 +4468,6 @@ int __cdecl FUN_0041C610(const void * a, const void * b);
 #include "temporal.h"
 
 extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
-struct TargetEntryStruct {
-	int ID;
-	AbstractClass * Data;
-};
-extern TargetEntryStruct * DAT_00B0E840;
-extern int DAT_00B0E844;
-extern bool DAT_00B0E84C;
-extern int DAT_00B0E850;
 class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
 
@@ -4488,13 +4481,8 @@ void Delete_All_Objects(void)
 	ObjectsToDelete.Reset_Active();
 	ObjectsToDelete.Clear();
 	SHPUnloadAll();
-	while (DAT_00B0E844) {
-		if (!DAT_00B0E84C) {
-			qsort(DAT_00B0E840, DAT_00B0E844, 8, FUN_0041C610);
-			DAT_00B0E850 = 0;
-			DAT_00B0E84C = true;
-		}
-		delete DAT_00B0E840[0].Data;
+	while (TargetTracker.Count()) {
+		delete TargetTracker.Fetch_By_Position(0);
 	}
 	Process_Deferred_Deletion();
 	while (Bullets.Count()) {
@@ -4622,9 +4610,9 @@ void Delete_All_Objects(void)
 	Process_Deferred_Deletion();
 	delete TacticalMap;
 	TacticalMap = NULL;
-	FUN_00565B00(&Map);
+	Map.MapClass::Free_Cells();
 	Process_Deferred_Deletion();
-	FUN_00430980(&BeaconManager);
+	BeaconManager.Reset();
 	ScenarioInit--;
 }
 
@@ -4634,7 +4622,6 @@ MFCD * DAT_00884E10;
 MFCD * DAT_00884E20;
 MFCD * DAT_00884E1C;
 void __fastcall Set_Scheme_Table_Theater(TheaterType theater);
-void __fastcall FUN_00717840(void);
 
 // FUNCTION: GAMEMD 0x005349C0
 void __fastcall Init_Theater(TheaterType theater)
@@ -4741,7 +4728,7 @@ void __fastcall Init_Theater(TheaterType theater)
 		}
 
 		Set_Scheme_Table_Theater(theater);
-		FUN_00717840();
+		TechnoTypeClass::FUN_00717840();
 		Session.Update_Progress(25);
 	}
 }
@@ -4788,8 +4775,8 @@ extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
 void FUN_0072F350(void);
 void __fastcall FUN_0072F440(int side);
-void __fastcall FUN_006D02B0(void * map);
-int __fastcall FUN_004A80D0(int drive, int arg);
+
+#include "diskswap.h"
 
 #include "cdfile.h"
 
@@ -4804,7 +4791,7 @@ bool __fastcall Prep_For_Side(int side)
 	}
 	int disk = side;
 	if (side == -1) {
-		int cd = FUN_004A80D0(CDFileClass::Get_CD_Drive(), 0x3C);
+		int cd = DiskSwap::Get_Disk_ID(CDFileClass::Get_CD_Drive(), 0x3C);
 		if (cd != 0 && cd != 1) {
 			FUN_004068E0("     FAILED!  This was not disk one or two!!!\n");
 			return(false);
@@ -4868,7 +4855,7 @@ bool __fastcall Prep_For_Side(int side)
 	CCFileClass uimd("UIMD.INI");
 	if (UIMDINI.Load(uimd, false, false)) {
 		Rule->Read_AdvancedCommandBar(UIMDINI, Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
-		FUN_006D02B0(&Map);
+		Map.TabClass::Init_For_House();
 		return(true);
 	}
 	FUN_004068E0("Failed to load UIMD.INI!\n");
@@ -4938,11 +4925,6 @@ ThemeType Fetch_Main_Menu_Theme(void)
 	return(Theme.From_Name("INTRO"));
 }
 
-extern char DAT_00A8F394[];
-extern char DAT_00A8F314[];
-extern char DAT_00A8F4A0[];
-extern char DAT_00A8F420[];
-extern char DAT_00A8F520[];
 extern IDirectDraw * DirectDrawObject;
 int DAT_00825C8C = -1;
 int FUN_004E6190(void);
@@ -5736,14 +5718,12 @@ template class VectorClass<CommandClass const *>;
 // ?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z
 template class IndexClass<int, CommandClass const *>;
 
-extern unsigned long DAT_00A8F7F8[64];
-void __fastcall XMP_Init(unsigned long * number, unsigned long value, int precision);
+#include "pk.h"
 
-// FUNCTION: GAMEMD 0x00538C10
-void FUN_00538C10(void)
-{
-	XMP_Init(DAT_00A8F7F8, 0, 64);
-}
+// SYNTHETIC: GAMEMD 0x00538C10 SYMBOL
+// _$E210
+template<> Int<64> Int<64>::Remainder;
+
 
 
 
