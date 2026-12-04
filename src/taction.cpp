@@ -68,7 +68,6 @@
 void __fastcall FUN_00489280(Coord const & coord, int damage, TechnoClass * source, WarheadTypeClass const * warhead, bool affecttiberium, HouseClass * house);
 void __fastcall FUN_0048A620(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced, int flags);
 char const * __fastcall Voc_Name(int index);
-int __fastcall FUN_00753250(char const * name);
 void __fastcall FUN_0070F120(FootClass * unit, TalkType bubble);
 void __fastcall Hold_Scenario(int seconds);
 
@@ -92,7 +91,6 @@ void __fastcall Load_Interface_Art(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_006842F0(bool enable);
 void __fastcall FUN_005BF260(VQType movie, ThemeType theme, bool a, bool b, bool c);
-void __fastcall FUN_00752480(int index, int a, int b);
 void __fastcall FUN_00578100(MapClass * map);
 void __fastcall FUN_00750F40(Coord const * coord, int mask);
 void __fastcall FUN_005BF390(VQType movie, bool pause);
@@ -112,6 +110,8 @@ void __fastcall FUN_007315A0(void);
 extern wchar_t DAT_00887734[];
 extern char DAT_00889F64[];
 
+
+VoxType __fastcall Vox_From_Name(char const * name);
 
 // FUNCTION: GAMEMD 0x00413A30
 // ?As_Cell@Coord@@QBE?AVCell@@XZ
@@ -349,7 +349,7 @@ void TActionClass::Read_INI(void)
 			break;
 
 		case 6:
-			Data.Value = FUN_00753250(text);
+			Data.Value = Vox_From_Name(text);
 			break;
 
 		case 7:
@@ -1238,7 +1238,7 @@ bool TActionClass::TAction_PLAY_MUSIC(HouseClass * , ObjectClass * , TriggerClas
 // FUNCTION: GAMEMD 0x006E1BB0
 bool TActionClass::TAction_PLAY_SPEECH(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_00752480(Data.Speech, 2, -1);
+	VoxClass::PlayIndex(Data.Speech, 2, -1);
 	return(true);
 }
 

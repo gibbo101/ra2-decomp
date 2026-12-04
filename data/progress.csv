@@ -16846,7 +16846,7 @@ address,name,result,size,source,symbol
 0x00752290,Speech_Init,MATCH,174,src/vox.cpp,?Speech_Init@@YIHXZ
 0x00752340,Speech_Shutdown,MATCH,42,src/vox.cpp,?Speech_Shutdown@@YIXXZ
 0x00752370,Flush_Speech,MATCH,237,src/vox.cpp,?Flush_Speech@@YIXXZ
-0x00752460,FUN_00752460,MATCH,32,src/vox.cpp,?FUN_00752460@@YIPBDH@Z
+0x00752460,Speech_Name,MATCH,32,src/vox.cpp,?Speech_Name@@YIPBDW4VoxType@@@Z
 0x00752480,VoxClass::PlayIndex,MATCH,260,src/vox.cpp,?PlayIndex@VoxClass@@SIXHHH@Z
 0x00752590,Speech_Enqueue,MATCH,227,src/vox.cpp,?Speech_Enqueue@@YIXPAVVoxClass@@HH@Z
 0x00752680,Speech_Find,MATCH,126,src/vox.cpp,?Speech_Find@@YIPAUVoxNode@@PAVVoxClass@@@Z
@@ -16865,7 +16865,7 @@ address,name,result,size,source,symbol
 0x00752DB0,VoxClass::LoadFromINI,MATCH,584,src/vox.cpp,?LoadFromINI@VoxClass@@QAE_NAAVINIClass@@@Z
 0x00753000,FUN_00753000,MATCH,416,src/vox.cpp,?FUN_00753000@@YIXAAVINIClass@@@Z
 0x007531A0,Speech_Free_All,MATCH,162,src/vox.cpp,?Speech_Free_All@@YIXXZ
-0x00753250,FUN_00753250,MATCH,67,src/vox.cpp,?FUN_00753250@@YIHPBD@Z
+0x00753250,Vox_From_Name,MATCH,67,src/vox.cpp,?Vox_From_Name@@YI?AW4VoxType@@PBD@Z
 0x007532A0,Is_Speech_Finished,MATCH,33,src/vox.cpp,?Is_Speech_Finished@@YI_NH@Z
 0x007532D0,FUN_007532D0,MATCH,86,src/vox.cpp,?FUN_007532D0@@YIPAVVoxClass@@PBD@Z
 0x00753330,Vox_Name,MATCH,28,src/vox.cpp,?Vox_Name@@YIPBDW4VoxType@@@Z

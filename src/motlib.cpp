@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vox.h"
 #include "geometry.h"
 #include "rect.h"
 #include "motlib.h"
@@ -242,7 +243,6 @@ extern DebugPage * DAT_00ABF17C;
 extern DebugPage * DAT_00ABF180;
 extern DebugPage * DAT_00ABF184;
 extern void __fastcall FUN_005BCC90(DebugPage * page);
-extern void __fastcall FUN_00752480(int index, int a, int b);
 struct AudioStreamer;
 struct AudioDevice;
 extern AudioDevice * AudioGetDevice(void);
@@ -289,7 +289,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
 				DAT_00ABF220 = 0;
 			}
-			FUN_00752480(DAT_00ABF220, 1, DAT_00ABF22C);
+			VoxClass::PlayIndex(DAT_00ABF220, 1, DAT_00ABF22C);
 			DAT_00ABF220++;
 			return FALSE;
 		case 'W':
@@ -297,7 +297,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
 				DAT_00ABF220 = 0;
 			}
-			FUN_00752480(DAT_00ABF220, 0, DAT_00ABF22C);
+			VoxClass::PlayIndex(DAT_00ABF220, 0, DAT_00ABF22C);
 			DAT_00ABF220++;
 			return FALSE;
 		case 'E':
@@ -305,7 +305,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
 				DAT_00ABF220 = 0;
 			}
-			FUN_00752480(DAT_00ABF220, 2, DAT_00ABF22C);
+			VoxClass::PlayIndex(DAT_00ABF220, 2, DAT_00ABF22C);
 			DAT_00ABF220++;
 			return FALSE;
 		case 'O':
@@ -313,7 +313,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
 				DAT_00ABF220 = 0;
 			}
-			FUN_00752480(DAT_00ABF220, -1, -1);
+			VoxClass::PlayIndex(DAT_00ABF220, -1, -1);
 			DAT_00ABF220++;
 			return FALSE;
 		case 'L':

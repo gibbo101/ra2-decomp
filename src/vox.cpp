@@ -75,12 +75,12 @@ extern volatile int DAT_00B1D428;
 extern SoundLink DAT_00B1D3C8;
 extern SoundLink DAT_00B1D3F0;
 extern SoundLink DAT_00B1D450[4];
-extern VoxNode * DAT_00B1D4B8;
+VoxNode * DAT_00B1D4B8;
 extern int DAT_00B1D4BC;
 extern int DAT_00B1D4C0;
-extern VoxClass * DAT_00B1D4C4;
+VoxClass * DAT_00B1D4C4;
 extern int DAT_00B1D4C8;
-extern AudioStreamer * DAT_00B1D4CC;
+AudioStreamer * DAT_00B1D4CC;
 extern unsigned __int64 DAT_00B1D4D0;
 extern int DAT_00B1D3B8;
 extern int DAT_00B1D3E0;
@@ -172,7 +172,7 @@ void Flush_Speech(void)
 }
 
 // FUNCTION: GAMEMD 0x00752460
-char const * __fastcall FUN_00752460(int index)
+char const * __fastcall Speech_Name(VoxType index)
 {
 	if (index != -1 && index >= 0 && index < VoxArray.Count()) {
 		return (char const *)VoxArray[index];
@@ -620,9 +620,9 @@ void Speech_Free_All(void)
 }
 
 // FUNCTION: GAMEMD 0x00753250
-int __fastcall FUN_00753250(char const * name)
+VoxType __fastcall Vox_From_Name(char const * name)
 {
-	return FindVoxChecked(name);
+	return (VoxType)FindVoxChecked(name);
 }
 
 // FUNCTION: GAMEMD 0x007532A0

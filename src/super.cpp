@@ -75,6 +75,8 @@ extern int CurrentSWType;
 // SYNTHETIC: GAMEMD 0x006CADE0 SYMBOL
 // _$E41
 
+VoxType __fastcall Vox_From_Name(char const * name);
+
 // FUNCTION: GAMEMD 0x006CAE00
 void Init_006CAE00(void)
 {
@@ -564,7 +566,6 @@ char SuperClass::CanFire(void) const
 #include "voc.h"
 
 namespace Unsorted { extern int MuteSWLaunches; }
-int __fastcall FUN_00753250(char const * name);
 void __fastcall FUN_0053AE50(HouseClass * owner, Cell cell);
 int __fastcall Create_Paradrop_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom, int passenger, int passengers);
 int __fastcall Create_Spy_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom);
@@ -572,7 +573,7 @@ int __fastcall Create_Spy_Planes(HouseClass * house, int air, int number, Missio
 static inline void Ready_Voice(char const * name)
 {
 	CurrentSWType = SUPER_NONE;
-	VoxClass::SilenceIndex(FUN_00753250(name));
+	VoxClass::SilenceIndex(Vox_From_Name(name));
 }
 
 // FUNCTION: GAMEMD 0x006CC390

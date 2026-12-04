@@ -71,7 +71,6 @@ extern int DAT_00B04A30;
 extern HouseClass * PlayerPtr;
 namespace Unsorted { extern int MuteSWLaunches; }
 inline bool RadarTrackingStruct::Use_Head(void) const { return(Object->House == PlayerPtr); }
-int __fastcall FUN_00753250(char const * name);
 void __fastcall Set_Frame_Rate_Limit(int value);
 
 // SYNTHETIC: GAMEMD 0x00652680 SYMBOL
@@ -156,6 +155,8 @@ Rect DAT_00B04A20;
 // SYNTHETIC: GAMEMD 0x00652940 SYMBOL
 // _$E167
 ShapeButtonClass RadarStatics::DAT_00B04910;
+
+VoxType __fastcall Vox_From_Name(char const * name);
 
 // FUNCTION: GAMEMD 0x00652960
 RadarClass::RadarClass(void) :
@@ -273,7 +274,7 @@ void RadarClass::One_Time(void)
 	DAT_00B04A20.Y = RadIHeight;
 	DAT_00B04A20.Width = RadPWidth;
 	DAT_00B04A30 = 223;
-	TransmissionVox = FUN_00753250("EVA_IncomingTransmission");
+	TransmissionVox = Vox_From_Name("EVA_IncomingTransmission");
 }
 
 // FUNCTION: GAMEMD 0x00652D90
@@ -1851,7 +1852,6 @@ void RadarClass::Redraw_Radar(bool complete)
 }
 
 void Flush_Speech(void);
-void FUN_00752480(int index, int position, int flags);
 void Add_Speech_Hold(void);
 bool Is_Speech_Finished(int index);
 void FUN_00408390(void);
@@ -1979,7 +1979,7 @@ void RadarClass::Update_Transmission(void)
 	switch (unknown_14B8) {
 		case 0:
 			Flush_Speech();
-			FUN_00752480(TransmissionVox, 0, 3);
+			VoxClass::PlayIndex(TransmissionVox, 0, 3);
 			Add_Speech_Hold();
 			unknown_14B8 = 1;
 			break;
