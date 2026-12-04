@@ -241,6 +241,12 @@ listed in `src/resources/artwork_groups.csv` and the icon and cursor images
 they reference. Only the templates, directory and padding count toward project
 coverage. Both the assembled section and its final linked image must match retail.
 
+The Steam resource section stores payloads in ordinal order on four-byte boundaries.
+The retail 1.001 CD keeps the compiled template order and groups its icon and cursor
+images with their group records. Its payload area starts on a 16-byte boundary and
+each payload occupies a multiple of eight bytes. The packer reconstructs both layouts
+and requires the resulting section to equal the input edition byte for byte.
+
 The source-data link also places whole VC6 archive data sections and sized
 common symbols from CRT and SDK members at verified addresses. It resolves
 file-local symbols within their member, checks relocation addends, and keeps
