@@ -89,6 +89,7 @@ template class IndexClass<int, StaticBufferClass::Entry *>;
 
 extern const double DAT_007E3570;
 
+
 extern bool AllowVoice;
 
 // SYNTHETIC: GAMEMD 0x00735180 SYMBOL
@@ -5448,7 +5449,7 @@ bool UnitClass::FUN_00746D10(void) const
 void UnitClass::Destroy(void)
 {
 	Explode();
-	FUN_00710460();
+	TechnoClass::Destroy();
 }
 
 // FUNCTION: GAMEMD 0x00746D80

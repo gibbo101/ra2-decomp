@@ -10731,7 +10731,7 @@ address,size,symbol,source,sha256
 0x005F7630,3,?Get_Cameo_Data@ObjectTypeClass@@UBEPBXXZ,src/objtype.cpp,4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e
 0x005F7640,91,?Occupy_List@ObjectTypeClass@@UBEPBVCell@@_N@Z,src/objtype.cpp,8338a1101c104400d796b242d444fa475424210b7d9ce663c4d6c74d1b20162d
 0x005F76A0,1,_$E100,src/objtype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
-0x005F76B0,319,?FUN_005F76B0@@YIXXZ,src/objtype.cpp,812ee43c722520a444b5b023a83c335f684c4eee232a1a70f2c76606554eac94
+0x005F76B0,319,?One_Time@ObjectTypeClass@@SIXXZ,src/objtype.cpp,812ee43c722520a444b5b023a83c335f684c4eee232a1a70f2c76606554eac94
 0x005F77F0,268,?FUN_005F77F0@@YIXXZ,src/objtype.cpp,46b92f20977921985ada0b8a807cef177bd6f5252e6833f5b08bcc79d62816fa
 0x005F7900,396,?Who_Can_Build_Me@ObjectTypeClass@@UBEPAVBuildingClass@@_N00PAVHouseClass@@@Z,src/objtype.cpp,4b4e61acb95dcb915c3db846ab9ff15363968133ec312c6b94a874b05a7a98db
 0x005F7A90,797,?Fetch_Charger_Turret@ObjectTypeClass@@QAE_NPBDH@Z,src/objtype.cpp,c3446fec730d6f2c7ed7916ed6b63ac3332838b437a197b90c536f76e9cbf055
@@ -15431,7 +15431,7 @@ address,size,symbol,source,sha256
 0x006FBDC0,468,?Is_Ready_To_Cloak@TechnoClass@@UBE_NXZ,src/techno.cpp,2ca56ef3902b4cfefc7e04bdb71dd25a239e989cec473fc0d89cf126397bcbde
 0x006FBFA0,141,?Select@TechnoClass@@UAE_NXZ,src/techno.cpp,5ce3135bf22240f9d4314d263efd4b6837932ec59d67c3dc84bf4283d82c8d16
 0x006FC030,89,?CanBeSelectedNow@TechnoClass@@UBE_NXZ,src/techno.cpp,acd055d6ccc3f6bb25132554df022600f6f18f47347bd33a3850fa74e7883a9f
-0x006FC090,23,?FUN_006FC090@TechnoClass@@QBE?AW4FireErrorType@@PAVAbstractClass@@H@Z,src/techno.cpp,6ea2f1a50e2ec31698d26b0fd73c2da7926f750ffdf14eeb828b61f12567f02b
+0x006FC090,23,?GetFireErrorWithoutRange@TechnoClass@@UBEHPAVAbstractClass@@H@Z,src/techno.cpp,6ea2f1a50e2ec31698d26b0fd73c2da7926f750ffdf14eeb828b61f12567f02b
 0x006FC0B0,3208,?Can_Fire@TechnoClass@@UBE?AW4FireErrorType@@PAVAbstractClass@@H_N@Z,src/techno.cpp,e3c6f87a985e04a706c0889706268a1c3dc7270f7069c06b6116d11203cf19b1
 0x006FCD40,109,?Stun@TechnoClass@@UAEXXZ,src/techno.cpp,59fc3c02d8d73acccace170099f3e49355aa2a233e429d994aedbc43bb3d0615
 0x006FCDB0,485,?Assign_Target@TechnoClass@@UAEXPAVAbstractClass@@@Z,src/techno.cpp,fe3e3887eb28e550bbc2e20eb325bce77c27a466c6e3e333f88b8ebbcecf62e1
@@ -15574,7 +15574,7 @@ address,size,symbol,source,sha256
 0x0070D7A0,61,?Remove_Damage_Particle@TechnoClass@@QAEXXZ,src/techno.cpp,b4a1cec26af4ba5b15bd3b70f3cff1c7c04d643002cd1441280d62ae44c93aeb
 0x0070D7E0,263,?Enter_Object_Nearby@TechnoClass@@QAE_NXZ,src/techno.cpp,c748c11798e365ecd4b71b9ad68afcb56dc781eca8fae316085f728f1f1e50fd
 0x0070D8F0,142,?Move_To_Object_Nearby@TechnoClass@@QAE_NXZ,src/techno.cpp,9ef42f8fc7f41c95d25935b4464f628c2ed82880b1b2227e7b2315b2be9f5d88
-0x0070D980,1,?Scatter_Incoming_Infantry@TechnoClass@@QBEXXZ,src/techno.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x0070D980,1,?GotHijacked@TechnoClass@@UAEXXZ,src/techno.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x0070D990,693,?Update_Radar_Position@TechnoClass@@UAEX_N@Z,src/techno.cpp,466828c096c7a1057361256dd5a2b57ae7c5ddade4293c62fcff56dbf24a348d
 0x0070DC50,15,?FUN_0070DC50@TechnoClass@@QBE_NXZ,src/techno.cpp,5f413f7cba462aa951472c6edec74a56dfa0a97da10191367ca3b9767b3e1458
 0x0070DC60,15,?Has_Turret_Weapons@TechnoClass@@QBE_NXZ,src/techno.cpp,be8ff1c143ce49c007526c7d09e647e20acfbc96336f812bae4279e557e7be1c
@@ -15583,10 +15583,10 @@ address,size,symbol,source,sha256
 0x0070DCF0,7,?FUN_0070DCF0@TechnoClass@@QBEHXZ,src/techno.cpp,9986d2daf0407fe67c3ca553bddfff626cd4ee4504e72e4fae1c79e77be5aacd
 0x0070DD00,28,?FUN_0070DD00@TechnoClass@@QAEHXZ,src/techno.cpp,b918bece517bc81f13674e8ed70abb99b769c6fdb45479ca01563e7ee051fe1e
 0x0070DD20,34,?Get_Current_Weapon_Number@TechnoClass@@QBEHXZ,src/techno.cpp,65d65ea31b4d4ce45ba3baa4376e09f3b0dc62c9a394c051be6dfc50f70f7d79
-0x0070DD50,28,?FUN_0070DD50@TechnoClass@@QBE_NXZ,src/techno.cpp,85058cc90d3a74372c290bd29730ef8ff4c8cc1a7b833f67d249db67308e99f5
-0x0070DD70,24,?FUN_0070DD70@TechnoClass@@QBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
-0x0070DD90,6,?FUN_0070DD90@TechnoClass@@QBEHXZ,src/techno.cpp,2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67
-0x0070DDA0,24,?FUN_0070DDA0@TechnoClass@@QBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
+0x0070DD50,28,?IsAreaFire@TechnoClass@@UBE_NXZ,src/techno.cpp,85058cc90d3a74372c290bd29730ef8ff4c8cc1a7b833f67d249db67308e99f5
+0x0070DD70,24,?IsNotSprayAttack@TechnoClass@@UBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
+0x0070DD90,6,?GetSecondaryWeaponIndex@TechnoClass@@UBEHXZ,src/techno.cpp,2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67
+0x0070DDA0,24,?IsNotSprayAttack2@TechnoClass@@UBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
 0x0070DDC0,7,?FUN_0070DDC0@TechnoClass@@QBEHXZ,src/techno.cpp,0c6d59074d2cea9c25b72d56d2c7ce892d91bc0949cbe31005f9f8d3527b1626
 0x0070DDD0,17,?SetCurrentWeaponStage@TechnoClass@@QAEXH@Z,src/techno.cpp,458ce02d030b808a59e41aca20581edd4f2e006ecc0e873a014a61acdf9a5787
 0x0070DDF0,7,?FUN_0070DDF0@TechnoClass@@QAEHXZ,src/techno.cpp,06dd9cfbd45b5dc003339a6599c6922a33f6539f325c896462e09494935213f6
@@ -15639,9 +15639,9 @@ address,size,symbol,source,sha256
 0x0070F770,98,?Shorten_Targeting_Timer@TechnoClass@@QAEXXZ,src/techno.cpp,9597823144c70bb52f04d91eee501fd8ce3632fb4ec6ff7ff0818c3de2c01f30
 0x0070F7E0,53,?TargetingTimerFinished@TechnoClass@@QAE_NXZ,src/techno.cpp,abf2eeef2eed2b01172737eb652b39ce94e03e72167c451541bca30fa0c8616d
 0x0070F820,47,?GetOriginalOwner@TechnoClass@@QBEPAVHouseClass@@XZ,src/techno.cpp,8332d5809a4e2039829ab99278975d93d0e05cc0a658f8dcd608782783514b26
-0x0070F850,51,?FUN_0070F850@TechnoClass@@QAEXXZ,src/techno.cpp,00fdaca598e97832d3442a0fc1c320a09085a038a4b3394cad250af0c110cd7b
+0x0070F850,51,?Guard@TechnoClass@@UAEXXZ,src/techno.cpp,00fdaca598e97832d3442a0fc1c320a09085a038a4b3394cad250af0c110cd7b
 0x0070F890,90,?FUN_0070F890@TechnoClass@@QAEXH@Z,src/techno.cpp,e694bf71edad69c05cbaed4cc059a3aa9f0cc29f356e6089de4d1d4a184a7df9
-0x0070F8F0,602,?FUN_0070F8F0@TechnoClass@@QAE?AVCell@@HI@Z,src/techno.cpp,96c86d8c404a9d4b23e40f980e51133c96f9c631ef5c384b72bf8fa46b073c01
+0x0070F8F0,602,?ScanForTiberium@TechnoClass@@UAE?AVCell@@H_N@Z,src/techno.cpp,96c86d8c404a9d4b23e40f980e51133c96f9c631ef5c384b72bf8fa46b073c01
 0x0070FB50,123,?FUN_0070FB50@TechnoClass@@QBE_NXZ,src/techno.cpp,632a372068a98c2c27011bf8d5c7628455ddb4014fd9a6cea17ada0f411588a9
 0x0070FBD0,7,?IsDeactivated@UnitClass@@QBE_NXZ,src/techno.cpp,6b6fc71d6eceabc3724ce85d4d99066dd8d0dec5a6bc744c7218c95ab71feca4
 0x0070FBE0,166,?Reactivate@TechnoClass@@QAEXXZ,src/techno.cpp,b5fcb1bcd4b80570a33520cbaae12a183842ac8397e648e65ed64e101ec50e01
@@ -15655,7 +15655,7 @@ address,size,symbol,source,sha256
 0x0070FEE0,278,?ReleaseLocomotor@TechnoClass@@QAEX_N@Z,src/techno.cpp,5c318a3951d87d7c43954366633a397ce2f10da6548489b5cae39fc5e50f8d77
 0x00710000,1039,?ImbueLocomotor@TechnoClass@@QAEXPAVFootClass@@U_GUID@@@Z,src/techno.cpp,ddbea0d057ed27ae2fa5cbd4936336a55b9c4dc2a0d74e057a4bfa8c5463a002
 0x00710410,77,?AnimPointerExpired@TechnoClass@@UAEXPAVAnimClass@@@Z,src/techno.cpp,75a3f412f6aabd5147c95a96479a94f020cd2fbe5382248c619d46b903c6e532
-0x00710460,16,?FUN_00710460@TechnoClass@@QAEXXZ,src/techno.cpp,82bbf9cebf10c0289bea8b47142dffdd8ade06b3dd66481267c29e884c3798ce
+0x00710460,16,?Destroy@TechnoClass@@UAEXXZ,src/techno.cpp,82bbf9cebf10c0289bea8b47142dffdd8ade06b3dd66481267c29e884c3798ce
 0x00710470,43,?EnteredOpenTopped@TechnoClass@@QAEXPAV1@@Z,src/techno.cpp,0ea5351d78e4e1801f9040312c27da69a5d3472e187c254de4604779b3134201
 0x007104A0,18,?ExitedOpenTopped@TechnoClass@@QAEXPAV1@@Z,src/techno.cpp,f3102baccf8ba36f69f4b08f6f0ff11586b480860ffdb2bc0b65d9fb7d411575
 0x007104C0,42,?MarkPassengersAsExited@TechnoClass@@QAEXXZ,src/techno.cpp,eaa23f69b6178bfef356a0abe5460d639b9424589c265a18814ff745c0e99b6d
@@ -15707,7 +15707,7 @@ address,size,symbol,source,sha256
 0x00716DC0,729,?Save@TechnoTypeClass@@UAGJPAUIStream@@H@Z,src/techtype.cpp,7e1d2280a2540f43d08d8279f383649edccb4995e07b85f1bdbf200c6fcc4581
 0x007170A0,255,?GetSizeMax@TechnoTypeClass@@UAGJPAT_ULARGE_INTEGER@@@Z,src/techtype.cpp,722373c5055c3be137043164b211382a3469184301fd545e1f6572c41a07f4ba
 0x007171A0,1554,?Compute_CRC@TechnoTypeClass@@UBEXAAVCRCEngine@@@Z,src/techtype.cpp,764ca0229979a303fe0b8a66f60fefecfa645894d48d7412f613b3d5dc29e113
-0x007177C0,23,?GetWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z,src/techtype.cpp,ddfef29400c10eeb123e957a4b97a6162436ba5bbfc8880661e0fe0ccf60aa80
+0x007177C0,23,?GetWeapon@TechnoTypeClass@@QBEPBUYRWeaponDataStruct@@H@Z,src/techtype.cpp,ddfef29400c10eeb123e957a4b97a6162436ba5bbfc8880661e0fe0ccf60aa80
 0x007177E0,23,?GetEliteWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z,src/techtype.cpp,5298b05f3fe25be6c90e8cbf856b97ab979d4fdbdbc0d5ba1ca69caec41bbacf
 0x00717800,23,?GetFlightLevel@TechnoTypeClass@@UBEHXZ,src/techtype.cpp,4b407418d9525bffffb74d9eda67a4fc66e4477c1b2cfadb0b9556cbf4080233
 0x00717820,32,?Load_Palette@TechnoTypeClass@@QAEXXZ,src/techtype.cpp,0d6cf8ffb592878a2f5cb9622f37a590760542077ebb89fea6ec56506fe669e3
