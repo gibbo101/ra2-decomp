@@ -30,7 +30,6 @@ struct FileSystem {
 void __fastcall Load_Title_Page(char const * name, bool visible);
 Surface * __fastcall FUN_004E3560(int index);
 Rect __fastcall Get_Title_Screen_Area(void);
-BitFont * __fastcall FUN_004A60D0(int flags);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 void __fastcall OwnerDraw_GetRectangle(HWND window, Rect * rect);
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
@@ -202,7 +201,7 @@ ColorScheme * ProgressScreenClass::Player_Scheme(int index)
 
 // FUNCTION: GAMEMD 0x00642C20
 // ProgressScreenClass::Set_Graphic_Data
-void ProgressScreenClass::Set_Graphic_Data(char const * progbar, char const * background, int string)
+void ProgressScreenClass::Set_Graphic_Data(char const * progbar, char const * background, ConvertClass * drawer)
 {
 	if (progbar != 0) {
 		if (Buffer != 0) {
@@ -218,7 +217,7 @@ void ProgressScreenClass::Set_Graphic_Data(char const * progbar, char const * ba
 				Background = (int)background;
 				Load_Title_Page(background, false);
 			}
-			Field74 = string;
+			GraphicDrawer = drawer;
 		}
 	}
 }
@@ -275,7 +274,7 @@ void ProgressScreenClass::Dialog_Size(int * width, int * height)
 // Font_Cell_Size
 void __fastcall Font_Cell_Size(int * width, int * height)
 {
-	BitFont * font = FUN_004A60D0(0x46);
+	BitFont * font = Font_From_TPF((TextPrintType)0x46);
 	wchar_t text[16];
 	for (int i = 0; i < 15; i++) {
 		text[i] = *Narrow_To_Wide("W");
@@ -386,8 +385,8 @@ void ProgressScreenClass::Draw_Bar(Point2D pos, double ratio, Surface * surface,
 	} else {
 		drawer = (ConvertClass *)scheme->Converter;
 	}
-	if (Field74 != 0) {
-		drawer = (ConvertClass *)Field74;
+	if (GraphicDrawer != 0) {
+		drawer = GraphicDrawer;
 	}
 	if (Field71) {
 		RGBClass color = scheme->HSV;

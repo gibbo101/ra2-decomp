@@ -39,7 +39,7 @@ class ProgressScreenClass : public ProgressNotifier
 		ColorScheme * Loading_Scheme(void) const;
 
 		ColorScheme * Player_Scheme(int index);
-		void Set_Graphic_Data(char const * progbar, char const * background, int string);
+		void Set_Graphic_Data(char const * progbar, char const * background, ConvertClass * drawer);
 		void Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool flag);
 		void Set_Field78(int value);
 		void Bar_Size(int * width, int * height);
@@ -75,7 +75,7 @@ class ProgressScreenClass : public ProgressNotifier
 		Point2D Pos;
 		bool Field70;
 		bool Field71;
-		int Field74;
+		ConvertClass * GraphicDrawer;
 		int Field78;
 		int Percentage;
 		int Side;

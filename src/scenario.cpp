@@ -665,7 +665,7 @@ void __fastcall FUN_004A3C30(void * palette, int rate, void (* callback)(void));
 bool Wait_For_Players_To_Load(void);
 namespace Game { namespace Network { extern int Tournament; extern int WOLGameID; } }
 #include "ownertalk.h"
-int __fastcall FUN_0072B380(void);
+ConvertClass * __fastcall FUN_0072B380(void);
 void __fastcall Multiplayer_Last_Minute_Fixups(bool official);
 
 // FUNCTION: GAMEMD 0x00684620
