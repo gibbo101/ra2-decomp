@@ -59,6 +59,8 @@ public:
 #include <math.h>
 #include "geometry.h"
 
+extern int WestwoodOnline_Tournament;
+
 // SYNTHETIC: GAMEMD 0x0077B690 SYMBOL
 // _$E44
 // SYNTHETIC: GAMEMD 0x0077B6C0 SYMBOL
@@ -651,7 +653,7 @@ Wstring g_NickName;
 // FUNCTION: GAMEMD 0x0077DA40
 Wstring g_LoginPassword;
 
-extern int WestwoodOnline_Tournament;
+int WestwoodOnline_Tournament;
 
 // FUNCTION: GAMEMD 0x0077DA50
 Ladder * __fastcall FUN_0077DA50(wchar_t const * name)
@@ -781,7 +783,7 @@ void __fastcall ViewHTML(const char * name, int no_ask)
 
 extern CCINIClass INI_RA2MD;
 extern int g_AllowPage;
-extern int g_AllowFind;
+int g_AllowFind;
 extern int g_LangFilter;
 extern int g_LobbyMusic;
 extern int g_ShowAllChannels;
@@ -971,7 +973,7 @@ void __fastcall Parse_Channel_Info(char * text, int * first, int * second, int *
 }
 
 extern bool g_GameStartRequested;
-extern int g_IsChannelCreator;
+int g_IsChannelCreator;
 extern int DAT_00B77E14;
 extern int DAT_00B73A20;
 extern int DAT_00B77D70;
@@ -1277,32 +1279,32 @@ extern unsigned int g_LastWDTUserTeamRequestTime;
 extern Dictionary<Wstring, Ladder> * g_ActiveLadder;
 extern int g_InstalledLadderSKU;
 extern int g_SelectedLadderSKU;
-extern int g_GameSKU;
+int g_GameSKU = 0x2900;
 extern Channel s_TempChannel;
 extern Server g_GameServer;
 extern Server g_WDTServer;
 extern int WDT_TERRITORY_LOBBY_INDEXES[8];
 extern char g_OwnSquadName[0x29];
-extern int g_CurrentServerIndex;
+int g_CurrentServerIndex;
 extern int g_TargetServerIndex;
-extern char g_IgnoreNetStatus;
-extern char DAT_00B77DC1;
+char g_IgnoreNetStatus;
+bool g_PlayingNetGame;
 extern char g_ConnectionLost;
 extern char g_ShowMOTD;
 extern int DAT_0084A1BC;
-extern int g_SuspendChatPump;
+int g_SuspendChatPump;
 extern int DAT_00B77DB8;
 extern int DAT_00B77DBC;
 extern wchar_t const * g_Lobbies[8];
 extern DWORD g_dwChatAdvise;
 extern DWORD g_dwNetUtilAdvise;
 extern DWORD g_dwDownloadAdvise;
-extern int g_SquadInfoRequests;
+int g_SquadInfoRequests;
 extern int g_RequestingOwnSquadInfo;
 extern int g_OwnSquadID;
 extern int g_ChannelCount;
 extern int g_LadderPos;
-extern int g_JoinLobbyNow;
+int g_JoinLobbyNow;
 extern int g_GameStarted;
 extern int g_UserAge;
 extern int g_UserConsent;
@@ -1515,7 +1517,7 @@ void Reset_WOL_Globals(void)
 	g_ShowMOTD = 1;
 	g_MessageOfTheDay.clear();
 	memset(g_WaitEventHandles, 0, sizeof(g_WaitEventHandles));
-	DAT_00B77DC1 = 0;
+	g_PlayingNetGame = 0;
 	g_ConnectionLost = 0;
 	DAT_0084A1BC = -1;
 	g_SuspendChatPump = 0;
@@ -3280,7 +3282,7 @@ inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, in
 	if (result != 0) {
 		list = NULL;
 	}
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		DAT_00884CF4 = 1;
 		return 0;
 	}
@@ -3624,7 +3626,7 @@ void __fastcall Handle_User_Leave(User *user)
 		Session.ScenarioFileLength = 0;
 		Session.ScenarioDigest[0] = 0;
 		HWND main = WS_Find_Dialog(0x113);
-		if (main && DAT_00B77DC1) {
+		if (main && g_PlayingNetGame) {
 			ShowWindow(main, SW_HIDE);
 			OwnerDraw::SetUserData2(main, 1);
 		}
@@ -3635,7 +3637,7 @@ void __fastcall Handle_User_Leave(User *user)
 			ShowWindow(guest, SW_HIDE);
 			OwnerDraw::SetUserData2(guest, 1);
 			if (Session.WOLWelcomeChoice == 4) {
-				if (DAT_00B77DC1) {
+				if (g_PlayingNetGame) {
 					if (main) {
 						ShowWindow(main, SW_HIDE);
 						OwnerDraw::SetUserData2(main, 1);
@@ -3658,7 +3660,7 @@ void __fastcall Handle_User_Leave(User *user)
 			ShowWindow(game, SW_HIDE);
 			OwnerDraw::SetUserData2(game, 1);
 			if (Session.WOLWelcomeChoice == 4) {
-				if (DAT_00B77DC1) {
+				if (g_PlayingNetGame) {
 					if (main) {
 						ShowWindow(main, SW_HIDE);
 						OwnerDraw::SetUserData2(main, 1);
@@ -3674,7 +3676,7 @@ void __fastcall Handle_User_Leave(User *user)
 			}
 		}
 		if (main) {
-			if (!DAT_00B77DC1) {
+			if (!g_PlayingNetGame) {
 				ShowWindow(main, SW_SHOW);
 				OwnerDraw::SetUserData2(main, 0);
 			}
@@ -4419,7 +4421,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 {
 	int retval = 0;
 
-	if (DAT_00B77DC1 && Is_WDT_Session() && Session.Winner != -1 && Session.Winner < 8) {
+	if (g_PlayingNetGame && Is_WDT_Session() && Session.Winner != -1 && Session.Winner < 8) {
 		Wstring name = Narrow_Text(Session.Score[Session.Winner].Name);
 		if (strnicmp(name.get(), Session.Handle, sizeof(Session.Handle)) == 0) {
 			if (Session.House == 0) {
@@ -4432,7 +4434,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 		}
 	}
 
-	DAT_00B77DC1 = 0;
+	g_PlayingNetGame = 0;
 	g_GameStarted = 0;
 	if (Is_WDT_Session()) {
 		g_pChat->RequestSetTeam(Session.House);
@@ -4575,7 +4577,7 @@ cleanup:
 	}
 	FUN_0072CDB0();
 	if (retval == 1) {
-		DAT_00B77DC1 = 1;
+		g_PlayingNetGame = 1;
 	}
 	if (Is_WDT_Session()) {
 		g_WDTTeams.clear();
@@ -4597,14 +4599,14 @@ started:
 #include "wdtnet.h"
 
 extern wchar_t * _tername;
-extern int g_CurrentLobby;
+int g_CurrentLobby;
 rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void);
 bool Is_Channel_Owner(void);
 bool Start_Network_Session(void);
 void __fastcall Set_Match_State(int a, int b, int c);
 void __fastcall FUN_005E7460(void);
-extern char WestwoodOnline_Clan1_Players[];
-extern char WestwoodOnline_Clan2_Players[];
+char WestwoodOnline_Clan1_Players[136];
+char WestwoodOnline_Clan2_Players[136];
 extern int DAT_00841F34;
 extern int DAT_00841F38;
 extern int DAT_00841F3C;
@@ -8018,7 +8020,7 @@ void Start_Game_Now(void)
 		Start_Network_Session();
 		g_StartGameReceived = false;
 		g_StartGameRunning = false;
-		DAT_00B77DC1 = 1;
+		g_PlayingNetGame = 1;
 		FUN_004068E0("setting EV_EXIT\n");
 		SetEvent(g_WaitEventHandles[6]);
 		FUN_004068E0("Request channel leave in game start after scenario mismatch\n");
@@ -8199,7 +8201,7 @@ void Start_Game_Now(void)
 	if (FUN_0077CF40()) {
 		Set_Match_State(11, -1, 0);
 	}
-	DAT_00B77DC1 = 1;
+	g_PlayingNetGame = 1;
 	FUN_004068E0("Request channel leave in game start\n");
 	g_pChat->RequestChannelLeave();
 	FUN_005E7460();
@@ -8929,7 +8931,7 @@ void FUN_007970D0(void)
 
 	Game::Network::WOLGameID = 0;
 	WestwoodOnline_GameSKU_TS = g_GameSKU;
-	Game::Network::Tournament = 0;
+	WestwoodOnline_Tournament = 0;
 	strcpy(WestwoodOnline_LoginName, g_NickName.get());
 	FUN_005C6120(&Session.Players);
 	size = 0x3F7;
@@ -10769,7 +10771,7 @@ bool Is_Selected_Buddy_Known(void)
 	return true;
 }
 
-extern int g_BuddyFindTime;
+int g_BuddyFindTime;
 
 static inline void Set_Text(HWND window, wchar_t const * text)
 {
@@ -11507,7 +11509,7 @@ void FUN_0072C0B0(void);
 // FUNCTION: GAMEMD 0x0079F140
 int FUN_0079F140(bool first_time)
 {
-	DAT_00B77DC1 = 0;
+	g_PlayingNetGame = 0;
 	g_GameStarted = 0;
 	Start_Network_Session();
 	if (!FUN_0077F520(true)) {
@@ -11576,14 +11578,14 @@ int FUN_0079F140(bool first_time)
 							FUN_004068E0("Skirmish from Buddy List\n");
 							g_GameStartRequested = false;
 							g_LastErrorMessage[0] = 0;
-							DAT_00B77DC1 = 0;
+							g_PlayingNetGame = 0;
 							return 2;
 						} else if (index == 7) {
 							FUN_004068E0("Start Game from Buddy List Host\n");
 							g_GameStartRequested = false;
 							g_pChat->RequestChannelLeave();
 							g_LastErrorMessage[0] = 0;
-							DAT_00B77DC1 = 1;
+							g_PlayingNetGame = 1;
 							g_JoinLobbyNow = 0;
 							return 1;
 						}
@@ -11598,7 +11600,7 @@ int FUN_0079F140(bool first_time)
 				}
 				while (FUN_007757E0(NULL, 0)) {
 				}
-				DAT_00B77DC1 = 0;
+				g_PlayingNetGame = 0;
 				break;
 
 			case 0x62D: {
@@ -11675,7 +11677,7 @@ int FUN_0079F140(bool first_time)
 										g_GameStartRequested = false;
 										g_pChat->RequestChannelLeave();
 										g_LastErrorMessage[0] = 0;
-										DAT_00B77DC1 = 1;
+										g_PlayingNetGame = 1;
 										g_JoinLobbyNow = 0;
 										return 1;
 									}
@@ -11735,7 +11737,7 @@ int FUN_0079FC40(void)
 		Game::ObserverMode = 0;
 		Update_Observer_Buttons(0);
 	}
-	DAT_00B77DC1 = 0;
+	g_PlayingNetGame = 0;
 	Set_Match_State(1, -1, 0);
 	FUN_0078ABF0(true, StringTable::LoadString("TXT_AWAY_QUICKMATCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6D63));
 	g_GameStarted = 0;
@@ -12636,7 +12638,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 void Open_Buddy_Dialog(void)
 {
 	char busy = g_ConnectionLost;
-	DAT_00B77DC1 = 0;
+	g_PlayingNetGame = 0;
 	if (!busy && FUN_00779940() && Is_Valid_New_Buddy(&g_MatchOpponent)) {
 		SimpleWonlineDialogControl control;
 		Run_Dialog_Control(0x122, Buddy_Dialog, &control);
@@ -12897,7 +12899,7 @@ HRESULT CNetUtilEventSink::OnAgeCheck(HRESULT result, int age, int consent)
 // FUNCTION: GAMEMD 0x007A40F0
 HRESULT CNetUtilEventSink::OnPing(HRESULT result, int time, unsigned long address, int extra)
 {
-	if (DAT_00B77DC1 && g_PingsSent) {
+	if (g_PlayingNetGame && g_PingsSent) {
 		if (result == 0 && time >= 0 && time < 1000) {
 			g_PingsReceived++;
 		}
@@ -13214,7 +13216,7 @@ STDMETHODIMP CChatEventSink::OnLogout(HRESULT result, User * user)
 STDMETHODIMP CChatEventSink::OnServerError(HRESULT result, LPCSTR ircmsg)
 {
 	wchar_t text[512];
-	if (!DAT_00B77DC1) {
+	if (!g_PlayingNetGame) {
 		swprintf(text, L"%s", StringTable::LoadString("TXT_SERVER_ERROR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1617));
 		FUN_005E2700(-1, text);
 	}
@@ -13412,7 +13414,7 @@ static inline void Set_Initial_Player_Options(NodeNameType *node)
 // FUNCTION: GAMEMD 0x007A7110
 STDMETHODIMP CChatEventSink::OnUserList(HRESULT result, Channel * channel, User * users)
 {
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		return 0;
 	}
 
@@ -13642,9 +13644,9 @@ STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User
 		Game::Network::WOLGameID = game_id;
 		WestwoodOnline_GameSKU_TS = g_GameSKU;
 		Game::Network::GameStockKeepingUnit = 0x2300;
-		Game::Network::Tournament = g_CurrentChannel.tournament;
+		WestwoodOnline_Tournament = g_CurrentChannel.tournament;
 		if (FUN_0077D970())
-			Game::Network::Tournament = 2;
+			WestwoodOnline_Tournament = 2;
 		strcpy(WestwoodOnline_LoginName, g_NickName.get());
 		User *first = NULL;
 		g_UserList.getPointer(&first, 0);
@@ -13681,7 +13683,7 @@ STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * chann
 	char * buffer = strdup(options);
 	bool scenario_changed = FUN_005E3D10(buffer, (char *)user->name);
 	free(buffer);
-	if (DAT_00B77DC1 || g_GameStarted || options[0] == 'Z' || options[0] == 'W') return S_OK;
+	if (g_PlayingNetGame || g_GameStarted || options[0] == 'Z' || options[0] == 'W') return S_OK;
 	bool isnew = false;
 	if (Is_Channel_Owner()) return S_OK;
 	if (Is_Internal_Session()) {
@@ -13749,7 +13751,7 @@ update_dialog:
 // FUNCTION: GAMEMD 0x007A8DA0
 STDMETHODIMP CChatEventSink::OnPublicMessage(HRESULT result, Channel * channel, User * user, LPCSTR text)
 {
-	if (DAT_00B77DC1)
+	if (g_PlayingNetGame)
 		return 0;
 	if (result < 0)
 		return 0;
@@ -13793,7 +13795,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 // FUNCTION: GAMEMD 0x007A8260
 STDMETHODIMP CChatEventSink::OnPrivateGameOptions(HRESULT result, User * user, LPCSTR options)
 {
-	if (DAT_00B77DC1) return S_OK;
+	if (g_PlayingNetGame) return S_OK;
 	if (g_GameStarted && options[0] != 'Z') return S_OK;
 	if (Is_Internal_Session() && options[0] != 'Z') return S_OK;
 	int existing_user;
@@ -13989,7 +13991,7 @@ request_done:
 // FUNCTION: GAMEMD 0x007A8ED0
 STDMETHODIMP CChatEventSink::OnPublicUnicodeMessage(HRESULT result, Channel * channel, User * user, const unsigned short * text)
 {
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		return 0;
 	}
 	if (result < 0) {
@@ -14015,7 +14017,7 @@ STDMETHODIMP CChatEventSink::OnPublicUnicodeMessage(HRESULT result, Channel * ch
 // FUNCTION: GAMEMD 0x007A8FC0
 STDMETHODIMP CChatEventSink::OnPrivateMessage(HRESULT result, User * user, LPCSTR text)
 {
-	if (DAT_00B77DC1)
+	if (g_PlayingNetGame)
 		return 0;
 	if (result < 0)
 		return 0;
@@ -14050,7 +14052,7 @@ STDMETHODIMP CChatEventSink::OnPrivateMessage(HRESULT result, User * user, LPCST
 // FUNCTION: GAMEMD 0x007A9110
 STDMETHODIMP CChatEventSink::OnPrivateUnicodeMessage(HRESULT result, User * user, const unsigned short * text)
 {
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		return 0;
 	}
 	if (result < 0) {
@@ -14088,7 +14090,7 @@ STDMETHODIMP CChatEventSink::OnPaged(HRESULT result, User * user, LPCSTR text)
 		return 0;
 	}
 	strcpy(DAT_00B77E30, (char *)user->name);
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		wchar_t message[256];
 		swprintf(message, DAT_0084B020, user->name, wide.get());
 		int scheme = GadgetClass::Get_Color_Scheme();
@@ -14145,7 +14147,7 @@ STDMETHODIMP CChatEventSink::OnPagedUnicode(HRESULT result, User * user, const u
 	if (!FUN_0077D4C0(user)) {
 		return 0;
 	}
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		wchar_t message[256];
 		swprintf(message, DAT_0084B020, user->name, text);
 		int scheme = GadgetClass::Get_Color_Scheme();
@@ -14407,7 +14409,7 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 // FUNCTION: GAMEMD 0x007AA6A0
 STDMETHODIMP CChatEventSink::OnSystemMessage(HRESULT result, LPCSTR message)
 {
-	if (!DAT_00B77DC1 && result >= 0) {
+	if (!g_PlayingNetGame && result >= 0) {
 		FUN_005E2700(DAT_007EEF28, DAT_0084B128, message);
 	}
 	return 0;
@@ -14428,8 +14430,8 @@ STDMETHODIMP CChatEventSink::OnNetStatus(HRESULT result)
 		return 0;
 	}
 	if (result == 0x4012F) {
-		if (DAT_00B77DC1 && g_ConnectionLost) {
-		} else if (DAT_00B77DC1) {
+		if (g_PlayingNetGame && g_ConnectionLost) {
+		} else if (g_PlayingNetGame) {
 			message[0] = 0;
 			swprintf(message, StringTable::LoadString("TXT_WOL_CONNLOST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x210C));
 			int scheme = GadgetClass::Get_Color_Scheme();
@@ -14465,7 +14467,7 @@ STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
 	int counter = 0;
 	ArrayList<Channel> pinged;
 
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		return 0;
 	}
 
@@ -14601,7 +14603,7 @@ STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
 // FUNCTION: GAMEMD 0x007AAFB0
 STDMETHODIMP CChatEventSink::OnPrivateAction(HRESULT result, User * user, LPCSTR text)
 {
-	if (!DAT_00B77DC1 && result >= 0) {
+	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
 		{
 			Wstring narrow(text);
@@ -14620,7 +14622,7 @@ STDMETHODIMP CChatEventSink::OnPrivateAction(HRESULT result, User * user, LPCSTR
 // FUNCTION: GAMEMD 0x007AB0A0
 STDMETHODIMP CChatEventSink::OnPrivateUnicodeAction(HRESULT result, User * user, const unsigned short * text)
 {
-	if (!DAT_00B77DC1 && result >= 0) {
+	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
 		{
 			WideWstring wide(text);
@@ -14638,7 +14640,7 @@ STDMETHODIMP CChatEventSink::OnPrivateUnicodeAction(HRESULT result, User * user,
 // FUNCTION: GAMEMD 0x007AB170
 STDMETHODIMP CChatEventSink::OnPublicAction(HRESULT result, Channel * channel, User * user, LPCSTR text)
 {
-	if (!DAT_00B77DC1 && result >= 0) {
+	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
 		{
 			Wstring narrow(text);
@@ -14657,7 +14659,7 @@ STDMETHODIMP CChatEventSink::OnPublicAction(HRESULT result, Channel * channel, U
 // FUNCTION: GAMEMD 0x007AB260
 STDMETHODIMP CChatEventSink::OnPublicUnicodeAction(HRESULT result, Channel * channel, User * user, const unsigned short * text)
 {
-	if (!DAT_00B77DC1 && result >= 0) {
+	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
 		{
 			WideWstring wide(text);
@@ -14689,7 +14691,7 @@ STDMETHODIMP CChatEventSink::OnUserIP(HRESULT result, User * user)
 // FUNCTION: GAMEMD 0x007AB350
 STDMETHODIMP CChatEventSink::OnServerBannedYou(HRESULT result, time_t bannedTill)
 {
-	if (!DAT_00B77DC1 && result == 0) {
+	if (!g_PlayingNetGame && result == 0) {
 		wchar_t text[200];
 		swprintf(text, StringTable::LoadString("TXT_BANNEDTILL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2269), ctime(&bannedTill));
 		ODMessageBox(text, 0, FUN_0077D710, 0);
@@ -14700,7 +14702,7 @@ STDMETHODIMP CChatEventSink::OnServerBannedYou(HRESULT result, time_t bannedTill
 // FUNCTION: GAMEMD 0x007AB3C0
 STDMETHODIMP CChatEventSink::OnChannelBan(HRESULT result, LPCSTR name, int banned)
 {
-	if (!DAT_00B77DC1) {
+	if (!g_PlayingNetGame) {
 		if (banned) {
 			FUN_005E2700(DAT_007EEF28, StringTable::LoadString("TXT_CHAN_BAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2276), Narrow_To_Wide(name));
 		} else {
@@ -14738,7 +14740,7 @@ void _DrawMessage(int color, const wchar_t * message, HWND window);
 // FUNCTION: GAMEMD 0x007AB670
 STDMETHODIMP CChatEventSink::OnUserKick(HRESULT result, Channel * channel, User * kicked, User * kicker)
 {
-	if (DAT_00B77DC1) {
+	if (g_PlayingNetGame) {
 		return 0;
 	}
 	if (result < 0) {

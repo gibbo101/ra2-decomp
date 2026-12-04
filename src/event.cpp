@@ -39,6 +39,8 @@
 #include "unit.h"
 #include "unittype.h"
 
+extern int WestwoodOnline_Tournament;
+
 // SYNTHETIC: GAMEMD 0x004C6360 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004C6390 SYMBOL
@@ -776,7 +778,7 @@ void EventClass::Execute(void)
 			if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter && house->FUN_0050B730()) {
 				OwnerTalk.Send_Remove_Player(index);
 			}
-			if ((Session.Type == GAME_INTERNET && Game::Network::Tournament) || house->FUN_0050B730()) {
+			if ((Session.Type == GAME_INTERNET && WestwoodOnline_Tournament) || house->FUN_0050B730()) {
 				house->Flag_To_Die();
 			}
 			break;

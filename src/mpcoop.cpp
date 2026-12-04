@@ -1571,8 +1571,8 @@ extern unsigned char DAT_00A8F900;
 extern Wstring g_NickName;
 extern char WestwoodOnline_LoginName[];
 extern int WestwoodOnline_PingTimes[];
-extern unsigned char WestwoodOnline_Clan1_Players;
-extern unsigned char WestwoodOnline_Clan2_Players;
+extern char WestwoodOnline_Clan1_Players[];
+extern char WestwoodOnline_Clan2_Players[];
 extern int DAT_00A8EA0C;
 #include "ownertalk.h"
 void __fastcall FUN_005E7460(void);
@@ -1711,9 +1711,9 @@ void MPCooperative::vt_entry_AC(void)
 	}
 	Session.MaxMaxAhead = Session.MaxAhead;
 	memset(Session.ConnectionStats, 0, sizeof(Session.ConnectionStats));
-	WestwoodOnline_Clan1_Players = 0;
+	WestwoodOnline_Clan1_Players[0] = 0;
 	Options.GameSpeed = Session.Options.GameSpeed;
-	WestwoodOnline_Clan2_Players = 0;
+	WestwoodOnline_Clan2_Players[0] = 0;
 	FUN_005E7460();
 	DoList.Init();
 	OutList.Init();

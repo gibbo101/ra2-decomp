@@ -29,6 +29,8 @@ namespace Unsorted { extern int MuteSWLaunches; }
 extern BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern void __fastcall Restate_Mission(ScenarioClass * scen);
+extern int WestwoodOnline_Tournament;
+
 // SYNTHETIC: GAMEMD 0x004F0ED0 SYMBOL
 // _$E2
 
@@ -202,7 +204,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 			if (!code) {
 				if (Session.Type == GAME_INTERNET) {
 					SpecialDialog = SDLG_SURRENDER;
-					if (!Game::Network::Tournament) {
+					if (!WestwoodOnline_Tournament) {
 						SpecialDialog = SDLG_ABORT;
 					}
 				} else {
