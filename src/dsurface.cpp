@@ -43,6 +43,13 @@ unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
 void __cdecl DebugString(const char * string, ...);
 
+int DSurface::RedRight = 0;
+int DSurface::RedLeft = 0;
+int DSurface::BlueRight = 0;
+int DSurface::BlueLeft = 0;
+int DSurface::GreenRight = 0;
+int DSurface::GreenLeft = 0;
+
 unsigned short DSurface::HalfbrightMask = 0;
 unsigned short DSurface::QuarterbrightMask = 0;
 unsigned short DSurface::EighthbrightMask = 0;
