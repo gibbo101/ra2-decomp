@@ -183,6 +183,8 @@ Cell const * TerrainTypeClass::Occupy_List(bool) const
 
 // SYNTHETIC: GAMEMD 0x0071DE90 SYMBOL
 // _$E118
+#include "msanim.h"
+
 // FUNCTION: GAMEMD 0x0071DEA0
 bool TerrainTypeClass::Read_INI(CCINIClass & ini)
 {
@@ -212,9 +214,9 @@ bool TerrainTypeClass::Read_INI(CCINIClass & ini)
 			ImageData = FileSystem::LoadFile(filename, false);
 		}
 
-		ShapeSet const * image = (ShapeSet const *)Get_Image_Data();
+		SHPStruct const * image = (SHPStruct const *)Get_Image_Data();
 		if (image) {
-			RadarColor = image->Get_Color(0);
+			RadarColor = image->GetColor(0);
 		}
 
 		RadarColor = ini.Get_RGBClass(Name(), "RadarColor", RadarColor);
