@@ -497,8 +497,8 @@ void WWMouseClass::Conditional_Hide_Mouse(Rect region)
 	Hide_Mouse();
 }
 
-extern bool AllowNegativeY;
-extern bool DAT_00B78170;
+bool AllowNegativeY;
+bool DAT_00B78170;
 int __fastcall FUN_0053E720(void);
 
 // FUNCTION: GAMEMD 0x007B9D80
