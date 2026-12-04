@@ -87,10 +87,6 @@ extern int DAT_00845554;
 void __fastcall Group_Reselect(int group);
 void __fastcall FUN_006DA740(Tactical * tactical);
 void FUN_0070D150(void);
-extern Coord DAT_00B0FE10;
-extern Coord DAT_00B0FE38;
-extern Cell DAT_00B0FDF0;
-extern int DAT_00880990;
 class PlanningNode;
 PlanningNode * FUN_0063AC60(void);
 void __fastcall FUN_00637D00(PlanningNode * node);
@@ -437,8 +433,8 @@ void __fastcall Group_Select_Members(int group)
 // FUNCTION: GAMEMD 0x007315A0
 void FUN_007315A0(void)
 {
-	Coord yard = DAT_00B0FE10;
-	Coord other = DAT_00B0FE10;
+	Coord yard = COORD_NONE;
+	Coord other = COORD_NONE;
 	int i = PlayerPtr->Buildings.Count() - 1;
 	if (i >= 0) {
 		for (; i >= 0; i--) {
@@ -449,12 +445,12 @@ void FUN_007315A0(void)
 					if (building->IsLeader) {
 						break;
 					}
-				} else if (other == DAT_00B0FE10) {
+				} else if (other == COORD_NONE) {
 					other = building->Center_Coord();
 				}
 			}
 		}
-		if (!(other == DAT_00B0FE10 && yard == DAT_00B0FE10)) {
+		if (!(other == COORD_NONE && yard == COORD_NONE)) {
 			goto place;
 		}
 	}
@@ -471,16 +467,16 @@ void FUN_007315A0(void)
 	}
 place:
 	Coord base = PlayerPtr->Get_Base_Coord();
-	if (!(base == DAT_00B0FE10) && !(base == DAT_00B0FE38)) {
+	if (!(base == COORD_NONE) && !(base == CELL_CENTER_COORD)) {
 		other = base;
 	}
-	if (!(yard == DAT_00B0FE10)) {
+	if (!(yard == COORD_NONE)) {
 		TacticalMap->Set_Tactical_Position(yard);
-	} else if (!(other == DAT_00B0FE10)) {
+	} else if (!(other == COORD_NONE)) {
 		TacticalMap->Set_Tactical_Position(other);
 	}
-	if (DAT_00880990) {
-		Map.Set_Cursor_Pos(DAT_00B0FDF0);
+	if (Map.PendingObject) {
+		Map.Set_Cursor_Pos(CELL_NONE);
 	}
 	Map.Set_To_Follow(NULL);
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
@@ -666,7 +662,6 @@ wchar_t * __fastcall FUN_00731D10(wchar_t * buffer)
 
 
 extern bool DAT_00B0FE64;
-extern int DAT_00A8ECC8;
 unsigned char __fastcall Is_Techno(ObjectClass * object);
 bool __fastcall Is_Owned_Active(TechnoClass * techno, int unused);
 int __fastcall FUN_007325C0(TechnoClass * techno, int unused);
@@ -731,7 +726,7 @@ TechnoList * __fastcall Collect_Visible(bool (__fastcall * test)(TechnoClass *, 
 TechnoList * Collect_Selected(void)
 {
 	TechnoList * result = new TechnoList;
-	int count = DAT_00A8ECC8;
+	int count = CurrentObject.Count();
 	for (int i = 0; i < count; i++) {
 		ObjectClass * object = CurrentObject[i];
 		if (object && object->Is_Techno()) {
@@ -1096,7 +1091,7 @@ static inline bool Add_Name(NameList * list, char const * name)
 NameList * FUN_00732D10(void)
 {
 	NameList * list = new NameList(0, NULL);
-	int count = DAT_00A8ECC8;
+	int count = CurrentObject.Count();
 	for (int i = 0; i < count; i++) {
 		ObjectClass * object = CurrentObject[i];
 		if (Add_Name(list, object->Class_Of()->IniName)) {
@@ -1328,13 +1323,13 @@ void FUN_00734120(void)
 		cell = Recall_Radar_Event_Cell();
 	}
 	DAT_00845558 = timeGetTime();
-	if (cell != DAT_00B0FDF0) {
+	if (cell != CELL_NONE) {
 		Coord coord(cell);
 		int lift = Map[coord].Height * CELL_LEPTON_W / 2;
 		coord -= Coord(lift, lift, 0);
 		TacticalMap->Set_Tactical_Position(coord);
 		if (Map.PendingObject) {
-			Map.Set_Cursor_Pos(DAT_00B0FDF0);
+			Map.Set_Cursor_Pos(CELL_NONE);
 		}
 	}
 }

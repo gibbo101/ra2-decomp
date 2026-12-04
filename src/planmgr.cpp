@@ -275,7 +275,7 @@ extern INoticeSink * DAT_00AC4B80;
 extern PlanningNodeClass * DAT_00AC4CCC;
 extern PlanningNodeClass * DAT_00AC4C38;
 extern PlanningNodeClass * DAT_00AC4BF0;
-extern bool DAT_00AC4CF5;
+bool DAT_00AC4CF5;
 extern int DAT_00AC4B84[24];
 
 void __fastcall Planning_Uncount(int slot);
@@ -1444,7 +1444,7 @@ void __fastcall Planning_Shutdown(void)
 	Planning_Reset_State();
 }
 
-extern bool DAT_00AC4CF6;
+bool DAT_00AC4CF6;
 extern int DAT_00AC4BF4[5];
 extern bool DAT_00AC4CD0;
 extern bool DAT_00AC4CC8;
@@ -1452,7 +1452,6 @@ extern int DAT_00AC4C3C;
 bool DAT_00AC4C08;
 void __fastcall FUN_006DA740(Tactical * tactical);
 extern int DAT_00AC4C90;
-extern int DAT_00A8ECC8;
 extern char * DAT_00AC4C1C;
 extern int DAT_00AC4C28;
 extern bool DAT_00AC4C25;
@@ -2435,7 +2434,7 @@ void __stdcall Planning_Mouse_Down(Point2D xy)
 {
 	DAT_00AC4CB0 = true;
 	PlanningMouseDown = Point2D(-1, -1);
-	if (PlanningNodeClass::PlanningModeActive && DAT_00A8ECC8 <= 0) {
+	if (PlanningNodeClass::PlanningModeActive && CurrentObject.Count() <= 0) {
 		PlanningMouseDown = xy;
 	}
 }
@@ -2444,7 +2443,7 @@ void __stdcall Planning_Mouse_Down(Point2D xy)
 void __stdcall FUN_0063AB00(Point2D xy)
 {
 	DAT_00AC4CB0 = false;
-	if (PlanningNodeClass::PlanningModeActive && DAT_00A8ECC8 <= 0 && DAT_00AC4BF0 != 0
+	if (PlanningNodeClass::PlanningModeActive && CurrentObject.Count() <= 0 && DAT_00AC4BF0 != 0
 		&& abs(xy.X - PlanningMouseDown.X) <= 3 && abs(xy.Y - PlanningMouseDown.Y) <= 3) {
 		DAT_00AC4BF0 = 0;
 	}
@@ -3356,7 +3355,7 @@ void __fastcall Planning_Path_Add(TechnoClass * techno, PlanningNodeClass * node
 void __fastcall Planning_Update(void)
 {
 	Planning_Hover();
-	if (DAT_00AC4BF0 && DAT_00A8ECC8 > 0) {
+	if (DAT_00AC4BF0 && CurrentObject.Count() > 0) {
 		DAT_00AC4BF0 = 0;
 	}
 	int count = PlanningTokenClass::Array.Count();
