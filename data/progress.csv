@@ -19054,8 +19054,8 @@ address,name,result,size,source,symbol
 0x007B1CA0,WinsockInterfaceClass::Discard_In_Buffers,MATCH,105,src/wsproto.cpp,?Discard_In_Buffers@WinsockInterfaceClass@@UAEXXZ
 0x007B1D10,WinsockInterfaceClass::Discard_Out_Buffers,MATCH,201,src/wsproto.cpp,?Discard_Out_Buffers@WinsockInterfaceClass@@UAEXXZ
 0x007B1DE0,WinsockInterfaceClass::Init,MATCH,486,src/wsproto.cpp,?Init@WinsockInterfaceClass@@QAE_NXZ
-0x007B1FD0,Build_Packet_CRC,MATCH,113,src/wsproto.cpp,?Build_Packet_CRC@@YGXPAUWinsockBufferType@@@Z
-0x007B2050,Passes_CRC_Check,MATCH,144,src/wsproto.cpp,?Passes_CRC_Check@@YG_NPAUWinsockBufferType@@@Z
+0x007B1FD0,WinsockInterfaceClass::Build_Packet_CRC,MATCH,113,src/wsproto.cpp,?Build_Packet_CRC@WinsockInterfaceClass@@MAEXPAUWinsockBufferType@1@@Z
+0x007B2050,WinsockInterfaceClass::Passes_CRC_Check,MATCH,144,src/wsproto.cpp,?Passes_CRC_Check@WinsockInterfaceClass@@MAE_NPAUWinsockBufferType@1@@Z
 0x007B20E0,WinsockInterfaceClass::Get_New_Out_Buffer,MATCH,338,src/wsproto.cpp,?Get_New_Out_Buffer@WinsockInterfaceClass@@IAEPAX_N@Z
 0x007B2240,WinsockInterfaceClass::Get_New_In_Buffer,MATCH,156,src/wsproto.cpp,?Get_New_In_Buffer@WinsockInterfaceClass@@IAEPAXXZ
 0x007B22E0,WinsockInterfaceClass::Read,MATCH,202,src/wsproto.cpp,?Read@WinsockInterfaceClass@@UAEHPAXAAH01AAG@Z
