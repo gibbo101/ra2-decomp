@@ -68,7 +68,6 @@ static Cell const _OccupyLists[BSIZE_COUNT][10] = {
 	{ Cell(0, 0), Cell(1, 0), Cell(2, 0), Cell(3, 0), Cell(0, 1), Cell(1, 1), Cell(2, 1), Cell(3, 1), REFRESH_EOL },
 };
 
-#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x0071DA80
 TerrainTypeClass::TerrainTypeClass(char const * ininame) :
@@ -184,6 +183,8 @@ Cell const * TerrainTypeClass::Occupy_List(bool) const
 // SYNTHETIC: GAMEMD 0x0071DE90 SYMBOL
 // _$E118
 #include "msanim.h"
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x0071DEA0
 bool TerrainTypeClass::Read_INI(CCINIClass & ini)

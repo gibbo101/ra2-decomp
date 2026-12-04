@@ -147,7 +147,7 @@ Cell const * AircraftTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x0041CBD0 SYMBOL
-// _$E79
+// _$E82
 
 // FUNCTION: GAMEMD 0x0041CBE0
 bool AircraftTypeClass::Create_And_Place(Cell const &, HouseClass *) const

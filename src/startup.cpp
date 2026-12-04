@@ -351,7 +351,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 
 struct VirtualObject { virtual ~VirtualObject(); };
 class BitText { public: virtual ~BitText(); static BitText * Instance; };
-namespace FileSystem { extern SHPStruct * GRFXTXT_SHP; extern ConvertClass * GRFXTXT_Convert; extern unsigned char * GRFXTXT_PAL; }
+#include "filesystem.h"
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 #include "buff.h"
 Buffer * DAT_00A83DB8;

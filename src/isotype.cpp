@@ -42,7 +42,6 @@
 #include "vector.h"
 #include "zbuffer.h"
 
-#include "filesystem.h"
 
 IsometricTileType IsometricTileTypeClass::RampStart;
 IsometricTileType IsometricTileTypeClass::RampSmooth;
@@ -507,6 +506,8 @@ void IsometricTileTypeClass::Init_Drawers(void)
 		cptr = Map.Iterate();
 	}
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x00545150
 void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_ccfile)
@@ -1252,7 +1253,7 @@ Cell const * IsometricTileTypeClass::Shadow_Caster_List(void) const
 }
 
 // SYNTHETIC: GAMEMD 0x00547CE0 SYMBOL
-// _$E214
+// _$E217
 
 
 struct IsoBlitState {

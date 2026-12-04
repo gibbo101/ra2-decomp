@@ -36,7 +36,6 @@ void Exit_Process(int code);
 
 #include "msanim.h"
 
-#include "filesystem.h"
 
 // SYNTHETIC: GAMEMD 0x005B3AC0 SYMBOL
 // _$E22
@@ -193,6 +192,8 @@ void CacheTree_Destroy(CacheNode * node)
 		delete node;
 	}
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x005B40B0
 void const * FileSystem::LoadFile(char const * name, bool as_shape)
