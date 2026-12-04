@@ -28,7 +28,10 @@
 // SYNTHETIC: GAMEMD 0x005CB570 SYMBOL
 // _$E2
 
-extern ShapeFlags_Type FadeStages[4];
+ShapeFlags_Type FadeStages[4] = { ShapeFlags_Type(SHAPE_WIN_REL | SHAPE_TRANSLUCENT75),
+								  ShapeFlags_Type(SHAPE_WIN_REL | SHAPE_TRANSLUCENT50),
+								  ShapeFlags_Type(SHAPE_WIN_REL | SHAPE_TRANSLUCENT25),
+								  ShapeFlags_Type(SHAPE_WIN_REL | SHAPE_NORMAL) };
 
 extern int VideoModeWidth;
 extern int VideoModeHeight;
