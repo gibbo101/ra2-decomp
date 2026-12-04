@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "audattr.h"
 #include "movie.h"
 #include "_keyboar.h"
 #include "_map.h"
@@ -56,14 +57,13 @@
 extern bool DAT_00ABF35C;
 extern int DAT_008809D8;
 extern int DAT_008809DC;
-extern void * AudioGroupAttribs1;
-extern void * AudioGroupAttribs2;
+extern AudioAttribs * AudioGroupAttribs1;
+extern AudioAttribs * AudioGroupAttribs2;
 
 void __cdecl FUN_004068E0(char const *, ...);
 void Theme_Suspend(void);
 void FUN_00408200(void);
 void FUN_00408270(void);
-void __fastcall FUN_00407170(void *, int);
 void Audio_Pause_Channels(void);
 void __fastcall FUN_0040A7C0(int, int, int);
 void FUN_0040A850(void);
@@ -282,8 +282,8 @@ void Movie_Audio_Resume(void)
 		FUN_00408230();
 		FUN_004082F0();
 		FUN_004083D0();
-		FUN_00407170(AudioGroupAttribs1, 0x4000);
-		FUN_00407170(AudioGroupAttribs2, 0x4000);
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x4000);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x4000);
 		Theme_Resume();
 		DAT_00ABF35C = false;
 	}
@@ -296,8 +296,8 @@ void Movie_Audio_Suspend(void)
 		Theme_Suspend();
 		FUN_00408200();
 		FUN_00408270();
-		FUN_00407170(AudioGroupAttribs1, 0x2000);
-		FUN_00407170(AudioGroupAttribs2, 0x2000);
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x2000);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x2000);
 		DAT_00ABF35C = true;
 	}
 }

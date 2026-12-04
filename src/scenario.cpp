@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "audattr.h"
 #include "geometry.h"
 #include "scenario.h"
 #include "_bench.h"
@@ -150,7 +151,7 @@ void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_007781A0(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 extern bool ScenarioStarted;
-extern void * AudioGroupAttribs1;
+extern AudioAttribs * AudioGroupAttribs1;
 extern int DAT_0083D834;
 extern bool DAT_00B054CC;
 extern int DAT_00B07784;
@@ -158,7 +159,6 @@ extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
 void __fastcall Audio_Resume_All(void);
 int __fastcall FUN_004072B0(void * p);
-void __fastcall FUN_00407150(void * p, int value);
 void __fastcall FUN_005BF500(bool pause);
 
 // SYNTHETIC: GAMEMD 0x00683280 SYMBOL
@@ -460,7 +460,7 @@ void Pause_Scenario(void)
 {
 	FUN_00406F00();
 	DAT_0083D834 = FUN_004072B0(AudioGroupAttribs1);
-	FUN_00407150(AudioGroupAttribs1, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 		DebugString("Paused ElapsedTimer = %ld\n", Scen->ElapsedTimer.Value());
@@ -493,7 +493,7 @@ void Resume_Scenario(void)
 		ToolTips->Activate(Options.ToolTips);
 	}
 
-	FUN_00407150(AudioGroupAttribs1, DAT_0083D834);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, DAT_0083D834);
 	DAT_0083D834 = 0x4000;
 	FUN_005BF500(false);
 	Audio_Resume_All();
@@ -996,7 +996,7 @@ void Clear_Scenario(void)
 	Scen->UniqueID = 1000 * 1000;
 	Scen->RandomNumber.unknown_00 = true;
 	DAT_0083D834 = 0x4000;
-	FUN_00407150(AudioGroupAttribs1, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 	Sound_Clear_Static();
 
 	PlayerPtr = NULL;
@@ -1144,7 +1144,7 @@ void Do_Win(void)
 	FUN_00752CA0();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
-	FUN_00407150(AudioGroupAttribs1, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 	Toggle_Display_Mode(false);
 
 	if (Session.Type != GAME_NORMAL) {
@@ -1363,7 +1363,7 @@ void Do_Lose(void)
 	FUN_00752CA0();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
-	FUN_00407150(AudioGroupAttribs1, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 
 	bool finished = false;
 
@@ -1565,7 +1565,7 @@ void Do_Abort(void)
 	FUN_00752CA0();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
-	FUN_00407150(AudioGroupAttribs1, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 	Toggle_Display_Mode(false);
 	GameActive = false;
 }

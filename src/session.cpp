@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "audattr.h"
 #include "rect.h"
 #include "geometry.h"
 #include "session.h"
@@ -47,8 +48,7 @@ void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall FUN_00684240(void);
-void __fastcall FUN_00407150(void * p, int value);
-extern void * AudioGroupAttribs1;
+extern AudioAttribs * AudioGroupAttribs1;
 extern int DAT_0083ED20;
 extern CCToolTip * ToolTips;
 void FUN_00532130(void);
@@ -1590,7 +1590,7 @@ void SessionClass::Resume(void)
 		if (!MouseCursor->Is_Captured()) {
 			MouseCursor->Capture_Mouse();
 		}
-		FUN_00407150(AudioGroupAttribs1, 0x4000);
+		AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 	}
 }
 
@@ -1609,7 +1609,7 @@ void SessionClass::Pause(void)
 		Sound_Clear_Static();
 		Speech_Reset();
 		FUN_00752CA0();
-		FUN_00407150(AudioGroupAttribs1, 0x4000);
+		AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 		if (ToolTips) {
 			ToolTips->Activate(false);
 		}
