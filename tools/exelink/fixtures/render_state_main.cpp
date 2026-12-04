@@ -1,21 +1,30 @@
 // SPDX-License-Identifier: MIT
 #include "ftimer.h"
-#include "_surface.h"
-
-void Set_Render_State(int, Surface *, DSurface *);
-bool Render_State_Is(int, Surface *, DSurface *);
+#include "render_state.h"
 
 int main()
 {
-    if (!Render_State_Is(0, 0, 0)) return 1;
-    // The addresses distinguish the two pointer slots. Neither caller dereferences them.
-    int tokens[2];
-    Surface * a = reinterpret_cast<Surface *>(&tokens[0]);
-    DSurface * b = reinterpret_cast<DSurface *>(&tokens[1]);
-    Set_Render_State(17, a, b);
-    if (Frame != 17 || LogicalSurface != a || CompositeSurface != b) return 2;
-    ++Frame;
+    RenderState initial = {0};
+    if (!Render_State_Is(initial)) return 1;
+
+    // Distinct addresses make an alias between any two surface slots observable.
+    int tokens[6];
+    RenderState state = {17, reinterpret_cast<Surface *>(&tokens[0]),
+        reinterpret_cast<DSurface *>(&tokens[1]), reinterpret_cast<DSurface *>(&tokens[2]),
+        reinterpret_cast<Surface *>(&tokens[3]), reinterpret_cast<Surface *>(&tokens[4]),
+        reinterpret_cast<Surface *>(&tokens[5])};
+    Set_Render_State(state);
+    if (Frame != state.frame || LogicalSurface != state.logical
+        || CompositeSurface != state.composite || SidebarSurface != state.sidebar
+        || VisibleSurface != state.visible || HiddenSurface != state.hidden
+        || AlternateSurface != state.alternate) return 2;
+
+    Frame = 0;
     LogicalSurface = 0;
-    CompositeSurface = b;
-    return Render_State_Is(18, 0, b) ? 0 : 3;
+    CompositeSurface = 0;
+    SidebarSurface = 0;
+    VisibleSurface = 0;
+    HiddenSurface = 0;
+    AlternateSurface = 0;
+    return Render_State_Is(initial) ? 0 : 3;
 }

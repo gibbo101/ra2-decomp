@@ -11,6 +11,10 @@
 #include "_surface.h"
 
 int Frame = 0;
+DSurface * SidebarSurface;
+Surface * VisibleSurface;
+Surface * HiddenSurface;
+Surface * AlternateSurface;
 Surface * LogicalSurface;
 DSurface * CompositeSurface;
 

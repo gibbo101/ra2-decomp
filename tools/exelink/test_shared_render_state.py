@@ -35,12 +35,16 @@ class SharedRenderStateTest(unittest.TestCase):
                                                 extra=("/Gy",))
                 self.assertIsNotNone(obj, log)
                 if src.name == "globals.cpp":
-                    # Keep the actual storage and offsets of all three globals. The other
+                    # Keep the actual storage and offsets of the frame and surface globals. The other
                     # sections of globals.obj initialize unrelated game subsystems at startup.
                     bss = out / "render_bss.obj"
                     subprocess.run([OBJCOPY, "--only-section=.bss", "--strip-unneeded",
                                     "--keep-symbol=?Frame@@3HA", "--keep-symbol=?LogicalSurface@@3PAVSurface@@A",
-                                    "--keep-symbol=?CompositeSurface@@3PAVDSurface@@A", str(obj), str(bss)],
+                                    "--keep-symbol=?CompositeSurface@@3PAVDSurface@@A",
+                                    "--keep-symbol=?SidebarSurface@@3PAVDSurface@@A",
+                                    "--keep-symbol=?VisibleSurface@@3PAVSurface@@A",
+                                    "--keep-symbol=?HiddenSurface@@3PAVSurface@@A",
+                                    "--keep-symbol=?AlternateSurface@@3PAVSurface@@A", str(obj), str(bss)],
                                    check=True)
                     obj = bss
                 objects.append(check.winpath(obj))
