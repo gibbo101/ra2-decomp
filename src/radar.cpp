@@ -1814,7 +1814,7 @@ void RadarClass::Redraw_Radar(bool complete)
 
 void Flush_Speech(void);
 void FUN_00752480(int index, int position, int flags);
-void Add_Speech_Hold(void);
+int Add_Speech_Hold(void);
 bool Is_Speech_Finished(int index);
 void AudioStreamerFadeOutAllStreams(void);
 int AudioStreamerAllFaded(void);
@@ -1968,7 +1968,7 @@ void RadarClass::Update_Transmission(void)
 	}
 }
 
-void FUN_007529E0(void);
+int FUN_007529E0(void);
 void Movie_Audio_Resume(void);
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);

@@ -69,7 +69,7 @@ void Aux_Stream_Init(void);
 void Aux_Stream_Shutdown(void);
 void Aux_Stream_Pause(void);
 void Taunt_Resume(void);
-void Theme_Suspend(void);
+int Theme_Suspend(void);
 void Theme_Resume(void);
 void Process_Mouse_Unthreaded(void);
 void AudioLoseFocus(void);

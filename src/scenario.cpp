@@ -150,7 +150,8 @@ void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_007781A0(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 extern bool ScenarioStarted;
-extern void * AudioGroupAttribs1;
+#include "audattr.h"
+extern AudioAttribs * AudioGroupAttribs1;
 extern int DAT_0083D834;
 extern bool DAT_00B054CC;
 extern int DAT_00B07784;
@@ -1100,8 +1101,8 @@ void __fastcall Stop_Ingame_Movie(void);
 void __fastcall Audio_Stop_Events(void);
 void __fastcall Speech_Stop(bool a);
 void __fastcall FUN_00752CA0(void);
-void __fastcall Audio_Level_Fade_To_Zero(void * p);
-void __fastcall AudioLevelWaitFade(void * p);
+void __fastcall Audio_Level_Fade_To_Zero(AudioLevel * p);
+void __fastcall AudioLevelWaitFade(AudioLevel * p);
 bool __fastcall FUN_007529E0(void);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 bool Net2Init_Network(void);
@@ -1131,8 +1132,8 @@ void Do_Win(void)
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	MouseCursor->Hide_Mouse();
 
-	Audio_Level_Fade_To_Zero(AudioGroupAttribs1);
-	AudioLevelWaitFade(AudioGroupAttribs1);
+	Audio_Level_Fade_To_Zero(&AudioGroupAttribs1->VolumeLevel);
+	AudioLevelWaitFade(&AudioGroupAttribs1->VolumeLevel);
 
 	int timeout = TickCount + 300;
 
@@ -1350,8 +1351,8 @@ void Do_Lose(void)
 	MouseCursor->Hide_Mouse();
 	Toggle_Display_Mode(false);
 
-	Audio_Level_Fade_To_Zero(AudioGroupAttribs1);
-	AudioLevelWaitFade(AudioGroupAttribs1);
+	Audio_Level_Fade_To_Zero(&AudioGroupAttribs1->VolumeLevel);
+	AudioLevelWaitFade(&AudioGroupAttribs1->VolumeLevel);
 
 	int timeout = TickCount + 300;
 
@@ -1551,9 +1552,9 @@ void Do_Abort(void)
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Theme.Stop(true);
 
-	Audio_Level_Fade_To_Zero(AudioGroupAttribs1);
+	Audio_Level_Fade_To_Zero(&AudioGroupAttribs1->VolumeLevel);
 	VoxClass::Play("EVA_BattleControlTerminated", 2, -1);
-	AudioLevelWaitFade(AudioGroupAttribs1);
+	AudioLevelWaitFade(&AudioGroupAttribs1->VolumeLevel);
 
 	int timeout = TickCount + 300;
 
