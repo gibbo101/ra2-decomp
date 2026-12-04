@@ -4,9 +4,12 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "geometry.h"
 #include "cast.h"
+
+extern bool AllowVoice;
 
 // SYNTHETIC: GAMEMD 0x00730760 SYMBOL
 // _$E2
@@ -76,7 +79,7 @@ extern TechnoList * DAT_00B0FE6C;
 extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
 extern int DAT_0084555C;
-namespace Unsorted { extern int MuteSWLaunches; extern int CurrentFrame; }
+namespace Unsorted { extern int MuteSWLaunches; }
 bool Planning_Active(void);
 void Planning_Refuse_No_Guard_Area(void);
 extern int DAT_00845550;
@@ -84,7 +87,6 @@ extern int DAT_00845554;
 void __fastcall Group_Reselect(int group);
 void __fastcall FUN_006DA740(Tactical * tactical);
 void FUN_0070D150(void);
-namespace Unsorted { extern bool MoveFeedback; }
 extern Coord DAT_00B0FE10;
 extern Coord DAT_00B0FE38;
 extern Cell DAT_00B0FDF0;
@@ -290,9 +292,9 @@ void FUN_00730EA0(void)
 // FUNCTION: GAMEMD 0x00730F30
 void FUN_00730F30(void)
 {
-	if (!Unsorted::MuteSWLaunches && Rule->MaximumCheerRate + DAT_0084555C < Unsorted::CurrentFrame) {
+	if (!Unsorted::MuteSWLaunches && Rule->MaximumCheerRate + DAT_0084555C < ::Frame) {
 		OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::ALL_CHEER));
-		DAT_0084555C = Unsorted::CurrentFrame;
+		DAT_0084555C = ::Frame;
 	}
 }
 
@@ -383,16 +385,16 @@ void __fastcall FUN_007311C0(int group)
 	DAT_00845550 = timeGetTime();
 	DAT_00845554 = group;
 	FUN_006DA740(TacticalMap);
-	Unsorted::MoveFeedback = true;
+	AllowVoice = true;
 	for (int i = 0; i < Technos.Count(); i++) {
 		TechnoClass * techno = Technos[i];
 		if (techno && !techno->IsInLimbo && techno->Group == group - 1 && Player_Owned(techno) && !techno->IsSelected) {
 			techno->Select();
 			techno->RadarFlashTimer = Rule->RadarCombatFlashTime;
-			Unsorted::MoveFeedback = false;
+			AllowVoice = false;
 		}
 	}
-	Unsorted::MoveFeedback = true;
+	AllowVoice = true;
 	FUN_0070D150();
 }
 
@@ -409,27 +411,27 @@ void __fastcall Group_Reselect(int group)
 		TechnoClass * techno = Technos[i];
 		if (techno && !techno->IsInLimbo && techno->Group == group - 1 && Player_Owned(techno) && !techno->IsSelected) {
 			techno->Select();
-			Unsorted::MoveFeedback = false;
+			AllowVoice = false;
 		}
 	}
 	Map.Center_Map();
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
-	Unsorted::MoveFeedback = true;
+	AllowVoice = true;
 }
 
 // FUNCTION: GAMEMD 0x007314C0
 void __fastcall Group_Select_Members(int group)
 {
 	Cancel_Modes();
-	Unsorted::MoveFeedback = true;
+	AllowVoice = true;
 	for (int i = 0; i < Technos.Count(); i++) {
 		TechnoClass * techno = Technos[i];
 		if (techno && !techno->IsInLimbo && techno->Group == group - 1 && Player_Owned(techno) && !techno->IsSelected) {
 			techno->Select();
-			Unsorted::MoveFeedback = false;
+			AllowVoice = false;
 		}
 	}
-	Unsorted::MoveFeedback = true;
+	AllowVoice = true;
 }
 
 // FUNCTION: GAMEMD 0x007315A0
@@ -956,8 +958,8 @@ namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name)
 // FUNCTION: GAMEMD 0x007327D0
 void __fastcall Game::UICommands_TypeSelect_7327D0(char const * name)
 {
-	bool feedback = Unsorted::MoveFeedback;
-	Unsorted::MoveFeedback = false;
+	bool feedback = AllowVoice;
+	AllowVoice = false;
 	TechnoList * list;
 	if (DAT_00B0FE64) {
 		list = All_Of_Name(name);
@@ -971,7 +973,7 @@ void __fastcall Game::UICommands_TypeSelect_7327D0(char const * name)
 	if (list) {
 		delete list;
 	}
-	Unsorted::MoveFeedback = feedback;
+	AllowVoice = feedback;
 }
 
 static bool __fastcall Named_Selection_Test(TechnoClass * techno, int context)
@@ -1165,7 +1167,7 @@ void Refresh_Type_Select_List(void)
 	}
 }
 
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 
 // FUNCTION: GAMEMD 0x007335F0
 bool __fastcall FUN_007335F0(TechnoClass * techno, int unused)

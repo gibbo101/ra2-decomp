@@ -413,8 +413,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 		TurretWeapon[i] = -1;
 	}
 
-	PointerExpiredNotification::NotifyInvalidType.Add(this);
-	Array.Add(this);
+	AbstractTypePtrTracker.Add(this);
+	TechnoTypes.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00711840
@@ -472,7 +472,7 @@ TechnoTypeClass::~TechnoTypeClass(void)
 		AltCameoData = NULL;
 		AltCameoAllocated = false;
 	}
-	PointerExpiredNotification::NotifyInvalidType.Delete(this);
+	AbstractTypePtrTracker.Delete(this);
 	TechnoTypes.Delete(this);
 }
 
@@ -539,7 +539,7 @@ int TechnoTypeClass::GetRefund(HouseClass * house, bool unknown) const
 			return(Soylent * a);
 		}
 		int c = Raw_Cost() * b * a;
-		if (house->FUN_0050B730()) {
+		if (house->Is_Human_Player()) {
 			c = c * refund;
 		}
 		return(c);

@@ -72,7 +72,7 @@ void ColorListClass::Draw_Entry(int index, int x, int y, int width, int selected
 	int color;
 
 	if (!selected) {
-		Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextFlags, width, Tabs);
+		Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextFlags, width, Tabs);
 		return;
 	}
 
@@ -84,35 +84,35 @@ void ColorListClass::Draw_Entry(int index, int x, int y, int width, int selected
 
 	switch (Style) {
 		case SELECT_NORMAL:
-			Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK,
+			Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK,
 				TextFlags, width, Tabs);
 			break;
 
 		case SELECT_HIGHLIGHT:
 			if (TextFlags & TPF_6PT_GRAD) {
-				Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[color], TBLACK, TextPrintType(TextFlags | TPF_BRIGHT_COLOR), width, Tabs);
+				Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[color], TBLACK, TextPrintType(TextFlags | TPF_BRIGHT_COLOR), width, Tabs);
 			} else {
-				Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[color], TBLACK, TextFlags, width, Tabs);
+				Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[color], TBLACK, TextFlags, width, Tabs);
 			}
 			break;
 
 		case SELECT_BOX:
-			DSurface::Temp->Draw_Rect(Rect(x, y, x + width - 2, y + LineHeight - 2), NormalDrawer->Convert_Pixel(ColorSchemes[color]->Color));
-			Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextFlags, width, Tabs);
+			LogicalSurface->Draw_Rect(Rect(x, y, x + width - 2, y + LineHeight - 2), NormalDrawer->Convert_Pixel(ColorSchemes[color]->Color));
+			Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextFlags, width, Tabs);
 			break;
 
 		case SELECT_BAR:
 			if (TextFlags & TPF_6PT_GRAD) {
-				DSurface::Temp->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(ColorSchemes[color]->Color));
-				Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextPrintType(TextFlags | TPF_BRIGHT_COLOR), width, Tabs);
+				LogicalSurface->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(ColorSchemes[color]->Color));
+				Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextPrintType(TextFlags | TPF_BRIGHT_COLOR), width, Tabs);
 			} else {
-				DSurface::Temp->Fill_Rect(Rect(x, y, width - 1, LineHeight - 1), NormalDrawer->Convert_Pixel(ColorSchemes[color]->Color));
-				Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextFlags, width, Tabs);
+				LogicalSurface->Fill_Rect(Rect(x, y, width - 1, LineHeight - 1), NormalDrawer->Convert_Pixel(ColorSchemes[color]->Color));
+				Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[Colors[index]], TBLACK, TextFlags, width, Tabs);
 			}
 			break;
 
 		case SELECT_INVERT:
-			DSurface::Temp->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(ColorSchemes[Colors[index]]->Color));
+			LogicalSurface->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(ColorSchemes[Colors[index]]->Color));
 			break;
 	}
 }

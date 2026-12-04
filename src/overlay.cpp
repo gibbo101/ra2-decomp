@@ -79,7 +79,7 @@ OverlayClass::OverlayClass(OverlayTypeClass const * ttype, Cell const & pos, Hou
 {
 	Create_ID();
 
-	Array.Add(this);
+	Overlays.Add(this);
 
 	if (pos != CELL_NONE) {
 		ToOwn = house;
@@ -97,7 +97,7 @@ OverlayClass::OverlayClass(OverlayTypeClass const * ttype, Cell const & pos, Hou
 OverlayClass::~OverlayClass(void)
 {
 	Detach_This_From_All(this, true);
-	Array.Delete(this);
+	Overlays.Delete(this);
 
 	if (GameActive) {
 		OverlayClass::Limbo();

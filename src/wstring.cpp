@@ -11,6 +11,8 @@
 #include <cctype>
 #include <cstring>
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // FUNCTION: GAMEMD 0x007B4630
 Wstring::Wstring(IN char const* string) :str(NULL)
 {
@@ -1361,16 +1363,13 @@ WideWstring __fastcall Wstring_To_Wide(Wstring const & text)
 	return(tmp);
 }
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 // FUNCTION: GAMEMD 0x007B7F90
 Wstring __fastcall Wstring_Narrow(WideWstring const & string)
 {
 	int len = string.length();
 	char * narrow = new char[len + 1];
-	OwnerDraw::WideToCharString(narrow, string.get(), len);
+	::WideToCharString(narrow, string.get(), len);
 	Wstring tmp(narrow);
 	delete[](narrow);
 	return(tmp);

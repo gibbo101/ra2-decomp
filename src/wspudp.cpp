@@ -49,7 +49,7 @@
 // SYNTHETIC: GAMEMD 0x007B2D90 SYMBOL
 // _$E41
 
-namespace Randomizer { extern Random2Class Global; }
+extern Random2Class NonCriticalRandomNumber;
 extern int __cdecl FUN_007B2730(void);
 extern int DAT_00841F34;
 extern int DAT_00841F38;
@@ -474,7 +474,7 @@ int UDPInterfaceClass::Message_Handler(HWND, UINT message, UINT wParam, LONG lPa
 
 				int loss = FUN_007B2730();
 				if (loss > 0) {
-					if (Randomizer::Global(0, 99) <= loss) {
+					if (NonCriticalRandomNumber(0, 99) <= loss) {
 						return(0);
 					}
 				}

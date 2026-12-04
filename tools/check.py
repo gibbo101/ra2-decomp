@@ -79,7 +79,7 @@ import capstone
 import pefile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from coff import REL_DIR32, REL_REL32, CoffObject  # noqa: E402
+from coff import REL_DIR32, REL_REL32, STORAGE_EXTERNAL, CoffObject  # noqa: E402
 from exebuild import build_of, restore  # noqa: E402
 from rtti import VIRTUAL_CODES, Rtti, vftable_type  # noqa: E402
 
@@ -295,7 +295,12 @@ def known_decorated(addresses=None) -> dict[str, int]:
 SCOPED = re.compile(r"^(src/[^:]+)::(.+)$")
 
 
-def scoped_bindings(known: dict[str, int], src: Path) -> dict[str, int]:
+# VC6 includes a header path and a build-specific number in an unnamed namespace.
+# Keep the variable's type and require an explicit names.csv row for this TU.
+UNNAMED_DATA = re.compile(r"^(\?[\w$]+)@\?%[^@]+?\.[a-zA-Z]+[0-9]+(@@3.+)$")
+
+
+def scoped_bindings(known: dict[str, int], src: Path, symbols=()) -> dict[str, int]:
     """The bindings `src` sees: every unscoped one, and its own scoped ones by bare symbol."""
     try:
         tu = src.resolve().relative_to(ROOT).as_posix()
@@ -309,6 +314,16 @@ def scoped_bindings(known: dict[str, int], src: Path) -> dict[str, int]:
         elif m.group(1) == tu:
             own[m.group(2)] = address
     out.update(own)
+    aliases = {}
+    for symbol in symbols:
+        match = UNNAMED_DATA.fullmatch(symbol.name)
+        if match and symbol.section > 0 and symbol.storage == STORAGE_EXTERNAL:
+            key = match[1] + "@<unnamed>" + match[2]
+            if key in own:
+                aliases.setdefault(key, set()).add(symbol.name)
+    for key, candidates in aliases.items():
+        if len(candidates) == 1:
+            out.setdefault(next(iter(candidates)), own[key])
     return out
 
 
@@ -767,7 +782,7 @@ def vftable_offset(obj, target) -> int | None:
 def bind_annotations(orig, obj, raw, src: Path) -> tuple[dict[str, int], list[str]]:
     """Decorated symbol -> address for every known match, with each annotated function of
     `src` bound to the compiled function its bytes pick; and a line per double claim."""
-    local = scoped_bindings(known_decorated(orig.decorated_addresses), src)
+    local = scoped_bindings(known_decorated(orig.decorated_addresses), src, obj.symbols)
     known = dict(local)
     claimed: dict[str, int] = {}
     duplicates = []

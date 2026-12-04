@@ -5,8 +5,11 @@
 
 #define DIRECTDRAW_VERSION 0x0300
 #include "always.h"
+#include "ftimer.h"
 #include <d3d.h>
 #include "geometry.h"
+
+extern bool Debug_Map;
 
 // SYNTHETIC: GAMEMD 0x004F4030 SYMBOL
 // _$E2
@@ -196,9 +199,8 @@ bool GScreenClass::Remove_A_Button(GadgetClass & gadget)
 	return true;
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 extern bool FUN_0053BAE0(void);
-extern void FUN_0055F1E0(bool);
+extern void Multiplayer_Debug_Print(bool);
 
 // FUNCTION: GAMEMD 0x004F4480
 void GScreenClass::Render(void)
@@ -219,7 +221,7 @@ void GScreenClass::Render(void)
 		TacticalMap->Render(CompositeSurface, redraw, DRAW_PASS_FOREGROUND);
 	}
 
-	if (SidebarClass::IsToEraseSidebarMouse && !Unsorted::ArmageddonMode) {
+	if (SidebarClass::IsToEraseSidebarMouse && !Debug_Map) {
 		MouseCursor->Erase_Mouse(SidebarSurface, true);
 		SidebarClass::IsToEraseSidebarMouse = false;
 	}
@@ -233,7 +235,7 @@ void GScreenClass::Render(void)
 	}
 
 	if (Session.EnableMultiplayerDebug) {
-		FUN_0055F1E0(false);
+		Multiplayer_Debug_Print(false);
 	}
 
 	MouseCursor->Draw_Mouse(CompositeSurface);
@@ -262,7 +264,7 @@ void GScreenClass::Blit_Display(void)
 						DAT_008A0E10->Add(a);
 						DAT_008A0E10->Add(b);
 					}
-					DAT_008A0E10->Flush(DSurface::Composite->Get_DD_Surface());
+					DAT_008A0E10->Flush(CompositeSurface->Get_DD_Surface());
 				}
 			}
 		}
@@ -321,7 +323,7 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 		}
 	}
 
-	if (!Options.IsSidebarOnRight && !Unsorted::ArmageddonMode) {
+	if (!Options.IsSidebarOnRight && !Debug_Map) {
 		dest_rect.X += MAX(MIN(SidebarSurface->Get_Width(), VisibleRect.Width - dest_rect.Width), 0);
 	}
 
@@ -394,12 +396,11 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 	}
 }
 
-namespace Unsorted { extern int CurrentFrame; }
 
 // FUNCTION: GAMEMD 0x004F4BB0
 void GScreenClass::AI(KeyNumType &, Point2D const &)
 {
-	if (!(Unsorted::CurrentFrame & 1)) {
+	if (!(::Frame & 1)) {
 		if (ScreenX < 0) {
 			ScreenX = -1 - ScreenX;
 		} else if (ScreenX > 0) {

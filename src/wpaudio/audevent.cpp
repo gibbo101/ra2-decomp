@@ -15,7 +15,7 @@
 #include "auddev.h"
 #include "audmem.h"
 
-namespace Randomizer { extern Random2Class Global; }
+extern Random2Class NonCriticalRandomNumber;
 
 extern AudioAttribs * AudioSoundAttribs;
 extern AudioAttribs * AudioGroupAttribs1;
@@ -140,7 +140,7 @@ int __fastcall AudioEventIsPaused(AudioEvent * event);
 
 static inline int AudioRandomPick(int lo, int hi)
 {
-	return Randomizer::Global(lo, hi);
+	return NonCriticalRandomNumber(lo, hi);
 }
 
 static void eventLoadItem(AudioEvent * event, int sampleIndex)

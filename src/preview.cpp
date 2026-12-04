@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "filesystem.h"
 #include "preview.h"
 #include "_map.h"
 #include "_surface.h"
@@ -79,7 +80,11 @@ MapPreviewClass::~MapPreviewClass(void)
 	}
 }
 
-void * __fastcall FileSystem_LoadWholeFileEx(char const * name, bool & loaded);
+static ShapeSet * Load_Shape_File(char const * name, bool & allocated)
+{
+	return static_cast<ShapeSet *>(FileSystem::LoadWholeFileEx(name, allocated));
+}
+
 ConvertClass * FUN_0072E280(void);
 
 static inline int Min_Ref(int a, int b) { return (b < a) ? b : a; }
@@ -111,7 +116,7 @@ void MapPreviewClass::Blit_Preview(HWND window)
 		AlternateSurface->Blit_From(destrect, *SurfacePtr, SurfacePtr->Get_Rect(), false, false);
 
 		bool allocated = false;
-		static ShapeSet * button = (ShapeSet *)FileSystem_LoadWholeFileEx("STARTBUT.SHP", allocated);
+		static ShapeSet * button = Load_Shape_File("STARTBUT.SHP", allocated);
 		ConvertClass * convert = FUN_0072E280();
 		ColorScheme * scheme = Fetch_Scheme_By_Name("Yellow", 1);
 
@@ -208,7 +213,7 @@ void MapPreviewClass::DrawMap(XSurface & surface)
 		surf->Blit_From(destrect, *SurfacePtr, SurfacePtr->Get_Rect(), false, false);
 
 		bool allocated = false;
-		ShapeSet * shape = (ShapeSet *)FileSystem_LoadWholeFileEx("mmpb.shp", allocated);
+		ShapeSet * shape = Load_Shape_File("mmpb.shp", allocated);
 
 		for (int k = 0; k < count; k++) {
 			if (k == 0 || k <= i) {

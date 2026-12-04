@@ -89,4 +89,4 @@ CDTimerClass<MillisecondSystemTimerClass> NetFrameTimer;
 // _$E58
 // SYNTHETIC: GAMEMD 0x0040EC00 SYMBOL
 // _$E56
-CDTimerClass<SystemTimerClass> DAT_00887338;
+TTimerClass<SystemTimerClass> TickCount = 0;
