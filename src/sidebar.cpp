@@ -1098,7 +1098,7 @@ void SidebarClass::Recalc(void)
 	}
 }
 
-void FUN_005BF450(void);
+void Stop_Ingame_Movie(void);
 
 // FUNCTION: GAMEMD 0x006A7D70
 bool SidebarClass::Activate(int control)
@@ -1164,7 +1164,7 @@ bool SidebarClass::Activate(int control)
 			Map.IsForceCompleteRedraw = true;
 			UpdateScrollButtons();
 		} else {
-			FUN_005BF450();
+			Stop_Ingame_Movie();
 			Remove_A_Button(Power);
 			Remove_A_Button(Repair);
 			Remove_A_Button(Background);

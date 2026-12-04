@@ -55,7 +55,7 @@ int __fastcall Audio_Priority_From_Name(char const * name, int * priority);
 int __fastcall Audio_Control_Apply_Keyword(int * control, char const * name);
 int __fastcall Audio_Event_Apply_Keyword(int * type, char const * name);
 void Audio_Stop_Events(void);
-void __fastcall FUN_00406E80(void);
+void __fastcall Audio_Stop_Events(void);
 
 bool DAT_008464AC = true;
 int DAT_008464B0 = 2;
@@ -707,7 +707,7 @@ HRESULT __fastcall Voc_Static_Save(IStream * stream)
 HRESULT __fastcall Static_Sounds_Load(IStream * stream)
 {
 	Sound_Clear_Static();
-	FUN_00406E80();
+	Audio_Stop_Events();
 	int count;
 	HRESULT result = stream->Read(&count, sizeof(count), NULL);
 	if (SUCCEEDED(result)) {

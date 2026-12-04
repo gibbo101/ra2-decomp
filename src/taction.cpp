@@ -90,12 +90,12 @@ DynamicVectorClass<TActionClass *> Actions;
 
 void __fastcall Load_Interface_Art(void);
 void __fastcall Free_Interface_Art(void);
-void __fastcall FUN_006842F0(bool enable);
-void __fastcall FUN_005BF260(VQType movie, ThemeType theme, bool a, bool b, bool c);
+void __fastcall Toggle_Display_Mode(bool enable);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 void __fastcall FUN_00752480(int index, int a, int b);
 void __fastcall FUN_00578100(MapClass * map);
 void __fastcall FUN_00750F40(Coord const * coord, int mask);
-void __fastcall FUN_005BF390(VQType movie, bool pause);
+void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 
 extern Cell DAT_00B0E680;
 extern struct PendingStruct { int Ptr; int Type; int House; } DAT_0088098C;
@@ -1121,9 +1121,9 @@ bool TActionClass::TAction_PLAY_MOVIE(HouseClass * , ObjectClass * , TriggerClas
 {
 	Load_Interface_Art();
 	MouseCursor->Release_Mouse();
-	FUN_006842F0(false);
-	FUN_005BF260(Data.Movie, THEME_NONE, true, true, true);
-	FUN_006842F0(true);
+	Toggle_Display_Mode(false);
+	Play_Movie(Data.Movie, THEME_NONE, true, true, true);
+	Toggle_Display_Mode(true);
 	MouseCursor->Capture_Mouse();
 	Free_Interface_Art();
 	return(true);
@@ -1132,14 +1132,14 @@ bool TActionClass::TAction_PLAY_MOVIE(HouseClass * , ObjectClass * , TriggerClas
 // FUNCTION: GAMEMD 0x006E1720
 bool TActionClass::TAction_PLAY_INGAME_MOVIE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_005BF390(Data.Movie, false);
+	Play_Ingame_Movie(Data.Movie, false);
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x006E1740
 bool TActionClass::TAction_PLAY_INGAME_MOVIE_PAUSE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_005BF390(Data.Movie, true);
+	Play_Ingame_Movie(Data.Movie, true);
 	return(true);
 }
 

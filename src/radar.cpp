@@ -1854,9 +1854,9 @@ void Flush_Speech(void);
 void FUN_00752480(int index, int position, int flags);
 void Add_Speech_Hold(void);
 bool Is_Speech_Finished(int index);
-void FUN_00408390(void);
-int FUN_00408410(void);
-void FUN_005BF580(void);
+void AudioStreamerFadeOutAllStreams(void);
+int AudioStreamerAllFaded(void);
+void Movie_Audio_Suspend(void);
 
 // FUNCTION: GAMEMD 0x00656EC0
 void RadarClass::Render_Radar(void)
@@ -1986,16 +1986,16 @@ void RadarClass::Update_Transmission(void)
 		case 1:
 			if (Is_Speech_Finished(TransmissionVox)) {
 				if (DAT_00B45B68) {
-					FUN_00408390();
+					AudioStreamerFadeOutAllStreams();
 				}
 				unknown_14B8 = 2;
 			}
 			break;
 		case 2:
-			if (DAT_00B45B68 == 0 || FUN_00408410()) {
+			if (DAT_00B45B68 == 0 || AudioStreamerAllFaded()) {
 				if (DAT_00B45B68) {
 					Remove_Speech_Hold();
-					FUN_005BF580();
+					Movie_Audio_Suspend();
 				}
 				Radar_Activate(3, false);
 				unknown_14C0.EndLooping();
@@ -2007,7 +2007,7 @@ void RadarClass::Update_Transmission(void)
 }
 
 void FUN_007529E0(void);
-void FUN_005BF530(void);
+void Movie_Audio_Resume(void);
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);
 
@@ -2065,7 +2065,7 @@ void RadarClass::Play_Movie(void)
 		DebugString("Radar: Movie done.\n");
 		RadarState = RSTATE_MOVIE_DONE;
 		Radar_Activate(SuspendedRadarMode, false);
-		FUN_005BF530();
+		Movie_Audio_Resume();
 		hold = has;
 		unknown_14C0.EndLooping();
 		unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOff, 1.0f, 0x2000), NULL);
