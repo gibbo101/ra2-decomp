@@ -704,7 +704,7 @@ void SessionClass::Write_Chat_Settings(void)
 #include "cd.h"
 
 extern PKey FastKey;
-extern DynamicVectorClass<MixFileClass *> DAT_00884DC0;
+extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
 void __fastcall Read_Map_Header(char const * filename, wchar_t * description, char * digest, char * game_modes, bool * official, int * min_players, int * max_players);
 
 static inline void Add_Missions(DynamicVectorClass<MultiMission *> & scenarios, INIClass & ini, char * name_buffer)
@@ -866,7 +866,7 @@ void SessionClass::Read_Scenario_Descriptions(void)
 			if (stricmp(name, "MISSIONS.YRO")) {
 				MixFileClass * mix = new MixFileClass(name, &FastKey);
 				if (mix != NULL) {
-					DAT_00884DC0.Add(mix);
+					ExpandSpeechMix.Add(mix);
 
 					char pkt_name[260];
 					int length = strlen(name);

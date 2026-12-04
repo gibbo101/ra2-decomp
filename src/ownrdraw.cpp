@@ -13,7 +13,7 @@
 
 class SHPStruct;
 
-extern DynamicVectorClass<char const *> DAT_00ABF390;
+extern DynamicVectorClass<char const *> Movies;
 void __cdecl FUN_004068E0(char const *, ...);
 
 namespace OwnerDraw {
@@ -11802,8 +11802,8 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 		break;
 
 	case WM_USER + 223:
-		if ((int)wparam >= 0 && (int)wparam < DAT_00ABF390.Count()) {
-			char const *movieName = DAT_00ABF390[(int)wparam];
+		if ((int)wparam >= 0 && (int)wparam < Movies.Count()) {
+			char const *movieName = Movies[(int)wparam];
 			Play_Static_Movie(data, window, movieName);
 		}
 		break;
