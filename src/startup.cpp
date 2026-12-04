@@ -357,7 +357,7 @@ struct OutOfLineDtor { ~OutOfLineDtor(); };
 extern OutOfLineDtor * DAT_00A83DB8;
 extern HANDLE DAT_00B0BCE8;
 extern DWORD DAT_00B0BCEC;
-namespace Unsorted { extern HANDLE AppMutex; }
+namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
 extern MixFileClass * DAT_00884E00;
@@ -992,7 +992,7 @@ extern VirtualObject * DAT_00887320;
 extern VirtualObject * DAT_0089DDC0;
 extern ConvertClass * EightBitDrawer;
 extern unsigned char * DAT_0089DDBC;
-extern HINSTANCE DAT_0089F974;
+extern HINSTANCE LanguageResources;
 void Speech_Free_All(void);
 void Delete_All_Objects(void);
 void SHPFreeAll(void);
@@ -1365,8 +1365,8 @@ void __cdecl Prog_End(void)
 
 	RevokeActiveObject(DAT_00B0BCEC, NULL);
 
-	if (DAT_0089F974 != NULL) {
-		FreeLibrary(DAT_0089F974);
+	if (LanguageResources != NULL) {
+		FreeLibrary(LanguageResources);
 	}
 	if (DAT_00B0BCE8 != NULL) {
 		CloseHandle(DAT_00B0BCE8);

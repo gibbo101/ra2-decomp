@@ -279,3 +279,5 @@ void CDFileClass::Find_Close(void)
 		FindFileHandle = INVALID_HANDLE_VALUE;
 	}
 }
+
+int  CDFileClass::LastCDDrive = 0;

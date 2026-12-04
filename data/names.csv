@@ -6276,3 +6276,4 @@ address,name,symbol,evidence
 0x00B04970,CELL_DIAG_SLOPE_ANGLE,src/radar.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049F4,BRIDGE_LEPTON_HEIGHT,src/radar.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049E8,CELL_CENTER_COORD,src/radar.cpp::_CELL_CENTER_COORD,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
+0x0089F974,LanguageResources,?LanguageResources@@3PAUHINSTANCE__@@A,The data.obj definition and the original operand at 0x6bebeb in src/startup.cpp identify this storage.

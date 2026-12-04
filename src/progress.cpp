@@ -34,7 +34,7 @@ BitFont * __fastcall FUN_004A60D0(int flags);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 void __fastcall OwnerDraw_GetRectangle(HWND window, Rect * rect);
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
-void __fastcall FUN_004F4780(bool flag, Surface * surface, bool other);
+void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 extern Surface * AlternateSurface;
 extern wchar_t DAT_00887734[];
 
@@ -520,7 +520,7 @@ void ProgressScreenClass::Display_Progress(Point2D xpt)
 				Draw_Player(scheme, Session.Players[i]->Name, &pt, i, Field70);
 			}
 		}
-		FUN_004F4780(true, HiddenSurface, false);
+		Update_Visible_Surface(true, HiddenSurface, false);
 	}
 }
 
