@@ -72,7 +72,7 @@
 #include "stringtable.h"
 
 typedef DynamicVectorClass<TechnoClass *> TechnoList;
-extern TechnoList * DAT_00B0FE6C;
+TechnoList * DAT_00B0FE6C;
 extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
 extern int DAT_0084555C;
@@ -540,8 +540,8 @@ void __fastcall Command_Planning_Mode_Off(bool flag)
 }
 
 extern bool DAT_00B0FE58;
-extern bool DAT_00B0FE64;
-namespace Unsorted { extern int NavCycleMode; }
+bool DAT_00B0FE64;
+namespace Unsorted { int NavCycleMode; }
 
 // FUNCTION: GAMEMD 0x00731A90
 bool FUN_00731A90(void)
@@ -943,7 +943,7 @@ int __fastcall Is_Player_Alive_Unit_Of(TechnoClass * techno, char const * name)
 	return false;
 }
 
-namespace Unsorted { extern bool TypeSelecting; }
+namespace Unsorted { bool TypeSelecting; }
 extern unsigned TypeSelectKeyTime;
 void __fastcall FUN_00732950(void);
 

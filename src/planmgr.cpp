@@ -268,9 +268,9 @@ template class DynamicVectorClass<PlanningMemberClass *>;
 template class DynamicVectorClass<PlanningBranchClass *>;
 
 extern INoticeSink * DAT_00AC4B80;
-extern PlanningNodeClass * DAT_00AC4CCC;
-extern PlanningNodeClass * DAT_00AC4C38;
-extern PlanningNodeClass * DAT_00AC4BF0;
+PlanningNodeClass * DAT_00AC4CCC;
+PlanningNodeClass * DAT_00AC4C38;
+PlanningNodeClass * DAT_00AC4BF0;
 extern bool DAT_00AC4CF5;
 extern int DAT_00AC4B84[24];
 
