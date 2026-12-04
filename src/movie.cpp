@@ -55,7 +55,7 @@
 // SYNTHETIC: GAMEMD 0x005BEC80 SYMBOL
 // _$E121
 
-extern bool DAT_00ABF35C;
+bool DAT_00ABF35C;
 extern int DAT_008809D8;
 extern int DAT_008809DC;
 extern AudioAttribs * AudioGroupAttribs1;

@@ -19,7 +19,7 @@
 
 
 void __cdecl FUN_004068E0(char const * format, ...);
-extern bool DAT_00B0B800;
+bool DAT_00B0B800;
 extern int FUN_00407000(void);
 
 namespace UI {

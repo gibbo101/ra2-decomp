@@ -41,7 +41,7 @@ void __cdecl FUN_004068E0(char const *, ...);
 extern int MessageLoopCount;
 int FUN_00407000(void);
 unsigned int FUN_0040A7A0(void);
-extern float BinkVolume;
+float BinkVolume;
 
 int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_min, unsigned int filter_max, unsigned int remove);
 int __fastcall Get_Windows_Message(MSG * msg, HWND window, unsigned int filter_min, unsigned int filter_max);

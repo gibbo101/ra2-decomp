@@ -66,8 +66,8 @@ extern void Mono_Window_Create(void);
 extern void Mono_Window_Show(void);
 extern void __fastcall FUN_0053E420(HWND);
 extern void __fastcall FUN_0053E3C0(HWND);
-extern int DAT_00ABF128;
-extern int DAT_00ABF110;
+int DAT_00ABF128;
+int DAT_00ABF110;
 extern BOOL CALLBACK FUN_005BC6E0(HWND, UINT, WPARAM, LPARAM);
 
 // SYNTHETIC: GAMEMD 0x005BC140 SYMBOL
@@ -232,11 +232,11 @@ void Mono_Window_Create(void)
 }
 
 extern AudioController DAT_00ABF198;
-extern AudioController * DAT_00ABF224;
-extern int DAT_00ABF220;
-extern int DAT_00ABF228;
-extern int DAT_00ABF22C;
-extern int DAT_00ABF21C;
+AudioController * DAT_00ABF224;
+int DAT_00ABF220;
+int DAT_00ABF228;
+int DAT_00ABF22C;
+int DAT_00ABF21C;
 extern int DAT_00B1D4B0;
 extern DebugPage * DAT_00ABF17C;
 extern DebugPage * DAT_00ABF180;
@@ -251,7 +251,7 @@ extern void __fastcall AudioStreamerDestroy(AudioStreamer * as);
 extern int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int flag);
 extern void __fastcall AudioStreamerStop(AudioStreamer * as);
 extern void Audio_Stop_All(void);
-extern AudioStreamer * DAT_00ABF114[5];
+AudioStreamer * DAT_00ABF114[5];
 
 // FUNCTION: GAMEMD 0x005BC6E0
 BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
