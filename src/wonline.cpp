@@ -4696,7 +4696,8 @@ int __fastcall Pick_Lobby(bool flag)
 	for (i = 0; i < count; i++) {
 		g_UserChannels.get(chan, i);
 		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
-			if (wcsncmp(g_Lobbies[i], wide_name, wcslen(wide_name)) == 0) {
+			size_t territory_prefix_length = wcslen(wide_name);
+			if (wcsncmp(g_Lobbies[i], wide_name, territory_prefix_length) == 0) {
 				if (!flag || (int)chan.currentUsers <= user_cap) {
 					Set_Lobby_Number(chan);
 					return i;

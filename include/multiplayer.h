@@ -42,6 +42,8 @@ class MultiplayerGameMode
 				virtual MultiplayerGameMode * Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) = 0;
 		};
 
+		template<class Mode> class Initializer;
+
 		static MultiplayerGameMode * __fastcall Get(int index);
 		CCINIClass * GetINI(void);
 		bool IsMapAllowed(MultiMission const * map);

@@ -810,33 +810,22 @@ MultiplayerGameMode::InitializerBase::~InitializerBase(void)
 {
 }
 
-class MPBattleInit : public MultiplayerGameMode::InitializerBase
+#include "mpmanbattle.h"
+#include "mpunholyalliance.h"
+#include "mpfreeforall.h"
+#include "mpcoop.h"
+
+#include "mpbattle.h"
+
+template<class Mode>
+class MultiplayerGameMode::Initializer : public MultiplayerGameMode::InitializerBase
 {
 	public:
-		MPBattleInit(void);
-		virtual MultiplayerGameMode * Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex);
+		virtual MultiplayerGameMode * Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+		{
+			return new Mode(title, tooltip, inifile, mapfilter, aiallowed, modeindex);
+		}
 };
-
-MPBattleInit::MPBattleInit(void)
-{
-}
-
-#define MP_INIT_CLASS(name) \
-class name : public MultiplayerGameMode::InitializerBase \
-{ \
-	public: \
-		name(void); \
-		virtual MultiplayerGameMode * Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex); \
-}; \
-name::name(void) \
-{ \
-}
-
-MP_INIT_CLASS(MPManBattleInit)
-MP_INIT_CLASS(MPSiegeInit)
-MP_INIT_CLASS(MPUnholyAllianceInit)
-MP_INIT_CLASS(MPFreeForAllInit)
-MP_INIT_CLASS(MPMegawealthInit)
 
 void Free_Game_Modes(void);
 
@@ -844,17 +833,17 @@ void Free_Game_Modes(void);
 void Init_Game_Modes(void)
 {
 	Free_Game_Modes();
-	MPBattleInit battle;
+	MultiplayerGameMode::Initializer<MultiplayerBattle> battle;
 	Read_Game_Modes("Battle", battle);
-	MPManBattleInit manbattle;
+	MultiplayerGameMode::Initializer<MultiplayerManBattle> manbattle;
 	Read_Game_Modes("ManBattle", manbattle);
-	MPSiegeInit siege;
+	MultiplayerGameMode::Initializer<MultiplayerSiege> siege;
 	Read_Game_Modes("Siege", siege);
-	MPUnholyAllianceInit unholy;
+	MultiplayerGameMode::Initializer<UnholyAlliance> unholy;
 	Read_Game_Modes("Unholy", unholy);
-	MPFreeForAllInit freeforall;
+	MultiplayerGameMode::Initializer<FreeForAll> freeforall;
 	Read_Game_Modes("FreeForAll", freeforall);
-	MPMegawealthInit cooperative;
+	MultiplayerGameMode::Initializer<MPCooperative> cooperative;
 	Read_Game_Modes("Cooperative", cooperative);
 }
 
@@ -873,19 +862,19 @@ void Free_Game_Modes(void)
 // ??_GInitializerBase@MultiplayerGameMode@@UAEPAXI@Z
 
 // SYNTHETIC: GAMEMD 0x005D7FF0
-// ??_GMPBattleInit@@UAEPAXI@Z
+// ??_G?$Initializer@VMultiplayerBattle@@@MultiplayerGameMode@@UAEPAXI@Z
 
 
 // SYNTHETIC: GAMEMD 0x005D8010
-// ??_GMPManBattleInit@@UAEPAXI@Z
+// ??_G?$Initializer@VMultiplayerManBattle@@@MultiplayerGameMode@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005D8030
-// ??_GMPSiegeInit@@UAEPAXI@Z
+// ??_G?$Initializer@VMultiplayerSiege@@@MultiplayerGameMode@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005D8050
-// ??_GMPUnholyAllianceInit@@UAEPAXI@Z
+// ??_G?$Initializer@VUnholyAlliance@@@MultiplayerGameMode@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005D8070
-// ??_GMPFreeForAllInit@@UAEPAXI@Z
+// ??_G?$Initializer@VFreeForAll@@@MultiplayerGameMode@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005D8090
-// ??_GMPMegawealthInit@@UAEPAXI@Z
+// ??_G?$Initializer@VMPCooperative@@@MultiplayerGameMode@@UAEPAXI@Z
 
 // TEMPLATE: GAMEMD 0x005D80B0
 // ?Clear@?$DynamicVectorClass@PAVMultiplayerTeam@@@@UAEXXZ
@@ -901,48 +890,23 @@ void Free_Game_Modes(void)
 // ?GetItem@?$VectorClass@PAVMultiplayerGameMode@@@@UBEPAVMultiplayerGameMode@@H@Z
 template class DynamicVectorClass<MultiplayerGameMode *>;
 
-#include "mpmanbattle.h"
-#include "mpunholyalliance.h"
-#include "mpfreeforall.h"
-#include "mpcoop.h"
+// TEMPLATE: GAMEMD 0x005D8170
+// ?Allocate@?$Initializer@VMultiplayerBattle@@@MultiplayerGameMode@@UAEPAV2@ABVWideWstring@@0ABVWstring@@1_NH@Z
 
-#include "mpbattle.h"
+// TEMPLATE: GAMEMD 0x005D81B0
+// ?Allocate@?$Initializer@VMultiplayerManBattle@@@MultiplayerGameMode@@UAEPAV2@ABVWideWstring@@0ABVWstring@@1_NH@Z
 
-// FUNCTION: GAMEMD 0x005D8170
-MultiplayerBattle * __stdcall Allocate_MPBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
-{
-	return(new MultiplayerBattle(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
-}
+// TEMPLATE: GAMEMD 0x005D81F0
+// ?Allocate@?$Initializer@VMultiplayerSiege@@@MultiplayerGameMode@@UAEPAV2@ABVWideWstring@@0ABVWstring@@1_NH@Z
 
-// FUNCTION: GAMEMD 0x005D81B0
-MultiplayerManBattle * __stdcall Allocate_MPManBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
-{
-	return(new MultiplayerManBattle(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
-}
+// TEMPLATE: GAMEMD 0x005D8230
+// ?Allocate@?$Initializer@VUnholyAlliance@@@MultiplayerGameMode@@UAEPAV2@ABVWideWstring@@0ABVWstring@@1_NH@Z
 
-// FUNCTION: GAMEMD 0x005D81F0
-MultiplayerSiege * __stdcall Allocate_MPSiege(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
-{
-	return(new MultiplayerSiege(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
-}
+// TEMPLATE: GAMEMD 0x005D8270
+// ?Allocate@?$Initializer@VFreeForAll@@@MultiplayerGameMode@@UAEPAV2@ABVWideWstring@@0ABVWstring@@1_NH@Z
 
-// FUNCTION: GAMEMD 0x005D8230
-UnholyAlliance * __stdcall Allocate_MPUnholyAlliance(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
-{
-	return(new UnholyAlliance(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
-}
-
-// FUNCTION: GAMEMD 0x005D8270
-FreeForAll * __stdcall Allocate_MPFreeForAll(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
-{
-	return(new FreeForAll(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
-}
-
-// FUNCTION: GAMEMD 0x005D82B0
-MPCooperative * __stdcall Allocate_MPCoop(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
-{
-	return(new MPCooperative(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
-}
+// TEMPLATE: GAMEMD 0x005D82B0
+// ?Allocate@?$Initializer@VMPCooperative@@@MultiplayerGameMode@@UAEPAV2@ABVWideWstring@@0ABVWstring@@1_NH@Z
 
 // TEMPLATE: GAMEMD 0x005D82F0
 // ??8?$VectorClass@PAVMultiplayerTeam@@@@UBE_NABV0@@Z
