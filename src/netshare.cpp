@@ -1780,8 +1780,8 @@ int Get_Selected_Scenario_Row(void)
 	return(SendDlgItemMessage(DAT_00AC0D40, 0x553, LB_GETCURSEL, 0, 0));
 }
 
-bool FUN_005DAF20(void);
-bool FUN_005BB260(void);
+bool Net2Callback(void);
+bool ModemHostCallback(void);
 
 static inline void Save_Scenario_Name(void)
 {
@@ -1831,13 +1831,13 @@ bool Scenario_Select_Callback(void)
 	}
 	Save_Scenario_Name();
 	if (Session.Type == GAME_IPX) {
-		return(FUN_005DAF20());
+		return(Net2Callback());
 	}
 	if (Session.Type == GAME_INTERNET) {
 		return(WOL_Wait_Callback());
 	}
 	if (Session.Type == GAME_MODEM || Session.Type == GAME_NULL_MODEM) {
-		return(FUN_005BB260());
+		return(ModemHostCallback());
 	}
 	Call_Back();
 	return(false);
@@ -2580,11 +2580,11 @@ int CreateRandomMap(void)
 {
 	int result;
 	if (Session.Type == GAME_IPX) {
-		result = Do_Random_Map_Dialog(FUN_005DAF20);
+		result = Do_Random_Map_Dialog(Net2Callback);
 	} else if (Session.Type == GAME_INTERNET) {
 		result = Do_Random_Map_Dialog(WOL_Wait_Callback);
 	} else if (Session.Type == GAME_MODEM || Session.Type == GAME_NULL_MODEM) {
-		result = Do_Random_Map_Dialog(FUN_005BB260);
+		result = Do_Random_Map_Dialog(ModemHostCallback);
 	} else {
 		result = Do_Random_Map_Dialog(FUN_0048D1D0);
 	}
