@@ -15,6 +15,8 @@
 namespace Unsorted { extern bool ArmageddonMode; }
 
 
+SpecialClass Special;
+
 // SYNTHETIC: GAMEMD 0x006B88D0 SYMBOL
 // _$E41
 
