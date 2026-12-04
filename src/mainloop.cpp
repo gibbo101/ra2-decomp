@@ -90,7 +90,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 // SYNTHETIC: GAMEMD 0x0055CBB0 SYMBOL
 // _$E140
 
-extern bool DAT_00ABCD58;
+bool DAT_00ABCD58;
 
 // SYNTHETIC: GAMEMD 0x0055CBD0 SYMBOL
 // _$E143
@@ -319,7 +319,7 @@ bool __fastcall Main_Loop_End(void)
 
 extern bool UserInputLocked;
 extern bool GameInFocus;
-extern unsigned DAT_00ABCE14;
+unsigned DAT_00ABCE14;
 extern int DAT_00ABCD40;
 namespace FPSCounter {
 unsigned CurrentFrameRate;
@@ -332,13 +332,13 @@ unsigned TotalTimeElapsed;
 #include "object.h"
 #include "target.h"
 #include "_keyboar.h"
-extern int DAT_00ABCE04;
+int DAT_00ABCE04;
 extern bool DAT_00A8EDDC;
-extern int DAT_0082A030;
-extern float DAT_0082A034;
+int DAT_0082A030 = 21;
+float DAT_0082A034 = 2.5f;
 extern int DAT_00B07784;
-extern int TeamEvent;
-extern int TeamNumber;
+int TeamEvent;
+int TeamNumber;
 extern bool Debug_Trap_Check_Heap;
 void Release_Scenario(void);
 int FUN_00407000(void);
@@ -738,7 +738,7 @@ extern unsigned DAT_008373A0;
 #include "stringtable.h"
 extern BeaconManagerClass BeaconManager;
 extern wchar_t IMEResultString[];
-extern int DAT_00ABCE18;
+int DAT_00ABCE18;
 extern char DAT_00B77E30[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);

@@ -1596,3 +1596,20 @@ RGBClass DAT_00A8E980(255,255,0);
 // ??_G?$DynamicVectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
 
 GroundType Ground[LAND_COUNT];
+
+int CustomSeed = 0;
+bool Debug_IngameModeChange = false;
+bool Debug_MotionCapture = false;
+bool Debug_Print_Events = false;
+bool Debug_Trap_Check_Heap = false;
+bool DrawShapeShadows = true;
+ParticleSystemClass * GasSystem;
+bool Just4Fun = false;
+int LParam;
+int MapTriggerID;
+int NewINIFormat = 0;
+int NewMaxAheadFrame1;
+int ReadyToQuit = 0;
+int SpareTicks;
+int TargetScan;
+bool _special_dialog_flag = true;
