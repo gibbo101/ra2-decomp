@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "mouse.h"
 #include "audplay.h"
 #include "audattr.h"
 #include "movie.h"
@@ -56,8 +57,6 @@
 // _$E121
 
 bool DAT_00ABF35C;
-extern int DAT_008809D8;
-extern int DAT_008809DC;
 extern AudioAttribs * AudioGroupAttribs1;
 extern AudioAttribs * AudioGroupAttribs2;
 
@@ -212,7 +211,7 @@ void __fastcall Play_Ingame_Movie(char const * name, bool loop)
 	if (Session.Type == GAME_NORMAL) {
 		MovieHandle * movie = OwnerDraw_InitMovieHandle(name, SidebarSurface, NULL);
 		if (movie != NULL) {
-			movie->SetPosition(DAT_008809D8 - 3, DAT_008809DC - 1);
+			movie->SetPosition(Map.RadHeight - 3, Map.RadOffX - 1);
 			movie->InitSubtitles(Ingame_Movie_Subtitle);
 			movie->State = loop;
 			IngameVQ.Add(movie);
@@ -236,7 +235,7 @@ void __fastcall Play_Ingame_Movie(VQType vq, bool loop)
 		if (Session.Type == GAME_NORMAL) {
 			MovieHandle * movie = OwnerDraw_InitMovieHandle(name, SidebarSurface, NULL);
 			if (movie != NULL) {
-				movie->SetPosition(DAT_008809D8 - 3, DAT_008809DC - 1);
+				movie->SetPosition(Map.RadHeight - 3, Map.RadOffX - 1);
 				movie->InitSubtitles(Ingame_Movie_Subtitle);
 				movie->State = loop;
 				IngameVQ.Add(movie);

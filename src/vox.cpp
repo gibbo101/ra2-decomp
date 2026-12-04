@@ -71,7 +71,7 @@ struct VoxNode : ListNode
 	int Id;
 };
 
-extern volatile int DAT_00B1D3D8;
+volatile int DAT_00B1D3D8;
 volatile int DAT_00B1D428;
 ListHead DAT_00B1D3C8;
 ListHead DAT_00B1D3F0;
@@ -85,7 +85,7 @@ AudioStreamer * DAT_00B1D4CC;
 unsigned __int64 DAT_00B1D4D0;
 int DAT_00B1D3B8;
 int DAT_00B1D3E0;
-extern char DAT_00A8ED64;
+extern bool DAT_00A8ED64;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioGroupAttribs2;
 void Flush_Speech(void);
