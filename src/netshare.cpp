@@ -68,6 +68,7 @@ int FUN_007759E0(HWND window, bool (*callback)(void), int a, int b, int c);
 namespace UI { void RegisterWindow(HWND window, int id); }
 
 class GameModeOptionsClass { public: static int Instance; };
+MapPreviewClass * MultiplayerMapPreview;
 MultiplayerGameMode * First_Game_Mode(void);
 
 void __fastcall Encode_Game_Options(char * buffer);
