@@ -692,133 +692,133 @@ bool MultiplayerBattle::vt_entry_40(void)
 }
 
 // FUNCTION: GAMEMD 0x005C0E30
-bool MultiplayerBattle::vt_entry_04(void)
+bool MultiplayerGameMode::vt_entry_04(void)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0E40
-bool MultiplayerBattle::vt_entry_08(void)
+bool MultiplayerGameMode::vt_entry_08(void)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0E50
-bool MultiplayerBattle::vt_entry_0C(WideWstring * error)
+bool MultiplayerGameMode::vt_entry_0C(WideWstring * error)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C0E60
-void MultiplayerBattle::vt_entry_20(void)
+void MultiplayerGameMode::vt_entry_20(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0E70
-void MultiplayerBattle::vt_entry_24(void)
+void MultiplayerGameMode::vt_entry_24(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0E80
-void MultiplayerBattle::vt_entry_38(HWND dialog)
+void MultiplayerGameMode::vt_entry_38(HWND dialog)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0E90
-bool MultiplayerBattle::vt_entry_58(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
+bool MultiplayerGameMode::vt_entry_58(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0EB0
-bool MultiplayerBattle::vt_entry_54(int index, DynamicVectorClass<int> picks)
+bool MultiplayerGameMode::vt_entry_54(int index, DynamicVectorClass<int> picks)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0ED0
-bool MultiplayerBattle::vt_entry_5C(unsigned a, unsigned b, unsigned c)
+bool MultiplayerGameMode::vt_entry_5C(unsigned a, unsigned b, unsigned c)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C0EE0
-bool MultiplayerBattle::vt_entry_68(void)
+bool MultiplayerGameMode::vt_entry_68(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C0EF0
-void MultiplayerBattle::vt_entry_74(unsigned a, unsigned b)
+void MultiplayerGameMode::vt_entry_74(unsigned a, unsigned b)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F00
-void MultiplayerBattle::vt_entry_78(HWND dialog)
+void MultiplayerGameMode::vt_entry_78(HWND dialog)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F10
-void MultiplayerBattle::vt_entry_90(void)
+void MultiplayerGameMode::vt_entry_90(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F20
-void MultiplayerBattle::vt_entry_94(void)
+void MultiplayerGameMode::vt_entry_94(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F30
-int MultiplayerBattle::vt_entry_98(void)
+int MultiplayerGameMode::vt_entry_98(void)
 {
 	return(-1);
 }
 
 // FUNCTION: GAMEMD 0x005C0F40
-void MultiplayerBattle::vt_entry_9C(void)
+void MultiplayerGameMode::vt_entry_9C(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F50
-void MultiplayerBattle::vt_entry_A0(bool playerWon)
+void MultiplayerGameMode::vt_entry_A0(bool playerWon)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F60
-void MultiplayerBattle::vt_entry_A4(unsigned a)
+void MultiplayerGameMode::vt_entry_A4(unsigned a)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F70
-bool MultiplayerBattle::vt_entry_A8(void)
+bool MultiplayerGameMode::vt_entry_A8(void)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0F80
-void MultiplayerBattle::vt_entry_AC(void)
+void MultiplayerGameMode::vt_entry_AC(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F90
-void MultiplayerBattle::vt_entry_B0(void)
+void MultiplayerGameMode::vt_entry_B0(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0FA0
-bool MultiplayerBattle::vt_entry_B4(DynamicVectorClass<int> list, int * out)
+bool MultiplayerGameMode::vt_entry_B4(DynamicVectorClass<int> list, int * out)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0FC0
-int MultiplayerBattle::vt_entry_B8(void)
+int MultiplayerGameMode::vt_entry_B8(void)
 {
 	return(0);
 }
 
 // FUNCTION: GAMEMD 0x005C0FD0
-bool MultiplayerBattle::vt_entry_BC(void)
+bool MultiplayerGameMode::vt_entry_BC(void)
 {
 	return(true);
 }

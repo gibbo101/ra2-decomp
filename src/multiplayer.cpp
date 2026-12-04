@@ -241,13 +241,13 @@ bool MultiplayerGameMode::vt_entry_14(WideWstring * message)
 }
 
 // FUNCTION: GAMEMD 0x005D6320
-bool MultiplayerGameMode::vt_entry_04(void)
+bool MultiplayerGameMode::vt_entry_60(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005D6330
-bool MultiplayerGameMode::vt_entry_08(void)
+bool MultiplayerGameMode::vt_entry_64(void)
 {
 	return(true);
 }
