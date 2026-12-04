@@ -111,7 +111,7 @@ void __fastcall FUN_006C8FA0(HWND dialog, int id, int value)
 }
 
 extern AudioController DAT_00B0BF28;
-extern int DAT_00B0BF64;
+int DAT_00B0BF64;
 extern HouseClass ** DAT_00A8022C;
 extern int DAT_00A80238;
 
