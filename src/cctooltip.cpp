@@ -19,6 +19,8 @@
 #include <math.h>
 #include "bitfont.h"
 
+extern RGBClass DAT_00B0FA1C;
+
 // SYNTHETIC: GAMEMD 0x00478990 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004789B0 SYMBOL
@@ -198,7 +200,7 @@ void CCToolTip::Draw(ToolTipText const * text)
 		if (bounds.Left + width > surface->Get_Width()) bounds.Left = surface->Get_Width() - width;
 		bounds.Right = bounds.Left + width;
 		bounds.Bottom = bounds.Top + height;
-		int color = DSurface::Build_Hicolor_Pixel(Drawing::TooltipColor);
+		int color = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C);
 		drawrect.Set(bounds.Left, bounds.Top, width, height);
 		surface->Fill_Rect(drawrect, TBLACK);
 		surface->Draw_Rect(drawrect, color);

@@ -5551,7 +5551,7 @@ bool OwnerDraw::End_Tooltip(void)
 }
 
 namespace OwnerDraw {
-extern int CachedSurfaceCount;
+int CachedSurfaceCount;
 extern HWND ComboDropActiveDropHwnd;
 extern HWND ComboDropActiveParentHwnd;
 int __fastcall ServiceIMEMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
