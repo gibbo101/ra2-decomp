@@ -9514,14 +9514,6 @@ void DrawBeveledBorder(Surface & surf, Rect const & rect, int offset, int color)
 }
 }
 
-namespace Drawing {
-extern unsigned char RedShiftRight;
-extern unsigned char GreenShiftRight;
-extern unsigned char BlueShiftRight;
-extern int RedShiftLeft;
-extern int GreenShiftLeft;
-extern int BlueShiftLeft;
-}
 
 // FUNCTION: GAMEMD 0x00620CD0
 void ODDrawButtonRect(Surface & surf, Rect const & rect, int offset)
@@ -9566,9 +9558,9 @@ void ODDrawButtonRect(Surface & surf, Rect const & rect, int offset)
 // FUNCTION: GAMEMD 0x00620F60
 int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags)
 {
-	unsigned pixel = (GetRValue(color) >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
-		| (GetBValue(color) >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft)
-		| (GetGValue(color) >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft);
+	unsigned pixel = (GetRValue(color) >> DSurface::RedLeft << DSurface::RedRight)
+		| (GetBValue(color) >> DSurface::BlueLeft << DSurface::BlueRight)
+		| (GetGValue(color) >> DSurface::GreenLeft << DSurface::GreenRight);
 	int x = rect->left;
 	int y = rect->top;
 	int width = rect->right - x;
@@ -9588,9 +9580,9 @@ int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, B
 // OwnerDraw::DrawWideText
 int __fastcall OwnerDraw::DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8)
 {
-	unsigned pixel = (GetRValue(color) >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
-		| (GetBValue(color) >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft)
-		| (GetGValue(color) >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft);
+	unsigned pixel = (GetRValue(color) >> DSurface::RedLeft << DSurface::RedRight)
+		| (GetBValue(color) >> DSurface::BlueLeft << DSurface::BlueRight)
+		| (GetGValue(color) >> DSurface::GreenLeft << DSurface::GreenRight);
 	int x = rect->Left;
 	int y = rect->Top;
 	int width = rect->Right - rect->Left;
