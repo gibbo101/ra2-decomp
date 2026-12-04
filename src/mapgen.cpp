@@ -57,6 +57,11 @@
 #include "worlddom.h"
 #include "ramp.hh"
 
+MapRegionClass::CellData *RMGCellData;
+int MapRegionClass::MapStartDiagonal;
+int MapRegionClass::MapEndDiagonal;
+int MapRegionClass::TotalCount;
+
 double Random_Fraction(void);
 
 unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
