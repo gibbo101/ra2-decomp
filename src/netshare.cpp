@@ -53,6 +53,9 @@
 #include "tiprequest.h"
 #include "swap.h"
 
+const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
+const COLORREF ColorMe = RGB(255, 255, 64);
+
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E51
 

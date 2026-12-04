@@ -547,7 +547,6 @@ extern bool DAT_0089E0A0;
 extern bool DAT_0089E0A1;
 extern bool DAT_0089E0A2;
 extern int DAT_007EEF2C;
-extern int DAT_007EEF44;
 extern wchar_t const DAT_00887734[];
 
 namespace UI {
@@ -788,7 +787,7 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				case 0x540:
 					Limit_Name_Text((HWND)lparam);
 					if (HIWORD(wparam) == EN_MAXTEXT) {
-						_Send_Message(window, DAT_007EEF44, DAT_007EEF2C);
+						_Send_Message(window, ColorMe, DAT_007EEF2C);
 					}
 					break;
 
