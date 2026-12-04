@@ -86,3 +86,8 @@ PixelFXClass::~PixelFXClass(void)
 
 // SYNTHETIC: GAMEMD 0x00631F40
 // ??_GPixelFXClass@@UAEPAXI@Z
+
+PixelFXTypeStruct DAT_008367C8[2] = {
+	{{158, 158, 224}, {40, 40, 80}, 5, 4095, 12, 3},
+	{{255, 255, 240}, {176, 144, 0}, 0, 4095, 30, 15},
+};

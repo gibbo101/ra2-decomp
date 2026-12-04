@@ -135,44 +135,97 @@ extern int WestwoodOnline_Tournament;
 int __fastcall FUN_005422D0(IPXManagerClass *ipx);
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
-char const * __fastcall FUN_005B3950(int mission);
+#include "mission.h"
 int DAT_00B04468;
 bool DAT_00B04470;
 bool DAT_00B04894;
 HWND DAT_00AC6658;
 int DAT_00B04898;
-extern long DAT_00AFA418;
+long DAT_00AFA418;
 extern wchar_t DAT_00887734[];
 
 extern RGBClass DAT_00A8EAE4;
 
-struct QueueRecord {
-	char Data[0x2ec];
-	int Head;
-	char Gap[0x0c + 4];
-	int Tail;
-	int Rows[2][5];
-	int Extra1;
-	int Extra2;
-	char *Buffer;
-	int Capacity;
+#pragma pack(push, 1)
+struct SyncHouseRecord {
+	char Name[0x14];
+	unsigned char IsHuman;
+	char Color[0x1f];
+	unsigned char ColorEnd;
+	unsigned char Gap35[3];
+	int ID;
+	char TypeName[0x1f];
+	unsigned char TypeNameEnd;
+};
 
+struct SyncObjectRecord {
+	int Coord;
+	int TypeID;
+	char TypeName[0x17];
+	unsigned char TypeNameEnd;
+	signed char Owner;
+	unsigned char Gap21[3];
+	int TarComIndex;
+	char TarComName[0x17];
+	unsigned char TarComNameEnd;
+	int NavComIndex;
+	char NavComName[0x17];
+	unsigned char NavComNameEnd;
+	int SpeedAccum;
+	short TrackNumber;
+	short TrackIndex;
+	unsigned char Facing;
+	unsigned char Facing2;
+	unsigned char Mission;
+	signed char Speed;
+};
+
+struct SyncLayerRecord {
+	int Coord;
+	int TypeID;
+	char TypeName[0x17];
+	unsigned char TypeNameEnd;
+	signed char Owner;
+	unsigned char Gap21[3];
+	short RTTI;
+	unsigned char Gap26[2];
+};
+
+struct QueueRecord {
 	QueueRecord(void);
 	~QueueRecord(void);
+
+	unsigned int CRC;
+	int Random;
+	int Frame;
+	SyncHouseRecord Houses[8];
+	int Total;
+	int InfantryCount;
+	int UnitCount;
+	int AircraftCount;
+	int BuildingCount;
+	SyncObjectRecord *Objects;
+	int LayerCount[5];
+	SyncLayerRecord *LayerObjects[5];
+	int LogicCount;
+	SyncLayerRecord *LogicObjects;
+	char *Buffer;
+	unsigned int BufferSize;
 };
+#pragma pack(pop)
 
 // FUNCTION: GAMEMD 0x00646C90
 QueueRecord::QueueRecord(void)
 {
-	Tail = 0;
-	Head = 0;
+	Objects = 0;
+	Total = 0;
 	for (int i = 0; i < 5; i++) {
-		Rows[1][i] = 0;
-		Rows[0][i] = 0;
+		LayerObjects[i] = 0;
+		LayerCount[i] = 0;
 	}
-	Extra2 = 0;
-	Extra1 = 0;
-	Capacity = 0x20000;
+	LogicObjects = 0;
+	LogicCount = 0;
+	BufferSize = 0x20000;
 	Buffer = 0;
 }
 
@@ -333,7 +386,7 @@ void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall Write_Sync_File(int index, EventClass *ev);
 void __fastcall Emergency_Exit(void);
 void __fastcall Exit_Process(int code);
-extern unsigned char DAT_00B04880;
+namespace Game { extern unsigned char EnableMPSyncDebug; }
 
 static void Queue_AI_Normal(void);
 static void Queue_Playback(void);
@@ -378,7 +431,7 @@ void __fastcall Send_FrameSync(ConnManClass *net, int cmd_count);
 
 DebugPage * __fastcall FUN_005BC450(int index);
 void __cdecl FUN_005BD1F0(DebugPage * page, char const * format, ...);
-extern int DAT_00B04874;
+int DAT_00B04874;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Load_Interface_Art(void);
@@ -1754,7 +1807,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 						&& DoList[j].Data.FrameInfo.Delay < 256) {
 						index = ((DoList[j].Frame - DoList[j].Data.FrameInfo.Delay) & 256 - 1);
 						if (DAT_00B04474[index] != DoList[j].Data.FrameInfo.CRC) {
-							if (DAT_00B04880) {
+							if (Game::EnableMPSyncDebug) {
 								k = 0;
 								for (int n = 256; n; n--) {
 									k &= 0xFF;
@@ -2766,7 +2819,7 @@ static void Queue_Playback(void)
 	DAT_00B04474[Frame & 0xff] = DAT_00AC51FC;
 
 	if (Frame >= Session.TrapPrintCRC) {
-		if (DAT_00B04880) {
+		if (Game::EnableMPSyncDebug) {
 			Write_Sync_File(Frame % 256, NULL);
 		} else {
 			Print_CRCs(NULL);
@@ -2825,75 +2878,12 @@ static void Queue_Playback(void)
 	Clean_DoList(NULL);
 }
 
-#pragma pack(push, 1)
-struct SyncHouseRecord {
-	char Name[0x14];
-	unsigned char IsHuman;
-	char Color[0x1f];
-	unsigned char ColorEnd;
-	unsigned char Gap35[3];
-	int ID;
-	char TypeName[0x1f];
-	unsigned char TypeNameEnd;
-};
 
-struct SyncObjectRecord {
-	int Coord;
-	int TypeID;
-	char TypeName[0x17];
-	unsigned char TypeNameEnd;
-	signed char Owner;
-	unsigned char Gap21[3];
-	int TarComIndex;
-	char TarComName[0x17];
-	unsigned char TarComNameEnd;
-	int NavComIndex;
-	char NavComName[0x17];
-	unsigned char NavComNameEnd;
-	int SpeedAccum;
-	short TrackNumber;
-	short TrackIndex;
-	unsigned char Facing;
-	unsigned char Facing2;
-	unsigned char Mission;
-	signed char Speed;
-};
 
-struct SyncLayerRecord {
-	int Coord;
-	int TypeID;
-	char TypeName[0x17];
-	unsigned char TypeNameEnd;
-	signed char Owner;
-	unsigned char Gap21[3];
-	short RTTI;
-	unsigned char Gap26[2];
-};
 
-struct SyncFrameLog {
-	unsigned int CRC;
-	int Random;
-	int Frame;
-	SyncHouseRecord Houses[8];
-	int Total;
-	int InfantryCount;
-	int UnitCount;
-	int AircraftCount;
-	int BuildingCount;
-	SyncObjectRecord *Objects;
-	int LayerCount[5];
-	SyncLayerRecord *LayerObjects[5];
-	int LogicCount;
-	SyncLayerRecord *LogicObjects;
-	void *Buffer;
-	unsigned int BufferSize;
-};
-#pragma pack(pop)
 
-extern SyncFrameLog DAT_00AC6660[256];
-
-namespace Game { extern bool EnableMPSyncDebug; }
-extern int DAT_00AFA26C;
+namespace Game { extern unsigned char EnableMPSyncDebug; }
+int DAT_00AFA26C;
 
 // FUNCTION: GAMEMD 0x00650A90
 void __fastcall Fill_Sync_State(int index)
@@ -2903,7 +2893,7 @@ void __fastcall Fill_Sync_State(int index)
 		return;
 	}
 
-	SyncFrameLog *state = &DAT_00AC6660[index];
+	QueueRecord *state = &QueueRecords[index];
 	state->CRC = DAT_00AC51FC;
 	state->Random = Scen->RandomNumber();
 	state->Frame = ::Frame;
@@ -3194,7 +3184,7 @@ void __fastcall Fill_Sync_State(int index)
 // FUNCTION: GAMEMD 0x006516F0
 void __fastcall Write_Sync_File(int slot, EventClass *ev)
 {
-	SyncFrameLog *log = &DAT_00AC6660[slot];
+	QueueRecord *log = &QueueRecords[slot];
 	FILE *fp;
 	int i, j;
 	int house;
@@ -3771,7 +3761,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 					 prevevent.Data.MegaMission.Destination)) {
 					if (Debug_Print_Events) {
 						DebugString("      adding Whom:%x Mission:%s Target:%x Dest:%x\n",
-									OutList.First().Data.MegaMission.Whom.Encode(), FUN_005B3950(mission),
+									OutList.First().Data.MegaMission.Whom.Encode(), MissionClass::Mission_Name((MissionType)mission),
 									OutList.First().Data.MegaMission.Target.Encode(),
 									OutList.First().Data.MegaMission.Destination.Encode());
 					}

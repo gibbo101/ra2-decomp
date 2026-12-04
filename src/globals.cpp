@@ -1635,3 +1635,16 @@ bool DAT_00A8ED64;
 bool DAT_00A8EDDC;
 
 bool DAT_00A8F7D8;
+
+int NewMaxAheadFrame2;
+
+char BuildNumber[64] = "Insert1Build2Number3Here4   " "\031\000\000\000" "gsmallwoo\000                     ";
+
+char BuildDate[64] = "Insert1Build2Date3Here4     " "\000\314\203\271ha\301\001" "                           ";
+
+float DAT_007E2AC8 = 1.0f;
+extern float const DAT_007EAAE0 = 0.01f;
+
+int DAT_007EEF48 = 8421504;
+
+char const *DAT_00833674 = "SDWRNANM.SHP";

@@ -1162,7 +1162,7 @@ bool DisplayClass::Good_Reinforcement_Cell(Cell const & outcell, Cell const & in
 int DisplayClass::TacticalClass::Action(unsigned flags, KeyNumType & key, int modifier)
 {
 	int x, y;
-	unsigned char fog, shadow;
+	bool fog, shadow;
 	ObjectClass * object = NULL;
 	Point2D pixel(0, 0);
 
@@ -1182,7 +1182,7 @@ int DisplayClass::TacticalClass::Action(unsigned flags, KeyNumType & key, int mo
 
 	pixel -= TacticalRect.Top_Left();
 
-	Map.ProcessClickCoords(&pixel, &cell, &coord, &object, &fog, &shadow);
+	Map.Resolve_Point(pixel, cell, coord, object, fog, shadow);
 
 	if (cell != Map.ZoneCell) {
 		Map.Set_Cursor_Pos(cell);
@@ -2730,7 +2730,7 @@ void DisplayClass::Reinit_Cell_Drawers(void)
 	IsometricTileTypeClass::Init_Drawers();
 	Map.Reset_Iterator();
 	CellClass * cptr = Map.Iterate();
-	BlubCell.Drawer = NULL;
+	InvalidCell.Drawer = NULL;
 	while (cptr != NULL) {
 		cptr->Init_Drawer();
 		cptr = Map.Iterate();
@@ -2762,13 +2762,13 @@ char const * DisplayClass::Help_Text(int id)
 	Cell cell;
 	Coord coord;
 	ObjectClass * object;
-	unsigned char fog, shadow;
+	bool fog, shadow;
 
 	int bx = TacticalRect.X;
 	int by = TacticalRect.Y;
 	Point2D const & mp = MouseCursor->Get_Mouse_Point();
 	Point2D point(mp.X - bx, mp.Y - by);
-	Map.ProcessClickCoords(&point, &cell, &coord, &object, &fog, &shadow);
+	Map.Resolve_Point(point, cell, coord, object, fog, shadow);
 
 	if (DAT_00A8F7D8) {
 		swprintf(DAT_008A0630, L"(%d,%d)", coord.X / 256, coord.Y / 256);

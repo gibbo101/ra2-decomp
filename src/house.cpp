@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+extern float DAT_007E2AC8;
 #include "ftimer.h"
 #include "rect.h"
 #include "velocity.h"
@@ -91,7 +92,6 @@ extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
 namespace Unsorted { extern Cell CellSpreadTable[];  }
 extern HouseClass * DAT_00AC1198;
-extern int DAT_007ED3FC;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 
 // SYNTHETIC: GAMEMD 0x004F4EE0 SYMBOL
@@ -3829,7 +3829,7 @@ AbstractClass * HouseClass::Find_Juicy_Target(Coord const & coord) const
 	UnitClass * best = 0;
 	int value = 0;
 	Cell center = coord.As_Cell();
-	int left = DAT_007ED3FC;
+	int left = MapClass::RadiusCount[11];
 
 	if (left > 0) {
 		Cell const * ptr = Unsorted::CellSpreadTable;
@@ -7023,7 +7023,6 @@ void HouseClass::FUN_00509EC0(SuperClass * super)
 	}
 }
 
-extern int DAT_007ED3D0[];
 
 // FUNCTION: GAMEMD 0x00509F60
 void HouseClass::Fire_GenMutator(SuperClass * super)
@@ -7041,7 +7040,7 @@ void HouseClass::Fire_GenMutator(SuperClass * super)
 					bridge = true;
 				}
 				CellClass * cellptr = Infantry[i]->Get_Cell_Ptr();
-				for (int j = 0; j <= DAT_007ED3D0[1]; j++) {
+				for (int j = 0; j <= MapClass::RadiusCount[1]; j++) {
 					Cell cell = cellptr->CellID + Unsorted::CellSpreadTable[j];
 					CellClass * cc = &Map[cell];
 					ObjectClass * object = cc->Cell_Infantry(bridge);
@@ -7078,12 +7077,12 @@ void HouseClass::Fire_GenMutator(SuperClass * super)
 	}
 }
 
-bool FUN_0053B400(void);
+#include "lightstorm.h"
 
 // FUNCTION: GAMEMD 0x0050A150
 void HouseClass::Fire_PsyDom(SuperClass * super)
 {
-	if (FUN_0053B400() || Enemy == HOUSE_NONE) {
+	if (PsyDom::Active() || Enemy == HOUSE_NONE) {
 		return;
 	}
 	Cell target = CELL_NONE;
@@ -7094,7 +7093,7 @@ void HouseClass::Fire_PsyDom(SuperClass * super)
 			int count = 0;
 			if (!foot->IsInLimbo) {
 				CellClass * cellptr = foot->Get_Cell_Ptr();
-				for (int j = 0; j <= DAT_007ED3D0[3]; j++) {
+				for (int j = 0; j <= MapClass::RadiusCount[3]; j++) {
 					Cell cell = Unsorted::CellSpreadTable[j] + cellptr->CellID;
 					CellClass * cc = &Map[cell];
 					if (cc->Cell_Occupier() == NULL) {
@@ -7626,7 +7625,6 @@ void HouseClass::FUN_0050B840(void)
 	RemapColorRGB = DSurface::Deconstruct_Hicolor_Pixel(scheme->Converter->Convert_Pixel(scheme->Bright));
 }
 
-extern float DAT_007E2AC8;
 
 // FUNCTION: GAMEMD 0x0050B920
 void __fastcall Normalize_Color(double * r, double * g, double * b)
@@ -7729,7 +7727,7 @@ float HouseClass::FUN_0050BDF0(TechnoTypeClass const * type) const
 		}
 		return Class->CostBuildingsMult;
 	}
-	return 1.0f;
+	return DAT_007E2AC8;
 }
 
 // FUNCTION: GAMEMD 0x0050BEB0
@@ -7748,7 +7746,7 @@ float HouseClass::FUN_0050BEB0(TechnoTypeClass const * type) const
 		}
 		return CostBuildingsMult;
 	}
-	return 1.0f;
+	return DAT_007E2AC8;
 }
 
 // FUNCTION: GAMEMD 0x0050BF60

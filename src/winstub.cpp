@@ -81,7 +81,7 @@ void __fastcall Pause_Ingame_Movie(bool state);
 void Audio_Focus_Lose(void);
 void Audio_Focus_Regain(void);
 
-extern WWMouseClass * DAT_00887640;
+extern Mouse * MouseCursor;
 bool DAT_00B73560;
 
 // SYNTHETIC: GAMEMD 0x007773A0 SYMBOL
@@ -93,10 +93,10 @@ void Focus_Loss(void)
 	FUN_004068E0("Focus_Loss()\n");
 	Pause_Ingame_Movie(true);
 	Audio_Focus_Lose();
-	if (DAT_00887640) {
-		DAT_00B73560 = DAT_00887640->Is_Captured();
+	if (MouseCursor) {
+		DAT_00B73560 = MouseCursor->Is_Captured();
 		FUN_004068E0("Focus_Loss(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
-		DAT_00887640->Release_Mouse();
+		MouseCursor->Release_Mouse();
 	}
 }
 
@@ -107,8 +107,8 @@ void Focus_Restore(void)
 	FUN_004068E0("Focus_Restore()\n");
 	Audio_Focus_Regain();
 	FUN_004068E0("Focus_Restore(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
-	if (DAT_00887640 && DAT_00B73560 == true && !Debug_Map) {
-		DAT_00887640->Capture_Mouse();
+	if (MouseCursor && DAT_00B73560 == true && !Debug_Map) {
+		MouseCursor->Capture_Mouse();
 	}
 	if (!WindowedMode) {
 		if (AlternateSurface != NULL) {
@@ -155,12 +155,11 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #ifndef GET_WHEEL_DELTA_WPARAM
 #define GET_WHEEL_DELTA_WPARAM(wParam) ((short)HIWORD(wParam))
 #endif
-extern int DAT_00822D1C;
 bool _MouseWheel;
 bool DAT_00A8ED81;
 int IMEResult;
-extern wchar_t IMEResultString[];
-extern WWMouseClass * DAT_00887640;
+wchar_t IMEResultString[257];
+extern Mouse * MouseCursor;
 
 namespace OwnerDraw { int __fastcall ServiceIMEMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
@@ -195,9 +194,9 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 		case WM_PAINT:
 			if (SpecialDialog == 0) {
 				if (GameInFocus == true || WindowedMode == true) {
-					if (DAT_00887640 != NULL && VisibleSurface != NULL && HiddenSurface != NULL && CompositeSurface != NULL) {
+					if (MouseCursor != NULL && VisibleSurface != NULL && HiddenSurface != NULL && CompositeSurface != NULL) {
 						if (ScenarioActive == true) {
-							Update_Visible_Surface(DAT_00887640->Is_Captured(), CompositeSurface);
+							Update_Visible_Surface(MouseCursor->Is_Captured(), CompositeSurface);
 							Map.Blit_Sidebar(true);
 							ValidateRect(hwnd, NULL);
 							break;
@@ -206,7 +205,7 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 							ValidateRect(hwnd, NULL);
 							break;
 						} else if (!Is_Web_Browser_Visible()) {
-							Update_Visible_Surface(DAT_00887640->Is_Captured(), HiddenSurface);
+							Update_Visible_Surface(MouseCursor->Is_Captured(), HiddenSurface);
 						}
 					}
 				}
@@ -222,8 +221,8 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 			break;
 
 		case WM_MOVE:
-			if (WindowedMode == true && DAT_00887640 != NULL) {
-				DAT_00887640->Calc_Confining_Rect();
+			if (WindowedMode == true && MouseCursor != NULL) {
+				((WWMouseClass *)MouseCursor)->Calc_Confining_Rect();
 			}
 			break;
 
@@ -346,7 +345,7 @@ char *Build_Number_String(char * buffer, int buflen)
 // FUNCTION: GAMEMD 0x00777B50
 int Channel_Version(void)
 {
-	return(DAT_00822D1C);
+	return(*(unsigned int *)&BuildNumber[28]);
 }
 
 // FUNCTION: GAMEMD 0x00777B60
@@ -383,11 +382,10 @@ char *Build_Version_String(char * buffer, int buflen)
 HICON ProgramIcon;
 HCURSOR ProgramCursor;
 int ShowCommand;
-extern wchar_t IMECompositionTerminator;
 extern "C" unsigned int __cdecl _mbsnccnt(const unsigned char * string, unsigned int count);
 
 namespace OwnerDraw {
-	extern wchar_t IMECompositionString[];
+	wchar_t IMECompositionString[257];
 	int IMECompositionStringLength;
 	int IMECompositionCursorPos;
 	int IMEComposing;
@@ -494,7 +492,7 @@ void OwnerDraw::UpdateIMECompositionString(void)
 		if (size > 0) {
 			buffer[size] = 0;
 			int wide = MultiByteToWideChar(0, 0, buffer, -1, IMECompositionString, 256);
-			IMECompositionTerminator = 0;
+			IMECompositionString[256] = 0;
 			int length;
 			if (wide < 0) {
 				length = 0;

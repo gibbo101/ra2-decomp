@@ -76,7 +76,7 @@ const COLORREF ColorMe = RGB(255, 255, 64);
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E51
 
-void FUN_00623F60(HWND listbox, int index, WideWstring & text);
+int __fastcall FUN_00623F60(HWND listbox, int index, WideWstring * text);
 void FUN_0060B350(HWND button);
 void FUN_00607FD0(HWND dialog);
 namespace UI { void RegisterWindow(HWND window, int id); }
@@ -357,7 +357,7 @@ void FUN_005E2AC0(void)
 		int count = SendMessage(msg, LB_GETCOUNT, 0, 0);
 		WideWstring text;
 		if (count > 0) {
-			FUN_00623F60(msg, count - 1, text);
+			FUN_00623F60(msg, count - 1, &text);
 		}
 		if (text.length() < 0x24) {
 			SendMessage(msg, LB_DELETESTRING, count - 1, 0);
@@ -1780,7 +1780,7 @@ int RandomMapWaypointCount(int index)
 HWND DAT_00AC0D40;
 int DAT_00AC0D30;
 int DAT_00AC10E0;
-extern wchar_t DAT_00AC0EC8[];
+wchar_t DAT_00AC0EC8[256];
 void FUN_0058BB30(void);
 bool WOL_Wait_Callback(void);
 int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -1871,8 +1871,8 @@ int Scenario_Dialog(HWND top)
 	return(result);
 }
 
-extern bool DAT_00AC11C8;
-extern bool DAT_00AC11C9;
+bool DAT_00AC11C8;
+bool DAT_00AC11C9;
 int DAT_008316FC = -1;
 bool FUN_00608070(HWND dialog);
 namespace OwnerDraw { void __fastcall Paint(HWND window); }
@@ -2724,13 +2724,13 @@ void Init_Lobby_Entries(void)
 }
 
 
-void __fastcall FUN_0069B540(GameOptionsType * options);
-extern wchar_t DAT_00AC0D44[];
-extern wchar_t DAT_00AC0B94[];
-extern char DAT_00AC0AC8[];
-extern char DAT_00AC0AEC[];
-extern char DAT_00AC0EA4[];
-extern char DAT_00AC0B10[];
+
+wchar_t DAT_00AC0D44[170];
+wchar_t DAT_00AC0B94[170];
+char DAT_00AC0AC8[4 * MAX_PLAYERS + 1];
+char DAT_00AC0AEC[4 * MAX_PLAYERS + 1];
+char DAT_00AC0EA4[4 * MAX_PLAYERS + 1];
+char DAT_00AC0B10[4 * MAX_PLAYERS + 1];
 
 // FUNCTION: GAMEMD 0x005E8A20
 void FUN_005E8A20(void)
@@ -2793,7 +2793,7 @@ void Reset_Slots(void)
 {
 	Fill_Slots();
 	Session.LocalSlot = -1;
-	FUN_0069B540(&Session.Options);
+	Session.Options.FUN_0069B540();
 	DAT_00AC0D44[0] = 0;
 	DAT_00AC0B94[0] = 0;
 }
@@ -3368,13 +3368,13 @@ void __fastcall Select_Combo_By_Data(HWND dialog, int id, int data)
 }
 
 // FUNCTION: GAMEMD 0x005E9B20
-int __fastcall FUN_005E9B20(HWND dialog, int id, int index)
+NodeNameType * __fastcall FUN_005E9B20(HWND dialog, int id, int index)
 {
 	if (index == -1) {
 		index = SendDlgItemMessage(dialog, id, CB_GETCURSEL, 0, 0);
 	}
 	int data = SendDlgItemMessage(dialog, id, CB_GETITEMDATA, index, 0);
-	return((data == -1) ? 0 : data);
+	return((data == -1) ? NULL : (NodeNameType *)data);
 }
 
 int __fastcall FUN_004E3830(int id);
@@ -3452,10 +3452,10 @@ void __fastcall FUN_005EACD0(char * buffer);
 void __fastcall FUN_005EAEE0(HWND dialog);
 void __fastcall FUN_005EADA0(HWND dialog);
 void __fastcall FUN_005EAE40(HWND dialog);
-extern char DAT_00AC0B6C[];
-extern char DAT_00AC0A9C[];
-extern char DAT_00AC0B48[];
-extern char DAT_00AC0278[];
+char DAT_00AC0B6C[4 * MAX_PLAYERS + 1];
+char DAT_00AC0A9C[4 * MAX_PLAYERS + 1];
+char DAT_00AC0B48[4 * MAX_PLAYERS + 1];
+char DAT_00AC0278[4 * MAX_PLAYERS + 1];
 int __fastcall FUN_004E3320(int index);
 Surface * __fastcall FUN_004E3560(int index);
 int __fastcall FUN_005EA920(int index);
@@ -3591,7 +3591,7 @@ void __fastcall Lock_Slots(HWND dialog, int arg)
 }
 
 #include "srfcache.h"
-extern char * DAT_008316CC;
+char * DAT_008316CC = "wolhost.pcx";
 char * DAT_008316D0 = "wolacpt.pcx";
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
 int __fastcall Slot_Color_Control_Id(int index);
@@ -5395,3 +5395,11 @@ char * CalcRandomMapDigest(void)
 bool IsRandomMap = true;
 
 int IsColorChangePending;
+
+const COLORREF ColorUser       = RGB(240, 240, 0);
+const COLORREF ColorPriv       = RGB(128, 128, 255);
+const COLORREF ColorPrivAction = RGB(255, 0, 255);
+const COLORREF ColorAction     = RGB(255, 80, 48);
+const COLORREF ColorOp         = RGB(0, 255, 255);
+const COLORREF ColorPaged      = RGB(255, 255, 255);
+const COLORREF ColorNoJoin     = RGB(128, 128, 128);

@@ -68,7 +68,9 @@ unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
 
 double Sample_Normal(double mean, double standard_dev);
 
-extern char const * DAT_0082B180[7];
+char const * DAT_0082B180[7] = {
+	"CIV1", "CIV2", "CIV3", "PICK", "WINI", "BUS", "CAR"
+};
 
 MapGeneratorClass RandomMapGen;
 
@@ -148,10 +150,7 @@ extern char const * DAT_0082B034[5];
 extern char const * DAT_0082B048[4];
 extern char const * DAT_0082B060[4];
 extern char const * DAT_0082B070[4];
-struct BiomeNameEntry {
-	char Name[0x70];
-};
-extern BiomeNameEntry DAT_007E1B88[2];
+
 extern char DAT_00ABECA0[];
 extern int DAT_0082B0A8[];
 extern int DAT_0082B0BC[];
@@ -163,8 +162,6 @@ extern int DAT_0082B0D0[];
 extern int DAT_00ABED18[];
 extern int DAT_0082B080[];
 extern int DAT_0082B094[];
-extern int * DAT_00ABE260;
-extern int * DAT_00ABE27C;
 extern double const DAT_007ED720 = 0.45;
 extern double const DAT_007ED728 = 0.5;
 extern double const DAT_007ED730 = 0.03;
@@ -3086,10 +3083,10 @@ void MapSeedClass::Set_Settings(HWND dialog)
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
 	for (i = 0; i < 2; i++) {
-		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(DAT_007E1B88[i].Name, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4930));
+		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(Theaters[i].UIName, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4930));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
-	item = SendMessageA(handle, 0x4BE, 0, (LPARAM)StringTable::LoadString(DAT_007E1B88[Biome].Name, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4934));
+	item = SendMessageA(handle, 0x4BE, 0, (LPARAM)StringTable::LoadString(Theaters[Biome].UIName, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4934));
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
 	handle = GetDlgItem(dialog, 0x408);
@@ -3125,8 +3122,8 @@ void MapSeedClass::Randomize(int map_type)
 	Tiberium = Resources * 20;
 	TiberiumLayout = Sim_Random_Pick(0, 100);
 
-	int low = DAT_00ABE260[map_type];
-	int high = DAT_00ABE27C[map_type];
+	int low = RandomMapGen.RMGVegetationMinimums[map_type];
+	int high = RandomMapGen.RMGVegetationMaximums[map_type];
 	if (low < 0) {
 		low = 0;
 	} else if (low > 100) {
@@ -9200,4 +9197,8 @@ char const * DAT_0082B060[4] = {
 
 char const * DAT_0082B070[4] = {
 	"TXT_MAPSIZE_SMALL", "TXT_MAPSIZE_MEDIUM", "TXT_MAPSIZE_LARGE", "TXT_MAPSIZE_VERY_LARGE"
+};
+
+char const * DAT_0082B138[18] = {
+	"CITY01", "CITY02", "CITY03", "CITY04", "CITY05", "CITY06", "CITY07", "CITY08", "CITY09", "CITY10", "CITY11", "CITY12", "CITY13", "CITY14", "CITY15", "CITY16", "CITY17", "CITY18"
 };

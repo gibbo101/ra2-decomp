@@ -546,7 +546,6 @@ bool DAT_0089E04C;
 bool DAT_0089E0A0;
 bool DAT_0089E0A1;
 bool DAT_0089E0A2;
-extern int DAT_007EEF2C;
 extern wchar_t DAT_00887734[];
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
@@ -788,7 +787,7 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				case 0x540:
 					Limit_Name_Text((HWND)lparam);
 					if (HIWORD(wparam) == EN_MAXTEXT) {
-						_Send_Message(window, ColorMe, DAT_007EEF2C);
+						_Send_Message(window, ColorMe, ColorUser);
 					}
 					break;
 
@@ -1163,7 +1162,7 @@ bool Campaign_Score_Service(void)
 
 int DAT_0089E054;
 int DAT_0089E058;
-extern wchar_t DAT_0089E060[];
+wchar_t DAT_0089E060[32];
 BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall FUN_0072D300(int side);
 void FUN_0072D350(void);
@@ -1436,7 +1435,7 @@ namespace OwnerDraw {
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 }
 void __fastcall FUN_00607FD0(HWND window);
-extern wchar_t DAT_0089E0A4[];
+wchar_t DAT_0089E0A4[32];
 int DAT_0089DFC0;
 
 // FUNCTION: GAMEMD 0x00470D30

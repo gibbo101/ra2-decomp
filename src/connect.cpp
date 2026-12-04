@@ -15,7 +15,9 @@
 #include <math.h>
 
 
-extern ConnectionClass *DAT_00A8EA0C;
+#include "ipxmgr.h"
+#include "ipxgconn.h"
+extern IPXManagerClass Ipx;
 
 
 // SYNTHETIC: GAMEMD 0x0048BC50 SYMBOL
@@ -261,7 +263,7 @@ int ConnectionClass::Receive_Packet (void * buf, int buflen)
 			ackpacket.Field3 = 0;
 		}
 		DebugString("Sending ACK for packet %d to be forwarded to %02x\n", packet->PacketID, ackpacket.Field3);
-		Send ((char *)&ackpacket, sizeof(CommHeaderType), NULL, 0, this == DAT_00A8EA0C, 0);
+		Send ((char *)&ackpacket, sizeof(CommHeaderType), NULL, 0, this == Ipx.LobbyChannel, 0);
 
 		return(1);
 	}
@@ -364,7 +366,7 @@ int ConnectionClass::Service_Send_Queue (void)
 		if (curtime - send_entry->LastTime > RetryDelta) {
 
 			Send (send_entry->Buffer, send_entry->BufLen, send_entry->ExtraBuffer,
-				send_entry->ExtraLen, this == DAT_00A8EA0C, send_entry->Port);
+				send_entry->ExtraLen, this == Ipx.LobbyChannel, send_entry->Port);
 
 			send_entry->LastTime = curtime;
 			if (send_entry->SendCount==0) {

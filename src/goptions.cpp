@@ -101,7 +101,9 @@ void Game_Options_Dialog(void)
 void Game_Options_On_INITDIALOG(HWND window);
 
 extern char const * DAT_00822730[];
-extern char const * DAT_00823FD4[];
+char const * DAT_00823FD4[4] = {
+	"TXT_WORST_CONNECTION", "TXT_POOR_CONNECTION", "TXT_GOOD_CONNECTION", "TXT_BEST_CONNECTION"
+};
 namespace Game { namespace Network { extern int Tournament; } }
 
 static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)

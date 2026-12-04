@@ -70,7 +70,19 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text);
 // SYNTHETIC: GAMEMD 0x00734620 SYMBOL
 // _$E41
 
-extern CSFLanguage DAT_00845678[];
+CSFLanguage DAT_00845678[] = {
+	{CSF_US, "US", "us", "e"},
+	{CSF_UK, "UK", "uk", "e"},
+	{CSF_GERMAN, "German", "ge", "g"},
+	{CSF_FRENCH, "French", "fr", "f"},
+	{CSF_SPANISH, "Spanish", "sp", "s"},
+	{CSF_ITALIAN, "Italian", "it", "i"},
+	{CSF_JAPANESE, "Japanese", "ja", "j"},
+	{CSF_JABBERWOCKIE, "Jabberwockie", "jb", "e"},
+	{CSF_KOREAN, "Korean", "ko", "k"},
+	{CSF_CHINESE, "Chinese", "ch", "c"},
+	{CSF_UNKNOWN, "Unknown", NULL, NULL},
+};
 
 // FUNCTION: GAMEMD 0x00734640
 CSFLanguage const * __fastcall StringTable::GetLanguage(CSFLanguages language)

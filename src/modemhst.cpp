@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
+int Channel_Version(void);
 #include "geometry.h"
 #include "modemhst.h"
 #include "_rules.h"
@@ -1215,7 +1217,7 @@ void ModemHost::SendGameOptions(void)
 	sendpacket.ScenarioInfo.CheatCheck = CheatCheck;
 	sendpacket.ScenarioInfo.ArtCheatCheck = ArtCheatCheck;
 	sendpacket.ScenarioInfo.AICheatCheck = AICheatCheck;
-	sendpacket.ScenarioInfo.BuildNumber = Build_Number();
+	sendpacket.ScenarioInfo.BuildNumber = Channel_Version();
 	sendpacket.ScenarioInfo.MinVersion = VerNum.Min_Version();
 	sendpacket.ScenarioInfo.MaxVersion = VerNum.Max_Version();
 	sendpacket.ScenarioInfo.Seed = Seed;

@@ -375,8 +375,13 @@ bool CaptureManagerClass::FUN_00472330(TechnoClass * techno)
 #include "team.h"
 #include "teamtype.h"
 void __cdecl FUN_004068E0(char const * format, ...);
-extern char const * DAT_0081B528[];
-extern char const * DAT_0081B538[];
+char const * DAT_0081B528[4] = {
+	"Low on Money", "Low on Power", "Unit is Wounded", "Nothing Special",
+};
+char const * DAT_0081B538[6] = {
+	"<Don't care>", "Add To Team", "Put in Grinder", "Put in Bio Reactor",
+	"Go to Hunt", "Do Nothing",
+};
 
 // FUNCTION: GAMEMD 0x004723B0
 void CaptureManagerClass::DecideUnitFate(TechnoClass * techno)

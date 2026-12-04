@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
+int Channel_Version(void);
 #include "netdlg2.h"
 #include "_map.h"
 #include "_rand.h"
@@ -128,11 +130,11 @@ void __fastcall FUN_004E5CB0(HWND dialog, int id);
 void __fastcall FUN_004E50C0(HWND dialog, int id);
 void __fastcall FUN_004E5B60(HWND dialog, int id);
 
-void __fastcall FUN_005EDDE0(HWND window, char flag);
+void __fastcall FUN_005EDDE0(HWND window, bool flag);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 bool __fastcall FUN_005EE100(Wstring const & name);
-extern char DAT_00ABFF7C[];
+char DAT_00ABFF7C[SERIAL_MAX];
 extern wchar_t const * DAT_00AC117C;
 extern wchar_t const * DAT_00AC1180;
 extern wchar_t const * DAT_00AC1184;
@@ -175,7 +177,6 @@ void Send_Slot_Names(void)
 	}
 }
 
-extern int DAT_007EEF2C;
 
 // FUNCTION: GAMEMD 0x005DAFD0
 void Net2DisplayUsers(void)
@@ -1345,7 +1346,7 @@ void __fastcall FUN_0060AAA0(HWND window);
 void __fastcall Update_Observer_Buttons(HWND window);
 void Write_Observer_Mode(void);
 void __fastcall Send_Chat_Message(HWND window, int printcolor, int color);
-void __fastcall FUN_00600C70(LPARAM lparam, bool flag);
+bool __fastcall Focus_Next_Tab_Item(HWND window, bool flag);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
 char * __fastcall FUN_007350C0(wchar_t const * text);
@@ -1467,7 +1468,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		case 0x540: {
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, ColorUser);
 			}
 			return(0);
 		}
@@ -1535,7 +1536,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 	}
 
 	case 0x4db:
-		FUN_00600C70(lparam, wparam != 0);
+		Focus_Next_Tab_Item((HWND)lparam, wparam != 0);
 		return(0);
 
 	case 0x4ec:
@@ -1749,7 +1750,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, ColorUser);
 			}
 			break;
 
@@ -2085,7 +2086,7 @@ int __fastcall Request_To_Join(int index, char flag)
 	packet.PlayerInfo.CheatCheck = RulesID;
 	packet.PlayerInfo.ArtCheatCheck = ArtID;
 	packet.PlayerInfo.AICheatCheck = AIID;
-	packet.PlayerInfo.BuildNumber = Build_Number();
+	packet.PlayerInfo.BuildNumber = Channel_Version();
 	packet.PlayerInfo.Flag = (unsigned char)flag;
 
 	Ipx.Send_Global_Message(&packet, sizeof(GlobalPacketType), 1, &(Session.Games[index]->Address));
@@ -2856,7 +2857,7 @@ static void Get_Join_Responses(void)
 					if (Session.GPacket.PlayerInfo.CheatCheck != RulesID) { match = false; }
 					if (Session.GPacket.PlayerInfo.AICheatCheck != RulesClass::Get_AI_Unique_ID()) { match = false; }
 					if (Session.GPacket.PlayerInfo.ArtCheatCheck != ArtID) { match = false; }
-					if (Session.GPacket.PlayerInfo.BuildNumber != Build_Number()) { match = false; }
+					if (Session.GPacket.PlayerInfo.BuildNumber != Channel_Version()) { match = false; }
 				}
 				int dups = 0;
 				for (i = 0; i < Session.Players.Count(); i++) {
@@ -3099,7 +3100,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, ColorUser);
 			}
 			return(0);
 

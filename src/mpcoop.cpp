@@ -76,13 +76,12 @@ void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall SendPublicGameopts(char const * text);
 bool Set_Scenario_Info_From_Index(int slot);
 int __fastcall RandomMapWaypointCount(int value);
-void __fastcall Next_Map(CoopCampaignClass * camp);
+
 void Init_Random(void);
 
 HWND WS_Find_Dialog(int id);
 HWND GameoptWindow(void);
 void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
-extern char DAT_0082DC84[];
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
 int DAT_00ABF460[8];
@@ -779,7 +778,7 @@ bool MPCooperative::vt_entry_64(void)
 			strcat(buffer, piece);
 		}
 	}
-	FUN_004068E0(DAT_0082DC84, buffer);
+	FUN_004068E0("@@@@ Sending campaign game AI settings: %s\n", buffer);
 	SendPublicGameopts(buffer);
 	FUN_004068E0("@@@@ Sent\n");
 	return(true);
@@ -1151,7 +1150,7 @@ void MPCooperative::vt_entry_A0(bool playerWon)
 	if (playerWins) {
 		int scheme = GadgetClass::Get_Color_Scheme();
 		if (Current != NULL) {
-			Next_Map(Current);
+			Current->Next_Map();
 			if (Current->FUN_0049C5A0()) {
 				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_COOP_SAVE_SUCCESS", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x5a8), scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			} else {
@@ -1569,7 +1568,6 @@ extern char WestwoodOnline_LoginName[];
 extern int WestwoodOnline_PingTimes[];
 extern char WestwoodOnline_Clan1_Players[];
 extern char WestwoodOnline_Clan2_Players[];
-extern int DAT_00A8EA0C;
 #include "ownertalk.h"
 void __fastcall PregameSetup(void);
 #include "_tooltip.h"
@@ -1719,7 +1717,7 @@ void MPCooperative::vt_entry_AC(void)
 		Ipx.Delete_Connection(Ipx.Connection_ID(0));
 	}
 	if (Session.ViaPacketRouter) {
-		if (DAT_00A8EA0C) {
+		if (Ipx.LobbyChannel) {
 			OwnerTalk.Send_Shutdown();
 		}
 		Session.ViaPacketRouter = 0;

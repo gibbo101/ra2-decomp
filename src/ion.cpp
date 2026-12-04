@@ -46,6 +46,7 @@
 #include "msanim.h"
 #include "cast.h"
 #include "lightstorm.h"
+#include "chronoscreen.h"
 
 // SYNTHETIC: GAMEMD 0x00539350 SYMBOL
 // _$E2
@@ -77,11 +78,7 @@
 // _$E47
 
 
-struct ScreenEffect {
-	virtual ~ScreenEffect(void);
-};
 
-extern ScreenEffect * DAT_00A9FA9C;
 int DAT_00A9FA98;
 int DAT_00A9FAB0;
 void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
@@ -90,11 +87,10 @@ void __fastcall FUN_0053AC50(void);
 void __fastcall FUN_0053AF40(void);
 void __fastcall FUN_0053B560(void);
 void __fastcall FUN_0053A300(Coord);
-int __fastcall FUN_006D2120(int);
+
 #include "revent.h"
 DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(HashIterator * it);
 int __fastcall SchemeLibrary_Count(void);
-extern int DAT_007ED3D0[];
 namespace Unsorted { extern Cell CellSpreadTable[]; }
 
 #include "ionblast.h"
@@ -125,6 +121,10 @@ DynamicVectorClass<AnimClass const *> LightningStorm::BoltsPresent;
 // _$E185
 // SYNTHETIC: GAMEMD 0x00539700 SYMBOL
 // _$E183
+
+#include "dsurface.h"
+
+DSurface * DAT_00A9FA9C;
 
 // FUNCTION: GAMEMD 0x00539760
 void IonStormClass::Init(void)
@@ -406,8 +406,9 @@ bool IonStormClass::Is_Ion_Storm_Active(void)
 	return LightningStorm::Active;
 }
 
+#include "tactical.h"
 // FUNCTION: GAMEMD 0x0053A110
-bool FUN_0053A110(void)
+bool NukeFlash::IsFadingIn(void)
 {
 	return NukeFlash::Status == 1;
 }
@@ -419,7 +420,7 @@ bool FUN_0053A120(void)
 }
 
 // FUNCTION: GAMEMD 0x0053A130
-bool FUN_0053A130(void)
+bool HouseClass::IonSensitivesShouldBeOffline(void) const
 {
 	return false;
 }
@@ -429,7 +430,7 @@ void IonStormClass::Lightning_Bolt(Cell cell)
 {
 	CellClass * cellptr = &Map[cell];
 	int half = ((short const *)Rule->WeatherConBolts[0]->Get_Image_Data())[2] / 2;
-	int zz = FUN_006D2120(half);
+	int zz = Tactical::Pixel_To_Z_Lepton(half);
 	int bheight = (cellptr->IsUnderBridge ? BRIDGE_LEPTON_HEIGHT : 0);
 	Coord coord(cell, zz + bheight + cellptr->Height * LEVEL_LEPTON_H);
 	if (coord != COORD_NONE) {
@@ -654,7 +655,7 @@ void __fastcall FUN_0053AD00(int r, int g, int b, bool tint)
 }
 
 // FUNCTION: GAMEMD 0x0053AE00
-void FUN_0053AE00(void)
+void LightningStorm::PrintMessage(void)
 {
 	wchar_t const * text = StringTable::LoadString("Msg:LightningStormActive", NULL, "D:\\ra2mdpost\\Ion.cpp", 0x463);
 	int scheme = 3;
@@ -665,13 +666,13 @@ void FUN_0053AE00(void)
 }
 
 // FUNCTION: GAMEMD 0x0053B400
-bool FUN_0053B400(void)
+bool PsyDom::Active(void)
 {
 	return PsyDom::Status ? true : false;
 }
 
 // FUNCTION: GAMEMD 0x0053B410
-void FUN_0053B410(void)
+void PsyDom::PrintMessage(void)
 {
 	wchar_t const * text = StringTable::LoadString("Msg:DominatorActive", NULL, "D:\\ra2mdpost\\Ion.cpp", 0x53b);
 	int scheme = 3;
@@ -762,7 +763,7 @@ void FUN_0053B080(void)
 	Coord coord = Map[PsyDom::Coords].Center_Coord();
 	PsyDom::Anim = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
 	Explosion_Damage(coord, Rule->DominatorDamage, NULL, Rule->DominatorWarhead, true, LightningStorm::Owner);
-	int count = DAT_007ED3D0[Rule->DominatorCaptureRange < 10 ? Rule->DominatorCaptureRange : 10];
+	int count = MapClass::RadiusCount[Rule->DominatorCaptureRange < 10 ? Rule->DominatorCaptureRange : 10];
 	DynamicVectorClass<TechnoClass *> victims;
 	for (int n = 0; n < count; n++) {
 		Cell const * ptr = &Unsorted::CellSpreadTable[n];
@@ -804,7 +805,7 @@ void FUN_0053B3F0(void)
 
 #include "dsurface.h"
 
-extern DSurface * DAT_00A9FA9C_Surface;
+
 float DAT_00A9FAA0;
 float DAT_00A9FAA4;
 
@@ -866,9 +867,9 @@ void FUN_0053B560(void)
 		}
 		if (DAT_00A9FA98 == 0) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
-			DAT_00A9FA9C_Surface->Fill(0);
+			DAT_00A9FA9C->Fill(0);
 			DAT_00A9FAAC = CompositeSurface;
-			CompositeSurface = DAT_00A9FA9C_Surface;
+			CompositeSurface = DAT_00A9FA9C;
 			DAT_00A9FAB0 = 0;
 			DAT_00A9FA94 = true;
 			Map.Render();
@@ -895,7 +896,7 @@ void FUN_0053B560(void)
 				Unlock_Scenario_Input();
 			}
 			DAT_00A9FAB0 = 0;
-			CompositeSurface->Blit_From(*DAT_00A9FA9C_Surface, false, true);
+			CompositeSurface->Blit_From(*DAT_00A9FA9C, false, true);
 			FUN_0053BB80();
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
@@ -990,7 +991,7 @@ void __fastcall FUN_0053B780(DSurface * surface)
 }
 
 // FUNCTION: GAMEMD 0x0053BAD0
-bool FUN_0053BAD0(void)
+bool ChronoScreenEffect::Active(void)
 {
 	return DAT_00A9FAB0 != 0;
 }
@@ -1006,12 +1007,12 @@ bool FUN_0053BAE0(void)
 // FUNCTION: GAMEMD 0x0053BAF0
 void FUN_0053BAF0(void)
 {
-	if (DAT_00A9FA9C_Surface != NULL) {
-		delete DAT_00A9FA9C_Surface;
-		DAT_00A9FA9C_Surface = NULL;
+	if (DAT_00A9FA9C != NULL) {
+		delete DAT_00A9FA9C;
+		DAT_00A9FA9C = NULL;
 	}
-	DAT_00A9FA9C_Surface = new DSurface(CompositeSurface->Get_Width(), CompositeSurface->Get_Height(), true, false);
-	DAT_00A9FA9C_Surface->Blit_From(*CompositeSurface, false, true);
+	DAT_00A9FA9C = new DSurface(CompositeSurface->Get_Width(), CompositeSurface->Get_Height(), true, false);
+	DAT_00A9FA9C->Blit_From(*CompositeSurface, false, true);
 	DAT_00A9FAA0 = 0;
 	DAT_00A9FAA4 = 0;
 }
@@ -1019,10 +1020,10 @@ void FUN_0053BAF0(void)
 // FUNCTION: GAMEMD 0x0053BB80
 void FUN_0053BB80(void)
 {
-	if (DAT_00A9FA9C_Surface != NULL) {
-		delete DAT_00A9FA9C_Surface;
+	if (DAT_00A9FA9C != NULL) {
+		delete DAT_00A9FA9C;
 	}
-	DAT_00A9FA9C_Surface = NULL;
+	DAT_00A9FA9C = NULL;
 }
 
 void __fastcall FUN_0053C0A0(unsigned short * dest, unsigned short const * source,
@@ -1031,13 +1032,13 @@ void __fastcall FUN_0053C0A0(unsigned short * dest, unsigned short const * sourc
 // FUNCTION: GAMEMD 0x0053BBA0
 void __fastcall FUN_0053BBA0(bool forward)
 {
-	int width = DAT_00A9FA9C_Surface->Get_Width();
-	int height = DAT_00A9FA9C_Surface->Get_Height() - DAT_007F5BFC;
-	int bytes_per_pixel = DAT_00A9FA9C_Surface->Bytes_Per_Pixel();
-	int source_stride = DAT_00A9FA9C_Surface->Stride() / bytes_per_pixel;
+	int width = DAT_00A9FA9C->Get_Width();
+	int height = DAT_00A9FA9C->Get_Height() - DAT_007F5BFC;
+	int bytes_per_pixel = DAT_00A9FA9C->Bytes_Per_Pixel();
+	int source_stride = DAT_00A9FA9C->Stride() / bytes_per_pixel;
 	int dest_pad = (CompositeSurface->Stride() - width * bytes_per_pixel) / bytes_per_pixel;
 	unsigned short * dest = (unsigned short *)CompositeSurface->Lock(Point2D(0, 0));
-	unsigned short const * source = (unsigned short const *)DAT_00A9FA9C_Surface->Lock(Point2D(0, 0));
+	unsigned short const * source = (unsigned short const *)DAT_00A9FA9C->Lock(Point2D(0, 0));
 
 	if (dest != NULL && source != NULL) {
 		DAT_00A9FAA4 = 0.0f;
@@ -1151,7 +1152,7 @@ void __fastcall FUN_0053BBA0(bool forward)
 		}
 	}
 
-	DAT_00A9FA9C_Surface->Unlock();
+	DAT_00A9FA9C->Unlock();
 	CompositeSurface->Unlock();
 }
 

@@ -46,8 +46,8 @@ extern ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectCl
 extern BeaconManagerClass BeaconManager;
 extern bool __fastcall Planning_Left_Press(Point2D point);
 extern bool __stdcall Planning_Left_Up(Point2D point);
-extern void __stdcall Planning_Mouse_Down(int x, int y);
-extern void __stdcall FUN_0063AB00(int x, int y);
+extern void __stdcall Planning_Mouse_Down(Point2D xy);
+extern void __stdcall FUN_0063AB00(Point2D xy);
 extern bool __stdcall Planning_Mouse_Move(int x, int y);
 
 #define SCROLL_DELAY 1
@@ -511,7 +511,7 @@ void ScrollClass::Message_Handler(HWND hwnd, UINT & message, UINT & wParam, LONG
 			point.X = pts.x - TacticalRect.X;
 			point.Y = pts.y - TacticalRect.Y;
 
-			Planning_Mouse_Down(point.X, point.Y);
+			Planning_Mouse_Down(point);
 			if (IsMouseDown == false) {
 				if (Resolve_Point(point, cell, coord, object, fog, shadow)) {
 					Map.Mouse_Right_Press(point);
@@ -528,7 +528,7 @@ void ScrollClass::Message_Handler(HWND hwnd, UINT & message, UINT & wParam, LONG
 			pos.X = pts.x - TacticalRect.X;
 			pos.Y = pts.y - TacticalRect.Y;
 
-			FUN_0063AB00(pos.X, pos.Y);
+			FUN_0063AB00(pos);
 			if (IsMouseDown) {
 				Map.Mouse_Right_Release(point);
 				BASECLASS::Abort_Drag_Select();
