@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "filesystem.h"
 #include "geometry.h"
 #include "rect.h"
 
@@ -222,7 +223,6 @@ extern char const * DAT_008297D0;
 extern char const * DAT_008297D4;
 extern char const * DAT_008297D8;
 
-void * __fastcall FileSystem_LoadWholeFileEx(char const * name, bool & allocated);
 char const * __fastcall FUN_0072B2F0(int width, int height, int side);
 char const * __fastcall FUN_0072B310(int width, int height, int side);
 ConvertClass * FUN_0072B340(void);
@@ -499,9 +499,9 @@ void LoadProgressMgr::Draw(void)
 		int side = Progress.Get_Side();
 		char const * titlebar = FUN_0072B2F0(VideoModeWidth, VideoModeHeight, side);
 		char const * loadbar = FUN_0072B310(VideoModeWidth, VideoModeHeight, side);
-		TitleBarSHP = (SHPStruct *)FileSystem_LoadWholeFileEx(titlebar, TitleBarSHP_loaded);
-		LoadBarSHP = (SHPStruct *)FileSystem_LoadWholeFileEx(loadbar, LoadBarSHP_loaded);
-		LoadScreenSHP = (SHPStruct *)FileSystem_LoadWholeFileEx(background, LoadScreenSHP_loaded);
+		TitleBarSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(titlebar, TitleBarSHP_loaded);
+		LoadBarSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(loadbar, LoadBarSHP_loaded);
+		LoadScreenSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(background, LoadScreenSHP_loaded);
 		ConvertClass * titlebar_drawer = FUN_0072B340();
 		ConvertClass * screen_drawer = FUN_0072B360();
 		ConvertClass * loadbar_drawer = FUN_0072B380();
@@ -567,7 +567,7 @@ void LoadProgressMgr::Draw(void)
 			Background_Name(name, country);
 			drawer = FUN_0072B500();
 		}
-		LoadScreenSHP = (SHPStruct *)FileSystem_LoadWholeFileEx(name, LoadScreenSHP_loaded);
+		LoadScreenSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(name, LoadScreenSHP_loaded);
 		CCINIClass ini;
 		CCFileClass file(Session.ScenarioFileName);
 		ini.Load(file, true, false);

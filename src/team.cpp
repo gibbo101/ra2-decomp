@@ -91,8 +91,7 @@ ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 bool __fastcall FUN_005224E0(FootClass * infantry);
 void __fastcall LightningStorm_Start(int duration, int deferment, int center, bool flag);
 extern int DAT_00B0E948;
-void __fastcall FUN_005BF260(VQType movie, ThemeType theme, bool a, bool b, bool c);
-void __fastcall FUN_0070F120(FootClass * unit, TalkType bubble);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 
 BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
 BuildingClass * __fastcall Pick_Own_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
@@ -345,7 +344,7 @@ void TeamClass::AI(void)
 		Calc_Center(Zone, ClosestMember);
 	}
 
-	if ((!IsMoving || (!IsFullStrength && Class->IsReinforcable)) && (!House->FUN_0050B730() || !IsHasBeen)) {
+	if ((!IsMoving || (!IsFullStrength && Class->IsReinforcable)) && (!House->Is_Human_Player() || !IsHasBeen)) {
 		for (int index = 0; index < Class->TaskForce->ClassCount; index++) {
 			if (Quantity[index] < Class->TaskForce->Members[index].Quantity) {
 				Recruit(index);
@@ -1651,7 +1650,7 @@ void TeamClass::TMission_CHANGE_HOUSE(TeamMissionClass * mission, bool)
 	FootClass * unit = Member;
 	while (unit != NULL) {
 		FootClass * next = unit->Member;
-		unit->Captured(House_From_HousesType(mission->Data.House));
+		unit->Captured(HouseClass::FindByCountryIndex(mission->Data.House));
 		unit = next;
 	}
 	IsNextMission = true;
@@ -2012,7 +2011,7 @@ void TeamClass::TMission_PLAY_SOUND(TeamMissionClass * mission, bool)
 // FUNCTION: GAMEMD 0x006EDEC0
 void TeamClass::TMission_PLAY_MOVIE(TeamMissionClass * mission, bool)
 {
-	FUN_005BF260(mission->Data.Movie, THEME_NONE, true, true, true);
+	Play_Movie(mission->Data.Movie, THEME_NONE, true, true, true);
 	IsNextMission = true;
 }
 
@@ -2581,7 +2580,7 @@ void TeamClass::TMission_PLAY_ANIM(TeamMissionClass * mission, bool first_time)
 void TeamClass::TMission_TALK_BUBBLE(TeamMissionClass * mission, bool first_time)
 {
 	if (first_time) {
-		FUN_0070F120(Member, (TalkType)mission->Data.Value);
+		TechnoClass::Set_Talker(Member, (TalkType)mission->Data.Value);
 		IsNextMission = true;
 	}
 }

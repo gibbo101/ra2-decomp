@@ -199,7 +199,6 @@ namespace Game {
 	bool __cdecl CallBack(void);
 	extern int Seed;
 	extern unsigned char RecordingFlag;
-	extern HWND hWnd;
 	extern HINSTANCE hInstance;
 	extern int ObserverMode;
 }
@@ -216,7 +215,7 @@ DebugPage * __fastcall FUN_005BC450(int page);
 void __fastcall FUN_0060D430(void);
 void __fastcall Load_All_Art(void);
 void __fastcall FUN_00406B10(int value);
-void * __fastcall FileSystem_LoadWholeFileEx(char const * filename, bool & allocated);
+static ShapeSet const * Load_Mouse_Shapes(bool & allocated);
 void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
@@ -226,17 +225,17 @@ extern RGBStruct DAT_00B2FB78[256];
 extern void * DAT_00A8F790;
 extern void * DAT_00A8F794;
 extern ConvertClass * DAT_00A8F798;
-extern SHPStruct * DAT_00B0BCF0;
+extern ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
 static bool Bootstrap(void);
 static void Init_Mouse(void)
 {
-	DAT_00B0BCF0 = (SHPStruct *)FileSystem_LoadWholeFileEx("MOUSE.SHA", DAT_00B0BCF4);
+	DAT_00B0BCF0 = Load_Mouse_Shapes(DAT_00B0BCF4);
 	if (DAT_00B0BCF0 != NULL) {
 		MouseCursor->Hide_Mouse();
 		Point2D point = Point2D(0, 0);
-		MouseCursor->Set_Cursor(point, (ShapeSet const *)DAT_00B0BCF0, 0);
+		MouseCursor->Set_Cursor(point, DAT_00B0BCF0, 0);
 	}
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Call_Back();
@@ -519,7 +518,7 @@ bool Init_Rules(void)
 	if (Rules.Count() == 1) {
 		RuleINI = Rules[0];
 	} else {
-		int rules_choice = DialogBoxParam(Game::hInstance, MAKEINTRESOURCE(147), Game::hWnd, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
+		int rules_choice = DialogBoxParam(Game::hInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
 		if (rules_choice == -1) {
 			rules_choice = 0;
 		}
@@ -873,7 +872,7 @@ void __fastcall FUN_0053F1F0(int value);
 bool Skirmish_Mode_Dialog(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 void Planning_Reset_State(void);
-void FUN_004C3E30(void);
+void Show_Who_Was_Responsible(void);
 extern unsigned char DAT_008A00A0;
 extern int DAT_00825C84;
 
@@ -906,7 +905,7 @@ static CampaignType Choose_Campaign(void)
 	HWND dialog = UI::BeginDialog(0x94, Campaign_Choice_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&pick);
-		Center_Window_Within_Window(dialog, Game::hWnd);
+		Center_Window_Within_Window(dialog, MainWindow);
 		OwnerDraw::Display_Dialog(dialog);
 		while (!pick.Done && UI::Updated() != true) {
 			if (DAT_00825C20 != -1 && DAT_00A8F7A0 < AudioGetTime()) {
@@ -1108,7 +1107,7 @@ restart:
 
 				case 15:
 					selection = 4;
-					FUN_004C3E30();
+					Show_Who_Was_Responsible();
 					Theme.Queue_Song(Theme.From_Name("INTRO"));
 					Darken_Surface(NULL, true);
 					break;
@@ -1701,7 +1700,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	return(0);
 }
 
-extern CCINIClass INI_RA2MD;
+extern CCINIClass RA2MDINI;
 extern int DAT_00ABFED8;
 
 // FUNCTION: GAMEMD 0x0052F3F0
@@ -1755,9 +1754,9 @@ bool Start_Network_Session(void)
 	}
 
 	RawFileClass file("RA2MD.INI");
-	INI_RA2MD.Put_Int("MultiPlayer", "PortBase", Session.PortBase, 0);
-	INI_RA2MD.Put_Int("MultiPlayer", "PortPool", DAT_00ABFED8, 0);
-	INI_RA2MD.Save(file, false);
+	RA2MDINI.Put_Int("MultiPlayer", "PortBase", Session.PortBase, 0);
+	RA2MDINI.Put_Int("MultiPlayer", "PortPool", DAT_00ABFED8, 0);
+	RA2MDINI.Save(file, false);
 	OwnerTalk.Reset();
 	Session.NetOpen = true;
 	return(success);
@@ -2325,11 +2324,7 @@ bool Init_Secondary_Mixfiles(void)
 void FUN_005FF420(void);
 void FUN_0053D330(void);
 
-struct DropPodVoxelStruct {
-	VoxelLibrary * VoxLib;
-	MotionLibrary * MotLib;
-};
-extern DropPodVoxelStruct DAT_00A8ECD8;
+extern VoxelDataStruct DropPodVoxel;
 
 static bool Init_One_Time_Systems(void)
 {
@@ -2352,15 +2347,15 @@ static bool Init_One_Time_Systems(void)
 	FUN_0053D330();
 
 	CCFileClass dropvxl("DPOD.VXL");
-	DAT_00A8ECD8.VoxLib = new VoxelLibrary(dropvxl);
-	if (DAT_00A8ECD8.VoxLib == NULL) {
+	DropPodVoxel.VoxLib = new VoxelLibrary(dropvxl);
+	if (DropPodVoxel.VoxLib == NULL) {
 		FUN_004068E0("Failed to create VoxLib!\n");
 		return(false);
 	}
 
 	CCFileClass dropmot("DPOD.HVA");
-	DAT_00A8ECD8.MotLib = new MotionLibrary(dropmot);
-	if (DAT_00A8ECD8.MotLib == NULL) {
+	DropPodVoxel.MotLib = new MotionLibrary(dropmot);
+	if (DropPodVoxel.MotLib == NULL) {
 		FUN_004068E0("Failed to create MotLib!\n");
 		return(false);
 	}
@@ -2371,7 +2366,13 @@ static bool Init_One_Time_Systems(void)
 #include "bitfont.h"
 #include "draw.h"
 
+
 #include "filesystem.h"
+
+static ShapeSet const * Load_Mouse_Shapes(bool & allocated)
+{
+	return static_cast<ShapeSet const *>(FileSystem::LoadWholeFileEx("MOUSE.SHA", allocated));
+}
 
 // FUNCTION: GAMEMD 0x005312A0
 void FUN_005312A0(void)
@@ -2399,7 +2400,7 @@ void FUN_005312A0(void)
 	}
 
 	RECT client;
-	GetClientRect(Game::hWnd, &client);
+	GetClientRect(MainWindow, &client);
 	Rect bounds(0, 0, client.right - client.left, client.bottom - client.top);
 	if (shp != NULL) {
 		Point2D pt((bounds.Width - shp->Get_Width()) / 2, (bounds.Height - shp->Get_Height()) / 2);
@@ -2598,7 +2599,6 @@ void Version_Dialog(void)
 }
 
 extern char DAT_00A8F7B8[32];
-void __fastcall FUN_004790B0(int disk);
 void __fastcall FUN_0052B9B0(HWND dialog);
 
 static bool Cheat_Key_Process(char chr)
@@ -2638,7 +2638,7 @@ int Main_Menu(unsigned int timeout)
 	HWND dialog;
 	int retval = 0x12;
 
-	FUN_004790B0(-1);
+	CD::Set_Required_Disk(DISK_ANY);
 
 	dialog = UI::BeginDialog(0xE2, (DLGPROC)Main_Menu_Dialog_Proc, 0);
 	if (dialog != NULL) {
@@ -4402,7 +4402,7 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 		CompositeSurface->Fill(0);
 
 		DebugString("CompositeSurface (%dx%d) %s ENABLE_3D\n", composite_rect.Width, composite_rect.Height,
-					((DSurface *)CompositeSurface)->In_Video_Ram() ? "VRAM" : "SYSTEM MEMORY");
+					CompositeSurface->In_Video_Ram() ? "VRAM" : "SYSTEM MEMORY");
 	}
 
 	if (tile_rect.Is_Valid()) {
@@ -4414,7 +4414,7 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 	}
 
 	if ((CompositeSurface != NULL) && (TileSurface != NULL)) {
-		bool is_composite_surf_in_vram = ((DSurface *)CompositeSurface)->In_Video_Ram();
+		bool is_composite_surf_in_vram = CompositeSurface->In_Video_Ram();
 		bool is_tile_surf_in_vram = ((DSurface *)TileSurface)->In_Video_Ram();
 
 		if (is_composite_surf_in_vram ^ is_tile_surf_in_vram) {
@@ -4453,12 +4453,22 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 	return(true);
 }
 
-void __fastcall FUN_0069E210(void);
+void __fastcall SHPUnloadAll(void);
 void __fastcall FUN_004C29E0(void);
 void __fastcall FUN_00550000(void);
 void __fastcall FUN_00565B00(void * map);
 void __fastcall FUN_00430980(void * beacon);
 int __cdecl FUN_0041C610(const void * a, const void * b);
+#include "abstype.h"
+#include "airstrike.h"
+#include "bomb.h"
+#include "capmgr.h"
+#include "disklaser.h"
+#include "parasite.h"
+#include "radsite.h"
+#include "spawnmgr.h"
+#include "temporal.h"
+
 extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 struct TargetEntryStruct {
 	int ID;
@@ -4470,32 +4480,10 @@ extern bool DAT_00B0E84C;
 extern int DAT_00B0E850;
 class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
-void __fastcall FUN_00725C70(void);
 void __fastcall FUN_00556DF0(void);
-extern DynamicVectorClass<AbstractClass *> DAT_00A8ED40;
-extern DynamicVectorClass<AbstractClass *> DAT_00B0E720;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8EAE8;
-extern DynamicVectorClass<AbstractClass *> DAT_008B4190;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8EC50;
-extern DynamicVectorClass<AbstractClass *> DAT_00A80208;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8EC38;
-extern DynamicVectorClass<AbstractClass *> DAT_00A83E30;
-extern DynamicVectorClass<AbstractClass *> DAT_008B4120;
-extern DynamicVectorClass<AbstractClass *> DAT_008B40E8;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8E9A8;
-extern DynamicVectorClass<AbstractClass *> DAT_00B04BD0;
-extern DynamicVectorClass<AbstractClass *> DAT_008A3870;
-extern DynamicVectorClass<AbstractClass *> DAT_0089E0F0;
-extern DynamicVectorClass<AbstractClass *> DAT_008A0208;
-extern DynamicVectorClass<AbstractClass *> DAT_00AC4910;
-extern DynamicVectorClass<AbstractClass *> DAT_00B0EC60;
-extern DynamicVectorClass<AbstractClass *> DAT_00889FB8;
-extern DynamicVectorClass<AbstractClass *> DAT_00B0B880;
-extern DynamicVectorClass<AbstractClass *> DAT_0089C668;
-extern DynamicVectorClass<AbstractClass *> DAT_008B3D10;
-extern DynamicVectorClass<AbstractClass *> DAT_0088A0F0;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8E988;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8E968;
+
+extern DynamicVectorClass<AirstrikeClass *> Airstrikes;
+extern DynamicVectorClass<BombClass *> Bombs;
 
 // FUNCTION: GAMEMD 0x00534450
 void Delete_All_Objects(void)
@@ -4503,7 +4491,7 @@ void Delete_All_Objects(void)
 	ScenarioInit++;
 	ObjectsToDelete.Reset_Active();
 	ObjectsToDelete.Clear();
-	FUN_0069E210();
+	SHPUnloadAll();
 	while (DAT_00B0E844) {
 		if (!DAT_00B0E84C) {
 			qsort(DAT_00B0E840, DAT_00B0E844, 8, FUN_0041C610);
@@ -4512,134 +4500,134 @@ void Delete_All_Objects(void)
 		}
 		delete DAT_00B0E840[0].Data;
 	}
-	FUN_00725C70();
-	while (DAT_00A8ED40.Count()) {
-		DAT_00A8ED40[0]->Release();
+	Process_Deferred_Deletion();
+	while (Bullets.Count()) {
+		Bullets[0]->Release();
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Objects.Count()) {
 		delete Objects[0];
 	}
-	FUN_00725C70();
-	while (DAT_00B0E720.Count()) {
-		delete DAT_00B0E720[0];
+	Process_Deferred_Deletion();
+	while (Tags.Count()) {
+		delete Tags[0];
 	}
-	FUN_00725C70();
-	while (DAT_00A8EAE8.Count()) {
-		delete DAT_00A8EAE8[0];
+	Process_Deferred_Deletion();
+	while (Triggers.Count()) {
+		delete Triggers[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Tubes.Count()) {
 		delete Tubes[0];
 	}
-	FUN_00725C70();
-	while (DAT_008B4190.Count()) {
-		delete DAT_008B4190[0];
+	Process_Deferred_Deletion();
+	while (BuildingLights.Count()) {
+		delete BuildingLights[0];
 	}
-	FUN_00725C70();
-	while (DAT_00A8EC50.Count()) {
-		delete DAT_00A8EC50[0];
+	Process_Deferred_Deletion();
+	while (Overlays.Count()) {
+		delete Overlays[0];
 	}
-	FUN_00725C70();
-	while (DAT_00A80208.Count()) {
-		delete DAT_00A80208[0];
+	Process_Deferred_Deletion();
+	while (ParticleSystems.Count()) {
+		delete ParticleSystems[0];
 	}
-	FUN_00725C70();
-	while (DAT_00A8EC38.Count()) {
-		delete DAT_00A8EC38[0];
+	Process_Deferred_Deletion();
+	while (Waves.Count()) {
+		delete Waves[0];
 	}
-	FUN_00725C70();
-	while (DAT_00A83E30.Count()) {
-		delete DAT_00A83E30[0];
+	Process_Deferred_Deletion();
+	while (Factories.Count()) {
+		delete Factories[0];
 	}
-	FUN_00725C70();
-	while (DAT_008B4120.Count()) {
-		delete DAT_008B4120[0];
+	Process_Deferred_Deletion();
+	while (Sides.Count()) {
+		delete Sides[0];
 	}
-	FUN_00725C70();
-	while (DAT_008B40E8.Count()) {
-		delete DAT_008B40E8[0];
+	Process_Deferred_Deletion();
+	while (Teams.Count()) {
+		delete Teams[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Houses.Count()) {
 		delete Houses[0];
 	}
-	FUN_00725C70();
-	while (DAT_00A8E9A8.Count()) {
-		delete DAT_00A8E9A8[0];
+	Process_Deferred_Deletion();
+	while (Anims.Count()) {
+		delete Anims[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Scripts.Count()) {
 		delete Scripts[0];
 	}
-	FUN_00725C70();
-	while (DAT_00B04BD0.Count()) {
-		delete DAT_00B04BD0[0];
+	Process_Deferred_Deletion();
+	while (RadSites.Count()) {
+		delete RadSites[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (LightSources.Count()) {
 		delete LightSources[0];
 	}
-	FUN_00725C70();
-	while (DAT_008A3870.Count()) {
-		delete DAT_008A3870[0];
+	Process_Deferred_Deletion();
+	while (EMPulseClass::EMPulses.Count()) {
+		delete EMPulseClass::EMPulses[0];
 	}
-	FUN_00725C70();
-	while (DAT_0089E0F0.Count()) {
-		delete DAT_0089E0F0[0];
+	Process_Deferred_Deletion();
+	while (CaptureManagerArray.Count()) {
+		delete CaptureManagerArray[0];
 	}
-	FUN_00725C70();
-	while (DAT_008A0208.Count()) {
-		delete DAT_008A0208[0];
+	Process_Deferred_Deletion();
+	while (DiskLasers.Count()) {
+		delete DiskLasers[0];
 	}
-	FUN_00725C70();
-	while (DAT_00AC4910.Count()) {
-		delete DAT_00AC4910[0];
+	Process_Deferred_Deletion();
+	while (Parasites.Count()) {
+		delete Parasites[0];
 	}
-	FUN_00725C70();
-	while (DAT_00B0EC60.Count()) {
-		delete DAT_00B0EC60[0];
+	Process_Deferred_Deletion();
+	while (Temporals.Count()) {
+		delete Temporals[0];
 	}
-	FUN_00725C70();
-	while (DAT_00889FB8.Count()) {
-		delete DAT_00889FB8[0];
+	Process_Deferred_Deletion();
+	while (Airstrikes.Count()) {
+		delete Airstrikes[0];
 	}
-	FUN_00725C70();
-	while (DAT_00B0B880.Count()) {
-		delete DAT_00B0B880[0];
+	Process_Deferred_Deletion();
+	while (SpawnManagers.Count()) {
+		delete SpawnManagers[0];
 	}
-	FUN_00725C70();
-	while (DAT_0089C668.Count()) {
-		delete DAT_0089C668[0];
+	Process_Deferred_Deletion();
+	while (Bombs.Count()) {
+		delete Bombs[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (SpotLights.Count()) {
 		delete SpotLights[0];
 	}
-	FUN_00725C70();
-	while (DAT_008B3D10.Count()) {
-		delete DAT_008B3D10[0];
+	Process_Deferred_Deletion();
+	while (FoggedObjectClass::FoggyObjects.Count()) {
+		delete FoggedObjectClass::FoggyObjects[0];
 	}
-	FUN_00725C70();
-	while (DAT_0088A0F0.Count()) {
-		delete DAT_0088A0F0[0];
+	Process_Deferred_Deletion();
+	while (AlphaShapes.Count()) {
+		delete AlphaShapes[0];
 	}
-	FUN_00725C70();
-	while (DAT_00A8E988.Count()) {
-		delete DAT_00A8E988[0];
+	Process_Deferred_Deletion();
+	while (Terrains.Count()) {
+		delete Terrains[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	FUN_004C29E0();
 	FUN_00556DF0();
 	FUN_00550000();
-	while (DAT_00A8E968.Count()) {
-		delete DAT_00A8E968[0];
+	while (AbstractTypes.Count()) {
+		delete AbstractTypes[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	delete TacticalMap;
 	TacticalMap = NULL;
 	FUN_00565B00(&Map);
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	FUN_00430980(&BeaconManager);
 	ScenarioInit--;
 }
@@ -4801,13 +4789,14 @@ extern MFCD * DAT_00884E68;
 extern MFCD * DAT_00884E70;
 extern MFCD * DAT_00884E74;
 extern MFCD * DAT_00884E78;
-extern int DAT_0089E414;
 extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
 void FUN_0072F350(void);
 void __fastcall FUN_0072F440(int side);
 void __fastcall FUN_006D02B0(void * map);
 int __fastcall FUN_004A80D0(int drive, int arg);
+
+#include "cdfile.h"
 
 // FUNCTION: GAMEMD 0x00534FA0
 bool __fastcall Prep_For_Side(int side)
@@ -4820,7 +4809,7 @@ bool __fastcall Prep_For_Side(int side)
 	}
 	int disk = side;
 	if (side == -1) {
-		int cd = FUN_004A80D0(DAT_0089E414, 0x3C);
+		int cd = FUN_004A80D0(CDFileClass::Get_CD_Drive(), 0x3C);
 		if (cd != 0 && cd != 1) {
 			FUN_004068E0("     FAILED!  This was not disk one or two!!!\n");
 			return(false);
@@ -4962,7 +4951,7 @@ extern char DAT_00A8F520[];
 extern IDirectDraw * DirectDrawObject;
 int DAT_00825C8C = -1;
 int FUN_004E6190(void);
-int FUN_005CAFC0(void);
+int Get_RDTSC_CPU_Speed(void);
 char const * Get_CPU_Type_Name(void);
 
 // FUNCTION: GAMEMD 0x005355D0
@@ -4976,7 +4965,7 @@ int Get_Performance_Profile(void)
 		DAT_00A8F520[0] = 0;
 
 		int cpu_type = FUN_004E6190();
-		int mhz = FUN_005CAFC0();
+		int mhz = Get_RDTSC_CPU_Speed();
 		int cpu_rating;
 		int ram_rating;
 		int vram_rating;

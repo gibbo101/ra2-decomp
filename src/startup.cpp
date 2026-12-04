@@ -352,7 +352,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 struct VirtualObject { virtual ~VirtualObject(); };
 class BitText { public: virtual ~BitText(); static BitText * Instance; };
 namespace FileSystem { extern SHPStruct * GRFXTXT_SHP; extern ConvertClass * GRFXTXT_Convert; extern unsigned char * GRFXTXT_PAL; }
-extern CCINIClass INI_AI, INI_UIMD, DAT_00887058, INI_RA2MD;
+extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 struct OutOfLineDtor { ~OutOfLineDtor(); };
 extern OutOfLineDtor * DAT_00A83DB8;
 extern HANDLE DAT_00B0BCE8;
@@ -566,12 +566,12 @@ static bool RegisterClasses(void)
 
 static void Read_Setup_Options(RawFileClass *config_file)
 {
-	INI_RA2MD.Load(*config_file, false, false);
-	Game::bVideoBackBuffer = INI_RA2MD.Get_Bool("Video", "VideoBackBuffer", true);
-	Debug_IngameModeChange = INI_RA2MD.Get_Bool("Video", "AllowModeToggle", false);
-	Options.ScreenWidth = INI_RA2MD.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
-	Options.ScreenHeight = INI_RA2MD.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
-	int socket = INI_RA2MD.Get_Int("Network", "Socket", 0);
+	RA2MDINI.Load(*config_file, false, false);
+	Game::bVideoBackBuffer = RA2MDINI.Get_Bool("Video", "VideoBackBuffer", true);
+	Debug_IngameModeChange = RA2MDINI.Get_Bool("Video", "AllowModeToggle", false);
+	Options.ScreenWidth = RA2MDINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
+	Options.ScreenHeight = RA2MDINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+	int socket = RA2MDINI.Get_Int("Network", "Socket", 0);
 	if (socket > 0) {
 		socket += 0x4000;
 		if (socket >= 0x4000 && socket < 0x8000) {
@@ -581,7 +581,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 	char netbuf[INIClass::MAX_LINE_LENGTH];
 	memset(netbuf, 0, sizeof(netbuf));
 	char *netptr = netbuf;
-	bool found = INI_RA2MD.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
+	bool found = RA2MDINI.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
 	if (found && netptr != NULL && strlen(netbuf)) {
 		NetNumType net;
 		NetNodeType node;
@@ -896,16 +896,16 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		mouse->Hide_Mouse();
 		CDFileClass::Set_CD_Drive(CDList.Get_First_CD_Drive());
 		Get_Performance_Profile();
-		Special.IsFromInstall = INI_RA2MD.Get_Bool("Intro", "Play", true);
+		Special.IsFromInstall = RA2MDINI.Get_Bool("Intro", "Play", true);
 		WOLOptionsClass wolopt;
 		if (!wolopt.Is_Bit0_Clear() && !wolopt.Is_Bit2_Clear() && !wolopt.Is_Bit1_Clear()) {
 			Special.Bit3 = true;
 		}
 		if (Special.IsFromInstall == true) {
-			INI_RA2MD.Put_Bool("Intro", "Play", false);
+			RA2MDINI.Put_Bool("Intro", "Play", false);
 			cfile->Close();
 			cfile->Open();
-			INI_RA2MD.Save(*cfile, false);
+			RA2MDINI.Save(*cfile, false);
 		}
 		cfile->Close();
 		delete cfile;
@@ -950,9 +950,10 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	return(retval);
 }
 
-extern DynamicVectorClass<VirtualObject *> DAT_00884D90;
-extern DynamicVectorClass<VirtualObject *> DAT_00884DC0;
-extern VirtualObject * DAT_0087F6CC;
+extern DynamicVectorClass<MixFileClass *> ExpandMix;
+extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
+#include "convert.h"
+extern ConvertClass * SidebarDrawer;
 extern VirtualObject * DAT_0087F6D0;
 extern VirtualObject * DAT_00884DD8;
 extern VirtualObject * DAT_00884DDC;
@@ -990,24 +991,23 @@ extern VirtualObject * DAT_00884E78;
 extern VirtualObject * DAT_00887320;
 #include "bsurface.h"
 extern BSurface * CloakingSurface;
-extern VirtualObject * DAT_00B1D140;
+extern ConvertClass * EightBitDrawer;
 extern unsigned char * DAT_0089DDBC;
 extern HINSTANCE DAT_0089F974;
 void Speech_Free_All(void);
-void FUN_00534450(void);
-void FUN_0069E180(void);
-void FUN_0069E210(void);
+void Delete_All_Objects(void);
+void SHPFreeAll(void);
+void SHPUnloadAll(void);
 void FUN_005FF800(void);
 void FUN_0053D550(void);
 void FUN_0065FD50(void);
 void FUN_006D0270(MouseClass *);
-void FUN_00626FF0(void);
+void SchemeLibrary_Destroy(void);
 void FUN_00552AA0(void);
-void FUN_005BE940(void);
-void FUN_005DB6F0(void);
-void FUN_007513F0(void);
-void FUN_0047ADC0(void);
-void FUN_005DA720(void);
+void Free_Mouse_Shapes(void);
+void Net2Shutdown_Network(void);
+void Free_Vocs(void);
+void Shutdown_Network(void);
 void Audio_File_Shutdown(void);
 void FUN_007B86B0(void);
 
@@ -1038,9 +1038,9 @@ void __cdecl Prog_End(void)
 	}
 	ColorSchemes.Clear();
 
-	FUN_00534450();
-	FUN_0069E180();
-	FUN_0069E210();
+	Delete_All_Objects();
+	SHPFreeAll();
+	SHPUnloadAll();
 	MixFileClass::DestroyCache();
 
 	while (Movies.Count()) {
@@ -1058,12 +1058,12 @@ void __cdecl Prog_End(void)
 		delete RuleINI;
 		RuleINI = NULL;
 	}
-	INI_AI.Clear();
+	AIINI.Clear();
 	ArtINI.Clear();
-	INI_UIMD.Clear();
+	UIMDINI.Clear();
 	DAT_00887058.Clear();
-	INI_RA2MD.Clear();
-	INI_RA2MD.Clear();
+	RA2MDINI.Clear();
+	RA2MDINI.Clear();
 
 	FUN_005FF800();
 	FUN_0053D550();
@@ -1109,9 +1109,9 @@ void __cdecl Prog_End(void)
 		delete MouseDrawer;
 		MouseDrawer = NULL;
 	}
-	if (DAT_0087F6CC != NULL) {
-		delete DAT_0087F6CC;
-		DAT_0087F6CC = NULL;
+	if (SidebarDrawer != NULL) {
+		delete SidebarDrawer;
+		SidebarDrawer = NULL;
 	}
 	if (DAT_0087F6D0 != NULL) {
 		delete DAT_0087F6D0;
@@ -1121,9 +1121,9 @@ void __cdecl Prog_End(void)
 		delete CameoDrawer;
 		CameoDrawer = NULL;
 	}
-	if (DAT_00B1D140 != NULL) {
-		delete DAT_00B1D140;
-		DAT_00B1D140 = NULL;
+	if (EightBitDrawer != NULL) {
+		delete EightBitDrawer;
+		EightBitDrawer = NULL;
 	}
 	if (EightBitSurface != NULL) {
 		delete EightBitSurface;
@@ -1233,9 +1233,9 @@ void __cdecl Prog_End(void)
 		delete DAT_00884E40;
 		DAT_00884E40 = NULL;
 	}
-	while (DAT_00884D90.Count() > 0) {
-		delete DAT_00884D90[0];
-		DAT_00884D90.Delete_Index(0);
+	while (ExpandMix.Count() > 0) {
+		delete ExpandMix[0];
+		ExpandMix.Delete_Index(0);
 	}
 	if (DAT_00884E4C != NULL) {
 		delete DAT_00884E4C;
@@ -1269,9 +1269,9 @@ void __cdecl Prog_End(void)
 		delete DAT_00884E6C;
 		DAT_00884E6C = NULL;
 	}
-	while (DAT_00884DC0.Count() > 0) {
-		delete DAT_00884DC0[0];
-		DAT_00884DC0.Delete_Index(0);
+	while (ExpandSpeechMix.Count() > 0) {
+		delete ExpandSpeechMix[0];
+		ExpandSpeechMix.Delete_Index(0);
 	}
 	if (DAT_00884E64 != NULL) {
 		delete DAT_00884E64;
@@ -1325,7 +1325,7 @@ void __cdecl Prog_End(void)
 
 	FUN_0065FD50();
 	FUN_006D0270(&Map);
-	FUN_00626FF0();
+	SchemeLibrary_Destroy();
 	Mono_Window_Shutdown();
 	FUN_005F77F0();
 	FUN_0060D440();
@@ -1333,18 +1333,18 @@ void __cdecl Prog_End(void)
 	FUN_0072AC40();
 	FUN_00730970();
 	FUN_00552AA0();
-	FUN_005BE940();
-	FUN_005DB6F0();
-	FUN_007513F0();
+	Free_Mouse_Shapes();
+	Net2Shutdown_Network();
+	Free_Vocs();
 	Speech_Free_All();
-	FUN_0047ADC0();
+	CDFileClass::Clear_Search_Drives();
 
 	if (Keyboard != NULL) {
 		delete Keyboard;
 		Keyboard = NULL;
 	}
 
-	FUN_005DA720();
+	Shutdown_Network();
 
 	if (DAT_00A83DB8 != NULL) {
 		delete DAT_00A83DB8;

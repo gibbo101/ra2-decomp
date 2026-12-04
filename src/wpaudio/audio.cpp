@@ -3,6 +3,7 @@
 // Copyright 2025 Electronic Arts Inc.; 2026 OpenTS contributors
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #include "always.h"
+#include "audplay.h"
 #include "geometry.h"
 #include "mixfile.h"
 #include "ccfile.h"
@@ -51,21 +52,13 @@ void __fastcall FUN_00401580(AudioIDXData * idx);
 AudioIDXData * __fastcall FUN_004011C0(char const * name, int flags);
 void FUN_00402940(void);
 void __fastcall FUN_00402AF0(void * driver);
-AudioDevice * __fastcall FUN_00402C70(int index, AudioFormat * format);
-int __fastcall FUN_00403530(AudioDevice * device, int mode);
-void __fastcall FUN_00403730(AudioDevice * device, int mode);
-void __fastcall FUN_00403770(AudioDevice * device, int mode);
-void __fastcall FUN_004037C0(AudioDevice * device, int mode);
-void __fastcall FUN_004033C0(AudioDevice * device);
 int __fastcall FUN_00403ED0(AudioDevice * device, AudioIDXData * idx);
 void AudioEventCloseDown(void);
 void AudioServiceAllEvents(void);
-void FUN_00404E70(void);
-void FUN_00404FD0(void);
-void FUN_00405040(void);
-void FUN_004081A0(void);
+void AudioKillAllEvents(void);
+void AudioPauseAllEvents(void);
+void AudioResumeAllEvents(void);
 void FUN_00407550(void);
-void FUN_00407780(void);
 void Sound_Service(void);
 void Sound_Pause_All(void);
 void Sound_Resume_All(void);
@@ -76,11 +69,11 @@ void Aux_Stream_Init(void);
 void Aux_Stream_Shutdown(void);
 void Aux_Stream_Pause(void);
 void Taunt_Resume(void);
-void Theme_Suspend(void);
+int Theme_Suspend(void);
 void Theme_Resume(void);
 void Process_Mouse_Unthreaded(void);
-void FUN_0040A940(void);
-void FUN_0040A950(void);
+void AudioLoseFocus(void);
+void AudioRegainFocus(void);
 
 AudioIDXData * AudioIDX;
 AudioDevice * AudioMainDevice;
@@ -141,8 +134,8 @@ int __fastcall FUN_00406B10(int enable)
 		format.Flags = mAUDIO_FORMAT_PCM;
 		AudioFormatUpdate(&format);
 
-		AudioMainDevice = FUN_00402C70(-1, &format);
-		if (!AudioMainDevice || FUN_00403530(AudioMainDevice, 0x10) != 0x10) {
+		AudioMainDevice = AudioOpenDevice(-1, &format);
+		if (!AudioMainDevice || AudioDeviceCreateChannels(AudioMainDevice, 0x10) != 0x10) {
 			enable = 0;
 		} else {
 			Audio_Global_Levels = &AudioMainDevice->Attribs;
@@ -172,14 +165,14 @@ int __fastcall FUN_00406B10(int enable)
 void Audio_Shutdown(void)
 {
 	if (AudioMainDevice) {
-		FUN_00403730(AudioMainDevice, 1);
+		AudioDeviceStopAllChannels(AudioMainDevice, 1);
 	}
-	FUN_00404E70();
-	FUN_004081A0();
+	AudioKillAllEvents();
+	AudioStreamerStopAllStreams();
 	Speech_Shutdown();
 	Aux_Stream_Shutdown();
 	AudioEventCloseDown();
-	FUN_00407780();
+	AudioStreamerDeinit();
 	if (AudioIDX) {
 		FUN_00401580(AudioIDX);
 		AudioIDX = NULL;
@@ -193,7 +186,7 @@ void Audio_Shutdown(void)
 		ScoresMix = NULL;
 	}
 	if (AudioMainDevice) {
-		FUN_004033C0(AudioMainDevice);
+		AudioDeviceDestroy(AudioMainDevice);
 		AudioMainDevice = NULL;
 	}
 	AudioCloseDown();
@@ -213,8 +206,8 @@ int Audio_Open_Device(void)
 	format.Flags = mAUDIO_FORMAT_PCM;
 	AudioFormatUpdate(&format);
 
-	AudioMainDevice = FUN_00402C70(-1, &format);
-	if (AudioMainDevice && FUN_00403530(AudioMainDevice, 0x10) == 0x10) {
+	AudioMainDevice = AudioOpenDevice(-1, &format);
+	if (AudioMainDevice && AudioDeviceCreateChannels(AudioMainDevice, 0x10) == 0x10) {
 		return 1;
 	}
 	return 0;
@@ -224,7 +217,7 @@ int Audio_Open_Device(void)
 void Audio_Close_Device(void)
 {
 	if (AudioMainDevice) {
-		FUN_004033C0(AudioMainDevice);
+		AudioDeviceDestroy(AudioMainDevice);
 		AudioMainDevice = NULL;
 	}
 }
@@ -233,18 +226,18 @@ void Audio_Close_Device(void)
 void Audio_Stop_Events(void)
 {
 	if (AudioMainDevice) {
-		FUN_00403730(AudioMainDevice, 1);
+		AudioDeviceStopAllChannels(AudioMainDevice, 1);
 	}
-	FUN_00404E70();
+	AudioKillAllEvents();
 }
 
 // FUNCTION: GAMEMD 0x00406EA0
 void Audio_Pause_Channels(void)
 {
 	if (AudioMainDevice) {
-		FUN_00403770(AudioMainDevice, 1);
+		AudioDevicePauseAllChannels(AudioMainDevice, 1);
 	}
-	FUN_00404FD0();
+	AudioPauseAllEvents();
 	Sound_Pause_All();
 }
 
@@ -252,9 +245,9 @@ void Audio_Pause_Channels(void)
 void Audio_Resume_Channels(void)
 {
 	Sound_Resume_All();
-	FUN_00405040();
+	AudioResumeAllEvents();
 	if (AudioMainDevice) {
-		FUN_004037C0(AudioMainDevice, 1);
+		AudioDeviceResumeAllChannels(AudioMainDevice, 1);
 	}
 }
 
@@ -262,10 +255,10 @@ void Audio_Resume_Channels(void)
 void Audio_Stop_All(void)
 {
 	if (AudioMainDevice) {
-		FUN_00403730(AudioMainDevice, 1);
+		AudioDeviceStopAllChannels(AudioMainDevice, 1);
 	}
-	FUN_00404E70();
-	FUN_004081A0();
+	AudioKillAllEvents();
+	AudioStreamerStopAllStreams();
 }
 
 // FUNCTION: GAMEMD 0x00406F00
@@ -273,9 +266,9 @@ void FUN_00406F00(void)
 {
 	if (!ChronoScreenEffect::Active()) {
 		if (AudioMainDevice) {
-			FUN_00403770(AudioMainDevice, 1);
+			AudioDevicePauseAllChannels(AudioMainDevice, 1);
 		}
-		FUN_00404FD0();
+		AudioPauseAllEvents();
 		Sound_Pause_All();
 	}
 	Theme_Suspend();
@@ -288,9 +281,9 @@ void Audio_Resume_All(void)
 	Taunt_Resume();
 	Theme_Resume();
 	Sound_Resume_All();
-	FUN_00405040();
+	AudioResumeAllEvents();
 	if (AudioMainDevice) {
-		FUN_004037C0(AudioMainDevice, 1);
+		AudioDeviceResumeAllChannels(AudioMainDevice, 1);
 	}
 }
 
@@ -328,7 +321,7 @@ AudioDevice * AudioGetDevice(void)
 void Audio_Focus_Lose(void)
 {
 	if (!AudioFocusLocks) {
-		FUN_0040A940();
+		AudioLoseFocus();
 	}
 	AudioFocusLocks++;
 }
@@ -339,7 +332,7 @@ void Audio_Focus_Regain(void)
 	if (AudioFocusLocks) {
 		AudioFocusLocks--;
 		if (!AudioFocusLocks) {
-			FUN_0040A950();
+			AudioRegainFocus();
 		}
 	}
 }

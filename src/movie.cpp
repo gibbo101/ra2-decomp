@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "audplay.h"
+#include "audattr.h"
 #include "movie.h"
 #include "_keyboar.h"
 #include "_map.h"
@@ -56,21 +58,15 @@
 extern bool DAT_00ABF35C;
 extern int DAT_008809D8;
 extern int DAT_008809DC;
-extern void * AudioGroupAttribs1;
-extern void * AudioGroupAttribs2;
+extern AudioAttribs * AudioGroupAttribs1;
+extern AudioAttribs * AudioGroupAttribs2;
 
 void __cdecl FUN_004068E0(char const *, ...);
-void Theme_Suspend(void);
-void FUN_00408200(void);
-void FUN_00408270(void);
-void __fastcall FUN_00407170(void *, int);
+int Theme_Suspend(void);
 void Audio_Pause_Channels(void);
-void __fastcall FUN_0040A7C0(int, int, int);
-void FUN_0040A850(void);
+void __fastcall AudioSetPrimaryFormat(int, int, int);
+void AudioSetDeviceFormat(void);
 void Audio_Resume_Channels(void);
-void FUN_00408230(void);
-void FUN_004082F0(void);
-void FUN_004083D0(void);
 void Theme_Resume(void);
 
 void Movie_Audio_Resume(void);
@@ -125,9 +121,9 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 		}
 		Movie_Audio_Suspend();
 		Audio_Pause_Channels();
-		FUN_0040A7C0(0xAC44, 0x10, 2);
+		AudioSetPrimaryFormat(0xAC44, 0x10, 2);
 		bink.FUN_00432C70();
-		FUN_0040A850();
+		AudioSetDeviceFormat();
 		Audio_Resume_Channels();
 		Movie_Audio_Resume();
 		if (clrscrn_after == true) {
@@ -166,9 +162,9 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 		}
 		Movie_Audio_Suspend();
 		Audio_Pause_Channels();
-		FUN_0040A7C0(0xAC44, 0x10, 2);
+		AudioSetPrimaryFormat(0xAC44, 0x10, 2);
 		Movie_Play(vqa, true, theme, false);
-		FUN_0040A850();
+		AudioSetDeviceFormat();
 		Audio_Resume_Channels();
 		Movie_Audio_Resume();
 		Movie_Destroy(vqa);
@@ -279,11 +275,11 @@ bool Has_Ingame_Movies(void)
 void Movie_Audio_Resume(void)
 {
 	if (DAT_00ABF35C) {
-		FUN_00408230();
-		FUN_004082F0();
-		FUN_004083D0();
-		FUN_00407170(AudioGroupAttribs1, 0x4000);
-		FUN_00407170(AudioGroupAttribs2, 0x4000);
+		AudioStreamerUnlockAllStreams();
+		AudioStreamerResumeAllStreams();
+		AudioStreamerFadeInAllStreams();
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x4000);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x4000);
 		Theme_Resume();
 		DAT_00ABF35C = false;
 	}
@@ -294,10 +290,10 @@ void Movie_Audio_Suspend(void)
 {
 	if (!DAT_00ABF35C) {
 		Theme_Suspend();
-		FUN_00408200();
-		FUN_00408270();
-		FUN_00407170(AudioGroupAttribs1, 0x2000);
-		FUN_00407170(AudioGroupAttribs2, 0x2000);
+		AudioStreamerLockAllStreams();
+		AudioStreamerPauseAllStreams();
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x2000);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x2000);
 		DAT_00ABF35C = true;
 	}
 }

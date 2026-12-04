@@ -80,7 +80,7 @@ int FUN_0079FC40(void);
 int FUN_0079F140(bool first_time);
 int WDT_Setup_Game(bool first_time);
 void Open_Buddy_Dialog(void);
-int FUN_00787770(HWND window, bool first_time);
+int Join_WOL_Lobby(HWND window, bool first_time);
 
 // FUNCTION: GAMEMD 0x0077B2A0
 int __fastcall FUN_0077B2A0(bool first_time)
@@ -173,7 +173,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			}
 			break;
 		case 4:
-			result = FUN_00787770(0, first_time);
+			result = Join_WOL_Lobby(0, first_time);
 			first_time = false;
 			if (result == 0) {
 				if (Session.WOLWelcomeChoice == 4) {

@@ -52,7 +52,6 @@
 // _$E49
 
 extern "C" const CLSID CLSID_SpawnManagerClass;
-namespace Unsorted { extern int CurrentFrame; }
 
 // SYNTHETIC: GAMEMD 0x006B6C10 SYMBOL
 // _$E120

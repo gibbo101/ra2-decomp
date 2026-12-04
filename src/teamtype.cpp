@@ -131,7 +131,7 @@ TeamTypeClass::TeamTypeClass(char const * name) :
 	TeamTypes.Add(this);
 
 	HeapID = TeamTypes.ID(this);
-	PointerExpiredNotification::NotifyInvalidType.Add(this);
+	AbstractTypePtrTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006F08F0
@@ -139,7 +139,7 @@ TeamTypeClass::~TeamTypeClass(void)
 {
 	Detach_This_From_All(this, true);
 	TeamTypes.Delete(this);
-	PointerExpiredNotification::NotifyInvalidType.Delete(this);
+	AbstractTypePtrTracker.Delete(this);
 }
 
 void __cdecl FUN_004068E0(char const * format, ...);
@@ -341,7 +341,7 @@ bool TeamTypeClass::Read_INI(CCINIClass & ini)
 			idxHouse = house;
 			House = NULL;
 		} else if (house != HOUSE_NONE) {
-			House = House_From_HousesType(house);
+			House = HouseClass::FindByCountryIndex(house);
 			idxHouse = -1;
 		}
 

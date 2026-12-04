@@ -57,7 +57,6 @@
 // _$E41
 
 extern char DAT_00889F64[];
-namespace Unsorted { extern bool ArmageddonMode; }
 
 #include "filesystem.h"
 
@@ -208,7 +207,7 @@ void AnimTypeClass::Init_Theater(TheaterType theater)
 {
 	char fullname[_MAX_FNAME+_MAX_EXT];
 
-	if (Unsorted::ArmageddonMode || theater != LastTheater) {
+	if (Debug_Map || theater != LastTheater) {
 		if (IsTheater && !DemandLoad) {
 			if (ImageData != NULL && ImageAllocated) {
 				delete (ShapeSet *)ImageData;

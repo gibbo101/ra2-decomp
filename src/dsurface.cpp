@@ -5,6 +5,7 @@
 
 #define DIRECTDRAW_VERSION 0x0300
 #include "always.h"
+#include "_surface.h"
 #include <d3d.h>
 #include "geometry.h"
 #include "dsurface.h"
@@ -14,6 +15,8 @@
 #include "misc.h"
 #include "swap.h"
 #include <math.h>
+
+LPDIRECTDRAWCLIPPER DSurface::Clipper;
 
 // SYNTHETIC: GAMEMD 0x004BA390 SYMBOL
 // _$E41
@@ -31,7 +34,6 @@ extern const GUID DAT_007F7D50;
 extern const GUID DAT_007F8070;
 extern const GUID DAT_007F80B0;
 extern const double DAT_007E3D90;
-extern double __cdecl FUN_004CAC40(double);
 
 #include "texture3d.h"
 
@@ -42,6 +44,13 @@ extern Texture3DCache * DAT_008A0E10;
 unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
 void __cdecl DebugString(const char * string, ...);
+
+int DSurface::RedRight = 0;
+int DSurface::RedLeft = 0;
+int DSurface::BlueRight = 0;
+int DSurface::BlueLeft = 0;
+int DSurface::GreenRight = 0;
+int DSurface::GreenLeft = 0;
 
 unsigned short DSurface::HalfbrightMask = 0;
 unsigned short DSurface::QuarterbrightMask = 0;
@@ -2968,7 +2977,7 @@ int FUN_004C14D0(void)
 // FUNCTION: GAMEMD 0x004C1600
 int FUN_004C1600(void)
 {
-	HRESULT result = DirectDrawWrap::lpDD->QueryInterface(DAT_007F7D50, (void **)&DAT_008A0E00);
+	HRESULT result = DirectDrawObject->QueryInterface(DAT_007F7D50, (void **)&DAT_008A0E00);
 	if (result == DD_OK) {
 		result = DAT_008A0E00->QueryInterface(DAT_007F8070, (void **)&DAT_008A0DF4);
 		if (result == DD_OK) {
@@ -2986,7 +2995,7 @@ struct SurfaceDesc : DDSURFACEDESC {
 // FUNCTION: GAMEMD 0x004C16A0
 int FUN_004C16A0(void)
 {
-	LPDIRECTDRAWSURFACE surface = DSurface::Composite->Get_DD_Surface();
+	LPDIRECTDRAWSURFACE surface = CompositeSurface->Get_DD_Surface();
 	HRESULT result;
 	D3DVIEWPORT2 viewport;
 	unsigned short * pixels;
@@ -3036,7 +3045,7 @@ int FUN_004C16A0(void)
 				y = j - 128;
 				for (i = 0; i < 256; i++) {
 					x = i - 128;
-					value = 400 - (int)(FUN_004CAC40((double)(x * x + y * y)) * DAT_007E3D90);
+					value = 400 - (int)(fastmath::sqrt((double)(x * x + y * y)) * DAT_007E3D90);
 					if (value < 0) {
 						value = 0;
 					} else if (value > 255) {

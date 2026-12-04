@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "geometry.h"
 #include "rect.h"
 #include "unit.h"
@@ -78,7 +79,7 @@
 #include "capmgr.h"
 #include "loco.h"
 #include "cast.h"
-namespace Unsorted { extern int CurrentFrame; extern bool MoveFeedback; }
+namespace Unsorted { }
 #include "bench.hh"
 #include "color.hh"
 #include "tube.hh"
@@ -86,9 +87,9 @@ namespace Unsorted { extern int CurrentFrame; extern bool MoveFeedback; }
 
 template class IndexClass<int, StaticBufferClass::Entry *>;
 
-extern int DAT_00B1CFA8, DAT_00B1CFAC, DAT_00B1CFB0, DAT_00B1CFB4;
-extern int __fastcall FUN_0050C170(char const * name);
 extern const double DAT_007E3570;
+
+extern bool AllowVoice;
 
 // SYNTHETIC: GAMEMD 0x00735180 SYMBOL
 // _$E2
@@ -119,14 +120,9 @@ extern const double DAT_007E3570;
 // SYNTHETIC: GAMEMD 0x00735370 SYMBOL
 // _$E41
 
-// FUNCTION: GAMEMD 0x00735390
-void FUN_00735390(void)
-{
-	UnitCompositeDirtyRect.X = DAT_00B1CFA8;
-	UnitCompositeDirtyRect.Y = DAT_00B1CFAC;
-	UnitCompositeDirtyRect.Width = DAT_00B1CFB0;
-	UnitCompositeDirtyRect.Height = DAT_00B1CFB4;
-}
+// SYNTHETIC: GAMEMD 0x00735390 SYMBOL
+// _$E289
+Rect UnitCompositeDirtyRect(RECT_NONE);
 
 // FUNCTION: GAMEMD 0x007353C0
 UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
@@ -328,14 +324,14 @@ void UnitClass::AI(void)
 	if (IsDeactivated()) {
 		Coord coord = PositionCoord;
 		int id = Fetch_ID();
-		if ((coord.As_Int() + Unsorted::CurrentFrame + id) % 30 == 0) {
+		if ((coord.As_Int() + ::Frame + id) % 30 == 0) {
 			Coord spark(coord.X + Random_Pick(-100, 100), coord.Y + Random_Pick(-100, 100), coord.Z);
 			new ParticleSystemClass(Rule->DefaultSparkSystem, spark, NULL, NULL, COORD_NONE, NULL);
 		}
 	}
 
 	if (DrainTarget != NULL) {
-		if (Unsorted::CurrentFrame % 16 == 2) {
+		if (::Frame % 16 == 2) {
 			if (Get_Cell_Ptr()->Cell_Building() != DrainTarget) {
 				FUN_0070FE50();
 			}
@@ -350,7 +346,7 @@ void UnitClass::AI(void)
 	}
 
 	if (IsBeingWarpedOut() || IsWarpingIn()) {
-		if (Unsorted::CurrentFrame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
+		if (::Frame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
 			new AnimClass(Rule->ChronoSparkle1, PositionCoord + Coord(0x78, 0x78, 0), 0, 1, ShapeFlags_Type(0x600), 0, false);
 		}
 	}
@@ -414,7 +410,7 @@ void UnitClass::AI(void)
 			Delete_Me();
 			return;
 		}
-		if ((Unsorted::CurrentFrame & 3) == 0) {
+		if ((::Frame & 3) == 0) {
 			int rx = Random_Pick(-170, 170);
 			int ry = Random_Pick(-170, 170);
 			coord = PositionCoord + Coord(ry, rx, -Get_Height_AGL());
@@ -457,7 +453,7 @@ void UnitClass::AI(void)
 		Do_Shimmer();
 	}
 
-	if ((Unsorted::CurrentFrame & 0xf) == 0) {
+	if ((::Frame & 0xf) == 0) {
 		if ((CurrentMission == MISSION_GUARD_AREA || CurrentMission == MISSION_GUARD) && !House->Is_Human_Player() && MissionQueue == MISSION_NONE) {
 			if (Strength < Class->MaxStrength && (ArchiveTarget == NULL || CurrentMission == MISSION_GUARD_AREA) && !Class->Harvester && !Class->Weeder) {
 				BuildingClass * repair = Find_Unit_Repair_Facility(House, this);
@@ -473,7 +469,7 @@ void UnitClass::AI(void)
 		}
 	}
 
-	if (Class->Harvester && !House->Is_Human_Player() && Unsorted::CurrentFrame - CurrentMissionStartTime > 300 && !Locomotion->Is_Moving()) {
+	if (Class->Harvester && !House->Is_Human_Player() && ::Frame - CurrentMissionStartTime > 300 && !Locomotion->Is_Moving()) {
 		BuildingClass * building = Map[Get_Coord()].Cell_Building();
 		if (building != NULL && building->Class->IsRefinery) {
 			if (Get_Cell() == building->Get_Cell() + Cell(3, 1)) {
@@ -580,7 +576,7 @@ bool UnitClass::Deploy_To_Fire(void) const
 	}
 
 	if (Class->DeploysInto != NULL && Class->DeploysInto->IsTickTank) {
-		if (!House->FUN_0050B730() && TarCom != NULL) {
+		if (!House->Is_Human_Player() && TarCom != NULL) {
 			switch (TarCom->What_Am_I()) {
 				case RTTI_INFANTRY:
 					return(false);
@@ -1016,7 +1012,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 						object->Assign_Target(NULL);
 					}
 					object->Scatter(COORD_NONE, true);
-					if (!object->House->FUN_0050B730()) {
+					if (!object->House->Is_Human_Player()) {
 						if (Team != NULL) {
 							Team->AddMember(object, false);
 						} else {
@@ -1066,7 +1062,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 			if (i->Unlimbo(PositionCoord, DIR_N)) {
 				i->Strength = Scen->RandomNumber(5, i->Class->MaxStrength / 2);
 				i->Scatter(COORD_NONE, true);
-				if (!House->FUN_0050B730()) {
+				if (!House->Is_Human_Player()) {
 					i->QueueMission(MISSION_HUNT, false);
 				} else {
 					i->QueueMission(MISSION_GUARD, false);
@@ -1099,7 +1095,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 			}
 		}
 
-		if (Team == NULL && source != NULL && !IsTethered && !House->Is_Ally(source) && !House->FUN_0050B730()) {
+		if (Team == NULL && source != NULL && !IsTethered && !House->Is_Ally(source) && !House->Is_Human_Player()) {
 			if (Should_Crush_It(source)) {
 				Assign_Destination(source);
 				QueueMission(MISSION_MOVE, false);
@@ -1236,7 +1232,7 @@ bool UnitClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 			return(res);
 		}
 		order = MISSION_HARVEST;
-		if (!initial && House->FUN_0050B730()) {
+		if (!initial && House->Is_Human_Player()) {
 			if (Map[Get_Coord()].Land_Type() != (Class->Harvester ? LAND_TIBERIUM : LAND_WEEDS)) {
 				order = MISSION_GUARD;
 			}
@@ -1370,7 +1366,7 @@ bool UnitClass::Goto_Clear_Spot(void)
 }
 
 // SYNTHETIC: GAMEMD 0x007393B0 SYMBOL
-// _$E289
+// _$E292
 
 // FUNCTION: GAMEMD 0x007393C0
 bool UnitClass::Try_To_Deploy(void)
@@ -1483,10 +1479,10 @@ bool UnitClass::Try_To_Deploy(void)
 						QueuedVoiceIndex = -1;
 						PlayingVoiceIndex = -1;
 
-						bool feedback = Unsorted::MoveFeedback;
-						Unsorted::MoveFeedback = false;
+						bool feedback = AllowVoice;
+						AllowVoice = false;
 						if (selected) building->Select();
-						Unsorted::MoveFeedback = feedback;
+						AllowVoice = feedback;
 
 						Stun();
 
@@ -1797,7 +1793,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 								QueueMission(MISSION_HARVEST, true);
 							} else if (SlaveManager != NULL) {
 								SlaveManager->FUN_006B0CC0();
-							} else if (!House->FUN_0050B730() && building != NULL && building->Class->IsWeaponsFactory) {
+							} else if (!House->Is_Human_Player() && building != NULL && building->Class->IsWeaponsFactory) {
 								Cell where = House->Where_To_Go(this);
 								if (where != CELL_NONE) {
 									QueueMission(MISSION_MOVE, false);
@@ -2022,10 +2018,10 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	Rect cliprect = xcliprect;
 	int key = 0;
 
-	Surface * old_surface = DSurface::Temp;
-	DSurface::Temp = (DSurface *)EightBitSurface;
+	Surface * old_surface = LogicalSurface;
+	LogicalSurface = EightBitSurface;
 	drawpoint = Point2D(128, 128);
-	cliprect = DSurface::Temp->Get_Rect();
+	cliprect = LogicalSurface->Get_Rect();
 	TerrainPalette = true;
 
 	if (UseVoxelCache) {
@@ -2181,8 +2177,8 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	Unit_Blit_Voxel(old_surface, xdrawpoint, rect, brightness, tint);
 
 	Rect dirty = UnitCompositeDirtyRect;
-	Surface * composite = DSurface::Temp;
-	DSurface::Temp = (DSurface *)old_surface;
+	Surface * composite = LogicalSurface;
+	LogicalSurface = old_surface;
 	TerrainPalette = false;
 
 	if (!IsSinking) {
@@ -2423,7 +2419,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			if (TemporalTargetingMe == NULL) {
 				if (!IsBeingWarpedOut()) {
 					if (!IsWarpingIn()) {
-						Draw_Shape(*DSurface::Temp, *AnimDrawer, harvesting_shape, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(0x2a00), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
+						Draw_Shape(*LogicalSurface, *AnimDrawer, harvesting_shape, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(0x2a00), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
 					}
 				}
 			}
@@ -2457,7 +2453,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		((UnitClass *)this)->Class = oldclass;
 
 		if (Flagged != HOUSE_NONE) {
-			Draw_Shape(*DSurface::Temp, *ColorSchemes[Houses[Flagged]->Scheme]->Converter, (ShapeSet const *)FileSystem::LoadFile("FLAGFLY.SHP", false), Frame % 14, raw_point, cliprect, ShapeFlags_Type(0xa00), NULL, 0, ZGRAD_GROUND, brightness);
+			Draw_Shape(*LogicalSurface, *ColorSchemes[Houses[Flagged]->Scheme]->Converter, (ShapeSet const *)FileSystem::LoadFile("FLAGFLY.SHP", false), Frame % 14, raw_point, cliprect, ShapeFlags_Type(0xa00), NULL, 0, ZGRAD_GROUND, brightness);
 		}
 
 		BASECLASS::Draw_It(raw_point, cliprect);
@@ -2628,7 +2624,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 					Try_To_Deploy();
 					if (IsActive) {
 						if (IsDeploying) Status = 2;
-						else if (!House->FUN_0050B730() && Session.Type != GAME_NORMAL) QueueMission(MISSION_HUNT, false);
+						else if (!House->Is_Human_Player() && Session.Type != GAME_NORMAL) QueueMission(MISSION_HUNT, false);
 						else QueueMission(MISSION_GUARD, false);
 					}
 				} else if (MissionQueue != MISSION_NONE && MissionQueue != MISSION_UNLOAD) {
@@ -2762,7 +2758,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 	// A unit that harvests nothing just sits still.
 	if (!Class->Harvester && !Class->Weeder) return(TICKS_PER_SECOND * 30);
 
-	if (Class->Dock.Count() == 0 && !House->FUN_0050B730()) {
+	if (Class->Dock.Count() == 0 && !House->Is_Human_Player()) {
 		QueueMission(MISSION_GUARD, false);
 		return(1);
 	}
@@ -2942,7 +2938,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 // FUNCTION: GAMEMD 0x0073EFC0
 int UnitClass::Do_MISSION_HUNT(void)
 {
-	if (Class->DeploysInto != NULL && (Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->FUN_0050B730())) {
+	if (Class->DeploysInto != NULL && (Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->Is_Human_Player())) {
 		switch (Status) {
 			case 0:
 				if (Goto_Clear_Spot()) {
@@ -3027,7 +3023,7 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const *cellptr, FacingType dir, int
 
 	if (cellptr->Overlay != OVERLAY_NONE) {
 		OverlayTypeClass const *optr = OverlayTypes[cellptr->Overlay];
-		if (optr->IsCrate && !House->FUN_0050B730() && Session.Type == GAME_NORMAL)
+		if (optr->IsCrate && !House->Is_Human_Player() && Session.Type == GAME_NORMAL)
 			return (MOVE_NO);
 		if (optr->IsWall) {
 			if ((optr->IsCrushable && (Class->IsCrusher || Has_Ability(ABILITY_CRUSHER))) ||
@@ -3513,7 +3509,7 @@ int UnitClass::Do_MISSION_GUARD(void)
 	}
 
 	if (Class->Harvester || Class->Weeder) {
-		if (!House->FUN_0050B730()) {
+		if (!House->Is_Human_Player()) {
 			for (int i = 0; i < Class->Dock.Count(); i++) {
 				if (House->BQuantity.Value(Class->Dock[i]->HeapID) > 0) {
 					if (Class->Harvester && House->IsTiberiumShort) {
@@ -3539,7 +3535,7 @@ int UnitClass::Do_MISSION_GUARD(void)
 		}
 	}
 
-	if (Class->DeploysInto != NULL && Rule->BuildConst.Is_In_List(Class->DeploysInto) && House->IsBaseBuilding && !House->FUN_0050B730()) {
+	if (Class->DeploysInto != NULL && Rule->BuildConst.Is_In_List(Class->DeploysInto) && House->IsBaseBuilding && !House->Is_Human_Player()) {
 		QueueMission(MISSION_UNLOAD, false);
 		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 	}
@@ -3859,9 +3855,9 @@ double UnitClass::Tiberium_Load(void) const
 // FUNCTION: GAMEMD 0x007414E0
 AbstractClass * UnitClass::Approach_Target(bool force)
 {
-	if (!House->FUN_0050B730() && TarCom != NULL && NavCom == NULL) {
+	if (!House->Is_Human_Player() && TarCom != NULL && NavCom == NULL) {
 		TechnoClass * target = As_Techno(TarCom);
-		if ((Class->IsCrusher || Has_Ability(ABILITY_CRUSHER)) && Distance(TarCom) < Rule->CrushDistance && target != NULL && ((ObjectClass *)target)->IsCrushable(this) && (Class->IsAutoCrush || !House->FUN_0050B730())) {
+		if ((Class->IsCrusher || Has_Ability(ABILITY_CRUSHER)) && Distance(TarCom) < Rule->CrushDistance && target != NULL && ((ObjectClass *)target)->IsCrushable(this) && (Class->IsAutoCrush || !House->Is_Human_Player())) {
 			if (!force) {
 				Assign_Destination(TarCom, true);
 			}
@@ -4305,7 +4301,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 // FUNCTION: GAMEMD 0x00743190
 AbstractClass * UnitClass::Greatest_Threat(ThreatType threat, Coord const & coord, bool onlyenemy) const
 {
-	if (House->FUN_0050B730() && Class->DeployToFire) {
+	if (House->Is_Human_Player() && Class->DeployToFire) {
 		return(NULL);
 	}
 	if (!(threat & (THREAT_INFANTRY|THREAT_VEHICLES|THREAT_BUILDINGS|THREAT_TIBERIUM|THREAT_CIVILIANS|THREAT_POWER|THREAT_FACTORIES|THREAT_BASE_DEFENSE|0x8000|0x10000))) {
@@ -4344,7 +4340,7 @@ void UnitClass::Read_INI(CCINIClass & ini)
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
-		inhouse = FUN_0050C170(strtok(buf, ","));
+		inhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (inhouse != -1) {
 			classid = UnitTypeClass::From_Name(strtok(NULL, ","));
 			HouseClass * inhousep = Houses[inhouse];
@@ -4488,9 +4484,9 @@ bool UnitClass::Should_Crush_It(TechnoClass const * it) const
 
 	if ((Center_Coord() - it->Center_Coord()).Length() > Rule->CrushDistance) return(false);
 
-	if ((House->FUN_0050B730() && !Rule->IsAutoCrush && !Class->IsAutoCrush) || House->Difficulty == DIFF_HARD) return(false);
+	if ((House->Is_Human_Player() && !Rule->IsAutoCrush && !Class->IsAutoCrush) || House->Difficulty == DIFF_HARD) return(false);
 
-	if (!House->FUN_0050B730() && House->IQ < Rule->IQCrush) return(false);
+	if (!House->Is_Human_Player() && House->IQ < Rule->IQCrush) return(false);
 
 	if (it->IsDisguisedAs(House)) return(false);
 
@@ -5080,7 +5076,7 @@ bool UnitClass::AStarAttempt(Cell const * from, Cell const * to)
 }
 
 
-extern BulletClass * __fastcall FUN_0046B050(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
+extern BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
 // FUNCTION: GAMEMD 0x00746100
 bool UnitClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 {
@@ -5114,7 +5110,7 @@ bool UnitClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 			payback = BeingManipulatedBy;
 		}
 
-		BulletClass * bullet = FUN_0046B050(Rule->DeathWeapon->Bullet, this, payback, damage, Rule->CrushWarhead, 0, true);
+		BulletClass * bullet = Create_Bullet(Rule->DeathWeapon->Bullet, this, payback, damage, Rule->CrushWarhead, 0, true);
 		Coord coord = Center_Coord();
 		coord.Z -= Get_Height_AGL();
 		if (bullet != NULL) {
@@ -5130,7 +5126,7 @@ bool UnitClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 		}
 
 		coord = Center_Coord();
-		bullet = FUN_0046B050(Rule->DeathWeapon->Bullet, this, payback, damage, Rule->C4Warhead, 0, true);
+		bullet = Create_Bullet(Rule->DeathWeapon->Bullet, this, payback, damage, Rule->C4Warhead, 0, true);
 		if (bullet != NULL) {
 			bullet->Limbo();
 			bullet->Detonate(coord);
@@ -5237,7 +5233,7 @@ void UnitClass::Disguise_As_Type(ObjectTypeClass * type)
 		Disguise = type;
 		DisguisedAsHouse = NULL;
 		Disguised = true;
-		DisguiseCreationFrame = Unsorted::CurrentFrame;
+		DisguiseCreationFrame = ::Frame;
 		Plot_On_Radar();
 	}
 }

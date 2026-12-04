@@ -302,7 +302,7 @@ class ScenarioClass {
 void Write_Scenario_INI(char const * root, bool mplayer=false);
 bool Read_Scenario_INI(char const * root, bool fresh=true);
 bool Read_Scenario_INI(CCINIClass & ini, bool is_mapgen=false);
-DynamicVectorClass<Cell> Build_Start_Waypoint_List(void);
+DynamicVectorClass<Cell> Build_Start_Waypoint_List(char official);
 int Scan_Place_Object(ObjectClass * obj, Cell const & cell, int dist);
 void Assign_Houses(void);
 
