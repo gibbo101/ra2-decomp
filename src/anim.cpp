@@ -64,7 +64,6 @@
 extern DynamicVectorClass<AnimClass *> MoveFlashes;
 namespace Game { extern bool bDirect3DIsUseable; }
 void __fastcall FUN_004A3C30(void * palette, int rate, void (* callback)(void));
-extern const double DAT_007E3570;
 
 class AudioEvent;
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
@@ -853,7 +852,7 @@ void AnimClass::Middle(void)
 	}
 
 	if (HeightAGL < 30) {
-		if (Type->Scorch && (!Type->Crater || Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E3570 < 0.5)) {
+		if (Type->Scorch && (!Type->Crater || Scen->RandomNumber(0, 0x7FFFFFFE) * (1.0 / 2147483646.0) < 0.5)) {
 			SmudgeTypeClass::Scorch_The_Ground(Center_Coord(), width, height, false);
 		} else if (Type->Crater) {
 			cellptr->Reduce_Tiberium(6);
