@@ -121,9 +121,9 @@ class NormalDistribution
 
 NormalDistribution RMGGaussian(Random_Fraction);
 
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
@@ -2509,7 +2509,7 @@ int Do_Random_Map_Dialog(bool (*callback)())
 		RandomMapGen.SeedData.Callback = callback;
 		SetWindowLongA(dialog, DWL_USER, (LONG)&res);
 		SendMessageA(dialog, 0x4A9, 0, 1);
-		UI::FocusOnWindow(dialog);
+		OwnerDraw::Display_Dialog(dialog);
 		while (res == 0) {
 			if (UI::Updated() == 1) {
 				break;

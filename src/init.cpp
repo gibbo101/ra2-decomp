@@ -199,7 +199,6 @@ namespace Game {
 	bool __cdecl CallBack(void);
 	extern int Seed;
 	extern unsigned char RecordingFlag;
-	extern HWND hWnd;
 	extern HINSTANCE hInstance;
 	extern int ObserverMode;
 }
@@ -216,7 +215,7 @@ DebugPage * __fastcall FUN_005BC450(int page);
 void __fastcall FUN_0060D430(void);
 void __fastcall Load_All_Art(void);
 void __fastcall FUN_00406B10(int value);
-void * __fastcall FileSystem_LoadWholeFileEx(char const * filename, bool & allocated);
+static ShapeSet const * Load_Mouse_Shapes(bool & allocated);
 void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
@@ -226,17 +225,17 @@ extern RGBStruct DAT_00B2FB78[256];
 extern void * DAT_00A8F790;
 extern void * DAT_00A8F794;
 extern ConvertClass * DAT_00A8F798;
-extern SHPStruct * DAT_00B0BCF0;
+extern ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
 static bool Bootstrap(void);
 static void Init_Mouse(void)
 {
-	DAT_00B0BCF0 = (SHPStruct *)FileSystem_LoadWholeFileEx("MOUSE.SHA", DAT_00B0BCF4);
+	DAT_00B0BCF0 = Load_Mouse_Shapes(DAT_00B0BCF4);
 	if (DAT_00B0BCF0 != NULL) {
 		MouseCursor->Hide_Mouse();
 		Point2D point = Point2D(0, 0);
-		MouseCursor->Set_Cursor(point, (ShapeSet const *)DAT_00B0BCF0, 0);
+		MouseCursor->Set_Cursor(point, DAT_00B0BCF0, 0);
 	}
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Call_Back();
@@ -519,7 +518,7 @@ bool Init_Rules(void)
 	if (Rules.Count() == 1) {
 		RuleINI = Rules[0];
 	} else {
-		int rules_choice = DialogBoxParam(Game::hInstance, MAKEINTRESOURCE(147), Game::hWnd, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
+		int rules_choice = DialogBoxParam(Game::hInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
 		if (rules_choice == -1) {
 			rules_choice = 0;
 		}
@@ -906,7 +905,7 @@ static CampaignType Choose_Campaign(void)
 	HWND dialog = UI::BeginDialog(0x94, Campaign_Choice_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&pick);
-		Center_Window_Within_Window(dialog, Game::hWnd);
+		Center_Window_Within_Window(dialog, MainWindow);
 		OwnerDraw::Display_Dialog(dialog);
 		while (!pick.Done && UI::Updated() != true) {
 			if (DAT_00825C20 != -1 && DAT_00A8F7A0 < AudioGetTime()) {
@@ -2371,7 +2370,13 @@ static bool Init_One_Time_Systems(void)
 #include "bitfont.h"
 #include "draw.h"
 
+
 #include "filesystem.h"
+
+static ShapeSet const * Load_Mouse_Shapes(bool & allocated)
+{
+	return static_cast<ShapeSet const *>(FileSystem::LoadWholeFileEx("MOUSE.SHA", allocated));
+}
 
 // FUNCTION: GAMEMD 0x005312A0
 void FUN_005312A0(void)
@@ -2399,7 +2404,7 @@ void FUN_005312A0(void)
 	}
 
 	RECT client;
-	GetClientRect(Game::hWnd, &client);
+	GetClientRect(MainWindow, &client);
 	Rect bounds(0, 0, client.right - client.left, client.bottom - client.top);
 	if (shp != NULL) {
 		Point2D pt((bounds.Width - shp->Get_Width()) / 2, (bounds.Height - shp->Get_Height()) / 2);
@@ -4470,7 +4475,6 @@ extern bool DAT_00B0E84C;
 extern int DAT_00B0E850;
 class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
-void __fastcall FUN_00725C70(void);
 void __fastcall FUN_00556DF0(void);
 extern DynamicVectorClass<AbstractClass *> DAT_00A8ED40;
 extern DynamicVectorClass<AbstractClass *> DAT_00B0E720;
@@ -4512,134 +4516,134 @@ void Delete_All_Objects(void)
 		}
 		delete DAT_00B0E840[0].Data;
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8ED40.Count()) {
 		DAT_00A8ED40[0]->Release();
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Objects.Count()) {
 		delete Objects[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B0E720.Count()) {
 		delete DAT_00B0E720[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8EAE8.Count()) {
 		delete DAT_00A8EAE8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Tubes.Count()) {
 		delete Tubes[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B4190.Count()) {
 		delete DAT_008B4190[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8EC50.Count()) {
 		delete DAT_00A8EC50[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A80208.Count()) {
 		delete DAT_00A80208[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8EC38.Count()) {
 		delete DAT_00A8EC38[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A83E30.Count()) {
 		delete DAT_00A83E30[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B4120.Count()) {
 		delete DAT_008B4120[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B40E8.Count()) {
 		delete DAT_008B40E8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Houses.Count()) {
 		delete Houses[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8E9A8.Count()) {
 		delete DAT_00A8E9A8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Scripts.Count()) {
 		delete Scripts[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B04BD0.Count()) {
 		delete DAT_00B04BD0[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (LightSources.Count()) {
 		delete LightSources[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008A3870.Count()) {
 		delete DAT_008A3870[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_0089E0F0.Count()) {
 		delete DAT_0089E0F0[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008A0208.Count()) {
 		delete DAT_008A0208[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00AC4910.Count()) {
 		delete DAT_00AC4910[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B0EC60.Count()) {
 		delete DAT_00B0EC60[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00889FB8.Count()) {
 		delete DAT_00889FB8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B0B880.Count()) {
 		delete DAT_00B0B880[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_0089C668.Count()) {
 		delete DAT_0089C668[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (SpotLights.Count()) {
 		delete SpotLights[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B3D10.Count()) {
 		delete DAT_008B3D10[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_0088A0F0.Count()) {
 		delete DAT_0088A0F0[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8E988.Count()) {
 		delete DAT_00A8E988[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	FUN_004C29E0();
 	FUN_00556DF0();
 	FUN_00550000();
 	while (DAT_00A8E968.Count()) {
 		delete DAT_00A8E968[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	delete TacticalMap;
 	TacticalMap = NULL;
 	FUN_00565B00(&Map);
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	FUN_00430980(&BeaconManager);
 	ScenarioInit--;
 }

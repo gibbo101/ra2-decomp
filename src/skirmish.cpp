@@ -208,7 +208,6 @@ void __fastcall FUN_004E5310(HWND dialog);
 void __fastcall FUN_004E5D60(HWND dialog);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
-void __fastcall FUN_005E74E0(HWND dialog);
 bool FUN_00608070(HWND dialog);
 
 inline int Skirmish_Spot_Limit(int count)
@@ -425,18 +424,18 @@ allied:
 				Session.Options.MPModeIndex = old_mode;
 				Session.Options.ScenarioIndex = old_scen;
 				Set_Scenario_Info_From_Index(old_scen);
-				FUN_005E74E0(window);
+				Update_Network_Dialog_Preview(window);
 				ShowWindow(window, SW_SHOW);
 				if (Session.Scenarios[Session.Options.ScenarioIndex]->Is_Random_Map()) {
 					delete MultiplayerMapPreview;
 					MultiplayerMapPreview = new MapPreviewClass;
 					MultiplayerMapPreview->Read_PCX_Preview("RandMap.img");
 					if (MultiplayerMapPreview->Get_Preview_Surface() == NULL) {
-						FUN_005E74E0(window);
+						Update_Network_Dialog_Preview(window);
 					}
 					InvalidateRect(window, NULL, FALSE);
 				} else {
-					FUN_005E74E0(window);
+					Update_Network_Dialog_Preview(window);
 				}
 				InvalidateRect(window, NULL, FALSE);
 			} else {
@@ -456,11 +455,11 @@ allied:
 							MultiplayerMapPreview->Read_PCX_Preview("RandMap.img");
 						}
 						if (MultiplayerMapPreview->Get_Preview_Surface() == NULL) {
-							FUN_005E74E0(window);
+							Update_Network_Dialog_Preview(window);
 						}
 						InvalidateRect(window, NULL, FALSE);
 					} else {
-						FUN_005E74E0(window);
+						Update_Network_Dialog_Preview(window);
 					}
 				} else {
 					Session.Options.ScenarioIndex = old_scen;
@@ -623,9 +622,9 @@ void FUN_0072CF40(void);
 void FUN_0072CF90(void);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
@@ -647,7 +646,7 @@ bool Skirmish_Mode_Dialog(void)
 	if (dialog) {
 		SkirmishDialog = dialog;
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
-		UI::FocusOnWindow(dialog);
+		OwnerDraw::Display_Dialog(dialog);
 		while (result != 0x617 && result != 0x5c0) {
 			if (UI::Updated() == 1) {
 				break;
@@ -779,7 +778,6 @@ void __fastcall FUN_004E5E20(HWND dialog, int slot);
 void __fastcall FUN_004E4FC0(int count);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
-void __fastcall FUN_005E74E0(HWND dialog);
 void FUN_0058BB30(void);
 
 // FUNCTION: GAMEMD 0x006AE6E0
@@ -966,6 +964,6 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 			return FALSE;
 		}
 	}
-	FUN_005E74E0(window);
+	Update_Network_Dialog_Preview(window);
 	return FALSE;
 }

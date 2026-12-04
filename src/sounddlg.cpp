@@ -24,7 +24,6 @@ extern int FUN_00407000(void);
 
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
@@ -45,7 +44,7 @@ void SoundControlsClass::Dialog(void)
 
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
-		UI::FocusOnWindow(dialog);
+		OwnerDraw::Display_Dialog(dialog);
 		while (rc == -1) {
 			if (UI::Updated() == true) {
 				rc = 2;

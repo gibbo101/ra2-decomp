@@ -19,7 +19,7 @@ extern char DAT_0089ED18[];
 extern char DAT_0089F118[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);
-void __fastcall FUN_005E3720(char const * text);
+void __fastcall SendPublicGameopts(char const * text);
 extern char DAT_0089F5D8[];
 
 char __fastcall Hex_Digit(int nibble);
@@ -759,7 +759,7 @@ bool CoopCampaignClass::Send_Campaign_Options(void)
 	strcat(line, ",");
 	strcat(line, Quoted_Printable_Encode(Map));
 	FUN_004068E0("@@@@ Sending campaign game option string: %s\n", line);
-	FUN_005E3720(line);
+	SendPublicGameopts(line);
 	FUN_004068E0("@@@@ Sent\n");
 	return true;
 }

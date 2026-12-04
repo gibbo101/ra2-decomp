@@ -993,20 +993,20 @@ extern VirtualObject * DAT_00B1D140;
 extern unsigned char * DAT_0089DDBC;
 extern HINSTANCE DAT_0089F974;
 void Speech_Free_All(void);
-void FUN_00534450(void);
-void FUN_0069E180(void);
-void FUN_0069E210(void);
+void Delete_All_Objects(void);
+void SHPFreeAll(void);
+void SHPUnloadAll(void);
 void FUN_005FF800(void);
 void FUN_0053D550(void);
 void FUN_0065FD50(void);
 void FUN_006D0270(MouseClass *);
-void FUN_00626FF0(void);
+void SchemeLibrary_Destroy(void);
 void FUN_00552AA0(void);
-void FUN_005BE940(void);
-void FUN_005DB6F0(void);
-void FUN_007513F0(void);
+void Free_Mouse_Shapes(void);
+void Net2Shutdown_Network(void);
+void Free_Vocs(void);
 void FUN_0047ADC0(void);
-void FUN_005DA720(void);
+void Shutdown_Network(void);
 void Audio_File_Shutdown(void);
 void FUN_007B86B0(void);
 
@@ -1037,9 +1037,9 @@ void __cdecl Prog_End(void)
 	}
 	ColorSchemes.Clear();
 
-	FUN_00534450();
-	FUN_0069E180();
-	FUN_0069E210();
+	Delete_All_Objects();
+	SHPFreeAll();
+	SHPUnloadAll();
 	MixFileClass::DestroyCache();
 
 	while (Movies.Count()) {
@@ -1324,7 +1324,7 @@ void __cdecl Prog_End(void)
 
 	FUN_0065FD50();
 	FUN_006D0270(&Map);
-	FUN_00626FF0();
+	SchemeLibrary_Destroy();
 	Mono_Window_Shutdown();
 	FUN_005F77F0();
 	FUN_0060D440();
@@ -1332,9 +1332,9 @@ void __cdecl Prog_End(void)
 	FUN_0072AC40();
 	FUN_00730970();
 	FUN_00552AA0();
-	FUN_005BE940();
-	FUN_005DB6F0();
-	FUN_007513F0();
+	Free_Mouse_Shapes();
+	Net2Shutdown_Network();
+	Free_Vocs();
 	Speech_Free_All();
 	FUN_0047ADC0();
 
@@ -1343,7 +1343,7 @@ void __cdecl Prog_End(void)
 		Keyboard = NULL;
 	}
 
-	FUN_005DA720();
+	Shutdown_Network();
 
 	if (DAT_00A83DB8 != NULL) {
 		delete DAT_00A83DB8;

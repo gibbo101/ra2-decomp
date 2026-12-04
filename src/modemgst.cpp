@@ -1068,7 +1068,7 @@ bool ModemGuest::StartGame(bool load_game)
 	return(true);
 }
 
-bool __fastcall FUN_00693B70(char * name, int type, bool flag);
+bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 
 // FUNCTION: GAMEMD 0x005B7360
 void ModemGuest::ReceivePreview(void)
@@ -1091,7 +1091,7 @@ void ModemGuest::ReceivePreview(void)
 
 	DebugString("Calling Get_File_From_Host to receive the file download\n");
 	char preview_name[256];
-	bool got_file = FUN_00693B70(preview_name, GAME_MODEM, false);
+	bool got_file = Get_File_From_Host(preview_name, GAME_MODEM, false);
 	if (!got_file) {
 		DebugString("got_file is false. Download failed\n");
 		return;

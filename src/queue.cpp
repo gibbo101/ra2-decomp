@@ -131,7 +131,6 @@
 
 extern unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
-HWND FUN_00775B10(void);
 extern int WestwoodOnline_Tournament;
 int __fastcall FUN_005422D0(IPXManagerClass *ipx);
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
@@ -1215,6 +1214,11 @@ void ListBox_Trim(HWND listbox)
 
 void __fastcall Cast_Kick_Vote(int kicker, int kickee);
 
+static HWND Reconnect_Message_List(HWND dialog)
+{
+	return GetDlgItem(dialog, 0x651);
+}
+
 // FUNCTION: GAMEMD 0x0064AAE0
 void __fastcall Propose_Kick_Player(HWND window, int id)
 {
@@ -1223,7 +1227,7 @@ void __fastcall Propose_Kick_Player(HWND window, int id)
 	}
 
 	DebugString("Propose_Kick_Player %d - %s. Local id is %d\n", id, Session.Players[id]->Name, Session.Players[0]->Player.ID);
-	HWND listbox = GetDlgItem(window, 0x651);
+	HWND listbox = Reconnect_Message_List(window);
 
 	if (id == 0) {
 		_DrawMessage(-1, StringTable::LoadString("TXT_RECONNECT_KICK_SELF", NULL, "D:\\ra2mdpost\\Queue.CPP", 0xd2f), listbox);
@@ -1283,8 +1287,7 @@ void __fastcall Cast_Kick_Vote(int kicker, int kickee)
 		DebugString("Player %s votes to kick player %s from the game\n", kicker_name, Ipx.Connection_Name(kickee));
 		swprintf(buffer, StringTable::LoadString("TXT_RECONNECT_KICK_RECEIVED", NULL, "D:\\ra2mdpost\\Queue.CPP", 0xd9d), kicker_name, Ipx.Connection_Name(kickee));
 
-		HWND topwindow = FUN_00775B10();
-		HWND listbox = GetDlgItem(topwindow, 0x651);
+		HWND listbox = Reconnect_Message_List(WS_Top_Window());
 		_DrawMessage(-1, buffer, listbox);
 		ListBox_Trim(listbox);
 	}
@@ -1304,7 +1307,7 @@ void Reset_Ping_Counters(void)
 extern unsigned char DAT_00A8F900;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
-void __fastcall FUN_005DA750(int id, int error);
+void __fastcall Destroy_Connection(int id, int error);
 
 extern int g_PingsSent;
 extern int g_PingsReceived;
@@ -1329,7 +1332,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			return(TRUE);
 
 		case WM_PAINT:
-			OwnerDraw::Draw_Dialog_Back(window);
+			OwnerDraw::Paint(window);
 			Draw_Sync_Bars(window);
 			ValidateRect(window, NULL);
 			break;
@@ -1498,7 +1501,7 @@ void __fastcall Kick_Player_Now(ConnManClass *net, int kickee, FrameSyncStruct *
 		memcpy(Session.KickVoteWho[i], Session.KickVoteWho[i+1], sizeof(Session.KickVoteWho[i]));
 	}
 
-	FUN_005DA750(id, error);
+	Destroy_Connection(id, error);
 }
 
 bool Reconnect_Modem(void);
@@ -1722,7 +1725,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 								for (k = index; k < net->Num_Connections() - 1; k++) {
 									their[k] = their[k+1];
 								}
-								FUN_005DA750(house, 0);
+								Destroy_Connection(house, 0);
 							}
 						}
 						if (Session.Play && DoList[j].Type == EventClass::EXIT) {
