@@ -204,13 +204,13 @@ void SidebarClass::Init_Clear(void)
 	Activate(false);
 }
 
-extern int DAT_00B0B4E0;
-extern int DAT_00B0B4E4;
-extern int DAT_00B0B4EC;
-extern int DAT_00B0B4F0;
-extern int DAT_00B0B4F8;
-extern int DAT_00B0B4FC;
-extern int DAT_00B0B500;
+int DAT_00B0B4E0;
+int DAT_00B0B4E4;
+int DAT_00B0B4EC;
+int DAT_00B0B4F0;
+int DAT_00B0B4F8;
+int DAT_00B0B4FC;
+int DAT_00B0B500;
 
 // FUNCTION: GAMEMD 0x006A5090
 void SidebarClass::FUN_006A5090(void)
@@ -249,9 +249,9 @@ void SidebarClass::FUN_006A5090(void)
 namespace Unsorted { extern bool ArmageddonMode; extern int CurrentFrame; }
 extern HouseClass * DAT_00AC1198;
 extern int DAT_00B0B4DC;
-extern int DAT_00B0B4E8;
-extern int DAT_00B0B4F4;
-extern int DAT_00B0B504;
+int DAT_00B0B4E8;
+int DAT_00B0B4F4;
+int DAT_00B0B504;
 
 inline HouseClass * Nth_Valid_House(int n)
 {
@@ -1474,7 +1474,7 @@ void SidebarClass::StripClass::Flag_To_Redraw(void)
 extern bool DAT_00884B8C;
 extern unsigned short DAT_00B07BC4[];
 
-extern int DAT_00B0B514;
+int DAT_00B0B514;
 void __fastcall FUN_00734250(BuildingClass * building);
 
 // FUNCTION: GAMEMD 0x006A8B30
@@ -2614,9 +2614,9 @@ int SidebarClass::FUN_006ABD10(void)
 }
 
 
-extern int DAT_00B0B508;
-extern int DAT_00B0B50C;
-extern int DAT_00B0B510;
+int DAT_00B0B508;
+int DAT_00B0B50C;
+int DAT_00B0B510;
 
 // FUNCTION: GAMEMD 0x006ABD30
 void SidebarClass::Reposition_Sidebar(void)
@@ -2999,3 +2999,12 @@ void SidebarClass::FUN_006A5130(bool full)
 
 // SYNTHETIC: GAMEMD 0x006AC890
 // ??_EBuildType@StripClass@SidebarClass@@QAEPAXI@Z
+
+int DAT_007F5BE0 = 640;
+int DAT_007F5BE4 = 800;
+int WideScreenThreshold = 1024;
+int DAT_007F5BEC = 480;
+int DAT_007F5BF0 = 600;
+int DAT_007F5BF4 = 768;
+int SidebarWidth = 168;
+int DAT_007F5BFC = 32;
