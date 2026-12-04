@@ -144,8 +144,8 @@
 
 bool Read_Scenario(char const * fname);
 int __fastcall FUN_004790A0(int timeout);
-void __fastcall FUN_005BF260(int movie, int theme, bool a, bool b, bool c);
-void __fastcall FUN_004B6C30(void);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
+void __fastcall Dropship_Screen(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_007781A0(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
@@ -159,7 +159,7 @@ void __fastcall FUN_00406F00(void);
 void __fastcall Audio_Resume_All(void);
 int __fastcall FUN_004072B0(void * p);
 void __fastcall FUN_00407150(void * p, int value);
-void __fastcall FUN_005BF500(bool pause);
+void __fastcall Pause_Ingame_Movie(bool pause);
 
 // SYNTHETIC: GAMEMD 0x00683280 SYMBOL
 // _$E286
@@ -394,7 +394,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 			}
 			if (movie != VQ_NONE) {
 				Theme.Stop(false);
-				FUN_005BF260(movie, -1, true, true, true);
+				Play_Movie(movie, THEME_NONE, true, true, true);
 			}
 		}
 	}
@@ -418,11 +418,11 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	}
 
 	if (Scen->StartingDropships > 0) {
-		FUN_004B6C30();
+		Dropship_Screen();
 	}
 
 	if (briefing) {
-		FUN_005BF260(Scen->ActionMovie, -1, true, true, true);
+		Play_Movie(Scen->ActionMovie, THEME_NONE, true, true, true);
 	}
 
 	if (VisibleRect.Width != Options.ScreenWidth || VisibleRect.Height != Options.ScreenHeight) {
@@ -467,7 +467,7 @@ void Pause_Scenario(void)
 		Scen->ElapsedTimer.Stop();
 	}
 
-	FUN_005BF500(true);
+	Pause_Ingame_Movie(true);
 
 	if (ToolTips != NULL) {
 		ToolTips->Activate(false);
@@ -495,7 +495,7 @@ void Resume_Scenario(void)
 
 	FUN_00407150(AudioGroupAttribs1, DAT_0083D834);
 	DAT_0083D834 = 0x4000;
-	FUN_005BF500(false);
+	Pause_Ingame_Movie(false);
 	Audio_Resume_All();
 }
 
@@ -1096,7 +1096,7 @@ void Clear_Scenario(void)
 }
 
 void __fastcall Load_Interface_Art(void);
-void __fastcall FUN_005BF450(void);
+void __fastcall Stop_Ingame_Movie(void);
 void __fastcall Audio_Stop_Events(void);
 void __fastcall Speech_Stop(bool a);
 void __fastcall FUN_00752CA0(void);
@@ -1124,7 +1124,7 @@ void Do_Win(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
-	FUN_005BF450();
+	Stop_Ingame_Movie();
 
 	MouseCursor->Erase_Mouse(HiddenSurface);
 	MouseCursor->Release_Mouse();
@@ -1193,7 +1193,7 @@ void Do_Win(void)
 		FUN_0078ABF0(false, L"");
 	}
 
-	FUN_005BF260(Scen->WinMovie, -1, true, true, true);
+	Play_Movie(Scen->WinMovie, THEME_NONE, true, true, true);
 
 	if (!Session.Play) {
 		Keyboard->Clear();
@@ -1203,10 +1203,10 @@ void Do_Win(void)
 		}
 
 		if (Scen->PostScoreMovie != VQ_NONE) {
-			FUN_005BF260(Scen->PostScoreMovie, -1, true, true, true);
+			Play_Movie(Scen->PostScoreMovie, THEME_NONE, true, true, true);
 		}
 		if (Scen->PreMapSelectMovie != VQ_NONE) {
-			FUN_005BF260(Scen->PreMapSelectMovie, -1, true, true, true);
+			Play_Movie(Scen->PreMapSelectMovie, THEME_NONE, true, true, true);
 		}
 
 		if (!CopyProtection::CheckProtectedData() || Scen->IsOneTimeOnly) {
@@ -1217,7 +1217,7 @@ void Do_Win(void)
 
 		if (Scen->IsEndOfGame) {
 			if (Scen->Campaign != CAMPAIGN_NONE) {
-				FUN_005BF260(Campaigns[Scen->Campaign]->FinalMovie, -1, true, true, true);
+				Play_Movie(Campaigns[Scen->Campaign]->FinalMovie, THEME_NONE, true, true, true);
 			}
 			Show_Who_Was_Responsible();
 			GameActive = false;
@@ -1342,7 +1342,7 @@ void Do_Lose(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
-	FUN_005BF450();
+	Stop_Ingame_Movie();
 
 	MouseCursor->Erase_Mouse(HiddenSurface);
 	MouseCursor->Release_Mouse();
@@ -1411,7 +1411,7 @@ void Do_Lose(void)
 		FUN_0078ABF0(false, L"");
 	}
 
-	FUN_005BF260(Scen->LoseMovie, -1, true, true, true);
+	Play_Movie(Scen->LoseMovie, THEME_NONE, true, true, true);
 	Darken_Surface(NULL, true);
 
 	if ((Session.Type == GAME_NORMAL && !Session.Play && WWMessageBox().Process(StringTable::LoadString("TXT_TO_REPLAY", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), StringTable::LoadString("TXT_YES", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), StringTable::LoadString("TXT_NO", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), NULL, false) == 0) || finished) {
@@ -1507,7 +1507,7 @@ void Do_Restart(void)
 	}
 
 	Scen->ElapsedTimer.Stop();
-	FUN_005BF450();
+	Stop_Ingame_Movie();
 
 	CDTimerClass<SystemTimerClass> timer;
 	timer = 60;
@@ -1543,7 +1543,7 @@ void Do_Abort(void)
 	Scen->ElapsedTimer.Stop();
 	Scen->Scenario = 1;
 
-	FUN_005BF450();
+	Stop_Ingame_Movie();
 	Keyboard->Clear();
 
 	MouseCursor->Erase_Mouse(HiddenSurface);

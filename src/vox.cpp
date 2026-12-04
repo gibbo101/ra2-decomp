@@ -59,7 +59,7 @@ DynamicVectorClass<VoxClass *> VoxArray;
 
 extern int FUN_00407000(void);
 extern AudioDevice * AudioGetDevice(void);
-extern unsigned __int64 __fastcall FUN_004093B0(void);
+extern unsigned __int64 __fastcall AudioGetTime(void);
 
 struct VoxNode : SoundLink
 {
@@ -301,7 +301,7 @@ void Speak_AI(void)
 	if (DAT_00A8ED64 || !FUN_00407000() || !DAT_00B1D4CC || AudioStreamerIsPlaying(DAT_00B1D4CC)) {
 		return;
 	}
-	if (FUN_004093B0() <= DAT_00B1D4D0 + AudioStreamerEndTimeStamp(DAT_00B1D4CC) || DAT_00B1D428) {
+	if (AudioGetTime() <= DAT_00B1D4D0 + AudioStreamerEndTimeStamp(DAT_00B1D4CC) || DAT_00B1D428) {
 		return;
 	}
 	if (DAT_00B1D4C4) {

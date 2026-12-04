@@ -91,7 +91,7 @@ ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 bool __fastcall FUN_005224E0(FootClass * infantry);
 void __fastcall LightningStorm_Start(int duration, int deferment, int center, bool flag);
 extern int DAT_00B0E948;
-void __fastcall FUN_005BF260(VQType movie, ThemeType theme, bool a, bool b, bool c);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 void __fastcall FUN_0070F120(FootClass * unit, TalkType bubble);
 
 BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
@@ -2012,7 +2012,7 @@ void TeamClass::TMission_PLAY_SOUND(TeamMissionClass * mission, bool)
 // FUNCTION: GAMEMD 0x006EDEC0
 void TeamClass::TMission_PLAY_MOVIE(TeamMissionClass * mission, bool)
 {
-	FUN_005BF260(mission->Data.Movie, THEME_NONE, true, true, true);
+	Play_Movie(mission->Data.Movie, THEME_NONE, true, true, true);
 	IsNextMission = true;
 }
 

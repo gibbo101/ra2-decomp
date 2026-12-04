@@ -53,7 +53,7 @@ extern void * AudioGroupAttribs1;
 extern int DAT_0083ED20;
 extern CCToolTip * ToolTips;
 void FUN_00532130(void);
-void FUN_005BF450(void);
+void Stop_Ingame_Movie(void);
 void Audio_Stop_Events(void);
 void Sound_Clear_Static(void);
 void Speech_Reset(void);
@@ -1604,7 +1604,7 @@ void SessionClass::Pause(void)
 			DAT_0083ED20 = -1;
 		}
 		FUN_00532130();
-		FUN_005BF450();
+		Stop_Ingame_Movie();
 		Audio_Stop_Events();
 		Sound_Clear_Static();
 		Speech_Reset();
