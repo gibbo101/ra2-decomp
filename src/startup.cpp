@@ -352,7 +352,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 struct VirtualObject { virtual ~VirtualObject(); };
 class BitText { public: virtual ~BitText(); static BitText * Instance; };
 namespace FileSystem { extern SHPStruct * GRFXTXT_SHP; extern ConvertClass * GRFXTXT_Convert; extern unsigned char * GRFXTXT_PAL; }
-extern CCINIClass INI_AI, INI_UIMD, DAT_00887058, INI_RA2MD;
+extern CCINIClass INI_AI, INI_UIMD, DAT_00887058, RA2MDINI;
 struct OutOfLineDtor { ~OutOfLineDtor(); };
 extern OutOfLineDtor * DAT_00A83DB8;
 extern HANDLE DAT_00B0BCE8;
@@ -566,12 +566,12 @@ static bool RegisterClasses(void)
 
 static void Read_Setup_Options(RawFileClass *config_file)
 {
-	INI_RA2MD.Load(*config_file, false, false);
-	Game::bVideoBackBuffer = INI_RA2MD.Get_Bool("Video", "VideoBackBuffer", true);
-	Debug_IngameModeChange = INI_RA2MD.Get_Bool("Video", "AllowModeToggle", false);
-	Options.ScreenWidth = INI_RA2MD.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
-	Options.ScreenHeight = INI_RA2MD.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
-	int socket = INI_RA2MD.Get_Int("Network", "Socket", 0);
+	RA2MDINI.Load(*config_file, false, false);
+	Game::bVideoBackBuffer = RA2MDINI.Get_Bool("Video", "VideoBackBuffer", true);
+	Debug_IngameModeChange = RA2MDINI.Get_Bool("Video", "AllowModeToggle", false);
+	Options.ScreenWidth = RA2MDINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
+	Options.ScreenHeight = RA2MDINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+	int socket = RA2MDINI.Get_Int("Network", "Socket", 0);
 	if (socket > 0) {
 		socket += 0x4000;
 		if (socket >= 0x4000 && socket < 0x8000) {
@@ -581,7 +581,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 	char netbuf[INIClass::MAX_LINE_LENGTH];
 	memset(netbuf, 0, sizeof(netbuf));
 	char *netptr = netbuf;
-	bool found = INI_RA2MD.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
+	bool found = RA2MDINI.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
 	if (found && netptr != NULL && strlen(netbuf)) {
 		NetNumType net;
 		NetNodeType node;
@@ -896,16 +896,16 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		mouse->Hide_Mouse();
 		CDFileClass::Set_CD_Drive(CDList.Get_First_CD_Drive());
 		Get_Performance_Profile();
-		Special.IsFromInstall = INI_RA2MD.Get_Bool("Intro", "Play", true);
+		Special.IsFromInstall = RA2MDINI.Get_Bool("Intro", "Play", true);
 		WOLOptionsClass wolopt;
 		if (!wolopt.Is_Bit0_Clear() && !wolopt.Is_Bit2_Clear() && !wolopt.Is_Bit1_Clear()) {
 			Special.Bit3 = true;
 		}
 		if (Special.IsFromInstall == true) {
-			INI_RA2MD.Put_Bool("Intro", "Play", false);
+			RA2MDINI.Put_Bool("Intro", "Play", false);
 			cfile->Close();
 			cfile->Open();
-			INI_RA2MD.Save(*cfile, false);
+			RA2MDINI.Save(*cfile, false);
 		}
 		cfile->Close();
 		delete cfile;
@@ -1061,8 +1061,8 @@ void __cdecl Prog_End(void)
 	ArtINI.Clear();
 	INI_UIMD.Clear();
 	DAT_00887058.Clear();
-	INI_RA2MD.Clear();
-	INI_RA2MD.Clear();
+	RA2MDINI.Clear();
+	RA2MDINI.Clear();
 
 	FUN_005FF800();
 	FUN_0053D550();

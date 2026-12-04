@@ -777,7 +777,7 @@ void __fastcall ViewHTML(const char * name, int no_ask)
 	}
 }
 
-extern CCINIClass INI_RA2MD;
+extern CCINIClass RA2MDINI;
 extern int g_AllowPage;
 extern int g_AllowFind;
 extern int g_LangFilter;
@@ -790,15 +790,15 @@ void __fastcall Update_Observer_Buttons(HWND dialog);
 // FUNCTION: GAMEMD 0x0077DED0
 void Read_WOL_Settings(void)
 {
-	g_AllowPage = INI_RA2MD.Get_Int("WOnline", "AllowPage", 1);
-	g_AllowFind = INI_RA2MD.Get_Int("WOnline", "AllowFind", 1);
-	g_LangFilter = INI_RA2MD.Get_Int("WOnline", "LangFilter", 1);
-	g_LobbyMusic = INI_RA2MD.Get_Int("WOnline", "LobMusic", 1);
-	g_ShowAllChannels = INI_RA2MD.Get_Int("WOnline", "ShowAll", 1);
-	DAT_00B779DC = INI_RA2MD.Get_Int("WOnline", "DisplayAsian", 1);
-	DAT_00B779C0 = INI_RA2MD.Get_Int("WOnline", "DisplayLatin", 1);
-	DAT_00B76AF0 = INI_RA2MD.Get_Bool("WOnline", "DisplayBuddies", false);
-	DAT_00B73AD0 = INI_RA2MD.Get_Bool("WOnline", "DisplayClan", false);
+	g_AllowPage = RA2MDINI.Get_Int("WOnline", "AllowPage", 1);
+	g_AllowFind = RA2MDINI.Get_Int("WOnline", "AllowFind", 1);
+	g_LangFilter = RA2MDINI.Get_Int("WOnline", "LangFilter", 1);
+	g_LobbyMusic = RA2MDINI.Get_Int("WOnline", "LobMusic", 1);
+	g_ShowAllChannels = RA2MDINI.Get_Int("WOnline", "ShowAll", 1);
+	DAT_00B779DC = RA2MDINI.Get_Int("WOnline", "DisplayAsian", 1);
+	DAT_00B779C0 = RA2MDINI.Get_Int("WOnline", "DisplayLatin", 1);
+	DAT_00B76AF0 = RA2MDINI.Get_Bool("WOnline", "DisplayBuddies", false);
+	DAT_00B73AD0 = RA2MDINI.Get_Bool("WOnline", "DisplayClan", false);
 	Load_Observer_Mode();
 }
 
@@ -806,16 +806,16 @@ void Read_WOL_Settings(void)
 void Write_WOL_Settings(void)
 {
 	RawFileClass file("RA2MD.INI");
-	INI_RA2MD.Put_Int("WOnline", "AllowPage", g_AllowPage);
-	INI_RA2MD.Put_Int("WOnline", "AllowFind", g_AllowFind);
-	INI_RA2MD.Put_Int("WOnline", "LangFilter", g_LangFilter);
-	INI_RA2MD.Put_Int("WOnline", "LobMusic", g_LobbyMusic);
-	INI_RA2MD.Put_Int("WOnline", "ShowAll", g_ShowAllChannels);
-	INI_RA2MD.Put_Int("WOnline", "DisplayAsian", DAT_00B779DC);
-	INI_RA2MD.Put_Int("WOnline", "DisplayLatin", DAT_00B779C0);
-	INI_RA2MD.Put_Bool("WOnline", "DisplayBuddies", DAT_00B76AF0);
-	INI_RA2MD.Put_Bool("WOnline", "DisplayClan", DAT_00B73AD0);
-	INI_RA2MD.Save(file, false);
+	RA2MDINI.Put_Int("WOnline", "AllowPage", g_AllowPage);
+	RA2MDINI.Put_Int("WOnline", "AllowFind", g_AllowFind);
+	RA2MDINI.Put_Int("WOnline", "LangFilter", g_LangFilter);
+	RA2MDINI.Put_Int("WOnline", "LobMusic", g_LobbyMusic);
+	RA2MDINI.Put_Int("WOnline", "ShowAll", g_ShowAllChannels);
+	RA2MDINI.Put_Int("WOnline", "DisplayAsian", DAT_00B779DC);
+	RA2MDINI.Put_Int("WOnline", "DisplayLatin", DAT_00B779C0);
+	RA2MDINI.Put_Bool("WOnline", "DisplayBuddies", DAT_00B76AF0);
+	RA2MDINI.Put_Bool("WOnline", "DisplayClan", DAT_00B73AD0);
+	RA2MDINI.Save(file, false);
 	Write_Observer_Mode();
 }
 
