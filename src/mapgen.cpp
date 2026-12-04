@@ -138,10 +138,10 @@ char * CalcRandomMapDigest(void);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 extern int FUN_00734FD0(void);
 extern int DAT_00ABED0C;
-extern int DAT_00ABDFD0;
-extern int DAT_00ABDFD4;
-extern int DAT_00ABEC90;
-extern int DAT_00ABECD0;
+int DAT_00ABDFD0;
+int DAT_00ABDFD4;
+int DAT_00ABEC90;
+int DAT_00ABECD0;
 Cell DAT_00ABE304[8];
 Point2D DAT_00ABE328[8];
 extern char const * DAT_0082B034[5];
@@ -165,9 +165,9 @@ extern int DAT_0082B080[];
 extern int DAT_0082B094[];
 extern int * DAT_00ABE260;
 extern int * DAT_00ABE27C;
-extern double const DAT_007ED720;
-extern double const DAT_007ED728;
-extern double const DAT_007ED730;
+extern double const DAT_007ED720 = 0.45;
+extern double const DAT_007ED728 = 0.5;
+extern double const DAT_007ED730 = 0.03;
 
 extern bool Debug_Map;
 
@@ -2701,7 +2701,7 @@ namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 char FUN_006067A0(HWND dialog);
-extern bool DAT_0082B030;
+bool DAT_0082B030 = true;
 
 // FUNCTION: GAMEMD 0x00596300
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -4258,7 +4258,7 @@ void MapGeneratorClass::Partition_Rect(DynamicVectorClass<Rect> & rects, int cou
 }
 
 extern const double RMGRandomScale;
-extern const double DAT_007ED990;
+extern const double DAT_007ED990 = 0.45;
 
 // FUNCTION: GAMEMD 0x0059AD10
 void MapGeneratorClass::Seed_Land_Type0(void)
@@ -8038,9 +8038,9 @@ void MapGeneratorClass::Seed_Land_Type1(void)
 	}
 }
 
-extern double const DAT_007ED740;
-extern double const DAT_007ED748;
-extern double const DAT_007ED750;
+extern double const DAT_007ED740 = 0.15;
+extern double const DAT_007ED748 = 0.2;
+extern double const DAT_007ED750 = 0.06;
 
 // FUNCTION: GAMEMD 0x0059B200
 void MapGeneratorClass::Seed_Land_Type2(void)
