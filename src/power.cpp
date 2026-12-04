@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "filesystem.h"
 #include "geometry.h"
 #include "rect.h"
 #include <math.h>
@@ -104,6 +103,8 @@ void PowerClass::One_Time(void)
 {
 	BASECLASS::One_Time();
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x0063F7C0
 void PowerClass::Init_For_House(void)

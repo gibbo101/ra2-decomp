@@ -7,7 +7,6 @@
 #include "misc.h"
 #include "ownrdraw.h"
 #include "draw.h"
-#include "filesystem.h"
 #include "movies.h"
 #include "shapeset.h"
 
@@ -241,6 +240,8 @@ namespace OwnerDraw {
 #include <mbstring.h>
 #include <sys\timeb.h>
 #undef LoadString
+#include "filesystem.h"
+
 #include "stringtable.h"
 
 // SYNTHETIC: GAMEMD 0x00600320 SYMBOL
@@ -296,9 +297,9 @@ BOOL CALLBACK ODAddWindowToList(HWND window, ArrayList<HWND> * list);
 // _$E93
 
 // SYNTHETIC: GAMEMD 0x00600530 SYMBOL
-// _$E98
+// _$E101
 // SYNTHETIC: GAMEMD 0x00600550 SYMBOL
-// _$E96
+// _$E99
 SurfaceCacheClass SurfaceCache;
 
 namespace OwnerDraw {
@@ -382,25 +383,25 @@ bool OwnerDraw::CtrlMsgData::operator ==(CtrlMsgData const & that) const
 }
 
 // SYNTHETIC: GAMEMD 0x006006B0 SYMBOL
-// _$E103
+// _$E106
 // SYNTHETIC: GAMEMD 0x00600750 SYMBOL
-// _$E101
+// _$E104
 namespace OwnerDraw { Dictionary<HWND, WNDPROC> DialogProcs(Hash_HWND); }
 
 // SYNTHETIC: GAMEMD 0x00600880 SYMBOL
-// _$E108
+// _$E111
 // SYNTHETIC: GAMEMD 0x00600920 SYMBOL
-// _$E106
+// _$E109
 namespace OwnerDraw { Dictionary<HWND, WNDPROC> SubclassProcs(Hash_HWND); }
 
 bool ODDrawEdgeGlow(Surface & surf, Point2D const & start, Point2D const & end, int color, int steps);
 
 // SYNTHETIC: GAMEMD 0x00600A50 SYMBOL
-// _$E113
+// _$E116
 namespace OwnerDraw { Dictionary<HWND, OwnerDraw::WinData> Dialogs(Hash_HWND); }
 
 // SYNTHETIC: GAMEMD 0x00600AF0 SYMBOL
-// _$E111
+// _$E114
 
 // FUNCTION: GAMEMD 0x00600C70
 bool Focus_Next_Tab_Item(HWND window, bool previous)
@@ -5419,7 +5420,7 @@ union ODColorBits {
 };
 
 // SYNTHETIC: GAMEMD 0x006107A0 SYMBOL
-// _$E118
+// _$E121
 OwnerDraw::Tooltip ODTooltip;
 
 // FUNCTION: GAMEMD 0x006107E0
@@ -6149,10 +6150,10 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 }
 
 // SYNTHETIC: GAMEMD 0x00612910 SYMBOL
-// _$E122
+// _$E125
 
 // SYNTHETIC: GAMEMD 0x00612930 SYMBOL
-// _$E121
+// _$E124
 
 // FUNCTION: GAMEMD 0x00612A60
 // OwnerDraw::SysListViewHandler

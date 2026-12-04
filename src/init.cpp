@@ -222,9 +222,6 @@ void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 int DAT_00840A70 = 1;
-extern void * DAT_00A8F790;
-extern void * DAT_00A8F794;
-extern ConvertClass * DAT_00A8F798;
 extern ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
@@ -2157,6 +2154,12 @@ MFCD * DAT_00884E2C;
 extern DynamicVectorClass<MFCD *> ExpandSideMix;
 extern DynamicVectorClass<MFCD *> MoviesMixLocal;
 
+#include "filesystem.h"
+
+unsigned char * FileSystem::GRFXTXT_PAL;
+SHPStruct * FileSystem::GRFXTXT_SHP;
+ConvertClass * FileSystem::GRFXTXT_Convert;
+
 // FUNCTION: GAMEMD 0x00530460
 bool Init_Secondary_Mixfiles(void)
 {
@@ -2365,7 +2368,7 @@ static bool Init_One_Time_Systems(void)
 #include "draw.h"
 
 
-#include "filesystem.h"
+
 
 static ShapeSet const * Load_Mouse_Shapes(bool & allocated)
 {
@@ -5911,23 +5914,23 @@ static bool Bootstrap(void)
 
 	CCFileClass palfile("GRFXTXT.PAL");
 	if (palfile.Is_Available()) {
-		DAT_00A8F790 = Load_Alloc_Data(palfile);
+		FileSystem::GRFXTXT_PAL = static_cast<unsigned char *>(Load_Alloc_Data(palfile));
 		palfile.Close();
 		for (index = 0; index < 256; index++) {
-			(*(PaletteClass *)DAT_00A8F790)[index] = RGBClass(
-				(unsigned char)((*(PaletteClass *)DAT_00A8F790)[index].Get_Red() << 2),
-				(unsigned char)((*(PaletteClass *)DAT_00A8F790)[index].Get_Green() << 2),
-				(unsigned char)((*(PaletteClass *)DAT_00A8F790)[index].Get_Blue() << 2));
+			(*(PaletteClass *)FileSystem::GRFXTXT_PAL)[index] = RGBClass(
+				(unsigned char)((*(PaletteClass *)FileSystem::GRFXTXT_PAL)[index].Get_Red() << 2),
+				(unsigned char)((*(PaletteClass *)FileSystem::GRFXTXT_PAL)[index].Get_Green() << 2),
+				(unsigned char)((*(PaletteClass *)FileSystem::GRFXTXT_PAL)[index].Get_Blue() << 2));
 		}
 	}
-	if (DAT_00A8F790 != 0) {
-		DAT_00A8F798 = new ConvertClass(*(PaletteClass *)DAT_00A8F790,
+	if (FileSystem::GRFXTXT_PAL != 0) {
+		FileSystem::GRFXTXT_Convert = new ConvertClass(*(PaletteClass *)FileSystem::GRFXTXT_PAL,
 			GamePalette, *VisibleSurface, 1, false);
 	}
 
 	CCFileClass shpfile("GRFXTXT.SHP");
 	if (shpfile.Is_Available()) {
-		DAT_00A8F794 = Load_Alloc_Data(shpfile);
+		FileSystem::GRFXTXT_SHP = static_cast<SHPStruct *>(Load_Alloc_Data(shpfile));
 		shpfile.Close();
 	}
 

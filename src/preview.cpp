@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "filesystem.h"
 #include "preview.h"
 #include "_map.h"
 #include "_surface.h"
@@ -70,6 +69,8 @@ MapPreviewClass::MapPreviewClass(void) :
 	SurfacePtr(NULL)
 {
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x006406F0
 MapPreviewClass::~MapPreviewClass(void)

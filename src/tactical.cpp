@@ -110,7 +110,7 @@ Tactical * TacticalMap;
 // SYNTHETIC: GAMEMD 0x006D1A20 SYMBOL
 // _$E47
 // SYNTHETIC: GAMEMD 0x006D1A40 SYMBOL
-// _$E272
+// _$E273
 
 extern BeaconManagerClass BeaconManager;
 bool __fastcall Building_Player_Detector_Covers_Target(TechnoClass * techno);
@@ -123,11 +123,8 @@ static inline int Draw_Super_Weapon_Timers(int index);
 
 extern Rect TacticalDimensions;
 void __fastcall SetNavCycleMode(int mode);
-struct FileSystem {
-	static void const * LoadFile(char const * name, bool as_shape);
-	static ShapeSet * GRFXTXT_SHP;
-	static ConvertClass * GRFXTXT_Convert;
-};
+#include "filesystem.h"
+#include "msanim.h"
 Point2D Lerp(Point2D const & a, Point2D const & b, float t);
 
 
@@ -142,25 +139,25 @@ static double ZPixelsPerLepton = fastmath::sin(RAD_60) * (PixelsPerLepton = 60.0
 static double ZLeptonsPerPixel = CELL_LEPTON_DIAG / (fastmath::sin(RAD_60) * 60.0);
 
 // SYNTHETIC: GAMEMD 0x006D1A60 SYMBOL
-// _$E247
+// _$E248
 
 // SYNTHETIC: GAMEMD 0x006D1AA0 SYMBOL
-// _$E244
+// _$E245
 
 // SYNTHETIC: GAMEMD 0x006D1B00 SYMBOL
 // _$E41
 
 // SYNTHETIC: GAMEMD 0x006D1B10 SYMBOL
-// _$E256
+// _$E257
 
 // SYNTHETIC: GAMEMD 0x006D1B50 SYMBOL
-// _$E253
+// _$E254
 
 // SYNTHETIC: GAMEMD 0x006D1BB0 SYMBOL
-// _$E259
+// _$E260
 
 // SYNTHETIC: GAMEMD 0x006D1BF0 SYMBOL
-// _$E262
+// _$E263
 
 // FUNCTION: GAMEMD 0x006D1C20
 Tactical::Tactical(void) :
@@ -1084,7 +1081,7 @@ void Tactical::Draw_Screen_Text(wchar_t const * text)
 	int frame = EndGameGraphicsFrame;
 	if (frame != -1 && FileSystem::GRFXTXT_Convert && FileSystem::GRFXTXT_SHP && FileSystem::GRFXTXT_SHP->Get_Count() > frame) {
 		Point2D point((TacticalRect.Width - FileSystem::GRFXTXT_SHP->Get_Width()) / 2, (TacticalRect.Height - FileSystem::GRFXTXT_SHP->Get_Height()) / 2);
-		Draw_Shape(*CompositeSurface, *FileSystem::GRFXTXT_Convert, FileSystem::GRFXTXT_SHP, frame, point, TacticalRect);
+		Draw_Shape(*CompositeSurface, *FileSystem::GRFXTXT_Convert, (ShapeSet const *)FileSystem::GRFXTXT_SHP, frame, point, TacticalRect);
 		return;
 	}
 
@@ -2062,7 +2059,7 @@ void Tactical::Scroll_Map(FacingType facing, int distance)
 }
 
 // SYNTHETIC: GAMEMD 0x006D8630 SYMBOL
-// _$E265
+// _$E266
 
 // FUNCTION: GAMEMD 0x006D8640
 bool Tactical::Clamp_To_Tactical_Rect(Point2D & pixel)
@@ -2584,7 +2581,7 @@ FacingType Tactical::Scroll_Dir(FacingType dir)
 }
 
 // SYNTHETIC: GAMEMD 0x006DA350 SYMBOL
-// _$E267
+// _$E268
 
 // FUNCTION: GAMEMD 0x006DA360
 Cell Tactical::Clamp_Cursor_To_Tactical(Cell const & cell, Cell const * list)
@@ -3134,10 +3131,10 @@ void Tactical::Draw_Radial_Indicators(void)
 
 
 // SYNTHETIC: GAMEMD 0x006DC400 SYMBOL
-// _$E270
+// _$E271
 
 // SYNTHETIC: GAMEMD 0x006DC410 SYMBOL
-// _$E269
+// _$E270
 
 // FUNCTION: GAMEMD 0x006DC420
 int Tactical::Selectable_Count(void)

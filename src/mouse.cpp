@@ -5,7 +5,6 @@
 
 
 #include "always.h"
-#include "filesystem.h"
 #include "geometry.h"
 #include "mouse.h"
 #include "_mixfile.h"
@@ -192,6 +191,8 @@ void MouseClass::AI(KeyNumType &input, Point2D const & xy)
 
 	BASECLASS::AI(input, xy);
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x005BDF30
 void MouseClass::One_Time(void)

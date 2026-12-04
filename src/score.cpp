@@ -82,7 +82,6 @@ int score_font_count;
 
 int FUN_00407000(void);
 
-#include "filesystem.h"
 
 void __cdecl FUN_004068E0(char const * format, ...);
 
@@ -941,6 +940,8 @@ ScoreFontClass::~ScoreFontClass(void)
 		}
 	}
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x00690640
 void ScoreFontClass::Load_Sounds(void)

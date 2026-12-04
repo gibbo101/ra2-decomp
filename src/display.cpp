@@ -311,7 +311,7 @@ void DisplayClass::Set_Cursor_Shape(Cell const * list)
 }
 
 // SYNTHETIC: GAMEMD 0x004A8D40 SYMBOL
-// _$E250
+// _$E253
 // FUNCTION: GAMEMD 0x004A8D50
 void DisplayClass::FUN_004A8D50(Cell const * list)
 {
@@ -335,7 +335,7 @@ void DisplayClass::FUN_004A8D50(Cell const * list)
 }
 
 // SYNTHETIC: GAMEMD 0x004A8EA0 SYMBOL
-// _$E252
+// _$E255
 
 // FUNCTION: GAMEMD 0x004A8EB0
 bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, HousesType house, Cell const * list, Cell const & trycell) const
