@@ -62,7 +62,7 @@ template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);
 void __fastcall FUN_00626AB0(char const * name, HSVClass & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
-extern unsigned int CoopCampUniqueID;
+unsigned int CoopCampUniqueID;
 int Game_Mode_Total(void);
 namespace Powerups {
 extern char const * Effects[19];
@@ -3162,7 +3162,7 @@ bool RulesClass::Objects(CCINIClass & ini)
 	return(true);
 }
 
-extern bool CoopCampLoaded;
+bool CoopCampLoaded;
 
 // FUNCTION: GAMEMD 0x00679CC0
 int Coop_Camp_Unique_ID(void)

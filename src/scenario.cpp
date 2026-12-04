@@ -154,8 +154,8 @@ void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 
 #include "audattr.h"
 extern AudioAttribs * AudioGroupAttribs1;
-extern int DAT_0083D834;
-extern bool DAT_00B054CC;
+int DAT_0083D834 = 16384;
+bool DAT_00B054CC;
 extern int DAT_00B07784;
 extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
