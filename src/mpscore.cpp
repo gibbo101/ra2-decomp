@@ -62,9 +62,9 @@ void __fastcall FUN_004F4780(bool flag, Surface * surface, bool other);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
-extern MPlayerScoreType * DAT_00ABF958[8];
-extern int DAT_00ABF9F4;
-extern int DAT_00ABF9F8;
+MPlayerScoreType * DAT_00ABF958[8];
+int DAT_00ABF9F4;
+int DAT_00ABF9F8;
 
 class MPScoreScreen
 {
@@ -338,36 +338,36 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 }
 
 #include "srfcache.h"
-extern char * DAT_00844B24;
-extern char * DAT_00844B28;
-extern char * DAT_00844B2C;
-extern char * DAT_00844B30;
-extern char * DAT_00844B34;
-extern char * DAT_00844B38;
-extern char * DAT_00844B3C;
-extern char * DAT_00844B40;
-extern char * DAT_00844B44;
-extern char * DAT_00844B48;
-extern char * DAT_00844B4C;
-extern char * DAT_00844B50;
-extern char * DAT_00844B54;
-extern char * DAT_00844B58;
-extern char * DAT_00844B5C;
-extern char * DAT_00844B60;
-extern char * DAT_00844B64;
-extern char * DAT_00844B68;
-extern char * DAT_00844B6C;
-extern char * DAT_00844B70;
-extern char * DAT_00844B74;
-extern char * DAT_00844B78;
-extern char * DAT_00844B7C;
-extern char * DAT_00844B80;
-extern char * DAT_00844B84;
-extern char * DAT_00844B88;
-extern char * DAT_00844B8C;
-extern char * DAT_00844B90;
-extern char * DAT_00844B94;
-extern char * DAT_00844B98;
+char * DAT_00844B24 = "mpascrnlbar01.pcx";
+char * DAT_00844B28 = "mpascrnlbar02.pcx";
+char * DAT_00844B2C = "mpascrnlbar03.pcx";
+char * DAT_00844B30 = "mpascrnlbar04.pcx";
+char * DAT_00844B34 = "mpascrnlbar05.pcx";
+char * DAT_00844B38 = "mpascrnlbar06.pcx";
+char * DAT_00844B3C = "mpascrnlbar07.pcx";
+char * DAT_00844B40 = "mpascrnlbar08.pcx";
+char * DAT_00844B44 = "mpascrnlbar09.pcx";
+char * DAT_00844B48 = "mpascrnlbar10.pcx";
+char * DAT_00844B4C = "mpsscrnlbar01.pcx";
+char * DAT_00844B50 = "mpsscrnlbar02.pcx";
+char * DAT_00844B54 = "mpsscrnlbar03.pcx";
+char * DAT_00844B58 = "mpsscrnlbar04.pcx";
+char * DAT_00844B5C = "mpsscrnlbar05.pcx";
+char * DAT_00844B60 = "mpsscrnlbar06.pcx";
+char * DAT_00844B64 = "mpsscrnlbar07.pcx";
+char * DAT_00844B68 = "mpsscrnlbar08.pcx";
+char * DAT_00844B6C = "mpsscrnlbar09.pcx";
+char * DAT_00844B70 = "mpsscrnlbar10.pcx";
+char * DAT_00844B74 = "mpyscrnlbar01.pcx";
+char * DAT_00844B78 = "mpyscrnlbar02.pcx";
+char * DAT_00844B7C = "mpyscrnlbar03.pcx";
+char * DAT_00844B80 = "mpyscrnlbar04.pcx";
+char * DAT_00844B84 = "mpyscrnlbar05.pcx";
+char * DAT_00844B88 = "mpyscrnlbar06.pcx";
+char * DAT_00844B8C = "mpyscrnlbar07.pcx";
+char * DAT_00844B90 = "mpyscrnlbar08.pcx";
+char * DAT_00844B94 = "mpyscrnlbar09.pcx";
+char * DAT_00844B98 = "mpyscrnlbar10.pcx";
 
 // FUNCTION: GAMEMD 0x005CA110
 Surface * __fastcall FUN_005CA110(int index)

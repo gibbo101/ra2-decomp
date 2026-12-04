@@ -50,8 +50,8 @@
 // SYNTHETIC: GAMEMD 0x0046D310 SYMBOL
 // _$E55
 
-extern int DAT_0089E050;
-extern int DAT_0081B1E8;
+int DAT_0089E050;
+int DAT_0081B1E8 = -1;
 
 #include "campaignscore.h"
 
@@ -540,12 +540,12 @@ static int DAT_0081B1EC[8][6] = {
 	{ 0x782, 0x784, 0x786, 0x788, 0x78a, 0x70b },
 };
 
-extern bool DAT_0089E05C;
-extern bool DAT_0089E05D;
-extern bool DAT_0089E04C;
-extern bool DAT_0089E0A0;
-extern bool DAT_0089E0A1;
-extern bool DAT_0089E0A2;
+bool DAT_0089E05C;
+bool DAT_0089E05D;
+bool DAT_0089E04C;
+bool DAT_0089E0A0;
+bool DAT_0089E0A1;
+bool DAT_0089E0A2;
 extern int DAT_007EEF2C;
 extern wchar_t DAT_00887734[];
 
@@ -1059,8 +1059,8 @@ int __fastcall FUN_0046F880(int index)
 }
 
 #include "srfcache.h"
-extern char * DAT_0081B1E0;
-extern char * DAT_0081B1E4;
+char * DAT_0081B1E0 = "wolhost.pcx";
+char * DAT_0081B1E4 = "wolacpt.pcx";
 void __fastcall FUN_004E49A0(HWND dialog, int combo, int value);
 void __fastcall Select_Color_Combo(HWND dialog, int combo, int value);
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
@@ -1161,8 +1161,8 @@ bool Campaign_Score_Service(void)
 	return false;
 }
 
-extern int DAT_0089E054;
-extern int DAT_0089E058;
+int DAT_0089E054;
+int DAT_0089E058;
 extern wchar_t DAT_0089E060[];
 BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall FUN_0072D300(int side);
@@ -1377,8 +1377,8 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 }
 
 extern MPlayerScoreType * DAT_0089DFE0[];
-extern int DAT_0089E008;
-extern int DAT_0089E020;
+int DAT_0089E008;
+int DAT_0089E020;
 extern int DAT_0089DFD4;
 
 class CampaignEndScoreClass
@@ -1437,7 +1437,7 @@ namespace OwnerDraw {
 }
 void __fastcall FUN_00607FD0(HWND window);
 extern wchar_t DAT_0089E0A4[];
-extern int DAT_0089DFC0;
+int DAT_0089DFC0;
 
 // FUNCTION: GAMEMD 0x00470D30
 int CALLBACK FUN_00470D30(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
