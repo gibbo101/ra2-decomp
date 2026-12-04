@@ -2,6 +2,9 @@
 // Copyright 2026 ra2-decomp contributors
 #pragma once
 
+// WinUser defines LoadString as LoadStringA or LoadStringW.
+#undef LoadString
+
 // The game's localised text, keyed by label; the source file and line of each lookup
 // are passed for its error report.
 class StringTable

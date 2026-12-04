@@ -8,7 +8,6 @@
 #include "rle.h"
 #include "surface.h"
 #include <cstring>
-#include "win.h"
 
 // SYNTHETIC: GAMEMD 0x006C8990 SYMBOL
 // _$E2
@@ -31,10 +30,6 @@ StaticBufferClass::~StaticBufferClass(void)
 
 
 
-
-struct SystemTimer {
-	static unsigned long GetTime(void);
-};
 
 static char CompressionBuffer[256];
 
@@ -107,16 +102,4 @@ StaticBufferClass::Entry * StaticBufferClass::Add(Surface & surface, Rect const 
 
 	surface.Unlock();
 	return(header);
-}
-
-// FUNCTION: GAMEMD 0x006C8C40
-unsigned long SystemTimer::GetTime(void)
-{
-	return timeGetTime() >> 4;
-}
-
-// FUNCTION: GAMEMD 0x006C8C50
-unsigned long FUN_006C8C50(void)
-{
-	return timeGetTime() >> 4;
 }

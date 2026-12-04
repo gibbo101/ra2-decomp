@@ -31,6 +31,10 @@
 #include "wincomm.h"
 #include <ctime>
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x005EF2D0 SYMBOL
 // _$E9
 // SYNTHETIC: GAMEMD 0x005EF2F0 SYMBOL
@@ -69,9 +73,6 @@ bool Answer_Modem(SerialSettingsType *settings, bool reconnect);
 static char DialString[CWAITSTRBUF_MAX + PhoneEntryClass::PHONE_MAX_NUM - 1];
 SerialSettingsType *DialSettings;
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 static int Test_Null_Modem(void);
 
@@ -82,7 +83,7 @@ GameType Select_Serial_Dialog(void)
 	GameType retval = (GameType)-1;
 	SerialSettingsType *settings;
 
-	HWND dialog = OwnerDraw::Begin_Dialog(IDD_SELECT_SERIAL, Select_Serial_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_SELECT_SERIAL, Select_Serial_Dialog_Proc, 0);
 
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
@@ -128,7 +129,7 @@ GameType Select_Serial_Dialog(void)
 							if (settings->CallWaitStringIndex == CALL_WAIT_CUSTOM) {
 								strcpy(DialString, settings->CallWaitString);
 							} else {
-								OwnerDraw::WideToCharString(DialString, Session.CallWaitStrings[settings->CallWaitStringIndex], -1);
+								::WideToCharString(DialString, Session.CallWaitStrings[settings->CallWaitStringIndex], -1);
 							}
 							strcat(DialString, Session.PhoneBook[Session.CurPhoneIdx]->Number);
 

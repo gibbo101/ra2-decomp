@@ -164,7 +164,7 @@ extern Wstring g_NickName;
 extern unsigned char DAT_00A8F900;
 extern char DAT_00B77CE8[];
 extern int DAT_00B75F5C;
-namespace DirectDrawWrap { extern LPDIRECTDRAW lpDD; }
+extern LPDIRECTDRAW DirectDrawObject;
 void __cdecl FUN_004068E0(char const * format, ...);
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 
@@ -551,10 +551,10 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		}
 
 		field_player_video_memory[3] = digit;
-		if (statsid == house && DirectDrawWrap::lpDD != NULL) {
+		if (statsid == house && DirectDrawObject != NULL) {
 			DDCAPS video_capabilities;
 			video_capabilities.dwSize = sizeof(video_capabilities);
-			if (DD_OK == DirectDrawWrap::lpDD->GetCaps(&video_capabilities, NULL)) {
+			if (DD_OK == DirectDrawObject->GetCaps(&video_capabilities, NULL)) {
 				int video_memory = video_capabilities.dwVidMemTotal;
 				video_memory += 1024*1024 - 1;
 				video_memory &= 0xfff00000;

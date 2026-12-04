@@ -29,6 +29,10 @@ namespace Unsorted { extern int MuteSWLaunches; }
 extern BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern void __fastcall Restate_Mission(ScenarioClass * scen);
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
+extern int WestwoodOnline_Tournament;
+
 // SYNTHETIC: GAMEMD 0x004F0ED0 SYMBOL
 // _$E2
 
@@ -66,15 +70,15 @@ void Game_Options_Dialog(void)
 
 	HWND dialog;
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
-		dialog = OwnerDraw::Begin_Dialog(181, Game_Options_Dialog_Proc, 0);
+		dialog = UI::BeginDialog(181, Game_Options_Dialog_Proc, 0);
 	} else if (Session.Type == GAME_INTERNET) {
 		if (Unsorted::MuteSWLaunches) {
-			dialog = OwnerDraw::Begin_Dialog(3002, Game_Options_Dialog_Proc, 0);
+			dialog = UI::BeginDialog(3002, Game_Options_Dialog_Proc, 0);
 		} else {
-			dialog = OwnerDraw::Begin_Dialog(255, Game_Options_Dialog_Proc, 0);
+			dialog = UI::BeginDialog(255, Game_Options_Dialog_Proc, 0);
 		}
 	} else {
-		dialog = OwnerDraw::Begin_Dialog(3002, Game_Options_Dialog_Proc, 0);
+		dialog = UI::BeginDialog(3002, Game_Options_Dialog_Proc, 0);
 	}
 
 	if (dialog) {
@@ -202,7 +206,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 			if (!code) {
 				if (Session.Type == GAME_INTERNET) {
 					SpecialDialog = SDLG_SURRENDER;
-					if (!Game::Network::Tournament) {
+					if (!WestwoodOnline_Tournament) {
 						SpecialDialog = SDLG_ABORT;
 					}
 				} else {
@@ -317,7 +321,7 @@ int Abort_Dialog(void)
 {
 	int rc = 0;
 
-	HWND dialog = OwnerDraw::Begin_Dialog(182, Abort_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(182, Abort_Dialog_Proc, 0);
 
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);

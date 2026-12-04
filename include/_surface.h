@@ -19,7 +19,7 @@ extern Surface * LogicalSurface;
 
 extern Surface * Unk2Surface;
 
-extern Surface * CompositeSurface;
+extern DSurface * CompositeSurface;
 
 extern Surface * PreviewSurface;
 

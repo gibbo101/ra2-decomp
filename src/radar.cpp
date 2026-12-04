@@ -46,6 +46,7 @@
 #include "beacon.h"
 #include "fastmath.h"
 #include "coord.h"
+#include "geometry.h"
 
 // SYNTHETIC: GAMEMD 0x00652660 SYMBOL
 // _$E2
@@ -54,19 +55,7 @@ extern ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectCl
 extern bool __fastcall Planning_Active();
 extern int __fastcall Planning_Selection_Kind();
 
-extern const double ONE_RAD;
-extern const double DAT_007F02A8;
 extern BeaconManagerClass BeaconManager;
-extern const double DAT_00B048D8;
-extern const double DAT_00B049F8;
-extern const double DAT_00B049E0;
-extern const double DAT_00B049D8;
-extern const double DAT_00B048E8;
-extern const double DAT_00B048A0;
-extern const int DAT_00B04A34;
-extern const double DAT_00B048F0;
-extern const double DAT_00B04970;
-extern const int DAT_00B049F4;
 extern int DAT_00B04A30;
 extern HouseClass * PlayerPtr;
 namespace Unsorted { extern int MuteSWLaunches; }
@@ -76,55 +65,30 @@ void __fastcall Set_Frame_Rate_Limit(int value);
 
 // SYNTHETIC: GAMEMD 0x00652680 SYMBOL
 // _$E109
-const double DAT_00B048D8 = fastmath::sqrt(pow((double)CELL_LEPTON_H, 2) * 2);
-
 // SYNTHETIC: GAMEMD 0x006526B0 SYMBOL
 // _$E112
-const double DAT_00B049F8 = DAT_00B048D8 / DAT_007F02A8;
-
 // SYNTHETIC: GAMEMD 0x006526D0 SYMBOL
 // _$E115
-const double DAT_00B049E0 = 1.0 / DAT_00B049F8;
-
 // SYNTHETIC: GAMEMD 0x006526F0 SYMBOL
 // _$E118
-const double DAT_00B049D8 = ONE_RAD * 45;
-
 // SYNTHETIC: GAMEMD 0x00652710 SYMBOL
 // _$E121
-const double DAT_00B048E8 = ONE_RAD * 60;
-
 // SYNTHETIC: GAMEMD 0x00652730 SYMBOL
 // _$E124
-const double DAT_00B048A0 = ONE_RAD * 90;
-
 // SYNTHETIC: GAMEMD 0x00652750 SYMBOL
 // _$E127
-const int DAT_00B04A34 = (int)(fastmath::tan(DAT_00B048A0 - DAT_00B048E8) * DAT_00B048D8 * 0.5);
-
 // SYNTHETIC: GAMEMD 0x00652790 SYMBOL
 // _$E130
-const double DAT_00B048F0 = fastmath::atan(DAT_00B04A34 * (1 / (double)CELL_LEPTON_H));
-
 // SYNTHETIC: GAMEMD 0x006527C0 SYMBOL
 // _$E133
-const double DAT_00B04970 = fastmath::atan((DAT_00B04A34 * 2) / DAT_00B048D8);
-
 // SYNTHETIC: GAMEMD 0x006527F0 SYMBOL
 // _$E136
-const int DAT_00B049F4 = (int)((DAT_00B04A34 * BRIDGE_CELL_HEIGHT) + 0.5);
-
 // SYNTHETIC: GAMEMD 0x00652820 SYMBOL
 // _$E139
-Cell const DAT_00B048C0(0, 0);
-
 // SYNTHETIC: GAMEMD 0x00652830 SYMBOL
 // _$E142
-Coord const DAT_00B04900(0, 0, 0);
-
 // SYNTHETIC: GAMEMD 0x00652850 SYMBOL
 // _$E145
-Coord const DAT_00B049E8(128, 128, 0);
 
 // SYNTHETIC: GAMEMD 0x00652870 SYMBOL
 // _$E151
@@ -389,8 +353,6 @@ void RadarClass::Init_IO(void)
 extern void * RadarFrameShape;
 extern bool DAT_00B04964;
 extern bool DAT_00B049CC;
-extern ShapeButtonClass DAT_00B0B3A0;
-extern ShapeButtonClass DAT_00B07DF8;
 
 // FUNCTION: GAMEMD 0x00653100
 void RadarClass::Draw_It(bool forced)
@@ -491,8 +453,8 @@ void RadarClass::Draw_It(bool forced)
 
 	if (FullRedraw) {
 		FullRedraw = false;
-		DAT_00B0B3A0.Draw_Me(true);
-		DAT_00B07DF8.Draw_Me(true);
+		SidebarClass::Repair.Draw_Me(true);
+		SidebarClass::Power.Draw_Me(true);
 	}
 
 	if (DAT_00B049CC) {
@@ -1852,11 +1814,11 @@ void RadarClass::Redraw_Radar(bool complete)
 
 void Flush_Speech(void);
 void FUN_00752480(int index, int position, int flags);
-void Add_Speech_Hold(void);
+int Add_Speech_Hold(void);
 bool Is_Speech_Finished(int index);
-void FUN_00408390(void);
-int FUN_00408410(void);
-void FUN_005BF580(void);
+void AudioStreamerFadeOutAllStreams(void);
+int AudioStreamerAllFaded(void);
+void Movie_Audio_Suspend(void);
 
 // FUNCTION: GAMEMD 0x00656EC0
 void RadarClass::Render_Radar(void)
@@ -1986,16 +1948,16 @@ void RadarClass::Update_Transmission(void)
 		case 1:
 			if (Is_Speech_Finished(TransmissionVox)) {
 				if (DAT_00B45B68) {
-					FUN_00408390();
+					AudioStreamerFadeOutAllStreams();
 				}
 				unknown_14B8 = 2;
 			}
 			break;
 		case 2:
-			if (DAT_00B45B68 == 0 || FUN_00408410()) {
+			if (DAT_00B45B68 == 0 || AudioStreamerAllFaded()) {
 				if (DAT_00B45B68) {
 					Remove_Speech_Hold();
-					FUN_005BF580();
+					Movie_Audio_Suspend();
 				}
 				Radar_Activate(3, false);
 				unknown_14C0.EndLooping();
@@ -2006,8 +1968,8 @@ void RadarClass::Update_Transmission(void)
 	}
 }
 
-void FUN_007529E0(void);
-void FUN_005BF530(void);
+int FUN_007529E0(void);
+void Movie_Audio_Resume(void);
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);
 
@@ -2065,7 +2027,7 @@ void RadarClass::Play_Movie(void)
 		DebugString("Radar: Movie done.\n");
 		RadarState = RSTATE_MOVIE_DONE;
 		Radar_Activate(SuspendedRadarMode, false);
-		FUN_005BF530();
+		Movie_Audio_Resume();
 		hold = has;
 		unknown_14C0.EndLooping();
 		unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOff, 1.0f, 0x2000), NULL);
@@ -2147,7 +2109,7 @@ static bool Is_Diplomacy_Control(int const (&controls)[8], int id)
 	return false;
 }
 // FUNCTION: GAMEMD 0x00657DA0
-LRESULT CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int handled = UI::StandardWndProc(dialog, message, wparam, lparam);
 	if (handled) {
@@ -2181,11 +2143,11 @@ LRESULT CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam,
 					SendMessage(allianceControl, BM_SETCHECK, ally, 0);
 					FUN_00603DD0(allianceControl, house->Is_Ally(PlayerPtr));
 					hasAllianceControls = true;
-					if (Unsorted::MuteSWLaunches || !house->FUN_0050B730()) {
+					if (Unsorted::MuteSWLaunches || !house->Is_Human_Player()) {
 						EnableWindow(allianceControl, FALSE);
 					}
 				}
-				if (!house->FUN_0050B730()) {
+				if (!house->Is_Human_Player()) {
 					ShowWindow(chatControl, SW_HIDE);
 				} else {
 					if (!Unsorted::MuteSWLaunches) {
@@ -2391,9 +2353,9 @@ void RadarClass::Update_Diplomacy_Rows(HWND dialog)
 	FUN_00658330(dialog, local, first);
 }
 
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
-	HWND __fastcall BeginDialog(int resource, WNDPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
+	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
@@ -2410,7 +2372,7 @@ void RadarClass::FUN_006586D0(void)
 	Keyboard->Clear();
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
-		UI::FocusOnWindow(dialog);
+		OwnerDraw::Display_Dialog(dialog);
 		result = 0;
 		while (true) {
 			if (UI::Updated()) {
