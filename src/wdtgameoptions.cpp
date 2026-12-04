@@ -193,3 +193,7 @@ int MapSizeGameOption::Get_Display_Priority(const rc_ptr<WDTTerritory> & territo
 
 // SYNTHETIC: GAMEMD 0x007678C0
 // ??_GMapSizeGameOption@WorldDominationTour@@UAEPAXI@Z
+
+char const * DAT_007F7088[4] = {
+	"WDT:SmallMap", "WDT:MediumMap", "WDT:LargeMap", "WDT:VeryLargeMap"
+};

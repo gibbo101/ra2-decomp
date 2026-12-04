@@ -2228,3 +2228,12 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 		TrapPrintCRC = RA2MDINI.Get_Int("SyncBug", "PrintCRC", 0x7FFFFFFF);
 	}
 }
+
+char const * SessionClass::DialMethodCheck[ DIAL_METHODS ] = {
+	"T",
+	"P"
+};
+
+const char * const SessionClass::CallWaitStringIDs[CALL_WAIT_STRINGS_NUM] = {
+	"TXT_CWAIT_STAR70", "TXT_CWAIT_70NUM", "TXT_CWAIT_1170", "TXT_CUSTOM"
+};

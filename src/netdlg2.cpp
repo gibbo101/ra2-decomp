@@ -1349,7 +1349,7 @@ void __fastcall FUN_00600C70(LPARAM lparam, bool flag);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
 char * __fastcall FUN_007350C0(wchar_t const * text);
-extern wchar_t DAT_008304FC[];
+
 extern bool DAT_00AC0269;
 
 // FUNCTION: GAMEMD 0x005DDBD0
@@ -1362,7 +1362,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		Update_Observer_Buttons(window);
 
 		SendDlgItemMessage(window, 0x541, EM_SETLIMITTEXT, 16, 0);
-		SendDlgItemMessage(window, 0x541, 0x4eb, 0, (LPARAM)DAT_008304FC);
+		SendDlgItemMessage(window, 0x541, 0x4eb, 0, (LPARAM)L",");
 		SendDlgItemMessage(window, 0x541, 0x4d1, 1, 0);
 		wchar_t * handle = Narrow_To_Wide(Session.Handle);
 		HWND edit = GetDlgItem(window, 0x541);

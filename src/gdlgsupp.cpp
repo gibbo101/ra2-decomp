@@ -804,7 +804,7 @@ wchar_t const * __fastcall FUN_004E5A10(int color)
 }
 
 struct GDLetterEntry { void const *Text; int Value; int Owner; };
-extern GDLetterEntry DAT_008B3FC0[5];
+GDLetterEntry DAT_008B3FC0[5];
 
 // FUNCTION: GAMEMD 0x004E5AC0
 void FUN_004E5AC0(void)

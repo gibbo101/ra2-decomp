@@ -420,3 +420,5 @@ void GadgetClass::Set_Size(int w, int h)
 
 // SYNTHETIC: GAMEMD 0x004E1AD0
 // ??_GLinkClass@@UAEPAXI@Z
+
+const char *GadgetClass::CurrentColorScheme = DEFAULT_GADGET_SCHEME;

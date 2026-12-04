@@ -76,9 +76,6 @@ void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall SendPublicGameopts(char const * text);
 bool Set_Scenario_Info_From_Index(int slot);
 int __fastcall RandomMapWaypointCount(int value);
-extern int DAT_0088098C;
-extern int DAT_00880990;
-extern int DAT_00880994;
 void __fastcall Next_Map(CoopCampaignClass * camp);
 void Init_Random(void);
 
@@ -86,7 +83,7 @@ HWND WS_Find_Dialog(int id);
 HWND GameoptWindow(void);
 void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
 extern char DAT_0082DC84[];
-extern char DAT_0081F1D4[];
+
 char * __fastcall FUN_007350C0(wchar_t const * text);
 int DAT_00ABF460[8];
 void __fastcall FUN_005EBC00(HWND dialog, int count);
@@ -784,7 +781,7 @@ bool MPCooperative::vt_entry_64(void)
 	}
 	FUN_004068E0(DAT_0082DC84, buffer);
 	SendPublicGameopts(buffer);
-	FUN_004068E0(DAT_0081F1D4);
+	FUN_004068E0("@@@@ Sent\n");
 	return(true);
 }
 
@@ -1217,9 +1214,9 @@ void MPCooperative::vt_entry_A0(bool playerWon)
 	GameSpeed = Session.Options.GameSpeed;
 	Session.MultiplayerObserver = 0;
 	Map.Set_Cursor_Shape(NULL);
-	DAT_0088098C = 0;
-	DAT_00880990 = 0;
-	DAT_00880994 = -1;
+	Map.PendingObjectPtr = 0;
+	Map.PendingObject = 0;
+	Map.PendingHouse = HOUSE_NONE;
 	for (int n = 0; n < 4; n++) {
 		Session.Score[n].Kills[Session.CurGame] = -1;
 	}

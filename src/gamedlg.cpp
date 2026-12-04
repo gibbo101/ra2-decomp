@@ -41,7 +41,7 @@ namespace UI {
 }
 
 extern CCToolTip * ToolTips;
-extern unsigned char DAT_00A8EDDC;
+extern bool DAT_00A8EDDC;
 extern int FUN_00407000(void);
 extern BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
@@ -346,3 +346,19 @@ void __fastcall Game_Controls_Dialog_On_COMMAND(HWND window, int id, int unused,
 			break;
 	}
 }
+
+char const * DAT_00822730[7] = {
+	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
+};
+
+char const * DAT_0082274C[7] = {
+	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
+};
+
+char const * DAT_00822768[3] = {
+	"TXT_LOW", "TXT_MEDIUM", "TXT_HIGH"
+};
+
+char const * DAT_00822774[3] = {
+	"TXT_EASY", "TXT_NORMAL", "TXT_HARD"
+};
