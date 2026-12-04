@@ -6525,7 +6525,7 @@ address,name,result,size,source,symbol
 0x0052B970,_$E145,MATCH,18,src/init.cpp,_$E145
 0x0052B990,_$E148,MATCH,26,src/init.cpp,_$E148
 0x0052B9B0,FUN_0052B9B0,MATCH,161,src/init.cpp,?FUN_0052B9B0@@YIXPAUHWND__@@@Z
-0x0052BA60,Init_Game,MATCH,4333,src/init.cpp,?Init_Game@@YIHXZ
+0x0052BA60,Init_Game,MATCH,4333,src/init.cpp,?Init_Game@@YIHHQAPAD@Z
 0x0052CB50,FUN_0052CB50,MATCH,44,src/init.cpp,?FUN_0052CB50@@YI_NXZ
 0x0052CB80,FUN_0052CB80,MATCH,1,src/init.cpp,?FUN_0052CB80@@YIXXZ
 0x0052CB90,Init_Campaigns,MATCH,473,src/init.cpp,?Init_Campaigns@@YIXXZ
@@ -6893,7 +6893,7 @@ address,name,result,size,source,symbol
 0x00538AE0,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z,MATCH,73,src/init.cpp,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z
 0x00538B30,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z,MATCH,74,src/init.cpp,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z
 0x00538B80,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z,MATCH,134,src/init.cpp,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z
-0x00538C10,FUN_00538C10,MATCH,15,src/init.cpp,?FUN_00538C10@@YIXXZ
+0x00538C10,_$E210,MATCH,15,src/init.cpp,_$E210
 0x00538C20,_$E7,MATCH,23,src/interpal.cpp,_$E7
 0x00538C40,Read_Interpolation_Palette,MATCH,120,src/interpal.cpp,?Read_Interpolation_Palette@@YIXPBD@Z
 0x00538CC0,Write_Interpolation_Palette,MATCH,113,src/interpal.cpp,?Write_Interpolation_Palette@@YIXPBD@Z
@@ -19246,7 +19246,7 @@ address,name,result,size,source,symbol
 0x007B84D0,Process_Mouse_Unthreaded,MATCH,25,src/wwmous.cpp,?Process_Mouse_Unthreaded@@YAXXZ
 0x007B84F0,Start_Mouse_Thread,MATCH,278,src/wwmous.cpp,?Start_Mouse_Thread@@YAXXZ
 0x007B8610,Mouse_Thread,MATCH,160,src/wwmous.cpp,?Mouse_Thread@@YGKPAX@Z
-0x007B86B0,FUN_007B86B0,MATCH,116,src/wwmous.cpp,?FUN_007B86B0@@YAXXZ
+0x007B86B0,FUN_007B86B0,MATCH,116,src/wwmous.cpp,?FUN_007B86B0@@YIXXZ
 0x007B8730,WWMouseClass::WWMouseClass,MATCH,408,src/wwmous.cpp,??0WWMouseClass@@QAE@PAVDSurface@@PAUHWND__@@@Z
 0x007B88D0,WWMouseClass::~WWMouseClass,MATCH,144,src/wwmous.cpp,??1WWMouseClass@@UAE@XZ
 0x007B8960,WWMouseClass::Calc_Confining_Rect,MATCH,139,src/wwmous.cpp,?Calc_Confining_Rect@WWMouseClass@@QAEXXZ
