@@ -210,6 +210,7 @@ FrameSyncStruct::FrameSyncStruct(void)
 // _$E209
 FrameSyncStruct SyncBarFrameSync[7];
 
+
 void __fastcall FUN_00543090(IPXManagerClass *ipx);
 void __fastcall FUN_00543080(IPXManagerClass *ipx);
 
@@ -3508,8 +3509,8 @@ void Send_Port_Unreachable(void)
 {
 	DebugString("Sending NET_PORT_UNREACHABLE packets\n");
 	if (Session.Type == GAME_INTERNET) {
-		FUN_00543080(&Ipx);
-		int pending = FUN_005422D0(&Ipx);
+		Ipx.Global_Channel_Clear_FieldC8();
+		int pending = Ipx.Global_Num_Send();
 		for (int i = 0; i < OwnerTalk.ConnectionList.Count(); i++) {
 			GlobalPacketType packet;
 			memset(&packet, 0, 0x2f);
@@ -3523,14 +3524,14 @@ void Send_Port_Unreachable(void)
 			}
 		}
 		CDTimerClass<SystemTimerClass> timer(300);
-		while (FUN_005422D0(&Ipx) > pending) {
+		while (Ipx.Global_Num_Send() > pending) {
 			if (!timer()) {
 				break;
 			}
 			Call_Back();
 		}
 		if (Session.Type == GAME_INTERNET) {
-			FUN_00543090(&Ipx);
+			Ipx.Global_Channel_Set_FieldC8();
 		}
 	}
 }
@@ -4309,7 +4310,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 			retry_timer = resend_delta;
 			Send_FrameSync(net, my_sent);
 			if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
-				FUN_00543080(&Ipx);
+				Ipx.Global_Channel_Clear_FieldC8();
 				DebugString("Time to send IM_STILL_HERE packets\n");
 				StillHerePacketBuffer packet;
 				packet.StillHere.Command = NET_IM_STILL_HERE;
@@ -4335,7 +4336,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				if (Session.Type == GAME_MODEM || Session.Type == GAME_NULL_MODEM || Session.ViaPacketRouter) {
 					DebugString("Resending progress message\n");
 					if (Session.Type == GAME_INTERNET) {
-						FUN_00543080(&Ipx);
+						Ipx.Global_Channel_Clear_FieldC8();
 					}
 					Session.Update_Progress(Scen->IsRandom ? 200 : 100);
 					progress_timer = 180;
@@ -4346,7 +4347,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 
 		if (dialog_timer.Value() == 0) {
 			if (Session.Type == GAME_INTERNET) {
-				FUN_00543080(&Ipx);
+				Ipx.Global_Channel_Clear_FieldC8();
 			}
 			int fresh = reconnect_dlg == 0;
 			int reconn = first_time == 0;
@@ -4361,7 +4362,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					FUN_00543090(&Ipx);
+					Ipx.Global_Channel_Set_FieldC8();
 				}
 				if (!DAT_00B04878) {
 					Send_Port_Unreachable();
@@ -4380,7 +4381,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				}
 				Send_Port_Unreachable();
 				if (Session.Type == GAME_INTERNET) {
-					FUN_00543090(&Ipx);
+					Ipx.Global_Channel_Set_FieldC8();
 				}
 				return RC_NOT_RESPONDING;
 			}
@@ -4395,7 +4396,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					FUN_00543090(&Ipx);
+					Ipx.Global_Channel_Set_FieldC8();
 				}
 				return RC_NOT_RESPONDING;
 			}
@@ -4429,7 +4430,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 							Close_Reconnect_Dialog();
 						}
 						if (Session.Type == GAME_INTERNET) {
-							FUN_00543090(&Ipx);
+							Ipx.Global_Channel_Set_FieldC8();
 						}
 						Send_Port_Unreachable();
 						return RC_NOT_RESPONDING;
@@ -4446,7 +4447,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					FUN_00543090(&Ipx);
+					Ipx.Global_Channel_Set_FieldC8();
 				}
 				return RC_SCENARIO_MISMATCH;
 			} else if (rc == RC_DOLIST_FULL) {
@@ -4454,7 +4455,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					FUN_00543090(&Ipx);
+					Ipx.Global_Channel_Set_FieldC8();
 				}
 				Send_Port_Unreachable();
 				return RC_DOLIST_FULL;
@@ -4518,7 +4519,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 		surface->Fill_Rect(rect, 0);
 	}
 	if (Session.Type == GAME_INTERNET) {
-		FUN_00543090(&Ipx);
+		Ipx.Global_Channel_Set_FieldC8();
 	}
 	return RC_NORMAL;
 }

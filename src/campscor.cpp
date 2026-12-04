@@ -1146,14 +1146,14 @@ void __fastcall FUN_0046FB50(HWND dialog)
 	}
 }
 
-bool FUN_005DAF20(void);
+bool Net2Callback(void);
 bool WOL_Wait_Callback(void);
 
 // FUNCTION: GAMEMD 0x0046FBD0
 bool Campaign_Score_Service(void)
 {
 	if (Session.Type == GAME_IPX) {
-		return FUN_005DAF20();
+		return Net2Callback();
 	}
 	if (Session.Type == GAME_INTERNET) {
 		return WOL_Wait_Callback();
@@ -1168,8 +1168,6 @@ extern wchar_t DAT_0089E060[];
 BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall FUN_0072D300(int side);
 void FUN_0072D350(void);
-void __fastcall FUN_00543080(IPXManagerClass * ipx);
-void __fastcall FUN_00543090(IPXManagerClass * ipx);
 void Windows_Message_Handler(void);
 bool __fastcall Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
@@ -1199,7 +1197,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 	FUN_0072D300(Scen->PlayerSideIndex);
 	Darken_Surface(NULL, true);
 	if (Session.Type == GAME_INTERNET) {
-		FUN_00543080(&Ipx);
+		Ipx.Global_Channel_Clear_FieldC8();
 	}
 
 	HWND dialog = UI::BeginDialog(0xbc6, FUN_0046DFD0, 0);
@@ -1374,7 +1372,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 		Darken_Surface(NULL, true);
 	}
 	if (Session.Type == GAME_INTERNET) {
-		FUN_00543090(&Ipx);
+		Ipx.Global_Channel_Set_FieldC8();
 	}
 	FUN_0072D350();
 }
