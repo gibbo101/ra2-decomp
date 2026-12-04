@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "audplay.h"
 #include "vox.h"
 
 #include "_mixfile.h"
@@ -90,7 +91,7 @@ YRVoices::~YRVoices(void)
 	}
 	Timer = 0;
 	if (Stream != NULL) {
-		Stream->FUN_00407A90();
+		AudioStreamerDestroy((AudioStreamer *)Stream);
 	}
 }
 
