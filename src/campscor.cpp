@@ -1379,7 +1379,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 extern MPlayerScoreType * DAT_0089DFE0[];
 int DAT_0089E008;
 int DAT_0089E020;
-extern int DAT_0089DFD4;
+int DAT_0089DFD4;
 
 class CampaignEndScoreClass
 {
@@ -1604,3 +1604,7 @@ void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, in
 
 // SYNTHETIC: GAMEMD 0x00471520
 // ??_GCampaignEndScoreClass@@UAEPAXI@Z
+
+MPlayerScoreType * DAT_0089DF80[MAX_MULTI_NAMES];
+
+MPlayerScoreType * DAT_0089DFE0[MAX_MULTI_NAMES];
