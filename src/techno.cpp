@@ -2407,7 +2407,7 @@ void TechnoClass::CreateGap(void)
 		if (PlayerPtr != NULL) {
 			PlayerPtr->IsVisionary = false;
 		}
-		Map.sub_657CE0();
+		Map.Complete_Radar_Refresh();
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 }
@@ -2451,7 +2451,7 @@ void TechnoClass::DestroyGap(void)
 		if (PlayerPtr != NULL) {
 			PlayerPtr->IsVisionary = false;
 		}
-		Map.sub_657CE0();
+		Map.Complete_Radar_Refresh();
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 }
@@ -8623,7 +8623,7 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 
 	if (detected != DETECTED_NONE && visible) {
 		if (!Is_Foot() || ((FootClass *)this)->CurrentTube < 0) {
-			Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
+			RadarEventClass::Create(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
 		}
 	}
 

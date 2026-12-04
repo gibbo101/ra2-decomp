@@ -65,16 +65,14 @@
 #include "need.hh"
 #include <cstdio>
 
-void __fastcall FUN_0048A620(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced, int flags);
 char const * __fastcall Voc_Name(int index);
 int __fastcall FUN_00753250(char const * name);
+bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOINT wp);
 void __fastcall Hold_Scenario(int seconds);
 
 void __fastcall FUN_0053AD00(int, int, int, int);
 void __fastcall FUN_00588AC0(MapClass * map);
 extern int DAT_00842AFC[];
-bool __fastcall FUN_0065D8E0(TeamTypeClass * team, int waypoint);
-bool __fastcall FUN_0065EC30(TeamTypeClass * team, int waypoint);
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
 bool __fastcall FUN_00510F60(int index);
 void __fastcall FUN_0053B460(int duration);
@@ -711,7 +709,7 @@ bool TActionClass::TAction_DAMAGE(HouseClass * , ObjectClass * , TriggerClass * 
 bool TActionClass::TAction_LIGHT_SMALL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	WarheadTypeClass const * warhead = Rule->C4Warhead;
-	FUN_0048A620(Waypoint_As_Coord(), 50, warhead, false, 0);
+	Combat_Lighting(Waypoint_As_Coord(), 50, warhead, false, 0);
 	return(true);
 }
 
@@ -719,7 +717,7 @@ bool TActionClass::TAction_LIGHT_SMALL(HouseClass * , ObjectClass * , TriggerCla
 bool TActionClass::TAction_LIGHT_MEDIUM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	WarheadTypeClass const * warhead = Rule->C4Warhead;
-	FUN_0048A620(Waypoint_As_Coord(), 100, warhead, false, 0);
+	Combat_Lighting(Waypoint_As_Coord(), 100, warhead, false, 0);
 	return(true);
 }
 
@@ -727,7 +725,7 @@ bool TActionClass::TAction_LIGHT_MEDIUM(HouseClass * , ObjectClass * , TriggerCl
 bool TActionClass::TAction_LIGHT_LARGE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	WarheadTypeClass const * warhead = Rule->C4Warhead;
-	FUN_0048A620(Waypoint_As_Coord(), 300, warhead, false, 0);
+	Combat_Lighting(Waypoint_As_Coord(), 300, warhead, false, 0);
 	return(true);
 }
 
@@ -1347,7 +1345,7 @@ bool TActionClass::TAction_DESTROY_TEAM(HouseClass * , ObjectClass * , TriggerCl
 bool TActionClass::TAction_SPAWN_TEAM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Team != NULL) {
-		return(FUN_0065D8E0(Team, -1));
+		return(Do_Reinforcements(Team, -1));
 	}
 	return(false);
 }
@@ -1356,7 +1354,7 @@ bool TActionClass::TAction_SPAWN_TEAM(HouseClass * , ObjectClass * , TriggerClas
 bool TActionClass::TAction_SPAWN_TEAM_AT_WP(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Team == NULL || EffectLocation == -1) return(false);
-	return(FUN_0065D8E0(Team, EffectLocation));
+	return(Do_Reinforcements(Team, EffectLocation));
 }
 
 // FUNCTION: GAMEMD 0x006E1FF0
@@ -1464,7 +1462,7 @@ bool TActionClass::TAction_DO_EXPLOSION(HouseClass * , ObjectClass * , TriggerCl
 		new AnimClass(aptr, coord, 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), Get_Explosion_Z(coord));
 	}
 
-	FUN_0048A620(coord, damage, Weapons[weapon]->WarheadPtr, false, 0);
+	Combat_Lighting(coord, damage, Weapons[weapon]->WarheadPtr, false, 0);
 	Explosion_Damage(coord, damage, NULL, Weapons[weapon]->WarheadPtr, true, NULL);
 	return(true);
 }
@@ -1695,7 +1693,7 @@ bool TActionClass::TAction_DISABLE_TRIGGER(HouseClass * , ObjectClass * , Trigge
 // FUNCTION: GAMEMD 0x006E2BB0
 bool TActionClass::TAction_RADAR_EVENT(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Submit_Radar_Event(Data.RadarEvent, Scen->Get_Waypoint_Cell(EffectLocation));
+	RadarEventClass::Create(Data.RadarEvent, Scen->Get_Waypoint_Cell(EffectLocation));
 	return(true);
 }
 
@@ -2013,7 +2011,7 @@ bool TActionClass::TAction_SET_TECH_LEVEL(HouseClass * , ObjectClass * , Trigger
 bool TActionClass::TAction_CHRONO_IN_TEAM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Team != NULL && EffectLocation != -1) {
-		return(FUN_0065EC30(Team, EffectLocation));
+		return(Do_Chrono_Reinforcements(Team, EffectLocation));
 	}
 	return(false);
 }

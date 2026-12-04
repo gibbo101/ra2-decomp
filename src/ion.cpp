@@ -92,7 +92,7 @@ void __fastcall FUN_0053AF40(void);
 void __fastcall FUN_0053B560(void);
 void __fastcall FUN_0053A300(Coord);
 int __fastcall FUN_006D2120(int);
-void __fastcall FUN_0065FA70(int, Cell);
+#include "revent.h"
 DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(HashIterator * it);
 int __fastcall SchemeLibrary_Count(void);
 extern int DAT_00A9FA84;
@@ -114,21 +114,21 @@ DynamicVectorClass<AnimClass const *> LightningStorm::CloudsPresent;
 DynamicVectorClass<AnimClass const *> LightningStorm::BoltsPresent;
 
 // SYNTHETIC: GAMEMD 0x00539560 SYMBOL
-// _$E164
+// _$E165
 // SYNTHETIC: GAMEMD 0x00539570 SYMBOL
-// _$E167
+// _$E168
 // SYNTHETIC: GAMEMD 0x00539580 SYMBOL
-// _$E173
+// _$E174
 // SYNTHETIC: GAMEMD 0x005395C0 SYMBOL
-// _$E170
+// _$E171
 // SYNTHETIC: GAMEMD 0x00539620 SYMBOL
-// _$E179
+// _$E180
 // SYNTHETIC: GAMEMD 0x00539660 SYMBOL
-// _$E176
+// _$E177
 // SYNTHETIC: GAMEMD 0x005396C0 SYMBOL
-// _$E184
+// _$E185
 // SYNTHETIC: GAMEMD 0x00539700 SYMBOL
-// _$E182
+// _$E183
 
 // FUNCTION: GAMEMD 0x00539760
 void IonStormClass::Init(void)
@@ -353,7 +353,7 @@ void IonStormClass::Ion_Storm_Begin(int duration, int deferment, Cell cell, Hous
 		LightningStorm::Duration = duration;
 		return;
 	}
-	FUN_0065FA70(13, cell);
+	RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, cell);
 	LightningStorm::Duration = duration;
 	LightningStorm::StartTime = ::Frame;
 	LightningStorm::Active = true;

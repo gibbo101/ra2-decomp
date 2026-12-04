@@ -5762,7 +5762,7 @@ void MapClass::Reshroud(HouseClass * house)
 		}
 		Map.Reveal_Technos(false, false);
 		PlayerPtr->IsVisionary = false;
-		Map.sub_657CE0();
+		Map.Complete_Radar_Refresh();
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 }
@@ -5789,7 +5789,7 @@ void MapClass::Shroud_The_Map(HouseClass * house)
 		}
 		Map.All_To_Look(false, false);
 		PlayerPtr->IsVisionary = false;
-		Map.sub_657CE0();
+		Map.Complete_Radar_Refresh();
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 }
@@ -5820,7 +5820,7 @@ void MapClass::FUN_00577C90(HouseClass * house)
 		}
 		Map.Reveal_Technos(false, false);
 		PlayerPtr->IsVisionary = false;
-		Map.sub_657CE0();
+		Map.Complete_Radar_Refresh();
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 }
@@ -5869,7 +5869,7 @@ void MapClass::Reveal(HouseClass * house)
 				}
 			}
 			Map.Reveal_Technos(false, false);
-			Map.sub_657CE0();
+			Map.Complete_Radar_Refresh();
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
 	}
@@ -5901,7 +5901,7 @@ void MapClass::Reveal_The_Map(HouseClass * house)
 				}
 				cellptr = Map.Iterate();
 			}
-			Map.sub_657CE0();
+			Map.Complete_Radar_Refresh();
 			Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 		}
 	}

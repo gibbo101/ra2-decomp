@@ -2260,7 +2260,7 @@ void Assign_Houses(void)
 }
 
 // FUNCTION: GAMEMD 0x00688380
-DynamicVectorClass<Cell> Build_Start_Waypoint_List(void)
+DynamicVectorClass<Cell> Build_Start_Waypoint_List(char official)
 {
 	DynamicVectorClass<Cell> waypts;
 
@@ -2307,7 +2307,7 @@ DynamicVectorClass<Cell> Build_Start_Waypoint_List(void)
 	return(waypts);
 }
 
-DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
+
 
 // FUNCTION: GAMEMD 0x006886B0
 void Create_Units(bool official)
@@ -2346,7 +2346,7 @@ void Create_Units(bool official)
 	int average_cost = total_cost / total_objs;
 	int max_value = unit_count * average_cost;
 
-	DynamicVectorClass<Cell> waypts = FUN_00688380(official);
+	DynamicVectorClass<Cell> waypts = Build_Start_Waypoint_List(official);
 	bool taken[16];
 	for (int index = 0; index < ARRAY_SIZE(taken); index++) {
 		taken[index] = false;
