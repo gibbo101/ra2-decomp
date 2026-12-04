@@ -972,7 +972,7 @@ int g_IsChannelCreator;
 int DAT_00B77E14;
 int DAT_00B73A20;
 int DAT_00B77D70;
-extern int DAT_00B77A88;
+int DAT_00B77A88;
 
 void __fastcall Draw_Player_List(int keep_selection, bool flag);
 
@@ -2787,11 +2787,11 @@ int DAT_00B76474;
 int DAT_00B766B8;
 int DAT_00B76958;
 int DAT_00B76910;
-extern int DAT_00B77798;
+int DAT_00B77798;
 int DAT_00B768F8;
 int DAT_00B76AC0;
 int DAT_00B73680;
-extern int DAT_00B77790;
+int DAT_00B77790;
 
 // FUNCTION: GAMEMD 0x00783C80
 void __fastcall Draw_Player_List(int keep_selection, bool flag)
@@ -6737,11 +6737,9 @@ extern int DAT_00B76474;
 extern int DAT_00B766B8;
 extern int DAT_00B76958;
 extern int DAT_00B76910;
-extern int DAT_00B77798;
 extern int DAT_00B768F8;
 extern int DAT_00B76AC0;
 extern int DAT_00B73680;
-extern int DAT_00B77790;
 int * DAT_00B77E98;
 namespace OwnerDraw {
 	void __fastcall DrawCampaignMenuTransition(HWND window, bool reverse);
