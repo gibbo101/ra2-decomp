@@ -22,7 +22,7 @@ GadgetClass * GadgetClass::Focused;
 
 extern int WideScreenThreshold;
 extern int DAT_007F5BF4;
-extern GadgetClass * DAT_008B3E94;
+GadgetClass * DAT_008B3E94;
 
 // FUNCTION: GAMEMD 0x004E12D0
 int GadgetClass::Get_Color_Scheme(void)

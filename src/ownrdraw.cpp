@@ -302,27 +302,27 @@ BOOL CALLBACK ODAddWindowToList(HWND window, ArrayList<HWND> * list);
 SurfaceCacheClass SurfaceCache;
 
 namespace OwnerDraw {
-	extern int ControlInsetPx;
-	extern int ListSelectionFillColor;
+	int ControlInsetPx;
+	int ListSelectionFillColor;
 	int DefaultBorderColor;
-	extern int ScrollButtonBevelAlpha;
+	int ScrollButtonBevelAlpha;
 	int PrimaryTextColor;
-	extern int AltComboTextColor;
-	extern int ImeCompositionTextColor;
-	extern int CaretColor;
-	extern int UnusedMidGrayColor;
-	extern int AltSelectionFillColor;
+	int AltComboTextColor;
+	int ImeCompositionTextColor;
+	int CaretColor;
+	int UnusedMidGrayColor;
+	int AltSelectionFillColor;
 	int AltBorderColor;
-	extern int BevelLightColor;
-	extern int BevelShadowColor;
+	int BevelLightColor;
+	int BevelShadowColor;
 	int DisabledTextColor;
-	extern int AltDisabledTextColor;
+	int AltDisabledTextColor;
 	int DisabledBorderColor;
-	extern int AltDisabledBorderColor;
-	extern int DisabledOverlayAlpha;
-	extern int SelectedTabTextColor;
-	extern int TooltipBackgroundColor;
-	extern int UnusedDarkAccentColor;
+	int AltDisabledBorderColor;
+	int DisabledOverlayAlpha;
+	int SelectedTabTextColor;
+	int TooltipBackgroundColor;
+	int UnusedDarkAccentColor;
 }
 
 // FUNCTION: GAMEMD 0x00600560
@@ -4331,7 +4331,7 @@ extern int SidebarWidth;
 #include "msanim.h"
 namespace OwnerDraw {
 extern SHPStruct *SmallButtonAnimShape;
-extern SHPStruct *SideButtonShape;
+SHPStruct *SideButtonShape;
 }
 extern Rect *DAT_00B0FC24;
 extern Rect *DAT_00B0FC4C;
@@ -4538,7 +4538,7 @@ void __fastcall FUN_0060B610(HWND window)
 }
 
 namespace OwnerDraw {
-extern HWND CurrentDialogHwnd;
+HWND CurrentDialogHwnd;
 }
 
 // FUNCTION: GAMEMD 0x0060B740
@@ -5129,7 +5129,7 @@ void FUN_0060D440(void)
 {
 }
 
-extern int DAT_00AC48CC;
+int DAT_00AC48CC;
 namespace OwnerDraw { LRESULT CALLBACK ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 LRESULT CALLBACK FUN_0060D520(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 namespace UI { void RegisterComboDropAndNewEditClasses(void); }
@@ -5374,7 +5374,7 @@ BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam)
 }
 }
 
-extern int DAT_00AC48D8;
+int DAT_00AC48D8;
 void __fastcall ODDrawBevelDarken(Rect const & rect, Surface & surface, int xpos, int ypos);
 namespace OwnerDraw {
 int __fastcall PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int unknown);
@@ -5546,8 +5546,8 @@ bool OwnerDraw::End_Tooltip(void)
 
 namespace OwnerDraw {
 int CachedSurfaceCount;
-extern HWND ComboDropActiveDropHwnd;
-extern HWND ComboDropActiveParentHwnd;
+HWND ComboDropActiveDropHwnd;
+HWND ComboDropActiveParentHwnd;
 int __fastcall ServiceIMEMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int GetIMEResult(void);
 void CancelIMEComposition(void);
@@ -6407,7 +6407,7 @@ LRESULT CALLBACK OwnerDraw::SysTabHandler(HWND window, UINT message, WPARAM wpar
 }
 
 namespace OwnerDraw {
-extern SHPStruct *CloseButtonShape;
+SHPStruct *CloseButtonShape;
 ConvertClass *GetSideButtonConvert(void);
 }
 ConvertClass *FUN_0072B050(void);
@@ -6919,7 +6919,7 @@ int __fastcall FUN_006149B0(HWND window, wchar_t *out, int size, int *cursor)
 	return wcslen(out);
 }
 
-extern int DAT_00AC48C8;
+int DAT_00AC48C8;
 namespace OwnerDraw { wchar_t ConvertIMECharToWide(WPARAM, LPARAM); }
 
 // FUNCTION: GAMEMD 0x00614B30
@@ -9055,7 +9055,7 @@ void ODInitMasks(void)
 	ODBComponentMask <<= DSurface::Get_Blue_Right();
 }
 
-extern char const * DAT_00833654;
+char const * DAT_00833654 = "dbak6440.pcx";
 
 // FUNCTION: GAMEMD 0x0061F210
 void ODCacheImages(void)
@@ -11027,7 +11027,7 @@ template class ArrayList<HWND>;
 // ??_G?$DNode@PAUHWND__@@UWinData@OwnerDraw@@@@QAEPAXI@Z
 template class DNode<HWND, OwnerDraw::WinData>;
 
-extern HWND DAT_00AC48D0;
+HWND DAT_00AC48D0;
 namespace OwnerDraw {
 	extern HWND ComboDropActiveParentHwnd;
 	extern HWND ComboDropActiveDropHwnd;
