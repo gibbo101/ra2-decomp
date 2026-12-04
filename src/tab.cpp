@@ -24,6 +24,8 @@
 
 #include <cmath>
 
+extern bool Debug_Map;
+
 // SYNTHETIC: GAMEMD 0x006CF990 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006CF9B0 SYMBOL
@@ -143,7 +145,6 @@ struct FileSystem {
 	static void * __fastcall LoadWholeFileEx(char const * name, bool & allocated);
 };
 
-namespace Unsorted { extern bool ArmageddonMode; }
 
 bool __fastcall FUN_0072F430(void);
 
@@ -267,7 +268,7 @@ void TabClass::Init_IO(void)
 {
 	BASECLASS::Init_IO();
 
-	if (!Unsorted::ArmageddonMode && FUN_0072F430()) {
+	if (!Debug_Map && FUN_0072F430()) {
 		Setup_Command_Buttons();
 		FUN_006D1130();
 	}
@@ -481,7 +482,7 @@ void TabClass::Draw_It(bool complete)
 		}
 	}
 drawn:
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		Draw_Credits_Tab();
 		Credits.Graphic_Logic(true);
 		if (redraw) {

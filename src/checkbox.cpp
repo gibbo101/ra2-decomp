@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_surface.h"
 #include "rect.h"
 #include "checkbox.h"
 #include "_xmouse.h"
@@ -22,9 +23,9 @@ int CheckBoxClass::Draw_Me(int forced)
 	if (BASECLASS::Draw_Me(forced)) {
 		MouseCursor->Hide_Mouse();
 		Draw_Box(Rect(X, Y, Width, Height), BOXSTYLE_DOWN, false);
-		DSurface::Temp->Fill_Rect(Rect(X+1, Y+1, Width-1, Height-1), NormalDrawer->Convert_Pixel(GREY));
+		LogicalSurface->Fill_Rect(Rect(X+1, Y+1, Width-1, Height-1), NormalDrawer->Convert_Pixel(GREY));
 		if (IsOn) {
-			DSurface::Temp->Fill_Rect(Rect(X+1, Y+1, Width-1, Height-1), NormalDrawer->Convert_Pixel(LTGREEN));
+			LogicalSurface->Fill_Rect(Rect(X+1, Y+1, Width-1, Height-1), NormalDrawer->Convert_Pixel(LTGREEN));
 		}
 		MouseCursor->Show_Mouse();
 		return(true);

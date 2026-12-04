@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "ipxaddr.h"
 #include "wsproto.h"
 #include "_xmouse.h"
@@ -58,7 +59,6 @@ extern int DAT_00AA0478;
 extern int DAT_00AA0368;
 extern unsigned int DAT_00AA036C;
 extern int DAT_00AA0370;
-namespace Unsorted { extern int CurrentFrame; }
 
 struct MouseRecord {
 	int Frame;
@@ -370,7 +370,7 @@ int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_
 		if (DAT_00AA0434 != DAT_00AA043C || DAT_00AA0438 != DAT_00AA0440) {
 			rec.mouse.Type = 1;
 			rec.mouse.Counter = MessageLoopCount;
-			rec.mouse.Frame = Unsorted::CurrentFrame;
+			rec.mouse.Frame = ::Frame;
 			EnterCriticalSection(&DAT_00AA0400);
 			MouseCursor->Set_Mouse_Point(DAT_00AA0434, DAT_00AA0438);
 			rec.mouse.X = DAT_00AA0434;
@@ -435,7 +435,7 @@ top:
 		}
 		rec.message.Type = 0;
 		rec.message.Counter = MessageLoopCount;
-		rec.message.Frame = Unsorted::CurrentFrame;
+		rec.message.Frame = ::Frame;
 		rec.message.Message = *msg;
 		rec.message.Message.hwnd = (HWND)index;
 		STM_AccessTransfer(DAT_00AA0460, &rec, 0x28);

@@ -60,7 +60,7 @@ void FUN_0072D350(void);
 void __fastcall FUN_0072E9F0(Surface * surface, Rect * rect);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-int __fastcall FUN_00622B50(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // SYNTHETIC: GAMEMD 0x006C8E50 SYMBOL
 // _$E38
@@ -118,7 +118,7 @@ extern int DAT_00A80238;
 // FUNCTION: GAMEMD 0x006C8FF0
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int handled = FUN_00622B50(window, message, wparam, lparam);
+	int handled = UI::StandardWndProc(window, message, wparam, lparam);
 	if (handled) {
 		return handled;
 	}

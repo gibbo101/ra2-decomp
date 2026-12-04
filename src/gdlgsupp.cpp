@@ -382,7 +382,7 @@ wchar_t const * __fastcall FUN_004E42A0(int color)
 
 struct GDColorEntry { wchar_t const *Abbrev; int Value; int Owner; };
 extern GDColorEntry DAT_008B4038[9];
-extern int DAT_008316A8[9];
+extern COLORREF PlayerColorTable[9];
 
 // FUNCTION: GAMEMD 0x004E43C0
 void Init_Color_Entries(void)
@@ -397,7 +397,7 @@ void Init_Color_Entries(void)
 	DAT_008B4038[7].Abbrev = StringTable::LoadString("GUI:PinkAbbrev", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x1e2);
 	DAT_008B4038[8].Abbrev = StringTable::LoadString("GUI:GrayAbbrev", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x1e3);
 	for (int i = 0; i < 9; i++) {
-		DAT_008B4038[i].Value = DAT_008316A8[i];
+		DAT_008B4038[i].Value = PlayerColorTable[i];
 		DAT_008B4038[i].Owner = -1;
 	}
 }
@@ -823,7 +823,7 @@ bool __fastcall FUN_004E5B40(int slot)
 }
 
 MultiplayerGameMode * Get_Current_Game_Mode(void);
-bool __cdecl FUN_0077D970(void);
+bool __fastcall FUN_0077D970(void);
 
 // FUNCTION: GAMEMD 0x004E5B60
 void __fastcall FUN_004E5B60(HWND dialog, int id)

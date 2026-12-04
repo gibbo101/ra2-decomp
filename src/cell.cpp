@@ -27,6 +27,7 @@
 #include "dbgprint.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "fog.h"
 #include "globals.h"
 #include "goptions.h"
@@ -1371,13 +1372,13 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 		ShapeFlags_Type flags = ShapeFlags_Type(zeroalpha ? 0x10600 : 0x20600);
 
 		if (IsFoundationCopyHere) {
-			Draw_Shape(*DSurface::Temp, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
+			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
 				1, point + xpoint, cliprect, flags, 0, height_offset);
 		} else if (ok) {
-			Draw_Shape(*DSurface::Temp, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
+			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
 				0, point + xpoint, cliprect, flags, 0, height_offset);
 		} else {
-			Draw_Shape(*DSurface::Temp, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
+			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
 				Ramp + 2, point + xpoint, cliprect, flags, 0, height_offset);
 		}
 	}
@@ -1524,7 +1525,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 				shapenum += _bridge_variation[(CellID.X & 3) | (4 * (CellID.Y & 3))];
 			}
 
-			Draw_Shape(*DSurface::Temp, *Drawer, shape, shapenum, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, AltBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, shape, shapenum, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, AltBrightness);
 			LastBridgeDrawFrame = Frame;
 			LastBridgeDrawRect = TacticalRect;
 			LastBridgeDrawRedraws = Map.Redraws;
@@ -1550,17 +1551,17 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 		ShapeSet const * tibshape = (ShapeSet const *)overlaytodisplay->Get_Image_Data();
 
 		if (Ramp != RAMP_NONE) {
-			Draw_Shape(*DSurface::Temp, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT, 0, SlopeZShapes[Ramp - 1]);
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT, 0, SlopeZShapes[Ramp - 1]);
 		} else {
-			Draw_Shape(*DSurface::Temp, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT);
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT);
 		}
 	} else if (otype->IsWall) {
-		Draw_Shape(*DSurface::Temp, *ColorSchemes[PlayerPtr->Scheme]->Converter, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_90DEG, Brightness);
+		Draw_Shape(*LogicalSurface, *ColorSchemes[PlayerPtr->Scheme]->Converter, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_90DEG, Brightness);
 	} else if (otype->HeapID == OVERLAY_VEINS) {
 		if (Ramp != RAMP_NONE) {
-			Draw_Shape(*DSurface::Temp, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness, 0, SlopeZShapes[Ramp - 1], 0, Point2D(30, -2));
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness, 0, SlopeZShapes[Ramp - 1], 0, Point2D(30, -2));
 		} else {
-			Draw_Shape(*DSurface::Temp, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness);
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness);
 		}
 	} else {
 		bool flat = otype->IsDrawFlat;
@@ -1569,14 +1570,14 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 			offsetY = 0;
 		}
 		if (otype->IsCrate) {
-			Draw_Shape(*DSurface::Temp, *Drawer, shape, 0, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, shape, 0, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
 		} else if (otype->IsRubble) {
 			ShapeSet const * rubble_shape;
 			int frame;
 			if (!Rubble || !Rubble->FUN_0045F160(&rubble_shape, &frame)) return;
-			Draw_Shape(*DSurface::Temp, *Drawer, rubble_shape, frame, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, rubble_shape, frame, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
 		} else {
-			Draw_Shape(*DSurface::Temp, *Drawer, shape, OverlayData, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, shape, OverlayData, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
 		}
 	}
 }
@@ -1676,7 +1677,7 @@ Rect CellClass::Cell_Render_Rect(void) const
 	Point2D point;
 	TacticalMap->Coord_To_Pixel(Coord_Whole(CellID), point);
 	point.X += -30;
-	point.Y += DSurface::ViewBounds.Y - 15 * Height;
+	point.Y += TacticalRect.Y - 15 * Height;
 
 	Rect rect;
 	rect.X = point.X;
@@ -1722,7 +1723,7 @@ Point2D CellClass::Overlay_Draw_Offset(void) const
 		offset.Y -= 15;
 	}
 	int height_offset = 15 * Height;
-	int view_y = DSurface::ViewBounds.Y;
+	int view_y = TacticalRect.Y;
 	offset.Y += view_y - height_offset;
 	offset += Point2D(30, 15);
 	return(offset);
@@ -1731,7 +1732,7 @@ Point2D CellClass::Overlay_Draw_Offset(void) const
 // FUNCTION: GAMEMD 0x00480180
 void CellClass::Wipe_Depth(Point2D const & point, Rect const & cliprect)
 {
-	IsometricTileTypes[ISOTILE_CLEAR]->Draw_Tile(TileDrawers[0], 0, *DSurface::Temp, point.X, point.Y, cliprect, Height, TileBrightness, 1, 0, false, true, false, false);
+	IsometricTileTypes[ISOTILE_CLEAR]->Draw_Tile(TileDrawers[0], 0, *LogicalSurface, point.X, point.Y, cliprect, Height, TileBrightness, 1, 0, false, true, false, false);
 }
 
 // FUNCTION: GAMEMD 0x004801F0
@@ -1791,7 +1792,7 @@ void CellClass::Draw_Shadow_Cast(Point2D const & point, Rect const & cliprect)
 
 	Fetch_Icon(isotype, subtile, NULL, false);
 	if (isotype->IsShadowCaster) {
-		isotype->Draw_Shadow_Caster(subtile, DSurface::Temp, Point2D(point.X, point.Y - 15 * Height), cliprect, -2 - 15 * (Height - 4));
+		isotype->Draw_Shadow_Caster(subtile, LogicalSurface, Point2D(point.X, point.Y - 15 * Height), cliprect, -2 - 15 * (Height - 4));
 	}
 }
 
@@ -1830,11 +1831,11 @@ void CellClass::Draw_It(Point2D const & xdrawpoint, Rect const & cliprect, bool 
 		Point2D drawpoint(xdrawpoint.X, xdrawpoint.Y - 15 * Height);
 
 		if (ittype->Get_Image_Data()) {
-			ittype->Draw_Tile(Drawer, subtile, *DSurface::Temp, drawpoint.X, drawpoint.Y + DSurface::ViewBounds.Y, cliprect, Height, TileBrightness, true, icon, false, false, false, 0);
+			ittype->Draw_Tile(Drawer, subtile, *LogicalSurface, drawpoint.X, drawpoint.Y + TacticalRect.Y, cliprect, Height, TileBrightness, true, icon, false, false, false, 0);
 		}
 
 		if (Smudge != SMUDGE_NONE) {
-			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(30, DSurface::ViewBounds.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
+			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(30, TacticalRect.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
 		}
 	}
 }
@@ -2506,7 +2507,7 @@ bool CellClass::Goodie_Check(FootClass * object)
 				while (utp == NULL) {
 					utp = UnitTypes[Random_Pick(UNIT_FIRST, (UnitType)(UnitTypes.Count() - 1))];
 					bool is_base = Rule->BaseUnit.Is_In_List(utp);
-					bool human = object->House->FUN_0050B730();
+					bool human = object->House->Is_Human_Player();
 					if (utp->CrateGoodie && (Session.Options.Bases || !is_base) &&
 							(!Session.Options.Bases || !is_base || human || force_mcv)) {
 						break;

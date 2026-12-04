@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "geometry.h"
 #include "airstrike.h"
 #include "_rules.h"
@@ -49,7 +50,6 @@
 // _$E47
 
 extern "C" const CLSID CLSID_AirstrikeClass;
-namespace Unsorted { extern int CurrentFrame; }
 
 // SYNTHETIC: GAMEMD 0x0041D280 SYMBOL
 // _$E78
@@ -179,7 +179,7 @@ HRESULT STDMETHODCALLTYPE AirstrikeClass::GetClassID(CLSID * retval)
 bool AirstrikeClass::FUN_0041D7E0(ObjectClass * target)
 {
 	int recharge = Owner->Veterancy.Is_Elite() ? EliteAirstrikeRechargeTime : AirstrikeRechargeTime;
-	if (!IsOnMission && (int)TeamDissolveFrame + recharge <= Unsorted::CurrentFrame) {
+	if (!IsOnMission && (int)TeamDissolveFrame + recharge <= ::Frame) {
 		return true;
 	}
 	if (target != Target) {
@@ -385,7 +385,7 @@ void AirstrikeClass::FUN_0041DC80(FootClass * foot)
 // FUNCTION: GAMEMD 0x0041DD10
 void AirstrikeClass::FUN_0041DD10(void)
 {
-	TeamDissolveFrame = Unsorted::CurrentFrame;
+	TeamDissolveFrame = ::Frame;
 	IsOnMission = false;
 	unknown_bool_3D = false;
 }

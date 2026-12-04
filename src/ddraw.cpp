@@ -15,8 +15,15 @@
 #include "vector.h"
 #include <cstdio>
 
+LPDIRECTDRAW DirectDrawObject;
+
 // SYNTHETIC: GAMEMD 0x004A3C10 SYMBOL
 // _$E2
+
+int VideoModeWidth = 0;
+int VideoModeHeight = 0;
+bool SurfacesRestored = false;
+bool WindowedMode;
 
 static PALETTEENTRY PaletteEntries[256];
 

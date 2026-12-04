@@ -22,6 +22,7 @@
 #include "combat.h"
 #include "conquer.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "foot.h"
 #include "infantry.h"
 #include "infatype.h"
@@ -42,6 +43,8 @@
 #include "tracker.h"
 #include "vector.h"
 #include "voc.h"
+
+extern bool Debug_Map;
 
 // SYNTHETIC: GAMEMD 0x005F36F0 SYMBOL
 // _$E2
@@ -71,7 +74,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F38E0 SYMBOL
 // _$E47
-namespace Unsorted { extern bool ArmageddonMode; }
 void __fastcall SetNavCycleMode(int mode);
 #include "msanim.h"
 
@@ -448,12 +450,12 @@ void ObjectClass::Unselect(void)
 // FUNCTION: GAMEMD 0x005F4520
 bool ObjectClass::Select(void)
 {
-	if (!Unsorted::ArmageddonMode && (IsInLimbo || IsSelected || !CanBeSelected())) {
+	if (!Debug_Map && (IsInLimbo || IsSelected || !CanBeSelected())) {
 		return(false);
 	}
 
 	TechnoClass * techno = Dynamic_Cast<TechnoClass *>(this);
-	if (!Unsorted::ArmageddonMode && Can_Player_Move() && techno && techno->IsALoaner) {
+	if (!Debug_Map && Can_Player_Move() && techno && techno->IsALoaner) {
 		return(false);
 	}
 	if (techno && techno->IsBeingWarpedOut()) {
@@ -502,7 +504,7 @@ Rect ObjectClass::Get_Visual_Rect(void) const
 		shape_rect.Width,
 		shape_rect.Height);
 
-	if (DSurface::ViewBounds.Is_Overlapping(visual_rect + DSurface::ViewBounds.TopLeft)) {
+	if (TacticalRect.Is_Overlapping(visual_rect + TacticalRect.TopLeft)) {
 		return(visual_rect);
 	}
 
@@ -547,19 +549,19 @@ bool ObjectClass::Render(Rect & cliprect, bool forced, bool extras_only) const
 {
 	Point2D point;
 
-	if (Unsorted::ArmageddonMode || !MainWindow || (forced || IsToDisplay) && !IsInLimbo) {
+	if (Debug_Map || !MainWindow || (forced || IsToDisplay) && !IsInLimbo) {
 		IsToDisplay = false;
 
 		if (TacticalMap->Coord_To_Pixel(Render_Coord(), point) || RTTI == RTTI_PARTICLESYSTEM) {
 
-			cliprect = Intersect(cliprect, DSurface::ViewBounds);
+			cliprect = Intersect(cliprect, TacticalRect);
 
-			if (cliprect.X > DSurface::ViewBounds.X) {
-				point.X += DSurface::ViewBounds.X - cliprect.X;
+			if (cliprect.X > TacticalRect.X) {
+				point.X += TacticalRect.X - cliprect.X;
 			}
 
-			if (cliprect.Y > DSurface::ViewBounds.Y) {
-				point.Y += DSurface::ViewBounds.Y - cliprect.Y;
+			if (cliprect.Y > TacticalRect.Y) {
+				point.Y += TacticalRect.Y - cliprect.Y;
 			}
 
 			Draw_It(point, cliprect);

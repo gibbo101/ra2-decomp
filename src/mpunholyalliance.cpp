@@ -45,7 +45,7 @@
 // SYNTHETIC: GAMEMD 0x005CB380 SYMBOL
 // _$E41
 
-int __fastcall FUN_00688ED0(ObjectClass * object, Cell const & cell, int flag);
+int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 
 // FUNCTION: GAMEMD 0x005CB3A0
 UnholyAlliance::UnholyAlliance(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
@@ -99,7 +99,7 @@ bool UnholyAlliance::SpawnBaseUnits(HouseClass * house, unsigned unused)
 				continue;
 			}
 		}
-		if (!FUN_00688ED0(unit, house->Get_Base_Center(), 3)) {
+		if (!Scan_Place_Object(unit, house->Get_Base_Center(), 3)) {
 			failed = true;
 			delete unit;
 		}

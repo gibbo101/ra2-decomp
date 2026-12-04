@@ -44,4 +44,4 @@ PKey FastKey;
 
 // SYNTHETIC: GAMEMD 0x0040D9F0 SYMBOL
 // _$E38
-namespace Randomizer { Random2Class Global; }
+Random2Class NonCriticalRandomNumber;

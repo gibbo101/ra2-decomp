@@ -21,6 +21,8 @@
 #include "stringtable.h"
 #include "volinfo.h"
 
+DiskID CD::RequiredCD = DISK_ANY;
+
 // SYNTHETIC: GAMEMD 0x00479080 SYMBOL
 // _$E4
 

@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "geometry.h"
 #include "partsys.h"
 #include "_map.h"
@@ -454,7 +455,6 @@ void ParticleSystemClass::Smoke_AI(void)
 	}
 }
 
-namespace Unsorted { extern int CurrentFrame; }
 extern short SineTable[];
 
 static int _FireStepX[FACING_COUNT] = { 1,  1,  0, -1, -1, -1,  0,  1 };
@@ -610,8 +610,8 @@ void ParticleSystemClass::Fire_AI(void)
 		Delete_Me();
 	}
 
-	if (!IsMarkedForDeletion && (!(Unsorted::CurrentFrame % Class->SpawnFrames) || (!(Unsorted::CurrentFrame % 3) && reaimed))) {
-		int index = Unsorted::CurrentFrame % 500;
+	if (!IsMarkedForDeletion && (!(::Frame % Class->SpawnFrames) || (!(::Frame % 3) && reaimed))) {
+		int index = ::Frame % 500;
 
 		Coord delta = Get_Coord() - SpawnCoord;
 		int distsq = delta.Dot_Product(delta);

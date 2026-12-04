@@ -12,6 +12,8 @@
 #include "rect.h"
 #include <cstdio>
 
+WinModemClass * SerialPort;
+
 // SYNTHETIC: GAMEMD 0x00774100 SYMBOL
 // _$E2
 
