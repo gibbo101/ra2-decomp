@@ -1465,7 +1465,7 @@ void SidebarClass::StripClass::Flag_To_Redraw(void)
 	Map.Flag_To_Redraw();
 }
 
-extern unsigned short DAT_00B07BC4[];
+unsigned short DAT_00B07BC4[66];
 
 int DAT_00B0B514;
 void __fastcall FUN_00734250(BuildingClass * building);

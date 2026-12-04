@@ -1493,7 +1493,7 @@ void __fastcall FUN_007336C0(bool redraw)
 }
 
 int DAT_00B0FE70;
-extern char DAT_00B0FD70[];
+char DAT_00B0FD70[100];
 
 // FUNCTION: GAMEMD 0x007339B0
 void __fastcall FUN_007339B0(bool redraw)
