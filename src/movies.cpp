@@ -826,8 +826,6 @@ bool MultiplayerGameMode::vt_entry_BC(void)
 // SYNTHETIC: GAMEMD 0x005C0FE0
 // ??_GMultiplayerBattle@@UAEPAXI@Z
 
-unsigned char __stdcall FUN_005D8C90(int index);
-unsigned char __stdcall FUN_005D8CB0(int index);
 WideWstring __fastcall WideWstring_FromInt(int value);
 
 class MultiplayerBattleTeam : public MultiplayerTeam
@@ -853,13 +851,13 @@ MultiplayerTeam * __fastcall Create_Battle_Team(int index)
 // FUNCTION: GAMEMD 0x005C1090
 bool MultiplayerBattleTeam::IsTeamIncluded(int index)
 {
-	return(FUN_005D8C90(index) ? true : false);
+	return(MultiplayerTeam::IsTeamIncluded(index) ? true : false);
 }
 
 // FUNCTION: GAMEMD 0x005C10B0
 bool MultiplayerBattleTeam::SetPlayerTeam(int player)
 {
-	return(FUN_005D8CB0(player) ? true : false);
+	return(MultiplayerTeam::SetPlayerTeam(player) ? true : false);
 }
 
 // SYNTHETIC: GAMEMD 0x005C10D0
