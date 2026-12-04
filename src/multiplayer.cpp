@@ -60,8 +60,8 @@ extern char DAT_00889F64[];
 bool __fastcall FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
-extern bool DAT_00ABFDD4;
-extern bool DAT_00ABFDD5;
+bool DAT_00ABFDD4;
+bool DAT_00ABFDD5;
 void __cdecl FUN_004068E0(char const * format, ...);
 
 
