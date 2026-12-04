@@ -2555,7 +2555,7 @@ bool SidebarClass::StripClass::Abandon_Production(FactoryClass const * factory)
 
 
 // FUNCTION: GAMEMD 0x006ABC40
-void Zoom_Mode_Control(void)
+void SidebarClass::Zoom_Mode_Control(void)
 {
 	if (Session.Type != GAME_NORMAL) {
 		SpecialDialog = SDLG_SPECIAL;

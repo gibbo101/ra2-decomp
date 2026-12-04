@@ -13493,7 +13493,7 @@ address,size,symbol,source,sha256
 0x006ABAC0,11,?FUN_006ABAC0@StripClass@SidebarClass@@QAE_NXZ,src/sidebar.cpp,505d4f37157d164cfdbf55a1beedbcf6a9f9e02b51708f929fa64028bf466e61
 0x006ABAD0,141,?Abandon_Production@SidebarClass@@QAE_NW4RTTIType@@HPAVFactoryClass@@@Z,src/sidebar.cpp,c362d78e1a2daa2154a3165d2cee6a9b55ca4794a2b40bc16557de27cb9d87c6
 0x006ABB60,221,?Abandon_Production@StripClass@SidebarClass@@QAE_NPBVFactoryClass@@@Z,src/sidebar.cpp,51034283327eaf6ba5ce5acebfa8359d718cf3c1ca31cf3da3d2f1a4bc7c0c4d
-0x006ABC40,20,?Zoom_Mode_Control@@YIXXZ,src/sidebar.cpp,3a5e972b22cd8305a544e9454bf4fab9fe814d98a4e6dac704c7f20105958856
+0x006ABC40,20,?Zoom_Mode_Control@SidebarClass@@QAEXXZ,src/sidebar.cpp,3a5e972b22cd8305a544e9454bf4fab9fe814d98a4e6dac704c7f20105958856
 0x006ABC60,103,?GetObjectTabIdx@SidebarClass@@SIHW4RTTIType@@H_N@Z,src/sidebar.cpp,ad37a28add1859608fd924354759c628a8d11bc6b5f097d8870512cceabab312
 0x006ABCD0,53,?GetObjectTabIdxByCat@SidebarClass@@SIHW4RTTIType@@H_N@Z,src/sidebar.cpp,ecf99c7c60d292a84e8f7b0789fbdf83e190a80ff765dcf6d5544a8b5ca21ea6
 0x006ABD10,29,?FUN_006ABD10@SidebarClass@@QAEHXZ,src/sidebar.cpp,e24448f8e49ab329b21042b62a5463df1bd85c16843937c4ca3e0139981cf337
