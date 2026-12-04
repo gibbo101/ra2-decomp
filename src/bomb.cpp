@@ -108,7 +108,7 @@ void BombClass::Detonate(void)
 			Target->BombVisible = false;
 			Harmless = true;
 			Coord coord = Target->Position;
-			MapClass::DamageArea(coord, Rule->IvanDamage, Owner, Rule->IvanWarhead, true, NULL);
+			Explosion_Damage(coord, Rule->IvanDamage, Owner, Rule->IvanWarhead, true, NULL);
 			new AnimClass(Combat_Anim(Rule->IvanDamage, Rule->IvanWarhead, Map[Cell(coord)].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord));
 			if (Target != NULL && Target->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)Target)->Class->IsBridgeRepairHut) {
 				bool found = false;

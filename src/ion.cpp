@@ -765,7 +765,7 @@ void FUN_0053B080(void)
 	AnimTypeClass const * type = Rule->DominatorSecondAnim;
 	Coord coord = Map[PsyDom::Coords].Center_Coord();
 	PsyDom::Anim = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
-	MapClass::DamageArea(coord, Rule->DominatorDamage, NULL, Rule->DominatorWarhead, true, LightningStorm::Owner);
+	Explosion_Damage(coord, Rule->DominatorDamage, NULL, Rule->DominatorWarhead, true, LightningStorm::Owner);
 	int count = DAT_007ED3D0[Rule->DominatorCaptureRange < 10 ? Rule->DominatorCaptureRange : 10];
 	DynamicVectorClass<TechnoClass *> victims;
 	for (int n = 0; n < count; n++) {
