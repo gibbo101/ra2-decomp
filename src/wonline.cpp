@@ -780,10 +780,10 @@ void __fastcall ViewHTML(const char * name, int no_ask)
 }
 
 extern CCINIClass INI_RA2MD;
-extern int g_AllowPage;
+int g_AllowPage;
 extern int g_AllowFind;
-extern int g_LangFilter;
-extern int g_LobbyMusic;
+int g_LangFilter;
+int g_LobbyMusic;
 extern int g_ShowAllChannels;
 void Load_Observer_Mode(void);
 void Write_Observer_Mode(void);
@@ -905,9 +905,9 @@ int __fastcall Send_Chat_Action(WideWstring const & msg)
 namespace Game { extern int Seed; }
 extern int Seed;
 
-extern int g_RuleCRC;
-extern int g_ArtCRC;
-extern int g_AICRC;
+int g_RuleCRC;
+int g_ArtCRC;
+int g_AICRC;
 
 // FUNCTION: GAMEMD 0x0077E780
 int GetINIHash(void)
@@ -972,9 +972,9 @@ void __fastcall Parse_Channel_Info(char * text, int * first, int * second, int *
 
 extern bool g_GameStartRequested;
 extern int g_IsChannelCreator;
-extern int DAT_00B77E14;
-extern int DAT_00B73A20;
-extern int DAT_00B77D70;
+int DAT_00B77E14;
+int DAT_00B73A20;
+int DAT_00B77D70;
 extern int DAT_00B77A88;
 
 void __fastcall Draw_Player_List(int keep_selection, bool flag);
@@ -982,7 +982,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag);
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 
 void __fastcall Set_Player_Ping(HWND dialog, int side, int flag);
-extern int g_PlayerPings[];
+int g_PlayerPings[MAX_PLAYERS];
 void __cdecl FUN_005E2700(int color, wchar_t const * text, ...);
 void __fastcall FUN_005EDDE0(HWND dialog, bool enable);
 void FUN_005E9850(void);
@@ -1169,7 +1169,7 @@ bool __fastcall Request_Channel_List(int type, unsigned char ping)
 
 extern HANDLE g_WaitEventHandles[18];
 extern unsigned int g_ActiveWaitFlags;
-extern wchar_t g_LastErrorMessage[];
+wchar_t g_LastErrorMessage[256];
 extern char DAT_0084A584[];
 void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag);
 bool __fastcall FUN_007757E0(HWND window, int flag);
@@ -1271,14 +1271,14 @@ bool __fastcall FUN_0077F710(unsigned char ping, bool wait)
 }
 
 extern int g_NextWDTStatePollTime;
-extern unsigned int g_LastChannelLocaleRequestTime;
-extern unsigned int g_LastWDTUserTeamRequestTime;
+unsigned int g_LastChannelLocaleRequestTime;
+unsigned int g_LastWDTUserTeamRequestTime;
 
 extern Dictionary<Wstring, Ladder> * g_ActiveLadder;
 extern int g_InstalledLadderSKU;
 extern int g_SelectedLadderSKU;
 extern int g_GameSKU;
-extern Channel s_TempChannel;
+Channel s_TempChannel;
 extern Server g_GameServer;
 extern Server g_WDTServer;
 extern int WDT_TERRITORY_LOBBY_INDEXES[8];
@@ -1287,13 +1287,13 @@ extern int g_CurrentServerIndex;
 extern int g_TargetServerIndex;
 extern char g_IgnoreNetStatus;
 extern char DAT_00B77DC1;
-extern char g_ConnectionLost;
+bool g_ConnectionLost;
 extern char g_ShowMOTD;
 extern int DAT_0084A1BC;
 extern int g_SuspendChatPump;
 extern int DAT_00B77DB8;
 extern int DAT_00B77DBC;
-extern wchar_t const * g_Lobbies[8];
+wchar_t const * g_Lobbies[8];
 extern DWORD g_dwChatAdvise;
 extern DWORD g_dwNetUtilAdvise;
 extern DWORD g_dwDownloadAdvise;
@@ -1745,7 +1745,7 @@ WideWstring __fastcall User_List_Row_Text(HWND list, int index)
 	return WideWstring(StringTable::LoadString("STT:LobbyListUsers", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xBEF));
 }
 
-extern int DAT_00B77E44;
+int DAT_00B77E44;
 
 // FUNCTION: GAMEMD 0x00781130
 bool __fastcall FUN_00781130(Channel * chan, int mode, int a, int b)
@@ -3844,8 +3844,8 @@ void Shutdown_Chat(void)
 	}
 }
 
-extern char g_WDTHost[];
-extern int g_WDTPort;
+char g_WDTHost[128];
+int g_WDTPort;
 extern int g_LanguageCode;
 
 // FUNCTION: GAMEMD 0x00786270
@@ -7239,7 +7239,7 @@ void __fastcall Close_Wonline_Wait(unsigned int mask)
 
 #include "wsproto.h"
 
-extern int WestwoodOnline_PingTimes[];
+int WestwoodOnline_PingTimes[MAX_PLAYERS];
 extern WinsockInterfaceClass * PacketTransport;
 extern User g_OwnerUser;
 NodeNameType * __fastcall FUN_005E8BF0(wchar_t const * name);
@@ -12712,8 +12712,8 @@ extern int g_SuspendChatPump;
 extern HANDLE DAT_00B736A4;
 extern long g_OnNewNickResult;
 extern int g_UserConsent;
-extern int g_PingsSent;
-extern int g_PingsReceived;
+int g_PingsSent;
+int g_PingsReceived;
 extern int g_MatchPingsReceived;
 void Send_Pending_Ping_Report(void);
 void Service_Pending_Player_Pings(void);
