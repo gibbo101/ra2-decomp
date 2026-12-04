@@ -449,7 +449,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 void __fastcall FUN_00752B70(unsigned char taunt);
 
 #include "ownertalk.h"
-extern int DAT_0081D4E4;
+int DAT_0081D4E4 = 1200;
 
 static inline bool Same_Name(NodeNameType * a, NodeNameType * b)
 {

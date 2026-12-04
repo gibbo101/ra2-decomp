@@ -31,7 +31,7 @@ void Get_CPU_Type(int & cpu_type, bool & mmx, char * vendor_id, int vendor_id_le
 	}
 }
 
-extern char DAT_0084E864;
+char DAT_0084E864;
 
 // FUNCTION: GAMEMD 0x004E6190
 int FUN_004E6190(void)
