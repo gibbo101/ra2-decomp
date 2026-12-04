@@ -7,6 +7,7 @@
 #include <string.h>
 #include "auddsnd.h"
 #include "win.h"
+#include <mmsystem.h>
 
 
 #define vAUD_DRV_MAX_CHANNELS 100
@@ -140,7 +141,7 @@ static AudioSystemMaster _AUD_system_master = {
 	0,
 	0,
 	0,
-	'AUDm',
+	mmioFOURCC('A', 'U', 'D', 'm'),
 	audioLoad,
 	audioUnload,
 	audioOpen,
