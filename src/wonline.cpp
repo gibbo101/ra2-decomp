@@ -971,9 +971,9 @@ bool g_GameStartRequested;
 int g_IsChannelCreator;
 int DAT_00B77E14;
 int DAT_00B73A20;
-int DAT_00B77D70;
 wchar_t DAT_00B75F6C[256];
 wchar_t DAT_00B76238[128];
+int DAT_00B77D70;
 extern int DAT_00B77A88;
 
 void __fastcall Draw_Player_List(int keep_selection, bool flag);
