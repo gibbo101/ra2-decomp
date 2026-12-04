@@ -471,7 +471,6 @@ bool FUN_0077D710(void)
 }
 
 
-unsigned long __stdcall FUN_007C896E(unsigned long value);
 
 // FUNCTION: GAMEMD 0x0077D720
 IPXAddressClass __fastcall FUN_0077D720(User * user)
@@ -480,7 +479,7 @@ IPXAddressClass __fastcall FUN_0077D720(User * user)
 	NetNodeType net;
 	memset(&netnum, 0, sizeof(netnum));
 	memset(&net, 0, sizeof(net));
-	unsigned int ip_addr = FUN_007C896E(user->ipaddr);
+	unsigned int ip_addr = ntohl(user->ipaddr);
 	net[3] = ip_addr & 0xff;
 	net[2] = (ip_addr >> 8) & 0xff;
 	net[1] = (ip_addr >> 16) & 0xff;
@@ -7858,8 +7857,6 @@ extern BOOL (__stdcall * SnmpExtensionInitPtr)(DWORD uptime, HANDLE * trap_event
 extern BOOL (__stdcall * SnmpExtensionQueryPtr)(BYTE pdu_type, SnmpVarBindList * bind_list, AsnInteger32 * error_status, AsnInteger32 * error_index);
 extern LPVOID (__stdcall * SnmpUtilMemAllocPtr)(DWORD bytes);
 extern VOID (__stdcall * SnmpUtilMemFreePtr)(LPVOID mem);
-hostent * __stdcall FUN_007C8980(char const * name);
-int __stdcall FUN_007C897A(void);
 
 #include "ownertalk.h"
 
@@ -8253,16 +8250,16 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 	FUN_004068E0("Chat server port is %d\n", server_port);
 
 	FUN_004068E0("About to call gethostbyname\n");
-	hostent * host_info = FUN_007C8980(server_name);
+	hostent * host_info = gethostbyname(server_name);
 
 	if (!host_info) {
-		FUN_004068E0("gethostbyname failed! Error code %d\n", FUN_007C897A());
+		FUN_004068E0("gethostbyname failed! Error code %d\n", WSAGetLastError());
 		return(false);
 	}
 
 	memcpy(server_address, &host_info->h_addr_list[0][0], 4);
 	unsigned long temp = *((unsigned long *)(&server_address[0]));
-	temp = FUN_007C896E(temp);
+	temp = ntohl(temp);
 	*((unsigned long *)(&server_address[0])) = temp;
 
 	FUN_004068E0("Host address is %d.%d.%d.%d\n", server_address[3], server_address[2], server_address[1], server_address[0]);
@@ -8388,7 +8385,7 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 	while (connection_list.Count()) {
 		tConnInfoStruct * connection = connection_list[0];
 
-		temp = FUN_007C896E(connection->RemoteIP);
+		temp = ntohl(connection->RemoteIP);
 		memcpy(remote_address, (unsigned char *)&temp, 4);
 
 		if (!found && memcmp(remote_address, server_address, 4) == 0) {

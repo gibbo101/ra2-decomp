@@ -34,8 +34,6 @@ extern CCINIClass RA2MDINI;
 extern WinsockInterfaceClass * PacketTransport;
 extern IPXManagerClass Ipx;
 void __cdecl FUN_004068E0(char const * format, ...);
-hostent * __stdcall FUN_007C8980(char const * name);
-int __stdcall FUN_007C897A(void);
 extern int DAT_00B77E1C;
 extern int DAT_00B77E20;
 extern int DAT_00B77E18;
@@ -250,10 +248,10 @@ int FirewallHelperClass::Detect(bool * detected)
 
 		char temp_name[256];
 		strcpy(temp_name, mangler_name_ptr);
-		hostent * host_info = FUN_007C8980(temp_name);
+		hostent * host_info = gethostbyname(temp_name);
 
 		if (!host_info) {
-			FUN_004068E0("gethostbyname failed! Error code %d\n", FUN_007C897A());
+			FUN_004068E0("gethostbyname failed! Error code %d\n", WSAGetLastError());
 			break;
 		}
 
@@ -630,9 +628,9 @@ unsigned short FirewallHelperClass::Get_Next_Mangled_Source_Port(unsigned short 
 	}
 
 	FUN_004068E0("Firewall helper - About to call gethostbyname for %s\n", mangler_name);
-	hostent * host_info = FUN_007C8980(mangler_name);
+	hostent * host_info = gethostbyname(mangler_name);
 	if (!host_info) {
-		FUN_004068E0("gethostbyname failed! Error code %d\n", FUN_007C897A());
+		FUN_004068E0("gethostbyname failed! Error code %d\n", WSAGetLastError());
 		return(source_port);
 	}
 	memcpy(maddress, &host_info->h_addr_list[0][0], 4);
