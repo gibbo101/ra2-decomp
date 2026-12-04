@@ -16431,7 +16431,7 @@ address,name,result,size,source,symbol
 0x00735330,_$E35,MATCH,18,src/unit.cpp,_$E35
 0x00735350,_$E38,MATCH,26,src/unit.cpp,_$E38
 0x00735370,_$E41,MATCH,23,src/unit.cpp,_$E41
-0x00735390,FUN_00735390,MATCH,45,src/unit.cpp,?FUN_00735390@@YIXXZ
+0x00735390,_$E289,MATCH,45,src/unit.cpp,_$E289
 0x007353C0,UnitClass::UnitClass,MATCH,960,src/unit.cpp,??0UnitClass@@QAE@PBVUnitTypeClass@@PAVHouseClass@@@Z
 0x00735780,UnitClass::~UnitClass,MATCH,622,src/unit.cpp,??1UnitClass@@UAE@XZ
 0x007359F0,UnitClass::Tunnel_AI,MATCH,1730,src/unit.cpp,?Tunnel_AI@UnitClass@@QAEXXZ
@@ -16450,7 +16450,7 @@ address,name,result,size,source,symbol
 0x00738910,UnitClass::Active_Click_With,MATCH,88,src/unit.cpp,?Active_Click_With@UnitClass@@UAE_NW4ActionType@@ABVCell@@1_N@Z
 0x00738970,UnitClass::Enter_Idle_Mode,MATCH,959,src/unit.cpp,?Enter_Idle_Mode@UnitClass@@UAE_N_N0@Z
 0x00738D30,UnitClass::Goto_Clear_Spot,MATCH,1652,src/unit.cpp,?Goto_Clear_Spot@UnitClass@@QAE_NXZ
-0x007393B0,_$E289,MATCH,1,src/unit.cpp,_$E289
+0x007393B0,_$E292,MATCH,1,src/unit.cpp,_$E292
 0x007393C0,UnitClass::Try_To_Deploy,MATCH,1784,src/unit.cpp,?Try_To_Deploy@UnitClass@@QAE_NXZ
 0x00739AC0,UnitClass::Deploy,MATCH,516,src/unit.cpp,?Deploy@UnitClass@@QAEXXZ
 0x00739CD0,UnitClass::Undeploy,MATCH,494,src/unit.cpp,?Undeploy@UnitClass@@QAEXXZ

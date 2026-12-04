@@ -86,7 +86,6 @@ namespace Unsorted { extern int CurrentFrame; extern bool MoveFeedback; }
 
 template class IndexClass<int, StaticBufferClass::Entry *>;
 
-extern int DAT_00B1CFA8, DAT_00B1CFAC, DAT_00B1CFB0, DAT_00B1CFB4;
 extern int __fastcall FUN_0050C170(char const * name);
 extern const double DAT_007E3570;
 
@@ -119,14 +118,9 @@ extern const double DAT_007E3570;
 // SYNTHETIC: GAMEMD 0x00735370 SYMBOL
 // _$E41
 
-// FUNCTION: GAMEMD 0x00735390
-void FUN_00735390(void)
-{
-	UnitCompositeDirtyRect.X = DAT_00B1CFA8;
-	UnitCompositeDirtyRect.Y = DAT_00B1CFAC;
-	UnitCompositeDirtyRect.Width = DAT_00B1CFB0;
-	UnitCompositeDirtyRect.Height = DAT_00B1CFB4;
-}
+// SYNTHETIC: GAMEMD 0x00735390 SYMBOL
+// _$E289
+Rect UnitCompositeDirtyRect(RECT_NONE);
 
 // FUNCTION: GAMEMD 0x007353C0
 UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
@@ -1370,7 +1364,7 @@ bool UnitClass::Goto_Clear_Spot(void)
 }
 
 // SYNTHETIC: GAMEMD 0x007393B0 SYMBOL
-// _$E289
+// _$E292
 
 // FUNCTION: GAMEMD 0x007393C0
 bool UnitClass::Try_To_Deploy(void)
