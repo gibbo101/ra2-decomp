@@ -54,9 +54,8 @@
 #include "bench.hh"
 #include <cstring>
 
-struct FileSystem {
-	static void const * LoadFile(char const * name, bool as_shape);
-};
+
+#include "filesystem.h"
 
 template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);
@@ -64,13 +63,6 @@ void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 unsigned int CoopCampUniqueID;
 int Game_Mode_Total(void);
-namespace Powerups {
-extern char const * Effects[19];
-extern int Weights[19];
-extern AnimType Anims[19];
-extern double Arguments[19];
-extern bool Naval[19];
-}
 extern int DAT_008427CC;
 void __fastcall FUN_006CFD20(int button, int slot);
 int __fastcall FUN_006CFCC0(char const * name);
@@ -2239,6 +2231,14 @@ bool RulesClass::AI(CCINIClass const & ini)
 }
 
 #include "trim.h"
+
+namespace Powerups {
+extern char const * Effects[19];
+extern int Weights[19];
+extern AnimType Anims[19];
+extern double Arguments[19];
+extern bool Naval[19];
+}
 
 // FUNCTION: GAMEMD 0x00673E80
 bool RulesClass::Powerups(CCINIClass const & ini)
