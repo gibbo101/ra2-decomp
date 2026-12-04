@@ -11,7 +11,7 @@ Three levels, each a superset of the last:
 | level | command | what you get |
 |---|---|---|
 | stub link | `link.py` | Every object linked with LINK 6, with `/ORDER` laying `.text` out in the original's order. Each function no matched row provides is an int3 stub of its original size. `mapcheck.json` reports, for every matched function, its linked address against its manifest address, and the first place the layout drifts. The image does not run. |
-| hybrid | `link.py --hybrid` | An image meant to run (it was not run for this port). Unmatched code, gaps, `.rdata`, `.data`, the import tables and `.rsrc` take the original's bytes. Every reference in matched code is pinned to the address the original uses, and the CRT, COMSUPP and LIBCPMT tail is laid out as the original's. `compare.json` compares every section with the original. |
+| hybrid | `link.py --hybrid` | A fixed-address executable. Unmatched code, gaps, `.rdata`, `.data`, the import tables and `.rsrc` take the original's bytes. Every reference in matched code is pinned to the address the original uses, and the CRT, COMSUPP and LIBCPMT tail is laid out as the original's. `compare.json` compares every section with the original. |
 | source data | `link.py --hybrid --source-data --search-literals` | Data the objects define (globals, vtables, RTTI, literals, initialiser tables) comes from the objects wherever its bytes and relocation targets equal the original's. |
 
 ## Running it
@@ -246,6 +246,11 @@ The retail 1.001 CD keeps the compiled template order and groups its icon and cu
 images with their group records. Its payload area starts on a 16-byte boundary and
 each payload occupies a multiple of eight bytes. The packer reconstructs both layouts
 and requires the resulting section to equal the input edition byte for byte.
+
+In a Wine 11.0 startup test, the official 1.001 CD executable and its pinned rebuild
+both created the primary surface and reached the launcher notification in WinMain.
+The Steam executable reached the main menu in the same Wine environment.
+[Runtime comparison and breakpoint addresses](https://github.com/gibbo101/ra2-decomp/issues/19#issuecomment-7405368128).
 
 The source-data link also places whole VC6 archive data sections and sized
 common symbols from CRT and SDK members at verified addresses. It resolves
