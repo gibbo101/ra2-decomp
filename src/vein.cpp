@@ -23,6 +23,7 @@
 #include "house.h"
 #include "incdec.h"
 #include "inline.h"
+#include "diagonalfacing.h"
 #include "isotype.h"
 #include "lightcon.h"
 #include "mixfile.h"
@@ -742,7 +743,7 @@ void VeinholeMonsterClass::Destroy_Monster(void)
 
 	for (FacingType dir = FACING_FIRST; dir < FACING_COUNT; dir++) {
 		CellClass & adj = cptr.Adjacent_Cell(dir);
-		if (dir % 2 != 0) {
+		if (Facing_Is_Diagonal(dir)) {
 			adj.Overlay = OVERLAY_NONE;
 			adj.OverlayData = 0;
 		} else {
