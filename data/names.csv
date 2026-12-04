@@ -6276,3 +6276,12 @@ address,name,symbol,evidence
 0x00B04970,CELL_DIAG_SLOPE_ANGLE,src/radar.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049F4,BRIDGE_LEPTON_HEIGHT,src/radar.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049E8,CELL_CENTER_COORD,src/radar.cpp::_CELL_CENTER_COORD,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
+0x007F7540,IID_IChat,_IID_IChat,The 16 bytes in the WOL type library match the GUID at this address. 0x7853c2 in src/wonline.cpp references it.
+0x007F7550,IID_IChatEvent,_IID_IChatEvent,The 16 bytes in the WOL type library match the GUID at this address. 0x785460 in src/wonline.cpp references it.
+0x007F7560,IID_IDownload,_IID_IDownload,The 16 bytes in the WOL type library match the GUID at this address. 0x785588 in src/wonline.cpp references it.
+0x007F7570,IID_IDownloadEvent,_IID_IDownloadEvent,The 16 bytes in the WOL type library match the GUID at this address. 0x7855d3 in src/wonline.cpp references it.
+0x007F7580,IID_INetUtil,_IID_INetUtil,The 16 bytes in the WOL type library match the GUID at this address. 0x7854b8 in src/wonline.cpp references it.
+0x007F7590,IID_INetUtilEvent,_IID_INetUtilEvent,The 16 bytes in the WOL type library match the GUID at this address. 0x78553a in src/wonline.cpp references it.
+0x007F75E0,CLSID_Chat,_CLSID_Chat,The 16 bytes in the WOL type library match the GUID at this address. 0x7853ca in src/wonline.cpp references it.
+0x007F75F0,CLSID_Download,_CLSID_Download,The 16 bytes in the WOL type library match the GUID at this address. 0x785590 in src/wonline.cpp references it.
+0x007F7600,CLSID_NetUtil,_CLSID_NetUtil,The 16 bytes in the WOL type library match the GUID at this address. 0x7854c0 in src/wonline.cpp references it.
