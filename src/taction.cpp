@@ -101,10 +101,6 @@ extern bool DAT_0088099A;
 extern bool DAT_0088099B;
 extern bool DAT_0088099C;
 void __fastcall Lock_Scenario_Input(void);
-extern DynamicVectorClass<TriggerClass *> DAT_00A8EAE8;
-#define Triggers DAT_00A8EAE8
-extern DynamicVectorClass<TagClass *> DAT_00B0E720;
-#define Tags DAT_00B0E720
 extern bool UserInputLocked;
 void __fastcall FUN_007315A0(void);
 extern wchar_t DAT_00887734[];
