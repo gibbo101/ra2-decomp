@@ -38,5 +38,7 @@ public:
 };
 
 extern FirewallHelperClass FirewallHelper;
+extern char DAT_00B73E44[64][128];
+extern int DAT_00B76338[64];
 
 #endif
