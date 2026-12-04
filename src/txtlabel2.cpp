@@ -130,123 +130,123 @@ void FUN_00730100(void);
 void FUN_00730400(void);
 void Free_Sidebar_Rects(void);
 void Load_Interface_Shapes(void);
-extern int DAT_00B0FA20;
+int DAT_00B0FA20;
 void FUN_0072B130(void);
 void FUN_0072B230(void);
 #include "goptions.h"
 extern GameOptionsClass Options;
-extern char const * DAT_00844C44;
-extern char const * DAT_00844C48;
-extern char const * DAT_00844C4C;
-extern char const * DAT_00844C50;
-extern char const * DAT_00844C54;
-extern bool DAT_00B0FC90;
-extern bool DAT_00B0FC91;
-extern bool DAT_00B0FC92;
-extern bool DAT_00B0FC93;
-extern bool DAT_00B0FC94;
+char const * DAT_00844C44 = "PUDLGBGN.SHP";
+char const * DAT_00844C48 = "PUDLGBGA.SHP";
+char const * DAT_00844C4C = "PUDLGBGS.SHP";
+char const * DAT_00844C50 = "PUDLGBGY.SHP";
+char const * DAT_00844C54 = "MNBTTN.SHP";
+bool DAT_00B0FC90;
+bool DAT_00B0FC91;
+bool DAT_00B0FC92;
+bool DAT_00B0FC93;
+bool DAT_00B0FC94;
 extern SHPStruct * DAT_00B0FC80;
 extern SHPStruct * DAT_00B0FC84;
 extern SHPStruct * DAT_00B0FC88;
 extern SHPStruct * DAT_00B0FC8C;
-extern char const * DAT_00844BA4;
-extern char const * DAT_00844BA0;
-extern char const * DAT_00844B9C;
-extern char const * DAT_00844BA8;
-extern char const * DAT_00844BE4;
-extern char const * DAT_00844BE8;
-extern char const * DAT_00844BEC;
-extern PaletteClass * DAT_00B0FB64;
-extern PaletteClass * DAT_00B0FB6C;
+char const * DAT_00844BA4 = "DIALOG.PAL";
+char const * DAT_00844BA0 = "DIALOGY.PAL";
+char const * DAT_00844B9C = "DIALOGN.PAL";
+char const * DAT_00844BA8 = "MAINBTTN.PAL";
+char const * DAT_00844BE4 = "SHELL.PAL";
+char const * DAT_00844BE8 = "SHELL2.PAL";
+char const * DAT_00844BEC = "SDBTNANM.PAL";
+PaletteClass * DAT_00B0FB64;
+PaletteClass * DAT_00B0FB6C;
 extern PaletteClass * DAT_00B0FB5C;
-extern PaletteClass * DAT_00B0FB74;
-extern PaletteClass * DAT_00B0FBC8;
-extern PaletteClass * DAT_00B0FBD0;
-extern PaletteClass * DAT_00B0FBD8;
-extern ConvertClass * DAT_00B0FB68;
-extern ConvertClass * DAT_00B0FB70;
-extern ConvertClass * DAT_00B0FB60;
-extern ConvertClass * DAT_00B0FB78;
-extern ConvertClass * DAT_00B0FBCC;
-extern ConvertClass * DAT_00B0FBD4;
-extern ConvertClass * DAT_00B0FBDC;
-extern bool DAT_00B0FBE0;
-extern bool DAT_00B0FC0C;
-extern char const * DAT_00844CD4;
-extern char const * DAT_00844CD8;
-extern char const * DAT_00844CDC;
-extern char const * DAT_00844CE0;
-extern char const * DAT_00844CE4;
-extern char const * DAT_00844CE8;
-extern char const * DAT_00844CEC;
-extern char const * DAT_00844CF0;
-extern char const * DAT_00844CF4;
-extern char const * DAT_00844CF8;
-extern bool DAT_00B0FC95;
-extern bool DAT_00B0FC96;
-extern bool DAT_00B0FC97;
-extern bool DAT_00B0FC98;
-extern bool DAT_00B0FC99;
-extern bool DAT_00B0FC9A;
-extern bool DAT_00B0FC9B;
-extern bool DAT_00B0FC9C;
-extern bool DAT_00B0FC9D;
-extern bool DAT_00B0FC9E;
+PaletteClass * DAT_00B0FB74;
+PaletteClass * DAT_00B0FBC8;
+PaletteClass * DAT_00B0FBD0;
+PaletteClass * DAT_00B0FBD8;
+ConvertClass * DAT_00B0FB68;
+ConvertClass * DAT_00B0FB70;
+ConvertClass * DAT_00B0FB60;
+ConvertClass * DAT_00B0FB78;
+ConvertClass * DAT_00B0FBCC;
+ConvertClass * DAT_00B0FBD4;
+ConvertClass * DAT_00B0FBDC;
+bool DAT_00B0FBE0;
+bool DAT_00B0FC0C;
+char const * DAT_00844CD4 = "SDBTNANM.SHP";
+char const * DAT_00844CD8 = "SDMPBTN.SHP";
+char const * DAT_00844CDC = "SDWRNTMP.SHP";
+char const * DAT_00844CE0 = "MNSCRNS.SHP";
+char const * DAT_00844CE4 = "MNSCRNL.SHP";
+char const * DAT_00844CE8 = "SDTP.SHP";
+char const * DAT_00844CEC = "SDBTNBKGD.SHP";
+char const * DAT_00844CF0 = "SDBTM.SHP";
+char const * DAT_00844CF4 = "LWSCRNS.SHP";
+char const * DAT_00844CF8 = "LWSCRNL.SHP";
+bool DAT_00B0FC95;
+bool DAT_00B0FC96;
+bool DAT_00B0FC97;
+bool DAT_00B0FC98;
+bool DAT_00B0FC99;
+bool DAT_00B0FC9A;
+bool DAT_00B0FC9B;
+bool DAT_00B0FC9C;
+bool DAT_00B0FC9D;
+bool DAT_00B0FC9E;
 extern SHPStruct * DAT_00B0FAC4;
-extern SHPStruct * DAT_00B0F9DC;
-extern SHPStruct * DAT_00B0FAC0;
+SHPStruct * DAT_00B0F9DC;
+SHPStruct * DAT_00B0FAC0;
 extern SHPStruct * DAT_00B0FB50;
 extern SHPStruct * DAT_00B0FA04;
-extern SHPStruct * DAT_00B0FAF8;
-extern SHPStruct * DAT_00B0FA74;
-extern SHPStruct * DAT_00B0FA38;
-extern SHPStruct * DAT_00B0FAE8;
-extern SHPStruct * DAT_00B0FA54;
-extern Rect * DAT_00B0FC10;
-extern Rect * DAT_00B0FC14;
-extern Rect * DAT_00B0FC18;
-extern Rect * DAT_00B0FC1C;
-extern Rect * DAT_00B0FC20;
-extern Rect * DAT_00B0FC24;
-extern Rect * DAT_00B0FC28;
-extern Rect * DAT_00B0FC2C;
+SHPStruct * DAT_00B0FAF8;
+SHPStruct * DAT_00B0FA74;
+SHPStruct * DAT_00B0FA38;
+SHPStruct * DAT_00B0FAE8;
+SHPStruct * DAT_00B0FA54;
+Rect * DAT_00B0FC10;
+Rect * DAT_00B0FC14;
+Rect * DAT_00B0FC18;
+Rect * DAT_00B0FC1C;
+Rect * DAT_00B0FC20;
+Rect * DAT_00B0FC24;
+Rect * DAT_00B0FC28;
+Rect * DAT_00B0FC2C;
 void __fastcall Uncache_Shape(char const * name);
-extern Rect * DAT_00B0FC30;
-extern Rect * DAT_00B0FC34;
-extern Rect * DAT_00B0FC38;
-extern Rect * DAT_00B0FC3C;
-extern Rect * DAT_00B0FC40;
-extern Rect * DAT_00B0FC44;
-extern Rect * DAT_00B0FC48;
-extern Rect * DAT_00B0FC4C;
-extern Rect * DAT_00B0FC50;
-extern Rect * DAT_00B0FC54;
+Rect * DAT_00B0FC30;
+Rect * DAT_00B0FC34;
+Rect * DAT_00B0FC38;
+Rect * DAT_00B0FC3C;
+Rect * DAT_00B0FC40;
+Rect * DAT_00B0FC44;
+Rect * DAT_00B0FC48;
+Rect * DAT_00B0FC4C;
+Rect * DAT_00B0FC50;
+Rect * DAT_00B0FC54;
 extern Rect * DAT_00B0FC58;
-extern Rect * DAT_00B0FC5C;
-extern Rect * DAT_00B0FC60;
-extern Rect * DAT_00B0FC64;
-extern Rect * DAT_00B0FC68;
-extern Rect * DAT_00B0FC6C;
+Rect * DAT_00B0FC5C;
+Rect * DAT_00B0FC60;
+Rect * DAT_00B0FC64;
+Rect * DAT_00B0FC68;
+Rect * DAT_00B0FC6C;
 
-extern char const * DAT_00844C34;
-extern char const * DAT_00844C38;
-extern char const * DAT_00844C3C;
-extern char const * DAT_00844C40;
-extern char const * DAT_00844BAC;
-extern char const * DAT_00844BB0;
-extern char const * DAT_00844BB4;
-extern char const * DAT_00844BB8;
-extern char const * DAT_00844BBC;
-extern PaletteClass * DAT_00B0FB7C;
-extern PaletteClass * DAT_00B0FB84;
-extern PaletteClass * DAT_00B0FB8C;
-extern PaletteClass * DAT_00B0FB94;
-extern PaletteClass * DAT_00B0FB9C;
-extern ConvertClass * DAT_00B0FB80;
-extern ConvertClass * DAT_00B0FB88;
-extern ConvertClass * DAT_00B0FB90;
-extern ConvertClass * DAT_00B0FB98;
-extern ConvertClass * DAT_00B0FBA0;
+char const * DAT_00844C34 = "TTLBR640.SHP";
+char const * DAT_00844C38 = "TTLBR800.SHP";
+char const * DAT_00844C3C = "SPLDBRS.SHP";
+char const * DAT_00844C40 = "SPLDBRL.SHP";
+char const * DAT_00844BAC = "LDSCRN.PAL";
+char const * DAT_00844BB0 = "LDSCRNA.PAL";
+char const * DAT_00844BB4 = "LDSCRNS.PAL";
+char const * DAT_00844BB8 = "LDSCRNS.PAL";
+char const * DAT_00844BBC = "SPLDBR.PAL";
+PaletteClass * DAT_00B0FB7C;
+PaletteClass * DAT_00B0FB84;
+PaletteClass * DAT_00B0FB8C;
+PaletteClass * DAT_00B0FB94;
+PaletteClass * DAT_00B0FB9C;
+ConvertClass * DAT_00B0FB80;
+ConvertClass * DAT_00B0FB88;
+ConvertClass * DAT_00B0FB90;
+ConvertClass * DAT_00B0FB98;
+ConvertClass * DAT_00B0FBA0;
 
 void FUN_0072AF10(void);
 void Load_Interface_Art(void);
@@ -610,18 +610,18 @@ ConvertClass * FUN_0072B520(void)
 }
 
 namespace Game { extern int ObserverMode; }
-extern int DAT_00B0FD68;
-extern char const * DAT_00844BC4;
-extern char const * DAT_00844C0C;
-extern char const * DAT_00844C1C;
-extern char const * DAT_00844C10;
-extern char const * DAT_00844C14;
-extern char const * DAT_00844C28;
-extern char const * DAT_00844C20;
-extern char const * DAT_00844C18;
-extern char const * DAT_00844C2C;
-extern char const * DAT_00844C24;
-extern char const * DAT_00844C30;
+int DAT_00B0FD68;
+char const * DAT_00844BC4 = "MPLSOBS.PAL";
+char const * DAT_00844C0C = "MPLSU.PAL";
+char const * DAT_00844C1C = "MPLSK.PAL";
+char const * DAT_00844C10 = "MPLSF.PAL";
+char const * DAT_00844C14 = "MPLSG.PAL";
+char const * DAT_00844C28 = "MPLSUK.PAL";
+char const * DAT_00844C20 = "MPLSL.PAL";
+char const * DAT_00844C18 = "MPLSI.PAL";
+char const * DAT_00844C2C = "MPLSC.PAL";
+char const * DAT_00844C24 = "MPLSR.PAL";
+char const * DAT_00844C30 = "MPYLS.PAL";
 
 void FUN_0072B870(void);
 
@@ -705,13 +705,13 @@ void FUN_0072B870(void)
 	}
 }
 
-extern bool DAT_00B0FD5D;
-extern bool DAT_00B0FD5C;
+bool DAT_00B0FD5D;
+bool DAT_00B0FD5C;
 extern SHPStruct * DAT_00B0FB54;
-extern PaletteClass * DAT_00B0FD60;
-extern ConvertClass * DAT_00B0FD64;
-extern char const * DAT_00844DC4;
-extern char const * DAT_00844DC8;
+PaletteClass * DAT_00B0FD60;
+ConvertClass * DAT_00B0FD64;
+char const * DAT_00844DC4 = "WOLSoundOptions.shp";
+char const * DAT_00844DC8 = "WOLSoundOptions.PAL";
 
 void FUN_0072B9E0(void);
 void Load_Side_Animation_Palette(void);
@@ -796,13 +796,13 @@ void FUN_0072BA80(void)
 	}
 }
 
-extern bool DAT_00B0FD51;
-extern bool DAT_00B0FD50;
+bool DAT_00B0FD51;
+bool DAT_00B0FD50;
 extern SHPStruct * DAT_00B0FB2C;
-extern PaletteClass * DAT_00B0FD54;
-extern ConvertClass * DAT_00B0FD58;
-extern char const * DAT_00844DBC;
-extern char const * DAT_00844DC0;
+PaletteClass * DAT_00B0FD54;
+ConvertClass * DAT_00B0FD58;
+char const * DAT_00844DBC = "WOLOptions.shp";
+char const * DAT_00844DC0 = "WOLOptions.PAL";
 
 void FUN_0072BBC0(void);
 void FUN_0072BBF0(void);
@@ -887,13 +887,13 @@ void FUN_0072BC60(void)
 	}
 }
 
-extern bool DAT_00B0FD45;
-extern bool DAT_00B0FD44;
+bool DAT_00B0FD45;
+bool DAT_00B0FD44;
 extern SHPStruct * DAT_00B0FA98;
-extern PaletteClass * DAT_00B0FD48;
-extern ConvertClass * DAT_00B0FD4C;
-extern char const * DAT_00844DB4;
-extern char const * DAT_00844DB8;
+PaletteClass * DAT_00B0FD48;
+ConvertClass * DAT_00B0FD4C;
+char const * DAT_00844DB4 = "AutoLoginQuery.shp";
+char const * DAT_00844DB8 = "AutoLoginQuery.PAL";
 
 void FUN_0072BDA0(void);
 void FUN_0072BDD0(void);
@@ -978,13 +978,13 @@ void FUN_0072BE40(void)
 	}
 }
 
-extern bool DAT_00B0FD39;
-extern bool DAT_00B0FD38;
+bool DAT_00B0FD39;
+bool DAT_00B0FD38;
 extern SHPStruct * DAT_00B0FA9C;
-extern PaletteClass * DAT_00B0FD3C;
-extern ConvertClass * DAT_00B0FD40;
-extern char const * DAT_00844DAC;
-extern char const * DAT_00844DB0;
+PaletteClass * DAT_00B0FD3C;
+ConvertClass * DAT_00B0FD40;
+char const * DAT_00844DAC = "quickmatch.shp";
+char const * DAT_00844DB0 = "quickmatch.PAL";
 
 void FUN_0072BF80(void);
 void FUN_0072BFB0(void);
@@ -1069,13 +1069,13 @@ void FUN_0072C020(void)
 	}
 }
 
-extern bool DAT_00B0FD2D;
-extern bool DAT_00B0FD2C;
+bool DAT_00B0FD2D;
+bool DAT_00B0FD2C;
 extern SHPStruct * DAT_00B0FA4C;
-extern PaletteClass * DAT_00B0FD30;
-extern ConvertClass * DAT_00B0FD34;
-extern char const * DAT_00844DA4;
-extern char const * DAT_00844DA8;
+PaletteClass * DAT_00B0FD30;
+ConvertClass * DAT_00B0FD34;
+char const * DAT_00844DA4 = "BuddyList.shp";
+char const * DAT_00844DA8 = "BuddyList.PAL";
 
 void FUN_0072C160(void);
 void FUN_0072C190(void);
@@ -1160,13 +1160,13 @@ void FUN_0072C200(void)
 	}
 }
 
-extern bool DAT_00B0FD21;
-extern bool DAT_00B0FD20;
+bool DAT_00B0FD21;
+bool DAT_00B0FD20;
 extern SHPStruct * DAT_00B0FA30;
-extern PaletteClass * DAT_00B0FD24;
-extern ConvertClass * DAT_00B0FD28;
-extern char const * DAT_00844D9C;
-extern char const * DAT_00844DA0;
+PaletteClass * DAT_00B0FD24;
+ConvertClass * DAT_00B0FD28;
+char const * DAT_00844D9C = "NewNick2.shp";
+char const * DAT_00844DA0 = "NewNick2.PAL";
 
 void FUN_0072C340(void);
 void FUN_0072C370(void);
@@ -1251,13 +1251,13 @@ void FUN_0072C3E0(void)
 	}
 }
 
-extern bool DAT_00B0FD15;
-extern bool DAT_00B0FD14;
+bool DAT_00B0FD15;
+bool DAT_00B0FD14;
 extern SHPStruct * DAT_00B0FA64;
-extern PaletteClass * DAT_00B0FD18;
-extern ConvertClass * DAT_00B0FD1C;
-extern char const * DAT_00844D94;
-extern char const * DAT_00844D98;
+PaletteClass * DAT_00B0FD18;
+ConvertClass * DAT_00B0FD1C;
+char const * DAT_00844D94 = "RegistrationScreen.shp";
+char const * DAT_00844D98 = "RegistrationScreen.PAL";
 
 void FUN_0072C520(void);
 void FUN_0072C550(void);
@@ -1342,13 +1342,13 @@ void FUN_0072C5C0(void)
 	}
 }
 
-extern bool DAT_00B0FD09;
-extern bool DAT_00B0FD08;
+bool DAT_00B0FD09;
+bool DAT_00B0FD08;
 extern SHPStruct * DAT_00B0FB0C;
-extern PaletteClass * DAT_00B0FD0C;
-extern ConvertClass * DAT_00B0FD10;
-extern char const * DAT_00844D8C;
-extern char const * DAT_00844D90;
+PaletteClass * DAT_00B0FD0C;
+ConvertClass * DAT_00B0FD10;
+char const * DAT_00844D8C = "LoginScreen.shp";
+char const * DAT_00844D90 = "LoginScreen.PAL";
 
 void FUN_0072C700(void);
 void FUN_0072C730(void);
@@ -1433,13 +1433,13 @@ void FUN_0072C7A0(void)
 	}
 }
 
-extern bool DAT_00B0FCFD;
-extern bool DAT_00B0FCFC;
+bool DAT_00B0FCFD;
+bool DAT_00B0FCFC;
 extern SHPStruct * DAT_00B0F9E8;
-extern PaletteClass * DAT_00B0FD00;
-extern ConvertClass * DAT_00B0FD04;
-extern char const * DAT_00844D84;
-extern char const * DAT_00844D88;
+PaletteClass * DAT_00B0FD00;
+ConvertClass * DAT_00B0FD04;
+char const * DAT_00844D84 = "MultiplaySelection.shp";
+char const * DAT_00844D88 = "MultiplaySelection.PAL";
 
 void FUN_0072C8E0(void);
 void FUN_0072C910(void);
@@ -1524,13 +1524,13 @@ void FUN_0072C980(void)
 	}
 }
 
-extern bool DAT_00B0FCF0;
-extern bool DAT_00B0FCF1;
+bool DAT_00B0FCF0;
+bool DAT_00B0FCF1;
 extern SHPStruct * DAT_00B0FA60;
-extern PaletteClass * DAT_00B0FCF4;
-extern ConvertClass * DAT_00B0FCF8;
-extern char const * DAT_00844D7C;
-extern char const * DAT_00844D80;
+PaletteClass * DAT_00B0FCF4;
+ConvertClass * DAT_00B0FCF8;
+char const * DAT_00844D7C = "MnScrnLMyInformation.shp";
+char const * DAT_00844D80 = "MnScrnLMyInformation.PAL";
 
 void FUN_0072CAC0(void);
 void FUN_0072CAF0(void);
@@ -1614,11 +1614,11 @@ void FUN_0072CB60(void)
 		DAT_00B0FCF8 = NULL;
 	}
 }
-extern bool DAT_00B0FC73;
-extern bool DAT_00B0FC7C;
-extern SHPStruct * DAT_00B0FAD0;
-extern PaletteClass * DAT_00B0FC74;
-extern ConvertClass * DAT_00B0FC78;
+bool DAT_00B0FC73;
+bool DAT_00B0FC7C;
+SHPStruct * DAT_00B0FAD0;
+PaletteClass * DAT_00B0FC74;
+ConvertClass * DAT_00B0FC78;
 
 void FUN_0072CC90(void);
 void FUN_0072CCB0(void);
@@ -1700,13 +1700,13 @@ void FUN_0072CD20(void)
 		DAT_00B0FC78 = NULL;
 	}
 }
-extern bool DAT_00B0FCE4;
-extern bool DAT_00B0FCE5;
+bool DAT_00B0FCE4;
+bool DAT_00B0FCE5;
 extern SHPStruct * DAT_00B0FAAC;
-extern PaletteClass * DAT_00B0FCE8;
-extern ConvertClass * DAT_00B0FCEC;
-extern char const * DAT_00844D74;
-extern char const * DAT_00844D78;
+PaletteClass * DAT_00B0FCE8;
+ConvertClass * DAT_00B0FCEC;
+char const * DAT_00844D74 = "MnScrnLCustomMatchLobby.shp";
+char const * DAT_00844D78 = "MnScrnLCustomMatchLobby.pal";
 
 void FUN_0072CE60(void);
 void FUN_0072CE90(void);
@@ -1790,13 +1790,13 @@ void FUN_0072CF00(void)
 		DAT_00B0FCEC = NULL;
 	}
 }
-extern bool DAT_00B0FCD8;
-extern bool DAT_00B0FCD9;
+bool DAT_00B0FCD8;
+bool DAT_00B0FCD9;
 extern SHPStruct * DAT_00B0FA18;
-extern PaletteClass * DAT_00B0FCDC;
-extern ConvertClass * DAT_00B0FCE0;
-extern char const * DAT_00844D6C;
-extern char const * DAT_00844D70;
+PaletteClass * DAT_00B0FCDC;
+ConvertClass * DAT_00B0FCE0;
+char const * DAT_00844D6C = "MnScrnLCoopGameSetup.shp";
+char const * DAT_00844D70 = "MnScrnLCoopGameSetup.PAL";
 
 void FUN_0072D040(void);
 void FUN_0072D070(void);
@@ -1880,13 +1880,13 @@ void FUN_0072D0E0(void)
 		DAT_00B0FCE0 = NULL;
 	}
 }
-extern bool DAT_00B0FCCD;
-extern bool DAT_00B0FCCE;
+bool DAT_00B0FCCD;
+bool DAT_00B0FCCE;
 extern SHPStruct * DAT_00B0FAB8;
-extern PaletteClass * DAT_00B0FCD0;
-extern ConvertClass * DAT_00B0FCD4;
-extern char const * DAT_00844D64;
-extern char const * DAT_00844D68;
+PaletteClass * DAT_00B0FCD0;
+ConvertClass * DAT_00B0FCD4;
+char const * DAT_00844D64 = "MnScrnLCustomizeBattle.shp";
+char const * DAT_00844D68 = "MnScrnLCustomizeBattle.PAL";
 
 void FUN_0072D220(void);
 void FUN_0072D250(void);
@@ -1971,36 +1971,36 @@ void FUN_0072D2C0(void)
 	}
 }
 
-extern bool DAT_00B0FBAC;
-extern bool DAT_00B0FC70;
-extern bool DAT_00B0FC71;
-extern bool DAT_00B0FC72;
-extern SHPStruct * DAT_00B0FB34;
-extern SHPStruct * DAT_00B0FB00;
-extern SHPStruct * DAT_00B0FB30;
-extern PaletteClass * DAT_00B0FBA4;
-extern ConvertClass * DAT_00B0FBA8;
-extern char const * DAT_00844BC8;
-extern char const * DAT_00844BCC;
-extern char const * DAT_00844BD0;
-extern char const * DAT_00844C58;
-extern char const * DAT_00844C5C;
-extern char const * DAT_00844C60;
-extern char const * DAT_00844C64;
-extern char const * DAT_00844C68;
-extern char const * DAT_00844C6C;
-extern char const * DAT_00844C70;
-extern char const * DAT_00844C74;
-extern char const * DAT_00844C78;
-extern char const * DAT_00844C7C;
-extern char const * DAT_00844C80;
-extern char const * DAT_00844C84;
-extern char const * DAT_00844C88;
-extern char const * DAT_00844C8C;
-extern char const * DAT_00844C90;
-extern char const * DAT_00844C94;
-extern char const * DAT_00844C98;
-extern char const * DAT_00844C9C;
+bool DAT_00B0FBAC;
+bool DAT_00B0FC70;
+bool DAT_00B0FC71;
+bool DAT_00B0FC72;
+SHPStruct * DAT_00B0FB34;
+SHPStruct * DAT_00B0FB00;
+SHPStruct * DAT_00B0FB30;
+PaletteClass * DAT_00B0FBA4;
+ConvertClass * DAT_00B0FBA8;
+char const * DAT_00844BC8 = "ASCORE.PAL";
+char const * DAT_00844BCC = "SSCORE.PAL";
+char const * DAT_00844BD0 = "YSCORE.PAL";
+char const * DAT_00844C58 = "ASCRBKSM.SHP";
+char const * DAT_00844C5C = "ASCRBKMD.SHP";
+char const * DAT_00844C60 = "ASCRTSM.SHP";
+char const * DAT_00844C64 = "ASCRTMD.SHP";
+char const * DAT_00844C68 = "ASCRASM.SHP";
+char const * DAT_00844C6C = "ASCRAMD.SHP";
+char const * DAT_00844C70 = "SSCRBKSM.SHP";
+char const * DAT_00844C74 = "SSCRBKMD.SHP";
+char const * DAT_00844C78 = "SSCRTSM.SHP";
+char const * DAT_00844C7C = "SSCRTMD.SHP";
+char const * DAT_00844C80 = "SSCRASM.SHP";
+char const * DAT_00844C84 = "SSCRAMD.SHP";
+char const * DAT_00844C88 = "SSCRBKSM.SHP";
+char const * DAT_00844C8C = "SYCRBKMD.SHP";
+char const * DAT_00844C90 = "SSCRTSM.SHP";
+char const * DAT_00844C94 = "SYCRTMD.SHP";
+char const * DAT_00844C98 = "SSCRASM.SHP";
+char const * DAT_00844C9C = "SYCRAMD.SHP";
 
 void __fastcall FUN_0072D460(int index);
 
@@ -2139,20 +2139,20 @@ void FUN_0072D6F0(void)
 	}
 }
 
-extern bool DAT_00B0FBB8;
-extern bool DAT_00B0FC7D;
+bool DAT_00B0FBB8;
+bool DAT_00B0FC7D;
 extern SHPStruct * DAT_00B0FB1C;
-extern PaletteClass * DAT_00B0FBB0;
-extern ConvertClass * DAT_00B0FBB4;
-extern char const * DAT_00844BD4;
-extern char const * DAT_00844BD8;
-extern char const * DAT_00844BDC;
-extern char const * DAT_00844CA0;
-extern char const * DAT_00844CA4;
-extern char const * DAT_00844CA8;
-extern char const * DAT_00844CAC;
-extern char const * DAT_00844CB0;
-extern char const * DAT_00844CB4;
+PaletteClass * DAT_00B0FBB0;
+ConvertClass * DAT_00B0FBB4;
+char const * DAT_00844BD4 = "MPASCRN.PAL";
+char const * DAT_00844BD8 = "MPSSCRN.PAL";
+char const * DAT_00844BDC = "MPYSCRN.PAL";
+char const * DAT_00844CA0 = "MPASCRNS.SHP";
+char const * DAT_00844CA4 = "MPASCRNL.SHP";
+char const * DAT_00844CA8 = "MPSSCRNS.SHP";
+char const * DAT_00844CAC = "MPSSCRNL.SHP";
+char const * DAT_00844CB0 = "MPSSCRNS.SHP";
+char const * DAT_00844CB4 = "MPYSCRNL.SHP";
 
 void __fastcall FUN_0072D830(int index);
 
@@ -2237,34 +2237,34 @@ void __fastcall FUN_0072D830(int index)
 	}
 }
 
-extern SHPStruct * DAT_00B0FB48;
-extern bool DAT_00B0FCC8;
-extern char const * DAT_00844CB8;
-extern char const * DAT_00844D4C;
-extern SHPStruct * DAT_00B0FB10;
-extern bool DAT_00B0FCCA;
-extern char const * DAT_00844CC4;
-extern char const * DAT_00844D54;
-extern SHPStruct * DAT_00B0F9F8;
-extern bool DAT_00B0FCCB;
-extern char const * DAT_00844CC8;
-extern char const * DAT_00844CCC;
+SHPStruct * DAT_00B0FB48;
+bool DAT_00B0FCC8;
+char const * DAT_00844CB8 = "FSASM.SHP";
+char const * DAT_00844D4C = "FSALG.SHP";
+SHPStruct * DAT_00B0FB10;
+bool DAT_00B0FCCA;
+char const * DAT_00844CC4 = "FSSSM.SHP";
+char const * DAT_00844D54 = "FSSLG.SHP";
+SHPStruct * DAT_00B0F9F8;
+bool DAT_00B0FCCB;
+char const * DAT_00844CC8 = "FSSSM.SHP";
+char const * DAT_00844CCC = "FSSLG.SHP";
 extern SHPStruct * DAT_00B0FA6C;
-extern bool DAT_00B0FCCC;
-extern char const * DAT_00844CD0;
-extern char const * DAT_00844D5C;
-extern char const * DAT_00844BE0;
-extern PaletteClass * DAT_00B0FBBC;
-extern ConvertClass * DAT_00B0FBC0;
-extern char const * DAT_00844D50;
-extern PaletteClass * DAT_00B0FCB0;
-extern ConvertClass * DAT_00B0FCB4;
-extern char const * DAT_00844D58;
-extern PaletteClass * DAT_00B0FCB8;
-extern ConvertClass * DAT_00B0FCBC;
-extern char const * DAT_00844D60;
-extern PaletteClass * DAT_00B0FCC0;
-extern ConvertClass * DAT_00B0FCC4;
+bool DAT_00B0FCCC;
+char const * DAT_00844CD0 = "FSBKGDSM.SHP";
+char const * DAT_00844D5C = "FSBKGDLG.SHP";
+char const * DAT_00844BE0 = "FSSCRN.PAL";
+PaletteClass * DAT_00B0FBBC;
+ConvertClass * DAT_00B0FBC0;
+char const * DAT_00844D50 = "FSALG.PAL";
+PaletteClass * DAT_00B0FCB0;
+ConvertClass * DAT_00B0FCB4;
+char const * DAT_00844D58 = "FSSLG.PAL";
+PaletteClass * DAT_00B0FCB8;
+ConvertClass * DAT_00B0FCBC;
+char const * DAT_00844D60 = "FSBKGDLG.PAL";
+PaletteClass * DAT_00B0FCC0;
+ConvertClass * DAT_00B0FCC4;
 
 // FUNCTION: GAMEMD 0x0072D8D0
 void __fastcall FUN_0072D8D0(int index)
@@ -2859,23 +2859,23 @@ void FUN_0072F140(void)
 }
 
 #include "scenario.h"
-extern char const * DAT_00844BF0;
-extern char const * DAT_00844BF4;
-extern char const * DAT_00844BF8;
-extern char const * DAT_00844BFC;
-extern char const * DAT_00844C00;
-extern char const * DAT_00844C04;
-extern char const * DAT_00844C08;
-extern PaletteClass * DAT_00B0FBE4;
-extern ConvertClass * DAT_00B0FBE8;
-extern PaletteClass * DAT_00B0FBEC;
-extern ConvertClass * DAT_00B0FBF0;
-extern PaletteClass * DAT_00B0FBF4;
-extern ConvertClass * DAT_00B0FBF8;
-extern PaletteClass * DAT_00B0FBFC;
-extern ConvertClass * DAT_00B0FC00;
-extern PaletteClass * DAT_00B0FC04;
-extern ConvertClass * DAT_00B0FC08;
+char const * DAT_00844BF0 = "SIDEBAR.PAL";
+char const * DAT_00844BF4 = "UIBKGD.PAL";
+char const * DAT_00844BF8 = "UIBKGDY.PAL";
+char const * DAT_00844BFC = "RADARYURI.PAL";
+char const * DAT_00844C00 = "SIDEBAR.PAL";
+char const * DAT_00844C04 = "OBSERVER.PAL";
+char const * DAT_00844C08 = "YRII.PAL";
+PaletteClass * DAT_00B0FBE4;
+ConvertClass * DAT_00B0FBE8;
+PaletteClass * DAT_00B0FBEC;
+ConvertClass * DAT_00B0FBF0;
+PaletteClass * DAT_00B0FBF4;
+ConvertClass * DAT_00B0FBF8;
+PaletteClass * DAT_00B0FBFC;
+ConvertClass * DAT_00B0FC00;
+PaletteClass * DAT_00B0FC04;
+ConvertClass * DAT_00B0FC08;
 void __fastcall Layout_Sidebar_Art(int width, int height);
 void FUN_0072FA10(void);
 void FUN_0072FBC0(void);
@@ -3006,63 +3006,63 @@ ConvertClass * FUN_0072F530(void)
 	return DAT_00B0FBF0;
 }
 
-extern char const * DAT_00844CFC;
-extern char const * DAT_00844D00;
-extern char const * DAT_00844D04;
-extern char const * DAT_00844D08;
-extern char const * DAT_00844D0C;
-extern char const * DAT_00844D10;
-extern char const * DAT_00844D14;
-extern char const * DAT_00844D18;
-extern char const * DAT_00844D1C;
-extern char const * DAT_00844D20;
-extern char const * DAT_00844D24;
-extern char const * DAT_00844D28;
-extern char const * DAT_00844D2C;
-extern char const * DAT_00844D30;
-extern char const * DAT_00844D34;
-extern char const * DAT_00844D38;
-extern char const * DAT_00844D3C;
-extern char const * DAT_00844D40;
-extern char const * DAT_00844D44;
-extern char const * DAT_00844D48;
-extern bool DAT_00B0FC9F;
-extern bool DAT_00B0FCA0;
-extern bool DAT_00B0FCA1;
-extern bool DAT_00B0FCA2;
-extern bool DAT_00B0FCA3;
-extern bool DAT_00B0FCA4;
-extern bool DAT_00B0FCA5;
-extern bool DAT_00B0FCA6;
-extern bool DAT_00B0FCA7;
-extern bool DAT_00B0FCA8;
-extern bool DAT_00B0FCA9;
-extern bool DAT_00B0FCAA;
-extern bool DAT_00B0FCAB;
-extern bool DAT_00B0FCAC;
-extern bool DAT_00B0FCAD;
-extern bool DAT_00B0FCAE;
+char const * DAT_00844CFC = "SIDEBTTN.SHP";
+char const * DAT_00844D00 = "BKGDSM.SHP";
+char const * DAT_00844D04 = "BKGDMD.SHP";
+char const * DAT_00844D08 = "BKGDLG.SHP";
+char const * DAT_00844D0C = "CREDITS.SHP";
+char const * DAT_00844D10 = "TOP.SHP";
+char const * DAT_00844D14 = "RADAR.SHP";
+char const * DAT_00844D18 = "SIDE1.SHP";
+char const * DAT_00844D1C = "SIDE2.SHP";
+char const * DAT_00844D20 = "SIDE2B.SHP";
+char const * DAT_00844D24 = "SIDE3.SHP";
+char const * DAT_00844D28 = "ADDON.SHP";
+char const * DAT_00844D2C = "LSPACER.SHP";
+char const * DAT_00844D30 = "LENDCAP.SHP";
+char const * DAT_00844D34 = "BTTNBKGD.SHP";
+char const * DAT_00844D38 = "RENDCAP.SHP";
+char const * DAT_00844D3C = "BKGDMDY.SHP";
+char const * DAT_00844D40 = "BKGDSMY.SHP";
+char const * DAT_00844D44 = "BKGDLGY.SHP";
+char const * DAT_00844D48 = "RADARY.SHP";
+bool DAT_00B0FC9F;
+bool DAT_00B0FCA0;
+bool DAT_00B0FCA1;
+bool DAT_00B0FCA2;
+bool DAT_00B0FCA3;
+bool DAT_00B0FCA4;
+bool DAT_00B0FCA5;
+bool DAT_00B0FCA6;
+bool DAT_00B0FCA7;
+bool DAT_00B0FCA8;
+bool DAT_00B0FCA9;
+bool DAT_00B0FCAA;
+bool DAT_00B0FCAB;
+bool DAT_00B0FCAC;
+bool DAT_00B0FCAD;
+bool DAT_00B0FCAE;
 extern SHPStruct * RadarFrameShape;
-extern SHPStruct * DAT_00B0FA00;
+SHPStruct * DAT_00B0FA00;
 extern SHPStruct * DAT_00B0FA3C;
-extern SHPStruct * DAT_00B0FA48;
-extern SHPStruct * DAT_00B0FA50;
+SHPStruct * DAT_00B0FA48;
+SHPStruct * DAT_00B0FA50;
 extern SHPStruct * RadarAnimShape;
-extern SHPStruct * DAT_00B0FA70;
+SHPStruct * DAT_00B0FA70;
 extern SHPStruct * DAT_00B0FA8C;
 extern SHPStruct * DAT_00B0FA90;
 extern SHPStruct * DAT_00B0FAA8;
 extern SHPStruct * DAT_00B0FABC;
-extern SHPStruct * DAT_00B0FAC8;
-extern SHPStruct * DAT_00B0FAD4;
-extern SHPStruct * DAT_00B0FAFC;
+SHPStruct * DAT_00B0FAC8;
+SHPStruct * DAT_00B0FAD4;
+SHPStruct * DAT_00B0FAFC;
 extern SHPStruct * DAT_00B0FB08;
 namespace OwnerDraw { extern SHPStruct * SideButtonShape; }
 
 extern Rect VisibleRect;
 Rect __fastcall Get_Title_Screen_Area(void);
-extern int DAT_00B0FADC;
-extern int DAT_00B0F9E4;
+int DAT_00B0FADC;
+int DAT_00B0F9E4;
 
 // FUNCTION: GAMEMD 0x0072F540
 void __fastcall FUN_0072F540(Surface * surface, Rect const * area, bool flag)
@@ -3176,9 +3176,9 @@ void FUN_0072FBC0(void)
 
 extern int DAT_00B0FADC;
 extern int DAT_00B0F9E4;
-extern int DAT_00B0FAD8;
+int DAT_00B0FAD8;
 extern int DAT_00B0FAA4;
-extern int DAT_00B0FA78;
+int DAT_00B0FA78;
 
 // FUNCTION: GAMEMD 0x0072FC60
 void __fastcall Layout_Sidebar_Art(int width, int height)
