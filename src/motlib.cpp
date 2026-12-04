@@ -53,14 +53,14 @@ struct DebugPoint {
 
 extern int DAT_00ABF1D8;
 extern int DAT_00ABF1E0;
-extern DebugPage * MonoPages[8];
-extern HINSTANCE MonoInstance;
-extern HWND MonoParent;
-extern bool MonoWindowAllowed;
-extern bool MonoWindowRequested;
-extern bool DAT_00ABF23A;
-extern DebugPage * DAT_00ABF23C;
-extern HWND DAT_00ABF240;
+DebugPage * MonoPages[8];
+HINSTANCE MonoInstance;
+HWND MonoParent;
+bool MonoWindowAllowed;
+bool MonoWindowRequested;
+bool DAT_00ABF23A;
+DebugPage * DAT_00ABF23C;
+HWND DAT_00ABF240;
 extern HGDIOBJ DAT_00ABF244;
 extern TEXTMETRIC DAT_00ABF1C8;
 extern void Mono_Window_Create(void);
