@@ -78,12 +78,12 @@ typedef DynamicVectorClass<TechnoClass *> TechnoList;
 TechnoList * DAT_00B0FE6C;
 extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
-extern int DAT_0084555C;
+int DAT_0084555C = -100;
 namespace Unsorted { extern int MuteSWLaunches; }
 bool Planning_Active(void);
 void Planning_Refuse_No_Guard_Area(void);
-extern int DAT_00845550;
-extern int DAT_00845554;
+int DAT_00845550 = -100;
+int DAT_00845554 = -1;
 void __fastcall Group_Reselect(int group);
 void __fastcall FUN_006DA740(Tactical * tactical);
 void FUN_0070D150(void);
@@ -541,7 +541,7 @@ void __fastcall Command_Planning_Mode_Off(bool flag)
 	}
 }
 
-extern bool DAT_00B0FE58;
+bool DAT_00B0FE58;
 bool DAT_00B0FE64;
 namespace Unsorted { int NavCycleMode; }
 
@@ -1253,7 +1253,7 @@ NameList * __fastcall Collect_Type_Names(TechnoList * objects)
 	return list;
 }
 
-extern int DAT_00845558;
+int DAT_00845558 = -100;
 
 typedef DynamicVectorClass<int> IntList;
 
@@ -1348,8 +1348,8 @@ void FUN_00734210(void)
 	DAT_0084555C = -100;
 }
 
-extern BuildingClass * DAT_00B0FE5C;
-extern BuildingClass * DAT_00B0FE60;
+BuildingClass * DAT_00B0FE5C;
+BuildingClass * DAT_00B0FE60;
 
 // FUNCTION: GAMEMD 0x00734250
 void __fastcall FUN_00734250(BuildingClass * building)
@@ -1410,8 +1410,8 @@ template class DynamicVectorClass<char const *>;
 // ??0?$VectorClass@PBD@@QAE@HPBQBD@Z
 template class VectorClass<char const *>;
 
-extern int DAT_00845560;
-extern int DAT_00845564;
+int DAT_00845560 = -1;
+int DAT_00845564 = -1;
 int __fastcall FUN_007336A0(int value);
 wchar_t const * __fastcall FUN_00733640(int status);
 int __fastcall FUN_00733990(int value);
@@ -1497,7 +1497,7 @@ void __fastcall FUN_007336C0(bool redraw)
 	DAT_00B0FE58 = false;
 }
 
-extern int DAT_00B0FE70;
+int DAT_00B0FE70;
 extern char DAT_00B0FD70[];
 
 // FUNCTION: GAMEMD 0x007339B0

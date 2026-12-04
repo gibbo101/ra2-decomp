@@ -166,7 +166,7 @@ int __fastcall StringTable::LoadFile(char const * filename)
 	return 1;
 }
 
-extern void * DAT_00B1CF8C;
+void * DAT_00B1CF8C;
 
 char DAT_00B1BF38[0x1000];
 wchar_t DAT_00B17F24[0x1000];
@@ -357,8 +357,8 @@ int Is_Language_English(void)
 	return stricmp(letter, "e") == 0;
 }
 
-extern int DAT_00B1CF84;
-extern int DAT_00B1CF60;
+int DAT_00B1CF84;
+int DAT_00B1CF60;
 
 // FUNCTION: GAMEMD 0x00734F50
 void __fastcall FUN_00734F50(int value)
@@ -434,8 +434,8 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int max)
 
 char DAT_00B0FE94[8][0x400];
 wchar_t DAT_00B13F24[8][0x400];
-extern int DAT_00B1CF90;
-extern int DAT_00B1CF94;
+int DAT_00B1CF90;
+int DAT_00B1CF94;
 
 // FUNCTION: GAMEMD 0x007350C0
 char * __fastcall FUN_007350C0(wchar_t const * text)
