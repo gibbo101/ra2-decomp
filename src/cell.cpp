@@ -2332,10 +2332,15 @@ static inline Coord Crate_Sound_Coord(CellClass const & cell)
 }
 
 namespace Powerups {
-	extern int Weights[CRATE_COUNT];
-	extern AnimType Anims[CRATE_COUNT];
-	extern bool Naval[CRATE_COUNT];
-	extern double Arguments[CRATE_COUNT];
+	int Weights[CRATE_COUNT] = {
+		50, 20, 1, 3, 5, 5, 20, 1, 1, 10, 10, 10, 1, 3, 1, 1, 1, 1, 1
+	};
+	AnimType Anims[CRATE_COUNT] = {
+		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE,
+		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE
+	};
+	bool Naval[CRATE_COUNT];
+	double Arguments[CRATE_COUNT];
 }
 
 // FUNCTION: GAMEMD 0x00481A00
