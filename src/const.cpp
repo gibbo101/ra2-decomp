@@ -48,3 +48,25 @@ Coord const StoppingCoordAbs[5] = {
 	Coord(CELL_LEPTON_W / 4,     3 * CELL_LEPTON_H / 4, 0),
 	Coord(3 * CELL_LEPTON_W / 4, 3 * CELL_LEPTON_H / 4, 0)
 };
+
+char const * const ArmorName[ARMOR_COUNT] = {
+	"none", "flak", "plate", "light", "medium", "heavy",
+	"wood", "steel", "concrete", "special_1", "special_2",
+};
+
+char const * const CrateNames[CRATE_COUNT] = {
+	"Money", "Unit", "HealBase", "Cloak", "Explosion", "Napalm",
+	"Squad", "Darkness", "Reveal", "Armor", "Speed", "Firepower",
+	"ICBM", "Invulnerability", "Veteran", "IonStorm", "Gas", "Tiberium",
+	"Pod",
+};
+
+char const * LandName[LAND_COUNT] = {
+	"Clear", "Road", "Water", "Rock", "Wall", "Tiberium",
+	"Beach", "Rough", "Ice", "Railroad", "Tunnel", "Weeds",
+};
+
+char const * SpeedName[SPEED_COUNT] = {
+	"Foot", "Track", "Wheel", "Hover", "Winged", "Float",
+	"Amphibious", "FloatBeach",
+};
