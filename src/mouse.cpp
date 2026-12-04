@@ -26,6 +26,8 @@
 #include "terrtype.h"
 #include "xmouse.h"
 
+Mouse * MouseCursor;
+
 #define MOUSE_HOTSPOT_CENTER 12345
 #define MOUSE_HOTSPOT_MAX 54321
 
