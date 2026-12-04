@@ -6285,3 +6285,4 @@ address,name,symbol,evidence
 0x007F75E0,CLSID_Chat,_CLSID_Chat,The 16 bytes in the WOL type library match the GUID at this address. 0x7853ca in src/wonline.cpp references it.
 0x007F75F0,CLSID_Download,_CLSID_Download,The 16 bytes in the WOL type library match the GUID at this address. 0x785590 in src/wonline.cpp references it.
 0x007F7600,CLSID_NetUtil,_CLSID_NetUtil,The 16 bytes in the WOL type library match the GUID at this address. 0x7854c0 in src/wonline.cpp references it.
+0x00B0B519,SidebarClass::IsToEraseSidebarMouse,?IsToEraseSidebarMouse@SidebarClass@@2_NA,The sidebar.obj definition and the original operand at 0x6a7483 in src/sidebar.cpp identify this storage.

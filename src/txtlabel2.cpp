@@ -121,8 +121,8 @@ namespace OwnerDraw { extern SHPStruct * CloseButtonShape; }
 
 void * Load_Alloc_Data(FileClass & file);
 void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, ConvertClass ** convert);
-void FUN_00534E50(void);
-void FUN_00534DE0(void);
+bool FUN_00534E50(void);
+bool FUN_00534DE0(void);
 void __fastcall Layout_Interface_Art(int width, int height);
 void FUN_0072EF60(void);
 void FUN_0072F140(void);
@@ -145,10 +145,10 @@ bool DAT_00B0FC91;
 bool DAT_00B0FC92;
 bool DAT_00B0FC93;
 bool DAT_00B0FC94;
-extern SHPStruct * DAT_00B0FC80;
-extern SHPStruct * DAT_00B0FC84;
-extern SHPStruct * DAT_00B0FC88;
-extern SHPStruct * DAT_00B0FC8C;
+SHPStruct * DAT_00B0FC80;
+SHPStruct * DAT_00B0FC84;
+SHPStruct * DAT_00B0FC88;
+SHPStruct * DAT_00B0FC8C;
 char const * DAT_00844BA4 = "DIALOG.PAL";
 char const * DAT_00844BA0 = "DIALOGY.PAL";
 char const * DAT_00844B9C = "DIALOGN.PAL";
@@ -158,7 +158,7 @@ char const * DAT_00844BE8 = "SHELL2.PAL";
 char const * DAT_00844BEC = "SDBTNANM.PAL";
 PaletteClass * DAT_00B0FB64;
 PaletteClass * DAT_00B0FB6C;
-extern PaletteClass * DAT_00B0FB5C;
+PaletteClass * DAT_00B0FB5C;
 PaletteClass * DAT_00B0FB74;
 PaletteClass * DAT_00B0FBC8;
 PaletteClass * DAT_00B0FBD0;
@@ -192,11 +192,11 @@ bool DAT_00B0FC9B;
 bool DAT_00B0FC9C;
 bool DAT_00B0FC9D;
 bool DAT_00B0FC9E;
-extern SHPStruct * DAT_00B0FAC4;
+namespace OwnerDraw { SHPStruct * SmallButtonAnimShape; }
 SHPStruct * DAT_00B0F9DC;
 SHPStruct * DAT_00B0FAC0;
-extern SHPStruct * DAT_00B0FB50;
-extern SHPStruct * DAT_00B0FA04;
+SHPStruct * DAT_00B0FB50;
+SHPStruct * DAT_00B0FA04;
 SHPStruct * DAT_00B0FAF8;
 SHPStruct * DAT_00B0FA74;
 SHPStruct * DAT_00B0FA38;
@@ -707,7 +707,7 @@ void FUN_0072B870(void)
 
 bool DAT_00B0FD5D;
 bool DAT_00B0FD5C;
-extern SHPStruct * DAT_00B0FB54;
+SHPStruct * DAT_00B0FB54;
 PaletteClass * DAT_00B0FD60;
 ConvertClass * DAT_00B0FD64;
 char const * DAT_00844DC4 = "WOLSoundOptions.shp";
@@ -798,7 +798,7 @@ void FUN_0072BA80(void)
 
 bool DAT_00B0FD51;
 bool DAT_00B0FD50;
-extern SHPStruct * DAT_00B0FB2C;
+SHPStruct * DAT_00B0FB2C;
 PaletteClass * DAT_00B0FD54;
 ConvertClass * DAT_00B0FD58;
 char const * DAT_00844DBC = "WOLOptions.shp";
@@ -889,7 +889,7 @@ void FUN_0072BC60(void)
 
 bool DAT_00B0FD45;
 bool DAT_00B0FD44;
-extern SHPStruct * DAT_00B0FA98;
+SHPStruct * DAT_00B0FA98;
 PaletteClass * DAT_00B0FD48;
 ConvertClass * DAT_00B0FD4C;
 char const * DAT_00844DB4 = "AutoLoginQuery.shp";
@@ -980,7 +980,7 @@ void FUN_0072BE40(void)
 
 bool DAT_00B0FD39;
 bool DAT_00B0FD38;
-extern SHPStruct * DAT_00B0FA9C;
+SHPStruct * DAT_00B0FA9C;
 PaletteClass * DAT_00B0FD3C;
 ConvertClass * DAT_00B0FD40;
 char const * DAT_00844DAC = "quickmatch.shp";
@@ -1071,7 +1071,7 @@ void FUN_0072C020(void)
 
 bool DAT_00B0FD2D;
 bool DAT_00B0FD2C;
-extern SHPStruct * DAT_00B0FA4C;
+SHPStruct * DAT_00B0FA4C;
 PaletteClass * DAT_00B0FD30;
 ConvertClass * DAT_00B0FD34;
 char const * DAT_00844DA4 = "BuddyList.shp";
@@ -1162,7 +1162,7 @@ void FUN_0072C200(void)
 
 bool DAT_00B0FD21;
 bool DAT_00B0FD20;
-extern SHPStruct * DAT_00B0FA30;
+SHPStruct * DAT_00B0FA30;
 PaletteClass * DAT_00B0FD24;
 ConvertClass * DAT_00B0FD28;
 char const * DAT_00844D9C = "NewNick2.shp";
@@ -1253,7 +1253,7 @@ void FUN_0072C3E0(void)
 
 bool DAT_00B0FD15;
 bool DAT_00B0FD14;
-extern SHPStruct * DAT_00B0FA64;
+SHPStruct * DAT_00B0FA64;
 PaletteClass * DAT_00B0FD18;
 ConvertClass * DAT_00B0FD1C;
 char const * DAT_00844D94 = "RegistrationScreen.shp";
@@ -1344,7 +1344,7 @@ void FUN_0072C5C0(void)
 
 bool DAT_00B0FD09;
 bool DAT_00B0FD08;
-extern SHPStruct * DAT_00B0FB0C;
+SHPStruct * DAT_00B0FB0C;
 PaletteClass * DAT_00B0FD0C;
 ConvertClass * DAT_00B0FD10;
 char const * DAT_00844D8C = "LoginScreen.shp";
@@ -1435,7 +1435,7 @@ void FUN_0072C7A0(void)
 
 bool DAT_00B0FCFD;
 bool DAT_00B0FCFC;
-extern SHPStruct * DAT_00B0F9E8;
+SHPStruct * DAT_00B0F9E8;
 PaletteClass * DAT_00B0FD00;
 ConvertClass * DAT_00B0FD04;
 char const * DAT_00844D84 = "MultiplaySelection.shp";
@@ -1526,7 +1526,7 @@ void FUN_0072C980(void)
 
 bool DAT_00B0FCF0;
 bool DAT_00B0FCF1;
-extern SHPStruct * DAT_00B0FA60;
+SHPStruct * DAT_00B0FA60;
 PaletteClass * DAT_00B0FCF4;
 ConvertClass * DAT_00B0FCF8;
 char const * DAT_00844D7C = "MnScrnLMyInformation.shp";
@@ -1702,7 +1702,7 @@ void FUN_0072CD20(void)
 }
 bool DAT_00B0FCE4;
 bool DAT_00B0FCE5;
-extern SHPStruct * DAT_00B0FAAC;
+SHPStruct * DAT_00B0FAAC;
 PaletteClass * DAT_00B0FCE8;
 ConvertClass * DAT_00B0FCEC;
 char const * DAT_00844D74 = "MnScrnLCustomMatchLobby.shp";
@@ -1792,7 +1792,7 @@ void FUN_0072CF00(void)
 }
 bool DAT_00B0FCD8;
 bool DAT_00B0FCD9;
-extern SHPStruct * DAT_00B0FA18;
+SHPStruct * DAT_00B0FA18;
 PaletteClass * DAT_00B0FCDC;
 ConvertClass * DAT_00B0FCE0;
 char const * DAT_00844D6C = "MnScrnLCoopGameSetup.shp";
@@ -1882,7 +1882,7 @@ void FUN_0072D0E0(void)
 }
 bool DAT_00B0FCCD;
 bool DAT_00B0FCCE;
-extern SHPStruct * DAT_00B0FAB8;
+SHPStruct * DAT_00B0FAB8;
 PaletteClass * DAT_00B0FCD0;
 ConvertClass * DAT_00B0FCD4;
 char const * DAT_00844D64 = "MnScrnLCustomizeBattle.shp";
@@ -2141,7 +2141,7 @@ void FUN_0072D6F0(void)
 
 bool DAT_00B0FBB8;
 bool DAT_00B0FC7D;
-extern SHPStruct * DAT_00B0FB1C;
+SHPStruct * DAT_00B0FB1C;
 PaletteClass * DAT_00B0FBB0;
 ConvertClass * DAT_00B0FBB4;
 char const * DAT_00844BD4 = "MPASCRN.PAL";
@@ -2249,7 +2249,7 @@ SHPStruct * DAT_00B0F9F8;
 bool DAT_00B0FCCB;
 char const * DAT_00844CC8 = "FSSSM.SHP";
 char const * DAT_00844CCC = "FSSLG.SHP";
-extern SHPStruct * DAT_00B0FA6C;
+SHPStruct * DAT_00B0FA6C;
 bool DAT_00B0FCCC;
 char const * DAT_00844CD0 = "FSBKGDSM.SHP";
 char const * DAT_00844D5C = "FSBKGDLG.SHP";
@@ -2568,7 +2568,7 @@ void __fastcall FUN_0072E450(Surface * surface, Rect const * area, bool flag)
 		pt.Y = DAT_00B0FC10->Y;
 		if (DAT_00B0FA20 > 0) {
 			do {
-				Draw_Shape(*surface, *OwnerDraw::GetSmallButtonAnimConvert(), (ShapeSet const *)DAT_00B0FAC4, 10, pt, r, SHAPE_WIN_REL);
+				Draw_Shape(*surface, *OwnerDraw::GetSmallButtonAnimConvert(), (ShapeSet const *)OwnerDraw::SmallButtonAnimShape, 10, pt, r, SHAPE_WIN_REL);
 				pt.Y += DAT_00B0FC10->Height;
 				i++;
 			} while (i < DAT_00B0FA20);
@@ -2670,7 +2670,7 @@ void __fastcall FUN_0072EAD0(Surface * surface, Rect const * clip)
 // FUNCTION: GAMEMD 0x0072EB50
 void Load_Interface_Shapes(void)
 {
-	DAT_00B0FAC4 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
+	OwnerDraw::SmallButtonAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD4, DAT_00B0FC95);
 	DAT_00B0F9DC = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD8, DAT_00B0FC96);
 	DAT_00B0FAC0 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CDC, DAT_00B0FC97);
 	DAT_00B0FB50 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CE0, DAT_00B0FC98);
@@ -2728,8 +2728,8 @@ void __fastcall Layout_Interface_Art(int width, int height)
 	int bh = DAT_00B0FA74->Get_Height();
 	DAT_00B0FC24 = new Rect(x, by, tw, bh);
 
-	int aw = DAT_00B0FAC4->Get_Width();
-	int ah = DAT_00B0FAC4->Get_Height();
+	int aw = OwnerDraw::SmallButtonAnimShape->Get_Width();
+	int ah = OwnerDraw::SmallButtonAnimShape->Get_Height();
 	int ax = DAT_00B0FC24->Width - aw + DAT_00B0FC24->X;
 	int ay = DAT_00B0FC24->Y;
 	DAT_00B0FC10 = new Rect(ax, ay, aw, ah);
@@ -2758,12 +2758,12 @@ void __fastcall Layout_Interface_Art(int width, int height)
 void FUN_0072EF60(void)
 {
 	if (DAT_00B0FC95) {
-		if (DAT_00B0FAC4) {
-			delete DAT_00B0FAC4;
+		if (OwnerDraw::SmallButtonAnimShape) {
+			delete OwnerDraw::SmallButtonAnimShape;
 		}
 		DAT_00B0FC95 = false;
 	}
-	DAT_00B0FAC4 = NULL;
+	OwnerDraw::SmallButtonAnimShape = NULL;
 	if (DAT_00B0FC96) {
 		if (DAT_00B0F9DC) {
 			delete DAT_00B0F9DC;
@@ -3042,21 +3042,21 @@ bool DAT_00B0FCAB;
 bool DAT_00B0FCAC;
 bool DAT_00B0FCAD;
 bool DAT_00B0FCAE;
-extern SHPStruct * RadarFrameShape;
+SHPStruct * RadarFrameShape;
 SHPStruct * DAT_00B0FA00;
-extern SHPStruct * DAT_00B0FA3C;
+SHPStruct * DAT_00B0FA3C;
 SHPStruct * DAT_00B0FA48;
 SHPStruct * DAT_00B0FA50;
 extern SHPStruct * RadarAnimShape;
 SHPStruct * DAT_00B0FA70;
-extern SHPStruct * DAT_00B0FA8C;
-extern SHPStruct * DAT_00B0FA90;
-extern SHPStruct * DAT_00B0FAA8;
-extern SHPStruct * DAT_00B0FABC;
+SHPStruct * DAT_00B0FA8C;
+SHPStruct * DAT_00B0FA90;
+SHPStruct * DAT_00B0FAA8;
+SHPStruct * DAT_00B0FABC;
 SHPStruct * DAT_00B0FAC8;
 SHPStruct * DAT_00B0FAD4;
 SHPStruct * DAT_00B0FAFC;
-extern SHPStruct * DAT_00B0FB08;
+SHPStruct * DAT_00B0FB08;
 namespace OwnerDraw { extern SHPStruct * SideButtonShape; }
 
 extern Rect VisibleRect;
@@ -3177,7 +3177,7 @@ void FUN_0072FBC0(void)
 extern int DAT_00B0FADC;
 extern int DAT_00B0F9E4;
 int DAT_00B0FAD8;
-extern int DAT_00B0FAA4;
+int DAT_00B0FAA4;
 int DAT_00B0FA78;
 
 // FUNCTION: GAMEMD 0x0072FC60

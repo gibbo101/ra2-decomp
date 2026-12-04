@@ -189,14 +189,13 @@ extern int RadarAnimShape;
 char const * BriefingButtonShapeName = "DIPLOBTN.SHP";
 char const * OptionsButtonShapeName = "OPTBTN.SHP";
 void * BriefingButtonShape;
-extern void * OptionsButtonShape;
+void * OptionsButtonShape;
 bool IsBriefingButtonShapeLoaded;
 bool IsOptionsButtonShapeLoaded;
 extern Rect OptionsButtonRect;
 extern int DAT_00B04A1C;
 extern int DAT_00B04A38;
 
-extern int DAT_00886FA8;
 extern int DAT_00B45B68;
 bool __fastcall FUN_0053BAE0(void);
 void __fastcall Remove_Speech_Hold(void);
@@ -351,7 +350,8 @@ void RadarClass::Init_IO(void)
 	}
 }
 
-extern void * RadarFrameShape;
+class SHPStruct;
+extern SHPStruct * RadarFrameShape;
 extern bool DAT_00B04964;
 extern bool DAT_00B049CC;
 
@@ -514,7 +514,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 {
 	BASECLASS::AI(input, xy);
 
-	int offset = Options.IsSidebarOnRight ? DAT_00886FA8 : 0;
+	int offset = Options.IsSidebarOnRight ? TacticalRect.Width : 0;
 
 	Rect r1 = BriefingButtonRect;
 	r1.X += offset;
@@ -798,7 +798,7 @@ void RadarClass::Reposition_Sidebar(void)
 {
 	BASECLASS::Reposition_Sidebar();
 
-	int offset = Options.IsSidebarOnRight ? DAT_00886FA8 : 0;
+	int offset = Options.IsSidebarOnRight ? TacticalRect.Width : 0;
 
 	RadarStatics::DAT_00B04978.DrawOffset.X = -offset;
 	RadarStatics::DAT_00B04978.Set_Position(BriefingButtonRect.X + offset, BriefingButtonRect.Y);
@@ -2253,7 +2253,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 
 Surface * FUN_004E3560(int index);
 void FUN_00603D30(HWND window, Surface * surface);
-extern wchar_t const DAT_0081B3D0[];
+
 
 // FUNCTION: GAMEMD 0x00658330
 void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
@@ -2318,7 +2318,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 		for (int i = 0; i < 20; i++) {
 			total += house->UnitsKilled[i] + house->BuildingsKilled[i];
 		}
-		swprintf(buffer, DAT_0081B3D0, total);
+		swprintf(buffer, L"%d", total);
 
 		HWND kills = GetDlgItem(dialog, kills_id);
 		SendMessage(kills, 0x498, 0, color);
@@ -2432,3 +2432,5 @@ template class DynamicVectorClass<HashObject<RadarTrackingStruct, TechnoClass *>
 // ??0?$VectorClass@VPoint2D@@@@QAE@HPBVPoint2D@@@Z
 // TEMPLATE: GAMEMD 0x00658DE0
 // ??0?$DynamicVectorClass@U?$HashObject@URadarTrackingStruct@@PAVTechnoClass@@@@@@QAE@IPBU?$HashObject@URadarTrackingStruct@@PAVTechnoClass@@@@@Z
+
+void const * RadarClass::RadarAnim  = NULL;
