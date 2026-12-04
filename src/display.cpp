@@ -79,7 +79,6 @@
 #include <cmath>
 
 namespace Unsorted {
-	extern int MuteSWLaunches;
 }
 extern bool Debug_ForceScenario;
 
@@ -1788,7 +1787,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 				OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::POWERON, TargetClass(building)));
 			}
 		} else if (action == ACTION_PLACE_BEACON) {
-			if (!Unsorted::MuteSWLaunches) {
+			if (!Session.MultiplayerObserver) {
 				BeaconManager.PlaceBeacon(PlayerPtr->HeapID, cell.As_Coord(Map[cell].Height * LEVEL_LEPTON_H));
 			}
 			Map.Place_Beacon_Mode_Control(0);

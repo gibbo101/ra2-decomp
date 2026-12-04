@@ -3210,7 +3210,6 @@ static inline void Replay_Anim(BuildingClass * building, BAnimType anim, bool da
 	}
 }
 
-namespace Unsorted { extern int MuteSWLaunches; }
 
 // FUNCTION: GAMEMD 0x00445F80
 void BuildingClass::Grand_Opening(bool captured)
@@ -3312,7 +3311,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			RadarEventClass::Create(RADAREVENT_SUPERWEAPON_DETECTED, PositionCoord.As_Cell());
 		}
 
-		if (!House->Is_Player_Control() && !House->Is_Ally(PlayerPtr) && !Unsorted::MuteSWLaunches && Session.Type != GAME_NORMAL) {
+		if (!House->Is_Player_Control() && !House->Is_Ally(PlayerPtr) && !Session.MultiplayerObserver && Session.Type != GAME_NORMAL) {
 			if (Class->SuperWeapon == SUPER_NONE || SuperWeapons[Class->SuperWeapon]->Class->AuxBuilding == NULL || House->ABQuantity.Value(SuperWeapons[Class->SuperWeapon]->Class->AuxBuilding->HeapID) != 0) {
 				switch (Class->SuperWeapon) {
 					case SUPER_MULTI_MISSILE:

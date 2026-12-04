@@ -25,7 +25,6 @@
 #include <math.h>
 
 
-namespace Unsorted { extern int MuteSWLaunches; }
 extern BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern void __fastcall Restate_Mission(ScenarioClass * scen);
@@ -72,7 +71,7 @@ void Game_Options_Dialog(void)
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 		dialog = UI::BeginDialog(181, Game_Options_Dialog_Proc, 0);
 	} else if (Session.Type == GAME_INTERNET) {
-		if (Unsorted::MuteSWLaunches) {
+		if (Session.MultiplayerObserver) {
 			dialog = UI::BeginDialog(3002, Game_Options_Dialog_Proc, 0);
 		} else {
 			dialog = UI::BeginDialog(255, Game_Options_Dialog_Proc, 0);
@@ -169,7 +168,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 		case IDC_RESUME_MISSION:
 		case 0x686:
 			if (!code) {
-				if (Session.Type == GAME_INTERNET && !Unsorted::MuteSWLaunches) {
+				if (Session.Type == GAME_INTERNET && !Session.MultiplayerObserver) {
 					handle = GetDlgItem(window, IDC_CTRLWOL_CONNECTION);
 					if (handle) {
 						int fudge = 3 - SendMessage(handle, TBM_GETPOS, 0, 0);
@@ -300,7 +299,7 @@ void Game_Options_On_INITDIALOG(HWND window)
 		if (handle) {
 			EnableWindow(handle, present);
 		}
-	} else if (Session.Type == GAME_INTERNET && !Unsorted::MuteSWLaunches) {
+	} else if (Session.Type == GAME_INTERNET && !Session.MultiplayerObserver) {
 		handle = GetDlgItem(window, 0x3EF);
 		if (handle) {
 			int fudge = 3 - Session.LatencyFudge;
