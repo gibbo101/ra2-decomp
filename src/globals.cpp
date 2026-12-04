@@ -9,6 +9,10 @@
 #include "vector.h"
 #include "globals.h"
 
+SpecialDialogType SpecialDialog = SDLG_NONE;
+bool TacticalActive;
+bool UserInputLocked;
+
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004E6300 SYMBOL
