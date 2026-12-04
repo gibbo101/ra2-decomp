@@ -4459,6 +4459,16 @@ void __fastcall FUN_00550000(void);
 void __fastcall FUN_00565B00(void * map);
 void __fastcall FUN_00430980(void * beacon);
 int __cdecl FUN_0041C610(const void * a, const void * b);
+#include "abstype.h"
+#include "airstrike.h"
+#include "bomb.h"
+#include "capmgr.h"
+#include "disklaser.h"
+#include "parasite.h"
+#include "radsite.h"
+#include "spawnmgr.h"
+#include "temporal.h"
+
 extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 struct TargetEntryStruct {
 	int ID;
@@ -4472,30 +4482,9 @@ class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
 void __fastcall FUN_00725C70(void);
 void __fastcall FUN_00556DF0(void);
-extern DynamicVectorClass<AbstractClass *> DAT_00A8ED40;
-extern DynamicVectorClass<AbstractClass *> DAT_00B0E720;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8EAE8;
-extern DynamicVectorClass<AbstractClass *> DAT_008B4190;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8EC50;
-extern DynamicVectorClass<AbstractClass *> DAT_00A80208;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8EC38;
-extern DynamicVectorClass<AbstractClass *> DAT_00A83E30;
-extern DynamicVectorClass<AbstractClass *> DAT_008B4120;
-extern DynamicVectorClass<AbstractClass *> DAT_008B40E8;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8E9A8;
-extern DynamicVectorClass<AbstractClass *> DAT_00B04BD0;
-extern DynamicVectorClass<AbstractClass *> DAT_008A3870;
-extern DynamicVectorClass<AbstractClass *> DAT_0089E0F0;
-extern DynamicVectorClass<AbstractClass *> DAT_008A0208;
-extern DynamicVectorClass<AbstractClass *> DAT_00AC4910;
-extern DynamicVectorClass<AbstractClass *> DAT_00B0EC60;
-extern DynamicVectorClass<AbstractClass *> DAT_00889FB8;
-extern DynamicVectorClass<AbstractClass *> DAT_00B0B880;
-extern DynamicVectorClass<AbstractClass *> DAT_0089C668;
-extern DynamicVectorClass<AbstractClass *> DAT_008B3D10;
-extern DynamicVectorClass<AbstractClass *> DAT_0088A0F0;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8E988;
-extern DynamicVectorClass<AbstractClass *> DAT_00A8E968;
+
+extern DynamicVectorClass<AirstrikeClass *> Airstrikes;
+extern DynamicVectorClass<BombClass *> Bombs;
 
 // FUNCTION: GAMEMD 0x00534450
 void Delete_All_Objects(void)
@@ -4513,127 +4502,127 @@ void Delete_All_Objects(void)
 		delete DAT_00B0E840[0].Data;
 	}
 	FUN_00725C70();
-	while (DAT_00A8ED40.Count()) {
-		DAT_00A8ED40[0]->Release();
+	while (Bullets.Count()) {
+		Bullets[0]->Release();
 	}
 	FUN_00725C70();
 	while (Objects.Count()) {
 		delete Objects[0];
 	}
 	FUN_00725C70();
-	while (DAT_00B0E720.Count()) {
-		delete DAT_00B0E720[0];
+	while (Tags.Count()) {
+		delete Tags[0];
 	}
 	FUN_00725C70();
-	while (DAT_00A8EAE8.Count()) {
-		delete DAT_00A8EAE8[0];
+	while (Triggers.Count()) {
+		delete Triggers[0];
 	}
 	FUN_00725C70();
 	while (Tubes.Count()) {
 		delete Tubes[0];
 	}
 	FUN_00725C70();
-	while (DAT_008B4190.Count()) {
-		delete DAT_008B4190[0];
+	while (BuildingLights.Count()) {
+		delete BuildingLights[0];
 	}
 	FUN_00725C70();
-	while (DAT_00A8EC50.Count()) {
-		delete DAT_00A8EC50[0];
+	while (Overlays.Count()) {
+		delete Overlays[0];
 	}
 	FUN_00725C70();
-	while (DAT_00A80208.Count()) {
-		delete DAT_00A80208[0];
+	while (ParticleSystems.Count()) {
+		delete ParticleSystems[0];
 	}
 	FUN_00725C70();
-	while (DAT_00A8EC38.Count()) {
-		delete DAT_00A8EC38[0];
+	while (Waves.Count()) {
+		delete Waves[0];
 	}
 	FUN_00725C70();
-	while (DAT_00A83E30.Count()) {
-		delete DAT_00A83E30[0];
+	while (Factories.Count()) {
+		delete Factories[0];
 	}
 	FUN_00725C70();
-	while (DAT_008B4120.Count()) {
-		delete DAT_008B4120[0];
+	while (Sides.Count()) {
+		delete Sides[0];
 	}
 	FUN_00725C70();
-	while (DAT_008B40E8.Count()) {
-		delete DAT_008B40E8[0];
+	while (Teams.Count()) {
+		delete Teams[0];
 	}
 	FUN_00725C70();
 	while (Houses.Count()) {
 		delete Houses[0];
 	}
 	FUN_00725C70();
-	while (DAT_00A8E9A8.Count()) {
-		delete DAT_00A8E9A8[0];
+	while (Anims.Count()) {
+		delete Anims[0];
 	}
 	FUN_00725C70();
 	while (Scripts.Count()) {
 		delete Scripts[0];
 	}
 	FUN_00725C70();
-	while (DAT_00B04BD0.Count()) {
-		delete DAT_00B04BD0[0];
+	while (RadSites.Count()) {
+		delete RadSites[0];
 	}
 	FUN_00725C70();
 	while (LightSources.Count()) {
 		delete LightSources[0];
 	}
 	FUN_00725C70();
-	while (DAT_008A3870.Count()) {
-		delete DAT_008A3870[0];
+	while (EMPulseClass::EMPulses.Count()) {
+		delete EMPulseClass::EMPulses[0];
 	}
 	FUN_00725C70();
-	while (DAT_0089E0F0.Count()) {
-		delete DAT_0089E0F0[0];
+	while (CaptureManagerArray.Count()) {
+		delete CaptureManagerArray[0];
 	}
 	FUN_00725C70();
-	while (DAT_008A0208.Count()) {
-		delete DAT_008A0208[0];
+	while (DiskLasers.Count()) {
+		delete DiskLasers[0];
 	}
 	FUN_00725C70();
-	while (DAT_00AC4910.Count()) {
-		delete DAT_00AC4910[0];
+	while (Parasites.Count()) {
+		delete Parasites[0];
 	}
 	FUN_00725C70();
-	while (DAT_00B0EC60.Count()) {
-		delete DAT_00B0EC60[0];
+	while (Temporals.Count()) {
+		delete Temporals[0];
 	}
 	FUN_00725C70();
-	while (DAT_00889FB8.Count()) {
-		delete DAT_00889FB8[0];
+	while (Airstrikes.Count()) {
+		delete Airstrikes[0];
 	}
 	FUN_00725C70();
-	while (DAT_00B0B880.Count()) {
-		delete DAT_00B0B880[0];
+	while (SpawnManagers.Count()) {
+		delete SpawnManagers[0];
 	}
 	FUN_00725C70();
-	while (DAT_0089C668.Count()) {
-		delete DAT_0089C668[0];
+	while (Bombs.Count()) {
+		delete Bombs[0];
 	}
 	FUN_00725C70();
 	while (SpotLights.Count()) {
 		delete SpotLights[0];
 	}
 	FUN_00725C70();
-	while (DAT_008B3D10.Count()) {
-		delete DAT_008B3D10[0];
+	while (FoggedObjectClass::FoggyObjects.Count()) {
+		delete FoggedObjectClass::FoggyObjects[0];
 	}
 	FUN_00725C70();
-	while (DAT_0088A0F0.Count()) {
-		delete DAT_0088A0F0[0];
+	while (AlphaShapes.Count()) {
+		delete AlphaShapes[0];
 	}
 	FUN_00725C70();
-	while (DAT_00A8E988.Count()) {
-		delete DAT_00A8E988[0];
+	while (Terrains.Count()) {
+		delete Terrains[0];
 	}
 	FUN_00725C70();
 	FUN_004C29E0();
 	FUN_00556DF0();
 	FUN_00550000();
-	while (DAT_00A8E968.Count()) {
-		delete DAT_00A8E968[0];
+	while (AbstractTypes.Count()) {
+		delete AbstractTypes[0];
 	}
 	FUN_00725C70();
 	delete TacticalMap;
