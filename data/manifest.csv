@@ -10470,7 +10470,7 @@ address,size,symbol,source,sha256
 0x005EDDE0,262,?FUN_005EDDE0@@YIXPAUHWND__@@_N@Z,src/netshare.cpp,1e31cf6b2ecd5f1a63cc737245774b3102e16baf950387f4b99485a76e0a9b2c
 0x005EDEF0,199,?FUN_005EDEF0@@YI?AVWstring@@PAUNodeNameType@@@Z,src/netshare.cpp,9665a2d0a409000cb89488a50328f4919f1d0423c8161b08d5827695844e15f7
 0x005EDFC0,319,?FUN_005EDFC0@@YIPAUNodeNameType@@PAVWideWstring@@@Z,src/netshare.cpp,1b3580674d6a813633a59dda3bd2c3196966d404756805b0819ac620be864850
-0x005EE100,135,?FUN_005EE100@@YIHABVWstring@@@Z,src/netshare.cpp,dbf78ccb34e5c2c4c223f04690b599a186c49deb8aeff9ddd8afc2e91964d394
+0x005EE100,135,?FUN_005EE100@@YI_NABVWstring@@@Z,src/netshare.cpp,dbf78ccb34e5c2c4c223f04690b599a186c49deb8aeff9ddd8afc2e91964d394
 0x005EE190,28,?Load_Observer_Mode@@YIXXZ,src/netshare.cpp,ae36e7df035f344172fd01670caab01cdd5185134c9fa3ebafe427f588dea12b
 0x005EE1B0,75,?Write_Observer_Mode@@YIXXZ,src/netshare.cpp,f1971ff34768048dcb9d8b6c441df99649f75c9a5a8e698d0edce3d6e890dd74
 0x005EE200,328,?Update_Observer_Controls@@YIXPAUHWND__@@@Z,src/netshare.cpp,0a0aaf131db8b034df7f2731cb8bdb8f1d5ff98d7f783179f78c80187958a30e
