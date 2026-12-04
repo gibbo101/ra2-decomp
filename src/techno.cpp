@@ -317,7 +317,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	QueuedVoiceIndex = -1;
 	PlayingVoiceIndex = -1;
 	Technos.Add(this);
-	PointerExpiredNotification::NotifyInvalidHouse.Add(this);
+	HousePtrTracker.Add(this);
 	AbstractFlags |= 1;
 	InitialOwner = house;
 	for (int i = 0; i < 8; i++) {
@@ -819,7 +819,7 @@ TechnoClass::~TechnoClass(void)
 	House = NULL;
 	IsOwnedByPlayer = false;
 	Array.Delete(this);
-	PointerExpiredNotification::NotifyInvalidHouse.Delete(this);
+	HousePtrTracker.Delete(this);
 
 	if (BehindAnim != NULL) {
 		BehindAnim->Delete_Me();

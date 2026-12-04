@@ -170,7 +170,7 @@ BulletClass::~BulletClass(void)
 	Detach_This_From_All(this, true);
 
 	if (SpawnNextAnim) {
-		PointerExpiredNotification::NotifyInvalidAnim.Delete(this);
+		AnimPtrTracker.Delete(this);
 	}
 
 	if (GameActive) {
@@ -612,7 +612,7 @@ void BulletClass::AI(void)
 						if (anim_type != NULL) {
 							NextAnim = new AnimClass(anim_type, PositionCoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(PositionCoord));
 							SpawnNextAnim = true;
-							PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+							AnimPtrTracker.Add(this);
 							break;
 						}
 					}
@@ -1236,7 +1236,7 @@ HRESULT STDMETHODCALLTYPE BulletClass::Load(IStream * stream)
 	if (SUCCEEDED(result)) {
 		new (this) BulletClass(NoInitClass());
 		if (NextAnim != NULL) {
-			PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+			AnimPtrTracker.Add(this);
 		}
 
 		Swizzle_Pointer(&Class);
