@@ -1980,3 +1980,5 @@ int BuildingTypeClass::SizeHeight[BSIZE_COUNT] = {
 	4,
 	0
 };
+
+BSurface * CloakingSurface;
