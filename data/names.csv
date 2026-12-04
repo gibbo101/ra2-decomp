@@ -6329,3 +6329,4 @@ address,name,symbol,evidence
 0x00AC1178,IsColorChangePending,?IsColorChangePending@@3HA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
 0x007EEF3C,ColorOp,?ColorOp@@3KB,4 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
