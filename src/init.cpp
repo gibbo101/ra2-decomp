@@ -215,7 +215,7 @@ void Init_Random(void);
 DebugPage * __fastcall FUN_005BC450(int page);
 void __fastcall FUN_0060D430(void);
 void __fastcall Load_All_Art(void);
-void __fastcall FUN_00406B10(int value);
+int __fastcall FUN_00406B10(int enable);
 static ShapeSet const * Load_Mouse_Shapes(bool & allocated);
 void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
@@ -835,7 +835,7 @@ extern const char * DAT_00825C68;
 extern const char * DAT_00825C6C;
 extern const char * DAT_00825C70;
 unsigned char DAT_00A8F7AD;
-extern AudioController DAT_00A8F300;
+AudioController DAT_00A8F300;
 extern unsigned char DAT_00ABCE08;
 
 #include "ownertalk.h"
@@ -1774,11 +1774,11 @@ extern int DAT_00840A70;
 extern int DAT_00A8F784;
 extern unsigned char DAT_0089E3A0;
 extern unsigned char DAT_00B04880;
-extern unsigned char DAT_00A8EDDC;
+extern bool DAT_00A8EDDC;
 int DAT_00B77E18;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
-extern unsigned char DAT_00A8ED64;
+extern bool DAT_00A8ED64;
 void __fastcall FUN_00734F50(int value);
 void __fastcall FUN_00734F80(int value);
 void __fastcall FUN_007B2720(int value);
@@ -1951,7 +1951,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool flag);
 
 extern RandomStraw CryptRandom;
-int __cdecl FUN_0053E720(void);
+int __fastcall FUN_0053E720(void);
 
 extern int DAT_00A8ED98;
 // FUNCTION: GAMEMD 0x0052FC20
@@ -2737,7 +2737,7 @@ void FUN_00532140(void)
 
 extern char DAT_00A8F5B4[];
 extern wchar_t DAT_00A8F654[];
-extern unsigned char DAT_00A8F7D8;
+extern bool DAT_00A8F7D8;
 void __fastcall Group_Assign(int group);
 void __fastcall FUN_007311C0(int group);
 void __fastcall Group_Reselect(int group);
@@ -4339,7 +4339,7 @@ void Execute_Command(char const * name)
 	}
 }
 
-namespace Game { extern bool bVideoBackBuffer; }
+namespace Game { bool bVideoBackBuffer = true; }
 
 static inline int System_Memory_Flag(bool system_memory)
 {
@@ -5934,3 +5934,13 @@ static bool Bootstrap(void)
 	Init_Expansion_Files();
 	return true;
 }
+
+bool NoExceptionHandler = false;
+
+const char * DAT_00825C68 = "all1";
+
+const char * DAT_00825C6C = "sov1";
+
+const char * DAT_00825C70 = "tut1";
+
+char DAT_00A8F5B4[128];

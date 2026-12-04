@@ -281,3 +281,5 @@ void CDFileClass::Find_Close(void)
 }
 
 char CDFileClass::RawPath[512];
+
+int  CDFileClass::LastCDDrive = 0;

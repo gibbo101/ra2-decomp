@@ -57,8 +57,8 @@ extern int DAT_007F5BEC;
 extern int DAT_007F5BF0;
 extern PKey FastKey;
 
-void __cdecl FUN_0072B460(void);
-void __cdecl FUN_0072B870(void);
+void __fastcall FUN_0072B460(void);
+void __fastcall FUN_0072B870(void);
 void __cdecl FUN_004A4AC0(const char * text);
 Point2D __fastcall FUN_0072A9C0(Rect const * rect);
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
@@ -220,8 +220,8 @@ char const * DAT_008297C4 = "ls%srussia.shp";
 char const * DAT_008297C8 = "ls%sustates.shp";
 char const * DAT_008297CC = "ls%sobs.shp";
 char const * DAT_008297D0 = "ls%syuri.shp";
-extern char const * DAT_008297D4;
-extern char const * DAT_008297D8;
+char const * DAT_008297D4 = "640";
+char const * DAT_008297D8 = "800";
 
 char const * __fastcall FUN_0072B2F0(int width, int height, int side);
 char const * __fastcall FUN_0072B310(int width, int height, int side);
