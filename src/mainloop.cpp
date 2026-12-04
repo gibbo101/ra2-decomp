@@ -319,7 +319,11 @@ extern bool UserInputLocked;
 extern bool GameInFocus;
 extern unsigned DAT_00ABCE14;
 extern int DAT_00ABCD40;
-namespace FPSCounter { extern unsigned CurrentFrameRate; extern unsigned TotalFramesElapsed; extern unsigned TotalTimeElapsed; }
+namespace FPSCounter {
+unsigned CurrentFrameRate;
+unsigned TotalFramesElapsed;
+unsigned TotalTimeElapsed;
+}
 
 #include "saveload.h"
 #include "cell.h"
