@@ -29,6 +29,8 @@
 #include <math.h>
 #include "geometry.h"
 
+extern int WestwoodOnline_Tournament;
+
 // SYNTHETIC: GAMEMD 0x005DA4B0 SYMBOL
 // _$E2
 
@@ -131,7 +133,7 @@ void __fastcall Destroy_Connection(int id, int error)
 			OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::REMOVEPLAYER, id));
 		}
 	} else if (Session.Type == GAME_INTERNET) {
-		if (Game::Network::Tournament) {
+		if (WestwoodOnline_Tournament) {
 			housep->Flag_To_Die();
 		}
 		if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {

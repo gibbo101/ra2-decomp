@@ -846,7 +846,7 @@ void FUN_005E3AB0(void)
 }
 
 extern int DAT_008316A4;
-extern bool DAT_00B77DC1;
+extern bool g_PlayingNetGame;
 extern int g_GameStarted;
 extern wchar_t DAT_00887734[];
 extern NodeNameType * LobbyOpenEntry;
@@ -969,7 +969,7 @@ bool DecodePubGameopt(char * options, char * name)
 		return(false);
 	}
 
-	bool locked = Session.Type == GAME_INTERNET && (DAT_00B77DC1 || g_GameStarted != 0);
+	bool locked = Session.Type == GAME_INTERNET && (g_PlayingNetGame || g_GameStarted != 0);
 	if (!locked) {
 		if (*token == 'W') {
 			FUN_004068E0("Saw Waypoint info [%s]\n", token);

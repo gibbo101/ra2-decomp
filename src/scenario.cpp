@@ -114,6 +114,8 @@
 #include "stringtable.h"
 #include "narrow.h"
 
+extern int WestwoodOnline_Tournament;
+
 // SYNTHETIC: GAMEMD 0x00683070 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006830A0 SYMBOL
@@ -705,7 +707,7 @@ bool Read_Scenario(char const * fname)
 		wchar_t const * prog_msg = NULL;
 		wchar_t prog_msg_buffer[129];
 
-		if (Session.Type == GAME_INTERNET && Game::Network::Tournament) {
+		if (Session.Type == GAME_INTERNET && WestwoodOnline_Tournament) {
 			swprintf(prog_msg_buffer, StringTable::LoadString("TXT_GAME_ID", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x4af), Game::Network::WOLGameID);
 			prog_msg = prog_msg_buffer;
 		}
