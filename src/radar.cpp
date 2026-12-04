@@ -46,6 +46,7 @@
 #include "beacon.h"
 #include "fastmath.h"
 #include "coord.h"
+#include "geometry.h"
 
 // SYNTHETIC: GAMEMD 0x00652660 SYMBOL
 // _$E2
@@ -54,19 +55,7 @@ extern ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectCl
 extern bool __fastcall Planning_Active();
 extern int __fastcall Planning_Selection_Kind();
 
-extern const double ONE_RAD;
-extern const double DAT_007F02A8;
 extern BeaconManagerClass BeaconManager;
-extern const double DAT_00B048D8;
-extern const double DAT_00B049F8;
-extern const double DAT_00B049E0;
-extern const double DAT_00B049D8;
-extern const double DAT_00B048E8;
-extern const double DAT_00B048A0;
-extern const int DAT_00B04A34;
-extern const double DAT_00B048F0;
-extern const double DAT_00B04970;
-extern const int DAT_00B049F4;
 extern int DAT_00B04A30;
 extern HouseClass * PlayerPtr;
 namespace Unsorted { extern int MuteSWLaunches; }
@@ -76,55 +65,30 @@ void __fastcall Set_Frame_Rate_Limit(int value);
 
 // SYNTHETIC: GAMEMD 0x00652680 SYMBOL
 // _$E109
-const double DAT_00B048D8 = fastmath::sqrt(pow((double)CELL_LEPTON_H, 2) * 2);
-
 // SYNTHETIC: GAMEMD 0x006526B0 SYMBOL
 // _$E112
-const double DAT_00B049F8 = DAT_00B048D8 / DAT_007F02A8;
-
 // SYNTHETIC: GAMEMD 0x006526D0 SYMBOL
 // _$E115
-const double DAT_00B049E0 = 1.0 / DAT_00B049F8;
-
 // SYNTHETIC: GAMEMD 0x006526F0 SYMBOL
 // _$E118
-const double DAT_00B049D8 = ONE_RAD * 45;
-
 // SYNTHETIC: GAMEMD 0x00652710 SYMBOL
 // _$E121
-const double DAT_00B048E8 = ONE_RAD * 60;
-
 // SYNTHETIC: GAMEMD 0x00652730 SYMBOL
 // _$E124
-const double DAT_00B048A0 = ONE_RAD * 90;
-
 // SYNTHETIC: GAMEMD 0x00652750 SYMBOL
 // _$E127
-const int DAT_00B04A34 = (int)(fastmath::tan(DAT_00B048A0 - DAT_00B048E8) * DAT_00B048D8 * 0.5);
-
 // SYNTHETIC: GAMEMD 0x00652790 SYMBOL
 // _$E130
-const double DAT_00B048F0 = fastmath::atan(DAT_00B04A34 * (1 / (double)CELL_LEPTON_H));
-
 // SYNTHETIC: GAMEMD 0x006527C0 SYMBOL
 // _$E133
-const double DAT_00B04970 = fastmath::atan((DAT_00B04A34 * 2) / DAT_00B048D8);
-
 // SYNTHETIC: GAMEMD 0x006527F0 SYMBOL
 // _$E136
-const int DAT_00B049F4 = (int)((DAT_00B04A34 * BRIDGE_CELL_HEIGHT) + 0.5);
-
 // SYNTHETIC: GAMEMD 0x00652820 SYMBOL
 // _$E139
-Cell const DAT_00B048C0(0, 0);
-
 // SYNTHETIC: GAMEMD 0x00652830 SYMBOL
 // _$E142
-Coord const DAT_00B04900(0, 0, 0);
-
 // SYNTHETIC: GAMEMD 0x00652850 SYMBOL
 // _$E145
-Coord const DAT_00B049E8(128, 128, 0);
 
 // SYNTHETIC: GAMEMD 0x00652870 SYMBOL
 // _$E151
