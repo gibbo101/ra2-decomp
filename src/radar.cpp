@@ -185,18 +185,17 @@ void RadarClass::Queue_Next_Movie(void)
 #include "stringtable.h"
 
 extern int SidebarWidth;
-extern int RadarAnimShape;
+class SHPStruct;
+extern SHPStruct * RadarAnimShape;
 char const * BriefingButtonShapeName = "DIPLOBTN.SHP";
 char const * OptionsButtonShapeName = "OPTBTN.SHP";
 void * BriefingButtonShape;
 void * OptionsButtonShape;
 bool IsBriefingButtonShapeLoaded;
 bool IsOptionsButtonShapeLoaded;
-extern Rect OptionsButtonRect;
-extern int DAT_00B04A1C;
-extern int DAT_00B04A38;
+Rect OptionsButtonRect;
 
-extern int DAT_00B45B68;
+#include "movies.h"
 bool __fastcall FUN_0053BAE0(void);
 void __fastcall Remove_Speech_Hold(void);
 
@@ -309,7 +308,7 @@ void RadarClass::Init_For_House(void)
 		OptionsButtonRect.X = RadX + 86;
 	}
 	OptionsButtonRect.Y = BriefingButtonRect.Y;
-	DAT_00B04A1C = RadHeight;
+	RadarButton.X = RadHeight;
 
 	BriefingButtonShape = FileSystem::LoadWholeFileEx(BriefingButtonShapeName, IsBriefingButtonShapeLoaded);
 	OptionsButtonShape = FileSystem::LoadWholeFileEx(OptionsButtonShapeName, IsOptionsButtonShapeLoaded);
@@ -317,7 +316,7 @@ void RadarClass::Init_For_House(void)
 	BriefingButtonRect.Height = ((ShpHeader *)BriefingButtonShape)->Height;
 	OptionsButtonRect.Width = ((ShpHeader *)OptionsButtonShape)->Width;
 	OptionsButtonRect.Height = ((ShpHeader *)OptionsButtonShape)->Height;
-	DAT_00B04A38 = RadarAnimShape;
+	RadarAnim = RadarAnimShape;
 
 	RadPHeight = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C.Get_Red(), DAT_00B0FA1C.Get_Green(), DAT_00B0FA1C.Get_Blue());
 }
@@ -352,8 +351,6 @@ void RadarClass::Init_IO(void)
 
 class SHPStruct;
 extern SHPStruct * RadarFrameShape;
-extern bool DAT_00B04964;
-extern bool DAT_00B049CC;
 
 // FUNCTION: GAMEMD 0x00653100
 void RadarClass::Draw_It(bool forced)
@@ -401,9 +398,9 @@ void RadarClass::Draw_It(bool forced)
 
 		if (RadarState != RSTATE_ACTIVE) {
 			if (IsToRedraw == true || timer_fired) {
-				if (RadarAnimFrame >= 0 && RadarAnimFrame < ((ShpHeader *)DAT_00B04A38)->Count) {
+				if (RadarAnimFrame >= 0 && RadarAnimFrame < ((ShpHeader *)RadarAnim)->Count) {
 					ConvertClass * drawer = FUN_0072F510();
-					Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)DAT_00B04A38, RadarAnimFrame, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+					Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, RadarAnimFrame, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 					LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 				}
 			}
@@ -424,7 +421,7 @@ void RadarClass::Draw_It(bool forced)
 					IsToRedraw = false;
 					if (full) {
 						ConvertClass * drawer = FUN_0072F510();
-						Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)DAT_00B04A38, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+						Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 						Draw_Names();
 						LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 					} else {
@@ -445,7 +442,7 @@ void RadarClass::Draw_It(bool forced)
 				if (IsToRedraw) {
 					IsToRedraw = false;
 					ConvertClass * drawer = FUN_0072F510();
-					Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)DAT_00B04A38, 0, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+					Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 0, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 					LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 				}
 				break;
@@ -458,12 +455,12 @@ void RadarClass::Draw_It(bool forced)
 		SidebarClass::Power.Draw_Me(true);
 	}
 
-	if (DAT_00B049CC) {
+	if (RadarStatics::DAT_00B04978.IsDrawn) {
 		LastDrawRect = Union(LastDrawRect, BriefingButtonRect);
 		SidebarClass::IsToBlitSidebar = true;
 	}
 
-	if (DAT_00B04964) {
+	if (RadarStatics::DAT_00B04910.IsDrawn) {
 		LastDrawRect = Union(LastDrawRect, OptionsButtonRect);
 		SidebarClass::IsToBlitSidebar = true;
 	}
@@ -538,7 +535,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 		SpecialDialog = SDLG_OPTIONS;
 	}
 
-	if (DAT_00B45B68 > 0 && RadarMode != 3 && RadarMode != 4) {
+	if (IngameVQ.Count() > 0 && RadarMode != 3 && RadarMode != 4) {
 		SuspendedRadarMode = RadarMode;
 		Radar_Activate(4, 0);
 		unknown_14B8 = 0;
@@ -743,7 +740,7 @@ void RadarClass::Draw_Names(void)
 	}
 
 	ConvertClass * drawer = FUN_0072F510();
-	Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)DAT_00B04A38, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+	Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 
 	y = RadOffX + 2;
 	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_NAME_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1268), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), Fetch_Scheme_By_Name("Grey", 1), 0, TextPrintType(0x19));
@@ -1947,15 +1944,15 @@ void RadarClass::Update_Transmission(void)
 			break;
 		case 1:
 			if (Is_Speech_Finished(TransmissionVox)) {
-				if (DAT_00B45B68) {
+				if (IngameVQ.Count()) {
 					AudioStreamerFadeOutAllStreams();
 				}
 				unknown_14B8 = 2;
 			}
 			break;
 		case 2:
-			if (DAT_00B45B68 == 0 || AudioStreamerAllFaded()) {
-				if (DAT_00B45B68) {
+			if (IngameVQ.Count() == 0 || AudioStreamerAllFaded()) {
+				if (IngameVQ.Count()) {
 					Remove_Speech_Hold();
 					Movie_Audio_Suspend();
 				}
@@ -1987,7 +1984,7 @@ void RadarClass::Play_Movie(void)
 
 	if (FullRedraw == true && !unknown_bool_14BD) {
 		ConvertClass * drawer = FUN_0072F510();
-		Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)DAT_00B04A38, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+		Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 		LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 		DebugString("Radar: Movie full redrawn\n");
 	}

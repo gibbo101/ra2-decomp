@@ -6313,3 +6313,7 @@ address,name,symbol,evidence
 0x0083FEF8,_ramp_corners19,src/smartdeform.cpp::__ramp_corners19,Entry 19 of the terrain ramp table points here. Its four heights match the archived corner table.
 0x0083FF08,_ramp_corners20,src/smartdeform.cpp::__ramp_corners20,Entry 20 of the terrain ramp table points here. Its four heights match the archived corner table.
 0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
+0x00B04A38,RadarClass::RadarAnim,?RadarAnim@RadarClass@@0PBXB,7 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
+0x00B0B468,SidebarClass::SidebarShape,?SidebarShape@SidebarClass@@2PBVShapeSet@@B,3 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
+0x00B0B46C,SidebarClass::SidebarMiddleShape,?SidebarMiddleShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
+0x00B0B470,SidebarClass::SidebarBottomShape,?SidebarBottomShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
