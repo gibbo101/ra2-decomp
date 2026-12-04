@@ -55,6 +55,7 @@ public:
 	~OLEInitializer(void) { OleUninitialize(); }
 };
 
+#include <io.h>
 #include <math.h>
 #include "geometry.h"
 
@@ -700,7 +701,6 @@ void Send_Player_List(void)
 }
 
 int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool large);
-int __cdecl FUN_007CD455(const char * path);
 
 // FUNCTION: GAMEMD 0x0077DC90
 void __fastcall ViewHTML(const char * name, int no_ask)
@@ -716,7 +716,7 @@ void __fastcall ViewHTML(const char * name, int no_ask)
 	char exeName[MAX_PATH + 1];
 	int result = (int)FindExecutable(filename, NULL, exeName);
 
-	FUN_007CD455(filename);
+	_unlink(filename);
 
 	if ((result > 32) && (no_ask || (ODMessageBox(StringTable::LoadString("TXT_LAUNCHBROWSER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x576), 4, FUN_0077D710, 0) == IDYES))) {
 		char commandLine[MAX_PATH + 10];
@@ -971,6 +971,8 @@ bool g_GameStartRequested;
 int g_IsChannelCreator;
 int DAT_00B77E14;
 int DAT_00B73A20;
+wchar_t DAT_00B75F6C[256];
+wchar_t DAT_00B76238[128];
 int DAT_00B77D70;
 extern int DAT_00B77A88;
 
@@ -6912,7 +6914,6 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 }
 
 int __fastcall Find_Slot_By_Name(wchar_t const * name);
-extern wchar_t DAT_00B75F6C[];
 
 int __fastcall Scenario_Slot_Limit(int index);
 bool __fastcall Is_AI_Entry(NodeNameType * slot);
@@ -6961,8 +6962,6 @@ void Update_Channel_Player_Limit(void)
 		g_pChat->RequestSetPlayerCount(1, total + extra);
 	}
 }
-
-extern wchar_t DAT_00B76238[];
 
 static inline wchar_t * Wide_Squad_Name(User const & user)
 {
