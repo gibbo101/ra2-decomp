@@ -41,7 +41,7 @@ struct MouseThreadInfo {
 
 extern MouseThreadInfo DAT_00B78138;
 extern WWMouseClass * _Mouse;
-extern HANDLE DAT_00B78168;
+HANDLE DAT_00B78168;
 extern int MouseThreadActive;
 extern HANDLE MouseThread;
 extern DWORD DAT_00B78158;
