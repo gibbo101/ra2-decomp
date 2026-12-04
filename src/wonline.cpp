@@ -15043,18 +15043,16 @@ template class VectorClass<tConnInfoStruct *>;
 
 // TEMPLATE: GAMEMD 0x007ADA70
 // ?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ
-bool operator==(Channel const &, Channel const &);
-bool operator<=(Channel const &, Channel const &);
-bool operator<(Channel const &, Channel const &);
-template class ArrayList<Channel>;
+template char ArrayList<Channel>::add(Channel &, int);
+template char ArrayList<Channel>::shrinkVector(void);
 bool operator==(Server const &, Server const &);
 bool operator<=(Server const &, Server const &);
 bool operator<(Server const &, Server const &);
 template class ArrayList<Server>;
-bool operator==(User const &, User const &);
-bool operator<=(User const &, User const &);
-bool operator<(User const &, User const &);
-template class ArrayList<User>;
+template char ArrayList<User>::add(User &, int);
+template char ArrayList<User>::get(User &, int) const;
+template char ArrayList<User>::growVector(void);
+template char ArrayList<User>::shrinkVector(void);
 
 // TEMPLATE: GAMEMD 0x007ADB00
 // ?add@?$ArrayList@H@@QAEDAAHH@Z
@@ -15101,9 +15099,12 @@ template class Dictionary<Wstring, int>;
 
 // TEMPLATE: GAMEMD 0x007AE730
 // ?shrinkVector@?$ArrayList@VWstring@@@@AAEDXZ
-bool operator<=(Wstring const &, Wstring const &);
-bool operator<(Wstring const &, Wstring const &);
-template class ArrayList<Wstring>;
+template void ArrayList<Wstring>::clear(void);
+template char ArrayList<Wstring>::remove(int);
+template char ArrayList<Wstring>::get(Wstring &, int) const;
+template char ArrayList<Wstring>::add(Wstring &, int);
+template char ArrayList<Wstring>::growVector(void);
+template char ArrayList<Wstring>::shrinkVector(void);
 
 // TEMPLATE: GAMEMD 0x007AE7C0
 // ?getPointer@?$Dictionary@VWstring@@W4WolEntryState@@@@QAEDAAVWstring@@PAPAW4WolEntryState@@@Z
