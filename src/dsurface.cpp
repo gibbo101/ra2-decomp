@@ -15,6 +15,8 @@
 #include "swap.h"
 #include <math.h>
 
+LPDIRECTDRAWCLIPPER DSurface::Clipper;
+
 // SYNTHETIC: GAMEMD 0x004BA390 SYMBOL
 // _$E41
 
@@ -2968,7 +2970,7 @@ int FUN_004C14D0(void)
 // FUNCTION: GAMEMD 0x004C1600
 int FUN_004C1600(void)
 {
-	HRESULT result = DirectDrawWrap::lpDD->QueryInterface(DAT_007F7D50, (void **)&DAT_008A0E00);
+	HRESULT result = DirectDrawObject->QueryInterface(DAT_007F7D50, (void **)&DAT_008A0E00);
 	if (result == DD_OK) {
 		result = DAT_008A0E00->QueryInterface(DAT_007F8070, (void **)&DAT_008A0DF4);
 		if (result == DD_OK) {

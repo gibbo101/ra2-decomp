@@ -47,7 +47,7 @@ extern HANDLE MouseThread;
 extern DWORD DAT_00B78158;
 #include "_surface.h"
 extern int DAT_00886FB8;
-extern ConvertClass * FileSystem_MOUSE_PAL;
+extern ConvertClass * MouseDrawer;
 
 #line 1274 "D:\\ra2mdpost\\wwmous.cpp"
 static inline void Block_Mouse(void)
@@ -395,15 +395,15 @@ void WWMouseClass::Erase_Mouse(::Surface * surface, bool issidebarsurface)
 // FUNCTION: GAMEMD 0x007B93F0
 void WWMouseClass::Raw_Draw_Mouse(DSurface * surface, int xoffset, int yoffset)
 {
-	if (Image != 0 && surface != 0 && FileSystem_MOUSE_PAL != 0) {
+	if (Image != 0 && surface != 0 && MouseDrawer != 0) {
 		Rect rect = Rect1;
 		rect.X += xoffset;
 		rect.Y += yoffset;
 		BSurface mdata(rect.Width, rect.Height, 1, Image->GetPixels(ImageFrameIndex));
 		if (surface == Surface) {
-			Blit_Block(*surface, *FileSystem_MOUSE_PAL, mdata, Rect(0, 0, rect.Width, rect.Height), Point2D(rect.X, rect.Y), Rect0);
+			Blit_Block(*surface, *MouseDrawer, mdata, Rect(0, 0, rect.Width, rect.Height), Point2D(rect.X, rect.Y), Rect0);
 		} else {
-			Blit_Block(*surface, *FileSystem_MOUSE_PAL, mdata, Rect(0, 0, rect.Width, rect.Height), Point2D(rect.X, rect.Y), surface->Get_Rect());
+			Blit_Block(*surface, *MouseDrawer, mdata, Rect(0, 0, rect.Width, rect.Height), Point2D(rect.X, rect.Y), surface->Get_Rect());
 		}
 	}
 }

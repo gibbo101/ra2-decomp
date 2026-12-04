@@ -41,7 +41,7 @@ void __fastcall Planning_Connect_Selection(void);
 extern double __cdecl FUN_004CAC40(double);
 extern Rect __fastcall Get_Title_Screen_Area(void);
 Coord __fastcall Planning_Event_Coord(EventClass const & event);
-extern ConvertClass * FileSystem_MOUSE_PAL;
+extern ConvertClass * MouseDrawer;
 extern ShapeSet * DAT_00ABF294;
 
 static inline void Shrink_Rect(Rect & r)
@@ -214,7 +214,7 @@ void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, 
 	Rect bounds = clip;
 	Point2D size(DAT_00ABF294->Get_Width(), DAT_00ABF294->Get_Height());
 	pos = Point2D(cx - size.X / 2 - 1, cy - size.Y / 2);
-	Draw_Shape(*DSurface::Composite, *FileSystem_MOUSE_PAL, DAT_00ABF294, frame, pos, bounds, (ShapeFlags_Type)0x400);
+	Draw_Shape(*DSurface::Composite, *MouseDrawer, DAT_00ABF294, frame, pos, bounds, (ShapeFlags_Type)0x400);
 }
 
 // SYNTHETIC: GAMEMD 0x0063D9C0

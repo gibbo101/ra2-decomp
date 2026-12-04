@@ -389,8 +389,6 @@ void RadarClass::Init_IO(void)
 extern void * RadarFrameShape;
 extern bool DAT_00B04964;
 extern bool DAT_00B049CC;
-extern ShapeButtonClass DAT_00B0B3A0;
-extern ShapeButtonClass DAT_00B07DF8;
 
 // FUNCTION: GAMEMD 0x00653100
 void RadarClass::Draw_It(bool forced)
@@ -491,8 +489,8 @@ void RadarClass::Draw_It(bool forced)
 
 	if (FullRedraw) {
 		FullRedraw = false;
-		DAT_00B0B3A0.Draw_Me(true);
-		DAT_00B07DF8.Draw_Me(true);
+		SidebarClass::Repair.Draw_Me(true);
+		SidebarClass::Power.Draw_Me(true);
 	}
 
 	if (DAT_00B049CC) {

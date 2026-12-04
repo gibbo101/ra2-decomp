@@ -4,10 +4,13 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_surface.h"
 #include "geometry.h"
 #include "rect.h"
 #include "vector.h"
 #include "globals.h"
+
+Surface * TileSurface;
 
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
