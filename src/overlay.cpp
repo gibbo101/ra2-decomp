@@ -665,3 +665,5 @@ HRESULT STDMETHODCALLTYPE OverlayClass::GetClassID(CLSID * retval)
 // FUNCTION: GAMEMD 0x005FE020
 // XSurface::XSurface
 
+
+HousesType OverlayClass::ToOwn = HOUSE_NONE;

@@ -82,8 +82,6 @@ extern DynamicVectorClass<BulletClass *> Bullets;
 
 DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
 
-extern Cell DAT_0089DDF0;
-extern int DAT_0089DE70;
 extern int DAT_0081AF00;
 extern ULONG COMRefCount;
 #include "airstrike.h"
@@ -696,7 +694,7 @@ void BulletClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 void BulletClass::LoseTarget(void)
 {
 	Cell cell = TarCom->Center_Coord();
-	if (!ScenarioInit && !TarCom->In_Air() && cell != DAT_0089DDF0) {
+	if (!ScenarioInit && !TarCom->In_Air() && cell != CELL_NONE) {
 		TarCom = &Map[cell];
 	} else {
 		TarCom = NULL;
@@ -820,7 +818,7 @@ bool BulletClass::Is_Forced_To_Explode(Coord & coord) const
 		}
 	}
 
-	if (HeightAGL <= -DAT_0089DE70 * 4) {
+	if (HeightAGL <= -LEVEL_LEPTON_H * 4) {
 		return(true);
 	}
 
@@ -920,8 +918,8 @@ void BulletClass::Detonate(Coord const & coord)
 			ObjectClass * object = As_Object(TarCom);
 			bool player = (TarCom != NULL && (TarCom->AbstractFlags & 1) && ((TechnoClass *)TarCom)->House->Is_Player_Control());
 			if (object != NULL && object->IsActive && object->Tag != NULL) {
-				object->Tag->Spring(TEVENT_ATTACKED, object, DAT_0089DDF0, false, Payback);
-				object->Tag->Spring(TEVENT_ATTACKED_BY, object, DAT_0089DDF0, false, Payback);
+				object->Tag->Spring(TEVENT_ATTACKED, object, CELL_NONE, false, Payback);
+				object->Tag->Spring(TEVENT_ATTACKED_BY, object, CELL_NONE, false, Payback);
 			}
 			if (Payback->CaptureManager->CaptureUnit(TarCom) && Rule->YuriMindControlSound != -1) {
 				if (Payback->House->Is_Player_Control() || player) {
@@ -1036,7 +1034,7 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	LandType land = LAND_NONE;
-	if (HeightAGL < DAT_0089DE70 * 2) {
+	if (HeightAGL < LEVEL_LEPTON_H * 2) {
 		land = Map[Get_Coord()].Land_Type();
 		if (land == LAND_WATER && result == 0) {
 			ObjectClass * occupier = Map[Get_Coord()].Cell_Occupier();

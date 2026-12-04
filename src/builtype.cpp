@@ -1930,3 +1930,9 @@ template BuildingTypeClass * TFind_Or_Make<BuildingTypeClass>(char const *, Dyna
 // ??_G?$VectorClass@V?$TPoint3D@H@@@@UAEPAXI@Z
 
 #include <math.h>
+
+void const * BuildingTypeClass::BuildingZShape;
+
+void const * BuildingTypeClass::PowerOffShapes;
+
+void const * BuildingTypeClass::WrenchShapes;

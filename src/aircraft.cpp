@@ -3100,8 +3100,8 @@ void AircraftClass::Scatter(Coord const & , bool, bool )
 	Enter_Idle_Mode();
 }
 
-extern bool DAT_00889ECC;
-extern bool DAT_00889ECD;
+bool DAT_00889ECC;
+bool DAT_00889ECD;
 
 // FUNCTION: GAMEMD 0x0041A5C0
 int AircraftClass::Do_MISSION_GUARD(void)

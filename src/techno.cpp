@@ -134,7 +134,6 @@
 // SYNTHETIC: GAMEMD 0x006F2A90 SYMBOL
 // _$E41
 
-extern Coord DAT_00B0EA90;
 
 template class TPoint3D<int>;
 template class IndexClass<int, StaticBufferClass::Entry *>;
@@ -199,7 +198,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	CloakDelay(0),
 	WarpFactor(0),
 	unknown_bool_250(false),
-	LastSightCoords(DAT_00B0EA90),
+	LastSightCoords(COORD_NONE),
 	LastSightRange(0),
 	LastSightHeight(0),
 	GapSuperCharged(false),
@@ -213,7 +212,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsImmobilized(false),
 	unknown_280(0),
 	ChronoLockRemaining(0),
-	ChronoDestCoords(DAT_00B0EA90),
+	ChronoDestCoords(COORD_NONE),
 	Airstrike(NULL),
 	Berzerk(false),
 	BerzerkDurationLeft(0),
@@ -10084,3 +10083,11 @@ Coord TechnoClass::Predict_Target_Coord(void) const
 
 	return coord;
 }
+
+bool TechnoClass::ActionLines = true;
+
+int const TechnoClass::BodyShape[FACING_COUNT * 4] = {28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,31,30,29};
+
+TechnoClass * TechnoClass::TalkBubbleOwner = NULL;
+
+TalkType TechnoClass::TalkBubbleType = TALK_NONE;

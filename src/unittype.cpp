@@ -438,3 +438,7 @@ int UnitTypeClass::Fetch_Object_Size(void) const
 
 // SYNTHETIC: GAMEMD 0x00748190
 // ??_GUnitTypeClass@@UAEPAXI@Z
+
+void const * UnitTypeClass::LargeVisceroidShapes = NULL;
+
+void const * UnitTypeClass::SmallVisceroidShapes = NULL;

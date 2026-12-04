@@ -5506,3 +5506,7 @@ DirType UnitClass::Turret_Facing(void) const
 // ?Is_Archive_Same@?$IndexClass@HPAUEntry@StaticBufferClass@@@@ABE_NABH@Z
 // FUNCTION: GAMEMD 0x004D03D0
 // DirType::operator>=
+
+int UnitClass::Harvester_Load_List[FACING_COUNT] = {4, 5, 6, 7, 0, 1, 2, 3};
+
+int UnitClass::Visceroid_Fire_List[FACING_COUNT] = { 100, 105, 110, 115, 120, 125, 90, 95 };

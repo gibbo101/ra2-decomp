@@ -44,7 +44,6 @@
 
 extern Cell DAT_00B0C038[9];
 extern wchar_t DAT_00887734[];
-extern int CurrentSWType;
 
 // SYNTHETIC: GAMEMD 0x006CABF0 SYMBOL
 // _$E2
@@ -315,7 +314,7 @@ bool SuperClass::AI(bool player)
 		SpecialSoundDuration = -1;
 		VocClass::PlayAt(Class->SpecialSound, *(Coord *)SpecialSoundLocation, NULL);
 	}
-	if (CurrentSWType != 4 && Animation != NULL) {
+	if (Map.IsTargettingMode != 4 && Animation != NULL) {
 		Animation->Invisible = true;
 		Animation->StartSoundAudioController.End();
 	}
@@ -571,7 +570,7 @@ int __fastcall Create_Spy_Planes(HouseClass * house, int air, int number, Missio
 
 static inline void Ready_Voice(char const * name)
 {
-	CurrentSWType = SUPER_NONE;
+	Map.IsTargettingMode = SUPER_NONE;
 	VoxClass::SilenceIndex(FUN_00753250(name));
 }
 
@@ -588,7 +587,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				}
 				CreateChronoAnim(coord + Coord(0, 0, 5));
 				if (player) {
-					CurrentSWType = SUPER_CHRONO_WARP;
+					Map.IsTargettingMode = SUPER_CHRONO_WARP;
 					return;
 				}
 				if (Animation != NULL) {

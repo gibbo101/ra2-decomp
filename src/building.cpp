@@ -126,8 +126,6 @@ public:
 	bool WasTethered;
 };
 extern Point2D DAT_0089C848;
-extern Cell DAT_0089C818;
-extern TPoint3D<int> DAT_0089C870;
 #include "side.h"
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 #include "temporal.h"
@@ -3294,10 +3292,10 @@ void BuildingClass::Grand_Opening(bool captured)
 				Toggle_Laser_Fence_Post(false);
 			}
 			if (Class->IsSensorArray) {
-				DisguiseDetectorActivate(DAT_0089C818);
+				DisguiseDetectorActivate(CELL_NONE);
 			}
 			if (Class->DetectDisguise) {
-				SensorArrayActivate(DAT_0089C818);
+				SensorArrayActivate(CELL_NONE);
 			}
 			IsReadyToCommence = true;
 		}
@@ -3350,7 +3348,7 @@ void BuildingClass::Grand_Opening(bool captured)
 		if (Class->IsWeaponsFactory && Class->Naval && ArchiveTarget == NULL) {
 			Cell cell = Map.Nearby_Location(Get_Cell(), SPEED_FLOAT, -1, MZONE_WATER, false, Point2D(5, 5));
 			cell = Cell(cell.X + 2, cell.Y + 2);
-			if (cell != DAT_0089C818) {
+			if (cell != CELL_NONE) {
 				Assign_Rally_Point(cell, false);
 			}
 		}
@@ -3373,10 +3371,10 @@ void BuildingClass::Grand_Opening(bool captured)
 				if (!unit->Unlimbo(Coord(cell), DIR_W)) {
 					cell = Map.Nearby_Location(PositionCoord.As_Cell(), SPEED_WHEEL, Map.Get_Cell_Zone(&PositionCoord.As_Cell(), unit->Class->MZone), unit->Class->MZone, false, Point2D(1,1), true, true, false, false);
 
-					if (cell == DAT_0089C818 || !unit->Unlimbo(Coord(cell), DIR_SW)) {
+					if (cell == CELL_NONE || !unit->Unlimbo(Coord(cell), DIR_SW)) {
 						Cell newcell = Map.Nearby_Location(PositionCoord.As_Cell(), SPEED_WHEEL, Map.Get_Cell_Zone(&PositionCoord.As_Cell(), unit->Class->MZone), unit->Class->MZone, false, Point2D(1,1), false, true, false, false);
 
-						if (newcell == DAT_0089C818 || !unit->Unlimbo(Coord(newcell), DIR_SW)) {
+						if (newcell == CELL_NONE || !unit->Unlimbo(Coord(newcell), DIR_SW)) {
 							House->Refund_Money(unit->Class->GetRefund(House, true));
 							delete unit;
 						} else {
@@ -5813,7 +5811,7 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass * techno, Cell preferred) const
 		}
 	}
 
-	if (preferred != DAT_0089C818 && Map.In_Radar(preferred) && techno->Can_Enter_Cell(&Map[preferred], FACING_NONE, -1, NULL, false) == MOVE_OK) {
+	if (preferred != CELL_NONE && Map.In_Radar(preferred) && techno->Can_Enter_Cell(&Map[preferred], FACING_NONE, -1, NULL, false) == MOVE_OK) {
 		return(preferred);
 	}
 
@@ -5853,7 +5851,7 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass * techno, Cell preferred) const
 			}
 		}
 	}
-	return(DAT_0089C818);
+	return(CELL_NONE);
 }
 
 // FUNCTION: GAMEMD 0x0044F5C0
@@ -8517,7 +8515,6 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 	return(false);
 }
 
-extern bool DAT_00884B8E;
 
 // FUNCTION: GAMEMD 0x004571E0
 void BuildingClass::Infiltrate(HouseClass * house)
@@ -8580,7 +8577,7 @@ void BuildingClass::Infiltrate(HouseClass * house)
 			house->WarFactoryInfiltrated = true;
 			house->IsRecalcNeeded = true;
 			if (house->Is_Player_Control()) {
-				DAT_00884B8E = true;
+				Map.SidebarClass::IsToRedraw = true;
 			}
 			if (House->Is_Player_Control() && announce) {
 				VoxClass::Play("EVA_TechnologyStolen", -1, -1);
@@ -8593,7 +8590,7 @@ void BuildingClass::Infiltrate(HouseClass * house)
 			house->BarracksInfiltrated = true;
 			house->IsRecalcNeeded = true;
 			if (house->Is_Player_Control()) {
-				DAT_00884B8E = true;
+				Map.SidebarClass::IsToRedraw = true;
 			}
 			if (House->Is_Player_Control() && announce) {
 				VoxClass::Play("EVA_TechnologyStolen", -1, -1);
@@ -8996,7 +8993,7 @@ void BuildingClass::Produce_Cash(void)
 bool BuildingClass::FUN_004587D0(ObjectTypeClass const * type)
 {
 	TechnoClass * object = (TechnoClass *)type->Create_One_Of(House);
-	return(Exit_Object(object, DAT_0089C818) ? true : false);
+	return(Exit_Object(object, CELL_NONE) ? true : false);
 }
 
 // FUNCTION: GAMEMD 0x00458810
@@ -9380,7 +9377,7 @@ bool BuildingClass::FUN_004598D0(void) const
 }
 
 static inline bool _Same(Coord const & a, TPoint3D<int> const & b) {return(a == b);}
-static inline bool _Usable(Coord const & a) {return(a != (Coord const &)DAT_0089C848 && !(a == DAT_0089C870));}
+static inline bool _Usable(Coord const & a) {return(a != (Coord const &)DAT_0089C848 && !(a == CELL_CENTER_COORD));}
 
 // FUNCTION: GAMEMD 0x00459900
 void BuildingClass::UpdateRefinerySmokeSystems(void)
@@ -9390,7 +9387,7 @@ void BuildingClass::UpdateRefinerySmokeSystems(void)
 		int frames = Class->RefinerySmokeFrames;
 		{
 		Coord offset = Class->RefinerySmokeOffsetOne;
-		if (offset != (Coord const &)DAT_0089C848 && !_Same(offset, DAT_0089C870)) {
+		if (offset != (Coord const &)DAT_0089C848 && !_Same(offset, CELL_CENTER_COORD)) {
 			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, (Coord const &)DAT_0089C848, NULL);
 			psys->FUN_006301F0(frames);
 		}
@@ -9474,7 +9471,7 @@ bool BuildingClass::FUN_00459CA0(void) const
 // FUNCTION: GAMEMD 0x00459DB0
 Cell TechnoClass::GetLastFlightMapCoords(void) const
 {
-	return(DAT_0089C818);
+	return(CELL_NONE);
 }
 
 // FUNCTION: GAMEMD 0x00459DC0
@@ -9757,3 +9754,5 @@ void BuildingClass::Disconnect_Laser_Fence(FacingType dir, bool explode)
 		}
 	}
 }
+
+FacingType DAT_00818CB8[4] = {FACING_N, FACING_E, FACING_S, FACING_W};
