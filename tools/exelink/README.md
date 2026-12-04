@@ -118,16 +118,18 @@ directory). Whole-file identity is the next step, not something this claims.
 `link_report.json` lists these so they can be fixed in the source. The link works around them
 meanwhile:
 
-- `include/geometry.h` defines 14 constants (`ONE_RAD`, `CELL_NONE`, `COORD_NONE` and others)
-  that `include/globals.h` declares `extern`, so each of the 55 objects that includes both
-  defines them with external linkage. LINK refuses that (LNK2005). The original has a separate
-  copy per module, as file-local constants would give.
 - `RandomStraw::~RandomStraw` is defined out of line in both `src/rle.cpp` and
   `src/rndstraw.cpp`, and `WWMouseClass::~WWMouseClass` in both `src/wwmous.cpp` and
   `src/wwmouse.cpp`.
 - `data/functions.csv` lists `0x005F5B4C` as a 1-byte function. It is one `nop` of padding
   (`data/attempts.csv` says so too), and as a function it shrinks `ObjectClass::Paradrop`'s
   slot. `prepare.py` leaves padding-only entries out of the layout and prints them.
+
+The geometry constants in `geometry.h` have translation-unit scope. For example, the
+initializers in `_astar.cpp` and `abstract.cpp` store `CELL_NONE` at 0x0087F548 and
+0x00887660 respectively. The declarations in `globals.h` use the same unnamed namespace.
+A source-scoped binding such as `src/abstract.cpp::?CELL_NONE@<unnamed>@@3VCell@@B`
+identifies the variable across builds, where VC6 varies the path and number in its COFF name.
 
 ## Files
 
