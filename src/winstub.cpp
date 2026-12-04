@@ -71,7 +71,7 @@ namespace Game { extern void * hIMC; }
 namespace Unsorted { extern bool ScenarioStarted; extern int CurrentFrame; extern bool ArmageddonMode; }
 
 void __cdecl FUN_004068E0(char const * format, ...);
-void __fastcall FUN_005BF500(bool state);
+void __fastcall Pause_Ingame_Movie(bool state);
 void Audio_Focus_Lose(void);
 void Audio_Focus_Regain(void);
 
@@ -85,7 +85,7 @@ extern bool DAT_00B73560;
 void Focus_Loss(void)
 {
 	FUN_004068E0("Focus_Loss()\n");
-	FUN_005BF500(true);
+	Pause_Ingame_Movie(true);
 	Audio_Focus_Lose();
 	if (DAT_00887640) {
 		DAT_00B73560 = DAT_00887640->Is_Captured();
@@ -135,7 +135,7 @@ void Focus_Restore(void)
 	}
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	InvalidateRect(MainWindow, 0, 0);
-	FUN_005BF500(false);
+	Pause_Ingame_Movie(false);
 	if (WS_Top_Window()) {
 		SetActiveWindow(WS_Top_Window());
 		SetFocus(WS_Top_Window());

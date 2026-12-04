@@ -339,7 +339,6 @@ int FUN_00407000(void);
 void FUN_0053B560(void);
 void Planning_Free_Nodes(void);
 void Planning_Update(void);
-void FUN_00725C70(void);
 
 static inline void Do_Record_Playback()
 {
@@ -610,7 +609,7 @@ bool Main_Loop(void)
 			DAT_00B07784 = 0;
 		}
 		Sync_Delay();
-		FUN_00725C70();
+		Process_Deferred_Deletion();
 		Planning_Update();
 		DAT_00ABCD58 = false;
 		return !GameActive;

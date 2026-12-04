@@ -2391,9 +2391,9 @@ void RadarClass::Update_Diplomacy_Rows(HWND dialog)
 	FUN_00658330(dialog, local, first);
 }
 
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, WNDPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
@@ -2410,7 +2410,7 @@ void RadarClass::FUN_006586D0(void)
 	Keyboard->Clear();
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
-		UI::FocusOnWindow(dialog);
+		OwnerDraw::Display_Dialog(dialog);
 		result = 0;
 		while (true) {
 			if (UI::Updated()) {

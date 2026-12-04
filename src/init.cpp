@@ -4475,7 +4475,6 @@ extern bool DAT_00B0E84C;
 extern int DAT_00B0E850;
 class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
-void __fastcall FUN_00725C70(void);
 void __fastcall FUN_00556DF0(void);
 extern DynamicVectorClass<AbstractClass *> DAT_00A8ED40;
 extern DynamicVectorClass<AbstractClass *> DAT_00B0E720;
@@ -4517,134 +4516,134 @@ void Delete_All_Objects(void)
 		}
 		delete DAT_00B0E840[0].Data;
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8ED40.Count()) {
 		DAT_00A8ED40[0]->Release();
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Objects.Count()) {
 		delete Objects[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B0E720.Count()) {
 		delete DAT_00B0E720[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8EAE8.Count()) {
 		delete DAT_00A8EAE8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Tubes.Count()) {
 		delete Tubes[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B4190.Count()) {
 		delete DAT_008B4190[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8EC50.Count()) {
 		delete DAT_00A8EC50[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A80208.Count()) {
 		delete DAT_00A80208[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8EC38.Count()) {
 		delete DAT_00A8EC38[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A83E30.Count()) {
 		delete DAT_00A83E30[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B4120.Count()) {
 		delete DAT_008B4120[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B40E8.Count()) {
 		delete DAT_008B40E8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Houses.Count()) {
 		delete Houses[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8E9A8.Count()) {
 		delete DAT_00A8E9A8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (Scripts.Count()) {
 		delete Scripts[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B04BD0.Count()) {
 		delete DAT_00B04BD0[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (LightSources.Count()) {
 		delete LightSources[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008A3870.Count()) {
 		delete DAT_008A3870[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_0089E0F0.Count()) {
 		delete DAT_0089E0F0[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008A0208.Count()) {
 		delete DAT_008A0208[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00AC4910.Count()) {
 		delete DAT_00AC4910[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B0EC60.Count()) {
 		delete DAT_00B0EC60[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00889FB8.Count()) {
 		delete DAT_00889FB8[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00B0B880.Count()) {
 		delete DAT_00B0B880[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_0089C668.Count()) {
 		delete DAT_0089C668[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (SpotLights.Count()) {
 		delete SpotLights[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_008B3D10.Count()) {
 		delete DAT_008B3D10[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_0088A0F0.Count()) {
 		delete DAT_0088A0F0[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	while (DAT_00A8E988.Count()) {
 		delete DAT_00A8E988[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	FUN_004C29E0();
 	FUN_00556DF0();
 	FUN_00550000();
 	while (DAT_00A8E968.Count()) {
 		delete DAT_00A8E968[0];
 	}
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	delete TacticalMap;
 	TacticalMap = NULL;
 	FUN_00565B00(&Map);
-	FUN_00725C70();
+	Process_Deferred_Deletion();
 	FUN_00430980(&BeaconManager);
 	ScenarioInit--;
 }

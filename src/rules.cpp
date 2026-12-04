@@ -63,7 +63,7 @@ void FUN_006269A0(void);
 void __fastcall FUN_00626AB0(char const * name, HSVClass & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 extern unsigned int CoopCampUniqueID;
-int FUN_005D5ED0(void);
+int Game_Mode_Total(void);
 namespace Powerups {
 extern char const * Effects[19];
 extern int Weights[19];
@@ -3182,7 +3182,7 @@ int Coop_Camp_Unique_ID(void)
 int RulesClass::Get_Rule_Unique_ID(void)
 {
 	int id = RuleINI->Get_Unique_ID();
-	int count = FUN_005D5ED0();
+	int count = Game_Mode_Total();
 	for (int index = 1; index <= count; index++) {
 		MultiplayerGameMode * mode = MultiplayerGameMode::Get(index);
 		if (mode != NULL) {

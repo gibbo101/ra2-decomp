@@ -622,9 +622,9 @@ void FUN_0072CF40(void);
 void FUN_0072CF90(void);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
@@ -646,7 +646,7 @@ bool Skirmish_Mode_Dialog(void)
 	if (dialog) {
 		SkirmishDialog = dialog;
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
-		UI::FocusOnWindow(dialog);
+		OwnerDraw::Display_Dialog(dialog);
 		while (result != 0x617 && result != 0x5c0) {
 			if (UI::Updated() == 1) {
 				break;

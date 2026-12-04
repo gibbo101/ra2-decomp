@@ -1307,7 +1307,7 @@ void Reset_Ping_Counters(void)
 extern unsigned char DAT_00A8F900;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
-void __fastcall FUN_005DA750(int id, int error);
+void __fastcall Destroy_Connection(int id, int error);
 
 extern int g_PingsSent;
 extern int g_PingsReceived;
@@ -1332,7 +1332,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			return(TRUE);
 
 		case WM_PAINT:
-			OwnerDraw::Draw_Dialog_Back(window);
+			OwnerDraw::Paint(window);
 			Draw_Sync_Bars(window);
 			ValidateRect(window, NULL);
 			break;
@@ -1501,7 +1501,7 @@ void __fastcall Kick_Player_Now(ConnManClass *net, int kickee, FrameSyncStruct *
 		memcpy(Session.KickVoteWho[i], Session.KickVoteWho[i+1], sizeof(Session.KickVoteWho[i]));
 	}
 
-	FUN_005DA750(id, error);
+	Destroy_Connection(id, error);
 }
 
 bool Reconnect_Modem(void);
@@ -1725,7 +1725,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 								for (k = index; k < net->Num_Connections() - 1; k++) {
 									their[k] = their[k+1];
 								}
-								FUN_005DA750(house, 0);
+								Destroy_Connection(house, 0);
 							}
 						}
 						if (Session.Play && DoList[j].Type == EventClass::EXIT) {

@@ -547,36 +547,36 @@ void DoFindPage(void)
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 }
 
-void __fastcall FUN_00773E90(const char * name);
+void __fastcall Do_Web_Page_Dialog(const char * name);
 
 // FUNCTION: GAMEMD 0x0077D8C0
 void FUN_0077D8C0(void)
 {
-	FUN_00773E90("Battleclans");
+	Do_Web_Page_Dialog("Battleclans");
 }
 
 // FUNCTION: GAMEMD 0x0077D8D0
 void FUN_0077D8D0(void)
 {
-	FUN_00773E90("Battleclans");
+	Do_Web_Page_Dialog("Battleclans");
 }
 
 // FUNCTION: GAMEMD 0x0077D8E0
 void FUN_0077D8E0(void)
 {
-	FUN_00773E90("Ladder");
+	Do_Web_Page_Dialog("Ladder");
 }
 
 // FUNCTION: GAMEMD 0x0077D8F0
 void FUN_0077D8F0(void)
 {
-	FUN_00773E90("News");
+	Do_Web_Page_Dialog("News");
 }
 
 // FUNCTION: GAMEMD 0x0077D900
 void FUN_0077D900(void)
 {
-	FUN_00773E90("Manage");
+	Do_Web_Page_Dialog("Manage");
 }
 
 extern Channel g_CurrentChannel;
@@ -4597,7 +4597,7 @@ rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void);
 bool Is_Channel_Owner(void);
 bool Start_Network_Session(void);
 void __fastcall Set_Match_State(int a, int b, int c);
-void __fastcall FUN_005E7460(void);
+void __fastcall PregameSetup(void);
 extern char WestwoodOnline_Clan1_Players[];
 extern char WestwoodOnline_Clan2_Players[];
 extern int DAT_00841F34;
@@ -4605,7 +4605,7 @@ extern int DAT_00841F38;
 extern int DAT_00841F3C;
 
 extern long prev_stat;
-void __fastcall FUN_005E3720(char const * text);
+void __fastcall SendPublicGameopts(char const * text);
 extern char DAT_00889F64[];
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
@@ -5227,7 +5227,7 @@ class CreateGameDialogControl : public WonlineStringDialogControl
 BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND, UINT, WPARAM, LPARAM);
 BOOL CALLBACK WOL_Game_Options_Proc(HWND, UINT, WPARAM, LPARAM);
 MultiplayerGameMode * First_Game_Mode(void);
-void __fastcall FUN_005C6120(DynamicVectorClass<NodeNameType *> * vec);
+void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
 void __fastcall Seat_First_Player(int slot);
 void FUN_0072CF40(void);
 extern int g_MaxPlayers;
@@ -5427,7 +5427,6 @@ namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 namespace OwnerDraw {
-	void DrawItem(LPDRAWITEMSTRUCT item);
 	void Paint(HWND window);
 }
 void __fastcall FUN_00607FD0(HWND window);
@@ -5500,7 +5499,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			return FALSE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_ERASEBKGND:
@@ -6227,7 +6226,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			break;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -6314,7 +6313,7 @@ BOOL CALLBACK WOL_Download_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			break;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_ERASEBKGND:
@@ -6352,7 +6351,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -6473,7 +6472,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 	WonlineStringDialogControl * control = (WonlineStringDialogControl *)GetWindowLong(window, 8);
 	switch (message) {
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -6537,7 +6536,7 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 {
 	switch (message) {
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -6656,7 +6655,7 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 {
 	switch (message) {
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -6763,7 +6762,7 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 	}
 	switch (message) {
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -7163,7 +7162,7 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -7175,7 +7174,7 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case 0x58E:
-					FUN_00773E90("NetStatus");
+					Do_Web_Page_Dialog("NetStatus");
 					return FALSE;
 
 				case 0x58D:
@@ -7342,7 +7341,7 @@ BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 {
 	switch (message) {
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_ERASEBKGND:
@@ -8196,7 +8195,7 @@ void Start_Game_Now(void)
 	DAT_00B77DC1 = 1;
 	FUN_004068E0("Request channel leave in game start\n");
 	g_pChat->RequestChannelLeave();
-	FUN_005E7460();
+	PregameSetup();
 	g_StartGameReceived = false;
 	g_StartGameRunning = false;
 	FUN_004068E0("Leaving Start_Game_Now\n");
@@ -8435,7 +8434,7 @@ char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 }
 
 bool __fastcall FUN_006951F0(char const * name, unsigned int length, char const * digest, bool official, bool flag);
-bool __fastcall FUN_00693B70(char * name, int type, bool flag);
+bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 bool __fastcall FUN_00694760(char * name, int type, bool a, bool b);
 void FUN_0058BC20(void);
 
@@ -8597,12 +8596,12 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 				while (WS_Destroy_Dialog(NULL, 0) == 1) {
 				}
 				FUN_0058BC20();
-				if (!FUN_00693B70(Session.ScenarioFileName, GAME_INTERNET, true)) {
+				if (!Get_File_From_Host(Session.ScenarioFileName, GAME_INTERNET, true)) {
 					result = 2;
 					dont_go = true;
 				} else if (!dont_go && Session.Is_Random_Map()) {
 					char preview_name[16];
-					if (!FUN_00693B70(preview_name, GAME_INTERNET, true)) {
+					if (!Get_File_From_Host(preview_name, GAME_INTERNET, true)) {
 						result = 2;
 						dont_go = true;
 					}
@@ -8746,7 +8745,7 @@ int Select_WDT_Location(void)
 	return result;
 }
 
-void __fastcall FUN_006223C0(HWND window);
+void __fastcall On_WM_NCDESTROY(HWND window);
 
 // FUNCTION: GAMEMD 0x00796B90
 BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -8764,7 +8763,7 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 	SimpleWonlineDialogControl * control = (SimpleWonlineDialogControl *)GetWindowLong(window, 8);
 	switch (message) {
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_ERASEBKGND:
@@ -8777,7 +8776,7 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 			return FALSE;
 
 		case WM_NCDESTROY:
-			FUN_006223C0(window);
+			On_WM_NCDESTROY(window);
 			return FALSE;
 
 		case 0x497:
@@ -8910,9 +8909,8 @@ namespace Game {
 }
 extern int WestwoodOnline_GameSKU_TS;
 extern char WestwoodOnline_LoginName[];
-void __fastcall FUN_005C6120(DynamicVectorClass<NodeNameType *> * vec);
-void __fastcall FUN_005E7BF0(int slot);
-void __fastcall FUN_005E7460(void);
+void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
+void __fastcall PregameSetup(void);
 
 // FUNCTION: GAMEMD 0x007970D0
 void FUN_007970D0(void)
@@ -8925,7 +8923,7 @@ void FUN_007970D0(void)
 	WestwoodOnline_GameSKU_TS = g_GameSKU;
 	Game::Network::Tournament = 0;
 	strcpy(WestwoodOnline_LoginName, g_NickName.get());
-	FUN_005C6120(&Session.Players);
+	Clear_Vector(&Session.Players);
 	size = 0x3F7;
 	GetComputerName(computer, &size);
 	flag = false;
@@ -8976,7 +8974,7 @@ void FUN_007970D0(void)
 	Session.Options.CrapEngineers = 1;
 	Session.Options.ScenarioIndex = 1;
 	Session.Options.GameSpeed = 0;
-	FUN_005E7BF0(Session.Options.ScenarioIndex);
+	Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex);
 	Session.Options.GameSpeed = 2;
 	Options.GameSpeed = 2;
 	Scen->Scenario = Session.Options.ScenarioIndex;
@@ -9075,7 +9073,7 @@ void FUN_007970D0(void)
 	Frame = 0;
 	WestwoodOnline_Clan1_Players[0] = 0;
 	WestwoodOnline_Clan2_Players[0] = 0;
-	FUN_005E7460();
+	PregameSetup();
 }
 
 int __fastcall Request_And_Wait_Server_List(int sku);
@@ -9361,7 +9359,7 @@ BOOL CALLBACK FUN_007983E0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_COMMAND:
@@ -9512,7 +9510,7 @@ BOOL CALLBACK FUN_007988C0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_COMMAND:
@@ -9735,7 +9733,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	SimpleWonlineDialogControl * control = (SimpleWonlineDialogControl *)GetWindowLong(window, 8);
 	switch (message) {
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -9756,7 +9754,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					return FALSE;
 
 				case 0x688:
-					FUN_00773E90("Battleclans");
+					Do_Web_Page_Dialog("Battleclans");
 					return FALSE;
 
 				case 0x686:
@@ -9870,7 +9868,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					break;
 
 				case 0x7A3:
-					FUN_00773E90("Ladder");
+					Do_Web_Page_Dialog("Ladder");
 					return FALSE;
 
 				case 0x6FF:
@@ -9941,7 +9939,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					return FALSE;
 
 				case 0x6EC:
-					FUN_00773E90("Manage");
+					Do_Web_Page_Dialog("Manage");
 					return FALSE;
 			}
 			break;
@@ -10081,7 +10079,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_COMMAND:
@@ -10289,7 +10287,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					return FALSE;
 
 				case 0x6EC:
-					FUN_00773E90("Manage");
+					Do_Web_Page_Dialog("Manage");
 					return FALSE;
 			}
 			break;
@@ -10422,7 +10420,7 @@ BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_COMMAND:
@@ -11065,7 +11063,7 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		}
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -11203,7 +11201,7 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 		}
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -11277,7 +11275,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			return FALSE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_PAINT:
@@ -11321,7 +11319,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 			return FALSE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case 0x497:
@@ -12105,7 +12103,7 @@ void Broadcast_User_Pings(void)
 			Store_User_Ping((char *)user.name, ping);
 		}
 		FUN_004068E0("Sending pings for users: %s\n", list);
-		FUN_005E3720(list);
+		SendPublicGameopts(list);
 	}
 }
 
@@ -12430,7 +12428,7 @@ BOOL CALLBACK WOL_Match_Wait_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_COMMAND:
@@ -12545,7 +12543,7 @@ BOOL CALLBACK FUN_007A2600(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case 0x5C0:
@@ -12663,7 +12661,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			return TRUE;
 
 		case WM_DRAWITEM:
-			OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+			OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 			return TRUE;
 
 		case WM_COMMAND:
@@ -12712,8 +12710,8 @@ extern int g_MatchPingsReceived;
 void Send_Pending_Ping_Report(void);
 void Service_Pending_Player_Pings(void);
 void __cdecl FUN_004068E0(char const * format, ...);
-void FUN_006C6D00(void);
-void FUN_006C6DE0(void);
+void Queue_Pop(void);
+void Queue_Send(void);
 rc_ptr<WDTState> __fastcall FUN_0076ABA0(void * data);
 void __fastcall WDT_Resume_Campaign(rc_ptr<WDTState> const & state);
 void __fastcall WDT_Start_New_Campaign(rc_ptr<WDTState> const & state);
@@ -12760,9 +12758,9 @@ HRESULT CNetUtilEventSink::OnGameresSent(HRESULT result)
 {
 	FUN_004068E0("OnGameresSent  %d\n", result);
 	if (result == 0) {
-		FUN_006C6D00();
+		Queue_Pop();
 	}
-	FUN_006C6DE0();
+	Queue_Send();
 	return 0;
 }
 
@@ -13662,7 +13660,7 @@ STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User
 	return S_OK;
 }
 
-bool __fastcall FUN_005E3D10(char * options, char * name);
+bool __fastcall DecodePubGameopt(char * options, char * name);
 extern char DAT_0084AE74[];
 extern char DAT_0084AE4C[];
 extern char DAT_0084AE08[];
@@ -13673,7 +13671,7 @@ STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * chann
 	static BasicTimerClass<SystemTimerClass> timer;
 	if (result < 0) return S_OK;
 	char * buffer = strdup(options);
-	bool scenario_changed = FUN_005E3D10(buffer, (char *)user->name);
+	bool scenario_changed = DecodePubGameopt(buffer, (char *)user->name);
 	free(buffer);
 	if (DAT_00B77DC1 || g_GameStarted || options[0] == 'Z' || options[0] == 'W') return S_OK;
 	bool isnew = false;
@@ -13716,7 +13714,7 @@ STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * chann
 			}
 			if (FUN_0077D940() && Session.Players[0]->Slot.Unknown77) {
 				Session.Players[0]->Slot.Unknown77 = 0;
-				FUN_005E3720("A0");
+				SendPublicGameopts("A0");
 				EnableWindow(GetDlgItem(dialog, 0x59F), false);
 			}
 update_dialog:
@@ -16146,7 +16144,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		ValidateRect(window, NULL);
 		return FALSE;
 	case WM_DRAWITEM:
-		OwnerDraw::DrawItem((LPDRAWITEMSTRUCT)lparam);
+		OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
 		return TRUE;
 	case WM_COMMAND:
 		switch (LOWORD(wparam)) {
@@ -16634,7 +16632,7 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 			if (Session.MPGameMode) {
 				Session.MPGameMode->vt_entry_24();
 			}
-			FUN_005C6120(&Session.Players);
+			Clear_Vector(&Session.Players);
 			Clear_Slot_Lists();
 			Reset_Slots();
 			NodeNameType *node = new NodeNameType;
@@ -16919,7 +16917,7 @@ bool __fastcall FUN_00789B60(void)
 	Session.Options.MPModeIndex = Session.MPGameMode->MPModeIndex;
 	Session.MPGameMode->vt_entry_20();
 	Set_Scenario_Info_From_Index(0);
-	FUN_005C6120(&Session.Players);
+	Clear_Vector(&Session.Players);
 	Clear_Slot_Lists();
 	Reset_Slots();
 	NodeNameType * who = new NodeNameType;

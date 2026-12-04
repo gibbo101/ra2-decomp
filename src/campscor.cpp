@@ -550,6 +550,7 @@ extern int DAT_007EEF2C;
 extern int DAT_007EEF44;
 extern wchar_t const DAT_00887734[];
 
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
@@ -1176,7 +1177,6 @@ void __cdecl PMessagePrintf(int color, wchar_t const * text, ...);
 
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 }
 
@@ -1206,7 +1206,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 	int result = 0;
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
-		UI::FocusOnWindow(dialog);
+		OwnerDraw::Display_Dialog(dialog);
 		while (result == 0 || result == 1) {
 			Windows_Message_Handler();
 			if (result == 1) {

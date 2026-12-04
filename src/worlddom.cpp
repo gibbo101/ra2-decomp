@@ -207,7 +207,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				return TRUE;
 
 			case WM_PAINT:
-				OwnerDraw::Draw_Dialog_Back(window);
+				OwnerDraw::Paint(window);
 				control->Draw(0);
 				FUN_00607FD0(window);
 				ValidateRect(window, NULL);
