@@ -129,7 +129,7 @@
 // SYNTHETIC: GAMEMD 0x00646C70 SYMBOL
 // _$E55
 
-extern unsigned int DAT_00B04474[256];
+unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
 extern int WestwoodOnline_Tournament;
 int __fastcall FUN_005422D0(IPXManagerClass *ipx);
@@ -320,7 +320,7 @@ bool Queue_Exit(void)
 	}
 }
 
-extern unsigned int DAT_00AC51FC;
+unsigned int DAT_00AC51FC;
 extern unsigned int DAT_00B04474[256];
 
 int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClass *net, CDTimerClass<FrameTimerClass> *skip_crc, FrameSyncStruct *their);
@@ -4575,3 +4575,5 @@ void __fastcall Draw_Sync_Bars(HWND window)
 		AlternateSurface->Fill_Rect(AlternateSurface->Get_Rect(), inside, color);
 	}
 }
+
+unsigned int ScenarioCRC;
