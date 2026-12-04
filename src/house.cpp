@@ -87,9 +87,7 @@
 
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
-extern DynamicVectorClass<FactoryClass *> DAT_00A83E30;
 namespace Unsorted { extern int CurrentFrame; extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; extern bool ArmageddonMode; }
-#define Factories DAT_00A83E30
 extern HouseClass * DAT_00AC1198;
 extern int DAT_007ED3FC;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
@@ -2324,8 +2322,6 @@ void HouseClass::Just_Built(TechnoClass * product)
 extern struct PendingStruct { int Ptr; int Type; int House; } DAT_0088098C;
 #define DAT_00880990 DAT_0088098C.Type
 #define DAT_00880994 DAT_0088098C.House
-extern DynamicVectorClass<TriggerClass *> DAT_00A8EAE8;
-#define Triggers DAT_00A8EAE8
 extern bool DAT_0088099A;
 extern bool DAT_0088099B;
 extern bool DAT_0088099C;
