@@ -42,17 +42,16 @@
 
 class PKey;
 extern PKey FastKey;
-extern void * DAT_00816514;
+extern AudioSystemMaster * AudioSystemDSD;
 
-struct AudioIDXData;
-struct ChronoScreenEffect { static bool Active(void); };
+#include "audbag.h"
+#include "chronoscreen.h"
 void Call_Back(void);
 
-void __fastcall FUN_00401580(AudioIDXData * idx);
-AudioIDXData * __fastcall FUN_004011C0(char const * name, int flags);
+
 int AudioSetUp(void);
-void __fastcall FUN_00402AF0(void * driver);
-int __fastcall FUN_00403ED0(AudioDevice * device, AudioIDXData * idx);
+
+int __fastcall AudioEventSetUp(AudioDevice * device, AudioIDXData * idx);
 void AudioEventCloseDown(void);
 void AudioServiceAllEvents(void);
 void AudioKillAllEvents(void);
@@ -123,7 +122,7 @@ int __fastcall FUN_00406B10(int enable)
 
 	if (enable) {
 		AudioSetUp();
-		FUN_00402AF0(DAT_00816514);
+		AudioLoadSystem(AudioSystemDSD);
 
 		AudioFormat format;
 		AudioFormatInit(&format);
@@ -144,7 +143,7 @@ int __fastcall FUN_00406B10(int enable)
 			} else {
 				AudioMix = new MixFileClass("AUDIO.MIX", &FastKey);
 			}
-			AudioIDX = FUN_004011C0("audio", 0);
+			AudioIDX = AudioIDXData::Create("audio", NULL);
 			if (!AudioIDX) {
 				enable = 0;
 			}
@@ -152,7 +151,7 @@ int __fastcall FUN_00406B10(int enable)
 	}
 
 	AudioStreamerInit();
-	if (!FUN_00403ED0(AudioMainDevice, AudioIDX)) {
+	if (!AudioEventSetUp(AudioMainDevice, AudioIDX)) {
 		enable = 0;
 	}
 	Speech_Init();
@@ -174,7 +173,7 @@ void Audio_Shutdown(void)
 	AudioEventCloseDown();
 	AudioStreamerDeinit();
 	if (AudioIDX) {
-		FUN_00401580(AudioIDX);
+		AudioIDX->Destroy();
 		AudioIDX = NULL;
 	}
 	if (AudioMix) {
@@ -197,7 +196,7 @@ int Audio_Open_Device(void)
 {
 	AudioFormat format;
 
-	FUN_00402AF0(DAT_00816514);
+	AudioLoadSystem(AudioSystemDSD);
 	AudioFormatInit(&format);
 	format.Rate = 0x5622;
 	format.Compression = AUDIO_COMPRESS_NONE;

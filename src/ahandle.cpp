@@ -23,7 +23,7 @@ int AudioGetLogVolume(int volume);
 // SYNTHETIC: GAMEMD 0x00411680 SYMBOL
 // _$E2
 
-LPDIRECTSOUND FUN_0040A7A0(void);
+LPDIRECTSOUND GetDirectSoundObject(void);
 int FUN_00407000(void);
 
 
@@ -237,7 +237,7 @@ long __cdecl Stream_Audio_Handler(VQAHandle *vqa, long action, void *buffer, lon
 long __cdecl Open_Audio_Handler(VQAHandleP *vqap, AhandleInitParams *params, long b)
 {
 	DSCAPS dscaps;
-	LPDIRECTSOUND sound = FUN_0040A7A0();
+	LPDIRECTSOUND sound = GetDirectSoundObject();
 
 	DebugString("Opening VQ audio handler\n");
 	DebugString("Current thread ID is %08x\n", GetCurrentThreadId());
@@ -372,7 +372,7 @@ long __cdecl Start_Audio_Handler(VQAHandleP *vqap)
 	audio->DsBuffFormat.nBlockAlign		= (short) ((audio->DsBuffFormat.wBitsPerSample/8) * audio->DsBuffFormat.nChannels);
 	audio->DsBuffFormat.nAvgBytesPerSec	= audio->DsBuffFormat.nSamplesPerSec * audio->DsBuffFormat.nBlockAlign;
 
-	FUN_0040A7A0()->CreateSoundBuffer (&audio->BufferDesc , &audio->SecondaryBufferPtr , NULL);
+	GetDirectSoundObject()->CreateSoundBuffer (&audio->BufferDesc , &audio->SecondaryBufferPtr , NULL);
 
 	if (audio->SecondaryBufferPtr == NULL) {
 		LeaveCriticalSection(&audio->CriticalSection);

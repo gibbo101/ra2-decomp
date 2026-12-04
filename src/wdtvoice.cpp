@@ -54,7 +54,8 @@ using namespace WorldDominationTour;
 
 Wstring operator+(Wstring const & a, Wstring const & b);
 extern void __fastcall Speech_Stop(bool stop);
-extern void * AudioGetDevice(void);
+struct AudioDevice;
+extern AudioDevice * AudioGetDevice(void);
 
 void __fastcall Parse_Index_List(Wstring const & text, VOICEINDEX_LIST & list);
 bool __fastcall WDT_Make_Sound_Filename(int side, int index, Wstring & out);

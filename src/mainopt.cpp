@@ -135,7 +135,6 @@ bool Mode_Prompt_Dialog(void)
 }
 
 extern const float DAT_007E1748;
-extern const double DAT_007E3860;
 
 // FUNCTION: GAMEMD 0x0055FAA0
 void Apply_Game_Settings(HWND window)
@@ -177,7 +176,7 @@ void Apply_Game_Settings(HWND window)
 
 	item = GetDlgItem(window, 0x52F);
 	if (item) {
-		Options.Set_Score_Volume(SendMessage(item, 0x400, 0, 0) * DAT_007E3860, false);
+		Options.Set_Score_Volume(SendMessage(item, 0x400, 0, 0) * 0.1, false);
 		if (Options.ScoreVolume == DAT_007E1748) {
 			Theme.Queue_Song(Theme.What_Is_Playing());
 			Theme.Stop(false);
@@ -186,12 +185,12 @@ void Apply_Game_Settings(HWND window)
 
 	item = GetDlgItem(window, 0x532);
 	if (item) {
-		Options.Set_Sound_Volume(SendMessage(item, 0x400, 0, 0) * DAT_007E3860, false);
+		Options.Set_Sound_Volume(SendMessage(item, 0x400, 0, 0) * 0.1, false);
 	}
 
 	item = GetDlgItem(window, 0x536);
 	if (item) {
-		Options.Set_Voice_Volume(SendMessage(item, 0x400, 0, 0) * DAT_007E3860, false);
+		Options.Set_Voice_Volume(SendMessage(item, 0x400, 0, 0) * 0.1, false);
 	}
 }
 
@@ -333,11 +332,11 @@ BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 						name = DAT_0082A260[index];
 						handle = GetDlgItem(window, 0x672);
 					} else if ((HWND)lparam == GetDlgItem(window, 0x52F)) {
-						if (_initialized) Options.Set_Score_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * DAT_007E3860, true);
+						if (_initialized) Options.Set_Score_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * 0.1, true);
 					} else if ((HWND)lparam == GetDlgItem(window, 0x532)) {
-						if (_initialized) Options.Set_Sound_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * DAT_007E3860, true);
+						if (_initialized) Options.Set_Sound_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * 0.1, true);
 					} else if ((HWND)lparam == GetDlgItem(window, 0x536)) {
-						if (_initialized) Options.Set_Voice_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * DAT_007E3860, true);
+						if (_initialized) Options.Set_Voice_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * 0.1, true);
 					}
 					if (handle) {
 						wchar_t const * text = StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x229);

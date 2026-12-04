@@ -944,9 +944,9 @@ static int __fastcall audioUnlock(AudioChannel *)
 }
 
 // FUNCTION: GAMEMD 0x0040A7A0
-void * GetDirectSoundObject(void)
+LPDIRECTSOUND GetDirectSoundObject(void)
 {
-	return (void *)AUD_sound_object;
+	return AUD_sound_object;
 }
 
 // FUNCTION: GAMEMD 0x0040A7B0
