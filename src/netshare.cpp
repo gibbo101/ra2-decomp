@@ -2650,13 +2650,13 @@ extern wchar_t const * DAT_00AC1188;
 extern wchar_t const * DAT_00AC118C;
 extern wchar_t const * DAT_00AC1190;
 extern wchar_t const * DAT_00AC1194;
-extern NodeNameType * LobbyOpenEntry;
-extern NodeNameType * LobbyClosedEntry;
-extern NodeNameType * LobbyEasyAIEntry;
-extern NodeNameType * LobbyNormalAIEntry;
-extern NodeNameType * LobbyHardAIEntry;
-extern NodeNameType * LobbyWaitingEntry;
-extern NodeNameType * LobbyObserverEntry;
+NodeNameType * LobbyOpenEntry;
+NodeNameType * LobbyClosedEntry;
+NodeNameType * LobbyEasyAIEntry;
+NodeNameType * LobbyNormalAIEntry;
+NodeNameType * LobbyHardAIEntry;
+NodeNameType * LobbyWaitingEntry;
+NodeNameType * LobbyObserverEntry;
 
 // FUNCTION: GAMEMD 0x005E87A0
 void Init_Lobby_Entries(void)
@@ -4899,13 +4899,6 @@ Wstring __fastcall FUN_005EDEF0(NodeNameType * slot)
 	}
 	return(Wstring(DAT_0083170C));
 }
-
-extern NodeNameType * LobbyClosedEntry;
-extern NodeNameType * LobbyEasyAIEntry;
-extern NodeNameType * LobbyNormalAIEntry;
-extern NodeNameType * LobbyHardAIEntry;
-extern NodeNameType * LobbyWaitingEntry;
-extern NodeNameType * LobbyObserverEntry;
 
 // FUNCTION: GAMEMD 0x005EDFC0
 NodeNameType * __fastcall FUN_005EDFC0(WideWstring * name)
