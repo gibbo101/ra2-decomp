@@ -565,7 +565,7 @@ char SuperClass::CanFire(void) const
 #include "velocity.h"
 #include "voc.h"
 
-namespace Unsorted { extern int MuteSWLaunches; }
+#include "session.h"
 void __fastcall FUN_0053AE50(HouseClass * owner, Cell cell);
 int __fastcall Create_Paradrop_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom, int passenger, int passengers);
 int __fastcall Create_Spy_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom);
@@ -681,7 +681,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					object = object->Next;
 				}
 			}
-			if (!Unsorted::MuteSWLaunches) {
+			if (!Session.MultiplayerObserver) {
 				VoxClass::Play("EVA_ChronosphereActivated");
 			}
 			if (player) {
@@ -694,7 +694,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 		case SUPER_LIGHTNING_STORM:
 			if (Is_Ready()) {
 				IonStormClass::Ion_Storm_Begin(Rule->LightningStormDuration, Rule->LightningDeferment, cell, House);
-				if (!Unsorted::MuteSWLaunches) {
+				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_LightningStormCreated");
 				}
 				if (player) {
@@ -708,7 +708,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			if (Is_Ready()) {
 				RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, cell);
 				FUN_0053AE50(House, cell);
-				if (!Unsorted::MuteSWLaunches) {
+				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_PsychicDominatorActivated");
 				}
 				VocClass::PlayIndexAtPos(Rule->PsychicDominatorActivateSound, Map[cell].Center_Coord(), 0);
@@ -726,7 +726,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
 				new AnimClass(Rule->IronCurtainInvokeAnim, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
-				if (!Unsorted::MuteSWLaunches) {
+				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_IronCurtainActivated");
 				}
 				RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, cell);
@@ -905,7 +905,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
 				new AnimClass(Rule->IonBlast, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
-				if (!Unsorted::MuteSWLaunches) {
+				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_GeneticMutatorActivated");
 				}
 				VocClass::PlayIndexAtPos(Rule->GeneticMutatorActivateSound, coord, 0);
@@ -953,7 +953,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					if (bullet != NULL) {
 						TVelocity3D<double> velocity(Dir256(DIR_N), Dir256(DIR_N), -100.0);
 						bullet->Unlimbo(launch, velocity);
-						if (!Unsorted::MuteSWLaunches) {
+						if (!Session.MultiplayerObserver) {
 							VoxClass::Play("EVA_NuclearMissileLaunched");
 						}
 						VocClass::PlayIndexAtPos(Rule->DigSound, sound, 0);
@@ -977,7 +977,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 								House->NukeDest = cell;
 								launchsite->LastSuperWeaponIndex = Class->Type;
 								VocClass::PlayIndexAtPos(Rule->DigSound, sound, 0);
-								if (!Unsorted::MuteSWLaunches) {
+								if (!Session.MultiplayerObserver) {
 									VoxClass::Play("EVA_NuclearMissileLaunched");
 								}
 							}
