@@ -425,6 +425,7 @@ MissionControlClass MissionControl[MISSION_COUNT];
 // SYNTHETIC: GAMEMD 0x004E7D10 SYMBOL
 // _$E341
 RandomStraw CryptRandom;
+int Seed = 0;
 
 // SYNTHETIC: GAMEMD 0x004E7D30 SYMBOL
 // _$E339

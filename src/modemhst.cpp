@@ -50,7 +50,7 @@ wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 void __fastcall FUN_00694760(char * name, int type, bool a, bool b);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 extern char ModemRXString[];
-namespace Randomizer { extern Random2Class Global; }
+extern Random2Class NonCriticalRandomNumber;
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 
 namespace OwnerDraw {
@@ -462,7 +462,7 @@ void ModemHost::InitDialog(void)
 
 	VerNum.Init_Clipping();
 
-	srand(Randomizer::Global(1, 0x7fff));
+	srand(NonCriticalRandomNumber(1, 0x7fff));
 	Seed = rand();
 
 	Special.IsCaptureTheFlag = Rule->IsMPCaptureTheFlag;
