@@ -2501,3 +2501,5 @@ void IsometricTileTypeClass::Draw_Shadow_Caster(int index, Surface * surf, Point
 			offset);
 	}
 }
+
+IsometricTileType IsometricTileTypeClass::ShadowCasterTiles[5];
