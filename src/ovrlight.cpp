@@ -65,14 +65,14 @@ namespace FPSCounter { extern unsigned CurrentFrameRate; }
 namespace Detail { unsigned GetMinFrameRate(void); }
 
 extern "C" {
-	void __cdecl FUN_007DF3C2(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
-	void __cdecl FUN_007DF500(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
-	void __cdecl FUN_007DF280(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
-	void __cdecl FUN_007DF640(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
-	void __cdecl FUN_007DF191(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
-	void __cdecl FUN_007DF0B4(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
-	void __cdecl FUN_007DEEFA(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
-	void __cdecl FUN_007DEFD7(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
+	void __cdecl MMX_Brighten_Color_555(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
+	void __cdecl MMX_Brighten_Color_556(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
+	void __cdecl MMX_Brighten_Color_565(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
+	void __cdecl MMX_Brighten_Color_655(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int dst_width, int dst_height, int *mmx_buffer);
+	void __cdecl Brighten_Color_555(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
+	void __cdecl Brighten_Color_556(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
+	void __cdecl Brighten_Color_565(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
+	void __cdecl Brighten_Color_655(unsigned char *mul_buffer, unsigned short *color_buffer, int mulbuff_width, int color_buff_width, int width, int height);
 }
 
 // FUNCTION: GAMEMD 0x005FF250
@@ -228,33 +228,33 @@ void SpotLightClass::Draw_It(void)
 
 						case COLORMODE_555:
 							if (SpotLightMMXBuffer) {
-								FUN_007DF3C2(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
+								MMX_Brighten_Color_555(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
 							} else {
-								FUN_007DF191(sptr, dptr, 256, stride, srect.Width, srect.Height);
+								Brighten_Color_555(sptr, dptr, 256, stride, srect.Width, srect.Height);
 							}
 							break;
 
 						case COLORMODE_556:
 							if (SpotLightMMXBuffer) {
-								FUN_007DF500(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
+								MMX_Brighten_Color_556(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
 							} else {
-								FUN_007DF0B4(sptr, dptr, 256, stride, srect.Width, srect.Height);
+								Brighten_Color_556(sptr, dptr, 256, stride, srect.Width, srect.Height);
 							}
 							break;
 
 						case COLORMODE_565:
 							if (SpotLightMMXBuffer) {
-								FUN_007DF280(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
+								MMX_Brighten_Color_565(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
 							} else {
-								FUN_007DEEFA(sptr, dptr, 256, stride, srect.Width, srect.Height);
+								Brighten_Color_565(sptr, dptr, 256, stride, srect.Width, srect.Height);
 							}
 							break;
 
 						case COLORMODE_655:
 							if (SpotLightMMXBuffer) {
-								FUN_007DF640(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
+								MMX_Brighten_Color_655(sptr, dptr, 256, stride, srect.Width, srect.Height, SpotLightMMXBuffer);
 							} else {
-								FUN_007DEFD7(sptr, dptr, 256, stride, srect.Width, srect.Height);
+								Brighten_Color_655(sptr, dptr, 256, stride, srect.Width, srect.Height);
 							}
 							break;
 
