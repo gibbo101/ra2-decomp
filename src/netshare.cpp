@@ -81,7 +81,7 @@ void FUN_0060B350(HWND button);
 void FUN_00607FD0(HWND dialog);
 namespace UI { void RegisterWindow(HWND window, int id); }
 
-class GameModeOptionsClass { public: static int Instance; };
+
 MapPreviewClass * MultiplayerMapPreview;
 MultiplayerGameMode * First_Game_Mode(void);
 
@@ -516,7 +516,7 @@ void __fastcall Set_Skirmish_Dialog_Text(HWND dialog)
 // FUNCTION: GAMEMD 0x005E2F80
 MultiplayerGameMode * Get_Current_Game_Mode(void)
 {
-	MultiplayerGameMode * mode = MultiplayerGameMode::Get(GameModeOptionsClass::Instance);
+	MultiplayerGameMode * mode = MultiplayerGameMode::Get(Session.Options.MPModeIndex);
 	if (mode == NULL) {
 		mode = First_Game_Mode();
 	}
@@ -2065,7 +2065,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 	return(FALSE);
 }
 
-bool FUN_0048D1D0(void);
+bool MapGen_Call_Back(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 
 bool __fastcall FUN_005DB650(int count, bool full, bool ai);
@@ -2154,7 +2154,7 @@ apply:
 		}
 		if (mode != NULL) {
 			Session.MPGameMode = mode;
-			GameModeOptionsClass::Instance = mode->MPModeIndex;
+			Session.Options.MPModeIndex = mode->MPModeIndex;
 			Session.Options.ScenarioIndex = index;
 			mode->vt_entry_20();
 		}
@@ -2599,7 +2599,7 @@ int CreateRandomMap(void)
 	} else if (Session.Type == GAME_MODEM || Session.Type == GAME_NULL_MODEM) {
 		result = Do_Random_Map_Dialog(ModemHostCallback);
 	} else {
-		result = Do_Random_Map_Dialog(FUN_0048D1D0);
+		result = Do_Random_Map_Dialog(MapGen_Call_Back);
 	}
 
 	if (result != 1) {
@@ -2867,7 +2867,6 @@ void __fastcall Seat_First_Player(int slot)
 	Session.Slots[slot] = Session.Players[0];
 }
 
-extern wchar_t DAT_008304FC[];
 Wstring __fastcall FUN_005EDEF0(NodeNameType * slot);
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 
@@ -2885,7 +2884,7 @@ void __fastcall FUN_005E8DC0(wchar_t * buffer)
 			name = slot->Name;
 		}
 		wcscat(buffer, name.get());
-		wcscat(buffer, DAT_008304FC);
+		wcscat(buffer, L",");
 	}
 }
 
@@ -2921,7 +2920,7 @@ void __fastcall Set_Slot_Names(wchar_t * list)
 	Fill_Slots();
 
 	i = 0;
-	wchar_t * token = wcstok(text, DAT_008304FC);
+	wchar_t * token = wcstok(text, L",");
 	while (token != NULL) {
 		NodeNameType * node;
 		{
@@ -3017,7 +3016,7 @@ void __fastcall Set_Slot_Names(wchar_t * list)
 		}
 		Session.Slots[i] = node;
 		i++;
-		token = wcstok(NULL, DAT_008304FC);
+		token = wcstok(NULL, L",");
 	}
 }
 
@@ -4631,7 +4630,7 @@ void __fastcall Load_Random_Map_Preview(HWND dialog)
 // FUNCTION: GAMEMD 0x005ED400
 void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass * out)
 {
-	out->MPGameMode = GameModeOptionsClass::Instance;
+	out->MPGameMode = Session.Options.MPModeIndex;
 	out->ScenIndex = Session.Options.ScenarioIndex;
 	for (int i = 1; i < 8; i++) {
 		int id = Slot_Control_Id(i);
@@ -4684,16 +4683,16 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 	if (opts->MPGameMode < 1 || opts->MPGameMode > Game_Mode_Total()) {
 		opts->MPGameMode = First_Game_Mode()->MPModeIndex;
 	}
-	MultiplayerGameMode * mode = MultiplayerGameMode::Get(GameModeOptionsClass::Instance = opts->MPGameMode);
+	MultiplayerGameMode * mode = MultiplayerGameMode::Get(Session.Options.MPModeIndex = opts->MPGameMode);
 	if (mode == NULL) {
 		mode = First_Game_Mode();
 	}
 	if ((FUN_0077D940() || FUN_0077D970()) && mode && mode->vt_entry_04()) {
-		GameModeOptionsClass::Instance = opts->MPGameMode = First_Game_Mode()->MPModeIndex;
+		Session.Options.MPModeIndex = opts->MPGameMode = First_Game_Mode()->MPModeIndex;
 		mode = Get_Current_Game_Mode();
 	}
 	opts->MPGameMode = mode->MPModeIndex;
-	GameModeOptionsClass::Instance = mode->MPModeIndex;
+	Session.Options.MPModeIndex = mode->MPModeIndex;
 
 	if (opts->ScenIndex < 0 || opts->ScenIndex >= Session.Scenarios.Count()) {
 		opts->ScenIndex = 0;
@@ -4714,7 +4713,7 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 		if (index == -1) {
 			mode = First_Game_Mode();
 			opts->MPGameMode = mode->MPModeIndex;
-			GameModeOptionsClass::Instance = mode->MPModeIndex;
+			Session.Options.MPModeIndex = mode->MPModeIndex;
 			index = mode->FirstValidMapIndex();
 		}
 		opts->ScenIndex = index;
@@ -4883,13 +4882,13 @@ void __fastcall FUN_005EDDE0(HWND dialog, bool enable)
 	}
 }
 
-extern char const * DAT_00831704;
-extern char const * DAT_00831708;
-extern char const * DAT_0083170C;
-extern char const * DAT_00831710;
-extern char const * DAT_00831714;
-extern char const * DAT_00831718;
-extern char const * DAT_0083171C;
+char const * DAT_00831704 = "@Open@";
+char const * DAT_00831708 = "@Closed@";
+char const * DAT_0083170C = "@Waiting@";
+char const * DAT_00831710 = "@EasyAI@";
+char const * DAT_00831714 = "@MediumAI@";
+char const * DAT_00831718 = "@HardAI@";
+char const * DAT_0083171C = "@OpenObserver@";
 
 // FUNCTION: GAMEMD 0x005EDEF0
 Wstring __fastcall FUN_005EDEF0(NodeNameType * slot)
@@ -5394,3 +5393,5 @@ char * CalcRandomMapDigest(void)
 	memcpy(RandomMapGen.SeedData.MapDescription, description, sizeof(description));
 	return(digest);
 }
+
+int IsColorChangePending;
