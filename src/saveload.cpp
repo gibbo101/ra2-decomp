@@ -1510,3 +1510,5 @@ template HRESULT Save_Vector<RadSiteClass *>(IStream *, const DynamicVectorClass
 
 // TEMPLATE: GAMEMD 0x00680F70
 // ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIStream@@$1?_GUID_0000000c_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILinkStream@@$1?_GUID_0d5cd78e_6470_11d2_9b74_00104b972fe8@@3U__s_GUID@@A@@@@@Z
+
+unsigned int ExpectedGameVersion = 178328;

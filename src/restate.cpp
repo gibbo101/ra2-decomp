@@ -49,10 +49,10 @@ extern bool ScenarioActive;
 // _$E54
 
 extern bool UserInputLocked;
-extern char * MissionININame;
+char * MissionININame = "MISSIONMD.INI";
 extern char * BriefingKey;
 extern char DAT_00889F64[];
-extern wchar_t const * RestateText;
+wchar_t const * RestateText;
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
