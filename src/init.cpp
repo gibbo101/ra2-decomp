@@ -195,17 +195,17 @@ extern unsigned char DAT_00A8E960;
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 void __fastcall Read_Battle_INI(CCINIClass & ini);
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen);
+void __fastcall FUN_00752B70(unsigned char code);
 #include "audtimer.h"
 extern HINSTANCE ProgramInstance;
 namespace Game {
-	bool __cdecl CallBack(void);
 	extern int Seed;
 	extern unsigned char RecordingFlag;
 	extern HINSTANCE hInstance;
 	extern int ObserverMode;
 }
 
-bool FUN_0052CB50(void);
+void FUN_0052CB50(void);
 void Init_Random(void);
 
 #include "debugpage.h"
@@ -399,13 +399,13 @@ int Init_Game(int, char *[])
 
 
 // FUNCTION: GAMEMD 0x0052CB50
-bool FUN_0052CB50(void)
+void FUN_0052CB50(void)
 {
 	if (Special.IsFromInstall) {
 		Play_Movie("A00_F00E", THEME_NONE, 1, 1, 1, 0);
 	}
 	Darken_Surface(NULL, true);
-	return Game::CallBack();
+	Call_Back();
 }
 
 // FUNCTION: GAMEMD 0x0052CB80
@@ -2761,7 +2761,6 @@ void __fastcall FUN_007336C0(bool redraw);
 void FUN_00734120(void);
 BuildingClass * FUN_007342A0(void);
 BuildingClass * FUN_007342B0(void);
-void __fastcall FUN_00752B70(unsigned char code);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 int DAT_00825C88 = -1;
 namespace Unsorted { extern int MuteSWLaunches; }
