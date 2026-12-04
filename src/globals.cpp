@@ -9,6 +9,9 @@
 #include "vector.h"
 #include "globals.h"
 
+int ScenarioInit;
+bool GameActive;
+
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004E6300 SYMBOL

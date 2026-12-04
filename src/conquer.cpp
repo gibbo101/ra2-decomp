@@ -119,7 +119,7 @@ void Conquer_Nop(void)
 
 namespace Game { extern int ObserverMode; }
 void __fastcall Restate_Mission(ScenarioClass * scen);
-namespace Unsorted { extern int ScenarioInit; extern bool ScenarioStarted; extern bool TacticalActive; }
+namespace Unsorted { extern bool ScenarioStarted; extern bool TacticalActive; }
 namespace FPSCounter { extern unsigned TotalTimeElapsed; extern unsigned TotalFramesElapsed; }
 extern bool UserInputLocked;
 extern int TeamEvent;
@@ -293,7 +293,7 @@ ret_addr:
 	DebugString("ExceptionReturnAddress = %08X\n", ExceptionReturnAddress);
 
 	while (Select_Game(fade)) {
-		Unsorted::ScenarioInit = 0;
+		ScenarioInit = 0;
 		fade = true;
 
 		Set_Palette(GamePalette, 15, NULL);

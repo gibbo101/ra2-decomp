@@ -39,6 +39,8 @@
 #include <math.h>
 #include "geometry.h"
 
+HWND MainWindow;
+
 // SYNTHETIC: GAMEMD 0x007771B0 SYMBOL
 // _$E2
 
