@@ -11,6 +11,7 @@
 
 int ScenarioInit;
 bool GameActive;
+bool GameInFocus = false;
 
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
