@@ -34,8 +34,8 @@
 
 #include <math.h>
 
-extern char const * DAT_00818114;
-extern char const * DAT_00818118;
+char const * DAT_00818114 = "<none>";
+char const * DAT_00818118 = "<all>";
 #include "side.h"
 
 // SYNTHETIC: GAMEMD 0x0041E160 SYMBOL
