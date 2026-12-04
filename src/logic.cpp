@@ -77,8 +77,8 @@ ULONG COMRefCount;
 // SYNTHETIC: GAMEMD 0x0055AF20 SYMBOL
 // _$E159
 
-namespace Detail { extern unsigned MinFrameRate; extern unsigned BufferZoneWidth; unsigned GetMinFrameRate(void); }
-namespace FPSCounter { extern unsigned CurrentFrameRate; extern bool ReducedEffects; }
+namespace Detail { unsigned MinFrameRate = 15; unsigned BufferZoneWidth = 5; unsigned GetMinFrameRate(void); }
+namespace FPSCounter { extern unsigned CurrentFrameRate; bool ReducedEffects; }
 
 // FUNCTION: GAMEMD 0x0055AF40
 void __fastcall Set_Frame_Rate_Limit(int value)
@@ -375,3 +375,5 @@ void LogicClass::Remove(ObjectClass * object)
 // TEMPLATE: GAMEMD 0x0055BB40
 // ??0?$VectorClass@PAVTeamClass@@@@QAE@HPBQAVTeamClass@@@Z
 template class VectorClass<TeamClass *>;
+
+unsigned FramesThisSecond=0;

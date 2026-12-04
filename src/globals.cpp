@@ -1613,3 +1613,25 @@ int ReadyToQuit = 0;
 int SpareTicks;
 int TargetScan;
 bool _special_dialog_flag = true;
+
+int CellCount;
+
+bool Debug_ForceScenario = false;
+
+char Debug_ScenarioName[128];
+
+int FPU_FLAG = 0x00000E7F;
+
+TheaterType LastTheater = THEATER_NONE;
+
+int LogicTriggerID;
+
+bool ScoresPresent;
+
+bool drag_select_aborted = false;
+
+bool DAT_00A8ED64;
+
+bool DAT_00A8EDDC;
+
+bool DAT_00A8F7D8;

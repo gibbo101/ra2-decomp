@@ -47,7 +47,6 @@ int MouseThreadActive;
 HANDLE MouseThread;
 extern DWORD DAT_00B78158;
 #include "_surface.h"
-extern int DAT_00886FB8;
 extern ConvertClass * MouseDrawer;
 
 #line 1274 "D:\\ra2mdpost\\wwmous.cpp"
@@ -340,10 +339,10 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 			savedregion = &Rect3;
 		} else {
 			if (!Options.IsSidebarOnRight) {
-				if (-SidebarSurface->Get_Width() > surface->Get_Width() - DAT_00886FB8) {
+				if (-SidebarSurface->Get_Width() > surface->Get_Width() - VisibleRect.Width) {
 					xoffset = -SidebarSurface->Get_Width();
 				} else {
-					xoffset = surface->Get_Width() - DAT_00886FB8;
+					xoffset = surface->Get_Width() - VisibleRect.Width;
 				}
 			} else {
 				xoffset = 0;
