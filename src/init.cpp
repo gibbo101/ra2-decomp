@@ -69,6 +69,7 @@
 #include "keyboard.h"
 #include "language\language.h"
 #include "laser.h"
+#include "linetrail.h"
 #include "light.h"
 #include "lightcon.h"
 #include "loaddlg.h"
@@ -222,7 +223,6 @@ void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 extern int DAT_00840A70;
-extern RGBStruct DAT_00B2FB78[256];
 extern void * DAT_00A8F790;
 extern void * DAT_00A8F794;
 extern ConvertClass * DAT_00A8F798;
@@ -2322,8 +2322,6 @@ bool Init_Secondary_Mixfiles(void)
 	return DAT_00884E2C ? true : false;
 }
 
-void FUN_005FF420(void);
-void FUN_0053D330(void);
 
 struct DropPodVoxelStruct {
 	VoxelLibrary * VoxLib;
@@ -2348,8 +2346,8 @@ static bool Init_One_Time_Systems(void)
 	ObjectTypeClass::One_Time();
 	AircraftTypeClass::One_Time();
 	HouseClass::One_Time();
-	FUN_005FF420();
-	FUN_0053D330();
+	SpotLightClass::One_Time();
+	IonBlastClass::One_Time();
 
 	CCFileClass dropvxl("DPOD.VXL");
 	DAT_00A8ECD8.VoxLib = new VoxelLibrary(dropvxl);
@@ -4455,7 +4453,6 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 
 void __fastcall FUN_0069E210(void);
 void __fastcall FUN_004C29E0(void);
-void __fastcall FUN_00550000(void);
 void __fastcall FUN_00565B00(void * map);
 void __fastcall FUN_00430980(void * beacon);
 int __cdecl FUN_0041C610(const void * a, const void * b);
@@ -4471,7 +4468,6 @@ extern int DAT_00B0E850;
 class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
 void __fastcall FUN_00725C70(void);
-void __fastcall FUN_00556DF0(void);
 extern DynamicVectorClass<AbstractClass *> DAT_00A8ED40;
 extern DynamicVectorClass<AbstractClass *> DAT_00B0E720;
 extern DynamicVectorClass<AbstractClass *> DAT_00A8EAE8;
@@ -4630,8 +4626,8 @@ void Delete_All_Objects(void)
 	}
 	FUN_00725C70();
 	FUN_004C29E0();
-	FUN_00556DF0();
-	FUN_00550000();
+	LineTrail::Delete_All();
+	LaserDrawClass::All_Clear();
 	while (DAT_00A8E968.Count()) {
 		delete DAT_00A8E968[0];
 	}
@@ -4649,7 +4645,6 @@ extern MFCD * DAT_00884E08;
 extern MFCD * DAT_00884E10;
 extern MFCD * DAT_00884E20;
 extern MFCD * DAT_00884E1C;
-void const * __fastcall FUN_005B40B0(char const * name, bool flag);
 void __fastcall Set_Scheme_Table_Theater(TheaterType theater);
 void __fastcall FUN_00717840(void);
 
@@ -4713,7 +4708,7 @@ void __fastcall Init_Theater(TheaterType theater)
 
 		wsprintf(n.fullname, "%s.PAL", Theaters[theater].Root);
 
-		unsigned char * ptr = (unsigned char *)FUN_005B40B0(n.fullname, false);
+		unsigned char * ptr = (unsigned char *)FileSystem::LoadFile(n.fullname, false);
 		if (ptr != NULL) {
 			for (int color = 0; color < 256; color++) {
 				unsigned char r = (unsigned char)((*ptr++)<<2);
@@ -4730,7 +4725,7 @@ void __fastcall Init_Theater(TheaterType theater)
 		OriginalPalette = GamePalette;
 
 		wsprintf(n.fullname, "UNIT%s.PAL", Theaters[theater].Suffix);
-		PaletteClass * unitpal = (PaletteClass *)FUN_005B40B0(n.fullname, false);
+		PaletteClass * unitpal = (PaletteClass *)FileSystem::LoadFile(n.fullname, false);
 
 		Call_Back();
 
@@ -5875,8 +5870,8 @@ static bool Bootstrap(void)
 	CCFileClass vplfile("voxels.vpl");
 	VoxelDrawSystem::Load_VPL_File(vplfile);
 	for (int i = 0; i < 256; i++) {
-		VoxelPalette[i] = RGBClass(DAT_00B2FB78[i].Red, DAT_00B2FB78[i].Green,
-			DAT_00B2FB78[i].Blue);
+		VoxelPalette[i] = RGBClass(VoxelRGBColors[i].Red, VoxelRGBColors[i].Green,
+			VoxelRGBColors[i].Blue);
 	}
 	UseVoxelCache = true;
 	Set_Voxel_Camera_Angle(DefaultCameraAngle);
