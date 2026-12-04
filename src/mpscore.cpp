@@ -57,8 +57,8 @@ extern int VideoModeHeight;
 extern Surface * HiddenSurface;
 void __fastcall FUN_0072D730(int side);
 void FUN_0072D780(void);
-void __fastcall FUN_0072EAD0(Surface * surface, Rect * rect);
-void __fastcall FUN_004F4780(bool flag, Surface * surface, bool other);
+void __fastcall FUN_0072EAD0(Surface * surface, Rect const * rect);
+void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
@@ -88,10 +88,10 @@ void MPScoreScreen::Present(void)
 	FUN_0072D730(Scen->PlayerSideIndex);
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
 	FUN_0072EAD0(HiddenSurface, &rect);
-	FUN_004F4780(true, HiddenSurface, false);
+	Update_Visible_Surface(true, HiddenSurface, false);
 	FUN_0060D380(0x108, FUN_005C9B10, false);
 	FUN_0072EAD0(HiddenSurface, &rect);
-	FUN_004F4780(true, HiddenSurface, false);
+	Update_Visible_Surface(true, HiddenSurface, false);
 	FUN_0072D780();
 }
 

@@ -54,10 +54,10 @@ extern int VideoModeWidth;
 extern int VideoModeHeight;
 
 extern Surface * HiddenSurface;
-void __fastcall FUN_004F4780(bool flag, Surface * surface, bool other);
+void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 void __fastcall FUN_0072D300(int side);
 void FUN_0072D350(void);
-void __fastcall FUN_0072E9F0(Surface * surface, Rect * rect);
+void __fastcall FUN_0072E9F0(Surface * surface, Rect const * rect);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
@@ -83,10 +83,10 @@ void STLScoreScreen::Present(void)
 	FUN_0072D300(Scen->PlayerSideIndex);
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
 	FUN_0072E9F0(HiddenSurface, &rect);
-	FUN_004F4780(true, HiddenSurface, false);
+	Update_Visible_Surface(true, HiddenSurface, false);
 	FUN_0060D380(0x103, Score_Dialog_Proc, false);
 	FUN_0072E9F0(HiddenSurface, &rect);
-	FUN_004F4780(true, HiddenSurface, false);
+	Update_Visible_Surface(true, HiddenSurface, false);
 	FUN_0072D350();
 }
 
@@ -110,7 +110,7 @@ void __fastcall FUN_006C8FA0(HWND dialog, int id, int value)
 	SendMessage(item, 0x4b2, 0, (LPARAM)text);
 }
 
-extern AudioController DAT_00B0BF28;
+AudioController DAT_00B0BF28;
 extern int DAT_00B0BF64;
 extern HouseClass ** DAT_00A8022C;
 extern int DAT_00A80238;
