@@ -583,13 +583,13 @@ int AircraftClass::Do_MISSION_UNLOAD(void)
 					} else {
 						FootClass * unit = (FootClass *)Cargo.Detach_Object();
 
-						Map.Pick_Up(PositionCell, this);
+						Map.RemoveContentAt(&PositionCell, this);
 
 						if (Exit_Object(unit, CELL_NONE)) {
 							unit->IsInTransport = false;
 						}
 
-						Map.Place_Down(PositionCell, this);
+						Map.AddContentAt(&PositionCell, this);
 
 						if (!unit->IsInTransport) {
 							if (unit->Team != NULL) {
