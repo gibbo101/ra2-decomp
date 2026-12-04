@@ -289,7 +289,7 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnBeforeNavigate(const wchar_t *, const wc
 	return S_OK;
 }
 
-extern wchar_t DAT_008496B8[];
+wchar_t DAT_008496B8[] = L"Main";
 
 // FUNCTION: GAMEMD 0x00773B10
 HRESULT STDMETHODCALLTYPE WebBrowser::OnDocumentComplete(const wchar_t *, BOOL isTopFrame)
