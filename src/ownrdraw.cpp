@@ -10082,25 +10082,19 @@ int OwnerDraw::Release_Mouse(void)
 	return(_mouse_counter);
 }
 
-struct DialogStackEntry {
-	HWND handle;
-	int id;
-};
-extern DialogStackEntry DialogStack[];
 void __fastcall Add_Modeless_Dialog(HWND dialog);
 
 // FUNCTION: GAMEMD 0x00622650
 HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 {
-	unsigned short id = resource;
-	LPCDLGTEMPLATE templ = (LPCDLGTEMPLATE)Fetch_Resource((LPCSTR)id, RT_DIALOG);
+	LPCDLGTEMPLATE templ = (LPCDLGTEMPLATE)Fetch_Resource((LPCSTR)(int)MAKEINTRESOURCE(resource), RT_DIALOG);
 	if (templ == NULL) {
 		return NULL;
 	}
 
 	int index = g_DialogCount;
-	DialogStack[index].handle = NULL;
-	DialogStack[index].id = 0;
+	g_Dialogs[index].handle = NULL;
+	g_Dialogs[index].id = 0;
 	g_DialogCount++;
 
 	struct {
@@ -10116,13 +10110,13 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 		return NULL;
 	}
 
-	DialogStack[index].handle = dialog;
-	DialogStack[index].id = id;
+	g_Dialogs[index].handle = dialog;
+	g_Dialogs[index].id = (int)MAKEINTRESOURCE(resource);
 
 	Add_Modeless_Dialog(dialog);
 
 	g_TopWindow = dialog;
-	g_TopWindowID = id;
+	g_TopWindowID = (int)MAKEINTRESOURCE(resource);
 	return dialog;
 }
 
@@ -10134,17 +10128,17 @@ void __fastcall UI::EndDialog(HWND window)
 	DestroyWindow(window);
 
 	for (int index = 0; index < g_DialogCount; index++) {
-		if (DialogStack[index].handle == window) {
-			memmove(&DialogStack[index], &DialogStack[index + 1], sizeof(DialogStackEntry) * (g_DialogCount - (index + 1)));
+		if (g_Dialogs[index].handle == window) {
+			memmove(&g_Dialogs[index], &g_Dialogs[index + 1], sizeof(WSDialogStruct) * (g_DialogCount - (index + 1)));
 
-			DialogStack[g_DialogCount - 1].handle = NULL;
-			DialogStack[g_DialogCount - 1].id = 0;
+			g_Dialogs[g_DialogCount - 1].handle = NULL;
+			g_Dialogs[g_DialogCount - 1].id = 0;
 
 			--g_DialogCount;
 
 			if (g_DialogCount > 0) {
-				g_TopWindow = DialogStack[g_DialogCount - 1].handle;
-				g_TopWindowID = DialogStack[g_DialogCount - 1].id;
+				g_TopWindow = g_Dialogs[g_DialogCount - 1].handle;
+				g_TopWindowID = g_Dialogs[g_DialogCount - 1].id;
 
 				SetForegroundWindow(g_TopWindow);
 				SetFocus(g_TopWindow);
