@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include <windows.h>
+#include <imm.h>
 #include "ftimer.h"
 #include "winstub.h"
 #include "_keyboar.h"
@@ -72,7 +74,7 @@ HWND MainWindow;
 // SYNTHETIC: GAMEMD 0x00777380 SYMBOL
 // _$E100
 
-namespace Game { extern void * hIMC; }
+namespace Game { HIMC hIMC; }
 
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall Pause_Ingame_Movie(bool state);
@@ -383,11 +385,6 @@ extern HICON ProgramIcon;
 extern HCURSOR ProgramCursor;
 extern int ShowCommand;
 extern wchar_t IMECompositionTerminator;
-void * __stdcall FUN_007C8A22(HWND window);
-void * __stdcall FUN_007C8A1C(HWND window, void * context);
-int __stdcall FUN_007C8A28(void * context, int action, int index, int value);
-unsigned int __stdcall FUN_007C8A2E(void * context, unsigned int index, void * list, unsigned int length);
-int __stdcall FUN_007C8A34(void * context, unsigned int type, void * buffer, unsigned int length);
 extern "C" unsigned int __cdecl _mbsnccnt(const unsigned char * string, unsigned int count);
 
 namespace OwnerDraw {
@@ -432,8 +429,8 @@ void Create_Main_Window(HINSTANCE instance, int command_show, int width, int hei
 		MainWindow = CreateWindowEx(WS_EX_TOPMOST, "Yuri's Revenge", "Yuri's Revenge", WS_POPUP|WS_CLIPCHILDREN, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), NULL, NULL, instance, NULL);
 	}
 
-	Game::hIMC = FUN_007C8A22(MainWindow);
-	FUN_007C8A1C(MainWindow, NULL);
+	Game::hIMC = ImmGetContext(MainWindow);
+	ImmAssociateContext(MainWindow, NULL);
 
 	ShowWindow(MainWindow, SW_NORMAL);
 	ShowCommand = command_show;
@@ -454,7 +451,7 @@ void OwnerDraw::CancelIMEComposition(void)
 	IMEComposing = 0;
 	IMEResultString[0] = 0;
 	if (Game::hIMC) {
-		FUN_007C8A28(Game::hIMC, 0x15, 4, 0);
+		ImmNotifyIME(Game::hIMC, 0x15, 4, 0);
 	}
 }
 
@@ -469,10 +466,10 @@ struct IMECandidateList {
 };
 
 // FUNCTION: GAMEMD 0x00777E40
-void __fastcall IME_Get_Candidate_Text(void * context, unsigned int index, char * buffer, int length)
+void __fastcall IME_Get_Candidate_Text(HIMC context, unsigned int index, char * buffer, int length)
 {
 	if (context) {
-		unsigned int size = FUN_007C8A2E(context, index, NULL, 0);
+		unsigned int size = ImmGetCandidateListA(context, index, NULL, 0);
 		if (size) {
 			IMECandidateList * list = (IMECandidateList *)malloc(size);
 			if (list) {
@@ -494,7 +491,7 @@ void OwnerDraw::UpdateIMECompositionString(void)
 	IMECompositionCursorPos = 0;
 	if (Game::hIMC) {
 		char buffer[513];
-		int size = FUN_007C8A34(Game::hIMC, 8, buffer, 512);
+		int size = ImmGetCompositionStringA(Game::hIMC, 8, buffer, 512);
 		if (size > 0) {
 			buffer[size] = 0;
 			int wide = MultiByteToWideChar(0, 0, buffer, -1, IMECompositionString, 256);
@@ -503,7 +500,7 @@ void OwnerDraw::UpdateIMECompositionString(void)
 			if (wide < 0) {
 				length = 0;
 			} else {
-				IMECompositionCursorPos = FUN_007C8A34(Game::hIMC, 0x80, NULL, 0) & 0xFFFF;
+				IMECompositionCursorPos = ImmGetCompositionStringA(Game::hIMC, 0x80, NULL, 0) & 0xFFFF;
 				length = wcslen(IMECompositionString);
 			}
 			int cursor = _mbsnccnt((unsigned char *)buffer, IMECompositionCursorPos);
@@ -524,7 +521,7 @@ void __fastcall IME_Send_Result(HWND window)
 {
 	if (Game::hIMC) {
 		char buffer[513];
-		int size = FUN_007C8A34(Game::hIMC, 0x800, buffer, 512);
+		int size = ImmGetCompositionStringA(Game::hIMC, 0x800, buffer, 512);
 		if (size > 0) {
 			buffer[size] = 0;
 			wchar_t wide[257];
@@ -579,7 +576,6 @@ int __fastcall OwnerDraw::ServiceIMEMessage(HWND hwnd, UINT message, WPARAM wPar
 extern int WideScreenThreshold;
 extern bool __fastcall Fill_Surface_Rect(Surface * surface, Rect const & rect, int color);
 extern Rect __fastcall Get_Title_Screen_Area(void);
-int __stdcall FUN_007C8A3A(void * context, int enable);
 
 namespace OwnerDraw {
 	int GetIMEResult(void);
@@ -596,7 +592,7 @@ int OwnerDraw::GetIMEResult(void)
 void IME_Close(void)
 {
 	if (Game::hIMC) {
-		FUN_007C8A3A(Game::hIMC, 0);
+		ImmSetOpenStatus(Game::hIMC, 0);
 	}
 }
 
@@ -604,7 +600,7 @@ void IME_Close(void)
 void IME_Close_Alt(void)
 {
 	if (Game::hIMC) {
-		FUN_007C8A3A(Game::hIMC, 1);
+		ImmSetOpenStatus(Game::hIMC, 1);
 	}
 }
 
@@ -617,14 +613,14 @@ void FUN_00778170(void)
 void FUN_00778180(void)
 {
 	if (Game::hIMC) {
-		FUN_007C8A1C(MainWindow, Game::hIMC);
+		ImmAssociateContext(MainWindow, Game::hIMC);
 	}
 }
 
 // FUNCTION: GAMEMD 0x007781A0
 void FUN_007781A0(void)
 {
-	FUN_007C8A1C(MainWindow, NULL);
+	ImmAssociateContext(MainWindow, NULL);
 }
 
 // FUNCTION: GAMEMD 0x007781B0

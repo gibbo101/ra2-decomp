@@ -18249,7 +18249,7 @@ address,size,symbol,source,sha256
 0x00777BB0,116,?Build_Version_String@@YIPADPADH@Z,src/winstub.cpp,e7669ebfb6d63592ade8227d83206edb2fd3c5952eba22131a99cf4eb51cae69
 0x00777C30,461,?Create_Main_Window@@YIXPAUHINSTANCE__@@HHH@Z,src/winstub.cpp,5c70cc74929b1e676639dfb5c61c17a50bd62d17c64344cb2cfcb1a209cc59c5
 0x00777E00,51,?CancelIMEComposition@OwnerDraw@@YIXXZ,src/winstub.cpp,5a26fea4648ef95d4349cf4369d7a866350265de920241c7d3aea9caef1b374c
-0x00777E40,94,?IME_Get_Candidate_Text@@YIXPAXIPADH@Z,src/winstub.cpp,7d0124512570182f4c6884ac48c545f67b55922842d52322e362e6f8d7be6c50
+0x00777E40,94,?IME_Get_Candidate_Text@@YIXKIPADH@Z,src/winstub.cpp,7d0124512570182f4c6884ac48c545f67b55922842d52322e362e6f8d7be6c50
 0x00777EA0,232,?UpdateIMECompositionString@OwnerDraw@@YIXXZ,src/winstub.cpp,3ad153fff7775c3b5a4f3ba86a5961d40a361a9a206e80cd02af58a68e8ae14b
 0x00777F90,158,?IME_Send_Result@@YIXPAUHWND__@@@Z,src/winstub.cpp,ee7eddd7339abd6d4e567ac63ea942d63b15efc1a7d5253a6837e7136a3224ec
 0x00778030,236,?ServiceIMEMessage@OwnerDraw@@YIHPAUHWND__@@IIJ@Z,src/winstub.cpp,eb838f2db602122e3ae29314e25ada83b9ac3e0c202731f456a9a5dcb095d7e9

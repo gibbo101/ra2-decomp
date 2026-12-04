@@ -18029,7 +18029,7 @@ address,name,result,size,source,symbol
 0x00777BB0,Build_Version_String,MATCH,116,src/winstub.cpp,?Build_Version_String@@YIPADPADH@Z
 0x00777C30,Create_Main_Window,MATCH,461,src/winstub.cpp,?Create_Main_Window@@YIXPAUHINSTANCE__@@HHH@Z
 0x00777E00,OwnerDraw::CancelIMEComposition,MATCH,51,src/winstub.cpp,?CancelIMEComposition@OwnerDraw@@YIXXZ
-0x00777E40,IME_Get_Candidate_Text,MATCH,94,src/winstub.cpp,?IME_Get_Candidate_Text@@YIXPAXIPADH@Z
+0x00777E40,IME_Get_Candidate_Text,MATCH,94,src/winstub.cpp,?IME_Get_Candidate_Text@@YIXKIPADH@Z
 0x00777EA0,OwnerDraw::UpdateIMECompositionString,MATCH,232,src/winstub.cpp,?UpdateIMECompositionString@OwnerDraw@@YIXXZ
 0x00777F90,IME_Send_Result,MATCH,158,src/winstub.cpp,?IME_Send_Result@@YIXPAUHWND__@@@Z
 0x00778030,OwnerDraw::ServiceIMEMessage,MATCH,236,src/winstub.cpp,?ServiceIMEMessage@OwnerDraw@@YIHPAUHWND__@@IIJ@Z
