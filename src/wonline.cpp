@@ -5211,7 +5211,7 @@ bool __fastcall FUN_00789960(Channel * chan, bool extra)
 	return Request_Channel_Join(chan, name, WideWstring(StringTable::LoadString("TXT_JOINLOB", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2D1B))) == 0;
 }
 
-extern char DAT_00B76E28[];
+char DAT_00B76E28[11];
 
 
 class CreateGameDialogControl : public WonlineStringDialogControl
@@ -5443,7 +5443,7 @@ int DAT_00B77E8C;
 
 
 
-extern char DAT_00B77E78[];
+char DAT_00B77E78[17];
 int DAT_0084A23C = -1;
 int DAT_0084A240 = -1;
 void __fastcall FUN_00608440(HWND window);
@@ -7421,7 +7421,7 @@ void FUN_00793440(void)
 }
 
 extern int g_ConnectionStatus[];
-extern int g_ConnectionStatusRank[];
+int g_ConnectionStatusRank[] = {1, 2, 0, 1};
 
 // FUNCTION: GAMEMD 0x00793460
 void __fastcall FUN_00793460(int index, int value)
