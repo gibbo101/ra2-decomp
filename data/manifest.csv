@@ -14759,7 +14759,7 @@ address,size,symbol,source,sha256
 0x006DA560,82,?Detach@Tactical@@UAEXPBVAbstractClass@@_N@Z,src/tactical.cpp,e59c191a08b5d6e54025748e23d88d287f7aa9c281c1e27ddb5e16992612f002
 0x006DA5C0,380,?Select_These@Tactical@@QAEXABV?$TRect@H@@P6IXPAVObjectClass@@@Z@Z,src/tactical.cpp,1a3b0cdea71bdeb74d25b668725928b7eab2dcc1960153b008883ee67cf8e82c
 0x006DA740,40,?FUN_006DA740@@YIXPAVTactical@@@Z,src/tactical.cpp,9c1afde5559be228677627562e29e3a0efa8590e83bd83a5fa2103d51a7880d2
-0x006DA770,87,?FUN_006DA770@@YI_NXZ,src/tactical.cpp,298c0b80990431e0d91f3b4b2b56eb6f6448f20e53f30934a9f6fd67cd50a0e9
+0x006DA770,87,?FUN_006DA770@@YI_NPAVTactical@@@Z,src/tactical.cpp,298c0b80990431e0d91f3b4b2b56eb6f6448f20e53f30934a9f6fd67cd50a0e9
 0x006DA7D0,424,?Flag_Cell@Tactical@@QAEXAAVCellClass@@@Z,src/tactical.cpp,0cb812288a55885da824ad51b172f468ff042d0e2fea5d10ba2cbdd2fc5de2d3
 0x006DA980,70,?Reset_Dirty_Rectangles@Tactical@@QAEXXZ,src/tactical.cpp,a207b8d9580632ecaab778a880385ce7c1de7ea6cf201e4ab6255442b4e13040
 0x006DA9D0,910,?Draw_Rally_Points@Tactical@@QAEX_N@Z,src/tactical.cpp,a49ab66c2bcbfe3123f62bed13d23d7916f586a6f72f025655e1da8bebd51055
