@@ -22,6 +22,7 @@
 #include "combat.h"
 #include "conquer.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "foot.h"
 #include "infantry.h"
 #include "infatype.h"
@@ -502,7 +503,7 @@ Rect ObjectClass::Get_Visual_Rect(void) const
 		shape_rect.Width,
 		shape_rect.Height);
 
-	if (DSurface::ViewBounds.Is_Overlapping(visual_rect + DSurface::ViewBounds.TopLeft)) {
+	if (TacticalRect.Is_Overlapping(visual_rect + TacticalRect.TopLeft)) {
 		return(visual_rect);
 	}
 
@@ -552,14 +553,14 @@ bool ObjectClass::Render(Rect & cliprect, bool forced, bool extras_only) const
 
 		if (TacticalMap->Coord_To_Pixel(Render_Coord(), point) || RTTI == RTTI_PARTICLESYSTEM) {
 
-			cliprect = Intersect(cliprect, DSurface::ViewBounds);
+			cliprect = Intersect(cliprect, TacticalRect);
 
-			if (cliprect.X > DSurface::ViewBounds.X) {
-				point.X += DSurface::ViewBounds.X - cliprect.X;
+			if (cliprect.X > TacticalRect.X) {
+				point.X += TacticalRect.X - cliprect.X;
 			}
 
-			if (cliprect.Y > DSurface::ViewBounds.Y) {
-				point.Y += DSurface::ViewBounds.Y - cliprect.Y;
+			if (cliprect.Y > TacticalRect.Y) {
+				point.Y += TacticalRect.Y - cliprect.Y;
 			}
 
 			Draw_It(point, cliprect);

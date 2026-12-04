@@ -1052,11 +1052,11 @@ void Multiplayer_Debug_Print(bool)
 
 	if (DAT_008373A0 != -1) {
 		double seconds = (double)DAT_008373A0 * 0.001;
-		Fancy_Text_Print_Wide(L"%.2f", DSurface::Composite, &Rect(0, 0, 500, 15), &Point2D(100, 0), ColorSchemes[GadgetClass::Get_Color_Scheme()], 0x1F, TextPrintType(6), seconds, Scen->ScenarioName);
+		Fancy_Text_Print_Wide(L"%.2f", CompositeSurface, &Rect(0, 0, 500, 15), &Point2D(100, 0), ColorSchemes[GadgetClass::Get_Color_Scheme()], 0x1F, TextPrintType(6), seconds, Scen->ScenarioName);
 	}
 
 	if (Session.DrawMPDebugStats && Session.Type != GAME_NORMAL && Session.Type != GAME_MODEM && Session.Type != GAME_NULL_MODEM) {
-		Surface * surface = DSurface::Composite;
+		Surface * surface = CompositeSurface;
 		MouseCursor->Hide_Mouse();
 		surface->Fill_Rect(Rect(0, 300, 639, 230), 0);
 

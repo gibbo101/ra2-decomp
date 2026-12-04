@@ -217,7 +217,7 @@ void WaveClass::Init_Statics(void)
 // FUNCTION: GAMEMD 0x0075F140
 void WaveClass::Init_Offset_Tables(void)
 {
-	int stride = DSurface::Temp->Stride() >> 1;
+	int stride = LogicalSurface->Stride() >> 1;
 
 	DirectionStrides[FACING_N]		= -stride;
 	DirectionStrides[FACING_NE]	= 1 - stride;

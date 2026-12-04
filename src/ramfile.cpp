@@ -47,7 +47,6 @@
 // SYNTHETIC: GAMEMD 0x0065B140 SYMBOL
 // _$E49
 
-namespace Unsorted { extern int CurrentFrame; }
 
 DynamicVectorClass<RadSiteClass *> RadSites;
 

@@ -214,7 +214,7 @@ VeinholeMonsterClass::~VeinholeMonsterClass(void)
 			CellClass * cellptr = &Map[cell];
 			if (cellptr->Overlay == OVERLAY_VEINS || (cellptr->Overlay != OVERLAY_NONE && OverlayTypes[cellptr->Overlay]->IsVeins)) {
 				Map.Radar_Background(cellptr->CellID);
-				Point2D point(DSurface::ViewBounds.Top_Left());
+				Point2D point(TacticalRect.Top_Left());
 				TacticalMap->Register_Dirty_Area(Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect()) - point);
 				cellptr->Overlay = OVERLAY_NONE;
 				cellptr->OverlayData = 0;
@@ -439,9 +439,9 @@ void VeinholeMonsterClass::Draw_It(void)
 		TacticalMap->Coord_To_Pixel(coord, drawpoint);
 		int height = 15 * Map[CellID].Height;
 		drawpoint.Y += -58 - height;
-		TacticalMap->Add_To_Selectables(this, Point2D(drawpoint.X, DSurface::ViewBounds.Y + drawpoint.Y + 58));
+		TacticalMap->Add_To_Selectables(this, Point2D(drawpoint.X, TacticalRect.Y + drawpoint.Y + 58));
 		ConvertClass * drawer = ColorSchemes[PlayerPtr->Scheme]->Converter;
-		Draw_Shape(*LogicalSurface, *drawer, shape, frame, drawpoint, DSurface::ViewBounds, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -17 - height, ZGRAD_GROUND, Map[coord].TileBrightness);
+		Draw_Shape(*LogicalSurface, *drawer, shape, frame, drawpoint, TacticalRect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -17 - height, ZGRAD_GROUND, Map[coord].TileBrightness);
 	}
 }
 

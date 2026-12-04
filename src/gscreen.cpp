@@ -5,6 +5,7 @@
 
 #define DIRECTDRAW_VERSION 0x0300
 #include "always.h"
+#include "ftimer.h"
 #include <d3d.h>
 #include "geometry.h"
 
@@ -262,7 +263,7 @@ void GScreenClass::Blit_Display(void)
 						DAT_008A0E10->Add(a);
 						DAT_008A0E10->Add(b);
 					}
-					DAT_008A0E10->Flush(DSurface::Composite->Get_DD_Surface());
+					DAT_008A0E10->Flush(CompositeSurface->Get_DD_Surface());
 				}
 			}
 		}
@@ -394,12 +395,11 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 	}
 }
 
-namespace Unsorted { extern int CurrentFrame; }
 
 // FUNCTION: GAMEMD 0x004F4BB0
 void GScreenClass::AI(KeyNumType &, Point2D const &)
 {
-	if (!(Unsorted::CurrentFrame & 1)) {
+	if (!(::Frame & 1)) {
 		if (ScreenX < 0) {
 			ScreenX = -1 - ScreenX;
 		} else if (ScreenX > 0) {

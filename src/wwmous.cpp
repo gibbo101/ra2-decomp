@@ -13,6 +13,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "surface.h"
 #include "win.h"
 
@@ -331,7 +332,7 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 	if (!Is_Hidden() && Is_Captured() && surface != 0 && surface != Surface) {
 		if (issidebarsurface) {
 			if (Options.IsSidebarOnRight) {
-				xoffset = -DSurface::ViewBounds.Width;
+				xoffset = -TacticalRect.Width;
 			} else {
 				xoffset = 0;
 			}

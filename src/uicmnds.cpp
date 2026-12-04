@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "geometry.h"
 #include "cast.h"
@@ -76,7 +77,7 @@ extern TechnoList * DAT_00B0FE6C;
 extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
 extern int DAT_0084555C;
-namespace Unsorted { extern int MuteSWLaunches; extern int CurrentFrame; }
+namespace Unsorted { extern int MuteSWLaunches; }
 bool Planning_Active(void);
 void Planning_Refuse_No_Guard_Area(void);
 extern int DAT_00845550;
@@ -290,9 +291,9 @@ void FUN_00730EA0(void)
 // FUNCTION: GAMEMD 0x00730F30
 void FUN_00730F30(void)
 {
-	if (!Unsorted::MuteSWLaunches && Rule->MaximumCheerRate + DAT_0084555C < Unsorted::CurrentFrame) {
+	if (!Unsorted::MuteSWLaunches && Rule->MaximumCheerRate + DAT_0084555C < ::Frame) {
 		OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::ALL_CHEER));
-		DAT_0084555C = Unsorted::CurrentFrame;
+		DAT_0084555C = ::Frame;
 	}
 }
 
