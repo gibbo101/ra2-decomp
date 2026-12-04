@@ -1274,3 +1274,10 @@ template class DynamicVectorClass<AnimClass const *>;
 template class VectorClass<AnimClass const *>;
 
 #include <math.h>
+
+int LightningStorm::StartTime = -1;
+int LightningStorm::Duration = -1;
+bool LightningStorm::Active;
+int LightningStorm::Deferment;
+HouseClass * LightningStorm::Owner;
+bool LightningStorm::TimeToEnd;
