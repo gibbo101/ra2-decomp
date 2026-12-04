@@ -58,8 +58,8 @@
 namespace Drawing { Rect __fastcall Intersect(Rect const & a, Rect const & b, int * x, int * y); }
 extern Tactical * TacticalMap;
 extern MouseClass Map;
-extern ShapeSet * BeaconArt;
-extern ShapeSet * RadarBeaconArt;
+ShapeSet * BeaconArt;
+ShapeSet * RadarBeaconArt;
 
 // SYNTHETIC: GAMEMD 0x00430190 SYMBOL
 // _$E140

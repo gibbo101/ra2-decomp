@@ -251,7 +251,7 @@ void SidebarClass::FUN_006A5090(void)
 
 namespace Unsorted { }
 extern HouseClass * DAT_00AC1198;
-extern int DAT_00B0B4DC;
+int DAT_00B0B4DC;
 extern int DAT_00B0B4E8;
 extern int DAT_00B0B4F4;
 extern int DAT_00B0B504;
@@ -441,45 +441,45 @@ void SidebarClass::Init_IO(void)
 	}
 }
 
-extern void * DAT_00B0B490;
-extern bool DAT_00B0B4CC;
-extern void * DAT_00B0B494;
-extern bool DAT_00B0B4CD;
-extern void * DAT_00B0B498;
-extern bool DAT_00B0B4CE;
-extern void * DAT_00B0B49C;
-extern bool DAT_00B0B4CF;
-extern void * DAT_00B0B4A0;
-extern bool DAT_00B0B4D0;
-extern void * DAT_00B0B4A4;
-extern bool DAT_00B0B4D1;
-extern void * DAT_00B0B4A8;
-extern bool DAT_00B0B4D2;
-extern void * DAT_00B0B4AC;
-extern bool DAT_00B0B4D3;
-extern void * DAT_00B0B4B0;
-extern bool DAT_00B0B4D4;
-extern void * DAT_00B0B4B4;
-extern bool DAT_00B0B4D5;
-extern void * DAT_00B0B4B8;
-extern bool DAT_00B0B4D6;
-extern void * DAT_00B0B4BC;
-extern bool DAT_00B0B4D7;
-extern void * DAT_00B0B4C0;
-extern bool DAT_00B0B4D8;
-extern void * DAT_00B0B4C4;
-extern bool DAT_00B0B4D9;
-extern void * DAT_00B0B4C8;
-extern bool DAT_00B0B4DA;
+void * DAT_00B0B490;
+bool DAT_00B0B4CC;
+void * DAT_00B0B494;
+bool DAT_00B0B4CD;
+void * DAT_00B0B498;
+bool DAT_00B0B4CE;
+void * DAT_00B0B49C;
+bool DAT_00B0B4CF;
+void * DAT_00B0B4A0;
+bool DAT_00B0B4D0;
+void * DAT_00B0B4A4;
+bool DAT_00B0B4D1;
+void * DAT_00B0B4A8;
+bool DAT_00B0B4D2;
+void * DAT_00B0B4AC;
+bool DAT_00B0B4D3;
+void * DAT_00B0B4B0;
+bool DAT_00B0B4D4;
+void * DAT_00B0B4B4;
+bool DAT_00B0B4D5;
+void * DAT_00B0B4B8;
+bool DAT_00B0B4D6;
+void * DAT_00B0B4BC;
+bool DAT_00B0B4D7;
+void * DAT_00B0B4C0;
+bool DAT_00B0B4D8;
+void * DAT_00B0B4C4;
+bool DAT_00B0B4D9;
+void * DAT_00B0B4C8;
+bool DAT_00B0B4DA;
 extern void * DAT_00B0B468;
 extern void * DAT_00B0B46C;
 extern void * DAT_00B0B470;
-extern void * DAT_00B0B474;
-extern bool DAT_00B0B488;
-extern bool DAT_00B0B489;
-extern bool DAT_00B0B48A;
-extern bool DAT_00B0B48B;
-extern bool DAT_00B0B48F;
+void * DAT_00B0B474;
+bool DAT_00B0B488;
+bool DAT_00B0B489;
+bool DAT_00B0B48A;
+bool DAT_00B0B48B;
+bool DAT_00B0B48F;
 extern ConvertClass * DAT_0087F6D0;
 
 PaletteClass * __fastcall FUN_0072F4A0(void);
@@ -553,14 +553,14 @@ void SidebarClass::Init_For_House(void)
 	DAT_00B0B4C8 = FileSystem::LoadWholeFileEx("YRII.SHP", DAT_00B0B4DA);
 }
 
-extern void * DAT_00B0B478;
+void * DAT_00B0B478;
 bool __fastcall FUN_004E1470(GadgetClass * gadget);
 
-extern void * DAT_00B0B47C;
-extern void * DAT_00B0B480;
-extern bool DAT_00B0B48C;
-extern bool DAT_00B0B48D;
-extern bool DAT_00B0B48E;
+void * DAT_00B0B47C;
+void * DAT_00B0B480;
+bool DAT_00B0B48C;
+bool DAT_00B0B48D;
+bool DAT_00B0B48E;
 
 // FUNCTION: GAMEMD 0x006A5BF0
 void SidebarClass::DisposeOfArt(void)

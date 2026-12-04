@@ -56,7 +56,7 @@ extern bool __fastcall Planning_Active();
 extern int __fastcall Planning_Selection_Kind();
 
 extern BeaconManagerClass BeaconManager;
-extern int DAT_00B04A30;
+int DAT_00B04A30;
 extern HouseClass * PlayerPtr;
 namespace Unsorted { extern int MuteSWLaunches; }
 inline bool RadarTrackingStruct::Use_Head(void) const { return(Object->House == PlayerPtr); }
@@ -185,12 +185,12 @@ void RadarClass::Queue_Next_Movie(void)
 
 extern int SidebarWidth;
 extern int RadarAnimShape;
-extern char const * BriefingButtonShapeName;
-extern char const * OptionsButtonShapeName;
-extern void * BriefingButtonShape;
+char const * BriefingButtonShapeName = "DIPLOBTN.SHP";
+char const * OptionsButtonShapeName = "OPTBTN.SHP";
+void * BriefingButtonShape;
 extern void * OptionsButtonShape;
-extern bool IsBriefingButtonShapeLoaded;
-extern bool IsOptionsButtonShapeLoaded;
+bool IsBriefingButtonShapeLoaded;
+bool IsOptionsButtonShapeLoaded;
 extern Rect OptionsButtonRect;
 extern int DAT_00B04A1C;
 extern int DAT_00B04A38;

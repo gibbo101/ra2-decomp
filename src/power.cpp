@@ -61,7 +61,7 @@
 #include "stringtable.h"
 
 extern int DAT_00B0B504;
-extern bool DAT_00AC4E78;
+bool DAT_00AC4E78;
 extern bool DAT_00884B8D;
 #include "_tooltip.h"
 #include "cctooltip.h"
