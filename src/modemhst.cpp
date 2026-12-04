@@ -339,7 +339,7 @@ void ModemHost::InitDialog(void)
 		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_PURPLE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19d));
 		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_PINK", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19e));
 
-		for (int i = 0; i < ARRAY_SIZE(PlayerColorTable); i++) {
+		for (int i = 0; i < MAX_PLAYERS; i++) {
 			SendMessage(handle, OD_SETCOLOR, i, PlayerColorTable[i]);
 		}
 

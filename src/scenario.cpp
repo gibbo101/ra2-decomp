@@ -2148,7 +2148,7 @@ void Write_Scenario_INI(char const * fname, bool mplayer)
 	ini.Save(rawfile, true);
 }
 
-extern HouseClass * DAT_00AC1198;
+HouseClass * DAT_00AC1198;
 
 // FUNCTION: GAMEMD 0x00687F10
 void Assign_Houses(void)

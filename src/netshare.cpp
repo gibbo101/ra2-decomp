@@ -53,6 +53,18 @@
 #include "tiprequest.h"
 #include "swap.h"
 
+COLORREF PlayerColorTable[9] = {
+    RGB(221, 226, 13),
+    RGB(255, 25, 25),
+    RGB(42, 116, 226),
+    RGB(62, 209, 46),
+    RGB(255, 160, 25),
+    RGB(50, 215, 230),
+    RGB(149, 40, 189),
+    RGB(255, 154, 235),
+    RGB(96, 96, 96),
+};
+
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E51
 
@@ -842,7 +854,7 @@ void FUN_005E3AB0(void)
 	}
 }
 
-extern int DAT_008316A4;
+int DAT_008316A4 = -1;
 extern bool DAT_00B77DC1;
 extern int g_GameStarted;
 extern wchar_t const DAT_00887734[];
@@ -4417,7 +4429,7 @@ bool __fastcall Slots_Need_Confirm(HWND dialog, int limit, bool arg1, bool arg2)
 	return(false);
 }
 
-namespace Game { extern int ObserverMode; }
+namespace Game { int ObserverMode; }
 void __fastcall FUN_004E5260(HWND dialog, int id);
 void __fastcall FUN_004E50C0(HWND dialog, int id);
 void __fastcall FUN_004E5B60(HWND dialog, int id);

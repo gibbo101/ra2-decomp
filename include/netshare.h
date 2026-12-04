@@ -52,7 +52,7 @@ void LBRestoreSelections(HWND win, Dictionary<WideWstring,bool> & lbdict);
 
 char * CalcRandomMapDigest(void);
 
-extern COLORREF PlayerColorTable[MAX_PLAYERS];
+extern COLORREF PlayerColorTable[9];
 
 extern const COLORREF ColorSystem;
 extern const COLORREF ColorUser;
