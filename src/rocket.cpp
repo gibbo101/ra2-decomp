@@ -464,3 +464,5 @@ Matrix3DStruct STDMETHODCALLTYPE RocketLocomotionClass::Draw_Matrix(int * key)
 
 // SYNTHETIC: GAMEMD 0x006635C0
 // ??_GRocketLocomotionClass@@UAEPAXI@Z
+
+const CLSID LocomotionClass::CLSIDs::Rocket = {0xB7B49766, 0xE576, 0x11D3, {0x9B, 0xD9, 0x00, 0x10, 0x4B, 0x97, 0x2F, 0xE8}};

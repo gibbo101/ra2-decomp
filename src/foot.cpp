@@ -1963,7 +1963,6 @@ void FootClass::vt_entry_47C(AbstractClass * target)
 	unknown_5A0 = target;
 }
 
-namespace LocomotionClass { namespace CLSIDs { extern const CLSID Hover; } }
 
 // FUNCTION: GAMEMD 0x004D94B0
 void FootClass::Assign_Destination(AbstractClass * target, bool)
@@ -2001,7 +2000,7 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 		IPersistPtr persist(Locomotion);
 		persist->GetClassID(&locoid);
 
-		if (locoid == LocomotionClass::CLSIDs::Hover && PathDelay == 0) {
+		if (locoid == CLSID_HoverLocomotion && PathDelay == 0) {
 			PathDelay = 1;
 		}
 
@@ -2872,13 +2871,12 @@ void FootClass::Set_Coord(Coord const & coord)
 	}
 }
 
-namespace LocomotionClass { namespace CLSIDs { extern const CLSID Droppod; } }
 
 // FUNCTION: GAMEMD 0x004DB8A0
 void FootClass::Link_DropPod(void)
 {
 	ILocomotionPtr locomotion = Locomotion;
-	ILocomotionPtr ballistic(LocomotionClass::CLSIDs::Droppod);
+	ILocomotionPtr ballistic(CLSID_BallisticLocomotion);
 	ballistic->Link_To_Object(this);
 	IPiggybackPtr piggy(ballistic);
 	piggy->Begin_Piggyback(locomotion);
@@ -4139,7 +4137,6 @@ bool FootClass::RefreshMegaMission(void)
 	return(result);
 }
 
-namespace LocomotionClass { namespace CLSIDs { extern const CLSID Teleport; } }
 extern int DAT_008B3DF4;
 
 // FUNCTION: GAMEMD 0x004DF510
@@ -4200,7 +4197,7 @@ bool FootClass::ChronoWarpTo(Coord dest)
 	if (In_Air() || IsIronCurtained() || IsImmobilized || IsBeingWarpedOut() || IsWarpingIn()) {
 		return(false);
 	}
-	ILocomotionPtr teleport(LocomotionClass::CLSIDs::Teleport);
+	ILocomotionPtr teleport(CLSID_TeleportLocomotion);
 	IPiggybackPtr piggy(teleport);
 	if (Map[dest].IsUnderBridge) {
 		dest.Z += DAT_008B3DF4;

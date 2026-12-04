@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ilocos.h"
 #include "warhead.h"
 #include "_warhead.h"
 #include "animtype.h"
@@ -60,7 +61,6 @@ float _Parse_Percentage(const char * string)
 	return(atof(string));
 }
 
-namespace LocomotionClass { namespace CLSIDs { extern const CLSID Teleport; } }
 
 // FUNCTION: GAMEMD 0x0075CEC0
 WarheadTypeClass::WarheadTypeClass(char const * ininame) :
@@ -102,7 +102,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	Parasite(false),
 	Temporal(false),
 	IsLocomotor(false),
-	Locomotor(LocomotionClass::CLSIDs::Teleport),
+	Locomotor(CLSID_TeleportLocomotion),
 	Airstrike(false),
 	Psychedelic(false),
 	BombDisarm(false),
