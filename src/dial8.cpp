@@ -128,8 +128,8 @@ int Dial8Class::Draw_Me(int forced)
 			Draw_Box(Rect(FacePoint[i][0] - 1, FacePoint[i][1] - 1, 3, 3), BOXSTYLE_RAISED, false);
 		}
 
-		DSurface::Temp->Draw_Line(Point2D(FaceX + 1, FaceY + 1), Point2D(FaceLine[Facing][0] + 1, FaceLine[Facing][1] + 1), NormalDrawer->Convert_Pixel(ColorSchemes[scheme]->Shadow));
-		DSurface::Temp->Draw_Line(Point2D(FaceX, FaceY), Point2D(FaceLine[Facing][0], FaceLine[Facing][1]), NormalDrawer->Convert_Pixel(ColorSchemes[scheme]->Highlight));
+		LogicalSurface->Draw_Line(Point2D(FaceX + 1, FaceY + 1), Point2D(FaceLine[Facing][0] + 1, FaceLine[Facing][1] + 1), NormalDrawer->Convert_Pixel(ColorSchemes[scheme]->Shadow));
+		LogicalSurface->Draw_Line(Point2D(FaceX, FaceY), Point2D(FaceLine[Facing][0], FaceLine[Facing][1]), NormalDrawer->Convert_Pixel(ColorSchemes[scheme]->Highlight));
 
 		MouseCursor->Show_Mouse();
 

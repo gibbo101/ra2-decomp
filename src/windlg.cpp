@@ -15,6 +15,9 @@
 #include <commctrl.h>
 #include <windows.h>
 
+WSDialogStruct g_Dialogs[64];
+int g_DialogCount;
+
 // SYNTHETIC: GAMEMD 0x00775670 SYMBOL
 // _$E2
 

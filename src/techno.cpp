@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "vectornorm.h"
 #include "dialog.h"
 #include "geometry.h"
@@ -39,6 +40,7 @@
 #include "dialog.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "ebolt.h"
 #include "event.h"
 #include "fog.h"
@@ -132,7 +134,6 @@
 // SYNTHETIC: GAMEMD 0x006F2A90 SYMBOL
 // _$E41
 
-namespace Unsorted { extern int CurrentFrame; }
 extern Coord DAT_00B0EA90;
 
 template class TPoint3D<int>;
@@ -301,7 +302,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsUnusedGattlingSoundPlaying(false),
 	unknown_4D8(0),
 	unknown_bool_4F8(false),
-	unknown_4FC(Unsorted::CurrentFrame),
+	unknown_4FC(::Frame),
 	QueueUpToEnter(NULL),
 	EMPLockRemaining(0),
 	FiringRadBeam(NULL),
@@ -316,7 +317,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	QueuedVoiceIndex = -1;
 	PlayingVoiceIndex = -1;
 	Technos.Add(this);
-	PointerExpiredNotification::NotifyInvalidHouse.Add(this);
+	HousePtrTracker.Add(this);
 	AbstractFlags |= 1;
 	InitialOwner = house;
 	for (int i = 0; i < 8; i++) {
@@ -755,8 +756,8 @@ TechnoClass::TechnoClass(NoInitClass const & x) :
 	AttackedTargets(0, 0)
 {
 	bool found = false;
-	for (int i = 0; i < Array.Count(); i++) {
-		if (Array[i] == this) {
+	for (int i = 0; i < Technos.Count(); i++) {
+		if (Technos[i] == this) {
 			found = true;
 			break;
 		}
@@ -768,7 +769,7 @@ TechnoClass::TechnoClass(NoInitClass const & x) :
 	QueuedVoiceIndex = -1;
 	PlayingVoiceIndex = -1;
 	if (!found) {
-		Array.Add(this);
+		Technos.Add(this);
 	}
 }
 
@@ -817,8 +818,8 @@ TechnoClass::~TechnoClass(void)
 
 	House = NULL;
 	IsOwnedByPlayer = false;
-	Array.Delete(this);
-	PointerExpiredNotification::NotifyInvalidHouse.Delete(this);
+	Technos.Delete(this);
+	HousePtrTracker.Delete(this);
 
 	if (BehindAnim != NULL) {
 		BehindAnim->Delete_Me();
@@ -1065,8 +1066,8 @@ void TechnoClass::Sensed(void)
 
 	if (cell.Is_Cloaked(House->HeapID) && Is_Ready_To_Cloak()) {
 		DynamicVectorClass<TechnoClass *> targeting_me;
-		for (i = Array.Count() - 1; i >= 0; i--) {
-			TechnoClass * tech = Array[i];
+		for (i = Technos.Count() - 1; i >= 0; i--) {
+			TechnoClass * tech = Technos[i];
 			if (tech->TarCom == this) {
 				if (Map[Center_Coord()].Is_Sensed(tech->House->HeapID) || tech->House == House) {
 					targeting_me.Add(tech);
@@ -1659,7 +1660,7 @@ static inline bool Can_Capture_Passive_Target(
 	TechnoClass const * attacker,
 	TechnoClass const * object)
 {
-	if (attacker->House->FUN_0050B730()
+	if (attacker->House->Is_Human_Player()
 		|| object->RTTI != RTTI_BUILDING
 		|| attacker->RTTI != RTTI_INFANTRY) return(false);
 
@@ -1868,7 +1869,7 @@ bool TechnoClass::CanAutoTargetObject(
 
 	if (object->IsDisguisedAs(House) && !TClass->DetectDisguise) {
 		if (object->DisguiseBlinkTimer == 0
-			|| House->FUN_0050B730()
+			|| House->Is_Human_Player()
 			|| Random_Pick(0, 99)
 				> Rule->DisabledDisguiseDetectionPercent[House->Difficulty]) {
 			return(false);
@@ -1886,7 +1887,7 @@ bool TechnoClass::CanAutoTargetObject(
 	}
 
 	if ((!Is_Foot() || ((FootClass *)this)->Team == NULL)
-		&& House->FUN_0050B730() && !object->IsStrange()
+		&& House->Is_Human_Player() && !object->IsStrange()
 		&& otype == RTTI_BUILDING) {
 		WeaponDataStruct const * turret = object->GetTurretWeapon();
 		if (turret == NULL || turret->Weapon == NULL || object->Risk() == 0) {
@@ -2115,7 +2116,7 @@ void TechnoClass::AI(void)
 		controller = Transporter->MindControlledBy->House;
 		use_controller = true;
 	}
-	if (((!use_controller && !House->FUN_0050B730()) || (use_controller && !controller->FUN_0050B730())) &&
+	if (((!use_controller && !House->Is_Human_Player()) || (use_controller && !controller->Is_Human_Player())) &&
 		TarCom &&
 		((!use_controller && House->CanOverpower(TarCom)) ||
 		 (use_controller && controller->CanOverpower(TarCom)))) {
@@ -2326,8 +2327,8 @@ void TechnoClass::AI(void)
 				if (foot->Locomotion != NULL) {
 					foot->Locomotion->Power_On();
 				}
-				for (int i = 0; i < AnimClass::Array.Count(); i++) {
-					AnimClass * anim = AnimClass::Array[i];
+				for (int i = 0; i < Anims.Count(); i++) {
+					AnimClass * anim = Anims[i];
 					if (anim != NULL && anim->OwnerObject == this && anim->Type == Rule->EMPulseSparkles) {
 						anim->RemainingIterations = 0;
 					}
@@ -2406,7 +2407,7 @@ void TechnoClass::CreateGap(void)
 		if (PlayerPtr != NULL) {
 			PlayerPtr->IsVisionary = false;
 		}
-		Map.sub_657CE0();
+		Map.Complete_Radar_Refresh();
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 }
@@ -2450,7 +2451,7 @@ void TechnoClass::DestroyGap(void)
 		if (PlayerPtr != NULL) {
 			PlayerPtr->IsVisionary = false;
 		}
-		Map.sub_657CE0();
+		Map.Complete_Radar_Refresh();
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 }
@@ -2592,8 +2593,8 @@ void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned 
 	Point2D end_point;
 	TacticalMap->Coord_To_Pixel(start, start_point);
 	TacticalMap->Coord_To_Pixel(end, end_point);
-	start_point.Y += DSurface::ViewBounds.Y;
-	end_point.Y += DSurface::ViewBounds.Y;
+	start_point.Y += TacticalRect.Y;
+	end_point.Y += TacticalRect.Y;
 	Point2D shadow_start = start_point;
 	shadow_start.Y += 1;
 	Point2D shadow_end = end_point;
@@ -2601,25 +2602,25 @@ void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned 
 	char shadow = b;
 	if (shadow) {
 		int black = NormalDrawer->Convert_Pixel(0);
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_start)), black);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), shadow_start)), black);
 		black = NormalDrawer->Convert_Pixel(0);
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_end)), black);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), shadow_end)), black);
 	}
-	Rect clip = DSurface::ViewBounds;
+	Rect clip = TacticalRect;
 	if (shadow && Clip_Line_To_Rect(shadow_start, shadow_end, clip)) {
-		DSurface::Composite->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
+		CompositeSurface->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
 	}
 	int pixel = ((color.Get_Red() >> DSurface::RedLeft) << DSurface::RedRight) | ((color.Get_Blue() >> DSurface::BlueLeft) << DSurface::BlueRight) | ((color.Get_Green() >> DSurface::GreenLeft) << DSurface::GreenRight);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), start_point)), pixel);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), end_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), start_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), end_point)), pixel);
 	if (a) {
 		int offset = (0x7FFFFFFF - Frame) % 15;
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
-			DSurface::Composite->Draw_Masked_Dashed_Line(start_point, end_point, pixel, DAT_00843128, offset, false);
+			CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, pixel, DAT_00843128, offset, false);
 		}
 	} else {
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
-			DSurface::Composite->Draw_Line(start_point, end_point, pixel);
+			CompositeSurface->Draw_Line(start_point, end_point, pixel);
 		}
 	}
 }
@@ -2705,8 +2706,8 @@ void TechnoClass::Cloaking_AI(bool)
 						} else {
 							int i;
 							DynamicVectorClass<TechnoClass *> targeting_me;
-							for (i = Array.Count() - 1; i >= 0; i--) {
-								TechnoClass * tech = Array[i];
+							for (i = Technos.Count() - 1; i >= 0; i--) {
+								TechnoClass * tech = Technos[i];
 								if (tech->TarCom == this) {
 									if (Map[Center_Coord()].Is_Sensed(tech->House->HeapID) || tech->House == House) {
 										targeting_me.Add(tech);
@@ -2718,7 +2719,7 @@ void TechnoClass::Cloaking_AI(bool)
 								targeting_me[i]->Assign_Target(this);
 							}
 						}
-						if (RTTI == RTTI_UNIT && !House->FUN_0050B730()) {
+						if (RTTI == RTTI_UNIT && !House->Is_Human_Player()) {
 							Scatter(COORD_NONE, true);
 						}
 						break;
@@ -2785,7 +2786,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	return(grounded);
 }
 
-extern bool MoveFeedback;
+
 void FUN_00637840(TechnoClass * techno);
 
 // FUNCTION: GAMEMD 0x006FBFA0
@@ -2800,7 +2801,7 @@ bool TechnoClass::Select(void)
 			Tag->Spring(TEVENT_SELECTED, this);
 		}
 		if (House->Is_Player_Control() || House->Class->IsMultiplayPassive) {
-			if (MoveFeedback) {
+			if (AllowVoice) {
 				Response_Select();
 			}
 		}
@@ -3967,15 +3968,15 @@ void TechnoClass::Draw_Target_Laser(void) const
 		TacticalMap->Coord_To_Pixel(coord, point);
 		TacticalMap->Coord_To_Pixel(predicted, point2);
 
-		point.Y += DSurface::ViewBounds.Y;
-		point2.Y += DSurface::ViewBounds.Y;
+		point.Y += TacticalRect.Y;
+		point2.Y += TacticalRect.Y;
 
-		DSurface::Temp->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(point, 3, 3) - Point2D(2, 2)), NormalDrawer->Convert_Pixel(RED));
-		DSurface::Temp->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(point2)), NormalDrawer->Convert_Pixel(RED));
+		LogicalSurface->Fill_Rect(Intersect(TacticalRect, Rect(point, 3, 3) - Point2D(2, 2)), NormalDrawer->Convert_Pixel(RED));
+		LogicalSurface->Fill_Rect(Intersect(TacticalRect, Target_Laser_Rect(point2)), NormalDrawer->Convert_Pixel(RED));
 
-		Rect tacticalr = DSurface::ViewBounds;
+		Rect tacticalr = TacticalRect;
 		if (Clip_Line_To_Rect(point, point2, tacticalr)) {
-			DSurface::Temp->Draw_Dashed_Line(point, point2, NormalDrawer->Convert_Pixel(RED), _pattern, 7 * Frame % 16);
+			LogicalSurface->Draw_Dashed_Line(point, point2, NormalDrawer->Convert_Pixel(RED), _pattern, 7 * Frame % 16);
 		}
 	}
 }
@@ -3998,7 +3999,7 @@ bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * targe
 		return(false);
 	}
 
-	if (MoveFeedback) {
+	if (AllowVoice) {
 		if (order == MISSION_HARVEST) {
 			VoiceHarvest();
 		} else if (order == MISSION_ATTACK) {
@@ -4595,7 +4596,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			if (Techno_Type_Class()->DamageSound != -1) {
 				VocClass::PlayIndexAtPos(Techno_Type_Class()->DamageSound, PositionCoord, 0);
 			}
-			if ((Techno_Type_Class()->IsToProtect || IsNeedingRescue) && !House->FUN_0050B730()) {
+			if ((Techno_Type_Class()->IsToProtect || IsNeedingRescue) && !House->Is_Human_Player()) {
 				if (source != NULL) {
 					Base_Is_Attacked(source);
 				}
@@ -4634,7 +4635,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			if (Is_Allowed_To_Retaliate(source, (WarheadTypeClass *)warhead)) {
 				if (source != NULL) {
 					int which = What_Weapon_Should_I_Use(source);
-					if (In_Range(source, which) || !House->FUN_0050B730() || (double)Distance_To(source) <= ((double)Techno_Type_Class()->SightRange + 0.5) * CELL_LEPTON) {
+					if (In_Range(source, which) || !House->Is_Human_Player() || (double)Distance_To(source) <= ((double)Techno_Type_Class()->SightRange + 0.5) * CELL_LEPTON) {
 						Override_Mission(MISSION_ATTACK, source, NULL);
 					}
 				}
@@ -4650,7 +4651,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			} else if (this != NULL && (AbstractFlags & 4)) {
 				FootClass * foot = (FootClass *)this;
 				if (Current_Mission_Control().IsScatter && !IsTethered && !foot->Locomotion->Is_Moving() && TarCom == NULL && foot->NavCom == NULL && Fetch_RTTI() != RTTI_AIRCRAFT) {
-					if (!House->FUN_0050B730() || Rule->IsScatter || Has_Ability(ABILITY_SCATTER)) {
+					if (!House->Is_Human_Player() || Rule->IsScatter || Has_Ability(ABILITY_SCATTER)) {
 						Scatter(COORD_NONE, true, false);
 					}
 				}
@@ -4660,7 +4661,6 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	return(result);
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 
 // FUNCTION: GAMEMD 0x00702D40
 void TechnoClass::RegisterDestruction(TechnoClass * destroyer)
@@ -5540,8 +5540,8 @@ void TechnoClass::Do_Shimmer(void)
 VisualType TechnoClass::Visual_Character(bool raw, HouseClass const * house) const
 {
 	if (Techno_Type_Class()->IsInvisible && IsOwnedByPlayer) return(VISUAL_NORMAL);
-	if (Techno_Type_Class()->IsInvisible && !IsOwnedByPlayer && !Unsorted::ArmageddonMode) return(VISUAL_HIDDEN);
-	if (Cloak == UNCLOAKED || Unsorted::ArmageddonMode || Fetch_RTTI() == RTTI_BUILDING) return(VISUAL_NORMAL);
+	if (Techno_Type_Class()->IsInvisible && !IsOwnedByPlayer && !Debug_Map) return(VISUAL_HIDDEN);
+	if (Cloak == UNCLOAKED || Debug_Map || Fetch_RTTI() == RTTI_BUILDING) return(VISUAL_NORMAL);
 	if (Cloak == CLOAKED) {
 		if (raw && house != NULL && Map[PositionCoord.As_Cell()].Is_Sensed(house->HeapID)) return(VISUAL_SHADOWY);
 		if (!raw && !MainWindow) return(VISUAL_SHADOWY);
@@ -5728,12 +5728,12 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 	Point2D to;
 	TacticalMap->Coord_To_Pixel(src, from);
 	TacticalMap->Coord_To_Pixel(dst, to);
-	from.Y += DSurface::ViewBounds.Y;
-	to.Y += DSurface::ViewBounds.Y;
+	from.Y += TacticalRect.Y;
+	to.Y += TacticalRect.Y;
 	int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), from)), pixel);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), to)), pixel);
-	Rect clip = DSurface::ViewBounds;
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), from)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), to)), pixel);
+	Rect clip = TacticalRect;
 	unsigned time = timeGetTime() >> 4;
 	int i = 1;
 	int inverse = 31;
@@ -5754,15 +5754,15 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 		next.Z += height * 512.0;
 		TacticalMap->Coord_To_Pixel(previous, from);
 		TacticalMap->Coord_To_Pixel(next, to);
-		from.Y += DSurface::ViewBounds.Y;
-		to.Y += DSurface::ViewBounds.Y;
+		from.Y += TacticalRect.Y;
+		to.Y += TacticalRect.Y;
 		if (Clip_Line_To_Rect(from, to, clip)) {
 			segment_color = color;
 			unsigned phase = ((i - time) * 8) & 0x1F8;
 			if (phase <= 248 && phase != 0) {
 				segment_color.Adjust(phase, white);
 			}
-			DSurface::Composite->Draw_Line(from, to, DSurface::Build_Hicolor_Pixel(segment_color));
+			CompositeSurface->Draw_Line(from, to, DSurface::Build_Hicolor_Pixel(segment_color));
 		}
 		i++;
 		inverse--;
@@ -5778,8 +5778,8 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 	Point2D end_point;
 	TacticalMap->Coord_To_Pixel(src, start_point);
 	TacticalMap->Coord_To_Pixel(dst, end_point);
-	start_point.Y += DSurface::ViewBounds.Y;
-	end_point.Y += DSurface::ViewBounds.Y;
+	start_point.Y += TacticalRect.Y;
+	end_point.Y += TacticalRect.Y;
 	int pixel = DSurface::Build_Hicolor_Pixel(color);
 	int black = DSurface::Build_Hicolor_Pixel(BlackColor);
 	Point2D shadow_start = start_point;
@@ -5787,15 +5787,15 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 	Point2D shadow_end = end_point;
 	shadow_end.Y += 1;
 	if (shadow) {
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_start), pixel);
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_end), black);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + shadow_start), pixel);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + shadow_end), black);
 	}
-	Rect clip = DSurface::ViewBounds;
+	Rect clip = TacticalRect;
 	if (shadow && Clip_Line_To_Rect(shadow_start, shadow_end, clip)) {
-		DSurface::Composite->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
+		CompositeSurface->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
 	}
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(start_point)), black);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(end_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Target_Laser_Rect(start_point)), black);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Target_Laser_Rect(end_point)), pixel);
 	Coord current = src;
 	Coord next;
 	int step = 1;
@@ -5806,12 +5806,12 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 		next.Z = (src.Z * inverse + dst.Z * step) / 64;
 		TacticalMap->Coord_To_Pixel(current, start_point);
 		TacticalMap->Coord_To_Pixel(next, end_point);
-		start_point.Y += DSurface::ViewBounds.Y;
-		end_point.Y += DSurface::ViewBounds.Y;
+		start_point.Y += TacticalRect.Y;
+		end_point.Y += TacticalRect.Y;
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
 			mixed = color;
 			mixed.Adjust(MIN(inverse * 4, 254), BlackColor);
-			DSurface::Composite->Draw_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(mixed));
+			CompositeSurface->Draw_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(mixed));
 		}
 		current = next;
 		step++;
@@ -5833,11 +5833,11 @@ void TechnoClass::FUN_00705860(Coord start, Coord end)
 	int dx = abs(end_point.X - start_point.X);
 	int dy = abs(end_point.Y - start_point.Y);
 
-	if (!DSurface::Temp->Is_Direct_Draw()) {
+	if (!LogicalSurface->Is_Direct_Draw()) {
 		return;
 	}
 
-	DSurface * surface = DSurface::Temp;
+	DSurface * surface = static_cast<DSurface *>(LogicalSurface);
 	int r = NonCriticalRandomNumber(190, 270);
 	RGBClass color;
 	if (r > 255) {
@@ -5886,30 +5886,30 @@ void TechnoClass::FUN_00705860(Coord start, Coord end)
 		current.Y = start_point.Y + (delta.Y * step) / 4;
 		int height = start_height + (dH * step) / 4;
 
-		surface->Draw_Trail_Line(DSurface::ViewBounds, previous, current, color, 255 - ((step - 1) * 255) / 4, start_height, height);
+		surface->Draw_Trail_Line(TacticalRect, previous, current, color, 255 - ((step - 1) * 255) / 4, start_height, height);
 
 		if (dx > dy) {
 			a.X = previous.X;
 			a.Y = previous.Y + 1;
 			b.X = current.X;
 			b.Y = current.Y + 1;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 			a.X = previous.X;
 			a.Y = previous.Y - 1;
 			b.X = current.X;
 			b.Y = current.Y - 1;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 		} else {
 			a.X = previous.X + 1;
 			a.Y = previous.Y;
 			b.X = current.X + 1;
 			b.Y = current.Y;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 			a.X = previous.X - 1;
 			a.Y = previous.Y;
 			b.X = current.X - 1;
 			b.Y = current.Y;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 		}
 		previous = current;
 		start_height = height;
@@ -7073,7 +7073,7 @@ DirType TechnoClass::Fire_Direction(void) const
 // FUNCTION: GAMEMD 0x00708D90
 void TechnoClass::QueueVoice(int voice)
 {
-	if (MoveFeedback && voice != -1 && House->Is_Player_Control()) {
+	if (AllowVoice && voice != -1 && House->Is_Player_Control()) {
 		QueuedVoiceIndex = voice;
 	}
 }
@@ -7206,7 +7206,7 @@ bool TechnoClass::CanPassiveAcquireTargets(void) const
 		return(false);
 	}
 	bool cannotControl = (CaptureManager != NULL && CaptureManager->CannotControlAnyMore());
-	if (Is_Renovator() && House->FUN_0050B730()) {
+	if (Is_Renovator() && House->Is_Human_Player()) {
 		return(false);
 	}
 	if (!cannotControl) {
@@ -7220,7 +7220,7 @@ bool TechnoClass::CanPassiveAcquireTargets(void) const
 // FUNCTION: GAMEMD 0x00709290
 bool TechnoClass::CanOpportunityFire(void) const
 {
-	if (TarCom == NULL && !House->FUN_0050B730() && Is_Foot() && ((FootClass const *)this)->Team != NULL
+	if (TarCom == NULL && !House->Is_Human_Player() && Is_Foot() && ((FootClass const *)this)->Team != NULL
 		&& !((FootClass const *)this)->Team->Class->IsSuicide && ((FootClass const *)this)->Team->Class->IsAggressive
 		&& CurrentMission == MISSION_MOVE) {
 		return(true);
@@ -7282,7 +7282,7 @@ bool TechnoClass::FUN_00709480(void)
 	bool result = false;
 	if (CanOpportunityFire()) {
 		AbstractClass * old = TarCom;
-		unknown_4FC = Unsorted::CurrentFrame;
+		unknown_4FC = ::Frame;
 		if ((result = Target_Something_Nearby(Center_Coord(), THREAT_RANGE)) != false) {
 			if (TarCom != old) {
 				ShouldLoseTargetNow = true;
@@ -7319,7 +7319,7 @@ int TechnoClass::Is_Not_Guard_Or_Sticky(FireErrorType error) const
 // FUNCTION: GAMEMD 0x00709820
 bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat)
 {
-	unknown_4FC = Unsorted::CurrentFrame;
+	unknown_4FC = ::Frame;
 	if (CurrentMission == MISSION_GUARD_AREA) {
 		int r = Scen->RandomNumber(0, 2);
 		TargetingTimer = Rule->GuardAreaTargetingDelay + r;
@@ -7605,7 +7605,7 @@ void TechnoClass::DrawVeterancyPips(Point2D const & point, Rect const & rect) co
 		xy.X += 5;
 		xy.Y += 4;
 	}
-	Draw_Shape(*DSurface::Temp, *NormalDrawer, shapes, frame, xy, rect, ShapeFlags_Type(0xE00), NULL, -2, ZGRAD_GROUND, 1000);
+	Draw_Shape(*LogicalSurface, *NormalDrawer, shapes, frame, xy, rect, ShapeFlags_Type(0xE00), NULL, -2, ZGRAD_GROUND, 1000);
 }
 
 Point2D Simple_Text_Print_Wide(wchar_t const * text, Surface * surface, Rect const * bounds, Point2D const * pt, unsigned fore, unsigned back, TextPrintType flags, int unused);
@@ -7622,9 +7622,9 @@ void TechnoClass::Draw_Text_Overlay(Point2D const & point1, Point2D const & poin
 		Rect box = Drawing_GetTextDimensions(buffer, point2, 0x149, 4, 2);
 		box = Intersect(box, cliprect);
 		int color = DSurface::Build_Hicolor_Pixel(House->RemapColorRGB);
-		DSurface::Temp->Fill_Rect(box, 0);
-		DSurface::Temp->Draw_Rect(box, color);
-		Simple_Text_Print_Wide(buffer, DSurface::Temp, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
+		LogicalSurface->Fill_Rect(box, 0);
+		LogicalSurface->Draw_Rect(box, color);
+		Simple_Text_Print_Wide(buffer, LogicalSurface, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
 	}
 
 	if (IsLeader) {
@@ -7635,9 +7635,9 @@ void TechnoClass::Draw_Text_Overlay(Point2D const & point1, Point2D const & poin
 		Rect box = Drawing_GetTextDimensions(text, point2, 0x149, 4, 2);
 		box = Intersect(box, cliprect);
 		int color = DSurface::Build_Hicolor_Pixel(House->RemapColorRGB);
-		DSurface::Temp->Fill_Rect(box, 0);
-		DSurface::Temp->Draw_Rect(box, color);
-		Simple_Text_Print_Wide(text, DSurface::Temp, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
+		LogicalSurface->Fill_Rect(box, 0);
+		LogicalSurface->Draw_Rect(box, color);
+		Simple_Text_Print_Wide(text, LogicalSurface, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
 	}
 }
 
@@ -7973,7 +7973,7 @@ bool TechnoClass::Should_Self_Heal_Now(void) const
 			return(false);
 		}
 	}
-	if ((Unsorted::CurrentFrame % (int)(Rule->RepairRate * TICKS_PER_MINUTE)) != 0) {
+	if ((::Frame % (int)(Rule->RepairRate * TICKS_PER_MINUTE)) != 0) {
 		return(false);
 	}
 	int health = Strength;
@@ -8496,7 +8496,7 @@ void TechnoClass::Reduce_Ammunition(void)
 	}
 }
 
-extern BulletClass * __fastcall FUN_0046B050(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
+extern BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
 
 // FUNCTION: GAMEMD 0x0070D690
 int TechnoClass::FireDeathWeapon(int additional_damage)
@@ -8523,7 +8523,7 @@ int TechnoClass::FireDeathWeapon(int additional_damage)
 		return(0);
 	}
 	damage += additional_damage;
-	BulletClass * bullet = FUN_0046B050(weapon->Bullet, this, this, damage, weapon->WarheadPtr, 0, weapon->IsBright);
+	BulletClass * bullet = Create_Bullet(weapon->Bullet, this, this, damage, weapon->WarheadPtr, 0, weapon->IsBright);
 	if (bullet != NULL) {
 		bullet->Set_Weapon_Type((WeaponTypeClass *)weapon);
 		bullet->Limbo();
@@ -8622,7 +8622,7 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 
 	if (detected != DETECTED_NONE && visible) {
 		if (!Is_Foot() || ((FootClass *)this)->CurrentTube < 0) {
-			Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
+			RadarEventClass::Create(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
 		}
 	}
 
@@ -8918,7 +8918,7 @@ unsigned TechnoClass::DisguiseAs(AbstractClass * target)
 {
 	if (target != NULL) {
 		Disguised = true;
-		DisguiseCreationFrame = Unsorted::CurrentFrame;
+		DisguiseCreationFrame = ::Frame;
 	}
 	Plot_On_Radar();
 }

@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "misc.h"
 #include "ownrdraw.h"
 #include "draw.h"
 #include "filesystem.h"
@@ -12,7 +13,7 @@
 
 class SHPStruct;
 
-extern DynamicVectorClass<char const *> DAT_00ABF390;
+extern DynamicVectorClass<char const *> Movies;
 void __cdecl FUN_004068E0(char const *, ...);
 
 namespace OwnerDraw {
@@ -221,7 +222,6 @@ namespace OwnerDraw {
 #include "keyboard.h"
 #include "language\language.h"
 #include "mainloop.h"
-#include "misc.h"
 #include "mixfile.h"
 #include "msgloop.h"
 #include "rgb.h"
@@ -304,20 +304,20 @@ SurfaceCacheClass SurfaceCache;
 namespace OwnerDraw {
 	extern int ControlInsetPx;
 	extern int ListSelectionFillColor;
-	extern int DefaultBorderColor;
+	int DefaultBorderColor;
 	extern int ScrollButtonBevelAlpha;
-	extern int PrimaryTextColor;
+	int PrimaryTextColor;
 	extern int AltComboTextColor;
 	extern int ImeCompositionTextColor;
 	extern int CaretColor;
 	extern int UnusedMidGrayColor;
 	extern int AltSelectionFillColor;
-	extern int AltBorderColor;
+	int AltBorderColor;
 	extern int BevelLightColor;
 	extern int BevelShadowColor;
-	extern int DisabledTextColor;
+	int DisabledTextColor;
 	extern int AltDisabledTextColor;
-	extern int DisabledBorderColor;
+	int DisabledBorderColor;
 	extern int AltDisabledBorderColor;
 	extern int DisabledOverlayAlpha;
 	extern int SelectedTabTextColor;
@@ -3081,7 +3081,6 @@ namespace OwnerDraw {
 	ConvertClass *GetSmallButtonAnimConvert(void);
 	void __fastcall DrawCampaignMenuTransition(HWND dialog, bool reverse);
 }
-namespace Drawing { extern int RenderWidth; }
 extern SHPStruct *DAT_00B0FAF8;
 extern SHPStruct *DAT_00B0F9DC;
 extern SHPStruct *DAT_00B0FAC0;
@@ -3277,16 +3276,16 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 			int phase = Slide_Phase(step - order[main_screen_index]);
 			if (phase == -1) {
 				if (!reverse) {
-					if (Drawing::RenderWidth >= DAT_007F5BE4) point.X += 0x50;
+					if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				}
 				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? (ShapeSet const *)DAT_00B0FB34 : main_screen_shape), 0, point, window, SHAPE_WIN_REL);
 			} else if (phase == -2) {
 				if (reverse) {
-					if (Drawing::RenderWidth >= DAT_007F5BE4) point.X += 0x50;
+					if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				}
 				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? main_screen_shape : (ShapeSet const *)DAT_00B0FB34), 0, point, window, SHAPE_WIN_REL);
 			} else {
-				if (Drawing::RenderWidth >= DAT_007F5BE4) point.X += 0x50;
+				if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				Draw_Shape(*AlternateSurface, *main_screen_convert, main_screen_shape, phase * dir + main_screen_frame, point, window, SHAPE_WIN_REL);
 			}
 		}
@@ -3328,7 +3327,7 @@ void FUN_00607FD0(HWND dialog)
 }
 
 bool __fastcall Main_Loop_Flag(void);
-void __fastcall FUN_005D4D50(void);
+void __fastcall Windows_Message_Handler(void);
 bool __fastcall FUN_00602490(HWND parent, HWND child);
 namespace OwnerDraw {
 BOOL CALLBACK ClassifyLayoutBand(HWND window, LPARAM lparam);
@@ -3363,7 +3362,7 @@ bool FUN_00608070(HWND dialog)
 	InvalidateRect(dialog, NULL, FALSE);
 	DWORD start = GetTickCount();
 	do {
-		FUN_005D4D50();
+		Windows_Message_Handler();
 		if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 			Call_Back();
 		} else if (!Main_Loop_Flag() && Main_Loop()) {
@@ -3450,7 +3449,6 @@ void FUN_006084A0(HWND dialog)
 	}
 }
 
-namespace Drawing { extern int RenderWidth; }
 extern int DAT_007F5BE0;
 extern int DAT_007F5BE4;
 extern int WideScreenThreshold;
@@ -3476,7 +3474,7 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 	type = Get_Layout_Dialog_Type(parent);
 	int id = GetDlgCtrlID(child);
 	if (type == 0x94) {
-		if (Drawing::RenderWidth >= DAT_007F5BE4) {
+		if (VideoModeWidth >= DAT_007F5BE4) {
 			if (id == 0x6ea) {
 				rect = new Rect(0x8d, 0x3a, 0x15c, 0x88);
 			} else if (id == 0x6ec) {
@@ -3496,7 +3494,7 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 	} else if (type == 0x103) {
 		if (id == 0x72b) {
 			int side = Scen->PlayerSideIndex;
-			if (Drawing::RenderWidth >= DAT_007F5BE4) {
+			if (VideoModeWidth >= DAT_007F5BE4) {
 				if (side == 0) {
 					rect = new Rect(0x68, 0x8e, 0x1a8, 0xdc);
 				} else if (side == 1) {
@@ -3517,7 +3515,7 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 	} else if (type == 0xbc7) {
 		if (id == 0x72b) {
 			int side = Scen->PlayerSideIndex;
-			if (Drawing::RenderWidth >= DAT_007F5BE4) {
+			if (VideoModeWidth >= DAT_007F5BE4) {
 				if (side == 0) {
 					rect = new Rect(0x68, 0x8e, 0x1a8, 0xdc);
 				} else if (side == 1) {
@@ -3537,129 +3535,129 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 		}
 	} else if (type == 0xbc) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x15);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x16);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
 	} else if (type == 0xbd) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x15);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x16);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
 	} else if (type == 0xc2) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x16);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x15);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
 	} else if (type == 0xc9) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x15);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x16);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
@@ -4606,10 +4604,6 @@ bool __fastcall FUN_0060B880(HWND dialog, HWND control)
 	return false;
 }
 
-namespace Drawing {
-extern int RenderWidth;
-extern int RenderHeight;
-}
 
 extern int DAT_007F5BEC;
 
@@ -4674,7 +4668,7 @@ void __fastcall FUN_0060B950(HWND window)
 		}
 	} else if (type == 0x103) {
 		if (id == 0x6f3 || id == 0x6f4 || id == 0x69f || id == 0x6f6 || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2) {
-			if (Drawing::RenderWidth >= DAT_007F5BE4) {
+			if (VideoModeWidth >= DAT_007F5BE4) {
 				y += 10 - (DAT_007F5BF0 - DAT_007F5BEC) / 2;
 			}
 		}
@@ -4747,7 +4741,7 @@ namespace OwnerDraw {
 // OwnerDraw::UpdateControlPosition
 void __fastcall UpdateControlPosition(HWND dialog, LPARAM lparam)
 {
-	MoveWindow(dialog, 0, 0, Drawing::RenderWidth, Drawing::RenderHeight, FALSE);
+	MoveWindow(dialog, 0, 0, VideoModeWidth, VideoModeHeight, FALSE);
 	OwnerDraw::CurrentDialogHwnd = dialog;
 	EnumChildWindows(dialog, FUN_0060C0C0, lparam);
 }
@@ -5113,7 +5107,7 @@ int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus)
 			FUN_0052B9B0(dialog);
 		}
 		while (result == 0) {
-			FUN_005D4D50();
+			Windows_Message_Handler();
 			if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 				Call_Back();
 			} else if (!Main_Loop_Flag() && Main_Loop()) {
@@ -5551,15 +5545,15 @@ bool OwnerDraw::End_Tooltip(void)
 }
 
 namespace OwnerDraw {
-extern int CachedSurfaceCount;
+int CachedSurfaceCount;
 extern HWND ComboDropActiveDropHwnd;
 extern HWND ComboDropActiveParentHwnd;
 int __fastcall ServiceIMEMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int GetIMEResult(void);
 void CancelIMEComposition(void);
 void UpdateIMECompositionString(void);
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 }
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 bool __fastcall Is_Web_Browser_Visible(void);
 
 void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
@@ -5888,7 +5882,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 					if (buffer) {
 						*buffer = '\0';
 						if (data->text) {
-							OwnerDraw::WideToCharString(buffer, data->text, wparam);
+							::WideToCharString(buffer, data->text, wparam);
 							if (wparam > 0) {
 								buffer[wparam - 1] = '\0';
 							}
@@ -6761,7 +6755,7 @@ LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam
 		if (message == WM_USER + 179) {
 			return Copy_Wide_Text((wchar_t *)lparam, wide, wparam);
 		}
-		OwnerDraw::WideToCharString((char *)lparam, wide, wparam);
+		::WideToCharString((char *)lparam, wide, wparam);
 		((char *)lparam)[wparam - 1] = 0;
 		return(strlen((char *)lparam));
 	}
@@ -7563,7 +7557,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 					SendMessage(window, 0x4B2, 0, (LPARAM)item->text);
 				} else {
 					char buffer[128];
-					OwnerDraw::WideToCharString(buffer, item->text, -1);
+					::WideToCharString(buffer, item->text, -1);
 					SendMessage(window, 0x4B4, 0, (LPARAM)buffer);
 				}
 			}
@@ -7860,7 +7854,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 						if (wide) {
 							wcscpy((wchar_t *)lparam, item->text);
 						} else {
-							OwnerDraw::WideToCharString((char *)lparam, item->text, -1);
+							::WideToCharString((char *)lparam, item->text, -1);
 						}
 					}
 				}
@@ -9514,14 +9508,6 @@ void DrawBeveledBorder(Surface & surf, Rect const & rect, int offset, int color)
 }
 }
 
-namespace Drawing {
-extern unsigned char RedShiftRight;
-extern unsigned char GreenShiftRight;
-extern unsigned char BlueShiftRight;
-extern int RedShiftLeft;
-extern int GreenShiftLeft;
-extern int BlueShiftLeft;
-}
 
 // FUNCTION: GAMEMD 0x00620CD0
 void ODDrawButtonRect(Surface & surf, Rect const & rect, int offset)
@@ -9566,9 +9552,9 @@ void ODDrawButtonRect(Surface & surf, Rect const & rect, int offset)
 // FUNCTION: GAMEMD 0x00620F60
 int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags)
 {
-	unsigned pixel = (GetRValue(color) >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
-		| (GetBValue(color) >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft)
-		| (GetGValue(color) >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft);
+	unsigned pixel = (GetRValue(color) >> DSurface::RedLeft << DSurface::RedRight)
+		| (GetBValue(color) >> DSurface::BlueLeft << DSurface::BlueRight)
+		| (GetGValue(color) >> DSurface::GreenLeft << DSurface::GreenRight);
 	int x = rect->left;
 	int y = rect->top;
 	int width = rect->right - x;
@@ -9588,9 +9574,9 @@ int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, B
 // OwnerDraw::DrawWideText
 int __fastcall OwnerDraw::DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8)
 {
-	unsigned pixel = (GetRValue(color) >> Drawing::RedShiftRight << Drawing::RedShiftLeft)
-		| (GetBValue(color) >> Drawing::BlueShiftRight << Drawing::BlueShiftLeft)
-		| (GetGValue(color) >> Drawing::GreenShiftRight << Drawing::GreenShiftLeft);
+	unsigned pixel = (GetRValue(color) >> DSurface::RedLeft << DSurface::RedRight)
+		| (GetBValue(color) >> DSurface::BlueLeft << DSurface::BlueRight)
+		| (GetGValue(color) >> DSurface::GreenLeft << DSurface::GreenRight);
 	int x = rect->Left;
 	int y = rect->Top;
 	int width = rect->Right - rect->Left;
@@ -10020,11 +10006,11 @@ void __fastcall OwnerDraw::Paint(HWND window)
 
 			int width = back->Get_Width();
 			int height = back->Get_Height();
-			if (Drawing::RenderWidth > width) {
-				src.X += (Drawing::RenderWidth - width) / -2;
+			if (VideoModeWidth > width) {
+				src.X += (VideoModeWidth - width) / -2;
 			}
-			if (Drawing::RenderHeight > height) {
-				src.Y += (Drawing::RenderHeight - height) / -2;
+			if (VideoModeHeight > height) {
+				src.Y += (VideoModeHeight - height) / -2;
 			}
 			surf->Blit_From(dst, *back, src, false, true);
 		}
@@ -10101,7 +10087,6 @@ struct DialogStackEntry {
 	int id;
 };
 extern DialogStackEntry DialogStack[];
-extern int DialogStackCount;
 void __fastcall Add_Modeless_Dialog(HWND dialog);
 
 // FUNCTION: GAMEMD 0x00622650
@@ -10113,10 +10098,10 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 		return NULL;
 	}
 
-	int index = DialogStackCount;
+	int index = g_DialogCount;
 	DialogStack[index].handle = NULL;
 	DialogStack[index].id = 0;
-	DialogStackCount++;
+	g_DialogCount++;
 
 	struct {
 		unsigned short id;
@@ -10127,7 +10112,7 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 
 	HWND dialog = CreateDialogIndirectParam(ProgramInstance, templ, MainWindow, proc, (LPARAM)&init);
 	if (dialog == NULL) {
-		DialogStackCount--;
+		g_DialogCount--;
 		return NULL;
 	}
 
@@ -10148,18 +10133,18 @@ void __fastcall UI::EndDialog(HWND window)
 	FUN_00608070(window);
 	DestroyWindow(window);
 
-	for (int index = 0; index < DialogStackCount; index++) {
+	for (int index = 0; index < g_DialogCount; index++) {
 		if (DialogStack[index].handle == window) {
-			memmove(&DialogStack[index], &DialogStack[index + 1], sizeof(DialogStackEntry) * (DialogStackCount - (index + 1)));
+			memmove(&DialogStack[index], &DialogStack[index + 1], sizeof(DialogStackEntry) * (g_DialogCount - (index + 1)));
 
-			DialogStack[DialogStackCount - 1].handle = NULL;
-			DialogStack[DialogStackCount - 1].id = 0;
+			DialogStack[g_DialogCount - 1].handle = NULL;
+			DialogStack[g_DialogCount - 1].id = 0;
 
-			--DialogStackCount;
+			--g_DialogCount;
 
-			if (DialogStackCount > 0) {
-				g_TopWindow = DialogStack[DialogStackCount - 1].handle;
-				g_TopWindowID = DialogStack[DialogStackCount - 1].id;
+			if (g_DialogCount > 0) {
+				g_TopWindow = DialogStack[g_DialogCount - 1].handle;
+				g_TopWindowID = DialogStack[g_DialogCount - 1].id;
 
 				SetForegroundWindow(g_TopWindow);
 				SetFocus(g_TopWindow);
@@ -10318,7 +10303,7 @@ namespace UI { bool Updated(void); }
 // UI::Updated
 bool UI::Updated(void)
 {
-	FUN_005D4D50();
+	Windows_Message_Handler();
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 		Call_Back();
 		return false;
@@ -10724,7 +10709,7 @@ int __fastcall FUN_00623CD0(wchar_t const * text)
 		SetForegroundWindow(dialog);
 		Keyboard->Clear();
 		while (result < 0) {
-			FUN_005D4D50();
+			Windows_Message_Handler();
 			if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && !Session.NetOpen && !Session.Suspended) {
 				if (!Main_Loop_Flag() && Main_Loop()) {
 					break;
@@ -10922,7 +10907,7 @@ int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogC
 	SetForegroundWindow(dialog);
 	Keyboard->Clear();
 	while (!control->F2() && !control->F4()) {
-		FUN_005D4D50();
+		Windows_Message_Handler();
 		if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
 			Call_Back();
 		} else if (!Main_Loop_Flag() && Main_Loop()) {
@@ -11806,8 +11791,8 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 		break;
 
 	case WM_USER + 223:
-		if ((int)wparam >= 0 && (int)wparam < DAT_00ABF390.Count()) {
-			char const *movieName = DAT_00ABF390[(int)wparam];
+		if ((int)wparam >= 0 && (int)wparam < Movies.Count()) {
+			char const *movieName = Movies[(int)wparam];
 			Play_Static_Movie(data, window, movieName);
 		}
 		break;

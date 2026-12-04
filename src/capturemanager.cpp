@@ -22,7 +22,7 @@
 #include "voc.h"
 #include "ccrand.h"
 
-extern SideType FUN_006A46D0(char const * name);
+#include "side.h"
 extern "C" const CLSID CLSID_CaptureManagerClass;
 
 // SYNTHETIC: GAMEMD 0x00471540 SYMBOL
@@ -54,9 +54,9 @@ extern "C" const CLSID CLSID_CaptureManagerClass;
 // SYNTHETIC: GAMEMD 0x00471730 SYMBOL
 // _$E47
 // SYNTHETIC: GAMEMD 0x00471750 SYMBOL
-// _$E92
+// _$E93
 // SYNTHETIC: GAMEMD 0x00471790 SYMBOL
-// _$E90
+// _$E91
 DynamicVectorClass<CaptureManagerClass *> CaptureManagerArray;
 
 #include "swizzle.h"
@@ -351,7 +351,7 @@ HouseClass * CaptureManagerClass::GetOriginalOwner(TechnoClass * techno) const
 bool CaptureManagerClass::FUN_00472330(TechnoClass * techno)
 {
 	int count = Houses.Count();
-	SideType side = FUN_006A46D0("Civilian");
+	SideType side = SideClass::From_Name("Civilian");
 	HouseClass * civilian = NULL;
 	for (int i = 0; i < count; i++) {
 		if (Houses[i]->Class->Side == side) {

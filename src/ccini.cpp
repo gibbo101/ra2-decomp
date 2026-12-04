@@ -66,7 +66,6 @@
 namespace Powerups {
 extern char const * Effects[19];
 }
-int __fastcall FUN_0050C170(char const * name);
 int __fastcall FUN_00510FB0(char const * name);
 bool FUN_00510F60(int index);
 char const * __fastcall FUN_00510E10(int index, char * buffer, int size);
@@ -611,7 +610,7 @@ int CCINIClass::Get_Houses(char const * section, char const * entry, int defvalu
 		char * name = strtok(buffer, ",");
 
 		while (name) {
-			ownable |= (1 << FUN_0050C170(name));
+			ownable |= (1 << HouseClass::FindIndexByName(name));
 			name = strtok(NULL, ",");
 		}
 	}

@@ -12,6 +12,9 @@
 
 HANDLE FindFileHandle = INVALID_HANDLE_VALUE;
 
+CDFileClass::SearchDriveType * CDFileClass::First;
+int CDFileClass::CurrentCDDrive;
+
 // FUNCTION: GAMEMD 0x0047A9D0
 CDFileClass::CDFileClass(char const * filename) :
 	IsDisabled(false)

@@ -5,9 +5,11 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "velocity.h"
 #include "geometry.h"
+#include "fastmath.h"
 #include "house.h"
 #include "_logic.h"
 #include "_map.h"
@@ -87,9 +89,7 @@
 
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
-extern DynamicVectorClass<FactoryClass *> DAT_00A83E30;
-namespace Unsorted { extern int CurrentFrame; extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; extern bool ArmageddonMode; }
-#define Factories DAT_00A83E30
+namespace Unsorted { extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; }
 extern HouseClass * DAT_00AC1198;
 extern int DAT_007ED3FC;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
@@ -823,11 +823,11 @@ HouseClass::~HouseClass(void)
 
 	PowerEvents = NULL;
 
-	PointerExpiredNotification::NotifyInvalidType.Delete(this);
-	PointerExpiredNotification::NotifyInvalidFactory.Delete(this);
-	PointerExpiredNotification::NotifyInvalidWaypoint.Delete(this);
-	PointerExpiredNotification::NotifyInvalidTag.Delete(this);
-	PointerExpiredNotification::NotifyInvalidObject.Delete(this);
+	AbstractTypePtrTracker.Delete(this);
+	FactoryPtrTracker.Delete(this);
+	WaypointPathPtrTracker.Delete(this);
+	TagPtrTracker.Delete(this);
+	ObjectPtrTracker.Delete(this);
 
 	if (DAT_0089C374 == this) {
 		DAT_0089C374 = NULL;
@@ -1574,14 +1574,6 @@ void HouseClass::Make_Ally(HousesType house, bool announce)
 	Make_Ally(Houses[house], announce);
 }
 
-inline bool HouseClass::Is_Human_Player(void) const
-{
-	if (Session.Type == GAME_NORMAL) {
-		return(Is_Player_Control());
-	}
-	return(IsHuman);
-}
-
 // FUNCTION: GAMEMD 0x004F9B70
 void HouseClass::Make_Ally(HouseClass * house, bool announce)
 {
@@ -2207,7 +2199,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 								tech->Revealed(this);
 							}
 							VocClass::PlayGlobal(Rule->BuildingSlam, 1.0f, 0x2000);
-							if (!Unsorted::ArmageddonMode) {
+							if (!Debug_Map) {
 								Map.FUN_004A8D50(0);
 								Map.CurrentBuildingCopy = 0;
 								Map.CurrentBuildingTypeCopy = 0;
@@ -2222,7 +2214,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 						if (this == PlayerPtr) {
 							VoxClass::Play("EVA_CannotDeployHere", -1, -1);
 						}
-						if (!Unsorted::ArmageddonMode && this == PlayerPtr) {
+						if (!Debug_Map && this == PlayerPtr) {
 							Map.PendingObjectPtr = Map.CurrentBuildingCopy;
 							Map.PendingObject = Map.CurrentBuildingTypeCopy;
 							Map.PendingHouse = Map.CurrentBuildingOwnerArrayIndexCopy;
@@ -2324,8 +2316,6 @@ void HouseClass::Just_Built(TechnoClass * product)
 extern struct PendingStruct { int Ptr; int Type; int House; } DAT_0088098C;
 #define DAT_00880990 DAT_0088098C.Type
 #define DAT_00880994 DAT_0088098C.House
-extern DynamicVectorClass<TriggerClass *> DAT_00A8EAE8;
-#define Triggers DAT_00A8EAE8
 extern bool DAT_0088099A;
 extern bool DAT_0088099B;
 extern bool DAT_0088099C;
@@ -4116,7 +4106,7 @@ void HouseClass::Write_All(CCINIClass & ini)
 	}
 }
 
-SideType FUN_006A46D0(char const * name);
+#include "side.h"
 
 
 // FUNCTION: GAMEMD 0x00501210
@@ -4206,7 +4196,7 @@ bool HouseClass::Is_Allowed_To_Ally(HouseClass * house) const
 		}
 	}
 
-	if (house->Class->Side == FUN_006A46D0("Civilian") && Session.Type != GAME_NORMAL) {
+	if (house->Class->Side == SideClass::From_Name("Civilian") && Session.Type != GAME_NORMAL) {
 		return(false);
 	}
 
@@ -6008,10 +5998,10 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 }
 
 // SYNTHETIC: GAMEMD 0x00506B70 SYMBOL
-// _$E206
+// _$E207
 
 // SYNTHETIC: GAMEMD 0x00506B80 SYMBOL
-// _$E205
+// _$E206
 
 // FUNCTION: GAMEMD 0x00506B90
 Cell HouseClass::Where_To_Place_Upgrade(BuildingTypeClass const * upgrade) const
@@ -7032,7 +7022,7 @@ void HouseClass::FUN_00509EC0(SuperClass * super)
 	Cell target = CELL_NONE;
 	if (PreferredDefensiveCell2 != CELL_NONE) {
 		target = PreferredDefensiveCell2;
-	} else if (PreferredDefensiveCell != CELL_NONE && PreferredDefensiveCellStartTime + Rule->AISuperDefenseFrames > Unsorted::CurrentFrame) {
+	} else if (PreferredDefensiveCell != CELL_NONE && PreferredDefensiveCellStartTime + Rule->AISuperDefenseFrames > ::Frame) {
 		target = PreferredDefensiveCell;
 	} else {
 		return;
@@ -7171,7 +7161,7 @@ void HouseClass::AI_Strike_Best_Building(SuperClass * super)
 // FUNCTION: GAMEMD 0x0050A490
 void HouseClass::Invalidate_Base_Node_Position(BuildingClass * building)
 {
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		Cell cell = building->PositionCoord.As_Cell();
 		for (int i = 0; i < Base.Nodes.Count(); i++) {
 			if (Base.Nodes[i].Type == building->Class->HeapID && Base.Nodes[i].CellID == cell) {
@@ -7600,15 +7590,12 @@ bool HouseClass::Is_Player_Control(void) const
 }
 
 // FUNCTION: GAMEMD 0x0050B730
-bool HouseClass::FUN_0050B730(void) const
+bool HouseClass::Is_Human_Player(void) const
 {
-	if (Session.Type != GAME_NORMAL) {
-		return(IsHuman);
+	if (Session.Type == GAME_NORMAL) {
+		return(Is_Player_Control());
 	}
-	if (IsHuman || IsPlayerControl) {
-		return(true);
-	}
-	return(false);
+	return(IsHuman);
 }
 
 // FUNCTION: GAMEMD 0x0050B760
@@ -7648,13 +7635,12 @@ void HouseClass::FUN_0050B840(void)
 	RemapColorRGB = DSurface::Deconstruct_Hicolor_Pixel(scheme->Converter->Convert_Pixel(scheme->Bright));
 }
 
-extern double __cdecl FUN_004CAC40(double);
 extern float DAT_007E2AC8;
 
 // FUNCTION: GAMEMD 0x0050B920
 void __fastcall Normalize_Color(double * r, double * g, double * b)
 {
-	double len = FUN_004CAC40(*r * *r + *b * *b + *g * *g);
+	double len = fastmath::sqrt(*r * *r + *b * *b + *g * *g);
 	if (len == 0.0) {
 		*b = 255.0;
 		*g = 255.0;
@@ -7992,7 +7978,7 @@ bool HouseClass::FUN_0050CAD0(BaseNodeClass * node)
 	if (btype->Power > 0) {
 		return true;
 	} else {
-		bool r = LATime + Rule->AIRestrictReplaceTime <= Unsorted::CurrentFrame;
+		bool r = LATime + Rule->AIRestrictReplaceTime <= ::Frame;
 		return r;
 	}
 }
@@ -8324,7 +8310,7 @@ void HouseClass::FUN_0050DA10(void)
 void HouseClass::FUN_0050DA20(Cell cell)
 {
 	PreferredDefensiveCell = cell;
-	PreferredDefensiveCellStartTime = Unsorted::CurrentFrame;
+	PreferredDefensiveCellStartTime = ::Frame;
 }
 
 // FUNCTION: GAMEMD 0x0050DA40

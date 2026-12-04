@@ -172,7 +172,7 @@ class SchemeLibrary
 		HashTableClass<HashString, SchemeNode *> * Table;
 };
 
-extern SchemeLibrary * DAT_00AC48F0;
+SchemeLibrary * DAT_00AC48F0;
 
 inline SchemeLibrary * Library(void)
 {

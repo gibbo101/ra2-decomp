@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "geometry.h"
 #include "_rules.h"
 #include "rules.h"
@@ -46,15 +47,14 @@
 // _$E55
 
 extern "C" const CLSID CLSID_SlaveManagerClass;
-namespace Unsorted { extern int CurrentFrame; }
-extern SideType FUN_006A46D0(char const * name);
+#include "side.h"
 
 DynamicVectorClass<SlaveManagerClass *> SlaveManagers;
 
 // SYNTHETIC: GAMEMD 0x006AF120 SYMBOL
-// _$E80
+// _$E81
 // SYNTHETIC: GAMEMD 0x006AF160 SYMBOL
-// _$E78
+// _$E79
 
 #include "house.h"
 #include "houstype.h"
@@ -508,7 +508,7 @@ void SlaveManagerClass::Killed(TechnoClass * killer, HouseClass * owner)
 	}
 	HouseClass * civilian = NULL;
 	int count = Houses.Count();
-	SideType side = FUN_006A46D0("Civilian");
+	SideType side = SideClass::From_Name("Civilian");
 	for (int i = 0; i < count; i++) {
 		if (Houses[i]->Class->Side == side) {
 			civilian = Houses[i];
@@ -556,7 +556,7 @@ void SlaveManagerClass::Killed(TechnoClass * killer, HouseClass * owner)
 void SlaveManagerClass::AllGuard(void)
 {
 	State = 0;
-	LastScanFrame = Unsorted::CurrentFrame;
+	LastScanFrame = ::Frame;
 	FUN_006B0490();
 }
 
@@ -631,7 +631,7 @@ bool SlaveManagerClass::ShouldWakeUpNow(void)
 		if (Owner->Get_Cell_Ptr()->Land_Type() == LAND_TIBERIUM) {
 			return true;
 		}
-		if (Rule->SlaveMinerKickFrameDelay + LastScanFrame < Unsorted::CurrentFrame) {
+		if (Rule->SlaveMinerKickFrameDelay + LastScanFrame < ::Frame) {
 			Cell cell = Owner->ScanForTiberium(Rule->SlaveMinerShortScan / 256, false);
 			if (cell != CELL_NONE) {
 				return true;
@@ -646,7 +646,7 @@ void SlaveManagerClass::FUN_006B10D0(int state)
 {
 	State = state;
 	if (state == 0) {
-		LastScanFrame = Unsorted::CurrentFrame;
+		LastScanFrame = ::Frame;
 	} else {
 		LastScanFrame = 0x7FFFFFFF;
 	}

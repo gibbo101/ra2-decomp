@@ -60,6 +60,8 @@
 #include <math.h>
 #include "geometry.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // SYNTHETIC: GAMEMD 0x0055C9E0 SYMBOL
 // _$E2
 
@@ -319,7 +321,11 @@ extern bool UserInputLocked;
 extern bool GameInFocus;
 extern unsigned DAT_00ABCE14;
 extern int DAT_00ABCD40;
-namespace FPSCounter { extern unsigned CurrentFrameRate; extern unsigned TotalFramesElapsed; extern unsigned TotalTimeElapsed; }
+namespace FPSCounter {
+unsigned CurrentFrameRate;
+unsigned TotalFramesElapsed;
+unsigned TotalTimeElapsed;
+}
 
 #include "saveload.h"
 #include "cell.h"
@@ -339,7 +345,6 @@ int FUN_00407000(void);
 void FUN_0053B560(void);
 void Planning_Free_Nodes(void);
 void Planning_Update(void);
-void FUN_00725C70(void);
 
 static inline void Do_Record_Playback()
 {
@@ -610,7 +615,7 @@ bool Main_Loop(void)
 			DAT_00B07784 = 0;
 		}
 		Sync_Delay();
-		FUN_00725C70();
+		Process_Deferred_Deletion();
 		Planning_Update();
 		DAT_00ABCD58 = false;
 		return !GameActive;
@@ -745,7 +750,6 @@ unsigned int Compute_Name_CRC_W(wchar_t * name);
 namespace OwnerDraw {
 extern wchar_t IMECompositionString[];
 extern int IMEComposing;
-char * __fastcall WideToCharString(char * dest, wchar_t const * source, int count);
 }
 
 // FUNCTION: GAMEMD 0x0055E420
@@ -848,7 +852,7 @@ void Message_Input(KeyNumType &input)
 			if (rc == 3 || rc == 4) {
 				packet->Command = SERIAL_MESSAGE;
 			}
-			OwnerDraw::WideToCharString(packet->Name, Session.Players[0]->Name, -1);
+			::WideToCharString(packet->Name, Session.Players[0]->Name, -1);
 			packet->ID = (char)Session.PrefColor;
 			if (rc == 3) {
 				wcscpy(packet->Message.Message, Session.Messages.Get_Edit_Buf());
@@ -1053,11 +1057,11 @@ void Multiplayer_Debug_Print(bool)
 
 	if (DAT_008373A0 != -1) {
 		double seconds = (double)DAT_008373A0 * 0.001;
-		Fancy_Text_Print_Wide(L"%.2f", DSurface::Composite, &Rect(0, 0, 500, 15), &Point2D(100, 0), ColorSchemes[GadgetClass::Get_Color_Scheme()], 0x1F, TextPrintType(6), seconds, Scen->ScenarioName);
+		Fancy_Text_Print_Wide(L"%.2f", CompositeSurface, &Rect(0, 0, 500, 15), &Point2D(100, 0), ColorSchemes[GadgetClass::Get_Color_Scheme()], 0x1F, TextPrintType(6), seconds, Scen->ScenarioName);
 	}
 
 	if (Session.DrawMPDebugStats && Session.Type != GAME_NORMAL && Session.Type != GAME_MODEM && Session.Type != GAME_NULL_MODEM) {
-		Surface * surface = DSurface::Composite;
+		Surface * surface = CompositeSurface;
 		MouseCursor->Hide_Mouse();
 		surface->Fill_Rect(Rect(0, 300, 639, 230), 0);
 

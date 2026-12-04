@@ -49,8 +49,8 @@
 // _$E41
 
 void __cdecl FUN_004068E0(char const * format, ...);
-DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
-int __fastcall FUN_00688ED0(ObjectClass * object, Cell const & cell, int flag);
+
+int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 
 // FUNCTION: GAMEMD 0x005CA630
 MultiplayerSiege::MultiplayerSiege(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
@@ -137,7 +137,7 @@ bool MultiplayerSiege::UnfixAlliances(void)
 // FUNCTION: GAMEMD 0x005CA800
 bool MultiplayerSiege::StartingPositionsToHouseBaseCells2(bool arg)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char used[16];
 	memset(used, 0, sizeof(used));
 	int defender = 0;
@@ -203,7 +203,7 @@ bool MultiplayerSiege::SpawnBaseUnits(HouseClass * house, unsigned unused)
 	if (type != NULL) {
 		BuildingClass * building = new BuildingClass(type, house);
 		if (building != NULL) {
-			if (building->Unlimbo(house->FUN_0050DF30()) || FUN_00688ED0(building, house->Get_Base_Center(), 1)) {
+			if (building->Unlimbo(house->FUN_0050DF30()) || Scan_Place_Object(building, house->Get_Base_Center(), 1)) {
 				return(true);
 			}
 			delete building;
