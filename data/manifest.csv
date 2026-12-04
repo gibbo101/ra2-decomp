@@ -11886,7 +11886,7 @@ address,size,symbol,source,sha256
 0x00642B30,35,?Side_Scheme@ProgressScreenClass@@QBEPAVColorScheme@@XZ,src/progress.cpp,ac110459f8f641dd861b74f30ce4cd1b004e1f4bfbb39cbbc3af0385a02178b8
 0x00642B60,78,?Loading_Scheme@ProgressScreenClass@@QBEPAVColorScheme@@XZ,src/progress.cpp,64a2e1ba1cc589837543cbfe85170f6b616b378f61cc6574b1635755b6361d4e
 0x00642BB0,108,?Player_Scheme@ProgressScreenClass@@QAEPAVColorScheme@@H@Z,src/progress.cpp,774c1e3d9ad0a67a40a3969b7c35ed5bb2cf3234bb02c78f7672bdc920ba2d6b
-0x00642C20,93,?Set_Graphic_Data@ProgressScreenClass@@QAEXPBD0H@Z,src/progress.cpp,06e4b56ee8ed292a25180824ec2b0aed93dab67feeab2b845240c4ab3372a58f
+0x00642C20,93,?Set_Graphic_Data@ProgressScreenClass@@QAEXPBD0PAVConvertClass@@@Z,src/progress.cpp,06e4b56ee8ed292a25180824ec2b0aed93dab67feeab2b845240c4ab3372a58f
 0x00642C80,358,?Set_Layout@ProgressScreenClass@@QAEXVPoint2D@@PBG_N2@Z,src/progress.cpp,2b182d01561a738d2be44a93d0d80a854d1b5234748277e147a1da17f78be9c6
 0x00642DF0,10,?Set_Field78@ProgressScreenClass@@QAEXH@Z,src/progress.cpp,c6567f68d714fb4c5945f6e94fd846cf1163ed7ec506509591b338434947c273
 0x00642E00,63,?Bar_Size@ProgressScreenClass@@QAEXPAH0@Z,src/progress.cpp,89d79dec05e2adbb86ad05f24a4001a86c65469948a835bce252f9f4e0ed36c8

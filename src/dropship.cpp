@@ -44,7 +44,6 @@
 
 void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoint, wchar_t const * title, bool center, ConvertClass & drawer, Blitter const * blitter);
 void Draw_Unit_Info(Surface * surface, ConvertClass * drawer, TechnoTypeClass * techtype, bool allowed);
-BitFont * __fastcall FUN_004A60D0(int flags);
 
 // SYNTHETIC: GAMEMD 0x004B67A0 SYMBOL
 // _$E2
@@ -979,7 +978,7 @@ void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoi
 	if (center) {
 		type = TextPrintType(type|TPF_CENTER);
 	}
-	BitFont * font = FUN_004A60D0(type);
+	BitFont * font = Font_From_TPF(type);
 
 	swprintf(cost_text, L"%s%d", title, cost);
 	swprintf(max_text, L"%s%d", title, maxcost);

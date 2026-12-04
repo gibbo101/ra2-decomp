@@ -1005,7 +1005,6 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 	}
 }
 
-BitFont * __fastcall FUN_004A60D0(int flags);
 #include "audtimer.h"
 
 // FUNCTION: GAMEMD 0x006D4B50
@@ -1014,7 +1013,7 @@ void Tactical::DrawTimer(int index, ColorScheme * scheme, int time, wchar_t cons
 	wchar_t buf1[256];
 	wchar_t buf2[256];
 	wchar_t buf3[256];
-	BitFont * font = FUN_004A60D0(0x4618);
+	BitFont * font = Font_From_TPF((TextPrintType)0x4618);
 
 	int total_minutes = time / 60;
 	int hours = total_minutes / 60;
