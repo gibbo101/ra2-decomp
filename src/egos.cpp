@@ -40,7 +40,7 @@ namespace OwnerDraw {
 int __fastcall PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int unknown);
 }
 
-extern Surface * DAT_008A0F58;
+Surface * DAT_008A0F58;
 
 // SYNTHETIC: GAMEMD 0x004C3C10 SYMBOL
 // _$E38

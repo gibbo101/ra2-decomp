@@ -3887,7 +3887,7 @@ int FootClass::IronCurtain(int duration, HouseClass * source, bool force_shield)
 }
 
 extern const double DAT_007E3570;
-extern const double DAT_007E9280;
+extern const double DAT_007E9280 = 0.15;
 extern const double DAT_007E3860;
 
 // FUNCTION: GAMEMD 0x004DEBB0

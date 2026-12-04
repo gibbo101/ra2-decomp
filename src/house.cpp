@@ -780,7 +780,7 @@ DiffType HouseClass::Assign_Handicap(DiffType handicap)
 	return(old);
 }
 
-extern HouseClass * DAT_0089C374;
+HouseClass * DAT_0089C374;
 
 // FUNCTION: GAMEMD 0x004F7140
 HouseClass::~HouseClass(void)
@@ -1106,7 +1106,7 @@ FactoryClass * HouseClass::Factory_Producing_This(ObjectTypeClass const * object
 }
 
 extern bool FUN_007529E0(void);
-extern int DAT_00A8F040;
+int DAT_00A8F040;
 
 // FUNCTION: GAMEMD 0x004F8440
 void HouseClass::AI()
@@ -2537,7 +2537,7 @@ bool HouseClass::Flag_Attach(UnitClass * object, bool set_home)
 
 extern BeaconManagerClass BeaconManager;
 extern bool DAT_00884D2C;
-extern bool DAT_00824410;
+bool DAT_00824410 = true;
 void __fastcall Planning_End(void);
 void __cdecl FUN_004068E0(char const * format, ...);
 

@@ -62,10 +62,10 @@
 extern char DAT_00889F64[];
 extern int DAT_00AC1474;
 
-extern bool DAT_00AC1488;
-extern bool DAT_00AC1489;
-extern bool DAT_00AC148A;
-extern bool DAT_00AC148B;
+bool DAT_00AC1488;
+bool DAT_00AC1489;
+bool DAT_00AC148A;
+bool DAT_00AC148B;
 
 struct FileSystem {
 	static void const * LoadFile(char const * name, bool flag);
