@@ -6312,3 +6312,4 @@ address,name,symbol,evidence
 0x0083FEE8,_ramp_corners18,src/smartdeform.cpp::__ramp_corners18,Entry 18 of the terrain ramp table points here. Its four heights match the archived corner table.
 0x0083FEF8,_ramp_corners19,src/smartdeform.cpp::__ramp_corners19,Entry 19 of the terrain ramp table points here. Its four heights match the archived corner table.
 0x0083FF08,_ramp_corners20,src/smartdeform.cpp::__ramp_corners20,Entry 20 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.

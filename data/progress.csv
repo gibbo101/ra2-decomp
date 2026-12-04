@@ -4843,7 +4843,7 @@ address,name,result,size,source,symbol
 0x004E4E20,FUN_004E4E20,MATCH,53,src/gdlgsupp.cpp,?FUN_004E4E20@@YIHPAUHWND__@@HH@Z
 0x004E4E60,FUN_004E4E60,MATCH,96,src/gdlgsupp.cpp,?FUN_004E4E60@@YIHH@Z
 0x004E4EC0,FUN_004E4EC0,MATCH,105,src/gdlgsupp.cpp,?FUN_004E4EC0@@YIHH@Z
-0x004E4F30,FUN_004E4F30,MATCH,23,src/gdlgsupp.cpp,?FUN_004E4F30@@YIPBGXZ
+0x004E4F30,FUN_004E4F30,MATCH,23,src/gdlgsupp.cpp,?FUN_004E4F30@@YIPBGH@Z
 0x004E4F50,FUN_004E4F50,MATCH,112,src/gdlgsupp.cpp,?FUN_004E4F50@@YIXXZ
 0x004E4FC0,FUN_004E4FC0,MATCH,55,src/gdlgsupp.cpp,?FUN_004E4FC0@@YIXH@Z
 0x004E5000,FUN_004E5000,MATCH,145,src/gdlgsupp.cpp,?FUN_004E5000@@YIHH@Z
@@ -10070,7 +10070,7 @@ address,name,result,size,source,symbol
 0x005E9950,Control_Slot,MATCH,105,src/netshare.cpp,?Control_Slot@@YIHH@Z
 0x005E99C0,Entry_Type_Name,MATCH,209,src/netshare.cpp,?Entry_Type_Name@@YIPBGPAUNodeNameType@@@Z
 0x005E9AA0,Select_Combo_By_Data,MATCH,125,src/netshare.cpp,?Select_Combo_By_Data@@YIXPAUHWND__@@HH@Z
-0x005E9B20,FUN_005E9B20,MATCH,62,src/netshare.cpp,?FUN_005E9B20@@YIHPAUHWND__@@HH@Z
+0x005E9B20,FUN_005E9B20,MATCH,62,src/netshare.cpp,?FUN_005E9B20@@YIPAUNodeNameType@@PAUHWND__@@HH@Z
 0x005E9B60,Set_Slot_Country,MATCH,147,src/netshare.cpp,?Set_Slot_Country@@YIXPAUHWND__@@H@Z
 0x005E9C00,FUN_005E9C00,MATCH,212,src/netshare.cpp,?FUN_005E9C00@@YIXPAUHWND__@@H@Z
 0x005E9CE0,Set_Slot_Color,MATCH,199,src/netshare.cpp,?Set_Slot_Color@@YIXPAUHWND__@@H@Z

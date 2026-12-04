@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
+int Channel_Version(void);
 #include "modemgst.h"
 #include "_rules.h"
 #include "_timer.h"
@@ -919,7 +921,7 @@ void ModemGuest::SendGameOptions(void)
 	packet.ScenarioInfo.CheatCheck = CheatCheck;
 	packet.ScenarioInfo.ArtCheatCheck = ArtCheatCheck;
 	packet.ScenarioInfo.AICheatCheck = AICheatCheck;
-	packet.ScenarioInfo.BuildNumber = Build_Number();
+	packet.ScenarioInfo.BuildNumber = Channel_Version();
 	packet.ScenarioInfo.MinVersion = VerNum.Min_Version();
 	packet.ScenarioInfo.MaxVersion = VerNum.Max_Version();
 	packet.ID = Session.ModemType;
