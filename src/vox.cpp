@@ -72,19 +72,19 @@ struct VoxNode : ListNode
 };
 
 extern volatile int DAT_00B1D3D8;
-extern volatile int DAT_00B1D428;
+volatile int DAT_00B1D428;
 ListHead DAT_00B1D3C8;
 ListHead DAT_00B1D3F0;
 ListHead DAT_00B1D450[4];
 VoxNode * DAT_00B1D4B8;
-extern int DAT_00B1D4BC;
-extern int DAT_00B1D4C0;
+int DAT_00B1D4BC;
+int DAT_00B1D4C0;
 VoxClass * DAT_00B1D4C4;
-extern int DAT_00B1D4C8;
+int DAT_00B1D4C8;
 AudioStreamer * DAT_00B1D4CC;
-extern unsigned __int64 DAT_00B1D4D0;
-extern int DAT_00B1D3B8;
-extern int DAT_00B1D3E0;
+unsigned __int64 DAT_00B1D4D0;
+int DAT_00B1D3B8;
+int DAT_00B1D3E0;
 extern char DAT_00A8ED64;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioGroupAttribs2;
@@ -413,7 +413,7 @@ void VoxClass::SilenceIndex(int index)
 }
 
 extern char DAT_00889F64[];
-extern AudioStreamer * DAT_00B1D4D8;
+AudioStreamer * DAT_00B1D4D8;
 extern int DAT_00B1D480;
 int DAT_00846614 = 255;
 

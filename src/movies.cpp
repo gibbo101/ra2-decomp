@@ -54,7 +54,7 @@ VQHandle * CurrentVQ;
 // _$E103
 
 int MovieInt1 = 0;
-extern MovieHandle * CurrentMovieHandle;
+MovieHandle * CurrentMovieHandle;
 namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie(void); }
 
 extern int FUN_00407000(void);
