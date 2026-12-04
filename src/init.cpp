@@ -221,7 +221,7 @@ void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
-extern int DAT_00840A70;
+int DAT_00840A70 = 1;
 extern void * DAT_00A8F790;
 extern void * DAT_00A8F794;
 extern ConvertClass * DAT_00A8F798;
@@ -249,7 +249,7 @@ void FUN_005312A0(void);
 void Init_Campaigns(void);
 bool Init_Bulk_Data(void);
 bool Init_Rules(void);
-extern unsigned __int64 DAT_00A8F788;
+unsigned __int64 DAT_00A8F788;
 void Init_Commands(void);
 
 // FUNCTION: GAMEMD 0x0052BA60
@@ -758,7 +758,7 @@ BOOL CALLBACK FUN_0052D790(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	return(0);
 }
 
-extern int DAT_00825C80;
+int DAT_00825C80 = -1;
 
 // FUNCTION: GAMEMD 0x0052D870
 BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -824,17 +824,17 @@ struct CampaignPick {
 };
 
 extern const char * DAT_00822774[];
-extern int DAT_00A8F7A8;
-extern HWND DAT_00A8F7B0;
-extern unsigned __int64 DAT_00A8F7A0;
-extern int DAT_00825C20;
-extern int DAT_00825C74;
-extern int DAT_00825C78;
-extern int DAT_00825C7C;
+int DAT_00A8F7A8;
+HWND DAT_00A8F7B0;
+unsigned __int64 DAT_00A8F7A0;
+int DAT_00825C20 = -1;
+int DAT_00825C74 = -1;
+int DAT_00825C78 = -1;
+int DAT_00825C7C = -1;
 extern const char * DAT_00825C68;
 extern const char * DAT_00825C6C;
 extern const char * DAT_00825C70;
-extern unsigned char DAT_00A8F7AD;
+unsigned char DAT_00A8F7AD;
 extern AudioController DAT_00A8F300;
 extern unsigned char DAT_00ABCE08;
 
@@ -874,7 +874,7 @@ void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 void Planning_Reset_State(void);
 void Show_Who_Was_Responsible(void);
 extern unsigned char DAT_008A00A0;
-extern int DAT_00825C84;
+int DAT_00825C84 = -1;
 
 static void Cheat_Disable(void)
 {
@@ -1775,7 +1775,7 @@ extern int DAT_00A8F784;
 extern unsigned char DAT_0089E3A0;
 extern unsigned char DAT_00B04880;
 extern unsigned char DAT_00A8EDDC;
-extern int DAT_00B77E18;
+int DAT_00B77E18;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
 extern unsigned char DAT_00A8ED64;
@@ -2076,12 +2076,12 @@ bool Init_Expansion_Files(void)
 	return(true);
 }
 
-extern MFCD * DAT_00884DF8;
-extern MFCD * DAT_00884DFC;
-extern MFCD * DAT_00884E48;
-extern MFCD * DAT_00884E4C;
-extern MFCD * DAT_00884E50;
-extern MFCD * DAT_00884E54;
+MFCD * DAT_00884DF8;
+MFCD * DAT_00884DFC;
+MFCD * DAT_00884E48;
+MFCD * DAT_00884E4C;
+MFCD * DAT_00884E50;
+MFCD * DAT_00884E54;
 
 // FUNCTION: GAMEMD 0x005301A0
 bool Init_Bootstrap_Mixfiles(void)
@@ -2141,19 +2141,19 @@ bool Init_Bootstrap_Mixfiles(void)
 	return(true);
 }
 
-extern MFCD * DAT_00884E38;
-extern MFCD * DAT_00884E3C;
-extern MFCD * DAT_00884E40;
-extern MFCD * DAT_00884E44;
-extern MFCD * DAT_00884E18;
-extern MFCD * DAT_00884E14;
-extern MFCD * DAT_00884E28;
-extern MFCD * DAT_00884E24;
-extern MFCD * DAT_00884E60;
-extern MFCD * DAT_00884E64;
-extern MFCD * DAT_00884DD8;
+MFCD * DAT_00884E38;
+MFCD * DAT_00884E3C;
+MFCD * DAT_00884E40;
+MFCD * DAT_00884E44;
+MFCD * DAT_00884E18;
+MFCD * DAT_00884E14;
+MFCD * DAT_00884E28;
+MFCD * DAT_00884E24;
+MFCD * DAT_00884E60;
+MFCD * DAT_00884E64;
+MFCD * DAT_00884DD8;
 extern MFCD * DAT_0087E738;
-extern MFCD * DAT_00884E2C;
+MFCD * DAT_00884E2C;
 extern DynamicVectorClass<MFCD *> ExpandSideMix;
 extern DynamicVectorClass<MFCD *> MoviesMixLocal;
 
@@ -2471,7 +2471,7 @@ bool Init_Bulk_Data(void)
 	return(Init_One_Time_Systems());
 }
 
-extern int DAT_00A8EC90;
+int DAT_00A8EC90;
 
 // FUNCTION: GAMEMD 0x005318C0
 bool Save_Recording_Values(CCFileClass & file)
@@ -2596,7 +2596,7 @@ void Version_Dialog(void)
 	}
 }
 
-extern char DAT_00A8F7B8[32];
+char DAT_00A8F7B8[32];
 void __fastcall FUN_0052B9B0(HWND dialog);
 
 static bool Cheat_Key_Process(char chr)
@@ -2763,7 +2763,7 @@ BuildingClass * FUN_007342A0(void);
 BuildingClass * FUN_007342B0(void);
 void __fastcall FUN_00752B70(unsigned char code);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
-extern int DAT_00825C88;
+int DAT_00825C88 = -1;
 namespace Unsorted { extern int MuteSWLaunches; }
 
 
@@ -4628,11 +4628,11 @@ void Delete_All_Objects(void)
 	ScenarioInit--;
 }
 
-extern MFCD * DAT_00884E0C;
-extern MFCD * DAT_00884E08;
-extern MFCD * DAT_00884E10;
-extern MFCD * DAT_00884E20;
-extern MFCD * DAT_00884E1C;
+MFCD * DAT_00884E0C;
+MFCD * DAT_00884E08;
+MFCD * DAT_00884E10;
+MFCD * DAT_00884E20;
+MFCD * DAT_00884E1C;
 void __fastcall Set_Scheme_Table_Theater(TheaterType theater);
 void __fastcall FUN_00717840(void);
 
@@ -4746,8 +4746,8 @@ void __fastcall Init_Theater(TheaterType theater)
 	}
 }
 
-extern MFCD * DAT_00884E5C;
-extern MFCD * DAT_00884E58;
+MFCD * DAT_00884E5C;
+MFCD * DAT_00884E58;
 
 // FUNCTION: GAMEMD 0x00534DE0
 bool FUN_00534DE0(void)
@@ -4780,10 +4780,10 @@ bool FUN_00534E50(void)
 	return true;
 }
 
-extern MFCD * DAT_00884E68;
-extern MFCD * DAT_00884E70;
-extern MFCD * DAT_00884E74;
-extern MFCD * DAT_00884E78;
+MFCD * DAT_00884E68;
+MFCD * DAT_00884E70;
+MFCD * DAT_00884E74;
+MFCD * DAT_00884E78;
 extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
 void FUN_0072F350(void);
