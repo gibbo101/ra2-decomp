@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "vectornorm.h"
 #include "dialog.h"
 #include "geometry.h"
@@ -132,7 +133,6 @@
 // SYNTHETIC: GAMEMD 0x006F2A90 SYMBOL
 // _$E41
 
-namespace Unsorted { extern int CurrentFrame; }
 extern Coord DAT_00B0EA90;
 
 template class TPoint3D<int>;
@@ -301,7 +301,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsUnusedGattlingSoundPlaying(false),
 	unknown_4D8(0),
 	unknown_bool_4F8(false),
-	unknown_4FC(Unsorted::CurrentFrame),
+	unknown_4FC(::Frame),
 	QueueUpToEnter(NULL),
 	EMPLockRemaining(0),
 	FiringRadBeam(NULL),
@@ -2601,25 +2601,25 @@ void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned 
 	char shadow = b;
 	if (shadow) {
 		int black = NormalDrawer->Convert_Pixel(0);
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_start)), black);
+		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_start)), black);
 		black = NormalDrawer->Convert_Pixel(0);
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_end)), black);
+		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_end)), black);
 	}
 	Rect clip = DSurface::ViewBounds;
 	if (shadow && Clip_Line_To_Rect(shadow_start, shadow_end, clip)) {
-		DSurface::Composite->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
+		CompositeSurface->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
 	}
 	int pixel = ((color.Get_Red() >> DSurface::RedLeft) << DSurface::RedRight) | ((color.Get_Blue() >> DSurface::BlueLeft) << DSurface::BlueRight) | ((color.Get_Green() >> DSurface::GreenLeft) << DSurface::GreenRight);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), start_point)), pixel);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), end_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), start_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), end_point)), pixel);
 	if (a) {
 		int offset = (0x7FFFFFFF - Frame) % 15;
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
-			DSurface::Composite->Draw_Masked_Dashed_Line(start_point, end_point, pixel, DAT_00843128, offset, false);
+			CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, pixel, DAT_00843128, offset, false);
 		}
 	} else {
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
-			DSurface::Composite->Draw_Line(start_point, end_point, pixel);
+			CompositeSurface->Draw_Line(start_point, end_point, pixel);
 		}
 	}
 }
@@ -3970,12 +3970,12 @@ void TechnoClass::Draw_Target_Laser(void) const
 		point.Y += DSurface::ViewBounds.Y;
 		point2.Y += DSurface::ViewBounds.Y;
 
-		DSurface::Temp->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(point, 3, 3) - Point2D(2, 2)), NormalDrawer->Convert_Pixel(RED));
-		DSurface::Temp->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(point2)), NormalDrawer->Convert_Pixel(RED));
+		LogicalSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(point, 3, 3) - Point2D(2, 2)), NormalDrawer->Convert_Pixel(RED));
+		LogicalSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(point2)), NormalDrawer->Convert_Pixel(RED));
 
 		Rect tacticalr = DSurface::ViewBounds;
 		if (Clip_Line_To_Rect(point, point2, tacticalr)) {
-			DSurface::Temp->Draw_Dashed_Line(point, point2, NormalDrawer->Convert_Pixel(RED), _pattern, 7 * Frame % 16);
+			LogicalSurface->Draw_Dashed_Line(point, point2, NormalDrawer->Convert_Pixel(RED), _pattern, 7 * Frame % 16);
 		}
 	}
 }
@@ -5731,8 +5731,8 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 	from.Y += DSurface::ViewBounds.Y;
 	to.Y += DSurface::ViewBounds.Y;
 	int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), from)), pixel);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), to)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), from)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), to)), pixel);
 	Rect clip = DSurface::ViewBounds;
 	unsigned time = timeGetTime() >> 4;
 	int i = 1;
@@ -5762,7 +5762,7 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 			if (phase <= 248 && phase != 0) {
 				segment_color.Adjust(phase, white);
 			}
-			DSurface::Composite->Draw_Line(from, to, DSurface::Build_Hicolor_Pixel(segment_color));
+			CompositeSurface->Draw_Line(from, to, DSurface::Build_Hicolor_Pixel(segment_color));
 		}
 		i++;
 		inverse--;
@@ -5787,15 +5787,15 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 	Point2D shadow_end = end_point;
 	shadow_end.Y += 1;
 	if (shadow) {
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_start), pixel);
-		DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_end), black);
+		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_start), pixel);
+		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_end), black);
 	}
 	Rect clip = DSurface::ViewBounds;
 	if (shadow && Clip_Line_To_Rect(shadow_start, shadow_end, clip)) {
-		DSurface::Composite->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
+		CompositeSurface->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
 	}
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(start_point)), black);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(end_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(start_point)), black);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(end_point)), pixel);
 	Coord current = src;
 	Coord next;
 	int step = 1;
@@ -5811,7 +5811,7 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
 			mixed = color;
 			mixed.Adjust(MIN(inverse * 4, 254), BlackColor);
-			DSurface::Composite->Draw_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(mixed));
+			CompositeSurface->Draw_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(mixed));
 		}
 		current = next;
 		step++;
@@ -5833,11 +5833,11 @@ void TechnoClass::FUN_00705860(Coord start, Coord end)
 	int dx = abs(end_point.X - start_point.X);
 	int dy = abs(end_point.Y - start_point.Y);
 
-	if (!DSurface::Temp->Is_Direct_Draw()) {
+	if (!LogicalSurface->Is_Direct_Draw()) {
 		return;
 	}
 
-	DSurface * surface = DSurface::Temp;
+	DSurface * surface = static_cast<DSurface *>(LogicalSurface);
 	int r = NonCriticalRandomNumber(190, 270);
 	RGBClass color;
 	if (r > 255) {
@@ -7282,7 +7282,7 @@ bool TechnoClass::FUN_00709480(void)
 	bool result = false;
 	if (CanOpportunityFire()) {
 		AbstractClass * old = TarCom;
-		unknown_4FC = Unsorted::CurrentFrame;
+		unknown_4FC = ::Frame;
 		if ((result = Target_Something_Nearby(Center_Coord(), THREAT_RANGE)) != false) {
 			if (TarCom != old) {
 				ShouldLoseTargetNow = true;
@@ -7319,7 +7319,7 @@ int TechnoClass::Is_Not_Guard_Or_Sticky(FireErrorType error) const
 // FUNCTION: GAMEMD 0x00709820
 bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat)
 {
-	unknown_4FC = Unsorted::CurrentFrame;
+	unknown_4FC = ::Frame;
 	if (CurrentMission == MISSION_GUARD_AREA) {
 		int r = Scen->RandomNumber(0, 2);
 		TargetingTimer = Rule->GuardAreaTargetingDelay + r;
@@ -7605,7 +7605,7 @@ void TechnoClass::DrawVeterancyPips(Point2D const & point, Rect const & rect) co
 		xy.X += 5;
 		xy.Y += 4;
 	}
-	Draw_Shape(*DSurface::Temp, *NormalDrawer, shapes, frame, xy, rect, ShapeFlags_Type(0xE00), NULL, -2, ZGRAD_GROUND, 1000);
+	Draw_Shape(*LogicalSurface, *NormalDrawer, shapes, frame, xy, rect, ShapeFlags_Type(0xE00), NULL, -2, ZGRAD_GROUND, 1000);
 }
 
 Point2D Simple_Text_Print_Wide(wchar_t const * text, Surface * surface, Rect const * bounds, Point2D const * pt, unsigned fore, unsigned back, TextPrintType flags, int unused);
@@ -7622,9 +7622,9 @@ void TechnoClass::Draw_Text_Overlay(Point2D const & point1, Point2D const & poin
 		Rect box = Drawing_GetTextDimensions(buffer, point2, 0x149, 4, 2);
 		box = Intersect(box, cliprect);
 		int color = DSurface::Build_Hicolor_Pixel(House->RemapColorRGB);
-		DSurface::Temp->Fill_Rect(box, 0);
-		DSurface::Temp->Draw_Rect(box, color);
-		Simple_Text_Print_Wide(buffer, DSurface::Temp, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
+		LogicalSurface->Fill_Rect(box, 0);
+		LogicalSurface->Draw_Rect(box, color);
+		Simple_Text_Print_Wide(buffer, LogicalSurface, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
 	}
 
 	if (IsLeader) {
@@ -7635,9 +7635,9 @@ void TechnoClass::Draw_Text_Overlay(Point2D const & point1, Point2D const & poin
 		Rect box = Drawing_GetTextDimensions(text, point2, 0x149, 4, 2);
 		box = Intersect(box, cliprect);
 		int color = DSurface::Build_Hicolor_Pixel(House->RemapColorRGB);
-		DSurface::Temp->Fill_Rect(box, 0);
-		DSurface::Temp->Draw_Rect(box, color);
-		Simple_Text_Print_Wide(text, DSurface::Temp, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
+		LogicalSurface->Fill_Rect(box, 0);
+		LogicalSurface->Draw_Rect(box, color);
+		Simple_Text_Print_Wide(text, LogicalSurface, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
 	}
 }
 
@@ -7973,7 +7973,7 @@ bool TechnoClass::Should_Self_Heal_Now(void) const
 			return(false);
 		}
 	}
-	if ((Unsorted::CurrentFrame % (int)(Rule->RepairRate * TICKS_PER_MINUTE)) != 0) {
+	if ((::Frame % (int)(Rule->RepairRate * TICKS_PER_MINUTE)) != 0) {
 		return(false);
 	}
 	int health = Strength;
@@ -8918,7 +8918,7 @@ unsigned TechnoClass::DisguiseAs(AbstractClass * target)
 {
 	if (target != NULL) {
 		Disguised = true;
-		DisguiseCreationFrame = Unsorted::CurrentFrame;
+		DisguiseCreationFrame = ::Frame;
 	}
 	Plot_On_Radar();
 }

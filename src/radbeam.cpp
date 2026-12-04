@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_surface.h"
 #include "geometry.h"
 #include "rect.h"
 #include <stdlib.h>
@@ -179,7 +180,7 @@ void RadBeam::Draw_Line(Coord const & from, Coord const & to, short color)
 	if (Line_In_Bounds(p1, p2, bounds)) {
 		int d1 = ZAdjust - Tactical::Z_Lepton_To_Pixel(from.Z) - 2;
 		int d2 = -2 - Tactical::Z_Lepton_To_Pixel(to.Z);
-		DSurface::Temp->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, color, d1, d2, false);
+		LogicalSurface->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, color, d1, d2, false);
 	}
 }
 
@@ -267,7 +268,7 @@ bool RadBeam::Draw_Swing(void)
 				if (Line_In_Bounds(p1, p2, bounds)) {
 					int d1 = ZAdjust - Tactical::Z_Lepton_To_Pixel(a->Z) - 2;
 					int d2 = -2 - Tactical::Z_Lepton_To_Pixel(b->Z);
-					DSurface::Temp->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, color, d1, d2, false);
+					LogicalSurface->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, color, d1, d2, false);
 				}
 				Segment++;
 			} while (Segment < SegmentCount);

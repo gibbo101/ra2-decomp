@@ -5,6 +5,7 @@
 
 #define DIRECTDRAW_VERSION 0x0300
 #include "always.h"
+#include "_surface.h"
 #include <d3d.h>
 #include "geometry.h"
 #include "dsurface.h"
@@ -2986,7 +2987,7 @@ struct SurfaceDesc : DDSURFACEDESC {
 // FUNCTION: GAMEMD 0x004C16A0
 int FUN_004C16A0(void)
 {
-	LPDIRECTDRAWSURFACE surface = DSurface::Composite->Get_DD_Surface();
+	LPDIRECTDRAWSURFACE surface = CompositeSurface->Get_DD_Surface();
 	HRESULT result;
 	D3DVIEWPORT2 viewport;
 	unsigned short * pixels;

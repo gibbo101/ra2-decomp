@@ -91,7 +91,7 @@ void __stdcall FUN_004C1E70(Coord start, Coord end, int color, int start_depth, 
 	TacticalMap->Coord_To_Pixel(end, p2);
 	int d1 = start_depth - Tactical::Z_Lepton_To_Pixel(start.Z) - 2;
 	int d2 = end_depth - Tactical::Z_Lepton_To_Pixel(end.Z) - 2;
-	DSurface::Composite->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, NormalDrawer->Convert_Pixel(color), d1, d2);
+	CompositeSurface->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, NormalDrawer->Convert_Pixel(color), d1, d2);
 }
 
 struct BoltSegment

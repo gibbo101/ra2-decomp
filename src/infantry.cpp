@@ -500,7 +500,7 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 			ShapeSet const * shapefile = (ShapeSet const *)FileSystem::LoadFile("POD.SHP", false);
 			Point2D spoint = xpoint + Point2D(Locomotion->Shadow_Point());
 			Draw_Shape(
-				*DSurface::Temp,
+				*LogicalSurface,
 				*NormalDrawer,
 				shapefile,
 				Locomotion->Drawing_Code(),
@@ -563,7 +563,7 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 				}
 				if (DAT_00A8F244 != NULL) {
 					Draw_Shape(
-						*DSurface::Temp,
+						*LogicalSurface,
 						*NormalDrawer,
 						DAT_00A8F244,
 						1,

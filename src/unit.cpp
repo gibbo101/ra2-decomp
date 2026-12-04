@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "geometry.h"
 #include "rect.h"
 #include "unit.h"
@@ -78,7 +79,7 @@
 #include "capmgr.h"
 #include "loco.h"
 #include "cast.h"
-namespace Unsorted { extern int CurrentFrame; extern bool MoveFeedback; }
+namespace Unsorted { extern bool MoveFeedback; }
 #include "bench.hh"
 #include "color.hh"
 #include "tube.hh"
@@ -328,14 +329,14 @@ void UnitClass::AI(void)
 	if (IsDeactivated()) {
 		Coord coord = PositionCoord;
 		int id = Fetch_ID();
-		if ((coord.As_Int() + Unsorted::CurrentFrame + id) % 30 == 0) {
+		if ((coord.As_Int() + ::Frame + id) % 30 == 0) {
 			Coord spark(coord.X + Random_Pick(-100, 100), coord.Y + Random_Pick(-100, 100), coord.Z);
 			new ParticleSystemClass(Rule->DefaultSparkSystem, spark, NULL, NULL, COORD_NONE, NULL);
 		}
 	}
 
 	if (DrainTarget != NULL) {
-		if (Unsorted::CurrentFrame % 16 == 2) {
+		if (::Frame % 16 == 2) {
 			if (Get_Cell_Ptr()->Cell_Building() != DrainTarget) {
 				FUN_0070FE50();
 			}
@@ -350,7 +351,7 @@ void UnitClass::AI(void)
 	}
 
 	if (IsBeingWarpedOut() || IsWarpingIn()) {
-		if (Unsorted::CurrentFrame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
+		if (::Frame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
 			new AnimClass(Rule->ChronoSparkle1, PositionCoord + Coord(0x78, 0x78, 0), 0, 1, ShapeFlags_Type(0x600), 0, false);
 		}
 	}
@@ -414,7 +415,7 @@ void UnitClass::AI(void)
 			Delete_Me();
 			return;
 		}
-		if ((Unsorted::CurrentFrame & 3) == 0) {
+		if ((::Frame & 3) == 0) {
 			int rx = Random_Pick(-170, 170);
 			int ry = Random_Pick(-170, 170);
 			coord = PositionCoord + Coord(ry, rx, -Get_Height_AGL());
@@ -457,7 +458,7 @@ void UnitClass::AI(void)
 		Do_Shimmer();
 	}
 
-	if ((Unsorted::CurrentFrame & 0xf) == 0) {
+	if ((::Frame & 0xf) == 0) {
 		if ((CurrentMission == MISSION_GUARD_AREA || CurrentMission == MISSION_GUARD) && !House->Is_Human_Player() && MissionQueue == MISSION_NONE) {
 			if (Strength < Class->MaxStrength && (ArchiveTarget == NULL || CurrentMission == MISSION_GUARD_AREA) && !Class->Harvester && !Class->Weeder) {
 				BuildingClass * repair = Find_Unit_Repair_Facility(House, this);
@@ -473,7 +474,7 @@ void UnitClass::AI(void)
 		}
 	}
 
-	if (Class->Harvester && !House->Is_Human_Player() && Unsorted::CurrentFrame - CurrentMissionStartTime > 300 && !Locomotion->Is_Moving()) {
+	if (Class->Harvester && !House->Is_Human_Player() && ::Frame - CurrentMissionStartTime > 300 && !Locomotion->Is_Moving()) {
 		BuildingClass * building = Map[Get_Coord()].Cell_Building();
 		if (building != NULL && building->Class->IsRefinery) {
 			if (Get_Cell() == building->Get_Cell() + Cell(3, 1)) {
@@ -2022,10 +2023,10 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	Rect cliprect = xcliprect;
 	int key = 0;
 
-	Surface * old_surface = DSurface::Temp;
-	DSurface::Temp = (DSurface *)EightBitSurface;
+	Surface * old_surface = LogicalSurface;
+	LogicalSurface = EightBitSurface;
 	drawpoint = Point2D(128, 128);
-	cliprect = DSurface::Temp->Get_Rect();
+	cliprect = LogicalSurface->Get_Rect();
 	TerrainPalette = true;
 
 	if (UseVoxelCache) {
@@ -2181,8 +2182,8 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	Unit_Blit_Voxel(old_surface, xdrawpoint, rect, brightness, tint);
 
 	Rect dirty = UnitCompositeDirtyRect;
-	Surface * composite = DSurface::Temp;
-	DSurface::Temp = (DSurface *)old_surface;
+	Surface * composite = LogicalSurface;
+	LogicalSurface = old_surface;
 	TerrainPalette = false;
 
 	if (!IsSinking) {
@@ -2423,7 +2424,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			if (TemporalTargetingMe == NULL) {
 				if (!IsBeingWarpedOut()) {
 					if (!IsWarpingIn()) {
-						Draw_Shape(*DSurface::Temp, *AnimDrawer, harvesting_shape, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(0x2a00), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
+						Draw_Shape(*LogicalSurface, *AnimDrawer, harvesting_shape, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(0x2a00), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
 					}
 				}
 			}
@@ -2457,7 +2458,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		((UnitClass *)this)->Class = oldclass;
 
 		if (Flagged != HOUSE_NONE) {
-			Draw_Shape(*DSurface::Temp, *ColorSchemes[Houses[Flagged]->Scheme]->Converter, (ShapeSet const *)FileSystem::LoadFile("FLAGFLY.SHP", false), Frame % 14, raw_point, cliprect, ShapeFlags_Type(0xa00), NULL, 0, ZGRAD_GROUND, brightness);
+			Draw_Shape(*LogicalSurface, *ColorSchemes[Houses[Flagged]->Scheme]->Converter, (ShapeSet const *)FileSystem::LoadFile("FLAGFLY.SHP", false), Frame % 14, raw_point, cliprect, ShapeFlags_Type(0xa00), NULL, 0, ZGRAD_GROUND, brightness);
 		}
 
 		BASECLASS::Draw_It(raw_point, cliprect);
@@ -5237,7 +5238,7 @@ void UnitClass::Disguise_As_Type(ObjectTypeClass * type)
 		Disguise = type;
 		DisguisedAsHouse = NULL;
 		Disguised = true;
-		DisguiseCreationFrame = Unsorted::CurrentFrame;
+		DisguiseCreationFrame = ::Frame;
 		Plot_On_Radar();
 	}
 }

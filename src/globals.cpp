@@ -8,6 +8,11 @@
 #include "rect.h"
 #include "vector.h"
 #include "globals.h"
+#include "_surface.h"
+
+int Frame = 0;
+Surface * LogicalSurface;
+DSurface * CompositeSurface;
 
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2

@@ -3097,8 +3097,8 @@ void FootClass::FUN_004DC340(void)
 	color = House->RemapColorRGB;
 	int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
 
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + start_point), pixel);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + end_point), pixel);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + start_point), pixel);
+	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + end_point), pixel);
 
 	Rect bounds = DSurface::ViewBounds;
 	if (Clip_Line_To_Rect(start_point, end_point, bounds)) {
@@ -3111,7 +3111,7 @@ void FootClass::FUN_004DC340(void)
 			color.Adjust(phase & 0xff, white);
 		}
 		int offset = (-(int)now >> 5) & 0xf;
-		DSurface::Composite->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue()), DAT_00822540, offset, false);
+		CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue()), DAT_00822540, offset, false);
 	}
 }
 

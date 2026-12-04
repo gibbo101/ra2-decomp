@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "fastmath.h"
 #include "wwmath.h"
 #include "geometry.h"
@@ -98,7 +99,7 @@ extern int DAT_00A9FA84;
 extern int DAT_00A9FA90;
 extern Coord DAT_00A9FA30;
 extern int DAT_007ED3D0[];
-namespace Unsorted { extern Cell CellSpreadTable[]; extern int CurrentFrame; extern int MuteSWLaunches; }
+namespace Unsorted { extern Cell CellSpreadTable[]; extern int MuteSWLaunches; }
 
 #include "ionblast.h"
 
@@ -354,7 +355,7 @@ void IonStormClass::Ion_Storm_Begin(int duration, int deferment, Cell cell, Hous
 	}
 	FUN_0065FA70(13, cell);
 	LightningStorm::Duration = duration;
-	LightningStorm::StartTime = Unsorted::CurrentFrame;
+	LightningStorm::StartTime = ::Frame;
 	LightningStorm::Active = true;
 	for (int i = 0; i < Houses.Count(); i++) {
 		if (LightningStorm::Owner == NULL || !LightningStorm::Owner->Is_Ally(Houses[i])) {
@@ -502,11 +503,11 @@ void IonStormClass::AI(void)
 {
 	int i;
 	if (NukeFlash::Status == 1) {
-		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < Unsorted::CurrentFrame) {
+		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < ::Frame) {
 			FUN_0053AC50();
 		}
 	} else if (NukeFlash::Status == 2) {
-		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < Unsorted::CurrentFrame) {
+		if (NukeFlash::Duration != -1 && NukeFlash::StartTime + NukeFlash::Duration < ::Frame) {
 			NukeFlash::Status = 0;
 		}
 	}
@@ -544,14 +545,14 @@ void IonStormClass::AI(void)
 	}
 
 	if (LightningStorm::Active && !LightningStorm::TimeToEnd) {
-		if (LightningStorm::Duration != -1 && LightningStorm::StartTime + LightningStorm::Duration < Unsorted::CurrentFrame) {
+		if (LightningStorm::Duration != -1 && LightningStorm::StartTime + LightningStorm::Duration < ::Frame) {
 			LightningStorm::TimeToEnd = true;
 			return;
 		}
-		if (Unsorted::CurrentFrame % Rule->LightningHitDelay == 0) {
+		if (::Frame % Rule->LightningHitDelay == 0) {
 			IonStormClass::Lightning_Bolt(LightningStorm::Coords);
 		}
-		if (Unsorted::CurrentFrame % Rule->LightningScatterDelay == 0) {
+		if (::Frame % Rule->LightningScatterDelay == 0) {
 			int spread = Rule->LightningCellSpread >> 1;
 			int lo = -spread;
 			int tries;
@@ -620,7 +621,7 @@ void FUN_0053AC50(void)
 {
 	NukeFlash::Status = 2;
 	NukeFlash::Duration = 15;
-	NukeFlash::StartTime = Unsorted::CurrentFrame;
+	NukeFlash::StartTime = ::Frame;
 	FUN_0053C280();
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 }
@@ -862,7 +863,7 @@ void FUN_0053B560(void)
 		}
 		break;
 	case 2:
-		DSurface::Composite->Fill_Rect(DSurface::ViewBounds, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(255, 255, 255));
+		CompositeSurface->Fill_Rect(DSurface::ViewBounds, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(255, 255, 255));
 		DAT_00A9FA98--;
 		if (DAT_00A9FA98 == 1) {
 			Hold_Scenario(0);
@@ -870,13 +871,13 @@ void FUN_0053B560(void)
 		if (DAT_00A9FA98 == 0) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 			DAT_00A9FA9C_Surface->Fill(0);
-			DAT_00A9FAAC = DSurface::Composite;
-			DSurface::Composite = DAT_00A9FA9C_Surface;
+			DAT_00A9FAAC = CompositeSurface;
+			CompositeSurface = DAT_00A9FA9C_Surface;
 			DAT_00A9FAB0 = 0;
 			DAT_00A9FA94 = true;
 			Map.Render();
 			DAT_00A9FA94 = false;
-			DSurface::Composite = DAT_00A9FAAC;
+			CompositeSurface = DAT_00A9FAAC;
 			DAT_00A9FA98 = DAT_00A9FAA8;
 			DAT_00A9FAB0 = 3;
 			FUN_007518C0(true);
@@ -898,7 +899,7 @@ void FUN_0053B560(void)
 				Unlock_Scenario_Input();
 			}
 			DAT_00A9FAB0 = 0;
-			DSurface::Composite->Blit_From(*DAT_00A9FA9C_Surface, false, true);
+			CompositeSurface->Blit_From(*DAT_00A9FA9C_Surface, false, true);
 			FUN_0053BB80();
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
@@ -1013,8 +1014,8 @@ void FUN_0053BAF0(void)
 		delete DAT_00A9FA9C_Surface;
 		DAT_00A9FA9C_Surface = NULL;
 	}
-	DAT_00A9FA9C_Surface = new DSurface(DSurface::Composite->Get_Width(), DSurface::Composite->Get_Height(), true, false);
-	DAT_00A9FA9C_Surface->Blit_From(*DSurface::Composite, false, true);
+	DAT_00A9FA9C_Surface = new DSurface(CompositeSurface->Get_Width(), CompositeSurface->Get_Height(), true, false);
+	DAT_00A9FA9C_Surface->Blit_From(*CompositeSurface, false, true);
 	DAT_00A9FAA0 = 0;
 	DAT_00A9FAA4 = 0;
 }
@@ -1038,8 +1039,8 @@ void __fastcall FUN_0053BBA0(bool forward)
 	int height = DAT_00A9FA9C_Surface->Get_Height() - DAT_007F5BFC;
 	int bytes_per_pixel = DAT_00A9FA9C_Surface->Bytes_Per_Pixel();
 	int source_stride = DAT_00A9FA9C_Surface->Stride() / bytes_per_pixel;
-	int dest_pad = (DSurface::Composite->Stride() - width * bytes_per_pixel) / bytes_per_pixel;
-	unsigned short * dest = (unsigned short *)DSurface::Composite->Lock(Point2D(0, 0));
+	int dest_pad = (CompositeSurface->Stride() - width * bytes_per_pixel) / bytes_per_pixel;
+	unsigned short * dest = (unsigned short *)CompositeSurface->Lock(Point2D(0, 0));
 	unsigned short const * source = (unsigned short const *)DAT_00A9FA9C_Surface->Lock(Point2D(0, 0));
 
 	if (dest != NULL && source != NULL) {
@@ -1155,7 +1156,7 @@ void __fastcall FUN_0053BBA0(bool forward)
 	}
 
 	DAT_00A9FA9C_Surface->Unlock();
-	DSurface::Composite->Unlock();
+	CompositeSurface->Unlock();
 }
 
 // FUNCTION: GAMEMD 0x0053C0A0

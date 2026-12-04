@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "winstub.h"
 #include "_keyboar.h"
 #include "_map.h"
@@ -68,7 +69,7 @@
 // _$E100
 
 namespace Game { extern void * hIMC; }
-namespace Unsorted { extern bool ScenarioStarted; extern int CurrentFrame; extern bool ArmageddonMode; }
+namespace Unsorted { extern bool ScenarioStarted; extern bool ArmageddonMode; }
 
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall FUN_005BF500(bool state);
@@ -113,23 +114,23 @@ void Focus_Restore(void)
 			((DSurface *)HiddenSurface)->Restore_Check();
 		}
 		if (CompositeSurface != NULL && ((DSurface *)CompositeSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				CompositeSurface->Fill(0);
 			}
 		}
 		if (TileSurface != NULL && ((DSurface *)TileSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				TileSurface->Fill(0);
 			}
 		}
 		if (SidebarSurface != NULL && ((DSurface *)SidebarSurface)->Restore_Check()) {
 			Map.IsForceCompleteRedraw = true;
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				SidebarSurface->Fill(0);
 			}
 		}
 		if (VisibleSurface != NULL && ((DSurface *)VisibleSurface)->Restore_Check()) {
-			if (!Unsorted::ScenarioStarted || Unsorted::CurrentFrame > 16) {
+			if (!Unsorted::ScenarioStarted || ::Frame > 16) {
 				VisibleSurface->Fill_Rect(VisibleRect, 0);
 			}
 		}

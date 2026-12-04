@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "velocity.h"
 #include "geometry.h"
@@ -88,7 +89,7 @@
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
 extern DynamicVectorClass<FactoryClass *> DAT_00A83E30;
-namespace Unsorted { extern int CurrentFrame; extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; extern bool ArmageddonMode; }
+namespace Unsorted { extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; extern bool ArmageddonMode; }
 #define Factories DAT_00A83E30
 extern HouseClass * DAT_00AC1198;
 extern int DAT_007ED3FC;
@@ -7032,7 +7033,7 @@ void HouseClass::FUN_00509EC0(SuperClass * super)
 	Cell target = CELL_NONE;
 	if (PreferredDefensiveCell2 != CELL_NONE) {
 		target = PreferredDefensiveCell2;
-	} else if (PreferredDefensiveCell != CELL_NONE && PreferredDefensiveCellStartTime + Rule->AISuperDefenseFrames > Unsorted::CurrentFrame) {
+	} else if (PreferredDefensiveCell != CELL_NONE && PreferredDefensiveCellStartTime + Rule->AISuperDefenseFrames > ::Frame) {
 		target = PreferredDefensiveCell;
 	} else {
 		return;
@@ -7992,7 +7993,7 @@ bool HouseClass::FUN_0050CAD0(BaseNodeClass * node)
 	if (btype->Power > 0) {
 		return true;
 	} else {
-		bool r = LATime + Rule->AIRestrictReplaceTime <= Unsorted::CurrentFrame;
+		bool r = LATime + Rule->AIRestrictReplaceTime <= ::Frame;
 		return r;
 	}
 }
@@ -8324,7 +8325,7 @@ void HouseClass::FUN_0050DA10(void)
 void HouseClass::FUN_0050DA20(Cell cell)
 {
 	PreferredDefensiveCell = cell;
-	PreferredDefensiveCellStartTime = Unsorted::CurrentFrame;
+	PreferredDefensiveCellStartTime = ::Frame;
 }
 
 // FUNCTION: GAMEMD 0x0050DA40

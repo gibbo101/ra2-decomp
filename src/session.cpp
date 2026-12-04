@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "geometry.h"
 #include "session.h"
@@ -58,7 +59,6 @@ void Sound_Clear_Static(void);
 void Speech_Reset(void);
 void FUN_00752CA0(void);
 extern int DAT_00B07784;
-namespace Unsorted { extern int CurrentFrame; }
 
 // SYNTHETIC: GAMEMD 0x00696D00 SYMBOL
 // _$E2
@@ -1585,7 +1585,7 @@ void SessionClass::Resume(void)
 		}
 		if (!Scen->IsInputLocked) {
 			FUN_00684240();
-			DAT_00B07784 = Unsorted::CurrentFrame + 3;
+			DAT_00B07784 = ::Frame + 3;
 		}
 		if (!MouseCursor->Is_Captured()) {
 			MouseCursor->Capture_Mouse();

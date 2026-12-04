@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "geometry.h"
 #include "building.h"
 #include "_convert.h"
@@ -1133,7 +1134,7 @@ void BuildingClass::DrawInfoTipAndSpiedSelection(Point2D * location, Rect * rect
 		if (factory) {
 			TechnoClass * object = factory->Get_Object();
 			if (object) {
-				Draw_Shape(*DSurface::Temp, *NormalDrawer, (ShapeSet const *)object->Techno_Type_Class()->Get_Cameo_Data(), 0, *location, *rect, ShapeFlags_Type(0xe00));
+				Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)object->Techno_Type_Class()->Get_Cameo_Data(), 0, *location, *rect, ShapeFlags_Type(0xe00));
 			}
 		}
 	}
@@ -8396,7 +8397,6 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 // SYNTHETIC: GAMEMD 0x00456970 SYMBOL
 // _$E302
 
-namespace Unsorted { extern int CurrentFrame; }
 
 // FUNCTION: GAMEMD 0x00456980
 void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_in, bool draw_line, bool adjust_color, bool in_pixels, bool whole)
@@ -8423,8 +8423,8 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 		if (adjust_color) {
 			ring.Adjust(50, black);
 		}
-		DSurface::Temp->Draw_Ellipse(point, radius, radius / 2, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
-		DSurface::Temp->Draw_Ellipse(point, radius - 1, radius / 2 - 1, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
+		LogicalSurface->Draw_Ellipse(point, radius, radius / 2, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
+		LogicalSurface->Draw_Ellipse(point, radius - 1, radius / 2 - 1, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
 
 		if (draw_line) {
 			static double intensities[4] = {0.05, 0.2, 0.4, 1.0};
@@ -8433,7 +8433,7 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 			double radius_y = radius / 2;
 
 			for (int i = 0; i < 4; i++) {
-				double angle = (double)(Unsorted::CurrentFrame + i) * 0.005;
+				double angle = (double)(::Frame + i) * 0.005;
 				angle = angle - (double)(int)(angle * 0.15915494309189535) * 6.283185307179586;
 				Point2D end;
 
@@ -8454,7 +8454,7 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 					end = point + Point2D(xoffset, ydist);
 				}
 
-				DSurface::Temp->Draw_Depth_Antialiased_Line(DSurface::ViewBounds, point - DSurface::ViewBounds.TopLeft, end - DSurface::ViewBounds.TopLeft, color, -500, -500, 0, 1, 1, 1, (float)intensities[i]);
+				LogicalSurface->Draw_Depth_Antialiased_Line(DSurface::ViewBounds, point - DSurface::ViewBounds.TopLeft, end - DSurface::ViewBounds.TopLeft, color, -500, -500, 0, 1, 1, 1, (float)intensities[i]);
 			}
 		}
 	}

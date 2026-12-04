@@ -4402,7 +4402,7 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 		CompositeSurface->Fill(0);
 
 		DebugString("CompositeSurface (%dx%d) %s ENABLE_3D\n", composite_rect.Width, composite_rect.Height,
-					((DSurface *)CompositeSurface)->In_Video_Ram() ? "VRAM" : "SYSTEM MEMORY");
+					CompositeSurface->In_Video_Ram() ? "VRAM" : "SYSTEM MEMORY");
 	}
 
 	if (tile_rect.Is_Valid()) {
@@ -4414,7 +4414,7 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 	}
 
 	if ((CompositeSurface != NULL) && (TileSurface != NULL)) {
-		bool is_composite_surf_in_vram = ((DSurface *)CompositeSurface)->In_Video_Ram();
+		bool is_composite_surf_in_vram = CompositeSurface->In_Video_Ram();
 		bool is_tile_surf_in_vram = ((DSurface *)TileSurface)->In_Video_Ram();
 
 		if (is_composite_surf_in_vram ^ is_tile_surf_in_vram) {
