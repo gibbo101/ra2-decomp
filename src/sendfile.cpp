@@ -23,6 +23,8 @@
 #include "stringtable.h"
 
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // SYNTHETIC: GAMEMD 0x00693940 SYMBOL
 // _$E22
 // SYNTHETIC: GAMEMD 0x00693960 SYMBOL
@@ -77,9 +79,6 @@ char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametype, bool show_progress);
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 // FUNCTION: GAMEMD 0x00693B70
 bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
@@ -113,7 +112,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 	} else {
 		memset((void *)&net_send_packet, 0, sizeof(net_send_packet));
 		net_send_packet.Command = NET_REQ_SCENARIO;
-		OwnerDraw::WideToCharString(net_send_packet.Name, Session.Players[0]->Name, -1);
+		::WideToCharString(net_send_packet.Name, Session.Players[0]->Name, -1);
 		if (Session.Type == GAME_IPX) {
 			Ipx.Send_Global_Message(&net_send_packet, sizeof(net_send_packet), 1, &Session.HostAddress);
 		} else {

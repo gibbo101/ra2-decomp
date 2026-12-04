@@ -23,6 +23,8 @@
 #include "stringtable.h"
 #include "geometry.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // SYNTHETIC: GAMEMD 0x006AC950 SYMBOL
 // _$E5
 
@@ -188,9 +190,6 @@ void __fastcall FUN_006ACE80(HWND dialog, int first)
 
 #include <stdio.h>
 
-namespace OwnerDraw {
-	char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 MultiplayerGameMode * First_Game_Mode(void);
 void __fastcall FUN_006ADC20(HWND dialog, int id);
@@ -305,7 +304,7 @@ allied:
 
 			handle = GetDlgItem(window, 0x6a0);
 			SendMessage(handle, 0x4b3, 20, (LPARAM)name);
-			OwnerDraw::WideToCharString(Session.Handle, name, -1);
+			::WideToCharString(Session.Handle, name, -1);
 			int side = FUN_004E4170(window, 0x6a1, -1);
 			Session.FUN_0069B760(side, true);
 

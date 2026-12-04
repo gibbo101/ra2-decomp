@@ -4891,7 +4891,7 @@ first_nick_retry:
 	SendDlgItemMessage(dlg, 0x631, 0xF1, newsletter, 0);
 	ShowWindow(win, SW_HIDE);
 	ShowWindow(dlg, SW_SHOWNORMAL);
-	if (FUN_007759E0(dlg, (bool (*)(void))FUN_0077D710, 0, 1, 1) == 1) {
+	if (WS_Wait_Dialog(dlg, (bool (*)(void))FUN_0077D710, 0, 1, 1) == 1) {
 	email[0] = 0;
 	strcpy(email, DAT_00B76E34.get());
 	month = DAT_00B73A1C + 1;
@@ -4958,7 +4958,7 @@ pick_dialog:
 	}
 	ShowWindow(dlg, SW_SHOWNORMAL);
 	SendMessage(dlg, 0x4A9, 0, 1);
-	if (FUN_007759E0(dlg, (bool (*)(void))FUN_0077D710, 0, 1, 1) != 1) {
+	if (WS_Wait_Dialog(dlg, (bool (*)(void))FUN_0077D710, 0, 1, 1) != 1) {
 		goto first_nick_retry;
 	}
 	nick[0] = 0;
@@ -5432,7 +5432,7 @@ namespace OwnerDraw {
 void __fastcall FUN_00607FD0(HWND window);
 
 
-void __fastcall FUN_00623E40(HWND window, Wstring & text);
+int __fastcall FUN_00623E40(HWND window, Wstring * text);
 int __fastcall FUN_00623EA0(HWND window, WideWstring * text);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
@@ -5685,7 +5685,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					FUN_0072BAC0();
 					HWND dialog = UI::BeginDialog(0x2BC, (DLGPROC)WOL_Options_Dialog_Proc, 0);
 					ShowWindow(dialog, SW_SHOWNORMAL);
-					int result = FUN_007759E0(dialog, (bool (*)(void))FUN_0077D710, 0, 1, 1);
+					int result = WS_Wait_Dialog(dialog, (bool (*)(void))FUN_0077D710, 0, 1, 1);
 					InvalidateRect(window, NULL, FALSE);
 					ShowWindow(window, SW_SHOW);
 					OwnerDraw::SetUserData2(window, 0);
@@ -6089,7 +6089,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			switch (LOWORD(wparam)) {
 				case 0x5C1: {
 					Wstring name;
-					FUN_00623E40((HWND)lparam, name);
+					FUN_00623E40((HWND)lparam, &name);
 					WideWstring text;
 					FUN_00623EA0(GetDlgItem(window, 0x540), &text);
 					EnableWindow(GetDlgItem(window, 0x5C2), name.length() > 0 && text.length() > 0);
@@ -6104,7 +6104,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				case 0x540: {
 					WideWstring text = Limit_Name_Text((HWND)lparam);
 					Wstring name;
-					FUN_00623E40(GetDlgItem(window, 0x5C1), name);
+					FUN_00623E40(GetDlgItem(window, 0x5C1), &name);
 					EnableWindow(GetDlgItem(window, 0x5C2), text.length() > 0 && name.length() > 0);
 					if (DAT_00B77E8C == 0x5C1) {
 						if (g_pChat) {
@@ -6155,7 +6155,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					}
 					{
 						Wstring name;
-						FUN_00623E40(GetDlgItem(window, 0x5C1), name);
+						FUN_00623E40(GetDlgItem(window, 0x5C1), &name);
 						name.truncate((unsigned int)9);
 						User userL;
 						strcpy((char *)userL.name, name.get());
@@ -6370,7 +6370,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 					{
 						g_MaxPlayers = 7;
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x72C), text);
+						FUN_00623E40(GetDlgItem(window, 0x72C), &text);
 						control->Text = text;
 						control->F1(window, 1);
 					}
@@ -6407,7 +6407,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				case 0x72C:
 					if (lparam) {
 						Wstring text;
-						FUN_00623E40((HWND)lparam, text);
+						FUN_00623E40((HWND)lparam, &text);
 						EnableWindow(GetDlgItem(window, 1), !text.containsAny(" ,;"));
 					}
 					return FALSE;
@@ -6486,7 +6486,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				case 0x72C:
 					if (lparam) {
 						Wstring text;
-						FUN_00623E40((HWND)lparam, text);
+						FUN_00623E40((HWND)lparam, &text);
 						EnableWindow(GetDlgItem(window, 1), !text.containsAny(" ,;"));
 					}
 					return FALSE;
@@ -6498,7 +6498,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				case IDOK:
 					{
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x72C), text);
+						FUN_00623E40(GetDlgItem(window, 0x72C), &text);
 						control->Text = text;
 						control->F1(window, 1);
 					}
@@ -6552,12 +6552,12 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						DAT_00B76E34.clear();
 						HWND item = GetDlgItem(window, 0x626);
 						if (item) {
-							FUN_00623E40(item, DAT_00B76E34);
+							FUN_00623E40(item, &DAT_00B76E34);
 						}
 						DAT_00B73B30.clear();
 						item = GetDlgItem(window, 0x62E);
 						if (item) {
-							FUN_00623E40(item, DAT_00B73B30);
+							FUN_00623E40(item, &DAT_00B73B30);
 							if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3ADF))) == 0) {
 								DAT_00B73A1C = 0;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE1))) == 0) {
@@ -6589,13 +6589,13 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						DAT_00B7622C.clear();
 						item = GetDlgItem(window, 0x62F);
 						if (item) {
-							FUN_00623E40(item, DAT_00B7622C);
+							FUN_00623E40(item, &DAT_00B7622C);
 							DAT_00B73AB8 = atol(DAT_00B7622C.get());
 						}
 						DAT_00B76908.clear();
 						item = GetDlgItem(window, 0x630);
 						if (item) {
-							FUN_00623E40(item, DAT_00B76908);
+							FUN_00623E40(item, &DAT_00B76908);
 							DAT_00B7782C = atol(DAT_00B76908.get());
 						}
 						DAT_00B76228 = 0;
@@ -6672,23 +6672,23 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 						DAT_00B77794.clear();
 						HWND item = GetDlgItem(window, 0x628);
 						if (item) {
-							FUN_00623E40(item, DAT_00B77794);
+							FUN_00623E40(item, &DAT_00B77794);
 						}
 						DAT_00B778F4.clear();
 						item = GetDlgItem(window, 0x72C);
 						if (item) {
-							FUN_00623E40(item, DAT_00B778F4);
+							FUN_00623E40(item, &DAT_00B778F4);
 						}
 						DAT_00B778FC.clear();
 						item = GetDlgItem(window, 0x627);
 						if (item) {
-							FUN_00623E40(item, DAT_00B778FC);
+							FUN_00623E40(item, &DAT_00B778FC);
 						}
 						if (mode == 0xF3) {
 							DAT_00B765EC.clear();
 							item = GetDlgItem(window, 0x5E5);
 							if (item) {
-								FUN_00623E40(item, DAT_00B765EC);
+								FUN_00623E40(item, &DAT_00B765EC);
 								WS_Destroy_Dialog(window, 1);
 								return FALSE;
 							}
@@ -7140,7 +7140,7 @@ void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag)
 		}
 	}
 	if (flag && g_ActiveWaitFlags) {
-		FUN_007759E0(dialog, (bool (*)(void))FUN_0077D710, 0, 1, 0);
+		WS_Wait_Dialog(dialog, (bool (*)(void))FUN_0077D710, 0, 1, 0);
 	}
 }
 
@@ -8428,9 +8428,7 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 
 extern bool g_RecievingPreview;
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 bool __fastcall FUN_006951F0(char const * name, unsigned int length, char const * digest, bool official, bool flag);
 bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
@@ -8539,7 +8537,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 				result = 1;
 			}
 		}
-		OwnerDraw::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
+		::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 
 		for (int j = 1; j < Session.Players.Count(); j++) {
 			CDTimerClass<SystemTimerClass> timer = 600;
@@ -8559,7 +8557,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 			if (dont_go) {
 				packet.Command = (NetCommandType)42;
 			}
-			OwnerDraw::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
+			::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 			User * host = Get_Channel_Host();
 			if (host) {
 				Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Narrow_To_Wide((char *)host->name));
@@ -8716,7 +8714,7 @@ void Poke_The_Host(void)
 			GlobalPacketType packet;
 			memset(&packet, 0, sizeof(packet));
 			packet.Command = NET_PING;
-			OwnerDraw::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
+			::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 			User * host = Get_Channel_Host();
 			if (host) {
 				Ipx.Send_Global_Message_To_Name(&packet, sizeof(packet), 1, Narrow_To_Wide((char *)host->name));
@@ -9800,7 +9798,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					switch (HIWORD(wparam)) {
 						case CBN_SELCHANGE: {
 							Wstring text;
-							FUN_00623E40((HWND)lparam, text);
+							FUN_00623E40((HWND)lparam, &text);
 							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 							if (profile.Get()) {
 								profile->SetName(&text);
@@ -10085,7 +10083,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				case 0x629:
 					if (WS_Find_Dialog(0x11D) && DAT_00B75E48.Get()) {
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x629), text);
+						FUN_00623E40(GetDlgItem(window, 0x629), &text);
 						DAT_00B75E48.Get()->SetName(&text);
 						return FALSE;
 					}
@@ -10108,7 +10106,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 								}
 								{
 									Wstring text;
-									FUN_00623E40((HWND)lparam, text);
+									FUN_00623E40((HWND)lparam, &text);
 									bool found = Recall_Stored_Login(text);
 									bool enable = found || DAT_00B77E68;
 									if (!found) {
@@ -10224,9 +10222,9 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				case 0x72C:
 					if (HIWORD(wparam) == EN_CHANGE && !DAT_00B77EA0) {
 						g_PlaintextPassword = true;
-						FUN_00623E40((HWND)lparam, g_LoginPassword);
+						FUN_00623E40((HWND)lparam, &g_LoginPassword);
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x628), text);
+						FUN_00623E40(GetDlgItem(window, 0x628), &text);
 						bool ready = text.length() > 0 && g_LoginPassword.length() == 8;
 						HWND check = GetDlgItem(window, 0x72D);
 						SendMessage(check, 0x49D, 0, 1);
@@ -10381,9 +10379,9 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 		case 0x4DA:
 			{
-				FUN_00623E40(GetDlgItem(window, 0x72C), g_LoginPassword);
+				FUN_00623E40(GetDlgItem(window, 0x72C), &g_LoginPassword);
 				Wstring text;
-				FUN_00623E40(GetDlgItem(window, 0x628), text);
+				FUN_00623E40(GetDlgItem(window, 0x628), &text);
 				if (text.length() > 0 && g_LoginPassword.length() == 8) {
 					PostMessage(GetDlgItem(window, 0x539), BM_CLICK, 0, 0);
 				}
@@ -10739,7 +10737,7 @@ void Open_Buddy_Page_Dialog(void)
 	UI::RegisterWindow(dialog, 0x11E);
 	SendMessage(dialog, 0x4A9, 0, 1);
 	ShowWindow(dialog, SW_SHOWNORMAL);
-	FUN_007759E0(dialog, WOL_Wait_Callback, 0, 1, 1);
+	WS_Wait_Dialog(dialog, WOL_Wait_Callback, 0, 1, 1);
 }
 
 // FUNCTION: GAMEMD 0x0079BED0
@@ -11233,7 +11231,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				case 0x540:
 					if (HIWORD(wparam) != 0) {
 						Wstring name;
-						FUN_00623E40((HWND)lparam, name);
+						FUN_00623E40((HWND)lparam, &name);
 						EnableWindow(GetDlgItem(window, 0x702), Is_Valid_New_Buddy(&name));
 					}
 					return FALSE;
@@ -11245,7 +11243,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				case 0x702: {
 					Wstring name;
 					HWND edit = GetDlgItem(window, 0x540);
-					FUN_00623E40(edit, name);
+					FUN_00623E40(edit, &name);
 					SendMessage(edit, 0x4B4, 0, (LPARAM)DAT_00889F64);
 					if (Is_Valid_New_Buddy(&name)) {
 						Add_Buddy(&name);
@@ -11351,7 +11349,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 					switch (HIWORD(wparam)) {
 						case EN_CHANGE: {
 							Wstring text;
-							FUN_00623E40((HWND)lparam, text);
+							FUN_00623E40((HWND)lparam, &text);
 							EnableWindow(GetDlgItem(window, 0x702), text.length() != 0);
 							return FALSE;
 						}
@@ -13138,7 +13136,7 @@ STDMETHODIMP CChatEventSink::OnUpdateList(HRESULT result, Update * updates)
 		HWND dialog = UI::BeginDialog(0xD3, WOL_Download_Dialog_Proc, 0);
 		HWND title = GetDlgItem(dialog, 0x5C7);
 		SendMessage(title, 0x4B2, 0, (LPARAM)text.text());
-		if (FUN_007759E0(dialog, (bool (*)(void))FUN_0077D710, 0, 1, 1) == IDCANCEL) {
+		if (WS_Wait_Dialog(dialog, (bool (*)(void))FUN_0077D710, 0, 1, 1) == IDCANCEL) {
 			SetEvent(g_WaitEventHandles[0]);
 			SetCurrentDirectory(working_dir);
 			return 0;

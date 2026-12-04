@@ -23,6 +23,8 @@
 #include "wspipx.h"
 #include "wsproto.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // SYNTHETIC: GAMEMD 0x005406E0 SYMBOL
 // _$E40
 // SYNTHETIC: GAMEMD 0x00540710 SYMBOL
@@ -54,9 +56,6 @@
 
 struct IPXAddressRaw { int a, b, c; };
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 void __cdecl FUN_004068E0(char const * format, ...);
 
 #include "ownertalk.h"
@@ -1125,7 +1124,7 @@ void IPXManagerClass::Store_Stats(void)
 		if (house != NULL && house != PlayerPtr) {
 			MPStatsType & stats = Session.ConnectionStats[i];
 			if (stats.Name[0] == '\0') {
-				OwnerDraw::WideToCharString(stats.Name, Connection[i]->Name, -1);
+				::WideToCharString(stats.Name, Connection[i]->Name, -1);
 				stats.Address = Connection[i]->Address;
 			}
 

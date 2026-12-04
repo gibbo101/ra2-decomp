@@ -41,12 +41,13 @@
 #include <math.h>
 #include "geometry.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x005B47A0 SYMBOL
 // _$E9
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 // SYNTHETIC: GAMEMD 0x005B47C0 SYMBOL
 // _$E44
@@ -90,7 +91,7 @@ bool ModemGuest::Dialog(void)
 	DebugString("ModemGuest.Dialog(enter)\n");
 
 	RC = -1;
-	_Dialog = OwnerDraw::Begin_Dialog(IDD_MODEM_GUEST, Modem_Guest_Dialog_Proc, 0);
+	_Dialog = UI::BeginDialog(IDD_MODEM_GUEST, Modem_Guest_Dialog_Proc, 0);
 
 	if (_Dialog != NULL) {
 		SetWindowLong(_Dialog, DWL_USER, (LONG)this);
@@ -374,7 +375,7 @@ void ModemGuest::ReadDialog(void)
 	HWND handle = GetDlgItem(_Dialog, IDC_NAME);
 	if (handle) {
 		SendMessage(handle, 0x4b3, 0x14, (LPARAM)name);
-		OwnerDraw::WideToCharString(Session.Handle, name, -1);
+		::WideToCharString(Session.Handle, name, -1);
 	}
 	DebugString("Name: %s\n", Session.Handle);
 
@@ -456,7 +457,7 @@ void ModemGuest::SetName(bool update)
 		if (!update) {
 			SendMessage(handle, 0x4b2, 0, (LPARAM)namebuf);
 		}
-		OwnerDraw::WideToCharString(Session.Handle, namebuf, -1);
+		::WideToCharString(Session.Handle, namebuf, -1);
 		Transmit = true;
 		Changed = true;
 	}

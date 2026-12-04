@@ -11798,7 +11798,7 @@ address,name,result,size,source,symbol
 0x006578F0,RadarClass::Update_Transmission,MATCH,225,src/radar.cpp,?Update_Transmission@RadarClass@@QAEXXZ
 0x006579E0,RadarClass::Play_Movie,MATCH,764,src/radar.cpp,?Play_Movie@RadarClass@@QAEXXZ
 0x00657CE0,RadarClass::Complete_Radar_Refresh,MATCH,178,src/radar.cpp,?Complete_Radar_Refresh@RadarClass@@QAEXXZ
-0x00657DA0,Diplomacy_Dialog_Proc,MATCH,1413,src/radar.cpp,?Diplomacy_Dialog_Proc@@YGJPAUHWND__@@IIJ@Z
+0x00657DA0,Diplomacy_Dialog_Proc,MATCH,1413,src/radar.cpp,?Diplomacy_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z
 0x00658330,RadarClass::FUN_00658330,MATCH,775,src/radar.cpp,?FUN_00658330@RadarClass@@QAEXPAUHWND__@@HPAVHouseClass@@@Z
 0x00658640,RadarClass::Update_Diplomacy_Rows,MATCH,141,src/radar.cpp,?Update_Diplomacy_Rows@RadarClass@@QAEXPAUHWND__@@@Z
 0x006586D0,RadarClass::FUN_006586D0,MATCH,150,src/radar.cpp,?FUN_006586D0@RadarClass@@QAEXXZ
