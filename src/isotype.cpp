@@ -44,6 +44,63 @@
 
 #include "filesystem.h"
 
+IsometricTileType IsometricTileTypeClass::RampStart;
+IsometricTileType IsometricTileTypeClass::RampSmooth;
+IsometricTileType IsometricTileTypeClass::MMRampBase;
+IsometricTileType IsometricTileTypeClass::ClearTile;
+IsometricTileType IsometricTileTypeClass::RoughTile;
+IsometricTileType IsometricTileTypeClass::SandTile;
+IsometricTileType IsometricTileTypeClass::GreenTile;
+IsometricTileType IsometricTileTypeClass::PaveTile;
+IsometricTileType IsometricTileTypeClass::MiscPaveTile;
+IsometricTileType IsometricTileTypeClass::ClearToRoughLat;
+IsometricTileType IsometricTileTypeClass::ClearToSandLat;
+IsometricTileType IsometricTileTypeClass::ClearToGreenLat;
+IsometricTileType IsometricTileTypeClass::ClearToPaveLat;
+IsometricTileType IsometricTileTypeClass::HeightBase;
+IsometricTileType IsometricTileTypeClass::BlackTile;
+IsometricTileType IsometricTileTypeClass::BridgeSet;
+IsometricTileType IsometricTileTypeClass::TrainBridgeSet;
+IsometricTileType IsometricTileTypeClass::CliffSet;
+IsometricTileType IsometricTileTypeClass::ShorePieces;
+IsometricTileType IsometricTileTypeClass::WaterSet;
+IsometricTileType IsometricTileTypeClass::WaterBridge;
+IsometricTileType IsometricTileTypeClass::SlopeSetPieces;
+IsometricTileType IsometricTileTypeClass::SlopeSetPieces2;
+IsometricTileType IsometricTileTypeClass::MonorailSlopes;
+IsometricTileType IsometricTileTypeClass::Tunnels;
+IsometricTileType IsometricTileTypeClass::TrackTunnels;
+IsometricTileType IsometricTileTypeClass::DirtTunnels;
+IsometricTileType IsometricTileTypeClass::DirtTrackTunnels;
+IsometricTileType IsometricTileTypeClass::WaterfallEast;
+IsometricTileType IsometricTileTypeClass::WaterfallWest;
+IsometricTileType IsometricTileTypeClass::WaterfallNorth;
+IsometricTileType IsometricTileTypeClass::WaterfallSouth;
+IsometricTileType IsometricTileTypeClass::CliffRamps;
+IsometricTileType IsometricTileTypeClass::PavedRoads;
+IsometricTileType IsometricTileTypeClass::PavedRoadEnds;
+IsometricTileType IsometricTileTypeClass::Medians;
+IsometricTileType IsometricTileTypeClass::RoughGround;
+IsometricTileType IsometricTileTypeClass::DirtRoadJunction;
+IsometricTileType IsometricTileTypeClass::DirtRoadCurve;
+IsometricTileType IsometricTileTypeClass::DirtRoadStraight;
+IsometricTileType IsometricTileTypeClass::DestroyableCliffs;
+IsometricTileType IsometricTileTypeClass::WaterCaves;
+IsometricTileType IsometricTileTypeClass::WaterCliffs;
+IsometricTileType IsometricTileTypeClass::PavedRoadSlopes;
+IsometricTileType IsometricTileTypeClass::DirtRoadSlopes;
+IsometricTileType IsometricTileTypeClass::Rocks;
+IsometricTileType IsometricTileTypeClass::BridgeTopLeft1;
+IsometricTileType IsometricTileTypeClass::BridgeTopLeft2;
+IsometricTileType IsometricTileTypeClass::BridgeBottomRight1;
+IsometricTileType IsometricTileTypeClass::BridgeBottomRight2;
+IsometricTileType IsometricTileTypeClass::BridgeTopRight1;
+IsometricTileType IsometricTileTypeClass::BridgeTopRight2;
+IsometricTileType IsometricTileTypeClass::BridgeBottomLeft1;
+IsometricTileType IsometricTileTypeClass::BridgeBottomLeft2;
+IsometricTileType IsometricTileTypeClass::BridgeMiddle1;
+IsometricTileType IsometricTileTypeClass::BridgeMiddle2;
+
 // SYNTHETIC: GAMEMD 0x00543C40 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x00543C60 SYMBOL
