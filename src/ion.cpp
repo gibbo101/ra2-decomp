@@ -827,7 +827,7 @@ void FUN_0053BB80(void);
 void Audio_Stop_Events(void);
 void __fastcall Speech_Stop(bool);
 void FUN_00684240(void);
-void Add_Speech_Hold(void);
+int Add_Speech_Hold(void);
 
 // FUNCTION: GAMEMD 0x0053B460
 void __fastcall FUN_0053B460(int duration)

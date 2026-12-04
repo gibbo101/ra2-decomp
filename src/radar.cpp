@@ -1852,7 +1852,7 @@ void RadarClass::Redraw_Radar(bool complete)
 
 void Flush_Speech(void);
 void FUN_00752480(int index, int position, int flags);
-void Add_Speech_Hold(void);
+int Add_Speech_Hold(void);
 bool Is_Speech_Finished(int index);
 void FUN_00408390(void);
 int FUN_00408410(void);
@@ -2006,7 +2006,7 @@ void RadarClass::Update_Transmission(void)
 	}
 }
 
-void FUN_007529E0(void);
+int FUN_007529E0(void);
 void FUN_005BF530(void);
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);

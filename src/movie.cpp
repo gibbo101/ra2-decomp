@@ -60,7 +60,7 @@ extern void * AudioGroupAttribs1;
 extern void * AudioGroupAttribs2;
 
 void __cdecl FUN_004068E0(char const *, ...);
-void Theme_Suspend(void);
+int Theme_Suspend(void);
 void FUN_00408200(void);
 void FUN_00408270(void);
 void __fastcall FUN_00407170(void *, int);
