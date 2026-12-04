@@ -1815,3 +1815,5 @@ template class VectorClass<unsigned int>;
 template class DynamicVectorClass<unsigned int>;
 template class VectorClass<unsigned short>;
 template class DynamicVectorClass<unsigned short>;
+
+int AStarFacingToOffset[FACING_COUNT];
