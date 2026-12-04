@@ -91,7 +91,7 @@ bool CrateClass::Put_Crate(Cell & cell)
 			}
 
 			Rect rect = Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect());
-			Point2D pt = DSurface::ViewBounds.Top_Left();
+			Point2D pt = TacticalRect.Top_Left();
 			TacticalMap->Register_Dirty_Area(Rect(rect.X - pt.X, rect.Y - pt.Y, rect.Width, rect.Height));
 
 			ScenarioInit = old;
@@ -118,7 +118,7 @@ bool CrateClass::Get_Crate(Cell const & cell)
 				OverlayTypes[cellptr->Overlay] == Rule->WaterCrateImg) {
 
 				Rect dirty = Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect());
-				dirty.Y -= DSurface::ViewBounds.Y;
+				dirty.Y -= TacticalRect.Y;
 				TacticalMap->Register_Dirty_Area(dirty);
 
 				cellptr->Overlay = OVERLAY_NONE;

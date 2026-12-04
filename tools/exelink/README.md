@@ -11,7 +11,7 @@ Three levels, each a superset of the last:
 | level | command | what you get |
 |---|---|---|
 | stub link | `link.py` | Every object linked with LINK 6, with `/ORDER` laying `.text` out in the original's order. Each function no matched row provides is an int3 stub of its original size. `mapcheck.json` reports, for every matched function, its linked address against its manifest address, and the first place the layout drifts. The image does not run. |
-| hybrid | `link.py --hybrid` | An image meant to run (it was not run for this port). Unmatched code, gaps, `.rdata`, `.data`, the import tables and `.rsrc` take the original's bytes. Every reference in matched code is pinned to the address the original uses, and the CRT, COMSUPP and LIBCPMT tail is laid out as the original's. `compare.json` compares every section with the original. |
+| hybrid | `link.py --hybrid` | A fixed-address executable. Unmatched code, gaps, `.rdata`, `.data`, the import tables and `.rsrc` take the original's bytes. Every reference in matched code is pinned to the address the original uses, and the CRT, COMSUPP and LIBCPMT tail is laid out as the original's. `compare.json` compares every section with the original. |
 | source data | `link.py --hybrid --source-data --search-literals` | Data the objects define (globals, vtables, RTTI, literals, initialiser tables) comes from the objects wherever its bytes and relocation targets equal the original's. |
 
 ## Running it
@@ -42,6 +42,18 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
 - `export_map.py OUT.csv` writes a symbol map after a source-data link: address, decorated
   name, size and kind for every matched or reconstructed function and every data piece placed
   at its original address. It holds no bytes of the original, so it can be shared.
+
+## Unpinned link
+
+After `build.py`, run `uv run tools/exelink/link_diag.py --strict` to try linking the
+complete object set at linker-assigned addresses. It uses VC6's normal entry point,
+runtime and import libraries, with `/OPT:REF /OPT:NOICF`. The command succeeds when
+LINK exits successfully and writes a fresh `build/exelink/link_strict/strict.exe`.
+The report and LINK log in the same directory list the remaining unresolved and duplicate
+symbols. This step can run without a retail executable.
+
+The default diagnostic uses `/FORCE /OPT:NOREF` to inventory references across all code.
+Its output image is for inspection only.
 
 ## How it keeps the image honest
 
@@ -106,16 +118,18 @@ directory). Whole-file identity is the next step, not something this claims.
 `link_report.json` lists these so they can be fixed in the source. The link works around them
 meanwhile:
 
-- `include/geometry.h` defines 14 constants (`ONE_RAD`, `CELL_NONE`, `COORD_NONE` and others)
-  that `include/globals.h` declares `extern`, so each of the 55 objects that includes both
-  defines them with external linkage. LINK refuses that (LNK2005). The original has a separate
-  copy per module, as file-local constants would give.
 - `RandomStraw::~RandomStraw` is defined out of line in both `src/rle.cpp` and
   `src/rndstraw.cpp`, and `WWMouseClass::~WWMouseClass` in both `src/wwmous.cpp` and
   `src/wwmouse.cpp`.
 - `data/functions.csv` lists `0x005F5B4C` as a 1-byte function. It is one `nop` of padding
   (`data/attempts.csv` says so too), and as a function it shrinks `ObjectClass::Paradrop`'s
   slot. `prepare.py` leaves padding-only entries out of the layout and prints them.
+
+The geometry constants in `geometry.h` have translation-unit scope. For example, the
+initializers in `_astar.cpp` and `abstract.cpp` store `CELL_NONE` at 0x0087F548 and
+0x00887660 respectively. The declarations in `globals.h` use the same unnamed namespace.
+A source-scoped binding such as `src/abstract.cpp::?CELL_NONE@<unnamed>@@3VCell@@B`
+identifies the variable across builds, where VC6 varies the path and number in its COFF name.
 
 ## Files
 
@@ -240,6 +254,17 @@ and DWORD-aligned payload layout. The player's image supplies the artwork groups
 listed in `src/resources/artwork_groups.csv` and the icon and cursor images
 they reference. Only the templates, directory and padding count toward project
 coverage. Both the assembled section and its final linked image must match retail.
+
+The Steam resource section stores payloads in ordinal order on four-byte boundaries.
+The retail 1.001 CD keeps the compiled template order and groups its icon and cursor
+images with their group records. Its payload area starts on a 16-byte boundary and
+each payload occupies a multiple of eight bytes. The packer reconstructs both layouts
+and requires the resulting section to equal the input edition byte for byte.
+
+In a Wine 11.0 startup test, the official 1.001 CD executable and its pinned rebuild
+both created the primary surface and reached the launcher notification in WinMain.
+The Steam executable reached the main menu in the same Wine environment.
+[Runtime comparison and breakpoint addresses](https://github.com/gibbo101/ra2-decomp/issues/19#issuecomment-7405368128).
 
 The source-data link also places whole VC6 archive data sections and sized
 common symbols from CRT and SDK members at verified addresses. It resolves

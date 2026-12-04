@@ -29,6 +29,8 @@
 #include "stringtable.h"
 
 
+extern RGBClass DAT_00B0FA1C;
+
 // SYNTHETIC: GAMEMD 0x004A2140 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004A2160 SYMBOL
@@ -105,7 +107,7 @@ void CreditClass::Graphic_Logic(bool forced)
 			} else {
 				flags = 0x4108;
 			}
-			int color = DSurface::Build_Hicolor_Pixel(Drawing::TooltipColor);
+			int color = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C);
 			Fancy_Text_Print_Wide(Format_Time(Current), SidebarSurface, &SidebarSurface->Get_Rect(), &Point2D(xx, 2), color, TBLACK, TextPrintType(flags));
 		} else {
 			if (IsAudible && Rule->CreditTicks.Count() >= 2) {
@@ -127,7 +129,7 @@ void CreditClass::Graphic_Logic(bool forced)
 			} else {
 				flags = 0x4108;
 			}
-			int color = DSurface::Build_Hicolor_Pixel(Drawing::TooltipColor);
+			int color = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C);
 			Fancy_Text_Print_Wide(L"%ld", SidebarSurface, &SidebarSurface->Get_Rect(), &Point2D(xx, 2), color, TBLACK, TextPrintType(flags), Current);
 		}
 

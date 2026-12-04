@@ -150,14 +150,14 @@ void CheckListClass::Draw_Entry(int index, int x, int y, int width, int selected
 
 		if (selected) {
 			flags = TextPrintType(flags | TPF_BRIGHT_COLOR);
-			DSurface::Temp->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(ColorSchemes[scheme]->Shadow));
+			LogicalSurface->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(ColorSchemes[scheme]->Shadow));
 		} else {
 			if (!(flags & TPF_USE_GRAD_PAL)) {
 				flags = TextPrintType(flags | TPF_MEDIUM_COLOR);
 			}
 		}
 
-		Conquer_Clip_Text_Print_Wide(buffer, DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[scheme], TBLACK, flags, width, Tabs);
+		Conquer_Clip_Text_Print_Wide(buffer, LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[scheme], TBLACK, flags, width, Tabs);
 	}
 }
 

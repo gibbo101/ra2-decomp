@@ -57,15 +57,14 @@
 static char const * DAT_007EED18 = "MultiplayerDialogSettings";
 extern char DAT_00889F64[];
 
-bool __cdecl FUN_0077D940(void);
+bool __fastcall FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
 int __fastcall FUN_0069B670(SessionClass * session);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
 extern bool DAT_00ABFDD4;
 extern bool DAT_00ABFDD5;
 void __cdecl FUN_004068E0(char const * format, ...);
-double __cdecl FUN_004CAC40(double);
-DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
+
 
 
 // FUNCTION: GAMEMD 0x005D5AC0
@@ -198,7 +197,7 @@ void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 	}
 }
 
-bool __cdecl FUN_0077D970(void);
+bool __fastcall FUN_0077D970(void);
 extern int DAT_008316A4;
 
 // FUNCTION: GAMEMD 0x005D6130
@@ -430,7 +429,7 @@ static inline bool Is_Observer(HouseClass * house)
 {
 	if (house != NULL) {
 		for (int k = 0; k < Session.Players.Count(); k++) {
-			if (house->FUN_0050B730() && wcscmp(house->UIName, Session.Players[k]->Name) == 0) {
+			if (house->Is_Human_Player() && wcscmp(house->UIName, Session.Players[k]->Name) == 0) {
 				return(Session.Players[k]->Slot.SpectatorFlag == -1);
 			}
 		}
@@ -503,7 +502,7 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 // FUNCTION: GAMEMD 0x005D6BE0
 bool MultiplayerGameMode::StartingPositionsToHouseBaseCells(char unused)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(unused);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(unused);
 	for (int i = 0; i < Houses.Count(); i++) {
 		HouseClass * house = Houses[i];
 		if (!house->Class->IsMultiplayPassive) {
@@ -520,7 +519,7 @@ bool MultiplayerGameMode::StartingPositionsToHouseBaseCells(char unused)
 // FUNCTION: GAMEMD 0x005D6C70
 bool MultiplayerGameMode::StartingPositionsToHouseBaseCells2(bool arg)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char used[16];
 	for (int slot = 0; slot < 16; slot++) {
 		if (Scen->HouseIndices[slot] == -1) {
@@ -615,7 +614,7 @@ bool MultiplayerGameMode::Create_Starting_Objects(void)
 	return(true);
 }
 
-int __fastcall FUN_00688ED0(ObjectClass * object, Cell const & cell, int flag);
+int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 
 // FUNCTION: GAMEMD 0x005D7030
 bool MultiplayerGameMode::SpawnBaseUnits(HouseClass * house, unsigned unused)
@@ -630,7 +629,7 @@ bool MultiplayerGameMode::SpawnBaseUnits(HouseClass * house, unsigned unused)
 			if (unit->Unlimbo(house->FUN_0050DF30())) {
 				return(true);
 			}
-			if (FUN_00688ED0(unit, house->Get_Base_Center(), 1)) {
+			if (Scan_Place_Object(unit, house->Get_Base_Center(), 1)) {
 				return(true);
 			}
 			delete unit;
@@ -674,7 +673,7 @@ bool MultiplayerGameMode::GenerateStartingUnits(HouseClass * house, int & amount
 			}
 			ObjectClass * object = type->Create_One_Of(house);
 			TechnoClass * techno = dynamic_cast<TechnoClass *>(object);
-			if (!FUN_00688ED0(techno, house->Get_Base_Center(), 4)) {
+			if (!Scan_Place_Object(techno, house->Get_Base_Center(), 4)) {
 				delete techno;
 				tries--;
 			} else {
@@ -682,7 +681,7 @@ bool MultiplayerGameMode::GenerateStartingUnits(HouseClass * house, int & amount
 				if (Scen->Special.IsInitialVeteran) {
 					techno->Veterancy.Set_Elite(true);
 				}
-				if (house->FUN_0050B730()) {
+				if (house->Is_Human_Player()) {
 					techno->Set_Mission(MISSION_GUARD);
 				} else {
 					techno->Set_Mission(MISSION_GUARD_AREA);

@@ -41,12 +41,13 @@
 #include <math.h>
 #include "geometry.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x005B47A0 SYMBOL
 // _$E9
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 // SYNTHETIC: GAMEMD 0x005B47C0 SYMBOL
 // _$E44
@@ -90,7 +91,7 @@ bool ModemGuest::Dialog(void)
 	DebugString("ModemGuest.Dialog(enter)\n");
 
 	RC = -1;
-	_Dialog = OwnerDraw::Begin_Dialog(IDD_MODEM_GUEST, Modem_Guest_Dialog_Proc, 0);
+	_Dialog = UI::BeginDialog(IDD_MODEM_GUEST, Modem_Guest_Dialog_Proc, 0);
 
 	if (_Dialog != NULL) {
 		SetWindowLong(_Dialog, DWL_USER, (LONG)this);
@@ -214,7 +215,7 @@ BOOL CALLBACK Modem_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 }
 
 extern char ModemRXString[];
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 void __cdecl FUN_004068E0(char const *format, ...);
 
 // FUNCTION: GAMEMD 0x005B4EE0
@@ -374,7 +375,7 @@ void ModemGuest::ReadDialog(void)
 	HWND handle = GetDlgItem(_Dialog, IDC_NAME);
 	if (handle) {
 		SendMessage(handle, 0x4b3, 0x14, (LPARAM)name);
-		OwnerDraw::WideToCharString(Session.Handle, name, -1);
+		::WideToCharString(Session.Handle, name, -1);
 	}
 	DebugString("Name: %s\n", Session.Handle);
 
@@ -456,7 +457,7 @@ void ModemGuest::SetName(bool update)
 		if (!update) {
 			SendMessage(handle, 0x4b2, 0, (LPARAM)namebuf);
 		}
-		OwnerDraw::WideToCharString(Session.Handle, namebuf, -1);
+		::WideToCharString(Session.Handle, namebuf, -1);
 		Transmit = true;
 		Changed = true;
 	}
@@ -1068,7 +1069,7 @@ bool ModemGuest::StartGame(bool load_game)
 	return(true);
 }
 
-bool __fastcall FUN_00693B70(char * name, int type, bool flag);
+bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 
 // FUNCTION: GAMEMD 0x005B7360
 void ModemGuest::ReceivePreview(void)
@@ -1091,7 +1092,7 @@ void ModemGuest::ReceivePreview(void)
 
 	DebugString("Calling Get_File_From_Host to receive the file download\n");
 	char preview_name[256];
-	bool got_file = FUN_00693B70(preview_name, GAME_MODEM, false);
+	bool got_file = Get_File_From_Host(preview_name, GAME_MODEM, false);
 	if (!got_file) {
 		DebugString("got_file is false. Download failed\n");
 		return;

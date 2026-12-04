@@ -263,6 +263,8 @@ extern TheaterType LastTheater;
 
 extern bool _special_dialog_flag;
 
+// Each translation unit owns the constants defined in geometry.h.
+namespace {
 extern const double ONE_RAD;
 extern const double RAD_45;
 extern const double RAD_60;
@@ -275,14 +277,16 @@ extern const int ISO_TILE_PIXEL_W;
 extern const int ISO_TILE_PIXEL_H;
 
 extern const int LEVEL_LEPTON_H;
-extern const int LEVEL_PIXEL_H;
 extern const double CELL_SLOPE_ANGLE;
 extern const double CELL_DIAG_SLOPE_ANGLE;
-extern const int LEVEL_PIXEL_H_1;
 extern const int BRIDGE_LEPTON_HEIGHT;
 
 extern const Cell CELL_NONE;
 extern const Coord COORD_NONE;
+}
+
+extern const int LEVEL_PIXEL_H;
+extern const int LEVEL_PIXEL_H_1;
 
 extern char BuildNumber[64];
 extern char BuildDate[64];

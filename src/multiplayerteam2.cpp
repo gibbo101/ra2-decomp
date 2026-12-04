@@ -30,7 +30,7 @@ FirewallHelperClass FirewallHelper;
 #include "session.h"
 #include "wspudp.h"
 
-extern CCINIClass INI_RA2MD;
+extern CCINIClass RA2MDINI;
 extern WinsockInterfaceClass * PacketTransport;
 extern IPXManagerClass Ipx;
 void __cdecl FUN_004068E0(char const * format, ...);
@@ -183,16 +183,16 @@ unsigned short FirewallHelperClass::Find_Mangled_Port(int packet_id, int time)
 void FirewallHelperClass::Write_Settings(void)
 {
 	RawFileClass file("RA2MD.INI");
-	INI_RA2MD.Put_Int("MultiPlayer", "FirewallSettings", Detected, 0);
-	INI_RA2MD.Put_Int("MultiPlayer", "FirewallDelta", Delta, 0);
-	INI_RA2MD.Save(file, false);
+	RA2MDINI.Put_Int("MultiPlayer", "FirewallSettings", Detected, 0);
+	RA2MDINI.Put_Int("MultiPlayer", "FirewallDelta", Delta, 0);
+	RA2MDINI.Save(file, false);
 }
 
 // FUNCTION: GAMEMD 0x005D93D0
 void FirewallHelperClass::Read_Settings(void)
 {
-	Settings = INI_RA2MD.Get_Int("MultiPlayer", "FirewallSettings", 0);
-	ReadDelta = INI_RA2MD.Get_Int("MultiPlayer", "FirewallDelta", 1);
+	Settings = RA2MDINI.Get_Int("MultiPlayer", "FirewallSettings", 0);
+	ReadDelta = RA2MDINI.Get_Int("MultiPlayer", "FirewallDelta", 1);
 }
 
 // FUNCTION: GAMEMD 0x005D9410

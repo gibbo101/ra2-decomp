@@ -49,6 +49,8 @@
 #include "weapon.h"
 #include "cast.h"
 
+extern DynamicVectorClass<BulletClass *> Bullets;
+
 // SYNTHETIC: GAMEMD 0x004660D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00466100 SYMBOL
@@ -138,7 +140,7 @@ BulletClass::BulletClass(void) :
 	TargetCoords.X = 0;
 	TargetCoords.Y = 0;
 	TargetCoords.Z = 0;
-	Array.Add(this);
+	Bullets.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x004664C0
@@ -170,7 +172,7 @@ BulletClass::~BulletClass(void)
 	Detach_This_From_All(this, true);
 
 	if (SpawnNextAnim) {
-		PointerExpiredNotification::NotifyInvalidAnim.Delete(this);
+		AnimPtrTracker.Delete(this);
 	}
 
 	if (GameActive) {
@@ -180,7 +182,7 @@ BulletClass::~BulletClass(void)
 	Class = NULL;
 	Payback = NULL;
 	NextAnim = NULL;
-	Array.Delete(this);
+	Bullets.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00466660
@@ -612,7 +614,7 @@ void BulletClass::AI(void)
 						if (anim_type != NULL) {
 							NextAnim = new AnimClass(anim_type, PositionCoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(PositionCoord));
 							SpawnNextAnim = true;
-							PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+							AnimPtrTracker.Add(this);
 							break;
 						}
 					}
@@ -1021,7 +1023,7 @@ void BulletClass::Detonate(Coord const & coord)
 		if (Payback != NULL) {
 			house = Payback->House;
 		}
-		result = MapClass::DamageArea(coord, damage, Payback, Warhead, true, house);
+		result = Explosion_Damage(coord, damage, Payback, Warhead, true, house);
 		if (!IsActive) return;
 		if (result == 2) {
 			nullified = true;
@@ -1236,7 +1238,7 @@ HRESULT STDMETHODCALLTYPE BulletClass::Load(IStream * stream)
 	if (SUCCEEDED(result)) {
 		new (this) BulletClass(NoInitClass());
 		if (NextAnim != NULL) {
-			PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+			AnimPtrTracker.Add(this);
 		}
 
 		Swizzle_Pointer(&Class);

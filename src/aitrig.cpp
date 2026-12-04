@@ -36,7 +36,7 @@
 
 extern char const * DAT_00818114;
 extern char const * DAT_00818118;
-extern SideType FUN_006A46D0(char const * name);
+#include "side.h"
 
 // SYNTHETIC: GAMEMD 0x0041E160 SYMBOL
 // _$E103
@@ -409,7 +409,7 @@ bool AITriggerTypeClass::CivilianHouseOwns(HouseClass *house, HouseClass *enemy)
 	bool res = false;
 
 	for (int i = 0; i < Houses.Count(); i++) {
-		if (Houses[i]->Class->Side == FUN_006A46D0("Civilian")) {
+		if (Houses[i]->Class->Side == SideClass::From_Name("Civilian")) {
 			HouseClass *civ = Houses[i];
 			if (civ != NULL) {
 				int count;

@@ -5,6 +5,7 @@
 
 
 #include "always.h"
+#include "filesystem.h"
 #include "geometry.h"
 #include "mouse.h"
 #include "_mixfile.h"
@@ -24,6 +25,8 @@
 #include "swizzle.h"
 #include "terrtype.h"
 #include "xmouse.h"
+
+Mouse * MouseCursor;
 
 #define MOUSE_HOTSPOT_CENTER 12345
 #define MOUSE_HOTSPOT_MAX 54321
@@ -60,7 +63,6 @@
 ShapeSet const * MouseClass::MouseShapes;
 
 static bool MouseShapesLoaded;
-void * __fastcall FileSystem_LoadWholeFileEx(char const * name, bool & loaded);
 
 // SYNTHETIC: GAMEMD 0x005BD9F0 SYMBOL
 // _$E179
@@ -195,7 +197,7 @@ void MouseClass::AI(KeyNumType &input, Point2D const & xy)
 void MouseClass::One_Time(void)
 {
 	BASECLASS::One_Time();
-	MouseShapes = (ShapeSet const *)FileSystem_LoadWholeFileEx("MOUSE.SHA", MouseShapesLoaded);
+	MouseShapes = (ShapeSet const *)FileSystem::LoadWholeFileEx("MOUSE.SHA", MouseShapesLoaded);
 }
 
 // FUNCTION: GAMEMD 0x005BDF50
