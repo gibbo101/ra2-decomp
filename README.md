@@ -11,7 +11,7 @@ over real objects or hard-coded addresses are rejected however well they score.
 `docs/AGENTS.md` holds the rules the agents follow and every lesson learned. Pull requests
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
-**Status (3 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
+**Status (4 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
 of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its 19,353 functions,
 and the other 6 are hand-written assembly routines reconstructed from the executable. Each function is checked on
 its own, and `tools/exelink/` links the whole executable from our objects, every function and
@@ -22,7 +22,7 @@ section, and this is where its bytes come from:
 |---|---:|---:|---:|
 | Code | 97.8% | 2.2% | under 0.01% |
 | Initialised data (vtables, RTTI, strings, floats, globals, initialiser tables) | 86.8% | 3.7% | 9.5% |
-| Zero-initialised data | 97.4% declared | 0.2% | 2.4% undeclared |
+| Zero-initialised data | 97.6% declared | 0.2% | 2.2% undeclared |
 | Resources (dialog, menu and version templates; artwork from your copy) | 16.5% | | 83.5% |
 
 Because everything is pinned to its retail address, the build is not yet relocatable: adding a
