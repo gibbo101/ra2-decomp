@@ -648,7 +648,7 @@ void SidebarClass::FUN_006A60E0(int tab)
 	}
 }
 
-int __fastcall FUN_005004E0(RTTIType type, int id);
+int __fastcall Build_Category(RTTIType type, int id);
 
 // FUNCTION: GAMEMD 0x006A6140
 bool SidebarClass::Factory_Link(FactoryClass * factory, RTTIType type, int id)
@@ -2580,7 +2580,7 @@ int SidebarClass::GetObjectTabIdx(RTTIType type, int id, bool naval)
 		return 3;
 	}
 	if (type == RTTI_BUILDING || type == RTTI_BUILDINGTYPE) {
-		return FUN_005004E0(type, id) == 5;
+		return Build_Category(type, id) == 5;
 	}
 	if (type == RTTI_SUPERWEAPON || type == RTTI_SUPERWEAPONTYPE || type == RTTI_SPECIAL) {
 		return 1;
@@ -2820,7 +2820,7 @@ found:
 	} else if (rtti == RTTI_UNIT || rtti == RTTI_UNITTYPE || rtti == RTTI_AIRCRAFT || rtti == RTTI_AIRCRAFTTYPE) {
 		tab = 3;
 	} else if (rtti == RTTI_BUILDING || rtti == RTTI_BUILDINGTYPE) {
-		tab = FUN_005004E0(rtti, id) == 5;
+		tab = Build_Category(rtti, id) == 5;
 	} else if (rtti == RTTI_SUPERWEAPON || rtti == RTTI_SUPERWEAPONTYPE || rtti == RTTI_SPECIAL) {
 		tab = 1;
 	} else {
@@ -2931,7 +2931,7 @@ void SidebarClass::StripClass::FUN_006A8710(RTTIType type, int id)
 			}
 			Buildables[index].BuildableType = type;
 			Buildables[index].BuildableID = id;
-			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = FUN_005004E0(type, id);
+			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = Build_Category(type, id);
 			Buildables[index].Factory = NULL;
 			Buildables[index].unknown_10 = 0;
 			Buildables[index].Progress.Set_Stage(0);

@@ -77,7 +77,7 @@ void __fastcall FUN_00588AC0(MapClass * map);
 extern int DAT_00842AFC[];
 bool __fastcall FUN_0065D8E0(TeamTypeClass * team, int waypoint);
 bool __fastcall FUN_0065EC30(TeamTypeClass * team, int waypoint);
-BulletClass * __fastcall FUN_0046B050(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
+BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
 HouseClass * __fastcall FUN_00726910(TriggerClass * trig);
 bool __fastcall FUN_00510F60(int index);
 void __fastcall FUN_0053B460(int duration);
@@ -102,7 +102,7 @@ extern struct PendingStruct { int Ptr; int Type; int House; } DAT_0088098C;
 extern bool DAT_0088099A;
 extern bool DAT_0088099B;
 extern bool DAT_0088099C;
-void __fastcall FUN_00684240(void);
+void __fastcall Lock_Scenario_Input(void);
 extern DynamicVectorClass<TriggerClass *> DAT_00A8EAE8;
 #define Triggers DAT_00A8EAE8
 extern DynamicVectorClass<TagClass *> DAT_00B0E720;
@@ -1523,7 +1523,7 @@ bool TActionClass::TAction_CLEAR_MODES(HouseClass * , ObjectClass * , TriggerCla
 	DAT_0088099A = false;
 	DAT_0088099B = false;
 	DAT_0088099C = false;
-	FUN_00684240();
+	Lock_Scenario_Input();
 	return(true);
 }
 
@@ -1949,7 +1949,7 @@ bool TActionClass::TAction_MULTI_MISSILE(HouseClass * , ObjectClass * , TriggerC
 
 	WeaponTypeClass * weapon_type = Weapons[WeaponTypeClass::From_Name("NukePayload")];
 	BulletTypeClass const * bullet_type = weapon_type->Bullet;
-	BulletClass * bullet = FUN_0046B050(bullet_type, &Map[coord], NULL, weapon_type->Attack, weapon_type->WarheadPtr, 50, false);
+	BulletClass * bullet = Create_Bullet(bullet_type, &Map[coord], NULL, weapon_type->Attack, weapon_type->WarheadPtr, 50, false);
 	bullet->Set_Weapon_Type(weapon_type);
 
 	Coord launch(coord.X, coord.Y, coord.Z + 20000);
@@ -2047,7 +2047,7 @@ bool TActionClass::TAction_CHEM_MISSILE(HouseClass * , ObjectClass * , TriggerCl
 
 	WeaponTypeClass * weapon_type = Weapons[WeaponTypeClass::From_Name("ChemLauncher")];
 	BulletTypeClass const * bullet_type = weapon_type->Bullet;
-	BulletClass * bullet = FUN_0046B050(bullet_type, &Map[coord], NULL, weapon_type->Attack, weapon_type->WarheadPtr, 20, false);
+	BulletClass * bullet = Create_Bullet(bullet_type, &Map[coord], NULL, weapon_type->Attack, weapon_type->WarheadPtr, 20, false);
 
 	if (bullet != NULL) {
 		TVelocity3D<double> velocity(DirType(DIR_N), DirType(DIR_E), 100);

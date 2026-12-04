@@ -199,7 +199,7 @@ bool GScreenClass::Remove_A_Button(GadgetClass & gadget)
 
 namespace Unsorted { extern bool ArmageddonMode; }
 extern bool FUN_0053BAE0(void);
-extern void FUN_0055F1E0(bool);
+extern void Multiplayer_Debug_Print(bool);
 
 // FUNCTION: GAMEMD 0x004F4480
 void GScreenClass::Render(void)
@@ -234,7 +234,7 @@ void GScreenClass::Render(void)
 	}
 
 	if (Session.EnableMultiplayerDebug) {
-		FUN_0055F1E0(false);
+		Multiplayer_Debug_Print(false);
 	}
 
 	MouseCursor->Draw_Mouse(CompositeSurface);
