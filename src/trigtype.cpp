@@ -561,3 +561,9 @@ HRESULT STDMETHODCALLTYPE TriggerTypeClass::Save(IStream * stream, BOOL cleardir
 // TriggerTypeClass::Fetch_Heap_ID
 // SYNTHETIC: GAMEMD 0x00727CD0
 // ??_GTriggerTypeClass@@UAEPAXI@Z
+
+char const * const TriggerTypeClass::INI_NAME = "Triggers";
+
+char const * const TriggerTypeClass::INI_ACTION_NAME = "Actions";
+
+char const * const TriggerTypeClass::INI_EVENT_NAME = "Events";

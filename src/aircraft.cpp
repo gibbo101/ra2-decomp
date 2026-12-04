@@ -3382,3 +3382,5 @@ void AircraftClass::Write_INI(CCINIClass & ini)
 		}
 	}
 }
+
+char const * const AircraftClass::INI_NAME = "Aircraft";

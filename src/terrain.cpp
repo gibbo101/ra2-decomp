@@ -650,3 +650,5 @@ RTTIType TerrainClass::Fetch_RTTI(void) const
 
 // SYNTHETIC: GAMEMD 0x0071D350
 // ??_GTerrainClass@@UAEPAXI@Z
+
+char const * const TerrainClass::INI_NAME = "Terrain";
