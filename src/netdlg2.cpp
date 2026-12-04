@@ -1659,7 +1659,7 @@ bool Is_Host(void);
 void Send_Slot_Names(void);
 namespace UI { void __fastcall CenterWindow(HWND window); }
 void __fastcall FUN_005E32D0(bool force, bool now);
-namespace Randomizer { extern Random2Class Global; }
+extern Random2Class NonCriticalRandomNumber;
 BOOL CALLBACK Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern int DAT_008316A4;
 extern bool IsRandomMap;
@@ -1857,7 +1857,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 	case OD_SUBCLASSED: {
 		VerNum.Init_Clipping();
-		srand(Randomizer::Global(1, 0x7fff));
+		srand(NonCriticalRandomNumber(1, 0x7fff));
 		Seed = rand();
 		UI::CenterWindow(window);
 		Fill_Side_Combos(window);
