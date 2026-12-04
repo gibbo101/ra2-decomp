@@ -102,3 +102,5 @@ int Random3Class::Mix2[TABLE_SIZE] = {
 	0x0fc8e2263, 0x0390f5e8c, 0x058ffd802, 0x0ac0a5eba,
 	0x0ac4874f6, 0x0a9df0913, 0x086be4c74, 0x0ed2c123b
 };
+
+extern double const RMGRandomScale = 2.3283064370807974e-10;
