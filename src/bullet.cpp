@@ -84,7 +84,7 @@ DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
 
 extern Cell DAT_0089DDF0;
 extern int DAT_0089DE70;
-extern int DAT_0081AF00;
+int DAT_0081AF00 = -65;
 extern ULONG COMRefCount;
 #include "airstrike.h"
 #include "bomb.h"
@@ -99,7 +99,7 @@ extern ULONG COMRefCount;
 #include "vector3.h"
 #include "voc.h"
 
-extern double DAT_0081AEF8;
+double DAT_0081AEF8 = 100.0;
 
 
 
