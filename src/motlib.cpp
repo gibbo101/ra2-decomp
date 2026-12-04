@@ -238,7 +238,9 @@ int DAT_00ABF220;
 int DAT_00ABF228;
 int DAT_00ABF22C;
 int DAT_00ABF21C;
-extern int DAT_00B1D4B0;
+#include "vector.h"
+class VoxClass;
+extern DynamicVectorClass<VoxClass *> VoxArray;
 extern void __fastcall FUN_005BCC90(DebugPage * page);
 struct AudioStreamer;
 struct AudioDevice;
@@ -283,7 +285,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return FALSE;
 		case 'Q':
 		case 'q':
-			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
+			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= VoxArray.Count()) {
 				DAT_00ABF220 = 0;
 			}
 			VoxClass::PlayIndex(DAT_00ABF220, 1, DAT_00ABF22C);
@@ -291,7 +293,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return FALSE;
 		case 'W':
 		case 'w':
-			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
+			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= VoxArray.Count()) {
 				DAT_00ABF220 = 0;
 			}
 			VoxClass::PlayIndex(DAT_00ABF220, 0, DAT_00ABF22C);
@@ -299,7 +301,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return FALSE;
 		case 'E':
 		case 'e':
-			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
+			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= VoxArray.Count()) {
 				DAT_00ABF220 = 0;
 			}
 			VoxClass::PlayIndex(DAT_00ABF220, 2, DAT_00ABF22C);
@@ -307,7 +309,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return FALSE;
 		case 'O':
 		case 'o':
-			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= DAT_00B1D4B0) {
+			if (DAT_00ABF220 > 16 || DAT_00ABF220 >= VoxArray.Count()) {
 				DAT_00ABF220 = 0;
 			}
 			VoxClass::PlayIndex(DAT_00ABF220, -1, -1);
