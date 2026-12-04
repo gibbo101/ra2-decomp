@@ -149,3 +149,12 @@ int PKey::Decrypt(void const * source, int slen, void * dest) const
 
 // TEMPLATE: GAMEMD 0x00632C40
 // ?Increment@RemainderTable@?$Int@$0EA@@@QAEXG@Z
+
+template<> int Int<64>::Error = 0;
+template<> bool Int<64>::Carry = false;
+template<> bool Int<64>::Borrow = false;
+
+extern char const Keys[] =
+	"[PublicKey]\n"
+	"1=AihRvNoIbTn85FZRYNZRcT+i6KpU+maCsEqr3Q5q+LDB5tH7Tz2qQ38V\n"
+	"\n";
