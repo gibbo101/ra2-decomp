@@ -245,12 +245,12 @@ bool FootClass::Mark(MarkType mark)
 
 			switch (mark) {
 				case MARK_UP:
-					Map.Pick_Up(cell, this);
+					Map.RemoveContentAt(&cell, this);
 					break;
 
 				case MARK_DOWN:
 				case MARK_DOWN_FORCED:
-					Map.Place_Down(cell, this);
+					Map.AddContentAt(&cell, this);
 					break;
 			}
 		}
