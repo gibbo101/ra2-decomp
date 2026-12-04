@@ -6946,9 +6946,9 @@ address,name,result,size,source,symbol
 0x0053A0B0,FUN_0053A0B0,MATCH,38,src/ion.cpp,?FUN_0053A0B0@@YIXXZ
 0x0053A0E0,LightningStorm::HasDeferment,MATCH,27,src/ion.cpp,?HasDeferment@LightningStorm@@SI_NXZ
 0x0053A100,IonStormClass::Is_Ion_Storm_Active,MATCH,6,src/ion.cpp,?Is_Ion_Storm_Active@IonStormClass@@SI_NXZ
-0x0053A110,FUN_0053A110,MATCH,15,src/ion.cpp,?FUN_0053A110@@YI_NXZ
+0x0053A110,NukeFlash::IsFadingIn,MATCH,15,src/ion.cpp,?IsFadingIn@NukeFlash@@SI_NXZ
 0x0053A120,FUN_0053A120,MATCH,15,src/ion.cpp,?FUN_0053A120@@YI_NXZ
-0x0053A130,FUN_0053A130,MATCH,3,src/ion.cpp,?FUN_0053A130@@YI_NXZ
+0x0053A130,HouseClass::IonSensitivesShouldBeOffline,MATCH,3,src/ion.cpp,?IonSensitivesShouldBeOffline@HouseClass@@QBE_NXZ
 0x0053A140,IonStormClass::Lightning_Bolt,MATCH,436,src/ion.cpp,?Lightning_Bolt@IonStormClass@@SIXVCell@@@Z
 0x0053A300,FUN_0053A300,MATCH,947,src/ion.cpp,?FUN_0053A300@@YIXVCoord@@@Z
 0x0053A6C0,IonStormClass::AI,MATCH,1165,src/ion.cpp,?AI@IonStormClass@@SIXXZ
@@ -6957,9 +6957,9 @@ address,name,result,size,source,symbol
 0x0053AC50,FUN_0053AC50,MATCH,48,src/ion.cpp,?FUN_0053AC50@@YIXXZ
 0x0053AC80,UpdateHashPalLighting,MATCH,119,src/ion.cpp,?UpdateHashPalLighting@@YIXHHH_N@Z
 0x0053AD00,FUN_0053AD00,MATCH,246,src/ion.cpp,?FUN_0053AD00@@YIXHHH_N@Z
-0x0053AE00,FUN_0053AE00,MATCH,72,src/ion.cpp,?FUN_0053AE00@@YIXXZ
-0x0053B400,FUN_0053B400,MATCH,11,src/ion.cpp,?FUN_0053B400@@YI_NXZ
-0x0053B410,FUN_0053B410,MATCH,72,src/ion.cpp,?FUN_0053B410@@YIXXZ
+0x0053AE00,LightningStorm::PrintMessage,MATCH,72,src/ion.cpp,?PrintMessage@LightningStorm@@SIXXZ
+0x0053B400,PsyDom::Active,MATCH,11,src/ion.cpp,?Active@PsyDom@@SI_NXZ
+0x0053B410,PsyDom::PrintMessage,MATCH,72,src/ion.cpp,?PrintMessage@PsyDom@@SIXXZ
 0x0053AE50,FUN_0053AE50,MATCH,227,src/ion.cpp,?FUN_0053AE50@@YIXPAVHouseClass@@VCell@@@Z
 0x0053AF40,FUN_0053AF40,MATCH,316,src/ion.cpp,?FUN_0053AF40@@YIXXZ
 0x0053B080,FUN_0053B080,MATCH,877,src/ion.cpp,?FUN_0053B080@@YIXXZ
@@ -6967,7 +6967,7 @@ address,name,result,size,source,symbol
 0x0053B460,FUN_0053B460,MATCH,252,src/ion.cpp,?FUN_0053B460@@YIXH@Z
 0x0053B560,FUN_0053B560,MATCH,544,src/ion.cpp,?FUN_0053B560@@YIXXZ
 0x0053B780,FUN_0053B780,MATCH,838,src/ion.cpp,?FUN_0053B780@@YIXPAVDSurface@@@Z
-0x0053BAD0,FUN_0053BAD0,MATCH,14,src/ion.cpp,?FUN_0053BAD0@@YI_NXZ
+0x0053BAD0,ChronoScreenEffect::Active,MATCH,14,src/ion.cpp,?Active@ChronoScreenEffect@@SI_NXZ
 0x0053BAE0,FUN_0053BAE0,MATCH,14,src/ion.cpp,?FUN_0053BAE0@@YI_NXZ
 0x0053BAF0,FUN_0053BAF0,MATCH,130,src/ion.cpp,?FUN_0053BAF0@@YIXXZ
 0x0053BB80,FUN_0053BB80,MATCH,27,src/ion.cpp,?FUN_0053BB80@@YIXXZ

@@ -6318,3 +6318,4 @@ address,name,symbol,evidence
 0x00B0B46C,SidebarClass::SidebarMiddleShape,?SidebarMiddleShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
 0x00B0B470,SidebarClass::SidebarBottomShape,?SidebarBottomShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
 0x007ED3D0,MapClass::RadiusCount,?RadiusCount@MapClass@@2QBHB,15 original operands in 9 matched functions resolve to this storage after accounting for the field offsets.
+0x007ED3D0,MapClass::RadiusCount,?RadiusCount@MapClass@@2QBHB,15 original operands in 9 matched functions resolve to this storage after accounting for the field offsets.
