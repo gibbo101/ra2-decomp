@@ -3886,7 +3886,6 @@ int FootClass::IronCurtain(int duration, HouseClass * source, bool force_shield)
 	return(BASECLASS::IronCurtain(duration, source, force_shield));
 }
 
-extern const double DAT_007E3570;
 extern const double DAT_007E9280 = 0.15;
 extern const double DAT_007E3860;
 
@@ -3920,11 +3919,11 @@ bool FootClass::Crash(ObjectClass * killer)
 		Kill_Cargo((TechnoClass *)killer);
 
 		if (RTTI != RTTI_INFANTRY && !ScenarioInit) {
-			RockingSidewaysPerFrame = Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E9280 * DAT_007E3570 + DAT_007E3860;
+			RockingSidewaysPerFrame = DAT_007E9280 * (Scen->RandomNumber(0, 0x7FFFFFFE) * (1.0 / 2147483646.0)) + DAT_007E3860;
 			if (Scen->RandomNumber(0, 1) == 0) {
 				RockingSidewaysPerFrame = -RockingSidewaysPerFrame;
 			}
-			RockingForwardsPerFrame = DAT_007E3860 * (Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E3570);
+			RockingForwardsPerFrame = DAT_007E3860 * (Scen->RandomNumber(0, 0x7FFFFFFE) * (1.0 / 2147483646.0));
 		}
 
 		Detach_This_From_All(this, false);
