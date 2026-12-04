@@ -2070,7 +2070,6 @@ wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 bool __fastcall FUN_005DB650(int count, bool full, bool ai);
 bool __fastcall FUN_007A2800(int count, bool full, bool ai);
 bool __fastcall Skirmish_Has_Computer_After(int count);
-wchar_t * __fastcall FUN_007B7140(WideWstring * text);
 
 static inline int Find_Map_Index(MultiMission * data)
 {
@@ -2179,7 +2178,7 @@ apply:
 
 	if (mode != NULL) {
 		HWND item = GetDlgItem(window, 0x6ec);
-		SendMessage(item, 0x4b2, 0, (LPARAM)FUN_007B7140(&mode->UIName));
+		SendMessage(item, 0x4b2, 0, (LPARAM)mode->UIName.text());
 	}
 	if (Session.Options.ScenarioIndex >= 0 && Session.Options.ScenarioIndex < Session.Scenarios.Count()) {
 		MultiMission * map = Session.Scenarios[Session.Options.ScenarioIndex];
