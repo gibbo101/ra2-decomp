@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "terrtype.h"
 #include "vein.h"
 #include "_map.h"
 #include "_mixfile.h"
@@ -879,7 +880,7 @@ HRESULT STDMETHODCALLTYPE VeinholeMonsterClass::Save(IStream * stream, BOOL clea
 }
 
 // FUNCTION: GAMEMD 0x0074EF00
-TerrainTypeClass const * VeinholeMonsterClass::GetTerrainType(void)
+ObjectTypeClass const * VeinholeMonsterClass::Class_Of(void) const
 {
 	return(Rule->VeinholeTypeClass);
 }

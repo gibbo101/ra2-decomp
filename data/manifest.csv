@@ -2083,7 +2083,7 @@ address,size,symbol,source,sha256
 0x00458810,432,?Get_Barrel_Matrix@BuildingClass@@QBE?AVMatrix3D@@XZ,src/building.cpp,0b168a8e36d342e6f2d43c3bd629b1834630e08f775215cdc85480274844f83d
 0x004589C0,60,?Storage_Level@BuildingClass@@QBEHXZ,src/building.cpp,861e13fb116ba9f821dd35ac2876d0ddef305e81a4f54a005438237dd2641d3f
 0x00458A00,121,?FUN_00458A00@BuildingClass@@QAE_NPBVCellClass@@@Z,src/building.cpp,78001d9f47503f632815539ce7a6fba642d0bd0cde358e676cede90278301ef8
-0x00458A80,809,?FUN_00458A80@BuildingClass@@QAE_NABVCoord@@W4Dir256@@@Z,src/building.cpp,99633b29ba89b749d8318b8642647478a1b1017a103949a0b2fd14ad6244462d
+0x00458A80,809,?ForceCreate@BuildingClass@@UAE_NAAVCoord@@I@Z,src/building.cpp,99633b29ba89b749d8318b8642647478a1b1017a103949a0b2fd14ad6244462d
 0x00458DB0,28,?Is_Weapon_Equipped@BuildingClass@@UBE_NXZ,src/building.cpp,3ab488912387ea85e69597e3a5519229396a0ab1f97e88576b9becb7b52820fc
 0x00458DD0,47,?CanOccupyFire@BuildingClass@@UBE_NXZ,src/building.cpp,7f229bb815b1e6299e1d52af053cd4baf4c467bd2105add38db612233e4b8461
 0x00458E00,74,?GetOccupyRangeBonus@BuildingClass@@UBEHXZ,src/building.cpp,d6f6a4a66f85bb732411d016912d25159583d76b7cd843f6eaaaad63bb1b63b9
@@ -2913,7 +2913,7 @@ address,size,symbol,source,sha256
 0x00486770,31,?Is_Tile_Train_Bridge@CellClass@@QBE_NXZ,src/cell.cpp,1c866bb549f630f9fcddd75d96a319a76f839359e2b53cd5c83f2e527b9e415f
 0x00486790,26,?Is_Tile_Clear_To_Sand_LAT@CellClass@@QBE_NXZ,src/cell.cpp,f2acc8a47322243024f3ff1cecd4c7a457d6d83427814b651d04531324453f9d
 0x004867B0,36,?Is_Tile_Clear_To_Green_LAT@CellClass@@QBE_NXZ,src/cell.cpp,dbcd5faf99d57b7c08c2f7e200931f8ee34530f3e25d644554af5d914e1a24e4
-0x004867E0,26,?Is_Tile_Not_Water@CellClass@@QBE_NXZ,src/cell.cpp,d0b5225fb39a04f8aa9d935583f6247d2f2dca7668f15f55950f2270e3dace12
+0x004867E0,26,?On_Ground@CellClass@@UBE_NXZ,src/cell.cpp,d0b5225fb39a04f8aa9d935583f6247d2f2dca7668f15f55950f2270e3dace12
 0x00486800,63,?Should_Draw_As_Cloaked@CellClass@@QBE_NW4HousesType@@@Z,src/cell.cpp,240ffef0316a62bf754728fa67825dff11ca191dc30544f3b202e76d94806279
 0x00486840,73,?Center_Coord@CellClass@@UBE?AVCoord@@XZ,src/cell.cpp,1b9dae078ab899b13386c302eae3128592bee4260868e68a6dc82e1ae5e3c03b
 0x00486890,107,?As_Coord@CellClass@@UBE?AVCoord@@XZ,src/cell.cpp,d1db794044931824325691920a2b6e9f1e9249bf8108e8cf01939ca5ae5fbe47
@@ -17054,7 +17054,7 @@ address,size,symbol,source,sha256
 0x0074EA70,740,?Load_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z,src/vein.cpp,686e94816ffd962120642be00577da4fdfabe0490be4558df45f5c42ed8f8797
 0x0074ED60,382,?Save_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z,src/vein.cpp,d7655e76c98ae2b544f6c3efc0ff4816ad0d8e29c310dc884b214f7d243644e4
 0x0074EEE0,23,?Save@VeinholeMonsterClass@@UAGJPAUIStream@@H@Z,src/vein.cpp,fdeb4bec045fd2fc1cd2d9c5b3733c9a75abef5d2a4e8d26c0423e7af71aedc2
-0x0074EF00,12,?GetTerrainType@VeinholeMonsterClass@@SIPBVTerrainTypeClass@@XZ,src/vein.cpp,058493fe6e970b32f189ef5373ebfa8fe9d681eaccc477a6110e69711a467994
+0x0074EF00,12,?Class_Of@VeinholeMonsterClass@@UBEPBVObjectTypeClass@@XZ,src/vein.cpp,058493fe6e970b32f189ef5373ebfa8fe9d681eaccc477a6110e69711a467994
 0x0074EF10,951,?Reduce_Veins_At@VeinholeMonsterClass@@QAEXPAVCellClass@@@Z,src/vein.cpp,ca6dd871c0494512f8f8c29d1416e34f46767d9516c482d2ecbf930e476fa4c9
 0x0074F2D0,56,?GetClassID@VeinholeMonsterClass@@UAGJPAU_GUID@@@Z,src/vein.cpp,45bb476cc9c224ec714f35c267d8c6dc7c34737846128c2d10bbe0e78f6af9fb
 0x0074F310,6,?Fetch_RTTI@VeinholeMonsterClass@@UBE?AW4RTTIType@@XZ,src/vein.cpp,26773f7f42c3685caf8060b7314a16fb62b4eb1ba6890e7cdac2abb7da546806
