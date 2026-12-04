@@ -21,7 +21,8 @@ HINSTANCE LanguageResources;
 
 extern LPDIRECTDRAW2 DAT_008A0E00;
 extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
-extern const GUID DAT_007F8130;
+#pragma comment(lib, "dxguid.lib")
+EXTERN_C const GUID IID_IDirect3DTexture2;
 LPDIRECTDRAWSURFACE DAT_0089F970;
 
 const DWORD DAT_0081FC60[3] = {0x5000, 0x24000, 0x5000};
@@ -59,7 +60,7 @@ Texture3D::Texture3D(int width, int height, int type)
 		switch (type) {
 			case 0:
 			case 2:
-				Surface->QueryInterface(DAT_007F8130, (void **)&Texture);
+				Surface->QueryInterface(IID_IDirect3DTexture2, (void **)&Texture);
 				break;
 
 			case 1:
