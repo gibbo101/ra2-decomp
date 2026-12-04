@@ -453,3 +453,9 @@ const char *ConnectionClass::Command_Name(int command)
 
 // SYNTHETIC: GAMEMD 0x0048C650
 // ??_GConnectionClass@@UAEPAXI@Z
+
+char const * ConnectionClass::Commands[PACKET_COUNT] = {
+	"ADATA",
+	"NDATA",
+	"ACK"
+};

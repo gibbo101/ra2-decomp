@@ -51,7 +51,7 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
-void __fastcall FUN_00694760(char * name, int type, bool a, bool b);
+bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bool show_progress);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 extern char ModemRXString[];
 extern Random2Class NonCriticalRandomNumber;
@@ -1434,7 +1434,7 @@ bool ModemHost::StartGame(bool load_game)
 
 			if (receivepacket.Command == SERIAL_REQ_SCENARIO) {
 				DebugString("About to call 'Send_Remote_File'.\n");
-				FUN_00694760(Scen->ScenarioName, GAME_MODEM, false, false);
+				Send_Remote_File(Scen->ScenarioName, GAME_MODEM, false, false);
 				break;
 			}
 		}

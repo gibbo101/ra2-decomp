@@ -1143,7 +1143,7 @@ void IPXManagerClass::Store_Stats(void)
 
 #include "dsurface.h"
 
-extern unsigned int DAT_00AC5210[];
+extern unsigned long DAT_00AC5210[8];
 
 // FUNCTION: GAMEMD 0x00542620
 void IPXManagerClass::Multiplayer_Debug_Print(void)

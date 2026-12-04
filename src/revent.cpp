@@ -69,7 +69,6 @@ const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 // _$E49
 Cell DAT_00B04D48[8];
 int DAT_00B04D88;
-extern Cell DAT_00B04D68;
 int DAT_00B04DD8;
 void Remember_Radar_Event_Cell(Cell const & cell);
 
@@ -421,7 +420,7 @@ void Remember_Radar_Event_Cell(Cell const & cell)
 Cell Recall_Radar_Event_Cell(void)
 {
 	if (DAT_00B04D88 == -1) {
-		return(DAT_00B04D68);
+		return(CELL_NONE);
 	}
 	DAT_00B04DD8 = DAT_00B04D88;
 	return(DAT_00B04D48[DAT_00B04D88]);
@@ -433,7 +432,7 @@ void Reset_Radar_Event_Cells(void)
 	DAT_00B04D88 = -1;
 	DAT_00B04DD8 = -1;
 	for (int i = 0; i < 8; i++) {
-		DAT_00B04D48[i] = DAT_00B04D68;
+		DAT_00B04D48[i] = CELL_NONE;
 	}
 }
 
@@ -481,10 +480,10 @@ template class DynamicVectorClass<RadarEventClass *>;
 // FUNCTION: GAMEMD 0x00660BE0
 Cell Recall_Previous_Radar_Event_Cell(void)
 {
-	if (DAT_00B04D88 == -1) return DAT_00B04D68;
+	if (DAT_00B04D88 == -1) return CELL_NONE;
 	int previous = DAT_00B04DD8 - 1;
 	if (previous < 0) previous += 8;
-	if (DAT_00B04D48[previous] == DAT_00B04D68) {
+	if (DAT_00B04D48[previous] == CELL_NONE) {
 		Cell result = DAT_00B04D48[DAT_00B04D88];
 		DAT_00B04DD8 = DAT_00B04D88;
 		return result;
