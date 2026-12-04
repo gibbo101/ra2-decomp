@@ -21,8 +21,8 @@ section, and this is where its bytes come from:
 | Section | From source | VC6 runtime library | The original's bytes |
 |---|---:|---:|---:|
 | Code | 97.8% | 2.2% | under 0.01% |
-| Initialised data (vtables, RTTI, strings, floats, globals, initialiser tables) | 87.1% | 3.7% | 9.2% |
-| Zero-initialised data | 97.8% declared | 0.2% | 2.0% undeclared |
+| Initialised data (vtables, RTTI, strings, floats, globals, initialiser tables) | 88.8% | 3.7% | 7.5% |
+| Zero-initialised data | 98.3% declared | 0.2% | 1.5% undeclared |
 | Resources (dialog, menu and version templates; artwork from your copy) | 16.5% | | 83.5% |
 
 Because everything is pinned to its retail address, the build is not yet relocatable: adding a
