@@ -952,7 +952,8 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 
 extern DynamicVectorClass<VirtualObject *> DAT_00884D90;
 extern DynamicVectorClass<VirtualObject *> DAT_00884DC0;
-extern VirtualObject * DAT_0087F6CC;
+#include "convert.h"
+extern ConvertClass * SidebarDrawer;
 extern VirtualObject * DAT_0087F6D0;
 extern VirtualObject * DAT_00884DD8;
 extern VirtualObject * DAT_00884DDC;
@@ -989,7 +990,7 @@ extern VirtualObject * DAT_00884E74;
 extern VirtualObject * DAT_00884E78;
 extern VirtualObject * DAT_00887320;
 extern VirtualObject * DAT_0089DDC0;
-extern VirtualObject * DAT_00B1D140;
+extern ConvertClass * EightBitDrawer;
 extern unsigned char * DAT_0089DDBC;
 extern HINSTANCE DAT_0089F974;
 void Speech_Free_All(void);
@@ -1108,9 +1109,9 @@ void __cdecl Prog_End(void)
 		delete MouseDrawer;
 		MouseDrawer = NULL;
 	}
-	if (DAT_0087F6CC != NULL) {
-		delete DAT_0087F6CC;
-		DAT_0087F6CC = NULL;
+	if (SidebarDrawer != NULL) {
+		delete SidebarDrawer;
+		SidebarDrawer = NULL;
 	}
 	if (DAT_0087F6D0 != NULL) {
 		delete DAT_0087F6D0;
@@ -1120,9 +1121,9 @@ void __cdecl Prog_End(void)
 		delete CameoDrawer;
 		CameoDrawer = NULL;
 	}
-	if (DAT_00B1D140 != NULL) {
-		delete DAT_00B1D140;
-		DAT_00B1D140 = NULL;
+	if (EightBitDrawer != NULL) {
+		delete EightBitDrawer;
+		EightBitDrawer = NULL;
 	}
 	if (EightBitSurface != NULL) {
 		delete EightBitSurface;

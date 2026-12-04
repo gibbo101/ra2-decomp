@@ -60,6 +60,8 @@
 #include "color.hh"
 #include <cmath>
 
+bool SidebarClass::IsToBlitSidebar;
+
 // SYNTHETIC: GAMEMD 0x006A4A00 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006A4A20 SYMBOL

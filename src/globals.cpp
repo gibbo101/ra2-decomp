@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_surface.h"
 #include "geometry.h"
 #include "rect.h"
 #include "vector.h"
@@ -29,6 +30,8 @@ bool UserInputLocked;
 wchar_t DAT_00887734[] = L"";
 
 char DAT_00889F64[] = "";
+
+Surface * TileSurface;
 
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
