@@ -30,6 +30,8 @@ static inline void Reset_Defaults(BitFont * font)
 }
 
 
+BitFont * BitFont::Instance;
+
 // SYNTHETIC: GAMEMD 0x00433860 SYMBOL
 // _$E8
 
@@ -391,14 +393,8 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 	return State_2C + width + x;
 }
 
-struct Drawing {
-	static int RedShiftLeft;
-	static int RedShiftRight;
-	static int BlueShiftLeft;
-	static int BlueShiftRight;
-	static int GreenShiftLeft;
-	static int GreenShiftRight;
-};
+
+#include "dsurface.h"
 
 extern RGBClass const WhiteColor;
 
@@ -420,14 +416,14 @@ int BitFont::Draw_String(wchar_t const * text, int x, int y, int w, int h)
 					return x + width;
 				}
 				if (t < 8) {
-					unsigned char r = (saved >> Drawing::RedShiftLeft) << Drawing::RedShiftRight;
-					unsigned char b = (saved >> Drawing::BlueShiftLeft) << Drawing::BlueShiftRight;
-					unsigned char g = (saved >> Drawing::GreenShiftLeft) << Drawing::GreenShiftRight;
+					unsigned char r = (saved >> DSurface::RedRight) << DSurface::RedLeft;
+					unsigned char b = (saved >> DSurface::BlueRight) << DSurface::BlueLeft;
+					unsigned char g = (saved >> DSurface::GreenRight) << DSurface::GreenLeft;
 					RGBClass c = RGBClass(r, g, b);
 					c.Adjust(ratio, WhiteColor);
-					Color = (unsigned short)(((c.Get_Green() >> Drawing::GreenShiftRight) << Drawing::GreenShiftLeft)
-						| ((c.Get_Blue() >> Drawing::BlueShiftRight) << Drawing::BlueShiftLeft)
-						| ((c.Get_Red() >> Drawing::RedShiftRight) << Drawing::RedShiftLeft));
+					Color = (unsigned short)(((c.Get_Green() >> DSurface::GreenLeft) << DSurface::GreenRight)
+						| ((c.Get_Blue() >> DSurface::BlueLeft) << DSurface::BlueRight)
+						| ((c.Get_Red() >> DSurface::RedLeft) << DSurface::RedRight));
 				}
 				count++;
 				ratio += 31;

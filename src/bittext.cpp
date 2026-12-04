@@ -5,16 +5,11 @@
 
 #include "always.h"
 #include "rect.h"
+#include "dsurface.h"
 #include "bitfont.h"
 #include "rgb.h"
 
 struct Drawing {
-	static int RedShiftLeft;
-	static int RedShiftRight;
-	static int GreenShiftLeft;
-	static int GreenShiftRight;
-	static int BlueShiftLeft;
-	static int BlueShiftRight;
 	static int RGB_To_Int(int red, int green, int blue);
 };
 
@@ -23,9 +18,9 @@ extern RGBClass WhiteColor;
 inline RGBClass Int_To_RGB(int color)
 {
 	return RGBClass(
-		(unsigned char)((unsigned short)color >> Drawing::RedShiftLeft) << Drawing::RedShiftRight,
-		(unsigned char)((unsigned short)color >> Drawing::GreenShiftLeft) << Drawing::GreenShiftRight,
-		(unsigned char)((unsigned short)color >> Drawing::BlueShiftLeft) << Drawing::BlueShiftRight);
+		(unsigned char)((unsigned short)color >> DSurface::RedRight) << DSurface::RedLeft,
+		(unsigned char)((unsigned short)color >> DSurface::GreenRight) << DSurface::GreenLeft,
+		(unsigned char)((unsigned short)color >> DSurface::BlueRight) << DSurface::BlueLeft);
 }
 
 inline int RGB_To_Int(RGBClass const & rgb)
@@ -343,7 +338,7 @@ bool BitText::DrawBold(BitFont * font, Surface * surface, wchar_t const * text, 
 // FUNCTION: GAMEMD 0x004355D0
 int Drawing::RGB_To_Int(int red, int green, int blue)
 {
-	return ((red >> RedShiftRight) << RedShiftLeft)
-		| ((green >> GreenShiftRight) << GreenShiftLeft)
-		| ((blue >> BlueShiftRight) << BlueShiftLeft);
+	return ((red >> DSurface::RedLeft) << DSurface::RedRight)
+		| ((green >> DSurface::GreenLeft) << DSurface::GreenRight)
+		| ((blue >> DSurface::BlueLeft) << DSurface::BlueRight);
 }
