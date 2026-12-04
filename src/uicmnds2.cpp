@@ -462,3 +462,14 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text)
 	DAT_00B1CF94 = (DAT_00B1CF94 + 1) & 7;
 	return buffer;
 }
+
+CSFLanguages StringTable::Language = CSF_UNKNOWN;
+int StringTable::MaxLabelLen;
+char * StringTable::FileName;
+int StringTable::LabelCount;
+int StringTable::ValueCount;
+CSFLabel * StringTable::Labels;
+wchar_t ** StringTable::Values;
+char ** StringTable::ExtraValues;
+int StringTable::IsLoaded;
+CSFString * StringTable::LastLoadedString;
