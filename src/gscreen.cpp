@@ -277,7 +277,6 @@ void GScreenClass::Blit_Display(void)
 	}
 }
 
-extern bool DAT_00884D2E;
 extern bool TacticalActive;
 extern Rect * DAT_00B0FC58;
 
@@ -363,7 +362,7 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 
 	if (TacticalActive) {
 		bool showing = ToolTips != NULL && ToolTips->IsToolTipShowing();
-		if (!DAT_00884D2E && Map.ScreenY == 0 && !showing) {
+		if (!Map.unknown_byte_5546 && Map.ScreenY == 0 && !showing) {
 			dest_rect.Height -= DAT_00B0FC58->Height;
 			src_rect.Height -= DAT_00B0FC58->Height;
 		}

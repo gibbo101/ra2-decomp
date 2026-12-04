@@ -605,3 +605,7 @@ int * EnumDisplayModes(DWORD minw, DWORD minh, DWORD maxw, DWORD maxh, DWORD bit
 
 // TEMPLATE: GAMEMD 0x004A4E30
 // ??0?$VectorClass@PAU_DDSURFACEDESC@@@@QAE@HPBQAU_DDSURFACEDESC@@@Z
+
+unsigned char CurrentPalette[768];
+
+int VideoModeBitsPerPixel = 0;

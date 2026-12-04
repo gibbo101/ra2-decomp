@@ -258,3 +258,5 @@ void LightConvertClass::Apply_Tint(int red_tint, int green_tint, int blue_tint, 
 LightConvertClass::~LightConvertClass(void)
 {
 }
+
+DSurfaceColorMode DAT_00829D20 = COLORMODE_INVALID;

@@ -76,7 +76,6 @@
 // SYNTHETIC: GAMEMD 0x00539540 SYMBOL
 // _$E47
 
-extern Cell DAT_00A9F9F8;
 
 struct ScreenEffect {
 	virtual ~ScreenEffect(void);
@@ -85,7 +84,7 @@ struct ScreenEffect {
 extern ScreenEffect * DAT_00A9FA9C;
 extern int DAT_00A9FA98;
 extern int DAT_00A9FAB0;
-void __fastcall FUN_0053AD00(int, int, int, bool);
+void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
 void __fastcall FUN_0053C280(void);
 void __fastcall FUN_0053AC50(void);
 void __fastcall FUN_0053AF40(void);
@@ -95,9 +94,6 @@ int __fastcall FUN_006D2120(int);
 #include "revent.h"
 DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(HashIterator * it);
 int __fastcall SchemeLibrary_Count(void);
-extern int DAT_00A9FA84;
-extern int DAT_00A9FA90;
-extern Coord DAT_00A9FA30;
 extern int DAT_007ED3D0[];
 namespace Unsorted { extern Cell CellSpreadTable[]; extern int MuteSWLaunches; }
 
@@ -106,8 +102,8 @@ namespace Unsorted { extern Cell CellSpreadTable[]; extern int MuteSWLaunches; }
 
 
 
-Cell LightningStorm::Coords = DAT_00A9F9F8;
-Cell PsyDom::Coords = DAT_00A9F9F8;
+Cell LightningStorm::Coords = CELL_NONE;
+Cell PsyDom::Coords = CELL_NONE;
 DynamicVectorClass<AnimClass const *> LightningStorm::CloudsManifesting;
 
 DynamicVectorClass<AnimClass const *> LightningStorm::CloudsPresent;
@@ -133,8 +129,8 @@ DynamicVectorClass<AnimClass const *> LightningStorm::BoltsPresent;
 // FUNCTION: GAMEMD 0x00539760
 void IonStormClass::Init(void)
 {
-	PsyDom::Coords = DAT_00A9F9F8;
-	LightningStorm::Coords = DAT_00A9F9F8;
+	PsyDom::Coords = CELL_NONE;
+	LightningStorm::Coords = CELL_NONE;
 	LightningStorm::Active = false;
 	NukeFlash::Status = 0;
 	LightningStorm::StartTime = -1;
@@ -334,7 +330,7 @@ void IonStormClass::Set_Ion_Storm_Active(bool active)
 // FUNCTION: GAMEMD 0x00539EB0
 void IonStormClass::Ion_Storm_Begin(int duration, int deferment, Cell cell, HouseClass * owner)
 {
-	if (cell == DAT_00A9F9F8) {
+	if (cell == CELL_NONE) {
 		while (!Map.In_Radar(cell)) {
 			short y = Random_Pick(0, Map.MapRect.Height);
 			short x = Random_Pick(0, Map.MapRect.Width);
@@ -393,7 +389,7 @@ void FUN_0053A0B0(void)
 	if (LightningStorm::Active) {
 		LightningStorm::Active = false;
 		LightningStorm::Owner = NULL;
-		LightningStorm::Coords = DAT_00A9F9F8;
+		LightningStorm::Coords = CELL_NONE;
 		FUN_0053C280();
 	}
 }
@@ -434,9 +430,9 @@ void IonStormClass::Lightning_Bolt(Cell cell)
 	CellClass * cellptr = &Map[cell];
 	int half = ((short const *)Rule->WeatherConBolts[0]->Get_Image_Data())[2] / 2;
 	int zz = FUN_006D2120(half);
-	int bheight = (cellptr->IsUnderBridge ? DAT_00A9FA84 : 0);
-	Coord coord(cell, zz + bheight + cellptr->Height * DAT_00A9FA90);
-	if (coord != DAT_00A9FA30) {
+	int bheight = (cellptr->IsUnderBridge ? BRIDGE_LEPTON_HEIGHT : 0);
+	Coord coord(cell, zz + bheight + cellptr->Height * LEVEL_LEPTON_H);
+	if (coord != COORD_NONE) {
 		AnimTypeClass const * type = Rule->WeatherConClouds.Pick(Scen->RandomNumber);
 		AnimClass * anim = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
 		LightningStorm::CloudsManifesting.Add(anim);
@@ -741,7 +737,7 @@ void FUN_0053AF40(void)
 			type = anim->Type;
 			if (((SHPStruct const *)type->Get_Image_Data())->Count - anim->Animation.Fetch_Stage() <= 1) {
 				PsyDom::Status = 5;
-				PsyDom::Coords = DAT_00A9F9F8;
+				PsyDom::Coords = CELL_NONE;
 				PsyDom::Anim = NULL;
 				FUN_0053C280();
 			}
@@ -815,8 +811,8 @@ extern float DAT_00A9FAA4;
 extern bool DAT_00A9FA94;
 extern DSurface * DAT_00A9FAAC;
 extern int DAT_00A9FAA8;
-extern bool DAT_00A9FAD1;
-extern AudioController DAT_00A9F9B8;
+bool DAT_00A9FAD1;
+AudioController DAT_00A9F9B8;
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);
 void __fastcall FUN_007518C0(bool enabled);
@@ -1274,3 +1270,11 @@ template class DynamicVectorClass<AnimClass const *>;
 template class VectorClass<AnimClass const *>;
 
 #include <math.h>
+
+int PsyDom::Status;
+AnimClass * PsyDom::Anim;
+HouseClass * PsyDom::Owner;
+
+int NukeFlash::Status;
+int NukeFlash::StartTime = -1;
+int NukeFlash::Duration = -1;

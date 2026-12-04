@@ -6276,3 +6276,7 @@ address,name,symbol,evidence
 0x00B04970,CELL_DIAG_SLOPE_ANGLE,src/radar.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049F4,BRIDGE_LEPTON_HEIGHT,src/radar.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049E8,CELL_CENTER_COORD,src/radar.cpp::_CELL_CENTER_COORD,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
+0x007F7D50,IID_IDirectDraw2,_IID_IDirectDraw2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c1613 in src/dsurface.cpp references it.
+0x007F8070,IID_IDirect3D2,_IID_IDirect3D2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c1629 in src/dsurface.cpp references it.
+0x007F80B0,IID_IDirect3DHALDevice,_IID_IDirect3DHALDevice,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c16c6 in src/dsurface.cpp references it.
+0x007F8130,IID_IDirect3DTexture2,_IID_IDirect3DTexture2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4a3351 in src/data.cpp references it.
