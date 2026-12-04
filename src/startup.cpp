@@ -988,7 +988,8 @@ extern VirtualObject * DAT_00884E70;
 extern VirtualObject * DAT_00884E74;
 extern VirtualObject * DAT_00884E78;
 extern VirtualObject * DAT_00887320;
-extern VirtualObject * DAT_0089DDC0;
+#include "bsurface.h"
+extern BSurface * CloakingSurface;
 extern VirtualObject * DAT_00B1D140;
 extern unsigned char * DAT_0089DDBC;
 extern HINSTANCE DAT_0089F974;
@@ -1128,9 +1129,9 @@ void __cdecl Prog_End(void)
 		delete EightBitSurface;
 		EightBitSurface = NULL;
 	}
-	if (DAT_0089DDC0 != NULL) {
-		delete DAT_0089DDC0;
-		DAT_0089DDC0 = NULL;
+	if (CloakingSurface != NULL) {
+		delete CloakingSurface;
+		CloakingSurface = NULL;
 	}
 	if (DAT_0089DDBC != NULL) {
 		delete DAT_0089DDBC;
