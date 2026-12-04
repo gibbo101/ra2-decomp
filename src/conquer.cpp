@@ -446,7 +446,7 @@ void __fastcall Stamp_Their_Timing(int index);
 unsigned int Compute_Name_CRC_W(wchar_t * name);
 void Destroy_Connection(int id, int error);
 bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address);
-void __fastcall FUN_00752B70(unsigned char taunt);
+int __fastcall Play_Taunt(char taunt);
 
 #include "ownertalk.h"
 int DAT_0081D4E4 = 1200;
@@ -661,7 +661,7 @@ void IPX_Call_Back(void)
 						}
 						if (msg_ok) {
 							if ((Session.LANTaunts && Session.Type == GAME_IPX) || (Session.WOLTaunts && Session.Type == GAME_INTERNET)) {
-								FUN_00752B70(Session.GPacket.Taunt.ID);
+								Play_Taunt(Session.GPacket.Taunt.ID);
 							}
 						}
 						break;

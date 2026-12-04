@@ -1104,7 +1104,6 @@ FactoryClass * HouseClass::Factory_Producing_This(ObjectTypeClass const * object
 	return(fptr);
 }
 
-extern bool FUN_007529E0(void);
 int DAT_00A8F040;
 
 // FUNCTION: GAMEMD 0x004F8440
@@ -1144,7 +1143,7 @@ void HouseClass::AI()
 	}
 	if (IsToWin && BorrowedTime.Value() == 0 && (Session.Type != 0 || Blockage <= 0)) {
 		CDTimerClass<SystemTimerClass> speech_wait(120);
-		while (FUN_007529E0() && speech_wait.Value() != 0)
+		while (Is_Speaking() && speech_wait.Value() != 0)
 			Call_Back();
 		IsToWin = false;
 		if (Is_Player_Control())
@@ -1160,7 +1159,7 @@ void HouseClass::AI()
 	}
 	if (IsToLose && BorrowedTime.Value() == 0) {
 		CDTimerClass<SystemTimerClass> speech_wait(120);
-		while (FUN_007529E0() && speech_wait.Value() != 0)
+		while (Is_Speaking() && speech_wait.Value() != 0)
 			Call_Back();
 		if (Session.Type == 0) {
 			if (Is_Player_Control())

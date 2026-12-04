@@ -2761,7 +2761,7 @@ void __fastcall FUN_007336C0(bool redraw);
 void FUN_00734120(void);
 BuildingClass * FUN_007342A0(void);
 BuildingClass * FUN_007342B0(void);
-void __fastcall FUN_00752B70(unsigned char code);
+int __fastcall Play_Taunt(char code);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 int DAT_00825C88 = -1;
 namespace Unsorted { extern int MuteSWLaunches; }
@@ -3055,7 +3055,7 @@ class TauntCommandClass : public CommandClass
 							packet.Taunt.NameCRC = Compute_Name_CRC_W(Session.GameName);
 							unsigned char house = Session.Players[0]->Player.House << 4;
 							packet.Taunt.ID = house ^ ((house ^ Team) & 0x0F);
-							FUN_00752B70(packet.Taunt.ID);
+							Play_Taunt(packet.Taunt.ID);
 
 							packet.Taunt.Recipients = 0;
 							int house_count = Houses.Count();

@@ -373,26 +373,24 @@ void __fastcall Speech_Stop(bool clear)
 	}
 }
 
-// FUNCTION: GAMEMD 0x007529E0
-int FUN_007529E0(void)
+static bool Speech_Lists_Empty(void)
 {
-	Speak_AI();
-	if (DAT_00B1D4CC) {
-		if (AudioStreamerIsPlaying(DAT_00B1D4CC)) {
-			goto busy;
-		}
-		if (DAT_00B1D3C8.prev != &DAT_00B1D3C8 || DAT_00B1D3F0.prev != &DAT_00B1D3F0 || DAT_00B1D4B8) {
-			goto busy;
-		}
-		for (int i = 0; i < 4; i++) {
-			if (DAT_00B1D450[i].prev != &DAT_00B1D450[i]) {
-				goto busy;
-			}
+	if (DAT_00B1D3C8.prev != &DAT_00B1D3C8 || DAT_00B1D3F0.prev != &DAT_00B1D3F0 || DAT_00B1D4B8) {
+		return false;
+	}
+	for (int i = 0; i < 4; i++) {
+		if (DAT_00B1D450[i].prev != &DAT_00B1D450[i]) {
+			return false;
 		}
 	}
-	return 0;
-busy:
-	return 1;
+	return true;
+}
+
+// FUNCTION: GAMEMD 0x007529E0
+bool Is_Speaking(void)
+{
+	Speak_AI();
+	return DAT_00B1D4CC && (AudioStreamerIsPlaying(DAT_00B1D4CC) || !Speech_Lists_Empty());
 }
 
 // FUNCTION: GAMEMD 0x00752A40
@@ -453,7 +451,7 @@ void Aux_Stream_Shutdown(void)
 }
 
 // FUNCTION: GAMEMD 0x00752B70
-int __fastcall FUN_00752B70(int taunt)
+int __fastcall Play_Taunt(char taunt)
 {
 	if (DAT_00B1D4D8 && !DAT_00B1D480) {
 		char number = taunt & 0xf;

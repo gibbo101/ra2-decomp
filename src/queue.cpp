@@ -1164,7 +1164,7 @@ void __fastcall Send_FrameSync(ConnManClass *net, int cmd_count)
 }
 
 void Destroy_Null_Connection(int id, int error);
-void __fastcall FUN_00752B70(unsigned char code);
+int __fastcall Play_Taunt(char code);
 
 // FUNCTION: GAMEMD 0x0064A630
 RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_time)
@@ -1215,7 +1215,7 @@ RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_t
 
 	if (serial_packet->Command == 0x78) {
 		if ((Session.LANTaunts && Session.Type == GAME_IPX) || (Session.WOLTaunts && Session.Type == GAME_INTERNET)) {
-			FUN_00752B70(*(unsigned char *)&serial_packet->Message.Message[0]);
+			Play_Taunt(*(unsigned char *)&serial_packet->Message.Message[0]);
 			return(RC_SERIAL_PROCESSED);
 		}
 		return(RC_SERIAL_PROCESSED);
