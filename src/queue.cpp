@@ -136,14 +136,14 @@ int __fastcall FUN_005422D0(IPXManagerClass *ipx);
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
 char const * __fastcall FUN_005B3950(int mission);
-extern int DAT_00B04468;
-extern bool DAT_00B04470;
+int DAT_00B04468;
+bool DAT_00B04470;
 bool DAT_00B04894;
 HWND DAT_00AC6658;
 int DAT_00B04898;
 extern long DAT_00AFA418;
 extern wchar_t DAT_00887734[];
-extern wchar_t const DAT_0082083C[];
+
 extern RGBClass DAT_00A8EAE4;
 
 struct QueueRecord {
@@ -384,8 +384,8 @@ void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Load_Interface_Art(void);
 void Mono_Window_Hide(void);
 void Mono_Window_Show(void);
-extern int DAT_00AFA338[8];
-extern int DAT_00AFA42C[8];
+int DAT_00AFA338[8];
+int DAT_00AFA42C[8];
 int SavedUnitCounts[64];
 void Reset_Ping_Counters(void);
 int __fastcall Send_Packets(ConnManClass *net, char *multi_packet_buf, int multi_packet_max, int max_ahead, int my_sent);
@@ -1539,7 +1539,7 @@ int __fastcall Handle_Timeout(ConnManClass *net, FrameSyncStruct *their)
 
 extern int DAT_00AFA338[8];
 extern int DAT_00AFA42C[8];
-extern xTargetClass DAT_00AC5230[8][128];
+xTargetClass DAT_00AC5230[8][128];
 
 // FUNCTION: GAMEMD 0x0064B4D0
 bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, EventClass::EventData::MegaMissionData * mission, xTargetClass * targets, bool store)
@@ -4166,16 +4166,16 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 					_DrawMessage(-1, DAT_00887734, list);
 					if (Session.Type == GAME_INTERNET) {
 						wcscpy(buf, WAIT_TEXT("TXT_RECONNECT_HELP3", 3928));
-						wcscat(buf, DAT_0082083C);
+						wcscat(buf, L" ");
 						wcscat(buf, WAIT_TEXT("TXT_RECONNECT_HELP3B", 3930));
-						wcscat(buf, DAT_0082083C);
+						wcscat(buf, L" ");
 						wcscat(buf, WAIT_TEXT("TXT_RECONNECT_HELP3C", 3932));
 						_DrawMessage(-1, buf, list);
 						_DrawMessage(-1, DAT_00887734, list);
 					}
 					if (Session.Type == GAME_INTERNET || Session.Type == GAME_IPX) {
 						wcscpy(buf, WAIT_TEXT("TXT_RECONNECT_HELP2", 3939));
-						wcscat(buf, DAT_0082083C);
+						wcscat(buf, L" ");
 						if (Session.Type == GAME_INTERNET) {
 							wcscat(buf, WAIT_TEXT("TXT_RECONNECT_HELP2B", 3943));
 						} else if (Session.Type == GAME_IPX) {
@@ -4577,3 +4577,5 @@ void __fastcall Draw_Sync_Bars(HWND window)
 }
 
 unsigned int ScenarioCRC;
+
+unsigned long DAT_00AC5210[8];
