@@ -61,7 +61,7 @@ extern void __cdecl FUN_004068E0(char const * format, ...);
 extern char DAT_00889F64[];
 extern char DAT_00B0F1F8[];
 extern bool DAT_00A8ED64;
-extern bool DAT_0089E3A0;
+#include "cd.h"
 extern AudioAttribs * AudioScoreAttribs;
 extern AudioAttribs * AudioFadeAttribs;
 
@@ -283,7 +283,7 @@ int ThemeClass::Play_Song(ThemeType theme)
 		if (theme != THEME_NONE && theme != THEME_QUIET) {
 			if (theme > THEME_NONE && Volume > 0) {
 				Score = theme;
-				int cd = DAT_0089E3A0 ? 0 : FUN_004790A0(0);
+				int cd = CD::Is_Override_Swap() ? 0 : FUN_004790A0(0);
 				if (Stream && cd > -1) {
 					AudioStreamerPlayWAV(Stream, Theme_File_Name(theme), 1);
 					Current = theme;

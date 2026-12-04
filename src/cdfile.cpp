@@ -276,3 +276,5 @@ void CDFileClass::Find_Close(void)
 		FindFileHandle = INVALID_HANDLE_VALUE;
 	}
 }
+
+char CDFileClass::RawPath[512];
