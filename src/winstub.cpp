@@ -82,7 +82,7 @@ void Audio_Focus_Lose(void);
 void Audio_Focus_Regain(void);
 
 extern WWMouseClass * DAT_00887640;
-extern bool DAT_00B73560;
+bool DAT_00B73560;
 
 // SYNTHETIC: GAMEMD 0x007773A0 SYMBOL
 // _$E103
@@ -156,10 +156,10 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #define GET_WHEEL_DELTA_WPARAM(wParam) ((short)HIWORD(wParam))
 #endif
 extern int DAT_00822D1C;
-extern bool _MouseWheel;
+bool _MouseWheel;
 extern bool DAT_00884D34;
 extern bool DAT_00A8ED81;
-extern int IMEResult;
+int IMEResult;
 extern wchar_t IMEResultString[];
 extern WWMouseClass * DAT_00887640;
 
@@ -381,17 +381,17 @@ char *Build_Version_String(char * buffer, int buflen)
 	return(buffer);
 }
 
-extern HICON ProgramIcon;
-extern HCURSOR ProgramCursor;
-extern int ShowCommand;
+HICON ProgramIcon;
+HCURSOR ProgramCursor;
+int ShowCommand;
 extern wchar_t IMECompositionTerminator;
 extern "C" unsigned int __cdecl _mbsnccnt(const unsigned char * string, unsigned int count);
 
 namespace OwnerDraw {
 	extern wchar_t IMECompositionString[];
-	extern int IMECompositionStringLength;
-	extern int IMECompositionCursorPos;
-	extern int IMEComposing;
+	int IMECompositionStringLength;
+	int IMECompositionCursorPos;
+	int IMEComposing;
 	void CancelIMEComposition(void);
 	void UpdateIMECompositionString(void);
 }
