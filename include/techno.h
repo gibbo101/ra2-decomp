@@ -524,7 +524,7 @@ class TechnoClass : public RadioClass
 		bool Is_Draining(void) const;
 		virtual void UpdateSight(bool, bool, bool, HouseClass *, int);
 		virtual void vt_entry_48C(bool, bool, bool, HouseClass *);
-		virtual bool ForceCreate(Coord & coord, unsigned unk = 0) = 0;
+		virtual bool ForceCreate(Coord & coord, unsigned unk = 0);
 		virtual void Radar_Track(void);
 		virtual void Radar_Untrack(void);
 		virtual void Plot_On_Radar(void) const;

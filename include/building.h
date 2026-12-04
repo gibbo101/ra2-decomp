@@ -272,6 +272,7 @@ class BuildingClass : public TechnoClass
 		bool FUN_004587D0(ObjectTypeClass const * type);
 		int Storage_Level(void) const;
 		bool FUN_00458A00(CellClass const * cell);
+		bool FUN_00458A80(Coord const & coord, Dir256 dir);
 		void UpdateBunker(void);
 		void UnloadBunker(void);
 		void ClearBunker(void);
