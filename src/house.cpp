@@ -4116,7 +4116,7 @@ void HouseClass::Write_All(CCINIClass & ini)
 	}
 }
 
-SideType FUN_006A46D0(char const * name);
+#include "side.h"
 
 
 // FUNCTION: GAMEMD 0x00501210
@@ -4206,7 +4206,7 @@ bool HouseClass::Is_Allowed_To_Ally(HouseClass * house) const
 		}
 	}
 
-	if (house->Class->Side == FUN_006A46D0("Civilian") && Session.Type != GAME_NORMAL) {
+	if (house->Class->Side == SideClass::From_Name("Civilian") && Session.Type != GAME_NORMAL) {
 		return(false);
 	}
 
@@ -6008,10 +6008,10 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 }
 
 // SYNTHETIC: GAMEMD 0x00506B70 SYMBOL
-// _$E206
+// _$E207
 
 // SYNTHETIC: GAMEMD 0x00506B80 SYMBOL
-// _$E205
+// _$E206
 
 // FUNCTION: GAMEMD 0x00506B90
 Cell HouseClass::Where_To_Place_Upgrade(BuildingTypeClass const * upgrade) const

@@ -92,7 +92,6 @@ bool __fastcall FUN_005224E0(FootClass * infantry);
 void __fastcall LightningStorm_Start(int duration, int deferment, int center, bool flag);
 extern int DAT_00B0E948;
 void __fastcall FUN_005BF260(VQType movie, ThemeType theme, bool a, bool b, bool c);
-void __fastcall FUN_0070F120(FootClass * unit, TalkType bubble);
 
 BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
 BuildingClass * __fastcall Pick_Own_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
@@ -2581,7 +2580,7 @@ void TeamClass::TMission_PLAY_ANIM(TeamMissionClass * mission, bool first_time)
 void TeamClass::TMission_TALK_BUBBLE(TeamMissionClass * mission, bool first_time)
 {
 	if (first_time) {
-		FUN_0070F120(Member, (TalkType)mission->Data.Value);
+		TechnoClass::Set_Talker(Member, (TalkType)mission->Data.Value);
 		IsNextMission = true;
 	}
 }

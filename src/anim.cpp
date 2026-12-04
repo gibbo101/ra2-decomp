@@ -70,7 +70,7 @@ extern const double DAT_007E3570;
 class AudioEvent;
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 bool __fastcall Psychic_Detector_Covers_Cell(HouseClass * house, CellClass * cell);
-SideType FUN_006A46D0(char const * name);
+#include "side.h"
 
 namespace FPSCounter { extern unsigned CurrentFrameRate; }
 namespace Detail { unsigned GetMinFrameRate(void); }
@@ -418,7 +418,7 @@ Cell const * AnimClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x00423920 SYMBOL
-// _$E171
+// _$E172
 
 // FUNCTION: GAMEMD 0x00423930
 BounceResultType AnimClass::Bounce_AI(void)
@@ -682,7 +682,7 @@ void AnimClass::AI(void)
 						if (Type->MakeInfantry <= Rule->AnimToInfantry.Count()) {
 							if (Owner == NULL || Owner->IsDefeated) {
 								int count = Houses.Count();
-								SideType side = FUN_006A46D0("Civilian");
+								SideType side = SideClass::From_Name("Civilian");
 								for (int i = 0; i < count; i++) {
 									if (Houses[i]->Class->Side == side) {
 										Owner = Houses[i];

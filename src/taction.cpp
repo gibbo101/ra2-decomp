@@ -69,7 +69,6 @@ void __fastcall FUN_00489280(Coord const & coord, int damage, TechnoClass * sour
 void __fastcall FUN_0048A620(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced, int flags);
 char const * __fastcall Voc_Name(int index);
 int __fastcall FUN_00753250(char const * name);
-void __fastcall FUN_0070F120(FootClass * unit, TalkType bubble);
 void __fastcall Hold_Scenario(int seconds);
 
 void __fastcall FUN_0053AD00(int, int, int, int);
@@ -78,7 +77,6 @@ extern int DAT_00842AFC[];
 bool __fastcall FUN_0065D8E0(TeamTypeClass * team, int waypoint);
 bool __fastcall FUN_0065EC30(TeamTypeClass * team, int waypoint);
 BulletClass * __fastcall FUN_0046B050(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
-HouseClass * __fastcall FUN_00726910(TriggerClass * trig);
 bool __fastcall FUN_00510F60(int index);
 void __fastcall FUN_0053B460(int duration);
 HouseClass * __fastcall FUN_00510ED0(int index);
@@ -2295,10 +2293,10 @@ bool TActionClass::TAction_TALK_BUBBLE(HouseClass * , ObjectClass * , TriggerCla
 	if (Team != NULL) {
 		TeamClass * team = Team->Find_First_Of_Type();
 		if (team != NULL) {
-			FUN_0070F120(team->Member, (TalkType)Data.Value);
+			TechnoClass::Set_Talker(team->Member, (TalkType)Data.Value);
 		}
 	} else {
-		FUN_0070F120(NULL, TALK_NONE);
+		TechnoClass::Set_Talker(NULL, TALK_NONE);
 	}
 	return(true);
 }
@@ -2516,7 +2514,7 @@ HouseClass * TActionClass::FindHouseByIndex(TriggerClass * trig, int index) cons
 	if (trig == NULL) {
 		return(NULL);
 	}
-	return((index == 0x2325) ? FUN_00726910(trig) : ((index == -1) ? NULL : (FUN_00510F60(index) ? FUN_00510ED0(index) : FUN_00502D30(index))));
+	return((index == 0x2325) ? trig->Get_House() : ((index == -1) ? NULL : (FUN_00510F60(index) ? FUN_00510ED0(index) : FUN_00502D30(index))));
 }
 
 // FUNCTION: GAMEMD 0x006E4630

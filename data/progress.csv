@@ -900,7 +900,7 @@ address,name,result,size,source,symbol
 0x00422C70,AnimClass::Render,MATCH,38,src/anim.cpp,?Render@AnimClass@@UBE_NAAV?$TRect@H@@_N1@Z
 0x004238B0,AnimClass::Mark,MATCH,18,src/anim.cpp,?Mark@AnimClass@@UAE_NW4MarkType@@@Z
 0x004238D0,AnimClass::Occupy_List,MATCH,69,src/anim.cpp,?Occupy_List@AnimClass@@UBEPBVCell@@_N@Z
-0x00423920,_$E171,MATCH,1,src/anim.cpp,_$E171
+0x00423920,_$E172,MATCH,1,src/anim.cpp,_$E172
 0x00423930,AnimClass::Bounce_AI,MATCH,392,src/anim.cpp,?Bounce_AI@AnimClass@@UAE?AW4BounceResultType@@XZ
 0x00423AC0,AnimClass::AI,MATCH,4234,src/anim.cpp,?AI@AnimClass@@UAEXXZ
 0x00424B50,AnimClass::Attach_To,MATCH,315,src/anim.cpp,?Attach_To@AnimClass@@QAEXPAVObjectClass@@@Z
@@ -1692,7 +1692,7 @@ address,name,result,size,source,symbol
 0x00456640,BuildingClass::Plot_On_Radar,MATCH,102,src/building.cpp,?Plot_On_Radar@BuildingClass@@UBEXXZ
 0x004566B0,BuildingClass::GetRadialIndicatorRange,MATCH,159,src/building.cpp,?GetRadialIndicatorRange@BuildingClass@@QBEHXZ
 0x00456750,BuildingClass::Draw_Radial_Indicator,MATCH,538,src/building.cpp,?Draw_Radial_Indicator@BuildingClass@@UAEXK@Z
-0x00456970,_$E302,MATCH,1,src/building.cpp,_$E302
+0x00456970,_$E303,MATCH,1,src/building.cpp,_$E303
 0x00456980,DrawRadialIndicator,MATCH,1148,src/building.cpp,?DrawRadialIndicator@@YIXVCoord@@VRGBClass@@M_N222@Z
 0x00456E00,BuildingClass::Clicked_As_Target,MATCH,384,src/building.cpp,?Clicked_As_Target@BuildingClass@@UAEXH@Z
 0x00456F80,BuildingClass::Apparent_Brightness,MATCH,40,src/building.cpp,?Apparent_Brightness@BuildingClass@@UBEHH@Z
@@ -2099,8 +2099,8 @@ address,name,result,size,source,symbol
 0x004716F0,_$E35,MATCH,18,src/capturemanager.cpp,_$E35
 0x00471710,_$E38,MATCH,26,src/capturemanager.cpp,_$E38
 0x00471730,_$E47,MATCH,23,src/capturemanager.cpp,_$E47
-0x00471750,_$E92,MATCH,61,src/capturemanager.cpp,_$E92
-0x00471790,_$E90,MATCH,59,src/capturemanager.cpp,_$E90
+0x00471750,_$E93,MATCH,61,src/capturemanager.cpp,_$E93
+0x00471790,_$E91,MATCH,59,src/capturemanager.cpp,_$E91
 0x004717D0,CaptureManagerClass::CaptureManagerClass,MATCH,189,src/capturemanager.cpp,??0CaptureManagerClass@@QAE@PAVTechnoClass@@H_N@Z
 0x00471890,CaptureManagerClass::CaptureManagerClass,MATCH,178,src/capturemanager.cpp,??0CaptureManagerClass@@QAE@XZ
 0x00471950,CaptureManagerClass::CaptureManagerClass,MATCH,78,src/capturemanager.cpp,??0CaptureManagerClass@@QAE@ABVNoInitClass@@@Z
@@ -5822,8 +5822,8 @@ address,name,result,size,source,symbol
 0x005054B0,HouseClass::Make_Base_Nodes,MATCH,2755,src/house.cpp,?Make_Base_Nodes@HouseClass@@QAEXXZ
 0x00505F80,HouseClass::Base_Cell_Weight_By_Distance,MATCH,66,src/house.cpp,?Base_Cell_Weight_By_Distance@HouseClass@@SIHABV1@ABVCell@@HH@Z
 0x005060B0,HouseClass::Where_To_Place_Building,MATCH,2742,src/house.cpp,?Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV1@ABV2@HH@ZH@Z
-0x00506B70,_$E206,MATCH,1,src/house.cpp,_$E206
-0x00506B80,_$E205,MATCH,1,src/house.cpp,_$E205
+0x00506B70,_$E207,MATCH,1,src/house.cpp,_$E207
+0x00506B80,_$E206,MATCH,1,src/house.cpp,_$E206
 0x00506B90,HouseClass::Where_To_Place_Upgrade,MATCH,320,src/house.cpp,?Where_To_Place_Upgrade@HouseClass@@QBE?AVCell@@PBVBuildingTypeClass@@@Z
 0x00506CD0,Clamp_Cell,MATCH,124,src/house.cpp,?Clamp_Cell@@YI?AVCell@@ABV?$TRect@H@@ABV1@@Z
 0x00506D50,HouseClass::Calculate_Defense_Values,MATCH,406,src/house.cpp,?Calculate_Defense_Values@HouseClass@@QBEXPBVBuildingClass@@HPAHABV?$TRect@H@@@Z
@@ -13207,8 +13207,8 @@ address,name,result,size,source,symbol
 0x006AF0C0,_$E35,MATCH,18,src/slavemanager.cpp,_$E35
 0x006AF0E0,_$E38,MATCH,26,src/slavemanager.cpp,_$E38
 0x006AF100,_$E55,MATCH,23,src/slavemanager.cpp,_$E55
-0x006AF120,_$E80,MATCH,61,src/slavemanager.cpp,_$E80
-0x006AF160,_$E78,MATCH,59,src/slavemanager.cpp,_$E78
+0x006AF120,_$E81,MATCH,61,src/slavemanager.cpp,_$E81
+0x006AF160,_$E79,MATCH,59,src/slavemanager.cpp,_$E79
 0x006AF1A0,SlaveManagerClass::SlaveManagerClass,MATCH,440,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PAVInfantryTypeClass@@HHH@Z
 0x006AF360,SlaveManagerClass::SlaveManagerClass,MATCH,210,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@XZ
 0x006AF440,SlaveManagerClass::SlaveManagerClass,MATCH,90,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@ABVNoInitClass@@@Z

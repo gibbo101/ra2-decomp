@@ -126,9 +126,8 @@ public:
 };
 extern Point2D DAT_0089C848;
 extern Cell DAT_0089C818;
-extern int __fastcall FUN_0050C170(char const * name);
 extern TPoint3D<int> DAT_0089C870;
-SideType FUN_006A46D0(char const * name);
+#include "side.h"
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 #include "temporal.h"
 #include "airctype.h"
@@ -5955,7 +5954,7 @@ void BuildingClass::Read_INI(CCINIClass & ini)
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
-		int bhouse = FUN_0050C170(strtok(buf, ","));
+		int bhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (bhouse == -1) {
 			continue;
 		}
@@ -8394,7 +8393,7 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 }
 
 // SYNTHETIC: GAMEMD 0x00456970 SYMBOL
-// _$E302
+// _$E303
 
 namespace Unsorted { extern int CurrentFrame; }
 
@@ -8912,7 +8911,7 @@ void BuildingClass::FUN_00458200(void)
 		}
 		HouseClass * civilian = NULL;
 		int count = Houses.Count();
-		SideType side = FUN_006A46D0("Civilian");
+		SideType side = SideClass::From_Name("Civilian");
 		for (int i = 0; i < count; i++) {
 			if (Houses[i]->Class->Side == side) {
 				civilian = Houses[i];

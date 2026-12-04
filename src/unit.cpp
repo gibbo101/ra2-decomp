@@ -87,7 +87,6 @@ namespace Unsorted { extern int CurrentFrame; extern bool MoveFeedback; }
 template class IndexClass<int, StaticBufferClass::Entry *>;
 
 extern int DAT_00B1CFA8, DAT_00B1CFAC, DAT_00B1CFB0, DAT_00B1CFB4;
-extern int __fastcall FUN_0050C170(char const * name);
 extern const double DAT_007E3570;
 
 // SYNTHETIC: GAMEMD 0x00735180 SYMBOL
@@ -4344,7 +4343,7 @@ void UnitClass::Read_INI(CCINIClass & ini)
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
-		inhouse = FUN_0050C170(strtok(buf, ","));
+		inhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (inhouse != -1) {
 			classid = UnitTypeClass::From_Name(strtok(NULL, ","));
 			HouseClass * inhousep = Houses[inhouse];
