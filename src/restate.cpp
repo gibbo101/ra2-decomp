@@ -50,7 +50,7 @@ extern bool ScenarioActive;
 
 extern bool UserInputLocked;
 char * MissionININame = "MISSIONMD.INI";
-extern char * BriefingKey;
+char * BriefingKey = "Briefing";
 extern char DAT_00889F64[];
 wchar_t const * RestateText;
 

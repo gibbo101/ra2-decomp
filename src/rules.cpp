@@ -60,7 +60,7 @@ struct FileSystem {
 
 template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);
-void __fastcall FUN_00626AB0(char const * name, HSVClass & hsv);
+void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 unsigned int CoopCampUniqueID;
 int Game_Mode_Total(void);
@@ -1440,7 +1440,7 @@ bool RulesClass::Color_Schemes(CCINIClass const & ini)
 		for (int i = 0; i < count; i++) {
 			char const * name = ini.Get_Entry(COLORS, i);
 			HSVClass hsv = ini.Get_HSVClass(COLORS, name, HSVClass(0, 0, 0));
-			FUN_00626AB0(name, hsv);
+			SchemeLibrary_Add(name, hsv);
 			ColorScheme::Find_Or_Make(name, hsv, SchemePalette, GamePalette, 1);
 			ColorScheme::Find_Or_Make(name, hsv, SchemePalette, GamePalette, 0x35);
 		}
@@ -2247,7 +2247,7 @@ bool RulesClass::Powerups(CCINIClass const & ini)
 	if (ini.Is_Present(POWERUPS)) {
 		for (int crate = 0; crate < 19; crate++) {
 			char buffer[128];
-			if (ini.Get_String(POWERUPS, ::Powerups::Effects[crate], "0,NONE", buffer, sizeof(buffer))) {
+			if (ini.Get_String(POWERUPS, CrateNames[crate], "0,NONE", buffer, sizeof(buffer))) {
 				char * token = strtok(buffer, ",");
 				if (token) {
 					strtrim(token);
