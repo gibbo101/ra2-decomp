@@ -101,7 +101,6 @@
 // SYNTHETIC: GAMEMD 0x00517A30 SYMBOL
 // _$E47
 
-extern int __fastcall FUN_0050C170(char const * name);
 
 // FUNCTION: GAMEMD 0x00517A50
 InfantryClass::InfantryClass(InfantryTypeClass const * type, HouseClass * house) :
@@ -387,7 +386,7 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 	if (res != RESULT_DESTROYED) {
 		Coord source_coord = (source != NULL) ? source->PositionCoord : COORD_NONE;
 
-		if (!House->FUN_0050B730() && Class->IsEngineer && (Get_Mission() == MISSION_GUARD || Get_Mission() == MISSION_GUARD_AREA)) {
+		if (!House->Is_Human_Player() && Class->IsEngineer && (Get_Mission() == MISSION_GUARD || Get_Mission() == MISSION_GUARD_AREA)) {
 			QueueMission(MISSION_HUNT, false);
 		}
 
@@ -500,7 +499,7 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 			ShapeSet const * shapefile = (ShapeSet const *)FileSystem::LoadFile("POD.SHP", false);
 			Point2D spoint = xpoint + Point2D(Locomotion->Shadow_Point());
 			Draw_Shape(
-				*DSurface::Temp,
+				*LogicalSurface,
 				*NormalDrawer,
 				shapefile,
 				Locomotion->Drawing_Code(),
@@ -563,7 +562,7 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 				}
 				if (DAT_00A8F244 != NULL) {
 					Draw_Shape(
-						*DSurface::Temp,
+						*LogicalSurface,
 						*NormalDrawer,
 						DAT_00A8F244,
 						1,
@@ -880,7 +879,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 				return;
 			} else {
 				if (&Map[Center_Coord()] == NavCom) {
-					MapClass::DamageArea(PositionCoord, Rule->BridgeStrength, this, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rule->BridgeStrength, this, Rule->C4Warhead, true, NULL);
 
 					Stop_Driver();
 					Scatter(Adjacent_Cell(PositionCoord, (FacingType)PrimaryFacing.Current().As_Dir8()), true, true);
@@ -889,8 +888,8 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 					if (NavCom == NULL || Map[NavCom->Center_Coord()].Land_Type() == LAND_WATER) {
 						Mark(MARK_DOWN);
 					}
-					MapClass::DamageArea(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
-					MapClass::DamageArea(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
 					if (!IsActive) {
 						return;
 					}
@@ -971,7 +970,7 @@ static inline bool Edge_Of_World(InfantryClass * infantry)
 void InfantryClass::Assign_Destination(
 	AbstractClass *target, bool immediate)
 {
-	if (Owner_HouseClass()->FUN_0050B730()) {
+	if (Owner_HouseClass()->Is_Human_Player()) {
 		if (Doing == (DoType)27 ||
 			Doing == (DoType)28 ||
 			Doing == (DoType)29 ||
@@ -1002,7 +1001,7 @@ void InfantryClass::Assign_Destination(
 		}
 	}
 
-	if (House->FUN_0050B730() &&
+	if (House->Is_Human_Player() &&
 		target != NULL &&
 		NavCom == target &&
 		IsProne &&
@@ -1451,7 +1450,7 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 	if (cellptr->Overlay != OVERLAY_NONE) {
 		OverlayTypeClass const & otype = *OverlayTypes[cellptr->Overlay];
 
-		if (otype.IsCrate && !House->FUN_0050B730()) {
+		if (otype.IsCrate && !House->Is_Human_Player()) {
 			return(MOVE_NO);
 		}
 
@@ -1804,7 +1803,7 @@ void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 {
 	if ((Doing == 0x1b || Doing == 0x1c || Doing == 0x1d || Doing == 0x1e) && forced && nokidding) {
 		Do_Action((DoType)0x1f, false, false);
-	} else if (House->FUN_0050B730()) {
+	} else if (House->Is_Human_Player()) {
 		if (Doing == 0x1b || Doing == 0x1c || Doing == 0x1d || Doing == 0x1e) return;
 	}
 
@@ -1816,7 +1815,7 @@ void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 
 	if (Doing != DO_NOTHING && Doing != 0x1f && !MasterDoControls[Doing].Interrupt) return;
 
-	if (!Rule->IsScatter && !Has_Ability(ABILITY_SCATTER) && !nokidding && House->FUN_0050B730() && !forced && Team == NULL) return;
+	if (!Rule->IsScatter && !Has_Ability(ABILITY_SCATTER) && !nokidding && House->Is_Human_Player() && !forced && Team == NULL) return;
 
 	if (forced || Class->IsFraidyCat) {
 		FacingType toface;
@@ -2597,7 +2596,7 @@ int InfantryClass::Do_MISSION_GUARD_AREA(void)
 int InfantryClass::Do_MISSION_MOVE(void)
 {
 	if (Doing == 0x1b || Doing == 0x1c || Doing == 0x1d || Doing == 0x1e) {
-		if (Owner_HouseClass()->FUN_0050B730()) {
+		if (Owner_HouseClass()->Is_Human_Player()) {
 			Assign_Destination(NULL, true);
 			return(1);
 		}
@@ -2741,7 +2740,7 @@ void InfantryClass::Read_INI(CCINIClass & ini)
 		char buf[128];
 		ini.Get_String(INI_Name, entry, NULL, buf, sizeof(buf));
 
-		int inhouse = FUN_0050C170(strtok(buf, ","));
+		int inhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (inhouse != -1) {
 			HouseClass * inhousep = Houses[inhouse];
 			InfantryType classid = InfantryTypeClass::From_Name(strtok(NULL, ","));
@@ -2881,7 +2880,7 @@ void InfantryClass::Fear_AI(void)
 			}
 		} else {
 			if (Fear >= 0x32 && Doing != 0x1b && Doing != 0x1c && Doing != 0x1d && Doing != 0x1e) {
-				if (!House->FUN_0050B730() || (NavCom == NULL && !Locomotion->Is_Moving())) {
+				if (!House->Is_Human_Player() || (NavCom == NULL && !Locomotion->Is_Moving())) {
 					if (!Class->IsFraidyCat) {
 						Do_Action((DoType)5, false, false);
 					}
@@ -3245,7 +3244,7 @@ deployed:
 		return(-1);
 	}
 
-	if (!Owner_HouseClass()->FUN_0050B730() && Class->Deployer && Class->DeployFire && Class->UndeployDelay <= -1 && NavCom == NULL && CurrentMissionStartTime + Rule->AIAutoDeployFrameDelay[House->Difficulty] < Frame) {
+	if (!Owner_HouseClass()->Is_Human_Player() && Class->Deployer && Class->DeployFire && Class->UndeployDelay <= -1 && NavCom == NULL && CurrentMissionStartTime + Rule->AIAutoDeployFrameDelay[House->Difficulty] < Frame) {
 		if (ArchiveTarget != NULL) {
 			if (ArchiveTarget->Center_Coord().As_Cell() != Center_Coord().As_Cell()) {
 				return(-1);
@@ -3296,7 +3295,7 @@ not_ready:
 bool InfantryClass::Paradrop(Coord const & coord)
 {
 	if (BASECLASS::Paradrop(coord)) {
-		if (House->FUN_0050B730()) {
+		if (House->Is_Human_Player()) {
 			QueueMission(MISSION_GUARD, false);
 		} else {
 			QueueMission(MISSION_HUNT, false);
@@ -3546,7 +3545,7 @@ bool InfantryClass::Should_JumpJet_Fly(Cell const & from, Cell const & to)
 		return(true);
 	}
 
-	if (House->FUN_0050B730()) {
+	if (House->Is_Human_Player()) {
 		CellClass * startptr = &Map[from];
 		if (startptr != NULL && startptr->FUN_00484AE0()) {
 			return(false);
@@ -3582,7 +3581,7 @@ AbstractClass * InfantryClass::Approach_Target(bool force)
 		if (!Is_Deploy_Doing(Doing)) {
 			return(BASECLASS::Approach_Target(false));
 		}
-		if (!Owner_HouseClass()->FUN_0050B730() && Class->Deployer && Class->DeployFire) {
+		if (!Owner_HouseClass()->Is_Human_Player() && Class->Deployer && Class->DeployFire) {
 			int weapon = Class->DeployFireWeapon;
 			bool inrange = In_Range(TarCom, weapon);
 			WeaponTypeClass const * wt = Get_Class_Weapon_Data(weapon)->Weapon;

@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "saveload.h"
 #include "_logic.h"
@@ -719,7 +720,7 @@ bool Load_Game(const char * file_name)
 	Map.Reposition_Sidebar();
 	TiberiumClass::Init_Tiberium_Growth_System();
 	TiberiumClass::Init_Tiberium_Spread_System();
-	Map.sub_657CE0();
+	Map.Complete_Radar_Refresh();
 	ScenarioActive = true;
 	TacticalActive = true;
 	Toggle_Display_Mode(true);
@@ -1107,7 +1108,6 @@ bool Get_All(IStream * stream, bool save_net)
 	return(true);
 }
 
-namespace Unsorted { extern int CurrentFrame; }
 namespace Powerups {
 extern int Weights[19];
 extern AnimType Anims[19];
@@ -1133,7 +1133,7 @@ int Save_Misc_Values(IStream * stream)
 		return(res);
 	}
 
-	res = stream->Write(&Unsorted::CurrentFrame, sizeof(Unsorted::CurrentFrame), NULL);
+	res = stream->Write(&::Frame, sizeof(::Frame), NULL);
 	if (FAILED(res)) {
 		return(res);
 	}
@@ -1237,7 +1237,7 @@ int Load_Misc_Values(IStream * stream)
 	}
 	Swizzle_Pointer(&PlayerPtr);
 
-	res = stream->Read(&Unsorted::CurrentFrame, sizeof(Unsorted::CurrentFrame), NULL);
+	res = stream->Read(&::Frame, sizeof(::Frame), NULL);
 	if (FAILED(res)) {
 		return(res);
 	}

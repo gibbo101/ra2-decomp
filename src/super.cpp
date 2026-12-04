@@ -136,8 +136,8 @@ SuperClass::SuperClass(SuperWeaponTypeClass * type, HouseClass * owner) :
 {
 	Create_ID();
 	SuperWeapons.Add(this);
-	PointerExpiredNotification::NotifyInvalidType.Add(this);
-	PointerExpiredNotification::NotifyInvalidHouse.Add(this);
+	AbstractTypePtrTracker.Add(this);
+	HousePtrTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006CB120
@@ -147,8 +147,8 @@ SuperClass::~SuperClass(void)
 	DetachAnimation();
 	ShowTimers.Delete(this);
 	SuperWeapons.Delete(this);
-	PointerExpiredNotification::NotifyInvalidType.Delete(this);
-	PointerExpiredNotification::NotifyInvalidHouse.Delete(this);
+	AbstractTypePtrTracker.Delete(this);
+	HousePtrTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x006CB2E0
@@ -157,10 +157,10 @@ void SuperClass::DetachAnimation(void)
 	if (Animation != NULL) {
 		Animation->RemainingIterations = 0;
 		Animation = NULL;
-		PointerExpiredNotification::NotifyInvalidAnim.Delete(this);
+		AnimPtrTracker.Delete(this);
 	}
 	if (AnimationGotInvalid) {
-		PointerExpiredNotification::NotifyInvalidAnim.Delete(this);
+		AnimPtrTracker.Delete(this);
 		AnimationGotInvalid = false;
 	}
 }
@@ -172,7 +172,7 @@ void SuperClass::CreateChronoAnim(Coord coords)
 	AnimClass * anim = new AnimClass(Rule->ChronoPlacement, coords + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 	if (anim != NULL) {
 		Animation = anim;
-		PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+		AnimPtrTracker.Add(this);
 	}
 }
 
@@ -259,7 +259,7 @@ bool SuperClass::StopPreclickAnim(bool isPlayer)
 bool SuperClass::Discharged(bool player, Cell const & cell)
 {
 	if (Class->UseChargeDrain) {
-		if (House->FUN_0050B730()) {
+		if (House->Is_Human_Player()) {
 			if (ChargeDrainState == FIRESTORM_ON) {
 				ChargeDrainState = READY;
 				Control = Charge_Time(this) - Control.Value() / Rule->ChargeToDrainRatio;
@@ -1020,7 +1020,7 @@ HRESULT STDMETHODCALLTYPE SuperClass::Load(IStream * stream)
 	HRESULT result = BASECLASS::Load(stream);
 	if (SUCCEEDED(result)) {
 		new (this) SuperClass(NoInitClass());
-		if (Animation != NULL) PointerExpiredNotification::NotifyInvalidAnim.Add(this);
+		if (Animation != NULL) AnimPtrTracker.Add(this);
 		Swizzle_Pointer(&Class);
 		Swizzle_Pointer(&House);
 		Swizzle_Pointer(&Animation);

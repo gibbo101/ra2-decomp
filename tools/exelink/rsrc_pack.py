@@ -52,17 +52,16 @@ def artwork(section, slots, groups):
     """Read group records and the icon or cursor images they reference from the player's image."""
     result = {}
 
-    def take(key):
+    def payload(key):
         if key not in slots:
             raise VerifyError(f"missing artwork resource {key}")
         off, size = slots[key]
-        result[key] = section[off:off + size]
-        return result[key]
+        return section[off:off + size]
 
     for kind, ordinal, language in groups:
         group_type, image_type, tag = {"cursor": (12, 1, 2), "icon": (14, 3, 1)}[kind]
         key = group_type, ordinal, language
-        group = take(key)
+        group = payload(key)
         if len(group) < 6:
             raise VerifyError(f"truncated artwork group {key}")
         reserved, group_tag, count = struct.unpack_from("<HHH", group)
@@ -70,13 +69,16 @@ def artwork(section, slots, groups):
             raise VerifyError(f"invalid artwork group {key}")
         for i in range(count):
             size, child = struct.unpack_from("<IH", group, 6 + 14 * i + 8)
-            if len(take((image_type, child, language))) != size:
+            image_key = image_type, child, language
+            result[image_key] = payload(image_key)
+            if len(result[image_key]) != size:
                 raise VerifyError(f"artwork size differs for {key} image {child}")
+        result[key] = group
     return result
 
 
-def pack(payloads, base):
-    """Lay out the three ordinal directory levels, data records and DWORD-aligned payloads."""
+def pack(payloads, base, *, cd_order=None):
+    """Lay out the ordinal directories, data records and the payloads in the selected layout."""
     children = {}
     for key in payloads:
         for depth, ident in enumerate(key):
@@ -100,16 +102,24 @@ def pack(payloads, base):
             struct.pack_into("<II", image, pos + 16 + i * 8, ident, dest)
 
     pieces = [[".rsrc", base, len(image), "project", "ordinal resource directory"]]
-    for (typ, ident, lang), data in sorted(payloads.items()):
-        pad = -len(image) % 4
+    def align(boundary):
+        pad = -len(image) % boundary
         if pad:
             pieces.append([".rsrc", base + len(image), pad, "project", "resource alignment"])
             image.extend(bytes(pad))
+
+    if cd_order is not None:
+        align(16)
+    for typ, ident, lang in (sorted(payloads) if cd_order is None else cd_order):
+        align(4 if cd_order is None else 8)
+        data = payloads[typ, ident, lang]
         addr = base + len(image)
         struct.pack_into("<II", image, offsets[typ, ident, lang], addr - hybrid.IMAGE_BASE, len(data))
         image.extend(data)
         if typ in TEMPLATES:
             pieces.append([".rsrc", addr, len(data), "project", f"{TEMPLATES[typ]} {ident} lang {lang:#06x}"])
+    if cd_order is not None:
+        align(8)
     return image, pieces
 
 
@@ -125,7 +135,16 @@ def place(retail, base, compiled, compiled_base, groups):
         raise VerifyError("resource IDs or languages differ from retail")
     section, pieces = pack(payloads, base)
     if section != retail:
-        raise VerifyError("resource directory, alignment or payload differs from retail")
+        # The CD layout keeps the compiled template order, with icon groups after
+        # VERSIONINFO and cursor groups after the menu. Each image precedes its group.
+        templates = sorted(inputs, key=lambda key: inputs[key][0])
+        cd_order = ([key for key in templates if key[0] == 16]
+                    + [key for key in payloads if key[0] in (3, 14)]
+                    + [key for key in templates if key[0] != 16]
+                    + [key for key in payloads if key[0] in (1, 12)])
+        section, pieces = pack(payloads, base, cd_order=cd_order)
+        if section != retail:
+            raise VerifyError("resource directory, alignment or payload differs from retail")
     return section, pieces
 
 

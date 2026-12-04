@@ -4,11 +4,14 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_surface.h"
 #include <string.h>
 #include "geometry.h"
+#include "fastmath.h"
 #include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "rect.h"
 #include "shapeset.h"
 #include "vector.h"
@@ -38,10 +41,9 @@ PlanningNodeClass * __fastcall FUN_0063AD40(void);
 void __fastcall FUN_0063AD30(PlanningNodeClass * node);
 void __fastcall Planning_Connect_Selection(void);
 
-extern double __cdecl FUN_004CAC40(double);
 extern Rect __fastcall Get_Title_Screen_Area(void);
 Coord __fastcall Planning_Event_Coord(EventClass const & event);
-extern ConvertClass * FileSystem_MOUSE_PAL;
+extern ConvertClass * MouseDrawer;
 extern ShapeSet * DAT_00ABF294;
 
 static inline void Shrink_Rect(Rect & r)
@@ -57,6 +59,8 @@ none:
 		r.Height -= 2;
 	}
 }
+
+bool PlanningNodeClass::PlanningModeActive;
 
 // SYNTHETIC: GAMEMD 0x006333D0 SYMBOL
 // _$E2
@@ -133,8 +137,8 @@ Point2D __fastcall Planning_Coord_Pixel(Coord const & coord)
 {
 	Point2D pixel;
 	TacticalMap->Coord_To_Pixel(coord, pixel);
-	pixel.X += DSurface::ViewBounds.X;
-	pixel.Y += DSurface::ViewBounds.Y;
+	pixel.X += TacticalRect.X;
+	pixel.Y += TacticalRect.Y;
 	return pixel;
 }
 
@@ -198,7 +202,7 @@ void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, 
 		Point2D d(a.X - b.X, a.Y - b.Y);
 		double dx = d.X;
 		double dy = d.Y;
-		if ((int)FUN_004CAC40(dx * dx + dy * dy) < 37) {
+		if ((int)fastmath::sqrt(dx * dx + dy * dy) < 37) {
 			return;
 		}
 	}
@@ -207,14 +211,14 @@ void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, 
 	Point2D tl(cx - 10, cy - 10);
 	Rect clip = Get_Title_Screen_Area();
 	Rect rect(tl.X + 1, tl.Y + 1, 19, 19);
-	DSurface::Composite->Draw_Rect(clip, rect, outline);
+	CompositeSurface->Draw_Rect(clip, rect, outline);
 	Shrink_Rect(rect);
-	DSurface::Composite->Fill_Rect(clip, rect, fill);
+	CompositeSurface->Fill_Rect(clip, rect, fill);
 	Point2D pos = tl;
 	Rect bounds = clip;
 	Point2D size(DAT_00ABF294->Get_Width(), DAT_00ABF294->Get_Height());
 	pos = Point2D(cx - size.X / 2 - 1, cy - size.Y / 2);
-	Draw_Shape(*DSurface::Composite, *FileSystem_MOUSE_PAL, DAT_00ABF294, frame, pos, bounds, (ShapeFlags_Type)0x400);
+	Draw_Shape(*CompositeSurface, *MouseDrawer, DAT_00ABF294, frame, pos, bounds, (ShapeFlags_Type)0x400);
 }
 
 // SYNTHETIC: GAMEMD 0x0063D9C0
@@ -902,7 +906,7 @@ void PlanningNodeClass::Draw_Lead_Box(int color)
 {
 	Rect clip = Get_Title_Screen_Area();
 	Rect const & rect = Lead_Rect();
-	DSurface::Composite->Draw_Rect(clip, rect, color);
+	CompositeSurface->Draw_Rect(clip, rect, color);
 	if (clip.Is_Overlapping(rect)) {
 		FUN_00638A20(this);
 	}
@@ -915,7 +919,7 @@ void PlanningNodeClass::Fill_Lead_Box(int color)
 	Rect clip = Get_Title_Screen_Area();
 	rect = Lead_Rect();
 	Shrink_Rect(rect);
-	DSurface::Composite->Fill_Rect(clip, rect, color);
+	CompositeSurface->Fill_Rect(clip, rect, color);
 }
 
 // FUNCTION: GAMEMD 0x00635560
@@ -924,7 +928,7 @@ void PlanningNodeClass::Frame_Lead_Box(int color)
 	Rect clip = Get_Title_Screen_Area();
 	Rect rect = Lead_Box_Rect();
 	for (int i = 0; i < 3; i++) {
-		DSurface::Composite->Draw_Rect(clip, rect, color);
+		CompositeSurface->Draw_Rect(clip, rect, color);
 		Shrink_Rect(rect);
 	}
 }
@@ -935,7 +939,7 @@ void PlanningNodeClass::Frame_Lead_Box_Outer(int color)
 	Rect clip = Get_Title_Screen_Area();
 	Rect rect = Lead_Box_Rect2();
 	for (int i = 0; i < 3; i++) {
-		DSurface::Composite->Draw_Rect(clip, rect, color);
+		CompositeSurface->Draw_Rect(clip, rect, color);
 		Shrink_Rect(rect);
 	}
 }
@@ -1412,7 +1416,7 @@ void PlanningTokenClass::Dec_Loop_Start(void)
 }
 
 extern bool DAT_00AC4CB0;
-extern Point2D PlanningMouseDown;
+Point2DStruct PlanningMouseDown;
 
 // FUNCTION: GAMEMD 0x00637060
 void __fastcall FUN_00637060(INoticeSink * value)
@@ -1445,7 +1449,7 @@ extern int DAT_00AC4BF4[5];
 extern bool DAT_00AC4CD0;
 extern bool DAT_00AC4CC8;
 extern int DAT_00AC4C3C;
-extern bool DAT_00AC4C08;
+bool DAT_00AC4C08;
 void __fastcall FUN_006DA740(Tactical * tactical);
 extern int DAT_00AC4C90;
 extern int DAT_00A8ECC8;
@@ -2956,7 +2960,7 @@ void __fastcall Planning_Fill_Node(PlanningNodeClass * node)
 	Rect clip = Get_Title_Screen_Area();
 	Rect rect = Planning_Centered_Rect(node->Lead_Pixel(), 8);
 	Shrink_Rect(rect);
-	DSurface::Composite->Fill_Rect(clip, rect, color);
+	CompositeSurface->Fill_Rect(clip, rect, color);
 }
 
 // FUNCTION: GAMEMD 0x0063CF10
@@ -2970,7 +2974,6 @@ int __fastcall FUN_0063CF10(TechnoClass * techno)
 
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 extern bool DAT_00836880[];
-extern bool __fastcall Line_In_Bounds(Point2D & start, Point2D & end, Rect const & bounds);
 
 // FUNCTION: GAMEMD 0x0063CFC0
 int __fastcall Planning_Bright_Color(TechnoClass * techno)
@@ -3024,7 +3027,7 @@ void __fastcall Planning_Draw_Dot(Point2D p, int color)
 {
 	Rect clip = Get_Title_Screen_Area();
 	Rect rect = Planning_Centered_Rect(p, 6);
-	DSurface::Composite->Draw_Rect(clip, rect, color);
+	CompositeSurface->Draw_Rect(clip, rect, color);
 }
 
 // FUNCTION: GAMEMD 0x0063D480
@@ -3033,7 +3036,7 @@ void __fastcall Planning_Fill_Dot(Point2D p, int color)
 	Rect clip = Get_Title_Screen_Area();
 	Rect rect = Planning_Centered_Rect(p, 6);
 	Planning_Inflate(&rect, -1);
-	DSurface::Composite->Fill_Rect(clip, rect, color);
+	CompositeSurface->Fill_Rect(clip, rect, color);
 }
 
 // FUNCTION: GAMEMD 0x0063D500
@@ -3077,7 +3080,7 @@ void __fastcall Planning_Draw_Midpoint(Point2D a, Point2D b, int color)
 	int y = (a.Y + b.Y) / 2 - 10;
 	Rect clip = Get_Title_Screen_Area();
 	Rect rect(x, y, 0x15, 0x15);
-	DSurface::Composite->Draw_Rect(clip, rect, color);
+	CompositeSurface->Draw_Rect(clip, rect, color);
 }
 
 // FUNCTION: GAMEMD 0x0063D810
@@ -3090,13 +3093,13 @@ void __fastcall Planning_Draw_Line(Point2D p1, Point2D p2, int spread, int color
 	p1.Y += shiftY;
 	p2.X += shiftX;
 	p2.Y += shiftY;
-	Rect bounds = DSurface::ViewBounds;
-	if (Line_In_Bounds(p1, p2, bounds)) {
+	Rect bounds = TacticalRect;
+	if (Clip_Line_To_Rect(p1, p2, bounds)) {
 		if (dashed) {
 			int phase = -(int)timeGetTime() >> 5;
-			DSurface::Composite->Draw_Dashed_Line(p1, p2, color, DAT_00836880, phase & 0xf);
+			CompositeSurface->Draw_Dashed_Line(p1, p2, color, DAT_00836880, phase & 0xf);
 		} else {
-			DSurface::Composite->Draw_Line(p1, p2, color);
+			CompositeSurface->Draw_Line(p1, p2, color);
 		}
 	}
 }

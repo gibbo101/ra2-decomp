@@ -368,7 +368,7 @@ void RocketLocomotionClass::Detonate(void)
 	int damage = IsElite ? data->EliteDamage : data->Damage;
 	new AnimClass(Combat_Anim(damage, warhead, Map[cell].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord), false);
 	Combat_Lighting(coord, damage, warhead);
-	MapClass::DamageArea(coord, damage, LinkedTo, warhead, true, NULL);
+	Explosion_Damage(coord, damage, LinkedTo, warhead, true, NULL);
 	LinkedTo->Delete_Me();
 }
 

@@ -44,7 +44,7 @@
 // SYNTHETIC: GAMEMD 0x007B0D70 SYMBOL
 // _$E38
 
-namespace Randomizer { extern Random2Class Global; }
+extern Random2Class NonCriticalRandomNumber;
 extern int __cdecl FUN_007B2730(void);
 extern bool DAT_00B7801C;
 
@@ -293,7 +293,7 @@ int IPXInterfaceClass::Message_Handler(HWND , UINT message, UINT , LONG lParam)
 
 				int loss = FUN_007B2730();
 				if (loss > 0) {
-					if (Randomizer::Global(0, 99) <= loss) {
+					if (NonCriticalRandomNumber(0, 99) <= loss) {
 						return(0);
 					}
 				}

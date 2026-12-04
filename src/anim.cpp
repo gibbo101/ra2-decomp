@@ -63,14 +63,13 @@
 
 extern DynamicVectorClass<AnimClass *> MoveFlashes;
 namespace Game { extern bool bDirect3DIsUseable; }
-void __fastcall FUN_00489280(Coord const & coord, int damage, TechnoClass * source, WarheadTypeClass const * warhead, bool affect_tiberium, HouseClass * house);
 void __fastcall FUN_004A3C30(void * palette, int rate, void (* callback)(void));
 extern const double DAT_007E3570;
 
 class AudioEvent;
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 bool __fastcall Psychic_Detector_Covers_Cell(HouseClass * house, CellClass * cell);
-SideType FUN_006A46D0(char const * name);
+#include "side.h"
 
 namespace FPSCounter { extern unsigned CurrentFrameRate; }
 namespace Detail { unsigned GetMinFrameRate(void); }
@@ -149,7 +148,7 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	Create_ID();
 	StartSoundAudioController.Init();
 	StopSoundAudioController.Init();
-	Array.Add(this);
+	Anims.Add(this);
 	IsActive = true;
 
 	if (Type == NULL) {
@@ -284,7 +283,7 @@ AnimClass::AnimClass(void) :
 	Invisible(false),
 	PowerOff(false)
 {
-	Array.Add(this);
+	Anims.Add(this);
 	StartSoundAudioController.Init();
 	StopSoundAudioController.Init();
 	IsActive = true;
@@ -313,11 +312,11 @@ AnimClass::~AnimClass(void)
 			ObjectClass * to = OwnerObject;
 
 			int index;
-			for (index = 0; index < Array.Count(); index++) {
-				if (Array[index] != this && Array[index]->OwnerObject == OwnerObject) break;
+			for (index = 0; index < Anims.Count(); index++) {
+				if (Anims[index] != this && Anims[index]->OwnerObject == OwnerObject) break;
 			}
 
-			if (index == Array.Count()) {
+			if (index == Anims.Count()) {
 				to->Fire_Out();
 				to->IsAnimAttached = false;
 			}
@@ -326,7 +325,7 @@ AnimClass::~AnimClass(void)
 		AnimClass::Limbo();
 	}
 
-	PointerExpiredNotification::NotifyInvalidType.Delete(this);
+	AbstractTypePtrTracker.Delete(this);
 
 	if (Type != NULL) {
 		Type->Free_Image();
@@ -343,7 +342,7 @@ AnimClass::~AnimClass(void)
 	if (Fetch_ID() == -2) {
 		MoveFlashes.Delete(this);
 	} else {
-		Array.Delete(this);
+		Anims.Delete(this);
 	}
 }
 
@@ -366,8 +365,8 @@ AnimType Anim_From_Name(char const * name)
 void Shorten_Attached_Anims(ObjectClass * obj)
 {
 	if (obj != NULL) {
-		for (int index = 0; index < AnimClass::Array.Count(); index++) {
-			AnimClass * anim = AnimClass::Array[index];
+		for (int index = 0; index < Anims.Count(); index++) {
+			AnimClass * anim = Anims[index];
 
 			if (anim->OwnerObject == obj) {
 				anim->RemainingIterations = 0;
@@ -418,7 +417,7 @@ Cell const * AnimClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x00423920 SYMBOL
-// _$E171
+// _$E172
 
 // FUNCTION: GAMEMD 0x00423930
 BounceResultType AnimClass::Bounce_AI(void)
@@ -519,7 +518,7 @@ void AnimClass::AI(void)
 				if (Type->ExpireAnim != NULL) {
 					Vector3 bouncecoord = Bounce.MyCoord;
 					new AnimClass(Type->ExpireAnim, Coord(bouncecoord.X, bouncecoord.Y, bouncecoord.Z), 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), -30);
-					FUN_00489280(Bounce.Get_Bounce_Coord(), Type->Damage, NULL, Type->Warhead, true, NULL);
+					Explosion_Damage(Bounce.Get_Bounce_Coord(), Type->Damage, NULL, Type->Warhead, true, NULL);
 					Combat_Lighting(Bounce.Get_Bounce_Coord(), Type->Damage, Type->Warhead);
 				}
 			}
@@ -617,9 +616,9 @@ void AnimClass::AI(void)
 					int damage = Accum;
 					Accum -= damage;
 					if (strcmp(Type->IniName, "INVISO") == 0) {
-						FUN_00489280(Center_Coord(), damage, NULL, Rule->C4Warhead, true, NULL);
+						Explosion_Damage(Center_Coord(), damage, NULL, Rule->C4Warhead, true, NULL);
 					} else {
-						FUN_00489280(Center_Coord(), damage, NULL, Rule->FlameDamage2, true, NULL);
+						Explosion_Damage(Center_Coord(), damage, NULL, Rule->FlameDamage2, true, NULL);
 					}
 					if (!IsActive) {
 						return;
@@ -682,7 +681,7 @@ void AnimClass::AI(void)
 						if (Type->MakeInfantry <= Rule->AnimToInfantry.Count()) {
 							if (Owner == NULL || Owner->IsDefeated) {
 								int count = Houses.Count();
-								SideType side = FUN_006A46D0("Civilian");
+								SideType side = SideClass::From_Name("Civilian");
 								for (int i = 0; i < count; i++) {
 									if (Houses[i]->Class->Side == side) {
 										Owner = Houses[i];
@@ -733,11 +732,11 @@ void AnimClass::Attach_To(ObjectClass * owner)
 		}
 
 		int index;
-		for (index = 0; index < Array.Count(); index++) {
-			if (Array[index] != this && Array[index]->OwnerObject == OwnerObject) break;
+		for (index = 0; index < Anims.Count(); index++) {
+			if (Anims[index] != this && Anims[index]->OwnerObject == OwnerObject) break;
 		}
 
-		if (index == Array.Count()) {
+		if (index == Anims.Count()) {
 			to->Fire_Out();
 			to->IsAnimAttached = false;
 		}
@@ -816,7 +815,7 @@ void AnimClass::Start(void)
 				debris->TintColor = cptr->Brightness;
 			}
 
-			FUN_00489280(PositionCoord, Rule->TiberiumExplosionDamage, NULL, Rule->C4Warhead, false, NULL);
+			Explosion_Damage(PositionCoord, Rule->TiberiumExplosionDamage, NULL, Rule->C4Warhead, false, NULL);
 
 			cptr->Recalc_Attributes();
 			Map.Update_Cell_Zone(cptr->CellID);
@@ -895,7 +894,7 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 void AnimClass::Do_Atom_Damage(HousesType ownerhouse, Cell const & cell)
 {
 	Coord coord(cell.X * 256 + 128, cell.Y * 256 + 128, 0);
-	FUN_00489280(coord, Rule->AtomDamage, NULL, Rule->NukeWarhead, false, NULL);
+	Explosion_Damage(coord, Rule->AtomDamage, NULL, Rule->NukeWarhead, false, NULL);
 	if (Session.Type == GAME_NORMAL) {
 		FUN_004A3C30(&GamePalette, 30, Call_Back);
 	}
@@ -1224,8 +1223,8 @@ bool AnimClass::Is_Valid_Flaming_Guy_Cell(Cell const & cell)
 // FUNCTION: GAMEMD 0x004261D0
 void AnimClass::Post_Load_Game(void)
 {
-	for (int i = 0; i < Array.Count(); i++) {
-		AnimClass * anim = Array[i];
+	for (int i = 0; i < Anims.Count(); i++) {
+		AnimClass * anim = Anims[i];
 		if (anim->Type->IsAnimatedTiberium) {
 			CellClass * cptr = &Map[anim->Get_Coord()];
 			TiberiumType tib = cptr->Tiberium_Type_Here();

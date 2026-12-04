@@ -10,7 +10,7 @@ at one of its routines, and then comdatize.py marks its .text a COMDAT for the s
 routine that src/ra2asm/ rebuilds as the original has it is retired from the archive's object, so the
 rebuilt one is the only definition. Writes
 build/exelink/obj/objects.json, the object index the link reads:
-{"objects": [{"source": "src/x.cpp", "object": "src/x.obj"}, ...]}.
+{"objects": [{"source": "src/x.cpp", "object": "src/x.obj"}, ...], "success": true}.
 
 Usage: uv run tools/exelink/build.py [--jobs N] [--only src/a.cpp ...]
 """
@@ -62,6 +62,7 @@ def main(argv=None):
         obj, log = check.compile_source(src, headers=headers, out=objdir / rel.with_suffix(".obj"),
                                         extra=() if src.suffix == ".asm" else ("/Gy",))
         if obj is None:
+            (objdir / rel.with_suffix(".obj")).unlink(missing_ok=True)
             failed.append((rel.as_posix(), log.strip().splitlines()[-3:]))
         elif src.suffix == ".asm":
             assembled.append((src, obj))
@@ -81,11 +82,13 @@ def main(argv=None):
             data = comdatize.retire(data, rebuilt)
         obj.write_bytes(comdatize.ungroup_retired(comdatize.comdatize(data)[0]))
     objects = []
-    for src in sources():
+    all_sources = sources()
+    for src in all_sources:
         rel = src.relative_to(paths.ROOT)
         if (objdir / rel.with_suffix(".obj")).is_file():
             objects.append({"source": rel.as_posix(), "object": rel.with_suffix(".obj").as_posix()})
-    (objdir / "objects.json").write_text(json.dumps({"objects": objects}, indent=1) + "\n")
+    index = {"objects": objects, "success": not failed and len(objects) == len(all_sources)}
+    (objdir / "objects.json").write_text(json.dumps(index, indent=1) + "\n")
     print(f"{len(objects)} objects in {objdir}; {len(failed)} sources failed")
     for rel, tail in failed:
         print(f"  {rel}: {' | '.join(tail)}")

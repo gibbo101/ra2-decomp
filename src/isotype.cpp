@@ -26,6 +26,7 @@
 #include "dbgprint.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "globals.h"
 #include "isotile.h"
 #include "lightcalc.h"
@@ -42,6 +43,72 @@
 #include "zbuffer.h"
 
 #include "filesystem.h"
+
+IsometricTileType IsometricTileTypeClass::RampStart;
+IsometricTileType IsometricTileTypeClass::RampSmooth;
+IsometricTileType IsometricTileTypeClass::MMRampBase;
+IsometricTileType IsometricTileTypeClass::ClearTile;
+IsometricTileType IsometricTileTypeClass::RoughTile;
+IsometricTileType IsometricTileTypeClass::SandTile;
+IsometricTileType IsometricTileTypeClass::GreenTile;
+IsometricTileType IsometricTileTypeClass::PaveTile;
+IsometricTileType IsometricTileTypeClass::MiscPaveTile;
+IsometricTileType IsometricTileTypeClass::ClearToRoughLat;
+IsometricTileType IsometricTileTypeClass::ClearToSandLat;
+IsometricTileType IsometricTileTypeClass::ClearToGreenLat;
+IsometricTileType IsometricTileTypeClass::ClearToPaveLat;
+IsometricTileType IsometricTileTypeClass::HeightBase;
+IsometricTileType IsometricTileTypeClass::BlackTile;
+IsometricTileType IsometricTileTypeClass::BridgeSet;
+IsometricTileType IsometricTileTypeClass::TrainBridgeSet;
+IsometricTileType IsometricTileTypeClass::CliffSet;
+IsometricTileType IsometricTileTypeClass::ShorePieces;
+IsometricTileType IsometricTileTypeClass::WaterSet;
+IsometricTileType IsometricTileTypeClass::WaterBridge;
+IsometricTileType IsometricTileTypeClass::SlopeSetPieces;
+IsometricTileType IsometricTileTypeClass::SlopeSetPieces2;
+IsometricTileType IsometricTileTypeClass::MonorailSlopes;
+IsometricTileType IsometricTileTypeClass::Tunnels;
+IsometricTileType IsometricTileTypeClass::TrackTunnels;
+IsometricTileType IsometricTileTypeClass::DirtTunnels;
+IsometricTileType IsometricTileTypeClass::DirtTrackTunnels;
+IsometricTileType IsometricTileTypeClass::WaterfallEast;
+IsometricTileType IsometricTileTypeClass::WaterfallWest;
+IsometricTileType IsometricTileTypeClass::WaterfallNorth;
+IsometricTileType IsometricTileTypeClass::WaterfallSouth;
+IsometricTileType IsometricTileTypeClass::CliffRamps;
+IsometricTileType IsometricTileTypeClass::PavedRoads;
+IsometricTileType IsometricTileTypeClass::PavedRoadEnds;
+IsometricTileType IsometricTileTypeClass::Medians;
+IsometricTileType IsometricTileTypeClass::RoughGround;
+IsometricTileType IsometricTileTypeClass::DirtRoadJunction;
+IsometricTileType IsometricTileTypeClass::DirtRoadCurve;
+IsometricTileType IsometricTileTypeClass::DirtRoadStraight;
+IsometricTileType IsometricTileTypeClass::DestroyableCliffs;
+IsometricTileType IsometricTileTypeClass::WaterCaves;
+IsometricTileType IsometricTileTypeClass::WaterCliffs;
+IsometricTileType IsometricTileTypeClass::PavedRoadSlopes;
+IsometricTileType IsometricTileTypeClass::DirtRoadSlopes;
+IsometricTileType IsometricTileTypeClass::Rocks;
+IsometricTileType IsometricTileTypeClass::BridgeTopLeft1;
+IsometricTileType IsometricTileTypeClass::BridgeTopLeft2;
+IsometricTileType IsometricTileTypeClass::BridgeBottomRight1;
+IsometricTileType IsometricTileTypeClass::BridgeBottomRight2;
+IsometricTileType IsometricTileTypeClass::BridgeTopRight1;
+IsometricTileType IsometricTileTypeClass::BridgeTopRight2;
+IsometricTileType IsometricTileTypeClass::BridgeBottomLeft1;
+IsometricTileType IsometricTileTypeClass::BridgeBottomLeft2;
+IsometricTileType IsometricTileTypeClass::BridgeMiddle1;
+IsometricTileType IsometricTileTypeClass::BridgeMiddle2;
+
+TheaterDataType const Theaters[THEATER_COUNT] = {
+    { "TEMPERATE", "Name:Temperate", "TEMPERAT", "ISOTEMP", "ISOTEM", "TEM", "MMT", "T", 1.0f, 1.6f, 0.0f, 1.875f, -1, 0 },
+    { "SNOW", "Name:Snow", "SNOW", "ISOSNOW", "ISOSNO", "SNO", "MMS", "A", 0.8f, 1.1f, 0.0f, 1.8125f, -1, 0 },
+    { "URBAN", "Name:Urban", "URBAN", "ISOURB", "ISOURB", "URB", "MMU", "U", 1.0f, 1.6f, 0.0f, 1.875f, 0, 0 },
+    { "DESERT", "Name:Desert", "DESERT", "ISODES", "ISODES", "DES", "MMD", "D", 1.0f, 1.6f, 0.0f, 1.875f, -1, 0 },
+    { "NEWURBAN", "Name:New Urban", "URBANN", "ISOUBN", "ISOUBN", "UBN", "MMT", "N", 1.0f, 1.6f, 0.0f, 1.875f, -1, 0 },
+    { "LUNAR", "Name:Lunar", "LUNAR", "ISOLUN", "ISOLUN", "LUN", "MML", "L", 1.0f, 1.6f, 0.0f, 1.875f, -1, 0 },
+};
 
 // SYNTHETIC: GAMEMD 0x00543C40 SYMBOL
 // _$E41
@@ -2418,8 +2485,8 @@ void IsometricTileTypeClass::Draw_Shadow_Caster(int index, Surface * surf, Point
 	if (can_draw) {
 		point.X += x;
 		point.Y += y;
-		point.X += DSurface::ViewBounds.X;
-		point.Y += DSurface::ViewBounds.Y;
+		point.X += TacticalRect.X;
+		point.Y += TacticalRect.Y;
 		point.X -= cliprect.X;
 		point.Y -= cliprect.Y;
 		Draw_Shape(

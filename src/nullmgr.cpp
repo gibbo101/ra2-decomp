@@ -31,6 +31,9 @@
 #include <math.h>
 #include "geometry.h"
 
+bool ModemDialogIsOpen;
+char ModemRXString[80];
+
 // SYNTHETIC: GAMEMD 0x005F13B0 SYMBOL
 // _$E9
 

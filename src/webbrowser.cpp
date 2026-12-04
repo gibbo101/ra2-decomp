@@ -58,17 +58,17 @@ class WebBrowser : public IWOLBrowserEvent
 		HWND Window;
 };
 
-bool __fastcall FUN_00551630(const char *url);
+bool __fastcall ViewHTML(const char *url);
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
 void __fastcall FUN_00606740(HWND dialog, bool value);
 extern Wstring g_NickName;
 extern Wstring g_LoginPassword;
 extern WebBrowser *DAT_00B72D0C;
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
@@ -178,7 +178,7 @@ bool WebBrowser::Show_Page(char *page)
 				}
 			}
 		} else {
-			return FUN_00551630(url);
+			return ViewHTML(url);
 		}
 	}
 	return false;
@@ -426,7 +426,7 @@ void __fastcall Do_Web_Page_Dialog(const char *page)
 	int quit = 0;
 	SetWindowLong(dialog, 8, (LONG)&quit);
 	FUN_00606740(dialog, true);
-	UI::FocusOnWindow(dialog);
+	OwnerDraw::Display_Dialog(dialog);
 
 	RECT client;
 	GetClientRect(dialog, &client);
