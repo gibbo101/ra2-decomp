@@ -2786,7 +2786,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	return(grounded);
 }
 
-extern bool MoveFeedback;
+
 void FUN_00637840(TechnoClass * techno);
 
 // FUNCTION: GAMEMD 0x006FBFA0
@@ -2801,7 +2801,7 @@ bool TechnoClass::Select(void)
 			Tag->Spring(TEVENT_SELECTED, this);
 		}
 		if (House->Is_Player_Control() || House->Class->IsMultiplayPassive) {
-			if (MoveFeedback) {
+			if (AllowVoice) {
 				Response_Select();
 			}
 		}
@@ -3999,7 +3999,7 @@ bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * targe
 		return(false);
 	}
 
-	if (MoveFeedback) {
+	if (AllowVoice) {
 		if (order == MISSION_HARVEST) {
 			VoiceHarvest();
 		} else if (order == MISSION_ATTACK) {
@@ -4661,7 +4661,6 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	return(result);
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 
 // FUNCTION: GAMEMD 0x00702D40
 void TechnoClass::RegisterDestruction(TechnoClass * destroyer)
@@ -5541,8 +5540,8 @@ void TechnoClass::Do_Shimmer(void)
 VisualType TechnoClass::Visual_Character(bool raw, HouseClass const * house) const
 {
 	if (Techno_Type_Class()->IsInvisible && IsOwnedByPlayer) return(VISUAL_NORMAL);
-	if (Techno_Type_Class()->IsInvisible && !IsOwnedByPlayer && !Unsorted::ArmageddonMode) return(VISUAL_HIDDEN);
-	if (Cloak == UNCLOAKED || Unsorted::ArmageddonMode || Fetch_RTTI() == RTTI_BUILDING) return(VISUAL_NORMAL);
+	if (Techno_Type_Class()->IsInvisible && !IsOwnedByPlayer && !Debug_Map) return(VISUAL_HIDDEN);
+	if (Cloak == UNCLOAKED || Debug_Map || Fetch_RTTI() == RTTI_BUILDING) return(VISUAL_NORMAL);
 	if (Cloak == CLOAKED) {
 		if (raw && house != NULL && Map[PositionCoord.As_Cell()].Is_Sensed(house->HeapID)) return(VISUAL_SHADOWY);
 		if (!raw && !MainWindow) return(VISUAL_SHADOWY);
@@ -7074,7 +7073,7 @@ DirType TechnoClass::Fire_Direction(void) const
 // FUNCTION: GAMEMD 0x00708D90
 void TechnoClass::QueueVoice(int voice)
 {
-	if (MoveFeedback && voice != -1 && House->Is_Player_Control()) {
+	if (AllowVoice && voice != -1 && House->Is_Player_Control()) {
 		QueuedVoiceIndex = voice;
 	}
 }

@@ -9,6 +9,8 @@
 #include <d3d.h>
 #include "geometry.h"
 
+extern bool Debug_Map;
+
 // SYNTHETIC: GAMEMD 0x004F4030 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004F4060 SYMBOL
@@ -197,7 +199,6 @@ bool GScreenClass::Remove_A_Button(GadgetClass & gadget)
 	return true;
 }
 
-namespace Unsorted { extern bool ArmageddonMode; }
 extern bool FUN_0053BAE0(void);
 extern void Multiplayer_Debug_Print(bool);
 
@@ -220,7 +221,7 @@ void GScreenClass::Render(void)
 		TacticalMap->Render(CompositeSurface, redraw, DRAW_PASS_FOREGROUND);
 	}
 
-	if (SidebarClass::IsToEraseSidebarMouse && !Unsorted::ArmageddonMode) {
+	if (SidebarClass::IsToEraseSidebarMouse && !Debug_Map) {
 		MouseCursor->Erase_Mouse(SidebarSurface, true);
 		SidebarClass::IsToEraseSidebarMouse = false;
 	}
@@ -322,7 +323,7 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 		}
 	}
 
-	if (!Options.IsSidebarOnRight && !Unsorted::ArmageddonMode) {
+	if (!Options.IsSidebarOnRight && !Debug_Map) {
 		dest_rect.X += MAX(MIN(SidebarSurface->Get_Width(), VisibleRect.Width - dest_rect.Width), 0);
 	}
 

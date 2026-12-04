@@ -26,7 +26,6 @@
 #include "scenario.h"
 #include <new.h>
 
-namespace Unsorted { extern bool ScenarioStarted; }
 
 // SYNTHETIC: GAMEMD 0x00628F80 SYMBOL
 // _$E2
@@ -388,7 +387,7 @@ void ParasiteClass::Detach(AbstractClass const * target, bool all)
 		return;
 	}
 	if (target == Victim) {
-		if (!Unsorted::ScenarioStarted) {
+		if (!ScenarioActive) {
 			Victim = NULL;
 			return;
 		}

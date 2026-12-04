@@ -79,7 +79,7 @@
 #include "capmgr.h"
 #include "loco.h"
 #include "cast.h"
-namespace Unsorted { extern bool MoveFeedback; }
+namespace Unsorted { }
 #include "bench.hh"
 #include "color.hh"
 #include "tube.hh"
@@ -88,6 +88,8 @@ namespace Unsorted { extern bool MoveFeedback; }
 template class IndexClass<int, StaticBufferClass::Entry *>;
 
 extern const double DAT_007E3570;
+
+extern bool AllowVoice;
 
 // SYNTHETIC: GAMEMD 0x00735180 SYMBOL
 // _$E2
@@ -1477,10 +1479,10 @@ bool UnitClass::Try_To_Deploy(void)
 						QueuedVoiceIndex = -1;
 						PlayingVoiceIndex = -1;
 
-						bool feedback = Unsorted::MoveFeedback;
-						Unsorted::MoveFeedback = false;
+						bool feedback = AllowVoice;
+						AllowVoice = false;
 						if (selected) building->Select();
-						Unsorted::MoveFeedback = feedback;
+						AllowVoice = feedback;
 
 						Stun();
 

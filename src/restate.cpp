@@ -16,6 +16,8 @@
 #include "stringtable.h"
 #include "geometry.h"
 
+extern bool ScenarioActive;
+
 // SYNTHETIC: GAMEMD 0x0065F310 SYMBOL
 // _$E2
 
@@ -46,7 +48,6 @@
 // SYNTHETIC: GAMEMD 0x0065F500 SYMBOL
 // _$E54
 
-namespace Unsorted { extern bool ScenarioStarted; }
 extern bool UserInputLocked;
 extern char * MissionININame;
 extern char * BriefingKey;
@@ -74,8 +75,8 @@ extern int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARA
 // FUNCTION: GAMEMD 0x0065F520
 void __fastcall Restate_Mission(ScenarioClass * scen)
 {
-	bool started = Unsorted::ScenarioStarted;
-	Unsorted::ScenarioStarted = false;
+	bool started = ScenarioActive;
+	ScenarioActive = false;
 
 	CCFileClass file;
 	CCINIClass ini;
@@ -123,7 +124,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		UserInputLocked = Scen->IsInputLocked;
 		Map.Flag_To_Redraw(2);
 	}
-	Unsorted::ScenarioStarted = started;
+	ScenarioActive = started;
 }
 
 // FUNCTION: GAMEMD 0x0065F710

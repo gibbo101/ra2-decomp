@@ -33,6 +33,18 @@ char DAT_00889F64[] = "";
 
 Surface * TileSurface;
 
+bool Debug_Map = false;
+
+bool AllowVoice = true;
+
+bool ScenarioActive = false;
+
+int BuildLevel = 10;
+bool PlayerAborts;
+bool PlayerWins;
+bool PlayerLoses;
+bool PlayerRestarts;
+
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004E6300 SYMBOL

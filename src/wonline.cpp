@@ -900,7 +900,6 @@ int __fastcall Send_Chat_Action(WideWstring const & msg)
 }
 
 #include "goptions.h"
-namespace Game { extern int Seed; }
 extern int Seed;
 
 extern int g_RuleCRC;
@@ -17000,7 +16999,7 @@ void Encode_Game_Options(char * out)
 	Wstring name = description ? Wide_To_7_Bit(description) : "";
 	int value = Session.ScenarioMaxPlayers;
 	sprintf(out, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%s,%s:",
-		Game::Seed, Options.GameSpeed, Session.Options.GameSpeed, Session.Options.Credits,
+		Seed, Options.GameSpeed, Session.Options.GameSpeed, Session.Options.Credits,
 		Session.Options.UnitCount, Session.Options.ShortGame, Session.Options.SWAllowed,
 		Session.Options.BuildOffAlly, Session.Options.MCVRedeploy, Session.Options.Goodies,
 		Session.Options.MPModeIndex, Options.CampDifficulty, name.get(), value,

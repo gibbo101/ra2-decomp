@@ -89,7 +89,7 @@
 
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
-namespace Unsorted { extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; extern bool ArmageddonMode; }
+namespace Unsorted { extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; }
 extern HouseClass * DAT_00AC1198;
 extern int DAT_007ED3FC;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
@@ -2199,7 +2199,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 								tech->Revealed(this);
 							}
 							VocClass::PlayGlobal(Rule->BuildingSlam, 1.0f, 0x2000);
-							if (!Unsorted::ArmageddonMode) {
+							if (!Debug_Map) {
 								Map.FUN_004A8D50(0);
 								Map.CurrentBuildingCopy = 0;
 								Map.CurrentBuildingTypeCopy = 0;
@@ -2214,7 +2214,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 						if (this == PlayerPtr) {
 							VoxClass::Play("EVA_CannotDeployHere", -1, -1);
 						}
-						if (!Unsorted::ArmageddonMode && this == PlayerPtr) {
+						if (!Debug_Map && this == PlayerPtr) {
 							Map.PendingObjectPtr = Map.CurrentBuildingCopy;
 							Map.PendingObject = Map.CurrentBuildingTypeCopy;
 							Map.PendingHouse = Map.CurrentBuildingOwnerArrayIndexCopy;
@@ -7161,7 +7161,7 @@ void HouseClass::AI_Strike_Best_Building(SuperClass * super)
 // FUNCTION: GAMEMD 0x0050A490
 void HouseClass::Invalidate_Base_Node_Position(BuildingClass * building)
 {
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		Cell cell = building->PositionCoord.As_Cell();
 		for (int i = 0; i < Base.Nodes.Count(); i++) {
 			if (Base.Nodes[i].Type == building->Class->HeapID && Base.Nodes[i].CellID == cell) {
