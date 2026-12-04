@@ -1655,7 +1655,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 
 	Map.Compute_Start_Pos();
 
-	HouseClass * special_hptr = House_From_HousesType(HouseTypeClass::From_Name("Special"));
+	HouseClass * special_hptr = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Special"));
 
 	for (int i = 0; i < Houses.Count(); i++) {
 		Houses[i]->Base.House = Houses[i];
@@ -2463,7 +2463,7 @@ void Create_Units(bool official)
 					tobj->Veterancy.Set_Elite(true);
 				}
 
-				if (!hptr->FUN_0050B730()) {
+				if (!hptr->Is_Human_Player()) {
 					tobj->Set_Mission(MISSION_GUARD_AREA);
 				} else {
 					tobj->Set_Mission(MISSION_GUARD);

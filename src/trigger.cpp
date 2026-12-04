@@ -189,7 +189,7 @@ bool TriggerClass::Should_Spring(TEventType event, ObjectClass * object, bool fo
 		TEventClass * tevent = Class->FirstEvent;
 		int index = 0;
 		while (tevent != NULL) {
-			if (Is_Event_Tripped(index) || tevent->operator()(event, House_From_HousesType((HousesType)Class->House->HeapID), object, Timer, persistent, source)) {
+			if (Is_Event_Tripped(index) || tevent->operator()(event, HouseClass::FindByCountryIndex((HousesType)Class->House->HeapID), object, Timer, persistent, source)) {
 				if (tevent->Get_Event_House() != NULL) {
 					House = tevent->Get_Event_House();
 				}
@@ -223,7 +223,7 @@ bool TriggerClass::Spring(ObjectClass * object, Cell cell)
 	bool done = false;
 	TActionClass * taction = Class->FirstAction;
 	while (taction != NULL) {
-		if (taction->operator()(House_From_HousesType((HousesType)Class->House->HeapID), object, this, cell)) {
+		if (taction->operator()(HouseClass::FindByCountryIndex((HousesType)Class->House->HeapID), object, this, cell)) {
 			done = true;
 		}
 		taction = taction->Next;

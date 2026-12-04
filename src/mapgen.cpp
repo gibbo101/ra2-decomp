@@ -1634,7 +1634,7 @@ bool MapRegionClass::Place_Bridge_Hut(Rect const & rect) const
 		for (int x = rect.X; x < rect.X + rect.Width + 1; x++) {
 			CellClass *cptr = &Map[Cell(x,y)];
 			if (cptr->Overlay == OVERLAY_NONE && cptr->Is_Tile_Clear() && cptr->Cell_Occupier() == NULL) {
-				HouseClass *hptr = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+				HouseClass *hptr = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 				StructType caba = BuildingTypeClass::From_Name("CABHUT");
 				BuildingClass *thehut = new BuildingClass(BuildingTypes[caba], hptr);
 				thehut->Unlimbo(cptr->CellID);
@@ -2385,7 +2385,7 @@ bool Generate_Starting_Points(void)
 // FUNCTION: GAMEMD 0x00595400
 void MapRegionClass::Place_Neutral_Building(void)
 {
-	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 	bool placed = false;
 	int tries = 0;
 
@@ -6547,7 +6547,7 @@ void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> 
 		names.Add((char *&)DAT_0082B138[i]);
 	}
 
-	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 
 	if (count > 0) {
 		while (true) {
@@ -6608,7 +6608,7 @@ void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> 
 // FUNCTION: GAMEMD 0x005A6920
 void MapGeneratorClass::Generate_Urban_Units(const DynamicVectorClass<Cell> & cells)
 {
-	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 	int count = Pick_Random_UInt(1, 5);
 
 	int tries = 0;
@@ -7104,7 +7104,7 @@ void MapGeneratorClass::Generate_Rural_Buildings(const Cell & cell)
 		names.Add((char *&)_names[i]);
 	}
 
-	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 
 	if (count > 0) {
 		while (placed < count) {
@@ -7169,7 +7169,7 @@ void MapGeneratorClass::Generate_Rural_Units(const Cell & cell)
 		"CAR"
 	};
 
-	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 	int count = Pick_Random_UInt(1, 4);
 
 	int tries = 0;
@@ -7346,7 +7346,7 @@ void MapGeneratorClass::Generate_Lights(void)
 {
 	StructType glite = BuildingTypeClass::From_Name("GALITE");
 	if (glite != STRUCT_NONE) {
-		HouseClass * hptr = House_From_HousesType(HouseTypeClass::From_Name("Special"));
+		HouseClass * hptr = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Special"));
 		if (hptr != NULL) {
 			bool old = Unsorted::ArmageddonMode;
 			Unsorted::ArmageddonMode = true;
@@ -7418,7 +7418,7 @@ void MapGeneratorClass::Generate_Neutral_Buildings(void)
 		return;
 	}
 
-	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
 	int count = Pick_Random_UInt(0, 4);
 
 	for (int i = 0; i < count; i++) {

@@ -341,7 +341,7 @@ bool TeamTypeClass::Read_INI(CCINIClass & ini)
 			idxHouse = house;
 			House = NULL;
 		} else if (house != HOUSE_NONE) {
-			House = House_From_HousesType(house);
+			House = HouseClass::FindByCountryIndex(house);
 			idxHouse = -1;
 		}
 
