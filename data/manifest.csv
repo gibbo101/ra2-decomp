@@ -14958,7 +14958,7 @@ address,size,symbol,source,sha256
 0x006E3DB0,125,?Load@TActionClass@@UAGJPAUIStream@@@Z,src/taction.cpp,db0557981ce282c3697b25dd28ec7827efba576c65633a57502f09d3858a8408
 0x006E3E30,29,?Save@TActionClass@@UAGJPAUIStream@@H@Z,src/taction.cpp,22b79df72038c550653e42cb6cf12207c2fc19ed0b16ebffcbaae619ce3e6465
 0x006E3E50,144,?Compute_CRC@TActionClass@@UBEXAAVCRCEngine@@@Z,src/taction.cpp,465802fef52754c96c44a56f08c15b92eebd22d04184ae7976fa878407ffc55c
-0x006E3EE0,138,?Action_Flags@@YIHH@Z,src/taction.cpp,0f3243c2813bffbfa2f1127c362894c531f7cbb094c7837c8046d7ba7440a22e
+0x006E3EE0,138,?Attaches_To@@YI?AW4AttachType@@W4TActionType@@@Z,src/taction.cpp,0f3243c2813bffbfa2f1127c362894c531f7cbb094c7837c8046d7ba7440a22e
 0x006E3F70,58,?Waypoint_As_Coord@TActionClass@@QAE?AVCoord@@XZ,src/taction.cpp,9c89738a054f8e3712e17ea60940f29b861377e6199c617331277f5915496220
 0x006E3FB0,93,?Set_Text@TActionClass@@QAEXPBD@Z,src/taction.cpp,bea855052fbee84ea6f2b3570bf8cce1519338cb50c5f34e381a850c3052b8d2
 0x006E4010,13,?Get_Text@TActionClass@@QAEPADXZ,src/taction.cpp,1d01cd174350848eafd97f5d1c825830e1e164efce20d3897f49979d902c68f5
