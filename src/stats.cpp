@@ -619,3 +619,5 @@ template class rc_ptr<PlayerProfile>;
 // ?shrinkVector@?$ArrayList@UPacketEntry@@@@AAEDXZ
 // TEMPLATE: GAMEMD 0x006C8900
 // ?growVector@?$ArrayList@UPacketEntry@@@@AAEDXZ
+
+bool ConnectionLost;
