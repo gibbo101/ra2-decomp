@@ -1594,3 +1594,5 @@ RGBClass DAT_00A8E980(255,255,0);
 // ??_G?$VectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x004F0E80
 // ??_G?$DynamicVectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
+
+GroundType Ground[LAND_COUNT];

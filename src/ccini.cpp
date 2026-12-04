@@ -1487,3 +1487,19 @@ template class DynamicVectorClass<RGBClass>;
 // ??0?$VectorClass@VRGBClass@@@@QAE@HPBVRGBClass@@@Z
 // TEMPLATE: GAMEMD 0x004788E0
 // ??4?$VectorClass@VRGBClass@@@@QAEAAV0@ABV0@@Z
+
+char const * _mzones[MZONE_COUNT] = {
+	"Normal",
+	"Crusher",
+	"Destroyer",
+	"AmphibiousDestroyer",
+	"AmphibiousCrusher",
+	"Amphibious",
+	"Subterannean",
+	"Infantry",
+	"InfantryDestroyer",
+	"Fly",
+	"Water",
+	"WaterBeach",
+	"CrusherAll"
+};

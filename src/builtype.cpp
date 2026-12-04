@@ -1930,3 +1930,53 @@ template BuildingTypeClass * TFind_Or_Make<BuildingTypeClass>(char const *, Dyna
 // ??_G?$VectorClass@V?$TPoint3D@H@@@@UAEPAXI@Z
 
 #include <math.h>
+
+int BuildingTypeClass::SizeWidth[BSIZE_COUNT] = {
+	1,
+	2,
+	1,
+	2,
+	2,
+	3,
+	3,
+	3,
+	4,
+	3,
+	1,
+	3,
+	4,
+	1,
+	1,
+	2,
+	2,
+	5,
+	4,
+	3,
+	6,
+	0
+};
+
+int BuildingTypeClass::SizeHeight[BSIZE_COUNT] = {
+	1,
+	1,
+	2,
+	2,
+	3,
+	2,
+	3,
+	5,
+	2,
+	3,
+	3,
+	1,
+	3,
+	4,
+	5,
+	6,
+	5,
+	3,
+	4,
+	4,
+	4,
+	0
+};
