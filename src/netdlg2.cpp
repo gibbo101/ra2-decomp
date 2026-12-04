@@ -178,7 +178,6 @@ void Send_Slot_Names(void)
 }
 
 extern int DAT_007EEF2C;
-extern int DAT_007EEF44;
 
 // FUNCTION: GAMEMD 0x005DAFD0
 void Net2DisplayUsers(void)
@@ -1469,7 +1468,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		case 0x540: {
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
 			}
 			return(0);
 		}
@@ -1751,7 +1750,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
 			}
 			break;
 
@@ -3101,7 +3100,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		case 0x540:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
-				Send_Chat_Message(window, DAT_007EEF44, DAT_007EEF2C);
+				Send_Chat_Message(window, ColorMe, DAT_007EEF2C);
 			}
 			return(0);
 
