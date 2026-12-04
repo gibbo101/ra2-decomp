@@ -33,6 +33,8 @@
 #include <stddef.h>
 #include "stringtable.h"
 
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x005FA0D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x005FA100 SYMBOL
@@ -674,7 +676,7 @@ bool OptionsClass::Hotkey_Dialog(void)
 {
 	int res = -1;
 
-	HWND handle = OwnerDraw::Begin_Dialog(163, Hotkey_Dialog_Proc, 0);
+	HWND handle = UI::BeginDialog(163, Hotkey_Dialog_Proc, 0);
 	if (handle != NULL) {
 		SetWindowLong(handle, DWL_USER, (LONG)&res);
 		OwnerDraw::Display_Dialog(handle);

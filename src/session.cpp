@@ -60,6 +60,8 @@ void FUN_00752CA0(void);
 extern int DAT_00B07784;
 namespace Unsorted { extern int CurrentFrame; }
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // SYNTHETIC: GAMEMD 0x00696D00 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00696D20 SYMBOL
@@ -1978,9 +1980,6 @@ template class VectorClass<HouseClass *>;
 #include "firewall.h"
 #include "_rand.h"
 extern bool DAT_00B07788;
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * source, int count);
-}
 
 // FUNCTION: GAMEMD 0x006980C0
 void SessionClass::Read_MultiPlayer_Settings(void)
@@ -2026,7 +2025,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 	INI_RA2MD.Get_UnicodeString(
 		"MultiPlayer", "Handle",
 		StringTable::LoadString("TXT_NONAME", 0, "D:\\ra2mdpost\\Session.CPP", 0x4ee), handle, 20);
-	OwnerDraw::WideToCharString(Handle, handle, -1);
+	::WideToCharString(Handle, handle, -1);
 
 	Color = INI_RA2MD.Get_Int("MultiPlayer", "Color", Color);
 	Color2 = INI_RA2MD.Get_Int("MultiPlayer", "ColorEx", Color2);

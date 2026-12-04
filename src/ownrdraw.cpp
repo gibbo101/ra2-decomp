@@ -5558,8 +5558,8 @@ int __fastcall ServiceIMEMessage(HWND window, UINT message, WPARAM wparam, LPARA
 int GetIMEResult(void);
 void CancelIMEComposition(void);
 void UpdateIMECompositionString(void);
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 }
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 bool __fastcall Is_Web_Browser_Visible(void);
 
 void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
@@ -5888,7 +5888,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 					if (buffer) {
 						*buffer = '\0';
 						if (data->text) {
-							OwnerDraw::WideToCharString(buffer, data->text, wparam);
+							::WideToCharString(buffer, data->text, wparam);
 							if (wparam > 0) {
 								buffer[wparam - 1] = '\0';
 							}
@@ -6761,7 +6761,7 @@ LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam
 		if (message == WM_USER + 179) {
 			return Copy_Wide_Text((wchar_t *)lparam, wide, wparam);
 		}
-		OwnerDraw::WideToCharString((char *)lparam, wide, wparam);
+		::WideToCharString((char *)lparam, wide, wparam);
 		((char *)lparam)[wparam - 1] = 0;
 		return(strlen((char *)lparam));
 	}
@@ -7563,7 +7563,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 					SendMessage(window, 0x4B2, 0, (LPARAM)item->text);
 				} else {
 					char buffer[128];
-					OwnerDraw::WideToCharString(buffer, item->text, -1);
+					::WideToCharString(buffer, item->text, -1);
 					SendMessage(window, 0x4B4, 0, (LPARAM)buffer);
 				}
 			}
@@ -7860,7 +7860,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 						if (wide) {
 							wcscpy((wchar_t *)lparam, item->text);
 						} else {
-							OwnerDraw::WideToCharString((char *)lparam, item->text, -1);
+							::WideToCharString((char *)lparam, item->text, -1);
 						}
 					}
 				}
@@ -10101,7 +10101,6 @@ struct DialogStackEntry {
 	int id;
 };
 extern DialogStackEntry DialogStack[];
-extern int DialogStackCount;
 extern HWND CurrentDialog;
 extern int CurrentDialogResource;
 void __fastcall Add_Modeless_Dialog(HWND dialog);
@@ -10115,10 +10114,10 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 		return NULL;
 	}
 
-	int index = DialogStackCount;
+	int index = g_DialogCount;
 	DialogStack[index].handle = NULL;
 	DialogStack[index].id = 0;
-	DialogStackCount++;
+	g_DialogCount++;
 
 	struct {
 		unsigned short id;
@@ -10129,7 +10128,7 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 
 	HWND dialog = CreateDialogIndirectParam(ProgramInstance, templ, MainWindow, proc, (LPARAM)&init);
 	if (dialog == NULL) {
-		DialogStackCount--;
+		g_DialogCount--;
 		return NULL;
 	}
 
@@ -10150,18 +10149,18 @@ void __fastcall UI::EndDialog(HWND window)
 	FUN_00608070(window);
 	DestroyWindow(window);
 
-	for (int index = 0; index < DialogStackCount; index++) {
+	for (int index = 0; index < g_DialogCount; index++) {
 		if (DialogStack[index].handle == window) {
-			memmove(&DialogStack[index], &DialogStack[index + 1], sizeof(DialogStackEntry) * (DialogStackCount - (index + 1)));
+			memmove(&DialogStack[index], &DialogStack[index + 1], sizeof(DialogStackEntry) * (g_DialogCount - (index + 1)));
 
-			DialogStack[DialogStackCount - 1].handle = NULL;
-			DialogStack[DialogStackCount - 1].id = 0;
+			DialogStack[g_DialogCount - 1].handle = NULL;
+			DialogStack[g_DialogCount - 1].id = 0;
 
-			--DialogStackCount;
+			--g_DialogCount;
 
-			if (DialogStackCount > 0) {
-				CurrentDialog = DialogStack[DialogStackCount - 1].handle;
-				CurrentDialogResource = DialogStack[DialogStackCount - 1].id;
+			if (g_DialogCount > 0) {
+				CurrentDialog = DialogStack[g_DialogCount - 1].handle;
+				CurrentDialogResource = DialogStack[g_DialogCount - 1].id;
 
 				SetForegroundWindow(CurrentDialog);
 				SetFocus(CurrentDialog);

@@ -60,6 +60,8 @@
 #include <math.h>
 #include "geometry.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
 // SYNTHETIC: GAMEMD 0x0055C9E0 SYMBOL
 // _$E2
 
@@ -745,7 +747,6 @@ unsigned int Compute_Name_CRC_W(wchar_t * name);
 namespace OwnerDraw {
 extern wchar_t IMECompositionString[];
 extern int IMEComposing;
-char * __fastcall WideToCharString(char * dest, wchar_t const * source, int count);
 }
 
 // FUNCTION: GAMEMD 0x0055E420
@@ -848,7 +849,7 @@ void Message_Input(KeyNumType &input)
 			if (rc == 3 || rc == 4) {
 				packet->Command = SERIAL_MESSAGE;
 			}
-			OwnerDraw::WideToCharString(packet->Name, Session.Players[0]->Name, -1);
+			::WideToCharString(packet->Name, Session.Players[0]->Name, -1);
 			packet->ID = (char)Session.PrefColor;
 			if (rc == 3) {
 				wcscpy(packet->Message.Message, Session.Messages.Get_Edit_Buf());

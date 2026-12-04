@@ -59,7 +59,6 @@
 void FUN_00623F60(HWND listbox, int index, WideWstring & text);
 void FUN_0060B350(HWND button);
 void FUN_00607FD0(HWND dialog);
-int FUN_007759E0(HWND window, bool (*callback)(void), int a, int b, int c);
 namespace UI { void RegisterWindow(HWND window, int id); }
 
 class GameModeOptionsClass { public: static int Instance; };
@@ -431,7 +430,7 @@ int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool la
 		HWND label = GetDlgItem(dialog, 0x5b0);
 		SendMessage(label, 0x4b2, 0, (LPARAM)text);
 		ShowWindow(dialog, SW_NORMAL);
-		return(FUN_007759E0(dialog, callback, 0, 1, 1));
+		return(WS_Wait_Dialog(dialog, callback, 0, 1, 1));
 	}
 	return(0);
 }
@@ -1852,7 +1851,7 @@ int Scenario_Dialog(HWND top)
 	UI::RegisterWindow(DAT_00AC0D40, 0x6b);
 	SendMessage(DAT_00AC0D40, 0x4a9, 0, 1);
 	ShowWindow(DAT_00AC0D40, SW_NORMAL);
-	int result = FUN_007759E0(DAT_00AC0D40, Scenario_Select_Callback, 0, 1, 1);
+	int result = WS_Wait_Dialog(DAT_00AC0D40, Scenario_Select_Callback, 0, 1, 1);
 	FUN_0072D170();
 	return(result);
 }

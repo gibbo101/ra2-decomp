@@ -42,6 +42,10 @@
 #include <wchar.h>
 #include "stringtable.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x005B75D0 SYMBOL
 // _$E54
 
@@ -53,9 +57,6 @@ extern char ModemRXString[];
 namespace Randomizer { extern Random2Class Global; }
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 // Initialisers of geometry.h constants.
 // SYNTHETIC: GAMEMD 0x005B75F0 SYMBOL
@@ -97,7 +98,7 @@ bool ModemHost::Dialog(void)
 	DebugString("ModemHost.Dialog(enter)\n");
 
 	RC = -1;
-	_Dialog = OwnerDraw::Begin_Dialog(IDD_MODEM_HOST, Modem_Host_Dialog_Proc, 0);
+	_Dialog = UI::BeginDialog(IDD_MODEM_HOST, Modem_Host_Dialog_Proc, 0);
 
 	if (_Dialog != NULL) {
 		SetWindowLong(_Dialog, DWL_USER, (LONG)this);
@@ -531,7 +532,7 @@ bool ModemHost::ReadDialog(void)
 	handle = GetDlgItem(_Dialog, IDC_NAME);
 	if (handle) {
 		SendMessage(handle, 0x4b3, 0x14, (LPARAM)name);
-		OwnerDraw::WideToCharString(Session.Handle, name, -1);
+		::WideToCharString(Session.Handle, name, -1);
 	}
 	DebugString("Name: %ls\n", Session.Handle);
 

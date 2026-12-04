@@ -12147,7 +12147,7 @@ address,size,symbol,source,sha256
 0x006578F0,225,?Update_Transmission@RadarClass@@QAEXXZ,src/radar.cpp,0c1f2dcfe1d76239680283e2d0dc0732ea2880d3d4a3c31ab51cee95a0200a05
 0x006579E0,764,?Play_Movie@RadarClass@@QAEXXZ,src/radar.cpp,5635f8c2829ed1126a97f14f08bec0255d288efc7e9ce791bf6d0504e0f11c75
 0x00657CE0,178,?Complete_Radar_Refresh@RadarClass@@QAEXXZ,src/radar.cpp,c75a041cd4f88e68cc89f3a18cef55e0f5335c64453079dc2f9a967efb1048d5
-0x00657DA0,1413,?Diplomacy_Dialog_Proc@@YGJPAUHWND__@@IIJ@Z,src/radar.cpp,03aaff82ababe48e73266a41f538834d11deebd12e71185553c2aa4888b4fff0
+0x00657DA0,1413,?Diplomacy_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,src/radar.cpp,03aaff82ababe48e73266a41f538834d11deebd12e71185553c2aa4888b4fff0
 0x00658330,775,?FUN_00658330@RadarClass@@QAEXPAUHWND__@@HPAVHouseClass@@@Z,src/radar.cpp,9a0687f54eeb4db1bb32e92d616c8102b772407ebd86c1ed2234e71027853812
 0x00658640,141,?Update_Diplomacy_Rows@RadarClass@@QAEXPAUHWND__@@@Z,src/radar.cpp,5aa0c3b98a45b91ec2a242f2e7964e060d2655c0ed1af20c30b9b92c0ed58623
 0x006586D0,150,?FUN_006586D0@RadarClass@@QAEXXZ,src/radar.cpp,c11eb95069381234a9128c1fb5cff993e7b62507ddb4560e7b902830cf8eb8de

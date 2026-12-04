@@ -2147,7 +2147,7 @@ static bool Is_Diplomacy_Control(int const (&controls)[8], int id)
 	return false;
 }
 // FUNCTION: GAMEMD 0x00657DA0
-LRESULT CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int handled = UI::StandardWndProc(dialog, message, wparam, lparam);
 	if (handled) {
@@ -2392,7 +2392,7 @@ void RadarClass::Update_Diplomacy_Rows(HWND dialog)
 }
 
 namespace UI {
-	HWND __fastcall BeginDialog(int resource, WNDPROC proc, int param);
+	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
 	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
