@@ -398,7 +398,7 @@ void VQAClass::Seek_To_Frame(int frame)
 	}
 }
 
-unsigned long __fastcall FUN_007C3990(VQAHandle *vqa);
+unsigned long __fastcall VQA_GetMovieTime(VQAHandle *vqa);
 
 // FUNCTION: GAMEMD 0x00759900
 bool VQAClass::Seek_To_Stored_Frame(void)
@@ -475,7 +475,7 @@ int VQAClass::Play_VQA(int last_frame_to_play, bool nobreakout)
 					HasPaletteChanged = false;
 				}
 				if (Subtitles != NULL) {
-					Subtitles->Process(FUN_007C3990(Handle));
+					Subtitles->Process(VQA_GetMovieTime(Handle));
 				}
 				if (SurfaceDrawCallback) {
 					SurfaceDrawCallback();
@@ -566,7 +566,7 @@ bool VQAClass::Advance_Frame(bool & finished)
 				HasPaletteChanged = false;
 			}
 			if (Subtitles != NULL) {
-				Subtitles->Process(FUN_007C3990(Handle));
+				Subtitles->Process(VQA_GetMovieTime(Handle));
 			}
 			if (SurfaceDrawCallback) {
 				SurfaceDrawCallback();

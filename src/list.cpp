@@ -336,14 +336,14 @@ void ListClass::Draw_Entry(int index, int x, int y, int width, int selected)
 	if (selected) {
 		flags = TextPrintType(flags | TPF_BRIGHT_COLOR);
 		int shadow = ColorSchemes[scheme]->Shadow;
-		DSurface::Temp->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(shadow));
+		LogicalSurface->Fill_Rect(Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(shadow));
 	} else {
 		if (!(flags & TPF_USE_GRAD_PAL)) {
 			flags = TextPrintType(flags | TPF_MEDIUM_COLOR);
 		}
 	}
 
-	Conquer_Clip_Text_Print_Wide(List[index], DSurface::Temp, &DSurface::Temp->Get_Rect(), &Point2D(x, y), ColorSchemes[scheme], TBLACK, flags, width, Tabs);
+	Conquer_Clip_Text_Print_Wide(List[index], LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(x, y), ColorSchemes[scheme], TBLACK, flags, width, Tabs);
 }
 
 // FUNCTION: GAMEMD 0x00557E10

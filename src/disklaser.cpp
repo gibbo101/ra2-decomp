@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "combat.h"
 #include "geometry.h"
 #include <math.h>
 #include "vector.h"
@@ -180,7 +181,7 @@ void DiskLaserClass::AI(void)
 			end = Target->As_Coord();
 		}
 		new LaserDrawClass(start, end, 0, true, *inner, *outer, *spread, Weapon->LaserDuration, false, true, 1.0f, 0.0f);
-		MapClass::DamageArea(end, Damage, Owner, Weapon->WarheadPtr, true, NULL);
+		Explosion_Damage(end, Damage, Owner, Weapon->WarheadPtr, true, NULL);
 		if (Weapon->Sound.Count() > 0) {
 			VocClass::PlayAt(Weapon->Sound.Pick(Owner->SoundRandomSeed), start);
 		}

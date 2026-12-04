@@ -16,6 +16,8 @@
 #include "stringtable.h"
 #include "geometry.h"
 
+extern bool ScenarioActive;
+
 // SYNTHETIC: GAMEMD 0x0065F310 SYMBOL
 // _$E2
 
@@ -46,17 +48,16 @@
 // SYNTHETIC: GAMEMD 0x0065F500 SYMBOL
 // _$E54
 
-namespace Unsorted { extern bool ScenarioStarted; }
 extern bool UserInputLocked;
 extern char * MissionININame;
 extern char * BriefingKey;
 extern char DAT_00889F64[];
 extern wchar_t const * RestateText;
 
+namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall FocusOnWindow(HWND window);
 	void __fastcall EndDialog(HWND window);
 	char __fastcall Updated(void);
 }
@@ -74,8 +75,8 @@ extern int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARA
 // FUNCTION: GAMEMD 0x0065F520
 void __fastcall Restate_Mission(ScenarioClass * scen)
 {
-	bool started = Unsorted::ScenarioStarted;
-	Unsorted::ScenarioStarted = false;
+	bool started = ScenarioActive;
+	ScenarioActive = false;
 
 	CCFileClass file;
 	CCINIClass ini;
@@ -106,7 +107,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		InputManagerClass::Instance->DoSomething();
 		if (dialog != NULL) {
 			SetWindowLongA(dialog, DWL_USER, (LONG)&result);
-			UI::FocusOnWindow(dialog);
+			OwnerDraw::Display_Dialog(dialog);
 			result = 0;
 			while (true) {
 				if (UI::Updated()) {
@@ -123,7 +124,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		UserInputLocked = Scen->IsInputLocked;
 		Map.Flag_To_Redraw(2);
 	}
-	Unsorted::ScenarioStarted = started;
+	ScenarioActive = started;
 }
 
 // FUNCTION: GAMEMD 0x0065F710

@@ -22,6 +22,8 @@
 #include <cmath>
 #include "geometry.h"
 
+VQHandle * CurrentVQ;
+
 // SYNTHETIC: GAMEMD 0x005BF5C0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x005BF5E0 SYMBOL
@@ -61,7 +63,7 @@ extern int FUN_00407000(void);
 // _$E108
 // SYNTHETIC: GAMEMD 0x005BF810 SYMBOL
 // _$E106
-DynamicVectorClass<char const *> DAT_00ABF390;
+DynamicVectorClass<char const *> Movies;
 
 // FUNCTION: GAMEMD 0x005BF850
 void * Movie_Lock_Surface(void)
@@ -620,12 +622,11 @@ MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * 
 }
 
 
-extern int CurrentVQAMovie;
 
 // FUNCTION: GAMEMD 0x005C0980
 bool __fastcall Game::IsMoviePlaying(void)
 {
-	return(CurrentVQAMovie != 0 || CurrentMovieHandle != NULL);
+	return(CurrentVQ != NULL || CurrentMovieHandle != NULL);
 }
 
 // FUNCTION: GAMEMD 0x005C09A0

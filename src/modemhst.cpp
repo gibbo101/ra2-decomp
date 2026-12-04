@@ -42,6 +42,10 @@
 #include <wchar.h>
 #include "stringtable.h"
 
+void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
+
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x005B75D0 SYMBOL
 // _$E54
 
@@ -50,12 +54,9 @@ wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 void __fastcall FUN_00694760(char * name, int type, bool a, bool b);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 extern char ModemRXString[];
-namespace Randomizer { extern Random2Class Global; }
+extern Random2Class NonCriticalRandomNumber;
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 
-namespace OwnerDraw {
-char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
-}
 
 // Initialisers of geometry.h constants.
 // SYNTHETIC: GAMEMD 0x005B75F0 SYMBOL
@@ -97,7 +98,7 @@ bool ModemHost::Dialog(void)
 	DebugString("ModemHost.Dialog(enter)\n");
 
 	RC = -1;
-	_Dialog = OwnerDraw::Begin_Dialog(IDD_MODEM_HOST, Modem_Host_Dialog_Proc, 0);
+	_Dialog = UI::BeginDialog(IDD_MODEM_HOST, Modem_Host_Dialog_Proc, 0);
 
 	if (_Dialog != NULL) {
 		SetWindowLong(_Dialog, DWL_USER, (LONG)this);
@@ -339,7 +340,7 @@ void ModemHost::InitDialog(void)
 		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_PURPLE", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19d));
 		OwnerDraw::Append_Wide_Combo_Item(handle, StringTable::LoadString("TXT_PINK", NULL, "D:\\ra2mdpost\\ModemHst.cpp", 0x19e));
 
-		for (int i = 0; i < ARRAY_SIZE(PlayerColorTable); i++) {
+		for (int i = 0; i < MAX_PLAYERS; i++) {
 			SendMessage(handle, OD_SETCOLOR, i, PlayerColorTable[i]);
 		}
 
@@ -462,7 +463,7 @@ void ModemHost::InitDialog(void)
 
 	VerNum.Init_Clipping();
 
-	srand(Randomizer::Global(1, 0x7fff));
+	srand(NonCriticalRandomNumber(1, 0x7fff));
 	Seed = rand();
 
 	Special.IsCaptureTheFlag = Rule->IsMPCaptureTheFlag;
@@ -531,7 +532,7 @@ bool ModemHost::ReadDialog(void)
 	handle = GetDlgItem(_Dialog, IDC_NAME);
 	if (handle) {
 		SendMessage(handle, 0x4b3, 0x14, (LPARAM)name);
-		OwnerDraw::WideToCharString(Session.Handle, name, -1);
+		::WideToCharString(Session.Handle, name, -1);
 	}
 	DebugString("Name: %ls\n", Session.Handle);
 

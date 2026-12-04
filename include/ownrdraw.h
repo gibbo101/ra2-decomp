@@ -144,7 +144,7 @@ namespace OwnerDraw {
 	bool Subclass_Dialog(HWND window, LPARAM lParam);
 
 	void Draw_Item(LPDRAWITEMSTRUCT drawit);
-	void Draw_Dialog_Back(HWND window);
+	void Paint(HWND window);
 
 	int Capture_Mouse(void);
 	int Release_Mouse(void);

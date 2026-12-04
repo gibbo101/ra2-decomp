@@ -53,6 +53,8 @@ class PhoneEntryEdit
 };
 BOOL CALLBACK Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x00630980 SYMBOL
 // _$E9
 
@@ -86,7 +88,7 @@ BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 // FUNCTION: GAMEMD 0x00630B90
 bool PhoneEdit::Dialog(void)
 {
-	_Dialog = OwnerDraw::Begin_Dialog(IDD_SERIAL_PHONE_LIST, (DLGPROC)Phone_Dialog_Proc, 0);
+	_Dialog = UI::BeginDialog(IDD_SERIAL_PHONE_LIST, (DLGPROC)Phone_Dialog_Proc, 0);
 	if (_Dialog) {
 
 		Changed = false;
@@ -451,7 +453,7 @@ bool PhoneEntryEdit::Dialog(PhoneEntryClass *phone)
 	if (phone == NULL) {
 		return(false);
 	}
-	_Dialog = OwnerDraw::Begin_Dialog(IDD_SERIAL_PHONE_ENTRY, (DLGPROC)Edit_Phone_Dialog_Proc, 0);
+	_Dialog = UI::BeginDialog(IDD_SERIAL_PHONE_ENTRY, (DLGPROC)Edit_Phone_Dialog_Proc, 0);
 	if (_Dialog) {
 
 		Phone = phone;

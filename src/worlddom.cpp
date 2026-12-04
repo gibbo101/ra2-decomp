@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "misc.h"
 
 #include "worlddom.h"
 
@@ -207,7 +208,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				return TRUE;
 
 			case WM_PAINT:
-				OwnerDraw::Draw_Dialog_Back(window);
+				OwnerDraw::Paint(window);
 				control->Draw(0);
 				FUN_00607FD0(window);
 				ValidateRect(window, NULL);
@@ -272,7 +273,7 @@ int Do_WDT_Faction_Choice_Menu(void)
 	return control.FieldC;
 }
 
-GraphicMenu * __fastcall FUN_004F1B80(Wstring const & ini, Wstring const & name);
+GraphicMenu * __fastcall Do_Graphic_Menu(Wstring const & ini, Wstring const & name);
 
 // FUNCTION: GAMEMD 0x007AFAD0
 int __fastcall WDT_Theater_Choice_Menu(int side)
@@ -280,7 +281,7 @@ int __fastcall WDT_Theater_Choice_Menu(int side)
 	char buffer[128];
 
 	sprintf(buffer, "TheaterChoice%sMenu", *WorldDominationTour::FUN_007AF2A0(side));
-	GraphicMenu * gmenu = FUN_004F1B80("WDTChoiceMD.ini", buffer);
+	GraphicMenu * gmenu = Do_Graphic_Menu("WDTChoiceMD.ini", buffer);
 	if (gmenu == NULL) {
 		return 0;
 	}
@@ -297,7 +298,6 @@ int __fastcall WDT_Theater_Choice_Menu(int side)
 
 #include "goptions.h"
 
-namespace Drawing { extern int RenderWidth; }
 int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool large);
 bool WOL_Wait_Callback(void);
 bool Test_Display_Mode_Dialog(int width, int height);
@@ -315,7 +315,7 @@ int __fastcall WDT_Setup_Game(bool first_time)
 {
 	using namespace WorldDominationTour;
 
-	if (Drawing::RenderWidth > 640) {
+	if (VideoModeWidth > 640) {
 		WideWstring query(StringTable::LoadString("WOL:WDTResolutionQuery", NULL, "D:\\ra2mdpost\\WorldDom.cpp", 0x181));
 		if (ODMessageBox(query.get(), 4, WOL_Wait_Callback, true) != 6) {
 			return 0;

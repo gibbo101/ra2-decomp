@@ -35,6 +35,8 @@
 
 #include <math.h>
 
+extern bool UserInputLocked;
+
 // SYNTHETIC: GAMEMD 0x00692030 SYMBOL
 // _$E2
 
@@ -394,7 +396,7 @@ void ScrollClass::AI(KeyNumType &input, Point2D const & xy)
 // FUNCTION: GAMEMD 0x00692F30
 void ScrollClass::Scroll_AI(void)
 {
-	if (!IgnoreInput) {
+	if (!UserInputLocked) {
 		Point2D tacti = TacticalRect.Top_Left();
 		Point2D mouse = MouseCursor->Get_Mouse_Point();
 		Point2D point = mouse - tacti;
@@ -429,7 +431,7 @@ void ScrollClass::Scroll_AI(void)
 // FUNCTION: GAMEMD 0x00693060
 bool ScrollClass::Is_Scrolling(void) const
 {
-	if (IsMouseDown || IgnoreInput) {
+	if (IsMouseDown || UserInputLocked) {
 		return(true);
 	}
 	if (TacticalMap != NULL && TacticalMap->MoveSpeed != 0) {
@@ -461,7 +463,7 @@ void ScrollClass::Message_Handler(HWND hwnd, UINT & message, UINT & wParam, LONG
 		return;
 	}
 
-	if (IgnoreInput != false && message != WM_CAPTURECHANGED) {
+	if (UserInputLocked != false && message != WM_CAPTURECHANGED) {
 		return;
 	}
 
@@ -732,7 +734,7 @@ void ScrollClass::Mouse_Right_Release(Point2D const & point)
 // FUNCTION: GAMEMD 0x00693880
 void ScrollClass::Mouse_Right_Press(Point2D const & point)
 {
-	if (!IgnoreInput) {
+	if (!UserInputLocked) {
 		BASECLASS::Mouse_Right_Press(point);
 		RightPressPoint = point;
 		IsDragOperation = false;
