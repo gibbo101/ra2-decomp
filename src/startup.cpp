@@ -997,8 +997,6 @@ void Speech_Free_All(void);
 void Delete_All_Objects(void);
 void SHPFreeAll(void);
 void SHPUnloadAll(void);
-void FUN_005FF800(void);
-void FUN_0053D550(void);
 void FUN_0065FD50(void);
 void FUN_006D0270(MouseClass *);
 void SchemeLibrary_Destroy(void);
@@ -1064,8 +1062,8 @@ void __cdecl Prog_End(void)
 	RA2MDINI.Clear();
 	RA2MDINI.Clear();
 
-	FUN_005FF800();
-	FUN_0053D550();
+	SpotLightClass::Clear_All();
+	IonBlastClass::Clear_All();
 	if (MouseCursor != NULL) {
 		delete MouseCursor;
 		MouseCursor = NULL;
