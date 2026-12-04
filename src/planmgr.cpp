@@ -45,7 +45,7 @@ extern Rect __fastcall Get_Title_Screen_Area(void);
 Coord __fastcall Planning_Event_Coord(EventClass const & event);
 void __fastcall FUN_00652230(EventClass * event);
 extern ConvertClass * MouseDrawer;
-extern ShapeSet * DAT_00ABF294;
+#include "mouse.h"
 
 static inline void Shrink_Rect(Rect & r)
 {
@@ -93,29 +93,29 @@ bool PlanningNodeClass::PlanningModeActive;
 // _$E42
 
 // SYNTHETIC: GAMEMD 0x006335E0 SYMBOL
-// _$E109
+// _$E148
 // SYNTHETIC: GAMEMD 0x00633620 SYMBOL
-// _$E106
+// _$E145
 // SYNTHETIC: GAMEMD 0x00633680 SYMBOL
-// _$E115
+// _$E154
 // SYNTHETIC: GAMEMD 0x006336C0 SYMBOL
-// _$E112
+// _$E151
 // SYNTHETIC: GAMEMD 0x00633720 SYMBOL
-// _$E121
+// _$E160
 // SYNTHETIC: GAMEMD 0x00633760 SYMBOL
-// _$E118
+// _$E157
 // SYNTHETIC: GAMEMD 0x006337C0 SYMBOL
-// _$E127
+// _$E166
 // SYNTHETIC: GAMEMD 0x00633800 SYMBOL
-// _$E124
+// _$E163
 // SYNTHETIC: GAMEMD 0x00633860 SYMBOL
-// _$E132
+// _$E171
 // SYNTHETIC: GAMEMD 0x006338A0 SYMBOL
-// _$E130
+// _$E169
 // SYNTHETIC: GAMEMD 0x00633900 SYMBOL
-// _$E137
+// _$E176
 // SYNTHETIC: GAMEMD 0x00633940 SYMBOL
-// _$E135
+// _$E174
 
 // FUNCTION: GAMEMD 0x006339A0
 void __fastcall FUN_006339A0(void)
@@ -217,9 +217,9 @@ void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, 
 	CompositeSurface->Fill_Rect(clip, rect, fill);
 	Point2D pos = tl;
 	Rect bounds = clip;
-	Point2D size(DAT_00ABF294->Get_Width(), DAT_00ABF294->Get_Height());
+	Point2D size(MouseClass::MouseShapes->Get_Width(), MouseClass::MouseShapes->Get_Height());
 	pos = Point2D(cx - size.X / 2 - 1, cy - size.Y / 2);
-	Draw_Shape(*CompositeSurface, *MouseDrawer, DAT_00ABF294, frame, pos, bounds, (ShapeFlags_Type)0x400);
+	Draw_Shape(*CompositeSurface, *MouseDrawer, MouseClass::MouseShapes, frame, pos, bounds, (ShapeFlags_Type)0x400);
 }
 
 // SYNTHETIC: GAMEMD 0x0063D9C0
