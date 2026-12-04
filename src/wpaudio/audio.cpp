@@ -50,7 +50,7 @@ void Call_Back(void);
 
 void __fastcall FUN_00401580(AudioIDXData * idx);
 AudioIDXData * __fastcall FUN_004011C0(char const * name, int flags);
-void FUN_00402940(void);
+int AudioSetUp(void);
 void __fastcall FUN_00402AF0(void * driver);
 int __fastcall FUN_00403ED0(AudioDevice * device, AudioIDXData * idx);
 void AudioEventCloseDown(void);
@@ -58,20 +58,20 @@ void AudioServiceAllEvents(void);
 void AudioKillAllEvents(void);
 void AudioPauseAllEvents(void);
 void AudioResumeAllEvents(void);
-void FUN_00407550(void);
+int AudioStreamerInit(void);
 void Sound_Service(void);
 void Sound_Pause_All(void);
 void Sound_Resume_All(void);
-void Speech_Init(void);
+int Speech_Init(void);
 void Speech_Shutdown(void);
 void Speak_AI(void);
-void Aux_Stream_Init(void);
+int Aux_Stream_Init(void);
 void Aux_Stream_Shutdown(void);
 void Aux_Stream_Pause(void);
 void Taunt_Resume(void);
 int Theme_Suspend(void);
 void Theme_Resume(void);
-void Process_Mouse_Unthreaded(void);
+void __cdecl Process_Mouse_Unthreaded(void);
 void AudioLoseFocus(void);
 void AudioRegainFocus(void);
 
@@ -122,7 +122,7 @@ int __fastcall FUN_00406B10(int enable)
 	AudioGroupAttribs1 = &AudioGroupData1;
 
 	if (enable) {
-		FUN_00402940();
+		AudioSetUp();
 		FUN_00402AF0(DAT_00816514);
 
 		AudioFormat format;
@@ -151,7 +151,7 @@ int __fastcall FUN_00406B10(int enable)
 		}
 	}
 
-	FUN_00407550();
+	AudioStreamerInit();
 	if (!FUN_00403ED0(AudioMainDevice, AudioIDX)) {
 		enable = 0;
 	}

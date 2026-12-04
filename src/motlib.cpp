@@ -231,16 +231,13 @@ void Mono_Window_Create(void)
 	ReleaseDC(DAT_00ABF240, dc);
 }
 
-extern AudioController DAT_00ABF198;
+AudioController DAT_00ABF198;
 extern AudioController * DAT_00ABF224;
 extern int DAT_00ABF220;
 extern int DAT_00ABF228;
 extern int DAT_00ABF22C;
 extern int DAT_00ABF21C;
 extern int DAT_00B1D4B0;
-extern DebugPage * DAT_00ABF17C;
-extern DebugPage * DAT_00ABF180;
-extern DebugPage * DAT_00ABF184;
 extern void __fastcall FUN_005BCC90(DebugPage * page);
 extern void __fastcall FUN_00752480(int index, int a, int b);
 struct AudioStreamer;
@@ -359,19 +356,19 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return FALSE;
 		case 'A':
 		case 'a':
-			DAT_00ABF23C = DAT_00ABF17C;
+			DAT_00ABF23C = MonoPages[5];
 			FUN_005BCC90(DAT_00ABF23C);
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
 		case 'I':
 		case 'i':
-			DAT_00ABF23C = DAT_00ABF184;
+			DAT_00ABF23C = MonoPages[7];
 			FUN_005BCC90(DAT_00ABF23C);
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
 		case 'M':
 		case 'm':
-			DAT_00ABF23C = DAT_00ABF180;
+			DAT_00ABF23C = MonoPages[6];
 			FUN_005BCC90(DAT_00ABF23C);
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
