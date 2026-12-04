@@ -74,9 +74,9 @@ enum {
 
 unsigned short RadiusTable[_RADIUS_TABLE_SIZE][_RADIUS_TABLE_SIZE];
 extern short SineTable[_SINE_TABLE_SIZE];
-extern short SineTable2[496];
+short SineTable2[496];
 extern int IntensityTable[_INTENSITY_TABLE_SIZE];
-extern bool _tables_calculated;
+bool _tables_calculated;
 
 static const float WaveLengthFactor[] = { 1.0f, 1.05f, 1.05f, 1.0f };
 const float WaveStep = 0.05f;

@@ -22,14 +22,14 @@ LPDIRECTDRAWCLIPPER DSurface::Clipper;
 // _$E41
 
 extern LPDIRECTDRAW DirectDrawObject;
-extern LPDIRECTDRAWSURFACE PaletteSurface;
+LPDIRECTDRAWSURFACE PaletteSurface;
 extern bool WindowedMode;
 extern bool GameInFocus;
 namespace DirectDrawWrap { extern bool DoSmth; extern LPDIRECTDRAW lpDD; }
-extern LPDIRECTDRAW2 DAT_008A0E00;
-extern LPDIRECT3D2 DAT_008A0DF4;
+LPDIRECTDRAW2 DAT_008A0E00;
+LPDIRECT3D2 DAT_008A0DF4;
 extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
-extern LPDIRECT3DVIEWPORT2 DAT_008A0DFC;
+LPDIRECT3DVIEWPORT2 DAT_008A0DFC;
 extern const GUID DAT_007F7D50;
 extern const GUID DAT_007F8070;
 extern const GUID DAT_007F80B0;
@@ -37,8 +37,8 @@ extern const double DAT_007E3D90;
 
 #include "texture3d.h"
 
-extern Texture3D * DAT_008A0E04;
-extern Texture3D * DAT_008A0E08;
+Texture3D * DAT_008A0E04;
+Texture3D * DAT_008A0E08;
 extern Texture3D * DAT_008A0E0C;
 extern Texture3DCache * DAT_008A0E10;
 unsigned Get_Video_Hardware_Capabilities(void);
