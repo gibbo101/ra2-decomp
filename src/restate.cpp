@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "keyboard.h"
+#include "_keyboar.h"
 #include "rect.h"
 #include <math.h>
 #include <stddef.h>
@@ -59,17 +61,10 @@ namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
 	void __fastcall EndDialog(HWND window);
-	char __fastcall Updated(void);
+	bool __fastcall Updated(void);
 }
-class InputManagerClass {
-	public:
-		static InputManagerClass * Instance;
-		void DoSomething(void);
-};
-struct GScreenClassStub {
-	void Flag_To_Redraw(int level);
-};
-extern GScreenClassStub Map;
+#include "mouse.h"
+#include "_map.h"
 extern int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x0065F520
@@ -104,7 +99,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		int result;
 		HWND dialog = UI::BeginDialog(0x10c, Restate_Mission_Dialog_Proc, 0);
 		UserInputLocked = true;
-		InputManagerClass::Instance->DoSomething();
+		Keyboard->WWKeyboardClass::Clear();
 		if (dialog != NULL) {
 			SetWindowLongA(dialog, DWL_USER, (LONG)&result);
 			OwnerDraw::Display_Dialog(dialog);
@@ -120,9 +115,9 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 			}
 			UI::EndDialog(dialog);
 		}
-		InputManagerClass::Instance->DoSomething();
+		Keyboard->WWKeyboardClass::Clear();
 		UserInputLocked = Scen->IsInputLocked;
-		Map.Flag_To_Redraw(2);
+		Map.GScreenClass::Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 	ScenarioActive = started;
 }
