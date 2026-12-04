@@ -83,8 +83,8 @@ struct ScreenEffect {
 };
 
 extern ScreenEffect * DAT_00A9FA9C;
-extern int DAT_00A9FA98;
-extern int DAT_00A9FAB0;
+int DAT_00A9FA98;
+int DAT_00A9FAB0;
 void __fastcall FUN_0053AD00(int, int, int, bool);
 void __fastcall FUN_0053C280(void);
 void __fastcall FUN_0053AC50(void);
@@ -809,12 +809,12 @@ void FUN_0053B3F0(void)
 #include "dsurface.h"
 
 extern DSurface * DAT_00A9FA9C_Surface;
-extern float DAT_00A9FAA0;
-extern float DAT_00A9FAA4;
+float DAT_00A9FAA0;
+float DAT_00A9FAA4;
 
 extern bool DAT_00A9FA94;
-extern DSurface * DAT_00A9FAAC;
-extern int DAT_00A9FAA8;
+DSurface * DAT_00A9FAAC;
+int DAT_00A9FAA8;
 extern bool DAT_00A9FAD1;
 extern AudioController DAT_00A9F9B8;
 void __fastcall Hold_Scenario(int seconds);

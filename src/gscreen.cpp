@@ -66,9 +66,9 @@ GadgetClass * GScreenClass::Buttons = NULL;
 extern bool DAT_008A0DF0;
 extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
 extern Texture3D * DAT_008A0E08;
-extern Texture3D * DAT_008A0E0C;
+Texture3D * DAT_008A0E0C;
 extern Texture3DCache * DAT_008A0E10;
-extern bool DAT_00A9FA94;
+bool DAT_00A9FA94;
 
 // SYNTHETIC: GAMEMD 0x004F4200 SYMBOL
 // _$E38
