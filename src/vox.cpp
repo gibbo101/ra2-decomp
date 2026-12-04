@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "audlist.h"
 #include "geometry.h"
 #include "voc.h"
 #include "_mixfile.h"
@@ -61,7 +62,7 @@ extern int FUN_00407000(void);
 extern AudioDevice * AudioGetDevice(void);
 extern unsigned __int64 __fastcall FUN_004093B0(void);
 
-struct VoxNode : SoundLink
+struct VoxNode : ListNode
 {
 	VoxClass * Vox;
 	int Unused;
@@ -72,9 +73,9 @@ struct VoxNode : SoundLink
 
 extern volatile int DAT_00B1D3D8;
 extern volatile int DAT_00B1D428;
-extern SoundLink DAT_00B1D3C8;
-extern SoundLink DAT_00B1D3F0;
-extern SoundLink DAT_00B1D450[4];
+ListHead DAT_00B1D3C8;
+ListHead DAT_00B1D3F0;
+ListHead DAT_00B1D450[4];
 extern VoxNode * DAT_00B1D4B8;
 extern int DAT_00B1D4BC;
 extern int DAT_00B1D4C0;
@@ -98,10 +99,10 @@ int Speech_Init(void)
 	DAT_00B1D3D8 = 0;
 	DAT_00B1D428 = 0;
 	for (int i = 0; i < 4; i++) {
-		DAT_00B1D450[i].FUN_004072C0();
+		ListInit(&DAT_00B1D450[i]);
 	}
-	DAT_00B1D3F0.FUN_004072C0();
-	DAT_00B1D3C8.FUN_004072C0();
+	ListInit(&DAT_00B1D3F0);
+	ListInit(&DAT_00B1D3C8);
 	DAT_00B1D4B8 = NULL;
 	DAT_00B1D4BC = 1;
 	if (!DAT_00B1D4CC) {
@@ -155,17 +156,17 @@ void Flush_Speech(void)
 		DAT_00B1D4B8 = NULL;
 	}
 	VoxNode * node;
-	while ((node = (VoxNode *)DAT_00B1D3F0.FUN_004073C0()) != NULL) {
-		node->FUN_00407450();
+	while ((node = (VoxNode *)ListFirstItem(&DAT_00B1D3F0)) != NULL) {
+		ListNodeRemove(node);
 		Release_Vox_Node(node, true);
 	}
-	while ((node = (VoxNode *)DAT_00B1D3C8.FUN_004073C0()) != NULL) {
-		node->FUN_00407450();
+	while ((node = (VoxNode *)ListFirstItem(&DAT_00B1D3C8)) != NULL) {
+		ListNodeRemove(node);
 		Release_Vox_Node(node, true);
 	}
 	for (int i = 0; i < 4; i++) {
-		while ((node = (VoxNode *)DAT_00B1D450[i].FUN_004073C0()) != NULL) {
-			node->FUN_00407450();
+		while ((node = (VoxNode *)ListFirstItem(&DAT_00B1D450[i])) != NULL) {
+			ListNodeRemove(node);
 			Release_Vox_Node(node, true);
 		}
 	}
@@ -194,8 +195,8 @@ void VoxClass::PlayIndex(int index, int a, int b)
 			}
 			if (DAT_00B1D4C4 && a == 2) {
 				VoxNode * node;
-				while ((node = (VoxNode *)DAT_00B1D3C8.FUN_004073C0()) != NULL) {
-					node->FUN_00407450();
+				while ((node = (VoxNode *)ListFirstItem(&DAT_00B1D3C8)) != NULL) {
+					ListNodeRemove(node);
 					Release_Vox_Node(node, true);
 				}
 				if (DAT_00B1D4C4) {
@@ -221,7 +222,7 @@ void VoxClass::PlayIndex(int index, int a, int b)
 void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority)
 {
 	VoxNode * node = (VoxNode *)operator new(0x20);
-	node->FUN_004072D0();
+	ListNodeInit(node);
 	node->Vox = vox;
 	node->Priority = priority;
 	node->Type = type;
@@ -229,18 +230,18 @@ void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority)
 	DAT_00B1D4C0++;
 	vox->State = 1;
 	if (type == 3) {
-		DAT_00B1D3C8.FUN_00407420(node);
+		ListNodeInsert(&DAT_00B1D3C8, node);
 		return;
 	}
 	if (type == 1) {
-		DAT_00B1D450[priority].FUN_00407420(node);
+		ListNodeInsert(&DAT_00B1D450[priority], node);
 		return;
 	}
 	if (priority == 3) {
-		DAT_00B1D3F0.FUN_00407420(node);
+		ListNodeInsert(&DAT_00B1D3F0, node);
 		return;
 	}
-	if (DAT_00B1D3C8.Prev == &DAT_00B1D3C8 && DAT_00B1D3F0.Prev == &DAT_00B1D3F0) {
+	if (DAT_00B1D3C8.prev == &DAT_00B1D3C8 && DAT_00B1D3F0.prev == &DAT_00B1D3F0) {
 		if (!DAT_00B1D4B8 || DAT_00B1D4B8->Priority < priority) {
 			DAT_00B1D4B8 = node;
 			return;
@@ -254,7 +255,7 @@ void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority)
 VoxNode * __fastcall Speech_Find(VoxClass * vox)
 {
 	VoxNode * node;
-	for (node = (VoxNode *)DAT_00B1D3F0.FUN_004073C0(); node; node = (VoxNode *)node->FUN_004073E0()) {
+	for (node = (VoxNode *)ListFirstItem(&DAT_00B1D3F0); node; node = (VoxNode *)ListNextItem(node)) {
 		if (node->Vox == vox) {
 			return node;
 		}
@@ -263,13 +264,13 @@ VoxNode * __fastcall Speech_Find(VoxClass * vox)
 		return DAT_00B1D4B8;
 	}
 	for (int i = 3; i >= 0; i--) {
-		for (node = (VoxNode *)DAT_00B1D450[i].FUN_004073C0(); node; node = (VoxNode *)node->FUN_004073E0()) {
+		for (node = (VoxNode *)ListFirstItem(&DAT_00B1D450[i]); node; node = (VoxNode *)ListNextItem(node)) {
 			if (node->Vox == vox) {
 				return node;
 			}
 		}
 	}
-	for (node = (VoxNode *)DAT_00B1D3C8.FUN_004073C0(); node; node = (VoxNode *)node->FUN_004073E0()) {
+	for (node = (VoxNode *)ListFirstItem(&DAT_00B1D3C8); node; node = (VoxNode *)ListNextItem(node)) {
 		if (node->Vox == vox) {
 			return node;
 		}
@@ -310,17 +311,17 @@ void Speak_AI(void)
 	}
 	int type = 0;
 	int priority = 0;
-	VoxNode * node = (VoxNode *)DAT_00B1D3C8.FUN_004073C0();
+	VoxNode * node = (VoxNode *)ListFirstItem(&DAT_00B1D3C8);
 	if (node) {
-		node->FUN_00407450();
+		ListNodeRemove(node);
 		if (DAT_00B1D4B8) {
 			delete DAT_00B1D4B8;
 			DAT_00B1D4B8 = NULL;
 		}
 	} else {
-		node = (VoxNode *)DAT_00B1D3F0.FUN_004073C0();
+		node = (VoxNode *)ListFirstItem(&DAT_00B1D3F0);
 		if (node) {
-			node->FUN_00407450();
+			ListNodeRemove(node);
 			if (DAT_00B1D4B8) {
 				delete DAT_00B1D4B8;
 				DAT_00B1D4B8 = NULL;
@@ -330,9 +331,9 @@ void Speak_AI(void)
 			DAT_00B1D4B8 = NULL;
 		} else {
 			for (int i = 3; i >= 0; --i) {
-				node = (VoxNode *)DAT_00B1D450[i].FUN_004073C0();
+				node = (VoxNode *)ListFirstItem(&DAT_00B1D450[i]);
 				if (node) {
-					node->FUN_00407450();
+					ListNodeRemove(node);
 					break;
 				}
 			}
@@ -380,11 +381,11 @@ int FUN_007529E0(void)
 		if (AudioStreamerIsPlaying(DAT_00B1D4CC)) {
 			goto busy;
 		}
-		if (DAT_00B1D3C8.Prev != &DAT_00B1D3C8 || DAT_00B1D3F0.Prev != &DAT_00B1D3F0 || DAT_00B1D4B8) {
+		if (DAT_00B1D3C8.prev != &DAT_00B1D3C8 || DAT_00B1D3F0.prev != &DAT_00B1D3F0 || DAT_00B1D4B8) {
 			goto busy;
 		}
 		for (int i = 0; i < 4; i++) {
-			if (DAT_00B1D450[i].Prev != &DAT_00B1D450[i]) {
+			if (DAT_00B1D450[i].prev != &DAT_00B1D450[i]) {
 				goto busy;
 			}
 		}
@@ -400,8 +401,8 @@ void VoxClass::SilenceIndex(int index)
 	if (index >= 0 && index < VoxArray.Count()) {
 		VoxNode * node;
 		while ((node = Speech_Find(VoxArray[index])) != NULL) {
-			if (node->Prev != node) {
-				node->FUN_00407450();
+			if (node->prev != node) {
+				ListNodeRemove(node);
 			}
 			if (node == DAT_00B1D4B8) {
 				DAT_00B1D4B8 = NULL;
