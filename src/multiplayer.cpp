@@ -59,7 +59,6 @@ extern char DAT_00889F64[];
 
 bool __fastcall FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
-int __fastcall FUN_0069B670(SessionClass * session);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
 extern bool DAT_00ABFDD4;
 extern bool DAT_00ABFDD5;
@@ -308,7 +307,7 @@ bool MultiplayerGameMode::IsMapAllowed(MultiMission const * map)
 // FUNCTION: GAMEMD 0x005D6430
 int MultiplayerGameMode::RandomHumanCountryIndex(void)
 {
-	return(FUN_0069B670(&Session));
+	return(Session.FUN_0069B670());
 }
 
 // FUNCTION: GAMEMD 0x005D6440
