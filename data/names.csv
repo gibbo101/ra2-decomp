@@ -2423,6 +2423,7 @@ address,name,symbol,evidence
 0x00B0FDF8,CELL_LEPTON_DIAG,src/uicmnds.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/uicmnds.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0FE50,LEVEL_LEPTON_H,src/uicmnds.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/uicmnds.cpp initializes it; 4 references in 4 matched functions agree
 0x00B11E98,CELL_LEPTON_DIAG,src/uicmnds2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/uicmnds2.cpp initializes it; 4 references in 4 matched functions agree
+0x00B13EB0,LoadFile::csf_name,src/uicmnds2.cpp::_?csf_name@?1??LoadFile@StringTable@@SIHPBD@Z@4PADA,StringTable::LoadFile uses this address for the filename copy and extension and both reads. The next mapped object starts 104 bytes later.
 0x00B1CF5C,LEVEL_LEPTON_H,src/uicmnds2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/uicmnds2.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0FE80,RECT_NONE,src/uicmnds2.cpp::_RECT_NONE,Matched initializer _$E41 in src/uicmnds2.cpp initializes it; 4 references in 1 matched function agree
 0x00B1CFD0,CELL_LEPTON_DIAG,src/unit.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/unit.cpp initializes it; 4 references in 4 matched functions agree
