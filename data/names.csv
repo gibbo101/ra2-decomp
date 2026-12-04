@@ -427,7 +427,7 @@ address,name,symbol,evidence
 0x007E1AF4,CCINIClass::vftable,??_7CCINIClass@@6B@,Unique primary CCINIClass RTTI table; stored by campaign persistence 0x0049C5A0
 0x007E16B0,CCFileClass::vftable,??_7CCFileClass@@6B@,Unique primary CCFileClass RTTI table; stored by campaign persistence 0x0049C5A0
 0x007E1668,CDFileClass::vftable,??_7CDFileClass@@6B@,Unique primary CDFileClass RTTI table; stored by campaign persistence 0x0049C5A0
-0x006C8C40,SystemTimerClass::operator(),??RSystemTimerClass@@QBEHXZ,Alias of matched SystemTimer::GetTime; timeGetTime shifted right four as in YRpp Timer.h
+0x006C8C40,SystemTimerClass::operator(),??RSystemTimerClass@@QBEHXZ,530 call relocations from 52 modules target this address; TibSun stimer.cpp defines both timer operators in this order
 0x00887338,TickCount,,Initializer 0x0040EBD0 and matched Concat_Message 0x005D3FC0 identify the count-up timer and its Started/Regulator/Accumulated fields
 0x007CC2AC,mbstowcs,,YRpp CRT.h CRT::mbstowcs; retail wrapper calls library __mbstowcs_lk at 0x007CC309
 0x00B0B408,SidebarClass::Waypoint,,Static constructor 0x006A4D80 loads this address; Init_IO assigns ID 200 and R-UP.SHP
