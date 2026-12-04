@@ -9052,7 +9052,7 @@ bool BuildingClass::FUN_00458A00(CellClass const * cell)
 }
 
 // FUNCTION: GAMEMD 0x00458A80
-bool BuildingClass::FUN_00458A80(Coord const & coord, Dir256 dir)
+bool BuildingClass::ForceCreate(Coord & coord, unsigned direction)
 {
 	Cell const * offset = Occupy_List(false);
 	Cell origin = coord.As_Cell();
@@ -9085,7 +9085,7 @@ bool BuildingClass::FUN_00458A80(Coord const & coord, Dir256 dir)
 		}
 	}
 
-	if (!Unlimbo(coord, dir)) {
+	if (!Unlimbo(coord, (Dir256)direction)) {
 		Delete_Me();
 		for (b = displaced.Count() - 1; b >= 0; b--) {
 			TechnoClass * techno = displaced[b];

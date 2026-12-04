@@ -3978,7 +3978,7 @@ bool CellClass::Is_Tile_Clear_To_Green_LAT(void) const
 }
 
 // FUNCTION: GAMEMD 0x004867E0
-bool CellClass::Is_Tile_Not_Water(void) const
+bool CellClass::On_Ground(void) const
 {
 	if (Is_Tile_Water()) {
 		return(false);

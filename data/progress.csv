@@ -1720,7 +1720,7 @@ address,name,result,size,source,symbol
 0x00458810,BuildingClass::Get_Barrel_Matrix,MATCH,432,src/building.cpp,?Get_Barrel_Matrix@BuildingClass@@QBE?AVMatrix3D@@XZ
 0x004589C0,BuildingClass::Storage_Level,MATCH,60,src/building.cpp,?Storage_Level@BuildingClass@@QBEHXZ
 0x00458A00,BuildingClass::FUN_00458A00,MATCH,121,src/building.cpp,?FUN_00458A00@BuildingClass@@QAE_NPBVCellClass@@@Z
-0x00458A80,BuildingClass::FUN_00458A80,MATCH,809,src/building.cpp,?FUN_00458A80@BuildingClass@@QAE_NABVCoord@@W4Dir256@@@Z
+0x00458A80,BuildingClass::ForceCreate,MATCH,809,src/building.cpp,?ForceCreate@BuildingClass@@UAE_NAAVCoord@@I@Z
 0x00458DB0,BuildingClass::Is_Weapon_Equipped,MATCH,28,src/building.cpp,?Is_Weapon_Equipped@BuildingClass@@UBE_NXZ
 0x00458DD0,BuildingClass::CanOccupyFire,MATCH,47,src/building.cpp,?CanOccupyFire@BuildingClass@@UBE_NXZ
 0x00458E00,BuildingClass::GetOccupyRangeBonus,MATCH,74,src/building.cpp,?GetOccupyRangeBonus@BuildingClass@@UBEHXZ
@@ -2550,7 +2550,7 @@ address,name,result,size,source,symbol
 0x00486770,CellClass::Is_Tile_Train_Bridge,MATCH,31,src/cell.cpp,?Is_Tile_Train_Bridge@CellClass@@QBE_NXZ
 0x00486790,CellClass::Is_Tile_Clear_To_Sand_LAT,MATCH,26,src/cell.cpp,?Is_Tile_Clear_To_Sand_LAT@CellClass@@QBE_NXZ
 0x004867B0,CellClass::Is_Tile_Clear_To_Green_LAT,MATCH,36,src/cell.cpp,?Is_Tile_Clear_To_Green_LAT@CellClass@@QBE_NXZ
-0x004867E0,CellClass::Is_Tile_Not_Water,MATCH,26,src/cell.cpp,?Is_Tile_Not_Water@CellClass@@QBE_NXZ
+0x004867E0,CellClass::On_Ground,MATCH,26,src/cell.cpp,?On_Ground@CellClass@@UBE_NXZ
 0x00486800,CellClass::Should_Draw_As_Cloaked,MATCH,63,src/cell.cpp,?Should_Draw_As_Cloaked@CellClass@@QBE_NW4HousesType@@@Z
 0x00486840,CellClass::Center_Coord,MATCH,73,src/cell.cpp,?Center_Coord@CellClass@@UBE?AVCoord@@XZ
 0x00486890,CellClass::As_Coord,MATCH,107,src/cell.cpp,?As_Coord@CellClass@@UBE?AVCoord@@XZ
@@ -16722,7 +16722,7 @@ address,name,result,size,source,symbol
 0x0074EA70,VeinholeMonsterClass::Load_All,MATCH,740,src/vein.cpp,?Load_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z
 0x0074ED60,VeinholeMonsterClass::Save_All,MATCH,382,src/vein.cpp,?Save_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z
 0x0074EEE0,VeinholeMonsterClass::Save,MATCH,23,src/vein.cpp,?Save@VeinholeMonsterClass@@UAGJPAUIStream@@H@Z
-0x0074EF00,VeinholeMonsterClass::GetTerrainType,MATCH,12,src/vein.cpp,?GetTerrainType@VeinholeMonsterClass@@SIPBVTerrainTypeClass@@XZ
+0x0074EF00,VeinholeMonsterClass::Class_Of,MATCH,12,src/vein.cpp,?Class_Of@VeinholeMonsterClass@@UBEPBVObjectTypeClass@@XZ
 0x0074EF10,VeinholeMonsterClass::Reduce_Veins_At,MATCH,951,src/vein.cpp,?Reduce_Veins_At@VeinholeMonsterClass@@QAEXPAVCellClass@@@Z
 0x0074F2D0,VeinholeMonsterClass::GetClassID,MATCH,56,src/vein.cpp,?GetClassID@VeinholeMonsterClass@@UAGJPAU_GUID@@@Z
 0x0074F310,VeinholeMonsterClass::Fetch_RTTI,MATCH,6,src/vein.cpp,?Fetch_RTTI@VeinholeMonsterClass@@UBE?AW4RTTIType@@XZ
