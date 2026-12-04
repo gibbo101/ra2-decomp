@@ -206,7 +206,7 @@ void OptionsClass::Set_Voice_Volume(float volume, bool feedback)
 	DebugString("VoiceVolume = %f\n", VoiceVolume);
 }
 
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 extern char DAT_00889F64[];
 
 // FUNCTION: GAMEMD 0x005FA620

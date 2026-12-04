@@ -15,7 +15,7 @@
 #include <math.h>
 #include "geometry.h"
 
-extern char DAT_0089ED18[];
+char DAT_0089ED18[1024];
 extern char DAT_0089F118[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);

@@ -143,7 +143,7 @@ extern bool DAT_00B04894;
 extern HWND DAT_00AC6658;
 extern int DAT_00B04898;
 extern long DAT_00AFA418;
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 extern wchar_t const DAT_0082083C[];
 extern RGBClass DAT_00A8EAE4;
 

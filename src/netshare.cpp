@@ -845,7 +845,7 @@ void FUN_005E3AB0(void)
 extern int DAT_008316A4;
 extern bool DAT_00B77DC1;
 extern int g_GameStarted;
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 extern NodeNameType * LobbyOpenEntry;
 extern NodeNameType * LobbyClosedEntry;
 extern NodeNameType * LobbyEasyAIEntry;

@@ -9,6 +9,10 @@
 #include "vector.h"
 #include "globals.h"
 
+wchar_t DAT_00887734[] = L"";
+
+char DAT_00889F64[] = "";
+
 // SYNTHETIC: GAMEMD 0x004E62D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x004E6300 SYMBOL
