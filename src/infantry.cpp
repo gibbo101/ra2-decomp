@@ -4067,3 +4067,5 @@ FireErrorType InfantryClass::Can_Fire(AbstractClass * target, int which, bool ch
 	}
 	return result;
 }
+
+char const * const InfantryClass::INI_Name = "Infantry";

@@ -1098,3 +1098,7 @@ bool AITriggerTypeClass::FUN_0041FEE0(TeamTypeClass *team, HouseClass *house, Ho
 
 // SYNTHETIC: GAMEMD 0x0041FFF0
 // ??_GAITriggerTypeClass@@UAEPAXI@Z
+
+char const * const AITriggerTypeClass::INI_NAME = "AITriggerTypes";
+
+char const * const AITriggerTypeClass::INI_NAME_ENABLE = "AITriggerTypesEnable";

@@ -365,3 +365,5 @@ template class VectorClass<TagTypeClass *>;
 
 // SYNTHETIC: GAMEMD 0x006E67F0
 // ??_G?$DynamicVectorClass@PAVTagTypeClass@@@@UAEPAXI@Z
+
+char const * const TagTypeClass::INI_NAME = "Tags";

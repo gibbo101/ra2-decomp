@@ -665,3 +665,4 @@ HRESULT STDMETHODCALLTYPE OverlayClass::GetClassID(CLSID * retval)
 // FUNCTION: GAMEMD 0x005FE020
 // XSurface::XSurface
 
+char const * const OverlayClass::INI_NAME = "OVERLAY";

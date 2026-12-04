@@ -207,3 +207,5 @@ HRESULT STDMETHODCALLTYPE SmudgeClass::GetClassID(CLSID * retval)
 
 // SYNTHETIC: GAMEMD 0x006B4FA0
 // ??_GSmudgeClass@@UAEPAXI@Z
+
+char const * const SmudgeClass::INI_NAME = "Smudge";
