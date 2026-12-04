@@ -64,7 +64,7 @@ int __fastcall StoreLogin(char const * login, char const * password, bool plain,
 void __fastcall FUN_00606740(HWND dialog, bool value);
 extern Wstring g_NickName;
 extern Wstring g_LoginPassword;
-extern WebBrowser *DAT_00B72D0C;
+WebBrowser *DAT_00B72D0C;
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);

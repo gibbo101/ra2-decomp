@@ -64,7 +64,7 @@ int __fastcall FUN_0077B280(void)
 #include "wolopt.h"
 #include "wstring.h"
 extern Wstring g_NickName;
-extern int DAT_00B73678;
+int DAT_00B73678;
 Wstring FUN_00779B50(void);
 Wstring FUN_00779DD0(void);
 void Clear_Channel_State(void);
