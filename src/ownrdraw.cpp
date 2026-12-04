@@ -9905,13 +9905,13 @@ extern ShapeSet const * DAT_00B0FC80;
 extern ShapeSet const * DAT_00B0FC84;
 extern ShapeSet const * DAT_00B0FC88;
 extern ShapeSet const * DAT_00B0FC8C;
-void __fastcall FUN_0072F540(Surface * surface, Rect * rect, int flag);
+void __fastcall FUN_0072F540(Surface * surface, Rect const * rect, bool flag);
 bool FUN_0072E260(void);
 void __fastcall FUN_0072E450(Surface * surface, Rect const * rect, bool flag);
 void __fastcall FUN_0072E730(Surface * surface, Rect const * area, ConvertClass * convert, SHPStruct * shape800, SHPStruct * shape);
-void __fastcall FUN_0072E8C0(Surface * surface, Rect * rect);
+void __fastcall FUN_0072E8C0(Surface * surface, Rect const * rect);
 void __fastcall FUN_0072E860(Surface * surface, Rect const * rect);
-void __fastcall FUN_0072E920(Surface * surface, Rect * rect);
+void __fastcall FUN_0072E920(Surface * surface, Rect const * rect);
 ConvertClass * FUN_0072AFF0(void);
 ConvertClass * FUN_0072B010(void);
 ConvertClass * FUN_0072B030(void);
@@ -9949,14 +9949,13 @@ void __fastcall OwnerDraw::Paint(HWND window)
 		int mode = entry->LayoutBand;
 		if (mode == 1) {
 			if (Session.FUN_0069BBE0()) {
-				FUN_0072F540(surf, &rFull, 0);
+				FUN_0072F540(surf, &rFull, false);
 			} else if (FUN_0072E260()) {
 				FUN_0072E450(surf, &rFull, !entry->Unknown_0D4);
 
 				ConvertClass *a = FUN_0060C4E0(window);
 				SHPStruct *b = FUN_0060CE40(window);
-				SHPStruct *c = FUN_0060CEA0(window);
-				FUN_0072E730(surf, &rFull, a, b, c);
+				FUN_0072E730(surf, &rFull, a, b, FUN_0060CEA0(window));
 
 				if (entry->HasTopPanelAnimation) {
 					FUN_0072E8C0(surf, &rFull);
