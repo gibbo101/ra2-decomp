@@ -149,6 +149,42 @@ with its immediate neighbour in retail. An absolute base address is unnecessary.
 linked distance indicates a reversal. The probe reports missing functions by object and symbol.
 It uses a temporary no-entry DLL with unresolved external references allowed for layout only.
 
+### Crate through DIB, including the startup registrations
+
+The following partial link spans 13 consecutive modules. AHandle supplies an
+earlier copy of the shared debug-print routine. Its presence removes 16 bytes
+from DDraw in this fixture.
+
+```sh
+obj=build/obj/src
+uv run tools/exelink/order_probe.py 0x004A1540 0x004A6A59 \
+  "$obj/ahandle.obj" "$obj/ccfile.obj" "$obj/cheklist.obj" "$obj/control.obj" \
+  "$obj/crate.obj" "$obj/crc.obj" "$obj/crcpipe.obj" "$obj/crcstraw.obj" \
+  "$obj/credits.obj" "$obj/cstraw.obj" "$obj/cstream.obj" "$obj/data.obj" \
+  "$obj/ddraw.obj" "$obj/delay.obj" "$obj/dial8.obj" "$obj/dialog.obj" \
+  "$obj/dib.obj" "$obj/pipe.obj" "$obj/straw.obj" \
+  --group-text src/cstream.cpp --group-text src/ddraw.cpp \
+  --group-text src/delay.cpp --group-text src/dial8.cpp --group-text src/dib.cpp
+```
+
+All 181 starts are present and 178 of 180 adjacent distances agree with retail.
+Two extra initializer slots add 32 bytes between 0x004A1730 and 0x004A1750
+in Crate. One adds 16 bytes between 0x004A5090 and 0x004A50A0 in Delay.
+Each contains a return and alignment. Enabling identical COMDAT folding
+loses one measured start.
+
+The declarations of `CELL_NONE` and `COORD_NONE` in globals.h follow their
+definitions in geometry.h. As a diagnostic, omitting both declarations for
+Crate and either one for Delay gives all 180 distances and all 47 function
+matches in the two modules. It still produces a different startup table.
+The Delay object registers its remaining empty function, `_$E48`, in
+`.CRT$XCU`. Retail's table goes directly from 0x004A5070 at 0x00812C98 to
+0x004A5390 at 0x00812C9C. It has no entry for 0x004A5090. Omitting both
+declarations for Delay also removes the measured start. The source of that
+one-byte return is still open.
+
+### Individual intervals
+
 After building the checker objects, this shell command measures the eight modules from Crate
 through Data. CCFile supplies earlier definitions of shared functions, and Pipe and Straw
 satisfy base-class references.
