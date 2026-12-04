@@ -6322,3 +6322,10 @@ address,name,symbol,evidence
 0x00816514,AudioSystemDSD,?AudioSystemDSD@@3PAUAudioSystemMaster@@A,2 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x00A8F7F8,Int<64>::Remainder,?Remainder@?$Int@$0EA@@@2V1@A,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
 0x00822D00,BuildNumber,?BuildNumber@@3PADA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
+0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF38,ColorAction,?ColorAction@@3KB,8 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF34,ColorPrivAction,?ColorPrivAction@@3KB,5 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF30,ColorPriv,?ColorPriv@@3KB,12 original operands in 6 matched functions resolve to this storage after accounting for the field offsets.
+0x00AC1178,IsColorChangePending,?IsColorChangePending@@3HA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
+0x007EEF3C,ColorOp,?ColorOp@@3KB,4 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
