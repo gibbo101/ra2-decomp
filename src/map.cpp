@@ -566,8 +566,8 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 			Houses[i]->FUN_0050D250(offset);
 		}
 
-		for (i = 0; i < AnimClass::Array.Count(); i++) {
-			AnimClass *anim = AnimClass::Array[i];
+		for (i = 0; i < Anims.Count(); i++) {
+			AnimClass *anim = Anims[i];
 			if (anim->OwnerObject == NULL) {
 				anim->Set_Coord(coord + anim->Get_Coord());
 			}
@@ -1151,9 +1151,9 @@ int MapClass::Overpass(bool flag)
 	int i;
 	int value = 0;
 
-	for (i = 0; i < AnimClass::Array.Count(); i++) {
-		if (AnimClass::Array[i]->DeleteOnMapCleanup) {
-			delete AnimClass::Array[i];
+	for (i = 0; i < Anims.Count(); i++) {
+		if (Anims[i]->DeleteOnMapCleanup) {
+			delete Anims[i];
 			i--;
 		}
 	}

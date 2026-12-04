@@ -414,7 +414,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	}
 
 	AbstractTypePtrTracker.Add(this);
-	Array.Add(this);
+	TechnoTypes.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00711840

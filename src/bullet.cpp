@@ -49,6 +49,8 @@
 #include "weapon.h"
 #include "cast.h"
 
+extern DynamicVectorClass<BulletClass *> Bullets;
+
 // SYNTHETIC: GAMEMD 0x004660D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00466100 SYMBOL
@@ -138,7 +140,7 @@ BulletClass::BulletClass(void) :
 	TargetCoords.X = 0;
 	TargetCoords.Y = 0;
 	TargetCoords.Z = 0;
-	Array.Add(this);
+	Bullets.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x004664C0
@@ -180,7 +182,7 @@ BulletClass::~BulletClass(void)
 	Class = NULL;
 	Payback = NULL;
 	NextAnim = NULL;
-	Array.Delete(this);
+	Bullets.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00466660

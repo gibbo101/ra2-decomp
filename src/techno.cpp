@@ -756,8 +756,8 @@ TechnoClass::TechnoClass(NoInitClass const & x) :
 	AttackedTargets(0, 0)
 {
 	bool found = false;
-	for (int i = 0; i < Array.Count(); i++) {
-		if (Array[i] == this) {
+	for (int i = 0; i < Technos.Count(); i++) {
+		if (Technos[i] == this) {
 			found = true;
 			break;
 		}
@@ -769,7 +769,7 @@ TechnoClass::TechnoClass(NoInitClass const & x) :
 	QueuedVoiceIndex = -1;
 	PlayingVoiceIndex = -1;
 	if (!found) {
-		Array.Add(this);
+		Technos.Add(this);
 	}
 }
 
@@ -818,7 +818,7 @@ TechnoClass::~TechnoClass(void)
 
 	House = NULL;
 	IsOwnedByPlayer = false;
-	Array.Delete(this);
+	Technos.Delete(this);
 	HousePtrTracker.Delete(this);
 
 	if (BehindAnim != NULL) {
@@ -1066,8 +1066,8 @@ void TechnoClass::Sensed(void)
 
 	if (cell.Is_Cloaked(House->HeapID) && Is_Ready_To_Cloak()) {
 		DynamicVectorClass<TechnoClass *> targeting_me;
-		for (i = Array.Count() - 1; i >= 0; i--) {
-			TechnoClass * tech = Array[i];
+		for (i = Technos.Count() - 1; i >= 0; i--) {
+			TechnoClass * tech = Technos[i];
 			if (tech->TarCom == this) {
 				if (Map[Center_Coord()].Is_Sensed(tech->House->HeapID) || tech->House == House) {
 					targeting_me.Add(tech);
@@ -2327,8 +2327,8 @@ void TechnoClass::AI(void)
 				if (foot->Locomotion != NULL) {
 					foot->Locomotion->Power_On();
 				}
-				for (int i = 0; i < AnimClass::Array.Count(); i++) {
-					AnimClass * anim = AnimClass::Array[i];
+				for (int i = 0; i < Anims.Count(); i++) {
+					AnimClass * anim = Anims[i];
 					if (anim != NULL && anim->OwnerObject == this && anim->Type == Rule->EMPulseSparkles) {
 						anim->RemainingIterations = 0;
 					}
@@ -2706,8 +2706,8 @@ void TechnoClass::Cloaking_AI(bool)
 						} else {
 							int i;
 							DynamicVectorClass<TechnoClass *> targeting_me;
-							for (i = Array.Count() - 1; i >= 0; i--) {
-								TechnoClass * tech = Array[i];
+							for (i = Technos.Count() - 1; i >= 0; i--) {
+								TechnoClass * tech = Technos[i];
 								if (tech->TarCom == this) {
 									if (Map[Center_Coord()].Is_Sensed(tech->House->HeapID) || tech->House == House) {
 										targeting_me.Add(tech);
