@@ -214,7 +214,7 @@ BOOL CALLBACK Modem_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 }
 
 extern char ModemRXString[];
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 void __cdecl FUN_004068E0(char const *format, ...);
 
 // FUNCTION: GAMEMD 0x005B4EE0

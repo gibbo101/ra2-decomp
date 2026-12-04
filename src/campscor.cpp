@@ -548,7 +548,7 @@ extern bool DAT_0089E0A1;
 extern bool DAT_0089E0A2;
 extern int DAT_007EEF2C;
 extern int DAT_007EEF44;
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {

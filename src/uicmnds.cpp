@@ -1166,7 +1166,7 @@ void Refresh_Type_Select_List(void)
 	}
 }
 
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 
 // FUNCTION: GAMEMD 0x007335F0
 bool __fastcall FUN_007335F0(TechnoClass * techno, int unused)
