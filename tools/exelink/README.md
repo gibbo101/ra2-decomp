@@ -43,6 +43,18 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
   name, size and kind for every matched or reconstructed function and every data piece placed
   at its original address. It holds no bytes of the original, so it can be shared.
 
+## Unpinned link
+
+After `build.py`, run `uv run tools/exelink/link_diag.py --strict` to try linking the
+complete object set at linker-assigned addresses. It uses VC6's normal entry point,
+runtime and import libraries, with `/OPT:REF /OPT:NOICF`. The command succeeds when
+LINK exits successfully and writes a fresh `build/exelink/link_strict/strict.exe`.
+The report and LINK log in the same directory list the remaining unresolved and duplicate
+symbols. This step can run without a retail executable.
+
+The default diagnostic uses `/FORCE /OPT:NOREF` to inventory references across all code.
+Its output image is for inspection only.
+
 ## How it keeps the image honest
 
 - **Only bodies that equal the original are placed.** A matched row whose compiled bytes differ

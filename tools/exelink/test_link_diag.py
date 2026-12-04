@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: MIT
 """Check link_diag's log parsing and symbol classification without Wine or retail bytes."""
 
+import json
 from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import link_diag
 
@@ -59,6 +61,51 @@ class LinkDiagTests(unittest.TestCase):
         self.assertEqual(result["counts"], {"function": 3, "data": 2, "vtable": 2, "crt": 2, "import": 1})
         self.assertEqual(result["duplicate_definitions"], 1)
         self.assertEqual(result["distinct_addresses"]["crt"], 1)
+
+    def test_complete_and_partial_object_indices(self):
+        import build
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            objdir = root / "obj"
+            (objdir / "src").mkdir(parents=True)
+            entry = {"source": "src/one.cpp", "object": "src/one.obj"}
+            obj = objdir / entry["object"]
+            obj.touch()
+            index = objdir / "objects.json"
+            with patch.object(build.paths, "ROOT", root), patch.object(build, "sources", return_value=[root / entry["source"]]):
+                for metadata in ({}, {"success": True}):
+                    index.write_text(json.dumps({"objects": [entry], **metadata}))
+                    self.assertEqual(link_diag.object_paths(objdir), [obj])
+                for record in ({"objects": [], "success": True}, {"objects": [entry, entry]},
+                               {"objects": [entry], "success": False},
+                               {"objects": [dict(entry, object="wrong.obj")]}):
+                    with self.subTest(record=record):
+                        index.write_text(json.dumps(record))
+                        with self.assertRaises(ValueError):
+                            link_diag.object_paths(objdir)
+                index.write_text(json.dumps({"objects": [entry]}))
+                obj.unlink()
+                with self.assertRaises(ValueError):
+                    link_diag.object_paths(objdir)
+
+    def test_failed_strict_link_discards_stale_image_and_writes_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            exe = out / "strict.exe"
+            exe.touch()
+            with (patch.object(link_diag, "object_paths", return_value=[]),
+                  patch.object(link_diag, "archive_symbols", return_value=set()),
+                  patch.object(link_diag.subprocess, "run") as run):
+                run.return_value.returncode = 96
+                run.return_value.stdout = LOG.encode("latin-1")
+                self.assertEqual(link_diag.main(["--strict", "--out", str(out)]), 1)
+            flags = (out / "link.rsp").read_text().splitlines()
+            self.assertIn("/OPT:REF", flags)
+            self.assertNotIn("/FORCE", flags)
+            self.assertFalse(exe.exists())
+            report = json.loads((out / "report.json").read_text())
+            self.assertFalse(report["image_written"])
+            self.assertEqual(report["unresolved_total"], 10)
 
     def test_archive_symbols_reads_first_linker_member(self):
         names = [b"_a", b"__imp__b@4"]
