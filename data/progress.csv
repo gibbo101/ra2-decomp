@@ -18437,7 +18437,7 @@ address,name,result,size,source,symbol
 0x007A2730,Wol_Send_Start_Reminder,MATCH,21,src/wonline.cpp,?Wol_Send_Start_Reminder@@YIXXZ
 0x007A2750,Show_Joiner_Status,MATCH,114,src/wonline.cpp,?Show_Joiner_Status@@YIXXZ
 0x007A27D0,FUN_007A27D0,MATCH,34,src/wonline.cpp,?FUN_007A27D0@@YIXXZ
-0x007A2800,FUN_007A2800,MATCH,36,src/wonline.cpp,?FUN_007A2800@@YIXH_N0@Z
+0x007A2800,FUN_007A2800,MATCH,36,src/wonline.cpp,?FUN_007A2800@@YI_NH_N0@Z
 0x007A2830,WOL_Kick_User,MATCH,127,src/wonline.cpp,?WOL_Kick_User@@YIXPAVWstring@@@Z
 0x007A28B0,Kick_Channel_User_Wide,MATCH,181,src/wonline.cpp,?Kick_Channel_User_Wide@@YIXPBG@Z
 0x007A2970,Open_Buddy_Dialog,MATCH,100,src/wonline.cpp,?Open_Buddy_Dialog@@YIXXZ

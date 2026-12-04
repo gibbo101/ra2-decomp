@@ -6291,3 +6291,10 @@ address,name,symbol,evidence
 0x007F80B0,IID_IDirect3DHALDevice,_IID_IDirect3DHALDevice,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c16c6 in src/dsurface.cpp references it.
 0x007F8130,IID_IDirect3DTexture2,_IID_IDirect3DTexture2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4a3351 in src/data.cpp references it.
 0x0089F974,LanguageResources,?LanguageResources@@3PAUHINSTANCE__@@A,The data.obj definition and the original operand at 0x6bebeb in src/startup.cpp identify this storage.
+0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF38,ColorAction,?ColorAction@@3KB,8 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF34,ColorPrivAction,?ColorPrivAction@@3KB,5 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF30,ColorPriv,?ColorPriv@@3KB,12 original operands in 6 matched functions resolve to this storage after accounting for the field offsets.
+0x00AC1178,IsColorChangePending,?IsColorChangePending@@3HA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
+0x007EEF3C,ColorOp,?ColorOp@@3KB,4 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
+0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.

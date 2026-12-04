@@ -18661,7 +18661,7 @@ address,size,symbol,source,sha256
 0x007A2730,21,?Wol_Send_Start_Reminder@@YIXXZ,src/wonline.cpp,dec56285467e4699d03a0cd2dc0aff6b3018d09869991daf986b1ee2402be6fd
 0x007A2750,114,?Show_Joiner_Status@@YIXXZ,src/wonline.cpp,6bb352793584ac5f9712006bd12762162aea54bb061f2687990cdfc7e39075c5
 0x007A27D0,34,?FUN_007A27D0@@YIXXZ,src/wonline.cpp,0e822bca6834b95ad6159c9cb14f8791f11275f54f660db7468bdbfa1f578d32
-0x007A2800,36,?FUN_007A2800@@YIXH_N0@Z,src/wonline.cpp,7e776a08fa6ec10ff29f793b248e4ae0bead0f8f86afbafac9f4bc8249bb169e
+0x007A2800,36,?FUN_007A2800@@YI_NH_N0@Z,src/wonline.cpp,7e776a08fa6ec10ff29f793b248e4ae0bead0f8f86afbafac9f4bc8249bb169e
 0x007A2830,127,?WOL_Kick_User@@YIXPAVWstring@@@Z,src/wonline.cpp,a580cfa44a6be10b5f6c7d36611cff4a704b86db21600fe4eb43b960e90b653d
 0x007A28B0,181,?Kick_Channel_User_Wide@@YIXPBG@Z,src/wonline.cpp,71e36180b657e0f9d536c8ac9f4181213700d89aa36f3db7e9e221115eaa42f6
 0x007A2970,100,?Open_Buddy_Dialog@@YIXXZ,src/wonline.cpp,9a2d73ed210db174250dfd39cd57c9f565d41d279e881842b82ee907786646de
