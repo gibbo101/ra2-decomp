@@ -209,3 +209,5 @@ HRESULT STDMETHODCALLTYPE SmudgeClass::GetClassID(CLSID * retval)
 // ??_GSmudgeClass@@UAEPAXI@Z
 
 char const * const SmudgeClass::INI_NAME = "Smudge";
+
+HousesType SmudgeClass::ToOwn = HOUSE_NONE;

@@ -4137,7 +4137,6 @@ bool FootClass::RefreshMegaMission(void)
 	return(result);
 }
 
-extern int DAT_008B3DF4;
 
 // FUNCTION: GAMEMD 0x004DF510
 bool FootClass::ForceCreate(Coord & coord, unsigned unk)
@@ -4200,7 +4199,7 @@ bool FootClass::ChronoWarpTo(Coord dest)
 	ILocomotionPtr teleport(CLSID_TeleportLocomotion);
 	IPiggybackPtr piggy(teleport);
 	if (Map[dest].IsUnderBridge) {
-		dest.Z += DAT_008B3DF4;
+		dest.Z += BRIDGE_LEPTON_HEIGHT;
 	}
 	if (RTTI == RTTI_UNIT) {
 		Locomotion->Mark_All_Occupation_Bits(0);

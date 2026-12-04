@@ -60,7 +60,6 @@
 // _$E41
 
 extern char DAT_00889F64[];
-extern int DAT_00AC1474;
 
 bool DAT_00AC1488;
 bool DAT_00AC1489;
@@ -159,7 +158,7 @@ Point3D ObjectTypeClass::Pixel_Dimensions(void) const
 // FUNCTION: GAMEMD 0x005F75E0
 Point3D ObjectTypeClass::Lepton_Dimensions(void) const
 {
-	return(Point3D(CELL_LEPTON_W, CELL_LEPTON_H, 2 * DAT_00AC1474));
+	return(Point3D(CELL_LEPTON_W, CELL_LEPTON_H, 2 * LEVEL_LEPTON_H));
 }
 
 // FUNCTION: GAMEMD 0x005F7610

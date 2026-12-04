@@ -89,7 +89,7 @@
 
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
-namespace Unsorted { extern int MuteSWLaunches; extern Cell CellSpreadTable[]; extern bool SWAllowed; }
+namespace Unsorted { extern int MuteSWLaunches; extern Cell CellSpreadTable[];  }
 extern HouseClass * DAT_00AC1198;
 extern int DAT_007ED3FC;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
@@ -170,7 +170,6 @@ HouseClass::HouseClass(NoInitClass const & x) :
 }
 
 extern char DAT_00889F64[];
-extern Cell DAT_00A8EF98;
 
 // FUNCTION: GAMEMD 0x004F54A0
 HouseClass::HouseClass(HouseTypeClass const * type) :
@@ -321,8 +320,8 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	UnitsLost(0),
 	BuildingsLost(0),
 	WhoLastHurtMe(HOUSE_NONE),
-	BaseSpawnCell(DAT_00A8EF98),
-	BaseCenter(DAT_00A8EF98),
+	BaseSpawnCell(CELL_NONE),
+	BaseCenter(CELL_NONE),
 	Radius(0),
 	LATime(0),
 	LAEnemy(HOUSE_NONE),
@@ -882,7 +881,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 
 		if (ttype->ForbiddenHouses != -1 && ((1 << Class->House) & ttype->ForbiddenHouses)) return(0);
 
-		if (!Unsorted::SWAllowed && ttype->Fetch_RTTI() == RTTI_BUILDINGTYPE) {
+		if (!Session.Options.SWAllowed && ttype->Fetch_RTTI() == RTTI_BUILDINGTYPE) {
 			BuildingTypeClass const * btype = (BuildingTypeClass const *)ttype;
 			if (btype->SuperWeapon != -1) {
 				if (!Rule->BuildTech.Is_In_List(btype) && SuperWeapon[btype->SuperWeapon]->Class->DisableableFromShell) return(0);
@@ -2313,29 +2312,22 @@ void HouseClass::Just_Built(TechnoClass * product)
 	IsRecalcNeeded = true;
 }
 
-extern struct PendingStruct { int Ptr; int Type; int House; } DAT_0088098C;
-#define DAT_00880990 DAT_0088098C.Type
-#define DAT_00880994 DAT_0088098C.House
-extern bool DAT_0088099A;
-extern bool DAT_0088099B;
-extern bool DAT_0088099C;
-extern int CurrentSWType;
 void __fastcall Unselect_All(void);
 
 // FUNCTION: GAMEMD 0x004FB840
 bool HouseClass::Manual_Place(BuildingClass * builder, BuildingClass * object)
 {
-	if (this == PlayerPtr && !DAT_00880990 && builder && object) {
+	if (this == PlayerPtr && !Map.PendingObject && builder && object) {
 		Unselect_All();
 		Map.Repair_Mode_Control(0);
 		Map.Sell_Mode_Control(0);
-		DAT_0088099A = false;
-		DAT_0088099B = false;
-		DAT_0088099C = false;
-		CurrentSWType = -1;
-		DAT_00880990 = (int)object->Class;
-		DAT_0088098C.Ptr = (int)object;
-		DAT_00880994 = HeapID;
+		Map.IsPowerMode = false;
+		Map.IsWaypointMode = false;
+		Map.PlaceBeaconMode = false;
+		Map.IsTargettingMode = SUPER_NONE;
+		Map.PendingObject = object->Class;
+		Map.PendingObjectPtr = object;
+		Map.PendingHouse = (HousesType)HeapID;
 		Map.Set_Cursor_Shape(object->Occupy_List(true));
 		Map.Set_Cursor_Pos(builder->Get_Cell());
 		builder->Mark(MARK_CHANGE);
@@ -2536,7 +2528,6 @@ bool HouseClass::Flag_Attach(UnitClass * object, bool set_home)
 }
 
 extern BeaconManagerClass BeaconManager;
-extern bool DAT_00884D2C;
 bool DAT_00824410 = true;
 void __fastcall Planning_End(void);
 void __cdecl FUN_004068E0(char const * format, ...);
@@ -2577,7 +2568,7 @@ void HouseClass::MPlayer_Defeated(void)
 
 	if (PlayerPtr == this) {
 		BeaconManager.DeleteAllBeacons(PlayerPtr->HeapID);
-		if (DAT_00884D2C) {
+		if (Map.ThumbActive) {
 			Map.Close_Thumb();
 			DAT_00824410 = true;
 		} else {
@@ -7395,7 +7386,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 				}
 
 				if (SuperWeapon[s]->Class->DisableableFromShell &&
-					!Unsorted::SWAllowed) {
+					!Session.Options.SWAllowed) {
 					present = false;
 				}
 
@@ -7414,16 +7405,16 @@ void HouseClass::Update_Present_Super_Weapons(void)
 					if (present && !enabled && SuperWeapon[s]->Is_Powered() &&
 						SuperWeapon[s]->SetOnHold(true)) {
 						if (player) {
-							if (CurrentSWType == s) {
-								CurrentSWType = -1;
+							if (Map.IsTargettingMode == s) {
+								Map.IsTargettingMode = SUPER_NONE;
 							}
 							Map.RepaintSidebar(tab);
 						}
 						Production_Status_Changed();
 					} else if (present && enabled && SuperWeapon[s]->SetOnHold(false)) {
 						if (player) {
-							if (CurrentSWType == s) {
-								CurrentSWType = -1;
+							if (Map.IsTargettingMode == s) {
+								Map.IsTargettingMode = SUPER_NONE;
 							}
 							Map.RepaintSidebar(tab);
 						}
@@ -7432,8 +7423,8 @@ void HouseClass::Update_Present_Super_Weapons(void)
 				}
 				if (!present && SuperWeapon[s]->Lose() && PlayerPtr != NULL) {
 					if (player) {
-						if (CurrentSWType == s) {
-							CurrentSWType = -1;
+						if (Map.IsTargettingMode == s) {
+							Map.IsTargettingMode = SUPER_NONE;
 						}
 						Map.RepaintSidebar(tab);
 					}
@@ -7467,7 +7458,7 @@ void HouseClass::AISupers(void)
 						if (found) break;
 					}
 				}
-				if (SuperWeapon[s]->Class->DisableableFromShell && !Unsorted::SWAllowed) continue;
+				if (SuperWeapon[s]->Class->DisableableFromShell && !Session.Options.SWAllowed) continue;
 				if (found) {
 					SuperWeapon[s]->Grant(false, this == PlayerPtr, Power_Fraction() < 1.0);
 					if (this == PlayerPtr) {

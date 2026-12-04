@@ -3944,7 +3944,6 @@ bool InfantryClass::FUN_00522FC0(void)
 	return(Get_Mission() == MISSION_HARVEST);
 }
 
-extern int DAT_00A8F234;
 
 // FUNCTION: GAMEMD 0x00522FE0
 bool InfantryClass::ChronoWarpTo(Coord dest)
@@ -3960,7 +3959,7 @@ bool InfantryClass::ChronoWarpTo(Coord dest)
 	ILocomotionPtr teleport(CLSID_TeleportLocomotion);
 	IPiggybackPtr piggy(teleport);
 	if (Map[dest].IsUnderBridge) {
-		dest.Z += DAT_00A8F234;
+		dest.Z += BRIDGE_LEPTON_HEIGHT;
 	}
 	teleport->Link_To_Object(this);
 	piggy->Begin_Piggyback(Locomotion);
@@ -4069,3 +4068,5 @@ FireErrorType InfantryClass::Can_Fire(AbstractClass * target, int which, bool ch
 }
 
 char const * const InfantryClass::INI_Name = "Infantry";
+
+int const InfantryClass::HumanShape[32] = {7,7,6,6,6,6,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,2,1,1,1,1,0,0,0,0,7,7};

@@ -164,8 +164,9 @@ void SpawnManagerClass::KillNodes(void)
 	}
 }
 
-extern char const * DAT_00840098;
-extern int DAT_0084009C, DAT_008400A0;
+char const * DAT_00840098 = "V3TAKOFF";
+int DAT_0084009C = 40;
+int DAT_008400A0 = 40;
 
 // FUNCTION: GAMEMD 0x006B7230
 void SpawnManagerClass::AI()

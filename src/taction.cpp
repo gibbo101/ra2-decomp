@@ -69,7 +69,7 @@ char const * __fastcall Voc_Name(int index);
 bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOINT wp);
 void __fastcall Hold_Scenario(int seconds);
 
-void __fastcall FUN_0053AD00(int, int, int, int);
+void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
 void __fastcall FUN_00588AC0(MapClass * map);
 extern int DAT_00842AFC[];
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
@@ -89,11 +89,6 @@ void __fastcall FUN_00578100(MapClass * map);
 void __fastcall FUN_00750F40(Coord const * coord, int mask);
 void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 
-extern Cell DAT_00B0E680;
-extern struct PendingStruct { int Ptr; int Type; int House; } DAT_0088098C;
-extern bool DAT_0088099A;
-extern bool DAT_0088099B;
-extern bool DAT_0088099C;
 void __fastcall Lock_Scenario_Input(void);
 extern bool UserInputLocked;
 void __fastcall FUN_007315A0(void);
@@ -1162,7 +1157,7 @@ ObjectClass * __fastcall Coord_Object(Coord const & coord)
 {
 	Cell cell = Cell(coord);
 	ObjectClass * object = NULL;
-	if (cell != DAT_00B0E680) {
+	if (cell != CELL_NONE) {
 		CellClass * cellptr = &Map[cell];
 		object = cellptr->Cell_Building();
 		if (object == NULL) {
@@ -1385,7 +1380,7 @@ bool TActionClass::TAction_DESTROY_OBJECT(HouseClass * , ObjectClass * , Trigger
 		}
 	}
 
-	if (cell != DAT_00B0E680) {
+	if (cell != CELL_NONE) {
 		int tries = 3;
 		while (Map.Damage_Bridge(cell) == false && tries-- > 0) {};
 		Point2D point;
@@ -1486,7 +1481,7 @@ bool TActionClass::TAction_ION_STORM_START(HouseClass * , ObjectClass * , Trigge
 	if (IonStormClass::Is_Ion_Storm_Active()) {
 		return(false);
 	}
-	IonStormClass::Ion_Storm_Begin(Data.Value, Rule->LightningDeferment, DAT_00B0E680, NULL);
+	IonStormClass::Ion_Storm_Begin(Data.Value, Rule->LightningDeferment, CELL_NONE, NULL);
 	return(true);
 }
 
@@ -1504,15 +1499,15 @@ bool TActionClass::TAction_ION_STORM_STOP(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2660
 bool TActionClass::TAction_CLEAR_MODES(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	DAT_0088098C.Ptr = 0;
-	DAT_0088098C.Type = 0;
-	DAT_0088098C.House = -1;
+	Map.PendingObjectPtr = 0;
+	Map.PendingObject = 0;
+	Map.PendingHouse = HOUSE_NONE;
 	Map.Set_Cursor_Shape(NULL);
 	Map.Repair_Mode_Control(0);
 	Map.Sell_Mode_Control(0);
-	DAT_0088099A = false;
-	DAT_0088099B = false;
-	DAT_0088099C = false;
+	Map.IsPowerMode = false;
+	Map.IsWaypointMode = false;
+	Map.PlaceBeaconMode = false;
 	Lock_Scenario_Input();
 	return(true);
 }
@@ -1653,7 +1648,7 @@ bool TActionClass::TAction_FORCE_TRIGGER(HouseClass * , ObjectClass * , TriggerC
 	if (Trigger != NULL) {
 		for (int index = 0; index < Triggers.Count(); index++) {
 			if (Triggers[index]->Class == Trigger) {
-				Triggers[index]->Spring(NULL, DAT_00B0E680);
+				Triggers[index]->Spring(NULL, CELL_NONE);
 			}
 		}
 	}

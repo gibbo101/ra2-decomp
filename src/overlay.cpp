@@ -666,3 +666,5 @@ HRESULT STDMETHODCALLTYPE OverlayClass::GetClassID(CLSID * retval)
 // XSurface::XSurface
 
 char const * const OverlayClass::INI_NAME = "OVERLAY";
+
+HousesType OverlayClass::ToOwn = HOUSE_NONE;
