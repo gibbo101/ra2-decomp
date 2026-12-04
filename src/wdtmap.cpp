@@ -199,7 +199,7 @@ void Map::Load(INIClass const & ini, Selection * selection, bool value)
 	ini.Get_String(art, "Opening", "", buffer);
 	if (buffer.length() > 0) {
 		Rect area(Origin, size.X, size.Y);
-		IntroAnim = new MSBinkAnim(buffer, (int)AlternateSurface, selection->Get_Anims(), area, false);
+		IntroAnim = new MSBinkAnim(buffer, AlternateSurface, selection->Get_Anims(), area, false);
 		selection->Add_Animation(IntroAnim);
 	}
 

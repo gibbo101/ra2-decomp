@@ -308,24 +308,12 @@ class MSBitPrintAnim : public MSAnim
 		bool FlagB;
 };
 
-class MSTextLayout
-{
-	public:
-		MSTextLayout(char const * text, int width);
-		~MSTextLayout(void);
-
-		void Set_Position(int x, int y);
-		bool Is_Complete(void) const;
-		bool Is_Dirty(void) const;
-
-	private:
-		char Data[0x34];
-};
+class BinkHandle;
 
 class MSBinkAnim : public MSAnim
 {
 	public:
-		MSBinkAnim(Wstring const & text, int width, MS_ANIM_LIST * vector, Rect const & rect, bool persistent);
+		MSBinkAnim(Wstring const & text, Surface * draw_surface, MS_ANIM_LIST * vector, Rect const & rect, bool persistent);
 		virtual ~MSBinkAnim(void) override;
 
 		virtual bool Advance(Surface * surface, Rect & rect) override;
@@ -336,9 +324,9 @@ class MSBinkAnim : public MSAnim
 
 	protected:
 
-		MSTextLayout * Text;
+		BinkHandle * Text;
 
-		int Width;
+		Surface * DrawSurface;
 
 		Rect Area;
 
