@@ -10113,7 +10113,7 @@ address,name,result,size,source,symbol
 0x005EDDE0,FUN_005EDDE0,MATCH,262,src/netshare.cpp,?FUN_005EDDE0@@YIXPAUHWND__@@_N@Z
 0x005EDEF0,FUN_005EDEF0,MATCH,199,src/netshare.cpp,?FUN_005EDEF0@@YI?AVWstring@@PAUNodeNameType@@@Z
 0x005EDFC0,FUN_005EDFC0,MATCH,319,src/netshare.cpp,?FUN_005EDFC0@@YIPAUNodeNameType@@PAVWideWstring@@@Z
-0x005EE100,FUN_005EE100,MATCH,135,src/netshare.cpp,?FUN_005EE100@@YIHABVWstring@@@Z
+0x005EE100,FUN_005EE100,MATCH,135,src/netshare.cpp,?FUN_005EE100@@YI_NABVWstring@@@Z
 0x005EE190,Load_Observer_Mode,MATCH,28,src/netshare.cpp,?Load_Observer_Mode@@YIXXZ
 0x005EE1B0,Write_Observer_Mode,MATCH,75,src/netshare.cpp,?Write_Observer_Mode@@YIXXZ
 0x005EE200,Update_Observer_Controls,MATCH,328,src/netshare.cpp,?Update_Observer_Controls@@YIXPAUHWND__@@@Z

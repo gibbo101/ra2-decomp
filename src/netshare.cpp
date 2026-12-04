@@ -4946,12 +4946,9 @@ NodeNameType * __fastcall FUN_005EDFC0(WideWstring * name)
 }
 
 // FUNCTION: GAMEMD 0x005EE100
-int __fastcall FUN_005EE100(Wstring const & name)
+bool __fastcall FUN_005EE100(Wstring const & name)
 {
-	if (name == DAT_00831704 || name == DAT_00831708 || name == DAT_0083170C || name == DAT_00831710 || name == DAT_00831714 || name == DAT_00831718 || name == DAT_0083171C) {
-		return(1);
-	}
-	return(0);
+	return name == DAT_00831704 || name == DAT_00831708 || name == DAT_0083170C || name == DAT_00831710 || name == DAT_00831714 || name == DAT_00831718 || name == DAT_0083171C;
 }
 
 extern CCINIClass RA2MDINI;
