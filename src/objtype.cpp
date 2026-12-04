@@ -190,7 +190,7 @@ Cell const * ObjectTypeClass::Occupy_List(bool) const
 // _$E100
 
 // FUNCTION: GAMEMD 0x005F76B0
-void FUN_005F76B0(void)
+void ObjectTypeClass::One_Time(void)
 {
 	if (ObjectTypeClass::SelectShapes == NULL) {
 		RawFileClass file("PIPBRD.SHP");

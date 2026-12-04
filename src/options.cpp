@@ -765,3 +765,31 @@ void OptionsClass::Fill_Movie_List(HWND list)
 // TEMPLATE: GAMEMD 0x005FC120
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPBVCommandClass@@@@PAU12@HABU12@@Z
 template IndexClass<int, CommandClass const *>::NodeElement * Binary_Search(IndexClass<int, CommandClass const *>::NodeElement *, int, IndexClass<int, CommandClass const *>::NodeElement const &);
+
+MovieUnlockableInfo MovieUnlockableInfo::Common[] = {
+	{"A00_F00E", "Name:IntroMovie", -1},
+};
+
+MovieUnlockableInfo MovieUnlockableInfo::Allied[] = {
+	{"A01_F00e", "Name:All01MD", 2},
+	{"A02_F00e", "Name:All02MD", 2},
+	{"A03_F00e", "Name:All03MD", 2},
+	{"A04_F00e", "Name:All04MD", 2},
+	{"A05_F00e", "Name:All05MD", 2},
+	{"A06_F00e", "Name:All06MD", 2},
+	{"A07_F00e", "Name:All07MD", 2},
+	{"A08_F00e", "Name:AllFinalMovie", 2},
+	{NULL, NULL, 0},
+};
+
+MovieUnlockableInfo MovieUnlockableInfo::Soviet[] = {
+	{"S01_F00e", "Name:Sov01MD", 2},
+	{"S02_F00e", "Name:Sov02MD", 2},
+	{"S03_F00e", "Name:Sov03MD", 2},
+	{"S04_F00e", "Name:Sov04MD", 2},
+	{"S05_F00e", "Name:Sov05MD", 2},
+	{"S06_F00e", "Name:Sov06MD", 2},
+	{"S07_F00e", "Name:Sov07MD", 2},
+	{"S08_F00e", "Name:SovFinalMovie", 2},
+	{NULL, NULL, 0},
+};

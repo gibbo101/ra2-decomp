@@ -471,16 +471,13 @@ void * DAT_00B0B4C4;
 bool DAT_00B0B4D9;
 void * DAT_00B0B4C8;
 bool DAT_00B0B4DA;
-extern void * DAT_00B0B468;
-extern void * DAT_00B0B46C;
-extern void * DAT_00B0B470;
 void * DAT_00B0B474;
 bool DAT_00B0B488;
 bool DAT_00B0B489;
 bool DAT_00B0B48A;
 bool DAT_00B0B48B;
 bool DAT_00B0B48F;
-extern ConvertClass * DAT_0087F6D0;
+ConvertClass * DAT_0087F6D0;
 
 PaletteClass * __fastcall FUN_0072F4A0(void);
 PaletteClass * __fastcall FUN_0072F4E0(void);
@@ -524,9 +521,9 @@ void SidebarClass::Init_For_House(void)
 	Waypoint.SetLoadedStatus(loaded);
 	Waypoint.ShapeDrawer = SidebarDrawer;
 
-	DAT_00B0B468 = FileSystem::LoadWholeFileEx("SIDE1.SHP", DAT_00B0B488);
-	DAT_00B0B46C = FileSystem::LoadWholeFileEx("SIDE2.SHP", DAT_00B0B489);
-	DAT_00B0B470 = FileSystem::LoadWholeFileEx("SIDE3.SHP", DAT_00B0B48A);
+	SidebarShape = (ShapeSet const *)FileSystem::LoadWholeFileEx("SIDE1.SHP", DAT_00B0B488);
+	SidebarMiddleShape = (ShapeSet const *)FileSystem::LoadWholeFileEx("SIDE2.SHP", DAT_00B0B489);
+	SidebarBottomShape = (ShapeSet const *)FileSystem::LoadWholeFileEx("SIDE3.SHP", DAT_00B0B48A);
 	DAT_00B0B474 = FileSystem::LoadWholeFileEx("ADDON.SHP", DAT_00B0B48B);
 
 	PaletteClass observer = *FUN_0072F4E0();
@@ -554,7 +551,6 @@ void SidebarClass::Init_For_House(void)
 }
 
 void * DAT_00B0B478;
-bool __fastcall FUN_004E1470(GadgetClass * gadget);
 
 void * DAT_00B0B47C;
 void * DAT_00B0B480;
@@ -567,9 +563,9 @@ void SidebarClass::DisposeOfArt(void)
 {
 	BASECLASS::DisposeOfArt();
 
-	if (DAT_00B0B488) { delete DAT_00B0B468; DAT_00B0B488 = false; }
-	if (DAT_00B0B489) { delete DAT_00B0B46C; DAT_00B0B489 = false; }
-	if (DAT_00B0B48A) { delete DAT_00B0B470; DAT_00B0B48A = false; }
+	if (DAT_00B0B488) { delete (unsigned char *)SidebarShape; DAT_00B0B488 = false; }
+	if (DAT_00B0B489) { delete (unsigned char *)SidebarMiddleShape; DAT_00B0B489 = false; }
+	if (DAT_00B0B48A) { delete (unsigned char *)SidebarBottomShape; DAT_00B0B48A = false; }
 	if (DAT_00B0B48B) { delete DAT_00B0B474; DAT_00B0B48B = false; }
 	if (DAT_00B0B48C) { delete DAT_00B0B478; DAT_00B0B48C = false; }
 	if (DAT_00B0B48D) { delete DAT_00B0B47C; DAT_00B0B48D = false; }
@@ -744,34 +740,34 @@ void SidebarClass::UpdateScrollButtons(void)
 	if (PlayerPtr != DAT_00AC1198) {
 		int visible = GetVisibleCameoCount();
 		if (Column[ActiveTabIndex].BuildableCount > visible) {
-			if (!FUN_004E1470(&Upgrade)) {
+			if (!Upgrade.Is_Enabled()) {
 				Upgrade.Enable();
 			}
-			if (!FUN_004E1470(&Waypoint)) {
+			if (!Waypoint.Is_Enabled()) {
 				Waypoint.Enable();
 			}
 		} else {
-			if (FUN_004E1470(&Upgrade)) {
+			if (Upgrade.Is_Enabled()) {
 				Upgrade.Disable();
 			}
-			if (FUN_004E1470(&Waypoint)) {
+			if (Waypoint.Is_Enabled()) {
 				Waypoint.Disable();
 			}
 		}
 	} else {
 		int visible = GetVisibleCameoCount();
 		if (Map.DiplomacyNumHouses * 4 > visible) {
-			if (!FUN_004E1470(&Upgrade)) {
+			if (!Upgrade.Is_Enabled()) {
 				Upgrade.Enable();
 			}
-			if (!FUN_004E1470(&Waypoint)) {
+			if (!Waypoint.Is_Enabled()) {
 				Waypoint.Enable();
 			}
 		} else {
-			if (FUN_004E1470(&Upgrade)) {
+			if (Upgrade.Is_Enabled()) {
 				Upgrade.Disable();
 			}
-			if (FUN_004E1470(&Waypoint)) {
+			if (Waypoint.Is_Enabled()) {
 				Waypoint.Disable();
 			}
 		}
@@ -785,7 +781,7 @@ void SidebarClass::FUN_006A67A0(int tab)
 		unknown_5398 = 1;
 		unknown_5394 = 0;
 	}
-	if (!FUN_004E1470(&TabButtons[tab])) {
+	if (!TabButtons[tab].Is_Enabled()) {
 		TabButtons[tab].Enable();
 	}
 	if (tab == ActiveTabIndex) {
@@ -847,16 +843,16 @@ void SidebarClass::Draw_It(bool complete)
 		if (IsForceCompleteRedraw) {
 			redrawn = true;
 
-			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)DAT_00B0B468, 0, Point2D(0, SidebarRect.Y), window, SHAPE_WIN_REL);
+			Draw_Shape(*SidebarSurface, *SidebarDrawer, SidebarShape, 0, Point2D(0, SidebarRect.Y), window, SHAPE_WIN_REL);
 
 			int y = DAT_00B0B4F8;
 			for (int i = 0; i < Max_Visible_Cameos(); i++) {
-				Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)DAT_00B0B46C, 0, Point2D(0, y), window, SHAPE_WIN_REL);
-				y += ((ShapeSet const *)DAT_00B0B46C)->Get_Height();
+				Draw_Shape(*SidebarSurface, *SidebarDrawer, SidebarMiddleShape, 0, Point2D(0, y), window, SHAPE_WIN_REL);
+				y += (SidebarMiddleShape)->Get_Height();
 			}
 
-			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)DAT_00B0B470, 0, Point2D(0, y), window, SHAPE_WIN_REL);
-			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)DAT_00B0B474, 0, Point2D(0, y + ((ShapeSet const *)DAT_00B0B470)->Get_Height()), window, SHAPE_WIN_REL);
+			Draw_Shape(*SidebarSurface, *SidebarDrawer, SidebarBottomShape, 0, Point2D(0, y), window, SHAPE_WIN_REL);
+			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)DAT_00B0B474, 0, Point2D(0, y + (SidebarBottomShape)->Get_Height()), window, SHAPE_WIN_REL);
 		}
 
 		Power.Draw_Me(redrawn);
@@ -1720,7 +1716,7 @@ int SidebarClass::StripClass::FUN_006A94F0(int index)
 }
 
 extern RGBClass DAT_00B0FA1C;
-extern wchar_t DAT_00B078B0[];
+wchar_t DAT_00B078B0[128];
 ConvertClass * FUN_0072F4D0(void);
 void __fastcall Print_Cameo_Text(wchar_t const * text, Point2D const & point, Rect const & window, int width);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
@@ -2882,7 +2878,7 @@ bool SidebarClass::Page(bool up, int column)
 	return false;
 }
 
-extern wchar_t DAT_00B079B0[];
+wchar_t DAT_00B079B0[256];
 // FUNCTION: GAMEMD 0x006AC210
 char const * SidebarClass::Help_Text(int id)
 {
@@ -3012,3 +3008,6 @@ ShapeSet const * SidebarClass::SidebarBottomShape = NULL;
 ShapeSet const * SidebarClass::SidebarMiddleShape = NULL;
 
 ShapeSet const * SidebarClass::SidebarShape = NULL;
+
+void const * FileSystem::DARKEN_SHP;
+void * FileSystem::GCLOCK2_SHP;

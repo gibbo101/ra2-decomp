@@ -3242,7 +3242,7 @@ Rect TacticalDimensions(0,0,0,0);
 
 
 // FUNCTION: GAMEMD 0x006DA770
-bool __fastcall FUN_006DA770(void)
+bool __fastcall FUN_006DA770(Tactical *)
 {
 	if (CurrentObject.Count() == 1) {
 		ObjectClass * object = CurrentObject[0];

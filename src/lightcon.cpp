@@ -15,9 +15,27 @@
 
 #include <math.h>
 #include "lightstorm.h"
+#include "chronoscreen.h"
 
 
-extern bool DAT_00829C20[256];
+bool DAT_00829C20[256] = {
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+};
 extern DSurfaceColorMode DAT_00829D20;
 
 extern "C" {
@@ -27,9 +45,7 @@ extern "C" {
 	void __cdecl Adjust_Color_655(void * palette, void * translator, int red, int green, int blue, int intensity, bool * mask);
 }
 
-struct ChronoScreenEffect {
-	static bool Active(void);
-};
+
 
 // SYNTHETIC: GAMEMD 0x00555B90 SYMBOL
 // _$E3

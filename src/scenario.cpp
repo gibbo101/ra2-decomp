@@ -104,6 +104,8 @@ extern int WestwoodOnline_GameID;
 #include "unit.h"
 #include "unittype.h"
 #include "vein.h"
+#include "smudtype.h"
+#include "terrtype.h"
 #include "vox.h"
 #include "wave.h"
 #include "waypoint.h"
@@ -162,7 +164,7 @@ int DAT_00B07784;
 extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
 void __fastcall Audio_Resume_All(void);
-int __fastcall FUN_004072B0(void * p);
+
 void __fastcall Pause_Ingame_Movie(bool pause);
 
 // SYNTHETIC: GAMEMD 0x00683280 SYMBOL
@@ -463,7 +465,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 void Pause_Scenario(void)
 {
 	FUN_00406F00();
-	DAT_0083D834 = FUN_004072B0(AudioGroupAttribs1);
+	DAT_0083D834 = AudioLevelGetVal(&AudioGroupAttribs1->VolumeLevel);
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
@@ -656,16 +658,15 @@ bool Wait_For_Players_To_Load(void)
 	return(true);
 }
 
-void __fastcall FUN_0071DCA0(TheaterType theater);
+
 void __fastcall Reset_Radar_Event_Cells(void);
 void __fastcall FUN_00734210(void);
-void __fastcall FUN_0074D450(TheaterType theater);
-void __fastcall FUN_006B5490(TheaterType theater);
+
 
 void __fastcall Set_Frame_Rate_Limit(int value);
 void __fastcall FUN_0055AF50(int value);
 
-void __fastcall FUN_004A3C30(void * palette, int rate, void (* callback)(void));
+void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* callback)(void));
 bool Wait_For_Players_To_Load(void);
 namespace Game { namespace Network { extern int Tournament;  } }
 #include "ownertalk.h"
@@ -780,7 +781,7 @@ bool Read_Scenario(char const * fname)
 
 	if (!read_ok) {
 		DebugString("Error - Unable to read scenario: %s\n", name);
-		FUN_004A3C30(&GamePalette, 7, Call_Back);
+		Set_Palette(GamePalette, 7, Call_Back);
 		WWMessageBox().Process(StringTable::LoadString("TXT_UNABLE_READ_SCENARIO", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x50d), StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x50d), NULL, NULL, false);
 
 		ScenarioInit--;
@@ -969,9 +970,9 @@ void Post_Load_Game(void)
 {
 	BuildingTypeClass::Post_Load_Game();
 	TiberiumClass::Post_Load_Game();
-	FUN_0074D450(Scen->Theater);
-	FUN_0071DCA0(Scen->Theater);
-	FUN_006B5490(Scen->Theater);
+	VeinholeMonsterClass::Init(Scen->Theater);
+	TerrainTypeClass::Init(Scen->Theater);
+	SmudgeTypeClass::Init(Scen->Theater);
 	Map.Post_Load_Radar_Fixup();
 
 	TechnoClass::ActionLineTimer.Stop();
@@ -1329,7 +1330,7 @@ void Do_Win(void)
 	}
 
 	Map.Render();
-	FUN_004A3C30(&GamePalette, 7, Call_Back);
+	Set_Palette(GamePalette, 7, Call_Back);
 }
 
 // FUNCTION: GAMEMD 0x00685DC0

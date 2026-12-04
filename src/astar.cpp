@@ -952,7 +952,7 @@ int AStarClass::Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsi
 		while (!is_blocked && moves_remaining > 0) {
 			is_blocked = foot->Can_Enter_Cell(scan_cell_ptr, diagonal_direction, scan_height) != MOVE_OK
 			|| scan_cell_ptr->IsPredictedPath
-			|| Map.Cell_Threat(diagonal_start_cell, *house) * threat_avoidance >= 1.0;
+			|| Map.GetThreatPosed(diagonal_start_cell, house) * threat_avoidance >= 1.0;
 
 			moves_remaining--;
 

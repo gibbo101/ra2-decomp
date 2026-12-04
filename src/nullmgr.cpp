@@ -622,7 +622,12 @@ void NullModemClass::Configure_Debug(int, int type_offset, int type_size,
 }
 
 extern char ModemRXString[80];
-extern char _send_resp[NullModemClass::MODEM_CMD_0+1][20];
+char _send_resp[NullModemClass::MODEM_CMD_0+1][20] = {
+	"MODEM_CMD_TIMEOUT",
+	"MODEM_CMD_ERROR",
+	"MODEM_CMD_OK",
+	"MODEM_CMD_0",
+};
 
 namespace OwnerDraw {
 	HWND Custom_Message_Box(wchar_t const * btn1txt, wchar_t const * btn2txt, bool * cancelled);

@@ -59,7 +59,7 @@ extern AudioDevice * AudioGetDevice(void);
 #include "cd.h"
 extern void __cdecl FUN_004068E0(char const * format, ...);
 extern char DAT_00889F64[];
-extern char DAT_00B0F1F8[];
+char DAT_00B0F1F8[_MAX_FNAME + _MAX_EXT];
 extern bool DAT_00A8ED64;
 extern AudioAttribs * AudioScoreAttribs;
 extern AudioAttribs * AudioFadeAttribs;

@@ -63,12 +63,9 @@
 // SYNTHETIC: GAMEMD 0x004741D0 SYMBOL
 // _$E55
 
-namespace Powerups {
-extern char const * Effects[19];
-}
 int __fastcall FUN_00510FB0(char const * name);
 bool FUN_00510F60(int index);
-char const * __fastcall FUN_00510E10(int index, char * buffer, int size);
+void __fastcall FUN_00510E10(int index, char * buffer, int size);
 char const * __fastcall Voc_Name(int index);
 char const * Name_From_BuildCat(int value);
 int BuildCat_From_Name(char const * name);
@@ -837,7 +834,7 @@ CrateType CCINIClass::Get_CrateType(char const * section, char const * entry, Cr
 // FUNCTION: GAMEMD 0x00475A40
 bool CCINIClass::Put_CrateType(char const * section, char const * entry, CrateType value)
 {
-	return(Put_String(section, entry, ::Powerups::Effects[value]));
+	return(Put_String(section, entry, CrateNames[value]));
 }
 
 // FUNCTION: GAMEMD 0x00475A60
@@ -1502,4 +1499,20 @@ char const * _mzones[MZONE_COUNT] = {
 	"Water",
 	"WaterBeach",
 	"CrusherAll"
+};
+
+char const * const ActionName[ACTION_COUNT] = {
+	"None", "Move", "NoMove", "Enter", "Self", "Attack",
+	"Harvest", "Select", "ToggleSelect", "Capture", "Eaten", "Repair",
+	"Sell", "SellUnit", "NoSell", "NoRepair", "Sabotage", "Tote",
+	"DontUse2", "DontUse3", "Nuke", "DontUse4", "DontUse5", "DontUse6",
+	"DontUse7", "DontUse8", "GuardArea", "Heal", "Damage", "GRepair",
+	"NoDeploy", "NoEnter", "NoGRepair", "TogglePower", "NoTogglePower", "EnterTunnel",
+	"NoEnterTunnel", "IronCurtain", "LightningStorm", "ChronoSphere", "ChronoWarp", "ParaDrop",
+	"PlaceWaypoint", "TibSunBug", "EnterWaypointMode", "FollowWaypoint", "SelectWaypoint", "LoopWaypointPath",
+	"DragWaypoint", "AttackWaypoint", "EnterWaypoint", "PatrolWaypoint", "AreaAttack", "IvanBomb",
+	"NoIvanBomb", "Detonate", "DetonateAll", "DisarmBomb", "SelectNode", "AttackSupport",
+	"PlaceBeacon", "SelectBeacon", "AttackMoveNav", "AttackMoveTar", "Demolish", "AmerParaDrop",
+	"PsychicDominator", "SpyPlane", "GeneticConverter", "ForceShield", "NoForceShield", "Airstrike",
+	"PsychicReveal",
 };

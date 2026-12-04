@@ -205,7 +205,7 @@ void AirstrikeClass::StartMission(ObjectClass * target)
 #include "infatype.h"
 #include "map.h"
 
-extern int __fastcall FUN_0065E850(HouseClass * house, int type, int count, int mission, AbstractClass * target, AbstractClass * destination, int infantrytype, int infantrycount, AirstrikeClass * sender);
+extern int __fastcall Create_Airstrike_Planes(HouseClass * house, int type, int count, MissionType mission, AbstractClass * target, AbstractClass * destination, int infantrytype, int infantrycount, AirstrikeClass * sender);
 
 // FUNCTION: GAMEMD 0x0041D860
 void AirstrikeClass::FUN_0041D860(ObjectClass * target)
@@ -224,7 +224,7 @@ void AirstrikeClass::FUN_0041D860(ObjectClass * target)
 	}
 	Cell cell(target->Center_Coord());
 	CellClass * cellptr = &Map[cell];
-	PlanesLeft = PlaneCount = FUN_0065E850(Owner->Owner_HouseClass(), type, count, MISSION_ATTACK, cellptr, NULL, infantrytype, 0, this);
+	PlanesLeft = PlaneCount = Create_Airstrike_Planes(Owner->Owner_HouseClass(), type, count, MISSION_ATTACK, cellptr, NULL, infantrytype, 0, this);
 	if (PlanesLeft != 0) {
 		if (FirstObject != NULL) {
 			VocClass::PlayAt(Rule->AirstrikeAttackVoice, FirstObject->Get_Coord());
