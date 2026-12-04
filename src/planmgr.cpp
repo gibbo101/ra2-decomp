@@ -43,6 +43,7 @@ void __fastcall Planning_Connect_Selection(void);
 
 extern Rect __fastcall Get_Title_Screen_Area(void);
 Coord __fastcall Planning_Event_Coord(EventClass const & event);
+void __fastcall FUN_00652230(EventClass * event);
 extern ConvertClass * MouseDrawer;
 extern ShapeSet * DAT_00ABF294;
 
@@ -1452,10 +1453,6 @@ int DAT_00AC4C3C;
 bool DAT_00AC4C08;
 void __fastcall FUN_006DA740(Tactical * tactical);
 int DAT_00AC4C90;
-extern char * DAT_00AC4C1C;
-extern int DAT_00AC4C28;
-extern bool DAT_00AC4C25;
-extern int DAT_00AC4C20;
 
 static inline void Reset_Planning_Command_Flags(void)
 {
@@ -1493,7 +1490,7 @@ void __fastcall Planning_Free_Nodes(void)
 {
 	for (int i = PlanningTokenClass::Events.Count() - 1; i >= 0; i--) {
 		EventClass * event = PlanningTokenClass::Events[i];
-		event->FUN_00652230();
+		FUN_00652230(event);
 		PlanningTokenClass::Events.Delete_Index(i);
 		delete event;
 	}
@@ -1577,7 +1574,7 @@ void __fastcall Planning_Queue_Node(PlanningNodeClass * node)
 }
 
 
-void __fastcall FUN_006521C0(EventClass event);
+bool __fastcall FUN_006521C0(EventClass event);
 
 // FUNCTION: GAMEMD 0x00637920
 void __fastcall Planning_Process_Queue(void)
@@ -2606,13 +2603,7 @@ void __fastcall Planning_Draw_Techno(TechnoClass * techno);
 // FUNCTION: GAMEMD 0x0063B0A0
 void __fastcall Planning_Redraw(void)
 {
-	DAT_00AC4C28 = 0;
-	if (DAT_00AC4C1C && DAT_00AC4C25) {
-		delete DAT_00AC4C1C;
-		DAT_00AC4C1C = 0;
-	}
-	DAT_00AC4C25 = false;
-	DAT_00AC4C20 = 0;
+	PlanningNodeClass::Unknown2.Clear();
 	int nodes = PlanningNodeClass::Unknown1.Count();
 	for (int i = 0; i < nodes; i++) {
 		PlanningNodeClass * node = PlanningNodeClass::Unknown1[i];
@@ -2972,7 +2963,9 @@ int __fastcall FUN_0063CF10(TechnoClass * techno)
 
 
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
-extern bool DAT_00836880[];
+bool DAT_00836880[16] = {
+	true, true, true, true, false, false, false, false, true, true, true, true, false, false, false, false,
+};
 
 // FUNCTION: GAMEMD 0x0063CFC0
 int __fastcall Planning_Bright_Color(TechnoClass * techno)
