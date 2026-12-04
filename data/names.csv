@@ -6291,3 +6291,24 @@ address,name,symbol,evidence
 0x007F80B0,IID_IDirect3DHALDevice,_IID_IDirect3DHALDevice,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c16c6 in src/dsurface.cpp references it.
 0x007F8130,IID_IDirect3DTexture2,_IID_IDirect3DTexture2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4a3351 in src/data.cpp references it.
 0x0089F974,LanguageResources,?LanguageResources@@3PAUHINSTANCE__@@A,The data.obj definition and the original operand at 0x6bebeb in src/startup.cpp identify this storage.
+0x00B0B6DC,_ramp_corners0,src/smartdeform.cpp::__ramp_corners0,Entry 0 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FDD8,_ramp_corners1,src/smartdeform.cpp::__ramp_corners1,Entry 1 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FDE8,_ramp_corners2,src/smartdeform.cpp::__ramp_corners2,Entry 2 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FDF8,_ramp_corners3,src/smartdeform.cpp::__ramp_corners3,Entry 3 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE08,_ramp_corners4,src/smartdeform.cpp::__ramp_corners4,Entry 4 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE18,_ramp_corners5,src/smartdeform.cpp::__ramp_corners5,Entry 5 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE28,_ramp_corners6,src/smartdeform.cpp::__ramp_corners6,Entry 6 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE38,_ramp_corners7,src/smartdeform.cpp::__ramp_corners7,Entry 7 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE48,_ramp_corners8,src/smartdeform.cpp::__ramp_corners8,Entry 8 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE58,_ramp_corners9,src/smartdeform.cpp::__ramp_corners9,Entry 9 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE68,_ramp_corners10,src/smartdeform.cpp::__ramp_corners10,Entry 10 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE78,_ramp_corners11,src/smartdeform.cpp::__ramp_corners11,Entry 11 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE88,_ramp_corners12,src/smartdeform.cpp::__ramp_corners12,Entry 12 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FE98,_ramp_corners13,src/smartdeform.cpp::__ramp_corners13,Entry 13 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEA8,_ramp_corners14,src/smartdeform.cpp::__ramp_corners14,Entry 14 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEB8,_ramp_corners15,src/smartdeform.cpp::__ramp_corners15,Entry 15 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEC8,_ramp_corners16,src/smartdeform.cpp::__ramp_corners16,Entry 16 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FED8,_ramp_corners17,src/smartdeform.cpp::__ramp_corners17,Entry 17 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEE8,_ramp_corners18,src/smartdeform.cpp::__ramp_corners18,Entry 18 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FEF8,_ramp_corners19,src/smartdeform.cpp::__ramp_corners19,Entry 19 of the terrain ramp table points here. Its four heights match the archived corner table.
+0x0083FF08,_ramp_corners20,src/smartdeform.cpp::__ramp_corners20,Entry 20 of the terrain ramp table points here. Its four heights match the archived corner table.
