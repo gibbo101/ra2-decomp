@@ -143,7 +143,6 @@
 // _$E50
 
 bool Read_Scenario(char const * fname);
-int __fastcall FUN_004790A0(int timeout);
 void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 void __fastcall Dropship_Screen(void);
 void __fastcall Free_Interface_Art(void);
@@ -367,7 +366,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	} else {
 		if (Session.Options.ScenarioIndex != -1) {
 			MultiMission * multi = Session.Scenarios[Session.Options.ScenarioIndex];
-			if (multi->Is_On_CD((DiskID)FUN_004790A0(60)) == false) {
+			if (multi->Is_On_CD((DiskID)CD::Get_Current_Disk(60)) == false) {
 				CD::Set_Required_Disk(multi->On_Which_CD());
 			}
 		}

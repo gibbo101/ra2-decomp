@@ -352,7 +352,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 struct VirtualObject { virtual ~VirtualObject(); };
 class BitText { public: virtual ~BitText(); static BitText * Instance; };
 namespace FileSystem { extern SHPStruct * GRFXTXT_SHP; extern ConvertClass * GRFXTXT_Convert; extern unsigned char * GRFXTXT_PAL; }
-extern CCINIClass INI_AI, INI_UIMD, DAT_00887058, RA2MDINI;
+extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 struct OutOfLineDtor { ~OutOfLineDtor(); };
 extern OutOfLineDtor * DAT_00A83DB8;
 extern HANDLE DAT_00B0BCE8;
@@ -950,8 +950,8 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	return(retval);
 }
 
-extern DynamicVectorClass<VirtualObject *> DAT_00884D90;
-extern DynamicVectorClass<VirtualObject *> DAT_00884DC0;
+extern DynamicVectorClass<MixFileClass *> ExpandMix;
+extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
 extern VirtualObject * DAT_0087F6D0;
@@ -1006,7 +1006,6 @@ void FUN_00552AA0(void);
 void Free_Mouse_Shapes(void);
 void Net2Shutdown_Network(void);
 void Free_Vocs(void);
-void FUN_0047ADC0(void);
 void Shutdown_Network(void);
 void Audio_File_Shutdown(void);
 void FUN_007B86B0(void);
@@ -1058,9 +1057,9 @@ void __cdecl Prog_End(void)
 		delete RuleINI;
 		RuleINI = NULL;
 	}
-	INI_AI.Clear();
+	AIINI.Clear();
 	ArtINI.Clear();
-	INI_UIMD.Clear();
+	UIMDINI.Clear();
 	DAT_00887058.Clear();
 	RA2MDINI.Clear();
 	RA2MDINI.Clear();
@@ -1233,9 +1232,9 @@ void __cdecl Prog_End(void)
 		delete DAT_00884E40;
 		DAT_00884E40 = NULL;
 	}
-	while (DAT_00884D90.Count() > 0) {
-		delete DAT_00884D90[0];
-		DAT_00884D90.Delete_Index(0);
+	while (ExpandMix.Count() > 0) {
+		delete ExpandMix[0];
+		ExpandMix.Delete_Index(0);
 	}
 	if (DAT_00884E4C != NULL) {
 		delete DAT_00884E4C;
@@ -1269,9 +1268,9 @@ void __cdecl Prog_End(void)
 		delete DAT_00884E6C;
 		DAT_00884E6C = NULL;
 	}
-	while (DAT_00884DC0.Count() > 0) {
-		delete DAT_00884DC0[0];
-		DAT_00884DC0.Delete_Index(0);
+	while (ExpandSpeechMix.Count() > 0) {
+		delete ExpandSpeechMix[0];
+		ExpandSpeechMix.Delete_Index(0);
 	}
 	if (DAT_00884E64 != NULL) {
 		delete DAT_00884E64;
@@ -1337,7 +1336,7 @@ void __cdecl Prog_End(void)
 	Net2Shutdown_Network();
 	Free_Vocs();
 	Speech_Free_All();
-	FUN_0047ADC0();
+	CDFileClass::Clear_Search_Drives();
 
 	if (Keyboard != NULL) {
 		delete Keyboard;
