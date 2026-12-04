@@ -4963,24 +4963,24 @@ int __cdecl FUN_0072D030(void);
 int __cdecl FUN_0072D210(void);
 int __cdecl FUN_0072D820(void);
 int __cdecl FUN_0072DAE0(void);
-extern int DAT_00B0F9E8;
-extern int DAT_00B0FA04;
-extern int DAT_00B0FA18;
-extern int DAT_00B0FA30;
-extern int DAT_00B0FA4C;
-extern int DAT_00B0FA60;
-extern int DAT_00B0FA64;
-extern int DAT_00B0FA6C;
-extern int DAT_00B0FA98;
-extern int DAT_00B0FA9C;
-extern int DAT_00B0FAAC;
-extern int DAT_00B0FAB8;
-extern int DAT_00B0FB0C;
-extern int DAT_00B0FB1C;
-extern int DAT_00B0FB2C;
+extern SHPStruct * DAT_00B0F9E8;
+extern SHPStruct * DAT_00B0FA04;
+extern SHPStruct * DAT_00B0FA18;
+extern SHPStruct * DAT_00B0FA30;
+extern SHPStruct * DAT_00B0FA4C;
+extern SHPStruct * DAT_00B0FA60;
+extern SHPStruct * DAT_00B0FA64;
+extern SHPStruct * DAT_00B0FA6C;
+extern SHPStruct * DAT_00B0FA98;
+extern SHPStruct * DAT_00B0FA9C;
+extern SHPStruct * DAT_00B0FAAC;
+extern SHPStruct * DAT_00B0FAB8;
+extern SHPStruct * DAT_00B0FB0C;
+extern SHPStruct * DAT_00B0FB1C;
+extern SHPStruct * DAT_00B0FB2C;
 extern SHPStruct *DAT_00B0FB34;
-extern int DAT_00B0FB50;
-extern int DAT_00B0FB54;
+extern SHPStruct * DAT_00B0FB50;
+extern SHPStruct * DAT_00B0FB54;
 
 // FUNCTION: GAMEMD 0x0060CF00
 void __fastcall FUN_0060CF00(HWND dialog)
@@ -4993,16 +4993,16 @@ void __fastcall FUN_0060CF00(HWND dialog)
 	int type = *(int *)(p + 0x6c);
 	if (type == 0x94) {
 		*(int *)(p + 0x74) = FUN_0072DAE0();
-		*(int *)(p + 0xe0) = DAT_00B0FA6C;
-		*(int *)(p + 0xe4) = DAT_00B0FA6C;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FA6C;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA6C;
 	} else if (type == 0x103) {
 		*(int *)(p + 0x74) = (int)FUN_0072D450();
 		*(int *)(p + 0xe0) = (int)DAT_00B0FB34;
 		*(int *)(p + 0xe4) = (int)DAT_00B0FB34;
 	} else if (type == 0x108) {
 		*(int *)(p + 0x74) = FUN_0072D820();
-		*(int *)(p + 0xe0) = DAT_00B0FB1C;
-		*(int *)(p + 0xe4) = DAT_00B0FB1C;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB1C;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB1C;
 	} else if (type == 0xbc6) {
 		*(int *)(p + 0x74) = (int)FUN_0072D450();
 		*(int *)(p + 0xe0) = (int)DAT_00B0FB34;
@@ -5013,60 +5013,60 @@ void __fastcall FUN_0060CF00(HWND dialog)
 		*(int *)(p + 0xe4) = (int)DAT_00B0FB34;
 	} else if (type == 0x6b) {
 		*(int *)(p + 0x74) = FUN_0072D210();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FAB8;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FAB8;
 	} else if (type == 0x102 || type == 0xbc || type == 0xbd || type == 0xc2 || type == 0xc9) {
 		*(int *)(p + 0x74) = FUN_0072D030();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA18;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA18;
 	} else if (type == 0x113) {
 		*(int *)(p + 0x74) = FUN_0072CE50();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FAAC;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FAAC;
 	} else if (type == 0x114) {
 		*(int *)(p + 0x74) = FUN_0072CAB0();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA60;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA60;
 	} else if (type == 0x10e || type == 0x11c) {
 		*(int *)(p + 0x74) = FUN_0072C8D0();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0F9E8;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0F9E8;
 	} else if (type == 0x10f || type == 0x11d) {
 		*(int *)(p + 0x74) = FUN_0072C6F0();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FB0C;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB0C;
 	} else if (type == 0xe6 || type == 0xf3 || type == 0xf4) {
 		*(int *)(p + 0x74) = FUN_0072C510();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA64;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA64;
 	} else if (type == 0xe7) {
 		*(int *)(p + 0x74) = FUN_0072C330();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA30;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA30;
 	} else if (type == 0x116) {
 		*(int *)(p + 0x74) = FUN_0072C150();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA4C;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA4C;
 	} else if (type == 0x117) {
 		*(int *)(p + 0x74) = FUN_0072BF70();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA9C;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA9C;
 	} else if (type == 0x112) {
 		*(int *)(p + 0x74) = FUN_0072BD90();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA98;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA98;
 	} else if (type == 0x2bc) {
 		*(int *)(p + 0x74) = FUN_0072BBB0();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FB2C;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB2C;
 	} else if (type == 0xd6) {
 		*(int *)(p + 0x74) = FUN_0072B9D0();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FB54;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB54;
 	} else {
 		*(int *)(p + 0x74) = (int)FUN_0072E280();
-		*(int *)(p + 0xe0) = DAT_00B0FB50;
-		*(int *)(p + 0xe4) = DAT_00B0FA04;
+		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA04;
 	}
 }
 

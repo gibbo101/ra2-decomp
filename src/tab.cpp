@@ -133,7 +133,8 @@ extern Rect * DAT_00B0FC68;
 extern Rect * DAT_00B0FC60;
 extern Rect * DAT_00B0FC64;
 extern Rect * DAT_00B0FC6C;
-extern ShapeSet const * DAT_00B0FA90;
+class SHPStruct;
+extern SHPStruct * DAT_00B0FA90;
 extern int DAT_00B0CC38;
 extern int DAT_00B0CC24;
 extern int DAT_00B0CB54;
@@ -180,12 +181,12 @@ int __fastcall Team_Number(int value)
 	return value - DAT_00B0CC20 + 1;
 }
 
-extern int DAT_00B0CD24;
+int DAT_00B0CD24;
 extern int DAT_00B0CB3C;
 extern int DAT_00B0C1B8;
 extern int DAT_00B0CB20;
 extern int DAT_00B0CB68;
-extern int DAT_00B0CC1C;
+int DAT_00B0CC1C;
 extern int DAT_00B0CB6C;
 extern int DAT_00B0CC28;
 extern int DAT_00B0CB38;
@@ -321,7 +322,6 @@ bool TabClass::Activate(int control)
 namespace Unsorted { extern int MuteSWLaunches; }
 
 extern Rect * DAT_00B0FC58;
-extern int DAT_00886FA8;
 extern int DAT_007F5BFC;
 extern int DAT_00B0CD24;
 extern int DAT_00B0CB3C;
@@ -358,7 +358,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		Flag_To_Redraw();
 	}
 
-	Rect area(DAT_00B0FC58->X, DAT_00B0FC58->Y, DAT_00886FA8, DAT_007F5BFC - 2);
+	Rect area(DAT_00B0FC58->X, DAT_00B0FC58->Y, TacticalRect.Width, DAT_007F5BFC - 2);
 	if (area.Is_Point_Within(xy)) {
 		Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
 	}
@@ -431,11 +431,11 @@ void __fastcall SetToolTip(ShapeButtonClass * button, char const * text)
 	}
 }
 
-extern ShapeSet const * DAT_00B0FB08;
+extern SHPStruct * DAT_00B0FB08;
 
-extern ShapeSet const *DAT_00B0FA3C;
-extern ShapeSet const *DAT_00B0FAA8;
-extern ShapeSet const *DAT_00B0FABC;
+extern SHPStruct * DAT_00B0FA3C;
+extern SHPStruct * DAT_00B0FAA8;
+extern SHPStruct * DAT_00B0FABC;
 extern int DAT_00B0F9E4;
 
 // FUNCTION: GAMEMD 0x006D0A20
@@ -493,7 +493,7 @@ drawn:
 			Rect narrow = view;
 			narrow.Width = DAT_00B0FC58->Width;
 			Surface *surface = LogicalSurface;
-			Draw_Shape(*surface, *SidebarDrawer, DAT_00B0FA3C, 0, where, narrow);
+			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FA3C, 0, where, narrow);
 			if (ThumbActive) {
 				where.X = DAT_00B0FC60->X;
 				where.Y = DAT_00B0FC60->Y;
@@ -501,12 +501,12 @@ drawn:
 				where.X = DAT_00B0FC64->X;
 				where.Y = DAT_00B0FC64->Y;
 			}
-			Draw_Shape(*surface, *SidebarDrawer, DAT_00B0FA90, 0, where, view);
+			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FA90, 0, where, view);
 			if (ThumbActive) {
 				where.X = DAT_00B0FC68->X;
 				where.Y = DAT_00B0FC58->Y;
 				for (int tile = 0; tile < DAT_00B0F9E4; tile++) {
-					Draw_Shape(*surface, *SidebarDrawer, DAT_00B0FAA8, 0, where, view);
+					Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FAA8, 0, where, view);
 					where.X += DAT_00B0FC68->Width;
 				}
 				for (int slot = 0; slot < 25; slot++) {
@@ -518,7 +518,7 @@ drawn:
 				}
 			}
 			where.X = DAT_00B0FC6C->X;
-			Draw_Shape(*surface, *SidebarDrawer, DAT_00B0FABC, 0, where, view);
+			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FABC, 0, where, view);
 			if (ThumbActive)
 				CommandBarStatics::ButtonA.Draw_Me(1);
 			else
@@ -543,7 +543,7 @@ drawn:
 // FUNCTION: GAMEMD 0x006D0E60
 void TabClass::Draw_Credits_Tab(void)
 {
-	ShapeSet const * shape = DAT_00B0FB08;
+	ShapeSet const * shape = (ShapeSet const *)DAT_00B0FB08;
 	Draw_Shape(*SidebarSurface, *SidebarDrawer, shape, 0, Point2D(0, 0), SidebarSurface->Get_Rect());
 	SidebarClass::IsToBlitSidebar = true;
 }
@@ -635,7 +635,7 @@ void TabClass::Setup_Command_Buttons(void)
 // FUNCTION: GAMEMD 0x006D1130
 void __cdecl FUN_006D1130(void)
 {
-	ShapeSet const * shape = DAT_00B0FA90;
+	ShapeSet const * shape = (ShapeSet const *)DAT_00B0FA90;
 
 	Init_Shape_Button(&CommandBarStatics::ButtonA, 0xF0, 5);
 	Rect ra = *DAT_00B0FC60;
@@ -762,3 +762,7 @@ char const * TabClass::Help_Text(int id)
 
 // FUNCTION: GAMEMD 0x006D1810
 // ToolTip::ToolTip
+
+char const * DAT_008427D0[11] = {
+	"Team01", "Team02", "Team03", "TypeSelect", "Deploy", "AttackMove", "Guard", "Beacon", "Stop", "PlanningMode", "Cheer"
+};

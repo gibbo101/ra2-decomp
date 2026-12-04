@@ -62,7 +62,6 @@
 
 extern int DAT_00B0B504;
 extern bool DAT_00AC4E78;
-extern bool DAT_00884B8D;
 #include "_tooltip.h"
 #include "cctooltip.h"
 
@@ -218,7 +217,7 @@ int PowerClass::Desired_Levels(int & green, int & yellow, int & red)
 void PowerClass::Draw_It(bool complete)
 {
 	if (complete || IsToRedraw) {
-		if (DAT_00884B8D) {
+		if (Map.IsSidebarActive) {
 			IsToRedraw = false;
 			SidebarClass::IsToBlitSidebar = true;
 
