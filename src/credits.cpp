@@ -72,12 +72,12 @@ CreditClass::CreditClass(void) :
 }
 
 extern HouseClass * DAT_00AC1198;
-extern wchar_t DAT_0089F860[];
 namespace Drawing { extern RGBClass TooltipColor; }
 
 // Formats a duration as hours, minutes and seconds, capped at 99 hours.
 static inline wchar_t const * Format_Time(int seconds)
 {
+	static wchar_t buffer[64];
 	if (seconds / 3600 > 99) {
 		seconds = 359999;
 	}
@@ -85,8 +85,8 @@ static inline wchar_t const * Format_Time(int seconds)
 	seconds -= hours * 3600;
 	int minutes = seconds / 60;
 	seconds -= minutes * 60;
-	swprintf(DAT_0089F860, StringTable::LoadString("TXT_TIME_FORMAT_HOURS", NULL, "D:\\ra2mdpost\\Credits.CPP", 107), hours, minutes, seconds);
-	return(DAT_0089F860);
+	swprintf(buffer, StringTable::LoadString("TXT_TIME_FORMAT_HOURS", NULL, "D:\\ra2mdpost\\Credits.CPP", 107), hours, minutes, seconds);
+	return(buffer);
 }
 
 // FUNCTION: GAMEMD 0x004A2370
