@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "msanim.h"
 #include "rect.h"
 #include "geometry.h"
 #include "overtype.h"
@@ -322,20 +323,20 @@ OverlayTypeClass * OverlayTypeClass::Find_Or_Make(char const * name)
 // FUNCTION: GAMEMD 0x005FED00
 RGBClass OverlayTypeClass::Get_Radar_Color(int shape) const
 {
-	ShapeSet const *image = (const ShapeSet *) Get_Image_Data();
+	SHPStruct const *image = (SHPStruct const *) Get_Image_Data();
 
 	if (image == NULL && CellAnim != NULL) {
-		image = (const ShapeSet *)CellAnim->Get_Image_Data();
+		image = (SHPStruct const *)CellAnim->Get_Image_Data();
 	}
 
 	if (image != NULL) {
 		if ((HeapID >= OVERLAY_TIBERIUM2_01 && HeapID <= OVERLAY_TIBERIUM2_12) ||
 			(HeapID >= OVERLAY_TIBERIUM3_01 && HeapID <= OVERLAY_TIBERIUM3_12)) {
 
-			RGBClass color = image->Get_Color(shape);
+			RGBClass color = image->GetColor(shape);
 			return(RGBClass (color.Get_Red(), color.Get_Blue(), color.Get_Green()));
 		}
-		return(image->Get_Color(shape));
+		return(image->GetColor(shape));
 	}
 
 	return(RGBClass(0, 0, 0));

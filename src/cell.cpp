@@ -347,6 +347,8 @@ struct DAT_007E1BD0_Entry {
 };
 extern DAT_007E1BD0_Entry DAT_007E1BD0[];
 
+#include "msanim.h"
+
 // FUNCTION: GAMEMD 0x0047C060
 void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 {
@@ -381,8 +383,8 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 		}
 
 		if (otype->CellAnim != NULL) {
-			ShapeSet * shape = (ShapeSet *)otype->CellAnim->Get_Image_Data();
-			highcolor = lowcolor = shape->Get_Color(OverlayData);
+			SHPStruct * shape = (SHPStruct *)otype->CellAnim->Get_Image_Data();
+			highcolor = lowcolor = shape->GetColor(OverlayData);
 			return;
 		}
 
@@ -1317,7 +1319,6 @@ InfantryClass * CellClass::Cell_Infantry(bool bridge) const
 
 #include "filesystem.h"
 
-#include "msanim.h"
 
 // FUNCTION: GAMEMD 0x0047EC90
 bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & cliprect, bool zeroalpha)
