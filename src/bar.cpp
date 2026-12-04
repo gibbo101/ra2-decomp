@@ -14,9 +14,6 @@
 #include <math.h>
 #include "rect.h"
 
-extern int DAT_0089C358;
-extern int DAT_0089C35C;
-extern int DAT_0089C360;
 
 // SYNTHETIC: GAMEMD 0x0042E090 SYMBOL
 // _$E2
@@ -111,10 +108,3 @@ void ProgressBarClass::Redraw(void) const
 // TEMPLATE: GAMEMD 0x0042E410
 // ??0?$TRect@H@@QAE@HHHH@Z
 template class TRect<int>;
-
-void Reset_Bar_View(void)
-{
-	DAT_0089C360 = 0;
-	DAT_0089C358 = 0x80;
-	DAT_0089C35C = 0x80;
-}

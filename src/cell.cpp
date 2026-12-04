@@ -341,11 +341,7 @@ int CellClass::Preview_Cell_Color(unsigned char & unknown, bool terrainonly) con
 	return(((tile[0] << 16) | tile[1]));
 }
 
-struct DAT_007E1BD0_Entry {
-	float Scale;
-	char Rest[0x6C];
-};
-extern DAT_007E1BD0_Entry DAT_007E1BD0[];
+#include "_theater.h"
 
 #include "msanim.h"
 
@@ -421,7 +417,7 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 		IsoTileRecord const * record = set->Fetch_Record_Pointer_Unsafe(SubTile);
 		RGBClass color(record->LowColor.Red, record->LowColor.Green, record->LowColor.Blue);
 
-		color = RGBClass(NoInitClass()).Set(color, DAT_007E1BD0[Scen->Theater].Scale);
+		color = RGBClass(NoInitClass()).Set(color, Theaters[Scen->Theater].RadarTerrainBrightness);
 
 		int red = color.Get_Red() >> 1;
 		int green = color.Get_Green() >> 1;
@@ -3982,7 +3978,7 @@ bool CellClass::Is_Tile_Clear_To_Green_LAT(void) const
 }
 
 // FUNCTION: GAMEMD 0x004867E0
-bool CellClass::Is_Tile_Not_Water(void) const
+bool CellClass::On_Ground(void) const
 {
 	if (Is_Tile_Water()) {
 		return(false);
@@ -4587,3 +4583,5 @@ template class VectorClass<ObjectClass *>;
 // TEMPLATE: GAMEMD 0x00488080
 // ??0?$VectorClass@PAVFoggedObjectClass@@@@QAE@HPBQAVFoggedObjectClass@@@Z
 template class VectorClass<FoggedObjectClass *>;
+
+extern int const DAT_007E4EB8 = 0xFE;

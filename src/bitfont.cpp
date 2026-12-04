@@ -396,7 +396,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 
 #include "dsurface.h"
 
-extern RGBClass const WhiteColor;
+extern RGBClass WhiteColor;
 
 // FUNCTION: GAMEMD 0x00434500
 int BitFont::Draw_String(wchar_t const * text, int x, int y, int w, int h)

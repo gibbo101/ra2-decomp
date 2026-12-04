@@ -195,7 +195,6 @@ void Motion_Capture(void)
 }
 
 #include "ownertalk.h"
-extern int DAT_00A8EA0C;
 extern void __cdecl FUN_004068E0(char const * format, ...);
 void Send_Port_Unreachable(void);
 
@@ -204,7 +203,7 @@ void Disconnect_Gracefully(void)
 {
 	FUN_004068E0("Disconnect_Gracefully\n");
 	if (Session.Type == GAME_INTERNET && PacketTransport && Session.ViaPacketRouter) {
-		if (DAT_00A8EA0C) {
+		if (Ipx.LobbyChannel) {
 			OwnerTalk.Send_Shutdown();
 			CDTimerClass<SystemTimerClass> timer(480);
 			while (timer()) {

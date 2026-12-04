@@ -4,6 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+class PlanningTokenClass;
+class TechnoClass;
+PlanningTokenClass * __fastcall Planning_New_Token(TechnoClass * techno);
 #include "ftimer.h"
 #include "vectornorm.h"
 #include "dialog.h"
@@ -680,7 +683,7 @@ void TechnoClass::Init(void)
 
 	if (TClass != NULL) {
 		if (PlanningToken == NULL) {
-			Create_Planning_Token();
+			Planning_New_Token(this);
 		}
 
 		if (TClass->Spawns != NULL) {
@@ -2455,7 +2458,9 @@ void TechnoClass::DestroyGap(void)
 	}
 }
 
-extern bool DAT_00843128[];
+bool DAT_00843128[16] = {
+	true, true, true, true, true, false, false, false, true, true, true, true, true, false, false, false,
+};
 
 static inline Rect Moved_Rect(Rect const & rect, Point2D const & point)
 {
@@ -2827,11 +2832,11 @@ bool TechnoClass::CanBeSelectedNow(void) const
 			return(false);
 		}
 	}
-	return(FUN_005F6C70());
+	return(ObjectClass::CanBeSelectedNow());
 }
 
 // FUNCTION: GAMEMD 0x006FC090
-FireErrorType TechnoClass::FUN_006FC090(AbstractClass * target, int which) const
+int TechnoClass::GetFireErrorWithoutRange(AbstractClass * target, int which) const
 {
 	return(Can_Fire(target, which, false));
 }
@@ -4253,7 +4258,7 @@ void TechnoClass::Renovate(void)
 	}
 }
 
-extern bool __fastcall FUN_00746DB0(UnitClass * unit);
+
 extern void __fastcall Planning_Cancel_Token(TechnoClass * techno);
 
 // FUNCTION: GAMEMD 0x007014A0
@@ -4265,7 +4270,7 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 		}
 		Assign_Target(NULL);
 		Assign_Destination(NULL, true);
-		if (!(this != NULL && Fetch_RTTI() == RTTI_UNIT && FUN_00746DB0(As_Unit(this)))) {
+		if (!(this != NULL && Fetch_RTTI() == RTTI_UNIT && As_Unit(this)->FUN_00746DB0())) {
 			ArchivedTarget = NULL;
 		}
 		if (CurrentMission != MISSION_DECONSTRUCTION) {
@@ -8597,7 +8602,7 @@ bool TechnoClass::Move_To_Object_Nearby(void)
 }
 
 // FUNCTION: GAMEMD 0x0070D980
-void TechnoClass::Scatter_Incoming_Infantry(void) const
+void TechnoClass::GotHijacked(void)
 {
 }
 
@@ -8713,7 +8718,7 @@ int TechnoClass::Get_Current_Weapon_Number(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070DD50
-bool TechnoClass::FUN_0070DD50(void) const
+bool TechnoClass::IsAreaFire(void) const
 {
 	WeaponDataStruct const * weapon = GetDeployWeapon();
 	if (weapon != NULL && weapon->Weapon != NULL) {
@@ -8723,19 +8728,19 @@ bool TechnoClass::FUN_0070DD50(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070DD70
-int TechnoClass::FUN_0070DD70(void) const
+int TechnoClass::IsNotSprayAttack(void) const
 {
 	return(!Techno_Type_Class()->SprayAttack);
 }
 
 // FUNCTION: GAMEMD 0x0070DD90
-int TechnoClass::FUN_0070DD90(void) const
+int TechnoClass::GetSecondaryWeaponIndex(void) const
 {
 	return(1);
 }
 
 // FUNCTION: GAMEMD 0x0070DDA0
-int TechnoClass::FUN_0070DDA0(void) const
+int TechnoClass::IsNotSprayAttack2(void) const
 {
 	return(!Techno_Type_Class()->SprayAttack);
 }
@@ -9530,7 +9535,7 @@ HouseClass * TechnoClass::GetOriginalOwner(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070F850
-void TechnoClass::FUN_0070F850(void)
+void TechnoClass::Guard(void)
 {
 	Assign_Destination(NULL, true);
 	Assign_Target(NULL);
@@ -9553,7 +9558,7 @@ void TechnoClass::FUN_0070F890(int duration)
 }
 
 // FUNCTION: GAMEMD 0x0070F8F0
-Cell TechnoClass::FUN_0070F8F0(int rad, unsigned unused)
+Cell TechnoClass::ScanForTiberium(int rad, bool allow_weighted)
 {
 	Cell bestcell = CELL_NONE;
 
@@ -9834,7 +9839,7 @@ void TechnoClass::AnimPointerExpired(AnimClass * anim)
 }
 
 // FUNCTION: GAMEMD 0x00710460
-void TechnoClass::FUN_00710460(void)
+void TechnoClass::Destroy(void)
 {
 	if (CaptureManager != NULL) {
 		CaptureManager->FreeAll();

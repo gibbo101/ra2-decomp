@@ -85,7 +85,7 @@ extern CallBackObject ** DAT_00B45B5C;
 extern int DAT_00B45B68;
 extern bool g_ConnectionLost;
 extern int g_SuspendChatPump;
-extern time_t DAT_0089E9B0;
+time_t DAT_0089E9B0;
 
 // SYNTHETIC: GAMEMD 0x0048C6B0 SYMBOL
 // _$E88
@@ -1013,3 +1013,15 @@ void Print_MP_Stats(void)
 		}
 	}
 }
+
+char const * const SourceName[SOURCE_COUNT] = {
+	"North", "East", "South", "West", "Air",
+};
+
+char const * LayerName[LAYER_COUNT] = {
+	"Underground", "Surface", "Ground", "Air", "Top",
+};
+
+unsigned int ExceptionReturnStack;
+unsigned int ExceptionReturnAddress;
+unsigned int ExceptionReturnFrame;

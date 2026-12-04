@@ -480,3 +480,12 @@ int MissionClass::Mission_Timer_Value(void) const
 
 // SYNTHETIC: GAMEMD 0x005B3A60
 // ??_GMissionClass@@UAEPAXI@Z
+
+char const * Missions[MISSION_COUNT] = {
+	"Sleep", "Attack", "Move", "QMove", "Retreat", "Guard",
+	"Sticky", "Enter", "Capture", "Eaten", "Harvest", "Area Guard",
+	"Return", "Stop", "Ambush", "Hunt", "Unload", "Sabotage",
+	"Construction", "Selling", "Repair", "Rescue", "Missile", "Harmless",
+	"Open", "Patrol", "Paradrop Approach", "Paradrop Overfly", "Wait", "Attack Move",
+	"Spyplane Approach", "Spyplane Overfly",
+};

@@ -66,8 +66,6 @@ void __cdecl FUN_004068E0(char const * format, ...);
 
 unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
 
-extern int DAT_007ED3CC[];
-extern int DAT_007ED3D0[];
 
 // SYNTHETIC: GAMEMD 0x005616F0 SYMBOL
 // _$E2
@@ -720,14 +718,14 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 	}
 
 	int xx = cell.X;
-	int count = DAT_007ED3D0[sightrange];
+	int count = MapClass::RadiusCount[sightrange];
 	Cell const * ptr = &Unsorted::CellSpreadTable[0];
 	Cell const * ptr2 = &OcclusionOffset[0];
 	if (!Rule->IsRevealByHeight && incremental) {
 		if (sightrange > 2) {
-			ptr += DAT_007ED3D0[sightrange - 3];
-			ptr2 += DAT_007ED3D0[sightrange - 3];
-			count -= DAT_007ED3D0[sightrange - 3];
+			ptr += MapClass::RadiusCount[sightrange - 3];
+			ptr2 += MapClass::RadiusCount[sightrange - 3];
+			count -= MapClass::RadiusCount[sightrange - 3];
 		}
 	}
 	ptr2--;
@@ -819,7 +817,7 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 	}
 
 	int count = RadiusCount[sightrange];
-	Cell const * ptr = &RadiusOffset[0];
+	Cell const * ptr = &Unsorted::CellSpreadTable[0];
 	Cell const * ptr2 = &OcclusionOffset[0];
 	if (!Rule->IsRevealByHeight && incremental) {
 		if (sightrange > 2) {
@@ -887,6 +885,8 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 	}
 }
 
+extern int DAT_007ED3CC[];
+
 // FUNCTION: GAMEMD 0x00567DA0
 void MapClass::RevealArea3(Coord const & coord, int height, int radius, int skipreveal)
 {
@@ -905,9 +905,9 @@ void MapClass::RevealArea3(Coord const & coord, int height, int radius, int skip
 	}
 	if (height == 0) {
 base:
-		radius = DAT_007ED3D0[radius];
+		radius = MapClass::RadiusCount[radius];
 	} else {
-		radius = DAT_007ED3D0[radius] - DAT_007ED3CC[height];
+		radius = RadiusCount[radius] - DAT_007ED3CC[height];
 	}
 
 	if (!skipreveal) {
@@ -3028,7 +3028,7 @@ bool MapClass::Base_Region(Cell const & cell, HousesType & house, ZoneType & zon
 		for (int index = HOUSE_FIRST; index < Houses.Count(); index++) {
 			HouseClass * h = Houses[index];
 
-			if (h && !h->IsDefeated && h->Get_Base_Coord() != COORD_NONE) {
+			if (h && !h->IsDefeated && h->FUN_0050DF30() != COORD_NONE) {
 				zone = h->Which_Zone(cell);
 				if (zone != ZONE_NONE) {
 					house = h->Class->House;
@@ -3664,7 +3664,7 @@ bool MapClass::Destroy_Train_Bridge_Span(Cell const &cell, FacingType dir, Rect 
 // FUNCTION: GAMEMD 0x00571050
 void MapClass::Destroy_Train_Bridge_Connections(Cell const & cell)
 {
-	CellClass * cellptr = &BlubCell;
+	CellClass * cellptr = &InvalidCell;
 	int facing = FACING_N;
 	for (int index = 0; index < 8; index++) {
 		Cell adjacent = Adjacent_Cell(cell, FacingType(facing));
@@ -4940,7 +4940,7 @@ void MapClass::FUN_00575220(Cell const & cell)
 			}
 		}
 		for (int j = 0; j < 3; j++) {
-			if (FUN_0057BAA0(c)) {
+			if (Damage_Low_Bridge(c)) {
 				break;
 			}
 		}
@@ -4995,7 +4995,7 @@ void MapClass::FUN_00575540(Cell const & cell)
 			}
 		}
 		for (int j = 0; j < 3; j++) {
-			if (FUN_0057BAA0(c)) {
+			if (Damage_Low_Bridge(c)) {
 				break;
 			}
 		}
@@ -5280,7 +5280,7 @@ bool MapClass::Destroy_High_Bridge_Span(Cell const &cell, FacingType dir, Rect *
 // FUNCTION: GAMEMD 0x00576770
 void MapClass::Destroy_High_Bridge_Connections(Cell const & cell)
 {
-	CellClass * cellptr = &BlubCell;
+	CellClass * cellptr = &InvalidCell;
 	int facing = FACING_N;
 	for (int index = 0; index < 8; index++) {
 		Cell adjacent = Adjacent_Cell(cell, FacingType(facing));
@@ -11364,6 +11364,7 @@ int const MapClass::RadiusCount[] = {
 	/* 8  */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44,
 	/* 9  */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44 + 48,
 	/* 10 */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44 + 48 + 56,
+	/* 11 */	369,
 };
 
 FacingType BridgeSideFacings[] = {
@@ -11383,4 +11384,20 @@ FacingType BridgeSideFacings[] = {
 	FACING_E,
 	FACING_E,
 	FACING_E
+};
+
+int MZonePassability[MZONE_COUNT][PASSABLE_COUNT] = {
+	{TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
+	{TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_PASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_IMPASSABLE, TRAVERSAL_ILLEGAL},
 };

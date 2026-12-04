@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+extern const float DAT_007EAAE0;
 #include "audlist.h"
 #include "audmem.h"
 #include "geometry.h"
@@ -64,7 +65,6 @@ ListHead DAT_00B1D320;
 AudioMemoryPool * DAT_00B1D3A4;
 int Audio_Static_Sound_Count;
 int Audio_Static_Sound_Maximum;
-extern const float DAT_007EAAE0;
 
 DynamicVectorClass<VocEntry *> VocArray;
 

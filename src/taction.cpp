@@ -71,13 +71,11 @@ void __fastcall Hold_Scenario(int seconds);
 
 void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
 void __fastcall FUN_00588AC0(MapClass * map);
-extern int DAT_00842AFC[];
+int DAT_00842AFC[SHOWER_COUNT] = {1, 5, 9, 15};
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
 bool __fastcall FUN_00510F60(int index);
 void __fastcall FUN_0053B460(int duration);
 HouseClass * __fastcall FUN_00510ED0(int index);
-void __fastcall FUN_004549B0(BuildingClass * building);
-
 
 DynamicVectorClass<TActionClass *> Actions;
 
@@ -85,7 +83,7 @@ void __fastcall Load_Interface_Art(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall Toggle_Display_Mode(bool enable);
 void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
-void __fastcall FUN_00578100(MapClass * map);
+
 void __fastcall FUN_00750F40(Coord const * coord, int mask);
 void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 
@@ -849,7 +847,7 @@ bool TActionClass::TAction_ALL_CHANGE_HOUSE(HouseClass * house, ObjectClass * , 
 			BuildingClass * building = (BuildingClass *)techno;
 			if (techno != NULL && techno->RTTI == RTTI_BUILDING && building->Class != NULL && (building->Class->IsPowered || building->Class->PoweredSpecial)) {
 				Technos[index2]->Captured(hptr, false);
-				FUN_004549B0(building);
+				building->FUN_004549B0();
 				retval = true;
 			}
 		}
@@ -1208,7 +1206,7 @@ bool TActionClass::TAction_REVEAL_AROUND_WAYPOINT(HouseClass * , ObjectClass * ,
 		Cell waypoint = Scen->Get_Waypoint_Cell(Data.Value);
 		int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
 		Map.Shroud_Gap_Area(Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H), Rule->RevealTriggerRadius);
-		FUN_00578100(&Map);
+		Map.FUN_00578100();
 	}
 	return(true);
 }
@@ -1963,7 +1961,6 @@ bool TActionClass::TAction_LIGHTNING_STORM(HouseClass * house, ObjectClass * , T
 	return(false);
 }
 
-extern int DAT_007ED3D0[];
 namespace Unsorted { extern Cell CellSpreadTable[]; }
 
 // FUNCTION: GAMEMD 0x006E36E0
@@ -1973,7 +1970,7 @@ bool TActionClass::TAction_IRON_CURTAIN(HouseClass *, ObjectClass *, TriggerClas
 	Cell center = Scen->Get_Waypoint_Cell(EffectLocation);
 	Coord coord = Map[center].Center_Coord();
 	new AnimClass(Rule->IronCurtainInvokeAnim, coord + Coord(0, 0, 5));
-	int count = DAT_007ED3D0[1];
+	int count = MapClass::RadiusCount[1];
 	for (int index = 0; index < count; index++) {
 		Cell const & offset = Unsorted::CellSpreadTable[index];
 		cell = TPoint2D<short>(center.X + offset.X, center.Y + offset.Y);
@@ -2220,12 +2217,12 @@ void TActionClass::Compute_CRC(CRCEngine & crc) const
 }
 
 // FUNCTION: GAMEMD 0x006E3EE0
-int __fastcall Action_Flags(int action)
+AttachType Attaches_To(TActionType action)
 {
-	int flags = 0;
+	AttachType flags = ATTACH_NONE;
 	switch (action) {
 		case 14: case 32: case 60: case 61: case 62: case 91: case 111:
-			flags = 2;
+			flags = ATTACH_OBJECT;
 			break;
 		default:
 			break;

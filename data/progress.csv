@@ -1720,7 +1720,7 @@ address,name,result,size,source,symbol
 0x00458810,BuildingClass::Get_Barrel_Matrix,MATCH,432,src/building.cpp,?Get_Barrel_Matrix@BuildingClass@@QBE?AVMatrix3D@@XZ
 0x004589C0,BuildingClass::Storage_Level,MATCH,60,src/building.cpp,?Storage_Level@BuildingClass@@QBEHXZ
 0x00458A00,BuildingClass::FUN_00458A00,MATCH,121,src/building.cpp,?FUN_00458A00@BuildingClass@@QAE_NPBVCellClass@@@Z
-0x00458A80,BuildingClass::FUN_00458A80,MATCH,809,src/building.cpp,?FUN_00458A80@BuildingClass@@QAE_NABVCoord@@W4Dir256@@@Z
+0x00458A80,BuildingClass::ForceCreate,MATCH,809,src/building.cpp,?ForceCreate@BuildingClass@@UAE_NAAVCoord@@I@Z
 0x00458DB0,BuildingClass::Is_Weapon_Equipped,MATCH,28,src/building.cpp,?Is_Weapon_Equipped@BuildingClass@@UBE_NXZ
 0x00458DD0,BuildingClass::CanOccupyFire,MATCH,47,src/building.cpp,?CanOccupyFire@BuildingClass@@UBE_NXZ
 0x00458E00,BuildingClass::GetOccupyRangeBonus,MATCH,74,src/building.cpp,?GetOccupyRangeBonus@BuildingClass@@UBEHXZ
@@ -2550,7 +2550,7 @@ address,name,result,size,source,symbol
 0x00486770,CellClass::Is_Tile_Train_Bridge,MATCH,31,src/cell.cpp,?Is_Tile_Train_Bridge@CellClass@@QBE_NXZ
 0x00486790,CellClass::Is_Tile_Clear_To_Sand_LAT,MATCH,26,src/cell.cpp,?Is_Tile_Clear_To_Sand_LAT@CellClass@@QBE_NXZ
 0x004867B0,CellClass::Is_Tile_Clear_To_Green_LAT,MATCH,36,src/cell.cpp,?Is_Tile_Clear_To_Green_LAT@CellClass@@QBE_NXZ
-0x004867E0,CellClass::Is_Tile_Not_Water,MATCH,26,src/cell.cpp,?Is_Tile_Not_Water@CellClass@@QBE_NXZ
+0x004867E0,CellClass::On_Ground,MATCH,26,src/cell.cpp,?On_Ground@CellClass@@UBE_NXZ
 0x00486800,CellClass::Should_Draw_As_Cloaked,MATCH,63,src/cell.cpp,?Should_Draw_As_Cloaked@CellClass@@QBE_NW4HousesType@@@Z
 0x00486840,CellClass::Center_Coord,MATCH,73,src/cell.cpp,?Center_Coord@CellClass@@UBE?AVCoord@@XZ
 0x00486890,CellClass::As_Coord,MATCH,107,src/cell.cpp,?As_Coord@CellClass@@UBE?AVCoord@@XZ
@@ -4843,7 +4843,7 @@ address,name,result,size,source,symbol
 0x004E4E20,FUN_004E4E20,MATCH,53,src/gdlgsupp.cpp,?FUN_004E4E20@@YIHPAUHWND__@@HH@Z
 0x004E4E60,FUN_004E4E60,MATCH,96,src/gdlgsupp.cpp,?FUN_004E4E60@@YIHH@Z
 0x004E4EC0,FUN_004E4EC0,MATCH,105,src/gdlgsupp.cpp,?FUN_004E4EC0@@YIHH@Z
-0x004E4F30,FUN_004E4F30,MATCH,23,src/gdlgsupp.cpp,?FUN_004E4F30@@YIPBGXZ
+0x004E4F30,FUN_004E4F30,MATCH,23,src/gdlgsupp.cpp,?FUN_004E4F30@@YIPBGH@Z
 0x004E4F50,FUN_004E4F50,MATCH,112,src/gdlgsupp.cpp,?FUN_004E4F50@@YIXXZ
 0x004E4FC0,FUN_004E4FC0,MATCH,55,src/gdlgsupp.cpp,?FUN_004E4FC0@@YIXH@Z
 0x004E5000,FUN_004E5000,MATCH,145,src/gdlgsupp.cpp,?FUN_004E5000@@YIHH@Z
@@ -6525,7 +6525,7 @@ address,name,result,size,source,symbol
 0x0052B970,_$E145,MATCH,18,src/init.cpp,_$E145
 0x0052B990,_$E148,MATCH,26,src/init.cpp,_$E148
 0x0052B9B0,FUN_0052B9B0,MATCH,161,src/init.cpp,?FUN_0052B9B0@@YIXPAUHWND__@@@Z
-0x0052BA60,Init_Game,MATCH,4333,src/init.cpp,?Init_Game@@YIHXZ
+0x0052BA60,Init_Game,MATCH,4333,src/init.cpp,?Init_Game@@YIHHQAPAD@Z
 0x0052CB50,FUN_0052CB50,MATCH,44,src/init.cpp,?FUN_0052CB50@@YI_NXZ
 0x0052CB80,FUN_0052CB80,MATCH,1,src/init.cpp,?FUN_0052CB80@@YIXXZ
 0x0052CB90,Init_Campaigns,MATCH,473,src/init.cpp,?Init_Campaigns@@YIXXZ
@@ -6893,7 +6893,7 @@ address,name,result,size,source,symbol
 0x00538AE0,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z,MATCH,73,src/init.cpp,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z
 0x00538B30,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z,MATCH,74,src/init.cpp,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z
 0x00538B80,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z,MATCH,134,src/init.cpp,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z
-0x00538C10,FUN_00538C10,MATCH,15,src/init.cpp,?FUN_00538C10@@YIXXZ
+0x00538C10,_$E210,MATCH,15,src/init.cpp,_$E210
 0x00538C20,_$E7,MATCH,23,src/interpal.cpp,_$E7
 0x00538C40,Read_Interpolation_Palette,MATCH,120,src/interpal.cpp,?Read_Interpolation_Palette@@YIXPBD@Z
 0x00538CC0,Write_Interpolation_Palette,MATCH,113,src/interpal.cpp,?Write_Interpolation_Palette@@YIXPBD@Z
@@ -6946,9 +6946,9 @@ address,name,result,size,source,symbol
 0x0053A0B0,FUN_0053A0B0,MATCH,38,src/ion.cpp,?FUN_0053A0B0@@YIXXZ
 0x0053A0E0,LightningStorm::HasDeferment,MATCH,27,src/ion.cpp,?HasDeferment@LightningStorm@@SI_NXZ
 0x0053A100,IonStormClass::Is_Ion_Storm_Active,MATCH,6,src/ion.cpp,?Is_Ion_Storm_Active@IonStormClass@@SI_NXZ
-0x0053A110,FUN_0053A110,MATCH,15,src/ion.cpp,?FUN_0053A110@@YI_NXZ
+0x0053A110,NukeFlash::IsFadingIn,MATCH,15,src/ion.cpp,?IsFadingIn@NukeFlash@@SI_NXZ
 0x0053A120,FUN_0053A120,MATCH,15,src/ion.cpp,?FUN_0053A120@@YI_NXZ
-0x0053A130,FUN_0053A130,MATCH,3,src/ion.cpp,?FUN_0053A130@@YI_NXZ
+0x0053A130,HouseClass::IonSensitivesShouldBeOffline,MATCH,3,src/ion.cpp,?IonSensitivesShouldBeOffline@HouseClass@@QBE_NXZ
 0x0053A140,IonStormClass::Lightning_Bolt,MATCH,436,src/ion.cpp,?Lightning_Bolt@IonStormClass@@SIXVCell@@@Z
 0x0053A300,FUN_0053A300,MATCH,947,src/ion.cpp,?FUN_0053A300@@YIXVCoord@@@Z
 0x0053A6C0,IonStormClass::AI,MATCH,1165,src/ion.cpp,?AI@IonStormClass@@SIXXZ
@@ -6957,9 +6957,9 @@ address,name,result,size,source,symbol
 0x0053AC50,FUN_0053AC50,MATCH,48,src/ion.cpp,?FUN_0053AC50@@YIXXZ
 0x0053AC80,UpdateHashPalLighting,MATCH,119,src/ion.cpp,?UpdateHashPalLighting@@YIXHHH_N@Z
 0x0053AD00,FUN_0053AD00,MATCH,246,src/ion.cpp,?FUN_0053AD00@@YIXHHH_N@Z
-0x0053AE00,FUN_0053AE00,MATCH,72,src/ion.cpp,?FUN_0053AE00@@YIXXZ
-0x0053B400,FUN_0053B400,MATCH,11,src/ion.cpp,?FUN_0053B400@@YI_NXZ
-0x0053B410,FUN_0053B410,MATCH,72,src/ion.cpp,?FUN_0053B410@@YIXXZ
+0x0053AE00,LightningStorm::PrintMessage,MATCH,72,src/ion.cpp,?PrintMessage@LightningStorm@@SIXXZ
+0x0053B400,PsyDom::Active,MATCH,11,src/ion.cpp,?Active@PsyDom@@SI_NXZ
+0x0053B410,PsyDom::PrintMessage,MATCH,72,src/ion.cpp,?PrintMessage@PsyDom@@SIXXZ
 0x0053AE50,FUN_0053AE50,MATCH,227,src/ion.cpp,?FUN_0053AE50@@YIXPAVHouseClass@@VCell@@@Z
 0x0053AF40,FUN_0053AF40,MATCH,316,src/ion.cpp,?FUN_0053AF40@@YIXXZ
 0x0053B080,FUN_0053B080,MATCH,877,src/ion.cpp,?FUN_0053B080@@YIXXZ
@@ -6967,7 +6967,7 @@ address,name,result,size,source,symbol
 0x0053B460,FUN_0053B460,MATCH,252,src/ion.cpp,?FUN_0053B460@@YIXH@Z
 0x0053B560,FUN_0053B560,MATCH,544,src/ion.cpp,?FUN_0053B560@@YIXXZ
 0x0053B780,FUN_0053B780,MATCH,838,src/ion.cpp,?FUN_0053B780@@YIXPAVDSurface@@@Z
-0x0053BAD0,FUN_0053BAD0,MATCH,14,src/ion.cpp,?FUN_0053BAD0@@YI_NXZ
+0x0053BAD0,ChronoScreenEffect::Active,MATCH,14,src/ion.cpp,?Active@ChronoScreenEffect@@SI_NXZ
 0x0053BAE0,FUN_0053BAE0,MATCH,14,src/ion.cpp,?FUN_0053BAE0@@YI_NXZ
 0x0053BAF0,FUN_0053BAF0,MATCH,130,src/ion.cpp,?FUN_0053BAF0@@YIXXZ
 0x0053BB80,FUN_0053BB80,MATCH,27,src/ion.cpp,?FUN_0053BB80@@YIXXZ
@@ -10070,7 +10070,7 @@ address,name,result,size,source,symbol
 0x005E9950,Control_Slot,MATCH,105,src/netshare.cpp,?Control_Slot@@YIHH@Z
 0x005E99C0,Entry_Type_Name,MATCH,209,src/netshare.cpp,?Entry_Type_Name@@YIPBGPAUNodeNameType@@@Z
 0x005E9AA0,Select_Combo_By_Data,MATCH,125,src/netshare.cpp,?Select_Combo_By_Data@@YIXPAUHWND__@@HH@Z
-0x005E9B20,FUN_005E9B20,MATCH,62,src/netshare.cpp,?FUN_005E9B20@@YIHPAUHWND__@@HH@Z
+0x005E9B20,FUN_005E9B20,MATCH,62,src/netshare.cpp,?FUN_005E9B20@@YIPAUNodeNameType@@PAUHWND__@@HH@Z
 0x005E9B60,Set_Slot_Country,MATCH,147,src/netshare.cpp,?Set_Slot_Country@@YIXPAUHWND__@@H@Z
 0x005E9C00,FUN_005E9C00,MATCH,212,src/netshare.cpp,?FUN_005E9C00@@YIXPAUHWND__@@H@Z
 0x005E9CE0,Set_Slot_Color,MATCH,199,src/netshare.cpp,?Set_Slot_Color@@YIXPAUHWND__@@H@Z
@@ -10375,7 +10375,7 @@ address,name,result,size,source,symbol
 0x005F7630,ObjectTypeClass::Get_Cameo_Data,MATCH,3,src/objtype.cpp,?Get_Cameo_Data@ObjectTypeClass@@UBEPBXXZ
 0x005F7640,ObjectTypeClass::Occupy_List,MATCH,91,src/objtype.cpp,?Occupy_List@ObjectTypeClass@@UBEPBVCell@@_N@Z
 0x005F76A0,_$E100,MATCH,1,src/objtype.cpp,_$E100
-0x005F76B0,FUN_005F76B0,MATCH,319,src/objtype.cpp,?FUN_005F76B0@@YIXXZ
+0x005F76B0,ObjectTypeClass::One_Time,MATCH,319,src/objtype.cpp,?One_Time@ObjectTypeClass@@SIXXZ
 0x005F77F0,FUN_005F77F0,MATCH,268,src/objtype.cpp,?FUN_005F77F0@@YIXXZ
 0x005F7900,ObjectTypeClass::Who_Can_Build_Me,MATCH,396,src/objtype.cpp,?Who_Can_Build_Me@ObjectTypeClass@@UBEPAVBuildingClass@@_N00PAVHouseClass@@@Z
 0x005F7A90,ObjectTypeClass::Fetch_Charger_Turret,MATCH,797,src/objtype.cpp,?Fetch_Charger_Turret@ObjectTypeClass@@QAE_NPBDH@Z
@@ -14455,7 +14455,7 @@ address,name,result,size,source,symbol
 0x006DCC80,??_G?$DynamicVectorClass@UDirtyAreaStruct@@@@UAEPAXI@Z,MATCH,73,src/tactical.cpp,??_G?$DynamicVectorClass@UDirtyAreaStruct@@@@UAEPAXI@Z
 0x006DCCD0,??_G?$VectorClass@PAVShadowControlClass@@@@UAEPAXI@Z,MATCH,73,src/tactical.cpp,??_G?$VectorClass@PAVShadowControlClass@@@@UAEPAXI@Z
 0x006DCD20,??_G?$DynamicVectorClass@PAVShadowControlClass@@@@UAEPAXI@Z,MATCH,73,src/tactical.cpp,??_G?$DynamicVectorClass@PAVShadowControlClass@@@@UAEPAXI@Z
-0x006DA770,FUN_006DA770,MATCH,87,src/tactical.cpp,?FUN_006DA770@@YI_NXZ
+0x006DA770,FUN_006DA770,MATCH,87,src/tactical.cpp,?FUN_006DA770@@YI_NPAVTactical@@@Z
 0x006D6410,Tactical::Coord_To_Cell,MATCH,379,src/tactical.cpp,?Coord_To_Cell@Tactical@@QAE?AVCell@@ABVCoord@@@Z
 0x006D3040,Tactical::Render_Tile_Shadows,MATCH,588,src/tactical.cpp,?Render_Tile_Shadows@Tactical@@QAEXABV?$TRect@H@@0_N@Z
 0x00413A30,?As_Cell@Coord@@QBE?AVCell@@XZ,MATCH,54,src/taction.cpp,?As_Cell@Coord@@QBE?AVCell@@XZ
@@ -14615,7 +14615,7 @@ address,name,result,size,source,symbol
 0x006E3DB0,TActionClass::Load,MATCH,125,src/taction.cpp,?Load@TActionClass@@UAGJPAUIStream@@@Z
 0x006E3E30,TActionClass::Save,MATCH,29,src/taction.cpp,?Save@TActionClass@@UAGJPAUIStream@@H@Z
 0x006E3E50,TActionClass::Compute_CRC,MATCH,144,src/taction.cpp,?Compute_CRC@TActionClass@@UBEXAAVCRCEngine@@@Z
-0x006E3EE0,Action_Flags,MATCH,138,src/taction.cpp,?Action_Flags@@YIHH@Z
+0x006E3EE0,Attaches_To,MATCH,138,src/taction.cpp,?Attaches_To@@YI?AW4AttachType@@W4TActionType@@@Z
 0x006E3F70,TActionClass::Waypoint_As_Coord,MATCH,58,src/taction.cpp,?Waypoint_As_Coord@TActionClass@@QAE?AVCoord@@XZ
 0x006E3FB0,TActionClass::Set_Text,MATCH,93,src/taction.cpp,?Set_Text@TActionClass@@QAEXPBD@Z
 0x006E4010,TActionClass::Get_Text,MATCH,13,src/taction.cpp,?Get_Text@TActionClass@@QAEPADXZ
@@ -15088,7 +15088,7 @@ address,name,result,size,source,symbol
 0x006FBDC0,TechnoClass::Is_Ready_To_Cloak,MATCH,468,src/techno.cpp,?Is_Ready_To_Cloak@TechnoClass@@UBE_NXZ
 0x006FBFA0,TechnoClass::Select,MATCH,141,src/techno.cpp,?Select@TechnoClass@@UAE_NXZ
 0x006FC030,TechnoClass::CanBeSelectedNow,MATCH,89,src/techno.cpp,?CanBeSelectedNow@TechnoClass@@UBE_NXZ
-0x006FC090,TechnoClass::FUN_006FC090,MATCH,23,src/techno.cpp,?FUN_006FC090@TechnoClass@@QBE?AW4FireErrorType@@PAVAbstractClass@@H@Z
+0x006FC090,TechnoClass::GetFireErrorWithoutRange,MATCH,23,src/techno.cpp,?GetFireErrorWithoutRange@TechnoClass@@UBEHPAVAbstractClass@@H@Z
 0x006FC0B0,TechnoClass::Can_Fire,MATCH,3208,src/techno.cpp,?Can_Fire@TechnoClass@@UBE?AW4FireErrorType@@PAVAbstractClass@@H_N@Z
 0x006FCD40,TechnoClass::Stun,MATCH,109,src/techno.cpp,?Stun@TechnoClass@@UAEXXZ
 0x006FCDB0,TechnoClass::Assign_Target,MATCH,485,src/techno.cpp,?Assign_Target@TechnoClass@@UAEXPAVAbstractClass@@@Z
@@ -15229,7 +15229,7 @@ address,name,result,size,source,symbol
 0x0070D7A0,TechnoClass::Remove_Damage_Particle,MATCH,61,src/techno.cpp,?Remove_Damage_Particle@TechnoClass@@QAEXXZ
 0x0070D7E0,TechnoClass::Enter_Object_Nearby,MATCH,263,src/techno.cpp,?Enter_Object_Nearby@TechnoClass@@QAE_NXZ
 0x0070D8F0,TechnoClass::Move_To_Object_Nearby,MATCH,142,src/techno.cpp,?Move_To_Object_Nearby@TechnoClass@@QAE_NXZ
-0x0070D980,TechnoClass::Scatter_Incoming_Infantry,MATCH,1,src/techno.cpp,?Scatter_Incoming_Infantry@TechnoClass@@QBEXXZ
+0x0070D980,TechnoClass::GotHijacked,MATCH,1,src/techno.cpp,?GotHijacked@TechnoClass@@UAEXXZ
 0x0070D990,TechnoClass::Update_Radar_Position,MATCH,693,src/techno.cpp,?Update_Radar_Position@TechnoClass@@UAEX_N@Z
 0x0070DC50,TechnoClass::FUN_0070DC50,MATCH,15,src/techno.cpp,?FUN_0070DC50@TechnoClass@@QBE_NXZ
 0x0070DC60,TechnoClass::Has_Turret_Weapons,MATCH,15,src/techno.cpp,?Has_Turret_Weapons@TechnoClass@@QBE_NXZ
@@ -15238,10 +15238,10 @@ address,name,result,size,source,symbol
 0x0070DCF0,TechnoClass::FUN_0070DCF0,MATCH,7,src/techno.cpp,?FUN_0070DCF0@TechnoClass@@QBEHXZ
 0x0070DD00,TechnoClass::FUN_0070DD00,MATCH,28,src/techno.cpp,?FUN_0070DD00@TechnoClass@@QAEHXZ
 0x0070DD20,TechnoClass::Get_Current_Weapon_Number,MATCH,34,src/techno.cpp,?Get_Current_Weapon_Number@TechnoClass@@QBEHXZ
-0x0070DD50,TechnoClass::FUN_0070DD50,MATCH,28,src/techno.cpp,?FUN_0070DD50@TechnoClass@@QBE_NXZ
-0x0070DD70,TechnoClass::FUN_0070DD70,MATCH,24,src/techno.cpp,?FUN_0070DD70@TechnoClass@@QBEHXZ
-0x0070DD90,TechnoClass::FUN_0070DD90,MATCH,6,src/techno.cpp,?FUN_0070DD90@TechnoClass@@QBEHXZ
-0x0070DDA0,TechnoClass::FUN_0070DDA0,MATCH,24,src/techno.cpp,?FUN_0070DDA0@TechnoClass@@QBEHXZ
+0x0070DD50,TechnoClass::IsAreaFire,MATCH,28,src/techno.cpp,?IsAreaFire@TechnoClass@@UBE_NXZ
+0x0070DD70,TechnoClass::IsNotSprayAttack,MATCH,24,src/techno.cpp,?IsNotSprayAttack@TechnoClass@@UBEHXZ
+0x0070DD90,TechnoClass::GetSecondaryWeaponIndex,MATCH,6,src/techno.cpp,?GetSecondaryWeaponIndex@TechnoClass@@UBEHXZ
+0x0070DDA0,TechnoClass::IsNotSprayAttack2,MATCH,24,src/techno.cpp,?IsNotSprayAttack2@TechnoClass@@UBEHXZ
 0x0070DDC0,TechnoClass::FUN_0070DDC0,MATCH,7,src/techno.cpp,?FUN_0070DDC0@TechnoClass@@QBEHXZ
 0x0070DDD0,TechnoClass::SetCurrentWeaponStage,MATCH,17,src/techno.cpp,?SetCurrentWeaponStage@TechnoClass@@QAEXH@Z
 0x0070DDF0,TechnoClass::FUN_0070DDF0,MATCH,7,src/techno.cpp,?FUN_0070DDF0@TechnoClass@@QAEHXZ
@@ -15294,9 +15294,9 @@ address,name,result,size,source,symbol
 0x0070F770,TechnoClass::Shorten_Targeting_Timer,MATCH,98,src/techno.cpp,?Shorten_Targeting_Timer@TechnoClass@@QAEXXZ
 0x0070F7E0,TechnoClass::TargetingTimerFinished,MATCH,53,src/techno.cpp,?TargetingTimerFinished@TechnoClass@@QAE_NXZ
 0x0070F820,TechnoClass::GetOriginalOwner,MATCH,47,src/techno.cpp,?GetOriginalOwner@TechnoClass@@QBEPAVHouseClass@@XZ
-0x0070F850,TechnoClass::FUN_0070F850,MATCH,51,src/techno.cpp,?FUN_0070F850@TechnoClass@@QAEXXZ
+0x0070F850,TechnoClass::Guard,MATCH,51,src/techno.cpp,?Guard@TechnoClass@@UAEXXZ
 0x0070F890,TechnoClass::FUN_0070F890,MATCH,90,src/techno.cpp,?FUN_0070F890@TechnoClass@@QAEXH@Z
-0x0070F8F0,TechnoClass::FUN_0070F8F0,MATCH,602,src/techno.cpp,?FUN_0070F8F0@TechnoClass@@QAE?AVCell@@HI@Z
+0x0070F8F0,TechnoClass::ScanForTiberium,MATCH,602,src/techno.cpp,?ScanForTiberium@TechnoClass@@UAE?AVCell@@H_N@Z
 0x0070FB50,TechnoClass::FUN_0070FB50,MATCH,123,src/techno.cpp,?FUN_0070FB50@TechnoClass@@QBE_NXZ
 0x0070FBD0,UnitClass::IsDeactivated,MATCH,7,src/techno.cpp,?IsDeactivated@UnitClass@@QBE_NXZ
 0x0070FBE0,TechnoClass::Reactivate,MATCH,166,src/techno.cpp,?Reactivate@TechnoClass@@QAEXXZ
@@ -15310,7 +15310,7 @@ address,name,result,size,source,symbol
 0x0070FEE0,TechnoClass::ReleaseLocomotor,MATCH,278,src/techno.cpp,?ReleaseLocomotor@TechnoClass@@QAEX_N@Z
 0x00710000,TechnoClass::ImbueLocomotor,MATCH,1039,src/techno.cpp,?ImbueLocomotor@TechnoClass@@QAEXPAVFootClass@@U_GUID@@@Z
 0x00710410,TechnoClass::AnimPointerExpired,MATCH,77,src/techno.cpp,?AnimPointerExpired@TechnoClass@@UAEXPAVAnimClass@@@Z
-0x00710460,TechnoClass::FUN_00710460,MATCH,16,src/techno.cpp,?FUN_00710460@TechnoClass@@QAEXXZ
+0x00710460,TechnoClass::Destroy,MATCH,16,src/techno.cpp,?Destroy@TechnoClass@@UAEXXZ
 0x00710470,TechnoClass::EnteredOpenTopped,MATCH,43,src/techno.cpp,?EnteredOpenTopped@TechnoClass@@QAEXPAV1@@Z
 0x007104A0,TechnoClass::ExitedOpenTopped,MATCH,18,src/techno.cpp,?ExitedOpenTopped@TechnoClass@@QAEXPAV1@@Z
 0x007104C0,TechnoClass::MarkPassengersAsExited,MATCH,42,src/techno.cpp,?MarkPassengersAsExited@TechnoClass@@QAEXXZ
@@ -15364,7 +15364,7 @@ address,name,result,size,source,symbol
 0x00716DC0,TechnoTypeClass::Save,MATCH,729,src/techtype.cpp,?Save@TechnoTypeClass@@UAGJPAUIStream@@H@Z
 0x007170A0,TechnoTypeClass::GetSizeMax,MATCH,255,src/techtype.cpp,?GetSizeMax@TechnoTypeClass@@UAGJPAT_ULARGE_INTEGER@@@Z
 0x007171A0,TechnoTypeClass::Compute_CRC,MATCH,1554,src/techtype.cpp,?Compute_CRC@TechnoTypeClass@@UBEXAAVCRCEngine@@@Z
-0x007177C0,TechnoTypeClass::GetWeapon,MATCH,23,src/techtype.cpp,?GetWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z
+0x007177C0,TechnoTypeClass::GetWeapon,MATCH,23,src/techtype.cpp,?GetWeapon@TechnoTypeClass@@QBEPBUYRWeaponDataStruct@@H@Z
 0x007177E0,TechnoTypeClass::GetEliteWeapon,MATCH,23,src/techtype.cpp,?GetEliteWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z
 0x00717800,TechnoTypeClass::GetFlightLevel,MATCH,23,src/techtype.cpp,?GetFlightLevel@TechnoTypeClass@@UBEHXZ
 0x00717820,TechnoTypeClass::Load_Palette,MATCH,32,src/techtype.cpp,?Load_Palette@TechnoTypeClass@@QAEXXZ
@@ -16722,7 +16722,7 @@ address,name,result,size,source,symbol
 0x0074EA70,VeinholeMonsterClass::Load_All,MATCH,740,src/vein.cpp,?Load_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z
 0x0074ED60,VeinholeMonsterClass::Save_All,MATCH,382,src/vein.cpp,?Save_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z
 0x0074EEE0,VeinholeMonsterClass::Save,MATCH,23,src/vein.cpp,?Save@VeinholeMonsterClass@@UAGJPAUIStream@@H@Z
-0x0074EF00,VeinholeMonsterClass::GetTerrainType,MATCH,12,src/vein.cpp,?GetTerrainType@VeinholeMonsterClass@@SIPBVTerrainTypeClass@@XZ
+0x0074EF00,VeinholeMonsterClass::Class_Of,MATCH,12,src/vein.cpp,?Class_Of@VeinholeMonsterClass@@UBEPBVObjectTypeClass@@XZ
 0x0074EF10,VeinholeMonsterClass::Reduce_Veins_At,MATCH,951,src/vein.cpp,?Reduce_Veins_At@VeinholeMonsterClass@@QAEXPAVCellClass@@@Z
 0x0074F2D0,VeinholeMonsterClass::GetClassID,MATCH,56,src/vein.cpp,?GetClassID@VeinholeMonsterClass@@UAGJPAU_GUID@@@Z
 0x0074F310,VeinholeMonsterClass::Fetch_RTTI,MATCH,6,src/vein.cpp,?Fetch_RTTI@VeinholeMonsterClass@@UBE?AW4RTTIType@@XZ
@@ -18437,7 +18437,7 @@ address,name,result,size,source,symbol
 0x007A2730,Wol_Send_Start_Reminder,MATCH,21,src/wonline.cpp,?Wol_Send_Start_Reminder@@YIXXZ
 0x007A2750,Show_Joiner_Status,MATCH,114,src/wonline.cpp,?Show_Joiner_Status@@YIXXZ
 0x007A27D0,FUN_007A27D0,MATCH,34,src/wonline.cpp,?FUN_007A27D0@@YIXXZ
-0x007A2800,FUN_007A2800,MATCH,36,src/wonline.cpp,?FUN_007A2800@@YIXH_N0@Z
+0x007A2800,FUN_007A2800,MATCH,36,src/wonline.cpp,?FUN_007A2800@@YI_NH_N0@Z
 0x007A2830,WOL_Kick_User,MATCH,127,src/wonline.cpp,?WOL_Kick_User@@YIXPAVWstring@@@Z
 0x007A28B0,Kick_Channel_User_Wide,MATCH,181,src/wonline.cpp,?Kick_Channel_User_Wide@@YIXPBG@Z
 0x007A2970,Open_Buddy_Dialog,MATCH,100,src/wonline.cpp,?Open_Buddy_Dialog@@YIXXZ
@@ -18992,7 +18992,7 @@ address,name,result,size,source,symbol
 0x0040A770,audioQueueIt,MATCH,6,src/wpaudio/drv_dsnd.cpp,?audioQueueIt@@YIHPAUAudioChannel@@@Z
 0x0040A780,audioLock,MATCH,14,src/wpaudio/drv_dsnd.cpp,?audioLock@@YIHPAUAudioChannel@@@Z
 0x0040A790,audioUnlock,MATCH,14,src/wpaudio/drv_dsnd.cpp,?audioUnlock@@YIHPAUAudioChannel@@@Z
-0x0040A7A0,GetDirectSoundObject,MATCH,6,src/wpaudio/drv_dsnd.cpp,?GetDirectSoundObject@@YIPAXXZ
+0x0040A7A0,GetDirectSoundObject,MATCH,6,src/wpaudio/drv_dsnd.cpp,?GetDirectSoundObject@@YIPAUIDirectSound@@XZ
 0x0040A7B0,GetPrimaryBuffer,MATCH,6,src/wpaudio/drv_dsnd.cpp,?GetPrimaryBuffer@@YIPAXXZ
 0x0040A7C0,AudioSetPrimaryFormat,MATCH,133,src/wpaudio/drv_dsnd.cpp,?AudioSetPrimaryFormat@@YIXHHH@Z
 0x0040A850,AudioSetDeviceFormat,MATCH,171,src/wpaudio/drv_dsnd.cpp,?AudioSetDeviceFormat@@YIXXZ
@@ -19054,8 +19054,8 @@ address,name,result,size,source,symbol
 0x007B1CA0,WinsockInterfaceClass::Discard_In_Buffers,MATCH,105,src/wsproto.cpp,?Discard_In_Buffers@WinsockInterfaceClass@@UAEXXZ
 0x007B1D10,WinsockInterfaceClass::Discard_Out_Buffers,MATCH,201,src/wsproto.cpp,?Discard_Out_Buffers@WinsockInterfaceClass@@UAEXXZ
 0x007B1DE0,WinsockInterfaceClass::Init,MATCH,486,src/wsproto.cpp,?Init@WinsockInterfaceClass@@QAE_NXZ
-0x007B1FD0,Build_Packet_CRC,MATCH,113,src/wsproto.cpp,?Build_Packet_CRC@@YGXPAUWinsockBufferType@@@Z
-0x007B2050,Passes_CRC_Check,MATCH,144,src/wsproto.cpp,?Passes_CRC_Check@@YG_NPAUWinsockBufferType@@@Z
+0x007B1FD0,WinsockInterfaceClass::Build_Packet_CRC,MATCH,113,src/wsproto.cpp,?Build_Packet_CRC@WinsockInterfaceClass@@MAEXPAUWinsockBufferType@1@@Z
+0x007B2050,WinsockInterfaceClass::Passes_CRC_Check,MATCH,144,src/wsproto.cpp,?Passes_CRC_Check@WinsockInterfaceClass@@MAE_NPAUWinsockBufferType@1@@Z
 0x007B20E0,WinsockInterfaceClass::Get_New_Out_Buffer,MATCH,338,src/wsproto.cpp,?Get_New_Out_Buffer@WinsockInterfaceClass@@IAEPAX_N@Z
 0x007B2240,WinsockInterfaceClass::Get_New_In_Buffer,MATCH,156,src/wsproto.cpp,?Get_New_In_Buffer@WinsockInterfaceClass@@IAEPAXXZ
 0x007B22E0,WinsockInterfaceClass::Read,MATCH,202,src/wsproto.cpp,?Read@WinsockInterfaceClass@@UAEHPAXAAH01AAG@Z
@@ -19246,7 +19246,7 @@ address,name,result,size,source,symbol
 0x007B84D0,Process_Mouse_Unthreaded,MATCH,25,src/wwmous.cpp,?Process_Mouse_Unthreaded@@YAXXZ
 0x007B84F0,Start_Mouse_Thread,MATCH,278,src/wwmous.cpp,?Start_Mouse_Thread@@YAXXZ
 0x007B8610,Mouse_Thread,MATCH,160,src/wwmous.cpp,?Mouse_Thread@@YGKPAX@Z
-0x007B86B0,FUN_007B86B0,MATCH,116,src/wwmous.cpp,?FUN_007B86B0@@YAXXZ
+0x007B86B0,FUN_007B86B0,MATCH,116,src/wwmous.cpp,?FUN_007B86B0@@YIXXZ
 0x007B8730,WWMouseClass::WWMouseClass,MATCH,408,src/wwmous.cpp,??0WWMouseClass@@QAE@PAVDSurface@@PAUHWND__@@@Z
 0x007B88D0,WWMouseClass::~WWMouseClass,MATCH,144,src/wwmous.cpp,??1WWMouseClass@@UAE@XZ
 0x007B8960,WWMouseClass::Calc_Confining_Rect,MATCH,139,src/wwmous.cpp,?Calc_Confining_Rect@WWMouseClass@@QAEXXZ

@@ -59,7 +59,7 @@ extern PKey FastKey;
 
 void __fastcall FUN_0072B460(void);
 void __fastcall FUN_0072B870(void);
-void __cdecl FUN_004A4AC0(const char * text);
+void __cdecl DebugStringNoPrefix(char const * text, ...);
 Point2D __fastcall FUN_0072A9C0(Rect const * rect);
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
 void __fastcall FUN_0072B3E0(int side);
@@ -174,7 +174,7 @@ int LoadProgressMgr::Get_Row_Width(void)
 void LoadProgressMgr::Load_Mixes(void)
 {
 	if (LoadMDMix == NULL) {
-		FUN_004A4AC0(" loadmd.MIX");
+		DebugStringNoPrefix(" loadmd.MIX");
 		LoadMDMix = new MixFileClass("LOADMD.MIX", &FastKey);
 		if (LoadMDMix == NULL) {
 			return;
@@ -280,7 +280,7 @@ inline void __fastcall FUN_005541C0(wchar_t const * text, Surface * surface, Poi
 }
 
 namespace OwnerDraw {
-void __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int a, int flags, int b, int c, int d);
+int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int a, int flags, int b, int c, int d);
 }
 
 inline RGBClass Int_To_RGB(unsigned short color)

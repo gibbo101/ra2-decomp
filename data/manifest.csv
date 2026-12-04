@@ -350,7 +350,7 @@ address,size,symbol,source,sha256
 0x0040A770,6,?audioQueueIt@@YIHPAUAudioChannel@@@Z,src/wpaudio/drv_dsnd.cpp,b2b7978d5d548f0933fc054ba2e7657de5e245a5b800da344066a18f5387ad08
 0x0040A780,14,?audioLock@@YIHPAUAudioChannel@@@Z,src/wpaudio/drv_dsnd.cpp,133eedf477df6ef6ed59226287dbf2e103444d7d9c7599339b81fc77a6679fef
 0x0040A790,14,?audioUnlock@@YIHPAUAudioChannel@@@Z,src/wpaudio/drv_dsnd.cpp,b2f72ef4cb4d4392ce958c59ff2fbb5c33f07109f89c2627ffa2d8ef7a5fbfd8
-0x0040A7A0,6,?GetDirectSoundObject@@YIPAXXZ,src/wpaudio/drv_dsnd.cpp,5fd66ab17c7a7e9a33ee71b561575503e3f4e6fc42bdd9464ddafa621409af1a
+0x0040A7A0,6,?GetDirectSoundObject@@YIPAUIDirectSound@@XZ,src/wpaudio/drv_dsnd.cpp,5fd66ab17c7a7e9a33ee71b561575503e3f4e6fc42bdd9464ddafa621409af1a
 0x0040A7B0,6,?GetPrimaryBuffer@@YIPAXXZ,src/wpaudio/drv_dsnd.cpp,f87ecd3ac3aa1c52a1c996a72c727712c69ace2bac666b7dd859191c5839fec5
 0x0040A7C0,133,?AudioSetPrimaryFormat@@YIXHHH@Z,src/wpaudio/drv_dsnd.cpp,99117c6bc2bba89f0f659dc43b5af5845fed5cf727aac4146c881eb401136123
 0x0040A850,171,?AudioSetDeviceFormat@@YIXXZ,src/wpaudio/drv_dsnd.cpp,fd286bffc56cde634092708537c33e7703436b1e9b5a12894e2fd96b5e4207fc
@@ -2083,7 +2083,7 @@ address,size,symbol,source,sha256
 0x00458810,432,?Get_Barrel_Matrix@BuildingClass@@QBE?AVMatrix3D@@XZ,src/building.cpp,0b168a8e36d342e6f2d43c3bd629b1834630e08f775215cdc85480274844f83d
 0x004589C0,60,?Storage_Level@BuildingClass@@QBEHXZ,src/building.cpp,861e13fb116ba9f821dd35ac2876d0ddef305e81a4f54a005438237dd2641d3f
 0x00458A00,121,?FUN_00458A00@BuildingClass@@QAE_NPBVCellClass@@@Z,src/building.cpp,78001d9f47503f632815539ce7a6fba642d0bd0cde358e676cede90278301ef8
-0x00458A80,809,?FUN_00458A80@BuildingClass@@QAE_NABVCoord@@W4Dir256@@@Z,src/building.cpp,99633b29ba89b749d8318b8642647478a1b1017a103949a0b2fd14ad6244462d
+0x00458A80,809,?ForceCreate@BuildingClass@@UAE_NAAVCoord@@I@Z,src/building.cpp,99633b29ba89b749d8318b8642647478a1b1017a103949a0b2fd14ad6244462d
 0x00458DB0,28,?Is_Weapon_Equipped@BuildingClass@@UBE_NXZ,src/building.cpp,3ab488912387ea85e69597e3a5519229396a0ab1f97e88576b9becb7b52820fc
 0x00458DD0,47,?CanOccupyFire@BuildingClass@@UBE_NXZ,src/building.cpp,7f229bb815b1e6299e1d52af053cd4baf4c467bd2105add38db612233e4b8461
 0x00458E00,74,?GetOccupyRangeBonus@BuildingClass@@UBEHXZ,src/building.cpp,d6f6a4a66f85bb732411d016912d25159583d76b7cd843f6eaaaad63bb1b63b9
@@ -2913,7 +2913,7 @@ address,size,symbol,source,sha256
 0x00486770,31,?Is_Tile_Train_Bridge@CellClass@@QBE_NXZ,src/cell.cpp,1c866bb549f630f9fcddd75d96a319a76f839359e2b53cd5c83f2e527b9e415f
 0x00486790,26,?Is_Tile_Clear_To_Sand_LAT@CellClass@@QBE_NXZ,src/cell.cpp,f2acc8a47322243024f3ff1cecd4c7a457d6d83427814b651d04531324453f9d
 0x004867B0,36,?Is_Tile_Clear_To_Green_LAT@CellClass@@QBE_NXZ,src/cell.cpp,dbcd5faf99d57b7c08c2f7e200931f8ee34530f3e25d644554af5d914e1a24e4
-0x004867E0,26,?Is_Tile_Not_Water@CellClass@@QBE_NXZ,src/cell.cpp,d0b5225fb39a04f8aa9d935583f6247d2f2dca7668f15f55950f2270e3dace12
+0x004867E0,26,?On_Ground@CellClass@@UBE_NXZ,src/cell.cpp,d0b5225fb39a04f8aa9d935583f6247d2f2dca7668f15f55950f2270e3dace12
 0x00486800,63,?Should_Draw_As_Cloaked@CellClass@@QBE_NW4HousesType@@@Z,src/cell.cpp,240ffef0316a62bf754728fa67825dff11ca191dc30544f3b202e76d94806279
 0x00486840,73,?Center_Coord@CellClass@@UBE?AVCoord@@XZ,src/cell.cpp,1b9dae078ab899b13386c302eae3128592bee4260868e68a6dc82e1ae5e3c03b
 0x00486890,107,?As_Coord@CellClass@@UBE?AVCoord@@XZ,src/cell.cpp,d1db794044931824325691920a2b6e9f1e9249bf8108e8cf01939ca5ae5fbe47
@@ -5198,7 +5198,7 @@ address,size,symbol,source,sha256
 0x004E4E20,53,?FUN_004E4E20@@YIHPAUHWND__@@HH@Z,src/gdlgsupp.cpp,17cf0e4363bee8beef0de8102032d6db4f517ce9408585c7c701d7ff77ea6e7a
 0x004E4E60,96,?FUN_004E4E60@@YIHH@Z,src/gdlgsupp.cpp,5382b7a9e85bd626483cc8c8a33f477eff562456947579b44e048afbd3526200
 0x004E4EC0,105,?FUN_004E4EC0@@YIHH@Z,src/gdlgsupp.cpp,947827f153b15fdf7b052c83b7e89ad13efc1a29931e858557fa2db56be90591
-0x004E4F30,23,?FUN_004E4F30@@YIPBGXZ,src/gdlgsupp.cpp,7fe7d8d7efb9dd2ea760a9a95f3ffd6057de1b376e8a0cf785ed669bd20c5c10
+0x004E4F30,23,?FUN_004E4F30@@YIPBGH@Z,src/gdlgsupp.cpp,7fe7d8d7efb9dd2ea760a9a95f3ffd6057de1b376e8a0cf785ed669bd20c5c10
 0x004E4F50,112,?FUN_004E4F50@@YIXXZ,src/gdlgsupp.cpp,26007ab0b9ae03d1f2629a0baf88ff01c944274a5d8eaf12cdb15273db7946d0
 0x004E4FC0,55,?FUN_004E4FC0@@YIXH@Z,src/gdlgsupp.cpp,84134f7ed08f5b8878a689b39fe970bb200c3d8d8ac635d3f598501e34a53294
 0x004E5000,145,?FUN_004E5000@@YIHH@Z,src/gdlgsupp.cpp,c99416c79c40353d3146227b4da5a97a7ea11b09409ef73ee3d69e31d0fc0718
@@ -6880,7 +6880,7 @@ address,size,symbol,source,sha256
 0x0052B970,18,_$E145,src/init.cpp,3582d267b35e6fa0111a65d9914025901ac9c3c6c643ebc5e72033dc44054446
 0x0052B990,26,_$E148,src/init.cpp,38e7a0d40bbb6446178042354dcbbd43abb334ca2ac680e8aaa26a36d3395334
 0x0052B9B0,161,?FUN_0052B9B0@@YIXPAUHWND__@@@Z,src/init.cpp,bc741329aaacbe91449a4dc3de9e7fee00aa000b958885bca773bec458280278
-0x0052BA60,4333,?Init_Game@@YIHXZ,src/init.cpp,aa68632e9aeaf6329ce8792100983868349a25ec89464e61c3e20fbc7e81ca9f
+0x0052BA60,4333,?Init_Game@@YIHHQAPAD@Z,src/init.cpp,aa68632e9aeaf6329ce8792100983868349a25ec89464e61c3e20fbc7e81ca9f
 0x0052CB50,44,?FUN_0052CB50@@YI_NXZ,src/init.cpp,2cbe3217c39b74e5d4c4aadf751039ab6badea6ee5d0b03cb50518f71503e697
 0x0052CB80,1,?FUN_0052CB80@@YIXXZ,src/init.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x0052CB90,473,?Init_Campaigns@@YIXXZ,src/init.cpp,455a811fd2da72eaf555eb9fc1b2b58ea81c74fe281405870743964ac4de73b1
@@ -7250,7 +7250,7 @@ address,size,symbol,source,sha256
 0x00538AE0,73,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z,src/init.cpp,736a6ce90ef8daa149424e07bb406a29a12510606c37a07c13f6ea09d7b47bce
 0x00538B30,74,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z,src/init.cpp,c54eee238a43617edf92ffd901a23e7f46f3594c0ae564f9098b063f3f442c6a
 0x00538B80,134,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z,src/init.cpp,ce2af9db67fbc55b01c1f07c55811deb31aafcba63d6b30cda7a9c34fa40c5ae
-0x00538C10,15,?FUN_00538C10@@YIXXZ,src/init.cpp,d396f3b13ff31486d3851e93ccf312817e9c805e619e9b9e3843651e333638e7
+0x00538C10,15,_$E210,src/init.cpp,d396f3b13ff31486d3851e93ccf312817e9c805e619e9b9e3843651e333638e7
 0x00538C20,23,_$E7,src/interpal.cpp,f45a41fac54ae986d09d85618f6ac6d3df6dc51647c59b9b5150eebc0da254ea
 0x00538C40,120,?Read_Interpolation_Palette@@YIXPBD@Z,src/interpal.cpp,cdcd59d0ad2946bf94e0bdd6d265f79c8d1f928b8d8d484b35865ab0f091fb94
 0x00538CC0,113,?Write_Interpolation_Palette@@YIXPBD@Z,src/interpal.cpp,a6bd02247cf15fec692b900ecadb975ae61b10d36a481063d53c5db72e622235
@@ -7303,9 +7303,9 @@ address,size,symbol,source,sha256
 0x0053A0B0,38,?FUN_0053A0B0@@YIXXZ,src/ion.cpp,92184c13554c891ccdf015be8ab91f8fb64fa4c735310a84e5515bfd45d31006
 0x0053A0E0,27,?HasDeferment@LightningStorm@@SI_NXZ,src/ion.cpp,a1c573662633b27cb418c4697b567dfac54e4f0f395e71829bedae322299c45b
 0x0053A100,6,?Is_Ion_Storm_Active@IonStormClass@@SI_NXZ,src/ion.cpp,0df1bda41367c95520601de539061753e7e14c44b23968196cfe32bdfd370941
-0x0053A110,15,?FUN_0053A110@@YI_NXZ,src/ion.cpp,72243a7a806855d73e41c662229fd93036bef1086da194736e7df04ce93854fc
+0x0053A110,15,?IsFadingIn@NukeFlash@@SI_NXZ,src/ion.cpp,72243a7a806855d73e41c662229fd93036bef1086da194736e7df04ce93854fc
 0x0053A120,15,?FUN_0053A120@@YI_NXZ,src/ion.cpp,c70723ef44cff92188862c2e42b2e106628a90f46e846926277802dc411a0b1b
-0x0053A130,3,?FUN_0053A130@@YI_NXZ,src/ion.cpp,01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0
+0x0053A130,3,?IonSensitivesShouldBeOffline@HouseClass@@QBE_NXZ,src/ion.cpp,01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0
 0x0053A140,436,?Lightning_Bolt@IonStormClass@@SIXVCell@@@Z,src/ion.cpp,ec88c0f2dc41793bd15b6ec82f3e84a70174741a4633e913ac64e96aecd3a066
 0x0053A300,947,?FUN_0053A300@@YIXVCoord@@@Z,src/ion.cpp,fae505040118b286124dd1006b442f5a202d66ca30e645ef466441b4492465bc
 0x0053A6C0,1165,?AI@IonStormClass@@SIXXZ,src/ion.cpp,5e5628f6dd582c25c4b0278f92d5abde2d34fc2ea5f5cf4e23a9b684686c6284
@@ -7314,17 +7314,17 @@ address,size,symbol,source,sha256
 0x0053AC50,48,?FUN_0053AC50@@YIXXZ,src/ion.cpp,0d090cf9f1caf8dafe4af220fd7df507f713679a5da0fb3fca1d19c34bf429f3
 0x0053AC80,119,?UpdateHashPalLighting@@YIXHHH_N@Z,src/ion.cpp,d1b3bb5acbc8d8d4670a87d0871a76ce0da64e3fe76776475d5dea6985d9017c
 0x0053AD00,246,?FUN_0053AD00@@YIXHHH_N@Z,src/ion.cpp,fb17dfa54bfbbfa2ab7d9e22654b68e7ba5847a20253f080be802c32f6b886af
-0x0053AE00,72,?FUN_0053AE00@@YIXXZ,src/ion.cpp,cadaf86d149dae206b467759f4e464140c37239970abec6c44f6cae7ce145a91
+0x0053AE00,72,?PrintMessage@LightningStorm@@SIXXZ,src/ion.cpp,cadaf86d149dae206b467759f4e464140c37239970abec6c44f6cae7ce145a91
 0x0053AE50,227,?FUN_0053AE50@@YIXPAVHouseClass@@VCell@@@Z,src/ion.cpp,b3601cd6bbfd8bbafc7dc544cdfc28ed110acd1f7814779f0bbaa997dabc2f1b
 0x0053AF40,316,?FUN_0053AF40@@YIXXZ,src/ion.cpp,a874d1e9d430acd529f07c630ce4fb91f7bf9e44f367141a9fd1b4a2f6532a7f
 0x0053B080,877,?FUN_0053B080@@YIXXZ,src/ion.cpp,c2dbc08b631823650765ceb53685c337eea86af2058aea59027ff862981bbeba
 0x0053B3F0,1,?FUN_0053B3F0@@YIXXZ,src/ion.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
-0x0053B400,11,?FUN_0053B400@@YI_NXZ,src/ion.cpp,d55b1dcc81533efa41fe4ed8998fe4ca654655df91119a0e944f639a119c58cb
-0x0053B410,72,?FUN_0053B410@@YIXXZ,src/ion.cpp,2390241f1cb661d6ccfe39cae257c68413f62d75cd5a776d2259ccfeacad8774
+0x0053B400,11,?Active@PsyDom@@SI_NXZ,src/ion.cpp,d55b1dcc81533efa41fe4ed8998fe4ca654655df91119a0e944f639a119c58cb
+0x0053B410,72,?PrintMessage@PsyDom@@SIXXZ,src/ion.cpp,2390241f1cb661d6ccfe39cae257c68413f62d75cd5a776d2259ccfeacad8774
 0x0053B460,252,?FUN_0053B460@@YIXH@Z,src/ion.cpp,a34d7b4228df1b98ba300ea4725373aa9ede3840a85bf5f6b2f8832ae4306ffc
 0x0053B560,544,?FUN_0053B560@@YIXXZ,src/ion.cpp,48cc11e94adbf49c1bee9ad5fd9c9bf4e225c5a44fb6d0c474ed256385585d65
 0x0053B780,838,?FUN_0053B780@@YIXPAVDSurface@@@Z,src/ion.cpp,1492b840f198e1cda0616a171420e3c38316c39288c7afbc2a65cd25abfa7b59
-0x0053BAD0,14,?FUN_0053BAD0@@YI_NXZ,src/ion.cpp,02dcff77d81ca828dc0ddd138f602079ff2a00a479aa6d174b593e5ea938187d
+0x0053BAD0,14,?Active@ChronoScreenEffect@@SI_NXZ,src/ion.cpp,02dcff77d81ca828dc0ddd138f602079ff2a00a479aa6d174b593e5ea938187d
 0x0053BAE0,14,?FUN_0053BAE0@@YI_NXZ,src/ion.cpp,02dcff77d81ca828dc0ddd138f602079ff2a00a479aa6d174b593e5ea938187d
 0x0053BAF0,130,?FUN_0053BAF0@@YIXXZ,src/ion.cpp,419a1c05b073cbb919e8b38178182d4786154f1f51c31a86966dac7244dc17cf
 0x0053BB80,27,?FUN_0053BB80@@YIXXZ,src/ion.cpp,38c6d0db142654d3a4c67778ca8bd2caf94e8ec541a0094e94097ebcb0ca7f1e
@@ -10427,7 +10427,7 @@ address,size,symbol,source,sha256
 0x005E9950,105,?Control_Slot@@YIHH@Z,src/netshare.cpp,f8fa247fc8c31a2c646a03cc688990a6465b04f61aa3769b5bd4c6341fd0fc40
 0x005E99C0,209,?Entry_Type_Name@@YIPBGPAUNodeNameType@@@Z,src/netshare.cpp,0540861254909398f58fa4685a635d328ba9fd1a91d9ea32c9abde35ad1b2358
 0x005E9AA0,125,?Select_Combo_By_Data@@YIXPAUHWND__@@HH@Z,src/netshare.cpp,6fa2e4dc1fd6f0de970aa1285ebb826bd2b1e985c3aacaa65bf6efeed58789b3
-0x005E9B20,62,?FUN_005E9B20@@YIHPAUHWND__@@HH@Z,src/netshare.cpp,3034edb4c3acd2b0cc7d4c9c529271650e0389696701ca1948a053cf44861782
+0x005E9B20,62,?FUN_005E9B20@@YIPAUNodeNameType@@PAUHWND__@@HH@Z,src/netshare.cpp,3034edb4c3acd2b0cc7d4c9c529271650e0389696701ca1948a053cf44861782
 0x005E9B60,147,?Set_Slot_Country@@YIXPAUHWND__@@H@Z,src/netshare.cpp,04779353c8fb5efe518f21c5431d643b8f6f926196b43064ac1de432c82dd1d8
 0x005E9C00,212,?FUN_005E9C00@@YIXPAUHWND__@@H@Z,src/netshare.cpp,67e06f068a5a8e676570865b732062a95f4b09dbb2ec7855b5a82baf0f24bcb1
 0x005E9CE0,199,?Set_Slot_Color@@YIXPAUHWND__@@H@Z,src/netshare.cpp,edc6ba37374719ae98c7a3d6fcf0cdb926156831f430bcdc5a123bfb0485d4e0
@@ -10731,7 +10731,7 @@ address,size,symbol,source,sha256
 0x005F7630,3,?Get_Cameo_Data@ObjectTypeClass@@UBEPBXXZ,src/objtype.cpp,4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e
 0x005F7640,91,?Occupy_List@ObjectTypeClass@@UBEPBVCell@@_N@Z,src/objtype.cpp,8338a1101c104400d796b242d444fa475424210b7d9ce663c4d6c74d1b20162d
 0x005F76A0,1,_$E100,src/objtype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
-0x005F76B0,319,?FUN_005F76B0@@YIXXZ,src/objtype.cpp,812ee43c722520a444b5b023a83c335f684c4eee232a1a70f2c76606554eac94
+0x005F76B0,319,?One_Time@ObjectTypeClass@@SIXXZ,src/objtype.cpp,812ee43c722520a444b5b023a83c335f684c4eee232a1a70f2c76606554eac94
 0x005F77F0,268,?FUN_005F77F0@@YIXXZ,src/objtype.cpp,46b92f20977921985ada0b8a807cef177bd6f5252e6833f5b08bcc79d62816fa
 0x005F7900,396,?Who_Can_Build_Me@ObjectTypeClass@@UBEPAVBuildingClass@@_N00PAVHouseClass@@@Z,src/objtype.cpp,4b4e61acb95dcb915c3db846ab9ff15363968133ec312c6b94a874b05a7a98db
 0x005F7A90,797,?Fetch_Charger_Turret@ObjectTypeClass@@QAE_NPBDH@Z,src/objtype.cpp,c3446fec730d6f2c7ed7916ed6b63ac3332838b437a197b90c536f76e9cbf055
@@ -14759,7 +14759,7 @@ address,size,symbol,source,sha256
 0x006DA560,82,?Detach@Tactical@@UAEXPBVAbstractClass@@_N@Z,src/tactical.cpp,e59c191a08b5d6e54025748e23d88d287f7aa9c281c1e27ddb5e16992612f002
 0x006DA5C0,380,?Select_These@Tactical@@QAEXABV?$TRect@H@@P6IXPAVObjectClass@@@Z@Z,src/tactical.cpp,1a3b0cdea71bdeb74d25b668725928b7eab2dcc1960153b008883ee67cf8e82c
 0x006DA740,40,?FUN_006DA740@@YIXPAVTactical@@@Z,src/tactical.cpp,9c1afde5559be228677627562e29e3a0efa8590e83bd83a5fa2103d51a7880d2
-0x006DA770,87,?FUN_006DA770@@YI_NXZ,src/tactical.cpp,298c0b80990431e0d91f3b4b2b56eb6f6448f20e53f30934a9f6fd67cd50a0e9
+0x006DA770,87,?FUN_006DA770@@YI_NPAVTactical@@@Z,src/tactical.cpp,298c0b80990431e0d91f3b4b2b56eb6f6448f20e53f30934a9f6fd67cd50a0e9
 0x006DA7D0,424,?Flag_Cell@Tactical@@QAEXAAVCellClass@@@Z,src/tactical.cpp,0cb812288a55885da824ad51b172f468ff042d0e2fea5d10ba2cbdd2fc5de2d3
 0x006DA980,70,?Reset_Dirty_Rectangles@Tactical@@QAEXXZ,src/tactical.cpp,a207b8d9580632ecaab778a880385ce7c1de7ea6cf201e4ab6255442b4e13040
 0x006DA9D0,910,?Draw_Rally_Points@Tactical@@QAEX_N@Z,src/tactical.cpp,a49ab66c2bcbfe3123f62bed13d23d7916f586a6f72f025655e1da8bebd51055
@@ -14958,7 +14958,7 @@ address,size,symbol,source,sha256
 0x006E3DB0,125,?Load@TActionClass@@UAGJPAUIStream@@@Z,src/taction.cpp,db0557981ce282c3697b25dd28ec7827efba576c65633a57502f09d3858a8408
 0x006E3E30,29,?Save@TActionClass@@UAGJPAUIStream@@H@Z,src/taction.cpp,22b79df72038c550653e42cb6cf12207c2fc19ed0b16ebffcbaae619ce3e6465
 0x006E3E50,144,?Compute_CRC@TActionClass@@UBEXAAVCRCEngine@@@Z,src/taction.cpp,465802fef52754c96c44a56f08c15b92eebd22d04184ae7976fa878407ffc55c
-0x006E3EE0,138,?Action_Flags@@YIHH@Z,src/taction.cpp,0f3243c2813bffbfa2f1127c362894c531f7cbb094c7837c8046d7ba7440a22e
+0x006E3EE0,138,?Attaches_To@@YI?AW4AttachType@@W4TActionType@@@Z,src/taction.cpp,0f3243c2813bffbfa2f1127c362894c531f7cbb094c7837c8046d7ba7440a22e
 0x006E3F70,58,?Waypoint_As_Coord@TActionClass@@QAE?AVCoord@@XZ,src/taction.cpp,9c89738a054f8e3712e17ea60940f29b861377e6199c617331277f5915496220
 0x006E3FB0,93,?Set_Text@TActionClass@@QAEXPBD@Z,src/taction.cpp,bea855052fbee84ea6f2b3570bf8cce1519338cb50c5f34e381a850c3052b8d2
 0x006E4010,13,?Get_Text@TActionClass@@QAEPADXZ,src/taction.cpp,1d01cd174350848eafd97f5d1c825830e1e164efce20d3897f49979d902c68f5
@@ -15431,7 +15431,7 @@ address,size,symbol,source,sha256
 0x006FBDC0,468,?Is_Ready_To_Cloak@TechnoClass@@UBE_NXZ,src/techno.cpp,2ca56ef3902b4cfefc7e04bdb71dd25a239e989cec473fc0d89cf126397bcbde
 0x006FBFA0,141,?Select@TechnoClass@@UAE_NXZ,src/techno.cpp,5ce3135bf22240f9d4314d263efd4b6837932ec59d67c3dc84bf4283d82c8d16
 0x006FC030,89,?CanBeSelectedNow@TechnoClass@@UBE_NXZ,src/techno.cpp,acd055d6ccc3f6bb25132554df022600f6f18f47347bd33a3850fa74e7883a9f
-0x006FC090,23,?FUN_006FC090@TechnoClass@@QBE?AW4FireErrorType@@PAVAbstractClass@@H@Z,src/techno.cpp,6ea2f1a50e2ec31698d26b0fd73c2da7926f750ffdf14eeb828b61f12567f02b
+0x006FC090,23,?GetFireErrorWithoutRange@TechnoClass@@UBEHPAVAbstractClass@@H@Z,src/techno.cpp,6ea2f1a50e2ec31698d26b0fd73c2da7926f750ffdf14eeb828b61f12567f02b
 0x006FC0B0,3208,?Can_Fire@TechnoClass@@UBE?AW4FireErrorType@@PAVAbstractClass@@H_N@Z,src/techno.cpp,e3c6f87a985e04a706c0889706268a1c3dc7270f7069c06b6116d11203cf19b1
 0x006FCD40,109,?Stun@TechnoClass@@UAEXXZ,src/techno.cpp,59fc3c02d8d73acccace170099f3e49355aa2a233e429d994aedbc43bb3d0615
 0x006FCDB0,485,?Assign_Target@TechnoClass@@UAEXPAVAbstractClass@@@Z,src/techno.cpp,fe3e3887eb28e550bbc2e20eb325bce77c27a466c6e3e333f88b8ebbcecf62e1
@@ -15574,7 +15574,7 @@ address,size,symbol,source,sha256
 0x0070D7A0,61,?Remove_Damage_Particle@TechnoClass@@QAEXXZ,src/techno.cpp,b4a1cec26af4ba5b15bd3b70f3cff1c7c04d643002cd1441280d62ae44c93aeb
 0x0070D7E0,263,?Enter_Object_Nearby@TechnoClass@@QAE_NXZ,src/techno.cpp,c748c11798e365ecd4b71b9ad68afcb56dc781eca8fae316085f728f1f1e50fd
 0x0070D8F0,142,?Move_To_Object_Nearby@TechnoClass@@QAE_NXZ,src/techno.cpp,9ef42f8fc7f41c95d25935b4464f628c2ed82880b1b2227e7b2315b2be9f5d88
-0x0070D980,1,?Scatter_Incoming_Infantry@TechnoClass@@QBEXXZ,src/techno.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x0070D980,1,?GotHijacked@TechnoClass@@UAEXXZ,src/techno.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x0070D990,693,?Update_Radar_Position@TechnoClass@@UAEX_N@Z,src/techno.cpp,466828c096c7a1057361256dd5a2b57ae7c5ddade4293c62fcff56dbf24a348d
 0x0070DC50,15,?FUN_0070DC50@TechnoClass@@QBE_NXZ,src/techno.cpp,5f413f7cba462aa951472c6edec74a56dfa0a97da10191367ca3b9767b3e1458
 0x0070DC60,15,?Has_Turret_Weapons@TechnoClass@@QBE_NXZ,src/techno.cpp,be8ff1c143ce49c007526c7d09e647e20acfbc96336f812bae4279e557e7be1c
@@ -15583,10 +15583,10 @@ address,size,symbol,source,sha256
 0x0070DCF0,7,?FUN_0070DCF0@TechnoClass@@QBEHXZ,src/techno.cpp,9986d2daf0407fe67c3ca553bddfff626cd4ee4504e72e4fae1c79e77be5aacd
 0x0070DD00,28,?FUN_0070DD00@TechnoClass@@QAEHXZ,src/techno.cpp,b918bece517bc81f13674e8ed70abb99b769c6fdb45479ca01563e7ee051fe1e
 0x0070DD20,34,?Get_Current_Weapon_Number@TechnoClass@@QBEHXZ,src/techno.cpp,65d65ea31b4d4ce45ba3baa4376e09f3b0dc62c9a394c051be6dfc50f70f7d79
-0x0070DD50,28,?FUN_0070DD50@TechnoClass@@QBE_NXZ,src/techno.cpp,85058cc90d3a74372c290bd29730ef8ff4c8cc1a7b833f67d249db67308e99f5
-0x0070DD70,24,?FUN_0070DD70@TechnoClass@@QBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
-0x0070DD90,6,?FUN_0070DD90@TechnoClass@@QBEHXZ,src/techno.cpp,2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67
-0x0070DDA0,24,?FUN_0070DDA0@TechnoClass@@QBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
+0x0070DD50,28,?IsAreaFire@TechnoClass@@UBE_NXZ,src/techno.cpp,85058cc90d3a74372c290bd29730ef8ff4c8cc1a7b833f67d249db67308e99f5
+0x0070DD70,24,?IsNotSprayAttack@TechnoClass@@UBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
+0x0070DD90,6,?GetSecondaryWeaponIndex@TechnoClass@@UBEHXZ,src/techno.cpp,2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67
+0x0070DDA0,24,?IsNotSprayAttack2@TechnoClass@@UBEHXZ,src/techno.cpp,bef4fdd4ce022a95d120b7f9fdfab4e4a6f284e8b5c3973c62e5052421d40e02
 0x0070DDC0,7,?FUN_0070DDC0@TechnoClass@@QBEHXZ,src/techno.cpp,0c6d59074d2cea9c25b72d56d2c7ce892d91bc0949cbe31005f9f8d3527b1626
 0x0070DDD0,17,?SetCurrentWeaponStage@TechnoClass@@QAEXH@Z,src/techno.cpp,458ce02d030b808a59e41aca20581edd4f2e006ecc0e873a014a61acdf9a5787
 0x0070DDF0,7,?FUN_0070DDF0@TechnoClass@@QAEHXZ,src/techno.cpp,06dd9cfbd45b5dc003339a6599c6922a33f6539f325c896462e09494935213f6
@@ -15639,9 +15639,9 @@ address,size,symbol,source,sha256
 0x0070F770,98,?Shorten_Targeting_Timer@TechnoClass@@QAEXXZ,src/techno.cpp,9597823144c70bb52f04d91eee501fd8ce3632fb4ec6ff7ff0818c3de2c01f30
 0x0070F7E0,53,?TargetingTimerFinished@TechnoClass@@QAE_NXZ,src/techno.cpp,abf2eeef2eed2b01172737eb652b39ce94e03e72167c451541bca30fa0c8616d
 0x0070F820,47,?GetOriginalOwner@TechnoClass@@QBEPAVHouseClass@@XZ,src/techno.cpp,8332d5809a4e2039829ab99278975d93d0e05cc0a658f8dcd608782783514b26
-0x0070F850,51,?FUN_0070F850@TechnoClass@@QAEXXZ,src/techno.cpp,00fdaca598e97832d3442a0fc1c320a09085a038a4b3394cad250af0c110cd7b
+0x0070F850,51,?Guard@TechnoClass@@UAEXXZ,src/techno.cpp,00fdaca598e97832d3442a0fc1c320a09085a038a4b3394cad250af0c110cd7b
 0x0070F890,90,?FUN_0070F890@TechnoClass@@QAEXH@Z,src/techno.cpp,e694bf71edad69c05cbaed4cc059a3aa9f0cc29f356e6089de4d1d4a184a7df9
-0x0070F8F0,602,?FUN_0070F8F0@TechnoClass@@QAE?AVCell@@HI@Z,src/techno.cpp,96c86d8c404a9d4b23e40f980e51133c96f9c631ef5c384b72bf8fa46b073c01
+0x0070F8F0,602,?ScanForTiberium@TechnoClass@@UAE?AVCell@@H_N@Z,src/techno.cpp,96c86d8c404a9d4b23e40f980e51133c96f9c631ef5c384b72bf8fa46b073c01
 0x0070FB50,123,?FUN_0070FB50@TechnoClass@@QBE_NXZ,src/techno.cpp,632a372068a98c2c27011bf8d5c7628455ddb4014fd9a6cea17ada0f411588a9
 0x0070FBD0,7,?IsDeactivated@UnitClass@@QBE_NXZ,src/techno.cpp,6b6fc71d6eceabc3724ce85d4d99066dd8d0dec5a6bc744c7218c95ab71feca4
 0x0070FBE0,166,?Reactivate@TechnoClass@@QAEXXZ,src/techno.cpp,b5fcb1bcd4b80570a33520cbaae12a183842ac8397e648e65ed64e101ec50e01
@@ -15655,7 +15655,7 @@ address,size,symbol,source,sha256
 0x0070FEE0,278,?ReleaseLocomotor@TechnoClass@@QAEX_N@Z,src/techno.cpp,5c318a3951d87d7c43954366633a397ce2f10da6548489b5cae39fc5e50f8d77
 0x00710000,1039,?ImbueLocomotor@TechnoClass@@QAEXPAVFootClass@@U_GUID@@@Z,src/techno.cpp,ddbea0d057ed27ae2fa5cbd4936336a55b9c4dc2a0d74e057a4bfa8c5463a002
 0x00710410,77,?AnimPointerExpired@TechnoClass@@UAEXPAVAnimClass@@@Z,src/techno.cpp,75a3f412f6aabd5147c95a96479a94f020cd2fbe5382248c619d46b903c6e532
-0x00710460,16,?FUN_00710460@TechnoClass@@QAEXXZ,src/techno.cpp,82bbf9cebf10c0289bea8b47142dffdd8ade06b3dd66481267c29e884c3798ce
+0x00710460,16,?Destroy@TechnoClass@@UAEXXZ,src/techno.cpp,82bbf9cebf10c0289bea8b47142dffdd8ade06b3dd66481267c29e884c3798ce
 0x00710470,43,?EnteredOpenTopped@TechnoClass@@QAEXPAV1@@Z,src/techno.cpp,0ea5351d78e4e1801f9040312c27da69a5d3472e187c254de4604779b3134201
 0x007104A0,18,?ExitedOpenTopped@TechnoClass@@QAEXPAV1@@Z,src/techno.cpp,f3102baccf8ba36f69f4b08f6f0ff11586b480860ffdb2bc0b65d9fb7d411575
 0x007104C0,42,?MarkPassengersAsExited@TechnoClass@@QAEXXZ,src/techno.cpp,eaa23f69b6178bfef356a0abe5460d639b9424589c265a18814ff745c0e99b6d
@@ -15707,7 +15707,7 @@ address,size,symbol,source,sha256
 0x00716DC0,729,?Save@TechnoTypeClass@@UAGJPAUIStream@@H@Z,src/techtype.cpp,7e1d2280a2540f43d08d8279f383649edccb4995e07b85f1bdbf200c6fcc4581
 0x007170A0,255,?GetSizeMax@TechnoTypeClass@@UAGJPAT_ULARGE_INTEGER@@@Z,src/techtype.cpp,722373c5055c3be137043164b211382a3469184301fd545e1f6572c41a07f4ba
 0x007171A0,1554,?Compute_CRC@TechnoTypeClass@@UBEXAAVCRCEngine@@@Z,src/techtype.cpp,764ca0229979a303fe0b8a66f60fefecfa645894d48d7412f613b3d5dc29e113
-0x007177C0,23,?GetWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z,src/techtype.cpp,ddfef29400c10eeb123e957a4b97a6162436ba5bbfc8880661e0fe0ccf60aa80
+0x007177C0,23,?GetWeapon@TechnoTypeClass@@QBEPBUYRWeaponDataStruct@@H@Z,src/techtype.cpp,ddfef29400c10eeb123e957a4b97a6162436ba5bbfc8880661e0fe0ccf60aa80
 0x007177E0,23,?GetEliteWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z,src/techtype.cpp,5298b05f3fe25be6c90e8cbf856b97ab979d4fdbdbc0d5ba1ca69caec41bbacf
 0x00717800,23,?GetFlightLevel@TechnoTypeClass@@UBEHXZ,src/techtype.cpp,4b407418d9525bffffb74d9eda67a4fc66e4477c1b2cfadb0b9556cbf4080233
 0x00717820,32,?Load_Palette@TechnoTypeClass@@QAEXXZ,src/techtype.cpp,0d6cf8ffb592878a2f5cb9622f37a590760542077ebb89fea6ec56506fe669e3
@@ -17054,7 +17054,7 @@ address,size,symbol,source,sha256
 0x0074EA70,740,?Load_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z,src/vein.cpp,686e94816ffd962120642be00577da4fdfabe0490be4558df45f5c42ed8f8797
 0x0074ED60,382,?Save_All@VeinholeMonsterClass@@SI_NPAUIStream@@@Z,src/vein.cpp,d7655e76c98ae2b544f6c3efc0ff4816ad0d8e29c310dc884b214f7d243644e4
 0x0074EEE0,23,?Save@VeinholeMonsterClass@@UAGJPAUIStream@@H@Z,src/vein.cpp,fdeb4bec045fd2fc1cd2d9c5b3733c9a75abef5d2a4e8d26c0423e7af71aedc2
-0x0074EF00,12,?GetTerrainType@VeinholeMonsterClass@@SIPBVTerrainTypeClass@@XZ,src/vein.cpp,058493fe6e970b32f189ef5373ebfa8fe9d681eaccc477a6110e69711a467994
+0x0074EF00,12,?Class_Of@VeinholeMonsterClass@@UBEPBVObjectTypeClass@@XZ,src/vein.cpp,058493fe6e970b32f189ef5373ebfa8fe9d681eaccc477a6110e69711a467994
 0x0074EF10,951,?Reduce_Veins_At@VeinholeMonsterClass@@QAEXPAVCellClass@@@Z,src/vein.cpp,ca6dd871c0494512f8f8c29d1416e34f46767d9516c482d2ecbf930e476fa4c9
 0x0074F2D0,56,?GetClassID@VeinholeMonsterClass@@UAGJPAU_GUID@@@Z,src/vein.cpp,45bb476cc9c224ec714f35c267d8c6dc7c34737846128c2d10bbe0e78f6af9fb
 0x0074F310,6,?Fetch_RTTI@VeinholeMonsterClass@@UBE?AW4RTTIType@@XZ,src/vein.cpp,26773f7f42c3685caf8060b7314a16fb62b4eb1ba6890e7cdac2abb7da546806
@@ -18661,7 +18661,7 @@ address,size,symbol,source,sha256
 0x007A2730,21,?Wol_Send_Start_Reminder@@YIXXZ,src/wonline.cpp,dec56285467e4699d03a0cd2dc0aff6b3018d09869991daf986b1ee2402be6fd
 0x007A2750,114,?Show_Joiner_Status@@YIXXZ,src/wonline.cpp,6bb352793584ac5f9712006bd12762162aea54bb061f2687990cdfc7e39075c5
 0x007A27D0,34,?FUN_007A27D0@@YIXXZ,src/wonline.cpp,0e822bca6834b95ad6159c9cb14f8791f11275f54f660db7468bdbfa1f578d32
-0x007A2800,36,?FUN_007A2800@@YIXH_N0@Z,src/wonline.cpp,7e776a08fa6ec10ff29f793b248e4ae0bead0f8f86afbafac9f4bc8249bb169e
+0x007A2800,36,?FUN_007A2800@@YI_NH_N0@Z,src/wonline.cpp,7e776a08fa6ec10ff29f793b248e4ae0bead0f8f86afbafac9f4bc8249bb169e
 0x007A2830,127,?WOL_Kick_User@@YIXPAVWstring@@@Z,src/wonline.cpp,a580cfa44a6be10b5f6c7d36611cff4a704b86db21600fe4eb43b960e90b653d
 0x007A28B0,181,?Kick_Channel_User_Wide@@YIXPBG@Z,src/wonline.cpp,71e36180b657e0f9d536c8ac9f4181213700d89aa36f3db7e9e221115eaa42f6
 0x007A2970,100,?Open_Buddy_Dialog@@YIXXZ,src/wonline.cpp,9a2d73ed210db174250dfd39cd57c9f565d41d279e881842b82ee907786646de
@@ -18912,8 +18912,8 @@ address,size,symbol,source,sha256
 0x007B1CA0,105,?Discard_In_Buffers@WinsockInterfaceClass@@UAEXXZ,src/wsproto.cpp,2a06b9d856e258927821bec63c0cd380a42c00f03c5d43001cbd29f8de591a14
 0x007B1D10,201,?Discard_Out_Buffers@WinsockInterfaceClass@@UAEXXZ,src/wsproto.cpp,7a1a9bde8fdcb855d091401dbd803bb9b2b2ceacfcad98fbb1455ca36ed804b4
 0x007B1DE0,486,?Init@WinsockInterfaceClass@@QAE_NXZ,src/wsproto.cpp,cea6c61b928a0f15d8d8469819a09bf666b2145757f828aec91dac6b3f59c1c9
-0x007B1FD0,113,?Build_Packet_CRC@@YGXPAUWinsockBufferType@@@Z,src/wsproto.cpp,400afbad4fd4381cdf056d0a13eca39cb10549cd0d5fe3591fb6617a172fdbca
-0x007B2050,144,?Passes_CRC_Check@@YG_NPAUWinsockBufferType@@@Z,src/wsproto.cpp,d64d0f250d631219ead492fedc56b093ade2300b77a821772869acc70243aee7
+0x007B1FD0,113,?Build_Packet_CRC@WinsockInterfaceClass@@MAEXPAUWinsockBufferType@1@@Z,src/wsproto.cpp,400afbad4fd4381cdf056d0a13eca39cb10549cd0d5fe3591fb6617a172fdbca
+0x007B2050,144,?Passes_CRC_Check@WinsockInterfaceClass@@MAE_NPAUWinsockBufferType@1@@Z,src/wsproto.cpp,d64d0f250d631219ead492fedc56b093ade2300b77a821772869acc70243aee7
 0x007B20E0,338,?Get_New_Out_Buffer@WinsockInterfaceClass@@IAEPAX_N@Z,src/wsproto.cpp,7f41ac922d5d76c6fc6b26a2cd9cb893dce881887bdefe750ec445d8e88e9818
 0x007B2240,156,?Get_New_In_Buffer@WinsockInterfaceClass@@IAEPAXXZ,src/wsproto.cpp,146c022daab610ca9d667236637cb34265bd05c909ee78f745678e009d231a24
 0x007B22E0,202,?Read@WinsockInterfaceClass@@UAEHPAXAAH01AAG@Z,src/wsproto.cpp,33d95a4c6012527f79ae9e08f386d10043c800cc6337992e7c5c1cc4f2861c95
@@ -19104,7 +19104,7 @@ address,size,symbol,source,sha256
 0x007B84D0,25,?Process_Mouse_Unthreaded@@YAXXZ,src/wwmous.cpp,1aeb2a885be505824706f388f4173d615f24dd8baaaac0494ad4646800146b01
 0x007B84F0,278,?Start_Mouse_Thread@@YAXXZ,src/wwmous.cpp,97b53455caa039c2a7ceab1cb43bd3266a0deda5d3c5cf1fda53f88aba16724d
 0x007B8610,160,?Mouse_Thread@@YGKPAX@Z,src/wwmous.cpp,74791f861b0f6c971a24553570cf9751ac841450cb031d0e738e8135c0bbde86
-0x007B86B0,116,?FUN_007B86B0@@YAXXZ,src/wwmous.cpp,e41e278e7d108b9f43b084c9bce4ea7d894e07639aef4f4606a276566d397d5d
+0x007B86B0,116,?FUN_007B86B0@@YIXXZ,src/wwmous.cpp,e41e278e7d108b9f43b084c9bce4ea7d894e07639aef4f4606a276566d397d5d
 0x007B8730,408,??0WWMouseClass@@QAE@PAVDSurface@@PAUHWND__@@@Z,src/wwmous.cpp,a0fc7c1690e33294776e6bc84427ce8e066e018f313cdf08f6bcd75ba5b7b20f
 0x007B88D0,144,??1WWMouseClass@@UAE@XZ,src/wwmous.cpp,492d59c4d4bf573ad413a8898addf9c37637d3c80cba9f0de94b36a9fc811996
 0x007B8960,139,?Calc_Confining_Rect@WWMouseClass@@QAEXXZ,src/wwmous.cpp,c939fe3311d0eea16483b2def2eae0521300dc60549c4ba5c5c175b953aaf910

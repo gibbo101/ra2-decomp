@@ -87,7 +87,7 @@ namespace Unsorted { }
 
 template class IndexClass<int, StaticBufferClass::Entry *>;
 
-extern const double DAT_007E3570;
+
 
 extern bool AllowVoice;
 
@@ -1034,7 +1034,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 
 		if (EnteredByInfType == -1) {
 			if (!no_crew && Class->IsCrew && Class->MaxPassengers == 0) {
-				if (Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E3570 < Rule->CrewEscape) {
+				if (Scen->RandomNumber(0, 0x7FFFFFFE) * (1.0 / 2147483646.0) < Rule->CrewEscape) {
 					if (EnteredByInfType != -1) {
 						make_infiltrator = true;
 					} else {
@@ -5448,7 +5448,7 @@ bool UnitClass::FUN_00746D10(void) const
 void UnitClass::Destroy(void)
 {
 	Explode();
-	FUN_00710460();
+	TechnoClass::Destroy();
 }
 
 // FUNCTION: GAMEMD 0x00746D80
