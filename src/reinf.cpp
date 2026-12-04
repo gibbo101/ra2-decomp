@@ -627,7 +627,6 @@ int __fastcall Create_Spy_Planes(HouseClass * house, int air, int number, Missio
 #include "_rules.h"
 #include "rules.h"
 
-namespace LocomotionClass { namespace CLSIDs { extern const CLSID Teleport; } }
 void __fastcall FUN_00660B80(Cell const & cell);
 
 // FUNCTION: GAMEMD 0x0065EC30
@@ -707,7 +706,7 @@ bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOIN
 		ScenarioInit--;
 		if (ok) {
 			IPiggybackPtr piggy(object->Locomotion);
-			ILocomotionPtr teleport(LocomotionClass::CLSIDs::Teleport);
+			ILocomotionPtr teleport(CLSID_TeleportLocomotion);
 			teleport->Link_To_Object(object);
 			piggy = IPiggybackPtr(teleport);
 			if (piggy != NULL) {

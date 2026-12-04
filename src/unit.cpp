@@ -1700,7 +1700,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 				IPersistPtr persist(Locomotion);
 				CLSID clsid;
 				persist->GetClassID(&clsid);
-				if (clsid == LocomotionClass::CLSIDs::Hover && static_cast<BuildingClass *>(whom)->Class->IsCanUnitRepair && NavCom == NULL) {
+				if (clsid == CLSID_HoverLocomotion && static_cast<BuildingClass *>(whom)->Class->IsCanUnitRepair && NavCom == NULL) {
 					NavCom = whom;
 				}
 				if (whom == NavCom) {
@@ -2804,7 +2804,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 					IPersistPtr persist(Locomotion);
 					CLSID clsid;
 					persist->GetClassID(&clsid);
-					if (clsid == LocomotionClass::CLSIDs::Teleport && NavCom != NULL) {
+					if (clsid == CLSID_TeleportLocomotion && NavCom != NULL) {
 						Assign_Destination(NULL, true);
 					}
 					ok = Goto_Tiberium(Rule->TiberiumLongScan / CELL_LEPTON_W, hastarget);
@@ -4064,7 +4064,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 		IPersistPtr persist(Locomotion);
 		CLSID clsid;
 		persist->GetClassID(&clsid);
-		if (clsid == LocomotionClass::CLSIDs::Drive) {
+		if (clsid == CLSID_DriveLocomotion) {
 			NavQueue.Add_Head(target);
 			RouteQueue.Clear();
 			CellClass * tcell = Get_Target_Cell_Ptr();
@@ -4149,7 +4149,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 				CellClass * cell = As_Cell(target);
 				if (dock->Class->IsDockUnload && cell != NULL && cell->Cell_Unit(false) == NULL) {
 					swap = false;
-					if (clsid != LocomotionClass::CLSIDs::Teleport) {
+					if (clsid != CLSID_TeleportLocomotion) {
 						IPiggybackPtr piggy(Locomotion);
 						if (piggy != NULL && piggy->Is_Piggybacking() && piggy->Is_Ok_To_End()) {
 							piggy->End_Piggyback(&Locomotion);
@@ -4164,12 +4164,12 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 				}
 			}
 		}
-		if ((contact == NULL || swap == true) && clsid != LocomotionClass::CLSIDs::Drive) {
+		if ((contact == NULL || swap == true) && clsid != CLSID_DriveLocomotion) {
 			IPiggybackPtr piggy(Locomotion);
 			if (piggy != NULL && piggy->Is_Piggybacking() && piggy->Is_Ok_To_End()) {
 				piggy->End_Piggyback(&Locomotion);
 			}
-			ILocomotionPtr walk(LocomotionClass::CLSIDs::Drive);
+			ILocomotionPtr walk(CLSID_DriveLocomotion);
 			walk->Link_To_Object(this);
 			piggy = IPiggybackPtr(walk);
 			if (piggy != NULL) {
@@ -4183,7 +4183,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 		IPersistPtr persist(Locomotion);
 		CLSID clsid;
 		persist->GetClassID(&clsid);
-		if (clsid == LocomotionClass::CLSIDs::Tunnel && Get_Height_AGL() == 0) {
+		if (clsid == CLSID_TunnelLocomotion && Get_Height_AGL() == 0) {
 			Coord tc = target->Center_Coord();
 			int gl = Map.Get_Height_GL(tc);
 			if (tc.Z < gl) tc.Z = gl;
@@ -4208,7 +4208,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 				if (piggy != NULL && piggy->Is_Piggybacking()) {
 					piggy->End_Piggyback(&Locomotion);
 				}
-				ILocomotionPtr walk(LocomotionClass::CLSIDs::Drive);
+				ILocomotionPtr walk(CLSID_DriveLocomotion);
 				walk->Link_To_Object(this);
 				piggy = IPiggybackPtr(walk);
 				if (piggy != NULL) {
@@ -4505,7 +4505,7 @@ void UnitClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 	IPersistPtr persist(Locomotion);
 	CLSID locoid;
 	persist->GetClassID(&locoid);
-	if (locoid == LocomotionClass::CLSIDs::Teleport) return;
+	if (locoid == CLSID_TeleportLocomotion) return;
 
 	if (!Current_Mission_Control().IsScatter && !forced) return;
 
@@ -5510,3 +5510,5 @@ DirType UnitClass::Turret_Facing(void) const
 // ?Is_Archive_Same@?$IndexClass@HPAUEntry@StaticBufferClass@@@@ABE_NABH@Z
 // FUNCTION: GAMEMD 0x004D03D0
 // DirType::operator>=
+
+char const * const UnitClass::INI_NAME = "Units";

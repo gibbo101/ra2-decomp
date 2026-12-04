@@ -3958,7 +3958,7 @@ bool InfantryClass::ChronoWarpTo(Coord dest)
 	IsOccupyingCell = true;
 	Assign_Destination(&Map[dest]);
 	Locomotion->Force_Immediate_Destination(dest);
-	ILocomotionPtr teleport(LocomotionClass::CLSIDs::Teleport);
+	ILocomotionPtr teleport(CLSID_TeleportLocomotion);
 	IPiggybackPtr piggy(teleport);
 	if (Map[dest].IsUnderBridge) {
 		dest.Z += DAT_00A8F234;
