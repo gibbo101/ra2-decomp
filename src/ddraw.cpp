@@ -15,6 +15,8 @@
 #include "vector.h"
 #include <cstdio>
 
+LPDIRECTDRAW DirectDrawObject;
+
 // SYNTHETIC: GAMEMD 0x004A3C10 SYMBOL
 // _$E2
 

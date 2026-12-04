@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "misc.h"
 #include "ownrdraw.h"
 #include "draw.h"
 #include "filesystem.h"
@@ -221,7 +222,6 @@ namespace OwnerDraw {
 #include "keyboard.h"
 #include "language\language.h"
 #include "mainloop.h"
-#include "misc.h"
 #include "mixfile.h"
 #include "msgloop.h"
 #include "rgb.h"
@@ -3081,7 +3081,6 @@ namespace OwnerDraw {
 	ConvertClass *GetSmallButtonAnimConvert(void);
 	void __fastcall DrawCampaignMenuTransition(HWND dialog, bool reverse);
 }
-namespace Drawing { extern int RenderWidth; }
 extern SHPStruct *DAT_00B0FAF8;
 extern SHPStruct *DAT_00B0F9DC;
 extern SHPStruct *DAT_00B0FAC0;
@@ -3277,16 +3276,16 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 			int phase = Slide_Phase(step - order[main_screen_index]);
 			if (phase == -1) {
 				if (!reverse) {
-					if (Drawing::RenderWidth >= DAT_007F5BE4) point.X += 0x50;
+					if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				}
 				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? (ShapeSet const *)DAT_00B0FB34 : main_screen_shape), 0, point, window, SHAPE_WIN_REL);
 			} else if (phase == -2) {
 				if (reverse) {
-					if (Drawing::RenderWidth >= DAT_007F5BE4) point.X += 0x50;
+					if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				}
 				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? main_screen_shape : (ShapeSet const *)DAT_00B0FB34), 0, point, window, SHAPE_WIN_REL);
 			} else {
-				if (Drawing::RenderWidth >= DAT_007F5BE4) point.X += 0x50;
+				if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				Draw_Shape(*AlternateSurface, *main_screen_convert, main_screen_shape, phase * dir + main_screen_frame, point, window, SHAPE_WIN_REL);
 			}
 		}
@@ -3450,7 +3449,6 @@ void FUN_006084A0(HWND dialog)
 	}
 }
 
-namespace Drawing { extern int RenderWidth; }
 extern int DAT_007F5BE0;
 extern int DAT_007F5BE4;
 extern int WideScreenThreshold;
@@ -3476,7 +3474,7 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 	type = Get_Layout_Dialog_Type(parent);
 	int id = GetDlgCtrlID(child);
 	if (type == 0x94) {
-		if (Drawing::RenderWidth >= DAT_007F5BE4) {
+		if (VideoModeWidth >= DAT_007F5BE4) {
 			if (id == 0x6ea) {
 				rect = new Rect(0x8d, 0x3a, 0x15c, 0x88);
 			} else if (id == 0x6ec) {
@@ -3496,7 +3494,7 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 	} else if (type == 0x103) {
 		if (id == 0x72b) {
 			int side = Scen->PlayerSideIndex;
-			if (Drawing::RenderWidth >= DAT_007F5BE4) {
+			if (VideoModeWidth >= DAT_007F5BE4) {
 				if (side == 0) {
 					rect = new Rect(0x68, 0x8e, 0x1a8, 0xdc);
 				} else if (side == 1) {
@@ -3517,7 +3515,7 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 	} else if (type == 0xbc7) {
 		if (id == 0x72b) {
 			int side = Scen->PlayerSideIndex;
-			if (Drawing::RenderWidth >= DAT_007F5BE4) {
+			if (VideoModeWidth >= DAT_007F5BE4) {
 				if (side == 0) {
 					rect = new Rect(0x68, 0x8e, 0x1a8, 0xdc);
 				} else if (side == 1) {
@@ -3537,129 +3535,129 @@ bool __fastcall FUN_00608500(HWND parent, HWND child, Rect *out)
 		}
 	} else if (type == 0xbc) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x15);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x16);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
 	} else if (type == 0xbd) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x15);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x16);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
 	} else if (type == 0xc2) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x16);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x15);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
 	} else if (type == 0xc9) {
 		if (id == 0x72f) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x34, 0x4e, 0x18c, 0x8f);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x3c, 0x62, 0x21c, 0x8f);
 			}
 		} else if (id == 0x732) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x6e, 0xd7, 0x10a, 0x15);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xb4, 0xd7, 0x10a, 0x16);
 			}
 		} else if (id == 0x78e) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x50, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0xaa, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78d) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0xe4, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x127, 0xbe, 0x4b, 0x14);
 			}
 		} else if (id == 0x78c) {
-			if (Drawing::RenderWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == DAT_007F5BE0) {
 				rect = new Rect(0x15a, 0xbe, 0x4b, 0x14);
-			} else if (Drawing::RenderWidth == DAT_007F5BE4 || Drawing::RenderWidth == WideScreenThreshold) {
+			} else if (VideoModeWidth == DAT_007F5BE4 || VideoModeWidth == WideScreenThreshold) {
 				rect = new Rect(0x1ae, 0xbe, 0x4b, 0x14);
 			}
 		}
@@ -4606,10 +4604,6 @@ bool __fastcall FUN_0060B880(HWND dialog, HWND control)
 	return false;
 }
 
-namespace Drawing {
-extern int RenderWidth;
-extern int RenderHeight;
-}
 
 extern int DAT_007F5BEC;
 
@@ -4674,7 +4668,7 @@ void __fastcall FUN_0060B950(HWND window)
 		}
 	} else if (type == 0x103) {
 		if (id == 0x6f3 || id == 0x6f4 || id == 0x69f || id == 0x6f6 || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2) {
-			if (Drawing::RenderWidth >= DAT_007F5BE4) {
+			if (VideoModeWidth >= DAT_007F5BE4) {
 				y += 10 - (DAT_007F5BF0 - DAT_007F5BEC) / 2;
 			}
 		}
@@ -4747,7 +4741,7 @@ namespace OwnerDraw {
 // OwnerDraw::UpdateControlPosition
 void __fastcall UpdateControlPosition(HWND dialog, LPARAM lparam)
 {
-	MoveWindow(dialog, 0, 0, Drawing::RenderWidth, Drawing::RenderHeight, FALSE);
+	MoveWindow(dialog, 0, 0, VideoModeWidth, VideoModeHeight, FALSE);
 	OwnerDraw::CurrentDialogHwnd = dialog;
 	EnumChildWindows(dialog, FUN_0060C0C0, lparam);
 }
@@ -10020,11 +10014,11 @@ void __fastcall OwnerDraw::Paint(HWND window)
 
 			int width = back->Get_Width();
 			int height = back->Get_Height();
-			if (Drawing::RenderWidth > width) {
-				src.X += (Drawing::RenderWidth - width) / -2;
+			if (VideoModeWidth > width) {
+				src.X += (VideoModeWidth - width) / -2;
 			}
-			if (Drawing::RenderHeight > height) {
-				src.Y += (Drawing::RenderHeight - height) / -2;
+			if (VideoModeHeight > height) {
+				src.Y += (VideoModeHeight - height) / -2;
 			}
 			surf->Blit_From(dst, *back, src, false, true);
 		}

@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "misc.h"
 
 #include "worlddom.h"
 
@@ -297,7 +298,6 @@ int __fastcall WDT_Theater_Choice_Menu(int side)
 
 #include "goptions.h"
 
-namespace Drawing { extern int RenderWidth; }
 int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool large);
 bool WOL_Wait_Callback(void);
 bool Test_Display_Mode_Dialog(int width, int height);
@@ -315,7 +315,7 @@ int __fastcall WDT_Setup_Game(bool first_time)
 {
 	using namespace WorldDominationTour;
 
-	if (Drawing::RenderWidth > 640) {
+	if (VideoModeWidth > 640) {
 		WideWstring query(StringTable::LoadString("WOL:WDTResolutionQuery", NULL, "D:\\ra2mdpost\\WorldDom.cpp", 0x181));
 		if (ODMessageBox(query.get(), 4, WOL_Wait_Callback, true) != 6) {
 			return 0;
