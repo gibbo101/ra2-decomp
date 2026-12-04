@@ -138,9 +138,9 @@ static int Extract_Uncompressed_Events(void * buf, int bufsize);
 char const * __fastcall FUN_005B3950(int mission);
 extern int DAT_00B04468;
 extern bool DAT_00B04470;
-extern bool DAT_00B04894;
-extern HWND DAT_00AC6658;
-extern int DAT_00B04898;
+bool DAT_00B04894;
+HWND DAT_00AC6658;
+int DAT_00B04898;
 extern long DAT_00AFA418;
 extern wchar_t DAT_00887734[];
 extern wchar_t const DAT_0082083C[];
@@ -386,12 +386,12 @@ void Mono_Window_Hide(void);
 void Mono_Window_Show(void);
 extern int DAT_00AFA338[8];
 extern int DAT_00AFA42C[8];
-extern int SavedUnitCounts[64];
+int SavedUnitCounts[64];
 void Reset_Ping_Counters(void);
 int __fastcall Send_Packets(ConnManClass *net, char *multi_packet_buf, int multi_packet_max, int max_ahead, int my_sent);
 RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int resend_delta, int dialog_time, int timeout, char *multi_packet_buf, int my_sent, FrameSyncStruct *their);
 extern unsigned short SentCommandCount;
-extern int SentFrameSyncCount;
+int SentFrameSyncCount;
 void __fastcall Clean_DoList(ConnManClass *net);
 static inline void Stop_Game(bool is_cancelled);
 
@@ -1194,11 +1194,11 @@ static int SyncBarControlIDs[MAX_PLAYERS] = {
 	0x648, 0x649, 0x64a, 0x64b, 0x64c, 0x64d, 0x64e, 0x64f
 };
 
-extern int DAT_00B04884;
-extern int DAT_00B04888;
-extern unsigned char DAT_00B0488C;
-extern unsigned char DAT_00B0488D;
-extern unsigned char DAT_00B04878;
+int DAT_00B04884;
+int DAT_00B04888;
+unsigned char DAT_00B0488C;
+unsigned char DAT_00B0488D;
+unsigned char DAT_00B04878;
 
 void __fastcall Draw_Sync_Bars(HWND window);
 
@@ -1305,14 +1305,14 @@ void Reset_Ping_Counters(void)
 	DAT_00B04878 = 0;
 }
 
-extern unsigned char DAT_00A8F900;
+unsigned char DAT_00A8F900;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Destroy_Connection(int id, int error);
 
 extern int g_PingsSent;
 extern int g_PingsReceived;
-extern int DAT_00B04890;
+int DAT_00B04890;
 extern char g_GameServerHost[];
 
 // FUNCTION: GAMEMD 0x0064AE50
@@ -1597,7 +1597,7 @@ bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, Even
 }
 
 extern QueueClass<EventClass, (MAX_EVENTS * 2)> MirrorList;
-extern unsigned int DAT_008373A0;
+unsigned int DAT_008373A0 = 0xffffffff;
 int CountOtherUndefeatedHumanHouses(HouseClass * house);
 void __fastcall Spread_Units_Around_Cell(int start, int count);
 void __fastcall Dump_Packet_Too_Late_Stuff(EventClass *event);
