@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "audattr.h"
 #include "geometry.h"
 #include "options.h"
 #include "_command.h"
@@ -67,10 +68,9 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 #include "movieunlock.h"
 
 extern CCINIClass RA2MDINI;
-extern void * AudioVoiceAttribs;
-extern void * AudioScoreAttribs;
-extern void * AudioSoundAttribs;
-void __fastcall FUN_00407150(void * p, int value);
+extern AudioAttribs * AudioVoiceAttribs;
+extern AudioAttribs * AudioScoreAttribs;
+extern AudioAttribs * AudioSoundAttribs;
 void __fastcall Set_Speech_Volume(int volume);
 
 // FUNCTION: GAMEMD 0x005FA2E0
@@ -180,7 +180,7 @@ void OptionsClass::Set_Repeat(bool on)
 void OptionsClass::Set_Score_Volume(float volume, bool feedback)
 {
 	ScoreVolume = MIN(volume, 1.0);
-	FUN_00407150(AudioScoreAttribs, ScoreVolume * 16384.0f);
+	AudioLevelSet(&AudioScoreAttribs->VolumeLevel, ScoreVolume * 16384.0f);
 	Theme.Set_Volume(ScoreVolume * 255.0);
 	DebugString("ScoreVolume = %f\n", ScoreVolume);
 }
@@ -189,7 +189,7 @@ void OptionsClass::Set_Score_Volume(float volume, bool feedback)
 void OptionsClass::Set_Sound_Volume(float volume, bool feedback)
 {
 	SoundVolume = MIN(volume, 1.0);
-	FUN_00407150(AudioSoundAttribs, SoundVolume * 16384.0f);
+	AudioLevelSet(&AudioSoundAttribs->VolumeLevel, SoundVolume * 16384.0f);
 	if (feedback) {
 		VocClass::PlayGlobal(Rule->GenericBeep, 1.0f, 0x2000, NULL);
 	}
@@ -201,7 +201,7 @@ void OptionsClass::Set_Voice_Volume(float volume, bool feedback)
 {
 	VoiceVolume = MIN(volume, 1.0);
 	Set_Speech_Volume(VoiceVolume * 255.0);
-	FUN_00407150(AudioVoiceAttribs, VoiceVolume * 16384.0f);
+	AudioLevelSet(&AudioVoiceAttribs->VolumeLevel, VoiceVolume * 16384.0f);
 	if (feedback) {
 		VocClass::PlayGlobal(Rule->GenericBeep, VoiceVolume, 0x2000, NULL);
 	}
