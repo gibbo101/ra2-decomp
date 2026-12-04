@@ -8,6 +8,8 @@
 #include "_rules.h"
 #include "ccini.h"
 
+RulesClass * Rule;
+
 // SYNTHETIC: GAMEMD 0x0040DDC0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0040DDF0 SYMBOL

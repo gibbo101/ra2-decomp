@@ -76,6 +76,8 @@
 #include "suprtype.h"
 #include <wchar.h>
 
+Tactical * TacticalMap;
+
 // FUNCTION: GAMEMD 0x0043A0B0
 // ??0Vector3@@QAE@MMM@Z
 
