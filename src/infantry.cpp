@@ -3547,7 +3547,7 @@ bool InfantryClass::Should_JumpJet_Fly(Cell const & from, Cell const & to)
 
 	if (House->Is_Human_Player()) {
 		CellClass * startptr = &Map[from];
-		if (startptr != NULL && startptr->FUN_00484AE0()) {
+		if (startptr != NULL && startptr->Is_Near_Tunnel_NW()) {
 			return(false);
 		}
 	}

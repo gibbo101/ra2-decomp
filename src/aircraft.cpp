@@ -340,8 +340,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 	BASECLASS::Draw_It(xpoint, cliprect);
 }
 
-int __fastcall FUN_0050DA80(HouseClass * house);
-int __fastcall FUN_0050DAC0(HouseClass * house);
+
 
 // FUNCTION: GAMEMD 0x00414A10
 void AircraftClass::Draw_Rotors(Point2D const & xy, Rect const & cliprect) const
@@ -636,7 +635,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_APPROACH(void)
 	if (dist <= 0x300) {
 		QueueMission(MISSION_SPYPLANE_OVERFLY, false);
 		IsLockedStraight = true;
-		int edge = FUN_0050DAC0(House);
+		int edge = House->FUN_0050DAC0();
 		Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 		if (cell != CELL_NONE) {
 			Assign_Destination(&Map[cell], true);
@@ -657,7 +656,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_OVERFLY(void)
 	}
 
 	if (NavCom == NULL) {
-		int edge = FUN_0050DAC0(House);
+		int edge = House->FUN_0050DAC0();
 		Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 		if (cell != CELL_NONE) {
 			Assign_Destination(&Map[cell], true);
@@ -718,7 +717,7 @@ int AircraftClass::Do_MISSION_RETREAT(void)
 {
 	if (NavCom == NULL) {
 		int edge = House->Control.Edge;
-		if (edge < 0 || edge > 3) edge = FUN_0050DA80(House);
+		if (edge < 0 || edge > 3) edge = House->FUN_0050DA80();
 		Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 		if (cell != CELL_NONE) {
 			Assign_Destination(&Map[cell], true);
@@ -1913,7 +1912,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 
 			{
 				IsLockedStraight = false;
-				int edge = FUN_0050DA80(House);
+				int edge = House->FUN_0050DA80();
 				Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 				Assign_Destination(&Map[cell], true);
 			}

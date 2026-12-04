@@ -3057,7 +3057,9 @@ void FootClass::Draw_Action_Line(bool force, int unknown) const
 	}
 }
 
-extern bool DAT_00822540[];
+bool DAT_00822540[16] = {
+	true, true, true, true, true, false, false, false, true, true, true, true, true, false, false, false,
+};
 
 // FUNCTION: GAMEMD 0x004DC340
 void FootClass::FUN_004DC340(void)
@@ -3886,9 +3888,9 @@ int FootClass::IronCurtain(int duration, HouseClass * source, bool force_shield)
 	return(BASECLASS::IronCurtain(duration, source, force_shield));
 }
 
+
 extern const double DAT_007E3570;
 extern const double DAT_007E9280 = 0.15;
-extern const double DAT_007E3860;
 
 // FUNCTION: GAMEMD 0x004DEBB0
 bool FootClass::Crash(ObjectClass * killer)
@@ -3920,11 +3922,11 @@ bool FootClass::Crash(ObjectClass * killer)
 		Kill_Cargo((TechnoClass *)killer);
 
 		if (RTTI != RTTI_INFANTRY && !ScenarioInit) {
-			RockingSidewaysPerFrame = Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E9280 * DAT_007E3570 + DAT_007E3860;
+			RockingSidewaysPerFrame = Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E9280 * DAT_007E3570 + 0.1;
 			if (Scen->RandomNumber(0, 1) == 0) {
 				RockingSidewaysPerFrame = -RockingSidewaysPerFrame;
 			}
-			RockingForwardsPerFrame = DAT_007E3860 * (Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E3570);
+			RockingForwardsPerFrame = 0.1 * (Scen->RandomNumber(0, 0x7FFFFFFE) * DAT_007E3570);
 		}
 
 		Detach_This_From_All(this, false);
