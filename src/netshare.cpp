@@ -2365,7 +2365,6 @@ void Receive_Random_Map_Preview(void)
 	Ipx.Set_Timing(30, -1, 600);
 }
 
-int __fastcall FUN_004790A0(int timeout);
 
 // FUNCTION: GAMEMD 0x005E7BF0
 bool Set_Scenario_Info_From_Index(int index)
@@ -2384,7 +2383,7 @@ bool Set_Scenario_Info_From_Index(int index)
 
 	if (unavailable) {
 		if (CD::Get_Required_Disk() != -2) {
-			if (!Session.Scenarios[index]->Is_On_CD((DiskID)FUN_004790A0(60)) && !CD().Force_Available(Session.Scenarios[index]->On_Which_CD())) {
+			if (!Session.Scenarios[index]->Is_On_CD((DiskID)CD::Get_Current_Disk(60)) && !CD().Force_Available(Session.Scenarios[index]->On_Which_CD())) {
 				return(false);
 			}
 		} else {

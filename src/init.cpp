@@ -2598,7 +2598,6 @@ void Version_Dialog(void)
 }
 
 extern char DAT_00A8F7B8[32];
-void __fastcall FUN_004790B0(int disk);
 void __fastcall FUN_0052B9B0(HWND dialog);
 
 static bool Cheat_Key_Process(char chr)
@@ -2638,7 +2637,7 @@ int Main_Menu(unsigned int timeout)
 	HWND dialog;
 	int retval = 0x12;
 
-	FUN_004790B0(-1);
+	CD::Set_Required_Disk(DISK_ANY);
 
 	dialog = UI::BeginDialog(0xE2, (DLGPROC)Main_Menu_Dialog_Proc, 0);
 	if (dialog != NULL) {
@@ -4801,13 +4800,14 @@ extern MFCD * DAT_00884E68;
 extern MFCD * DAT_00884E70;
 extern MFCD * DAT_00884E74;
 extern MFCD * DAT_00884E78;
-extern int DAT_0089E414;
 extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
 void FUN_0072F350(void);
 void __fastcall FUN_0072F440(int side);
 void __fastcall FUN_006D02B0(void * map);
 int __fastcall FUN_004A80D0(int drive, int arg);
+
+#include "cdfile.h"
 
 // FUNCTION: GAMEMD 0x00534FA0
 bool __fastcall Prep_For_Side(int side)
@@ -4820,7 +4820,7 @@ bool __fastcall Prep_For_Side(int side)
 	}
 	int disk = side;
 	if (side == -1) {
-		int cd = FUN_004A80D0(DAT_0089E414, 0x3C);
+		int cd = FUN_004A80D0(CDFileClass::Get_CD_Drive(), 0x3C);
 		if (cd != 0 && cd != 1) {
 			FUN_004068E0("     FAILED!  This was not disk one or two!!!\n");
 			return(false);

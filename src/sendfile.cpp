@@ -603,7 +603,6 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 	return(return_code);
 }
 
-int __fastcall FUN_004790A0(int timeout);
 
 // FUNCTION: GAMEMD 0x006951F0
 bool Find_Local_Scenario(char * filename, unsigned int length, char * digest, bool official, bool checkcd)
@@ -616,7 +615,7 @@ bool Find_Local_Scenario(char * filename, unsigned int length, char * digest, bo
 
 				if (!file.Is_Available() && checkcd == true) {
 					MultiMission * mm = Session.Scenarios[index];
-					if (!mm->Is_On_CD((DiskID)FUN_004790A0(60))) {
+					if (!mm->Is_On_CD((DiskID)CD::Get_Current_Disk(60))) {
 						CD::Set_Required_Disk(mm->On_Which_CD());
 					}
 					Session.Suspended++;
