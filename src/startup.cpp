@@ -354,14 +354,14 @@ class BitText { public: virtual ~BitText(); static BitText * Instance; };
 namespace FileSystem { extern SHPStruct * GRFXTXT_SHP; extern ConvertClass * GRFXTXT_Convert; extern unsigned char * GRFXTXT_PAL; }
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 struct OutOfLineDtor { ~OutOfLineDtor(); };
-extern OutOfLineDtor * DAT_00A83DB8;
-extern HANDLE DAT_00B0BCE8;
-extern DWORD DAT_00B0BCEC;
+OutOfLineDtor * DAT_00A83DB8;
+HANDLE DAT_00B0BCE8;
+DWORD DAT_00B0BCEC;
 namespace Unsorted { extern HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
-extern MixFileClass * DAT_00884E00;
-extern MixFileClass * DAT_00884E04;
+MixFileClass * DAT_00884E00;
+MixFileClass * DAT_00884E04;
 void Mono_Window_Shutdown(void);
 void FUN_005F77F0(void);
 void FUN_0060D440(void);
@@ -386,7 +386,7 @@ namespace Powerups { extern bool Naval[19]; }
 int Get_Performance_Profile(void);
 extern "C" void __cdecl set_control_word(void);
 extern TiberianSunClassFactory TibSunFactory;
-extern int DAT_00A8F784;
+int DAT_00A8F784;
 namespace CopyProtection { bool IsLauncherRunning(void); bool NotifyLauncher(void); }
 namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
 int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
@@ -955,40 +955,40 @@ extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
 extern VirtualObject * DAT_0087F6D0;
-extern VirtualObject * DAT_00884DD8;
-extern VirtualObject * DAT_00884DDC;
-extern VirtualObject * DAT_00884DF8;
-extern VirtualObject * DAT_00884DFC;
-extern VirtualObject * DAT_00884E08;
-extern VirtualObject * DAT_00884E0C;
-extern VirtualObject * DAT_00884E10;
-extern VirtualObject * DAT_00884E14;
-extern VirtualObject * DAT_00884E18;
-extern VirtualObject * DAT_00884E1C;
-extern VirtualObject * DAT_00884E20;
-extern VirtualObject * DAT_00884E24;
-extern VirtualObject * DAT_00884E28;
-extern VirtualObject * DAT_00884E2C;
-extern VirtualObject * DAT_00884E30;
-extern VirtualObject * DAT_00884E34;
-extern VirtualObject * DAT_00884E38;
-extern VirtualObject * DAT_00884E3C;
-extern VirtualObject * DAT_00884E40;
-extern VirtualObject * DAT_00884E44;
-extern VirtualObject * DAT_00884E48;
-extern VirtualObject * DAT_00884E4C;
-extern VirtualObject * DAT_00884E50;
-extern VirtualObject * DAT_00884E54;
-extern VirtualObject * DAT_00884E58;
-extern VirtualObject * DAT_00884E5C;
-extern VirtualObject * DAT_00884E60;
-extern VirtualObject * DAT_00884E64;
-extern VirtualObject * DAT_00884E68;
-extern VirtualObject * DAT_00884E6C;
-extern VirtualObject * DAT_00884E70;
-extern VirtualObject * DAT_00884E74;
-extern VirtualObject * DAT_00884E78;
-extern VirtualObject * DAT_00887320;
+extern MixFileClass * DAT_00884DD8;
+extern MixFileClass * DAT_00884DDC;
+extern MixFileClass * DAT_00884DF8;
+extern MixFileClass * DAT_00884DFC;
+extern MixFileClass * DAT_00884E08;
+extern MixFileClass * DAT_00884E0C;
+extern MixFileClass * DAT_00884E10;
+extern MixFileClass * DAT_00884E14;
+extern MixFileClass * DAT_00884E18;
+extern MixFileClass * DAT_00884E1C;
+extern MixFileClass * DAT_00884E20;
+extern MixFileClass * DAT_00884E24;
+extern MixFileClass * DAT_00884E28;
+extern MixFileClass * DAT_00884E2C;
+VirtualObject * DAT_00884E30;
+extern MixFileClass * DAT_00884E34;
+extern MixFileClass * DAT_00884E38;
+extern MixFileClass * DAT_00884E3C;
+extern MixFileClass * DAT_00884E40;
+extern MixFileClass * DAT_00884E44;
+extern MixFileClass * DAT_00884E48;
+extern MixFileClass * DAT_00884E4C;
+extern MixFileClass * DAT_00884E50;
+extern MixFileClass * DAT_00884E54;
+extern MixFileClass * DAT_00884E58;
+extern MixFileClass * DAT_00884E5C;
+extern MixFileClass * DAT_00884E60;
+extern MixFileClass * DAT_00884E64;
+extern MixFileClass * DAT_00884E68;
+VirtualObject * DAT_00884E6C;
+extern MixFileClass * DAT_00884E70;
+extern MixFileClass * DAT_00884E74;
+extern MixFileClass * DAT_00884E78;
+VirtualObject * DAT_00887320;
 extern VirtualObject * DAT_0089DDC0;
 extern ConvertClass * EightBitDrawer;
 extern unsigned char * DAT_0089DDBC;
@@ -1392,7 +1392,7 @@ void Exit_Process(int code)
 }
 
 extern SHPReference * DAT_00B0BCF0;
-extern bool DAT_00B0BCF4;
+bool DAT_00B0BCF4;
 
 // FUNCTION: GAMEMD 0x006BEC60
 void Emergency_Exit(void)
