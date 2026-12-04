@@ -381,7 +381,7 @@ wchar_t const * __fastcall FUN_004E42A0(int color)
 }
 
 struct GDColorEntry { wchar_t const *Abbrev; int Value; int Owner; };
-extern GDColorEntry DAT_008B4038[9];
+GDColorEntry DAT_008B4038[9];
 extern COLORREF PlayerColorTable[9];
 
 // FUNCTION: GAMEMD 0x004E43C0
@@ -585,7 +585,7 @@ wchar_t const * __fastcall FUN_004E4F30(int)
 }
 
 struct GDNameEntry { char const *Name; int Value; int Owner; };
-extern GDNameEntry DAT_008B3F30[9];
+GDNameEntry DAT_008B3F30[9];
 
 // FUNCTION: GAMEMD 0x004E4F50
 void FUN_004E4F50(void)
