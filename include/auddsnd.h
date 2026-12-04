@@ -145,7 +145,7 @@ void __fastcall AudioServicePerform(AudioServiceInfo * info, TimeStamp now);
 AudioChannel * __fastcall AudioDeviceFirstChannel(AudioDevice * dev, AudioSearch * sh);
 AudioChannel * __fastcall AudioDeviceNextChannel(AudioSearch * sh);
 int __fastcall AudioDeviceService(AudioDevice * dev);
-void __fastcall AudioChannelSetFormat(AudioChannel * chan, AudioFormat * format);
+int __fastcall AudioChannelSetFormat(AudioChannel * chan, AudioFormat * format);
 AudioDevice * __fastcall AudioGetDevice(void);
 
 extern AudioAttribs * Audio_Global_Levels;

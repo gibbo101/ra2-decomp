@@ -350,7 +350,7 @@ address,size,symbol,source,sha256
 0x0040A770,6,?audioQueueIt@@YIHPAUAudioChannel@@@Z,src/wpaudio/drv_dsnd.cpp,b2b7978d5d548f0933fc054ba2e7657de5e245a5b800da344066a18f5387ad08
 0x0040A780,14,?audioLock@@YIHPAUAudioChannel@@@Z,src/wpaudio/drv_dsnd.cpp,133eedf477df6ef6ed59226287dbf2e103444d7d9c7599339b81fc77a6679fef
 0x0040A790,14,?audioUnlock@@YIHPAUAudioChannel@@@Z,src/wpaudio/drv_dsnd.cpp,b2f72ef4cb4d4392ce958c59ff2fbb5c33f07109f89c2627ffa2d8ef7a5fbfd8
-0x0040A7A0,6,?GetDirectSoundObject@@YIPAXXZ,src/wpaudio/drv_dsnd.cpp,5fd66ab17c7a7e9a33ee71b561575503e3f4e6fc42bdd9464ddafa621409af1a
+0x0040A7A0,6,?GetDirectSoundObject@@YIPAUIDirectSound@@XZ,src/wpaudio/drv_dsnd.cpp,5fd66ab17c7a7e9a33ee71b561575503e3f4e6fc42bdd9464ddafa621409af1a
 0x0040A7B0,6,?GetPrimaryBuffer@@YIPAXXZ,src/wpaudio/drv_dsnd.cpp,f87ecd3ac3aa1c52a1c996a72c727712c69ace2bac666b7dd859191c5839fec5
 0x0040A7C0,133,?AudioSetPrimaryFormat@@YIXHHH@Z,src/wpaudio/drv_dsnd.cpp,99117c6bc2bba89f0f659dc43b5af5845fed5cf727aac4146c881eb401136123
 0x0040A850,171,?AudioSetDeviceFormat@@YIXXZ,src/wpaudio/drv_dsnd.cpp,fd286bffc56cde634092708537c33e7703436b1e9b5a12894e2fd96b5e4207fc

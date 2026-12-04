@@ -414,7 +414,7 @@ void VoxClass::SilenceIndex(int index)
 
 extern char DAT_00889F64[];
 AudioStreamer * DAT_00B1D4D8;
-extern int DAT_00B1D480;
+int DAT_00B1D480;
 int DAT_00846614 = 255;
 
 // FUNCTION: GAMEMD 0x00752AB0

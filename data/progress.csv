@@ -18992,7 +18992,7 @@ address,name,result,size,source,symbol
 0x0040A770,audioQueueIt,MATCH,6,src/wpaudio/drv_dsnd.cpp,?audioQueueIt@@YIHPAUAudioChannel@@@Z
 0x0040A780,audioLock,MATCH,14,src/wpaudio/drv_dsnd.cpp,?audioLock@@YIHPAUAudioChannel@@@Z
 0x0040A790,audioUnlock,MATCH,14,src/wpaudio/drv_dsnd.cpp,?audioUnlock@@YIHPAUAudioChannel@@@Z
-0x0040A7A0,GetDirectSoundObject,MATCH,6,src/wpaudio/drv_dsnd.cpp,?GetDirectSoundObject@@YIPAXXZ
+0x0040A7A0,GetDirectSoundObject,MATCH,6,src/wpaudio/drv_dsnd.cpp,?GetDirectSoundObject@@YIPAUIDirectSound@@XZ
 0x0040A7B0,GetPrimaryBuffer,MATCH,6,src/wpaudio/drv_dsnd.cpp,?GetPrimaryBuffer@@YIPAXXZ
 0x0040A7C0,AudioSetPrimaryFormat,MATCH,133,src/wpaudio/drv_dsnd.cpp,?AudioSetPrimaryFormat@@YIXHHH@Z
 0x0040A850,AudioSetDeviceFormat,MATCH,171,src/wpaudio/drv_dsnd.cpp,?AudioSetDeviceFormat@@YIXXZ
