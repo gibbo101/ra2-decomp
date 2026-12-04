@@ -1658,7 +1658,7 @@ address,name,symbol,evidence
 0x00ABEF10,COORD_NONE,src/missile.cpp::_COORD_NONE,Matched initializer _$E35 in src/missile.cpp initializes it; 6 references in 2 matched functions agree
 0x00AC4928,CELL_NONE,src/parasite.cpp::_CELL_NONE,Matched initializer _$E32 in src/parasite.cpp initializes it; 6 references in 2 matched functions agree
 0x00AC4A18,LEVEL_LEPTON_H,src/particle.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/particle.cpp initializes it; 6 references in 6 matched functions agree
-0x00AC4B62,$S125,src/planmgr.cpp::_$S125,Matched initializer _$E124 in src/planmgr.cpp initializes it; 6 references in 3 matched functions agree
+0x00AC4B62,$S164,src/planmgr.cpp::_$S164,Matched initializer _$E163 in src/planmgr.cpp initializes it; 6 references in 3 matched functions agree
 0x00B048A8,$S149,src/radar.cpp::_$S149,Matched initializer _$E148 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B04E18,CELL_NONE,src/rocket.cpp::_CELL_NONE,Matched initializer _$E32 in src/rocket.cpp initializes it; 6 references in 2 matched functions agree
 0x007F0CAC,RulesClass::Do_HouseTypes::HOUSES,src/rules.cpp::_?HOUSES@?1??Do_HouseTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
@@ -3943,9 +3943,9 @@ address,name,symbol,evidence
 0x00AC4C10,RAD_60,src/planmgr.cpp::_RAD_60,Matched initializer _$E14 in src/planmgr.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4B68,RAD_90,src/planmgr.cpp::_RAD_90,Matched initializer _$E17 in src/planmgr.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4BE4,CELL_NONE,src/planmgr.cpp::_CELL_NONE,Matched initializer _$E32 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
-0x00AC4B61,$S107,src/planmgr.cpp::_$S107,Matched initializer _$E106 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
-0x00AC4B60,$S113,src/planmgr.cpp::_$S113,Matched initializer _$E112 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
-0x00AC4B63,$S119,src/planmgr.cpp::_$S119,Matched initializer _$E118 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
+0x00AC4B61,$S146,src/planmgr.cpp::_$S146,Matched initializer _$E145 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
+0x00AC4B60,$S152,src/planmgr.cpp::_$S152,Matched initializer _$E151 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
+0x00AC4B63,$S158,src/planmgr.cpp::_$S158,Matched initializer _$E157 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
 0x00AC4E68,LEPTONS_PER_PIXEL,src/power.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/power.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4D20,RAD_60,src/power.cpp::_RAD_60,Matched initializer _$E14 in src/power.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4CF8,RAD_90,src/power.cpp::_RAD_90,Matched initializer _$E17 in src/power.cpp initializes it; 2 references in 2 matched functions agree
