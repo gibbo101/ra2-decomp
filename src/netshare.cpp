@@ -4951,21 +4951,21 @@ int __fastcall FUN_005EE100(Wstring const & name)
 	return(0);
 }
 
-extern CCINIClass INI_RA2MD;
+extern CCINIClass RA2MDINI;
 namespace Game { extern int ObserverMode; }
 
 // FUNCTION: GAMEMD 0x005EE190
 void Load_Observer_Mode(void)
 {
-	Game::ObserverMode = INI_RA2MD.Get_Int("MultiPlayer", "ObserverMode", 0);
+	Game::ObserverMode = RA2MDINI.Get_Int("MultiPlayer", "ObserverMode", 0);
 }
 
 // FUNCTION: GAMEMD 0x005EE1B0
 void Write_Observer_Mode(void)
 {
 	RawFileClass file("RA2MD.INI");
-	INI_RA2MD.Put_Int("MultiPlayer", "ObserverMode", Game::ObserverMode, 0);
-	INI_RA2MD.Save(file, false);
+	RA2MDINI.Put_Int("MultiPlayer", "ObserverMode", Game::ObserverMode, 0);
+	RA2MDINI.Save(file, false);
 }
 
 void __fastcall FUN_00603D30(HWND item, Surface * surface);

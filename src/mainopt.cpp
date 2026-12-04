@@ -436,7 +436,7 @@ BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 #include "firewall.h"
 
 extern WinsockInterfaceClass * PacketTransport;
-extern CCINIClass INI_RA2MD;
+extern CCINIClass RA2MDINI;
 
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
 
@@ -601,9 +601,9 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 						FirewallHelper.Clear();
 
 						RawFileClass file("RA2MD.INI");
-						INI_RA2MD.Put_Bool("MultiPlayer", "SendDelay", Session.SendDelay);
-						INI_RA2MD.Put_Int("MultiPlayer", "PortNumberOverride", Session.PortNumberOverride, 0);
-						INI_RA2MD.Save(file, false);
+						RA2MDINI.Put_Bool("MultiPlayer", "SendDelay", Session.SendDelay);
+						RA2MDINI.Put_Int("MultiPlayer", "PortNumberOverride", Session.PortNumberOverride, 0);
+						RA2MDINI.Save(file, false);
 						break;
 					}
 

@@ -1701,7 +1701,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	return(0);
 }
 
-extern CCINIClass INI_RA2MD;
+extern CCINIClass RA2MDINI;
 extern int DAT_00ABFED8;
 
 // FUNCTION: GAMEMD 0x0052F3F0
@@ -1755,9 +1755,9 @@ bool Start_Network_Session(void)
 	}
 
 	RawFileClass file("RA2MD.INI");
-	INI_RA2MD.Put_Int("MultiPlayer", "PortBase", Session.PortBase, 0);
-	INI_RA2MD.Put_Int("MultiPlayer", "PortPool", DAT_00ABFED8, 0);
-	INI_RA2MD.Save(file, false);
+	RA2MDINI.Put_Int("MultiPlayer", "PortBase", Session.PortBase, 0);
+	RA2MDINI.Put_Int("MultiPlayer", "PortPool", DAT_00ABFED8, 0);
+	RA2MDINI.Save(file, false);
 	OwnerTalk.Reset();
 	Session.NetOpen = true;
 	return(success);
