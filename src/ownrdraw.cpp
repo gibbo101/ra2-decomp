@@ -10102,8 +10102,6 @@ struct DialogStackEntry {
 };
 extern DialogStackEntry DialogStack[];
 extern int DialogStackCount;
-extern HWND CurrentDialog;
-extern int CurrentDialogResource;
 void __fastcall Add_Modeless_Dialog(HWND dialog);
 
 // FUNCTION: GAMEMD 0x00622650
@@ -10138,8 +10136,8 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 
 	Add_Modeless_Dialog(dialog);
 
-	CurrentDialog = dialog;
-	CurrentDialogResource = id;
+	g_TopWindow = dialog;
+	g_TopWindowID = id;
 	return dialog;
 }
 
@@ -10160,14 +10158,14 @@ void __fastcall UI::EndDialog(HWND window)
 			--DialogStackCount;
 
 			if (DialogStackCount > 0) {
-				CurrentDialog = DialogStack[DialogStackCount - 1].handle;
-				CurrentDialogResource = DialogStack[DialogStackCount - 1].id;
+				g_TopWindow = DialogStack[DialogStackCount - 1].handle;
+				g_TopWindowID = DialogStack[DialogStackCount - 1].id;
 
-				SetForegroundWindow(CurrentDialog);
-				SetFocus(CurrentDialog);
+				SetForegroundWindow(g_TopWindow);
+				SetFocus(g_TopWindow);
 			} else {
-				CurrentDialog = NULL;
-				CurrentDialogResource = 0;
+				g_TopWindow = NULL;
+				g_TopWindowID = 0;
 
 				SetForegroundWindow(MainWindow);
 				SetFocus(MainWindow);
@@ -12846,3 +12844,5 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 
 // TEMPLATE: GAMEMD 0x00625A20
 // ?growVector@?$ArrayList@UColumnData@OwnerDraw@@@@AAEDXZ
+
+int Game::PCXInitialized;
