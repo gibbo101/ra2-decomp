@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "keyboard.h"
+#include "_keyboar.h"
 #include "rect.h"
 #include <math.h>
 #include <stddef.h>
@@ -61,11 +63,6 @@ namespace UI {
 	void __fastcall EndDialog(HWND window);
 	bool __fastcall Updated(void);
 }
-class InputManagerClass {
-	public:
-		static InputManagerClass * Instance;
-		void DoSomething(void);
-};
 #include "mouse.h"
 #include "_map.h"
 extern int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -102,7 +99,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		int result;
 		HWND dialog = UI::BeginDialog(0x10c, Restate_Mission_Dialog_Proc, 0);
 		UserInputLocked = true;
-		InputManagerClass::Instance->DoSomething();
+		Keyboard->WWKeyboardClass::Clear();
 		if (dialog != NULL) {
 			SetWindowLongA(dialog, DWL_USER, (LONG)&result);
 			OwnerDraw::Display_Dialog(dialog);
@@ -118,7 +115,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 			}
 			UI::EndDialog(dialog);
 		}
-		InputManagerClass::Instance->DoSomething();
+		Keyboard->WWKeyboardClass::Clear();
 		UserInputLocked = Scen->IsInputLocked;
 		Map.GScreenClass::Flag_To_Redraw(GS_REDRAW_ALL);
 	}
