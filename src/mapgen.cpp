@@ -127,7 +127,7 @@ namespace UI {
 	void __fastcall EndDialog(HWND window);
 	bool Updated(void);
 }
-extern bool (*RMGCallback)();
+bool (*RMGCallback)() = MapGen_Call_Back;
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 char * CalcRandomMapDigest(void);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
