@@ -57,7 +57,7 @@
 static char const * DAT_007EED18 = "MultiplayerDialogSettings";
 extern char DAT_00889F64[];
 
-bool __cdecl FUN_0077D940(void);
+bool __fastcall FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
 int __fastcall FUN_0069B670(SessionClass * session);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
@@ -197,7 +197,7 @@ void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 	}
 }
 
-bool __cdecl FUN_0077D970(void);
+bool __fastcall FUN_0077D970(void);
 extern int DAT_008316A4;
 
 // FUNCTION: GAMEMD 0x005D6130

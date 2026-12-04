@@ -823,7 +823,7 @@ bool __fastcall FUN_004E5B40(int slot)
 }
 
 MultiplayerGameMode * Get_Current_Game_Mode(void);
-bool __cdecl FUN_0077D970(void);
+bool __fastcall FUN_0077D970(void);
 
 // FUNCTION: GAMEMD 0x004E5B60
 void __fastcall FUN_004E5B60(HWND dialog, int id)

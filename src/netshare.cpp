@@ -54,6 +54,10 @@
 #include "tiprequest.h"
 #include "swap.h"
 
+IChat * g_pChat;
+INetUtil * g_pNetUtil;
+IDownload * g_pDownload;
+
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E51
 
@@ -1673,8 +1677,8 @@ void LBRestoreSelections(HWND win, Dictionary<WideWstring,bool> & lbdict)
 	}
 }
 
-bool __cdecl FUN_0077D940(void);
-bool __cdecl FUN_0077D970(void);
+bool __fastcall FUN_0077D940(void);
+bool __fastcall FUN_0077D970(void);
 // FUNCTION: GAMEMD 0x005E6440
 int Get_Lobby_Slot_Limit(void)
 {
