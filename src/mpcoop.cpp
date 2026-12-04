@@ -1569,7 +1569,6 @@ extern char WestwoodOnline_LoginName[];
 extern int WestwoodOnline_PingTimes[];
 extern char WestwoodOnline_Clan1_Players[];
 extern char WestwoodOnline_Clan2_Players[];
-extern int DAT_00A8EA0C;
 #include "ownertalk.h"
 void __fastcall PregameSetup(void);
 #include "_tooltip.h"
@@ -1719,7 +1718,7 @@ void MPCooperative::vt_entry_AC(void)
 		Ipx.Delete_Connection(Ipx.Connection_ID(0));
 	}
 	if (Session.ViaPacketRouter) {
-		if (DAT_00A8EA0C) {
+		if (Ipx.LobbyChannel) {
 			OwnerTalk.Send_Shutdown();
 		}
 		Session.ViaPacketRouter = 0;
