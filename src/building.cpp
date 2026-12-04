@@ -125,7 +125,6 @@ public:
 	TechnoClass * Contact;
 	bool WasTethered;
 };
-extern Point2D DAT_0089C848;
 #include "side.h"
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 #include "temporal.h"
@@ -399,7 +398,7 @@ void BuildingClass::Create_Damage_Fires(void)
 	if (count) {
 		int idx = Random_Pick(0, count - 1);
 		for (int i = 0; i < 8; i++) {
-			if (Class->DamageFireOffset[i] == DAT_0089C848) return;
+			if (Class->DamageFireOffset[i] == Point2D(COORD_NONE.X, COORD_NONE.Y)) return;
 			if (DamageFireAnims[i]) return;
 			Coord c = Coord(TacticalMap->Pixel_To_Lepton(Class->DamageFireOffset[i]), 0);
 			c += Render_Coord();
@@ -426,7 +425,6 @@ void BuildingClass::Remove_Damage_Fires(void)
 	}
 }
 
-bool FUN_004722C0(CaptureManagerClass const * manager);
 
 // FUNCTION: GAMEMD 0x0043C2D0
 RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageType message, int & param)
@@ -448,7 +446,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				if ((from->Fetch_RTTI() == RTTI_UNIT && !Class->UnitAbsorb) || (from->Fetch_RTTI() == RTTI_INFANTRY && !Class->InfantryAbsorb)) {
 					return(RADIO_NEGATIVE);
 				}
-				if (((TechnoClass *)from)->CaptureManager != NULL && FUN_004722C0(((TechnoClass *)from)->CaptureManager)) return(RADIO_NEGATIVE);
+				if (((TechnoClass *)from)->CaptureManager != NULL && ((TechnoClass *)from)->CaptureManager->IsControllingSomething()) return(RADIO_NEGATIVE);
 				if (Cargo.How_Many() + 1 <= Class->MaxPassengers && ((TechnoClass *)from)->Techno_Type_Class()->Size <= Class->SizeLimit) {
 					goto roger;
 				}
@@ -473,7 +471,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 			if (Class->IsArmory || Class->IsHospital) {
 				if (from->Fetch_RTTI() == RTTI_INFANTRY) {
 					InfantryClass * infantry = !from ? NULL : (from->Fetch_RTTI() == RTTI_INFANTRY ? (InfantryClass *)from : NULL);
-					if (infantry->CaptureManager != NULL && FUN_004722C0(infantry->CaptureManager)) return(RADIO_NEGATIVE);
+					if (infantry->CaptureManager != NULL && infantry->CaptureManager->IsControllingSomething()) return(RADIO_NEGATIVE);
 					if (infantry->IsMindControlled()) return(RADIO_NEGATIVE);
 					return(Ammo != 0 ? RADIO_ROGER : RADIO_NEGATIVE);
 				}
@@ -1859,7 +1857,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		if (Class->NaturalParticleSystem != NULL && ParticleSystems[2] == NULL) {
 			Coord sysloc = Class->NaturalParticleLocation;
-			ParticleSystems[2] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + sysloc, &Map[Get_Coord()], NULL, (Coord const &)DAT_0089C848, NULL);
+			ParticleSystems[2] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + sysloc, &Map[Get_Coord()], NULL, COORD_NONE, NULL);
 		}
 
 		if (Class == Rule->WallTower) {
@@ -2048,7 +2046,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 
 	if (ParticleSystems[7] == NULL && list.Count() > 0 && Get_Height_AGL() > -10) {
 		Coord off = Techno_Type_Class()->DestroySmokeOffset;
-		ParticleSystems[7] = new ParticleSystemClass(list[Random_Pick(0, list.Count() - 1)], PositionCoord + off, NULL, this, (Coord const &)DAT_0089C848, NULL);
+		ParticleSystems[7] = new ParticleSystemClass(list[Random_Pick(0, list.Count() - 1)], PositionCoord + off, NULL, this, COORD_NONE, NULL);
 	}
 
 	Strength = 0;
@@ -4123,7 +4121,7 @@ bool BuildingClass::Clear_Weapons_Factory_Bib(void)
 		TechnoClass * tech = cellptr->Cell_Techno(Point2D(0, 0), false, this);
 		if (tech != NULL) {
 			DebugString("Weapons factory clearing %s from bib\n", (const char *)tech->Techno_Type_Class()->IniName);
-			cellptr->Incoming((Coord const &)DAT_0089C848, true, true);
+			cellptr->Incoming(COORD_NONE, true, true);
 			for (FacingType f = FACING_FIRST; f < FACING_COUNT; f++) {
 				CellClass * cptr = &cellptr->Adjacent_Cell(f);
 				TechnoClass * tech = cptr->Cell_Techno(Point2D(0, 0), false, this);
@@ -5874,7 +5872,7 @@ bool BuildingClass::Can_Player_Move(void) const
 // FUNCTION: GAMEMD 0x0044F640
 Coord BuildingClass::Exit_Coord(int index) const
 {
-	if (Class->ExitCoordinate != (Coord const &)DAT_0089C848) {
+	if (Class->ExitCoordinate != COORD_NONE) {
 		return(Class->ExitCoordinate + PositionCoord);
 	}
 	return(Center_Coord());
@@ -6981,7 +6979,7 @@ WeaponDataStruct const * BuildingClass::Get_Class_Weapon_Data(int which) const
 	if (UpgradeLevel != 0) {
 		for (int i = 0; i < UpgradeLevel; i++) {
 			if (Upgrades[i] != NULL) {
-				WeaponDataStruct const * weapon = Upgrades[i]->Get_Weapon(which);
+				WeaponDataStruct const * weapon = Upgrades[i]->GetWeapon(which);
 				if (weapon->Weapon != NULL) {
 					return(weapon);
 				}
@@ -7915,9 +7913,9 @@ void BuildingClass::Cloaking_AI(bool fast)
 			Set_Anim_Translucency(TranslucencyLevel);
 			if (TranslucencyLevel == 0) {
 				Cloak = UNCLOAKED;
-				if (ParticleSystems[2] == NULL && Class->NaturalParticleLocation != (Coord const &)DAT_0089C848) {
+				if (ParticleSystems[2] == NULL && Class->NaturalParticleLocation != COORD_NONE) {
 					Coord coord = Coord(Class->NaturalParticleLocation);
-					ParticleSystems[2] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL, (Coord const &)DAT_0089C848, NULL);
+					ParticleSystems[2] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL, COORD_NONE, NULL);
 				}
 			}
 		}
@@ -8657,7 +8655,7 @@ void BuildingClass::GotHijacked(void)
 		BuildingClass * building = Map[infantry->Destination_Coord()].Cell_Building();
 		if (infantry->IsActive && building != NULL && building == this) {
 			if (infantry->NavCom == NULL || infantry->NavCom == building) {
-				infantry->Scatter((Coord const &)DAT_0089C848, true, true);
+				infantry->Scatter(COORD_NONE, true, true);
 			}
 		}
 	}
@@ -9377,7 +9375,7 @@ bool BuildingClass::FUN_004598D0(void) const
 }
 
 static inline bool _Same(Coord const & a, TPoint3D<int> const & b) {return(a == b);}
-static inline bool _Usable(Coord const & a) {return(a != (Coord const &)DAT_0089C848 && !(a == CELL_CENTER_COORD));}
+static inline bool _Usable(Coord const & a) {return(a != COORD_NONE && !(a == CELL_CENTER_COORD));}
 
 // FUNCTION: GAMEMD 0x00459900
 void BuildingClass::UpdateRefinerySmokeSystems(void)
@@ -9387,29 +9385,29 @@ void BuildingClass::UpdateRefinerySmokeSystems(void)
 		int frames = Class->RefinerySmokeFrames;
 		{
 		Coord offset = Class->RefinerySmokeOffsetOne;
-		if (offset != (Coord const &)DAT_0089C848 && !_Same(offset, CELL_CENTER_COORD)) {
-			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, (Coord const &)DAT_0089C848, NULL);
+		if (offset != COORD_NONE && !_Same(offset, CELL_CENTER_COORD)) {
+			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, COORD_NONE, NULL);
 			psys->FUN_006301F0(frames);
 		}
 		}
 		{
 		Coord offset = Class->RefinerySmokeOffsetTwo;
 		if (_Usable(offset)) {
-			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, (Coord const &)DAT_0089C848, NULL);
+			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, COORD_NONE, NULL);
 			psys->FUN_006301F0(frames);
 		}
 		}
 		{
 		Coord offset = Class->RefinerySmokeOffsetThree;
 		if (_Usable(offset)) {
-			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, (Coord const &)DAT_0089C848, NULL);
+			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, COORD_NONE, NULL);
 			psys->FUN_006301F0(frames);
 		}
 		}
 		{
 		Coord offset = Class->RefinerySmokeOffsetFour;
 		if (_Usable(offset)) {
-			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, (Coord const &)DAT_0089C848, NULL);
+			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, COORD_NONE, NULL);
 			psys->FUN_006301F0(frames);
 		}
 		}

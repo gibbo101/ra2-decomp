@@ -10375,7 +10375,7 @@ address,name,result,size,source,symbol
 0x005F7630,ObjectTypeClass::Get_Cameo_Data,MATCH,3,src/objtype.cpp,?Get_Cameo_Data@ObjectTypeClass@@UBEPBXXZ
 0x005F7640,ObjectTypeClass::Occupy_List,MATCH,91,src/objtype.cpp,?Occupy_List@ObjectTypeClass@@UBEPBVCell@@_N@Z
 0x005F76A0,_$E100,MATCH,1,src/objtype.cpp,_$E100
-0x005F76B0,FUN_005F76B0,MATCH,319,src/objtype.cpp,?FUN_005F76B0@@YIXXZ
+0x005F76B0,ObjectTypeClass::One_Time,MATCH,319,src/objtype.cpp,?One_Time@ObjectTypeClass@@SIXXZ
 0x005F77F0,FUN_005F77F0,MATCH,268,src/objtype.cpp,?FUN_005F77F0@@YIXXZ
 0x005F7900,ObjectTypeClass::Who_Can_Build_Me,MATCH,396,src/objtype.cpp,?Who_Can_Build_Me@ObjectTypeClass@@UBEPAVBuildingClass@@_N00PAVHouseClass@@@Z
 0x005F7A90,ObjectTypeClass::Fetch_Charger_Turret,MATCH,797,src/objtype.cpp,?Fetch_Charger_Turret@ObjectTypeClass@@QAE_NPBDH@Z
@@ -15088,7 +15088,7 @@ address,name,result,size,source,symbol
 0x006FBDC0,TechnoClass::Is_Ready_To_Cloak,MATCH,468,src/techno.cpp,?Is_Ready_To_Cloak@TechnoClass@@UBE_NXZ
 0x006FBFA0,TechnoClass::Select,MATCH,141,src/techno.cpp,?Select@TechnoClass@@UAE_NXZ
 0x006FC030,TechnoClass::CanBeSelectedNow,MATCH,89,src/techno.cpp,?CanBeSelectedNow@TechnoClass@@UBE_NXZ
-0x006FC090,TechnoClass::FUN_006FC090,MATCH,23,src/techno.cpp,?FUN_006FC090@TechnoClass@@QBE?AW4FireErrorType@@PAVAbstractClass@@H@Z
+0x006FC090,TechnoClass::GetFireErrorWithoutRange,MATCH,23,src/techno.cpp,?GetFireErrorWithoutRange@TechnoClass@@UBEHPAVAbstractClass@@H@Z
 0x006FC0B0,TechnoClass::Can_Fire,MATCH,3208,src/techno.cpp,?Can_Fire@TechnoClass@@UBE?AW4FireErrorType@@PAVAbstractClass@@H_N@Z
 0x006FCD40,TechnoClass::Stun,MATCH,109,src/techno.cpp,?Stun@TechnoClass@@UAEXXZ
 0x006FCDB0,TechnoClass::Assign_Target,MATCH,485,src/techno.cpp,?Assign_Target@TechnoClass@@UAEXPAVAbstractClass@@@Z
@@ -15229,7 +15229,7 @@ address,name,result,size,source,symbol
 0x0070D7A0,TechnoClass::Remove_Damage_Particle,MATCH,61,src/techno.cpp,?Remove_Damage_Particle@TechnoClass@@QAEXXZ
 0x0070D7E0,TechnoClass::Enter_Object_Nearby,MATCH,263,src/techno.cpp,?Enter_Object_Nearby@TechnoClass@@QAE_NXZ
 0x0070D8F0,TechnoClass::Move_To_Object_Nearby,MATCH,142,src/techno.cpp,?Move_To_Object_Nearby@TechnoClass@@QAE_NXZ
-0x0070D980,TechnoClass::Scatter_Incoming_Infantry,MATCH,1,src/techno.cpp,?Scatter_Incoming_Infantry@TechnoClass@@QBEXXZ
+0x0070D980,TechnoClass::GotHijacked,MATCH,1,src/techno.cpp,?GotHijacked@TechnoClass@@UAEXXZ
 0x0070D990,TechnoClass::Update_Radar_Position,MATCH,693,src/techno.cpp,?Update_Radar_Position@TechnoClass@@UAEX_N@Z
 0x0070DC50,TechnoClass::FUN_0070DC50,MATCH,15,src/techno.cpp,?FUN_0070DC50@TechnoClass@@QBE_NXZ
 0x0070DC60,TechnoClass::Has_Turret_Weapons,MATCH,15,src/techno.cpp,?Has_Turret_Weapons@TechnoClass@@QBE_NXZ
@@ -15238,10 +15238,10 @@ address,name,result,size,source,symbol
 0x0070DCF0,TechnoClass::FUN_0070DCF0,MATCH,7,src/techno.cpp,?FUN_0070DCF0@TechnoClass@@QBEHXZ
 0x0070DD00,TechnoClass::FUN_0070DD00,MATCH,28,src/techno.cpp,?FUN_0070DD00@TechnoClass@@QAEHXZ
 0x0070DD20,TechnoClass::Get_Current_Weapon_Number,MATCH,34,src/techno.cpp,?Get_Current_Weapon_Number@TechnoClass@@QBEHXZ
-0x0070DD50,TechnoClass::FUN_0070DD50,MATCH,28,src/techno.cpp,?FUN_0070DD50@TechnoClass@@QBE_NXZ
-0x0070DD70,TechnoClass::FUN_0070DD70,MATCH,24,src/techno.cpp,?FUN_0070DD70@TechnoClass@@QBEHXZ
-0x0070DD90,TechnoClass::FUN_0070DD90,MATCH,6,src/techno.cpp,?FUN_0070DD90@TechnoClass@@QBEHXZ
-0x0070DDA0,TechnoClass::FUN_0070DDA0,MATCH,24,src/techno.cpp,?FUN_0070DDA0@TechnoClass@@QBEHXZ
+0x0070DD50,TechnoClass::IsAreaFire,MATCH,28,src/techno.cpp,?IsAreaFire@TechnoClass@@UBE_NXZ
+0x0070DD70,TechnoClass::IsNotSprayAttack,MATCH,24,src/techno.cpp,?IsNotSprayAttack@TechnoClass@@UBEHXZ
+0x0070DD90,TechnoClass::GetSecondaryWeaponIndex,MATCH,6,src/techno.cpp,?GetSecondaryWeaponIndex@TechnoClass@@UBEHXZ
+0x0070DDA0,TechnoClass::IsNotSprayAttack2,MATCH,24,src/techno.cpp,?IsNotSprayAttack2@TechnoClass@@UBEHXZ
 0x0070DDC0,TechnoClass::FUN_0070DDC0,MATCH,7,src/techno.cpp,?FUN_0070DDC0@TechnoClass@@QBEHXZ
 0x0070DDD0,TechnoClass::SetCurrentWeaponStage,MATCH,17,src/techno.cpp,?SetCurrentWeaponStage@TechnoClass@@QAEXH@Z
 0x0070DDF0,TechnoClass::FUN_0070DDF0,MATCH,7,src/techno.cpp,?FUN_0070DDF0@TechnoClass@@QAEHXZ
@@ -15294,9 +15294,9 @@ address,name,result,size,source,symbol
 0x0070F770,TechnoClass::Shorten_Targeting_Timer,MATCH,98,src/techno.cpp,?Shorten_Targeting_Timer@TechnoClass@@QAEXXZ
 0x0070F7E0,TechnoClass::TargetingTimerFinished,MATCH,53,src/techno.cpp,?TargetingTimerFinished@TechnoClass@@QAE_NXZ
 0x0070F820,TechnoClass::GetOriginalOwner,MATCH,47,src/techno.cpp,?GetOriginalOwner@TechnoClass@@QBEPAVHouseClass@@XZ
-0x0070F850,TechnoClass::FUN_0070F850,MATCH,51,src/techno.cpp,?FUN_0070F850@TechnoClass@@QAEXXZ
+0x0070F850,TechnoClass::Guard,MATCH,51,src/techno.cpp,?Guard@TechnoClass@@UAEXXZ
 0x0070F890,TechnoClass::FUN_0070F890,MATCH,90,src/techno.cpp,?FUN_0070F890@TechnoClass@@QAEXH@Z
-0x0070F8F0,TechnoClass::FUN_0070F8F0,MATCH,602,src/techno.cpp,?FUN_0070F8F0@TechnoClass@@QAE?AVCell@@HI@Z
+0x0070F8F0,TechnoClass::ScanForTiberium,MATCH,602,src/techno.cpp,?ScanForTiberium@TechnoClass@@UAE?AVCell@@H_N@Z
 0x0070FB50,TechnoClass::FUN_0070FB50,MATCH,123,src/techno.cpp,?FUN_0070FB50@TechnoClass@@QBE_NXZ
 0x0070FBD0,UnitClass::IsDeactivated,MATCH,7,src/techno.cpp,?IsDeactivated@UnitClass@@QBE_NXZ
 0x0070FBE0,TechnoClass::Reactivate,MATCH,166,src/techno.cpp,?Reactivate@TechnoClass@@QAEXXZ
@@ -15310,7 +15310,7 @@ address,name,result,size,source,symbol
 0x0070FEE0,TechnoClass::ReleaseLocomotor,MATCH,278,src/techno.cpp,?ReleaseLocomotor@TechnoClass@@QAEX_N@Z
 0x00710000,TechnoClass::ImbueLocomotor,MATCH,1039,src/techno.cpp,?ImbueLocomotor@TechnoClass@@QAEXPAVFootClass@@U_GUID@@@Z
 0x00710410,TechnoClass::AnimPointerExpired,MATCH,77,src/techno.cpp,?AnimPointerExpired@TechnoClass@@UAEXPAVAnimClass@@@Z
-0x00710460,TechnoClass::FUN_00710460,MATCH,16,src/techno.cpp,?FUN_00710460@TechnoClass@@QAEXXZ
+0x00710460,TechnoClass::Destroy,MATCH,16,src/techno.cpp,?Destroy@TechnoClass@@UAEXXZ
 0x00710470,TechnoClass::EnteredOpenTopped,MATCH,43,src/techno.cpp,?EnteredOpenTopped@TechnoClass@@QAEXPAV1@@Z
 0x007104A0,TechnoClass::ExitedOpenTopped,MATCH,18,src/techno.cpp,?ExitedOpenTopped@TechnoClass@@QAEXPAV1@@Z
 0x007104C0,TechnoClass::MarkPassengersAsExited,MATCH,42,src/techno.cpp,?MarkPassengersAsExited@TechnoClass@@QAEXXZ
@@ -15364,7 +15364,7 @@ address,name,result,size,source,symbol
 0x00716DC0,TechnoTypeClass::Save,MATCH,729,src/techtype.cpp,?Save@TechnoTypeClass@@UAGJPAUIStream@@H@Z
 0x007170A0,TechnoTypeClass::GetSizeMax,MATCH,255,src/techtype.cpp,?GetSizeMax@TechnoTypeClass@@UAGJPAT_ULARGE_INTEGER@@@Z
 0x007171A0,TechnoTypeClass::Compute_CRC,MATCH,1554,src/techtype.cpp,?Compute_CRC@TechnoTypeClass@@UBEXAAVCRCEngine@@@Z
-0x007177C0,TechnoTypeClass::GetWeapon,MATCH,23,src/techtype.cpp,?GetWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z
+0x007177C0,TechnoTypeClass::GetWeapon,MATCH,23,src/techtype.cpp,?GetWeapon@TechnoTypeClass@@QBEPBUYRWeaponDataStruct@@H@Z
 0x007177E0,TechnoTypeClass::GetEliteWeapon,MATCH,23,src/techtype.cpp,?GetEliteWeapon@TechnoTypeClass@@QAEPAUYRWeaponDataStruct@@H@Z
 0x00717800,TechnoTypeClass::GetFlightLevel,MATCH,23,src/techtype.cpp,?GetFlightLevel@TechnoTypeClass@@UBEHXZ
 0x00717820,TechnoTypeClass::Load_Palette,MATCH,32,src/techtype.cpp,?Load_Palette@TechnoTypeClass@@QAEXXZ
