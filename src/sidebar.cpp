@@ -2898,17 +2898,17 @@ char const * SidebarClass::Help_Text(int id)
 	bool disabled = false;
 	if (id == 200) {
 		text = StringTable::LoadString("Tip:ScrollUp", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13cd);
-		disabled = !FUN_004E1470(&Waypoint);
+		disabled = !Waypoint.Is_Enabled();
 	} else if (id == 201) {
 		text = StringTable::LoadString("Tip:ScrollDown", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13d3);
-		disabled = !FUN_004E1470(&Upgrade);
+		disabled = !Upgrade.Is_Enabled();
 	} else if (id >= 203 && id < 207) {
 		int tab = id - 203;
 		if (tab == 0) text = StringTable::LoadString("Tip:Tab1", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13db);
 		else if (tab == 1) text = StringTable::LoadString("Tip:Tab2", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13dd);
 		else if (tab == 2) text = StringTable::LoadString("Tip:Tab3", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13df);
 		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
-		disabled = !FUN_004E1470(&TabButtons[tab]);
+		disabled = !TabButtons[tab].Is_Enabled();
 	} else {
 		int rows = Max_Visible();
 		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);

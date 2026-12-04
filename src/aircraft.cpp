@@ -59,7 +59,6 @@ template class TVelocity2D<double>;
 template class TVelocity3D<double>;
 template class IndexClass<int, AbstractClass *>;
 
-extern int __fastcall FUN_0050C170(char const * name);
 
 // SYNTHETIC: GAMEMD 0x00413AC0 SYMBOL
 // _$E117
@@ -2273,7 +2272,7 @@ void AircraftClass::Read_INI(CCINIClass & ini)
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
-		inhouse = FUN_0050C170(strtok(buf, ","));
+		inhouse = HouseClass::FindIndexByName(strtok(buf, ","));
 		if (inhouse != -1) {
 			classid = AircraftTypeClass::From_Name(strtok(NULL, ","));
 
