@@ -65,7 +65,7 @@ extern bool DAT_00ABFDD4;
 extern bool DAT_00ABFDD5;
 void __cdecl FUN_004068E0(char const * format, ...);
 double __cdecl FUN_004CAC40(double);
-DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
+
 
 
 // FUNCTION: GAMEMD 0x005D5AC0
@@ -503,7 +503,7 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 // FUNCTION: GAMEMD 0x005D6BE0
 bool MultiplayerGameMode::StartingPositionsToHouseBaseCells(char unused)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(unused);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(unused);
 	for (int i = 0; i < Houses.Count(); i++) {
 		HouseClass * house = Houses[i];
 		if (!house->Class->IsMultiplayPassive) {
@@ -520,7 +520,7 @@ bool MultiplayerGameMode::StartingPositionsToHouseBaseCells(char unused)
 // FUNCTION: GAMEMD 0x005D6C70
 bool MultiplayerGameMode::StartingPositionsToHouseBaseCells2(bool arg)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char used[16];
 	for (int slot = 0; slot < 16; slot++) {
 		if (Scen->HouseIndices[slot] == -1) {

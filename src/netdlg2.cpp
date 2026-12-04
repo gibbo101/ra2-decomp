@@ -108,7 +108,7 @@ void __fastcall FUN_005E3010(HWND window, int init);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 extern wchar_t const DAT_00887734[];
 
-bool __fastcall FUN_006951F0(char const * name, unsigned int length, char const * digest, bool official, bool flag);
+bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 bool __fastcall FUN_00693B70(char * name, int type, bool flag);
 void FUN_0058BC20(void);
 
@@ -1277,7 +1277,7 @@ bool Net2ReadyToGo(int load_game)
 
 	Ipx.Set_Timing(Ipx.Global_Response_Time() + 2 > 30 ? Ipx.Global_Response_Time() + 2 : 30, (unsigned int)-1, 1000);
 
-	if (FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, true) == true) {
+	if (Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, true) == true) {
 		DebugString("Found local scenario, file name is %d\n", Session.ScenarioFileName);
 
 		memset(&packet, 0, sizeof(packet));

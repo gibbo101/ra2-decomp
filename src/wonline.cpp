@@ -8440,7 +8440,7 @@ namespace OwnerDraw {
 char * __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 }
 
-bool __fastcall FUN_006951F0(char const * name, unsigned int length, char const * digest, bool official, bool flag);
+bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 bool __fastcall FUN_00693B70(char * name, int type, bool flag);
 bool __fastcall FUN_00694760(char * name, int type, bool a, bool b);
 void FUN_0058BC20(void);
@@ -8561,7 +8561,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 
 	} else {
 
-		if (FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, true)) {
+		if (Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, true)) {
 			memset(&packet, 0, sizeof(packet));
 			packet.Command = NET_READY_TO_GO;
 			if (dont_go) {
@@ -13701,7 +13701,7 @@ STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * chann
 			FUN_004068E0(DAT_0084AE74);
 		}
 		if (timer > 900 && (!MultiplayerMapPreview || !MultiplayerMapPreview->Get_Preview_Surface()) && !g_RecievingPreview) {
-			if (Session.ScenarioFileName[0] && !FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, false)) {
+			if (Session.ScenarioFileName[0] && !Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, false)) {
 				isnew = true;
 				FUN_004068E0(DAT_0084AE4C);
 			} else {
@@ -13710,7 +13710,7 @@ STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * chann
 		}
 		if (!Session.Is_Random_Map()) {
 			bool exists = false;
-			if (FUN_006951F0(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, false)) {
+			if (Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial, false)) {
 				{
 					RawFileClass file(Session.ScenarioFileName);
 					if (file.Is_Available()) exists = true;

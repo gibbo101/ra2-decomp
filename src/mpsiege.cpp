@@ -49,7 +49,7 @@
 // _$E41
 
 void __cdecl FUN_004068E0(char const * format, ...);
-DynamicVectorClass<Cell> __fastcall FUN_00688380(char arg);
+
 int __fastcall FUN_00688ED0(ObjectClass * object, Cell const & cell, int flag);
 
 // FUNCTION: GAMEMD 0x005CA630
@@ -137,7 +137,7 @@ bool MultiplayerSiege::UnfixAlliances(void)
 // FUNCTION: GAMEMD 0x005CA800
 bool MultiplayerSiege::StartingPositionsToHouseBaseCells2(bool arg)
 {
-	DynamicVectorClass<Cell> cells = FUN_00688380(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char used[16];
 	memset(used, 0, sizeof(used));
 	int defender = 0;

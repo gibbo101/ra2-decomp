@@ -719,7 +719,7 @@ bool Load_Game(const char * file_name)
 	Map.Reposition_Sidebar();
 	TiberiumClass::Init_Tiberium_Growth_System();
 	TiberiumClass::Init_Tiberium_Spread_System();
-	Map.sub_657CE0();
+	Map.Complete_Radar_Refresh();
 	ScenarioActive = true;
 	TacticalActive = true;
 	Toggle_Display_Mode(true);
