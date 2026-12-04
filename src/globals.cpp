@@ -474,6 +474,9 @@ DynamicVectorClass<TagClass *> LogicTags;
 // _$E391
 SessionClass Session;
 
+ScenarioClass * Scen;
+HouseClass * PlayerPtr;
+
 // SYNTHETIC: GAMEMD 0x004E8050 SYMBOL
 // _$E389
 
