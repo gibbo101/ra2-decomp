@@ -3288,7 +3288,7 @@ address,name,symbol,evidence
 0x00B77F20,WDT_Faction_Name::dis,src/worlddom.cpp::_?dis@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E74 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77F08,WDT_Faction_Name::all,src/worlddom.cpp::_?all@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E75 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77F30,WDT_Faction_Name::sov,src/worlddom.cpp::_?sov@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E76 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77EF0,WDT_Faction_Name::xx,src/worlddom.cpp::_?xx@?3??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E77 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77EF0,WDT_Faction_Name::xx,src/worlddom.cpp::_?xx@?4??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E77 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77EC0,WDT_Country_Name::na,src/worlddom.cpp::_?na@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E79 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77EC8,WDT_Country_Name::eu,src/worlddom.cpp::_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E80 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77F1C,WDT_Country_Name::as,src/worlddom.cpp::_?as@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E81 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
