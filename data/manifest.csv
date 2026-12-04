@@ -14387,8 +14387,8 @@ address,size,symbol,source,sha256
 0x006C89D0,15,??1StaticBufferClass@@QAE@XZ,src/stbuffer.cpp,d2b7eb45c6037c4e63f643a83f54d9c5bac91557126aa91bc48687be3f74e4d9
 0x006C89E0,304,?Add@StaticBufferClass@@QAEPAUEntry@1@AAVSurface@@ABUSurfaceRegion@@@Z,src/stbuffer.cpp,1d3456ecc12d3293003c02489440af8889fca109db85c64fe803acd3b641fe22
 0x006C8B10,304,?Add@StaticBufferClass@@QAEPAUEntry@1@AAVSurface@@ABV?$TRect@H@@FF@Z,src/stbuffer.cpp,48812ef8e0d0f3c8247a37de495a8667ae2cf4ee9d733730577e3f8ebe5254c7
-0x006C8C40,10,?GetTime@SystemTimer@@SIKXZ,src/stbuffer.cpp,f8a2617ea9394730b6c02512237bac06e406279f56fae63b097a022daf8f913f
-0x006C8C50,10,?FUN_006C8C50@@YIKXZ,src/stbuffer.cpp,f8a2617ea9394730b6c02512237bac06e406279f56fae63b097a022daf8f913f
+0x006C8C40,10,??RSystemTimerClass@@QBEHXZ,src/stimer.cpp,f8a2617ea9394730b6c02512237bac06e406279f56fae63b097a022daf8f913f
+0x006C8C50,10,??BSystemTimerClass@@QBEHXZ,src/stimer.cpp,f8a2617ea9394730b6c02512237bac06e406279f56fae63b097a022daf8f913f
 0x006C8C60,23,_$E41,src/stlscore.cpp,3c8d755deb8346881ff669b4f16aad58a1502ad3c1d61493080d9a1ecebe6725
 0x006C8C80,40,_$E2,src/stlscore.cpp,a065c26b4b7647200eeef022d49377c3aefaeea61ce055d57c70bff62a40cda4
 0x006C8CB0,19,_$E5,src/stlscore.cpp,aaf9a2cf5cf0da3dd153a81593e6f9151f33b67db2fcd09987554d6ea0daa936
