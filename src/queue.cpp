@@ -211,23 +211,27 @@ FrameSyncStruct::FrameSyncStruct(void)
 FrameSyncStruct SyncBarFrameSync[7];
 
 
-void __fastcall FUN_00543090(IPXManagerClass *ipx);
-void __fastcall FUN_00543080(IPXManagerClass *ipx);
+static inline void Set_Queue_Global_Channel_Flag(bool enabled)
+{
+	if (Session.Type == GAME_INTERNET) {
+		if (enabled) {
+			Ipx.Global_Channel_Set_FieldC8();
+		} else {
+			Ipx.Global_Channel_Clear_FieldC8();
+		}
+	}
+}
 
 // FUNCTION: GAMEMD 0x00646D50
 void Queue_Ipx_Set(void)
 {
-	if (Session.Type == GAME_INTERNET) {
-		FUN_00543090(&Ipx);
-	}
+	Set_Queue_Global_Channel_Flag(true);
 }
 
 // FUNCTION: GAMEMD 0x00646D70
 void Queue_Ipx_Clear(void)
 {
-	if (Session.Type == GAME_INTERNET) {
-		FUN_00543080(&Ipx);
-	}
+	Set_Queue_Global_Channel_Flag(false);
 }
 
 // SYNTHETIC: GAMEMD 0x00646D90 SYMBOL
