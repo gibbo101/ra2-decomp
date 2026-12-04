@@ -46,21 +46,21 @@
 
 #include "srfcache.h"
 
-extern char *DAT_00844AE8;
-extern char *DAT_00844AEC;
-extern char *DAT_00844AF0;
-extern char *DAT_00844AF4;
-extern char *DAT_00844AF8;
-extern char *DAT_00844AFC;
-extern char *DAT_00844B00;
-extern char *DAT_00844B04;
-extern char *DAT_00844B08;
-extern char *DAT_00844B0C;
-extern char *DAT_00844B10;
-extern char *DAT_00844B14;
-extern char *DAT_00844B18;
-extern char *DAT_00844B1C;
-extern char *DAT_00844B20;
+char *DAT_00844AE8 = "rani.pcx";
+char *DAT_00844AEC = "obsi.pcx";
+char *DAT_00844AF0 = "usai.pcx";
+char *DAT_00844AF4 = "japi.pcx";
+char *DAT_00844AF8 = "frai.pcx";
+char *DAT_00844AFC = "geri.pcx";
+char *DAT_00844B00 = "gbri.pcx";
+char *DAT_00844B04 = "djbi.pcx";
+char *DAT_00844B08 = "arbi.pcx";
+char *DAT_00844B0C = "lati.pcx";
+char *DAT_00844B10 = "rusi.pcx";
+char *DAT_00844B14 = "yrii.pcx";
+char *DAT_00844B18 = "pingg.pcx";
+char *DAT_00844B1C = "pingy.pcx";
+char *DAT_00844B20 = "pingr.pcx";
 
 void __fastcall FUN_00603D30(HWND dialog, Surface * surface);
 int __fastcall FUN_004E37D0(int side);
