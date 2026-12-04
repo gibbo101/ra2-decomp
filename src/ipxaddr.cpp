@@ -34,7 +34,7 @@ struct StreamerThreadData {
 void __fastcall Audio_File_Close_Stream(void);
 void __fastcall StreamerThreadFlush(void);
 
-extern int DAT_00AA0374;
+int DAT_00AA0374;
 CRITICAL_SECTION DAT_00AA0418;
 int DAT_00AA0444;
 int DAT_00AA0448;
@@ -44,21 +44,21 @@ STM_STREAM * DAT_00AA045C;
 STM_ACCESS * DAT_00AA0460;
 STM_ACCESS * DAT_00AA0464;
 FILE * DAT_00AA0468;
-extern int DAT_00AA046C;
-extern int DAT_00AA0470;
-extern int DAT_00AA0474;
+int DAT_00AA046C;
+int DAT_00AA0470;
+int DAT_00AA0474;
 CRITICAL_SECTION DAT_00AA0400;
-extern int DAT_00AA0434;
-extern int DAT_00AA0438;
-extern short DAT_00AA0168[256];
-extern int IPXProtocol;
+int DAT_00AA0434;
+int DAT_00AA0438;
+short DAT_00AA0168[256];
+int IPXProtocol = 1;
 extern int MessageLoopCount;
-extern int DAT_00AA043C;
-extern int DAT_00AA0440;
-extern int DAT_00AA0478;
-extern int DAT_00AA0368;
+int DAT_00AA043C;
+int DAT_00AA0440;
+int DAT_00AA0478;
+int DAT_00AA0368;
 unsigned int DAT_00AA036C;
-extern int DAT_00AA0370;
+int DAT_00AA0370;
 
 struct MouseRecord {
 	int Frame;
