@@ -26,6 +26,7 @@
 #include "vector.h"
 #include "vcursor.h"
 #include "wdtnet.h"
+#include "wdtfaction.h"
 #include "worlddom.h"
 
 #define IID_DEFINED
@@ -202,7 +203,7 @@ void Selection::Init_Sounds(INIClass const & ini, Wstring const & section)
 void Selection::Init_Target(INIClass const & ini, Wstring const & section)
 {
 	Wstring buffer;
-	Wstring faction_name = *FUN_007AF2A0(TourCampaign->Get_Faction());
+	Wstring faction_name = WDT_Faction_Name(TourCampaign->Get_Faction());
 
 	bool found;
 	{

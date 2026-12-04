@@ -15,6 +15,7 @@
 #include "ini.h"
 #include "mixfile.h"
 #include "wdtnet.h"
+#include "wdtfaction.h"
 #include "geometry.h"
 
 #include <math.h>
@@ -107,7 +108,7 @@ void YRVoices::Init(INIClass const & ini, Wstring const & section)
 // WorldDominationTour::YRVoices::Init_Standalone
 void YRVoices::Init_Standalone(INIClass const & ini, Wstring const & section, int voice, Wstring const & name)
 {
-	Wstring entry = operator+(*FUN_007AF2A0(Side), name);
+	Wstring entry = operator+(WDT_Faction_Name(Side), name);
 	Wstring result;
 	{
 		Wstring none("");
@@ -218,7 +219,7 @@ extern char DAT_00889F64[];
 // WorldDominationTour::YRVoices::Category::Read_Voiceover
 void YRVoices::Category::Read_Voiceover(INIClass const & ini, Wstring const & section, int side, int outcome, Wstring const & name)
 {
-	Wstring entry = operator+(*FUN_007AF2A0(side), Name).operator+(name);
+	Wstring entry = operator+(WDT_Faction_Name(side), Name).operator+(name);
 	Wstring result;
 	{
 		Wstring none(DAT_00889F64);
