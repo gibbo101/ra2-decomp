@@ -910,37 +910,37 @@ template class DynamicVectorClass<MultiplayerGameMode *>;
 #include "mpbattle.h"
 
 // FUNCTION: GAMEMD 0x005D8170
-MultiplayerGameMode * MPBattleInit::Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+MultiplayerBattle * __stdcall Allocate_MPBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
 {
 	return(new MultiplayerBattle(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
 }
 
 // FUNCTION: GAMEMD 0x005D81B0
-MultiplayerGameMode * MPManBattleInit::Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+MultiplayerManBattle * __stdcall Allocate_MPManBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
 {
 	return(new MultiplayerManBattle(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
 }
 
 // FUNCTION: GAMEMD 0x005D81F0
-MultiplayerGameMode * MPSiegeInit::Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+MultiplayerSiege * __stdcall Allocate_MPSiege(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
 {
 	return(new MultiplayerSiege(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
 }
 
 // FUNCTION: GAMEMD 0x005D8230
-MultiplayerGameMode * MPUnholyAllianceInit::Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+UnholyAlliance * __stdcall Allocate_MPUnholyAlliance(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
 {
 	return(new UnholyAlliance(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
 }
 
 // FUNCTION: GAMEMD 0x005D8270
-MultiplayerGameMode * MPFreeForAllInit::Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+FreeForAll * __stdcall Allocate_MPFreeForAll(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
 {
 	return(new FreeForAll(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
 }
 
 // FUNCTION: GAMEMD 0x005D82B0
-MultiplayerGameMode * MPMegawealthInit::Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+MPCooperative * __stdcall Allocate_MPCoop(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
 {
 	return(new MPCooperative(title, tooltip, inifile, mapfilter, aiallowed, modeindex));
 }
