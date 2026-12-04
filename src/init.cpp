@@ -840,7 +840,6 @@ extern unsigned char DAT_00ABCE08;
 
 #include "ownertalk.h"
 
-extern ConnectionClass * DAT_00A8EA0C;
 bool Load_Recording_Values(CCFileClass & file);
 bool Save_Recording_Values(CCFileClass & file);
 
@@ -1002,7 +1001,7 @@ restart:
 
 			if (PacketTransport != NULL) {
 				if (Session.ViaPacketRouter) {
-					if (DAT_00A8EA0C) {
+					if (Ipx.LobbyChannel) {
 						OwnerTalk.Send_Shutdown();
 					}
 					Session.ViaPacketRouter = false;
