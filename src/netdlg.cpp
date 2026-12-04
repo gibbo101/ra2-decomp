@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "netdlg.h"
 #include "_map.h"
 #include "_rules.h"
@@ -27,6 +28,8 @@
 #include <ctime>
 #include <math.h>
 #include "geometry.h"
+
+extern int WestwoodOnline_Tournament;
 
 // SYNTHETIC: GAMEMD 0x005DA4B0 SYMBOL
 // _$E2
@@ -86,7 +89,6 @@ void Shutdown_Network(void)
 	PacketTransport = NULL;
 }
 
-namespace Unsorted { extern int CurrentFrame; }
 namespace Game { namespace Network { extern int Tournament; } }
 extern void __cdecl FUN_004068E0(char const *, ...);
 extern NodeNameType * LobbyOpenEntry;
@@ -125,13 +127,13 @@ void __fastcall Destroy_Connection(int id, int error)
 	Ipx.Delete_Connection(id);
 
 	if (error) {
-		if (Unsorted::CurrentFrame == 0) {
+		if (::Frame == 0) {
 			housep->Flag_To_Die();
 		} else {
 			OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::REMOVEPLAYER, id));
 		}
 	} else if (Session.Type == GAME_INTERNET) {
-		if (Game::Network::Tournament) {
+		if (WestwoodOnline_Tournament) {
 			housep->Flag_To_Die();
 		}
 		if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {

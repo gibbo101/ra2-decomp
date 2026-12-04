@@ -7,6 +7,15 @@
 #include "_convert.h"
 #include "vector.h"
 
+ConvertClass * CameoDrawer;
+ConvertClass * VoxelDrawer;
+ConvertClass * TerrainDrawer;
+ConvertClass * TiberiumDrawer;
+ConvertClass * AnimDrawer;
+ConvertClass * NormalDrawer;
+ConvertClass * MouseDrawer;
+ConvertClass * SidebarDrawer;
+
 // SYNTHETIC: GAMEMD 0x0040C1B0 SYMBOL
 // _$E4
 // SYNTHETIC: GAMEMD 0x0040C1F0 SYMBOL

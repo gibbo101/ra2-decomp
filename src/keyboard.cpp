@@ -13,6 +13,8 @@
 #define	ARRAY_SIZE(x)		int(sizeof(x)/sizeof(x[0]))
 
 
+KeyboardClass * Keyboard;
+
 // SYNTHETIC: GAMEMD 0x0054EC40 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0054EC60 SYMBOL

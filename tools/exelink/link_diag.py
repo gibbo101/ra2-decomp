@@ -15,7 +15,7 @@ needs the toolchain and the object build, never the retail binary.
 
 Usage:
   tools/exelink/build.py
-  tools/exelink/link_diag.py --objdir OBJDIR [--out DIR] [--json FILE]
+  tools/exelink/link_diag.py --objdir OBJDIR [--strict] [--out DIR] [--json FILE]
 """
 
 import argparse
@@ -38,9 +38,8 @@ TOOL_LIBS = ["LIBCMT.LIB", "COMSUPP.LIB", "LIBCPMT.LIB"]
 IMPORT_LIBS = ["KERNEL32.LIB", "USER32.LIB", "GDI32.LIB", "ADVAPI32.LIB", "SHELL32.LIB",
                "OLE32.LIB", "OLEAUT32.LIB", "WINMM.LIB", "WSOCK32.LIB", "DDRAW.LIB",
                "DSOUND.LIB", "VERSION.LIB", "COMCTL32.LIB", "IMM32.LIB"]
-# /OPT:NOREF keeps every reference visible.
-LINK_FLAGS = ["/NOLOGO", "/FORCE", "/SUBSYSTEM:WINDOWS", "/FIXED", "/BASE:0x400000",
-              "/INCREMENTAL:NO", "/OPT:NOREF", "/MACHINE:IX86"]
+LINK_FLAGS = ["/NOLOGO", "/SUBSYSTEM:WINDOWS", "/FIXED", "/BASE:0x400000",
+              "/INCREMENTAL:NO", "/MACHINE:IX86"]
 # Retail code range of the statically linked CRT and COMSUPP block. A
 # placeholder FUN_<addr> inside it names a toolchain-library function.
 CRT_CODE = (0x7C8A8E, 0x7E1000)
@@ -141,19 +140,35 @@ def build_bink_lib(vc6, env, out):
 
 
 def object_paths(objdir):
+    import build
+
     index = json.loads((objdir / "objects.json").read_text(encoding="utf-8"))
-    if not index.get("success"):
+    if index.get("success") is False:
         raise ValueError("object index records an unsuccessful build; rebuild first")
-    return [objdir / item["object"] for item in index["objects"]]
+    # Older build.py indices contain only entries, including after a partial build.
+    expected = {src.relative_to(paths.ROOT).as_posix() for src in build.sources()}
+    items = index["objects"]
+    if len(items) != len(expected) or {item["source"] for item in items} != expected:
+        raise ValueError("object index does not cover every project source; rebuild first")
+    objects = []
+    for item in items:
+        obj = objdir / Path(item["source"]).with_suffix(".obj")
+        if obj != objdir / item["object"] or not obj.is_file():
+            raise ValueError(f"missing or incorrect object for {item['source']}")
+        objects.append(obj)
+    return objects
 
 
-def run_link(objdir, out):
+def run_link(objdir, out, strict=False):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     rsp = out / "link.rsp"
-    lines = LINK_FLAGS + ["/OUT:" + wine_path(out / "diag.exe"), "/MAP:" + wine_path(out / "diag.map")]
+    image = out / ("strict.exe" if strict else "diag.exe")
+    image.unlink(missing_ok=True)
+    flags = ["/OPT:REF", "/OPT:NOICF"] if strict else ["/FORCE", "/OPT:NOREF"]
+    lines = LINK_FLAGS + flags + [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
     lines += [f'"{wine_path(o)}"' for o in objects]
     lines += TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
@@ -165,7 +180,7 @@ def run_link(objdir, out):
     library_names = set()
     for name in TOOL_LIBS:
         library_names |= archive_symbols(libdir / name)
-    return log, proc.returncode, (out / "diag.exe").is_file(), library_names, len(objects)
+    return log, proc.returncode, image.is_file(), library_names, len(objects)
 
 
 def unix_object(name, objdir):
@@ -205,17 +220,19 @@ def report(log, library_names, objdir):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--objdir", type=Path, default=paths.OBJDIR)
-    ap.add_argument("--out", type=Path, default=paths.WORK / "link_diag")
+    ap.add_argument("--strict", action="store_true", help="link reachable code and require LINK to succeed")
+    ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
     args = ap.parse_args(argv)
-    objdir, out = args.objdir.resolve(), args.out.resolve()
+    objdir = args.objdir.resolve()
+    out = (args.out or paths.WORK / ("link_strict" if args.strict else "link_diag")).resolve()
     try:
-        log, code, linked, library_names, nobj = run_link(objdir, out)
+        log, code, linked, library_names, nobj = run_link(objdir, out, args.strict)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
     result = report(log, library_names, objdir)
-    result.update({"objects": nobj, "link_exit_code": code, "image_written": linked})
+    result.update({"objects": nobj, "strict": args.strict, "link_exit_code": code, "image_written": linked})
     path = args.json or out / "report.json"
     path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(f"{nobj} objects linked; LINK exit {code}; image {'written' if linked else 'NOT written'}")
@@ -224,7 +241,9 @@ def main(argv=None):
         print(f"  {kind:<9} {result['counts'][kind]:>6}   ({result['with_address'][kind]} name a retail "
               f"address; {result['distinct_addresses'][kind]} distinct)")
     print(f"duplicate definitions: {result['duplicate_definitions']}")
-    print(f"report: {path}  (diagnostic only; not an engine image)")
+    print(f"report: {path}")
+    if args.strict:
+        return 0 if code == 0 and linked else 1
     return 0 if linked else 1
 
 

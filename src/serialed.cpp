@@ -37,6 +37,8 @@
 #define ListBox_FindString(h, i, s) ((int)SendMessage((h), 0x4c4, (i), (LPARAM)(s)))
 #define ComboBox_GetLBText(h, i, s) ((int)SendMessage((h), 0x4bd, (i), (LPARAM)(s)))
 
+namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+
 // SYNTHETIC: GAMEMD 0x006954C0 SYMBOL
 // _$E9
 static inline int ComboBox_AddString(HWND h, const void *s) { return (int)SendMessage(h, 0x4c2, 0, (LPARAM)s); }
@@ -83,7 +85,7 @@ BOOL CALLBACK Com_Settings_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 bool SerialEdit::Dialog(SerialSettingsType *settings)
 {
 	RC = -1;
-	_Dialog = OwnerDraw::Begin_Dialog(IDD_SERIAL_SETTINGS, (DLGPROC)Com_Settings_Dialog_Proc, 0);
+	_Dialog = UI::BeginDialog(IDD_SERIAL_SETTINGS, (DLGPROC)Com_Settings_Dialog_Proc, 0);
 	if (_Dialog) {
 
 		SetWindowLong(_Dialog, DWL_USER, (LONG)this);

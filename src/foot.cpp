@@ -68,6 +68,10 @@
 #include "tube.hh"
 #include "cast.h"
 
+extern bool AllowVoice;
+
+extern bool ScenarioActive;
+
 // TEMPLATE: GAMEMD 0x0045AF20
 // ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIPiggyback@@$1?_GUID_92fea800_a184_11d1_b70a_00a024ddafd1@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@@Z
 
@@ -174,7 +178,7 @@ FootClass::FootClass(HouseClass * house) :
 	MoveSoundAudioController.Init();
 	Feet.Add(this);
 	AbstractFlags |= 4;
-	PointerExpiredNotification::NotifyInvalidTeam.Add(this);
+	TeamPtrTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x004D3540
@@ -198,7 +202,7 @@ FootClass::~FootClass(void)
 	}
 
 	Feet.Delete(this);
-	PointerExpiredNotification::NotifyInvalidTeam.Delete(this);
+	TeamPtrTracker.Delete(this);
 
 	if (ParasiteImUsing != NULL) {
 		delete ParasiteImUsing;
@@ -849,10 +853,10 @@ AbstractClass * FootClass::Approach_Target(bool force)
 				if (CurrentMission == MISSION_ATTACK) {
 					chase = true;
 				}
-				if (CurrentMission == MISSION_GUARD_AREA && House->FUN_0050B730()) {
+				if (CurrentMission == MISSION_GUARD_AREA && House->Is_Human_Player()) {
 					chase = true;
 				}
-				if (CurrentMission == MISSION_HUNT && !House->FUN_0050B730()) {
+				if (CurrentMission == MISSION_HUNT && !House->Is_Human_Player()) {
 					chase = true;
 				}
 				if (!chase) {
@@ -1479,7 +1483,7 @@ bool FootClass::Active_Click_With(ActionType action, ObjectClass * object, bool 
 	return(true);
 }
 
-extern bool MoveFeedback;
+
 
 // FUNCTION: GAMEMD 0x004D7D50
 bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool is_waypoint)
@@ -1519,7 +1523,7 @@ bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell con
 
 		case ACTION_MOVE:
 		case 62:
-			if (MoveFeedback) {
+			if (AllowVoice) {
 				Coord coord = cell;
 				coord.Z = Map.Get_Height_GL(coord);
 				if (Map[coord].IsUnderBridge) {
@@ -2095,7 +2099,7 @@ AbstractClass * FootClass::Greatest_Threat(ThreatType method, Coord const & coor
 	return(target);
 }
 
-extern bool ScenarioStarted;
+
 
 // FUNCTION: GAMEMD 0x004D9960
 void FootClass::Detach(AbstractClass const * target, bool all)
@@ -2109,7 +2113,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 	}
 
 	if (ParasiteEatingMe == target) {
-		if (ParasiteEatingMe->Strength == 0 || !ScenarioStarted) {
+		if (ParasiteEatingMe->Strength == 0 || !ScenarioActive) {
 			ParasiteEatingMe = NULL;
 		}
 	}
@@ -3091,16 +3095,16 @@ void FootClass::FUN_004DC340(void)
 	TacticalMap->Coord_To_Pixel(start_coord, start_point);
 	TacticalMap->Coord_To_Pixel(end_coord, end_point);
 
-	start_point.Y += DSurface::ViewBounds.Y;
-	end_point.Y += DSurface::ViewBounds.Y;
+	start_point.Y += TacticalRect.Y;
+	end_point.Y += TacticalRect.Y;
 
 	color = House->RemapColorRGB;
 	int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
 
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + start_point), pixel);
-	DSurface::Composite->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + end_point), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + start_point), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + end_point), pixel);
 
-	Rect bounds = DSurface::ViewBounds;
+	Rect bounds = TacticalRect;
 	if (Clip_Line_To_Rect(start_point, end_point, bounds)) {
 		unsigned int now = timeGetTime();
 		int phase = now & 0x3ff;
@@ -3111,7 +3115,7 @@ void FootClass::FUN_004DC340(void)
 			color.Adjust(phase & 0xff, white);
 		}
 		int offset = (-(int)now >> 5) & 0xf;
-		DSurface::Composite->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue()), DAT_00822540, offset, false);
+		CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue()), DAT_00822540, offset, false);
 	}
 }
 

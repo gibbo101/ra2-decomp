@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "geometry.h"
 #include "sidebar.h"
@@ -58,6 +59,8 @@
 #include "bench.hh"
 #include "color.hh"
 #include <cmath>
+
+bool SidebarClass::IsToBlitSidebar;
 
 // SYNTHETIC: GAMEMD 0x006A4A00 SYMBOL
 // _$E2
@@ -246,7 +249,7 @@ void SidebarClass::FUN_006A5090(void)
 	}
 }
 
-namespace Unsorted { extern bool ArmageddonMode; extern int CurrentFrame; }
+namespace Unsorted { }
 extern HouseClass * DAT_00AC1198;
 extern int DAT_00B0B4DC;
 extern int DAT_00B0B4E8;
@@ -326,7 +329,7 @@ void SidebarClass::Init_IO(void)
 	FUN_006A5090();
 	FUN_006A5130(false);
 
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		Repair.IsSticky = 1;
 		Repair.ID = 101;
 		Repair.X = DAT_00B0B4DC;
@@ -603,8 +606,8 @@ void SidebarClass::FUN_006A5ED0(void)
 	IsToRedraw = true;
 	Column[ActiveTabIndex].IsToRedraw = true;
 	Map.Flag_To_Redraw();
-	if (unknown_53A0 <= Unsorted::CurrentFrame) {
-		unknown_53A0 = Unsorted::CurrentFrame + 2;
+	if (unknown_53A0 <= ::Frame) {
+		unknown_53A0 = ::Frame + 2;
 	}
 }
 
@@ -647,7 +650,7 @@ void SidebarClass::FUN_006A60E0(int tab)
 	}
 }
 
-int __fastcall FUN_005004E0(RTTIType type, int id);
+int __fastcall Build_Category(RTTIType type, int id);
 
 // FUNCTION: GAMEMD 0x006A6140
 bool SidebarClass::Factory_Link(FactoryClass * factory, RTTIType type, int id)
@@ -712,7 +715,7 @@ bool SidebarClass::FUN_006A6290(int control)
 // FUNCTION: GAMEMD 0x006A6300
 bool SidebarClass::Add(RTTIType type, int id)
 {
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		int previous = FUN_006ABD10();
 		int tab = GetObjectTabIdx(type, id, false);
 		if (Column[tab].Add(type, id)) {
@@ -835,15 +838,15 @@ void SidebarClass::Draw_It(bool complete)
 {
 	DAT_008809F4 = DAT_00B07DC8;
 
-	Surface * old = DSurface::Temp;
-	DSurface::Temp = SidebarSurface;
+	Surface * old = LogicalSurface;
+	LogicalSurface = SidebarSurface;
 	bool redrawn = false;
 
 	Rect window(0, 0, SidebarSurface->Get_Width(), SidebarSurface->Get_Height());
 
 	complete = complete || IsToRedraw || IsForceCompleteRedraw;
 
-	if (IsSidebarActive && complete && !Unsorted::ArmageddonMode) {
+	if (IsSidebarActive && complete && !Debug_Map) {
 		if (IsForceCompleteRedraw) {
 			redrawn = true;
 
@@ -907,16 +910,15 @@ void SidebarClass::Draw_It(bool complete)
 	Blit_Sidebar(IsToBlitSidebar || IsForceCompleteRedraw);
 	IsToRedraw = false;
 	IsForceCompleteRedraw = false;
-	DSurface::Temp = (DSurface *)old;
+	LogicalSurface = old;
 }
 
-namespace Unsorted { extern bool ScenarioStarted; }
 extern bool DAT_00B0B519;
 
 // FUNCTION: GAMEMD 0x006A70E0
 void SidebarClass::Blit_Sidebar(bool complete)
 {
-	if (IsSidebarActive && GameActive && Unsorted::ScenarioStarted) {
+	if (IsSidebarActive && GameActive && ScenarioActive) {
 
 		RECT crect;
 		GetClientRect(MainWindow, &crect);
@@ -932,7 +934,7 @@ void SidebarClass::Blit_Sidebar(bool complete)
 				if (IsToRedrawCredits) {
 					MouseCursor->Draw_Mouse(SidebarSurface, true);
 					VisibleSurface->Blit_From(
-						Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y, SidebarRect.Width, 16),
+						Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, 16),
 						*SidebarSurface,
 						Rect(0, 0, SidebarRect.Width, 16),
 						false,
@@ -951,15 +953,15 @@ void SidebarClass::Blit_Sidebar(bool complete)
 		MouseCursor->Draw_Mouse(SidebarSurface, true);
 		if (DAT_008809F4 == DAT_00B07DC8 && !complete) {
 			if (IsToRedrawCredits) {
-				VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y, SidebarRect.Width, 16), *SidebarSurface, Rect(0, 0, SidebarRect.Width, 16), false, true);
+				VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, 16), *SidebarSurface, Rect(0, 0, SidebarRect.Width, 16), false, true);
 				IsToRedrawCredits = false;
 			}
-			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y + SidebarRect.Y, SidebarRect.Width, SidebarSurface->Get_Height() - SidebarRect.Y), *SidebarSurface, Rect(0, SidebarRect.Y, SidebarRect.Width, SidebarRect.Height), false, true);
+			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y + SidebarRect.Y, SidebarRect.Width, SidebarSurface->Get_Height() - SidebarRect.Y), *SidebarSurface, Rect(0, SidebarRect.Y, SidebarRect.Width, SidebarRect.Height), false, true);
 		} else if (IsToBlitSidebar) {
 			Rect sb_rect = SidebarSurface->Get_Rect();
-			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y, sb_rect.Width, sb_rect.Height), *SidebarSurface, Rect(0, 0, sb_rect.Width, sb_rect.Height), false, true);
+			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, sb_rect.Width, sb_rect.Height), *SidebarSurface, Rect(0, 0, sb_rect.Width, sb_rect.Height), false, true);
 		} else {
-			VisibleSurface->Blit_From(Rect(scrnpt.x + DAT_008809F4.X + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y + DAT_008809F4.Y, DAT_008809F4.Width, DAT_008809F4.Height), *SidebarSurface, DAT_008809F4, false, true);
+			VisibleSurface->Blit_From(Rect(scrnpt.x + DAT_008809F4.X + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y + DAT_008809F4.Y, DAT_008809F4.Width, DAT_008809F4.Height), *SidebarSurface, DAT_008809F4, false, true);
 		}
 		DAT_00B0B519 = true;
 	}
@@ -999,8 +1001,8 @@ void SidebarClass::SetTab(int tab)
 // FUNCTION: GAMEMD 0x006A76F0
 void SidebarClass::Start_Tab_Flash(int tab)
 {
-	int delay = 10 - Unsorted::CurrentFrame % 10;
-	TabButtons[tab].StartFlashing(10, delay, (Unsorted::CurrentFrame + delay) / 10 % 2 == 0);
+	int delay = 10 - ::Frame % 10;
+	TabButtons[tab].StartFlashing(10, delay, (::Frame + delay) / 10 % 2 == 0);
 	Map.IsForceCompleteRedraw = true;
 	Map.Flag_To_Redraw();
 }
@@ -1016,7 +1018,7 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 {
 	Point2D const sidebar_origin(SidebarRect.X, SidebarRect.Y);
 	Point2D relative = xy - Point2D(sidebar_origin.X, 0);
-	if (!Unsorted::ArmageddonMode) {
+	if (!Debug_Map) {
 		Activate(1);
 		for (int index = 0; index < STRIPS; index++) {
 			Column[index].AI(input, relative);
@@ -1098,7 +1100,7 @@ void SidebarClass::Recalc(void)
 	}
 }
 
-void FUN_005BF450(void);
+void Stop_Ingame_Movie(void);
 
 // FUNCTION: GAMEMD 0x006A7D70
 bool SidebarClass::Activate(int control)
@@ -1164,7 +1166,7 @@ bool SidebarClass::Activate(int control)
 			Map.IsForceCompleteRedraw = true;
 			UpdateScrollButtons();
 		} else {
-			FUN_005BF450();
+			Stop_Ingame_Movie();
 			Remove_A_Button(Power);
 			Remove_A_Button(Repair);
 			Remove_A_Button(Background);
@@ -2579,7 +2581,7 @@ int SidebarClass::GetObjectTabIdx(RTTIType type, int id, bool naval)
 		return 3;
 	}
 	if (type == RTTI_BUILDING || type == RTTI_BUILDINGTYPE) {
-		return FUN_005004E0(type, id) == 5;
+		return Build_Category(type, id) == 5;
 	}
 	if (type == RTTI_SUPERWEAPON || type == RTTI_SUPERWEAPONTYPE || type == RTTI_SPECIAL) {
 		return 1;
@@ -2819,14 +2821,14 @@ found:
 	} else if (rtti == RTTI_UNIT || rtti == RTTI_UNITTYPE || rtti == RTTI_AIRCRAFT || rtti == RTTI_AIRCRAFTTYPE) {
 		tab = 3;
 	} else if (rtti == RTTI_BUILDING || rtti == RTTI_BUILDINGTYPE) {
-		tab = FUN_005004E0(rtti, id) == 5;
+		tab = Build_Category(rtti, id) == 5;
 	} else if (rtti == RTTI_SUPERWEAPON || rtti == RTTI_SUPERWEAPONTYPE || rtti == RTTI_SPECIAL) {
 		tab = 1;
 	} else {
 		return;
 	}
 	Column[tab].FUN_006AC740(id, frames);
-	unknown_53A0 = Unsorted::CurrentFrame + frames + 1;
+	unknown_53A0 = ::Frame + frames + 1;
 }
 
 // FUNCTION: GAMEMD 0x006AC740
@@ -2834,7 +2836,7 @@ void SidebarClass::StripClass::FUN_006AC740(int id, int frames)
 {
 	for (int index = 0; index < MAX_BUILDABLES; index++) {
 		if (Buildables[index].BuildableID == id) {
-			Buildables[index].FlashEndFrame = Unsorted::CurrentFrame + frames;
+			Buildables[index].FlashEndFrame = ::Frame + frames;
 			return;
 		}
 	}
@@ -2895,17 +2897,17 @@ char const * SidebarClass::Help_Text(int id)
 	bool disabled = false;
 	if (id == 200) {
 		text = StringTable::LoadString("Tip:ScrollUp", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13cd);
-		disabled = !FUN_004E1470(&Waypoint);
+		disabled = !Waypoint.Is_Enabled();
 	} else if (id == 201) {
 		text = StringTable::LoadString("Tip:ScrollDown", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13d3);
-		disabled = !FUN_004E1470(&Upgrade);
+		disabled = !Upgrade.Is_Enabled();
 	} else if (id >= 203 && id < 207) {
 		int tab = id - 203;
 		if (tab == 0) text = StringTable::LoadString("Tip:Tab1", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13db);
 		else if (tab == 1) text = StringTable::LoadString("Tip:Tab2", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13dd);
 		else if (tab == 2) text = StringTable::LoadString("Tip:Tab3", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13df);
 		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
-		disabled = !FUN_004E1470(&TabButtons[tab]);
+		disabled = !TabButtons[tab].Is_Enabled();
 	} else {
 		int rows = Max_Visible();
 		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);
@@ -2930,7 +2932,7 @@ void SidebarClass::StripClass::FUN_006A8710(RTTIType type, int id)
 			}
 			Buildables[index].BuildableType = type;
 			Buildables[index].BuildableID = id;
-			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = FUN_005004E0(type, id);
+			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = Build_Category(type, id);
 			Buildables[index].Factory = NULL;
 			Buildables[index].unknown_10 = 0;
 			Buildables[index].Progress.Set_Stage(0);

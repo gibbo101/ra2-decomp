@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "filesystem.h"
 #include "geometry.h"
 #include "rect.h"
 #include <math.h>
@@ -65,7 +66,6 @@ extern bool DAT_00884B8D;
 #include "_tooltip.h"
 #include "cctooltip.h"
 
-void * __fastcall FileSystem_LoadWholeFileEx(char const * name, bool & loaded);
 
 void const * PowerClass::PowerPipShape;
 
@@ -110,7 +110,7 @@ void PowerClass::One_Time(void)
 void PowerClass::Init_For_House(void)
 {
 	BASECLASS::Init_For_House();
-	PowerPipShape = FileSystem_LoadWholeFileEx("POWERP.SHP", DAT_00AC4E78);
+	PowerPipShape = FileSystem::LoadWholeFileEx("POWERP.SHP", DAT_00AC4E78);
 }
 
 // FUNCTION: GAMEMD 0x0063F7E0

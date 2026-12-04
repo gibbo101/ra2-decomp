@@ -36,6 +36,32 @@ class TemplateTests(unittest.TestCase):
             with self.assertRaises(VerifyError):
                 rsrc_pack.leaves(section, 4096)
 
+    def test_cd_order_and_alignment(self):
+        lang = 1033
+        version, dialog, menu = (16, 1, lang), (5, 200, lang), (4, 10, lang)
+        icon, icon_group = (3, 7, lang), (14, 10, lang)
+        cursor, cursor_group = (1, 8, lang), (12, 99, lang)
+        templates = {version: b"Ver", dialog: b"Dialog", menu: b"M"}
+        payloads = {**templates, icon: b"ico", cursor: b"cursor",
+                    icon_group: struct.pack("<HHH8xIH", 0, 1, 1, 3, 7),
+                    cursor_group: struct.pack("<HHH8xIH", 0, 2, 1, 6, 8)}
+        order = [version, icon, icon_group, dialog, menu, cursor, cursor_group]
+        section, _ = rsrc_pack.pack(payloads, self.base, cd_order=order)
+        slots = rsrc_pack.leaves(section, 4096)
+        self.assertEqual([slots[key][0] for key in order], [528, 536, 544, 568, 576, 584, 592])
+        self.assertEqual(len(section), 616)
+
+        compiled, _ = rsrc_pack.pack(templates, self.base, cd_order=[version, dialog, menu])
+        groups = [("cursor", 99, lang), ("icon", 10, lang)]
+        result, pieces = rsrc_pack.place(section, self.base, compiled, self.base, groups)
+        self.assertEqual(result, section)
+        art_size = sum(len(payloads[k]) for k in [icon, icon_group, cursor, cursor_group])
+        self.assertEqual(sum(p[2] for p in pieces), len(section) - art_size)
+        damaged = bytearray(section)
+        damaged[-1] = 1
+        with self.assertRaises(VerifyError):
+            rsrc_pack.place(damaged, self.base, compiled, self.base, groups)
+
     def test_repack_mixed_languages_and_shared_art(self):
         lang = 1033
         group = struct.pack("<HHH8xIH", 0, 1, 1, 3, 7)
