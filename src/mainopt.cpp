@@ -134,8 +134,6 @@ bool Mode_Prompt_Dialog(void)
 	return(res == 1);
 }
 
-extern const float DAT_007E1748;
-
 // FUNCTION: GAMEMD 0x0055FAA0
 void Apply_Game_Settings(HWND window)
 {
@@ -177,7 +175,7 @@ void Apply_Game_Settings(HWND window)
 	item = GetDlgItem(window, 0x52F);
 	if (item) {
 		Options.Set_Score_Volume(SendMessage(item, 0x400, 0, 0) * 0.1, false);
-		if (Options.ScoreVolume == DAT_007E1748) {
+		if (Options.ScoreVolume == 0.0f) {
 			Theme.Queue_Song(Theme.What_Is_Playing());
 			Theme.Stop(false);
 		}
