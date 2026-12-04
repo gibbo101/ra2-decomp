@@ -2087,7 +2087,7 @@ void BuildingClass::AfterDestruction(void)
 		CellClass * cellptr = &Map[origin];
 		cellptr->Rubble = Class;
 		Rect area = Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect());
-		TacticalMap->Register_Dirty_Area(area - DSurface::ViewBounds.TopLeft, false);
+		TacticalMap->Register_Dirty_Area(area - TacticalRect.TopLeft, false);
 		TacticalMap->Flag_Cell(Map[origin]);
 	}
 
@@ -8413,18 +8413,18 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 
 	Point2D point;
 	TacticalMap->Coord_To_Pixel(center, point);
-	point += DSurface::ViewBounds.TopLeft;
+	point += TacticalRect.TopLeft;
 
 	Rect bounds = Rect(point.X - radius, point.Y - radius / 2, radius * 2, radius);
-	Rect clipped = Intersect(bounds, DSurface::ViewBounds);
+	Rect clipped = Intersect(bounds, TacticalRect);
 	if (clipped.Width > 0 && clipped.Height > 0) {
 		RGBClass black;
 		RGBClass ring = color;
 		if (adjust_color) {
 			ring.Adjust(50, black);
 		}
-		LogicalSurface->Draw_Ellipse(point, radius, radius / 2, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
-		LogicalSurface->Draw_Ellipse(point, radius - 1, radius / 2 - 1, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(ring));
+		LogicalSurface->Draw_Ellipse(point, radius, radius / 2, TacticalRect, DSurface::Build_Hicolor_Pixel(ring));
+		LogicalSurface->Draw_Ellipse(point, radius - 1, radius / 2 - 1, TacticalRect, DSurface::Build_Hicolor_Pixel(ring));
 
 		if (draw_line) {
 			static double intensities[4] = {0.05, 0.2, 0.4, 1.0};
@@ -8454,7 +8454,7 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 					end = point + Point2D(xoffset, ydist);
 				}
 
-				LogicalSurface->Draw_Depth_Antialiased_Line(DSurface::ViewBounds, point - DSurface::ViewBounds.TopLeft, end - DSurface::ViewBounds.TopLeft, color, -500, -500, 0, 1, 1, 1, (float)intensities[i]);
+				LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, point - TacticalRect.TopLeft, end - TacticalRect.TopLeft, color, -500, -500, 0, 1, 1, 1, (float)intensities[i]);
 			}
 		}
 	}

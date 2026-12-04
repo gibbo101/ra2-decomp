@@ -933,7 +933,7 @@ void SidebarClass::Blit_Sidebar(bool complete)
 				if (IsToRedrawCredits) {
 					MouseCursor->Draw_Mouse(SidebarSurface, true);
 					VisibleSurface->Blit_From(
-						Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y, SidebarRect.Width, 16),
+						Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, 16),
 						*SidebarSurface,
 						Rect(0, 0, SidebarRect.Width, 16),
 						false,
@@ -952,15 +952,15 @@ void SidebarClass::Blit_Sidebar(bool complete)
 		MouseCursor->Draw_Mouse(SidebarSurface, true);
 		if (DAT_008809F4 == DAT_00B07DC8 && !complete) {
 			if (IsToRedrawCredits) {
-				VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y, SidebarRect.Width, 16), *SidebarSurface, Rect(0, 0, SidebarRect.Width, 16), false, true);
+				VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, 16), *SidebarSurface, Rect(0, 0, SidebarRect.Width, 16), false, true);
 				IsToRedrawCredits = false;
 			}
-			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y + SidebarRect.Y, SidebarRect.Width, SidebarSurface->Get_Height() - SidebarRect.Y), *SidebarSurface, Rect(0, SidebarRect.Y, SidebarRect.Width, SidebarRect.Height), false, true);
+			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y + SidebarRect.Y, SidebarRect.Width, SidebarSurface->Get_Height() - SidebarRect.Y), *SidebarSurface, Rect(0, SidebarRect.Y, SidebarRect.Width, SidebarRect.Height), false, true);
 		} else if (IsToBlitSidebar) {
 			Rect sb_rect = SidebarSurface->Get_Rect();
-			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y, sb_rect.Width, sb_rect.Height), *SidebarSurface, Rect(0, 0, sb_rect.Width, sb_rect.Height), false, true);
+			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, sb_rect.Width, sb_rect.Height), *SidebarSurface, Rect(0, 0, sb_rect.Width, sb_rect.Height), false, true);
 		} else {
-			VisibleSurface->Blit_From(Rect(scrnpt.x + DAT_008809F4.X + (Options.IsSidebarOnRight ? DSurface::ViewBounds.Width : 0), scrnpt.y + DAT_008809F4.Y, DAT_008809F4.Width, DAT_008809F4.Height), *SidebarSurface, DAT_008809F4, false, true);
+			VisibleSurface->Blit_From(Rect(scrnpt.x + DAT_008809F4.X + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y + DAT_008809F4.Y, DAT_008809F4.Width, DAT_008809F4.Height), *SidebarSurface, DAT_008809F4, false, true);
 		}
 		DAT_00B0B519 = true;
 	}

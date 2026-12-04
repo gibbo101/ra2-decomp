@@ -40,6 +40,7 @@
 #include "dialog.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "ebolt.h"
 #include "event.h"
 #include "fog.h"
@@ -2592,8 +2593,8 @@ void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned 
 	Point2D end_point;
 	TacticalMap->Coord_To_Pixel(start, start_point);
 	TacticalMap->Coord_To_Pixel(end, end_point);
-	start_point.Y += DSurface::ViewBounds.Y;
-	end_point.Y += DSurface::ViewBounds.Y;
+	start_point.Y += TacticalRect.Y;
+	end_point.Y += TacticalRect.Y;
 	Point2D shadow_start = start_point;
 	shadow_start.Y += 1;
 	Point2D shadow_end = end_point;
@@ -2601,17 +2602,17 @@ void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned 
 	char shadow = b;
 	if (shadow) {
 		int black = NormalDrawer->Convert_Pixel(0);
-		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_start)), black);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), shadow_start)), black);
 		black = NormalDrawer->Convert_Pixel(0);
-		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), shadow_end)), black);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), shadow_end)), black);
 	}
-	Rect clip = DSurface::ViewBounds;
+	Rect clip = TacticalRect;
 	if (shadow && Clip_Line_To_Rect(shadow_start, shadow_end, clip)) {
 		CompositeSurface->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
 	}
 	int pixel = ((color.Get_Red() >> DSurface::RedLeft) << DSurface::RedRight) | ((color.Get_Blue() >> DSurface::BlueLeft) << DSurface::BlueRight) | ((color.Get_Green() >> DSurface::GreenLeft) << DSurface::GreenRight);
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), start_point)), pixel);
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), end_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), start_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), end_point)), pixel);
 	if (a) {
 		int offset = (0x7FFFFFFF - Frame) % 15;
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
@@ -3967,13 +3968,13 @@ void TechnoClass::Draw_Target_Laser(void) const
 		TacticalMap->Coord_To_Pixel(coord, point);
 		TacticalMap->Coord_To_Pixel(predicted, point2);
 
-		point.Y += DSurface::ViewBounds.Y;
-		point2.Y += DSurface::ViewBounds.Y;
+		point.Y += TacticalRect.Y;
+		point2.Y += TacticalRect.Y;
 
-		LogicalSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(point, 3, 3) - Point2D(2, 2)), NormalDrawer->Convert_Pixel(RED));
-		LogicalSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(point2)), NormalDrawer->Convert_Pixel(RED));
+		LogicalSurface->Fill_Rect(Intersect(TacticalRect, Rect(point, 3, 3) - Point2D(2, 2)), NormalDrawer->Convert_Pixel(RED));
+		LogicalSurface->Fill_Rect(Intersect(TacticalRect, Target_Laser_Rect(point2)), NormalDrawer->Convert_Pixel(RED));
 
-		Rect tacticalr = DSurface::ViewBounds;
+		Rect tacticalr = TacticalRect;
 		if (Clip_Line_To_Rect(point, point2, tacticalr)) {
 			LogicalSurface->Draw_Dashed_Line(point, point2, NormalDrawer->Convert_Pixel(RED), _pattern, 7 * Frame % 16);
 		}
@@ -5728,12 +5729,12 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 	Point2D to;
 	TacticalMap->Coord_To_Pixel(src, from);
 	TacticalMap->Coord_To_Pixel(dst, to);
-	from.Y += DSurface::ViewBounds.Y;
-	to.Y += DSurface::ViewBounds.Y;
+	from.Y += TacticalRect.Y;
+	to.Y += TacticalRect.Y;
 	int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), from)), pixel);
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Moved_Rect(Rect(-2, -2, 3, 3), to)), pixel);
-	Rect clip = DSurface::ViewBounds;
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), from)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), to)), pixel);
+	Rect clip = TacticalRect;
 	unsigned time = timeGetTime() >> 4;
 	int i = 1;
 	int inverse = 31;
@@ -5754,8 +5755,8 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 		next.Z += height * 512.0;
 		TacticalMap->Coord_To_Pixel(previous, from);
 		TacticalMap->Coord_To_Pixel(next, to);
-		from.Y += DSurface::ViewBounds.Y;
-		to.Y += DSurface::ViewBounds.Y;
+		from.Y += TacticalRect.Y;
+		to.Y += TacticalRect.Y;
 		if (Clip_Line_To_Rect(from, to, clip)) {
 			segment_color = color;
 			unsigned phase = ((i - time) * 8) & 0x1F8;
@@ -5778,8 +5779,8 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 	Point2D end_point;
 	TacticalMap->Coord_To_Pixel(src, start_point);
 	TacticalMap->Coord_To_Pixel(dst, end_point);
-	start_point.Y += DSurface::ViewBounds.Y;
-	end_point.Y += DSurface::ViewBounds.Y;
+	start_point.Y += TacticalRect.Y;
+	end_point.Y += TacticalRect.Y;
 	int pixel = DSurface::Build_Hicolor_Pixel(color);
 	int black = DSurface::Build_Hicolor_Pixel(BlackColor);
 	Point2D shadow_start = start_point;
@@ -5787,15 +5788,15 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 	Point2D shadow_end = end_point;
 	shadow_end.Y += 1;
 	if (shadow) {
-		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_start), pixel);
-		CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + shadow_end), black);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + shadow_start), pixel);
+		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + shadow_end), black);
 	}
-	Rect clip = DSurface::ViewBounds;
+	Rect clip = TacticalRect;
 	if (shadow && Clip_Line_To_Rect(shadow_start, shadow_end, clip)) {
 		CompositeSurface->Draw_Line(shadow_start, shadow_end, NormalDrawer->Convert_Pixel(0));
 	}
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(start_point)), black);
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Target_Laser_Rect(end_point)), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Target_Laser_Rect(start_point)), black);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Target_Laser_Rect(end_point)), pixel);
 	Coord current = src;
 	Coord next;
 	int step = 1;
@@ -5806,8 +5807,8 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 		next.Z = (src.Z * inverse + dst.Z * step) / 64;
 		TacticalMap->Coord_To_Pixel(current, start_point);
 		TacticalMap->Coord_To_Pixel(next, end_point);
-		start_point.Y += DSurface::ViewBounds.Y;
-		end_point.Y += DSurface::ViewBounds.Y;
+		start_point.Y += TacticalRect.Y;
+		end_point.Y += TacticalRect.Y;
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
 			mixed = color;
 			mixed.Adjust(MIN(inverse * 4, 254), BlackColor);
@@ -5886,30 +5887,30 @@ void TechnoClass::FUN_00705860(Coord start, Coord end)
 		current.Y = start_point.Y + (delta.Y * step) / 4;
 		int height = start_height + (dH * step) / 4;
 
-		surface->Draw_Trail_Line(DSurface::ViewBounds, previous, current, color, 255 - ((step - 1) * 255) / 4, start_height, height);
+		surface->Draw_Trail_Line(TacticalRect, previous, current, color, 255 - ((step - 1) * 255) / 4, start_height, height);
 
 		if (dx > dy) {
 			a.X = previous.X;
 			a.Y = previous.Y + 1;
 			b.X = current.X;
 			b.Y = current.Y + 1;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 			a.X = previous.X;
 			a.Y = previous.Y - 1;
 			b.X = current.X;
 			b.Y = current.Y - 1;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 		} else {
 			a.X = previous.X + 1;
 			a.Y = previous.Y;
 			b.X = current.X + 1;
 			b.Y = current.Y;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 			a.X = previous.X - 1;
 			a.Y = previous.Y;
 			b.X = current.X - 1;
 			b.Y = current.Y;
-			surface->Draw_Trail_Line(DSurface::ViewBounds, a, b, color, weight, start_height, height);
+			surface->Draw_Trail_Line(TacticalRect, a, b, color, weight, start_height, height);
 		}
 		previous = current;
 		start_height = height;

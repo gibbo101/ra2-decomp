@@ -230,10 +230,10 @@ void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 {
 	DebugString("Set_View_Dimensions(%d,%d,%d,%d)\n", dimensions.X, dimensions.Y, dimensions.Width, dimensions.Height);
 
-	DSurface::ViewBounds = dimensions;
+	TacticalRect = dimensions;
 
 	if (TacticalMap != NULL) {
-		TacticalMap->Set_View_Dimensions(DSurface::ViewBounds);
+		TacticalMap->Set_View_Dimensions(TacticalRect);
 
 		Hide_Mouse();
 
@@ -243,9 +243,9 @@ void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 			DepthBuffer = NULL;
 		}
 
-		DepthBuffer = new ZBuffer(DSurface::ViewBounds);
+		DepthBuffer = new ZBuffer(TacticalRect);
 		DepthBuffer->Set_Scroll(ZBUFFER_MAX);
-		DebugString("Allocating ZBuffer (%dx%d)\n", DSurface::ViewBounds.Width, DSurface::ViewBounds.Height);
+		DebugString("Allocating ZBuffer (%dx%d)\n", TacticalRect.Width, TacticalRect.Height);
 
 		if (AlphaBuffer != NULL) {
 			DebugString("Deleting ABuffer\n");
@@ -253,30 +253,30 @@ void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 			AlphaBuffer = NULL;
 		}
 
-		AlphaBuffer = new ABuffer(DSurface::ViewBounds);
-		DebugString("Allocating ABuffer (%dx%d)\n", DSurface::ViewBounds.Width, DSurface::ViewBounds.Height);
+		AlphaBuffer = new ABuffer(TacticalRect);
+		DebugString("Allocating ABuffer (%dx%d)\n", TacticalRect.Width, TacticalRect.Height);
 
 		Show_Mouse();
 	}
 
 	Map.Reposition_Sidebar();
 
-	TacButton.X = DSurface::ViewBounds.X;
-	TacButton.Y = DSurface::ViewBounds.Y;
-	TacButton.Width = DSurface::ViewBounds.Width;
-	TacButton.Height = DSurface::ViewBounds.Height;
+	TacButton.X = TacticalRect.X;
+	TacButton.Y = TacticalRect.Y;
+	TacButton.Width = TacticalRect.Width;
+	TacButton.Height = TacticalRect.Height;
 
 	if (ToolTips != NULL) {
 		ToolTip tooltip;
 		tooltip.ID = 500;
 		tooltip.Text = TXT_NONE;
-		tooltip.Region = DSurface::ViewBounds;
+		tooltip.Region = TacticalRect;
 		ToolTips->Remove(500);
 		ToolTips->Add(&tooltip);
 	}
 
 	Session.Messages.Init(
-		DSurface::ViewBounds.X + 3, DSurface::ViewBounds.Y,
+		TacticalRect.X + 3, TacticalRect.Y,
 		6,
 		MAX_MESSAGE_LENGTH-14,
 		7 * 2,
@@ -284,9 +284,9 @@ void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 		0,
 		20,
 		MAX_MESSAGE_LENGTH - 14,
-		DSurface::ViewBounds.Width - 6);
+		TacticalRect.Width - 6);
 
-	Session.Messages.Set_Width(DSurface::ViewBounds.Width);
+	Session.Messages.Set_Width(TacticalRect.Width);
 
 	DebugString("Set_View_Dimensions(exit)\n");
 }
@@ -1184,7 +1184,7 @@ int DisplayClass::TacticalClass::Action(unsigned flags, KeyNumType & key, int mo
 	Cell cell;
 	TacticalMap->Pixel_To_Coord(pixel);
 
-	pixel -= DSurface::ViewBounds.Top_Left();
+	pixel -= TacticalRect.Top_Left();
 
 	Map.ProcessClickCoords(&pixel, &cell, &coord, &object, &fog, &shadow);
 
@@ -1845,7 +1845,7 @@ void DisplayClass::Mouse_Left_Press(Point2D const & point)
 void DisplayClass::Mouse_Left_Held(Point2D const & point)
 {
 	if (IsRubberBand && !IsWaypointMode && !PlaceBeaconMode) {
-		Rect rect = DSurface::ViewBounds;
+		Rect rect = TacticalRect;
 		Point2D npoint = point;
 		int x = npoint.X;
 		if (x < 0) x = 0;
@@ -2768,8 +2768,8 @@ char const * DisplayClass::Help_Text(int id)
 	ObjectClass * object;
 	unsigned char fog, shadow;
 
-	int bx = DSurface::ViewBounds.X;
-	int by = DSurface::ViewBounds.Y;
+	int bx = TacticalRect.X;
+	int by = TacticalRect.Y;
 	Point2D const & mp = MouseCursor->Get_Mouse_Point();
 	Point2D point(mp.X - bx, mp.Y - by);
 	Map.ProcessClickCoords(&point, &cell, &coord, &object, &fog, &shadow);

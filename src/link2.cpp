@@ -13,6 +13,7 @@
 #include "_tactica.h"
 #include "tactical.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "globals.h"
 
 // SYNTHETIC: GAMEMD 0x00556790 SYMBOL
@@ -132,7 +133,7 @@ void LineTrail::Draw(void)
 		TacticalMap->Coord_To_Pixel(to->Position, end);
 		int start_height = -2 - Tactical::Z_Lepton_To_Pixel(from->Position.Z);
 		int end_height = -2 - Tactical::Z_Lepton_To_Pixel(to->Position.Z);
-		CompositeSurface->Draw_Trail_Line(DSurface::ViewBounds, start, end, Color, from->Value, start_height, end_height);
+		CompositeSurface->Draw_Trail_Line(TacticalRect, start, end, Color, from->Value, start_height, end_height);
 
 		slot++;
 		if (slot >= 32) slot = 0;

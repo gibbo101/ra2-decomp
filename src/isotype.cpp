@@ -26,6 +26,7 @@
 #include "dbgprint.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "globals.h"
 #include "isotile.h"
 #include "lightcalc.h"
@@ -2418,8 +2419,8 @@ void IsometricTileTypeClass::Draw_Shadow_Caster(int index, Surface * surf, Point
 	if (can_draw) {
 		point.X += x;
 		point.Y += y;
-		point.X += DSurface::ViewBounds.X;
-		point.Y += DSurface::ViewBounds.Y;
+		point.X += TacticalRect.X;
+		point.Y += TacticalRect.Y;
 		point.X -= cliprect.X;
 		point.Y -= cliprect.Y;
 		Draw_Shape(

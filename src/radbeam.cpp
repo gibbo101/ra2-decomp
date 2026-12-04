@@ -162,8 +162,8 @@ void RadBeam::Set_Segment_Length(int value)
 
 #include "tactical.h"
 #include "dsurface.h"
+#include "_rect.h"
 
-extern bool __fastcall Line_In_Bounds(Point2D & start, Point2D & end, Rect const & bounds);
 extern const double DAT_007F04C0;
 extern const double DAT_007E2800;
 extern const double DegreesToRadians;
@@ -176,11 +176,11 @@ void RadBeam::Draw_Line(Coord const & from, Coord const & to, short color)
 	TacticalMap->Coord_To_Pixel(from, p1);
 	Point2D p2;
 	TacticalMap->Coord_To_Pixel(to, p2);
-	Rect bounds = DSurface::ViewBounds;
-	if (Line_In_Bounds(p1, p2, bounds)) {
+	Rect bounds = TacticalRect;
+	if (Clip_Line_To_Rect(p1, p2, bounds)) {
 		int d1 = ZAdjust - Tactical::Z_Lepton_To_Pixel(from.Z) - 2;
 		int d2 = -2 - Tactical::Z_Lepton_To_Pixel(to.Z);
-		LogicalSurface->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, color, d1, d2, false);
+		LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, p1, p2, color, d1, d2, false);
 	}
 }
 
@@ -264,11 +264,11 @@ bool RadBeam::Draw_Swing(void)
 				TacticalMap->Coord_To_Pixel(*a, p1);
 				Point2D p2;
 				TacticalMap->Coord_To_Pixel(*b, p2);
-				Rect bounds = DSurface::ViewBounds;
-				if (Line_In_Bounds(p1, p2, bounds)) {
+				Rect bounds = TacticalRect;
+				if (Clip_Line_To_Rect(p1, p2, bounds)) {
 					int d1 = ZAdjust - Tactical::Z_Lepton_To_Pixel(a->Z) - 2;
 					int d2 = -2 - Tactical::Z_Lepton_To_Pixel(b->Z);
-					LogicalSurface->Draw_Depth_Shaded_Line(DSurface::ViewBounds, p1, p2, color, d1, d2, false);
+					LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, p1, p2, color, d1, d2, false);
 				}
 				Segment++;
 			} while (Segment < SegmentCount);

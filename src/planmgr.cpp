@@ -10,6 +10,7 @@
 #include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "rect.h"
 #include "shapeset.h"
 #include "vector.h"
@@ -134,8 +135,8 @@ Point2D __fastcall Planning_Coord_Pixel(Coord const & coord)
 {
 	Point2D pixel;
 	TacticalMap->Coord_To_Pixel(coord, pixel);
-	pixel.X += DSurface::ViewBounds.X;
-	pixel.Y += DSurface::ViewBounds.Y;
+	pixel.X += TacticalRect.X;
+	pixel.Y += TacticalRect.Y;
 	return pixel;
 }
 
@@ -2971,7 +2972,6 @@ int __fastcall FUN_0063CF10(TechnoClass * techno)
 
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 extern bool DAT_00836880[];
-extern bool __fastcall Line_In_Bounds(Point2D & start, Point2D & end, Rect const & bounds);
 
 // FUNCTION: GAMEMD 0x0063CFC0
 int __fastcall Planning_Bright_Color(TechnoClass * techno)
@@ -3091,8 +3091,8 @@ void __fastcall Planning_Draw_Line(Point2D p1, Point2D p2, int spread, int color
 	p1.Y += shiftY;
 	p2.X += shiftX;
 	p2.Y += shiftY;
-	Rect bounds = DSurface::ViewBounds;
-	if (Line_In_Bounds(p1, p2, bounds)) {
+	Rect bounds = TacticalRect;
+	if (Clip_Line_To_Rect(p1, p2, bounds)) {
 		if (dashed) {
 			int phase = -(int)timeGetTime() >> 5;
 			CompositeSurface->Draw_Dashed_Line(p1, p2, color, DAT_00836880, phase & 0xf);

@@ -2751,10 +2751,10 @@ void Tactical::Flag_Cell(CellClass & cell)
 			Coord_To_Pixel(ground, pixel);
 		}
 
-		if (pixel.X >= DSurface::ViewBounds.X - 30
+		if (pixel.X >= TacticalRect.X - 30
 			&& pixel.Y >= -30
-			&& pixel.X <= DSurface::ViewBounds.X + DSurface::ViewBounds.Width + 30
-			&& pixel.Y <= DSurface::ViewBounds.Y + DSurface::ViewBounds.Height + 15) {
+			&& pixel.X <= TacticalRect.X + TacticalRect.Width + 30
+			&& pixel.Y <= TacticalRect.Y + TacticalRect.Height + 15) {
 
 			if (CellRedrawCount < 799) {
 				CellRedraw[CellRedrawCount] = &cell;
@@ -2924,8 +2924,8 @@ void Tactical::Debug_Draw_Occupier_Links(void)
 			Point2D end;
 			Coord_To_Pixel(coord2, end);
 			Rect rect(start.X - 1, start.Y - 1, 3, 3);
-			LogicalSurface->Fill_Rect(DSurface::ViewBounds, rect, ocolor1);
-			LogicalSurface->Draw_Line(DSurface::ViewBounds, start, end, ocolor1);
+			LogicalSurface->Fill_Rect(TacticalRect, rect, ocolor1);
+			LogicalSurface->Draw_Line(TacticalRect, start, end, ocolor1);
 		}
 
 		object = cellptr->Cell_Occupier(true);
@@ -2938,8 +2938,8 @@ void Tactical::Debug_Draw_Occupier_Links(void)
 			Point2D end;
 			Coord_To_Pixel(coord2, end);
 			Rect rect(start.X - 1, start.Y - 1, 3, 3);
-			LogicalSurface->Fill_Rect(DSurface::ViewBounds, rect, ocolor2);
-			LogicalSurface->Draw_Line(DSurface::ViewBounds, start, end, ocolor2);
+			LogicalSurface->Fill_Rect(TacticalRect, rect, ocolor2);
+			LogicalSurface->Draw_Line(TacticalRect, start, end, ocolor2);
 		}
 		cellptr = Map.Iterate();
 	}
@@ -2953,7 +2953,7 @@ void Tactical::Debug_Draw_Occupier_Links(void)
 			Coord coord2 = object->Next->Center_Coord();
 			Point2D end;
 			Coord_To_Pixel(coord2, end);
-			LogicalSurface->Draw_Line(DSurface::ViewBounds, start, end, lcolor);
+			LogicalSurface->Draw_Line(TacticalRect, start, end, lcolor);
 		}
 	}
 }
@@ -3014,7 +3014,7 @@ bool Tactical::Draw_3D_Line(Coord const & coord1, Coord const & coord2, int colo
 	Point2D end;
 	Coord_To_Pixel(coord2, end);
 
-	LogicalSurface->Draw_Depth_Shaded_Line(DSurface::ViewBounds, start, end, color,
+	LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, start, end, color,
 		14 - Z_Lepton_To_Pixel(coord1.Z), 14 - Z_Lepton_To_Pixel(coord2.Z), write_depth);
 	return(true);
 }

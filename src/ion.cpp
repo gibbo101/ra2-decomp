@@ -863,7 +863,7 @@ void FUN_0053B560(void)
 		}
 		break;
 	case 2:
-		CompositeSurface->Fill_Rect(DSurface::ViewBounds, DSurface::ViewBounds, DSurface::Build_Hicolor_Pixel(255, 255, 255));
+		CompositeSurface->Fill_Rect(TacticalRect, TacticalRect, DSurface::Build_Hicolor_Pixel(255, 255, 255));
 		DAT_00A9FA98--;
 		if (DAT_00A9FA98 == 1) {
 			Hold_Scenario(0);

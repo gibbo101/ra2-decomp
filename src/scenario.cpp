@@ -789,7 +789,7 @@ bool Read_Scenario(char const * fname)
 	}
 
 	Session.Messages.Init(
-		DSurface::ViewBounds.X + 3, DSurface::ViewBounds.Y,
+		TacticalRect.X + 3, TacticalRect.Y,
 		6,
 		98,
 		7 * 2,
@@ -797,7 +797,7 @@ bool Read_Scenario(char const * fname)
 		0,
 		20,
 		98,
-		DSurface::ViewBounds.Width - 6);
+		TacticalRect.Width - 6);
 
 	Fill_In_Data();
 
@@ -1872,7 +1872,7 @@ again:
 		delete TacticalMap;
 	}
 	TacticalMap = new Tactical;
-	TacticalMap->Set_View_Dimensions(DSurface::ViewBounds);
+	TacticalMap->Set_View_Dimensions(TacticalRect);
 
 	Scen->Theater = ini.Get_TheaterType("Map", "Theater", THEATER_TEMPERATE);
 	Init_Theater(Scen->Theater);

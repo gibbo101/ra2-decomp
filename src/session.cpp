@@ -47,7 +47,7 @@ extern char DAT_00889F64[];
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);
-void __fastcall FUN_00684240(void);
+void __fastcall Lock_Scenario_Input(void);
 void __fastcall FUN_00407150(void * p, int value);
 extern void * AudioGroupAttribs1;
 extern int DAT_0083ED20;
@@ -1584,7 +1584,7 @@ void SessionClass::Resume(void)
 			::Options.GameSpeed = 2;
 		}
 		if (!Scen->IsInputLocked) {
-			FUN_00684240();
+			Lock_Scenario_Input();
 			DAT_00B07784 = ::Frame + 3;
 		}
 		if (!MouseCursor->Is_Captured()) {

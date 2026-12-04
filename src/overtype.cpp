@@ -159,7 +159,7 @@ ObjectClass * OverlayTypeClass::Create_One_Of(HouseClass *) const
 // FUNCTION: GAMEMD 0x005FE5A0
 void OverlayTypeClass::Draw_It(Point2D const & point, Rect const & cliprect, int data) const
 {
-	Draw_Shape(*LogicalSurface, *TerrainDrawer, (ShapeSet const *)Get_Image_Data(), data, DSurface::ViewBounds.Top_Left() + point + Point2D(ISO_TILE_PIXEL_W / 2, ISO_TILE_PIXEL_H / 2), cliprect, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL));
+	Draw_Shape(*LogicalSurface, *TerrainDrawer, (ShapeSet const *)Get_Image_Data(), data, TacticalRect.Top_Left() + point + Point2D(ISO_TILE_PIXEL_W / 2, ISO_TILE_PIXEL_H / 2), cliprect, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL));
 }
 
 // FUNCTION: GAMEMD 0x005FE620

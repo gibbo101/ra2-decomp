@@ -27,6 +27,7 @@
 #include "dbgprint.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "_rect.h"
 #include "fog.h"
 #include "globals.h"
 #include "goptions.h"
@@ -1676,7 +1677,7 @@ Rect CellClass::Cell_Render_Rect(void) const
 	Point2D point;
 	TacticalMap->Coord_To_Pixel(Coord_Whole(CellID), point);
 	point.X += -30;
-	point.Y += DSurface::ViewBounds.Y - 15 * Height;
+	point.Y += TacticalRect.Y - 15 * Height;
 
 	Rect rect;
 	rect.X = point.X;
@@ -1722,7 +1723,7 @@ Point2D CellClass::Overlay_Draw_Offset(void) const
 		offset.Y -= 15;
 	}
 	int height_offset = 15 * Height;
-	int view_y = DSurface::ViewBounds.Y;
+	int view_y = TacticalRect.Y;
 	offset.Y += view_y - height_offset;
 	offset += Point2D(30, 15);
 	return(offset);
@@ -1830,11 +1831,11 @@ void CellClass::Draw_It(Point2D const & xdrawpoint, Rect const & cliprect, bool 
 		Point2D drawpoint(xdrawpoint.X, xdrawpoint.Y - 15 * Height);
 
 		if (ittype->Get_Image_Data()) {
-			ittype->Draw_Tile(Drawer, subtile, *LogicalSurface, drawpoint.X, drawpoint.Y + DSurface::ViewBounds.Y, cliprect, Height, TileBrightness, true, icon, false, false, false, 0);
+			ittype->Draw_Tile(Drawer, subtile, *LogicalSurface, drawpoint.X, drawpoint.Y + TacticalRect.Y, cliprect, Height, TileBrightness, true, icon, false, false, false, 0);
 		}
 
 		if (Smudge != SMUDGE_NONE) {
-			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(30, DSurface::ViewBounds.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
+			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(30, TacticalRect.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
 		}
 	}
 }

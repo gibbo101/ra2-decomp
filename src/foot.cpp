@@ -3091,16 +3091,16 @@ void FootClass::FUN_004DC340(void)
 	TacticalMap->Coord_To_Pixel(start_coord, start_point);
 	TacticalMap->Coord_To_Pixel(end_coord, end_point);
 
-	start_point.Y += DSurface::ViewBounds.Y;
-	end_point.Y += DSurface::ViewBounds.Y;
+	start_point.Y += TacticalRect.Y;
+	end_point.Y += TacticalRect.Y;
 
 	color = House->RemapColorRGB;
 	int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
 
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + start_point), pixel);
-	CompositeSurface->Fill_Rect(Intersect(DSurface::ViewBounds, Rect(-2, -2, 3, 3) + end_point), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + start_point), pixel);
+	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Rect(-2, -2, 3, 3) + end_point), pixel);
 
-	Rect bounds = DSurface::ViewBounds;
+	Rect bounds = TacticalRect;
 	if (Clip_Line_To_Rect(start_point, end_point, bounds)) {
 		unsigned int now = timeGetTime();
 		int phase = now & 0x3ff;

@@ -201,7 +201,7 @@ void SpotLightClass::Draw_It(void)
 		if (!Scen->Special.IsFogOfWar || !Map.Is_Fogged(Position)) {
 			Surface *dsurf = LogicalSurface;
 			Rect drect(drawpoint.X - 128, drawpoint.Y - 64, 255, 127);
-			Rect dcliprect = DSurface::ViewBounds;
+			Rect dcliprect = TacticalRect;
 			int index = _index_table[Radius];
 			if (index < SpotLightClass::SPOTLIGHT_SURFACE_COUNT) {
 				index = index * Size / SpotLightClass::SPOTLIGHT_SURFACE_COUNT;
