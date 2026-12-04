@@ -2163,6 +2163,10 @@ ConvertClass * FileSystem::GRFXTXT_Convert;
 // FUNCTION: GAMEMD 0x00530460
 bool Init_Secondary_Mixfiles(void)
 {
+	char name[260];
+	int cd;
+	MFCD * mix;
+
 	if (CCFileClass("CONQMD.MIX").Is_Available()) {
 		DAT_00884E38 = new MFCD("CONQMD.MIX", &FastKey);
 	}
@@ -2204,8 +2208,7 @@ bool Init_Secondary_Mixfiles(void)
 	DebugStringNoPrefix(" CAMEO.MIX");
 	if (DAT_00884E44 == NULL) return false;
 
-	int cd = CD::Get_Current_Disk(60) + 1;
-	char name[260];
+	cd = CD::Get_Current_Disk(60) + 1;
 	if (CD::Is_Override_Swap() == true) {
 		strcpy(name, "MAPSMD*.MIX");
 		if (CDFileClass::Find_First_File(name) == true) {
@@ -2213,7 +2216,7 @@ bool Init_Secondary_Mixfiles(void)
 			DAT_00884E60 = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
-				MFCD * mix = new MFCD(name, &FastKey);
+				mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
 					ExpandSideMix.Add(mix);
 				}
@@ -2226,7 +2229,7 @@ bool Init_Secondary_Mixfiles(void)
 				DAT_00884E64 = new MFCD(name, &FastKey);
 				while (CDFileClass::Find_Next_File(name) == true) {
 					DebugStringNoPrefix(" %s", name);
-					MFCD * mix = new MFCD(name, &FastKey);
+					mix = new MFCD(name, &FastKey);
 					if (mix != NULL) {
 						ExpandSideMix.Add(mix);
 					}
@@ -2290,7 +2293,7 @@ bool Init_Secondary_Mixfiles(void)
 			DAT_00884E2C = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
-				MFCD * mix = new MFCD(name, &FastKey);
+				mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
 					MoviesMixLocal.Add(mix);
 				}
@@ -2302,7 +2305,7 @@ bool Init_Secondary_Mixfiles(void)
 			DAT_00884E2C = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
-				MFCD * mix = new MFCD(name, &FastKey);
+				mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
 					MoviesMixLocal.Add(mix);
 				}
@@ -5723,7 +5726,7 @@ template class IndexClass<int, CommandClass const *>;
 #include "pk.h"
 
 // SYNTHETIC: GAMEMD 0x00538C10 SYMBOL
-// _$E210
+// _$E213
 template<> Int<64> Int<64>::Remainder;
 
 

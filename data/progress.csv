@@ -6893,7 +6893,7 @@ address,name,result,size,source,symbol
 0x00538AE0,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z,MATCH,73,src/init.cpp,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z
 0x00538B30,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z,MATCH,74,src/init.cpp,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z
 0x00538B80,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z,MATCH,134,src/init.cpp,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z
-0x00538C10,_$E210,MATCH,15,src/init.cpp,_$E210
+0x00538C10,_$E213,MATCH,15,src/init.cpp,_$E213
 0x00538C20,_$E7,MATCH,23,src/interpal.cpp,_$E7
 0x00538C40,Read_Interpolation_Palette,MATCH,120,src/interpal.cpp,?Read_Interpolation_Palette@@YIXPBD@Z
 0x00538CC0,Write_Interpolation_Palette,MATCH,113,src/interpal.cpp,?Write_Interpolation_Palette@@YIXPBD@Z

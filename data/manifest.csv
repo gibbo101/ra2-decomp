@@ -7250,7 +7250,7 @@ address,size,symbol,source,sha256
 0x00538AE0,73,??_G?$DynamicVectorClass@PAVCCINIClass@@@@UAEPAXI@Z,src/init.cpp,736a6ce90ef8daa149424e07bb406a29a12510606c37a07c13f6ea09d7b47bce
 0x00538B30,74,??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z,src/init.cpp,c54eee238a43617edf92ffd901a23e7f46f3594c0ae564f9098b063f3f442c6a
 0x00538B80,134,?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z,src/init.cpp,ce2af9db67fbc55b01c1f07c55811deb31aafcba63d6b30cda7a9c34fa40c5ae
-0x00538C10,15,_$E210,src/init.cpp,d396f3b13ff31486d3851e93ccf312817e9c805e619e9b9e3843651e333638e7
+0x00538C10,15,_$E213,src/init.cpp,d396f3b13ff31486d3851e93ccf312817e9c805e619e9b9e3843651e333638e7
 0x00538C20,23,_$E7,src/interpal.cpp,f45a41fac54ae986d09d85618f6ac6d3df6dc51647c59b9b5150eebc0da254ea
 0x00538C40,120,?Read_Interpolation_Palette@@YIXPBD@Z,src/interpal.cpp,cdcd59d0ad2946bf94e0bdd6d265f79c8d1f928b8d8d484b35865ab0f091fb94
 0x00538CC0,113,?Write_Interpolation_Palette@@YIXPBD@Z,src/interpal.cpp,a6bd02247cf15fec692b900ecadb975ae61b10d36a481063d53c5db72e622235
