@@ -137,7 +137,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 char * CalcRandomMapDigest(void);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 extern int FUN_00734FD0(void);
-extern int DAT_00ABED0C;
+int DAT_00ABED0C;
 extern int DAT_00ABDFD0;
 extern int DAT_00ABDFD4;
 extern int DAT_00ABEC90;
@@ -9165,3 +9165,39 @@ bool MapGeneratorClass::Generate_Rural_Roads(const Cell & cell)
 
 // SYNTHETIC: GAMEMD 0x005AC290
 // ??_GMapRegionClass@@QAEPAXI@Z
+
+int DAT_0082B080[5] = {50, 0, 35, 0, 0};
+
+int DAT_0082B094[5] = {100, 100, 100, 100, 50};
+
+int DAT_0082B0A8[5] = {75, 0, 50, 0, 0};
+
+int DAT_0082B0BC[5] = {100, 25, 100, 100, 100};
+
+int DAT_0082B0D0[5] = {100, 100, 100, 100, 20};
+
+int DAT_0082B0F8[5] = {50, 100, 100, 100, 0};
+
+int DAT_0082B10C[5] = {20, 20, 20, 20, 20};
+
+int DAT_0082B120[5] = {100, 100, 100, 100, 100};
+
+int DAT_00ABED18[5] = {0, 0, 0, 0, 0};
+
+int DAT_00ABED40[5] = {0, 0, 0, 0, 0};
+
+char const * DAT_0082B034[5] = {
+	"TXT_MAP_ARCHIPELAGO", "TXT_MAP_CONTINENT", "TXT_MAP_TEAM_CONTINENTS", "TXT_MAP_INLAND", "TXT_MAP_MOUNTAINOUS"
+};
+
+char const * DAT_0082B048[4] = {
+	"TXT_RESOURCE_LOW", "TXT_RESOURCE_MODERATE", "TXT_RESOURCE_HIGH", "TXT_RESOURCE_EXTREME"
+};
+
+char const * DAT_0082B060[4] = {
+	"TXT_TIME_MORNING", "TXT_TIME_AFTERNOON", "TXT_TIME_DUSK", "TXT_TIME_NIGHT"
+};
+
+char const * DAT_0082B070[4] = {
+	"TXT_MAPSIZE_SMALL", "TXT_MAPSIZE_MEDIUM", "TXT_MAPSIZE_LARGE", "TXT_MAPSIZE_VERY_LARGE"
+};

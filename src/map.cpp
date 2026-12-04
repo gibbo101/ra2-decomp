@@ -58,7 +58,6 @@
 #include "cast.h"
 
 int SubzoneHash(unsigned int const & key);
-extern int DAT_00ABDE88;
 extern const char * _mzones[MZONE_COUNT];
 
 #define IS_TILE_IN_SET(setname, setsize) (tile >= IsometricTileTypeClass::setname && tile < IsometricTileTypeClass::setname + setsize)
@@ -705,7 +704,7 @@ void MapClass::RevealArea0(int, int, Coord * coord, int sightrange, HouseClass *
 // FUNCTION: GAMEMD 0x005673A0
 void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, bool incremental, bool dont_map, bool unfog, bool byheight, bool increase)
 {
-	int cell_height = xcoord->Z / DAT_00ABDE88;
+	int cell_height = xcoord->Z / LEVEL_LEPTON_H;
 
 	Coord coord = *xcoord;
 	coord.X = coord.X + (Tactical::Z_Lepton_To_Pixel(coord.Z) / -30) * CELL_LEPTON;
@@ -802,7 +801,7 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 // FUNCTION: GAMEMD 0x005678E0
 void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, bool incremental, bool dont_map, bool unfog, bool byheight, bool increase)
 {
-	int cell_height = xcoord->Z / DAT_00ABDE88;
+	int cell_height = xcoord->Z / LEVEL_LEPTON_H;
 
 	Coord coord = *xcoord;
 	coord.X = coord.X + (Tactical::Z_Lepton_To_Pixel(coord.Z) / -30) * CELL_LEPTON;
@@ -10215,7 +10214,7 @@ bool MapClass::Is_Something_Nearby(Cell const & cell, int radius)
 // FUNCTION: GAMEMD 0x00586360
 bool MapClass::Is_Shrouded(Coord const & coord)
 {
-	int level_height = coord.Z / DAT_00ABDE88;
+	int level_height = coord.Z / LEVEL_LEPTON_H;
 	if ((level_height & 1) != 0) {
 		int offset = level_height / 2 + 1;
 		Cell cell = coord.As_Cell();
@@ -10242,7 +10241,7 @@ bool MapClass::Is_Shrouded(Coord const & coord)
 bool MapClass::Is_Under_Fog(Coord const & coord)
 {
 	CellClass * cptr;
-	int level_height = coord.Z / DAT_00ABDE88;
+	int level_height = coord.Z / LEVEL_LEPTON_H;
 	if ((level_height & 1) != 0) {
 		int offset = level_height / 2 + 1;
 		Cell cell = coord.As_Cell();
@@ -11350,3 +11349,38 @@ SubzoneTrackingStruct & SubzoneTrackingStruct::operator=(const SubzoneTrackingSt
 
 // SYNTHETIC: GAMEMD 0x00588C10
 // ??4AbstractClass@@QAEAAV0@ABV0@@Z
+
+int LastAdjacentZone;
+
+int const MapClass::RadiusCount[] = {
+	/* 0  */	1,
+	/* 1  */	1 + 8,
+	/* 2  */	1 + 8 + 12,
+	/* 3  */	1 + 8 + 12 + 16,
+	/* 4  */	1 + 8 + 12 + 16 + 24,
+	/* 5  */	1 + 8 + 12 + 16 + 24 + 28,
+	/* 6  */	1 + 8 + 12 + 16 + 24 + 28 + 32,
+	/* 7  */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40,
+	/* 8  */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44,
+	/* 9  */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44 + 48,
+	/* 10 */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44 + 48 + 56,
+};
+
+FacingType BridgeSideFacings[] = {
+	FACING_N,
+	FACING_N,
+	FACING_NONE,
+	FACING_E,
+	FACING_E,
+	FACING_NONE,
+	FACING_N,
+	FACING_N,
+	FACING_N,
+	FACING_N,
+	FACING_N,
+	FACING_E,
+	FACING_E,
+	FACING_E,
+	FACING_E,
+	FACING_E
+};

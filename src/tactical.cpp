@@ -123,9 +123,6 @@ static inline int Draw_Super_Weapon_Timers(int index);
 
 extern Rect TacticalDimensions;
 void __fastcall SetNavCycleMode(int mode);
-extern ObjectClass const * DAT_00880978;
-extern int DAT_0088097C;
-extern int DAT_00880980;
 struct FileSystem {
 	static void const * LoadFile(char const * name, bool as_shape);
 	static ShapeSet * GRFXTXT_SHP;
@@ -2663,11 +2660,11 @@ void Tactical::Detach(AbstractClass const * target, bool all)
 		}
 	}
 
-	if (target == DAT_00880978) {
+	if (target == Map.CurrentBuildingCopy) {
 		Map.FUN_004A8D50(NULL);
-		DAT_00880978 = NULL;
-		DAT_0088097C = 0;
-		DAT_00880980 = -1;
+		Map.CurrentBuildingCopy = NULL;
+		Map.CurrentBuildingTypeCopy = 0;
+		Map.CurrentBuildingOwnerArrayIndexCopy = HOUSE_NONE;
 	}
 }
 
@@ -3056,7 +3053,6 @@ HRESULT STDMETHODCALLTYPE Tactical::Save(IStream * stream, BOOL cleardirty)
 	return(result);
 }
 
-extern int CurrentSWType;
 
 // FUNCTION: GAMEMD 0x006DBE20
 void Tactical::Draw_Radial_Indicators(void)
@@ -3103,8 +3099,8 @@ void Tactical::Draw_Radial_Indicators(void)
 				}
 			}
 		}
-	} else if (CurrentSWType != -1) {
-		SuperWeaponTypeClass * type = SuperWeaponTypes[CurrentSWType];
+	} else if (Map.IsTargettingMode != -1) {
+		SuperWeaponTypeClass * type = SuperWeaponTypes[Map.IsTargettingMode];
 		float range = type->Range;
 		if (range > 0) {
 			Cell zone = Map.ZoneCell;

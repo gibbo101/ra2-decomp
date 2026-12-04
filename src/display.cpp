@@ -83,7 +83,6 @@ namespace Unsorted {
 }
 extern bool Debug_ForceScenario;
 
-extern bool DAT_00884D44;
 void __fastcall Unselect_All(void);
 extern BeaconManagerClass BeaconManager;
 void __fastcall Bandbox_Selection_Callback(ObjectClass * object);
@@ -1206,41 +1205,41 @@ void DisplayClass::Mouse_Right_Release(Point2D const & point)
 		PendingObject = NULL;
 		PendingHouse = HOUSE_NONE;
 		Set_Cursor_Shape(NULL);
-		Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 		return;
 	}
 	if (IsRepairMode) {
 		Repair_Mode_Control(0);
-		Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 		return;
 	}
 	if (IsSellMode) {
 		Sell_Mode_Control(0);
-		Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 		return;
 	}
 	if (IsPowerMode) {
 		Power_Mode_Control(0);
-		Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 		return;
 	}
 	if (IsTargettingMode != SUPER_NONE) {
 		IsTargettingMode = SUPER_NONE;
-		Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 		return;
 	}
 	if (IsWaypointMode) {
 		Waypoint_Mode_Control(0);
-		Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 		return;
 	}
 	if (PlaceBeaconMode) {
 		Place_Beacon_Mode_Control(0);
-		Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 		return;
 	}
 	Unselect_All();
-	Set_Default_Mouse(MOUSE_NORMAL, DAT_00884D44);
+	Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
 }
 
 int __fastcall Attack_Move_Action(int action, Cell const & cell, ObjectClass * object);
