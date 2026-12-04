@@ -4720,7 +4720,6 @@ int __fastcall Run_Dialog_Control(int id, DLGPROC proc, OwnerDraw::DialogControl
 BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 namespace Unsorted { extern int MuteSWLaunches; }
 extern char DAT_00B77E30[];
-bool __fastcall FUN_0069BBE0(SessionClass * session);
 extern int DAT_007EEF2C;
 extern int DAT_00B76C20;
 extern int DAT_00B77E90;
@@ -5267,7 +5266,7 @@ int __fastcall Parse_Online_Command(wchar_t * input)
 					SMessagePrintf(ColorSystem, message);
 				}
 			}
-			if (FUN_0069BBE0(&Session)) {
+			if (Session.FUN_0069BBE0()) {
 				int scheme = GadgetClass::Get_Color_Scheme();
 				Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			}
@@ -5396,7 +5395,7 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 						SMessagePrintf(ColorSystem, message);
 					}
 				}
-				if (FUN_0069BBE0(&Session)) {
+				if (Session.FUN_0069BBE0()) {
 					int scheme = GadgetClass::Get_Color_Scheme();
 					Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 				}
@@ -7864,7 +7863,6 @@ extern VOID (__stdcall * SnmpUtilMemFreePtr)(LPVOID mem);
 extern int Frame;
 bool FUN_007947B0(void);
 int __fastcall Negotiate_Scenario_Transfer(bool go);
-void __fastcall FUN_0069BD60(SessionClass * session);
 unsigned char __fastcall FUN_00793D20(int partner, int tag, int retries);
 void Resend_Pending_Requests(void);
 
@@ -7880,7 +7878,7 @@ bool FUN_007947B0(void)
 	if (!Session.NumConnectionPairs) {
 		return false;
 	}
-	FUN_0069BD60(&Session);
+	Session.FUN_0069BD60();
 	Mark_Player_Checked(0);
 	FUN_004068E0("Session.NumConnectionPairs = %d\n", Session.NumConnectionPairs);
 	for (int i = 0; i < Session.NumConnectionPairs; i++) {
@@ -14189,7 +14187,7 @@ STDMETHODIMP CChatEventSink::OnPageSend(HRESULT result)
 			return 0;
 		}
 	}
-	if (FUN_0069BBE0(&Session)) {
+	if (Session.FUN_0069BBE0()) {
 		int scheme = GadgetClass::Get_Color_Scheme();
 		Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 	}
@@ -14375,7 +14373,7 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 				return 0;
 			}
 		}
-		if (FUN_0069BBE0(&Session)) {
+		if (Session.FUN_0069BBE0()) {
 			int color = GadgetClass::Get_Color_Scheme();
 			Session.Messages.Add_Message(
 				0, 0, text, color, TextPrintType(0x16),
