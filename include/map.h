@@ -351,9 +351,10 @@ class MapClass: public GScreenClass
 		// Lowest cell level on the map, or 13 before it is computed.
 		int MaxLevel;
 
-	protected:
+	public:
+		static int const RadiusCount[12];
 
-		static int const RadiusCount[11];
+	protected:
 		static Cell const RadiusOffset[];
 		static Cell const OcclusionOffset[];
 

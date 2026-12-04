@@ -14615,7 +14615,7 @@ address,name,result,size,source,symbol
 0x006E3DB0,TActionClass::Load,MATCH,125,src/taction.cpp,?Load@TActionClass@@UAGJPAUIStream@@@Z
 0x006E3E30,TActionClass::Save,MATCH,29,src/taction.cpp,?Save@TActionClass@@UAGJPAUIStream@@H@Z
 0x006E3E50,TActionClass::Compute_CRC,MATCH,144,src/taction.cpp,?Compute_CRC@TActionClass@@UBEXAAVCRCEngine@@@Z
-0x006E3EE0,Action_Flags,MATCH,138,src/taction.cpp,?Action_Flags@@YIHH@Z
+0x006E3EE0,Attaches_To,MATCH,138,src/taction.cpp,?Attaches_To@@YI?AW4AttachType@@W4TActionType@@@Z
 0x006E3F70,TActionClass::Waypoint_As_Coord,MATCH,58,src/taction.cpp,?Waypoint_As_Coord@TActionClass@@QAE?AVCoord@@XZ
 0x006E3FB0,TActionClass::Set_Text,MATCH,93,src/taction.cpp,?Set_Text@TActionClass@@QAEXPBD@Z
 0x006E4010,TActionClass::Get_Text,MATCH,13,src/taction.cpp,?Get_Text@TActionClass@@QAEPADXZ
