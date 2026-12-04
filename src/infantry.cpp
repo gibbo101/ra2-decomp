@@ -102,6 +102,51 @@
 // _$E47
 
 
+DoStruct const InfantryClass::MasterDoControls[] = {
+	{true, false, false, 0}, // Ready
+	{true, false, false, 0}, // Guard
+	{true, false, false, 6}, // Prone
+	{true, true, true, 3}, // Walk
+	{true, false, false, 1}, // FireUp
+	{false, true, false, 1}, // Down
+	{true, true, true, 1}, // Crawl
+	{false, false, false, 1}, // Up
+	{true, false, false, 1}, // FireProne
+	{true, false, false, 3}, // Idle1
+	{true, false, false, 3}, // Idle2
+	{false, false, false, 1}, // Die1
+	{false, false, false, 1}, // Die2
+	{false, false, false, 1}, // Die3
+	{false, false, false, 1}, // Die4
+	{false, false, false, 1}, // Die5
+	{true, false, false, 3}, // Tread
+	{true, true, true, 1}, // Swim
+	{true, false, false, 3}, // WetIdle1
+	{true, false, false, 3}, // WetIdle2
+	{false, false, false, 1}, // WetDie1
+	{false, false, false, 1}, // WetDie2
+	{true, false, false, 1}, // WetAttack
+	{true, true, false, 2}, // Hover
+	{true, true, false, 1}, // Fly
+	{true, true, false, 1}, // Tumble
+	{true, true, false, 1}, // FireFly
+	{false, false, false, 1}, // Deploy
+	{true, false, false, 1}, // Deployed
+	{true, false, false, 1}, // DeployedFire
+	{true, false, false, 1}, // DeployedIdle
+	{false, false, false, 1}, // Undeploy
+	{false, false, false, 3}, // Cheer
+	{true, false, false, 1}, // Paradrop
+	{false, false, false, 3}, // AirDeathStart
+	{false, false, false, 1}, // AirDeathFalling
+	{false, false, false, 3}, // AirDeathFinish
+	{true, true, true, 4}, // Panic
+	{true, false, false, 6}, // Shovel
+	{true, true, true, 3}, // Carry
+	{true, false, false, 1}, // SecondaryFire
+	{true, false, false, 1}, // SecondaryProne
+};
+
 // FUNCTION: GAMEMD 0x00517A50
 InfantryClass::InfantryClass(InfantryTypeClass const * type, HouseClass * house) :
 	BASECLASS(house),
