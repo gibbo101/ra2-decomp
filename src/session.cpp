@@ -50,7 +50,7 @@ char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall Lock_Scenario_Input(void);
 extern AudioAttribs * AudioGroupAttribs1;
-extern int DAT_0083ED20;
+int DAT_0083ED20 = -1;
 extern CCToolTip * ToolTips;
 void FUN_00532130(void);
 void Stop_Ingame_Movie(void);
@@ -1979,7 +1979,7 @@ template class VectorClass<HouseClass *>;
 
 #include "firewall.h"
 #include "_rand.h"
-extern bool DAT_00B07788;
+bool DAT_00B07788;
 
 // FUNCTION: GAMEMD 0x006980C0
 void SessionClass::Read_MultiPlayer_Settings(void)

@@ -796,7 +796,7 @@ void SendPrivateGameopts(char const * player, char const * options)
 	}
 }
 
-extern bool DAT_00AC11C2;
+bool DAT_00AC11C2;
 int __fastcall Net2GetAccept(char * who);
 void __fastcall Net2SetAccept(char * who, int status);
 
@@ -1778,9 +1778,9 @@ int RandomMapWaypointCount(int index)
 	return(0);
 }
 
-extern HWND DAT_00AC0D40;
-extern int DAT_00AC0D30;
-extern int DAT_00AC10E0;
+HWND DAT_00AC0D40;
+int DAT_00AC0D30;
+int DAT_00AC10E0;
 extern wchar_t DAT_00AC0EC8[];
 void FUN_0058BB30(void);
 bool WOL_Wait_Callback(void);
@@ -1874,7 +1874,7 @@ int Scenario_Dialog(HWND top)
 
 extern bool DAT_00AC11C8;
 extern bool DAT_00AC11C9;
-extern int DAT_008316FC;
+int DAT_008316FC = -1;
 bool FUN_00608070(HWND dialog);
 namespace OwnerDraw { void __fastcall Paint(HWND window); }
 bool RunOpenAnimationIfNeeded(HWND dialog);
@@ -2661,13 +2661,13 @@ int __fastcall Is_Local_Name(wchar_t const * name)
 	return(wcscmp(name, Narrow_To_Wide(Session.Handle)) == 0);
 }
 
-extern wchar_t const * DAT_00AC117C;
-extern wchar_t const * DAT_00AC1180;
-extern wchar_t const * DAT_00AC1184;
-extern wchar_t const * DAT_00AC1188;
-extern wchar_t const * DAT_00AC118C;
-extern wchar_t const * DAT_00AC1190;
-extern wchar_t const * DAT_00AC1194;
+wchar_t const * DAT_00AC117C;
+wchar_t const * DAT_00AC1180;
+wchar_t const * DAT_00AC1184;
+wchar_t const * DAT_00AC1188;
+wchar_t const * DAT_00AC118C;
+wchar_t const * DAT_00AC1190;
+wchar_t const * DAT_00AC1194;
 NodeNameType * LobbyOpenEntry;
 NodeNameType * LobbyClosedEntry;
 NodeNameType * LobbyEasyAIEntry;
@@ -3595,7 +3595,7 @@ void __fastcall Lock_Slots(HWND dialog, int arg)
 
 #include "srfcache.h"
 extern char * DAT_008316CC;
-extern char * DAT_008316D0;
+char * DAT_008316D0 = "wolacpt.pcx";
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
 int __fastcall Slot_Color_Control_Id(int index);
 int __fastcall FUN_005EA8E0(int index);
@@ -4326,8 +4326,8 @@ void __fastcall FUN_005EC290(HWND dialog, int start)
 	PumpGameopts(true, false);
 }
 
-extern int DAT_00831700;
-extern int DAT_00AC11CC;
+int DAT_00831700 = 8;
+int DAT_00AC11CC;
 
 inline void Format_Slot(char * buffer, Wstring const & narrow) { sprintf(buffer, "O%d%s", DAT_008316A4, narrow.c_str()); }
 
@@ -5394,3 +5394,5 @@ char * CalcRandomMapDigest(void)
 	memcpy(RandomMapGen.SeedData.MapDescription, description, sizeof(description));
 	return(digest);
 }
+
+bool IsRandomMap = true;

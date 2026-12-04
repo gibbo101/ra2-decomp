@@ -186,9 +186,9 @@ void Net2DisplayUsers(void)
 }
 
 void __fastcall FUN_005EA3E0(HWND dialog, bool flag);
-extern int DAT_00AC01A0;
-extern int DAT_00AC01D0;
-extern int DAT_00AC01E0;
+int DAT_00AC01A0;
+int DAT_00AC01D0;
+int DAT_00AC01E0;
 Surface * __fastcall FUN_004E3560(int index);
 bool __fastcall FUN_005E8740(int index);
 int __fastcall FUN_0060D320(HWND dialog);
@@ -694,7 +694,7 @@ namespace Game { extern int ObserverMode; }
 BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 bool __fastcall Set_Scenario_Info_From_Index(int slot);
 extern int DAT_008316A4;
-extern bool DAT_00AC0269;
+bool DAT_00AC0269;
 extern int MessageLoopCount;
 int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_min, unsigned int filter_max, unsigned int remove);
 void __cdecl FUN_004068E0(char const * format, ...);
