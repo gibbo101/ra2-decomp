@@ -885,7 +885,6 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 	}
 }
 
-extern int DAT_007ED3CC[];
 
 // FUNCTION: GAMEMD 0x00567DA0
 void MapClass::RevealArea3(Coord const & coord, int height, int radius, int skipreveal)
@@ -898,17 +897,10 @@ void MapClass::RevealArea3(Coord const & coord, int height, int radius, int skip
 
 	if (height < 0) {
 		height = 0;
-		goto base;
-	}
-	if (height > 8) {
+	} else if (height > 8) {
 		height = 8;
 	}
-	if (height == 0) {
-base:
-		radius = MapClass::RadiusCount[radius];
-	} else {
-		radius = RadiusCount[radius] - DAT_007ED3CC[height];
-	}
+	int count = height == 0 ? RadiusCount[radius] : RadiusCount[radius] - RadiusCount[height - 1];
 
 	if (!skipreveal) {
 		Coord c = coord;
@@ -917,9 +909,9 @@ base:
 		Cell center = c.As_Cell();
 		Cell const * ptr = Unsorted::CellSpreadTable;
 		if (height != 0) {
-			ptr = &Unsorted::CellSpreadTable[DAT_007ED3CC[height]];
+			ptr += RadiusCount[height - 1];
 		}
-		while (radius--) {
+		while (count--) {
 			Cell cell = *ptr++ + center;
 			CellClass * cptr = &(*this)[cell];
 			char occ = TacticalMap->Cell_Shadow(cell, false);
