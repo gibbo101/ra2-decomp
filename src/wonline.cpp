@@ -4725,7 +4725,11 @@ int __fastcall Pick_Lobby(bool flag)
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 int __fastcall Run_Dialog_Control(int id, DLGPROC proc, OwnerDraw::DialogControl * control);
 BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-namespace Unsorted { extern int MuteSWLaunches; }
+static inline bool Is_Multiplayer_Observer(void)
+{
+	return Session.MultiplayerObserver != 0;
+}
+
 char DAT_00B77E30[16];
 int DAT_00B76C20;
 int DAT_00B77E90;
@@ -5319,7 +5323,7 @@ int __fastcall Parse_Page_Command(wchar_t * input)
 			result = 1;
 		} else {
 			bool muted = false;
-			if (Unsorted::MuteSWLaunches != 0) {
+			if (Is_Multiplayer_Observer()) {
 				for (int i = 0; i < Session.Players.Count(); i++) {
 					if (wcsicmp(Session.Players[i]->Name, name) == 0) {
 						muted = true;
@@ -5375,7 +5379,7 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 			cursor++;
 		}
 		bool muted = false;
-		if (Unsorted::MuteSWLaunches != 0) {
+		if (Is_Multiplayer_Observer()) {
 			for (int i = 0; i < Session.Players.Count(); i++) {
 				if (wcsicmp(Session.Players[i]->Name, Narrow_To_Wide(DAT_00B77E30)) == 0) {
 					muted = true;
@@ -6160,7 +6164,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 						strcpy((char *)userL.name, name.get());
 						if (text.length() > 0 && strlen((char *)userL.name) != 0) {
 							bool muted = false;
-							if (Unsorted::MuteSWLaunches) {
+							if (Is_Multiplayer_Observer()) {
 								for (int i = 0; i < Session.Players.Count(); i++) {
 									NodeNameType * who = Session.Players[i];
 									if (stricmp(FUN_007350C0(who->Name), (char *)userL.name) == 0) {

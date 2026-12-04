@@ -79,7 +79,6 @@ TechnoList * DAT_00B0FE6C;
 extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
 int DAT_0084555C = -100;
-namespace Unsorted { extern int MuteSWLaunches; }
 bool Planning_Active(void);
 void Planning_Refuse_No_Guard_Area(void);
 int DAT_00845550 = -100;
@@ -288,7 +287,7 @@ void FUN_00730EA0(void)
 // FUNCTION: GAMEMD 0x00730F30
 void FUN_00730F30(void)
 {
-	if (!Unsorted::MuteSWLaunches && Rule->MaximumCheerRate + DAT_0084555C < ::Frame) {
+	if (!Session.MultiplayerObserver && Rule->MaximumCheerRate + DAT_0084555C < ::Frame) {
 		OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::ALL_CHEER));
 		DAT_0084555C = ::Frame;
 	}
@@ -514,7 +513,7 @@ void Delete_Command(void)
 // FUNCTION: GAMEMD 0x00731A30
 void Command_Beacon(void)
 {
-	if (!Unsorted::MuteSWLaunches) {
+	if (!Session.MultiplayerObserver) {
 		Map.Place_Beacon_Mode_Control(-1);
 	}
 }
@@ -522,7 +521,7 @@ void Command_Beacon(void)
 // FUNCTION: GAMEMD 0x00731A50
 void __fastcall Command_Planning_Mode_On(bool flag)
 {
-	if (!Unsorted::MuteSWLaunches) {
+	if (!Session.MultiplayerObserver) {
 		Planning_Begin();
 		Planning_Intro(flag, true);
 	}
@@ -532,7 +531,7 @@ void __fastcall Command_Planning_Mode_On(bool flag)
 void __fastcall Command_Planning_Mode_Off(bool flag)
 {
 	Planning_End();
-	if (!Unsorted::MuteSWLaunches) {
+	if (!Session.MultiplayerObserver) {
 		Planning_Intro(flag, false);
 	}
 }
@@ -820,7 +819,7 @@ static bool __fastcall Combatant_Selection_Test(TechnoClass * techno, int unused
 void __fastcall FUN_00732280(bool clear)
 {
 	wchar_t text[256];
-	if (Unsorted::MuteSWLaunches) {
+	if (Session.MultiplayerObserver) {
 		return;
 	}
 	FUN_006DA770(TacticalMap);
@@ -982,7 +981,7 @@ static bool __fastcall Named_Selection_Test(TechnoClass * techno, int context)
 void __fastcall FUN_00732950(void)
 {
 	wchar_t text[256];
-	if (Unsorted::MuteSWLaunches) {
+	if (Session.MultiplayerObserver) {
 		return;
 	}
 	FUN_006DA770(TacticalMap);
@@ -1416,7 +1415,7 @@ wchar_t const * __fastcall FUN_00733930(int level);
 void __fastcall FUN_00733380(bool redraw)
 {
 	wchar_t text[256];
-	if (Unsorted::MuteSWLaunches) return;
+	if (Session.MultiplayerObserver) return;
 	int status;
 	if (Unsorted::NavCycleMode != 3) {
 		Refresh_Type_Select_List();
@@ -1456,7 +1455,7 @@ void __fastcall FUN_00733380(bool redraw)
 void __fastcall FUN_007336C0(bool redraw)
 {
 	wchar_t text[256];
-	if (Unsorted::MuteSWLaunches) return;
+	if (Session.MultiplayerObserver) return;
 	int status;
 	if (Unsorted::NavCycleMode != 4) {
 		Refresh_Type_Select_List();
@@ -1499,7 +1498,7 @@ extern char DAT_00B0FD70[];
 void __fastcall FUN_007339B0(bool redraw)
 {
 	wchar_t text[256];
-	if (Unsorted::MuteSWLaunches) return;
+	if (Session.MultiplayerObserver) return;
 	int cost;
 	char * type;
 	if (Unsorted::NavCycleMode != 5) {

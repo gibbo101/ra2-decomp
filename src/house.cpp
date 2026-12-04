@@ -90,7 +90,7 @@ extern float DAT_007E2AC8;
 
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
-namespace Unsorted { extern int MuteSWLaunches; extern Cell CellSpreadTable[];  }
+namespace Unsorted { extern Cell CellSpreadTable[];  }
 extern HouseClass * DAT_00AC1198;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 
@@ -1123,7 +1123,7 @@ void HouseClass::AI()
 		RecalcRadar = true;
 	}
 	if (RecalcRadar) {
-		if (Unsorted::MuteSWLaunches == 0)
+		if (Session.MultiplayerObserver == 0)
 			Recalc_Radar_Availability();
 		Recalc_Spy_Satellite();
 	}
@@ -1619,7 +1619,7 @@ void HouseClass::Make_Ally(HouseClass * house, bool announce)
 
 				if (announce) {
 					if (house->Is_Ally(this)) {
-						if (!Unsorted::MuteSWLaunches) {
+						if (!Session.MultiplayerObserver) {
 							if (PlayerPtr->Is_Ally(house) && PlayerPtr->Is_Ally(this)) {
 								VoxClass::Play("EVA_AllianceFormed", -1, -1);
 							} else {
@@ -2576,7 +2576,7 @@ void HouseClass::MPlayer_Defeated(void)
 		}
 		Planning_End();
 		Map.Place_Beacon_Mode_Control(0);
-		Unsorted::MuteSWLaunches = 1;
+		Session.MultiplayerObserver = 1;
 		Map.Reveal_The_Map(this);
 		Map.Toggle_Radar(true);
 		HiddenSurface->Fill(0);
