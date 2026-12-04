@@ -155,8 +155,7 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #endif
 extern int DAT_00822D1C;
 extern bool _MouseWheel;
-extern bool DAT_00884D34;
-extern bool DAT_00A8ED81;
+bool DAT_00A8ED81;
 extern int IMEResult;
 extern wchar_t IMEResultString[];
 extern WWMouseClass * DAT_00887640;
@@ -276,7 +275,7 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 			return(0);
 
 		case WM_RBUTTONUP:
-			DAT_00884D34 = false;
+			Map.Set_Scroll_Coasting_Allowed(false);
 			break;
 
 		case WM_MOVING:
@@ -681,3 +680,7 @@ void __fastcall Load_Title_Screen(char const * name, Surface * surface, PaletteC
 
 // SYNTHETIC: GAMEMD 0x007784A0
 // ??_GCCToolTip@@UAEPAXI@Z
+
+HWND	UnusedWindow;
+
+HANDLE	MainThread;

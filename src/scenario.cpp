@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
+extern int WestwoodOnline_GameID;
 #include "audattr.h"
 #include "geometry.h"
 #include "scenario.h"
@@ -156,7 +158,7 @@ void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 extern AudioAttribs * AudioGroupAttribs1;
 extern int DAT_0083D834;
 extern bool DAT_00B054CC;
-extern int DAT_00B07784;
+int DAT_00B07784;
 extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
 void __fastcall Audio_Resume_All(void);
@@ -665,7 +667,7 @@ void __fastcall FUN_0055AF50(int value);
 
 void __fastcall FUN_004A3C30(void * palette, int rate, void (* callback)(void));
 bool Wait_For_Players_To_Load(void);
-namespace Game { namespace Network { extern int Tournament; extern int WOLGameID; } }
+namespace Game { namespace Network { extern int Tournament;  } }
 #include "ownertalk.h"
 int __fastcall FUN_0072B380(void);
 void __fastcall Multiplayer_Last_Minute_Fixups(bool official);
@@ -708,7 +710,7 @@ bool Read_Scenario(char const * fname)
 		wchar_t prog_msg_buffer[129];
 
 		if (Session.Type == GAME_INTERNET && WestwoodOnline_Tournament) {
-			swprintf(prog_msg_buffer, StringTable::LoadString("TXT_GAME_ID", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x4af), Game::Network::WOLGameID);
+			swprintf(prog_msg_buffer, StringTable::LoadString("TXT_GAME_ID", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x4af), WestwoodOnline_GameID);
 			prog_msg = prog_msg_buffer;
 		}
 
@@ -3482,3 +3484,5 @@ template class DynamicVectorClass<TechnoTypeClass *>;
 // TEMPLATE: GAMEMD 0x0068C2B0
 // ??4?$VectorClass@VCell@@@@QAEAAV0@ABV0@@Z
 template class DynamicVectorClass<Cell>;
+
+bool ScenarioClass::WasGameSaved;

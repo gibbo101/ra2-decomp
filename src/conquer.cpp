@@ -127,7 +127,7 @@ extern bool UserInputLocked;
 extern int TeamEvent;
 extern int TeamNumber;
 extern unsigned char DAT_00A8F900;
-extern int DAT_00B0BDB8;
+int DAT_00B0BDB8;
 extern bool ConnectionLost;
 bool __fastcall Main_Loop_End(void);
 void __fastcall Reload_Art_Set(void);

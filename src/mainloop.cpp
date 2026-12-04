@@ -320,7 +320,7 @@ bool __fastcall Main_Loop_End(void)
 extern bool UserInputLocked;
 extern bool GameInFocus;
 extern unsigned DAT_00ABCE14;
-extern int DAT_00ABCD40;
+extern unsigned FramesThisSecond;
 namespace FPSCounter {
 unsigned CurrentFrameRate;
 unsigned TotalFramesElapsed;
@@ -712,8 +712,8 @@ void Sync_Delay(void)
 
 	static CDTimerClass<SystemTimerClass> fps_timer;
 	if (!fps_timer) {
-		FPSCounter::CurrentFrameRate = DAT_00ABCD40;
-		DAT_00ABCD40 = 0;
+		FPSCounter::CurrentFrameRate = FramesThisSecond;
+		FramesThisSecond = 0;
 		FPSCounter::TotalFramesElapsed += FPSCounter::CurrentFrameRate;
 		FPSCounter::TotalTimeElapsed++;
 		if (FPSCounter::TotalFramesElapsed > 0x7FFFFFFF) {

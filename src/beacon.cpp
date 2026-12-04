@@ -455,7 +455,6 @@ BeaconClass * BeaconManagerClass::FindSelected(int house)
 	return 0;
 }
 
-extern Surface * DAT_00880A04;
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 extern char DAT_00889F64[];
 
@@ -496,7 +495,7 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 		return;
 	}
 	if (beacon->IsActive && PlayerPtr->Is_Ally((HousesType)beaconhouse) && Houses[beacon->HouseID]->Is_Ally(PlayerPtr) && !Houses[beacon->HouseID]->IsDefeated) {
-		beacon->DrawRadar(DAT_00880A04, DAT_00880A04->Get_Rect(), true);
+		beacon->DrawRadar(Map.RadarSurface, Map.RadarSurface->Get_Rect(), true);
 	}
 	delete beacon;
 	for (k = 0; k < 3; k++) {

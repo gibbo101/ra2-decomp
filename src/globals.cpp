@@ -1594,3 +1594,25 @@ RGBClass DAT_00A8E980(255,255,0);
 // ??_G?$VectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x004F0E80
 // ??_G?$DynamicVectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
+
+int CellCount;
+
+bool Debug_ForceScenario = false;
+
+char Debug_ScenarioName[128];
+
+int FPU_FLAG = 0x00000E7F;
+
+TheaterType LastTheater = THEATER_NONE;
+
+int LogicTriggerID;
+
+bool ScoresPresent;
+
+bool drag_select_aborted = false;
+
+bool DAT_00A8ED64;
+
+bool DAT_00A8EDDC;
+
+bool DAT_00A8F7D8;
