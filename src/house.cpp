@@ -1576,14 +1576,6 @@ void HouseClass::Make_Ally(HousesType house, bool announce)
 	Make_Ally(Houses[house], announce);
 }
 
-inline bool HouseClass::Is_Human_Player(void) const
-{
-	if (Session.Type == GAME_NORMAL) {
-		return(Is_Player_Control());
-	}
-	return(IsHuman);
-}
-
 // FUNCTION: GAMEMD 0x004F9B70
 void HouseClass::Make_Ally(HouseClass * house, bool announce)
 {
@@ -7602,15 +7594,12 @@ bool HouseClass::Is_Player_Control(void) const
 }
 
 // FUNCTION: GAMEMD 0x0050B730
-bool HouseClass::FUN_0050B730(void) const
+bool HouseClass::Is_Human_Player(void) const
 {
-	if (Session.Type != GAME_NORMAL) {
-		return(IsHuman);
+	if (Session.Type == GAME_NORMAL) {
+		return(Is_Player_Control());
 	}
-	if (IsHuman || IsPlayerControl) {
-		return(true);
-	}
-	return(false);
+	return(IsHuman);
 }
 
 // FUNCTION: GAMEMD 0x0050B760

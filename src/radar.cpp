@@ -2145,11 +2145,11 @@ LRESULT CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam,
 					SendMessage(allianceControl, BM_SETCHECK, ally, 0);
 					FUN_00603DD0(allianceControl, house->Is_Ally(PlayerPtr));
 					hasAllianceControls = true;
-					if (Unsorted::MuteSWLaunches || !house->FUN_0050B730()) {
+					if (Unsorted::MuteSWLaunches || !house->Is_Human_Player()) {
 						EnableWindow(allianceControl, FALSE);
 					}
 				}
-				if (!house->FUN_0050B730()) {
+				if (!house->Is_Human_Player()) {
 					ShowWindow(chatControl, SW_HIDE);
 				} else {
 					if (!Unsorted::MuteSWLaunches) {

@@ -82,7 +82,6 @@ HouseClass * __fastcall FUN_00726910(TriggerClass * trig);
 bool __fastcall FUN_00510F60(int index);
 void __fastcall FUN_0053B460(int duration);
 HouseClass * __fastcall FUN_00510ED0(int index);
-HouseClass * __fastcall FUN_00502D30(int index);
 void __fastcall FUN_004549B0(BuildingClass * building);
 
 
@@ -2516,7 +2515,7 @@ HouseClass * TActionClass::FindHouseByIndex(TriggerClass * trig, int index) cons
 	if (trig == NULL) {
 		return(NULL);
 	}
-	return((index == 0x2325) ? FUN_00726910(trig) : ((index == -1) ? NULL : (FUN_00510F60(index) ? FUN_00510ED0(index) : FUN_00502D30(index))));
+	return((index == 0x2325) ? FUN_00726910(trig) : ((index == -1) ? NULL : (FUN_00510F60(index) ? FUN_00510ED0(index) : HouseClass::FindByCountryIndex(index))));
 }
 
 // FUNCTION: GAMEMD 0x006E4630

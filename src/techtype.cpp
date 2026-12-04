@@ -539,7 +539,7 @@ int TechnoTypeClass::GetRefund(HouseClass * house, bool unknown) const
 			return(Soylent * a);
 		}
 		int c = Raw_Cost() * b * a;
-		if (house->FUN_0050B730()) {
+		if (house->Is_Human_Player()) {
 			c = c * refund;
 		}
 		return(c);

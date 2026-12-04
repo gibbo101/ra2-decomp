@@ -6220,7 +6220,7 @@ address,size,symbol,source,sha256
 0x0050B1D0,415,?AISupers@HouseClass@@QAEXXZ,src/house.cpp,cb16a49c3f0989a8546de2468c0a102e07685dc0fec00366bb4cd2cb2412a68b
 0x0050B370,882,?FUN_0050B370@HouseClass@@QAE_NPBVTechnoTypeClass@@@Z,src/house.cpp,bb23148bb1179d37d598ddd6635d74e609133970a30469e96d17adee6feacdc3
 0x0050B6F0,52,?Is_Player_Control@HouseClass@@QBE_NXZ,src/house.cpp,c7ecb44d4693d3aec49b314238feff7755dd001f1d47d164e5836ba73e153988
-0x0050B730,35,?FUN_0050B730@HouseClass@@QBE_NXZ,src/house.cpp,82b880a6951afa4453901f755e53e1ca844a0c87dce771e9bb4ffdf624d570e6
+0x0050B730,35,?Is_Human_Player@HouseClass@@QBE_NXZ,src/house.cpp,82b880a6951afa4453901f755e53e1ca844a0c87dce771e9bb4ffdf624d570e6
 0x0050B760,219,?FUN_0050B760@HouseClass@@QAE_NPBVBuildingTypeClass@@ABVCell@@@Z,src/house.cpp,013c8f3492f98fd696c136a87db7c5d46becb604ea51b49cc5a938829c2c14ef
 0x0050B840,213,?FUN_0050B840@HouseClass@@QAEXXZ,src/house.cpp,0500135422baaa8da365c6231ce5c4284ec6ec1c5ffcb22ef4d7dcd09c91a444
 0x0050B920,219,?Normalize_Color@@YIXPAN00@Z,src/house.cpp,81e2f269c9d78e6ef9911e533e57d2a9f9fac533900ad3b0de7da02b36960ed6

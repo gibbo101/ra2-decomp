@@ -258,7 +258,7 @@ bool SuperClass::StopPreclickAnim(bool isPlayer)
 bool SuperClass::Discharged(bool player, Cell const & cell)
 {
 	if (Class->UseChargeDrain) {
-		if (House->FUN_0050B730()) {
+		if (House->Is_Human_Player()) {
 			if (ChargeDrainState == FIRESTORM_ON) {
 				ChargeDrainState = READY;
 				Control = Charge_Time(this) - Control.Value() / Rule->ChargeToDrainRatio;

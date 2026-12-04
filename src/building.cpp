@@ -1126,7 +1126,7 @@ void BuildingClass::DrawInfoTipAndSpiedSelection(Point2D * location, Rect * rect
 	}
 	if ((SpiedBy & (1 << PlayerPtr->Class->House)) && IsSelected) {
 		FactoryClass * factory;
-		if (House->FUN_0050B730()) {
+		if (House->Is_Human_Player()) {
 			factory = House->Fetch_Factory(Class->ToBuild, Class->Naval, 0);
 		} else {
 			factory = Factory;
@@ -1802,7 +1802,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			return(true);
 		}
 
-		if (Session.Type != GAME_NORMAL && !House->FUN_0050B730() && !House->Class->IsMultiplayPassive) {
+		if (Session.Type != GAME_NORMAL && !House->Is_Human_Player() && !House->Class->IsMultiplayPassive) {
 			IsToRepair = true;
 		}
 
@@ -1851,7 +1851,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			}
 		}
 
-		if (!House->FUN_0050B730()) {
+		if (!House->Is_Human_Player()) {
 			Revealed(House);
 		}
 
@@ -1927,7 +1927,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		}
 		House->Buildings.Add(this);
 
-		if (!House->FUN_0050B730()) {
+		if (!House->Is_Human_Player()) {
 			House->Base.Mark_Node_Placed(this);
 		}
 
@@ -2238,7 +2238,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 				Get_Class_Weapon_Data(0)->Weapon != NULL &&
 				!Get_Class_Weapon_Data(0)->Weapon->Bullet->IsAntiAircraft &&
 				(TarCom == NULL || !IsCloseEnoughToAttack(TarCom))) {
-				if (source->Fetch_RTTI() != RTTI_AIRCRAFT && (!House->FUN_0050B730() || Rule->IsSmartDefense)) {
+				if (source->Fetch_RTTI() != RTTI_AIRCRAFT && (!House->Is_Human_Player() || Rule->IsSmartDefense)) {
 					Assign_Target(source);
 				} else if (!PrimaryFacing.Is_Rotating() && IsPowerOnline()) {
 					PrimaryFacing.Set_Desired(Random_Dir(DIR_N, DIR_MAX));
@@ -2326,7 +2326,7 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 					}
 					passenger->Absorbed = false;
 					passenger->Scatter(COORD_NONE, true);
-					if (!House->FUN_0050B730()) passenger->QueueMission(MISSION_HUNT, false);
+					if (!House->Is_Human_Player()) passenger->QueueMission(MISSION_HUNT, false);
 				} else {
 					passenger->RegisterDestruction(As_Techno(source));
 					passenger->Delete_Me();
@@ -2363,7 +2363,7 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 							i->QueueMission(MISSION_ATTACK, false);
 							i->Assign_Target(source);
 						} else {
-							if (House->FUN_0050B730()) {
+							if (House->Is_Human_Player()) {
 								i->QueueMission(MISSION_MOVE, false);
 							} else {
 								i->QueueMission(MISSION_HUNT, false);
@@ -2769,7 +2769,7 @@ int BuildingClass::Exit_Object(TechnoClass * base, Cell preferred)
 							base->Assign_Destination(&Map[cell]);
 						}
 
-						if (!House->FUN_0050B730() || Class->IsHospital) {
+						if (!House->Is_Human_Player() || Class->IsHospital) {
 							base->QueueMission(MISSION_GUARD_AREA, false);
 
 							Cell where = House->Where_To_Go((FootClass *)base);
@@ -2832,7 +2832,7 @@ int BuildingClass::Exit_Object(TechnoClass * base, Cell preferred)
 
 						base->Assign_Destination(&Map[cell]);
 
-						if (!House->FUN_0050B730()) {
+						if (!House->Is_Human_Player()) {
 							base->QueueMission(MISSION_GUARD_AREA, false);
 
 							Cell where = House->Where_To_Go((FootClass *)base);
@@ -2855,7 +2855,7 @@ int BuildingClass::Exit_Object(TechnoClass * base, Cell preferred)
 
 		case RTTI_BUILDING:
 
-			if (!House->FUN_0050B730()) {
+			if (!House->Is_Human_Player()) {
 
 				House->Update_Production_Mode(RTTI_BUILDING);
 				House->BuildStructure = STRUCT_NONE;
@@ -3365,7 +3365,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			CreateGap();
 		}
 
-		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Unsorted::ArmageddonMode && (!House->FUN_0050B730() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
+		if (Class->FreeUnit != NULL && !ScenarioInit && !captured && !Unsorted::ArmageddonMode && (!House->Is_Human_Player() || PurchasePrice == 0 || PurchasePrice > Class->Raw_Cost())) {
 			Cell cell = Adjacent_Cell(Center_Coord().As_Cell(), FACING_S);
 
 			bool placed = false;
@@ -3503,7 +3503,7 @@ void BuildingClass::Sell_Back(int control)
 	} else {
 		if (Class->IsFirestormWall) {
 			Class->Cost_Of(House);
-			House->FUN_0050B730();
+			House->Is_Human_Player();
 			Limbo();
 			Delete_Me();
 		}
@@ -4070,7 +4070,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 				reestablish[i]->Contact->IsTethered = true;
 			}
 		}
-		if (Session.Type != GAME_NORMAL && !newowner->FUN_0050B730() && InitialOwner != newowner && !InitialOwner->Class->IsMultiplayPassive) {
+		if (Session.Type != GAME_NORMAL && !newowner->Is_Human_Player() && InitialOwner != newowner && !InitialOwner->Class->IsMultiplayPassive) {
 			Sell_All_Upgrades();
 		}
 		oldowner->Production_Status_Changed();
@@ -4269,7 +4269,7 @@ bool BuildingClass::Can_Be_Undeployed(void)
 		if (!Class->IsConstructionYard) {
 			return(true);
 		}
-		if (Session.Type && ArchiveTarget && House->FUN_0050B730()) {
+		if (Session.Type && ArchiveTarget && House->Is_Human_Player()) {
 			if (Session.Type && Session.Options.MCVRedeploy && MindControlledBy == NULL) {
 				return(true);
 			}
@@ -4355,7 +4355,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 								}
 								passenger->Absorbed = false;
 								passenger->Scatter(COORD_NONE, true, false);
-								if (!House->FUN_0050B730()) passenger->QueueMission(MISSION_HUNT, false);
+								if (!House->Is_Human_Player()) passenger->QueueMission(MISSION_HUNT, false);
 							} else {
 								passenger->RegisterDestruction(NULL);
 								delete passenger;
@@ -4935,7 +4935,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								if (!((FootClass *)client)->Locomotion->Is_Powered()) {
 									FootClass * mover = As_Foot(FUN_0065AD30(0));
 									mover->Locomotion->Power_On();
-									if (mover->ArchiveTarget != NULL && !mover->House->FUN_0050B730()) {
+									if (mover->ArchiveTarget != NULL && !mover->House->Is_Human_Player()) {
 										mover->QueueMission(MISSION_MOVE, false);
 										mover->Assign_Destination(mover->ArchiveTarget, true);
 										mover->ArchiveTarget = NULL;
@@ -4957,7 +4957,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								}
 							}
 						} else {
-							if (client->IsUseless && !client->House->FUN_0050B730()) {
+							if (client->IsUseless && !client->House->Is_Human_Player()) {
 								client->Sell_Back(1);
 								Status = 0;
 								IsReadyToCommence = true;
@@ -5027,7 +5027,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								Status = 1;
 
 								FootClass * foot = As_Foot(Contact_With_Whom());
-								if (foot->ArchiveTarget != NULL && !foot->House->FUN_0050B730()) {
+								if (foot->ArchiveTarget != NULL && !foot->House->Is_Human_Player()) {
 									foot->QueueMission(MISSION_MOVE, false);
 									foot->Assign_Destination(foot->ArchiveTarget, true);
 									foot->ArchiveTarget = NULL;
@@ -5869,7 +5869,7 @@ bool BuildingClass::Can_Player_Move(void) const
 		return(true);
 	}
 	if (Class->IsConstructionYard) {
-		if (!House->FUN_0050B730() || !Session.Type || !Session.Options.MCVRedeploy || MindControlledBy != NULL) {
+		if (!House->Is_Human_Player() || !Session.Type || !Session.Options.MCVRedeploy || MindControlledBy != NULL) {
 			return(false);
 		}
 	}

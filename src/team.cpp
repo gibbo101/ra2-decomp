@@ -345,7 +345,7 @@ void TeamClass::AI(void)
 		Calc_Center(Zone, ClosestMember);
 	}
 
-	if ((!IsMoving || (!IsFullStrength && Class->IsReinforcable)) && (!House->FUN_0050B730() || !IsHasBeen)) {
+	if ((!IsMoving || (!IsFullStrength && Class->IsReinforcable)) && (!House->Is_Human_Player() || !IsHasBeen)) {
 		for (int index = 0; index < Class->TaskForce->ClassCount; index++) {
 			if (Quantity[index] < Class->TaskForce->Members[index].Quantity) {
 				Recruit(index);
@@ -1651,7 +1651,7 @@ void TeamClass::TMission_CHANGE_HOUSE(TeamMissionClass * mission, bool)
 	FootClass * unit = Member;
 	while (unit != NULL) {
 		FootClass * next = unit->Member;
-		unit->Captured(House_From_HousesType(mission->Data.House));
+		unit->Captured(HouseClass::FindByCountryIndex(mission->Data.House));
 		unit = next;
 	}
 	IsNextMission = true;
