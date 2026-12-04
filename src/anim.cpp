@@ -149,7 +149,7 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	Create_ID();
 	StartSoundAudioController.Init();
 	StopSoundAudioController.Init();
-	Array.Add(this);
+	Anims.Add(this);
 	IsActive = true;
 
 	if (Type == NULL) {
@@ -284,7 +284,7 @@ AnimClass::AnimClass(void) :
 	Invisible(false),
 	PowerOff(false)
 {
-	Array.Add(this);
+	Anims.Add(this);
 	StartSoundAudioController.Init();
 	StopSoundAudioController.Init();
 	IsActive = true;
@@ -313,11 +313,11 @@ AnimClass::~AnimClass(void)
 			ObjectClass * to = OwnerObject;
 
 			int index;
-			for (index = 0; index < Array.Count(); index++) {
-				if (Array[index] != this && Array[index]->OwnerObject == OwnerObject) break;
+			for (index = 0; index < Anims.Count(); index++) {
+				if (Anims[index] != this && Anims[index]->OwnerObject == OwnerObject) break;
 			}
 
-			if (index == Array.Count()) {
+			if (index == Anims.Count()) {
 				to->Fire_Out();
 				to->IsAnimAttached = false;
 			}
@@ -343,7 +343,7 @@ AnimClass::~AnimClass(void)
 	if (Fetch_ID() == -2) {
 		MoveFlashes.Delete(this);
 	} else {
-		Array.Delete(this);
+		Anims.Delete(this);
 	}
 }
 
@@ -366,8 +366,8 @@ AnimType Anim_From_Name(char const * name)
 void Shorten_Attached_Anims(ObjectClass * obj)
 {
 	if (obj != NULL) {
-		for (int index = 0; index < AnimClass::Array.Count(); index++) {
-			AnimClass * anim = AnimClass::Array[index];
+		for (int index = 0; index < Anims.Count(); index++) {
+			AnimClass * anim = Anims[index];
 
 			if (anim->OwnerObject == obj) {
 				anim->RemainingIterations = 0;
@@ -733,11 +733,11 @@ void AnimClass::Attach_To(ObjectClass * owner)
 		}
 
 		int index;
-		for (index = 0; index < Array.Count(); index++) {
-			if (Array[index] != this && Array[index]->OwnerObject == OwnerObject) break;
+		for (index = 0; index < Anims.Count(); index++) {
+			if (Anims[index] != this && Anims[index]->OwnerObject == OwnerObject) break;
 		}
 
-		if (index == Array.Count()) {
+		if (index == Anims.Count()) {
 			to->Fire_Out();
 			to->IsAnimAttached = false;
 		}
@@ -1224,8 +1224,8 @@ bool AnimClass::Is_Valid_Flaming_Guy_Cell(Cell const & cell)
 // FUNCTION: GAMEMD 0x004261D0
 void AnimClass::Post_Load_Game(void)
 {
-	for (int i = 0; i < Array.Count(); i++) {
-		AnimClass * anim = Array[i];
+	for (int i = 0; i < Anims.Count(); i++) {
+		AnimClass * anim = Anims[i];
 		if (anim->Type->IsAnimatedTiberium) {
 			CellClass * cptr = &Map[anim->Get_Coord()];
 			TiberiumType tib = cptr->Tiberium_Type_Here();
