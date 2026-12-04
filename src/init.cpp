@@ -2324,11 +2324,7 @@ bool Init_Secondary_Mixfiles(void)
 void FUN_005FF420(void);
 void FUN_0053D330(void);
 
-struct DropPodVoxelStruct {
-	VoxelLibrary * VoxLib;
-	MotionLibrary * MotLib;
-};
-extern DropPodVoxelStruct DAT_00A8ECD8;
+extern VoxelDataStruct DropPodVoxel;
 
 static bool Init_One_Time_Systems(void)
 {
@@ -2351,15 +2347,15 @@ static bool Init_One_Time_Systems(void)
 	FUN_0053D330();
 
 	CCFileClass dropvxl("DPOD.VXL");
-	DAT_00A8ECD8.VoxLib = new VoxelLibrary(dropvxl);
-	if (DAT_00A8ECD8.VoxLib == NULL) {
+	DropPodVoxel.VoxLib = new VoxelLibrary(dropvxl);
+	if (DropPodVoxel.VoxLib == NULL) {
 		FUN_004068E0("Failed to create VoxLib!\n");
 		return(false);
 	}
 
 	CCFileClass dropmot("DPOD.HVA");
-	DAT_00A8ECD8.MotLib = new MotionLibrary(dropmot);
-	if (DAT_00A8ECD8.MotLib == NULL) {
+	DropPodVoxel.MotLib = new MotionLibrary(dropmot);
+	if (DropPodVoxel.MotLib == NULL) {
 		FUN_004068E0("Failed to create MotLib!\n");
 		return(false);
 	}

@@ -60,6 +60,8 @@ none:
 	}
 }
 
+bool PlanningNodeClass::PlanningModeActive;
+
 // SYNTHETIC: GAMEMD 0x006333D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00633400 SYMBOL
@@ -1414,7 +1416,7 @@ void PlanningTokenClass::Dec_Loop_Start(void)
 }
 
 extern bool DAT_00AC4CB0;
-extern Point2D PlanningMouseDown;
+Point2DStruct PlanningMouseDown;
 
 // FUNCTION: GAMEMD 0x00637060
 void __fastcall FUN_00637060(INoticeSink * value)
@@ -1447,7 +1449,7 @@ extern int DAT_00AC4BF4[5];
 extern bool DAT_00AC4CD0;
 extern bool DAT_00AC4CC8;
 extern int DAT_00AC4C3C;
-extern bool DAT_00AC4C08;
+bool DAT_00AC4C08;
 void __fastcall FUN_006DA740(Tactical * tactical);
 extern int DAT_00AC4C90;
 extern int DAT_00A8ECC8;
