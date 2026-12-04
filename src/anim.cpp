@@ -63,7 +63,7 @@
 
 extern DynamicVectorClass<AnimClass *> MoveFlashes;
 namespace Game { extern bool bDirect3DIsUseable; }
-void __fastcall FUN_004A3C30(void * palette, int rate, void (* callback)(void));
+void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* callback)(void));
 extern const double DAT_007E3570;
 
 class AudioEvent;
@@ -896,7 +896,7 @@ void AnimClass::Do_Atom_Damage(HousesType ownerhouse, Cell const & cell)
 	Coord coord(cell.X * 256 + 128, cell.Y * 256 + 128, 0);
 	Explosion_Damage(coord, Rule->AtomDamage, NULL, Rule->NukeWarhead, false, NULL);
 	if (Session.Type == GAME_NORMAL) {
-		FUN_004A3C30(&GamePalette, 30, Call_Back);
+		Set_Palette(GamePalette, 30, Call_Back);
 	}
 }
 

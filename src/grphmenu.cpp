@@ -42,7 +42,7 @@ GraphicMenuItem * GM_Create_Item_From_INI(Wstring const & name, INIClass const &
 // FUNCTION: GAMEMD 0x004F1CA0
 GraphicMenu * __fastcall _Graphic_Menu(INIClass & ini, Wstring const & name)
 {
-	if (ini.GetSection(name.text()) == NULL) {
+	if (ini.Find_Section(name.text()) == NULL) {
 		return(NULL);
 	}
 	GraphicMenu * menu = new GraphicMenu;
