@@ -13,6 +13,10 @@
 #include "xmouse.h"
 #include "rect.h"
 
+GadgetClass * GadgetClass::StuckOn;
+GadgetClass * GadgetClass::LastList;
+GadgetClass * GadgetClass::Focused;
+
 // SYNTHETIC: GAMEMD 0x004E12B0 SYMBOL
 // _$E2
 

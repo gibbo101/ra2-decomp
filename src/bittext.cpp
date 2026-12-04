@@ -72,6 +72,8 @@ inline bool Draw_Line(BitFont * font, wchar_t const * & start, wchar_t const * e
 	return true;
 }
 
+BitText * BitText::Instance;
+
 // FUNCTION: GAMEMD 0x00435530
 void __stdcall Release_Font(BitFont * font)
 {
