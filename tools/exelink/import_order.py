@@ -17,8 +17,12 @@ def import_slots(path):
     """Read imports in descriptor order and retain each slot's offset within the IAT."""
     with pefile.PE(str(path), fast_load=True) as pe:
         pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
-        iat = pe.OPTIONAL_HEADER.DATA_DIRECTORY[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IAT"]]
-        if pe.OPTIONAL_HEADER.Magic != 0x10B or not iat.VirtualAddress or not iat.Size:
+        directories = pe.OPTIONAL_HEADER.DATA_DIRECTORY
+        index = pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IAT"]
+        if pe.OPTIONAL_HEADER.Magic != 0x10B or len(directories) <= index:
+            raise ValueError(f"{path}: expected a PE32 import address table")
+        iat = directories[index]
+        if not iat.VirtualAddress or not iat.Size:
             raise ValueError(f"{path}: expected a PE32 import address table")
         base = pe.OPTIONAL_HEADER.ImageBase + iat.VirtualAddress
         result = {}
