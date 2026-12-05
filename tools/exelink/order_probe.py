@@ -8,7 +8,6 @@ import argparse
 import csv
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -53,18 +52,15 @@ def compare(rows, entries):
     return missing, pairs, gaps
 
 
+def grouped_flags():
+    # VC6 SP3 ignores /Gy-. Spell out /O2's optimizations without function packaging.
+    return [f for f in check.FLAGS if f != "/O2"] + ["/Og", "/Oi", "/Ot", "/Oy", "/Gs", "/GF"]
+
+
 def grouped_object(source, dest):
-    # VC6's /O2 enables function packaging; VC6 SP3 ignores /Gy-.
-    flags = [f for f in check.FLAGS if f != "/O2"]
-    headers = check.prepare_headers(None)
-    try:
-        proc = subprocess.run([str(check.ROOT / "tools/wcl"), *flags, "/Og", "/Oi", "/Ot", "/Oy", "/Gs", "/GF",
-                        "/I" + check.winpath(headers), "/I" + check.winpath(headers / "vqalib"),
-                        "/Fo" + check.winpath(dest), check.winpath(source)], cwd=check.ROOT, capture_output=True, text=True)
-        if proc.returncode:
-            raise SystemExit(proc.stdout + proc.stderr)
-    finally:
-        shutil.rmtree(headers)
+    obj, log = check.compile_source(source, out=dest, flags=grouped_flags())
+    if obj is None:
+        raise SystemExit(log)
 
 
 def run(objects, rows, work):

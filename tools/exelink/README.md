@@ -163,6 +163,16 @@ with its immediate neighbour in retail. An absolute base address is unnecessary.
 linked distance indicates a reversal. The probe reports missing functions by object and symbol.
 It uses a temporary no-entry DLL with unresolved external references allowed for layout only.
 
+To test grouping in a complete unpinned build, put one repository-relative C++
+source path per line in a file and run `build.py --group-text FILE`. Pass the
+printed object directory to `link_diag.py --strict --objdir DIR`. Selected
+modules have their ordinary functions in a shared text section. The remaining
+modules keep their usual packaging. Each distinct selection has a separate object
+directory so that partial rebuilds can reuse only compatible objects.
+`build.py --group-text` groups all C++ modules for comparison. Grouping changes
+which functions LINK can discard and can change relative call distances. Check
+each candidate module before adopting a profile.
+
 ### Crate through DIB, including the startup registrations
 
 The following partial link spans 13 consecutive modules. AHandle supplies an

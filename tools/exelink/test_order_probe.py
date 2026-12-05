@@ -21,3 +21,24 @@ class OrderProbeTests(unittest.TestCase):
         self.assertEqual(missing, [(0x4020, "_missing")])
         self.assertEqual(pairs, 2)
         self.assertEqual(gaps, [(0x4000, 0x4010, 16, 32), (0x4030, 0x4040, 16, -24)])
+
+    def test_partial_grouped_profiles_keep_separate_objects(self):
+        import tempfile
+        import build
+        import paths
+
+        sources = [paths.ROOT / "src/a.cpp", paths.ROOT / "src/b.cpp", paths.ROOT / "src/c.asm"]
+        with tempfile.TemporaryDirectory() as tmp:
+            selection = Path(tmp) / "group.txt"
+            selection.write_text("src/a.cpp\n")
+            first = build.grouped_profile(selection, sources)
+            self.assertEqual(first[1], {"src/a.cpp"})
+            selection.write_text("src/b.cpp src/a.cpp")
+            second = build.grouped_profile(selection, sources)
+            self.assertNotEqual(first[0], second[0])
+            selection.write_text("src/a.cpp\nsrc/b.cpp")
+            self.assertEqual(second, build.grouped_profile(selection, sources))
+            self.assertNotEqual(first[0], build.grouped_profile(None, sources)[0])
+            selection.write_text("src/c.asm")
+            with self.assertRaisesRegex(ValueError, "unknown C\\+\\+ sources"):
+                build.grouped_profile(selection, sources)
