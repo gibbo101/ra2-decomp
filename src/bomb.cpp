@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "ftimer.h"
+#include "globals.h"
 #include "geometry.h"
 #include "bomb.h"
 #include "_map.h"
@@ -16,7 +17,6 @@
 #include "cell.h"
 #include "combat.h"
 #include "crc.h"
-#include "globals.h"
 #include "house.h"
 #include "isotype.h"
 #include "map.h"
@@ -54,7 +54,7 @@
 // SYNTHETIC: GAMEMD 0x00438510 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00438530 SYMBOL
-// _$E47
+// _$E41
 
 
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
@@ -64,10 +64,10 @@ extern "C" const CLSID CLSID_BombClass;
 DynamicVectorClass<BombClass *> Bombs;
 
 // SYNTHETIC: GAMEMD 0x00438550 SYMBOL
-// _$E194
+// _$E188
 
 // SYNTHETIC: GAMEMD 0x00438590 SYMBOL
-// _$E192
+// _$E186
 
 // FUNCTION: GAMEMD 0x004385D0
 BombClass::BombClass(void) :

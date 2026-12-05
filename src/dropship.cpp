@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "ccrand.h"
 #include "geometry.h"
 #include "dropship.h"
 #include "_alpha.h"
@@ -12,7 +13,6 @@
 #include "_zbuffer.h"
 #include "bsurface.h"
 #include "ccfile.h"
-#include "ccrand.h"
 #include "conquer.h"
 #include "convert.h"
 #include "dialog.h"
@@ -46,33 +46,33 @@ void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoi
 void Draw_Unit_Info(Surface * surface, ConvertClass * drawer, TechnoTypeClass * techtype, bool allowed);
 
 // SYNTHETIC: GAMEMD 0x004B67A0 SYMBOL
-// _$E2
-// SYNTHETIC: GAMEMD 0x004B67D0 SYMBOL
 // _$E5
-// SYNTHETIC: GAMEMD 0x004B67F0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B67D0 SYMBOL
 // _$E8
-// SYNTHETIC: GAMEMD 0x004B6810 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B67F0 SYMBOL
 // _$E11
-// SYNTHETIC: GAMEMD 0x004B6830 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6810 SYMBOL
 // _$E14
-// SYNTHETIC: GAMEMD 0x004B6850 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6830 SYMBOL
 // _$E17
-// SYNTHETIC: GAMEMD 0x004B6870 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6850 SYMBOL
 // _$E20
-// SYNTHETIC: GAMEMD 0x004B68B0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6870 SYMBOL
 // _$E23
-// SYNTHETIC: GAMEMD 0x004B68E0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B68B0 SYMBOL
 // _$E26
-// SYNTHETIC: GAMEMD 0x004B6910 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B68E0 SYMBOL
 // _$E29
-// SYNTHETIC: GAMEMD 0x004B6940 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6910 SYMBOL
 // _$E32
-// SYNTHETIC: GAMEMD 0x004B6950 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6940 SYMBOL
 // _$E35
-// SYNTHETIC: GAMEMD 0x004B6970 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6950 SYMBOL
 // _$E38
-// SYNTHETIC: GAMEMD 0x004B6990 SYMBOL
+// SYNTHETIC: GAMEMD 0x004B6970 SYMBOL
 // _$E41
+// SYNTHETIC: GAMEMD 0x004B6990 SYMBOL
+// _$E44
 
 // FUNCTION: GAMEMD 0x004B69B0
 DropshipLoadoutClass::DropshipLoadoutClass(void) :

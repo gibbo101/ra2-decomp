@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "animtype.h"
 #include "_mixfile.h"
@@ -14,7 +15,6 @@
 #include "data.h"
 #include "dbgprint.h"
 #include "findmake.h"
-#include "globals.h"
 #include "incdec.h"
 #include "mixfile.h"
 #include "overtype.h"

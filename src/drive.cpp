@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 #include "drive.h"
@@ -13,7 +14,6 @@
 #include "assert.h"
 #include "cell.h"
 #include "foot.h"
-#include "globals.h"
 #include "house.h"
 #include "infantry.h"
 #include "inline.h"

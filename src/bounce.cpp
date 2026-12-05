@@ -5,9 +5,9 @@
 
 #include "always.h"
 #include "rect.h"
+#include "_map.h"
 #include "geometry.h"
 #include "bounce.h"
-#include "_map.h"
 #include "_tactica.h"
 #include "building.h"
 #include "builtype.h"
@@ -22,43 +22,43 @@
 // _$E2
 
 // SYNTHETIC: GAMEMD 0x004394A0 SYMBOL
-// _$E5
+// _$E44
 
 // SYNTHETIC: GAMEMD 0x004394D0 SYMBOL
-// _$E8
+// _$E47
 
 // SYNTHETIC: GAMEMD 0x004394F0 SYMBOL
-// _$E11
+// _$E50
 
 // SYNTHETIC: GAMEMD 0x00439510 SYMBOL
-// _$E14
+// _$E53
 
 // SYNTHETIC: GAMEMD 0x00439530 SYMBOL
-// _$E17
+// _$E56
 
 // SYNTHETIC: GAMEMD 0x00439550 SYMBOL
-// _$E20
+// _$E59
 
 // SYNTHETIC: GAMEMD 0x00439570 SYMBOL
-// _$E23
+// _$E62
 
 // SYNTHETIC: GAMEMD 0x004395B0 SYMBOL
-// _$E26
+// _$E65
 
 // SYNTHETIC: GAMEMD 0x004395E0 SYMBOL
-// _$E29
+// _$E68
 
 // SYNTHETIC: GAMEMD 0x00439610 SYMBOL
-// _$E32
+// _$E71
 
 // SYNTHETIC: GAMEMD 0x00439640 SYMBOL
-// _$E35
+// _$E74
 
 // SYNTHETIC: GAMEMD 0x00439650 SYMBOL
-// _$E38
+// _$E77
 
 // SYNTHETIC: GAMEMD 0x00439670 SYMBOL
-// _$E41
+// _$E80
 
 static inline Vector3 Normalize_Axis(const Vector3 & vec)
 {
