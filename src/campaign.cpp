@@ -5,13 +5,12 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
-#include "rect.h"
 #include "campaign.h"
 #include "assert.h"
 #include "ccini.h"
 #include "crc.h"
-#include "globals.h"
 #include "noinit.h"
 #include "sun.h"
 #include "tracker.h"
