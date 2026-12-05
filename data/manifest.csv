@@ -16693,7 +16693,7 @@ address,size,symbol,source,sha256
 0x00732210,98,?Find_Name@@YIHPAV?$DynamicVectorClass@PBD@@PBD@Z,src/uicmnds.cpp,2e8e2040a6ececd04bc1b5ec49f15ae732c76ca41a88350481492b8a97ad155a
 0x00732280,766,?FUN_00732280@@YIX_N@Z,src/uicmnds.cpp,34f846a8324050edb25aa5adb3eed8b710cd6cb57d07f4072eef0a7f5888b79c
 0x00732580,61,?Is_Owned_Active@@YI_NPAVTechnoClass@@H@Z,src/uicmnds.cpp,02f4330ac4f755569c1bce2a199cd2569769b913ad5dd02a115c574128dbad5d
-0x007325C0,58,?Is_Selectable_Combatant@@YIHPAVTechnoClass@@H@Z,src/uicmnds.cpp,d6084336631ad0a1d00ef74ec829d99702443ff0e09cbc0193656915b2d6d1e8
+0x007325C0,58,?Is_Selectable_Combatant@@YI_NPAVTechnoClass@@H@Z,src/uicmnds.cpp,d6084336631ad0a1d00ef74ec829d99702443ff0e09cbc0193656915b2d6d1e8
 0x00732600,353,?Unselect_Units_Of_Type@@YIXPBD@Z,src/uicmnds.cpp,06fea4a1a0e37ebbbb02b606c717cc51cb307be3a4ba011b2ac4a0b703d9636b
 0x00732770,83,?Is_Player_Alive_Unit_Of@@YIHPAVTechnoClass@@PBD@Z,src/uicmnds.cpp,3ee9825f91c75060713903ebc60853fa60de9aa6ec8a4fdc22775281a0f59532
 0x007327D0,371,?UICommands_TypeSelect_7327D0@Game@@YIXPBD@Z,src/uicmnds.cpp,0b8e0fd91b6813f28509b5fe6636c514d5ed31929b0313013a473edd8c92c853

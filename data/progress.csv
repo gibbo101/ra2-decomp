@@ -16350,7 +16350,7 @@ address,name,result,size,source,symbol
 0x00732210,Find_Name,MATCH,98,src/uicmnds.cpp,?Find_Name@@YIHPAV?$DynamicVectorClass@PBD@@PBD@Z
 0x00732280,FUN_00732280,MATCH,766,src/uicmnds.cpp,?FUN_00732280@@YIX_N@Z
 0x00732580,Is_Owned_Active,MATCH,61,src/uicmnds.cpp,?Is_Owned_Active@@YI_NPAVTechnoClass@@H@Z
-0x007325C0,Is_Selectable_Combatant,MATCH,58,src/uicmnds.cpp,?Is_Selectable_Combatant@@YIHPAVTechnoClass@@H@Z
+0x007325C0,Is_Selectable_Combatant,MATCH,58,src/uicmnds.cpp,?Is_Selectable_Combatant@@YI_NPAVTechnoClass@@H@Z
 0x00732600,Unselect_Units_Of_Type,MATCH,353,src/uicmnds.cpp,?Unselect_Units_Of_Type@@YIXPBD@Z
 0x00732770,Is_Player_Alive_Unit_Of,MATCH,83,src/uicmnds.cpp,?Is_Player_Alive_Unit_Of@@YIHPAVTechnoClass@@PBD@Z
 0x007327D0,Game::UICommands_TypeSelect_7327D0,MATCH,371,src/uicmnds.cpp,?UICommands_TypeSelect_7327D0@Game@@YIXPBD@Z
