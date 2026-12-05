@@ -9,9 +9,9 @@
 #include "logic.h"
 
 // SYNTHETIC: GAMEMD 0x0040CB80 SYMBOL
-// _$E7
+// _$E4
 // SYNTHETIC: GAMEMD 0x0040CBC0 SYMBOL
-// _$E5
+// _$E2
 LogicClass Logic;
 
 // FUNCTION: GAMEMD 0x0040CC00
