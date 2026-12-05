@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "teamtype.h"
 #include "_rules.h"
@@ -15,7 +16,6 @@
 #include "ddist.h"
 #include "findmake.h"
 #include "foot.h"
-#include "globals.h"
 #include "house.h"
 #include "notify.h"
 #include "houstype.h"
@@ -60,7 +60,7 @@
 // SYNTHETIC: GAMEMD 0x006F0640 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006F0660 SYMBOL
-// _$E59
+// _$E53
 
 // FUNCTION: GAMEMD 0x006F0680
 int _ahtoi(const char *string)

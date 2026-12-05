@@ -5,12 +5,12 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 #include "trigger.h"
 #include "ccrand.h"
 #include "crc.h"
-#include "globals.h"
 #include "house.h"
 #include "houstype.h"
 #include "scenario.h"

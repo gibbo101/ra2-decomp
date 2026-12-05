@@ -5,13 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "trigtype.h"
 #include "_map.h"
 #include "_rules.h"
 #include "ccini.h"
 #include "findmake.h"
-#include "globals.h"
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
@@ -51,7 +51,7 @@
 // SYNTHETIC: GAMEMD 0x00726C40 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00726C60 SYMBOL
-// _$E50
+// _$E44
 
 static char const * PersistentName[3] = {
 	"Volatile",
