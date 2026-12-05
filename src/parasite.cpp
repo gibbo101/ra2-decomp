@@ -510,6 +510,32 @@ bool ParasiteClass::CanInfect(FootClass * victim) const
 	}
 }
 
+// FUNCTION: GAMEMD 0x0062A980
+void ParasiteClass::TryInfect(FootClass * target)
+{
+	Clear_Grapple();
+	DamageDeliveryTimer = 0;
+	if (!CanInfect(target)) {
+		if (!Owner->Unlimbo(Map[Owner->LastAdjacencyCell].Center_Coord(), DIR_N)) {
+			Owner->Delete_Me();
+			return;
+		}
+		Owner->vt_entry_48C(false, false, false, NULL);
+		Map.RevealArea3(Coord(Owner->Position), Owner->LastSightRange - 3, Owner->LastSightRange + 2, 0);
+		if (!Owner->HaveMegaMission()) {
+			Owner->Assign_Target(NULL);
+			Owner->Assign_Destination(NULL, true);
+		}
+		Owner->Enter_Idle_Mode(false, true);
+		return;
+	}
+	Coord position;
+	position = Coord(target->Position);
+	Owner->Locomotion->Force_Track(-1, position);
+	target->ParasiteEatingMe = Owner;
+	Victim = target;
+}
+
 // FUNCTION: GAMEMD 0x0062AB40
 bool ParasiteClass::CanExistOnVictimCell(void) const
 {
@@ -663,29 +689,3 @@ template class VectorClass<ParasiteClass *>;
 
 // SYNTHETIC: GAMEMD 0x0062B380
 // ??_G?$DynamicVectorClass@PAVParasiteClass@@@@UAEPAXI@Z
-
-// FUNCTION: GAMEMD 0x0062A980
-void ParasiteClass::TryInfect(FootClass * target)
-{
-	Clear_Grapple();
-	DamageDeliveryTimer = 0;
-	if (!CanInfect(target)) {
-		if (!Owner->Unlimbo(Map[Owner->LastAdjacencyCell].Center_Coord(), DIR_N)) {
-			Owner->Delete_Me();
-			return;
-		}
-		Owner->vt_entry_48C(false, false, false, NULL);
-		Map.RevealArea3(Coord(Owner->Position), Owner->LastSightRange - 3, Owner->LastSightRange + 2, 0);
-		if (!Owner->HaveMegaMission()) {
-			Owner->Assign_Target(NULL);
-			Owner->Assign_Destination(NULL, true);
-		}
-		Owner->Enter_Idle_Mode(false, true);
-		return;
-	}
-	Coord position;
-	position = Coord(target->Position);
-	Owner->Locomotion->Force_Track(-1, position);
-	target->ParasiteEatingMe = Owner;
-	Victim = target;
-}
