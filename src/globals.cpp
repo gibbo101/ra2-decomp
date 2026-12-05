@@ -5,10 +5,10 @@
 
 #include "always.h"
 #include "_surface.h"
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 #include "vector.h"
-#include "globals.h"
 #include "_surface.h"
 
 int Frame = 0;
@@ -74,340 +74,340 @@ bool PlayerRestarts;
 // SYNTHETIC: GAMEMD 0x004E64C0 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x004E64E0 SYMBOL
-// _$E52
+// _$E46
 DynamicVectorClass<AITriggerTypeClass *> AITriggerTypes;
 
 // SYNTHETIC: GAMEMD 0x004E6520 SYMBOL
-// _$E50
+// _$E44
 
 // SYNTHETIC: GAMEMD 0x004E6560 SYMBOL
-// _$E57
+// _$E51
 DynamicVectorClass<TriggerTypeClass *> TriggerTypes;
 
 // SYNTHETIC: GAMEMD 0x004E65A0 SYMBOL
-// _$E55
+// _$E49
 
 // SYNTHETIC: GAMEMD 0x004E65E0 SYMBOL
-// _$E62
+// _$E56
 DynamicVectorClass<TriggerClass *> Triggers;
 
 // SYNTHETIC: GAMEMD 0x004E6620 SYMBOL
-// _$E60
+// _$E54
 
 // SYNTHETIC: GAMEMD 0x004E6660 SYMBOL
-// _$E67
+// _$E61
 DynamicVectorClass<BuildingLightClass *> BuildingLights;
 
 // SYNTHETIC: GAMEMD 0x004E66A0 SYMBOL
-// _$E65
+// _$E59
 
 // SYNTHETIC: GAMEMD 0x004E66E0 SYMBOL
-// _$E72
+// _$E66
 DynamicVectorClass<ParticleSystemClass *> ParticleSystems;
 
 // SYNTHETIC: GAMEMD 0x004E6720 SYMBOL
-// _$E70
+// _$E64
 
 // SYNTHETIC: GAMEMD 0x004E6760 SYMBOL
-// _$E77
+// _$E71
 DynamicVectorClass<TubeClass *> Tubes;
 
 // SYNTHETIC: GAMEMD 0x004E67A0 SYMBOL
-// _$E75
+// _$E69
 
 // SYNTHETIC: GAMEMD 0x004E67E0 SYMBOL
-// _$E82
+// _$E76
 DynamicVectorClass<WaveClass *> Waves;
 
 // SYNTHETIC: GAMEMD 0x004E6820 SYMBOL
-// _$E80
+// _$E74
 
 // SYNTHETIC: GAMEMD 0x004E6860 SYMBOL
-// _$E87
+// _$E81
 DynamicVectorClass<BulletClass *> Bullets;
 
 // SYNTHETIC: GAMEMD 0x004E68A0 SYMBOL
-// _$E85
+// _$E79
 
 // SYNTHETIC: GAMEMD 0x004E68E0 SYMBOL
-// _$E92
+// _$E86
 DynamicVectorClass<OverlayClass *> Overlays;
 
 // SYNTHETIC: GAMEMD 0x004E6920 SYMBOL
-// _$E90
+// _$E84
 
 // SYNTHETIC: GAMEMD 0x004E6960 SYMBOL
-// _$E97
+// _$E91
 DynamicVectorClass<ParticleClass *> Particles;
 
 // SYNTHETIC: GAMEMD 0x004E69A0 SYMBOL
-// _$E95
+// _$E89
 
 // SYNTHETIC: GAMEMD 0x004E69E0 SYMBOL
-// _$E102
+// _$E96
 DynamicVectorClass<SmudgeClass *> Smudges;
 
 // SYNTHETIC: GAMEMD 0x004E6A20 SYMBOL
-// _$E100
+// _$E94
 
 // SYNTHETIC: GAMEMD 0x004E6A60 SYMBOL
-// _$E107
+// _$E101
 DynamicVectorClass<TerrainClass *> Terrains;
 
 // SYNTHETIC: GAMEMD 0x004E6AA0 SYMBOL
-// _$E105
+// _$E99
 
 // SYNTHETIC: GAMEMD 0x004E6AE0 SYMBOL
-// _$E112
+// _$E106
 DynamicVectorClass<InfantryClass *> Infantry;
 
 // SYNTHETIC: GAMEMD 0x004E6B20 SYMBOL
-// _$E110
+// _$E104
 
 // SYNTHETIC: GAMEMD 0x004E6B60 SYMBOL
-// _$E117
+// _$E111
 DynamicVectorClass<BuildingClass *> Buildings;
 
 // SYNTHETIC: GAMEMD 0x004E6BA0 SYMBOL
-// _$E115
+// _$E109
 
 // SYNTHETIC: GAMEMD 0x004E6BE0 SYMBOL
-// _$E122
+// _$E116
 DynamicVectorClass<AircraftClass *> Aircraft;
 
 // SYNTHETIC: GAMEMD 0x004E6C20 SYMBOL
-// _$E120
+// _$E114
 
 // SYNTHETIC: GAMEMD 0x004E6C60 SYMBOL
-// _$E127
+// _$E121
 DynamicVectorClass<UnitClass *> Units;
 
 // SYNTHETIC: GAMEMD 0x004E6CA0 SYMBOL
-// _$E125
+// _$E119
 
 // SYNTHETIC: GAMEMD 0x004E6CE0 SYMBOL
-// _$E132
+// _$E126
 DynamicVectorClass<HouseClass *> Houses;
 
 // SYNTHETIC: GAMEMD 0x004E6D20 SYMBOL
-// _$E130
+// _$E124
 
 // SYNTHETIC: GAMEMD 0x004E6D60 SYMBOL
-// _$E137
+// _$E131
 DynamicVectorClass<AnimClass *> Anims;
 
 // SYNTHETIC: GAMEMD 0x004E6DA0 SYMBOL
-// _$E135
+// _$E129
 
 // SYNTHETIC: GAMEMD 0x004E6DE0 SYMBOL
-// _$E142
+// _$E136
 DynamicVectorClass<TeamClass *> Teams;
 
 // SYNTHETIC: GAMEMD 0x004E6E20 SYMBOL
-// _$E140
+// _$E134
 
 // SYNTHETIC: GAMEMD 0x004E6E60 SYMBOL
-// _$E147
+// _$E141
 DynamicVectorClass<FactoryClass *> Factories;
 
 // SYNTHETIC: GAMEMD 0x004E6EA0 SYMBOL
-// _$E145
+// _$E139
 
 // SYNTHETIC: GAMEMD 0x004E6EE0 SYMBOL
-// _$E152
+// _$E146
 DynamicVectorClass<CampaignClass *> Campaigns;
 
 // SYNTHETIC: GAMEMD 0x004E6F20 SYMBOL
-// _$E150
+// _$E144
 
 // SYNTHETIC: GAMEMD 0x004E6F60 SYMBOL
-// _$E157
+// _$E151
 DynamicVectorClass<SideClass *> Sides;
 
 // SYNTHETIC: GAMEMD 0x004E6FA0 SYMBOL
-// _$E155
+// _$E149
 
 // SYNTHETIC: GAMEMD 0x004E6FE0 SYMBOL
-// _$E162
+// _$E156
 DynamicVectorClass<HouseTypeClass *> HouseTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7020 SYMBOL
-// _$E160
+// _$E154
 
 // SYNTHETIC: GAMEMD 0x004E7060 SYMBOL
-// _$E167
+// _$E161
 DynamicVectorClass<TaskForceClass *> TaskForces;
 
 // SYNTHETIC: GAMEMD 0x004E70A0 SYMBOL
-// _$E165
+// _$E159
 
 // SYNTHETIC: GAMEMD 0x004E70E0 SYMBOL
-// _$E172
+// _$E166
 DynamicVectorClass<TeamTypeClass *> TeamTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7120 SYMBOL
-// _$E170
+// _$E164
 
 // SYNTHETIC: GAMEMD 0x004E7160 SYMBOL
-// _$E177
+// _$E171
 DynamicVectorClass<ScriptTypeClass *> ScriptTypes;
 
 // SYNTHETIC: GAMEMD 0x004E71A0 SYMBOL
-// _$E175
+// _$E169
 
 // SYNTHETIC: GAMEMD 0x004E71E0 SYMBOL
-// _$E182
+// _$E176
 DynamicVectorClass<OverlayTypeClass *> OverlayTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7220 SYMBOL
-// _$E180
+// _$E174
 
 // SYNTHETIC: GAMEMD 0x004E7260 SYMBOL
-// _$E187
+// _$E181
 DynamicVectorClass<SmudgeTypeClass *> SmudgeTypes;
 
 // SYNTHETIC: GAMEMD 0x004E72A0 SYMBOL
-// _$E185
+// _$E179
 
 // SYNTHETIC: GAMEMD 0x004E72E0 SYMBOL
-// _$E192
+// _$E186
 DynamicVectorClass<TerrainTypeClass *> TerrainTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7320 SYMBOL
-// _$E190
+// _$E184
 
 // SYNTHETIC: GAMEMD 0x004E7360 SYMBOL
-// _$E197
+// _$E191
 DynamicVectorClass<BuildingTypeClass *> BuildingTypes;
 
 // SYNTHETIC: GAMEMD 0x004E73A0 SYMBOL
-// _$E195
+// _$E189
 
 // SYNTHETIC: GAMEMD 0x004E73E0 SYMBOL
-// _$E202
+// _$E196
 DynamicVectorClass<AircraftTypeClass *> AircraftTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7420 SYMBOL
-// _$E200
+// _$E194
 
 // SYNTHETIC: GAMEMD 0x004E7460 SYMBOL
-// _$E207
+// _$E201
 DynamicVectorClass<UnitTypeClass *> UnitTypes;
 
 // SYNTHETIC: GAMEMD 0x004E74A0 SYMBOL
-// _$E205
+// _$E199
 
 // SYNTHETIC: GAMEMD 0x004E74E0 SYMBOL
-// _$E212
+// _$E206
 DynamicVectorClass<AnimTypeClass *> AnimTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7520 SYMBOL
-// _$E210
+// _$E204
 
 // SYNTHETIC: GAMEMD 0x004E7560 SYMBOL
-// _$E217
+// _$E211
 DynamicVectorClass<InfantryTypeClass *> InfantryTypes;
 
 // SYNTHETIC: GAMEMD 0x004E75A0 SYMBOL
-// _$E215
+// _$E209
 
 // SYNTHETIC: GAMEMD 0x004E75E0 SYMBOL
-// _$E222
+// _$E216
 DynamicVectorClass<BulletTypeClass *> BulletTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7620 SYMBOL
-// _$E220
+// _$E214
 
 // SYNTHETIC: GAMEMD 0x004E7660 SYMBOL
-// _$E227
+// _$E221
 DynamicVectorClass<VoxelAnimTypeClass *> VoxelAnimTypes;
 
 // SYNTHETIC: GAMEMD 0x004E76A0 SYMBOL
-// _$E225
+// _$E219
 
 // SYNTHETIC: GAMEMD 0x004E76E0 SYMBOL
-// _$E232
+// _$E226
 DynamicVectorClass<IsometricTileTypeClass *> IsometricTileTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7720 SYMBOL
-// _$E230
+// _$E224
 
 // SYNTHETIC: GAMEMD 0x004E7760 SYMBOL
-// _$E237
+// _$E231
 DynamicVectorClass<ParticleTypeClass *> ParticleTypes;
 
 // SYNTHETIC: GAMEMD 0x004E77A0 SYMBOL
-// _$E235
+// _$E229
 
 // SYNTHETIC: GAMEMD 0x004E77E0 SYMBOL
-// _$E242
+// _$E236
 DynamicVectorClass<ParticleSystemTypeClass *> ParticleSystemTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7820 SYMBOL
-// _$E240
+// _$E234
 
 // SYNTHETIC: GAMEMD 0x004E7860 SYMBOL
-// _$E247
+// _$E241
 DynamicVectorClass<SuperWeaponTypeClass *> SuperWeaponTypes;
 
 // SYNTHETIC: GAMEMD 0x004E78A0 SYMBOL
-// _$E245
+// _$E239
 
 // SYNTHETIC: GAMEMD 0x004E78E0 SYMBOL
-// _$E252
+// _$E246
 DynamicVectorClass<SuperClass *> SuperWeapons;
 
 // SYNTHETIC: GAMEMD 0x004E7920 SYMBOL
-// _$E250
+// _$E244
 
 // SYNTHETIC: GAMEMD 0x004E7960 SYMBOL
-// _$E257
+// _$E251
 DynamicVectorClass<SuperClass *> ShowTimers;
 
 // SYNTHETIC: GAMEMD 0x004E79A0 SYMBOL
-// _$E255
+// _$E249
 
 // SYNTHETIC: GAMEMD 0x004E79E0 SYMBOL
-// _$E262
+// _$E256
 DynamicVectorClass<TechnoClass *> Technos;
 
 // SYNTHETIC: GAMEMD 0x004E7A20 SYMBOL
-// _$E260
+// _$E254
 
 // SYNTHETIC: GAMEMD 0x004E7A60 SYMBOL
-// _$E267
+// _$E261
 DynamicVectorClass<TechnoTypeClass *> TechnoTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7AA0 SYMBOL
-// _$E265
+// _$E259
 
 // SYNTHETIC: GAMEMD 0x004E7AE0 SYMBOL
-// _$E272
+// _$E266
 DynamicVectorClass<ObjectClass *> Objects;
 
 // SYNTHETIC: GAMEMD 0x004E7B20 SYMBOL
-// _$E270
+// _$E264
 
 // SYNTHETIC: GAMEMD 0x004E7B60 SYMBOL
-// _$E277
+// _$E271
 DynamicVectorClass<AbstractTypeClass *> AbstractTypes;
 
 // SYNTHETIC: GAMEMD 0x004E7BA0 SYMBOL
-// _$E275
+// _$E269
 
 // SYNTHETIC: GAMEMD 0x004E7BE0 SYMBOL
-// _$E282
+// _$E276
 DynamicVectorClass<BuildingClass *> DAT_008B41E0;
 
 // SYNTHETIC: GAMEMD 0x004E7C20 SYMBOL
-// _$E280
+// _$E274
 
 // SYNTHETIC: GAMEMD 0x004E7C60 SYMBOL
-// _$E287
+// _$E281
 DynamicVectorClass<AnimClass *> MoveFlashes;
 
 // SYNTHETIC: GAMEMD 0x004E7CA0 SYMBOL
-// _$E285
+// _$E279
 
 
 #include "app.h"
@@ -430,148 +430,148 @@ DynamicVectorClass<AnimClass *> MoveFlashes;
 #include "version.h"
 
 // SYNTHETIC: GAMEMD 0x004E7CE0 SYMBOL
-// _$E333
+// _$E327
 TiberianSunClassFactory TibSunFactory;
 
 // SYNTHETIC: GAMEMD 0x004E7CF0 SYMBOL
-// _$E336
+// _$E330
 MissionControlClass MissionControl[MISSION_COUNT];
 
 // SYNTHETIC: GAMEMD 0x004E7D10 SYMBOL
-// _$E341
+// _$E335
 RandomStraw CryptRandom;
 int Seed = 0;
 
 // SYNTHETIC: GAMEMD 0x004E7D30 SYMBOL
-// _$E339
+// _$E333
 
 // SYNTHETIC: GAMEMD 0x004E7D40 SYMBOL
-// _$E346
+// _$E340
 DynamicVectorClass<ObjectClass *> CurrentObject;
 
 // SYNTHETIC: GAMEMD 0x004E7D80 SYMBOL
-// _$E344
+// _$E338
 
 // SYNTHETIC: GAMEMD 0x004E7DC0 SYMBOL
-// _$E351
+// _$E345
 VersionClass VerNum;
 
 // SYNTHETIC: GAMEMD 0x004E7DE0 SYMBOL
-// _$E349
+// _$E343
 
 // SYNTHETIC: GAMEMD 0x004E7DF0 SYMBOL
-// _$E356
+// _$E350
 VoxelDataStruct DropPodVoxel;
 
 // SYNTHETIC: GAMEMD 0x004E7E10 SYMBOL
-// _$E354
+// _$E348
 
 // SYNTHETIC: GAMEMD 0x004E7E20 SYMBOL
-// _$E359
+// _$E353
 GameOptionsClass Options;
 
 // SYNTHETIC: GAMEMD 0x004E7E30 SYMBOL
-// _$E364
+// _$E358
 ThemeClass Theme;
 
 // SYNTHETIC: GAMEMD 0x004E7E50 SYMBOL
-// _$E362
+// _$E356
 
 // SYNTHETIC: GAMEMD 0x004E7E90 SYMBOL
-// _$E367
+// _$E361
 CreditClass CreditDisplay;
 
 // SYNTHETIC: GAMEMD 0x004E7EA0 SYMBOL
-// _$E370
+// _$E364
 QueueClass<EventClass, MAX_EVENTS> OutList;
 
 // SYNTHETIC: GAMEMD 0x004E7ED0 SYMBOL
-// _$E373
+// _$E367
 QueueClass<EventClass, (MAX_EVENTS * 128)> DoList;
 
 // SYNTHETIC: GAMEMD 0x004E7F00 SYMBOL
-// _$E376
+// _$E370
 QueueClass<EventClass, (MAX_EVENTS * 2)> MirrorList;
 
 // SYNTHETIC: GAMEMD 0x004E7F30 SYMBOL
-// _$E381
+// _$E375
 DynamicVectorClass<TagClass *> MapTags;
 
 // SYNTHETIC: GAMEMD 0x004E7F70 SYMBOL
-// _$E379
+// _$E373
 
 // SYNTHETIC: GAMEMD 0x004E7FB0 SYMBOL
-// _$E386
+// _$E380
 DynamicVectorClass<TagClass *> LogicTags;
 
 // SYNTHETIC: GAMEMD 0x004E7FF0 SYMBOL
-// _$E384
+// _$E378
 
 // SYNTHETIC: GAMEMD 0x004E8030 SYMBOL
-// _$E391
+// _$E385
 SessionClass Session;
 
 ScenarioClass * Scen;
 HouseClass * PlayerPtr;
 
 // SYNTHETIC: GAMEMD 0x004E8050 SYMBOL
-// _$E389
+// _$E383
 
 // SYNTHETIC: GAMEMD 0x004E8060 SYMBOL
-// _$E396
+// _$E390
 NullModemClass NullModem(16, 16, 0xEC, 0x1234);
 
 // SYNTHETIC: GAMEMD 0x004E8090 SYMBOL
-// _$E394
+// _$E388
 
 // SYNTHETIC: GAMEMD 0x004E80A0 SYMBOL
-// _$E401
+// _$E395
 IPXManagerClass Ipx(0x1C7, 0x22E, 0xA0, 0x20, 0x8813, 0xAA04);
 
 // SYNTHETIC: GAMEMD 0x004E80E0 SYMBOL
-// _$E399
+// _$E393
 
 // SYNTHETIC: GAMEMD 0x004E80F0 SYMBOL
-// _$E406
+// _$E400
 GetCDClass CDList;
 
 // SYNTHETIC: GAMEMD 0x004E8110 SYMBOL
-// _$E404
+// _$E398
 
 // SYNTHETIC: GAMEMD 0x004E8120 SYMBOL
-// _$E409
+// _$E403
 RGBClass const BlackColor(0,0,0);
 
 // SYNTHETIC: GAMEMD 0x004E8140 SYMBOL
-// _$E412
+// _$E406
 RGBClass DAT_00A83CD4(127,127,127);
 
 // SYNTHETIC: GAMEMD 0x004E8160 SYMBOL
-// _$E415
+// _$E409
 RGBClass WhiteColor(255,255,255);
 
 // SYNTHETIC: GAMEMD 0x004E8180 SYMBOL
-// _$E418
+// _$E412
 RGBClass DAT_00A8EAE4(255,0,0);
 
 // SYNTHETIC: GAMEMD 0x004E81A0 SYMBOL
-// _$E421
+// _$E415
 RGBClass DAT_00A83EC8(0,255,0);
 
 // SYNTHETIC: GAMEMD 0x004E81C0 SYMBOL
-// _$E424
+// _$E418
 RGBClass DAT_00A8E8C4(0,0,255);
 
 // SYNTHETIC: GAMEMD 0x004E81E0 SYMBOL
-// _$E427
+// _$E421
 RGBClass DAT_00A83DC0(0,255,255);
 
 // SYNTHETIC: GAMEMD 0x004E8200 SYMBOL
-// _$E430
+// _$E424
 RGBClass DAT_008B40E0(255,0,255);
 
 // SYNTHETIC: GAMEMD 0x004E8220 SYMBOL
-// _$E433
+// _$E427
 RGBClass DAT_00A8E980(255,255,0);
 
 // FUNCTION: GAMEMD 0x004E8240

@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "ccini.h"
 #include "_rtti.h"
@@ -14,7 +15,6 @@
 #include "category.h"
 #include "conquer.h"
 #include "coord.h"
-#include "globals.h"
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
@@ -61,7 +61,7 @@
 // SYNTHETIC: GAMEMD 0x004741B0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x004741D0 SYMBOL
-// _$E55
+// _$E49
 
 int __fastcall FUN_00510FB0(char const * name);
 bool FUN_00510F60(int index);

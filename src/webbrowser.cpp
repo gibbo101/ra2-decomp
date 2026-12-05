@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "session.h"
 #include "geometry.h"
 #include "rect.h"
 #include <math.h>
@@ -17,7 +18,6 @@
 #include "rcptr.h"
 #include "playerprofile.h"
 #include "wolopt.h"
-#include "session.h"
 
 class WebBrowser : public IWOLBrowserEvent
 {
@@ -75,35 +75,35 @@ namespace UI {
 namespace OwnerDraw { void __fastcall UpdateControlPosition(HWND dialog, LPARAM lparam); }
 
 // SYNTHETIC: GAMEMD 0x00773240 SYMBOL
-// _$E41
+// _$E9
 // SYNTHETIC: GAMEMD 0x00773260 SYMBOL
-// _$E2
+// _$E30
 // SYNTHETIC: GAMEMD 0x00773290 SYMBOL
-// _$E5
+// _$E33
 // SYNTHETIC: GAMEMD 0x007732B0 SYMBOL
-// _$E8
+// _$E36
 // SYNTHETIC: GAMEMD 0x007732D0 SYMBOL
-// _$E11
+// _$E39
 // SYNTHETIC: GAMEMD 0x007732F0 SYMBOL
-// _$E14
+// _$E42
 // SYNTHETIC: GAMEMD 0x00773310 SYMBOL
-// _$E17
+// _$E45
 // SYNTHETIC: GAMEMD 0x00773330 SYMBOL
-// _$E20
+// _$E48
 // SYNTHETIC: GAMEMD 0x00773370 SYMBOL
-// _$E23
+// _$E51
 // SYNTHETIC: GAMEMD 0x007733A0 SYMBOL
-// _$E26
+// _$E54
 // SYNTHETIC: GAMEMD 0x007733D0 SYMBOL
-// _$E29
+// _$E57
 // SYNTHETIC: GAMEMD 0x00773400 SYMBOL
-// _$E32
+// _$E60
 // SYNTHETIC: GAMEMD 0x00773410 SYMBOL
-// _$E35
+// _$E63
 
 
 // SYNTHETIC: GAMEMD 0x00773430 SYMBOL
-// _$E38
+// _$E66
 
 // FUNCTION: GAMEMD 0x00773450
 WebBrowser * __fastcall Create_Web_Browser(HWND window, RECT *rect)

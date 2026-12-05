@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "coopcamp.h"
-#include "globals.h"
 #include "goptions.h"
 #include "house.h"
 #include "scenario.h"
@@ -48,7 +48,7 @@
 // SYNTHETIC: GAMEMD 0x0046D2F0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0046D310 SYMBOL
-// _$E55
+// _$E49
 
 int DAT_0089E050;
 int DAT_0081B1E8 = -1;
