@@ -77,6 +77,8 @@ extern BOOL CALLBACK FUN_005BC6E0(HWND, UINT, WPARAM, LPARAM);
 // SYNTHETIC: GAMEMD 0x005BC160 SYMBOL
 // _$E38
 
+void Debug_Window_Reset_Pages(void);
+
 // FUNCTION: GAMEMD 0x005BC180
 void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 {
@@ -87,9 +89,7 @@ void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 		MonoPages[i] = new DebugPage(i);
 	}
 	DAT_00ABF23C = MonoPages[0];
-	for (int j = 0; j < 8; j++) {
-		MonoPages[j]->Reset();
-	}
+	Debug_Window_Reset_Pages();
 	if (MonoWindowRequested && MonoWindowAllowed) {
 		if (DAT_00ABF240 == NULL) {
 			Mono_Window_Create();
@@ -239,7 +239,6 @@ int DAT_00ABF228;
 int DAT_00ABF22C;
 int DAT_00ABF21C;
 extern int DAT_00B1D4B0;
-extern void __fastcall FUN_005BCC90(DebugPage * page);
 struct AudioStreamer;
 struct AudioDevice;
 extern AudioDevice * AudioGetDevice(void);
@@ -250,6 +249,40 @@ extern void __fastcall AudioStreamerStop(AudioStreamer * as);
 extern void Audio_Stop_All(void);
 AudioStreamer * DAT_00ABF114[5];
 
+static void Init_Debug_Audio(void)
+{
+	if (DAT_00ABF224 == NULL) {
+		AudioController * controller = &DAT_00ABF198;
+		DAT_00ABF224 = controller;
+		controller->Init();
+	}
+}
+
+static void Start_Debug_Stream(void)
+{
+	if (DAT_00ABF228 < 5) {
+		AudioStreamer * stream = AudioStreamerCreate(AudioGetDevice(), 5000);
+		DAT_00ABF114[DAT_00ABF228] = stream;
+		if (stream != NULL) {
+			if (AudioStreamerPlayWAV(stream, "intro.wav", 1) != 0) {
+				DAT_00ABF228++;
+				return;
+			}
+			AudioStreamerDestroy(DAT_00ABF114[DAT_00ABF228]);
+		}
+	}
+}
+
+static void Stop_Debug_Stream(void)
+{
+	if (DAT_00ABF228 > 0) {
+		AudioStreamer * last = DAT_00ABF114[DAT_00ABF228 - 1];
+		DAT_00ABF228--;
+		AudioStreamerStop(last);
+		AudioStreamerDestroy(DAT_00ABF114[DAT_00ABF228]);
+	}
+}
+
 // FUNCTION: GAMEMD 0x005BC6E0
 BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
@@ -257,23 +290,15 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		InvalidateRect(hwnd, NULL, TRUE);
 		PAINTSTRUCT ps;
 		BeginPaint(hwnd, &ps);
-		DebugPage * page = DAT_00ABF23C;
-		if (page != NULL && DAT_00ABF23A) {
-			if (DAT_00ABF23C != page) {
-				DAT_00ABF23C = page;
-				FUN_005BCC90(page);
-			}
-			page->Refresh(0, 0, 80, 25);
+		DebugPage * page = FUN_005BC440();
+		if (page != NULL) {
+			page->Show();
 		}
 		EndPaint(hwnd, &ps);
 		return TRUE;
 	}
 	if (msg == WM_CHAR) {
-		if (DAT_00ABF224 == NULL) {
-			AudioController * controller = &DAT_00ABF198;
-			DAT_00ABF224 = controller;
-			controller->Init();
-		}
+		Init_Debug_Audio();
 		switch (wparam) {
 		case '1':
 		case '2':
@@ -326,25 +351,10 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			VocClass::PlayGlobal(VocClass::FindIndex("TestEffect"), 1.0f, 0x2000, NULL);
 			return FALSE;
 		case '[':
-			if (DAT_00ABF228 < 5) {
-				AudioStreamer * stream = AudioStreamerCreate(AudioGetDevice(), 5000);
-				DAT_00ABF114[DAT_00ABF228] = stream;
-				if (stream != NULL) {
-					if (AudioStreamerPlayWAV(stream, "intro.wav", 1) != 0) {
-						DAT_00ABF228++;
-						return FALSE;
-					}
-					AudioStreamerDestroy(DAT_00ABF114[DAT_00ABF228]);
-				}
-			}
+			Start_Debug_Stream();
 			return FALSE;
 		case ']':
-			if (DAT_00ABF228 > 0) {
-				AudioStreamer * last = DAT_00ABF114[DAT_00ABF228 - 1];
-				DAT_00ABF228--;
-				AudioStreamerStop(last);
-				AudioStreamerDestroy(DAT_00ABF114[DAT_00ABF228]);
-			}
+			Stop_Debug_Stream();
 			return FALSE;
 		case 'N':
 		case 'n':
@@ -356,41 +366,35 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return FALSE;
 		case 'A':
 		case 'a':
-			DAT_00ABF23C = MonoPages[5];
-			FUN_005BCC90(DAT_00ABF23C);
-			DAT_00ABF23C->Refresh(0, 0, 80, 25);
+			Debug_Window_Select_Page(5);
 			return FALSE;
 		case 'I':
 		case 'i':
-			DAT_00ABF23C = MonoPages[7];
-			FUN_005BCC90(DAT_00ABF23C);
-			DAT_00ABF23C->Refresh(0, 0, 80, 25);
+			Debug_Window_Select_Page(7);
 			return FALSE;
 		case 'M':
 		case 'm':
-			DAT_00ABF23C = MonoPages[6];
-			FUN_005BCC90(DAT_00ABF23C);
-			DAT_00ABF23C->Refresh(0, 0, 80, 25);
+			Debug_Window_Select_Page(6);
 			return FALSE;
 		case ',':
 		case '<': {
-			int next = DAT_00ABF23C->Index + 1;
+			int next = FUN_005BC440()->Get_Index() + 1;
 			if (next == 8) {
 				next = 0;
 			}
 			DAT_00ABF23C = MonoPages[next];
-			DAT_00ABF23C->Clear();
+			DAT_00ABF23C->Reset();
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
 		}
 		case '.':
 		case '>': {
-			int prev = DAT_00ABF23C->Index - 1;
+			int prev = FUN_005BC440()->Get_Index() - 1;
 			if (prev < 0) {
 				prev = 7;
 			}
 			DAT_00ABF23C = MonoPages[prev];
-			DAT_00ABF23C->Clear();
+			DAT_00ABF23C->Reset();
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
 		}
@@ -452,7 +456,12 @@ void DebugPage::Set_Window(int x, int y, int w, int h)
 // FUNCTION: GAMEMD 0x005BCC90
 void DebugPage::Reset(void)
 {
-	Blank();
+	for (int row = 0; row < 25; row++) {
+		for (int col = 0; col < 80; col++) {
+			Text[col][row] = ' ';
+			Attr[col][row] = 0;
+		}
+	}
 	Dirty = true;
 	Refresh(0, 0, 80, 25);
 }
