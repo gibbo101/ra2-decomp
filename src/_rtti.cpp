@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include <math.h>
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 #include "_rtti.h"

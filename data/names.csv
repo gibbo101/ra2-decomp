@@ -1722,8 +1722,8 @@ address,name,symbol,evidence
 0x0087F7B0,CELL_LEPTON_DIAG,src/_map.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/_map.cpp initializes it; 4 references in 4 matched functions agree
 0x00884D80,LEVEL_LEPTON_H,src/_map.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/_map.cpp initializes it; 4 references in 4 matched functions agree
 0x00886F80,RECT_NONE,src/_rect.cpp::_RECT_NONE,Matched initializer _$E2 in src/_rect.cpp initializes it; src/_rect.cpp .bss places all 4 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
-0x00886FE0,CELL_LEPTON_DIAG,src/_rtti.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/_rtti.cpp initializes it; 4 references in 4 matched functions agree
-0x00887038,LEVEL_LEPTON_H,src/_rtti.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/_rtti.cpp initializes it; 4 references in 4 matched functions agree
+0x00886FE0,CELL_LEPTON_DIAG,src/_rtti.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/_rtti.cpp initializes it; 4 references in 4 matched functions agree
+0x00887038,LEVEL_LEPTON_H,src/_rtti.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/_rtti.cpp initializes it; 4 references in 4 matched functions agree
 0x00886FC8,RECT_NONE,src/_rtti.cpp::_RECT_NONE,Matched initializer _$E41 in src/_rtti.cpp initializes it; 4 references in 1 matched function agree
 0x00887050,CELL_LEPTON_DIAG,src/_rules.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/_rules.cpp initializes it; 4 references in 4 matched functions agree
 0x00887270,LEVEL_LEPTON_H,src/_rules.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/_rules.cpp initializes it; 4 references in 4 matched functions agree
@@ -2552,8 +2552,8 @@ address,name,symbol,evidence
 0x007E1950,ONE_RAD,src/_map.cpp::_ONE_RAD,Its 8 initial bytes in src/_map.cpp equal the exe's here; src/_map.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0087F7D0,COORD_NONE,src/_map.cpp::_COORD_NONE,Matched initializer _$E38 in src/_map.cpp initializes it; 3 references in 1 matched function agree
 0x00884D68,CELL_CENTER_COORD,src/_map.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/_map.cpp initializes it; 3 references in 1 matched function agree
-0x007E1AD8,ONE_RAD,src/_rtti.cpp::_ONE_RAD,Its 8 initial bytes in src/_rtti.cpp equal the exe's here; src/_rtti.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x00886FF8,COORD_NONE,src/_rtti.cpp::_COORD_NONE,Matched initializer _$E35 in src/_rtti.cpp initializes it; 3 references in 1 matched function agree
+0x007E1AD8,ONE_RAD,src/_rtti.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/_rtti.cpp equal the exe's here; src/_rtti.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x00886FF8,COORD_NONE,src/_rtti.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/_rtti.cpp initializes it; 3 references in 1 matched function agree
 0x00887020,CELL_CENTER_COORD,src/_rtti.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/_rtti.cpp initializes it; 3 references in 1 matched function agree
 0x007E1AE8,ONE_RAD,src/_rules.cpp::_ONE_RAD,Its 8 initial bytes in src/_rules.cpp equal the exe's here; src/_rules.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00887118,COORD_NONE,src/_rules.cpp::_COORD_NONE,Matched initializer _$E35 in src/_rules.cpp initializes it; 3 references in 1 matched function agree
@@ -3327,9 +3327,9 @@ address,name,symbol,evidence
 0x0087F790,RAD_90,src/_map.cpp::_RAD_90,Matched initializer _$E20 in src/_map.cpp initializes it; 2 references in 2 matched functions agree
 0x0087F7A8,CELL_NONE,src/_map.cpp::_CELL_NONE,Matched initializer _$E35 in src/_map.cpp initializes it; 2 references in 1 matched function agree
 0x00887030,LEPTONS_PER_PIXEL,src/_rtti.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/_rtti.cpp initializes it; 2 references in 2 matched functions agree
-0x00886FE8,RAD_60,src/_rtti.cpp::_RAD_60,Matched initializer _$E14 in src/_rtti.cpp initializes it; 2 references in 2 matched functions agree
-0x00886FC0,RAD_90,src/_rtti.cpp::_RAD_90,Matched initializer _$E17 in src/_rtti.cpp initializes it; 2 references in 2 matched functions agree
-0x00886FD8,CELL_NONE,src/_rtti.cpp::_CELL_NONE,Matched initializer _$E32 in src/_rtti.cpp initializes it; 2 references in 1 matched function agree
+0x00886FE8,RAD_60,src/_rtti.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/_rtti.cpp initializes it; 2 references in 2 matched functions agree
+0x00886FC0,RAD_90,src/_rtti.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/_rtti.cpp initializes it; 2 references in 2 matched functions agree
+0x00886FD8,CELL_NONE,src/_rtti.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/_rtti.cpp initializes it; 2 references in 1 matched function agree
 0x00887268,LEPTONS_PER_PIXEL,src/_rules.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/_rules.cpp initializes it; 2 references in 2 matched functions agree
 0x008870B0,RAD_60,src/_rules.cpp::_RAD_60,Matched initializer _$E14 in src/_rules.cpp initializes it; 2 references in 2 matched functions agree
 0x00887040,RAD_90,src/_rules.cpp::_RAD_90,Matched initializer _$E17 in src/_rules.cpp initializes it; 2 references in 2 matched functions agree
@@ -4423,12 +4423,12 @@ address,name,symbol,evidence
 0x0087F7C8,CELL_SLOPE_ANGLE,src/_map.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/_map.cpp initializes it; 1 reference in 1 matched function agrees
 0x0087F7E0,CELL_DIAG_SLOPE_ANGLE,src/_map.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/_map.cpp initializes it; 1 reference in 1 matched function agrees
 0x00884D74,BRIDGE_LEPTON_HEIGHT,src/_map.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/_map.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E1AD0,ISO_TILE_SIZE,src/_rtti.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/_rtti.cpp equal the exe's here; src/_rtti.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E1AD0,ISO_TILE_SIZE,src/_rtti.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/_rtti.cpp equal the exe's here; src/_rtti.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00887018,PIXELS_PER_LEPTON,src/_rtti.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
-0x00887010,RAD_45,src/_rtti.cpp::_RAD_45,Matched initializer _$E11 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
-0x00886FF0,CELL_SLOPE_ANGLE,src/_rtti.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
-0x00887008,CELL_DIAG_SLOPE_ANGLE,src/_rtti.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
-0x0088702C,BRIDGE_LEPTON_HEIGHT,src/_rtti.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
+0x00887010,RAD_45,src/_rtti.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
+0x00886FF0,CELL_SLOPE_ANGLE,src/_rtti.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
+0x00887008,CELL_DIAG_SLOPE_ANGLE,src/_rtti.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
+0x0088702C,BRIDGE_LEPTON_HEIGHT,src/_rtti.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/_rtti.cpp initializes it; 1 reference in 1 matched function agrees
 0x00817130,UNKNOWN_RTTI_NAME,src/_rtti.cpp::_UNKNOWN_RTTI_NAME,Its 8 initial bytes in src/_rtti.cpp equal the exe's here; src/_rtti.cpp .data places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x007E1AE0,ISO_TILE_SIZE,src/_rules.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/_rules.cpp equal the exe's here; src/_rules.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008871F0,PIXELS_PER_LEPTON,src/_rules.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/_rules.cpp initializes it; 1 reference in 1 matched function agrees
