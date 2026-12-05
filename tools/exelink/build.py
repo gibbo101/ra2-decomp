@@ -15,6 +15,7 @@ build/exelink/obj/objects.json, the object index the link reads:
 Usage: uv run tools/exelink/build.py [--jobs N] [--only src/a.cpp ...]
 """
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -28,6 +29,7 @@ import paths  # noqa: E402
 import check  # noqa: E402
 import coffgen  # noqa: E402
 import comdatize  # noqa: E402
+from order_probe import grouped_flags
 
 
 def sources():
@@ -45,22 +47,44 @@ def reconstructed_routines(objdir):
     return names
 
 
+def grouped_profile(list_file, all_sources):
+    if list_file is None:
+        return paths.OBJDIR, set()
+    available = {p.relative_to(paths.ROOT).as_posix() for p in all_sources if p.suffix == ".cpp"}
+    selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
+    unknown = selected - available
+    if unknown:
+        raise ValueError("unknown C++ sources: " + ", ".join(sorted(unknown)))
+    # A partial rebuild must not reuse objects compiled with a different profile.
+    profile = json.dumps([grouped_flags(), sorted(selected)])
+    digest = hashlib.sha256(profile.encode()).hexdigest()[:16]
+    return paths.WORK / f"obj_grouped_{digest}", selected
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
+                    help="group ordinary functions in the listed C++ sources (omit FILE for all)")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", nargs="*", type=Path, help="rebuild just these sources (the index keeps the rest)")
     args = ap.parse_args(argv)
-    objdir = paths.OBJDIR
+    all_sources = sources()
+    try:
+        objdir, grouped = grouped_profile(args.group_text, all_sources)
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
     objdir.mkdir(parents=True, exist_ok=True)
-    todo = [p.resolve() for p in args.only] if args.only else sources()
+    todo = [p.resolve() for p in args.only] if args.only else all_sources
     headers = check.prepare_headers(None)
     starts = check.asm_object_starts()
     failed, assembled = [], []
 
     def one(src):
         rel = src.relative_to(paths.ROOT)
+        use_group = rel.as_posix() in grouped
         obj, log = check.compile_source(src, headers=headers, out=objdir / rel.with_suffix(".obj"),
-                                        extra=() if src.suffix == ".asm" else ("/Gy",))
+                                        extra=() if use_group or src.suffix == ".asm" else ("/Gy",),
+                                        flags=grouped_flags() if use_group else None)
         if obj is None:
             (objdir / rel.with_suffix(".obj")).unlink(missing_ok=True)
             failed.append((rel.as_posix(), log.strip().splitlines()[-3:]))
@@ -82,7 +106,6 @@ def main(argv=None):
             data = comdatize.retire(data, rebuilt)
         obj.write_bytes(comdatize.ungroup_retired(comdatize.comdatize(data)[0]))
     objects = []
-    all_sources = sources()
     for src in all_sources:
         rel = src.relative_to(paths.ROOT)
         if (objdir / rel.with_suffix(".obj")).is_file():
