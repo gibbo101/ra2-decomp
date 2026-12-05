@@ -210,7 +210,8 @@ void Mono_Window_Create(void)
 	lf.lfClipPrecision = 0;
 	lf.lfQuality = 0;
 	lf.lfPitchAndFamily = 0;
-	strcpy(lf.lfFaceName, "Courier");
+	static char const font_name[] = "Courier";
+	strcpy(lf.lfFaceName, font_name);
 	DAT_00ABF244 = CreateFontIndirect(&lf);
 	HGDIOBJ old = SelectObject(dc, DAT_00ABF244);
 	GetTextMetrics(dc, &DAT_00ABF1C8);
