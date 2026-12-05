@@ -1875,9 +1875,9 @@ address,name,symbol,evidence
 0x008A0138,RECT_NONE,src/dial8.cpp::_RECT_NONE,Matched initializer _$E2 in src/dial8.cpp initializes it; src/dial8.cpp .bss places all 2 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x008A0160,RECT_NONE,src/dialog.cpp::_RECT_NONE,Matched initializer _$E4 in src/dialog.cpp initializes it; src/dialog.cpp .bss places all 2 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x008A0170,RECT_NONE,src/dib.cpp::_RECT_NONE,Matched initializer _$E2 in src/dib.cpp initializes it; 4 references in 1 matched function agree
-0x008A0238,CELL_LEPTON_DIAG,src/disklaser.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/disklaser.cpp initializes it; 4 references in 4 matched functions agree
-0x008A0290,LEVEL_LEPTON_H,src/disklaser.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/disklaser.cpp initializes it; 4 references in 4 matched functions agree
-0x008A0220,RECT_NONE,src/disklaser.cpp::_RECT_NONE,Matched initializer _$E49 in src/disklaser.cpp initializes it; 4 references in 1 matched function agree
+0x008A0238,CELL_LEPTON_DIAG,src/disklaser.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E4 in src/disklaser.cpp initializes it; 4 references in 4 matched functions agree
+0x008A0290,LEVEL_LEPTON_H,src/disklaser.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E22 in src/disklaser.cpp initializes it; 4 references in 4 matched functions agree
+0x008A0220,RECT_NONE,src/disklaser.cpp::_RECT_NONE,Matched initializer _$E45 in src/disklaser.cpp initializes it; 4 references in 1 matched function agree
 0x008A03E8,RECT_NONE,src/display.cpp::_RECT_NONE,Matched initializer _$E2 in src/display.cpp initializes it; 4 references in 1 matched function agree
 0x008A0400,CELL_LEPTON_DIAG,src/display.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/display.cpp initializes it; 4 references in 4 matched functions agree
 0x007E603C,DisplayClass::Write_INI::NAME,src/display.cpp::_?NAME@?1??Write_INI@DisplayClass@@QAEXAAVCCINIClass@@@Z@4QBDB,In src/display.cpp its; src/display.cpp .rdata places all 14 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
@@ -2703,9 +2703,9 @@ address,name,symbol,evidence
 0x008A00F0,COORD_NONE,src/delay.cpp::_COORD_NONE,Matched initializer _$E38 in src/delay.cpp initializes it; 3 references in 1 matched function agree
 0x008A0118,CELL_CENTER_COORD,src/delay.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/delay.cpp initializes it; 3 references in 1 matched function agree
 0x008A0148,Dial8Class::Action::is_sel,src/dial8.cpp::_?is_sel@?1??Action@Dial8Class@@MAEHIAAW4KeyNumType@@H@Z@4HA,Src/dial8.cpp .bss places all 2 referenced symbols at one offset from the exe's; 3 references in 1 matched function agree
-0x007E5ED0,ONE_RAD,src/disklaser.cpp::_ONE_RAD,Its 8 initial bytes in src/disklaser.cpp equal the exe's here; src/disklaser.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x008A0250,COORD_NONE,src/disklaser.cpp::_COORD_NONE,Matched initializer _$E35 in src/disklaser.cpp initializes it; 3 references in 1 matched function agree
-0x008A0278,CELL_CENTER_COORD,src/disklaser.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/disklaser.cpp initializes it; 3 references in 1 matched function agree
+0x007E5ED0,ONE_RAD,src/disklaser.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/disklaser.cpp equal the exe's here; src/disklaser.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x008A0250,COORD_NONE,src/disklaser.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E37 in src/disklaser.cpp initializes it; 3 references in 1 matched function agree
+0x008A0278,CELL_CENTER_COORD,src/disklaser.cpp::_CELL_CENTER_COORD,Matched initializer _$E40 in src/disklaser.cpp initializes it; 3 references in 1 matched function agree
 0x007E6020,ONE_RAD,src/display.cpp::_ONE_RAD,Its 8 initial bytes in src/display.cpp equal the exe's here; src/display.cpp .rdata places all 14 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008A0600,COORD_NONE,src/display.cpp::_COORD_NONE,Matched initializer _$E38 in src/display.cpp initializes it; 3 references in 1 matched function agree
 0x008A0720,CELL_CENTER_COORD,src/display.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/display.cpp initializes it; 3 references in 1 matched function agree
@@ -3513,10 +3513,10 @@ address,name,symbol,evidence
 0x008A00E0,RAD_60,src/delay.cpp::_RAD_60,Matched initializer _$E17 in src/delay.cpp initializes it; 2 references in 2 matched functions agree
 0x008A00B8,RAD_90,src/delay.cpp::_RAD_90,Matched initializer _$E20 in src/delay.cpp initializes it; 2 references in 2 matched functions agree
 0x008A00D0,CELL_NONE,src/delay.cpp::_CELL_NONE,Matched initializer _$E35 in src/delay.cpp initializes it; 2 references in 1 matched function agree
-0x008A0288,LEPTONS_PER_PIXEL,src/disklaser.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/disklaser.cpp initializes it; 2 references in 2 matched functions agree
-0x008A0240,RAD_60,src/disklaser.cpp::_RAD_60,Matched initializer _$E14 in src/disklaser.cpp initializes it; 2 references in 2 matched functions agree
-0x008A0200,RAD_90,src/disklaser.cpp::_RAD_90,Matched initializer _$E17 in src/disklaser.cpp initializes it; 2 references in 2 matched functions agree
-0x008A0230,CELL_NONE,src/disklaser.cpp::_CELL_NONE,Matched initializer _$E32 in src/disklaser.cpp initializes it; 2 references in 1 matched function agree
+0x008A0288,LEPTONS_PER_PIXEL,src/disklaser.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E7 in src/disklaser.cpp initializes it; 2 references in 2 matched functions agree
+0x008A0240,RAD_60,src/disklaser.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E16 in src/disklaser.cpp initializes it; 2 references in 2 matched functions agree
+0x008A0200,RAD_90,src/disklaser.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E19 in src/disklaser.cpp initializes it; 2 references in 2 matched functions agree
+0x008A0230,CELL_NONE,src/disklaser.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E34 in src/disklaser.cpp initializes it; 2 references in 1 matched function agree
 0x0081FFB0,DiskSwap::Force_Available::_last,src/diskswap.cpp::_?_last@?1??Force_Available@DiskSwap@@UAE_NW4DiskID@@@Z@4HA,Its 4 initial bytes in src/diskswap.cpp equal the exe's here; 2 references in 1 matched function agree
 0x008A0738,LEPTONS_PER_PIXEL,src/display.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E11 in src/display.cpp initializes it; 2 references in 2 matched functions agree
 0x008A0408,RAD_60,src/display.cpp::_RAD_60,Matched initializer _$E17 in src/display.cpp initializes it; 2 references in 2 matched functions agree
@@ -4706,12 +4706,12 @@ address,name,symbol,evidence
 0x008A00E8,CELL_SLOPE_ANGLE,src/delay.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/delay.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A0100,CELL_DIAG_SLOPE_ANGLE,src/delay.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/delay.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A0124,BRIDGE_LEPTON_HEIGHT,src/delay.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/delay.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E5EC8,ISO_TILE_SIZE,src/disklaser.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/disklaser.cpp equal the exe's here; src/disklaser.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x008A0270,PIXELS_PER_LEPTON,src/disklaser.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0268,RAD_45,src/disklaser.cpp::_RAD_45,Matched initializer _$E11 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0248,CELL_SLOPE_ANGLE,src/disklaser.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0260,CELL_DIAG_SLOPE_ANGLE,src/disklaser.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0284,BRIDGE_LEPTON_HEIGHT,src/disklaser.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
+0x007E5EC8,ISO_TILE_SIZE,src/disklaser.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/disklaser.cpp equal the exe's here; src/disklaser.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x008A0270,PIXELS_PER_LEPTON,src/disklaser.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E10 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0268,RAD_45,src/disklaser.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E13 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0248,CELL_SLOPE_ANGLE,src/disklaser.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E25 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0260,CELL_DIAG_SLOPE_ANGLE,src/disklaser.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E28 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0284,BRIDGE_LEPTON_HEIGHT,src/disklaser.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E31 in src/disklaser.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E6018,ISO_TILE_SIZE,src/display.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/display.cpp equal the exe's here; src/display.cpp .rdata places all 14 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008A0628,PIXELS_PER_LEPTON,src/display.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/display.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A0620,RAD_45,src/display.cpp::_RAD_45,Matched initializer _$E14 in src/display.cpp initializes it; 1 reference in 1 matched function agrees
