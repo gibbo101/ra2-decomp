@@ -41,7 +41,6 @@
 #include "srfcache.h"
 #include "stringtable.h"
 
-HWND WS_Find_Dialog(int id);
 rc_ptr<PlayerProfile> __fastcall FUN_00778710(void);
 
 unsigned int __fastcall Wstring_Hash(Wstring & string);
@@ -57,7 +56,32 @@ public:
 
 #include <io.h>
 #include <math.h>
+#define RA2_OWN_GEOMETRY_SENTINELS
 #include "geometry.h"
+#undef RA2_OWN_GEOMETRY_SENTINELS
+
+namespace {
+// The other seven control IDs precede Player0Check and read bytes before Checked.
+// Keep the server, null cell and check flags together when the linker moves them.
+struct ReadinessDialogState {
+	Server GameServer;
+	Cell NoCell;
+	char Checked[8];
+
+	ReadinessDialogState() : NoCell(0, 0) {}
+
+	bool Is_Checked(int offset) const
+	{
+		const unsigned char * bytes = reinterpret_cast<const unsigned char *>(this);
+		return bytes[offsetof(ReadinessDialogState, Checked) + offset] != 0;
+	}
+};
+
+ReadinessDialogState PlayerState;
+
+const Coord COORD_NONE(0, 0, 0);
+const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
+}
 
 extern int WestwoodOnline_Tournament;
 
@@ -1275,7 +1299,6 @@ int g_InstalledLadderSKU;
 int g_SelectedLadderSKU;
 int g_GameSKU = 0x2900;
 Channel s_TempChannel;
-extern Server g_GameServer;
 Server g_WDTServer;
 extern int WDT_TERRITORY_LOBBY_INDEXES[8];
 extern char g_OwnSquadName[0x29];
@@ -1494,7 +1517,7 @@ void Reset_WOL_Globals(void)
 	}
 	memset(&g_CurrentChannel, 0, 0x10C);
 	memset(&s_TempChannel, 0, 0x10C);
-	memset(&g_GameServer, 0, sizeof(g_GameServer));
+	memset(&PlayerState.GameServer, 0, sizeof(PlayerState.GameServer));
 	memset(&g_WDTServer, 0, sizeof(g_WDTServer));
 	g_LastErrorMessage[0] = 0;
 	DAT_00B77E14 = 0;
@@ -7312,12 +7335,21 @@ User * Get_Channel_Host(void)
 // The rank lookup uses the player slot. For slots 4 through 7 it reads
 // the first four checkbox IDs immediately following the four ranks.
 enum { PlayerCheckboxOffset = 4 };
+
+enum ReadinessControl {
+	Player0Check = 1897,
+	Player1Check = 1889,
+	Player2Check = 1892,
+	Player3Check = 1890,
+	Player4Check = 1893,
+	Player5Check = 1896,
+	Player6Check = 1894,
+	Player7Check = 1895
+};
 static int PlayerDialogValues[] = {
 	1, 2, 0, 1,
-	1897, 1889, 1892, 1890, 1893, 1896, 1894, 1895,
+	Player0Check, Player1Check, Player2Check, Player3Check, Player4Check, Player5Check, Player6Check, Player7Check,
 };
-
-extern char g_PlayerChecked[];
 
 // FUNCTION: GAMEMD 0x007931F0
 void __fastcall Mark_Player_Checked(int index)
@@ -7326,7 +7358,7 @@ void __fastcall Mark_Player_Checked(int index)
 		HWND dialog = WS_Find_Dialog(0x130);
 		if (dialog) {
 			HWND item = GetDlgItem(dialog, PlayerDialogValues[PlayerCheckboxOffset + index]);
-			g_PlayerChecked[index] = 1;
+			PlayerState.Checked[index] = 1;
 			SendMessage(item, 0xF1, 1, 0);
 			PostMessage(dialog, 0xF, 0, 0);
 		}
@@ -7343,8 +7375,6 @@ void Open_Readiness_Dialog(void)
 		UI::RegisterWindow(dialog, 0x130);
 	}
 }
-
-extern char DAT_00B757EB[];
 
 // FUNCTION: GAMEMD 0x00793280
 BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -7366,15 +7396,15 @@ BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			{
 				int id = LOWORD(wparam);
 				switch (id) {
-					case 0x761:
-					case 0x762:
-					case 0x764:
-					case 0x765:
-					case 0x766:
-					case 0x767:
-					case 0x768:
-					case 0x769:
-						if (DAT_00B757EB[id]) {
+					case Player1Check:
+					case Player3Check:
+					case Player2Check:
+					case Player4Check:
+					case Player6Check:
+					case Player7Check:
+					case Player5Check:
+					case Player0Check:
+						if (PlayerState.Is_Checked(id - Player0Check)) {
 							if (SendDlgItemMessage(window, id, 0xF0, 0, 0) == 0) {
 								SendDlgItemMessage(window, id, 0xF1, 1, 0);
 							}
@@ -7402,7 +7432,7 @@ BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			{
 				for (int i = 0; i < 8; i++) {
 					HWND item = GetDlgItem(window, PlayerDialogValues[PlayerCheckboxOffset + i]);
-					memset(g_PlayerChecked, 0, 8);
+					memset(PlayerState.Checked, 0, 8);
 					if (i > Session.Players.Count() - 1) {
 						DestroyWindow(item);
 					}
@@ -13003,8 +13033,8 @@ STDMETHODIMP CChatEventSink::OnServerList(HRESULT result, Server * servers)
 		} else if (strcmp((char *)tmp->connlabel, "GAM") == 0 && game_srv_found == 0) {
 			char * host;
 			char * port;
-			memcpy(&g_GameServer, tmp, sizeof(g_GameServer));
-			strcpy(conndata, (char *)g_GameServer.conndata);
+			memcpy(&PlayerState.GameServer, tmp, sizeof(PlayerState.GameServer));
+			strcpy(conndata, (char *)PlayerState.GameServer.conndata);
 			strtok(conndata, ";");
 			host = strtok(NULL, ";");
 			if (host != NULL) {
@@ -13020,8 +13050,8 @@ STDMETHODIMP CChatEventSink::OnServerList(HRESULT result, Server * servers)
 		} else if (strcmp((char *)tmp->connlabel, "GAM") == 0 && game_srv_found == 1) {
 			char * host;
 			char * port;
-			memcpy(&g_GameServer, tmp, sizeof(g_GameServer));
-			strcpy(conndata3, (char *)g_GameServer.conndata);
+			memcpy(&PlayerState.GameServer, tmp, sizeof(PlayerState.GameServer));
+			strcpy(conndata3, (char *)PlayerState.GameServer.conndata);
 			strtok(conndata3, ";");
 			host = strtok(NULL, ";");
 			if (host != NULL) {
@@ -17074,8 +17104,6 @@ void __fastcall Apply_Endpoint_Map(char * options) {
 	}
 }
 
-Server g_GameServer;
-
 char g_GameServerHost[128];
 
 int g_MaxPlayers = 0;
@@ -17089,7 +17117,5 @@ int WestwoodOnline_GameID = 0;
 int WestwoodOnline_StartTime = 0;
 
 int WDT_TERRITORY_LOBBY_INDEXES[8];
-
-char g_PlayerChecked[8];
 
 int g_ConnectionStatus[8];
