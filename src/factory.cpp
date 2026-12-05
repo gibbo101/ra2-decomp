@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "factory.h"
 #include "_rules.h"
@@ -12,7 +13,6 @@
 #include "building.h"
 #include "crc.h"
 #include "dbgprint.h"
-#include "globals.h"
 #include "house.h"
 #include "rules.h"
 #include "sun.h"
@@ -48,7 +48,7 @@
 // SYNTHETIC: GAMEMD 0x004C9870 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x004C9890 SYMBOL
-// _$E47
+// _$E41
 
 // FUNCTION: GAMEMD 0x004C98B0
 FactoryClass::FactoryClass(void) :

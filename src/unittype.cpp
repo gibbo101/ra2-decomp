@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "geometry.h"
 #include "unittype.h"
+#include "geometry.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "_palette.h"
@@ -33,36 +33,36 @@
 ConvertClass * EightBitDrawer;
 
 // SYNTHETIC: GAMEMD 0x00746EC0 SYMBOL
-// _$E41
-// SYNTHETIC: GAMEMD 0x00746EE0 SYMBOL
 // _$E2
+// SYNTHETIC: GAMEMD 0x00746EE0 SYMBOL
+// _$E16
 // SYNTHETIC: GAMEMD 0x00746F10 SYMBOL
-// _$E5
+// _$E19
 // SYNTHETIC: GAMEMD 0x00746F30 SYMBOL
-// _$E8
+// _$E22
 // SYNTHETIC: GAMEMD 0x00746F50 SYMBOL
-// _$E11
+// _$E25
 // SYNTHETIC: GAMEMD 0x00746F70 SYMBOL
-// _$E14
+// _$E28
 // SYNTHETIC: GAMEMD 0x00746F90 SYMBOL
-// _$E17
+// _$E31
 // SYNTHETIC: GAMEMD 0x00746FB0 SYMBOL
-// _$E20
+// _$E34
 // SYNTHETIC: GAMEMD 0x00746FF0 SYMBOL
-// _$E23
+// _$E37
 // SYNTHETIC: GAMEMD 0x00747020 SYMBOL
-// _$E26
+// _$E40
 // SYNTHETIC: GAMEMD 0x00747050 SYMBOL
-// _$E29
+// _$E43
 // SYNTHETIC: GAMEMD 0x00747080 SYMBOL
-// _$E32
+// _$E46
 // SYNTHETIC: GAMEMD 0x00747090 SYMBOL
-// _$E35
+// _$E49
 
 #include "filesystem.h"
 
 // SYNTHETIC: GAMEMD 0x007470B0 SYMBOL
-// _$E38
+// _$E52
 
 // FUNCTION: GAMEMD 0x007470D0
 UnitTypeClass::UnitTypeClass(char const * ininame) :

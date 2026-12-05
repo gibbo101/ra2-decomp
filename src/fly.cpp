@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "fly.h"
 #include "_map.h"
@@ -21,7 +22,6 @@
 #include "coord.h"
 #include "face.h"
 #include "foot.h"
-#include "globals.h"
 #include "house.h"
 #include "houstype.h"
 #include "iflyctrl.h"
