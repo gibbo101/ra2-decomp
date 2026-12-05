@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "rect.h"
+#include "globals.h"
 #include "geometry.h"
 #include "cell.h"
 #include "bullettype.h"
@@ -12,7 +13,6 @@
 #include "warhead.h"
 #include "house.h"
 #include "overtype.h"
-#include "globals.h"
 #include "_rules.h"
 #include "rules.h"
 #include "trajhelp.h"

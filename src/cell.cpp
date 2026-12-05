@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "cell.h"
 #include "lightstorm.h"
@@ -29,7 +30,6 @@
 #include "dsurface.h"
 #include "_rect.h"
 #include "fog.h"
-#include "globals.h"
 #include "goptions.h"
 #include "houstype.h"
 #include "incdec.h"
