@@ -1380,7 +1380,6 @@ template class DynamicVectorClass<TechnoTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00477900
 // ?Clear@?$DynamicVectorClass@VRGBClass@@@@UAEXXZ
-template class DynamicVectorClass<RGBClass>;
 
 // TEMPLATE: GAMEMD 0x00477930
 // ?ID@?$DynamicVectorClass@VRGBClass@@@@UAEHPBVRGBClass@@@Z
@@ -1466,7 +1465,6 @@ template class VectorClass<RGBClass>;
 // ?Resize@?$DynamicVectorClass@VRGBClass@@@@UAE_NHPBVRGBClass@@@Z
 // TEMPLATE: GAMEMD 0x004785F0
 // ?ID@?$DynamicVectorClass@VRGBClass@@@@UAEHABVRGBClass@@@Z
-template class DynamicVectorClass<RGBClass>;
 
 // SYNTHETIC: GAMEMD 0x00478630
 // ??_G?$VectorClass@H@@UAEPAXI@Z

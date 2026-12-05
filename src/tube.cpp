@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "tube.h"
 #include "_map.h"
@@ -12,7 +13,6 @@
 #include "cell.h"
 #include "coord.h"
 #include "crc.h"
-#include "globals.h"
 #include "inline.h"
 #include "tracker.h"
 #include <cstdio>
@@ -44,7 +44,7 @@
 // SYNTHETIC: GAMEMD 0x00727F90 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00727FB0 SYMBOL
-// _$E48
+// _$E42
 
 char const * TubeClass::INI_NAME = "Tubes";
 

@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "tiberium.h"
 #include "_map.h"
@@ -13,7 +14,6 @@
 #include "ccini.h"
 #include "cell.h"
 #include "findmake.h"
-#include "globals.h"
 #include "incdec.h"
 #include "overtype.h"
 #include "priority.h"
@@ -52,14 +52,14 @@
 // SYNTHETIC: GAMEMD 0x00721600 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00721620 SYMBOL
-// _$E49
+// _$E43
 
 DynamicVectorClass<TiberiumClass *> Tiberiums;
 
 // SYNTHETIC: GAMEMD 0x00721640 SYMBOL
-// _$E105
+// _$E99
 // SYNTHETIC: GAMEMD 0x00721680 SYMBOL
-// _$E103
+// _$E97
 
 // FUNCTION: GAMEMD 0x007216C0
 TiberiumClass::TiberiumClass(char const * ininame) :
