@@ -5568,7 +5568,7 @@ address,name,symbol,evidence
 0x00B0BC80,CELL_SLOPE_ANGLE,src/startup.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCB0,CELL_DIAG_SLOPE_ANGLE,src/startup.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCD4,BRIDGE_LEPTON_HEIGHT,src/startup.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
-0x007F3718,$T134680,src/startup.cpp::$T134680,The three exception scope words match the original including both handler addresses inside WinMain.
+0x007F3718,$T134681,src/startup.cpp::$T134681,The three exception scope words match the original including both handler addresses inside WinMain.
 0x007F3F30,ISO_TILE_SIZE,src/stats.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/stats.cpp equal the exe's here; src/stats.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B0BD88,PIXELS_PER_LEPTON,src/stats.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BD80,RAD_45,src/stats.cpp::_RAD_45,Matched initializer _$E11 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees

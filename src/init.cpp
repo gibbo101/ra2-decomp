@@ -226,7 +226,7 @@ int DAT_00840A70 = 1;
 extern void * DAT_00A8F790;
 extern void * DAT_00A8F794;
 extern ConvertClass * DAT_00A8F798;
-extern ShapeSet const * DAT_00B0BCF0;
+ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
 static bool Bootstrap(void);
