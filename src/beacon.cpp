@@ -55,7 +55,7 @@
 #include "surface.h"
 #include "tactical.h"
 
-namespace Drawing { Rect __fastcall Intersect(Rect const & a, Rect const & b, int * x, int * y); }
+extern template Rect const Intersect<int>(Rect const &, Rect const &, int *, int *);
 extern Tactical * TacticalMap;
 extern MouseClass Map;
 ShapeSet * BeaconArt;
@@ -150,7 +150,7 @@ void BeaconClass::Draw(Surface * surface, Rect bounds)
 	font->GetTextDimension(text, &width, &height, 200);
 	Rect box(pt.X - width / 2 - 4, pt.Y + 32, width + 8, height + 8);
 	RGBClass rgb = scheme->HSV;
-	Rect clip = Drawing::Intersect(box, bounds, 0, 0);
+	Rect clip = Intersect<int>(box, bounds, 0, 0);
 	int color = DSurface::Build_Hicolor_Pixel(rgb);
 	surface->Fill_Rect(clip, 0);
 	surface->Draw_Rect(clip, color);
@@ -220,7 +220,7 @@ void BeaconClass::DrawRadar(Surface * surface, Rect bounds, bool toclear)
 	int w = BeaconManager.RadarBeaconSize.X;
 	int h = BeaconManager.RadarBeaconSize.Y;
 	Rect box(pt.X - w / 2, pt.Y - h / 2, w, h);
-	Map.LastDrawRect = Drawing::Intersect(Union(Map.LastDrawRect, box.Bias_To(Map.RadarRect)), Map.RadarRect, 0, 0);
+	Map.LastDrawRect = Intersect<int>(Union(Map.LastDrawRect, box.Bias_To(Map.RadarRect)), Map.RadarRect, 0, 0);
 
 	for (int y = box.Y; y < box.Y + h; y++) {
 		for (int x = box.X; x < box.X + w; x++) {
