@@ -62,7 +62,7 @@ remain visible. --score also compares instructions with stack displacements mask
 import contextlib
 import csv
 import difflib
-from functools import cached_property
+from functools import cached_property, lru_cache
 import hashlib
 import io
 import os
@@ -344,6 +344,7 @@ def known_names() -> dict[str, int]:
     return names
 
 
+@lru_cache(maxsize=32768)
 def qualified(sym: str) -> str:
     """Enough undecoration to look a symbol up by name: '?Seek@RawFileClass@@...' -> 'RawFileClass::Seek'."""
     if sym.startswith(("??0", "??1")):
@@ -622,10 +623,20 @@ def compare(orig: Original, obj: CoffObject, raw: bytes, address: int, name: str
     if not picks:
         cands = ", ".join(f[0].name for f in obj.functions())
         raise SystemExit(f"{name.lstrip('=')}: no compiled function has this name ({cands})")
-    results = [compare_one(orig, obj, raw, address, name, names, local, p, score) for p in picks]
+    if len(picks) == 1:
+        return compare_one(orig, obj, raw, address, name, names, local, picks[0], score)
+
+    # Visit overloads in the original tie-break order. Every exact match has
+    # the same byte score, so a later comparison cannot displace the first.
     prefer = prefer or {}
-    return max(results, key=lambda r: (r.matched, r.bytes_match, r.ratio,
-                                       prefer.get(r.symbol) == address, r.symbol not in taken))
+    picks.sort(key=lambda p: (prefer.get(p[0].name) == address, p[0].name not in taken), reverse=True)
+    partials = []
+    for pick in picks:
+        result = compare_one(orig, obj, raw, address, name, names, local, pick, score)
+        if result.matched:
+            return result
+        partials.append(result)
+    return max(partials, key=lambda r: (r.bytes_match, r.ratio))
 
 
 def candidates(obj: CoffObject, name: str) -> list:
@@ -787,7 +798,12 @@ def bind_annotations(orig, obj, raw, src: Path) -> tuple[dict[str, int], list[st
     claimed: dict[str, int] = {}
     duplicates = []
     for address, name in annotations(src):
-        symbol = compare(orig, obj, raw, address, name, {}, {}, prefer=known, taken=set(claimed)).symbol
+        picks = candidates(obj, name)
+        if len(picks) == 1 and address in orig.sizes:
+            # This pass only chooses the symbol. report() verifies it below.
+            symbol = picks[0][0].name
+        else:
+            symbol = compare(orig, obj, raw, address, name, {}, {}, prefer=known, taken=set(claimed)).symbol
         if symbol in claimed and claimed[symbol] != address:
             duplicates.append(f"0x{address:08X} {name.lstrip('=') or symbol}: same compiled function as "
                               f"0x{claimed[symbol]:08X} ({symbol})")
