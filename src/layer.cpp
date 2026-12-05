@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "geometry.h"
+#include "object.h"
 #include "layer.h"
 #include "swizzle.h"
 

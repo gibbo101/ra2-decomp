@@ -11,6 +11,7 @@ extern int WestwoodOnline_GameID;
 #include "scenario.h"
 #include "_bench.h"
 #include "_keyboar.h"
+#include "object.h"
 #include "_logic.h"
 #include "_map.h"
 #include "_palette.h"

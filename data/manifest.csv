@@ -487,8 +487,8 @@ address,size,symbol,source,sha256
 0x0040CAB0,38,?ID@?$DynamicVectorClass@PAVIsometricTileClass@@@@UAEHABQAVIsometricTileClass@@@Z,src/_isotile.cpp,f26d5ad5016911e9e8163dda6581e871aa8f94e75e09d2fd64ca9407bd4ef804
 0x0040CAE0,73,??_G?$VectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z,src/_isotile.cpp,c4168e2058e858e51e46187677cffc2065c3ed97eb4e9b56f33354584a5c5a35
 0x0040CB30,73,??_G?$DynamicVectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z,src/_isotile.cpp,74474b290564236677d5085438860bc860630fef6925c58d2329d05e306b223a
-0x0040CB80,61,_$E7,src/_logic.cpp,e1fd59c35ab3eaed6e988c2bba2156600d724cd54cfce6f4b1ef73ed37b08ead
-0x0040CBC0,59,_$E5,src/_logic.cpp,103d91ded9030aedf387e7bc05b74eeca815a6109c55dad5695ae71a3fb69e3f
+0x0040CB80,61,_$E4,src/_logic.cpp,e1fd59c35ab3eaed6e988c2bba2156600d724cd54cfce6f4b1ef73ed37b08ead
+0x0040CBC0,59,_$E2,src/_logic.cpp,103d91ded9030aedf387e7bc05b74eeca815a6109c55dad5695ae71a3fb69e3f
 0x0040CC00,5,?Init@LayerClass@@UAEXXZ,src/_logic.cpp,36dd204b8c08514e55c5a4541c381d9c6c48ecda338001b0ac93e247ec819e94
 0x0040CC10,1,?One_Time@LayerClass@@UAEXXZ,src/_logic.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x0040CC20,73,??_GLogicClass@@UAEPAXI@Z,src/_logic.cpp,5a9d187b4f2622a2011a0e407959b0b58eba01fc5cfd07f3ecc68b9d56448d73

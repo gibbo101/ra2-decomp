@@ -126,8 +126,8 @@ address,name,result,size,source,symbol
 0x0040CAB0,?ID@?$DynamicVectorClass@PAVIsometricTileClass@@@@UAEHABQAVIsometricTileClass@@@Z,MATCH,38,src/_isotile.cpp,?ID@?$DynamicVectorClass@PAVIsometricTileClass@@@@UAEHABQAVIsometricTileClass@@@Z
 0x0040CAE0,??_G?$VectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z,MATCH,73,src/_isotile.cpp,??_G?$VectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z
 0x0040CB30,??_G?$DynamicVectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z,MATCH,73,src/_isotile.cpp,??_G?$DynamicVectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z
-0x0040CB80,_$E7,MATCH,61,src/_logic.cpp,_$E7
-0x0040CBC0,_$E5,MATCH,59,src/_logic.cpp,_$E5
+0x0040CB80,_$E4,MATCH,61,src/_logic.cpp,_$E4
+0x0040CBC0,_$E2,MATCH,59,src/_logic.cpp,_$E2
 0x0040CC00,LayerClass::Init,MATCH,5,src/_logic.cpp,?Init@LayerClass@@UAEXXZ
 0x0040CC10,LayerClass::One_Time,MATCH,1,src/_logic.cpp,?One_Time@LayerClass@@UAEXXZ
 0x0040CC20,??_GLogicClass@@UAEPAXI@Z,MATCH,73,src/_logic.cpp,??_GLogicClass@@UAEPAXI@Z

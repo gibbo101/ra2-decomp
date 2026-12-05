@@ -8,6 +8,7 @@
 
 #include "tracker.h"
 
+#include "object.h"
 #include "_logic.h"
 #include "_map.h"
 #include "_rules.h"
@@ -16,7 +17,6 @@
 #include "aircraft.h"
 #include "building.h"
 #include "infantry.h"
-#include "object.h"
 #include "partsys.h"
 #include "rules.h"
 #include "tactical.h"
