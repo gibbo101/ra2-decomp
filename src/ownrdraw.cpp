@@ -249,7 +249,7 @@ namespace OwnerDraw {
 int _mouse_counter;
 
 bool Is_Owner_Draw_Message(unsigned int msg);
-bool __fastcall FUN_00602AE0(unsigned int msg);
+bool Is_Owner_Draw_Subset_Message(int type);
 
 LRESULT CALLBACK Custom_Message_Box_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
@@ -412,6 +412,11 @@ bool Focus_Next_Tab_Item(HWND window, bool previous)
 		return true;
 	}
 	return false;
+}
+
+inline bool Is_Quick_Control_A(int id)
+{
+	return id == 0x6f3 || id == 0x6f4 || id == 0x69f || id == 0x6f6 || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2;
 }
 
 inline bool Is_Quick_Control_B(int id)
@@ -957,9 +962,9 @@ inline bool Is_Flag_Control_A_Type(int type)
 	return type == 0x10c || type == 0x94 || type == 0xa3 || type == 0x73 || type == 0xd8 || type == 0xbbb || type == 0xf5 || type == 0x105 || type == 0xe2 || type == 0xd5 || type == 0x2b5 || type == 0xb7 || type == 0x2b4 || type == 0xbc7 || type == 0x101 || type == 0x129 || type == 0xbc6 || type == 0xd7 || type == 0x108 || type == 0xbc || type == 0xbd || type == 0xbb || type == 0xb5 || type == 0xbba || type == 0xff || type == 0x6b || type == 0x100 || type == 0x102 || type == 0xb8 || type == 0xd6 || type == 0x103;
 }
 
-inline bool Is_Flag_Control_A(int type, int id)
+inline bool Is_General_Dialog_Type(int type)
 {
-	return (Is_Flag_Control_A_Type(type) || FUN_00602AE0(type)) && id == 0x694;
+	return Is_Flag_Control_A_Type(type) || Is_Owner_Draw_Subset_Message(type);
 }
 
 inline bool Is_Flag_Control_B(int type, int id)
@@ -975,25 +980,19 @@ bool FUN_00602490(HWND dialog, HWND control)
 	int type;
 
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		type = *(int *)((char *)data + 0x6c);
+		type = data->DialogID;
 	} else {
 		type = 0;
 	}
 	int id = GetDlgCtrlID(control);
-	if (Is_Flag_Control_A(type, id)) {
+	if (Is_General_Dialog_Type(type) && id == 0x694) {
 		return true;
 	}
-	if (Is_Flag_Control_B(type, id)) {
+	bool flag_control = Is_Flag_Control_B(type, id);
+	if (flag_control) {
 		return true;
 	}
-	if (Has_Main_Screen_Animation(type) && (id == 0x6f3 ||
-			id == 0x6f4 ||
-			id == 0x69f ||
-			id == 0x6f6 ||
-			id == 0x6ef ||
-			id == 0x6f1 ||
-			id == 0x6f0 ||
-			id == 0x6f2 ||
+	if (Has_Main_Screen_Animation(type) && (Is_Quick_Control_A(id) ||
 			id == 0x733 ||
 			id == 0x735 ||
 			id == 0x732 ||
@@ -1005,20 +1004,20 @@ bool FUN_00602490(HWND dialog, HWND control)
 			id == 0x73e ||
 			id == 0x73f ||
 			id == 0x740 ||
-			id == 0x411 ||
-			id == 0x412 ||
-			id == 0x419 ||
-			id == 0x41a ||
-			id == 0x6a3 ||
-			id == 0x6a4 ||
-			id == 0x6a5 ||
-			id == 0x6a7 ||
-			id == 0x6a6 ||
-			id == 0x6a8 ||
-			id == 0x73a ||
-			id == 0x739 ||
-			id == 0x73b ||
-			id == 0x738)) {
+			(id == 0x411 ||
+			 id == 0x412 ||
+			 id == 0x419 ||
+			 id == 0x41a ||
+			 id == 0x6a3 ||
+			 id == 0x6a4 ||
+			 id == 0x6a5 ||
+			 id == 0x6a7 ||
+			 id == 0x6a6 ||
+			 id == 0x6a8 ||
+			 id == 0x73a ||
+			 id == 0x739 ||
+			 id == 0x73b ||
+			 id == 0x738))) {
 		return true;
 	}
 	if (Has_Flag_D8(type) && (id == 0x6d2 ||
@@ -1090,29 +1089,26 @@ bool FUN_00602490(HWND dialog, HWND control)
 }
 
 // FUNCTION: GAMEMD 0x00602AE0
-int Is_Owner_Draw_Subset_Message(unsigned int msg)
+bool Is_Owner_Draw_Subset_Message(int type)
 {
-	if (msg == 0x125 ||
-		msg == 0xe7 ||
-		msg == 0x116 ||
-		msg == 0xc2 ||
-		msg == 0xc9 ||
-		msg == 0x11d ||
-		msg == 0x11c ||
-		msg == 0x114 ||
-		msg == 0x2bc ||
-		msg == 0x113 ||
-		msg == 0x109 ||
-		msg == 0x10f ||
-		msg == 0x117 ||
-		msg == 0xe6 ||
-		msg == 0xf3 ||
-		msg == 0xf4 ||
-		msg == 0x10e ||
-		msg == 0x112) {
-		return 1;
-	}
-	return 0;
+	return type == 0x125 ||
+		type == 0xe7 ||
+		type == 0x116 ||
+		type == 0xc2 ||
+		type == 0xc9 ||
+		type == 0x11d ||
+		type == 0x11c ||
+		type == 0x114 ||
+		type == 0x2bc ||
+		type == 0x113 ||
+		type == 0x109 ||
+		type == 0x10f ||
+		type == 0x117 ||
+		type == 0xe6 ||
+		type == 0xf3 ||
+		type == 0xf4 ||
+		type == 0x10e ||
+		type == 0x112;
 }
 
 // FUNCTION: GAMEMD 0x00602B90
@@ -3049,13 +3045,27 @@ BOOL CALLBACK FUN_00606800(HWND window, LPARAM lparam)
 	int id = GetDlgCtrlID(window);
 	bool value = lparam != 0;
 
-	if (((type == 0x10c || type == 0x94 || type == 0xa3 || type == 0x73 || type == 0xd8 || type == 0xbbb || type == 0xf5 || type == 0x105 || type == 0xe2 || type == 0xd5 || type == 0x2b5 || type == 0xb7 || type == 0x2b4 || type == 0xbc7 || type == 0x101 || type == 0x129 || type == 0xbc6 || type == 0xd7 || type == 0x108 || type == 0xbc || type == 0xbd || type == 0xbb || type == 0xb5 || type == 0xbba || type == 0xff || type == 0x6b || type == 0x100 || type == 0x102 || type == 0xb8 || type == 0xd6 || type == 0x103 || FUN_00602AE0(type)) && id == 0x694) ||
+	if ((Is_General_Dialog_Type(type) && id == 0x694) ||
 		(Is_Owner_Draw_Message(type) && id == 0x695) ||
 		((type == 0x94 || type == 0xd8 || type == 0xf5 || type == 0xe2 || type == 0xd5 || type == 0x101 || type == 0x129 || type == 0xd7 || type == 0xbb || type == 0x100 || type == 0xd6 || type == 0x125 || type == 0x122 || type == 0x112 || type == 0xe7 || type == 0x116 || type == 0x11d || type == 0x11c || type == 0xfe || type == 0x10f || type == 0x117 || type == 0x114 || type == 0xe6 || type == 0xf3 || type == 0xf4 || type == 0x2bc || type == 0x10e || type == 0x108 || type == 0xbc6 || type == 0xbc7) && id == 0x71c) ||
 		(Has_Top_Panel_Animation(type) && id == 0x468) ||
 		Is_Flag_Control_B(type, id) ||
-		(Has_Main_Screen_Animation(type) && (id == 0x6f3 || id == 0x6f4 || id == 0x72b || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2 || id == 0x69f || id == 0x6f6 || id == 0x733 || id == 0x735 || id == 0x732 || id == 0x3ea || id == 0x736 || id == 0x737 || id == 0x73c || id == 0x73d || id == 0x73e || id == 0x73f || id == 0x740 || Is_Quick_Control_B(id))) ||
-		(Has_Flag_D8(type) && (id == 0x6d2 || id == 0x3ea || id == 0x69d || id == 0x69f || id == 0x69e || id == 0x6a0 || id == 0x78b || id == 0x5c8 || id == 0x411 || id == 0x412 || id == 0x413 || id == 0x414 || id == 0x415 || id == 0x416 || id == 0x417 || id == 0x418 || Is_Quick_Control_D(id) || id == 0x733 || id == 0x732 || id == 0x71b || id == 0x735)) ||
+		(Has_Main_Screen_Animation(type) && (id == 0x6f3 || id == 0x6f4 || id == 0x72b || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2 || id == 0x69f || id == 0x6f6 || id == 0x733 || id == 0x735 || id == 0x732 || id == 0x3ea || id == 0x736 || id == 0x737 || id == 0x73c || id == 0x73d || id == 0x73e || id == 0x73f || id == 0x740 || (
+			id == 0x411 || id == 0x412 || id == 0x419 || id == 0x41a ||
+			id == 0x6a3 || id == 0x6a4 || id == 0x6a5 || id == 0x6a7 ||
+			id == 0x6a6 || id == 0x6a8 || id == 0x73a || id == 0x739 ||
+			id == 0x73b || id == 0x738))) ||
+		(Has_Flag_D8(type) && (id == 0x6d2 || id == 0x3ea || id == 0x69d || id == 0x69f || id == 0x69e || id == 0x6a0 || id == 0x78b || id == 0x5c8 || id == 0x411 || id == 0x412 || id == 0x413 || id == 0x414 || id == 0x415 || id == 0x416 || id == 0x417 || id == 0x418 || (
+			id == 0x419 || id == 0x41a || id == 0x41b || id == 0x41c ||
+			id == 0x41d || id == 0x41e || id == 0x41f || id == 0x420 ||
+			id == 0x6a3 || id == 0x6a4 || id == 0x6a9 || id == 0x6ac ||
+			id == 0x6af || id == 0x6b2 || id == 0x6b5 || id == 0x6b8 ||
+			id == 0x6a5 || id == 0x6a7 || id == 0x6aa || id == 0x6ad ||
+			id == 0x6b0 || id == 0x6b3 || id == 0x6b6 || id == 0x6b9 ||
+			id == 0x6a6 || id == 0x6a8 || id == 0x6ab || id == 0x6ae ||
+			id == 0x6b1 || id == 0x6b4 || id == 0x6b7 || id == 0x6ba ||
+			id == 0x70a || id == 0x70b || id == 0x70c || id == 0x70d ||
+			id == 0x70e || id == 0x70f || id == 0x710 || id == 0x711) || id == 0x733 || id == 0x732 || id == 0x71b || id == 0x735)) ||
 		(Is_Plain_Control(window) && FUN_00608CD0(parent, window)) ||
 		(Is_Plain_Control(window) && FUN_00609730(parent, window))) {
 		FUN_00606740(window, value);
@@ -4607,6 +4617,11 @@ bool __fastcall FUN_0060B880(HWND dialog, HWND control)
 
 extern int DAT_007F5BEC;
 
+inline bool Is_Multiplayer_Lobby(int type)
+{
+	return type == 0xc2 || type == 0xc9 || type == 0x113;
+}
+
 // FUNCTION: GAMEMD 0x0060B950
 void __fastcall FUN_0060B950(HWND window)
 {
@@ -4619,14 +4634,13 @@ void __fastcall FUN_0060B950(HWND window)
 	int y = own.top - frame.top;
 	int w = own.right - own.left;
 	int h = own.bottom - own.top;
-	OwnerDraw::WinData *data = Find_Data(parent);
-	int type = data ? data->DialogID : 0;
+	int type = FUN_0060D320(parent);
 	int id = GetDlgCtrlID(window);
 	int old_x = x;
 	int old_y = y;
 	int old_w = w;
 	int old_h = h;
-	if (Is_Flag_Control_A(type, id)) {
+	if (Is_General_Dialog_Type(type) && id == 0x694) {
 		if (Is_Flag_Control_A_Type(type)) {
 			if (Has_Top_Panel_Animation(type)) {
 				if (!Session.FUN_0069BBE0()) {
@@ -4639,7 +4653,7 @@ void __fastcall FUN_0060B950(HWND window)
 				}
 			}
 		} else if (Is_Owner_Draw_Subset_Message(type)) {
-			if (type != 0xc2 && type != 0xc9 && type != 0x113) {
+			if (!Is_Multiplayer_Lobby(type)) {
 				y += 2;
 			}
 		}
@@ -4667,7 +4681,7 @@ void __fastcall FUN_0060B950(HWND window)
 			y -= 1;
 		}
 	} else if (type == 0x103) {
-		if (id == 0x6f3 || id == 0x6f4 || id == 0x69f || id == 0x6f6 || id == 0x6ef || id == 0x6f1 || id == 0x6f0 || id == 0x6f2) {
+		if (Is_Quick_Control_A(id)) {
 			if (VideoModeWidth >= DAT_007F5BE4) {
 				y += 10 - (DAT_007F5BF0 - DAT_007F5BEC) / 2;
 			}
@@ -4775,7 +4789,7 @@ bool __fastcall TrySetDialogLayoutBand1(HWND dialog)
 		type == 0xbba || type == 0xff || type == 0xea || type == 0x6b || type == 0x100 ||
 		type == 0x102 || type == 0xb8 || type == 0xd6 || type == 0x103 || type == 0xd4 ||
 		type == 0x125 || type == 0x122 || type == 0x112 || type == 0xe7 || type == 0x116 ||
-		type == 0xc2 || type == 0xc9 || type == 0x113 || type == 0xfe || type == 0x10f ||
+		Is_Multiplayer_Lobby(type) || type == 0xfe || type == 0x10f ||
 		type == 0x11d || type == 0x11c || type == 0x117 || type == 0x114 || type == 0xe6 ||
 		type == 0xf3 || type == 0xf4 || type == 0x2bc || type == 0x10e || type == 0xfb;
 	if (match) {
