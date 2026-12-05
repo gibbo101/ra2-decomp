@@ -54,6 +54,19 @@ class ImplibTests(unittest.TestCase):
         self.assertEqual(seen["_BinkOpen@8"], (1, 0))      # IMPORT_NAME: imported as written
         self.assertEqual(seen["_ByOrdinal@4"], (0, 7))     # by ordinal
 
+    def test_name_hint_survives_definition_and_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            definition = Path(tmp) / "game.def"
+            output = Path(tmp) / "game.lib"
+            definition.write_text("LIBRARY game\nEXPORTS\n  Draw HINT 37\n")
+            implib.build_from_def(definition, output)
+            short, = [body for _, body in members(output.read_bytes())
+                      if body.startswith(b"\0\0\xff\xff")]
+        self.assertEqual(struct.unpack_from("<HH", short, 16), (37, 4))
+        for entry in ("Draw HINT -1", "Draw HINT 65536", "Draw HINT", "Draw @1 HINT 2"):
+            with self.subTest(entry=entry), self.assertRaises(ValueError):
+                implib.parse_def(f"LIBRARY game\nEXPORTS\n{entry}\n")
+
     def test_linker_members_index_every_symbol(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "b.lib"
