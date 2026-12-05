@@ -360,8 +360,8 @@ address,size,symbol,source,sha256
 0x0040A9A0,196,?AUD_service_attribs@@YIXPAUAudioDevice@@@Z,src/wpaudio/drv_dsnd.cpp,ca8d3c3a3830eb411054ef83e132b2398b235160bee0f4c117abbe54e7311e2e
 0x0040AA70,606,?IMA_decode_block@@YIHPAUAudioDriverChannel@@@Z,src/wpaudio/drv_dsnd.cpp,f9aade65be08843cc695c46afc32ac2d0318412b2c14a4224e02893c764f6dfe
 0x0040ACD0,142,?ImaAdpcmDecode@@YIFEPAUIMA_DATA@@@Z,src/wpaudio/drv_dsnd.cpp,f32d65ea7eb1433e22872837db812c93132ba62644b46b90a2fbcd35f6716e36
-0x0040AD60,22,_$E8,src/_alpha.cpp,1e613c67fcc2c3e5e31fd366b26425b96457a0ef470c1c835cf725aa74156306
-0x0040AD80,10,_$E6,src/_alpha.cpp,44b7b391d4689585b92d61f7387d7074b097be0bef468c9cfe07aac7bbc055c5
+0x0040AD60,22,_$E5,src/_alpha.cpp,1e613c67fcc2c3e5e31fd366b26425b96457a0ef470c1c835cf725aa74156306
+0x0040AD80,10,_$E3,src/_alpha.cpp,44b7b391d4689585b92d61f7387d7074b097be0bef468c9cfe07aac7bbc055c5
 0x0040AD90,40,_$E34,src/_astar.cpp,876c0d89741aa66c0106de5ef176c8c59a359e4cf316a971c8e74d69eab32339
 0x0040ADC0,19,_$E37,src/_astar.cpp,c23dfca81eb3810352717445b594f4e95b83c4c577e5fa240c95260993459e3a
 0x0040ADE0,19,_$E40,src/_astar.cpp,cd9f81c1a9605c5d6d3ee5d6a1066d28ad6bee386de76591112558988db40d07
