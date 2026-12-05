@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "ftimer.h"
+#include "globals.h"
 #include "geometry.h"
 #include "partsys.h"
 #include "_map.h"
@@ -13,7 +14,6 @@
 #include "ccrand.h"
 #include "cell.h"
 #include "foot.h"
-#include "globals.h"
 #include "goptions.h"
 #include "inline.h"
 #include "laser.h"
@@ -57,7 +57,7 @@
 // SYNTHETIC: GAMEMD 0x0062DC10 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0062DC30 SYMBOL
-// _$E47
+// _$E41
 
 static inline void _Add_System(ParticleSystemClass * system)
 {

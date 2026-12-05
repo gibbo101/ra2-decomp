@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "house.h"
 #include "geometry.h"
 #include "rect.h"
-#include "house.h"
 #include "scenario.h"
 #include "theme.h"
 #include "voc.h"
@@ -22,31 +22,31 @@
 #include "stringtable.h"
 
 // SYNTHETIC: GAMEMD 0x006C8C60 SYMBOL
-// _$E41
-// SYNTHETIC: GAMEMD 0x006C8C80 SYMBOL
 // _$E2
+// SYNTHETIC: GAMEMD 0x006C8C80 SYMBOL
+// _$E16
 // SYNTHETIC: GAMEMD 0x006C8CB0 SYMBOL
-// _$E5
+// _$E19
 // SYNTHETIC: GAMEMD 0x006C8CD0 SYMBOL
-// _$E8
+// _$E22
 // SYNTHETIC: GAMEMD 0x006C8CF0 SYMBOL
-// _$E11
+// _$E25
 // SYNTHETIC: GAMEMD 0x006C8D10 SYMBOL
-// _$E14
+// _$E28
 // SYNTHETIC: GAMEMD 0x006C8D30 SYMBOL
-// _$E17
+// _$E31
 // SYNTHETIC: GAMEMD 0x006C8D50 SYMBOL
-// _$E20
+// _$E34
 // SYNTHETIC: GAMEMD 0x006C8D90 SYMBOL
-// _$E23
+// _$E37
 // SYNTHETIC: GAMEMD 0x006C8DC0 SYMBOL
-// _$E26
+// _$E40
 // SYNTHETIC: GAMEMD 0x006C8DF0 SYMBOL
-// _$E29
+// _$E43
 // SYNTHETIC: GAMEMD 0x006C8E20 SYMBOL
-// _$E32
+// _$E46
 // SYNTHETIC: GAMEMD 0x006C8E30 SYMBOL
-// _$E35
+// _$E49
 
 
 class Surface;
@@ -63,7 +63,7 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // SYNTHETIC: GAMEMD 0x006C8E50 SYMBOL
-// _$E38
+// _$E52
 
 class STLScoreScreen
 {

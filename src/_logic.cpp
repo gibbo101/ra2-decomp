@@ -29,7 +29,6 @@ LogicClass Logic;
 // ?ID@?$DynamicVectorClass@PAVObjectClass@@@@UAEHPBQAVObjectClass@@@Z
 // TEMPLATE: GAMEMD 0x0040CCC0
 // ?GetItem@?$VectorClass@PAVObjectClass@@@@UBEPAVObjectClass@@H@Z
-template class DynamicVectorClass<ObjectClass *>;
 
 // TEMPLATE: GAMEMD 0x0040CCD0
 // ??8?$VectorClass@PAVObjectClass@@@@UBE_NABV0@@Z
