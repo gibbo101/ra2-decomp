@@ -110,8 +110,28 @@ different headers and MASM):
     one byte away from where the original has them inside their object. Each routine matches
     on its own, so check whether the pinned MASM does the same.
 
-The PE headers are not compared: the linker writes its own (timestamp, checksum, debug
-directory). Whole-file identity is the next step, not something this claims.
+The section comparison leaves LINK's PE headers and on-disk padding outside its scope.
+
+## Verify a whole-file reconstruction of the retail CD release
+
+With the original CD 1.001 executable in `orig/gamemd.exe`, run the following after
+`build.py`. The CD and digital releases carry different resource sections.
+
+```sh
+uv run tools/exelink/prepare.py --objdir build/exelink/obj
+uv run tools/exelink/link.py --hybrid --source-data --search-literals --source-resources --out build/exelink/pin-cd
+uv run tools/exelink/retail_cd.py build/exelink/pin-cd/image.exe
+```
+
+The last command writes a separate `gamemd-cd-1001.exe` beside the linker output only
+when the SHA-256 of the complete file equals
+`b29c47a94d6d414fad3b53ab0f9ebcd0ce22f0a98ca2be6f0c6920c4dd7e2fe2`.
+It preserves every on-disk section byte, including padding. It reconstructs the
+historical Rich product counts, timestamp, debug-stripped flag, debug directory pointer,
+and external-debug filename record. The shipped PE checksum is stale and is preserved.
+The Rich counts describe Westwood's build. The pinned sections still include the artwork
+and retail fill reported by `compare.json`. Independent reproduction by an unpinned
+VC6 link remains a separate milestone.
 
 ## What the link found in the source
 
