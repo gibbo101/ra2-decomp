@@ -1360,7 +1360,6 @@ AbilityFlagsType CCINIClass::Get_Abilities(char const * section, char const * en
 
 // TEMPLATE: GAMEMD 0x004777B0
 // ??0?$TypeList@H@@QAE@ABV0@@Z
-template class TypeList<int>;
 
 // TEMPLATE: GAMEMD 0x00477840
 // ?Clear@?$DynamicVectorClass@H@@UAEXXZ
