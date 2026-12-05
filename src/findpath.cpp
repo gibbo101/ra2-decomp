@@ -5,8 +5,8 @@
 
 #include "always.h"
 #include "rect.h"
-#include "geometry.h"
 #include "foot.h"
+#include "geometry.h"
 #include "_astar.h"
 #include "_map.h"
 #include "astar.h"
@@ -20,43 +20,43 @@
 // _$E2
 
 // SYNTHETIC: GAMEMD 0x004CB9B0 SYMBOL
-// _$E5
+// _$E30
 
 // SYNTHETIC: GAMEMD 0x004CB9E0 SYMBOL
-// _$E8
+// _$E33
 
 // SYNTHETIC: GAMEMD 0x004CBA00 SYMBOL
-// _$E11
+// _$E36
 
 // SYNTHETIC: GAMEMD 0x004CBA20 SYMBOL
-// _$E14
+// _$E39
 
 // SYNTHETIC: GAMEMD 0x004CBA40 SYMBOL
-// _$E17
+// _$E42
 
 // SYNTHETIC: GAMEMD 0x004CBA60 SYMBOL
-// _$E20
+// _$E45
 
 // SYNTHETIC: GAMEMD 0x004CBA80 SYMBOL
-// _$E23
+// _$E48
 
 // SYNTHETIC: GAMEMD 0x004CBAC0 SYMBOL
-// _$E26
+// _$E51
 
 // SYNTHETIC: GAMEMD 0x004CBAF0 SYMBOL
-// _$E29
+// _$E54
 
 // SYNTHETIC: GAMEMD 0x004CBB20 SYMBOL
-// _$E32
+// _$E57
 
 // SYNTHETIC: GAMEMD 0x004CBB50 SYMBOL
-// _$E35
+// _$E60
 
 // SYNTHETIC: GAMEMD 0x004CBB60 SYMBOL
-// _$E38
+// _$E63
 
 // SYNTHETIC: GAMEMD 0x004CBB80 SYMBOL
-// _$E41
+// _$E66
 
 // FUNCTION: GAMEMD 0x004CBBA0
 PathStruct * FootClass::Find_Path(Cell const & dest, FacingType * final_moves, int maxlen, MoveType threshhold, int path_offset, int avoidance)

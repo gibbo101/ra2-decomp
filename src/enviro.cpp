@@ -4,11 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "coord.h"
 #include <cmath>
 #include "enviro.h"
-#include "globals.h"
 #include "house.h"
 #include "scenario.h"
 
@@ -39,11 +39,11 @@
 // SYNTHETIC: GAMEMD 0x004C60B0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x004C60D0 SYMBOL
-// _$E47
+// _$E41
 // SYNTHETIC: GAMEMD 0x004C60F0 SYMBOL
-// _$E64
+// _$E58
 // SYNTHETIC: GAMEMD 0x004C6130 SYMBOL
-// _$E62
+// _$E56
 EnvironmentClass Environment;
 
 // FUNCTION: GAMEMD 0x004C6140

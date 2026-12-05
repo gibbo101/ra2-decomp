@@ -5,8 +5,8 @@
 
 #include "always.h"
 #include "rect.h"
-#include "geometry.h"
 #include "crate.h"
+#include "geometry.h"
 #include "_map.h"
 #include "_rect.h"
 #include "_rules.h"
