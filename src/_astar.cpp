@@ -6,41 +6,42 @@
 #include "always.h"
 #include "_astar.h"
 #include "astar.h"
+#include "globals.h"
+#include "geometry.h"
 #include "session.h"
 #include "map.h"
 #include "vector.h"
-#include "geometry.h"
 
 AStarClass Search;
 
 // SYNTHETIC: GAMEMD 0x0040AD90 SYMBOL
-// _$E34
+// _$E2
 // SYNTHETIC: GAMEMD 0x0040ADC0 SYMBOL
-// _$E37
+// _$E5
 // SYNTHETIC: GAMEMD 0x0040ADE0 SYMBOL
-// _$E40
+// _$E8
 // SYNTHETIC: GAMEMD 0x0040AE00 SYMBOL
-// _$E43
+// _$E11
 // SYNTHETIC: GAMEMD 0x0040AE20 SYMBOL
-// _$E46
+// _$E14
 // SYNTHETIC: GAMEMD 0x0040AE40 SYMBOL
-// _$E49
+// _$E17
 // SYNTHETIC: GAMEMD 0x0040AE60 SYMBOL
-// _$E52
+// _$E20
 // SYNTHETIC: GAMEMD 0x0040AEA0 SYMBOL
-// _$E55
+// _$E23
 // SYNTHETIC: GAMEMD 0x0040AED0 SYMBOL
-// _$E58
+// _$E26
 // SYNTHETIC: GAMEMD 0x0040AF00 SYMBOL
-// _$E61
+// _$E29
 // SYNTHETIC: GAMEMD 0x0040AF30 SYMBOL
-// _$E64
+// _$E32
 // SYNTHETIC: GAMEMD 0x0040AF40 SYMBOL
-// _$E67
+// _$E35
 // SYNTHETIC: GAMEMD 0x0040AF60 SYMBOL
-// _$E70
+// _$E38
 // SYNTHETIC: GAMEMD 0x0040AF80 SYMBOL
-// _$E9
+// _$E48
 // SYNTHETIC: GAMEMD 0x0040AFA0 SYMBOL
 // _$E75
 // SYNTHETIC: GAMEMD 0x0040AFC0 SYMBOL
