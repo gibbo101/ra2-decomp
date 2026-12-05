@@ -271,3 +271,17 @@ common symbols from CRT and SDK members at verified addresses. It resolves
 file-local symbols within their member, checks relocation addends, and keeps
 ambiguous or overlapping ranges as fill. The placement report credits those
 bytes to the library. Uninitialized storage counts toward virtual size only.
+
+### Native import ordering probe
+
+For a strict native link, `import_order.py` measures how VC6 LINK orders imports within each DLL. The first pass prints response-file options in the reference image's import order. Insert them as a block before the object list and link. The second pass reads that calibration image and prints a replacement block. Keep the other linker inputs and options identical across both links, then verify the resulting image.
+
+```sh
+uv run tools/exelink/import_order.py orig/gamemd.exe > first.rsp
+# Insert first.rsp's lines before the first object in the native link response file and link.
+uv run tools/exelink/import_order.py orig/gamemd.exe --calibrated first.exe > second.rsp
+# Replace the first block with second.rsp's lines and link again.
+uv run tools/exelink/import_order.py orig/gamemd.exe --verify second.exe
+```
+
+This optional experiment uses the reference import order as an explicit target. LINK produces its own import descriptors, thunks and addresses. Verification compares DLL order and the offset of every named or ordinal import from the beginning of the IAT. An identical IAT RVA or byte-identical import directory requires a separate image comparison.
