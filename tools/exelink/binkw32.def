@@ -5,18 +5,19 @@
 ; name retail uses; tools/exelink/implib.py builds binkw32.lib from this file with
 ; the plain NAME import type. (Do not feed it to LIB /DEF: LIB records the
 ; "no prefix" type and would import "BinkOpen@8".)
+; Hints are zero-based indices in the CD DLL's sorted export name table.
 LIBRARY binkw32
 EXPORTS
-  _BinkClose@4
-  _BinkCopyToBuffer@28
-  _BinkDDSurfaceType@4
-  _BinkDoFrame@4
-  _BinkGetError@0
-  _BinkGoto@12
-  _BinkNextFrame@4
-  _BinkOpen@8
-  _BinkOpenDirectSound@4
-  _BinkPause@8
-  _BinkSetSoundSystem@8
-  _BinkSetVolume@8
-  _BinkWait@4
+  _BinkClose@4 HINT 15
+  _BinkCopyToBuffer@28 HINT 17
+  _BinkDDSurfaceType@4 HINT 18
+  _BinkDoFrame@4 HINT 19
+  _BinkGetError@0 HINT 20
+  _BinkGoto@12 HINT 29
+  _BinkNextFrame@4 HINT 32
+  _BinkOpen@8 HINT 33
+  _BinkOpenDirectSound@4 HINT 34
+  _BinkPause@8 HINT 38
+  _BinkSetSoundSystem@8 HINT 48
+  _BinkSetVolume@8 HINT 51
+  _BinkWait@4 HINT 52

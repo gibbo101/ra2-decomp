@@ -8,7 +8,8 @@ records each export with the plain NAME type: the symbol named in the .def is
 both the linker symbol and the name in the import table, exactly as written.
 
 .def syntax understood: `LIBRARY name`, `EXPORTS`, then one export per line,
-optionally `name @ordinal` (imports by ordinal). `;` starts a comment.
+optionally `name @ordinal` (imports by ordinal) or `name HINT number` (a
+name import with a known index in the DLL export name table). `;` starts a comment.
 
 Usage:
   tools/exelink/implib.py tools/exelink/binkw32.def OUT.lib
@@ -26,8 +27,8 @@ DATA_RW4 = 0xC0300040   # initialised data, read/write, 4-byte aligned
 DATA_RW2 = 0xC0200040
 
 
-def parse_def(text):
-    library, exports, in_exports = None, [], False
+def _parse_def(text):
+    library, exports, hints, in_exports = None, [], {}, False
     for raw in text.splitlines():
         line = raw.split(";", 1)[0].strip()
         if not line:
@@ -40,12 +41,26 @@ def parse_def(text):
             in_exports = True
         elif in_exports:
             parts = line.split()
-            ordinal = int(parts[1][1:]) if len(parts) > 1 and parts[1].startswith("@") else None
+            ordinal = None
+            if len(parts) == 3 and parts[1].upper() == "HINT":
+                hint = int(parts[2])
+                if not 0 <= hint <= 0xFFFF:
+                    raise ValueError(f"invalid import hint: {hint}")
+                hints[parts[0]] = hint
+            elif len(parts) == 2 and parts[1].startswith("@"):
+                ordinal = int(parts[1][1:])
+            elif len(parts) != 1:
+                raise ValueError(f"unsupported export: {line!r}")
             exports.append((parts[0], ordinal))
         else:
             raise ValueError(f"unsupported .def line: {raw!r}")
     if not library:
         raise ValueError(".def has no LIBRARY line")
+    return library, exports, hints
+
+
+def parse_def(text):
+    library, exports, _ = _parse_def(text)
     return library, exports
 
 
@@ -106,11 +121,11 @@ def descriptor_members(dll):
             (null_thunk, [f"\x7f{base}_NULL_THUNK_DATA"])]
 
 
-def short_import(dll, symbol, ordinal):
+def short_import(dll, symbol, ordinal, hint=0):
     """IMPORT_OBJECT_HEADER + "symbol\\0dll\\0": code import, NAME or ORDINAL type."""
     data = symbol.encode("latin-1") + b"\0" + dll.encode() + b"\0"
     name_type = NAME_TYPE["ordinal"] if ordinal is not None else NAME_TYPE["name"]
-    return struct.pack("<HHHHIIHH", 0, 0xFFFF, 0, I386, 0, len(data), ordinal or 0, name_type << 2) + data
+    return struct.pack("<HHHHIIHH", 0, 0xFFFF, 0, I386, 0, len(data), ordinal if ordinal is not None else hint, name_type << 2) + data
 
 
 def _member(name, body):
@@ -119,11 +134,12 @@ def _member(name, body):
     return hdr + body + (b"\n" if len(body) % 2 else b"")
 
 
-def write_library(dll, exports):
+def write_library(dll, exports, hints=None):
     """Bytes of an import library for dll with exports [(symbol, ordinal or None)]."""
+    hints = {} if hints is None else hints
     members = descriptor_members(dll)
     for sym, ordinal in exports:
-        members.append((short_import(dll, sym, ordinal), [sym, "__imp_" + sym]))
+        members.append((short_import(dll, sym, ordinal, hints.get(sym, 0)), [sym, "__imp_" + sym]))
     member_name = dll + "/"
     longnames = b""
     if len(member_name) > 16:
@@ -156,9 +172,9 @@ def write_library(dll, exports):
 
 
 def build_from_def(def_path, out_path):
-    library, exports = parse_def(Path(def_path).read_text(encoding="latin-1"))
+    library, exports, hints = _parse_def(Path(def_path).read_text(encoding="latin-1"))
     dll = library if "." in library else library + ".dll"
-    Path(out_path).write_bytes(write_library(dll, exports))
+    Path(out_path).write_bytes(write_library(dll, exports, hints))
     return out_path
 
 
