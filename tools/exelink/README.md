@@ -230,9 +230,10 @@ uv run tools/exelink/order_probe.py 0x004A1540 0x004A3C03 \
 CCFile supplies four shared functions that otherwise occupy 160 bytes before
 `Load_Cached_Or_Allocated_File_Wstring` at 0x004A3970. The CStream object from the usual
 build puts the scalar deleting destructor (0x004A3110) immediately after the constructor.
-Compiling with `/Og /Oi /Ot /Oy /Ob2 /Gs /GF` groups the ordinary functions in one text
+Compiling with `/Og /Oi /Ot /Oy /Ob2 /Gs /Gf` groups the ordinary functions in one text
 section and leaves the compiler-generated destructor in a separate COMDAT. All 25 CStream
 functions still match. Adding `/Gy` to those same options reproduces the earlier placement.
+Lowercase `/Gf` preserves the writable pooled string literals produced by VC6 SP3 with `/O2`.
 VC6 SP3 ignores `/Gy-`, so appending that switch to `/O2` does not perform this test.
 
 With both changes, every measured start is in retail order. The remaining 32 bytes are

@@ -42,3 +42,26 @@ class OrderProbeTests(unittest.TestCase):
             selection.write_text("src/c.asm")
             with self.assertRaisesRegex(ValueError, "unknown C\\+\\+ sources"):
                 build.grouped_profile(selection, sources)
+
+    def test_grouped_flags_invalidate_both_object_profiles(self):
+        import tempfile
+        from unittest.mock import patch
+        import build
+        import paths
+
+        sources = [paths.ROOT / "src/a.cpp", paths.ROOT / "src/b.cpp"]
+        flags = build.grouped_flags()
+        self.assertIn("/Gf", flags)
+        self.assertNotIn("/GF", flags)
+        with tempfile.TemporaryDirectory() as tmp:
+            selection = Path(tmp) / "group.txt"
+            selection.write_text("src/a.cpp")
+            for group in (selection, "*"):
+                with self.subTest(group=group):
+                    current = build.grouped_profile(group, sources)
+                    with patch.object(build, "grouped_flags", return_value=[
+                        "/GF" if flag == "/Gf" else flag for flag in flags
+                    ]):
+                        previous = build.grouped_profile(group, sources)
+                    self.assertNotEqual(current[0], previous[0])
+                    self.assertEqual(current[1], previous[1])

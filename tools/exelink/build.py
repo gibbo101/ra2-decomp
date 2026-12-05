@@ -51,14 +51,13 @@ def grouped_profile(list_file, all_sources):
     if list_file is None:
         return paths.OBJDIR, set()
     available = {p.relative_to(paths.ROOT).as_posix() for p in all_sources if p.suffix == ".cpp"}
-    if list_file == "*":
-        return paths.WORK / "obj_grouped", available
-    selected = set(Path(list_file).read_text(encoding="utf-8").split())
+    selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
     unknown = selected - available
     if unknown:
         raise ValueError("unknown C++ sources: " + ", ".join(sorted(unknown)))
     # A partial rebuild must not reuse objects compiled with a different profile.
-    digest = hashlib.sha256("\n".join(sorted(selected)).encode()).hexdigest()[:16]
+    profile = json.dumps([grouped_flags(), sorted(selected)])
+    digest = hashlib.sha256(profile.encode()).hexdigest()[:16]
     return paths.WORK / f"obj_grouped_{digest}", selected
 
 

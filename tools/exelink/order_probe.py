@@ -54,7 +54,7 @@ def compare(rows, entries):
 
 def grouped_flags():
     # VC6 SP3 ignores /Gy-. Spell out /O2's optimizations without function packaging.
-    return [f for f in check.FLAGS if f != "/O2"] + ["/Og", "/Oi", "/Ot", "/Oy", "/Gs", "/GF"]
+    return [f for f in check.FLAGS if f != "/O2"] + ["/Og", "/Oi", "/Ot", "/Oy", "/Gs", "/Gf"]
 
 
 def grouped_object(source, dest):
