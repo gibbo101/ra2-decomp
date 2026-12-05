@@ -359,19 +359,6 @@ CoordStruct STDMETHODCALLTYPE HoverLocomotionClass::Head_To_Coord(void)
 	return(LinkedTo->PositionCoord);
 }
 
-// FUNCTION: GAMEMD 0x00517110
-void HoverLocomotionClass::Start(void)
-{
-	bool anew = HeadToCoord == COORD_NONE || LinkedTo->PositionCell == HeadToCoord.As_Cell();
-
-	Height = 1.0;
-	LinkedTo->Set_Speed(1.0);
-	Start_Of_Move(0);
-	if (anew) {
-		While_Moving(true);
-	}
-}
-
 // FUNCTION: GAMEMD 0x00514D90
 void STDMETHODCALLTYPE HoverLocomotionClass::Move_To(CoordStruct to)
 {
@@ -980,6 +967,19 @@ HRESULT STDMETHODCALLTYPE HoverLocomotionClass::Load(IStream * stream)
 LayerType STDMETHODCALLTYPE HoverLocomotionClass::In_Which_Layer(void)
 {
 	return(LAYER_GROUND);
+}
+
+// FUNCTION: GAMEMD 0x00517110
+void HoverLocomotionClass::Start(void)
+{
+	bool anew = HeadToCoord == COORD_NONE || LinkedTo->PositionCell == HeadToCoord.As_Cell();
+
+	Height = 1.0;
+	LinkedTo->Set_Speed(1.0);
+	Start_Of_Move(0);
+	if (anew) {
+		While_Moving(true);
+	}
 }
 
 // FUNCTION: GAMEMD 0x005171C0

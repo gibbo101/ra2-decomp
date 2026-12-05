@@ -102,39 +102,6 @@ CaptureManagerClass::~CaptureManagerClass(void)
 	CaptureManagerArray.Delete(this);
 }
 
-// FUNCTION: GAMEMD 0x00471C90
-bool CaptureManagerClass::CanCapture(TechnoClass * techno)
-{
-	if (techno == NULL) {
-		return false;
-	}
-	if (techno->Owner_HouseClass() == Owner->Owner_HouseClass()) {
-		return false;
-	}
-	if (techno->Techno_Type_Class()->ImmuneToPsionics) {
-		return false;
-	}
-	if (techno->BunkerLinkedItem != NULL && techno->RTTI == RTTI_UNIT) {
-		return false;
-	}
-	if (techno->IsMindControlled()) {
-		return false;
-	}
-	if (techno->MindControlledByHouse != NULL) {
-		return false;
-	}
-	if (techno->IsIronCurtained()) {
-		return false;
-	}
-	if (InfiniteMindControl || ControlNodes.Count() < MaxControlNodes || MaxControlNodes == 1) {
-		if (techno->CurrentMission == MISSION_DECONSTRUCTION || techno->CurrentMission == MISSION_CONSTRUCTION) {
-			return false;
-		}
-		return true;
-	}
-	return false;
-}
-
 // FUNCTION: GAMEMD 0x00471A50
 void CaptureManagerClass::HandleOverload(void)
 {
@@ -173,6 +140,39 @@ void CaptureManagerClass::HandleOverload(void)
 	} else {
 		OverloadDeathSoundPlayed = false;
 	}
+}
+
+// FUNCTION: GAMEMD 0x00471C90
+bool CaptureManagerClass::CanCapture(TechnoClass * techno)
+{
+	if (techno == NULL) {
+		return false;
+	}
+	if (techno->Owner_HouseClass() == Owner->Owner_HouseClass()) {
+		return false;
+	}
+	if (techno->Techno_Type_Class()->ImmuneToPsionics) {
+		return false;
+	}
+	if (techno->BunkerLinkedItem != NULL && techno->RTTI == RTTI_UNIT) {
+		return false;
+	}
+	if (techno->IsMindControlled()) {
+		return false;
+	}
+	if (techno->MindControlledByHouse != NULL) {
+		return false;
+	}
+	if (techno->IsIronCurtained()) {
+		return false;
+	}
+	if (InfiniteMindControl || ControlNodes.Count() < MaxControlNodes || MaxControlNodes == 1) {
+		if (techno->CurrentMission == MISSION_DECONSTRUCTION || techno->CurrentMission == MISSION_CONSTRUCTION) {
+			return false;
+		}
+		return true;
+	}
+	return false;
 }
 
 // FUNCTION: GAMEMD 0x00471D40
