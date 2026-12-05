@@ -4,10 +4,10 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 #include "house.h"
-#include "globals.h"
 #include "scenario.h"
 #include <string.h>
 #include <windows.h>

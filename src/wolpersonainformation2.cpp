@@ -4,51 +4,51 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "session.h"
 #include "geometry.h"
 #include "rect.h"
-#include "session.h"
 
 // SYNTHETIC: GAMEMD 0x0077B070 SYMBOL
-// _$E41
+// _$E9
 
 // SYNTHETIC: GAMEMD 0x0077B090 SYMBOL
-// _$E2
+// _$E30
 
 // SYNTHETIC: GAMEMD 0x0077B0C0 SYMBOL
-// _$E5
+// _$E33
 
 // SYNTHETIC: GAMEMD 0x0077B0E0 SYMBOL
-// _$E8
+// _$E36
 
 // SYNTHETIC: GAMEMD 0x0077B100 SYMBOL
-// _$E11
+// _$E39
 
 // SYNTHETIC: GAMEMD 0x0077B120 SYMBOL
-// _$E14
+// _$E42
 
 // SYNTHETIC: GAMEMD 0x0077B140 SYMBOL
-// _$E17
+// _$E45
 
 // SYNTHETIC: GAMEMD 0x0077B160 SYMBOL
-// _$E20
+// _$E48
 
 // SYNTHETIC: GAMEMD 0x0077B1A0 SYMBOL
-// _$E23
+// _$E51
 
 // SYNTHETIC: GAMEMD 0x0077B1D0 SYMBOL
-// _$E26
+// _$E54
 
 // SYNTHETIC: GAMEMD 0x0077B200 SYMBOL
-// _$E29
+// _$E57
 
 // SYNTHETIC: GAMEMD 0x0077B230 SYMBOL
-// _$E32
+// _$E60
 
 // SYNTHETIC: GAMEMD 0x0077B240 SYMBOL
-// _$E35
+// _$E63
 
 // SYNTHETIC: GAMEMD 0x0077B260 SYMBOL
-// _$E38
+// _$E66
 
 // FUNCTION: GAMEMD 0x0077B280
 int __fastcall FUN_0077B280(void)
