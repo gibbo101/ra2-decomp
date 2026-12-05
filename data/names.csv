@@ -2524,8 +2524,8 @@ address,name,symbol,evidence
 0x00B77ED0,RECT_NONE,src/worlddom.cpp::_RECT_NONE,Matched initializer _$E2 in src/worlddom.cpp initializes it; 4 references in 1 matched function agree
 0x00B77EE8,CELL_LEPTON_DIAG,src/worlddom.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E35 in src/worlddom.cpp initializes it; 4 references in 4 matched functions agree
 0x00B77F90,LEVEL_LEPTON_H,src/worlddom.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E53 in src/worlddom.cpp initializes it; 4 references in 4 matched functions agree
-0x0087E1A0,CELL_LEPTON_DIAG,src/wpaudio/audevent.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/wpaudio/audevent.cpp initializes it; 4 references in 4 matched functions agree
-0x0087E288,LEVEL_LEPTON_H,src/wpaudio/audevent.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/wpaudio/audevent.cpp initializes it; 4 references in 4 matched functions agree
+0x0087E1A0,CELL_LEPTON_DIAG,src/wpaudio/audevent.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E23 in src/wpaudio/audevent.cpp initializes it; 4 references in 4 matched functions agree
+0x0087E288,LEVEL_LEPTON_H,src/wpaudio/audevent.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E23 in src/wpaudio/audevent.cpp initializes it; 4 references in 4 matched functions agree
 0x0087E448,CELL_LEPTON_DIAG,src/wpaudio/audio.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/wpaudio/audio.cpp initializes it; 4 references in 4 matched functions agree
 0x0087E720,LEVEL_LEPTON_H,src/wpaudio/audio.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/wpaudio/audio.cpp initializes it; 4 references in 4 matched functions agree
 0x0087E828,timerMilliSecScale,src/wpaudio/audtimer.cpp::_timerMilliSecScale,Src/wpaudio/audtimer.cpp .bss places all 3 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
@@ -3293,8 +3293,8 @@ address,name,symbol,evidence
 0x00B77EC8,WDT_Country_Name::eu,src/worlddom.cpp::_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E80 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77F1C,WDT_Country_Name::as,src/worlddom.cpp::_?as@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E81 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77EB0,WDT_Country_Name::xx,src/worlddom.cpp::_?xx@?3??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E82 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x007E1700,ONE_RAD,src/wpaudio/audevent.cpp::_ONE_RAD,Its 8 initial bytes in src/wpaudio/audevent.cpp equal the exe's here; src/wpaudio/audevent.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x0087E238,COORD_NONE,src/wpaudio/audevent.cpp::_COORD_NONE,Matched initializer _$E38 in src/wpaudio/audevent.cpp initializes it; 3 references in 1 matched function agree
+0x007E1700,ONE_RAD,src/wpaudio/audevent.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/wpaudio/audevent.cpp equal the exe's here; src/wpaudio/audevent.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x0087E238,COORD_NONE,src/wpaudio/audevent.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E38 in src/wpaudio/audevent.cpp initializes it; 3 references in 1 matched function agree
 0x0087E270,CELL_CENTER_COORD,src/wpaudio/audevent.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/wpaudio/audevent.cpp initializes it; 3 references in 1 matched function agree
 0x0081610C,audioStamp,src/wpaudio/audevent.cpp::_audioStamp,Its 4 initial bytes in src/wpaudio/audevent.cpp equal the exe's here; src/wpaudio/audevent.cpp .data places all 5 referenced symbols at one offset from the exe's; 3 references in 1 matched function agree
 0x007E1758,ONE_RAD,src/wpaudio/audio.cpp::_ONE_RAD,Its 8 initial bytes in src/wpaudio/audio.cpp equal the exe's here; src/wpaudio/audio.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
@@ -4373,9 +4373,9 @@ address,name,symbol,evidence
 0x00B77EE0,CELL_NONE,src/worlddom.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E65 in src/worlddom.cpp initializes it; 2 references in 1 matched function agree
 0x00815E9C,anim,src/wpaudio/auddev.cpp::_anim,In src/wpaudio/auddev.cpp its; src/wpaudio/auddev.cpp .data places all 2 referenced symbols at one offset from the exe's; 2 references in 1 matched function agree
 0x0087E280,LEPTONS_PER_PIXEL,src/wpaudio/audevent.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E11 in src/wpaudio/audevent.cpp initializes it; 2 references in 2 matched functions agree
-0x0087E1A8,RAD_60,src/wpaudio/audevent.cpp::_RAD_60,Matched initializer _$E17 in src/wpaudio/audevent.cpp initializes it; 2 references in 2 matched functions agree
-0x0087E190,RAD_90,src/wpaudio/audevent.cpp::_RAD_90,Matched initializer _$E20 in src/wpaudio/audevent.cpp initializes it; 2 references in 2 matched functions agree
-0x0087E198,CELL_NONE,src/wpaudio/audevent.cpp::_CELL_NONE,Matched initializer _$E35 in src/wpaudio/audevent.cpp initializes it; 2 references in 1 matched function agree
+0x0087E1A8,RAD_60,src/wpaudio/audevent.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E17 in src/wpaudio/audevent.cpp initializes it; 2 references in 2 matched functions agree
+0x0087E190,RAD_90,src/wpaudio/audevent.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E20 in src/wpaudio/audevent.cpp initializes it; 2 references in 2 matched functions agree
+0x0087E198,CELL_NONE,src/wpaudio/audevent.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E35 in src/wpaudio/audevent.cpp initializes it; 2 references in 1 matched function agree
 0x00816018,PriorityKeywords,src/wpaudio/audevent.cpp::_PriorityKeywords,"Its 48 initial bytes in src/wpaudio/audevent.cpp equal the exe's here, and its 5 string pointers lead to the same text as the exe's; src/wpaudio/audevent.cpp .data places all 5 referenced symbols at one offset from the exe's; 2 references in 1 matched function agree"
 0x008160C0,ControlKeywords,src/wpaudio/audevent.cpp::_ControlKeywords,"Its 72 initial bytes in src/wpaudio/audevent.cpp equal the exe's here, and its 8 string pointers lead to the same text as the exe's; src/wpaudio/audevent.cpp .data places all 5 referenced symbols at one offset from the exe's; 2 references in 1 matched function agree"
 0x00816048,TypeKeywords,src/wpaudio/audevent.cpp::_TypeKeywords,"Its 120 initial bytes in src/wpaudio/audevent.cpp equal the exe's here, and its 14 string pointers lead to the same text as the exe's; src/wpaudio/audevent.cpp .data places all 5 referenced symbols at one offset from the exe's; 2 references in 1 matched function agree"
@@ -5966,12 +5966,12 @@ address,name,symbol,evidence
 0x00B77F00,CELL_SLOPE_ANGLE,src/worlddom.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E56 in src/worlddom.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B77F28,CELL_DIAG_SLOPE_ANGLE,src/worlddom.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E59 in src/worlddom.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B77F80,BRIDGE_LEPTON_HEIGHT,src/worlddom.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E62 in src/worlddom.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E16F8,ISO_TILE_SIZE,src/wpaudio/audevent.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/wpaudio/audevent.cpp equal the exe's here; src/wpaudio/audevent.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E16F8,ISO_TILE_SIZE,src/wpaudio/audevent.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/wpaudio/audevent.cpp equal the exe's here; src/wpaudio/audevent.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0087E268,PIXELS_PER_LEPTON,src/wpaudio/audevent.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
-0x0087E260,RAD_45,src/wpaudio/audevent.cpp::_RAD_45,Matched initializer _$E14 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
-0x0087E1B0,CELL_SLOPE_ANGLE,src/wpaudio/audevent.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
-0x0087E248,CELL_DIAG_SLOPE_ANGLE,src/wpaudio/audevent.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
-0x0087E27C,BRIDGE_LEPTON_HEIGHT,src/wpaudio/audevent.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
+0x0087E260,RAD_45,src/wpaudio/audevent.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E14 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
+0x0087E1B0,CELL_SLOPE_ANGLE,src/wpaudio/audevent.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
+0x0087E248,CELL_DIAG_SLOPE_ANGLE,src/wpaudio/audevent.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E29 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
+0x0087E27C,BRIDGE_LEPTON_HEIGHT,src/wpaudio/audevent.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E32 in src/wpaudio/audevent.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E1750,ISO_TILE_SIZE,src/wpaudio/audio.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/wpaudio/audio.cpp equal the exe's here; src/wpaudio/audio.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0087E680,PIXELS_PER_LEPTON,src/wpaudio/audio.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/wpaudio/audio.cpp initializes it; 1 reference in 1 matched function agrees
 0x0087E678,RAD_45,src/wpaudio/audio.cpp::_RAD_45,Matched initializer _$E11 in src/wpaudio/audio.cpp initializes it; 1 reference in 1 matched function agrees
