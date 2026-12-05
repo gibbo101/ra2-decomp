@@ -1660,7 +1660,7 @@ WideWstring FUN_00603FC0(HWND window, HWND control, WORD low, WORD high)
 namespace OwnerDraw {
 char const * __fastcall GetTooltipStringLabel(HWND dialog, HWND control);
 }
-extern wchar_t const DAT_00887734[];
+extern wchar_t DAT_00887734[];
 
 // FUNCTION: GAMEMD 0x00604060
 WideWstring FUN_00604060(HWND window, HWND control)
@@ -5928,9 +5928,9 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 					if (tip) {
 						WideWstring text;
 						text = FUN_00603FC0(parent, window, LOWORD(lparam), HIWORD(lparam));
-						if (wcscmp(text.get(), DAT_00887734) == 0) {
+						if (!wcscmp(text.get(), DAT_00887734)) {
 							text = FUN_00603F60(parent, window);
-							if (wcscmp(text.get(), DAT_00887734) == 0) {
+							if (!wcscmp(text.get(), DAT_00887734)) {
 								text = FUN_00604060(parent, window);
 							}
 						}
@@ -10274,9 +10274,9 @@ int __fastcall UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPA
 				HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 				if (child != NULL) {
 					text = FUN_00603FC0(window, child, x, y);
-					if (wcscmp(text.get(), DAT_00887734) == 0) {
+					if (!wcscmp(text.get(), DAT_00887734)) {
 						text = FUN_00603F60(window, child);
-						if (wcscmp(text.get(), DAT_00887734) == 0) {
+						if (!wcscmp(text.get(), DAT_00887734)) {
 							text = FUN_00604060(window, child);
 						}
 					}
