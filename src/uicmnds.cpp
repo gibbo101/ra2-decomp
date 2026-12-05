@@ -882,9 +882,11 @@ int __fastcall Is_Selectable_Combatant(TechnoClass * techno, int unused)
 	return false;
 }
 
-bool __fastcall FUN_00732770(TechnoClass * techno, char const * name);
+bool __fastcall Is_Player_Alive_Unit_Of(TechnoClass * techno, char const * name);
 
-static inline TechnoList * Visible_Of_Name(char const * name)
+typedef bool (__fastcall *NamedUnitTest)(TechnoClass *, char const *);
+
+static inline TechnoList * Collect_Visible_Named_Units(NamedUnitTest test, char const * name)
 {
 	TechnoList * list = new TechnoList(0, NULL);
 	int count = TacticalMap->Selectable_Count();
@@ -892,7 +894,7 @@ static inline TechnoList * Visible_Of_Name(char const * name)
 		ObjectClass * object = TacticalMap->Selectable_Object(i);
 		if (object && object->Is_Techno()) {
 			TechnoClass * item = (TechnoClass *)object;
-			if (FUN_00732770(item, name)) {
+			if (test(item, name)) {
 				list->Add(item);
 			}
 		}
@@ -900,13 +902,13 @@ static inline TechnoList * Visible_Of_Name(char const * name)
 	return list;
 }
 
-static inline TechnoList * All_Of_Name(char const * name)
+static inline TechnoList * Collect_Named_Units(NamedUnitTest test, char const * name)
 {
 	TechnoList * list = new TechnoList(0, NULL);
 	int count = Technos.Count();
 	for (int i = 0; i < count; i++) {
 		TechnoClass * techno = Technos[i];
-		if (FUN_00732770(techno, name)) {
+		if (test(techno, name)) {
 			list->Add(techno);
 		}
 	}
@@ -916,28 +918,24 @@ static inline TechnoList * All_Of_Name(char const * name)
 // FUNCTION: GAMEMD 0x00732600
 void __fastcall Unselect_Units_Of_Type(char const * name)
 {
+	NamedUnitTest test = Is_Player_Alive_Unit_Of;
 	TechnoList * list;
 	if (DAT_00B0FE64) {
-		list = All_Of_Name(name);
+		list = Collect_Named_Units(test, name);
 	} else {
-		list = Visible_Of_Name(name);
+		list = Collect_Visible_Named_Units(test, name);
 	}
 	int count = list->Count();
 	for (int i = 0; i < count; i++) {
 		(*list)[i]->Unselect();
 	}
-	if (list) {
-		delete list;
-	}
+	delete list;
 }
 
 // FUNCTION: GAMEMD 0x00732770
-int __fastcall Is_Player_Alive_Unit_Of(TechnoClass * techno, char const * name)
+bool __fastcall Is_Player_Alive_Unit_Of(TechnoClass * techno, char const * name)
 {
-	if (techno && techno->IsActive && Player_Owned(techno) && techno->Is_Type_Named(name)) {
-		return true;
-	}
-	return false;
+	return techno && techno->IsActive && Player_Owned(techno) && techno->Is_Type_Named(name);
 }
 
 namespace Unsorted { bool TypeSelecting; }
@@ -955,19 +953,18 @@ void __fastcall Game::UICommands_TypeSelect_7327D0(char const * name)
 {
 	bool feedback = AllowVoice;
 	AllowVoice = false;
+	NamedUnitTest test = Is_Player_Alive_Unit_Of;
 	TechnoList * list;
 	if (DAT_00B0FE64) {
-		list = All_Of_Name(name);
+		list = Collect_Named_Units(test, name);
 	} else {
-		list = Visible_Of_Name(name);
+		list = Collect_Visible_Named_Units(test, name);
 	}
 	int count = list->Count();
 	for (int i = 0; i < count; i++) {
 		(*list)[i]->Select();
 	}
-	if (list) {
-		delete list;
-	}
+	delete list;
 	AllowVoice = feedback;
 }
 
@@ -1109,26 +1106,18 @@ NameList * FUN_00732D10(void)
 // FUNCTION: GAMEMD 0x00732FF0
 void __fastcall For_Each_Of_Type(char const * name, void (__fastcall * fn)(ObjectClass *, int), int arg)
 {
+	NamedUnitTest test = Is_Player_Alive_Unit_Of;
 	TechnoList * list;
 	if (DAT_00B0FE64) {
-		list = new TechnoList(0, NULL);
-		int count = Technos.Count();
-		for (int i = 0; i < count; i++) {
-			TechnoClass * techno = Technos[i];
-			if (FUN_00732770(techno, name)) {
-				list->Add(techno);
-			}
-		}
+		list = Collect_Named_Units(test, name);
 	} else {
-		list = Visible_Of_Name(name);
+		list = Collect_Visible_Named_Units(test, name);
 	}
 	int count = list->Count();
 	for (int i = 0; i < count; i++) {
 		fn((*list)[i], arg);
 	}
-	if (list) {
-		delete list;
-	}
+	delete list;
 }
 
 // FUNCTION: GAMEMD 0x00733160
