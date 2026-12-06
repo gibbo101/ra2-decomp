@@ -6,12 +6,12 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "ftimer.h"
+#include "globals.h"
 #include "geometry.h"
 #include "airstrike.h"
 #include "_rules.h"
 #include "aircraft.h"
 #include "foot.h"
-#include "globals.h"
 #include "house.h"
 #include "rules.h"
 #include "swizzle.h"
@@ -47,14 +47,14 @@
 // SYNTHETIC: GAMEMD 0x0041D240 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0041D260 SYMBOL
-// _$E47
+// _$E41
 
 extern "C" const CLSID CLSID_AirstrikeClass;
 
 // SYNTHETIC: GAMEMD 0x0041D280 SYMBOL
-// _$E78
+// _$E72
 // SYNTHETIC: GAMEMD 0x0041D2C0 SYMBOL
-// _$E76
+// _$E70
 DynamicVectorClass<AirstrikeClass *> Airstrikes;
 
 // FUNCTION: GAMEMD 0x0041D300

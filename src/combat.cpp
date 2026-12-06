@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_map.h"
 #include "geometry.h"
 #include "combat.h"
-#include "_map.h"
 #include "_rtti.h"
 #include "_rules.h"
 #include "_tactica.h"
@@ -45,33 +45,33 @@
 #include <windef.h>
 
 // SYNTHETIC: GAMEMD 0x00488F70 SYMBOL
-// _$E41
-// SYNTHETIC: GAMEMD 0x00488F90 SYMBOL
 // _$E2
+// SYNTHETIC: GAMEMD 0x00488F90 SYMBOL
+// _$E44
 // SYNTHETIC: GAMEMD 0x00488FC0 SYMBOL
-// _$E5
+// _$E47
 // SYNTHETIC: GAMEMD 0x00488FE0 SYMBOL
-// _$E8
+// _$E50
 // SYNTHETIC: GAMEMD 0x00489000 SYMBOL
-// _$E11
+// _$E53
 // SYNTHETIC: GAMEMD 0x00489020 SYMBOL
-// _$E14
+// _$E56
 // SYNTHETIC: GAMEMD 0x00489040 SYMBOL
-// _$E17
+// _$E59
 // SYNTHETIC: GAMEMD 0x00489060 SYMBOL
-// _$E20
+// _$E62
 // SYNTHETIC: GAMEMD 0x004890A0 SYMBOL
-// _$E23
+// _$E65
 // SYNTHETIC: GAMEMD 0x004890D0 SYMBOL
-// _$E26
+// _$E68
 // SYNTHETIC: GAMEMD 0x00489100 SYMBOL
-// _$E29
+// _$E71
 // SYNTHETIC: GAMEMD 0x00489130 SYMBOL
-// _$E32
+// _$E74
 // SYNTHETIC: GAMEMD 0x00489140 SYMBOL
-// _$E35
+// _$E77
 // SYNTHETIC: GAMEMD 0x00489160 SYMBOL
-// _$E38
+// _$E80
 
 // FUNCTION: GAMEMD 0x00489180
 int Modify_Damage(int damage, WarheadTypeClass const * warhead, ArmorType armor, int distance)
