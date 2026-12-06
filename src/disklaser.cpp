@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "combat.h"
+#include "weapon.h"
 #include "geometry.h"
 #include <math.h>
 #include "vector.h"
@@ -14,49 +15,49 @@
 #include "face.h"
 #include "swizzle.h"
 #include "techno.h"
-#include "weapon.h"
 
 // SYNTHETIC: GAMEMD 0x004A6A60 SYMBOL
-// _$E2
+// _$E4
 // SYNTHETIC: GAMEMD 0x004A6A90 SYMBOL
-// _$E5
+// _$E7
 // SYNTHETIC: GAMEMD 0x004A6AB0 SYMBOL
-// _$E8
+// _$E10
 // SYNTHETIC: GAMEMD 0x004A6AD0 SYMBOL
-// _$E11
+// _$E13
 // SYNTHETIC: GAMEMD 0x004A6AF0 SYMBOL
-// _$E14
+// _$E16
 // SYNTHETIC: GAMEMD 0x004A6B10 SYMBOL
-// _$E17
+// _$E19
 // SYNTHETIC: GAMEMD 0x004A6B30 SYMBOL
-// _$E20
+// _$E22
 // SYNTHETIC: GAMEMD 0x004A6B70 SYMBOL
-// _$E23
+// _$E25
 // SYNTHETIC: GAMEMD 0x004A6BA0 SYMBOL
-// _$E26
+// _$E28
 // SYNTHETIC: GAMEMD 0x004A6BD0 SYMBOL
-// _$E29
+// _$E31
 // SYNTHETIC: GAMEMD 0x004A6C00 SYMBOL
-// _$E32
+// _$E34
 // SYNTHETIC: GAMEMD 0x004A6C10 SYMBOL
-// _$E35
+// _$E37
 // SYNTHETIC: GAMEMD 0x004A6C30 SYMBOL
-// _$E38
+// _$E40
 // SYNTHETIC: GAMEMD 0x004A6C50 SYMBOL
-// _$E49
+// _$E45
 
 extern const CLSID CLSID_DiskLaserClass;
 extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
+#include "weapon.h"
 #include "geometry.h"
 
 // SYNTHETIC: GAMEMD 0x004A6C70 SYMBOL
-// _$E78
+// _$E72
 // SYNTHETIC: GAMEMD 0x004A6CB0 SYMBOL
-// _$E76
+// _$E70
 DynamicVectorClass<DiskLaserClass *> DiskLasers;
 
 // SYNTHETIC: GAMEMD 0x004A6CF0 SYMBOL
-// _$E81
+// _$E75
 Point2D DiskLaserClass::DrawCoords[16] = {
 	Point2D((int)(fastmath::cos(ONE_RAD * 270.0) * 240.0), (int)(fastmath::sin(ONE_RAD * 270.0) * 240.0)),
 	Point2D((int)(fastmath::cos(ONE_RAD * 292.0) * 240.0), (int)(fastmath::sin(ONE_RAD * 292.0) * 240.0)),
