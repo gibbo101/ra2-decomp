@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "init.h"
+#include "firewall.h"
 #include "_bench.h"
 #include "_command.h"
 #include "_convert.h"
@@ -1698,7 +1699,6 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 }
 
 extern CCINIClass RA2MDINI;
-extern int DAT_00ABFED8;
 
 // FUNCTION: GAMEMD 0x0052F3F0
 bool Start_Network_Session(void)
@@ -1752,7 +1752,7 @@ bool Start_Network_Session(void)
 
 	RawFileClass file("RA2MD.INI");
 	RA2MDINI.Put_Int("MultiPlayer", "PortBase", Session.PortBase, 0);
-	RA2MDINI.Put_Int("MultiPlayer", "PortPool", DAT_00ABFED8, 0);
+	RA2MDINI.Put_Int("MultiPlayer", "PortPool", FirewallHelper.Port, 0);
 	RA2MDINI.Save(file, false);
 	OwnerTalk.Reset();
 	Session.NetOpen = true;
