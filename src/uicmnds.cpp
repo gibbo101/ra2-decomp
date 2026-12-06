@@ -140,17 +140,22 @@ int __fastcall FUN_00730A10(int group)
 	return total;
 }
 
+static int Command_Message_Color(void)
+{
+	int color = 3;
+	if (PlayerPtr) {
+		color = PlayerPtr->Scheme;
+	}
+	return color;
+}
+
 // FUNCTION: GAMEMD 0x00730A90
 void __fastcall FUN_00730A90(wchar_t const * text, int timeout)
 {
 	if (timeout == -1) {
 		timeout = 240;
 	}
-	int color = 3;
-	if (PlayerPtr) {
-		color = PlayerPtr->Scheme;
-	}
-	Session.Messages.Add_Message(NULL, 0, text, color, TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), timeout, true);
+	Session.Messages.Add_Message(NULL, 0, text, Command_Message_Color(), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), timeout, true);
 }
 
 // FUNCTION: GAMEMD 0x00730AD0
@@ -663,7 +668,7 @@ wchar_t * __fastcall FUN_00731D10(wchar_t * buffer)
 extern bool DAT_00B0FE64;
 unsigned char __fastcall Is_Techno(ObjectClass * object);
 bool __fastcall Is_Owned_Active(TechnoClass * techno, int unused);
-int __fastcall FUN_007325C0(TechnoClass * techno, int unused);
+bool __fastcall Is_Selectable_Combatant(TechnoClass * techno, int unused);
 bool __fastcall FUN_006DA770(Tactical * tactical);
 extern Tactical * TacticalMap;
 
@@ -815,6 +820,13 @@ static bool __fastcall Combatant_Selection_Test(TechnoClass * techno, int unused
 	return selectable && !selected;
 }
 
+static void __fastcall Select_Combatant(TechnoClass * techno, int arg)
+{
+	if (Is_Selectable_Combatant(techno, arg)) {
+		techno->Select();
+	}
+}
+
 // FUNCTION: GAMEMD 0x00732280
 void __fastcall FUN_00732280(bool clear)
 {
@@ -843,13 +855,7 @@ void __fastcall FUN_00732280(bool clear)
 	if (clear) {
 		FUN_006DA740(TacticalMap);
 	}
-	int count = list->Count();
-	for (int i = 0; i < count; ++i) {
-		TechnoClass * techno = (*list)[i];
-		if ((unsigned char)FUN_007325C0(techno, 0)) {
-			techno->Select();
-		}
-	}
+	For_Each(list, Select_Combatant, 0);
 	FUN_00731D10(text);
 	FUN_00730A90(text, 240);
 	delete list;
@@ -873,12 +879,9 @@ bool __fastcall Is_Owned_Active(TechnoClass * techno, int unused)
 }
 
 // FUNCTION: GAMEMD 0x007325C0
-int __fastcall Is_Selectable_Combatant(TechnoClass * techno, int unused)
+bool __fastcall Is_Selectable_Combatant(TechnoClass * techno, int unused)
 {
-	if (techno->Fetch_RTTI() != RTTI_BUILDING && techno->Techno_Type_Class()->IsSelectableCombatant && techno->CanBeSelectedNow()) {
-		return true;
-	}
-	return false;
+	return techno->Fetch_RTTI() != RTTI_BUILDING && techno->Techno_Type_Class()->IsSelectableCombatant && techno->CanBeSelectedNow();
 }
 
 bool __fastcall FUN_00732770(TechnoClass * techno, char const * name);
