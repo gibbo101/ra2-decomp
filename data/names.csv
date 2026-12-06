@@ -1565,7 +1565,7 @@ address,name,symbol,evidence
 0x00B07838,LEVEL_LEPTON_H,src/ship.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/ship.cpp initializes it; 18 references in 7 matched functions agree
 0x00B0E948,CELL_NONE,src/team.cpp::_CELL_NONE,Matched initializer _$E32 in src/team.cpp initializes it; 18 references in 10 matched functions agree
 0x0089C8D0,COORD_NONE,src/builtype.cpp::_COORD_NONE,Matched initializer _$E35 in src/builtype.cpp initializes it; 16 references in 4 matched functions agree
-0x0089DE30,COORD_NONE,src/bullet.cpp::_COORD_NONE,Matched initializer _$E35 in src/bullet.cpp initializes it; 16 references in 4 matched functions agree
+0x0089DE30,COORD_NONE,src/bullet.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/bullet.cpp initializes it; 16 references in 4 matched functions agree
 0x0082B134,MapGeneratorClass::Load_Settings::section,src/mapgen.cpp::_?section@?1??Load_Settings@MapGeneratorClass@@QAEXXZ@4PBDB,In src/mapgen.cpp its; 16 references in 1 matched function agree
 0x00ABF8C8,_mod_divisor,src/mpmath.cpp::__mod_divisor,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 16 references in 3 matched functions agree
 0x00AC1350,RECT_NONE,src/object.cpp::_RECT_NONE,Matched initializer _$E47 in src/object.cpp initializes it; 16 references in 3 matched functions agree
@@ -1646,7 +1646,7 @@ address,name,symbol,evidence
 0x00B1D0AC,BRIDGE_LEPTON_HEIGHT,src/unit.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/unit.cpp initializes it; 7 references in 7 matched functions agree
 0x00887680,COORD_NONE,src/abstract.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E42 in src/abstract.cpp initializes it; 6 references in 2 matched functions agree
 0x0089C2D8,LEVEL_LEPTON_H,src/astar.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E100 in src/astar.cpp initializes it; 6 references in 6 matched functions agree
-0x0089DE70,LEVEL_LEPTON_H,src/bullet.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/bullet.cpp initializes it; 6 references in 5 matched functions agree
+0x0089DE70,LEVEL_LEPTON_H,src/bullet.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/bullet.cpp initializes it; 6 references in 5 matched functions agree
 0x00A8F280,COORD_NONE,src/infatype.cpp::_COORD_NONE,Matched initializer _$E35 in src/infatype.cpp initializes it; 6 references in 2 matched functions agree
 0x00A8F2F8,CELL_NONE,src/init.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E142 in src/init.cpp initializes it; 6 references in 5 matched functions agree
 0x00A9FA30,COORD_NONE,src/ion.cpp::_COORD_NONE,Matched initializer _$E35 in src/ion.cpp initializes it; 6 references in 2 matched functions agree
@@ -1682,7 +1682,7 @@ address,name,symbol,evidence
 0x00889F58,LEVEL_LEPTON_H,src/airctype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/airctype.cpp initializes it; 5 references in 5 matched functions agree
 0x0089C820,CELL_LEPTON_DIAG,src/building.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/building.cpp initializes it; 5 references in 5 matched functions agree
 0x0089DDB8,LEVEL_LEPTON_H,src/builtype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/builtype.cpp initializes it; 5 references in 5 matched functions agree
-0x0089DE64,BRIDGE_LEPTON_HEIGHT,src/bullet.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/bullet.cpp initializes it; 5 references in 3 matched functions agree
+0x0089DE64,BRIDGE_LEPTON_HEIGHT,src/bullet.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/bullet.cpp initializes it; 5 references in 3 matched functions agree
 0x0089E178,LEVEL_LEPTON_H,src/capturemanager.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/capturemanager.cpp initializes it; 5 references in 5 matched functions agree
 0x0081B9D8,_foundations,src/ccini.cpp::__foundations,"Its 176 initial bytes in src/ccini.cpp equal the exe's here, and its 22 string pointers lead to the same text as the exe's; 5 references in 2 matched functions agree"
 0x0089E7B4,BRIDGE_LEPTON_HEIGHT,src/cell.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/cell.cpp initializes it; 5 references in 5 matched functions agree
@@ -1803,13 +1803,13 @@ address,name,symbol,evidence
 0x0089C888,LEVEL_LEPTON_H,src/building.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/building.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C8B8,CELL_LEPTON_DIAG,src/builtype.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/builtype.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C8B0,CELL_NONE,src/builtype.cpp::_CELL_NONE,Matched initializer _$E32 in src/builtype.cpp initializes it; 4 references in 2 matched functions agree
-0x0089DDF8,CELL_LEPTON_DIAG,src/bullet.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/bullet.cpp initializes it; 4 references in 4 matched functions agree
-0x0089DDE0,RECT_NONE,src/bullet.cpp::_RECT_NONE,Matched initializer _$E47 in src/bullet.cpp initializes it; 4 references in 1 matched function agree
+0x0089DDF8,CELL_LEPTON_DIAG,src/bullet.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/bullet.cpp initializes it; 4 references in 4 matched functions agree
+0x0089DDE0,RECT_NONE,src/bullet.cpp::_RECT_NONE,Matched initializer _$E41 in src/bullet.cpp initializes it; 4 references in 1 matched function agree
 0x0089DE80,RECT_NONE,src/bullettype.cpp::_RECT_NONE,Matched initializer _$E2 in src/bullettype.cpp initializes it; 4 references in 1 matched function agree
 0x0089DE98,CELL_LEPTON_DIAG,src/bullettype.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E57 in src/bullettype.cpp initializes it; 4 references in 4 matched functions agree
 0x0089DEF0,LEVEL_LEPTON_H,src/bullettype.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E75 in src/bullettype.cpp initializes it; 4 references in 4 matched functions agree
-0x0089DF08,CELL_LEPTON_DIAG,src/campaign.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/campaign.cpp initializes it; 4 references in 4 matched functions agree
-0x0089DF60,LEVEL_LEPTON_H,src/campaign.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/campaign.cpp initializes it; 4 references in 4 matched functions agree
+0x0089DF08,CELL_LEPTON_DIAG,src/campaign.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/campaign.cpp initializes it; 4 references in 4 matched functions agree
+0x0089DF60,LEVEL_LEPTON_H,src/campaign.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/campaign.cpp initializes it; 4 references in 4 matched functions agree
 0x0089DFA8,CELL_LEPTON_DIAG,src/campscor.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/campscor.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E048,LEVEL_LEPTON_H,src/campscor.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/campscor.cpp initializes it; 4 references in 4 matched functions agree
 0x0089DF70,RECT_NONE,src/campscor.cpp::_RECT_NONE,Matched initializer _$E55 in src/campscor.cpp initializes it; 4 references in 1 matched function agree
@@ -2594,7 +2594,7 @@ address,name,symbol,evidence
 0x0089C890,BuildingTypeClass::Occupy_List::$S253,src/builtype.cpp::_?$S253@?1??Occupy_List@BuildingTypeClass@@UBEPBVCell@@_N@Z@4EA,BuildingTypeClass::Occupy_List reads the guard at 0x0045EC24 and sets bit zero at 0x0045EC4C on the path that initializes its static cell list.
 0x0089C8E8,BuildingTypeClass::Occupy_List::_templap,src/builtype.cpp::_?_templap@?1??Occupy_List@BuildingTypeClass@@UBEPBVCell@@_N@Z@4QBV3@B,BuildingTypeClass::Occupy_List initializes REFRESH_EOL starting at 0x0045EC52 and returns the list when OccupyList is null at 0x0045EC6A.
 0x0089DDF4,BulletClass::Occupy_List::_list,src/bullet.cpp::_?_list@?1??Occupy_List@BulletClass@@UBEPBVCell@@_N@Z@4QBV3@B,BulletClass::Occupy_List initializes REFRESH_EOL starting at 0x0046668F and returns the list at 0x0046669C.
-0x0089DE10,BulletClass::Occupy_List::$S170,src/bullet.cpp::_?$S170@?1??Occupy_List@BulletClass@@UBEPBVCell@@_N@Z@4EA,BulletClass::Occupy_List reads the guard at 0x00466661 and sets bit zero at 0x00466689 on the path that initializes its static cell list.
+0x0089DE10,BulletClass::Occupy_List::$S170,src/bullet.cpp::_?$S164@?1??Occupy_List@BulletClass@@UBEPBVCell@@_N@Z@4EA,BulletClass::Occupy_List reads the guard at 0x00466661 and sets bit zero at 0x00466689 on the path that initializes its static cell list.
 0x00A8F28C,InfantryTypeClass::Occupy_List::_list,src/infatype.cpp::_?_list@?1??Occupy_List@InfantryTypeClass@@UBEPBVCell@@_N@Z@4QBV3@B,InfantryTypeClass::Occupy_List initializes the origin and REFRESH_EOL starting at 0x00523C4C and returns the list at 0x00523C72.
 0x00A8F2C8,InfantryTypeClass::Occupy_List::$S116,src/infatype.cpp::_?$S116@?1??Occupy_List@InfantryTypeClass@@UBEPBVCell@@_N@Z@4EA,InfantryTypeClass::Occupy_List reads the guard at 0x00523C21 and sets bit zero at 0x00523C46 on the path that initializes its static cell list.
 0x00AC1438,ObjectTypeClass::Occupy_List::_list,src/objtype.cpp::_?_list@?1??Occupy_List@ObjectTypeClass@@UBEPBVCell@@_N@Z@4QBV3@B,ObjectTypeClass::Occupy_List initializes the origin and REFRESH_EOL starting at 0x005F766C and returns the list at 0x005F7692.
@@ -2647,13 +2647,13 @@ address,name,symbol,evidence
 0x0089C870,CELL_CENTER_COORD,src/building.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/building.cpp initializes it; 3 references in 1 matched function agree
 0x007E4538,ONE_RAD,src/builtype.cpp::_ONE_RAD,Its 8 initial bytes in src/builtype.cpp equal the exe's here; src/builtype.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089D350,CELL_CENTER_COORD,src/builtype.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/builtype.cpp initializes it; 3 references in 1 matched function agree
-0x007E4668,ONE_RAD,src/bullet.cpp::_ONE_RAD,Its 8 initial bytes in src/bullet.cpp equal the exe's here; src/bullet.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007E4668,ONE_RAD,src/bullet.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/bullet.cpp equal the exe's here; src/bullet.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089DE58,CELL_CENTER_COORD,src/bullet.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/bullet.cpp initializes it; 3 references in 1 matched function agree
 0x007E4910,ONE_RAD,src/bullettype.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/bullettype.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x0089DEB0,COORD_NONE,src/bullettype.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E90 in src/bullettype.cpp initializes it; 3 references in 1 matched function agree
 0x0089DED8,CELL_CENTER_COORD,src/bullettype.cpp::_CELL_CENTER_COORD,Matched initializer _$E93 in src/bullettype.cpp initializes it; 3 references in 1 matched function agree
-0x007E49F0,ONE_RAD,src/campaign.cpp::_ONE_RAD,Its 8 initial bytes in src/campaign.cpp equal the exe's here; src/campaign.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x0089DF20,COORD_NONE,src/campaign.cpp::_COORD_NONE,Matched initializer _$E35 in src/campaign.cpp initializes it; 3 references in 1 matched function agree
+0x007E49F0,ONE_RAD,src/campaign.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/campaign.cpp equal the exe's here; src/campaign.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x0089DF20,COORD_NONE,src/campaign.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/campaign.cpp initializes it; 3 references in 1 matched function agree
 0x0089DF48,CELL_CENTER_COORD,src/campaign.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/campaign.cpp initializes it; 3 references in 1 matched function agree
 0x007E4AA0,ONE_RAD,src/campscor.cpp::_ONE_RAD,Its 8 initial bytes in src/campscor.cpp equal the exe's here; src/campscor.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089DFC8,COORD_NONE,src/campscor.cpp::_COORD_NONE,Matched initializer _$E35 in src/campscor.cpp initializes it; 3 references in 1 matched function agree
@@ -3434,18 +3434,18 @@ address,name,symbol,evidence
 0x0089C8C0,RAD_60,src/builtype.cpp::_RAD_60,Matched initializer _$E14 in src/builtype.cpp initializes it; 2 references in 2 matched functions agree
 0x0089C898,RAD_90,src/builtype.cpp::_RAD_90,Matched initializer _$E17 in src/builtype.cpp initializes it; 2 references in 2 matched functions agree
 0x0089DE68,LEPTONS_PER_PIXEL,src/bullet.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/bullet.cpp initializes it; 2 references in 2 matched functions agree
-0x0089DE00,RAD_60,src/bullet.cpp::_RAD_60,Matched initializer _$E14 in src/bullet.cpp initializes it; 2 references in 2 matched functions agree
-0x0089DDD8,RAD_90,src/bullet.cpp::_RAD_90,Matched initializer _$E17 in src/bullet.cpp initializes it; 2 references in 2 matched functions agree
-0x0089DDF0,CELL_NONE,src/bullet.cpp::_CELL_NONE,Matched initializer _$E32 in src/bullet.cpp initializes it; 2 references in 1 matched function agree
-0x0089DDD0,$S164,src/bullet.cpp::_$S164,Matched initializer _$E163 in src/bullet.cpp initializes it; 2 references in 1 matched function agree
+0x0089DE00,RAD_60,src/bullet.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/bullet.cpp initializes it; 2 references in 2 matched functions agree
+0x0089DDD8,RAD_90,src/bullet.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/bullet.cpp initializes it; 2 references in 2 matched functions agree
+0x0089DDF0,CELL_NONE,src/bullet.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/bullet.cpp initializes it; 2 references in 1 matched function agree
+0x0089DDD0,$S164,src/bullet.cpp::_$S158,Matched initializer _$E157 in src/bullet.cpp initializes it; 2 references in 1 matched function agree
 0x0089DEE8,LEPTONS_PER_PIXEL,src/bullettype.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E60 in src/bullettype.cpp initializes it; 2 references in 2 matched functions agree
 0x0089DEA0,RAD_60,src/bullettype.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E69 in src/bullettype.cpp initializes it; 2 references in 2 matched functions agree
 0x0089DE78,RAD_90,src/bullettype.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E72 in src/bullettype.cpp initializes it; 2 references in 2 matched functions agree
 0x0089DE90,CELL_NONE,src/bullettype.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E87 in src/bullettype.cpp initializes it; 2 references in 1 matched function agree
 0x0089DF58,LEPTONS_PER_PIXEL,src/campaign.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/campaign.cpp initializes it; 2 references in 2 matched functions agree
-0x0089DF10,RAD_60,src/campaign.cpp::_RAD_60,Matched initializer _$E14 in src/campaign.cpp initializes it; 2 references in 2 matched functions agree
-0x0089DEF8,RAD_90,src/campaign.cpp::_RAD_90,Matched initializer _$E17 in src/campaign.cpp initializes it; 2 references in 2 matched functions agree
-0x0089DF00,CELL_NONE,src/campaign.cpp::_CELL_NONE,Matched initializer _$E32 in src/campaign.cpp initializes it; 2 references in 1 matched function agree
+0x0089DF10,RAD_60,src/campaign.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/campaign.cpp initializes it; 2 references in 2 matched functions agree
+0x0089DEF8,RAD_90,src/campaign.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/campaign.cpp initializes it; 2 references in 2 matched functions agree
+0x0089DF00,CELL_NONE,src/campaign.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/campaign.cpp initializes it; 2 references in 1 matched function agree
 0x0089E040,LEPTONS_PER_PIXEL,src/campscor.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/campscor.cpp initializes it; 2 references in 2 matched functions agree
 0x0089DFB0,RAD_60,src/campscor.cpp::_RAD_60,Matched initializer _$E14 in src/campscor.cpp initializes it; 2 references in 2 matched functions agree
 0x0089DF68,RAD_90,src/campscor.cpp::_RAD_90,Matched initializer _$E17 in src/campscor.cpp initializes it; 2 references in 2 matched functions agree
@@ -4586,23 +4586,23 @@ address,name,symbol,evidence
 0x0089C8C8,CELL_SLOPE_ANGLE,src/builtype.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/builtype.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089C8E0,CELL_DIAG_SLOPE_ANGLE,src/builtype.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/builtype.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089D35C,BRIDGE_LEPTON_HEIGHT,src/builtype.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/builtype.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E4660,ISO_TILE_SIZE,src/bullet.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/bullet.cpp equal the exe's here; src/bullet.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E4660,ISO_TILE_SIZE,src/bullet.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/bullet.cpp equal the exe's here; src/bullet.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0089DE50,PIXELS_PER_LEPTON,src/bullet.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/bullet.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089DE48,RAD_45,src/bullet.cpp::_RAD_45,Matched initializer _$E11 in src/bullet.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089DE08,CELL_SLOPE_ANGLE,src/bullet.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/bullet.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089DE40,CELL_DIAG_SLOPE_ANGLE,src/bullet.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/bullet.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089DE48,RAD_45,src/bullet.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/bullet.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089DE08,CELL_SLOPE_ANGLE,src/bullet.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/bullet.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089DE40,CELL_DIAG_SLOPE_ANGLE,src/bullet.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/bullet.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E4908,ISO_TILE_SIZE,src/bullettype.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/bullettype.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0089DED0,PIXELS_PER_LEPTON,src/bullettype.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E63 in src/bullettype.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089DEC8,RAD_45,src/bullettype.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E66 in src/bullettype.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089DEA8,CELL_SLOPE_ANGLE,src/bullettype.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E78 in src/bullettype.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089DEC0,CELL_DIAG_SLOPE_ANGLE,src/bullettype.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E81 in src/bullettype.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089DEE4,BRIDGE_LEPTON_HEIGHT,src/bullettype.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E84 in src/bullettype.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E49E8,ISO_TILE_SIZE,src/campaign.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/campaign.cpp equal the exe's here; src/campaign.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E49E8,ISO_TILE_SIZE,src/campaign.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/campaign.cpp equal the exe's here; src/campaign.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0089DF40,PIXELS_PER_LEPTON,src/campaign.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089DF38,RAD_45,src/campaign.cpp::_RAD_45,Matched initializer _$E11 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089DF18,CELL_SLOPE_ANGLE,src/campaign.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089DF30,CELL_DIAG_SLOPE_ANGLE,src/campaign.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089DF54,BRIDGE_LEPTON_HEIGHT,src/campaign.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089DF38,RAD_45,src/campaign.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089DF18,CELL_SLOPE_ANGLE,src/campaign.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089DF30,CELL_DIAG_SLOPE_ANGLE,src/campaign.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089DF54,BRIDGE_LEPTON_HEIGHT,src/campaign.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/campaign.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E4A98,ISO_TILE_SIZE,src/campscor.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/campscor.cpp equal the exe's here; src/campscor.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0089E018,PIXELS_PER_LEPTON,src/campscor.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/campscor.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089E010,RAD_45,src/campscor.cpp::_RAD_45,Matched initializer _$E11 in src/campscor.cpp initializes it; 1 reference in 1 matched function agrees
