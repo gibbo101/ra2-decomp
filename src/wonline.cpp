@@ -5221,7 +5221,7 @@ bool __fastcall FUN_00789960(Channel * chan, bool extra)
 	return Request_Channel_Join(chan, name, WideWstring(StringTable::LoadString("TXT_JOINLOB", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2D1B))) == 0;
 }
 
-extern char DAT_00B76E28[];
+char DAT_00B76E28[11];
 
 
 class CreateGameDialogControl : public WonlineStringDialogControl
@@ -5453,7 +5453,7 @@ int DAT_00B77E8C;
 
 
 
-extern char DAT_00B77E78[];
+char DAT_00B77E78[17];
 int DAT_0084A23C = -1;
 int DAT_0084A240 = -1;
 void __fastcall FUN_00608440(HWND window);
@@ -7309,9 +7309,14 @@ User * Get_Channel_Host(void)
 	return NULL;
 }
 
-int g_PlayerCheckBoxIDs[8] = {
+// The rank lookup uses the player slot. For slots 4 through 7 it reads
+// the first four checkbox IDs immediately following the four ranks.
+enum { PlayerCheckboxOffset = 4 };
+static int PlayerDialogValues[] = {
+	1, 2, 0, 1,
 	1897, 1889, 1892, 1890, 1893, 1896, 1894, 1895,
 };
+
 extern char g_PlayerChecked[];
 
 // FUNCTION: GAMEMD 0x007931F0
@@ -7320,7 +7325,7 @@ void __fastcall Mark_Player_Checked(int index)
 	if (index >= 0 && index < Session.Players.Count()) {
 		HWND dialog = WS_Find_Dialog(0x130);
 		if (dialog) {
-			HWND item = GetDlgItem(dialog, g_PlayerCheckBoxIDs[index]);
+			HWND item = GetDlgItem(dialog, PlayerDialogValues[PlayerCheckboxOffset + index]);
 			g_PlayerChecked[index] = 1;
 			SendMessage(item, 0xF1, 1, 0);
 			PostMessage(dialog, 0xF, 0, 0);
@@ -7396,14 +7401,14 @@ BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 		case 0x497:
 			{
 				for (int i = 0; i < 8; i++) {
-					HWND item = GetDlgItem(window, g_PlayerCheckBoxIDs[i]);
+					HWND item = GetDlgItem(window, PlayerDialogValues[PlayerCheckboxOffset + i]);
 					memset(g_PlayerChecked, 0, 8);
 					if (i > Session.Players.Count() - 1) {
 						DestroyWindow(item);
 					}
 				}
 				for (int j = 0; j < Session.Players.Count(); j++) {
-					HWND item = GetDlgItem(window, g_PlayerCheckBoxIDs[j]);
+					HWND item = GetDlgItem(window, PlayerDialogValues[PlayerCheckboxOffset + j]);
 					SendMessage(item, 0x4B2, 0, (LPARAM)Session.Players[j]);
 					SendMessage(item, 0xF1, 0, 0);
 				}
@@ -7426,13 +7431,12 @@ void FUN_00793440(void)
 }
 
 extern int g_ConnectionStatus[];
-extern int g_ConnectionStatusRank[];
 
 // FUNCTION: GAMEMD 0x00793460
 void __fastcall FUN_00793460(int index, int value)
 {
 	if (index < Session.Players.Count()) {
-		if (g_ConnectionStatus[index] < g_ConnectionStatusRank[index]) {
+		if (g_ConnectionStatus[index] < PlayerDialogValues[index]) {
 			g_ConnectionStatus[index] = value;
 		}
 	}
@@ -9174,7 +9178,6 @@ int __fastcall Request_And_Wait_Server_List(int sku)
 	return result;
 }
 
-extern char DAT_00B76A2C[];
 
 static inline void Close_Wait_Dialog(void)
 {
@@ -9193,7 +9196,7 @@ static inline void Close_Wait_Dialog(void)
 // FUNCTION: GAMEMD 0x00797800
 bool Request_WDT_Cycle(void)
 {
-	if (!DAT_00B76A2C) {
+	if (g_WDTServer.conndata == NULL) {
 		ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F73), 0, FUN_0077D710, 0);
 		return false;
 	}
