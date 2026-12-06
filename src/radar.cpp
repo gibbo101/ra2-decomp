@@ -58,7 +58,6 @@ extern int __fastcall Planning_Selection_Kind();
 extern BeaconManagerClass BeaconManager;
 int DAT_00B04A30;
 extern HouseClass * PlayerPtr;
-namespace Unsorted { extern int MuteSWLaunches; }
 inline bool RadarTrackingStruct::Use_Head(void) const { return(Object->House == PlayerPtr); }
 void __fastcall Set_Frame_Rate_Limit(int value);
 
@@ -1728,7 +1727,7 @@ bool RadarClass::Is_Radar_Active(void)
 // FUNCTION: GAMEMD 0x00656CB0
 void RadarClass::Radar_Activate(int control, bool flag)
 {
-	if (Session.Type != GAME_NORMAL && PlayerPtr->IsDefeated && Unsorted::MuteSWLaunches) {
+	if (Session.Type != GAME_NORMAL && PlayerPtr->IsDefeated && Session.MultiplayerObserver) {
 		control = 1;
 	}
 	if (RadarMode == control) {
@@ -2140,14 +2139,14 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 					SendMessage(allianceControl, BM_SETCHECK, ally, 0);
 					FUN_00603DD0(allianceControl, house->Is_Ally(PlayerPtr));
 					hasAllianceControls = true;
-					if (Unsorted::MuteSWLaunches || !house->Is_Human_Player()) {
+					if (Session.MultiplayerObserver || !house->Is_Human_Player()) {
 						EnableWindow(allianceControl, FALSE);
 					}
 				}
 				if (!house->Is_Human_Player()) {
 					ShowWindow(chatControl, SW_HIDE);
 				} else {
-					if (!Unsorted::MuteSWLaunches) {
+					if (!Session.MultiplayerObserver) {
 						SendMessage(chatControl, BM_SETCHECK, Session.PlayerChatEnabled[houseIndex], 0);
 					} else {
 						SendMessage(chatControl, BM_SETCHECK, 1, 0);
@@ -2287,7 +2286,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 
 		if (DiplomacyAllianceIDs[index] != -1) {
 			HWND alliance = GetDlgItem(dialog, DiplomacyAllianceIDs[index]);
-			if (Unsorted::MuteSWLaunches) {
+			if (Session.MultiplayerObserver) {
 				EnableWindow(alliance, FALSE);
 			}
 			if (house->IsDefeated) {
@@ -2304,7 +2303,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 			int chat_id = DiplomacyChatIDs[index];
 			HWND chat = GetDlgItem(dialog, chat_id);
 			ShowWindow(chat, SW_HIDE);
-		} else if (Unsorted::MuteSWLaunches) {
+		} else if (Session.MultiplayerObserver) {
 			int chat_id = DiplomacyChatIDs[index];
 			HWND chat = GetDlgItem(dialog, chat_id);
 			SendMessage(chat, BM_SETCHECK, 1, 0);

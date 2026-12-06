@@ -29,7 +29,6 @@
 #include <math.h>
 
 namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x); double __cdecl atan(double x); }
-namespace Unsorted { extern int MuteSWLaunches; }
 extern char const * DAT_00822730[];
 extern char const * DAT_0082274C[];
 extern char const * DAT_00822768[];
@@ -206,7 +205,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				SendMessage(handle, TBM_SETPOS, TRUE, 6 - Options.GameSpeed);
 			}
 
-			if (Unsorted::MuteSWLaunches) {
+			if (Session.MultiplayerObserver) {
 				Tmp = GetDlgItem(window, 0x529);
 				ShowWindow(Tmp, SW_HIDE);
 				Tmp = GetDlgItem(window, 0x714);
@@ -214,7 +213,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				Tmp = GetDlgItem(window, 0x671);
 				ShowWindow(Tmp, SW_HIDE);
 			}
-			if (Unsorted::MuteSWLaunches) {
+			if (Session.MultiplayerObserver) {
 				Tmp = GetDlgItem(window, 0x529);
 				ShowWindow(Tmp, SW_HIDE);
 				Tmp = GetDlgItem(window, 0x714);

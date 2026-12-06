@@ -2764,7 +2764,6 @@ BuildingClass * FUN_007342B0(void);
 void __fastcall FUN_00752B70(unsigned char code);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 int DAT_00825C88 = -1;
-namespace Unsorted { extern int MuteSWLaunches; }
 
 
 class CreateTeamCommandClass : public CommandClass
@@ -3042,7 +3041,7 @@ class TauntCommandClass : public CommandClass
 		virtual void Execute(int key) const
 		{
 			if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-				if (!Unsorted::MuteSWLaunches) {
+				if (!Session.MultiplayerObserver) {
 					int now = timeGetTime();
 					if (DAT_00825C88 == -1 || now - DAT_00825C88 > 5000) {
 						if ((Session.LANTaunts && Session.Type == GAME_IPX) || (Session.WOLTaunts && Session.Type == GAME_INTERNET)) {
