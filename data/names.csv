@@ -1245,7 +1245,7 @@ address,name,symbol,evidence
 0x0063AAC0,Planning_Mouse_Down,?Planning_Mouse_Down@@YGXHH@Z,Planning_Mouse_Down as src/scroll.cpp declares it (two ints for the Point2D); ScrollClass::Message_Handler 0x006930A0 calls it
 0x00B0E840,TargetTracker,?TargetTracker@@3V?$IndexClass@HPAVAbstractClass@@@@A,515 references across 7 translation units agree on this base; matched initializer _$E137 in src/target.cpp initializes it
 0x007F7C90,IID_IUnknown,_IID_IUnknown,147 references across 14 translation units agree on this base
-0x008B3CC0,FoggedObjectClass::FoggedObjectIndex,?FoggedObjectIndex@FoggedObjectClass@@2V?$IndexClass@HPAVFoggedObjectClass@@@@A,Matched initializer _$E138 in src/fog.cpp initializes it; 105 references in 9 matched functions agree
+0x008B3CC0,FoggedObjectClass::FoggedObjectIndex,?FoggedObjectIndex@FoggedObjectClass@@2V?$IndexClass@HPAVFoggedObjectClass@@@@A,Matched initializer _$E132 in src/fog.cpp initializes it; 105 references in 9 matched functions agree
 0x00B0F698,ObjectsToDelete,?ObjectsToDelete@@3V?$DynamicVectorClass@PAVAbstractClass@@@@A,98 references across 5 translation units agree on this base; matched initializer _$E187 in src/tracker.cpp initializes it
 0x008B41C8,ScriptTypes,?ScriptTypes@@3V?$DynamicVectorClass@PAVScriptTypeClass@@@@A,90 references across 7 translation units agree on this base; matched initializer _$E175 in src/globals.cpp initializes it
 0x00AC1CB8,ODTooltip,?ODTooltip@@3UTooltip@OwnerDraw@@A,Matched initializer _$E121 in src/ownrdraw.cpp initializes it; 90 references in 6 matched functions agree
@@ -1258,7 +1258,7 @@ address,name,symbol,evidence
 0x00A8ECA0,TeamTypes,?TeamTypes@@3V?$DynamicVectorClass@PAVTeamTypeClass@@@@A,74 references across 8 translation units agree on this base; matched initializer _$E170 in src/globals.cpp initializes it
 0x00B1D378,VocArray,?VocArray@@3V?$DynamicVectorClass@PAVVocEntry@@@@A,Matched initializer _$E67 in src/voc.cpp initializes it; 72 references in 15 matched functions agree
 0x00B1D4A0,VoxArray,?VoxArray@@3V?$DynamicVectorClass@PAVVoxClass@@@@A,Matched initializer _$E67 in src/vox.cpp initializes it; 69 references in 14 matched functions agree
-0x008B3D10,FoggedObjectClass::FoggyObjects,?FoggyObjects@FoggedObjectClass@@2V?$DynamicVectorClass@PAVFoggedObjectClass@@@@A,68 references across 2 translation units agree on this base; matched initializer _$E132 in src/fog.cpp initializes it
+0x008B3D10,FoggedObjectClass::FoggyObjects,?FoggyObjects@FoggedObjectClass@@2V?$DynamicVectorClass@PAVFoggedObjectClass@@@@A,68 references across 2 translation units agree on this base; matched initializer _$E126 in src/fog.cpp initializes it
 0x00A8E968,AbstractTypes,?AbstractTypes@@3V?$DynamicVectorClass@PAVAbstractTypeClass@@@@A,66 references across 4 translation units agree on this base; matched initializer _$E275 in src/globals.cpp initializes it
 0x00A8E8D0,TaskForces,?TaskForces@@3V?$DynamicVectorClass@PAVTaskForceClass@@@@A,66 references across 6 translation units agree on this base; matched initializer _$E165 in src/globals.cpp initializes it
 0x007F7C80,IID_IPersistStream,_IID_IPersistStream,64 references across 5 translation units agree on this base
@@ -1290,7 +1290,7 @@ address,name,symbol,evidence
 0x00B0F1A0,Events,?Events@@3V?$DynamicVectorClass@PAVTEventClass@@@@A,44 references across 3 translation units agree on this base; matched initializer _$E78 in src/tevent.cpp initializes it
 0x008B3DC0,Feet,?Feet@@3V?$DynamicVectorClass@PAVFootClass@@@@A,42 references across 4 translation units agree on this base; matched initializer _$E193 in src/foot.cpp initializes it
 0x00884D90,ExpandMix,?ExpandMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,40 references across 2 translation units agree on this base; matched initializer _$E2 in src/_mixfile.cpp initializes it
-0x008A0E88,EBoltArray,?EBoltArray@@3V?$DynamicVectorClass@PAVEBolt@@@@A,Matched initializer _$E100 in src/ebolt.cpp initializes it; 39 references in 5 matched functions agree
+0x008A0E88,EBoltArray,?EBoltArray@@3V?$DynamicVectorClass@PAVEBolt@@@@A,Matched initializer _$E94 in src/ebolt.cpp initializes it; 39 references in 5 matched functions agree
 0x0089ECF8,ConvertClass::Drawers,?Drawers@ConvertClass@@2V?$DynamicVectorClass@PAVConvertClass@@@@A,Matched initializer _$E26 in src/convert.cpp initializes it; src/convert.cpp .bss places all 3 referenced symbols at one offset from the exe's; 37 references in 6 matched functions agree
 0x00AA0118,IonBlastClass::IonBlasts,?IonBlasts@IonBlastClass@@2V?$DynamicVectorClass@PAVIonBlastClass@@@@A,Matched initializer _$E140 in src/ionblast.cpp initializes it; 35 references in 7 matched functions agree
 0x00AC1418,ObjectTypeClass::ObjectTypes,?ObjectTypes@ObjectTypeClass@@2V?$DynamicVectorClass@PAVObjectTypeClass@@@@A,Matched initializer _$E94 in src/objtype.cpp initializes it; 35 references in 6 matched functions agree
@@ -1571,7 +1571,7 @@ address,name,symbol,evidence
 0x00AC1350,RECT_NONE,src/object.cpp::_RECT_NONE,Matched initializer _$E47 in src/object.cpp initializes it; 16 references in 3 matched functions agree
 0x00B048B0,RECT_NONE,src/radar.cpp::_RECT_NONE,Matched initializer _$E2 in src/radar.cpp initializes it; 16 references in 2 matched functions agree
 0x00B0E6D4,BRIDGE_LEPTON_HEIGHT,src/taction.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/taction.cpp initializes it; 16 references in 14 matched functions agree
-0x0089C430,COORD_NONE,src/beacon.cpp::_COORD_NONE,Matched initializer _$E38 in src/beacon.cpp initializes it; 15 references in 4 matched functions agree
+0x0089C430,COORD_NONE,src/beacon.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E38 in src/beacon.cpp initializes it; 15 references in 4 matched functions agree
 0x00A8F1C0,LEVEL_LEPTON_H,src/hover.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/hover.cpp initializes it; 15 references in 9 matched functions agree
 0x00AC49D8,COORD_NONE,src/particle.cpp::_COORD_NONE,Matched initializer _$E35 in src/particle.cpp initializes it; 15 references in 3 matched functions agree
 0x007F0C80,RulesClass::Crate_Rules::CRATERULES,src/rules.cpp::_?CRATERULES@?1??Crate_Rules@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 15 references in 1 matched function agree
@@ -1592,21 +1592,21 @@ address,name,symbol,evidence
 0x00B07BB1,$S178,src/sidebar.cpp::_$S178,Matched initializer _$E177 in src/sidebar.cpp initializes it; 12 references in 6 matched functions agree
 0x00B0E968,COORD_NONE,src/team.cpp::_COORD_NONE,Matched initializer _$E35 in src/team.cpp initializes it; 12 references in 5 matched functions agree
 0x00B1CFA8,RECT_NONE,src/unit.cpp::_RECT_NONE,Matched initializer _$E41 in src/unit.cpp initializes it; 12 references in 3 matched functions agree
-0x0089E748,CELL_NONE,src/cell.cpp::_CELL_NONE,Matched initializer _$E32 in src/cell.cpp initializes it; 11 references in 6 matched functions agree
+0x0089E748,CELL_NONE,src/cell.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/cell.cpp initializes it; 11 references in 6 matched functions agree
 0x00AC1360,CELL_NONE,src/object.cpp::_CELL_NONE,Matched initializer _$E32 in src/object.cpp initializes it; 11 references in 2 matched functions agree
 0x007F0C88,RulesClass::Radiation::RADIATION,src/rules.cpp::_?RADIATION@?1??Radiation@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 11 references in 1 matched function agree
 0x0089C278,CELL_NONE,src/astar.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E109 in src/astar.cpp initializes it; 10 references in 2 matched functions agree
 0x0089E870,LEVEL_LEPTON_H,src/combat.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E62 in src/combat.cpp initializes it; 10 references in 6 matched functions agree
 0x008A0820,COORD_NONE,src/droppod.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E114 in src/droppod.cpp initializes it; 10 references in 4 matched functions agree
-0x008A0E50,COORD_NONE,src/ebolt.cpp::_COORD_NONE,Matched initializer _$E35 in src/ebolt.cpp initializes it; 10 references in 4 matched functions agree
+0x008A0E50,COORD_NONE,src/ebolt.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/ebolt.cpp initializes it; 10 references in 4 matched functions agree
 0x008B3C58,CELL_NONE,src/fly.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/fly.cpp initializes it; 10 references in 4 matched functions agree
 0x008B3DF4,BRIDGE_LEPTON_HEIGHT,src/foot.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/foot.cpp initializes it; 10 references in 8 matched functions agree
 0x0083367C,OwnerDraw::DefaultHandler::min_update_rect,src/ownrdraw.cpp::_?min_update_rect@?1??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4UtagPOINT@@A,Its 8 initial bytes in src/ownrdraw.cpp equal the exe's here; 10 references in 1 matched function agree
 0x00B0C07C,BRIDGE_LEPTON_HEIGHT,src/super.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/super.cpp initializes it; 10 references in 2 matched functions agree
 0x00B0F8F0,CELL_NONE,src/tunnel.cpp::_CELL_NONE,Matched initializer _$E32 in src/tunnel.cpp initializes it; 10 references in 3 matched functions agree
-0x0089C510,COORD_NONE,src/blight.cpp::_COORD_NONE,Matched initializer _$E35 in src/blight.cpp initializes it; 9 references in 2 matched functions agree
-0x0089E7C0,LEVEL_LEPTON_H,src/cell.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/cell.cpp initializes it; 9 references in 8 matched functions agree
-0x0089E778,COORD_NONE,src/cell.cpp::_COORD_NONE,Matched initializer _$E35 in src/cell.cpp initializes it; 9 references in 2 matched functions agree
+0x0089C510,COORD_NONE,src/blight.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/blight.cpp initializes it; 9 references in 2 matched functions agree
+0x0089E7C0,LEVEL_LEPTON_H,src/cell.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/cell.cpp initializes it; 9 references in 8 matched functions agree
+0x0089E778,COORD_NONE,src/cell.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/cell.cpp initializes it; 9 references in 2 matched functions agree
 0x00A8F234,BRIDGE_LEPTON_HEIGHT,src/infantry.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/infantry.cpp initializes it; 9 references in 7 matched functions agree
 0x00ABDC10,COORD_NONE,src/map.cpp::_COORD_NONE,Matched initializer _$E38 in src/map.cpp initializes it; 9 references in 3 matched functions agree
 0x00ABEE50,LEVEL_LEPTON_H,src/mech.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mech.cpp initializes it; 9 references in 7 matched functions agree
@@ -1618,7 +1618,7 @@ address,name,symbol,evidence
 0x00B45C28,LEVEL_LEPTON_H,src/walk.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E115 in src/walk.cpp initializes it; 9 references in 7 matched functions agree
 0x0089A1C0,LEVEL_LEPTON_H,src/anim.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E124 in src/anim.cpp initializes it; 8 references in 6 matched functions agree
 0x0089C808,RECT_NONE,src/building.cpp::_RECT_NONE,Matched initializer _$E41 in src/building.cpp initializes it; 8 references in 2 matched functions agree
-0x0089F7F8,CELL_NONE,src/crate.cpp::_CELL_NONE,Matched initializer _$E35 in src/crate.cpp initializes it; 8 references in 3 matched functions agree
+0x0089F7F8,CELL_NONE,src/crate.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E35 in src/crate.cpp initializes it; 8 references in 3 matched functions agree
 0x008A0748,RECT_NONE,src/draw.cpp::_RECT_NONE,Matched initializer _$E2 in src/draw.cpp initializes it; 8 references in 2 matched functions agree
 0x008B3CAC,BRIDGE_LEPTON_HEIGHT,src/fly.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/fly.cpp initializes it; 8 references in 5 matched functions agree
 0x00ABF8C4,_modulus_shift,src/mpmath.cpp::__modulus_shift,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 8 references in 5 matched functions agree
@@ -1685,11 +1685,11 @@ address,name,symbol,evidence
 0x0089DE64,BRIDGE_LEPTON_HEIGHT,src/bullet.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/bullet.cpp initializes it; 5 references in 3 matched functions agree
 0x0089E178,LEVEL_LEPTON_H,src/capturemanager.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/capturemanager.cpp initializes it; 5 references in 5 matched functions agree
 0x0081B9D8,_foundations,src/ccini.cpp::__foundations,"Its 176 initial bytes in src/ccini.cpp equal the exe's here, and its 22 string pointers lead to the same text as the exe's; 5 references in 2 matched functions agree"
-0x0089E7B4,BRIDGE_LEPTON_HEIGHT,src/cell.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/cell.cpp initializes it; 5 references in 5 matched functions agree
+0x0089E7B4,BRIDGE_LEPTON_HEIGHT,src/cell.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/cell.cpp initializes it; 5 references in 5 matched functions agree
 0x0089E864,BRIDGE_LEPTON_HEIGHT,src/combat.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E71 in src/combat.cpp initializes it; 5 references in 2 matched functions agree
 0x0089E830,COORD_NONE,src/combat.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E77 in src/combat.cpp initializes it; 5 references in 2 matched functions agree
 0x007E6240,_deaccel,src/drive.cpp::__deaccel,Its 8 initial bytes in src/drive.cpp equal the exe's here; src/drive.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 5 references in 2 matched functions agree
-0x008B3D68,LEVEL_LEPTON_H,src/fog.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/fog.cpp initializes it; 5 references in 5 matched functions agree
+0x008B3D68,LEVEL_LEPTON_H,src/fog.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E25 in src/fog.cpp initializes it; 5 references in 5 matched functions agree
 0x00A8F1B4,BRIDGE_LEPTON_HEIGHT,src/hover.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/hover.cpp initializes it; 5 references in 5 matched functions agree
 0x00A8F2CC,LEVEL_LEPTON_H,src/infatype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/infatype.cpp initializes it; 5 references in 5 matched functions agree
 0x00A9FA90,LEVEL_LEPTON_H,src/ion.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/ion.cpp initializes it; 5 references in 5 matched functions agree
@@ -1782,14 +1782,14 @@ address,name,symbol,evidence
 0x0089C300,RECT_NONE,src/base.cpp::_RECT_NONE,Matched initializer _$E41 in src/base.cpp initializes it; 4 references in 1 matched function agree
 0x007E3910,_encoder,src/base64.cpp::__encoder,In src/base64.cpp its; src/base64.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x0089C380,RECT_NONE,src/beacon.cpp::_RECT_NONE,Matched initializer _$E2 in src/beacon.cpp initializes it; 4 references in 1 matched function agree
-0x0089C398,CELL_LEPTON_DIAG,src/beacon.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/beacon.cpp initializes it; 4 references in 4 matched functions agree
-0x0089C470,LEVEL_LEPTON_H,src/beacon.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/beacon.cpp initializes it; 4 references in 4 matched functions agree
+0x0089C398,CELL_LEPTON_DIAG,src/beacon.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E23 in src/beacon.cpp initializes it; 4 references in 4 matched functions agree
+0x0089C470,LEVEL_LEPTON_H,src/beacon.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E23 in src/beacon.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C480,RECT_NONE,src/bench.cpp::_RECT_NONE,Matched initializer _$E2 in src/bench.cpp initializes it; 4 references in 1 matched function agree
 0x0089C498,RECT_NONE,src/bfiofile2.cpp::_RECT_NONE,Matched initializer _$E2 in src/bfiofile2.cpp initializes it; 4 references in 1 matched function agree
 0x0089C4A8,RECT_NONE,src/bitfont.cpp::_RECT_NONE,Matched initializer _$E8 in src/bitfont.cpp initializes it; 4 references in 1 matched function agree
 0x0089C4C0,RECT_NONE,src/bittext.cpp::_RECT_NONE,Matched initializer _$E2 in src/bittext.cpp initializes it; 4 references in 1 matched function agree
-0x0089C4F8,CELL_LEPTON_DIAG,src/blight.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/blight.cpp initializes it; 4 references in 4 matched functions agree
-0x0089C550,LEVEL_LEPTON_H,src/blight.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/blight.cpp initializes it; 4 references in 4 matched functions agree
+0x0089C4F8,CELL_LEPTON_DIAG,src/blight.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/blight.cpp initializes it; 4 references in 4 matched functions agree
+0x0089C550,LEVEL_LEPTON_H,src/blight.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/blight.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C4E0,RECT_NONE,src/blight.cpp::_RECT_NONE,Matched initializer _$E41 in src/blight.cpp initializes it; 4 references in 1 matched function agree
 0x0089C558,RECT_NONE,src/blowfish.cpp::_RECT_NONE,Matched initializer _$E2 in src/blowfish.cpp initializes it; src/blowfish.cpp .bss places all 2 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x0089C6A0,CELL_LEPTON_DIAG,src/bomb.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/bomb.cpp initializes it; 4 references in 4 matched functions agree
@@ -1831,7 +1831,7 @@ address,name,symbol,evidence
 0x0089E330,CELL_LEPTON_DIAG,src/cctooltip.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E64 in src/cctooltip.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E388,LEVEL_LEPTON_H,src/cctooltip.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E82 in src/cctooltip.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E390,RECT_NONE,src/cd.cpp::_RECT_NONE,Matched initializer _$E4 in src/cd.cpp initializes it; 4 references in 1 matched function agree
-0x0089E750,CELL_LEPTON_DIAG,src/cell.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/cell.cpp initializes it; 4 references in 4 matched functions agree
+0x0089E750,CELL_LEPTON_DIAG,src/cell.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/cell.cpp initializes it; 4 references in 4 matched functions agree
 0x0089E730,RECT_NONE,src/cell.cpp::_RECT_NONE,Matched initializer _$E41 in src/cell.cpp initializes it; 4 references in 1 matched function agree
 0x0089E7C8,RECT_NONE,src/checkbox.cpp::_RECT_NONE,Matched initializer _$E2 in src/checkbox.cpp initializes it; 4 references in 1 matched function agree
 0x0089E7D8,RECT_NONE,src/cheklist.cpp::_RECT_NONE,Matched initializer _$E2 in src/cheklist.cpp initializes it; 4 references in 1 matched function agree
@@ -1859,11 +1859,11 @@ address,name,symbol,evidence
 0x0089F758,LEVEL_LEPTON_H,src/coord.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/coord.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F6A8,RECT_NONE,src/coord.cpp::_RECT_NONE,Matched initializer _$E41 in src/coord.cpp initializes it; 4 references in 1 matched function agree
 0x0089F768,RECT_NONE,src/cpoint.cpp::_RECT_NONE,Matched initializer _$E2 in src/cpoint.cpp initializes it; 4 references in 1 matched function agree
-0x0089F780,CELL_LEPTON_DIAG,src/cpoint.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E5 in src/cpoint.cpp initializes it; 4 references in 4 matched functions agree
-0x0089F7D8,LEVEL_LEPTON_H,src/cpoint.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/cpoint.cpp initializes it; 4 references in 4 matched functions agree
+0x0089F780,CELL_LEPTON_DIAG,src/cpoint.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E5 in src/cpoint.cpp initializes it; 4 references in 4 matched functions agree
+0x0089F7D8,LEVEL_LEPTON_H,src/cpoint.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E23 in src/cpoint.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F7E8,RECT_NONE,src/crate.cpp::_RECT_NONE,Matched initializer _$E2 in src/crate.cpp initializes it; 4 references in 1 matched function agree
-0x0089F800,CELL_LEPTON_DIAG,src/crate.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E5 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
-0x0089F858,LEVEL_LEPTON_H,src/crate.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
+0x0089F800,CELL_LEPTON_DIAG,src/crate.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E5 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
+0x0089F858,LEVEL_LEPTON_H,src/crate.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E23 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F8E8,RECT_NONE,src/credits.cpp::_RECT_NONE,Matched initializer _$E2 in src/credits.cpp initializes it; 4 references in 1 matched function agree
 0x0089F860,Format_Time::buffer,src/credits.cpp::_?buffer@?1??Format_Time@@YIPBGH@Z@4PAGA,CreditClass::Graphic_Logic formats and prints the same wide text at this address. The next mapped object starts 128 bytes later.
 0x0089F900,CELL_LEPTON_DIAG,src/credits.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E73 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
@@ -1895,8 +1895,8 @@ address,name,symbol,evidence
 0x008A0930,RECT_NONE,src/dsurface.cpp::_RECT_NONE,Matched initializer _$E41 in src/dsurface.cpp initializes it; 4 references in 1 matched function agree
 0x008A0968,CELL_LEPTON_DIAG,src/dsurface.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/dsurface.cpp initializes it; 4 references in 4 matched functions agree
 0x008A0DC8,LEVEL_LEPTON_H,src/dsurface.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/dsurface.cpp initializes it; 4 references in 4 matched functions agree
-0x008A0E38,CELL_LEPTON_DIAG,src/ebolt.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/ebolt.cpp initializes it; 4 references in 4 matched functions agree
-0x008A0EB0,LEVEL_LEPTON_H,src/ebolt.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/ebolt.cpp initializes it; 4 references in 4 matched functions agree
+0x008A0E38,CELL_LEPTON_DIAG,src/ebolt.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/ebolt.cpp initializes it; 4 references in 4 matched functions agree
+0x008A0EB0,LEVEL_LEPTON_H,src/ebolt.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/ebolt.cpp initializes it; 4 references in 4 matched functions agree
 0x008A0E20,RECT_NONE,src/ebolt.cpp::_RECT_NONE,Matched initializer _$E42 in src/ebolt.cpp initializes it; 4 references in 1 matched function agree
 0x008A0EB8,RECT_NONE,src/edit.cpp::_RECT_NONE,Matched initializer _$E2 in src/edit.cpp initializes it; 4 references in 1 matched function agree
 0x008A0EE8,CELL_LEPTON_DIAG,src/effects.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/effects.cpp initializes it; 4 references in 4 matched functions agree
@@ -1909,9 +1909,9 @@ address,name,symbol,evidence
 0x008A3840,CELL_LEPTON_DIAG,src/empulse.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/empulse.cpp initializes it; 4 references in 4 matched functions agree
 0x008A38B0,LEVEL_LEPTON_H,src/empulse.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/empulse.cpp initializes it; 4 references in 4 matched functions agree
 0x008A3828,RECT_NONE,src/empulse.cpp::_RECT_NONE,Matched initializer _$E47 in src/empulse.cpp initializes it; 4 references in 1 matched function agree
-0x008A38D8,CELL_LEPTON_DIAG,src/enviro.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/enviro.cpp initializes it; 4 references in 4 matched functions agree
-0x008A3978,LEVEL_LEPTON_H,src/enviro.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/enviro.cpp initializes it; 4 references in 4 matched functions agree
-0x008A38C0,RECT_NONE,src/enviro.cpp::_RECT_NONE,Matched initializer _$E47 in src/enviro.cpp initializes it; 4 references in 1 matched function agree
+0x008A38D8,CELL_LEPTON_DIAG,src/enviro.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/enviro.cpp initializes it; 4 references in 4 matched functions agree
+0x008A3978,LEVEL_LEPTON_H,src/enviro.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/enviro.cpp initializes it; 4 references in 4 matched functions agree
+0x008A38C0,RECT_NONE,src/enviro.cpp::_RECT_NONE,Matched initializer _$E41 in src/enviro.cpp initializes it; 4 references in 1 matched function agree
 0x008A39A0,CELL_LEPTON_DIAG,src/event.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/event.cpp initializes it; 4 references in 4 matched functions agree
 0x008A39F8,LEVEL_LEPTON_H,src/event.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/event.cpp initializes it; 4 references in 4 matched functions agree
 0x008A3998,CELL_NONE,src/event.cpp::_CELL_NONE,Matched initializer _$E32 in src/event.cpp initializes it; 4 references in 2 matched functions agree
@@ -1924,17 +1924,17 @@ address,name,symbol,evidence
 0x008B3B28,LEVEL_LEPTON_H,src/factory.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/factory.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3AB8,RECT_NONE,src/factory.cpp::_RECT_NONE,Matched initializer _$E41 in src/factory.cpp initializes it; 4 references in 1 matched function agree
 0x008B3B38,RECT_NONE,src/findpath.cpp::_RECT_NONE,Matched initializer _$E2 in src/findpath.cpp initializes it; 4 references in 1 matched function agree
-0x008B3B50,CELL_LEPTON_DIAG,src/findpath.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/findpath.cpp initializes it; 4 references in 4 matched functions agree
-0x008B3BA8,LEVEL_LEPTON_H,src/findpath.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/findpath.cpp initializes it; 4 references in 4 matched functions agree
+0x008B3B50,CELL_LEPTON_DIAG,src/findpath.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E48 in src/findpath.cpp initializes it; 4 references in 4 matched functions agree
+0x008B3BA8,LEVEL_LEPTON_H,src/findpath.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E48 in src/findpath.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3BB8,RECT_NONE,src/findpath2.cpp::_RECT_NONE,Matched initializer _$E2 in src/findpath2.cpp initializes it; 4 references in 1 matched function agree
-0x008B3BD0,CELL_LEPTON_DIAG,src/findpath2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/findpath2.cpp initializes it; 4 references in 4 matched functions agree
-0x008B3C28,LEVEL_LEPTON_H,src/findpath2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/findpath2.cpp initializes it; 4 references in 4 matched functions agree
+0x008B3BD0,CELL_LEPTON_DIAG,src/findpath2.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E23 in src/findpath2.cpp initializes it; 4 references in 4 matched functions agree
+0x008B3C28,LEVEL_LEPTON_H,src/findpath2.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E23 in src/findpath2.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3C30,RECT_NONE,src/flasher.cpp::_RECT_NONE,Matched initializer _$E4 in src/flasher.cpp initializes it; 4 references in 1 matched function agree
 0x008B3C60,CELL_LEPTON_DIAG,src/fly.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/fly.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3CB8,LEVEL_LEPTON_H,src/fly.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/fly.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3C48,RECT_NONE,src/fly.cpp::_RECT_NONE,Matched initializer _$E52 in src/fly.cpp initializes it; 4 references in 1 matched function agree
-0x008B3CE0,RECT_NONE,src/fog.cpp::_RECT_NONE,Matched initializer _$E47 in src/fog.cpp initializes it; 4 references in 1 matched function agree
-0x008B3CF8,CELL_LEPTON_DIAG,src/fog.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/fog.cpp initializes it; 4 references in 4 matched functions agree
+0x008B3CE0,RECT_NONE,src/fog.cpp::_RECT_NONE,Matched initializer _$E2 in src/fog.cpp initializes it; 4 references in 1 matched function agree
+0x008B3CF8,CELL_LEPTON_DIAG,src/fog.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E7 in src/fog.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3D90,CELL_LEPTON_DIAG,src/foot.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/foot.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3E00,LEVEL_LEPTON_H,src/foot.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/foot.cpp initializes it; 4 references in 4 matched functions agree
 0x008B3D78,RECT_NONE,src/foot.cpp::_RECT_NONE,Matched initializer _$E47 in src/foot.cpp initializes it; 4 references in 1 matched function agree
@@ -2628,10 +2628,10 @@ address,name,symbol,evidence
 0x0089C310,CELL_NONE,src/base.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/base.cpp initializes it; 3 references in 2 matched functions agree
 0x0089C330,COORD_NONE,src/base.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/base.cpp initializes it; 3 references in 1 matched function agree
 0x0089C358,CELL_CENTER_COORD,src/base.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/base.cpp initializes it; 3 references in 1 matched function agree
-0x007E3A20,ONE_RAD,src/beacon.cpp::_ONE_RAD,Its 8 initial bytes in src/beacon.cpp equal the exe's here; src/beacon.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007E3A20,ONE_RAD,src/beacon.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/beacon.cpp equal the exe's here; src/beacon.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089C458,CELL_CENTER_COORD,src/beacon.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/beacon.cpp initializes it; 3 references in 1 matched function agree
-0x007E3A90,ONE_RAD,src/blight.cpp::_ONE_RAD,Its 8 initial bytes in src/blight.cpp equal the exe's here; src/blight.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x0089C4F0,CELL_NONE,src/blight.cpp::_CELL_NONE,Matched initializer _$E32 in src/blight.cpp initializes it; 3 references in 2 matched functions agree
+0x007E3A90,ONE_RAD,src/blight.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/blight.cpp equal the exe's here; src/blight.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x0089C4F0,CELL_NONE,src/blight.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/blight.cpp initializes it; 3 references in 2 matched functions agree
 0x0089C538,CELL_CENTER_COORD,src/blight.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/blight.cpp initializes it; 3 references in 1 matched function agree
 0x007E3CD8,ONE_RAD,src/bomb.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/bomb.cpp equal the exe's here; src/bomb.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089C6B8,COORD_NONE,src/bomb.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/bomb.cpp initializes it; 3 references in 1 matched function agree
@@ -2672,7 +2672,7 @@ address,name,symbol,evidence
 0x007E4EA0,ONE_RAD,src/cctooltip.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/cctooltip.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x0089E348,COORD_NONE,src/cctooltip.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E97 in src/cctooltip.cpp initializes it; 3 references in 1 matched function agree
 0x0089E370,CELL_CENTER_COORD,src/cctooltip.cpp::_CELL_CENTER_COORD,Matched initializer _$E100 in src/cctooltip.cpp initializes it; 3 references in 1 matched function agree
-0x007E4EB0,ONE_RAD,src/cell.cpp::_ONE_RAD,Its 8 initial bytes in src/cell.cpp equal the exe's here; 3 references in 3 matched functions agree
+0x007E4EB0,ONE_RAD,src/cell.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/cell.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x0089E7A8,CELL_CENTER_COORD,src/cell.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/cell.cpp initializes it; 3 references in 1 matched function agree
 0x007E5130,ONE_RAD,src/combat.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/combat.cpp equal the exe's here; src/combat.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089E858,CELL_CENTER_COORD,src/combat.cpp::_CELL_CENTER_COORD,Matched initializer _$E80 in src/combat.cpp initializes it; 3 references in 1 matched function agree
@@ -2692,11 +2692,11 @@ address,name,symbol,evidence
 0x007E5C48,ONE_RAD,src/coord.cpp::_ONE_RAD,Its 8 initial bytes in src/coord.cpp equal the exe's here; src/coord.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089F718,COORD_NONE,src/coord.cpp::_COORD_NONE,Matched initializer _$E35 in src/coord.cpp initializes it; 3 references in 1 matched function agree
 0x0089F740,CELL_CENTER_COORD,src/coord.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/coord.cpp initializes it; 3 references in 1 matched function agree
-0x007E5C78,ONE_RAD,src/cpoint.cpp::_ONE_RAD,Its 8 initial bytes in src/cpoint.cpp equal the exe's here; 3 references in 3 matched functions agree
-0x0089F798,COORD_NONE,src/cpoint.cpp::_COORD_NONE,Matched initializer _$E38 in src/cpoint.cpp initializes it; 3 references in 1 matched function agree
+0x007E5C78,ONE_RAD,src/cpoint.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/cpoint.cpp equal the exe's here; 3 references in 3 matched functions agree
+0x0089F798,COORD_NONE,src/cpoint.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E38 in src/cpoint.cpp initializes it; 3 references in 1 matched function agree
 0x0089F7C0,CELL_CENTER_COORD,src/cpoint.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/cpoint.cpp initializes it; 3 references in 1 matched function agree
-0x007E5D70,ONE_RAD,src/crate.cpp::_ONE_RAD,Its 8 initial bytes in src/crate.cpp equal the exe's here; src/crate.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x0089F818,COORD_NONE,src/crate.cpp::_COORD_NONE,Matched initializer _$E38 in src/crate.cpp initializes it; 3 references in 1 matched function agree
+0x007E5D70,ONE_RAD,src/crate.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/crate.cpp equal the exe's here; src/crate.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x0089F818,COORD_NONE,src/crate.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E38 in src/crate.cpp initializes it; 3 references in 1 matched function agree
 0x0089F840,CELL_CENTER_COORD,src/crate.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/crate.cpp initializes it; 3 references in 1 matched function agree
 0x007E5D88,ONE_RAD,src/credits.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/credits.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x0089F918,COORD_NONE,src/credits.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E106 in src/credits.cpp initializes it; 3 references in 1 matched function agree
@@ -2722,7 +2722,7 @@ address,name,symbol,evidence
 0x007E85B0,ONE_RAD,src/dsurface.cpp::_ONE_RAD,Its 8 initial bytes in src/dsurface.cpp equal the exe's here; src/dsurface.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008A0D88,COORD_NONE,src/dsurface.cpp::_COORD_NONE,Matched initializer _$E35 in src/dsurface.cpp initializes it; 3 references in 1 matched function agree
 0x008A0DB0,CELL_CENTER_COORD,src/dsurface.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/dsurface.cpp initializes it; 3 references in 1 matched function agree
-0x007E8680,ONE_RAD,src/ebolt.cpp::_ONE_RAD,Its 8 initial bytes in src/ebolt.cpp equal the exe's here; src/ebolt.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007E8680,ONE_RAD,src/ebolt.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/ebolt.cpp equal the exe's here; src/ebolt.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008A0E78,CELL_CENTER_COORD,src/ebolt.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/ebolt.cpp initializes it; 3 references in 1 matched function agree
 0x007E86D0,ONE_RAD,src/effects.cpp::_ONE_RAD,Its 8 initial bytes in src/effects.cpp equal the exe's here; src/effects.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008A0F00,COORD_NONE,src/effects.cpp::_COORD_NONE,Matched initializer _$E35 in src/effects.cpp initializes it; 3 references in 1 matched function agree
@@ -2734,8 +2734,8 @@ address,name,symbol,evidence
 0x008A3838,CELL_NONE,src/empulse.cpp::_CELL_NONE,Matched initializer _$E32 in src/empulse.cpp initializes it; 3 references in 2 matched functions agree
 0x008A3858,COORD_NONE,src/empulse.cpp::_COORD_NONE,Matched initializer _$E35 in src/empulse.cpp initializes it; 3 references in 1 matched function agree
 0x008A3898,CELL_CENTER_COORD,src/empulse.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/empulse.cpp initializes it; 3 references in 1 matched function agree
-0x007E8810,ONE_RAD,src/enviro.cpp::_ONE_RAD,Its 8 initial bytes in src/enviro.cpp equal the exe's here; src/enviro.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x008A3938,COORD_NONE,src/enviro.cpp::_COORD_NONE,Matched initializer _$E35 in src/enviro.cpp initializes it; 3 references in 1 matched function agree
+0x007E8810,ONE_RAD,src/enviro.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/enviro.cpp equal the exe's here; src/enviro.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x008A3938,COORD_NONE,src/enviro.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/enviro.cpp initializes it; 3 references in 1 matched function agree
 0x008A3960,CELL_CENTER_COORD,src/enviro.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/enviro.cpp initializes it; 3 references in 1 matched function agree
 0x007E8820,ONE_RAD,src/event.cpp::_ONE_RAD,Its 8 initial bytes in src/event.cpp equal the exe's here; src/event.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008A39E0,CELL_CENTER_COORD,src/event.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/event.cpp initializes it; 3 references in 1 matched function agree
@@ -2746,18 +2746,18 @@ address,name,symbol,evidence
 0x008B3AE8,COORD_NONE,src/factory.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/factory.cpp initializes it; 3 references in 1 matched function agree
 0x008B3B10,CELL_CENTER_COORD,src/factory.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/factory.cpp initializes it; 3 references in 1 matched function agree
 0x008223B0,fastmath::sinf::_s,src/fastmath.cpp::_?_s@?1??sinf@fastmath@@YIMM@Z@4MA,Its 4 initial bytes in src/fastmath.cpp equal the exe's here; src/fastmath.cpp .data places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x007E89B0,ONE_RAD,src/findpath.cpp::_ONE_RAD,Its 8 initial bytes in src/findpath.cpp equal the exe's here; src/findpath.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x008B3B48,CELL_NONE,src/findpath.cpp::_CELL_NONE,Matched initializer _$E35 in src/findpath.cpp initializes it; 3 references in 2 matched functions agree
-0x008B3B68,COORD_NONE,src/findpath.cpp::_COORD_NONE,Matched initializer _$E38 in src/findpath.cpp initializes it; 3 references in 1 matched function agree
-0x008B3B90,CELL_CENTER_COORD,src/findpath.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/findpath.cpp initializes it; 3 references in 1 matched function agree
-0x007E89C0,ONE_RAD,src/findpath2.cpp::_ONE_RAD,Its 8 initial bytes in src/findpath2.cpp equal the exe's here; src/findpath2.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x008B3BE8,COORD_NONE,src/findpath2.cpp::_COORD_NONE,Matched initializer _$E38 in src/findpath2.cpp initializes it; 3 references in 1 matched function agree
+0x007E89B0,ONE_RAD,src/findpath.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/findpath.cpp equal the exe's here; src/findpath.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x008B3B48,CELL_NONE,src/findpath.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E60 in src/findpath.cpp initializes it; 3 references in 2 matched functions agree
+0x008B3B68,COORD_NONE,src/findpath.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E63 in src/findpath.cpp initializes it; 3 references in 1 matched function agree
+0x008B3B90,CELL_CENTER_COORD,src/findpath.cpp::_CELL_CENTER_COORD,Matched initializer _$E66 in src/findpath.cpp initializes it; 3 references in 1 matched function agree
+0x007E89C0,ONE_RAD,src/findpath2.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/findpath2.cpp equal the exe's here; src/findpath2.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x008B3BE8,COORD_NONE,src/findpath2.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E38 in src/findpath2.cpp initializes it; 3 references in 1 matched function agree
 0x008B3C10,CELL_CENTER_COORD,src/findpath2.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/findpath2.cpp initializes it; 3 references in 1 matched function agree
 0x007E89D0,ONE_RAD,src/fly.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/fly.cpp equal the exe's here; src/fly.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008B3CA0,CELL_CENTER_COORD,src/fly.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/fly.cpp initializes it; 3 references in 1 matched function agree
-0x007E8B00,ONE_RAD,src/fog.cpp::_ONE_RAD,Its 8 initial bytes in src/fog.cpp equal the exe's here; src/fog.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x008B3D28,COORD_NONE,src/fog.cpp::_COORD_NONE,Matched initializer _$E35 in src/fog.cpp initializes it; 3 references in 1 matched function agree
-0x008B3D50,CELL_CENTER_COORD,src/fog.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/fog.cpp initializes it; 3 references in 1 matched function agree
+0x007E8B00,ONE_RAD,src/fog.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/fog.cpp equal the exe's here; src/fog.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x008B3D28,COORD_NONE,src/fog.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E40 in src/fog.cpp initializes it; 3 references in 1 matched function agree
+0x008B3D50,CELL_CENTER_COORD,src/fog.cpp::_CELL_CENTER_COORD,Matched initializer _$E43 in src/fog.cpp initializes it; 3 references in 1 matched function agree
 0x007E8BE8,ONE_RAD,src/foot.cpp::_ONE_RAD,Its 8 initial bytes in src/foot.cpp equal the exe's here; src/foot.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008B3DE8,CELL_CENTER_COORD,src/foot.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/foot.cpp initializes it; 3 references in 1 matched function agree
 0x007E92B0,ONE_RAD,src/fuse.cpp::_ONE_RAD,Its 8 initial bytes in src/fuse.cpp equal the exe's here; src/fuse.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
@@ -3407,12 +3407,12 @@ address,name,symbol,evidence
 0x0089C2F8,RAD_90,src/base.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/base.cpp initializes it; 2 references in 2 matched functions agree
 0x007E390C,_pad,src/base64.cpp::__pad,In src/base64.cpp its; src/base64.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 2 references in 1 matched function agree
 0x0089C468,LEPTONS_PER_PIXEL,src/beacon.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E11 in src/beacon.cpp initializes it; 2 references in 2 matched functions agree
-0x0089C3A0,RAD_60,src/beacon.cpp::_RAD_60,Matched initializer _$E17 in src/beacon.cpp initializes it; 2 references in 2 matched functions agree
-0x0089C378,RAD_90,src/beacon.cpp::_RAD_90,Matched initializer _$E20 in src/beacon.cpp initializes it; 2 references in 2 matched functions agree
-0x0089C390,CELL_NONE,src/beacon.cpp::_CELL_NONE,Matched initializer _$E35 in src/beacon.cpp initializes it; 2 references in 1 matched function agree
+0x0089C3A0,RAD_60,src/beacon.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E17 in src/beacon.cpp initializes it; 2 references in 2 matched functions agree
+0x0089C378,RAD_90,src/beacon.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E20 in src/beacon.cpp initializes it; 2 references in 2 matched functions agree
+0x0089C390,CELL_NONE,src/beacon.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E35 in src/beacon.cpp initializes it; 2 references in 1 matched function agree
 0x0089C548,LEPTONS_PER_PIXEL,src/blight.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/blight.cpp initializes it; 2 references in 2 matched functions agree
-0x0089C500,RAD_60,src/blight.cpp::_RAD_60,Matched initializer _$E14 in src/blight.cpp initializes it; 2 references in 2 matched functions agree
-0x0089C4D8,RAD_90,src/blight.cpp::_RAD_90,Matched initializer _$E17 in src/blight.cpp initializes it; 2 references in 2 matched functions agree
+0x0089C500,RAD_60,src/blight.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/blight.cpp initializes it; 2 references in 2 matched functions agree
+0x0089C4D8,RAD_90,src/blight.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/blight.cpp initializes it; 2 references in 2 matched functions agree
 0x0089C6F0,LEPTONS_PER_PIXEL,src/bomb.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/bomb.cpp initializes it; 2 references in 2 matched functions agree
 0x0089C6A8,RAD_60,src/bomb.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/bomb.cpp initializes it; 2 references in 2 matched functions agree
 0x0089C680,RAD_90,src/bomb.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/bomb.cpp initializes it; 2 references in 2 matched functions agree
@@ -3471,8 +3471,8 @@ address,name,symbol,evidence
 0x0089E310,RAD_90,src/cctooltip.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E79 in src/cctooltip.cpp initializes it; 2 references in 2 matched functions agree
 0x0089E328,CELL_NONE,src/cctooltip.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E94 in src/cctooltip.cpp initializes it; 2 references in 1 matched function agree
 0x0089E7B8,LEPTONS_PER_PIXEL,src/cell.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/cell.cpp initializes it; 2 references in 2 matched functions agree
-0x0089E758,RAD_60,src/cell.cpp::_RAD_60,Matched initializer _$E14 in src/cell.cpp initializes it; 2 references in 2 matched functions agree
-0x0089E728,RAD_90,src/cell.cpp::_RAD_90,Matched initializer _$E17 in src/cell.cpp initializes it; 2 references in 2 matched functions agree
+0x0089E758,RAD_60,src/cell.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/cell.cpp initializes it; 2 references in 2 matched functions agree
+0x0089E728,RAD_90,src/cell.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/cell.cpp initializes it; 2 references in 2 matched functions agree
 0x0081CCE8,CellClass::Clear_Icon::_adjacent_icon,src/cell.cpp::_?_adjacent_icon@?1??Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z@4PAUPoint2DStruct@@A,Its 64 initial bytes in src/cell.cpp equal the exe's here; 2 references in 1 matched function agree
 0x0089E868,LEPTONS_PER_PIXEL,src/combat.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E47 in src/combat.cpp initializes it; 2 references in 2 matched functions agree
 0x0089E820,RAD_60,src/combat.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E56 in src/combat.cpp initializes it; 2 references in 2 matched functions agree
@@ -3500,12 +3500,12 @@ address,name,symbol,evidence
 0x0089F680,RAD_90,src/coord.cpp::_RAD_90,Matched initializer _$E17 in src/coord.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F6B8,CELL_NONE,src/coord.cpp::_CELL_NONE,Matched initializer _$E32 in src/coord.cpp initializes it; 2 references in 1 matched function agree
 0x0089F7D0,LEPTONS_PER_PIXEL,src/cpoint.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E8 in src/cpoint.cpp initializes it; 2 references in 2 matched functions agree
-0x0089F788,RAD_60,src/cpoint.cpp::_RAD_60,Matched initializer _$E17 in src/cpoint.cpp initializes it; 2 references in 2 matched functions agree
-0x0089F760,RAD_90,src/cpoint.cpp::_RAD_90,Matched initializer _$E20 in src/cpoint.cpp initializes it; 2 references in 2 matched functions agree
-0x0089F778,CELL_NONE,src/cpoint.cpp::_CELL_NONE,Matched initializer _$E35 in src/cpoint.cpp initializes it; 2 references in 1 matched function agree
+0x0089F788,RAD_60,src/cpoint.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E17 in src/cpoint.cpp initializes it; 2 references in 2 matched functions agree
+0x0089F760,RAD_90,src/cpoint.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E20 in src/cpoint.cpp initializes it; 2 references in 2 matched functions agree
+0x0089F778,CELL_NONE,src/cpoint.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E35 in src/cpoint.cpp initializes it; 2 references in 1 matched function agree
 0x0089F850,LEPTONS_PER_PIXEL,src/crate.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E8 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
-0x0089F808,RAD_60,src/crate.cpp::_RAD_60,Matched initializer _$E17 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
-0x0089F7E0,RAD_90,src/crate.cpp::_RAD_90,Matched initializer _$E20 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
+0x0089F808,RAD_60,src/crate.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E17 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
+0x0089F7E0,RAD_90,src/crate.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E20 in src/crate.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F950,LEPTONS_PER_PIXEL,src/credits.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E76 in src/credits.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F908,RAD_60,src/credits.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E85 in src/credits.cpp initializes it; 2 references in 2 matched functions agree
 0x0089F8E0,RAD_90,src/credits.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E88 in src/credits.cpp initializes it; 2 references in 2 matched functions agree
@@ -3547,9 +3547,9 @@ address,name,symbol,evidence
 0x008A0928,RAD_90,src/dsurface.cpp::_RAD_90,Matched initializer _$E17 in src/dsurface.cpp initializes it; 2 references in 2 matched functions agree
 0x008A0940,CELL_NONE,src/dsurface.cpp::_CELL_NONE,Matched initializer _$E32 in src/dsurface.cpp initializes it; 2 references in 1 matched function agree
 0x008A0EA8,LEPTONS_PER_PIXEL,src/ebolt.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/ebolt.cpp initializes it; 2 references in 2 matched functions agree
-0x008A0E40,RAD_60,src/ebolt.cpp::_RAD_60,Matched initializer _$E14 in src/ebolt.cpp initializes it; 2 references in 2 matched functions agree
-0x008A0E18,RAD_90,src/ebolt.cpp::_RAD_90,Matched initializer _$E17 in src/ebolt.cpp initializes it; 2 references in 2 matched functions agree
-0x008A0E30,CELL_NONE,src/ebolt.cpp::_CELL_NONE,Matched initializer _$E32 in src/ebolt.cpp initializes it; 2 references in 1 matched function agree
+0x008A0E40,RAD_60,src/ebolt.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/ebolt.cpp initializes it; 2 references in 2 matched functions agree
+0x008A0E18,RAD_90,src/ebolt.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/ebolt.cpp initializes it; 2 references in 2 matched functions agree
+0x008A0E30,CELL_NONE,src/ebolt.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/ebolt.cpp initializes it; 2 references in 1 matched function agree
 0x008A0F38,LEPTONS_PER_PIXEL,src/effects.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/effects.cpp initializes it; 2 references in 2 matched functions agree
 0x008A0EF0,RAD_60,src/effects.cpp::_RAD_60,Matched initializer _$E14 in src/effects.cpp initializes it; 2 references in 2 matched functions agree
 0x008A0EC8,RAD_90,src/effects.cpp::_RAD_90,Matched initializer _$E17 in src/effects.cpp initializes it; 2 references in 2 matched functions agree
@@ -3563,9 +3563,9 @@ address,name,symbol,evidence
 0x008A3820,RAD_90,src/empulse.cpp::_RAD_90,Matched initializer _$E17 in src/empulse.cpp initializes it; 2 references in 2 matched functions agree
 0x008A3818,$S135,src/empulse.cpp::_$S135,Matched initializer _$E134 in src/empulse.cpp initializes it; 2 references in 1 matched function agree
 0x008A3970,LEPTONS_PER_PIXEL,src/enviro.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/enviro.cpp initializes it; 2 references in 2 matched functions agree
-0x008A3928,RAD_60,src/enviro.cpp::_RAD_60,Matched initializer _$E14 in src/enviro.cpp initializes it; 2 references in 2 matched functions agree
-0x008A38B8,RAD_90,src/enviro.cpp::_RAD_90,Matched initializer _$E17 in src/enviro.cpp initializes it; 2 references in 2 matched functions agree
-0x008A38D0,CELL_NONE,src/enviro.cpp::_CELL_NONE,Matched initializer _$E32 in src/enviro.cpp initializes it; 2 references in 1 matched function agree
+0x008A3928,RAD_60,src/enviro.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/enviro.cpp initializes it; 2 references in 2 matched functions agree
+0x008A38B8,RAD_90,src/enviro.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/enviro.cpp initializes it; 2 references in 2 matched functions agree
+0x008A38D0,CELL_NONE,src/enviro.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/enviro.cpp initializes it; 2 references in 1 matched function agree
 0x008A39F0,LEPTONS_PER_PIXEL,src/event.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/event.cpp initializes it; 2 references in 2 matched functions agree
 0x008A39A8,RAD_60,src/event.cpp::_RAD_60,Matched initializer _$E14 in src/event.cpp initializes it; 2 references in 2 matched functions agree
 0x008A3980,RAD_90,src/event.cpp::_RAD_90,Matched initializer _$E17 in src/event.cpp initializes it; 2 references in 2 matched functions agree
@@ -3580,22 +3580,22 @@ address,name,symbol,evidence
 0x008B3AB0,RAD_90,src/factory.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/factory.cpp initializes it; 2 references in 2 matched functions agree
 0x008B3AC8,CELL_NONE,src/factory.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/factory.cpp initializes it; 2 references in 1 matched function agree
 0x008223B4,fastmath::cosf::_s,src/fastmath.cpp::_?_s@?1??cosf@fastmath@@YIMM@Z@4MA,Its 4 initial bytes in src/fastmath.cpp equal the exe's here; src/fastmath.cpp .data places all 2 referenced symbols at one offset from the exe's; 2 references in 2 matched functions agree
-0x008B3BA0,LEPTONS_PER_PIXEL,src/findpath.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E11 in src/findpath.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3B58,RAD_60,src/findpath.cpp::_RAD_60,Matched initializer _$E17 in src/findpath.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3B30,RAD_90,src/findpath.cpp::_RAD_90,Matched initializer _$E20 in src/findpath.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3BA0,LEPTONS_PER_PIXEL,src/findpath.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E36 in src/findpath.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3B58,RAD_60,src/findpath.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E42 in src/findpath.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3B30,RAD_90,src/findpath.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E45 in src/findpath.cpp initializes it; 2 references in 2 matched functions agree
 0x008B3C20,LEPTONS_PER_PIXEL,src/findpath2.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E11 in src/findpath2.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3BD8,RAD_60,src/findpath2.cpp::_RAD_60,Matched initializer _$E17 in src/findpath2.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3BB0,RAD_90,src/findpath2.cpp::_RAD_90,Matched initializer _$E20 in src/findpath2.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3BC8,CELL_NONE,src/findpath2.cpp::_CELL_NONE,Matched initializer _$E35 in src/findpath2.cpp initializes it; 2 references in 1 matched function agree
+0x008B3BD8,RAD_60,src/findpath2.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E17 in src/findpath2.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3BB0,RAD_90,src/findpath2.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E20 in src/findpath2.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3BC8,CELL_NONE,src/findpath2.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E35 in src/findpath2.cpp initializes it; 2 references in 1 matched function agree
 0x008B3CB0,LEPTONS_PER_PIXEL,src/fly.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/fly.cpp initializes it; 2 references in 2 matched functions agree
 0x008B3C68,RAD_60,src/fly.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/fly.cpp initializes it; 2 references in 2 matched functions agree
 0x008B3C40,RAD_90,src/fly.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/fly.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3D60,LEPTONS_PER_PIXEL,src/fog.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/fog.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3D00,RAD_60,src/fog.cpp::_RAD_60,Matched initializer _$E14 in src/fog.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3CD8,RAD_90,src/fog.cpp::_RAD_90,Matched initializer _$E17 in src/fog.cpp initializes it; 2 references in 2 matched functions agree
-0x008B3CF0,CELL_NONE,src/fog.cpp::_CELL_NONE,Matched initializer _$E32 in src/fog.cpp initializes it; 2 references in 1 matched function agree
-0x008B3CD5,$S133,src/fog.cpp::_$S133,Matched initializer _$E132 in src/fog.cpp initializes it; 2 references in 1 matched function agree
-0x008B3CD4,$S139,src/fog.cpp::_$S139,Matched initializer _$E138 in src/fog.cpp initializes it; 2 references in 1 matched function agree
+0x008B3D60,LEPTONS_PER_PIXEL,src/fog.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E10 in src/fog.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3D00,RAD_60,src/fog.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E19 in src/fog.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3CD8,RAD_90,src/fog.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E22 in src/fog.cpp initializes it; 2 references in 2 matched functions agree
+0x008B3CF0,CELL_NONE,src/fog.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E37 in src/fog.cpp initializes it; 2 references in 1 matched function agree
+0x008B3CD5,$S127,src/fog.cpp::_$S127,Matched initializer _$E126 in src/fog.cpp initializes it; 2 references in 1 matched function agree
+0x008B3CD4,$S133,src/fog.cpp::_$S133,Matched initializer _$E132 in src/fog.cpp initializes it; 2 references in 1 matched function agree
 0x008B3DF8,LEPTONS_PER_PIXEL,src/foot.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/foot.cpp initializes it; 2 references in 2 matched functions agree
 0x008B3D98,RAD_60,src/foot.cpp::_RAD_60,Matched initializer _$E14 in src/foot.cpp initializes it; 2 references in 2 matched functions agree
 0x008B3D70,RAD_90,src/foot.cpp::_RAD_90,Matched initializer _$E17 in src/foot.cpp initializes it; 2 references in 2 matched functions agree
@@ -4543,18 +4543,18 @@ address,name,symbol,evidence
 0x0089C340,CELL_DIAG_SLOPE_ANGLE,src/base.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/base.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089C364,BRIDGE_LEPTON_HEIGHT,src/base.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/base.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E3914,_decoder,src/base64.cpp::__decoder,Its 256 initial bytes in src/base64.cpp equal the exe's here; src/base64.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x007E3A18,ISO_TILE_SIZE,src/beacon.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/beacon.cpp equal the exe's here; src/beacon.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E3A18,ISO_TILE_SIZE,src/beacon.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/beacon.cpp equal the exe's here; src/beacon.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0089C450,PIXELS_PER_LEPTON,src/beacon.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C448,RAD_45,src/beacon.cpp::_RAD_45,Matched initializer _$E14 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C3A8,CELL_SLOPE_ANGLE,src/beacon.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C440,CELL_DIAG_SLOPE_ANGLE,src/beacon.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C464,BRIDGE_LEPTON_HEIGHT,src/beacon.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E3A88,ISO_TILE_SIZE,src/blight.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/blight.cpp equal the exe's here; src/blight.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x0089C448,RAD_45,src/beacon.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E14 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089C3A8,CELL_SLOPE_ANGLE,src/beacon.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089C440,CELL_DIAG_SLOPE_ANGLE,src/beacon.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E29 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089C464,BRIDGE_LEPTON_HEIGHT,src/beacon.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E32 in src/beacon.cpp initializes it; 1 reference in 1 matched function agrees
+0x007E3A88,ISO_TILE_SIZE,src/blight.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/blight.cpp equal the exe's here; src/blight.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0089C530,PIXELS_PER_LEPTON,src/blight.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C528,RAD_45,src/blight.cpp::_RAD_45,Matched initializer _$E11 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C508,CELL_SLOPE_ANGLE,src/blight.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C520,CELL_DIAG_SLOPE_ANGLE,src/blight.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089C544,BRIDGE_LEPTON_HEIGHT,src/blight.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089C528,RAD_45,src/blight.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089C508,CELL_SLOPE_ANGLE,src/blight.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089C520,CELL_DIAG_SLOPE_ANGLE,src/blight.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089C544,BRIDGE_LEPTON_HEIGHT,src/blight.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/blight.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089C568,RLE_Blit::_temp_buf,src/blowfish.cpp::_?_temp_buf@?1??RLE_Blit@@YI_NAAVSurface@@ABV?$TRect@H@@1ABV2@11ABVRLEBlitter@@HW4ZGradientType@@HHPAV2@VPoint2D@@G@Z@4PADA,Src/blowfish.cpp .bss places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00817BC0,_GUID_00000000_0000_0000_c000_000000000046,src/blowfish.cpp::__GUID_00000000_0000_0000_c000_000000000046,Its 16 initial bytes in src/blowfish.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007E3CD0,ISO_TILE_SIZE,src/bomb.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/bomb.cpp equal the exe's here; src/bomb.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
@@ -4639,11 +4639,11 @@ address,name,symbol,evidence
 0x0089E340,CELL_SLOPE_ANGLE,src/cctooltip.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E85 in src/cctooltip.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089E358,CELL_DIAG_SLOPE_ANGLE,src/cctooltip.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E88 in src/cctooltip.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089E37C,BRIDGE_LEPTON_HEIGHT,src/cctooltip.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E91 in src/cctooltip.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E4EA8,ISO_TILE_SIZE,src/cell.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/cell.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007E4EA8,ISO_TILE_SIZE,src/cell.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/cell.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0089E7A0,PIXELS_PER_LEPTON,src/cell.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/cell.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089E798,RAD_45,src/cell.cpp::_RAD_45,Matched initializer _$E11 in src/cell.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089E768,CELL_SLOPE_ANGLE,src/cell.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/cell.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089E788,CELL_DIAG_SLOPE_ANGLE,src/cell.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/cell.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089E798,RAD_45,src/cell.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/cell.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089E768,CELL_SLOPE_ANGLE,src/cell.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/cell.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089E788,CELL_DIAG_SLOPE_ANGLE,src/cell.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/cell.cpp initializes it; 1 reference in 1 matched function agrees
 0x0081CC84,CellClass::Closest_Free_Spot::_sequence,src/cell.cpp::_?_sequence@?1??Closest_Free_Spot@CellClass@@QBE?AVCoord@@ABV3@_N11@Z@4PAY03EA,Its 20 initial bytes in src/cell.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0081CC98,CellClass::Closest_Free_Spot::_alternate,src/cell.cpp::_?_alternate@?1??Closest_Free_Spot@CellClass@@QBE?AVCoord@@ABV3@_N11@Z@4PAY03EA,Its 16 initial bytes in src/cell.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0081CCA8,CellClass::Clear_Icon::_small_pattern,src/cell.cpp::_?_small_pattern@?1??Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z@4PAHA,Its 64 initial bytes in src/cell.cpp equal the exe's here; 1 reference in 1 matched function agrees
@@ -4683,18 +4683,18 @@ address,name,symbol,evidence
 0x0089F6D0,CELL_SLOPE_ANGLE,src/coord.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/coord.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089F728,CELL_DIAG_SLOPE_ANGLE,src/coord.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/coord.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089F74C,BRIDGE_LEPTON_HEIGHT,src/coord.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/coord.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E5C70,ISO_TILE_SIZE,src/cpoint.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/cpoint.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007E5C70,ISO_TILE_SIZE,src/cpoint.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/cpoint.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0089F7B8,PIXELS_PER_LEPTON,src/cpoint.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F7B0,RAD_45,src/cpoint.cpp::_RAD_45,Matched initializer _$E14 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F790,CELL_SLOPE_ANGLE,src/cpoint.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F7A8,CELL_DIAG_SLOPE_ANGLE,src/cpoint.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F7CC,BRIDGE_LEPTON_HEIGHT,src/cpoint.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E5D68,ISO_TILE_SIZE,src/crate.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/crate.cpp equal the exe's here; src/crate.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x0089F7B0,RAD_45,src/cpoint.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E14 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F790,CELL_SLOPE_ANGLE,src/cpoint.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F7A8,CELL_DIAG_SLOPE_ANGLE,src/cpoint.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E29 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F7CC,BRIDGE_LEPTON_HEIGHT,src/cpoint.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E32 in src/cpoint.cpp initializes it; 1 reference in 1 matched function agrees
+0x007E5D68,ISO_TILE_SIZE,src/crate.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/crate.cpp equal the exe's here; src/crate.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x0089F838,PIXELS_PER_LEPTON,src/crate.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F830,RAD_45,src/crate.cpp::_RAD_45,Matched initializer _$E14 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F810,CELL_SLOPE_ANGLE,src/crate.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F828,CELL_DIAG_SLOPE_ANGLE,src/crate.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
-0x0089F84C,BRIDGE_LEPTON_HEIGHT,src/crate.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F830,RAD_45,src/crate.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E14 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F810,CELL_SLOPE_ANGLE,src/crate.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F828,CELL_DIAG_SLOPE_ANGLE,src/crate.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E29 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
+0x0089F84C,BRIDGE_LEPTON_HEIGHT,src/crate.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E32 in src/crate.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E5D80,ISO_TILE_SIZE,src/credits.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/credits.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0089F938,PIXELS_PER_LEPTON,src/credits.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E79 in src/credits.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089F930,RAD_45,src/credits.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E82 in src/credits.cpp initializes it; 1 reference in 1 matched function agrees
@@ -4754,12 +4754,12 @@ address,name,symbol,evidence
 0x008A0978,CELL_SLOPE_ANGLE,src/dsurface.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/dsurface.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A0D98,CELL_DIAG_SLOPE_ANGLE,src/dsurface.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/dsurface.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A0DBC,BRIDGE_LEPTON_HEIGHT,src/dsurface.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/dsurface.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E8678,ISO_TILE_SIZE,src/ebolt.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/ebolt.cpp equal the exe's here; src/ebolt.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E8678,ISO_TILE_SIZE,src/ebolt.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/ebolt.cpp equal the exe's here; src/ebolt.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008A0E70,PIXELS_PER_LEPTON,src/ebolt.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0E68,RAD_45,src/ebolt.cpp::_RAD_45,Matched initializer _$E11 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0E48,CELL_SLOPE_ANGLE,src/ebolt.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0E60,CELL_DIAG_SLOPE_ANGLE,src/ebolt.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A0EA0,BRIDGE_LEPTON_HEIGHT,src/ebolt.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0E68,RAD_45,src/ebolt.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0E48,CELL_SLOPE_ANGLE,src/ebolt.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0E60,CELL_DIAG_SLOPE_ANGLE,src/ebolt.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A0EA0,BRIDGE_LEPTON_HEIGHT,src/ebolt.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/ebolt.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E86C8,ISO_TILE_SIZE,src/effects.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/effects.cpp equal the exe's here; src/effects.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008A0F20,PIXELS_PER_LEPTON,src/effects.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/effects.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A0F18,RAD_45,src/effects.cpp::_RAD_45,Matched initializer _$E11 in src/effects.cpp initializes it; 1 reference in 1 matched function agrees
@@ -4778,12 +4778,12 @@ address,name,symbol,evidence
 0x008A3850,CELL_SLOPE_ANGLE,src/empulse.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/empulse.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A3868,CELL_DIAG_SLOPE_ANGLE,src/empulse.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/empulse.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A38A4,BRIDGE_LEPTON_HEIGHT,src/empulse.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/empulse.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E8808,ISO_TILE_SIZE,src/enviro.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/enviro.cpp equal the exe's here; src/enviro.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E8808,ISO_TILE_SIZE,src/enviro.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/enviro.cpp equal the exe's here; src/enviro.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008A3958,PIXELS_PER_LEPTON,src/enviro.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A3950,RAD_45,src/enviro.cpp::_RAD_45,Matched initializer _$E11 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A3930,CELL_SLOPE_ANGLE,src/enviro.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A3948,CELL_DIAG_SLOPE_ANGLE,src/enviro.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
-0x008A396C,BRIDGE_LEPTON_HEIGHT,src/enviro.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A3950,RAD_45,src/enviro.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A3930,CELL_SLOPE_ANGLE,src/enviro.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A3948,CELL_DIAG_SLOPE_ANGLE,src/enviro.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
+0x008A396C,BRIDGE_LEPTON_HEIGHT,src/enviro.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/enviro.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E8818,ISO_TILE_SIZE,src/event.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/event.cpp equal the exe's here; src/event.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008A39D8,PIXELS_PER_LEPTON,src/event.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/event.cpp initializes it; 1 reference in 1 matched function agrees
 0x008A39D0,RAD_45,src/event.cpp::_RAD_45,Matched initializer _$E11 in src/event.cpp initializes it; 1 reference in 1 matched function agrees
@@ -4809,29 +4809,29 @@ address,name,symbol,evidence
 0x008B3AE0,CELL_SLOPE_ANGLE,src/factory.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/factory.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B3AF8,CELL_DIAG_SLOPE_ANGLE,src/factory.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/factory.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B3B1C,BRIDGE_LEPTON_HEIGHT,src/factory.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/factory.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E89A8,ISO_TILE_SIZE,src/findpath.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/findpath.cpp equal the exe's here; src/findpath.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x008B3B88,PIXELS_PER_LEPTON,src/findpath.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3B80,RAD_45,src/findpath.cpp::_RAD_45,Matched initializer _$E14 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3B60,CELL_SLOPE_ANGLE,src/findpath.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3B78,CELL_DIAG_SLOPE_ANGLE,src/findpath.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3B9C,BRIDGE_LEPTON_HEIGHT,src/findpath.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E89B8,ISO_TILE_SIZE,src/findpath2.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/findpath2.cpp equal the exe's here; src/findpath2.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007E89A8,ISO_TILE_SIZE,src/findpath.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/findpath.cpp equal the exe's here; src/findpath.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x008B3B88,PIXELS_PER_LEPTON,src/findpath.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E36 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3B80,RAD_45,src/findpath.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E39 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3B60,CELL_SLOPE_ANGLE,src/findpath.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E51 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3B78,CELL_DIAG_SLOPE_ANGLE,src/findpath.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E54 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3B9C,BRIDGE_LEPTON_HEIGHT,src/findpath.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E57 in src/findpath.cpp initializes it; 1 reference in 1 matched function agrees
+0x007E89B8,ISO_TILE_SIZE,src/findpath2.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/findpath2.cpp equal the exe's here; src/findpath2.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008B3C08,PIXELS_PER_LEPTON,src/findpath2.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3C00,RAD_45,src/findpath2.cpp::_RAD_45,Matched initializer _$E14 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3BE0,CELL_SLOPE_ANGLE,src/findpath2.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3BF8,CELL_DIAG_SLOPE_ANGLE,src/findpath2.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3C1C,BRIDGE_LEPTON_HEIGHT,src/findpath2.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3C00,RAD_45,src/findpath2.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E14 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3BE0,CELL_SLOPE_ANGLE,src/findpath2.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3BF8,CELL_DIAG_SLOPE_ANGLE,src/findpath2.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E29 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3C1C,BRIDGE_LEPTON_HEIGHT,src/findpath2.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E32 in src/findpath2.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E89C8,ISO_TILE_SIZE,src/fly.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/fly.cpp equal the exe's here; src/fly.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008B3C98,PIXELS_PER_LEPTON,src/fly.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/fly.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B3C90,RAD_45,src/fly.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/fly.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B3C70,CELL_SLOPE_ANGLE,src/fly.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/fly.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B3C88,CELL_DIAG_SLOPE_ANGLE,src/fly.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/fly.cpp initializes it; 1 reference in 1 matched function agrees
-0x007E8AF8,ISO_TILE_SIZE,src/fog.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/fog.cpp equal the exe's here; src/fog.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x008B3D48,PIXELS_PER_LEPTON,src/fog.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3D40,RAD_45,src/fog.cpp::_RAD_45,Matched initializer _$E11 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3D08,CELL_SLOPE_ANGLE,src/fog.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3D38,CELL_DIAG_SLOPE_ANGLE,src/fog.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
-0x008B3D5C,BRIDGE_LEPTON_HEIGHT,src/fog.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
+0x007E8AF8,ISO_TILE_SIZE,src/fog.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/fog.cpp equal the exe's here; src/fog.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x008B3D48,PIXELS_PER_LEPTON,src/fog.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E13 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3D40,RAD_45,src/fog.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E16 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3D08,CELL_SLOPE_ANGLE,src/fog.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E28 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3D38,CELL_DIAG_SLOPE_ANGLE,src/fog.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E31 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
+0x008B3D5C,BRIDGE_LEPTON_HEIGHT,src/fog.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E34 in src/fog.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E8BE0,ISO_TILE_SIZE,src/foot.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/foot.cpp equal the exe's here; src/foot.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x008B3DE0,PIXELS_PER_LEPTON,src/foot.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/foot.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B3DD8,RAD_45,src/foot.cpp::_RAD_45,Matched initializer _$E11 in src/foot.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6103,7 +6103,7 @@ address,name,symbol,evidence
 0x0089C7F0,Find_Unit_Repair_Facility::max_dist,src/building.cpp::_?max_dist@?1??Find_Unit_Repair_Facility@@YIPAVBuildingClass@@PAVHouseClass@@PAVTechnoClass@@@Z@4HA,meastes names the twin's object Find_Unit_Repair_Facility::max_dist at RA2 1.006 0x0084ECEC: 0x00455DD0 and its mutual twin 0x00450F90 (shape 0.97) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x0089E41C,CDFileClass::RawPath,?RawPath@CDFileClass@@0PADA,meastes' earlier tree names the twin's object CDFileClass::RawPath at RA2 1.006 0x008508A4: 0x0047AB10 and its mutual twin 0x0046FE70 (shape 0.87) read it at the aligned instruction; 4 references in 2 matched functions agree
 0x00A83ECC,CellCount,?CellCount@@3HA,meastes names the twin's object CellCount at RA2 1.006 0x00A35F28: 0x00480350 and its mutual twin 0x00475680 (shape 0.96) read it at the aligned instruction; 2 references in 1 matched functions agree
-0x0089E770,CellClass::Get_Height::$S282,src/cell.cpp::_?$S282@?1??Get_Height@CellClass@@QBEHABVPoint2D@@@Z@4EA,meastes names the twin's object CellClass::Get_Height::$S285 at RA2 1.006 0x00850BB8: 0x0047B3A0 and its mutual twin 0x004706C0 (shape 0.99) read it at the aligned instruction; 4 references in 1 matched functions agree
+0x0089E770,CellClass::Get_Height::$S276,src/cell.cpp::_?$S276@?1??Get_Height@CellClass@@QBEHABVPoint2D@@@Z@4EA,meastes names the twin's object CellClass::Get_Height::$S285 at RA2 1.006 0x00850BB8: 0x0047B3A0 and its mutual twin 0x004706C0 (shape 0.99) read it at the aligned instruction; 4 references in 1 matched functions agree
 0x0089E7C7,CellClass::Clear_Icon::_init,src/cell.cpp::_?_init@?1??Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z@4_NA,meastes names the twin's object CellClass::Clear_Icon::_init at RA2 1.006 0x00850C47: 0x004814F0 and its mutual twin 0x004767A0 (shape 0.97) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x0089E620,CellClass::Clear_Icon::_large_pattern,src/cell.cpp::_?_large_pattern@?1??Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z@4PAHA,meastes names the twin's object CellClass::Clear_Icon::_large_pattern at RA2 1.006 0x00850AA8: 0x004814F0 and its mutual twin 0x004767A0 (shape 0.97) read it at the aligned instruction; 5 references in 1 matched functions agree
 0x0089E720,CellClass::Get_Height::_level_height,src/cell.cpp::_?_level_height@?1??Get_Height@CellClass@@QBEHABVPoint2D@@@Z@4NA,meastes names the twin's object CellClass::Get_Height::_level_height at RA2 1.006 0x00850BA8: 0x0047B3A0 and its mutual twin 0x004706C0 (shape 0.99) read it at the aligned instruction; 8 references in 1 matched functions agree

@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "ebolt.h"
 #include "_convert.h"
@@ -13,7 +14,6 @@
 #include "_tactica.h"
 #include "convert.h"
 #include "dsurface.h"
-#include "globals.h"
 #include "partsys.h"
 #include "random.h"
 #include "rules.h"
@@ -56,9 +56,9 @@ DynamicVectorClass<EBolt *> EBoltArray;
 #include "ccrand.h"
 
 // SYNTHETIC: GAMEMD 0x004C1D90 SYMBOL
-// _$E102
+// _$E96
 // SYNTHETIC: GAMEMD 0x004C1DD0 SYMBOL
-// _$E100
+// _$E94
 
 // FUNCTION: GAMEMD 0x004C1E10
 EBolt::EBolt(void)

@@ -6,6 +6,7 @@
 #include "always.h"
 #include "ftimer.h"
 #include "rect.h"
+#include "globals.h"
 #include "geometry.h"
 
 // SYNTHETIC: GAMEMD 0x0042FF80 SYMBOL
@@ -47,7 +48,6 @@
 #include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
-#include "globals.h"
 #include "house.h"
 #include "scheme.h"
 #include "session.h"
@@ -62,9 +62,9 @@ ShapeSet * BeaconArt;
 ShapeSet * RadarBeaconArt;
 
 // SYNTHETIC: GAMEMD 0x00430190 SYMBOL
-// _$E140
+// _$E134
 // SYNTHETIC: GAMEMD 0x004301C0 SYMBOL
-// _$E138
+// _$E132
 BeaconManagerClass BeaconManager;
 
 // FUNCTION: GAMEMD 0x00430910

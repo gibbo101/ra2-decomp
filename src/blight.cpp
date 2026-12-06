@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include <math.h>
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 
@@ -47,7 +48,6 @@
 #include "_tactica.h"
 #include "building.h"
 #include "cell.h"
-#include "globals.h"
 #include "house.h"
 #include "inline.h"
 #include "logic.h"

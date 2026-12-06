@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "geometry.h"
 #include "fog.h"
+#include "geometry.h"
 #include "_convert.h"
 #include "_map.h"
 #include "_rect.h"
@@ -39,43 +39,43 @@
 #include <math.h>
 
 // SYNTHETIC: GAMEMD 0x004D0540 SYMBOL
-// _$E47
-// SYNTHETIC: GAMEMD 0x004D0560 SYMBOL
 // _$E2
+// SYNTHETIC: GAMEMD 0x004D0560 SYMBOL
+// _$E7
 // SYNTHETIC: GAMEMD 0x004D0590 SYMBOL
-// _$E5
+// _$E10
 // SYNTHETIC: GAMEMD 0x004D05B0 SYMBOL
-// _$E8
+// _$E13
 // SYNTHETIC: GAMEMD 0x004D05D0 SYMBOL
-// _$E11
+// _$E16
 // SYNTHETIC: GAMEMD 0x004D05F0 SYMBOL
-// _$E14
+// _$E19
 // SYNTHETIC: GAMEMD 0x004D0610 SYMBOL
-// _$E17
+// _$E22
 // SYNTHETIC: GAMEMD 0x004D0630 SYMBOL
-// _$E20
+// _$E25
 // SYNTHETIC: GAMEMD 0x004D0670 SYMBOL
-// _$E23
+// _$E28
 // SYNTHETIC: GAMEMD 0x004D06A0 SYMBOL
-// _$E26
+// _$E31
 // SYNTHETIC: GAMEMD 0x004D06D0 SYMBOL
-// _$E29
+// _$E34
 // SYNTHETIC: GAMEMD 0x004D0700 SYMBOL
-// _$E32
+// _$E37
 // SYNTHETIC: GAMEMD 0x004D0710 SYMBOL
-// _$E35
+// _$E40
 // SYNTHETIC: GAMEMD 0x004D0730 SYMBOL
-// _$E38
+// _$E43
 // SYNTHETIC: GAMEMD 0x004D0750 SYMBOL
-// _$E135
+// _$E129
 // SYNTHETIC: GAMEMD 0x004D0790 SYMBOL
-// _$E132
+// _$E126
 DynamicVectorClass<FoggedObjectClass *> FoggedObjectClass::FoggyObjects;
 
 // SYNTHETIC: GAMEMD 0x004D07F0 SYMBOL
-// _$E141
+// _$E135
 // SYNTHETIC: GAMEMD 0x004D0820 SYMBOL
-// _$E138
+// _$E132
 IndexClass<int, FoggedObjectClass *> FoggedObjectClass::FoggedObjectIndex;
 
 // FUNCTION: GAMEMD 0x004D0860
