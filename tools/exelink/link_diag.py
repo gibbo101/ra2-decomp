@@ -159,7 +159,7 @@ def object_paths(objdir):
     return objects
 
 
-def run_link(objdir, out, strict=False):
+def run_link(objdir, out, strict=False, artwork_from=None):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     bink = build_bink_lib(vc6, env, out)
@@ -169,6 +169,10 @@ def run_link(objdir, out, strict=False):
     image.unlink(missing_ok=True)
     flags = ["/OPT:REF", "/OPT:NOICF"] if strict else ["/FORCE", "/OPT:NOREF"]
     lines = LINK_FLAGS + flags + [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
+    if artwork_from is not None:
+        import native_resources
+        resources = native_resources.build(artwork_from, out)
+        lines.append(f'"{wine_path(resources)}"')
     lines += [f'"{wine_path(o)}"' for o in objects]
     lines += TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
@@ -221,14 +225,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--objdir", type=Path, default=paths.OBJDIR)
     ap.add_argument("--strict", action="store_true", help="link reachable code and require LINK to succeed")
+    ap.add_argument("--artwork-from", type=Path, help="with --strict: link native Win32 resources using artwork from this game executable")
     ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
     args = ap.parse_args(argv)
+    if args.artwork_from and not args.strict:
+        ap.error("--artwork-from requires --strict")
     objdir = args.objdir.resolve()
     out = (args.out or paths.WORK / ("link_strict" if args.strict else "link_diag")).resolve()
+    if args.artwork_from and paths.WORK.resolve() not in out.parents:
+        ap.error("artwork-derived outputs must stay under build/exelink/")
     try:
-        log, code, linked, library_names, nobj = run_link(objdir, out, args.strict)
-    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        log, code, linked, library_names, nobj = run_link(objdir, out, args.strict, args.artwork_from)
+    except (OSError, ValueError, VerifyError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
     result = report(log, library_names, objdir)

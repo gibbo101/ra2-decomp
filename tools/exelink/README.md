@@ -52,6 +52,13 @@ LINK exits successfully and writes a fresh `build/exelink/link_strict/strict.exe
 The report and LINK log in the same directory list the remaining unresolved and duplicate
 symbols. This step can run without a retail executable.
 
+To include the Win32 resources in a strict link, add
+`--artwork-from orig/gamemd.exe`. RC builds the dialog, menu and version templates
+from source. The supplied executable provides the icon and cursor groups and their
+images. CVTRES emits a COFF object whose payload addresses LINK resolves at the
+new section RVA. The stream uses CD resource order. A strict link without the option
+continues to work without a retail executable.
+
 The default diagnostic uses `/FORCE /OPT:NOREF` to inventory references across all code.
 Its output image is for inspection only.
 
