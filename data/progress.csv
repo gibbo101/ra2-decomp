@@ -6526,7 +6526,7 @@ address,name,result,size,source,symbol
 0x0052B990,_$E148,MATCH,26,src/init.cpp,_$E148
 0x0052B9B0,FUN_0052B9B0,MATCH,161,src/init.cpp,?FUN_0052B9B0@@YIXPAUHWND__@@@Z
 0x0052BA60,Init_Game,MATCH,4333,src/init.cpp,?Init_Game@@YIHHQAPAD@Z
-0x0052CB50,FUN_0052CB50,MATCH,44,src/init.cpp,?FUN_0052CB50@@YI_NXZ
+0x0052CB50,FUN_0052CB50,MATCH,44,src/init.cpp,?FUN_0052CB50@@YIXXZ
 0x0052CB80,FUN_0052CB80,MATCH,1,src/init.cpp,?FUN_0052CB80@@YIXXZ
 0x0052CB90,Init_Campaigns,MATCH,473,src/init.cpp,?Init_Campaigns@@YIXXZ
 0x0052CD70,Init_Rules,MATCH,1728,src/init.cpp,?Init_Rules@@YI_NXZ
