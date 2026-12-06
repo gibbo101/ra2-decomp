@@ -379,7 +379,7 @@ def prepare_headers(overlay: Path | None) -> Path:
 
 
 def compile_source(src: Path, overlay: Path | None = None, headers: Path | None = None,
-                   out: Path | None = None, extra: tuple[str, ...] = ()) -> tuple[Path | None, str]:
+                   out: Path | None = None, extra: tuple[str, ...] = (), *, flags=None) -> tuple[Path | None, str]:
     """Compile src to an object. `headers` is a directory prepare_headers already filled,
     which the caller keeps; `out` is the object's path; `extra` adds compiler options.
     An .asm file is assembled, only if it is a copy of an archive file."""
@@ -398,7 +398,7 @@ def compile_source(src: Path, overlay: Path | None = None, headers: Path | None 
     if own:
         headers = prepare_headers(overlay)
     try:
-        proc = run_compiler(headers, *extra, f"/Fo{winpath(out)}", winpath(src))
+        proc = run_compiler(headers, *extra, f"/Fo{winpath(out)}", winpath(src), flags=flags)
     finally:
         if own:
             shutil.rmtree(headers, ignore_errors=True)
@@ -427,10 +427,10 @@ def assemble_source(src: Path, out: Path) -> tuple[Path | None, str]:
     return (out if proc.returncode == 0 and out.exists() else None), log
 
 
-def run_compiler(headers: Path, *args: str) -> subprocess.CompletedProcess:
+def run_compiler(headers: Path, *args: str, flags=None) -> subprocess.CompletedProcess:
     """The original compiler with the fixed flags and `headers` (from prepare_headers)."""
     extra = [f"/I{winpath(headers / 'vqalib')}"] if (headers / "vqalib").is_dir() else []
-    cmd = [str(ROOT / "tools/wcl"), *FLAGS, f"/I{winpath(headers)}", *extra, *args]
+    cmd = [str(ROOT / "tools/wcl"), *(FLAGS if flags is None else flags), f"/I{winpath(headers)}", *extra, *args]
     return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
 
 
