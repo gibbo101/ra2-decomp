@@ -4086,6 +4086,10 @@ bool __fastcall Connect_To_Server(Server * server)
 	}
 	return true;
 }
+
+template char ArrayList<Server>::getPointer(Server **, int) const;
+template char ArrayList<Server>::growVector(void);
+
 // FUNCTION: GAMEMD 0x00786D90
 bool Connect_To_Selected_Server(void)
 {
@@ -15031,10 +15035,6 @@ template class VectorClass<tConnInfoStruct *>;
 // ?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ
 template char ArrayList<Channel>::add(Channel &, int);
 template char ArrayList<Channel>::shrinkVector(void);
-bool operator==(Server const &, Server const &);
-bool operator<=(Server const &, Server const &);
-bool operator<(Server const &, Server const &);
-template class ArrayList<Server>;
 template char ArrayList<User>::add(User &, int);
 template char ArrayList<User>::get(User &, int) const;
 template char ArrayList<User>::growVector(void);
