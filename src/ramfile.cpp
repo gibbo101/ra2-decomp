@@ -5,13 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "geometry.h"
+#include "_rules.h"
 #include "ramfile.h"
 #include "radsite.h"
+#include "geometry.h"
 #include "cell.h"
 #include "crc.h"
 #include "map.h"
-#include "_rules.h"
 #include "rules.h"
 #include "scenario.h"
 #include "swizzle.h"
@@ -19,41 +19,41 @@
 #include <cstring>
 
 // SYNTHETIC: GAMEMD 0x0065AF50 SYMBOL
-// _$E2
+// _$E4
 // SYNTHETIC: GAMEMD 0x0065AF80 SYMBOL
-// _$E5
+// _$E7
 // SYNTHETIC: GAMEMD 0x0065AFA0 SYMBOL
-// _$E8
+// _$E10
 // SYNTHETIC: GAMEMD 0x0065AFC0 SYMBOL
-// _$E11
+// _$E13
 // SYNTHETIC: GAMEMD 0x0065AFE0 SYMBOL
-// _$E14
+// _$E16
 // SYNTHETIC: GAMEMD 0x0065B000 SYMBOL
-// _$E17
+// _$E19
 // SYNTHETIC: GAMEMD 0x0065B020 SYMBOL
-// _$E20
+// _$E22
 // SYNTHETIC: GAMEMD 0x0065B060 SYMBOL
-// _$E23
+// _$E25
 // SYNTHETIC: GAMEMD 0x0065B090 SYMBOL
-// _$E26
+// _$E28
 // SYNTHETIC: GAMEMD 0x0065B0C0 SYMBOL
-// _$E29
+// _$E31
 // SYNTHETIC: GAMEMD 0x0065B0F0 SYMBOL
-// _$E32
+// _$E34
 // SYNTHETIC: GAMEMD 0x0065B100 SYMBOL
-// _$E35
+// _$E37
 // SYNTHETIC: GAMEMD 0x0065B120 SYMBOL
-// _$E38
+// _$E40
 // SYNTHETIC: GAMEMD 0x0065B140 SYMBOL
-// _$E49
+// _$E43
 
 
 DynamicVectorClass<RadSiteClass *> RadSites;
 
 // SYNTHETIC: GAMEMD 0x0065B160 SYMBOL
-// _$E102
+// _$E96
 // SYNTHETIC: GAMEMD 0x0065B1A0 SYMBOL
-// _$E100
+// _$E94
 
 // FUNCTION: GAMEMD 0x0065B1E0
 RadSiteClass::RadSiteClass(void) :

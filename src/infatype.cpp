@@ -583,7 +583,6 @@ template class TypeList<AnimTypeClass *>;
 // ?Add@?$DynamicVectorClass@PBVAnimTypeClass@@@@QAE_NABQBVAnimTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x00525400
 // ?ID@?$DynamicVectorClass@PBVAnimTypeClass@@@@UAEHABQBVAnimTypeClass@@@Z
-template class DynamicVectorClass<AnimTypeClass const *>;
 
 // FUNCTION: GAMEMD 0x00525430
 // CCINIClass::Get_VocType_List

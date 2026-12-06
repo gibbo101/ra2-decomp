@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "rocket.h"
 #include "fastmath.h"
@@ -16,7 +17,6 @@
 #include "combat.h"
 #include "foot.h"
 #include "inline.h"
-#include "globals.h"
 #include "rules.h"
 
 // SYNTHETIC: GAMEMD 0x00661CB0 SYMBOL
@@ -46,7 +46,7 @@
 // SYNTHETIC: GAMEMD 0x00661E80 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00661EA0 SYMBOL
-// _$E66
+// _$E60
 
 // FUNCTION: GAMEMD 0x00661EC0
 RocketLocomotionClass::RocketLocomotionClass(void) :

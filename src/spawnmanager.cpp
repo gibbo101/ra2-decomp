@@ -3,8 +3,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "geometry.h"
 #include "spawnmgr.h"
+#include "geometry.h"
 #include "weapon.h"
 #include "animtype.h"
 #include "anim.h"
@@ -49,14 +49,14 @@
 // SYNTHETIC: GAMEMD 0x006B6BD0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006B6BF0 SYMBOL
-// _$E49
+// _$E43
 
 extern "C" const CLSID CLSID_SpawnManagerClass;
 
 // SYNTHETIC: GAMEMD 0x006B6C10 SYMBOL
-// _$E120
+// _$E114
 // SYNTHETIC: GAMEMD 0x006B6C50 SYMBOL
-// _$E118
+// _$E112
 DynamicVectorClass<SpawnManagerClass *> SpawnManagers;
 
 // FUNCTION: GAMEMD 0x006B6C90

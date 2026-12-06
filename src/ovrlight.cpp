@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "ovrlight.h"
 #include "_map.h"
@@ -14,7 +15,6 @@
 #include "bsurface.h"
 #include "dsurface.h"
 #include "getcpu.h"
-#include "globals.h"
 #include "rules.h"
 #include "scenario.h"
 #include "surface.h"
@@ -49,11 +49,11 @@
 // SYNTHETIC: GAMEMD 0x005FF1B0 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x005FF1D0 SYMBOL
-// _$E121
+// _$E115
 DynamicVectorClass<SpotLightClass *> SpotLights;
 
 // SYNTHETIC: GAMEMD 0x005FF210 SYMBOL
-// _$E119
+// _$E113
 
 int *SpotLightMMXBuffer;
 
