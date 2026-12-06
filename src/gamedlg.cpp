@@ -4,12 +4,12 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_map.h"
 #include "geometry.h"
 #include "rect.h"
 
 #include "gamedlg.h"
 
-#include "_map.h"
 #include "_tooltip.h"
 #include "cctooltip.h"
 #include "data.h"
@@ -45,46 +45,46 @@ extern int FUN_00407000(void);
 extern BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // SYNTHETIC: GAMEMD 0x004E1AF0 SYMBOL
-// _$E41
-
-// SYNTHETIC: GAMEMD 0x004E1B10 SYMBOL
 // _$E2
 
+// SYNTHETIC: GAMEMD 0x004E1B10 SYMBOL
+// _$E44
+
 // SYNTHETIC: GAMEMD 0x004E1B40 SYMBOL
-// _$E5
+// _$E47
 
 // SYNTHETIC: GAMEMD 0x004E1B60 SYMBOL
-// _$E8
+// _$E50
 
 // SYNTHETIC: GAMEMD 0x004E1B80 SYMBOL
-// _$E11
+// _$E53
 
 // SYNTHETIC: GAMEMD 0x004E1BA0 SYMBOL
-// _$E14
+// _$E56
 
 // SYNTHETIC: GAMEMD 0x004E1BC0 SYMBOL
-// _$E17
+// _$E59
 
 // SYNTHETIC: GAMEMD 0x004E1BE0 SYMBOL
-// _$E20
+// _$E62
 
 // SYNTHETIC: GAMEMD 0x004E1C20 SYMBOL
-// _$E23
+// _$E65
 
 // SYNTHETIC: GAMEMD 0x004E1C50 SYMBOL
-// _$E26
+// _$E68
 
 // SYNTHETIC: GAMEMD 0x004E1C80 SYMBOL
-// _$E29
+// _$E71
 
 // SYNTHETIC: GAMEMD 0x004E1CB0 SYMBOL
-// _$E32
+// _$E74
 
 // SYNTHETIC: GAMEMD 0x004E1CC0 SYMBOL
-// _$E35
+// _$E77
 
 // SYNTHETIC: GAMEMD 0x004E1CE0 SYMBOL
-// _$E38
+// _$E80
 
 // FUNCTION: GAMEMD 0x004E1D00
 void GameControlsClass::Dialog(void)
