@@ -1,6 +1,6 @@
 address,name,result,size,source,symbol
-0x0040AD60,_$E8,MATCH,22,src/_alpha.cpp,_$E8
-0x0040AD80,_$E6,MATCH,10,src/_alpha.cpp,_$E6
+0x0040AD60,_$E5,MATCH,22,src/_alpha.cpp,_$E5
+0x0040AD80,_$E3,MATCH,10,src/_alpha.cpp,_$E3
 0x0040AD90,_$E34,MATCH,40,src/_astar.cpp,_$E34
 0x0040ADC0,_$E37,MATCH,19,src/_astar.cpp,_$E37
 0x0040ADE0,_$E40,MATCH,19,src/_astar.cpp,_$E40
