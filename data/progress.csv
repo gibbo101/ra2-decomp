@@ -13140,7 +13140,7 @@ address,name,result,size,source,symbol
 0x006ABAC0,SidebarClass::StripClass::FUN_006ABAC0,MATCH,11,src/sidebar.cpp,?FUN_006ABAC0@StripClass@SidebarClass@@QAE_NXZ
 0x006ABAD0,SidebarClass::Abandon_Production,MATCH,141,src/sidebar.cpp,?Abandon_Production@SidebarClass@@QAE_NW4RTTIType@@HPAVFactoryClass@@@Z
 0x006ABB60,SidebarClass::StripClass::Abandon_Production,MATCH,221,src/sidebar.cpp,?Abandon_Production@StripClass@SidebarClass@@QAE_NPBVFactoryClass@@@Z
-0x006ABC40,Zoom_Mode_Control,MATCH,20,src/sidebar.cpp,?Zoom_Mode_Control@@YIXXZ
+0x006ABC40,Zoom_Mode_Control,MATCH,20,src/sidebar.cpp,?Zoom_Mode_Control@SidebarClass@@QAEXXZ
 0x006ABC60,SidebarClass::GetObjectTabIdx,MATCH,103,src/sidebar.cpp,?GetObjectTabIdx@SidebarClass@@SIHW4RTTIType@@H_N@Z
 0x006ABCD0,SidebarClass::GetObjectTabIdxByCat,MATCH,53,src/sidebar.cpp,?GetObjectTabIdxByCat@SidebarClass@@SIHW4RTTIType@@H_N@Z
 0x006ABD10,SidebarClass::FUN_006ABD10,MATCH,29,src/sidebar.cpp,?FUN_006ABD10@SidebarClass@@QAEHXZ
