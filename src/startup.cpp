@@ -1389,7 +1389,7 @@ void Exit_Process(int code)
 	exit(code);
 }
 
-extern SHPReference * DAT_00B0BCF0;
+extern ShapeSet const * DAT_00B0BCF0;
 bool DAT_00B0BCF4;
 
 // FUNCTION: GAMEMD 0x006BEC60
@@ -1423,7 +1423,7 @@ void Emergency_Exit(void)
 
 	if (DAT_00B0BCF4) {
 		if (DAT_00B0BCF0) {
-			delete [] DAT_00B0BCF0;
+			delete [] reinterpret_cast<SHPReference const *>(DAT_00B0BCF0);
 		}
 		DAT_00B0BCF4 = false;
 	}

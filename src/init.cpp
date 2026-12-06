@@ -224,7 +224,7 @@ void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 int DAT_00840A70 = 1;
-extern ShapeSet const * DAT_00B0BCF0;
+ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
 static bool Bootstrap(void);
