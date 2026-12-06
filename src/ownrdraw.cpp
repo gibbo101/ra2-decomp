@@ -9916,10 +9916,10 @@ void ODDrawBitsStrand(Rect const & rect, Surface & surface)
 
 class ConvertClass;
 namespace OwnerDraw { void Paint(HWND window); }
-extern ShapeSet const * DAT_00B0FC80;
-extern ShapeSet const * DAT_00B0FC84;
-extern ShapeSet const * DAT_00B0FC88;
-extern ShapeSet const * DAT_00B0FC8C;
+extern SHPStruct * DAT_00B0FC80;
+extern SHPStruct * DAT_00B0FC84;
+extern SHPStruct * DAT_00B0FC88;
+extern SHPStruct * DAT_00B0FC8C;
 void __fastcall FUN_0072F540(Surface * surface, Rect const * rect, bool flag);
 bool FUN_0072E260(void);
 void __fastcall FUN_0072E450(Surface * surface, Rect const * rect, bool flag);
@@ -9988,7 +9988,7 @@ void __fastcall OwnerDraw::Paint(HWND window)
 			dst.Y = 0;
 			surf->Blit_From(dst, *AlternateSurface, rFull, false, true);
 
-			ShapeSet const * shape;
+			SHPStruct * shape;
 			ConvertClass * palette;
 			if (Session.FUN_0069BBE0()) {
 				int theme = Scen->PlayerSideIndex;
@@ -10008,7 +10008,7 @@ void __fastcall OwnerDraw::Paint(HWND window)
 			}
 			Point2D position(0, 0);
 			if (palette && shape) {
-				Draw_Shape(*surf, *palette, shape, 0, position, dst, SHAPE_WIN_REL);
+				Draw_Shape(*surf, *palette, (ShapeSet const *)shape, 0, position, dst, SHAPE_WIN_REL);
 			}
 		} else {
 			Surface * back = SurfaceCache.GetSurface(DAT_00833654, NULL);
