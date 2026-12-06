@@ -2726,15 +2726,10 @@ bool FootClass::Limbo(void)
 	return(BASECLASS::Limbo());
 }
 
-void __fastcall FUN_004E02C0(void * loco);
-
 // FUNCTION: GAMEMD 0x004DB3C0
 HRESULT STDMETHODCALLTYPE FootClass::Load(IStream * stream)
 {
-	if (Locomotion) {
-		((ILocomotion *)Locomotion)->Release();
-	}
-	Locomotion.Detach();
+	Locomotion.Attach(NULL);
 
 	HRESULT result = TechnoClass::Load(stream);
 	if (SUCCEEDED(result)) {
@@ -2774,9 +2769,7 @@ HRESULT STDMETHODCALLTYPE FootClass::Load(IStream * stream)
 		}
 
 		Locomotion.Detach();
-		FUN_004E02C0(&reinterpret_cast<char &>(Locomotion));
-		Locomotion.Detach();
-		OleLoadFromStream(stream, IID_ILocomotion, (LPVOID *)&reinterpret_cast<char &>(Locomotion));
+		OleLoadFromStream(stream, IID_ILocomotion, (LPVOID *)&Locomotion);
 		unknown_5A0 = NULL;
 		Swizzle_Pointer(&Team);
 		Swizzle_Pointer(&Member);
