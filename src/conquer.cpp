@@ -33,6 +33,7 @@
 #include "logic.h"
 #include "mainloop.h"
 #include "movie.h"
+#include "movies.h"
 #include "mplayer.h"
 #include "msgloop.h"
 #include "netdlg.h"
@@ -80,9 +81,6 @@ void __fastcall SetNavCycleMode(int mode);
 extern BeaconManagerClass BeaconManager;
 
 void __fastcall Audio_Update(void);
-struct CallBackObject { virtual void V0(); virtual void V1(); virtual void V2(); };
-extern CallBackObject ** DAT_00B45B5C;
-extern int DAT_00B45B68;
 extern bool g_ConnectionLost;
 extern int g_SuspendChatPump;
 time_t DAT_0089E9B0;
@@ -403,8 +401,11 @@ void Serial_Call_Back(void)
 void Call_Back(void)
 {
 	Audio_Update();
-	if (DAT_00B45B68 > 0 && DAT_00B45B5C[0] != NULL) {
-		DAT_00B45B5C[0]->V2();
+	if (IngameVQ.Count() > 0) {
+		MovieHandle * movie = IngameVQ[0];
+		if (movie != NULL) {
+			movie->Waiting();
+		}
 	}
 
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
