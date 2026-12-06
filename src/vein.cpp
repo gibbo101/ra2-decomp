@@ -51,7 +51,6 @@
 
 static bool * GlobalGrowthState = NULL;
 
-#include "filesystem.h"
 void const * VeinholeMonsterClass::MonsterShape = NULL;
 
 inline VeinholeLogic::VeinholeLogic(bool) :
@@ -415,6 +414,8 @@ void VeinholeMonsterClass::Draw_All(void)
 		VeinholeMonsters[i]->Draw_It();
 	}
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x0074D450
 void VeinholeMonsterClass::Init(TheaterType theater)

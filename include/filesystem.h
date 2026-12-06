@@ -5,4 +5,8 @@
 struct FileSystem {
 	static void const * LoadFile(char const * name, bool as_shape);
 	static void * LoadWholeFileEx(char const * name, bool & allocated);
+
+	static unsigned char * GRFXTXT_PAL;
+	static class SHPStruct * GRFXTXT_SHP;
+	static class ConvertClass * GRFXTXT_Convert;
 };

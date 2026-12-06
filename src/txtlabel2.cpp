@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "filesystem.h"
 #include "geometry.h"
 #include "rect.h"
 #include "rgb.h"
@@ -369,6 +368,8 @@ ConvertClass * FUN_0072B050(void)
 {
 	return DAT_00B0FB78;
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x0072B060
 void FUN_0072B060(void)

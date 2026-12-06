@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "filesystem.h"
 #include "geometry.h"
 #include "rect.h"
 
@@ -467,6 +466,8 @@ static Rect Brief_Rect(void)
 	FUN_00554100(&rect);
 	return rect;
 }
+
+#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x00552D60
 void LoadProgressMgr::Draw(void)
