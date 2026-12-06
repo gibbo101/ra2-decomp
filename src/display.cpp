@@ -2750,7 +2750,7 @@ void DisplayClass::Update_Cell_Colors(void)
 }
 
 extern bool DAT_00A8F7D8;
-extern wchar_t DAT_008A0630[];
+wchar_t DAT_008A0630[100];
 
 // FUNCTION: GAMEMD 0x004AE4F0
 char const * DisplayClass::Help_Text(int id)
