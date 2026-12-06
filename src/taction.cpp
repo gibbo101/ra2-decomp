@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "taction.h"
 #include "_keyboar.h"
@@ -24,7 +25,6 @@
 #include "combat.h"
 #include "empulse.h"
 #include "foot.h"
-#include "globals.h"
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
@@ -129,11 +129,11 @@ VoxType __fastcall Vox_From_Name(char const * name);
 // SYNTHETIC: GAMEMD 0x006DCF40 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006DCF60 SYMBOL
-// _$E47
+// _$E41
 // SYNTHETIC: GAMEMD 0x006DCF80 SYMBOL
-// _$E173
+// _$E167
 // SYNTHETIC: GAMEMD 0x006DCFC0 SYMBOL
-// _$E171
+// _$E165
 
 // FUNCTION: GAMEMD 0x006DD000
 TActionClass::TActionClass(void) :

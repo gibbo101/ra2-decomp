@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "geometry.h"
 #include "tevent.h"
+#include "geometry.h"
 #include "building.h"
 #include "builtype.h"
 #include "globals.h"
@@ -49,11 +49,11 @@
 // SYNTHETIC: GAMEMD 0x0071E5E0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0071E600 SYMBOL
-// _$E47
+// _$E41
 // SYNTHETIC: GAMEMD 0x0071E620 SYMBOL
-// _$E86
+// _$E80
 // SYNTHETIC: GAMEMD 0x0071E660 SYMBOL
-// _$E84
+// _$E78
 DynamicVectorClass<TEventClass *> Events;
 
 

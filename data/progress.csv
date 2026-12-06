@@ -14473,9 +14473,9 @@ address,name,result,size,source,symbol
 0x006DCF10,_$E32,MATCH,15,src/taction.cpp,_$E32
 0x006DCF20,_$E35,MATCH,18,src/taction.cpp,_$E35
 0x006DCF40,_$E38,MATCH,26,src/taction.cpp,_$E38
-0x006DCF60,_$E47,MATCH,23,src/taction.cpp,_$E47
-0x006DCF80,_$E173,MATCH,61,src/taction.cpp,_$E173
-0x006DCFC0,_$E171,MATCH,59,src/taction.cpp,_$E171
+0x006DCF60,_$E41,MATCH,23,src/taction.cpp,_$E41
+0x006DCF80,_$E167,MATCH,61,src/taction.cpp,_$E167
+0x006DCFC0,_$E165,MATCH,59,src/taction.cpp,_$E165
 0x006DD000,TActionClass::TActionClass,MATCH,379,src/taction.cpp,??0TActionClass@@QAE@XZ
 0x006DD180,TActionClass::TActionClass,MATCH,46,src/taction.cpp,??0TActionClass@@QAE@ABVNoInitClass@@@Z
 0x006DD1B0,TActionClass::~TActionClass,MATCH,271,src/taction.cpp,??1TActionClass@@UAE@XZ
@@ -14669,9 +14669,9 @@ address,name,result,size,source,symbol
 0x006E4CF0,_$E32,MATCH,15,src/tag.cpp,_$E32
 0x006E4D00,_$E35,MATCH,18,src/tag.cpp,_$E35
 0x006E4D20,_$E38,MATCH,26,src/tag.cpp,_$E38
-0x006E4D40,_$E47,MATCH,23,src/tag.cpp,_$E47
-0x006E4D60,_$E107,MATCH,61,src/tag.cpp,_$E107
-0x006E4DA0,_$E105,MATCH,59,src/tag.cpp,_$E105
+0x006E4D40,_$E41,MATCH,23,src/tag.cpp,_$E41
+0x006E4D60,_$E101,MATCH,61,src/tag.cpp,_$E101
+0x006E4DA0,_$E99,MATCH,59,src/tag.cpp,_$E99
 0x006E4DE0,TagClass::TagClass,MATCH,380,src/tag.cpp,??0TagClass@@QAE@PAVTagTypeClass@@@Z
 0x006E4F60,TagClass::~TagClass,MATCH,708,src/tag.cpp,??1TagClass@@UAE@XZ
 0x006E5230,TagClass::Mark_To_Delete,MATCH,92,src/tag.cpp,?Mark_To_Delete@TagClass@@QAEXXZ
@@ -14964,7 +14964,7 @@ address,name,result,size,source,symbol
 0x006F0610,_$E32,MATCH,15,src/teamtype.cpp,_$E32
 0x006F0620,_$E35,MATCH,18,src/teamtype.cpp,_$E35
 0x006F0640,_$E38,MATCH,26,src/teamtype.cpp,_$E38
-0x006F0660,_$E59,MATCH,23,src/teamtype.cpp,_$E59
+0x006F0660,_$E53,MATCH,23,src/teamtype.cpp,_$E53
 0x006F0680,_ahtoi,MATCH,89,src/teamtype.cpp,?_ahtoi@@YIHPBD@Z
 0x006F06E0,TeamTypeClass::TeamTypeClass,MATCH,524,src/teamtype.cpp,??0TeamTypeClass@@QAE@PBD@Z
 0x006F08F0,TeamTypeClass::~TeamTypeClass,MATCH,194,src/teamtype.cpp,??1TeamTypeClass@@UAE@XZ
@@ -15586,9 +15586,9 @@ address,name,result,size,source,symbol
 0x0071E5B0,_$E32,MATCH,15,src/tevent.cpp,_$E32
 0x0071E5C0,_$E35,MATCH,18,src/tevent.cpp,_$E35
 0x0071E5E0,_$E38,MATCH,26,src/tevent.cpp,_$E38
-0x0071E600,_$E47,MATCH,23,src/tevent.cpp,_$E47
-0x0071E620,_$E86,MATCH,61,src/tevent.cpp,_$E86
-0x0071E660,_$E84,MATCH,59,src/tevent.cpp,_$E84
+0x0071E600,_$E41,MATCH,23,src/tevent.cpp,_$E41
+0x0071E620,_$E80,MATCH,61,src/tevent.cpp,_$E80
+0x0071E660,_$E78,MATCH,59,src/tevent.cpp,_$E78
 0x0071E6A0,TEventClass::TEventClass,MATCH,352,src/tevent.cpp,??0TEventClass@@QAE@XZ
 0x0071E800,TEventClass::TEventClass,MATCH,46,src/tevent.cpp,??0TEventClass@@QAE@ABVNoInitClass@@@Z
 0x0071E830,TEventClass::~TEventClass,MATCH,267,src/tevent.cpp,??1TEventClass@@UAE@XZ
@@ -15896,7 +15896,7 @@ address,name,result,size,source,symbol
 0x00726C10,_$E32,MATCH,15,src/trigtype.cpp,_$E32
 0x00726C20,_$E35,MATCH,18,src/trigtype.cpp,_$E35
 0x00726C40,_$E38,MATCH,26,src/trigtype.cpp,_$E38
-0x00726C60,_$E50,MATCH,23,src/trigtype.cpp,_$E50
+0x00726C60,_$E44,MATCH,23,src/trigtype.cpp,_$E44
 0x00726C80,TriggerTypeClass::TriggerTypeClass,MATCH,374,src/trigtype.cpp,??0TriggerTypeClass@@QAE@PBD@Z
 0x00726E00,TriggerTypeClass::~TriggerTypeClass,MATCH,329,src/trigtype.cpp,??1TriggerTypeClass@@UAE@XZ
 0x00726F50,TriggerTypeClass::Is_Cross_Vertical,MATCH,33,src/trigtype.cpp,?Is_Cross_Vertical@TriggerTypeClass@@QBE_NXZ

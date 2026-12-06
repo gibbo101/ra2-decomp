@@ -5,12 +5,12 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "tag.h"
 #include "_map.h"
 #include "cell.h"
 #include "crc.h"
-#include "globals.h"
 #include "house.h"
 #include "houstype.h"
 #include "noinit.h"
@@ -50,13 +50,13 @@
 // SYNTHETIC: GAMEMD 0x006E4D20 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006E4D40 SYMBOL
-// _$E47
+// _$E41
 
 // SYNTHETIC: GAMEMD 0x006E4D60 SYMBOL
-// _$E107
+// _$E101
 
 // SYNTHETIC: GAMEMD 0x006E4DA0 SYMBOL
-// _$E105
+// _$E99
 DynamicVectorClass<TagClass *> Tags;
 
 // FUNCTION: GAMEMD 0x006E4DE0
