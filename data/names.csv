@@ -6330,3 +6330,4 @@ address,name,symbol,evidence
 0x007EEF3C,ColorOp,?ColorOp@@3KB,4 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
+0x00A8ED90,VisceroidsAsSnoBees,?VisceroidsAsSnoBees@@3_NA,OriginalCheats at 0x00825C28 points its PENGO entry at this byte; Cheat_Disable and Cheat_Key_Process use the table state pointers

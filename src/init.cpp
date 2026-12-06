@@ -5928,3 +5928,10 @@ const char * DAT_00825C6C = "sov1";
 const char * DAT_00825C70 = "tut1";
 
 char DAT_00A8F5B4[128];
+
+CheatEntryStruct OriginalCheats[] = {
+	{ &VisceroidsAsSnoBees, "PENGO", " PG", false },
+	{ &Just4Fun, "THETEAM", NULL, false },
+	{ &Options.AllowHiResModes, "HIRES", " RS", false },
+	{ &Debug_IngameModeChange, "TOGGLE", NULL, true },
+};

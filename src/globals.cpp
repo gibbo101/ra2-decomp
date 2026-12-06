@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+bool VisceroidsAsSnoBees = false;
 #include "_surface.h"
 #include "geometry.h"
 #include "rect.h"
