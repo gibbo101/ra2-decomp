@@ -3,13 +3,11 @@
 // Copyright 2025 Electronic Arts Inc.
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #include "always.h"
-#include "coord.h"
-#include "rect.h"
-#include "geometry.h"
 #include <string.h>
 #include <stdio.h>
 #include "ccrand.h"
 #include "voc.h"
+#include "geometry.h"
 #include "audevent.h"
 #include "audcache.h"
 #include "auddev.h"
