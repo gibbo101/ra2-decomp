@@ -172,7 +172,7 @@ class InfantryClass : public FootClass
 
 	private:
 
-		static DoStruct const MasterDoControls[DO_COUNT];
+		static DoStruct const MasterDoControls[];
 
 		static char const * const INI_Name;
 };
