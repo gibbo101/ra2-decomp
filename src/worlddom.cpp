@@ -76,9 +76,11 @@ Wstring & __fastcall WDT_Faction_Name(int side)
 		case 1: return dis;
 		case 2: return all;
 		case 3: return sov;
+		default: {
+			static Wstring xx("xx");
+			return xx;
+		}
 	}
-	static Wstring xx("xx");
-	return xx;
 }
 
 // SYNTHETIC: GAMEMD 0x007AF390 SYMBOL
@@ -280,8 +282,8 @@ GraphicMenu * __fastcall Do_Graphic_Menu(Wstring const & ini, Wstring const & na
 int __fastcall WDT_Theater_Choice_Menu(int side)
 {
 	char buffer[128];
-
-	sprintf(buffer, "TheaterChoice%sMenu", *WorldDominationTour::FUN_007AF2A0(side));
+	Wstring const & faction = WDT_Faction_Name(side);
+	sprintf(buffer, "TheaterChoice%sMenu", faction.c_str());
 	GraphicMenu * gmenu = Do_Graphic_Menu("WDTChoiceMD.ini", buffer);
 	if (gmenu == NULL) {
 		return 0;
