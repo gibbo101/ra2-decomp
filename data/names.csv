@@ -1865,6 +1865,7 @@ address,name,symbol,evidence
 0x0089F800,CELL_LEPTON_DIAG,src/crate.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E5 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F858,LEVEL_LEPTON_H,src/crate.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F8E8,RECT_NONE,src/credits.cpp::_RECT_NONE,Matched initializer _$E2 in src/credits.cpp initializes it; 4 references in 1 matched function agree
+0x0089F860,Format_Time::buffer,src/credits.cpp::_?buffer@?1??Format_Time@@YIPBGH@Z@4PAGA,CreditClass::Graphic_Logic formats and prints the same wide text at this address. The next mapped object starts 128 bytes later.
 0x0089F900,CELL_LEPTON_DIAG,src/credits.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E73 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F958,LEVEL_LEPTON_H,src/credits.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E100 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F960,RECT_NONE,src/data.cpp::_RECT_NONE,Matched initializer _$E2 in src/data.cpp initializes it; 4 references in 1 matched function agree
