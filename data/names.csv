@@ -6320,18 +6320,15 @@ address,name,symbol,evidence
 0x00B0B46C,SidebarClass::SidebarMiddleShape,?SidebarMiddleShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
 0x00B0B470,SidebarClass::SidebarBottomShape,?SidebarBottomShape@SidebarClass@@2PBVShapeSet@@B,4 original operands in 3 matched functions resolve to this storage after accounting for the field offsets.
 0x007ED3D0,MapClass::RadiusCount,?RadiusCount@MapClass@@2QBHB,15 original operands in 9 matched functions resolve to this storage after accounting for the field offsets.
-0x007ED3D0,MapClass::RadiusCount,?RadiusCount@MapClass@@2QBHB,15 original operands in 9 matched functions resolve to this storage after accounting for the field offsets.
 0x00816514,AudioSystemDSD,?AudioSystemDSD@@3PAUAudioSystemMaster@@A,2 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x00A8F7F8,Int<64>::Remainder,?Remainder@?$Int@$0EA@@@2V1@A,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
 0x00822D00,BuildNumber,?BuildNumber@@3PADA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
-0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF38,ColorAction,?ColorAction@@3KB,8 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF34,ColorPrivAction,?ColorPrivAction@@3KB,5 original operands in 5 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF30,ColorPriv,?ColorPriv@@3KB,12 original operands in 6 matched functions resolve to this storage after accounting for the field offsets.
 0x00AC1178,IsColorChangePending,?IsColorChangePending@@3HA,1 original operand in 1 matched function resolve to this storage after accounting for the field offsets.
 0x007EEF3C,ColorOp,?ColorOp@@3KB,4 original operands in 4 matched functions resolve to this storage after accounting for the field offsets.
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
-0x007EEF2C,ColorUser,?ColorUser@@3KB,7 original operands in 7 matched functions resolve to this storage after accounting for the field offsets.
 0x00A8ED90,VisceroidsAsSnoBees,?VisceroidsAsSnoBees@@3_NA,OriginalCheats at 0x00825C28 points its PENGO entry at this byte; Cheat_Disable and Cheat_Key_Process use the table state pointers
 0x00ABECA0,seed_text,src/mapgen.cpp::_?seed_text@?1??Set_Settings@MapSeedClass@@QAEXPAUHWND__@@@Z@4PADA,MapSeedClass::Set_Settings at 0x00596E50 formats Seed and sends the same buffer to the dialog; the base RA2 function uses a 24-byte static buffer.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
