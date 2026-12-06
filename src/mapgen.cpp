@@ -151,7 +151,6 @@ extern char const * DAT_0082B048[4];
 extern char const * DAT_0082B060[4];
 extern char const * DAT_0082B070[4];
 
-extern char DAT_00ABECA0[];
 extern int DAT_0082B0A8[];
 extern int DAT_0082B0BC[];
 extern int DAT_0082B10C[];
@@ -3039,6 +3038,7 @@ done:
 // FUNCTION: GAMEMD 0x00596E50
 void MapSeedClass::Set_Settings(HWND dialog)
 {
+	static char seed_text[24];
 	HWND handle;
 	LRESULT item;
 	int i;
@@ -3101,8 +3101,8 @@ void MapSeedClass::Set_Settings(HWND dialog)
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
 	handle = GetDlgItem(dialog, 0x3FB);
-	sprintf(DAT_00ABECA0, "%d", Seed);
-	SendMessageA(handle, 0x4B4, 0, (LPARAM)DAT_00ABECA0);
+	sprintf(seed_text, "%d", Seed);
+	SendMessageA(handle, 0x4B4, 0, (LPARAM)seed_text);
 
 	handle = GetDlgItem(dialog, 0x3EB);
 	int players = NumPlayers;
