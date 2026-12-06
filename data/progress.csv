@@ -16853,12 +16853,12 @@ address,name,result,size,source,symbol
 0x00752700,VoxClass::Play,MATCH,95,src/vox.cpp,?Play@VoxClass@@SIXPBDHH@Z
 0x00752760,Speak_AI,MATCH,572,src/vox.cpp,?Speak_AI@@YIXXZ
 0x007529A0,Speech_Stop,MATCH,55,src/vox.cpp,?Speech_Stop@@YIX_N@Z
-0x007529E0,FUN_007529E0,MATCH,86,src/vox.cpp,?FUN_007529E0@@YIHXZ
+0x007529E0,Is_Speaking,MATCH,86,src/vox.cpp,?Is_Speaking@@YI_NXZ
 0x00752A40,VoxClass::SilenceIndex,MATCH,107,src/vox.cpp,?SilenceIndex@VoxClass@@SIXH@Z
 0x00752AB0,Set_Speech_Volume,MATCH,25,src/vox.cpp,?Set_Speech_Volume@@YIXH@Z
 0x00752AD0,Aux_Stream_Init,MATCH,99,src/vox.cpp,?Aux_Stream_Init@@YIHXZ
 0x00752B40,Aux_Stream_Shutdown,MATCH,37,src/vox.cpp,?Aux_Stream_Shutdown@@YIXXZ
-0x00752B70,FUN_00752B70,MATCH,292,src/vox.cpp,?FUN_00752B70@@YIHH@Z
+0x00752B70,Play_Taunt,MATCH,292,src/vox.cpp,?Play_Taunt@@YIHD@Z
 0x00752CA0,FUN_00752CA0,MATCH,16,src/vox.cpp,?FUN_00752CA0@@YIXXZ
 0x00752CB0,VoxClass::VoxClass,MATCH,165,src/vox.cpp,??0VoxClass@@QAE@PBD@Z
 0x00752D60,VoxClass::~VoxClass,MATCH,76,src/vox.cpp,??1VoxClass@@QAE@XZ

@@ -1964,7 +1964,6 @@ void RadarClass::Update_Transmission(void)
 	}
 }
 
-int FUN_007529E0(void);
 void Movie_Audio_Resume(void);
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);
@@ -1978,7 +1977,7 @@ void RadarClass::Play_Movie(void)
 	bool finished;
 
 	if (!unknown_bool_14BD && has) {
-		FUN_007529E0();
+		Is_Speaking();
 	}
 
 	if (FullRedraw == true && !unknown_bool_14BD) {

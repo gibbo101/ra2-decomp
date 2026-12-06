@@ -1107,7 +1107,6 @@ void __fastcall Speech_Stop(bool a);
 void __fastcall FUN_00752CA0(void);
 void __fastcall Audio_Level_Fade_To_Zero(AudioLevel * p);
 void __fastcall AudioLevelWaitFade(AudioLevel * p);
-bool __fastcall FUN_007529E0(void);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 bool Net2Init_Network(void);
 namespace CopyProtection { bool CheckProtectedData(void); }
@@ -1141,7 +1140,7 @@ void Do_Win(void)
 
 	int timeout = TickCount + 300;
 
-	while (FUN_007529E0() && timeout > TickCount) {
+	while (Is_Speaking() && timeout > TickCount) {
 		Call_Back();
 	}
 
@@ -1360,7 +1359,7 @@ void Do_Lose(void)
 
 	int timeout = TickCount + 300;
 
-	while (FUN_007529E0() && timeout > TickCount) {
+	while (Is_Speaking() && timeout > TickCount) {
 		Call_Back();
 	}
 
@@ -1562,7 +1561,7 @@ void Do_Abort(void)
 
 	int timeout = TickCount + 300;
 
-	while (FUN_007529E0() && timeout > TickCount) {
+	while (Is_Speaking() && timeout > TickCount) {
 		Call_Back();
 	}
 

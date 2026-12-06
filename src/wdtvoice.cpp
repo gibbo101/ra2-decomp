@@ -214,7 +214,6 @@ bool YRVoices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & ou
 	return(WDT_Random_Pick_Sound_Filename(side, VoiceIndexes[outcome][1], out));
 }
 
-extern bool FUN_007529E0(void);
 
 extern char DAT_00889F64[];
 
@@ -244,7 +243,7 @@ void YRVoices::Queue(int category, int outcome, bool emphasis, bool count_queued
 	Discard();
 	Wstring name;
 	if (Pick_Standard_Voice(category, outcome, name)) {
-		if (!FUN_007529E0()) {
+		if (!Is_Speaking()) {
 			Timer = delay;
 		}
 		QueuedSamples.Add(name);
@@ -269,7 +268,7 @@ void YRVoices::Queue(int voice, bool count_queued, int delay)
 	Discard();
 	Wstring name;
 	if (Pick_Standalone_Voice(voice, name)) {
-		if (!FUN_007529E0()) {
+		if (!Is_Speaking()) {
 			Timer = delay;
 		}
 		QueuedSamples.Add(name);
@@ -283,7 +282,7 @@ void YRVoices::Queue(int voice, bool count_queued, int delay)
 // WorldDominationTour::YRVoices::Advance
 void YRVoices::Advance(void)
 {
-	if (Timer == 0 && QueuedSamples.Count() > 0 && !FUN_007529E0()) {
+	if (Timer == 0 && QueuedSamples.Count() > 0 && !Is_Speaking()) {
 		if (!IsIdle) {
 			QueuedSamples.Delete_Index(0);
 			if (QueuedSampleCount > 0) {
@@ -338,7 +337,7 @@ void YRVoices::Cleanup(void)
 // WorldDominationTour::YRVoices::Playing
 bool YRVoices::Playing(void)
 {
-	return(FUN_007529E0());
+	return(Is_Speaking());
 }
 
 // FUNCTION: GAMEMD 0x00771800
