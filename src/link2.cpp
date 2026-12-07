@@ -179,7 +179,6 @@ void LineTrail::Delete_All(void)
 // ?ID@?$DynamicVectorClass@PAVLineTrail@@@@UAEHPBQAVLineTrail@@@Z
 // TEMPLATE: GAMEMD 0x00556F00
 // ?GetItem@?$VectorClass@PAVLineTrail@@@@UBEPAVLineTrail@@H@Z
-template class DynamicVectorClass<LineTrail *>;
 
 // TEMPLATE: GAMEMD 0x00556F10
 // ??8?$VectorClass@PAVLineTrail@@@@UBE_NABV0@@Z
@@ -187,7 +186,6 @@ template class DynamicVectorClass<LineTrail *>;
 // ?Resize@?$VectorClass@PAVLineTrail@@@@UAE_NHPBQAVLineTrail@@@Z
 // TEMPLATE: GAMEMD 0x00557000
 // ?Clear@?$VectorClass@PAVLineTrail@@@@UAEXXZ
-template class VectorClass<LineTrail *>;
 
 // TEMPLATE: GAMEMD 0x00557030
 // ?ID@?$VectorClass@PAVLineTrail@@@@UAEHABQAVLineTrail@@@Z
