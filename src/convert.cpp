@@ -1067,7 +1067,6 @@ void ConvertClass::Reinitialize_Hicolor_Tables(int redleft, int redright, int gr
 	}
 }
 
-template class BlitTransXlat<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004912B0
 // ?BlitForward@?$BlitTransXlat@G@@UBEXPAXPBXHH00HH@Z
@@ -1080,7 +1079,6 @@ template class BlitTransXlat<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00491390
 // ?Clear@?$DynamicVectorClass@PAVConvertClass@@@@UAEXXZ
-template class DynamicVectorClass<ConvertClass *>;
 
 // TEMPLATE: GAMEMD 0x004913C0
 // ?ID@?$DynamicVectorClass@PAVConvertClass@@@@UAEHPBQAVConvertClass@@@Z
@@ -1831,13 +1829,11 @@ template class RLEBlitTransLucent25ZReadWrite<unsigned short>;
 // ?Blit@?$RLEBlitTransXlatAlpha@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004979D0
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlatAlpha@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransXlatAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497A10
 // ?Blit@?$RLEBlitTransZRemapXlatAlpha@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497B40
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlatAlpha@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlatAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497B80
 // ?Blit@?$RLEBlitTransLucent75Alpha@G@@UBEXPAXPBXHHH00HH0@Z
@@ -2376,7 +2372,6 @@ template class RLEBlitTransLucent25AlphaZReadWrite<unsigned short>;
 
 // SYNTHETIC: GAMEMD 0x0049B0E0
 // ??_G?$VectorClass@PAVConvertClass@@@@UAEPAXI@Z
-template class VectorClass<ConvertClass *>;
 
 // SYNTHETIC: GAMEMD 0x0049B130
 // ??_G?$DynamicVectorClass@PAVConvertClass@@@@UAEPAXI@Z
