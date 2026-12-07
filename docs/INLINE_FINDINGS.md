@@ -521,3 +521,34 @@ decisions with VC6 with zero differences.
 - Not measured: `goto` and labels, bit-fields, `__int64`, and arrays of classes with `new[]`/`delete[]`.
 - The weights are for `/Ob2` with the game flags; `/Ob1` modules were not probed.
 - Audio_Visual_Rules (2..8 units short) and BounceClass::AI were not replayed: their natural forms live in headers. The Get_VocType note that extra extern calls before the sounds change nothing is worth re-reading against the pool rule, under which each extern call statement in the caller raises a pool above its floor by twice its weight.
+
+## TVelocity2D and TVelocity3D (7 December 2026)
+
+### Exe facts
+| Member | Out-of-line copy | Sites (expanded / called) |
+|---|---|---|
+| TVelocity2D::Set_Yaw | none | 8 / 0 |
+| TVelocity3D::Get_Pitch | 0x0041C2E0 (Horizontal_Speed inlined into it) | 9 / 4: AircraftClass::Fire_At x2, Projectile_Motion inside an expanded Set_Pitch and once more |
+| Set_Pitch | 0x005B2A30 | 7 / 1 (Projectile_Motion) |
+| Set_Speed | none | 9 / 0 |
+| Horizontal_Speed | 0x0041C350 | 4 / 6 |
+| Magnitude, Get_Yaw | none | all expanded |
+| Speed / Nonzero_Check | 3D 0x0041C3C0 / 0x0041C3F0, 2D 0x0041C430 / 0x0041C460 | called from Fire_At, Shrapnel, Projectile_Motion |
+
+No constructor has an out-of-line copy. Frames: Fire_At 0x6c, BulletClass::AI 0x198, Projectile_Motion 0x8c.
+
+### Against TibSun's velocity.h
+- `TVelocity3D(x, y, z)`: YR's `: BASECLASS(x, y), Z(z)` is true. TibSun's TVelocity2D temporary shrinks Fire_At's frame to 0x64 (86.3%) and adds 49 bytes to BulletClass::AI (80.9%).
+- Set_Speed: YR's two locals are true. TibSun's single `speed_ratio` loses Shrapnel (99.7%) and Do_MISSION_MISSILE (99.8%), (b); `*this *= speed / Speed()` keeps operator*= a call where the exe expands it, (a) in four functions.
+- Magnitude is a YR member of its own. Its parenthesised `(X*X)+(Y*Y)+(Z*Z)` and Speed's `X*X+Y*Y+Z*Z` both appear in BulletClass::AI; Speed() at the Magnitude sites loses AI and Projectile_Motion, (b).
+- YR's `TVelocity3D(BASECLASS const & planar, T z)` replaces TibSun's `(double angle, T magnitude)`. Projectile_Motion and BulletClass::AI need it: TibSun's spellings give 93.3% (a) and 86.6%. Declaring TibSun's angle constructor unused flips Print_CRCs and WinMain by declaration weight; the exe has no evidence either way.
+- Set_Yaw, Get_Pitch, Set_Pitch, Horizontal_Speed, Nonzero_Check, Yaw, Pitch, Get_Yaw, operator+= and operator*= are TibSun's bodies unchanged.
+
+### Placement
+Get_Pitch or Set_Yaw moved out of the class, or the planar constructor moved in, changes no inline decision; only declaration weight flips Print_CRCs and WinMain. The exe cannot tell in-class from out-of-class bodies, so the TibSun-style in-class inlines stay.
+
+### For OpenTS (question 6)
+Set_Yaw, Get_Pitch, Set_Pitch, Set_Speed and Horizontal_Speed are inline members. The out-of-line copies are COMDAT instances emitted where a caller's budget refused a site, not non-inline definitions: Get_Pitch is called only when nested in an expanded Set_Pitch or as a late argument in a large function, and Set_Yaw always expands. YR's base-initialising TVelocity3D constructor gives the real frames, the opposite direction to TibSun's.
+
+### Kept
+velocity.h unchanged.
