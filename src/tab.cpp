@@ -139,8 +139,8 @@ int DAT_00B0CC38;
 int DAT_00B0CC24;
 int DAT_00B0CB54;
 int DAT_00B0CC2C;
-int DAT_00B0CC20;
-int DAT_00B0CD28;
+int Team01CommandIndex;
+int Team03CommandIndex;
 
 struct FileSystem {
 	static void * __fastcall LoadWholeFileEx(char const * name, bool & allocated);
@@ -172,24 +172,24 @@ void __fastcall FUN_006CFDB0(int count)
 // FUNCTION: GAMEMD 0x006CFDF0
 bool __fastcall Is_Team_Command(int value)
 {
-	return value >= DAT_00B0CC20 && value <= DAT_00B0CD28;
+	return value >= Team01CommandIndex && value <= Team03CommandIndex;
 }
 
 // FUNCTION: GAMEMD 0x006CFE10
 int __fastcall Team_Number(int value)
 {
-	return value - DAT_00B0CC20 + 1;
+	return value - Team01CommandIndex + 1;
 }
 
-int DAT_00B0CD24;
-int DAT_00B0CB3C;
-int DAT_00B0C1B8;
-int DAT_00B0CB20;
-int DAT_00B0CB68;
-int DAT_00B0CC1C;
-int DAT_00B0CB6C;
-int DAT_00B0CC28;
-int DAT_00B0CB38;
+int AttackMoveCommandIndex;
+int BeaconCommandIndex;
+int CheerCommandIndex;
+int DeployCommandIndex;
+int GuardCommandIndex;
+int PlanningModeCommandIndex;
+int StopCommandIndex;
+int Team02CommandIndex;
+int TypeSelectCommandIndex;
 
 void __fastcall FUN_00637060(INoticeSink * sink);
 
@@ -201,17 +201,17 @@ TabClass::TabClass(void) :
 	IsToRedraw(true),
 	unknown_byte_5546(true)
 {
-	DAT_00B0CD24 = FUN_006CFCC0("AttackMove");
-	DAT_00B0CB3C = FUN_006CFCC0("Beacon");
-	DAT_00B0C1B8 = FUN_006CFCC0("Cheer");
-	DAT_00B0CB20 = FUN_006CFCC0("Deploy");
-	DAT_00B0CB68 = FUN_006CFCC0("Guard");
-	DAT_00B0CC1C = FUN_006CFCC0("PlanningMode");
-	DAT_00B0CB6C = FUN_006CFCC0("Stop");
-	DAT_00B0CC20 = FUN_006CFCC0("Team01");
-	DAT_00B0CC28 = FUN_006CFCC0("Team02");
-	DAT_00B0CD28 = FUN_006CFCC0("Team03");
-	DAT_00B0CB38 = FUN_006CFCC0("TypeSelect");
+	AttackMoveCommandIndex = FUN_006CFCC0("AttackMove");
+	BeaconCommandIndex = FUN_006CFCC0("Beacon");
+	CheerCommandIndex = FUN_006CFCC0("Cheer");
+	DeployCommandIndex = FUN_006CFCC0("Deploy");
+	GuardCommandIndex = FUN_006CFCC0("Guard");
+	PlanningModeCommandIndex = FUN_006CFCC0("PlanningMode");
+	StopCommandIndex = FUN_006CFCC0("Stop");
+	Team01CommandIndex = FUN_006CFCC0("Team01");
+	Team02CommandIndex = FUN_006CFCC0("Team02");
+	Team03CommandIndex = FUN_006CFCC0("Team03");
+	TypeSelectCommandIndex = FUN_006CFCC0("TypeSelect");
 	FUN_00637060(this);
 }
 
@@ -322,16 +322,16 @@ bool TabClass::Activate(int control)
 
 extern Rect * DAT_00B0FC58;
 extern int DAT_007F5BFC;
-extern int DAT_00B0CD24;
-extern int DAT_00B0CB3C;
-extern int DAT_00B0C1B8;
-extern int DAT_00B0CB20;
-extern int DAT_00B0CB68;
-extern int DAT_00B0CC1C;
-extern int DAT_00B0CB6C;
-extern int DAT_00B0CC20;
-extern int DAT_00B0CD28;
-extern int DAT_00B0CB38;
+extern int AttackMoveCommandIndex;
+extern int BeaconCommandIndex;
+extern int CheerCommandIndex;
+extern int DeployCommandIndex;
+extern int GuardCommandIndex;
+extern int PlanningModeCommandIndex;
+extern int StopCommandIndex;
+extern int Team01CommandIndex;
+extern int Team03CommandIndex;
+extern int TypeSelectCommandIndex;
 
 void FUN_00731AF0(void);
 void Command_Beacon(void);
@@ -489,23 +489,23 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 	int key = input;
 	if (key >= 0x80D6 && key < 0x80EF) {
 		int command = (key & ~0x8000) - 0xD6;
-		if (command == DAT_00B0CD24) {
+		if (command == AttackMoveCommandIndex) {
 			FUN_00731AF0();
-		} else if (command == DAT_00B0CB3C) {
+		} else if (command == BeaconCommandIndex) {
 			Command_Beacon();
-		} else if (command == DAT_00B0C1B8) {
+		} else if (command == CheerCommandIndex) {
 			FUN_00730F30();
-		} else if (command == DAT_00B0CB20) {
+		} else if (command == DeployCommandIndex) {
 			FUN_00730AF0();
-		} else if (command == DAT_00B0CB68) {
+		} else if (command == GuardCommandIndex) {
 			FUN_00730D60();
-		} else if (command == DAT_00B0CC1C) {
-			if (Get_Button(DAT_00B0CC1C)->IsOn) {
+		} else if (command == PlanningModeCommandIndex) {
+			if (Get_Button(PlanningModeCommandIndex)->IsOn) {
 				Command_Planning_Mode_On(true);
 			} else {
 				Command_Planning_Mode_Off(true);
 			}
-		} else if (command == DAT_00B0CB6C) {
+		} else if (command == StopCommandIndex) {
 			FUN_00730EA0();
 		} else if (Is_Team_Command(command)) {
 			int group = Team_Number(command);
@@ -516,7 +516,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 			} else {
 				FUN_007311C0(group);
 			}
-		} else if (command == DAT_00B0CB38) {
+		} else if (command == TypeSelectCommandIndex) {
 			FUN_00732950();
 		}
 	} else if (key == 0x80F0) {
@@ -619,13 +619,13 @@ void TabClass::Setup_Command_Buttons(void)
 		}
 	}
 
-	ShapeButtonClass * planning = Get_Button(DAT_00B0CC1C);
+	ShapeButtonClass * planning = Get_Button(PlanningModeCommandIndex);
 	if (planning) {
 		planning->IsToggleType = 1;
 		planning->ReflectButtonState = true;
 	}
 
-	for (int t = DAT_00B0CC20; t <= DAT_00B0CD28; t++) {
+	for (int t = Team01CommandIndex; t <= Team03CommandIndex; t++) {
 		ShapeButtonClass * button = Get_Button(t);
 		if (button) {
 			button->Set_Flags(0x55);
@@ -655,27 +655,27 @@ void TabClass::Show_Buttons(void)
 	Add_Command_Buttons();
 	Add_A_Button(CommandBarStatics::ButtonA);
 
-	ShapeButtonClass * button = Get_Button(DAT_00B0CD24);
+	ShapeButtonClass * button = Get_Button(AttackMoveCommandIndex);
 	SetToolTip(button, "Tip:AttackMove");
-	button = Get_Button(DAT_00B0CB3C);
+	button = Get_Button(BeaconCommandIndex);
 	SetToolTip(button, "Tip:Beacon");
-	button = Get_Button(DAT_00B0C1B8);
+	button = Get_Button(CheerCommandIndex);
 	SetToolTip(button, "Tip:Cheer");
-	button = Get_Button(DAT_00B0CB20);
+	button = Get_Button(DeployCommandIndex);
 	SetToolTip(button, "Tip:Deploy");
-	button = Get_Button(DAT_00B0CB68);
+	button = Get_Button(GuardCommandIndex);
 	SetToolTip(button, "Tip:Guard");
-	button = Get_Button(DAT_00B0CC1C);
+	button = Get_Button(PlanningModeCommandIndex);
 	SetToolTip(button, "Tip:PlanningMode");
-	button = Get_Button(DAT_00B0CB6C);
+	button = Get_Button(StopCommandIndex);
 	SetToolTip(button, "Tip:Stop");
-	button = Get_Button(DAT_00B0CC20);
+	button = Get_Button(Team01CommandIndex);
 	SetToolTip(button, "Tip:Team01");
-	button = Get_Button(DAT_00B0CC28);
+	button = Get_Button(Team02CommandIndex);
 	SetToolTip(button, "Tip:Team02");
-	button = Get_Button(DAT_00B0CD28);
+	button = Get_Button(Team03CommandIndex);
 	SetToolTip(button, "Tip:Team03");
-	button = Get_Button(DAT_00B0CB38);
+	button = Get_Button(TypeSelectCommandIndex);
 	SetToolTip(button, "Tip:TypeSelect");
 	SetToolTip(&CommandBarStatics::ButtonA, "Tip:ThumbOpen");
 }
@@ -738,14 +738,14 @@ void TabClass::Close_Thumb(void)
 bool TabClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 {
 	if (unknown == 0x11C7) {
-		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
+		ShapeButtonClass * b = Get_Button(PlanningModeCommandIndex);
 		if (b && !b->IsOn) {
 			b->Turn_On();
 		}
 		return true;
 	}
 	if (unknown == 0x11C8) {
-		ShapeButtonClass * b = Get_Button(DAT_00B0CC1C);
+		ShapeButtonClass * b = Get_Button(PlanningModeCommandIndex);
 		if (b && b->IsOn) {
 			b->Turn_Off();
 		}

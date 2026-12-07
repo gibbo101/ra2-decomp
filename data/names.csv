@@ -1674,6 +1674,17 @@ address,name,symbol,evidence
 0x00B0C020,COORD_NONE,src/super.cpp::_COORD_NONE,Matched initializer _$E38 in src/super.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0C070,CELL_CENTER_COORD,src/super.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/super.cpp initializes it; 6 references in 2 matched functions agree
 0x008425C0,Special_From_Name::_names,src/suprtype.cpp::_?_names@?1??Special_From_Name@@YI?AW4SuperWeaponType@@PBD@Z@4PAPBDA,In src/suprtype.cpp its; 6 references in 2 matched functions agree
+0x00B0CD24,AttackMoveCommandIndex,?AttackMoveCommandIndex@@3HA,"TabClass constructor loads ""AttackMove"" at 0x006CFE95 for the command-name lookup and stores the resulting index at 0x006CFED8."
+0x00B0CB3C,BeaconCommandIndex,?BeaconCommandIndex@@3HA,"TabClass constructor loads ""Beacon"" at 0x006CFEE6 for the command-name lookup and stores the resulting index at 0x006CFF2D."
+0x00B0C1B8,CheerCommandIndex,?CheerCommandIndex@@3HA,"TabClass constructor loads ""Cheer"" at 0x006CFF3B for the command-name lookup and stores the resulting index at 0x006CFF82."
+0x00B0CB20,DeployCommandIndex,?DeployCommandIndex@@3HA,"TabClass constructor loads ""Deploy"" at 0x006CFF90 for the command-name lookup and stores the resulting index at 0x006CFFD7."
+0x00B0CB68,GuardCommandIndex,?GuardCommandIndex@@3HA,"TabClass constructor loads ""Guard"" at 0x006CFFE5 for the command-name lookup and stores the resulting index at 0x006D002C."
+0x00B0CC1C,PlanningModeCommandIndex,?PlanningModeCommandIndex@@3HA,"TabClass constructor loads ""PlanningMode"" at 0x006D003A for the command-name lookup and stores the resulting index at 0x006D0081."
+0x00B0CB6C,StopCommandIndex,?StopCommandIndex@@3HA,"TabClass constructor loads ""Stop"" at 0x006D008F for the command-name lookup and stores the resulting index at 0x006D00D6."
+0x00B0CC20,Team01CommandIndex,?Team01CommandIndex@@3HA,"TabClass constructor loads ""Team01"" at 0x006D00E4 for the command-name lookup and stores the resulting index at 0x006D012B."
+0x00B0CC28,Team02CommandIndex,?Team02CommandIndex@@3HA,"TabClass constructor loads ""Team02"" at 0x006D0139 for the command-name lookup and stores the resulting index at 0x006D0180."
+0x00B0CD28,Team03CommandIndex,?Team03CommandIndex@@3HA,"TabClass constructor loads ""Team03"" at 0x006D018E for the command-name lookup and stores the resulting index at 0x006D01D5."
+0x00B0CB38,TypeSelectCommandIndex,?TypeSelectCommandIndex@@3HA,"TabClass constructor loads ""TypeSelect"" at 0x006D01E3 for the command-name lookup and stores the resulting index at 0x006D022E."
 0x00B0C1AC,$S119,src/tab.cpp::_$S119,Matched initializer _$E118 in src/tab.cpp initializes it; 6 references in 3 matched functions agree
 0x00844A98,TunnelLocomotionClass::Z_Adjust::tunnel_Z_Adjust,src/tunnel.cpp::_?tunnel_Z_Adjust@?1??Z_Adjust@TunnelLocomotionClass@@UAGHXZ@4PAHA,Its 8 initial bytes in src/tunnel.cpp equal the exe's here; 6 references in 1 matched function agree
 0x00B46248,COORD_NONE,src/wave.cpp::_COORD_NONE,Matched initializer _$E35 in src/wave.cpp initializes it; 6 references in 2 matched functions agree
