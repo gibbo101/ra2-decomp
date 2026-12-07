@@ -9471,7 +9471,7 @@ address,name,result,size,source,symbol
 0x005CC6A0,MSOverlayAnim::Set_Frame,MATCH,17,src/msanim.cpp,?Set_Frame@MSOverlayAnim@@QAEXH@Z
 0x005CC6C0,MSOverlayAnim::Restore,MATCH,123,src/msanim.cpp,?Restore@MSOverlayAnim@@UAEXABV?$TRect@H@@@Z
 0x005CC740,MSOverlayAnim::Has_Finished,MATCH,22,src/msanim.cpp,?Has_Finished@MSOverlayAnim@@UBE_NXZ
-0x005CC760,MSBinkAnim::MSBinkAnim,MATCH,185,src/msanim.cpp,??0MSBinkAnim@@QAE@ABVWstring@@HPAV?$DynamicVectorClass@PAVMSAnim@@@@ABV?$TRect@H@@_N@Z
+0x005CC760,MSBinkAnim::MSBinkAnim,MATCH,185,src/msanim.cpp,??0MSBinkAnim@@QAE@ABVWstring@@PAVSurface@@PAV?$DynamicVectorClass@PAVMSAnim@@@@ABV?$TRect@H@@_N@Z
 0x005CC820,MSBinkAnim::~MSBinkAnim,MATCH,42,src/msanim.cpp,??1MSBinkAnim@@UAE@XZ
 0x005CC850,MSBinkAnim::Get_Rect,MATCH,36,src/msanim.cpp,?Get_Rect@MSBinkAnim@@UBE?AV?$TRect@H@@XZ
 0x005CC880,MSBinkAnim::Has_Finished,MATCH,25,src/msanim.cpp,?Has_Finished@MSBinkAnim@@UBE_NXZ

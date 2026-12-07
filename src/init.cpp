@@ -2165,7 +2165,6 @@ bool Init_Secondary_Mixfiles(void)
 {
 	char name[260];
 	int cd;
-	MFCD * mix;
 
 	if (CCFileClass("CONQMD.MIX").Is_Available()) {
 		DAT_00884E38 = new MFCD("CONQMD.MIX", &FastKey);
@@ -2216,7 +2215,7 @@ bool Init_Secondary_Mixfiles(void)
 			DAT_00884E60 = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
-				mix = new MFCD(name, &FastKey);
+				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
 					ExpandSideMix.Add(mix);
 				}
@@ -2229,7 +2228,7 @@ bool Init_Secondary_Mixfiles(void)
 				DAT_00884E64 = new MFCD(name, &FastKey);
 				while (CDFileClass::Find_Next_File(name) == true) {
 					DebugStringNoPrefix(" %s", name);
-					mix = new MFCD(name, &FastKey);
+					MFCD * mix = new MFCD(name, &FastKey);
 					if (mix != NULL) {
 						ExpandSideMix.Add(mix);
 					}
@@ -2293,7 +2292,7 @@ bool Init_Secondary_Mixfiles(void)
 			DAT_00884E2C = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
-				mix = new MFCD(name, &FastKey);
+				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
 					MoviesMixLocal.Add(mix);
 				}
@@ -2305,7 +2304,7 @@ bool Init_Secondary_Mixfiles(void)
 			DAT_00884E2C = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
-				mix = new MFCD(name, &FastKey);
+				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
 					MoviesMixLocal.Add(mix);
 				}

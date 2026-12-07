@@ -350,7 +350,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 }
 
 struct VirtualObject { virtual ~VirtualObject(); };
-class BitText { public: virtual ~BitText(); static BitText * Instance; };
+#include "bitfont.h"
 #include "filesystem.h"
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 #include "buff.h"
