@@ -16,7 +16,8 @@ of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its 19
 and the other 6 are hand-written assembly routines reconstructed from the executable. Each function is checked on
 its own, and `tools/exelink/` links the whole executable from our objects, every function and
 data definition pinned at its original address. The image is identical to retail 1.001 in every
-section, and this is where its bytes come from:
+section, and with the CD release's link metadata put back (Rich header, timestamp, the stale
+checksum) the whole file has the retail CD's SHA-256. This is where its bytes come from:
 
 | Section | From source | VC6 runtime library | The original's bytes |
 |---|---:|---:|---:|
@@ -26,8 +27,10 @@ section, and this is where its bytes come from:
 | Resources (dialog, menu and version templates; artwork from your copy) | 16.5% | | 83.5% |
 
 Because everything is pinned to its retail address, the build is not yet relocatable: adding a
-class member or a virtual function and relinking breaks the layout. The next milestone is the
-original's link order, so that a plain VC6 link with no pinning reproduces the image.
+class member or a virtual function and relinking breaks the layout. A plain VC6 link with no
+pinning already succeeds: all 457 objects link with no unresolved or duplicate symbols
+(`tools/exelink/link_diag.py --strict`). The next milestone is the original's link order, so
+that this unpinned link reproduces the retail SHA-256 as well.
 `docs/PLAN.md` has the method, and `docs/rounds/` records every batch. Live progress,
 updated on every push:
 https://bytematch.dev/gibbo101/ra2-decomp
