@@ -6231,17 +6231,12 @@ void MapGeneratorClass::Generate_Arctic_Vegetation(void)
 	}
 }
 
-static inline void Delete_Forest_Search(CellNode * nodes, PriorityQueueClass<CellNode> * queue)
-{
-	delete[] nodes;
-	delete queue;
-}
-
 // FUNCTION: GAMEMD 0x005A45E0
 int MapGeneratorClass::Place_Forest(CellClass const * cellptr, int count, double density)
 {
-	CellNode * nodes = new CellNode[25 * count];
-	PriorityQueueClass<CellNode> * queue = new PriorityQueueClass<CellNode>(25 * count);
+	int capacity = 25 * count;
+	CellNode * nodes = new CellNode[capacity];
+	PriorityQueueClass<CellNode> * queue = new PriorityQueueClass<CellNode>(capacity);
 
 	queue->Clear();
 
@@ -6251,14 +6246,15 @@ int MapGeneratorClass::Place_Forest(CellClass const * cellptr, int count, double
 	nodes[node_count].Score = 0;
 	node_count++;
 
-	MapRegionClass::Get_Cell_Data(cellptr->Fetch_CellID()).Forested = true;
+	Cell position = cellptr->Fetch_CellID();
+	MapRegionClass::Get_Cell_Data(position).Forested = true;
 
 	queue->Insert(*nodes);
 
 	CellNode * node = queue->Extract_Min();
 
 	int i = 0;
-	while (i < count && node != NULL && node_count < 25 * count) {
+	while (i < count && node != NULL && node_count < capacity) {
 		CellClass * cptr = &Map[node->Element];
 		if (cptr->Is_Tile_Clear() && cptr->Cell_Occupier() == NULL && cptr->Overlay == OVERLAY_NONE && cptr->Land_Type() != LAND_ROCK) {
 			if (Random_Fraction() < density) {
@@ -6273,11 +6269,10 @@ int MapGeneratorClass::Place_Forest(CellClass const * cellptr, int count, double
 		FacingType dir = FACING_FIRST;
 		CellNode * newnode = &nodes[node_count];
 		for (; dir < FACING_COUNT; dir++) {
-			Cell const & offset = AdjacentCell[(int)dir & 7];
-			Cell newcell(offset.X + node->Element.X, offset.Y + node->Element.Y);
+			Cell newcell = Adjacent_Cell(node->Element, dir);
 			if (My_In_Radar(newcell)) {
 				MapRegionClass::CellData & data = MapRegionClass::Get_Cell_Data(newcell);
-				if (!data.Forested && !data.Inviolate && node_count < 25 * count) {
+				if (!data.Forested && !data.Inviolate && node_count < capacity) {
 					newnode->Element = newcell;
 					newnode->Score = Get_Forest_Score(cellptr->Fetch_CellID(), newcell);
 					data.Forested = true;
@@ -6290,7 +6285,8 @@ int MapGeneratorClass::Place_Forest(CellClass const * cellptr, int count, double
 		node = queue->Extract_Min();
 	}
 
-	Delete_Forest_Search(nodes, queue);
+	delete[] nodes;
+	delete queue;
 	return i;
 }
 
