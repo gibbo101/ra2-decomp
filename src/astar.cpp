@@ -23,6 +23,12 @@
 #include "vector.h"
 #include "_map.h"
 #include "tube.hh"
+
+template class VectorClass<unsigned int>;
+template class DynamicVectorClass<unsigned int>;
+template class VectorClass<unsigned short>;
+template class DynamicVectorClass<unsigned short>;
+
 #define	END			FACING_NONE
 #define	EMPTY		(FacingType)-2
 #define	TUNNEL		FACING_COUNT
@@ -87,12 +93,6 @@ Cell Follow_Path(Cell const & cell, int count, FacingType const * path)
 		result = Next_Cell(result, path[i]);
 	}
 }
-
-static Cell Follow_Path2(Cell const & cell, int count, FacingType const * path)
-{
-	return(Follow_Path(cell, count, path));
-}
-
 
 // FUNCTION: GAMEMD 0x00429830
 double AStarClass::Get_Movement_Cost(CellClass **from, CellClass **to, bool bridge, MoveType move, FootClass * foot)
@@ -910,11 +910,9 @@ void AStarClass::Cut_Corners(PathStruct * path, FootClass * foot)
 }
 
 // FUNCTION: GAMEMD 0x0042B420
-int AStarClass::Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsigned int * heights, int initial_first_leg_length, int initial_second_leg_length, Cell & cell)
+int AStarClass::Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsigned int * heights, int first_leg_length, int initial_second_leg_length, Cell & cell)
 {
-	int first_leg_length = initial_first_leg_length;
 	int second_leg_length = initial_second_leg_length;
-	bool is_blocked;
 	FacingType second_leg_direction = moves[first_leg_length];
 	FacingType first_leg_direction = moves[0];
 	FacingType diagonal_direction = FacingType((first_leg_direction + second_leg_direction) >> 1);
@@ -924,64 +922,61 @@ int AStarClass::Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsi
 		diagonal_direction = FACING_N;
 	}
 
-	if (first_leg_direction == TUNNEL || second_leg_direction == TUNNEL) {
-		int total_length = first_leg_length + second_leg_length;
-		cell = Follow_Path2(cell, total_length, moves);
-		return(total_length);
-	}
+	if (first_leg_direction != TUNNEL && second_leg_direction != TUNNEL) {
+		Cell diagonal_start_cell = cell;
 
-	Cell diagonal_start_cell = cell;
-
-	int max_diagonal_length = second_leg_length;
-	second_leg_length = first_leg_length < max_diagonal_length ? first_leg_length : max_diagonal_length;
-	if (second_leg_length < first_leg_length) {
-		diagonal_start_cell = Follow_Path(diagonal_start_cell, first_leg_length - second_leg_length, moves);
-	}
-
-	double threat_avoidance = foot->Threat_Avoidance_Value();
-	HouseClass * house = foot->House;
-
-	while (second_leg_length > 0) {
-		int moves_remaining = second_leg_length * 2;
-		is_blocked = false;
-		Cell scan_cell = Adjacent_Cell(diagonal_start_cell, diagonal_direction);
-		int leg_total = first_leg_length + second_leg_length;
-		int scan_height = heights[leg_total - moves_remaining];
-		CellClass * scan_cell_ptr = &Map[scan_cell];
-
-		while (!is_blocked && moves_remaining > 0) {
-			is_blocked = foot->Can_Enter_Cell(scan_cell_ptr, diagonal_direction, scan_height) != MOVE_OK
-			|| scan_cell_ptr->IsPredictedPath
-			|| Map.GetThreatPosed(diagonal_start_cell, house) * threat_avoidance >= 1.0;
-
-			moves_remaining--;
-
-			scan_cell = Adjacent_Cell(scan_cell, diagonal_direction);
-			scan_cell_ptr = &Map[scan_cell];
-
-			scan_height = (scan_height - scan_cell_ptr->Height == BRIDGE_CELL_HEIGHT && scan_cell_ptr->IsUnderBridge)
-			? scan_cell_ptr->Height + BRIDGE_CELL_HEIGHT
-			: scan_cell_ptr->Height;
-
+		int max_diagonal_length = second_leg_length;
+		second_leg_length = first_leg_length < max_diagonal_length ? first_leg_length : max_diagonal_length;
+		if (second_leg_length < first_leg_length) {
+			diagonal_start_cell = Follow_Path(diagonal_start_cell, first_leg_length - second_leg_length, moves);
 		}
 
-		if (!is_blocked) {
-			FacingType * diagonal_moves = &moves[first_leg_length - second_leg_length];
-			int diagonal_count = 2 * second_leg_length;
-			for (int move_index = 0; move_index < diagonal_count; move_index++) {
-				diagonal_moves[move_index] = diagonal_direction;
+		double threat_avoidance = foot->Threat_Avoidance_Value();
+		HouseClass * house = foot->House;
+
+		while (second_leg_length > 0) {
+			int moves_remaining = second_leg_length * 2;
+			bool is_blocked = false;
+			Cell scan_cell = Adjacent_Cell(diagonal_start_cell, diagonal_direction);
+			int scan_height = heights[first_leg_length + second_leg_length - moves_remaining];
+			CellClass * scan_cell_ptr = &Map[scan_cell];
+
+			while (!is_blocked && moves_remaining > 0) {
+				is_blocked = foot->Can_Enter_Cell(scan_cell_ptr, diagonal_direction, scan_height) != MOVE_OK
+				|| scan_cell_ptr->IsPredictedPath
+				|| Map.GetThreatPosed(diagonal_start_cell, house) * threat_avoidance >= 1.0;
+
+				moves_remaining--;
+
+				scan_cell = Adjacent_Cell(scan_cell, diagonal_direction);
+				scan_cell_ptr = &Map[scan_cell];
+
+				scan_height = (scan_height - scan_cell_ptr->Height == BRIDGE_CELL_HEIGHT && scan_cell_ptr->IsUnderBridge)
+				? scan_cell_ptr->Height + BRIDGE_CELL_HEIGHT
+				: scan_cell_ptr->Height;
 			}
 
-			cell = Follow_Path(cell, first_leg_length - second_leg_length, moves);
-			return(first_leg_length - second_leg_length);
+			if (!is_blocked) {
+				FacingType * diagonal_moves = &moves[first_leg_length - second_leg_length];
+				for (int move_index = 0; move_index < 2 * second_leg_length; move_index++) {
+					diagonal_moves[move_index] = diagonal_direction;
+				}
+
+				cell = Follow_Path(cell, first_leg_length - second_leg_length, moves);
+				return(first_leg_length - second_leg_length);
+			}
+
+			diagonal_start_cell = Adjacent_Cell(diagonal_start_cell, first_leg_direction);
+			second_leg_length--;
 		}
 
-		diagonal_start_cell = Adjacent_Cell(diagonal_start_cell, first_leg_direction);
-		second_leg_length--;
+		cell = Follow_Path(cell, first_leg_length, moves);
+		return(first_leg_length);
 	}
 
-	cell = Follow_Path2(cell, first_leg_length, moves);
-	return(first_leg_length);
+	int total_length = first_leg_length + second_leg_length;
+	cell = Follow_Path(cell, total_length, moves);
+	return(total_length);
 }
 
 // FUNCTION: GAMEMD 0x0042B7F0
@@ -1810,10 +1805,5 @@ int AStarClass::Test_Cell_Walk(Cell const & from, Cell const & to, FootClass con
 
 // TEMPLATE: GAMEMD 0x0042DD60
 // ??0?$VectorClass@G@@QAE@HPBG@Z
-
-template class VectorClass<unsigned int>;
-template class DynamicVectorClass<unsigned int>;
-template class VectorClass<unsigned short>;
-template class DynamicVectorClass<unsigned short>;
 
 int AStarFacingToOffset[FACING_COUNT];
