@@ -1615,10 +1615,9 @@ static inline void LBGetText(HWND win, int index, wchar_t * wide, char * narrow)
 	}
 }
 
-static inline void LBSelectText(HWND win, WideWstring & key, wchar_t * wide)
+static inline void LBSelectText(HWND win, wchar_t const * text)
 {
-	wcscpy(wide, key.get());
-	int index = SendMessage(win, 0x4ca, -1, (LPARAM)wide);
+	int index = SendMessage(win, 0x4ca, -1, (LPARAM)text);
 	if (index != LB_ERR) {
 		ListBox_SetCurSel(win, index);
 	}
@@ -1685,7 +1684,8 @@ void LBRestoreSelections(HWND win, Dictionary<WideWstring,bool> & lbdict)
 			}
 		} else if (!(style & LBS_NOSEL)) {
 			if (lbdict.removeAny(key, value)) {
-				LBSelectText(win, key, wide);
+				wcscpy(wide, key.get());
+				LBSelectText(win, wide);
 			}
 		}
 	}
@@ -3621,8 +3621,7 @@ static inline void Update_Country_Flags(HWND dialog)
 	for (int i = 0; i < 8; i++) {
 		int item_id = FUN_004E3320(i);
 		HWND item = GetDlgItem(dialog, item_id);
-		int country = FUN_005EA920(i);
-		Surface * flag = FUN_004E3560(country);
+		Surface * flag = FUN_004E3560(FUN_005EA920(i));
 		FUN_00603D30(item, flag);
 	}
 }
@@ -3631,9 +3630,20 @@ static inline void Update_Country_Combos(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
 		int const id = FUN_004E37D0(i);
-		int const country = FUN_005EA920(i);
-		FUN_004E3F70(dialog, id, country);
+		FUN_004E3F70(dialog, id, FUN_005EA920(i));
 	}
+}
+
+static inline bool Country_List_Changed(void)
+{
+	strcpy(DAT_00AC0EA4, DAT_00AC0B10);
+	DAT_00AC0B10[0] = '\0';
+	for (int i = 0; i < 8; i++) {
+		char text[4];
+		sprintf(text, "%d,", FUN_005EA920(i));
+		strcat(DAT_00AC0B10, text);
+	}
+	return(strcmp(DAT_00AC0EA4, DAT_00AC0B10) != 0);
 }
 
 // FUNCTION: GAMEMD 0x005EA3E0
@@ -3668,14 +3678,7 @@ void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 		}
 	}
 	Update_Country_Flags(dialog);
-	strcpy(DAT_00AC0EA4, DAT_00AC0B10);
-	DAT_00AC0B10[0] = '\0';
-	for (int i = 0; i < 8; i++) {
-		char text[4];
-		sprintf(text, "%d,", FUN_005EA920(i));
-		strcat(DAT_00AC0B10, text);
-	}
-	if (strcmp(DAT_00AC0EA4, DAT_00AC0B10) != 0) {
+	if (Country_List_Changed()) {
 		Update_Country_Combos(dialog);
 	}
 	strcpy(DAT_00AC0AC8, DAT_00AC0AEC);
@@ -3865,14 +3868,12 @@ void __fastcall FUN_005EAEE0(HWND dialog)
 	int const self = FUN_005E8D40();
 	if (self != -1) {
 		int const id = FUN_004E41D0(self);
-		int const color = Slot_Color(self);
-		FUN_004E49A0(dialog, id, color);
+		FUN_004E49A0(dialog, id, Slot_Color(self));
 	}
 	for (int i = 0; i < 8; i++) {
 		if (i != self) {
 			int const id = FUN_004E41D0(i);
-			int const color = Slot_Color(i);
-			FUN_004E49A0(dialog, id, color);
+			FUN_004E49A0(dialog, id, Slot_Color(i));
 		}
 	}
 }
@@ -4326,8 +4327,6 @@ void __fastcall FUN_005EC290(HWND dialog, int start)
 int DAT_00831700 = 8;
 int DAT_00AC11CC;
 
-inline void Format_Slot(char * buffer, Wstring const & narrow) { sprintf(buffer, "O%d%s", DAT_008316A4, narrow.c_str()); }
-
 // FUNCTION: GAMEMD 0x005EC3A0
 void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 {
@@ -4386,7 +4385,7 @@ void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 			name = Wstring_To_Wide(raw);
 		}
 		char buffer[0x100];
-		Format_Slot(buffer, Wstring_Narrow(name.get()));
+		sprintf(buffer, "O%d%s", DAT_008316A4, Wstring_Narrow(name.get()));
 		SendPublicGameopts(buffer);
 	}
 	DAT_00831700 = maxslots;

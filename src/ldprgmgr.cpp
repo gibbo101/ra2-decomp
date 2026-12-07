@@ -305,31 +305,28 @@ static inline bool Is_Observer(void)
 	return (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.Players[0]->Slot.SpectatorFlag == -1;
 }
 
-static void Background_Name(char * name, int country)
+static void Loading_Filename(char * name, int country, char const * suffix)
 {
-	char const * res = (VideoModeWidth == DAT_007F5BE0) ? DAT_008297D4 : DAT_008297D8;
-	if (Is_Observer()) {
-		sprintf(name, DAT_008297CC, res);
-	} else if (country == 0) {
-		sprintf(name, DAT_008297C8, res);
+	if (country == 0) {
+		sprintf(name, DAT_008297C8, suffix);
 	} else if (country == 1) {
-		sprintf(name, DAT_008297BC, res);
+		sprintf(name, DAT_008297BC, suffix);
 	} else if (country == 2) {
-		sprintf(name, DAT_008297B0, res);
+		sprintf(name, DAT_008297B0, suffix);
 	} else if (country == 3) {
-		sprintf(name, DAT_008297B4, res);
+		sprintf(name, DAT_008297B4, suffix);
 	} else if (country == 4) {
-		sprintf(name, DAT_008297A8, res);
+		sprintf(name, DAT_008297A8, suffix);
 	} else if (country == 5) {
-		sprintf(name, DAT_008297C0, res);
+		sprintf(name, DAT_008297C0, suffix);
 	} else if (country == 6) {
-		sprintf(name, DAT_008297B8, res);
+		sprintf(name, DAT_008297B8, suffix);
 	} else if (country == 7) {
-		sprintf(name, DAT_008297AC, res);
+		sprintf(name, DAT_008297AC, suffix);
 	} else if (country == 8) {
-		sprintf(name, DAT_008297C4, res);
+		sprintf(name, DAT_008297C4, suffix);
 	} else if (country == 9) {
-		sprintf(name, DAT_008297D0, res);
+		sprintf(name, DAT_008297D0, suffix);
 	}
 }
 
@@ -484,7 +481,12 @@ void LoadProgressMgr::Draw(void)
 	ProgressSurface->Fill_Rect(rect, rect, color);
 
 	if (Session.Type == GAME_NORMAL) {
-		char const * background = low_res ? Scen->LS640BkgdName : Scen->LS800BkgdName;
+		char const * background;
+		if (low_res) {
+			background = Scen->LS640BkgdName;
+		} else {
+			background = Scen->LS800BkgdName;
+		}
 		if (*background == '\0') {
 			return;
 		}
@@ -565,7 +567,17 @@ void LoadProgressMgr::Draw(void)
 			}
 		}
 		if (found == false) {
-			Background_Name(name, country);
+			char const * suffix;
+			if (VideoModeWidth == DAT_007F5BE0) {
+				suffix = DAT_008297D4;
+			} else {
+				suffix = DAT_008297D8;
+			}
+			if (Is_Observer()) {
+				sprintf(name, DAT_008297CC, suffix);
+			} else {
+				Loading_Filename(name, country, suffix);
+			}
 			drawer = FUN_0072B500();
 		}
 		LoadScreenSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(name, LoadScreenSHP_loaded);
@@ -591,14 +603,10 @@ void LoadProgressMgr::Draw(void)
 		wchar_t const * country_name = Country_Name(country);
 		Rect name_rect;
 		if (VideoModeWidth == DAT_007F5BE0) {
-			name_rect.X = 0x181;
-			name_rect.Y = 0x1b4;
+			name_rect.Set(0x181, 0x1b4, 200, 20);
 		} else {
-			name_rect.X = 0x21c;
-			name_rect.Y = 0x136;
+			name_rect.Set(0x21c, 0x136, 200, 20);
 		}
-		name_rect.Width = 200;
-		name_rect.Height = 20;
 		FUN_00554100(&name_rect);
 		Rect box(name_rect);
 		origin = FUN_0072A9C0(&box);
@@ -611,14 +619,10 @@ void LoadProgressMgr::Draw(void)
 			Upper_Case(unit_name);
 			Rect unit_rect;
 			if (VideoModeWidth == DAT_007F5BE0) {
-				unit_rect.X = 0x10;
-				unit_rect.Y = 0x48;
+				unit_rect.Set(0x10, 0x48, 200, 20);
 			} else {
-				unit_rect.X = 0x14;
-				unit_rect.Y = 0x5a;
+				unit_rect.Set(0x14, 0x5a, 200, 20);
 			}
-			unit_rect.Width = 200;
-			unit_rect.Height = 20;
 			FUN_00554100(&unit_rect);
 			box = unit_rect;
 			int black = DSurface::Build_Hicolor_Pixel(BlackColor);

@@ -40,7 +40,6 @@ public:
 
 	inline friend Vector3 operator * (const Vector3 &a,double k);
 	inline friend Vector3 operator * (float k,const Vector3 &a);
-	inline friend Vector3 operator / (const Vector3 &a,double k);
 
 	inline friend Vector3 operator + (const Vector3 &a,const Vector3 &b);
 	inline friend Vector3 operator - (const Vector3 &a,const Vector3 &b);
@@ -137,9 +136,9 @@ inline void Vector3::Normalize(void)
 
 inline Vector3 Normalize(const Vector3 & vec)
 {
-	float len = vec.Length();
+	double len = vec.Length();
 	if (len != 0.0) {
-		return(vec / len);
+		return(Vector3((float)(vec.X / len), (float)(vec.Y / len), (float)(vec.Z / len)));
 	}
 	return(vec);
 }

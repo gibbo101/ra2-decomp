@@ -140,17 +140,19 @@ Quaternion Conjugate(const Quaternion & q)
 	return(Quaternion(-q.X,-q.Y,-q.Z,q.W));
 }
 
-static float project_to_sphere(float radius, float x, float y)
+static float project_to_sphere(float r, float x, float y)
 {
-	const float sqrt_two = 1.41421356f;
-	float distance = fastmath::sqrt(x * x + y * y);
-	float z;
-	if (distance < radius * (sqrt_two / 2.0f)) {
-		z = fastmath::sqrt(radius * radius - distance * distance);
-	} else {
-		float tangent = radius / sqrt_two;
-		z = tangent * tangent / distance;
+	const float SQRT2 = 1.41421356f;
+	float t, z;
+	float d = fastmath::sqrt(x * x + y * y);
+
+	if (d < r * (SQRT2 / 2.0f))
+		z = fastmath::sqrt(r * r - d * d);
+	else {
+		t = r / SQRT2;
+		z = t * t / d;
 	}
+
 	return z;
 }
 
@@ -184,26 +186,13 @@ Quaternion Trackball(float x0, float y0, float x1, float y1, float radius)
 	return Axis_To_Quat(axis, angle);
 }
 
-inline Vector3 Quat_Normalize(Vector3 const &vector)
-{
-	float length = fastmath::sqrt(vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z);
-	if (length != 0.0) {
-		double divisor = length;
-		return Vector3(
-			(float)(vector.X / divisor),
-			(float)(vector.Y / divisor),
-			(float)(vector.Z / divisor));
-	}
-	return vector;
-}
-
 // FUNCTION: GAMEMD 0x00646480
 Quaternion Axis_To_Quat(const Vector3 &a, float phi)
 {
 	Quaternion q;
 	Vector3 tmp = a;
 
-	tmp = Quat_Normalize(tmp);
+	tmp = Normalize(tmp);
 	q.X = tmp.X;
 	q.Y = tmp.Y;
 	q.Z = tmp.Z;

@@ -413,7 +413,8 @@ Each entry: what the diff showed, then the source change that fixed it.
   when a temporary's destructor runs, a helper that factors code repeated inside one
   function, and a named bool where the plain `if` does not match.
 - Before casting operands to steer a hand-written expression, try the header's own inline
-  for it: RadBeam's tint matched as `DSurface::Build_Hicolor_Pixel(Tint)` with no casts.
+  for it: RadBeam's tint matched as
+  `DSurface::Build_Hicolor_Pixel(Tint.Get_Red(), Tint.Get_Green(), Tint.Get_Blue())` with no casts.
 - A very small auto-inline (a null test plus an accessor) never fails the inline budget, at
   any depth. If the exe calls one out of line, look for a cause other than budget
   (0x0058D620's `Get_Region`).

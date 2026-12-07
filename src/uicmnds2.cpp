@@ -111,21 +111,21 @@ char const * __fastcall StringTable::GetLanguageName(CSFLanguages language)
 
 void __cdecl FUN_004068E0(char const * format, ...);
 
-static inline int _Read_Header(char const * name)
+static int Read_CSF_Header(char const * name)
 {
-	CSFHeader header;
 	CCFileClass file(name);
 	int ok = 0;
-	if (!file.Is_Available(0) || !file.Open()) {
-		return 0;
+	if (file.Is_Available(0) && file.Open()) {
+		CSFHeader header;
+		if (file.Read(&header, sizeof(header)) == sizeof(header) && header.Signature == CSF_SIGNATURE) {
+			StringTable::LabelCount = header.NumLabels;
+			StringTable::ValueCount = header.NumValues;
+			StringTable::Language = (CSFLanguages)((header.CSFVersion < 2) ? 0 : header.Language);
+			ok = 1;
+		}
+		return ok;
 	}
-	if (file.Read(&header, sizeof(header)) == sizeof(CSFHeader) && header.Signature == CSF_SIGNATURE) {
-		StringTable::LabelCount = header.NumLabels;
-		StringTable::ValueCount = header.NumValues;
-		StringTable::Language = (CSFLanguages)((header.CSFVersion < 2) ? 0 : header.Language);
-		ok = 1;
-	}
-	return ok;
+	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007346A0
@@ -148,7 +148,7 @@ int __fastcall StringTable::LoadFile(char const * filename)
 	}
 	strcat(csf_name, ".csf");
 
-	int ok = _Read_Header(csf_name);
+	int ok = Read_CSF_Header(csf_name);
 	if (!ok || !ValueCount || !LabelCount) {
 		return 0;
 	}

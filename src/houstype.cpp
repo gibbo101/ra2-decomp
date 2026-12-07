@@ -153,8 +153,7 @@ bool HouseTypeClass::Read_INI(CCINIClass & ini)
 		buffer[0] = Prefix;
 		buffer[1] = '\0';
 		ini.Get_String(Name(), "Prefix", buffer, prefix, sizeof(prefix));
-		char & p = Prefix;
-		p = prefix[0];
+		Prefix = prefix[0];
 
 		FirepowerBias = ini.Get_Float(Name(), "Firepower", FirepowerBias);
 		GroundspeedBias = ini.Get_Float(Name(), "Groundspeed", GroundspeedBias);
@@ -197,12 +196,11 @@ bool HouseTypeClass::Read_INI(CCINIClass & ini)
 		Side = ini.Get_Side(Name(), "Side", Side);
 
 		if (Side != oldside) {
-			int & house = (int &)House;
 			if (oldside != SIDE_NONE) {
-				Sides[oldside]->Houses.Delete_Index(house);
+				Sides[oldside]->Houses.Delete_Index((int &)House);
 			}
 			if (Side != SIDE_NONE) {
-				Sides[Side]->Houses.Add(house);
+				Sides[Side]->Houses.Add((int &)House);
 			}
 		}
 		return(true);

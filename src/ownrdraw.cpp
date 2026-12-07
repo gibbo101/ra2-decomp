@@ -12059,7 +12059,8 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			}
 			if (last >= selections->length()) {
 				int clear = 0;
-				selections->setSize(last + 1, clear);
+				int new_size = last + 1;
+				selections->setSize(new_size, clear);
 			}
 			for (int row = first; row <= last; row++) {
 				int selected = (int)wparam;
@@ -12283,7 +12284,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		}
 
 		case LB_SETSEL: {
-			int index = (int)lparam;
+			index = (int)lparam;
 			if (index < -1) {
 				return(-1);
 			}
@@ -12560,9 +12561,8 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			RECT update_rect;
 			if (GetUpdateRect(window, &update_rect, FALSE)) {
 				int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-				int index = 0;
 				LONG style = GetWindowLong(window, GWL_STYLE);
-				index = SendMessage(window, LB_GETTOPINDEX, 0, 0);
+				int index = SendMessage(window, LB_GETTOPINDEX, 0, 0);
 				while (index < count) {
 					RECT item_rect;
 					if (SendMessage(window, LB_GETITEMRECT, index, (LPARAM)&item_rect) != -1) {
