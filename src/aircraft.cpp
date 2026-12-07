@@ -2122,6 +2122,125 @@ FacingType AircraftClass::Desired_Load_Dir(ObjectClass * object, Cell & moveto) 
 	return(FACING_N);
 }
 
+// FUNCTION: GAMEMD 0x004196B0
+MoveType AircraftClass::Can_Enter_Cell(CellClass const * cell, FacingType, int cell_height, CellClass const *, bool) const
+{
+	if (Team && Team->Is_Leaving_Map() && !Map.In_Local_Radar(cell)) return(MOVE_OK);
+
+	ObjectClass const * occupier = cell->Cell_Occupier();
+
+	if (occupier == NULL ||
+		!occupier->Is_Techno() ||
+		((TechnoClass *)occupier)->House->Is_Ally(House) ||
+		(((TechnoClass *)occupier)->Cloak != CLOAKED &&
+			(ScenarioInit == 0 && (occupier->RTTI != RTTI_BUILDING || !((BuildingClass*)occupier)->Class->IsInvisible)) )
+		) {
+
+		if (!cell->Is_Clear_To_Move(SPEED_WINGED, false, false)) return(MOVE_NO);
+	}
+
+	if (Session.Type == GAME_NORMAL && IsOwnedByPlayer && !IsALoaner && Map.Is_Shrouded(cell->Center_Coord())) {
+		return(MOVE_NO);
+	}
+
+	return(MOVE_OK);
+}
+
+// FUNCTION: GAMEMD 0x004197C0
+AbstractClass * AircraftClass::Good_Fire_Location(AbstractClass * target) const
+{
+	if (target != NULL) {
+		if (((AircraftClass *)this)->Is_Strafe()) {
+			return(target);
+		}
+
+		int range = Weapon_Range(0);
+		Coord tcoord = target->Center_Coord();
+		Cell bestcell = CELL_NONE;
+		Cell best2cell = CELL_NONE;
+		int bestval = -1;
+		int best2val = -1;
+
+		Coord altcoord = COORD_NONE;
+		if (target->AbstractFlags & 4) {
+			AbstractClass * alttarg = ((FootClass *)target)->NavCom;
+			if (alttarg != NULL) {
+				altcoord = alttarg->Center_Coord();
+			}
+		}
+
+		for (int r = range-CELL_LEPTON; r > CELL_LEPTON; r -= CELL_LEPTON) {
+			for (int face = 0; face < DIR_MAX; face += DIR_STEP_16) {
+				Coord newcoord = Move_Coord(tcoord, (Dir256)face, r);
+				Cell newcell = newcoord.As_Cell();
+
+				if (Map.In_Local_Radar(newcell) && (Session.Type != GAME_NORMAL || IsALoaner || Map[newcell].IsVisible) && Cell_Seems_Ok(newcell, true)) {
+					int dist;
+					if (altcoord != COORD_NONE) {
+						dist = Point2D(newcoord).Distance_To(Point2D(altcoord));
+					} else {
+						dist = Point2D(Center_Coord()).Distance_To(Point2D(newcoord));
+					}
+					if (bestval == -1 || dist < bestval) {
+						best2val = bestval;
+						best2cell = bestcell;
+						bestval = dist;
+						bestcell = newcell;
+					}
+				}
+			}
+			if (bestval != -1) break;
+		}
+
+		if (best2val == -1) {
+			best2cell = bestcell;
+		}
+
+		if (bestval != -1) {
+			if (Percent_Chance(50)) {
+				return(&Map[bestcell]);
+			} else {
+				return(&Map[best2cell]);
+			}
+		}
+	}
+	return(NULL);
+}
+
+// FUNCTION: GAMEMD 0x00419B00
+bool AircraftClass::Cell_Seems_Ok(Cell const & cell, bool strict) const
+{
+	if (!Map.In_Local_Radar(cell)) {
+		return(true);
+	}
+
+	if (Class->Spawned) {
+		TechnoClass * techno = Map[cell].Cell_Techno();
+		if (techno != NULL) {
+			if (techno->SpawnManager != NULL || techno->Techno_Type_Class()->Spawned) {
+				return(true);
+			}
+		}
+	}
+
+	if (Class->IsAirportBound) {
+		return(true);
+	}
+
+	bool is_toting = (Class->IsCarryall && NavCom != NULL && NavCom->Fetch_RTTI() == RTTI_UNIT);
+
+	AbstractClass * astarget = &Map[cell];
+	for (int index = 0; index < Feet.Count(); index++) {
+		AircraftClass * air = (AircraftClass *)Feet[index];
+		if (air && (!is_toting || NavCom != air) && (strict || air != this) && !air->IsInLimbo && air->IsDown) {
+			if (air->PositionCell == cell || air->NavCom == astarget) {
+				return(false);
+			}
+		}
+	}
+	return(true);
+}
+
 // The object as a building, or NULL when it is not one.
 // FUNCTION: GAMEMD 0x00419C80
 int AircraftClass::Do_MISSION_ENTER(void)
@@ -2904,125 +3023,6 @@ ObjectTypeClass const * AircraftClass::Class_Of(void) const
 
 // FUNCTION: GAMEMD 0x0041C690
 // AircraftClass::Release
-
-// FUNCTION: GAMEMD 0x004196B0
-MoveType AircraftClass::Can_Enter_Cell(CellClass const * cell, FacingType, int cell_height, CellClass const *, bool) const
-{
-	if (Team && Team->Is_Leaving_Map() && !Map.In_Local_Radar(cell)) return(MOVE_OK);
-
-	ObjectClass const * occupier = cell->Cell_Occupier();
-
-	if (occupier == NULL ||
-		!occupier->Is_Techno() ||
-		((TechnoClass *)occupier)->House->Is_Ally(House) ||
-		(((TechnoClass *)occupier)->Cloak != CLOAKED &&
-			(ScenarioInit == 0 && (occupier->RTTI != RTTI_BUILDING || !((BuildingClass*)occupier)->Class->IsInvisible)) )
-		) {
-
-		if (!cell->Is_Clear_To_Move(SPEED_WINGED, false, false)) return(MOVE_NO);
-	}
-
-	if (Session.Type == GAME_NORMAL && IsOwnedByPlayer && !IsALoaner && Map.Is_Shrouded(cell->Center_Coord())) {
-		return(MOVE_NO);
-	}
-
-	return(MOVE_OK);
-}
-
-// FUNCTION: GAMEMD 0x004197C0
-AbstractClass * AircraftClass::Good_Fire_Location(AbstractClass * target) const
-{
-	if (target != NULL) {
-		if (((AircraftClass *)this)->Is_Strafe()) {
-			return(target);
-		}
-
-		int range = Weapon_Range(0);
-		Coord tcoord = target->Center_Coord();
-		Cell bestcell = CELL_NONE;
-		Cell best2cell = CELL_NONE;
-		int bestval = -1;
-		int best2val = -1;
-
-		Coord altcoord = COORD_NONE;
-		if (target->AbstractFlags & 4) {
-			AbstractClass * alttarg = ((FootClass *)target)->NavCom;
-			if (alttarg != NULL) {
-				altcoord = alttarg->Center_Coord();
-			}
-		}
-
-		for (int r = range-CELL_LEPTON; r > CELL_LEPTON; r -= CELL_LEPTON) {
-			for (int face = 0; face < DIR_MAX; face += DIR_STEP_16) {
-				Coord newcoord = Move_Coord(tcoord, (Dir256)face, r);
-				Cell newcell = newcoord.As_Cell();
-
-				if (Map.In_Local_Radar(newcell) && (Session.Type != GAME_NORMAL || IsALoaner || Map[newcell].IsVisible) && Cell_Seems_Ok(newcell, true)) {
-					int dist;
-					if (altcoord != COORD_NONE) {
-						dist = Point2D(newcoord).Distance_To(Point2D(altcoord));
-					} else {
-						dist = Point2D(Center_Coord()).Distance_To(Point2D(newcoord));
-					}
-					if (bestval == -1 || dist < bestval) {
-						best2val = bestval;
-						best2cell = bestcell;
-						bestval = dist;
-						bestcell = newcell;
-					}
-				}
-			}
-			if (bestval != -1) break;
-		}
-
-		if (best2val == -1) {
-			best2cell = bestcell;
-		}
-
-		if (bestval != -1) {
-			if (Percent_Chance(50)) {
-				return(&Map[bestcell]);
-			} else {
-				return(&Map[best2cell]);
-			}
-		}
-	}
-	return(NULL);
-}
-
-// FUNCTION: GAMEMD 0x00419B00
-bool AircraftClass::Cell_Seems_Ok(Cell const & cell, bool strict) const
-{
-	if (!Map.In_Local_Radar(cell)) {
-		return(true);
-	}
-
-	if (Class->Spawned) {
-		TechnoClass * techno = Map[cell].Cell_Techno();
-		if (techno != NULL) {
-			if (techno->SpawnManager != NULL || techno->Techno_Type_Class()->Spawned) {
-				return(true);
-			}
-		}
-	}
-
-	if (Class->IsAirportBound) {
-		return(true);
-	}
-
-	bool is_toting = (Class->IsCarryall && NavCom != NULL && NavCom->Fetch_RTTI() == RTTI_UNIT);
-
-	AbstractClass * astarget = &Map[cell];
-	for (int index = 0; index < Feet.Count(); index++) {
-		AircraftClass * air = (AircraftClass *)Feet[index];
-		if (air && (!is_toting || NavCom != air) && (strict || air != this) && !air->IsInLimbo && air->IsDown) {
-			if (air->PositionCell == cell || air->NavCom == astarget) {
-				return(false);
-			}
-		}
-	}
-	return(true);
-}
 
 // FUNCTION: GAMEMD 0x0041A160
 AbstractClass * AircraftClass::Good_LZ(void) const
