@@ -1248,7 +1248,7 @@ address,name,symbol,evidence
 0x008B3CC0,FoggedObjectClass::FoggedObjectIndex,?FoggedObjectIndex@FoggedObjectClass@@2V?$IndexClass@HPAVFoggedObjectClass@@@@A,Matched initializer _$E132 in src/fog.cpp initializes it; 105 references in 9 matched functions agree
 0x00B0F698,ObjectsToDelete,?ObjectsToDelete@@3V?$DynamicVectorClass@PAVAbstractClass@@@@A,98 references across 5 translation units agree on this base; matched initializer _$E187 in src/tracker.cpp initializes it
 0x008B41C8,ScriptTypes,?ScriptTypes@@3V?$DynamicVectorClass@PAVScriptTypeClass@@@@A,90 references across 7 translation units agree on this base; matched initializer _$E169 in src/globals.cpp initializes it
-0x00AC1CB8,ODTooltip,?ODTooltip@@3UTooltip@OwnerDraw@@A,Matched initializer _$E121 in src/ownrdraw.cpp initializes it; 90 references in 6 matched functions agree
+0x00AC1CB8,ODTooltip,?ODTooltip@@3UTooltip@OwnerDraw@@A,Matched initializer _$E119 in src/ownrdraw.cpp initializes it; 90 references in 6 matched functions agree
 0x00B1D290,VeinholeMonsterClass::VeinholeMonsters,?VeinholeMonsters@VeinholeMonsterClass@@2V?$DynamicVectorClass@PAVVeinholeMonsterClass@@@@A,Matched initializer _$E198 in src/vein.cpp initializes it; 84 references in 16 matched functions agree
 0x00B72D20,SerialPort,?SerialPort@@3PAVWinModemClass@@A,83 references across 4 translation units agree on this base
 0x00B04DA8,RadarEventClass::RadarEvents,?RadarEvents@RadarEventClass@@2V?$DynamicVectorClass@PAVRadarEventClass@@@@A,Matched initializer _$E119 in src/revent.cpp initializes it; 80 references in 14 matched functions agree
@@ -1527,9 +1527,9 @@ address,name,symbol,evidence
 0x00B0BD50,Queue,src/stats.cpp::_Queue,Matched initializer _$E49 in src/stats.cpp initializes it; 61 references in 6 matched functions agree
 0x008B3D88,CELL_NONE,src/foot.cpp::_CELL_NONE,Matched initializer _$E32 in src/foot.cpp initializes it; 60 references in 26 matched functions agree
 0x007F0CD4,0RulesClass::AI,src/rules.cpp::_?AI@?1??0RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 59 references in 1 matched function agree
-0x00AC1858,OwnerDraw::DefaultHandler::ctrlmessages,src/ownrdraw.cpp::_?ctrlmessages@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@A,Matched initializer _$E124 in src/ownrdraw.cpp initializes it; 58 references in 2 matched functions agree
+0x00AC1858,OwnerDraw::DefaultHandler::ctrlmessages,src/ownrdraw.cpp::_?ctrlmessages@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@A,Matched initializer _$E122 in src/ownrdraw.cpp initializes it; 58 references in 2 matched functions agree
 0x00ABEE10,COORD_NONE,src/mech.cpp::_COORD_NONE,Matched initializer _$E35 in src/mech.cpp initializes it; 56 references in 8 matched functions agree
-0x00AC1DE0,OwnerDraw::DefaultHandler::hwndarray,src/ownrdraw.cpp::_?hwndarray@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$ArrayList@PAUHWND__@@@@A,Matched initializer _$E125 in src/ownrdraw.cpp initializes it; 44 references in 2 matched functions agree
+0x00AC1DE0,OwnerDraw::DefaultHandler::hwndarray,src/ownrdraw.cpp::_?hwndarray@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$ArrayList@PAUHWND__@@@@A,Matched initializer _$E123 in src/ownrdraw.cpp initializes it; 44 references in 2 matched functions agree
 0x0089C818,CELL_NONE,src/building.cpp::_CELL_NONE,Matched initializer _$E32 in src/building.cpp initializes it; 42 references in 12 matched functions agree
 0x00ABDDA8,CliffVariantOffsets,src/map.cpp::_CliffVariantOffsets,Matched initializer _$E245 in src/map.cpp initializes it; 42 references in 2 matched functions agree
 0x00ABD434,MapClass::Close_Object::_offsets,src/map.cpp::_?_offsets@?1??Close_Object@MapClass@@QBEPAVObjectClass@@ABVCoord@@@Z@4PAVCell@@A,Close_Object initializes nine packed Cell offsets in the order given by TibSun map.cpp. The scan loads the base at 0x0056C333 and compares its cursor against the one-past-end address at 0x0056C4CA.
@@ -3938,6 +3938,7 @@ address,name,symbol,evidence
 0x00833684,OwnerDraw::OwnerDrawButtonHandler::_prev_state,src/ownrdraw.cpp::_?_prev_state@?FM@??OwnerDrawButtonHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4DA,Its 1 initial bytes in src/ownrdraw.cpp equal the exe's here; 2 references in 1 matched function agree
 0x00AC4980,LEPTONS_PER_PIXEL,src/parasite.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/parasite.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4938,RAD_60,src/parasite.cpp::_RAD_60,Matched initializer _$E14 in src/parasite.cpp initializes it; 2 references in 2 matched functions agree
+0x00AC48D4,PCXInitialized,src/ownrdraw.cpp::_PCXInitialized,InitializeCtrl tests this flag before loading the control masks and images and sets it after loading both.
 0x00AC48F8,RAD_90,src/parasite.cpp::_RAD_90,Matched initializer _$E17 in src/parasite.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4A10,LEPTONS_PER_PIXEL,src/particle.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/particle.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC49C0,RAD_60,src/particle.cpp::_RAD_60,Matched initializer _$E14 in src/particle.cpp initializes it; 2 references in 2 matched functions agree
@@ -5265,6 +5266,7 @@ address,name,symbol,evidence
 0x00AC10E8,PIXELS_PER_LEPTON,src/netshare.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/netshare.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC10D8,RAD_45,src/netshare.cpp::_RAD_45,Matched initializer _$E11 in src/netshare.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC0D38,CELL_SLOPE_ANGLE,src/netshare.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/netshare.cpp initializes it; 1 reference in 1 matched function agrees
+0x00AC10C8,Game::ObserverMode,?ObserverMode@Game@@3HA,The two Join or Observe tooltip paths read the same flag that the multiplayer options dialog saves.
 0x00AC10D0,CELL_DIAG_SLOPE_ANGLE,src/netshare.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/netshare.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC1158,BRIDGE_LEPTON_HEIGHT,src/netshare.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/netshare.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EEFB8,ISO_TILE_SIZE,src/nulldlg.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/nulldlg.cpp equal the exe's here; 1 reference in 1 matched function agrees
@@ -6268,7 +6270,7 @@ address,name,symbol,evidence
 0x00B7882C,"IndexClass<int, INIClass::INISection *>::operator[]::x",?x@?4???A?$IndexClass@HPAUINISection@INIClass@@@@QBEABQAUINISection@INIClass@@ABH@Z@4PAU23@A,The missing-section paths in Find_Section (0x0052690C) and Find_Entry (0x00526C78) take the address of this fallback pointer. The const index operator in TibSun index.h returns its function-local static on a miss.
 0x00B78830,"IndexClass<int, INIClass::INIEntry *>::operator[]::x",?x@?4???A?$IndexClass@HPAUINIEntry@INIClass@@@@QBEABQAUINIEntry@INIClass@@ABH@Z@4PAU23@A,Find_Entry selects this address on an entry-index miss at 0x00526CA2 and returns the pointer stored there at 0x00526CA8. The section-index miss in the same function uses the separate INISection specialization.
 0x00B78828,??A?$IndexClass@HPAVAbstractClass@@@@QBEABQAVAbstractClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPAVAbstractClass@@@@QBEABQAVAbstractClass@@ABH@Z@4PAV2@A,meastes names the twin's object IndexClass<int, AbstractClass *>::operator[]::x (same decorated name) at RA2 1.006 0x00B2B628: 0x006E6E20 and its mutual twin 0x006B5810 (shape 0.94) read it at the aligned instruction (6 function pairs); 20 references in 20 matched functions agree
-0x00AC461C,OwnerDraw::DefaultHandler::$S123,src/ownrdraw.cpp::_?$S123@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4EA,meastes' twin Control_Proc guards its min_update_rect static at the aligned address; 4 references in 1 matched function agree
+0x00AC461C,OwnerDraw::DefaultHandler::$S121,src/ownrdraw.cpp::_?$S121@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4EA,meastes' twin Control_Proc guards its min_update_rect static at the aligned address; 4 references in 1 matched function agree
 0x00AC18F8,OwnerDraw::ComboBoxHandler::_buffer,src/ownrdraw.cpp::_?_buffer@?1??ComboBoxHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4PAGA,meastes' twin Combo_Proc defines static wchar_t _buffer[256] at the aligned address; 10 references in 1 matched function agree
 0x00AC48E0,OwnerDraw::DefaultHandler::max_update_rect,src/ownrdraw.cpp::_?max_update_rect@?1??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4UtagPOINT@@A,meastes' twin Control_Proc defines static POINT max_update_rect at the aligned address; 10 references in 1 matched function agree
 0x00AC48DC,OwnerDraw::DefaultHandler::num_rect_updates,src/ownrdraw.cpp::_?num_rect_updates@?1??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4HA,meastes' twin Control_Proc defines static int num_rect_updates at the aligned address; 7 references in 1 matched function agree
