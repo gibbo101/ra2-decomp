@@ -8574,9 +8574,9 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 			proc = *found;
 		}
 
-		int range_max = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
+		range = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
 		minimum = CallWindowProc(proc, window, TBM_GETRANGEMIN, 0, 0);
-		range = range_max - minimum;
+		range -= minimum;
 		value = CallWindowProc(proc, window, TBM_GETPOS, 0, 0) - minimum;
 		thumb_pos = value * slider_width / range;
 		if (!range) {
