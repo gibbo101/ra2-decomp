@@ -213,12 +213,12 @@ class CCINIClass : public INIClass
  *=============================================================================================*/
 inline VocType CCINIClass::Get_VocType(char const * section, char const * key, VocType fallback) const
 {
-	char name[128];
-	if (!Get_String(section, key, "", name, sizeof(name)))
-		return fallback;
-
-	int id = VocClass::FindIndex(name);
-	return id == -1 ? fallback : (VocType)id;
+	char buffer[128];
+	if (Get_String(section, key, "", buffer, sizeof(buffer))) {
+		VocType voc = (VocType)VocClass::FindIndex(buffer);
+		if (voc != VOC_NONE) return voc;
+	}
+	return fallback;
 }
 
 inline TypeList<int> CCINIClass::Get_VocType_List(CCINIClass const & ini, const char * section, const char * entry, TypeList<int> defvalue)
