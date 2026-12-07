@@ -1675,7 +1675,8 @@ extern RGBClass DAT_00B0F9FC;
 extern RGBClass DAT_00B0FB14;
 extern RGBClass DAT_00B0FB19;
 
-struct Game { static int ObserverMode; static int PCXInitialized; };
+namespace Game { extern int ObserverMode; }
+static int PCXInitialized;
 
 // FUNCTION: GAMEMD 0x006040B0
 char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND control)
@@ -5295,10 +5296,10 @@ BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam)
 	GetClientRect(window, &rect2);
 	FUN_0053E3C0(window);
 	Initialize();
-	if (!Game::PCXInitialized) {
+	if (!PCXInitialized) {
 		ODInitMasks();
 		ODCacheImages();
-		Game::PCXInitialized = 1;
+		PCXInitialized = 1;
 	}
 	WNDPROC customProc = NULL;
 	int controlType = 11;
@@ -5434,7 +5435,7 @@ union ODColorBits {
 };
 
 // SYNTHETIC: GAMEMD 0x006107A0 SYMBOL
-// _$E121
+// _$E119
 OwnerDraw::Tooltip ODTooltip;
 
 // FUNCTION: GAMEMD 0x006107E0
@@ -6164,10 +6165,10 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 }
 
 // SYNTHETIC: GAMEMD 0x00612910 SYMBOL
-// _$E125
+// _$E123
 
 // SYNTHETIC: GAMEMD 0x00612930 SYMBOL
-// _$E124
+// _$E122
 
 // FUNCTION: GAMEMD 0x00612A60
 // OwnerDraw::SysListViewHandler
@@ -12837,5 +12838,3 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 
 // TEMPLATE: GAMEMD 0x00625A20
 // ?growVector@?$ArrayList@UColumnData@OwnerDraw@@@@AAEDXZ
-
-int Game::PCXInitialized;
