@@ -4696,7 +4696,8 @@ int __fastcall Pick_Lobby(bool flag)
 	for (i = 0; i < count; i++) {
 		g_UserChannels.get(chan, i);
 		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
-			if (wcsncmp(g_Lobbies[i], wide_name, wcslen(wide_name)) == 0) {
+			size_t territory_prefix_length = wcslen(wide_name);
+			if (wcsncmp(g_Lobbies[i], wide_name, territory_prefix_length) == 0) {
 				if (!flag || (int)chan.currentUsers <= user_cap) {
 					Set_Lobby_Number(chan);
 					return i;
@@ -16464,7 +16465,6 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 		return 0;
 	}
 	int i;
-	int players;
 	wchar_t joinname[64];
 	joinname[0] = 0;
 	if (channel) {
@@ -16729,7 +16729,7 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 			Service_Pending_Player_Pings();
 		}
 	}
-	players = g_UserList.length();
+	int players = g_UserList.length();
 	int userinfoindex = 0;
 	if (channel->type != 0) {
 		{
