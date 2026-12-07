@@ -261,7 +261,7 @@ address,name,symbol,evidence
 0x00A8EA70,NullModem,?NullModem@@3VNullModemClass@@A,"Matched globals static initializer 0x004E8060 constructs NullModemClass(16,16,0xEC,0x1234) at 0x00A8EA70; matched destructor 0x004E8090 uses same object."
 0x007EAF7C,InfantryClass::MasterDoControls,?MasterDoControls@InfantryClass@@0QBUDoStruct@@B,Existing matched Scatter 0x0051D0D0 and Ready_To_Next_Mission 0x00521B60 index Interrupt at stride 4; Do_Action 0x0051D6F0 indexes Interrupt at this base and Rate at base+3; first nine DoStruct entries equal the TibSun Infantry array
 0x007E9AC0,CLSID_JumpjetLocomotion,,Exact 16-byte CLSID from reference/tibsun/code/ilocos_i.c; independently named Jumpjet by YRpp LocomotionClass.h; matched JumpjetLocomotionClass::GetClassID 0x0054B710 copies its four words
-0x004068E0,DebugString,,Archive release cdecl vararg no-op; existing matched Send_FrameSync 0064A000 and Dump_Packet_Too_Late_Stuff 00652070 call this same RET with original trace strings
+0x004068E0,DebugString,?DebugString@@YAXPBDZZ,Archive release cdecl vararg no-op. REL32 calls in Drop_Off_Cargo (00416AF0) and Set_Width (005D4AD0) target this RET with the original trace strings.
 0x00A8E7A8,ScenarioCRC,,Archive Send_FrameSync stores ScenarioCRC into FrameInfo.CRC; matched YR Send_FrameSync 0064A000 reads this global at operand offset 0x72
 0x00A8ED74,Debug_Print_Events,,Existing matched Destroy_Connection at 0x005DA750 byte read at 0x005DA765 guards archive diagnostic with same house/name arguments
 0x008208EC,EventClass::EventLength,,Independent retail decoder 0x0064BDD0 reads this unsigned-byte array for payload memcpy size; archive EventLength and packed EventClass payload sizes corroborate its entries
