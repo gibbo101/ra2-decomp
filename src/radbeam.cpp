@@ -253,25 +253,9 @@ bool RadBeam::Draw_Swing(void)
 	}
 	if (IsVisible) {
 		Update_Swing();
-		Segment = 0;
-		if (SegmentCount > 0) {
-			do {
-				Compute_Swing_Step();
-				short color = DSurface::Build_Hicolor_Pixel(Tint);
-				Coord * b = &PointB;
-				Coord * a = &PointA;
-				Point2D p1;
-				TacticalMap->Coord_To_Pixel(*a, p1);
-				Point2D p2;
-				TacticalMap->Coord_To_Pixel(*b, p2);
-				Rect bounds = TacticalRect;
-				if (Clip_Line_To_Rect(p1, p2, bounds)) {
-					int d1 = ZAdjust - Tactical::Z_Lepton_To_Pixel(a->Z) - 2;
-					int d2 = -2 - Tactical::Z_Lepton_To_Pixel(b->Z);
-					LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, p1, p2, color, d1, d2, false);
-				}
-				Segment++;
-			} while (Segment < SegmentCount);
+		for (Segment = 0; Segment < SegmentCount; Segment++) {
+			Compute_Swing_Step();
+			Draw_Line(PointA, PointB, DSurface::Build_Hicolor_Pixel(Tint.Get_Red(), Tint.Get_Green(), Tint.Get_Blue()));
 		}
 	}
 	return ++Frame >= Period;
