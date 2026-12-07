@@ -12,7 +12,7 @@
 #include "grphmitm.h"
 #include "ini.h"
 #include "keyboard.h"
-#include "msanim.h"
+#include "msbinkanim.h"
 #include "ownrdraw.h"
 #include "theme.h"
 
@@ -68,7 +68,7 @@ GraphicMenu * __fastcall _Graphic_Menu(INIClass & ini, Wstring const & name)
 			Wstring bik = buffer + ".BIK";
 			if (CCFileClass(bik).Is_Available(false)) {
 				Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
-				anim = new MSBinkAnim(bik, (int)AlternateSurface, menu->Engine.Get_Anims(), rect, true);
+				anim = new MSBinkAnim(bik, AlternateSurface, menu->Engine.Get_Anims(), rect, true);
 			}
 		}
 		if (anim == NULL) {

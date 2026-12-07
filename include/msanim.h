@@ -308,45 +308,6 @@ class MSBitPrintAnim : public MSAnim
 		bool FlagB;
 };
 
-class MSTextLayout
-{
-	public:
-		MSTextLayout(char const * text, int width);
-		~MSTextLayout(void);
-
-		void Set_Position(int x, int y);
-		bool Is_Complete(void) const;
-		bool Is_Dirty(void) const;
-
-	private:
-		char Data[0x34];
-};
-
-class MSBinkAnim : public MSAnim
-{
-	public:
-		MSBinkAnim(Wstring const & text, int width, MS_ANIM_LIST * vector, Rect const & rect, bool persistent);
-		virtual ~MSBinkAnim(void) override;
-
-		virtual bool Advance(Surface * surface, Rect & rect) override;
-		virtual void Redraw(Surface * surface, Rect const * rect=NULL) override;
-		virtual Rect Get_Rect(void) const override;
-		virtual bool Has_Finished(void) const override;
-		virtual void Restore(Rect const & rect) override;
-
-	protected:
-
-		MSTextLayout * Text;
-
-		int Width;
-
-		Rect Area;
-
-		MS_ANIM_LIST * Anims;
-
-		bool Persistent;
-};
-
 class MSPCXAnim : public MSAnim
 {
 	public:

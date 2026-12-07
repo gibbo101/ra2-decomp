@@ -9827,7 +9827,7 @@ address,size,symbol,source,sha256
 0x005CC6A0,17,?Set_Frame@MSOverlayAnim@@QAEXH@Z,src/msanim.cpp,badf76d12aafb2286758c79b74f2ef57c06618f1955e5e36b48773fb84a519d6
 0x005CC6C0,123,?Restore@MSOverlayAnim@@UAEXABV?$TRect@H@@@Z,src/msanim.cpp,b16844dc5c0467239f9d0cb6846075935a9f74b0ffe5c02618e2a5fc2c5fe96b
 0x005CC740,22,?Has_Finished@MSOverlayAnim@@UBE_NXZ,src/msanim.cpp,795ac80ef2030a133b47bce4bdbb22ad75aeaa1fa90790b068e3fe5f57d2b004
-0x005CC760,185,??0MSBinkAnim@@QAE@ABVWstring@@HPAV?$DynamicVectorClass@PAVMSAnim@@@@ABV?$TRect@H@@_N@Z,src/msanim.cpp,2464d805b794f9b7a7ca381d927a8c957b0adc300a23b5d00ec786c527f07348
+0x005CC760,185,??0MSBinkAnim@@QAE@ABVWstring@@PAVSurface@@PAV?$DynamicVectorClass@PAVMSAnim@@@@ABV?$TRect@H@@_N@Z,src/msanim.cpp,2464d805b794f9b7a7ca381d927a8c957b0adc300a23b5d00ec786c527f07348
 0x005CC820,42,??1MSBinkAnim@@UAE@XZ,src/msanim.cpp,5e29a37dcf8c31d45985522de45002e75874e98d479325b0112094d62ef21812
 0x005CC850,36,?Get_Rect@MSBinkAnim@@UBE?AV?$TRect@H@@XZ,src/msanim.cpp,e5d8f501f9fa39041a3e7461710e251b0ddedc5c4f9b43ff98aafcafa54c8077
 0x005CC880,25,?Has_Finished@MSBinkAnim@@UBE_NXZ,src/msanim.cpp,62f699d474e6ce4336c390593bfa7c6f05c4b5e5027c3a5435b3c57adc362921

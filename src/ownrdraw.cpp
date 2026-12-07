@@ -8554,7 +8554,6 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 	int range = data->TrackBar.range;
 	int value = data->TrackBar.value;
 	int minimum = data->TrackBar.minimum;
-	int maximum;
 	int thumb_pos = data->TrackBar.thumbPos;
 	int step = data->TrackBar.step;
 	int show_numbers = data->TrackBar.showNumbers;
@@ -8817,9 +8816,9 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 			thumb_pos = value * slider_width / range;
 			break;
 
-		case TBM_SETRANGE:
+		case TBM_SETRANGE: {
 			minimum = LOWORD(lparam);
-			maximum = HIWORD(lparam);
+			int maximum = HIWORD(lparam);
 			range = maximum - minimum;
 			if (value > range) {
 				value = range;
@@ -8830,6 +8829,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 			play_click = false;
 			thumb_pos = value * slider_width / range;
 			break;
+		}
 
 		case OD_SETTRACKSTEP:
 			step = lparam;
