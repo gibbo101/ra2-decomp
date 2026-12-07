@@ -409,12 +409,27 @@ Each entry: what the diff showed, then the source change that fixed it.
   landed.
 - A helper YR inlines is source when game.exe or ts-game.exe holds its body out of line
   with callers (tools/crossexe.py, `--extern` for static helpers); that is its evidence.
+- A helper is also source when a matched twin in another tree (meastes' recovered/,
+  RobinDigitalPro's m85) has it with the same body. Robin ports from our tree, so his copy
+  alone counts only when it differs from ours or meastes has it too.
 - Source forms, as ruled: a goto to an exit several paths share, a scoped block that sets
   when a temporary's destructor runs, a helper that factors code repeated inside one
   function, and a named bool where the plain `if` does not match.
 - Before casting operands to steer a hand-written expression, try the header's own inline
   for it: RadBeam's tint matched as
   `DSurface::Build_Hicolor_Pixel(Tint.Get_Red(), Tint.Get_Green(), Tint.Get_Blue())` with no casts.
+- Inline sites spend the budget in source order, so moving a switch case or an independent
+  statement can change which later sites expand, and can break register ties, while the
+  block layout stays the same (Goodie_Check 0x00481A00, Try_Diagonal_Shortcut 0x0042B420).
+- A reference local bound to a member (`int & house = (int &)House;`) changes where VC6
+  schedules stores to the members around it. If a store sits too late, try the member at
+  each use instead (HouseTypeClass::Read_INI 0x00511850).
+- An if/else spends more inline budget than the same choice written as a ternary. When a
+  function is a few units short of the exe's inlining, check whether the original chose
+  with if/else (LoadProgressMgr::Draw 0x00552D60, the suffix and background choices).
+- VC6 computes a `2 * x` term once and shares it between consecutive loops when each loop
+  has one back edge. Where the exe recomputes it with `lea` in each loop, the source loops
+  had a second back edge (XSurface::Draw_Ellipse 0x007BB350, still a REMATCH row).
 - A very small auto-inline (a null test plus an accessor) never fails the inline budget, at
   any depth. If the exe calls one out of line, look for a cause other than budget
   (0x0058D620's `Get_Region`).
