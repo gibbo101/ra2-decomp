@@ -1746,8 +1746,8 @@ address,name,symbol,evidence
 0x00887730,LEVEL_LEPTON_H,src/abstype.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E28 in src/abstype.cpp initializes it; 4 references in 4 matched functions agree
 0x00887738,RECT_NONE,src/abuffer.cpp::_RECT_NONE,Matched initializer _$E2 in src/abuffer.cpp initializes it; 4 references in 1 matched function agree
 0x00887748,RECT_NONE,src/ahandle.cpp::_RECT_NONE,Matched initializer _$E2 in src/ahandle.cpp initializes it; 4 references in 1 matched function agree
-0x00887858,CELL_LEPTON_DIAG,src/ahandle2.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E10 in src/ahandle2.cpp initializes it; 4 references in 4 matched functions agree
-0x00889E48,LEVEL_LEPTON_H,src/ahandle2.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E28 in src/ahandle2.cpp initializes it; 4 references in 4 matched functions agree
+0x00887858,CELL_LEPTON_DIAG,src/ahandle2.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/ahandle2.cpp initializes it; 4 references in 4 matched functions agree
+0x00889E48,LEVEL_LEPTON_H,src/ahandle2.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/ahandle2.cpp initializes it; 4 references in 4 matched functions agree
 0x00887840,RECT_NONE_2,src/ahandle2.cpp::_RECT_NONE_2,Matched initializer _$E49 in src/ahandle2.cpp initializes it; 4 references in 1 matched function agree
 0x00889E70,CELL_LEPTON_DIAG,src/aircraft.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E117 in src/aircraft.cpp initializes it; 4 references in 4 matched functions agree
 0x00889E58,RECT_NONE_2,src/aircraft.cpp::_RECT_NONE_2,Matched initializer _$E156 in src/aircraft.cpp initializes it; 4 references in 1 matched function agree
@@ -2578,9 +2578,9 @@ address,name,symbol,evidence
 0x008876F0,COORD_NONE,src/abstype.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E43 in src/abstype.cpp initializes it; 3 references in 1 matched function agree
 0x00887718,CELL_CENTER_COORD,src/abstype.cpp::_CELL_CENTER_COORD,Matched initializer _$E46 in src/abstype.cpp initializes it; 3 references in 1 matched function agree
 0x007E2230,ONE_RAD,src/ahandle2.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/ahandle2.cpp equal the exe's here; 3 references in 3 matched functions agree
-0x00887850,CELL_NONE,src/ahandle2.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E40 in src/ahandle2.cpp initializes it; 3 references in 2 matched functions agree
-0x00887870,COORD_NONE,src/ahandle2.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E43 in src/ahandle2.cpp initializes it; 3 references in 1 matched function agree
-0x00889E30,CELL_CENTER_COORD,src/ahandle2.cpp::_CELL_CENTER_COORD,Matched initializer _$E46 in src/ahandle2.cpp initializes it; 3 references in 1 matched function agree
+0x00887850,CELL_NONE,src/ahandle2.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E32 in src/ahandle2.cpp initializes it; 3 references in 2 matched functions agree
+0x00887870,COORD_NONE,src/ahandle2.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E35 in src/ahandle2.cpp initializes it; 3 references in 1 matched function agree
+0x00889E30,CELL_CENTER_COORD,src/ahandle2.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/ahandle2.cpp initializes it; 3 references in 1 matched function agree
 0x007E2240,ONE_RAD,src/aircraft.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/aircraft.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00889EB0,CELL_CENTER_COORD,src/aircraft.cpp::_CELL_CENTER_COORD,Matched initializer _$E153 in src/aircraft.cpp initializes it; 3 references in 1 matched function agree
 0x00817BB0,_GUID_070f3290_9841_11d1_b709_00a024ddafd1,src/aircraft.cpp::__GUID_070f3290_9841_11d1_b709_00a024ddafd1,Its 16 initial bytes in src/aircraft.cpp equal the exe's here; 3 references in 2 matched functions agree
@@ -3360,9 +3360,9 @@ address,name,symbol,evidence
 0x008876E0,RAD_60,src/abstype.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E22 in src/abstype.cpp initializes it; 2 references in 2 matched functions agree
 0x008876C8,RAD_90,src/abstype.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E25 in src/abstype.cpp initializes it; 2 references in 2 matched functions agree
 0x008876D0,CELL_NONE,src/abstype.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E40 in src/abstype.cpp initializes it; 2 references in 1 matched function agree
-0x00889E40,LEPTONS_PER_PIXEL,src/ahandle2.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E13 in src/ahandle2.cpp initializes it; 2 references in 2 matched functions agree
-0x00887860,RAD_60,src/ahandle2.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E22 in src/ahandle2.cpp initializes it; 2 references in 2 matched functions agree
-0x00887838,RAD_90,src/ahandle2.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E25 in src/ahandle2.cpp initializes it; 2 references in 2 matched functions agree
+0x00889E40,LEPTONS_PER_PIXEL,src/ahandle2.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/ahandle2.cpp initializes it; 2 references in 2 matched functions agree
+0x00887860,RAD_60,src/ahandle2.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/ahandle2.cpp initializes it; 2 references in 2 matched functions agree
+0x00887838,RAD_90,src/ahandle2.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/ahandle2.cpp initializes it; 2 references in 2 matched functions agree
 0x00889EC0,LEPTONS_PER_PIXEL,src/aircraft.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E120 in src/aircraft.cpp initializes it; 2 references in 2 matched functions agree
 0x00889E78,RAD_60,src/aircraft.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E129 in src/aircraft.cpp initializes it; 2 references in 2 matched functions agree
 0x00889E50,RAD_90,src/aircraft.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E132 in src/aircraft.cpp initializes it; 2 references in 2 matched functions agree
@@ -4475,11 +4475,11 @@ address,name,symbol,evidence
 0x00887700,CELL_DIAG_SLOPE_ANGLE,src/abstype.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E34 in src/abstype.cpp initializes it; 1 reference in 1 matched function agrees
 0x00887724,BRIDGE_LEPTON_HEIGHT,src/abstype.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E37 in src/abstype.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E2228,ISO_TILE_SIZE,src/ahandle2.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/ahandle2.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x00889E28,PIXELS_PER_LEPTON,src/ahandle2.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E16 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
-0x00889E20,RAD_45,src/ahandle2.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E19 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
-0x00887868,CELL_SLOPE_ANGLE,src/ahandle2.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E31 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
-0x00887880,CELL_DIAG_SLOPE_ANGLE,src/ahandle2.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E34 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
-0x00889E3C,BRIDGE_LEPTON_HEIGHT,src/ahandle2.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E37 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
+0x00889E28,PIXELS_PER_LEPTON,src/ahandle2.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
+0x00889E20,RAD_45,src/ahandle2.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E11 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
+0x00887868,CELL_SLOPE_ANGLE,src/ahandle2.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E23 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
+0x00887880,CELL_DIAG_SLOPE_ANGLE,src/ahandle2.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E26 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
+0x00889E3C,BRIDGE_LEPTON_HEIGHT,src/ahandle2.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E29 in src/ahandle2.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E2238,ISO_TILE_SIZE,src/aircraft.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/aircraft.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00889EA8,PIXELS_PER_LEPTON,src/aircraft.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E123 in src/aircraft.cpp initializes it; 1 reference in 1 matched function agrees
 0x00889EA0,RAD_45,src/aircraft.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E126 in src/aircraft.cpp initializes it; 1 reference in 1 matched function agrees
