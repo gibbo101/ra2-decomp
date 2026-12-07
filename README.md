@@ -21,7 +21,7 @@ section, and this is where its bytes come from:
 | Section | From source | VC6 runtime library | The original's bytes |
 |---|---:|---:|---:|
 | Code | 97.8% | 2.2% | under 0.01% |
-| Initialised data (vtables, RTTI, strings, floats, globals, initialiser tables) | 90.1% | 3.7% | 6.2% |
+| Initialised data (vtables, RTTI, strings, floats, globals, initialiser tables) | 90.2% | 3.7% | 6.1% |
 | Zero-initialised data | 98.6% declared | 0.2% | 1.2% undeclared |
 | Resources (dialog, menu and version templates; artwork from your copy) | 16.5% | | 83.5% |
 
