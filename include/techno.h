@@ -715,6 +715,8 @@ class TechnoClass : public RadioClass
 };
 
 inline bool TechnoClass::Is_Allowed_To_Leave_Map(void) const { return(false); }
+inline bool TechnoClass::Is_Move_Override(void) const { return(false); }
+inline bool TechnoClass::Is_Ready_To_Move(void) const { return(true); }
 inline bool TechnoClass::Is_Renovator(void) const { return(false); }
 inline bool TechnoClass::IsIronCurtained(void) const { return(IronCurtainTimer.Value() > 0); }
 inline bool TechnoClass::CanCheer(void) const { return(false); }
@@ -727,9 +729,7 @@ inline bool TechnoClass::vt_entry_434(unsigned) const { return(false); }
 inline void TechnoClass::UpdateRefinerySmokeSystems(void) {}
 inline bool TechnoClass::IsDisguised(void) const { return(Disguised); }
 inline bool TechnoClass::Is_Turret_Equipped(void) const { return(TClass->IsTurretEquipped); }
-inline bool TechnoClass::Is_Move_Override(void) const { return(false); }
 inline bool TechnoClass::Is_In_Team(void) const { return(false); }
-inline bool TechnoClass::Is_Ready_To_Move(void) const { return(true); }
 
 inline DirType TechnoClass::Turret_Facing(void) const
 {
