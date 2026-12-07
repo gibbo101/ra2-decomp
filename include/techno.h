@@ -721,6 +721,7 @@ inline bool TechnoClass::Is_Renovator(void) const { return(false); }
 inline bool TechnoClass::IsIronCurtained(void) const { return(IronCurtainTimer.Value() > 0); }
 inline bool TechnoClass::CanCheer(void) const { return(false); }
 inline void TechnoClass::Cheer(bool) {}
+inline bool TechnoClass::Is_Turret_Equipped(void) const { return(TClass->IsTurretEquipped); }
 inline bool TechnoClass::CanOccupyFire(void) const { return(false); }
 inline int TechnoClass::GetOccupyRangeBonus(void) const { return(0); }
 inline int TechnoClass::GetOccupantCount(void) const { return(0); }
@@ -728,7 +729,6 @@ inline void TechnoClass::Rocking_AI(void) {}
 inline bool TechnoClass::vt_entry_434(unsigned) const { return(false); }
 inline void TechnoClass::UpdateRefinerySmokeSystems(void) {}
 inline bool TechnoClass::IsDisguised(void) const { return(Disguised); }
-inline bool TechnoClass::Is_Turret_Equipped(void) const { return(TClass->IsTurretEquipped); }
 inline bool TechnoClass::Is_In_Team(void) const { return(false); }
 
 inline DirType TechnoClass::Turret_Facing(void) const
