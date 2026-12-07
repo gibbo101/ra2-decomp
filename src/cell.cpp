@@ -2323,11 +2323,6 @@ int CellClass::Tiberium_Adjust(bool pregame)
 	return(0);
 }
 
-static inline Coord Crate_Sound_Coord(CellClass const & cell)
-{
-	return(cell.Cell_Coord());
-}
-
 namespace Powerups {
 	int Weights[CRATE_COUNT] = {
 		50, 20, 1, 3, 5, 5, 20, 1, 1, 10, 10, 10, 1, 3, 1, 1, 1, 1, 1
@@ -2412,11 +2407,11 @@ bool CellClass::Goodie_Check(FootClass * object)
 					if (object->ArmorBias != 1) powerup = CRATE_MONEY;
 					break;
 				case CRATE_VETERAN:
-					if ((object->AbstractFlags & 1) && !object->Techno_Type_Class()->IsTrainable) {
+					if (As_Techno(object) != NULL && !object->Techno_Type_Class()->IsTrainable) {
 						powerup = CRATE_MONEY;
 						break;
 					}
-					if ((object->AbstractFlags & 1) && object->Veterancy.Is_Elite()) powerup = CRATE_MONEY;
+					if (As_Techno(object) != NULL && object->Veterancy.Is_Elite()) powerup = CRATE_MONEY;
 					break;
 
 				case CRATE_SPEED:
@@ -2487,6 +2482,22 @@ bool CellClass::Goodie_Check(FootClass * object)
 				VocClass::PlayAt(Rule->CrateRevealSound, Cell_Coord());
 				break;
 
+			case CRATE_MONEY:
+crate_money:
+				FUN_004068E0("Crate at %d,%d contains money\n", CellID.X, CellID.Y);
+				if (!force_money) {
+					force_money = Random_Pick((int)data, (int)data + 900);
+				}
+				if (!object->House->Is_Player_Control() || Session.Type != GAME_NORMAL) {
+					object->House->Refund_Money(force_money);
+				} else {
+					PlayerPtr->Refund_Money(force_money);
+				}
+				if (object->House->Is_Player_Control()) {
+					VocClass::PlayAt(Rule->CrateMoneySound, Cell_Coord());
+				}
+				break;
+
 			case CRATE_UNIT: {
 				FUN_004068E0("Crate at %d,%d contains a unit\n", CellID.X, CellID.Y);
 				UnitTypeClass const * utp = NULL;
@@ -2543,22 +2554,6 @@ bool CellClass::Goodie_Check(FootClass * object)
 			break;
 
 			case CRATE_SQUAD:
-				break;
-
-			case CRATE_MONEY:
-crate_money:
-				FUN_004068E0("Crate at %d,%d contains money\n", CellID.X, CellID.Y);
-				if (!force_money) {
-					force_money = Random_Pick((int)data, (int)data + 900);
-				}
-				if (!object->House->Is_Player_Control() || Session.Type != GAME_NORMAL) {
-					object->House->Refund_Money(force_money);
-				} else {
-					PlayerPtr->Refund_Money(force_money);
-				}
-				if (object->House->Is_Player_Control()) {
-					VocClass::PlayAt(Rule->CrateMoneySound, Crate_Sound_Coord(*this));
-				}
 				break;
 
 			case CRATE_EXPLOSION:

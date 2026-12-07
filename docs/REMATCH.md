@@ -38,7 +38,6 @@ Verdicts:
 | 0x0042B420, 0x0042AA90 | AStarClass::Try_Diagonal_Shortcut (+ Build_Final_Path) | src/astar.cpp | forwarder `Follow_Path2` at two sites (evidence: none independent; reference/ra2-1001-decomp's astar.cpp has the same forwarder) | FORCING 48.1% (1048/971) with Follow_Path at both sites; class (a): Next_Cell 0x0042D490 expands where the exe calls it, and Map[] and Cell_Threat flip against GetThreatPosed. Build_Final_Path falls to 99.1%, (b). The loop written out at the last site gives 56.1%, at both 38.4% |
 | 0x007586F0 | Precalculate_Normal_Lookup | src/voxlib.cpp | single-use helper `Halfway_Vector` (evidence: none) | FORCING 97.5% (391/391) with TibSun's `Normalize(viewer + light)`; class (b): the x87 sum of squares evaluates Y before X. The helper now uses `Vector3::Length`. |
 | 0x007346A0 | StringTable::LoadFile | src/uicmnds2.cpp | single-use helper `_Read_Header` (evidence: none) | FORCING 82.8% (750/752) written out in a scoped block that closes the file; class (b): block layout and where `ok` is zeroed. Without the early return 58.4% |
-| 0x00481A00 | CellClass::Goodie_Check | src/cell.cpp | forwarder `Crate_Sound_Coord` returning `Cell_Coord()` by value at the money-crate sound site (evidence: none); the other ten sound sites use `Cell_Coord()` directly | FORCING 55.1% (6644/6668) with the last forwarder call written out; class (a): VC6 expands TPoint3D<int>(int,int,int) where the exe calls 0x0041C230 at 0x00482515 |
 | 0x005EA3E0 | FUN_005EA3E0 | src/netshare.cpp | named locals `int const country` and `int const color` (at two sites) that only split call arguments (evidence: none) | FORCING 63.6% (1338/1277) with the values passed directly |
 
-FORCING 24, SIDE-EFFECT 1.
+FORCING 23, SIDE-EFFECT 1.
