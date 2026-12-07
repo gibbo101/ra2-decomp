@@ -496,7 +496,7 @@ IPXAddressClass __fastcall FUN_0077D720(User * user)
 
 
 extern bool UserInputLocked;
-int __fastcall FUN_007759E0(HWND window, bool (*callback)(void), int a, int b, int c);
+int __fastcall WS_Wait_Dialog(HWND window, bool (*callback)(void), bool, bool place_on_top, bool show);
 BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND win, UINT msg, WPARAM wparam, LPARAM lparam);
 bool FUN_0077D820(void);
 
@@ -540,9 +540,9 @@ void DoFindPage(void)
 	Keyboard->Clear();
 	ShowWindow(dialog, SW_SHOWNORMAL);
 	if (GameoptWindow()) {
-		FUN_007759E0(dialog, FUN_0077D820, 0, 1, 1);
+		WS_Wait_Dialog(dialog, FUN_0077D820, false, true, true);
 	} else {
-		FUN_007759E0(dialog, UI::Updated, 0, 1, 1);
+		WS_Wait_Dialog(dialog, UI::Updated, false, true, true);
 	}
 	Keyboard->Clear();
 	UserInputLocked = Scen->IsInputLocked;
