@@ -99,7 +99,7 @@
 // SYNTHETIC: GAMEMD 0x00517A10 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00517A30 SYMBOL
-// _$E47
+// _$E41
 
 
 DoStruct const InfantryClass::MasterDoControls[] = {

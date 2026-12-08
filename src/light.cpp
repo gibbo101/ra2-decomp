@@ -48,16 +48,16 @@
 // SYNTHETIC: GAMEMD 0x00554600 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00554620 SYMBOL
-// _$E49
+// _$E43
 // SYNTHETIC: GAMEMD 0x00554640 SYMBOL
-// _$E170
+// _$E164
 // SYNTHETIC: GAMEMD 0x00554680 SYMBOL
-// _$E168
+// _$E162
 DynamicVectorClass<LightSourceClass *> LightSources;
 // SYNTHETIC: GAMEMD 0x005546C0 SYMBOL
-// _$E176
+// _$E170
 // SYNTHETIC: GAMEMD 0x00554700 SYMBOL
-// _$E173
+// _$E167
 DynamicVectorClass<LightSourceClass::PendingCellClass *> LightSourceClass::PendingCells;
 
 bool LightSourceClass::Recalc = true;

@@ -5,13 +5,13 @@
 
 #include "always.h"
 #include "rect.h"
+#include "_rect.h"
 #include "geometry.h"
 #include "astar.h"
 #include "houstype.h"
 #include "map.h"
 #include "_alpha.h"
 #include "_map.h"
-#include "_rect.h"
 #include "_rtti.h"
 #include "_rules.h"
 #include "_tactica.h"
@@ -97,9 +97,9 @@ unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
 // _$E41
 
 // SYNTHETIC: GAMEMD 0x00561900 SYMBOL
-// _$E222
+// _$E216
 // SYNTHETIC: GAMEMD 0x00561910 SYMBOL
-// _$E221
+// _$E215
 namespace Unsorted {
 Cell CellSpreadTable[] = {
 	Cell(0,0),
@@ -118,9 +118,9 @@ Cell CellSpreadTable[] = {
 }
 
 // SYNTHETIC: GAMEMD 0x005638C0 SYMBOL
-// _$E225
+// _$E219
 // SYNTHETIC: GAMEMD 0x005638D0 SYMBOL
-// _$E224
+// _$E218
 Cell const MapClass::OcclusionOffset[] = {
 	Cell(0,0),
 	Cell(-1,1),Cell(0,1),Cell(1,1),Cell(1,0),Cell(-1,0),Cell(1,-1),Cell(0,-1),Cell(-1,-1),
@@ -136,9 +136,9 @@ Cell const MapClass::OcclusionOffset[] = {
 };
 
 // SYNTHETIC: GAMEMD 0x00565060 SYMBOL
-// _$E230
+// _$E224
 // SYNTHETIC: GAMEMD 0x00565080 SYMBOL
-// _$E228
+// _$E222
 CellClass InvalidCell;
 
 // FUNCTION: GAMEMD 0x00565090
@@ -2148,7 +2148,7 @@ ObjectClass * MapClass::Close_Object(Coord const & coord) const
 }
 
 // SYNTHETIC: GAMEMD 0x0056C500 SYMBOL
-// _$E240
+// _$E234
 
 extern int LastAdjacentZone;
 
@@ -6416,7 +6416,7 @@ bool MapClass::Expand_High_Ground(CellClass * cellptr, int region_id)
 }
 
 // SYNTHETIC: GAMEMD 0x00579320 SYMBOL
-// _$E243
+// _$E237
 const Cell CliffVariantOffsets[] = {
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
@@ -6817,7 +6817,7 @@ int ShorePieceFacings[] = {
 };
 
 // SYNTHETIC: GAMEMD 0x0057A9C0 SYMBOL
-// _$E247
+// _$E241
 Cell ShorePieceOffsets[] = {
 	Cell(0, -1),
 	Cell(0, -1),
@@ -10093,7 +10093,7 @@ bool MapClass::Rebuild_Cliffs_At(Cell const & cell)
 }
 
 // SYNTHETIC: GAMEMD 0x00585EE0 SYMBOL
-// _$E252
+// _$E246
 Cell RegionQuadrantOffsets[4] = {
 	Cell(0, 0), Cell(REGION_WIDTH, 0), Cell(0, REGION_HEIGHT), Cell(REGION_WIDTH, REGION_HEIGHT),
 };

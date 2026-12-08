@@ -74,7 +74,7 @@ const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
 const COLORREF ColorMe = RGB(255, 255, 64);
 
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
-// _$E51
+// _$E45
 
 int __fastcall FUN_00623F60(HWND listbox, int index, WideWstring * text);
 void FUN_0060B350(HWND button);

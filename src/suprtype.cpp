@@ -23,7 +23,7 @@
 #include "voc.h"
 
 // SYNTHETIC: GAMEMD 0x006CE360 SYMBOL
-// _$E47
+// _$E41
 
 #include "filesystem.h"
 

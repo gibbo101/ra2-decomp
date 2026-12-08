@@ -52,11 +52,11 @@ extern "C" const CLSID CLSID_CaptureManagerClass;
 // SYNTHETIC: GAMEMD 0x00471710 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00471730 SYMBOL
-// _$E47
+// _$E41
 // SYNTHETIC: GAMEMD 0x00471750 SYMBOL
-// _$E93
+// _$E87
 // SYNTHETIC: GAMEMD 0x00471790 SYMBOL
-// _$E91
+// _$E85
 DynamicVectorClass<CaptureManagerClass *> CaptureManagerArray;
 
 #include "swizzle.h"

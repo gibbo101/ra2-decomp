@@ -64,9 +64,9 @@ ShapeSet const * MouseClass::MouseShapes;
 static bool MouseShapesLoaded;
 
 // SYNTHETIC: GAMEMD 0x005BD9F0 SYMBOL
-// _$E179
+// _$E173
 // SYNTHETIC: GAMEMD 0x005BDA20 SYMBOL
-// _$E176
+// _$E170
 CDTimerClass<SystemTimerClass> MouseClass::Timer = 0;
 
 // FUNCTION: GAMEMD 0x005BDA40

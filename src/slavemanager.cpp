@@ -44,7 +44,7 @@
 // SYNTHETIC: GAMEMD 0x006AF0E0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006AF100 SYMBOL
-// _$E55
+// _$E49
 
 extern "C" const CLSID CLSID_SlaveManagerClass;
 #include "side.h"
@@ -52,9 +52,9 @@ extern "C" const CLSID CLSID_SlaveManagerClass;
 DynamicVectorClass<SlaveManagerClass *> SlaveManagers;
 
 // SYNTHETIC: GAMEMD 0x006AF120 SYMBOL
-// _$E81
+// _$E75
 // SYNTHETIC: GAMEMD 0x006AF160 SYMBOL
-// _$E79
+// _$E73
 
 #include "house.h"
 #include "houstype.h"

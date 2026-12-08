@@ -135,7 +135,7 @@ Cell const * OverlayTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x005FE520 SYMBOL
-// _$E129
+// _$E123
 
 #include "filesystem.h"
 

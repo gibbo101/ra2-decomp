@@ -36,7 +36,7 @@
 // SYNTHETIC: GAMEMD 0x00551970 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00551990 SYMBOL
-// _$E47
+// _$E41
 
 // FUNCTION: GAMEMD 0x005519B0
 bool LayerClass::Submit(ObjectClass const * object, bool sort)

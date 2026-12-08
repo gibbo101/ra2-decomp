@@ -57,9 +57,9 @@
 DynamicVectorClass<LaserDrawClass *> LaserDrawClass::LaserDraws;
 
 // SYNTHETIC: GAMEMD 0x0054FDC0 SYMBOL
-// _$E118
+// _$E112
 // SYNTHETIC: GAMEMD 0x0054FE00 SYMBOL
-// _$E115
+// _$E109
 
 // FUNCTION: GAMEMD 0x0054FE60
 LaserDrawClass::LaserDrawClass(Coord start, Coord end, int zadjust, bool unknown, RGBClass inner_color, RGBClass outer_color, RGBClass outer_spread, int duration, bool blinks, bool fades, float start_intensity, float end_intensity) :
@@ -241,7 +241,7 @@ void LaserDrawClass::Draw_It(void)
 }
 
 // SYNTHETIC: GAMEMD 0x005509E0 SYMBOL
-// _$E121
+// _$E115
 
 #include <d3d.h>
 #include "zbuffer.h"
@@ -399,7 +399,7 @@ void LaserDrawClass::FUN_005509F0(void)
 }
 
 // SYNTHETIC: GAMEMD 0x005512C0 SYMBOL
-// _$E123
+// _$E117
 
 // TEMPLATE: GAMEMD 0x005512D0
 // ?Clear@?$DynamicVectorClass@PAVLaserDrawClass@@@@UAEXXZ

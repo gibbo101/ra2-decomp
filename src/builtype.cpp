@@ -68,9 +68,9 @@
 // SYNTHETIC: GAMEMD 0x0045B190 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x0045B1B0 SYMBOL
-// _$E223
+// _$E217
 // SYNTHETIC: GAMEMD 0x0045B1C0 SYMBOL
-// _$E200
+// _$E194
 Cell const BuildingTypeClass::OccupyLists[BSIZE_COUNT][30] = {
 	/* BSIZE_11 */ { Cell(0,0),REFRESH_EOL },
 	/* BSIZE_21 */ { Cell(0,0),Cell(1,0),REFRESH_EOL },
@@ -97,9 +97,9 @@ Cell const BuildingTypeClass::OccupyLists[BSIZE_COUNT][30] = {
 };
 
 // SYNTHETIC: GAMEMD 0x0045C2F0 SYMBOL
-// _$E248
+// _$E242
 // SYNTHETIC: GAMEMD 0x0045C300 SYMBOL
-// _$E225
+// _$E219
 Cell const BuildingTypeClass::ExitLists[BSIZE_COUNT][30] = {
 	/* BSIZE_11 */ { Cell(0,1),Cell(-1,1),Cell(1,1),Cell(-1,0),Cell(1,0),Cell(0,-1),Cell(-1,-1),Cell(1,-1),REFRESH_EOL },
 	/* BSIZE_21 */ { Cell(0,1),Cell(1,1),Cell(-1,1),Cell(2,1),Cell(-1,0),Cell(2,0),Cell(0,-1),Cell(1,-1),Cell(-1,-1),Cell(2,-1),REFRESH_EOL },
@@ -602,7 +602,7 @@ Cell const * BuildingTypeClass::Occupy_List(bool placement) const
 }
 
 // SYNTHETIC: GAMEMD 0x0045EC80 SYMBOL
-// _$E254
+// _$E248
 // FUNCTION: GAMEMD 0x0045EC90
 int BuildingTypeClass::Width(void) const
 {

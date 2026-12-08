@@ -46,9 +46,9 @@
 // _$E41
 
 // SYNTHETIC: GAMEMD 0x005569A0 SYMBOL
-// _$E78
+// _$E72
 // SYNTHETIC: GAMEMD 0x005569E0 SYMBOL
-// _$E76
+// _$E70
 static DynamicVectorClass<LineTrail *> LineTrailArray(0);
 
 

@@ -376,13 +376,13 @@ bool OverlayClass::Mark(MarkType mark)
 }
 
 // SYNTHETIC: GAMEMD 0x005FD230 SYMBOL
-// _$E151
+// _$E145
 // SYNTHETIC: GAMEMD 0x005FD240 SYMBOL
-// _$E150
+// _$E144
 // SYNTHETIC: GAMEMD 0x005FD250 SYMBOL
-// _$E149
+// _$E143
 // SYNTHETIC: GAMEMD 0x005FD260 SYMBOL
-// _$E148
+// _$E142
 
 // FUNCTION: GAMEMD 0x005FD270
 bool OverlayClass::Unlimbo(Coord const & coord, Dir256 facing)

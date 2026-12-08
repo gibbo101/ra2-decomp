@@ -58,14 +58,14 @@
 // SYNTHETIC: GAMEMD 0x0071A390 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0071A3B0 SYMBOL
-// _$E48
+// _$E42
 
 DynamicVectorClass<TemporalClass *> Temporals;
 
 // SYNTHETIC: GAMEMD 0x0071A3D0 SYMBOL
-// _$E97
+// _$E91
 // SYNTHETIC: GAMEMD 0x0071A410 SYMBOL
-// _$E95
+// _$E89
 
 // FUNCTION: GAMEMD 0x0071A450
 TemporalClass::TemporalClass(void) :

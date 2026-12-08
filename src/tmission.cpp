@@ -42,7 +42,7 @@
 // SYNTHETIC: GAMEMD 0x00723C60 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00723C80 SYMBOL
-// _$E55
+// _$E49
 
 // FUNCTION: GAMEMD 0x00723CA0
 void TeamMissionClass::Fill_In(char const * entry)

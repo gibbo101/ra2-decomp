@@ -165,9 +165,9 @@ struct UndoInfoStruct {
 };
 
 // SYNTHETIC: GAMEMD 0x006B23B0 SYMBOL
-// _$E198
+// _$E192
 // SYNTHETIC: GAMEMD 0x006B23F0 SYMBOL
-// _$E196
+// _$E190
 DynamicVectorClass<UndoInfoStruct> UndoRecords;
 
 bool Commit_Deform_Grid(Cell center, bool forced);

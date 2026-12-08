@@ -138,15 +138,15 @@ TheaterDataType const Theaters[THEATER_COUNT] = {
 // SYNTHETIC: GAMEMD 0x00543E30 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00543E50 SYMBOL
-// _$E197
+// _$E191
 // SYNTHETIC: GAMEMD 0x00543E70 SYMBOL
-// _$E203
+// _$E197
 // SYNTHETIC: GAMEMD 0x00543EB0 SYMBOL
-// _$E200
+// _$E194
 // SYNTHETIC: GAMEMD 0x00543F10 SYMBOL
-// _$E206
+// _$E200
 // SYNTHETIC: GAMEMD 0x00544690 SYMBOL
-// _$E209
+// _$E203
 
 enum {
 	ISO_WIDTH = 48,
@@ -406,7 +406,7 @@ Cell const * IsometricTileTypeClass::Occupy_List(bool placement) const
 }
 
 // SYNTHETIC: GAMEMD 0x00544DF0 SYMBOL
-// _$E212
+// _$E206
 
 // FUNCTION: GAMEMD 0x00544E00
 IsometricTileTypeClass * IsometricTileTypeClass::Next_Tile_From_Set(int index)
@@ -1328,7 +1328,7 @@ Cell const * IsometricTileTypeClass::Shadow_Caster_List(void) const
 }
 
 // SYNTHETIC: GAMEMD 0x00547CE0 SYMBOL
-// _$E217
+// _$E211
 
 
 struct IsoBlitState {

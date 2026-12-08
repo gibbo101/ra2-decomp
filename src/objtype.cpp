@@ -71,9 +71,9 @@ struct FileSystem {
 };
 
 // SYNTHETIC: GAMEMD 0x005F6FF0 SYMBOL
-// _$E97
+// _$E91
 // SYNTHETIC: GAMEMD 0x005F7030 SYMBOL
-// _$E94
+// _$E88
 DynamicVectorClass<ObjectTypeClass *> ObjectTypeClass::ObjectTypes;
 
 // FUNCTION: GAMEMD 0x005F7090
@@ -187,7 +187,7 @@ Cell const * ObjectTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x005F76A0 SYMBOL
-// _$E100
+// _$E94
 
 // FUNCTION: GAMEMD 0x005F76B0
 void ObjectTypeClass::One_Time(void)

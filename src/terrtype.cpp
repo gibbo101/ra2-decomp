@@ -56,7 +56,7 @@
 // SYNTHETIC: GAMEMD 0x0071D560 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0071D580 SYMBOL
-// _$E115
+// _$E109
 static Cell const _OccupyLists[BSIZE_COUNT][10] = {
 	{ Cell(0, 0), REFRESH_EOL },
 	{ Cell(0, 0), Cell(1, 0), REFRESH_EOL },
@@ -181,7 +181,7 @@ Cell const * TerrainTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x0071DE90 SYMBOL
-// _$E118
+// _$E112
 #include "msanim.h"
 
 #include "filesystem.h"

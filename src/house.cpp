@@ -124,10 +124,10 @@ ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 // _$E41
 
 // SYNTHETIC: GAMEMD 0x004F50F0 SYMBOL
-// _$E201
+// _$E195
 
 // SYNTHETIC: GAMEMD 0x004F5130 SYMBOL
-// _$E198
+// _$E192
 DynamicVectorClass<HouseClass::BuildChoiceClass *> HouseClass::BuildChoice;
 
 // FUNCTION: GAMEMD 0x004F5190
@@ -6067,10 +6067,10 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 }
 
 // SYNTHETIC: GAMEMD 0x00506B70 SYMBOL
-// _$E207
+// _$E201
 
 // SYNTHETIC: GAMEMD 0x00506B80 SYMBOL
-// _$E206
+// _$E200
 
 // FUNCTION: GAMEMD 0x00506B90
 Cell HouseClass::Where_To_Place_Upgrade(BuildingTypeClass const * upgrade) const

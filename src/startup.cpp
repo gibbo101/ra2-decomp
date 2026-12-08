@@ -16,7 +16,6 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
-#include "_winfix.h"
 #include "_zbuffer.h"
 #include "aircraft.h"
 #include "airctype.h"
@@ -174,9 +173,9 @@
 // SYNTHETIC: GAMEMD 0x006BB240 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006BB260 SYMBOL
-// _$E331
+// _$E325
 // SYNTHETIC: GAMEMD 0x006BB2A0 SYMBOL
-// _$E329
+// _$E323
 
 namespace DirectDrawWrap { extern bool DoSmth; void DisposeOfStuff(void); }
 void FUN_004C19B0(void);

@@ -223,7 +223,7 @@ Cell const * InfantryTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x00523C80 SYMBOL
-// _$E117
+// _$E111
 
 // FUNCTION: GAMEMD 0x00523C90
 InfantryType InfantryTypeClass::From_Name(char const * name)

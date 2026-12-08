@@ -235,20 +235,14 @@ uv run tools/exelink/order_probe.py 0x004A1540 0x004A6A59 \
   --group-text src/delay.cpp --group-text src/dial8.cpp --group-text src/dib.cpp
 ```
 
-All 181 starts are present and 179 of 180 adjacent distances agree with retail.
-One extra initializer slot adds 16 bytes between 0x004A5090 and 0x004A50A0
-in Delay. It contains a return and alignment. Enabling identical COMDAT folding
-loses one measured start.
+All 181 starts are present and all 180 adjacent distances agree with retail.
+Enabling identical COMDAT folding loses one measured start.
 
-The declarations of `CELL_NONE` and `COORD_NONE` in globals.h follow their
-definitions in geometry.h. As a diagnostic, omitting both declarations for
-Crate and either one for Delay gives all 180 distances and all 47 function
-matches in the two modules. It still produces a different startup table.
-The Delay object registers its remaining empty function, `_$E48`, in
-`.CRT$XCU`. Retail's table goes directly from 0x004A5070 at 0x00812C98 to
-0x004A5390 at 0x00812C9C. It has no entry for 0x004A5090. Omitting both
-declarations for Delay also removes the measured start. The source of that
-one-byte return is still open.
+The one-byte return at 0x004A5090 is an empty function defined before Delay
+(`FUN_004A5090`), not an initializer: retail's `.CRT$XCU` has no entry for it.
+`globals.h` declares `CELL_NONE` and `COORD_NONE` only where geometry.h has not
+already defined them, so no module registers the empty initializers a
+redeclaration would add.
 
 ### Individual intervals
 

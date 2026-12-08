@@ -53,9 +53,9 @@
 // _$E38
 
 // SYNTHETIC: GAMEMD 0x00752210 SYMBOL
-// _$E69
+// _$E63
 // SYNTHETIC: GAMEMD 0x00752250 SYMBOL
-// _$E67
+// _$E61
 DynamicVectorClass<VoxClass *> VoxArray;
 
 extern int FUN_00407000(void);

@@ -1232,7 +1232,7 @@ void WaveClass::Draw_NonMagnetic(Coord const & source_coord, Coord const & targe
 }
 
 // SYNTHETIC: GAMEMD 0x00762060 SYMBOL
-// _$E138
+// _$E132
 
 // FUNCTION: GAMEMD 0x00762070
 void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_coord)
@@ -1339,7 +1339,7 @@ void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_c
 }
 
 // SYNTHETIC: GAMEMD 0x00762AE0 SYMBOL
-// _$E140
+// _$E134
 
 // FUNCTION: GAMEMD 0x00762AF0
 void WaveClass::Update_Wave(void)

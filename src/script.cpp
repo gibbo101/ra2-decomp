@@ -50,7 +50,7 @@
 // SYNTHETIC: GAMEMD 0x00691380 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006913A0 SYMBOL
-// _$E56
+// _$E50
 
 // FUNCTION: GAMEMD 0x006913C0
 ScriptClass::ScriptClass(ScriptTypeClass *type):

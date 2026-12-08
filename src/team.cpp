@@ -85,7 +85,7 @@
 // SYNTHETIC: GAMEMD 0x006E8A50 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006E8A70 SYMBOL
-// _$E47
+// _$E41
 
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 

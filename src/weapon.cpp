@@ -51,7 +51,7 @@
 // SYNTHETIC: GAMEMD 0x00771C30 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00771C50 SYMBOL
-// _$E49
+// _$E43
 
 // FUNCTION: GAMEMD 0x00771C70
 WeaponTypeClass::WeaponTypeClass(char const * ininame) :

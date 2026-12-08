@@ -74,7 +74,7 @@ DynamicVectorClass<MultiplayerGameMode *> & Game_Modes(void)
 }
 
 // SYNTHETIC: GAMEMD 0x005D5B20 SYMBOL
-// _$E135
+// _$E129
 
 static int Game_Mode_Count(void)
 {

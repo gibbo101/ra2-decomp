@@ -120,7 +120,7 @@ extern bool AllowVoice;
 // _$E41
 
 // SYNTHETIC: GAMEMD 0x00735390 SYMBOL
-// _$E289
+// _$E283
 Rect UnitCompositeDirtyRect(RECT_NONE);
 
 // FUNCTION: GAMEMD 0x007353C0
@@ -1365,7 +1365,7 @@ bool UnitClass::Goto_Clear_Spot(void)
 }
 
 // SYNTHETIC: GAMEMD 0x007393B0 SYMBOL
-// _$E292
+// _$E286
 
 // FUNCTION: GAMEMD 0x007393C0
 bool UnitClass::Try_To_Deploy(void)

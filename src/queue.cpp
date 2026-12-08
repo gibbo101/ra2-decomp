@@ -98,6 +98,7 @@
 #include "wolapi/wolapi.h"
 #include "wsproto.h"
 #include "special.hh"
+#include "ownertalk.h"
 #include <ctime>
 
 // SYNTHETIC: GAMEMD 0x00646A80 SYMBOL
@@ -127,14 +128,15 @@
 // SYNTHETIC: GAMEMD 0x00646C50 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00646C70 SYMBOL
-// _$E55
+// _$E49
 
 unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
 extern int WestwoodOnline_Tournament;
-int __fastcall FUN_005422D0(IPXManagerClass *ipx);
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
+namespace FPSCounter { extern unsigned CurrentFrameRate; }
+namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
 #include "mission.h"
 int DAT_00B04468;
 bool DAT_00B04470;
@@ -260,7 +262,7 @@ FrameSyncStruct::FrameSyncStruct(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00646D20 SYMBOL
-// _$E209
+// _$E203
 FrameSyncStruct SyncBarFrameSync[7];
 
 
@@ -288,13 +290,13 @@ void Queue_Ipx_Clear(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00646D90 SYMBOL
-// _$E214
+// _$E208
 // SYNTHETIC: GAMEMD 0x00646DB0 SYMBOL
-// _$E212
+// _$E206
 BasicTimerClass<SystemTimerClass> SentFrameSyncTimer;
 
 // SYNTHETIC: GAMEMD 0x00646DC0 SYMBOL
-// _$E217
+// _$E211
 FrameSyncStruct TheirFrameSync[7];
 
 // FUNCTION: GAMEMD 0x00646DF0
@@ -304,9 +306,9 @@ void __fastcall Stamp_Their_Timing(int index)
 }
 
 // SYNTHETIC: GAMEMD 0x00646E10 SYMBOL
-// _$E222
+// _$E216
 // SYNTHETIC: GAMEMD 0x00646E60 SYMBOL
-// _$E220
+// _$E214
 QueueRecord QueueRecords[256];
 
 
@@ -855,7 +857,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00648340 SYMBOL
-// _$E225
+// _$E219
 
 void Check_Mirror(void)
 {
@@ -3405,8 +3407,6 @@ void FUN_00652100(void)
 {
 }
 
-namespace FPSCounter { extern unsigned CurrentFrameRate; }
-
 // FUNCTION: GAMEMD 0x00652110
 void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index)
 {
@@ -3495,8 +3495,6 @@ void __fastcall FUN_00652230(EventClass *event)
 		}
 	}
 }
-
-#include "ownertalk.h"
 
 // FUNCTION: GAMEMD 0x006523A0
 void Send_Port_Unreachable(void)
@@ -4064,8 +4062,6 @@ int __fastcall Extract_Compressed_Events(void * buf, int bufsize)
 
 #include "_surface.h"
 #include "win.h"
-
-namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
 
 #define WAIT_TEXT(label, line) StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Queue.CPP", line)
 

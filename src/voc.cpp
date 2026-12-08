@@ -77,7 +77,7 @@ DynamicVectorClass<VocClass *> Vocs;
 void __fastcall AudioEventKill(AudioEvent * event);
 
 // SYNTHETIC: GAMEMD 0x007500F0 SYMBOL
-// _$E55
+// _$E49
 // SYNTHETIC: GAMEMD 0x00750110 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00750140 SYMBOL
@@ -105,9 +105,9 @@ void __fastcall AudioEventKill(AudioEvent * event);
 // SYNTHETIC: GAMEMD 0x007502E0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00750300 SYMBOL
-// _$E69
+// _$E63
 // SYNTHETIC: GAMEMD 0x00750340 SYMBOL
-// _$E67
+// _$E61
 
 // FUNCTION: GAMEMD 0x00750380
 VocEntry::VocEntry(char const * name)

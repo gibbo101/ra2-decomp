@@ -75,9 +75,9 @@ RouterMessageType RouterMessage;
 
 
 // SYNTHETIC: GAMEMD 0x00663800 SYMBOL
-// _$E87
+// _$E81
 // SYNTHETIC: GAMEMD 0x00663850 SYMBOL
-// _$E85
+// _$E79
 
 // FUNCTION: GAMEMD 0x006638E0
 OwnerTalkClass::OwnerTalkClass(void) :
@@ -346,7 +346,7 @@ IPXAddressClass * OwnerTalkClass::Address_From_Name(char const * name)
 }
 
 // SYNTHETIC: GAMEMD 0x00664380 SYMBOL
-// _$E90
+// _$E84
 
 // FUNCTION: GAMEMD 0x00664390
 unsigned short OwnerTalkClass::Port_From_Name(char const * name)

@@ -49,7 +49,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
 
 // SYNTHETIC: GAMEMD 0x005B75D0 SYMBOL
-// _$E54
+// _$E48
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);

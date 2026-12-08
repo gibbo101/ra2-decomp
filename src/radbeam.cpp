@@ -45,9 +45,9 @@
 
 
 // SYNTHETIC: GAMEMD 0x00659090 SYMBOL
-// _$E77
+// _$E71
 // SYNTHETIC: GAMEMD 0x006590D0 SYMBOL
-// _$E75
+// _$E69
 DynamicVectorClass<RadBeam *> RadBeamArray;
 
 // FUNCTION: GAMEMD 0x00659110

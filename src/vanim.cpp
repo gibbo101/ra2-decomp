@@ -68,7 +68,7 @@
 // SYNTHETIC: GAMEMD 0x00749370 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00749390 SYMBOL
-// _$E47
+// _$E41
 
 // FUNCTION: GAMEMD 0x007493B0
 VoxelAnimClass::VoxelAnimClass(VoxelAnimTypeClass const * type, Coord const & coord, HouseClass * house) :

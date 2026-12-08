@@ -73,7 +73,7 @@ extern bool Debug_Map;
 // SYNTHETIC: GAMEMD 0x005F38C0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F38E0 SYMBOL
-// _$E47
+// _$E41
 void __fastcall SetNavCycleMode(int mode);
 #include "msanim.h"
 
@@ -1037,7 +1037,7 @@ Cell const * ObjectClass::Occupy_List(bool placement) const
 }
 
 // SYNTHETIC: GAMEMD 0x005F5C10 SYMBOL
-// _$E166
+// _$E160
 
 // FUNCTION: GAMEMD 0x005F5C20
 BuildingClass * ObjectClass::Who_Can_Build_Me(bool intheory, bool legal) const

@@ -281,8 +281,11 @@ extern const double CELL_SLOPE_ANGLE;
 extern const double CELL_DIAG_SLOPE_ANGLE;
 extern const int BRIDGE_LEPTON_HEIGHT;
 
+// A module that included geometry.h first already holds these definitions.
+#ifndef GEOMETRY_H
 extern const Cell CELL_NONE;
 extern const Coord COORD_NONE;
+#endif
 }
 
 extern const int LEVEL_PIXEL_H;

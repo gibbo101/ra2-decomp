@@ -40,7 +40,7 @@
 // _$E38
 
 // SYNTHETIC: GAMEMD 0x0048E480 SYMBOL
-// _$E50
+// _$E44
 Coord const StoppingCoordAbs[5] = {
 	Coord(CELL_LEPTON_W / 2,     CELL_LEPTON_H / 2, 0),
 	Coord(CELL_LEPTON_W / 4,     CELL_LEPTON_H / 4, 0),

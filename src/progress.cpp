@@ -69,9 +69,9 @@ ProgressScreenClass Progress;
 // SYNTHETIC: GAMEMD 0x00642960 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00642980 SYMBOL
-// _$E98
+// _$E92
 // SYNTHETIC: GAMEMD 0x006429A0 SYMBOL
-// _$E96
+// _$E90
 // FUNCTION: GAMEMD 0x006429E0
 // ProgressScreenClass::ProgressScreenClass
 ProgressScreenClass::ProgressScreenClass(void) :

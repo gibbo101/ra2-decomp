@@ -52,90 +52,90 @@
 // SYNTHETIC: GAMEMD 0x00725290 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x007252B0 SYMBOL
-// _$E47
+// _$E41
 // SYNTHETIC: GAMEMD 0x007252D0 SYMBOL
-// _$E134
+// _$E128
 DynamicVectorClass<AbstractClass *> ObjectPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725310 SYMBOL
-// _$E132
+// _$E126
 
 // SYNTHETIC: GAMEMD 0x00725350 SYMBOL
-// _$E139
+// _$E133
 DynamicVectorClass<AbstractClass *> AbstractTypePtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725390 SYMBOL
-// _$E137
+// _$E131
 
 // SYNTHETIC: GAMEMD 0x007253D0 SYMBOL
-// _$E144
+// _$E138
 DynamicVectorClass<AbstractClass *> TagPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725410 SYMBOL
-// _$E142
+// _$E136
 
 // SYNTHETIC: GAMEMD 0x00725450 SYMBOL
-// _$E149
+// _$E143
 DynamicVectorClass<AbstractClass *> TriggerPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725490 SYMBOL
-// _$E147
+// _$E141
 
 // SYNTHETIC: GAMEMD 0x007254D0 SYMBOL
-// _$E154
+// _$E148
 DynamicVectorClass<AbstractClass *> AnimPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725510 SYMBOL
-// _$E152
+// _$E146
 
 // SYNTHETIC: GAMEMD 0x00725550 SYMBOL
-// _$E159
+// _$E153
 DynamicVectorClass<AbstractClass *> FactoryPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725590 SYMBOL
-// _$E157
+// _$E151
 
 // SYNTHETIC: GAMEMD 0x007255D0 SYMBOL
-// _$E164
+// _$E158
 DynamicVectorClass<AbstractClass *> EventActionPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725610 SYMBOL
-// _$E162
+// _$E156
 
 // SYNTHETIC: GAMEMD 0x00725650 SYMBOL
-// _$E169
+// _$E163
 DynamicVectorClass<AbstractClass *> WaypointPathPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725690 SYMBOL
-// _$E167
+// _$E161
 
 // SYNTHETIC: GAMEMD 0x007256D0 SYMBOL
-// _$E174
+// _$E168
 DynamicVectorClass<AbstractClass *> TeamPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725710 SYMBOL
-// _$E172
+// _$E166
 
 // SYNTHETIC: GAMEMD 0x00725750 SYMBOL
-// _$E179
+// _$E173
 DynamicVectorClass<AbstractClass *> HousePtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725790 SYMBOL
-// _$E177
+// _$E171
 
 // SYNTHETIC: GAMEMD 0x007257D0 SYMBOL
-// _$E184
+// _$E178
 DynamicVectorClass<AbstractClass *> NeuronPtrTracker;
 
 // SYNTHETIC: GAMEMD 0x00725810 SYMBOL
-// _$E182
+// _$E176
 
 // SYNTHETIC: GAMEMD 0x00725850 SYMBOL
-// _$E189
+// _$E183
 DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 
 // SYNTHETIC: GAMEMD 0x00725890 SYMBOL
-// _$E187
+// _$E181
 
 #include "bomblist.h"
 #include "disklaser.h"

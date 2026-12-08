@@ -45,7 +45,7 @@
 // SYNTHETIC: GAMEMD 0x005432F0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00543310 SYMBOL
-// _$E47
+// _$E41
 
 // FUNCTION: GAMEMD 0x00543330
 bool IsometricTileClass::Mark(MarkType mark)

@@ -122,9 +122,9 @@ namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name)
 // _$E41
 
 // SYNTHETIC: GAMEMD 0x004A8630 SYMBOL
-// _$E241
+// _$E235
 // SYNTHETIC: GAMEMD 0x004A8680 SYMBOL
-// _$E238
+// _$E232
 LayerClass DisplayClass::Layer[LAYER_COUNT];
 
 void const * DisplayClass::ShadowShapes;
@@ -132,9 +132,9 @@ void const * DisplayClass::PlacementShapes;
 void const * DAT_008A0418;
 
 // SYNTHETIC: GAMEMD 0x004A86E0 SYMBOL
-// _$E247
+// _$E241
 // SYNTHETIC: GAMEMD 0x004A8710 SYMBOL
-// _$E244
+// _$E238
 DisplayClass::TacticalClass DisplayClass::TacButton;
 
 // FUNCTION: GAMEMD 0x004A8730
@@ -310,7 +310,7 @@ void DisplayClass::Set_Cursor_Shape(Cell const * list)
 }
 
 // SYNTHETIC: GAMEMD 0x004A8D40 SYMBOL
-// _$E253
+// _$E247
 // FUNCTION: GAMEMD 0x004A8D50
 void DisplayClass::FUN_004A8D50(Cell const * list)
 {
@@ -334,7 +334,7 @@ void DisplayClass::FUN_004A8D50(Cell const * list)
 }
 
 // SYNTHETIC: GAMEMD 0x004A8EA0 SYMBOL
-// _$E255
+// _$E249
 
 // FUNCTION: GAMEMD 0x004A8EB0
 bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, HousesType house, Cell const * list, Cell const & trycell) const

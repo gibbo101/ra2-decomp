@@ -106,21 +106,21 @@ DynamicVectorClass<AnimClass const *> LightningStorm::CloudsPresent;
 DynamicVectorClass<AnimClass const *> LightningStorm::BoltsPresent;
 
 // SYNTHETIC: GAMEMD 0x00539560 SYMBOL
-// _$E165
+// _$E159
 // SYNTHETIC: GAMEMD 0x00539570 SYMBOL
-// _$E168
+// _$E162
 // SYNTHETIC: GAMEMD 0x00539580 SYMBOL
-// _$E174
+// _$E168
 // SYNTHETIC: GAMEMD 0x005395C0 SYMBOL
-// _$E171
+// _$E165
 // SYNTHETIC: GAMEMD 0x00539620 SYMBOL
-// _$E180
+// _$E174
 // SYNTHETIC: GAMEMD 0x00539660 SYMBOL
-// _$E177
+// _$E171
 // SYNTHETIC: GAMEMD 0x005396C0 SYMBOL
-// _$E185
+// _$E179
 // SYNTHETIC: GAMEMD 0x00539700 SYMBOL
-// _$E183
+// _$E177
 
 #include "dsurface.h"
 

@@ -62,21 +62,21 @@ struct CommandBarStatics {
 };
 
 // SYNTHETIC: GAMEMD 0x006CFBA0 SYMBOL
-// _$E121
+// _$E115
 // SYNTHETIC: GAMEMD 0x006CFBD0 SYMBOL
-// _$E118
+// _$E112
 ShapeButtonClass CommandBarStatics::Buttons[25];
 
 // SYNTHETIC: GAMEMD 0x006CFC00 SYMBOL
-// _$E126
+// _$E120
 // SYNTHETIC: GAMEMD 0x006CFC20 SYMBOL
-// _$E124
+// _$E118
 ShapeButtonClass CommandBarStatics::ButtonA;
 
 // SYNTHETIC: GAMEMD 0x006CFC40 SYMBOL
-// _$E131
+// _$E125
 // SYNTHETIC: GAMEMD 0x006CFC60 SYMBOL
-// _$E129
+// _$E123
 ShapeButtonClass CommandBarStatics::ButtonB;
 
 void * DAT_00B0C148[25];
@@ -539,7 +539,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 }
 
 // SYNTHETIC: GAMEMD 0x006D0E50 SYMBOL
-// _$E135
+// _$E129
 
 // FUNCTION: GAMEMD 0x006D0E60
 void TabClass::Draw_Credits_Tab(void)

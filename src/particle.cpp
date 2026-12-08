@@ -619,7 +619,7 @@ Cell const * ParticleClass::Occupy_List(bool placement) const
 }
 
 // SYNTHETIC: GAMEMD 0x0062D760 SYMBOL
-// _$E156
+// _$E150
 
 // FUNCTION: GAMEMD 0x0062D770
 LayerType ParticleClass::In_Which_Layer(void) const
