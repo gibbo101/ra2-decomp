@@ -452,8 +452,7 @@ void __fastcall FUN_0053A300(Coord coord)
 
 	Cell cell = cellptr.CellID;
 	int level = cellptr.Height;
-	Coord where(cell.X * CELL_LEPTON_W + CELL_LEPTON_W / 2, cell.Y * CELL_LEPTON_H + CELL_LEPTON_H / 2,
-	            (cellptr.IsUnderBridge ? BRIDGE_LEPTON_HEIGHT : 0) + level * LEVEL_LEPTON_H);
+	Coord where(cell, (cellptr.IsUnderBridge ? BRIDGE_LEPTON_HEIGHT : 0) + level * LEVEL_LEPTON_H);
 	if (where == COORD_NONE) {
 		return;
 	}
