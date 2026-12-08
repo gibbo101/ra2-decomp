@@ -143,6 +143,8 @@ class ComdatizeTests(unittest.TestCase):
         self.assertNotIn("_second", symbols)
         self.assertEqual(symbols["$retired$_second"][2:5], (0, 2, coffgen.CLASS_STATIC))
         self.assertEqual(symbols["_first"][2:5], (0, 1, coffgen.CLASS_EXTERNAL))
+        flags = [struct.unpack_from("<I", out, 20 + 40 * i + 36)[0] for i in range(2)]
+        self.assertEqual([f & comdatize.SCN_LNK_REMOVE for f in flags], [0, comdatize.SCN_LNK_REMOVE])
 
     def test_retiring_a_routine_another_one_refers_to_is_refused(self):
         with self.assertRaises(ValueError):

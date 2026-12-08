@@ -13,9 +13,16 @@ The report groups unresolved externals by kind: engine functions, data and
 globals, vtables and RTTI, CRT/toolchain-library names, and DLL imports. It
 needs the toolchain and the object build, never the retail binary.
 
+A strict link also compares every manifest function's linked address with the original's
+(report key "layout"). --retail-order gives LINK the objects in the original's module order and
+the import libraries before the runtime. --opt replaces the /OPT switches. --keep-manifest adds
+/INCLUDE for every manifest function an object defines externally, so /OPT:REF discards only
+the COMDATs the original does not contain.
+
 Usage:
   tools/exelink/build.py
-  tools/exelink/link_diag.py --objdir OBJDIR [--strict] [--out DIR] [--json FILE]
+  tools/exelink/link_diag.py --objdir OBJDIR [--strict [--retail-order] [--opt ARG]... [--keep-manifest]]
+                             [--out DIR] [--json FILE]
 """
 
 import argparse
@@ -29,6 +36,7 @@ import subprocess
 import sys
 
 import implib
+import order_probe
 from verify_vtable import parse_coff, VerifyError
 import paths  # noqa: E402
 
@@ -159,22 +167,65 @@ def object_paths(objdir):
     return objects
 
 
-def run_link(objdir, out, strict=False, artwork_from=None):
+def project_rows():
+    import prepare
+
+    return [{"address": int(r["addr"], 16), "symbol": r["sym"], "source": r["tu"]}
+            for r in prepare.manifest_rows()]
+
+
+def retail_object_order(objdir, objects, rows):
+    sources = [o.relative_to(objdir).with_suffix("").as_posix() for o in objects]
+    stems = {Path(r["source"]).with_suffix("").as_posix(): r["source"] for r in rows}
+    ordered = order_probe.retail_order([stems.get(s, s) for s in sources], rows,
+                                       order_probe.read_modules(paths.ROOT / "data/modules.csv"))
+    return [objdir / Path(s).with_suffix(".obj") for s in ordered]
+
+
+def layout_report(map_path, rows):
+    found = order_probe.map_symbols(map_path.read_text(encoding="latin-1"))
+    linked, moved = order_probe.resolve(rows, found)
+    result = order_probe.layout(rows, linked)
+    result["supplied_by_other_object"] = len(moved)
+    return result
+
+
+def manifest_includes(objects, rows):
+    from coff import CoffObject, STORAGE_EXTERNAL
+
+    wanted = {r["symbol"] for r in rows}
+    found = set()
+    for path in objects:
+        found.update(s.name for s in CoffObject(path.read_bytes()).symbols
+                     if s.section > 0 and s.storage == STORAGE_EXTERNAL and s.name in wanted)
+    return [f'"/INCLUDE:{name}"' for name in sorted(found)]
+
+
+def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
+    if retail_order:
+        objects = retail_object_order(objdir, objects, project_rows())
+    includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
     image.unlink(missing_ok=True)
     flags = ["/OPT:REF", "/OPT:NOICF"] if strict else ["/FORCE", "/OPT:NOREF"]
+    if opt:
+        flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
     lines = LINK_FLAGS + flags + [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
+    lines += includes
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
     lines += [f'"{wine_path(o)}"' for o in objects]
-    lines += TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
+        libraries = IMPORT_LIBS + [f'"{wine_path(bink)}"'] + TOOL_LIBS
+    lines += libraries
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],
                           env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -225,23 +276,32 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--objdir", type=Path, default=paths.OBJDIR)
     ap.add_argument("--strict", action="store_true", help="link reachable code and require LINK to succeed")
+    ap.add_argument("--retail-order", action="store_true",
+                    help="with --strict: link the objects in the original's module order")
+    ap.add_argument("--keep-manifest", action="store_true",
+                    help="with --strict: /INCLUDE every manifest function an object defines externally")
+    ap.add_argument("--opt", action="append", metavar="ARG",
+                    help="replace the /OPT switches with /OPT:ARG (repeatable: REF, NOREF, ICF, NOICF)")
     ap.add_argument("--artwork-from", type=Path, help="with --strict: link native Win32 resources using artwork from this game executable")
     ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
     args = ap.parse_args(argv)
-    if args.artwork_from and not args.strict:
-        ap.error("--artwork-from requires --strict")
+    if (args.artwork_from or args.retail_order or args.keep_manifest) and not args.strict:
+        ap.error("--artwork-from, --retail-order and --keep-manifest require --strict")
     objdir = args.objdir.resolve()
     out = (args.out or paths.WORK / ("link_strict" if args.strict else "link_diag")).resolve()
     if args.artwork_from and paths.WORK.resolve() not in out.parents:
         ap.error("artwork-derived outputs must stay under build/exelink/")
     try:
-        log, code, linked, library_names, nobj = run_link(objdir, out, args.strict, args.artwork_from)
+        log, code, linked, library_names, nobj = run_link(objdir, out, args.strict, args.artwork_from,
+                                                          args.retail_order, args.opt, args.keep_manifest)
     except (OSError, ValueError, VerifyError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
     result = report(log, library_names, objdir)
     result.update({"objects": nobj, "strict": args.strict, "link_exit_code": code, "image_written": linked})
+    if args.strict and linked and (out / "strict.map").is_file():
+        result["layout"] = layout_report(out / "strict.map", project_rows())
     path = args.json or out / "report.json"
     path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(f"{nobj} objects linked; LINK exit {code}; image {'written' if linked else 'NOT written'}")
@@ -250,6 +310,15 @@ def main(argv=None):
         print(f"  {kind:<9} {result['counts'][kind]:>6}   ({result['with_address'][kind]} name a retail "
               f"address; {result['distinct_addresses'][kind]} distinct)")
     print(f"duplicate definitions: {result['duplicate_definitions']}")
+    if "layout" in result:
+        lay = result["layout"]
+        drift = lay["first_drift"]
+        print(f"layout: {lay['exact']}/{lay['functions']} at their retail address, {lay['placed']} placed, "
+              f"{lay['in_order']} in retail order, {lay['exact_spacings']}/{lay['placed'] - 1} spacings exact")
+        print(f"  {len(lay['shifts'])} offset shifts along that order, {len(lay['displaced'])} functions displaced, "
+              f"{len(lay['missing'])} missing, {lay['supplied_by_other_object']} supplied by another object")
+        print(f"  first drift: " + (f"0x{drift[0]:08X} linked at 0x{drift[1]:08X}" if drift else "none")
+              + f"; absolute drift {lay['absolute_drift']} bytes; last function {lay['final_delta']:+d}")
     print(f"report: {path}")
     if args.strict:
         return 0 if code == 0 and linked else 1

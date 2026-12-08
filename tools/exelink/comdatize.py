@@ -12,7 +12,7 @@ ahead of it and every relocation's symbol index follows. The bytes are left alon
 split() first cuts a code section where the original began a new object at one of its
 routines (build.py reads those from data/asm_objects.csv), so each part is placed on its own.
 retire() takes out of an archive object the routines src/ra2asm/ rebuilds as the original has
-them: they go to sections of their own as statics, which nothing binds and /OPT:REF drops.
+them: they go to sections of their own as statics, which nothing binds and LINK leaves out.
 
 Usage: comdatize.py IN.obj [OUT.obj]    (in place when OUT is omitted)
 """
@@ -22,6 +22,7 @@ import sys
 import coffgen
 
 CNT_CODE = coffgen.SCN_CNT_CODE
+SCN_LNK_REMOVE = 0x00000800
 
 
 def comdatize(data):
@@ -170,11 +171,15 @@ def retire(data, names):
 
 
 def ungroup_retired(data):
-    """Copy of the object with each section of retired routines named plain .text: LINK keeps a
-    grouped section's alignment padding even when /OPT:REF drops all of its contents."""
+    """Copy of the object with each section of retired routines named plain .text and marked for
+    removal: LINK keeps a grouped section's padding even when /OPT:REF drops all of its contents."""
     sections = {section for _, name, _, section, _, _ in coffgen.read_symbols(data)
                 if section > 0 and name.startswith("$retired$")}
-    return coffgen.set_section_names(data, {section: ".text" for section in sections})
+    data = bytearray(coffgen.set_section_names(data, {section: ".text" for section in sections}))
+    for section in sections:
+        off = 20 + 40 * (section - 1) + 36
+        struct.pack_into("<I", data, off, struct.unpack_from("<I", data, off)[0] | SCN_LNK_REMOVE)
+    return bytes(data)
 
 
 def code_section(data, section):

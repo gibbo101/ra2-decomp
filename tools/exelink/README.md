@@ -62,6 +62,33 @@ continues to work without a retail executable.
 The default diagnostic uses `/FORCE /OPT:NOREF` to inventory references across all code.
 Its output image is for inspection only.
 
+### Unpinned layout
+
+A strict link also reads its map and compares the linked address of every manifest function
+(matched and reconstructed) with the original's. Both images start `.text` at the same RVA,
+so equal addresses mean equal offsets. The report's `layout` key lists missing functions,
+the first drift, the longest run in retail order, the functions outside that run
+(`displaced`) and each change of offset along the run (`shifts`).
+
+```sh
+uv run tools/exelink/build.py --group-text
+uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
+  --objdir build/exelink/obj_grouped_<profile> --out build/exelink/layout
+```
+
+- `--retail-order` passes the objects in the original's module order. Each source sorts by
+  its first function inside the module of `data/modules.csv` holding most of its functions.
+  The import libraries then precede the runtime libraries, so the game's import thunks
+  start the library tail as in the original.
+- `--opt ARG` replaces the `/OPT` switches. The original kept unreferenced COMDATs:
+  compiler-generated deleting destructors no code or data refers to, and runtime functions
+  such as `___sbh_heap_check`. It also kept identical, relocation-free template bodies at
+  separate addresses. Both indicate `/OPT:NOREF` with no folding, which is LINK's default
+  for a `/DEBUG` link like the original's.
+- `--keep-manifest` adds `/INCLUDE` for every manifest function. With `/OPT:REF` it keeps every
+  function the original has and drops the COMDATs it lacks. Use it to measure the order of
+  the rest.
+
 ## How it keeps the image honest
 
 - **Only bodies that equal the original are placed.** A matched row whose compiled bytes differ

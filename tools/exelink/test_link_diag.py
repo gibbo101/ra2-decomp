@@ -117,6 +117,15 @@ class LinkDiagTests(unittest.TestCase):
             lib.write_bytes(b"!<arch>\n" + header + body)
             self.assertEqual(link_diag.archive_symbols(lib), {"_a", "__imp__b@4"})
 
+    def test_retail_object_order_follows_the_module_table(self):
+        objdir = Path("/o")
+        objects = [objdir / name for name in ("src/_astar.obj", "src/asmdata/fastmathtab.obj",
+                                              "src/wpaudio/audattr.obj")]
+        rows = [{"address": 0x0040AD90, "symbol": "a", "source": "src/_astar.cpp"},
+                {"address": 0x00401000, "symbol": "b", "source": "src/wpaudio/audattr.cpp"}]
+        self.assertEqual(link_diag.retail_object_order(objdir, objects, rows),
+                         [objects[2], objects[0], objects[1]])
+
     def test_wine_path(self):
         self.assertEqual(link_diag.wine_path("/x/y.obj"), "Z:\\x\\y.obj")
         self.assertEqual(link_diag.unix_object("Z:\\x\\y.obj", Path("/o")), "/x/y.obj")

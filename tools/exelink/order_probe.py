@@ -3,8 +3,11 @@
 Usage: uv run tools/exelink/order_probe.py START END OBJECT... [--group-text SRC]
 The address interval is inclusive. Objects are linked in command-line order. Supply
 earlier owners of shared COMDATs before the measured objects when known.
+link_diag.py uses the map and layout functions here to measure a complete unpinned link.
 """
 import argparse
+from bisect import bisect_left
+from collections import Counter, defaultdict
 import csv
 from pathlib import Path
 import re
@@ -29,6 +32,117 @@ def placements(map_text):
             owner = re.split(r"[:/\\]", m[3])[-1].lower()
             entries[owner, m[1]] = int(m[2], 16)
     return entries
+
+
+def map_symbols(map_text):
+    """(object file name, symbol) -> every address the map gives that pair, publics and statics."""
+    found = defaultdict(list)
+    for line in map_text.splitlines():
+        m = MAP_ROW.match(line)
+        if m:
+            found[re.split(r"[:/\\]", m[3])[-1].lower(), m[1]].append(int(m[2], 16))
+    return found
+
+
+def object_name(source):
+    return Path(source).with_suffix(".obj").name.lower()
+
+
+def resolve(rows, found):
+    """Linked address of each row (None when absent) and the rows another object supplied.
+    Same-named objects split a name by nearness to the source's other placements, else by rank."""
+    by_symbol = defaultdict(list)
+    for (owner, symbol), addresses in found.items():
+        by_symbol[symbol] += [(owner, a) for a in addresses]
+    linked, moved, pending = {}, {}, []
+    for row in rows:
+        key = row["address"]
+        candidates = found.get((object_name(row["source"]), row["symbol"]), [])
+        if len(candidates) == 1:
+            linked[key] = candidates[0]
+        elif candidates:
+            pending.append((row, candidates))
+        elif len(by_symbol.get(row["symbol"], ())) == 1:
+            owner, linked[key] = by_symbol[row["symbol"]][0]
+            moved[key] = owner
+        else:
+            linked[key] = None
+    placed = defaultdict(list)
+    for row in rows:
+        if linked.get(row["address"]) is not None:
+            placed[row["source"]].append(linked[row["address"]])
+    rank = defaultdict(list)
+    for row, candidates in pending:
+        rank[object_name(row["source"]), row["symbol"]].append(row["address"])
+    for row, candidates in pending:
+        own = sorted(placed[row["source"]])
+        if own:
+            centre = own[len(own) // 2]
+            linked[row["address"]] = min(candidates, key=lambda a: abs(a - centre))
+        else:
+            peers = sorted(rank[object_name(row["source"]), row["symbol"]])
+            linked[row["address"]] = sorted(candidates)[min(peers.index(row["address"]), len(candidates) - 1)]
+    return linked, moved
+
+
+def longest_increasing(values):
+    """Indices of one longest strictly increasing subsequence of `values`."""
+    tails, ends, links = [], [], []
+    for i, v in enumerate(values):
+        k = bisect_left(tails, v)
+        links.append(ends[k - 1] if k else None)
+        tails[k:k + 1], ends[k:k + 1] = [v], [i]
+    out, i = [], ends[-1] if ends else None
+    while i is not None:
+        out.append(i)
+        i = links[i]
+    return out[::-1]
+
+
+def layout(rows, linked):
+    """Compare linked with retail addresses, which share .text's RVA. Rows outside one longest
+    run in retail order are displaced; a shift is an offset change between neighbours in that run."""
+    pairs = sorted((r["address"], linked.get(r["address"])) for r in rows)
+    placed = [(r, l) for r, l in pairs if l is not None]
+    steps = sum(l2 - l1 != r2 - r1 for (r1, l1), (r2, l2) in zip(placed, placed[1:]))
+    run = longest_increasing([l for _, l in placed])
+    kept = [placed[i] for i in run]
+    shifts = [(r1, r2, (l2 - r2) - (l1 - r1)) for (r1, l1), (r2, l2) in zip(kept, kept[1:])
+              if l2 - r2 != l1 - r1]
+    if kept and kept[0][0] != kept[0][1]:
+        shifts.insert(0, (None, kept[0][0], kept[0][1] - kept[0][0]))
+    in_run = set(run)
+    drift = next(((r, l) for r, l in placed if r != l), None)
+    return {"functions": len(pairs), "placed": len(placed),
+            "missing": [r for r, l in pairs if l is None],
+            "exact": sum(r == l for r, l in placed),
+            "first_drift": drift,
+            "in_order": len(run),
+            "exact_spacings": len(placed) - 1 - steps,
+            "displaced": [placed[i] for i in range(len(placed)) if i not in in_run],
+            "shifts": shifts,
+            "absolute_drift": sum(abs(l - r) for r, l in placed),
+            "final_delta": placed[-1][1] - placed[-1][0] if placed else 0}
+
+
+def read_modules(path):
+    with Path(path).open() as f:
+        return [(int(r["first"], 16), int(r["last"], 16)) for r in csv.DictReader(f)]
+
+
+def retail_order(sources, rows, modules):
+    """Sources in the original's module order: each sorts by its first function inside the
+    module holding most of its functions. Sources with no function keep their order at the end."""
+    starts = [first for first, _ in modules]
+    by_source = defaultdict(list)
+    for row in rows:
+        by_source[row["source"]].append(row["address"])
+    keys = {}
+    for source, addresses in by_source.items():
+        module = Counter(bisect_left(starts, a + 1) - 1 for a in addresses).most_common(1)[0][0]
+        keys[source] = (module, min(a for a in addresses if bisect_left(starts, a + 1) - 1 == module))
+    known = sorted((s for s in sources if s in keys), key=keys.__getitem__)
+    return known + [s for s in sources if s not in keys]
 
 
 def compare(rows, entries):
