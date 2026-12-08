@@ -3131,7 +3131,6 @@ void FUN_004C19B0(void)
 
 // TEMPLATE: GAMEMD 0x004C1B50
 // ?Length@?$TPoint2D@H@@QBEHXZ
-template class TPoint2D<int>;
 
 int DSurface::PrimaryColorMode = -1;
 bool DSurface::AllowHWFill = true;

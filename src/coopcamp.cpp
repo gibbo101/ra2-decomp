@@ -993,10 +993,6 @@ bool CoopCampSource_0049E4F0::Copy_Description_Names(DynamicVectorClass<wchar_t 
 // TEMPLATE: GAMEMD 0x0049E8E0
 // ??0?$List@PAUINISection@INIClass@@@@QAE@XZ
 
-template class DynamicVectorClass<char *>;
-template class DynamicVectorClass<CoopCampNameList *>;
-template class VectorClass<CoopCampNameList *>;
-
 // TEMPLATE: GAMEMD 0x0049E950
 // ?Clear@?$DynamicVectorClass@PAD@@UAEXXZ
 // TEMPLATE: GAMEMD 0x0049E980

@@ -315,7 +315,6 @@ RTTIType LightSourceClass::Fetch_RTTI(void) const
 
 // TEMPLATE: GAMEMD 0x00555200
 // ?Clear@?$DynamicVectorClass@PAVLightSourceClass@@@@UAEXXZ
-template class DynamicVectorClass<LightSourceClass *>;
 
 // TEMPLATE: GAMEMD 0x00555230
 // ?ID@?$DynamicVectorClass@PAVLightSourceClass@@@@UAEHPBQAVLightSourceClass@@@Z
@@ -325,7 +324,6 @@ template class DynamicVectorClass<LightSourceClass *>;
 
 // TEMPLATE: GAMEMD 0x00555260
 // ?Clear@?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@UAEXXZ
-template class DynamicVectorClass<LightSourceClass::PendingCellClass *>;
 
 // TEMPLATE: GAMEMD 0x00555290
 // ?ID@?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@UAEHPBQAVPendingCellClass@LightSourceClass@@@Z
@@ -343,13 +341,11 @@ template class DynamicVectorClass<LightSourceClass::PendingCellClass *>;
 // ?ID@?$VectorClass@PAVLightSourceClass@@@@UAEHABQAVLightSourceClass@@@Z
 // TEMPLATE: GAMEMD 0x00555420
 // ?ID@?$VectorClass@PAVLightSourceClass@@@@UAEHPBQAVLightSourceClass@@@Z
-template class VectorClass<LightSourceClass *>;
 
 // TEMPLATE: GAMEMD 0x00555440
 // ?Resize@?$DynamicVectorClass@PAVLightSourceClass@@@@UAE_NHPBQAVLightSourceClass@@@Z
 // TEMPLATE: GAMEMD 0x005554F0
 // ?ID@?$DynamicVectorClass@PAVLightSourceClass@@@@UAEHABQAVLightSourceClass@@@Z
-template class DynamicVectorClass<LightSourceClass *>;
 
 // TEMPLATE: GAMEMD 0x00555520
 // ??8?$VectorClass@PAVPendingCellClass@LightSourceClass@@@@UBE_NABV0@@Z
@@ -361,13 +357,11 @@ template class DynamicVectorClass<LightSourceClass *>;
 // ?ID@?$VectorClass@PAVPendingCellClass@LightSourceClass@@@@UAEHABQAVPendingCellClass@LightSourceClass@@@Z
 // TEMPLATE: GAMEMD 0x00555680
 // ?ID@?$VectorClass@PAVPendingCellClass@LightSourceClass@@@@UAEHPBQAVPendingCellClass@LightSourceClass@@@Z
-template class VectorClass<LightSourceClass::PendingCellClass *>;
 
 // TEMPLATE: GAMEMD 0x005556A0
 // ?Resize@?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@UAE_NHPBQAVPendingCellClass@LightSourceClass@@@Z
 // TEMPLATE: GAMEMD 0x00555750
 // ?ID@?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@UAEHABQAVPendingCellClass@LightSourceClass@@@Z
-template class DynamicVectorClass<LightSourceClass::PendingCellClass *>;
 
 // SYNTHETIC: GAMEMD 0x00555780
 // ??_G?$VectorClass@PAVLightSourceClass@@@@UAEPAXI@Z

@@ -5677,7 +5677,6 @@ int Get_Performance_Profile(void)
 
 // TEMPLATE: GAMEMD 0x005384C0
 // ?Clear@?$DynamicVectorClass@PAVCCINIClass@@@@UAEXXZ
-template class DynamicVectorClass<CCINIClass *>;
 
 // TEMPLATE: GAMEMD 0x005384F0
 // ?ID@?$DynamicVectorClass@PAVCCINIClass@@@@UAEHPBQAVCCINIClass@@@Z
@@ -5699,8 +5698,6 @@ template class DynamicVectorClass<CCINIClass *>;
 // ?ID@?$DynamicVectorClass@PAVCCINIClass@@@@UAEHABQAVCCINIClass@@@Z
 // TEMPLATE: GAMEMD 0x00538780
 // ?Add@?$DynamicVectorClass@PBVCommandClass@@@@QAE_NABQBVCommandClass@@@Z
-template class DynamicVectorClass<CommandClass const *>;
-template class VectorClass<CommandClass const *>;
 
 // TEMPLATE: GAMEMD 0x005387D0
 // ?Add_Index@?$IndexClass@HPBVCommandClass@@@@QAE_NABHABQBVCommandClass@@@Z
@@ -5718,7 +5715,6 @@ template class VectorClass<CommandClass const *>;
 // ??0?$VectorClass@PAVCCINIClass@@@@QAE@HPBQAVCCINIClass@@@Z
 // TEMPLATE: GAMEMD 0x00538B80
 // ?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z
-template class IndexClass<int, CommandClass const *>;
 
 #include "pk.h"
 

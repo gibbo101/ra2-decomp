@@ -454,7 +454,6 @@ void Show_Who_Was_Responsible (void)
 // ?ID@?$DynamicVectorClass@PAVEgoClass@@@@UAEHPBQAVEgoClass@@@Z
 // TEMPLATE: GAMEMD 0x004C49F0
 // ?GetItem@?$VectorClass@PAVEgoClass@@@@UBEPAVEgoClass@@H@Z
-template class DynamicVectorClass<EgoClass *>;
 
 // TEMPLATE: GAMEMD 0x004C4A00
 // ??8?$VectorClass@PAVEgoClass@@@@UBE_NABV0@@Z
@@ -462,7 +461,6 @@ template class DynamicVectorClass<EgoClass *>;
 // ?Resize@?$VectorClass@PAVEgoClass@@@@UAE_NHPBQAVEgoClass@@@Z
 // TEMPLATE: GAMEMD 0x004C4AF0
 // ?Clear@?$VectorClass@PAVEgoClass@@@@UAEXXZ
-template class VectorClass<EgoClass *>;
 
 // TEMPLATE: GAMEMD 0x004C4B20
 // ?ID@?$VectorClass@PAVEgoClass@@@@UAEHABQAVEgoClass@@@Z

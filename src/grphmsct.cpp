@@ -153,4 +153,3 @@ bool GraphicMenuShortcutItem::Is_Input_Key(KeyNumType key)
 // ??E?$VectorCursor@IV?$DynamicVectorClass@I@@@@UAEAAV0@XZ
 // TEMPLATE: GAMEMD 0x004F4000
 // ??F?$VectorCursor@IV?$DynamicVectorClass@I@@@@UAEAAV0@XZ
-template class VectorCursor<unsigned int, DynamicVectorClass<unsigned int> >;

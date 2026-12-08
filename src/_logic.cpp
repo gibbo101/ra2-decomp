@@ -40,7 +40,6 @@ LogicClass Logic;
 // ?ID@?$VectorClass@PAVObjectClass@@@@UAEHABQAVObjectClass@@@Z
 // TEMPLATE: GAMEMD 0x0040CE30
 // ?ID@?$VectorClass@PAVObjectClass@@@@UAEHPBQAVObjectClass@@@Z
-template class VectorClass<ObjectClass *>;
 
 // TEMPLATE: GAMEMD 0x0040CE50
 // ?Resize@?$DynamicVectorClass@PAVObjectClass@@@@UAE_NHPBQAVObjectClass@@@Z

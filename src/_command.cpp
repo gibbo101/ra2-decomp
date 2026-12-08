@@ -29,7 +29,6 @@ DynamicVectorClass<CommandClass const *> AllCommands;
 
 // TEMPLATE: GAMEMD 0x0040BE50
 // ?Clear@?$DynamicVectorClass@PBVCommandClass@@@@UAEXXZ
-template class DynamicVectorClass<CommandClass const *>;
 
 // TEMPLATE: GAMEMD 0x0040BE80
 // ?ID@?$DynamicVectorClass@PBVCommandClass@@@@UAEHPBQBVCommandClass@@@Z

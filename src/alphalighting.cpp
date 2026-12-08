@@ -75,7 +75,6 @@ AlphaLightingRemapClass::~AlphaLightingRemapClass(void)
 
 // TEMPLATE: GAMEMD 0x00420370
 // ?Clear@?$DynamicVectorClass@PAVAlphaLightingRemapClass@@@@UAEXXZ
-template class DynamicVectorClass<AlphaLightingRemapClass *>;
 
 // TEMPLATE: GAMEMD 0x004203A0
 // ?ID@?$DynamicVectorClass@PAVAlphaLightingRemapClass@@@@UAEHPBQAVAlphaLightingRemapClass@@@Z
@@ -106,7 +105,6 @@ template class DynamicVectorClass<AlphaLightingRemapClass *>;
 
 // SYNTHETIC: GAMEMD 0x00420630
 // ??_G?$VectorClass@PAVAlphaLightingRemapClass@@@@UAEPAXI@Z
-template class VectorClass<AlphaLightingRemapClass *>;
 
 // SYNTHETIC: GAMEMD 0x00420680
 // ??_G?$DynamicVectorClass@PAVAlphaLightingRemapClass@@@@UAEPAXI@Z

@@ -7200,6 +7200,32 @@ void BuildingClass::Connect_Laser_Fence(FacingType dir)
 
 
 
+// FUNCTION: GAMEMD 0x00453060
+void BuildingClass::Disconnect_Laser_Fence(FacingType dir, bool explode)
+{
+	if (Class->IsLaserFencePost) {
+		int range = Class->ThreatRange >> 8;
+		if (range <= 1) range = 1;
+		unsigned face = (unsigned)dir % 4;
+		Cell working_cell = Center_Coord().As_Cell();
+		for (int i = 0; i < range; ++i) {
+			working_cell = Adjacent_Cell(working_cell, dir);
+			BuildingClass * building = Map[working_cell].Cell_Building();
+			if (building) {
+				if (!building->Class->IsLaserFence) return;
+				if (Owner() != building->Owner()) return;
+				if ((unsigned)(building->PrimaryFacing.Current().As_Dir8() & 3) != face) return;
+				if (explode) {
+					Combat_Lighting(building->Center_Coord(), building->Strength, Rule->C4Warhead, false, 0);
+					building->Take_Damage(building->Strength, 0, Rule->C4Warhead, NULL, true, true, NULL);
+				} else {
+					building->Delete_Me();
+				}
+			}
+		}
+	}
+}
+
 // FUNCTION: GAMEMD 0x00453240
 void BuildingClass::Unlimbo_Laser_Fence_Helper(Cell const & cell)
 {
@@ -9577,7 +9603,6 @@ BuildingClass * __fastcall FUN_00459F40(AbstractClass * object)
 
 // TEMPLATE: GAMEMD 0x00459F60
 // ??8?$TPoint3D@H@@QBE_NABV0@@Z
-template class TPoint3D<int>;
 
 // TEMPLATE: GAMEMD 0x00459F90
 // ?Clear@?$DynamicVectorClass@PBVParticleSystemTypeClass@@@@UAEXXZ
@@ -9585,7 +9610,6 @@ template class TPoint3D<int>;
 // ?ID@?$DynamicVectorClass@PBVParticleSystemTypeClass@@@@UAEHPBQBVParticleSystemTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x00459FE0
 // ?GetItem@?$VectorClass@PBVParticleSystemTypeClass@@@@UBEPBVParticleSystemTypeClass@@H@Z
-template class DynamicVectorClass<InfantryClass *>;
 
 // TEMPLATE: GAMEMD 0x00459FF0
 // ?Clear@?$DynamicVectorClass@PAVInfantryClass@@@@UAEXXZ
@@ -9593,7 +9617,6 @@ template class DynamicVectorClass<InfantryClass *>;
 // ?ID@?$DynamicVectorClass@PAVInfantryClass@@@@UAEHPBQAVInfantryClass@@@Z
 // TEMPLATE: GAMEMD 0x0045A040
 // ?GetItem@?$VectorClass@PAVInfantryClass@@@@UBEPAVInfantryClass@@H@Z
-template class DynamicVectorClass<BuildingClass *>;
 
 // TEMPLATE: GAMEMD 0x0045A050
 // ??C?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@QBEPAUILocomotion@@XZ
@@ -9604,7 +9627,6 @@ template class DynamicVectorClass<BuildingClass *>;
 // ?ID@?$DynamicVectorClass@PAVFoggedObjectClass@@@@UAEHPBQAVFoggedObjectClass@@@Z
 // TEMPLATE: GAMEMD 0x0045A0C0
 // ?GetItem@?$VectorClass@PAVFoggedObjectClass@@@@UBEPAVFoggedObjectClass@@H@Z
-template class DynamicVectorClass<FoggedObjectClass *>;
 
 // TEMPLATE: GAMEMD 0x0045A0D0
 // ?Clear@?$DynamicVectorClass@PAVReestablish@@@@UAEXXZ
@@ -9612,19 +9634,15 @@ template class DynamicVectorClass<FoggedObjectClass *>;
 // ?ID@?$DynamicVectorClass@PAVReestablish@@@@UAEHPBQAVReestablish@@@Z
 // TEMPLATE: GAMEMD 0x0045A120
 // ?GetItem@?$VectorClass@PAVReestablish@@@@UBEPAVReestablish@@H@Z
-template class DynamicVectorClass<Reestablish *>;
 
 // TEMPLATE: GAMEMD 0x0045A130
 // ??0?$TRect@H@@QAE@ABV?$TPoint2D@H@@HH@Z
-template class TRect<int>;
 
 // TEMPLATE: GAMEMD 0x0045A160
 // ?_Release@?$_com_ptr_t@V?$_com_IIID@UIPiggyback@@$1?_GUID_92fea800_a184_11d1_b70a_00a024ddafd1@@3U__s_GUID@@A@@@@AAEXXZ
-template class _com_ptr_t<_com_IIID<IPiggyback, &__uuidof(IPiggyback)> >;
 
 // TEMPLATE: GAMEMD 0x0045A170
 // ?_AddRef@?$_com_ptr_t@V?$_com_IIID@UIPiggyback@@$1?_GUID_92fea800_a184_11d1_b70a_00a024ddafd1@@3U__s_GUID@@A@@@@AAEXXZ
-template class _com_ptr_t<_com_IIID<ILocomotion, &__uuidof(ILocomotion)> >;
 
 // TEMPLATE: GAMEMD 0x0045A180
 // ??8?$VectorClass@PBVParticleSystemTypeClass@@@@UBE_NABV0@@Z
@@ -9636,13 +9654,11 @@ template class _com_ptr_t<_com_IIID<ILocomotion, &__uuidof(ILocomotion)> >;
 // ?ID@?$VectorClass@PBVParticleSystemTypeClass@@@@UAEHABQBVParticleSystemTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0045A2E0
 // ?ID@?$VectorClass@PBVParticleSystemTypeClass@@@@UAEHPBQBVParticleSystemTypeClass@@@Z
-template class VectorClass<ParticleSystemTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0045A300
 // ?Resize@?$DynamicVectorClass@PBVParticleSystemTypeClass@@@@UAE_NHPBQBVParticleSystemTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0045A3B0
 // ?ID@?$DynamicVectorClass@PBVParticleSystemTypeClass@@@@UAEHABQBVParticleSystemTypeClass@@@Z
-template class DynamicVectorClass<ParticleSystemTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0045A3E0
 // ??8?$VectorClass@PAVInfantryClass@@@@UBE_NABV0@@Z
@@ -9654,18 +9670,14 @@ template class DynamicVectorClass<ParticleSystemTypeClass const *>;
 // ?ID@?$VectorClass@PAVInfantryClass@@@@UAEHABQAVInfantryClass@@@Z
 // TEMPLATE: GAMEMD 0x0045A540
 // ?ID@?$VectorClass@PAVInfantryClass@@@@UAEHPBQAVInfantryClass@@@Z
-template class VectorClass<InfantryClass *>;
 
 // TEMPLATE: GAMEMD 0x0045A560
 // ?Resize@?$DynamicVectorClass@PAVInfantryClass@@@@UAE_NHPBQAVInfantryClass@@@Z
 // TEMPLATE: GAMEMD 0x0045A610
 // ?ID@?$DynamicVectorClass@PAVInfantryClass@@@@UAEHABQAVInfantryClass@@@Z
-template class DynamicVectorClass<InfantryClass *>;
 
 // TEMPLATE: GAMEMD 0x0045A640
 // ??8?$VectorClass@PAVFoggedObjectClass@@@@UBE_NABV0@@Z
-template class VectorClass<FoggedObjectClass *>;
-
 
 // TEMPLATE: GAMEMD 0x0045A680
 // ?Resize@?$DynamicVectorClass@PAVFoggedObjectClass@@@@UAE_NHPBQAVFoggedObjectClass@@@Z
@@ -9682,7 +9694,6 @@ template class VectorClass<FoggedObjectClass *>;
 // ?ID@?$VectorClass@PAVReestablish@@@@UAEHABQAVReestablish@@@Z
 // TEMPLATE: GAMEMD 0x0045A8C0
 // ?ID@?$VectorClass@PAVReestablish@@@@UAEHPBQAVReestablish@@@Z
-template class VectorClass<BuildingClass *>;
 
 // TEMPLATE: GAMEMD 0x0045A8E0
 // ?Resize@?$DynamicVectorClass@PAVReestablish@@@@UAE_NHPBQAVReestablish@@@Z
@@ -9723,33 +9734,5 @@ template class VectorClass<BuildingClass *>;
 // ??0?$VectorClass@PAVReestablish@@@@QAE@HPBQAVReestablish@@@Z
 // TEMPLATE: GAMEMD 0x0045AEA0
 // ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIPersist@@$1?_GUID_0000010c_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@@Z
-template class VectorClass<Reestablish *>;
-template class DynamicVectorClass<AbstractClass *>;
-
-// FUNCTION: GAMEMD 0x00453060
-void BuildingClass::Disconnect_Laser_Fence(FacingType dir, bool explode)
-{
-	if (Class->IsLaserFencePost) {
-		int range = Class->ThreatRange >> 8;
-		if (range <= 1) range = 1;
-		unsigned face = (unsigned)dir % 4;
-		Cell working_cell = Center_Coord().As_Cell();
-		for (int i = 0; i < range; ++i) {
-			working_cell = Adjacent_Cell(working_cell, dir);
-			BuildingClass * building = Map[working_cell].Cell_Building();
-			if (building) {
-				if (!building->Class->IsLaserFence) return;
-				if (Owner() != building->Owner()) return;
-				if ((unsigned)(building->PrimaryFacing.Current().As_Dir8() & 3) != face) return;
-				if (explode) {
-					Combat_Lighting(building->Center_Coord(), building->Strength, Rule->C4Warhead, false, 0);
-					building->Take_Damage(building->Strength, 0, Rule->C4Warhead, NULL, true, true, NULL);
-				} else {
-					building->Delete_Me();
-				}
-			}
-		}
-	}
-}
 
 FacingType DAT_00818CB8[4] = {FACING_N, FACING_E, FACING_S, FACING_W};

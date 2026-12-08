@@ -468,7 +468,6 @@ int BaseClass::FailedToPlaceNode(BaseNodeClass * node)
 
 // TEMPLATE: GAMEMD 0x0042F3A0
 // ?Clear@?$DynamicVectorClass@VBaseNodeClass@@@@UAEXXZ
-template class DynamicVectorClass<BaseNodeClass>;
 
 // TEMPLATE: GAMEMD 0x0042F3D0
 // ?ID@?$DynamicVectorClass@VBaseNodeClass@@@@UAEHPBVBaseNodeClass@@@Z
@@ -478,7 +477,6 @@ template class DynamicVectorClass<BaseNodeClass>;
 
 // TEMPLATE: GAMEMD 0x0042F420
 // ?Clear@?$DynamicVectorClass@VCell@@@@UAEXXZ
-template class DynamicVectorClass<Cell>;
 
 // TEMPLATE: GAMEMD 0x0042F450
 // ?ID@?$DynamicVectorClass@VCell@@@@UAEHPBVCell@@@Z

@@ -594,7 +594,6 @@ RTTIType CaptureManagerClass::Fetch_RTTI(void) const
 
 // TEMPLATE: GAMEMD 0x00472A80
 // ?Clear@?$DynamicVectorClass@PAUControlNode@@@@UAEXXZ
-template class DynamicVectorClass<ControlNode *>;
 
 // TEMPLATE: GAMEMD 0x00472AB0
 // ?ID@?$DynamicVectorClass@PAUControlNode@@@@UAEHPBQAUControlNode@@@Z
@@ -604,7 +603,6 @@ template class DynamicVectorClass<ControlNode *>;
 
 // TEMPLATE: GAMEMD 0x00472AE0
 // ?Clear@?$DynamicVectorClass@PAVCaptureManagerClass@@@@UAEXXZ
-template class DynamicVectorClass<CaptureManagerClass *>;
 
 // TEMPLATE: GAMEMD 0x00472B10
 // ?ID@?$DynamicVectorClass@PAVCaptureManagerClass@@@@UAEHPBQAVCaptureManagerClass@@@Z
@@ -668,4 +666,3 @@ template class DynamicVectorClass<CaptureManagerClass *>;
 
 // TEMPLATE: GAMEMD 0x00473140
 // ??0?$VectorClass@PAUControlNode@@@@QAE@HPBQAUControlNode@@@Z
-template class VectorClass<ControlNode *>;

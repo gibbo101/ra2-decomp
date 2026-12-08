@@ -1093,7 +1093,6 @@ void ConvertClass::Reinitialize_Hicolor_Tables(int redleft, int redright, int gr
 // ?Blit_Copy_Tinted@?$BlitPlainXlat@E@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00491490
 // ?Blit_Move_Tinted@?$BlitPlainXlat@E@@UBEXPAXPBXHH00HG@Z
-template class BlitPlainXlat<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x004914C0
 // ?BlitForward@?$BlitTransXlat@E@@UBEXPAXPBXHH00HH@Z
@@ -1103,7 +1102,6 @@ template class BlitPlainXlat<unsigned char>;
 // ?Blit_Copy_Tinted@?$BlitTransXlat@E@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00491560
 // ?Blit_Move_Tinted@?$BlitTransXlat@E@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlat<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491590
 // ?BlitForward@?$BlitTransZRemapXlat@E@@UBEXPAXPBXHH00HH@Z
@@ -1113,7 +1111,6 @@ template class BlitTransXlat<unsigned char>;
 // ?Blit_Copy_Tinted@?$BlitTransZRemapXlat@E@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00491640
 // ?Blit_Move_Tinted@?$BlitTransZRemapXlat@E@@UBEXPAXPBXHH00HG@Z
-template class BlitTransZRemapXlat<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491670
 // ?BlitForward@?$BlitTransRemapDest@E@@UBEXPAXPBXHH00HH@Z
@@ -1123,7 +1120,6 @@ template class BlitTransZRemapXlat<unsigned char>;
 // ?Blit_Copy_Tinted@?$BlitTransRemapDest@E@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00491710
 // ?Blit_Move_Tinted@?$BlitTransRemapDest@E@@UBEXPAXPBXHH00HG@Z
-template class BlitTransRemapDest<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491740
 // ?BlitForward@?$BlitTransRemapXlat@E@@UBEXPAXPBXHH00HH@Z
@@ -1133,47 +1129,39 @@ template class BlitTransRemapDest<unsigned char>;
 // ?Blit_Copy_Tinted@?$BlitTransRemapXlat@E@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004917F0
 // ?Blit_Move_Tinted@?$BlitTransRemapXlat@E@@UBEXPAXPBXHH00HG@Z
-template class BlitTransRemapXlat<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491820
 // ?Blit@?$RLEBlitTransXlat@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004918A0
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlat@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransXlat<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x004918E0
 // ?Blit@?$RLEBlitTransZRemapXlat@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00491970
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlat@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlat<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x004919B0
 // ?Blit@?$RLEBlitTransRemapDest@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00491A30
 // ?Blit_Copy_Tinted@?$RLEBlitTransRemapDest@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransRemapDest<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491A70
 // ?Blit@?$RLEBlitTransRemapXlat@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00491B00
 // ?Blit_Copy_Tinted@?$RLEBlitTransRemapXlat@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransRemapXlat<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491B40
 // ?Blit@?$RLEBlitTransXlatZRead@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00491C10
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlatZRead@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransXlatZRead<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491C50
 // ?Blit@?$RLEBlitTransZRemapXlatZRead@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00491D50
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlatZRead@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlatZRead<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491D90
 // ?Blit@?$RLEBlitTransRemapDestZRead@E@@UBEXPAXPBXHHH00HH0@Z
-template class RLEBlitTransRemapDestZRead<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491E60
 // ?Blit_Copy_Tinted@?$RLEBlitTransRemapDestZRead@E@@UBEXPAXPBXHHH00HH0G@Z
@@ -1182,31 +1170,26 @@ template class RLEBlitTransRemapDestZRead<unsigned char>;
 // ?Blit@?$RLEBlitTransRemapXlatZRead@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00491F90
 // ?Blit_Copy_Tinted@?$RLEBlitTransRemapXlatZRead@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransRemapXlatZRead<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00491FD0
 // ?Blit@?$RLEBlitTransXlatZReadWrite@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004920C0
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlatZReadWrite@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransXlatZReadWrite<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00492100
 // ?Blit@?$RLEBlitTransZRemapXlatZReadWrite@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00492210
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlatZReadWrite@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlatZReadWrite<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00492250
 // ?Blit@?$RLEBlitTransRemapDestZReadWrite@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00492330
 // ?Blit_Copy_Tinted@?$RLEBlitTransRemapDestZReadWrite@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransRemapDestZReadWrite<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x00492370
 // ?Blit@?$RLEBlitTransRemapXlatZReadWrite@E@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00492480
 // ?Blit_Copy_Tinted@?$RLEBlitTransRemapXlatZReadWrite@E@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransRemapXlatZReadWrite<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x004924C0
 // ?BlitForward@?$BlitPlainXlat@G@@UBEXPAXPBXHH00HH@Z
@@ -1216,7 +1199,6 @@ template class RLEBlitTransRemapXlatZReadWrite<unsigned char>;
 // ?Blit_Copy_Tinted@?$BlitPlainXlat@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492560
 // ?Blit_Move_Tinted@?$BlitPlainXlat@G@@UBEXPAXPBXHH00HG@Z
-template class BlitPlainXlat<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492590
 // ?BlitForward@?$BlitTransZRemapXlat@G@@UBEXPAXPBXHH00HH@Z
@@ -1226,7 +1208,6 @@ template class BlitPlainXlat<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransZRemapXlat@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492640
 // ?Blit_Move_Tinted@?$BlitTransZRemapXlat@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransZRemapXlat<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492670
 // ?BlitForward@?$BlitTransDarken@G@@UBEXPAXPBXHH00HH@Z
@@ -1236,7 +1217,6 @@ template class BlitTransZRemapXlat<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransDarken@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492710
 // ?Blit_Move_Tinted@?$BlitTransDarken@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransDarken<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492740
 // ?BlitForward@?$BlitTransLucent75@G@@UBEXPAXPBXHH00HH@Z
@@ -1246,7 +1226,6 @@ template class BlitTransDarken<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492800
 // ?Blit_Move_Tinted@?$BlitTransLucent75@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492890
 // ?BlitBackward@?$BlitTransLucent50@G@@UBEXPAXPBXHH00H@Z
@@ -1254,7 +1233,6 @@ template class BlitTransLucent75<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004928F0
 // ?Blit_Move_Tinted@?$BlitTransLucent50@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492920
 // ?BlitForward@?$BlitTransLucent25@G@@UBEXPAXPBXHH00HH@Z
@@ -1264,7 +1242,6 @@ template class BlitTransLucent50<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004929E0
 // ?Blit_Move_Tinted@?$BlitTransLucent25@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492A10
 // ?BlitForward@?$BlitPlainXlatZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1274,7 +1251,6 @@ template class BlitTransLucent25<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitPlainXlatZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492AD0
 // ?Blit_Move_Tinted@?$BlitPlainXlatZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitPlainXlatZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492B00
 // ?BlitForward@?$BlitTransXlatZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1284,7 +1260,6 @@ template class BlitPlainXlatZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransXlatZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492BD0
 // ?Blit_Move_Tinted@?$BlitTransXlatZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlatZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492C00
 // ?BlitForward@?$BlitTransZRemapXlatZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1294,7 +1269,6 @@ template class BlitTransXlatZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransZRemapXlatZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492CF0
 // ?Blit_Move_Tinted@?$BlitTransZRemapXlatZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransZRemapXlatZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492D20
 // ?BlitForward@?$BlitTransDarkenZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1304,7 +1278,6 @@ template class BlitTransZRemapXlatZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransDarkenZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492DE0
 // ?Blit_Move_Tinted@?$BlitTransDarkenZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransDarkenZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492E10
 // ?BlitForward@?$BlitTransLucent75ZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1314,7 +1287,6 @@ template class BlitTransDarkenZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75ZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00492F00
 // ?Blit_Move_Tinted@?$BlitTransLucent75ZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75ZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00492F30
 // ?BlitForward@?$BlitTransLucent50ZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1324,7 +1296,6 @@ template class BlitTransLucent75ZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50ZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493020
 // ?Blit_Move_Tinted@?$BlitTransLucent50ZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50ZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493050
 // ?BlitForward@?$BlitTransLucent25ZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1334,7 +1305,6 @@ template class BlitTransLucent50ZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25ZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493140
 // ?Blit_Move_Tinted@?$BlitTransLucent25ZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25ZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493170
 // ?BlitForward@?$BlitTransLucent75ZReadWarp@G@@UBEXPAXPBXHH00HH@Z
@@ -1344,7 +1314,6 @@ template class BlitTransLucent25ZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75ZReadWarp@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493270
 // ?Blit_Move_Tinted@?$BlitTransLucent75ZReadWarp@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75ZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004932A0
 // ?BlitForward@?$BlitTransLucent50ZReadWarp@G@@UBEXPAXPBXHH00HH@Z
@@ -1354,7 +1323,6 @@ template class BlitTransLucent75ZReadWarp<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50ZReadWarp@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004933A0
 // ?Blit_Move_Tinted@?$BlitTransLucent50ZReadWarp@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50ZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004933D0
 // ?BlitForward@?$BlitTransLucent25ZReadWarp@G@@UBEXPAXPBXHH00HH@Z
@@ -1364,7 +1332,6 @@ template class BlitTransLucent50ZReadWarp<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25ZReadWarp@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004934D0
 // ?Blit_Move_Tinted@?$BlitTransLucent25ZReadWarp@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25ZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493500
 // ?BlitForward@?$BlitPlainXlatZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1374,7 +1341,6 @@ template class BlitTransLucent25ZReadWarp<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitPlainXlatZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004935D0
 // ?Blit_Move_Tinted@?$BlitPlainXlatZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitPlainXlatZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493600
 // ?BlitForward@?$BlitTransXlatZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1384,7 +1350,6 @@ template class BlitPlainXlatZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransXlatZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004936E0
 // ?Blit_Move_Tinted@?$BlitTransXlatZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlatZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493710
 // ?BlitForward@?$BlitTransZRemapXlatZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1394,7 +1359,6 @@ template class BlitTransXlatZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransZRemapXlatZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493800
 // ?Blit_Move_Tinted@?$BlitTransZRemapXlatZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransZRemapXlatZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493830
 // ?BlitForward@?$BlitTransDarkenZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1404,7 +1368,6 @@ template class BlitTransZRemapXlatZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransDarkenZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493900
 // ?Blit_Move_Tinted@?$BlitTransDarkenZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransDarkenZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493930
 // ?BlitForward@?$BlitTransLucent75ZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1414,7 +1377,6 @@ template class BlitTransDarkenZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75ZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493A30
 // ?Blit_Move_Tinted@?$BlitTransLucent75ZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75ZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493A60
 // ?BlitForward@?$BlitTransLucent50ZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1424,7 +1386,6 @@ template class BlitTransLucent75ZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50ZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493B60
 // ?Blit_Move_Tinted@?$BlitTransLucent50ZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50ZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493B90
 // ?BlitForward@?$BlitTransLucent25ZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1434,7 +1395,6 @@ template class BlitTransLucent50ZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25ZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493C90
 // ?Blit_Move_Tinted@?$BlitTransLucent25ZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25ZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493CC0
 // ?BlitForward@?$BlitPlainXlatAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1444,7 +1404,6 @@ template class BlitTransLucent25ZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitPlainXlatAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493DC0
 // ?Blit_Move_Tinted@?$BlitPlainXlatAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitPlainXlatAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493DF0
 // ?BlitForward@?$BlitTransXlatAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1454,7 +1413,6 @@ template class BlitPlainXlatAlpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransXlatAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00493F00
 // ?Blit_Move_Tinted@?$BlitTransXlatAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlatAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00493F30
 // ?BlitForward@?$BlitTransZRemapXlatAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1464,7 +1422,6 @@ template class BlitTransXlatAlpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransZRemapXlatAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494050
 // ?Blit_Move_Tinted@?$BlitTransZRemapXlatAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransZRemapXlatAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494080
 // ?BlitForward@?$BlitTransLucent75Alpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1474,7 +1431,6 @@ template class BlitTransZRemapXlatAlpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75Alpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004941B0
 // ?Blit_Move_Tinted@?$BlitTransLucent75Alpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75Alpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004941E0
 // ?BlitForward@?$BlitTransLucent50Alpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1484,7 +1440,6 @@ template class BlitTransLucent75Alpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50Alpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494300
 // ?Blit_Move_Tinted@?$BlitTransLucent50Alpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50Alpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494330
 // ?BlitForward@?$BlitTransLucent25Alpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1494,7 +1449,6 @@ template class BlitTransLucent50Alpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25Alpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494460
 // ?Blit_Move_Tinted@?$BlitTransLucent25Alpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25Alpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494490
 // ?BlitForward@?$BlitTransXlatWriteAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1504,7 +1458,6 @@ template class BlitTransLucent25Alpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransXlatWriteAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494560
 // ?Blit_Move_Tinted@?$BlitTransXlatWriteAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlatWriteAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494590
 // ?BlitForward@?$BlitTransXlatMultWriteAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1514,7 +1467,6 @@ template class BlitTransXlatWriteAlpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransXlatMultWriteAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494660
 // ?Blit_Move_Tinted@?$BlitTransXlatMultWriteAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlatMultWriteAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494690
 // ?BlitForward@?$BlitTranslucentWriteAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1524,7 +1476,6 @@ template class BlitTransXlatMultWriteAlpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTranslucentWriteAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004948F0
 // ?Blit_Move_Tinted@?$BlitTranslucentWriteAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTranslucentWriteAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494920
 // ?BlitForward@?$BlitTranslucent50NonzeroAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1534,7 +1485,6 @@ template class BlitTranslucentWriteAlpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTranslucent50NonzeroAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494A10
 // ?Blit_Move_Tinted@?$BlitTranslucent50NonzeroAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTranslucent50NonzeroAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494A40
 // ?BlitForward@?$BlitTranslucent50ZeroAlpha@G@@UBEXPAXPBXHH00HH@Z
@@ -1544,7 +1494,6 @@ template class BlitTranslucent50NonzeroAlpha<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTranslucent50ZeroAlpha@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494B30
 // ?Blit_Move_Tinted@?$BlitTranslucent50ZeroAlpha@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTranslucent50ZeroAlpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494B60
 // ?BlitForward@?$BlitTransXlatAlphaZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1577,7 +1526,6 @@ void BlitTransXlatAlphaZRead<T>::Blit_Copy_Tinted(void * dest, void const * sour
 // ?BlitBackward@?$BlitTransXlatAlphaZRead@G@@UBEXPAXPBXHH00H@Z
 // TEMPLATE: GAMEMD 0x00494D50
 // ?Blit_Move_Tinted@?$BlitTransXlatAlphaZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlatAlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494D90
 // ?BlitForward@?$BlitTransZRemapXlatAlphaZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1587,7 +1535,6 @@ template class BlitTransXlatAlphaZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransZRemapXlatAlphaZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00494EF0
 // ?Blit_Move_Tinted@?$BlitTransZRemapXlatAlphaZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransZRemapXlatAlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00494F20
 // ?BlitForward@?$BlitTransLucent75AlphaZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1597,7 +1544,6 @@ template class BlitTransZRemapXlatAlphaZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75AlphaZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495090
 // ?Blit_Move_Tinted@?$BlitTransLucent75AlphaZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75AlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004950C0
 // ?BlitForward@?$BlitTransLucent50AlphaZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1607,7 +1553,6 @@ template class BlitTransLucent75AlphaZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50AlphaZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495220
 // ?Blit_Move_Tinted@?$BlitTransLucent50AlphaZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50AlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00495250
 // ?BlitForward@?$BlitTransLucent25AlphaZRead@G@@UBEXPAXPBXHH00HH@Z
@@ -1617,7 +1562,6 @@ template class BlitTransLucent50AlphaZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25AlphaZRead@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004953C0
 // ?Blit_Move_Tinted@?$BlitTransLucent25AlphaZRead@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25AlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004953F0
 // ?BlitForward@?$BlitTransLucent75AlphaZReadWarp@G@@UBEXPAXPBXHH00HH@Z
@@ -1627,7 +1571,6 @@ template class BlitTransLucent25AlphaZRead<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75AlphaZReadWarp@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495560
 // ?Blit_Move_Tinted@?$BlitTransLucent75AlphaZReadWarp@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75AlphaZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00495590
 // ?BlitForward@?$BlitTransLucent50AlphaZReadWarp@G@@UBEXPAXPBXHH00HH@Z
@@ -1637,7 +1580,6 @@ template class BlitTransLucent75AlphaZReadWarp<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50AlphaZReadWarp@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495700
 // ?Blit_Move_Tinted@?$BlitTransLucent50AlphaZReadWarp@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50AlphaZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00495730
 // ?BlitForward@?$BlitTransLucent25AlphaZReadWarp@G@@UBEXPAXPBXHH00HH@Z
@@ -1647,7 +1589,6 @@ template class BlitTransLucent50AlphaZReadWarp<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25AlphaZReadWarp@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x004958A0
 // ?Blit_Move_Tinted@?$BlitTransLucent25AlphaZReadWarp@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25AlphaZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004958D0
 // ?BlitForward@?$BlitTransXlatAlphaZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1657,7 +1598,6 @@ template class BlitTransLucent25AlphaZReadWarp<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransXlatAlphaZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495A20
 // ?Blit_Move_Tinted@?$BlitTransXlatAlphaZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransXlatAlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00495A50
 // ?BlitForward@?$BlitTransZRemapXlatAlphaZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1667,7 +1607,6 @@ template class BlitTransXlatAlphaZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransZRemapXlatAlphaZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495B90
 // ?Blit_Move_Tinted@?$BlitTransZRemapXlatAlphaZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransZRemapXlatAlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00495BC0
 // ?BlitForward@?$BlitTransLucent75AlphaZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1677,7 +1616,6 @@ template class BlitTransZRemapXlatAlphaZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent75AlphaZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495D30
 // ?Blit_Move_Tinted@?$BlitTransLucent75AlphaZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent75AlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00495D60
 // ?BlitForward@?$BlitTransLucent50AlphaZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1687,7 +1625,6 @@ template class BlitTransLucent75AlphaZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent50AlphaZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00495ED0
 // ?Blit_Move_Tinted@?$BlitTransLucent50AlphaZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent50AlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00495F00
 // ?BlitForward@?$BlitTransLucent25AlphaZReadWrite@G@@UBEXPAXPBXHH00HH@Z
@@ -1697,133 +1634,111 @@ template class BlitTransLucent50AlphaZReadWrite<unsigned short>;
 // ?Blit_Copy_Tinted@?$BlitTransLucent25AlphaZReadWrite@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x00496070
 // ?Blit_Move_Tinted@?$BlitTransLucent25AlphaZReadWrite@G@@UBEXPAXPBXHH00HG@Z
-template class BlitTransLucent25AlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004960A0
 // ?Blit@?$RLEBlitTransXlat@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496130
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlat@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransXlat<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496170
 // ?Blit@?$RLEBlitTransZRemapXlat@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496210
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlat@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlat<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496250
 // ?Blit@?$RLEBlitTransDarken@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004962D0
 // ?Blit_Copy_Tinted@?$RLEBlitTransDarken@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransDarken<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496310
 // ?Blit@?$RLEBlitTransLucent75@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004963B0
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004963F0
 // ?Blit@?$RLEBlitTransLucent50@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496490
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004964D0
 // ?Blit@?$RLEBlitTransLucent25@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496570
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004965B0
 // ?Blit@?$RLEBlitTransXlatZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496690
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlatZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransXlatZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004966D0
 // ?Blit@?$RLEBlitTransZRemapXlatZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004967E0
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlatZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlatZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496820
 // ?Blit@?$RLEBlitTransDarkenZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004968F0
 // ?Blit_Copy_Tinted@?$RLEBlitTransDarkenZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransDarkenZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496930
 // ?Blit@?$RLEBlitTransLucent75ZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496A40
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75ZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75ZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496A80
 // ?Blit@?$RLEBlitTransLucent50ZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496B80
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50ZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50ZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496BC0
 // ?Blit@?$RLEBlitTransLucent25ZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496CD0
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25ZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25ZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496D10
 // ?Blit@?$RLEBlitTransLucent75ZReadWarp@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496E20
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75ZReadWarp@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75ZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496E60
 // ?Blit@?$RLEBlitTransLucent50ZReadWarp@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00496F70
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50ZReadWarp@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50ZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00496FB0
 // ?Blit@?$RLEBlitTransLucent25ZReadWarp@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004970C0
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25ZReadWarp@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25ZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497100
 // ?Blit@?$RLEBlitTransXlatZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004971F0
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlatZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransXlatZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497230
 // ?Blit@?$RLEBlitTransZRemapXlatZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497350
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlatZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlatZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497390
 // ?Blit@?$RLEBlitTransDarkenZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497470
 // ?Blit_Copy_Tinted@?$RLEBlitTransDarkenZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransDarkenZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004974B0
 // ?Blit@?$RLEBlitTransLucent75ZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004975D0
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75ZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75ZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497610
 // ?Blit@?$RLEBlitTransLucent50ZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497720
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50ZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50ZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497760
 // ?Blit@?$RLEBlitTransLucent25ZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497880
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25ZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25ZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004978C0
 // ?Blit@?$RLEBlitTransXlatAlpha@G@@UBEXPAXPBXHHH00HH0@Z
@@ -1839,19 +1754,16 @@ template class RLEBlitTransLucent25ZReadWrite<unsigned short>;
 // ?Blit@?$RLEBlitTransLucent75Alpha@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497CB0
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75Alpha@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75Alpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497CF0
 // ?Blit@?$RLEBlitTransLucent50Alpha@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497E20
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50Alpha@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50Alpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497E60
 // ?Blit@?$RLEBlitTransLucent25Alpha@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00497F90
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25Alpha@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25Alpha<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00497FD0
 // ?Blit@?$RLEBlitTransXlatAlphaZRead@G@@UBEXPAXPBXHHH00HH0@Z
@@ -1905,49 +1817,40 @@ void RLEBlitTransXlatAlphaZRead<T>::Blit_Copy_Tinted(void * dest, void const * s
 	}
 }
 
-template class RLEBlitTransXlatAlphaZRead<unsigned short>;
-
 // TEMPLATE: GAMEMD 0x004982E0
 // ?Blit@?$RLEBlitTransZRemapXlatAlphaZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498490
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlatAlphaZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlatAlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004984D0
 // ?Blit@?$RLEBlitTransLucent75AlphaZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498690
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75AlphaZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75AlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004986D0
 // ?Blit@?$RLEBlitTransLucent50AlphaZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498880
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50AlphaZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50AlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004988C0
 // ?Blit@?$RLEBlitTransLucent25AlphaZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498A80
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25AlphaZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25AlphaZRead<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00498AC0
 // ?Blit@?$RLEBlitTransLucent75AlphaZReadWarp@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498C90
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75AlphaZReadWarp@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75AlphaZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00498CD0
 // ?Blit@?$RLEBlitTransLucent50AlphaZReadWarp@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498E90
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50AlphaZReadWarp@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50AlphaZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00498ED0
 // ?Blit@?$RLEBlitTransLucent25AlphaZReadWarp@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x004990A0
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25AlphaZReadWarp@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25AlphaZReadWarp<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x004990E0
 // ?Blit@?$RLEBlitTransXlatAlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
@@ -2004,32 +1907,25 @@ void RLEBlitTransXlatAlphaZReadWrite<T>::Blit_Copy_Tinted(void * dest, void cons
 	}
 }
 
-template class RLEBlitTransXlatAlphaZReadWrite<unsigned short>;
-
 // TEMPLATE: GAMEMD 0x00499430
 // ?Blit@?$RLEBlitTransZRemapXlatAlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00499610
 // ?Blit_Copy_Tinted@?$RLEBlitTransZRemapXlatAlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransZRemapXlatAlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00499650
 // ?Blit@?$RLEBlitTransLucent75AlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00499820
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent75AlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent75AlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00499860
 // ?Blit@?$RLEBlitTransLucent50AlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00499A50
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent50AlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent50AlphaZReadWrite<unsigned short>;
 
 // TEMPLATE: GAMEMD 0x00499A90
 // ?Blit@?$RLEBlitTransLucent25AlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00499C60
 // ?Blit_Copy_Tinted@?$RLEBlitTransLucent25AlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template class RLEBlitTransLucent25AlphaZReadWrite<unsigned short>;
-
 
 // SYNTHETIC: GAMEMD 0x00499CA0
 // ??_G?$BlitTransXlat@G@@UAEPAXI@Z

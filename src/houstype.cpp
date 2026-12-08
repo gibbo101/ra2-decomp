@@ -367,7 +367,6 @@ ULONG STDMETHODCALLTYPE HouseTypeClass::Release(void)
 
 // TEMPLATE: GAMEMD 0x005128A0
 // ?Clear@?$DynamicVectorClass@PBVInfantryTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<InfantryTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x005128D0
 // ?ID@?$DynamicVectorClass@PBVInfantryTypeClass@@@@UAEHPBQBVInfantryTypeClass@@@Z
@@ -376,7 +375,6 @@ template class DynamicVectorClass<InfantryTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00512900
 // ?Clear@?$DynamicVectorClass@PBVUnitTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<UnitTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00512930
 // ?ID@?$DynamicVectorClass@PBVUnitTypeClass@@@@UAEHPBQBVUnitTypeClass@@@Z
@@ -385,11 +383,9 @@ template class DynamicVectorClass<UnitTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00512960
 // ??0?$TypeList@PBVAircraftTypeClass@@@@QAE@XZ
-template class TypeList<AircraftTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00512990
 // ?Clear@?$DynamicVectorClass@PBVAircraftTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<AircraftTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x005129C0
 // ?ID@?$DynamicVectorClass@PBVAircraftTypeClass@@@@UAEHPBQBVAircraftTypeClass@@@Z
@@ -437,8 +433,6 @@ template class DynamicVectorClass<AircraftTypeClass *>;
 // ??8?$VectorClass@PBVUnitTypeClass@@@@UBE_NABV0@@Z
 // TEMPLATE: GAMEMD 0x00513050
 // ?Resize@?$VectorClass@PBVUnitTypeClass@@@@UAE_NHPBQBVUnitTypeClass@@@Z
-template class VectorClass<InfantryTypeClass const *>;
-template class DynamicVectorClass<InfantryTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x00513100
 // ?Clear@?$VectorClass@PBVUnitTypeClass@@@@UAEXXZ
@@ -462,8 +456,6 @@ template class DynamicVectorClass<InfantryTypeClass const *>;
 // ??8?$VectorClass@PBVAircraftTypeClass@@@@UBE_NABV0@@Z
 // TEMPLATE: GAMEMD 0x00513420
 // ?Resize@?$VectorClass@PBVAircraftTypeClass@@@@UAE_NHPBQBVAircraftTypeClass@@@Z
-template class VectorClass<UnitTypeClass const *>;
-template class DynamicVectorClass<UnitTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x005134D0
 // ?Clear@?$VectorClass@PBVAircraftTypeClass@@@@UAEXXZ
@@ -481,20 +473,15 @@ template class DynamicVectorClass<UnitTypeClass const *>;
 // ?Add@?$DynamicVectorClass@PBVAircraftTypeClass@@@@QAE_NABQBVAircraftTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x00513710
 // ?ID@?$DynamicVectorClass@PBVAircraftTypeClass@@@@UAEHABQBVAircraftTypeClass@@@Z
-template class VectorClass<AircraftTypeClass const *>;
-template class DynamicVectorClass<AircraftTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x00513740
 // ??0?$TypeList@PBVUnitTypeClass@@@@QAE@ABV0@@Z
-template class TypeList<UnitTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x005137D0
 // ??0?$TypeList@PBVAircraftTypeClass@@@@QAE@ABV0@@Z
-template class TypeList<AircraftTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x00513860
 // ??0?$DynamicVectorClass@PBVInfantryTypeClass@@@@QAE@ABV0@@Z
-template class TypeList<InfantryTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x005138F0
 // ??0?$VectorClass@PBVInfantryTypeClass@@@@QAE@HPBQBVInfantryTypeClass@@@Z

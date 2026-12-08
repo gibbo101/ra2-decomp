@@ -24,11 +24,6 @@
 #include "_map.h"
 #include "tube.hh"
 
-template class VectorClass<unsigned int>;
-template class DynamicVectorClass<unsigned int>;
-template class VectorClass<unsigned short>;
-template class DynamicVectorClass<unsigned short>;
-
 #define	END			FACING_NONE
 #define	EMPTY		(FacingType)-2
 #define	TUNNEL		FACING_COUNT
@@ -92,6 +87,11 @@ Cell Follow_Path(Cell const & cell, int count, FacingType const * path)
 		}
 		result = Next_Cell(result, path[i]);
 	}
+}
+
+static Cell Follow_Path2(Cell const & cell, int count, FacingType const * path)
+{
+	return(Follow_Path(cell, count, path));
 }
 
 // FUNCTION: GAMEMD 0x00429830
@@ -970,12 +970,12 @@ int AStarClass::Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsi
 			second_leg_length--;
 		}
 
-		cell = Follow_Path(cell, first_leg_length, moves);
+		cell = Follow_Path2(cell, first_leg_length, moves);
 		return(first_leg_length);
 	}
 
 	int total_length = first_leg_length + second_leg_length;
-	cell = Follow_Path(cell, total_length, moves);
+	cell = Follow_Path2(cell, total_length, moves);
 	return(total_length);
 }
 

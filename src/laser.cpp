@@ -403,7 +403,6 @@ void LaserDrawClass::FUN_005509F0(void)
 
 // TEMPLATE: GAMEMD 0x005512D0
 // ?Clear@?$DynamicVectorClass@PAVLaserDrawClass@@@@UAEXXZ
-template class DynamicVectorClass<LaserDrawClass *>;
 
 // TEMPLATE: GAMEMD 0x00551300
 // ?ID@?$DynamicVectorClass@PAVLaserDrawClass@@@@UAEHPBQAVLaserDrawClass@@@Z

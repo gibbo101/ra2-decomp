@@ -282,7 +282,3 @@ void GraphicMenu::Set_Background_Name(Wstring const & name)
 // ??_G?$DynamicVectorClass@PAVGraphicMenuItem@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x004F2C00
 // ??0?$VectorClass@PAVGraphicMenuItem@@@@QAE@HPBQAVGraphicMenuItem@@@Z
-template class VectorClass<GraphicMenuItem *>;
-template class VectorCursor<GraphicMenuItem *, DynamicVectorClass<GraphicMenuItem *> >;
-template class DynamicVectorClass<GraphicMenuItem *>;
-

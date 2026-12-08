@@ -4571,10 +4571,8 @@ template TRect<int> const Union<int>(TRect<int> const &, TRect<int> const &);
 
 // SYNTHETIC: GAMEMD 0x00488030
 // ??_G?$DynamicVectorClass@PAVObjectClass@@@@UAEPAXI@Z
-template class VectorClass<ObjectClass *>;
 
 // TEMPLATE: GAMEMD 0x00488080
 // ??0?$VectorClass@PAVFoggedObjectClass@@@@QAE@HPBQAVFoggedObjectClass@@@Z
-template class VectorClass<FoggedObjectClass *>;
 
 extern int const DAT_007E4EB8 = 0xFE;

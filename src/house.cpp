@@ -2935,6 +2935,69 @@ Coord HouseClass::Find_Build_Location(BuildingClass * building) const
 	return(COORD_NONE);
 }
 
+// FUNCTION: GAMEMD 0x004FD150
+void HouseClass::Recalc_Center(void)
+{
+	BaseSpawnCell = CELL_NONE;
+	Radius = 0;
+	for (ZoneType zone = ZONE_FIRST; zone < ZONE_COUNT; zone++) {
+		ZoneInfo[zone].AirDefense = 0;
+		ZoneInfo[zone].ArmorDefense = 0;
+		ZoneInfo[zone].InfantryDefense = 0;
+	}
+	if (CurBuildings > 0) {
+		int x = 0;
+		int y = 0;
+		int count = 0;
+		int index;
+		int bcount = Buildings.Count();
+		for (index = 0; index < bcount; index++) {
+			BuildingClass const * b = Buildings[index];
+			if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
+				int weight = (b->Class->Cost_Of(this) / 1000) + 1;
+				for (int i = 0; i < weight; i++) {
+					x += b->Center_Coord().X;
+					y += b->Center_Coord().Y;
+					count++;
+				}
+			}
+		}
+		if (count > 0) {
+			x /= count;
+			y /= count;
+			Cell cell = Coord(x, y).As_Cell();
+			cell = Map.Nearby_Location(cell, SPEED_FOOT, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true, Cell(0, 0), false, false);
+			BaseSpawnCell = cell;
+		}
+		if (count > 1) {
+			int radius = 0;
+			int index;
+			int bcount = Buildings.Count();
+			for (index = 0; index < bcount; index++) {
+				BuildingClass const * b = Buildings[index];
+				if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
+					radius += FUN_0050DF30().Distance_To(b->Center_Coord());
+				}
+			}
+			Radius = MAX(radius / count, 2 * CELL_LEPTON_W);
+			bcount = Buildings.Count();
+			for (int index3 = 0; index3 < bcount; index3++) {
+				BuildingClass const * b = Buildings[index3];
+				if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
+					ZoneType z = Which_Zone(b->Center_Coord());
+					if (z != ZONE_NONE) {
+						ZoneInfo[z].ArmorDefense += b->Anti_Armor();
+						ZoneInfo[z].AirDefense += b->Anti_Air();
+						ZoneInfo[z].InfantryDefense += b->Anti_Infantry();
+					}
+				}
+			}
+		} else {
+			Radius = 2 * CELL_LEPTON_W;
+		}
+	}
+}
+
 // FUNCTION: GAMEMD 0x004FD500
 int HouseClass::Expert_AI(void)
 {
@@ -5856,6 +5919,22 @@ int HouseClass::Base_Cell_Weight_By_Distance(HouseClass const & house, Cell cons
 	return(tie_breaker + size * 1000);
 }
 
+// FUNCTION: GAMEMD 0x00505FD0
+int HouseClass::Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, Cell const & cell, int tie_breaker, int context)
+{
+	int value = house.BaseAreaMap[(cell.X - house.Base.BaseAreaRect.X) + (cell.Y - house.Base.BaseAreaRect.Y) * house.Base.BaseAreaRect.Width];
+	int offset = 0;
+	if (context != FACING_NONE) {
+		Point2D delta(cell.X - house.Base.PlacementCenter.X, cell.Y - house.Base.PlacementCenter.Y);
+		DirType dir = DirType(fastmath::atan2((double)-delta.Y, (double)delta.X));
+		offset = abs(DIR_STEP_8 * context - dir.As_Dir256());
+		if (offset >= DIR_STEP_2) {
+			offset = DIR_MAX - offset;
+		}
+	}
+	return(tie_breaker + 1000 * (offset + (value * 128)));
+}
+
 // FUNCTION: GAMEMD 0x005060B0
 Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*func)(HouseClass const &, Cell const &, int, int), int context)
 {
@@ -8565,7 +8644,6 @@ int HouseClass::Fetch_Heap_ID(void) const
 
 // TEMPLATE: GAMEMD 0x0050E4A0
 // ?Clear@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<BuildingTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0050E4D0
 // ?ID@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEHPBQBVBuildingTypeClass@@@Z
@@ -8575,7 +8653,6 @@ template class DynamicVectorClass<BuildingTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0050E500
 // ?Clear@?$DynamicVectorClass@PAUStartingTechnoStruct@HouseClass@@@@UAEXXZ
-template class DynamicVectorClass<TeamTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0050E530
 // ?ID@?$DynamicVectorClass@PAUStartingTechnoStruct@HouseClass@@@@UAEHPBQAUStartingTechnoStruct@HouseClass@@@Z
@@ -8585,7 +8662,6 @@ template class DynamicVectorClass<TeamTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0050E560
 // ?Clear@?$DynamicVectorClass@UAngerStruct@@@@UAEXXZ
-template class DynamicVectorClass<AngerStruct>;
 
 // TEMPLATE: GAMEMD 0x0050E590
 // ?ID@?$DynamicVectorClass@UAngerStruct@@@@UAEHPBUAngerStruct@@@Z
@@ -8595,7 +8671,6 @@ template class DynamicVectorClass<AngerStruct>;
 
 // TEMPLATE: GAMEMD 0x0050E5D0
 // ?Clear@?$DynamicVectorClass@UScoutStruct@@@@UAEXXZ
-template class DynamicVectorClass<ScoutStruct>;
 
 // TEMPLATE: GAMEMD 0x0050E600
 // ?ID@?$DynamicVectorClass@UScoutStruct@@@@UAEHPBUScoutStruct@@@Z
@@ -8605,7 +8680,6 @@ template class DynamicVectorClass<ScoutStruct>;
 
 // TEMPLATE: GAMEMD 0x0050E640
 // ?Clear@?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@UAEXXZ
-template class DynamicVectorClass<BuildingTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x0050E670
 // ?ID@?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@UAEHPBQAUBuildChoiceClass@HouseClass@@@Z
@@ -8615,7 +8689,6 @@ template class DynamicVectorClass<BuildingTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x0050E6A0
 // ?Clear@?$DynamicVectorClass@PBVTeamTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<AbstractClass *>;
 
 // TEMPLATE: GAMEMD 0x0050E6D0
 // ?ID@?$DynamicVectorClass@PBVTeamTypeClass@@@@UAEHPBQBVTeamTypeClass@@@Z
@@ -8625,7 +8698,6 @@ template class DynamicVectorClass<AbstractClass *>;
 
 // TEMPLATE: GAMEMD 0x0050E700
 // ?Clear@?$DynamicVectorClass@_N@@UAEXXZ
-template class DynamicVectorClass<bool>;
 
 // TEMPLATE: GAMEMD 0x0050E730
 // ?ID@?$DynamicVectorClass@_N@@UAEHPB_N@Z
@@ -8637,7 +8709,6 @@ typedef DiscreteDistributionClass<BuildingTypeClass>::DIST_OBJ BUILDING_DIST_OBJ
 
 // TEMPLATE: GAMEMD 0x0050E760
 // ?Clear@?$DynamicVectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@UAEXXZ
-template class DynamicVectorClass<BUILDING_DIST_OBJ>;
 
 // TEMPLATE: GAMEMD 0x0050E7A0
 // ?ID@?$DynamicVectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@UAEHPBV?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@Z
@@ -8665,11 +8736,9 @@ template class DynamicVectorClass<BUILDING_DIST_OBJ>;
 // ?Resize@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAE_NHPBQBVBuildingTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0050EB40
 // ?ID@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEHABQBVBuildingTypeClass@@@Z
-template class VectorClass<TeamTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0050EB70
 // ?Insert_After@?$DynamicVectorClass@VBaseNodeClass@@@@QAE_NABVBaseNodeClass@@H@Z
-template class DynamicVectorClass<BaseNodeClass>;
 
 // TEMPLATE: GAMEMD 0x0050EC20
 // ??8?$VectorClass@PAUStartingTechnoStruct@HouseClass@@@@UBE_NABV0@@Z
@@ -8685,7 +8754,6 @@ template class DynamicVectorClass<BaseNodeClass>;
 // ?Resize@?$DynamicVectorClass@PAUStartingTechnoStruct@HouseClass@@@@UAE_NHPBQAUStartingTechnoStruct@HouseClass@@@Z
 // TEMPLATE: GAMEMD 0x0050EE50
 // ?ID@?$DynamicVectorClass@PAUStartingTechnoStruct@HouseClass@@@@UAEHABQAUStartingTechnoStruct@HouseClass@@@Z
-template class VectorClass<BuildingTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0050EE80
 // ??8?$VectorClass@UAngerStruct@@@@UBE_NABV0@@Z
@@ -8701,7 +8769,6 @@ template class VectorClass<BuildingTypeClass const *>;
 // ?Resize@?$DynamicVectorClass@UAngerStruct@@@@UAE_NHPBUAngerStruct@@@Z
 // TEMPLATE: GAMEMD 0x0050F170
 // ?ID@?$DynamicVectorClass@UAngerStruct@@@@UAEHABUAngerStruct@@@Z
-template class VectorClass<AngerStruct>;
 
 // TEMPLATE: GAMEMD 0x0050F1B0
 // ??8?$VectorClass@UScoutStruct@@@@UBE_NABV0@@Z
@@ -8717,7 +8784,6 @@ template class VectorClass<AngerStruct>;
 // ?Resize@?$DynamicVectorClass@UScoutStruct@@@@UAE_NHPBUScoutStruct@@@Z
 // TEMPLATE: GAMEMD 0x0050F4A0
 // ?ID@?$DynamicVectorClass@UScoutStruct@@@@UAEHABUScoutStruct@@@Z
-template class VectorClass<ScoutStruct>;
 
 // TEMPLATE: GAMEMD 0x0050F4E0
 // ??8?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@UBE_NABV0@@Z
@@ -8727,14 +8793,12 @@ template class VectorClass<ScoutStruct>;
 // ?Clear@?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@UAEXXZ
 // TEMPLATE: GAMEMD 0x0050F600
 // ?ID@?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@UAEHABQAUBuildChoiceClass@HouseClass@@@Z
-template class VectorClass<HouseClass::BuildChoiceClass *>;
 // TEMPLATE: GAMEMD 0x0050F640
 // ?ID@?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@UAEHPBQAUBuildChoiceClass@HouseClass@@@Z
 // TEMPLATE: GAMEMD 0x0050F660
 // ?Resize@?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@UAE_NHPBQAUBuildChoiceClass@HouseClass@@@Z
 // TEMPLATE: GAMEMD 0x0050F710
 // ?ID@?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@UAEHABQAUBuildChoiceClass@HouseClass@@@Z
-template class DynamicVectorClass<HouseClass::BuildChoiceClass *>;
 
 // TEMPLATE: GAMEMD 0x0050F740
 // ??8?$VectorClass@PBVTeamTypeClass@@@@UBE_NABV0@@Z
@@ -8750,7 +8814,6 @@ template class DynamicVectorClass<HouseClass::BuildChoiceClass *>;
 // ?Resize@?$DynamicVectorClass@PBVTeamTypeClass@@@@UAE_NHPBQBVTeamTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0050F970
 // ?ID@?$DynamicVectorClass@PBVTeamTypeClass@@@@UAEHABQBVTeamTypeClass@@@Z
-template class VectorClass<BuildingTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x0050F9A0
 // ??8?$VectorClass@_N@@UBE_NABV0@@Z
@@ -8766,7 +8829,6 @@ template class VectorClass<BuildingTypeClass *>;
 // ?Resize@?$DynamicVectorClass@_N@@UAE_NHPB_N@Z
 // TEMPLATE: GAMEMD 0x0050FBD0
 // ?ID@?$DynamicVectorClass@_N@@UAEHAB_N@Z
-template class VectorClass<bool>;
 
 // TEMPLATE: GAMEMD 0x0050FC00
 // ??8?$VectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@UBE_NABV0@@Z
@@ -8778,7 +8840,6 @@ template class VectorClass<bool>;
 // ?ID@?$VectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@UAEHABV?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@Z
 // TEMPLATE: GAMEMD 0x0050FE00
 // ?ID@?$VectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@UAEHPBV?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@Z
-template class VectorClass<BUILDING_DIST_OBJ>;
 // TEMPLATE: GAMEMD 0x0050FE20
 // ?Resize@?$DynamicVectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@UAE_NHPBV?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@Z
 // TEMPLATE: GAMEMD 0x0050FF40
@@ -8823,40 +8884,30 @@ template class VectorClass<BUILDING_DIST_OBJ>;
 // ??_G?$DynamicVectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x00510500
 // ??0?$VectorClass@PAVSuperClass@@@@QAE@HPBQAVSuperClass@@@Z
-template class VectorClass<SuperClass *>;
 // TEMPLATE: GAMEMD 0x00510550
 // ??0?$VectorClass@PAVBuildingClass@@@@QAE@HPBQAVBuildingClass@@@Z
-template class VectorClass<BuildingClass *>;
 // TEMPLATE: GAMEMD 0x005105A0
 // ??0?$VectorClass@PBVBuildingTypeClass@@@@QAE@HPBQBVBuildingTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x005105F0
 // ??0?$VectorClass@PAUIConnectionPoint@@@@QAE@HPBQAUIConnectionPoint@@@Z
-template class VectorClass<IConnectionPoint *>;
 // TEMPLATE: GAMEMD 0x00510640
 // ??0?$VectorClass@PAVTagClass@@@@QAE@HPBQAVTagClass@@@Z
-template class VectorClass<TagClass *>;
 // TEMPLATE: GAMEMD 0x00510690
 // ??0?$VectorClass@PAUStartingTechnoStruct@HouseClass@@@@QAE@HPBQAUStartingTechnoStruct@HouseClass@@@Z
-template class VectorClass<HouseClass::StartingTechnoStruct *>;
 // TEMPLATE: GAMEMD 0x005106E0
 // ??0?$VectorClass@UAngerStruct@@@@QAE@HPBUAngerStruct@@@Z
-template class VectorClass<AngerStruct>;
 // TEMPLATE: GAMEMD 0x00510780
 // ??0?$VectorClass@UScoutStruct@@@@QAE@HPBUScoutStruct@@@Z
-template class VectorClass<ScoutStruct>;
 // TEMPLATE: GAMEMD 0x00510820
 // ?Delete_Index@?$DynamicVectorClass@PAVHouseClass@@@@QAE_NH@Z
-template class DynamicVectorClass<HouseClass *>;
 // TEMPLATE: GAMEMD 0x00510860
 // ?Increase_Table_Size@?$IndexClass@HVCell@@@@AAE_NH@Z
 // TEMPLATE: GAMEMD 0x005108F0
 // ?search_compfunc@?$IndexClass@HVCell@@@@CAHPBX0@Z
 // TEMPLATE: GAMEMD 0x00510920
 // ??0?$VectorClass@_N@@QAE@HPB_N@Z
-template class VectorClass<bool>;
 // TEMPLATE: GAMEMD 0x00510970
 // ??0?$VectorClass@V?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@@QAE@HPBV?$DistributionObject@PAVBuildingTypeClass@@@?$DiscreteDistributionClass@VBuildingTypeClass@@@@@Z
-template class VectorClass<BUILDING_DIST_OBJ>;
 
 // FUNCTION: GAMEMD 0x00510A20
 // HouseClass::QueryInterface
@@ -8886,81 +8937,3 @@ template class VectorClass<BUILDING_DIST_OBJ>;
 // HouseClass::AddRef
 // FUNCTION: GAMEMD 0x00510AF0
 // HouseClass::Release
-
-// FUNCTION: GAMEMD 0x004FD150
-void HouseClass::Recalc_Center(void)
-{
-	BaseSpawnCell = CELL_NONE;
-	Radius = 0;
-	for (ZoneType zone = ZONE_FIRST; zone < ZONE_COUNT; zone++) {
-		ZoneInfo[zone].AirDefense = 0;
-		ZoneInfo[zone].ArmorDefense = 0;
-		ZoneInfo[zone].InfantryDefense = 0;
-	}
-	if (CurBuildings > 0) {
-		int x = 0;
-		int y = 0;
-		int count = 0;
-		int index;
-		int bcount = Buildings.Count();
-		for (index = 0; index < bcount; index++) {
-			BuildingClass const * b = Buildings[index];
-			if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
-				int weight = (b->Class->Cost_Of(this) / 1000) + 1;
-				for (int i = 0; i < weight; i++) {
-					x += b->Center_Coord().X;
-					y += b->Center_Coord().Y;
-					count++;
-				}
-			}
-		}
-		if (count > 0) {
-			x /= count;
-			y /= count;
-			Cell cell = Coord(x, y).As_Cell();
-			cell = Map.Nearby_Location(cell, SPEED_FOOT, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true, Cell(0, 0), false, false);
-			BaseSpawnCell = cell;
-		}
-		if (count > 1) {
-			int radius = 0;
-			int index;
-			int bcount = Buildings.Count();
-			for (index = 0; index < bcount; index++) {
-				BuildingClass const * b = Buildings[index];
-				if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
-					radius += FUN_0050DF30().Distance_To(b->Center_Coord());
-				}
-			}
-			Radius = MAX(radius / count, 2 * CELL_LEPTON_W);
-			bcount = Buildings.Count();
-			for (int index3 = 0; index3 < bcount; index3++) {
-				BuildingClass const * b = Buildings[index3];
-				if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
-					ZoneType z = Which_Zone(b->Center_Coord());
-					if (z != ZONE_NONE) {
-						ZoneInfo[z].ArmorDefense += b->Anti_Armor();
-						ZoneInfo[z].AirDefense += b->Anti_Air();
-						ZoneInfo[z].InfantryDefense += b->Anti_Infantry();
-					}
-				}
-			}
-		} else {
-			Radius = 2 * CELL_LEPTON_W;
-		}
-	}
-}
-// FUNCTION: GAMEMD 0x00505FD0
-int HouseClass::Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, Cell const & cell, int tie_breaker, int context)
-{
-	int value = house.BaseAreaMap[(cell.X - house.Base.BaseAreaRect.X) + (cell.Y - house.Base.BaseAreaRect.Y) * house.Base.BaseAreaRect.Width];
-	int offset = 0;
-	if (context != FACING_NONE) {
-		Point2D delta(cell.X - house.Base.PlacementCenter.X, cell.Y - house.Base.PlacementCenter.Y);
-		DirType dir = DirType(fastmath::atan2((double)-delta.Y, (double)delta.X));
-		offset = abs(DIR_STEP_8 * context - dir.As_Dir256());
-		if (offset >= DIR_STEP_2) {
-			offset = DIR_MAX - offset;
-		}
-	}
-	return(tie_breaker + 1000 * (offset + (value * 128)));
-}

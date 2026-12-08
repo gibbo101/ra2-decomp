@@ -52,6 +52,8 @@
 #include "winfix.h"
 #include "data.h"
 #include <conio.h>
+#include "globals.h"
+#include "geometry.h"
 
 #define EH_BUFFER_SIZE 65536
 
@@ -174,8 +176,6 @@ int Exception_Dialog(void)
 
 #include "getcpu.h"
 #include "winstub.h"
-#include "globals.h"
-#include "geometry.h"
 #include <imagehlp.h>
 
 const char * Get_CPU_Type_Name(void);

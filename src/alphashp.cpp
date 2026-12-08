@@ -396,7 +396,6 @@ void AlphaShapeClass::Calculate_Brightness_Table(void)
 
 // TEMPLATE: GAMEMD 0x00421800
 // ?Clear@?$DynamicVectorClass@PAVAlphaShapeClass@@@@UAEXXZ
-template class DynamicVectorClass<AlphaShapeClass *>;
 
 // TEMPLATE: GAMEMD 0x00421830
 // ?ID@?$DynamicVectorClass@PAVAlphaShapeClass@@@@UAEHPBQAVAlphaShapeClass@@@Z

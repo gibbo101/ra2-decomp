@@ -840,7 +840,6 @@ wchar_t const * LoadOptionsClass::GetUIString_GameSaved(void) const
 
 // TEMPLATE: GAMEMD 0x0055A150
 // ?Clear@?$DynamicVectorClass@PAVFileEntryClass@@@@UAEXXZ
-template class DynamicVectorClass<FileEntryClass *>;
 
 // TEMPLATE: GAMEMD 0x0055A180
 // ?ID@?$DynamicVectorClass@PAVFileEntryClass@@@@UAEHPBQAVFileEntryClass@@@Z
@@ -862,7 +861,6 @@ template class DynamicVectorClass<FileEntryClass *>;
 // ?ID@?$DynamicVectorClass@PAVFileEntryClass@@@@UAEHABQAVFileEntryClass@@@Z
 // SYNTHETIC: GAMEMD 0x0055A410
 // ??_G?$VectorClass@PAVFileEntryClass@@@@UAEPAXI@Z
-template class VectorClass<FileEntryClass *>;
 
 // SYNTHETIC: GAMEMD 0x0055A460
 // ??_G?$DynamicVectorClass@PAVFileEntryClass@@@@UAEPAXI@Z

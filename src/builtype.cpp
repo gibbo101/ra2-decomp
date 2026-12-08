@@ -1920,7 +1920,6 @@ int BuildingTypeClass::Fetch_Heap_ID(void) const
 // ?ID@?$VectorClass@V?$TPoint3D@H@@@@UAEHABV?$TPoint3D@H@@@Z
 // TEMPLATE: GAMEMD 0x00465FD0
 // ?ID@?$VectorClass@V?$TPoint3D@H@@@@UAEHPBV?$TPoint3D@H@@@Z
-template class VectorClass<Point3D>;
 
 // TEMPLATE: GAMEMD 0x00466000
 // ?TFind_Or_Make@@YIPAVBuildingTypeClass@@PBDABV?$DynamicVectorClass@PAVBuildingTypeClass@@@@@Z

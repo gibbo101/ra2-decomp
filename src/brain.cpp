@@ -225,5 +225,3 @@ HRESULT BrainClass::Load(IStream * stream)
 
 // TEMPLATE: GAMEMD 0x0043ACB0
 // ??_G?$VectorClass@PAVNeuronClass@@@@UAEPAXI@Z
-
-template class VectorClass<NeuronClass *>;

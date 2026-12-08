@@ -1368,14 +1368,6 @@ void BulletClass::NukeMaker(void)
 	}
 }
 
-// FUNCTION: GAMEMD 0x0046B560
-HRESULT STDMETHODCALLTYPE BulletClass::GetClassID(CLSID * retval)
-{
-	if (retval == NULL) return(E_POINTER);
-	*retval = CLSID_BulletClass;
-	return(S_OK);
-}
-
 // FUNCTION: GAMEMD 0x0046B540
 int BulletClass::Fetch_Object_Size(void) const
 {
@@ -1386,6 +1378,14 @@ int BulletClass::Fetch_Object_Size(void) const
 RTTIType BulletClass::Fetch_RTTI(void) const
 {
 	return(RTTI_BULLET);
+}
+
+// FUNCTION: GAMEMD 0x0046B560
+HRESULT STDMETHODCALLTYPE BulletClass::GetClassID(CLSID * retval)
+{
+	if (retval == NULL) return(E_POINTER);
+	*retval = CLSID_BulletClass;
+	return(S_OK);
 }
 
 // FUNCTION: GAMEMD 0x0046B5A0
@@ -1409,11 +1409,9 @@ ObjectTypeClass const * BulletClass::Class_Of(void) const
 // ?ID@?$DynamicVectorClass@PAVBulletClass@@@@UAEHPBQAVBulletClass@@@Z
 // TEMPLATE: GAMEMD 0x0046B630
 // ?GetItem@?$VectorClass@PAVBulletClass@@@@UBEPAVBulletClass@@H@Z
-template class DynamicVectorClass<BulletClass *>;
 
 // TEMPLATE: GAMEMD 0x0046B640
 // ??0?$CDTimerClass@VFrameTimerClass@@@@QAE@H@Z
-template class CDTimerClass<FrameTimerClass>;
 
 // TEMPLATE: GAMEMD 0x0046B660
 // ??8?$VectorClass@PAVBulletClass@@@@UBE_NABV0@@Z
@@ -1421,7 +1419,6 @@ template class CDTimerClass<FrameTimerClass>;
 // ?Resize@?$VectorClass@PAVBulletClass@@@@UAE_NHPBQAVBulletClass@@@Z
 // TEMPLATE: GAMEMD 0x0046B750
 // ?Clear@?$VectorClass@PAVBulletClass@@@@UAEXXZ
-template class VectorClass<BulletClass *>;
 
 // TEMPLATE: GAMEMD 0x0046B780
 // ?ID@?$VectorClass@PAVBulletClass@@@@UAEHABQAVBulletClass@@@Z
@@ -1438,7 +1435,6 @@ template class VectorClass<BulletClass *>;
 
 // TEMPLATE: GAMEMD 0x0046B960
 // ??Y?$TVelocity3D@N@@QAEAAV0@ABV0@@Z
-template class TVelocity3D<double>;
 
 // FUNCTION: GAMEMD 0x0046B990
 // BulletClass::AddRef

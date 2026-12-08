@@ -42,4 +42,3 @@ bool __fastcall Command_Allows_Key(int input)
 
 // TEMPLATE: GAMEMD 0x0048BC20
 // ?search_compfunc@?$IndexClass@HPBVCommandClass@@@@CAHPBX0@Z
-template class IndexClass<int, CommandClass const *>;

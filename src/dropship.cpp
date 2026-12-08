@@ -1054,7 +1054,6 @@ void Draw_Unit_Info(Surface * surface, ConvertClass * drawer, TechnoTypeClass * 
 
 // TEMPLATE: GAMEMD 0x004B9BE0
 // ?Clear@?$DynamicVectorClass@PAUButtonFadeEffect@@@@UAEXXZ
-template class DynamicVectorClass<TechnoTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x004B9C10
 // ?ID@?$DynamicVectorClass@PAUButtonFadeEffect@@@@UAEHPBQAUButtonFadeEffect@@@Z
@@ -1064,7 +1063,6 @@ template class DynamicVectorClass<TechnoTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x004B9C40
 // ?Clear@?$DynamicVectorClass@PAUCrossDissolveEffect@@@@UAEXXZ
-template class DynamicVectorClass<ButtonFadeEffect *>;
 
 // TEMPLATE: GAMEMD 0x004B9C70
 // ?ID@?$DynamicVectorClass@PAUCrossDissolveEffect@@@@UAEHPBQAUCrossDissolveEffect@@@Z
@@ -1094,7 +1092,6 @@ template class DynamicVectorClass<ButtonFadeEffect *>;
 // ?ID@?$DynamicVectorClass@PAUButtonFadeEffect@@@@UAEHABQAUButtonFadeEffect@@@Z
 
 struct CrossDissolveEffect;
-template class DynamicVectorClass<CrossDissolveEffect *>;
 
 // TEMPLATE: GAMEMD 0x004B9F00
 // ??8?$VectorClass@PAUCrossDissolveEffect@@@@UBE_NABV0@@Z
@@ -1119,18 +1116,15 @@ template class DynamicVectorClass<CrossDissolveEffect *>;
 
 // SYNTHETIC: GAMEMD 0x004BA160
 // ??_G?$DynamicVectorClass@PAVTechnoTypeClass@@@@UAEPAXI@Z
-template class VectorClass<TechnoTypeClass *>;
 
 // SYNTHETIC: GAMEMD 0x004BA1B0
 // ??_G?$VectorClass@PAUButtonFadeEffect@@@@UAEPAXI@Z
-template class VectorClass<ButtonFadeEffect *>;
 
 // SYNTHETIC: GAMEMD 0x004BA200
 // ??_G?$DynamicVectorClass@PAUButtonFadeEffect@@@@UAEPAXI@Z
 
 // SYNTHETIC: GAMEMD 0x004BA250
 // ??_G?$VectorClass@PAUCrossDissolveEffect@@@@UAEPAXI@Z
-template class VectorClass<CrossDissolveEffect *>;
 
 // SYNTHETIC: GAMEMD 0x004BA2A0
 // ??_G?$DynamicVectorClass@PAUCrossDissolveEffect@@@@UAEPAXI@Z

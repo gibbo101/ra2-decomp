@@ -494,7 +494,6 @@ void Recalc_House_Factories(HouseClass *house)
 // ?ID@?$DynamicVectorClass@PBVTechnoTypeClass@@@@UAEHPBQBVTechnoTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x004CA8E0
 // ?GetItem@?$VectorClass@PBVTechnoTypeClass@@@@UBEPBVTechnoTypeClass@@H@Z
-template class DynamicVectorClass<TechnoTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x004CA8F0
 // ??8?$VectorClass@PBVTechnoTypeClass@@@@UBE_NABV0@@Z
@@ -502,7 +501,6 @@ template class DynamicVectorClass<TechnoTypeClass const *>;
 // ?Resize@?$VectorClass@PBVTechnoTypeClass@@@@UAE_NHPBQBVTechnoTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x004CA9E0
 // ?Clear@?$VectorClass@PBVTechnoTypeClass@@@@UAEXXZ
-template class VectorClass<TechnoTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x004CAA10
 // ?ID@?$VectorClass@PBVTechnoTypeClass@@@@UAEHABQBVTechnoTypeClass@@@Z

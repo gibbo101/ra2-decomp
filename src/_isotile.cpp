@@ -70,6 +70,3 @@ DynamicVectorClass<IsometricTileClass *> IsometricTiles;
 // ??_G?$VectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x0040CB30
 // ??_G?$DynamicVectorClass@PAVIsometricTileClass@@@@UAEPAXI@Z
-
-template class VectorClass<IsometricTileClass *>;
-template class DynamicVectorClass<IsometricTileClass *>;

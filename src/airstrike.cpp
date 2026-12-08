@@ -411,7 +411,6 @@ RTTIType AirstrikeClass::Fetch_RTTI(void) const
 // ?ID@?$DynamicVectorClass@PAVAirstrikeClass@@@@UAEHPBQAVAirstrikeClass@@@Z
 // TEMPLATE: GAMEMD 0x0041DE30
 // ?GetItem@?$VectorClass@PAVAirstrikeClass@@@@UBEPAVAirstrikeClass@@H@Z
-template class DynamicVectorClass<AirstrikeClass *>;
 
 // TEMPLATE: GAMEMD 0x0041DE40
 // ??8?$VectorClass@PAVAirstrikeClass@@@@UBE_NABV0@@Z
@@ -419,7 +418,6 @@ template class DynamicVectorClass<AirstrikeClass *>;
 // ?Resize@?$VectorClass@PAVAirstrikeClass@@@@UAE_NHPBQAVAirstrikeClass@@@Z
 // TEMPLATE: GAMEMD 0x0041DF30
 // ?Clear@?$VectorClass@PAVAirstrikeClass@@@@UAEXXZ
-template class VectorClass<AirstrikeClass *>;
 
 // TEMPLATE: GAMEMD 0x0041DF60
 // ?ID@?$VectorClass@PAVAirstrikeClass@@@@UAEHABQAVAirstrikeClass@@@Z

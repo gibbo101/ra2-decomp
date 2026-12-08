@@ -726,7 +726,6 @@ double Get_Floater_Gravity(void)
 // ?Clear@?$DynamicVectorClass@PAUDamageGroup@@@@UAEXXZ
 // TEMPLATE: GAMEMD 0x0048AD40
 // ?ID@?$DynamicVectorClass@PAUDamageGroup@@@@UAEHPBQAUDamageGroup@@@Z
-template class DynamicVectorClass<DamageGroup *>;
 
 // TEMPLATE: GAMEMD 0x0048AD60
 // ?GetItem@?$VectorClass@PAUDamageGroup@@@@UBEPAUDamageGroup@@H@Z
@@ -751,4 +750,3 @@ template class DynamicVectorClass<DamageGroup *>;
 // ??_G?$DynamicVectorClass@PAUDamageGroup@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x0048B070
 // ??0?$VectorClass@PAUDamageGroup@@@@QAE@HPBQAUDamageGroup@@@Z
-template class VectorClass<DamageGroup *>;

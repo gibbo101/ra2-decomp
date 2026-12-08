@@ -67,36 +67,6 @@ ShapeSet * RadarBeaconArt;
 // _$E132
 BeaconManagerClass BeaconManager;
 
-// FUNCTION: GAMEMD 0x00430910
-BeaconManagerClass::BeaconManagerClass(void)
-{
-	memset(Beacons, 0, sizeof(Beacons));
-	AllocatedCount = 0;
-	RadarBeaconAnimPeriod = 0;
-}
-
-// FUNCTION: GAMEMD 0x00430930
-BeaconManagerClass::~BeaconManagerClass(void)
-{
-	Reset();
-}
-
-// FUNCTION: GAMEMD 0x00430980
-void BeaconManagerClass::Reset(void)
-{
-	if (AllocatedCount) {
-		for (int i = 0; i < 8; i++) {
-			for (int j = 0; j < 3; j++) {
-				if (Beacons[i][j]) {
-					delete Beacons[i][j];
-					Beacons[i][j] = 0;
-				}
-			}
-		}
-		AllocatedCount = 0;
-	}
-}
-
 // FUNCTION: GAMEMD 0x00430210
 BeaconClass::BeaconClass(void)
 {
@@ -236,6 +206,36 @@ bool BeaconClass::VisibleToPlayer(void) const
 		return true;
 	}
 	return false;
+}
+
+// FUNCTION: GAMEMD 0x00430910
+BeaconManagerClass::BeaconManagerClass(void)
+{
+	memset(Beacons, 0, sizeof(Beacons));
+	AllocatedCount = 0;
+	RadarBeaconAnimPeriod = 0;
+}
+
+// FUNCTION: GAMEMD 0x00430930
+BeaconManagerClass::~BeaconManagerClass(void)
+{
+	Reset();
+}
+
+// FUNCTION: GAMEMD 0x00430980
+void BeaconManagerClass::Reset(void)
+{
+	if (AllocatedCount) {
+		for (int i = 0; i < 8; i++) {
+			for (int j = 0; j < 3; j++) {
+				if (Beacons[i][j]) {
+					delete Beacons[i][j];
+					Beacons[i][j] = 0;
+				}
+			}
+		}
+		AllocatedCount = 0;
+	}
 }
 
 #include "rawfile.h"

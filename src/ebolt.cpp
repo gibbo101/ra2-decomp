@@ -285,7 +285,6 @@ EBolt::~EBolt(void)
 
 // TEMPLATE: GAMEMD 0x004C2C40
 // ?Clear@?$DynamicVectorClass@PAVEBolt@@@@UAEXXZ
-template class DynamicVectorClass<EBolt *>;
 
 // TEMPLATE: GAMEMD 0x004C2C70
 // ?ID@?$DynamicVectorClass@PAVEBolt@@@@UAEHPBQAVEBolt@@@Z
@@ -301,7 +300,6 @@ template class DynamicVectorClass<EBolt *>;
 
 // TEMPLATE: GAMEMD 0x004C2D90
 // ?Clear@?$VectorClass@PAVEBolt@@@@UAEXXZ
-template class VectorClass<EBolt *>;
 
 // TEMPLATE: GAMEMD 0x004C2DC0
 // ?ID@?$VectorClass@PAVEBolt@@@@UAEHABQAVEBolt@@@Z

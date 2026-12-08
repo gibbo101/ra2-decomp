@@ -1445,7 +1445,3 @@ template IndexClass<int, INIClass::INIEntry *>::NodeElement * Binary_Search(Inde
 // TEMPLATE: GAMEMD 0x0052B750
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAUINISection@INIClass@@@@PAU12@HABU12@@Z
 template IndexClass<int, INIClass::INISection *>::NodeElement * Binary_Search(IndexClass<int, INIClass::INISection *>::NodeElement *, int, IndexClass<int, INIClass::INISection *>::NodeElement const &);
-
-template class List<INIClass::INIEntry *>;
-template class IndexClass<int, INIClass::INIEntry *>;
-template class IndexClass<int, INIClass::INISection *>;

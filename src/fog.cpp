@@ -608,7 +608,6 @@ Cell FoggedObjectClass::Get_Cell(void)
 // ?Clear@?$DynamicVectorClass@UDrawRecord@FoggedObjectClass@@@@UAEXXZ
 // TEMPLATE: GAMEMD 0x004D2960
 // ?ID@?$DynamicVectorClass@UDrawRecord@FoggedObjectClass@@@@UAEHPBUDrawRecord@FoggedObjectClass@@@Z
-template class DynamicVectorClass<FoggedObjectClass::DrawRecord>;
 
 // TEMPLATE: GAMEMD 0x004D2980
 // ?GetItem@?$VectorClass@UDrawRecord@FoggedObjectClass@@@@UBE?AUDrawRecord@FoggedObjectClass@@H@Z
@@ -622,13 +621,11 @@ template class DynamicVectorClass<FoggedObjectClass::DrawRecord>;
 // ?ID@?$VectorClass@UDrawRecord@FoggedObjectClass@@@@UAEHABUDrawRecord@FoggedObjectClass@@@Z
 // TEMPLATE: GAMEMD 0x004D2BA0
 // ?ID@?$VectorClass@UDrawRecord@FoggedObjectClass@@@@UAEHPBUDrawRecord@FoggedObjectClass@@@Z
-template class VectorClass<FoggedObjectClass::DrawRecord>;
 
 // TEMPLATE: GAMEMD 0x004D2BC0
 // ?Resize@?$DynamicVectorClass@UDrawRecord@FoggedObjectClass@@@@UAE_NHPBUDrawRecord@FoggedObjectClass@@@Z
 // TEMPLATE: GAMEMD 0x004D2CD0
 // ?ID@?$DynamicVectorClass@UDrawRecord@FoggedObjectClass@@@@UAEHABUDrawRecord@FoggedObjectClass@@@Z
-template class DynamicVectorClass<FoggedObjectClass::DrawRecord>;
 
 // SYNTHETIC: GAMEMD 0x004D2D10
 // ??_G?$VectorClass@UDrawRecord@FoggedObjectClass@@@@UAEPAXI@Z
@@ -638,7 +635,6 @@ template class DynamicVectorClass<FoggedObjectClass::DrawRecord>;
 // ??0?$VectorClass@UDrawRecord@FoggedObjectClass@@@@QAE@HPBUDrawRecord@FoggedObjectClass@@@Z
 // TEMPLATE: GAMEMD 0x004D2E40
 // ?Increase_Table_Size@?$IndexClass@HPAVFoggedObjectClass@@@@AAE_NH@Z
-template class IndexClass<int, FoggedObjectClass *>;
 
 // TEMPLATE: GAMEMD 0x004D2ED0
 // ?search_compfunc@?$IndexClass@HPAVFoggedObjectClass@@@@CAHPBX0@Z

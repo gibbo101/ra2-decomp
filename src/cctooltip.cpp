@@ -151,15 +151,6 @@ void CCToolTip::Draw_Current(bool sidebar)
 	BASECLASS::Draw_Current(sidebar == 0);
 }
 
-// FUNCTION: GAMEMD 0x00479050
-const char * CCToolTip::ToolTip_Text(int id)
-{
-	if (Get_Mouse_State() < 0) {
-		return(NULL);
-	}
-	return(Map.Help_Text(id));
-}
-
 namespace Drawing { extern RGBClass TooltipColor; }
 
 // FUNCTION: GAMEMD 0x00478E30
@@ -212,4 +203,13 @@ void CCToolTip::Draw(ToolTipText const * text)
 		BitText::Instance->DrawText(font, surface, text->Text, bounds.Left + 4, bounds.Top + 2,
 			bounds.Right - bounds.Left, bounds.Bottom - bounds.Top, 0, 0, 0);
 	}
+}
+
+// FUNCTION: GAMEMD 0x00479050
+const char * CCToolTip::ToolTip_Text(int id)
+{
+	if (Get_Mouse_State() < 0) {
+		return(NULL);
+	}
+	return(Map.Help_Text(id));
 }

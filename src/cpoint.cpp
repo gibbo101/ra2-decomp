@@ -520,7 +520,3 @@ EnumConnectionPointsClass::~EnumConnectionPointsClass(void)
 // ??_G?$VectorClass@UtagCONNECTDATA@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x004A14F0
 // ??_G?$VectorClass@PAUIConnectionPoint@@@@UAEPAXI@Z
-template class VectorClass<CONNECTDATA>;
-template class DynamicVectorClass<CONNECTDATA>;
-template class VectorClass<IConnectionPoint *>;
-template class DynamicVectorClass<IConnectionPoint *>;

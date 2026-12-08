@@ -54,11 +54,6 @@
 
 #include "velocity.h"
 
-template class TPoint3D<int>;
-template class TVelocity2D<double>;
-template class TVelocity3D<double>;
-template class IndexClass<int, AbstractClass *>;
-
 
 // SYNTHETIC: GAMEMD 0x00413AC0 SYMBOL
 // _$E117
@@ -2373,6 +2368,363 @@ int AircraftClass::Do_MISSION_ENTER(void)
 
 
 
+// FUNCTION: GAMEMD 0x0041A160
+AbstractClass * AircraftClass::Good_LZ(void) const
+{
+	Cell bestcell = Cell(0, 0);
+	int bestdist = -1;
+	int index;
+
+	if (Class->Dock.Count() > 0) {
+		int count = House->Buildings.Count();
+		for (index = 0; index < count; index++) {
+			BuildingClass * building = House->Buildings[index];
+
+			if (building && !building->IsInLimbo) {
+				int dist = Distance(building->Center_Coord());
+				if (building->Class == Class->Dock[0]) {
+					dist /= 4;
+				}
+				if (bestdist == -1 || dist < bestdist) {
+					Cell cell = building->Get_Cell();
+					cell = Map.Nearby_Location(cell, SPEED_FOOT, Map.Get_Cell_Zone(&cell), MZONE_NORMAL, false, Point2D(3, 3));
+					if (cell != CELL_NONE) {
+						bestdist = dist;
+						bestcell = cell;
+					}
+				}
+			}
+		}
+	}
+
+	if (bestdist != -1) {
+		if (bestdist < CELL_LEPTON) {
+			Cell cell = Map.Nearby_Location(Get_Cell(), SPEED_FOOT, Map.Get_Cell_Zone(&Get_Cell()));
+			return(&Map[cell]);
+		}
+		return(&Map[bestcell]);
+	}
+
+	if (bestdist == -1) {
+		for (index = 0; index < Objects.Count(); index++) {
+			TechnoClass * techno = Dynamic_Cast<TechnoClass *>(Objects[index]);
+			if (techno && !techno->IsInLimbo && techno->House == House && techno != (AircraftClass *)this) {
+				int dist = Distance_To(techno);
+				if (bestdist == -1 || dist < bestdist) {
+					Cell cell = techno->Get_Cell();
+					cell = Map.Nearby_Location(cell, SPEED_FOOT, Map.Get_Cell_Zone(&cell));
+					if (cell != CELL_NONE) {
+						bestdist = dist;
+						bestcell = cell;
+					}
+				}
+			}
+		}
+	}
+
+	if (bestdist != -1) {
+		return(&Map[bestcell]);
+	}
+
+	return(&Map[(Coord const &)PositionCoord]);
+}
+
+// FUNCTION: GAMEMD 0x0041A570
+DirType AircraftClass::Fire_Direction(void) const
+{
+	return(SecondaryFacing.Current());
+}
+
+// FUNCTION: GAMEMD 0x0041A590
+void AircraftClass::Scatter(Coord const & , bool, bool )
+{
+	if (!Current_Mission_Control().IsScatter) return;
+
+	Enter_Idle_Mode();
+}
+
+bool DAT_00889ECC;
+bool DAT_00889ECD;
+
+// FUNCTION: GAMEMD 0x0041A5C0
+int AircraftClass::Do_MISSION_GUARD(void)
+{
+	if (Get_Height_AGL() == Class->GetFlightLevel()) {
+		if (Team) {
+			if (NavCom != NULL) {
+				IsCarryallNotLanding = true;
+				QueueMission(MISSION_MOVE, false);
+			}
+			return(Current_Mission_Control().Normal_Delay());
+		}
+
+		if (Get_Class_Weapon_Data(0)->Weapon == NULL) {
+			Assign_Destination(&Map[(Coord const &)PositionCoord]);
+			QueueMission(MISSION_MOVE, false);
+			return(1);
+		}
+		if (Team == NULL) {
+			IsCarryallNotLanding = true;
+			Enter_Idle_Mode();
+		}
+		return(1);
+	}
+
+	bool rearm;
+	if (DAT_00889ECC) {
+		rearm = (Ammo == 0 && Is_Weapon_Equipped());
+	} else if (DAT_00889ECD) {
+		rearm = (Is_Weapon_Equipped() && Ammo < Class->MaxAmmo / 2);
+	} else {
+		rearm = (Is_Weapon_Equipped() && Ammo < Class->MaxAmmo);
+	}
+
+	if (rearm && !HasAnyLink()) {
+		BuildingClass * building = TryNearestDockBuilding((TypeList<BuildingTypeClass *> *)&Class->Dock, 0, 0);
+		if (building != NULL) {
+			QueueMission(MISSION_ENTER, false);
+			Assign_Destination(building);
+			Assign_Target(NULL);
+			return(1);
+		}
+	}
+
+	if (Ammo != -1 && Ammo < (Class->MaxAmmo / 2) && HasAnyLink()) {
+		if (FUN_0065AD30(0)->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)FUN_0065AD30(0))->Class->IsCanUnitReload) {
+			return(1);
+		}
+	}
+
+	if (TarCom != NULL) {
+		QueueMission(MISSION_ATTACK, false);
+		return(1);
+	}
+
+	if (!Is_Weapon_Equipped()) {
+		return(TICKS_PER_SECOND*3);
+	}
+
+	if (Get_Height_AGL() == 0 && !HasAnyLink()) {
+		return(TICKS_PER_SECOND*3);
+	}
+
+	if (!House->Is_Human_Player()) {
+		AbstractClass * target = House->Find_Juicy_Target(PositionCoord);
+
+		if (target != NULL) {
+			Assign_Target(target);
+			QueueMission(MISSION_ATTACK, false);
+		}
+	}
+
+	if (House->Is_Human_Player() && !In_Air()) {
+		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
+	}
+
+	return(BASECLASS::Do_MISSION_GUARD());
+}
+
+// FUNCTION: GAMEMD 0x0041A940
+int AircraftClass::Do_MISSION_GUARD_AREA(void)
+{
+	if (Get_Height_AGL() == Class->GetFlightLevel()) {
+		if (Team == NULL) Enter_Idle_Mode();
+		return(1);
+	}
+	if (Ammo == 0 && Is_Weapon_Equipped() && !HasAnyLink()) {
+		Enter_Idle_Mode();
+	}
+	if (TarCom != NULL) {
+		QueueMission(MISSION_ATTACK, false);
+		return(1);
+	}
+	return(BASECLASS::Do_MISSION_GUARD_AREA());
+}
+
+// FUNCTION: GAMEMD 0x0041A9E0
+FireErrorType AircraftClass::Can_Fire(AbstractClass * target, int which, bool check_range) const
+{
+	FireErrorType fire = BASECLASS::Can_Fire(target, which, check_range);
+	if (fire != FIRE_OK) {
+		return(fire);
+	}
+
+	if (Passenger && !Cargo.Is_Something_Attached()) {
+		return(FIRE_AMMO);
+	}
+
+	DirType dir = SecondaryFacing.Current();
+	if (!((AircraftClass *)this)->Is_Fighter()) {
+		dir -= GetTargetDirection(target);
+		if (DIR_STEP_32 < dir) {
+			return(FIRE_FACING);
+		}
+	}
+
+	return(FIRE_OK);
+}
+
+// FUNCTION: GAMEMD 0x0041AA80
+void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
+{
+	if (dest != NULL) {
+		if (dest->In_Air()) {
+			dest = NULL;
+		} else {
+			if (dest->What_Am_I() == RTTI_BUILDING && (Get_Mission() == MISSION_ENTER || MissionQueue == MISSION_ENTER)) {
+				BuildingClass * destination = (BuildingClass *)dest;
+
+				if (!HasAnyLink()) {
+					if (!destination->HasFreeLink(this)) {
+						Assign_Archive_Target(dest);
+
+						if (destination->Class->IsHelipad) {
+							dest = TryNearestDockBuilding((TypeList<BuildingTypeClass *> *)&Class->Dock, 0, 0);
+
+							Assign_Destination(NULL);
+
+							MissionType mission = MISSION_MOVE;
+							if (dest != NULL && Transmit_Message(RADIO_CAN_LOAD, (TechnoClass *)dest) == RADIO_ROGER) {
+								Transmit_Message(RADIO_HELLO, (TechnoClass *)dest);
+								mission = MISSION_ENTER;
+							} else {
+								dest = Good_LZ();
+							}
+							QueueMission(mission, false);
+							if (Ready_To_Next_Mission()) {
+								Commence();
+							}
+						}
+
+						if (destination->Class->IsCanUnitRepair) {
+							QueueUpToEnter = destination;
+							dest = NULL;
+						}
+					} else {
+						if (Transmit_Message(RADIO_DOCKING, (TechnoClass *)dest) != RADIO_ROGER) {
+							Transmit_Message(RADIO_OVER_OUT);
+							if (((BuildingClass *)dest)->Class->IsCanUnitRepair || ((BuildingClass *)dest)->Class->IsCanUnitReload) {
+								Assign_Archive_Target(dest);
+								dest = NULL;
+							}
+						}
+
+						if (destination->Class->IsCanUnitRepair || destination->Class->IsCanUnitReload) {
+							if (NavCom != NULL) {
+								Assign_Archive_Target(NavCom);
+							}
+						} else {
+							Assign_Archive_Target(dest);
+						}
+					}
+				} else {
+					TechnoClass * building = Dynamic_Cast<TechnoClass *>(dest);
+					if (building != NULL) {
+						if (!building->HasFreeLink(this)) {
+							Assign_Archive_Target(dest);
+						} else if (!building->ContainsLink(this)) {
+							if (Transmit_Message(RADIO_DOCKING) == RADIO_ROGER) {
+								return;
+							}
+							Transmit_Message(RADIO_OVER_OUT);
+							if (((BuildingClass *)dest)->Class->IsCanUnitRepair || ((BuildingClass *)dest)->Class->IsCanUnitReload) {
+								Assign_Archive_Target(dest);
+								dest = NULL;
+							}
+						}
+					}
+				}
+			}
+
+			CellClass * cellptr = Get_Cell_Ptr();
+			if (!cellptr->IsUnderBridge) {
+				BuildingClass * occupier = (BuildingClass *)cellptr->Cell_Occupier();
+
+				while (occupier != NULL) {
+					if (occupier != (BuildingClass *)this && occupier->Fetch_RTTI() == RTTI_BUILDING) {
+						break;
+					}
+					occupier = (BuildingClass *)occupier->Next;
+				}
+
+				if (occupier != NULL && (occupier->Class->IsCanUnitRepair || occupier->Class->IsCanUnitReload)) {
+					if (!Locomotion->Is_Powered() && !House->IonSensitivesShouldBeOffline()) {
+						Locomotion->Power_On();
+					}
+
+					if (FUN_0065AD30(0) == (TechnoClass *)occupier && dest != FUN_0065AD30(0)) {
+						Transmit_Message(RADIO_OVER_OUT);
+					}
+				}
+			}
+		}
+	}
+
+	BASECLASS::Assign_Destination(dest, immediate);
+}
+
+// FUNCTION: GAMEMD 0x0041ADC0
+LayerType AircraftClass::In_Which_Layer(void) const
+{
+	return(Locomotion->In_Which_Layer());
+}
+
+// FUNCTION: GAMEMD 0x0041ADF0
+void AircraftClass::Look(bool incremental, bool dont_map)
+{
+	Coord coord;
+	int sight_range = Class->SightRange;
+	if (Get_Height_AGL() == 0) {
+		sight_range = 1;
+	}
+
+	if (sight_range) {
+		coord = PositionCoord;
+		Map.RevealArea2(&coord, sight_range, House, incremental, dont_map, false, true, false);
+		coord = PositionCoord;
+		Map.RevealArea2(&coord, sight_range, House, incremental, dont_map, false, true, true);
+	} else {
+		if (Scen->Special.IsFogOfWar) {
+			sight_range = Rule->AircraftFogReveal;
+			coord = PositionCoord;
+			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), false);
+			coord = PositionCoord;
+			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), true);
+		}
+	}
+}
+
+// FUNCTION: GAMEMD 0x0041AF80
+void AircraftClass::Write_INI(CCINIClass & ini)
+{
+	ini.Clear(INI_NAME);
+
+	for (int index = 0; index < Aircraft.Count(); index++) {
+		AircraftClass * air = Aircraft[index];
+		if (air != NULL && !air->IsInLimbo && air->IsActive) {
+			char uname[10];
+			char buf[128];
+
+			sprintf(uname, "%d", index);
+			sprintf(buf, "%s,%s,%d,%d,%d,%d,%s,%s,%d,%d,%d,%d",
+				(char const *)air->House->IniName,
+				(char const *)air->Class->IniName,
+				(int)(air->HealthRatio * 256),
+				air->PositionCell.X,
+				air->PositionCell.Y,
+				air->PrimaryFacing.Current().As_Dir256(),
+				MissionClass::Mission_Name(air->Get_Mission()),
+				(air->Tag != NULL) ? (char const *)air->Tag->Class->IniName : "None",
+				air->Veterancy.To_Integer(),
+				air->Group,
+				air->IsTeamRecruitable,
+				air->IsAutocreateRecruitable
+				);
+			ini.Put_String(INI_NAME, uname, buf);
+		}
+	}
+}
+
 // FUNCTION: GAMEMD 0x0041B110
 void AircraftClass::Read_INI(CCINIClass & ini)
 {
@@ -3023,362 +3375,5 @@ ObjectTypeClass const * AircraftClass::Class_Of(void) const
 
 // FUNCTION: GAMEMD 0x0041C690
 // AircraftClass::Release
-
-// FUNCTION: GAMEMD 0x0041A160
-AbstractClass * AircraftClass::Good_LZ(void) const
-{
-	Cell bestcell = Cell(0, 0);
-	int bestdist = -1;
-	int index;
-
-	if (Class->Dock.Count() > 0) {
-		int count = House->Buildings.Count();
-		for (index = 0; index < count; index++) {
-			BuildingClass * building = House->Buildings[index];
-
-			if (building && !building->IsInLimbo) {
-				int dist = Distance(building->Center_Coord());
-				if (building->Class == Class->Dock[0]) {
-					dist /= 4;
-				}
-				if (bestdist == -1 || dist < bestdist) {
-					Cell cell = building->Get_Cell();
-					cell = Map.Nearby_Location(cell, SPEED_FOOT, Map.Get_Cell_Zone(&cell), MZONE_NORMAL, false, Point2D(3, 3));
-					if (cell != CELL_NONE) {
-						bestdist = dist;
-						bestcell = cell;
-					}
-				}
-			}
-		}
-	}
-
-	if (bestdist != -1) {
-		if (bestdist < CELL_LEPTON) {
-			Cell cell = Map.Nearby_Location(Get_Cell(), SPEED_FOOT, Map.Get_Cell_Zone(&Get_Cell()));
-			return(&Map[cell]);
-		}
-		return(&Map[bestcell]);
-	}
-
-	if (bestdist == -1) {
-		for (index = 0; index < Objects.Count(); index++) {
-			TechnoClass * techno = Dynamic_Cast<TechnoClass *>(Objects[index]);
-			if (techno && !techno->IsInLimbo && techno->House == House && techno != (AircraftClass *)this) {
-				int dist = Distance_To(techno);
-				if (bestdist == -1 || dist < bestdist) {
-					Cell cell = techno->Get_Cell();
-					cell = Map.Nearby_Location(cell, SPEED_FOOT, Map.Get_Cell_Zone(&cell));
-					if (cell != CELL_NONE) {
-						bestdist = dist;
-						bestcell = cell;
-					}
-				}
-			}
-		}
-	}
-
-	if (bestdist != -1) {
-		return(&Map[bestcell]);
-	}
-
-	return(&Map[(Coord const &)PositionCoord]);
-}
-
-// FUNCTION: GAMEMD 0x0041A570
-DirType AircraftClass::Fire_Direction(void) const
-{
-	return(SecondaryFacing.Current());
-}
-
-// FUNCTION: GAMEMD 0x0041A590
-void AircraftClass::Scatter(Coord const & , bool, bool )
-{
-	if (!Current_Mission_Control().IsScatter) return;
-
-	Enter_Idle_Mode();
-}
-
-bool DAT_00889ECC;
-bool DAT_00889ECD;
-
-// FUNCTION: GAMEMD 0x0041A5C0
-int AircraftClass::Do_MISSION_GUARD(void)
-{
-	if (Get_Height_AGL() == Class->GetFlightLevel()) {
-		if (Team) {
-			if (NavCom != NULL) {
-				IsCarryallNotLanding = true;
-				QueueMission(MISSION_MOVE, false);
-			}
-			return(Current_Mission_Control().Normal_Delay());
-		}
-
-		if (Get_Class_Weapon_Data(0)->Weapon == NULL) {
-			Assign_Destination(&Map[(Coord const &)PositionCoord]);
-			QueueMission(MISSION_MOVE, false);
-			return(1);
-		}
-		if (Team == NULL) {
-			IsCarryallNotLanding = true;
-			Enter_Idle_Mode();
-		}
-		return(1);
-	}
-
-	bool rearm;
-	if (DAT_00889ECC) {
-		rearm = (Ammo == 0 && Is_Weapon_Equipped());
-	} else if (DAT_00889ECD) {
-		rearm = (Is_Weapon_Equipped() && Ammo < Class->MaxAmmo / 2);
-	} else {
-		rearm = (Is_Weapon_Equipped() && Ammo < Class->MaxAmmo);
-	}
-
-	if (rearm && !HasAnyLink()) {
-		BuildingClass * building = TryNearestDockBuilding((TypeList<BuildingTypeClass *> *)&Class->Dock, 0, 0);
-		if (building != NULL) {
-			QueueMission(MISSION_ENTER, false);
-			Assign_Destination(building);
-			Assign_Target(NULL);
-			return(1);
-		}
-	}
-
-	if (Ammo != -1 && Ammo < (Class->MaxAmmo / 2) && HasAnyLink()) {
-		if (FUN_0065AD30(0)->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)FUN_0065AD30(0))->Class->IsCanUnitReload) {
-			return(1);
-		}
-	}
-
-	if (TarCom != NULL) {
-		QueueMission(MISSION_ATTACK, false);
-		return(1);
-	}
-
-	if (!Is_Weapon_Equipped()) {
-		return(TICKS_PER_SECOND*3);
-	}
-
-	if (Get_Height_AGL() == 0 && !HasAnyLink()) {
-		return(TICKS_PER_SECOND*3);
-	}
-
-	if (!House->Is_Human_Player()) {
-		AbstractClass * target = House->Find_Juicy_Target(PositionCoord);
-
-		if (target != NULL) {
-			Assign_Target(target);
-			QueueMission(MISSION_ATTACK, false);
-		}
-	}
-
-	if (House->Is_Human_Player() && !In_Air()) {
-		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
-	}
-
-	return(BASECLASS::Do_MISSION_GUARD());
-}
-
-// FUNCTION: GAMEMD 0x0041A940
-int AircraftClass::Do_MISSION_GUARD_AREA(void)
-{
-	if (Get_Height_AGL() == Class->GetFlightLevel()) {
-		if (Team == NULL) Enter_Idle_Mode();
-		return(1);
-	}
-	if (Ammo == 0 && Is_Weapon_Equipped() && !HasAnyLink()) {
-		Enter_Idle_Mode();
-	}
-	if (TarCom != NULL) {
-		QueueMission(MISSION_ATTACK, false);
-		return(1);
-	}
-	return(BASECLASS::Do_MISSION_GUARD_AREA());
-}
-
-// FUNCTION: GAMEMD 0x0041A9E0
-FireErrorType AircraftClass::Can_Fire(AbstractClass * target, int which, bool check_range) const
-{
-	FireErrorType fire = BASECLASS::Can_Fire(target, which, check_range);
-	if (fire != FIRE_OK) {
-		return(fire);
-	}
-
-	if (Passenger && !Cargo.Is_Something_Attached()) {
-		return(FIRE_AMMO);
-	}
-
-	DirType dir = SecondaryFacing.Current();
-	if (!((AircraftClass *)this)->Is_Fighter()) {
-		dir -= GetTargetDirection(target);
-		if (DIR_STEP_32 < dir) {
-			return(FIRE_FACING);
-		}
-	}
-
-	return(FIRE_OK);
-}
-
-// FUNCTION: GAMEMD 0x0041AA80
-void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
-{
-	if (dest != NULL) {
-		if (dest->In_Air()) {
-			dest = NULL;
-		} else {
-			if (dest->What_Am_I() == RTTI_BUILDING && (Get_Mission() == MISSION_ENTER || MissionQueue == MISSION_ENTER)) {
-				BuildingClass * destination = (BuildingClass *)dest;
-
-				if (!HasAnyLink()) {
-					if (!destination->HasFreeLink(this)) {
-						Assign_Archive_Target(dest);
-
-						if (destination->Class->IsHelipad) {
-							dest = TryNearestDockBuilding((TypeList<BuildingTypeClass *> *)&Class->Dock, 0, 0);
-
-							Assign_Destination(NULL);
-
-							MissionType mission = MISSION_MOVE;
-							if (dest != NULL && Transmit_Message(RADIO_CAN_LOAD, (TechnoClass *)dest) == RADIO_ROGER) {
-								Transmit_Message(RADIO_HELLO, (TechnoClass *)dest);
-								mission = MISSION_ENTER;
-							} else {
-								dest = Good_LZ();
-							}
-							QueueMission(mission, false);
-							if (Ready_To_Next_Mission()) {
-								Commence();
-							}
-						}
-
-						if (destination->Class->IsCanUnitRepair) {
-							QueueUpToEnter = destination;
-							dest = NULL;
-						}
-					} else {
-						if (Transmit_Message(RADIO_DOCKING, (TechnoClass *)dest) != RADIO_ROGER) {
-							Transmit_Message(RADIO_OVER_OUT);
-							if (((BuildingClass *)dest)->Class->IsCanUnitRepair || ((BuildingClass *)dest)->Class->IsCanUnitReload) {
-								Assign_Archive_Target(dest);
-								dest = NULL;
-							}
-						}
-
-						if (destination->Class->IsCanUnitRepair || destination->Class->IsCanUnitReload) {
-							if (NavCom != NULL) {
-								Assign_Archive_Target(NavCom);
-							}
-						} else {
-							Assign_Archive_Target(dest);
-						}
-					}
-				} else {
-					TechnoClass * building = Dynamic_Cast<TechnoClass *>(dest);
-					if (building != NULL) {
-						if (!building->HasFreeLink(this)) {
-							Assign_Archive_Target(dest);
-						} else if (!building->ContainsLink(this)) {
-							if (Transmit_Message(RADIO_DOCKING) == RADIO_ROGER) {
-								return;
-							}
-							Transmit_Message(RADIO_OVER_OUT);
-							if (((BuildingClass *)dest)->Class->IsCanUnitRepair || ((BuildingClass *)dest)->Class->IsCanUnitReload) {
-								Assign_Archive_Target(dest);
-								dest = NULL;
-							}
-						}
-					}
-				}
-			}
-
-			CellClass * cellptr = Get_Cell_Ptr();
-			if (!cellptr->IsUnderBridge) {
-				BuildingClass * occupier = (BuildingClass *)cellptr->Cell_Occupier();
-
-				while (occupier != NULL) {
-					if (occupier != (BuildingClass *)this && occupier->Fetch_RTTI() == RTTI_BUILDING) {
-						break;
-					}
-					occupier = (BuildingClass *)occupier->Next;
-				}
-
-				if (occupier != NULL && (occupier->Class->IsCanUnitRepair || occupier->Class->IsCanUnitReload)) {
-					if (!Locomotion->Is_Powered() && !House->IonSensitivesShouldBeOffline()) {
-						Locomotion->Power_On();
-					}
-
-					if (FUN_0065AD30(0) == (TechnoClass *)occupier && dest != FUN_0065AD30(0)) {
-						Transmit_Message(RADIO_OVER_OUT);
-					}
-				}
-			}
-		}
-	}
-
-	BASECLASS::Assign_Destination(dest, immediate);
-}
-
-// FUNCTION: GAMEMD 0x0041ADC0
-LayerType AircraftClass::In_Which_Layer(void) const
-{
-	return(Locomotion->In_Which_Layer());
-}
-
-// FUNCTION: GAMEMD 0x0041ADF0
-void AircraftClass::Look(bool incremental, bool dont_map)
-{
-	Coord coord;
-	int sight_range = Class->SightRange;
-	if (Get_Height_AGL() == 0) {
-		sight_range = 1;
-	}
-
-	if (sight_range) {
-		coord = PositionCoord;
-		Map.RevealArea2(&coord, sight_range, House, incremental, dont_map, false, true, false);
-		coord = PositionCoord;
-		Map.RevealArea2(&coord, sight_range, House, incremental, dont_map, false, true, true);
-	} else {
-		if (Scen->Special.IsFogOfWar) {
-			sight_range = Rule->AircraftFogReveal;
-			coord = PositionCoord;
-			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), false);
-			coord = PositionCoord;
-			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), true);
-		}
-	}
-}
-
-// FUNCTION: GAMEMD 0x0041AF80
-void AircraftClass::Write_INI(CCINIClass & ini)
-{
-	ini.Clear(INI_NAME);
-
-	for (int index = 0; index < Aircraft.Count(); index++) {
-		AircraftClass * air = Aircraft[index];
-		if (air != NULL && !air->IsInLimbo && air->IsActive) {
-			char uname[10];
-			char buf[128];
-
-			sprintf(uname, "%d", index);
-			sprintf(buf, "%s,%s,%d,%d,%d,%d,%s,%s,%d,%d,%d,%d",
-				(char const *)air->House->IniName,
-				(char const *)air->Class->IniName,
-				(int)(air->HealthRatio * 256),
-				air->PositionCell.X,
-				air->PositionCell.Y,
-				air->PrimaryFacing.Current().As_Dir256(),
-				MissionClass::Mission_Name(air->Get_Mission()),
-				(air->Tag != NULL) ? (char const *)air->Tag->Class->IniName : "None",
-				air->Veterancy.To_Integer(),
-				air->Group,
-				air->IsTeamRecruitable,
-				air->IsAutocreateRecruitable
-				);
-			ini.Put_String(INI_NAME, uname, buf);
-		}
-	}
-}
 
 char const * const AircraftClass::INI_NAME = "Aircraft";

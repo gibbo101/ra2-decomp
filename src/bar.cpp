@@ -107,4 +107,3 @@ void ProgressBarClass::Redraw(void) const
 
 // TEMPLATE: GAMEMD 0x0042E410
 // ??0?$TRect@H@@QAE@HHHH@Z
-template class TRect<int>;

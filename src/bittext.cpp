@@ -69,26 +69,9 @@ inline bool Draw_Line(BitFont * font, wchar_t const * & start, wchar_t const * e
 
 BitText * BitText::Instance;
 
-// FUNCTION: GAMEMD 0x00435530
-void __stdcall Release_Font(BitFont * font)
-{
-	delete font;
-	if (font == BitFont::Instance) {
-		BitFont::Instance = 0;
-	}
-}
-
-// FUNCTION: GAMEMD 0x004354D0
-void Create_Font(void)
-{
-	BitFont::Instance = new BitFont("GAME.FNT");
-}
-
-// FUNCTION: GAMEMD 0x00435500
-void Destroy_Font(void)
-{
-	Release_Font(BitFont::Instance);
-}
+void Create_Font(void);
+void Destroy_Font(void);
+void __stdcall Release_Font(BitFont * font);
 
 // SYNTHETIC: GAMEMD 0x00434AB0 SYMBOL
 // _$E2
@@ -329,6 +312,27 @@ bool BitText::DrawBold(BitFont * font, Surface * surface, wchar_t const * text, 
 		result = DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
 	}
 	return result;
+}
+
+// FUNCTION: GAMEMD 0x004354D0
+void Create_Font(void)
+{
+	BitFont::Instance = new BitFont("GAME.FNT");
+}
+
+// FUNCTION: GAMEMD 0x00435500
+void Destroy_Font(void)
+{
+	Release_Font(BitFont::Instance);
+}
+
+// FUNCTION: GAMEMD 0x00435530
+void __stdcall Release_Font(BitFont * font)
+{
+	delete font;
+	if (font == BitFont::Instance) {
+		BitFont::Instance = 0;
+	}
 }
 
 // SYNTHETIC: GAMEMD 0x00435560

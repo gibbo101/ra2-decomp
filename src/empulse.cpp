@@ -280,4 +280,3 @@ HRESULT STDMETHODCALLTYPE EMPulseClass::Save(IStream * stream, BOOL cleardirty)
 // ??_G?$VectorClass@PAVEMPulseClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x004C5E70
 // ??_G?$DynamicVectorClass@PAVEMPulseClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<EMPulseClass *>;

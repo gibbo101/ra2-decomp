@@ -664,23 +664,6 @@ void LightningStorm::PrintMessage(void)
 	Session.Messages.Add_Message(NULL, 0, text, scheme, TextPrintType(0x4046), 150, false);
 }
 
-// FUNCTION: GAMEMD 0x0053B400
-bool PsyDom::Active(void)
-{
-	return PsyDom::Status ? true : false;
-}
-
-// FUNCTION: GAMEMD 0x0053B410
-void PsyDom::PrintMessage(void)
-{
-	wchar_t const * text = StringTable::LoadString("Msg:DominatorActive", NULL, "D:\\ra2mdpost\\Ion.cpp", 0x53b);
-	int scheme = 3;
-	if (PlayerPtr) {
-		scheme = PlayerPtr->Scheme;
-	}
-	Session.Messages.Add_Message(NULL, 0, text, scheme, TextPrintType(0x4046), 150, false);
-}
-
 // FUNCTION: GAMEMD 0x0053AE50
 void __fastcall FUN_0053AE50(HouseClass * owner, Cell cell)
 {
@@ -800,6 +783,23 @@ void FUN_0053B080(void)
 // FUNCTION: GAMEMD 0x0053B3F0
 void FUN_0053B3F0(void)
 {
+}
+
+// FUNCTION: GAMEMD 0x0053B400
+bool PsyDom::Active(void)
+{
+	return PsyDom::Status ? true : false;
+}
+
+// FUNCTION: GAMEMD 0x0053B410
+void PsyDom::PrintMessage(void)
+{
+	wchar_t const * text = StringTable::LoadString("Msg:DominatorActive", NULL, "D:\\ra2mdpost\\Ion.cpp", 0x53b);
+	int scheme = 3;
+	if (PlayerPtr) {
+		scheme = PlayerPtr->Scheme;
+	}
+	Session.Messages.Add_Message(NULL, 0, text, scheme, TextPrintType(0x4046), 150, false);
 }
 
 #include "dsurface.h"
@@ -1266,8 +1266,6 @@ bool TechnoClass::CanBePermaMindControlled(void) const
 // ??_G?$VectorClass@PBVAnimClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x0053C7D0
 // ??_G?$DynamicVectorClass@PBVAnimClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<AnimClass const *>;
-template class VectorClass<AnimClass const *>;
 
 #include <math.h>
 

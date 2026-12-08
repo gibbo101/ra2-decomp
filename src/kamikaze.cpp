@@ -212,5 +212,3 @@ long Kamikaze::Load(IStream * stream)
 
 // TEMPLATE: GAMEMD 0x0054EBF0
 // ??0?$VectorClass@PAUKamikazeControl@@@@QAE@HPBQAUKamikazeControl@@@Z
-
-template class DynamicVectorClass<KamikazeControl *>;

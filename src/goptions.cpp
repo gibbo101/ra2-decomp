@@ -408,10 +408,8 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 
 // TEMPLATE: GAMEMD 0x004F1AA0
 // ?Add@?$QueueClass@VEventClass@@$0IA@@@QAEHABVEventClass@@@Z
-template class QueueClass<EventClass, 128>;
 
 // TEMPLATE: GAMEMD 0x004F1B00
 // ??0?$CDTimerClass@VSystemTimerClass@@@@QAE@H@Z
 // TEMPLATE: GAMEMD 0x004F1B20
 // ??B?$CDTimerClass@VSystemTimerClass@@@@QBEHXZ
-template class CDTimerClass<SystemTimerClass>;

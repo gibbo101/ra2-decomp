@@ -374,6 +374,5 @@ void LogicClass::Remove(ObjectClass * object)
 
 // TEMPLATE: GAMEMD 0x0055BB40
 // ??0?$VectorClass@PAVTeamClass@@@@QAE@HPBQAVTeamClass@@@Z
-template class VectorClass<TeamClass *>;
 
 unsigned FramesThisSecond=0;

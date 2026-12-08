@@ -522,7 +522,6 @@ void Calculate_Index_To_Surface_LUT(int stride)
 
 // TEMPLATE: GAMEMD 0x0053DA40
 // ?Clear@?$DynamicVectorClass@PAVIonBlastClass@@@@UAEXXZ
-template class DynamicVectorClass<IonBlastClass *>;
 
 // TEMPLATE: GAMEMD 0x0053DA70
 // ?ID@?$DynamicVectorClass@PAVIonBlastClass@@@@UAEHPBQAVIonBlastClass@@@Z

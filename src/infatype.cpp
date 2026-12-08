@@ -534,9 +534,6 @@ int InfantryTypeClass::Fetch_Heap_ID(void) const
 
 // TEMPLATE: GAMEMD 0x00524ED0
 // ?Clear@?$DynamicVectorClass@PBVAnimTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<AnimTypeClass *>;
-template class VectorClass<AnimTypeClass *>;
-template class TypeList<AnimTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00524F00
 // ?ID@?$DynamicVectorClass@PBVAnimTypeClass@@@@UAEHPBQBVAnimTypeClass@@@Z
@@ -589,8 +586,6 @@ template class TypeList<AnimTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x005255F0
 // ??0?$TypeList@PBVAnimTypeClass@@@@QAE@ABV0@@Z
-template class TypeList<AnimTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x00525680
 // ??0?$VectorClass@PBVAnimTypeClass@@@@QAE@HPBQBVAnimTypeClass@@@Z
-template class VectorClass<AnimTypeClass const *>;

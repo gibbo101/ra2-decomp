@@ -24,7 +24,6 @@ DynamicVectorClass<LightConvertClass *> TileDrawers;
 
 // TEMPLATE: GAMEMD 0x0040C230
 // ?Clear@?$DynamicVectorClass@PAVLightConvertClass@@@@UAEXXZ
-template class DynamicVectorClass<LightConvertClass *>;
 
 // TEMPLATE: GAMEMD 0x0040C260
 // ?ID@?$DynamicVectorClass@PAVLightConvertClass@@@@UAEHPBQAVLightConvertClass@@@Z
@@ -42,7 +41,6 @@ template class DynamicVectorClass<LightConvertClass *>;
 // ?ID@?$VectorClass@PAVLightConvertClass@@@@UAEHABQAVLightConvertClass@@@Z
 // TEMPLATE: GAMEMD 0x0040C3F0
 // ?ID@?$VectorClass@PAVLightConvertClass@@@@UAEHPBQAVLightConvertClass@@@Z
-template class VectorClass<LightConvertClass *>;
 
 // TEMPLATE: GAMEMD 0x0040C410
 // ?Resize@?$DynamicVectorClass@PAVLightConvertClass@@@@UAE_NHPBQAVLightConvertClass@@@Z

@@ -131,21 +131,6 @@ static struct
 	{ "0x0", BSIZE_00 }
 };
 
-// FUNCTION: GAMEMD 0x00476E20
-void CCINIClass::Calculate_Message_Digest(void)
-{
-	SHAPipe sha;
-	BASECLASS::Save(sha);
-	sha.Result(Digest);
-	IsDigestPresent = true;
-}
-
-// FUNCTION: GAMEMD 0x00476EA0
-void CCINIClass::Invalidate_Message_Digest(void)
-{
-	IsDigestPresent = false;
-}
-
 // FUNCTION: GAMEMD 0x004741F0
 int CCINIClass::Load(FileClass & file, bool withdigest, bool loadcomments)
 {
@@ -1153,6 +1138,21 @@ int CCINIClass::Get_Unique_ID(void) const
 	return(CRCEngine()(&Digest[0], sizeof(Digest)));
 }
 
+// FUNCTION: GAMEMD 0x00476E20
+void CCINIClass::Calculate_Message_Digest(void)
+{
+	SHAPipe sha;
+	BASECLASS::Save(sha);
+	sha.Result(Digest);
+	IsDigestPresent = true;
+}
+
+// FUNCTION: GAMEMD 0x00476EA0
+void CCINIClass::Invalidate_Message_Digest(void)
+{
+	IsDigestPresent = false;
+}
+
 // FUNCTION: GAMEMD 0x00476EB0
 TechnoTypeClass * CCINIClass::Get_TechnoType(char const * section, char const * entry) const
 {
@@ -1370,7 +1370,6 @@ AbilityFlagsType CCINIClass::Get_Abilities(char const * section, char const * en
 
 // TEMPLATE: GAMEMD 0x004778A0
 // ?Clear@?$DynamicVectorClass@PAVTechnoTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<TechnoTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x004778D0
 // ?ID@?$DynamicVectorClass@PAVTechnoTypeClass@@@@UAEHPBQAVTechnoTypeClass@@@Z
@@ -1392,11 +1391,9 @@ template class DynamicVectorClass<TechnoTypeClass *>;
 
 // SYNTHETIC: GAMEMD 0x00477A70
 // ??_G?$TypeList@PAVTechnoTypeClass@@@@UAEPAXI@Z
-template class TypeList<TechnoTypeClass *>;
 
 // SYNTHETIC: GAMEMD 0x00477AC0
 // ??_G?$TypeList@VRGBClass@@@@UAEPAXI@Z
-template class TypeList<RGBClass>;
 
 // SYNTHETIC: GAMEMD 0x00477B10
 // ??_G?$DynamicVectorClass@H@@UAEPAXI@Z
@@ -1414,7 +1411,6 @@ template class TypeList<RGBClass>;
 // ?ID@?$VectorClass@H@@UAEHABH@Z
 // TEMPLATE: GAMEMD 0x00477D90
 // ?ID@?$VectorClass@H@@UAEHPBH@Z
-template class VectorClass<int>;
 
 // TEMPLATE: GAMEMD 0x00477DB0
 // ??0?$DynamicVectorClass@H@@QAE@IPBH@Z
@@ -1424,7 +1420,6 @@ template class VectorClass<int>;
 // ?Add@?$DynamicVectorClass@H@@QAE_NABH@Z
 // TEMPLATE: GAMEMD 0x00477F10
 // ?ID@?$DynamicVectorClass@H@@UAEHABH@Z
-template class DynamicVectorClass<int>;
 
 // TEMPLATE: GAMEMD 0x00477F40
 // ??0?$VectorClass@PAVTechnoTypeClass@@@@QAE@ABV0@@Z
@@ -1438,13 +1433,11 @@ template class DynamicVectorClass<int>;
 // ?ID@?$VectorClass@PAVTechnoTypeClass@@@@UAEHABQAVTechnoTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x00478120
 // ?ID@?$VectorClass@PAVTechnoTypeClass@@@@UAEHPBQAVTechnoTypeClass@@@Z
-template class VectorClass<TechnoTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00478140
 // ?Resize@?$DynamicVectorClass@PAVTechnoTypeClass@@@@UAE_NHPBQAVTechnoTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x004781F0
 // ?ID@?$DynamicVectorClass@PAVTechnoTypeClass@@@@UAEHABQAVTechnoTypeClass@@@Z
-template class DynamicVectorClass<TechnoTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x00478220
 // ??0?$VectorClass@VRGBClass@@@@QAE@ABV0@@Z
@@ -1458,7 +1451,6 @@ template class DynamicVectorClass<TechnoTypeClass *>;
 // ?ID@?$VectorClass@VRGBClass@@@@UAEHABVRGBClass@@@Z
 // TEMPLATE: GAMEMD 0x004784C0
 // ?ID@?$VectorClass@VRGBClass@@@@UAEHPBVRGBClass@@@Z
-template class VectorClass<RGBClass>;
 
 // TEMPLATE: GAMEMD 0x004784F0
 // ?Resize@?$DynamicVectorClass@VRGBClass@@@@UAE_NHPBVRGBClass@@@Z

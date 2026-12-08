@@ -4006,6 +4006,35 @@ void FootClass::AbortMotion(void)
 	NavCom = NULL;
 }
 
+// FUNCTION: GAMEMD 0x004DF0E0
+int FootClass::RespondMegaEventMission(void * data)
+{
+	EventClass * event = (EventClass *)data;
+	int mission = event->Data.MegaMission.Mission;
+	if (mission == MISSION_ATTACK_MOVE) {
+		bool has_destination = event->Data.MegaMission.Destination.Is_Valid();
+		bool has_target = event->Data.MegaMission.Target.Is_Valid();
+		if (!CanAttackOnTheMove()) {
+			mission = has_target ? MISSION_ATTACK : MISSION_MOVE;
+		} else {
+			HasAttackMoveTarget = false;
+			MegaMission = MISSION_ATTACK_MOVE;
+			if (has_destination) {
+				MegaDestination = event->Data.MegaMission.Destination.As_Abstract();
+				mission = MISSION_MOVE;
+			} else if (has_target) {
+				MegaTarget = event->Data.MegaMission.Target.As_Abstract();
+				mission = MISSION_ATTACK;
+			} else {
+				ClearMegaMissionData();
+			}
+		}
+	} else {
+		ClearMegaMissionData();
+	}
+	return mission;
+}
+
 // FUNCTION: GAMEMD 0x004DF1A0
 void FootClass::ClearMegaMissionData(void)
 {
@@ -4388,7 +4417,6 @@ bool MissionClass::Ready_To_Next_Mission(void) const
 // ?Resize@?$DynamicVectorClass@PAVAbstractClass@@@@UAE_NHPBQAVAbstractClass@@@Z
 // TEMPLATE: GAMEMD 0x004E0550
 // ?ID@?$DynamicVectorClass@PAVAbstractClass@@@@UAEHABQAVAbstractClass@@@Z
-template class DynamicVectorClass<AbstractClass *>;
 
 // TEMPLATE: GAMEMD 0x004E01F0
 // ?Clear@?$DynamicVectorClass@PAVFootClass@@@@UAEXXZ
@@ -4400,7 +4428,6 @@ template class DynamicVectorClass<AbstractClass *>;
 // ?Resize@?$DynamicVectorClass@PAVFootClass@@@@UAE_NHPBQAVFootClass@@@Z
 // TEMPLATE: GAMEMD 0x004E07B0
 // ?ID@?$DynamicVectorClass@PAVFootClass@@@@UAEHABQAVFootClass@@@Z
-template class DynamicVectorClass<FootClass *>;
 
 typedef DiscreteDistributionClass<CellClass>::DIST_OBJ CELL_DIST_OBJ;
 
@@ -4430,7 +4457,6 @@ typedef DiscreteDistributionClass<CellClass>::DIST_OBJ CELL_DIST_OBJ;
 // ?Add@?$DynamicVectorClass@V?$DistributionObject@PAVCellClass@@@?$DiscreteDistributionClass@VCellClass@@@@@@QAE_NABV?$DistributionObject@PAVCellClass@@@?$DiscreteDistributionClass@VCellClass@@@@@Z
 // TEMPLATE: GAMEMD 0x004E0CA0
 // ?ID@?$DynamicVectorClass@V?$DistributionObject@PAVCellClass@@@?$DiscreteDistributionClass@VCellClass@@@@@@UAEHABV?$DistributionObject@PAVCellClass@@@?$DiscreteDistributionClass@VCellClass@@@@@Z
-template class DynamicVectorClass<CELL_DIST_OBJ>;
 
 // SYNTHETIC: GAMEMD 0x004E0270
 // ??_G?$DynamicVectorClass@PAVAbstractClass@@@@UAEPAXI@Z
@@ -4438,7 +4464,6 @@ template class DynamicVectorClass<CELL_DIST_OBJ>;
 
 // TEMPLATE: GAMEMD 0x004E02C0
 // ?_Release@?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@AAEXXZ
-template class _com_ptr_t<_com_IIID<ILocomotion, &__uuidof(ILocomotion)> >;
 
 // SYNTHETIC: GAMEMD 0x004E02D0
 // ??_G?$VectorClass@PAVAbstractClass@@@@UAEPAXI@Z
@@ -4453,7 +4478,6 @@ template class _com_ptr_t<_com_IIID<ILocomotion, &__uuidof(ILocomotion)> >;
 // ?ID@?$VectorClass@PAVAbstractClass@@@@UAEHABQAVAbstractClass@@@Z
 // TEMPLATE: GAMEMD 0x004E0480
 // ?ID@?$VectorClass@PAVAbstractClass@@@@UAEHPBQAVAbstractClass@@@Z
-template class VectorClass<AbstractClass *>;
 
 // TEMPLATE: GAMEMD 0x004E0580
 // ??8?$VectorClass@PAVFootClass@@@@UBE_NABV0@@Z
@@ -4465,7 +4489,6 @@ template class VectorClass<AbstractClass *>;
 // ?ID@?$VectorClass@PAVFootClass@@@@UAEHABQAVFootClass@@@Z
 // TEMPLATE: GAMEMD 0x004E06E0
 // ?ID@?$VectorClass@PAVFootClass@@@@UAEHPBQAVFootClass@@@Z
-template class VectorClass<FootClass *>;
 
 // SYNTHETIC: GAMEMD 0x004E0CE0
 // ??_G?$VectorClass@PAVFootClass@@@@UAEPAXI@Z
@@ -4487,33 +4510,3 @@ template class VectorClass<FootClass *>;
 
 // TEMPLATE: GAMEMD 0x004E0ED0
 // ?Delete_Index@?$DynamicVectorClass@PAVFootClass@@@@QAE_NH@Z
-
-
-// FUNCTION: GAMEMD 0x004DF0E0
-int FootClass::RespondMegaEventMission(void * data)
-{
-	EventClass * event = (EventClass *)data;
-	int mission = event->Data.MegaMission.Mission;
-	if (mission == MISSION_ATTACK_MOVE) {
-		bool has_destination = event->Data.MegaMission.Destination.Is_Valid();
-		bool has_target = event->Data.MegaMission.Target.Is_Valid();
-		if (!CanAttackOnTheMove()) {
-			mission = has_target ? MISSION_ATTACK : MISSION_MOVE;
-		} else {
-			HasAttackMoveTarget = false;
-			MegaMission = MISSION_ATTACK_MOVE;
-			if (has_destination) {
-				MegaDestination = event->Data.MegaMission.Destination.As_Abstract();
-				mission = MISSION_MOVE;
-			} else if (has_target) {
-				MegaTarget = event->Data.MegaMission.Target.As_Abstract();
-				mission = MISSION_ATTACK;
-			} else {
-				ClearMegaMissionData();
-			}
-		}
-	} else {
-		ClearMegaMissionData();
-	}
-	return mission;
-}
