@@ -93,9 +93,3 @@ void NullModemConnClass::Init (void)
 {
 	BASECLASS::Init();
 }
-
-NullModemConnClass *NullConnDeleteProbe (NullModemConnClass *p)
-{
-	delete p;
-	return p;
-}

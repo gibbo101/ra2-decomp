@@ -4,11 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 #include "teleport.h"
 #include "foot.h"
 #include "techno.h"
 #include "_map.h"
-#include "geometry.h"
 #include "_rules.h"
 #include "house.h"
 #include "rules.h"
@@ -23,33 +23,33 @@
 #include <math.h>
 
 // SYNTHETIC: GAMEMD 0x00717DF0 SYMBOL
-// _$E80
+// _$E2
 // SYNTHETIC: GAMEMD 0x00717E20 SYMBOL
-// _$E83
+// _$E5
 // SYNTHETIC: GAMEMD 0x00717E40 SYMBOL
-// _$E86
+// _$E8
 // SYNTHETIC: GAMEMD 0x00717E60 SYMBOL
-// _$E89
+// _$E11
 // SYNTHETIC: GAMEMD 0x00717E80 SYMBOL
-// _$E92
+// _$E14
 // SYNTHETIC: GAMEMD 0x00717EA0 SYMBOL
-// _$E95
+// _$E17
 // SYNTHETIC: GAMEMD 0x00717EC0 SYMBOL
-// _$E98
+// _$E20
 // SYNTHETIC: GAMEMD 0x00717F00 SYMBOL
-// _$E101
+// _$E23
 // SYNTHETIC: GAMEMD 0x00717F30 SYMBOL
-// _$E104
+// _$E26
 // SYNTHETIC: GAMEMD 0x00717F60 SYMBOL
-// _$E107
+// _$E29
 // SYNTHETIC: GAMEMD 0x00717F90 SYMBOL
-// _$E110
+// _$E32
 // SYNTHETIC: GAMEMD 0x00717FA0 SYMBOL
-// _$E113
+// _$E35
 // SYNTHETIC: GAMEMD 0x00717FC0 SYMBOL
-// _$E116
+// _$E38
 // SYNTHETIC: GAMEMD 0x00717FE0 SYMBOL
-// _$E13
+// _$E52
 
 
 // FUNCTION: GAMEMD 0x00718000

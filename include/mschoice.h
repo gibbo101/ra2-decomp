@@ -17,42 +17,6 @@ class INIClass;
 class MSShapeAnim;
 class MSTextEntry;
 
-class MapChoice
-{
-	public:
-		MapChoice(void);
-		~MapChoice(void);
-
-		bool Initialize(Wstring const & side_name);
-		void Deinit(void);
-
-		MapStage * Find_Stage_By_Name(Wstring const & name);
-		MapStage * Find_Stage_By_Scenario(Wstring const & name);
-		MapStage * Find_Stage_By_ID(unsigned short id);
-		short Get_Stage_ID(MapStage * stage);
-
-		MSSfxEntry * Find_Sound(Wstring const & name);
-		void Add_Sound(MSSfxEntry * sound) {if (sound != NULL) SoundEntries.Add(sound);}
-
-		Rect * Get_Text_Rect(void) {return(&TextRect);}
-		Wstring const & Get_Anim_Palette_Name(void) {return(AnimPaletteName);}
-		int Anim_Entry_Count(void) {return(AnimEntries.Count());}
-		MSAnimEntry * Get_Anim_Entry(int index) {return(AnimEntries[index]);}
-		int Sound_Entry_Count(void) {return(SoundEntries.Count());}
-		MSSfxEntry * Get_Sound_Entry(int index) {return(SoundEntries[index]);}
-
-	private:
-		DynamicVectorClass<MapStage *> Stages;
-
-		Rect TextRect;
-
-		Wstring AnimPaletteName;
-
-		DynamicVectorClass<MSAnimEntry *> AnimEntries;
-
-		DynamicVectorClass<MSSfxEntry *> SoundEntries;
-};
-
 class MapSelection
 {
 	public:
@@ -123,6 +87,42 @@ class MapStage
 		DynamicVectorClass<MSTextEntry *> TextEntries;
 
 		DynamicVectorClass<MapSelection *> Selections;
+};
+
+class MapChoice
+{
+	public:
+		MapChoice(void);
+		~MapChoice(void);
+
+		bool Initialize(Wstring const & side_name);
+		void Deinit(void);
+
+		MapStage * Find_Stage_By_Name(Wstring const & name);
+		MapStage * Find_Stage_By_Scenario(Wstring const & name);
+		MapStage * Find_Stage_By_ID(unsigned short id);
+		short Get_Stage_ID(MapStage * stage);
+
+		MSSfxEntry * Find_Sound(Wstring const & name);
+		void Add_Sound(MSSfxEntry * sound) {if (sound != NULL) SoundEntries.Add(sound);}
+
+		Rect * Get_Text_Rect(void) {return(&TextRect);}
+		Wstring const & Get_Anim_Palette_Name(void) {return(AnimPaletteName);}
+		int Anim_Entry_Count(void) {return(AnimEntries.Count());}
+		MSAnimEntry * Get_Anim_Entry(int index) {return(AnimEntries[index]);}
+		int Sound_Entry_Count(void) {return(SoundEntries.Count());}
+		MSSfxEntry * Get_Sound_Entry(int index) {return(SoundEntries[index]);}
+
+	private:
+		DynamicVectorClass<MapStage *> Stages;
+
+		Rect TextRect;
+
+		Wstring AnimPaletteName;
+
+		DynamicVectorClass<MSAnimEntry *> AnimEntries;
+
+		DynamicVectorClass<MSSfxEntry *> SoundEntries;
 };
 
 class MSAnimEntry

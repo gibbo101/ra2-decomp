@@ -775,7 +775,10 @@ HRESULT STDMETHODCALLTYPE ParticleSystemClass::GetClassID(CLSID * retval)
 }
 
 // FUNCTION: GAMEMD 0x006301E0
-// ParticleSystemClass::Delete_Me
+void ParticleSystemClass::Delete_Me(void)
+{
+	IsMarkedForDeletion = true;
+}
 
 // FUNCTION: GAMEMD 0x006301F0
 void ParticleSystemClass::FUN_006301F0(int lifetime)

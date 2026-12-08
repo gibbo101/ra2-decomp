@@ -7,8 +7,8 @@
 #include <math.h>
 #include "cdfile.h"
 #include "ini.h"
-#include "geometry.h"
 #include "rect.h"
+#include "geometry.h"
 #include "playerprofile.h"
 #include "wolapi/wolapi.h"
 #include "rcptr.h"
@@ -19,7 +19,7 @@
 #include <stdlib.h>
 
 // SYNTHETIC: GAMEMD 0x007784D0 SYMBOL
-// _$E46
+// _$E7
 
 namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x); double __cdecl atan(double x); }
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
@@ -29,31 +29,31 @@ void __fastcall FUN_00778F30(Wstring * from, WideWstring * to);
 char __fastcall FUN_00779650(Wstring const * from, WideWstring * to);
 
 // SYNTHETIC: GAMEMD 0x007784F0 SYMBOL
-// _$E7
-// SYNTHETIC: GAMEMD 0x00778520 SYMBOL
 // _$E10
-// SYNTHETIC: GAMEMD 0x00778540 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778520 SYMBOL
 // _$E13
-// SYNTHETIC: GAMEMD 0x00778560 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778540 SYMBOL
 // _$E16
-// SYNTHETIC: GAMEMD 0x00778580 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778560 SYMBOL
 // _$E19
-// SYNTHETIC: GAMEMD 0x007785A0 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778580 SYMBOL
 // _$E22
-// SYNTHETIC: GAMEMD 0x007785C0 SYMBOL
+// SYNTHETIC: GAMEMD 0x007785A0 SYMBOL
 // _$E25
-// SYNTHETIC: GAMEMD 0x00778600 SYMBOL
+// SYNTHETIC: GAMEMD 0x007785C0 SYMBOL
 // _$E28
-// SYNTHETIC: GAMEMD 0x00778630 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778600 SYMBOL
 // _$E31
-// SYNTHETIC: GAMEMD 0x00778660 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778630 SYMBOL
 // _$E34
-// SYNTHETIC: GAMEMD 0x00778690 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778660 SYMBOL
 // _$E37
-// SYNTHETIC: GAMEMD 0x007786A0 SYMBOL
+// SYNTHETIC: GAMEMD 0x00778690 SYMBOL
 // _$E40
-// SYNTHETIC: GAMEMD 0x007786C0 SYMBOL
+// SYNTHETIC: GAMEMD 0x007786A0 SYMBOL
 // _$E43
+// SYNTHETIC: GAMEMD 0x007786C0 SYMBOL
+// _$E46
 
 // SYNTHETIC: GAMEMD 0x007786E0 SYMBOL
 // _$E51

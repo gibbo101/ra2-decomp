@@ -135,7 +135,6 @@ void Add_CRC(unsigned int *crc, unsigned int val);
 extern int WestwoodOnline_Tournament;
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
-namespace FPSCounter { extern unsigned CurrentFrameRate; }
 namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
 #include "mission.h"
 int DAT_00B04468;
@@ -144,9 +143,7 @@ bool DAT_00B04894;
 HWND DAT_00AC6658;
 int DAT_00B04898;
 long DAT_00AFA418;
-extern wchar_t DAT_00887734[];
 
-extern RGBClass DAT_00A8EAE4;
 
 #pragma pack(push, 1)
 struct SyncHouseRecord {
@@ -3407,6 +3404,8 @@ void FUN_00652100(void)
 {
 }
 
+namespace FPSCounter { extern unsigned CurrentFrameRate; }
+
 // FUNCTION: GAMEMD 0x00652110
 void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index)
 {
@@ -3892,6 +3891,8 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 }
 
 xTargetClass DAT_00AFA468[64][128];
+
+extern wchar_t DAT_00887734[];
 
 // FUNCTION: GAMEMD 0x0064BDD0
 int __fastcall Extract_Compressed_Events(void * buf, int bufsize)
@@ -4520,6 +4521,8 @@ static int Connection_Index(int player)
 	}
 	return Ipx.Connection_Index(player);
 }
+
+extern RGBClass DAT_00A8EAE4;
 
 // FUNCTION: GAMEMD 0x0064A7B0
 void __fastcall Draw_Sync_Bars(HWND window)

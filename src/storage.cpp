@@ -5,7 +5,6 @@
 
 #include "always.h"
 #include "geometry.h"
-#include "rect.h"
 #include "storage.h"
 #include "tiberium.h"
 #include "vector.h"

@@ -9,6 +9,8 @@
 
 #include "firewall.h"
 
+FirewallHelperClass FirewallHelper;
+
 FirewallHelperClass::FirewallHelperClass(void)
 {
 	Detected = 0;
@@ -16,8 +18,6 @@ FirewallHelperClass::FirewallHelperClass(void)
 	Delta = 0;
 	ReadDelta = 0;
 }
-
-FirewallHelperClass FirewallHelper;
 
 #include "conquer.h"
 #include "globals.h"

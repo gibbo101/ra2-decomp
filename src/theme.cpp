@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 #include "theme.h"
 #include "ccfile.h"
 #include "ccini.h"
@@ -15,7 +16,6 @@
 #include "houstype.h"
 #include "incdec.h"
 #include "session.h"
-#include "geometry.h"
 #include "house.h"
 #include "scenario.h"
 #include "vector.h"
@@ -25,33 +25,33 @@
 #include <stdlib.h>
 
 // SYNTHETIC: GAMEMD 0x00720230 SYMBOL
-// _$E37
+// _$E2
 // SYNTHETIC: GAMEMD 0x00720260 SYMBOL
-// _$E40
+// _$E5
 // SYNTHETIC: GAMEMD 0x00720280 SYMBOL
-// _$E43
+// _$E8
 // SYNTHETIC: GAMEMD 0x007202A0 SYMBOL
-// _$E46
+// _$E11
 // SYNTHETIC: GAMEMD 0x007202C0 SYMBOL
-// _$E49
+// _$E14
 // SYNTHETIC: GAMEMD 0x007202E0 SYMBOL
-// _$E52
+// _$E17
 // SYNTHETIC: GAMEMD 0x00720300 SYMBOL
-// _$E55
+// _$E20
 // SYNTHETIC: GAMEMD 0x00720340 SYMBOL
-// _$E58
+// _$E23
 // SYNTHETIC: GAMEMD 0x00720370 SYMBOL
-// _$E61
+// _$E26
 // SYNTHETIC: GAMEMD 0x007203A0 SYMBOL
-// _$E64
+// _$E29
 // SYNTHETIC: GAMEMD 0x007203D0 SYMBOL
-// _$E67
+// _$E32
 // SYNTHETIC: GAMEMD 0x007203E0 SYMBOL
-// _$E70
+// _$E35
 // SYNTHETIC: GAMEMD 0x00720400 SYMBOL
-// _$E73
+// _$E38
 // SYNTHETIC: GAMEMD 0x00720420 SYMBOL
-// _$E15
+// _$E54
 
 
 extern int FUN_00407000(void);

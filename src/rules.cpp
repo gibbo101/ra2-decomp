@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 #include "rules.h"
 #include "_palette.h"
 #include "_rules.h"
@@ -21,7 +22,6 @@
 #include "convert.h"
 #include "dbgprint.h"
 #include "findmake.h"
-#include "geometry.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -74,46 +74,46 @@ int __fastcall FUN_006CFCC0(char const * name);
 void __fastcall FUN_006CFDB0(int count);
 
 // SYNTHETIC: GAMEMD 0x00664B10 SYMBOL
-// _$E35
+// _$E2
 
 // SYNTHETIC: GAMEMD 0x00664B40 SYMBOL
-// _$E38
+// _$E5
 
 // SYNTHETIC: GAMEMD 0x00664B60 SYMBOL
-// _$E41
+// _$E8
 
 // SYNTHETIC: GAMEMD 0x00664B80 SYMBOL
-// _$E44
+// _$E11
 
 // SYNTHETIC: GAMEMD 0x00664BA0 SYMBOL
-// _$E47
+// _$E14
 
 // SYNTHETIC: GAMEMD 0x00664BC0 SYMBOL
-// _$E50
+// _$E17
 
 // SYNTHETIC: GAMEMD 0x00664BE0 SYMBOL
-// _$E53
+// _$E20
 
 // SYNTHETIC: GAMEMD 0x00664C20 SYMBOL
-// _$E56
+// _$E23
 
 // SYNTHETIC: GAMEMD 0x00664C50 SYMBOL
-// _$E59
+// _$E26
 
 // SYNTHETIC: GAMEMD 0x00664C80 SYMBOL
-// _$E62
+// _$E29
 
 // SYNTHETIC: GAMEMD 0x00664CB0 SYMBOL
-// _$E65
+// _$E32
 
 // SYNTHETIC: GAMEMD 0x00664CC0 SYMBOL
-// _$E68
+// _$E35
 
 // SYNTHETIC: GAMEMD 0x00664CE0 SYMBOL
-// _$E71
+// _$E38
 
 // SYNTHETIC: GAMEMD 0x00664D00 SYMBOL
-// _$E10
+// _$E49
 
 // FUNCTION: GAMEMD 0x00664D20
 RulesClass::RulesClass(NoInitClass const & x) :

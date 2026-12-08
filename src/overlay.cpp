@@ -650,12 +650,7 @@ void OverlayClass::Post_Read_Vein_Fixups(void)
 // FUNCTION: GAMEMD 0x005FDF00
 // OverlayClass::Fetch_Object_Size
 // FUNCTION: GAMEMD 0x005FDF10
-HRESULT STDMETHODCALLTYPE OverlayClass::GetClassID(CLSID * retval)
-{
-	if (retval == NULL) return(E_POINTER);
-	*retval = CLSID_OverlayClass;
-	return(S_OK);
-}
+// OverlayClass::GetClassID
 
 // FUNCTION: GAMEMD 0x005FDF50
 // OverlayClass::Fetch_RTTI
