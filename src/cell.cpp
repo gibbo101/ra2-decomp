@@ -4340,9 +4340,7 @@ void CellClass::On_Bridge_Collapse(void)
 {
 	ObjectClass * next;
 	if (BridgeFlag.Composite) {
-		Point2D pt(CellID.X * CELL_LEPTON_W + CELL_LEPTON_W / 2, CellID.Y * CELL_LEPTON_H + CELL_LEPTON_H / 2);
-		Coord coord;
-		coord = Coord(pt, 0);
+		Coord coord = Coord(CellID);
 		coord.Z = Map.Get_Height_GL(coord) + BRIDGE_LEPTON_HEIGHT;
 		for (int x = -2; x < 3; x++) {
 			for (int y = -2; y < 3; y++) {

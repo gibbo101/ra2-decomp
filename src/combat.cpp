@@ -132,7 +132,7 @@ int __fastcall Explosion_Damage(
 		crush = true;
 	}
 
-	Cell cell = Cell(coord);
+	Cell cell = coord.As_Cell();
 	CellClass *cptr = &Map[cell];
 	bool isbridge = false;
 	bool hit = false;
@@ -143,8 +143,7 @@ int __fastcall Explosion_Damage(
 		close = false;
 	}
 
-	int cell_height = Map.Get_Height_GL(
-		Coord(cell.X * 256 + 128, cell.Y * 256 + 128, 0));
+	int cell_height = Map.Get_Height_GL(cell);
 
 	if (cell_height < coord.Z) {
 		AircraftTracker.FillCurrentVector(

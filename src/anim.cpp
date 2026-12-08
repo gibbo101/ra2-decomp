@@ -1497,7 +1497,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 					brightness = Map[Render_Coord()].TileBrightness;
 				}
 			} else if (UseCellLightConvert) {
-				CellClass * cellptr = &Map[Cell(Render_Coord())];
+				CellClass * cellptr = &Map[Render_Coord().As_Cell()];
 				if (cellptr->Drawer == NULL) {
 					cellptr->Init_Drawer(0, 0x10000, 0, 1000, 1000, 1000);
 				}
@@ -1516,7 +1516,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 					convert = ColorSchemes[0]->Converter;
 				}
 				if (!Type->UseNormalLight) {
-					brightness = Map[Cell(Render_Coord())].Brightness;
+					brightness = Map[Render_Coord().As_Cell()].Brightness;
 				}
 			}
 
