@@ -2127,9 +2127,9 @@ Coord CellClass::Closest_Free_Spot(Coord const & xcoord, bool any, bool bridge, 
 	if (use_cell_coord) {
 		Coord center;
 		center = Center_Coord();
-		coord = Coord(Point2D(center.X - (center.X & 0xFF), center.Y - (center.Y & 0xFF)), center.Z);
+		coord = Coord(Point2D(center.X - (center.X & (CELL_LEPTON_W - 1)), center.Y - (center.Y & (CELL_LEPTON_H - 1))), center.Z);
 	} else {
-		coord = Coord(Point2D(xcoord.X - (xcoord.X & 0xFF), xcoord.Y - (xcoord.Y & 0xFF)), xcoord.Z);
+		coord = Coord(Point2D(xcoord.X - (xcoord.X & (CELL_LEPTON_W - 1)), xcoord.Y - (xcoord.Y & (CELL_LEPTON_H - 1))), xcoord.Z);
 	}
 
 	bool is_vehicle_occupied = bridge ? BridgeFlag.Occupy.Vehicle : Flag.Occupy.Vehicle;
