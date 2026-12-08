@@ -177,8 +177,6 @@ WideWstring Conflict::Process_Game_Options(void)
 // SYNTHETIC: GAMEMD 0x007667A0
 // ??_GConflict@WorldDominationTour@@UAEPAXI@Z
 
-template class DynamicVectorClass<rc_ptr<GameOption> >;
-template class VectorCursor<rc_ptr<GameOption>, WDT_GAME_OPTION_LIST>;
 
 // FUNCTION: GAMEMD 0x007667E0
 // WDTTerritory::WDT_Get_Unit_Count

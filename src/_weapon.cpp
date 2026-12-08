@@ -47,7 +47,6 @@ DynamicVectorClass<WeaponTypeClass *> Weapons;
 
 // TEMPLATE: GAMEMD 0x0040FBB0
 // ?Clear@?$DynamicVectorClass@PAVWeaponTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<WeaponTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x0040FBE0
 // ?ID@?$DynamicVectorClass@PAVWeaponTypeClass@@@@UAEHPBQAVWeaponTypeClass@@@Z

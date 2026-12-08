@@ -446,7 +446,6 @@ bool SurfaceCacheClass::DrawMasked(Rect const & rect, Surface & tosurface, Surfa
 
 // TEMPLATE: GAMEMD 0x006BAC40
 // ?remove@?$Dictionary@VWstring@@USurfaceCacheEntry@@@@QAEDAAVWstring@@AAUSurfaceCacheEntry@@@Z
-template class Dictionary<Wstring, SurfaceCacheEntry>;
 
 // TEMPLATE: GAMEMD 0x006BAEF0
 // ?shrink@?$Dictionary@VWstring@@USurfaceCacheEntry@@@@AAEXXZ

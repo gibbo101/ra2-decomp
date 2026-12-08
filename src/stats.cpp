@@ -613,7 +613,6 @@ void Register_Game_End_Time(void)
 
 // SYNTHETIC: GAMEMD 0x006C8840
 // ??_G?$rc_ptr@VPlayerProfile@@@@UAEPAXI@Z
-template class rc_ptr<PlayerProfile>;
 
 // TEMPLATE: GAMEMD 0x006C8870
 // ?shrinkVector@?$ArrayList@UPacketEntry@@@@AAEDXZ

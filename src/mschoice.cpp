@@ -494,7 +494,6 @@ void MSSfxEntry::Play(void)
 // ?Resize@?$DynamicVectorClass@VPoint2D@@@@UAE_NHPBVPoint2D@@@Z
 // TEMPLATE: GAMEMD 0x005D0AA0
 // ?ID@?$DynamicVectorClass@VPoint2D@@@@UAEHABVPoint2D@@@Z
-template class DynamicVectorClass<Point2D>;
 
 // TEMPLATE: GAMEMD 0x005D0610
 // ?Clear@?$DynamicVectorClass@PAVMSTextEntry@@@@UAEXXZ
@@ -506,7 +505,6 @@ template class DynamicVectorClass<Point2D>;
 // ?Resize@?$DynamicVectorClass@PAVMSTextEntry@@@@UAE_NHPBQAVMSTextEntry@@@Z
 // TEMPLATE: GAMEMD 0x005D0D10
 // ?ID@?$DynamicVectorClass@PAVMSTextEntry@@@@UAEHABQAVMSTextEntry@@@Z
-template class DynamicVectorClass<MSTextEntry *>;
 
 // TEMPLATE: GAMEMD 0x005D0670
 // ?Clear@?$DynamicVectorClass@PAVMapSelection@@@@UAEXXZ
@@ -514,7 +512,6 @@ template class DynamicVectorClass<MSTextEntry *>;
 // ?ID@?$DynamicVectorClass@PAVMapSelection@@@@UAEHPBQAVMapSelection@@@Z
 // TEMPLATE: GAMEMD 0x005D06C0
 // ?GetItem@?$VectorClass@PAVMapSelection@@@@UBEPAVMapSelection@@H@Z
-template class DynamicVectorClass<MapSelection *>;
 
 // TEMPLATE: GAMEMD 0x005D06D0
 // ?Clear@?$DynamicVectorClass@PAVMapStage@@@@UAEXXZ
@@ -522,7 +519,6 @@ template class DynamicVectorClass<MapSelection *>;
 // ?ID@?$DynamicVectorClass@PAVMapStage@@@@UAEHPBQAVMapStage@@@Z
 // TEMPLATE: GAMEMD 0x005D0720
 // ?GetItem@?$VectorClass@PAVMapStage@@@@UBEPAVMapStage@@H@Z
-template class DynamicVectorClass<MSAnimEntry *>;
 
 // TEMPLATE: GAMEMD 0x005D0730
 // ?Clear@?$DynamicVectorClass@PAVMSAnimEntry@@@@UAEXXZ
@@ -530,7 +526,6 @@ template class DynamicVectorClass<MSAnimEntry *>;
 // ?ID@?$DynamicVectorClass@PAVMSAnimEntry@@@@UAEHPBQAVMSAnimEntry@@@Z
 // TEMPLATE: GAMEMD 0x005D0780
 // ?GetItem@?$VectorClass@PAVMSAnimEntry@@@@UBEPAVMSAnimEntry@@H@Z
-template class DynamicVectorClass<MSSfxEntry *>;
 
 // TEMPLATE: GAMEMD 0x005D0790
 // ?Clear@?$DynamicVectorClass@PAVMSSfxEntry@@@@UAEXXZ
@@ -538,7 +533,6 @@ template class DynamicVectorClass<MSSfxEntry *>;
 // ?ID@?$DynamicVectorClass@PAVMSSfxEntry@@@@UAEHPBQAVMSSfxEntry@@@Z
 // TEMPLATE: GAMEMD 0x005D07E0
 // ?GetItem@?$VectorClass@PAVMSSfxEntry@@@@UBEPAVMSSfxEntry@@H@Z
-template class DynamicVectorClass<MapStage *>;
 
 // TEMPLATE: GAMEMD 0x005D07F0
 // ??8?$VectorClass@VPoint2D@@@@UBE_NABV0@@Z
@@ -550,7 +544,6 @@ template class DynamicVectorClass<MapStage *>;
 // ?ID@?$VectorClass@VPoint2D@@@@UAEHABVPoint2D@@@Z
 // TEMPLATE: GAMEMD 0x005D09A0
 // ?ID@?$VectorClass@VPoint2D@@@@UAEHPBVPoint2D@@@Z
-template class VectorClass<Point2D>;
 
 // TEMPLATE: GAMEMD 0x005D0AE0
 // ??8?$VectorClass@PAVMSTextEntry@@@@UBE_NABV0@@Z
@@ -562,7 +555,6 @@ template class VectorClass<Point2D>;
 // ?ID@?$VectorClass@PAVMSTextEntry@@@@UAEHABQAVMSTextEntry@@@Z
 // TEMPLATE: GAMEMD 0x005D0C40
 // ?ID@?$VectorClass@PAVMSTextEntry@@@@UAEHPBQAVMSTextEntry@@@Z
-template class VectorClass<MSTextEntry *>;
 
 // TEMPLATE: GAMEMD 0x005D0D40
 // ??8?$VectorClass@PAVMapSelection@@@@UBE_NABV0@@Z
@@ -570,7 +562,6 @@ template class VectorClass<MSTextEntry *>;
 // ?Resize@?$VectorClass@PAVMapSelection@@@@UAE_NHPBQAVMapSelection@@@Z
 // TEMPLATE: GAMEMD 0x005D0E30
 // ?Clear@?$VectorClass@PAVMapSelection@@@@UAEXXZ
-template class VectorClass<MapSelection *>;
 
 // TEMPLATE: GAMEMD 0x005D0E60
 // ?ID@?$VectorClass@PAVMapSelection@@@@UAEHABQAVMapSelection@@@Z
@@ -608,8 +599,6 @@ template class VectorClass<MapSelection *>;
 // ?Resize@?$DynamicVectorClass@PAVMSAnimEntry@@@@UAE_NHPBQAVMSAnimEntry@@@Z
 // TEMPLATE: GAMEMD 0x005D1430
 // ?ID@?$DynamicVectorClass@PAVMSAnimEntry@@@@UAEHABQAVMSAnimEntry@@@Z
-template class VectorClass<MSAnimEntry *>;
-template class VectorClass<MSSfxEntry *>;
 
 // TEMPLATE: GAMEMD 0x005D1460
 // ??8?$VectorClass@PAVMSSfxEntry@@@@UBE_NABV0@@Z
@@ -647,7 +636,5 @@ template class VectorClass<MSSfxEntry *>;
 // ??_G?$DynamicVectorClass@PAVMSAnimEntry@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005D19E0
 // ??_G?$VectorClass@PAVMSSfxEntry@@@@UAEPAXI@Z
-template class VectorClass<MapStage *>;
 // SYNTHETIC: GAMEMD 0x005D1A30
 // ??_G?$DynamicVectorClass@PAVMSSfxEntry@@@@UAEPAXI@Z
-template class DynamicVectorClass<MSSfxEntry *>;

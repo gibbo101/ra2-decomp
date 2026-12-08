@@ -221,28 +221,6 @@ HRESULT STDMETHODCALLTYPE TiberiumClass::GetClassID(CLSID * retval)
 	return(S_OK);
 }
 
-// FUNCTION: GAMEMD 0x00723510
-void TiberiumClass::Clear_Growth(void)
-{
-	if (GrowthQueue) {
-		GrowthQueue->Clear();
-		delete GrowthQueue;
-		GrowthQueue = NULL;
-	}
-
-	if (GrowthNodes) {
-		delete GrowthNodes;
-		GrowthNodes = NULL;
-	}
-
-	if (GrowthState) {
-		delete GrowthState;
-		GrowthState = NULL;
-	}
-
-	GrowthCount = 0;
-}
-
 // FUNCTION: GAMEMD 0x00721E80
 HRESULT STDMETHODCALLTYPE TiberiumClass::Load(IStream * stream)
 {
@@ -573,6 +551,28 @@ void TiberiumClass::Recalc_Growth(void)
 	}
 }
 
+// FUNCTION: GAMEMD 0x00723510
+void TiberiumClass::Clear_Growth(void)
+{
+	if (GrowthQueue) {
+		GrowthQueue->Clear();
+		delete GrowthQueue;
+		GrowthQueue = NULL;
+	}
+
+	if (GrowthNodes) {
+		delete GrowthNodes;
+		GrowthNodes = NULL;
+	}
+
+	if (GrowthState) {
+		delete GrowthState;
+		GrowthState = NULL;
+	}
+
+	GrowthCount = 0;
+}
+
 // FUNCTION: GAMEMD 0x007235A0
 void TiberiumClass::Queue_Growth(Cell const & cell)
 {
@@ -620,13 +620,11 @@ void TiberiumClass::Post_Load_Game(void)
 // ?ID@?$VectorClass@PAVTiberiumClass@@@@UAEHABQAVTiberiumClass@@@Z
 // TEMPLATE: GAMEMD 0x007238F0
 // ?ID@?$VectorClass@PAVTiberiumClass@@@@UAEHPBQAVTiberiumClass@@@Z
-template class VectorClass<TiberiumClass *>;
 
 // TEMPLATE: GAMEMD 0x00723910
 // ?Resize@?$DynamicVectorClass@PAVTiberiumClass@@@@UAE_NHPBQAVTiberiumClass@@@Z
 // TEMPLATE: GAMEMD 0x007239C0
 // ?ID@?$DynamicVectorClass@PAVTiberiumClass@@@@UAEHABQAVTiberiumClass@@@Z
-template class DynamicVectorClass<TiberiumClass *>;
 
 // SYNTHETIC: GAMEMD 0x007239F0
 // ??_G?$VectorClass@PAVTiberiumClass@@@@UAEPAXI@Z

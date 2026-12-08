@@ -370,7 +370,6 @@ void RadSiteClass::DecreaseLight(void)
 
 // TEMPLATE: GAMEMD 0x0065BEF0
 // ?Clear@?$DynamicVectorClass@PAVRadSiteClass@@@@UAEXXZ
-template class DynamicVectorClass<RadSiteClass *>;
 
 // TEMPLATE: GAMEMD 0x0065BF20
 // ?ID@?$DynamicVectorClass@PAVRadSiteClass@@@@UAEHPBQAVRadSiteClass@@@Z
@@ -392,7 +391,6 @@ template class DynamicVectorClass<RadSiteClass *>;
 // ?ID@?$DynamicVectorClass@PAVRadSiteClass@@@@UAEHABQAVRadSiteClass@@@Z
 // SYNTHETIC: GAMEMD 0x0065C1B0
 // ??_G?$VectorClass@PAVRadSiteClass@@@@UAEPAXI@Z
-template class VectorClass<RadSiteClass *>;
 
 // SYNTHETIC: GAMEMD 0x0065C200
 // ??_G?$DynamicVectorClass@PAVRadSiteClass@@@@UAEPAXI@Z

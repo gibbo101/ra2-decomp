@@ -13000,7 +13000,7 @@ address,size,symbol,source,sha256
 0x00691040,96,??_GScoreFontClass@@UAEPAXI@Z,src/score.cpp,59cdbbf44d4342037110d5377f7472aa7441b410d7eb6d0cd1b28889bff3a9c0
 0x006910A0,96,??_GScoreFullFontClass@@UAEPAXI@Z,src/score.cpp,04dc4ed9863ebade46646a6692a97c75ed1fc4576d7ca4d8682540ce53ce0590
 0x00691100,96,??_GScoreBigFontClass@@UAEPAXI@Z,src/score.cpp,87b29a69e4341db9b6dfb96b075f85c948169dc2e685d518e84e3918b4707358
-0x00691160,80,?Add@?$DynamicVectorClass@PAVSfxEntry@@@@QAE_NABQAVSfxEntry@@@Z,src/score.cpp,30af68b9c6a673326067624c6aebf06e6d7145fa754b7738b9265393be87482f
+0x00691160,80,?Add@?$DynamicVectorClass@PAVScoreAnimClass@@@@QAE_NABQAVScoreAnimClass@@@Z,src/score.cpp,30af68b9c6a673326067624c6aebf06e6d7145fa754b7738b9265393be87482f
 0x006911B0,40,_$E2,src/script.cpp,0b3d66f33dc04aebc9ddd4d23038afd68b115bee2e8310715f409a2d678b7adb
 0x006911E0,19,_$E5,src/script.cpp,752573079a40c2748f4ff464e5bf3ae99e49413a2ed5882f05a8c5784ab4b666
 0x00691200,19,_$E8,src/script.cpp,5da4643f915999cf3d96595850b1c9b0d4b3b4df955d2353e7ff677a98fab862
@@ -17958,7 +17958,7 @@ address,size,symbol,source,sha256
 0x0076EF80,91,?End@Selection@WorldDominationTour@@QAEXXZ,src/wdtsel.cpp,b4accd2121b698fa9d15eedca00d5eca7ee8932497a436f885c7daf59e177f6f
 0x0076EFE0,30,??_GSelection@WorldDominationTour@@UAEPAXI@Z,src/wdtsel.cpp,913d463765c446188fedb02f2743f0d72aea318e25f77268069292002f2a3a14
 0x0076F000,26,?FUN_0076F000@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z,src/wdtsel.cpp,e4d7dab4ee7037d2743ae2d15ed5d0a8ac288cc4c0d1190da60c76b129dfbb87
-0x0076F020,4,?Get@?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ,src/wdtsel.cpp,f7e0208f5e988ae39c7a45dfddbd12921d02f9c3deb5695d4c534c8ab0ccdb0f
+0x0076F020,4,??C?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ,src/wdtsel.cpp,f7e0208f5e988ae39c7a45dfddbd12921d02f9c3deb5695d4c534c8ab0ccdb0f
 0x0076F030,35,??0?$rc_ptr@VTerritory@WorldDominationTour@@@@QAE@ABV0@@Z,src/wdtsel.cpp,234e41dbf05983a6949d1295572bbf6739a7d75a53bc0c280d02bd97bd38b9db
 0x0076F060,11,??1?$rc_ptr@VTerritory@WorldDominationTour@@@@UAE@XZ,src/wdtsel.cpp,a56fa45703277983755dc313aa42c9494478f5591a88b9969f9a7d240c3cbb98
 0x0076F070,4,??C?$rc_ptr@VTerritory@WorldDominationTour@@@@QBEPAVTerritory@WorldDominationTour@@XZ,src/wdtsel.cpp,f7e0208f5e988ae39c7a45dfddbd12921d02f9c3deb5695d4c534c8ab0ccdb0f

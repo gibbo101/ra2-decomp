@@ -1801,8 +1801,6 @@ bool MPCooperative::vt_entry_BC(void)
 // ?ID@?$DynamicVectorClass@PAUMPlayerScoreType@@@@UAEHPBQAUMPlayerScoreType@@@Z
 // TEMPLATE: GAMEMD 0x005C5060
 // ?GetItem@?$VectorClass@PAUMPlayerScoreType@@@@UBEPAUMPlayerScoreType@@H@Z
-template class VectorClass<MPlayerScoreType *>;
-template class DynamicVectorClass<MPlayerScoreType *>;
 
 // TEMPLATE: GAMEMD 0x005C5070
 // ?Clear@?$DynamicVectorClass@PAUNodeNameType@@@@UAEXXZ
@@ -1810,7 +1808,6 @@ template class DynamicVectorClass<MPlayerScoreType *>;
 // ?ID@?$DynamicVectorClass@PAUNodeNameType@@@@UAEHPBQAUNodeNameType@@@Z
 // TEMPLATE: GAMEMD 0x005C50C0
 // ?GetItem@?$VectorClass@PAUNodeNameType@@@@UBEPAUNodeNameType@@H@Z
-template class DynamicVectorClass<NodeNameType *>;
 
 // TEMPLATE: GAMEMD 0x005C50D0
 // ?Clear@?$DynamicVectorClass@PAVCoopCampaignClass@@@@UAEXXZ
@@ -1832,8 +1829,6 @@ template class DynamicVectorClass<NodeNameType *>;
 // ?Resize@?$DynamicVectorClass@PAUMPlayerScoreType@@@@UAE_NHPBQAUMPlayerScoreType@@@Z
 // TEMPLATE: GAMEMD 0x005C5360
 // ?ID@?$DynamicVectorClass@PAUMPlayerScoreType@@@@UAEHABQAUMPlayerScoreType@@@Z
-template class VectorClass<CoopCampaignClass *>;
-template class DynamicVectorClass<CoopCampaignClass *>;
 
 // TEMPLATE: GAMEMD 0x005C5390
 // ??8?$VectorClass@PAUNodeNameType@@@@UBE_NABV0@@Z
@@ -1867,7 +1862,6 @@ template class DynamicVectorClass<CoopCampaignClass *>;
 // ??_G?$VectorClass@PAUMPlayerScoreType@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005C58A0
 // ??_G?$VectorClass@PAUNodeNameType@@@@UAEPAXI@Z
-template class VectorClass<NodeNameType *>;
 // SYNTHETIC: GAMEMD 0x005C58F0
 // ??_G?$DynamicVectorClass@PAUNodeNameType@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005C5940

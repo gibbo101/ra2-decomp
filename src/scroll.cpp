@@ -96,6 +96,13 @@ ScrollClass::ScrollClass(void) :
 {
 }
 
+// FUNCTION: GAMEMD 0x006922E0
+void ScrollClass::AI(KeyNumType &input, Point2D const & xy)
+{
+	Scroll_AI();
+	BASECLASS::AI(input, xy);
+}
+
 // FUNCTION: GAMEMD 0x00692300
 bool ScrollClass::Resolve_Point(Point2D const & point, Cell & cell, Coord & coord, ObjectClass * & object, bool & fog, bool & shadow)
 {
@@ -385,13 +392,6 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 
 // SYNTHETIC: GAMEMD 0x00692F20 SYMBOL
 // _$E145
-
-// FUNCTION: GAMEMD 0x006922E0
-void ScrollClass::AI(KeyNumType &input, Point2D const & xy)
-{
-	Scroll_AI();
-	BASECLASS::AI(input, xy);
-}
 
 // FUNCTION: GAMEMD 0x00692F30
 void ScrollClass::Scroll_AI(void)

@@ -266,24 +266,6 @@ void OverlayTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsExplosive);
 }
 
-// FUNCTION: GAMEMD 0x005FEC10
-HRESULT STDMETHODCALLTYPE OverlayTypeClass::Save(IStream * stream, BOOL cleardirty)
-{
-	HRESULT result = BASECLASS::Save(stream, cleardirty);
-	if (SUCCEEDED(result)) {
-		result = S_OK;
-	}
-	return(result);
-}
-
-// FUNCTION: GAMEMD 0x005FEC30
-HRESULT STDMETHODCALLTYPE OverlayTypeClass::GetClassID(CLSID * retval)
-{
-	if (retval == NULL) return(E_POINTER);
-	*retval = CLSID_OverlayTypeClass;
-	return(S_OK);
-}
-
 // FUNCTION: GAMEMD 0x005FEAF0
 HRESULT STDMETHODCALLTYPE OverlayTypeClass::Load(IStream * stream)
 {
@@ -312,6 +294,24 @@ HRESULT STDMETHODCALLTYPE OverlayTypeClass::Load(IStream * stream)
 		result = S_OK;
 	}
 	return(result);
+}
+
+// FUNCTION: GAMEMD 0x005FEC10
+HRESULT STDMETHODCALLTYPE OverlayTypeClass::Save(IStream * stream, BOOL cleardirty)
+{
+	HRESULT result = BASECLASS::Save(stream, cleardirty);
+	if (SUCCEEDED(result)) {
+		result = S_OK;
+	}
+	return(result);
+}
+
+// FUNCTION: GAMEMD 0x005FEC30
+HRESULT STDMETHODCALLTYPE OverlayTypeClass::GetClassID(CLSID * retval)
+{
+	if (retval == NULL) return(E_POINTER);
+	*retval = CLSID_OverlayTypeClass;
+	return(S_OK);
 }
 
 // FUNCTION: GAMEMD 0x005FEC70

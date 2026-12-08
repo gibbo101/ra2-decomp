@@ -1227,5 +1227,4 @@ ScoreAnimClass::ScoreAnimClass(int x, int y, void const * data) :
 // ??_GScoreBigFontClass@@UAEPAXI@Z
 
 // TEMPLATE: GAMEMD 0x00691160
-// ?Add@?$DynamicVectorClass@PAVSfxEntry@@@@QAE_NABQAVSfxEntry@@@Z
-template class DynamicVectorClass<SfxEntry *>;
+// ?Add@?$DynamicVectorClass@PAVScoreAnimClass@@@@QAE_NABQAVScoreAnimClass@@@Z

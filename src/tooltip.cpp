@@ -329,7 +329,6 @@ bool ToolTipManager::IsToolTipShowing(void)
 // ?Clear@?$VectorClass@PBVToolTip@@@@UAEXXZ
 // TEMPLATE: GAMEMD 0x00724DB0
 // ?ID@?$VectorClass@PBVToolTip@@@@UAEHABQBVToolTip@@@Z
-template class VectorClass<ToolTip const *>;
 
 // TEMPLATE: GAMEMD 0x00724DF0
 // ?ID@?$VectorClass@PBVToolTip@@@@UAEHPBQBVToolTip@@@Z
@@ -339,7 +338,6 @@ template class VectorClass<ToolTip const *>;
 // ?ID@?$DynamicVectorClass@PBVToolTip@@@@UAEHABQBVToolTip@@@Z
 // SYNTHETIC: GAMEMD 0x00724EF0
 // ??_G?$VectorClass@PBVToolTip@@@@UAEPAXI@Z
-template class DynamicVectorClass<ToolTip const *>;
 
 // SYNTHETIC: GAMEMD 0x00724F40
 // ??_G?$DynamicVectorClass@PBVToolTip@@@@UAEPAXI@Z
@@ -358,4 +356,3 @@ template class DynamicVectorClass<ToolTip const *>;
 
 // TEMPLATE: GAMEMD 0x00725070
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@IPBVToolTip@@@@PAU12@HABU12@@Z
-template class IndexClass<unsigned, ToolTip const *>;

@@ -573,7 +573,6 @@ int __cdecl FUN_007B2730(void)
 
 // TEMPLATE: GAMEMD 0x007B2840
 // ?Clear@?$DynamicVectorClass@PAUWinsockBufferType@WinsockInterfaceClass@@@@UAEXXZ
-template class DynamicVectorClass<WinsockInterfaceClass::WinsockBufferType *>;
 
 // TEMPLATE: GAMEMD 0x007B2870
 // ?ID@?$DynamicVectorClass@PAUWinsockBufferType@WinsockInterfaceClass@@@@UAEHPBQAUWinsockBufferType@WinsockInterfaceClass@@@Z

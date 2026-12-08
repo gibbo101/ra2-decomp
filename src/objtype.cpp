@@ -899,11 +899,9 @@ void ObjectTypeClass::Clear_Voxel_Indexes(void)
 // ?ID@?$DynamicVectorClass@PAVObjectTypeClass@@@@UAEHPBQAVObjectTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x005F9B50
 // ?GetItem@?$VectorClass@PAVObjectTypeClass@@@@UBEPAVObjectTypeClass@@H@Z
-template class DynamicVectorClass<ObjectTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x005F9B60
 // ?Clear@?$IndexClass@HPAUEntry@StaticBufferClass@@@@QAEXXZ
-template class IndexClass<int, StaticBufferClass::Entry *>;
 
 // TEMPLATE: GAMEMD 0x005F9B80
 // ??8?$VectorClass@PAVObjectTypeClass@@@@UBE_NABV0@@Z
@@ -911,7 +909,6 @@ template class IndexClass<int, StaticBufferClass::Entry *>;
 // ?Resize@?$VectorClass@PAVObjectTypeClass@@@@UAE_NHPBQAVObjectTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x005F9C70
 // ?Clear@?$VectorClass@PAVObjectTypeClass@@@@UAEXXZ
-template class VectorClass<ObjectTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x005F9CA0
 // ?ID@?$VectorClass@PAVObjectTypeClass@@@@UAEHABQAVObjectTypeClass@@@Z

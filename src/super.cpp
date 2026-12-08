@@ -1117,9 +1117,6 @@ done:
 // ?Delete@?$DynamicVectorClass@PAVAbstractClass@@@@QAE_NABQAVAbstractClass@@@Z
 // TEMPLATE: GAMEMD 0x006CE320
 // ?Delete_Index@?$DynamicVectorClass@PAVSuperClass@@@@QAE_NH@Z
-template class DynamicVectorClass<SuperClass *>;
-template class TPoint3D<int>;
 
 // TEMPLATE: GAMEMD 0x006CE270
 // ?_AddRef@?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@AAEXXZ
-template class _com_ptr_t<_com_IIID<ILocomotion, &__uuidof(ILocomotion)> >;

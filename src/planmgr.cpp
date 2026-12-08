@@ -196,31 +196,7 @@ bool PlanningMemberClass::Get_Active(void)
 	return Active;
 }
 
-// FUNCTION: GAMEMD 0x0063D630
-void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, int fill, int frame)
-{
-	{
-		Point2D d(a.X - b.X, a.Y - b.Y);
-		double dx = d.X;
-		double dy = d.Y;
-		if ((int)fastmath::sqrt(dx * dx + dy * dy) < 37) {
-			return;
-		}
-	}
-	int cx = (b.X + a.X) / 2;
-	int cy = (a.Y + b.Y) / 2;
-	Point2D tl(cx - 10, cy - 10);
-	Rect clip = Get_Title_Screen_Area();
-	Rect rect(tl.X + 1, tl.Y + 1, 19, 19);
-	CompositeSurface->Draw_Rect(clip, rect, outline);
-	Shrink_Rect(rect);
-	CompositeSurface->Fill_Rect(clip, rect, fill);
-	Point2D pos = tl;
-	Rect bounds = clip;
-	Point2D size(MouseClass::MouseShapes->Get_Width(), MouseClass::MouseShapes->Get_Height());
-	pos = Point2D(cx - size.X / 2 - 1, cy - size.Y / 2);
-	Draw_Shape(*CompositeSurface, *MouseDrawer, MouseClass::MouseShapes, frame, pos, bounds, (ShapeFlags_Type)0x400);
-}
+void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, int fill, int frame);
 
 // SYNTHETIC: GAMEMD 0x0063D9C0
 // ??_GPlanningNodeClass@@QAEPAXI@Z
@@ -263,14 +239,10 @@ void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, 
 // ?Delete_Index@?$DynamicVectorClass@PAVPlanningTokenClass@@@@QAE_NH@Z
 // TEMPLATE: GAMEMD 0x0063E540
 // ?Add@?$DynamicVectorClass@PAVPlanningNodeClass@@@@QAE_NABQAVPlanningNodeClass@@@Z
-template class DynamicVectorClass<PlanningNodeClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063EE30
 // ??_G?$VectorClass@PAVEventClass@@@@UAEPAXI@Z
-template class VectorClass<EventClass *>;
 
-template class DynamicVectorClass<PlanningMemberClass *>;
-template class DynamicVectorClass<PlanningBranchClass *>;
 
 INoticeSink * DAT_00AC4B80;
 PlanningNodeClass * DAT_00AC4CCC;
@@ -747,6 +719,49 @@ void PlanningNodeClass::Update_Active(void)
 	}
 }
 
+extern void __cdecl FUN_004068E0(char const * format, ...);
+
+// FUNCTION: GAMEMD 0x00634B20
+void __fastcall FUN_00634B20(PlanningNodeClass * node)
+{
+	int branch_count = node->PlanningBranches.Count();
+	for (int branch_index = 0; branch_index < branch_count; ++branch_index) {
+		PlanningBranchClass * branch = node->PlanningBranches[branch_index];
+		int count = branch->Get_Count();
+		EventClass event = branch->Get_Event();
+		Coord origin = Planning_Event_Coord(event);
+		FUN_004068E0("Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
+			branch_index, count, origin.X, origin.Y, origin.Z);
+		int member_count = node->PlanningMembers.Count();
+		for (int member_index = 0; member_index < member_count; ++member_index) {
+			PlanningMemberClass * member = node->PlanningMembers[member_index];
+			if (member->Get_Branch() == branch_index) {
+				TechnoClass * owner = member->Get_Owner();
+				char const * name = owner->Class_Of()->IniName;
+				Cell cell = owner->Get_Cell();
+				FUN_004068E0("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
+			}
+		}
+	}
+	int count = node->LoopBranch.Get_Count();
+	if (count > 0) {
+		EventClass event = node->LoopBranch.Get_Event();
+		Coord origin = Planning_Event_Coord(event);
+		FUN_004068E0("Loop Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
+			node->LoopBranchIndex, count, origin.X, origin.Y, origin.Z);
+		int member_count = node->PlanningMembers.Count();
+		for (int member_index = 0; member_index < member_count; ++member_index) {
+			PlanningMemberClass * member = node->PlanningMembers[member_index];
+			if (member->Get_Active()) {
+				TechnoClass * owner = member->Get_Owner();
+				char const * name = owner->Class_Of()->IniName;
+				Cell cell = owner->Get_Cell();
+				FUN_004068E0("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
+			}
+		}
+	}
+}
+
 // FUNCTION: GAMEMD 0x00634CC0
 int PlanningNodeClass::Find_Branch(TechnoClass * techno)
 {
@@ -964,15 +979,7 @@ void __fastcall Planning_Inflate(Rect * rect, int amount)
 
 extern RGBClass WhiteColor;
 
-// FUNCTION: GAMEMD 0x0063D070
-int __fastcall Planning_Adjusted_Pixel(RGBClass const & color, RGBClass const & other, int ratio)
-{
-	RGBClass mixed = color;
-	mixed.Adjust(ratio, other);
-	return (mixed.Get_Red() >> DSurface::RedLeft << DSurface::RedRight)
-		| (mixed.Get_Green() >> DSurface::GreenLeft << DSurface::GreenRight)
-		| (mixed.Get_Blue() >> DSurface::BlueLeft << DSurface::BlueRight);
-}
+int __fastcall Planning_Adjusted_Pixel(RGBClass const & color, RGBClass const & other, int ratio);
 
 enum WaypointTint { WAYPOINT_NORMAL, WAYPOINT_BRIGHT };
 
@@ -1908,6 +1915,12 @@ void __fastcall Planning_Hover(void)
 	}
 }
 
+// FUNCTION: GAMEMD 0x00638F90
+PlanningNodeClass * __fastcall Planning_Node_At(Point2D point)
+{
+	return Hover_Node_At(point);
+}
+
 
 
 
@@ -2426,6 +2439,25 @@ bool __fastcall Planning_Left_Press(Point2D xy)
 	return selected || hit;
 }
 
+// FUNCTION: GAMEMD 0x0063A8E0
+bool __stdcall Planning_Left_Up(Point2D point)
+{
+	if (!Planning_Active()) return false;
+
+	PlanningNodeClass * selected = FUN_0063AD40();
+	PlanningNodeClass * hit = Hover_Node_At(point);
+
+	if (hit && hit == selected) {
+		Map.Set_Default_Mouse(MOUSE_NORMAL, true);
+		Planning_Connect_Selection();
+	} else {
+		PlanningNodeClass * node = Find_Node_At(PlanningNodeClass::Unknown1, point);
+		if (node && Planning_Selection_Node_State(node) != -1) return true;
+		FUN_0063AD30(NULL);
+	}
+	return selected || hit;
+}
+
 // FUNCTION: GAMEMD 0x0063AAC0
 void __stdcall Planning_Mouse_Down(Point2D xy)
 {
@@ -2444,6 +2476,30 @@ void __stdcall FUN_0063AB00(Point2D xy)
 		&& abs(xy.X - PlanningMouseDown.X) <= 3 && abs(xy.Y - PlanningMouseDown.Y) <= 3) {
 		DAT_00AC4BF0 = 0;
 	}
+}
+
+// FUNCTION: GAMEMD 0x0063AB60
+bool __stdcall Planning_Mouse_Move(int x, int y)
+{
+	if (!PlanningNodeClass::PlanningModeActive) {
+		return false;
+	}
+	if (DAT_00AC4CB0) {
+		return false;
+	}
+	PlanningNodeClass * sel = DAT_00AC4C38;
+	PlanningNodeClass * hit = Planning_Node_At(Point2D(x, y));
+	if (sel == NULL) {
+		if (hit == NULL) {
+			return false;
+		}
+		Map.Set_Default_Mouse(MOUSE_NORMAL, true);
+	} else if (hit != sel) {
+		Map.Set_Default_Mouse(MOUSE_NORMAL, false);
+	} else {
+		Map.Set_Default_Mouse(MOUSE_NORMAL, true);
+	}
+	return true;
 }
 
 // FUNCTION: GAMEMD 0x0063AC60
@@ -2511,25 +2567,6 @@ static inline PlanningNodeClass * Hover_Node_At(Point2D point)
 	}
 
 	return hit;
-}
-
-// FUNCTION: GAMEMD 0x0063A8E0
-bool __stdcall Planning_Left_Up(Point2D point)
-{
-	if (!Planning_Active()) return false;
-
-	PlanningNodeClass * selected = FUN_0063AD40();
-	PlanningNodeClass * hit = Hover_Node_At(point);
-
-	if (hit && hit == selected) {
-		Map.Set_Default_Mouse(MOUSE_NORMAL, true);
-		Planning_Connect_Selection();
-	} else {
-		PlanningNodeClass * node = Find_Node_At(PlanningNodeClass::Unknown1, point);
-		if (node && Planning_Selection_Node_State(node) != -1) return true;
-		FUN_0063AD30(NULL);
-	}
-	return selected || hit;
 }
 
 // FUNCTION: GAMEMD 0x0063AD50
@@ -2975,6 +3012,16 @@ int __fastcall Planning_Bright_Color(TechnoClass * techno)
 	return Planning_Adjusted_Pixel(mixed, WhiteColor, 0x64);
 }
 
+// FUNCTION: GAMEMD 0x0063D070
+int __fastcall Planning_Adjusted_Pixel(RGBClass const & color, RGBClass const & other, int ratio)
+{
+	RGBClass mixed = color;
+	mixed.Adjust(ratio, other);
+	return (mixed.Get_Red() >> DSurface::RedLeft << DSurface::RedRight)
+		| (mixed.Get_Green() >> DSurface::GreenLeft << DSurface::GreenRight)
+		| (mixed.Get_Blue() >> DSurface::BlueLeft << DSurface::BlueRight);
+}
+
 // FUNCTION: GAMEMD 0x0063D0F0
 int __fastcall Planning_Techno_Color(TechnoClass * techno)
 {
@@ -3075,6 +3122,32 @@ void __fastcall Planning_Draw_Midpoint(Point2D a, Point2D b, int color)
 	CompositeSurface->Draw_Rect(clip, rect, color);
 }
 
+// FUNCTION: GAMEMD 0x0063D630
+void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, int fill, int frame)
+{
+	{
+		Point2D d(a.X - b.X, a.Y - b.Y);
+		double dx = d.X;
+		double dy = d.Y;
+		if ((int)fastmath::sqrt(dx * dx + dy * dy) < 37) {
+			return;
+		}
+	}
+	int cx = (b.X + a.X) / 2;
+	int cy = (a.Y + b.Y) / 2;
+	Point2D tl(cx - 10, cy - 10);
+	Rect clip = Get_Title_Screen_Area();
+	Rect rect(tl.X + 1, tl.Y + 1, 19, 19);
+	CompositeSurface->Draw_Rect(clip, rect, outline);
+	Shrink_Rect(rect);
+	CompositeSurface->Fill_Rect(clip, rect, fill);
+	Point2D pos = tl;
+	Rect bounds = clip;
+	Point2D size(MouseClass::MouseShapes->Get_Width(), MouseClass::MouseShapes->Get_Height());
+	pos = Point2D(cx - size.X / 2 - 1, cy - size.Y / 2);
+	Draw_Shape(*CompositeSurface, *MouseDrawer, MouseClass::MouseShapes, frame, pos, bounds, (ShapeFlags_Type)0x400);
+}
+
 // FUNCTION: GAMEMD 0x0063D810
 void __fastcall Planning_Draw_Line(Point2D p1, Point2D p2, int spread, int color, bool dashed)
 {
@@ -3128,7 +3201,6 @@ void __fastcall Planning_Draw_Dashed_Thick_Line(Point2D p1, Point2D p2, int widt
 
 // FUNCTION: GAMEMD 0x0063DB20
 // ?Is_Point_Within@?$TRect@H@@QBE_NABV?$TPoint2D@H@@@Z
-template class TRect<int>;
 
 // TEMPLATE: GAMEMD 0x0063DC80
 // ?Clear@?$DynamicVectorClass@PAVEventClass@@@@UAEXXZ
@@ -3136,7 +3208,6 @@ template class TRect<int>;
 // ?ID@?$DynamicVectorClass@PAVEventClass@@@@UAEHPBQAVEventClass@@@Z
 // TEMPLATE: GAMEMD 0x0063DCD0
 // ?GetItem@?$VectorClass@PAVEventClass@@@@UBEPAVEventClass@@H@Z
-template class DynamicVectorClass<EventClass *>;
 
 // TEMPLATE: GAMEMD 0x0063DCE0
 // ?Clear@?$DynamicVectorClass@PAVPlanningTokenClass@@@@UAEXXZ
@@ -3144,7 +3215,6 @@ template class DynamicVectorClass<EventClass *>;
 // ?ID@?$DynamicVectorClass@PAVPlanningTokenClass@@@@UAEHPBQAVPlanningTokenClass@@@Z
 // TEMPLATE: GAMEMD 0x0063DD30
 // ?GetItem@?$VectorClass@PAVPlanningTokenClass@@@@UBEPAVPlanningTokenClass@@H@Z
-template class DynamicVectorClass<PlanningTokenClass *>;
 
 // TEMPLATE: GAMEMD 0x0063DD40
 // ??8?$VectorClass@PAVPlanningMemberClass@@@@UBE_NABV0@@Z
@@ -3154,7 +3224,6 @@ template class DynamicVectorClass<PlanningTokenClass *>;
 // ?ID@?$VectorClass@PAVPlanningMemberClass@@@@UAEHABQAVPlanningMemberClass@@@Z
 // TEMPLATE: GAMEMD 0x0063DEA0
 // ?ID@?$VectorClass@PAVPlanningMemberClass@@@@UAEHPBQAVPlanningMemberClass@@@Z
-template class VectorClass<PlanningMemberClass *>;
 
 // TEMPLATE: GAMEMD 0x0063DEC0
 // ??0?$DynamicVectorClass@PAVPlanningMemberClass@@@@QAE@IPBQAVPlanningMemberClass@@@Z
@@ -3162,7 +3231,6 @@ template class VectorClass<PlanningMemberClass *>;
 // ?Resize@?$DynamicVectorClass@PAVPlanningMemberClass@@@@UAE_NHPBQAVPlanningMemberClass@@@Z
 // TEMPLATE: GAMEMD 0x0063E020
 // ?ID@?$DynamicVectorClass@PAVPlanningMemberClass@@@@UAEHABQAVPlanningMemberClass@@@Z
-template class DynamicVectorClass<PlanningMemberClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E050
 // ??8?$VectorClass@PAVPlanningBranchClass@@@@UBE_NABV0@@Z
@@ -3172,7 +3240,6 @@ template class DynamicVectorClass<PlanningMemberClass *>;
 // ?ID@?$VectorClass@PAVPlanningBranchClass@@@@UAEHABQAVPlanningBranchClass@@@Z
 // TEMPLATE: GAMEMD 0x0063E1B0
 // ?ID@?$VectorClass@PAVPlanningBranchClass@@@@UAEHPBQAVPlanningBranchClass@@@Z
-template class VectorClass<PlanningBranchClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E1D0
 // ??0?$DynamicVectorClass@PAVPlanningBranchClass@@@@QAE@IPBQAVPlanningBranchClass@@@Z
@@ -3180,7 +3247,6 @@ template class VectorClass<PlanningBranchClass *>;
 // ?Resize@?$DynamicVectorClass@PAVPlanningBranchClass@@@@UAE_NHPBQAVPlanningBranchClass@@@Z
 // TEMPLATE: GAMEMD 0x0063E2E0
 // ?ID@?$DynamicVectorClass@PAVPlanningBranchClass@@@@UAEHABQAVPlanningBranchClass@@@Z
-template class DynamicVectorClass<PlanningBranchClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E310
 // ??8?$VectorClass@PAVPlanningNodeClass@@@@UBE_NABV0@@Z
@@ -3190,17 +3256,14 @@ template class DynamicVectorClass<PlanningBranchClass *>;
 // ?Clear@?$VectorClass@PAVPlanningNodeClass@@@@UAEXXZ
 // TEMPLATE: GAMEMD 0x0063E430
 // ?ID@?$VectorClass@PAVPlanningNodeClass@@@@UAEHABQAVPlanningNodeClass@@@Z
-template class VectorClass<PlanningNodeClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E470
 // ?ID@?$VectorClass@PAVPlanningNodeClass@@@@UAEHPBQAVPlanningNodeClass@@@Z
-template class VectorClass<PlanningNodeClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E490
 // ?Resize@?$DynamicVectorClass@PAVPlanningNodeClass@@@@UAE_NHPBQAVPlanningNodeClass@@@Z
 // TEMPLATE: GAMEMD 0x0063E620
 // ?ID@?$DynamicVectorClass@PAVPlanningNodeClass@@@@UAEHABQAVPlanningNodeClass@@@Z
-template class DynamicVectorClass<PlanningNodeClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E650
 // ??8?$VectorClass@PAVEventClass@@@@UBE_NABV0@@Z
@@ -3212,7 +3275,6 @@ template class DynamicVectorClass<PlanningNodeClass *>;
 // ?ID@?$VectorClass@PAVEventClass@@@@UAEHABQAVEventClass@@@Z
 // TEMPLATE: GAMEMD 0x0063E7B0
 // ?ID@?$VectorClass@PAVEventClass@@@@UAEHPBQAVEventClass@@@Z
-template class VectorClass<EventClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E7D0
 // ?Resize@?$DynamicVectorClass@PAVEventClass@@@@UAE_NHPBQAVEventClass@@@Z
@@ -3220,7 +3282,6 @@ template class VectorClass<EventClass *>;
 // ?Add@?$DynamicVectorClass@PAVEventClass@@@@QAE_NABQAVEventClass@@@Z
 // TEMPLATE: GAMEMD 0x0063E8D0
 // ?ID@?$DynamicVectorClass@PAVEventClass@@@@UAEHABQAVEventClass@@@Z
-template class DynamicVectorClass<EventClass *>;
 
 // TEMPLATE: GAMEMD 0x0063E950
 // ??8?$VectorClass@PAVPlanningTokenClass@@@@UBE_NABV0@@Z
@@ -3230,11 +3291,9 @@ template class DynamicVectorClass<EventClass *>;
 // ?Clear@?$VectorClass@PAVPlanningTokenClass@@@@UAEXXZ
 // TEMPLATE: GAMEMD 0x0063EA70
 // ?ID@?$VectorClass@PAVPlanningTokenClass@@@@UAEHABQAVPlanningTokenClass@@@Z
-template class VectorClass<PlanningTokenClass *>;
 
 // TEMPLATE: GAMEMD 0x0063EAB0
 // ?ID@?$VectorClass@PAVPlanningTokenClass@@@@UAEHPBQAVPlanningTokenClass@@@Z
-template class VectorClass<PlanningTokenClass *>;
 
 // TEMPLATE: GAMEMD 0x0063EAD0
 // ?Resize@?$DynamicVectorClass@PAVPlanningTokenClass@@@@UAE_NHPBQAVPlanningTokenClass@@@Z
@@ -3242,94 +3301,39 @@ template class VectorClass<PlanningTokenClass *>;
 // ?Add@?$DynamicVectorClass@PAVPlanningTokenClass@@@@QAE_NABQAVPlanningTokenClass@@@Z
 // TEMPLATE: GAMEMD 0x0063EC20
 // ?ID@?$DynamicVectorClass@PAVPlanningTokenClass@@@@UAEHABQAVPlanningTokenClass@@@Z
-template class DynamicVectorClass<PlanningTokenClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063EC50
 // ??_G?$VectorClass@PAVPlanningMemberClass@@@@UAEPAXI@Z
-template class VectorClass<PlanningMemberClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063ECA0
 // ??_G?$DynamicVectorClass@PAVPlanningMemberClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<PlanningMemberClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063ECF0
 // ??_G?$VectorClass@PAVPlanningBranchClass@@@@UAEPAXI@Z
-template class VectorClass<PlanningBranchClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063ED40
 // ??_G?$DynamicVectorClass@PAVPlanningBranchClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<PlanningBranchClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063ED90
 // ??_G?$VectorClass@PAVPlanningNodeClass@@@@UAEPAXI@Z
-template class VectorClass<PlanningNodeClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063EDE0
 // ??_G?$DynamicVectorClass@PAVPlanningNodeClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<PlanningNodeClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063EE80
 // ??_G?$DynamicVectorClass@PAVEventClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<EventClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063EED0
 // ??_G?$VectorClass@PAVPlanningTokenClass@@@@UAEPAXI@Z
-template class VectorClass<PlanningTokenClass *>;
 
 // SYNTHETIC: GAMEMD 0x0063EF20
 // ??_G?$DynamicVectorClass@PAVPlanningTokenClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<PlanningTokenClass *>;
 
 // TEMPLATE: GAMEMD 0x0063EFB0
 // ??0?$VectorClass@PAVPlanningNodeClass@@@@QAE@HPBQAVPlanningNodeClass@@@Z
-template class VectorClass<PlanningNodeClass *>;
 
 // TEMPLATE: GAMEMD 0x0063F000
 // ?Delete_Index@?$DynamicVectorClass@PAVTechnoClass@@@@QAE_NH@Z
-template class DynamicVectorClass<TechnoClass *>;
-
-extern void __cdecl FUN_004068E0(char const * format, ...);
-
-// FUNCTION: GAMEMD 0x00634B20
-void __fastcall FUN_00634B20(PlanningNodeClass * node)
-{
-	int branch_count = node->PlanningBranches.Count();
-	for (int branch_index = 0; branch_index < branch_count; ++branch_index) {
-		PlanningBranchClass * branch = node->PlanningBranches[branch_index];
-		int count = branch->Get_Count();
-		EventClass event = branch->Get_Event();
-		Coord origin = Planning_Event_Coord(event);
-		FUN_004068E0("Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
-			branch_index, count, origin.X, origin.Y, origin.Z);
-		int member_count = node->PlanningMembers.Count();
-		for (int member_index = 0; member_index < member_count; ++member_index) {
-			PlanningMemberClass * member = node->PlanningMembers[member_index];
-			if (member->Get_Branch() == branch_index) {
-				TechnoClass * owner = member->Get_Owner();
-				char const * name = owner->Class_Of()->IniName;
-				Cell cell = owner->Get_Cell();
-				FUN_004068E0("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
-			}
-		}
-	}
-	int count = node->LoopBranch.Get_Count();
-	if (count > 0) {
-		EventClass event = node->LoopBranch.Get_Event();
-		Coord origin = Planning_Event_Coord(event);
-		FUN_004068E0("Loop Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
-			node->LoopBranchIndex, count, origin.X, origin.Y, origin.Z);
-		int member_count = node->PlanningMembers.Count();
-		for (int member_index = 0; member_index < member_count; ++member_index) {
-			PlanningMemberClass * member = node->PlanningMembers[member_index];
-			if (member->Get_Active()) {
-				TechnoClass * owner = member->Get_Owner();
-				char const * name = owner->Class_Of()->IniName;
-				Cell cell = owner->Get_Cell();
-				FUN_004068E0("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
-			}
-		}
-	}
-}
 
 // FUNCTION: GAMEMD 0x006395B0
 void __fastcall Planning_Path_Add(TechnoClass * techno, PlanningNodeClass * node)
@@ -3382,36 +3386,6 @@ void __fastcall Planning_Update(void)
 	}
 	Reset_Planning_Command_Flags();
 	DAT_00AC4C08 = false;
-}
-
-// FUNCTION: GAMEMD 0x00638F90
-PlanningNodeClass * __fastcall Planning_Node_At(Point2D point)
-{
-	return Hover_Node_At(point);
-}
-
-// FUNCTION: GAMEMD 0x0063AB60
-bool __stdcall Planning_Mouse_Move(int x, int y)
-{
-	if (!PlanningNodeClass::PlanningModeActive) {
-		return false;
-	}
-	if (DAT_00AC4CB0) {
-		return false;
-	}
-	PlanningNodeClass * sel = DAT_00AC4C38;
-	PlanningNodeClass * hit = Planning_Node_At(Point2D(x, y));
-	if (sel == NULL) {
-		if (hit == NULL) {
-			return false;
-		}
-		Map.Set_Default_Mouse(MOUSE_NORMAL, true);
-	} else if (hit != sel) {
-		Map.Set_Default_Mouse(MOUSE_NORMAL, false);
-	} else {
-		Map.Set_Default_Mouse(MOUSE_NORMAL, true);
-	}
-	return true;
 }
 
 bool __fastcall Planning_Add_Order(TechnoClass * techno, EventClass * event);

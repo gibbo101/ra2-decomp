@@ -2119,6 +2119,48 @@ int __cdecl FUN_00781CF0(UserSort const * a, UserSort const * b)
 	return strcmpi(b->Name, a->Name);
 }
 
+// FUNCTION: GAMEMD 0x00781D20
+void __fastcall FUN_00781D20(bool ascending)
+{
+	ArrayList<User> copy;
+	int count = g_UserList.length();
+	UserSort * sorted = new UserSort[count];
+	if (!sorted) {
+		return;
+	}
+	User temp;
+	memset(&temp, 0, sizeof(temp));
+	for (int i = 0; i < count; i++) {
+		g_UserList.get(temp, i);
+		sorted[i].Index = i;
+		sorted[i].Name = new char[10];
+		if (!sorted[i].Name) {
+			return;
+		}
+		strcpy(sorted[i].Name, (char *)temp.name);
+		sorted[i].Flag = temp.flags & 1;
+		copy.addTail(temp);
+	}
+	g_UserList.clear();
+	if (ascending) {
+		qsort(sorted, count, sizeof(UserSort), (CompareFn)FUN_00781CC0);
+	} else {
+		qsort(sorted, count, sizeof(UserSort), (CompareFn)FUN_00781CF0);
+	}
+	int k;
+	for (k = 0; k < count; k++) {
+		copy.get(temp, sorted[k].Index);
+		g_UserList.addTail(temp);
+	}
+	copy.clear();
+	for (k = 0; k < count; k++) {
+		if (sorted[k].Name) {
+			delete sorted[k].Name;
+		}
+	}
+	delete sorted;
+}
+
 // FUNCTION: GAMEMD 0x00781FB0
 void __fastcall FUN_00781FB0(User * user, bool ascending)
 {
@@ -2182,48 +2224,6 @@ void __fastcall FUN_00781FB0(User * user, bool ascending)
 		}
 		g_UserList.add(*user, pos);
 	}
-}
-
-// FUNCTION: GAMEMD 0x00781D20
-void __fastcall FUN_00781D20(bool ascending)
-{
-	ArrayList<User> copy;
-	int count = g_UserList.length();
-	UserSort * sorted = new UserSort[count];
-	if (!sorted) {
-		return;
-	}
-	User temp;
-	memset(&temp, 0, sizeof(temp));
-	for (int i = 0; i < count; i++) {
-		g_UserList.get(temp, i);
-		sorted[i].Index = i;
-		sorted[i].Name = new char[10];
-		if (!sorted[i].Name) {
-			return;
-		}
-		strcpy(sorted[i].Name, (char *)temp.name);
-		sorted[i].Flag = temp.flags & 1;
-		copy.addTail(temp);
-	}
-	g_UserList.clear();
-	if (ascending) {
-		qsort(sorted, count, sizeof(UserSort), (CompareFn)FUN_00781CC0);
-	} else {
-		qsort(sorted, count, sizeof(UserSort), (CompareFn)FUN_00781CF0);
-	}
-	int k;
-	for (k = 0; k < count; k++) {
-		copy.get(temp, sorted[k].Index);
-		g_UserList.addTail(temp);
-	}
-	copy.clear();
-	for (k = 0; k < count; k++) {
-		if (sorted[k].Name) {
-			delete sorted[k].Name;
-		}
-	}
-	delete sorted;
 }
 
 int __cdecl FUN_00783520(const char * a, const char * b);
@@ -4112,8 +4112,6 @@ bool __fastcall Connect_To_Server(Server * server)
 	return true;
 }
 
-template char ArrayList<Server>::getPointer(Server **, int) const;
-template char ArrayList<Server>::growVector(void);
 
 // FUNCTION: GAMEMD 0x00786D90
 bool Connect_To_Selected_Server(void)
@@ -13754,40 +13752,6 @@ update_dialog:
 	return S_OK;
 }
 
-// FUNCTION: GAMEMD 0x007A8DA0
-STDMETHODIMP CChatEventSink::OnPublicMessage(HRESULT result, Channel * channel, User * user, LPCSTR text)
-{
-	if (g_PlayingNetGame)
-		return 0;
-	if (result < 0)
-		return 0;
-	if (Is_Internal_Session()) {
-		if (user->flags & 1) {
-			Handle_Matchmaking_Command(text, false);
-			return 0;
-		}
-		return 0;
-	}
-	bool allowed;
-	{
-		Wstring narrow(text);
-		allowed = Is_User_Message_Shown(user);
-	}
-	if (!allowed)
-		return 0;
-	if (!FUN_0077D4C0(user))
-		return 0;
-	WideWstring wide = Widen(text);
-	int color = ColorUser;
-	if (user->flags & 1) {
-		color = ColorOp;
-	}
-	if (stricmp(Session.Handle, (char *)user->name) != 0) {
-		PMessagePrintf(color, L"[%hs] : %s", user->name, wide.get());
-	}
-	return 0;
-}
-
 extern bool IsRandomMap;
 extern int DAT_008316A4;
 bool Slots_Filled(void);
@@ -13990,6 +13954,40 @@ request_done:
 	}
 	}
 	return S_OK;
+}
+
+// FUNCTION: GAMEMD 0x007A8DA0
+STDMETHODIMP CChatEventSink::OnPublicMessage(HRESULT result, Channel * channel, User * user, LPCSTR text)
+{
+	if (g_PlayingNetGame)
+		return 0;
+	if (result < 0)
+		return 0;
+	if (Is_Internal_Session()) {
+		if (user->flags & 1) {
+			Handle_Matchmaking_Command(text, false);
+			return 0;
+		}
+		return 0;
+	}
+	bool allowed;
+	{
+		Wstring narrow(text);
+		allowed = Is_User_Message_Shown(user);
+	}
+	if (!allowed)
+		return 0;
+	if (!FUN_0077D4C0(user))
+		return 0;
+	WideWstring wide = Widen(text);
+	int color = ColorUser;
+	if (user->flags & 1) {
+		color = ColorOp;
+	}
+	if (stricmp(Session.Handle, (char *)user->name) != 0) {
+		PMessagePrintf(color, L"[%hs] : %s", user->name, wide.get());
+	}
+	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007A8ED0
@@ -14920,11 +14918,6 @@ STDMETHODIMP CChatEventSink::OnBuddyDelete(HRESULT result, User * buddy_deleted)
 // SYNTHETIC: GAMEMD 0x007AC5D0
 // ??_GWonlineStringDialogControl@@UAEPAXI@Z
 
-// FUNCTION: GAMEMD 0x007AC610
-WonlineStringDialogControl::WonlineStringDialogControl(void)
-{
-}
-
 // FUNCTION: GAMEMD 0x007AC4C0
 STDMETHODIMP CChatEventSink::OnServerTime(HRESULT result, time_t stime)
 {
@@ -14941,6 +14934,11 @@ STDMETHODIMP CChatEventSink::OnInsiderStatus(HRESULT result, User * users)
 STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 {
 	return 0;
+}
+
+// FUNCTION: GAMEMD 0x007AC610
+WonlineStringDialogControl::WonlineStringDialogControl(void)
+{
 }
 
 // SYNTHETIC: GAMEMD 0x007AC4F0 SYMBOL
@@ -14980,7 +14978,6 @@ STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 // TEMPLATE: GAMEMD 0x007AC9C0
 // ?GetItem@?$VectorClass@PAUtConnInfoStruct@@@@UBEPAUtConnInfoStruct@@H@Z
 struct tConnInfoStruct;
-template class DynamicVectorClass<tConnInfoStruct *>;
 
 // TEMPLATE: GAMEMD 0x007AD090
 // ??8?$VectorClass@PAUtConnInfoStruct@@@@UBE_NABV0@@Z
@@ -14988,7 +14985,6 @@ template class DynamicVectorClass<tConnInfoStruct *>;
 // ?Resize@?$VectorClass@PAUtConnInfoStruct@@@@UAE_NHPBQAUtConnInfoStruct@@@Z
 // TEMPLATE: GAMEMD 0x007AD180
 // ?Clear@?$VectorClass@PAUtConnInfoStruct@@@@UAEXXZ
-template class VectorClass<tConnInfoStruct *>;
 
 // TEMPLATE: GAMEMD 0x007AC9D0
 // ?getPointer@?$ArrayList@UServer@@@@QBEDPAPAUServer@@H@Z
@@ -15064,16 +15060,9 @@ template class VectorClass<tConnInfoStruct *>;
 
 // TEMPLATE: GAMEMD 0x007ADA70
 // ?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ
-template char ArrayList<Channel>::add(Channel &, int);
-template char ArrayList<Channel>::shrinkVector(void);
-template char ArrayList<User>::add(User &, int);
-template char ArrayList<User>::get(User &, int) const;
-template char ArrayList<User>::growVector(void);
-template char ArrayList<User>::shrinkVector(void);
 
 // TEMPLATE: GAMEMD 0x007ADB00
 // ?add@?$ArrayList@H@@QAEDAAHH@Z
-template class ArrayList<int>;
 
 // TEMPLATE: GAMEMD 0x007ADC60
 // ?getPointer@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@PAPAULadder@@@Z
@@ -15089,7 +15078,6 @@ template class ArrayList<int>;
 
 // TEMPLATE: GAMEMD 0x007AE0C0
 // ?keyHash@?$Dictionary@VWstring@@ULadder@@@@AAEIAAVWstring@@@Z
-template class Dictionary<Wstring, Ladder>;
 
 // TEMPLATE: GAMEMD 0x007AE0E0
 // ?expand@?$Dictionary@VWstring@@UHighscore@@@@AAEXXZ
@@ -15108,27 +15096,18 @@ template class Dictionary<Wstring, Ladder>;
 
 // TEMPLATE: GAMEMD 0x007AE5B0
 // ?keyHash@?$Dictionary@VWstring@@H@@AAEIAAVWstring@@@Z
-template class Dictionary<Wstring, Highscore>;
-template class Dictionary<Wstring, int>;
 
 // TEMPLATE: GAMEMD 0x007AE5D0
 // ?add@?$ArrayList@VWstring@@@@QAEDAAVWstring@@H@Z
 
 // TEMPLATE: GAMEMD 0x007AE730
 // ?shrinkVector@?$ArrayList@VWstring@@@@AAEDXZ
-template void ArrayList<Wstring>::clear(void);
-template char ArrayList<Wstring>::remove(int);
-template char ArrayList<Wstring>::get(Wstring &, int) const;
-template char ArrayList<Wstring>::add(Wstring &, int);
-template char ArrayList<Wstring>::growVector(void);
-template char ArrayList<Wstring>::shrinkVector(void);
 
 // TEMPLATE: GAMEMD 0x007AE7C0
 // ?getPointer@?$Dictionary@VWstring@@W4WolEntryState@@@@QAEDAAVWstring@@PAPAW4WolEntryState@@@Z
 
 // TEMPLATE: GAMEMD 0x007AE830
 // ?shrink@?$Dictionary@VWstring@@W4WolEntryState@@@@AAEXXZ
-template class Dictionary<Wstring, WolEntryState>;
 
 // TEMPLATE: GAMEMD 0x007AE8E0
 // ?getPointer@?$Dictionary@VWstring@@UChannel@@@@QAEDAAVWstring@@PAPAUChannel@@@Z
@@ -15141,7 +15120,6 @@ template class Dictionary<Wstring, WolEntryState>;
 
 // TEMPLATE: GAMEMD 0x007AECB0
 // ?keyHash@?$Dictionary@VWstring@@UChannel@@@@AAEIAAVWstring@@@Z
-template class Dictionary<Wstring, Channel>;
 
 // TEMPLATE: GAMEMD 0x007AECD0
 // ??0?$VectorClass@PAUtConnInfoStruct@@@@QAE@HPBQAUtConnInfoStruct@@@Z

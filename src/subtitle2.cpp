@@ -110,6 +110,27 @@ DynamicVectorClass<SubTitle *> * SubTitleParserClass::Get_Sub_Titles(char const 
 	return subtitles;
 }
 
+// FUNCTION: GAMEMD 0x006CA1E0
+bool SubTitleParserClass::Find_Movie_Entry(char const * moviename)
+{
+	wchar_t movie[32];
+	mbstowcs(movie, moviename, 32);
+	wchar_t * line;
+	while ((line = Get_Next_Line()) != NULL) {
+		if (_wcsnicmp(line, L"BeginMovie", wcslen(L"BeginMovie")) == 0) {
+			wchar_t * name = wcschr(line, L' ');
+			if (name) {
+				wcstrim(name);
+				if (_wcsicmp(name, movie) == 0) {
+					FUN_004068E0("Found movie entry %s\n", moviename);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 // FUNCTION: GAMEMD 0x006CA310
 bool SubTitleParserClass::Parse_Sub_Title(wchar_t * string, SubTitle * subtitle)
 {
@@ -188,6 +209,43 @@ void __stdcall Dispatch_Variable(wchar_t const * name, wchar_t * value, SubTitle
 			var = entry;
 		}
 	}
+}
+
+// FUNCTION: GAMEMD 0x006CA940
+inline bool __fastcall FUN_006CA940(Straw * straw, wchar_t * buffer, int length)
+{
+	buffer[0] = 0;
+	bool eof = false;
+	int count = 0;
+
+	while (count < length) {
+		wchar_t c;
+		if (straw->Get(&c, 2) != 2) {
+			eof = true;
+			break;
+		}
+		if (c == 0xA) {
+			break;
+		}
+		if (c != 0xD) {
+			buffer[count++] = c;
+		}
+	}
+	buffer[count] = 0;
+	return eof;
+}
+
+// FUNCTION: GAMEMD 0x006CA4F0
+wchar_t * SubTitleParserClass::Get_Next_Line(void)
+{
+	bool eof = false;
+	while (!eof) {
+		eof = FUN_006CA940(&mInput, mBuffer, 1024);
+		++mLineNumber;
+		wchar_t * line = wcstrim(mBuffer);
+		if (wcslen(line) > 0 && *line != L';') return line;
+	}
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x006CA5A0
@@ -296,7 +354,6 @@ void __fastcall Parse_Text(wchar_t * value, SubTitle * subtitle)
 // ?ID@?$DynamicVectorClass@PAVSubTitle@@@@UAEHPBQAVSubTitle@@@Z
 // TEMPLATE: GAMEMD 0x006CA810
 // ?GetItem@?$VectorClass@PAVSubTitle@@@@UBEPAVSubTitle@@H@Z
-template class DynamicVectorClass<SubTitle *>;
 
 // TEMPLATE: GAMEMD 0x006CA820
 // ??8?$VectorClass@PAVSubTitle@@@@UBE_NABV0@@Z
@@ -304,31 +361,6 @@ template class DynamicVectorClass<SubTitle *>;
 // ?Resize@?$DynamicVectorClass@PAVSubTitle@@@@UAE_NHPBQAVSubTitle@@@Z
 // TEMPLATE: GAMEMD 0x006CA910
 // ?ID@?$DynamicVectorClass@PAVSubTitle@@@@UAEHABQAVSubTitle@@@Z
-template class VectorClass<SubTitle *>;
-
-// FUNCTION: GAMEMD 0x006CA940
-bool __fastcall FUN_006CA940(Straw * straw, wchar_t * buffer, int length)
-{
-	buffer[0] = 0;
-	bool eof = false;
-	int count = 0;
-
-	while (count < length) {
-		wchar_t c;
-		if (straw->Get(&c, 2) != 2) {
-			eof = true;
-			break;
-		}
-		if (c == 0xA) {
-			break;
-		}
-		if (c != 0xD) {
-			buffer[count++] = c;
-		}
-	}
-	buffer[count] = 0;
-	return eof;
-}
 
 // SYNTHETIC: GAMEMD 0x006CA9C0
 // ??_G?$DynamicVectorClass@PAVSubTitle@@@@UAEPAXI@Z
@@ -345,37 +377,3 @@ bool __fastcall FUN_006CA940(Straw * straw, wchar_t * buffer, int length)
 // ??_G?$VectorClass@PAVSubTitle@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x006CABA0
 // ??0?$VectorClass@PAVSubTitle@@@@QAE@HPBQAVSubTitle@@@Z
-
-// FUNCTION: GAMEMD 0x006CA4F0
-wchar_t * SubTitleParserClass::Get_Next_Line(void)
-{
-	bool eof = false;
-	while (!eof) {
-		eof = FUN_006CA940(&mInput, mBuffer, 1024);
-		++mLineNumber;
-		wchar_t * line = wcstrim(mBuffer);
-		if (wcslen(line) > 0 && *line != L';') return line;
-	}
-	return NULL;
-}
-
-// FUNCTION: GAMEMD 0x006CA1E0
-bool SubTitleParserClass::Find_Movie_Entry(char const * moviename)
-{
-	wchar_t movie[32];
-	mbstowcs(movie, moviename, 32);
-	wchar_t * line;
-	while ((line = Get_Next_Line()) != NULL) {
-		if (_wcsnicmp(line, L"BeginMovie", wcslen(L"BeginMovie")) == 0) {
-			wchar_t * name = wcschr(line, L' ');
-			if (name) {
-				wcstrim(name);
-				if (_wcsicmp(name, movie) == 0) {
-					FUN_004068E0("Found movie entry %s\n", moviename);
-					return true;
-				}
-			}
-		}
-	}
-	return false;
-}

@@ -2514,7 +2514,6 @@ HouseClass * TActionClass::FindHouseByIndex(TriggerClass * trig, int index) cons
 // ??0?$TStringID@$0BP@@@QAE@PBD@Z
 // TEMPLATE: GAMEMD 0x006E47C0
 // ??4?$TStringID@$0BP@@@QAE?AU0@ABU0@@Z
-template struct TStringID<31>;
 
 // TEMPLATE: GAMEMD 0x006E47F0
 // ?Clear@?$DynamicVectorClass@PAVTActionClass@@@@UAEXXZ
@@ -2532,13 +2531,11 @@ template struct TStringID<31>;
 // ?ID@?$VectorClass@PAVTActionClass@@@@UAEHABQAVTActionClass@@@Z
 // TEMPLATE: GAMEMD 0x006E49B0
 // ?ID@?$VectorClass@PAVTActionClass@@@@UAEHPBQAVTActionClass@@@Z
-template class VectorClass<TActionClass *>;
 
 // TEMPLATE: GAMEMD 0x006E49D0
 // ?Resize@?$DynamicVectorClass@PAVTActionClass@@@@UAE_NHPBQAVTActionClass@@@Z
 // TEMPLATE: GAMEMD 0x006E4A80
 // ?ID@?$DynamicVectorClass@PAVTActionClass@@@@UAEHABQAVTActionClass@@@Z
-template class DynamicVectorClass<TActionClass *>;
 
 // SYNTHETIC: GAMEMD 0x006E4AB0
 // ??_G?$VectorClass@PAVTActionClass@@@@UAEPAXI@Z

@@ -504,5 +504,3 @@ RTTIType TemporalClass::Fetch_RTTI(void) const
 // ??_G?$VectorClass@PAVTemporalClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x0071B550
 // ??_G?$DynamicVectorClass@PAVTemporalClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<TemporalClass *>;
-template class VectorClass<TemporalClass *>;

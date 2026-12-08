@@ -12651,7 +12651,7 @@ address,name,result,size,source,symbol
 0x00691040,??_GScoreFontClass@@UAEPAXI@Z,MATCH,96,src/score.cpp,??_GScoreFontClass@@UAEPAXI@Z
 0x006910A0,??_GScoreFullFontClass@@UAEPAXI@Z,MATCH,96,src/score.cpp,??_GScoreFullFontClass@@UAEPAXI@Z
 0x00691100,??_GScoreBigFontClass@@UAEPAXI@Z,MATCH,96,src/score.cpp,??_GScoreBigFontClass@@UAEPAXI@Z
-0x00691160,?Add@?$DynamicVectorClass@PAVSfxEntry@@@@QAE_NABQAVSfxEntry@@@Z,MATCH,80,src/score.cpp,?Add@?$DynamicVectorClass@PAVSfxEntry@@@@QAE_NABQAVSfxEntry@@@Z
+0x00691160,?Add@?$DynamicVectorClass@PAVScoreAnimClass@@@@QAE_NABQAVScoreAnimClass@@@Z,MATCH,80,src/score.cpp,?Add@?$DynamicVectorClass@PAVScoreAnimClass@@@@QAE_NABQAVScoreAnimClass@@@Z
 0x006911B0,_$E2,MATCH,40,src/script.cpp,_$E2
 0x006911E0,_$E5,MATCH,19,src/script.cpp,_$E5
 0x00691200,_$E8,MATCH,19,src/script.cpp,_$E8
@@ -17717,7 +17717,7 @@ address,name,result,size,source,symbol
 0x0076EF80,WorldDominationTour::Selection::End,MATCH,91,src/wdtsel.cpp,?End@Selection@WorldDominationTour@@QAEXXZ
 0x0076EFE0,??_GSelection@WorldDominationTour@@UAEPAXI@Z,MATCH,30,src/wdtsel.cpp,??_GSelection@WorldDominationTour@@UAEPAXI@Z
 0x0076F000,?FUN_0076F000@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z,MATCH,26,src/wdtsel.cpp,?FUN_0076F000@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z
-0x0076F020,?Get@?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ,MATCH,4,src/wdtsel.cpp,?Get@?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ
+0x0076F020,??C?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ,MATCH,4,src/wdtsel.cpp,??C?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ
 0x0076F030,??0?$rc_ptr@VTerritory@WorldDominationTour@@@@QAE@ABV0@@Z,MATCH,35,src/wdtsel.cpp,??0?$rc_ptr@VTerritory@WorldDominationTour@@@@QAE@ABV0@@Z
 0x0076F060,??1?$rc_ptr@VTerritory@WorldDominationTour@@@@UAE@XZ,MATCH,11,src/wdtsel.cpp,??1?$rc_ptr@VTerritory@WorldDominationTour@@@@UAE@XZ
 0x0076F070,??C?$rc_ptr@VTerritory@WorldDominationTour@@@@QBEPAVTerritory@WorldDominationTour@@XZ,MATCH,4,src/wdtsel.cpp,??C?$rc_ptr@VTerritory@WorldDominationTour@@@@QBEPAVTerritory@WorldDominationTour@@XZ

@@ -646,11 +646,9 @@ void __fastcall Game::BlitMovie(void)
 // ?ID@?$DynamicVectorClass@PBD@@UAEHPBQBD@Z
 // TEMPLATE: GAMEMD 0x005C0AC0
 // ?GetItem@?$VectorClass@PBD@@UBEPBDH@Z
-template class DynamicVectorClass<MovieHandle *>;
 
 // TEMPLATE: GAMEMD 0x005C0AD0
 // ??8?$VectorClass@PBD@@UBE_NABV0@@Z
-template class VectorClass<MovieHandle *>;
 
 // TEMPLATE: GAMEMD 0x005C0B10
 // ?Resize@?$VectorClass@PBD@@UAE_NHPBQBD@Z
@@ -660,7 +658,6 @@ template class VectorClass<MovieHandle *>;
 // ?ID@?$VectorClass@PBD@@UAEHABQBD@Z
 // TEMPLATE: GAMEMD 0x005C0C30
 // ?ID@?$VectorClass@PBD@@UAEHPBQBD@Z
-template class VectorClass<char const *>;
 
 // TEMPLATE: GAMEMD 0x005C0C50
 // ?Resize@?$DynamicVectorClass@PBD@@UAE_NHPBQBD@Z
@@ -670,7 +667,6 @@ template class VectorClass<char const *>;
 // ??_G?$VectorClass@PBD@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005C0D80
 // ??_G?$DynamicVectorClass@PBD@@UAEPAXI@Z
-template class DynamicVectorClass<char const *>;
 
 #include "mpbattle.h"
 

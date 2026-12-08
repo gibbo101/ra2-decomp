@@ -323,25 +323,6 @@ void OptionsClass::Load_Settings(void)
 	Setup_Dest_Net();
 }
 
-// FUNCTION: GAMEMD 0x005FB2E0
-int OptionsClass::Normalize_Delay(int delay) const
-{
-	static int _adjust[][MAX_SPEED_SETTING + 1] = {
-		{2,2,1,1,1,1,1,1},
-		{3,3,3,2,2,2,1,1},
-		{5,4,4,3,3,2,2,1},
-		{7,6,5,4,4,4,3,2}
-	};
-	if (delay) {
-		if (delay < 5) {
-			delay = _adjust[delay-1][GameSpeed];
-		} else {
-			delay = ((delay * (MAX_SPEED_SETTING + 1)) / (GameSpeed+1));
-		}
-	}
-	return(delay);
-}
-
 // FUNCTION: GAMEMD 0x005FAD10
 void OptionsClass::Save_Settings(void)
 {
@@ -441,6 +422,25 @@ void OptionsClass::Set(void)
 	Set_Shuffle(IsScoreShuffle);
 	Map.Toggle_Cameo_Text(SidebarCameoText);
 	TechnoClass::Set_Action_Lines(ActionLines);
+}
+
+// FUNCTION: GAMEMD 0x005FB2E0
+int OptionsClass::Normalize_Delay(int delay) const
+{
+	static int _adjust[][MAX_SPEED_SETTING + 1] = {
+		{2,2,1,1,1,1,1,1},
+		{3,3,3,2,2,2,1,1},
+		{5,4,4,3,3,2,2,1},
+		{7,6,5,4,4,4,3,2}
+	};
+	if (delay) {
+		if (delay < 5) {
+			delay = _adjust[delay-1][GameSpeed];
+		} else {
+			delay = ((delay * (MAX_SPEED_SETTING + 1)) / (GameSpeed+1));
+		}
+	}
+	return(delay);
 }
 
 
@@ -764,7 +764,6 @@ void OptionsClass::Fill_Movie_List(HWND list)
 
 // TEMPLATE: GAMEMD 0x005FC120
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPBVCommandClass@@@@PAU12@HABU12@@Z
-template IndexClass<int, CommandClass const *>::NodeElement * Binary_Search(IndexClass<int, CommandClass const *>::NodeElement *, int, IndexClass<int, CommandClass const *>::NodeElement const &);
 
 MovieUnlockableInfo MovieUnlockableInfo::Common[] = {
 	{"A00_F00E", "Name:IntroMovie", -1},

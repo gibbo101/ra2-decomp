@@ -339,7 +339,6 @@ HRESULT STDMETHODCALLTYPE TagTypeClass::Save(IStream * stream, BOOL cleardirty)
 
 // TEMPLATE: GAMEMD 0x006E64E0
 // ?Clear@?$DynamicVectorClass@PAVTagTypeClass@@@@UAEXXZ
-template class DynamicVectorClass<TagTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x006E6510
 // ?ID@?$DynamicVectorClass@PAVTagTypeClass@@@@UAEHPBQAVTagTypeClass@@@Z
@@ -361,7 +360,6 @@ template class DynamicVectorClass<TagTypeClass *>;
 // ?ID@?$DynamicVectorClass@PAVTagTypeClass@@@@UAEHABQAVTagTypeClass@@@Z
 // SYNTHETIC: GAMEMD 0x006E67A0
 // ??_G?$VectorClass@PAVTagTypeClass@@@@UAEPAXI@Z
-template class VectorClass<TagTypeClass *>;
 
 // SYNTHETIC: GAMEMD 0x006E67F0
 // ??_G?$DynamicVectorClass@PAVTagTypeClass@@@@UAEPAXI@Z

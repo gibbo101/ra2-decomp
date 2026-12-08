@@ -71,4 +71,3 @@ WorldDominationTour::History::~History(void)
 // ??_GHistory@WorldDominationTour@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x00767C50
 // ??_G?$rc_ptr@VWDTState@@@@UAEPAXI@Z
-template class rc_ptr<WDTState>;

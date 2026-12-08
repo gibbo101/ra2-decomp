@@ -20,37 +20,6 @@ int RandomClass::operator() (int minval, int maxval)
 	return(Pick_Random_Number(*this, minval, maxval));
 }
 
-// FUNCTION: GAMEMD 0x0065C890
-Random3Class::Random3Class(unsigned seed1, unsigned seed2) :
-	Seed(seed1),
-	Index(seed2)
-{
-}
-
-// FUNCTION: GAMEMD 0x0065C8B0
-int Random3Class::operator() (void)
-{
-	int loword = Seed;
-	int hiword = Index++;
-	for (int i = 0; i < 4; i++) {
-		int hihold  = hiword;
-		int temp    = hihold ^  Mix1[i];
-		int itmpl   = temp   &  0xffff;
-		int itmph   = temp   >> 16;
-		temp    = itmpl * itmpl + ~(itmph * itmph);
-		temp    = (temp >> 16) | (temp << 16);
-		hiword  = loword ^ ((temp ^ Mix2[i]) + itmpl * itmph);
-		loword  = hihold;
-	}
-	return(hiword);
-}
-
-// FUNCTION: GAMEMD 0x0065C910
-int Random3Class::operator() (int minval, int maxval)
-{
-	return(Pick_Random_Number(*this, minval, maxval));
-}
-
 // FUNCTION: GAMEMD 0x0065C6D0
 Random2Class::Random2Class(unsigned seed) :
 	Index1(0),
@@ -83,6 +52,37 @@ int Random2Class::operator() (void)
 
 // FUNCTION: GAMEMD 0x0065C7E0
 int Random2Class::operator() (int minval, int maxval)
+{
+	return(Pick_Random_Number(*this, minval, maxval));
+}
+
+// FUNCTION: GAMEMD 0x0065C890
+Random3Class::Random3Class(unsigned seed1, unsigned seed2) :
+	Seed(seed1),
+	Index(seed2)
+{
+}
+
+// FUNCTION: GAMEMD 0x0065C8B0
+int Random3Class::operator() (void)
+{
+	int loword = Seed;
+	int hiword = Index++;
+	for (int i = 0; i < 4; i++) {
+		int hihold  = hiword;
+		int temp    = hihold ^  Mix1[i];
+		int itmpl   = temp   &  0xffff;
+		int itmph   = temp   >> 16;
+		temp    = itmpl * itmpl + ~(itmph * itmph);
+		temp    = (temp >> 16) | (temp << 16);
+		hiword  = loword ^ ((temp ^ Mix2[i]) + itmpl * itmph);
+		loword  = hihold;
+	}
+	return(hiword);
+}
+
+// FUNCTION: GAMEMD 0x0065C910
+int Random3Class::operator() (int minval, int maxval)
 {
 	return(Pick_Random_Number(*this, minval, maxval));
 }

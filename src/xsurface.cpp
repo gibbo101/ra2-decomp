@@ -1037,7 +1037,3 @@ OutCode Compute_Code(double x, double y, Rect const & rect)
 // ?Blit_Copy_Tinted@?$BlitTrans@G@@UBEXPAXPBXHH00HHG@Z
 // TEMPLATE: GAMEMD 0x007BC920
 // ?Blit_Move_Tinted@?$BlitTrans@G@@UBEXPAXPBXHH00HG@Z
-template class BlitPlain<unsigned char>;
-template class BlitPlain<unsigned short>;
-template class BlitTrans<unsigned char>;
-template class BlitTrans<unsigned short>;

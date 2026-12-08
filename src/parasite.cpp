@@ -654,7 +654,6 @@ RTTIType ParasiteClass::Fetch_RTTI(void) const
 
 // TEMPLATE: GAMEMD 0x0062B070
 // ?Clear@?$DynamicVectorClass@PAVParasiteClass@@@@UAEXXZ
-template class DynamicVectorClass<ParasiteClass *>;
 
 // TEMPLATE: GAMEMD 0x0062B0A0
 // ?ID@?$DynamicVectorClass@PAVParasiteClass@@@@UAEHPBQAVParasiteClass@@@Z
@@ -685,7 +684,6 @@ template class DynamicVectorClass<ParasiteClass *>;
 
 // SYNTHETIC: GAMEMD 0x0062B330
 // ??_G?$VectorClass@PAVParasiteClass@@@@UAEPAXI@Z
-template class VectorClass<ParasiteClass *>;
 
 // SYNTHETIC: GAMEMD 0x0062B380
 // ??_G?$DynamicVectorClass@PAVParasiteClass@@@@UAEPAXI@Z

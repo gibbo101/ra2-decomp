@@ -38,7 +38,6 @@ DynamicVectorClass<MFCD *> MoviesMixLocal;
 
 // TEMPLATE: GAMEMD 0x0040D540
 // ?Clear@?$DynamicVectorClass@PAVMixFileClass@@@@UAEXXZ
-template class DynamicVectorClass<MFCD *>;
 
 // TEMPLATE: GAMEMD 0x0040D570
 // ?ID@?$DynamicVectorClass@PAVMixFileClass@@@@UAEHPBQAVMixFileClass@@@Z

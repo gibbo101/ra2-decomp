@@ -276,24 +276,6 @@ static inline void Halt_Stage(StageClass & stage)
 	stage.Set_Step(0);
 }
 
-// FUNCTION: GAMEMD 0x0074DC00
-void VeinholeMonsterClass::Shrink(void)
-{
-	if (GrowthLogic.GrowthQueue != NULL) {
-		int index = 0;
-		int count = abs(Scen->RandomNumber()) % 4 + 1;
-		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
-
-		while (index < count && node != NULL) {
-			Reduce_Veins_At(&Map[Map[node->Element].CellID]);
-			index++;
-			if (index < count) {
-				node = GrowthLogic.GrowthQueue->Extract_Min();
-			}
-		}
-	}
-}
-
 // FUNCTION: GAMEMD 0x0074CE50
 void VeinholeMonsterClass::AI(void)
 {
@@ -556,6 +538,24 @@ void VeinholeMonsterClass::Grow(void)
 				}
 			}
 
+			index++;
+			if (index < count) {
+				node = GrowthLogic.GrowthQueue->Extract_Min();
+			}
+		}
+	}
+}
+
+// FUNCTION: GAMEMD 0x0074DC00
+void VeinholeMonsterClass::Shrink(void)
+{
+	if (GrowthLogic.GrowthQueue != NULL) {
+		int index = 0;
+		int count = abs(Scen->RandomNumber()) % 4 + 1;
+		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
+
+		while (index < count && node != NULL) {
+			Reduce_Veins_At(&Map[Map[node->Element].CellID]);
 			index++;
 			if (index < count) {
 				node = GrowthLogic.GrowthQueue->Extract_Min();
@@ -958,7 +958,6 @@ HRESULT STDMETHODCALLTYPE VeinholeMonsterClass::GetClassID(CLSID * retval)
 
 // TEMPLATE: GAMEMD 0x0074F360
 // ?Clear@?$DynamicVectorClass@PAVVeinholeMonsterClass@@@@UAEXXZ
-template class DynamicVectorClass<VeinholeMonsterClass *>;
 
 // TEMPLATE: GAMEMD 0x0074F390
 // ?ID@?$DynamicVectorClass@PAVVeinholeMonsterClass@@@@UAEHPBQAVVeinholeMonsterClass@@@Z
@@ -989,7 +988,6 @@ template class DynamicVectorClass<VeinholeMonsterClass *>;
 
 // TEMPLATE: GAMEMD 0x0074F620
 // ?Clear@?$PriorityQueueClass@UCellNode@@@@QAEXXZ
-template class PriorityQueueClass<CellNode>;
 
 // SYNTHETIC: GAMEMD 0x0074F650
 // ??_G?$VectorClass@PAVVeinholeMonsterClass@@@@UAEPAXI@Z

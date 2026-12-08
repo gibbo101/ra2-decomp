@@ -448,5 +448,3 @@ bool WDTState::Create_Territories(void *data, int size)
 // TEMPLATE: GAMEMD 0x0076BC60
 // ??0?$rc_ptr@VWDTTerritory@@@@QAE@XZ
 
-template class DynamicVectorClass<rc_ptr<WDTTerritory> >;
-template class rc_ptr<WDTTerritory>;

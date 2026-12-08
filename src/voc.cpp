@@ -746,13 +746,11 @@ void __fastcall FUN_007518C0(bool enabled)
 // ?ID@?$DynamicVectorClass@PAVVocClass@@@@UAEHPBQAVVocClass@@@Z
 // TEMPLATE: GAMEMD 0x00751920
 // ?GetItem@?$VectorClass@PAVVocClass@@@@UBEPAVVocClass@@H@Z
-template class DynamicVectorClass<VocEntry *>;
 
 // TEMPLATE: GAMEMD 0x00751930
 // ??8?$VectorClass@PAVVocClass@@@@UBE_NABV0@@Z
 // TEMPLATE: GAMEMD 0x00751970
 // ?Resize@?$VectorClass@PAVVocClass@@@@UAE_NHPBQAVVocClass@@@Z
-template class VectorClass<VocEntry *>;
 
 // TEMPLATE: GAMEMD 0x00751A20
 // ?Clear@?$VectorClass@PAVVocClass@@@@UAEXXZ
@@ -768,5 +766,3 @@ template class VectorClass<VocEntry *>;
 // ??_G?$VectorClass@PAVVocClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x00751BE0
 // ??_G?$DynamicVectorClass@PAVVocClass@@@@UAEPAXI@Z
-template class VectorClass<VocClass *>;
-template class DynamicVectorClass<VocClass *>;

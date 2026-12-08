@@ -563,10 +563,6 @@ void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_
 // SYNTHETIC: GAMEMD 0x00769C00
 // ??_GMap@WorldDominationTour@@UAEPAXI@Z
 
-template class VectorClass<Centroid>;
-template class VectorClass<Rect>;
-template class VectorCursor<Rect, VectorClass<Rect> >;
-template class TRect<int>;
 
 // TEMPLATE: GAMEMD 0x00769C20
 // ??4?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@QAEAAV0@ABV0@@Z

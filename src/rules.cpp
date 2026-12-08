@@ -3322,7 +3322,6 @@ void RulesClass::Load_Art_INI(void)
 
 // TEMPLATE: GAMEMD 0x00679F70
 // ??1?$TypeList@H@@UAE@XZ
-template class VectorClass<int>;
 
 class BuildingTypeClass;
 class UnitTypeClass;
@@ -3333,50 +3332,39 @@ class InfantryTypeClass;
 // ??1?$TypeList@PBVBuildingTypeClass@@@@UAE@XZ
 // TEMPLATE: GAMEMD 0x0067B180
 // ??4?$VectorClass@PBVBuildingTypeClass@@@@QAEAAV0@ABV0@@Z
-template class VectorClass<BuildingTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x00679FD0
 // ??1?$TypeList@PBVUnitTypeClass@@@@UAE@XZ
-template class VectorClass<UnitTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A000
 // ??1?$TypeList@PBVAircraftTypeClass@@@@UAE@XZ
-template class VectorClass<AircraftTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A030
 // ??1?$TypeList@PBVInfantryTypeClass@@@@UAE@XZ
-template class VectorClass<InfantryTypeClass const *>;
 
 class TerrainTypeClass;
 class VoxelAnimTypeClass;
 
 // TEMPLATE: GAMEMD 0x0067A060
 // ??1?$TypeList@PBVTerrainTypeClass@@@@UAE@XZ
-template class VectorClass<TerrainTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A090
 // ??4?$TypeList@H@@QAEAAV0@ABV0@@Z
-template class TypeList<int>;
 
 // TEMPLATE: GAMEMD 0x0067A110
 // ??4?$TypeList@PBVBuildingTypeClass@@@@QAEAAV0@ABV0@@Z
-template class TypeList<BuildingTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A190
 // ??4?$TypeList@PBVUnitTypeClass@@@@QAEAAV0@ABV0@@Z
-template class TypeList<UnitTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A210
 // ??4?$TypeList@PBVAircraftTypeClass@@@@QAEAAV0@ABV0@@Z
-template class TypeList<AircraftTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A290
 // ??4?$TypeList@PBVInfantryTypeClass@@@@QAEAAV0@ABV0@@Z
-template class TypeList<InfantryTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A310
 // ??4?$TypeList@PBVTerrainTypeClass@@@@QAEAAV0@ABV0@@Z
-template class TypeList<TerrainTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A390
 // ??0?$TypeList@PBVVoxelAnimTypeClass@@@@QAE@XZ
@@ -3388,7 +3376,6 @@ template class TypeList<TerrainTypeClass const *>;
 // ?ID@?$DynamicVectorClass@PBVVoxelAnimTypeClass@@@@UAEHPBQBVVoxelAnimTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0067A460
 // ?GetItem@?$VectorClass@PBVVoxelAnimTypeClass@@@@UBEPBVVoxelAnimTypeClass@@H@Z
-template class TypeList<VoxelAnimTypeClass const *>;
 
 class AnimTypeClass;
 class SmudgeTypeClass;
@@ -3397,7 +3384,6 @@ class SmudgeTypeClass;
 // ??0?$TypeList@PBVAnimTypeClass@@@@QAE@XZ
 // TEMPLATE: GAMEMD 0x0067A4A0
 // ?Save@?$TypeList@PBVAnimTypeClass@@@@QBEXPAUIStream@@@Z
-template class TypeList<AnimTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A4F0
 // ??0?$TypeList@H@@QAE@XZ
@@ -3405,7 +3391,6 @@ template class TypeList<AnimTypeClass const *>;
 // ?Save@?$TypeList@H@@QBEXPAUIStream@@@Z
 // TEMPLATE: GAMEMD 0x0067A570
 // ??4?$DynamicVectorClass@H@@QAEAAV0@ABV0@@Z
-template class DynamicVectorClass<int>;
 
 // TEMPLATE: GAMEMD 0x0067A600
 // ??0?$TypeList@PBVSmudgeTypeClass@@@@QAE@XZ
@@ -3417,39 +3402,31 @@ template class DynamicVectorClass<int>;
 // ?ID@?$DynamicVectorClass@PBVSmudgeTypeClass@@@@UAEHPBQBVSmudgeTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0067A6D0
 // ?GetItem@?$VectorClass@PBVSmudgeTypeClass@@@@UBEPBVSmudgeTypeClass@@H@Z
-template class TypeList<SmudgeTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A6E0
 // ?Save@?$TypeList@PBVBuildingTypeClass@@@@QBEXPAUIStream@@@Z
-template class TypeList<BuildingTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A730
 // ?Count@?$DynamicVectorClass@PBVBuildingTypeClass@@@@QBEHXZ
-template class DynamicVectorClass<BuildingTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A740
 // ??0?$TypeList@PBVUnitTypeClass@@@@QAE@XZ
 // TEMPLATE: GAMEMD 0x0067A770
 // ?Save@?$TypeList@PBVUnitTypeClass@@@@QBEXPAUIStream@@@Z
-template class TypeList<UnitTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A7C0
 // ?Count@?$DynamicVectorClass@PBVUnitTypeClass@@@@QBEHXZ
-template class DynamicVectorClass<UnitTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A7D0
 // ?Save@?$TypeList@PBVAircraftTypeClass@@@@QBEXPAUIStream@@@Z
-template class TypeList<AircraftTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A820
 // ??0?$TypeList@PBVInfantryTypeClass@@@@QAE@XZ
 // TEMPLATE: GAMEMD 0x0067A850
 // ?Save@?$TypeList@PBVInfantryTypeClass@@@@QBEXPAUIStream@@@Z
-template class TypeList<InfantryTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A8A0
 // ?Count@?$DynamicVectorClass@PBVInfantryTypeClass@@@@QBEHXZ
-template class DynamicVectorClass<InfantryTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067A8B0
 // ??0?$TypeList@PBVTerrainTypeClass@@@@QAE@XZ
@@ -3461,23 +3438,19 @@ template class DynamicVectorClass<InfantryTypeClass const *>;
 // ?ID@?$DynamicVectorClass@PBVTerrainTypeClass@@@@UAEHPBQBVTerrainTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0067A980
 // ?GetItem@?$VectorClass@PBVTerrainTypeClass@@@@UBEPBVTerrainTypeClass@@H@Z
-template class TypeList<TerrainTypeClass const *>;
 
 // SYNTHETIC: GAMEMD 0x0067A990
 // ??_G?$TypeList@PBVVoxelAnimTypeClass@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x0067C310
 // ??0?$VectorClass@PBVVoxelAnimTypeClass@@@@QAE@HPBQBVVoxelAnimTypeClass@@@Z
-template class VectorClass<VoxelAnimTypeClass const *>;
 
 // SYNTHETIC: GAMEMD 0x0067A9E0
 // ??_G?$TypeList@PBVSmudgeTypeClass@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x0067C3A0
 // ??0?$VectorClass@PBVSmudgeTypeClass@@@@QAE@HPBQBVSmudgeTypeClass@@@Z
-template class VectorClass<SmudgeTypeClass const *>;
 
 // SYNTHETIC: GAMEMD 0x0067AA30
 // ??_G?$TypeList@PBVTerrainTypeClass@@@@UAEPAXI@Z
-template class TypeList<TerrainTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067AA80
 // ??4?$VectorClass@PBVVoxelAnimTypeClass@@@@QAEAAV0@ABV0@@Z
@@ -3501,7 +3474,6 @@ template class TypeList<TerrainTypeClass const *>;
 // ??0?$TypeList@PBVVoxelAnimTypeClass@@@@QAE@ABV0@@Z
 // TEMPLATE: GAMEMD 0x0067C360
 // ?Delete_Index@?$DynamicVectorClass@PBVAnimTypeClass@@@@QAE_NH@Z
-template class DynamicVectorClass<VoxelAnimTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067ADD0
 // ?ID@?$DynamicVectorClass@PBVVoxelAnimTypeClass@@@@UAEHABQBVVoxelAnimTypeClass@@@Z
@@ -3529,7 +3501,6 @@ template class DynamicVectorClass<VoxelAnimTypeClass const *>;
 // ??0?$TypeList@PBVSmudgeTypeClass@@@@QAE@ABV0@@Z
 // TEMPLATE: GAMEMD 0x0067C3F0
 // ?Delete_Index@?$DynamicVectorClass@PBVInfantryTypeClass@@@@QAE_NH@Z
-template class DynamicVectorClass<SmudgeTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x0067B1F0
 // ??8?$VectorClass@PBVTerrainTypeClass@@@@UBE_NABV0@@Z
@@ -3549,11 +3520,9 @@ template class DynamicVectorClass<SmudgeTypeClass const *>;
 // ?Add@?$DynamicVectorClass@PBVTerrainTypeClass@@@@QAE_NABQBVTerrainTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0067B4D0
 // ?ID@?$DynamicVectorClass@PBVTerrainTypeClass@@@@UAEHABQBVTerrainTypeClass@@@Z
-template class DynamicVectorClass<TerrainTypeClass const *>;
 
 // FUNCTION: GAMEMD 0x0067B500
 // ?TGet_Class@@YIPBVWarheadTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z
-template WarheadTypeClass const * TGet_Class<WarheadTypeClass const>(CCINIClass const &, char const *, char const *, WarheadTypeClass const *);
 
 // TEMPLATE: GAMEMD 0x0067B550
 // ?TGet_TypeList@@YI?AV?$TypeList@PBVBuildingTypeClass@@@@ABVCCINIClass@@PBD1ABV1@@Z
@@ -3566,22 +3535,18 @@ template WarheadTypeClass const * TGet_Class<WarheadTypeClass const>(CCINIClass 
 
 // FUNCTION: GAMEMD 0x0067BAC0
 // ?TGet_Class@@YIPBVInfantryTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z
-template InfantryTypeClass const * TGet_Class<InfantryTypeClass const>(CCINIClass const &, char const *, char const *, InfantryTypeClass const *);
 
 // TEMPLATE: GAMEMD 0x0067BB10
 // ?TGet_TypeList@@YI?AV?$TypeList@PBVInfantryTypeClass@@@@ABVCCINIClass@@PBD1ABV1@@Z
 
 // FUNCTION: GAMEMD 0x0067BCE0
 // ?TGet_Class@@YIPBVBuildingTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z
-template BuildingTypeClass const * TGet_Class<BuildingTypeClass const>(CCINIClass const &, char const *, char const *, BuildingTypeClass const *);
 
 // FUNCTION: GAMEMD 0x0067BD30
 // ?TGet_Class@@YIPBVAircraftTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z
-template AircraftTypeClass const * TGet_Class<AircraftTypeClass const>(CCINIClass const &, char const *, char const *, AircraftTypeClass const *);
 
 // FUNCTION: GAMEMD 0x0067BD80
 // ?TGet_Class@@YIPBVTerrainTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z
-template TerrainTypeClass const * TGet_Class<TerrainTypeClass const>(CCINIClass const &, char const *, char const *, TerrainTypeClass const *);
 
 // TEMPLATE: GAMEMD 0x0067BDD0
 // ?TGet_TypeList@@YI?AV?$TypeList@PBVTerrainTypeClass@@@@ABVCCINIClass@@PBD1ABV1@@Z
@@ -3602,11 +3567,9 @@ template TerrainTypeClass const * TGet_Class<TerrainTypeClass const>(CCINIClass 
 // ??_G?$VectorClass@PBVTerrainTypeClass@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x0067C430
 // ??0?$VectorClass@PBVTerrainTypeClass@@@@QAE@HPBQBVTerrainTypeClass@@@Z
-template class VectorClass<TerrainTypeClass const *>;
 
 // SYNTHETIC: GAMEMD 0x0067C1A0
 // ??_G?$DynamicVectorClass@PBVTerrainTypeClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<TerrainTypeClass const *>;
 
 DynamicVectorClass<VoxelAnimTypeClass const *> * Copy_Voxel_Vector(DynamicVectorClass<VoxelAnimTypeClass const *> const & src)
 {

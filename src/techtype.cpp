@@ -1480,6 +1480,27 @@ int TechnoTypeClass::Get_Turret_Weapon(int weapon) const
 	return(TurretWeapon[weapon]);
 }
 
+// FUNCTION: GAMEMD 0x007178C0
+Coord TechnoTypeClass::GetParticleSysOffset(void) const
+{
+	if (DamSmkOffScrnRel) {
+		Point2D pixel = Point2D(DamageSmokeOffset.X, DamageSmokeOffset.Y);
+		Coord coord;
+		coord = Coord(TacticalMap->Pixel_To_Lepton(pixel), 0);
+		int h = DamageSmokeOffset.Z * 10;
+		coord.X -= h;
+		coord.Y -= h;
+		int height = (int)(fastmath::sqrt((double)h * (double)h * 2) * 0.58);
+		if (DamageSmokeOffset.Z < 0) {
+			coord.Z += height;
+		} else {
+			coord.Z -= height;
+		}
+		return (coord);
+	}
+	return (DamageSmokeOffset);
+}
+
 // SYNTHETIC: GAMEMD 0x007179A0
 // ??_GTechnoTypeClass@@UAEPAXI@Z
 
@@ -1569,36 +1590,7 @@ bool FUN_00717AE0(VoxelLibrary * library)
 // ??0?$DynamicVectorClass@PBVParticleSystemTypeClass@@@@QAE@IPBQBVParticleSystemTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x00717CD0
 // ?Add@?$DynamicVectorClass@PBVParticleSystemTypeClass@@@@QAE_NABQBVParticleSystemTypeClass@@@Z
-template class TypeList<ParticleSystemTypeClass const *>;
-template class DynamicVectorClass<VoxelAnimTypeClass const *>;
-template class DynamicVectorClass<int>;
-template class DynamicVectorClass<BuildingTypeClass const *>;
-template class DynamicVectorClass<AnimTypeClass const *>;
-template class VectorClass<ParticleSystemTypeClass const *>;
-template class DynamicVectorClass<ParticleSystemTypeClass const *>;
 // TEMPLATE: GAMEMD 0x00717D20
 // ??0?$TypeList@PBVParticleSystemTypeClass@@@@QAE@ABV0@@Z
 // TEMPLATE: GAMEMD 0x00717DB0
 // ?Delete_Index@?$DynamicVectorClass@PAVTechnoTypeClass@@@@QAE_NH@Z
-template class DynamicVectorClass<TechnoTypeClass *>;
-
-// FUNCTION: GAMEMD 0x007178C0
-Coord TechnoTypeClass::GetParticleSysOffset(void) const
-{
-	if (DamSmkOffScrnRel) {
-		Point2D pixel = Point2D(DamageSmokeOffset.X, DamageSmokeOffset.Y);
-		Coord coord;
-		coord = Coord(TacticalMap->Pixel_To_Lepton(pixel), 0);
-		int h = DamageSmokeOffset.Z * 10;
-		coord.X -= h;
-		coord.Y -= h;
-		int height = (int)(fastmath::sqrt((double)h * (double)h * 2) * 0.58);
-		if (DamageSmokeOffset.Z < 0) {
-			coord.Z += height;
-		} else {
-			coord.Z -= height;
-		}
-		return (coord);
-	}
-	return (DamageSmokeOffset);
-}

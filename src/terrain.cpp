@@ -625,14 +625,6 @@ Rect TerrainClass::Get_Render_Rect(void)
 }
 
 
-// FUNCTION: GAMEMD 0x0071D310
-HRESULT STDMETHODCALLTYPE TerrainClass::GetClassID(CLSID * retval)
-{
-	if (retval == NULL) return(E_POINTER);
-	*retval = CLSID_TerrainClass;
-	return(S_OK);
-}
-
 
 // FUNCTION: GAMEMD 0x0071D2F0
 int TerrainClass::Fetch_Object_Size(void) const
@@ -645,6 +637,14 @@ int TerrainClass::Fetch_Object_Size(void) const
 RTTIType TerrainClass::Fetch_RTTI(void) const
 {
 	return(RTTI_TERRAIN);
+}
+
+// FUNCTION: GAMEMD 0x0071D310
+HRESULT STDMETHODCALLTYPE TerrainClass::GetClassID(CLSID * retval)
+{
+	if (retval == NULL) return(E_POINTER);
+	*retval = CLSID_TerrainClass;
+	return(S_OK);
 }
 
 

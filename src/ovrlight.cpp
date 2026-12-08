@@ -348,7 +348,6 @@ void SpotLightClass::Draw_All(void)
 
 // TEMPLATE: GAMEMD 0x005FFFC0
 // ?Clear@?$DynamicVectorClass@PAVSpotLightClass@@@@UAEXXZ
-template class DynamicVectorClass<SpotLightClass *>;
 
 // TEMPLATE: GAMEMD 0x005FFFF0
 // ?ID@?$DynamicVectorClass@PAVSpotLightClass@@@@UAEHPBQAVSpotLightClass@@@Z

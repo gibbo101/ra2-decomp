@@ -534,6 +534,257 @@ void SessionOptionsClass::Read(CCINIClass & ini, char const * section, int defau
 	}
 }
 
+#include "_rand.h"
+bool DAT_00B07788;
+
+// FUNCTION: GAMEMD 0x006980C0
+void SessionClass::Read_MultiPlayer_Settings(void)
+{
+	char * tokenptr;
+	PhoneEntryClass * phone;
+	char * entry;
+	char buf[0x400];
+	int i;
+
+	Rule->Do_HouseTypes(*RuleINI);
+
+	for (i = 0; i < InitStrings.Count(); i++) {
+		delete[] InitStrings[i];
+	}
+	InitStrings.Clear();
+
+	for (i = 0; i < PhoneBook.Count(); i++) {
+		delete PhoneBook[i];
+	}
+	PhoneBook.Clear();
+
+	CCFileClass file("RA2MD.INI");
+
+	if (!DAT_00B07788) {
+		PortBase = RA2MDINI.Get_Int("MultiPlayer", "PortBase", 0x4E2);
+		ForcePortBase = RA2MDINI.Get_Int("MultiPlayer", "ForcePortBase", 0);
+		FirewallHelper.Port =
+			RA2MDINI.Get_Int("MultiPlayer", "PortPool", NonCriticalRandomNumber(0, 0x8000) + 0x1000);
+		DAT_00B07788 = true;
+		FirewallHelper.Read_Settings();
+	}
+	Session.SendDelay = RA2MDINI.Get_Bool("MultiPlayer", "SendDelay", false);
+	Session.PortNumberOverride = RA2MDINI.Get_Int("MultiPlayer", "PortNumberOverride", 0);
+
+	buf[0] = 0;
+	CurPhoneIdx = RA2MDINI.Get_Int("MultiPlayer", "PhoneIndex", -1);
+	TrapCheckHeap = RA2MDINI.Get_Int("MultiPlayer", "CheckHeap", 0);
+	WOLLimitResolution = RA2MDINI.Get_Bool("MultiPlayer", "WOLLimitResolution", WOLLimitResolution);
+	LastNicknameSlot = RA2MDINI.Get_Int("MultiPlayer", "LastNickSlot", -1);
+
+	wchar_t handle[20];
+	RA2MDINI.Get_UnicodeString(
+		"MultiPlayer", "Handle",
+		StringTable::LoadString("TXT_NONAME", 0, "D:\\ra2mdpost\\Session.CPP", 0x4ee), handle, 20);
+	::WideToCharString(Handle, handle, -1);
+
+	Color = RA2MDINI.Get_Int("MultiPlayer", "Color", Color);
+	Color2 = RA2MDINI.Get_Int("MultiPlayer", "ColorEx", Color2);
+	Side = RA2MDINI.Get_HousesType("MultiPlayer", "Side", (HousesType)Side);
+	Side2 = RA2MDINI.Get_Int("MultiPlayer", "SideEx", Side2);
+	WOLTaunts = RA2MDINI.Get_Bool("MultiPlayer", "WOLTaunts", WOLTaunts);
+	LANTaunts = RA2MDINI.Get_Bool("MultiPlayer", "LANTaunts", LANTaunts);
+	WOLScrollText = RA2MDINI.Get_Bool("MultiPlayer", "WOLScrollText", WOLScrollText);
+	LANScrollText = RA2MDINI.Get_Bool("MultiPlayer", "LANScrollText", LANScrollText);
+
+	House = Side;
+	if (House == -2) {
+		House = 0;
+	}
+	idxSide2 = Side2;
+
+	MPGameMode = MultiplayerGameMode::Get(RA2MDINI.Get_Int("MultiPlayer", "GameMode", 1));
+	if (!MPGameMode) {
+		MPGameMode = First_Game_Mode();
+	}
+	Skirmish.Read(RA2MDINI, "Skirmish", 1, 6);
+	LAN.Read(RA2MDINI, "LAN", 2, 2);
+	WOL.Read(RA2MDINI, "WonlinePref", 2, 2);
+
+	RA2MDINI.Get_String("SerialDefaults", "ModemName", buf, SerialDefaults.ModemName, 0x3F);
+	if (strcmp(SerialDefaults.ModemName, buf) == 0) {
+		SerialDefaults.ModemName[0] = 0;
+	}
+	SerialDefaults.Port = RA2MDINI.Get_Int("SerialDefaults", "Port", 0);
+	SerialDefaults.IRQ = RA2MDINI.Get_Int("SerialDefaults", "IRQ", -1);
+	SerialDefaults.Baud = RA2MDINI.Get_Int("SerialDefaults", "Baud", -1);
+	SerialDefaults.Compression = RA2MDINI.Get_Int("SerialDefaults", "Compression", 0);
+	SerialDefaults.ErrorCorrection = RA2MDINI.Get_Int("SerialDefaults", "ErrorCorrection", 0);
+
+	RA2MDINI.Get_String("SerialDefaults", "DialMethod", "T", buf, 2);
+	for (i = 0; i < 2; i++) {
+		if (!_stricmp(buf, DialMethodCheck[i])) {
+			SerialDefaults.DialMethod = (DialMethodType)i;
+			break;
+		}
+	}
+	if (i == 2) {
+		SerialDefaults.DialMethod = DIAL_TOUCH_TONE;
+	}
+
+	SerialDefaults.InitStringIndex = RA2MDINI.Get_Int("SerialDefaults", "InitStringIndex", -1);
+	SerialDefaults.CallWaitStringIndex = RA2MDINI.Get_Int("SerialDefaults", "CallWaitStringIndex", 3);
+	RA2MDINI.Get_String("SerialDefaults", "CallWaitString", "", SerialDefaults.CallWaitString, 0x10);
+
+	if (SerialDefaults.IRQ == 0 || SerialDefaults.Baud == 0) {
+		SerialDefaults.Port = 0;
+		SerialDefaults.IRQ = -1;
+		SerialDefaults.Baud = -1;
+	}
+
+	int initcount = RA2MDINI.Entry_Count("InitStrings");
+	int index;
+	for (index = 0; index < initcount; index++) {
+		entry = new char[0x29];
+		if (entry) {
+			entry[0] = 0;
+			RA2MDINI.Get_String("InitStrings", RA2MDINI.Get_Entry("InitStrings", index), 0, entry,
+									0x29);
+			_strupr(entry);
+			InitStrings.Add(entry);
+		}
+	}
+	SerialDefaults.InitStringIndex = initcount ? 0 : -1;
+
+	int phonecount = RA2MDINI.Entry_Count("PhoneBook");
+	for (index = 0; index < phonecount; index++) {
+		phone = new PhoneEntryClass;
+		RA2MDINI.Get_String("PhoneBook", RA2MDINI.Get_Entry("PhoneBook", index), 0, buf, sizeof(buf));
+
+		tokenptr = strtok(buf, "|");
+		if (tokenptr) {
+			FUN_00735060(phone->Name, tokenptr, -1);
+			_wcsupr(phone->Name);
+		} else {
+			phone->Name[0] = 0;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			strcpy(phone->Number, tokenptr);
+			_strupr(phone->Number);
+		} else {
+			phone->Number[0] = 0;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			sscanf(tokenptr, "%x", &phone->Settings.Port);
+		} else {
+			phone->Settings.Port = 0;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			phone->Settings.IRQ = atoi(tokenptr);
+		} else {
+			phone->Settings.IRQ = -1;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			phone->Settings.Baud = atoi(tokenptr);
+		} else {
+			phone->Settings.Baud = -1;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			phone->Settings.Compression = atoi(tokenptr);
+		} else {
+			phone->Settings.Compression = -1;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			phone->Settings.ErrorCorrection = atoi(tokenptr);
+		} else {
+			phone->Settings.ErrorCorrection = 0;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			strcpy(buf, tokenptr);
+			for (i = 0; i < 2; i++) {
+				if (!_stricmp(buf, DialMethodCheck[i])) {
+					phone->Settings.DialMethod = (DialMethodType)i;
+					break;
+				}
+			}
+			if (i == 2) {
+				phone->Settings.DialMethod = DIAL_TOUCH_TONE;
+			}
+		} else {
+			phone->Settings.DialMethod = DIAL_TOUCH_TONE;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			phone->Settings.InitStringIndex = atoi(tokenptr);
+		} else {
+			phone->Settings.InitStringIndex = -1;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			phone->Settings.CallWaitStringIndex = atoi(tokenptr);
+		} else {
+			phone->Settings.CallWaitStringIndex = 3;
+		}
+
+		tokenptr = strtok(0, "|");
+		if (tokenptr) {
+			strcpy(phone->Settings.CallWaitString, tokenptr);
+		} else {
+			phone->Settings.CallWaitString[0] = 0;
+		}
+
+		PhoneBook.Add(phone);
+	}
+
+	if (Session.Play) {
+		TrapFrame = RA2MDINI.Get_Int("SyncBug", "Frame", 0x7FFFFFFF);
+		RA2MDINI.Get_String("SyncBug", "Type", "NONE", buf, 0x50);
+		if (!_stricmp(buf, "AIRCRAFT")) {
+			TrapObjType = RTTI_AIRCRAFT;
+		} else if (!_stricmp(buf, "ANIM")) {
+			TrapObjType = RTTI_ANIM;
+		} else if (!_stricmp(buf, "BUILDING")) {
+			TrapObjType = RTTI_BUILDING;
+		} else if (!_stricmp(buf, "BULLET")) {
+			TrapObjType = RTTI_BULLET;
+		} else if (!_stricmp(buf, "INFANTRY")) {
+			TrapObjType = RTTI_INFANTRY;
+		} else if (!_stricmp(buf, "UNIT")) {
+			TrapObjType = RTTI_UNIT;
+		} else {
+			TrapObjType = RTTI_NONE;
+		}
+
+		RA2MDINI.Get_String("SyncBug", "Coord", "0", buf, 0x50);
+		int x;
+		int y;
+		int z;
+		sscanf(buf, "%d,%d,%d", &x, &y, &z);
+		int target = RA2MDINI.Get_Int("SyncBug", "Target", -1);
+		TrapTarget.Decode(target);
+
+		RA2MDINI.Get_String("SyncBug", "Cell", "0,0", buf, 0x50);
+		sscanf(buf, "%d,%d", &x, &y);
+		Cell cell(x, y);
+		if (cell != CELL_NONE) {
+			TrapCell = &Map[cell];
+		}
+
+		TrapPrintCRC = RA2MDINI.Get_Int("SyncBug", "PrintCRC", 0x7FFFFFFF);
+	}
+}
+
 // FUNCTION: GAMEMD 0x00698CB0
 bool SessionClass::Log_To_File(FILE * out)
 {
@@ -1841,14 +2092,11 @@ void SessionClass::FUN_0069BD60(void)
 // ?ID@?$DynamicVectorClass@W4DiskID@@@@UAEHPBW4DiskID@@@Z
 // TEMPLATE: GAMEMD 0x0069C4F0
 // ?GetItem@?$VectorClass@W4DiskID@@@@UBE?AW4DiskID@@H@Z
-template class DynamicVectorClass<DiskID>;
-template class VectorClass<DiskID>;
 
 // TEMPLATE: GAMEMD 0x0069C500
 // ?Clear@?$DynamicVectorClass@VWstring@@@@UAEXXZ
 // TEMPLATE: GAMEMD 0x0069C560
 // ?ID@?$DynamicVectorClass@VWstring@@@@UAEHPBVWstring@@@Z
-template class DynamicVectorClass<Wstring>;
 
 // TEMPLATE: GAMEMD 0x0069C580
 // ?GetItem@?$VectorClass@VWstring@@@@UBE?AVWstring@@H@Z
@@ -1858,8 +2106,6 @@ template class DynamicVectorClass<Wstring>;
 // ?ID@?$DynamicVectorClass@PAVMultiMission@@@@UAEHPBQAVMultiMission@@@Z
 // TEMPLATE: GAMEMD 0x0069C5F0
 // ?GetItem@?$VectorClass@PAVMultiMission@@@@UBEPAVMultiMission@@H@Z
-template class DynamicVectorClass<MultiMission *>;
-template class VectorClass<MultiMission *>;
 
 // TEMPLATE: GAMEMD 0x0069C600
 // ?Clear@?$DynamicVectorClass@PAUGlobalPacketType@@@@UAEXXZ
@@ -1867,8 +2113,6 @@ template class VectorClass<MultiMission *>;
 // ?ID@?$DynamicVectorClass@PAUGlobalPacketType@@@@UAEHPBQAUGlobalPacketType@@@Z
 // TEMPLATE: GAMEMD 0x0069C650
 // ?GetItem@?$VectorClass@PAUGlobalPacketType@@@@UBEPAUGlobalPacketType@@H@Z
-template class DynamicVectorClass<GlobalPacketType *>;
-template class VectorClass<GlobalPacketType *>;
 
 // TEMPLATE: GAMEMD 0x0069C660
 // ?Clear@?$DynamicVectorClass@PAVPhoneEntryClass@@@@UAEXXZ
@@ -1876,8 +2120,6 @@ template class VectorClass<GlobalPacketType *>;
 // ?ID@?$DynamicVectorClass@PAVPhoneEntryClass@@@@UAEHPBQAVPhoneEntryClass@@@Z
 // TEMPLATE: GAMEMD 0x0069C6B0
 // ?GetItem@?$VectorClass@PAVPhoneEntryClass@@@@UBEPAVPhoneEntryClass@@H@Z
-template class DynamicVectorClass<PhoneEntryClass *>;
-template class VectorClass<PhoneEntryClass *>;
 
 // SYNTHETIC: GAMEMD 0x0069C6C0
 // ??_G?$TypeList@W4DiskID@@@@UAEPAXI@Z
@@ -1977,259 +2219,8 @@ template class VectorClass<PhoneEntryClass *>;
 // ??0?$VectorClass@VWstring@@@@QAE@HPBVWstring@@@Z
 // TEMPLATE: GAMEMD 0x0069D870
 // ??0?$VectorClass@PAVHouseClass@@@@QAE@HPBQAVHouseClass@@@Z
-template class VectorClass<HouseClass *>;
 
 #include "firewall.h"
-#include "_rand.h"
-bool DAT_00B07788;
-
-// FUNCTION: GAMEMD 0x006980C0
-void SessionClass::Read_MultiPlayer_Settings(void)
-{
-	char * tokenptr;
-	PhoneEntryClass * phone;
-	char * entry;
-	char buf[0x400];
-	int i;
-
-	Rule->Do_HouseTypes(*RuleINI);
-
-	for (i = 0; i < InitStrings.Count(); i++) {
-		delete[] InitStrings[i];
-	}
-	InitStrings.Clear();
-
-	for (i = 0; i < PhoneBook.Count(); i++) {
-		delete PhoneBook[i];
-	}
-	PhoneBook.Clear();
-
-	CCFileClass file("RA2MD.INI");
-
-	if (!DAT_00B07788) {
-		PortBase = RA2MDINI.Get_Int("MultiPlayer", "PortBase", 0x4E2);
-		ForcePortBase = RA2MDINI.Get_Int("MultiPlayer", "ForcePortBase", 0);
-		FirewallHelper.Port =
-			RA2MDINI.Get_Int("MultiPlayer", "PortPool", NonCriticalRandomNumber(0, 0x8000) + 0x1000);
-		DAT_00B07788 = true;
-		FirewallHelper.Read_Settings();
-	}
-	Session.SendDelay = RA2MDINI.Get_Bool("MultiPlayer", "SendDelay", false);
-	Session.PortNumberOverride = RA2MDINI.Get_Int("MultiPlayer", "PortNumberOverride", 0);
-
-	buf[0] = 0;
-	CurPhoneIdx = RA2MDINI.Get_Int("MultiPlayer", "PhoneIndex", -1);
-	TrapCheckHeap = RA2MDINI.Get_Int("MultiPlayer", "CheckHeap", 0);
-	WOLLimitResolution = RA2MDINI.Get_Bool("MultiPlayer", "WOLLimitResolution", WOLLimitResolution);
-	LastNicknameSlot = RA2MDINI.Get_Int("MultiPlayer", "LastNickSlot", -1);
-
-	wchar_t handle[20];
-	RA2MDINI.Get_UnicodeString(
-		"MultiPlayer", "Handle",
-		StringTable::LoadString("TXT_NONAME", 0, "D:\\ra2mdpost\\Session.CPP", 0x4ee), handle, 20);
-	::WideToCharString(Handle, handle, -1);
-
-	Color = RA2MDINI.Get_Int("MultiPlayer", "Color", Color);
-	Color2 = RA2MDINI.Get_Int("MultiPlayer", "ColorEx", Color2);
-	Side = RA2MDINI.Get_HousesType("MultiPlayer", "Side", (HousesType)Side);
-	Side2 = RA2MDINI.Get_Int("MultiPlayer", "SideEx", Side2);
-	WOLTaunts = RA2MDINI.Get_Bool("MultiPlayer", "WOLTaunts", WOLTaunts);
-	LANTaunts = RA2MDINI.Get_Bool("MultiPlayer", "LANTaunts", LANTaunts);
-	WOLScrollText = RA2MDINI.Get_Bool("MultiPlayer", "WOLScrollText", WOLScrollText);
-	LANScrollText = RA2MDINI.Get_Bool("MultiPlayer", "LANScrollText", LANScrollText);
-
-	House = Side;
-	if (House == -2) {
-		House = 0;
-	}
-	idxSide2 = Side2;
-
-	MPGameMode = MultiplayerGameMode::Get(RA2MDINI.Get_Int("MultiPlayer", "GameMode", 1));
-	if (!MPGameMode) {
-		MPGameMode = First_Game_Mode();
-	}
-	Skirmish.Read(RA2MDINI, "Skirmish", 1, 6);
-	LAN.Read(RA2MDINI, "LAN", 2, 2);
-	WOL.Read(RA2MDINI, "WonlinePref", 2, 2);
-
-	RA2MDINI.Get_String("SerialDefaults", "ModemName", buf, SerialDefaults.ModemName, 0x3F);
-	if (strcmp(SerialDefaults.ModemName, buf) == 0) {
-		SerialDefaults.ModemName[0] = 0;
-	}
-	SerialDefaults.Port = RA2MDINI.Get_Int("SerialDefaults", "Port", 0);
-	SerialDefaults.IRQ = RA2MDINI.Get_Int("SerialDefaults", "IRQ", -1);
-	SerialDefaults.Baud = RA2MDINI.Get_Int("SerialDefaults", "Baud", -1);
-	SerialDefaults.Compression = RA2MDINI.Get_Int("SerialDefaults", "Compression", 0);
-	SerialDefaults.ErrorCorrection = RA2MDINI.Get_Int("SerialDefaults", "ErrorCorrection", 0);
-
-	RA2MDINI.Get_String("SerialDefaults", "DialMethod", "T", buf, 2);
-	for (i = 0; i < 2; i++) {
-		if (!_stricmp(buf, DialMethodCheck[i])) {
-			SerialDefaults.DialMethod = (DialMethodType)i;
-			break;
-		}
-	}
-	if (i == 2) {
-		SerialDefaults.DialMethod = DIAL_TOUCH_TONE;
-	}
-
-	SerialDefaults.InitStringIndex = RA2MDINI.Get_Int("SerialDefaults", "InitStringIndex", -1);
-	SerialDefaults.CallWaitStringIndex = RA2MDINI.Get_Int("SerialDefaults", "CallWaitStringIndex", 3);
-	RA2MDINI.Get_String("SerialDefaults", "CallWaitString", "", SerialDefaults.CallWaitString, 0x10);
-
-	if (SerialDefaults.IRQ == 0 || SerialDefaults.Baud == 0) {
-		SerialDefaults.Port = 0;
-		SerialDefaults.IRQ = -1;
-		SerialDefaults.Baud = -1;
-	}
-
-	int initcount = RA2MDINI.Entry_Count("InitStrings");
-	int index;
-	for (index = 0; index < initcount; index++) {
-		entry = new char[0x29];
-		if (entry) {
-			entry[0] = 0;
-			RA2MDINI.Get_String("InitStrings", RA2MDINI.Get_Entry("InitStrings", index), 0, entry,
-									0x29);
-			_strupr(entry);
-			InitStrings.Add(entry);
-		}
-	}
-	SerialDefaults.InitStringIndex = initcount ? 0 : -1;
-
-	int phonecount = RA2MDINI.Entry_Count("PhoneBook");
-	for (index = 0; index < phonecount; index++) {
-		phone = new PhoneEntryClass;
-		RA2MDINI.Get_String("PhoneBook", RA2MDINI.Get_Entry("PhoneBook", index), 0, buf, sizeof(buf));
-
-		tokenptr = strtok(buf, "|");
-		if (tokenptr) {
-			FUN_00735060(phone->Name, tokenptr, -1);
-			_wcsupr(phone->Name);
-		} else {
-			phone->Name[0] = 0;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			strcpy(phone->Number, tokenptr);
-			_strupr(phone->Number);
-		} else {
-			phone->Number[0] = 0;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			sscanf(tokenptr, "%x", &phone->Settings.Port);
-		} else {
-			phone->Settings.Port = 0;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			phone->Settings.IRQ = atoi(tokenptr);
-		} else {
-			phone->Settings.IRQ = -1;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			phone->Settings.Baud = atoi(tokenptr);
-		} else {
-			phone->Settings.Baud = -1;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			phone->Settings.Compression = atoi(tokenptr);
-		} else {
-			phone->Settings.Compression = -1;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			phone->Settings.ErrorCorrection = atoi(tokenptr);
-		} else {
-			phone->Settings.ErrorCorrection = 0;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			strcpy(buf, tokenptr);
-			for (i = 0; i < 2; i++) {
-				if (!_stricmp(buf, DialMethodCheck[i])) {
-					phone->Settings.DialMethod = (DialMethodType)i;
-					break;
-				}
-			}
-			if (i == 2) {
-				phone->Settings.DialMethod = DIAL_TOUCH_TONE;
-			}
-		} else {
-			phone->Settings.DialMethod = DIAL_TOUCH_TONE;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			phone->Settings.InitStringIndex = atoi(tokenptr);
-		} else {
-			phone->Settings.InitStringIndex = -1;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			phone->Settings.CallWaitStringIndex = atoi(tokenptr);
-		} else {
-			phone->Settings.CallWaitStringIndex = 3;
-		}
-
-		tokenptr = strtok(0, "|");
-		if (tokenptr) {
-			strcpy(phone->Settings.CallWaitString, tokenptr);
-		} else {
-			phone->Settings.CallWaitString[0] = 0;
-		}
-
-		PhoneBook.Add(phone);
-	}
-
-	if (Session.Play) {
-		TrapFrame = RA2MDINI.Get_Int("SyncBug", "Frame", 0x7FFFFFFF);
-		RA2MDINI.Get_String("SyncBug", "Type", "NONE", buf, 0x50);
-		if (!_stricmp(buf, "AIRCRAFT")) {
-			TrapObjType = RTTI_AIRCRAFT;
-		} else if (!_stricmp(buf, "ANIM")) {
-			TrapObjType = RTTI_ANIM;
-		} else if (!_stricmp(buf, "BUILDING")) {
-			TrapObjType = RTTI_BUILDING;
-		} else if (!_stricmp(buf, "BULLET")) {
-			TrapObjType = RTTI_BULLET;
-		} else if (!_stricmp(buf, "INFANTRY")) {
-			TrapObjType = RTTI_INFANTRY;
-		} else if (!_stricmp(buf, "UNIT")) {
-			TrapObjType = RTTI_UNIT;
-		} else {
-			TrapObjType = RTTI_NONE;
-		}
-
-		RA2MDINI.Get_String("SyncBug", "Coord", "0", buf, 0x50);
-		int x;
-		int y;
-		int z;
-		sscanf(buf, "%d,%d,%d", &x, &y, &z);
-		int target = RA2MDINI.Get_Int("SyncBug", "Target", -1);
-		TrapTarget.Decode(target);
-
-		RA2MDINI.Get_String("SyncBug", "Cell", "0,0", buf, 0x50);
-		sscanf(buf, "%d,%d", &x, &y);
-		Cell cell(x, y);
-		if (cell != CELL_NONE) {
-			TrapCell = &Map[cell];
-		}
-
-		TrapPrintCRC = RA2MDINI.Get_Int("SyncBug", "PrintCRC", 0x7FFFFFFF);
-	}
-}
 
 char const * SessionClass::DialMethodCheck[ DIAL_METHODS ] = {
 	"T",
