@@ -1,7 +1,11 @@
 # Red Alert 2: a matching decompilation of Yuri's Revenge
 
-Status, 2 December 2026: every function is matched or reconstructed: 99.9% of game code by size
-matches (19,347 of 19,353 functions; the other 6 are reconstructed assembly), landed in batches module by module. `docs/rounds/` records each round;
+Status, 8 December 2026: every function is matched or reconstructed: 99.9% of game code by size
+matches (19,347 of 19,353 functions; the other 6 are reconstructed assembly), landed in batches module by module.
+The pinned link in `tools/exelink/`, with the CD release's link metadata put back, rebuilds the
+whole retail CD 1.001 file byte for byte (MD5 `937b14db…`). An unpinned VC6 link of all 457
+objects succeeds with no unresolved or duplicate symbols; next is the original's link order, so
+that it reproduces the file too. `docs/rounds/` records each round;
 `docs/REMATCH.md` lists matched functions that still need a natural form.
 
 ## The goal
@@ -675,7 +679,6 @@ effort (one model, one prompt cache, often fewer retries).
 - What fraction of YR functions have a TS counterpart? First measure in the spike (see
   "Tier 0, measured"): at least 1,321 unchanged, up to about 4,300 once duplicates are
   told apart. Near misses (TS code with RA2's shifted offsets) are not counted yet.
-- Is there any surviving `tsun.dbg` or `gamemd` debug build? A symbol file would make
-  a whole-exe match possible.
-- Is the whole-exe MD5 reachable? Matching one module's data section during the spike
-  would show early whether data layout is a wall.
+- Is there any surviving `tsun.dbg` or `gamemd` debug build?
+- Can the unpinned link reach the whole-exe MD5? The pinned link already does
+  (`tools/exelink/retail_cd.py`); the next step for the unpinned one is the original's link order.

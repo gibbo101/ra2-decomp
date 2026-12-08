@@ -49,8 +49,8 @@ After `build.py`, run `uv run tools/exelink/link_diag.py --strict` to try linkin
 complete object set at linker-assigned addresses. It uses VC6's normal entry point,
 runtime and import libraries, with `/OPT:REF /OPT:NOICF`. The command succeeds when
 LINK exits successfully and writes a fresh `build/exelink/link_strict/strict.exe`.
-The report and LINK log in the same directory list the remaining unresolved and duplicate
-symbols. This step can run without a retail executable.
+The report and LINK log in the same directory list any unresolved and duplicate symbols.
+All 457 objects link with none of either. This step can run without a retail executable.
 
 To include the Win32 resources in a strict link, add
 `--artwork-from orig/gamemd.exe`. RC builds the dialog, menu and version templates
@@ -97,25 +97,17 @@ Its output image is for inspection only.
 - **The linker resolves everything.** There is no `/FORCE`. A name no placed code explains
   gets a stub, and `link_report.json` lists every one.
 
-## Result at upstream `3814b14`
+## Result at `8c294db`
 
-This was measured with the EA app exe and a VC6 install other than the one
-`tools/setup_toolchain.sh` fetches (the same `C1`, `C1XX`, `C2`, `LINK`, `LIB` and `CVTRES`, but
-different headers and MASM):
+This was measured with the Steam exe and the toolchain `tools/setup_toolchain.sh` fetches:
 
-- The stub link places every one of the manifest's 18,974 addresses at its address, with no drift:
-  18,954 as entries of their own, and 21 assembly routines inside their object's entry.
+- The stub link places every one of the manifest's 19,353 addresses at its address, with no drift:
+  19,313 as entries of their own, and 40 assembly routines inside their object's entry.
 - The hybrid image has `.text`, `.rdata`, `.data` and `.rsrc` byte-identical to retail 1.001.
-  80.05% of `.text` comes from compiled source and 2.15% from the toolchain's libraries.
-- With source data the four sections are still identical, and 73.78% of all their bytes
-  (8,391,297) come from source.
-- Seven rows were demoted to the original's bytes:
-  - `0x5A6510`, `0x640A40`, `0x64DEA0` and `0x66D530` don't match under this header set
-    (`tools/check.py` agrees), so they should place on the pinned toolchain.
-  - `0x7C60C0` is the first routine of `isoasm.asm`, which no row claims.
-  - `0x7C6D40` (`_ASM_UnVQ_4x2`) and `0x7C8110` (`_OLD_VQA_LCW_Uncompress`) are each assembled
-    one byte away from where the original has them inside their object. Each routine matches
-    on its own, so check whether the pinned MASM does the same.
+  97.77% of `.text` comes from compiled source and 2.15% from the toolchain's libraries.
+- With source data the four sections are still identical, and 90.95% of all their bytes
+  (8,391,297) come from source. Adding `--source-resources` raises that to 92.06%.
+- No rows are demoted to the original's bytes.
 
 The section comparison leaves LINK's PE headers and on-disk padding outside its scope.
 
@@ -142,15 +134,13 @@ VC6 link remains a separate milestone.
 
 ## What the link found in the source
 
-`link_report.json` lists these so they can be fixed in the source. The link works around them
-meanwhile:
+The tools list these so they can be fixed in the source, and the link works around them
+meanwhile. The current source has neither:
 
-- `RandomStraw::~RandomStraw` is defined out of line in both `src/rle.cpp` and
-  `src/rndstraw.cpp`, and `WWMouseClass::~WWMouseClass` in both `src/wwmous.cpp` and
-  `src/wwmouse.cpp`.
-- `data/functions.csv` lists `0x005F5B4C` as a 1-byte function. It is one `nop` of padding
-  (`data/attempts.csv` says so too), and as a function it shrinks `ObjectClass::Paradrop`'s
-  slot. `prepare.py` leaves padding-only entries out of the layout and prints them.
+- A function defined out of line in more than one object. `link_report.json` lists each one
+  (`duplicate_definitions`).
+- An entry in `data/functions.csv` that is only padding. As a function it would shrink its
+  neighbour's slot. `prepare.py` leaves padding-only entries out of the layout and prints them.
 
 The geometry constants in `geometry.h` have translation-unit scope. For example, the
 initializers in `_astar.cpp` and `abstract.cpp` store `CELL_NONE` at 0x0087F548 and
@@ -218,10 +208,9 @@ uv run tools/exelink/order_probe.py 0x004A1540 0x004A6A59 \
   --group-text src/delay.cpp --group-text src/dial8.cpp --group-text src/dib.cpp
 ```
 
-All 181 starts are present and 178 of 180 adjacent distances agree with retail.
-Two extra initializer slots add 32 bytes between 0x004A1730 and 0x004A1750
-in Crate. One adds 16 bytes between 0x004A5090 and 0x004A50A0 in Delay.
-Each contains a return and alignment. Enabling identical COMDAT folding
+All 181 starts are present and 179 of 180 adjacent distances agree with retail.
+One extra initializer slot adds 16 bytes between 0x004A5090 and 0x004A50A0
+in Delay. It contains a return and alignment. Enabling identical COMDAT folding
 loses one measured start.
 
 The declarations of `CELL_NONE` and `COORD_NONE` in globals.h follow their
@@ -250,9 +239,9 @@ uv run tools/exelink/order_probe.py 0x004A1540 0x004A3C03 \
 
 | Configuration | Starts found | Exact adjacent spacings |
 |---|---:|---:|
-| Stock objects, omit CCFile | 96/96 | 90/95 |
-| Stock objects, CCFile first | 96/96 | 91/95 |
-| CCFile first, group CStream's ordinary functions | 96/96 | 94/95 |
+| Stock objects, omit CCFile | 96/96 | 91/95 |
+| Stock objects, CCFile first | 96/96 | 92/95 |
+| CCFile first, group CStream's ordinary functions | 96/96 | 95/95 |
 
 CCFile supplies four shared functions that otherwise occupy 160 bytes before
 `Load_Cached_Or_Allocated_File_Wstring` at 0x004A3970. The CStream object from the usual
@@ -263,8 +252,8 @@ functions still match. Adding `/Gy` to those same options reproduces the earlier
 Lowercase `/Gf` preserves the writable pooled string literals produced by VC6 SP3 with `/O2`.
 VC6 SP3 ignores `/Gy-`, so appending that switch to `/O2` does not perform this test.
 
-With both changes, every measured start is in retail order. The remaining 32 bytes are
-between 0x004A1730 and 0x004A1750 in Crate. This measures code layout in this range only.
+With both changes, every measured start is in retail order and all 95 spacings match.
+This measures code layout in this range only.
 
 The same probe finds all 25 starts from Dial8 through DIB. With stock Dial8, Dialog and DIB
 objects alone, 20 of the 24 adjacent distances match. Grouping ordinary functions in Dial8
