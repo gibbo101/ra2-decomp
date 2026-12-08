@@ -814,6 +814,127 @@ bool TeamClass::Remove(FootClass * obj, int typeindex, bool flag)
 	return(true);
 }
 
+// FUNCTION: GAMEMD 0x006EAA90
+int TeamClass::Recruit(int typeindex)
+{
+	Coord center = Zone != NULL ? Zone->Center_Coord() : COORD_NONE;
+
+	if (Class->Get_Origin() != CELL_NONE) {
+		center = Class->Get_Origin().As_Coord();
+	}
+
+	int added = 0;				// Total number added to team.
+
+	if (Class->TaskForce->Members[typeindex].Quantity > Quantity[typeindex]) {
+		int group = Class->Get_Group();
+		switch ((RTTIType)Class->TaskForce->Members[typeindex].Class->RTTI) {
+
+			case RTTI_INFANTRYTYPE:
+			case RTTI_INFANTRY:
+				{
+					InfantryClass * best = 0;
+					int bestdist = -1;
+
+					for (int index = 0; index < Infantry.Count(); index++) {
+						InfantryClass * infantry = Infantry[index];
+						if (group == -2 || infantry->Group == group || Class->IsRecruiter) {
+							int d = infantry->Relative_Distance(center);
+
+							if (infantry->Group != group) {
+								d += 50 * CELL_LEPTON;
+							}
+
+							if ((d < bestdist || bestdist == -1) && Can_Add(infantry, typeindex, false)) {
+								best = infantry;
+								bestdist = d;
+							}
+						}
+					}
+
+					if (best) {
+						best->Assign_Target(NULL);
+						AddMember(best, false);
+						added++;
+					}
+				}
+				goto done;
+
+			case RTTI_AIRCRAFTTYPE:
+			case RTTI_AIRCRAFT:
+				{
+					AircraftClass * best = 0;
+					int bestdist = -1;
+
+					for (int index = 0; index < Aircraft.Count(); index++) {
+						AircraftClass * aircraft = Aircraft[index];
+						if (group == -2 || aircraft->Group == group || Class->IsRecruiter) {
+							int d = aircraft->Relative_Distance(center);
+
+							if (aircraft->Group != group) {
+								d += 50 * CELL_LEPTON;
+							}
+
+							if ((d < bestdist || bestdist == -1) && Can_Add(aircraft, typeindex, false)) {
+								best = aircraft;
+								bestdist = d;
+							}
+						}
+					}
+
+					if (best) {
+						best->Assign_Target(NULL);
+						AddMember(best, false);
+						added++;
+					}
+				}
+				goto done;
+
+			case RTTI_UNITTYPE:
+			case RTTI_UNIT:
+				{
+					UnitClass * best = 0;
+					int bestdist = -1;
+
+					for (int index = 0; index < Units.Count(); index++) {
+						UnitClass * unit = Units[index];
+						if (group == -2 || unit->Group == group || Class->IsRecruiter) {
+							int d = unit->Relative_Distance(center);
+
+							if (unit->Group != group) {
+								d += 12800;
+							}
+
+							if (unit->House == House && unit->Class == Class->TaskForce->Members[typeindex].Class) {
+
+								if ((d < bestdist || bestdist == -1) && Can_Add(unit, typeindex, false)) {
+									best = unit;
+									bestdist = d;
+								}
+
+							}
+						}
+					}
+
+					if (best) {
+						best->Assign_Target(NULL);
+						AddMember(best, false);
+						added++;
+
+						FootClass * f = best->Cargo.Attached_Object();
+						while (f) {
+							AddMember(f, false);
+							f = (FootClass *)(ObjectClass *)f->Next;
+							if (f == NULL || !(f->AbstractFlags & 4)) break;
+						}
+					}
+				}
+				goto done;
+		}
+	}
+done:
+	return(added);
+}
+
 // FUNCTION: GAMEMD 0x006EAE60
 void TeamClass::Detach(AbstractClass const * target, bool all)
 {
@@ -1695,18 +1816,6 @@ void TeamClass::TMission_ATTACK(TeamMissionClass * mission, bool)
 	Coordinate_Attack();
 }
 
-// FUNCTION: GAMEMD 0x006EF470
-bool TeamClass::Has_Air_Transport(void) const
-{
-	for (int i = 0; i < Class->TaskForce->ClassCount; i++) {
-		TechnoTypeClass const * techtype = Class->TaskForce->Members[i].Class;
-		if (techtype->RTTI == RTTI_AIRCRAFTTYPE && techtype->MaxPassengers > 0) {
-			return(true);
-		}
-	}
-	return(false);
-}
-
 // FUNCTION: GAMEMD 0x006ED200
 void TeamClass::TMission_LOAD(TeamMissionClass * mission, bool)
 {
@@ -2518,6 +2627,18 @@ void TeamClass::TMission_SUCCESS(TeamMissionClass * mission, bool)
 	Succeeded = true;
 }
 
+// FUNCTION: GAMEMD 0x006EF470
+bool TeamClass::Has_Air_Transport(void) const
+{
+	for (int i = 0; i < Class->TaskForce->ClassCount; i++) {
+		TechnoTypeClass const * techtype = Class->TaskForce->Members[i].Class;
+		if (techtype->RTTI == RTTI_AIRCRAFTTYPE && techtype->MaxPassengers > 0) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
 // FUNCTION: GAMEMD 0x006EF4D0
 void TeamClass::Team_Members(TEAM_MEMBER_LIST & list)
 {
@@ -2637,6 +2758,31 @@ void TeamClass::TMission_MOVE_TO_ENEMY_APPROACH(
 	Coordinate_Move();
 }
 
+// FUNCTION: GAMEMD 0x006EFA10
+void TeamClass::TMission_MOVE_TO_BASE_FRONT(TeamMissionClass * mission, bool first_time)
+{
+	if (first_time) {
+		FootClass * leader = Fetch_A_Leader();
+		HouseClass * enemy = NULL;
+		if (leader != NULL && leader->House->Enemy != HOUSE_NONE) {
+			enemy = Houses[leader->House->Enemy];
+		}
+		Coord base = leader->House->FUN_0050DF30();
+		DirType dir;
+		if (enemy == NULL) {
+			dir = DirType((Dir256)Random_Pick(0, 255));
+		} else {
+			Coord target = enemy->FUN_0050DF30();
+			target = target - base;
+			dir = DirType(fastmath::atan2((double)-target.Y, (double)target.X));
+		}
+		Cell cell;
+		Find_Gathering_Cell(base, dir, leader, cell);
+		Assign_Mission_Target(&Map[cell]);
+	}
+	Coordinate_Move();
+}
+
 static inline void _Fire_Super(HouseClass * house, SuperClass * super, Cell const & cell)
 {
 	house->Place_Special_Blast(super->Class->Type, cell);
@@ -2678,6 +2824,57 @@ void TeamClass::TMission_IRON_CURTAIN(TeamMissionClass * mission, bool)
 		}
 	}
 	IsNextMission = true;
+}
+
+// FUNCTION: GAMEMD 0x006EFE60
+void TeamClass::TMission_CHRONO_BUILDING(TeamMissionClass * mission, bool)
+{
+	FootClass * leader = Fetch_A_Leader();
+	if (leader == NULL) {
+		IsNextMission = true;
+		return;
+	}
+	{
+		HouseClass * house = leader->House;
+		SuperClass * sphere = NULL;
+		SuperClass * warp = NULL;
+		for (int index = 0; index < house->SuperWeapon.Count(); index++) {
+			SuperClass * super = house->SuperWeapon[index];
+			if (super->Class->Type == SUPER_CHRONO_SPHERE) {
+				sphere = super;
+			}
+			if (super->Class->Type == SUPER_CHRONO_WARP) {
+				warp = super;
+			}
+		}
+		if (sphere != NULL && warp != NULL) {
+			if (sphere->IsReady && house->Power_Fraction() >= 1.0) {
+				TargetPropertyType prop = TargetPropertyType((unsigned short)mission->Data.Prop);
+				int type = mission->Data.Type;
+				BuildingTypeClass * btype = BuildingTypes[type];
+				HouseClass * enemy = NULL;
+				if (leader->House->Enemy != HOUSE_NONE) enemy = Houses[leader->House->Enemy];
+				BuildingClass * target = Pick_Building_With_Property(btype, enemy, leader, prop, Class->OnlyTargetHouseEnemy);
+				if (target != NULL) {
+					_Fire_Super(house, sphere, Zone->Center_Coord().As_Cell());
+					_Fire_Super(house, warp, target->Center_Coord().As_Cell());
+					Assign_Mission_Target(target);
+				}
+				IsNextMission = true;
+			} else {
+				int left = sphere->Control;
+				double recharge = sphere->GetRechargeTime();
+				if (sphere->IsPresent) {
+					if ((double)left / recharge <= 1.0f - Rule->AIMinorSuperReadyPercent) {
+						return;
+					}
+				}
+				IsNextMission = true;
+			}
+		} else {
+			IsNextMission = true;
+		}
+	}
 }
 
 // FUNCTION: GAMEMD 0x006F0130
@@ -2752,200 +2949,3 @@ bool TeamClass::Has_Ammo(void) const
 
 // SYNTHETIC: GAMEMD 0x006F0450
 // ??_GTeamClass@@UAEPAXI@Z
-
-// FUNCTION: GAMEMD 0x006EFE60
-void TeamClass::TMission_CHRONO_BUILDING(TeamMissionClass * mission, bool)
-{
-	FootClass * leader = Fetch_A_Leader();
-	if (leader == NULL) {
-		IsNextMission = true;
-		return;
-	}
-	{
-		HouseClass * house = leader->House;
-		SuperClass * sphere = NULL;
-		SuperClass * warp = NULL;
-		for (int index = 0; index < house->SuperWeapon.Count(); index++) {
-			SuperClass * super = house->SuperWeapon[index];
-			if (super->Class->Type == SUPER_CHRONO_SPHERE) {
-				sphere = super;
-			}
-			if (super->Class->Type == SUPER_CHRONO_WARP) {
-				warp = super;
-			}
-		}
-		if (sphere != NULL && warp != NULL) {
-			if (sphere->IsReady && house->Power_Fraction() >= 1.0) {
-				TargetPropertyType prop = TargetPropertyType((unsigned short)mission->Data.Prop);
-				int type = mission->Data.Type;
-				BuildingTypeClass * btype = BuildingTypes[type];
-				HouseClass * enemy = NULL;
-				if (leader->House->Enemy != HOUSE_NONE) enemy = Houses[leader->House->Enemy];
-				BuildingClass * target = Pick_Building_With_Property(btype, enemy, leader, prop, Class->OnlyTargetHouseEnemy);
-				if (target != NULL) {
-					_Fire_Super(house, sphere, Zone->Center_Coord().As_Cell());
-					_Fire_Super(house, warp, target->Center_Coord().As_Cell());
-					Assign_Mission_Target(target);
-				}
-				IsNextMission = true;
-			} else {
-				int left = sphere->Control;
-				double recharge = sphere->GetRechargeTime();
-				if (sphere->IsPresent) {
-					if ((double)left / recharge <= 1.0f - Rule->AIMinorSuperReadyPercent) {
-						return;
-					}
-				}
-				IsNextMission = true;
-			}
-		} else {
-			IsNextMission = true;
-		}
-	}
-}
-
-// FUNCTION: GAMEMD 0x006EFA10
-void TeamClass::TMission_MOVE_TO_BASE_FRONT(TeamMissionClass * mission, bool first_time)
-{
-	if (first_time) {
-		FootClass * leader = Fetch_A_Leader();
-		HouseClass * enemy = NULL;
-		if (leader != NULL && leader->House->Enemy != HOUSE_NONE) {
-			enemy = Houses[leader->House->Enemy];
-		}
-		Coord base = leader->House->FUN_0050DF30();
-		DirType dir;
-		if (enemy == NULL) {
-			dir = DirType((Dir256)Random_Pick(0, 255));
-		} else {
-			Coord target = enemy->FUN_0050DF30();
-			target = target - base;
-			dir = DirType(fastmath::atan2((double)-target.Y, (double)target.X));
-		}
-		Cell cell;
-		Find_Gathering_Cell(base, dir, leader, cell);
-		Assign_Mission_Target(&Map[cell]);
-	}
-	Coordinate_Move();
-}
-
-// FUNCTION: GAMEMD 0x006EAA90
-int TeamClass::Recruit(int typeindex)
-{
-	Coord center = Zone != NULL ? Zone->Center_Coord() : COORD_NONE;
-
-	if (Class->Get_Origin() != CELL_NONE) {
-		center = Class->Get_Origin().As_Coord();
-	}
-
-	int added = 0;				// Total number added to team.
-
-	if (Class->TaskForce->Members[typeindex].Quantity > Quantity[typeindex]) {
-		int group = Class->Get_Group();
-		switch ((RTTIType)Class->TaskForce->Members[typeindex].Class->RTTI) {
-
-			case RTTI_INFANTRYTYPE:
-			case RTTI_INFANTRY:
-				{
-					InfantryClass * best = 0;
-					int bestdist = -1;
-
-					for (int index = 0; index < Infantry.Count(); index++) {
-						InfantryClass * infantry = Infantry[index];
-						if (group == -2 || infantry->Group == group || Class->IsRecruiter) {
-							int d = infantry->Relative_Distance(center);
-
-							if (infantry->Group != group) {
-								d += 50 * CELL_LEPTON;
-							}
-
-							if ((d < bestdist || bestdist == -1) && Can_Add(infantry, typeindex, false)) {
-								best = infantry;
-								bestdist = d;
-							}
-						}
-					}
-
-					if (best) {
-						best->Assign_Target(NULL);
-						AddMember(best, false);
-						added++;
-					}
-				}
-				goto done;
-
-			case RTTI_AIRCRAFTTYPE:
-			case RTTI_AIRCRAFT:
-				{
-					AircraftClass * best = 0;
-					int bestdist = -1;
-
-					for (int index = 0; index < Aircraft.Count(); index++) {
-						AircraftClass * aircraft = Aircraft[index];
-						if (group == -2 || aircraft->Group == group || Class->IsRecruiter) {
-							int d = aircraft->Relative_Distance(center);
-
-							if (aircraft->Group != group) {
-								d += 50 * CELL_LEPTON;
-							}
-
-							if ((d < bestdist || bestdist == -1) && Can_Add(aircraft, typeindex, false)) {
-								best = aircraft;
-								bestdist = d;
-							}
-						}
-					}
-
-					if (best) {
-						best->Assign_Target(NULL);
-						AddMember(best, false);
-						added++;
-					}
-				}
-				goto done;
-
-			case RTTI_UNITTYPE:
-			case RTTI_UNIT:
-				{
-					UnitClass * best = 0;
-					int bestdist = -1;
-
-					for (int index = 0; index < Units.Count(); index++) {
-						UnitClass * unit = Units[index];
-						if (group == -2 || unit->Group == group || Class->IsRecruiter) {
-							int d = unit->Relative_Distance(center);
-
-							if (unit->Group != group) {
-								d += 12800;
-							}
-
-							if (unit->House == House && unit->Class == Class->TaskForce->Members[typeindex].Class) {
-
-								if ((d < bestdist || bestdist == -1) && Can_Add(unit, typeindex, false)) {
-									best = unit;
-									bestdist = d;
-								}
-
-							}
-						}
-					}
-
-					if (best) {
-						best->Assign_Target(NULL);
-						AddMember(best, false);
-						added++;
-
-						FootClass * f = best->Cargo.Attached_Object();
-						while (f) {
-							AddMember(f, false);
-							f = (FootClass *)(ObjectClass *)f->Next;
-							if (f == NULL || !(f->AbstractFlags & 4)) break;
-						}
-					}
-				}
-				goto done;
-		}
-	}
-done:
-	return(added);
-}

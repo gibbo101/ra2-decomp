@@ -744,7 +744,6 @@ RTTIType SlaveManagerClass::Fetch_RTTI(void) const
 
 // TEMPLATE: GAMEMD 0x006B1410
 // ?Clear@?$DynamicVectorClass@PAVSlaveManagerClass@@@@UAEXXZ
-template class DynamicVectorClass<SlaveManagerClass *>;
 
 // TEMPLATE: GAMEMD 0x006B1440
 // ?ID@?$DynamicVectorClass@PAVSlaveManagerClass@@@@UAEHPBQAVSlaveManagerClass@@@Z
@@ -811,4 +810,3 @@ template class DynamicVectorClass<SlaveManagerClass *>;
 
 // TEMPLATE: GAMEMD 0x006B1AB0
 // ??0?$VectorClass@PAUSlaveControl@SlaveManagerClass@@@@QAE@HPBQAUSlaveControl@SlaveManagerClass@@@Z
-template class TPoint2D<short>;

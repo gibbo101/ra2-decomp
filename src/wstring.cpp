@@ -13,15 +13,15 @@
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
+// FUNCTION: GAMEMD 0x007B4620
+Wstring::Wstring(void) :str(NULL)
+{
+}
+
 // FUNCTION: GAMEMD 0x007B4630
 Wstring::Wstring(IN char const* string) :str(NULL)
 {
 	set(string);
-}
-
-// FUNCTION: GAMEMD 0x007B4620
-Wstring::Wstring(void) :str(NULL)
-{
 }
 
 // FUNCTION: GAMEMD 0x007B4690

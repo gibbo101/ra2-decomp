@@ -954,7 +954,6 @@ const WCHAR *Stream_Name_From_ID(int id)
 
 // TEMPLATE: GAMEMD 0x00683030
 // ??C?$_com_ptr_t@V?$_com_IIID@UIStream@@$1?_GUID_0000000c_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@QBEPAUIStream@@XZ
-template class _com_ptr_t<_com_IIID<IStream, &__uuidof(IStream)> >;
 
 // TEMPLATE: GAMEMD 0x00683050
 // ?_Release@?$_com_ptr_t@V?$_com_IIID@UIPropertySetStorage@@$1?_GUID_0000013a_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEXXZ

@@ -1101,7 +1101,6 @@ void Multiplayer_Debug_Print(bool)
 
 // TEMPLATE: GAMEMD 0x0055F6C0
 // ?Is_Archive_Same@?$IndexClass@HPBVCommandClass@@@@ABE_NABH@Z
-template class IndexClass<int, CommandClass const *>;
 
 // TEMPLATE: GAMEMD 0x0055F6E0
 // ?Search_For_Node@?$IndexClass@HPBVCommandClass@@@@ABEPBUNodeElement@1@ABH@Z

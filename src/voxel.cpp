@@ -81,6 +81,12 @@ Vector3 LightTiltVectors[256];
 // SYNTHETIC: GAMEMD 0x00754BD0 SYMBOL
 // _$E73
 
+// FUNCTION: GAMEMD 0x00754BE0
+Matrix3D Get_Isometric_View_Matrix(void)
+{
+	return(IsometricViewMatrix);
+}
+
 // FUNCTION: GAMEMD 0x00754C00
 void Set_Voxel_Light_Angle(float angle)
 {
@@ -89,12 +95,6 @@ void Set_Voxel_Light_Angle(float angle)
 	mtx.Rotate_Y(angle);
 	VoxelLightSource = mtx * Vector3(-0.707106f, -0.707106f, 0);
 	VoxelShadowLightVector = Vector3(-6 * VoxelLightSource.X, 0, 0);
-}
-
-// FUNCTION: GAMEMD 0x00754BE0
-Matrix3D Get_Isometric_View_Matrix(void)
-{
-	return(IsometricViewMatrix);
 }
 
 // FUNCTION: GAMEMD 0x00754CB0

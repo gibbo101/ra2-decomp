@@ -2339,58 +2339,6 @@ int SubzoneHash(unsigned int const & key)
 	return(key & 0xF | ((key >> 12) & 0xF));
 }
 
-// FUNCTION: GAMEMD 0x0056D100
-bool MapClass::Is_Same_Cell_Zone(Cell const & from, Cell const & to, MZoneType mzone, bool from_bridge, bool to_bridge, bool leavemap)
-{
-	if (mzone == MZONE_NONE) {
-		return(true);
-	}
-
-	bool flocal = Map.In_Local_Radar(from);
-	bool finradar = Map.In_Radar(from);
-
-	if (!flocal && finradar) {
-		return(true);
-	}
-
-	bool tlocal = Map.In_Local_Radar(to);
-	bool tinradar = Map.In_Radar(to);
-
-	if (leavemap && flocal && !tlocal && tinradar) {
-		return(true);
-	}
-
-	return(Get_Cell_Zone(&from, mzone, from_bridge) == Get_Cell_Zone(&to, mzone, to_bridge));
-}
-
-// FUNCTION: GAMEMD 0x0056D230
-int MapClass::Get_Cell_Zone(Cell const * cell, MZoneType mzone, bool bridge)
-{
-	if (bridge && Map[*cell].IsUnderBridge) {
-		int index = Zone_Connection_Index(*cell, 1, 0);
-		if (index != -1) {
-			ZoneConnectionClass & connection = ZoneConnections[index];
-			if (connection.IsPassable) {
-				cell = &connection.From;
-			} else {
-				CellClass * cptr = &Map[*cell];
-				FacingType facing = connection.From.X == connection.To.X ? FACING_S : FACING_E;
-				while (cptr->IsUnderBridge) {
-					cptr = &cptr->Adjacent_Cell(facing);
-				}
-				if ((cptr->Is_Tile_Bridge() || cptr->Is_Tile_Train_Bridge()) && cptr->Land_Type() != LAND_ROCK) {
-					cell = &connection.To;
-				} else {
-					cell = &connection.From;
-				}
-			}
-		} else {
-			return(-1);
-		}
-	}
-	return(Zones[mzone][Get_Cell_Zone_ID(*cell)]);
-}
-
 // FUNCTION: GAMEMD 0x0056CB90
 int MapClass::Zone_Span(CellZoneStruct * data, int zone, int & skip)
 {
@@ -2503,6 +2451,58 @@ int MapClass::Zone_Span(CellZoneStruct * data, int zone, int & skip)
 	}
 
 	return(filled);
+}
+
+// FUNCTION: GAMEMD 0x0056D100
+bool MapClass::Is_Same_Cell_Zone(Cell const & from, Cell const & to, MZoneType mzone, bool from_bridge, bool to_bridge, bool leavemap)
+{
+	if (mzone == MZONE_NONE) {
+		return(true);
+	}
+
+	bool flocal = Map.In_Local_Radar(from);
+	bool finradar = Map.In_Radar(from);
+
+	if (!flocal && finradar) {
+		return(true);
+	}
+
+	bool tlocal = Map.In_Local_Radar(to);
+	bool tinradar = Map.In_Radar(to);
+
+	if (leavemap && flocal && !tlocal && tinradar) {
+		return(true);
+	}
+
+	return(Get_Cell_Zone(&from, mzone, from_bridge) == Get_Cell_Zone(&to, mzone, to_bridge));
+}
+
+// FUNCTION: GAMEMD 0x0056D230
+int MapClass::Get_Cell_Zone(Cell const * cell, MZoneType mzone, bool bridge)
+{
+	if (bridge && Map[*cell].IsUnderBridge) {
+		int index = Zone_Connection_Index(*cell, 1, 0);
+		if (index != -1) {
+			ZoneConnectionClass & connection = ZoneConnections[index];
+			if (connection.IsPassable) {
+				cell = &connection.From;
+			} else {
+				CellClass * cptr = &Map[*cell];
+				FacingType facing = connection.From.X == connection.To.X ? FACING_S : FACING_E;
+				while (cptr->IsUnderBridge) {
+					cptr = &cptr->Adjacent_Cell(facing);
+				}
+				if ((cptr->Is_Tile_Bridge() || cptr->Is_Tile_Train_Bridge()) && cptr->Land_Type() != LAND_ROCK) {
+					cell = &connection.To;
+				} else {
+					cell = &connection.From;
+				}
+			}
+		} else {
+			return(-1);
+		}
+	}
+	return(Zones[mzone][Get_Cell_Zone_ID(*cell)]);
 }
 
 
@@ -11034,7 +11034,6 @@ void __fastcall FUN_00588AC0(MapClass * map)
 
 // TEMPLATE: GAMEMD 0x00588C40
 // ??Y?$TPoint2D@F@@QAEABV0@ABV0@@Z
-template class TPoint2D<short>;
 
 // TEMPLATE: GAMEMD 0x00588C60
 // ??G?$TPoint2D@F@@QBE?BV0@ABV0@@Z
@@ -11042,18 +11041,6 @@ template class TPoint2D<short>;
 // TEMPLATE: GAMEMD 0x00588C90
 // ?Clear@?$DynamicVectorClass@USubzoneConnectionStruct@@@@UAEXXZ
 
-template class VectorClass<ZoneConnectionClass>;
-template class DynamicVectorClass<ZoneConnectionClass>;
-template class VectorClass<SubzoneTrackingStruct>;
-template class DynamicVectorClass<SubzoneTrackingStruct>;
-template class VectorClass<SubzoneConnectionStruct>;
-template class DynamicVectorClass<SubzoneConnectionStruct>;
-template class VectorClass<CellClass *>;
-template class VectorClass<PassabilityType>;
-template class DynamicVectorClass<PassabilityType>;
-template class DynamicVectorClass<HashObject<unsigned int, unsigned int> >;
-template class VectorClass<HashObject<unsigned int, SubzoneConnectionStruct> >;
-template class DynamicVectorClass<HashObject<unsigned int, SubzoneConnectionStruct> >;
 
 // TEMPLATE: GAMEMD 0x00588CC0
 // ?ID@?$DynamicVectorClass@USubzoneConnectionStruct@@@@UAEHPBUSubzoneConnectionStruct@@@Z
@@ -11222,7 +11209,6 @@ bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucke
 // TEMPLATE: GAMEMD 0x0058A010
 // ?ID@?$VectorClass@W4PassabilityType@@@@UAEHPBW4PassabilityType@@@Z
 
-template class DynamicVectorClass<int>;
 
 // TEMPLATE: GAMEMD 0x0058A030
 // ?Resize@?$DynamicVectorClass@W4PassabilityType@@@@UAE_NHPBW4PassabilityType@@@Z
@@ -11230,7 +11216,6 @@ template class DynamicVectorClass<int>;
 // TEMPLATE: GAMEMD 0x0058A0E0
 // ?ID@?$DynamicVectorClass@W4PassabilityType@@@@UAEHABW4PassabilityType@@@Z
 
-template class VectorClass<HashObject<unsigned int, unsigned int> >;
 
 // TEMPLATE: GAMEMD 0x0058A110
 // ??8?$VectorClass@U?$HashObject@II@@@@UBE_NABV0@@Z

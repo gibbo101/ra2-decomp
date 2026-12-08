@@ -1883,23 +1883,7 @@ void __fastcall Fill_Game_Mode_List(HWND list, int mode);
 bool FUN_005E7160(HWND dialog);
 int CreateRandomMap(void);
 
-// FUNCTION: GAMEMD 0x005E70D0
-int Select_List_Item_By_Data(HWND dialog, MultiMission * map)
-{
-	if (map == NULL) {
-		return(-1);
-	}
-	int found = 0;
-	int count = SendDlgItemMessage(dialog, 0x553, LB_GETCOUNT, 0, 0);
-	for (int i = 0; i < count; i++) {
-		if (SendDlgItemMessage(dialog, 0x553, 0x199, i, 0) == (LRESULT)map) {
-			found = i;
-		}
-	}
-	SendDlgItemMessage(dialog, 0x553, LB_SETCURSEL, found, 0);
-	SendDlgItemMessage(dialog, 0x553, 0x197, found, 0);
-	return(found);
-}
+int Select_List_Item_By_Data(HWND dialog, MultiMission * map);
 
 static inline int Select_Scenario_By_Name(HWND window, wchar_t const *name)
 {
@@ -2062,6 +2046,24 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 	}
 	}
 	return(FALSE);
+}
+
+// FUNCTION: GAMEMD 0x005E70D0
+int Select_List_Item_By_Data(HWND dialog, MultiMission * map)
+{
+	if (map == NULL) {
+		return(-1);
+	}
+	int found = 0;
+	int count = SendDlgItemMessage(dialog, 0x553, LB_GETCOUNT, 0, 0);
+	for (int i = 0; i < count; i++) {
+		if (SendDlgItemMessage(dialog, 0x553, 0x199, i, 0) == (LRESULT)map) {
+			found = i;
+		}
+	}
+	SendDlgItemMessage(dialog, 0x553, LB_SETCURSEL, found, 0);
+	SendDlgItemMessage(dialog, 0x553, 0x197, found, 0);
+	return(found);
 }
 
 bool MapGen_Call_Back(void);
@@ -2584,6 +2586,53 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 				TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
 		}
 	}
+}
+
+// FUNCTION: GAMEMD 0x005E84D0
+char * CalcRandomMapDigest(void)
+{
+	unsigned char * data = (unsigned char *)&RandomMapGen.SeedData.Biome;
+	char description[sizeof(RandomMapGen.SeedData.MapDescription)];
+	char * digest;
+	int size;
+	unsigned char *bytes;
+	unsigned int val;
+	unsigned int hibit;
+	unsigned int checksum = 0;
+
+	memcpy(description, RandomMapGen.SeedData.MapDescription, sizeof(description));
+
+	// Exclude the localized description from the settings digest.
+	size = (sizeof(RandomMapGen.SeedData) - offsetof(MapSeedClass, Biome));
+	memset(RandomMapGen.SeedData.MapDescription, '\0', sizeof(description));
+
+	while (size > 0) {
+		hibit = checksum >> 31;
+		if (size >= 4) {
+			val = (*(unsigned int *)data);
+			checksum <<= 1;
+			checksum += val;
+			checksum += hibit;
+			data += sizeof(unsigned int);
+			size -= sizeof(unsigned int);
+		} else {
+			val = 0;
+			bytes = data;
+			while (size) {
+				val <<= 8;
+				val |= (*bytes++);
+				size--;
+			}
+			checksum <<= 1;
+			checksum += val;
+			checksum += hibit;
+		}
+	}
+
+	digest = new char[12];
+	sprintf(digest, "%08X", checksum);
+	memcpy(RandomMapGen.SeedData.MapDescription, description, sizeof(description));
+	return(digest);
 }
 
 // FUNCTION: GAMEMD 0x005E8590
@@ -5292,7 +5341,6 @@ void __fastcall FUN_005EE9D0(bool arg)
 
 // TEMPLATE: GAMEMD 0x005EEBB0
 // ?Clear@?$DynamicVectorClass@PBVMultiMission@@@@UAEXXZ
-template class DynamicVectorClass<MultiMission const *>;
 
 // TEMPLATE: GAMEMD 0x005EEBE0
 // ?ID@?$DynamicVectorClass@PBVMultiMission@@@@UAEHPBQBVMultiMission@@@Z
@@ -5335,58 +5383,9 @@ template class DynamicVectorClass<MultiMission const *>;
 
 // TEMPLATE: GAMEMD 0x005EF010
 // ?expand@?$Dictionary@VWideWstring@@_N@@AAEXXZ
-template class Dictionary<WideWstring, bool>;
 
 // TEMPLATE: GAMEMD 0x005EF0B0
 // ??0?$VectorClass@PBVMultiMission@@@@QAE@HPBQBVMultiMission@@@Z
-template class VectorClass<MultiMission const *>;
-
-// FUNCTION: GAMEMD 0x005E84D0
-char * CalcRandomMapDigest(void)
-{
-	unsigned char * data = (unsigned char *)&RandomMapGen.SeedData.Biome;
-	char description[sizeof(RandomMapGen.SeedData.MapDescription)];
-	char * digest;
-	int size;
-	unsigned char *bytes;
-	unsigned int val;
-	unsigned int hibit;
-	unsigned int checksum = 0;
-
-	memcpy(description, RandomMapGen.SeedData.MapDescription, sizeof(description));
-
-	// Exclude the localized description from the settings digest.
-	size = (sizeof(RandomMapGen.SeedData) - offsetof(MapSeedClass, Biome));
-	memset(RandomMapGen.SeedData.MapDescription, '\0', sizeof(description));
-
-	while (size > 0) {
-		hibit = checksum >> 31;
-		if (size >= 4) {
-			val = (*(unsigned int *)data);
-			checksum <<= 1;
-			checksum += val;
-			checksum += hibit;
-			data += sizeof(unsigned int);
-			size -= sizeof(unsigned int);
-		} else {
-			val = 0;
-			bytes = data;
-			while (size) {
-				val <<= 8;
-				val |= (*bytes++);
-				size--;
-			}
-			checksum <<= 1;
-			checksum += val;
-			checksum += hibit;
-		}
-	}
-
-	digest = new char[12];
-	sprintf(digest, "%08X", checksum);
-	memcpy(RandomMapGen.SeedData.MapDescription, description, sizeof(description));
-	return(digest);
-}
 
 bool IsRandomMap = true;
 

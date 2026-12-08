@@ -391,7 +391,6 @@ void MSEngine::Restore_Anims(Rect const & rect)
 
 // TEMPLATE: GAMEMD 0x005D2720
 // ?Clear@?$DynamicVectorClass@PAVMSAnim@@@@UAEXXZ
-template class DynamicVectorClass<MSAnim *>;
 
 // TEMPLATE: GAMEMD 0x005D2750
 // ?ID@?$DynamicVectorClass@PAVMSAnim@@@@UAEHPBQAVMSAnim@@@Z
@@ -401,7 +400,6 @@ template class DynamicVectorClass<MSAnim *>;
 
 // TEMPLATE: GAMEMD 0x005D2780
 // ?Clear@?$DynamicVectorClass@PAVMSSfx@@@@UAEXXZ
-template class DynamicVectorClass<MSSfx *>;
 
 // TEMPLATE: GAMEMD 0x005D27B0
 // ?ID@?$DynamicVectorClass@PAVMSSfx@@@@UAEHPBQAVMSSfx@@@Z

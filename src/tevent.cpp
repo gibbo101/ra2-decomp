@@ -723,4 +723,3 @@ void TEventClass::Set_Event_House(HouseClass * house)
 // ??_G?$VectorClass@PAVTEventClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x0071FEB0
 // ??_G?$DynamicVectorClass@PAVTEventClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<TEventClass *>;

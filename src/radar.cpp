@@ -2419,7 +2419,6 @@ char const * RadarClass::Help_Text(int id)
 // ?ID@?$DynamicVectorClass@U?$HashObject@URadarTrackingStruct@@PAVTechnoClass@@@@@@UAEHABU?$HashObject@URadarTrackingStruct@@PAVTechnoClass@@@@@Z
 // SYNTHETIC: GAMEMD 0x00658C60
 // ??_E?$DynamicVectorClass@U?$HashObject@URadarTrackingStruct@@PAVTechnoClass@@@@@@UAEPAXI@Z
-template class DynamicVectorClass<HashObject<RadarTrackingStruct, TechnoClass *> >;
 
 // SYNTHETIC: GAMEMD 0x00658D10
 // ??_G?$VectorClass@U?$HashObject@URadarTrackingStruct@@PAVTechnoClass@@@@@@UAEPAXI@Z

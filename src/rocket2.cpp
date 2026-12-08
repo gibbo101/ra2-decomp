@@ -496,7 +496,6 @@ void OwnerTalkClass::Send_Port_Blitz(char port)
 // ?ID@?$DynamicVectorClass@PAUConnectionListStruct@OwnerTalkClass@@@@UAEHPBQAUConnectionListStruct@OwnerTalkClass@@@Z
 // TEMPLATE: GAMEMD 0x00664800
 // ?GetItem@?$VectorClass@PAUConnectionListStruct@OwnerTalkClass@@@@UBEPAUConnectionListStruct@OwnerTalkClass@@H@Z
-template class DynamicVectorClass<OwnerTalkClass::ConnectionListStruct *>;
 
 // TEMPLATE: GAMEMD 0x00664810
 // ??8?$VectorClass@PAUConnectionListStruct@OwnerTalkClass@@@@UBE_NABV0@@Z
@@ -516,5 +515,3 @@ template class DynamicVectorClass<OwnerTalkClass::ConnectionListStruct *>;
 // ??_G?$VectorClass@PAUConnectionListStruct@OwnerTalkClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x00664AC0
 // ??_G?$DynamicVectorClass@PAUConnectionListStruct@OwnerTalkClass@@@@UAEPAXI@Z
-template class VectorClass<OwnerTalkClass::ConnectionListStruct *>;
-template class DynamicVectorClass<OwnerTalkClass::ConnectionListStruct *>;

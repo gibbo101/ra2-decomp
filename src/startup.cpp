@@ -1441,7 +1441,6 @@ void Emergency_Exit(void)
 // ?ID@?$DynamicVectorClass@K@@UAEHPBK@Z
 // TEMPLATE: GAMEMD 0x006BEDA0
 // ?GetItem@?$VectorClass@K@@UBEKH@Z
-template class DynamicVectorClass<DWORD>;
 
 // TEMPLATE: GAMEMD 0x006BEE40
 // ??0?$TClassFactory@VCStreamClass@@@@QAE@XZ
@@ -1455,7 +1454,6 @@ template class DynamicVectorClass<DWORD>;
 // ?CreateInstance@?$TClassFactory@VCStreamClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BEF90
 // ?LockServer@?$TClassFactory@VCStreamClass@@@@UAGJH@Z
-template class TClassFactory<CStreamClass>;
 
 // TEMPLATE: GAMEMD 0x006BEFC0
 // ??0?$TClassFactory@VWaveClass@@@@QAE@XZ
@@ -1469,7 +1467,6 @@ template class TClassFactory<CStreamClass>;
 // ?CreateInstance@?$TClassFactory@VWaveClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BF110
 // ?LockServer@?$TClassFactory@VWaveClass@@@@UAGJH@Z
-template class TClassFactory<WaveClass>;
 
 // TEMPLATE: GAMEMD 0x006BF140
 // ??0?$TClassFactory@VTerrainTypeClass@@@@QAE@XZ
@@ -1483,7 +1480,6 @@ template class TClassFactory<WaveClass>;
 // ?CreateInstance@?$TClassFactory@VTerrainTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BF290
 // ?LockServer@?$TClassFactory@VTerrainTypeClass@@@@UAGJH@Z
-template class TClassFactory<TerrainTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006BF2C0
 // ??0?$TClassFactory@VTerrainClass@@@@QAE@XZ
@@ -1497,7 +1493,6 @@ template class TClassFactory<TerrainTypeClass>;
 // ?CreateInstance@?$TClassFactory@VTerrainClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BF410
 // ?LockServer@?$TClassFactory@VTerrainClass@@@@UAGJH@Z
-template class TClassFactory<TerrainClass>;
 
 // TEMPLATE: GAMEMD 0x006BF440
 // ??0?$TClassFactory@VSuperWeaponTypeClass@@@@QAE@XZ
@@ -1511,7 +1506,6 @@ template class TClassFactory<TerrainClass>;
 // ?CreateInstance@?$TClassFactory@VSuperWeaponTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BF590
 // ?LockServer@?$TClassFactory@VSuperWeaponTypeClass@@@@UAGJH@Z
-template class TClassFactory<SuperWeaponTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006BF5C0
 // ??0?$TClassFactory@VSuperClass@@@@QAE@XZ
@@ -1525,7 +1519,6 @@ template class TClassFactory<SuperWeaponTypeClass>;
 // ?CreateInstance@?$TClassFactory@VSuperClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BF710
 // ?LockServer@?$TClassFactory@VSuperClass@@@@UAGJH@Z
-template class TClassFactory<SuperClass>;
 
 // TEMPLATE: GAMEMD 0x006BF740
 // ??0?$TClassFactory@VTactical@@@@QAE@XZ
@@ -1539,7 +1532,6 @@ template class TClassFactory<SuperClass>;
 // ?CreateInstance@?$TClassFactory@VTactical@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BF890
 // ?LockServer@?$TClassFactory@VTactical@@@@UAGJH@Z
-template class TClassFactory<Tactical>;
 
 // TEMPLATE: GAMEMD 0x006BF8C0
 // ??0?$TClassFactory@VCellClass@@@@QAE@XZ
@@ -1553,7 +1545,6 @@ template class TClassFactory<Tactical>;
 // ?CreateInstance@?$TClassFactory@VCellClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BFA10
 // ?LockServer@?$TClassFactory@VCellClass@@@@UAGJH@Z
-template class TClassFactory<CellClass>;
 
 // TEMPLATE: GAMEMD 0x006BFA40
 // ??0?$TClassFactory@VEMPulseClass@@@@QAE@XZ
@@ -1567,7 +1558,6 @@ template class TClassFactory<CellClass>;
 // ?CreateInstance@?$TClassFactory@VEMPulseClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BFB90
 // ?LockServer@?$TClassFactory@VEMPulseClass@@@@UAGJH@Z
-template class TClassFactory<EMPulseClass>;
 
 // TEMPLATE: GAMEMD 0x006BFBC0
 // ??0?$TClassFactory@VLightSourceClass@@@@QAE@XZ
@@ -1581,7 +1571,6 @@ template class TClassFactory<EMPulseClass>;
 // ?CreateInstance@?$TClassFactory@VLightSourceClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BFD10
 // ?LockServer@?$TClassFactory@VLightSourceClass@@@@UAGJH@Z
-template class TClassFactory<LightSourceClass>;
 
 // TEMPLATE: GAMEMD 0x006BFD40
 // ??0?$TClassFactory@VSideClass@@@@QAE@XZ
@@ -1595,7 +1584,6 @@ template class TClassFactory<LightSourceClass>;
 // ?CreateInstance@?$TClassFactory@VSideClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006BFE90
 // ?LockServer@?$TClassFactory@VSideClass@@@@UAGJH@Z
-template class TClassFactory<SideClass>;
 
 // TEMPLATE: GAMEMD 0x006BFEC0
 // ??0?$TClassFactory@VTiberiumClass@@@@QAE@XZ
@@ -1609,7 +1597,6 @@ template class TClassFactory<SideClass>;
 // ?CreateInstance@?$TClassFactory@VTiberiumClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0010
 // ?LockServer@?$TClassFactory@VTiberiumClass@@@@UAGJH@Z
-template class TClassFactory<TiberiumClass>;
 
 // TEMPLATE: GAMEMD 0x006C0040
 // ??0?$TClassFactory@VTubeClass@@@@QAE@XZ
@@ -1623,7 +1610,6 @@ template class TClassFactory<TiberiumClass>;
 // ?CreateInstance@?$TClassFactory@VTubeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0190
 // ?LockServer@?$TClassFactory@VTubeClass@@@@UAGJH@Z
-template class TClassFactory<TubeClass>;
 
 // TEMPLATE: GAMEMD 0x006C01C0
 // ??0?$TClassFactory@VCampaignClass@@@@QAE@XZ
@@ -1637,7 +1623,6 @@ template class TClassFactory<TubeClass>;
 // ?CreateInstance@?$TClassFactory@VCampaignClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0310
 // ?LockServer@?$TClassFactory@VCampaignClass@@@@UAGJH@Z
-template class TClassFactory<CampaignClass>;
 
 // TEMPLATE: GAMEMD 0x006C0340
 // ??0?$TClassFactory@VBuildingLightClass@@@@QAE@XZ
@@ -1651,11 +1636,9 @@ template class TClassFactory<CampaignClass>;
 // ?CreateInstance@?$TClassFactory@VBuildingLightClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0490
 // ?LockServer@?$TClassFactory@VBuildingLightClass@@@@UAGJH@Z
-template class TClassFactory<BuildingLightClass>;
 
 // TEMPLATE: GAMEMD 0x006BEDB0
 // ?CreateInstance@?$_com_ptr_t@V?$_com_IIID@UIUnknown@@$1?_GUID_00000000_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@QAEJABU_GUID@@PAUIUnknown@@K@Z
-template class _com_ptr_t<_com_IIID<IUnknown, &__uuidof(IUnknown)> >;
 
 // TEMPLATE: GAMEMD 0x006C04C0
 // ??0?$TClassFactory@VWaypointPathClass@@@@QAE@XZ
@@ -1669,7 +1652,6 @@ template class _com_ptr_t<_com_IIID<IUnknown, &__uuidof(IUnknown)> >;
 // ?CreateInstance@?$TClassFactory@VWaypointPathClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0610
 // ?LockServer@?$TClassFactory@VWaypointPathClass@@@@UAGJH@Z
-template class TClassFactory<WaypointPathClass>;
 
 // TEMPLATE: GAMEMD 0x006C0640
 // ??0?$TClassFactory@VTemporalClass@@@@QAE@XZ
@@ -1683,7 +1665,6 @@ template class TClassFactory<WaypointPathClass>;
 // ?CreateInstance@?$TClassFactory@VTemporalClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0790
 // ?LockServer@?$TClassFactory@VTemporalClass@@@@UAGJH@Z
-template class TClassFactory<TemporalClass>;
 
 // TEMPLATE: GAMEMD 0x006C07C0
 // ??0?$TClassFactory@VAirstrikeClass@@@@QAE@XZ
@@ -1697,7 +1678,6 @@ template class TClassFactory<TemporalClass>;
 // ?CreateInstance@?$TClassFactory@VAirstrikeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0910
 // ?LockServer@?$TClassFactory@VAirstrikeClass@@@@UAGJH@Z
-template class TClassFactory<AirstrikeClass>;
 
 // TEMPLATE: GAMEMD 0x006C0940
 // ??0?$TClassFactory@VSpawnManagerClass@@@@QAE@XZ
@@ -1711,7 +1691,6 @@ template class TClassFactory<AirstrikeClass>;
 // ?CreateInstance@?$TClassFactory@VSpawnManagerClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0A90
 // ?LockServer@?$TClassFactory@VSpawnManagerClass@@@@UAGJH@Z
-template class TClassFactory<SpawnManagerClass>;
 
 // TEMPLATE: GAMEMD 0x006C0AC0
 // ??0?$TClassFactory@VSlaveManagerClass@@@@QAE@XZ
@@ -1725,7 +1704,6 @@ template class TClassFactory<SpawnManagerClass>;
 // ?CreateInstance@?$TClassFactory@VSlaveManagerClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0C10
 // ?LockServer@?$TClassFactory@VSlaveManagerClass@@@@UAGJH@Z
-template class TClassFactory<SlaveManagerClass>;
 
 // TEMPLATE: GAMEMD 0x006C0C40
 // ??0?$TClassFactory@VCaptureManagerClass@@@@QAE@XZ
@@ -1739,7 +1717,6 @@ template class TClassFactory<SlaveManagerClass>;
 // ?CreateInstance@?$TClassFactory@VCaptureManagerClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0D90
 // ?LockServer@?$TClassFactory@VCaptureManagerClass@@@@UAGJH@Z
-template class TClassFactory<CaptureManagerClass>;
 
 // TEMPLATE: GAMEMD 0x006C0DC0
 // ??0?$TClassFactory@VDiskLaserClass@@@@QAE@XZ
@@ -1753,7 +1730,6 @@ template class TClassFactory<CaptureManagerClass>;
 // ?CreateInstance@?$TClassFactory@VDiskLaserClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C0F10
 // ?LockServer@?$TClassFactory@VDiskLaserClass@@@@UAGJH@Z
-template class TClassFactory<DiskLaserClass>;
 
 // TEMPLATE: GAMEMD 0x006C0F40
 // ??0?$TClassFactory@VParasiteClass@@@@QAE@XZ
@@ -1767,7 +1743,6 @@ template class TClassFactory<DiskLaserClass>;
 // ?CreateInstance@?$TClassFactory@VParasiteClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1090
 // ?LockServer@?$TClassFactory@VParasiteClass@@@@UAGJH@Z
-template class TClassFactory<ParasiteClass>;
 
 // TEMPLATE: GAMEMD 0x006C10C0
 // ??0?$TClassFactory@VBombClass@@@@QAE@XZ
@@ -1781,7 +1756,6 @@ template class TClassFactory<ParasiteClass>;
 // ?CreateInstance@?$TClassFactory@VBombClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1210
 // ?LockServer@?$TClassFactory@VBombClass@@@@UAGJH@Z
-template class TClassFactory<BombClass>;
 
 // TEMPLATE: GAMEMD 0x006C1240
 // ??0?$TClassFactory@VRadSiteClass@@@@QAE@XZ
@@ -1795,7 +1769,6 @@ template class TClassFactory<BombClass>;
 // ?CreateInstance@?$TClassFactory@VRadSiteClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1390
 // ?LockServer@?$TClassFactory@VRadSiteClass@@@@UAGJH@Z
-template class TClassFactory<RadSiteClass>;
 
 // TEMPLATE: GAMEMD 0x006C13C0
 // ??0?$TClassFactory@VTEventClass@@@@QAE@XZ
@@ -1809,7 +1782,6 @@ template class TClassFactory<RadSiteClass>;
 // ?CreateInstance@?$TClassFactory@VTEventClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1510
 // ?LockServer@?$TClassFactory@VTEventClass@@@@UAGJH@Z
-template class TClassFactory<TEventClass>;
 
 // TEMPLATE: GAMEMD 0x006C1540
 // ??0?$TClassFactory@VVoxelAnimTypeClass@@@@QAE@XZ
@@ -1823,7 +1795,6 @@ template class TClassFactory<TEventClass>;
 // ?CreateInstance@?$TClassFactory@VVoxelAnimTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1690
 // ?LockServer@?$TClassFactory@VVoxelAnimTypeClass@@@@UAGJH@Z
-template class TClassFactory<VoxelAnimTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C16C0
 // ??0?$TClassFactory@VVoxelAnimClass@@@@QAE@XZ
@@ -1837,7 +1808,6 @@ template class TClassFactory<VoxelAnimTypeClass>;
 // ?CreateInstance@?$TClassFactory@VVoxelAnimClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1810
 // ?LockServer@?$TClassFactory@VVoxelAnimClass@@@@UAGJH@Z
-template class TClassFactory<VoxelAnimClass>;
 
 // TEMPLATE: GAMEMD 0x006C1840
 // ??0?$TClassFactory@VTActionClass@@@@QAE@XZ
@@ -1851,7 +1821,6 @@ template class TClassFactory<VoxelAnimClass>;
 // ?CreateInstance@?$TClassFactory@VTActionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1990
 // ?LockServer@?$TClassFactory@VTActionClass@@@@UAGJH@Z
-template class TClassFactory<TActionClass>;
 
 // TEMPLATE: GAMEMD 0x006C19C0
 // ??0?$TClassFactory@VTriggerClass@@@@QAE@XZ
@@ -1865,7 +1834,6 @@ template class TClassFactory<TActionClass>;
 // ?CreateInstance@?$TClassFactory@VTriggerClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1B10
 // ?LockServer@?$TClassFactory@VTriggerClass@@@@UAGJH@Z
-template class TClassFactory<TriggerClass>;
 
 // TEMPLATE: GAMEMD 0x006C1B40
 // ??0?$TClassFactory@VTriggerTypeClass@@@@QAE@XZ
@@ -1879,7 +1847,6 @@ template class TClassFactory<TriggerClass>;
 // ?CreateInstance@?$TClassFactory@VTriggerTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1C90
 // ?LockServer@?$TClassFactory@VTriggerTypeClass@@@@UAGJH@Z
-template class TClassFactory<TriggerTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C1CC0
 // ??0?$TClassFactory@VScriptClass@@@@QAE@XZ
@@ -1893,7 +1860,6 @@ template class TClassFactory<TriggerTypeClass>;
 // ?CreateInstance@?$TClassFactory@VScriptClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1E10
 // ?LockServer@?$TClassFactory@VScriptClass@@@@UAGJH@Z
-template class TClassFactory<ScriptClass>;
 
 // TEMPLATE: GAMEMD 0x006C1E40
 // ??0?$TClassFactory@VScriptTypeClass@@@@QAE@XZ
@@ -1907,7 +1873,6 @@ template class TClassFactory<ScriptClass>;
 // ?CreateInstance@?$TClassFactory@VScriptTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C1F90
 // ?LockServer@?$TClassFactory@VScriptTypeClass@@@@UAGJH@Z
-template class TClassFactory<ScriptTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C1FC0
 // ??0?$TClassFactory@VTagClass@@@@QAE@XZ
@@ -1921,7 +1886,6 @@ template class TClassFactory<ScriptTypeClass>;
 // ?CreateInstance@?$TClassFactory@VTagClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2110
 // ?LockServer@?$TClassFactory@VTagClass@@@@UAGJH@Z
-template class TClassFactory<TagClass>;
 
 // TEMPLATE: GAMEMD 0x006C2140
 // ??0?$TClassFactory@VTagTypeClass@@@@QAE@XZ
@@ -1935,7 +1899,6 @@ template class TClassFactory<TagClass>;
 // ?CreateInstance@?$TClassFactory@VTagTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2290
 // ?LockServer@?$TClassFactory@VTagTypeClass@@@@UAGJH@Z
-template class TClassFactory<TagTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C22C0
 // ??0?$TClassFactory@VTeamClass@@@@QAE@XZ
@@ -1949,7 +1912,6 @@ template class TClassFactory<TagTypeClass>;
 // ?CreateInstance@?$TClassFactory@VTeamClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2410
 // ?LockServer@?$TClassFactory@VTeamClass@@@@UAGJH@Z
-template class TClassFactory<TeamClass>;
 
 // TEMPLATE: GAMEMD 0x006C2440
 // ??0?$TClassFactory@VTeamTypeClass@@@@QAE@XZ
@@ -1963,7 +1925,6 @@ template class TClassFactory<TeamClass>;
 // ?CreateInstance@?$TClassFactory@VTeamTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2590
 // ?LockServer@?$TClassFactory@VTeamTypeClass@@@@UAGJH@Z
-template class TClassFactory<TeamTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C25C0
 // ??0?$TClassFactory@VTaskForceClass@@@@QAE@XZ
@@ -1977,7 +1938,6 @@ template class TClassFactory<TeamTypeClass>;
 // ?CreateInstance@?$TClassFactory@VTaskForceClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2710
 // ?LockServer@?$TClassFactory@VTaskForceClass@@@@UAGJH@Z
-template class TClassFactory<TaskForceClass>;
 
 // TEMPLATE: GAMEMD 0x006C2740
 // ??0?$TClassFactory@VUnitTypeClass@@@@QAE@XZ
@@ -1991,7 +1951,6 @@ template class TClassFactory<TaskForceClass>;
 // ?CreateInstance@?$TClassFactory@VUnitTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2890
 // ?LockServer@?$TClassFactory@VUnitTypeClass@@@@UAGJH@Z
-template class TClassFactory<UnitTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C28C0
 // ??0?$TClassFactory@VBuildingTypeClass@@@@QAE@XZ
@@ -2005,7 +1964,6 @@ template class TClassFactory<UnitTypeClass>;
 // ?CreateInstance@?$TClassFactory@VBuildingTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2A10
 // ?LockServer@?$TClassFactory@VBuildingTypeClass@@@@UAGJH@Z
-template class TClassFactory<BuildingTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C2A40
 // ??0?$TClassFactory@VAircraftTypeClass@@@@QAE@XZ
@@ -2019,7 +1977,6 @@ template class TClassFactory<BuildingTypeClass>;
 // ?CreateInstance@?$TClassFactory@VAircraftTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2B90
 // ?LockServer@?$TClassFactory@VAircraftTypeClass@@@@UAGJH@Z
-template class TClassFactory<AircraftTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C2BC0
 // ??0?$TClassFactory@VInfantryTypeClass@@@@QAE@XZ
@@ -2033,7 +1990,6 @@ template class TClassFactory<AircraftTypeClass>;
 // ?CreateInstance@?$TClassFactory@VInfantryTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2D10
 // ?LockServer@?$TClassFactory@VInfantryTypeClass@@@@UAGJH@Z
-template class TClassFactory<InfantryTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C2D40
 // ??0?$TClassFactory@VBulletTypeClass@@@@QAE@XZ
@@ -2047,7 +2003,6 @@ template class TClassFactory<InfantryTypeClass>;
 // ?CreateInstance@?$TClassFactory@VBulletTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C2E90
 // ?LockServer@?$TClassFactory@VBulletTypeClass@@@@UAGJH@Z
-template class TClassFactory<BulletTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C2EC0
 // ??0?$TClassFactory@VIsometricTileTypeClass@@@@QAE@XZ
@@ -2061,7 +2016,6 @@ template class TClassFactory<BulletTypeClass>;
 // ?CreateInstance@?$TClassFactory@VIsometricTileTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3010
 // ?LockServer@?$TClassFactory@VIsometricTileTypeClass@@@@UAGJH@Z
-template class TClassFactory<IsometricTileTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C3040
 // ??0?$TClassFactory@VOverlayTypeClass@@@@QAE@XZ
@@ -2075,7 +2029,6 @@ template class TClassFactory<IsometricTileTypeClass>;
 // ?CreateInstance@?$TClassFactory@VOverlayTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3190
 // ?LockServer@?$TClassFactory@VOverlayTypeClass@@@@UAGJH@Z
-template class TClassFactory<OverlayTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C31C0
 // ??0?$TClassFactory@VSmudgeTypeClass@@@@QAE@XZ
@@ -2089,7 +2042,6 @@ template class TClassFactory<OverlayTypeClass>;
 // ?CreateInstance@?$TClassFactory@VSmudgeTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3310
 // ?LockServer@?$TClassFactory@VSmudgeTypeClass@@@@UAGJH@Z
-template class TClassFactory<SmudgeTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C3340
 // ??0?$TClassFactory@VUnitClass@@@@QAE@XZ
@@ -2103,7 +2055,6 @@ template class TClassFactory<SmudgeTypeClass>;
 // ?CreateInstance@?$TClassFactory@VUnitClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3490
 // ?LockServer@?$TClassFactory@VUnitClass@@@@UAGJH@Z
-template class TClassFactory<UnitClass>;
 
 // TEMPLATE: GAMEMD 0x006C34C0
 // ??0?$TClassFactory@VBuildingClass@@@@QAE@XZ
@@ -2117,7 +2068,6 @@ template class TClassFactory<UnitClass>;
 // ?CreateInstance@?$TClassFactory@VBuildingClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3610
 // ?LockServer@?$TClassFactory@VBuildingClass@@@@UAGJH@Z
-template class TClassFactory<BuildingClass>;
 
 // TEMPLATE: GAMEMD 0x006C3640
 // ??0?$TClassFactory@VAircraftClass@@@@QAE@XZ
@@ -2131,7 +2081,6 @@ template class TClassFactory<BuildingClass>;
 // ?CreateInstance@?$TClassFactory@VAircraftClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3790
 // ?LockServer@?$TClassFactory@VAircraftClass@@@@UAGJH@Z
-template class TClassFactory<AircraftClass>;
 
 // TEMPLATE: GAMEMD 0x006C37C0
 // ??0?$TClassFactory@VInfantryClass@@@@QAE@XZ
@@ -2145,7 +2094,6 @@ template class TClassFactory<AircraftClass>;
 // ?CreateInstance@?$TClassFactory@VInfantryClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3910
 // ?LockServer@?$TClassFactory@VInfantryClass@@@@UAGJH@Z
-template class TClassFactory<InfantryClass>;
 
 // TEMPLATE: GAMEMD 0x006C3940
 // ??0?$TClassFactory@VAnimClass@@@@QAE@XZ
@@ -2159,7 +2107,6 @@ template class TClassFactory<InfantryClass>;
 // ?CreateInstance@?$TClassFactory@VAnimClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3A90
 // ?LockServer@?$TClassFactory@VAnimClass@@@@UAGJH@Z
-template class TClassFactory<AnimClass>;
 
 // TEMPLATE: GAMEMD 0x006C3AC0
 // ??0?$TClassFactory@VAnimTypeClass@@@@QAE@XZ
@@ -2173,7 +2120,6 @@ template class TClassFactory<AnimClass>;
 // ?CreateInstance@?$TClassFactory@VAnimTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3C10
 // ?LockServer@?$TClassFactory@VAnimTypeClass@@@@UAGJH@Z
-template class TClassFactory<AnimTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C3C40
 // ??0?$TClassFactory@VHouseTypeClass@@@@QAE@XZ
@@ -2187,7 +2133,6 @@ template class TClassFactory<AnimTypeClass>;
 // ?CreateInstance@?$TClassFactory@VHouseTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3D90
 // ?LockServer@?$TClassFactory@VHouseTypeClass@@@@UAGJH@Z
-template class TClassFactory<HouseTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C3DC0
 // ??0?$TClassFactory@VHouseClass@@@@QAE@XZ
@@ -2201,7 +2146,6 @@ template class TClassFactory<HouseTypeClass>;
 // ?CreateInstance@?$TClassFactory@VHouseClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C3F10
 // ?LockServer@?$TClassFactory@VHouseClass@@@@UAGJH@Z
-template class TClassFactory<HouseClass>;
 
 // TEMPLATE: GAMEMD 0x006C3F40
 // ??0?$TClassFactory@VDriveLocomotionClass@@@@QAE@XZ
@@ -2215,7 +2159,6 @@ template class TClassFactory<HouseClass>;
 // ?CreateInstance@?$TClassFactory@VDriveLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4090
 // ?LockServer@?$TClassFactory@VDriveLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<DriveLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C40C0
 // ??0?$TClassFactory@VJumpjetLocomotionClass@@@@QAE@XZ
@@ -2229,7 +2172,6 @@ template class TClassFactory<DriveLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VJumpjetLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4210
 // ?LockServer@?$TClassFactory@VJumpjetLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<JumpjetLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C4240
 // ??0?$TClassFactory@VHoverLocomotionClass@@@@QAE@XZ
@@ -2243,7 +2185,6 @@ template class TClassFactory<JumpjetLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VHoverLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4390
 // ?LockServer@?$TClassFactory@VHoverLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<HoverLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C43C0
 // ??0?$TClassFactory@VRocketLocomotionClass@@@@QAE@XZ
@@ -2257,7 +2198,6 @@ template class TClassFactory<HoverLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VRocketLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4510
 // ?LockServer@?$TClassFactory@VRocketLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<RocketLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C4540
 // ??0?$TClassFactory@VTunnelLocomotionClass@@@@QAE@XZ
@@ -2271,7 +2211,6 @@ template class TClassFactory<RocketLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VTunnelLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4690
 // ?LockServer@?$TClassFactory@VTunnelLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<TunnelLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C46C0
 // ??0?$TClassFactory@VWalkLocomotionClass@@@@QAE@XZ
@@ -2285,7 +2224,6 @@ template class TClassFactory<TunnelLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VWalkLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4810
 // ?LockServer@?$TClassFactory@VWalkLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<WalkLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C4840
 // ??0?$TClassFactory@VDropPodLocomotionClass@@@@QAE@XZ
@@ -2299,7 +2237,6 @@ template class TClassFactory<WalkLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VDropPodLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4990
 // ?LockServer@?$TClassFactory@VDropPodLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<DropPodLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C49C0
 // ??0?$TClassFactory@VFlyLocomotionClass@@@@QAE@XZ
@@ -2313,7 +2250,6 @@ template class TClassFactory<DropPodLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VFlyLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4B10
 // ?LockServer@?$TClassFactory@VFlyLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<FlyLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C4B40
 // ??0?$TClassFactory@VTeleportLocomotionClass@@@@QAE@XZ
@@ -2327,7 +2263,6 @@ template class TClassFactory<FlyLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VTeleportLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4C90
 // ?LockServer@?$TClassFactory@VTeleportLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<TeleportLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C4CC0
 // ??0?$TClassFactory@VMechLocomotionClass@@@@QAE@XZ
@@ -2341,7 +2276,6 @@ template class TClassFactory<TeleportLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VMechLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4E10
 // ?LockServer@?$TClassFactory@VMechLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<MechLocomotionClass>;
 
 #include "ship.h"
 
@@ -2357,7 +2291,6 @@ template class TClassFactory<MechLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VShipLocomotionClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C4F90
 // ?LockServer@?$TClassFactory@VShipLocomotionClass@@@@UAGJH@Z
-template class TClassFactory<ShipLocomotionClass>;
 
 // TEMPLATE: GAMEMD 0x006C4FC0
 // ??0?$TClassFactory@VBulletClass@@@@QAE@XZ
@@ -2371,7 +2304,6 @@ template class TClassFactory<ShipLocomotionClass>;
 // ?CreateInstance@?$TClassFactory@VBulletClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5110
 // ?LockServer@?$TClassFactory@VBulletClass@@@@UAGJH@Z
-template class TClassFactory<BulletClass>;
 
 // TEMPLATE: GAMEMD 0x006C5140
 // ??0?$TClassFactory@VFactoryClass@@@@QAE@XZ
@@ -2385,7 +2317,6 @@ template class TClassFactory<BulletClass>;
 // ?CreateInstance@?$TClassFactory@VFactoryClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5290
 // ?LockServer@?$TClassFactory@VFactoryClass@@@@UAGJH@Z
-template class TClassFactory<FactoryClass>;
 
 // TEMPLATE: GAMEMD 0x006C52C0
 // ??0?$TClassFactory@VWarheadTypeClass@@@@QAE@XZ
@@ -2399,7 +2330,6 @@ template class TClassFactory<FactoryClass>;
 // ?CreateInstance@?$TClassFactory@VWarheadTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5410
 // ?LockServer@?$TClassFactory@VWarheadTypeClass@@@@UAGJH@Z
-template class TClassFactory<WarheadTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C5440
 // ??0?$TClassFactory@VWeaponTypeClass@@@@QAE@XZ
@@ -2413,7 +2343,6 @@ template class TClassFactory<WarheadTypeClass>;
 // ?CreateInstance@?$TClassFactory@VWeaponTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5590
 // ?LockServer@?$TClassFactory@VWeaponTypeClass@@@@UAGJH@Z
-template class TClassFactory<WeaponTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C55C0
 // ??0?$TClassFactory@VParticleClass@@@@QAE@XZ
@@ -2427,7 +2356,6 @@ template class TClassFactory<WeaponTypeClass>;
 // ?CreateInstance@?$TClassFactory@VParticleClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5710
 // ?LockServer@?$TClassFactory@VParticleClass@@@@UAGJH@Z
-template class TClassFactory<ParticleClass>;
 
 // TEMPLATE: GAMEMD 0x006C5740
 // ??0?$TClassFactory@VParticleTypeClass@@@@QAE@XZ
@@ -2441,7 +2369,6 @@ template class TClassFactory<ParticleClass>;
 // ?CreateInstance@?$TClassFactory@VParticleTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5890
 // ?LockServer@?$TClassFactory@VParticleTypeClass@@@@UAGJH@Z
-template class TClassFactory<ParticleTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C58C0
 // ??0?$TClassFactory@VParticleSystemClass@@@@QAE@XZ
@@ -2455,7 +2382,6 @@ template class TClassFactory<ParticleTypeClass>;
 // ?CreateInstance@?$TClassFactory@VParticleSystemClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5A10
 // ?LockServer@?$TClassFactory@VParticleSystemClass@@@@UAGJH@Z
-template class TClassFactory<ParticleSystemClass>;
 
 // TEMPLATE: GAMEMD 0x006C5A40
 // ??0?$TClassFactory@VParticleSystemTypeClass@@@@QAE@XZ
@@ -2469,7 +2395,6 @@ template class TClassFactory<ParticleSystemClass>;
 // ?CreateInstance@?$TClassFactory@VParticleSystemTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5B90
 // ?LockServer@?$TClassFactory@VParticleSystemTypeClass@@@@UAGJH@Z
-template class TClassFactory<ParticleSystemTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C5BC0
 // ??0?$TClassFactory@VAITriggerTypeClass@@@@QAE@XZ
@@ -2483,7 +2408,6 @@ template class TClassFactory<ParticleSystemTypeClass>;
 // ?CreateInstance@?$TClassFactory@VAITriggerTypeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5D10
 // ?LockServer@?$TClassFactory@VAITriggerTypeClass@@@@UAGJH@Z
-template class TClassFactory<AITriggerTypeClass>;
 
 // TEMPLATE: GAMEMD 0x006C5D40
 // ??0?$TClassFactory@VNeuronClass@@@@QAE@XZ
@@ -2497,7 +2421,6 @@ template class TClassFactory<AITriggerTypeClass>;
 // ?CreateInstance@?$TClassFactory@VNeuronClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C5E90
 // ?LockServer@?$TClassFactory@VNeuronClass@@@@UAGJH@Z
-template class TClassFactory<NeuronClass>;
 
 // TEMPLATE: GAMEMD 0x006C5EC0
 // ??0?$TClassFactory@VFoggedObjectClass@@@@QAE@XZ
@@ -2511,7 +2434,6 @@ template class TClassFactory<NeuronClass>;
 // ?CreateInstance@?$TClassFactory@VFoggedObjectClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C6010
 // ?LockServer@?$TClassFactory@VFoggedObjectClass@@@@UAGJH@Z
-template class TClassFactory<FoggedObjectClass>;
 
 // TEMPLATE: GAMEMD 0x006C6040
 // ??0?$TClassFactory@VAlphaShapeClass@@@@QAE@XZ
@@ -2525,7 +2447,6 @@ template class TClassFactory<FoggedObjectClass>;
 // ?CreateInstance@?$TClassFactory@VAlphaShapeClass@@@@UAGJPAUIUnknown@@ABU_GUID@@PAPAX@Z
 // TEMPLATE: GAMEMD 0x006C6190
 // ?LockServer@?$TClassFactory@VAlphaShapeClass@@@@UAGJH@Z
-template class TClassFactory<AlphaShapeClass>;
 
 // TEMPLATE: GAMEMD 0x006C61C0
 // ?_Release@?$_com_ptr_t@V?$_com_IIID@UIUnknown@@$1?_GUID_00000000_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEXXZ

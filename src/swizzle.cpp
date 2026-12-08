@@ -191,7 +191,6 @@ HRESULT STDMETHODCALLTYPE SwizzleManagerClass::Fetch_Swizzle_ID(void *pointer, L
 // ?ID@?$DynamicVectorClass@VSwizzlePointerClass@@@@UAEHABVSwizzlePointerClass@@@Z
 // SYNTHETIC: GAMEMD 0x006CF8A0
 // ??_G?$DynamicVectorClass@VSwizzlePointerClass@@@@UAEPAXI@Z
-template class DynamicVectorClass<SwizzlePointerClass>;
 
 // TEMPLATE: GAMEMD 0x006CF560
 // ??8?$VectorClass@VSwizzlePointerClass@@@@UBE_NABV0@@Z
@@ -207,4 +206,3 @@ template class DynamicVectorClass<SwizzlePointerClass>;
 // ??_G?$VectorClass@VSwizzlePointerClass@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x006CF8F0
 // ??0?$VectorClass@VSwizzlePointerClass@@@@QAE@HPBVSwizzlePointerClass@@@Z
-template class VectorClass<SwizzlePointerClass>;

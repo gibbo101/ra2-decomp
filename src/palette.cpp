@@ -185,44 +185,6 @@ inline SchemeLibrary * Library(void)
 typedef HashTableClass<HashString, SchemeNode *> SchemeTable;
 typedef HashObject<HashString, SchemeNode *> SchemeEntry;
 
-// TEMPLATE: GAMEMD 0x00628170
-// ?Next@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAVHashString@@PAUHashIterator@@@Z
-template<>
-HashString * HashTableClass<HashString, SchemeNode *>::Next(HashIterator * it)
-{
-	if (!it->OutOfBuckets) {
-		while (it->BucketIndex < NumBuckets) {
-			DynamicVectorClass<SchemeEntry> & bucket = Buckets[it->BucketIndex];
-			while (it->InBucketIndex < bucket.Count()) {
-				SchemeEntry * object = &bucket[it->InBucketIndex];
-				it->InBucketIndex++;
-				if (!!object->Key) {
-					return(&object->Key);
-				}
-			}
-			it->BucketIndex++;
-			it->InBucketIndex = 0;
-		}
-		it->OutOfBuckets = true;
-	}
-	return(0);
-}
-
-// TEMPLATE: GAMEMD 0x00628110
-// ?Find@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAPAVSchemeNode@@ABVHashString@@@Z
-template<>
-SchemeNode ** HashTableClass<HashString, SchemeNode *>::Find(HashString const & key)
-{
-	DynamicVectorClass<SchemeEntry> & bucket = Buckets[HashFunction(key) % NumBuckets];
-	for (int index = bucket.Count() - 1; index >= 0; index--) {
-		SchemeEntry * object = &bucket[index];
-		if (object->Key == key) {
-			return(&object->Value);
-		}
-	}
-	return(0);
-}
-
 // FUNCTION: GAMEMD 0x006263D0
 DynamicVectorClass<ColorScheme *> * __fastcall
 ColorScheme::GeneratePalette(char const *name)
@@ -482,9 +444,46 @@ void SchemeLibrary::Set_Mode(int mode)
 	}
 }
 
+// TEMPLATE: GAMEMD 0x00628110
+// ?Find@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAPAVSchemeNode@@ABVHashString@@@Z
+template<>
+SchemeNode ** HashTableClass<HashString, SchemeNode *>::Find(HashString const & key)
+{
+	DynamicVectorClass<SchemeEntry> & bucket = Buckets[HashFunction(key) % NumBuckets];
+	for (int index = bucket.Count() - 1; index >= 0; index--) {
+		SchemeEntry * object = &bucket[index];
+		if (object->Key == key) {
+			return(&object->Value);
+		}
+	}
+	return(0);
+}
+
+// TEMPLATE: GAMEMD 0x00628170
+// ?Next@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAVHashString@@PAUHashIterator@@@Z
+template<>
+HashString * HashTableClass<HashString, SchemeNode *>::Next(HashIterator * it)
+{
+	if (!it->OutOfBuckets) {
+		while (it->BucketIndex < NumBuckets) {
+			DynamicVectorClass<SchemeEntry> & bucket = Buckets[it->BucketIndex];
+			while (it->InBucketIndex < bucket.Count()) {
+				SchemeEntry * object = &bucket[it->InBucketIndex];
+				it->InBucketIndex++;
+				if (!!object->Key) {
+					return(&object->Key);
+				}
+			}
+			it->BucketIndex++;
+			it->InBucketIndex = 0;
+		}
+		it->OutOfBuckets = true;
+	}
+	return(0);
+}
+
 // TEMPLATE: GAMEMD 0x00627D20
 // ?Clear@?$DynamicVectorClass@PAVColorScheme@@@@UAEXXZ
-template class DynamicVectorClass<char *>;
 
 // TEMPLATE: GAMEMD 0x00627D50
 // ?ID@?$DynamicVectorClass@PAVColorScheme@@@@UAEHPBQAVColorScheme@@@Z
@@ -513,7 +512,6 @@ template class DynamicVectorClass<char *>;
 // ?Resize@?$DynamicVectorClass@PAVColorScheme@@@@UAE_NHPBQAVColorScheme@@@Z
 // TEMPLATE: GAMEMD 0x00628040
 // ?ID@?$DynamicVectorClass@PAVColorScheme@@@@UAEHABQAVColorScheme@@@Z
-template class DynamicVectorClass<ColorScheme *>;
 
 
 // TEMPLATE: GAMEMD 0x00628070
@@ -540,7 +538,6 @@ template class DynamicVectorClass<ColorScheme *>;
 // ?ID@?$DynamicVectorClass@VHSVClass@@@@UAEHABVHSVClass@@@Z
 // SYNTHETIC: GAMEMD 0x006285F0
 // ??_G?$VectorClass@PAVColorScheme@@@@UAEPAXI@Z
-template class DynamicVectorClass<HSVClass>;
 
 // SYNTHETIC: GAMEMD 0x00628640
 // ??_G?$DynamicVectorClass@PAVColorScheme@@@@UAEPAXI@Z
@@ -599,12 +596,9 @@ template class DynamicVectorClass<HSVClass>;
 // TEMPLATE: GAMEMD 0x00628DF0
 // ??0?$VectorClass@VHSVClass@@@@QAE@HPBVHSVClass@@@Z
 
-template struct HashObject<HashString, SchemeNode *>;
-template class DynamicVectorClass<HashObject<HashString, SchemeNode *> >;
 
 // SYNTHETIC: GAMEMD 0x00628E80
 // ??_G?$VectorClass@U?$HashObject@VHashString@@PAVSchemeNode@@@@@@UAEPAXI@Z
 
 // TEMPLATE: GAMEMD 0x00628ED0
 // ??0?$VectorClass@U?$HashObject@VHashString@@PAVSchemeNode@@@@@@QAE@HPBU?$HashObject@VHashString@@PAVSchemeNode@@@@@Z
-template class VectorClass<HashObject<HashString, SchemeNode *> >;

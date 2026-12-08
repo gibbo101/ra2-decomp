@@ -889,13 +889,11 @@ int Get_Deformable_Cell_Corners(CellClass * cellptr, int direction)
 // ?ID@?$VectorClass@UUndoInfoStruct@@@@UAEHABUUndoInfoStruct@@@Z
 // TEMPLATE: GAMEMD 0x006B4620
 // ?ID@?$VectorClass@UUndoInfoStruct@@@@UAEHPBUUndoInfoStruct@@@Z
-template class VectorClass<UndoInfoStruct>;
 
 // TEMPLATE: GAMEMD 0x006B4650
 // ?Resize@?$DynamicVectorClass@UUndoInfoStruct@@@@UAE_NHPBUUndoInfoStruct@@@Z
 // TEMPLATE: GAMEMD 0x006B4760
 // ?ID@?$DynamicVectorClass@UUndoInfoStruct@@@@UAEHABUUndoInfoStruct@@@Z
-template class DynamicVectorClass<UndoInfoStruct>;
 
 // SYNTHETIC: GAMEMD 0x006B47A0
 // ??_G?$VectorClass@UUndoInfoStruct@@@@UAEPAXI@Z

@@ -731,7 +731,6 @@ typedef DiscreteDistributionClass<AITriggerTypeClass>::DIST_OBJ TRIGGER_DIST_OBJ
 
 // TEMPLATE: GAMEMD 0x006F21B0
 // ?Clear@?$DynamicVectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@UAEXXZ
-template class DynamicVectorClass<TRIGGER_DIST_OBJ>;
 
 // TEMPLATE: GAMEMD 0x006F21F0
 // ?ID@?$DynamicVectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@UAEHPBV?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@Z
@@ -740,7 +739,6 @@ template class DynamicVectorClass<TRIGGER_DIST_OBJ>;
 
 // TEMPLATE: GAMEMD 0x006F2230
 // ??0?$DynamicVectorClass@PBVTeamTypeClass@@@@QAE@IPBQBVTeamTypeClass@@@Z
-template class DynamicVectorClass<TeamTypeClass const *>;
 
 // TEMPLATE: GAMEMD 0x006F2290
 // ??8?$VectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@UBE_NABV0@@Z
@@ -748,7 +746,6 @@ template class DynamicVectorClass<TeamTypeClass const *>;
 // ?Resize@?$VectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@UAE_NHPBV?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@Z
 // TEMPLATE: GAMEMD 0x006F2400
 // ?Clear@?$VectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@UAEXXZ
-template class VectorClass<TRIGGER_DIST_OBJ>;
 
 // TEMPLATE: GAMEMD 0x006F2440
 // ?ID@?$VectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@UAEHABV?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@Z
@@ -771,6 +768,5 @@ template class VectorClass<TRIGGER_DIST_OBJ>;
 // ??_G?$DynamicVectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@UAEPAXI@Z
 // TEMPLATE: GAMEMD 0x006F2780
 // ??4?$VectorClass@PBVTeamTypeClass@@@@QAEAAV0@ABV0@@Z
-template class VectorClass<TeamTypeClass const *>;
 // TEMPLATE: GAMEMD 0x006F27F0
 // ??0?$VectorClass@V?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@@QAE@HPBV?$DistributionObject@PAVAITriggerTypeClass@@@?$DiscreteDistributionClass@VAITriggerTypeClass@@@@@Z

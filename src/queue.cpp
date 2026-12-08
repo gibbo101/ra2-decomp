@@ -3532,15 +3532,12 @@ void Send_Port_Unreachable(void)
 
 // TEMPLATE: GAMEMD 0x00652540
 // ?Next@?$QueueClass@VEventClass@@$0IA@@@QAEHXZ
-template class QueueClass<EventClass, 128>;
 
 // TEMPLATE: GAMEMD 0x00652560
 // ?Delete_Index@?$DynamicVectorClass@PAUGlobalPacketType@@@@QAE_NH@Z
-template class DynamicVectorClass<GlobalPacketType *>;
 
 // TEMPLATE: GAMEMD 0x006525A0
 // ?Increase_Table_Size@?$IndexClass@HPAVObjectClass@@@@AAE_NH@Z
-template class IndexClass<int, ObjectClass *>;
 
 // TEMPLATE: GAMEMD 0x00652630
 // ?search_compfunc@?$IndexClass@HPAVObjectClass@@@@CAHPBX0@Z

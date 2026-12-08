@@ -844,8 +844,6 @@ void Theme_Resume(void)
 // ??8?$VectorClass@PAVVoxClass@@@@UBE_NABV0@@Z
 // TEMPLATE: GAMEMD 0x007536F0
 // ?Resize@?$VectorClass@PAVVoxClass@@@@UAE_NHPBQAVVoxClass@@@Z
-template class VectorClass<VoxClass *>;
-template class DynamicVectorClass<VoxClass *>;
 
 // TEMPLATE: GAMEMD 0x007537A0
 // ?Clear@?$VectorClass@PAVVoxClass@@@@UAEXXZ

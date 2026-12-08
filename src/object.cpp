@@ -175,18 +175,6 @@ bool ObjectClass::Is_Type_Named(char const * name) const
 	return(*Class_Of() == name);
 }
 
-// FUNCTION: GAMEMD 0x005F6060
-void ObjectClass::Set_Height(int z)
-{
-	if (IsDown) {
-		Mark(MARK_UP);
-		Position.Z = z;
-		Mark(MARK_DOWN);
-	} else {
-		Position.Z = z;
-	}
-}
-
 // FUNCTION: GAMEMD 0x005F3E70
 void ObjectClass::AI(void)
 {
@@ -1157,6 +1145,18 @@ void ObjectClass::Set_Height_AGL(int height)
 		Mark(MARK_DOWN);
 	} else {
 		Position.Z = height + Map.Get_Height_GL(PositionCoord);
+	}
+}
+
+// FUNCTION: GAMEMD 0x005F6060
+void ObjectClass::Set_Height(int z)
+{
+	if (IsDown) {
+		Mark(MARK_UP);
+		Position.Z = z;
+		Mark(MARK_DOWN);
+	} else {
+		Position.Z = z;
 	}
 }
 

@@ -85,7 +85,6 @@ namespace Unsorted { }
 #include "tube.hh"
 #include "lightstorm.h"
 
-template class IndexClass<int, StaticBufferClass::Entry *>;
 
 
 

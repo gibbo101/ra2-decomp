@@ -982,4 +982,3 @@ void vqanoop3(void)
 // SYNTHETIC: GAMEMD 0x0075A740
 // ??_G?$DynamicVectorClass@PAVMovieHandle@@@@UAEPAXI@Z
 
-template class DynamicVectorClass<MovieHandle *>;

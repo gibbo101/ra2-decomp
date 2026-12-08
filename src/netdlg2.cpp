@@ -3190,4 +3190,3 @@ void FUN_005E23A0(void)
 
 // TEMPLATE: GAMEMD 0x005E23D0
 // ?Delete_Index@?$DynamicVectorClass@PAUNodeNameType@@@@QAE_NH@Z
-template class DynamicVectorClass<NodeNameType *>;

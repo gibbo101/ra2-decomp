@@ -957,4 +957,3 @@ void Modem_Echo(char c)
 
 // TEMPLATE: GAMEMD 0x005F1390
 // ??B?$TTimerClass@VSystemTimerClass@@@@QBEHXZ
-template class TTimerClass<SystemTimerClass>;

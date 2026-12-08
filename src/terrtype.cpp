@@ -242,24 +242,6 @@ Coord const TerrainTypeClass::Coord_Fixup(Coord const & coord) const
 	return(tmp);
 }
 
-// FUNCTION: GAMEMD 0x0071E240
-HRESULT STDMETHODCALLTYPE TerrainTypeClass::Save(IStream * stream, BOOL cleardirty)
-{
-	HRESULT result = BASECLASS::Save(stream, cleardirty);
-	if (SUCCEEDED(result)) {
-		result = S_OK;
-	}
-	return(result);
-}
-
-// FUNCTION: GAMEMD 0x0071E260
-HRESULT STDMETHODCALLTYPE TerrainTypeClass::GetClassID(CLSID * retval)
-{
-	if (retval == NULL) return(E_POINTER);
-	*retval = CLSID_TerrainTypeClass;
-	return(S_OK);
-}
-
 // FUNCTION: GAMEMD 0x0071E140
 void TerrainTypeClass::Compute_CRC(CRCEngine & crc) const
 {
@@ -288,6 +270,24 @@ HRESULT STDMETHODCALLTYPE TerrainTypeClass::Load(IStream * stream)
 		result = S_OK;
 	}
 	return(result);
+}
+
+// FUNCTION: GAMEMD 0x0071E240
+HRESULT STDMETHODCALLTYPE TerrainTypeClass::Save(IStream * stream, BOOL cleardirty)
+{
+	HRESULT result = BASECLASS::Save(stream, cleardirty);
+	if (SUCCEEDED(result)) {
+		result = S_OK;
+	}
+	return(result);
+}
+
+// FUNCTION: GAMEMD 0x0071E260
+HRESULT STDMETHODCALLTYPE TerrainTypeClass::GetClassID(CLSID * retval)
+{
+	if (retval == NULL) return(E_POINTER);
+	*retval = CLSID_TerrainTypeClass;
+	return(S_OK);
 }
 
 // FUNCTION: GAMEMD 0x0071E2A0

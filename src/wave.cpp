@@ -1431,7 +1431,6 @@ RTTIType WaveClass::Fetch_RTTI(void) const
 // ??0?$DynamicVectorClass@PAVCellClass@@@@QAE@IPBQAVCellClass@@@Z
 // TEMPLATE: GAMEMD 0x00763330
 // ?Add@?$DynamicVectorClass@PAVCellClass@@@@QAE_NABQAVCellClass@@@Z
-template class DynamicVectorClass<CellClass *>;
 
 int IntensityTable[_INTENSITY_TABLE_SIZE];
 

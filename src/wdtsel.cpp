@@ -867,8 +867,7 @@ rc_ptr<Territory> Map::FUN_0076F000(int id)
 }
 
 // TEMPLATE: GAMEMD 0x0076F020
-// ?Get@?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ
-template class rc_ptr<CampaignProperties>;
+// ??C?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ
 
 // TEMPLATE: GAMEMD 0x0076F030
 // ??0?$rc_ptr@VTerritory@WorldDominationTour@@@@QAE@ABV0@@Z
@@ -876,11 +875,9 @@ template class rc_ptr<CampaignProperties>;
 // ??1?$rc_ptr@VTerritory@WorldDominationTour@@@@UAE@XZ
 // TEMPLATE: GAMEMD 0x0076F070
 // ??C?$rc_ptr@VTerritory@WorldDominationTour@@@@QBEPAVTerritory@WorldDominationTour@@XZ
-template class rc_ptr<Territory>;
 
 // TEMPLATE: GAMEMD 0x0076F080
 // ??C?$rc_ptr@VMap@WorldDominationTour@@@@QBEPAVMap@WorldDominationTour@@XZ
-template class rc_ptr<Map>;
 
 // TEMPLATE: GAMEMD 0x0076F090
 // ??0?$VectorCursor@PAVMSSfxEntry@@V?$DynamicVectorClass@PAVMSSfxEntry@@@@@@QAE@AAV?$DynamicVectorClass@PAVMSSfxEntry@@@@H@Z
@@ -906,8 +903,6 @@ template class rc_ptr<Map>;
 // ??E?$VectorCursor@V?$rc_ptr@VTerritory@WorldDominationTour@@@@V?$DynamicVectorClass@V?$rc_ptr@VTerritory@WorldDominationTour@@@@@@@@UAEAAV0@XZ
 // TEMPLATE: GAMEMD 0x0076F190
 // ??F?$VectorCursor@V?$rc_ptr@VTerritory@WorldDominationTour@@@@V?$DynamicVectorClass@V?$rc_ptr@VTerritory@WorldDominationTour@@@@@@@@UAEAAV0@XZ
-template class VectorCursor<rc_ptr<Territory>, DynamicVectorClass<rc_ptr<Territory> > >;
-template class VectorCursor<MSAnim *, DynamicVectorClass<MSAnim *> >;
 // TEMPLATE: GAMEMD 0x0076F1A0
 // ??E?$VectorCursor@PAVMSAnim@@V?$DynamicVectorClass@PAVMSAnim@@@@@@UAEAAV0@XZ
 // TEMPLATE: GAMEMD 0x0076F1B0
@@ -916,6 +911,3 @@ template class VectorCursor<MSAnim *, DynamicVectorClass<MSAnim *> >;
 // ??0?$VectorClass@PAVMSAnim@@@@QAE@HPBQAVMSAnim@@@Z
 // TEMPLATE: GAMEMD 0x0076F210
 // ??0?$VectorClass@PAVMSSfxEntry@@@@QAE@HPBQAVMSSfxEntry@@@Z
-template class VectorClass<MSAnim *>;
-template class VectorClass<MSSfxEntry *>;
-template class VectorCursor<MSSfxEntry *, DynamicVectorClass<MSSfxEntry *> >;

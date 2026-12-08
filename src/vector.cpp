@@ -113,7 +113,6 @@ void BooleanVectorClass::Fixup(int index) const
 	}
 }
 
-template class VectorClass<unsigned char>;
 
 // TEMPLATE: GAMEMD 0x0074BF90
 // ?GetItem@?$VectorClass@E@@UBEEH@Z

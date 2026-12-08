@@ -225,7 +225,6 @@ void __stdcall Load_History_Out(INIClass & ini)
 // ?ID@?$DynamicVectorClass@V?$rc_ptr@VConflict@WorldDominationTour@@@@@@UAEHPBV?$rc_ptr@VConflict@WorldDominationTour@@@@@Z
 // TEMPLATE: GAMEMD 0x007656D0
 // ?GetItem@?$VectorClass@V?$rc_ptr@VConflict@WorldDominationTour@@@@@@UBE?AV?$rc_ptr@VConflict@WorldDominationTour@@@@H@Z
-template class DynamicVectorClass<rc_ptr<WorldDominationTour::Conflict> >;
 
 // TEMPLATE: GAMEMD 0x00765700
 // ??B?$VectorCursor@V?$rc_ptr@VConflict@WorldDominationTour@@@@V?$DynamicVectorClass@V?$rc_ptr@VConflict@WorldDominationTour@@@@@@@@UBE_NXZ
@@ -235,14 +234,12 @@ template class DynamicVectorClass<rc_ptr<WorldDominationTour::Conflict> >;
 // ??_G?$rc_ptr@VHistory@WorldDominationTour@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x00765770
 // ??_G?$VectorCursor@V?$rc_ptr@VConflict@WorldDominationTour@@@@V?$DynamicVectorClass@V?$rc_ptr@VConflict@WorldDominationTour@@@@@@@@UAEPAXI@Z
-template class VectorCursor<rc_ptr<WorldDominationTour::Conflict>, DynamicVectorClass<rc_ptr<WorldDominationTour::Conflict> > >;
 
 // SYNTHETIC: GAMEMD 0x00765790
 // ??_G?$rc_ptr@VCampaign@WorldDominationTour@@@@UAEPAXI@Z
 
 // SYNTHETIC: GAMEMD 0x007657C0
 // ??_G?$rc_ptr@VState@WorldDominationTour@@@@UAEPAXI@Z
-template class rc_ptr<WorldDominationTour::State>;
 
 // TEMPLATE: GAMEMD 0x007657F0
 // ??8?$VectorClass@V?$rc_ptr@VConflict@WorldDominationTour@@@@@@UBE_NABV0@@Z
@@ -275,4 +272,3 @@ template class rc_ptr<WorldDominationTour::State>;
 
 // TEMPLATE: GAMEMD 0x00765C90
 // ??0?$VectorClass@V?$rc_ptr@VConflict@WorldDominationTour@@@@@@QAE@HPBV?$rc_ptr@VConflict@WorldDominationTour@@@@@Z
-template class VectorClass<rc_ptr<WorldDominationTour::Conflict> >;

@@ -451,7 +451,6 @@ void ThemeClass::Set_Volume(int volume)
 
 // TEMPLATE: GAMEMD 0x007212B0
 // ?Clear@?$DynamicVectorClass@PAUThemeControl@@@@UAEXXZ
-template class DynamicVectorClass<ThemeControl *>;
 
 // TEMPLATE: GAMEMD 0x007212E0
 // ?ID@?$DynamicVectorClass@PAUThemeControl@@@@UAEHPBQAUThemeControl@@@Z
@@ -465,4 +464,3 @@ template class DynamicVectorClass<ThemeControl *>;
 // SYNTHETIC: GAMEMD 0x007213E0
 // ??_G?$DynamicVectorClass@PAUThemeControl@@@@UAEPAXI@Z
 
-template class VectorClass<ThemeControl *>;

@@ -107,4 +107,3 @@ char const * Warhead_Name(WarheadType warhead)
 // SYNTHETIC: GAMEMD 0x0040F8F0
 // ??_G?$DynamicVectorClass@PAVWarheadTypeClass@@@@UAEPAXI@Z
 
-template class DynamicVectorClass<WarheadTypeClass *>;

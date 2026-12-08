@@ -650,7 +650,6 @@ unsigned short UDPInterfaceClass::Get_Port (void)
 // ?ID@?$DynamicVectorClass@PAE@@UAEHPBQAE@Z
 // TEMPLATE: GAMEMD 0x007B4310
 // ?GetItem@?$VectorClass@PAE@@UBEPAEH@Z
-template class DynamicVectorClass<unsigned char *>;
 
 // TEMPLATE: GAMEMD 0x007B4320
 // ??8?$VectorClass@PAE@@UBE_NABV0@@Z
@@ -658,7 +657,6 @@ template class DynamicVectorClass<unsigned char *>;
 // ?Resize@?$VectorClass@PAE@@UAE_NHPBQAE@Z
 // TEMPLATE: GAMEMD 0x007B4410
 // ?Clear@?$VectorClass@PAE@@UAEXXZ
-template class VectorClass<unsigned char *>;
 
 // TEMPLATE: GAMEMD 0x007B4440
 // ?ID@?$VectorClass@PAE@@UAEHABQAE@Z

@@ -423,11 +423,9 @@ void YRVoices::Anim::Restore(Rect const & rect)
 
 // TEMPLATE: GAMEMD 0x007719E0
 // ??_F?$DynamicVectorClass@I@@QAEXXZ
-template class DynamicVectorClass<unsigned int>;
 
 // TEMPLATE: GAMEMD 0x00771A00
 // ??1?$DynamicVectorClass@I@@UAE@XZ
-template class VectorClass<unsigned int>;
 
 // SYNTHETIC: GAMEMD 0x00771A30
 // ??_GAnim@YRVoices@WorldDominationTour@@UAEPAXI@Z

@@ -129,10 +129,6 @@ void Remove_Accelerator(HACCEL accelerator)
 	}
 }
 
-template class DynamicVectorClass<HWND>;
-template class VectorClass<HWND>;
-template class DynamicVectorClass<AcceleratorTracker>;
-template class VectorClass<AcceleratorTracker>;
 
 // TEMPLATE: GAMEMD 0x005D5080
 // ?$DynamicVectorClass@PAUHWND__@@::Clear

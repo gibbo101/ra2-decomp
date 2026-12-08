@@ -3480,10 +3480,8 @@ void ScenarioClass::FUN_0068C050(void)
 // ??0?$DynamicVectorClass@PAVTechnoTypeClass@@@@QAE@IPBQAVTechnoTypeClass@@@Z
 // TEMPLATE: GAMEMD 0x0068C260
 // ?Add@?$DynamicVectorClass@PAVTechnoTypeClass@@@@QAE_NABQAVTechnoTypeClass@@@Z
-template class DynamicVectorClass<TechnoTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x0068C2B0
 // ??4?$VectorClass@VCell@@@@QAEAAV0@ABV0@@Z
-template class DynamicVectorClass<Cell>;
 
 bool ScenarioClass::WasGameSaved;

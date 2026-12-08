@@ -91,14 +91,6 @@ bool SidebarClass::IsToBlitSidebar;
 // SYNTHETIC: GAMEMD 0x006A4BF0 SYMBOL
 // _$E41
 
-// FUNCTION: GAMEMD 0x006AACB0
-SidebarClass::StripClass::SelectClass::SelectClass(void) :
-	ControlClass(0, 0, 0, 60, 48, LEFTPRESS|RIGHTPRESS|LEFTUP),
-	Strip(0),
-	Index(0)
-{
-}
-
 // SYNTHETIC: GAMEMD 0x006A4C10 SYMBOL
 // _$E174
 // SYNTHETIC: GAMEMD 0x006A4C40 SYMBOL
@@ -808,6 +800,18 @@ void SidebarClass::FUN_006A6820(int tab)
 	} else {
 		SetTab(first);
 	}
+}
+
+// FUNCTION: GAMEMD 0x006A6A00
+bool SidebarClass::Scroll(bool up, int column)
+{
+	if (_dialog_count) return false;
+	if (column == -1) column = ActiveTabIndex;
+	if (Column[column].Scroll(up)) {
+		Flag_To_Redraw();
+		return true;
+	}
+	return false;
 }
 
 static inline int Max_Visible_Cameos(void)
@@ -2053,13 +2057,6 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 	}
 }
 
-// FUNCTION: GAMEMD 0x006AACE0
-void SidebarClass::StripClass::SelectClass::Set_Owner(StripClass & strip, int index)
-{
-	Strip = &strip;
-	Index = index;
-}
-
 extern bool UserInputLocked;
 
 // FUNCTION: GAMEMD 0x006AA600
@@ -2176,6 +2173,21 @@ bool SidebarClass::StripClass::Recalc(void)
 
 	delete[] unshifted;
 	return(redraw);
+}
+
+// FUNCTION: GAMEMD 0x006AACB0
+SidebarClass::StripClass::SelectClass::SelectClass(void) :
+	ControlClass(0, 0, 0, 60, 48, LEFTPRESS|RIGHTPRESS|LEFTUP),
+	Strip(0),
+	Index(0)
+{
+}
+
+// FUNCTION: GAMEMD 0x006AACE0
+void SidebarClass::StripClass::SelectClass::Set_Owner(StripClass & strip, int index)
+{
+	Strip = &strip;
+	Index = index;
 }
 
 // FUNCTION: GAMEMD 0x006AAD00
@@ -2710,6 +2722,37 @@ void SidebarClass::Reposition_Sidebar(void)
 	}
 }
 
+wchar_t DAT_00B079B0[256];
+// FUNCTION: GAMEMD 0x006AC210
+char const * SidebarClass::Help_Text(int id)
+{
+	wchar_t const * text = (wchar_t const *)PowerClass::Help_Text(id);
+	if (text) return (char const *)text;
+	bool disabled = false;
+	if (id == 200) {
+		text = StringTable::LoadString("Tip:ScrollUp", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13cd);
+		disabled = !Waypoint.Is_Enabled();
+	} else if (id == 201) {
+		text = StringTable::LoadString("Tip:ScrollDown", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13d3);
+		disabled = !Upgrade.Is_Enabled();
+	} else if (id >= 203 && id < 207) {
+		int tab = id - 203;
+		if (tab == 0) text = StringTable::LoadString("Tip:Tab1", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13db);
+		else if (tab == 1) text = StringTable::LoadString("Tip:Tab2", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13dd);
+		else if (tab == 2) text = StringTable::LoadString("Tip:Tab3", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13df);
+		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
+		disabled = !TabButtons[tab].Is_Enabled();
+	} else {
+		int rows = Max_Visible();
+		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);
+	}
+	if (disabled) {
+		swprintf(DAT_00B079B0, L"%s\n(%s)", text, StringTable::LoadString("Tip:Disabled", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13f4));
+		return (char const *)DAT_00B079B0;
+	}
+	return (char const *)text;
+}
+
 // FUNCTION: GAMEMD 0x006AC3E0
 int SidebarClass::Max_Visible(void)
 {
@@ -2853,19 +2896,6 @@ void SidebarClass::StripClass::FUN_006AC740(int id, int frames)
 
 // TEMPLATE: GAMEMD 0x006AC8D0
 // ??0?$DynamicVectorClass@VPoint2D@@@@QAE@IPBVPoint2D@@@Z
-template class DynamicVectorClass<Point2D>;
-
-// FUNCTION: GAMEMD 0x006A6A00
-bool SidebarClass::Scroll(bool up, int column)
-{
-	if (_dialog_count) return false;
-	if (column == -1) column = ActiveTabIndex;
-	if (Column[column].Scroll(up)) {
-		Flag_To_Redraw();
-		return true;
-	}
-	return false;
-}
 
 // FUNCTION: GAMEMD 0x006A6AF0
 bool SidebarClass::Page(bool up, int column)
@@ -2876,37 +2906,6 @@ bool SidebarClass::Page(bool up, int column)
 		return true;
 	}
 	return false;
-}
-
-wchar_t DAT_00B079B0[256];
-// FUNCTION: GAMEMD 0x006AC210
-char const * SidebarClass::Help_Text(int id)
-{
-	wchar_t const * text = (wchar_t const *)PowerClass::Help_Text(id);
-	if (text) return (char const *)text;
-	bool disabled = false;
-	if (id == 200) {
-		text = StringTable::LoadString("Tip:ScrollUp", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13cd);
-		disabled = !Waypoint.Is_Enabled();
-	} else if (id == 201) {
-		text = StringTable::LoadString("Tip:ScrollDown", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13d3);
-		disabled = !Upgrade.Is_Enabled();
-	} else if (id >= 203 && id < 207) {
-		int tab = id - 203;
-		if (tab == 0) text = StringTable::LoadString("Tip:Tab1", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13db);
-		else if (tab == 1) text = StringTable::LoadString("Tip:Tab2", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13dd);
-		else if (tab == 2) text = StringTable::LoadString("Tip:Tab3", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13df);
-		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
-		disabled = !TabButtons[tab].Is_Enabled();
-	} else {
-		int rows = Max_Visible();
-		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);
-	}
-	if (disabled) {
-		swprintf(DAT_00B079B0, L"%s\n(%s)", text, StringTable::LoadString("Tip:Disabled", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13f4));
-		return (char const *)DAT_00B079B0;
-	}
-	return (char const *)text;
 }
 
 // FUNCTION: GAMEMD 0x006A8710

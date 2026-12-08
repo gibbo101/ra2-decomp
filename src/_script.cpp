@@ -47,7 +47,6 @@ DynamicVectorClass<ScriptClass *> Scripts;
 
 // TEMPLATE: GAMEMD 0x0040E7F0
 // ?Clear@?$DynamicVectorClass@PAVScriptClass@@@@UAEXXZ
-template class DynamicVectorClass<ScriptClass *>;
 
 // TEMPLATE: GAMEMD 0x0040E820
 // ?ID@?$DynamicVectorClass@PAVScriptClass@@@@UAEHPBQAVScriptClass@@@Z

@@ -888,7 +888,6 @@ void Free_Game_Modes(void)
 // ?ID@?$DynamicVectorClass@PAVMultiplayerGameMode@@@@UAEHPBQAVMultiplayerGameMode@@@Z
 // TEMPLATE: GAMEMD 0x005D8160
 // ?GetItem@?$VectorClass@PAVMultiplayerGameMode@@@@UBEPAVMultiplayerGameMode@@H@Z
-template class DynamicVectorClass<MultiplayerGameMode *>;
 
 // TEMPLATE: GAMEMD 0x005D8170
 // ?Allocate@?$Initializer@VMultiplayerBattle@@@MultiplayerGameMode@@UAEPAV2@ABVWideWstring@@0ABVWstring@@1_NH@Z
@@ -922,7 +921,6 @@ template class DynamicVectorClass<MultiplayerGameMode *>;
 // ?Resize@?$DynamicVectorClass@PAVMultiplayerTeam@@@@UAE_NHPBQAVMultiplayerTeam@@@Z
 // TEMPLATE: GAMEMD 0x005D8520
 // ?ID@?$DynamicVectorClass@PAVMultiplayerTeam@@@@UAEHABQAVMultiplayerTeam@@@Z
-template class DynamicVectorClass<MultiplayerTeam *>;
 
 // TEMPLATE: GAMEMD 0x005D8550
 // ??8?$VectorClass@PAVMultiplayerGameMode@@@@UBE_NABV0@@Z
@@ -948,17 +946,12 @@ template class DynamicVectorClass<MultiplayerTeam *>;
 // ??_G?$VectorClass@PAVMultiplayerGameMode@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005D8900
 // ??_G?$DynamicVectorClass@PAVMultiplayerGameMode@@@@UAEPAXI@Z
-template class DynamicVectorClass<MultiplayerGameMode *>;
-template class DynamicVectorClass<MultiplayerTeam *>;
 
 // TEMPLATE: GAMEMD 0x005D8950
 // ??0?$VectorClass@PAVUnitTypeClass@@@@QAE@HPBQAVUnitTypeClass@@@Z
-template class VectorClass<UnitTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x005D89A0
 // ??0?$VectorClass@PAVInfantryTypeClass@@@@QAE@HPBQAVInfantryTypeClass@@@Z
-template class VectorClass<InfantryTypeClass *>;
 
 // TEMPLATE: GAMEMD 0x005D89F0
 // ??0?$VectorClass@PAVMultiplayerGameMode@@@@QAE@HPBQAVMultiplayerGameMode@@@Z
-template class VectorClass<MultiplayerGameMode *>;
