@@ -322,7 +322,13 @@ def _scan(path, parsed, final, address_of, resolver, retail, regions, search, in
                 addend, = struct.unpack_from("<I", body, lo)
                 got, = struct.unpack_from("<I", want, lo)
                 target = (got - addend) & 0xFFFFFFFF
-                known = resolver.address(tname)
+                # A relocation to a definition in this object can have a TU-specific
+                # address even when another object defines the same COFF name.
+                known = None
+                if symidx in local and symbols[symidx]["name"] == tname:
+                    known = address_of(symidx, symbols[symidx])
+                if known is None:
+                    known = resolver.address(tname)
                 same = resolver.alias(tname, target)
                 if same:   # the slot names the instance at its own retail address, not the one the name links to
                     tname, known = same, target

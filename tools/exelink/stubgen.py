@@ -157,7 +157,7 @@ def looks_like_function(sym, called):
 
 def load_bindings(manifest, symbol_bindings=None):
     """name -> (va, source); conflicts -> list."""
-    out, conflicts = {}, []
+    out, conflicts, scoped = {}, [], {}
 
     def put(name, va, source):
         if name in out and out[name][0] != va:
@@ -171,8 +171,23 @@ def load_bindings(manifest, symbol_bindings=None):
     if symbol_bindings is None:
         symbol_bindings = json.loads((DATA / "symbol_bindings.json").read_text())
     for key, va in symbol_bindings.items():
-        put(key.rsplit("::", 1)[-1], hx(va), "symbol_bindings")
-    return out, conflicts
+        va = hx(va)
+        source, sep, name = key.partition("::")
+        if sep and source.startswith("src/") and section_of(va) in (".data", ".rdata"):
+            scoped.setdefault(source, {})[name] = va
+        else:
+            put(key.rsplit("::", 1)[-1], va, "symbol_bindings")
+    return out, conflicts, scoped
+
+
+def object_data_bindings(symbols, scoped):
+    """Bind only uniquely defined data symbols in the named translation unit."""
+    found = {}
+    for idx, s in symbols.items():
+        name = s["name"]
+        if name in scoped and s["section"] > 0 and s["storage_class"] in (coffgen.CLASS_STATIC, coffgen.CLASS_EXTERNAL):
+            found[name] = None if name in found else idx
+    return {idx: scoped[name] for name, idx in found.items() if idx is not None}
 
 
 def stub_layout(entries):
@@ -258,7 +273,8 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
     objects = [objdir / o["object"] for o in link_order(index, manifest)]
     if extents is None:
         extents = json.loads((DATA / "function_extents.json").read_text())["entries"]
-    bindings, conflicts = load_bindings(manifest, symbol_bindings)
+    bindings, conflicts, scoped = load_bindings(manifest, symbol_bindings)
+    local_bindings = {objdir / o["object"]: scoped[o["source"]] for o in index["objects"] if o.get("source") in scoped}
     if pin_data and pin_plan is None:
         pe, _, pe_sections = pindata.load_retail()
         pin_plan = pindata.derive(objdir, index, manifest, pe, pe_sections)
@@ -819,10 +835,15 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
                 pinned_definitions += k
                 changed = True
         if source_data:
+            parsed = parsed_of(path)
+            local = object_data_bindings(parsed[2], local_bindings[path]) if parsed and path in local_bindings else {}
+
             def address_of(idx, symbol, path=path):
                 pin = pin_plan["object"].get(path, {}).get(idx)
                 if pin:
                     return pin[1]
+                if idx in local:
+                    return local[idx]
                 if symbol["storage_class"] == coffgen.CLASS_EXTERNAL:
                     for table in (pin_plan["global"], pin_plan["comdat"]):
                         if symbol["name"] in table:
@@ -832,7 +853,6 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
                         return va
                     return rtti.address(symbol["name"])
                 return None
-            parsed = parsed_of(path)
             if parsed is not None:
                 acc, rej = datasource.candidates(path, parsed, data, address_of, resolver, retail, regions, data_search)
                 data_candidates += acc

@@ -23,6 +23,19 @@ class NativePaddingTests(unittest.TestCase):
 
 
 class HelperTests(unittest.TestCase):
+    def test_file_scoped_data_binds_only_one_definition_in_the_named_source(self):
+        shared, conflicts, scoped = stubgen.load_bindings([], {
+            "src/a.cpp::_table": "0x812008", "src/b.cpp::_table": "0x812020",
+            "_external": "0x812030", "src/a.cpp::?func": "0x401010"})
+        self.assertEqual(conflicts, [])
+        self.assertEqual(set(shared), {"_external", "?func"})
+        static = {"name": "_table", "section": 1, "storage_class": coffgen.CLASS_STATIC}
+        symbols = {7: static, 8: dict(static, section=0)}
+        self.assertEqual(stubgen.object_data_bindings(symbols, scoped["src/a.cpp"]), {7: 0x812008})
+        self.assertEqual(stubgen.object_data_bindings(symbols, scoped["src/b.cpp"]), {7: 0x812020})
+        self.assertEqual(stubgen.object_data_bindings(symbols, {}), {})
+        self.assertEqual(stubgen.object_data_bindings({**symbols, 9: static}, scoped["src/a.cpp"]), {})
+
     def test_name_address(self):
         self.assertEqual(stubgen.name_address("?FUN_0041EC90@AITriggerTypeClass@@QAE_NXZ"), 0x41EC90)
         self.assertEqual(stubgen.name_address("_FUN_00729E50@4"), 0x729E50)
