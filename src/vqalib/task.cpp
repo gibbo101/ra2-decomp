@@ -1098,10 +1098,13 @@ long VQA_GetBlockInfo(VQAHandle *vqa, long & blockw, long & blockh, long & clrmo
 	return(VQAERR_NONE);
 }
 
+#undef VQA_DATE
+#define VQA_DATE "Oct 30 2001 17:30:47"
+
 // FUNCTION: GAMEMD 0x007C3740
 char *VQA_IDString(void)
 {
-	return("VQA playback 5.0 (Oct 30 2001 17:30:47)");
+	return(VQA_IDSTRING);
 }
 
 // FUNCTION: GAMEMD 0x007C3750
@@ -1215,3 +1218,6 @@ long VQA_LargestLoop(VQAHandleP *vqap, long streamsize)
 	}
 	return(largest);
 }
+
+char VerTag[] = "$VER$" VQA_IDSTRING " MSVC (" VQA_DATE ")";
+char ReqTag[] = "$REQ$" VQA_REQUIRES;
