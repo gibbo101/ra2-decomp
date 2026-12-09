@@ -1248,44 +1248,44 @@ address,name,symbol,evidence
 0x007F7C90,IID_IUnknown,_IID_IUnknown,147 references across 14 translation units agree on this base
 0x008B3CC0,FoggedObjectClass::FoggedObjectIndex,?FoggedObjectIndex@FoggedObjectClass@@2V?$IndexClass@HPAVFoggedObjectClass@@@@A,Matched initializer _$E132 in src/fog.cpp initializes it; 105 references in 9 matched functions agree
 0x00B0F698,ObjectsToDelete,?ObjectsToDelete@@3V?$DynamicVectorClass@PAVAbstractClass@@@@A,98 references across 5 translation units agree on this base; matched initializer _$E181 in src/tracker.cpp initializes it
-0x008B41C8,ScriptTypes,?ScriptTypes@@3V?$DynamicVectorClass@PAVScriptTypeClass@@@@A,90 references across 7 translation units agree on this base; matched initializer _$E169 in src/globals.cpp initializes it
+0x008B41C8,ScriptTypes,?ScriptTypes@@3V?$DynamicVectorClass@PAVScriptTypeClass@@@@A,90 references across 7 translation units agree on this base; matched initializer _$E217 in src/globals.cpp initializes it
 0x00AC1CB8,ODTooltip,?ODTooltip@@3UTooltip@OwnerDraw@@A,Matched initializer _$E119 in src/ownrdraw.cpp initializes it; 90 references in 6 matched functions agree
 0x00B1D290,VeinholeMonsterClass::VeinholeMonsters,?VeinholeMonsters@VeinholeMonsterClass@@2V?$DynamicVectorClass@PAVVeinholeMonsterClass@@@@A,Matched initializer _$E198 in src/vein.cpp initializes it; 84 references in 16 matched functions agree
 0x00B72D20,SerialPort,?SerialPort@@3PAVWinModemClass@@A,83 references across 4 translation units agree on this base
 0x00B04DA8,RadarEventClass::RadarEvents,?RadarEvents@RadarEventClass@@2V?$DynamicVectorClass@PAVRadarEventClass@@@@A,Matched initializer _$E113 in src/revent.cpp initializes it; 80 references in 14 matched functions agree
 0x00B0B650,UndoRecords,?UndoRecords@@3V?$DynamicVectorClass@UUndoInfoStruct@@@@A,Matched initializer _$E190 in src/smartdeform.cpp initializes it; 79 references in 7 matched functions agree
 0x007F7CA0,IID_IClassFactory,_IID_IClassFactory,78 references across 2 translation units agree on this base
-0x008B40E8,Teams,?Teams@@3V?$DynamicVectorClass@PAVTeamClass@@@@A,75 references across 9 translation units agree on this base; matched initializer _$E134 in src/globals.cpp initializes it
-0x00A8ECA0,TeamTypes,?TeamTypes@@3V?$DynamicVectorClass@PAVTeamTypeClass@@@@A,74 references across 8 translation units agree on this base; matched initializer _$E164 in src/globals.cpp initializes it
+0x008B40E8,Teams,?Teams@@3V?$DynamicVectorClass@PAVTeamClass@@@@A,75 references across 9 translation units agree on this base; matched initializer _$E182 in src/globals.cpp initializes it
+0x00A8ECA0,TeamTypes,?TeamTypes@@3V?$DynamicVectorClass@PAVTeamTypeClass@@@@A,74 references across 8 translation units agree on this base; matched initializer _$E212 in src/globals.cpp initializes it
 0x00B1D378,VocArray,?VocArray@@3V?$DynamicVectorClass@PAVVocEntry@@@@A,Matched initializer _$E61 in src/voc.cpp initializes it; 72 references in 15 matched functions agree
 0x00B1D4A0,VoxArray,?VoxArray@@3V?$DynamicVectorClass@PAVVoxClass@@@@A,Matched initializer _$E61 in src/vox.cpp initializes it; 69 references in 14 matched functions agree
 0x008B3D10,FoggedObjectClass::FoggyObjects,?FoggyObjects@FoggedObjectClass@@2V?$DynamicVectorClass@PAVFoggedObjectClass@@@@A,68 references across 2 translation units agree on this base; matched initializer _$E126 in src/fog.cpp initializes it
-0x00A8E968,AbstractTypes,?AbstractTypes@@3V?$DynamicVectorClass@PAVAbstractTypeClass@@@@A,66 references across 4 translation units agree on this base; matched initializer _$E269 in src/globals.cpp initializes it
-0x00A8E8D0,TaskForces,?TaskForces@@3V?$DynamicVectorClass@PAVTaskForceClass@@@@A,66 references across 6 translation units agree on this base; matched initializer _$E159 in src/globals.cpp initializes it
+0x00A8E968,AbstractTypes,?AbstractTypes@@3V?$DynamicVectorClass@PAVAbstractTypeClass@@@@A,66 references across 4 translation units agree on this base; matched initializer _$E317 in src/globals.cpp initializes it
+0x00A8E8D0,TaskForces,?TaskForces@@3V?$DynamicVectorClass@PAVTaskForceClass@@@@A,66 references across 6 translation units agree on this base; matched initializer _$E207 in src/globals.cpp initializes it
 0x007F7C80,IID_IPersistStream,_IID_IPersistStream,64 references across 5 translation units agree on this base
-0x00A8B200,AITriggerTypes,?AITriggerTypes@@3V?$DynamicVectorClass@PAVAITriggerTypeClass@@@@A,63 references across 5 translation units agree on this base; matched initializer _$E44 in src/globals.cpp initializes it
-0x00A83CF8,Campaigns,?Campaigns@@3V?$DynamicVectorClass@PAVCampaignClass@@@@A,63 references across 5 translation units agree on this base; matched initializer _$E144 in src/globals.cpp initializes it
+0x00A8B200,AITriggerTypes,?AITriggerTypes@@3V?$DynamicVectorClass@PAVAITriggerTypeClass@@@@A,63 references across 5 translation units agree on this base; matched initializer _$E92 in src/globals.cpp initializes it
+0x00A83CF8,Campaigns,?Campaigns@@3V?$DynamicVectorClass@PAVCampaignClass@@@@A,63 references across 5 translation units agree on this base; matched initializer _$E192 in src/globals.cpp initializes it
 0x00B0E780,TagTypes,?TagTypes@@3V?$DynamicVectorClass@PAVTagTypeClass@@@@A,60 references across 5 translation units agree on this base; matched initializer _$E56 in src/tagtype.cpp initializes it
-0x008B4178,TriggerTypes,?TriggerTypes@@3V?$DynamicVectorClass@PAVTriggerTypeClass@@@@A,58 references across 5 translation units agree on this base; matched initializer _$E49 in src/globals.cpp initializes it
-0x008B40C8,LogicTags,?LogicTags@@3V?$DynamicVectorClass@PAVTagClass@@@@A,58 references across 6 translation units agree on this base; matched initializer _$E378 in src/globals.cpp initializes it
+0x008B4178,TriggerTypes,?TriggerTypes@@3V?$DynamicVectorClass@PAVTriggerTypeClass@@@@A,58 references across 5 translation units agree on this base; matched initializer _$E97 in src/globals.cpp initializes it
+0x008B40C8,LogicTags,?LogicTags@@3V?$DynamicVectorClass@PAVTagClass@@@@A,58 references across 6 translation units agree on this base; matched initializer _$E383 in src/globals.cpp initializes it
 0x0088A0F0,AlphaShapes,?AlphaShapes@@3V?$DynamicVectorClass@PAVAlphaShapeClass@@@@A,56 references across 2 translation units agree on this base; matched initializer _$E55 in src/alphashp.cpp initializes it
-0x008B4120,Sides,?Sides@@3V?$DynamicVectorClass@PAVSideClass@@@@A,55 references across 8 translation units agree on this base; matched initializer _$E149 in src/globals.cpp initializes it
-0x008B41A8,MapTags,?MapTags@@3V?$DynamicVectorClass@PAVTagClass@@@@A,53 references across 6 translation units agree on this base; matched initializer _$E373 in src/globals.cpp initializes it
+0x008B4120,Sides,?Sides@@3V?$DynamicVectorClass@PAVSideClass@@@@A,55 references across 8 translation units agree on this base; matched initializer _$E197 in src/globals.cpp initializes it
+0x008B41A8,MapTags,?MapTags@@3V?$DynamicVectorClass@PAVTagClass@@@@A,53 references across 6 translation units agree on this base; matched initializer _$E378 in src/globals.cpp initializes it
 0x00ABC878,LaserDrawClass::LaserDraws,?LaserDraws@LaserDrawClass@@2V?$DynamicVectorClass@PAVLaserDrawClass@@@@A,Matched initializer _$E109 in src/laser.cpp initializes it; 53 references in 8 matched functions agree
 0x00B45B58,IngameVQ,?IngameVQ@@3V?$DynamicVectorClass@PAVMovieHandle@@@@A,53 references across 3 translation units agree on this base; matched initializer _$E75 in src/vqa.cpp initializes it
 0x00B0E720,Tags,?Tags@@3V?$DynamicVectorClass@PAVTagClass@@@@A,53 references across 4 translation units agree on this base; matched initializer _$E99 in src/tag.cpp initializes it
-0x00A80208,ParticleSystems,?ParticleSystems@@3V?$DynamicVectorClass@PAVParticleSystemClass@@@@A,52 references across 6 translation units agree on this base; matched initializer _$E64 in src/globals.cpp initializes it
-0x00A83DC8,Particles,?Particles@@3V?$DynamicVectorClass@PAVParticleClass@@@@A,50 references across 4 translation units agree on this base; matched initializer _$E89 in src/globals.cpp initializes it
+0x00A80208,ParticleSystems,?ParticleSystems@@3V?$DynamicVectorClass@PAVParticleSystemClass@@@@A,52 references across 6 translation units agree on this base; matched initializer _$E112 in src/globals.cpp initializes it
+0x00A83DC8,Particles,?Particles@@3V?$DynamicVectorClass@PAVParticleClass@@@@A,50 references across 4 translation units agree on this base; matched initializer _$E137 in src/globals.cpp initializes it
 0x00B72608,WaypointPaths,?WaypointPaths@@3V?$DynamicVectorClass@PAVWaypointPathClass@@@@A,50 references across 3 translation units agree on this base; matched initializer _$E45 in src/waypoint.cpp initializes it
 0x00887388,VoxelAnims,?VoxelAnims@@3V?$DynamicVectorClass@PAVVoxelAnimClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E47 in src/_vanim.cpp initializes it
-0x00A8EB00,TechnoTypes,?TechnoTypes@@3V?$DynamicVectorClass@PAVTechnoTypeClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E259 in src/globals.cpp initializes it
-0x00A8E988,Terrains,?Terrains@@3V?$DynamicVectorClass@PAVTerrainClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E99 in src/globals.cpp initializes it
-0x00A83E30,Factories,?Factories@@3V?$DynamicVectorClass@PAVFactoryClass@@@@A,47 references across 5 translation units agree on this base; matched initializer _$E139 in src/globals.cpp initializes it
+0x00A8EB00,TechnoTypes,?TechnoTypes@@3V?$DynamicVectorClass@PAVTechnoTypeClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E307 in src/globals.cpp initializes it
+0x00A8E988,Terrains,?Terrains@@3V?$DynamicVectorClass@PAVTerrainClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E147 in src/globals.cpp initializes it
+0x00A83E30,Factories,?Factories@@3V?$DynamicVectorClass@PAVFactoryClass@@@@A,47 references across 5 translation units agree on this base; matched initializer _$E187 in src/globals.cpp initializes it
 0x008A3870,EMPulseClass::EMPulses,?EMPulses@EMPulseClass@@2V?$DynamicVectorClass@PAVEMPulseClass@@@@A,46 references across 3 translation units agree on this base; matched initializer _$E128 in src/empulse.cpp initializes it
 0x00ABCA40,LightSourceClass::PendingCells,?PendingCells@LightSourceClass@@0V?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@A,Matched initializer _$E167 in src/light.cpp initializes it; 46 references in 5 matched functions agree
-0x008B4190,BuildingLights,?BuildingLights@@3V?$DynamicVectorClass@PAVBuildingLightClass@@@@A,45 references across 5 translation units agree on this base; matched initializer _$E59 in src/globals.cpp initializes it
+0x008B4190,BuildingLights,?BuildingLights@@3V?$DynamicVectorClass@PAVBuildingLightClass@@@@A,45 references across 5 translation units agree on this base; matched initializer _$E107 in src/globals.cpp initializes it
 0x0089E0F0,CaptureManagerArray,?CaptureManagerArray@@3V?$DynamicVectorClass@PAVCaptureManagerClass@@@@A,44 references across 2 translation units agree on this base; matched initializer _$E85 in src/capturemanager.cpp initializes it
-0x00A8EAE8,Triggers,?Triggers@@3V?$DynamicVectorClass@PAVTriggerClass@@@@A,44 references across 4 translation units agree on this base; matched initializer _$E54 in src/globals.cpp initializes it
+0x00A8EAE8,Triggers,?Triggers@@3V?$DynamicVectorClass@PAVTriggerClass@@@@A,44 references across 4 translation units agree on this base; matched initializer _$E102 in src/globals.cpp initializes it
 0x00ABDB68,ShorePieceOffsets,?ShorePieceOffsets@@3PAVCell@@A,Matched initializer _$E243 in src/map.cpp initializes it; 44 references in 2 matched functions agree
 0x00B0E658,Actions,?Actions@@3V?$DynamicVectorClass@PAVTActionClass@@@@A,44 references across 3 translation units agree on this base; matched initializer _$E165 in src/taction.cpp initializes it
 0x00B0F1A0,Events,?Events@@3V?$DynamicVectorClass@PAVTEventClass@@@@A,44 references across 3 translation units agree on this base; matched initializer _$E78 in src/tevent.cpp initializes it
@@ -1296,10 +1296,10 @@ address,name,symbol,evidence
 0x00AA0118,IonBlastClass::IonBlasts,?IonBlasts@IonBlastClass@@2V?$DynamicVectorClass@PAVIonBlastClass@@@@A,Matched initializer _$E134 in src/ionblast.cpp initializes it; 35 references in 7 matched functions agree
 0x00AC1418,ObjectTypeClass::ObjectTypes,?ObjectTypes@ObjectTypeClass@@2V?$DynamicVectorClass@PAVObjectTypeClass@@@@A,Matched initializer _$E88 in src/objtype.cpp initializes it; 35 references in 6 matched functions agree
 0x0087F750,IsometricTiles,?IsometricTiles@@3V?$DynamicVectorClass@PAVIsometricTileClass@@@@A,34 references across 2 translation units agree on this base; matched initializer _$E44 in src/_isotile.cpp initializes it
-0x00A8B1E0,Smudges,?Smudges@@3V?$DynamicVectorClass@PAVSmudgeClass@@@@A,34 references across 2 translation units agree on this base; matched initializer _$E94 in src/globals.cpp initializes it
+0x00A8B1E0,Smudges,?Smudges@@3V?$DynamicVectorClass@PAVSmudgeClass@@@@A,34 references across 2 translation units agree on this base; matched initializer _$E142 in src/globals.cpp initializes it
 0x00B0C1C0,CommandBarStatics::Buttons,?Buttons@CommandBarStatics@@2PAVShapeButtonClass@@A,Matched initializer _$E112 in src/tab.cpp initializes it; 34 references in 13 matched functions agree
 0x007E1B78,Theaters,?Theaters@@3QBUTheaterDataType@@B,32 references across 13 translation units agree on this base
-0x00A8E9A8,Anims,?Anims@@3V?$DynamicVectorClass@PAVAnimClass@@@@A,32 references across 6 translation units agree on this base; matched initializer _$E129 in src/globals.cpp initializes it
+0x00A8E9A8,Anims,?Anims@@3V?$DynamicVectorClass@PAVAnimClass@@@@A,32 references across 6 translation units agree on this base; matched initializer _$E177 in src/globals.cpp initializes it
 0x0088A080,AlphaLightingRemapClass::AlphaLightingRemaps,?AlphaLightingRemaps@AlphaLightingRemapClass@@2V?$DynamicVectorClass@PAVAlphaLightingRemapClass@@@@A,Matched initializer _$E3 in src/alphalighting.cpp initializes it; src/alphalighting.cpp .bss places all 2 referenced symbols at one offset from the exe's; 31 references in 4 matched functions agree
 0x00ABF390,Movies,?Movies@@3V?$DynamicVectorClass@PBD@@A,31 references across 6 translation units agree on this base
 0x008A0094,DirectDrawObject,?DirectDrawObject@@3PAUIDirectDraw@@A,31 references across 2 translation units agree on this base
@@ -1307,26 +1307,26 @@ address,name,symbol,evidence
 0x00AA1078,IsometricTileTypeClass::TileInsertTypes,?TileInsertTypes@IsometricTileTypeClass@@2V?$DynamicVectorClass@PAUTileInsertType@IsometricTileTypeClass@@@@A,Matched initializer _$E194 in src/isotype.cpp initializes it; 30 references in 4 matched functions agree
 0x00B72F38,g_EzFonts,?g_EzFonts@@3V?$ArrayList@UEzFont@@@@A,Matched initializer _$E5 in src/windlg.cpp initializes it; 27 references in 3 matched functions agree
 0x00887128,AIINI,?AIINI@@3VCCINIClass@@A,25 references across 4 translation units agree on this base; matched initializer _$E59 in src/_rules.cpp initializes it
-0x00A83E00,MoveFlashes,?MoveFlashes@@3V?$DynamicVectorClass@PAVAnimClass@@@@A,25 references across 3 translation units agree on this base; matched initializer _$E279 in src/globals.cpp initializes it
+0x00A83E00,MoveFlashes,?MoveFlashes@@3V?$DynamicVectorClass@PAVAnimClass@@@@A,25 references across 3 translation units agree on this base; matched initializer _$E327 in src/globals.cpp initializes it
 0x00ABCD3C,COMRefCount,?COMRefCount@@3KA,24 references across 4 translation units agree on this base
-0x00A8ED40,Bullets,?Bullets@@3V?$DynamicVectorClass@PAVBulletClass@@@@A,24 references across 5 translation units agree on this base; matched initializer _$E79 in src/globals.cpp initializes it
+0x00A8ED40,Bullets,?Bullets@@3V?$DynamicVectorClass@PAVBulletClass@@@@A,24 references across 5 translation units agree on this base; matched initializer _$E127 in src/globals.cpp initializes it
 0x00B1D5E0,VoxelDrawZBuffer,_VoxelDrawZBuffer,24 references across 2 translation units agree on this base; matched initializer _$E12 in src/voxdrsys.cpp initializes it
 0x00B0CDE8,Tactical::ShadowControls,?ShadowControls@Tactical@@2V?$DynamicVectorClass@PAVShadowControlClass@@@@A,Matched initializer _$E248 in src/tactical.cpp initializes it; 22 references in 3 matched functions agree
-0x00A8E7B0,CryptRandom,?CryptRandom@@3VRandomStraw@@A,21 references across 3 translation units agree on this base; matched initializer _$E333 in src/globals.cpp initializes it
+0x00A8E7B0,CryptRandom,?CryptRandom@@3VRandomStraw@@A,21 references across 3 translation units agree on this base; matched initializer _$E338 in src/globals.cpp initializes it
 0x00887208,UIMDINI,?UIMDINI@@3VCCINIClass@@A,20 references across 2 translation units agree on this base; matched initializer _$E54 in src/_rules.cpp initializes it
 0x008316A8,PlayerColorTable,?PlayerColorTable@@3PAKA,20 references across 4 translation units agree on this base
 0x00AC1344,ModemDialogIsOpen,?ModemDialogIsOpen@@3_NA,20 references across 2 translation units agree on this base
 0x00B2FB60,LastRenderRect,?LastRenderRect@@3V?$TRect@H@@A,Matched initializer _$E21 in src/voxdrsys.cpp initializes it; 20 references in 4 matched functions agree
 0x008870C0,RA2MDINI,?RA2MDINI@@3VCCINIClass@@A,Matched initializer _$E69 in src/_rules.cpp initializes it; 19 references in 2 matched functions agree
 0x00B05638,ScrollClass::Counter,?Counter@ScrollClass@@0V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E142 in src/scroll.cpp initializes it; 17 references in 2 matched functions agree
-0x00A8EC38,Waves,?Waves@@3V?$DynamicVectorClass@PAVWaveClass@@@@A,16 references across 3 translation units agree on this base; matched initializer _$E74 in src/globals.cpp initializes it
+0x00A8EC38,Waves,?Waves@@3V?$DynamicVectorClass@PAVWaveClass@@@@A,16 references across 3 translation units agree on this base; matched initializer _$E122 in src/globals.cpp initializes it
 0x00AC1288,ModemRXString,?ModemRXString@@3PADA,15 references across 3 translation units agree on this base
 0x007EEF44,ColorMe,?ColorMe@@3KB,15 references across 2 translation units agree on this base
 0x00884DC0,ExpandSpeechMix,?ExpandSpeechMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Matched initializer _$E7 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
 0x00884DA8,ExpandSideMix,?ExpandSideMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Matched initializer _$E12 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
 0x00884DE0,MoviesMixLocal,?MoviesMixLocal@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Matched initializer _$E17 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
 0x008B3E88,GadgetClass::StuckOn,?StuckOn@GadgetClass@@1PAV1@A,13 references across 2 translation units agree on this base
-0x00A8EC50,Overlays,?Overlays@@3V?$DynamicVectorClass@PAVOverlayClass@@@@A,Matched initializer _$E84 in src/globals.cpp initializes it; 13 references in 2 matched functions agree
+0x00A8EC50,Overlays,?Overlays@@3V?$DynamicVectorClass@PAVOverlayClass@@@@A,Matched initializer _$E132 in src/globals.cpp initializes it; 13 references in 2 matched functions agree
 0x00A8EFC8,HouseClass::BuildChoice,?BuildChoice@HouseClass@@0V?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@A,Matched initializer _$E192 in src/house.cpp initializes it; 13 references in 2 matched functions agree
 0x00ABC2B4,IsometricTileTypeClass::BridgeTopLeft1,?BridgeTopLeft1@IsometricTileTypeClass@@2W4IsometricTileType@@A,13 references across 2 translation units agree on this base
 0x00AA1130,IsometricTileTypeClass::BridgeTopLeft2,?BridgeTopLeft2@IsometricTileTypeClass@@2W4IsometricTileType@@A,13 references across 2 translation units agree on this base
@@ -1406,7 +1406,7 @@ address,name,symbol,evidence
 0x00A8B1DC,NewMaxAheadFrame2,?NewMaxAheadFrame2@@3HA,4 references across 3 translation units agree on this base
 0x00822CF1,DrawShapeShadows,?DrawShapeShadows@@3_NA,4 references across 3 translation units agree on this base
 0x00822CF2,MoveFeedback,?MoveFeedback@@3_NA,4 references across 2 translation units agree on this base
-0x00A83ED0,MirrorList,?MirrorList@@3V?$QueueClass@VEventClass@@$0BAA@@@A,Matched initializer _$E370 in src/globals.cpp initializes it; 4 references in 1 matched function agree
+0x00A83ED0,MirrorList,?MirrorList@@3V?$QueueClass@VEventClass@@$0BAA@@@A,Matched initializer _$E375 in src/globals.cpp initializes it; 4 references in 1 matched function agree
 0x00A8ED5D,Debug_ForceScenario,?Debug_ForceScenario@@3_NA,4 references across 2 translation units agree on this base
 0x00AA109C,IsometricTileTypeClass::MMRampBase,?MMRampBase@IsometricTileTypeClass@@2W4IsometricTileType@@A,4 references across 2 translation units agree on this base
 0x008316D4,IsRandomMap,?IsRandomMap@@3_NA,4 references across 2 translation units agree on this base
@@ -1428,7 +1428,7 @@ address,name,symbol,evidence
 0x008A009C,PaletteSurface,?PaletteSurface@@3PAUIDirectDrawSurface@@A,3 references across 2 translation units agree on this base
 0x00ABDC50,BlubCell,?BlubCell@@3VCellClass@@A,3 references across 2 translation units agree on this base
 0x008B3F14,Game_Time,?Game_Time@@3VGameTimeClass@@A,Matched initializer _$E2 in src/gametime.cpp initializes it; 3 references in 3 matched functions agree
-0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E348 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
+0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E353 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
 0x00B05478,ScenUnusedTimer,?ScenUnusedTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E280 in src/scenario.cpp initializes it; 3 references in 1 matched function agree
 0x00B77F54,g_WDTUnusedPointer1,?g_WDTUnusedPointer1@@3V?$WDTPointer@X@@A,Matched initializer _$E89 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77F60,g_WDTUnusedPointer2,?g_WDTUnusedPointer2@@3V?$WDTPointer@X@@A,Matched initializer _$E94 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
@@ -1450,7 +1450,7 @@ address,name,symbol,evidence
 0x00885480,ScorePalette,?ScorePalette@@3VPaletteClass@@A,Matched initializer _$E26 in src/_palette.cpp initializes it; 1 reference in 1 matched function agrees
 0x00818C08,_GUID_e0113100_6a7c_11d1_b6f9_00a024ddafd1,__GUID_e0113100_6a7c_11d1_b6f9_00a024ddafd1,Its 16 initial bytes in src/blowfish.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00820E60,UnusedEHBool,?UnusedEHBool@@3_NA,Its 4 initial bytes in src/facing.cpp equal the exe's here; src/facing.cpp .data places all 4 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x00A83E18,CreditDisplay,?CreditDisplay@@3VCreditClass@@A,Matched initializer _$E361 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
+0x00A83E18,CreditDisplay,?CreditDisplay@@3VCreditClass@@A,Matched initializer _$E366 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A9F920,CopyType,?CopyType@@3HA,Src/interpal.cpp .bss places all 5 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00817B58,??_R0?AVTechnoClass@@@8,??_R0?AVTechnoClass@@@8,RTTI type descriptor: the exe holds .?AVTechnoClass@@ at +8; 1 reference agrees
 0x00836664,ParticleClass::SmokeWindX,?SmokeWindX@ParticleClass@@0PAHA,Its 32 initial bytes in src/particle.cpp equal the exe's here; src/particle.cpp .data places all 4 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees

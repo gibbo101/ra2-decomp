@@ -11,6 +11,7 @@ extern float DAT_007E2AC8;
 #include "velocity.h"
 #include "geometry.h"
 #include "fastmath.h"
+#include "techtype.h"
 #include "house.h"
 #include "_logic.h"
 #include "_map.h"
