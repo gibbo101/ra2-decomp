@@ -26,7 +26,7 @@ namespace WorldDominationTour
 	};
 
 	class Selection;
-	class YRVoices;
+	class Voices;
 
 	class State : public ReferenceCounted {
 		public:
