@@ -5242,6 +5242,11 @@ bool __fastcall FUN_00789960(Channel * chan, bool extra)
 
 char DAT_00B76E28[11];
 
+// FUNCTION: GAMEMD 0x007AC610
+inline WonlineStringDialogControl::WonlineStringDialogControl(void)
+{
+}
+
 
 class CreateGameDialogControl : public WonlineStringDialogControl
 {
@@ -14938,11 +14943,6 @@ STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 	return 0;
 }
 
-// FUNCTION: GAMEMD 0x007AC610
-WonlineStringDialogControl::WonlineStringDialogControl(void)
-{
-}
-
 // SYNTHETIC: GAMEMD 0x007AC4F0 SYMBOL
 // _$E375
 
@@ -15148,21 +15148,21 @@ struct tConnInfoStruct;
 // ?growVector@?$ArrayList@VWstring@@@@AAEDXZ
 
 // FUNCTION: GAMEMD 0x007AD440
-HRESULT CDownloadEventSink::OnEnd(void)
+inline HRESULT CDownloadEventSink::OnEnd(void)
 {
 	SendMessage(WS_Top_Window(), 0x5F4, 0, 0);
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AD460
-HRESULT CDownloadEventSink::OnError(int error)
+inline HRESULT CDownloadEventSink::OnError(int error)
 {
 	SendMessage(WS_Top_Window(), 0x5F5, 0, error);
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AD480
-HRESULT CDownloadEventSink::OnProgressUpdate(int bytesread, int totalsize, int timetaken, int timeleft)
+inline HRESULT CDownloadEventSink::OnProgressUpdate(int bytesread, int totalsize, int timetaken, int timeleft)
 {
 	wchar_t buffer[200];
 
@@ -15182,7 +15182,7 @@ HRESULT CDownloadEventSink::OnProgressUpdate(int bytesread, int totalsize, int t
 }
 
 // FUNCTION: GAMEMD 0x007AD580
-HRESULT CDownloadEventSink::OnStatusUpdate(int state)
+inline HRESULT CDownloadEventSink::OnStatusUpdate(int state)
 {
 	wchar_t buffer[200];
 
@@ -15202,7 +15202,7 @@ HRESULT CDownloadEventSink::OnStatusUpdate(int state)
 }
 
 // FUNCTION: GAMEMD 0x007AD610
-HRESULT CDownloadEventSink::OnQueryResume(void)
+inline HRESULT CDownloadEventSink::OnQueryResume(void)
 {
 	return 0;
 }

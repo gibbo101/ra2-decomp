@@ -8,6 +8,7 @@
 #include "ccrand.h"
 #include "voc.h"
 #include "geometry.h"
+#include "ccini.h"
 #include "audevent.h"
 #include "audcache.h"
 #include "auddev.h"
