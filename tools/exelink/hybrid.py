@@ -166,7 +166,8 @@ def region_sections(name, flags, va, size, retail, pieces, linker_padding=None):
         if gap:
             fill = retail.fill(cursor, gap)
             align = p.get("alignment", 1)
-            if (previous and previous.get("input_section") == name and p.get("input_section") == name
+            section = p.get("input_section", "")
+            if (previous and section.partition("$")[0] == name and previous.get("input_section") == section
                     and gap == (-cursor) % align and not any(fill)):
                 # Both pieces are complete input sections. Give the following section
                 # its original COFF alignment and let LINK supply the intervening bytes.

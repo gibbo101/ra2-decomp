@@ -74,9 +74,11 @@ class CandidateTests(Fixture):
     def test_only_complete_input_sections_supply_alignment(self):
         start = RDATA + 0x140
         data = self.retail.fill(start, 8)
-        obj = build([(".rdata", 0x40400040, data, [])], [("_left", 0, 1, 2, None)])
-        placed, _ = self.run_candidates(obj, {"_left": start})
-        self.assertEqual((placed[0]["input_section"], placed[0]["alignment"]), (".rdata", 8))
+        for section in (".rdata", ".rdata$r"):
+            with self.subTest(section=section):
+                obj = build([(section, 0x40400040, data, [])], [("_left", 0, 1, 2, None)])
+                placed, _ = self.run_candidates(obj, {"_left": start})
+                self.assertEqual((placed[0]["input_section"], placed[0]["alignment"]), (section, 8))
 
         obj = build([(".rdata", 0x40400040, data, [])],
                     [("_left", 0, 1, 2, None), ("_right", 4, 1, 2, None)])
@@ -394,6 +396,8 @@ class DataObjectTests(unittest.TestCase):
         right = dict(va=start + 8, size=4, data=b"next", relocs=[], names=["next"], input_section=".data", alignment=8)
         for expected, before, after, gap in (
                 (True, left, right, bytes(5)),
+                (True, dict(left, input_section=".data$x"), dict(right, input_section=".data$x"), bytes(5)),
+                (False, dict(left, input_section=".data$x"), dict(right, input_section=".data$y"), bytes(5)),
                 (False, left, right, b"other"),
                 (False, left, dict(right, alignment=4), bytes(5)),
                 (False, dict(left, input_section=".rdata"), right, bytes(5)),
