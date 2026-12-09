@@ -36,6 +36,7 @@ Surface * TileSurface;
 
 bool Debug_Map = false;
 
+bool DrawShapeShadows = true;
 bool AllowVoice = true;
 
 bool ScenarioActive = false;
@@ -1603,7 +1604,6 @@ bool Debug_IngameModeChange = false;
 bool Debug_MotionCapture = false;
 bool Debug_Print_Events = false;
 bool Debug_Trap_Check_Heap = false;
-bool DrawShapeShadows = true;
 ParticleSystemClass * GasSystem;
 bool Just4Fun = false;
 int LParam;
@@ -1613,7 +1613,6 @@ int NewMaxAheadFrame1;
 int ReadyToQuit = 0;
 int SpareTicks;
 int TargetScan;
-bool _special_dialog_flag = true;
 
 int CellCount;
 
@@ -1621,9 +1620,8 @@ bool Debug_ForceScenario = false;
 
 char Debug_ScenarioName[128];
 
-int FPU_FLAG = 0x00000E7F;
-
 TheaterType LastTheater = THEATER_NONE;
+bool _special_dialog_flag = true;
 
 int LogicTriggerID;
 
@@ -1642,6 +1640,8 @@ int NewMaxAheadFrame2;
 char BuildNumber[64] = "Insert1Build2Number3Here4   " "\031\000\000\000" "gsmallwoo\000                     ";
 
 char BuildDate[64] = "Insert1Build2Date3Here4     " "\000\314\203\271ha\301\001" "                           ";
+
+int FPU_FLAG = 0x00000E7F;
 
 float DAT_007E2AC8 = 1.0f;
 extern float const DAT_007EAAE0 = 0.01f;
