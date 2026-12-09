@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Check the data layout measurement on hand-made maps, objects and images."""
+
+import struct
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import data_layout
+
+MAP = """ strict
+
+ Start         Length     Name                   Class
+ 0001:00000000 00000100H .text                   CODE
+ 0002:00000000 00000010H .rdata                  DATA
+ 0003:00000000 00000008H .CRT$XCU                DATA
+ 0003:00000010 00000020H .data                   DATA
+ 0003:00000030 00000010H .bss                    DATA
+
+  Address         Publics by Value              Rva+Base     Lib:Object
+
+ 0001:00000000       _f                         00401000 f   a.obj
+ 0001:00000040       _g                         00401040 f   b.obj
+ 0002:00000000       ??_7A@@6B@                 00402000     a.obj
+ 0002:00000008       __imp__Sleep@4             00402008     KERNEL32:KERNEL32.dll
+ 0003:00000010       ?x@?%Y:\\build\\hdr\\abc\\g.h123@@3NB 00403010     a.obj
+ 0003:00000020       _tz                        00403020     LIBCMT:tzset.obj
+ 0003:00000030       ?y@?4??f@@3HA              00403030     <common>
+ 0001:00000080       _Sleep@4                   00401080 f   kernel32:KERNEL32.dll
+
+ Static symbols
+
+ 0001:00000060       _$E2                       00401060 f   b.obj
+"""
+
+
+def pe(sections, directories=(), base=0x400000, characteristics=0x10F):
+    """A PE32 image: sections [(name, RVA, bytes)], directories {index: (RVA, size)}."""
+    nsec, opt = len(sections), 0xE0
+    header = bytearray(0x400)
+    struct.pack_into("<I", header, 0x3C, 0x40)
+    header[0x40:0x44] = b"PE\0\0"
+    struct.pack_into("<HHIIIHH", header, 0x44, 0x14C, nsec, 0, 0, 0, opt, characteristics)
+    struct.pack_into("<H", header, 0x58, 0x10B)
+    struct.pack_into("<I", header, 0x58 + 28, base)
+    struct.pack_into("<I", header, 0x58 + 92, 16)
+    for index, (rva, size) in dict(directories).items():
+        struct.pack_into("<II", header, 0x58 + 96 + 8 * index, rva, size)
+    image, raw = bytes(header), 0x400
+    for i, (name, rva, body) in enumerate(sections):
+        table = bytearray(40)
+        struct.pack_into("<8sIIII", table, 0, name.encode(), len(body), rva, len(body), raw + sum(
+            len(b) for _, _, b in sections[:i]))
+        image = image[:0x58 + opt + 40 * i] + bytes(table) + image[0x58 + opt + 40 * (i + 1):]
+    return image + b"".join(body for _, _, body in sections)
+
+
+def import_section(rva, dlls):
+    """An .rdata body at `rva` holding an IAT, then an import directory, for {DLL: [names]}."""
+    body = bytearray(0x200)
+    names_at, iat_at, desc_at = 0x100, 0, 0x80
+    for dll, funcs in dlls:
+        first = iat_at
+        for func in funcs:
+            if isinstance(func, int):
+                struct.pack_into("<I", body, iat_at, 0x80000000 | func)
+            else:
+                struct.pack_into("<I", body, iat_at, rva + names_at)
+                body[names_at + 2:names_at + 3 + len(func)] = func.encode() + b"\0"
+                names_at += len(func) + 4
+            iat_at += 4
+        iat_at += 4
+        body[names_at:names_at + len(dll) + 1] = dll.encode() + b"\0"
+        struct.pack_into("<IIIII", body, desc_at, 0, 0, 0, rva + names_at, rva + first)
+        names_at += len(dll) + 2
+        desc_at += 20
+    return bytes(body), (rva + 0x80, 20 * (len(dlls) + 1)), (rva, iat_at)
+
+
+def symbol(name, va, kind="global", obj="a.obj", project=True, size=4):
+    return {"name": name, "va": va, "kind": kind, "object": obj, "project": project, "size": size}
+
+
+class NamesAndMapTests(unittest.TestCase):
+    def test_anonymous_namespaces_and_owners(self):
+        self.assertEqual(data_layout.normal_name("?x@?%Y:\\build\\hdr\\abc\\g.h123@@3NB"), "?x@?%@@3NB")
+        self.assertEqual(data_layout.owner_name("LIBCMT.LIB(build\\intel\\mt_obj\\tzset.obj)"), "tzset.obj")
+        self.assertEqual(data_layout.owner_name("LIBCMT:tzset.obj"), "tzset.obj")
+        self.assertEqual(data_layout.owner_name("Audio.obj"), "audio.obj")
+        self.assertEqual(data_layout.archive_name("DXGUID.LIB(guid0.obj)"), "DXGUID.LIB")
+        self.assertEqual(data_layout.archive_name("a.obj"), "project")
+
+    def test_read_map_gives_contributions_and_rows(self):
+        contributions, rows = data_layout.read_map(MAP)
+        self.assertIn((".CRT$XCU", 0x403000, 8), contributions)
+        self.assertIn((".bss", 0x403030, 0x10), contributions)
+        self.assertIn(("a.obj", "?x@?%@@3NB", 0x403010), rows)
+        self.assertIn(("<common>", "?y@?4??f@@3HA", 0x403030), rows)
+        self.assertIn(("b.obj", "_$E2", 0x401060), rows)
+        self.assertIn(("kernel32.dll", "_Sleep@4", 0x401080), rows)
+
+
+class LocateTests(unittest.TestCase):
+    def test_own_object_then_map_then_unique_name(self):
+        _, rows = data_layout.read_map(MAP)
+        placed = [symbol("_static", 0x7000), symbol("?x@?%Y:\\other\\g.h9@@3NB", 0x7008),
+                  symbol("?y@?4??f@@3HA", 0x7010, obj="c.obj"), symbol("_tz", 0x7020, obj="LIBCMT.LIB(x\\tzset.obj)"),
+                  symbol("_absent", 0x7030)]
+        found = data_layout.locate(placed, rows, {("a.obj", "_static"): 0x403018})
+        self.assertEqual(found, [(0x403018, "a.obj"), (0x403010, "a.obj"), (0x403030, "<common>"),
+                                 (0x403020, "tzset.obj"), (None, None)])
+
+
+class SectionBaseTests(unittest.TestCase):
+    def obj(self):
+        sec = lambda n, name, flags, data=b"", relocs=(): SimpleNamespace(
+            number=n, name=name, flags=flags, data=data, relocs=list(relocs))
+        code = sec(1, ".text", 0x60000020, b"\xa1\x04\0\0\0" + bytes(11),
+                   [SimpleNamespace(offset=1, symbol=3, type=data_layout.REL_DIR32)])
+        sym = lambda i, name, section, value, storage: SimpleNamespace(
+            index=i, name=name, section=section, value=value, storage=storage)
+        symbols = [sym(0, "_f", 1, 0, 2), sym(1, "_local_fn", 1, 8, 3), sym(2, ".data", 2, 0, 3),
+                   sym(3, "_counter", 2, 4, 3), sym(4, "_shown", 2, 8, 2)]
+        return SimpleNamespace(sections=[code, sec(2, ".data", 0xC0000040, bytes(16))], symbols=symbols,
+                               by_index={s.index: s for s in symbols})
+
+    def test_static_data_takes_its_base_from_a_placed_relocation(self):
+        image = SimpleNamespace(dword=lambda va: {0x401001: 0x403108}.get(va))
+        listed = {("a.obj", "_f"): [0x401000]}
+        self.assertEqual(data_layout.section_bases(self.obj(), "a.obj", listed, image), {1: 0x401000, 2: 0x403100})
+
+    def test_a_static_data_name_the_map_lists_elsewhere_is_no_anchor(self):
+        image = SimpleNamespace(dword=lambda va: None)
+        listed = {("a.obj", "_counter"): [0x409000], ("a.obj", "_local_fn"): [0x401008]}
+        self.assertEqual(data_layout.section_bases(self.obj(), "a.obj", listed, image), {1: 0x401000})
+
+    def test_a_name_another_same_named_object_defines_is_no_anchor(self):
+        image = SimpleNamespace(dword=lambda va: None)
+        listed = {("a.obj", "_f"): [0x401000], ("a.obj", "_shown"): [0x403108]}
+        self.assertEqual(data_layout.section_bases(self.obj(), "a.obj", listed, image, {"_f"}), {2: 0x403100})
+
+
+class MeasureTests(unittest.TestCase):
+    def test_counts_order_spacing_and_drift(self):
+        entries = [(0x100, 0x200, symbol("a", 0x100)), (0x104, 0x204, symbol("b", 0x104)),
+                   (0x108, 0x210, symbol("c", 0x108, obj="b.obj")), (0x10C, 0x20C, symbol("d", 0x10C, obj="b.obj")),
+                   (0x110, None, symbol("e", 0x110, obj="DXGUID.LIB(g.obj)", project=False))]
+        m = data_layout.measure(entries, 0x100, 0x200)
+        self.assertEqual((m["known"], m["placed"], m["exact"], m["addresses"]), (5, 4, 3, 4))
+        self.assertEqual((m["in_order"], m["exact_spacings"]), (3, 1))
+        self.assertEqual(m["first_drift"], [0x108, 0x210, "c", "b.obj"])
+        self.assertEqual(m["spacing_breaks"]["between modules"], 1)
+        self.assertEqual(m["spacing_breaks"]["inside a module"], 1)
+        self.assertEqual(m["not_found_by_archive"], {"DXGUID.LIB": 1})
+        self.assertEqual(m["by_kind"]["global (library)"], {"not found": 1})
+        self.assertEqual(m["modules"], {"modules": 2, "internally_exact": 1, "in_order": 2, "at_original_offset": 1})
+        self.assertEqual(m["displaced_sample"], [[0x108, 0x210, "c"]])
+
+    def test_offsets_count_from_each_section_start(self):
+        entries = [(0x100, 0x300, symbol("a", 0x100)), (0x108, 0x308, symbol("b", 0x108))]
+        m = data_layout.measure(entries, 0x100, 0x300)
+        self.assertEqual((m["exact"], m["first_drift"], m["modal_delta"]), (2, None, 0))
+
+
+class ImageTests(unittest.TestCase):
+    def test_imports_compare_order_and_slots(self):
+        dlls = [("KERNEL32.dll", ["Sleep", "ExitProcess"]), ("WSOCK32.dll", [7])]
+        body, directory, iat = import_section(0x1000, dlls)
+        retail = data_layout.Image(pe([(".rdata", 0x1000, body)], {1: directory, 12: iat}))
+        self.assertEqual(data_layout.imports(retail), [("KERNEL32.DLL", [("Sleep", 0x401000), ("ExitProcess", 0x401004)]),
+                                                     ("WSOCK32.DLL", [("#7", 0x40100C)])])
+        body, directory, iat = import_section(0x2000, [("KERNEL32.dll", ["ExitProcess", "Sleep"]),
+                                                       ("WSOCK32.dll", [7])])
+        linked = data_layout.Image(pe([(".rdata", 0x2000, body)], {1: directory, 12: iat}))
+        result = data_layout.compare_imports(retail, linked)
+        self.assertTrue(result["dll_order_equal"])
+        self.assertEqual((result["functions"], result["found"], result["slot_exact"]), (3, 3, 1))
+        self.assertEqual(result["dlls_with_equal_function_order"], 1)
+        self.assertEqual(result["iat"], [0x1000, 20, 0x2000, 20])
+
+    def test_initialiser_slots_follow_the_function_they_call(self):
+        retail = SimpleNamespace(dword={0x800000: 0x401000, 0x800004: 0x401100}.get)
+        table = {0x900000: 0x501000, 0x900004: 0x501800, 0x900008: 0x501100}
+        image = SimpleNamespace(dword=table.get)
+        placed = [{"va": 0x800000}, {"va": 0x800004}]
+        result = data_layout.compare_initialisers(placed, retail, image, [(".CRT$XCU", 0x900000, 12)],
+                                                  {0x401000: 0x501000, 0x401100: 0x501100},
+                                                  {0x501800: ["b.obj:_$E2"]})
+        self.assertEqual((result["original_slots"], result["linked_slots"], result["found"]), (2, 3, 2))
+        self.assertEqual((result["exact_slot"], result["in_order"]), (1, 2))
+        self.assertEqual(result["first_drift"], (0x800004, 0x900008))
+        self.assertEqual(result["linked_without_original_slot"], ["b.obj:_$E2"])
+
+    def test_headers_and_uncovered_bytes(self):
+        retail = data_layout.Image(pe([(".rdata", 0x1000, bytes(32)), (".data", 0x2000, bytes(16))],
+                                      {6: (0x1010, 0x1C)}, characteristics=0x30F))
+        linked = data_layout.Image(pe([(".rdata", 0x1000, bytes(16))]))
+        h = data_layout.headers(retail, linked)
+        self.assertEqual(h["sections"][".data"], {"original": [0x402000, 16, 16], "linked": None})
+        self.assertEqual(h["directories"], {"debug": [[0x1010, 0x1C], [0, 0]]})
+        self.assertEqual(h["characteristics"], [0x30F, 0x10F])
+        pieces = [[".rdata", 0x401000, 8, "project", "x"], [".text", 0x400000, 99, "project", "f"]]
+        self.assertEqual(data_layout.unknown_bytes(pieces, retail), {".rdata": 24, ".data": 16})
+
+    def test_import_thunks_by_name(self):
+        _, rows = data_layout.read_map(MAP)
+        result = data_layout.compare_thunks([["_Sleep@4", 0x401080], ["_Missing@0", 0x401086]], rows)
+        self.assertEqual((result["known"], result["placed"], result["exact"]), (2, 1, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

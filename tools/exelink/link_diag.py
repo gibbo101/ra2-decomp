@@ -17,11 +17,14 @@ A strict link also compares every manifest function's linked address with the or
 (report key "layout"). --retail-order gives LINK the objects in the original's module order and
 the import libraries before the runtime. --opt replaces the /OPT switches. --keep-manifest adds
 /INCLUDE for every manifest function an object defines externally, so /OPT:REF discards only
-the COMDATs the original does not contain.
+the COMDATs the original does not contain. With --retail-order it also compares the data
+(report key "data_layout", data_layout.py) with the original's addresses that a source-data
+link recorded in --placement (default build/exelink/hybrid/placement.json).
 
 Usage:
   tools/exelink/build.py
-  tools/exelink/link_diag.py --objdir OBJDIR [--strict [--retail-order] [--opt ARG]... [--keep-manifest]]
+  tools/exelink/link_diag.py --objdir OBJDIR [--strict [--retail-order [--placement FILE]] [--opt ARG]...
+                             [--keep-manifest]]
                              [--out DIR] [--json FILE]
 """
 
@@ -183,11 +186,54 @@ def retail_object_order(objdir, objects, rows):
 
 
 def layout_report(map_path, rows):
+    """The function layout and each manifest function's linked address, by original address."""
     found = order_probe.map_symbols(map_path.read_text(encoding="latin-1"))
     linked, moved = order_probe.resolve(rows, found)
     result = order_probe.layout(rows, linked)
     result["supplied_by_other_object"] = len(moved)
-    return result
+    return result, linked
+
+
+def data_layout_report(out, objdir, linked, placement):
+    """Data layout against a source-data link's placement, or None when it or the original is absent."""
+    if not placement.is_file() or not paths.RETAIL.is_file():
+        return None
+    import data_layout
+
+    report_file = placement.with_name("link_report.json")
+    thunks = json.loads(report_file.read_text()).get("thunk_names", []) if report_file.is_file() else []
+    return data_layout.report(json.loads(placement.read_text()), paths.RETAIL.read_bytes(),
+                              (out / "strict.exe").read_bytes(), (out / "strict.map").read_text(encoding="latin-1"),
+                              object_paths(objdir), linked, thunks)
+
+
+def print_data_layout(data):
+    for name, s in data["sections"].items():
+        drift = s["first_drift"]
+        print(f"data {name}: {s['exact']}/{s['known']} at their original offset, {s['placed']} placed, "
+              f"{s['in_order']}/{s['addresses']} addresses in original order, "
+              f"{s['exact_spacings']}/{max(s['addresses'] - 1, 0)} spacings exact")
+        print("  first drift: " + (f"0x{drift[0]:08X} {drift[2]} ({drift[3]}) linked at 0x{drift[1]:08X}"
+                                   if drift else "none")
+              + f"; modules {s['modules']['in_order']}/{s['modules']['modules']} in order, "
+              f"{s['modules']['internally_exact']} keep their spacing")
+        breaks = s["spacing_breaks"]
+        print(f"  spacing breaks: {breaks.get('inside a module', 0)} inside a module, "
+              f"{breaks.get('between modules', 0)} between modules; not found: "
+              + (", ".join(f"{k} {v}" for k, v in s["not_found_by_archive"].items()) or "none"))
+    ini, imp, thunks = data["initialisers"], data["imports"], data["import_thunks"]
+    print(f"initialisers: {ini['exact_slot']}/{ini['original_slots']} in their original slot, {ini['in_order']} "
+          f"in order; {ini['linked_slots']} linked slots, {len(ini['linked_without_original_slot'])} with no original")
+    print(f"imports: {imp['found']}/{imp['functions']} found, {imp['slot_exact']} in their original IAT slot; "
+          f"DLL order {'equal' if imp['dll_order_equal'] else 'differs'}, "
+          f"{imp['dlls_with_equal_function_order']}/{imp['dlls']} DLLs keep their function order")
+    print(f"import thunks: {thunks['exact']}/{thunks['known']} at their original address, {thunks['in_order']} in order")
+    print("unmeasured: " + ", ".join(f"{k} {v}" for k, v in data["project_data_without_original_address"].items())
+          + " project data symbols with no original address; original bytes no source places: "
+          + ", ".join(f"{k} {v}" for k, v in data["original_bytes_without_source"].items()))
+    for name, s in data["headers"]["sections"].items():
+        print(f"  {name:<7} original {s['original'][1] if s['original'] else '-':>8}  "
+              f"linked {s['linked'][1] if s['linked'] else '-':>8}")
 
 
 def manifest_includes(objects, rows):
@@ -282,6 +328,8 @@ def main(argv=None):
                     help="with --strict: /INCLUDE every manifest function an object defines externally")
     ap.add_argument("--opt", action="append", metavar="ARG",
                     help="replace the /OPT switches with /OPT:ARG (repeatable: REF, NOREF, ICF, NOICF)")
+    ap.add_argument("--placement", type=Path, default=paths.WORK / "hybrid/placement.json",
+                    help="with --retail-order: a source-data link's placement.json, the original's data addresses")
     ap.add_argument("--artwork-from", type=Path, help="with --strict: link native Win32 resources using artwork from this game executable")
     ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
@@ -301,7 +349,9 @@ def main(argv=None):
     result = report(log, library_names, objdir)
     result.update({"objects": nobj, "strict": args.strict, "link_exit_code": code, "image_written": linked})
     if args.strict and linked and (out / "strict.map").is_file():
-        result["layout"] = layout_report(out / "strict.map", project_rows())
+        result["layout"], addresses = layout_report(out / "strict.map", project_rows())
+        if args.retail_order:
+            result["data_layout"] = data_layout_report(out, objdir, addresses, args.placement)
     path = args.json or out / "report.json"
     path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(f"{nobj} objects linked; LINK exit {code}; image {'written' if linked else 'NOT written'}")
@@ -319,6 +369,10 @@ def main(argv=None):
               f"{len(lay['missing'])} missing, {lay['supplied_by_other_object']} supplied by another object")
         print(f"  first drift: " + (f"0x{drift[0]:08X} linked at 0x{drift[1]:08X}" if drift else "none")
               + f"; absolute drift {lay['absolute_drift']} bytes; last function {lay['final_delta']:+d}")
+    if result.get("data_layout"):
+        print_data_layout(result["data_layout"])
+    elif "data_layout" in result:
+        print(f"data layout: not measured ({args.placement} or {paths.RETAIL} is missing)")
     print(f"report: {path}")
     if args.strict:
         return 0 if code == 0 and linked else 1
