@@ -65,22 +65,23 @@ const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 	{8, 200, 600, true},
 };
 
-// SYNTHETIC: GAMEMD 0x0065FA60 SYMBOL
-// _$E110
-Cell DAT_00B04D48[8];
 int DAT_00B04D88;
 int DAT_00B04DD8;
 void Remember_Radar_Event_Cell(Cell const & cell);
 
 // SYNTHETIC: GAMEMD 0x0065F9B0 SYMBOL
-// _$E116
-// SYNTHETIC: GAMEMD 0x0065F9F0 SYMBOL
 // _$E113
+// SYNTHETIC: GAMEMD 0x0065F9F0 SYMBOL
+// _$E110
 DynamicVectorClass<RadarEventClass *> RadarEventClass::RadarEvents;
 
 // SYNTHETIC: GAMEMD 0x0065FA50 SYMBOL
-// _$E119
+// _$E116
 Cell LastRadarEventCell(0,0);
+
+// SYNTHETIC: GAMEMD 0x0065FA60 SYMBOL
+// _$E119
+Cell DAT_00B04D48[8];
 
 // FUNCTION: GAMEMD 0x0065FA70
 bool RadarEventClass::Create(RadarEventType event, Cell cell)

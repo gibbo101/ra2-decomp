@@ -25,7 +25,7 @@
 #include "theme.h"
 #include "vector.h"
 #include "vcursor.h"
-#include "wdtnet.h"
+#include "wdttour.h"
 #include "wdtfaction.h"
 #include "worlddom.h"
 

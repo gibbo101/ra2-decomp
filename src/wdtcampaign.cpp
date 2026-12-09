@@ -9,7 +9,7 @@
 #include <math.h>
 #include "ccfile.h"
 #include "ini.h"
-#include "wdtnet.h"
+#include "wdtcampaign.h"
 
 using namespace WorldDominationTour;
 

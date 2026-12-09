@@ -4,10 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
+#include "rect.h"
 #include "_keyboar.h"
 #include "_map.h"
 #include "_palette.h"
-#include "_rules.h"
 #include "_tactica.h"
 #include "_theater.h"
 #include "animtype.h"
@@ -42,6 +43,7 @@
 #include "smudtype.h"
 #include "stringtable.h"
 #include "mapgen.h"
+#include "_rules.h"
 #include "tactical.h"
 #include "tagtype.h"
 #include "terrain.h"
@@ -167,18 +169,46 @@ extern double const DAT_007ED730 = 0.03;
 
 extern bool Debug_Map;
 
+// SYNTHETIC: GAMEMD 0x0058B530 SYMBOL
+// _$E2
+// SYNTHETIC: GAMEMD 0x0058B560 SYMBOL
+// _$E5
+// SYNTHETIC: GAMEMD 0x0058B580 SYMBOL
+// _$E8
+// SYNTHETIC: GAMEMD 0x0058B5A0 SYMBOL
+// _$E11
+// SYNTHETIC: GAMEMD 0x0058B5C0 SYMBOL
+// _$E14
+// SYNTHETIC: GAMEMD 0x0058B5E0 SYMBOL
+// _$E17
+// SYNTHETIC: GAMEMD 0x0058B600 SYMBOL
+// _$E20
+// SYNTHETIC: GAMEMD 0x0058B640 SYMBOL
+// _$E23
+// SYNTHETIC: GAMEMD 0x0058B670 SYMBOL
+// _$E26
+// SYNTHETIC: GAMEMD 0x0058B6A0 SYMBOL
+// _$E29
+// SYNTHETIC: GAMEMD 0x0058B6D0 SYMBOL
+// _$E32
+// SYNTHETIC: GAMEMD 0x0058B6E0 SYMBOL
+// _$E35
+// SYNTHETIC: GAMEMD 0x0058B700 SYMBOL
+// _$E38
+// SYNTHETIC: GAMEMD 0x0058B720 SYMBOL
+// _$E41
 // SYNTHETIC: GAMEMD 0x0058B740 SYMBOL
-// _$E186
+// _$E225
 // SYNTHETIC: GAMEMD 0x0058B760 SYMBOL
-// _$E184
+// _$E223
 // SYNTHETIC: GAMEMD 0x0058B770 SYMBOL
-// _$E189
+// _$E228
 // SYNTHETIC: GAMEMD 0x0058B780 SYMBOL
-// _$E192
+// _$E231
 // SYNTHETIC: GAMEMD 0x0058B7B0 SYMBOL
-// _$E195
+// _$E234
 // SYNTHETIC: GAMEMD 0x0058B7C0 SYMBOL
-// _$E198
+// _$E237
 
 // FUNCTION: GAMEMD 0x0058B7D0
 int FUN_0058B7D0(void)
@@ -294,9 +324,9 @@ void FUN_0058BC20(void)
 DynamicVectorClass<MapRegionClass *> MapRegionClass::MapRegions;
 
 // SYNTHETIC: GAMEMD 0x0058BC30 SYMBOL
-// _$E204
+// _$E243
 // SYNTHETIC: GAMEMD 0x0058BC70 SYMBOL
-// _$E201
+// _$E240
 
 // FUNCTION: GAMEMD 0x0058BCD0
 bool FUN_0058BCD0(int value)
@@ -8784,11 +8814,11 @@ DirtRoadTile::~DirtRoadTile(void)
 }
 
 // SYNTHETIC: GAMEMD 0x005A9C20 SYMBOL
-// _$E220
+// _$E259
 // SYNTHETIC: GAMEMD 0x005A9C40 SYMBOL
-// _$E217
+// _$E256
 // SYNTHETIC: GAMEMD 0x005AC190 SYMBOL
-// _$E218
+// _$E257
 DirtRoadTile DirtRoadTiles[] = {
 	/* 0 */ DirtRoadTile(DirtRoadLink(Cell(0, 0), FACING_N), DirtRoadLink(Cell(2, 0), FACING_NE)),
 	/* 1 */ DirtRoadTile(DirtRoadLink(Cell(0, 0), FACING_N), DirtRoadLink(Cell(1, 0), FACING_E)),
@@ -9099,37 +9129,7 @@ void Init_Dirt_Roads(void)
 // TEMPLATE: GAMEMD 0x005ADAB0
 // ??0?$VectorClass@N@@QAE@HPBN@Z
 
-#include "geometry.h"
 
-// SYNTHETIC: GAMEMD 0x0058B530 SYMBOL
-// _$E223
-// SYNTHETIC: GAMEMD 0x0058B560 SYMBOL
-// _$E226
-// SYNTHETIC: GAMEMD 0x0058B580 SYMBOL
-// _$E229
-// SYNTHETIC: GAMEMD 0x0058B5A0 SYMBOL
-// _$E232
-// SYNTHETIC: GAMEMD 0x0058B5C0 SYMBOL
-// _$E235
-// SYNTHETIC: GAMEMD 0x0058B5E0 SYMBOL
-// _$E238
-// SYNTHETIC: GAMEMD 0x0058B600 SYMBOL
-// _$E241
-// SYNTHETIC: GAMEMD 0x0058B640 SYMBOL
-// _$E244
-// SYNTHETIC: GAMEMD 0x0058B670 SYMBOL
-// _$E247
-// SYNTHETIC: GAMEMD 0x0058B6A0 SYMBOL
-// _$E250
-// SYNTHETIC: GAMEMD 0x0058B6D0 SYMBOL
-// _$E253
-// SYNTHETIC: GAMEMD 0x0058B6E0 SYMBOL
-// _$E256
-// SYNTHETIC: GAMEMD 0x0058B700 SYMBOL
-// _$E259
-// SYNTHETIC: GAMEMD 0x0058B720 SYMBOL
-// _$E262
-const Rect RECT_NONE_2(0, 0, 0, 0);
 
 // SYNTHETIC: GAMEMD 0x005AC290
 // ??_GMapRegionClass@@QAEPAXI@Z

@@ -13,7 +13,7 @@
 #include <stddef.h>
 #include "always.h"
 #include "stringtable.h"
-#include "wdtnet.h"
+#include "wdtcampaign.h"
 
 // SYNTHETIC: GAMEMD 0x0076BC80 SYMBOL
 // _$E2

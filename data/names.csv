@@ -1252,7 +1252,7 @@ address,name,symbol,evidence
 0x00AC1CB8,ODTooltip,?ODTooltip@@3UTooltip@OwnerDraw@@A,Matched initializer _$E119 in src/ownrdraw.cpp initializes it; 90 references in 6 matched functions agree
 0x00B1D290,VeinholeMonsterClass::VeinholeMonsters,?VeinholeMonsters@VeinholeMonsterClass@@2V?$DynamicVectorClass@PAVVeinholeMonsterClass@@@@A,Matched initializer _$E198 in src/vein.cpp initializes it; 84 references in 16 matched functions agree
 0x00B72D20,SerialPort,?SerialPort@@3PAVWinModemClass@@A,83 references across 4 translation units agree on this base
-0x00B04DA8,RadarEventClass::RadarEvents,?RadarEvents@RadarEventClass@@2V?$DynamicVectorClass@PAVRadarEventClass@@@@A,Matched initializer _$E113 in src/revent.cpp initializes it; 80 references in 14 matched functions agree
+0x00B04DA8,RadarEventClass::RadarEvents,?RadarEvents@RadarEventClass@@2V?$DynamicVectorClass@PAVRadarEventClass@@@@A,Matched initializer _$E110 in src/revent.cpp initializes it; 80 references in 14 matched functions agree
 0x00B0B650,UndoRecords,?UndoRecords@@3V?$DynamicVectorClass@UUndoInfoStruct@@@@A,Matched initializer _$E190 in src/smartdeform.cpp initializes it; 79 references in 7 matched functions agree
 0x007F7CA0,IID_IClassFactory,_IID_IClassFactory,78 references across 2 translation units agree on this base
 0x008B40E8,Teams,?Teams@@3V?$DynamicVectorClass@PAVTeamClass@@@@A,75 references across 9 translation units agree on this base; matched initializer _$E182 in src/globals.cpp initializes it
@@ -1311,7 +1311,7 @@ address,name,symbol,evidence
 0x00ABCD3C,COMRefCount,?COMRefCount@@3KA,24 references across 4 translation units agree on this base
 0x00A8ED40,Bullets,?Bullets@@3V?$DynamicVectorClass@PAVBulletClass@@@@A,24 references across 5 translation units agree on this base; matched initializer _$E127 in src/globals.cpp initializes it
 0x00B1D5E0,VoxelDrawZBuffer,_VoxelDrawZBuffer,24 references across 2 translation units agree on this base; matched initializer _$E12 in src/voxdrsys.cpp initializes it
-0x00B0CDE8,Tactical::ShadowControls,?ShadowControls@Tactical@@2V?$DynamicVectorClass@PAVShadowControlClass@@@@A,Matched initializer _$E248 in src/tactical.cpp initializes it; 22 references in 3 matched functions agree
+0x00B0CDE8,Tactical::ShadowControls,?ShadowControls@Tactical@@2V?$DynamicVectorClass@PAVShadowControlClass@@@@A,Matched initializer _$E251 in src/tactical.cpp initializes it; 22 references in 3 matched functions agree
 0x00A8E7B0,CryptRandom,?CryptRandom@@3VRandomStraw@@A,21 references across 3 translation units agree on this base; matched initializer _$E338 in src/globals.cpp initializes it
 0x00887208,UIMDINI,?UIMDINI@@3VCCINIClass@@A,20 references across 2 translation units agree on this base; matched initializer _$E54 in src/_rules.cpp initializes it
 0x008316A8,PlayerColorTable,?PlayerColorTable@@3PAKA,20 references across 4 translation units agree on this base
@@ -1412,7 +1412,7 @@ address,name,symbol,evidence
 0x008316D4,IsRandomMap,?IsRandomMap@@3_NA,4 references across 2 translation units agree on this base
 0x00B46254,SineTable,?SineTable@@3PAFA,4 references across 2 translation units agree on this base
 0x0087F6C8,FileSystem_MOUSE_PAL,?FileSystem_MOUSE_PAL@@3PAVConvertClass@@A,4 references across 2 translation units agree on this base
-0x00B04D78,LastRadarEventCell,?LastRadarEventCell@@3VCell@@A,Matched initializer _$E119 in src/revent.cpp initializes it; 4 references in 3 matched functions agree
+0x00B04D78,LastRadarEventCell,?LastRadarEventCell@@3VCell@@A,Matched initializer _$E116 in src/revent.cpp initializes it; 4 references in 3 matched functions agree
 0x008421A8,SubtitleVariables,?SubtitleVariables@@3PAUSubtitleVariable@@A,Src/subtitle2.cpp .data places all 2 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
 0x00B78824,??A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z@4PAU23@A,4 references across 2 translation units agree on this base
 0x00B2D958,VoxelRenderData,?VoxelRenderData@@3PAUVoxelRenderStruct@@A,Matched initializer _$E24 in src/voxdrsys.cpp initializes it; 4 references in 4 matched functions agree
@@ -2080,13 +2080,12 @@ address,name,symbol,evidence
 0x00ABDF18,RECT_NONE,src/map3.cpp::_RECT_NONE,Matched initializer _$E2 in src/map3.cpp initializes it; 4 references in 1 matched function agree
 0x00ABDF30,CELL_LEPTON_DIAG,src/map3.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/map3.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABDF88,LEVEL_LEPTON_H,src/map3.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/map3.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABE300,CELL_NONE,src/mapgen.cpp::?CELL_NONE@<unnamed>@@3VCell@@B,Matched initializer _$E249 in src/mapgen.cpp initializes it; 4 references in 3 matched functions agree
+0x00ABE300,CELL_NONE,src/mapgen.cpp::_CELL_NONE,Matched initializer _$E32 in src/mapgen.cpp initializes it; 4 references in 3 matched functions agree
 0x007ED7F0,MapGeneratorClass::Seed_Arctic_Vegetation::rough,src/mapgen.cpp::_?rough@?1??Seed_Arctic_Vegetation@MapGeneratorClass@@QAEXXZ@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 4 references in 2 matched functions agree
 0x007ED7F8,MapGeneratorClass::Seed_Arctic_Vegetation::sand,src/mapgen.cpp::_?sand@?1??Seed_Arctic_Vegetation@MapGeneratorClass@@QAEXXZ@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 4 references in 2 matched functions agree
 0x007ED7D8,MapGeneratorClass::Seed_Vegetation::rough,src/mapgen.cpp::_?rough@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 4 references in 1 matched function agree
-0x00ABE368,CELL_LEPTON_DIAG,src/mapgen.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E219 in src/mapgen.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABED00,LEVEL_LEPTON_H,src/mapgen.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E237 in src/mapgen.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABE2F0,RECT_NONE_2,src/mapgen.cpp::_RECT_NONE_2,Matched initializer _$E258 in src/mapgen.cpp initializes it; 4 references in 1 matched function agree
+0x00ABE368,CELL_LEPTON_DIAG,src/mapgen.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/mapgen.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABED00,LEVEL_LEPTON_H,src/mapgen.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mapgen.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABED60,RECT_NONE,src/mapsel.cpp::_RECT_NONE,Matched initializer _$E10 in src/mapsel.cpp initializes it; 4 references in 1 matched function agree
 0x00ABED78,CELL_LEPTON_DIAG,src/mapsel.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E16 in src/mapsel.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABEDD0,LEVEL_LEPTON_H,src/mapsel.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E34 in src/mapsel.cpp initializes it; 4 references in 4 matched functions agree
@@ -2493,7 +2492,7 @@ address,name,symbol,evidence
 0x00B72908,LEVEL_LEPTON_H,src/wdtmap.cpp::_LEVEL_LEPTON_H,Matched initializer _$E24 in src/wdtmap.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72930,CELL_LEPTON_DIAG,src/wdtnet.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/wdtnet.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72988,LEVEL_LEPTON_H,src/wdtnet.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/wdtnet.cpp initializes it; 4 references in 4 matched functions agree
-0x00B72918,RECT_NONE,src/wdtnet.cpp::_RECT_NONE,Matched initializer _$E41 in src/wdtnet.cpp initializes it; 4 references in 1 matched function agree
+0x00B72918,RECT_NONE,src/wdtnet.cpp::_RECT_NONE,Matched initializer _$E48 in src/wdtnet.cpp initializes it; 4 references in 1 matched function agree
 0x00B72998,RECT_NONE,src/wdtprops.cpp::_RECT_NONE,Matched initializer _$E41 in src/wdtprops.cpp initializes it; 4 references in 1 matched function agree
 0x00B729B0,CELL_LEPTON_DIAG,src/wdtprops.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/wdtprops.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72A08,LEVEL_LEPTON_H,src/wdtprops.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/wdtprops.cpp initializes it; 4 references in 4 matched functions agree
@@ -2883,8 +2882,8 @@ address,name,symbol,evidence
 0x00ABDF48,COORD_NONE,src/map3.cpp::_COORD_NONE,Matched initializer _$E38 in src/map3.cpp initializes it; 3 references in 1 matched function agree
 0x00ABDF70,CELL_CENTER_COORD,src/map3.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/map3.cpp initializes it; 3 references in 1 matched function agree
 0x007ED628,ONE_RAD,src/mapgen.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 3 references in 3 matched functions agree
-0x00ABECB8,COORD_NONE,src/mapgen.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E252 in src/mapgen.cpp initializes it; 3 references in 1 matched function agree
-0x00ABECE8,CELL_CENTER_COORD,src/mapgen.cpp::_CELL_CENTER_COORD,Matched initializer _$E255 in src/mapgen.cpp initializes it; 3 references in 1 matched function agree
+0x00ABECB8,COORD_NONE,src/mapgen.cpp::_COORD_NONE,Matched initializer _$E35 in src/mapgen.cpp initializes it; 3 references in 1 matched function agree
+0x00ABECE8,CELL_CENTER_COORD,src/mapgen.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/mapgen.cpp initializes it; 3 references in 1 matched function agree
 0x007EDB40,ONE_RAD,src/mapsel.cpp::?ONE_RAD@<unnamed>@@3NB,Its 8 initial bytes in src/mapsel.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00ABED90,COORD_NONE,src/mapsel.cpp::?COORD_NONE@<unnamed>@@3VCoord@@B,Matched initializer _$E49 in src/mapsel.cpp initializes it; 3 references in 1 matched function agree
 0x00ABEDB8,CELL_CENTER_COORD,src/mapsel.cpp::_CELL_CENTER_COORD,Matched initializer _$E52 in src/mapsel.cpp initializes it; 3 references in 1 matched function agree
@@ -3770,7 +3769,7 @@ address,name,symbol,evidence
 0x00ABDF38,RAD_60,src/map3.cpp::_RAD_60,Matched initializer _$E17 in src/map3.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABDF10,RAD_90,src/map3.cpp::_RAD_90,Matched initializer _$E20 in src/map3.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABDF28,CELL_NONE,src/map3.cpp::_CELL_NONE,Matched initializer _$E35 in src/map3.cpp initializes it; 2 references in 1 matched function agree
-0x00ABDFB0,$S202,src/mapgen.cpp::_$S202,Matched initializer _$E201 in src/mapgen.cpp initializes it; 2 references in 1 matched function agree
+0x00ABDFB0,$S241,src/mapgen.cpp::_$S241,Matched initializer _$E240 in src/mapgen.cpp initializes it; 2 references in 1 matched function agree
 0x007ED6D8,MapRegionClass::Build_Neighbor_Region_Mask::lo,src/mapgen.cpp::_?lo@?1??Build_Neighbor_Region_Mask@MapRegionClass@@QAEIABVCell@@AA_NHM@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 1 matched function agree
 0x0082AFB4,MapRegionClass::Build_North_Ramp::heights,src/mapgen.cpp::_?heights@?1??Build_North_Ramp@MapRegionClass@@QAE_NABVCell@@0H@Z@4PAHA,Its 20 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 1 matched function agree
 0x007ED7C0,MapGeneratorClass::Get_Tiberium_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Tiberium_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
@@ -3781,9 +3780,9 @@ address,name,symbol,evidence
 0x007ED818,MapGeneratorClass::Get_Urban_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Urban_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x0082B1B0,MapGeneratorClass::Generate_Rural_Buildings::_names,src/mapgen.cpp::_?_names@?1??Generate_Rural_Buildings@MapGeneratorClass@@QAEXABVCell@@@Z@4PAPBDA,In src/mapgen.cpp its; 2 references in 1 matched function agree
 0x0082B240,MapGeneratorClass::Generate_Rural_Units::_names,src/mapgen.cpp::_?_names@?1??Generate_Rural_Units@MapGeneratorClass@@QAEXABVCell@@@Z@4PAPBDA,In src/mapgen.cpp its; 2 references in 1 matched function agree
-0x00ABECF8,LEPTONS_PER_PIXEL,src/mapgen.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E222 in src/mapgen.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABEC88,RAD_60,src/mapgen.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E231 in src/mapgen.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABDFA8,RAD_90,src/mapgen.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E234 in src/mapgen.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABECF8,LEPTONS_PER_PIXEL,src/mapgen.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/mapgen.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABEC88,RAD_60,src/mapgen.cpp::_RAD_60,Matched initializer _$E14 in src/mapgen.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABDFA8,RAD_90,src/mapgen.cpp::_RAD_90,Matched initializer _$E17 in src/mapgen.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABEDC8,LEPTONS_PER_PIXEL,src/mapsel.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E19 in src/mapsel.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABED80,RAD_60,src/mapsel.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E28 in src/mapsel.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABED58,RAD_90,src/mapsel.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E31 in src/mapsel.cpp initializes it; 2 references in 2 matched functions agree
@@ -4011,7 +4010,7 @@ address,name,symbol,evidence
 0x00B04D80,RAD_60,src/revent.cpp::_RAD_60,Matched initializer _$E14 in src/revent.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04D30,RAD_90,src/revent.cpp::_RAD_90,Matched initializer _$E17 in src/revent.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04D68,CELL_NONE,src/revent.cpp::_CELL_NONE,Matched initializer _$E32 in src/revent.cpp initializes it; 2 references in 1 matched function agree
-0x00B04D28,$S114,src/revent.cpp::_$S114,Matched initializer _$E113 in src/revent.cpp initializes it; 2 references in 1 matched function agree
+0x00B04D28,$S111,src/revent.cpp::_$S111,Matched initializer _$E110 in src/revent.cpp initializes it; 2 references in 1 matched function agree
 0x00B04E70,LEPTONS_PER_PIXEL,src/rocket.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/rocket.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04E28,RAD_60,src/rocket.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/rocket.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04E00,RAD_90,src/rocket.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/rocket.cpp initializes it; 2 references in 2 matched functions agree
@@ -4156,10 +4155,10 @@ address,name,symbol,evidence
 0x00B0CD50,RAD_90,src/tactical.cpp::_RAD_90,Matched initializer _$E17 in src/tactical.cpp initializes it; 2 references in 2 matched functions agree
 0x00B0CEB4,BRIDGE_LEPTON_HEIGHT,src/tactical.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/tactical.cpp initializes it; 2 references in 2 matched functions agree
 0x00B0CD74,CELL_NONE,src/tactical.cpp::_CELL_NONE,Matched initializer _$E32 in src/tactical.cpp initializes it; 2 references in 1 matched function agree
-0x00B0CD58,$S240,src/tactical.cpp::_$S240,Matched initializer _$E239 in src/tactical.cpp initializes it; 2 references in 1 matched function agree
-0x00B0CD59,$S249,src/tactical.cpp::_$S249,Matched initializer _$E248 in src/tactical.cpp initializes it; 2 references in 1 matched function agree
-0x00B0CE18,PixelsPerLepton,src/tactical.cpp::_PixelsPerLepton,Matched initializer _$E254 in src/tactical.cpp initializes it; 2 references in 1 matched function agree
-0x00B0CDD8,ZLeptonsPerPixel,src/tactical.cpp::_ZLeptonsPerPixel,Matched initializer _$E257 in src/tactical.cpp initializes it; 2 references in 2 matched functions agree
+0x00B0CD58,$S243,src/tactical.cpp::_$S243,Matched initializer _$E242 in src/tactical.cpp initializes it; 2 references in 1 matched function agree
+0x00B0CD59,$S252,src/tactical.cpp::_$S252,Matched initializer _$E251 in src/tactical.cpp initializes it; 2 references in 1 matched function agree
+0x00B0CE18,PixelsPerLepton,src/tactical.cpp::_PixelsPerLepton,Matched initializer _$E257 in src/tactical.cpp initializes it; 2 references in 1 matched function agree
+0x00B0CDD8,ZLeptonsPerPixel,src/tactical.cpp::_ZLeptonsPerPixel,Matched initializer _$E260 in src/tactical.cpp initializes it; 2 references in 2 matched functions agree
 0x00B0E6D8,LEPTONS_PER_PIXEL,src/taction.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/taction.cpp initializes it; 2 references in 2 matched functions agree
 0x00B0E690,RAD_60,src/taction.cpp::?RAD_60@<unnamed>@@3NB,Matched initializer _$E14 in src/taction.cpp initializes it; 2 references in 2 matched functions agree
 0x00B0E650,RAD_90,src/taction.cpp::?RAD_90@<unnamed>@@3NB,Matched initializer _$E17 in src/taction.cpp initializes it; 2 references in 2 matched functions agree
@@ -5106,11 +5105,11 @@ address,name,symbol,evidence
 0x0082B5B4,RoadTileCounts,src/mapgen.cpp::_RoadTileCounts,Its 128 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007ED844,MapGeneratorClass::Generate_Lights::_light_counts,src/mapgen.cpp::_?_light_counts@?9??Generate_Lights@MapGeneratorClass@@QAEXXZ@4QBHB,Its 16 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007ED620,ISO_TILE_SIZE,src/mapgen.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x00ABECE0,PIXELS_PER_LEPTON,src/mapgen.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E225 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABECD8,RAD_45,src/mapgen.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E228 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABEC98,CELL_SLOPE_ANGLE,src/mapgen.cpp::?CELL_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E240 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABECC8,CELL_DIAG_SLOPE_ANGLE,src/mapgen.cpp::?CELL_DIAG_SLOPE_ANGLE@<unnamed>@@3NB,Matched initializer _$E243 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABECF4,BRIDGE_LEPTON_HEIGHT,src/mapgen.cpp::?BRIDGE_LEPTON_HEIGHT@<unnamed>@@3HB,Matched initializer _$E246 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABECE0,PIXELS_PER_LEPTON,src/mapgen.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABECD8,RAD_45,src/mapgen.cpp::_RAD_45,Matched initializer _$E11 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABEC98,CELL_SLOPE_ANGLE,src/mapgen.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABECC8,CELL_DIAG_SLOPE_ANGLE,src/mapgen.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABECF4,BRIDGE_LEPTON_HEIGHT,src/mapgen.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/mapgen.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EDB38,ISO_TILE_SIZE,src/mapsel.cpp::?ISO_TILE_SIZE@<unnamed>@@3NB,Its 8 initial bytes in src/mapsel.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00ABEDB0,PIXELS_PER_LEPTON,src/mapsel.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E22 in src/mapsel.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABEDA8,RAD_45,src/mapsel.cpp::?RAD_45@<unnamed>@@3NB,Matched initializer _$E25 in src/mapsel.cpp initializes it; 1 reference in 1 matched function agrees

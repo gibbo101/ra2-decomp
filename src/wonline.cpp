@@ -4618,8 +4618,7 @@ started:
 
 #include "_pk.h"
 #include "ccfile.h"
-#include "worlddom.h"
-#include "wdtnet.h"
+#include "wdttour.h"
 
 wchar_t * _tername;
 int g_CurrentLobby;

@@ -16,7 +16,7 @@
 #include "goptions.h"
 #include "ini.h"
 #include "mixfile.h"
-#include "wdtnet.h"
+#include "wdttour.h"
 #include "wdtfaction.h"
 #include "geometry.h"
 

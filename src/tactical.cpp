@@ -107,7 +107,7 @@ Tactical * TacticalMap;
 // SYNTHETIC: GAMEMD 0x006D1A20 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x006D1A40 SYMBOL
-// _$E267
+// _$E236
 
 extern BeaconManagerClass BeaconManager;
 bool __fastcall Building_Player_Detector_Covers_Target(TechnoClass * techno);
@@ -118,7 +118,7 @@ void __fastcall Planning_Draw_Remembered(void);
 
 static inline int Draw_Super_Weapon_Timers(int index);
 
-extern Rect TacticalDimensions;
+Rect TacticalDimensions(0,0,0,0);
 void __fastcall SetNavCycleMode(int mode);
 #include "filesystem.h"
 #include "msanim.h"
@@ -136,25 +136,25 @@ static double ZPixelsPerLepton = fastmath::sin(RAD_60) * (PixelsPerLepton = 60.0
 static double ZLeptonsPerPixel = CELL_LEPTON_DIAG / (fastmath::sin(RAD_60) * 60.0);
 
 // SYNTHETIC: GAMEMD 0x006D1A60 SYMBOL
-// _$E242
-
-// SYNTHETIC: GAMEMD 0x006D1AA0 SYMBOL
-// _$E239
-
-// SYNTHETIC: GAMEMD 0x006D1B00 SYMBOL
 // _$E245
 
-// SYNTHETIC: GAMEMD 0x006D1B10 SYMBOL
-// _$E251
+// SYNTHETIC: GAMEMD 0x006D1AA0 SYMBOL
+// _$E242
 
-// SYNTHETIC: GAMEMD 0x006D1B50 SYMBOL
+// SYNTHETIC: GAMEMD 0x006D1B00 SYMBOL
 // _$E248
 
-// SYNTHETIC: GAMEMD 0x006D1BB0 SYMBOL
+// SYNTHETIC: GAMEMD 0x006D1B10 SYMBOL
 // _$E254
 
-// SYNTHETIC: GAMEMD 0x006D1BF0 SYMBOL
+// SYNTHETIC: GAMEMD 0x006D1B50 SYMBOL
+// _$E251
+
+// SYNTHETIC: GAMEMD 0x006D1BB0 SYMBOL
 // _$E257
+
+// SYNTHETIC: GAMEMD 0x006D1BF0 SYMBOL
+// _$E260
 
 // FUNCTION: GAMEMD 0x006D1C20
 Tactical::Tactical(void) :
@@ -2139,7 +2139,7 @@ void Tactical::Scroll_Map(FacingType facing, int distance)
 }
 
 // SYNTHETIC: GAMEMD 0x006D8630 SYMBOL
-// _$E260
+// _$E263
 
 // FUNCTION: GAMEMD 0x006D8640
 bool Tactical::Clamp_To_Tactical_Rect(Point2D & pixel)
@@ -2661,7 +2661,7 @@ FacingType Tactical::Scroll_Dir(FacingType dir)
 }
 
 // SYNTHETIC: GAMEMD 0x006DA350 SYMBOL
-// _$E262
+// _$E265
 
 // FUNCTION: GAMEMD 0x006DA360
 Cell Tactical::Clamp_Cursor_To_Tactical(Cell const & cell, Cell const * list)
@@ -3233,10 +3233,10 @@ void Tactical::Draw_Radial_Indicators(void)
 
 
 // SYNTHETIC: GAMEMD 0x006DC400 SYMBOL
-// _$E265
+// _$E268
 
 // SYNTHETIC: GAMEMD 0x006DC410 SYMBOL
-// _$E264
+// _$E267
 
 // FUNCTION: GAMEMD 0x006DC420
 int Tactical::Selectable_Count(void)
@@ -3332,7 +3332,6 @@ ObjectClass * Tactical::Selectable_Object(int index)
 
 // SYNTHETIC: GAMEMD 0x006DCD20
 // ??_G?$DynamicVectorClass@PAVShadowControlClass@@@@UAEPAXI@Z
-Rect TacticalDimensions(0,0,0,0);
 
 
 

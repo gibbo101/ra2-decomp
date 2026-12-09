@@ -7,7 +7,8 @@
 
 #include <math.h>
 
-#include "wdtnet.h"
+#include "wdtgameoptions.h"
+#include "rect.h"
 #include "geometry.h"
 #undef LoadString
 #include "stringtable.h"
