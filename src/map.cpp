@@ -6816,6 +6816,35 @@ int ShorePieceFacings[] = {
 	4, 4
 };
 
+FacingType BridgeSideFacings[] = {
+	FACING_N,
+	FACING_N,
+	FACING_NONE,
+	FACING_E,
+	FACING_E,
+	FACING_NONE,
+	FACING_N,
+	FACING_N,
+	FACING_N,
+	FACING_N,
+	FACING_N,
+	FACING_E,
+	FACING_E,
+	FACING_E,
+	FACING_E,
+	FACING_E
+};
+
+// GLOBAL: GAMEMD 0x0082A984
+int FromRegionQuadrants[FACING_COUNT][2] = {
+	{ 0, 1 }, { 1, 1 }, { 1, 3 }, { 3, 3 }, { 2, 3 }, { 2, 2 }, { 0, 2 }, { 0, 0 },
+};
+
+// GLOBAL: GAMEMD 0x0082A9C4
+int ToRegionQuadrants[FACING_COUNT][2] = {
+	{ 2, 3 }, { 2, 2 }, { 0, 2 }, { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 3 }, { 3, 3 },
+};
+
 // SYNTHETIC: GAMEMD 0x0057A9C0 SYMBOL
 // _$E241
 Cell ShorePieceOffsets[] = {
@@ -9158,8 +9187,6 @@ void MapClass::Register_Subzone_Zone_Connections(int subzone)
 	}
 }
 
-extern FacingType BridgeSideFacings[];
-
 static inline void Set_Zone_Record(SUBZONE_CONNECTION_HASH_SET::ObjectType & record, unsigned int key)
 {
 	record.Key = key;
@@ -10096,15 +10123,6 @@ bool MapClass::Rebuild_Cliffs_At(Cell const & cell)
 // _$E246
 Cell RegionQuadrantOffsets[4] = {
 	Cell(0, 0), Cell(REGION_WIDTH, 0), Cell(0, REGION_HEIGHT), Cell(REGION_WIDTH, REGION_HEIGHT),
-};
-
-// GLOBAL: GAMEMD 0x0082A984
-int FromRegionQuadrants[FACING_COUNT][2] = {
-	{ 0, 1 }, { 1, 1 }, { 1, 3 }, { 3, 3 }, { 2, 3 }, { 2, 2 }, { 0, 2 }, { 0, 0 },
-};
-// GLOBAL: GAMEMD 0x0082A9C4
-int ToRegionQuadrants[FACING_COUNT][2] = {
-	{ 2, 3 }, { 2, 2 }, { 0, 2 }, { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 3 }, { 3, 3 },
 };
 
 // FUNCTION: GAMEMD 0x00585F40
@@ -11342,25 +11360,6 @@ int const MapClass::RadiusCount[] = {
 	/* 9  */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44 + 48,
 	/* 10 */	1 + 8 + 12 + 16 + 24 + 28 + 32 + 40 + 44 + 48 + 56,
 	/* 11 */	369,
-};
-
-FacingType BridgeSideFacings[] = {
-	FACING_N,
-	FACING_N,
-	FACING_NONE,
-	FACING_E,
-	FACING_E,
-	FACING_NONE,
-	FACING_N,
-	FACING_N,
-	FACING_N,
-	FACING_N,
-	FACING_N,
-	FACING_E,
-	FACING_E,
-	FACING_E,
-	FACING_E,
-	FACING_E
 };
 
 int MZonePassability[MZONE_COUNT][PASSABLE_COUNT] = {
