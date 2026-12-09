@@ -21,7 +21,7 @@
 #include "tiprequest.h"
 #include "pcx.h"
 #include "rcptr.h"
-#include "wdtnet.h"
+#include "wdttour.h"
 #include "wdtfaction.h"
 #include "wonline.h"
 #include "wstring.h"

@@ -6,7 +6,7 @@
 #include "always.h"
 
 #include "ini.h"
-#include "wdtnet.h"
+#include "wdttour.h"
 #include "wdtfaction.h"
 
 #include <cstdio>

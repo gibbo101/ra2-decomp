@@ -82,6 +82,7 @@
 #include "mono.h"
 #include "movie.h"
 #include "mplayer.h"
+#include "msanim.h"
 #include "msgbox.h"
 #include "netdlg.h"
 #include "netdlg2.h"

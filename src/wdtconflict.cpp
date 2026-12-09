@@ -7,7 +7,8 @@
 
 #include "data.h"
 #include "language\language.h"
-#include "wdtnet.h"
+#include "wdtconflict.h"
+#include "wdtgameoptions.h"
 #undef LoadString
 #include "stringtable.h"
 #include <stdio.h>
@@ -216,7 +217,6 @@ WideWstring Conflict::Process_Game_Options(void)
 
 // SYNTHETIC: GAMEMD 0x00766930
 // ??_G?$rc_ptr@VConflict@WorldDominationTour@@@@UAEPAXI@Z
-template class rc_ptr<Conflict>;
 
 // SYNTHETIC: GAMEMD 0x00766960
 // ??_G?$rc_ptr@V?$ValueGameOption@E@WorldDominationTour@@@@UAEPAXI@Z

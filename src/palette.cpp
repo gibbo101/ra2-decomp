@@ -179,6 +179,57 @@ inline SchemeLibrary * Library(void)
 typedef HashTableClass<HashString, SchemeNode *> SchemeTable;
 typedef HashObject<HashString, SchemeNode *> SchemeEntry;
 
+template<typename K, typename V>
+V * HashTableClass<K, V>::Find(const K & key)
+{
+	BucketType & bucket = Buckets[HashFunction(key) % NumBuckets];
+	for (int index = bucket.Count() - 1; index >= 0; index--) {
+		ObjectType * object = &bucket[index];
+		if (object->Key == key) {
+			return(&object->Value);
+		}
+	}
+	return(0);
+}
+
+template<typename K, typename V>
+K * HashTableClass<K, V>::Next(HashIterator * it)
+{
+	if (!it->OutOfBuckets) {
+		while (it->BucketIndex < NumBuckets) {
+			BucketType & bucket = Buckets[it->BucketIndex];
+			while (it->InBucketIndex < bucket.Count()) {
+				ObjectType * object = &bucket[it->InBucketIndex];
+				it->InBucketIndex++;
+				if (!!object->Key) {
+					return(&object->Key);
+				}
+			}
+			it->BucketIndex++;
+			it->InBucketIndex = 0;
+		}
+		it->OutOfBuckets = true;
+	}
+	return(0);
+}
+
+template<typename V>
+static inline bool Add_Node(HashTableClass<HashString, V> * table, HashString const & key, V const & value)
+{
+	DynamicVectorClass<HashObject<HashString, V> > & bucket = table->Buckets[table->HashFunction(key) % table->NumBuckets];
+	bool found = false;
+	for (int index = bucket.Count() - 1; index >= 0; index--) {
+		if (bucket[index].Key == key) {
+			found = true;
+			break;
+		}
+	}
+	if (found) {
+		return(false);
+	}
+	return(bucket.Add(HashObject<HashString, V>(key, value)));
+}
+
 // FUNCTION: GAMEMD 0x006263D0
 DynamicVectorClass<ColorScheme *> * __fastcall
 ColorScheme::GeneratePalette(char const *name)
@@ -397,24 +448,6 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 	return(schemes);
 }
 
-static inline bool Add_Node(
-	SchemeTable *table, HashString const &key, SchemeNode * const &node)
-{
-	DynamicVectorClass<SchemeEntry> &bucket =
-		table->Buckets[table->HashFunction(key) % table->NumBuckets];
-	bool found = false;
-	for (int index = bucket.Count() - 1; index >= 0; index--) {
-		if (bucket[index].Key == key) {
-			found = true;
-			break;
-		}
-	}
-	if (found) {
-		return false;
-	}
-	return bucket.Add(SchemeEntry(key, node));
-}
-
 // FUNCTION: GAMEMD 0x006278C0
 void SchemeLibrary::Add(char const *name)
 {
@@ -442,44 +475,6 @@ void SchemeLibrary::Set_Mode(int mode)
 		Replace(key->Str);
 		key = Table->Next(&it.Position);
 	}
-}
-
-// TEMPLATE: GAMEMD 0x00628110
-// ?Find@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAPAVSchemeNode@@ABVHashString@@@Z
-template<>
-SchemeNode ** HashTableClass<HashString, SchemeNode *>::Find(HashString const & key)
-{
-	DynamicVectorClass<SchemeEntry> & bucket = Buckets[HashFunction(key) % NumBuckets];
-	for (int index = bucket.Count() - 1; index >= 0; index--) {
-		SchemeEntry * object = &bucket[index];
-		if (object->Key == key) {
-			return(&object->Value);
-		}
-	}
-	return(0);
-}
-
-// TEMPLATE: GAMEMD 0x00628170
-// ?Next@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAVHashString@@PAUHashIterator@@@Z
-template<>
-HashString * HashTableClass<HashString, SchemeNode *>::Next(HashIterator * it)
-{
-	if (!it->OutOfBuckets) {
-		while (it->BucketIndex < NumBuckets) {
-			DynamicVectorClass<SchemeEntry> & bucket = Buckets[it->BucketIndex];
-			while (it->InBucketIndex < bucket.Count()) {
-				SchemeEntry * object = &bucket[it->InBucketIndex];
-				it->InBucketIndex++;
-				if (!!object->Key) {
-					return(&object->Key);
-				}
-			}
-			it->BucketIndex++;
-			it->InBucketIndex = 0;
-		}
-		it->OutOfBuckets = true;
-	}
-	return(0);
 }
 
 // TEMPLATE: GAMEMD 0x00627D20
@@ -516,6 +511,10 @@ HashString * HashTableClass<HashString, SchemeNode *>::Next(HashIterator * it)
 
 // TEMPLATE: GAMEMD 0x00628070
 // ??0?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAE@HHP6IHABVHashString@@@Z@Z
+// TEMPLATE: GAMEMD 0x00628110
+// ?Find@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAPAVSchemeNode@@ABVHashString@@@Z
+// TEMPLATE: GAMEMD 0x00628170
+// ?Next@?$HashTableClass@VHashString@@PAVSchemeNode@@@@QAEPAVHashString@@PAUHashIterator@@@Z
 
 
 

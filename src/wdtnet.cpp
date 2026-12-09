@@ -54,7 +54,7 @@
 // _$E38
 
 // SYNTHETIC: GAMEMD 0x0076AA90 SYMBOL
-// _$E41
+// _$E48
 
 #define PEEK_AT(data, pos) (*((unsigned char*)(data) + pos))
 

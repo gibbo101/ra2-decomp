@@ -10,7 +10,7 @@
 #include "ccfile.h"
 #include "ini.h"
 #include "stringtable.h"
-#include "wdtnet.h"
+#include "wdttour.h"
 #include "rect.h"
 #include "geometry.h"
 
