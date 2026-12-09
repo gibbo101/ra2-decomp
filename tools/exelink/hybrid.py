@@ -147,25 +147,39 @@ def write_object(sections, definitions=None):
                  + symbols + strtab)
 
 
-def region_sections(name, flags, va, size, retail, pieces):
-    """Sections that tile [va, va+size) of a region: retail fill around the source `pieces`
-    (dicts with va, size, data, relocs), all named `name`. The first carries the region's own
-    alignment; the rest are byte-aligned so nothing is padded between them."""
+def region_sections(name, flags, va, size, retail, pieces, linker_padding=None):
+    """Tile a region with source definitions, native section alignment and retail fill."""
     out, cursor = [], va
+    previous = None
 
-    def add(lo, data, length, relocs=()):
-        first = not out
-        out.append((name, flags if first else (flags & ~0x00F00000) | coffgen.ALIGN[1], data, length, list(relocs)))
+    def add(data, length, relocs=(), alignment=1):
+        section_flags = flags
+        if out:
+            section_flags = (flags & ~0x00F00000) | coffgen.ALIGN[alignment]
+        out.append((name, section_flags, data, length, list(relocs)))
 
     for p in pieces:
-        if p["va"] < cursor:
+        gap = p["va"] - cursor
+        if gap < 0:
             raise VerifyError(f"overlapping data pieces at 0x{p['va']:X}")
-        if p["va"] > cursor:
-            add(cursor, retail.fill(cursor, p["va"] - cursor), p["va"] - cursor)
-        add(p["va"], p["data"], p["size"], p["relocs"])
+        alignment = 1
+        if gap:
+            fill = retail.fill(cursor, gap)
+            align = p.get("alignment", 1)
+            if (previous and previous.get("input_section") == name and p.get("input_section") == name
+                    and gap == (-cursor) % align and not any(fill)):
+                # Both pieces are complete input sections. Give the following section
+                # its original COFF alignment and let LINK supply the intervening bytes.
+                alignment = align
+                if linker_padding is not None:
+                    linker_padding.append([name, cursor, gap, "linker", "alignment before " + p["names"][0]])
+            else:
+                add(fill, gap)
+        add(p["data"], p["size"], p["relocs"], alignment)
         cursor = p["va"] + p["size"]
+        previous = p
     if cursor < va + size or not out:
-        add(cursor, retail.fill(cursor, va + size - cursor), va + size - cursor)
+        add(retail.fill(cursor, va + size - cursor), va + size - cursor)
     return out
 
 
@@ -181,11 +195,13 @@ def import_section(parts):
     return name, flags, bytes(data), len(data), relocs
 
 
-def data_object(retail, pieces=(), library_imports=False, rsrc=True, debug_directory=0, import_targets=None):
+def data_object(retail, pieces=(), library_imports=False, rsrc=True, debug_directory=0, import_targets=None,
+                linker_padding=None):
     """(object bytes, [(section name, VA, size)]) reproducing retail's .rdata, .data and .rsrc.
 
     pieces: source-placed definitions (datasource.assign) that replace retail fill; each lies inside one
     of the pieces below (initialised ones only: uninitialised definitions need no section).
+    linker_padding: optional output list recording the gaps supplied by LINK.
     import_targets: COFF symbols for the section-relative targets of archive RVA relocations.
     library_imports: leave out the import tables ($5, $2, $3, $4, $6): the import libraries supply them.
     rsrc: False leaves .rsrc out; the project's own resource object (rsrc_pack.py, cvtres) supplies it.
@@ -232,7 +248,7 @@ def data_object(retail, pieces=(), library_imports=False, rsrc=True, debug_direc
             flags = DATA_FLAGS | coffgen.SCN_MEM_WRITE
         else:
             flags = DATA_FLAGS
-        parts = region_sections(name, flags, va, size, retail, inside)
+        parts = region_sections(name, flags, va, size, retail, inside, linker_padding)
         if name.startswith(".idata") and (inside or import_targets):
             definitions.update({symbol: (len(sections) + 1, addr - va) for symbol, addr in import_targets.items()
                                 if va <= addr < va + size})

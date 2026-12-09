@@ -158,10 +158,11 @@ def run(objdir, out, hybrid=False, source_data=False, search=(), source_resource
                               order_tail=order_tail, libdir=paths.LIBDIR, retail=retail,
                               source_data=source_data, data_reject=reject, data_search=search,
                               import_archives=import_archives, import_pieces=import_pieces)
+        linker_padding = []
         objects = result["objects"]
         if source_data:
             data_obj, _ = hybrid_module.data_object(retail, result["_data_pieces"], rsrc=not source_resources,
-                                                    import_targets=import_targets)
+                                                    import_targets=import_targets, linker_padding=linker_padding)
             (out / "hybrid_data.obj").write_bytes(data_obj)
         includes = ()
         if hybrid:
@@ -189,6 +190,8 @@ def run(objdir, out, hybrid=False, source_data=False, search=(), source_resource
         if source_resources and code == 0:
             rsrc_pack.check_image(out / "image.exe", retail)
             placement.extend(resource_pieces)
+        if code == 0:
+            placement.extend(linker_padding)
         symbols = []
         for p in result.get("_data_pieces", ()):
             section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
