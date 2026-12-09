@@ -89,6 +89,50 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   function the original has and drops the COMDATs it lacks. Use it to measure the order of
   the rest.
 
+With `--retail-order` the report's `data_layout` key (`data_layout.py`) also measures the data.
+The original's data addresses are the ones a source-data link (`link.py --hybrid --source-data
+--search-literals`) recorded in its `placement.json` (`--placement`). The unpinned link's addresses
+come from its map. The map leaves out static data, so a static takes its address from its
+object's section: either a symbol of that section that the map lists, or a relocation in placed
+code that points into the section. Offsets count from each section's start, and `.bss` offsets
+from its first symbol. The key also compares the `.CRT$XCU` slots by the function each one calls,
+the import directory, IAT and thunks, and the section table.
+
+At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original offset yet:
+
+| section | known | placed | in order | spacings exact | modules in order | modules with exact spacing |
+|---------|------:|-------:|---------:|---------------:|-----------------:|---------------------------:|
+| .rdata  | 6,791 | 6,590  | 5,685    | 5,953          | 335 of 363       | 77                         |
+| .data   | 9,079 | 9,041  | 8,174    | 8,333          | 341 of 367       | 283                        |
+| .bss    | 5,626 | 5,575  | 2,124    | 473            | 349 of 373       | 82                         |
+
+- In `.rdata`, symbols start 84 bytes early. After its IAT, the original has three debug
+  directory entries (MISC, FPO, CodeView), which a link without `/DEBUG` lacks. Then 115
+  sources each add 8 bytes: their copies of `ISO_TILE_PIXEL_W` and `ISO_TILE_PIXEL_H`. In the
+  original, `ISO_TILE_SIZE` and `ONE_RAD` are adjacent, so it has no room for these copies. RTTI records account for 328 of the
+  636 spacing breaks. The original also holds 183 GUIDs from DXGUID.LIB; the objects reference
+  only 4 of them.
+- In `.data`, symbols start 0x70 bytes late, after a `.CRT$XCU` table of 3,963 slots where
+  the original's spans 3,944. 21 of the slots call `_$E` initialisers that have none in the
+  original. The 3,942 initialisers the original's table identifies are all found, and 3,933 of
+  them are in order. Type descriptors (`??_R0`, 271 breaks) and string literals (223) account for most of the
+  remaining drift.
+- `.bss`: 4,706 of the 5,101 spacing breaks are inside a module, and 3,605 of those are next to
+  one of the 14 header constants (`RAD_90`, `RECT_NONE`, `CELL_NONE`, ...). The original puts
+  these constants in one fixed order in 227 modules. The link uses a different fixed order.
+- Imports: both images have the same 15 DLLs in the same order, the same 371 functions and the
+  same IAT size. Only 3 of the DLLs list their functions in the same order, and 70 functions sit
+  at their original IAT offset. 367 of the 371 thunks are in order.
+- Sizes: `.rdata` is 5,904 bytes short and `.data` is 38,304 bytes short (5,616 of them in
+  initialised data). The unpinned link has no `.rsrc`, because it links resources only with
+  `--artwork-from`. Neither image has a relocation section (`/FIXED`).
+- Unmeasured: 290 of the original's data symbols have no counterpart in the link: 179 DXGUID
+  GUIDs, 110 statics and compiler temporaries in the LIBCMT members the link takes (the map does
+  not list them, and the tool does not read library members) and one compiler temporary. In the
+  other direction, 389 of the project's data definitions have no original address, 230 of them
+  the `ISO_TILE_PIXEL` copies. 75,626 bytes of the original's `.rdata` and `.data` (17,548 and
+  58,078) are in no placed piece.
+
 ## How it keeps the image honest
 
 - **Only bodies that equal the original are placed.** A matched row whose compiled bytes differ

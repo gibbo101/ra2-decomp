@@ -126,6 +126,33 @@ class LinkDiagTests(unittest.TestCase):
         self.assertEqual(link_diag.retail_object_order(objdir, objects, rows),
                          [objects[2], objects[0], objects[1]])
 
+    def test_data_layout_needs_a_placement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(link_diag.data_layout_report(Path(tmp), Path(tmp), {}, Path(tmp) / "placement.json"))
+
+    def test_data_layout_summary_lines(self):
+        import contextlib
+        import io
+        import data_layout
+
+        section = data_layout.measure([], 0, 0)
+        data = {"sections": {".rdata": section},
+                "initialisers": {"exact_slot": 1, "original_slots": 2, "in_order": 2, "linked_slots": 3,
+                                 "linked_without_original_slot": ["a.obj:_$E2"]},
+                "imports": {"found": 1, "functions": 1, "slot_exact": 0, "dll_order_equal": True,
+                            "dlls_with_equal_function_order": 1, "dlls": 1},
+                "import_thunks": {"exact": 0, "known": 1, "in_order": 1},
+                "project_data_without_original_address": {".rdata": 2},
+                "original_bytes_without_source": {".rdata": 8},
+                "headers": {"sections": {".rsrc": {"original": [0, 16, 16], "linked": None}}}}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            link_diag.print_data_layout(data)
+        text = out.getvalue()
+        self.assertIn("data .rdata: 0/0 at their original offset", text)
+        self.assertIn("1 with no original", text)
+        self.assertIn(".rsrc   original       16  linked        -", text)
+
     def test_wine_path(self):
         self.assertEqual(link_diag.wine_path("/x/y.obj"), "Z:\\x\\y.obj")
         self.assertEqual(link_diag.unix_object("Z:\\x\\y.obj", Path("/o")), "/x/y.obj")

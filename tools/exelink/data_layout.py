@@ -1,0 +1,415 @@
+# SPDX-License-Identifier: MIT
+"""Compare the data an unpinned link places with the original's data addresses.
+
+The original's addresses come from a source-data link (`link.py --hybrid --source-data
+--search-literals`), whose placement.json lists every data symbol it put at its original
+address with the original's bytes. The unpinned link's addresses come from its map, and,
+for a static the map leaves out, from its object's section: a symbol of that section the
+map lists, or a relocation in placed code that points into it, gives the section's base.
+
+Offsets are measured from each section's start, and .bss from its first symbol, so a longer
+.text or .rdata in the unpinned link does not count against every later symbol.
+link_diag.py calls report() after a strict link; the functions below are its parts.
+"""
+
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from coff import CoffObject, STORAGE_EXTERNAL  # noqa: E402
+import order_probe  # noqa: E402
+
+STORAGE_STATIC = 3
+REL_DIR32 = 0x06
+SCN_CODE = 0x20
+SCN_UNINITIALISED = 0x80
+MAP_ROW = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8})\s+(?:[fi]\s+)*(\S+)\s*$", re.I)
+MAP_SECTION = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+([0-9a-f]{8})H\s+(\S+)\s+(CODE|DATA)\s*$", re.I)
+ANONYMOUS = re.compile(r"\?%[^@]*@")
+GROUPS = (".rdata", ".data", ".bss")
+SEPARATE = ("import", "initialiser")
+SAMPLES = 12
+DIRECTORIES = {0: "export", 1: "import", 2: "resource", 4: "security", 5: "relocation", 6: "debug", 12: "iat"}
+
+
+def normal_name(name):
+    """A symbol name without the build-specific path and hash of an anonymous namespace."""
+    return ANONYMOUS.sub("?%@", name)
+
+
+def owner_name(owner):
+    """Object file name, lower case, of a map owner (`LIBCMT:x.obj`) or a placement owner
+    (`LIBCMT.LIB(build\\x.obj)`, `x.obj`)."""
+    if owner.endswith(")") and "(" in owner:
+        owner = owner[owner.index("(") + 1:-1]
+    return re.split(r"[:/\\]", owner)[-1].lower()
+
+
+def archive_name(owner):
+    return owner[:owner.index("(")] if owner.endswith(")") and "(" in owner else "project"
+
+
+def read_map(text):
+    """(contributions [(name, VA, size)], rows [(object, normal name, VA)]) of a LINK map."""
+    starts, contributions, rows = {}, [], []
+    for line in text.splitlines():
+        m = MAP_SECTION.match(line)
+        if m:
+            contributions.append((m[4], int(m[1], 16), int(m[2], 16), int(m[3], 16)))
+            continue
+        m = MAP_ROW.match(line)
+        if m and int(m[1], 16) > 0:
+            rows.append((owner_name(m[5]), normal_name(m[3]), int(m[4], 16)))
+            starts.setdefault(int(m[1], 16), int(m[4], 16) - int(m[2], 16))
+    return [(name, starts[sec] + off, size) for name, sec, off, size in contributions if sec in starts], rows
+
+
+class Image:
+    """Header fields, section table and contents of a PE32 image, read by VA."""
+
+    def __init__(self, data):
+        self.data = data
+        peoff = struct.unpack_from("<I", data, 0x3C)[0]
+        nsec, = struct.unpack_from("<H", data, peoff + 6)
+        self.characteristics, = struct.unpack_from("<H", data, peoff + 22)
+        optsize, = struct.unpack_from("<H", data, peoff + 20)
+        opt = peoff + 24
+        self.base, = struct.unpack_from("<I", data, opt + 28)
+        count, = struct.unpack_from("<I", data, opt + 92)
+        self.directories = [struct.unpack_from("<II", data, opt + 96 + 8 * i) for i in range(min(count, 16))]
+        self.directories += [(0, 0)] * (16 - len(self.directories))
+        self.sections = []
+        for i in range(nsec):
+            name, vsize, rva, rawsize, rawptr = struct.unpack_from("<8sIIII", data, opt + optsize + 40 * i)
+            self.sections.append((name.rstrip(b"\0").decode("latin-1"), self.base + rva, vsize, rawptr, rawsize))
+
+    def section(self, name):
+        return next((s for s in self.sections if s[0] == name), None)
+
+    def read(self, va, size):
+        for _, start, vsize, rawptr, rawsize in self.sections:
+            if start <= va and va + size <= start + max(vsize, rawsize):
+                off = va - start
+                chunk = self.data[rawptr + off:rawptr + min(off + size, rawsize)] if off < rawsize else b""
+                return chunk + bytes(size - len(chunk))
+        return None
+
+    def dword(self, va):
+        raw = self.read(va, 4)
+        return None if raw is None else struct.unpack("<I", raw)[0]
+
+    def cstring(self, rva):
+        return self.data_from(self.base + rva).split(b"\0")[0].decode("latin-1")
+
+    def data_from(self, va):
+        for _, start, vsize, rawptr, rawsize in self.sections:
+            if start <= va < start + rawsize:
+                return self.data[rawptr + va - start:rawptr + min(rawsize, va - start + 512)]
+        return b""
+
+
+def data_symbols(obj):
+    """(symbol, its section) for each named data definition of a COFF object."""
+    for sym in obj.symbols:
+        if not 0 < sym.section <= len(obj.sections) or sym.storage not in (STORAGE_EXTERNAL, STORAGE_STATIC):
+            continue
+        sec = obj.sections[sym.section - 1]
+        if sec.flags & SCN_CODE or sym.name == sec.name or sec.name.startswith((".debug", ".drectve")):
+            continue
+        yield sym, sec
+
+
+def anchors(obj):
+    """Symbols a LINK map lists under their object: externals, and static functions."""
+    for sym in obj.symbols:
+        if 0 < sym.section <= len(obj.sections) and (
+                sym.storage == STORAGE_EXTERNAL
+                or (sym.storage == STORAGE_STATIC and obj.sections[sym.section - 1].flags & SCN_CODE
+                    and sym.name != obj.sections[sym.section - 1].name)):
+            yield sym
+
+
+def section_bases(obj, owner, listed, image, shared=frozenset()):
+    """Linked VA of each of the object's sections that the map or a placed DIR32 site reveals.
+    Names in `shared` are defined by another object of the same file name and reveal nothing."""
+    bases = {}
+    for sym in anchors(obj):
+        name = normal_name(sym.name)
+        vas = listed.get((owner, name), ())
+        if len(vas) == 1 and name not in shared:
+            bases.setdefault(sym.section, vas[0] - sym.value)
+    added = True
+    while added:
+        added = False
+        for sec in obj.sections:
+            if sec.number not in bases:
+                continue
+            for rel in sec.relocs:
+                target = obj.by_index.get(rel.symbol)
+                if (rel.type != REL_DIR32 or target is None or target.section <= 0 or target.section in bases
+                        or rel.offset + 4 > len(sec.data)):
+                    continue
+                site = image.dword(bases[sec.number] + rel.offset)
+                if site is None:
+                    continue
+                addend, = struct.unpack_from("<I", sec.data, rel.offset)
+                bases[target.section] = (site - addend - target.value) & 0xFFFFFFFF
+                added = True
+    return bases
+
+
+def object_symbols(objects, rows, image):
+    """{(object, normal name): linked VA} for the data definitions of each object whose
+    section's base the map or a relocation reveals."""
+    listed = defaultdict(list)
+    for owner, name, va in rows:
+        listed[owner, name].append(va)
+    parsed = [(path.name.lower(), CoffObject(path.read_bytes())) for path in objects]
+    defined = Counter((owner, normal_name(sym.name)) for owner, obj in parsed
+                      for sym in {s.name: s for s in obj.symbols if s.section > 0}.values())
+    shared_by = defaultdict(set)
+    for (owner, name), n in defined.items():
+        if n > 1:
+            shared_by[owner].add(name)
+    found, ambiguous = {}, set()
+    for owner, obj in parsed:
+        shared = shared_by[owner]
+        bases = section_bases(obj, owner, listed, image, shared)
+        for sym, sec in data_symbols(obj):
+            key = (owner, normal_name(sym.name))
+            if sym.section in bases and key[1] not in shared:
+                found.setdefault(key, bases[sym.section] + sym.value)
+            elif key[1] in shared:
+                ambiguous.add(key)
+    for key in ambiguous:
+        found.pop(key, None)
+    return found
+
+
+def locate(placed, rows, symbols):
+    """(linked VA or None, supplying object) of each original data symbol: its own object's
+    definition first, else the one definition the map lists under that name."""
+    by_pair, by_name = defaultdict(list), defaultdict(set)
+    for owner, name, va in rows:
+        by_pair[owner, name].append(va)
+        by_name[name].add((owner, va))
+    out = []
+    for sym in placed:
+        key = (owner_name(sym["object"]), normal_name(sym["name"]))
+        va, owner = symbols.get(key), key[0]
+        if va is None and len(by_pair.get(key, ())) == 1:
+            va = by_pair[key][0]
+        if va is None and len({v for _, v in by_name.get(key[1], ())}) == 1:
+            owner, va = next(iter(by_name[key[1]]))
+        out.append((va, owner if va is not None else None))
+    return out
+
+
+def label(sym):
+    return sym["kind"] + ("" if sym["project"] else " (library)")
+
+
+def measure(entries, retail_start, linked_start):
+    """Placement figures for [(original VA, linked VA or None, symbol)] in one section. Offsets
+    count from the section starts given; an alias at its symbol's address is measured once."""
+    entries = sorted(entries, key=lambda e: (e[0], e[2]["name"]))
+    placed = [e for e in entries if e[1] is not None]
+    delta = [(e[1] - linked_start) - (e[0] - retail_start) for e in placed]
+    pairs = list(dict.fromkeys((e[0], e[1]) for e in placed))
+    in_run = {pairs[i] for i in order_probe.longest_increasing([linked for _, linked in pairs])}
+    first = {}
+    for e in placed:
+        first.setdefault((e[0], e[1]), e)
+    breaks = Counter()
+    for a, b in zip(pairs, pairs[1:]):
+        if b[1] - a[1] != b[0] - a[0]:
+            sa, sb = first[a][2], first[b][2]
+            breaks["inside a module" if sa["object"] == sb["object"] else "between modules"] += 1
+            breaks["at " + label(sb)] += 1
+    by_kind, missing = defaultdict(Counter), Counter()
+    for e, d in zip(placed, delta):
+        k = by_kind[label(e[2])]
+        k["placed"] += 1
+        k["exact"] += not d
+        k["displaced"] += (e[0], e[1]) not in in_run
+    for e in entries:
+        if e[1] is None:
+            by_kind[label(e[2])]["not found"] += 1
+            missing[archive_name(e[2]["object"])] += 1
+    modal, at_modal = Counter(delta).most_common(1)[0] if delta else (0, 0)
+    drift = next((e for e, d in zip(placed, delta) if d), None)
+    return {"known": len(entries), "placed": len(placed), "exact": delta.count(0),
+            "modal_delta": modal, "at_modal_delta": at_modal,
+            "addresses": len(pairs), "in_order": len(in_run),
+            "exact_spacings": max(len(pairs) - 1, 0) - breaks["inside a module"] - breaks["between modules"],
+            "spacing_breaks": dict(breaks.most_common()),
+            "first_drift": drift and [drift[0], drift[1], drift[2]["name"], drift[2]["object"]],
+            "by_kind": {k: dict(v) for k, v in sorted(by_kind.items())},
+            "not_found_by_archive": dict(missing.most_common()),
+            "modules": module_order(placed, retail_start, linked_start),
+            "displaced_sample": [[e[0], e[1], e[2]["name"]] for e in placed
+                                 if (e[0], e[1]) not in in_run][:SAMPLES]}
+
+
+def module_order(placed, retail_start, linked_start):
+    """Modules whose symbols keep their spacing, modules in the original's order, and modules
+    that start at their original offset."""
+    members = defaultdict(list)
+    for e in placed:
+        members[e[2]["object"]].append(e)
+    intact = sum(len({e[1] - e[0] for e in group}) == 1 for group in members.values())
+    first = sorted((min(e[0] for e in g), min(e[1] for e in g)) for g in members.values())
+    run = order_probe.longest_increasing([linked for _, linked in first])
+    return {"modules": len(members), "internally_exact": intact, "in_order": len(run),
+            "at_original_offset": sum(r - retail_start == l - linked_start for r, l in first)}
+
+
+def imports(image):
+    """[(DLL, [(import name or #ordinal, IAT slot VA)])] in the image's import directory order."""
+    rva, out = image.directories[1][0], []
+    while rva:
+        raw = image.read(image.base + rva, 20)
+        lookup, _, _, name, first = struct.unpack("<IIIII", raw)
+        if not name:
+            break
+        entries, table = [], lookup or first
+        while value := image.dword(image.base + table + 4 * len(entries)):
+            text = f"#{value & 0xFFFF}" if value & 0x80000000 else image.cstring(value + 2)
+            entries.append((text, image.base + first + 4 * len(entries)))
+        out.append((image.cstring(name).upper(), entries))
+        rva += 20
+    return out
+
+
+def compare_imports(retail, image):
+    """The import directories' DLL order, per-DLL function order and IAT slot offsets."""
+    want, have = imports(retail), imports(image)
+    slots = {(dll, name): va for dll, entries in have for name, va in entries}
+    iat_r, iat_l = retail.directories[12][0], image.directories[12][0]
+    pairs = [(va - retail.base - iat_r, slots.get((dll, name))) for dll, entries in want for name, va in entries]
+    found = [(r, l - image.base - iat_l) for r, l in pairs if l is not None]
+    mine = dict(have)
+    return {"dlls": len(want), "dll_order_equal": [d for d, _ in want] == [d for d, _ in have],
+            "functions": len(pairs), "found": len(found), "slot_exact": sum(r == l for r, l in found),
+            "dlls_with_equal_function_order": sum([n for n, _ in entries] == [n for n, _ in mine.get(dll, ())]
+                                                  for dll, entries in want),
+            "iat": [iat_r, retail.directories[12][1], iat_l, image.directories[12][1]],
+            "directory": [retail.directories[1][0], retail.directories[1][1],
+                          image.directories[1][0], image.directories[1][1]]}
+
+
+def compare_initialisers(placed, retail, image, contributions, linked, names):
+    """Slot of each original static initialiser in the linked .CRT$XCU table, by the function it calls."""
+    xcu = next(((va, size) for name, va, size in contributions if name == ".CRT$XCU"), None)
+    to_retail = {v: k for k, v in linked.items() if v is not None}
+    slots, extra = {}, []
+    if xcu:
+        for i in range(xcu[1] // 4):
+            fn = image.dword(xcu[0] + 4 * i)
+            if fn in to_retail:
+                slots.setdefault(to_retail[fn], xcu[0] + 4 * i)
+            else:
+                extra.append(" ".join(names.get(fn, [f"0x{fn:08X}"])))
+    rows = sorted((s["va"], slots.get(retail.dword(s["va"]))) for s in placed)
+    found = [r for r in rows if r[1] is not None]
+    first_r, first_l = (rows[0][0], xcu[0]) if rows and xcu else (0, 0)
+    exact = [r - first_r == l - first_l for r, l in found]
+    return {"original_slots": len(rows), "linked_slots": xcu[1] // 4 if xcu else 0, "found": len(found),
+            "exact_slot": sum(exact), "first_drift": next((r for r, e in zip(found, exact) if not e), None),
+            "in_order": len(order_probe.longest_increasing([l for _, l in found])),
+            "exact_spacings": sum(b[1] - a[1] == b[0] - a[0] for a, b in zip(found, found[1:])),
+            "linked_without_original_slot": extra}
+
+
+def compare_thunks(thunks, rows):
+    """Import thunks in .text: [name, original VA] against the map's address for the name."""
+    by_name = defaultdict(set)
+    for owner, name, va in rows:
+        if owner.endswith(".dll"):
+            by_name[name].add(va)
+    pairs = sorted((va, next(iter(by_name[name])) if len(by_name.get(name, ())) == 1 else None)
+                   for name, va in thunks)
+    placed = [p for p in pairs if p[1] is not None]
+    return {"known": len(pairs), "placed": len(placed), "exact": sum(r == l for r, l in placed),
+            "in_order": len(order_probe.longest_increasing([l for _, l in placed])),
+            "exact_spacings": sum(b[1] - a[1] == b[0] - a[0] for a, b in zip(placed, placed[1:])),
+            "first": list(placed[0]) if placed else None}
+
+
+def headers(retail, image):
+    """Section sizes and data directories of both images."""
+    table = {}
+    for name in dict.fromkeys([s[0] for s in retail.sections] + [s[0] for s in image.sections]):
+        a, b = retail.section(name), image.section(name)
+        table[name] = {"original": a and [a[1], a[2], a[4]], "linked": b and [b[1], b[2], b[4]]}
+    dirs = {DIRECTORIES.get(i, str(i)): [list(retail.directories[i]), list(image.directories[i])]
+            for i in range(16) if any(retail.directories[i]) or any(image.directories[i])}
+    return {"sections": table, "directories": dirs,
+            "characteristics": [retail.characteristics, image.characteristics]}
+
+
+def unknown_bytes(pieces, retail):
+    """Bytes of each original data section that no placed piece covers."""
+    covered = Counter()
+    for section, va, size, *_ in pieces:
+        covered[section] += size
+    return {name: retail.section(name)[2] - covered[name] for name in (".rdata", ".data") if retail.section(name)}
+
+
+def unmeasured(objects, known):
+    """Data definitions of the project's objects that the original's placement does not name:
+    {section: count} and the most frequent names."""
+    count, names = Counter(), Counter()
+    for path in objects:
+        owner = path.name.lower()
+        for sym, sec in data_symbols(CoffObject(path.read_bytes())):
+            name = normal_name(sym.name)
+            if sec.name.startswith(".CRT") or (owner, name) in known or name in known:
+                continue
+            group = ".bss" if sec.flags & SCN_UNINITIALISED else sec.name.split("$")[0]
+            count[group] += 1
+            names[group + " " + name.replace("?%@", "")] += 1
+    return dict(count.most_common()), names.most_common(SAMPLES)
+
+
+def report(placement, retail_data, image_data, map_text, objects, linked, thunks=()):
+    """Data layout of an unpinned link against the original. `placement` is a source-data link's
+    placement.json; `linked` maps each manifest function's original address to its linked address."""
+    retail, image = Image(retail_data), Image(image_data)
+    contributions, rows = read_map(map_text)
+    symbols = object_symbols(objects, rows, image)
+    project = {p.name.lower() for p in objects}
+    placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
+               "project": owner_name(s[5]) in project} for s in placement["symbols"]]
+    ordinary = [s for s in placed if s["kind"] not in SEPARATE]
+    data_start = retail.section(".data")[1]
+    initialised_end = max((s["va"] + s["size"] for s in ordinary if s["kind"] != "bss" and s["va"] >= data_start),
+                          default=data_start)
+    retail_bss = min((s["va"] for s in ordinary if s["kind"] == "bss" and s["va"] >= initialised_end), default=0)
+    linked_bss = next((va for name, va, _ in contributions if name == ".bss"), 0)
+    starts = {".rdata": (retail.section(".rdata")[1], image.section(".rdata")[1] if image.section(".rdata") else 0),
+              ".data": (data_start, image.section(".data")[1] if image.section(".data") else 0),
+              ".bss": (retail_bss, linked_bss)}
+    groups, moved = defaultdict(list), 0
+    for sym, (va, owner) in zip(ordinary, locate(ordinary, rows, symbols)):
+        group = ".rdata" if sym["va"] < data_start else ".bss" if retail_bss and sym["va"] >= retail_bss else ".data"
+        groups[group].append((sym["va"], va, sym))
+        moved += va is not None and owner != owner_name(sym["object"])
+    names = defaultdict(list)
+    for owner, name, va in rows:
+        names[va].append(f"{owner}:{name}")
+    known = {(owner_name(s["object"]), normal_name(s["name"])) for s in placed} | {normal_name(s["name"]) for s in placed}
+    counts, common = unmeasured(objects, known)
+    return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
+            "supplied_by_other_object": moved,
+            "initialisers": compare_initialisers([s for s in placed if s["kind"] == "initialiser"],
+                                                 retail, image, contributions, linked, names),
+            "imports": compare_imports(retail, image),
+            "import_thunks": compare_thunks(thunks, rows),
+            "headers": headers(retail, image),
+            "original_bytes_without_source": unknown_bytes(placement.get("pieces", ()), retail),
+            "project_data_without_original_address": counts,
+            "project_data_without_original_address_common": common}
