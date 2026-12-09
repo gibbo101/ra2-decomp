@@ -97,6 +97,9 @@ object's section: either a symbol of that section that the map lists, or a reloc
 code that points into the section. Offsets count from each section's start, and `.bss` offsets
 from its first symbol. The key also compares the `.CRT$XCU` slots by the function each one calls,
 the import directory, IAT and thunks, and the section table.
+The JSON field `data_layout.imports.missing` lists absent retail imports in
+their original order as triples of DLL name, export name or `#ordinal`, and
+byte offset from the beginning of the retail IAT.
 
 At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original offset yet:
 
