@@ -2697,20 +2697,8 @@ void __fastcall Planning_Draw_Remembered(void)
 	if (DAT_00AC4BF0) DAT_00AC4BF0->Frame_Lead_Box_Outer(color);
 }
 
-// FUNCTION: GAMEMD 0x0063BE10
-bool __fastcall Planning_Idle_Mover(TechnoClass * techno)
-{
-	if (techno->Get_Mission() == MISSION_GUARD_AREA) {
-		if (techno->Is_Foot()) {
-			FootClass * foot = (FootClass *)techno;
-			if (foot->NavCom != 0 || foot->TarCom != 0) {
-				return false;
-			}
-		}
-		return true;
-	}
-	return false;
-}
+bool __fastcall Planning_Idle_Mover(TechnoClass * techno);
+
 Coord __fastcall Planning_Event_Or_Object_Coord(EventClass const & event, TechnoClass * owner);
 int __fastcall Planning_Techno_Color(TechnoClass * techno);
 void __fastcall Planning_Fill_Dot(Point2D p, int color);
@@ -2742,79 +2730,6 @@ static inline int Active_Waypoint_Frame(TechnoClass * techno, bool mega_mission,
 	if (mega_mission && !attack_move) frame = FUN_0063D520(techno);
 	else frame = techno->Get_Mission() == MISSION_GUARD_AREA ? FUN_00731CE0() : -1;
 	return frame;
-}
-
-// FUNCTION: GAMEMD 0x0063BE60
-void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
-{
-	PlanningTokenClass * token = techno->FUN_00705D20();
-	Coord origin = techno->As_Coord();
-	Point2D center = Planning_Coord_Pixel(origin);
-	Point2D source;
-	source.X = center.X;
-	source.Y = center.Y;
-	int color = Unit_Path_Tint(techno, WAYPOINT_NORMAL);
-	int bright = Unit_Path_Tint(techno, WAYPOINT_BRIGHT);
-	bool has_nodes = Has_Planned_Nodes(token);
-	bool draw_action = Should_Draw_Active_Action(techno, has_nodes);
-	int width = 4;
-	int fill = Planning_Techno_Color(techno);
-	if (token && token->Owner_Is_Mission()) {
-		EventClass packet = token->Popped;
-		Coord coord = Planning_Event_Or_Object_Coord(packet, techno);
-		Point2D target = Planning_Coord_Pixel(coord);
-		Planning_Fill_Dot(center, color);
-		Planning_Draw_Dashed_Thick_Line(center, target, 3, color);
-		int frame = Get_Event_Frame(packet);
-		if (frame != -1) Planning_Draw_Midpoint_Shape(center, target, color, fill, frame);
-		Planning_Fill_Dot(target, color);
-		return;
-	}
-
-	if (draw_action) {
-		bool mega_mission = techno->HaveMegaMission();
-		bool attack_move = techno->HaveAttackMoveTarget();
-		Coord coord = techno->GetAttackCoordinates();
-		Point2D action = Planning_Coord_Pixel(coord);
-		if (techno->IsInLimbo) {
-			Planning_Fill_Dot(action, color);
-			return;
-		}
-		Planning_Fill_Dot(center, color);
-		Planning_Draw_Dashed_Thick_Line(center, action, 3, color);
-		int frame = Active_Waypoint_Frame(techno, mega_mission, attack_move);
-		if (frame != -1) Planning_Draw_Midpoint_Shape(center, action, color, fill, frame);
-		Planning_Fill_Dot(action, color);
-		if (attack_move) {
-			Coord attack_coord = techno->GetAttackMoveCoords();
-			Point2D dest = Planning_Coord_Pixel(attack_coord);
-			Planning_Draw_Line(action, dest, 0, color, true);
-			frame = techno->GetMegaMission() == MISSION_ATTACK_MOVE ? FUN_00731CD0() : -1;
-			if (frame != -1) Planning_Draw_Midpoint_Shape(action, dest, color, fill, frame);
-			Planning_Fill_Dot(dest, color);
-			return;
-		}
-		if (!has_nodes) return;
-		source = action;
-		width = 3;
-	} else if (!has_nodes) {
-		return;
-	}
-
-	PlanningNodeClass * node = token->Node_At(0);
-	Point2D target = node->Lead_Pixel();
-	PlanningBranchClass * branch = node->Branch_Of(techno);
-	if (branch) target = Planning_Event_Pixel(&branch->Event, techno);
-	int path_color = token->Reached(0) ? bright : color;
-	Planning_Fill_Dot(source, path_color);
-	Planning_Draw_Dashed_Thick_Line(source, target, width, path_color);
-	if (branch) Planning_Fill_Dot(target, path_color);
-	int frame;
-	{
-		EventClass const event = node->Get_Event_For(techno);
-		frame = Get_Event_Frame(event);
-	}
-	if (frame != -1) Planning_Draw_Midpoint_Shape(source, target, path_color, fill, frame);
 }
 
 void __fastcall Planning_Draw_Dot(Point2D p, int color);
@@ -2890,6 +2805,94 @@ void __fastcall Planning_Draw_Techno(TechnoClass * techno)
 		frame = Get_Event_Frame(event);
 	}
 	if (frame != -1) Planning_Draw_Midpoint(source, target, color);
+}
+
+// FUNCTION: GAMEMD 0x0063BE10
+bool __fastcall Planning_Idle_Mover(TechnoClass * techno)
+{
+	if (techno->Get_Mission() == MISSION_GUARD_AREA) {
+		if (techno->Is_Foot()) {
+			FootClass * foot = (FootClass *)techno;
+			if (foot->NavCom != 0 || foot->TarCom != 0) {
+				return false;
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+// FUNCTION: GAMEMD 0x0063BE60
+void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
+{
+	PlanningTokenClass * token = techno->FUN_00705D20();
+	Coord origin = techno->As_Coord();
+	Point2D center = Planning_Coord_Pixel(origin);
+	Point2D source;
+	source.X = center.X;
+	source.Y = center.Y;
+	int color = Unit_Path_Tint(techno, WAYPOINT_NORMAL);
+	int bright = Unit_Path_Tint(techno, WAYPOINT_BRIGHT);
+	bool has_nodes = Has_Planned_Nodes(token);
+	bool draw_action = Should_Draw_Active_Action(techno, has_nodes);
+	int width = 4;
+	int fill = Planning_Techno_Color(techno);
+	if (token && token->Owner_Is_Mission()) {
+		EventClass packet = token->Popped;
+		Coord coord = Planning_Event_Or_Object_Coord(packet, techno);
+		Point2D target = Planning_Coord_Pixel(coord);
+		Planning_Fill_Dot(center, color);
+		Planning_Draw_Dashed_Thick_Line(center, target, 3, color);
+		int frame = Get_Event_Frame(packet);
+		if (frame != -1) Planning_Draw_Midpoint_Shape(center, target, color, fill, frame);
+		Planning_Fill_Dot(target, color);
+		return;
+	}
+
+	if (draw_action) {
+		bool mega_mission = techno->HaveMegaMission();
+		bool attack_move = techno->HaveAttackMoveTarget();
+		Coord coord = techno->GetAttackCoordinates();
+		Point2D action = Planning_Coord_Pixel(coord);
+		if (techno->IsInLimbo) {
+			Planning_Fill_Dot(action, color);
+			return;
+		}
+		Planning_Fill_Dot(center, color);
+		Planning_Draw_Dashed_Thick_Line(center, action, 3, color);
+		int frame = Active_Waypoint_Frame(techno, mega_mission, attack_move);
+		if (frame != -1) Planning_Draw_Midpoint_Shape(center, action, color, fill, frame);
+		Planning_Fill_Dot(action, color);
+		if (attack_move) {
+			Coord attack_coord = techno->GetAttackMoveCoords();
+			Point2D dest = Planning_Coord_Pixel(attack_coord);
+			Planning_Draw_Line(action, dest, 0, color, true);
+			frame = techno->GetMegaMission() == MISSION_ATTACK_MOVE ? FUN_00731CD0() : -1;
+			if (frame != -1) Planning_Draw_Midpoint_Shape(action, dest, color, fill, frame);
+			Planning_Fill_Dot(dest, color);
+			return;
+		}
+		if (!has_nodes) return;
+		source = action;
+		width = 3;
+	} else if (!has_nodes) {
+		return;
+	}
+
+	PlanningNodeClass * node = token->Node_At(0);
+	Point2D target = node->Lead_Pixel();
+	PlanningBranchClass * branch = node->Branch_Of(techno);
+	if (branch) target = Planning_Event_Pixel(&branch->Event, techno);
+	int path_color = token->Reached(0) ? bright : color;
+	Planning_Fill_Dot(source, path_color);
+	Planning_Draw_Dashed_Thick_Line(source, target, width, path_color);
+	if (branch) Planning_Fill_Dot(target, path_color);
+	int frame;
+	{
+		EventClass const event = node->Get_Event_For(techno);
+		frame = Get_Event_Frame(event);
+	}
+	if (frame != -1) Planning_Draw_Midpoint_Shape(source, target, path_color, fill, frame);
 }
 
 // FUNCTION: GAMEMD 0x0063C690
