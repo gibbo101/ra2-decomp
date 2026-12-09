@@ -64,6 +64,13 @@
 #include "wave.h"
 #include "xsurface.h"
 
+char const * LightBehaviorNames[LIGHT_BEHAVIOR_COUNT] = {
+	"None (Invisible)",
+	"Sweep",
+	"Circle",
+	"Follow"
+};
+
 // FUNCTION: GAMEMD 0x00435820
 BuildingLightClass::BuildingLightClass(TechnoClass * owner) :
 	BASECLASS(),
