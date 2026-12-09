@@ -8,6 +8,7 @@ from pathlib import Path
 
 import coffgen
 import crt_ident
+import paths
 import pindata
 from verify_vtable import parse_coff_bytes
 
@@ -201,7 +202,7 @@ def member_pins(parsed, pins, sites):
 
 
 def sdk_guid_sections(path, external, retail, regions):
-    """DXGUID.LIB defines each GUID as one named, relocation-free 16-byte constant."""
+    """Locate a whole SDK contribution before placing its individual 16-byte records."""
     if not path.is_file():
         return
     start, virtual_size, _, raw_size = retail.by_name[".rdata"]
@@ -212,24 +213,31 @@ def sdk_guid_sections(path, external, retail, regions):
         parsed = parse_coff_bytes(raw)
         _, sections, symbols, _ = parsed
         for n, sec in sections.items():
-            if sec["name"] != ".rdata" or sec["raw_size"] != 16 or sec["relocs"]:
+            if sec["name"] != ".rdata" or not sec["raw_size"] or sec["raw_size"] % 16 or sec["relocs"]:
                 continue
             labels = [s for s in symbols.values() if s["section"] == n
                       and s["storage_class"] == coffgen.CLASS_EXTERNAL]
-            if len(labels) != 1 or labels[0]["value"] != 0:
+            labels.sort(key=lambda label: label["value"])
+            size = sec["raw_size"]
+            if [label["value"] for label in labels] != list(range(0, size, 16)):
                 continue
-            body = raw[sec["raw_ptr"]:sec["raw_ptr"] + 16]
+            body = raw[sec["raw_ptr"]:sec["raw_ptr"] + size]
             if not any(body):
                 continue
             hits = retail.search(body)
             if len(hits) != 1:
                 continue
             va = hits[0]
-            if va % 4 or not start <= va <= end - 16 or external(labels[0]["name"]) - {va}:
+            if va % 4 or not start <= va <= end - size or regions.locate(va, size) != "file":
                 continue
-            piece = section_piece(f"{path.name}({member})", n, parsed, va, None, retail, regions)
-            if piece:
-                yield piece
+            if any(external(label["name"]) - {va + label["value"]} for label in labels):
+                continue
+            # Other verified definitions can already cover some records in a grouped member.
+            for label in labels:
+                offset = label["value"]
+                yield {"object": f"{path.name}({member})", "origin": "library", "va": va + offset,
+                       "size": 16, "data": body[offset:offset + 16], "relocs": [],
+                       "names": [label["name"]], "offsets": [0], "region": "file", "kind": "global"}
 
 
 def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, tail_sites=None, rejected_extents=(), search_guids=False):
@@ -275,5 +283,5 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
     for owner, parsed, local, code_bases in members:
         candidates.extend(member_pieces(owner, parsed, local, code_bases, external_addresses, retail, regions))
     if search_guids:
-        candidates.extend(sdk_guid_sections(libdir / "DXGUID.LIB", external_addresses, retail, regions))
+        candidates.extend(sdk_guid_sections(paths.dxguid_override() or libdir / "DXGUID.LIB", external_addresses, retail, regions))
     return available(candidates, placed, rejected_extents=rejected_extents)
