@@ -150,13 +150,7 @@ int SchemeHash(char const * str);
 class SchemeLibrary
 {
 	public:
-		SchemeLibrary(void) :
-			Mode(-1),
-			Names(new DynamicVectorClass<char *>),
-			Colors(new DynamicVectorClass<HSVClass>),
-			Table(new HashTableClass<HashString, SchemeNode *>(10, 31, (int (__fastcall *)(HashString const &))SchemeHash))
-		{
-		}
+		SchemeLibrary(void);
 
 		~SchemeLibrary(void);
 
@@ -320,7 +314,13 @@ void SchemeLibrary_Create(void)
 }
 
 // FUNCTION: GAMEMD 0x00627170
-// SchemeLibrary::SchemeLibrary
+SchemeLibrary::SchemeLibrary(void) :
+	Mode(-1),
+	Names(new DynamicVectorClass<char *>),
+	Colors(new DynamicVectorClass<HSVClass>),
+	Table(new HashTableClass<HashString, SchemeNode *>(10, 31, (int (__fastcall *)(HashString const &))SchemeHash))
+{
+}
 
 // FUNCTION: GAMEMD 0x006272A0
 SchemeLibrary::~SchemeLibrary(void)

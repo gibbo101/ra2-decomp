@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "rect.h"
 #include "geometry.h"
 #include "_alpha.h"
 #include "_command.h"
@@ -142,36 +143,36 @@
 #include <cfloat>
 
 // SYNTHETIC: GAMEMD 0x006BB050 SYMBOL
-// _$E41
+// _$E2
 
 #include "msanim.h"
 
 // SYNTHETIC: GAMEMD 0x006BB070 SYMBOL
-// _$E2
-// SYNTHETIC: GAMEMD 0x006BB0A0 SYMBOL
 // _$E5
-// SYNTHETIC: GAMEMD 0x006BB0C0 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB0A0 SYMBOL
 // _$E8
-// SYNTHETIC: GAMEMD 0x006BB0E0 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB0C0 SYMBOL
 // _$E11
-// SYNTHETIC: GAMEMD 0x006BB100 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB0E0 SYMBOL
 // _$E14
-// SYNTHETIC: GAMEMD 0x006BB120 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB100 SYMBOL
 // _$E17
-// SYNTHETIC: GAMEMD 0x006BB140 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB120 SYMBOL
 // _$E20
-// SYNTHETIC: GAMEMD 0x006BB180 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB140 SYMBOL
 // _$E23
-// SYNTHETIC: GAMEMD 0x006BB1B0 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB180 SYMBOL
 // _$E26
-// SYNTHETIC: GAMEMD 0x006BB1E0 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB1B0 SYMBOL
 // _$E29
-// SYNTHETIC: GAMEMD 0x006BB210 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB1E0 SYMBOL
 // _$E32
-// SYNTHETIC: GAMEMD 0x006BB220 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB210 SYMBOL
 // _$E35
-// SYNTHETIC: GAMEMD 0x006BB240 SYMBOL
+// SYNTHETIC: GAMEMD 0x006BB220 SYMBOL
 // _$E38
+// SYNTHETIC: GAMEMD 0x006BB240 SYMBOL
+// _$E41
 // SYNTHETIC: GAMEMD 0x006BB260 SYMBOL
 // _$E325
 // SYNTHETIC: GAMEMD 0x006BB2A0 SYMBOL
@@ -426,6 +427,8 @@ extern "C" const CLSID CLSID_SpawnManagerClass, CLSID_SlaveManagerClass, CLSID_C
 void SchemeLibrary_Destroy(void);
 void Free_Mouse_Shapes(void);
 void Net2Shutdown_Network(void);
+extern DynamicVectorClass<MixFileClass *> ExpandMix;
+extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
 
 static bool RegisterClasses(void)
 {
@@ -949,8 +952,6 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	return(retval);
 }
 
-extern DynamicVectorClass<MixFileClass *> ExpandMix;
-extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
 extern ConvertClass * DAT_0087F6D0;

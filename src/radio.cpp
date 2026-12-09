@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 #include "radio.h"
 
 #include "_rtti.h"
@@ -11,39 +12,38 @@
 #include "mono.h"
 #include "swizzle.h"
 #include "techno.h"
-#include "geometry.h"
 #include <new.h>
 #include <cmath>
 #include "rect.h"
 
 // SYNTHETIC: GAMEMD 0x0065A540 SYMBOL
-// _$E32
+// _$E2
 // SYNTHETIC: GAMEMD 0x0065A570 SYMBOL
-// _$E35
+// _$E5
 // SYNTHETIC: GAMEMD 0x0065A590 SYMBOL
-// _$E38
+// _$E8
 // SYNTHETIC: GAMEMD 0x0065A5B0 SYMBOL
-// _$E41
+// _$E11
 // SYNTHETIC: GAMEMD 0x0065A5D0 SYMBOL
-// _$E44
+// _$E14
 // SYNTHETIC: GAMEMD 0x0065A5F0 SYMBOL
-// _$E47
+// _$E17
 // SYNTHETIC: GAMEMD 0x0065A610 SYMBOL
-// _$E50
+// _$E20
 // SYNTHETIC: GAMEMD 0x0065A650 SYMBOL
-// _$E53
+// _$E23
 // SYNTHETIC: GAMEMD 0x0065A680 SYMBOL
-// _$E56
+// _$E26
 // SYNTHETIC: GAMEMD 0x0065A6B0 SYMBOL
-// _$E59
+// _$E29
 // SYNTHETIC: GAMEMD 0x0065A6E0 SYMBOL
-// _$E62
+// _$E32
 // SYNTHETIC: GAMEMD 0x0065A6F0 SYMBOL
-// _$E65
+// _$E35
 // SYNTHETIC: GAMEMD 0x0065A710 SYMBOL
-// _$E68
+// _$E38
 // SYNTHETIC: GAMEMD 0x0065A730 SYMBOL
-// _$E10
+// _$E49
 
 // FUNCTION: GAMEMD 0x0065A750
 RadioClass::RadioClass(void) :

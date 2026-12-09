@@ -26,7 +26,7 @@ class RAMFileClass : public FileClass
 		virtual int Seek(int pos, int dir=SEEK_CUR) override;
 		virtual int Size(void) override;
 		virtual int Write(void const * buffer, int size) override;
-		virtual void Close(void) override {IsOpen = false;}
+		virtual void Close(void) override;
 		virtual unsigned int Get_Date_Time(void) override {return(0);}
 		virtual bool Set_Date_Time(unsigned int ) override {return(true);}
 		virtual void Error(int , int = false, char const * =NULL) override {}
