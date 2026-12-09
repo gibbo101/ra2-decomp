@@ -45,6 +45,26 @@
 // SYNTHETIC: GAMEMD 0x0065F990 SYMBOL
 // _$E42
 
+const char * RadarEventNames[RADAREVENT_COUNT] = {
+	"Combat Event",
+	"Noncombat Event",
+	"DropZone Event",
+	"Base Attacked Event",
+	"Harvester Attacked Event",
+	"Enemy Sensed Event",
+	"Unit Produced Event",
+	"Unit Lost Event",
+	"Unit Repaired Event",
+	"Building Infiltrated Event",
+	"Building Captured Event",
+	"Beacon Placed Event",
+	"Superweapon Detected Event",
+	"Superweapon Activated Event",
+	"Bridge Repaired Event",
+	"Garrison Abandoned Event",
+	"Ally Base Attacked Event",
+};
+
 const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 	{8, 200, 400, true},
 	{8, 200, 400, false},
