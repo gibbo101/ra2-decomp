@@ -78,11 +78,16 @@ typedef DynamicVectorClass<TechnoClass *> TechnoList;
 TechnoList * DAT_00B0FE6C;
 extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
-int DAT_0084555C = -100;
+
+int LastGroupSelectionTime = -100;
+int LastSelectedGroup = -1;
+int LastRadarEventRecallTime = -100;
+int LastCheerFrame = -100;
+int LastSelectedHealthStatus = -1;
+int LastSelectedVeterancyLevel = -1;
+
 bool Planning_Active(void);
 void Planning_Refuse_No_Guard_Area(void);
-int DAT_00845550 = -100;
-int DAT_00845554 = -1;
 void __fastcall Group_Reselect(int group);
 void __fastcall FUN_006DA740(Tactical * tactical);
 
@@ -292,9 +297,9 @@ void FUN_00730EA0(void)
 // FUNCTION: GAMEMD 0x00730F30
 void FUN_00730F30(void)
 {
-	if (!Session.MultiplayerObserver && Rule->MaximumCheerRate + DAT_0084555C < ::Frame) {
+	if (!Session.MultiplayerObserver && Rule->MaximumCheerRate + LastCheerFrame < ::Frame) {
 		OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::ALL_CHEER));
-		DAT_0084555C = ::Frame;
+		LastCheerFrame = ::Frame;
 	}
 }
 
@@ -378,12 +383,12 @@ static inline void Cancel_Modes(void)
 void __fastcall FUN_007311C0(int group)
 {
 	Cancel_Modes();
-	if (timeGetTime() - DAT_00845550 < 800 && group == DAT_00845554 && FUN_00731130(group)) {
+	if (timeGetTime() - LastGroupSelectionTime < 800 && group == LastSelectedGroup && FUN_00731130(group)) {
 		Group_Reselect(group);
 		return;
 	}
-	DAT_00845550 = timeGetTime();
-	DAT_00845554 = group;
+	LastGroupSelectionTime = timeGetTime();
+	LastSelectedGroup = group;
 	FUN_006DA740(TacticalMap);
 	AllowVoice = true;
 	for (int i = 0; i < Technos.Count(); i++) {
@@ -1153,10 +1158,6 @@ void Refresh_Type_Select_List(void)
 	}
 }
 
-int DAT_00845558 = -100;
-
-int DAT_00845560 = -1;
-int DAT_00845564 = -1;
 int __fastcall FUN_007336A0(int value);
 wchar_t const * __fastcall FUN_00733640(int status);
 int __fastcall FUN_00733990(int value);
@@ -1173,7 +1174,7 @@ void __fastcall FUN_00733380(bool redraw)
 		FUN_006DA740(TacticalMap);
 		status = 0;
 	} else {
-		status = FUN_007336A0(DAT_00845560);
+		status = FUN_007336A0(LastSelectedHealthStatus);
 		if (redraw) FUN_006DA740(TacticalMap);
 	}
 	TechnoList * list = DAT_00B0FE6C;
@@ -1195,7 +1196,7 @@ void __fastcall FUN_00733380(bool redraw)
 	delete all;
 	FUN_00731D90(text, name);
 	FUN_00730A90(text, 240);
-	DAT_00845560 = status;
+	LastSelectedHealthStatus = status;
 	int remaining = DAT_00B0FE6C->Count();
 	Unsorted::NavCycleMode = 0;
 	if (remaining) Unsorted::NavCycleMode = 3;
@@ -1248,7 +1249,7 @@ void __fastcall FUN_007336C0(bool redraw)
 		FUN_006DA740(TacticalMap);
 		status = 0;
 	} else {
-		status = FUN_00733990(DAT_00845564);
+		status = FUN_00733990(LastSelectedVeterancyLevel);
 		if (redraw) FUN_006DA740(TacticalMap);
 	}
 	TechnoList * list = DAT_00B0FE6C;
@@ -1270,7 +1271,7 @@ void __fastcall FUN_007336C0(bool redraw)
 	delete all;
 	FUN_00731D90(text, name);
 	FUN_00730A90(text, 240);
-	DAT_00845564 = status;
+	LastSelectedVeterancyLevel = status;
 	int remaining = DAT_00B0FE6C->Count();
 	Unsorted::NavCycleMode = 0;
 	if (remaining) Unsorted::NavCycleMode = 4;
@@ -1441,12 +1442,12 @@ Cell Recall_Previous_Radar_Event_Cell(void);
 void FUN_00734120(void)
 {
 	Cell cell;
-	if (timeGetTime() - DAT_00845558 < 1600) {
+	if (timeGetTime() - LastRadarEventRecallTime < 1600) {
 		cell = Recall_Previous_Radar_Event_Cell();
 	} else {
 		cell = Recall_Radar_Event_Cell();
 	}
-	DAT_00845558 = timeGetTime();
+	LastRadarEventRecallTime = timeGetTime();
 	if (cell != CELL_NONE) {
 		Coord coord(cell);
 		int lift = Map[coord].Height * CELL_LEPTON_W / 2;
@@ -1461,10 +1462,10 @@ void FUN_00734120(void)
 // FUNCTION: GAMEMD 0x00734210
 void FUN_00734210(void)
 {
-	DAT_00845550 = timeGetTime() - 0x641;
-	DAT_00845554 = -1;
-	DAT_00845558 = timeGetTime() - 0x641;
-	DAT_0084555C = -100;
+	LastGroupSelectionTime = timeGetTime() - 0x641;
+	LastSelectedGroup = -1;
+	LastRadarEventRecallTime = timeGetTime() - 0x641;
+	LastCheerFrame = -100;
 }
 
 BuildingClass * DAT_00B0FE5C;

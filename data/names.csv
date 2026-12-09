@@ -6347,3 +6347,9 @@ address,name,symbol,evidence
 0x00ABECA0,seed_text,src/mapgen.cpp::_?seed_text@?1??Set_Settings@MapSeedClass@@QAEXPAUHWND__@@@Z@4PADA,MapSeedClass::Set_Settings at 0x00596E50 formats Seed and sends the same buffer to the dialog; the base RA2 function uses a 24-byte static buffer.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
 0x00B75E58,PlayerState,src/wonline.cpp::?PlayerState@<unnamed>@@3UReadinessDialogState@1@A,WOL server reset and copies address the first member. The cell initializer and player-ready stores independently identify offsets 248 and 252.
+0x00845550,LastGroupSelectionTime,?LastGroupSelectionTime@@3HA,0x007311C0 stores timeGetTime() after testing the elapsed time for repeated group selection
+0x00845554,LastSelectedGroup,?LastSelectedGroup@@3HA,0x007311C0 compares the group with its argument before reselecting and stores the argument on a new selection
+0x00845558,LastRadarEventRecallTime,?LastRadarEventRecallTime@@3HA,0x00734120 uses the elapsed time to choose the previous radar event and then stores timeGetTime()
+0x0084555C,LastCheerFrame,?LastCheerFrame@@3HA,0x00730F30 compares this frame plus MaximumCheerRate with Frame and updates it when sending ALL_CHEER
+0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
+0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
