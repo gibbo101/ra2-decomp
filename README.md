@@ -11,7 +11,7 @@ over real objects or hard-coded addresses are rejected however well they score.
 `docs/AGENTS.md` holds the rules the agents follow and every lesson learned. Pull requests
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
-**Status (8 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
+**Status (9 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
 of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its 19,353 functions,
 and the other 6 are hand-written assembly routines reconstructed from the executable. Each function is checked on
 its own, and `tools/exelink/` links the whole executable from our objects, every function and
@@ -28,9 +28,10 @@ checksum) the whole file has the retail CD's SHA-256. This is where its bytes co
 
 Because everything is pinned to its retail address, the build is not yet relocatable: adding a
 class member or a virtual function and relinking breaks the layout. A plain VC6 link with no
-pinning already succeeds: all 457 objects link with no unresolved or duplicate symbols
+pinning already succeeds: all 466 objects link with no unresolved or duplicate symbols
 (`tools/exelink/link_diag.py --strict`). The next milestone is the original's link order, so
-that this unpinned link reproduces the retail SHA-256 as well.
+that this unpinned link reproduces the retail SHA-256 as well. With the objects in the original's
+module order, it already places 18,925 of 19,353 functions in the original's order.
 `docs/PLAN.md` has the method, and `docs/rounds/` records every batch. Live progress,
 updated on every push:
 https://bytematch.dev/gibbo101/ra2-decomp

@@ -427,6 +427,7 @@ extern "C" const CLSID CLSID_SpawnManagerClass, CLSID_SlaveManagerClass, CLSID_C
 void SchemeLibrary_Destroy(void);
 void Free_Mouse_Shapes(void);
 void Net2Shutdown_Network(void);
+void Free_Vocs(void);
 extern DynamicVectorClass<MixFileClass *> ExpandMix;
 extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
 
@@ -1003,7 +1004,6 @@ void SchemeLibrary_Destroy(void);
 
 void Free_Mouse_Shapes(void);
 void Net2Shutdown_Network(void);
-void Free_Vocs(void);
 void Shutdown_Network(void);
 void Audio_File_Shutdown(void);
 void FUN_007B86B0(void);

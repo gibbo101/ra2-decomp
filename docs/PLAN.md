@@ -3,7 +3,7 @@
 Status, 8 December 2026: every function is matched or reconstructed: 99.9% of game code by size
 matches (19,347 of 19,353 functions; the other 6 are reconstructed assembly), landed in batches module by module.
 The pinned link in `tools/exelink/`, with the CD release's link metadata put back, rebuilds the
-whole retail CD 1.001 file byte for byte (MD5 `937b14db…`). An unpinned VC6 link of all 457
+whole retail CD 1.001 file byte for byte (MD5 `937b14db…`). An unpinned VC6 link of all 466
 objects succeeds with no unresolved or duplicate symbols; next is the original's link order, so
 that it reproduces the file too. `docs/rounds/` records each round;
 `docs/REMATCH.md` lists matched functions that still need a natural form.

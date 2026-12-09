@@ -50,7 +50,7 @@ complete object set at linker-assigned addresses. It uses VC6's normal entry poi
 runtime and import libraries, with `/OPT:REF /OPT:NOICF`. The command succeeds when
 LINK exits successfully and writes a fresh `build/exelink/link_strict/strict.exe`.
 The report and LINK log in the same directory list any unresolved and duplicate symbols.
-All 457 objects link with none of either. This step can run without a retail executable.
+All 466 objects link with none of either. This step can run without a retail executable.
 
 To include the Win32 resources in a strict link, add
 `--artwork-from orig/gamemd.exe`. RC builds the dialog, menu and version templates
