@@ -298,17 +298,15 @@ void ParticleTypeClass::Detach(AbstractClass const * target, bool all)
 // FUNCTION: GAMEMD 0x006458D0
 ParticleBehaviorType Particle_Behavior_From_Name(char const * name)
 {
-	static char const * _BehaviorNames[BEHAVIOR_COUNT] = {
+	static char const * _BehaviorNames[] = {
 		"Gas",
 		"Smoke",
 		"Fire",
 		"Spark",
-		"Railgun",
-		"Web",
-		"WeakGas"
+		"Railgun"
 	};
 
-	for (ParticleBehaviorType behavior = BEHAVIOR_FIRST; behavior < BEHAVIOR_COUNT; behavior++) {
+	for (ParticleBehaviorType behavior = BEHAVIOR_FIRST; behavior < ARRAY_SIZE(_BehaviorNames); behavior++) {
 		if (!strcmpi(name, _BehaviorNames[behavior])) {
 			return(behavior);
 		}

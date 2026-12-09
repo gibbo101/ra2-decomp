@@ -2232,6 +2232,7 @@ address,name,symbol,evidence
 0x00AC5028,CELL_LEPTON_DIAG,src/psystype.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E18 in src/psystype.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC5080,LEVEL_LEPTON_H,src/psystype.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E36 in src/psystype.cpp initializes it; 4 references in 4 matched functions agree
 0x00836EE0,Particle_System_Behavior_From_Name::_BehaviorNames,src/psystype.cpp::_?_BehaviorNames@?1??Particle_System_Behavior_From_Name@@YI?AW4ParticleSystemBehaviorType@@PBD@Z@4PAPBDA,In src/psystype.cpp its; 4 references in 2 matched functions agree
+0x008370BC,Particle_Behavior_From_Name::_BehaviorNames,src/ptype.cpp::_?_BehaviorNames@?1??Particle_Behavior_From_Name@@YI?AW4ParticleBehaviorType@@PBD@Z@4PAPBDA,Particle_Behavior_From_Name at 0x006458D0 walks five 4-byte name pointers from 0x008370BC to the exclusive end 0x008370D0.
 0x00AC5098,CELL_LEPTON_DIAG,src/ptype.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/ptype.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC50F0,LEVEL_LEPTON_H,src/ptype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/ptype.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC6650,CELL_LEPTON_DIAG,src/queue.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/queue.cpp initializes it; 4 references in 4 matched functions agree
