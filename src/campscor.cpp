@@ -51,6 +51,8 @@
 // _$E49
 
 int DAT_0089E050;
+char * DAT_0081B1E0 = "wolhost.pcx";
+char * DAT_0081B1E4 = "wolacpt.pcx";
 int DAT_0081B1E8 = -1;
 
 #include "campaignscore.h"
@@ -1058,8 +1060,6 @@ int __fastcall FUN_0046F880(int index)
 }
 
 #include "srfcache.h"
-char * DAT_0081B1E0 = "wolhost.pcx";
-char * DAT_0081B1E4 = "wolacpt.pcx";
 void __fastcall FUN_004E49A0(HWND dialog, int combo, int value);
 void __fastcall Select_Color_Combo(HWND dialog, int combo, int value);
 void __fastcall FUN_00603D30(HWND item, Surface * surface);

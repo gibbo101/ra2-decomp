@@ -757,7 +757,7 @@ BOOL CALLBACK FUN_0052D790(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	return(0);
 }
 
-int DAT_00825C80 = -1;
+extern int DAT_00825C80;
 
 // FUNCTION: GAMEMD 0x0052D870
 BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -826,10 +826,10 @@ extern const char * DAT_00822774[];
 int DAT_00A8F7A8;
 HWND DAT_00A8F7B0;
 unsigned __int64 DAT_00A8F7A0;
-int DAT_00825C20 = -1;
-int DAT_00825C74 = -1;
-int DAT_00825C78 = -1;
-int DAT_00825C7C = -1;
+extern int DAT_00825C20;
+extern int DAT_00825C74;
+extern int DAT_00825C78;
+extern int DAT_00825C7C;
 extern const char * DAT_00825C68;
 extern const char * DAT_00825C6C;
 extern const char * DAT_00825C70;
@@ -872,7 +872,7 @@ void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 void Planning_Reset_State(void);
 void Show_Who_Was_Responsible(void);
 extern unsigned char DAT_008A00A0;
-int DAT_00825C84 = -1;
+extern int DAT_00825C84;
 
 static void Cheat_Disable(void)
 {
@@ -2767,8 +2767,7 @@ void FUN_00734120(void);
 BuildingClass * FUN_007342A0(void);
 BuildingClass * FUN_007342B0(void);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
-int DAT_00825C88 = -1;
-
+extern int DAT_00825C88;
 
 class CreateTeamCommandClass : public CommandClass
 {
@@ -4928,7 +4927,7 @@ ThemeType Fetch_Main_Menu_Theme(void)
 }
 
 extern IDirectDraw * DirectDrawObject;
-int DAT_00825C8C = -1;
+extern int DAT_00825C8C;
 int FUN_004E6190(void);
 int Get_RDTSC_CPU_Speed(void);
 char const * Get_CPU_Type_Name(void);
@@ -5917,17 +5916,24 @@ static bool Bootstrap(void)
 
 bool NoExceptionHandler = false;
 
-const char * DAT_00825C68 = "all1";
-
-const char * DAT_00825C6C = "sov1";
-
-const char * DAT_00825C70 = "tut1";
-
 char DAT_00A8F5B4[128];
 
+
+
+int DAT_00825C20 = -1;
 CheatEntryStruct OriginalCheats[] = {
 	{ &VisceroidsAsSnoBees, "PENGO", " PG", false },
 	{ &Just4Fun, "THETEAM", NULL, false },
 	{ &Options.AllowHiResModes, "HIRES", " RS", false },
 	{ &Debug_IngameModeChange, "TOGGLE", NULL, true },
 };
+const char * DAT_00825C68 = "all1";
+const char * DAT_00825C6C = "sov1";
+const char * DAT_00825C70 = "tut1";
+int DAT_00825C74 = -1;
+int DAT_00825C78 = -1;
+int DAT_00825C7C = -1;
+int DAT_00825C80 = -1;
+int DAT_00825C84 = -1;
+int DAT_00825C88 = -1;
+int DAT_00825C8C = -1;
