@@ -5261,10 +5261,8 @@ class CreateGameDialogControl : public WonlineStringDialogControl
 };
 
 BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND, UINT, WPARAM, LPARAM);
-BOOL CALLBACK WOL_Game_Options_Proc(HWND, UINT, WPARAM, LPARAM);
 MultiplayerGameMode * First_Game_Mode(void);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
-void __fastcall Seat_First_Player(int slot);
 void FUN_0072CF40(void);
 extern int g_MaxPlayers;
 extern int DAT_008316A4;
@@ -16847,6 +16845,9 @@ static inline wchar_t const * Wonline_Text(char const * label, int line) { retur
 
 // SYNTHETIC: GAMEMD 0x007AC630
 // ??_GCreateGameDialogControl@@UAEPAXI@Z
+
+BOOL CALLBACK WOL_Game_Options_Proc(HWND, UINT, WPARAM, LPARAM);
+void __fastcall Seat_First_Player(int slot);
 
 // FUNCTION: GAMEMD 0x00789B60
 bool __fastcall FUN_00789B60(void)
