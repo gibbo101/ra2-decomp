@@ -133,8 +133,6 @@
 unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
 extern int WestwoodOnline_Tournament;
-int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
-static int Extract_Uncompressed_Events(void * buf, int bufsize);
 namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
 #include "mission.h"
 int DAT_00B04468;
@@ -3670,6 +3668,9 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 	}
 	return retcode;
 }
+
+int __fastcall Extract_Compressed_Events(void * buf, int bufsize);
+static int Extract_Uncompressed_Events(void * buf, int bufsize);
 
 static int Breakup_Receive_Packet(void * buf, int bufsize)
 {

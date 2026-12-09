@@ -186,7 +186,9 @@ class FootClass : public TechnoClass
 		virtual bool Should_Delete_Off_Map(void);
 		virtual bool Is_Considered_Slow(void);
 		bool Is_Entering_Structure(void) const;
+		virtual bool Is_In_Team(void) const override {return(Team!=NULL);};
 		virtual bool Deploy_To_Fire(void) const {return(false);};
+		virtual bool Occupies_Cells(void) const override {return(IsOccupyingCell);};
 		virtual void AddSensorsAt(Cell cell);
 		virtual void RemoveSensorsAt(Cell cell);
 		virtual Coord Likely_Coord(void) const;
@@ -196,7 +198,10 @@ class FootClass : public TechnoClass
 		virtual bool Stop_Driver(void);
 		virtual bool Is_Docked_For_Repair(void);
 		virtual bool ChronoWarpTo(Coord dest);
-		virtual void Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & xy, Rect const & rect, Dir256 rotation=DIR_N, int scale=0x0100, int zadjust=0, ZGradientType zgrad=ZGRAD_GROUND, bool=false, int brightness=0, unsigned short tint=0, ShapeSet const * zshapefile=0, int zshapenum=0, Point2D zoff=Point2D(0,0), ShapeFlags_Type flags=SHAPE_NORMAL) const;
+		virtual void Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & xy, Rect const & rect, Dir256 rotation=DIR_N, int scale=0x0100, int zadjust=0, ZGradientType zgrad=ZGRAD_GROUND, bool zwrite=false, int brightness=0, unsigned short tint=0, ShapeSet const * zshapefile=0, int zshapenum=0, Point2D zoff=Point2D(0,0), ShapeFlags_Type flags=SHAPE_NORMAL) const
+		{
+			Techno_Draw_Object(shapefile, shapenum, xy, rect, rotation, scale, zadjust, zgrad, zwrite, brightness, tint, zshapefile, zshapenum, zoff, flags);
+		}
 		virtual void Draw_A_VXL(VoxelDataStruct const & voxeldata, int frame, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, int brightness, ShapeFlags_Type flags, int unknown) const;
 		virtual void Berzerk(void) {};
 		virtual void Start_Fear(void) {};
@@ -228,7 +233,6 @@ class FootClass : public TechnoClass
 		bool Is_Recruitable(HouseClass const * house=NULL) const;
 		bool Is_On_Priority_Mission(void) const;
 		virtual bool Is_Moving_Onto_Bridge(TechnoClass * docker = NULL) const override;
-		virtual bool Occupies_Cells(void) const override {return(IsOccupyingCell);};
 		virtual void Delete_Me(void) override;
 
 		virtual bool In_Air(void) const override;
@@ -288,7 +292,6 @@ class FootClass : public TechnoClass
 		virtual int Do_MISSION_RESCUE(void) override;
 		virtual int Do_MISSION_PATROL(void) override;
 		virtual bool Is_Allowed_To_Recloak(void) const override;
-		virtual bool Is_In_Team(void) const override {return(Team!=NULL);};
 		virtual void Advance_Waypoint_Path(void) override;
 		void Remove_From_Team(void) {if (Team != NULL) Team->Remove(this);}
 		double Threat_Avoidance_Value(void) const;
@@ -326,10 +329,8 @@ class FootClass : public TechnoClass
 		PathStruct * Find_Path(Cell const & dest, FacingType * final_moves, int maxlen, MoveType threshhold, int path_offset, int avoidance);
 };
 
-inline void FootClass::Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & xy, Rect const & rect, Dir256 rotation, int scale, int zadjust, ZGradientType zgrad, bool zwrite, int brightness, unsigned short tint, ShapeSet const * zshapefile, int zshapenum, Point2D zoff, ShapeFlags_Type negflags) const
-{
-	Techno_Draw_Object(shapefile, shapenum, xy, rect, rotation, scale, zadjust, zgrad, zwrite, brightness, tint, zshapefile, zshapenum, zoff, negflags);
-}
+inline Cell FootClass::GetLastFlightMapCoords(void) const { return(LastFlightMapCoords); }
+inline void FootClass::SetLastFlightMapCoords(Cell coord) { LastFlightMapCoords = coord; }
 
 inline FootClass * AbstractClass::As_FootClass(void)
 {

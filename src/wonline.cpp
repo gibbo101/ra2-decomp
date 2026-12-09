@@ -995,8 +995,6 @@ bool g_GameStartRequested;
 int g_IsChannelCreator;
 int DAT_00B77E14;
 int DAT_00B73A20;
-wchar_t DAT_00B75F6C[256];
-wchar_t DAT_00B76238[128];
 int DAT_00B77D70;
 int DAT_00B77A88;
 
@@ -1004,12 +1002,8 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag);
 
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 
-void __fastcall Set_Player_Ping(HWND dialog, int side, int flag);
 int g_PlayerPings[MAX_PLAYERS];
 void __fastcall FUN_005EDDE0(HWND dialog, bool enable);
-void FUN_005E9850(void);
-void FUN_0072CF90(void);
-void __fastcall Release_Slot_By_Name(char const * name);
 
 static inline Wstring Narrow_Text(wchar_t const * text)
 {
@@ -3607,6 +3601,10 @@ int __fastcall Join_Lobby(bool flag);
 bool FUN_0077CF40(void);
 void __fastcall Store_User_Ping(char const * name, int ping);
 
+void __fastcall Set_Player_Ping(HWND dialog, int side, int flag);
+void FUN_005E9850(void);
+void FUN_0072CF90(void);
+void __fastcall Release_Slot_By_Name(char const * name);
 void __fastcall Close_Wonline_Wait(unsigned int mask);
 
 // FUNCTION: GAMEMD 0x00785740
@@ -6995,6 +6993,8 @@ static inline wchar_t * Wide_Squad_Name(User const & user)
 	return Narrow_To_Wide((char const *)user.squadname);
 }
 
+wchar_t DAT_00B76238[128];
+
 // FUNCTION: GAMEMD 0x0078F200
 wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 {
@@ -7053,6 +7053,8 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	}
 	return DAT_00B76238;
 }
+
+wchar_t DAT_00B75F6C[256];
 
 // FUNCTION: GAMEMD 0x0078F5C0
 wchar_t * __fastcall Ping_Tooltip(wchar_t const * name)

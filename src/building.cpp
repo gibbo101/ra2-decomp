@@ -9524,15 +9524,10 @@ bool BuildingClass::FUN_00459CA0(void) const
 // TechnoClass::Get_Z_Gradient
 
 // FUNCTION: GAMEMD 0x00459DB0
-Cell TechnoClass::GetLastFlightMapCoords(void) const
-{
-	return(CELL_NONE);
-}
+// TechnoClass::GetLastFlightMapCoords
 
 // FUNCTION: GAMEMD 0x00459DC0
-void TechnoClass::SetLastFlightMapCoords(Cell coord)
-{
-}
+// TechnoClass::SetLastFlightMapCoords
 
 // FUNCTION: GAMEMD 0x00459DD0
 // TechnoClass::Is_Allowed_To_Leave_Map
@@ -9541,46 +9536,25 @@ void TechnoClass::SetLastFlightMapCoords(Cell coord)
 // TechnoClass::Advance_Waypoint_Path
 
 // FUNCTION: GAMEMD 0x00459DF0
-bool TechnoClass::EnterGrinder(void)
-{
-	return(false);
-}
+// TechnoClass::EnterGrinder
 
 // FUNCTION: GAMEMD 0x00459E00
-bool TechnoClass::EnterBioReactor(void)
-{
-	return(false);
-}
+// TechnoClass::EnterBioReactor
 
 // FUNCTION: GAMEMD 0x00459E10
-bool TechnoClass::EnterTankBunker(void)
-{
-	return(false);
-}
+// TechnoClass::EnterTankBunker
 
 // FUNCTION: GAMEMD 0x00459E20
-bool TechnoClass::EnterBattleBunker(void)
-{
-	return(false);
-}
+// TechnoClass::EnterBattleBunker
 
 // FUNCTION: GAMEMD 0x00459E30
-bool TechnoClass::GarrisonStructure(void)
-{
-	return(false);
-}
+// TechnoClass::GarrisonStructure
 
 // FUNCTION: GAMEMD 0x00459E40
-bool TechnoClass::IsParalyzed(void) const
-{
-	return(false);
-}
+// TechnoClass::IsParalyzed
 
 // FUNCTION: GAMEMD 0x00459E50
-bool TechnoClass::Crash(ObjectClass * killer)
-{
-	return(false);
-}
+// TechnoClass::Crash
 
 // FUNCTION: GAMEMD 0x00459E60
 // TechnoClass::Draw_Action_Line

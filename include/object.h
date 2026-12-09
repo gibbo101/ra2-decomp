@@ -135,7 +135,7 @@ class ObjectClass : public AbstractClass
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const;
 		virtual LayerType In_Which_Layer(void) const;
 		virtual bool Considered_Vehicle(void) const;
-		virtual bool IsStrange(void) const;
+		virtual bool IsStrange(void) const {return(false);}
 		virtual TechnoTypeClass const * Techno_Type_Class(void) const;
 		__declspec( property( get=Techno_Type_Class) ) TechnoTypeClass const * TClass;
 		virtual ObjectTypeClass const * Class_Of(void) const {return(0);}
@@ -280,11 +280,11 @@ class ObjectClass : public AbstractClass
 		__declspec( property( get=Get_Height_AGL, put=Set_Height_AGL ) ) int HeightAGL;
 
 		virtual int Get_Height(void) const;
-		virtual bool IsBeingWarpedOut(void) const;
-		virtual bool IsWarpingIn(void) const;
-		virtual bool IsWarpingSomethingOut(void) const;
-		virtual bool IsNotWarping(void) const;
-		virtual LightConvertClass * GetRemapColour(void) const;
+		virtual bool IsBeingWarpedOut(void) const {return(false);}
+		virtual bool IsWarpingIn(void) const {return(false);}
+		virtual bool IsWarpingSomethingOut(void) const {return(false);}
+		virtual bool IsNotWarping(void) const {return(true);}
+		virtual LightConvertClass * GetRemapColour(void) const {return(NULL);}
 		void Set_Height(int height);
 		void Set_Ambient_Sound(int sound);
 

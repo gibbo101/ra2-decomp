@@ -19,7 +19,7 @@ class AircraftClass : public FootClass, public IFlyControl
 		AircraftTypeClass * Class;
 
 		AircraftClass(AircraftTypeClass const * type = NULL, HouseClass * house = NULL);
-		AircraftClass(NoInitClass const & x) : BASECLASS(x) {};
+		AircraftClass(NoInitClass const & x);
 		virtual ~AircraftClass(void) override;
 
 		virtual HRESULT STDMETHODCALLTYPE GetClassID(CLSID * retval) override;

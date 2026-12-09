@@ -92,6 +92,7 @@ static inline int Min_Ref(int a, int b) { return (b < a) ? b : a; }
 
 #include "house.h"
 #include "lightcon.h"
+#include "overtype.h"
 
 extern int DAT_007F5BE4;
 extern int WideScreenThreshold;
@@ -248,7 +249,6 @@ Point2D MapPreviewClass::Cell_To_Preview_Pixel(Cell cell) const
 	return(Point2D(x / 60, y / 30));
 }
 
-#include "overtype.h"
 void __cdecl FUN_004068E0(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x00641140

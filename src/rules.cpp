@@ -62,16 +62,7 @@ void SchemeLibrary_Free(void);
 void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 int Game_Mode_Total(void);
-namespace Powerups {
-extern int Weights[19];
-extern AnimType Anims[19];
-extern double Arguments[19];
-extern bool Naval[19];
-}
 extern int DAT_008427CC;
-void __fastcall FUN_006CFD20(int button, int slot);
-int __fastcall FUN_006CFCC0(char const * name);
-void __fastcall FUN_006CFDB0(int count);
 
 // SYNTHETIC: GAMEMD 0x00664B10 SYMBOL
 // _$E2
@@ -2343,6 +2334,13 @@ bool RulesClass::AI(CCINIClass const & ini)
 
 #include "trim.h"
 
+namespace Powerups {
+extern int Weights[19];
+extern AnimType Anims[19];
+extern double Arguments[19];
+extern bool Naval[19];
+}
+
 // FUNCTION: GAMEMD 0x00673E80
 bool RulesClass::Powerups(CCINIClass const & ini)
 {
@@ -2475,6 +2473,10 @@ bool RulesClass::Do_Movies(CCINIClass const & ini)
 	}
 	return(false);
 }
+
+void __fastcall FUN_006CFD20(int button, int slot);
+int __fastcall FUN_006CFCC0(char const * name);
+void __fastcall FUN_006CFDB0(int count);
 
 // FUNCTION: GAMEMD 0x00674650
 bool RulesClass::Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplayer)

@@ -39,6 +39,21 @@
 #include "warhead.h"
 #include "weapon.h"
 
+inline RTTIType BuildingTypeClass::Fetch_RTTI(void) const
+{
+	return(RTTI_BUILDINGTYPE);
+}
+
+inline int BuildingTypeClass::Fetch_Object_Size(void) const
+{
+	return(sizeof(*this));
+}
+
+inline int BuildingTypeClass::Fetch_Heap_ID(void) const
+{
+	return(HeapID);
+}
+
 // SYNTHETIC: GAMEMD 0x0045AFA0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0045AFD0 SYMBOL
@@ -1888,22 +1903,13 @@ Dir256 BuildingTypeClass::Deploy_Facing(void) const
 // ??0Cell@@QAE@XZ
 
 // FUNCTION: GAMEMD 0x00465D90
-RTTIType BuildingTypeClass::Fetch_RTTI(void) const
-{
-	return(RTTI_BUILDINGTYPE);
-}
+// BuildingTypeClass::Fetch_RTTI
 
 // FUNCTION: GAMEMD 0x00465DA0
-int BuildingTypeClass::Fetch_Object_Size(void) const
-{
-	return(sizeof(*this));
-}
+// BuildingTypeClass::Fetch_Object_Size
 
 // FUNCTION: GAMEMD 0x00465DB0
-int BuildingTypeClass::Fetch_Heap_ID(void) const
-{
-	return(HeapID);
-}
+// BuildingTypeClass::Fetch_Heap_ID
 
 // SYNTHETIC: GAMEMD 0x00465DC0
 // ??_GBuildingTypeClass@@UAEPAXI@Z

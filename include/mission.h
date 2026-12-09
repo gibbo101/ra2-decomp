@@ -50,7 +50,7 @@ class MissionClass : public ObjectClass
 		virtual void  Override_Mission(MissionType mission, AbstractClass *, AbstractClass *);
 		virtual bool Restore_Mission(void);
 		virtual bool Has_Suspended_Mission(void) const;
-		virtual bool Ready_To_Next_Mission(void) const;
+		virtual bool Ready_To_Next_Mission(void) const {return(true);}
 
 		virtual int Do_MISSION_SLEEP(void);
 		virtual int Do_MISSION_HARMLESS(void);

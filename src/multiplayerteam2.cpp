@@ -24,8 +24,8 @@ FirewallHelperClass::FirewallHelperClass(void)
 #include "stimer.h"
 #include "timer.h"
 #include "ipxaddr.h"
-#include "ipxmgr.h"
 #include "rawfile.h"
+#include "ipxmgr.h"
 #include "session.h"
 #include "wspudp.h"
 

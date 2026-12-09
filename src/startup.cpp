@@ -380,22 +380,11 @@ void Audio_Shutdown(void);
 #include "wolopt.h"
 #include <wchar.h>
 
-extern int SidebarWidth;
 void __cdecl FUN_004068E0(char const *, ...);
-namespace Powerups { extern bool Naval[19]; }
-int Get_Performance_Profile(void);
-extern "C" void __cdecl set_control_word(void);
 extern TiberianSunClassFactory TibSunFactory;
 int DAT_00A8F784;
-namespace CopyProtection { bool IsLauncherRunning(void); bool NotifyLauncher(void); }
 namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
 int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
-void __cdecl Start_Mouse_Thread(void);
-void __fastcall Mono_Window_Init(HINSTANCE, HWND, bool);
-void Planning_Reset(void);
-void FUN_0052CB80(void);
-int FUN_004C1600(void);
-int FUN_004C16A0(void);
 int __fastcall Audio_File_Init(int, int);
 int __fastcall Audio_File_Record(char const *);
 int __fastcall Audio_File_Open_Stream(char const *);
@@ -608,6 +597,18 @@ static void Read_Setup_Options(RawFileClass *config_file)
 		}
 	}
 }
+
+extern int SidebarWidth;
+namespace Powerups { extern bool Naval[19]; }
+int Get_Performance_Profile(void);
+extern "C" void __cdecl set_control_word(void);
+namespace CopyProtection { bool IsLauncherRunning(void); bool NotifyLauncher(void); }
+void __cdecl Start_Mouse_Thread(void);
+void __fastcall Mono_Window_Init(HINSTANCE, HWND, bool);
+void Planning_Reset(void);
+void FUN_0052CB80(void);
+int FUN_004C1600(void);
+int FUN_004C16A0(void);
 
 // FUNCTION: GAMEMD 0x006BB9A0
 int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int command_show)

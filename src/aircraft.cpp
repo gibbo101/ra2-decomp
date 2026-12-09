@@ -86,6 +86,8 @@ inline ObjectTypeClass const * AircraftClass::Class_Of(void) const
 	return(Class);
 }
 
+inline AircraftClass::AircraftClass(NoInitClass const & x) : BASECLASS(x) {}
+
 
 // SYNTHETIC: GAMEMD 0x00413AC0 SYMBOL
 // _$E117
@@ -3251,16 +3253,10 @@ bool AircraftClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 // TechnoClass::IsDisguised
 
 // FUNCTION: GAMEMD 0x0041C020
-bool TechnoClass::IsDisguisedAs(HouseClass *) const
-{
-	return(Disguised);
-}
+// TechnoClass::IsDisguisedAs
 
 // FUNCTION: GAMEMD 0x0041C030
-void TechnoClass::ClearDisguise(void)
-{
-	Disguised = false;
-}
+// TechnoClass::ClearDisguise
 
 // FUNCTION: GAMEMD 0x0041C040
 // TechnoClass::Random_Animate
@@ -3299,16 +3295,10 @@ void TechnoClass::ClearDisguise(void)
 // FootClass::Fixup_Path
 
 // FUNCTION: GAMEMD 0x0041C150
-Cell FootClass::GetLastFlightMapCoords(void) const
-{
-	return(LastFlightMapCoords);
-}
+// FootClass::GetLastFlightMapCoords
 
 // FUNCTION: GAMEMD 0x0041C160
-void FootClass::SetLastFlightMapCoords(Cell coord)
-{
-	LastFlightMapCoords = coord;
-}
+// FootClass::SetLastFlightMapCoords
 
 // FUNCTION: GAMEMD 0x0041C170
 // AircraftClass::Fetch_Object_Size

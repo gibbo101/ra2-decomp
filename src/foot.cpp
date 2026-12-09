@@ -4393,10 +4393,7 @@ void FootClass::Jumpjet_OccupyCell(Cell cell)
 // ObjectClass::Class_Of
 
 // FUNCTION: GAMEMD 0x004E0140
-bool MissionClass::Ready_To_Next_Mission(void) const
-{
-	return(true);
-}
+// MissionClass::Ready_To_Next_Mission
 
 // FUNCTION: GAMEMD 0x004E0150
 // TechnoClass::Turret_Facing

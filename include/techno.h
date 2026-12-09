@@ -365,14 +365,14 @@ class TechnoClass : public RadioClass
 		virtual DirType Barrel_Pitch(AbstractClass * target) const;
 		virtual bool Is_In_Same_Zone(Coord const & coord) const;
 		virtual int How_Many_Survivors(void) const;
-		virtual int Anti_Air(void) const {return(0);}
-		virtual int Anti_Armor(void) const {return(0);}
-		virtual int Anti_Infantry(void) const {return(0);}
+		virtual int Anti_Air(void) const;
+		virtual int Anti_Armor(void) const;
+		virtual int Anti_Infantry(void) const;
 		virtual void GotHijacked(void);
 		virtual int What_Weapon_Should_I_Use(AbstractClass * target) const;
 		virtual int SelectNavalTargeting(AbstractClass * target) const;
 		virtual int Get_Z_Adjust(void) const;
-		virtual ZGradientType Get_Z_Gradient(void) const {return(ZGRAD_90DEG);}
+		virtual ZGradientType Get_Z_Gradient(void) const;
 		virtual Cell GetLastFlightMapCoords(void) const;
 		virtual void SetLastFlightMapCoords(Cell coord);
 		virtual Cell Find_Exit_Cell(TechnoClass const * techno, unsigned) const;
@@ -517,7 +517,7 @@ class TechnoClass : public RadioClass
 		virtual unsigned DisguiseAs(AbstractClass * target);
 		virtual void ClearDisguise(void);
 		virtual bool Is_Ready_To_Random_Animate(void) const;
-		virtual bool Random_Animate(void) {return(false);}
+		virtual bool Random_Animate(void);
 		virtual void vt_entry_47C(AbstractClass * target);
 		virtual void Assign_Destination(AbstractClass * target, bool = true);
 		virtual bool Enter_Idle_Mode(bool initial=false, bool = true);
@@ -714,42 +714,61 @@ class TechnoClass : public RadioClass
 		static int const BodyShape[FACING_COUNT * 4];
 };
 
-inline bool TechnoClass::Is_Allowed_To_Leave_Map(void) const { return(false); }
 inline bool TechnoClass::Is_Move_Override(void) const { return(false); }
-inline bool TechnoClass::Is_Ready_To_Move(void) const { return(true); }
-inline bool TechnoClass::Is_Renovator(void) const { return(false); }
-inline bool TechnoClass::IsIronCurtained(void) const { return(IronCurtainTimer.Value() > 0); }
-inline bool TechnoClass::CanCheer(void) const { return(false); }
-inline void TechnoClass::Cheer(bool) {}
-inline bool TechnoClass::Is_Turret_Equipped(void) const { return(TClass->IsTurretEquipped); }
-inline bool TechnoClass::CanOccupyFire(void) const { return(false); }
-inline int TechnoClass::GetOccupyRangeBonus(void) const { return(0); }
-inline int TechnoClass::GetOccupantCount(void) const { return(0); }
-inline void TechnoClass::Rocking_AI(void) {}
-inline bool TechnoClass::vt_entry_434(unsigned) const { return(false); }
-inline void TechnoClass::UpdateRefinerySmokeSystems(void) {}
-inline bool TechnoClass::IsDisguised(void) const { return(Disguised); }
 inline bool TechnoClass::Is_In_Team(void) const { return(false); }
+inline bool TechnoClass::Is_Ready_To_Move(void) const { return(true); }
 
 inline DirType TechnoClass::Turret_Facing(void) const
 {
 	return(PrimaryFacing.Current());
 }
 
+inline bool TechnoClass::Is_In_Same_Zone_As(ObjectClass const * object) const
+{
+	return(true);
+}
+
+inline int TechnoClass::Anti_Air(void) const { return(0); }
+inline int TechnoClass::Anti_Armor(void) const { return(0); }
+inline int TechnoClass::Anti_Infantry(void) const { return(0); }
+inline ZGradientType TechnoClass::Get_Z_Gradient(void) const { return(ZGRAD_90DEG); }
+inline Cell TechnoClass::GetLastFlightMapCoords(void) const { return(CELL_NONE); }
+inline void TechnoClass::SetLastFlightMapCoords(Cell coord) {}
+inline bool TechnoClass::Is_Allowed_To_Leave_Map(void) const { return(false); }
+inline bool TechnoClass::Is_Renovator(void) const { return(false); }
+inline bool TechnoClass::IsIronCurtained(void) const { return(IronCurtainTimer.Value() > 0); }
+
 inline void TechnoClass::Advance_Waypoint_Path(void)
 {
 
 }
+
+inline bool TechnoClass::EnterGrinder(void) { return(false); }
+inline bool TechnoClass::EnterBioReactor(void) { return(false); }
+inline bool TechnoClass::EnterTankBunker(void) { return(false); }
+inline bool TechnoClass::EnterBattleBunker(void) { return(false); }
+inline bool TechnoClass::GarrisonStructure(void) { return(false); }
+inline bool TechnoClass::IsParalyzed(void) const { return(false); }
+inline bool TechnoClass::CanCheer(void) const { return(false); }
+inline void TechnoClass::Cheer(bool) {}
+inline bool TechnoClass::Crash(ObjectClass * killer) { return(false); }
+inline bool TechnoClass::Is_Turret_Equipped(void) const { return(TClass->IsTurretEquipped); }
+inline bool TechnoClass::CanOccupyFire(void) const { return(false); }
+inline int TechnoClass::GetOccupyRangeBonus(void) const { return(0); }
+inline int TechnoClass::GetOccupantCount(void) const { return(0); }
+inline void TechnoClass::Rocking_AI(void) {}
+inline bool TechnoClass::vt_entry_434(unsigned) const { return(false); }
 
 inline void TechnoClass::Draw_Action_Line(bool force, int unknown) const
 {
 
 }
 
-inline bool TechnoClass::Is_In_Same_Zone_As(ObjectClass const * object) const
-{
-	return(true);
-}
+inline void TechnoClass::UpdateRefinerySmokeSystems(void) {}
+inline bool TechnoClass::IsDisguised(void) const { return(Disguised); }
+inline bool TechnoClass::IsDisguisedAs(HouseClass *) const { return(Disguised); }
+inline void TechnoClass::ClearDisguise(void) { Disguised = false; }
+inline bool TechnoClass::Random_Animate(void) { return(false); }
 
 inline TechnoClass * AbstractClass::As_TechnoClass(void)
 {

@@ -246,10 +246,7 @@ AircraftTypeClass * AircraftTypeClass::Find_Or_Make(char const * name)
 // AircraftTypeClass::Fetch_RTTI
 
 // FUNCTION: GAMEMD 0x0041CFC0
-int AircraftTypeClass::Fetch_Object_Size(void) const
-{
-	return(sizeof(AircraftTypeClass));
-}
+// AircraftTypeClass::Fetch_Object_Size
 
 // FUNCTION: GAMEMD 0x0041CFD0
 // AircraftTypeClass::Fetch_Heap_ID

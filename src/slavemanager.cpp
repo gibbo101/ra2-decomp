@@ -429,7 +429,7 @@ void SlaveManagerClass::FUN_006B04C0(void)
 }
 
 // FUNCTION: GAMEMD 0x006B0690
-inline Cell SlaveManagerClass::FUN_006B0690(void)
+Cell SlaveManagerClass::FUN_006B0690(void)
 {
 	if (As_Building(Owner)) {
 		BuildingClass * building = As_Building(Owner);
