@@ -1013,15 +1013,3 @@ boolean STDMETHODCALLTYPE HoverLocomotionClass::Is_Moving_Here(CoordStruct to)
 
 // TEMPLATE: GAMEMD 0x00517310
 // ??8?$TPoint2D@H@@QBE_NABV0@@Z
-
-unsigned char DAT_00A8F1C4;
-unsigned char DAT_00A8F1C5;
-unsigned char DAT_00A8F1C6;
-
-// FUNCTION: GAMEMD 0x00517340
-void FUN_00517340(void)
-{
-	DAT_00A8F1C4 = 0;
-	DAT_00A8F1C5 = 0;
-	DAT_00A8F1C6 = 0;
-}

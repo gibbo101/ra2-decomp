@@ -254,8 +254,29 @@ class BlitTransXlatAlphaZRead : public Blitter {
 			}
 		}
 
+		virtual void Blit_Copy_Tinted(void * dest, void const * source, int length, int z_min, void * z_buff, void * a_buff, int alpha_level, int warp_offset, unsigned short tint) const override
+		{
+			unsigned short *zb = (unsigned short *)z_buff;
+			unsigned short *ap = (unsigned short *)a_buff;
+			const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
+
+			for (int index = 0; index < length; index++) {
+				if (z_min < *zb++) {
+					unsigned char color = *(unsigned char const *)source;
+					if (color != 0) {
+						*((T *)dest) = TranslateTable[color | aLUT[*ap]] | tint;
+					}
+				}
+				source = ((unsigned char *)source) + 1;
+				dest = ((T *)dest) + 1;
+
+				zb = Blit_Wrap_Z_Buffer(zb);
+				ap++;
+				ap = Blit_Wrap_A_Buffer(ap);
+			}
+		}
+
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, void * z_buff = NULL, void * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
-		virtual void Blit_Copy_Tinted(void * dest, void const * source, int length, int z_min, void * z_buff, void * a_buff, int alpha_level, int warp_offset, unsigned short tint) const override;
 		virtual void Blit_Move_Tinted(void * dest, void const * source, int length, int z_min, void * z_buff, void * a_buff, int alpha_level, unsigned short tint) const override {Blit_Copy_Tinted(dest, source, length, z_min, z_buff, a_buff, alpha_level, 0, tint);}
 
 	private:

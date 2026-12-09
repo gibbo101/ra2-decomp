@@ -342,7 +342,7 @@ void __stdcall Release_Font(BitFont * font)
 // ??0RGBClass@@QAE@EEE@Z
 
 // FUNCTION: GAMEMD 0x004355D0
-int Drawing::RGB_To_Int(int red, int green, int blue)
+inline int Drawing::RGB_To_Int(int red, int green, int blue)
 {
 	return ((red >> DSurface::RedLeft) << DSurface::RedRight)
 		| ((green >> DSurface::GreenLeft) << DSurface::GreenRight)

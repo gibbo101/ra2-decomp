@@ -1499,29 +1499,6 @@ void ConvertClass::Reinitialize_Hicolor_Tables(int redleft, int redright, int gr
 // ?BlitForward@?$BlitTransXlatAlphaZRead@G@@UBEXPAXPBXHH00HH@Z
 // TEMPLATE: GAMEMD 0x00494C40
 // ?Blit_Copy_Tinted@?$BlitTransXlatAlphaZRead@G@@UBEXPAXPBXHH00HHG@Z
-template<class T>
-void BlitTransXlatAlphaZRead<T>::Blit_Copy_Tinted(void * dest, void const * source, int length, int z_min, void * z_buff, void * a_buff, int alpha_level, int warp_offset, unsigned short tint) const
-{
-	unsigned short *zb = (unsigned short *)z_buff;
-	unsigned short *ap = (unsigned short *)a_buff;
-	const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
-
-	for (int index = 0; index < length; index++) {
-		if (z_min < *zb++) {
-			unsigned char color = *(unsigned char const *)source;
-			if (color != 0) {
-				*((T *)dest) = TranslateTable[color | aLUT[*ap]] | tint;
-			}
-		}
-		source = ((unsigned char *)source) + 1;
-		dest = ((T *)dest) + 1;
-
-		zb = Blit_Wrap_Z_Buffer(zb);
-		ap++;
-		ap = Blit_Wrap_A_Buffer(ap);
-	}
-}
-
 // TEMPLATE: GAMEMD 0x00494D20
 // ?BlitBackward@?$BlitTransXlatAlphaZRead@G@@UBEXPAXPBXHH00H@Z
 // TEMPLATE: GAMEMD 0x00494D50
@@ -1769,54 +1746,6 @@ void BlitTransXlatAlphaZRead<T>::Blit_Copy_Tinted(void * dest, void const * sour
 // ?Blit@?$RLEBlitTransXlatAlphaZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498150
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlatAlphaZRead@G@@UBEXPAXPBXHHH00HH0G@Z
-template<class T>
-void RLEBlitTransXlatAlphaZRead<T>::Blit_Copy_Tinted(void * dest, void const * source, int length, int leadskip, int z_min, void * z_buff, void * a_buff, int alpha_level, int warp_offset, void * zshape, unsigned short tint) const
-{
-	unsigned char const * sptr = (unsigned char const *)source;
-	T * dptr = (T *)dest;
-	unsigned short* zp = (unsigned short*)(z_buff);
-	unsigned short* ap = (unsigned short*)(a_buff);
-	const signed char* zs = (const signed char*)(zshape);
-
-	const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
-
-	if (leadskip > 0) {
-		int transcount = Skip_Leading_Pixels(sptr, leadskip);
-		dptr += transcount;
-		length -= transcount;
-
-		zp += transcount;
-		zp = Blit_Wrap_Z_Buffer(zp);
-
-		ap += transcount;
-		ap = Blit_Wrap_A_Buffer(ap);
-	}
-
-	while (length > 0) {
-		unsigned char value = *sptr++;
-
-		if (value == '\0') {
-			value = *sptr++;
-			length -= value;
-			dptr += value;
-			zp += value;
-			zs += value;
-			ap += value;
-		} else {
-			if ((z_min - (int)*zs++) < (int)*zp++) {
-				*dptr++ = TranslateTable[value | aLUT[*ap]] | tint;
-				length--;
-			} else {
-				dptr++;
-				length--;
-			}
-			ap++;
-		}
-		zp = Blit_Wrap_Z_Buffer(zp);
-		ap = Blit_Wrap_A_Buffer(ap);
-	}
-}
-
 // TEMPLATE: GAMEMD 0x004982E0
 // ?Blit@?$RLEBlitTransZRemapXlatAlphaZRead@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00498490
@@ -1856,57 +1785,6 @@ void RLEBlitTransXlatAlphaZRead<T>::Blit_Copy_Tinted(void * dest, void const * s
 // ?Blit@?$RLEBlitTransXlatAlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00499280
 // ?Blit_Copy_Tinted@?$RLEBlitTransXlatAlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0G@Z
-template<class T>
-void RLEBlitTransXlatAlphaZReadWrite<T>::Blit_Copy_Tinted(void * dest, void const * source, int length, int leadskip, int z_min, void * z_buff, void * a_buff, int alpha_level, int warp_offset, void * zshape, unsigned short tint) const
-{
-	unsigned char const * sptr = (unsigned char const *)source;
-	T * dptr = (T *)dest;
-	unsigned short* zp = (unsigned short*)(z_buff);
-	unsigned short* ap = (unsigned short*)(a_buff);
-	const signed char* zs = (const signed char*)(zshape);
-
-	const unsigned short* aLUT = AlphaLightingRemap->Get_Table(alpha_level);
-
-	if (leadskip > 0) {
-		int transcount = Skip_Leading_Pixels(sptr, leadskip);
-		dptr += transcount;
-		length -= transcount;
-
-		zp += transcount;
-		zp = Blit_Wrap_Z_Buffer(zp);
-
-		ap += transcount;
-		ap = Blit_Wrap_A_Buffer(ap);
-	}
-
-	while (length > 0) {
-		unsigned char value = *sptr++;
-
-		if (value == '\0') {
-			value = *sptr++;
-			length -= value;
-			dptr += value;
-			zp += value;
-			zs += value;
-			ap += value;
-		} else {
-			if ((z_min - (int)*zs) < (int)*zp) {
-				*dptr++ = TranslateTable[value | aLUT[*ap]] | tint;
-				*zp++  = z_min - *zs++;
-				length--;
-			} else {
-				zs++;
-				dptr++;
-				zp++;
-				length--;
-			}
-			ap++;
-		}
-		zp = Blit_Wrap_Z_Buffer(zp);
-		ap = Blit_Wrap_A_Buffer(ap);
-	}
-}
-
 // TEMPLATE: GAMEMD 0x00499430
 // ?Blit@?$RLEBlitTransZRemapXlatAlphaZReadWrite@G@@UBEXPAXPBXHHH00HH0@Z
 // TEMPLATE: GAMEMD 0x00499610

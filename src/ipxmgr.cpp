@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 
 #include "ipxmgr.h"
 
@@ -15,7 +16,6 @@
 #include "queue.h"
 #include "scheme.h"
 #include "session.h"
-#include "geometry.h"
 #include "stimer.h"
 #include "stringtable.h"
 #include "surface.h"
@@ -26,33 +26,33 @@
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 // SYNTHETIC: GAMEMD 0x005406E0 SYMBOL
-// _$E40
+// _$E2
 // SYNTHETIC: GAMEMD 0x00540710 SYMBOL
-// _$E43
+// _$E5
 // SYNTHETIC: GAMEMD 0x00540730 SYMBOL
-// _$E46
+// _$E8
 // SYNTHETIC: GAMEMD 0x00540750 SYMBOL
-// _$E49
+// _$E11
 // SYNTHETIC: GAMEMD 0x00540770 SYMBOL
-// _$E52
+// _$E14
 // SYNTHETIC: GAMEMD 0x00540790 SYMBOL
-// _$E55
+// _$E17
 // SYNTHETIC: GAMEMD 0x005407B0 SYMBOL
-// _$E58
+// _$E20
 // SYNTHETIC: GAMEMD 0x005407F0 SYMBOL
-// _$E61
+// _$E23
 // SYNTHETIC: GAMEMD 0x00540820 SYMBOL
-// _$E64
+// _$E26
 // SYNTHETIC: GAMEMD 0x00540850 SYMBOL
-// _$E67
+// _$E29
 // SYNTHETIC: GAMEMD 0x00540880 SYMBOL
-// _$E70
+// _$E32
 // SYNTHETIC: GAMEMD 0x00540890 SYMBOL
-// _$E73
+// _$E35
 // SYNTHETIC: GAMEMD 0x005408B0 SYMBOL
-// _$E76
+// _$E38
 // SYNTHETIC: GAMEMD 0x005408D0 SYMBOL
-// _$E13
+// _$E52
 
 struct IPXAddressRaw { int a, b, c; };
 

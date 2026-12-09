@@ -185,6 +185,9 @@ BounceResultType BounceClass::AI(void)
 	return(bounce_result);
 }
 
+// FUNCTION: GAMEMD 0x0043A0B0
+// ??0Vector3@@QAE@MMM@Z
+
 // FUNCTION: GAMEMD 0x0043A0D0
 // ??XVector3@@QAEAAV0@M@Z
 

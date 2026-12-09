@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 #include "droppod.h"
 #include "_map.h"
 #include "_rand.h"
@@ -13,7 +14,6 @@
 #include "combat.h"
 #include "coord.h"
 #include "foot.h"
-#include "geometry.h"
 #include "globals.h"
 #include "house.h"
 #include "map.h"
@@ -26,33 +26,33 @@
 #include <math.h>
 
 // SYNTHETIC: GAMEMD 0x004B58A0 SYMBOL
-// _$E81
+// _$E2
 // SYNTHETIC: GAMEMD 0x004B58D0 SYMBOL
-// _$E84
+// _$E5
 // SYNTHETIC: GAMEMD 0x004B58F0 SYMBOL
-// _$E87
+// _$E8
 // SYNTHETIC: GAMEMD 0x004B5910 SYMBOL
-// _$E90
+// _$E11
 // SYNTHETIC: GAMEMD 0x004B5930 SYMBOL
-// _$E93
+// _$E14
 // SYNTHETIC: GAMEMD 0x004B5950 SYMBOL
-// _$E96
+// _$E17
 // SYNTHETIC: GAMEMD 0x004B5970 SYMBOL
-// _$E99
+// _$E20
 // SYNTHETIC: GAMEMD 0x004B59B0 SYMBOL
-// _$E102
+// _$E23
 // SYNTHETIC: GAMEMD 0x004B59E0 SYMBOL
-// _$E105
+// _$E26
 // SYNTHETIC: GAMEMD 0x004B5A10 SYMBOL
-// _$E108
+// _$E29
 // SYNTHETIC: GAMEMD 0x004B5A40 SYMBOL
-// _$E111
+// _$E32
 // SYNTHETIC: GAMEMD 0x004B5A50 SYMBOL
-// _$E114
+// _$E35
 // SYNTHETIC: GAMEMD 0x004B5A70 SYMBOL
-// _$E117
+// _$E38
 // SYNTHETIC: GAMEMD 0x004B5A90 SYMBOL
-// _$E13
+// _$E52
 
 // FUNCTION: GAMEMD 0x004B5AB0
 DropPodLocomotionClass::DropPodLocomotionClass(void) :

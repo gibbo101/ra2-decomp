@@ -54,6 +54,38 @@
 
 #include "velocity.h"
 
+inline int AircraftClass::Fetch_Object_Size(void) const
+{
+	return(sizeof(*this));
+}
+
+inline RTTIType AircraftClass::Fetch_RTTI(void) const
+{
+	return(RTTI_AIRCRAFT);
+}
+
+inline HRESULT STDMETHODCALLTYPE AircraftClass::GetClassID(CLSID * retval)
+{
+	if (retval == NULL) return(E_POINTER);
+	*retval = CLSID_AircraftClass;
+	return(S_OK);
+}
+
+inline wchar_t const * AircraftClass::Full_Name(void) const
+{
+	return(Class->UIName);
+}
+
+inline DirType AircraftClass::Turret_Facing(void) const
+{
+	return(SecondaryFacing.Current());
+}
+
+inline ObjectTypeClass const * AircraftClass::Class_Of(void) const
+{
+	return(Class);
+}
+
 
 // SYNTHETIC: GAMEMD 0x00413AC0 SYMBOL
 // _$E117
@@ -3279,42 +3311,22 @@ void FootClass::SetLastFlightMapCoords(Cell coord)
 }
 
 // FUNCTION: GAMEMD 0x0041C170
-int AircraftClass::Fetch_Object_Size(void) const
-{
-	return(sizeof(*this));
-}
+// AircraftClass::Fetch_Object_Size
 
 // FUNCTION: GAMEMD 0x0041C180
-RTTIType AircraftClass::Fetch_RTTI(void) const
-{
-	return(RTTI_AIRCRAFT);
-}
+// AircraftClass::Fetch_RTTI
 
 // FUNCTION: GAMEMD 0x0041C190
-HRESULT STDMETHODCALLTYPE AircraftClass::GetClassID(CLSID * retval)
-{
-	if (retval == NULL) return(E_POINTER);
-	*retval = CLSID_AircraftClass;
-	return(S_OK);
-}
+// AircraftClass::GetClassID
 
 // FUNCTION: GAMEMD 0x0041C1D0
-wchar_t const * AircraftClass::Full_Name(void) const
-{
-	return(Class->UIName);
-}
+// AircraftClass::Full_Name
 
 // FUNCTION: GAMEMD 0x0041C1E0
-DirType AircraftClass::Turret_Facing(void) const
-{
-	return(SecondaryFacing.Current());
-}
+// AircraftClass::Turret_Facing
 
 // FUNCTION: GAMEMD 0x0041C200
-ObjectTypeClass const * AircraftClass::Class_Of(void) const
-{
-	return(Class);
-}
+// AircraftClass::Class_Of
 
 // SYNTHETIC: GAMEMD 0x0041C210
 // ??_GAircraftClass@@UAEPAXI@Z

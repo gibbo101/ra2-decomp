@@ -432,4 +432,3 @@ void AlphaShapeClass::Calculate_Brightness_Table(void)
 
 // TEMPLATE: GAMEMD 0x00421B60
 // ?Intersect@@YI?BV?$TRect@H@@ABV1@0PAH1@Z
-template Rect const Intersect<int>(Rect const &, Rect const &, int *, int *);

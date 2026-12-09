@@ -7,34 +7,35 @@
 #include "always.h"
 #include "ftimer.h"
 #include <d3d.h>
+#include "rect.h"
 #include "geometry.h"
 
 extern bool Debug_Map;
 
 // SYNTHETIC: GAMEMD 0x004F4030 SYMBOL
-// _$E2
-// SYNTHETIC: GAMEMD 0x004F4060 SYMBOL
 // _$E5
-// SYNTHETIC: GAMEMD 0x004F4080 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F4060 SYMBOL
 // _$E8
-// SYNTHETIC: GAMEMD 0x004F40A0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F4080 SYMBOL
 // _$E11
-// SYNTHETIC: GAMEMD 0x004F40C0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F40A0 SYMBOL
 // _$E14
-// SYNTHETIC: GAMEMD 0x004F40E0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F40C0 SYMBOL
 // _$E17
-// SYNTHETIC: GAMEMD 0x004F4100 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F40E0 SYMBOL
 // _$E20
-// SYNTHETIC: GAMEMD 0x004F4140 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F4100 SYMBOL
 // _$E23
-// SYNTHETIC: GAMEMD 0x004F4170 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F4140 SYMBOL
 // _$E26
-// SYNTHETIC: GAMEMD 0x004F41A0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F4170 SYMBOL
 // _$E29
-// SYNTHETIC: GAMEMD 0x004F41D0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F41A0 SYMBOL
 // _$E32
-// SYNTHETIC: GAMEMD 0x004F41E0 SYMBOL
+// SYNTHETIC: GAMEMD 0x004F41D0 SYMBOL
 // _$E35
+// SYNTHETIC: GAMEMD 0x004F41E0 SYMBOL
+// _$E38
 
 #include "gscreen.h"
 #include "_bench.h"
@@ -57,7 +58,7 @@ extern bool Debug_Map;
 #include "bench.hh"
 
 // SYNTHETIC: GAMEMD 0x004F4010 SYMBOL
-// _$E41
+// _$E2
 
 GadgetClass * GScreenClass::Buttons = NULL;
 
@@ -71,7 +72,7 @@ Texture3DCache * DAT_008A0E10;
 bool DAT_00A9FA94;
 
 // SYNTHETIC: GAMEMD 0x004F4200 SYMBOL
-// _$E38
+// _$E41
 
 // FUNCTION: GAMEMD 0x004F4220
 GScreenClass::GScreenClass(void) :
@@ -415,63 +416,3 @@ void GScreenClass::AI(KeyNumType &, Point2D const &)
 
 // FUNCTION: GAMEMD 0x004F4C00
 // GScreenClass::~GScreenClass
-
-#include <string.h>
-#include "hashstr.h"
-
-// FUNCTION: GAMEMD 0x004F4C20
-HashString::HashString(void)
-{
-	Str[0] = '\0';
-}
-
-// FUNCTION: GAMEMD 0x004F4C30
-HashString::HashString(char const * str)
-{
-	strcpy(Str, str);
-	strupr(Str);
-}
-
-// FUNCTION: GAMEMD 0x004F4C70
-HashString::HashString(HashString const & that)
-{
-	strcpy(Str, that.Str);
-}
-
-// FUNCTION: GAMEMD 0x004F4CA0
-// ??7HashString@@QBE_NXZ
-bool HashString::operator!(void) const
-{
-	return Str[0] == '\0';
-}
-
-// FUNCTION: GAMEMD 0x004F4CB0
-HashString & HashString::operator = (HashString const & that)
-{
-	strcpy(Str, that.Str);
-	return *this;
-}
-
-// FUNCTION: GAMEMD 0x004F4CE0
-bool HashString::operator == (HashString const & that)
-{
-	return strcmp(Str, that.Str) == 0;
-}
-
-// FUNCTION: GAMEMD 0x004F4D30
-bool HashString::operator != (HashString const & that)
-{
-	return strcmp(Str, that.Str) != 0;
-}
-
-// FUNCTION: GAMEMD 0x004F4D80
-bool operator==(HashString const & a, HashString const & b)
-{
-	return a == b;
-}
-
-// FUNCTION: GAMEMD 0x004F4D90
-bool operator!=(HashString const & a, HashString const & b)
-{
-	return !(a == b);
-}

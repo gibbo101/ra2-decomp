@@ -96,9 +96,6 @@ extern char DAT_00889F64[];
 
 VoxType __fastcall Vox_From_Name(char const * name);
 
-// FUNCTION: GAMEMD 0x00413A30
-// ?As_Cell@Coord@@QBE?AVCell@@XZ
-
 // FUNCTION: GAMEMD 0x00642740
 // ??0Coord@@QAE@ABVCell@@H@Z
 

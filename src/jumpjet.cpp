@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 #include "jumpjet.h"
 #include "_map.h"
 #include "_rules.h"
@@ -19,7 +20,6 @@
 #include "infantry.h"
 #include "unit.h"
 #include "unittype.h"
-#include "geometry.h"
 #include "layer.hh"
 #include <new.h>
 #include "ccrand.h"
@@ -28,33 +28,33 @@
 #include "cast.h"
 
 // SYNTHETIC: GAMEMD 0x0054AA30 SYMBOL
-// _$E103
+// _$E2
 // SYNTHETIC: GAMEMD 0x0054AA60 SYMBOL
-// _$E106
+// _$E5
 // SYNTHETIC: GAMEMD 0x0054AA80 SYMBOL
-// _$E109
+// _$E8
 // SYNTHETIC: GAMEMD 0x0054AAA0 SYMBOL
-// _$E112
+// _$E11
 // SYNTHETIC: GAMEMD 0x0054AAC0 SYMBOL
-// _$E115
+// _$E14
 // SYNTHETIC: GAMEMD 0x0054AAE0 SYMBOL
-// _$E118
+// _$E17
 // SYNTHETIC: GAMEMD 0x0054AB00 SYMBOL
-// _$E121
+// _$E20
 // SYNTHETIC: GAMEMD 0x0054AB40 SYMBOL
-// _$E124
+// _$E23
 // SYNTHETIC: GAMEMD 0x0054AB70 SYMBOL
-// _$E127
+// _$E26
 // SYNTHETIC: GAMEMD 0x0054ABA0 SYMBOL
-// _$E130
+// _$E29
 // SYNTHETIC: GAMEMD 0x0054ABD0 SYMBOL
-// _$E133
+// _$E32
 // SYNTHETIC: GAMEMD 0x0054ABE0 SYMBOL
-// _$E136
+// _$E35
 // SYNTHETIC: GAMEMD 0x0054AC00 SYMBOL
-// _$E139
+// _$E38
 // SYNTHETIC: GAMEMD 0x0054AC20 SYMBOL
-// _$E13
+// _$E52
 
 
 // FUNCTION: GAMEMD 0x0054AC40

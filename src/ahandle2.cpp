@@ -314,5 +314,8 @@ void AircraftTrackerClass::Update(TechnoClass * foot, Cell oldcell, Cell newcell
 	}
 }
 
+// FUNCTION: GAMEMD 0x00413A30
+// ?As_Cell@Coord@@QBE?AVCell@@XZ
+
 // TEMPLATE: GAMEMD 0x00413A70
 // ?Add@?$DynamicVectorClass@PAVTechnoClass@@@@QAE_NABQAVTechnoClass@@@Z

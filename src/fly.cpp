@@ -1279,6 +1279,9 @@ bool FlyLocomotionClass::Is_Locked_To_Straight_Flight(void)
 // SYNTHETIC: GAMEMD 0x004D03A0
 // ??_GFlyLocomotionClass@@UAEPAXI@Z
 
+// FUNCTION: GAMEMD 0x004D03D0
+// DirType::operator>=
+
 // TEMPLATE: GAMEMD 0x004D0400
 // ??8?$_com_ptr_t@V?$_com_IIID@UIFlyControl@@$1?_GUID_820f501c_4f39_11d2_9b70_00104b972fe8@@3U__s_GUID@@A@@@@QAE_NH@Z
 

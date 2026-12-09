@@ -69,6 +69,7 @@ class LocomotionClass : public IPersistStream, public ILocomotion
 		virtual void STDMETHODCALLTYPE Force_Immediate_Destination(CoordStruct coord) override;
 		virtual void STDMETHODCALLTYPE Force_New_Slope(int ramp) override;
 		virtual boolean STDMETHODCALLTYPE Is_Moving_Now(void) override {return(Is_Moving());}
+		virtual boolean STDMETHODCALLTYPE Is_Really_Moving_Now(void) override {return(Is_Moving_Now());}
 		virtual int STDMETHODCALLTYPE Apparent_Speed(void) override;
 		virtual int STDMETHODCALLTYPE Drawing_Code(void) override;
 		virtual FireErrorType STDMETHODCALLTYPE Can_Fire(void) override;
@@ -78,7 +79,6 @@ class LocomotionClass : public IPersistStream, public ILocomotion
 		virtual void STDMETHODCALLTYPE Mark_All_Occupation_Bits(int mark) override {}
 		virtual boolean STDMETHODCALLTYPE Is_Moving_Here(CoordStruct to) override {return(false);}
 		virtual boolean STDMETHODCALLTYPE Will_Jump_Tracks(void) override {return(false);}
-		virtual boolean STDMETHODCALLTYPE Is_Really_Moving_Now(void) override {return(Is_Moving_Now());}
 		virtual void STDMETHODCALLTYPE Stop_Movement_Animation(void) override {}
 		virtual void STDMETHODCALLTYPE Limbo(void) override {}
 		virtual void STDMETHODCALLTYPE Lock(void) override {}

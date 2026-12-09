@@ -266,10 +266,7 @@ int TriColorGaugeClass::Draw_Me(int forced)
 // GaugeClass::Get_Value
 
 // FUNCTION: GAMEMD 0x004E30B0
-void GaugeClass::Use_Thumb(int value)
-{
-	HasThumb = value ? true : false;
-}
+// GaugeClass::Use_Thumb
 
 // FUNCTION: GAMEMD 0x004E30C0
 // GaugeClass::Thumb_Pixels

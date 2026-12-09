@@ -18,7 +18,7 @@ class GaugeClass : public ControlClass
 		virtual int Set_Maximum(int value);
 		virtual int Set_Value(int value);
 		virtual int Get_Value(void) const {return(CurValue);};
-		virtual void Use_Thumb(int value);
+		virtual void Use_Thumb(int value) { HasThumb = value ? true : false; };
 
 		virtual int Thumb_Pixels(void) { return(4);}
 

@@ -72,8 +72,6 @@ class MapSelect : public MSEngine {
 		void Start_Voice(Wstring const & name);
 		void Stop_Voice(bool fade);
 
-		virtual void Do_Custom_Draw(Surface * surface);
-
 		virtual void Process_Idle(void);
 		const char * Process_Input(MapStage * stage);
 
@@ -352,9 +350,7 @@ void MapSelect::Stop_Voice(bool fade)
 }
 
 // FUNCTION: GAMEMD 0x005AE590
-void MapSelect::Do_Custom_Draw(Surface * surface)
-{
-}
+// MSEngine::Do_Custom_Draw
 
 // SYNTHETIC: GAMEMD 0x005AE5A0
 // ??_GMapSelect@@UAEPAXI@Z

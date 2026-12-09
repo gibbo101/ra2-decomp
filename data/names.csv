@@ -697,8 +697,8 @@ address,name,symbol,evidence
 0x00A8ED80,GameInFocus,,Known Unsorted::GameInFocus alias; existing Sync_Delay operand 0055E206
 0x00A8ED72,Debug_Trap_Check_Heap,,Source-derived identity: native TS bool definition and Main_Loop Session.TrapCheckHeap conditional; matching RA2 counterpart; retail write 0055D3E8. No independent second code reference.
 0x00A8E378,TacticalActive,,Known Unsorted::TacticalActive alias; existing Play_Movie operand 005BF277
-0x00887348,FrameTimer,,Existing Sync_Delay operand 0055E162; exact SystemTimer initializer 0040EB50 and concrete _script.cpp global
-0x00887328,NetFrameTimer,,Existing Sync_Delay operand 0055E1C3; exact MillisecondSystemTimer initializer 0040EB90 and concrete _script.cpp global
+0x00887348,FrameTimer,,Existing Sync_Delay operand 0055E162; exact SystemTimer initializer 0040EB50 and concrete _timer.cpp global
+0x00887328,NetFrameTimer,,Existing Sync_Delay operand 0055E1C3; exact MillisecondSystemTimer initializer 0040EB90 and concrete _timer.cpp global
 0x00A8EDA0,SpecialDialog,,Known Game::SpecialDialog alias; existing Sync_Delay operand 0055E1FA
 0x00A8ED9D,drag_select_aborted,,Existing DisplayClass::Abort_Drag_Select sets this bool at 004AEAF0; native radar uses the named flag to suppress left release
 0x00ABCDFC,TeamEvent,,Existing Main_Game initializes the playback pair at operand 0048CE23; native Do_Record_Playback writes and clears TeamEvent before TeamNumber

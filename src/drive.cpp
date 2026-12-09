@@ -1683,16 +1683,10 @@ int STDMETHODCALLTYPE DriveLocomotionClass::Get_Speed_Accum(void)
 // LocomotionClass::Limbo
 
 // FUNCTION: GAMEMD 0x004B4CB0
-ULONG STDMETHODCALLTYPE DriveLocomotionClass::AddRef(void)
-{
-	return(BASECLASS::AddRef());
-}
+// DriveLocomotionClass::AddRef
 
 // FUNCTION: GAMEMD 0x004B4CC0
-ULONG STDMETHODCALLTYPE DriveLocomotionClass::Release(void)
-{
-	return(BASECLASS::Release());
-}
+// DriveLocomotionClass::Release
 
 // FUNCTION: GAMEMD 0x004B4CD0
 // DriveLocomotionClass::Is_Piggybacking

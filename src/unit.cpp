@@ -5503,9 +5503,6 @@ DirType UnitClass::Turret_Facing(void) const
 
 // TEMPLATE: GAMEMD 0x00746EA0
 // ?Is_Archive_Same@?$IndexClass@HPAUEntry@StaticBufferClass@@@@ABE_NABH@Z
-// FUNCTION: GAMEMD 0x004D03D0
-// DirType::operator>=
-
 char const * const UnitClass::INI_NAME = "Units";
 
 int UnitClass::Harvester_Load_List[FACING_COUNT] = {4, 5, 6, 7, 0, 1, 2, 3};

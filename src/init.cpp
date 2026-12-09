@@ -3974,13 +3974,13 @@ class MultiplayerDebugCommandClass : public CommandClass
 		{
 			return "MultiplayerDebug";
 		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return L"Multiplayer debug info";
-		}
 		virtual wchar_t const * Get_Category(void) const
 		{
 			return L"Debug";
+		}
+		virtual wchar_t const * Get_Display_Name(void) const
+		{
+			return L"Multiplayer debug info";
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
@@ -4001,13 +4001,13 @@ class MultiplayerSyncCommandClass : public CommandClass
 		{
 			return "ExtraSyncChecking";
 		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return L"Game sync logging";
-		}
 		virtual wchar_t const * Get_Category(void) const
 		{
 			return L"Debug";
+		}
+		virtual wchar_t const * Get_Display_Name(void) const
+		{
+			return L"Game sync logging";
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
@@ -4031,13 +4031,13 @@ class ScreenCaptureCommandClass : public CommandClass
 		{
 			return "ScreenCapture";
 		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SCRNCAP", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F88);
-		}
 		virtual wchar_t const * Get_Category(void) const
 		{
 			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F87);
+		}
+		virtual wchar_t const * Get_Display_Name(void) const
+		{
+			return StringTable::LoadString("TXT_SCRNCAP", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F88);
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
@@ -5070,6 +5070,12 @@ int Get_Performance_Profile(void)
 	return(DAT_00825C8C);
 }
 
+// FUNCTION: GAMEMD 0x00535A60
+// ??1CDFileClass@@UAE@XZ
+
+// FUNCTION: GAMEMD 0x00535A70
+// ??1CCFileClass@@UAE@XZ
+
 // FUNCTION: GAMEMD 0x00535AA0
 // INIClass::INIClass
 
@@ -5717,10 +5723,6 @@ int Get_Performance_Profile(void)
 // ?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z
 
 #include "pk.h"
-
-// SYNTHETIC: GAMEMD 0x00538C10 SYMBOL
-// _$E213
-template<> Int<64> Int<64>::Remainder;
 
 
 

@@ -130,6 +130,38 @@ AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * cont
 #include "temporal.h"
 #include "airctype.h"
 
+inline int BuildingClass::Fetch_Object_Size(void) const
+{
+	return(sizeof(BuildingClass));
+}
+
+inline HRESULT STDMETHODCALLTYPE BuildingClass::GetClassID(CLSID * retval)
+{
+	if (retval == NULL) return(E_POINTER);
+	*retval = CLSID_BuildingClass;
+	return(S_OK);
+}
+
+inline RTTIType BuildingClass::Fetch_RTTI(void) const
+{
+	return(RTTI_BUILDING);
+}
+
+inline wchar_t const * BuildingClass::Full_Name(void) const
+{
+	return(Class->UIName);
+}
+
+inline ObjectTypeClass const * BuildingClass::Class_Of(void) const
+{
+	return(Class);
+}
+
+inline Coord BuildingClass::Render_Coord(void) const
+{
+	return(PositionCoord - Coord(CELL_LEPTON/2, CELL_LEPTON/2, 0));
+}
+
 static inline bool Is_Cell(AbstractClass const * target)
 {
 	if (target == NULL) return(false);
@@ -9554,52 +9586,28 @@ bool TechnoClass::Crash(ObjectClass * killer)
 // TechnoClass::Draw_Action_Line
 
 // FUNCTION: GAMEMD 0x00459E70
-int BuildingClass::Fetch_Object_Size(void) const
-{
-	return(sizeof(BuildingClass));
-}
+// BuildingClass::Fetch_Object_Size
 
 // FUNCTION: GAMEMD 0x00459E80
-HRESULT STDMETHODCALLTYPE BuildingClass::GetClassID(CLSID * retval)
-{
-	if (retval == NULL) return(E_POINTER);
-	*retval = CLSID_BuildingClass;
-	return(S_OK);
-}
+// BuildingClass::GetClassID
 
 // FUNCTION: GAMEMD 0x00459EC0
-RTTIType BuildingClass::Fetch_RTTI(void) const
-{
-	return(RTTI_BUILDING);
-}
+// BuildingClass::Fetch_RTTI
 
 // FUNCTION: GAMEMD 0x00459ED0
-wchar_t const * BuildingClass::Full_Name(void) const
-{
-	return(Class->UIName);
-}
+// BuildingClass::Full_Name
 
 // FUNCTION: GAMEMD 0x00459EE0
-ObjectTypeClass const * BuildingClass::Class_Of(void) const
-{
-	return(Class);
-}
+// BuildingClass::Class_Of
 
 // FUNCTION: GAMEMD 0x00459EF0
-Coord BuildingClass::Render_Coord(void) const
-{
-	return(PositionCoord - Coord(CELL_LEPTON/2, CELL_LEPTON/2, 0));
-}
+// BuildingClass::Render_Coord
 
 // SYNTHETIC: GAMEMD 0x00459F20
 // ??_GBuildingClass@@UAEPAXI@Z
 
 // FUNCTION: GAMEMD 0x00459F40
-BuildingClass * __fastcall FUN_00459F40(AbstractClass * object)
-{
-	if (object == NULL) return(NULL);
-	return(object->Fetch_RTTI() == RTTI_BUILDING ? (BuildingClass *)object : NULL);
-}
+// As_Building
 
 // TEMPLATE: GAMEMD 0x00459F60
 // ??8?$TPoint3D@H@@QBE_NABV0@@Z
@@ -9736,3 +9744,6 @@ BuildingClass * __fastcall FUN_00459F40(AbstractClass * object)
 // ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIPersist@@$1?_GUID_0000010c_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@@Z
 
 FacingType DAT_00818CB8[4] = {FACING_N, FACING_E, FACING_S, FACING_W};
+
+// TEMPLATE: GAMEMD 0x0045AF20
+// ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIPiggyback@@$1?_GUID_92fea800_a184_11d1_b70a_00a024ddafd1@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@@Z

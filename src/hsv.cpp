@@ -11,6 +11,10 @@
 #include <string.h>
 #include "wolopt.h"
 
+// SYNTHETIC: GAMEMD 0x00517340 SYMBOL
+// _$E3
+HSVClass const HSVClass::BlackColor(0, 0, 0);
+
 
 // FUNCTION: GAMEMD 0x00517360
 void HSVClass::Adjust(int ratio, HSVClass const & hsv)

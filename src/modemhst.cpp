@@ -6,6 +6,7 @@
 #include "always.h"
 
 int Channel_Version(void);
+#include "rect.h"
 #include "geometry.h"
 #include "modemhst.h"
 #include "_rules.h"
@@ -49,7 +50,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
 
 // SYNTHETIC: GAMEMD 0x005B75D0 SYMBOL
-// _$E48
+// _$E2
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
@@ -62,31 +63,31 @@ void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 
 // Initialisers of geometry.h constants.
 // SYNTHETIC: GAMEMD 0x005B75F0 SYMBOL
-// _$E2
-// SYNTHETIC: GAMEMD 0x005B7620 SYMBOL
 // _$E5
-// SYNTHETIC: GAMEMD 0x005B7640 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7620 SYMBOL
 // _$E8
-// SYNTHETIC: GAMEMD 0x005B7660 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7640 SYMBOL
 // _$E11
-// SYNTHETIC: GAMEMD 0x005B7680 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7660 SYMBOL
 // _$E14
-// SYNTHETIC: GAMEMD 0x005B76A0 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7680 SYMBOL
 // _$E17
-// SYNTHETIC: GAMEMD 0x005B76C0 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B76A0 SYMBOL
 // _$E20
-// SYNTHETIC: GAMEMD 0x005B7700 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B76C0 SYMBOL
 // _$E23
-// SYNTHETIC: GAMEMD 0x005B7730 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7700 SYMBOL
 // _$E26
-// SYNTHETIC: GAMEMD 0x005B7760 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7730 SYMBOL
 // _$E29
-// SYNTHETIC: GAMEMD 0x005B7790 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7760 SYMBOL
 // _$E32
-// SYNTHETIC: GAMEMD 0x005B77A0 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B7790 SYMBOL
 // _$E35
-// SYNTHETIC: GAMEMD 0x005B77C0 SYMBOL
+// SYNTHETIC: GAMEMD 0x005B77A0 SYMBOL
 // _$E38
+// SYNTHETIC: GAMEMD 0x005B77C0 SYMBOL
+// _$E41
 
 ModemHost * _ModemHost;
 
