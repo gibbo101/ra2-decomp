@@ -5,10 +5,7 @@
 
 #include "always.h"
 #include "geometry.h"
-#include "_rules.h"
 #include "globals.h"
-#include "house.h"
-#include "rules.h"
 #include "side.h"
 #include "crc.h"
 #include "tracker.h"
