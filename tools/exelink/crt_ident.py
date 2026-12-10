@@ -17,6 +17,7 @@ import os
 import re
 import struct
 import sys
+from collections import defaultdict
 from itertools import combinations
 from pathlib import Path, PureWindowsPath
 
@@ -199,23 +200,26 @@ def catalogue_sections(sections, tail, rows, base, data_rows=()):
         if row["symbol"]:
             pointers.setdefault(row["symbol"], set()).add(int(row["address"], 16))
 
-    claims = set()
+    claims, entries, proved_calls = set(), [], {}
     for section in sections:
         library = section["library"].casefold()
         member = PureWindowsPath(section["member"]).name.casefold()
         size = section["size"]
-        positions = {
-            pos
-            for name, value, external in section["symbols"] if external and value == 0
-            for pos, extent_size in extents.get((library, member, name), ())
-            if extent_size == size and pos in section["cands"]
-        }
+        pieces = defaultdict(set)
+        for name, offset, external in section["symbols"]:
+            if not external:
+                continue
+            for pos, length in extents.get((library, member, name), ()):
+                if 0 <= offset < offset + length <= size and pos - offset in section["cands"]:
+                    pieces[pos - offset].add((offset, offset + length))
+        positions = [pos for pos, ranges in pieces.items() if covers_section(ranges, size)]
         if len(positions) != 1:
             continue
         (pos,) = positions
+        calls = [(name, rel32_target(section, tail, pos, off)) for off, name in section["calls"]]
         confirmed = [
-            targets[name] == {rel32_target(section, tail, pos, off)}
-            for off, name in section["calls"] if len(targets.get(name, ())) == 1
+            targets[name] == {target}
+            for name, target in calls if len(targets.get(name, ())) == 1
         ]
         for off, name in section["pointers"]:
             if len(pointers.get(name, ())) == 1:
@@ -224,7 +228,31 @@ def catalogue_sections(sections, tail, rows, base, data_rows=()):
                 confirmed.append(pointers[name] == {(linked - addend) & 0xFFFFFFFF})
         if confirmed and all(confirmed):
             claims.add((section["id"], pos, pos + size))
+            proved_calls[section["id"]] = calls
+        elif not confirmed:
+            entries.append((section, pos))
+
+    # A relocation-free section can still be proved by an independently
+    # corroborated caller. Its complete extent may span several public entries.
+    incoming = defaultdict(set)
+    for section_id in disjoint_placements(claims):
+        for name, target in proved_calls[section_id]:
+            incoming[name].add(target)
+    for section, pos in entries:
+        refs = [incoming[name] == {pos + offset}
+                for name, offset, external in section["symbols"] if external and name in incoming]
+        if refs and all(refs):
+            claims.add((section["id"], pos, pos + section["size"]))
     return disjoint_placements(claims)
+
+
+def covers_section(ranges, size):
+    end = 0
+    for first, last in sorted(ranges):
+        if first > end:
+            return False
+        end = max(end, last)
+    return end == size
 
 
 def disjoint_placements(claims):

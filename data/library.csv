@@ -687,8 +687,8 @@ address,size,symbol,library,object
 0x007D4B92,61,_siglookup,LIBCMT.LIB,winsig.obj
 0x007D4BCF,9,___fpecode,LIBCMT.LIB,winsig.obj
 0x007D4BD8,9,___pxcptinfoptrs,LIBCMT.LIB,winsig.obj
-0x007D4BF0,16,__mbscpy,LIBCMT.LIB,mbscat.obj
-0x007D4C00,224,__mbscat,LIBCMT.LIB,mbscat.obj
+0x007D4BF0,16,_strcpy,LIBCMT.LIB,strcat.obj
+0x007D4C00,224,_strcat,LIBCMT.LIB,strcat.obj
 0x007D4CE0,46,___tzset,LIBCMT.LIB,tzset.obj
 0x007D4D0E,22,__tzset,LIBCMT.LIB,tzset.obj
 0x007D4D24,647,__tzset_lk,LIBCMT.LIB,tzset.obj
@@ -697,7 +697,7 @@ address,size,symbol,library,object
 0x007D5178,320,_cvtdate,LIBCMT.LIB,tzset.obj
 0x007D52B8,266,_gmtime,LIBCMT.LIB,gmtime.obj
 0x007D53C2,70,__access,LIBCMT.LIB,access.obj
-0x007D5408,43,__mbsdup,LIBCMT.LIB,mbsdup.obj
+0x007D5408,43,__strdup,LIBCMT.LIB,strdup.obj
 0x007D5433,23,__open,LIBCMT.LIB,open.obj
 0x007D544A,719,__sopen,LIBCMT.LIB,open.obj
 0x007D5719,6,__getpid,LIBCMT.LIB,getpid.obj

@@ -144,6 +144,27 @@ class CrtIdentTests(unittest.TestCase):
             with self.subTest(rows=rows):
                 self.assertFalse(crt_ident.catalogue_sections([section], tail, library, base, rows))
 
+    def test_catalogue_anchors_adjacent_public_entries_from_a_corroborated_caller(self):
+        caller = {"id": 0, "cands": [0], "size": 10, "library": "LIBCMT.LIB", "member": "caller.obj",
+                  "symbols": [("_caller", 0, True)], "data": bytes(10),
+                  "calls": [(1, "_src"), (6, "_copy")], "pointers": []}
+        copy = {"id": 1, "cands": [16], "size": 7, "library": "LIBCMT.LIB", "member": "copy.obj",
+                "symbols": [("_copy", 0, True), ("_append", 3, True)], "calls": [], "pointers": []}
+        clone = dict(copy, id=2, member="alias.obj")
+        sections = [caller, copy, clone]
+        base = 0x400000
+        tail = b"\xe8" + struct.pack("<i", 30 - 5) + b"\xe8" + struct.pack("<i", 16 - 10) + bytes(22)
+
+        def row(addr, size, name, obj):
+            return {"address": hex(base + addr), "size": str(size), "symbol": name, "library": "LIBCMT.LIB",
+                    "object": obj}
+
+        rows = [row(0, 10, "_caller", "caller.obj"), row(30, 2, "_src", "src.obj"),
+                row(16, 3, "_copy", "copy.obj"), row(19, 4, "_append", "copy.obj")]
+        self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows, base), {0: 0, 1: 16})
+        self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows[:-1], base), {0: 0})
+        self.assertFalse(crt_ident.catalogue_sections(sections, tail, rows[2:], base))
+
     def test_identical_siblings_are_order_inferred(self):
         def sec(i, size, cands):
             return {"id": i, "member_key": 0, "cands": cands, "size": size, "align": 1, "order": (0, 0, i)}
