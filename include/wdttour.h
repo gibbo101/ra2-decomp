@@ -55,7 +55,7 @@ namespace WorldDominationTour
 			void Set_Back_Hot(Selection * selection, bool hovered);
 			void Set_Back_Down(Selection * selection, bool hovered);
 			void Load(INIClass const & ini, Selection * selection, bool value);
-			void Start_Intro(Selection * selection, YRVoices * voices);
+			void Start_Intro(Selection * selection, Voices * voices);
 			rc_ptr<Territory> FUN_0076F000(int id);
 			ConvertClass * Get_Drawer(Wstring const & name);
 			MSShapeAnim * Load_Anim(INIClass const & ini, Wstring const & section, Wstring const & entry, ConvertClass * fallback);
@@ -109,12 +109,17 @@ namespace WorldDominationTour
 
 	typedef DynamicVectorClass<unsigned int> VOICEINDEX_LIST;
 
-	class Voices
-	{
+	Wstring const * __fastcall FUN_007AF2A0(int faction);
+
+	struct YRVoiceStream {
+		void FUN_00407A90(void);
+	};
+
+	class Voices {
 		public:
 			class Anim : public MSAnim {
 				public:
-					Anim(Voices *voices);
+					Anim(Voices * voices);
 					virtual ~Anim(void);
 
 					virtual void Set_Active(bool active);
@@ -131,119 +136,6 @@ namespace WorldDominationTour
 					Voices * VoicePlayer;
 			};
 
-			class Sample {
-				public:
-					Sample(const char * name, int volume = 255);
-					~Sample(void);
-
-					bool Playing(void) const;
-					void Start(void);
-					void Stop(void);
-
-				public:
-
-					int Volume;
-
-					int SoundHandle;
-
-					void * File;
-
-					bool Allocated;
-			};
-
-			struct VoiceCategory {
-				public:
-					VoiceCategory(void);
-					void Set_Name(const char *name);
-					bool Pick_Standard_Sound(int side, Outcome outcome, char * buffer, int bufsize);
-					bool Pick_Emphasis_Sound(int side, Outcome outcome, char * buffer, int bufsize);
-					void Read(INIClass const & ini, const char * section, int side);
-					void Read_Voiceover(INIClass const & ini, const char * section, int side, Outcome outcome, const char * outcome_string);
-
-				public:
-
-					char Name[16];
-
-					VOICEINDEX_LIST VoiceIndexes[OUTCOME_COUNT][2];
-			};
-
-			enum VoiceCategoryType {
-				VOICECAT_OLD_CYCLE,
-				VOICECAT_HISTORY,
-				VOICECAT_STATUS,
-				VOICECAT_TERRITORY,
-				VOICECAT_GAME,
-				VOICECAT_EVACUATE,
-				VOICECAT_COUNT
-			};
-
-			enum StandaloneVoiceType {
-				VOICE_STARTUP,
-				VOICE_TERRITORY_SELECT,
-				VOICE_COUNT
-			};
-
-			Voices(void) {}
-			Voices(int side);
-			~Voices(void);
-
-			void Init(INIClass const & ini, const char * section);
-			void Init_Standalone(INIClass const & ini, const char * section, StandaloneVoiceType voice, const char * voice_name);
-			bool Pick_Standard_Voice(VoiceCategoryType category, Outcome outcome, char * buffer, int);
-			bool Pick_Emphasis_Voice(VoiceCategoryType category, Outcome outcome, char * buffer, int);
-			bool Pick_Standalone_Voice(StandaloneVoiceType voice, char * buffer, int);
-
-			void Queue(VoiceCategoryType category, Outcome outcome, bool emphasis, bool count_queued, int delay);
-			void Queue(StandaloneVoiceType voice, bool count_queued, int delay);
-			void Advance(void);
-			void Discard(void);
-			void Cleanup(void);
-			bool Playing(void);
-
-		public:
-
-			int Side;
-
-			VoiceCategory VoiceCategories[VOICECAT_COUNT];
-
-			VOICEINDEX_LIST StandaloneVoices[VOICE_COUNT];
-
-			CDTimerClass<SystemTimerClass> Timer;
-
-			bool IsIdle;
-
-			int QueuedSampleCount;
-
-			DynamicVectorClass<Sample *> QueuedSamples;
-	};
-
-	Wstring const * __fastcall FUN_007AF2A0(int faction);
-
-	struct YRVoiceStream {
-		void FUN_00407A90(void);
-	};
-
-	class YRVoices {
-		public:
-			class Anim : public MSAnim {
-				public:
-					Anim(YRVoices * voices);
-					virtual ~Anim(void);
-
-					virtual void Set_Active(bool active);
-					virtual void Pause(void);
-					virtual void Resume(void);
-					virtual bool Advance(Surface * surface, Rect & rect);
-					virtual void Redraw(Surface * surface, Rect const * rect=NULL);
-					virtual Rect Get_Rect(void) const;
-					virtual bool Has_Finished(void) const;
-					virtual void Restore(Rect const & rect);
-
-				public:
-
-					YRVoices * VoicePlayer;
-			};
-
 			struct Category {
 				Category(void);
 				void Set_Name(Wstring const & name);
@@ -256,8 +148,8 @@ namespace WorldDominationTour
 				VOICEINDEX_LIST VoiceIndexes[OUTCOME_COUNT][2];
 			};
 
-			YRVoices(int side);
-			~YRVoices(void);
+			Voices(int side);
+			~Voices(void);
 			void Init(INIClass const & ini, Wstring const & section);
 			void Init_Standalone(INIClass const & ini, Wstring const & section, int voice, Wstring const & name);
 			bool Pick_Standard_Voice(int category, int outcome, Wstring & out);
@@ -342,7 +234,7 @@ namespace WorldDominationTour
 		public:
 			rc_ptr<Campaign> TourCampaign;
 			rc_ptr<Conflict> SelectedConflict;
-			YRVoices VoicePlayer;
+			Voices VoicePlayer;
 			int WinningThreshold;
 			int LosingThreshold;
 			int MegaWinningThreshold;

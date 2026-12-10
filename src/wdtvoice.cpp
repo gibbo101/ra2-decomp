@@ -65,8 +65,8 @@ bool __fastcall WDT_Random_Pick_Sound_Filename(int side, VOICEINDEX_LIST & list,
 VoxType __fastcall Vox_From_Name(char const * name);
 
 // FUNCTION: GAMEMD 0x00770270
-// WorldDominationTour::YRVoices::YRVoices
-YRVoices::YRVoices(int side) :
+// WorldDominationTour::Voices::Voices
+Voices::Voices(int side) :
 	Side(side),
 	IsIdle(true),
 	QueuedSampleCount(0),
@@ -82,8 +82,8 @@ YRVoices::YRVoices(int side) :
 }
 
 // FUNCTION: GAMEMD 0x00770430
-// WorldDominationTour::YRVoices::~YRVoices
-YRVoices::~YRVoices(void)
+// WorldDominationTour::Voices::~Voices
+Voices::~Voices(void)
 {
 	if (QueuedSamples.Count() > 0) {
 		Speech_Stop(true);
@@ -96,8 +96,8 @@ YRVoices::~YRVoices(void)
 }
 
 // FUNCTION: GAMEMD 0x00770550
-// WorldDominationTour::YRVoices::Init
-void YRVoices::Init(INIClass const & ini, Wstring const & section)
+// WorldDominationTour::Voices::Init
+void Voices::Init(INIClass const & ini, Wstring const & section)
 {
 	for (int i = 0; i < 6; i++) {
 		int side = Side;
@@ -110,8 +110,8 @@ void YRVoices::Init(INIClass const & ini, Wstring const & section)
 }
 
 // FUNCTION: GAMEMD 0x00770850
-// WorldDominationTour::YRVoices::Init_Standalone
-void YRVoices::Init_Standalone(INIClass const & ini, Wstring const & section, int voice, Wstring const & name)
+// WorldDominationTour::Voices::Init_Standalone
+void Voices::Init_Standalone(INIClass const & ini, Wstring const & section, int voice, Wstring const & name)
 {
 	Wstring entry = operator+(WDT_Faction_Name(Side), name);
 	Wstring result;
@@ -123,22 +123,22 @@ void YRVoices::Init_Standalone(INIClass const & ini, Wstring const & section, in
 }
 
 // FUNCTION: GAMEMD 0x00770970
-// WorldDominationTour::YRVoices::Pick_Standard_Voice
-bool YRVoices::Pick_Standard_Voice(int category, int outcome, Wstring & out)
+// WorldDominationTour::Voices::Pick_Standard_Voice
+bool Voices::Pick_Standard_Voice(int category, int outcome, Wstring & out)
 {
 	return(Categories[category].Pick_Standard_Sound(Side, outcome, out));
 }
 
 // FUNCTION: GAMEMD 0x00770A50
-// WorldDominationTour::YRVoices::Pick_Emphasis_Voice
-bool YRVoices::Pick_Emphasis_Voice(int category, int outcome, Wstring & out)
+// WorldDominationTour::Voices::Pick_Emphasis_Voice
+bool Voices::Pick_Emphasis_Voice(int category, int outcome, Wstring & out)
 {
 	return(Categories[category].Pick_Emphasis_Sound(Side, outcome, out));
 }
 
 // FUNCTION: GAMEMD 0x00770B30
-// WorldDominationTour::YRVoices::Pick_Standalone_Voice
-bool YRVoices::Pick_Standalone_Voice(int voice, Wstring & out)
+// WorldDominationTour::Voices::Pick_Standalone_Voice
+bool Voices::Pick_Standalone_Voice(int voice, Wstring & out)
 {
 	return(WDT_Random_Pick_Sound_Filename(Side, StandaloneVoices[voice], out));
 }
@@ -178,22 +178,22 @@ void __fastcall Parse_Index_List(Wstring const & text, VOICEINDEX_LIST & list)
 }
 
 // FUNCTION: GAMEMD 0x00770E10
-// WorldDominationTour::YRVoices::Category::Category
-YRVoices::Category::Category(void)
+// WorldDominationTour::Voices::Category::Category
+Voices::Category::Category(void)
 {
 	Name = "";
 }
 
 // FUNCTION: GAMEMD 0x00770E60
-// WorldDominationTour::YRVoices::Category::Set_Name
-void YRVoices::Category::Set_Name(Wstring const & name)
+// WorldDominationTour::Voices::Category::Set_Name
+void Voices::Category::Set_Name(Wstring const & name)
 {
 	Name = name;
 }
 
 // FUNCTION: GAMEMD 0x00770E70
-// WorldDominationTour::YRVoices::Category::Read
-void YRVoices::Category::Read(INIClass const & ini, Wstring const & section, int side)
+// WorldDominationTour::Voices::Category::Read
+void Voices::Category::Read(INIClass const & ini, Wstring const & section, int side)
 {
 	{ Wstring name("Win"); Read_Voiceover(ini, section, side, OUTCOME_WIN, name); }
 	{ Wstring name("Lose"); Read_Voiceover(ini, section, side, OUTCOME_LOSE, name); }
@@ -201,15 +201,15 @@ void YRVoices::Category::Read(INIClass const & ini, Wstring const & section, int
 }
 
 // FUNCTION: GAMEMD 0x00770F10
-// WorldDominationTour::YRVoices::Category::Pick_Standard_Sound
-bool YRVoices::Category::Pick_Standard_Sound(int side, int outcome, Wstring & out)
+// WorldDominationTour::Voices::Category::Pick_Standard_Sound
+bool Voices::Category::Pick_Standard_Sound(int side, int outcome, Wstring & out)
 {
 	return(WDT_Random_Pick_Sound_Filename(side, VoiceIndexes[outcome][0], out));
 }
 
 // FUNCTION: GAMEMD 0x00770FE0
-// WorldDominationTour::YRVoices::Category::Pick_Emphasis_Sound
-bool YRVoices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & out)
+// WorldDominationTour::Voices::Category::Pick_Emphasis_Sound
+bool Voices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & out)
 {
 	return(WDT_Random_Pick_Sound_Filename(side, VoiceIndexes[outcome][1], out));
 }
@@ -218,8 +218,8 @@ bool YRVoices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & ou
 extern char DAT_00889F64[];
 
 // FUNCTION: GAMEMD 0x007710B0
-// WorldDominationTour::YRVoices::Category::Read_Voiceover
-void YRVoices::Category::Read_Voiceover(INIClass const & ini, Wstring const & section, int side, int outcome, Wstring const & name)
+// WorldDominationTour::Voices::Category::Read_Voiceover
+void Voices::Category::Read_Voiceover(INIClass const & ini, Wstring const & section, int side, int outcome, Wstring const & name)
 {
 	Wstring entry = operator+(WDT_Faction_Name(side), Name).operator+(name);
 	Wstring result;
@@ -237,8 +237,8 @@ void YRVoices::Category::Read_Voiceover(INIClass const & ini, Wstring const & se
 }
 
 // FUNCTION: GAMEMD 0x007712C0
-// WorldDominationTour::YRVoices::Queue
-void YRVoices::Queue(int category, int outcome, bool emphasis, bool count_queued, int delay)
+// WorldDominationTour::Voices::Queue
+void Voices::Queue(int category, int outcome, bool emphasis, bool count_queued, int delay)
 {
 	Discard();
 	Wstring name;
@@ -262,8 +262,8 @@ void YRVoices::Queue(int category, int outcome, bool emphasis, bool count_queued
 }
 
 // FUNCTION: GAMEMD 0x007714B0
-// WorldDominationTour::YRVoices::Queue
-void YRVoices::Queue(int voice, bool count_queued, int delay)
+// WorldDominationTour::Voices::Queue
+void Voices::Queue(int voice, bool count_queued, int delay)
 {
 	Discard();
 	Wstring name;
@@ -279,8 +279,8 @@ void YRVoices::Queue(int voice, bool count_queued, int delay)
 }
 
 // FUNCTION: GAMEMD 0x00771620
-// WorldDominationTour::YRVoices::Advance
-void YRVoices::Advance(void)
+// WorldDominationTour::Voices::Advance
+void Voices::Advance(void)
 {
 	if (Timer == 0 && QueuedSamples.Count() > 0 && !Is_Speaking()) {
 		if (!IsIdle) {
@@ -300,8 +300,8 @@ void YRVoices::Advance(void)
 }
 
 // FUNCTION: GAMEMD 0x00771710
-// WorldDominationTour::YRVoices::Discard
-void YRVoices::Discard(void)
+// WorldDominationTour::Voices::Discard
+void Voices::Discard(void)
 {
 	int last = QueuedSamples.Count();
 	while (last-- > QueuedSampleCount) {
@@ -323,8 +323,8 @@ void FUN_00771790(void)
 }
 
 // FUNCTION: GAMEMD 0x007717A0
-// WorldDominationTour::YRVoices::Cleanup
-void YRVoices::Cleanup(void)
+// WorldDominationTour::Voices::Cleanup
+void Voices::Cleanup(void)
 {
 	if (QueuedSamples.Count() > 0) {
 		Speech_Stop(true);
@@ -334,36 +334,36 @@ void YRVoices::Cleanup(void)
 }
 
 // FUNCTION: GAMEMD 0x007717F0
-// WorldDominationTour::YRVoices::Playing
-bool YRVoices::Playing(void)
+// WorldDominationTour::Voices::Playing
+bool Voices::Playing(void)
 {
 	return(Is_Speaking());
 }
 
 // FUNCTION: GAMEMD 0x00771800
-// WorldDominationTour::YRVoices::Create_Anim
-MSAnim * YRVoices::Create_Anim(void)
+// WorldDominationTour::Voices::Create_Anim
+MSAnim * Voices::Create_Anim(void)
 {
 	return(new Anim(this));
 }
 
 // FUNCTION: GAMEMD 0x00771850
-// WorldDominationTour::YRVoices::Anim::Anim
-YRVoices::Anim::Anim(YRVoices * voices) :
+// WorldDominationTour::Voices::Anim::Anim
+Voices::Anim::Anim(Voices * voices) :
 	MSAnim(0, 0, false),
 	VoicePlayer(voices)
 {
 }
 
 // FUNCTION: GAMEMD 0x00771890
-// WorldDominationTour::YRVoices::Anim::~Anim
-YRVoices::Anim::~Anim(void)
+// WorldDominationTour::Voices::Anim::~Anim
+Voices::Anim::~Anim(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x007718A0
-// WorldDominationTour::YRVoices::Anim::Set_Active
-void YRVoices::Anim::Set_Active(bool active)
+// WorldDominationTour::Voices::Anim::Set_Active
+void Voices::Anim::Set_Active(bool active)
 {
 	Active = active;
 	if (!Active) {
@@ -372,51 +372,51 @@ void YRVoices::Anim::Set_Active(bool active)
 }
 
 // FUNCTION: GAMEMD 0x00771900
-// WorldDominationTour::YRVoices::Anim::Pause
-void YRVoices::Anim::Pause(void)
+// WorldDominationTour::Voices::Anim::Pause
+void Voices::Anim::Pause(void)
 {
 	Timer.Stop();
 }
 
 // FUNCTION: GAMEMD 0x00771950
-// WorldDominationTour::YRVoices::Anim::Resume
-void YRVoices::Anim::Resume(void)
+// WorldDominationTour::Voices::Anim::Resume
+void Voices::Anim::Resume(void)
 {
 	Timer.Start();
 }
 
 // TEMPLATE: GAMEMD 0x00771970
-// ?Advance@Anim@YRVoices@WorldDominationTour@@UAE_NPAVSurface@@AAV?$TRect@H@@@Z
-bool YRVoices::Anim::Advance(Surface * surface, Rect & rect)
+// ?Advance@Anim@Voices@WorldDominationTour@@UAE_NPAVSurface@@AAV?$TRect@H@@@Z
+bool Voices::Anim::Advance(Surface * surface, Rect & rect)
 {
 	VoicePlayer->Advance();
 	return(false);
 }
 
 // TEMPLATE: GAMEMD 0x00771980
-// ?Redraw@Anim@YRVoices@WorldDominationTour@@UAEXPAVSurface@@PBV?$TRect@H@@@Z
-void YRVoices::Anim::Redraw(Surface * surface, Rect const * rect)
+// ?Redraw@Anim@Voices@WorldDominationTour@@UAEXPAVSurface@@PBV?$TRect@H@@@Z
+void Voices::Anim::Redraw(Surface * surface, Rect const * rect)
 {
 	VoicePlayer->Advance();
 }
 
 // TEMPLATE: GAMEMD 0x00771990
-// ?Get_Rect@Anim@YRVoices@WorldDominationTour@@UBE?AV?$TRect@H@@XZ
-Rect YRVoices::Anim::Get_Rect(void) const
+// ?Get_Rect@Anim@Voices@WorldDominationTour@@UBE?AV?$TRect@H@@XZ
+Rect Voices::Anim::Get_Rect(void) const
 {
 	return(Rect());
 }
 
 // FUNCTION: GAMEMD 0x007719C0
-// WorldDominationTour::YRVoices::Anim::Has_Finished
-bool YRVoices::Anim::Has_Finished(void) const
+// WorldDominationTour::Voices::Anim::Has_Finished
+bool Voices::Anim::Has_Finished(void) const
 {
 	return(VoicePlayer->Playing() == false);
 }
 
 // TEMPLATE: GAMEMD 0x007719D0
-// ?Restore@Anim@YRVoices@WorldDominationTour@@UAEXABV?$TRect@H@@@Z
-void YRVoices::Anim::Restore(Rect const & rect)
+// ?Restore@Anim@Voices@WorldDominationTour@@UAEXABV?$TRect@H@@@Z
+void Voices::Anim::Restore(Rect const & rect)
 {
 	VoicePlayer->Advance();
 }
@@ -428,4 +428,4 @@ void YRVoices::Anim::Restore(Rect const & rect)
 // ??1?$DynamicVectorClass@I@@UAE@XZ
 
 // SYNTHETIC: GAMEMD 0x00771A30
-// ??_GAnim@YRVoices@WorldDominationTour@@UAEPAXI@Z
+// ??_GAnim@Voices@WorldDominationTour@@UAEPAXI@Z
