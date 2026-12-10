@@ -20,6 +20,7 @@ the import libraries before the runtime. --opt replaces the /OPT switches. --kee
 the COMDATs the original does not contain. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
 link recorded in --placement (default build/exelink/hybrid/placement.json).
+It binds verified project vtable slots to the original game's pure virtual handler.
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
 requests the imports so that each takes the original's IAT slot, at the cost of the thunk order.
@@ -258,13 +259,15 @@ def manifest_includes(objects, rows):
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
-             debug=False, import_options=()):
+             debug=False, import_options=(), placement=None):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
+        import native_purecall
         objects = retail_object_order(objdir, objects, project_rows())
+        objects = native_purecall.stage(objects, objdir, out, placement)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
@@ -385,8 +388,11 @@ def main(argv=None):
         ap.error("artwork-derived outputs must stay under build/exelink/")
     imports = None
     try:
+        placement = None
+        if args.retail_order and args.placement.is_file():
+            placement = json.loads(args.placement.read_text())
         link = lambda options=(): run_link(objdir, out, args.strict, args.artwork_from, args.retail_order,
-                                           args.opt, args.keep_manifest, args.retail_debug, options)
+                                           args.opt, args.keep_manifest, args.retail_debug, options, placement)
         if args.retail_imports:
             options = retail_import_options(paths.RETAIL)
             log, code, linked, library_names, nobj = link(options)

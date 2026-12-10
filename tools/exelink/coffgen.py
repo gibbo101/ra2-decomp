@@ -167,8 +167,8 @@ def read_symbols(data):
     return out
 
 
-def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_defaults=False):
-    """Return (object bytes, count) with symbol definitions renamed per
+def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_defaults=False, *, undefined=False):
+    """Return (object bytes, count) with symbols renamed per
     mapping {old: new}.
 
     retarget=True moves only the definition: a new undefined external with
@@ -180,6 +180,7 @@ def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_de
     to the replacement undefined external when retarget=True.
     statics=True renames static (file-local) definitions too and makes them
     external, so LINK can place them through /ORDER (it ignores statics).
+    undefined=True includes non-COMMON undefined externals and their references.
     """
     data = bytearray(data)
     nsec = struct.unpack_from("<H", data, 2)[0]
@@ -201,8 +202,10 @@ def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_de
     added = bytearray()
     renamed = 0
     symbol_rows = read_symbols(bytes(data))
-    for idx, name, _, section, scl, _ in symbol_rows:
-        if name not in mapping or section <= 0:
+    for idx, name, value, section, scl, _ in symbol_rows:
+        if name not in mapping:
+            continue
+        if section <= 0 and not (undefined and section == value == 0 and scl == CLASS_EXTERNAL):
             continue
         if not (scl == CLASS_EXTERNAL or (statics and scl == CLASS_STATIC)):
             continue
@@ -211,7 +214,7 @@ def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_de
         if statics and scl == CLASS_STATIC:
             data[off + 16] = CLASS_EXTERNAL
         renamed += 1
-        if retarget and scl == CLASS_EXTERNAL:
+        if retarget and scl == CLASS_EXTERNAL and section > 0:
             retargets[idx] = nsyms + len(retargets)
             sym_type = struct.unpack_from("<H", data, off + 14)[0]
             added += field(name.encode("latin-1")) + struct.pack("<IhHBB", 0, 0, sym_type, CLASS_EXTERNAL, 0)
