@@ -377,10 +377,15 @@ def _scan(path, parsed, final, address_of, resolver, retail, regions, search, in
                 first = next(i for i in range(size) if ours[i] != want[i])
                 reject(name, kind, sec["name"], f"contents differ from retail (first at +0x{first:X})", size, va)
                 continue
-            accept({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
-                    "kind": kind, "va": va, "size": size,
-                    "data": body, "relocs": relocs, "object": path.name, "region": where},
-                   sec["name"], member_idx, gives, needs, by_inference)
+            piece = {"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
+                     "kind": kind, "va": va, "size": size,
+                     "data": body, "relocs": relocs, "object": path.name, "region": where}
+            if start == 0 and size == sec["raw_size"] and sec["name"].partition("$")[0] in (".rdata", ".data"):
+                align_code = (flags >> 20) & 15
+                if 1 <= align_code <= 5:
+                    piece["input_section"] = sec["name"]
+                    piece["alignment"] = 1 << (align_code - 1)
+            accept(piece, sec["name"], member_idx, gives, needs, by_inference)
     return accepted, rejected
 
 
