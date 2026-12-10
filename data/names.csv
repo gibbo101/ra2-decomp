@@ -6505,3 +6505,4 @@ address,name,symbol,evidence
 0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
 0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
 0x0083ED04,SessionClass::CallWaitStringIDs,?CallWaitStringIDs@SessionClass@@2PAPBDA,Load_Call_Wait_Strings at 0x006977C0 indexes four writable pointer slots at 0x0083ED04 holding the call waiting string IDs.
+0x0050E470,Cell::operator==,??8Cell@@QBE_NABV0@@Z,"The out-of-line Cell comparison compiles to the same 35 bytes as TPoint2D<short>::operator==. The retail calls at 0x00514459 (HoverLocomotionClass::Process), 0x0058F3AA (MapRegionClass::Connect_Regions_With_Bridge) and 0x006DF4EF (TActionClass::operator()) all call this address."

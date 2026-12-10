@@ -265,6 +265,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     objects = object_paths(objdir)
     if retail_order:
         objects = retail_object_order(objdir, objects, project_rows())
+        import retail_aliases
+
+        objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv")
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
