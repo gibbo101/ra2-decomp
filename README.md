@@ -31,7 +31,7 @@ class member or a virtual function and relinking breaks the layout. A plain VC6 
 pinning already succeeds: all 466 objects link with no unresolved or duplicate symbols
 (`tools/exelink/link_diag.py --strict`). The next milestone is the original's link order, so
 that this unpinned link reproduces the retail SHA-256 as well. With the objects in the original's
-module order, it already places 19,107 of 19,353 functions in the original's order.
+module order, it already places 19,230 of 19,353 functions in the original's order.
 `docs/PLAN.md` has the method, and `docs/rounds/` records every batch. Live progress,
 updated on every push:
 https://bytematch.dev/gibbo101/ra2-decomp
