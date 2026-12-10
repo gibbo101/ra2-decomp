@@ -7,7 +7,7 @@ import struct
 import unittest
 
 from coff import CoffObject
-from coffgen import CLASS_WEAK_EXTERNAL, REL_DIR32, WEAK_EXTERN_SEARCH_ALIAS
+from coffgen import CLASS_WEAK_EXTERNAL, REL_DIR32, WEAK_EXTERN_SEARCH_ALIAS, section_alignment
 from crt_ident import archive_members
 from imports_native import (Import, Library, canonical_thunk_names, recorded_thunk_groups, slot_object,
                             thunk_library, thunk_object)
@@ -52,6 +52,7 @@ class NativeImportTests(unittest.TestCase):
                 obj = CoffObject(member)
                 thunk = obj.sections[0]
                 self.assertEqual(thunk.data, b"\xff\x25\0\0\0\0")
+                self.assertEqual(section_alignment(member, 1), 2)
                 reloc, = thunk.relocs
                 alias = next(s for s in obj.symbols if s.name == "__imp_" + entry.symbol)
                 symbol_table = struct.unpack_from("<I", member, 8)[0]
