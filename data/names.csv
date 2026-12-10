@@ -40,6 +40,8 @@ address,name,symbol,evidence
 0x00A8E348,InfantryTypes,,YRpp InfantryTypeClass::Array
 0x00A8E3A8,MissionControl,,YRpp MissionControlClass::Array
 0x00816CAC,Missions,?Missions@@3PAPBDA,The 32 retail pointers name the missions in MissionType order. Mission_From_Name scans the table at 0x005B391B and Mission_Name indexes it at 0x005B3955.
+0x00818108,TRIG_DIFFICULTIES,?TRIG_DIFFICULTIES@@3PAPBDA,"Three consecutive pointers to Easy, Medium and Hard in DiffType order, immediately before the AI trigger none and all labels. Matches the TibSun aitrig.cpp table."
+0x00818BA4,LightBehaviorNames,?LightBehaviorNames@@3PAPBDA,"Four pointers to None (Invisible), Sweep, Circle and Follow in LightBehaviorType order, matching the table in TibSun blight.cpp."
 0x00A83D80,OverlayTypes,,YRpp OverlayTypeClass::Array
 0x00A83D68,ParticleSystemTypes,,YRpp ParticleSystemTypeClass::Array
 0x00A83D98,ParticleTypes,,YRpp ParticleTypeClass::Array
