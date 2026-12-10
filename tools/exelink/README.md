@@ -148,6 +148,19 @@ At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original
   the `ISO_TILE_PIXEL` copies. 75,626 bytes of the original's `.rdata` and `.data` (17,548 and
   58,078) are in no placed piece.
 
+#### CodeView object profile
+
+`build.py --codeview` adds VC6's `/Z7` to C++ objects without defining
+`_DEBUG`. It writes to `build/exelink/obj_codeview`. With `--group-text`,
+the compiler flag is included in the grouped object's directory key.
+Pass the printed object directory to `prepare.py`, `link.py` or
+`link_diag.py` with `--objdir`.
+
+This reproduces file-backed constants that VC6 drops from its ordinary
+release objects. For example, the 35 block-local Dropship UI constants
+at `0x007E8380` through `0x007E840B` are present with `/Z7`.
+The default object and checker profiles keep their existing flags.
+
 #### The original's link settings
 
 `--retail-link` (with `--strict`) links with the settings the original's image records:
