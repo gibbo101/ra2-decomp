@@ -6181,6 +6181,69 @@ address,name,symbol,evidence
 0x00ABE2F0,RECT_NONE,src/mapgen.cpp::_RECT_NONE,meastes names the twin's object RECT_NONE at RA2 1.006 0x00A70080: 0x0059B940 and its mutual twin 0x0057D120 (shape 0.96) read it at the aligned instruction (2 function pairs); 12 references in 3 matched functions agree
 0x00ABFB98,MSVQAnim::Get_Rect::$S15,src/msanim.cpp::_?$S15@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4EA,meastes names the twin's object MSVQAnim::Get_Rect::$S18 at RA2 1.006 0x00A71800: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x00ABFBA0,MSVQAnim::Get_Rect::_rect_none,src/msanim.cpp::_?_rect_none@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4V3@A,meastes names the twin's object MSVQAnim::Get_Rect::_rect_none at RA2 1.006 0x00A71818: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 5 references in 1 matched functions agree
+0x00B1D010,UnitClass::Goto_Clear_Spot::_offsets,src/unit.cpp::_?_offsets@?P@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4PAVCell@@A,38 exact relocation sites agree with the existing src/unit.cpp binding at this address.
+0x00ABC5A8,COORD_NONE,src/jumpjet.cpp::_COORD_NONE,36 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x00ABFD70,Game_Modes::$S128,src/multiplayer.cpp::_?$S128@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,33 exact relocation sites agree with the existing src/multiplayer.cpp binding at this address.
+0x00ABC5DC,BRIDGE_LEPTON_HEIGHT,src/jumpjet.cpp::_BRIDGE_LEPTON_HEIGHT,12 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x008A0820,COORD_NONE,src/droppod.cpp::_COORD_NONE,10 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x00AC1548,OverlayClass::Mark::$S141,src/overlay.cpp::_?$S141@?EA@??Mark@OverlayClass@@UAE_NW4MarkType@@@Z@4EA,8 exact relocation sites agree with the existing src/overlay.cpp binding at this address.
+0x00ABC5E8,LEVEL_LEPTON_H,src/jumpjet.cpp::_LEVEL_LEPTON_H,6 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x00ABC588,CELL_NONE,src/jumpjet.cpp::_CELL_NONE,6 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x008A0808,CELL_LEPTON_DIAG,src/droppod.cpp::_CELL_LEPTON_DIAG,4 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x008A0860,LEVEL_LEPTON_H,src/droppod.cpp::_LEVEL_LEPTON_H,4 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x00AA0650,CELL_LEPTON_DIAG,src/ipxmgr.cpp::_CELL_LEPTON_DIAG,4 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA06A8,LEVEL_LEPTON_H,src/ipxmgr.cpp::_LEVEL_LEPTON_H,4 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00ABC590,CELL_LEPTON_DIAG,src/jumpjet.cpp::_CELL_LEPTON_DIAG,4 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x007E8248,ONE_RAD,src/droppod.cpp::_ONE_RAD,3 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x007EC160,ONE_RAD,src/ipxmgr.cpp::_ONE_RAD,3 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA0668,COORD_NONE,src/ipxmgr.cpp::_COORD_NONE,3 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x007ECD38,ONE_RAD,src/jumpjet.cpp::_ONE_RAD,3 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x007ED628,ONE_RAD,src/mapgen.cpp::_ONE_RAD,3 exact relocation sites agree with the existing src/mapgen.cpp binding at this address.
+0x00889F38,AircraftTypeClass::Occupy_List::$S75,src/airctype.cpp::_?$S75@?1??Occupy_List@AircraftTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/airctype.cpp binding at this address.
+0x0089C828,Find_Unit_Repair_Facility::$S295,src/building.cpp::_?$S295@?1??Find_Unit_Repair_Facility@@YIPAVBuildingClass@@PAVHouseClass@@PAVTechnoClass@@@Z@4EA,2 exact relocation sites agree with the existing src/building.cpp binding at this address.
+0x0089C890,BuildingTypeClass::Occupy_List::$S247,src/builtype.cpp::_?$S247@?1??Occupy_List@BuildingTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/builtype.cpp binding at this address.
+0x008A0810,RAD_60,src/droppod.cpp::_RAD_60,2 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x008A07E8,RAD_90,src/droppod.cpp::_RAD_90,2 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x008A0800,CELL_NONE,src/droppod.cpp::_CELL_NONE,2 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x00A8F2C8,InfantryTypeClass::Occupy_List::$S110,src/infatype.cpp::_?$S110@?1??Occupy_List@InfantryTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/infatype.cpp binding at this address.
+0x00AA0658,RAD_60,src/ipxmgr.cpp::_RAD_60,2 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA0630,RAD_90,src/ipxmgr.cpp::_RAD_90,2 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA0648,CELL_NONE,src/ipxmgr.cpp::_CELL_NONE,2 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA1544,IsometricTileTypeClass::Occupy_List::$S205,src/isotype.cpp::_?$S205@?1??Occupy_List@IsometricTileTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/isotype.cpp binding at this address.
+0x00ABBEB8,IsometricTileTypeClass::Shadow_Caster_List::$S210,src/isotype.cpp::_?$S210@?4??Shadow_Caster_List@IsometricTileTypeClass@@QBEPBVCell@@XZ@4EA,2 exact relocation sites agree with the existing src/isotype.cpp binding at this address.
+0x00ABC598,RAD_60,src/jumpjet.cpp::_RAD_60,2 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x00ABC570,RAD_90,src/jumpjet.cpp::_RAD_90,2 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x00ABC8B8,LaserDrawClass::Draw_It::$S114,src/laser.cpp::_?$S114@?7??Draw_It@LaserDrawClass@@QAEXXZ@4EA,2 exact relocation sites agree with the existing src/laser.cpp binding at this address.
+0x00ABDC28,MapClass::Close_Object::$S233,src/map.cpp::_?$S233@?1??Close_Object@MapClass@@QBEPAVObjectClass@@ABVCoord@@@Z@4EA,2 exact relocation sites agree with the existing src/map.cpp binding at this address.
+0x00AC1398,ObjectClass::Occupy_List::$S159,src/object.cpp::_?$S159@?1??Occupy_List@ObjectClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/object.cpp binding at this address.
+0x00AC145C,ObjectTypeClass::Occupy_List::$S93,src/objtype.cpp::_?$S93@?1??Occupy_List@ObjectTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/objtype.cpp binding at this address.
+0x00AC15E8,OverlayTypeClass::Occupy_List::$S122,src/overtype.cpp::_?$S122@?1??Occupy_List@OverlayTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/overtype.cpp binding at this address.
+0x00AC4998,ParticleClass::Occupy_List::$S149,src/particle.cpp::_?$S149@?1??Occupy_List@ParticleClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/particle.cpp binding at this address.
+0x00AFA268,Queue_AI_Multiplayer::$S218,src/queue.cpp::_?$S218@?3??Queue_AI_Multiplayer@@YIXXZ@4EA,2 exact relocation sites agree with the existing src/queue.cpp binding at this address.
+0x00B052A8,OwnerTalkClass::Address_From_Name::$S83,src/rocket2.cpp::_?$S83@?1??Address_From_Name@OwnerTalkClass@@QAEPAVIPXAddressClass@@PBD@Z@4EA,2 exact relocation sites agree with the existing src/rocket2.cpp binding at this address.
+0x00B054F0,ScoreClass::Animate_Cursor::$S101,src/score.cpp::_?$S101@?1??Animate_Cursor@ScoreClass@@AAEXHH@Z@4EA,2 exact relocation sites agree with the existing src/score.cpp binding at this address.
+0x00B0CB58,TabClass::Draw_It::$S128,src/tab.cpp::_?$S128@?1??Draw_It@TabClass@@UAEX_N@Z@4EA,2 exact relocation sites agree with the existing src/tab.cpp binding at this address.
+0x00B0CDE0,Tactical::Scroll_Map::$S262,src/tactical.cpp::_?$S262@?1??Scroll_Map@Tactical@@QAEXW4FacingType@@H@Z@4EA,2 exact relocation sites agree with the existing src/tactical.cpp binding at this address.
+0x00B0CE00,Tactical::Scroll_Dir::$S264,src/tactical.cpp::_?$S264@?1??Scroll_Dir@Tactical@@QAE?AW4FacingType@@W43@@Z@4EA,2 exact relocation sites agree with the existing src/tactical.cpp binding at this address.
+0x00B0ED60,TerrainTypeClass::Occupy_List::$S111,src/terrtype.cpp::_?$S111@?3??Occupy_List@TerrainTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/terrtype.cpp binding at this address.
+0x00B1CF9D,UnitClass::Goto_Clear_Spot::$S285,src/unit.cpp::_?$S285@?P@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4EA,2 exact relocation sites agree with the existing src/unit.cpp binding at this address.
+0x00B1CF9C,UnitClass::Draw_It::$S290,src/unit.cpp::_?$S290@?1??Draw_It@UnitClass@@UBEXABVPoint2D@@ABV?$TRect@H@@@Z@4EA,2 exact relocation sites agree with the existing src/unit.cpp binding at this address.
+0x00B45DA0,WaveClass::Draw_NonMagnetic::$S131,src/wave.cpp::_?$S131@?1??Draw_NonMagnetic@WaveClass@@AAEXABVCoord@@0@Z@4EA,2 exact relocation sites agree with the existing src/wave.cpp binding at this address.
+0x007E8240,ISO_TILE_SIZE,src/droppod.cpp::_ISO_TILE_SIZE,1 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x008A0838,RAD_45,src/droppod.cpp::_RAD_45,1 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x008A0818,CELL_SLOPE_ANGLE,src/droppod.cpp::_CELL_SLOPE_ANGLE,1 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x008A0830,CELL_DIAG_SLOPE_ANGLE,src/droppod.cpp::_CELL_DIAG_SLOPE_ANGLE,1 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x008A0854,BRIDGE_LEPTON_HEIGHT,src/droppod.cpp::_BRIDGE_LEPTON_HEIGHT,1 exact relocation sites agree with the existing src/droppod.cpp binding at this address.
+0x007EC158,ISO_TILE_SIZE,src/ipxmgr.cpp::_ISO_TILE_SIZE,1 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA0680,RAD_45,src/ipxmgr.cpp::_RAD_45,1 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA0660,CELL_SLOPE_ANGLE,src/ipxmgr.cpp::_CELL_SLOPE_ANGLE,1 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA0678,CELL_DIAG_SLOPE_ANGLE,src/ipxmgr.cpp::_CELL_DIAG_SLOPE_ANGLE,1 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x00AA069C,BRIDGE_LEPTON_HEIGHT,src/ipxmgr.cpp::_BRIDGE_LEPTON_HEIGHT,1 exact relocation sites agree with the existing src/ipxmgr.cpp binding at this address.
+0x007ECD30,ISO_TILE_SIZE,src/jumpjet.cpp::_ISO_TILE_SIZE,1 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x00ABC5C0,RAD_45,src/jumpjet.cpp::_RAD_45,1 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x00ABC5A0,CELL_SLOPE_ANGLE,src/jumpjet.cpp::_CELL_SLOPE_ANGLE,1 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x00ABC5B8,CELL_DIAG_SLOPE_ANGLE,src/jumpjet.cpp::_CELL_DIAG_SLOPE_ANGLE,1 exact relocation sites agree with the existing src/jumpjet.cpp binding at this address.
+0x007ED620,ISO_TILE_SIZE,src/mapgen.cpp::_ISO_TILE_SIZE,1 exact relocation sites agree with the existing src/mapgen.cpp binding at this address.
 0x00ABFD70,Game_Modes::$S134,src/multiplayer.cpp::_?$S134@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,meastes names the twin's object Game_Modes::$S85 at RA2 1.006 0x00A719E0: 0x005D5AC0 and its mutual twin 0x005B6C30 (shape 0.83) read it at the aligned instruction (2 function pairs); 33 references in 9 matched functions agree
 0x00AC0274,AIID,?AIID@@3HA,RobinDigitalPro's m85 tree and meastes name the twin's object AIID at RA2 1.006 0x00A71EA4: 0x005DC350 and its mutual twin 0x005BD070 (shape 0.91) read it at the aligned instruction (2 function pairs); 2 references in 2 matched functions agree
 0x00AC0270,ArtID,?ArtID@@3HA,RobinDigitalPro's m85 tree and meastes name the twin's object ArtID at RA2 1.006 0x00A71EA0: 0x005DC350 and its mutual twin 0x005BD070 (shape 0.91) read it at the aligned instruction (3 function pairs); 3 references in 3 matched functions agree
