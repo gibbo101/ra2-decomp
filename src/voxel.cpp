@@ -42,9 +42,9 @@
 // SYNTHETIC: GAMEMD 0x00754B00 SYMBOL
 // _$E41
 
-int SomeNumbers[17] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8, 9, 10, 11, 12 };
-
 float ExtraLightTiltAngles[6] = { 0.0, 0.08726389, 0.17452778, 0.26179168, 0.17452778, 0.08726389 };
+
+int SomeNumbers[17] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8, 9, 10, 11, 12 };
 
 #pragma warning(disable : 4305)
 
