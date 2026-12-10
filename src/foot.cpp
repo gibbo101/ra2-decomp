@@ -3879,8 +3879,6 @@ int FootClass::IronCurtain(int duration, HouseClass * source, bool force_shield)
 }
 
 
-extern const double DAT_007E9280 = 0.15;
-
 // FUNCTION: GAMEMD 0x004DEBB0
 bool FootClass::Crash(ObjectClass * killer)
 {
@@ -3911,7 +3909,7 @@ bool FootClass::Crash(ObjectClass * killer)
 		Kill_Cargo((TechnoClass *)killer);
 
 		if (RTTI != RTTI_INFANTRY && !ScenarioInit) {
-			RockingSidewaysPerFrame = DAT_007E9280 * (Scen->RandomNumber(0, 0x7FFFFFFE) * (1.0 / 2147483646.0)) + 0.1;
+			RockingSidewaysPerFrame = 0.15 * (Scen->RandomNumber(0, 0x7FFFFFFE) * (1.0 / 2147483646.0)) + 0.1;
 			if (Scen->RandomNumber(0, 1) == 0) {
 				RockingSidewaysPerFrame = -RockingSidewaysPerFrame;
 			}
