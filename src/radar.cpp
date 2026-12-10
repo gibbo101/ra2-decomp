@@ -55,7 +55,6 @@ extern bool __fastcall Planning_Active();
 extern int __fastcall Planning_Selection_Kind();
 
 extern BeaconManagerClass BeaconManager;
-int DAT_00B04A30;
 extern HouseClass * PlayerPtr;
 inline bool RadarTrackingStruct::Use_Head(void) const { return(Object->House == PlayerPtr); }
 void __fastcall Set_Frame_Rate_Limit(int value);
@@ -110,7 +109,7 @@ ShapeButtonClass RadarStatics::DAT_00B04978;
 
 // SYNTHETIC: GAMEMD 0x00652910 SYMBOL
 // _$E163
-Rect DAT_00B04A20;
+Rect OptionsButtonRect;
 
 // SYNTHETIC: GAMEMD 0x00652920 SYMBOL
 // _$E168
@@ -191,7 +190,6 @@ void * BriefingButtonShape;
 void * OptionsButtonShape;
 bool IsBriefingButtonShapeLoaded;
 bool IsOptionsButtonShapeLoaded;
-Rect OptionsButtonRect;
 
 #include "movies.h"
 bool __fastcall FUN_0053BAE0(void);
@@ -230,10 +228,11 @@ void RadarClass::One_Time(void)
 
 	BASECLASS::One_Time();
 
-	DAT_00B04A20.X = RadOffX;
-	DAT_00B04A20.Y = RadIHeight;
-	DAT_00B04A20.Width = RadPWidth;
-	DAT_00B04A30 = 223;
+	RadarButton.Y = RadOffX;
+	RadarButton.Width = RadIHeight;
+	RadarButton.Height = RadPWidth;
+	RadarButton.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTHELD | GadgetClass::LEFTRELEASE
+		| GadgetClass::LEFTUP | GadgetClass::RIGHTPRESS | GadgetClass::RIGHTRELEASE | GadgetClass::RIGHTUP);
 	TransmissionVox = Vox_From_Name("EVA_IncomingTransmission");
 }
 
