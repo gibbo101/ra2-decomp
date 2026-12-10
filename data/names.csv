@@ -270,6 +270,9 @@ address,name,symbol,evidence
 0x007E8400,Dropship_Screen::_click_delay,src/dropship.cpp::_?_click_delay@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
 0x007E8404,Dropship_Screen::_button_width,src/dropship.cpp::_?_button_width@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
 0x007E8408,Dropship_Screen::_pilot_rate,src/dropship.cpp::_?_pilot_rate@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
+0x007E8410,Dropship_Screen::_pilot_x,src/dropship.cpp::_?_pilot_x@?1??Dropship_Screen@@YIXXZ@4HB,VC6 /Z7 emits the same 4 bytes between the verified pilot chance and loadout slot table.
+0x007E8414,Dropship_Screen::_pilot_y,src/dropship.cpp::_?_pilot_y@?1??Dropship_Screen@@YIXXZ@4HB,VC6 /Z7 emits the same 4 bytes between the verified pilot chance and loadout slot table.
+0x007E8418,Dropship_Screen::_pilot_delay,src/dropship.cpp::_?_pilot_delay@?1??Dropship_Screen@@YIXXZ@4HB,VC6 /Z7 emits the same 4 bytes between the verified pilot chance and loadout slot table.
 0x00820328,Dropship_Screen::_drop_btn_names,_?_drop_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All three original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x00820334,Dropship_Screen::_green_btn_names,_?_green_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All four original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x0087E8A4,AlphaBuffer,?AlphaBuffer@@3PAVABuffer@@A,YRpp Drawing.h ABuffer::Instance at 0x87E8A4; data/symbols.csv agrees; existing real ABuffer type constructor and Fill contracts
