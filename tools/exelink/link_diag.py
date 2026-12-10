@@ -190,6 +190,11 @@ def project_rows():
             for r in prepare.manifest_rows()]
 
 
+def pooled_string(section, definitions):
+    return (section.name == ".data" and section.flags & SCN_COMDAT and len(definitions) == 1
+            and definitions[0].value == 0 and definitions[0].name.startswith("??_C@"))
+
+
 def readonly_definition(path):
     """Name and size of a data-only object's single read-only definition, if proved by COFF."""
     from coff import CoffObject, STORAGE_EXTERNAL
@@ -206,8 +211,7 @@ def readonly_definition(path):
         names = definitions[sec.number]
         if sec.name == ".rdata" and len(names) == 1 and names[0].value == 0:
             readonly.append((names[0].name, len(sec.data)))
-        elif not (sec.name == ".data" and sec.flags & SCN_COMDAT and len(names) == 1
-                  and names[0].value == 0 and names[0].name.startswith("??_C@")):
+        elif not pooled_string(sec, names):
             return None  # LINK pools the string COMDATs. Other contributions need their own evidence.
     return readonly[0] if len(readonly) == 1 else None
 
@@ -253,7 +257,7 @@ def order_readonly_objects(ordered, code_objects, placement):
 
 
 def order_writable_objects(ordered, code_objects, placement):
-    """Place single-section .data objects using their complete ranges and plain data neighbours."""
+    """Place objects with one .data block using their complete range and verified neighbours."""
     from coff import CoffObject, STORAGE_EXTERNAL
 
     owners = defaultdict(list)
@@ -263,20 +267,33 @@ def order_writable_objects(ordered, code_objects, placement):
     @cache
     def object_info(path):
         obj = CoffObject(path.read_bytes())
-        contributions = [sec for sec in obj.sections
-                         if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
-        plain = {sec.number: len(sec.data) for sec in contributions
+        external = defaultdict(list)
+        for sym in obj.symbols:
+            if sym.section > 0 and sym.storage == STORAGE_EXTERNAL:
+                external[sym.section].append(sym)
+        contributions = {sec.number: sec for sec in obj.sections if sec.data
+                         and not sec.name.startswith((".debug$", ".drectve"))
+                         and not pooled_string(sec, external[sec.number])}
+        plain = {num: len(sec.data) for num, sec in contributions.items()
                  if sec.name == ".data" and not sec.is_code
                  and not sec.flags & (SCN_COMDAT | SCN_UNINITIALISED)}
         definitions = {sym.name: (sym.value, plain[sym.section]) for sym in obj.symbols
                        if sym.section in plain and sym.storage in (STORAGE_EXTERNAL, STORAGE_STATIC)
                        and sym.name != ".data"}
-        extent = len(contributions[0].data) if len(contributions) == len(plain) == 1 else 0
+        # A recorded TypeDescriptor gives an additional boundary even though
+        # LINK retains that definition as a .data COMDAT.
+        for num, sec in contributions.items():
+            if sec.name == ".data" and sec.flags & SCN_COMDAT and not sec.is_code:
+                for sym in external[num]:
+                    if sym.value == 0 and sym.name.startswith("??_R0"):
+                        definitions[sym.name] = (0, len(sec.data))
+        extent = next(iter(plain.values())) if len(contributions) == len(plain) == 1 else 0
         return definitions, extent
 
     evidence = [(start, start + size, name, owners[owner.lower()])
                 for section, start, size, name, kind, owner in placement["symbols"]
-                if section == ".data" and kind == "global" and size > 0 and owner.lower() in owners]
+                if section == ".data" and kind in ("global", "rtti") and size > 0
+                and owner.lower() in owners]
     candidates = {}
     for path in ordered:
         if path in code_objects or not any(path in paths for _, _, _, paths in evidence):
@@ -302,7 +319,7 @@ def order_writable_objects(ordered, code_objects, placement):
     anchors = []
     for lo, hi, name, paths in evidence:
         # The object name alone may name both an archived and a reconstructed
-        # object. Only a current definition in plain .data makes an anchor.
+        # object. Require a matching current definition in the relevant section.
         providers = []
         for path in paths:
             if path in code_objects:

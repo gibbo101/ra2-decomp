@@ -205,7 +205,7 @@ class LinkDiagTests(unittest.TestCase):
             placement["symbols"].append([".rdata", 0x120, 8, "c", "global", "middle.obj"])
             self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement), original)
 
-    def test_writable_data_only_object_uses_plain_section_neighbours(self):
+    def test_writable_data_only_object_uses_verified_data_neighbours(self):
         from implib import _coff, _Names, _sym
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -219,11 +219,14 @@ class LinkDiagTests(unittest.TestCase):
                 (left, [("cpu", 0)], [(".data", 0xC0300040, bytes(8), [])]),
                 (other, [("cpu", 0)], [(".text", 0x60300020, bytes(8), [])]),
                 (pooled, [("string", 0)], [(".data", 0xC0301040, bytes(8), [])]),
-                (right, [("codec", 0)], [(".data", 0xC0300040, bytes(8), [])]),
+                (right, [("??_R0?AVCodec@@@8", 0)], [(".data", 0xC0401040, bytes(8), [])]),
                 (table, [("first", 0), ("second", 8)], [(".data", 0xC0300040, bytes(16), [])]),
             ]:
                 names = _Names()
                 entries = [_sym(names, name, value, 1, 2) for name, value in symbols]
+                if path == table:
+                    sections.append((".data", 0xC0301040, b"text\0", []))
+                    entries.append(_sym(names, "??_C@table", 0, 2, 2))
                 path.write_bytes(_coff(sections, entries, bytes(names.table)))
             original = [left, other, pooled, right, table]
             code = {left, other, pooled, right}
@@ -232,7 +235,7 @@ class LinkDiagTests(unittest.TestCase):
                 [".data", 0x100, 8, "string", "global", "pool.obj"],
                 [".data", 0x108, 8, "first", "global", "tables.obj"],
                 [".data", 0x110, 8, "second", "global", "tables.obj"],
-                [".data", 0x118, 8, "codec", "global", "codec.obj"],
+                [".data", 0x118, 8, "??_R0?AVCodec@@@8", "rtti", "codec.obj"],
             ]}
             self.assertEqual(link_diag.order_writable_objects(original, code, placement),
                              [left, other, pooled, table, right])
