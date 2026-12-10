@@ -3,6 +3,7 @@
 // Copyright 2025 Electronic Arts Inc.; 2026 OpenTS contributors
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
+#define RA2_OWN_GEOMETRY_SENTINELS
 #include "always.h"
 #include "arraylist.h"
 #include "session.h"
@@ -56,9 +57,7 @@ public:
 
 #include <io.h>
 #include <math.h>
-#define RA2_OWN_GEOMETRY_SENTINELS
 #include "geometry.h"
-#undef RA2_OWN_GEOMETRY_SENTINELS
 
 namespace {
 // The other seven control IDs precede Player0Check and read bytes before Checked.
@@ -86,25 +85,25 @@ const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
 extern int WestwoodOnline_Tournament;
 
 // SYNTHETIC: GAMEMD 0x0077B690 SYMBOL
-// _$E44
+// _$E13
 // SYNTHETIC: GAMEMD 0x0077B6C0 SYMBOL
-// _$E47
+// _$E16
 // SYNTHETIC: GAMEMD 0x0077B6E0 SYMBOL
-// _$E50
+// _$E19
 // SYNTHETIC: GAMEMD 0x0077B700 SYMBOL
-// _$E53
+// _$E22
 // SYNTHETIC: GAMEMD 0x0077B720 SYMBOL
-// _$E56
+// _$E25
 // SYNTHETIC: GAMEMD 0x0077B740 SYMBOL
-// _$E59
+// _$E28
 // SYNTHETIC: GAMEMD 0x0077B760 SYMBOL
-// _$E62
+// _$E31
 // SYNTHETIC: GAMEMD 0x0077B7A0 SYMBOL
-// _$E65
+// _$E34
 // SYNTHETIC: GAMEMD 0x0077B7D0 SYMBOL
-// _$E68
+// _$E37
 // SYNTHETIC: GAMEMD 0x0077B800 SYMBOL
-// _$E71
+// _$E40
 // SYNTHETIC: GAMEMD 0x0077B830 SYMBOL
 // _$E74
 // SYNTHETIC: GAMEMD 0x0077B840 SYMBOL
@@ -2785,6 +2784,7 @@ Surface * __fastcall FUN_00783B80(RankedUser * user)
 	return SurfaceCache.GetSurface("private.pcx", NULL);
 }
 
+#include "cell.h"
 #include "multiplayer.h"
 
 void __fastcall FUN_005EA3E0(HWND dialog, bool flag);

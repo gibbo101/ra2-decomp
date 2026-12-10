@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #pragma once
 
+#include "geometry.h"
 #include "_voxel.h"
 #include "audioctl.h"
 #include "cargo.h"

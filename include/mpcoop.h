@@ -6,6 +6,7 @@
 
 #include "coopcamp.h"
 #include "ipxaddr.h"
+#include "cell.h"
 #include "multiplayer.h"
 
 struct NodeNameType;

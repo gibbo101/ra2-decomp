@@ -96,31 +96,31 @@ namespace Detail { unsigned GetMinFrameRate(void); }
 extern Texture3DCache * DAT_008A0E10;
 
 // SYNTHETIC: GAMEMD 0x00421CB0 SYMBOL
-// _$E106
+// _$E10
 // SYNTHETIC: GAMEMD 0x00421CE0 SYMBOL
-// _$E109
+// _$E13
 // SYNTHETIC: GAMEMD 0x00421D00 SYMBOL
-// _$E112
+// _$E16
 // SYNTHETIC: GAMEMD 0x00421D20 SYMBOL
-// _$E115
+// _$E19
 // SYNTHETIC: GAMEMD 0x00421D40 SYMBOL
-// _$E118
+// _$E22
 // SYNTHETIC: GAMEMD 0x00421D60 SYMBOL
-// _$E121
+// _$E25
 // SYNTHETIC: GAMEMD 0x00421D80 SYMBOL
-// _$E124
+// _$E28
 // SYNTHETIC: GAMEMD 0x00421DC0 SYMBOL
-// _$E127
+// _$E31
 // SYNTHETIC: GAMEMD 0x00421DF0 SYMBOL
-// _$E130
+// _$E34
 // SYNTHETIC: GAMEMD 0x00421E20 SYMBOL
-// _$E133
+// _$E37
 // SYNTHETIC: GAMEMD 0x00421E50 SYMBOL
-// _$E136
+// _$E40
 // SYNTHETIC: GAMEMD 0x00421E60 SYMBOL
-// _$E139
+// _$E43
 // SYNTHETIC: GAMEMD 0x00421E80 SYMBOL
-// _$E142
+// _$E46
 
 // FUNCTION: GAMEMD 0x00421EA0
 AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timedelay, int loop, ShapeFlags_Type flags, int zadjust, bool reverse) :

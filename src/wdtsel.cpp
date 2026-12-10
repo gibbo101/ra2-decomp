@@ -39,31 +39,31 @@ namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x)
 
 using namespace WorldDominationTour;
 // SYNTHETIC: GAMEMD 0x0076C0A0 SYMBOL
-// _$E31
+// _$E15
 // SYNTHETIC: GAMEMD 0x0076C0D0 SYMBOL
-// _$E34
+// _$E18
 // SYNTHETIC: GAMEMD 0x0076C0F0 SYMBOL
-// _$E37
+// _$E21
 // SYNTHETIC: GAMEMD 0x0076C110 SYMBOL
-// _$E40
+// _$E24
 // SYNTHETIC: GAMEMD 0x0076C130 SYMBOL
-// _$E43
+// _$E27
 // SYNTHETIC: GAMEMD 0x0076C150 SYMBOL
-// _$E46
+// _$E30
 // SYNTHETIC: GAMEMD 0x0076C170 SYMBOL
-// _$E49
+// _$E33
 // SYNTHETIC: GAMEMD 0x0076C1B0 SYMBOL
-// _$E52
+// _$E36
 // SYNTHETIC: GAMEMD 0x0076C1E0 SYMBOL
-// _$E55
+// _$E39
 // SYNTHETIC: GAMEMD 0x0076C210 SYMBOL
-// _$E58
+// _$E42
 // SYNTHETIC: GAMEMD 0x0076C240 SYMBOL
-// _$E61
+// _$E45
 // SYNTHETIC: GAMEMD 0x0076C250 SYMBOL
-// _$E64
+// _$E48
 // SYNTHETIC: GAMEMD 0x0076C270 SYMBOL
-// _$E67
+// _$E51
 
 #include "bitfont.h"
 #include "dsurface.h"

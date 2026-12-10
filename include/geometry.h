@@ -3,14 +3,12 @@
 // Copyright 2025 Electronic Arts Inc.; 2026 OpenTS contributors
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #pragma once
-#define GEOMETRY_H
 
 #include "coord.h"
 
 #include <cmath>
 
 // Defined here, so every module including this header holds its own copy.
-namespace {
 const double ISO_TILE_SIZE = 60.0;
 const int ISO_TILE_PIXEL_W = 60;
 const int ISO_TILE_PIXEL_H = 30;
@@ -34,5 +32,9 @@ const int BRIDGE_LEPTON_HEIGHT = (int)((LEVEL_LEPTON_H * BRIDGE_CELL_HEIGHT) + 0
 const Cell CELL_NONE(0, 0);
 const Coord COORD_NONE(0, 0, 0);
 const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
-#endif
+#else
+namespace {
+extern const Cell CELL_NONE;
+extern const Coord COORD_NONE;
 }
+#endif
