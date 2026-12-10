@@ -245,10 +245,10 @@ typedef Channel LadderC;
 // FUNCTION: GAMEMD 0x0077CCD0
 Dictionary<Wstring, LadderC> DAT_00B76608 HASH_ARG;
 
-int g_BuddyColumns = 4;
-int DAT_0084A1C8 = 210;
-int DAT_0084A1D4 = 257;
-int DAT_0084A1D8 = 416;
+extern int g_BuddyColumns;
+extern int DAT_0084A1C8;
+extern int DAT_0084A1D4;
+extern int DAT_0084A1D8;
 
 // FUNCTION: GAMEMD 0x0077CE10
 int DAT_00B765F0 = DAT_0084A1C8 - g_BuddyColumns - 4;
@@ -1301,8 +1301,8 @@ int g_TargetServerIndex;
 char g_IgnoreNetStatus;
 bool g_PlayingNetGame;
 bool g_ConnectionLost;
-char g_ShowMOTD = 1;
-int DAT_0084A1BC = -1;
+extern char g_ShowMOTD;
+extern int DAT_0084A1BC;
 int g_SuspendChatPump;
 int DAT_00B77DB8;
 int DAT_00B77DBC;
@@ -10479,9 +10479,16 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 bool __fastcall Find_Channel(Wstring * name, ArrayList<Channel> * channels, Channel * result);
 
 void __fastcall Update_Buddy_Buttons(HWND dialog);
+
+char g_ShowMOTD = 1;
+int DAT_0084A1BC = -1;
+int g_ListIconHeight = 14;
+int g_BuddyColumns = 4;
+int DAT_0084A1C8 = 210;
 int DAT_0084A1CC = 227;
 int DAT_0084A1D0 = 240;
-
+int DAT_0084A1D4 = 257;
+int DAT_0084A1D8 = 416;
 // FUNCTION: GAMEMD 0x0079AF10
 void __fastcall Refresh_Buddy_List(HWND dialog)
 {
@@ -13246,7 +13253,7 @@ STDMETHODIMP CChatEventSink::OnServerError(HRESULT result, LPCSTR ircmsg)
 
 
 int icons_loaded;
-int g_ListIconHeight = 14;
+
 
 // FUNCTION: GAMEMD 0x007A5290
 STDMETHODIMP CChatEventSink::OnConnection(HRESULT result, LPCSTR motd)

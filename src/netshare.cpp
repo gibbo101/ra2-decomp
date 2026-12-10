@@ -59,6 +59,8 @@ IChat * g_pChat;
 INetUtil * g_pNetUtil;
 IDownload * g_pDownload;
 
+int DAT_008316A4 = -1;
+
 COLORREF PlayerColorTable[9] = {
     RGB(221, 226, 13),
     RGB(255, 25, 25),
@@ -70,6 +72,10 @@ COLORREF PlayerColorTable[9] = {
     RGB(255, 154, 235),
     RGB(96, 96, 96),
 };
+
+char * DAT_008316CC = "wolhost.pcx";
+char * DAT_008316D0 = "wolacpt.pcx";
+bool IsRandomMap = true;
 
 const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
 const COLORREF ColorMe = RGB(255, 255, 64);
@@ -860,7 +866,6 @@ void FUN_005E3AB0(void)
 	}
 }
 
-int DAT_008316A4 = -1;
 extern bool g_PlayingNetGame;
 extern int g_GameStarted;
 extern wchar_t DAT_00887734[];
@@ -3081,8 +3086,6 @@ int __fastcall Assign_Slot(NodeNameType * node)
 	return(-1);
 }
 
-extern int DAT_008316A4;
-
 // FUNCTION: GAMEMD 0x005E9290
 void __fastcall Release_Slot_By_Address(IPXAddressClass * address)
 {
@@ -3641,8 +3644,6 @@ void __fastcall Lock_Slots(HWND dialog, int arg)
 }
 
 #include "srfcache.h"
-char * DAT_008316CC = "wolhost.pcx";
-char * DAT_008316D0 = "wolacpt.pcx";
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
 int __fastcall Slot_Color_Control_Id(int index);
 int __fastcall FUN_005EA8E0(int index);
@@ -5387,8 +5388,6 @@ void __fastcall FUN_005EE9D0(bool arg)
 
 // TEMPLATE: GAMEMD 0x005EF0B0
 // ??0?$VectorClass@PBVMultiMission@@@@QAE@HPBQBVMultiMission@@@Z
-
-bool IsRandomMap = true;
 
 int IsColorChangePending;
 
