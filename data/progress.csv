@@ -12624,7 +12624,7 @@ address,name,result,size,source,symbol
 0x0068FB10,ScoreClass::Count_Up_Print,MATCH,147,src/score.cpp,?Count_Up_Print@ScoreClass@@AAE?AV?$TRect@H@@PAVSurface@@PAGHHHH@Z
 0x0068FBB0,ScoreClass::Input_Name,MATCH,1060,src/score.cpp,?Input_Name@ScoreClass@@AAEXQADHH@Z
 0x0068FFE0,ScoreClass::Animate_Cursor,MATCH,355,src/score.cpp,?Animate_Cursor@ScoreClass@@AAEXHH@Z
-0x00690150,_$E101,MATCH,1,src/score.cpp,_$E101
+0x00690150,_$E98,MATCH,1,src/score.cpp,_$E98
 0x00690160,ScoreClass::Call_Back_Delay,MATCH,512,src/score.cpp,?Call_Back_Delay@ScoreClass@@AAEXH@Z
 0x00690360,ScoreClass::Animate_Score_Objs,MATCH,153,src/score.cpp,?Animate_Score_Objs@ScoreClass@@AAEXXZ
 0x00690400,ScoreClass::Draw,MATCH,187,src/score.cpp,?Draw@ScoreClass@@AAEXXZ
@@ -14147,7 +14147,7 @@ address,name,result,size,source,symbol
 0x006CADB0,_$E35,MATCH,15,src/super.cpp,_$E35
 0x006CADC0,_$E38,MATCH,18,src/super.cpp,_$E38
 0x006CADE0,_$E41,MATCH,26,src/super.cpp,_$E41
-0x006CAE00,Init_006CAE00,MATCH,191,src/super.cpp,?Init_006CAE00@@YIXXZ
+0x006CAE00,Init_006CAE00,MATCH,191,src/super.cpp,_$E155
 0x006CAEC0,SuperClass::SuperClass,MATCH,199,src/super.cpp,??0SuperClass@@QAE@XZ
 0x006CAF90,SuperClass::SuperClass,MATCH,389,src/super.cpp,??0SuperClass@@QAE@PAVSuperWeaponTypeClass@@PAVHouseClass@@@Z
 0x006CB120,SuperClass::~SuperClass,MATCH,443,src/super.cpp,??1SuperClass@@UAE@XZ

@@ -12969,7 +12969,7 @@ address,size,symbol,source,sha256
 0x0068FB10,147,?Count_Up_Print@ScoreClass@@AAE?AV?$TRect@H@@PAVSurface@@PAGHHHH@Z,src/score.cpp,e130feac6756a5dfad098947351a063843051ac4ebac70cd1a10882238515baa
 0x0068FBB0,1060,?Input_Name@ScoreClass@@AAEXQADHH@Z,src/score.cpp,c40bdc2a9ee851af6decbc7c0c043139abae145bdd043bd51a1ab363b95df82a
 0x0068FFE0,355,?Animate_Cursor@ScoreClass@@AAEXHH@Z,src/score.cpp,4e465eb27f2c5e412279b56401f6dcaca6dd650bc0a495d11869050687c04017
-0x00690150,1,_$E101,src/score.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x00690150,1,_$E98,src/score.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x00690160,512,?Call_Back_Delay@ScoreClass@@AAEXH@Z,src/score.cpp,59de8d5c1298c0566563c23d01b65b112f9018da9df654bf78ba14041d894942
 0x00690360,153,?Animate_Score_Objs@ScoreClass@@AAEXXZ,src/score.cpp,78ab1373c63b1d436f9283867dc69cdc774d9b87a35d80417dd3b0aa289063f0
 0x00690400,187,?Draw@ScoreClass@@AAEXXZ,src/score.cpp,97aeccc5646b4806ab31576ff3935d440ccf96289af07282cabfe667f23bc515
@@ -14489,7 +14489,7 @@ address,size,symbol,source,sha256
 0x006CADB0,15,_$E35,src/super.cpp,d642fb8fc01e6fce8310b4ce1300e53b4c4d2061d8af6bffdce17fcc2a5d99cd
 0x006CADC0,18,_$E38,src/super.cpp,a7af25d6d9797c82be28076e1ae54c6d69edfcba4423d829eb4c1ec3cba7c89b
 0x006CADE0,26,_$E41,src/super.cpp,581a47f1c4f93d006a5eb4daeb85addddd53de95ae745e754801cffb78557cba
-0x006CAE00,191,?Init_006CAE00@@YIXXZ,src/super.cpp,8ef0359b335827ece37e53171eeef365571e149d9182c85898b4abacb708acbc
+0x006CAE00,191,_$E155,src/super.cpp,8ef0359b335827ece37e53171eeef365571e149d9182c85898b4abacb708acbc
 0x006CAEC0,199,??0SuperClass@@QAE@XZ,src/super.cpp,d2ce7560dfd514e09a7f551615cd1ab046fdf65525fe44fd9a22b61cde45f2b7
 0x006CAF90,389,??0SuperClass@@QAE@PAVSuperWeaponTypeClass@@PAVHouseClass@@@Z,src/super.cpp,1d349954705d0ffdb9eca5411ef35c0725ab9edd3559d33dcf0df5a587f8e62f
 0x006CB120,443,??1SuperClass@@UAE@XZ,src/super.cpp,ff59d2624baa64043218035e32c0a68e94a704fb7621e575d881203d3ff27c72
