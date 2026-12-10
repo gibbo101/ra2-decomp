@@ -1270,7 +1270,7 @@ address,name,symbol,evidence
 0x008B40E8,Teams,?Teams@@3V?$DynamicVectorClass@PAVTeamClass@@@@A,75 references across 9 translation units agree on this base; matched initializer _$E182 in src/globals.cpp initializes it
 0x00A8ECA0,TeamTypes,?TeamTypes@@3V?$DynamicVectorClass@PAVTeamTypeClass@@@@A,74 references across 8 translation units agree on this base; matched initializer _$E212 in src/globals.cpp initializes it
 0x00B1D378,VocArray,?VocArray@@3V?$DynamicVectorClass@PAVVocEntry@@@@A,Matched initializer _$E61 in src/voc.cpp initializes it; 72 references in 15 matched functions agree
-0x00B1D4A0,VoxArray,?VoxArray@@3V?$DynamicVectorClass@PAVVoxClass@@@@A,Matched initializer _$E61 in src/vox.cpp initializes it; 69 references in 14 matched functions agree
+0x00B1D4A0,VoxArray,?VoxArray@@3V?$DynamicVectorClass@PAVVoxClass@@@@A,Matched initializer _$E50 in src/vox.cpp initializes it; 69 references in 14 matched functions agree
 0x008B3D10,FoggedObjectClass::FoggyObjects,?FoggyObjects@FoggedObjectClass@@2V?$DynamicVectorClass@PAVFoggedObjectClass@@@@A,68 references across 2 translation units agree on this base; matched initializer _$E125 in src/fog.cpp initializes it
 0x00A8E968,AbstractTypes,?AbstractTypes@@3V?$DynamicVectorClass@PAVAbstractTypeClass@@@@A,66 references across 4 translation units agree on this base; matched initializer _$E317 in src/globals.cpp initializes it
 0x00A8E8D0,TaskForces,?TaskForces@@3V?$DynamicVectorClass@PAVTaskForceClass@@@@A,66 references across 6 translation units agree on this base; matched initializer _$E207 in src/globals.cpp initializes it

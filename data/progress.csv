@@ -16843,8 +16843,8 @@ address,name,result,size,source,symbol
 0x007521C0,_$E32,MATCH,15,src/vox.cpp,_$E32
 0x007521D0,_$E35,MATCH,18,src/vox.cpp,_$E35
 0x007521F0,_$E38,MATCH,26,src/vox.cpp,_$E38
-0x00752210,_$E63,MATCH,61,src/vox.cpp,_$E63
-0x00752250,_$E61,MATCH,59,src/vox.cpp,_$E61
+0x00752210,_$E52,MATCH,61,src/vox.cpp,_$E52
+0x00752250,_$E50,MATCH,59,src/vox.cpp,_$E50
 0x00752290,Speech_Init,MATCH,174,src/vox.cpp,?Speech_Init@@YIHXZ
 0x00752340,Speech_Shutdown,MATCH,42,src/vox.cpp,?Speech_Shutdown@@YIXXZ
 0x00752370,Flush_Speech,MATCH,237,src/vox.cpp,?Flush_Speech@@YIXXZ
