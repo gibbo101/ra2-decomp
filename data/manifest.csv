@@ -8786,7 +8786,7 @@ address,size,symbol,source,sha256
 0x0059B200,1231,?Seed_Land_Type2@MapGeneratorClass@@QAEXXZ,src/mapgen.cpp,4c85061d37a08ce9bc00c46400bb264eb57b575050ad604db3fd4cc6e84cd152
 0x0059B6D0,99,?Green_Shores@MapGeneratorClass@@SIXXZ,src/mapgen.cpp,044606f410ab18ab9017fd5cd3cdeab075ffd941dc12707c694443f73cd24e75
 0x0059B740,505,?Scatter_Green_Tiles@MapGeneratorClass@@QAEXXZ,src/mapgen.cpp,3aed3534ef79896f230a75a0d10e1f928a872b7f62947128f308c8b44bb792aa
-0x0059B940,356,?Direction_Weighted_Cell_Distance@MapGeneratorClass@@QAENABVCell@@0ABV?$TRect@H@@0MM@Z,src/mapgen.cpp,4c9f9eaeec7487edb27060016d4ecb0156a740af3c9ac76f70d082f049e37545
+0x0059B940,356,?Direction_Weighted_Cell_Distance@MapGeneratorClass@@QAEMABVCell@@0ABV?$TRect@H@@0MM@Z,src/mapgen.cpp,4c9f9eaeec7487edb27060016d4ecb0156a740af3c9ac76f70d082f049e37545
 0x0059BAB0,268,?Cell_In_Generation_Shape@MapGeneratorClass@@QAE_NABVCell@@ABV?$TRect@H@@_NNN@Z,src/mapgen.cpp,4faf871008db2737e7792389325ed23fb159feb49b6f4f55893250876b133183
 0x0059BBC0,2415,?Spread_Land@MapGeneratorClass@@QAEHHABV?$TRect@H@@ABVPoint2D@@_NABVCell@@N2@Z,src/mapgen.cpp,e022b2ee39d21d0ae04bdfc9fa3462a59f2133c1bda2c3fa9449934f6ffe0825
 0x0059C530,72,?Clear_Shore_Tiles@MapGeneratorClass@@SIXXZ,src/mapgen.cpp,8ec355585791709809c7342d8b12d561936591400a9d03c855caca6836f19df9
