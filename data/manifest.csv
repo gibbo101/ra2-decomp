@@ -12330,7 +12330,7 @@ address,size,symbol,source,sha256
 0x0065C5F0,3,?Get_Date_Time@FileClass@@UAEIXZ,src/ramfile.cpp,4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e
 0x0065C600,5,?Set_Date_Time@FileClass@@UAE_NI@Z,src/ramfile.cpp,cc0e3cb106eb0fdec984d44a563d98c3da80700bbb8d2be4e66ebd54a9919626
 0x0065C610,32,??_GFileClass@@UAEPAXI@Z,src/ramfile.cpp,ab7bccdcf0df4003b90bc29c102447092880d8478ff23fdd36334ab5d240495b
-0x0065C630,11,?FUN_0065C630@@YIPAHPAHHH@Z,src/ramfile.cpp,0d9d4797ad8c81da5b9f78b6e3eba5066720c9a41fbd098a5dac1e8581c3c29c
+0x0065C630,11,??0RandomClass@@QAE@I@Z,src/random.cpp,0d9d4797ad8c81da5b9f78b6e3eba5066720c9a41fbd098a5dac1e8581c3c29c
 0x0065C640,24,??RRandomClass@@QAEHXZ,src/random.cpp,523293291b38dd040bcff763b68c3adec9b827a9af04bdadd3f3bc093689a587
 0x0065C660,106,??RRandomClass@@QAEHHH@Z,src/random.cpp,2ec84a63eb412d311ffabbded0dd5c8ba5648d05ff2aac730e0af7c291e27543
 0x0065C6D0,170,??0Random2Class@@QAE@I@Z,src/random.cpp,60889d008c03c4b02b53ccaa67109bd2997602bdfcaba8e31003ad168bd0df1b

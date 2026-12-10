@@ -11985,7 +11985,7 @@ address,name,result,size,source,symbol
 0x0065C5F0,FileClass::Get_Date_Time,MATCH,3,src/ramfile.cpp,?Get_Date_Time@FileClass@@UAEIXZ
 0x0065C600,FileClass::Set_Date_Time,MATCH,5,src/ramfile.cpp,?Set_Date_Time@FileClass@@UAE_NI@Z
 0x0065C610,??_GFileClass@@UAEPAXI@Z,MATCH,32,src/ramfile.cpp,??_GFileClass@@UAEPAXI@Z
-0x0065C630,FUN_0065C630,MATCH,11,src/ramfile.cpp,?FUN_0065C630@@YIPAHPAHHH@Z
+0x0065C630,RandomClass::RandomClass,MATCH,11,src/random.cpp,??0RandomClass@@QAE@I@Z
 0x0065C640,RandomClass::operator(),MATCH,24,src/random.cpp,??RRandomClass@@QAEHXZ
 0x0065C660,RandomClass::operator(),MATCH,106,src/random.cpp,??RRandomClass@@QAEHHH@Z
 0x0065C6D0,Random2Class::Random2Class,MATCH,170,src/random.cpp,??0Random2Class@@QAE@I@Z
