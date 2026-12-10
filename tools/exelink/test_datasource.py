@@ -100,6 +100,23 @@ class CandidateTests(Fixture):
         self.assertEqual(accepted, [])
         self.assertIn("contents differ", rejected[0]["why"])
 
+    def test_table_reference_uses_its_own_definition_address(self):
+        table, leaf = DATA + 0x40, DATA + 0x80
+        self.retail.patch(table, struct.pack("<I", leaf))
+        self.retail.patch(leaf, b"leaf")
+        obj = build([(".data", RDATA_FLAGS, bytes(4), [(0, 1, coffgen.REL_DIR32)]),
+                     (".data", RDATA_FLAGS, b"leaf", [])],
+                    [("_table", 0, 1, 2, None), ("_local", 0, 2, 3, None)])
+        bindings = {"_table": table, "_local": leaf}
+        accepted, rejected = self.run_candidates(obj, bindings, names={"_local": leaf + 4})
+        self.assertEqual(rejected, [])
+        self.assertEqual({p["va"] for p in accepted}, {table, leaf})
+
+        self.retail.patch(table, struct.pack("<I", leaf + 4))
+        accepted, rejected = self.run_candidates(obj, bindings, names={"_local": leaf + 4})
+        self.assertEqual([p["va"] for p in accepted], [leaf])
+        self.assertIn("retail's field", rejected[0]["why"])
+
     def test_no_address_is_reported(self):
         obj = build([(".rdata", COMDAT | RDATA_FLAGS, bytes(4), [])], [("__real@4", 0, 1, 2, None)])
         accepted, rejected = self.run_candidates(obj, {})

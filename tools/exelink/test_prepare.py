@@ -10,6 +10,19 @@ from unittest.mock import patch
 import prepare
 
 
+class BindingTests(unittest.TestCase):
+    def test_ambiguous_binding_is_discarded_only_in_its_own_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "names.csv").write_text("address,symbol\n"
+                                           "0x812008,src/a.cpp::_table\n"
+                                           "0x812010,src/a.cpp::_table\n"
+                                           "0x812018,src/b.cpp::_table\n"
+                                           "0x812018,src/b.cpp::_table\n")
+            with patch.object(prepare, "DATA", data):
+                self.assertEqual(prepare.bindings(), {"src/b.cpp::_table": "0x00812018"})
+
+
 class ManifestRowTests(unittest.TestCase):
     def test_reconstructed_rows_link_from_source_and_partials_do_not(self):
         with tempfile.TemporaryDirectory() as tmp:
