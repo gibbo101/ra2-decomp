@@ -135,6 +135,15 @@ sys.exit(case['exit'])
             data.unlink(missing_ok=True)
             assembly_data.rmdir()
 
+    def test_zero_function_object_requires_data_only_completion(self):
+        self.child(self.baseline() + self.complete(2))
+        self.child(self.complete(0), name="data.cpp")
+        self.assertEqual(self.run_gate()[0], 1)
+        self.child(self.complete(0).rstrip() + " data-only\n", name="data.cpp")
+        self.assertEqual(self.run_gate()[0], 0)
+        self.child(self.complete(0).rstrip() + " data-only\n", exit_code=1, name="data.cpp")
+        self.assertEqual(self.run_gate()[0], 1)
+
     def test_new_partial_is_allowed_and_recorded(self):
         partial = "0x00401020 Third: 82.1% (3/4 bytes) _Third\n"
         self.child(self.baseline() + partial + self.complete(3, 1), exit_code=1)

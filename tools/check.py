@@ -1000,7 +1000,7 @@ def run(src: Path, only=(), overlay: Path | None = None, score=False, summary=Fa
     """Check `src` (only the `only` addresses, if any) as the command line does, printing the
     same; `orig` and `names` can be loaded once for many runs, `out` is the object's path."""
     targets = [(a, n) for a, n in annotations(src) if not only or a in only]
-    if not targets:
+    if not targets and (only or not summary or src.suffix != ".cpp"):
         raise SystemExit(f"{src}: no annotated functions to check")
     objpath, log = compile_source(src, overlay, out=out)
     if objpath is None:
@@ -1049,6 +1049,15 @@ def merge_unmarked(obj, targets):
 def report(src, raw, orig, names, targets, score=False, summary=False):
     """Verify one compiled source object and print the normal checker result."""
     obj = CoffObject(raw)
+    if not targets and summary:
+        sections = [section for section in obj.sections if section.data]
+        if (src.suffix == ".cpp" and not any(section.is_code for section in sections)
+                and any(section.name.partition("$")[0] in (".rdata", ".data", ".bss")
+                        for section in sections)):
+            print("CHECK-SUMMARY: checked=0 failed=0 data-only")
+            return 0
+        print(f"{src}: no annotated functions to check")
+        return 1
     mark_asm_object_starts(src, obj)
     reconstructed = is_reconstructed(src)
     if reconstructed:
