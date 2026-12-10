@@ -2991,6 +2991,7 @@ address,name,symbol,evidence
 0x00AC14C8,COORD_NONE,src/options.cpp::_COORD_NONE,Matched initializer _$E35 in src/options.cpp initializes it; 3 references in 1 matched function agree
 0x00AC14F0,CELL_CENTER_COORD,src/options.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/options.cpp initializes it; 3 references in 1 matched function agree
 0x00832D8C,Hotkey_Dialog_Proc::current_selection,src/options.cpp::_?current_selection@?1??Hotkey_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4HA,Its 4 initial bytes in src/options.cpp equal the exe's here; src/options.cpp .data places all 2 referenced symbols at one offset from the exe's; 3 references in 1 matched function agree
+0x007EF388,OptionsClass::HotkeyName,?HotkeyName@OptionsClass@@0QBDB,Retail read-only pointer 0x007EF388 refers to WinHotkeys at 0x00832D90 as in the Tiberian Sun options.cpp.
 0x007EF398,ONE_RAD,src/overlay.cpp::_ONE_RAD,Its 8 initial bytes in src/overlay.cpp equal the exe's here; src/overlay.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00AC1570,COORD_NONE,src/overlay.cpp::_COORD_NONE,Matched initializer _$E35 in src/overlay.cpp initializes it; 3 references in 1 matched function agree
 0x00AC15C8,CELL_CENTER_COORD,src/overlay.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/overlay.cpp initializes it; 3 references in 1 matched function agree
