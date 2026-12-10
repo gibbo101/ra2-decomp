@@ -79,18 +79,21 @@ def code_sections(obj):
             continue
         data = obj[rawptr:rawptr + rawsize]
         mask = bytearray(rawsize)
-        calls = []
+        calls, pointers = [], []
         for r in range(nreloc):
             roff, target, rtype = struct.unpack_from("<IIH", obj, relptr + 10 * r)
-            if (rtype == coffgen.REL_REL32 and roff + 4 <= rawsize and target in externals
-                    and externals[target][1] != i + 1):
-                calls.append((roff, externals[target][0]))
+            if roff + 4 <= rawsize and target in externals and externals[target][1] != i + 1:
+                if rtype == coffgen.REL_REL32:
+                    calls.append((roff, externals[target][0]))
+                elif rtype == coffgen.REL_DIR32:
+                    pointers.append((roff, externals[target][0]))
             for k in range(RELOC_SIZES.get(rtype, 0)):
                 if roff + k < rawsize:
                     mask[roff + k] = 1
         align = 1 << (((flags >> 20) & 0xF) - 1) if (flags >> 20) & 0xF else 16
         out.append({"index": i + 1, "size": rawsize, "align": align, "data": data, "mask": bytes(mask),
-                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []), "calls": calls})
+                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []),
+                    "calls": calls, "pointers": pointers})
     return out
 
 
@@ -184,14 +187,17 @@ def referenced_sections(sections, tail, functions, placed):
     return disjoint_placements(claims)
 
 
-def catalogue_sections(sections, tail, rows, base):
-    """Confirm whole archive sections against the library census and retail REL32 targets."""
-    extents, targets = {}, {}
+def catalogue_sections(sections, tail, rows, base, data_rows=()):
+    """Confirm whole archive sections against the library census and retail relocations."""
+    extents, targets, pointers = {}, {}, {}
     for row in rows:
         name, pos = row["symbol"], int(row["address"], 16) - base
         key = (row["library"].casefold(), row["object"].casefold(), name)
         extents.setdefault(key, set()).add((pos, int(row["size"])))
         targets.setdefault(name, set()).add(pos)
+    for row in data_rows:
+        if row["symbol"]:
+            pointers.setdefault(row["symbol"], set()).add(int(row["address"], 16))
 
     claims = set()
     for section in sections:
@@ -211,6 +217,11 @@ def catalogue_sections(sections, tail, rows, base):
             targets[name] == {rel32_target(section, tail, pos, off)}
             for off, name in section["calls"] if len(targets.get(name, ())) == 1
         ]
+        for off, name in section["pointers"]:
+            if len(pointers.get(name, ())) == 1:
+                linked = struct.unpack_from("<I", tail, pos + off)[0]
+                addend = struct.unpack_from("<I", section["data"], off)[0]
+                confirmed.append(pointers[name] == {(linked - addend) & 0xFFFFFFFF})
         if confirmed and all(confirmed):
             claims.add((section["id"], pos, pos + size))
     return disjoint_placements(claims)
@@ -419,8 +430,8 @@ def run(libdir, start, hints=None):
     with (ROOT / "data/functions.csv").open() as f:
         functions = named_extents(csv.DictReader(f), base)
     anchors = referenced_sections(sections, tail, functions, placed)
-    with (ROOT / "data/library.csv").open() as f:
-        catalogue = catalogue_sections(sections, tail, csv.DictReader(f), base)
+    with (ROOT / "data/library.csv").open() as library, (ROOT / "data/names.csv").open() as data:
+        catalogue = catalogue_sections(sections, tail, csv.DictReader(library), base, csv.DictReader(data))
     # Combine independent evidence without allowing either census to override a contradiction.
     anchors = disjoint_placements({
         (sid, pos, pos + sections[sid]["size"])

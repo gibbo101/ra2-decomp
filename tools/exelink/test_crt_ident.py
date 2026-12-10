@@ -8,12 +8,12 @@ import unittest
 import crt_ident
 
 
-def obj_with_text(code, reloc_offsets=(), target=None):
+def obj_with_text(code, reloc_offsets=(), target=None, reloc_type=0x14):
     """Minimal COFF object with one .text section and one external symbol."""
     hdr_size, sec_hdr = 20, 40
     rawptr = hdr_size + sec_hdr
     relptr = rawptr + len(code)
-    relocs = b"".join(struct.pack("<IIH", o, int(target is not None), 0x14) for o in reloc_offsets)
+    relocs = b"".join(struct.pack("<IIH", o, int(target is not None), reloc_type) for o in reloc_offsets)
     symptr = relptr + len(relocs)
     sec = struct.pack("<8sIIIIIIHHI", b".text", 0, 0, len(code), rawptr, relptr, 0, len(reloc_offsets), 0,
                       0x60500020)
@@ -127,6 +127,22 @@ class CrtIdentTests(unittest.TestCase):
         ):
             with self.subTest(rows=rows):
                 self.assertFalse(crt_ident.catalogue_sections([section], tail, rows, base))
+
+    def test_archive_census_validates_data_pointer_and_addend(self):
+        (section,) = crt_ident.code_sections(obj_with_text(b"\xa1\xfc\xff\xff\xff\xc3", [1], "_locale", 6))
+        self.assertEqual(section["pointers"], [(1, "_locale")])
+        self.assertFalse(section["calls"])
+        section.update(id=0, cands=[0], library="LIBCMT.LIB", member="lconv.obj")
+        base = 0x400000
+        tail = b"\xa1" + struct.pack("<I", base + 0xFC) + b"\xc3"
+        library = [{"address": hex(base), "size": "6", "symbol": "_f",
+                    "library": "LIBCMT.LIB", "object": "lconv.obj"}]
+        data = {"address": hex(base + 0x100), "symbol": "_locale"}
+        self.assertEqual(crt_ident.catalogue_sections([section], tail, library, base, [data]), {0: 0})
+        wrong = dict(data, address=hex(base + 0x10C))
+        for rows in ([], [wrong], [data, wrong]):
+            with self.subTest(rows=rows):
+                self.assertFalse(crt_ident.catalogue_sections([section], tail, library, base, rows))
 
     def test_identical_siblings_are_order_inferred(self):
         def sec(i, size, cands):
