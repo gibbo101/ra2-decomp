@@ -10,7 +10,7 @@ import coffgen
 import crt_ident
 import paths
 import pindata
-from verify_vtable import parse_coff_bytes
+from verify_vtable import IMAGE_SYM_CLASS_WEAK_EXTERNAL, VerifyError, parse_coff_bytes, resolve_symbol
 
 DATA_SECTIONS = (".data", ".rdata", ".bss")
 
@@ -19,7 +19,7 @@ def unique(values):
     return next(iter(values)) if len(values) == 1 else None
 
 
-def section_piece(owner, number, parsed, base, address, retail, regions):
+def section_piece(owner, number, parsed, base, address, retail, regions, *, linked_targets=None):
     """Use the complete archive section, including addends. Verify each resolved DIR32 and all
     other bytes against the pinned image. An uninitialised section owns its stated extent."""
     raw, sections, symbols, _ = parsed
@@ -49,7 +49,8 @@ def section_piece(owner, number, parsed, base, address, retail, regions):
             if target is None:
                 return None
             struct.pack_into("<I", linked, off, (target + addend) & 0xFFFFFFFF)
-            relocs.append((off, pindata.pin_name(symbols[index]["name"], target), kind))
+            linked_name = (linked_targets or {}).get(index)
+            relocs.append((off, linked_name or pindata.pin_name(symbols[index]["name"], target), kind))
             end = off + 4
         if linked != reference:
             return None
@@ -143,6 +144,7 @@ def member_pieces(owner, parsed, local, code_bases, external, retail, regions):
         if base.get(n) is None or sec["name"] not in DATA_SECTIONS or not sec["raw_size"]:
             continue
         children = {}
+        linked_targets = {}
 
         def target(idx, expected):
             if idx not in symbols or idx in conflicting:
@@ -155,6 +157,13 @@ def member_pieces(owner, parsed, local, code_bases, external, retail, regions):
                 return known[idx]
             if not code_bases:
                 return None
+            if symbol["storage_class"] == IMAGE_SYM_CLASS_WEAK_EXTERNAL and sec["name"] == ".rdata":
+                linked_name = linked_weak_default(parsed, idx, expected, code_bases, external)
+                if linked_name is not None:
+                    # Keep a real relocation. The linked-image check still verifies the pointer.
+                    linked_targets[idx] = linked_name
+                    return expected
+                return None
             leaf = inferred_leaf(owner, parsed, symbol, expected, base, retail, regions)
             if leaf is None:
                 return None
@@ -162,7 +171,7 @@ def member_pieces(owner, parsed, local, code_bases, external, retail, regions):
             children[key, leaf["va"]] = leaf
             return expected
 
-        piece = section_piece(owner, n, parsed, base[n], target, retail, regions)
+        piece = section_piece(owner, n, parsed, base[n], target, retail, regions, linked_targets=linked_targets)
         if piece:
             parents.append((piece, children))
             for key, va in children:
@@ -180,6 +189,28 @@ def member_pieces(owner, parsed, local, code_bases, external, retail, regions):
             if common:
                 leaves[("common", idx), va] = common
     return candidates + list(leaves.values())
+
+
+def linked_weak_default(parsed, index, expected, code_bases, external):
+    """Resolve a weak default only to a pinned code definition from the same archive member."""
+    _, _, symbols, auxiliary = parsed
+    weak = symbols[index]
+    if external(weak["name"]) - {expected}:
+        return None
+    try:
+        target, _ = resolve_symbol(symbols, auxiliary, index, allow_library_defaults=True)
+    except VerifyError:
+        return None
+    name = target["name"]
+    if target["storage_class"] != coffgen.CLASS_EXTERNAL or external(name) != {expected}:
+        return None
+    definitions = [s for s in symbols.values() if s["name"] == name and s["section"] in code_bases
+                   and s["storage_class"] == coffgen.CLASS_EXTERNAL]
+    if len(definitions) == 1:
+        definition = definitions[0]
+        if code_bases[definition["section"]] + definition["value"] == expected:
+            return name
+    return None
 
 
 def member_pins(parsed, pins, sites):
