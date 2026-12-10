@@ -97,12 +97,6 @@ bool SidebarClass::IsToBlitSidebar;
 // _$E165
 SidebarClass::SBGadgetClass SidebarClass::Background;
 
-// FUNCTION: GAMEMD 0x006A4E40
-SidebarClass::SBGadgetClass::SBGadgetClass(void) :
-	GadgetClass(0, 0, 1, 1, LEFTUP)
-{
-}
-
 // SYNTHETIC: GAMEMD 0x006A4C60 SYMBOL
 // _$E174
 // SYNTHETIC: GAMEMD 0x006A4C80 SYMBOL
@@ -134,6 +128,12 @@ ShapeButtonClass SidebarClass::Waypoint;
 // SYNTHETIC: GAMEMD 0x006A4E10 SYMBOL
 // _$E197
 SidebarClass::StripClass::SelectClass SidebarClass::StripClass::SelectButton[SidebarClass::StripClass::SELECT_BUTTONS];
+
+// FUNCTION: GAMEMD 0x006A4E40
+SidebarClass::SBGadgetClass::SBGadgetClass(void) :
+	GadgetClass(0, 0, 1, 1, LEFTUP)
+{
+}
 
 // FUNCTION: GAMEMD 0x006A4E60
 SidebarClass::SidebarClass(void) :
@@ -313,6 +313,63 @@ inline ColorScheme * Color_Of(HouseClass * house)
 }
 
 Ladder * __fastcall FUN_0077DA50(wchar_t const * name);
+
+extern Rect __fastcall FUN_0072AD90(void);
+extern int SidebarWidth;
+extern int DAT_007F5BFC;
+extern int DAT_00B0B508;
+extern int DAT_00B0B50C;
+extern int DAT_00B0B510;
+extern int DAT_00B0B514;
+
+// FUNCTION: GAMEMD 0x006A5130
+void SidebarClass::FUN_006A5130(bool full)
+{
+	if (!full) {
+		if (Options.IsSidebarOnRight) {
+			SidebarRect.X = TacticalRect.X + TacticalRect.Width;
+			SidebarRect.Y = 158;
+			SidebarRect.Width = SidebarWidth;
+			SidebarRect.Height = TacticalRect.Y + TacticalRect.Height + DAT_007F5BFC - 158;
+		}
+	} else {
+		Rect bounds = FUN_0072AD90();
+		SidebarRect.X = bounds.X + bounds.Width;
+		SidebarRect.Y = 158;
+		SidebarRect.Width = SidebarWidth;
+		SidebarRect.Height = bounds.Y + DAT_007F5BFC + bounds.Height - 158;
+	}
+
+	int side = Scen->PlayerSideIndex;
+	DAT_00B0B500 = 50;
+	DAT_00B0B504 = Max_Visible() * 50;
+	if (side == 0) {
+		DAT_00B0B50C = DAT_00B0B4F8 + DAT_00B0B504 + 7;
+		DAT_00B0B510 = 46;
+	} else if (side == 1) {
+		DAT_00B0B50C = DAT_00B0B4F8 + DAT_00B0B504 + 7;
+		DAT_00B0B510 = 45;
+	} else {
+		DAT_00B0B50C = DAT_00B0B4F8 + DAT_00B0B504 + 7;
+		DAT_00B0B510 = 45;
+	}
+	DAT_00B0B514 = 50;
+	DAT_00B0B4F4 = SidebarRect.X + 22;
+	if (side == 0) {
+		DAT_00B0B4DC = SidebarRect.X + 20;
+		DAT_00B0B4E8 = SidebarRect.X + 26;
+		DAT_00B0B508 = SidebarRect.X + 39;
+	} else if (side == 1) {
+		DAT_00B0B4DC = SidebarRect.X + 33;
+		DAT_00B0B4E8 = SidebarRect.X + 20;
+		DAT_00B0B508 = SidebarRect.X + 39;
+	} else {
+		DAT_00B0B4DC = SidebarRect.X + 33;
+		DAT_00B0B4E8 = SidebarRect.X + 20;
+		DAT_00B0B508 = SidebarRect.X + 39;
+	}
+}
+
 
 // FUNCTION: GAMEMD 0x006A5310
 void SidebarClass::Init_IO(void)
@@ -829,6 +886,18 @@ static inline int Max_Visible_Cameos(void)
 }
 
 extern CCToolTip * ToolTips;
+
+// FUNCTION: GAMEMD 0x006A6AF0
+bool SidebarClass::Page(bool up, int column)
+{
+	if (column == -1) column = ActiveTabIndex;
+	if (Column[column].Page(up)) {
+		Flag_To_Redraw();
+		return true;
+	}
+	return false;
+}
+
 
 // FUNCTION: GAMEMD 0x006A6C30
 void SidebarClass::Draw_It(bool complete)
@@ -1403,6 +1472,31 @@ compare_names:
 	}
 	return true;
 }
+
+// FUNCTION: GAMEMD 0x006A8710
+void SidebarClass::StripClass::FUN_006A8710(RTTIType type, int id)
+{
+	BuildableCount++;
+	for (int index = 0; index < BuildableCount; index++) {
+		RTTIType otherType = Buildables[index].BuildableType;
+		int otherID = Buildables[index].BuildableID;
+		if (SortsBefore(type, id, otherType, otherID)) {
+			for (int move = BuildableCount - 1; move > index; move--) {
+				Buildables[move] = Buildables[move - 1];
+			}
+			Buildables[index].BuildableType = type;
+			Buildables[index].BuildableID = id;
+			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = Build_Category(type, id);
+			Buildables[index].Factory = NULL;
+			Buildables[index].unknown_10 = 0;
+			Buildables[index].Progress.Set_Stage(0);
+			Buildables[index].Progress.Set_Rate(0);
+			Buildables[index].FlashEndFrame = 0;
+			return;
+		}
+	}
+}
+
 
 // FUNCTION: GAMEMD 0x006A87F0
 bool SidebarClass::StripClass::Add(RTTIType type, int id)
@@ -2623,6 +2717,8 @@ int DAT_00B0B508;
 int DAT_00B0B50C;
 int DAT_00B0B510;
 
+#include "bitfont.h"
+
 // FUNCTION: GAMEMD 0x006ABD30
 void SidebarClass::Reposition_Sidebar(void)
 {
@@ -2783,7 +2879,6 @@ int SidebarClass::GetVisibleCameoCount(void)
 	return (SidebarRect.Y - DAT_00B0B4F8 - reserved + SidebarRect.Height - 7) / 50 * 2;
 }
 
-#include "bitfont.h"
 
 // FUNCTION: GAMEMD 0x006AC480
 void __fastcall Print_Cameo_Text(wchar_t const * text, Point2D const & point, Rect const & window, int width)
@@ -2896,97 +2991,6 @@ void SidebarClass::StripClass::FUN_006AC740(int id, int frames)
 
 // TEMPLATE: GAMEMD 0x006AC8D0
 // ??0?$DynamicVectorClass@VPoint2D@@@@QAE@IPBVPoint2D@@@Z
-
-// FUNCTION: GAMEMD 0x006A6AF0
-bool SidebarClass::Page(bool up, int column)
-{
-	if (column == -1) column = ActiveTabIndex;
-	if (Column[column].Page(up)) {
-		Flag_To_Redraw();
-		return true;
-	}
-	return false;
-}
-
-// FUNCTION: GAMEMD 0x006A8710
-void SidebarClass::StripClass::FUN_006A8710(RTTIType type, int id)
-{
-	BuildableCount++;
-	for (int index = 0; index < BuildableCount; index++) {
-		RTTIType otherType = Buildables[index].BuildableType;
-		int otherID = Buildables[index].BuildableID;
-		if (SortsBefore(type, id, otherType, otherID)) {
-			for (int move = BuildableCount - 1; move > index; move--) {
-				Buildables[move] = Buildables[move - 1];
-			}
-			Buildables[index].BuildableType = type;
-			Buildables[index].BuildableID = id;
-			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = Build_Category(type, id);
-			Buildables[index].Factory = NULL;
-			Buildables[index].unknown_10 = 0;
-			Buildables[index].Progress.Set_Stage(0);
-			Buildables[index].Progress.Set_Rate(0);
-			Buildables[index].FlashEndFrame = 0;
-			return;
-		}
-	}
-}
-
-extern Rect __fastcall FUN_0072AD90(void);
-extern int SidebarWidth;
-extern int DAT_007F5BFC;
-extern int DAT_00B0B508;
-extern int DAT_00B0B50C;
-extern int DAT_00B0B510;
-extern int DAT_00B0B514;
-
-// FUNCTION: GAMEMD 0x006A5130
-void SidebarClass::FUN_006A5130(bool full)
-{
-	if (!full) {
-		if (Options.IsSidebarOnRight) {
-			SidebarRect.X = TacticalRect.X + TacticalRect.Width;
-			SidebarRect.Y = 158;
-			SidebarRect.Width = SidebarWidth;
-			SidebarRect.Height = TacticalRect.Y + TacticalRect.Height + DAT_007F5BFC - 158;
-		}
-	} else {
-		Rect bounds = FUN_0072AD90();
-		SidebarRect.X = bounds.X + bounds.Width;
-		SidebarRect.Y = 158;
-		SidebarRect.Width = SidebarWidth;
-		SidebarRect.Height = bounds.Y + DAT_007F5BFC + bounds.Height - 158;
-	}
-
-	int side = Scen->PlayerSideIndex;
-	DAT_00B0B500 = 50;
-	DAT_00B0B504 = Max_Visible() * 50;
-	if (side == 0) {
-		DAT_00B0B50C = DAT_00B0B4F8 + DAT_00B0B504 + 7;
-		DAT_00B0B510 = 46;
-	} else if (side == 1) {
-		DAT_00B0B50C = DAT_00B0B4F8 + DAT_00B0B504 + 7;
-		DAT_00B0B510 = 45;
-	} else {
-		DAT_00B0B50C = DAT_00B0B4F8 + DAT_00B0B504 + 7;
-		DAT_00B0B510 = 45;
-	}
-	DAT_00B0B514 = 50;
-	DAT_00B0B4F4 = SidebarRect.X + 22;
-	if (side == 0) {
-		DAT_00B0B4DC = SidebarRect.X + 20;
-		DAT_00B0B4E8 = SidebarRect.X + 26;
-		DAT_00B0B508 = SidebarRect.X + 39;
-	} else if (side == 1) {
-		DAT_00B0B4DC = SidebarRect.X + 33;
-		DAT_00B0B4E8 = SidebarRect.X + 20;
-		DAT_00B0B508 = SidebarRect.X + 39;
-	} else {
-		DAT_00B0B4DC = SidebarRect.X + 33;
-		DAT_00B0B4E8 = SidebarRect.X + 20;
-		DAT_00B0B508 = SidebarRect.X + 39;
-	}
-}
 
 // SYNTHETIC: GAMEMD 0x006AC890
 // ??_EBuildType@StripClass@SidebarClass@@QAEPAXI@Z

@@ -46,7 +46,7 @@ bool VolumeCheck(void)
 }
 
 // FUNCTION: GAMEMD 0x00751DD0
-inline bool GetVolInfo(char const * root, VolInfo * info)
+bool GetVolInfo(char const * root, VolInfo * info)
 {
 	DWORD sectorsPerCluster;
 	DWORD bytesPerSector;

@@ -5295,7 +5295,7 @@ bool UnitClass::IsDisguisedAs(HouseClass * house) const
 }
 
 // FUNCTION: GAMEMD 0x00746810
-inline void UnitClass::Init(void)
+void UnitClass::Init(void)
 {
 	TechnoClass::Init();
 	if (Class != NULL) {

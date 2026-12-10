@@ -176,27 +176,7 @@ VeinholeMonsterClass::VeinholeMonsterClass(Cell const & cell) :
 	}
 }
 
-// FUNCTION: GAMEMD 0x0074E8A0
-static inline void Clear_Growth_Data(VeinholeMonsterClass * monster)
-{
-	if (monster->GrowthLogic.GrowthQueue) {
-		monster->GrowthLogic.GrowthQueue->Clear();
-		delete monster->GrowthLogic.GrowthQueue;
-		monster->GrowthLogic.GrowthQueue = NULL;
-	}
-
-	if (monster->GrowthLogic.GrowthNodes) {
-		delete monster->GrowthLogic.GrowthNodes;
-		monster->GrowthLogic.GrowthNodes = NULL;
-	}
-
-	if (monster->GrowthLogic.GrowthState) {
-		delete monster->GrowthLogic.GrowthState;
-		monster->GrowthLogic.GrowthState = NULL;
-	}
-
-	monster->GrowthLogic.GrowthCount = 0;
-}
+static void Clear_Growth_Data(VeinholeMonsterClass * monster);
 
 // FUNCTION: GAMEMD 0x0074C9F0
 VeinholeMonsterClass::~VeinholeMonsterClass(void)
@@ -731,6 +711,28 @@ void VeinholeMonsterClass::Clear_Global_Data(void)
 void VeinholeMonsterClass::Clear_Growth(void)
 {
 	Clear_Growth_Data(this);
+}
+
+// FUNCTION: GAMEMD 0x0074E8A0
+static void Clear_Growth_Data(VeinholeMonsterClass * monster)
+{
+	if (monster->GrowthLogic.GrowthQueue) {
+		monster->GrowthLogic.GrowthQueue->Clear();
+		delete monster->GrowthLogic.GrowthQueue;
+		monster->GrowthLogic.GrowthQueue = NULL;
+	}
+
+	if (monster->GrowthLogic.GrowthNodes) {
+		delete monster->GrowthLogic.GrowthNodes;
+		monster->GrowthLogic.GrowthNodes = NULL;
+	}
+
+	if (monster->GrowthLogic.GrowthState) {
+		delete monster->GrowthLogic.GrowthState;
+		monster->GrowthLogic.GrowthState = NULL;
+	}
+
+	monster->GrowthLogic.GrowthCount = 0;
 }
 
 // FUNCTION: GAMEMD 0x0074E930
