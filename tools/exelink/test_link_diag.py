@@ -123,7 +123,7 @@ class LinkDiagTests(unittest.TestCase):
               patch.object(link_diag, "archive_symbols", return_value=set()),
               patch.object(link_diag, "layout_report", return_value=({}, {})),
               patch.object(imports_native, "stage",
-                           return_value=(out / "slots.obj", [out / "thunks.lib"])),
+                           return_value=([out / "slots.obj"], [out / "thunks.lib"])),
               patch.object(link_diag, "imports_match", side_effect=list(retail_match)),
               patch.object(link_diag.subprocess, "run", side_effect=run)):
             with patch("builtins.print"):

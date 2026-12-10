@@ -2,7 +2,9 @@
 """Give LINK retail import tables while preserving archive-driven thunk extraction."""
 
 from collections import defaultdict
+import csv
 from dataclasses import dataclass
+from itertools import takewhile
 from pathlib import Path
 import struct
 
@@ -127,33 +129,121 @@ def slot_object(layout):
     return implib._coff(groups, symbols, bytes(names.table))
 
 
-def thunk_library(lib):
-    """Archive each callable thunk with the weak alias which triggers its extraction."""
-    members = []
-    for entry in lib.entries:
-        name = entry.symbol
-        target, alias = slot_symbol(name), "__imp_" + name
-        thunk = ObjectWriter()
-        thunk.add_code_comdat([name], 6, align=1, fill=b"\xff\x25\0\0\0\0", relocs=[(2, target, REL_DIR32)])
-        # Keep both ordinary linker entry points searchable in the archive. LINK
-        # resolves the slot alias to the native .idata object after extraction.
-        thunk.add_alias(alias, target)
-        members.append((thunk.build(), [name, alias]))
+THUNK = b"\xff\x25\0\0\0\0"
+# These CRT calls occupy one uninterrupted region, but osfinfo's SetStdHandle
+# reference requests its member before the locale objects do in a native link.
+CRT_LOCALE_RUN = ("_IsValidLocale@8", "_SetStdHandle@8")
+
+
+def recorded_thunk_groups(catalog):
+    """Return the initial program thunks and the contiguous CRT locale block."""
+    with Path(catalog).open(newline="") as f:
+        rows = sorted(csv.DictReader(f), key=lambda row: int(row["address"], 16))
+
+    def is_thunk(row):
+        return row["object"].lower().endswith(".dll") and int(row["size"]) == len(THUNK)
+
+    def validate(group):
+        if not group or not all(is_thunk(row) for row in group):
+            raise ValueError("recorded import run contains non-thunk entries")
+        start = int(group[0]["address"], 16)
+        if any(int(row["address"], 16) != start + index * len(THUNK) for index, row in enumerate(group)):
+            raise ValueError("recorded import run is not contiguous")
+        names = tuple(row["symbol"] for row in group)
+        if len(set(names)) != len(names):
+            raise ValueError("recorded import run repeats a thunk")
+        return group
+
+    index = {row["symbol"]: i for i, row in enumerate(rows)}
+    first, last = CRT_LOCALE_RUN
+    if first not in index or last not in index:
+        raise ValueError("the CRT locale import run is missing from the library catalog")
+    program = list(takewhile(is_thunk, rows))
+    return validate(program), validate(rows[index[first]:index[last] + 1])
+
+
+def canonical_thunk_names(reference, layout, groups):
+    """Use each recorded jump's IAT target to resolve its SDK-decorated name."""
+    with pefile.PE(str(reference), fast_load=True) as image:
+        base = image.OPTIONAL_HEADER.ImageBase
+        targets = {base + lib.iat_rva + offset * 4: (entry.symbol, lib.name.casefold())
+                   for lib in layout for offset, entry in enumerate(lib.entries)}
+        result = []
+        for group in groups:
+            names = []
+            for row in group:
+                code = image.get_data(int(row["address"], 16) - base, len(THUNK))
+                match = targets.get(struct.unpack_from("<I", code, 2)[0]) if len(code) == len(THUNK) else None
+                if code[:2] != THUNK[:2] or match is None or match[1] != row["object"].casefold():
+                    raise ValueError(f"expected an import jump for {row['symbol']} at {row['address']}")
+                names.append(match[0])
+            if len(names) != len(set(names)):
+                raise ValueError("recorded jump targets repeat an import")
+            result.append(tuple(names))
+    return tuple(result)
+
+
+def thunk_object(groups):
+    """Build import COMDATs, one per group, with weak aliases to the staged IAT."""
+    writer = ObjectWriter()
+    for group in groups:
+        fixups, labels = [], []
+        for i, name in enumerate(group):
+            offset = len(THUNK) * i
+            labels.append((name, offset))
+            target = slot_symbol(name)
+            fixups.append((offset + 2, target, REL_DIR32))
+            writer.add_alias("__imp_" + name, target)
+        writer.add_code_comdat([group[0]], len(THUNK) * len(group), align=1, fill=THUNK * len(group),
+                              relocs=fixups, interior_labels=labels[1:])
+    return writer.build()
+
+
+def thunk_library(lib, program=frozenset(), crt_group=()):
+    """Archive the remaining thunks under both entry points LINK can request."""
+    placed = program | set(crt_group)
+    groups = [(entry.symbol,) for entry in lib.entries if entry.symbol not in placed]
+    if crt_group:
+        groups.append(crt_group)
+    if not groups:
+        return None
+    members = [(thunk_object([group]), [name for symbol in group for name in (symbol, "__imp_" + symbol)])
+               for group in groups]
     return implib.write_archive(lib.name, members)
 
 
-def stage(reference, libdir, directory, libraries):
-    """Return a slot object and staged thunk archives in the original linker's library order."""
+def stage(reference, libdir, directory, libraries, catalog=None):
+    """Stage the IAT, optional ordered program thunks and remaining import archives."""
     layout = read_layout(reference, import_order.linker_symbols(libdir))
     by_name = {Path(lib.name).with_suffix(".lib").name.casefold(): lib for lib in layout}
     if len(by_name) != len(layout) or set(by_name) != {name.casefold() for name in libraries}:
         raise ValueError("the reference's DLL inventory differs from the link's import libraries")
+
+    program, crt_group = (canonical_thunk_names(reference, layout, recorded_thunk_groups(catalog))
+                          if catalog is not None else ((), ()))
+    early = set(program)
+    crt = set(crt_group)
+    owners = {entry.symbol: name for name, lib in by_name.items() for entry in lib.entries}
+    if not early | crt <= owners.keys() or early & crt:
+        raise ValueError("recorded import thunks do not agree with the reference's imports")
+    crt_libraries = {owners[name] for name in crt}
+    if len(crt_libraries) > 1:
+        raise ValueError("the CRT import group must belong to one library")
+
     directory.mkdir(parents=True, exist_ok=True)
     slots = directory / "native-import-slots.obj"
     slots.write_bytes(slot_object(layout))
+    objects = [slots]
+    if program:
+        path = directory / "native-program-thunks.obj"
+        path.write_bytes(thunk_object((name,) for name in program))
+        objects.append(path)
     outputs = []
     for name in libraries:
-        path = directory / name
-        path.write_bytes(thunk_library(by_name[name.casefold()]))
-        outputs.append(path)
-    return slots, outputs
+        key = name.casefold()
+        archive = thunk_library(by_name[key], early, crt_group if key in crt_libraries else ())
+        if archive is not None:
+            path = directory / name
+            path.write_bytes(archive)
+            outputs.append(path)
+    return objects, outputs

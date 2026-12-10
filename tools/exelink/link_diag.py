@@ -22,7 +22,8 @@ the COMDATs the original does not contain. With --retail-order it also compares 
 link recorded in --placement (default build/exelink/hybrid/placement.json).
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
-stages the descriptor and lookup tables in retail order, with thunks still selected from archives.
+stages the descriptor and lookup tables in retail order. With --retail-order it
+places the program thunks in their recorded order and keeps the CRT thunks in archives.
 --retail-link combines --retail-order, --retail-debug, --retail-imports and artwork from the original.
 
 Usage:
@@ -281,9 +282,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     lines += [f'"{wine_path(o)}"' for o in objects]
     if retail_imports:
         import imports_native
-        slots, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
-                                                IMPORT_LIBS + ["binkw32.lib"])
-        lines.append(f'"{wine_path(slots)}"')
+        catalog = paths.ROOT / "data/library.csv" if retail_order else None
+        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
+                                                 IMPORT_LIBS + ["binkw32.lib"], catalog)
+        lines.extend(f'"{wine_path(path)}"' for path in staged)
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:
         bink = build_bink_lib(vc6, env, out)

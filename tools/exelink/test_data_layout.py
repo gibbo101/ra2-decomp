@@ -234,6 +234,14 @@ class ImageTests(unittest.TestCase):
         result = data_layout.compare_thunks([["_Sleep@4", 0x401080], ["_Missing@0", 0x401086]], rows)
         self.assertEqual((result["known"], result["placed"], result["exact"]), (2, 1, 1))
 
+    def test_import_thunk_in_explicit_object_points_into_iat(self):
+        code = b"".join(b"\xff\x25" + struct.pack("<I", target) for target in (0x402004, 0x402008))
+        image = data_layout.Image(pe([(".text", 0x1000, code), (".rdata", 0x2000, bytes(8))],
+                                     {12: (0x2000, 8)}))
+        rows = [("thunks.obj", "_Call@4", 0x401000), ("thunks.obj", "_Other@4", 0x401006)]
+        result = data_layout.compare_thunks([("_Call@4", 0x401000), ("_Other@4", 0x401006)], rows, image)
+        self.assertEqual((result["known"], result["placed"], result["exact"]), (2, 1, 1))
+
 
 if __name__ == "__main__":
     unittest.main()
