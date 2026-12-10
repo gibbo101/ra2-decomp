@@ -19,7 +19,8 @@ the import libraries before the runtime. --opt replaces the /OPT switches. --kee
 /INCLUDE for every manifest function an object defines externally, so /OPT:REF discards only
 the COMDATs the original does not contain. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
-link recorded in --placement (default build/exelink/hybrid/placement.json).
+link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
+--retail-order also places read-only, data-only objects between their original neighbours.
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
 requests the imports so that each takes the original's IAT slot, at the cost of the thunk order.
@@ -70,6 +71,7 @@ DUPLICATE = re.compile(r'^(?P<obj>.*?) : (?:error|warning) LNK2005: (?:"(?P<text
                        r'already defined in (?P<other>\S+)\s*$')
 CALLCONV_FN = re.compile(r"__(?:thiscall|cdecl|stdcall|fastcall) [^(*]*\(")
 REL32 = 0x14
+SCN_COMDAT = 0x1000
 
 
 def wine_path(path):
@@ -184,12 +186,78 @@ def project_rows():
             for r in prepare.manifest_rows()]
 
 
-def retail_object_order(objdir, objects, rows):
+def readonly_definition(path):
+    """Name and size of a data-only object's single read-only definition, if proved by COFF."""
+    from coff import CoffObject, STORAGE_EXTERNAL
+
+    obj = CoffObject(path.read_bytes())
+    sections = [sec for sec in obj.sections
+                if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
+    definitions = defaultdict(list)
+    for sym in obj.symbols:
+        if sym.section > 0 and sym.storage == STORAGE_EXTERNAL:
+            definitions[sym.section].append(sym)
+    readonly = []
+    for sec in sections:
+        names = definitions[sec.number]
+        if sec.name == ".rdata" and len(names) == 1 and names[0].value == 0:
+            readonly.append((names[0].name, len(sec.data)))
+        elif not (sec.name == ".data" and sec.flags & SCN_COMDAT and len(names) == 1
+                  and names[0].value == 0 and names[0].name.startswith("??_C@")):
+            return None  # LINK pools the string COMDATs. Other contributions need their own evidence.
+    return readonly[0] if len(readonly) == 1 else None
+
+
+def order_readonly_objects(ordered, code_objects, placement):
+    """Place verified read-only objects without changing the relative order of code objects."""
+    owners = defaultdict(list)
+    for path in ordered:
+        owners[path.name.lower()].append(path)
+    spans = defaultdict(list)
+    for section, start, size, name, _, owner in placement["symbols"]:
+        matches = owners[owner.lower()]
+        if section == ".rdata" and size > 0 and len(matches) == 1:
+            spans[matches[0]].append((start, start + size, name))
+
+    regions = [(start, end, path) for path, symbols in spans.items()
+               for start, end, _ in symbols]
+    anchors = [(start, end, path) for start, end, path in regions if path in code_objects]
+    ranks = {path: i for i, path in enumerate(ordered)}
+    inserts = defaultdict(list)
+    moved = set()
+    for path in ordered:
+        if path in code_objects or len(spans[path]) != 1:
+            continue
+        start, end, name = spans[path][0]
+        if readonly_definition(path) != (name, end - start):
+            continue
+        if any(owner != path and a < end and b > start for a, b, owner in regions):
+            continue
+        # Use the nearest completed contribution on each side. Leave ambiguous
+        # boundaries and data whose neighbours disagree with the code order alone.
+        left = max((b for _, b, _ in anchors if b <= start), default=None)
+        right = min((a for a, _, _ in anchors if a >= end), default=None)
+        before = {p for _, b, p in anchors if b == left}
+        after = {p for a, _, p in anchors if a == right}
+        if len(before) == 1 and len(after) == 1:
+            first, last = next(iter(before)), next(iter(after))
+            if ranks[first] < ranks[last]:
+                inserts[first].append((start, path))
+                moved.add(path)
+    return [item for path in ordered if path not in moved
+            for item in (path, *(p for _, p in sorted(inserts[path])))]
+
+
+def retail_object_order(objdir, objects, rows, placement=None):
     sources = [o.relative_to(objdir).with_suffix("").as_posix() for o in objects]
     stems = {Path(r["source"]).with_suffix("").as_posix(): r["source"] for r in rows}
     ordered = order_probe.retail_order([stems.get(s, s) for s in sources], rows,
                                        order_probe.read_modules(paths.ROOT / "data/modules.csv"))
-    return [objdir / Path(s).with_suffix(".obj") for s in ordered]
+    paths_in_order = [objdir / Path(s).with_suffix(".obj") for s in ordered]
+    if placement is None:
+        return paths_in_order
+    code_objects = {objdir / Path(s).with_suffix(".obj") for s in stems}
+    return order_readonly_objects(paths_in_order, code_objects, placement)
 
 
 def layout_report(map_path, rows):
@@ -258,13 +326,13 @@ def manifest_includes(objects, rows):
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
-             debug=False, import_options=()):
+             debug=False, import_options=(), placement=None):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
-        objects = retail_object_order(objdir, objects, project_rows())
+        objects = retail_object_order(objdir, objects, project_rows(), placement)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
@@ -385,8 +453,11 @@ def main(argv=None):
         ap.error("artwork-derived outputs must stay under build/exelink/")
     imports = None
     try:
+        placement = None
+        if args.retail_order and args.placement.is_file():
+            placement = json.loads(args.placement.read_text())
         link = lambda options=(): run_link(objdir, out, args.strict, args.artwork_from, args.retail_order,
-                                           args.opt, args.keep_manifest, args.retail_debug, options)
+                                           args.opt, args.keep_manifest, args.retail_debug, options, placement)
         if args.retail_imports:
             options = retail_import_options(paths.RETAIL)
             log, code, linked, library_names, nobj = link(options)

@@ -1013,10 +1013,6 @@ void Print_MP_Stats(void)
 	}
 }
 
-char const * const SourceName[SOURCE_COUNT] = {
-	"North", "East", "South", "West", "Air",
-};
-
 char const * LayerName[LAYER_COUNT] = {
 	"Underground", "Surface", "Ground", "Air", "Top",
 };

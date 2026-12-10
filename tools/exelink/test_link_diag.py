@@ -170,6 +170,41 @@ class LinkDiagTests(unittest.TestCase):
         self.assertEqual(link_diag.retail_object_order(objdir, objects, rows),
                          [objects[2], objects[0], objects[1]])
 
+    def test_readonly_objects_use_data_anchors_in_existing_code_order(self):
+        from implib import _coff, _Names, _sym
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            left, middle, right, unverified, late, early = [
+                root / (name + ".obj")
+                for name in ("left", "middle", "right", "unverified", "late", "early")
+            ]
+            original = [left, middle, right, unverified, late, early]
+            for path in (early, late, unverified):
+                names = _Names()
+                sections = [(".rdata", 0x40300040, bytes(8), []),
+                            (".data", 0xC0301040, b"text\0", [])]
+                symbols = [_sym(names, path.stem, 0, 1, 2),
+                           _sym(names, "??_C@literal", 0, 2, 2)]
+                path.write_bytes(_coff(sections, symbols, bytes(names.table)))
+            anchors = {left, middle, right}
+            placement = {"symbols": [
+                [".rdata", 0x100, 8, "a", "global", "left.obj"],
+                [".rdata", 0x108, 8, "early", "global", "early.obj"],
+                [".rdata", 0x110, 8, "late", "global", "late.obj"],
+                [".rdata", 0x118, 4, "stale", "global", "unverified.obj"],
+                [".rdata", 0x120, 8, "b", "global", "right.obj"],
+            ]}
+            self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement),
+                             [left, early, late, middle, right, unverified])
+            # The placement cannot reverse an order already established by code.
+            reversed_order = [right, middle, left, unverified, late, early]
+            self.assertEqual(link_diag.order_readonly_objects(reversed_order, anchors, placement),
+                             reversed_order)
+            # A second owner at the same boundary leaves the gap ambiguous.
+            placement["symbols"].append([".rdata", 0x120, 8, "c", "global", "middle.obj"])
+            self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement), original)
+
     def test_data_layout_needs_a_placement(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(link_diag.data_layout_report(Path(tmp), Path(tmp), {}, Path(tmp) / "placement.json"))
