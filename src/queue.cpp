@@ -3129,6 +3129,7 @@ const char * Get_CPU_Type_Name(void);
 void __fastcall Print_CRCs(EventClass *ev)
 {
 	int i, j;
+	InfantryClass *infp;
 	ObjectClass *objp;
 	FILE *fp;
 	HousesType house;
@@ -3231,7 +3232,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 		DAT_00AC51FC = 0;
 		fprintf(fp, "-------------------- %s (%d) Infantry -------------------\n", housep->Class->Name(), housep->HeapID);
 		for (i = 0; i < Infantry.Count(); i++) {
-			InfantryClass *infp = Infantry[i];
+			infp = Infantry[i];
 			if (infp->House == housep) {
 				Add_CRC(&DAT_00AC51FC, (int)infp->PositionCoord.As_Int() + (int)infp->PrimaryFacing.Current().As_Dir256());
 
