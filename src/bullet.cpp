@@ -83,6 +83,7 @@ extern DynamicVectorClass<BulletClass *> Bullets;
 
 DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
 
+double DAT_0081AEF8 = 100.0;
 int DAT_0081AF00 = -65;
 extern ULONG COMRefCount;
 #include "airstrike.h"
@@ -97,10 +98,6 @@ extern ULONG COMRefCount;
 #include "vanim.h"
 #include "vector3.h"
 #include "voc.h"
-
-double DAT_0081AEF8 = 100.0;
-
-
 
 // SYNTHETIC: GAMEMD 0x004662E0 SYMBOL
 // _$E160
