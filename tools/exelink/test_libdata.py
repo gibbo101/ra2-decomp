@@ -159,6 +159,32 @@ class LibraryDataTests(unittest.TestCase):
         self.assertEqual(self.member(sec, syms)[0]["data"], bytes(8))
         self.assertIsNone(self.member(sec, syms, locs={"_table": {BSS}})[0]["data"])
 
+    def test_identical_pooled_strings_prefer_the_only_locally_referenced_member(self):
+        data = b"library message\0"
+        name = "??_C@_0P@STRING@"
+        self.retail.patch(LEAF, data)
+
+        def member(owner, observed, selection=2, flag=coffgen.SCN_LNK_COMDAT, symbol_name=name):
+            section = (".rdata", 0x40300040 | flag, data, [])
+            aux = bytes(14) + bytes([selection])
+            labels = [(".rdata", 0, 1, coffgen.CLASS_STATIC, aux), symbol(symbol_name, 1)]
+            parsed = parse_coff_bytes(build([section], labels))
+            local = {2: {LEAF}} if observed else {}
+            return libdata.member_pieces(owner, parsed, local, {5: 0x401010} if observed else {},
+                                         lambda _: {LEAF}, self.retail, self.regions)[0]
+
+        anchored = member("crt.obj", True)
+        duplicate = member("unlinked.obj", False)
+        selected, = libdata.available([duplicate, anchored], [])
+        self.assertEqual((selected["object"], selected["data"]), ("crt.obj", data))
+        self.assertNotIn("_pooled_string", selected)
+        self.assertEqual(libdata.available([duplicate, anchored], [], rejected_extents=[(LEAF, len(data))]), [])
+        for other in (member("also-linked.obj", True), member("not-comdat.obj", False, flag=0),
+                      member("no-duplicates.obj", False, selection=1),
+                      member("other-name.obj", False, symbol_name="??_C@_0P@OTHER@")):
+            self.assertEqual(libdata.available([other, anchored], []), [])
+        self.assertEqual(libdata.available([duplicate, member("no-proof.obj", False)], []), [])
+
     def test_overlap_rejects_competing_claims_and_leaves_orphans_unclaimed(self):
         sections, syms = self.table()
         self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")

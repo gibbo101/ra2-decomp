@@ -58,6 +58,21 @@ def section_piece(owner, number, parsed, base, address, retail, regions):
             "region": where, "kind": "bss" if where == "bss" else "global"}
 
 
+def coalesce_pooled_strings(candidates):
+    """Drop identical archive copies when exactly one member supplies the code reference."""
+    groups = defaultdict(list)
+    for index, piece in enumerate(candidates):
+        if "_pooled_string" in piece:
+            key = (piece["va"], piece["names"][0], piece["data"])
+            groups[key].append(index)
+    discard = set()
+    for indices in groups.values():
+        referenced = [index for index in indices if candidates[index]["_pooled_string"]]
+        if len(referenced) == 1:
+            discard.update(set(indices) - set(referenced))
+    return [piece for index, piece in enumerate(candidates) if index not in discard]
+
+
 def available(candidates, placed, *, rejected_extents=()):
     """Keep only previously unclaimed extents. Two competing archive definitions are ambiguous."""
     intervals = sorted((p["va"], p["va"] + p["size"]) for p in placed)
@@ -65,6 +80,7 @@ def available(candidates, placed, *, rejected_extents=()):
     high = []
     for _, end in intervals:
         high.append(max(end, high[-1] if high else end))
+    candidates = coalesce_pooled_strings(candidates)
     ordered = sorted(candidates, key=lambda p: p["va"])
     out = []
     previous_end = 0
@@ -94,7 +110,7 @@ def available(candidates, placed, *, rejected_extents=()):
     out = [p for p in out if p.get("_needs", set()) <= ids]
     # A leaf with no independent pin loses its address if every referring table was rejected.
     roots = {(p["object"], p["va"]) for p in out if "_tables" not in p}
-    return [{k: v for k, v in p.items() if k not in ("_tables", "_needs")} for p in out
+    return [{k: v for k, v in p.items() if k not in ("_tables", "_needs", "_pooled_string")} for p in out
             if "_tables" not in p or not roots.isdisjoint(p["_tables"])]
 
 
@@ -117,6 +133,27 @@ def inferred_leaf(owner, parsed, symbol, expected, base, retail, regions):
     if sn in base or not sec or sec["name"] not in DATA_SECTIONS or not sec["raw_size"] or sec["relocs"]:
         return None
     return section_piece(owner, sn, parsed, expected - symbol["value"], None, retail, regions)
+
+
+def mark_pooled_string(piece, parsed, number, local):
+    """Eligibility is limited to a relocation-free compiler string in an ANY COMDAT."""
+    raw, sections, symbols, auxiliary = parsed
+    if (sections[number]["name"] != ".rdata" or piece["relocs"] or piece["offsets"] != [0]
+            or not piece["names"][0].startswith("??_C@")):
+        return
+    flags, = struct.unpack_from("<I", raw, 20 + 40 * (number - 1) + 36)
+    if not flags & coffgen.SCN_LNK_COMDAT:
+        return
+    selections = [auxiliary[i + 1][14] for i, s in symbols.items()
+                  if s["section"] == number and s["name"] == ".rdata"
+                  and s["storage_class"] == coffgen.CLASS_STATIC and s["value"] == 0
+                  and s["aux_count"] and i + 1 in auxiliary]
+    if selections != [2]:  # IMAGE_COMDAT_SELECT_ANY
+        return
+    definitions = [i for i, s in symbols.items() if s["section"] == number
+                   and s["storage_class"] == coffgen.CLASS_EXTERNAL]
+    if len(definitions) == 1 and symbols[definitions[0]]["name"] == piece["names"][0]:
+        piece["_pooled_string"] = local.get(definitions[0]) == {piece["va"]}
 
 
 def member_pieces(owner, parsed, local, code_bases, external, retail, regions):
@@ -164,6 +201,7 @@ def member_pieces(owner, parsed, local, code_bases, external, retail, regions):
 
         piece = section_piece(owner, n, parsed, base[n], target, retail, regions)
         if piece:
+            mark_pooled_string(piece, parsed, n, local)
             parents.append((piece, children))
             for key, va in children:
                 inferred[key].add(va)
