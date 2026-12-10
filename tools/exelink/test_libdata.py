@@ -106,6 +106,30 @@ class LibraryDataTests(unittest.TestCase):
         self.retail.patch(TABLE + 4, b"X")
         self.assertEqual(self.member(sections, symbols), [])
 
+    def test_equivalent_archive_type_descriptors_use_a_verified_member(self):
+        class_type = "??_R0?AVException@@@8"
+        body = bytes(8) + b".?AVException@@\0"
+        self.retail.patch(TABLE, body)
+
+        def member(owner, selection=2, actual_name=class_type):
+            labels = [(".data", 0, 1, coffgen.CLASS_STATIC, bytes(14) + bytes([selection])),
+                      symbol(actual_name, 1)]
+            parsed = parse_coff_bytes(build([(".data", FLAGS | coffgen.SCN_LNK_COMDAT, body, [])], labels))
+            section, = libdata.member_pieces(owner, parsed, {}, {}, lambda _: {TABLE}, self.retail, self.regions)
+            return section
+
+        one, two = member("rtti.obj"), member("exception.obj")
+        fold = libdata.fold_archive_rtti
+        selected, = fold([two, one], {"rtti.obj": 0x401100, "exception.obj": 0x401200})
+        self.assertEqual(selected["object"], "rtti.obj")
+        self.assertNotIn("_archive_rtti", selected)
+        self.assertEqual(fold([one, two], {"exception.obj": 0x401200})[0]["object"], "exception.obj")
+        self.assertEqual(len(fold([one, two], {})), 2)
+        for different in (member("other.obj", selection=1), member("other.obj", actual_name="_unrelated"),
+                          dict(two, relocs=[(0, "_other", DIR32)]), dict(two, data=bytes(len(body))),
+                          dict(two, _needs={("other.obj", TABLE, 4)})):
+            self.assertEqual(len(fold([one, different], {"rtti.obj": 0x401100})), 2)
+
     def test_same_reference_must_resolve_consistently_across_slots(self):
         sections, symbols = self.table(offsets=(0, 4))
         self.retail.patch(TABLE, struct.pack("<II", LEAF + 3, LEAF + 35) + b"suffix")

@@ -53,9 +53,12 @@ def section_piece(owner, number, parsed, base, address, retail, regions):
             end = off + 4
         if linked != reference:
             return None
-    return {"object": owner, "origin": "library", "va": base, "size": size, "data": body, "relocs": relocs,
+    result = {"object": owner, "origin": "library", "va": base, "size": size, "data": body, "relocs": relocs,
             "names": [name for _, name in labels], "offsets": [off for off, _ in labels],
             "region": where, "kind": "bss" if where == "bss" else "global"}
+    if where == "file" and archive_rtti_comdat(parsed, number, labels):
+        result["_archive_rtti"] = sec["name"]
+    return result
 
 
 def available(candidates, placed, *, rejected_extents=()):
@@ -218,6 +221,45 @@ def member_pins(parsed, pins, sites):
     return result
 
 
+def archive_rtti_comdat(parsed, number, labels):
+    """Identify sole-symbol VC6 type and exception metadata in an ANY COMDAT."""
+    if len(labels) != 1 or labels[0][0] != 0:
+        return False
+    raw, sections, symbols, auxiliary = parsed
+    sec_name = sections[number]["name"]
+    prefix = {".data": "??_R0", ".rdata$r": "??_R1", ".xdata$x": "__CT??_R0"}.get(sec_name)
+    if not prefix or not labels[0][1].startswith(prefix):
+        return False
+    flags, = struct.unpack_from("<I", raw, 20 + 40 * (number - 1) + 36)
+    if not flags & coffgen.SCN_LNK_COMDAT:
+        return False
+    definitions = [s for s in symbols.values() if s["section"] == number
+                   and s["storage_class"] == coffgen.CLASS_EXTERNAL]
+    if len(definitions) != 1 or definitions[0]["name"] != labels[0][1]:
+        return False
+    selections = [auxiliary[i + 1][14] for i, s in symbols.items()
+                  if s["section"] == number and s["name"] == sec_name
+                  and s["storage_class"] == coffgen.CLASS_STATIC and s["value"] == 0
+                  and s["aux_count"] and i + 1 in auxiliary]
+    return selections == [2]
+
+
+def fold_archive_rtti(candidates, first_code):
+    """Use one equivalent verified definition from an archive member present in the retail code."""
+    groups = defaultdict(list)
+    for index, piece in enumerate(candidates):
+        if "_archive_rtti" in piece and "_needs" not in piece and "_tables" not in piece:
+            key = (piece["_archive_rtti"], piece["va"], piece["names"][0], piece["data"], tuple(piece["relocs"]))
+            groups[key].append(index)
+    removed = set()
+    for indices in groups.values():
+        present = [i for i in indices if candidates[i]["object"] in first_code]
+        if present:
+            selected = min(present, key=lambda i: (first_code[candidates[i]["object"]], candidates[i]["object"]))
+            removed.update(i for i in indices if i != selected)
+    return [{k: v for k, v in p.items() if k != "_archive_rtti"} for i, p in enumerate(candidates) if i not in removed]
+
+
 def sdk_guid_sections(path, external, retail, regions):
     """Locate a whole SDK contribution before placing its individual 16-byte records."""
     if not path.is_file():
@@ -296,12 +338,12 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
         bound = resolver.address(name)
         return observed if bound is None else observed | {bound}
 
+    first_code = {owner: min(bases.values()) for owner, _, _, bases in members if bases}
     candidates = []
     for owner, parsed, local, code_bases in members:
         candidates.extend(member_pieces(owner, parsed, local, code_bases, external_addresses, retail, regions))
     if search_guids:
         candidates.extend(sdk_guid_sections(paths.dxguid_override() or libdir / "DXGUID.LIB", external_addresses, retail, regions))
-    code_members = {owner for owner, _, _, bases in members if bases}
     direct_data = set()
     for owner, (raw, sections, symbols, _), local, bases in members:
         if not bases:
@@ -317,5 +359,5 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
             flags, = struct.unpack_from("<I", raw, 20 + 40 * (number - 1) + 36)
             if not flags & coffgen.SCN_LNK_COMDAT:
                 direct_data.add((owner, next(iter(addresses)), symbol["name"]))
-    candidates = prefer_referenced_member(candidates, code_members, direct_data)
-    return available(candidates, placed, rejected_extents=rejected_extents)
+    candidates = prefer_referenced_member(candidates, first_code, direct_data)
+    return available(fold_archive_rtti(candidates, first_code), placed, rejected_extents=rejected_extents)
