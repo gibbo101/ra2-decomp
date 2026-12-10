@@ -15,7 +15,9 @@ needs the toolchain and the object build, never the retail binary.
 
 A strict link also compares every manifest function's linked address with the original's
 (report key "layout"). --retail-order gives LINK the objects in the original's module order and
-the import libraries before the runtime. --opt replaces the /OPT switches. --keep-manifest adds
+the import libraries before the runtime. It also interleaves reconstructed assembly
+with its original neighbours when those functions share a grouped C++ section.
+--opt replaces the /OPT switches. --keep-manifest adds
 /INCLUDE for every manifest function an object defines externally, so /OPT:REF discards only
 the COMDATs the original does not contain. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
@@ -44,6 +46,7 @@ import sys
 
 import implib
 import order_probe
+import place_reconstructed
 from verify_vtable import parse_coff, VerifyError
 import paths  # noqa: E402
 
@@ -201,7 +204,7 @@ def layout_report(map_path, rows):
     return result, linked
 
 
-def data_layout_report(out, objdir, linked, placement):
+def data_layout_report(out, objects, linked, placement):
     """Data layout against a source-data link's placement, or None when it or the original is absent."""
     if not placement.is_file() or not paths.RETAIL.is_file():
         return None
@@ -211,7 +214,7 @@ def data_layout_report(out, objdir, linked, placement):
     thunks = json.loads(report_file.read_text()).get("thunk_names", []) if report_file.is_file() else []
     return data_layout.report(json.loads(placement.read_text()), paths.RETAIL.read_bytes(),
                               (out / "strict.exe").read_bytes(), (out / "strict.map").read_text(encoding="latin-1"),
-                              object_paths(objdir), linked, thunks)
+                              objects, linked, thunks)
 
 
 def print_data_layout(data):
@@ -264,7 +267,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
-        objects = retail_object_order(objdir, objects, project_rows())
+        rows = project_rows()
+        objects = retail_object_order(objdir, objects, rows)
+        objects = place_reconstructed.place(objects, objdir, out, rows)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
@@ -296,7 +301,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     library_names = set()
     for name in TOOL_LIBS:
         library_names |= archive_symbols(libdir / name)
-    return log, proc.returncode, image.is_file(), library_names, len(objects)
+    return log, proc.returncode, image.is_file(), library_names, objects
 
 
 def retail_import_options(reference, calibrated=None):
@@ -389,25 +394,26 @@ def main(argv=None):
                                            args.opt, args.keep_manifest, args.retail_debug, options)
         if args.retail_imports:
             options = retail_import_options(paths.RETAIL)
-            log, code, linked, library_names, nobj = link(options)
+            log, code, linked, library_names, objects = link(options)
             imports = {"links": 1, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
             if linked and not imports["slots_match"]:
                 options = retail_import_options(paths.RETAIL, out / "strict.exe")
-                log, code, linked, library_names, nobj = link(options)
+                log, code, linked, library_names, objects = link(options)
                 imports = {"links": 2, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
         else:
-            log, code, linked, library_names, nobj = link()
+            log, code, linked, library_names, objects = link()
     except (OSError, ValueError, VerifyError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
     result = report(log, library_names, objdir)
+    nobj = len(objects)
     result.update({"objects": nobj, "strict": args.strict, "link_exit_code": code, "image_written": linked})
     if imports is not None:
         result["retail_imports"] = imports
     if args.strict and linked and (out / "strict.map").is_file():
         result["layout"], addresses = layout_report(out / "strict.map", project_rows())
         if args.retail_order:
-            result["data_layout"] = data_layout_report(out, objdir, addresses, args.placement)
+            result["data_layout"] = data_layout_report(out, objects, addresses, args.placement)
     path = args.json or out / "report.json"
     path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(f"{nobj} objects linked; LINK exit {code}; image {'written' if linked else 'NOT written'}")

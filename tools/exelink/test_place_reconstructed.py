@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: MIT
+"""Test interleaving a single MASM contribution with native grouped code."""
+
+import struct
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from coff import CoffObject
+from coffgen import (ALIGN, CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
+                     SCN_CNT_INITIALIZED_DATA, SCN_MEM_READ, read_symbols)
+from place_reconstructed import insert_routine, place
+
+
+def grouped_code(first=b"\xc3", *, comdat=False, lines=False):
+    writer = ObjectWriter()
+    code = first.ljust(16, b"\xcc") + b"\xe8\0\0\0\0\xc3"
+    writer.add_code_comdat(["_first", "_after"], len(code), fill=code, relocs=[(17, "_asm", REL_REL32)])
+    obj = bytearray(writer.build())
+    symbol_offset = struct.unpack_from("<I", obj, 8)[0]
+    after = next(r[0] for r in read_symbols(obj) if r[1] == "_after")
+    struct.pack_into("<I", obj, symbol_offset + 18 * after + 8, 16)
+    if not comdat:
+        flags = struct.unpack_from("<I", obj, 56)[0]
+        struct.pack_into("<I", obj, 56, flags & ~SCN_LNK_COMDAT)
+        obj[symbol_offset + 32] = 0
+    if lines:
+        # A line symbol record, then one source line at _after's code offset.
+        line_table = struct.pack("<IHIH", after, 0, 16, 9)
+        auxiliary = struct.pack("<IIIIH", 0, 6, symbol_offset, 0, 0)
+        obj[symbol_offset + after * 18 + 17] = 1
+        at = symbol_offset + (after + 1) * 18
+        obj[at:at] = auxiliary
+        obj[symbol_offset:symbol_offset] = line_table
+        struct.pack_into("<I", obj, 8, symbol_offset + len(line_table))
+        struct.pack_into("<I", obj, 12, 6)
+        struct.pack_into("<I", obj, 48, symbol_offset)
+        struct.pack_into("<H", obj, 54, 2)
+        # The trailing reference's symbol index moves when the auxiliary is added.
+        reloc_pointer = struct.unpack_from("<I", obj, 44)[0]
+        index = struct.unpack_from("<I", obj, reloc_pointer + 4)[0]
+        struct.pack_into("<I", obj, reloc_pointer + 4, index + 1)
+        struct.pack_into("<H", obj, symbol_offset + len(line_table) + 18 + 6, 2)
+    return bytes(obj)
+
+
+def assembly():
+    writer = ObjectWriter()
+    code = b"\xa1\0\0\0\0\xe8\0\0\0\0\xc3"
+    writer.add_code_comdat(["_asm"], len(code), align=4, fill=code,
+                          relocs=[(1, "_private_data", REL_DIR32), (6, "_long_external_name", REL_REL32)])
+    writer.sections.append((".rdata", SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | ALIGN[4],
+                            b"DATA", ["_private_data"], False, ()))
+    output = bytearray(writer.build())
+    symbol_offset = struct.unpack_from("<I", output, 8)[0]
+    data = next(x for x in read_symbols(output) if x[1] == "_private_data")
+    struct.pack_into("<HB", output, symbol_offset + 18 * data[0] + 14, 0, CLASS_STATIC)
+    return bytes(output)
+
+
+class PlaceReconstructedTests(unittest.TestCase):
+    def test_code_symbols_and_both_kinds_of_relocations_follow_the_move(self):
+        source, donor = grouped_code(), assembly()
+        result = CoffObject(insert_routine(source, donor, "_first", "_asm", "_after"))
+        original_code = CoffObject(source).sections[0].data
+        donor_code = CoffObject(donor).sections[0].data
+        sections = result.sections
+        self.assertEqual(sections[0].data, original_code[:16] + donor_code.ljust(16, b"\xcc") + original_code[16:])
+        self.assertEqual(sections[1].data, b"DATA")
+        symbols = {s.name: (s.section, s.value) for s in result.symbols}
+        self.assertEqual(symbols["_first"], (1, 0))
+        self.assertEqual(symbols["_asm"], (1, 16))
+        self.assertEqual(symbols["_after"], (1, 32))
+        self.assertEqual(symbols["_private_data"], (2, 0))
+        self.assertEqual([(r.offset, result.by_index[r.symbol].name, r.type) for r in sections[0].relocs],
+                         [(17, "_private_data", REL_DIR32), (22, "_long_external_name", REL_REL32),
+                          (33, "_asm", REL_REL32)])
+
+    def test_updates_line_addresses_and_function_auxiliary_file_pointer(self):
+        combined = insert_routine(grouped_code(lines=True), assembly(), "_first", "_asm", "_after")
+        line_location = struct.unpack_from("<I", combined, 48)[0]
+        after = next(r[0] for r in read_symbols(combined) if r[1] == "_after")
+        symbol_offset = struct.unpack_from("<I", combined, 8)[0]
+        self.assertEqual(struct.unpack_from("<IHIH", combined, line_location), (after, 0, 32, 9))
+        self.assertEqual(struct.unpack_from("<I", combined, symbol_offset + 18 * (after + 1) + 8)[0],
+                         line_location)
+
+    def test_leaves_comdat_code_to_the_linker(self):
+        self.assertIsNone(insert_routine(grouped_code(comdat=True), assembly(), "_first", "_asm", "_after"))
+
+    def test_rejects_an_unrelocated_branch_over_the_inserted_range(self):
+        with self.assertRaisesRegex(ValueError, "unrelocated branch crosses"):
+            insert_routine(grouped_code(first=b"\xeb\x0e"), assembly(), "_first", "_asm", "_after")
+
+    def test_selects_neighbours_from_manifest_and_stages_without_modifying_inputs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            objdir = root / "obj"
+            cpp = objdir / "src/shape.obj"
+            donor = objdir / "src/ra2asm/shape.obj"
+            donor.parent.mkdir(parents=True)
+            original, assembled = grouped_code(), assembly()
+            cpp.write_bytes(original)
+            donor.write_bytes(assembled)
+            rows = [{"address": 0x1000, "source": "src/shape.cpp", "symbol": "_first"},
+                    {"address": 0x1010, "source": "src/ra2asm/shape.asm", "symbol": "_asm"},
+                    {"address": 0x1020, "source": "src/shape.cpp", "symbol": "_after"}]
+            out = root / "link"
+            staged = place([cpp, donor], objdir, out, list(reversed(rows)))
+            self.assertEqual(staged, [out / "reconstructed/src/shape.obj"])
+            self.assertEqual(cpp.read_bytes(), original)
+            self.assertEqual(donor.read_bytes(), assembled)
+            rows.append({"address": 0x1030, "source": rows[1]["source"], "symbol": "_other"})
+            self.assertEqual(place([cpp, donor], objdir, out, rows), [cpp, donor])
