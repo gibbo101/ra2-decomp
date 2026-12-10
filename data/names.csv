@@ -6505,3 +6505,10 @@ address,name,symbol,evidence
 0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
 0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
 0x0083ED04,SessionClass::CallWaitStringIDs,?CallWaitStringIDs@SessionClass@@2PAPBDA,Load_Call_Wait_Strings at 0x006977C0 indexes four writable pointer slots at 0x0083ED04 holding the call waiting string IDs.
+0x007E99C0,LIBID_AIHouseClass,_LIBID_AIHouseClass,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E99D0,CLSID_AIHouse,_CLSID_AIHouse,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E99E0,CLSID_AIMeade,_CLSID_AIMeade,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E99F0,CLSID_AIJackson,_CLSID_AIJackson,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E9A00,CLSID_AIGrant,_CLSID_AIGrant,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E9A10,CLSID_AIHooker,_CLSID_AIHooker,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E9A20,LIBID_LocomotionLibrary,_LIBID_LocomotionLibrary,All 16 bytes match the definition in the Tiberian Sun ilocos_i.c in retail GUID order.
