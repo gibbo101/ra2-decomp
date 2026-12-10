@@ -66,12 +66,12 @@ def code_slots(data, obj, entries, text, base, earlier):
         if plain and section.number in any_sections and len(names) == 1:
             name, = names
             signature = code_signature(obj, section)
-            # An unannotated copy of an earlier verified ANY definition adds
-            # no slot. Require the same code and external relocation targets.
+            # A later identical ANY copy contributes no slot. The earlier
+            # copy need not have a manifest entry to establish LINK selection.
             if not known and signature is not None and earlier.get(name) == signature:
                 continue
         for name in names:
-            first_definitions.setdefault(name, signature if slot is not None else None)
+            first_definitions.setdefault(name, signature)
         if plain:
             parts.append((section.number, slot))
 

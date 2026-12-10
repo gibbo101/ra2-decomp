@@ -36,8 +36,7 @@ class NativeComdatTests(unittest.TestCase):
         first_object = owner.build()
         text = bytes([1] * 8 + [2] * 8) + shared
         earlier = {}
-        list(order_groups(first_object, CoffObject(first_object), {"_shared": [(0x401010, 6)]},
-                          text, 0x401000, earlier))
+        list(order_groups(first_object, CoffObject(first_object), {}, text, 0x401000, earlier))
         entries = {"_first": [(0x401000, 8)], "_second": [(0x401008, 8)]}
         for target, expected in (("_target", [[3, 1]]), ("_different_target", [])):
             writer = ObjectWriter()
