@@ -1878,7 +1878,7 @@ address,name,symbol,evidence
 0x0089ECE8,RECT_NONE,src/convert.cpp::_RECT_NONE,Matched initializer _$E3 in src/convert.cpp initializes it; src/convert.cpp .bss places all 3 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x0089F5A0,CELL_LEPTON_DIAG,src/coopcamp.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E18 in src/coopcamp.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F678,LEVEL_LEPTON_H,src/coopcamp.cpp::_LEVEL_LEPTON_H,Matched initializer _$E36 in src/coopcamp.cpp initializes it; 4 references in 4 matched functions agree
-0x0089F588,RECT_NONE_2,src/coopcamp.cpp::_RECT_NONE_2,Matched initializer _$E59 in src/coopcamp.cpp initializes it; 4 references in 1 matched function agree
+0x0089F588,RECT_NONE,src/coopcamp.cpp::_RECT_NONE,Matched initializer _$E53 in src/coopcamp.cpp initializes it; 4 references in 1 matched function agree
 0x0089F6C0,CELL_LEPTON_DIAG,src/coord.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/coord.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F758,LEVEL_LEPTON_H,src/coord.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/coord.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F6A8,RECT_NONE,src/coord.cpp::_RECT_NONE,Matched initializer _$E41 in src/coord.cpp initializes it; 4 references in 1 matched function agree
