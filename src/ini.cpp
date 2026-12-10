@@ -1437,11 +1437,9 @@ INIClass::INISection::~INISection(void)
 
 // TEMPLATE: GAMEMD 0x0052B6D0
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAUINIEntry@INIClass@@@@PAU12@HABU12@@Z
-template IndexClass<int, INIClass::INIEntry *>::NodeElement * Binary_Search(IndexClass<int, INIClass::INIEntry *>::NodeElement *, int, IndexClass<int, INIClass::INIEntry *>::NodeElement const &);
 
 // TEMPLATE: GAMEMD 0x0052B720
 // ?search_compfunc@?$IndexClass@HPAUINISection@INIClass@@@@CAHPBX0@Z
 
 // TEMPLATE: GAMEMD 0x0052B750
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAUINISection@INIClass@@@@PAU12@HABU12@@Z
-template IndexClass<int, INIClass::INISection *>::NodeElement * Binary_Search(IndexClass<int, INIClass::INISection *>::NodeElement *, int, IndexClass<int, INIClass::INISection *>::NodeElement const &);
