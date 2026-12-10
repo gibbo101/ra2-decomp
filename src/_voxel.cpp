@@ -31,5 +31,5 @@ StaticBufferClass VoxelStaticBuffer(4000000);
 // SYNTHETIC: GAMEMD 0x0040F290 SYMBOL
 // _$E14
 
-const float DefaultCameraAngle = (float)(55 * (3.1415 / 180.0));
 const float DefaultLightAngle = (float)(45 * (3.1415 / 180.0));
+const float DefaultCameraAngle = (float)(55 * (3.1415 / 180.0));
