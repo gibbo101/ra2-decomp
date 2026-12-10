@@ -10,6 +10,7 @@ import unittest
 import unittest.mock
 from unittest.mock import patch
 
+import imports_native
 import link_diag
 
 
@@ -121,8 +122,8 @@ class LinkDiagTests(unittest.TestCase):
         with (patch.object(link_diag, "object_paths", return_value=[]),
               patch.object(link_diag, "archive_symbols", return_value=set()),
               patch.object(link_diag, "layout_report", return_value=({}, {})),
-              patch.object(link_diag, "retail_import_options",
-                           side_effect=lambda ref, calibrated=None: ["/INCLUDE:" + ("b" if calibrated else "a")]),
+              patch.object(imports_native, "stage",
+                           return_value=(out / "slots.obj", [out / "thunks.lib"])),
               patch.object(link_diag, "imports_match", side_effect=list(retail_match)),
               patch.object(link_diag.subprocess, "run", side_effect=run)):
             with patch("builtins.print"):
@@ -136,15 +137,25 @@ class LinkDiagTests(unittest.TestCase):
         self.assertNotIn("/DEBUG", plain)
         self.assertEqual(debug[debug.index("/DEBUG") + 1], "/PDB:NONE")
 
-    def test_retail_imports_relinks_with_calibrated_order_only_when_needed(self):
+    def test_retail_imports_stages_tables_and_thunks_for_one_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            first, second = self.strict_rsp(out, ["--retail-imports"], retail_match=(False, True))
-            self.assertIn("/INCLUDE:a", first)
-            self.assertIn("/INCLUDE:b", second)
+            args, = self.strict_rsp(out, ["--retail-imports"])
+            self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
+            self.assertIn(f'"{link_diag.wine_path(out / "thunks.lib")}"', args)
+            self.assertNotIn("KERNEL32.LIB", args)
             self.assertEqual(json.loads((out / "report.json").read_text())["retail_imports"],
-                             {"links": 2, "slots_match": True})
-            self.assertEqual(len(self.strict_rsp(out, ["--retail-imports"], retail_match=(True,))), 1)
+                             {"links": 1, "slots_match": True})
+
+    def test_full_retail_link_uses_retail_imports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "link"
+            with (patch.object(link_diag.paths, "WORK", Path(tmp)),
+                  patch.object(link_diag, "retail_object_order", return_value=[]),
+                  patch("native_resources.build", return_value=out / "resources.obj")):
+                args, = self.strict_rsp(out, ["--retail-link"])
+            self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
+            self.assertIn(f'"{link_diag.wine_path(out / "resources.obj")}"', args)
 
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):

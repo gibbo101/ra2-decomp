@@ -22,8 +22,8 @@ the COMDATs the original does not contain. With --retail-order it also compares 
 link recorded in --placement (default build/exelink/hybrid/placement.json).
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
-requests the imports so that each takes the original's IAT slot, at the cost of the thunk order.
---retail-link combines --retail-order, --retail-debug and resources whose artwork comes from the original.
+stages the descriptor and lookup tables in retail order, with thunks still selected from archives.
+--retail-link combines --retail-order, --retail-debug, --retail-imports and artwork from the original.
 
 Usage:
   tools/exelink/build.py
@@ -258,10 +258,9 @@ def manifest_includes(objects, rows):
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
-             debug=False, import_options=()):
+             debug=False, retail_imports=False):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
-    bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
         objects = retail_object_order(objdir, objects, project_rows())
@@ -274,15 +273,23 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
     lines = LINK_FLAGS + flags + (RETAIL_DEBUG if debug else [])
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
-    lines += includes + list(import_options)
+    lines += includes
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
     lines += [f'"{wine_path(o)}"' for o in objects]
-    libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
-    if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
-        libraries = IMPORT_LIBS + [f'"{wine_path(bink)}"'] + TOOL_LIBS
+    if retail_imports:
+        import imports_native
+        slots, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
+                                                IMPORT_LIBS + ["binkw32.lib"])
+        lines.append(f'"{wine_path(slots)}"')
+        imports = [f'"{wine_path(path)}"' for path in archives]
+    else:
+        bink = build_bink_lib(vc6, env, out)
+        imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    # The original's tail starts with the game's import thunks, then the runtime.
+    libraries = imports + TOOL_LIBS if retail_order else TOOL_LIBS + imports
     dxguid = paths.dxguid_override()
     if dxguid is not None:
         libraries.insert(libraries.index(TOOL_LIBS[0]), f'"{wine_path(dxguid)}"')
@@ -299,20 +306,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     return log, proc.returncode, image.is_file(), library_names, len(objects)
 
 
-def retail_import_options(reference, calibrated=None):
-    """/INCLUDE options that request each import in the reference image's IAT order; with a
-    calibration image linked from the uncalibrated options, the order that lands each in its slot."""
-    import import_order
-
-    return import_order.options(import_order.import_slots(reference),
-                                import_order.import_slots(calibrated) if calibrated else None,
-                                import_order.linker_symbols(paths.LIBDIR))
-
-
 def imports_match(reference, image):
     import import_order
 
-    return import_order.import_slots(reference) == import_order.import_slots(image)
+    expected, actual = (import_order.import_slots(path) for path in (reference, image))
+    return list(expected) == list(actual) and expected == actual
 
 
 def unix_object(name, objdir):
@@ -365,16 +363,14 @@ def main(argv=None):
     ap.add_argument("--retail-debug", action="store_true",
                     help="with --strict: link /DEBUG /PDB:NONE, giving the original's debug directory")
     ap.add_argument("--retail-imports", action="store_true",
-                    help="with --strict: request the imports so that each takes its IAT slot in the original "
-                         "(a calibration link, then the final link)")
+                    help="with --strict: place import slots in retail order while retaining native thunk extraction")
     ap.add_argument("--retail-link", action="store_true",
-                    help="with --strict: --retail-order, --retail-debug and, unless --artwork-from is given, "
-                         "resources with artwork from the original")
+                    help="with --strict: retail ordering, debug directory, imports, and resources")
     ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
     args = ap.parse_args(argv)
     if args.retail_link:
-        args.retail_order = args.retail_debug = True
+        args.retail_order = args.retail_debug = args.retail_imports = True
         args.artwork_from = args.artwork_from or paths.RETAIL
     if (args.artwork_from or args.retail_order or args.keep_manifest or args.retail_debug
             or args.retail_imports) and not args.strict:
@@ -385,18 +381,11 @@ def main(argv=None):
         ap.error("artwork-derived outputs must stay under build/exelink/")
     imports = None
     try:
-        link = lambda options=(): run_link(objdir, out, args.strict, args.artwork_from, args.retail_order,
-                                           args.opt, args.keep_manifest, args.retail_debug, options)
+        log, code, linked, library_names, nobj = run_link(
+            objdir, out, args.strict, args.artwork_from, args.retail_order, args.opt, args.keep_manifest,
+            args.retail_debug, args.retail_imports)
         if args.retail_imports:
-            options = retail_import_options(paths.RETAIL)
-            log, code, linked, library_names, nobj = link(options)
             imports = {"links": 1, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
-            if linked and not imports["slots_match"]:
-                options = retail_import_options(paths.RETAIL, out / "strict.exe")
-                log, code, linked, library_names, nobj = link(options)
-                imports = {"links": 2, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
-        else:
-            log, code, linked, library_names, nobj = link()
     except (OSError, ValueError, VerifyError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
@@ -434,7 +423,7 @@ def main(argv=None):
         print(f"data layout: not measured ({args.placement} or {paths.RETAIL} is missing)")
     print(f"report: {path}")
     if args.strict:
-        return 0 if code == 0 and linked else 1
+        return 0 if code == 0 and linked and (imports is None or imports["slots_match"]) else 1
     return 0 if linked else 1
 
 
