@@ -8,18 +8,18 @@ from coffgen import ObjectWriter, REL_REL32, read_symbols
 from native_comdats import order_groups, reorder
 
 
-def fixture(unmatched=False):
+def fixture(unmatched=False, dependent=".debug$S"):
     first = b"\xe8\0\0\0\0\xc3\xcc\xcc"
     second = b"\x33\xc0\xc3" + b"\xcc" * 5
     writer = ObjectWriter()
     writer.add_code_comdat(["_second"], 8, align=8, fill=second)
-    writer.sections.append((".debug$S", 0x42101040, b"debug", [], True, ()))
+    writer.sections.append((dependent, 0x42101040, b"debug", [], True, ()))
     if unmatched:
         writer.add_code_comdat(["_unknown"], 8, align=8)
     writer.add_code_comdat(["_first"], 8, align=8, fill=first, relocs=[(1, "_second", REL_REL32)])
     data = bytearray(writer.build())
     table, = struct.unpack_from("<I", data, 8)
-    debug = next(index for index, name, *_ in read_symbols(data) if name == ".debug$S")
+    debug = next(index for index, name, *_ in read_symbols(data) if name == dependent)
     # This debug COMDAT follows _second, which starts in section 1.
     struct.pack_into("<HB", data, table + debug * 18 + 30, 1, 5)
     text = b"\xe8\x03\0\0\0\xc3\xcc\xcc" + second
@@ -34,14 +34,14 @@ class NativeComdatTests(unittest.TestCase):
         self.assertEqual(groups, [[3, 1]])
         data = reorder(raw, obj, groups)
         staged = CoffObject(data)
-        self.assertEqual([s.data for s in staged.sections], [s.data for s in reversed(obj.sections)])
+        self.assertEqual([s.data for s in staged.sections], [obj.sections[i].data for i in (2, 0, 1)])
         self.assertEqual(staged.sections[0].relocs, obj.sections[2].relocs)
         self.assertEqual([(s.name, s.index) for s in obj.symbols], [(s.name, s.index) for s in staged.symbols])
         positions = {s.name: s.section for s in staged.symbols}
-        self.assertEqual((positions["_first"], positions["_second"]), (1, 3))
+        self.assertEqual((positions["_first"], positions["_second"], positions[".debug$S"]), (1, 2, 3))
         table, = struct.unpack_from("<I", data, 8)
         debug = next(s.index for s in staged.symbols if s.name == ".debug$S")
-        self.assertEqual(struct.unpack_from("<HB", data, table + debug * 18 + 30), (3, 5))
+        self.assertEqual(struct.unpack_from("<HB", data, table + debug * 18 + 30), (2, 5))
 
     def test_unknown_content_or_gaps_keep_existing_order(self):
         raw, text, entries = fixture()
@@ -51,6 +51,11 @@ class NativeComdatTests(unittest.TestCase):
                                            text[:8] + b"\xcc" * 8 + text[8:], 0x401000)))
         raw, text, entries = fixture(unmatched=True)
         self.assertFalse(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)))
+
+    def test_movement_does_not_reorder_associated_loaded_data(self):
+        raw, text, entries = fixture(dependent=".rdata")
+        obj = CoffObject(raw)
+        self.assertEqual(reorder(raw, obj, order_groups(raw, obj, entries, text, 0x401000)), raw)
 
 
 if __name__ == "__main__":
