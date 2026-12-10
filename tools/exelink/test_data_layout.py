@@ -179,6 +179,24 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(fields["section_order"], [[".rdata"], [".rdata"]])
         self.assertEqual(fields["stack"], [[0, 0], [0, 0]])
 
+    def test_scope_table_matches_renamed_symbol_and_rejects_shifted_handler(self):
+        def build_image(rva, scope, handler_offset=0x30):
+            code = bytes.fromhex("558bec6aff68") + struct.pack("<I", 0x400000 + scope)
+            table = struct.pack("<III", 0xffffffff, 0x400000 + rva + 0x20, 0x400000 + rva + handler_offset)
+            return data_layout.Image(pe([(".text", rva, code + bytes(64)), (".rdata", scope, table)]))
+
+        retail = build_image(0x1000, 0x2000)
+        native = build_image(0x3000, 0x5000)
+        entry = dict(symbol("$T100", 0x402000, obj="a.obj", size=12), section=".rdata")
+        linked = {0x401000: 0x403000}
+        symbols = {("a.obj", "$T200"): 0x405000}
+        self.assertEqual(data_layout.scope_table_aliases([entry], retail, native, linked, symbols),
+                         {("a.obj", "$T100"): ("$T200", 0x405000)})
+        wrong_handler = build_image(0x3000, 0x5000, handler_offset=0x31)
+        self.assertEqual(data_layout.scope_table_aliases([entry], retail, wrong_handler, linked, symbols), {})
+        self.assertEqual(data_layout.scope_table_aliases([entry], retail, native, linked,
+                                                         {("b.obj", "$T200"): 0x405000}), {})
+
     def test_imports_compare_order_and_slots(self):
         dlls = [("KERNEL32.dll", ["Sleep", "ExitProcess"]), ("WSOCK32.dll", [7])]
         body, directory, iat = import_section(0x1000, dlls)

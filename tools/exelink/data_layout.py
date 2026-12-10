@@ -29,6 +29,8 @@ SCN_UNINITIALISED = 0x80
 MAP_ROW = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8})\s+(?:[fi]\s+)*(\S+)\s*$", re.I)
 MAP_SECTION = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+([0-9a-f]{8})H\s+(\S+)\s+(CODE|DATA)\s*$", re.I)
 ANONYMOUS = re.compile(r"\?%[^@]*@")
+SEH3_PROLOGUE = b"\x55\x8b\xec\x6a\xff\x68"
+SCOPE_SYMBOL = re.compile(r"\$T[0-9]+$")
 GROUPS = (".rdata", ".data", ".bss")
 SEPARATE = ("import", "initialiser")
 SAMPLES = 12
@@ -315,6 +317,46 @@ def compare_imports(retail, image):
                           image.directories[1][0], image.directories[1][1]]}
 
 
+def scope_table_aliases(placed, retail, image, linked, symbols):
+    """Identify renamed VC6 single-entry SEH3 tables by their function and handler offsets."""
+    scopes = {(sym["va"], owner_name(sym["object"])): sym["name"] for sym in placed
+              if sym["project"] and sym["section"] == ".rdata" and sym["size"] == 12
+              and SCOPE_SYMBOL.fullmatch(sym["name"])}
+    if not scopes:
+        return {}
+    native = defaultdict(list)
+    for (owner, name), va in symbols.items():
+        if SCOPE_SYMBOL.fullmatch(name):
+            native[va].append((owner, name))
+    aliases = defaultdict(set)
+    for original_fn, linked_fn in linked.items():
+        if linked_fn is None or retail.read(original_fn, len(SEH3_PROLOGUE)) != SEH3_PROLOGUE:
+            continue
+        if image.read(linked_fn, len(SEH3_PROLOGUE)) != SEH3_PROLOGUE:
+            continue
+        original_va = retail.dword(original_fn + len(SEH3_PROLOGUE))
+        linked_va = image.dword(linked_fn + len(SEH3_PROLOGUE))
+        for owner, name in native.get(linked_va, ()):
+            old_name = scopes.get((original_va, owner))
+            if old_name is None:
+                continue
+            original = scope_offsets(retail, original_va, original_fn)
+            if original is not None and original == scope_offsets(image, linked_va, linked_fn):
+                aliases[owner, old_name].add((name, linked_va))
+    return {key: next(iter(matches)) for key, matches in aliases.items() if len(matches) == 1}
+
+
+def scope_offsets(image, va, function):
+    """Check that the table is file-backed and its two handlers point into code."""
+    rodata = image.section(".rdata")
+    text = image.section(".text")
+    if rodata is None or text is None or not rodata[1] <= va <= rodata[1] + min(rodata[2], rodata[4]) - 12:
+        return None
+    enclosing, first, second = struct.unpack("<III", image.read(va, 12))
+    if enclosing != 0xffffffff or any(not function <= a < text[1] + text[2] for a in (first, second)):
+        return None
+    return first - function, second - function
+
 def compare_initialisers(placed, retail, image, contributions, linked, names):
     """Slot of each original static initialiser in the linked .CRT$XCU table, by the function it calls."""
     xcu = next(((va, size) for name, va, size in contributions if name == ".CRT$XCU"), None)
@@ -421,6 +463,8 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
     ordinary = [s for s in placed if s["kind"] not in SEPARATE]
+    scopes = scope_table_aliases(ordinary, retail, image, linked, symbols)
+    symbols.update({key: va for key, (_, va) in scopes.items()})
     data_start = retail.section(".data")[1]
     initialised_end = max((s["va"] + s["size"] for s in ordinary if s["kind"] != "bss" and s["va"] >= data_start),
                           default=data_start)
@@ -438,6 +482,7 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     for owner, name, va in rows:
         names[va].append(f"{owner}:{name}")
     known = {(owner_name(s["object"]), normal_name(s["name"])) for s in placed} | {normal_name(s["name"]) for s in placed}
+    known.update((owner, native_name) for (owner, _), (native_name, _) in scopes.items())
     counts, common = unmeasured(objects, known)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
             "supplied_by_other_object": moved,
