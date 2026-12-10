@@ -18,7 +18,7 @@ import re
 import struct
 import sys
 from itertools import combinations
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -147,6 +147,12 @@ def named_extents(rows, base):
     return functions
 
 
+def rel32_target(section, tail, pos, offset):
+    delta = struct.unpack_from("<i", tail, pos + offset)[0]
+    addend = struct.unpack_from("<i", section["data"], offset)[0]
+    return pos + offset + 4 + delta - addend
+
+
 def referenced_sections(sections, tail, functions, placed):
     """Anchor ambiguous bodies with a named function extent and a caller's COFF REL32.
 
@@ -169,15 +175,48 @@ def referenced_sections(sections, tail, functions, placed):
         if placed.get(caller["id"]) != pos:
             continue
         for off, target in caller["calls"]:
-            delta = struct.unpack_from("<i", tail, pos + off)[0]
-            addend = struct.unpack_from("<i", caller["data"], off)[0]
-            targets.setdefault(target, set()).add(pos + off + 4 + delta - addend)
+            targets.setdefault(target, set()).add(rel32_target(caller, tail, pos, off))
 
     claims = set()
     for (name, pos), defs in matches.items():
         if len(defs) == 1 and targets.get(name) == {pos} and (name, 0, True) in defs[0]["symbols"]:
             claims.add((defs[0]["id"], pos, pos + defs[0]["size"]))
+    return disjoint_placements(claims)
 
+
+def catalogue_sections(sections, tail, rows, base):
+    """Confirm whole archive sections against the library census and retail REL32 targets."""
+    extents, targets = {}, {}
+    for row in rows:
+        name, pos = row["symbol"], int(row["address"], 16) - base
+        key = (row["library"].casefold(), row["object"].casefold(), name)
+        extents.setdefault(key, set()).add((pos, int(row["size"])))
+        targets.setdefault(name, set()).add(pos)
+
+    claims = set()
+    for section in sections:
+        library = section["library"].casefold()
+        member = PureWindowsPath(section["member"]).name.casefold()
+        size = section["size"]
+        positions = {
+            pos
+            for name, value, external in section["symbols"] if external and value == 0
+            for pos, extent_size in extents.get((library, member, name), ())
+            if extent_size == size and pos in section["cands"]
+        }
+        if len(positions) != 1:
+            continue
+        (pos,) = positions
+        confirmed = [
+            targets[name] == {rel32_target(section, tail, pos, off)}
+            for off, name in section["calls"] if len(targets.get(name, ())) == 1
+        ]
+        if confirmed and all(confirmed):
+            claims.add((section["id"], pos, pos + size))
+    return disjoint_placements(claims)
+
+
+def disjoint_placements(claims):
     # Aliases can name one section. A section needs one position, and its
     # complete body must be disjoint from every other directly evidenced body.
     conflicts = set()
@@ -380,6 +419,14 @@ def run(libdir, start, hints=None):
     with (ROOT / "data/functions.csv").open() as f:
         functions = named_extents(csv.DictReader(f), base)
     anchors = referenced_sections(sections, tail, functions, placed)
+    with (ROOT / "data/library.csv").open() as f:
+        catalogue = catalogue_sections(sections, tail, csv.DictReader(f), base)
+    # Combine independent evidence without allowing either census to override a contradiction.
+    anchors = disjoint_placements({
+        (sid, pos, pos + sections[sid]["size"])
+        for evidence in (anchors, catalogue)
+        for sid, pos in evidence.items()
+    })
     # Retain every independent placement that can coexist with the named REL32 targets.
     if any(placed.get(sid) != pos for sid, pos in anchors.items()):
         previous = placed

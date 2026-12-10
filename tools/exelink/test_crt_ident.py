@@ -105,6 +105,29 @@ class CrtIdentTests(unittest.TestCase):
         self.assertEqual(placed, {0: 10, 1: 20})
         self.assertFalse(alive)
 
+    def test_archive_census_anchors_complete_body_with_corroborating_rel32(self):
+        # Relocation fields alone cannot distinguish these two five-byte bodies.
+        (section,) = crt_ident.code_sections(obj_with_text(b"\xe8\x02\0\0\0", [1], "_callee"))
+        section.update(id=0, cands=[0, 5], library="LIBCMT.LIB", member=r"build\test\func.obj")
+        tail = b"\xe8" + struct.pack("<i", 22 - 5) + b"\xe8" + struct.pack("<i", 32 - 10)
+        base = 0x400000
+        source = {"address": hex(base), "size": "5", "symbol": "_f",
+                  "library": "libcmt.lib", "object": "FUNC.OBJ"}
+        target = dict(source, address=hex(base + 20), symbol="_callee")
+        self.assertEqual(crt_ident.catalogue_sections([section], tail, [source, target], base), {0: 0})
+        for rows in (
+            [source],
+            [dict(source, size="4"), target],
+            [dict(source, library="libcpmt.lib"), target],
+            [dict(source, object="other.obj"), target],
+            [dict(source, symbol="_other"), target],
+            [source, dict(target, address=hex(base + 30))],
+            [source, target, dict(target, address=hex(base + 30))],
+            [source, dict(source, address=hex(base + 5)), target],
+        ):
+            with self.subTest(rows=rows):
+                self.assertFalse(crt_ident.catalogue_sections([section], tail, rows, base))
+
     def test_identical_siblings_are_order_inferred(self):
         def sec(i, size, cands):
             return {"id": i, "member_key": 0, "cands": cands, "size": size, "align": 1, "order": (0, 0, i)}
