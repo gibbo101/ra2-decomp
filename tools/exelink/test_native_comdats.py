@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT
+"""Check native COMDAT ordering without rewriting code or relocation indices."""
+import struct
+import unittest
+
+from coff import CoffObject
+from coffgen import ObjectWriter, REL_REL32, read_symbols
+from native_comdats import order_groups, reorder
+
+
+def fixture(unmatched=False):
+    first = b"\xe8\0\0\0\0\xc3\xcc\xcc"
+    second = b"\x33\xc0\xc3" + b"\xcc" * 5
+    writer = ObjectWriter()
+    writer.add_code_comdat(["_second"], 8, align=8, fill=second)
+    writer.sections.append((".debug$S", 0x42101040, b"debug", [], True, ()))
+    if unmatched:
+        writer.add_code_comdat(["_unknown"], 8, align=8)
+    writer.add_code_comdat(["_first"], 8, align=8, fill=first, relocs=[(1, "_second", REL_REL32)])
+    data = bytearray(writer.build())
+    table, = struct.unpack_from("<I", data, 8)
+    debug = next(index for index, name, *_ in read_symbols(data) if name == ".debug$S")
+    # This debug COMDAT follows _second, which starts in section 1.
+    struct.pack_into("<HB", data, table + debug * 18 + 30, 1, 5)
+    text = b"\xe8\x03\0\0\0\xc3\xcc\xcc" + second
+    return bytes(data), text, {"_first": [(0x401000, 6)], "_second": [(0x401008, 3)]}
+
+
+class NativeComdatTests(unittest.TestCase):
+    def test_order_rewrites_only_section_inventory_and_association(self):
+        raw, text, entries = fixture()
+        obj = CoffObject(raw)
+        groups = list(order_groups(raw, obj, entries, text, 0x401000))
+        self.assertEqual(groups, [[3, 1]])
+        data = reorder(raw, obj, groups)
+        staged = CoffObject(data)
+        self.assertEqual([s.data for s in staged.sections], [s.data for s in reversed(obj.sections)])
+        self.assertEqual(staged.sections[0].relocs, obj.sections[2].relocs)
+        self.assertEqual([(s.name, s.index) for s in obj.symbols], [(s.name, s.index) for s in staged.symbols])
+        positions = {s.name: s.section for s in staged.symbols}
+        self.assertEqual((positions["_first"], positions["_second"]), (1, 3))
+        table, = struct.unpack_from("<I", data, 8)
+        debug = next(s.index for s in staged.symbols if s.name == ".debug$S")
+        self.assertEqual(struct.unpack_from("<HB", data, table + debug * 18 + 30), (3, 5))
+
+    def test_unknown_content_or_gaps_keep_existing_order(self):
+        raw, text, entries = fixture()
+        obj = CoffObject(raw)
+        self.assertFalse(list(order_groups(raw, obj, entries, text[:7] + b"\x90" + text[8:], 0x401000)))
+        self.assertFalse(list(order_groups(raw, obj, {**entries, "_second": [(0x401010, 3)]},
+                                           text[:8] + b"\xcc" * 8 + text[8:], 0x401000)))
+        raw, text, entries = fixture(unmatched=True)
+        self.assertFalse(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)))
+
+
+if __name__ == "__main__":
+    unittest.main()

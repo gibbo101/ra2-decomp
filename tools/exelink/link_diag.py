@@ -180,7 +180,7 @@ def object_paths(objdir):
 def project_rows():
     import prepare
 
-    return [{"address": int(r["addr"], 16), "symbol": r["sym"], "source": r["tu"]}
+    return [{"address": int(r["addr"], 16), "size": int(r["len"], 16), "symbol": r["sym"], "source": r["tu"]}
             for r in prepare.manifest_rows()]
 
 
@@ -264,7 +264,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
-        objects = retail_object_order(objdir, objects, project_rows())
+        import native_comdats
+        rows = project_rows()
+        objects = retail_object_order(objdir, objects, rows)
+        objects = native_comdats.stage(objects, objdir, out, rows)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
