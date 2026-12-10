@@ -564,7 +564,7 @@ unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 void __fastcall Set_Slot_Country(HWND dialog, int combo);
 void __fastcall FUN_005E9C00(HWND dialog, int combo);
 void __fastcall Set_Slot_Color(HWND dialog, int combo);
-void __fastcall FUN_0046F600(HWND dialog);
+static void __fastcall FUN_0046F600(HWND dialog);
 void __fastcall FUN_0046F6D0(HWND dialog);
 void __fastcall FUN_0046F8F0(HWND dialog);
 void __fastcall FUN_0046FAC0(HWND dialog);
@@ -946,7 +946,7 @@ int __fastcall FUN_0046F5E0(int index)
 }
 
 // FUNCTION: GAMEMD 0x0046F600
-inline void __fastcall FUN_0046F600(HWND dialog)
+static void __fastcall FUN_0046F600(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
 		int id = FUN_0046F5E0(i);

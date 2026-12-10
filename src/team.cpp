@@ -117,33 +117,6 @@ static inline bool _Is_It_Playing(FootClass const * object)
 	return(true);
 }
 
-bool TeamClass::Is_A_Member(void const * who) const
-{
-	FootClass * unit = Member;
-	while (unit != NULL) {
-		if (unit == who) {
-			return(true);
-		}
-		unit = unit->Member;
-	}
-	return(false);
-}
-
-FootClass * TeamClass::Fetch_A_Leader(void) const
-{
-	FootClass * m = Member;
-	FootClass * leader = Member;
-	int best = -1;
-	for (; m != NULL; m = m->Member) {
-		int rating = m->TClass->LeadershipRating;
-		if (_Is_It_Playing(m) && rating > best) {
-			leader = m;
-			best = rating;
-		}
-	}
-	return(leader);
-}
-
 static inline bool _Conscript(TeamClass * team, FootClass * unit)
 {
 	if (_Is_It_Breathing(unit) && !unit->IsInitiated) {
@@ -161,11 +134,6 @@ static inline bool _Conscript(TeamClass * team, FootClass * unit)
 		}
 	}
 	return(false);
-}
-
-bool TeamClass::Coordinate_Conscript(FootClass * unit)
-{
-	return(_Conscript(this, unit));
 }
 
 // FUNCTION: GAMEMD 0x006E8A90
@@ -1361,10 +1329,23 @@ bool TeamClass::Lagging_Units(void)
 }
 
 // FUNCTION: GAMEMD 0x006EC130
-// TeamClass::Coordinate_Conscript
+bool TeamClass::Coordinate_Conscript(FootClass * unit)
+{
+	return(_Conscript(this, unit));
+}
 
 // FUNCTION: GAMEMD 0x006EC220
-// TeamClass::Is_A_Member
+bool TeamClass::Is_A_Member(void const * who) const
+{
+	FootClass * unit = Member;
+	while (unit != NULL) {
+		if (unit == who) {
+			return(true);
+		}
+		unit = unit->Member;
+	}
+	return(false);
+}
 
 // FUNCTION: GAMEMD 0x006EC250
 void TeamClass::Suspend_Teams(int priority, HouseClass const * house)
@@ -1424,7 +1405,20 @@ void TeamClass::Scan_Limit(void)
 }
 
 // FUNCTION: GAMEMD 0x006EC3D0
-// TeamClass::Fetch_A_Leader
+FootClass * TeamClass::Fetch_A_Leader(void) const
+{
+	FootClass * m = Member;
+	FootClass * leader = Member;
+	int best = -1;
+	for (; m != NULL; m = m->Member) {
+		int rating = m->TClass->LeadershipRating;
+		if (_Is_It_Playing(m) && rating > best) {
+			leader = m;
+			best = rating;
+		}
+	}
+	return(leader);
+}
 
 // FUNCTION: GAMEMD 0x006EC450
 HRESULT STDMETHODCALLTYPE TeamClass::Load(IStream * stream)

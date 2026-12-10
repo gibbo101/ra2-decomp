@@ -49,13 +49,7 @@ DWORD DAT_00B78158;
 #include "_surface.h"
 extern ConvertClass * MouseDrawer;
 
-#line 1274 "D:\\ra2mdpost\\wwmous.cpp"
-static inline void Block_Mouse(void)
-{
-	if (WaitForSingleObject(DAT_00B78168, 10000) == WAIT_TIMEOUT) {
-		FUN_004068E0("Warning: Probable deadlock occurred on MouseMutex. %s, line %d\n", __FILE__, __LINE__);
-	}
-}
+static void Block_Mouse(void);
 
 static inline void Unblock_Mouse(void)
 {
@@ -573,7 +567,13 @@ void WWMouseClass::Process_Mouse(void)
 }
 
 // FUNCTION: GAMEMD 0x007BA2C0
-// ?Block_Mouse@@YIXXZ
+#line 1274 "D:\\ra2mdpost\\wwmous.cpp"
+static void Block_Mouse(void)
+{
+	if (WaitForSingleObject(DAT_00B78168, 10000) == WAIT_TIMEOUT) {
+		FUN_004068E0("Warning: Probable deadlock occurred on MouseMutex. %s, line %d\n", __FILE__, __LINE__);
+	}
+}
 
 // FUNCTION: GAMEMD 0x007BA2F0
 void __cdecl FUN_007BA2F0(void)

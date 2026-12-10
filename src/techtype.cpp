@@ -1508,7 +1508,7 @@ Coord TechnoTypeClass::GetParticleSysOffset(void) const
 // ??1AbilityFlagsType@@QAE@XZ
 
 // FUNCTION: GAMEMD 0x007179D0
-AbilityFlagsType AbilityFlagsType::operator=(AbilityFlagsType const & that)
+inline AbilityFlagsType AbilityFlagsType::operator=(AbilityFlagsType const & that)
 {
 	if (this != &that) {
 		memcpy(this, &that, sizeof(*this));
@@ -1517,55 +1517,55 @@ AbilityFlagsType AbilityFlagsType::operator=(AbilityFlagsType const & that)
 }
 
 // FUNCTION: GAMEMD 0x00717A30
-void TurretControl::FUN_00717A30(int travel)
+inline void TurretControl::FUN_00717A30(int travel)
 {
 	Travel = travel;
 }
 
 // FUNCTION: GAMEMD 0x00717A40
-int TurretControl::FUN_00717A40(void) const
+inline int TurretControl::FUN_00717A40(void) const
 {
 	return(Travel);
 }
 
 // FUNCTION: GAMEMD 0x00717A50
-void TurretControl::FUN_00717A50(int frames)
+inline void TurretControl::FUN_00717A50(int frames)
 {
 	CompressFrames = (frames > 0) ? frames : 1;
 }
 
 // FUNCTION: GAMEMD 0x00717A70
-int TurretControl::FUN_00717A70(void) const
+inline int TurretControl::FUN_00717A70(void) const
 {
 	return(CompressFrames);
 }
 
 // FUNCTION: GAMEMD 0x00717A80
-void TurretControl::FUN_00717A80(int frames)
+inline void TurretControl::FUN_00717A80(int frames)
 {
 	RecoverFrames = (frames > 0) ? frames : 1;
 }
 
 // FUNCTION: GAMEMD 0x00717AA0
-int TurretControl::FUN_00717AA0(void) const
+inline int TurretControl::FUN_00717AA0(void) const
 {
 	return(RecoverFrames);
 }
 
 // FUNCTION: GAMEMD 0x00717AB0
-void TurretControl::FUN_00717AB0(int frames)
+inline void TurretControl::FUN_00717AB0(int frames)
 {
 	HoldFrames = (frames > 0) ? frames : 1;
 }
 
 // FUNCTION: GAMEMD 0x00717AD0
-int TurretControl::FUN_00717AD0(void) const
+inline int TurretControl::FUN_00717AD0(void) const
 {
 	return(HoldFrames);
 }
 
 // FUNCTION: GAMEMD 0x00717AE0
-bool FUN_00717AE0(VoxelLibrary * library)
+inline bool FUN_00717AE0(VoxelLibrary * library)
 {
 	return(!library->Load_Failed());
 }
