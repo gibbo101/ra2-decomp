@@ -4,7 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "movies.h"
+#include "subparse.h"
 #include "subtitle.h"
 #include "straw.h"
 #include "vector.h"
