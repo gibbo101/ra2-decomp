@@ -232,15 +232,21 @@ def catalogue_sections(sections, tail, rows, base, data_rows=()):
         elif not confirmed:
             entries.append((section, pos))
 
-    # A relocation-free section can still be proved by an independently
-    # corroborated caller. Its complete extent may span several public entries.
+    # Relocation-free sections can use a corroborated caller or a verified code
+    # pointer in names.csv. Their extent may span several public entries.
     incoming = defaultdict(set)
     for section_id in disjoint_placements(claims):
         for name, target in proved_calls[section_id]:
             incoming[name].add(target)
     for section, pos in entries:
-        refs = [incoming[name] == {pos + offset}
-                for name, offset, external in section["symbols"] if external and name in incoming]
+        refs = []
+        for name, offset, external in section["symbols"]:
+            if not external:
+                continue
+            if name in incoming:
+                refs.append(incoming[name] == {pos + offset})
+            if name in pointers:
+                refs.append(pointers[name] == {base + pos + offset})
         if refs and all(refs):
             claims.add((section["id"], pos, pos + section["size"]))
     return disjoint_placements(claims)

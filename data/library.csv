@@ -725,6 +725,7 @@ address,size,symbol,library,object
 0x007D6A1D,55,_fix_grouping,LIBCMT.LIB,initmon.obj
 0x007D6A54,78,__free_lc_lconv,LIBCMT.LIB,initmon.obj
 0x007D6AA2,581,___init_ctype,LIBCMT.LIB,initctyp.obj
+0x007D6CE7,3,___init_collate,LIBCMT.LIB,initcoll.obj
 0x007D6CF0,58,_strpbrk,LIBCMT.LIB,strpbrk.obj
 0x007D6D2A,381,___get_qualified_locale,LIBCMT.LIB,getqloc.obj
 0x007D6EA7,88,_TranslateName,LIBCMT.LIB,getqloc.obj

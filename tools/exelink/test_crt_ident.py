@@ -164,6 +164,10 @@ class CrtIdentTests(unittest.TestCase):
         self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows, base), {0: 0, 1: 16})
         self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows[:-1], base), {0: 0})
         self.assertFalse(crt_ident.catalogue_sections(sections, tail, rows[2:], base))
+        code_pointer = {"address": hex(base + 19), "symbol": "_append"}
+        self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows[2:], base, [code_pointer]), {1: 16})
+        wrong = dict(code_pointer, address=hex(base + 20))
+        self.assertFalse(crt_ident.catalogue_sections(sections, tail, rows[2:], base, [code_pointer, wrong]))
 
     def test_identical_siblings_are_order_inferred(self):
         def sec(i, size, cands):
