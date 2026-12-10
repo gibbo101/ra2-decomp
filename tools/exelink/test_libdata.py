@@ -168,6 +168,22 @@ class LibraryDataTests(unittest.TestCase):
         competing = dict(pieces[0], object="another.lib(competing.obj)")
         self.assertEqual(libdata.available(self.member(sections, syms) + [competing], []), [])
 
+    def test_direct_archive_reference_prefers_only_member_with_pinned_code(self):
+        complete = {"va": TABLE, "size": 8, "names": ["_exit", "_type"], "offsets": [0, 4],
+                    "object": "wincrt0.obj"}
+        partial = {"va": TABLE, "size": 4, "names": ["_exit"], "offsets": [0],
+                   "object": "dllcrt0.obj"}
+        candidates = [partial, complete]
+        direct = {("wincrt0.obj", TABLE, "_exit")}
+        choose = libdata.prefer_referenced_member
+        self.assertEqual(choose(candidates, {"wincrt0.obj"}, direct), [complete])
+        self.assertEqual(choose(candidates, {"wincrt0.obj"}, set()), candidates)
+        self.assertEqual(choose(candidates, {"dllcrt0.obj", "wincrt0.obj"}, direct), candidates)
+        self.assertEqual(choose(candidates, set(), direct), candidates)
+        other = dict(partial, names=["_other"])
+        self.assertEqual(choose([other, complete], {"wincrt0.obj"}, direct), [other, complete])
+        self.assertEqual(libdata.available([other, complete], []), [])
+
     def test_inferred_project_literal_requires_a_matching_definition(self):
         sections, syms = self.table()
         self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")

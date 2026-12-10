@@ -98,6 +98,23 @@ def available(candidates, placed, *, rejected_extents=()):
             if "_tables" not in p or not roots.isdisjoint(p["_tables"])]
 
 
+def prefer_referenced_member(candidates, code_members, direct_data):
+    """Use a direct data reference from the only linked member claiming that symbol."""
+    by_symbol = defaultdict(list)
+    for piece in candidates:
+        if piece["offsets"][0] == 0:
+            by_symbol[piece["va"], piece["names"][0]].append(piece)
+    rejected = set()
+    for (va, name), pieces in by_symbol.items():
+        if len(pieces) < 2:
+            continue
+        linked = [p for p in pieces if p["object"] in code_members]
+        if len(linked) != 1 or (linked[0]["object"], va, name) not in direct_data:
+            continue
+        rejected.update(id(p) for p in pieces if p is not linked[0])
+    return [p for p in candidates if id(p) not in rejected]
+
+
 def common_piece(owner, symbol, va, regions):
     size = symbol["value"]
     if (symbol["section"] == 0 and symbol["storage_class"] == coffgen.CLASS_EXTERNAL and size
@@ -284,4 +301,21 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
         candidates.extend(member_pieces(owner, parsed, local, code_bases, external_addresses, retail, regions))
     if search_guids:
         candidates.extend(sdk_guid_sections(paths.dxguid_override() or libdir / "DXGUID.LIB", external_addresses, retail, regions))
+    code_members = {owner for owner, _, _, bases in members if bases}
+    direct_data = set()
+    for owner, (raw, sections, symbols, _), local, bases in members:
+        if not bases:
+            continue
+        for index, addresses in local.items():
+            symbol = symbols[index]
+            number = symbol["section"]
+            section = sections.get(number)
+            if (not section or section["name"] not in (".data", ".bss")
+                    or symbol["storage_class"] != coffgen.CLASS_EXTERNAL or symbol["value"]
+                    or len(addresses) != 1):
+                continue
+            flags, = struct.unpack_from("<I", raw, 20 + 40 * (number - 1) + 36)
+            if not flags & coffgen.SCN_LNK_COMDAT:
+                direct_data.add((owner, next(iter(addresses)), symbol["name"]))
+    candidates = prefer_referenced_member(candidates, code_members, direct_data)
     return available(candidates, placed, rejected_extents=rejected_extents)
