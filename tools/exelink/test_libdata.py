@@ -226,3 +226,25 @@ class LibraryDataTests(unittest.TestCase):
             self.assertEqual((piece["object"], piece["data"]), ("UUID.LIB(guid.obj)", raw))
             self.assertEqual(libdata.placements(*args, [{"va": LEAF, "size": 16}]), [])
             self.assertEqual(libdata.placements(*args, [], rejected_extents={(LEAF, 16)}), [])
+
+    def test_crt_entry_requires_known_target_and_a_unique_slot_within_its_sentinels(self):
+        initializer = 0x401020
+        sections = [(".CRT$XIC", FLAGS, bytes(4), [(0, 1, DIR32)])]
+        symbols = [symbol("_pinit", 1, storage=coffgen.CLASS_STATIC), symbol("_init", 0)]
+        parsed = parse_coff_bytes(build(sections, symbols))
+        locations = {"___xi_a": {TABLE}, "___xi_z": {TABLE + 12}, "_init": {initializer}}
+        self.retail.patch(TABLE + 4, struct.pack("<I", initializer))
+        self.retail.patch(TABLE + 16, struct.pack("<I", initializer))
+
+        def pieces():
+            return list(libdata.crt_pieces("LIBCMT.LIB(init.obj)", parsed, {}, lambda name: locations.get(name, set()),
+                                          self.retail, self.regions))
+
+        piece, = pieces()
+        self.assertEqual((piece["va"], piece["relocs"]),
+                         (TABLE + 4, [(0, f"_init@pin{initializer:08X}", DIR32)]))
+        locations["_init"].clear()
+        self.assertEqual(pieces(), [])
+        locations["_init"].add(initializer)
+        self.retail.patch(TABLE + 8, struct.pack("<I", initializer))
+        self.assertEqual(pieces(), [])

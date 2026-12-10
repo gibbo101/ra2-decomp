@@ -240,6 +240,57 @@ def sdk_guid_sections(path, external, retail, regions):
                        "names": [label["name"]], "offsets": [0], "region": "file", "kind": "global"}
 
 
+CRT_BOUNDS = {
+    ".CRT$XI": ("___xi_a", "___xi_z"),
+    ".CRT$XP": ("___xp_a", "___xp_z"),
+    ".CRT$XT": ("___xt_a", "___xt_z"),
+}
+
+
+def crt_pieces(owner, parsed, code_bases, external, retail, regions):
+    """Use a pinned CRT sentinel or prove a single entry inside its table."""
+    raw, sections, symbols, _ = parsed
+    for number, sec in sections.items():
+        if not sec["name"].startswith(".CRT$") or sec["uninitialized"] or sec["raw_size"] != 4:
+            continue
+        if not sec["relocs"]:
+            # The CRT's zero sentinels are addressed directly by its startup and exit code.
+            anchors = {value - sym["value"] for sym in symbols.values()
+                       if sym["section"] == number and sym["storage_class"] == coffgen.CLASS_EXTERNAL
+                       for value in external(sym["name"])}
+            va = unique(anchors)
+            address = None
+        else:
+            bounds = CRT_BOUNDS.get(sec["name"][:7])
+            if bounds is None or len(sec["relocs"]) != 1:
+                continue
+            off, index, kind = sec["relocs"][0]
+            target = symbols.get(index)
+            if off != 0 or kind != coffgen.REL_DIR32 or target is None:
+                continue
+            if target["section"] in code_bases:
+                target_va = code_bases[target["section"]] + target["value"]
+            else:
+                target_va = unique(external(target["name"])) if target["storage_class"] == coffgen.CLASS_EXTERNAL else None
+            first, last = (unique(external(bound)) for bound in bounds)
+            if target_va is None or first is None or last is None or first % 4 or last % 4 or first + 4 >= last:
+                continue
+            first += 4
+            if regions.locate(first, last - first) != "file":
+                continue
+            addend, = struct.unpack_from("<I", raw, sec["raw_ptr"])
+            want = struct.pack("<I", (target_va + addend) & 0xFFFFFFFF)
+            va = unique({at for at in range(first, last, 4) if retail.fill(at, 4) == want})
+
+            def address(i, _):
+                return target_va if i == index else None
+
+        if va is not None:
+            piece = section_piece(owner, number, parsed, va, address, retail, regions)
+            if piece:
+                yield piece
+
+
 def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, tail_sites=None, rejected_extents=(), search_guids=False):
     """Archive data with addresses established by code references or symbol bindings.
 
@@ -255,6 +306,7 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
         code[s["library"], s["member_index"], s["member"]][s["section"]] = int(s["addr"], 16)
     external = defaultdict(set)
     members = []
+    crt_members = []
     for lib in [*crt_ident.LIBS, "UUID.LIB"]:
         for index, (name, raw) in enumerate(crt_ident.archive_members(libdir / lib)):
             if raw[:2] != b"L\x01":    # linker directives and short-import pseudo-objects have no data
@@ -274,6 +326,9 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
             if code_bases or any(sec["name"] in DATA_SECTIONS and sec["raw_size"] for sec in sections.values()):
                 members.append((f"{lib}({name})", parsed, local, code_bases))
 
+            if lib == "LIBCMT.LIB" and any(sec["name"].startswith(".CRT$") for sec in sections.values()):
+                crt_members.append((f"{lib}({name})", parsed, code_bases))
+
     def external_addresses(name):
         observed = external.get(name, set())
         bound = resolver.address(name)
@@ -282,6 +337,8 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
     candidates = []
     for owner, parsed, local, code_bases in members:
         candidates.extend(member_pieces(owner, parsed, local, code_bases, external_addresses, retail, regions))
+    for owner, parsed, code_bases in crt_members:
+        candidates.extend(crt_pieces(owner, parsed, code_bases, external_addresses, retail, regions))
     if search_guids:
         candidates.extend(sdk_guid_sections(paths.dxguid_override() or libdir / "DXGUID.LIB", external_addresses, retail, regions))
     return available(candidates, placed, rejected_extents=rejected_extents)
