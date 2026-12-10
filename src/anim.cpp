@@ -79,7 +79,6 @@ inline AnimClass::AnimClass(NoInitClass const & x) : BASECLASS(x), Animation(x),
 
 // SYNTHETIC: GAMEMD 0x00421C90 SYMBOL
 // _$E2
-
 extern DynamicVectorClass<AnimClass *> MoveFlashes;
 namespace Game { extern bool bDirect3DIsUseable; }
 void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* callback)(void));
@@ -96,32 +95,31 @@ namespace Detail { unsigned GetMinFrameRate(void); }
 extern Texture3DCache * DAT_008A0E10;
 
 // SYNTHETIC: GAMEMD 0x00421CB0 SYMBOL
-// _$E106
+// _$E105
 // SYNTHETIC: GAMEMD 0x00421CE0 SYMBOL
-// _$E109
+// _$E108
 // SYNTHETIC: GAMEMD 0x00421D00 SYMBOL
-// _$E112
+// _$E111
 // SYNTHETIC: GAMEMD 0x00421D20 SYMBOL
-// _$E115
+// _$E114
 // SYNTHETIC: GAMEMD 0x00421D40 SYMBOL
-// _$E118
+// _$E117
 // SYNTHETIC: GAMEMD 0x00421D60 SYMBOL
-// _$E121
+// _$E120
 // SYNTHETIC: GAMEMD 0x00421D80 SYMBOL
-// _$E124
+// _$E123
 // SYNTHETIC: GAMEMD 0x00421DC0 SYMBOL
-// _$E127
+// _$E126
 // SYNTHETIC: GAMEMD 0x00421DF0 SYMBOL
-// _$E130
+// _$E129
 // SYNTHETIC: GAMEMD 0x00421E20 SYMBOL
-// _$E133
+// _$E132
 // SYNTHETIC: GAMEMD 0x00421E50 SYMBOL
-// _$E136
+// _$E135
 // SYNTHETIC: GAMEMD 0x00421E60 SYMBOL
-// _$E139
+// _$E138
 // SYNTHETIC: GAMEMD 0x00421E80 SYMBOL
-// _$E142
-
+// _$E141
 // FUNCTION: GAMEMD 0x00421EA0
 AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timedelay, int loop, ShapeFlags_Type flags, int zadjust, bool reverse) :
 	BASECLASS(),
@@ -614,8 +612,7 @@ Cell const * AnimClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x00423920 SYMBOL
-// _$E172
-
+// _$E171
 // FUNCTION: GAMEMD 0x00423930
 BounceResultType AnimClass::Bounce_AI(void)
 {

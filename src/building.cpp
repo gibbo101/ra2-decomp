@@ -117,7 +117,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x0043B130 SYMBOL
 // _$E41
-
 class Reestablish
 {
 public:
@@ -8445,9 +8444,7 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 }
 
 // SYNTHETIC: GAMEMD 0x00456970 SYMBOL
-// _$E297
-
-
+// _$E296
 // FUNCTION: GAMEMD 0x00456980
 void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_in, bool draw_line, bool adjust_color, bool in_pixels, bool whole)
 {

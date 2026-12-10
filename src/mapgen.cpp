@@ -12,6 +12,7 @@
 #include "_palette.h"
 #include "_tactica.h"
 #include "animtype.h"
+#include "mapgen.h"
 #include "astar.h"
 #include "building.h"
 #include "builtype.h"
@@ -42,7 +43,6 @@
 #include "smartdeform.h"
 #include "smudtype.h"
 #include "stringtable.h"
-#include "mapgen.h"
 #include "_rules.h"
 #include "tactical.h"
 #include "tagtype.h"
@@ -198,18 +198,17 @@ extern bool Debug_Map;
 // SYNTHETIC: GAMEMD 0x0058B720 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x0058B740 SYMBOL
-// _$E225
+// _$E224
 // SYNTHETIC: GAMEMD 0x0058B760 SYMBOL
-// _$E223
+// _$E222
 // SYNTHETIC: GAMEMD 0x0058B770 SYMBOL
-// _$E228
+// _$E227
 // SYNTHETIC: GAMEMD 0x0058B780 SYMBOL
-// _$E231
+// _$E230
 // SYNTHETIC: GAMEMD 0x0058B7B0 SYMBOL
-// _$E234
+// _$E233
 // SYNTHETIC: GAMEMD 0x0058B7C0 SYMBOL
-// _$E237
-
+// _$E236
 // FUNCTION: GAMEMD 0x0058B7D0
 int FUN_0058B7D0(void)
 {
@@ -324,10 +323,9 @@ void FUN_0058BC20(void)
 DynamicVectorClass<MapRegionClass *> MapRegionClass::MapRegions;
 
 // SYNTHETIC: GAMEMD 0x0058BC30 SYMBOL
-// _$E243
+// _$E242
 // SYNTHETIC: GAMEMD 0x0058BC70 SYMBOL
-// _$E240
-
+// _$E239
 // FUNCTION: GAMEMD 0x0058BCD0
 bool FUN_0058BCD0(int value)
 {
@@ -8814,11 +8812,11 @@ DirtRoadTile::~DirtRoadTile(void)
 }
 
 // SYNTHETIC: GAMEMD 0x005A9C20 SYMBOL
-// _$E259
+// _$E258
 // SYNTHETIC: GAMEMD 0x005A9C40 SYMBOL
-// _$E256
+// _$E255
 // SYNTHETIC: GAMEMD 0x005AC190 SYMBOL
-// _$E257
+// _$E256
 DirtRoadTile DirtRoadTiles[] = {
 	/* 0 */ DirtRoadTile(DirtRoadLink(Cell(0, 0), FACING_N), DirtRoadLink(Cell(2, 0), FACING_NE)),
 	/* 1 */ DirtRoadTile(DirtRoadLink(Cell(0, 0), FACING_N), DirtRoadLink(Cell(1, 0), FACING_E)),

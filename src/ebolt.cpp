@@ -50,16 +50,14 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x004C1D70 SYMBOL
 // _$E42
-
 DynamicVectorClass<EBolt *> EBoltArray;
 
 #include "ccrand.h"
 
 // SYNTHETIC: GAMEMD 0x004C1D90 SYMBOL
-// _$E96
+// _$E95
 // SYNTHETIC: GAMEMD 0x004C1DD0 SYMBOL
-// _$E94
-
+// _$E93
 // FUNCTION: GAMEMD 0x004C1E10
 EBolt::EBolt(void)
 {

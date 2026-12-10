@@ -64,6 +64,13 @@ void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const *
 int Game_Mode_Total(void);
 extern int DAT_008427CC;
 
+namespace Powerups {
+extern int Weights[19];
+extern AnimType Anims[19];
+extern double Arguments[19];
+extern bool Naval[19];
+}
+
 // SYNTHETIC: GAMEMD 0x00664B10 SYMBOL
 // _$E2
 
@@ -2333,13 +2340,6 @@ bool RulesClass::AI(CCINIClass const & ini)
 }
 
 #include "trim.h"
-
-namespace Powerups {
-extern int Weights[19];
-extern AnimType Anims[19];
-extern double Arguments[19];
-extern bool Naval[19];
-}
 
 // FUNCTION: GAMEMD 0x00673E80
 bool RulesClass::Powerups(CCINIClass const & ini)

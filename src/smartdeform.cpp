@@ -54,7 +54,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x006B2390 SYMBOL
 // _$E41
-
 static int _ramp_corners0[NUM_CORNERS] = {00, 00, 00, 00};
 
 /// Standard (two corners high).
@@ -165,9 +164,9 @@ struct UndoInfoStruct {
 };
 
 // SYNTHETIC: GAMEMD 0x006B23B0 SYMBOL
-// _$E192
+// _$E191
 // SYNTHETIC: GAMEMD 0x006B23F0 SYMBOL
-// _$E190
+// _$E189
 DynamicVectorClass<UndoInfoStruct> UndoRecords;
 
 bool Commit_Deform_Grid(Cell center, bool forced);

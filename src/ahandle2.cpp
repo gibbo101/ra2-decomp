@@ -51,12 +51,11 @@ inline AircraftTrackerClass::~AircraftTrackerClass(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00412870 SYMBOL
-// _$E79
+// _$E78
 AircraftTrackerClass AircraftTracker;
 
 // SYNTHETIC: GAMEMD 0x004128F0 SYMBOL
-// _$E77
-
+// _$E76
 #include "swizzle.h"
 #include "cell.h"
 #include "targetcell.h"

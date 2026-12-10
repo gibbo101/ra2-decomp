@@ -76,9 +76,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00539540 SYMBOL
 // _$E47
-
-
-
 int DAT_00A9FA98;
 int DAT_00A9FAB0;
 void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
@@ -106,22 +103,21 @@ DynamicVectorClass<AnimClass const *> LightningStorm::CloudsPresent;
 DynamicVectorClass<AnimClass const *> LightningStorm::BoltsPresent;
 
 // SYNTHETIC: GAMEMD 0x00539560 SYMBOL
-// _$E159
+// _$E158
 // SYNTHETIC: GAMEMD 0x00539570 SYMBOL
-// _$E162
+// _$E161
 // SYNTHETIC: GAMEMD 0x00539580 SYMBOL
-// _$E168
+// _$E167
 // SYNTHETIC: GAMEMD 0x005395C0 SYMBOL
-// _$E165
+// _$E164
 // SYNTHETIC: GAMEMD 0x00539620 SYMBOL
-// _$E174
+// _$E173
 // SYNTHETIC: GAMEMD 0x00539660 SYMBOL
-// _$E171
+// _$E170
 // SYNTHETIC: GAMEMD 0x005396C0 SYMBOL
-// _$E179
+// _$E178
 // SYNTHETIC: GAMEMD 0x00539700 SYMBOL
-// _$E177
-
+// _$E176
 #include "dsurface.h"
 
 DSurface * DAT_00A9FA9C;

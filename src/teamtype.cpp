@@ -60,8 +60,7 @@
 // SYNTHETIC: GAMEMD 0x006F0640 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006F0660 SYMBOL
-// _$E53
-
+// _$E52
 // FUNCTION: GAMEMD 0x006F0680
 int _ahtoi(const char *string)
 {

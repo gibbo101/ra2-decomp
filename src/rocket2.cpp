@@ -48,8 +48,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x006637E0 SYMBOL
 // _$E41
-
-
 char * __fastcall FUN_007350C0(wchar_t const * text);
 
 #pragma pack(push, 1)
@@ -75,10 +73,9 @@ RouterMessageType RouterMessage;
 
 
 // SYNTHETIC: GAMEMD 0x00663800 SYMBOL
-// _$E81
+// _$E80
 // SYNTHETIC: GAMEMD 0x00663850 SYMBOL
-// _$E79
-
+// _$E78
 // FUNCTION: GAMEMD 0x006638E0
 OwnerTalkClass::OwnerTalkClass(void) :
 	IsRouterRunning(false),
@@ -346,8 +343,7 @@ IPXAddressClass * OwnerTalkClass::Address_From_Name(char const * name)
 }
 
 // SYNTHETIC: GAMEMD 0x00664380 SYMBOL
-// _$E84
-
+// _$E83
 // FUNCTION: GAMEMD 0x00664390
 unsigned short OwnerTalkClass::Port_From_Name(char const * name)
 {

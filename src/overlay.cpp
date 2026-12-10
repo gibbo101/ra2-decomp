@@ -72,7 +72,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x005FC360 SYMBOL
 // _$E41
-
 // FUNCTION: GAMEMD 0x005FC380
 OverlayClass::OverlayClass(OverlayTypeClass const * ttype, Cell const & pos, HousesType house) :
 	Class((OverlayTypeClass *)ttype)
@@ -376,14 +375,13 @@ bool OverlayClass::Mark(MarkType mark)
 }
 
 // SYNTHETIC: GAMEMD 0x005FD230 SYMBOL
-// _$E145
-// SYNTHETIC: GAMEMD 0x005FD240 SYMBOL
 // _$E144
-// SYNTHETIC: GAMEMD 0x005FD250 SYMBOL
+// SYNTHETIC: GAMEMD 0x005FD240 SYMBOL
 // _$E143
-// SYNTHETIC: GAMEMD 0x005FD260 SYMBOL
+// SYNTHETIC: GAMEMD 0x005FD250 SYMBOL
 // _$E142
-
+// SYNTHETIC: GAMEMD 0x005FD260 SYMBOL
+// _$E141
 // FUNCTION: GAMEMD 0x005FD270
 bool OverlayClass::Unlimbo(Coord const & coord, Dir256 facing)
 {

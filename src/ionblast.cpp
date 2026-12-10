@@ -55,7 +55,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x0053CA10 SYMBOL
 // _$E42
-
 int SpiralIndexToSurfaceLUT[289];
 
 int BlastSurfaceStride = 0;
@@ -71,14 +70,14 @@ const double WaveSpeedScale = 0.0125;
 const double WaveRange = 512.0;
 
 // SYNTHETIC: GAMEMD 0x0053CA30 SYMBOL
-// _$E128
+// _$E127
 double WaveSpeed = ((WaveRange - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
 // SYNTHETIC: GAMEMD 0x0053CA50 SYMBOL
-// _$E131
+// _$E130
 double WavePhaseSpeed = WaveSpeed;
 
 // SYNTHETIC: GAMEMD 0x0053CA70 SYMBOL
-// _$E137
+// _$E136
 DynamicVectorClass<IonBlastClass *> IonBlastClass::IonBlasts;
 
 int Point_To_Spiral_Index(Point2D point);
@@ -88,8 +87,7 @@ void Calculate_Index_To_Surface_LUT(int stride);
 Point2D Spiral_Index_To_Point(int index);
 
 // SYNTHETIC: GAMEMD 0x0053CAB0 SYMBOL
-// _$E134
-
+// _$E133
 // FUNCTION: GAMEMD 0x0053CB10
 IonBlastClass::IonBlastClass(Coord coord) :
 	Lifetime(0),

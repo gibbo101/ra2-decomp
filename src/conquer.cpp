@@ -76,7 +76,6 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 // SYNTHETIC: GAMEMD 0x0048C690 SYMBOL
 // _$E2
-
 void __fastcall SetNavCycleMode(int mode);
 extern BeaconManagerClass BeaconManager;
 
@@ -86,32 +85,31 @@ extern int g_SuspendChatPump;
 time_t DAT_0089E9B0;
 
 // SYNTHETIC: GAMEMD 0x0048C6B0 SYMBOL
-// _$E88
+// _$E87
 // SYNTHETIC: GAMEMD 0x0048C6E0 SYMBOL
-// _$E91
+// _$E90
 // SYNTHETIC: GAMEMD 0x0048C700 SYMBOL
-// _$E94
+// _$E93
 // SYNTHETIC: GAMEMD 0x0048C720 SYMBOL
-// _$E97
+// _$E96
 // SYNTHETIC: GAMEMD 0x0048C740 SYMBOL
-// _$E100
+// _$E99
 // SYNTHETIC: GAMEMD 0x0048C760 SYMBOL
-// _$E103
+// _$E102
 // SYNTHETIC: GAMEMD 0x0048C780 SYMBOL
-// _$E106
+// _$E105
 // SYNTHETIC: GAMEMD 0x0048C7C0 SYMBOL
-// _$E109
+// _$E108
 // SYNTHETIC: GAMEMD 0x0048C7F0 SYMBOL
-// _$E112
+// _$E111
 // SYNTHETIC: GAMEMD 0x0048C820 SYMBOL
-// _$E115
+// _$E114
 // SYNTHETIC: GAMEMD 0x0048C850 SYMBOL
-// _$E118
+// _$E117
 // SYNTHETIC: GAMEMD 0x0048C860 SYMBOL
-// _$E121
+// _$E120
 // SYNTHETIC: GAMEMD 0x0048C880 SYMBOL
-// _$E124
-
+// _$E123
 // FUNCTION: GAMEMD 0x0048C8A0
 void Conquer_Nop(void)
 {
@@ -703,8 +701,7 @@ void IPX_Call_Back(void)
 }
 
 // SYNTHETIC: GAMEMD 0x0048DB70 SYMBOL
-// _$E128
-
+// _$E127
 // FUNCTION: GAMEMD 0x0048DB80
 SourceType Source_From_Name(char const * name)
 {

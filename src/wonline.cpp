@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "theme.h"
 #include "arraylist.h"
 #include "session.h"
 #include "timer.h"
@@ -12,7 +13,6 @@
 #include "ipxaddr.h"
 #include "ccini.h"
 #include "rawfile.h"
-#include "theme.h"
 #include "playerprofile.h"
 #include "ownrdraw.h"
 #include "rcptr.h"
@@ -86,33 +86,33 @@ const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
 extern int WestwoodOnline_Tournament;
 
 // SYNTHETIC: GAMEMD 0x0077B690 SYMBOL
-// _$E44
+// _$E43
 // SYNTHETIC: GAMEMD 0x0077B6C0 SYMBOL
-// _$E47
+// _$E46
 // SYNTHETIC: GAMEMD 0x0077B6E0 SYMBOL
-// _$E50
+// _$E49
 // SYNTHETIC: GAMEMD 0x0077B700 SYMBOL
-// _$E53
+// _$E52
 // SYNTHETIC: GAMEMD 0x0077B720 SYMBOL
-// _$E56
+// _$E55
 // SYNTHETIC: GAMEMD 0x0077B740 SYMBOL
-// _$E59
+// _$E58
 // SYNTHETIC: GAMEMD 0x0077B760 SYMBOL
-// _$E62
+// _$E61
 // SYNTHETIC: GAMEMD 0x0077B7A0 SYMBOL
-// _$E65
+// _$E64
 // SYNTHETIC: GAMEMD 0x0077B7D0 SYMBOL
-// _$E68
+// _$E67
 // SYNTHETIC: GAMEMD 0x0077B800 SYMBOL
-// _$E71
+// _$E70
 // SYNTHETIC: GAMEMD 0x0077B830 SYMBOL
-// _$E74
+// _$E73
 // SYNTHETIC: GAMEMD 0x0077B840 SYMBOL
-// _$E77
+// _$E76
 // SYNTHETIC: GAMEMD 0x0077B860 SYMBOL
-// _$E80
+// _$E79
 // SYNTHETIC: GAMEMD 0x0077B880 SYMBOL
-// _$E83
+// _$E82
 const Rect RECT_NONE_2(0, 0, 0, 0);
 
 // FUNCTION: GAMEMD 0x0077B8A0
@@ -4423,8 +4423,7 @@ void Init_WDT_Sounds(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00798120 SYMBOL
-// _$E368
-
+// _$E367
 char DAT_0084A210 = 1;
 void Play_WDT_Sound(ArrayList<Wstring> list);
 void FUN_0079D4E0(void);
@@ -14941,8 +14940,7 @@ STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 }
 
 // SYNTHETIC: GAMEMD 0x007AC4F0 SYMBOL
-// _$E375
-
+// _$E374
 // FUNCTION: GAMEMD 0x007AC500
 // ATL::AtlModuleTerm
 

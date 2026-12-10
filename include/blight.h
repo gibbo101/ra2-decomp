@@ -58,3 +58,5 @@ class BuildingLightClass : public ObjectClass
 
 		TechnoClass * Owner;
 };
+
+extern DynamicVectorClass<BuildingLightClass *> BuildingLights;

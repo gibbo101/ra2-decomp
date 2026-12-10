@@ -58,7 +58,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F6FD0 SYMBOL
 // _$E41
-
 extern char DAT_00889F64[];
 
 bool DAT_00AC1488;
@@ -71,9 +70,9 @@ struct FileSystem {
 };
 
 // SYNTHETIC: GAMEMD 0x005F6FF0 SYMBOL
-// _$E91
+// _$E90
 // SYNTHETIC: GAMEMD 0x005F7030 SYMBOL
-// _$E88
+// _$E87
 DynamicVectorClass<ObjectTypeClass *> ObjectTypeClass::ObjectTypes;
 
 // FUNCTION: GAMEMD 0x005F7090
@@ -187,8 +186,7 @@ Cell const * ObjectTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x005F76A0 SYMBOL
-// _$E94
-
+// _$E93
 // FUNCTION: GAMEMD 0x005F76B0
 void ObjectTypeClass::One_Time(void)
 {

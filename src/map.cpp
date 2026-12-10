@@ -95,11 +95,10 @@ unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
 // _$E38
 // SYNTHETIC: GAMEMD 0x005618E0 SYMBOL
 // _$E41
-
 // SYNTHETIC: GAMEMD 0x00561900 SYMBOL
-// _$E216
-// SYNTHETIC: GAMEMD 0x00561910 SYMBOL
 // _$E215
+// SYNTHETIC: GAMEMD 0x00561910 SYMBOL
+// _$E214
 namespace Unsorted {
 Cell CellSpreadTable[] = {
 	Cell(0,0),
@@ -118,9 +117,9 @@ Cell CellSpreadTable[] = {
 }
 
 // SYNTHETIC: GAMEMD 0x005638C0 SYMBOL
-// _$E219
-// SYNTHETIC: GAMEMD 0x005638D0 SYMBOL
 // _$E218
+// SYNTHETIC: GAMEMD 0x005638D0 SYMBOL
+// _$E217
 Cell const MapClass::OcclusionOffset[] = {
 	Cell(0,0),
 	Cell(-1,1),Cell(0,1),Cell(1,1),Cell(1,0),Cell(-1,0),Cell(1,-1),Cell(0,-1),Cell(-1,-1),
@@ -136,9 +135,9 @@ Cell const MapClass::OcclusionOffset[] = {
 };
 
 // SYNTHETIC: GAMEMD 0x00565060 SYMBOL
-// _$E224
+// _$E223
 // SYNTHETIC: GAMEMD 0x00565080 SYMBOL
-// _$E222
+// _$E221
 CellClass InvalidCell;
 
 // FUNCTION: GAMEMD 0x00565090
@@ -2148,8 +2147,7 @@ ObjectClass * MapClass::Close_Object(Coord const & coord) const
 }
 
 // SYNTHETIC: GAMEMD 0x0056C500 SYMBOL
-// _$E234
-
+// _$E233
 extern int LastAdjacentZone;
 
 // Packs a pair of zone numbers into one key.
@@ -6416,7 +6414,7 @@ bool MapClass::Expand_High_Ground(CellClass * cellptr, int region_id)
 }
 
 // SYNTHETIC: GAMEMD 0x00579320 SYMBOL
-// _$E237
+// _$E236
 const Cell CliffVariantOffsets[] = {
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
@@ -6817,7 +6815,7 @@ int ShorePieceFacings[] = {
 };
 
 // SYNTHETIC: GAMEMD 0x0057A9C0 SYMBOL
-// _$E241
+// _$E240
 Cell ShorePieceOffsets[] = {
 	Cell(0, -1),
 	Cell(0, -1),
@@ -10093,7 +10091,7 @@ bool MapClass::Rebuild_Cliffs_At(Cell const & cell)
 }
 
 // SYNTHETIC: GAMEMD 0x00585EE0 SYMBOL
-// _$E246
+// _$E245
 Cell RegionQuadrantOffsets[4] = {
 	Cell(0, 0), Cell(REGION_WIDTH, 0), Cell(0, REGION_HEIGHT), Cell(REGION_WIDTH, REGION_HEIGHT),
 };

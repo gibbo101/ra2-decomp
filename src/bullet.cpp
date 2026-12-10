@@ -80,7 +80,6 @@ extern DynamicVectorClass<BulletClass *> Bullets;
 // _$E38
 // SYNTHETIC: GAMEMD 0x004662C0 SYMBOL
 // _$E41
-
 DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
 
 int DAT_0081AF00 = -65;
@@ -103,10 +102,9 @@ double DAT_0081AEF8 = 100.0;
 
 
 // SYNTHETIC: GAMEMD 0x004662E0 SYMBOL
-// _$E160
+// _$E159
 // SYNTHETIC: GAMEMD 0x00466320 SYMBOL
-// _$E157
-
+// _$E156
 // FUNCTION: GAMEMD 0x00466380
 BulletClass::BulletClass(void) :
 	BASECLASS(),
@@ -193,8 +191,7 @@ Cell const * BulletClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x004666B0 SYMBOL
-// _$E165
-
+// _$E164
 // FUNCTION: GAMEMD 0x004666C0
 bool BulletClass::Mark(MarkType mark)
 {
