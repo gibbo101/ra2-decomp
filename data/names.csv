@@ -662,6 +662,19 @@ address,name,symbol,evidence
 0x0087C584,__sbh_threshold,___sbh_threshold,Pinned LIBCMT calloc.obj malloc.obj realloc.obj and sbheap.obj independently resolve this small-block-heap threshold
 0x00B782C8,_pnhHeap,?_pnhHeap@@3P6AHI@ZA,Pinned LIBCMT handler.obj references in _set_new_handler and _callnewh independently resolve the allocation failure handler
 0x00B7856C,pOldExceptFilter,_pOldExceptFilter,Pinned LIBCMT unhandld.obj unique handler and restore routines independently resolve the previous exception filter
+0x0080EFC8,exception catchable type,__CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,The catchable type arrays for __non_rtti_object bad_typeid and bad_cast point to this record. It names the exception descriptor and copy constructor.
+0x0080EFE8,bad_typeid catchable type,__CT??_R0?AVbad_typeid@@@8??0bad_typeid@@QAE@ABV0@@Z12,LIBCMT rtti.obj catchable type names the bad_typeid type descriptor and copy constructor.
+0x0080F008,__non_rtti_object catchable type,__CT??_R0?AV__non_rtti_object@@@8??0__non_rtti_object@@QAE@ABV0@@Z12,LIBCMT rtti.obj catchable type names the __non_rtti_object type descriptor and copy constructor.
+0x0080F028,__non_rtti_object catchable type array,__CTA3?AV__non_rtti_object@@,LIBCMT rtti.obj count 3 with __non_rtti_object then bad_typeid then exception catchable types.
+0x0080F038,__non_rtti_object throw info,__TI3?AV__non_rtti_object@@,LIBCMT rtti.obj unwind function and catchable type array at 0x0080F028.
+0x0080F048,bad_typeid catchable type array,__CTA2?AVbad_typeid@@,LIBCMT rtti.obj count 2 with bad_typeid then exception catchable types.
+0x0080F058,bad_typeid throw info,__TI2?AVbad_typeid@@,LIBCMT rtti.obj unwind function and catchable type array at 0x0080F048.
+0x0080F068,bad_cast catchable type,__CT??_R0?AVbad_cast@@@8??0bad_cast@@QAE@ABV0@@Z12,LIBCMT rtti.obj catchable type names the bad_cast type descriptor and copy constructor.
+0x0080F088,bad_cast catchable type array,__CTA2?AVbad_cast@@,LIBCMT rtti.obj count 2 with bad_cast then exception catchable types.
+0x0080F098,bad_cast throw info,__TI2?AVbad_cast@@,LIBCMT rtti.obj unwind function and catchable type array at 0x0080F088.
+0x0080F0A8,_com_error catchable type,__CT??_R0?AV_com_error@@@8??0_com_error@@QAE@ABV0@@Z16,COMSUPP comraise.obj catchable type names the _com_error type descriptor and copy constructor.
+0x0080F0C8,_com_error catchable type array,__CTA1?AV_com_error@@,COMSUPP comraise.obj count 1 with _com_error catchable type at 0x0080F0A8.
+0x0080F0D0,_com_error throw info,__TI1?AV_com_error@@,COMSUPP comraise.obj unwind function and catchable type array at 0x0080F0C8.
 0x0087CB14,_tmpoff,__tmpoff,Named reference in the complete independently located tmpfile.obj block; initialized data corroborated by the rmtmp.obj definition
 0x00A8F91C,PaletteInterpolationTable,_PaletteInterpolationTable,Unchanged archived winasm.asm independently unique interpolation procedures agree on this relocation target; already-matched src/interpal.cpp corroborates the global
 0x00879124,LineBuffer,LineBuffer,Unchanged archived winasm.asm independently unique interpolation procedures agree on this relocation target
