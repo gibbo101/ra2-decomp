@@ -3,6 +3,7 @@
 """Check the data layout measurement on hand-made maps, objects and images."""
 
 import struct
+from unittest.mock import patch
 import sys
 import unittest
 from pathlib import Path
@@ -131,6 +132,26 @@ class SectionBaseTests(unittest.TestCase):
         image = SimpleNamespace(dword=lambda va: {0x401001: 0x403108}.get(va))
         listed = {("a.obj", "_f"): [0x401000]}
         self.assertEqual(data_layout.section_bases(self.obj(), "a.obj", listed, image), {1: 0x401000, 2: 0x403100})
+
+    def test_archive_static_uses_its_own_member_and_an_anchored_relocation(self):
+        _, rows = data_layout.read_map(MAP, qualify_libraries=True)
+        self.assertIn(("libcmt:tzset.obj", "_tz", 0x403020), rows)
+
+        rows = [("libcmt:a.obj", "_f", 0x401000), ("comsupp:a.obj", "_f", 0x402000)]
+        image = SimpleNamespace(dword={0x401001: 0x403108, 0x402001: 0x403208}.get)
+        archive = Path("LIBCMT.LIB")
+        parsed = self.obj()
+        with (patch.object(Path, "is_file", return_value=True),
+              patch.object(data_layout.crt_ident, "archive_members",
+                           return_value=[("build/a.obj", b"linked"), ("build/b.obj", b"unlinked")]),
+              patch.object(data_layout, "CoffObject", return_value=parsed) as parse):
+            members = list(data_layout.library_objects([archive], rows))
+        parse.assert_called_once_with(b"linked")
+        members.append(("comsupp:a.obj", parsed))
+        symbols = data_layout.object_symbols([], rows, image, members=members)
+        data = [symbol("_counter", 0x7000, obj="LIBCMT.LIB(a.obj)", project=False),
+                symbol("_counter", 0x7004, obj="COMSUPP.LIB(a.obj)", project=False)]
+        self.assertEqual(data_layout.locate(data, [], symbols), [(0x403104, "a.obj"), (0x403204, "a.obj")])
 
     def test_a_static_data_name_the_map_lists_elsewhere_is_no_anchor(self):
         image = SimpleNamespace(dword=lambda va: None)

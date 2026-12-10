@@ -19,6 +19,7 @@ import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import crt_ident  # noqa: E402
 from coff import CoffObject, STORAGE_EXTERNAL  # noqa: E402
 import order_probe  # noqa: E402
 
@@ -52,7 +53,7 @@ def archive_name(owner):
     return owner[:owner.index("(")] if owner.endswith(")") and "(" in owner else "project"
 
 
-def read_map(text):
+def read_map(text, *, qualify_libraries=False):
     """(contributions [(name, VA, size)], rows [(object, normal name, VA)]) of a LINK map."""
     starts, contributions, rows = {}, [], []
     for line in text.splitlines():
@@ -62,7 +63,11 @@ def read_map(text):
             continue
         m = MAP_ROW.match(line)
         if m and int(m[1], 16) > 0:
-            rows.append((owner_name(m[5]), normal_name(m[3]), int(m[4], 16)))
+            owner = owner_name(m[5])
+            if qualify_libraries and ":" in m[5]:
+                library = m[5].split(":", 1)[0].lower().removesuffix(".lib")
+                owner = f"{library}:{owner}"
+            rows.append((owner, normal_name(m[3]), int(m[4], 16)))
             starts.setdefault(int(m[1], 16), int(m[4], 16) - int(m[2], 16))
     return [(name, starts[sec] + off, size) for name, sec, off, size in contributions if sec in starts], rows
 
@@ -161,13 +166,30 @@ def section_bases(obj, owner, listed, image, shared=frozenset()):
     return bases
 
 
-def object_symbols(objects, rows, image):
+def archive_object_name(library, member):
+    return f"{Path(library).stem.lower()}:{owner_name(member)}"
+
+
+def library_objects(archives, rows):
+    """Parse only archive members the linker reported, qualified by library."""
+    linked = {owner for owner, _, _ in rows}
+    for archive in archives:
+        if not archive.is_file():
+            continue
+        for member, raw in crt_ident.archive_members(archive):
+            owner = archive_object_name(archive, member)
+            if owner in linked:
+                yield owner, CoffObject(raw)
+
+
+def object_symbols(objects, rows, image, *, members=()):
     """{(object, normal name): linked VA} for the data definitions of each object whose
     section's base the map or a relocation reveals."""
     listed = defaultdict(list)
     for owner, name, va in rows:
         listed[owner, name].append(va)
     parsed = [(path.name.lower(), CoffObject(path.read_bytes())) for path in objects]
+    parsed.extend(members)
     defined = Counter((owner, normal_name(sym.name)) for owner, obj in parsed
                       for sym in {s.name: s for s in obj.symbols if s.section > 0}.values())
     shared_by = defaultdict(set)
@@ -199,7 +221,9 @@ def locate(placed, rows, symbols):
     out = []
     for sym in placed:
         key = (owner_name(sym["object"]), normal_name(sym["name"]))
-        va, owner = symbols.get(key), key[0]
+        library = archive_name(sym["object"])
+        qualified = archive_object_name(library, key[0]) if library != "project" else key[0]
+        va, owner = symbols.get((qualified, key[1])), key[0]
         if va is None and len(by_pair.get(key, ())) == 1:
             va = by_pair[key][0]
         if va is None and len({v for _, v in by_name.get(key[1], ())}) == 1:
@@ -377,12 +401,13 @@ def unmeasured(objects, known):
     return dict(count.most_common()), names.most_common(SAMPLES)
 
 
-def report(placement, retail_data, image_data, map_text, objects, linked, thunks=()):
+def report(placement, retail_data, image_data, map_text, objects, linked, thunks=(), *, archives=()):
     """Data layout of an unpinned link against the original. `placement` is a source-data link's
     placement.json; `linked` maps each manifest function's original address to its linked address."""
     retail, image = Image(retail_data), Image(image_data)
     contributions, rows = read_map(map_text)
-    symbols = object_symbols(objects, rows, image)
+    _, qualified_rows = read_map(map_text, qualify_libraries=True)
+    symbols = object_symbols(objects, qualified_rows, image, members=library_objects(archives, qualified_rows))
     project = {p.name.lower() for p in objects}
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
