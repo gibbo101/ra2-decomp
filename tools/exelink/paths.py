@@ -26,3 +26,14 @@ RTTI_CLASSES = INPUTS / "rtti_classes.json"
 
 # Every module that reads the original reads this copy unless GAMEMD_BINARY names another.
 os.environ.setdefault("GAMEMD_BINARY", str(RETAIL))
+
+
+def dxguid_override():
+    """Optional DirectX SDK archive shared by the native and source-data linkers."""
+    value = os.environ.get("RA2_DXGUID_LIB")
+    if not value:
+        return None
+    archive = Path(value).expanduser().resolve()
+    if not archive.is_file():
+        raise ValueError(f"RA2_DXGUID_LIB does not name a file: {archive}")
+    return archive

@@ -271,6 +271,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
     if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
         libraries = IMPORT_LIBS + [f'"{wine_path(bink)}"'] + TOOL_LIBS
+    dxguid = paths.dxguid_override()
+    if dxguid is not None:
+        libraries.insert(libraries.index(TOOL_LIBS[0]), f'"{wine_path(dxguid)}"')
     lines += libraries
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],

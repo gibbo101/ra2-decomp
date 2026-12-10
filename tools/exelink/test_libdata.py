@@ -56,6 +56,25 @@ class LibraryDataTests(unittest.TestCase):
             self.retail.patch(DATA + 0x100, guid)
             self.assertEqual(placements(), [])
 
+    def test_grouped_sdk_guids_use_member_order_and_keep_available_records(self):
+        guid = bytes(range(16))
+        body = guid + guid
+        address = RDATA + 0x1c0
+        self.retail.patch(address, body)
+        raw = build([(".rdata", FLAGS, body, [])], [symbol("_a", 1), symbol("_b", 1, 16)])
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "DXGUID.LIB"
+            archive.touch()
+            with patch.object(libdata.crt_ident, "archive_members", return_value=[("dxguid.obj", raw)]):
+                pieces = list(libdata.sdk_guid_sections(archive, lambda _: set(), self.retail, self.regions))
+                self.assertEqual([(p["va"], p["names"], p["data"]) for p in pieces],
+                                 [(address, ["_a"], guid), (address + 16, ["_b"], guid)])
+                self.assertEqual(libdata.available(pieces, [pieces[0]]), [pieces[1]])
+                wrong = lambda name: {address} if name == "_b" else set()
+                self.assertEqual(list(libdata.sdk_guid_sections(archive, wrong, self.retail, self.regions)), [])
+                self.retail.patch(address + 64, body)
+                self.assertEqual(list(libdata.sdk_guid_sections(archive, lambda _: set(), self.retail, self.regions)), [])
+
     def member(self, sections, symbols, locs=None, local=None, code=None):
         parsed = parse_coff_bytes(build(sections, symbols))
         locs = {"_table": {TABLE}} if locs is None else locs

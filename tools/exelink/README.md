@@ -89,6 +89,15 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   function the original has and drops the COMDATs it lacks. Use it to measure the order of
   the rest.
 
+The DirectX Foundations 6.1 SDK ships a single `LIB/DXGUID.LIB` member
+containing all 391 GUIDs in the 6,256-byte retail sequence at `0x007F7D20`.
+To use a local copy, set `RA2_DXGUID_LIB` to its path when running
+`link_diag.py` or a source-data link with `--search-literals`. The archive
+SHA-256 is `92944ec5d1d68779f907d9c95557a2e70d01bb32220c79aefb8b780174ebd492`.
+The native linker extracts the member through the game's ordinary references.
+The source-data linker checks its complete contents and symbol offsets before
+placing individual records. Leaving the variable unset uses the standard toolchain.
+
 With `--retail-order` the report's `data_layout` key (`data_layout.py`) also measures the data.
 The original's data addresses are the ones a source-data link (`link.py --hybrid --source-data
 --search-literals`) recorded in its `placement.json` (`--placement`). The unpinned link's addresses
