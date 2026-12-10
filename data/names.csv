@@ -241,6 +241,12 @@ address,name,symbol,evidence
 0x00887300,SidebarSurface,,TibSun SidebarSurface (_surface.h); YRpp DSurface::Sidebar; read by 0x0069DEB0
 0x008469E0,VoxelNormalTables,,five table pointers {0, 0x846A08, 0x846AC8, 0x846C78, 0x846F78}: TibSun voxlib NULL plus VoxelNormals1..4
 0x00846840,VoxelDrawFunctions,?VoxelDrawFunctions@@3PAP6AXPAUVoxelFuncArgumentStruct@@@ZA,"Render_Object calls through this 32-entry table at 0x00756843. Every retail slot selects the corresponding named routine in the TibSun voxlib.cpp initializer, including the repeated regular and reverse entries."
+0x007DF7C0,Draw_Voxel_Regular_Normals_ASM,_Draw_Voxel_Regular_Normals_ASM,VoxelDrawFunctions slot 0 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DF8C0,Draw_Voxel_Reverse_Normals_ASM,_Draw_Voxel_Reverse_Normals_ASM,VoxelDrawFunctions slot 1 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DF9C0,Draw_Voxel_Regular_Lighting_Normals_ASM,_Draw_Voxel_Regular_Lighting_Normals_ASM,VoxelDrawFunctions slot 4 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DFAE0,Draw_Voxel_Reverse_Lighting_Normals_ASM,_Draw_Voxel_Reverse_Lighting_Normals_ASM,VoxelDrawFunctions slot 5 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DFC00,Draw_Voxel_Regular_ASM,_Draw_Voxel_Regular_ASM,VoxelDrawFunctions slot 8 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DFD00,Draw_Voxel_Reverse_ASM,_Draw_Voxel_Reverse_ASM,VoxelDrawFunctions slot 9 points here in retail and the assembled winasm.obj places this procedure at the same address.
 0x008468C0,VoxelRenderOrientations,?VoxelRenderOrientations@@3PAUVoxelRenderOrientation@@A,"All eight nine-integer orientation records match the TibSun voxlib.cpp initializer. Render_Object indexes the corner, stride and reversal fields of these records."
 0x00B45990,VoxelNormalTranslateTable,_VoxelNormalTranslateTable,Precalculate_Normal_Lookup writes the byte lookup and sets its final three entries at 0x007586D7 through 0x007586E1. The voxel draw routines translate normal indices through the same base.
 0x008469F4,VoxelNormalTableEntryCount,,{0, 16, 36, 64, 245}: entries per normal table, matching the 12-byte table spacing
