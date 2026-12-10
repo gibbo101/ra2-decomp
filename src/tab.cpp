@@ -349,6 +349,73 @@ void __fastcall FUN_007311C0(int group);
 void __fastcall FUN_00732950(void);
 void __fastcall Group_Clear(int group);
 
+#include "session.h"
+
+// FUNCTION: GAMEMD 0x006D0680
+void TabClass::AI(KeyNumType & input, Point2D const & xy)
+{
+	if (MoneyFlashTimer == 1) {
+		IsToRedraw = true;
+		Flag_To_Redraw();
+	}
+
+	Rect area(DAT_00B0FC58->X, DAT_00B0FC58->Y, TacticalRect.Width, DAT_007F5BFC - 2);
+	if (area.Is_Point_Within(xy)) {
+		Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
+	}
+
+	int key = input;
+	if (key >= 0x80D6 && key < 0x80EF) {
+		int command = (key & ~0x8000) - 0xD6;
+		if (command == AttackMoveCommandIndex) {
+			FUN_00731AF0();
+		} else if (command == BeaconCommandIndex) {
+			Command_Beacon();
+		} else if (command == CheerCommandIndex) {
+			FUN_00730F30();
+		} else if (command == DeployCommandIndex) {
+			FUN_00730AF0();
+		} else if (command == GuardCommandIndex) {
+			FUN_00730D60();
+		} else if (command == PlanningModeCommandIndex) {
+			if (Get_Button(PlanningModeCommandIndex)->IsOn) {
+				Command_Planning_Mode_On(true);
+			} else {
+				Command_Planning_Mode_Off(true);
+			}
+		} else if (command == StopCommandIndex) {
+			FUN_00730EA0();
+		} else if (Is_Team_Command(command)) {
+			int group = Team_Number(command);
+			if (FUN_00730A10(group) == 0) {
+				Group_Assign(group);
+			} else if (Group_Is_All_Selected(group)) {
+				Group_Reselect(group);
+			} else {
+				FUN_007311C0(group);
+			}
+		} else if (command == TypeSelectCommandIndex) {
+			FUN_00732950();
+		}
+	} else if (key == 0x80F0) {
+		VocClass::PlayGlobal(Rule->GUICloseSound, 1.0f, 0x2000);
+		Close_Thumb();
+	} else if (key == 0x80F1) {
+		if (!Session.MultiplayerObserver) {
+			VocClass::PlayGlobal(Rule->GUIOpenSound, 1.0f, 0x2000);
+			Open_Thumb();
+		}
+	} else if (key >= 0xC0D6 && key < 0xC0EF) {
+		int command = (key & ~0xC000) - 0xD6;
+		if (Is_Team_Command(command)) {
+			Group_Clear(Team_Number(command));
+		}
+	}
+
+	Credits.AI(false);
+	BASECLASS::AI(input, xy);
+}
+
 // FUNCTION: GAMEMD 0x006D09C0
 void __fastcall SetToolTip(ShapeButtonClass * button, char const * text)
 {
@@ -471,75 +538,8 @@ drawn:
 	SidebarClass::Draw_It(complete);
 }
 
-#include "session.h"
-
-// FUNCTION: GAMEMD 0x006D0680
-void TabClass::AI(KeyNumType & input, Point2D const & xy)
-{
-	if (MoneyFlashTimer == 1) {
-		IsToRedraw = true;
-		Flag_To_Redraw();
-	}
-
-	Rect area(DAT_00B0FC58->X, DAT_00B0FC58->Y, TacticalRect.Width, DAT_007F5BFC - 2);
-	if (area.Is_Point_Within(xy)) {
-		Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
-	}
-
-	int key = input;
-	if (key >= 0x80D6 && key < 0x80EF) {
-		int command = (key & ~0x8000) - 0xD6;
-		if (command == AttackMoveCommandIndex) {
-			FUN_00731AF0();
-		} else if (command == BeaconCommandIndex) {
-			Command_Beacon();
-		} else if (command == CheerCommandIndex) {
-			FUN_00730F30();
-		} else if (command == DeployCommandIndex) {
-			FUN_00730AF0();
-		} else if (command == GuardCommandIndex) {
-			FUN_00730D60();
-		} else if (command == PlanningModeCommandIndex) {
-			if (Get_Button(PlanningModeCommandIndex)->IsOn) {
-				Command_Planning_Mode_On(true);
-			} else {
-				Command_Planning_Mode_Off(true);
-			}
-		} else if (command == StopCommandIndex) {
-			FUN_00730EA0();
-		} else if (Is_Team_Command(command)) {
-			int group = Team_Number(command);
-			if (FUN_00730A10(group) == 0) {
-				Group_Assign(group);
-			} else if (Group_Is_All_Selected(group)) {
-				Group_Reselect(group);
-			} else {
-				FUN_007311C0(group);
-			}
-		} else if (command == TypeSelectCommandIndex) {
-			FUN_00732950();
-		}
-	} else if (key == 0x80F0) {
-		VocClass::PlayGlobal(Rule->GUICloseSound, 1.0f, 0x2000);
-		Close_Thumb();
-	} else if (key == 0x80F1) {
-		if (!Session.MultiplayerObserver) {
-			VocClass::PlayGlobal(Rule->GUIOpenSound, 1.0f, 0x2000);
-			Open_Thumb();
-		}
-	} else if (key >= 0xC0D6 && key < 0xC0EF) {
-		int command = (key & ~0xC000) - 0xD6;
-		if (Is_Team_Command(command)) {
-			Group_Clear(Team_Number(command));
-		}
-	}
-
-	Credits.AI(false);
-	BASECLASS::AI(input, xy);
-}
-
 // SYNTHETIC: GAMEMD 0x006D0E50 SYMBOL
-// _$E129
+// _$E145
 
 // FUNCTION: GAMEMD 0x006D0E60
 void TabClass::Draw_Credits_Tab(void)
