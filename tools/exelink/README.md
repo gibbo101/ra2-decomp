@@ -251,6 +251,12 @@ with its immediate neighbour in retail. An absolute base address is unnecessary.
 linked distance indicates a reversal. The probe reports missing functions by object and symbol.
 It uses a temporary no-entry DLL with unresolved external references allowed for layout only.
 
+To see which direction layout moved across a batch of native links, run
+`uv run tools/exelink/compare_layout.py baseline.map candidate.map [candidate2.map ...]`
+with maps for the current manifest. The JSON reports address movement and counts
+function pairs that gained or lost strict retail order. It compares pairs placed in
+both maps and lists missing or newly placed retail addresses separately.
+
 To test grouping in a complete unpinned build, put one repository-relative C++
 source path per line in a file and run `build.py --group-text FILE`. Pass the
 printed object directory to `link_diag.py --strict --objdir DIR`. Selected
