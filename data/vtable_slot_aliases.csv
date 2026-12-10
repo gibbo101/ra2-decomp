@@ -56,7 +56,6 @@ vtable,offset,symbol,provider
 ??_7MPSiegeInit@@6B@,0x4,?Allocate@MPSiegeInit@@UAEPAVMultiplayerGameMode@@ABVWideWstring@@0ABVWstring@@1_NH@Z,?Allocate_MPSiege@@YGPAVMultiplayerSiege@@ABVWideWstring@@0ABVWstring@@1_NH@Z
 ??_7MPUnholyAllianceInit@@6B@,0x4,?Allocate@MPUnholyAllianceInit@@UAEPAVMultiplayerGameMode@@ABVWideWstring@@0ABVWstring@@1_NH@Z,?Allocate_MPUnholyAlliance@@YGPAVUnholyAlliance@@ABVWideWstring@@0ABVWstring@@1_NH@Z
 ??_7MSEngine@@6B@,0x4,?Do_Custom_Draw@MSEngine@@UAEXPAVSurface@@@Z,?Do_Custom_Draw@MapSelect@@EAEXPAVSurface@@@Z
-??_7MovieHandle@@6B@,0x0,??_GMovieHandle@@UAEPAXI@Z,?FUN_004C9150@@YIHXZ
 ??_7RocketLocomotionClass@@6BILocomotion@@@,0x4C,?Do_Turn@RocketLocomotionClass@@UAGXUDirStruct@@@Z,?Do_Turn@LocomotionClass@@UAGXUDirStruct@@@Z
 ??_7RocketLocomotionClass@@6BILocomotion@@@,0x9C,?Mark_All_Occupation_Bits@RocketLocomotionClass@@UAGXH@Z,?Mark_All_Occupation_Bits@LocomotionClass@@UAGXH@Z
 ??_7RocketLocomotionClass@@6BIPersistStream@@@,0x18,?Save@RocketLocomotionClass@@UAGJPAUIStream@@H@Z,?Save@LocomotionClass@@UAGJPAUIStream@@H@Z

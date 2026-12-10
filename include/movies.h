@@ -105,7 +105,7 @@ extern VQHandle *CurrentVQ;
 class MovieHandle
 {
 	public:
-		virtual ~MovieHandle(void);
+		virtual ~MovieHandle(void) = 0;
 		virtual bool AdvanceFrame(void) = 0;
 		virtual void Waiting(void) = 0;
 		virtual void Pause(bool pause) = 0;
