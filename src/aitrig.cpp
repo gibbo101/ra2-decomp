@@ -34,6 +34,12 @@
 
 #include <math.h>
 
+char const * TRIG_DIFFICULTIES[DIFF_COUNT] = {
+	"Easy",
+	"Medium",
+	"Hard"
+};
+
 char const * DAT_00818114 = "<none>";
 char const * DAT_00818118 = "<all>";
 #include "side.h"

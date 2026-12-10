@@ -89,6 +89,15 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   function the original has and drops the COMDATs it lacks. Use it to measure the order of
   the rest.
 
+The DirectX Foundations 6.1 SDK ships a single `LIB/DXGUID.LIB` member
+containing all 391 GUIDs in the 6,256-byte retail sequence at `0x007F7D20`.
+To use a local copy, set `RA2_DXGUID_LIB` to its path when running
+`link_diag.py` or a source-data link with `--search-literals`. The archive
+SHA-256 is `92944ec5d1d68779f907d9c95557a2e70d01bb32220c79aefb8b780174ebd492`.
+The native linker extracts the member through the game's ordinary references.
+The source-data linker checks its complete contents and symbol offsets before
+placing individual records. Leaving the variable unset uses the standard toolchain.
+
 With `--retail-order` the report's `data_layout` key (`data_layout.py`) also measures the data.
 The original's data addresses are the ones a source-data link (`link.py --hybrid --source-data
 --search-literals`) recorded in its `placement.json` (`--placement`). The unpinned link's addresses
@@ -97,6 +106,9 @@ object's section: either a symbol of that section that the map lists, or a reloc
 code that points into the section. Offsets count from each section's start, and `.bss` offsets
 from its first symbol. The key also compares the `.CRT$XCU` slots by the function each one calls,
 the import directory, IAT and thunks, and the section table.
+The JSON field `data_layout.imports.missing` lists absent retail imports in
+their original order as triples of DLL name, export name or `#ordinal`, and
+byte offset from the beginning of the retail IAT.
 
 At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original offset yet:
 
@@ -285,6 +297,12 @@ external functions in the specified manifest range, and reads the map. It compar
 with its immediate neighbour in retail. An absolute base address is unnecessary. A negative
 linked distance indicates a reversal. The probe reports missing functions by object and symbol.
 It uses a temporary no-entry DLL with unresolved external references allowed for layout only.
+
+To see which direction layout moved across a batch of native links, run
+`uv run tools/exelink/compare_layout.py baseline.map candidate.map [candidate2.map ...]`
+with maps for the current manifest. The JSON reports address movement and counts
+function pairs that gained or lost strict retail order. It compares pairs placed in
+both maps and lists missing or newly placed retail addresses separately.
 
 To test grouping in a complete unpinned build, put one repository-relative C++
 source path per line in a file and run `build.py --group-text FILE`. Pass the

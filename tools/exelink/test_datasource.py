@@ -71,6 +71,21 @@ class Fixture(unittest.TestCase):
 
 
 class CandidateTests(Fixture):
+    def test_only_complete_input_sections_supply_alignment(self):
+        start = RDATA + 0x140
+        data = self.retail.fill(start, 8)
+        for section in (".rdata", ".rdata$r"):
+            with self.subTest(section=section):
+                obj = build([(section, 0x40400040, data, [])], [("_left", 0, 1, 2, None)])
+                placed, _ = self.run_candidates(obj, {"_left": start})
+                self.assertEqual((placed[0]["input_section"], placed[0]["alignment"]), (section, 8))
+
+        obj = build([(".rdata", 0x40400040, data, [])],
+                    [("_left", 0, 1, 2, None), ("_right", 4, 1, 2, None)])
+        placed, _ = self.run_candidates(obj, {"_left": start, "_right": start + 4})
+        self.assertEqual(len(placed), 2)
+        self.assertTrue(all("alignment" not in piece for piece in placed))
+
     def literal(self, at, size=4):
         return bytes(self.retail.fill(at, size))
 
@@ -84,6 +99,23 @@ class CandidateTests(Fixture):
         accepted, rejected = self.run_candidates(bad, {"??_C@_a": RDATA + 0x140})
         self.assertEqual(accepted, [])
         self.assertIn("contents differ", rejected[0]["why"])
+
+    def test_table_reference_uses_its_own_definition_address(self):
+        table, leaf = DATA + 0x40, DATA + 0x80
+        self.retail.patch(table, struct.pack("<I", leaf))
+        self.retail.patch(leaf, b"leaf")
+        obj = build([(".data", RDATA_FLAGS, bytes(4), [(0, 1, coffgen.REL_DIR32)]),
+                     (".data", RDATA_FLAGS, b"leaf", [])],
+                    [("_table", 0, 1, 2, None), ("_local", 0, 2, 3, None)])
+        bindings = {"_table": table, "_local": leaf}
+        accepted, rejected = self.run_candidates(obj, bindings, names={"_local": leaf + 4})
+        self.assertEqual(rejected, [])
+        self.assertEqual({p["va"] for p in accepted}, {table, leaf})
+
+        self.retail.patch(table, struct.pack("<I", leaf + 4))
+        accepted, rejected = self.run_candidates(obj, bindings, names={"_local": leaf + 4})
+        self.assertEqual([p["va"] for p in accepted], [leaf])
+        self.assertIn("retail's field", rejected[0]["why"])
 
     def test_no_address_is_reported(self):
         obj = build([(".rdata", COMDAT | RDATA_FLAGS, bytes(4), [])], [("__real@4", 0, 1, 2, None)])
@@ -374,6 +406,33 @@ class AssignTests(unittest.TestCase):
 
 
 class DataObjectTests(unittest.TestCase):
+    def test_complete_data_sections_leave_exact_padding_to_link(self):
+        retail = FakeRetail()
+        start = DATA + 0x100
+        left = dict(va=start, size=3, data=b"abc", relocs=[], names=["first"], input_section=".data", alignment=1)
+        right = dict(va=start + 8, size=4, data=b"next", relocs=[], names=["next"], input_section=".data", alignment=8)
+        for expected, before, after, gap in (
+                (True, left, right, bytes(5)),
+                (True, dict(left, input_section=".data$x"), dict(right, input_section=".data$x"), bytes(5)),
+                (False, dict(left, input_section=".data$x"), dict(right, input_section=".data$y"), bytes(5)),
+                (False, left, right, b"other"),
+                (False, left, dict(right, alignment=4), bytes(5)),
+                (False, dict(left, input_section=".rdata"), right, bytes(5)),
+                (False, left, dict(right, input_section=".rdata"), bytes(5))):
+            with self.subTest(expected=expected, after=after, gap=gap):
+                retail.patch(start + 3, gap)
+                padding = []
+                parts = hybrid.region_sections(".data", hybrid.DATA_FLAGS, start, 12, retail,
+                                               [before, after], padding)
+                if expected:
+                    self.assertEqual([part[2] for part in parts], [b"abc", b"next"])
+                    self.assertEqual(parts[1][1] & 0x00F00000, coffgen.ALIGN[8])
+                    self.assertEqual(padding, [[".data", start + 3, 5, "linker", "alignment before next"]])
+                else:
+                    self.assertEqual([part[2] for part in parts], [b"abc", gap, b"next"])
+                    self.assertEqual(parts[-1][1] & 0x00F00000, coffgen.ALIGN[1])
+                    self.assertEqual(padding, [])
+
     def test_pieces_replace_retail_fill_in_address_order_with_their_relocations(self):
         retail = FakeRetail()
         piece = {"va": RDATA + 0x40, "size": 8, "data": bytes(8), "relocs": [(4, "?f@@YAXXZ", coffgen.REL_DIR32)],

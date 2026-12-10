@@ -745,7 +745,7 @@ class SessionClass
 		DynamicVectorClass <char *> InitStrings;
 		DynamicVectorClass <wchar_t const *> CallWaitStrings;
 		static char const * DialMethodCheck[ DIAL_METHODS ];
-		static char const * const CallWaitStringIDs[ CALL_WAIT_STRINGS_NUM ];
+		static char const * CallWaitStringIDs[ CALL_WAIT_STRINGS_NUM ];
 
 		int PlayerLatency[MAX_PLAYERS];
 		int LatencyFudge;

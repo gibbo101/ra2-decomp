@@ -111,7 +111,7 @@ def origin_counts(sections, pieces):
 
     sections: [(name, VA, virtual size, file bytes)]; pieces: [[section, VA, size, origin, name]] for every
     byte that does not come from the pinned image (origin "project": compiled project objects, "library":
-    toolchain library members, "linker": native code alignment). Every other byte of the section is retail fill. Counts are bytes of the
+    toolchain library members, "linker": native section alignment). Every other byte of the section is retail fill. Counts are bytes of the
     virtual size, so an uninitialised symbol past the file-backed part counts too."""
     out = {}
     for name, va, vsize, data in sections:

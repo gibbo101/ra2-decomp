@@ -43,16 +43,26 @@
 
 MultiplayerGameMode * First_Game_Mode(void);
 extern CCINIClass RA2MDINI;
+char const * SessionClass::DialMethodCheck[ DIAL_METHODS ] = {
+	"T",
+	"P"
+};
+
+char const * SessionClass::CallWaitStringIDs[CALL_WAIT_STRINGS_NUM] = {
+	"TXT_CWAIT_STAR70", "TXT_CWAIT_70NUM", "TXT_CWAIT_1170", "TXT_CUSTOM"
+};
+
 signed char PlayerColorToColorSchemeLUT[9] = {
 	3, 11, 21, 29, 13, 25, 17, 15, 5,
 };
+
+int DAT_0083ED20 = -1;
 extern char DAT_00889F64[];
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl FUN_004068E0(char const * format, ...);
 void __fastcall Lock_Scenario_Input(void);
 extern AudioAttribs * AudioGroupAttribs1;
-int DAT_0083ED20 = -1;
 extern CCToolTip * ToolTips;
 void FUN_00532130(void);
 void Stop_Ingame_Movie(void);
@@ -2221,12 +2231,3 @@ void SessionClass::FUN_0069BD60(void)
 // ??0?$VectorClass@PAVHouseClass@@@@QAE@HPBQAVHouseClass@@@Z
 
 #include "firewall.h"
-
-char const * SessionClass::DialMethodCheck[ DIAL_METHODS ] = {
-	"T",
-	"P"
-};
-
-const char * const SessionClass::CallWaitStringIDs[CALL_WAIT_STRINGS_NUM] = {
-	"TXT_CWAIT_STAR70", "TXT_CWAIT_70NUM", "TXT_CWAIT_1170", "TXT_CUSTOM"
-};

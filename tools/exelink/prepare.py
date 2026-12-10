@@ -89,12 +89,16 @@ def manifest_rows(progress=DATA / "progress.csv"):
 
 
 def bindings():
-    out = {}
+    out, ambiguous = {}, set()
     with (DATA / "names.csv").open() as f:
         for r in csv.DictReader(f):
-            if r.get("symbol"):
-                out.setdefault(r["symbol"], f"0x{hx(r['address']):08X}")
-    return out
+            name = r.get("symbol")
+            if name:
+                address = f"0x{hx(r['address']):08X}"
+                first = out.setdefault(name, address)
+                if name.startswith("src/") and first != address:
+                    ambiguous.add(name)
+    return {name: address for name, address in out.items() if name not in ambiguous}
 
 
 def rtti_classes(data):

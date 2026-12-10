@@ -9,6 +9,7 @@ import argparse
 from bisect import bisect_left
 from collections import Counter, defaultdict
 import csv
+from functools import lru_cache
 from pathlib import Path
 import re
 import subprocess
@@ -44,6 +45,7 @@ def map_symbols(map_text):
     return found
 
 
+@lru_cache(maxsize=1024)
 def object_name(source):
     return Path(source).with_suffix(".obj").name.lower()
 

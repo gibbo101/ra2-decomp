@@ -303,9 +303,11 @@ def compare_imports(retail, image):
     iat_r, iat_l = retail.directories[12][0], image.directories[12][0]
     pairs = [(va - retail.base - iat_r, slots.get((dll, name))) for dll, entries in want for name, va in entries]
     found = [(r, l - image.base - iat_l) for r, l in pairs if l is not None]
+    missing = [[dll, name, va - retail.base - iat_r] for dll, entries in want for name, va in entries
+               if (dll, name) not in slots]
     mine = dict(have)
     return {"dlls": len(want), "dll_order_equal": [d for d, _ in want] == [d for d, _ in have],
-            "functions": len(pairs), "found": len(found), "slot_exact": sum(r == l for r, l in found),
+            "functions": len(pairs), "found": len(found), "missing": missing, "slot_exact": sum(r == l for r, l in found),
             "dlls_with_equal_function_order": sum([n for n, _ in entries] == [n for n, _ in mine.get(dll, ())]
                                                   for dll, entries in want),
             "iat": [iat_r, retail.directories[12][1], iat_l, image.directories[12][1]],

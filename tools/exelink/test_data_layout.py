@@ -194,6 +194,17 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(result["dlls_with_equal_function_order"], 1)
         self.assertEqual(result["iat"], [0x1000, 20, 0x2000, 20])
 
+    def test_missing_imports_keep_the_dll_name_or_ordinal_and_original_iat_offset(self):
+        def image(groups):
+            body, directory, iat = import_section(0x1000, groups)
+            return data_layout.Image(pe([(".rdata", 0x1000, body)], {1: directory, 12: iat}))
+
+        retail = image([("A.dll", ["Shared", "OnlyA"]), ("B.dll", ["Shared", 7])])
+        linked = image([("A.dll", ["OnlyA", "Shared"]), ("B.dll", [9])])
+        self.assertEqual(data_layout.compare_imports(retail, linked)["missing"],
+                         [["B.DLL", "Shared", 12], ["B.DLL", "#7", 16]])
+        self.assertEqual(data_layout.compare_imports(retail, retail)["missing"], [])
+
     def test_initialiser_slots_follow_the_function_they_call(self):
         retail = SimpleNamespace(dword={0x800000: 0x401000, 0x800004: 0x401100}.get)
         table = {0x900000: 0x501000, 0x900004: 0x501800, 0x900008: 0x501100}

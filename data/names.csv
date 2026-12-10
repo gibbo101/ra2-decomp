@@ -1,6 +1,8 @@
 address,name,symbol,evidence
 0x00A83D10,Theme,,0x006EDEF0 TeamClass::TMission_PLAY_MUSIC matched with TibSun source
 0x00886080,CCPalette,?CCPalette@@3VPaletteClass@@A,CCPalette static initializer 0x0040D8A0 in _palette.cpp constructs the PaletteClass at this address
+0x0084E7EC,VerTag,?VerTag@@3PADA,"The VQA playback version, compiler and build date form the $VER$ record; VQA_IDString returns the same playback identification. See TibSun vqalib/vertag.cpp."
+0x0084E838,ReqTag,?ReqTag@@3PADA,The $REQ$Support library 5.0 or better. record follows VerTag and matches VQA_REQUIRES in vqaplayp.h.
 0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
 0x00B05584,StillUpdating,?StillUpdating@@3_NA,Animate_Score_Objs at 0x00690360 clears this byte and ScorePrintClass::Update at 0x00690D60 sets it
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
@@ -40,6 +42,8 @@ address,name,symbol,evidence
 0x00A8E348,InfantryTypes,,YRpp InfantryTypeClass::Array
 0x00A8E3A8,MissionControl,,YRpp MissionControlClass::Array
 0x00816CAC,Missions,?Missions@@3PAPBDA,The 32 retail pointers name the missions in MissionType order. Mission_From_Name scans the table at 0x005B391B and Mission_Name indexes it at 0x005B3955.
+0x00818108,TRIG_DIFFICULTIES,?TRIG_DIFFICULTIES@@3PAPBDA,"Three consecutive pointers to Easy, Medium and Hard in DiffType order, immediately before the AI trigger none and all labels. Matches the TibSun aitrig.cpp table."
+0x00818BA4,LightBehaviorNames,?LightBehaviorNames@@3PAPBDA,"Four pointers to None (Invisible), Sweep, Circle and Follow in LightBehaviorType order, matching the table in TibSun blight.cpp."
 0x00A83D80,OverlayTypes,,YRpp OverlayTypeClass::Array
 0x00A83D68,ParticleSystemTypes,,YRpp ParticleSystemTypeClass::Array
 0x00A83D98,ParticleTypes,,YRpp ParticleTypeClass::Array
@@ -241,6 +245,12 @@ address,name,symbol,evidence
 0x00887300,SidebarSurface,,TibSun SidebarSurface (_surface.h); YRpp DSurface::Sidebar; read by 0x0069DEB0
 0x008469E0,VoxelNormalTables,,five table pointers {0, 0x846A08, 0x846AC8, 0x846C78, 0x846F78}: TibSun voxlib NULL plus VoxelNormals1..4
 0x00846840,VoxelDrawFunctions,?VoxelDrawFunctions@@3PAP6AXPAUVoxelFuncArgumentStruct@@@ZA,"Render_Object calls through this 32-entry table at 0x00756843. Every retail slot selects the corresponding named routine in the TibSun voxlib.cpp initializer, including the repeated regular and reverse entries."
+0x007DF7C0,Draw_Voxel_Regular_Normals_ASM,_Draw_Voxel_Regular_Normals_ASM,VoxelDrawFunctions slot 0 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DF8C0,Draw_Voxel_Reverse_Normals_ASM,_Draw_Voxel_Reverse_Normals_ASM,VoxelDrawFunctions slot 1 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DF9C0,Draw_Voxel_Regular_Lighting_Normals_ASM,_Draw_Voxel_Regular_Lighting_Normals_ASM,VoxelDrawFunctions slot 4 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DFAE0,Draw_Voxel_Reverse_Lighting_Normals_ASM,_Draw_Voxel_Reverse_Lighting_Normals_ASM,VoxelDrawFunctions slot 5 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DFC00,Draw_Voxel_Regular_ASM,_Draw_Voxel_Regular_ASM,VoxelDrawFunctions slot 8 points here in retail and the assembled winasm.obj places this procedure at the same address.
+0x007DFD00,Draw_Voxel_Reverse_ASM,_Draw_Voxel_Reverse_ASM,VoxelDrawFunctions slot 9 points here in retail and the assembled winasm.obj places this procedure at the same address.
 0x008468C0,VoxelRenderOrientations,?VoxelRenderOrientations@@3PAUVoxelRenderOrientation@@A,"All eight nine-integer orientation records match the TibSun voxlib.cpp initializer. Render_Object indexes the corner, stride and reversal fields of these records."
 0x00B45990,VoxelNormalTranslateTable,_VoxelNormalTranslateTable,Precalculate_Normal_Lookup writes the byte lookup and sets its final three entries at 0x007586D7 through 0x007586E1. The voxel draw routines translate normal indices through the same base.
 0x008469F4,VoxelNormalTableEntryCount,,{0, 16, 36, 64, 245}: entries per normal table, matching the 12-byte table spacing
@@ -392,6 +402,7 @@ address,name,symbol,evidence
 0x0054D0F0,JumpjetLocomotionClass::Movement_AI,?Movement_AI@JumpjetLocomotionClass@@QAEXXZ,Called by matched Process at 0x0054AEF0; retail accelerates and updates wobble and flight height as in TibSun Movement_AI
 0x0054BD30,JumpjetLocomotionClass::Process_Hover,?Process_Hover@JumpjetLocomotionClass@@QAEXXZ,HOVERING switch entry in matched Process calls 0x0054BD30; retail compares HeadToCoord with position before descent or cruise as in TibSun Process_Hover
 0x0082091C,EventClass::EventNames,?EventNames@EventClass@@2PAPBDA,The 47 CD pointers select the strings in src/event.cpp in order; the matched event constructors at 0x004C65E0 and 0x004C6650 index this table
+0x0083975C,RadarEventNames,?RadarEventNames@@3PAPBDA,The 17 consecutive string pointers at 0x0083975C follow RadarEventType order from Combat Event to Ally Base Attacked Event. The first six also match the TibSun RadarEventNames table.
 0x00A8B230,Scen,?Scen@@3PAVScenarioClass@@A,YRpp ScenarioClass.h ScenarioClass::Instance; ScenarioClass pointer read by matched JumpjetLocomotionClass::Process for Special.IsFogOfWar
 0x007C5F00,_ftol,,YRpp Unsorted.h Game::F2I64; x87 conversion helper called by matched JumpjetLocomotionClass::Movement_AI and its geometry initializers
 0x0056DC20,MapClass::Nearby_Location,,YRpp MapClass::NearByLocation; matched Recalc_Center calls with the proven map.h signature and default arguments
@@ -876,6 +887,7 @@ address,name,symbol,evidence
 0x00B76AE0,g_GameChannelList,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
 0x00B77E0C,g_ActiveLadder,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291): '= &WDT dict' in the WDT branch, '= &General dict' otherwise = TibSun L1330/1336"
 0x0084A234,g_GameSKU,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) else-branch 'sku = DAT_0084A234' = TibSun 'sku = g_GameSKU'; OnGameStart 'SKU_TS = DAT_0084A234' = TibSun L3636; initialised .data (0x2900); DAT_ also referenced in src/mpcoop.cpp
+0x0084A24C,TCPStateNames,?TCPStateNames@@3PAY0CA@DA,Thirteen 32-byte writable labels after the WOL port follow MIB TCP state indices 0 through 12 from ? to DELETE_TCB. The CD spells state 4 SEN_RECEIVED.
 0x00B761A8,g_LadderServerHost,,"OnServerList FUN_007A41C0 'LAD' branch strcpy(X, host) = TS 2789; FUN_00799D30 RequestLadderList/RequestHighscore(X, DAT_00B77A90, ...) = TS 3376 RequestLadderList(g_LadderServerHost, g_LadderServerPort, ...)"
 0x00B73E1C,g_Lobbies,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) TXT_LOB_1.. loads = TibSun L1377; Handle_User_Leave lobby-name printf = TibSun L4731
 0x00B77DC8,g_ActiveWaitFlags,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; Close_Wait_Window logic '&= ~mask; if (==0) close' (Close_Wonline_Wait) = TibSun L9512; Show_Wait_Window
@@ -1760,7 +1772,7 @@ address,name,symbol,evidence
 0x00887748,RECT_NONE,src/ahandle.cpp::_RECT_NONE,Matched initializer _$E2 in src/ahandle.cpp initializes it; 4 references in 1 matched function agree
 0x00887858,CELL_LEPTON_DIAG,src/ahandle2.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E2 in src/ahandle2.cpp initializes it; 4 references in 4 matched functions agree
 0x00889E48,LEVEL_LEPTON_H,src/ahandle2.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E20 in src/ahandle2.cpp initializes it; 4 references in 4 matched functions agree
-0x00887840,RECT_NONE_2,src/ahandle2.cpp::_RECT_NONE_2,Matched initializer _$E49 in src/ahandle2.cpp initializes it; 4 references in 1 matched function agree
+0x00887840,RECT_NONE,src/ahandle2.cpp::_RECT_NONE,Matched initializer _$E41 in src/ahandle2.cpp initializes it; 4 references in 1 matched function agree
 0x00889E70,CELL_LEPTON_DIAG,src/aircraft.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E117 in src/aircraft.cpp initializes it; 4 references in 4 matched functions agree
 0x00889E58,RECT_NONE_2,src/aircraft.cpp::_RECT_NONE_2,Matched initializer _$E156 in src/aircraft.cpp initializes it; 4 references in 1 matched function agree
 0x00889EF0,CELL_LEPTON_DIAG,src/airctype.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/airctype.cpp initializes it; 4 references in 4 matched functions agree
@@ -2231,6 +2243,7 @@ address,name,symbol,evidence
 0x00AC5028,CELL_LEPTON_DIAG,src/psystype.cpp::?CELL_LEPTON_DIAG@<unnamed>@@3NB,Matched initializer _$E18 in src/psystype.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC5080,LEVEL_LEPTON_H,src/psystype.cpp::?LEVEL_LEPTON_H@<unnamed>@@3HB,Matched initializer _$E36 in src/psystype.cpp initializes it; 4 references in 4 matched functions agree
 0x00836EE0,Particle_System_Behavior_From_Name::_BehaviorNames,src/psystype.cpp::_?_BehaviorNames@?1??Particle_System_Behavior_From_Name@@YI?AW4ParticleSystemBehaviorType@@PBD@Z@4PAPBDA,In src/psystype.cpp its; 4 references in 2 matched functions agree
+0x008370BC,Particle_Behavior_From_Name::_BehaviorNames,src/ptype.cpp::_?_BehaviorNames@?1??Particle_Behavior_From_Name@@YI?AW4ParticleBehaviorType@@PBD@Z@4PAPBDA,Particle_Behavior_From_Name at 0x006458D0 walks five 4-byte name pointers from 0x008370BC to the exclusive end 0x008370D0.
 0x00AC5098,CELL_LEPTON_DIAG,src/ptype.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/ptype.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC50F0,LEVEL_LEPTON_H,src/ptype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/ptype.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC6650,CELL_LEPTON_DIAG,src/queue.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/queue.cpp initializes it; 4 references in 4 matched functions agree
@@ -6053,6 +6066,9 @@ address,name,symbol,evidence
 0x0070E1E0,TechnoClass::Is_Valid_Weapon_Index,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2cdb50 ?Is_Valid_Weapon_Index@TechnoClass@@QAEHH@Z (src/m85/src/techno.cpp); unique pair, similarity 0.973, shape 0.925; our independently typed signature equals the RA2 decorated one"
 0x00718B70,TeleportLocomotionClass::Pick_Arrival,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2d5b20 ?Pick_Arrival@TeleportLocomotionClass@@QAE_NABVCoord@@@Z (src/m85/src/teleport.cpp); unique pair, similarity 0.8887, shape 0.9855; our independently typed signature equals the RA2 decorated one"
 0x0072E1B0,Relayout_Interface_Art,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2e83a0 ?Relayout_Interface_Art@@YIXHH@Z (src/m85/src/txtlabel2.cpp); unique pair, similarity 1.0, shape 0.8911; our independently typed signature equals the RA2 decorated one"
+0x00844BC0,DAT_00844BC0,?DAT_00844BC0@@3PBDB,Retail filename slot points to 0x008454C0 (MPLS.PAL) between the neighboring shell resource filename pointers.
+0x00844CBC,DAT_00844CBC,?DAT_00844CBC@@3PBDB,Retail filename slot points to 0x008451BC (FSBCSM.SHP) between the neighboring shell resource filename pointers.
+0x00844CC0,DAT_00844CC0,?DAT_00844CC0@@3PBDB,Retail filename slot points to 0x008451B0 (FSBCLG.SHP) between the neighboring shell resource filename pointers.
 0x0072FC60,Layout_Sidebar_Art,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2e9c80 ?Layout_Sidebar_Art@@YIXHH@Z (src/m85/src/txtlabel2.cpp); unique pair, similarity 0.9727, shape 0.9772; our independently typed signature equals the RA2 decorated one"
 0x00733160,Detach_From_Command_List,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2ec7b0 ?Detach_From_Command_List@@YIXPAVAbstractClass@@@Z (src/m85/src/uicmnds.cpp); unique pair, similarity 1.0, shape 0.9189; our independently typed signature equals the RA2 decorated one"
 0x00735120,Narrow_To_Wide,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2eee20 ?Narrow_To_Wide@@YIPAGPBD@Z (src/m85/src/strtable.cpp); unique pair, similarity 1.0, shape 1.0; our independently typed signature equals the RA2 decorated one"
@@ -6305,6 +6321,141 @@ address,name,symbol,evidence
 0x007F8070,IID_IDirect3D2,_IID_IDirect3D2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c1629 in src/dsurface.cpp references it.
 0x007F80B0,IID_IDirect3DHALDevice,_IID_IDirect3DHALDevice,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4c16c6 in src/dsurface.cpp references it.
 0x007F8130,IID_IDirect3DTexture2,_IID_IDirect3DTexture2,The 16 bytes in the DirectX SDK match the GUID at this address. 0x4a3351 in src/data.cpp references it.
+0x007F7D60,IID_IDirectDraw4,_IID_IDirectDraw4,ddraw.h declares {9C59509A-39BD-11D1-8C4A-00C04FD930C5}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F7DA0,IID_IDirectDrawSurface4,_IID_IDirectDrawSurface4,ddraw.h declares {0B2B8630-AD35-11D0-8EA6-00609797EA5B}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F7E40,IID_IDirectDrawGammaControl,_IID_IDirectDrawGammaControl,ddraw.h declares {69C11C3E-B46B-11D1-AD7A-00C04FC29B4E}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F7F80,GUID_D3DCallbacks3,_GUID_D3DCallbacks3,ddrawi.h declares {DDF41230-EC0A-11D0-A9B6-00AA00C0993E}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F7FD0,GUID_ZPixelFormats,_GUID_ZPixelFormats,ddrawi.h declares {93869880-36CF-11D1-9B1B-00AA00BBB8AE}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F7FE0,GUID_DDMoreSurfaceCaps,_GUID_DDMoreSurfaceCaps,ddrawi.h declares {3B8A0466-F269-11D1-880B-00C04FD930C5}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8030,GUID_D3DParseUnknownCommandCallback,_GUID_D3DParseUnknownCommandCallback,ddrawi.h declares {2E04FFA0-98E4-11D1-8CE1-00A0C90629A8}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8080,IID_IDirect3D3,_IID_IDirect3D3,d3d.h declares {BB223240-E72B-11D0-A9B4-00AA00C0993E}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F80D0,IID_IDirect3DRefDevice,_IID_IDirect3DRefDevice,d3d.h declares {50936643-13E9-11D1-89AA-00A0C9054129}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F80E0,IID_IDirect3DNullDevice,_IID_IDirect3DNullDevice,d3d.h declares {8767DF22-BACC-11D1-8969-00A0C90629A8}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8110,IID_IDirect3DDevice3,_IID_IDirect3DDevice3,d3d.h declares {B0AB3B60-33D7-11D1-A981-00C04FD7B174}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8170,IID_IDirect3DMaterial3,_IID_IDirect3DMaterial3,d3d.h declares {CA9C46F4-D3C5-11D1-B75A-00600852B312}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F81B0,IID_IDirect3DViewport3,_IID_IDirect3DViewport3,d3d.h declares {B0AB3B61-33D7-11D1-A981-00C04FD7B174}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F81C0,IID_IDirect3DVertexBuffer,_IID_IDirect3DVertexBuffer,d3d.h declares {7A503555-4A83-11D1-A5DB-00A0C90367F8}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8320,CLSID_CDirect3DRMClippedVisual,_CLSID_CDirect3DRMClippedVisual,d3drmobj.h declares {5434E72D-6D66-11D1-BB0B-0000F875865A}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8340,IID_IDirect3DRMObject2,_IID_IDirect3DRMObject2,d3drmobj.h declares {4516EC7C-8F20-11D0-9B6D-0000C0781BC3}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8370,IID_IDirect3DRMDevice3,_IID_IDirect3DRMDevice3,d3drmobj.h declares {549F498B-BFEB-11D1-8ED8-00A0C967A482}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8390,IID_IDirect3DRMViewport2,_IID_IDirect3DRMViewport2,d3drmobj.h declares {4A1B1BE6-BFED-11D1-8ED8-00A0C967A482}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F83C0,IID_IDirect3DRMFrame3,_IID_IDirect3DRMFrame3,d3drmobj.h declares {FF6B7F70-A40E-11D1-91F9-0000F8758E66}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8410,IID_IDirect3DRMMeshBuilder3,_IID_IDirect3DRMMeshBuilder3,d3drmobj.h declares {4516EC82-8F20-11D0-9B6D-0000C0781BC3}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8430,IID_IDirect3DRMFace2,_IID_IDirect3DRMFace2,d3drmobj.h declares {4516EC81-8F20-11D0-9B6D-0000C0781BC3}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8470,IID_IDirect3DRMTexture3,_IID_IDirect3DRMTexture3,d3drmobj.h declares {FF6B7F73-A40E-11D1-91F9-0000F8758E66}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F84A0,IID_IDirect3DRMMaterial2,_IID_IDirect3DRMMaterial2,d3drmobj.h declares {FF6B7F75-A40E-11D1-91F9-0000F8758E66}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F84C0,IID_IDirect3DRMAnimation2,_IID_IDirect3DRMAnimation2,d3drmobj.h declares {FF6B7F77-A40E-11D1-91F9-0000F8758E66}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F84E0,IID_IDirect3DRMAnimationSet2,_IID_IDirect3DRMAnimationSet2,d3drmobj.h declares {FF6B7F79-A40E-11D1-91F9-0000F8758E66}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8570,IID_IDirect3DRMAnimationArray,_IID_IDirect3DRMAnimationArray,d3drmobj.h declares {D5F1CAE0-4BD7-11D1-B974-0060083E45F3}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F85A0,IID_IDirect3DRMShadow2,_IID_IDirect3DRMShadow2,d3drmobj.h declares {86B44E25-9C82-11D1-BB0B-00A0C981A0A6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F85E0,IID_IDirect3DRMClippedVisual,_IID_IDirect3DRMClippedVisual,d3drmobj.h declares {5434E733-6D66-11D1-BB0B-0000F875865A}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8610,IID_IDirect3DRM3,_IID_IDirect3DRM3,d3drm.h declares {4516EC83-8F20-11D0-9B6D-0000C0781BC3}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8620,CLSID_CDirect3DRM,_CLSID_CDirect3DRM,d3drm.h declares {4516EC41-8F20-11D0-9B6D-0000C0781BC3}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8980,CLSID_CDirectXFile,_CLSID_CDirectXFile,dxfile.h declares {4516EC43-8F20-11D0-9B6D-0000C0781BC3}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8990,IID_IDirectXFile,_IID_IDirectXFile,dxfile.h declares {3D82AB40-62DA-11CF-AB39-0020AF71E433}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F89A0,IID_IDirectXFileEnumObject,_IID_IDirectXFileEnumObject,dxfile.h declares {3D82AB41-62DA-11CF-AB39-0020AF71E433}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F89B0,IID_IDirectXFileSaveObject,_IID_IDirectXFileSaveObject,dxfile.h declares {3D82AB42-62DA-11CF-AB39-0020AF71E433}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F89E0,IID_IDirectXFileDataReference,_IID_IDirectXFileDataReference,dxfile.h declares {3D82AB45-62DA-11CF-AB39-0020AF71E433}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8D10,IID_IDirectPlay4,_IID_IDirectPlay4,dplay.h declares {0AB1C530-4745-11D1-A7A1-0000F803ABFC}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8D20,IID_IDirectPlay4A,_IID_IDirectPlay4A,dplay.h declares {0AB1C531-4745-11D1-A7A1-0000F803ABFC}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8DD0,IID_IDirectPlayLobby3,_IID_IDirectPlayLobby3,dplobby.h declares {2DB72490-652C-11D1-A7A8-0000F803ABFC}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8DE0,IID_IDirectPlayLobby3A,_IID_IDirectPlayLobby3A,dplobby.h declares {2DB72491-652C-11D1-A7A8-0000F803ABFC}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8ED0,DPAID_INetPort,_DPAID_INetPort,dplobby.h declares {E4524541-8EA5-11D1-8A96-006097B01411}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8F90,IID_IReferenceClock,_IID_IReferenceClock,strmif.h declares {56A86897-0AD4-11CE-B03A-0020AF0BA770}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8FA0,CLSID_DirectMusic,_CLSID_DirectMusic,dmusicc.h declares {636B9F10-0C7D-11D1-95B2-0020AFDC7421}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8FB0,CLSID_DirectMusicCollection,_CLSID_DirectMusicCollection,dmusicc.h declares {480FF4B0-28B2-11D1-BEF7-00C04FBF8FEF}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8FC0,CLSID_DirectMusicSynth,_CLSID_DirectMusicSynth,dmusicc.h declares {58C2B4D0-46E7-11D1-89AC-00A0C9054129}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8FD0,IID_IDirectMusic,_IID_IDirectMusic,dmusicc.h declares {6536115A-7B2D-11D2-BA18-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8FE0,IID_IDirectMusicBuffer,_IID_IDirectMusicBuffer,dmusicc.h declares {D2AC2878-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F8FF0,IID_IDirectMusicPort,_IID_IDirectMusicPort,dmusicc.h declares {08F2D8C9-37C2-11D2-B9F9-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9000,IID_IDirectMusicThru,_IID_IDirectMusicThru,dmusicc.h declares {CED153E7-3606-11D2-B9F9-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9010,IID_IDirectMusicPortDownload,_IID_IDirectMusicPortDownload,dmusicc.h declares {D2AC287A-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9020,IID_IDirectMusicDownload,_IID_IDirectMusicDownload,dmusicc.h declares {D2AC287B-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9030,IID_IDirectMusicCollection,_IID_IDirectMusicCollection,dmusicc.h declares {D2AC287C-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9040,IID_IDirectMusicInstrument,_IID_IDirectMusicInstrument,dmusicc.h declares {D2AC287D-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9050,IID_IDirectMusicDownloadedInstrument,_IID_IDirectMusicDownloadedInstrument,dmusicc.h declares {D2AC287E-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9060,GUID_DMUS_PROP_GM_Hardware,_GUID_DMUS_PROP_GM_Hardware,dmusicc.h declares {178F2F24-C364-11D1-A760-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9070,GUID_DMUS_PROP_GS_Hardware,_GUID_DMUS_PROP_GS_Hardware,dmusicc.h declares {178F2F25-C364-11D1-A760-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9080,GUID_DMUS_PROP_XG_Hardware,_GUID_DMUS_PROP_XG_Hardware,dmusicc.h declares {178F2F26-C364-11D1-A760-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9090,GUID_DMUS_PROP_XG_Capable,_GUID_DMUS_PROP_XG_Capable,dmusicc.h declares {6496ABA1-61B0-11D2-AFA6-00AA0024D8B6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F90A0,GUID_DMUS_PROP_GS_Capable,_GUID_DMUS_PROP_GS_Capable,dmusicc.h declares {6496ABA2-61B0-11D2-AFA6-00AA0024D8B6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F90B0,GUID_DMUS_PROP_DLS1,_GUID_DMUS_PROP_DLS1,dmusicc.h declares {178F2F27-C364-11D1-A760-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F90C0,GUID_DMUS_PROP_SynthSink_DSOUND,_GUID_DMUS_PROP_SynthSink_DSOUND,dmusicc.h declares {0AA97844-C877-11D1-870C-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F90D0,GUID_DMUS_PROP_SynthSink_WAVE,_GUID_DMUS_PROP_SynthSink_WAVE,dmusicc.h declares {0AA97845-C877-11D1-870C-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F90E0,GUID_DMUS_PROP_WriteLatency,_GUID_DMUS_PROP_WriteLatency,dmusicc.h declares {268A0FA0-60F2-11D2-AFA6-00AA0024D8B6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F90F0,GUID_DMUS_PROP_WritePeriod,_GUID_DMUS_PROP_WritePeriod,dmusicc.h declares {268A0FA1-60F2-11D2-AFA6-00AA0024D8B6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9110,GUID_DMUS_PROP_WavesReverb,_GUID_DMUS_PROP_WavesReverb,dmusicc.h declares {04CB5622-32E5-11D2-AFA6-00AA0024D8B6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9120,GUID_DMUS_PROP_Effects,_GUID_DMUS_PROP_Effects,dmusicc.h declares {CDA8D611-684A-11D2-871E-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9130,GUID_DMUS_PROP_LegacyCaps,_GUID_DMUS_PROP_LegacyCaps,dmusicc.h declares {CFA7CDC2-00A1-11D2-AAD5-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9140,GUID_DMUS_PROP_Volume,_GUID_DMUS_PROP_Volume,dmusicc.h declares {FEDFAE25-E46E-11D1-AACE-0000F875AC12}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9150,CLSID_DirectMusicPerformance,_CLSID_DirectMusicPerformance,dmusici.h declares {D2AC2881-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9160,CLSID_DirectMusicSegment,_CLSID_DirectMusicSegment,dmusici.h declares {D2AC2882-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9170,CLSID_DirectMusicSegmentState,_CLSID_DirectMusicSegmentState,dmusici.h declares {D2AC2883-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9180,CLSID_DirectMusicGraph,_CLSID_DirectMusicGraph,dmusici.h declares {D2AC2884-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9190,CLSID_DirectMusicTempoTrack,_CLSID_DirectMusicTempoTrack,dmplugin.h declares {D2AC2885-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F91A0,CLSID_DirectMusicSeqTrack,_CLSID_DirectMusicSeqTrack,dmplugin.h declares {D2AC2886-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F91B0,CLSID_DirectMusicSysExTrack,_CLSID_DirectMusicSysExTrack,dmplugin.h declares {D2AC2887-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F91C0,CLSID_DirectMusicTimeSigTrack,_CLSID_DirectMusicTimeSigTrack,dmplugin.h declares {D2AC2888-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F91D0,CLSID_DirectMusicStyle,_CLSID_DirectMusicStyle,dmusici.h declares {D2AC288A-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F91E0,CLSID_DirectMusicChordTrack,_CLSID_DirectMusicChordTrack,dmplugin.h declares {D2AC288B-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F91F0,CLSID_DirectMusicCommandTrack,_CLSID_DirectMusicCommandTrack,dmplugin.h declares {D2AC288C-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9200,CLSID_DirectMusicStyleTrack,_CLSID_DirectMusicStyleTrack,dmplugin.h declares {D2AC288D-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9210,CLSID_DirectMusicMotifTrack,_CLSID_DirectMusicMotifTrack,dmplugin.h declares {D2AC288E-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9220,CLSID_DirectMusicChordMap,_CLSID_DirectMusicChordMap,dmusici.h declares {D2AC288F-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9230,CLSID_DirectMusicComposer,_CLSID_DirectMusicComposer,dmusici.h declares {D2AC2890-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9240,CLSID_DirectMusicSignPostTrack,_CLSID_DirectMusicSignPostTrack,dmplugin.h declares {F17E8672-C3B4-11D1-870B-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9250,CLSID_DirectMusicLoader,_CLSID_DirectMusicLoader,dmusici.h declares {D2AC2892-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9260,CLSID_DirectMusicBandTrack,_CLSID_DirectMusicBandTrack,dmplugin.h declares {D2AC2894-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9270,CLSID_DirectMusicBand,_CLSID_DirectMusicBand,dmusici.h declares {79BA9E00-B6EE-11D1-86BE-00C04FBF8FEF}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9280,CLSID_DirectMusicChordMapTrack,_CLSID_DirectMusicChordMapTrack,dmplugin.h declares {D2AC2896-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9290,CLSID_DirectMusicMuteTrack,_CLSID_DirectMusicMuteTrack,dmplugin.h declares {D2AC2898-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F92A0,GUID_DirectMusicAllTypes,_GUID_DirectMusicAllTypes,dmusici.h declares {D2AC2893-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F92B0,GUID_NOTIFICATION_SEGMENT,_GUID_NOTIFICATION_SEGMENT,dmusici.h declares {D2AC2899-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F92C0,GUID_NOTIFICATION_PERFORMANCE,_GUID_NOTIFICATION_PERFORMANCE,dmusici.h declares {81F75BC5-4E5D-11D2-BCC7-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F92D0,GUID_NOTIFICATION_MEASUREANDBEAT,_GUID_NOTIFICATION_MEASUREANDBEAT,dmusici.h declares {D2AC289A-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F92E0,GUID_NOTIFICATION_CHORD,_GUID_NOTIFICATION_CHORD,dmusici.h declares {D2AC289B-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F92F0,GUID_NOTIFICATION_COMMAND,_GUID_NOTIFICATION_COMMAND,dmusici.h declares {D2AC289C-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9300,GUID_CommandParam,_GUID_CommandParam,dmusici.h declares {D2AC289D-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9310,GUID_ChordParam,_GUID_ChordParam,dmusici.h declares {D2AC289E-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9320,GUID_RhythmParam,_GUID_RhythmParam,dmusici.h declares {D2AC289F-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9330,GUID_IDirectMusicStyle,_GUID_IDirectMusicStyle,dmusici.h declares {D2AC28A1-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9340,GUID_TimeSignature,_GUID_TimeSignature,dmusici.h declares {D2AC28A4-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9350,GUID_TempoParam,_GUID_TempoParam,dmusici.h declares {D2AC28A5-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9360,GUID_IDirectMusicBand,_GUID_IDirectMusicBand,dmusici.h declares {D2AC28AC-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9370,GUID_IDirectMusicChordMap,_GUID_IDirectMusicChordMap,dmusici.h declares {D2AC28AD-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9380,GUID_MuteParam,_GUID_MuteParam,dmusici.h declares {D2AC28AF-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9390,GUID_Download,_GUID_Download,dmusici.h declares {D2AC28A7-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F93A0,GUID_Unload,_GUID_Unload,dmusici.h declares {D2AC28A8-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F93B0,GUID_ConnectToDLSCollection,_GUID_ConnectToDLSCollection,dmusici.h declares {1DB1AE6B-E92E-11D1-A8C5-00C04FA3726E}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F93C0,GUID_Enable_Auto_Download,_GUID_Enable_Auto_Download,dmusici.h declares {D2AC28A9-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F93D0,GUID_Disable_Auto_Download,_GUID_Disable_Auto_Download,dmusici.h declares {D2AC28AA-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F93E0,GUID_Clear_All_Bands,_GUID_Clear_All_Bands,dmusici.h declares {D2AC28AB-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F93F0,GUID_StandardMIDIFile,_GUID_StandardMIDIFile,dmusici.h declares {06621075-E92E-11D1-A8C5-00C04FA3726E}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9400,GUID_DisableTimeSig,_GUID_DisableTimeSig,dmusici.h declares {45FC707B-1DB4-11D2-BCAC-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9410,GUID_EnableTimeSig,_GUID_EnableTimeSig,dmusici.h declares {45FC707C-1DB4-11D2-BCAC-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9420,GUID_DisableTempo,_GUID_DisableTempo,dmusici.h declares {45FC707D-1DB4-11D2-BCAC-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9430,GUID_EnableTempo,_GUID_EnableTempo,dmusici.h declares {45FC707E-1DB4-11D2-BCAC-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9440,GUID_PerfMasterTempo,_GUID_PerfMasterTempo,dmusici.h declares {D2AC28B0-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9450,GUID_PerfMasterVolume,_GUID_PerfMasterVolume,dmusici.h declares {D2AC28B1-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9460,GUID_PerfMasterGrooveLevel,_GUID_PerfMasterGrooveLevel,dmusici.h declares {D2AC28B2-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9470,GUID_PerfAutoDownload,_GUID_PerfAutoDownload,dmusici.h declares {FB09565B-3631-11D2-BCB8-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9480,GUID_DefaultGMCollection,_GUID_DefaultGMCollection,dmusici.h declares {F17E8673-C3B4-11D1-870B-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9490,IID_IDirectMusicLoader,_IID_IDirectMusicLoader,dmusici.h declares {2FFAACA2-5DCA-11D2-AFA6-00AA0024D8B6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F94A0,IID_IDirectMusicGetLoader,_IID_IDirectMusicGetLoader,dmusici.h declares {68A04844-D13D-11D1-AFA6-00AA0024D8B6}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F94B0,IID_IDirectMusicObject,_IID_IDirectMusicObject,dmusici.h declares {D2AC28B5-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F94C0,IID_IDirectMusicSegment,_IID_IDirectMusicSegment,dmusici.h declares {F96029A2-4282-11D2-8717-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F94D0,IID_IDirectMusicSegmentState,_IID_IDirectMusicSegmentState,dmusici.h declares {A3AFDCC7-D3EE-11D1-BC8D-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F94E0,IID_IDirectMusicTrack,_IID_IDirectMusicTrack,dmplugin.h declares {F96029A1-4282-11D2-8717-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F94F0,IID_IDirectMusicPerformance,_IID_IDirectMusicPerformance,dmusici.h declares {07D43D03-6523-11D2-871D-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9500,IID_IDirectMusicTool,_IID_IDirectMusicTool,dmplugin.h declares {D2AC28BA-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9510,IID_IDirectMusicGraph,_IID_IDirectMusicGraph,dmusici.h declares {2BEFC277-5497-11D2-BCCB-00A0C922E6EB}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9520,IID_IDirectMusicStyle,_IID_IDirectMusicStyle,dmusici.h declares {D2AC28BD-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9530,IID_IDirectMusicChordMap,_IID_IDirectMusicChordMap,dmusici.h declares {D2AC28BE-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9540,IID_IDirectMusicComposer,_IID_IDirectMusicComposer,dmusici.h declares {D2AC28BF-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9550,IID_IDirectMusicBand,_IID_IDirectMusicBand,dmusici.h declares {D2AC28C0-B39B-11D1-8704-00600893B1BD}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9560,IID_IKsControl,_IID_IKsControl,devicetopology.h declares {28F54685-06FD-11D2-B27A-00A0C9223196}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9570,KSDATAFORMAT_SUBTYPE_MIDI,_KSDATAFORMAT_SUBTYPE_MIDI,dmksctrl.h declares {1D262760-E957-11CF-A5D6-28DB04C10000}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x007F9580,KSDATAFORMAT_SUBTYPE_DIRECTMUSIC,_KSDATAFORMAT_SUBTYPE_DIRECTMUSIC,dmksctrl.h declares {1A82F8BC-3F8B-11D2-B774-0060083316C1}. Its 16-byte little-endian encoding occurs only at this address in retail.
 0x0089F974,LanguageResources,?LanguageResources@@3PAUHINSTANCE__@@A,The data.obj definition and the original operand at 0x6bebeb in src/startup.cpp identify this storage.
 0x00B0B6DC,_ramp_corners0,src/smartdeform.cpp::__ramp_corners0,Entry 0 of the terrain ramp table points here. Its four heights match the archived corner table.
 0x0083FDD8,_ramp_corners1,src/smartdeform.cpp::__ramp_corners1,Entry 1 of the terrain ramp table points here. Its four heights match the archived corner table.
@@ -6344,5 +6495,13 @@ address,name,symbol,evidence
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x00A8ED90,VisceroidsAsSnoBees,?VisceroidsAsSnoBees@@3_NA,OriginalCheats at 0x00825C28 points its PENGO entry at this byte; Cheat_Disable and Cheat_Key_Process use the table state pointers
 0x00ABECA0,seed_text,src/mapgen.cpp::_?seed_text@?1??Set_Settings@MapSeedClass@@QAEXPAUHWND__@@@Z@4PADA,MapSeedClass::Set_Settings at 0x00596E50 formats Seed and sends the same buffer to the dialog; the base RA2 function uses a 24-byte static buffer.
+0x0082B058,DAT_0082B058,?DAT_0082B058@@3PAPBDA,Retail slots at 0x0082B058 and 0x0082B05C point to TXT_THEATER_TEMPERATE and TXT_THEATER_SNOW between the resource and time-of-day string tables.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
 0x00B75E58,PlayerState,src/wonline.cpp::?PlayerState@<unnamed>@@3UReadinessDialogState@1@A,WOL server reset and copies address the first member. The cell initializer and player-ready stores independently identify offsets 248 and 252.
+0x00845550,LastGroupSelectionTime,?LastGroupSelectionTime@@3HA,0x007311C0 stores timeGetTime() after testing the elapsed time for repeated group selection
+0x00845554,LastSelectedGroup,?LastSelectedGroup@@3HA,0x007311C0 compares the group with its argument before reselecting and stores the argument on a new selection
+0x00845558,LastRadarEventRecallTime,?LastRadarEventRecallTime@@3HA,0x00734120 uses the elapsed time to choose the previous radar event and then stores timeGetTime()
+0x0084555C,LastCheerFrame,?LastCheerFrame@@3HA,0x00730F30 compares this frame plus MaximumCheerRate with Frame and updates it when sending ALL_CHEER
+0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
+0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
+0x0083ED04,SessionClass::CallWaitStringIDs,?CallWaitStringIDs@SessionClass@@2PAPBDA,Load_Call_Wait_Strings at 0x006977C0 indexes four writable pointer slots at 0x0083ED04 holding the call waiting string IDs.

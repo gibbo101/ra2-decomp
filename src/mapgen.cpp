@@ -70,9 +70,36 @@ unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
 
 double Sample_Normal(double mean, double standard_dev);
 
-char const * DAT_0082B180[7] = {
-	"CIV1", "CIV2", "CIV3", "PICK", "WINI", "BUS", "CAR"
+bool DAT_0082B030 = true;
+
+char const * DAT_0082B034[5] = {
+	"TXT_MAP_ARCHIPELAGO", "TXT_MAP_CONTINENT", "TXT_MAP_TEAM_CONTINENTS", "TXT_MAP_INLAND", "TXT_MAP_MOUNTAINOUS"
 };
+
+char const * DAT_0082B048[4] = {
+	"TXT_RESOURCE_LOW", "TXT_RESOURCE_MODERATE", "TXT_RESOURCE_HIGH", "TXT_RESOURCE_EXTREME"
+};
+
+char const * DAT_0082B058[2] = {
+	"TXT_THEATER_TEMPERATE", "TXT_THEATER_SNOW"
+};
+
+char const * DAT_0082B060[4] = {
+	"TXT_TIME_MORNING", "TXT_TIME_AFTERNOON", "TXT_TIME_DUSK", "TXT_TIME_NIGHT"
+};
+
+char const * DAT_0082B070[4] = {
+	"TXT_MAPSIZE_SMALL", "TXT_MAPSIZE_MEDIUM", "TXT_MAPSIZE_LARGE", "TXT_MAPSIZE_VERY_LARGE"
+};
+
+int DAT_0082B080[5] = {50, 0, 35, 0, 0};
+int DAT_0082B094[5] = {100, 100, 100, 100, 50};
+int DAT_0082B0A8[5] = {75, 0, 50, 0, 0};
+int DAT_0082B0BC[5] = {100, 25, 100, 100, 100};
+int DAT_0082B0D0[5] = {100, 100, 100, 100, 20};
+int DAT_0082B0F8[5] = {50, 100, 100, 100, 0};
+int DAT_0082B10C[5] = {20, 20, 20, 20, 20};
+int DAT_0082B120[5] = {100, 100, 100, 100, 100};
 
 MapGeneratorClass RandomMapGen;
 
@@ -148,21 +175,9 @@ int DAT_00ABEC90;
 int DAT_00ABECD0;
 Cell DAT_00ABE304[8];
 Point2D DAT_00ABE328[8];
-extern char const * DAT_0082B034[5];
-extern char const * DAT_0082B048[4];
-extern char const * DAT_0082B060[4];
-extern char const * DAT_0082B070[4];
 
-extern int DAT_0082B0A8[];
-extern int DAT_0082B0BC[];
-extern int DAT_0082B10C[];
-extern int DAT_0082B120[];
-extern int DAT_0082B0F8[];
 extern int DAT_00ABED40[];
-extern int DAT_0082B0D0[];
 extern int DAT_00ABED18[];
-extern int DAT_0082B080[];
-extern int DAT_0082B094[];
 extern double const DAT_007ED720 = 0.45;
 extern double const DAT_007ED728 = 0.5;
 extern double const DAT_007ED730 = 0.03;
@@ -3179,7 +3194,6 @@ namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 char FUN_006067A0(HWND dialog);
-bool DAT_0082B030 = true;
 
 // FUNCTION: GAMEMD 0x00596300
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -4095,6 +4109,14 @@ void MapGeneratorClass::Load_Settings(void)
 	delete ini;
 	file.Close();
 }
+
+char const * DAT_0082B138[18] = {
+	"CITY01", "CITY02", "CITY03", "CITY04", "CITY05", "CITY06", "CITY07", "CITY08", "CITY09", "CITY10", "CITY11", "CITY12", "CITY13", "CITY14", "CITY15", "CITY16", "CITY17", "CITY18"
+};
+
+char const * DAT_0082B180[7] = {
+	"CIV1", "CIV2", "CIV3", "PICK", "WINI", "BUS", "CAR"
+};
 
 // FUNCTION: GAMEMD 0x00598960
 void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
@@ -7595,8 +7617,6 @@ void MapGeneratorClass::Generate_Urban_Roads(DynamicVectorClass<Cell> const & ce
 	}
 }
 
-extern char const * DAT_0082B138[18];
-
 // FUNCTION: GAMEMD 0x005A6510
 void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> & cells)
 {
@@ -9134,42 +9154,6 @@ void Init_Dirt_Roads(void)
 // SYNTHETIC: GAMEMD 0x005AC290
 // ??_GMapRegionClass@@QAEPAXI@Z
 
-int DAT_0082B080[5] = {50, 0, 35, 0, 0};
-
-int DAT_0082B094[5] = {100, 100, 100, 100, 50};
-
-int DAT_0082B0A8[5] = {75, 0, 50, 0, 0};
-
-int DAT_0082B0BC[5] = {100, 25, 100, 100, 100};
-
-int DAT_0082B0D0[5] = {100, 100, 100, 100, 20};
-
-int DAT_0082B0F8[5] = {50, 100, 100, 100, 0};
-
-int DAT_0082B10C[5] = {20, 20, 20, 20, 20};
-
-int DAT_0082B120[5] = {100, 100, 100, 100, 100};
-
 int DAT_00ABED18[5] = {0, 0, 0, 0, 0};
 
 int DAT_00ABED40[5] = {0, 0, 0, 0, 0};
-
-char const * DAT_0082B034[5] = {
-	"TXT_MAP_ARCHIPELAGO", "TXT_MAP_CONTINENT", "TXT_MAP_TEAM_CONTINENTS", "TXT_MAP_INLAND", "TXT_MAP_MOUNTAINOUS"
-};
-
-char const * DAT_0082B048[4] = {
-	"TXT_RESOURCE_LOW", "TXT_RESOURCE_MODERATE", "TXT_RESOURCE_HIGH", "TXT_RESOURCE_EXTREME"
-};
-
-char const * DAT_0082B060[4] = {
-	"TXT_TIME_MORNING", "TXT_TIME_AFTERNOON", "TXT_TIME_DUSK", "TXT_TIME_NIGHT"
-};
-
-char const * DAT_0082B070[4] = {
-	"TXT_MAPSIZE_SMALL", "TXT_MAPSIZE_MEDIUM", "TXT_MAPSIZE_LARGE", "TXT_MAPSIZE_VERY_LARGE"
-};
-
-char const * DAT_0082B138[18] = {
-	"CITY01", "CITY02", "CITY03", "CITY04", "CITY05", "CITY06", "CITY07", "CITY08", "CITY09", "CITY10", "CITY11", "CITY12", "CITY13", "CITY14", "CITY15", "CITY16", "CITY17", "CITY18"
-};

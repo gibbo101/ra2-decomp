@@ -365,7 +365,7 @@ Map::AnimationPalette::~AnimationPalette(void)
 
 // FUNCTION: GAMEMD 0x007692F0
 // WorldDominationTour::Map::Start_Intro
-void Map::Start_Intro(Selection * selection, YRVoices * voices)
+void Map::Start_Intro(Selection * selection, Voices * voices)
 {
 	if (IntroAnim) {
 		voices->Queue(0, true, 0);
