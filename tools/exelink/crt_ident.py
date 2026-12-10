@@ -36,24 +36,34 @@ RELOC_SIZES = {0x06: 4, 0x07: 4, 0x14: 4, 0x0A: 2, 0x0B: 4, 0x09: 2}  # DIR32 DI
 def archive_members(path):
     """[(member name, object bytes)] of a COFF archive, in archive order."""
     data = Path(path).read_bytes()
+    return [(name, data[start:end]) for name, start, end in archive_entries(data)]
+
+
+def archive_entries(data):
+    """Yield member names and payload ranges, excluding the archive indexes."""
     if not data.startswith(b"!<arch>\n"):
-        raise ValueError(f"{path} is not a COFF archive")
-    pos, longnames, out = 8, b"", []
-    while pos + 60 <= len(data):
+        raise ValueError("not a COFF archive")
+    pos, longnames = 8, b""
+    while pos < len(data):
+        if data[pos + 58:pos + 60] != b"`\n":
+            raise ValueError("invalid COFF archive member header")
         name = data[pos:pos + 16].decode("latin-1").rstrip()
         size = int(data[pos + 48:pos + 58])
-        body = data[pos + 60:pos + 60 + size]
-        pos += 60 + size + (size & 1)
+        start = pos + 60
+        end = start + size
+        pos = end + (size & 1)
+        if size < 0 or end > len(data):
+            raise ValueError("truncated COFF archive member")
         if name == "//":
-            longnames = body
-        elif name in ("/", ""):
-            continue
-        else:
+            longnames = data[start:end]
+        elif name not in ("/", ""):
             if name.startswith("/") and name[1:].isdigit():
                 at = int(name[1:])
-                name = longnames[at:longnames.index(b"\0", at)].decode("latin-1")
-            out.append((name.rstrip("/"), body))
-    return out
+                end_name = longnames.find(b"\0", at)
+                if end_name < 0:
+                    end_name = longnames.index(b"/\n", at)
+                name = longnames[at:end_name].decode("latin-1")
+            yield name.rstrip("/"), start, end
 
 
 def code_sections(obj):

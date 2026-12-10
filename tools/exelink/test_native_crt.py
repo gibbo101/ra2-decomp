@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT
+"""Check that the native CRT ordering changes only COFF section names."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from coffgen import set_section_names
+from crt_ident import archive_entries
+from implib import write_archive
+from imports_native import thunk_object
+from native_crt import stage, subsection_order
+from test_crt_ident import obj_with_text
+
+
+def fixture(root):
+    runtime = root / "LIBCMT.LIB"
+    runtime.write_bytes(write_archive("long-runtime-member.obj", [
+        (obj_with_text(b"\xc3"), ["_f"]),
+        (obj_with_text(b"\x90\xc3"), ["_unlisted"]),
+    ]))
+    imports = root / "KERNEL32.LIB"
+    names = ["_First@0", "_Second@0"]
+    imports.write_bytes(write_archive("KERNEL32.dll", [
+        (thunk_object([names]), [*names, *("__imp_" + name for name in names)])
+    ]))
+    layout = {
+        "schema": 1, "tail_start": "0x1000", "unnamed_thunks": 0,
+        "sections": [{"library": runtime.name, "member": "long-runtime-member.obj",
+                      "member_index": 0, "section": 1, "addr": "0x1010", "len": 1, "align": 16,
+                      "comdat": False, "symbols": [["_f", 0]]}],
+        "thunks": [{"addr": "0x0FFA", "name": "_Program@0"}, {"addr": "0x1000", "name": names[0]},
+                   {"addr": "0x1006", "name": names[1]}],
+    }
+    return layout, [runtime], [imports]
+
+
+class NativeCrtTests(unittest.TestCase):
+    def check_archive(self, original, staged, names):
+        archive = original.read_bytes()
+        expected = bytearray(archive)
+        entries = list(archive_entries(archive))
+        for (_, start, end), name in zip(entries, names, strict=True):
+            expected[start:end] = set_section_names(archive[start:end], {1: name})
+        self.assertEqual(staged.read_bytes(), bytes(expected))
+
+    def test_order_preserves_archives_and_grouped_thunk_relocations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, runtime, imports = fixture(root)
+            after_runtime, after_imports = stage(layout, runtime, imports, root / "ordered")
+            self.check_archive(runtime[0], after_runtime[0], [".text$02", ".text$lz"])
+            self.check_archive(imports[0], after_imports[0], [".text$00"])
+
+    def test_stale_member_or_thunk_layout_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, runtime, imports = fixture(root)
+            layout["sections"][0]["len"] = 2
+            with self.assertRaisesRegex(ValueError, "does not match archive section"):
+                stage(layout, runtime, imports, root / "ordered")
+            layout["sections"][0]["len"] = 1
+            layout["thunks"][2]["addr"] = "0x1007"
+            with self.assertRaisesRegex(ValueError, "CRT import thunk layout differs"):
+                stage(layout, runtime, imports, root / "ordered")
+            layout["thunks"][2]["addr"] = "0x1000"
+            with self.assertRaisesRegex(ValueError, "invalid CRT tail order"):
+                subsection_order(layout)
+
+
+if __name__ == "__main__":
+    unittest.main()

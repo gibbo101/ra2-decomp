@@ -147,15 +147,26 @@ class LinkDiagTests(unittest.TestCase):
             self.assertEqual(json.loads((out / "report.json").read_text())["retail_imports"],
                              {"links": 1, "slots_match": True})
 
-    def test_full_retail_link_uses_retail_imports(self):
+    def test_full_retail_link_uses_prepared_crt_order_and_retail_imports(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "link"
+            out = Path(tmp).resolve() / "link"
+            layout = Path(tmp) / "crt_tail_layout.json"
+            layout.write_text('{"schema": 1}')
+            runtime = out / "native-crt/LIBCMT.LIB"
+            thunks = out / "native-crt/KERNEL32.LIB"
             with (patch.object(link_diag.paths, "WORK", Path(tmp)),
+                  patch.object(link_diag.paths, "TAIL_LAYOUT", layout),
                   patch.object(link_diag, "retail_object_order", return_value=[]),
-                  patch("native_resources.build", return_value=out / "resources.obj")):
+                  patch("native_resources.build", return_value=out / "resources.obj"),
+                  patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
                 args, = self.strict_rsp(out, ["--retail-link"])
+            self.assertEqual(crt.call_args.args[0], {"schema": 1})
+            self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
             self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
             self.assertIn(f'"{link_diag.wine_path(out / "resources.obj")}"', args)
+            self.assertLess(args.index(f'"{link_diag.wine_path(thunks)}"'),
+                            args.index(f'"{link_diag.wine_path(runtime)}"'))
+            self.assertNotIn("LIBCMT.LIB", args)
 
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):

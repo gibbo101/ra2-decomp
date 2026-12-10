@@ -151,7 +151,8 @@ At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original
 #### The original's link settings
 
 `--retail-link` (with `--strict`) links with the settings the original's image records:
-`--retail-order`, `--retail-debug` and the resources (`--artwork-from`, by default the original).
+`--retail-order`, `--retail-debug`, `--retail-imports` and the resources
+(`--artwork-from`, by default the original).
 
 - `--retail-debug` passes `/DEBUG /PDB:NONE`. LINK then stores MISC, FPO and CodeView debug
   directory entries after the IAT, at the same offset as in the original, and appends the debug
@@ -159,13 +160,12 @@ At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original
   adds a COFF entry, which the original lacks. Every entry in the original has a file offset and
   no address, and its CodeView entry is about 30 MB long, which means the CodeView data was in
   the image rather than in a PDB. The `.rdata` drift then starts at the `ISO_TILE_PIXEL` copies.
-- The original's IAT order is not the order of first reference, which LINK uses for the thunks.
-  LINK takes the IAT order from its own internal structures, and it changes with the
-  libraries' search passes. Adding LIBCMT, for example, reverses OLE32's order, although no CRT
-  function imports from OLE32. No link option was found that reproduces the original's order.
-  `--retail-imports` requests the imports with `/INCLUDE` in an order calibrated by an extra
-  link (`import_order.py`). Every slot then matches, but only 126 of the 371 thunks remain in
-  order, so `--retail-link` leaves it out.
+- `--retail-imports` stages the IAT and lookup tables in retail order. With `--retail-order`,
+  the first run of import thunks follows the program code, with CRT thunks still in archives.
+  If `prepare.py` has written `build/exelink/inputs/crt_tail_layout.json`, `--retail-link`
+  orders the CRT archive sections and the later thunk runs via named `.text$` subsections.
+  The staged archives keep their original index, symbols and COMDAT selection. Use
+  `--crt-layout PATH` to select a layout from a separate prepared build.
 - `.rsrc`: LINK writes the CD's resource layout. The digital release's `.rsrc` was rewritten after
   the link: its debug directory still gives the CD's file offsets.
 - These fields are not set by link options. The timestamp is the link time, and VC6 LINK has no
