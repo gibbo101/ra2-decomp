@@ -21,19 +21,19 @@ class WWMouseClass : public Mouse {
 		virtual ~WWMouseClass(void) override;
 
 		virtual void Set_Cursor(Point2D const & hotspot, ShapeSet const * cursor, int shape) override;
-		virtual bool Is_Hidden(void) const override;
+		virtual bool Is_Hidden(void) const override { return RefCount < 0; }
 		virtual void Hide_Mouse(void) override;
 		virtual void Show_Mouse(void) override;
 		virtual void Release_Mouse(void) override;
 		virtual void Capture_Mouse(void) override;
-		virtual bool Is_Captured(void) const override;
+		virtual bool Is_Captured(void) const override { return field_10; }
 		virtual void Conditional_Hide_Mouse(Rect region) override;
 		virtual void Conditional_Show_Mouse(void) override;
 		virtual int Get_Mouse_State(void) const override;
-		virtual int Get_Mouse_X(void) const override;
-		virtual int Get_Mouse_Y(void) const override;
-		virtual Point2D Get_Mouse_Point(void) const override;
-		virtual void Set_Mouse_Point(int x, int y) override;
+		virtual int Get_Mouse_X(void) const override { return field_1C; }
+		virtual int Get_Mouse_Y(void) const override { return field_20; }
+		virtual Point2D Get_Mouse_Point(void) const override { return Point2D(field_1C, field_20); }
+		virtual void Set_Mouse_Point(int x, int y) override { field_1C = x; field_20 = y; }
 		virtual void Draw_Mouse(Surface * scr, bool issidebarsurface = false) override;
 		virtual void Erase_Mouse(Surface * scr, bool issidebarsurface = false) override;
 		virtual void Convert_Coordinate(int & x, int & y) const override;
