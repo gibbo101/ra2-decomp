@@ -21,10 +21,14 @@ the COMDATs the original does not contain. With --retail-order it also compares 
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
 link recorded in --placement (default build/exelink/hybrid/placement.json).
 
+--retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
+requests the imports so that each takes the original's IAT slot, at the cost of the thunk order.
+--retail-link combines --retail-order, --retail-debug and resources whose artwork comes from the original.
+
 Usage:
   tools/exelink/build.py
   tools/exelink/link_diag.py --objdir OBJDIR [--strict [--retail-order [--placement FILE]] [--opt ARG]...
-                             [--keep-manifest]]
+                             [--keep-manifest] [--retail-debug] [--retail-imports] [--retail-link]]
                              [--out DIR] [--json FILE]
 """
 
@@ -51,6 +55,9 @@ IMPORT_LIBS = ["KERNEL32.LIB", "USER32.LIB", "GDI32.LIB", "ADVAPI32.LIB", "SHELL
                "DSOUND.LIB", "VERSION.LIB", "COMCTL32.LIB", "IMM32.LIB"]
 LINK_FLAGS = ["/NOLOGO", "/SUBSYSTEM:WINDOWS", "/FIXED", "/BASE:0x400000",
               "/INCREMENTAL:NO", "/MACHINE:IX86"]
+# CodeView kept in the image rather than a PDB: LINK writes the MISC, FPO and CodeView debug
+# directory after the IAT in .rdata, as in the original.
+RETAIL_DEBUG = ["/DEBUG", "/PDB:NONE"]
 # Retail code range of the statically linked CRT and COMSUPP block. A
 # placeholder FUN_<addr> inside it names a toolchain-library function.
 CRT_CODE = (0x7C8A8E, 0x7E1000)
@@ -234,6 +241,9 @@ def print_data_layout(data):
     for name, s in data["headers"]["sections"].items():
         print(f"  {name:<7} original {s['original'][1] if s['original'] else '-':>8}  "
               f"linked {s['linked'][1] if s['linked'] else '-':>8}")
+    differ = [name for name, (a, b) in data["headers"].get("fields", {}).items() if a != b]
+    if "fields" in data["headers"]:
+        print("header fields that differ: " + (", ".join(differ) or "none"))
 
 
 def manifest_includes(objects, rows):
@@ -247,7 +257,8 @@ def manifest_includes(objects, rows):
     return [f'"/INCLUDE:{name}"' for name in sorted(found)]
 
 
-def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False):
+def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
+             debug=False, import_options=()):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     bink = build_bink_lib(vc6, env, out)
@@ -261,8 +272,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     flags = ["/OPT:REF", "/OPT:NOICF"] if strict else ["/FORCE", "/OPT:NOREF"]
     if opt:
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
-    lines = LINK_FLAGS + flags + [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
-    lines += includes
+    lines = LINK_FLAGS + flags + (RETAIL_DEBUG if debug else [])
+    lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
+    lines += includes + list(import_options)
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
@@ -282,6 +294,22 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     for name in TOOL_LIBS:
         library_names |= archive_symbols(libdir / name)
     return log, proc.returncode, image.is_file(), library_names, len(objects)
+
+
+def retail_import_options(reference, calibrated=None):
+    """/INCLUDE options that request each import in the reference image's IAT order; with a
+    calibration image linked from the uncalibrated options, the order that lands each in its slot."""
+    import import_order
+
+    return import_order.options(import_order.import_slots(reference),
+                                import_order.import_slots(calibrated) if calibrated else None,
+                                import_order.linker_symbols(paths.LIBDIR))
+
+
+def imports_match(reference, image):
+    import import_order
+
+    return import_order.import_slots(reference) == import_order.import_slots(image)
 
 
 def unix_object(name, objdir):
@@ -331,23 +359,48 @@ def main(argv=None):
     ap.add_argument("--placement", type=Path, default=paths.WORK / "hybrid/placement.json",
                     help="with --retail-order: a source-data link's placement.json, the original's data addresses")
     ap.add_argument("--artwork-from", type=Path, help="with --strict: link native Win32 resources using artwork from this game executable")
+    ap.add_argument("--retail-debug", action="store_true",
+                    help="with --strict: link /DEBUG /PDB:NONE, giving the original's debug directory")
+    ap.add_argument("--retail-imports", action="store_true",
+                    help="with --strict: request the imports so that each takes its IAT slot in the original "
+                         "(a calibration link, then the final link)")
+    ap.add_argument("--retail-link", action="store_true",
+                    help="with --strict: --retail-order, --retail-debug and, unless --artwork-from is given, "
+                         "resources with artwork from the original")
     ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
     args = ap.parse_args(argv)
-    if (args.artwork_from or args.retail_order or args.keep_manifest) and not args.strict:
-        ap.error("--artwork-from, --retail-order and --keep-manifest require --strict")
+    if args.retail_link:
+        args.retail_order = args.retail_debug = True
+        args.artwork_from = args.artwork_from or paths.RETAIL
+    if (args.artwork_from or args.retail_order or args.keep_manifest or args.retail_debug
+            or args.retail_imports) and not args.strict:
+        ap.error("--artwork-from, --retail-order, --keep-manifest and --retail-* require --strict")
     objdir = args.objdir.resolve()
     out = (args.out or paths.WORK / ("link_strict" if args.strict else "link_diag")).resolve()
     if args.artwork_from and paths.WORK.resolve() not in out.parents:
         ap.error("artwork-derived outputs must stay under build/exelink/")
+    imports = None
     try:
-        log, code, linked, library_names, nobj = run_link(objdir, out, args.strict, args.artwork_from,
-                                                          args.retail_order, args.opt, args.keep_manifest)
+        link = lambda options=(): run_link(objdir, out, args.strict, args.artwork_from, args.retail_order,
+                                           args.opt, args.keep_manifest, args.retail_debug, options)
+        if args.retail_imports:
+            options = retail_import_options(paths.RETAIL)
+            log, code, linked, library_names, nobj = link(options)
+            imports = {"links": 1, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
+            if linked and not imports["slots_match"]:
+                options = retail_import_options(paths.RETAIL, out / "strict.exe")
+                log, code, linked, library_names, nobj = link(options)
+                imports = {"links": 2, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
+        else:
+            log, code, linked, library_names, nobj = link()
     except (OSError, ValueError, VerifyError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
     result = report(log, library_names, objdir)
     result.update({"objects": nobj, "strict": args.strict, "link_exit_code": code, "image_written": linked})
+    if imports is not None:
+        result["retail_imports"] = imports
     if args.strict and linked and (out / "strict.map").is_file():
         result["layout"], addresses = layout_report(out / "strict.map", project_rows())
         if args.retail_order:
@@ -360,6 +413,9 @@ def main(argv=None):
         print(f"  {kind:<9} {result['counts'][kind]:>6}   ({result['with_address'][kind]} name a retail "
               f"address; {result['distinct_addresses'][kind]} distinct)")
     print(f"duplicate definitions: {result['duplicate_definitions']}")
+    if imports is not None:
+        print(f"retail import order: {imports['links']} link(s), every IAT slot "
+              + ("matches the original" if imports["slots_match"] else "does NOT match the original"))
     if "layout" in result:
         lay = result["layout"]
         drift = lay["first_drift"]

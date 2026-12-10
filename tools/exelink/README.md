@@ -107,22 +107,25 @@ At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original
 | .bss    | 5,626 | 5,575  | 2,124    | 473            | 349 of 373       | 82                         |
 
 - In `.rdata`, symbols start 84 bytes early. After its IAT, the original has three debug
-  directory entries (MISC, FPO, CodeView), which a link without `/DEBUG` lacks. Then 115
+  directory entries (MISC, FPO, CodeView), which a link without `/DEBUG` lacks
+  (`--retail-debug` adds them). Then 115
   sources each add 8 bytes: their copies of `ISO_TILE_PIXEL_W` and `ISO_TILE_PIXEL_H`. In the
   original, `ISO_TILE_SIZE` and `ONE_RAD` are adjacent, so it has no room for these copies. RTTI records account for 328 of the
   636 spacing breaks. The original also holds 183 GUIDs from DXGUID.LIB; the objects reference
   only 4 of them.
 - In `.data`, symbols start 0x70 bytes late, after a `.CRT$XCU` table of 3,963 slots where
   the original's spans 3,944. 21 of the slots call `_$E` initialisers that have none in the
-  original. The 3,942 initialisers the original's table identifies are all found, and 3,933 of
+  original. Two of the original's slots call functions that the source defines as ordinary
+  functions: 0x006339A0 in planmgr and 0x006CAE00 in super. The CRT tables that follow are 56
+  bytes in both images. The 3,942 initialisers the original's table identifies are all found, and 3,933 of
   them are in order. Type descriptors (`??_R0`, 271 breaks) and string literals (223) account for most of the
   remaining drift.
 - `.bss`: 4,706 of the 5,101 spacing breaks are inside a module, and 3,605 of those are next to
   one of the 14 header constants (`RAD_90`, `RECT_NONE`, `CELL_NONE`, ...). The original puts
   these constants in one fixed order in 227 modules. The link uses a different fixed order.
-- Imports: both images have the same 15 DLLs in the same order, the same 371 functions and the
-  same IAT size. Only 3 of the DLLs list their functions in the same order, and 70 functions sit
-  at their original IAT offset. 367 of the 371 thunks are in order.
+- Imports: both images have the same 15 DLLs in the same order, the same 371 functions, the
+  same hints and the same IAT size. Only 3 of the DLLs list their functions in the same order, and
+  70 functions sit at their original IAT offset. 367 of the 371 thunks are in order.
 - Sizes: `.rdata` is 5,904 bytes short and `.data` is 38,304 bytes short (5,616 of them in
   initialised data). The unpinned link has no `.rsrc`, because it links resources only with
   `--artwork-from`. Neither image has a relocation section (`/FIXED`).
@@ -132,6 +135,38 @@ At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original
   other direction, 389 of the project's data definitions have no original address, 230 of them
   the `ISO_TILE_PIXEL` copies. 75,626 bytes of the original's `.rdata` and `.data` (17,548 and
   58,078) are in no placed piece.
+
+#### The original's link settings
+
+`--retail-link` (with `--strict`) links with the settings the original's image records:
+`--retail-order`, `--retail-debug` and the resources (`--artwork-from`, by default the original).
+
+- `--retail-debug` passes `/DEBUG /PDB:NONE`. LINK then stores MISC, FPO and CodeView debug
+  directory entries after the IAT, at the same offset as in the original, and appends the debug
+  data after the sections. With a PDB, LINK writes only a CodeView entry. `/DEBUGTYPE:BOTH`
+  adds a COFF entry, which the original lacks. Every entry in the original has a file offset and
+  no address, and its CodeView entry is about 30 MB long, which means the CodeView data was in
+  the image rather than in a PDB. The `.rdata` drift then starts at the `ISO_TILE_PIXEL` copies.
+- The original's IAT order is not the order of first reference, which LINK uses for the thunks.
+  LINK takes the IAT order from its own internal structures, and it changes with the
+  libraries' search passes. Adding LIBCMT, for example, reverses OLE32's order, although no CRT
+  function imports from OLE32. No link option was found that reproduces the original's order.
+  `--retail-imports` requests the imports with `/INCLUDE` in an order calibrated by an extra
+  link (`import_order.py`). Every slot then matches, but only 126 of the 371 thunks remain in
+  order, so `--retail-link` leaves it out.
+- `.rsrc`: LINK writes the CD's resource layout. The digital release's `.rsrc` was rewritten after
+  the link: its debug directory still gives the CD's file offsets.
+- These fields are not set by link options. The timestamp is the link time, and VC6 LINK has no
+  option for it. The `DEBUG_STRIPPED` flag (0x200), a debug directory that lists only the MISC
+  entry, and the MISC record naming `tsun.dbg` come from the tool that split the symbols into a
+  `.dbg` file. LINK writes a checksum only with `/RELEASE`. The checksum in each release is a
+  post-link value that matches neither release's final file.
+- The 10,288-byte security directory is an Authenticode signature (SHA-256, DigiCert
+  timestamp, certificate issued in 2023) that the digital release appended after the MISC
+  record. The CD image does not have it.
+- The linker version (6.0), subsystem and its version, OS version, stack and heap sizes, image
+  base, section and file alignment, and the section order already match. `report.json`'s
+  `data_layout.headers.fields` compares each field.
 
 ## How it keeps the image honest
 

@@ -166,6 +166,19 @@ class MeasureTests(unittest.TestCase):
 
 
 class ImageTests(unittest.TestCase):
+    def test_debug_entries_counts_stored_entries_beyond_a_stripped_directory(self):
+        entries = b"".join(struct.pack("<IIHHIIII", 0, 0, 0, 0, kind, 16, 0, 0) for kind in (4, 3, 2))
+        body = bytes(16) + entries + bytes(16)
+        stripped = data_layout.Image(pe([(".rdata", 0x1000, body)], {6: (0x1010, 28)}, characteristics=0x30F))
+        linked = data_layout.Image(pe([(".rdata", 0x1000, body)], {6: (0x1010, 84)}))
+        self.assertEqual(data_layout.debug_entries(stripped),
+                         {"listed": ["MISC"], "stored": ["MISC", "FPO", "CodeView"]})
+        self.assertEqual(data_layout.debug_entries(linked)["listed"], ["MISC", "FPO", "CodeView"])
+        fields = data_layout.header_fields(stripped, linked)
+        self.assertEqual(fields["characteristics"], [0x30F, 0x10F])
+        self.assertEqual(fields["section_order"], [[".rdata"], [".rdata"]])
+        self.assertEqual(fields["stack"], [[0, 0], [0, 0]])
+
     def test_imports_compare_order_and_slots(self):
         dlls = [("KERNEL32.dll", ["Sleep", "ExitProcess"]), ("WSOCK32.dll", [7])]
         body, directory, iat = import_section(0x1000, dlls)

@@ -74,6 +74,15 @@ def options(reference, calibrated, symbols):
     return flags
 
 
+def linker_symbols(libdir):
+    """{(DLL stem, export name or ordinal): decorated symbol} for the import libraries and Bink."""
+    symbols = tail_layout.decorated_names(libdir)
+    dll, exports = implib.parse_def(paths.BINKDEF.read_text(encoding="latin-1"))
+    for name, ordinal in exports:
+        symbols[dll.lower(), ordinal if ordinal is not None else name] = name
+    return symbols
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
@@ -90,10 +99,7 @@ def main(argv=None):
                 raise ValueError("DLL order or relative import address table slots differ")
             print(f"{sum(map(len, ref.values()))} import slots match")
             return 0
-        symbols = tail_layout.decorated_names(args.libdir)
-        dll, exports = implib.parse_def(paths.BINKDEF.read_text(encoding="latin-1"))
-        for name, ordinal in exports:
-            symbols[dll.lower(), ordinal if ordinal is not None else name] = name
+        symbols = linker_symbols(args.libdir)
         calibrated = import_slots(args.calibrated) if args.calibrated else None
         print("\n".join(options(ref, calibrated, symbols)))
     except (ValueError, OSError, pefile.PEFormatError) as exc:

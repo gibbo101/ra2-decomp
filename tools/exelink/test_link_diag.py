@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+import unittest.mock
 from unittest.mock import patch
 
 import link_diag
@@ -106,6 +107,49 @@ class LinkDiagTests(unittest.TestCase):
             report = json.loads((out / "report.json").read_text())
             self.assertFalse(report["image_written"])
             self.assertEqual(report["unresolved_total"], 10)
+
+    def strict_rsp(self, out, extra=(), retail_match=(True,)):
+        """Run a mocked strict link with `extra` options; returns each link's response lines."""
+        rsps = []
+
+        def run(*_args, **_kwargs):
+            rsps.append((out / "link.rsp").read_text().splitlines())
+            (out / "strict.exe").touch()
+            proc = unittest.mock.Mock(returncode=0, stdout=b"")
+            return proc
+
+        with (patch.object(link_diag, "object_paths", return_value=[]),
+              patch.object(link_diag, "archive_symbols", return_value=set()),
+              patch.object(link_diag, "layout_report", return_value=({}, {})),
+              patch.object(link_diag, "retail_import_options",
+                           side_effect=lambda ref, calibrated=None: ["/INCLUDE:" + ("b" if calibrated else "a")]),
+              patch.object(link_diag, "imports_match", side_effect=list(retail_match)),
+              patch.object(link_diag.subprocess, "run", side_effect=run)):
+            with patch("builtins.print"):
+                link_diag.main(["--strict", "--out", str(out), *extra])
+        return rsps
+
+    def test_retail_debug_keeps_codeview_in_the_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plain, = self.strict_rsp(Path(tmp))
+            debug, = self.strict_rsp(Path(tmp), ["--retail-debug"])
+        self.assertNotIn("/DEBUG", plain)
+        self.assertEqual(debug[debug.index("/DEBUG") + 1], "/PDB:NONE")
+
+    def test_retail_imports_relinks_with_calibrated_order_only_when_needed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            first, second = self.strict_rsp(out, ["--retail-imports"], retail_match=(False, True))
+            self.assertIn("/INCLUDE:a", first)
+            self.assertIn("/INCLUDE:b", second)
+            self.assertEqual(json.loads((out / "report.json").read_text())["retail_imports"],
+                             {"links": 2, "slots_match": True})
+            self.assertEqual(len(self.strict_rsp(out, ["--retail-imports"], retail_match=(True,))), 1)
+
+    def test_retail_options_need_a_strict_link(self):
+        for flag in ("--retail-debug", "--retail-imports", "--retail-link"):
+            with self.subTest(flag=flag), patch("sys.stderr"), self.assertRaises(SystemExit):
+                link_diag.main([flag])
 
     def test_archive_symbols_reads_first_linker_member(self):
         names = [b"_a", b"__imp__b@4"]

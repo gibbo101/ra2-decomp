@@ -33,6 +33,13 @@ GROUPS = (".rdata", ".data", ".bss")
 SEPARATE = ("import", "initialiser")
 SAMPLES = 12
 DIRECTORIES = {0: "export", 1: "import", 2: "resource", 4: "security", 5: "relocation", 6: "debug", 12: "iat"}
+# Optional-header fields by offset and format, from the linker version to the heap commit size.
+OPTIONAL_FIELDS = (("linker_version", 2, "<BB"), ("entry_point", 16, "<I"), ("section_alignment", 32, "<I"),
+                   ("file_alignment", 36, "<I"), ("os_version", 40, "<HH"), ("image_version", 44, "<HH"),
+                   ("subsystem_version", 48, "<HH"), ("image_size", 56, "<I"), ("headers_size", 60, "<I"),
+                   ("checksum", 64, "<I"), ("subsystem", 68, "<H"), ("dll_characteristics", 70, "<H"),
+                   ("stack", 72, "<II"), ("heap", 80, "<II"))
+DEBUG_TYPES = {1: "COFF", 2: "CodeView", 3: "FPO", 4: "MISC"}
 
 
 def normal_name(name):
@@ -77,6 +84,11 @@ class Image:
         self.characteristics, = struct.unpack_from("<H", data, peoff + 22)
         optsize, = struct.unpack_from("<H", data, peoff + 20)
         opt = peoff + 24
+        self.fields = {"timestamp": struct.unpack_from("<I", data, peoff + 8)[0],
+                       "characteristics": self.characteristics}
+        for name, offset, form in OPTIONAL_FIELDS:
+            value = struct.unpack_from(form, data, opt + offset)
+            self.fields[name] = list(value) if len(value) > 1 else value[0]
         self.base, = struct.unpack_from("<I", data, opt + 28)
         count, = struct.unpack_from("<I", data, opt + 92)
         self.directories = [struct.unpack_from("<II", data, opt + 96 + 8 * i) for i in range(min(count, 16))]
@@ -339,8 +351,29 @@ def compare_thunks(thunks, rows):
             "first": list(placed[0]) if placed else None}
 
 
+def debug_entries(image):
+    """Types of the debug directory entries stored from the debug directory's address: the
+    directory's own count, and the run of well-formed entries that a stripped image no longer counts."""
+    rva, size = image.directories[6]
+    entries = []
+    while rva and (raw := image.read(image.base + rva + 28 * len(entries), 28)):
+        flags, stamp, _, _, kind = struct.unpack_from("<IIHHI", raw)
+        if flags or stamp != image.fields["timestamp"] or kind not in DEBUG_TYPES:
+            break
+        entries.append(DEBUG_TYPES[kind])
+    return {"listed": entries[:size // 28], "stored": entries}
+
+
+def header_fields(retail, image):
+    """{field: [original, linked]} for the PE header fields LINK sets."""
+    fields = {k: [v, image.fields.get(k)] for k, v in retail.fields.items()}
+    fields["section_order"] = [[s[0] for s in retail.sections], [s[0] for s in image.sections]]
+    fields["debug_entries"] = [debug_entries(retail), debug_entries(image)]
+    return fields
+
+
 def headers(retail, image):
-    """Section sizes and data directories of both images."""
+    """Section sizes, data directories and header fields of both images."""
     table = {}
     for name in dict.fromkeys([s[0] for s in retail.sections] + [s[0] for s in image.sections]):
         a, b = retail.section(name), image.section(name)
@@ -348,7 +381,8 @@ def headers(retail, image):
     dirs = {DIRECTORIES.get(i, str(i)): [list(retail.directories[i]), list(image.directories[i])]
             for i in range(16) if any(retail.directories[i]) or any(image.directories[i])}
     return {"sections": table, "directories": dirs,
-            "characteristics": [retail.characteristics, image.characteristics]}
+            "characteristics": [retail.characteristics, image.characteristics],
+            "fields": header_fields(retail, image)}
 
 
 def unknown_bytes(pieces, retail):
