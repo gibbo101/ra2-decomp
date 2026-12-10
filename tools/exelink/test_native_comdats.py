@@ -27,6 +27,38 @@ def fixture(unmatched=False, dependent=".debug$S"):
 
 
 class NativeComdatTests(unittest.TestCase):
+    def test_identical_earlier_comdat_is_not_a_barrier(self):
+        shared = b"\xe8\0\0\0\0\xc3\xcc\xcc"
+        owner = ObjectWriter()
+        owner.add_code_comdat(["_shared"], 8, align=8, fill=shared, relocs=[(1, "_target", REL_REL32)])
+        first_object = owner.build()
+        text = bytes([1] * 8 + [2] * 8) + shared
+        earlier = {}
+        list(order_groups(first_object, CoffObject(first_object), {"_shared": [(0x401010, 6)]},
+                          text, 0x401000, earlier))
+        entries = {"_first": [(0x401000, 8)], "_second": [(0x401008, 8)]}
+        for target, expected in (("_target", [[3, 1]]), ("_different_target", [])):
+            writer = ObjectWriter()
+            writer.add_code_comdat(["_second"], 8, align=8, fill=2)
+            writer.add_code_comdat(["_shared"], 8, align=8, fill=shared, relocs=[(1, target, REL_REL32)])
+            writer.add_code_comdat(["_first"], 8, align=8, fill=1)
+            raw = writer.build()
+            with self.subTest(target=target):
+                self.assertEqual(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000, dict(earlier))),
+                                 expected)
+                self.assertFalse(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)))
+
+    def test_leaves_already_ordered_neighbours_out_of_a_permutation(self):
+        writer = ObjectWriter()
+        writer.add_code_comdat(["_second"], 8, align=8, fill=2)
+        writer.add_code_comdat(["_first"], 8, align=8, fill=1)
+        writer.add_code_comdat(["_third"], 8, align=8, fill=3)
+        raw = writer.build()
+        text = bytes([1] * 8 + [2] * 8 + [3] * 8)
+        entries = {name: [(0x401000 + index * 8, 8)]
+                   for index, name in enumerate(("_first", "_second", "_third"))}
+        self.assertEqual(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)), [[2, 1]])
+
     def test_order_rewrites_only_section_inventory_and_association(self):
         raw, text, entries = fixture()
         obj = CoffObject(raw)

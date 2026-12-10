@@ -6,7 +6,8 @@ from collections import defaultdict
 from itertools import groupby
 
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import CLASS_STATIC, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, read_symbols, section_alignment
+from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
+                     read_symbols, section_alignment)
 import paths
 from verify_vtable import load_pe
 
@@ -35,14 +36,53 @@ def retail_slot(data, section, entries, text, base):
     return None
 
 
-def order_groups(data, obj, entries, text, base):
-    """Find permutations of adjacent code slots in both the object and retail."""
+def code_signature(obj, section):
+    targets = [obj.by_index.get(rel.symbol) for rel in section.relocs]
+    if any(symbol is None or symbol.storage != STORAGE_EXTERNAL for symbol in targets):
+        return None
+    relocs = tuple((rel.offset, rel.type, symbol.name) for rel, symbol in zip(section.relocs, targets))
+    return section.data, section.flags, relocs
+
+
+def code_slots(data, obj, entries, text, base, earlier):
     definitions = defaultdict(list)
     for symbol in obj.symbols:
         if symbol.storage == STORAGE_EXTERNAL and symbol.section > 0 and symbol.value == 0:
-            definitions[symbol.section].extend(entries.get(symbol.name, ()))
-    parts = [(s.number, retail_slot(data, s, definitions[s.number], text, base))
-             for s in obj.sections if s.name == ".text" and s.is_code and s.data]
+            definitions[symbol.section].append(symbol.name)
+    table, = struct.unpack_from("<I", data, 8)
+    any_sections = {section for index, name, value, section, storage, auxiliary in read_symbols(data)
+                    if section > 0 and name == ".text" and value == 0 and storage == CLASS_STATIC
+                    and auxiliary == 1 and data[table + 18 * index + 32] == COMDAT_ANY}
+
+    parts, first_definitions = [], {}
+    for section in obj.sections:
+        if not section.is_code or not section.data:
+            continue
+        names = definitions[section.number]
+        plain = section.name == ".text"
+        known = [entry for name in names for entry in entries.get(name, ())]
+        slot = retail_slot(data, section, known, text, base) if plain else None
+        signature = None
+        if plain and section.number in any_sections and len(names) == 1:
+            name, = names
+            signature = code_signature(obj, section)
+            # An unannotated copy of an earlier verified ANY definition adds
+            # no slot. Require the same code and external relocation targets.
+            if not known and signature is not None and earlier.get(name) == signature:
+                continue
+        for name in names:
+            first_definitions.setdefault(name, signature if slot is not None else None)
+        if plain:
+            parts.append((section.number, slot))
+
+    for name, signature in first_definitions.items():
+        earlier.setdefault(name, signature)
+    return parts
+
+
+def order_groups(data, obj, entries, text, base, earlier=None):
+    """Find permutations of adjacent code slots in both the object and retail."""
+    parts = code_slots(data, obj, entries, text, base, earlier if earlier is not None else {})
 
     for eligible, block in groupby(parts, key=lambda part: part[1] is not None):
         if not eligible:
@@ -60,8 +100,18 @@ def order_groups(data, obj, entries, text, base):
             if group == sorted(group):
                 continue
             slots = [ranks[section] for section in group]
-            if max(slots) - min(slots) + 1 == len(group):
-                yield group
+            first = min(slots)
+            if max(slots) - first + 1 != len(group):
+                continue
+            # Only move disconnected parts of the permutation that need it.
+            # An already ordered neighbour may have a different COMDAT family.
+            start, furthest = 0, -1
+            for end, slot in enumerate(slots):
+                furthest = max(furthest, slot - first)
+                if furthest == end:
+                    if start < end:
+                        yield group[start:end + 1]
+                    start = end + 1
 
 
 def reorder(data, obj, groups):
@@ -122,21 +172,19 @@ def stage(objects, objdir, out, rows):
             key = row["source"][:-4] + ".obj"
             by_source[key][row["symbol"]].append((row["address"], row["size"]))
 
-    staged = []
+    staged, earlier = [], {}
     for path in objects:
         relative = path.relative_to(objdir).as_posix() if path.is_relative_to(objdir) else None
-        entries = by_source.get(relative)
-        if entries:
-            data = path.read_bytes()
-            machine, _, _, _, _, optional, _ = struct.unpack_from("<HHIIIHH", data)
-            if machine == I386 and not optional:
-                obj = CoffObject(data)
-                groups = list(order_groups(data, obj, entries, text, base))
-                if groups:
-                    reordered = reorder(data, obj, groups)
-                    if reordered != data:
-                        path = out / "ordered-comdats" / relative
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_bytes(reordered)
+        data = path.read_bytes()
+        machine, _, _, _, _, optional, _ = struct.unpack_from("<HHIIIHH", data)
+        if machine == I386 and not optional:
+            obj = CoffObject(data)
+            groups = list(order_groups(data, obj, by_source.get(relative, {}), text, base, earlier))
+            if groups:
+                reordered = reorder(data, obj, groups)
+                if reordered != data:
+                    path = out / "ordered-comdats" / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(reordered)
         staged.append(path)
     return staged
