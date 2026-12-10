@@ -69,8 +69,8 @@ class MPCooperative : public MultiplayerGameMode
 		void FUN_005C21D0(HWND dialog, bool flag);
 		bool FUN_005C3EC0(void);
 		int FUN_005C2D00(int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied);
-		int FUN_005C34F0(void);
-		int FUN_005C35F0(void);
+		virtual int RandomHumanCountryIndex(void) override;
+		virtual int RandomAICountryIndex(void) override;
 		void FUN_005C23B0(HWND dialog, int control);
 
 		CoopCampaignClass * Current;

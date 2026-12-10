@@ -1062,7 +1062,7 @@ bool MPCooperative::AllyTeams(void)
 }
 
 // FUNCTION: GAMEMD 0x005C34F0
-int MPCooperative::FUN_005C34F0(void)
+int MPCooperative::RandomHumanCountryIndex(void)
 {
 	int total = HouseTypes.Count();
 	bool found = false;
@@ -1094,7 +1094,7 @@ int MPCooperative::FUN_005C34F0(void)
 }
 
 // FUNCTION: GAMEMD 0x005C35F0
-int MPCooperative::FUN_005C35F0(void)
+int MPCooperative::RandomAICountryIndex(void)
 {
 	int total = HouseTypes.Count();
 	bool found = false;
