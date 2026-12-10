@@ -205,6 +205,41 @@ class LinkDiagTests(unittest.TestCase):
             placement["symbols"].append([".rdata", 0x120, 8, "c", "global", "middle.obj"])
             self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement), original)
 
+    def test_writable_data_only_object_uses_plain_section_neighbours(self):
+        from implib import _coff, _Names, _sym
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            left, other, pooled, right, table = (
+                root / name for name in ("cpu.obj", "recovered/cpu.obj", "pool.obj",
+                                         "codec.obj", "tables.obj")
+            )
+            other.parent.mkdir()
+            for path, symbols, sections in [
+                (left, [("cpu", 0)], [(".data", 0xC0300040, bytes(8), [])]),
+                (other, [("cpu", 0)], [(".text", 0x60300020, bytes(8), [])]),
+                (pooled, [("string", 0)], [(".data", 0xC0301040, bytes(8), [])]),
+                (right, [("codec", 0)], [(".data", 0xC0300040, bytes(8), [])]),
+                (table, [("first", 0), ("second", 8)], [(".data", 0xC0300040, bytes(16), [])]),
+            ]:
+                names = _Names()
+                entries = [_sym(names, name, value, 1, 2) for name, value in symbols]
+                path.write_bytes(_coff(sections, entries, bytes(names.table)))
+            original = [left, other, pooled, right, table]
+            code = {left, other, pooled, right}
+            placement = {"symbols": [
+                [".data", 0x100, 8, "cpu", "global", "cpu.obj"],
+                [".data", 0x100, 8, "string", "global", "pool.obj"],
+                [".data", 0x108, 8, "first", "global", "tables.obj"],
+                [".data", 0x110, 8, "second", "global", "tables.obj"],
+                [".data", 0x118, 8, "codec", "global", "codec.obj"],
+            ]}
+            self.assertEqual(link_diag.order_writable_objects(original, code, placement),
+                             [left, other, pooled, table, right])
+            # The same owner and symbol sizes do not suffice if their offsets changed.
+            placement["symbols"][3][1] += 1
+            self.assertEqual(link_diag.order_writable_objects(original, code, placement), original)
+
     def test_data_layout_needs_a_placement(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(link_diag.data_layout_report(Path(tmp), Path(tmp), {}, Path(tmp) / "placement.json"))

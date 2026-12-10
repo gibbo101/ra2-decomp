@@ -20,7 +20,8 @@ the import libraries before the runtime. --opt replaces the /OPT switches. --kee
 the COMDATs the original does not contain. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
 link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
---retail-order also places read-only, data-only objects between their original neighbours.
+--retail-order also places data-only objects between their original neighbours when their
+contributions can be verified.
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
 requests the imports so that each takes the original's IAT slot, at the cost of the thunk order.
@@ -35,6 +36,7 @@ Usage:
 
 import argparse
 from collections import Counter, defaultdict
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -72,6 +74,8 @@ DUPLICATE = re.compile(r'^(?P<obj>.*?) : (?:error|warning) LNK2005: (?:"(?P<text
 CALLCONV_FN = re.compile(r"__(?:thiscall|cdecl|stdcall|fastcall) [^(*]*\(")
 REL32 = 0x14
 SCN_COMDAT = 0x1000
+SCN_UNINITIALISED = 0x80
+STORAGE_STATIC = 3
 
 
 def wine_path(path):
@@ -248,6 +252,92 @@ def order_readonly_objects(ordered, code_objects, placement):
             for item in (path, *(p for _, p in sorted(inserts[path])))]
 
 
+def order_writable_objects(ordered, code_objects, placement):
+    """Place single-section .data objects using their complete ranges and plain data neighbours."""
+    from coff import CoffObject, STORAGE_EXTERNAL
+
+    owners = defaultdict(list)
+    for path in ordered:
+        owners[path.name.lower()].append(path)
+
+    @cache
+    def object_info(path):
+        obj = CoffObject(path.read_bytes())
+        contributions = [sec for sec in obj.sections
+                         if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
+        plain = {sec.number: len(sec.data) for sec in contributions
+                 if sec.name == ".data" and not sec.is_code
+                 and not sec.flags & (SCN_COMDAT | SCN_UNINITIALISED)}
+        definitions = {sym.name: (sym.value, plain[sym.section]) for sym in obj.symbols
+                       if sym.section in plain and sym.storage in (STORAGE_EXTERNAL, STORAGE_STATIC)
+                       and sym.name != ".data"}
+        extent = len(contributions[0].data) if len(contributions) == len(plain) == 1 else 0
+        return definitions, extent
+
+    evidence = [(start, start + size, name, owners[owner.lower()])
+                for section, start, size, name, kind, owner in placement["symbols"]
+                if section == ".data" and kind == "global" and size > 0 and owner.lower() in owners]
+    candidates = {}
+    for path in ordered:
+        if path in code_objects or not any(path in paths for _, _, _, paths in evidence):
+            continue
+        definitions, extent = object_info(path)
+        if not extent:
+            continue
+        spans = sorted((start, end, name) for start, end, name, paths in evidence if paths == [path])
+        if not spans:
+            continue
+        start = spans[0][0]
+        cursor = start
+        for lo, hi, name in spans:
+            if lo != cursor or definitions.get(name) != (lo - start, extent):
+                break
+            cursor = hi
+        else:
+            if cursor == start + extent:
+                candidates[path] = (start, cursor)
+    if not candidates:
+        return ordered
+
+    anchors = []
+    for lo, hi, name, paths in evidence:
+        # The object name alone may name both an archived and a reconstructed
+        # object. Only a current definition in plain .data makes an anchor.
+        providers = []
+        for path in paths:
+            if path in code_objects:
+                field = object_info(path)[0].get(name)
+                if field and hi - lo <= field[1] - field[0]:
+                    providers.append(path)
+        if len(providers) == 1:
+            anchors.append((lo, hi, providers[0]))
+
+    ranks = {path: index for index, path in enumerate(ordered)}
+    inserts = defaultdict(list)
+    moved = set()
+    for path, (start, end) in candidates.items():
+        if any(lo < end and hi > start for lo, hi, _ in anchors):
+            continue
+        if any(other != path and lo < end and hi > start
+               for other, (lo, hi) in candidates.items()):
+            continue
+        left = max((hi for _, hi, _ in anchors if hi <= start), default=None)
+        right = min((lo for lo, _, _ in anchors if lo >= end), default=None)
+        before = {owner for _, hi, owner in anchors if hi == left}
+        after = {owner for lo, _, owner in anchors if lo == right}
+        if len(before) == len(after) == 1:
+            first, last = next(iter(before)), next(iter(after))
+            if ranks[first] < ranks[last]:
+                inserts[last].append((start, path))
+                moved.add(path)
+    result = []
+    for path in ordered:
+        if path not in moved:
+            result.extend(item for _, item in sorted(inserts[path]))
+            result.append(path)
+    return result
+
+
 def retail_object_order(objdir, objects, rows, placement=None):
     sources = [o.relative_to(objdir).with_suffix("").as_posix() for o in objects]
     stems = {Path(r["source"]).with_suffix("").as_posix(): r["source"] for r in rows}
@@ -257,7 +347,8 @@ def retail_object_order(objdir, objects, rows, placement=None):
     if placement is None:
         return paths_in_order
     code_objects = {objdir / Path(s).with_suffix(".obj") for s in stems}
-    return order_readonly_objects(paths_in_order, code_objects, placement)
+    paths_in_order = order_readonly_objects(paths_in_order, code_objects, placement)
+    return order_writable_objects(paths_in_order, code_objects, placement)
 
 
 def layout_report(map_path, rows):
