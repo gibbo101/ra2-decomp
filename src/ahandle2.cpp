@@ -40,8 +40,7 @@
 // SYNTHETIC: GAMEMD 0x00412830 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00412850 SYMBOL
-// _$E49
-const Rect RECT_NONE_2(0, 0, 0, 0);
+// _$E41
 
 #include "foot.h"
 
@@ -51,11 +50,11 @@ inline AircraftTrackerClass::~AircraftTrackerClass(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00412870 SYMBOL
-// _$E79
+// _$E76
 AircraftTrackerClass AircraftTracker;
 
 // SYNTHETIC: GAMEMD 0x004128F0 SYMBOL
-// _$E77
+// _$E74
 
 #include "swizzle.h"
 #include "cell.h"

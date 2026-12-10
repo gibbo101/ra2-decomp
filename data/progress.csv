@@ -503,9 +503,9 @@ address,name,result,size,source,symbol
 0x00412800,_$E32,MATCH,15,src/ahandle2.cpp,_$E32
 0x00412810,_$E35,MATCH,18,src/ahandle2.cpp,_$E35
 0x00412830,_$E38,MATCH,26,src/ahandle2.cpp,_$E38
-0x00412850,_$E49,MATCH,23,src/ahandle2.cpp,_$E49
-0x00412870,_$E79,MATCH,114,src/ahandle2.cpp,_$E79
-0x004128F0,_$E77,MATCH,184,src/ahandle2.cpp,_$E77
+0x00412850,_$E41,MATCH,23,src/ahandle2.cpp,_$E41
+0x00412870,_$E76,MATCH,114,src/ahandle2.cpp,_$E76
+0x004128F0,_$E74,MATCH,184,src/ahandle2.cpp,_$E74
 0x004129B0,Tracker_Debug_String,MATCH,8,src/ahandle2.cpp,?Tracker_Debug_String@@YIXPBD@Z
 0x004129C0,AircraftTrackerClass::Append_Bin,MATCH,119,src/ahandle2.cpp,?Append_Bin@AircraftTrackerClass@@QAEXH@Z
 0x00412A40,AircraftTrackerClass::Shift_Bin,MATCH,116,src/ahandle2.cpp,?Shift_Bin@AircraftTrackerClass@@QAEHHVPoint2D@@@Z
