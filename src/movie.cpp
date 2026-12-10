@@ -59,7 +59,7 @@ bool DAT_00ABF35C;
 extern AudioAttribs * AudioGroupAttribs1;
 extern AudioAttribs * AudioGroupAttribs2;
 
-void __cdecl FUN_004068E0(char const *, ...);
+void __cdecl DebugString(char const *, ...);
 int Theme_Suspend(void);
 void Audio_Pause_Channels(void);
 void __fastcall AudioSetPrimaryFormat(int, int, int);
@@ -107,7 +107,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 	Keyboard->Clear();
 	char * ext = strrchr(buffer, '.');
 	if (ext != NULL && stricmp(ext, ".bik") == 0) {
-		FUN_004068E0("Play_Movie() as Bink!\n");
+		DebugString("Play_Movie() as Bink!\n");
 		MouseCursor->Hide_Mouse();
 		if (clrscrn_before) {
 			HiddenSurface->Fill(0);
@@ -150,7 +150,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 				vqa->StretchRect.Height = (int)(vqa->InitialRect.Height * ratio);
 				vqa->StretchRect.X = 0;
 				vqa->StretchRect.Y = (VisibleRect.Height - vqa->StretchRect.Height) / 2;
-				FUN_004068E0("Stretching movie %dx%d -> %dx%d\n", vqa->InitialRect.Width, vqa->InitialRect.Height, vqa->StretchRect.Width, vqa->StretchRect.Height);
+				DebugString("Stretching movie %dx%d -> %dx%d\n", vqa->InitialRect.Width, vqa->InitialRect.Height, vqa->StretchRect.Width, vqa->StretchRect.Height);
 			}
 		}
 		MouseCursor->Hide_Mouse();

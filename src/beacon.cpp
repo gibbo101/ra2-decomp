@@ -240,7 +240,7 @@ void BeaconManagerClass::Reset(void)
 #include "rawfile.h"
 #include "filesystem.h"
 void * Load_Alloc_Data(FileClass & file);
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 void __fastcall Unselect_All(void);
 
 // FUNCTION: GAMEMD 0x004309D0
@@ -256,7 +256,7 @@ void BeaconManagerClass::LoadArt(void)
 		BeaconSize.Y = BeaconArt->Get_Height();
 		BeaconFrameCount = BeaconArt->Get_Count();
 	} else {
-		FUN_004068E0("Failed to load BeaconArt");
+		DebugString("Failed to load BeaconArt");
 	}
 
 	RawFileClass radarfile("RDRBEACN.SHP");
@@ -270,7 +270,7 @@ void BeaconManagerClass::LoadArt(void)
 		RadarBeaconFrameCount = RadarBeaconArt->Get_Count();
 		RadarBeaconAnimPeriod = RadarBeaconFrameCount * 4;
 	} else {
-		FUN_004068E0("Failed to load RadarBeaconArt");
+		DebugString("Failed to load RadarBeaconArt");
 	}
 }
 
@@ -349,7 +349,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 			packet.Beacon.ID = id;
 			packet.Beacon.House = house;
 			for (int p = 1; p < Session.Players.Count(); p++) {
-				FUN_004068E0("Sending beacon placement to %s\n", Session.Players[p]);
+				DebugString("Sending beacon placement to %s\n", Session.Players[p]);
 				Ipx.Send_Global_Message(&packet, 0x3d, 1, &Session.Players[p]->Address, 0, 0);
 			}
 		} else if (beacon->VisibleToPlayer()) {
@@ -510,7 +510,7 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 				packet.House = (unsigned char)beaconhouse;
 				packet.ID = (unsigned char)k;
 				for (int p = 1; p < Session.Players.Count(); p++) {
-					FUN_004068E0("Sending beacon delete to %s\n", Session.Players[p]);
+					DebugString("Sending beacon delete to %s\n", Session.Players[p]);
 					Ipx.Send_Global_Message(&packet, 0x3d, 1, &Session.Players[p]->Address, 0, 0);
 				}
 			}
@@ -581,7 +581,7 @@ void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id,
 			return;
 		}
 		for (int p = 1; p < Session.Players.Count(); p++) {
-			FUN_004068E0("Sending beacon text to %s\n", Session.Players[p]);
+			DebugString("Sending beacon text to %s\n", Session.Players[p]);
 			Ipx.Send_Global_Message(&packet, 0x1c7, 1, &Session.Players[p]->Address, 0, 0);
 		}
 	} else if (beacon->HouseID != PlayerPtr->HeapID) {

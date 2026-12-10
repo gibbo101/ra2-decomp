@@ -2528,7 +2528,7 @@ bool HouseClass::Flag_Attach(UnitClass * object, bool set_home)
 extern BeaconManagerClass BeaconManager;
 bool DAT_00824410 = true;
 void __fastcall Planning_End(void);
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x004FC0B0
 void HouseClass::MPlayer_Defeated(void)
@@ -2589,11 +2589,11 @@ void HouseClass::MPlayer_Defeated(void)
 			VoxClass::Play("EVA_YouHaveLost", -1, -1);
 		}
 		Map.Flag_To_Redraw();
-		FUN_004068E0("MPlayer_Defeated() - Player %s has been defeated (OBIWAN MODE)\n", (char const *)IniName);
+		DebugString("MPlayer_Defeated() - Player %s has been defeated (OBIWAN MODE)\n", (char const *)IniName);
 	} else {
 		if (!Class->IsMultiplayPassive) {
 			Houses[HeapID]->MapIsClear = true;
-			FUN_004068E0("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
+			DebugString("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
 			if (this != DAT_00AC1198) {
 				swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 5017), UIName);
 				Session.Messages.Add_Message(NULL, 0, txt, Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
@@ -2601,7 +2601,7 @@ void HouseClass::MPlayer_Defeated(void)
 			}
 			Map.Flag_To_Redraw();
 		}
-		FUN_004068E0("MPlayer_Defeated() - Opponent %s has been defeated\n", (char const *)IniName);
+		DebugString("MPlayer_Defeated() - Opponent %s has been defeated\n", (char const *)IniName);
 	}
 
 	num_alive = 0;
@@ -2615,7 +2615,7 @@ void HouseClass::MPlayer_Defeated(void)
 			num_alive++;
 		}
 	}
-	FUN_004068E0("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
+	DebugString("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
 
 	all_allies = true;
 	for (i = 0; i < Houses.Count(); i++) {
@@ -2640,9 +2640,9 @@ void HouseClass::MPlayer_Defeated(void)
 
 	if (all_allies) {
 		Session.SawGameCompletion = true;
-		FUN_004068E0("Saw game completion due to player defeat\n");
+		DebugString("Saw game completion due to player defeat\n");
 		num_alive = 1;
-		FUN_004068E0("MPlayer_Defeated() - All remaining players are allied\n");
+		DebugString("MPlayer_Defeated() - All remaining players are allied\n");
 	}
 
 	if (num_alive == 1 || num_humans == 0) {
@@ -2662,18 +2662,18 @@ void HouseClass::MPlayer_Defeated(void)
 					}
 				}
 				if (humans_left) {
-					FUN_004068E0("MPlayer_Defeated() - Allies win, Flag_To_Win\n");
+					DebugString("MPlayer_Defeated() - Allies win, Flag_To_Win\n");
 					PlayerPtr->Flag_To_Win(false);
 					return;
 				}
-				FUN_004068E0("MPlayer_Defeated() - Allies lost, Flag_To_Lose\n");
+				DebugString("MPlayer_Defeated() - Allies lost, Flag_To_Lose\n");
 				PlayerPtr->Flag_To_Lose(false);
 			} else {
-				FUN_004068E0("MPlayer_Defeated() - Flag_To_Lose\n");
+				DebugString("MPlayer_Defeated() - Flag_To_Lose\n");
 				PlayerPtr->Flag_To_Lose(false);
 			}
 		} else {
-			FUN_004068E0("MPlayer_Defeated() - Flag_To_Win\n");
+			DebugString("MPlayer_Defeated() - Flag_To_Win\n");
 			PlayerPtr->Flag_To_Win(false);
 		}
 	}

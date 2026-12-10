@@ -13,7 +13,7 @@
 class SHPStruct;
 
 extern DynamicVectorClass<char const *> Movies;
-void __cdecl FUN_004068E0(char const *, ...);
+void __cdecl DebugString(char const *, ...);
 
 namespace OwnerDraw {
 	struct WinData {
@@ -11837,7 +11837,7 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 				if (data->StaticMovieHandle->FramesLeft()) {
 					if (data->StaticLoopMovie) {
 						data->StaticMovieHandle->SeekToFrame(1);
-						FUN_004068E0("Looping movie\n");
+						DebugString("Looping movie\n");
 					} else {
 						Stop_Static_Movie(data, window);
 					}

@@ -59,12 +59,12 @@ AircraftTrackerClass AircraftTracker;
 #include "targetcell.h"
 #include "_map.h"
 
-void __cdecl FUN_004068E0(char const * text, ...);
+#include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x004129B0
 void __fastcall Tracker_Debug_String(char const * text)
 {
-	FUN_004068E0(text);
+	DebugString(text);
 }
 
 // FUNCTION: GAMEMD 0x004129C0

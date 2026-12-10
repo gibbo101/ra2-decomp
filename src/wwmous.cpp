@@ -20,7 +20,7 @@
 // SYNTHETIC: GAMEMD 0x007B84B0 SYMBOL
 // _$E2
 
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 
 struct MouseThreadInfo {
 	volatile int Stop;
@@ -81,7 +81,7 @@ void __cdecl Start_Mouse_Thread(void)
 			MouseThreadActive = 1;
 			if (SetThreadPriority(MouseThread, 15) == 0) {
 				FormatMessageA(0x1000, 0, GetLastError(), 0, message, 0x400, 0);
-				FUN_004068E0("Unable to change the priority of the mouse thread - %s\n", message);
+				DebugString("Unable to change the priority of the mouse thread - %s\n", message);
 				while (DAT_00B78138.Done == 0) {
 					Sleep(0);
 				}
@@ -203,7 +203,7 @@ void WWMouseClass::Calc_Confining_Rect(void)
 	ClientToScreen(hWnd, &bottomright);
 	Rect rect(topleft.x, topleft.y, bottomright.x - topleft.x, bottomright.y - topleft.y);
 	Rect0 = rect;
-	FUN_004068E0("Calc_Confining_Rect(%d,%d,%d,%d)\n", topleft.x, topleft.y, bottomright.x - topleft.x, bottomright.y - topleft.y);
+	DebugString("Calc_Confining_Rect(%d,%d,%d,%d)\n", topleft.x, topleft.y, bottomright.x - topleft.x, bottomright.y - topleft.y);
 }
 
 // FUNCTION: GAMEMD 0x007B89F0
@@ -458,7 +458,7 @@ void WWMouseClass::Hide_Mouse(void)
 void WWMouseClass::Capture_Mouse(void)
 {
 	if (this != 0 && !Is_Captured()) {
-		FUN_004068E0("Capture_Mouse()\n");
+		DebugString("Capture_Mouse()\n");
 		Block_Mouse();
 		field_10 = true;
 		if (!Is_Hidden()) {
@@ -473,7 +473,7 @@ void WWMouseClass::Capture_Mouse(void)
 void WWMouseClass::Release_Mouse(void)
 {
 	if (this != 0 && Is_Captured()) {
-		FUN_004068E0("Release_Mouse()\n");
+		DebugString("Release_Mouse()\n");
 		Block_Mouse();
 		field_10 = false;
 		if (!Is_Hidden()) {
@@ -571,7 +571,7 @@ void WWMouseClass::Process_Mouse(void)
 static void Block_Mouse(void)
 {
 	if (WaitForSingleObject(DAT_00B78168, 10000) == WAIT_TIMEOUT) {
-		FUN_004068E0("Warning: Probable deadlock occurred on MouseMutex. %s, line %d\n", __FILE__, __LINE__);
+		DebugString("Warning: Probable deadlock occurred on MouseMutex. %s, line %d\n", __FILE__, __LINE__);
 	}
 }
 

@@ -120,7 +120,7 @@ void __fastcall FUN_005C9850(HWND dialog, int id, int value)
 }
 
 extern HouseClass * DAT_00AC1198;
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x005C98A0
 void MP_Tally_Scores(void)
@@ -166,7 +166,7 @@ void MP_Tally_Scores(void)
 			int score = Session.Score[score_index].Score[0];
 			Session.Score[score_index].Score[0] = score + score / 2 + Scen->RandomNumber(score / 2, score);
 		}
-		FUN_004068E0("%hs: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
+		DebugString("%hs: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
 			Session.Score[score_index].Name,
 			Session.Score[score_index].Wins > 0 ? "Winner" : "Loser",
 			Session.Score[score_index].Scheme,

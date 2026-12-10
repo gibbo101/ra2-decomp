@@ -18828,7 +18828,7 @@ address,name,result,size,source,symbol
 0x004067D0,Audio_Priority_From_Name,MATCH,69,src/wpaudio/audevent.cpp,?Audio_Priority_From_Name@@YIHPBDPAH@Z
 0x00406820,Audio_Control_Apply_Keyword,MATCH,73,src/wpaudio/audevent.cpp,?Audio_Control_Apply_Keyword@@YIHPAHPBD@Z
 0x00406870,Audio_Event_Apply_Keyword,MATCH,98,src/wpaudio/audevent.cpp,?Audio_Event_Apply_Keyword@@YIHPAHPBD@Z
-0x004068E0,FUN_004068E0,MATCH,1,src/wpaudio/audevent.cpp,?FUN_004068E0@@YAXPBDZZ
+0x004068E0,DebugString,MATCH,1,src/wpaudio/audevent.cpp,?DebugString@@YAXPBDZZ
 0x00406920,_$E2,MATCH,40,src/wpaudio/audio.cpp,_$E2
 0x00406950,_$E5,MATCH,19,src/wpaudio/audio.cpp,_$E5
 0x00406970,_$E8,MATCH,19,src/wpaudio/audio.cpp,_$E8

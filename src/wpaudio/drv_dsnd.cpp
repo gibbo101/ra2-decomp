@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "auddsnd.h"
+#include "dbgprint.h"
 #include "win.h"
 #include <mmsystem.h>
 
@@ -244,7 +245,7 @@ static int AUD_create_pcm_buffer(AUD_DRV_CHAN * ci, AudioFormat * format)
 	desc.dwFlags = (DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPAN | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCSOFTWARE);
 	ci->frame_bytes = ((pcmwf.nAvgBytesPerSec * (vAUD_DRV_POLL_INTERVAL / 10)) / (TIMER_HZ / 10)) * vAUD_DRV_OVER_SAMPLE;
 	ci->frame_bytes = ((ci->frame_bytes + 1024 - 1) / 1024) * 1024;
-	FUN_004068E0("Sound frame size = %d bytes\n", ci->frame_bytes);
+	DebugString("Sound frame size = %d bytes\n", ci->frame_bytes);
 	desc.dwBufferBytes = vAUD_DRV_FRAMES * ci->frame_bytes;
 	desc.lpwfxFormat = (LPWAVEFORMATEX)&pcmwf;
 	if (AUD_sound_object->CreateSoundBuffer(&desc, &ci->dsbuf, NULL) != DS_OK) {
@@ -252,7 +253,7 @@ static int AUD_create_pcm_buffer(AUD_DRV_CHAN * ci, AudioFormat * format)
 		return ERROR_CODE_FAIL;
 	}
 	ci->buf_size = desc.dwBufferBytes;
-	FUN_004068E0("Sound buffer size = %d bytes\n", ci->buf_size);
+	DebugString("Sound buffer size = %d bytes\n", ci->buf_size);
 	return vNO_ERROR;
 }
 
@@ -299,15 +300,15 @@ retry:
 	if ((retval = ci->dsbuf->Lock(pos, transfer, (void **)dst, bytes1, (void **)dst2, bytes2, 0)) != DS_OK) {
 		if (retval = DSERR_BUFFERLOST) {
 			if (!AUD_restore_buffer(ci)) {
-				FUN_004068E0("Failed to restore buffer\n");
+				DebugString("Failed to restore buffer\n");
 				return FALSE;
 			}
-			FUN_004068E0("Restored buffer\n");
+			DebugString("Restored buffer\n");
 			if (retry_count--) {
 				goto retry;
 			}
 		}
-		FUN_004068E0("Failed to lock buffer\n");
+		DebugString("Failed to lock buffer\n");
 		return FALSE;
 	}
 	return TRUE;
@@ -362,7 +363,7 @@ static int __fastcall audioLoad(AudioSystem * system)
 			char buffer[1024];
 
 			FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, NULL, GetLastError(), 0, buffer, sizeof(buffer), NULL);
-			FUN_004068E0("Unable to change the priority of the Audio Thread - %s\n", buffer);
+			DebugString("Unable to change the priority of the Audio Thread - %s\n", buffer);
 			return 0;
 		}
 	} else {
@@ -471,7 +472,7 @@ static int __fastcall AUD_fill_buffer(AUD_DRV_CHAN * ci, int total_bytes)
 		}
 		locked = TRUE;
 		if ((lpos2 != NULL) || (lbytes1 != bytes) || (lbytes2 != 0)) {
-			FUN_004068E0("Buffer management out by %d bytes\n", lbytes2);
+			DebugString("Buffer management out by %d bytes\n", lbytes2);
 			goto done;
 		}
 		dst = lpos1;
@@ -751,7 +752,7 @@ static int __fastcall audioOpen(AudioDevice * dev)
 		return ERROR_CODE_FAIL;
 	}
 	if (AUD_primary_buffer->SetFormat(&pcmwf) != DS_OK) {
-		FUN_004068E0("Unable to set the desired primary format\n");
+		DebugString("Unable to set the desired primary format\n");
 	}
 	{
 		DSCAPS caps = { 0 };
@@ -836,19 +837,19 @@ static int __fastcall audioStart(AudioChannel * chan)
 		format = &chan->Device->DefaultFormat;
 	}
 	if (AUD_create_pcm_buffer(ci, format) != vNO_ERROR) {
-		FUN_004068E0("Failed to create playback buffer\n");
+		DebugString("Failed to create playback buffer\n");
 		return ERROR_CODE_FAIL;
 	}
 	AUD_init_buffer(ci);
 	AUD_new_buffer_src(ci);
 	AUD_set_buffer_src(ci);
 	if (!AUD_fill_buffer(ci, ci->buf_size)) {
-		FUN_004068E0("Failed to prefill buffer\n");
+		DebugString("Failed to prefill buffer\n");
 		return ERROR_CODE_FAIL;
 	}
 	audioUpdate(chan);
 	if (ci->dsbuf->Play(0, 0, DSBPLAY_LOOPING) != DS_OK) {
-		FUN_004068E0("Failed to start playback\n");
+		DebugString("Failed to start playback\n");
 		return ERROR_CODE_FAIL;
 	}
 	return vNO_ERROR;

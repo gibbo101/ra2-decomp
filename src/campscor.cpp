@@ -138,7 +138,7 @@ extern NodeNameType * LobbyWaitingEntry;
 extern NodeNameType * LobbyObserverEntry;
 
 bool Is_Host(void);
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 char * __fastcall FUN_007350C0(wchar_t const * text);
 HWND WS_Find_Dialog(int id);
 
@@ -149,7 +149,7 @@ void FUN_0046D4A0(void)
 	packet.Command = (NetCommandType)0x32;
 	strcpy(packet.Name, Session.Handle);
 	if (Is_Host()) {
-		FUN_004068E0("Sending Campaign Options...\n");
+		DebugString("Sending Campaign Options...\n");
 		packet.CampaignOptions.Difficulty = (char)Options.CampDifficulty;
 		for (int i = 0; i < 8; i++) {
 			if (Session.Slots[i] != NULL && Session.Slots[i] != LobbyOpenEntry && Session.Slots[i] != LobbyClosedEntry) {
@@ -160,13 +160,13 @@ void FUN_0046D4A0(void)
 				packet.CampaignOptions.Color[i] = packet.CampaignOptions.Country[i] = packet.CampaignOptions.Start[i] = -1;
 			}
 			char * name = FUN_007350C0(Session.Slots[i]->Name);
-			FUN_004068E0("Player %i %s: Start %i, Country %i, Color %i\n", i, name, packet.CampaignOptions.Start[i], packet.CampaignOptions.Country[i], packet.CampaignOptions.Color[i]);
+			DebugString("Player %i %s: Start %i, Country %i, Color %i\n", i, name, packet.CampaignOptions.Start[i], packet.CampaignOptions.Country[i], packet.CampaignOptions.Color[i]);
 			packet.CampaignOptions.AICountry[i] = Session.Options.AISlots.Countries[i];
 			packet.CampaignOptions.AIColor[i] = Session.Options.AISlots.Colors[i];
 			packet.CampaignOptions.AIDifficulty[i] = Session.Options.AISlots.Difficulties[i];
 			packet.CampaignOptions.AIStart[i] = Session.Options.AISlots.Starts[i];
 			packet.CampaignOptions.AIAlly[i] = Session.Options.AISlots.Allies[i];
-			FUN_004068E0("AI %i: Difficulty %i, Country %i, Color %i, Start %i, Ally %i\n", i, packet.CampaignOptions.AIDifficulty[i], packet.CampaignOptions.AICountry[i], packet.CampaignOptions.AIColor[i], packet.CampaignOptions.AIStart[i], packet.CampaignOptions.AIAlly[i]);
+			DebugString("AI %i: Difficulty %i, Country %i, Color %i, Start %i, Ally %i\n", i, packet.CampaignOptions.AIDifficulty[i], packet.CampaignOptions.AICountry[i], packet.CampaignOptions.AIColor[i], packet.CampaignOptions.AIStart[i], packet.CampaignOptions.AIAlly[i]);
 		}
 		for (int j = 1; j < 8; j++) {
 			if (Session.Slots[j] != NULL && FUN_005E93F0(Session.Slots[j])) {
@@ -182,7 +182,7 @@ bool FUN_0046D650(void)
 {
 	bool changed = false;
 	if (Session.GPacket.Command == 0x32) {
-		FUN_004068E0("Decoding Campaign Options...\n");
+		DebugString("Decoding Campaign Options...\n");
 		int difficulty = Session.GPacket.CampaignOptions.Difficulty;
 		if (Options.CampDifficulty != difficulty) {
 			changed = true;
@@ -214,7 +214,7 @@ bool FUN_0046D650(void)
 				Session.Slots[i]->Set_Color(color);
 			}
 			char * name = FUN_007350C0(Session.Slots[i]->Name);
-			FUN_004068E0("Player %i %s: Start %i, Country %i, Color %i\n", i, name, Session.Slots[i]->Get_Start(), Session.Slots[i]->Get_Country(), Session.Slots[i]->Get_Color());
+			DebugString("Player %i %s: Start %i, Country %i, Color %i\n", i, name, Session.Slots[i]->Get_Start(), Session.Slots[i]->Get_Country(), Session.Slots[i]->Get_Color());
 			if (Session.Options.AISlots.Countries[i] != Session.GPacket.CampaignOptions.AICountry[i]) {
 				changed = true;
 			}
@@ -235,7 +235,7 @@ bool FUN_0046D650(void)
 				changed = true;
 			}
 			Session.Options.AISlots.Allies[i] = Session.GPacket.CampaignOptions.AIAlly[i];
-			FUN_004068E0("AI %i: Difficulty %i, Country %i, Color %i, Start %i, Ally %i\n", i, Session.Options.AISlots.Difficulties[i], Session.Options.AISlots.Countries[i], Session.Options.AISlots.Colors[i], Session.Options.AISlots.Starts[i], Session.Options.AISlots.Allies[i]);
+			DebugString("AI %i: Difficulty %i, Country %i, Color %i, Start %i, Ally %i\n", i, Session.Options.AISlots.Difficulties[i], Session.Options.AISlots.Countries[i], Session.Options.AISlots.Colors[i], Session.Options.AISlots.Starts[i], Session.Options.AISlots.Allies[i]);
 		}
 	}
 	return changed;
@@ -360,7 +360,7 @@ void CampaignScoreClass::FUN_0046DA70(void)
 				Session.Score[index].Score[0] += house->PointTotal;
 			}
 			char const * result = Session.Score[index].Wins > 0 ? "Winner" : "Loser";
-			FUN_004068E0("%s: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
+			DebugString("%s: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
 				Session.Score[index].Name, result, Session.Score[index].Scheme, Session.Score[index].Lost[0], Session.Score[index].Kills[0], Session.Score[index].Built[0], Session.Score[index].Score[0]);
 		}
 	}
