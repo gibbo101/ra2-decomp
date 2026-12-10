@@ -17097,3 +17097,19 @@ int WestwoodOnline_StartTime = 0;
 int WDT_TERRITORY_LOBBY_INDEXES[8];
 
 int g_ConnectionStatus[8];
+
+char TCPStateNames[][32] = {
+	"?",
+	"CLOSED",
+	"LISTENING",
+	"SYN_SENT",
+	"SEN_RECEIVED",
+	"ESTABLISHED",
+	"FIN_WAIT",
+	"FIN_WAIT2",
+	"CLOSE_WAIT",
+	"LAST_ACK",
+	"CLOSING",
+	"TIME_WAIT",
+	"DELETE_TCB",
+};
