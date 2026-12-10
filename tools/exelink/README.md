@@ -110,6 +110,12 @@ The JSON field `data_layout.imports.missing` lists absent retail imports in
 their original order as triples of DLL name, export name or `#ordinal`, and
 byte offset from the beginning of the retail IAT.
 
+
+The JSON field `data_layout.file_backed_gaps` lists uncovered retail spans in
+`.rdata` and `.data`, sorted by nonzero byte count. It measures only bytes
+inside both the section's virtual extent and its raw file extent. The
+`original_bytes_without_source` totals still cover the full virtual extent.
+
 At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original offset yet:
 
 | section | known | placed | in order | spacings exact | modules in order | modules with exact spacing |
