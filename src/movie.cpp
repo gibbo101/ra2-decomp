@@ -30,32 +30,30 @@
 
 // SYNTHETIC: GAMEMD 0x005BEAB0 SYMBOL
 // _$E2
-
 // SYNTHETIC: GAMEMD 0x005BEAD0 SYMBOL
-// _$E88
+// _$E87
 // SYNTHETIC: GAMEMD 0x005BEB00 SYMBOL
-// _$E91
+// _$E90
 // SYNTHETIC: GAMEMD 0x005BEB20 SYMBOL
-// _$E94
+// _$E93
 // SYNTHETIC: GAMEMD 0x005BEB40 SYMBOL
-// _$E97
+// _$E96
 // SYNTHETIC: GAMEMD 0x005BEB60 SYMBOL
-// _$E100
+// _$E99
 // SYNTHETIC: GAMEMD 0x005BEB80 SYMBOL
-// _$E103
+// _$E102
 // SYNTHETIC: GAMEMD 0x005BEBA0 SYMBOL
-// _$E106
+// _$E105
 // SYNTHETIC: GAMEMD 0x005BEBE0 SYMBOL
-// _$E109
+// _$E108
 // SYNTHETIC: GAMEMD 0x005BEC10 SYMBOL
-// _$E112
+// _$E111
 // SYNTHETIC: GAMEMD 0x005BEC40 SYMBOL
-// _$E115
+// _$E114
 // SYNTHETIC: GAMEMD 0x005BEC70 SYMBOL
-// _$E118
+// _$E117
 // SYNTHETIC: GAMEMD 0x005BEC80 SYMBOL
-// _$E121
-
+// _$E120
 bool DAT_00ABF35C;
 extern AudioAttribs * AudioGroupAttribs1;
 extern AudioAttribs * AudioGroupAttribs2;
@@ -77,8 +75,7 @@ MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * 
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen);
 
 // SYNTHETIC: GAMEMD 0x005BECA0 SYMBOL
-// _$E124
-
+// _$E123
 // FUNCTION: GAMEMD 0x005BECC0
 void Rebuild_Interpolated_Palette(unsigned char * interpal)
 {

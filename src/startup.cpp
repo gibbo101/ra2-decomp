@@ -47,7 +47,6 @@
 #include "dllver.h"
 #include "drive.h"
 #include "droppod.h"
-#include "dsaudio.h"
 #include "dsurface.h"
 #include "empulse.h"
 #include "except.h"
@@ -144,7 +143,6 @@
 
 // SYNTHETIC: GAMEMD 0x006BB050 SYMBOL
 // _$E2
-
 #include "msanim.h"
 
 // SYNTHETIC: GAMEMD 0x006BB070 SYMBOL
@@ -174,10 +172,9 @@
 // SYNTHETIC: GAMEMD 0x006BB240 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x006BB260 SYMBOL
-// _$E325
+// _$E324
 // SYNTHETIC: GAMEMD 0x006BB2A0 SYMBOL
-// _$E323
-
+// _$E322
 namespace DirectDrawWrap { extern bool DoSmth; void DisposeOfStuff(void); }
 void FUN_004C19B0(void);
 extern int ReadyToQuit;

@@ -222,3 +222,5 @@ class TeamClass : public AbstractClass
 		int Stray_Distance(void);
 		int Quantity[MAX_TEAM_CLASSCOUNT];
 };
+
+extern DynamicVectorClass<TeamClass *> Teams;

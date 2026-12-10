@@ -90,11 +90,10 @@ bool SidebarClass::IsToBlitSidebar;
 // _$E38
 // SYNTHETIC: GAMEMD 0x006A4BF0 SYMBOL
 // _$E41
-
 // SYNTHETIC: GAMEMD 0x006A4C10 SYMBOL
-// _$E168
+// _$E167
 // SYNTHETIC: GAMEMD 0x006A4C40 SYMBOL
-// _$E165
+// _$E164
 SidebarClass::SBGadgetClass SidebarClass::Background;
 
 // FUNCTION: GAMEMD 0x006A4E40
@@ -104,35 +103,35 @@ SidebarClass::SBGadgetClass::SBGadgetClass(void) :
 }
 
 // SYNTHETIC: GAMEMD 0x006A4C60 SYMBOL
-// _$E174
+// _$E173
 // SYNTHETIC: GAMEMD 0x006A4C80 SYMBOL
-// _$E171
+// _$E170
 ShapeButtonClass SidebarClass::Power;
 // SYNTHETIC: GAMEMD 0x006A4CA0 SYMBOL
-// _$E179
+// _$E178
 // SYNTHETIC: GAMEMD 0x006A4CC0 SYMBOL
-// _$E177
+// _$E176
 ShapeButtonClass SidebarClass::Repair;
 // SYNTHETIC: GAMEMD 0x006A4CE0 SYMBOL
-// _$E184
+// _$E183
 // SYNTHETIC: GAMEMD 0x006A4D10 SYMBOL
-// _$E182
+// _$E181
 ShapeButtonClass SidebarClass::TabButtons[4];
 // SYNTHETIC: GAMEMD 0x006A4D40 SYMBOL
-// _$E189
+// _$E188
 // SYNTHETIC: GAMEMD 0x006A4D60 SYMBOL
-// _$E187
+// _$E186
 ShapeButtonClass SidebarClass::Upgrade;
 // SYNTHETIC: GAMEMD 0x006A4D80 SYMBOL
-// _$E194
+// _$E193
 // SYNTHETIC: GAMEMD 0x006A4DA0 SYMBOL
-// _$E192
+// _$E191
 ShapeButtonClass SidebarClass::Waypoint;
 
 // SYNTHETIC: GAMEMD 0x006A4DC0 SYMBOL
-// _$E199
+// _$E198
 // SYNTHETIC: GAMEMD 0x006A4E10 SYMBOL
-// _$E197
+// _$E196
 SidebarClass::StripClass::SelectClass SidebarClass::StripClass::SelectButton[SidebarClass::StripClass::SELECT_BUTTONS];
 
 // FUNCTION: GAMEMD 0x006A4E60

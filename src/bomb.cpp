@@ -55,8 +55,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00438530 SYMBOL
 // _$E41
-
-
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 
 extern "C" const CLSID CLSID_BombClass;
@@ -64,11 +62,9 @@ extern "C" const CLSID CLSID_BombClass;
 DynamicVectorClass<BombClass *> Bombs;
 
 // SYNTHETIC: GAMEMD 0x00438550 SYMBOL
-// _$E188
-
+// _$E187
 // SYNTHETIC: GAMEMD 0x00438590 SYMBOL
-// _$E186
-
+// _$E185
 // FUNCTION: GAMEMD 0x004385D0
 BombClass::BombClass(void) :
 	BASECLASS(),

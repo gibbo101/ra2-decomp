@@ -49,7 +49,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00523680 SYMBOL
 // _$E41
-
 enum InfantrySequence {
 	SEQUENCE_READY,
 	SEQUENCE_GUARD,
@@ -223,8 +222,7 @@ Cell const * InfantryTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x00523C80 SYMBOL
-// _$E111
-
+// _$E110
 // FUNCTION: GAMEMD 0x00523C90
 InfantryType InfantryTypeClass::From_Name(char const * name)
 {

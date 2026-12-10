@@ -44,20 +44,19 @@
 // _$E40
 // SYNTHETIC: GAMEMD 0x004A6C50 SYMBOL
 // _$E45
-
 extern const CLSID CLSID_DiskLaserClass;
 extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 #include "weapon.h"
 #include "geometry.h"
 
 // SYNTHETIC: GAMEMD 0x004A6C70 SYMBOL
-// _$E72
+// _$E71
 // SYNTHETIC: GAMEMD 0x004A6CB0 SYMBOL
-// _$E70
+// _$E69
 DynamicVectorClass<DiskLaserClass *> DiskLasers;
 
 // SYNTHETIC: GAMEMD 0x004A6CF0 SYMBOL
-// _$E75
+// _$E74
 Point2D DiskLaserClass::DrawCoords[16] = {
 	Point2D((int)(fastmath::cos(ONE_RAD * 270.0) * 240.0), (int)(fastmath::sin(ONE_RAD * 270.0) * 240.0)),
 	Point2D((int)(fastmath::cos(ONE_RAD * 292.0) * 240.0), (int)(fastmath::sin(ONE_RAD * 292.0) * 240.0)),

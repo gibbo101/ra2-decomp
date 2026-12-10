@@ -24,7 +24,6 @@
 
 // SYNTHETIC: GAMEMD 0x00642770 SYMBOL
 // _$E2
-
 struct FileSystem {
 	static void * __fastcall LoadWholeFileEx(char const * name, bool & allocated);
 };
@@ -64,15 +63,14 @@ extern wchar_t DAT_00887734[];
 // _$E35
 // SYNTHETIC: GAMEMD 0x00642940 SYMBOL
 // _$E38
-
 ProgressScreenClass Progress;
 
 // SYNTHETIC: GAMEMD 0x00642960 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x00642980 SYMBOL
-// _$E92
+// _$E91
 // SYNTHETIC: GAMEMD 0x006429A0 SYMBOL
-// _$E90
+// _$E89
 // FUNCTION: GAMEMD 0x006429E0
 // ProgressScreenClass::ProgressScreenClass
 ProgressScreenClass::ProgressScreenClass(void) :

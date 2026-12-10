@@ -41,7 +41,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00412850 SYMBOL
 // _$E41
-
 #include "foot.h"
 
 inline AircraftTrackerClass::~AircraftTrackerClass(void)
@@ -50,12 +49,11 @@ inline AircraftTrackerClass::~AircraftTrackerClass(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00412870 SYMBOL
-// _$E76
+// _$E75
 AircraftTrackerClass AircraftTracker;
 
 // SYNTHETIC: GAMEMD 0x004128F0 SYMBOL
-// _$E74
-
+// _$E73
 #include "swizzle.h"
 #include "cell.h"
 #include "targetcell.h"

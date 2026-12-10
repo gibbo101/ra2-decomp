@@ -42,12 +42,11 @@
 // SYNTHETIC: GAMEMD 0x0054E240 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x0054E260 SYMBOL
-// _$E113
+// _$E112
 Kamikaze KamikazeInstance;
 
 // SYNTHETIC: GAMEMD 0x0054E2D0 SYMBOL
-// _$E111
-
+// _$E110
 // FUNCTION: GAMEMD 0x0054E360
 Kamikaze::Kamikaze(void) :
 	UpdateTimer(),

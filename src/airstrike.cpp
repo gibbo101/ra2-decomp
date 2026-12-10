@@ -48,13 +48,12 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x0041D260 SYMBOL
 // _$E41
-
 extern "C" const CLSID CLSID_AirstrikeClass;
 
 // SYNTHETIC: GAMEMD 0x0041D280 SYMBOL
-// _$E72
+// _$E71
 // SYNTHETIC: GAMEMD 0x0041D2C0 SYMBOL
-// _$E70
+// _$E69
 DynamicVectorClass<AirstrikeClass *> Airstrikes;
 
 // FUNCTION: GAMEMD 0x0041D300

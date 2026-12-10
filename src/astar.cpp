@@ -34,8 +34,6 @@
 
 // SYNTHETIC: GAMEMD 0x00429570 SYMBOL
 // _$E2
-
-
 static unsigned int CellHeights[2000];
 unsigned int MapCellStride;
 inline Cell Next_Cell(Cell const & cell, FacingType facing)
@@ -51,32 +49,31 @@ inline Cell Next_Cell(Cell const & cell, FacingType facing)
 }
 
 // SYNTHETIC: GAMEMD 0x00429590 SYMBOL
-// _$E79
+// _$E78
 // SYNTHETIC: GAMEMD 0x004295C0 SYMBOL
-// _$E82
+// _$E81
 // SYNTHETIC: GAMEMD 0x004295E0 SYMBOL
-// _$E85
+// _$E84
 // SYNTHETIC: GAMEMD 0x00429600 SYMBOL
-// _$E88
+// _$E87
 // SYNTHETIC: GAMEMD 0x00429620 SYMBOL
-// _$E91
+// _$E90
 // SYNTHETIC: GAMEMD 0x00429640 SYMBOL
-// _$E94
+// _$E93
 // SYNTHETIC: GAMEMD 0x00429660 SYMBOL
-// _$E97
+// _$E96
 // SYNTHETIC: GAMEMD 0x004296A0 SYMBOL
-// _$E100
+// _$E99
 // SYNTHETIC: GAMEMD 0x004296D0 SYMBOL
-// _$E103
+// _$E102
 // SYNTHETIC: GAMEMD 0x00429700 SYMBOL
-// _$E106
+// _$E105
 // SYNTHETIC: GAMEMD 0x00429730 SYMBOL
-// _$E109
+// _$E108
 // SYNTHETIC: GAMEMD 0x00429740 SYMBOL
-// _$E112
+// _$E111
 // SYNTHETIC: GAMEMD 0x00429760 SYMBOL
-// _$E115
-
+// _$E114
 // FUNCTION: GAMEMD 0x00429780
 Cell Follow_Path(Cell const & cell, int count, FacingType const * path)
 {
@@ -689,8 +686,7 @@ PathStruct * AStarClass::Build_Final_Path(RegularOpenNode *final_node, FacingTyp
 }
 
 // SYNTHETIC: GAMEMD 0x0042ABF0 SYMBOL
-// _$E118
-
+// _$E117
 // FUNCTION: GAMEMD 0x0042AC00
 void AStarClass::Update_Map_Dimensions(Rect const & dimensions)
 {

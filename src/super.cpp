@@ -74,7 +74,6 @@ extern wchar_t DAT_00887734[];
 // _$E38
 // SYNTHETIC: GAMEMD 0x006CADE0 SYMBOL
 // _$E41
-
 VoxType __fastcall Vox_From_Name(char const * name);
 
 // FUNCTION: GAMEMD 0x006CAE00

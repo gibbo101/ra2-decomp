@@ -149,7 +149,6 @@ extern int WestwoodOnline_Tournament;
 // _$E38
 // SYNTHETIC: GAMEMD 0x00683260 SYMBOL
 // _$E44
-
 bool Read_Scenario(char const * fname);
 void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 void __fastcall Dropship_Screen(void);
@@ -169,9 +168,9 @@ void __fastcall Audio_Resume_All(void);
 void __fastcall Pause_Ingame_Movie(bool pause);
 
 // SYNTHETIC: GAMEMD 0x00683280 SYMBOL
-// _$E280
+// _$E279
 // SYNTHETIC: GAMEMD 0x006832B0 SYMBOL
-// _$E278
+// _$E277
 CDTimerClass<SystemTimerClass> ScenUnusedTimer;
 
 // FUNCTION: GAMEMD 0x006832C0

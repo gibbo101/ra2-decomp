@@ -64,7 +64,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x0075E930 SYMBOL
 // _$E41
-
 enum {
 	_RADIUS_TABLE_SIZE = 300,
 	_SINE_TABLE_SIZE = 500,
@@ -1232,8 +1231,7 @@ void WaveClass::Draw_NonMagnetic(Coord const & source_coord, Coord const & targe
 }
 
 // SYNTHETIC: GAMEMD 0x00762060 SYMBOL
-// _$E132
-
+// _$E131
 // FUNCTION: GAMEMD 0x00762070
 void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_coord)
 {
@@ -1339,8 +1337,7 @@ void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_c
 }
 
 // SYNTHETIC: GAMEMD 0x00762AE0 SYMBOL
-// _$E134
-
+// _$E133
 // FUNCTION: GAMEMD 0x00762AF0
 void WaveClass::Update_Wave(void)
 {

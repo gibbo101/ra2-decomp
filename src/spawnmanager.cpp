@@ -50,13 +50,12 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x006B6BF0 SYMBOL
 // _$E43
-
 extern "C" const CLSID CLSID_SpawnManagerClass;
 
 // SYNTHETIC: GAMEMD 0x006B6C10 SYMBOL
-// _$E114
+// _$E113
 // SYNTHETIC: GAMEMD 0x006B6C50 SYMBOL
-// _$E112
+// _$E111
 DynamicVectorClass<SpawnManagerClass *> SpawnManagers;
 
 // FUNCTION: GAMEMD 0x006B6C90

@@ -30,8 +30,30 @@ class TypeList : public DynamicVectorClass<T>
 		T const Pick(int index) const;
 		T const & Random_Pick(Random2Class & rand) const;
 
-		void Load(IStream * stream);
-		void Save(IStream * stream) const;
+		void Load(IStream * stream)
+		{
+			new(this) TypeList<T>;
+
+			T object;
+
+			int count;
+			stream->Read(&count, sizeof(count), NULL);
+
+			for (int index = 0; index < count; index++) {
+				stream->Read(&object, sizeof(T), NULL);
+				Add(object);
+			}
+		}
+
+		void Save(IStream * stream) const
+		{
+			int count = Count();
+			stream->Write(&count, sizeof(count), NULL);
+
+			for (int index = 0; index < count; index++) {
+				stream->Write(&(*this)[index], sizeof(T), NULL);
+			}
+		}
 
 	private:
 		int Unused1;
@@ -60,33 +82,4 @@ template<typename T>
 inline T const & TypeList<T>::Random_Pick(Random2Class & rand) const
 {
 	return(*this)[rand((unsigned)0, (unsigned)Count()-1)];
-}
-
-
-template<typename T>
-inline void TypeList<T>::Load(IStream * stream)
-{
-	new(this) TypeList<T>;
-
-	T object;
-
-	int count;
-	stream->Read(&count, sizeof(count), NULL);
-
-	for (int index = 0; index < count; index++) {
-		stream->Read(&object, sizeof(T), NULL);
-		Add(object);
-	}
-}
-
-
-template<typename T>
-inline void TypeList<T>::Save(IStream * stream) const
-{
-	int count = Count();
-	stream->Write(&count, sizeof(count), NULL);
-
-	for (int index = 0; index < count; index++) {
-		stream->Write(&(*this)[index], sizeof(T), NULL);
-	}
 }

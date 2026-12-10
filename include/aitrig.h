@@ -148,3 +148,5 @@ class AITriggerTypeClass : public AbstractTypeClass
 		static char const * const INI_NAME;
 		static char const * const INI_NAME_ENABLE;
 };
+
+extern DynamicVectorClass<AITriggerTypeClass *> AITriggerTypes;

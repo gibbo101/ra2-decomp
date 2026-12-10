@@ -4,17 +4,17 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_warhead.h"
 #include "geometry.h"
 #include "queue.h"
+#include "_script.h"
 #include "_keyboar.h"
 #include "_logic.h"
 #include "_map.h"
 #include "_rtti.h"
 #include "_rules.h"
-#include "_script.h"
 #include "_tactica.h"
 #include "_vanim.h"
-#include "_warhead.h"
 #include "_weapon.h"
 #include "_xmouse.h"
 #include "_astar.h"
@@ -129,7 +129,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00646C70 SYMBOL
 // _$E49
-
 unsigned int DAT_00B04474[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
 extern int WestwoodOnline_Tournament;
@@ -257,7 +256,7 @@ FrameSyncStruct::FrameSyncStruct(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00646D20 SYMBOL
-// _$E203
+// _$E202
 FrameSyncStruct SyncBarFrameSync[7];
 
 
@@ -285,13 +284,13 @@ void Queue_Ipx_Clear(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00646D90 SYMBOL
-// _$E208
+// _$E207
 // SYNTHETIC: GAMEMD 0x00646DB0 SYMBOL
-// _$E206
+// _$E205
 BasicTimerClass<SystemTimerClass> SentFrameSyncTimer;
 
 // SYNTHETIC: GAMEMD 0x00646DC0 SYMBOL
-// _$E211
+// _$E210
 FrameSyncStruct TheirFrameSync[7];
 
 // FUNCTION: GAMEMD 0x00646DF0
@@ -301,9 +300,9 @@ void __fastcall Stamp_Their_Timing(int index)
 }
 
 // SYNTHETIC: GAMEMD 0x00646E10 SYMBOL
-// _$E216
+// _$E215
 // SYNTHETIC: GAMEMD 0x00646E60 SYMBOL
-// _$E214
+// _$E213
 QueueRecord QueueRecords[256];
 
 
@@ -852,8 +851,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00648340 SYMBOL
-// _$E219
-
+// _$E218
 void Check_Mirror(void)
 {
 }

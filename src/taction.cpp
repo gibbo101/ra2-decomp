@@ -128,10 +128,9 @@ VoxType __fastcall Vox_From_Name(char const * name);
 // SYNTHETIC: GAMEMD 0x006DCF60 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x006DCF80 SYMBOL
-// _$E167
+// _$E166
 // SYNTHETIC: GAMEMD 0x006DCFC0 SYMBOL
-// _$E165
-
+// _$E164
 // FUNCTION: GAMEMD 0x006DD000
 TActionClass::TActionClass(void) :
 	HeapID(-1),

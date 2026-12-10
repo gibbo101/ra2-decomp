@@ -47,7 +47,6 @@
 
 // SYNTHETIC: GAMEMD 0x0068CB10 SYMBOL
 // _$E2
-
 bool StillUpdating;
 
 // SYNTHETIC: GAMEMD 0x0068CB30 SYMBOL
@@ -74,7 +73,6 @@ bool StillUpdating;
 // _$E35
 // SYNTHETIC: GAMEMD 0x0068CCE0 SYMBOL
 // _$E38
-
 // SYNTHETIC: GAMEMD 0x0068CD00 SYMBOL
 // _$E41
 Coord DAT_00B05568(128, 128, 0);
@@ -791,8 +789,7 @@ void ScoreClass::Animate_Cursor(int pos, int ypos)
 }
 
 // SYNTHETIC: GAMEMD 0x00690150 SYMBOL
-// _$E102
-
+// _$E101
 // FUNCTION: GAMEMD 0x00690160
 void ScoreClass::Call_Back_Delay(int time)
 {

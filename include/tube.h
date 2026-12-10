@@ -59,6 +59,8 @@ class TubeClass : public AbstractClass
 		static char const * INI_NAME;
 };
 
+extern DynamicVectorClass<TubeClass *> Tubes;
+
 inline Cell TubeClass::Get_Exit(void) const
 {
 	return(Exit);

@@ -53,7 +53,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x005D5AA0 SYMBOL
 // _$E41
-
 static char const * DAT_007EED18 = "MultiplayerDialogSettings";
 extern char DAT_00889F64[];
 
@@ -74,8 +73,7 @@ DynamicVectorClass<MultiplayerGameMode *> & Game_Modes(void)
 }
 
 // SYNTHETIC: GAMEMD 0x005D5B20 SYMBOL
-// _$E129
-
+// _$E128
 static int Game_Mode_Count(void)
 {
 	return(Game_Modes().Count());

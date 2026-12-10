@@ -51,7 +51,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x0041C890 SYMBOL
 // _$E41
-
 #include "filesystem.h"
 
 void const * AircraftTypeClass::LRotorData = NULL;
@@ -147,8 +146,7 @@ Cell const * AircraftTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x0041CBD0 SYMBOL
-// _$E76
-
+// _$E75
 // FUNCTION: GAMEMD 0x0041CBE0
 bool AircraftTypeClass::Create_And_Place(Cell const &, HouseClass *) const
 {

@@ -38,8 +38,6 @@ class TeamTypeClass : public AbstractTypeClass
 		virtual HRESULT STDMETHODCALLTYPE Load(IStream * stream) override;
 		virtual HRESULT STDMETHODCALLTYPE Save(IStream * stream, BOOL cleardirty) override;
 
-		static DynamicVectorClass<TeamTypeClass *> Array;
-
 		static TeamTypeClass * Find_Or_Make(char const * ininame = NULL);
 
 		virtual void Compute_CRC(CRCEngine & crc) const override;

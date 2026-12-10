@@ -233,7 +233,13 @@ class DynamicVectorClass : public VectorClass<T>
 		virtual int ID(T const * ptr) override {return(BASECLASS::ID(ptr));};
 		virtual int ID(T const & ptr) override;
 
-		DynamicVectorClass<T> & operator =(DynamicVectorClass<T> const & rvalue);
+		DynamicVectorClass<T> & operator =(DynamicVectorClass<T> const & rvalue)
+		{
+			VectorClass<T>::operator = (rvalue);
+			ActiveCount = rvalue.ActiveCount;
+			GrowthStep = rvalue.GrowthStep;
+			return(*this);
+		}
 
 		T * Uninitialized_Add(void);
 
@@ -253,15 +259,6 @@ DynamicVectorClass<T>::DynamicVectorClass(unsigned size, T const * array)
 {
 	GrowthStep = 10;
 	ActiveCount = 0;
-}
-
-template<class T>
-inline DynamicVectorClass<T> & DynamicVectorClass<T>::operator =(DynamicVectorClass<T> const & rvalue)
-{
-	VectorClass<T>::operator = (rvalue);
-	ActiveCount = rvalue.ActiveCount;
-	GrowthStep = rvalue.GrowthStep;
-	return(*this);
 }
 
 template<class T>
@@ -581,8 +578,8 @@ class VectorCursor
 			return(*this);
 		}
 
-		virtual VectorCursor & operator++(void) { Cursor++; return(*this); }
-		virtual VectorCursor & operator--(void) { Cursor--; return(*this); }
+		virtual VectorCursor & operator++(void);
+		virtual VectorCursor & operator--(void);
 
 		VectorCursor & operator++(int) { return(++(*this)); }
 		VectorCursor & operator--(int) { return(--(*this)); }
@@ -601,3 +598,17 @@ class VectorCursor
 
 		unsigned int Cursor;
 };
+
+template <class T, class V>
+VectorCursor<T, V> & VectorCursor<T, V>::operator++(void)
+{
+	Cursor++;
+	return(*this);
+}
+
+template <class T, class V>
+VectorCursor<T, V> & VectorCursor<T, V>::operator--(void)
+{
+	Cursor--;
+	return(*this);
+}

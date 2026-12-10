@@ -50,7 +50,6 @@
 
 // SYNTHETIC: GAMEMD 0x00652660 SYMBOL
 // _$E2
-
 extern ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectClass const * target);
 extern bool __fastcall Planning_Active();
 extern int __fastcall Planning_Selection_Kind();
@@ -62,36 +61,35 @@ inline bool RadarTrackingStruct::Use_Head(void) const { return(Object->House == 
 void __fastcall Set_Frame_Rate_Limit(int value);
 
 // SYNTHETIC: GAMEMD 0x00652680 SYMBOL
-// _$E109
+// _$E108
 // SYNTHETIC: GAMEMD 0x006526B0 SYMBOL
-// _$E112
+// _$E111
 // SYNTHETIC: GAMEMD 0x006526D0 SYMBOL
-// _$E115
+// _$E114
 // SYNTHETIC: GAMEMD 0x006526F0 SYMBOL
-// _$E118
+// _$E117
 // SYNTHETIC: GAMEMD 0x00652710 SYMBOL
-// _$E121
+// _$E120
 // SYNTHETIC: GAMEMD 0x00652730 SYMBOL
-// _$E124
+// _$E123
 // SYNTHETIC: GAMEMD 0x00652750 SYMBOL
-// _$E127
+// _$E126
 // SYNTHETIC: GAMEMD 0x00652790 SYMBOL
-// _$E130
+// _$E129
 // SYNTHETIC: GAMEMD 0x006527C0 SYMBOL
-// _$E133
+// _$E132
 // SYNTHETIC: GAMEMD 0x006527F0 SYMBOL
-// _$E136
+// _$E135
 // SYNTHETIC: GAMEMD 0x00652820 SYMBOL
-// _$E139
+// _$E138
 // SYNTHETIC: GAMEMD 0x00652830 SYMBOL
-// _$E142
+// _$E141
 // SYNTHETIC: GAMEMD 0x00652850 SYMBOL
-// _$E145
-
+// _$E144
 // SYNTHETIC: GAMEMD 0x00652870 SYMBOL
-// _$E151
+// _$E150
 // SYNTHETIC: GAMEMD 0x006528A0 SYMBOL
-// _$E148
+// _$E147
 RadarClass::RTacticalClass RadarClass::RadarButton;
 
 struct RadarStatics {
@@ -100,23 +98,23 @@ struct RadarStatics {
 };
 
 // SYNTHETIC: GAMEMD 0x006528C0 SYMBOL
-// _$E156
+// _$E155
 Rect BriefingButtonRect;
 
 // SYNTHETIC: GAMEMD 0x006528D0 SYMBOL
-// _$E161
+// _$E160
 // SYNTHETIC: GAMEMD 0x006528F0 SYMBOL
-// _$E159
+// _$E158
 ShapeButtonClass RadarStatics::DAT_00B04978;
 
 // SYNTHETIC: GAMEMD 0x00652910 SYMBOL
-// _$E164
+// _$E163
 Rect DAT_00B04A20;
 
 // SYNTHETIC: GAMEMD 0x00652920 SYMBOL
-// _$E169
+// _$E168
 // SYNTHETIC: GAMEMD 0x00652940 SYMBOL
-// _$E167
+// _$E166
 ShapeButtonClass RadarStatics::DAT_00B04910;
 
 VoxType __fastcall Vox_From_Name(char const * name);

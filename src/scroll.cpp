@@ -39,8 +39,6 @@ extern bool UserInputLocked;
 
 // SYNTHETIC: GAMEMD 0x00692030 SYMBOL
 // _$E2
-
-
 extern FacingType Facing_Between_Points(Point2D const & pt1, Point2D const & pt2);
 extern ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectClass const * target);
 extern BeaconManagerClass BeaconManager;
@@ -53,36 +51,35 @@ extern bool __stdcall Planning_Mouse_Move(int x, int y);
 #define SCROLL_DELAY 1
 
 // SYNTHETIC: GAMEMD 0x00692050 SYMBOL
-// _$E100
+// _$E99
 // SYNTHETIC: GAMEMD 0x00692080 SYMBOL
-// _$E103
+// _$E102
 // SYNTHETIC: GAMEMD 0x006920A0 SYMBOL
-// _$E106
+// _$E105
 // SYNTHETIC: GAMEMD 0x006920C0 SYMBOL
-// _$E109
+// _$E108
 // SYNTHETIC: GAMEMD 0x006920E0 SYMBOL
-// _$E112
+// _$E111
 // SYNTHETIC: GAMEMD 0x00692100 SYMBOL
-// _$E115
+// _$E114
 // SYNTHETIC: GAMEMD 0x00692120 SYMBOL
-// _$E118
+// _$E117
 // SYNTHETIC: GAMEMD 0x00692160 SYMBOL
-// _$E121
+// _$E120
 // SYNTHETIC: GAMEMD 0x00692190 SYMBOL
-// _$E124
+// _$E123
 // SYNTHETIC: GAMEMD 0x006921C0 SYMBOL
-// _$E127
+// _$E126
 // SYNTHETIC: GAMEMD 0x006921F0 SYMBOL
-// _$E130
+// _$E129
 // SYNTHETIC: GAMEMD 0x00692200 SYMBOL
-// _$E133
+// _$E132
 // SYNTHETIC: GAMEMD 0x00692220 SYMBOL
-// _$E136
-
+// _$E135
 // SYNTHETIC: GAMEMD 0x00692240 SYMBOL
-// _$E142
+// _$E141
 // SYNTHETIC: GAMEMD 0x00692270 SYMBOL
-// _$E139
+// _$E138
 CDTimerClass<SystemTimerClass> ScrollClass::Counter;
 
 // FUNCTION: GAMEMD 0x00692290
@@ -391,8 +388,7 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 }
 
 // SYNTHETIC: GAMEMD 0x00692F20 SYMBOL
-// _$E145
-
+// _$E144
 // FUNCTION: GAMEMD 0x00692F30
 void ScrollClass::Scroll_AI(void)
 {

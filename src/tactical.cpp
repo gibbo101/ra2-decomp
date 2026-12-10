@@ -107,8 +107,7 @@ Tactical * TacticalMap;
 // SYNTHETIC: GAMEMD 0x006D1A20 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x006D1A40 SYMBOL
-// _$E236
-
+// _$E235
 extern BeaconManagerClass BeaconManager;
 bool __fastcall Building_Player_Detector_Covers_Target(TechnoClass * techno);
 bool __fastcall Planning_Active(void);
@@ -136,26 +135,19 @@ static double ZPixelsPerLepton = fastmath::sin(RAD_60) * (PixelsPerLepton = 60.0
 static double ZLeptonsPerPixel = CELL_LEPTON_DIAG / (fastmath::sin(RAD_60) * 60.0);
 
 // SYNTHETIC: GAMEMD 0x006D1A60 SYMBOL
-// _$E245
-
+// _$E244
 // SYNTHETIC: GAMEMD 0x006D1AA0 SYMBOL
-// _$E242
-
+// _$E241
 // SYNTHETIC: GAMEMD 0x006D1B00 SYMBOL
-// _$E248
-
+// _$E247
 // SYNTHETIC: GAMEMD 0x006D1B10 SYMBOL
-// _$E254
-
+// _$E253
 // SYNTHETIC: GAMEMD 0x006D1B50 SYMBOL
-// _$E251
-
+// _$E250
 // SYNTHETIC: GAMEMD 0x006D1BB0 SYMBOL
-// _$E257
-
+// _$E256
 // SYNTHETIC: GAMEMD 0x006D1BF0 SYMBOL
-// _$E260
-
+// _$E259
 // FUNCTION: GAMEMD 0x006D1C20
 Tactical::Tactical(void) :
 	LastAIFrame(-1),
@@ -2139,8 +2131,7 @@ void Tactical::Scroll_Map(FacingType facing, int distance)
 }
 
 // SYNTHETIC: GAMEMD 0x006D8630 SYMBOL
-// _$E263
-
+// _$E262
 // FUNCTION: GAMEMD 0x006D8640
 bool Tactical::Clamp_To_Tactical_Rect(Point2D & pixel)
 {
@@ -2661,8 +2652,7 @@ FacingType Tactical::Scroll_Dir(FacingType dir)
 }
 
 // SYNTHETIC: GAMEMD 0x006DA350 SYMBOL
-// _$E265
-
+// _$E264
 // FUNCTION: GAMEMD 0x006DA360
 Cell Tactical::Clamp_Cursor_To_Tactical(Cell const & cell, Cell const * list)
 {
@@ -3233,11 +3223,9 @@ void Tactical::Draw_Radial_Indicators(void)
 
 
 // SYNTHETIC: GAMEMD 0x006DC400 SYMBOL
-// _$E268
-
-// SYNTHETIC: GAMEMD 0x006DC410 SYMBOL
 // _$E267
-
+// SYNTHETIC: GAMEMD 0x006DC410 SYMBOL
+// _$E266
 // FUNCTION: GAMEMD 0x006DC420
 int Tactical::Selectable_Count(void)
 {

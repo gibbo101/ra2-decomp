@@ -37,7 +37,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00430170 SYMBOL
 // _$E41
-
 #include "_convert.h"
 #include "mouse.h"
 #include <windows.h>
@@ -62,9 +61,9 @@ ShapeSet * BeaconArt;
 ShapeSet * RadarBeaconArt;
 
 // SYNTHETIC: GAMEMD 0x00430190 SYMBOL
-// _$E134
+// _$E133
 // SYNTHETIC: GAMEMD 0x004301C0 SYMBOL
-// _$E132
+// _$E131
 BeaconManagerClass BeaconManager;
 
 // FUNCTION: GAMEMD 0x00430210

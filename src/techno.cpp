@@ -136,13 +136,10 @@ PlanningTokenClass * __fastcall Planning_New_Token(TechnoClass * techno);
 // _$E38
 // SYNTHETIC: GAMEMD 0x006F2A90 SYMBOL
 // _$E41
-
-
-
 // SYNTHETIC: GAMEMD 0x006F2AB0 SYMBOL
-// _$E275
+// _$E274
 // SYNTHETIC: GAMEMD 0x006F2AD0 SYMBOL
-// _$E272
+// _$E271
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
 
 // FUNCTION: GAMEMD 0x006F2AF0
@@ -4161,8 +4158,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 
 
 // SYNTHETIC: GAMEMD 0x006FF950 SYMBOL
-// _$E284
-
+// _$E283
 static inline Rect Target_Laser_Rect(Point2D const & point)
 {
 	return(Rect(point - Point2D(2, 2), 3, 3));

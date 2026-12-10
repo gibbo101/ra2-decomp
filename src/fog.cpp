@@ -67,15 +67,15 @@
 // SYNTHETIC: GAMEMD 0x004D0730 SYMBOL
 // _$E43
 // SYNTHETIC: GAMEMD 0x004D0750 SYMBOL
-// _$E129
+// _$E128
 // SYNTHETIC: GAMEMD 0x004D0790 SYMBOL
-// _$E126
+// _$E125
 DynamicVectorClass<FoggedObjectClass *> FoggedObjectClass::FoggyObjects;
 
 // SYNTHETIC: GAMEMD 0x004D07F0 SYMBOL
-// _$E135
+// _$E134
 // SYNTHETIC: GAMEMD 0x004D0820 SYMBOL
-// _$E132
+// _$E131
 IndexClass<int, FoggedObjectClass *> FoggedObjectClass::FoggedObjectIndex;
 
 // FUNCTION: GAMEMD 0x004D0860

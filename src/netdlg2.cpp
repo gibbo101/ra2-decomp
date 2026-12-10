@@ -47,7 +47,6 @@ int Channel_Version(void);
 
 // SYNTHETIC: GAMEMD 0x005DACD0 SYMBOL
 // _$E2
-
 void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init = 0);
 
 static void Get_Join_Responses(void);
@@ -73,32 +72,31 @@ int ArtID;
 int AIID;
 
 // SYNTHETIC: GAMEMD 0x005DACF0 SYMBOL
-// _$E86
+// _$E85
 // SYNTHETIC: GAMEMD 0x005DAD20 SYMBOL
-// _$E89
+// _$E88
 // SYNTHETIC: GAMEMD 0x005DAD40 SYMBOL
-// _$E92
+// _$E91
 // SYNTHETIC: GAMEMD 0x005DAD60 SYMBOL
-// _$E95
+// _$E94
 // SYNTHETIC: GAMEMD 0x005DAD80 SYMBOL
-// _$E98
+// _$E97
 // SYNTHETIC: GAMEMD 0x005DADA0 SYMBOL
-// _$E101
+// _$E100
 // SYNTHETIC: GAMEMD 0x005DADC0 SYMBOL
-// _$E104
+// _$E103
 // SYNTHETIC: GAMEMD 0x005DAE00 SYMBOL
-// _$E107
+// _$E106
 // SYNTHETIC: GAMEMD 0x005DAE30 SYMBOL
-// _$E110
+// _$E109
 // SYNTHETIC: GAMEMD 0x005DAE60 SYMBOL
-// _$E113
+// _$E112
 // SYNTHETIC: GAMEMD 0x005DAE90 SYMBOL
-// _$E116
+// _$E115
 // SYNTHETIC: GAMEMD 0x005DAEA0 SYMBOL
-// _$E119
+// _$E118
 // SYNTHETIC: GAMEMD 0x005DAEC0 SYMBOL
-// _$E122
-
+// _$E121
 void __fastcall FUN_005E8DC0(wchar_t * buffer);
 void __fastcall _Net2DisplayUsers(bool x);
 bool __fastcall Slots_Need_Confirm(HWND dialog, int count, bool full, bool ai);
@@ -148,12 +146,11 @@ void Reset_Slots(void);
 void FUN_005E8A20(void);
 
 // SYNTHETIC: GAMEMD 0x005DAEE0 SYMBOL
-// _$E127
+// _$E126
 CDTimerClass<SystemTimerClass> DAT_00AC0230;
 
 // SYNTHETIC: GAMEMD 0x005DAF10 SYMBOL
-// _$E125
-
+// _$E124
 // FUNCTION: GAMEMD 0x005DAF20
 bool Net2Callback(void)
 {
@@ -2203,14 +2200,11 @@ void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init)
 }
 
 // SYNTHETIC: GAMEMD 0x005DFDD0 SYMBOL
-// _$E132
-
-// SYNTHETIC: GAMEMD 0x005DFDE0 SYMBOL
 // _$E131
-
-// SYNTHETIC: GAMEMD 0x005DFDF0 SYMBOL
+// SYNTHETIC: GAMEMD 0x005DFDE0 SYMBOL
 // _$E130
-
+// SYNTHETIC: GAMEMD 0x005DFDF0 SYMBOL
+// _$E129
 extern int DAT_008316A4;
 
 // FUNCTION: GAMEMD 0x005DFE00
