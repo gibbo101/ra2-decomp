@@ -233,7 +233,7 @@ ConvertClass * FUN_0072B520(void);
 void __fastcall FUN_0072B820(char const * name);
 
 // FUNCTION: GAMEMD 0x00554100
-inline void __fastcall FUN_00554100(Rect * rect)
+static inline void __fastcall FUN_00554100(Rect * rect)
 {
 	int width = VideoModeWidth;
 	int box_width = DAT_007F5BE4;
@@ -246,7 +246,7 @@ inline void __fastcall FUN_00554100(Rect * rect)
 }
 
 // FUNCTION: GAMEMD 0x00554150
-inline Rect __fastcall FUN_00554150(void)
+static inline Rect __fastcall FUN_00554150(void)
 {
 	Rect rect;
 	if (VideoModeWidth == DAT_007F5BE0) {
@@ -259,7 +259,7 @@ inline Rect __fastcall FUN_00554150(void)
 }
 
 // FUNCTION: GAMEMD 0x005541C0
-inline void __fastcall FUN_005541C0(wchar_t const * text, Surface * surface, Point2D point, int max_width, unsigned char align, bool fixed_width)
+static inline void __fastcall FUN_005541C0(wchar_t const * text, Surface * surface, Point2D point, int max_width, unsigned char align, bool fixed_width)
 {
 	int width = 0;
 	int height = 0;
@@ -288,7 +288,7 @@ inline RGBClass Int_To_RGB(unsigned short color)
 }
 
 // FUNCTION: GAMEMD 0x00554280
-inline void __fastcall FUN_00554280(wchar_t const * text, Surface * surface, Rect * rect, unsigned short color, int a)
+static inline void __fastcall FUN_00554280(wchar_t const * text, Surface * surface, Rect * rect, unsigned short color, int a)
 {
 	BitFont * font = BitFont::Instance;
 	LTRBStruct bounds;
