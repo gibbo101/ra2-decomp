@@ -133,7 +133,7 @@ def reorder(data, obj, groups):
         families = [[section, *sorted(children.get(section, ()))] for section in group]
         # LINK 6's REF pass expects associative contributions after their
         # parent. Move complete compiler-emitted debug families together.
-        if any(family[0] in dependents or family != list(range(family[0], family[0] + len(family))) or
+        if any(family[0] in dependents or
                any(child in children or not obj.sections[child - 1].name.startswith(".debug$")
                    for child in family[1:]) for family in families):
             continue

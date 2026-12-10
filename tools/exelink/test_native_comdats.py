@@ -8,11 +8,13 @@ from coffgen import ObjectWriter, REL_REL32, read_symbols
 from native_comdats import order_groups, reorder
 
 
-def fixture(unmatched=False, dependent=".debug$S"):
+def fixture(unmatched=False, dependent=".debug$S", split_debug=False):
     first = b"\xe8\0\0\0\0\xc3\xcc\xcc"
     second = b"\x33\xc0\xc3" + b"\xcc" * 5
     writer = ObjectWriter()
     writer.add_code_comdat(["_second"], 8, align=8, fill=second)
+    if split_debug:
+        writer.sections.append((".rdata", 0x40300040, b"independent", [], False, ()))
     writer.sections.append((dependent, 0x42101040, b"debug", [], True, ()))
     if unmatched:
         writer.add_code_comdat(["_unknown"], 8, align=8)
@@ -88,6 +90,16 @@ class NativeComdatTests(unittest.TestCase):
         raw, text, entries = fixture(dependent=".rdata")
         obj = CoffObject(raw)
         self.assertEqual(reorder(raw, obj, order_groups(raw, obj, entries, text, 0x401000)), raw)
+
+    def test_separated_debug_contribution_moves_with_its_parent(self):
+        raw, text, entries = fixture(split_debug=True)
+        obj = CoffObject(raw)
+        result = reorder(raw, obj, order_groups(raw, obj, entries, text, 0x401000))
+        staged = CoffObject(result)
+        self.assertEqual([s.name for s in staged.sections], [".text", ".rdata", ".text", ".debug$S"])
+        table, = struct.unpack_from("<I", result, 8)
+        debug = next(s.index for s in staged.symbols if s.name == ".debug$S")
+        self.assertEqual(struct.unpack_from("<HB", result, table + debug * 18 + 30), (3, 5))
 
 
 if __name__ == "__main__":
