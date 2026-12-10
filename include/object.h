@@ -12,6 +12,7 @@
 #include "globals.h"
 #include "point.h"
 #include "rect.h"
+#include "geometry.h"
 #include "tag.h"
 
 #include "action.hh"

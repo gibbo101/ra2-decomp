@@ -24,29 +24,31 @@
 // SYNTHETIC: GAMEMD 0x006C8C60 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006C8C80 SYMBOL
-// _$E15
+// _$E6
 // SYNTHETIC: GAMEMD 0x006C8CB0 SYMBOL
-// _$E18
+// _$E9
 // SYNTHETIC: GAMEMD 0x006C8CD0 SYMBOL
-// _$E21
+// _$E12
 // SYNTHETIC: GAMEMD 0x006C8CF0 SYMBOL
-// _$E24
+// _$E15
 // SYNTHETIC: GAMEMD 0x006C8D10 SYMBOL
-// _$E27
+// _$E18
 // SYNTHETIC: GAMEMD 0x006C8D30 SYMBOL
-// _$E30
+// _$E21
 // SYNTHETIC: GAMEMD 0x006C8D50 SYMBOL
-// _$E33
+// _$E24
 // SYNTHETIC: GAMEMD 0x006C8D90 SYMBOL
-// _$E36
+// _$E27
 // SYNTHETIC: GAMEMD 0x006C8DC0 SYMBOL
-// _$E39
+// _$E30
 // SYNTHETIC: GAMEMD 0x006C8DF0 SYMBOL
-// _$E42
+// _$E33
 // SYNTHETIC: GAMEMD 0x006C8E20 SYMBOL
-// _$E45
+// _$E36
 // SYNTHETIC: GAMEMD 0x006C8E30 SYMBOL
-// _$E48
+// _$E39
+
+
 class Surface;
 extern int VideoModeWidth;
 extern int VideoModeHeight;
@@ -61,7 +63,8 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // SYNTHETIC: GAMEMD 0x006C8E50 SYMBOL
-// _$E51
+// _$E42
+
 class STLScoreScreen
 {
 	public:

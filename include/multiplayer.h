@@ -8,7 +8,7 @@
 #include "vector.h"
 #include "widewstring.h"
 #include "wstring.h"
-#include "cell.h"
+#include "coord.h"
 
 #include <windows.h>
 

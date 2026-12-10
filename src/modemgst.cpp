@@ -50,35 +50,37 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 // SYNTHETIC: GAMEMD 0x005B47A0 SYMBOL
 // _$E9
 // SYNTHETIC: GAMEMD 0x005B47C0 SYMBOL
-// _$E43
+// _$E13
 // SYNTHETIC: GAMEMD 0x005B47F0 SYMBOL
-// _$E46
+// _$E16
 // SYNTHETIC: GAMEMD 0x005B4810 SYMBOL
-// _$E49
+// _$E19
 // SYNTHETIC: GAMEMD 0x005B4830 SYMBOL
-// _$E52
+// _$E22
 // SYNTHETIC: GAMEMD 0x005B4850 SYMBOL
-// _$E55
+// _$E25
 // SYNTHETIC: GAMEMD 0x005B4870 SYMBOL
-// _$E58
+// _$E28
 // SYNTHETIC: GAMEMD 0x005B4890 SYMBOL
-// _$E61
+// _$E31
 // SYNTHETIC: GAMEMD 0x005B48D0 SYMBOL
-// _$E64
+// _$E34
 // SYNTHETIC: GAMEMD 0x005B4900 SYMBOL
-// _$E67
+// _$E37
 // SYNTHETIC: GAMEMD 0x005B4930 SYMBOL
-// _$E70
+// _$E40
 // SYNTHETIC: GAMEMD 0x005B4960 SYMBOL
-// _$E73
+// _$E43
 // SYNTHETIC: GAMEMD 0x005B4970 SYMBOL
-// _$E76
+// _$E46
+
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 
 // SYNTHETIC: GAMEMD 0x005B4990 SYMBOL
-// _$E79
+// _$E49
+
 BOOL CALLBACK Modem_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x005B49B0

@@ -26,31 +26,33 @@
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 // SYNTHETIC: GAMEMD 0x006AC950 SYMBOL
-// _$E5
+// _$E18
+
 // SYNTHETIC: GAMEMD 0x006AC970 SYMBOL
-// _$E69
+// _$E22
 // SYNTHETIC: GAMEMD 0x006AC9A0 SYMBOL
-// _$E72
+// _$E25
 // SYNTHETIC: GAMEMD 0x006AC9C0 SYMBOL
-// _$E75
+// _$E28
 // SYNTHETIC: GAMEMD 0x006AC9E0 SYMBOL
-// _$E78
+// _$E31
 // SYNTHETIC: GAMEMD 0x006ACA00 SYMBOL
-// _$E81
+// _$E34
 // SYNTHETIC: GAMEMD 0x006ACA20 SYMBOL
-// _$E84
+// _$E37
 // SYNTHETIC: GAMEMD 0x006ACA40 SYMBOL
-// _$E87
+// _$E40
 // SYNTHETIC: GAMEMD 0x006ACA80 SYMBOL
-// _$E90
+// _$E43
 // SYNTHETIC: GAMEMD 0x006ACAB0 SYMBOL
-// _$E93
+// _$E46
 // SYNTHETIC: GAMEMD 0x006ACAE0 SYMBOL
-// _$E96
+// _$E49
 // SYNTHETIC: GAMEMD 0x006ACB10 SYMBOL
-// _$E99
+// _$E52
 // SYNTHETIC: GAMEMD 0x006ACB20 SYMBOL
-// _$E102
+// _$E55
+
 HWND SkirmishDialog;
 
 int __fastcall FUN_004E3320(int index);
@@ -66,7 +68,8 @@ void __fastcall FUN_006ADF00(HWND dialog, int first, int count);
 void __fastcall FUN_006AE080(HWND dialog, int first);
 
 // SYNTHETIC: GAMEMD 0x006ACB40 SYMBOL
-// _$E105
+// _$E58
+
 // FUNCTION: GAMEMD 0x006ACB60
 int __fastcall AI_Combo_ID(int slot)
 {

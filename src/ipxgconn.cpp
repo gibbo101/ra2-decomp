@@ -24,31 +24,32 @@ void __cdecl FUN_004068E0(char const * format, ...);
 extern int DAT_00841F3C;
 #include "ownertalk.h"
 // SYNTHETIC: GAMEMD 0x0053F8A0 SYMBOL
-// _$E39
+// _$E23
 // SYNTHETIC: GAMEMD 0x0053F8D0 SYMBOL
-// _$E42
+// _$E26
 // SYNTHETIC: GAMEMD 0x0053F8F0 SYMBOL
-// _$E45
+// _$E29
 // SYNTHETIC: GAMEMD 0x0053F910 SYMBOL
-// _$E48
+// _$E32
 // SYNTHETIC: GAMEMD 0x0053F930 SYMBOL
-// _$E51
+// _$E35
 // SYNTHETIC: GAMEMD 0x0053F950 SYMBOL
-// _$E54
+// _$E38
 // SYNTHETIC: GAMEMD 0x0053F970 SYMBOL
-// _$E57
+// _$E41
 // SYNTHETIC: GAMEMD 0x0053F9B0 SYMBOL
-// _$E60
+// _$E44
 // SYNTHETIC: GAMEMD 0x0053F9E0 SYMBOL
-// _$E63
+// _$E47
 // SYNTHETIC: GAMEMD 0x0053FA10 SYMBOL
-// _$E66
+// _$E50
 // SYNTHETIC: GAMEMD 0x0053FA40 SYMBOL
-// _$E69
+// _$E53
 // SYNTHETIC: GAMEMD 0x0053FA50 SYMBOL
-// _$E72
+// _$E56
 // SYNTHETIC: GAMEMD 0x0053FA70 SYMBOL
-// _$E75
+// _$E59
+
 // FUNCTION: GAMEMD 0x0053FA90
 IPXGlobalConnClass::IPXGlobalConnClass (int numsend, int numreceive, int maxlen,
 	unsigned short product_id, unsigned short magicnum) :

@@ -43,7 +43,7 @@
 // SYNTHETIC: GAMEMD 0x005CB360 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x005CB380 SYMBOL
-// _$E41
+// _$E48
 
 int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 

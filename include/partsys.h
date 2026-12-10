@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #pragma once
 
+#include "geometry.h"
 #include "globals.h"
 #include "noinit.h"
 #include "object.h"

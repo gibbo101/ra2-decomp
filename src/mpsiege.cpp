@@ -46,7 +46,7 @@
 // SYNTHETIC: GAMEMD 0x005CA5F0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x005CA610 SYMBOL
-// _$E41
+// _$E48
 
 void __cdecl FUN_004068E0(char const * format, ...);
 

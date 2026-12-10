@@ -9,6 +9,7 @@
 #include "globals.h"
 #include "map.h"
 #include "rect.h"
+#include "geometry.h"
 
 #include "isotype.hh"
 #include "land.hh"

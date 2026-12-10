@@ -29,6 +29,7 @@
 #include "levitate.h"
 #include "mission.h"
 #include "movie.h"
+#include "cell.h"
 #include "multiplayer.h"
 #include "overtype.h"
 #include "psystype.h"
