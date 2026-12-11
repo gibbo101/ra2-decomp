@@ -1164,7 +1164,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 	if (DAT_00B04468 == 2) {
 		return 1;
 	}
-	new_time = timeout_timer->Value() / 60;
+	new_time = *timeout_timer / 60;
 	if (fresh || new_time != DAT_00B04898) {
 		DAT_00B04898 = new_time;
 		HWND item = GetDlgItem(DAT_00AC6658, 0x650);
