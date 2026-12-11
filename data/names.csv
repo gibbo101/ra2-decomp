@@ -6655,3 +6655,10 @@ address,name,symbol,evidence
 0x0067BAC0,TGet_Class<InfantryTypeClass>,?TGet_Class@@YIPAVInfantryTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714DE7 targets the earlier verified Rules COMDAT
 0x0067BD30,TGet_Class<AircraftTypeClass>,?TGet_Class@@YIPAVAircraftTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
 0x0087F6D0,ObserverSidebarDrawer,?ObserverSidebarDrawer@@3PAVConvertClass@@A,Sidebar constructs this conversion table from the observer palette and uses it to draw the observer logo and flags. The pointer follows the other conversion tables in CD storage.
+0x00833658,RADTRANS_SHP_Filename,,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.
+0x0083365C,BTRANSTP_SHP_Filename,,CD 1.001 points to BTRANSTP.SHP at 0x008336DC. The corresponding base RA2 pointer is at 0x007E8D24 in the same ordered run.
+0x00833660,BTRANSMD_SHP_Filename,,CD 1.001 points to BTRANSMD.SHP at 0x008336CC. The corresponding base RA2 pointer is at 0x007E8D28 in the same ordered run.
+0x00833664,BTRANSBT_SHP_Filename,,CD 1.001 points to BTRANSBT.SHP at 0x008336BC. The corresponding base RA2 pointer is at 0x007E8D2C in the same ordered run.
+0x00833668,AMBTTN_SHP_Filename,,CD 1.001 points to AMBTTN.SHP at 0x008336B0. The corresponding base RA2 pointer is at 0x007E8D30 in the same ordered run.
+0x0083366C,SMBTTN_SHP_Filename,,CD 1.001 points to SMBTTN.SHP at 0x008336A4. The corresponding base RA2 pointer is at 0x007E8D34 in the same ordered run.
+0x00833670,TMBTTN_SHP_Filename,,CD 1.001 points to TMBTTN.SHP at 0x00833698. The corresponding base RA2 pointer is at 0x007E8D38 in the same ordered run.
