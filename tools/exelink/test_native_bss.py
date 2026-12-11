@@ -160,11 +160,11 @@ class NativeBSSTests(unittest.TestCase):
             surface = Path(directory) / "_surface.obj"
             script = Path(directory) / "_script.obj"
             source = Path(directory) / "_source.obj"
-            names = [f"_surface_{index}" for index in range(10)]
+            names = [f"_surface_{index}" for index in range(10)] + ["?TacticalMap@@3PAVTactical@@A"]
             flag = "?HicolorFlag@@3_NA"
             writer = ObjectWriter()
             writer.sections.extend((
-                (".bss", 0xC0300080, bytes(40), names, False),
+                (".bss", 0xC0300080, bytes(44), names, False),
                 (".data", 0xC0100040, b"\1", [flag], False),
             ))
             raw = bytearray(writer.build())

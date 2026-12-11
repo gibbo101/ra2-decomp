@@ -76,7 +76,7 @@
 #include "suprtype.h"
 #include <wchar.h>
 
-Tactical * TacticalMap;
+extern Tactical * TacticalMap;
 
 // SYNTHETIC: GAMEMD 0x006D1830 SYMBOL
 // _$E2
