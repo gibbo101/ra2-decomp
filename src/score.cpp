@@ -75,7 +75,6 @@ bool StillUpdating;
 // _$E38
 // SYNTHETIC: GAMEMD 0x0068CD00 SYMBOL
 // _$E41
-Coord DAT_00B05568(128, 128, 0);
 
 int score_font_count;
 
@@ -789,7 +788,7 @@ void ScoreClass::Animate_Cursor(int pos, int ypos)
 }
 
 // SYNTHETIC: GAMEMD 0x00690150 SYMBOL
-// _$E101
+// _$E98
 // FUNCTION: GAMEMD 0x00690160
 void ScoreClass::Call_Back_Delay(int time)
 {

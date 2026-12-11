@@ -43,7 +43,6 @@
 #include "stringtable.h"
 #include "lightstorm.h"
 
-Cell DAT_00B0C038[9];
 extern wchar_t DAT_00887734[];
 
 // SYNTHETIC: GAMEMD 0x006CABF0 SYMBOL
@@ -76,19 +75,12 @@ extern wchar_t DAT_00887734[];
 // _$E41
 VoxType __fastcall Vox_From_Name(char const * name);
 
-// FUNCTION: GAMEMD 0x006CAE00
-void Init_006CAE00(void)
-{
-	DAT_00B0C038[0] = Cell(0, 0);
-	DAT_00B0C038[1] = Cell(1, 0);
-	DAT_00B0C038[2] = Cell(1, -1);
-	DAT_00B0C038[3] = Cell(0, -1);
-	DAT_00B0C038[4] = Cell(-1, -1);
-	DAT_00B0C038[5] = Cell(-1, 0);
-	DAT_00B0C038[6] = Cell(-1, 1);
-	DAT_00B0C038[7] = Cell(0, 1);
-	DAT_00B0C038[8] = Cell(1, 1);
-}
+// SYNTHETIC: GAMEMD 0x006CAE00 SYMBOL
+// _$E155
+Cell DAT_00B0C038[9] = {
+	Cell(0, 0), Cell(1, 0), Cell(1, -1), Cell(0, -1), Cell(-1, -1),
+	Cell(-1, 0), Cell(-1, 1), Cell(0, 1), Cell(1, 1)
+};
 
 // FUNCTION: GAMEMD 0x006CAEC0
 SuperClass::SuperClass(void) :
