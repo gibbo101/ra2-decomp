@@ -4,9 +4,9 @@
 import unittest
 
 from coff import CoffObject
-from coffgen import section_alignment
+from coffgen import ObjectWriter, section_alignment
 from test_comdatize import grouped_object
-from winasm_order import configure
+from winasm_order import align_code, configure
 
 
 class WinasmOrderTests(unittest.TestCase):
@@ -26,6 +26,20 @@ class WinasmOrderTests(unittest.TestCase):
         staged = configure(grouped_object(), [("_routine", ".text$mmx", None, 1)])
         self.assertEqual(CoffObject(staged).sections[1].name, ".text$mmx")
         self.assertEqual(section_alignment(staged, 2), 1)
+
+    def test_discards_proved_trailing_masm_alignment_nop(self):
+        writer = ObjectWriter()
+        fill = bytes.fromhex("8da42400000000")
+        writer.add_code_comdat(["_routine"], 8, fill=b"\xc3" + fill)
+        retail = b"\xc3" + b"\xcc" * len(fill)
+
+        def read_retail(address, size):
+            return retail[address:address + size]
+
+        staged = align_code(writer.build(), "_routine", 0, 16, read_retail, 1, fill)
+        self.assertEqual(CoffObject(staged).sections[0].data, b"\xc3")
+        with self.assertRaisesRegex(ValueError, "unproved assembler fill"):
+            align_code(writer.build(), "_routine", 0, 16, read_retail, 1, b"\x90" * len(fill))
 
     def test_rejects_a_mismatched_contribution(self):
         with self.assertRaisesRegex(ValueError, "not the expected WinASM section"):

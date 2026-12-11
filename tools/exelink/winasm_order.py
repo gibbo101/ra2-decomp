@@ -20,9 +20,12 @@ TAIL_ALIGNMENT = (
     ("_Asm_Ripple_Deform_Points", 16), ("_sosCODECInitStream", 16),
     ("_ASM_UnVQ1_C1_TABLE", 16), ("_ASM_UnVQ_4x2", 16),
     ("_VQA_sosCODECInitStream", 16), ("_OLD_VQA_LCW_Uncompress", 16),
-    ("_Adjust_Color_565", 512),
+    ("_Adjust_Color_565", 512), ("_MMX_Brighten_Color_565", 128),
 )
-WINASM_NOP_FILL = bytes.fromhex("8da424000000008da424000000008d642400")
+TRAILING_ASSEMBLER_FILL = {
+    "_Adjust_Color_565": ("_Brighten_Color_555", bytes.fromhex("8da424000000008da424000000008d642400")),
+    "_MMX_Brighten_Color_565": ("_MMX_Brighten_Color_655", bytes.fromhex("8da42400000000")),
+}
 
 # The archived buffers are adjacent. Retail code points four bytes farther
 # into the contribution for LineBuffer, and those intervening bytes are zero.
@@ -63,7 +66,7 @@ def configure(data, groups):
     return bytes(result)
 
 
-def align_code(data, entry, address, alignment, read_retail, code_size=None):
+def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b""):
     """Check the full input contribution before changing its alignment."""
     obj = CoffObject(data)
     symbol, = [s for s in obj.symbols if s.name == entry and s.section > 0
@@ -82,7 +85,7 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None):
     if body[:code_size] != expected[:code_size]:
         raise ValueError(f"code extent differs from retail for {entry}")
     if code_size < len(body):
-        if (body[code_size:] != WINASM_NOP_FILL or expected[code_size:] != b"\xcc" * len(WINASM_NOP_FILL)
+        if (body[code_size:] != assembler_fill or expected[code_size:] != b"\xcc" * len(assembler_fill)
                 or any(s.section == section.number and s.value >= code_size for s in obj.symbols)):
             raise ValueError(f"unproved assembler fill after {entry}")
         # LINK supplies the retail INT3 fill before the next aligned group.
@@ -231,12 +234,13 @@ def stage(objects, objdir, out, rows):
             path = objdir / Path(row["source"]).with_suffix(".obj")
             if path not in selected:
                 continue
-            code_size = None
-            if entry == "_Adjust_Color_565":
-                last = catalogue["_Brighten_Color_555"]
+            code_size, assembler_fill = None, b""
+            if entry in TRAILING_ASSEMBLER_FILL:
+                last_name, assembler_fill = TRAILING_ASSEMBLER_FILL[entry]
+                last = catalogue[last_name]
                 code_size = last["address"] + last["size"] - row["address"]
             data = staged[path] if path in staged else path.read_bytes()
-            staged[path] = align_code(data, entry, row["address"], alignment, retail.fill, code_size)
+            staged[path] = align_code(data, entry, row["address"], alignment, retail.fill, code_size, assembler_fill)
 
     archive = objdir / "src/winasm.obj"
     reconstruction = objdir / "src/ra2asm/winasm.obj"
