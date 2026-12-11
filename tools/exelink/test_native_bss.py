@@ -14,15 +14,19 @@ from native_bss import block_entries, order_data_only, reorder
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
 
-def fixture(target="_first", first_size=4):
+def fixture(target="_first", first_size=4, extra_comdat=False):
     writer = ObjectWriter()
     writer.sections.extend((
         (".bss", 0xC0300080, bytes(first_size + 4), ["_first", "_second"], False),
         (".text", 0x60500020, bytes(4), ["_use"], False, [(0, target, REL_DIR32)]),
     ))
+    if extra_comdat:
+        writer.sections.append((".bss", 0xC0301080, bytes(1), ["_empty_literal"], True))
     raw = bytearray(writer.build())
     table, = struct.unpack_from("<I", raw, 8)
     struct.pack_into("<I", raw, 40, 0)  # uninitialized section has no file-backed bytes
+    if extra_comdat:
+        struct.pack_into("<I", raw, 120, 0)
     for index, name, *_ in read_symbols(raw):
         if name in BINDINGS:
             struct.pack_into("<IH", raw, table + 18 * index + 8, first_size if name == "_second" else 0, 1)
@@ -41,6 +45,13 @@ class NativeBSSTests(unittest.TestCase):
         first, second = (next(s for s in before.symbols if s.name == k) for k in BINDINGS)
         self.assertEqual(definitions[first.name], (first.index, first.section, 4))
         self.assertEqual(definitions[second.name], (second.index, second.section, 0))
+
+    def test_leaves_an_uninitialised_comdat_unchanged(self):
+        original = fixture(extra_comdat=True)
+        bindings = {**BINDINGS, "_first": (0x90000C, 4)}
+        reordered = reorder(original, bindings, (0x900000, 0x900010, 8), ((0x900004, 0x90000C),))
+        self.assertNotEqual(reordered, original)
+        self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
     def test_requires_full_non_overlapping_layout_with_same_extent(self):
         original = fixture()
@@ -86,6 +97,13 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual([sym.name for sym in updated.symbols], [sym.name for sym in old.symbols])
         self.assertEqual({s.name: s.value for s in updated.symbols if s.name in bindings},
                          {"_first": 4100, "_second": 0})
+        padded = bytearray(original)
+        struct.pack_into("<I", padded, 20 + 36, 0xC0400080)
+        padded_end = (0x900000, 0x901008, 8)
+        padded_bindings = {**bindings, "_first": (0x901000, 4)}
+        padded_span = ((0x900004, 0x901000),)
+        section = CoffObject(reorder(bytes(padded), padded_bindings, padded_end, padded_span)).sections[0]
+        self.assertEqual(len(section.data), 4104)
 
     def test_only_confirmed_commons_outside_the_extent_are_ignored(self):
         writer = ObjectWriter()

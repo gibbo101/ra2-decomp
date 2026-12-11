@@ -160,7 +160,7 @@ void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 extern AudioAttribs * AudioGroupAttribs1;
 int DAT_0083D834 = 16384;
 bool DAT_00B054CC;
-int DAT_00B07784;
+extern int ScenarioInputUnlockFrame;
 extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
 void __fastcall Audio_Resume_All(void);
@@ -562,7 +562,7 @@ void Lock_Scenario_Input(void)
 	Scen->IsInputLocked = true;
 	UserInputLocked = true;
 	Keyboard->Clear();
-	DAT_00B07784 = 0;
+	ScenarioInputUnlockFrame = 0;
 }
 
 // FUNCTION: GAMEMD 0x00684290
@@ -577,7 +577,7 @@ void Unlock_Scenario_Input(void)
 	Scen->IsInputLocked = false;
 	UserInputLocked = false;
 	Keyboard->Clear();
-	DAT_00B07784 = 0;
+	ScenarioInputUnlockFrame = 0;
 }
 
 // FUNCTION: GAMEMD 0x006842F0
