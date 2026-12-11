@@ -8,7 +8,7 @@ import csv
 import struct
 
 from coff import CoffObject
-from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, I386, SCN_LNK_COMDAT, read_symbols,
+from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, SCN_LNK_COMDAT, read_symbols,
                      rename_symbols)
 
 
@@ -20,7 +20,7 @@ def body_for(obj, symbol, selections):
         return None
     section = obj.sections[symbol.section - 1]
     if (section.name != ".text" or not section.is_code or not section.flags & SCN_LNK_COMDAT
-            or section.relocs or section.number not in selections):
+            or section.number not in selections):
         return None
     local = [s for s in obj.symbols if s.section == section.number and s.index != symbol.index]
     if any(s.storage == CLASS_EXTERNAL for s in local):
@@ -29,7 +29,31 @@ def body_for(obj, symbol, selections):
     if any(r.symbol in local_indices for sec in obj.sections if not sec.name.startswith(".debug$")
            for r in sec.relocs):
         return None
-    return section.data, section.flags
+    fixups = []
+    for rel in section.relocs:
+        target = obj.by_index.get(rel.symbol)
+        if rel.type != REL_DIR32 or target is None or target.storage != CLASS_EXTERNAL:
+            return None
+        fixups.append((rel.offset, target.name))
+    return section.data, section.flags, tuple(fixups)
+
+
+def matches_retail(body, manifest, addresses):
+    data, _, fixups = body
+    size = int(manifest["size"])
+    if size > len(data) or any(value not in (0x90, 0xCC) for value in data[size:]):
+        return False
+    resolved = bytearray(data[:size])
+    end = 0
+    for offset, name in sorted(fixups):
+        values = addresses.get(name, ())
+        if len(values) != 1 or offset < end or offset + 4 > size:
+            return False
+        target, = values
+        addend, = struct.unpack_from("<I", resolved, offset)
+        struct.pack_into("<I", resolved, offset, (target + addend) & 0xFFFFFFFF)
+        end = offset + 4
+    return sha256(resolved).hexdigest() == manifest["sha256"]
 
 
 def proved_aliases(objects, sources, manifest, addresses):
@@ -82,9 +106,7 @@ def proved_aliases(objects, sources, manifest, addresses):
         first, body = canonicals[0]
         if body is None or sources[first] != Path(entry["source"]).with_suffix(".obj"):
             continue
-        size = int(entry["size"])
-        if (size > len(body[0]) or sha256(body[0][:size]).hexdigest() != entry["sha256"]
-                or any(value not in (0x90, 0xCC) for value in body[0][size:])):
+        if not matches_retail(body, entry, addresses):
             continue
         # First definition selection must still select the manifest owner.
         # A separate declared-only reference cannot be changed by renaming an object definition.
@@ -101,7 +123,7 @@ def proved_aliases(objects, sources, manifest, addresses):
 
 
 def stage(objects, objdir, out, catalog, prior_stages=()):
-    """Rename only identical, relocation-free ANY definitions on staged copies."""
+    """Rename only identical, independently verified ANY definitions on staged copies."""
     from check import decorated_addresses
 
     roots = (objdir, *prior_stages)
