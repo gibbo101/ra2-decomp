@@ -657,6 +657,13 @@ static int Process_Send_Period(ConnManClass *net)
 	return(1);
 }
 
+static int SyncNameButtonControlsIDs[MAX_PLAYERS] = {
+	0x640, 0x642, 0x641, 0x643, 0x644, 0x645, 0x646, 0x647
+};
+static int SyncBarControlIDs[MAX_PLAYERS] = {
+	0x648, 0x649, 0x64a, 0x64b, 0x64c, 0x64d, 0x64e, 0x64f
+};
+
 // FUNCTION: GAMEMD 0x006475F0
 static void __fastcall Queue_AI_Multiplayer(void)
 {
@@ -1853,13 +1860,6 @@ RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_t
 
 	return(RC_NORMAL);
 }
-
-static int SyncNameButtonControlsIDs[MAX_PLAYERS] = {
-	0x640, 0x642, 0x641, 0x643, 0x644, 0x645, 0x646, 0x647
-};
-static int SyncBarControlIDs[MAX_PLAYERS] = {
-	0x648, 0x649, 0x64a, 0x64b, 0x64c, 0x64d, 0x64e, 0x64f
-};
 
 int DAT_00B04884;
 int DAT_00B04888;
