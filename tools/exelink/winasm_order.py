@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: MIT
 """Apply the verified retail order and alignment of assembly contributions."""
 
+from collections import Counter
 from pathlib import Path
 import struct
 
 from coff import CoffObject
-from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, read_symbols, set_alignment, set_section_names,
-                     truncate_section)
+from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, REL_DIR32, SCN_CNT_INITIALIZED_DATA,
+                     SCN_LNK_COMDAT, read_symbols, section_alignment,
+                     set_alignment, set_section_names, truncate_section)
 from hybrid import Retail
+from implib import _Names, _coff, _sym
 import paths
 
 
@@ -20,6 +23,13 @@ TAIL_ALIGNMENT = (
     ("_Adjust_Color_565", 512),
 )
 WINASM_NOP_FILL = bytes.fromhex("8da424000000008da424000000008d642400")
+
+# The archived buffers are adjacent. Retail code points four bytes farther
+# into the contribution for LineBuffer, and those intervening bytes are zero.
+BUFFER_START = 0x00877D20
+LINE_BUFFER_OFFSETS = {"TopLine": (0, 0), "BottomLine": (2560, 2560), "LineBuffer": (5120, 5124)}
+VQA_TABLE_START = 0x00879B30
+SOS_TABLE_START = 0x008759B0
 
 
 def configure(data, groups):
@@ -76,13 +86,111 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None):
     return set_alignment(data, section.number, alignment)
 
 
+def codec_storage(raw, read_retail, address, size):
+    """Check the complete ordinary writable table before using it as a neighbour."""
+    sections = [s for s in CoffObject(raw).sections if s.name == ".data" and s.data]
+    if len(sections) != 1:
+        return None
+    section, = sections
+    if (not section.flags & SCN_CNT_INITIALIZED_DATA or section.flags & SCN_LNK_COMDAT
+            or section.relocs or len(section.data) != size
+            or section.data != read_retail(address, size)):
+        return None
+    return section
+
+
+def move_line_buffers(objects, source, out, read_retail):
+    """Place WinASM's assembled line buffers between the two SOS decoder tables."""
+    neighbours = {name: [path for path in objects if path.name == name]
+                  for name in ("soscodec.obj", "vqa_sos.obj")}
+    if any(len(paths_for_name) != 1 for paths_for_name in neighbours.values()):
+        return objects
+    previous, following = (paths_for_name[0] for paths_for_name in neighbours.values())
+    position = objects.index(following)
+    if not objects.index(previous) < position < objects.index(source):
+        return objects
+
+    raw = source.read_bytes()
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".data" and s.data]
+    if len(sections) != 1:
+        return objects
+    block, = sections
+    if (not block.flags & SCN_CNT_INITIALIZED_DATA or block.flags & SCN_LNK_COMDAT
+            or block.relocs or block.data != bytes(7680)
+            or section_alignment(raw, block.number) != 16):
+        return objects
+
+    records = [r for r in read_symbols(raw) if r[3] == block.number]
+    definitions = {index: name for index, name, value, _, storage, auxiliary in records
+                   if name in LINE_BUFFER_OFFSETS and value == LINE_BUFFER_OFFSETS[name][0]
+                   and storage == CLASS_STATIC and not auxiliary}
+    if (len(records) != 4 or len(definitions) != 3 or set(definitions.values()) != set(LINE_BUFFER_OFFSETS)
+            or any(obj.by_index[index].type for index in definitions)
+            or sum(r[1] == ".data" and r[2] == 0 and r[4:] == (CLASS_STATIC, 1) for r in records) != 1):
+        return objects
+
+    entries = [s for s in obj.symbols if s.name == "_Asm_Interpolate"
+               and s.value == 0 and s.section > 0 and s.storage == CLASS_EXTERNAL]
+    if len(entries) != 1:
+        return objects
+    section = obj.sections[entries[0].section - 1]
+    if not section.is_code or section.name != ".text$mycode":
+        return objects
+    retail_code = read_retail(0x007E0001, len(section.data))
+    uses = Counter()
+    for current in obj.sections:
+        for reloc in current.relocs:
+            if obj.by_index[reloc.symbol].section != block.number:
+                continue
+            name = definitions.get(reloc.symbol)
+            if current is not section or reloc.type != REL_DIR32 or name is None:
+                return objects
+            if section.data[reloc.offset:reloc.offset + 4] != bytes(4):
+                return objects
+            if struct.unpack_from("<I", retail_code, reloc.offset)[0] != BUFFER_START + LINE_BUFFER_OFFSETS[name][1]:
+                return objects
+            uses[name] += 1
+    if uses != {"TopLine": 1, "BottomLine": 1, "LineBuffer": 4}:
+        return objects
+
+    if codec_storage(previous.read_bytes(), read_retail, SOS_TABLE_START, 9060) is None:
+        return objects
+    audio = following.read_bytes()
+    successor = codec_storage(audio, read_retail, VQA_TABLE_START, 9056)
+    codec_end = SOS_TABLE_START + 9060
+    if successor is None or read_retail(codec_end, VQA_TABLE_START - codec_end) != bytes(VQA_TABLE_START - codec_end):
+        return objects
+
+    directory = out / "winasm-storage"
+    directory.mkdir(exist_ok=True)
+    names = _Names()
+    symbol_offset = struct.unpack_from("<I", raw, 8)[0]
+    adjusted = bytearray(truncate_section(raw, block.number, 0))
+    exports = []
+    for index, name in definitions.items():
+        # Leave all relocation records intact and resolve the three local labels
+        # as externals supplied by the new data-only contribution.
+        struct.pack_into("<IhHBB", adjusted, symbol_offset + 18 * index + 8, 0, 0, 0, CLASS_EXTERNAL, 0)
+        exports.append(_sym(names, name, LINE_BUFFER_OFFSETS[name][1], 1, CLASS_EXTERNAL))
+    winasm = directory / source.name
+    winasm.write_bytes(adjusted)
+    vqa = directory / following.name
+    vqa.write_bytes(set_alignment(audio, successor.number, 16))
+    buffers = directory / "winasm-data.obj"
+    buffers.write_bytes(_coff([(".data", block.flags, block.data + bytes(4), [])], exports, bytes(names.table)))
+    result = [winasm if path == source else vqa if path == following else path for path in objects]
+    result.insert(position, buffers)
+    return result
+
+
 def stage(objects, objdir, out, rows):
     """Keep assembly contributions at retail alignments and preserve their code."""
     staged = {}
     selected = {obj for obj in objects}
     catalogue = {row["symbol"]: row for row in rows if row["source"].endswith(".asm")}
-    if paths.RETAIL.is_file():
-        retail = Retail(paths.RETAIL)
+    retail = Retail(paths.RETAIL) if paths.RETAIL.is_file() else None
+    if retail is not None:
         for entry, alignment in TAIL_ALIGNMENT:
             row = catalogue.get(entry)
             if row is None:
@@ -123,4 +231,7 @@ def stage(objects, objdir, out, rows):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         outputs[path] = target
-    return [outputs.get(path, path) for path in objects]
+    ordered = [outputs.get(path, path) for path in objects]
+    if retail is not None and archive in outputs:
+        ordered = move_line_buffers(ordered, outputs[archive], out, retail.fill)
+    return ordered
