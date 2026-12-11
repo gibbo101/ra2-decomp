@@ -5,6 +5,10 @@
 #pragma once
 
 #include "wdtnet.h"
+#include "stringtable.h"
+#include <stdio.h>
+
+WideWstring __fastcall FUN_007B8170(const WideWstring & a, const WideWstring & b);
 
 namespace WorldDominationTour
 {
@@ -122,7 +126,19 @@ namespace WorldDominationTour
 				}
 				return(Priority);
 			}
-			virtual WideWstring Get_String(const rc_ptr<WDTTerritory> & territory, const WideWstring & prefix);
+			virtual WideWstring Get_String(const rc_ptr<WDTTerritory> & territory, const WideWstring & prefix)
+			{
+				wchar_t buffer[64];
+
+				Wstring value = Wstring_FromInt((territory.Get()->*Getter)());
+				WideWstring format(StringTable::LoadString(StringID.text(), 0, "D:\\ra2mdpost\\wdtgameoptions.h", 161));
+				swprintf(buffer, format.get(), value.c_str());
+				if (prefix.length() != 0) {
+					WideWstring comma(L", ");
+					FUN_007B8170(prefix, comma) + buffer;
+				}
+				return(WideWstring(buffer));
+			}
 
 		public:
 			int Priority;
