@@ -120,6 +120,30 @@ class LibraryDataTests(unittest.TestCase):
         self.retail.patch(TABLE + 4, b"X")
         self.assertEqual(self.member(sections, symbols), [])
 
+    def test_equivalent_archive_type_descriptors_use_a_verified_member(self):
+        class_type = "??_R0?AVException@@@8"
+        body = bytes(8) + b".?AVException@@\0"
+        self.retail.patch(TABLE, body)
+
+        def member(owner, selection=2, actual_name=class_type):
+            labels = [(".data", 0, 1, coffgen.CLASS_STATIC, bytes(14) + bytes([selection])),
+                      symbol(actual_name, 1)]
+            parsed = parse_coff_bytes(build([(".data", FLAGS | coffgen.SCN_LNK_COMDAT, body, [])], labels))
+            section, = libdata.member_pieces(owner, parsed, {}, {}, lambda _: {TABLE}, self.retail, self.regions)
+            return section
+
+        one, two = member("rtti.obj"), member("exception.obj")
+        fold = libdata.fold_archive_rtti
+        selected, = fold([two, one], {"rtti.obj": 0x401100, "exception.obj": 0x401200})
+        self.assertEqual(selected["object"], "rtti.obj")
+        self.assertNotIn("_archive_rtti", selected)
+        self.assertEqual(fold([one, two], {"exception.obj": 0x401200})[0]["object"], "exception.obj")
+        self.assertEqual(len(fold([one, two], {})), 2)
+        for different in (member("other.obj", selection=1), member("other.obj", actual_name="_unrelated"),
+                          dict(two, relocs=[(0, "_other", DIR32)]), dict(two, data=bytes(len(body))),
+                          dict(two, _needs={("other.obj", TABLE, 4)})):
+            self.assertEqual(len(fold([one, different], {"rtti.obj": 0x401100})), 2)
+
     def test_same_reference_must_resolve_consistently_across_slots(self):
         sections, symbols = self.table(offsets=(0, 4))
         self.retail.patch(TABLE, struct.pack("<II", LEAF + 3, LEAF + 35) + b"suffix")
@@ -224,6 +248,22 @@ class LibraryDataTests(unittest.TestCase):
         self.assertEqual(libdata.available(pieces, [{"va": TABLE + 1, "size": 1}]), [])
         competing = dict(pieces[0], object="another.lib(competing.obj)")
         self.assertEqual(libdata.available(self.member(sections, syms) + [competing], []), [])
+
+    def test_direct_archive_reference_prefers_only_member_with_pinned_code(self):
+        complete = {"va": TABLE, "size": 8, "names": ["_exit", "_type"], "offsets": [0, 4],
+                    "object": "wincrt0.obj"}
+        partial = {"va": TABLE, "size": 4, "names": ["_exit"], "offsets": [0],
+                   "object": "dllcrt0.obj"}
+        candidates = [partial, complete]
+        direct = {("wincrt0.obj", TABLE, "_exit")}
+        choose = libdata.prefer_referenced_member
+        self.assertEqual(choose(candidates, {"wincrt0.obj"}, direct), [complete])
+        self.assertEqual(choose(candidates, {"wincrt0.obj"}, set()), candidates)
+        self.assertEqual(choose(candidates, {"dllcrt0.obj", "wincrt0.obj"}, direct), candidates)
+        self.assertEqual(choose(candidates, set(), direct), candidates)
+        other = dict(partial, names=["_other"])
+        self.assertEqual(choose([other, complete], {"wincrt0.obj"}, direct), [other, complete])
+        self.assertEqual(libdata.available([other, complete], []), [])
 
     def test_inferred_project_literal_requires_a_matching_definition(self):
         sections, syms = self.table()
