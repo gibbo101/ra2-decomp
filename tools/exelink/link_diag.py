@@ -281,19 +281,21 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         import native_resources
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
-    lines += [f'"{wine_path(o)}"' for o in objects]
     runtime = TOOL_LIBS
+    staged = []
     if retail_imports:
         import imports_native
         catalog = paths.ROOT / "data/library.csv" if retail_order else None
         staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
                                                  IMPORT_LIBS + ["binkw32.lib"], catalog)
-        lines.extend(f'"{wine_path(path)}"' for path in staged)
         if crt_layout is not None:
             import native_crt
             layout = json.loads(crt_layout.read_text())
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
-                                                       archives, out / "native-crt")
+                                                       archives, out / "native-crt", reference=paths.RETAIL)
+            if retail_order:
+                objects, staged = native_crt.stage_program_tail(
+                    layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
             if keep:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
@@ -301,6 +303,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     else:
         bink = build_bink_lib(vc6, env, out)
         imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
     dxguid = paths.dxguid_override()
     if dxguid is not None:

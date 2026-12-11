@@ -8,7 +8,7 @@ from coffgen import set_section_names
 from crt_ident import archive_entries
 from implib import write_archive
 from imports_native import thunk_object
-from native_crt import stage, subsection_order
+from native_crt import runtime_alignments, stage, subsection_order
 from test_crt_ident import obj_with_text
 
 
@@ -50,6 +50,20 @@ class NativeCrtTests(unittest.TestCase):
             after_runtime, after_imports = stage(layout, runtime, imports, root / "ordered")
             self.check_archive(runtime[0], after_runtime[0], [".text$02", ".text$lz"])
             self.check_archive(imports[0], after_imports[0], [".text$00"])
+
+    def test_runtime_alignment_requires_the_original_int3_fill(self):
+        rows = [
+            {"addr": "0x100A", "len": 23, "symbols": [["_abort", 0]]},
+            {"addr": "0x1030", "library": "COMSUPP.LIB", "symbols": [["?_com_issue_error@@YGXJ@Z", 0]]},
+        ]
+
+        def read_fill(start, size):
+            self.assertEqual((start, size), (0x1021, 15))
+            return b"\xcc" * size
+
+        self.assertEqual(runtime_alignments(rows, read_fill), {0x1030: 16})
+        with self.assertRaisesRegex(ValueError, "unexpected alignment"):
+            runtime_alignments(rows, lambda _, size: b"\x90" * size)
 
     def test_stale_member_or_thunk_layout_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

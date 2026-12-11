@@ -3,7 +3,7 @@
 from itertools import product
 from pathlib import Path
 
-from coffgen import set_section_names
+from coffgen import set_alignment, set_section_names
 from crt_ident import archive_entries, code_sections
 from imports_native import THUNK
 
@@ -11,6 +11,7 @@ from imports_native import THUNK
 # LINK sorts these after the game's plain .text and before its .text$mmx.
 GROUPS = tuple(f".text${major}{minor}" for major, minor in
                product("0123456789abcdefghijk", "0123456789abcdefghijklmnopqrstuvwxyz"))
+PROGRAM_TAIL = ".text$0"
 UNPLACED = ".text$lz"
 
 
@@ -42,7 +43,24 @@ def write_archive(source, destination, edit):
     return destination
 
 
-def stage_runtime(archive, directory, rows, labels):
+def runtime_alignments(rows, read_retail):
+    """Check the alignment fill at the boundary between LIBCMT and COMSUPP."""
+    entry = "?_com_issue_error@@YGXJ@Z"
+    by_symbol = {name: row for row in rows for name, offset in row["symbols"] if offset == 0}
+    if entry not in by_symbol or read_retail is None:
+        return {}
+    row, previous = by_symbol[entry], by_symbol["_abort"]
+    address = int(row["addr"], 16)
+    end = int(previous["addr"], 16) + previous["len"]
+    alignment = 16
+    if (row["library"].casefold() != "comsupp.lib" or not 0 < address - end < alignment
+            or address != ((end + alignment - 1) & ~(alignment - 1))
+            or read_retail(end, address - end) != b"\xcc" * (address - end)):
+        raise ValueError("unexpected alignment between LIBCMT and COMSUPP")
+    return {address: alignment}
+
+
+def stage_runtime(archive, directory, rows, labels, alignments):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -59,7 +77,10 @@ def stage_runtime(archive, directory, rows, labels):
                     [(symbol, offset) for symbol, offset, external in section["symbols"] if external] !=
                     [tuple(symbol) for symbol in row["symbols"]]):
                 raise ValueError(f"{archive.name}({name}): CRT layout does not match archive section {row['section']}")
-            names[section["index"]] = labels[int(row["addr"], 16)]
+            address = int(row["addr"], 16)
+            names[section["index"]] = labels[address]
+            if address in alignments:
+                body = set_alignment(body, section["index"], alignments[address])
         return set_section_names(body, names)
 
     staged = write_archive(archive, directory / archive.name, order_member)
@@ -93,15 +114,63 @@ def stage_imports(archives, directory, thunks):
     return staged
 
 
-def stage(layout, runtime, imports, directory):
-    """Stage archive copies without changing symbols, relocations or section flags."""
+
+def stage_program_tail(layout, objects, imports, directory, rows, reference):
+    """Keep the last VQA body and the first import run in the same LINK group."""
+    program = next((path for path in imports if path.name == "native-program-thunks.obj"), None)
+    assembly = next((path for path in objects if path.name == "vqa_uncomp.obj"), None)
+    if program is None or assembly is None:
+        return objects, imports
+
+    start = int(layout["tail_start"], 16)
+    early = sorted((int(row["addr"], 16), row["name"])
+                   for row in layout["thunks"] if int(row["addr"], 16) < start)
+    program_data = program.read_bytes()
+    thunks = list(code_sections(program_data))
+    if (not early or len(early) != len(thunks)
+            or any(address != early[0][0] + n * len(THUNK)
+                   or section["data"] != THUNK or section["align"] != 2
+                   or [(name, offset) for name, offset, external in section["symbols"] if external]
+                   != [(name, 0)]
+                   for n, ((address, name), section) in enumerate(zip(early, thunks)))):
+        raise ValueError("program import run differs from the CRT layout")
+
+    from hybrid import Retail
+
+    entry = "_OLD_VQA_LCW_Uncompress"
+    address, = [row["address"] for row in rows if row["symbol"] == entry
+                and row["source"] == "src/vqa_uncomp.asm"]
+    assembly_data = assembly.read_bytes()
+    tail, = [section for section in code_sections(assembly_data) if (entry, 0, True) in section["symbols"]]
+    if (address % 16 or address + tail["size"] != early[0][0]
+            or tail["data"] != Retail(reference).fill(address, tail["size"])):
+        raise ValueError("final VQA code contribution does not end at the retail import run")
+
+    # LINK rounds the end of a subsection to its maximum alignment. Sharing a
+    # subsection avoids padding between the VQA body and the two-byte thunks.
+    staged_assembly, staged_program = directory / assembly.name, directory / program.name
+    staged_assembly.write_bytes(set_section_names(set_alignment(assembly_data, tail["index"], 16),
+                                                  {tail["index"]: PROGRAM_TAIL}))
+    staged_program.write_bytes(set_section_names(program_data, {section["index"]: PROGRAM_TAIL
+                                                                for section in thunks}))
+    return ([staged_assembly if path == assembly else path for path in objects],
+            [staged_program if path == program else path for path in imports])
+
+def stage(layout, runtime, imports, directory, *, reference=None):
+    """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
     if {row["library"].casefold() for row in sections} - known:
         raise ValueError("CRT layout names an archive outside the link")
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    return ([stage_runtime(path, directory, sections, labels) for path in runtime],
+    read_retail = None
+    if reference is not None:
+        from hybrid import Retail
+
+        read_retail = Retail(reference).fill
+    alignments = runtime_alignments(sections, read_retail)
+    return ([stage_runtime(path, directory, sections, labels, alignments) for path in runtime],
             stage_imports(imports, directory, thunks))
 
 
