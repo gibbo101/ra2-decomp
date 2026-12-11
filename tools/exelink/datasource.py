@@ -82,7 +82,8 @@ def relocs_in(final, secno, start, end):
 class Resolver:
     """Where each name will be in the linked image: pin names carry it, the rest comes from the plan."""
 
-    def __init__(self, *tables, aliases=None, slot_aliases=None):
+    def __init__(self, *tables, aliases=None, slot_aliases=None, code_providers=()):
+        self.code_providers = code_providers
         self.tables = tables
         self.aliases = aliases or {}   # (name, VA) -> the name that is defined at VA for a name with several addresses
         self.slot_aliases = slot_aliases or {}
@@ -199,11 +200,10 @@ def _scan(path, parsed, final, address_of, resolver, retail, regions, search, in
     data, sections, symbols, _ = parsed
     names = {idx: (name, section, scl) for idx, name, _, section, scl, _ in coffgen.read_symbols(final)}
     symptr, = struct.unpack_from("<I", final, 8)
-    # A weak external (VC6 writes ??_E, the vector deleting destructor, as one defaulting to ??_G) is
-    # referenced through its default, as the object's own code would resolve it.
+    # A linked definition of the weak name takes precedence over its COFF fallback.
     for first in list(names):
         idx, seen = first, {first}
-        while names[idx][2] == coffgen.CLASS_WEAK_EXTERNAL:
+        while names[idx][2] == coffgen.CLASS_WEAK_EXTERNAL and names[idx][0] not in resolver.code_providers:
             tag, = struct.unpack_from("<I", final, symptr + 18 * (idx + 1))
             if tag in seen or tag not in names:
                 break
