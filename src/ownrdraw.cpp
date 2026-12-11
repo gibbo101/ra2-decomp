@@ -176,15 +176,7 @@ namespace OwnerDraw {
 
 		WinData(void);
 		WinData(WinData const & that);
-		~WinData(void)
-		{
-			Set_Text((wchar_t const *)0);
-			while (nodes != NULL) {
-				WinNode *node = nodes;
-				Remove_Node(node);
-			}
-			delete editText;
-		}
+		~WinData(void);
 		WinData & operator=(WinData const & that);
 
 		WinNode *Add_Node(int length);
@@ -10414,7 +10406,15 @@ OwnerDraw::WinData::WinData(void)
 }
 
 // FUNCTION: GAMEMD 0x006233A0
-// OwnerDraw::WinData::~WinData
+OwnerDraw::WinData::~WinData(void)
+{
+	Set_Text((wchar_t const *)0);
+	while (nodes != NULL) {
+		WinNode *node = nodes;
+		Remove_Node(node);
+	}
+	delete editText;
+}
 
 // FUNCTION: GAMEMD 0x00623420
 OwnerDraw::WinNode * OwnerDraw::WinData::Add_Node(int length)
