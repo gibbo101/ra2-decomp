@@ -61,6 +61,20 @@ class CompletionTests(unittest.TestCase):
         self.assertIn("MATCH", output)
         self.assertNotIn("CHECK-SUMMARY", output)
 
+    def test_empty_target_list_requires_a_compiled_data_only_object(self):
+        from coff import CODE, Section
+
+        data = Section(1, ".rdata", b"data", 0x40300040)
+        code = Section(2, ".text", b"\xc3", CODE)
+        for sections, status in (([data], 0), ([data, code], 1), ([], 1)):
+            with self.subTest(status=status, sections=sections):
+                output = io.StringIO()
+                with patch.object(check, "CoffObject", return_value=SimpleNamespace(sections=sections)), \
+                        contextlib.redirect_stdout(output):
+                    result = check.report(Path("fixture.cpp"), b"", None, {}, [], summary=True)
+                self.assertEqual(result, status)
+                self.assertEqual("data-only" in output.getvalue(), status == 0)
+
     def test_ordinary_output_remains_unchanged_without_flag(self):
         result, output = self.invoke([self.result(), self.result()], summary=False)
         self.assertEqual(result.code, 0)
