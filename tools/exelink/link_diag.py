@@ -291,8 +291,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         if crt_layout is not None:
             import native_crt
             layout = json.loads(crt_layout.read_text())
+            writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
-                                                       archives, out / "native-crt", reference=paths.RETAIL)
+                                                       archives, out / "native-crt", reference=paths.RETAIL,
+                                                       writable_layout=writable)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)

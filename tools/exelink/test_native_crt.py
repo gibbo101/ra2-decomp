@@ -4,11 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from coffgen import set_section_names
+from coffgen import section_alignment, set_section_names
 from crt_ident import archive_entries
-from implib import write_archive
+from implib import DATA_RW4, _coff, write_archive
 from imports_native import thunk_object
-from native_crt import noref_order_roots, runtime_alignments, stage, subsection_order
+from native_crt import WritableBlock, noref_order_roots, runtime_alignments, stage, stage_writable, subsection_order
 from test_crt_ident import obj_with_text
 
 
@@ -50,6 +50,18 @@ class NativeCrtTests(unittest.TestCase):
             after_runtime, after_imports = stage(layout, runtime, imports, root / "ordered")
             self.check_archive(runtime[0], after_runtime[0], [".text$02", ".text$lz"])
             self.check_archive(imports[0], after_imports[0], [".text$00"])
+
+    def test_writable_order_keeps_payload_and_checks_the_retail_bytes(self):
+        body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
+        block = WritableBlock("copy.obj", 1, 0x1010, 4, 0x1008, 16, ".data$00")
+        names = {}
+        changed = stage_writable(body, "copy.obj", [block], names, lambda _, size: b"abcd"[:size])
+        self.assertEqual(names, {1: ".data$00"})
+        self.assertEqual(section_alignment(changed, 1), 16)
+        # Only the section alignment field changes at this stage.
+        self.assertEqual(changed[:56] + changed[60:], body[:56] + body[60:])
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            stage_writable(body, "copy.obj", [block], {}, lambda _, size: bytes(size))
 
     def test_runtime_alignment_requires_the_original_int3_fill(self):
         rows = [

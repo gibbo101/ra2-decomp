@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: MIT
 """Order the native runtime tail without changing archive extraction or COMDAT selection."""
+from collections import defaultdict
+import csv
 from itertools import product
 from pathlib import Path, PureWindowsPath
+from typing import NamedTuple
 
-from coffgen import set_alignment, set_section_names
+from coff import CoffObject
+from coffgen import REL_DIR32, SCN_CNT_INITIALIZED_DATA, section_alignment, set_alignment, set_section_names
 from crt_ident import archive_entries, code_sections
 from imports_native import THUNK
 
@@ -60,11 +64,80 @@ def runtime_alignments(rows, read_retail):
     return {address: alignment}
 
 
-def stage_runtime(archive, directory, rows, labels, alignments):
+WRITABLE_START = 0x0087BE90
+WRITABLE_END = 0x0087DD88
+
+
+class WritableBlock(NamedTuple):
+    member: str
+    section: int
+    address: int
+    size: int
+    previous_end: int
+    alignment: int
+    subsection: str
+
+
+def writable_blocks(path, read_retail):
+    """Order the verified LIBCMT and COMSUPP writable contributions."""
+    with path.open(newline="", encoding="ascii") as source:
+        rows = sorted(csv.DictReader(source), key=lambda row: int(row["address"], 16))
+    blocks = defaultdict(dict)
+    cursor = WRITABLE_START
+    for index, row in enumerate(rows):
+        address, size = int(row["address"], 16), int(row["size"])
+        library = row["library"].casefold()
+        identity = (int(row["member_index"]), int(row["section"]))
+        alignment = 16 if index == 0 else next(
+            (n for n in (1, 2, 4, 8, 16) if (cursor + n - 1) & -n == address), None)
+        if (size <= 0 or not cursor <= address < address + size <= WRITABLE_END
+                or alignment is None or identity in blocks[library]
+                or read_retail(cursor, address - cursor) != bytes(address - cursor)):
+            raise ValueError("invalid CRT writable block or alignment gap")
+        blocks[library][identity] = WritableBlock(
+            row["member"].casefold(), identity[1], address, size, cursor, alignment, f".data${index:02x}")
+        cursor = address + size
+    if (not rows or int(rows[0]["address"], 16) != WRITABLE_START
+            or cursor != WRITABLE_END or len(rows) > 256):
+        raise ValueError("incomplete CRT writable layout")
+    return blocks
+
+
+def stage_writable(body, member, blocks, names, read_retail):
+    """Validate the archived payload and stage a new subsection name and alignment."""
+    obj = CoffObject(body)
+    for block in blocks:
+        if (PureWindowsPath(member).name.casefold() != block.member
+                or not 1 <= block.section <= len(obj.sections)):
+            raise ValueError(f"{member}: unexpected CRT writable member")
+        section = obj.sections[block.section - 1]
+        if (section.name != ".data" or not section.flags & SCN_CNT_INITIALIZED_DATA
+                or len(section.data) != block.size):
+            raise ValueError(f"{member}: unexpected CRT writable section")
+        expected = bytearray(read_retail(block.address, block.size))
+        for reloc in section.relocs:
+            if reloc.type != REL_DIR32 or reloc.offset + 4 > block.size:
+                raise ValueError(f"{member}: unexpected CRT writable relocation")
+            expected[reloc.offset:reloc.offset + 4] = section.data[reloc.offset:reloc.offset + 4]
+        if expected != section.data:
+            raise ValueError(f"{member}: CRT writable payload differs from retail")
+        alignment = max(block.alignment, section_alignment(body, block.section))
+        if (block.previous_end + alignment - 1) & -alignment != block.address:
+            raise ValueError(f"{member}: CRT writable section cannot reproduce the retail spacing")
+        names[block.section] = block.subsection
+        body = set_alignment(body, block.section, alignment)
+    return body
+
+
+def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), read_retail=None):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
             members.setdefault(row["member_index"], []).append(row)
+
+    writable_by_member = defaultdict(list)
+    for (index, _), block in dict(writable).items():
+        writable_by_member[index].append(block)
 
     def order_member(index, name, body):
         code = {section["index"]: section for section in code_sections(body)}
@@ -81,10 +154,12 @@ def stage_runtime(archive, directory, rows, labels, alignments):
             names[section["index"]] = labels[address]
             if address in alignments:
                 body = set_alignment(body, section["index"], alignments[address])
+        if blocks := writable_by_member.pop(index, ()):
+            body = stage_writable(body, name, blocks, names, read_retail)
         return set_section_names(body, names)
 
     staged = write_archive(archive, directory / archive.name, order_member)
-    if members:
+    if members or writable_by_member:
         raise ValueError(f"{archive.name}: CRT layout names absent archive members")
     return staged
 
@@ -156,7 +231,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
     return ([staged_assembly if path == assembly else path for path in objects],
             [staged_program if path == program else path for path in imports])
 
-def stage(layout, runtime, imports, directory, *, reference=None):
+def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -170,8 +245,16 @@ def stage(layout, runtime, imports, directory, *, reference=None):
 
         read_retail = Retail(reference).fill
     alignments = runtime_alignments(sections, read_retail)
-    return ([stage_runtime(path, directory, sections, labels, alignments) for path in runtime],
-            stage_imports(imports, directory, thunks))
+    writable = {}
+    if writable_layout is not None:
+        if read_retail is None:
+            raise ValueError("CRT writable order requires the retail executable")
+        writable = writable_blocks(writable_layout, read_retail)
+        if writable.keys() - known:
+            raise ValueError("CRT writable layout names an archive outside the link")
+    return ([stage_runtime(path, directory, sections, labels, alignments,
+                           writable=writable.get(path.name.casefold(), ()), read_retail=read_retail)
+             for path in runtime], stage_imports(imports, directory, thunks))
 
 
 def retained_symbols(layout, staged_imports):
