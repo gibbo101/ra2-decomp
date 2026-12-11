@@ -16,6 +16,7 @@ from native_comdats import code_signature, reorder
 # Contribution start, payload end, next contribution, and its alignment.
 READONLY_RUNS = {
     "display.obj": (0x007FFCCC, 0x007FFD4C, 0x007FFD4C, 4),
+    "house.obj": (0x00802B74, 0x00802C04, 0x00802C04, 4),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
 }
 

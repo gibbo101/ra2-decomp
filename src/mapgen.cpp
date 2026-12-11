@@ -149,9 +149,6 @@ Point2D DAT_00ABE328[8];
 
 extern int DAT_00ABED40[];
 extern int DAT_00ABED18[];
-extern double const DAT_007ED720 = 0.45;
-extern double const DAT_007ED728 = 0.5;
-extern double const DAT_007ED730 = 0.03;
 
 extern bool Debug_Map;
 
@@ -4818,6 +4815,10 @@ void MapGeneratorClass::Seed_Land_Type0(void)
 	}
 }
 
+extern double const DAT_007ED720 = 0.45;
+extern double const DAT_007ED728 = 0.5;
+extern double const DAT_007ED730 = 0.03;
+
 // FUNCTION: GAMEMD 0x0059AFA0
 void MapGeneratorClass::Seed_Land_Type1(void)
 {
@@ -5710,6 +5711,8 @@ void MapGeneratorClass::Increase_Height_Of_ID(int id, char cell_height)
 bool MapGeneratorClass::Place_Waterfall(int region_id, Cell const & cell1, Cell const & cell2, int direction, bool & placed, double & head_x, double & head_y)
 {
 	static const int _waterfall_depth = 12;
+	static const int _seed_depth = 4;
+	static const int _patch_depth = 8;
 
 	placed = false;
 
@@ -5722,8 +5725,8 @@ bool MapGeneratorClass::Place_Waterfall(int region_id, Cell const & cell1, Cell 
 	switch (direction) {
 		case FACING_N: {
 			pre = Rect(cell1.X - 2, cell1.Y - _waterfall_depth, cell2.X - cell1.X + 5, 12);
-			seed = Rect(cell1.X, cell1.Y - 4, cell2.X - cell1.X + 1, 4);
-			patch = Rect(cell1.X, cell1.Y - _waterfall_depth, cell2.X - cell1.X + 1, 8);
+			seed = Rect(cell1.X, cell1.Y - _seed_depth, cell2.X - cell1.X + 1, 4);
+			patch = Rect(cell1.X, cell1.Y - _waterfall_depth, cell2.X - cell1.X + 1, _patch_depth);
 
 			bounds_rect = Rect(0, seed.Y, MAP_CELL_W, MAP_CELL_H - seed.Y);
 			center = Cell(seed.X, seed.Y);
