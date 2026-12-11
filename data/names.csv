@@ -282,6 +282,9 @@ address,name,symbol,evidence
 0x008A00A0,SurfacesRestored,?SurfacesRestored@@3_NA,Independent matched MSEngine::Restore_And_Advance 0x005D1E50 stores byte 1 at 0x008A00A0; matched Title_Screen_Restore 0x00532100 tests and clears same byte; same source global SurfacesRestored
 0x0069E740,SHPStruct::GetPixels,?GetPixels@SHPStruct@@QBEPAEH@Z,Independently matched complete 152-byte SHPStruct::GetPixels body and all 14 shapipe annotations with the YRpp unsigned-byte pointer return contract; existing layout and calling convention unchanged.
 0x00887300,SidebarSurface,,TibSun SidebarSurface (_surface.h); YRpp DSurface::Sidebar; read by 0x0069DEB0
+0x00887304,Unk1Surface,?Unk1Surface@@3PAVSurface@@A,TibSun _surface.cpp places this pointer between SidebarSurface and VisibleSurface. The CD slots are four bytes apart.
+0x00887318,Unk2Surface,?Unk2Surface@@3PAVSurface@@A,TibSun _surface.cpp places this pointer between LogicalSurface and CompositeSurface. The CD slots are four bytes apart.
+0x00887320,PreviewSurface,?PreviewSurface@@3PAVSurface@@A,TibSun _surface.cpp places this pointer after CompositeSurface. Prog_End deletes and clears the CD slot before closing the archive handles.
 0x008469E0,VoxelNormalTables,,five table pointers {0, 0x846A08, 0x846AC8, 0x846C78, 0x846F78}: TibSun voxlib NULL plus VoxelNormals1..4
 0x00846840,VoxelDrawFunctions,?VoxelDrawFunctions@@3PAP6AXPAUVoxelFuncArgumentStruct@@@ZA,"Render_Object calls through this 32-entry table at 0x00756843. Every retail slot selects the corresponding named routine in the TibSun voxlib.cpp initializer, including the repeated regular and reverse entries."
 0x007DF7C0,Draw_Voxel_Regular_Normals_ASM,_Draw_Voxel_Regular_Normals_ASM,VoxelDrawFunctions slot 0 points here in retail and the assembled winasm.obj places this procedure at the same address.

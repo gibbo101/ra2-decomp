@@ -63,8 +63,6 @@ wchar_t DAT_00887734[] = L"";
 
 char DAT_00889F64[] = "";
 
-Surface * TileSurface;
-
 bool Debug_Map = false;
 
 bool DrawShapeShadows = true;

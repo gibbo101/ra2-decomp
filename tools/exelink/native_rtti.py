@@ -11,8 +11,8 @@ from hybrid import Retail
 from native_comdats import code_signature, reorder
 
 
-# Exact, size-preserving spans of type descriptors in the CD link. Some runs
-# are already ordered in one compiler profile and need no staging there.
+# Complete spans of type descriptors in the CD link. Some runs are already
+# ordered in one compiler profile and need no staging there.
 COMMAND_START = 0x00803858
 COMMAND_END = 0x00804764
 COMMAND_NEXT = 0x00804768
@@ -24,15 +24,26 @@ RUNS = {
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
+    "infatype.obj": (0x008257F8, 0x008258AC),
     "init.obj": (0x00826978, 0x00826F83),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "mschoice.obj": (0x00830380, 0x008304A4),
+    "multiplayer.obj": (0x00830A28, 0x00830BC9),
+    "netshare.obj": (0x008319C8, 0x00831A2E),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
     "session.obj": (0x0083F530, 0x0083F606),
     "swizzle.obj": (0x00842718, 0x008427CA),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtnet.obj": (0x00848BF8, 0x00848CA7),
     "xsurface.obj": (0x0084E6B8, 0x0084E734),
+}
+
+# These complete descriptor runs end at different offsets before ordering
+# because the two profiles can emit a different last descriptor.
+COMPILED_ENDS = {
+    "infatype.obj": (0x008258B0,),
+    "multiplayer.obj": (0x00830BCC, 0x00830BD0),
+    "netshare.obj": (0x00831A2D,),
 }
 
 
@@ -80,7 +91,7 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
     return False
 
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
-                   following_alignment=1, trailing_strings=None):
+                   following_alignment=1, trailing_strings=None, compiled_ends=()):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -112,12 +123,14 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
     if any(section.name == ".data" and section.number not in numbers and section.number not in folded
            for section in obj.sections[min(numbers) - 1:max(numbers)]):
         return []
-    # Reordering must leave the end of the run at the same byte for either
-    # order, including the original alignment of the following contribution.
+    # Require either an audited input extent or the same aligned boundary in
+    # both orders.
     cursor = start
     for section in sorted(order, key=lambda section: section.number):
         alignment = section_alignment(raw, section.number)
         cursor = ((cursor + alignment - 1) & ~(alignment - 1)) + len(section.data)
+    if cursor in compiled_ends:
+        return numbers
     if cursor != end and trailing_strings is not None:
         if not verified_string_tail(raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
             return []
@@ -252,7 +265,8 @@ def stage(objects, out, placement=None):
                     alignment = next_descriptor_alignment(objects[i + 1], earlier)
                 tail = 0x008270B0 if path.name == "init.obj" else None
                 group = verified_order(raw, obj, found, earlier, *RUNS[path.name], retail.fill,
-                                       following_alignment=alignment, trailing_strings=tail)
+                                       following_alignment=alignment, trailing_strings=tail,
+                                       compiled_ends=COMPILED_ENDS.get(path.name, ()))
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
