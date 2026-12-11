@@ -6505,3 +6505,5 @@ address,name,symbol,evidence
 0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
 0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
 0x0083ED04,SessionClass::CallWaitStringIDs,?CallWaitStringIDs@SessionClass@@2PAPBDA,Load_Call_Wait_Strings at 0x006977C0 indexes four writable pointer slots at 0x0083ED04 holding the call waiting string IDs.
+0x00846064,VeinholeMonsterClass::AI::_unused_bools,src/vein.cpp::_?_unused_bools@?1??AI@VeinholeMonsterClass@@UAEXXZ@4PA_NA,The 12-byte boolean table matches at vein.obj .data + 0x11C. The preceding five AI tables and the constructor's ramps table agree on the section base 0x00845F48.
+0x00849E20,WindowsVersionInfo::Version_String::_unknown,src/winfix.cpp::_?_unknown@?1??Version_String@WindowsVersionInfo@@QAEPADXZ@4PADA,The nine bytes of Unknown followed by a space and NUL match at winfix.obj .data + 0x38. All four version strings put the section base at 0x00849DE8.
