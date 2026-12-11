@@ -33,10 +33,10 @@ public:
 	inline Vector3 operator-() const { return(Vector3(-X,-Y,-Z)); }
 	inline Vector3 operator+() const { return(*this); }
 
-	inline Vector3 & operator += (const Vector3 & v) { X += v.X; Y += v.Y; Z += v.Z; return(*this); }
-	inline Vector3 & operator -= (const Vector3 & v) { X -= v.X; Y -= v.Y; Z -= v.Z; return(*this); }
 	inline Vector3 & operator *= (float k) { X=X*k; Y=Y*k; Z=Z*k; return(*this); }
 	inline Vector3 & operator /= (float k) { X=X/k; Y=Y/k; Z=Z/k; return(*this); }
+	inline Vector3 & operator += (const Vector3 & v) { X += v.X; Y += v.Y; Z += v.Z; return(*this); }
+	inline Vector3 & operator -= (const Vector3 & v) { X -= v.X; Y -= v.Y; Z -= v.Z; return(*this); }
 
 	inline friend Vector3 operator * (const Vector3 &a,double k);
 	inline friend Vector3 operator * (float k,const Vector3 &a);
