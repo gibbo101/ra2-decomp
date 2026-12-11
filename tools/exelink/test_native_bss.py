@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, order_data_only, order_surface_storage, reorder, stage
+from native_bss import (PLAYER_NEXT, PLAYER_STORAGE, PLAYER_WINDOW, block_entries, order_data_only,
+                        order_surface_storage, reorder, reorder_player_storage, stage)
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -39,6 +40,39 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_player_window_preserves_neighbour_and_relocation_indices(self):
+        names = [*PLAYER_STORAGE, PLAYER_NEXT]
+        writer = ObjectWriter()
+        writer.sections.extend((
+            (".bss", 0xC0400080, bytes(64), names, False),
+            (".text", 0x60500020, bytes(4), ["_use"], False, [(0, names[0], REL_DIR32)]),
+        ))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        offsets = {name: offset + 8 for name, (_, _, offset) in PLAYER_STORAGE.items()}
+        offsets[PLAYER_NEXT] = 40
+        indices = {}
+        for i, name, _, _, _, _ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IHH", raw, table + 18 * i + 8, offsets[name], 1, 0)
+                indices[name] = i
+        begin, end = PLAYER_WINDOW
+        rows = [(address, width, name, "globals.obj") for name, (address, width, _) in PLAYER_STORAGE.items()]
+        rows.append((end, 24, PLAYER_NEXT, "globals.obj"))
+        before = bytes(raw)
+        updated = reorder_player_storage(before, rows)
+        after = CoffObject(updated)
+        self.assertNotEqual(before, updated)
+        self.assertEqual(after.sections, CoffObject(before).sections)
+        self.assertEqual({s.name: (s.index, s.value) for s in after.symbols if s.name in offsets},
+                         {**{n: (indices[n], a - begin + 8) for n, (a, _, _) in PLAYER_STORAGE.items()},
+                          PLAYER_NEXT: (indices[PLAYER_NEXT], 40)})
+        self.assertEqual(reorder_player_storage(before, rows[:-1]), before)
+        self.assertEqual(reorder_player_storage(before, [*rows, (begin, 1, "_collision", "other.obj")]), before)
+        struct.pack_into("<I", raw, table + 18 * indices[names[0]] + 8, 31)
+        self.assertEqual(reorder_player_storage(bytes(raw), rows), bytes(raw))
+
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
         raw = reorder(original, BINDINGS)
