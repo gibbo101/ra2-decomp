@@ -158,6 +158,29 @@ def order_data_only(objects, rows):
             result.append(path)
     return result
 
+def block_entries(raw, entries, extent):
+    """Separate verified Commons outside an audited physical BSS block."""
+    if extent is None:
+        return entries
+    begin, end, _ = extent
+    inside = []
+    outside = []
+    for address, size, name in entries:
+        if begin <= address < address + size <= end:
+            inside.append((address, size, name))
+        elif address + size <= begin or address >= end:
+            outside.append((size, name))
+        else:
+            return []
+    if not outside:
+        return inside
+    commons = Counter((normal_name(s.name), s.value) for s in CoffObject(raw).symbols
+                      if s.section == 0 and s.storage == STORAGE_EXTERNAL and s.type == 0 and s.value > 0)
+    if any(commons[name, size] != 1 for size, name in outside):
+        return []
+    return inside
+
+
 def stage(objects, objdir, out, placement):
     if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
@@ -178,7 +201,13 @@ def stage(objects, objdir, out, placement):
     staged = []
     for path in objects:
         entries = by_owner[path.name]
-        if len(entries) >= 2 and object_names[path.name] == 1:
+        if len(entries) < 2 or object_names[path.name] != 1:
+            staged.append(path)
+            continue
+        original = path.read_bytes()
+        extent = extents.get(path.name)
+        entries = block_entries(original, entries, extent)
+        if len(entries) >= 2:
             begin = min(address for address, _, _ in entries)
             end = max(address + size for address, size, _ in entries)
             bindings = {name: (address, size) for address, size, name in entries}
@@ -186,8 +215,7 @@ def stage(objects, objdir, out, placement):
                           for va, size, _, owner in rows)
             if (len(bindings) == len(entries) and not overlap
                     and data_start + raw_size <= begin < end <= data_start + virtual_size):
-                original = path.read_bytes()
-                reordered = reorder(original, bindings, extents.get(path.name))
+                reordered = reorder(original, bindings, extent)
                 if reordered != original:
                     name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
                     target = out / "retail-bss" / name
