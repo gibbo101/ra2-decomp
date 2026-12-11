@@ -868,7 +868,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 // SYNTHETIC: GAMEMD 0x00648340 SYMBOL
 // _$E218
-void Check_Mirror(void)
+static void Check_Mirror(void)
 {
 }
 
