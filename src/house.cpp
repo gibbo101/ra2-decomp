@@ -1918,7 +1918,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, boo
 					steps = 53;
 				}
 				if (flag) {
-					fptr->Production.Set_Stage(steps);
+					fptr->Set_Stage(steps);
 				}
 			}
 
@@ -8066,7 +8066,7 @@ Cell HouseClass::PickIonCannonTarget(void)
 			} else if (Difficulty == DIFF_EASY) {
 				for (int j = 0; j < Factories.Count(); j++) {
 					FactoryClass * factory = Factories[j];
-					if (factory->Get_Object() == techno && factory->Production.Fetch_Rate() != 0 && !factory->IsSuspended) {
+					if (factory->Get_Object() == techno && factory->Fetch_Rate() != 0 && !factory->IsSuspended) {
 						valid = true;
 					}
 				}

@@ -346,7 +346,6 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 	return(Exception_Handler(e_info->ExceptionRecord->ExceptionCode, e_info));
 }
 
-struct VirtualObject { virtual ~VirtualObject(); };
 #include "bitfont.h"
 #include "filesystem.h"
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
@@ -968,6 +967,7 @@ extern MixFileClass * DAT_00884E20;
 extern MixFileClass * DAT_00884E24;
 extern MixFileClass * DAT_00884E28;
 extern MixFileClass * DAT_00884E2C;
+struct VirtualObject { virtual ~VirtualObject(); };
 VirtualObject * DAT_00884E30;
 extern MixFileClass * DAT_00884E34;
 extern MixFileClass * DAT_00884E38;

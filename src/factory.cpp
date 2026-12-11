@@ -53,7 +53,7 @@
 // FUNCTION: GAMEMD 0x004C98B0
 FactoryClass::FactoryClass(void) :
 	BASECLASS(),
-	Production(),
+	StageClass(),
 	QueuedObjects(),
 	Object(0),
 	OnHold(false),
@@ -67,8 +67,8 @@ FactoryClass::FactoryClass(void) :
 {
 	Create_ID();
 	Factories.Add(this);
-	Production.Set_Rate(0);
-	Production.Set_Stage(0);
+	StageClass::Set_Rate(0);
+	StageClass::Set_Stage(0);
 	ObjectPtrTracker.Add(this);
 }
 
@@ -87,21 +87,21 @@ FactoryClass::~FactoryClass(void)
 void FactoryClass::AI(void)
 {
 	if (!IsSuspended && (Object != NULL || SpecialItem)) {
-		if (!Is_Finished() && Production.Graphic_Logic()) {
+		if (!Is_Finished() && StageClass::Graphic_Logic()) {
 			IsDifferent = true;
 			int cost = Cost_Per_Tick();
 			cost = MIN(cost, Balance);
 			if (cost > House->Available_Money()) {
-				Production.Set_Stage(Production.Fetch_Stage() - 1);
+				StageClass::Set_Stage(StageClass::Fetch_Stage() - 1);
 				OnHold = true;
 			} else {
 				House->Spend_Money(cost);
 				OnHold = false;
 				Balance -= cost;
 			}
-			if (Production.Fetch_Stage() == STEP_COUNT) {
+			if (StageClass::Fetch_Stage() == STEP_COUNT) {
 				IsSuspended = true;
-				Production.Set_Rate(0);
+				StageClass::Set_Rate(0);
 				House->Spend_Money(Balance);
 				Balance = 0;
 			}
@@ -141,8 +141,8 @@ bool FactoryClass::Set(TechnoTypeClass const & object, HouseClass & house, bool 
 	}
 	IsDifferent = true;
 	IsSuspended = true;
-	Production.Set_Rate(0);
-	Production.Set_Stage(0);
+	StageClass::Set_Rate(0);
+	StageClass::Set_Stage(0);
 	Object = (TechnoClass *)object.Create_One_Of(&house);
 	if (!house.Is_Human_Player() && Object != NULL && Object->Fetch_RTTI() == RTTI_BUILDING) {
 		((BuildingClass *)Object)->IsToRebuild = true;
@@ -162,8 +162,8 @@ void FactoryClass::Set(TechnoClass & object)
 	Object = &object;
 	House = Object->House;
 	Balance = 0;
-	Production.Set_Rate(0);
-	Production.Set_Stage(STEP_COUNT);
+	StageClass::Set_Rate(0);
+	StageClass::Set_Stage(STEP_COUNT);
 	IsDifferent = true;
 	IsSuspended = true;
 }
@@ -174,7 +174,7 @@ bool FactoryClass::Suspend(bool onhold)
 	if (!IsSuspended) {
 		IsOnHold = onhold;
 		IsSuspended = true;
-		Production.Set_Rate(0);
+		StageClass::Set_Rate(0);
 		return(true);
 	}
 	return(false);
@@ -185,7 +185,7 @@ bool FactoryClass::Start(bool onhold)
 {
 	if ((Object || SpecialItem) && IsSuspended && !Is_Finished()) {
 		IsSuspended = false;
-		Production.Set_Rate(Build_Rate());
+		StageClass::Set_Rate(Build_Rate());
 		if (House->Available_Money() >= Cost_Per_Tick()) {
 			IsOnHold = true;
 			if (onhold) {
@@ -220,8 +220,8 @@ bool FactoryClass::Abandon(void)
 		if (SpecialItem) {
 			SpecialItem = SUPER_NONE;
 		}
-		Production.Set_Rate(0);
-		Production.Set_Stage(0);
+		StageClass::Set_Rate(0);
+		StageClass::Set_Stage(0);
 		IsSuspended = true;
 		IsDifferent = true;
 		if (!House->Is_Human_Player()) {
@@ -250,16 +250,16 @@ bool FactoryClass::Abandon(void)
 // FUNCTION: GAMEMD 0x004CA120
 int FactoryClass::Completion(void)
 {
-	return(Production.Fetch_Stage());
+	return(StageClass::Fetch_Stage());
 }
 
 // FUNCTION: GAMEMD 0x004CA130
 bool FactoryClass::Has_Completed(void)
 {
-	if (Object && Production.Fetch_Stage() == STEP_COUNT) {
+	if (Object && StageClass::Fetch_Stage() == STEP_COUNT) {
 		return(true);
 	}
-	if (SpecialItem != SUPER_NONE && Production.Fetch_Stage() == STEP_COUNT) {
+	if (SpecialItem != SUPER_NONE && StageClass::Fetch_Stage() == STEP_COUNT) {
 		return(true);
 	}
 	return(false);
@@ -281,7 +281,7 @@ int FactoryClass::Get_Special_Item(void) const
 int FactoryClass::Cost_Per_Tick(void)
 {
 	if (Object) {
-		int steps = STEP_COUNT - Production.Fetch_Stage();
+		int steps = STEP_COUNT - StageClass::Fetch_Stage();
 		if (steps) {
 			return(Balance / steps);
 		}
@@ -293,20 +293,20 @@ int FactoryClass::Cost_Per_Tick(void)
 // FUNCTION: GAMEMD 0x004CA1A0
 bool FactoryClass::Completed(void)
 {
-	if (Object && Production.Fetch_Stage() == STEP_COUNT) {
+	if (Object && StageClass::Fetch_Stage() == STEP_COUNT) {
 		Object = NULL;
 		IsSuspended = true;
 		IsDifferent = true;
-		Production.Set_Stage(0);
-		Production.Set_Rate(0);
+		StageClass::Set_Stage(0);
+		StageClass::Set_Rate(0);
 		return(true);
 	}
-	if (SpecialItem && Production.Fetch_Stage() == STEP_COUNT) {
+	if (SpecialItem && StageClass::Fetch_Stage() == STEP_COUNT) {
 		SpecialItem = SUPER_NONE;
 		IsSuspended = true;
 		IsDifferent = true;
-		Production.Set_Stage(0);
-		Production.Set_Rate(0);
+		StageClass::Set_Stage(0);
+		StageClass::Set_Rate(0);
 		return(true);
 	}
 	return(false);
@@ -421,7 +421,7 @@ void FactoryClass::Detach(AbstractClass const * target, bool all)
 void FactoryClass::Resume_Queue(void)
 {
 	if (QueuedObjects.Count()) {
-		if (Object == NULL && (!Production.Fetch_Rate() || IsSuspended)) {
+		if (Object == NULL && (!StageClass::Fetch_Rate() || IsSuspended)) {
 			const TechnoTypeClass *object = QueuedObjects[0];
 			QueuedObjects.Delete_Index(0);
 			int id = object->Fetch_Heap_ID();
@@ -474,7 +474,7 @@ void Recalc_House_Factories(HouseClass *house)
 		FactoryClass *fptr = Factories[i];
 		if (fptr->Get_House() == house) {
 			int rate = fptr->Build_Rate();
-			fptr->Production.Adjust_Rate(rate);
+			fptr->Adjust_Rate(rate);
 		}
 	}
 }

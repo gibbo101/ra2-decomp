@@ -13,7 +13,7 @@ template<class T> class DynamicVectorClass;
 class TechnoTypeClass;
 class TechnoClass;
 
-class FactoryClass : public AbstractClass
+class FactoryClass : public AbstractClass, private StageClass
 {
 		friend class HouseClass;
 
@@ -24,7 +24,7 @@ class FactoryClass : public AbstractClass
 
 	public:
 		FactoryClass(void);
-		FactoryClass(NoInitClass const & x) : BASECLASS(x), Production(x) {};
+		FactoryClass(NoInitClass const & x) : BASECLASS(x), StageClass(x) {};
 		~FactoryClass(void);
 
 		virtual HRESULT STDMETHODCALLTYPE GetClassID(CLSID * retval) override;
@@ -42,7 +42,7 @@ class FactoryClass : public AbstractClass
 		bool Has_Changed(void);
 		bool Has_Completed(void);
 		bool Is_On_Hold(void) const;
-		bool Is_Building(void) const {return(Production.Fetch_Rate() != 0 && !IsSuspended);};
+		bool Is_Building(void) const {return(StageClass::Fetch_Rate() != 0 && !IsSuspended);};
 		bool Is_Suspended(void) const {return(Object != NULL && IsSuspended);}
 		bool Set(TechnoTypeClass const & object, HouseClass & house, bool resume);
 		bool Set(int const & type, HouseClass & house);
@@ -85,10 +85,10 @@ class FactoryClass : public AbstractClass
 
 		bool Is_Finished(void)
 		{
-			if (Object && Production.Fetch_Stage() == STEP_COUNT) {
+			if (Object && StageClass::Fetch_Stage() == STEP_COUNT) {
 				return(true);
 			}
-			if (SpecialItem != SUPER_NONE && Production.Fetch_Stage() == STEP_COUNT) {
+			if (SpecialItem != SUPER_NONE && StageClass::Fetch_Stage() == STEP_COUNT) {
 				return(true);
 			}
 			return(false);
@@ -97,8 +97,6 @@ class FactoryClass : public AbstractClass
 		int Cost_Per_Tick(void);
 
 	private:
-
-		StageClass Production;
 
 		DynamicVectorClass<const TechnoTypeClass *> QueuedObjects;
 
