@@ -12,7 +12,7 @@ Offsets are measured from each section's start, and .bss from its first symbol, 
 link_diag.py calls report() after a strict link; the functions below are its parts.
 """
 
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 import re
 import struct
@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coff import CoffObject, STORAGE_EXTERNAL  # noqa: E402
+from datasource import scan_initialiser_slots  # noqa: E402
 import order_probe  # noqa: E402
 
 STORAGE_STATIC = 3
@@ -315,27 +316,34 @@ def compare_imports(retail, image):
                           image.directories[1][0], image.directories[1][1]]}
 
 
-def compare_initialisers(placed, retail, image, contributions, linked, names):
-    """Slot of each original static initialiser in the linked .CRT$XCU table, by the function it calls."""
-    xcu = next(((va, size) for name, va, size in contributions if name == ".CRT$XCU"), None)
-    to_retail = {v: k for k, v in linked.items() if v is not None}
-    slots, extra = {}, []
-    if xcu:
-        for i in range(xcu[1] // 4):
-            fn = image.dword(xcu[0] + 4 * i)
-            if fn in to_retail:
-                slots.setdefault(to_retail[fn], xcu[0] + 4 * i)
-            else:
-                extra.append(" ".join(names.get(fn, [f"0x{fn:08X}"])))
-    rows = sorted((s["va"], slots.get(retail.dword(s["va"]))) for s in placed)
-    found = [r for r in rows if r[1] is not None]
-    first_r, first_l = (rows[0][0], xcu[0]) if rows and xcu else (0, 0)
+def compare_initialisers(retail, image, contributions, linked, names):
+    """Compare all retail registrations, including ones the pinned source-data link did not place."""
+    _, start, _, _, raw_size = retail.section(".data")
+    original = sorted((slot, fn) for fn, slots in scan_initialiser_slots(start, raw_size, retail.dword).items()
+                      for slot in slots)
+    first_l, length = next(((va, size) for name, va, size in contributions if name == ".CRT$XCU"), (0, 0))
+    actual = {va: image.dword(va) for va in range(first_l, first_l + length, 4)}
+    slots = defaultdict(deque)
+    for va, fn in actual.items():
+        if fn is not None:
+            slots[fn].append(va)
+    found, missing = [], []
+    for va, fn in original:
+        candidates = slots.get(linked.get(fn))
+        if candidates:
+            found.append((va, candidates.popleft()))
+        else:
+            missing.append((va, fn))
+    unused = set(actual).difference(va for _, va in found)
+    extra = [" ".join(names.get(actual[va], [f"0x{actual[va]:08X}"])) if actual[va] is not None else "<unreadable>"
+             for va in sorted(unused)]
+    first_r = start + 4
     exact = [r - first_r == l - first_l for r, l in found]
-    return {"original_slots": len(rows), "linked_slots": xcu[1] // 4 if xcu else 0, "found": len(found),
+    return {"original_slots": len(original), "linked_slots": len(actual), "found": len(found),
             "exact_slot": sum(exact), "first_drift": next((r for r, e in zip(found, exact) if not e), None),
             "in_order": len(order_probe.longest_increasing([l for _, l in found])),
             "exact_spacings": sum(b[1] - a[1] == b[0] - a[0] for a, b in zip(found, found[1:])),
-            "linked_without_original_slot": extra}
+            "missing_original_slots": missing, "linked_without_original_slot": extra}
 
 
 def compare_thunks(thunks, rows):
@@ -441,8 +449,7 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     counts, common = unmeasured(objects, known)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
             "supplied_by_other_object": moved,
-            "initialisers": compare_initialisers([s for s in placed if s["kind"] == "initialiser"],
-                                                 retail, image, contributions, linked, names),
+            "initialisers": compare_initialisers(retail, image, contributions, linked, names),
             "imports": compare_imports(retail, image),
             "import_thunks": compare_thunks(thunks, rows),
             "headers": headers(retail, image),

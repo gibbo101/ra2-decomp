@@ -206,17 +206,27 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(data_layout.compare_imports(retail, retail)["missing"], [])
 
     def test_initialiser_slots_follow_the_function_they_call(self):
-        retail = SimpleNamespace(dword={0x800000: 0x401000, 0x800004: 0x401100}.get)
+        body = struct.pack("<IIII", 0, 0x401000, 0x401100, 0)
+        retail = data_layout.Image(pe([(".data", 0x400000, body)]))
         table = {0x900000: 0x501000, 0x900004: 0x501800, 0x900008: 0x501100}
         image = SimpleNamespace(dword=table.get)
-        placed = [{"va": 0x800000}, {"va": 0x800004}]
-        result = data_layout.compare_initialisers(placed, retail, image, [(".CRT$XCU", 0x900000, 12)],
+        result = data_layout.compare_initialisers(retail, image, [(".CRT$XCU", 0x900000, 12)],
                                                   {0x401000: 0x501000, 0x401100: 0x501100},
                                                   {0x501800: ["b.obj:_$E2"]})
         self.assertEqual((result["original_slots"], result["linked_slots"], result["found"]), (2, 3, 2))
         self.assertEqual((result["exact_slot"], result["in_order"]), (1, 2))
-        self.assertEqual(result["first_drift"], (0x800004, 0x900008))
+        self.assertEqual(result["first_drift"], (0x800008, 0x900008))
         self.assertEqual(result["linked_without_original_slot"], ["b.obj:_$E2"])
+
+    def test_initialiser_slots_count_repeated_functions_and_missing_registrations(self):
+        body = struct.pack("<IIIII", 0, 0x401000, 0x401000, 0x401100, 0)
+        retail = data_layout.Image(pe([(".data", 0x400000, body)]))
+        image = SimpleNamespace(dword={0x900000: 0x501000, 0x900004: 0x501000, 0x900008: 0x501000}.get)
+        result = data_layout.compare_initialisers(retail, image, [(".CRT$XCU", 0x900000, 12)],
+                                                  {0x401000: 0x501000, 0x401100: 0x501100}, {})
+        self.assertEqual((result["original_slots"], result["linked_slots"], result["exact_slot"]), (3, 3, 2))
+        self.assertEqual(result["missing_original_slots"], [(0x80000C, 0x401100)])
+        self.assertEqual(result["linked_without_original_slot"], ["0x00501000"])
 
     def test_headers_and_uncovered_bytes(self):
         retail = data_layout.Image(pe([(".rdata", 0x1000, bytes(32)), (".data", 0x2000, bytes(16))],
