@@ -707,7 +707,7 @@ void VeinholeMonsterClass::Clear_Global_Data(void)
 	}
 }
 
-void VeinholeMonsterClass::Clear_Growth(void)
+inline void VeinholeMonsterClass::Clear_Growth(void)
 {
 	Clear_Growth_Data(this);
 }
