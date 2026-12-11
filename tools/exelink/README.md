@@ -103,7 +103,10 @@ The original's data addresses are the ones a source-data link (`link.py --hybrid
 --search-literals`) recorded in its `placement.json` (`--placement`). The unpinned link's addresses
 come from its map. The map leaves out static data, so a static takes its address from its
 object's section: either a symbol of that section that the map lists, or a relocation in placed
-code that points into the section. Offsets count from each section's start, and `.bss` offsets
+code that points into the section. The report also reads the COFF sections of linked members
+of `LIBCMT.LIB`, `COMSUPP.LIB` and `LIBCPMT.LIB`. It qualifies member names with their archive
+when locating statics, so two archives can contain an object with the same basename.
+Offsets count from each section's start, and `.bss` offsets
 from its first symbol. The key also compares the `.CRT$XCU` slots by the function each one calls,
 the import directory, IAT and thunks, and the section table.
 The JSON field `data_layout.imports.missing` lists absent retail imports in

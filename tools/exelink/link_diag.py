@@ -211,7 +211,8 @@ def data_layout_report(out, objdir, linked, placement):
     thunks = json.loads(report_file.read_text()).get("thunk_names", []) if report_file.is_file() else []
     return data_layout.report(json.loads(placement.read_text()), paths.RETAIL.read_bytes(),
                               (out / "strict.exe").read_bytes(), (out / "strict.map").read_text(encoding="latin-1"),
-                              object_paths(objdir), linked, thunks)
+                              object_paths(objdir), linked, thunks,
+                              archives=[paths.LIBDIR / name for name in TOOL_LIBS])
 
 
 def print_data_layout(data):
