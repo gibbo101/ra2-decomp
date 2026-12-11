@@ -275,6 +275,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     lines = LINK_FLAGS + flags + (RETAIL_DEBUG if debug else [])
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
     lines += includes + list(import_options)
+    if retail_order:
+        import native_filename_pools
+
+        objects = native_filename_pools.stage(objects, out)
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
