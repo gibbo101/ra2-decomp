@@ -179,8 +179,10 @@ def import_relocations(cpp, asm, routine):
     """Resolve the donor's external and private-data symbols in the combined object."""
     index_by_name = {name: s.index for name, s in cpp.externals.items()}
     translated, sections = {}, {}
+    # Private writable payloads can accompany MASM code if copying the
+    # section keeps all of its initialized bytes and needs no relocation pass.
     definitions = {s.number: asm.section_definition(s).index for s in asm.coff.sections
-                   if s.data and s.name in {".rdata", ".bss"}}
+                   if s.data and (s.name in {".rdata", ".bss"} or (s.name == ".data" and not s.relocs))}
     for r in routine.relocs:
         if r.type not in {REL_REL32, REL_DIR32} or r.offset + 4 > len(routine.data):
             raise ValueError("unsupported reconstruction relocation")

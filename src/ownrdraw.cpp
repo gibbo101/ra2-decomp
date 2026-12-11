@@ -4332,7 +4332,7 @@ extern int SidebarWidth;
 #include "msanim.h"
 namespace OwnerDraw {
 extern SHPStruct *SmallButtonAnimShape;
-SHPStruct *SideButtonShape;
+extern SHPStruct *SideButtonShape;
 }
 extern Rect *DAT_00B0FC24;
 extern Rect *DAT_00B0FC4C;
@@ -6199,7 +6199,7 @@ void __fastcall DrawBeveledBorder(Surface & surface, Rect const & rect, int offs
 }
 
 namespace OwnerDraw {
-SHPStruct *CloseButtonShape;
+extern SHPStruct *CloseButtonShape;
 ConvertClass *GetSideButtonConvert(void);
 }
 ConvertClass *FUN_0072B050(void);
