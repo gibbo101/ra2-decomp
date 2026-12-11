@@ -12,7 +12,7 @@
 #include <direct.h>
 #include <share.h>
 
-namespace Game { extern bool IsReadingAudioFile; }
+namespace Game { bool IsReadingAudioFile; }
 
 // FUNCTION: GAMEMD 0x0065CA00
 RawFileClass::~RawFileClass(void)
