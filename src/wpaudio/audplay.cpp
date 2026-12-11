@@ -101,7 +101,7 @@ void __fastcall AudioChannelResume(AudioChannel * chan);
 int __fastcall AudioChannelStart(AudioChannel * chan);
 void __fastcall AudioChannelSetSample(AudioChannel * chan, AudioSample * sample);
 
-void __cdecl FUN_004068E0(const char * format, ...);
+#include "dbgprint.h"
 
 static DWORD WINAPI streamerThread(void * data);
 static int __fastcall streamNextFrame(AudioChannel * channel);
@@ -194,7 +194,7 @@ int AudioStreamerInit(void)
 	}
 	if (!SetThreadPriority(threadHandle, THREAD_PRIORITY_HIGHEST)) {
 		FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, NULL, GetLastError(), 0, buffer, sizeof(buffer), NULL);
-		FUN_004068E0("Unable to change the priority of the Streamer Thread - %s\n", buffer);
+		DebugString("Unable to change the priority of the Streamer Thread - %s\n", buffer);
 	}
 	threadCreated = 1;
 	initialized = 1;

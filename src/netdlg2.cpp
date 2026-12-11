@@ -694,7 +694,7 @@ extern int DAT_008316A4;
 bool DAT_00AC0269;
 extern int MessageLoopCount;
 int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_min, unsigned int filter_max, unsigned int remove);
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 int __fastcall Request_To_Join(int index, char flag);
 void __fastcall Unjoin_Game(int game_index);
 BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -770,7 +770,7 @@ bool Net2Remote_Connect(void)
 				Net2ServiceGameList();
 
 				if (!DAT_00AC0230 && JoinState == JOIN_WAIT_CONFIRM) {
-					FUN_004068E0("Timing out LAN join request!\n");
+					DebugString("Timing out LAN join request!\n");
 					Unjoin_Game(CurGame);
 					JoinState = JOIN_NOTHING;
 					Send_Join_Queries(0, 0, 1, 0);
@@ -1209,7 +1209,7 @@ bool Net2Remote_Connect(void)
 			memset(responses, 0, sizeof(responses));
 			int num_responses = 0;
 			bool send_scenario = false;
-			FUN_004068E0("About to wait for 'GO' response.\n");
+			DebugString("About to wait for 'GO' response.\n");
 			CDTimerClass<SystemTimerClass> response_timer;
 			response_timer = TIMER_SECOND * 10;
 
@@ -1221,13 +1221,13 @@ bool Net2Remote_Connect(void)
 						if (Session.Players[i]->Address == Session.GAddress) {
 							if (!responses[i]) {
 								if (Session.GPacket.Command == NET_REQ_SCENARIO) {
-									FUN_004068E0("Received REQ_SCENARIO packet.\n");
+									DebugString("Received REQ_SCENARIO packet.\n");
 									responses[i] = Session.GPacket.Command;
 									send_scenario = true;
 									num_responses++;
 								}
 								if (Session.GPacket.Command == NET_READY_TO_GO) {
-									FUN_004068E0("Received READY_TO_GO packet.\n");
+									DebugString("Received READY_TO_GO packet.\n");
 									responses[i] = Session.GPacket.Command;
 									num_responses++;
 								}
@@ -2422,7 +2422,7 @@ static void Get_Join_Responses(void)
 				FUN_005E9850();
 				dialog = WS_Find_Dialog(IDD_MPLAYER_GUEST);
 				FUN_005EDDE0(dialog, 1);
-				FUN_004068E0("New Player");
+				DebugString("New Player");
 				display_users = true;
 
 				if (JoinState >= JOIN_CONFIRMED) {

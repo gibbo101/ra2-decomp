@@ -51,7 +51,7 @@ enum AudioEventState
 #define AUDIO_EVENT_CTRL_DECAY 0x40
 #define AUDIO_EVENT_CTRL_AMBIENT 0x80
 
-void __cdecl FUN_004068E0(char const * fmt, ...);
+void __cdecl DebugString(char const * fmt, ...);
 
 class AudioEvent
 {

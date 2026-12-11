@@ -717,7 +717,7 @@ void PlanningNodeClass::Update_Active(void)
 	}
 }
 
-extern void __cdecl FUN_004068E0(char const * format, ...);
+extern void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x00634B20
 void __fastcall FUN_00634B20(PlanningNodeClass * node)
@@ -728,7 +728,7 @@ void __fastcall FUN_00634B20(PlanningNodeClass * node)
 		int count = branch->Get_Count();
 		EventClass event = branch->Get_Event();
 		Coord origin = Planning_Event_Coord(event);
-		FUN_004068E0("Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
+		DebugString("Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
 			branch_index, count, origin.X, origin.Y, origin.Z);
 		int member_count = node->PlanningMembers.Count();
 		for (int member_index = 0; member_index < member_count; ++member_index) {
@@ -737,7 +737,7 @@ void __fastcall FUN_00634B20(PlanningNodeClass * node)
 				TechnoClass * owner = member->Get_Owner();
 				char const * name = owner->Class_Of()->IniName;
 				Cell cell = owner->Get_Cell();
-				FUN_004068E0("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
+				DebugString("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
 			}
 		}
 	}
@@ -745,7 +745,7 @@ void __fastcall FUN_00634B20(PlanningNodeClass * node)
 	if (count > 0) {
 		EventClass event = node->LoopBranch.Get_Event();
 		Coord origin = Planning_Event_Coord(event);
-		FUN_004068E0("Loop Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
+		DebugString("Loop Branch [%d];  Member count[%d];  Origin event location[%d, %d, %d]\n",
 			node->LoopBranchIndex, count, origin.X, origin.Y, origin.Z);
 		int member_count = node->PlanningMembers.Count();
 		for (int member_index = 0; member_index < member_count; ++member_index) {
@@ -754,7 +754,7 @@ void __fastcall FUN_00634B20(PlanningNodeClass * node)
 				TechnoClass * owner = member->Get_Owner();
 				char const * name = owner->Class_Of()->IniName;
 				Cell cell = owner->Get_Cell();
-				FUN_004068E0("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
+				DebugString("  Member [%s];  Cell location[%d, %d]\n", name, cell.X, cell.Y);
 			}
 		}
 	}
@@ -1912,6 +1912,7 @@ bool __fastcall Planning_Stop_Type(char type)
 }
 
 #include "cell.h"
+#include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x00638B70
 bool __fastcall Planning_Order_Stays_Put(TechnoClass * techno, int mission, TargetClass target)

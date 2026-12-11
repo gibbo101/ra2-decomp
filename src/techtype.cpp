@@ -598,7 +598,7 @@ bool TechnoTypeClass::Is_Two_Shooter(void) const
 }
 
 int __fastcall Palette_Scheme_Count(void);
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 void Exit_Process(int);
 bool FUN_00717AE0(VoxelLibrary * library);
 
@@ -986,7 +986,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 		ArtINI.Get_String(GraphicName, "Palette", "", PaletteFile, sizeof(PaletteFile));
 		Load_Palette();
 		if (Palette_Scheme_Count() > 1) {
-			FUN_004068E0("You have violated the limit of having only one extra building palette.\n");
+			DebugString("You have violated the limit of having only one extra building palette.\n");
 			Exit_Process(-1);
 		}
 		TurretOffset = ArtINI.Get_Int(GraphicName, "TurretOffset", TurretOffset);

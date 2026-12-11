@@ -10,7 +10,7 @@
 
 #include <mmsystem.h>
 
-void __cdecl FUN_004068E0(char const *fmt, ...);
+#include "dbgprint.h"
 
 namespace CopyProtection {
 
@@ -23,13 +23,13 @@ bool __fastcall CheckVersion(void);
 // CopyProtection::IsLauncherRunning
 bool IsLauncherRunning(void)
 {
-	FUN_004068E0("COPYPROTECTION - Checking if launcher is running\n");
+	DebugString("COPYPROTECTION - Checking if launcher is running\n");
 	HANDLE mutex = CreateMutex(NULL, FALSE, "48BC11BD-C4D7-466b-8A31-C6ABBAD47B3E");
 	bool running = GetLastError() == ERROR_ALREADY_EXISTS;
 	if (mutex) {
 		CloseHandle(mutex);
 	}
-	FUN_004068E0("result was %d\n", running);
+	DebugString("result was %d\n", running);
 	return running;
 }
 
@@ -38,7 +38,7 @@ bool IsLauncherRunning(void)
 bool NotifyLauncher(void)
 {
 	MSG msg;
-	FUN_004068E0("COPYPROTECTION - Notify launcher\n");
+	DebugString("COPYPROTECTION - Notify launcher\n");
 	PeekMessage(&msg, NULL, WM_USER, WM_USER, PM_NOREMOVE);
 	DWORD deadline = timeGetTime() + 60000;
 	HANDLE event = NULL;
@@ -52,8 +52,8 @@ bool NotifyLauncher(void)
 	if (event) {
 		SetEvent(event);
 		CloseHandle(event);
-		FUN_004068E0("Launcher notified.\n");
-		FUN_004068E0("Waiting for message from launcher.\n");
+		DebugString("Launcher notified.\n");
+		DebugString("Waiting for message from launcher.\n");
 		deadline = timeGetTime() + 10000;
 		while (timeGetTime() <= deadline) {
 			if (PeekMessage(&msg, NULL, LauncherMessageID, LauncherMessageID, PM_REMOVE) && msg.message == LauncherMessageID) {
@@ -66,7 +66,7 @@ bool NotifyLauncher(void)
 			Sleep(0);
 		}
 	}
-	FUN_004068E0("***** Failed to notify launcher!\n");
+	DebugString("***** Failed to notify launcher!\n");
 	return false;
 }
 
@@ -75,12 +75,12 @@ bool NotifyLauncher(void)
 void __fastcall DispatchLauncherMessage(MSG *msg)
 {
 	if (msg->message == LauncherMessageID) {
-		FUN_004068E0("COPYPROTECTION - Received message from launcher.\n");
+		DebugString("COPYPROTECTION - Received message from launcher.\n");
 		LauncherMessage = (char *)MapViewOfFileEx((HANDLE)msg->lParam, FILE_MAP_ALL_ACCESS, 0, 0, 0, NULL);
 		if (!LauncherMessage) {
-			FUN_004068E0("***** MapViewOfFileEx() Failed!");
+			DebugString("***** MapViewOfFileEx() Failed!");
 		} else {
-			FUN_004068E0("The message says: %s\n", LauncherMessage);
+			DebugString("The message says: %s\n", LauncherMessage);
 		}
 	}
 }
@@ -89,8 +89,8 @@ void __fastcall DispatchLauncherMessage(MSG *msg)
 // CopyProtection::CheckProtectedData
 bool CheckProtectedData(void)
 {
-	FUN_004068E0("COPYPROTECTION - Validating\n");
-	FUN_004068E0("_mProtectedData = %d (%s)\n", LauncherMessage, LauncherMessage ? LauncherMessage : "EEK!");
+	DebugString("COPYPROTECTION - Validating\n");
+	DebugString("_mProtectedData = %d (%s)\n", LauncherMessage, LauncherMessage ? LauncherMessage : "EEK!");
 	if (LauncherMessage) {
 		return strcmp(LauncherMessage, "UIDATA,3DDATA,MAPS") == 0;
 	}
@@ -101,7 +101,7 @@ bool CheckProtectedData(void)
 // CopyProtection::ShutDown
 void ShutDown(void)
 {
-	FUN_004068E0("COPYPROTECTION - Shutdown\n");
+	DebugString("COPYPROTECTION - Shutdown\n");
 	if (LauncherMessage) {
 		UnmapViewOfFile(LauncherMessage);
 		LauncherMessage = NULL;

@@ -89,7 +89,7 @@ void Shutdown_Network(void)
 }
 
 namespace Game { namespace Network { extern int Tournament; } }
-extern void __cdecl FUN_004068E0(char const *, ...);
+extern void __cdecl DebugString(char const *, ...);
 extern NodeNameType * LobbyOpenEntry;
 
 #include "ownertalk.h"
@@ -104,7 +104,7 @@ void __fastcall Destroy_Connection(int id, int error)
 	housep = Houses[id];
 
 	if (Debug_Print_Events) {
-		FUN_004068E0("Destroying connection for house %d (%ls)\n", id, housep->UIName);
+		DebugString("Destroying connection for house %d (%ls)\n", id, housep->UIName);
 	}
 
 	if (!housep || !housep->IsHuman) {
@@ -160,12 +160,12 @@ void __fastcall Destroy_Connection(int id, int error)
 					NetNodeType node;
 					addr->Get_Address(net, node);
 					Session.PacketRouterAddress.Set_Address(net, node, 0);
-					FUN_004068E0("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(0));
-					FUN_004068E0("Session.PacketRouterPort = %d\n", Session.PacketRouterPort);
+					DebugString("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(0));
+					DebugString("Session.PacketRouterPort = %d\n", Session.PacketRouterPort);
 					Ipx.Set_Lobby_Address(&Session.PacketRouterAddress);
 				}
 				wcscpy(Session.MasterPlayerName, newmaster->UIName);
-				FUN_004068E0("New game host is %ls\n", Session.MasterPlayerName);
+				DebugString("New game host is %ls\n", Session.MasterPlayerName);
 				Session.MasterPlayerID = newid;
 				if (Session.Am_I_Master(NULL)) {
 					OwnerTalk.Send_Player_List();

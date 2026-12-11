@@ -249,7 +249,7 @@ Point2D MapPreviewClass::Cell_To_Preview_Pixel(Cell cell) const
 	return(Point2D(x / 60, y / 30));
 }
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x00641140
 void MapPreviewClass::Create_Preview(void)
@@ -378,7 +378,7 @@ void MapPreviewClass::Create_Preview(void)
 			}
 
 			if (lowcolor == 0 || highcolor == 0) {
-				FUN_004068E0(
+				DebugString(
 					"We just got a black pixel for the preview image. "
 					"The cell where this happened is %d, %d\n",
 					cell.X, cell.Y);

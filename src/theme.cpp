@@ -57,7 +57,7 @@
 extern int FUN_00407000(void);
 extern AudioDevice * AudioGetDevice(void);
 #include "cd.h"
-extern void __cdecl FUN_004068E0(char const * format, ...);
+extern void __cdecl DebugString(char const * format, ...);
 extern char DAT_00889F64[];
 char DAT_00B0F1F8[_MAX_FNAME + _MAX_EXT];
 extern bool DAT_00A8ED64;
@@ -211,7 +211,7 @@ void ThemeClass::AI(void)
 			if (Pending != THEME_NONE && Pending != THEME_QUIET && !ScenarioInit) {
 				if (Pending == THEME_PICK_ANOTHER) {
 					Pending = Next_Song(Score);
-					FUN_004068E0("Theme::AI(Next song = %d)\n", Pending);
+					DebugString("Theme::AI(Next song = %d)\n", Pending);
 				}
 				Play_Song(Pending);
 				Pending = THEME_PICK_ANOTHER;
@@ -265,7 +265,7 @@ void ThemeClass::Queue_Song(ThemeType theme)
 	Pending = theme;
 	if (theme == THEME_NONE || theme == THEME_PICK_ANOTHER || theme == Score) return;
 
-	FUN_004068E0("Theme::QueueSong(%d)\n", theme);
+	DebugString("Theme::QueueSong(%d)\n", theme);
 	if (Still_Playing() == true) {
 		if (Stream) AudioStreamerFadeOut(Stream);
 		IsFading = true;
@@ -292,7 +292,7 @@ int ThemeClass::Play_Song(ThemeType theme)
 						Theme.Queue_Song(theme);
 					}
 				}
-				FUN_004068E0("Theme::PlaySong(%d) - %s\n", Score, IsRepeat == true || Themes[theme]->Repeat == true ? "Repeating" : "Playing");
+				DebugString("Theme::PlaySong(%d) - %s\n", Score, IsRepeat == true || Themes[theme]->Repeat == true ? "Repeating" : "Playing");
 				if (IsRepeat == true || Themes[theme]->Repeat == true) {
 					Pending = theme;
 				}
@@ -335,11 +335,11 @@ void ThemeClass::Stop(bool fade)
 {
 	if (ScoresPresent && FUN_00407000() && !DAT_00A8ED64 && Current != -1) {
 		if (fade && Still_Playing() == true) {
-			FUN_004068E0("Theme::Stop(%d) - Fading\n", Score);
+			DebugString("Theme::Stop(%d) - Fading\n", Score);
 			if (Stream) AudioStreamerFadeOut(Stream);
 			IsFading = true;
 		} else {
-			FUN_004068E0("Theme::Stop(%d)\n", Score);
+			DebugString("Theme::Stop(%d)\n", Score);
 			if (Stream) AudioStreamerStop(Stream);
 		}
 		Current = -1;
@@ -352,7 +352,7 @@ void ThemeClass::Stop(bool fade)
 void ThemeClass::Suspend(void)
 {
 	if (ScoresPresent && FUN_00407000() && !DAT_00A8ED64 && Current != -1) {
-		FUN_004068E0("Theme::Suspend(%d)\n", Score);
+		DebugString("Theme::Suspend(%d)\n", Score);
 		if (Stream) AudioStreamerStop(Stream);
 		Current = -1;
 		Pending = Score;

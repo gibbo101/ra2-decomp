@@ -18,7 +18,7 @@
 char DAT_0089ED18[1024];
 char DAT_0089F118[1024];
 char * __fastcall FUN_007350C0(wchar_t const * text);
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 void __fastcall SendPublicGameopts(char const * text);
 char DAT_0089F5D8[128];
 
@@ -260,7 +260,7 @@ void __fastcall FUN_0049B7E0(MPlayerScoreType * stats, bool second)
 					result = "Loser";
 				}
 				char * name = FUN_007350C0(stats->Name);
-				FUN_004068E0("@@@@ %s: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
+				DebugString("@@@@ %s: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
 					name, result, stats->Scheme, stats->Lost[0], stats->Kills[0], stats->Built[0], stats->Score[0]);
 				return;
 			}
@@ -289,11 +289,11 @@ bool CoopCampaignClass::Next_Map(void)
 	MPlayerScoreType second;
 	char gameTime[256];
 	char totalTime[256];
-	FUN_004068E0("@@@@ NextMap\n");
+	DebugString("@@@@ NextMap\n");
 	FUN_0049B7E0(&first, false);
 	FUN_0049B7E0(&second, true);
 	if (!strcmp(Name, FUN_007350C0(first.Name))) {
-		FUN_004068E0("@@@@ %s is local\n", FUN_007350C0(first.Name));
+		DebugString("@@@@ %s is local\n", FUN_007350C0(first.Name));
 		Kills1 += first.Kills[0];
 		Kills2 += second.Kills[0];
 		Built1 += first.Built[0];
@@ -303,7 +303,7 @@ bool CoopCampaignClass::Next_Map(void)
 		Score1 += first.Score[0];
 		Score2 += second.Score[0];
 	} else {
-		FUN_004068E0("@@@@ Assuming %s is local\n", FUN_007350C0(second.Name));
+		DebugString("@@@@ Assuming %s is local\n", FUN_007350C0(second.Name));
 		Kills2 += first.Kills[0];
 		Kills1 += second.Kills[0];
 		Built2 += first.Built[0];
@@ -316,7 +316,7 @@ bool CoopCampaignClass::Next_Map(void)
 	Format_Time(gameTime, Scen->ElapsedTimer / 60);
 	Time += Scen->ElapsedTimer;
 	Format_Time(totalTime, Time);
-	FUN_004068E0("@@@@ Game Time: %s, Total Time: %s\n", gameTime, totalTime);
+	DebugString("@@@@ Game Time: %s, Total Time: %s\n", gameTime, totalTime);
 	CurrentMap++;
 	return true;
 }
@@ -637,7 +637,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 			strcpy(Map, DAT_0089F118);
 		}
 		else Map[0] = 0;
-		FUN_004068E0("@@@@ SetCampaignInfo saw campaign_type %d\n", CampaignType);
+		DebugString("@@@@ SetCampaignInfo saw campaign_type %d\n", CampaignType);
 	}
 	return Field6C;
 }
@@ -758,9 +758,9 @@ bool CoopCampaignClass::Send_Campaign_Options(void)
 	strcat(line, Quoted_Printable_Encode(Name));
 	strcat(line, ",");
 	strcat(line, Quoted_Printable_Encode(Map));
-	FUN_004068E0("@@@@ Sending campaign game option string: %s\n", line);
+	DebugString("@@@@ Sending campaign game option string: %s\n", line);
 	SendPublicGameopts(line);
-	FUN_004068E0("@@@@ Sent\n");
+	DebugString("@@@@ Sent\n");
 	return true;
 }
 

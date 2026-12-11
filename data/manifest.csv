@@ -185,7 +185,7 @@ address,size,symbol,source,sha256
 0x004067D0,69,?Audio_Priority_From_Name@@YIHPBDPAH@Z,src/wpaudio/audevent.cpp,ec06033552827dcbc0cd2c12a4a2ecab004c443e4d149d68b8d80245c3b92701
 0x00406820,73,?Audio_Control_Apply_Keyword@@YIHPAHPBD@Z,src/wpaudio/audevent.cpp,4bf42c5424665a90e48260a84c52552a98eb6c5463fd76648260bda0da8fcf3c
 0x00406870,98,?Audio_Event_Apply_Keyword@@YIHPAHPBD@Z,src/wpaudio/audevent.cpp,70ec740dfab71d4c6aa7795917a79be1cc1a7c3f46c737962755af828895aaab
-0x004068E0,1,?FUN_004068E0@@YAXPBDZZ,src/wpaudio/audevent.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x004068E0,1,?DebugString@@YAXPBDZZ,src/wpaudio/audevent.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x004068F0,42,??_H@YGXPAXIHP6EX0@Z@Z,src/voxdrsys.cpp,432cef6e6e896601d640d904aceea20a89b8f6cae3c7d02815479cbf21d9bd63
 0x00406920,40,_$E2,src/wpaudio/audio.cpp,ae04facc7dceb0936e31eea78fd64fca9cbe238508a130a728b29b9bfe555cdf
 0x00406950,19,_$E5,src/wpaudio/audio.cpp,09640ec85773886dd303ba91926f44ea4569dabe0ef093160fa6ae27dfa42756

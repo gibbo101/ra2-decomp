@@ -194,13 +194,13 @@ void Motion_Capture(void)
 }
 
 #include "ownertalk.h"
-extern void __cdecl FUN_004068E0(char const * format, ...);
+extern void __cdecl DebugString(char const * format, ...);
 void Send_Port_Unreachable(void);
 
 // FUNCTION: GAMEMD 0x0055CF10
 void Disconnect_Gracefully(void)
 {
-	FUN_004068E0("Disconnect_Gracefully\n");
+	DebugString("Disconnect_Gracefully\n");
 	if (Session.Type == GAME_INTERNET && PacketTransport && Session.ViaPacketRouter) {
 		if (Ipx.LobbyChannel) {
 			OwnerTalk.Send_Shutdown();

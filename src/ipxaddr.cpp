@@ -75,7 +75,7 @@ struct MessageRecord {
 	MSG Message;
 };
 
-extern void __cdecl FUN_004068E0(char const * fmt, ...);
+#include "dbgprint.h"
 
 DWORD WINAPI Audio_File_Thread(StreamerThreadData * data);
 void __fastcall Audio_File_Shutdown(void);
@@ -115,7 +115,7 @@ int __fastcall Audio_File_Init(int count, int size)
 				DAT_00AA0458 = 1;
 				if (!SetThreadPriority(DAT_00AA03F8, 2)) {
 					FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, 0, GetLastError(), 0, message, 0x400, 0);
-					FUN_004068E0("Unable to change the priority of the Streamer Thread - %s\n", message);
+					DebugString("Unable to change the priority of the Streamer Thread - %s\n", message);
 				} else {
 					DAT_00AA045C = STM_StreamCreate();
 					if (DAT_00AA045C) {

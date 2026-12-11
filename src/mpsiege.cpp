@@ -48,7 +48,7 @@
 // SYNTHETIC: GAMEMD 0x005CA610 SYMBOL
 // _$E48
 
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 
 int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 
@@ -158,14 +158,14 @@ bool MultiplayerSiege::StartingPositionsToHouseBaseCells2(bool arg)
 	if (base->Class->IsMultiplayPassive) {
 		return(false);
 	}
-	FUN_004068E0("Assigning Starting Points for Defending house %d (%s)\n", index, base->Class->Name());
+	DebugString("Assigning Starting Points for Defending house %d (%s)\n", index, base->Class->Name());
 	Cell first = cells[0];
 	used[0] = 1;
 	base->Set_Base_Spawn_Cell(first);
 	for (int i = 0; i < Houses.Count(); i++) {
 		HouseClass * house = Houses[i];
 		if (!house->Class->IsMultiplayPassive && house != base) {
-			FUN_004068E0("Assigning Starting Points for Attacking house %d (%s)\n", i, house->Class->Name());
+			DebugString("Assigning Starting Points for Attacking house %d (%s)\n", i, house->Class->Name());
 			Cell cell;
 			Cell chosen = *AssignStartingPositionsToHouse(&cell, i, &cells, used);
 			house->Set_Base_Spawn_Cell(chosen);

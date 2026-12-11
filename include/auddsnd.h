@@ -137,7 +137,7 @@ struct AudioSystemMaster
 	AudioDriver * driver;
 };
 
-void __cdecl FUN_004068E0(const char * fmt, ...);
+void __cdecl DebugString(const char * fmt, ...);
 void __fastcall AudioServiceSetInterval(AudioServiceInfo * info, TimeStamp interval);
 void __fastcall AudioServiceSetMustServiceInterval(AudioServiceInfo * info, TimeStamp interval);
 void __fastcall AudioServiceSetResetInterval(AudioServiceInfo * info, TimeStamp interval);

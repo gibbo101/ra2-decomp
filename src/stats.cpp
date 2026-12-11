@@ -165,7 +165,7 @@ extern unsigned char DAT_00A8F900;
 extern char DAT_00B77CE8[];
 extern int DAT_00B75F5C;
 extern LPDIRECTDRAW DirectDrawObject;
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 
 enum {
@@ -228,7 +228,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		return;
 	}
 
-	FUN_004068E0("Sending game results.  SawCompletion=%d\n", Session.SawGameCompletion);
+	DebugString("Sending game results.  SawCompletion=%d\n", Session.SawGameCompletion);
 
 	stats.Add_Field("IDNO", (unsigned int)WestwoodOnline_GameID);
 

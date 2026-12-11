@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x00751C30
 bool VolumeCheck(void)
@@ -24,7 +24,7 @@ bool VolumeCheck(void)
 	while (strlen(drive_root_name) != 0) {
 		if (GetDriveType(drive_root_name) == DRIVE_CDROM) {
 			if (!GetVolInfo(drive_root_name, &info)) {
-				FUN_004068E0("VolumeCheck() - GetVolInfo failed\n");
+				DebugString("VolumeCheck() - GetVolInfo failed\n");
 				drive_root_name += strlen(drive_root_name) + 1;
 				continue;
 			} else {
@@ -59,7 +59,7 @@ bool GetVolInfo(char const * root, VolInfo * info)
 	info->DriveType = GetDriveType(root);
 
 	if (!GetDiskFreeSpace(root, &sectorsPerCluster, &bytesPerSector, &freeClusters, &totalClusters)) {
-		FUN_004068E0("GetDiskFreeSpace() failed: %s\n", 0);
+		DebugString("GetDiskFreeSpace() failed: %s\n", 0);
 		return false;
 	}
 	info->FreeSpace = sectorsPerCluster * bytesPerSector * freeClusters;
@@ -69,7 +69,7 @@ bool GetVolInfo(char const * root, VolInfo * info)
 	info->TotalSpace = sectorsPerCluster * bytesPerSector * totalClusters;
 
 	if (!GetVolumeInformation(root, info->VolumeName, sizeof(info->VolumeName), (DWORD *)&info->VolumeSerialNumber, &maxComponent, &flags, info->FileSystemName, sizeof(info->FileSystemName))) {
-		FUN_004068E0("GetVolumeInformation() - failed: %s\n", 0);
+		DebugString("GetVolumeInformation() - failed: %s\n", 0);
 		return false;
 	}
 	return true;
