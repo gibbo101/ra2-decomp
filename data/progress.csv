@@ -15,8 +15,8 @@ address,name,result,size,source,symbol
 0x0040AF40,_$E35,MATCH,18,src/_astar.cpp,_$E35
 0x0040AF60,_$E38,MATCH,26,src/_astar.cpp,_$E38
 0x0040AF80,_$E48,MATCH,23,src/_astar.cpp,_$E48
-0x0040AFA0,_$E74,MATCH,22,src/_astar.cpp,_$E74
-0x0040AFC0,_$E72,MATCH,10,src/_astar.cpp,_$E72
+0x0040AFA0,_$E109,MATCH,22,src/_astar.cpp,_$E109
+0x0040AFC0,_$E107,MATCH,10,src/_astar.cpp,_$E107
 0x0040AFD0,??_I@YGXPAXIHP6EX0@Z@Z,MATCH,49,src/_astar.cpp,??_I@YGXPAXIHP6EX0@Z@Z
 0x0040B010,??_EWstring@@QAEPAXI@Z,MATCH,94,src/_astar.cpp,??_EWstring@@QAEPAXI@Z
 0x0040B070,??_ESubzoneTrackingStruct@@QAEPAXI@Z,MATCH,163,src/_astar.cpp,??_ESubzoneTrackingStruct@@QAEPAXI@Z

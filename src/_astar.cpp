@@ -9,6 +9,7 @@
 #include "globals.h"
 #include "geometry.h"
 #include "session.h"
+#include "cell.h"
 #include "map.h"
 #include "vector.h"
 
@@ -43,9 +44,9 @@ AStarClass Search;
 // SYNTHETIC: GAMEMD 0x0040AF80 SYMBOL
 // _$E48
 // SYNTHETIC: GAMEMD 0x0040AFA0 SYMBOL
-// _$E74
+// _$E109
 // SYNTHETIC: GAMEMD 0x0040AFC0 SYMBOL
-// _$E72
+// _$E107
 // FUNCTION: GAMEMD 0x0040AFD0
 // ??_I@YGXPAXIHP6EX0@Z@Z
 // SYNTHETIC: GAMEMD 0x0040B010
