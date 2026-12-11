@@ -584,5 +584,23 @@ void __cdecl FUN_007BA2F0(void)
 // SYNTHETIC: GAMEMD 0x007BA300
 // ??_GMouse@@UAEPAXI@Z
 
+// FUNCTION: GAMEMD 0x007BA320
+// WWMouseClass::Is_Hidden
+
+// FUNCTION: GAMEMD 0x007BA330
+// WWMouseClass::Is_Captured
+
+// FUNCTION: GAMEMD 0x007BA340
+// WWMouseClass::Get_Mouse_X
+
+// FUNCTION: GAMEMD 0x007BA350
+// WWMouseClass::Get_Mouse_Y
+
+// FUNCTION: GAMEMD 0x007BA360
+// WWMouseClass::Get_Mouse_Point
+
+// FUNCTION: GAMEMD 0x007BA380
+// WWMouseClass::Set_Mouse_Point
+
 // SYNTHETIC: GAMEMD 0x007BA3A0
 // ??_GWWMouseClass@@UAEPAXI@Z
