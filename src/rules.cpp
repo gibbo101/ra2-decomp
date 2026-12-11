@@ -3573,13 +3573,3 @@ class SmudgeTypeClass;
 
 // SYNTHETIC: GAMEMD 0x0067C1A0
 // ??_G?$DynamicVectorClass@PBVTerrainTypeClass@@@@UAEPAXI@Z
-
-DynamicVectorClass<VoxelAnimTypeClass const *> * Copy_Voxel_Vector(DynamicVectorClass<VoxelAnimTypeClass const *> const & src)
-{
-	return new DynamicVectorClass<VoxelAnimTypeClass const *>(src);
-}
-
-DynamicVectorClass<SmudgeTypeClass const *> * Copy_Smudge_Vector(DynamicVectorClass<SmudgeTypeClass const *> const & src)
-{
-	return new DynamicVectorClass<SmudgeTypeClass const *>(src);
-}
