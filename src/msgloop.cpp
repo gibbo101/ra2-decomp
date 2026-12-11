@@ -39,7 +39,7 @@ bool (*Message_Intercept_Handler)(MSG &msg);
 namespace CopyProtection { void __fastcall DispatchLauncherMessage(MSG *msg); }
 int __fastcall Peek_Windows_Message(MSG *msg, HWND window, unsigned int filter_min, unsigned int filter_max, unsigned int remove);
 int __fastcall Get_Windows_Message(MSG *msg, HWND window, unsigned int filter_min, unsigned int filter_max);
-int MessageLoopCount;
+extern int MessageLoopCount;
 
 // FUNCTION: GAMEMD 0x005D4D50
 void Windows_Message_Handler(void)
