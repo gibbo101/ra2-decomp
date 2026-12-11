@@ -987,7 +987,6 @@ extern VirtualObject * DAT_00884E6C;
 extern MixFileClass * DAT_00884E70;
 extern MixFileClass * DAT_00884E74;
 extern MixFileClass * DAT_00884E78;
-VirtualObject * DAT_00887320;
 #include "bsurface.h"
 extern BSurface * CloakingSurface;
 extern ConvertClass * EightBitDrawer;
@@ -1196,9 +1195,9 @@ void __cdecl Prog_End(void)
 		delete SlopeZShapes[3];
 		SlopeZShapes[3] = NULL;
 	}
-	if (DAT_00887320 != NULL) {
-		delete DAT_00887320;
-		DAT_00887320 = NULL;
+	if (PreviewSurface != NULL) {
+		delete PreviewSurface;
+		PreviewSurface = NULL;
 	}
 	if (DAT_00884E2C != NULL) {
 		delete DAT_00884E2C;

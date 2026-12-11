@@ -187,6 +187,69 @@ def block_entries(raw, entries, extent):
     return inside
 
 
+def order_surface_storage(objects, rows, initialized_rows, retail):
+    """Place the data-only Surface contribution after the verified Script block."""
+    surface = [path for path in objects if path.name == "_surface.obj"]
+    script = [path for path in objects if path.name == "_script.obj"]
+    source = [path for path in objects if path.name == "_source.obj"]
+    if len(surface) != 1 or len(script) != 1 or len(source) != 1:
+        return objects
+    surface, = surface
+    script, = script
+    source, = source
+
+    raw = surface.read_bytes()
+    obj = CoffObject(raw)
+    live = [sec for sec in obj.sections
+            if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
+    if sorted(sec.name for sec in live) != [".bss", ".data"]:
+        return objects
+    bss, data = sorted(live, key=lambda sec: sec.name)
+    if (not bss.flags & UNINITIALIZED_DATA or data.flags & UNINITIALIZED_DATA
+            or any(sec.is_code or sec.relocs or sec.flags & SCN_LNK_COMDAT for sec in live)):
+        return objects
+
+    start, end = 0x008872FC, 0x00887324
+    definitions = {(normal_name(sym.name), sym.value) for sym in obj.symbols
+                   if sym.section == bss.number and sym.name != ".bss"}
+    expected = {(name, va - start) for va, width, name, owner in rows
+                if owner == surface.name and width == 4}
+    if (len(bss.data) != end - start or start % section_alignment(raw, bss.number)
+            or expected != definitions or {value for _, value in expected} != set(range(0, end - start, 4))
+            or any(va < end and va + width > start and owner != surface.name
+                   for va, width, _, owner in rows)):
+        return objects
+
+    flag = "?HicolorFlag@@3_NA"
+    initialized = [(sym.name, sym.value) for sym in obj.symbols
+                   if sym.section == data.number and sym.name != ".data"]
+    if (initialized != [(flag, 0)] or (0x008175B0, len(data.data), flag, surface.name) not in initialized_rows
+            or len(data.data) != 1 or data.data != retail.fill(0x008175B0, 1)):
+        return objects
+
+    previous = CoffObject(script.read_bytes())
+    blocks = [sec for sec in previous.sections if sec.name == ".bss" and sec.data]
+    if len(blocks) != 1:
+        return objects
+    block, = blocks
+    tail = [(sym.value, sym.section) for sym in previous.symbols if sym.name == "_LEVEL_LEPTON_H"]
+    if (len(block.data) != 132 or tail != [(128, block.number)]
+            or (start - 4, 4, "_LEVEL_LEPTON_H", script.name) not in rows):
+        return objects
+
+    # The reinforcement names precede HicolorFlag in initialized storage.
+    # Their object has no BSS between the Script and Surface contributions.
+    if any(sec.data and (sec.is_code or sec.flags & UNINITIALIZED_DATA)
+           for sec in CoffObject(source.read_bytes()).sections):
+        return objects
+    ordered = [path for path in objects if path != surface]
+    after_script = ordered.index(script) + 1
+    if after_script == len(ordered) or ordered[after_script] != source:
+        return objects
+    ordered.insert(after_script + 1, surface)
+    return ordered
+
+
 def stage(objects, objdir, out, placement):
     if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
@@ -238,4 +301,6 @@ def stage(objects, objdir, out, placement):
                     target.write_bytes(reordered)
                     path = target
         staged.append(path)
-    return order_data_only(staged, rows)
+    initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
+                   if section == ".data" and kind == "global"]
+    return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)

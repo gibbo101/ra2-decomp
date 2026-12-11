@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, order_data_only, reorder
+from native_bss import block_entries, order_data_only, order_surface_storage, reorder
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -154,6 +154,46 @@ class NativeBSSTests(unittest.TestCase):
                 with self.subTest(misplaced=misplaced):
                     self.assertEqual(order_data_only([neighbour, stand], [rows[0], misplaced]),
                                      [neighbour, stand])
+
+    def test_orders_surface_after_the_verified_script_boundary(self):
+        with TemporaryDirectory() as directory:
+            surface = Path(directory) / "_surface.obj"
+            script = Path(directory) / "_script.obj"
+            source = Path(directory) / "_source.obj"
+            names = [f"_surface_{index}" for index in range(10)]
+            flag = "?HicolorFlag@@3_NA"
+            writer = ObjectWriter()
+            writer.sections.extend((
+                (".bss", 0xC0300080, bytes(40), names, False),
+                (".data", 0xC0100040, b"\1", [flag], False),
+            ))
+            raw = bytearray(writer.build())
+            table, = struct.unpack_from("<I", raw, 8)
+            for index, name, *_ in read_symbols(raw):
+                if name in names:
+                    struct.pack_into("<I", raw, table + 18 * index + 8, names.index(name) * 4)
+            surface.write_bytes(raw)
+
+            writer = ObjectWriter()
+            writer.sections.append((".bss", 0xC0400080, bytes(132), ["_LEVEL_LEPTON_H"], False))
+            raw = bytearray(writer.build())
+            table, = struct.unpack_from("<I", raw, 8)
+            index, = [index for index, name, *_ in read_symbols(raw) if name == "_LEVEL_LEPTON_H"]
+            struct.pack_into("<I", raw, table + 18 * index + 8, 128)
+            script.write_bytes(raw)
+
+            writer = ObjectWriter()
+            writer.sections.append((".data", 0xC0300040, b"Air\0", ["_direction"], False))
+            source.write_bytes(writer.build())
+
+            rows = [(0x8872FC + i * 4, 4, name, surface.name) for i, name in enumerate(names)]
+            rows.append((0x8872F8, 4, "_LEVEL_LEPTON_H", script.name))
+            objects = [surface, script, source]
+            initialized = [(0x8175B0, 1, flag, surface.name)]
+            retail = type("Retail", (), {"fill": lambda self, start, size: b"\1"})()
+            self.assertEqual(order_surface_storage(objects, rows, initialized, retail), [script, source, surface])
+            self.assertEqual(order_surface_storage(objects, rows[1:], initialized, retail), objects)
+            self.assertEqual(order_surface_storage(objects, rows, [], retail), objects)
 
     def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
         raw = bytearray(fixture())

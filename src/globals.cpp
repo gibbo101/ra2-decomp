@@ -38,12 +38,6 @@ bool VisceroidsAsSnoBees = false;
 #include "tube.h"
 
 int Frame = 0;
-DSurface * SidebarSurface;
-Surface * VisibleSurface;
-Surface * HiddenSurface;
-Surface * AlternateSurface;
-Surface * LogicalSurface;
-DSurface * CompositeSurface;
 
 unsigned int ScenarioCRC;
 int ScenarioInit;
@@ -57,8 +51,6 @@ bool UserInputLocked;
 wchar_t DAT_00887734[] = L"";
 
 char DAT_00889F64[] = "";
-
-Surface * TileSurface;
 
 bool Debug_Map = false;
 
