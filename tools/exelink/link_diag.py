@@ -186,7 +186,7 @@ def object_paths(objdir):
 def project_rows():
     import prepare
 
-    return [{"address": int(r["addr"], 16), "symbol": r["sym"], "source": r["tu"]}
+    return [{"address": int(r["addr"], 16), "size": int(r["len"], 16), "symbol": r["sym"], "source": r["tu"]}
             for r in prepare.manifest_rows()]
 
 
@@ -441,8 +441,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     objects = object_paths(objdir)
     if retail_order:
         import native_bss
+        import native_comdats
 
-        objects = retail_object_order(objdir, objects, project_rows(), placement)
+        rows = project_rows()
+        objects = retail_object_order(objdir, objects, rows, placement)
+        objects = native_comdats.stage(objects, objdir, out, rows)
         objects = native_bss.stage(objects, objdir, out, placement)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
@@ -458,6 +461,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         import native_resources
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
+    if retail_order:
+        import native_rtti
+
+        objects = native_rtti.stage(objects, out, placement)
     lines += [f'"{wine_path(o)}"' for o in objects]
     libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
     if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
