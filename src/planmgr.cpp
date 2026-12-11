@@ -122,15 +122,9 @@ DynamicVectorClass<PlanningNodeClass *> PlanningNodeClass::Unknown1;
 DynamicVectorClass<PlanningNodeClass *> PlanningNodeClass::Unknown2;
 DynamicVectorClass<PlanningTokenClass *> PlanningTokenClass::Array;
 
-// FUNCTION: GAMEMD 0x006339A0
-void __fastcall FUN_006339A0(void)
-{
-}
-
-// The retail CRT registers this empty routine after PlanMgr's vector initializers.
-#pragma data_seg(".CRT$XCU")
-static void (__fastcall * Planning_Startup)(void) = FUN_006339A0;
-#pragma data_seg()
+// SYNTHETIC: GAMEMD 0x006339A0 SYMBOL
+// _$E172
+Point2D PlanningMouseDown;
 
 // FUNCTION: GAMEMD 0x006339B0
 int __fastcall Planning_House(TechnoClass * techno)
@@ -1427,7 +1421,6 @@ void PlanningTokenClass::Dec_Loop_Start(void)
 }
 
 bool DAT_00AC4CB0;
-Point2DStruct PlanningMouseDown;
 
 // FUNCTION: GAMEMD 0x00637060
 void __fastcall FUN_00637060(INoticeSink * value)

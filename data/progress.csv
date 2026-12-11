@@ -11145,7 +11145,7 @@ address,name,result,size,source,symbol
 0x006338A0,_$E162,MATCH,88,src/planmgr.cpp,_$E162
 0x00633900,_$E169,MATCH,61,src/planmgr.cpp,_$E169
 0x00633940,_$E167,MATCH,88,src/planmgr.cpp,_$E167
-0x006339A0,FUN_006339A0,MATCH,1,src/planmgr.cpp,?FUN_006339A0@@YIXXZ
+0x006339A0,_$E172,MATCH,1,src/planmgr.cpp,_$E172
 0x006339B0,Planning_House,MATCH,37,src/planmgr.cpp,?Planning_House@@YIHPAVTechnoClass@@@Z
 0x006339E0,Planning_Coord_Pixel,MATCH,59,src/planmgr.cpp,?Planning_Coord_Pixel@@YI?AVPoint2D@@ABVCoord@@@Z
 0x00633A20,PlanningMemberClass::PlanningMemberClass,MATCH,20,src/planmgr.cpp,??0PlanningMemberClass@@QAE@XZ
