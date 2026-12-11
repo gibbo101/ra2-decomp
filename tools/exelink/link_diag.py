@@ -273,6 +273,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     if opt:
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
     lines = LINK_FLAGS + flags + (RETAIL_DEBUG if debug else [])
+    if retail_order and "/OPT:REF" in flags:
+        import native_guids
+
+        lines.extend(f'"/INCLUDE:{name}"' for name in native_guids.retained_atl_guids(objects))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
     lines += includes + list(import_options)
     if artwork_from is not None:
