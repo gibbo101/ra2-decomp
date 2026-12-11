@@ -19,7 +19,7 @@
 #include <math.h>
 #include "bitfont.h"
 
-CCToolTip * ToolTips;
+extern CCToolTip * ToolTips;
 
 extern RGBClass DAT_00B0FA1C;
 
