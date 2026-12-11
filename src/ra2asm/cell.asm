@@ -292,4 +292,7 @@ done:
 
 ?Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z endp
 
+; Fill the gap before the next VC6-aligned routine when linked into cell.obj.
+		db	3 dup (90h)
+
 		end
