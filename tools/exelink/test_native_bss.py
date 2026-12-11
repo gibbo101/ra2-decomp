@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+import struct
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from coff import CoffObject
+from coffgen import ObjectWriter, REL_DIR32, read_symbols
+from native_bss import reorder
+
+BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
+
+
+def fixture(target="_first", first_size=4):
+    writer = ObjectWriter()
+    writer.sections.extend((
+        (".bss", 0xC0300080, bytes(first_size + 4), ["_first", "_second"], False),
+        (".text", 0x60500020, bytes(4), ["_use"], False, [(0, target, REL_DIR32)]),
+    ))
+    raw = bytearray(writer.build())
+    table, = struct.unpack_from("<I", raw, 8)
+    struct.pack_into("<I", raw, 40, 0)  # uninitialized section has no file-backed bytes
+    for index, name, *_ in read_symbols(raw):
+        if name in BINDINGS:
+            struct.pack_into("<IH", raw, table + 18 * index + 8, first_size if name == "_second" else 0, 1)
+            struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+    return bytes(raw)
+
+
+class NativeBSSTests(unittest.TestCase):
+    def test_reorders_symbols_with_same_section_and_relocation(self):
+        original = fixture()
+        raw = reorder(original, BINDINGS)
+        before, after = CoffObject(original), CoffObject(raw)
+        self.assertEqual(len(raw), len(original))
+        self.assertEqual(before.sections, after.sections)
+        definitions = {sym.name: (sym.index, sym.section, sym.value) for sym in after.symbols}
+        first, second = (next(s for s in before.symbols if s.name == k) for k in BINDINGS)
+        self.assertEqual(definitions[first.name], (first.index, first.section, 4))
+        self.assertEqual(definitions[second.name], (second.index, second.section, 0))
+
+    def test_requires_full_non_overlapping_layout_with_same_extent(self):
+        original = fixture()
+        for bindings in ({"_first": BINDINGS["_first"]},
+                         {**BINDINGS, "_first": (0x900008, 4)},
+                         {**BINDINGS, "_first": (0x900000, 4)},
+                         {**BINDINGS, "_second": (0x900001, 3)}):
+            with self.subTest(bindings=bindings):
+                self.assertEqual(reorder(original, bindings), original)
+
+    def test_resizes_only_when_sizes_addresses_and_padding_are_verified(self):
+        raw = bytearray(fixture(first_size=8))
+        struct.pack_into("<I", raw, 20 + 36, 0xC0400080)  # eight-byte section alignment
+        original = bytes(raw)
+        bindings = {"_first": (0x900008, 8), "_second": (0x900000, 4)}
+        proof = (0x900000, 0x900010, 12)
+        self.assertEqual(reorder(original, bindings), original)
+        self.assertEqual(reorder(original, bindings, (*proof[:2], 8)), original)
+        self.assertEqual(reorder(original, bindings, (0x900000, 0x900018, 12)), original)
+        self.assertEqual(reorder(original, {**bindings, "_first": (0x900006, 10)}, proof), original)
+        # Both the section header and its auxiliary symbol record describe the new extent.
+        reordered = reorder(original, bindings, proof)
+        table, = struct.unpack_from("<I", reordered, 8)
+        self.assertEqual(struct.unpack_from("<I", reordered, table + 18), (16,))
+        old, new = CoffObject(original), CoffObject(reordered)
+        self.assertEqual(new.sections[0].data, bytes(16))
+        self.assertEqual(new.sections[1:], old.sections[1:])
+        self.assertEqual({s.name: s.value for s in new.symbols if s.name in bindings},
+                         {"_first": 8, "_second": 0})
+
+    def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
+        raw = bytearray(fixture())
+        reloc, = struct.unpack_from("<I", raw, 20 + 40 + 24)
+        struct.pack_into("<I", raw, reloc + 4, 0)  # the .bss section symbol
+        self.assertEqual(reorder(bytes(raw), BINDINGS), bytes(raw))
+
+
+if __name__ == "__main__":
+    unittest.main()
