@@ -194,7 +194,8 @@ def thunk_object(groups):
             target = slot_symbol(name)
             fixups.append((offset + 2, target, REL_DIR32))
             writer.add_alias("__imp_" + name, target)
-        writer.add_code_comdat([group[0]], len(THUNK) * len(group), align=1, fill=THUNK * len(group),
+        # LINK 6 starts a native import thunk on a two-byte boundary.
+        writer.add_code_comdat([group[0]], len(THUNK) * len(group), align=2, fill=THUNK * len(group),
                               relocs=fixups, interior_labels=labels[1:])
     return writer.build()
 

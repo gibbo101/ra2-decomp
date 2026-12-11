@@ -28,6 +28,8 @@ contributions can be verified.
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
 stages the descriptor and lookup tables in retail order. With --retail-order it
 places the program thunks in their recorded order and keeps the CRT thunks in archives.
+With a prepared CRT tail layout, --retail-link interleaves those thunks with the runtime
+sections using ordered COFF subsections. --crt-layout can supply a prepared layout explicitly.
 --retail-link combines --retail-order, --retail-debug, --retail-imports and artwork from the original.
 
 Usage:
@@ -481,17 +483,31 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         catalog = paths.ROOT / "data/library.csv" if retail_order else None
         staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
                                                  IMPORT_LIBS + ["binkw32.lib"], catalog)
-        lines.extend(f'"{wine_path(path)}"' for path in staged)
+        if crt_layout is not None:
+            import native_crt
+            layout = json.loads(crt_layout.read_text())
+            writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
+            staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
+                                                       archives, out / "native-crt", reference=paths.RETAIL,
+                                                       writable_layout=writable)
+            if retail_order:
+                objects, staged = native_crt.stage_program_tail(
+                    layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
+            if keep:
+                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
+            elif retail_order and "/OPT:NOREF" in flags:
+                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
+            runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:
         bink = build_bink_lib(vc6, env, out)
         imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
-    libraries = imports + TOOL_LIBS if retail_order else TOOL_LIBS + imports
     dxguid = paths.dxguid_override()
     if dxguid is not None:
-        libraries.insert(libraries.index(TOOL_LIBS[0]), f'"{wine_path(dxguid)}"')
-    lines += libraries
+        runtime = [f'"{wine_path(dxguid)}"', *runtime]
+    lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],
                           env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -564,6 +580,8 @@ def main(argv=None):
                     help="with --strict: place import slots in retail order while retaining native thunk extraction")
     ap.add_argument("--retail-link", action="store_true",
                     help="with --strict: retail ordering, debug directory, imports, and resources")
+    ap.add_argument("--crt-layout", type=Path,
+                    help="prepared CRT tail layout, with --retail-order and --retail-imports")
     ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
     args = ap.parse_args(argv)
@@ -573,6 +591,10 @@ def main(argv=None):
     if (args.artwork_from or args.retail_order or args.keep_manifest or args.retail_debug
             or args.retail_imports) and not args.strict:
         ap.error("--artwork-from, --retail-order, --keep-manifest and --retail-* require --strict")
+    if args.crt_layout and not (args.retail_order and args.retail_imports):
+        ap.error("--crt-layout requires --retail-order and --retail-imports")
+    if args.retail_link and args.crt_layout is None and paths.TAIL_LAYOUT.is_file():
+        args.crt_layout = paths.TAIL_LAYOUT
     objdir = args.objdir.resolve()
     out = (args.out or paths.WORK / ("link_strict" if args.strict else "link_diag")).resolve()
     if args.artwork_from and paths.WORK.resolve() not in out.parents:
@@ -602,6 +624,8 @@ def main(argv=None):
     result.update({"objects": nobj, "strict": args.strict, "link_exit_code": code, "image_written": linked})
     if imports is not None:
         result["retail_imports"] = imports
+    if args.crt_layout is not None:
+        result["retail_crt_order"] = str(args.crt_layout)
     if args.strict and linked and (out / "strict.map").is_file():
         result["layout"], addresses = layout_report(out / "strict.map", project_rows())
         if args.retail_order:
