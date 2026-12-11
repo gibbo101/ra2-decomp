@@ -150,7 +150,7 @@ void Queue_Send(void)
 #include "win.h"
 #include <winsock.h>
 
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 extern int WestwoodOnline_GameID;
 extern int WestwoodOnline_GameSKU_TS;
 namespace Game { namespace Network { extern int GameStockKeepingUnit; } }
@@ -165,7 +165,7 @@ extern unsigned char DAT_00A8F900;
 extern char DAT_00B77CE8[];
 extern int DAT_00B75F5C;
 extern LPDIRECTDRAW DirectDrawObject;
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 
 enum {
@@ -224,11 +224,11 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 	static char field_player_memory[5]				= { "MEM?" };
 	static char field_player_video_memory[5]		= { "VID?" };
 
-	if (DAT_00AC1198 != NULL && PlayerPtr == DAT_00AC1198) {
+	if (ObserverHouse != NULL && PlayerPtr == ObserverHouse) {
 		return;
 	}
 
-	FUN_004068E0("Sending game results.  SawCompletion=%d\n", Session.SawGameCompletion);
+	DebugString("Sending game results.  SawCompletion=%d\n", Session.SawGameCompletion);
 
 	stats.Add_Field("IDNO", (unsigned int)WestwoodOnline_GameID);
 
@@ -274,7 +274,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 	HouseClass *houses[MAX_PLAYERS];
 	for (int h = 0; h < Houses.Count(); h++) {
 		HouseClass *ptr = Houses[h];
-		if (ptr->IsHuman && ptr != DAT_00AC1198) {
+		if (ptr->IsHuman && ptr != ObserverHouse) {
 			houses[playercount] = ptr;
 			playercount++;
 		}

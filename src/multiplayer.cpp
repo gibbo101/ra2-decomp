@@ -54,7 +54,7 @@
 // SYNTHETIC: GAMEMD 0x005D5AA0 SYMBOL
 // _$E56
 
-static char const * DAT_007EED18 = "MultiplayerDialogSettings";
+static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
 extern char DAT_00889F64[];
 
 bool __fastcall FUN_0077D940(void);
@@ -62,7 +62,7 @@ int __fastcall FUN_00623840(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
 bool DAT_00ABFDD4;
 bool DAT_00ABFDD5;
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 
 
 
@@ -451,12 +451,12 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 			satisfied[i] = 1;
 			Scen->HouseIndices[i] = house;
 			DAT_00ABFDD4 = true;
-			FUN_004068E0("Observer observing random cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
+			DebugString("Observer observing random cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
 			*result = (*coords)[i];
 			return(result);
 		}
 		i = Scen->RandomNumber(0, coords->Count() - 1);
-		FUN_004068E0("First cell taken: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
+		DebugString("First cell taken: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
 		satisfied[i] = 1;
 		Scen->HouseIndices[i] = house;
 		*result = (*coords)[i];
@@ -471,7 +471,7 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 	if (Is_Observer(Houses[house])) {
 		DAT_00ABFDD5 = true;
 		DAT_00ABFDD4 = true;
-		FUN_004068E0("Observer Observing cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
+		DebugString("Observer Observing cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
 		*result = (*coords)[i];
 		return(result);
 	}
@@ -493,7 +493,7 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 	}
 	satisfied[best] = 1;
 	Scen->HouseIndices[best] = house;
-	FUN_004068E0("Starting cell taken: %d (%d,%d)\n", best, (*coords)[best].X, (*coords)[best].Y);
+	DebugString("Starting cell taken: %d (%d,%d)\n", best, (*coords)[best].X, (*coords)[best].Y);
 	*result = (*coords)[best];
 	return(result);
 }
@@ -540,7 +540,7 @@ bool MultiplayerGameMode::StartingPositionsToHouseBaseCells2(bool arg)
 				}
 			}
 			if (!found) {
-				FUN_004068E0("Assigning Starting Points for house %d (%s)\n", i, type->Name());
+				DebugString("Assigning Starting Points for house %d (%s)\n", i, type->Name());
 				Cell cell;
 				Cell chosen = *AssignStartingPositionsToHouse(&cell, i, &cells, used);
 				house->Set_Base_Spawn_Cell(chosen);
@@ -609,7 +609,7 @@ bool MultiplayerGameMode::Create_Starting_Objects(void)
 			}
 		}
 	}
-	FUN_004068E0("Finished unit generation. Random number is %d\n", Scen->RandomNumber(0, 0xFFFF));
+	DebugString("Finished unit generation. Random number is %d\n", Scen->RandomNumber(0, 0xFFFF));
 	return(true);
 }
 

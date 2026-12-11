@@ -3138,8 +3138,6 @@ bool DSurface::AllowHWFill = true;
 bool DSurface::AllowStretchBlits;
 DDPIXELFORMAT DSurface::PixelFormat;
 
-bool HicolorFlag = true;
-
 Surface * EightBitSurface;
 
 bool DSurface::OverlappedVideoBlits = true;

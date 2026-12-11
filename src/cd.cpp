@@ -28,15 +28,15 @@ DiskID CD::RequiredCD = DISK_ANY;
 
 bool __fastcall FUN_00623CD0(wchar_t const * text);
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 extern MixFileClass * DAT_00884E2C;
 extern MixFileClass * ScoresMix;
-MixFileClass * DAT_00884DDC;
+extern MixFileClass * DAT_00884DDC;
 extern MixFileClass * DAT_00884DD8;
 extern MixFileClass * DAT_00884E64;
 extern MixFileClass * DAT_00884E60;
-MixFileClass * DAT_00884E34;
+extern MixFileClass * DAT_00884E34;
 
 // FUNCTION: GAMEMD 0x004790A0
 DiskID CD::Get_Current_Disk(int timeout)
@@ -117,7 +117,7 @@ bool CD::Swap(DiskID disk)
 {
 	char mixname[64];
 
-	FUN_004068E0("***** Swapping to disk %d *****\n", disk);
+	DebugString("***** Swapping to disk %d *****\n", disk);
 
 	if (ThemePlaying == THEME_NONE) {
 		ThemePlaying = Theme.What_Is_Playing();
@@ -126,43 +126,43 @@ bool CD::Swap(DiskID disk)
 	Theme.Stop(false);
 
 	if (DAT_00884E2C) {
-		FUN_004068E0("     Releasing %s\n", DAT_00884E2C->Filename);
+		DebugString("     Releasing %s\n", DAT_00884E2C->Filename);
 		delete DAT_00884E2C;
 		DAT_00884E2C = NULL;
 	}
 
 	if (ScoresMix) {
-		FUN_004068E0("     Releasing %s\n", ScoresMix->Filename);
+		DebugString("     Releasing %s\n", ScoresMix->Filename);
 		delete ScoresMix;
 		ScoresMix = NULL;
 	}
 
 	if (DAT_00884DDC) {
-		FUN_004068E0("     Releasing %s\n", DAT_00884DDC->Filename);
+		DebugString("     Releasing %s\n", DAT_00884DDC->Filename);
 		delete DAT_00884DDC;
 		DAT_00884DDC = NULL;
 	}
 
 	if (DAT_00884DD8) {
-		FUN_004068E0("     Releasing %s\n", DAT_00884DD8->Filename);
+		DebugString("     Releasing %s\n", DAT_00884DD8->Filename);
 		delete DAT_00884DD8;
 		DAT_00884DD8 = NULL;
 	}
 
 	if (DAT_00884E64) {
-		FUN_004068E0("     Releasing %s\n", DAT_00884E64->Filename);
+		DebugString("     Releasing %s\n", DAT_00884E64->Filename);
 		delete DAT_00884E64;
 		DAT_00884E64 = NULL;
 	}
 
 	if (DAT_00884E60) {
-		FUN_004068E0("     Releasing %s\n", DAT_00884E60->Filename);
+		DebugString("     Releasing %s\n", DAT_00884E60->Filename);
 		delete DAT_00884E60;
 		DAT_00884E60 = NULL;
 	}
 
 	if (DAT_00884E34) {
-		FUN_004068E0("     Releasing %s\n", DAT_00884E34->Filename);
+		DebugString("     Releasing %s\n", DAT_00884E34->Filename);
 		delete DAT_00884E34;
 		DAT_00884E34 = NULL;
 	}
@@ -172,38 +172,38 @@ bool CD::Swap(DiskID disk)
 	}
 
 	DAT_00884E34 = new MixFileClass("MAIN.MIX", &FastKey);
-	FUN_004068E0("     Initialized %s\n", DAT_00884E34->Filename);
+	DebugString("     Initialized %s\n", DAT_00884E34->Filename);
 
 	disk = DiskID(disk + 1);
 
 	sprintf(mixname, "MAPSMD%02d.MIX", disk);
-	FUN_004068E0("     Initializing %s\n", mixname);
+	DebugString("     Initializing %s\n", mixname);
 	DAT_00884E60 = new MixFileClass(mixname, &FastKey);
 
 	sprintf(mixname, "MAPS%02d.MIX", disk);
-	FUN_004068E0("     Initializing %s\n", mixname);
+	DebugString("     Initializing %s\n", mixname);
 	DAT_00884E64 = new MixFileClass(mixname, &FastKey);
 	if (!DAT_00884E64) {
-		FUN_004068E0("     FAILED!\n");
+		DebugString("     FAILED!\n");
 		return(false);
 	}
 
-	FUN_004068E0("     Initializing New Multi.Mix\n");
+	DebugString("     Initializing New Multi.Mix\n");
 	DAT_00884DD8 = new MixFileClass("MULTIMD.MIX", &FastKey);
 
-	FUN_004068E0("     Initializing Multi.Mix\n");
+	DebugString("     Initializing Multi.Mix\n");
 	DAT_00884DDC = new MixFileClass("MULTI.MIX", &FastKey);
 	if (!DAT_00884DDC) {
-		FUN_004068E0("     FAILED!\n");
+		DebugString("     FAILED!\n");
 		return(false);
 	}
 
 	bool newthemes = CCFileClass("THEMEMD.MIX").Is_Available(0);
 	if (newthemes) {
-		FUN_004068E0("     Initializing Themes.MIX\n");
+		DebugString("     Initializing Themes.MIX\n");
 		ScoresMix = new MixFileClass("THEMEMD.MIX", &FastKey);
 	} else {
-		FUN_004068E0("     Initializing Themes.MIX\n");
+		DebugString("     Initializing Themes.MIX\n");
 		ScoresMix = new MixFileClass("THEME.MIX", &FastKey);
 	}
 
@@ -211,18 +211,18 @@ bool CD::Swap(DiskID disk)
 
 	sprintf(mixname, "MOVMD%02d.MIX", disk);
 	if (CCFileClass(mixname).Is_Available(0)) {
-		FUN_004068E0("     Initializing %s\n", mixname);
+		DebugString("     Initializing %s\n", mixname);
 		DAT_00884E2C = new MixFileClass(mixname, &FastKey);
 		if (!DAT_00884E2C) {
-			FUN_004068E0("     FAILED!\n");
+			DebugString("     FAILED!\n");
 			return(false);
 		}
 	} else {
 		sprintf(mixname, "MOVIES%02d.MIX", disk);
-		FUN_004068E0("     Initializing %s\n", mixname);
+		DebugString("     Initializing %s\n", mixname);
 		DAT_00884E2C = new MixFileClass(mixname, &FastKey);
 		if (!DAT_00884E2C) {
-			FUN_004068E0("     FAILED!\n");
+			DebugString("     FAILED!\n");
 			return(false);
 		}
 	}

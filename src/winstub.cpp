@@ -76,7 +76,7 @@ HWND MainWindow;
 
 namespace Game { HIMC hIMC; }
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 void __fastcall Pause_Ingame_Movie(bool state);
 void Audio_Focus_Lose(void);
 void Audio_Focus_Regain(void);
@@ -90,12 +90,12 @@ bool DAT_00B73560;
 // FUNCTION: GAMEMD 0x007773C0
 void Focus_Loss(void)
 {
-	FUN_004068E0("Focus_Loss()\n");
+	DebugString("Focus_Loss()\n");
 	Pause_Ingame_Movie(true);
 	Audio_Focus_Lose();
 	if (MouseCursor) {
 		DAT_00B73560 = MouseCursor->Is_Captured();
-		FUN_004068E0("Focus_Loss(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
+		DebugString("Focus_Loss(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
 		MouseCursor->Release_Mouse();
 	}
 }
@@ -104,9 +104,9 @@ void Focus_Loss(void)
 // FUNCTION: GAMEMD 0x00777420
 void Focus_Restore(void)
 {
-	FUN_004068E0("Focus_Restore()\n");
+	DebugString("Focus_Restore()\n");
 	Audio_Focus_Regain();
-	FUN_004068E0("Focus_Restore(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
+	DebugString("Focus_Restore(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
 	if (MouseCursor && DAT_00B73560 == true && !Debug_Map) {
 		MouseCursor->Capture_Mouse();
 	}
@@ -156,7 +156,7 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #define GET_WHEEL_DELTA_WPARAM(wParam) ((short)HIWORD(wParam))
 #endif
 bool _MouseWheel;
-bool DAT_00A8ED81;
+extern bool DAT_00A8ED81;
 int IMEResult;
 wchar_t IMEResultString[257];
 extern Mouse * MouseCursor;
@@ -183,7 +183,7 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 	}
 
 	if (OwnerDraw::ServiceIMEMessage(hwnd, message, wParam, lParam)) {
-		FUN_004068E0("Default\n");
+		DebugString("Default\n");
 		return(IMEResult);
 	}
 
@@ -266,10 +266,10 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 				GameInFocus = (wParam != 0);
 				if (!GameInFocus) {
 					Focus_Loss();
-					FUN_004068E0("Focus lost\n");
+					DebugString("Focus lost\n");
 				} else {
 					Focus_Restore();
-					FUN_004068E0("Focus gained\n");
+					DebugString("Focus gained\n");
 				}
 				SurfacesRestored = true;
 			}

@@ -3,6 +3,7 @@
 """Check the data layout measurement on hand-made maps, objects and images."""
 
 import struct
+from unittest.mock import patch
 import sys
 import unittest
 from pathlib import Path
@@ -132,6 +133,26 @@ class SectionBaseTests(unittest.TestCase):
         listed = {("a.obj", "_f"): [0x401000]}
         self.assertEqual(data_layout.section_bases(self.obj(), "a.obj", listed, image), {1: 0x401000, 2: 0x403100})
 
+    def test_archive_static_uses_its_own_member_and_an_anchored_relocation(self):
+        _, rows = data_layout.read_map(MAP, qualify_libraries=True)
+        self.assertIn(("libcmt:tzset.obj", "_tz", 0x403020), rows)
+
+        rows = [("libcmt:a.obj", "_f", 0x401000), ("comsupp:a.obj", "_f", 0x402000)]
+        image = SimpleNamespace(dword={0x401001: 0x403108, 0x402001: 0x403208}.get)
+        archive = Path("LIBCMT.LIB")
+        parsed = self.obj()
+        with (patch.object(Path, "is_file", return_value=True),
+              patch.object(data_layout.crt_ident, "archive_members",
+                           return_value=[("build/a.obj", b"linked"), ("build/b.obj", b"unlinked")]),
+              patch.object(data_layout, "CoffObject", return_value=parsed) as parse):
+            members = list(data_layout.library_objects([archive], rows))
+        parse.assert_called_once_with(b"linked")
+        members.append(("comsupp:a.obj", parsed))
+        symbols = data_layout.object_symbols([], rows, image, members=members)
+        data = [symbol("_counter", 0x7000, obj="LIBCMT.LIB(a.obj)", project=False),
+                symbol("_counter", 0x7004, obj="COMSUPP.LIB(a.obj)", project=False)]
+        self.assertEqual(data_layout.locate(data, [], symbols), [(0x403104, "a.obj"), (0x403204, "a.obj")])
+
     def test_a_static_data_name_the_map_lists_elsewhere_is_no_anchor(self):
         image = SimpleNamespace(dword=lambda va: None)
         listed = {("a.obj", "_counter"): [0x409000], ("a.obj", "_local_fn"): [0x401008]}
@@ -179,6 +200,24 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(fields["section_order"], [[".rdata"], [".rdata"]])
         self.assertEqual(fields["stack"], [[0, 0], [0, 0]])
 
+    def test_scope_table_matches_renamed_symbol_and_rejects_shifted_handler(self):
+        def build_image(rva, scope, handler_offset=0x30):
+            code = bytes.fromhex("558bec6aff68") + struct.pack("<I", 0x400000 + scope)
+            table = struct.pack("<III", 0xffffffff, 0x400000 + rva + 0x20, 0x400000 + rva + handler_offset)
+            return data_layout.Image(pe([(".text", rva, code + bytes(64)), (".rdata", scope, table)]))
+
+        retail = build_image(0x1000, 0x2000)
+        native = build_image(0x3000, 0x5000)
+        entry = dict(symbol("$T100", 0x402000, obj="a.obj", size=12), section=".rdata")
+        linked = {0x401000: 0x403000}
+        symbols = {("a.obj", "$T200"): 0x405000}
+        self.assertEqual(data_layout.scope_table_aliases([entry], retail, native, linked, symbols),
+                         {("a.obj", "$T100"): ("$T200", 0x405000)})
+        wrong_handler = build_image(0x3000, 0x5000, handler_offset=0x31)
+        self.assertEqual(data_layout.scope_table_aliases([entry], retail, wrong_handler, linked, symbols), {})
+        self.assertEqual(data_layout.scope_table_aliases([entry], retail, native, linked,
+                                                         {("b.obj", "$T200"): 0x405000}), {})
+
     def test_imports_compare_order_and_slots(self):
         dlls = [("KERNEL32.dll", ["Sleep", "ExitProcess"]), ("WSOCK32.dll", [7])]
         body, directory, iat = import_section(0x1000, dlls)
@@ -206,17 +245,27 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(data_layout.compare_imports(retail, retail)["missing"], [])
 
     def test_initialiser_slots_follow_the_function_they_call(self):
-        retail = SimpleNamespace(dword={0x800000: 0x401000, 0x800004: 0x401100}.get)
+        body = struct.pack("<IIII", 0, 0x401000, 0x401100, 0)
+        retail = data_layout.Image(pe([(".data", 0x400000, body)]))
         table = {0x900000: 0x501000, 0x900004: 0x501800, 0x900008: 0x501100}
         image = SimpleNamespace(dword=table.get)
-        placed = [{"va": 0x800000}, {"va": 0x800004}]
-        result = data_layout.compare_initialisers(placed, retail, image, [(".CRT$XCU", 0x900000, 12)],
+        result = data_layout.compare_initialisers(retail, image, [(".CRT$XCU", 0x900000, 12)],
                                                   {0x401000: 0x501000, 0x401100: 0x501100},
                                                   {0x501800: ["b.obj:_$E2"]})
         self.assertEqual((result["original_slots"], result["linked_slots"], result["found"]), (2, 3, 2))
         self.assertEqual((result["exact_slot"], result["in_order"]), (1, 2))
-        self.assertEqual(result["first_drift"], (0x800004, 0x900008))
+        self.assertEqual(result["first_drift"], (0x800008, 0x900008))
         self.assertEqual(result["linked_without_original_slot"], ["b.obj:_$E2"])
+
+    def test_initialiser_slots_count_repeated_functions_and_missing_registrations(self):
+        body = struct.pack("<IIIII", 0, 0x401000, 0x401000, 0x401100, 0)
+        retail = data_layout.Image(pe([(".data", 0x400000, body)]))
+        image = SimpleNamespace(dword={0x900000: 0x501000, 0x900004: 0x501000, 0x900008: 0x501000}.get)
+        result = data_layout.compare_initialisers(retail, image, [(".CRT$XCU", 0x900000, 12)],
+                                                  {0x401000: 0x501000, 0x401100: 0x501100}, {})
+        self.assertEqual((result["original_slots"], result["linked_slots"], result["exact_slot"]), (3, 3, 2))
+        self.assertEqual(result["missing_original_slots"], [(0x80000C, 0x401100)])
+        self.assertEqual(result["linked_without_original_slot"], ["0x00501000"])
 
     def test_headers_and_uncovered_bytes(self):
         retail = data_layout.Image(pe([(".rdata", 0x1000, bytes(32)), (".data", 0x2000, bytes(16))],
@@ -229,9 +278,33 @@ class ImageTests(unittest.TestCase):
         pieces = [[".rdata", 0x401000, 8, "project", "x"], [".text", 0x400000, 99, "project", "f"]]
         self.assertEqual(data_layout.unknown_bytes(pieces, retail), {".rdata": 24, ".data": 16})
 
+    def test_file_backed_gaps_clip_and_merge_coverage(self):
+        data = b"\x00\x00\x00covered\x00\x7f\x22\x00"
+        image = bytearray(pe([(".data", 0x3000, data)]))
+        struct.pack_into("<I", image, 0x58 + 0xE0 + 8, 0x1000)
+        retail = data_layout.Image(image)
+        pieces = [[".data", 0x402FFC, 4, "project", "before"],
+                  [".data", 0x403000, 1, "project", "first"],
+                  [".data", 0x403003, 4, "project", "a"],
+                  [".data", 0x403004, 6, "project", "b"],
+                  [".data", 0x40300D, 500, "project", "c"]]
+        gaps = data_layout.file_backed_gaps(pieces, retail)
+        self.assertEqual(gaps, {".data": {"bytes": 5, "nonzero": 2, "spans": [
+            {"address": 0x40300A, "size": 3, "nonzero": 2},
+            {"address": 0x403001, "size": 2, "nonzero": 0},
+        ]}})
+
     def test_import_thunks_by_name(self):
         _, rows = data_layout.read_map(MAP)
         result = data_layout.compare_thunks([["_Sleep@4", 0x401080], ["_Missing@0", 0x401086]], rows)
+        self.assertEqual((result["known"], result["placed"], result["exact"]), (2, 1, 1))
+
+    def test_import_thunk_in_explicit_object_points_into_iat(self):
+        code = b"".join(b"\xff\x25" + struct.pack("<I", target) for target in (0x402004, 0x402008))
+        image = data_layout.Image(pe([(".text", 0x1000, code), (".rdata", 0x2000, bytes(8))],
+                                     {12: (0x2000, 8)}))
+        rows = [("thunks.obj", "_Call@4", 0x401000), ("thunks.obj", "_Other@4", 0x401006)]
+        result = data_layout.compare_thunks([("_Call@4", 0x401000), ("_Other@4", 0x401006)], rows, image)
         self.assertEqual((result["known"], result["placed"], result["exact"]), (2, 1, 1))
 
 

@@ -89,10 +89,12 @@ extern float DAT_007E2AC8;
 #include "color.hh"
 #include "strategy.hh"
 
+EXTERN_C const IID IID_IHouse = {0x941582E0, 0x86DA, 0x11D1, {0xB7, 0x06, 0x00, 0xA0, 0x24, 0xDD, 0xAF, 0xD1}};
+
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
 namespace Unsorted { extern Cell CellSpreadTable[];  }
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 
 // SYNTHETIC: GAMEMD 0x004F4EE0 SYMBOL
@@ -1918,7 +1920,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, boo
 					steps = 53;
 				}
 				if (flag) {
-					fptr->Production.Set_Stage(steps);
+					fptr->Set_Stage(steps);
 				}
 			}
 
@@ -2528,7 +2530,7 @@ bool HouseClass::Flag_Attach(UnitClass * object, bool set_home)
 extern BeaconManagerClass BeaconManager;
 bool DAT_00824410 = true;
 void __fastcall Planning_End(void);
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x004FC0B0
 void HouseClass::MPlayer_Defeated(void)
@@ -2583,25 +2585,25 @@ void HouseClass::MPlayer_Defeated(void)
 		if (WS_Top_Window_ID() == 0x73) {
 			Map.Update_Diplomacy_Rows(WS_Top_Window());
 		}
-		if (DAT_00AC1198 != PlayerPtr) {
+		if (ObserverHouse != PlayerPtr) {
 			swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 4995), UIName);
 			Session.Messages.Add_Message(NULL, 0, txt, Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			VoxClass::Play("EVA_YouHaveLost", -1, -1);
 		}
 		Map.Flag_To_Redraw();
-		FUN_004068E0("MPlayer_Defeated() - Player %s has been defeated (OBIWAN MODE)\n", (char const *)IniName);
+		DebugString("MPlayer_Defeated() - Player %s has been defeated (OBIWAN MODE)\n", (char const *)IniName);
 	} else {
 		if (!Class->IsMultiplayPassive) {
 			Houses[HeapID]->MapIsClear = true;
-			FUN_004068E0("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
-			if (this != DAT_00AC1198) {
+			DebugString("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
+			if (this != ObserverHouse) {
 				swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 5017), UIName);
 				Session.Messages.Add_Message(NULL, 0, txt, Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 				VoxClass::Play("EVA_PlayerDefeated", -1, -1);
 			}
 			Map.Flag_To_Redraw();
 		}
-		FUN_004068E0("MPlayer_Defeated() - Opponent %s has been defeated\n", (char const *)IniName);
+		DebugString("MPlayer_Defeated() - Opponent %s has been defeated\n", (char const *)IniName);
 	}
 
 	num_alive = 0;
@@ -2615,7 +2617,7 @@ void HouseClass::MPlayer_Defeated(void)
 			num_alive++;
 		}
 	}
-	FUN_004068E0("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
+	DebugString("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
 
 	all_allies = true;
 	for (i = 0; i < Houses.Count(); i++) {
@@ -2640,9 +2642,9 @@ void HouseClass::MPlayer_Defeated(void)
 
 	if (all_allies) {
 		Session.SawGameCompletion = true;
-		FUN_004068E0("Saw game completion due to player defeat\n");
+		DebugString("Saw game completion due to player defeat\n");
 		num_alive = 1;
-		FUN_004068E0("MPlayer_Defeated() - All remaining players are allied\n");
+		DebugString("MPlayer_Defeated() - All remaining players are allied\n");
 	}
 
 	if (num_alive == 1 || num_humans == 0) {
@@ -2662,18 +2664,18 @@ void HouseClass::MPlayer_Defeated(void)
 					}
 				}
 				if (humans_left) {
-					FUN_004068E0("MPlayer_Defeated() - Allies win, Flag_To_Win\n");
+					DebugString("MPlayer_Defeated() - Allies win, Flag_To_Win\n");
 					PlayerPtr->Flag_To_Win(false);
 					return;
 				}
-				FUN_004068E0("MPlayer_Defeated() - Allies lost, Flag_To_Lose\n");
+				DebugString("MPlayer_Defeated() - Allies lost, Flag_To_Lose\n");
 				PlayerPtr->Flag_To_Lose(false);
 			} else {
-				FUN_004068E0("MPlayer_Defeated() - Flag_To_Lose\n");
+				DebugString("MPlayer_Defeated() - Flag_To_Lose\n");
 				PlayerPtr->Flag_To_Lose(false);
 			}
 		} else {
-			FUN_004068E0("MPlayer_Defeated() - Flag_To_Win\n");
+			DebugString("MPlayer_Defeated() - Flag_To_Win\n");
 			PlayerPtr->Flag_To_Win(false);
 		}
 	}
@@ -2819,7 +2821,7 @@ bool HouseClass::Flag_To_Lose(bool silent)
 			Map.Flag_To_Redraw();
 		} else if (Is_Player_Control()) {
 			TacticalMap->Set_Caption_Text(StringTable::LoadString("TXT_LOST", NULL, "D:\\ra2mdpost\\House.CPP", 5697), 3);
-			if (PlayerPtr != DAT_00AC1198) {
+			if (PlayerPtr != ObserverHouse) {
 				VoxClass::Play("EVA_YouHaveLost", -1, -1);
 			}
 			Map.Flag_To_Redraw();
@@ -8066,7 +8068,7 @@ Cell HouseClass::PickIonCannonTarget(void)
 			} else if (Difficulty == DIFF_EASY) {
 				for (int j = 0; j < Factories.Count(); j++) {
 					FactoryClass * factory = Factories[j];
-					if (factory->Get_Object() == techno && factory->Production.Fetch_Rate() != 0 && !factory->IsSuspended) {
+					if (factory->Get_Object() == techno && factory->Fetch_Rate() != 0 && !factory->IsSuspended) {
 						valid = true;
 					}
 				}

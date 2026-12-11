@@ -35,7 +35,7 @@ LINE = re.compile(r"^(0x[0-9A-F]{8}) (.+?): (MATCH|RECONSTRUCTED|WRONG TARGETS|[
 DUPLICATE = re.compile(r"^(0x[0-9A-F]{8}) .+: same compiled function as ")
 WRONG_CLASS = re.compile(r"^(0x[0-9A-F]{8}) .+: a slot of .+ in the exe, not of ")
 WARNING = re.compile(r"^(0x[0-9A-F]{8}) .+: warning: ")
-SUMMARY = re.compile(r"^CHECK-SUMMARY: checked=(\d+) failed=(\d+)$")
+SUMMARY = re.compile(r"^CHECK-SUMMARY: checked=(\d+) failed=(\d+)( data-only)?$")
 # Results a later run must reproduce. RECONSTRUCTED is counted apart from MATCH, never as one.
 KEPT = ("MATCH", "RECONSTRUCTED")
 
@@ -80,7 +80,6 @@ def check_sources(sources, before, refs, run_source):
     rows, broken, warnings = [], [], 0
     for src in sources:
         proc = run_source(src)
-        found = False
         checked, partials, summaries = 0, 0, []
         reported, proofs = [], []
         for line in proc.stdout.splitlines():
@@ -91,7 +90,7 @@ def check_sources(sources, before, refs, run_source):
                 continue
             summary = SUMMARY.fullmatch(line)
             if summary:
-                summaries.append(tuple(map(int, summary.groups())))
+                summaries.append((int(summary[1]), int(summary[2]), bool(summary[3])))
                 continue
             if WARNING.match(line):
                 print(line)
@@ -104,7 +103,6 @@ def check_sources(sources, before, refs, run_source):
             m = LINE.match(line)
             if not m:
                 continue
-            found = True
             checked += 1
             print(line)
             addr, name, result, size, symbol = m.group(1), m.group(2), m.group(3), m.group(5), m.group(6)
@@ -115,16 +113,13 @@ def check_sources(sources, before, refs, run_source):
                 broken.append(f"{addr} {name}")
         if refs.enabled and reported != proofs:
             broken.append(f"{src.relative_to(ROOT)}: incomplete relocation report")
-        if (len(summaries) != 1 or summaries[0] != (checked, partials)
+        if (summaries != [(checked, partials, checked == 0)]
                 or proc.returncode != (1 if partials else 0)):
             problem = f"{src.relative_to(ROOT)}: incomplete or failed checker run (exit {proc.returncode})"
             print(problem)
             if proc.stderr.strip():
                 print(proc.stderr.strip())
             broken.append(problem)
-        if not found:
-            print(f"{src.relative_to(ROOT)}: {(proc.stdout + proc.stderr).strip()}")
-            broken.append(str(src.relative_to(ROOT)))
     return rows, broken, warnings
 
 

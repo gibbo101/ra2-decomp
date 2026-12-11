@@ -47,30 +47,51 @@ def reconstructed_routines(objdir):
     return names
 
 
-def grouped_profile(list_file, all_sources):
-    if list_file is None:
-        return paths.OBJDIR, set()
+# This module's scalar deleting destructors are interleaved with ordinary
+# functions in retail. /Gy keeps both kinds individually orderable by LINK.
+RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
+# /Z7 retains the original Anim and Dropship scalar constants.
+RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/dropship.cpp"}
+
+
+def grouped_profile(list_file, all_sources, *, codeview=False, retail_text=False):
+    if list_file is None and not retail_text:
+        return (paths.WORK / "obj_codeview" if codeview else paths.OBJDIR), set()
     available = {p.relative_to(paths.ROOT).as_posix() for p in all_sources if p.suffix == ".cpp"}
-    selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
+    if retail_text:
+        selected = available - RETAIL_FUNCTION_COMDATS
+    else:
+        selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
     unknown = selected - available
     if unknown:
         raise ValueError("unknown C++ sources: " + ", ".join(sorted(unknown)))
     # A partial rebuild must not reuse objects compiled with a different profile.
-    profile = json.dumps([grouped_flags(), sorted(selected)])
+    flags = grouped_flags() + (["/Z7"] if codeview else [])
+    codeview_sources = sorted(available & RETAIL_CODEVIEW_SOURCES) if retail_text else []
+    profile_flags = [flags, sorted(selected)]
+    if codeview_sources:
+        profile_flags.append(codeview_sources)
+    profile = json.dumps(profile_flags)
     digest = hashlib.sha256(profile.encode()).hexdigest()[:16]
     return paths.WORK / f"obj_grouped_{digest}", selected
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
+    grouping = ap.add_mutually_exclusive_group()
+    grouping.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
                     help="group ordinary functions in the listed C++ sources (omit FILE for all)")
+    grouping.add_argument("--retail-text", action="store_true",
+                          help="group C++ code except modules with verified interleaved function COMDATs")
+    ap.add_argument("--codeview", action="store_true",
+                    help="retain VC6 /Z7 debug information in an isolated C++ object profile")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", nargs="*", type=Path, help="rebuild just these sources (the index keeps the rest)")
     args = ap.parse_args(argv)
     all_sources = sources()
     try:
-        objdir, grouped = grouped_profile(args.group_text, all_sources)
+        objdir, grouped = grouped_profile(args.group_text, all_sources, codeview=args.codeview,
+                                         retail_text=args.retail_text)
     except (OSError, ValueError) as exc:
         ap.error(str(exc))
     objdir.mkdir(parents=True, exist_ok=True)
@@ -82,9 +103,13 @@ def main(argv=None):
     def one(src):
         rel = src.relative_to(paths.ROOT)
         use_group = rel.as_posix() in grouped
+        extra = ()
+        if src.suffix == ".cpp":
+            extra = () if use_group else ("/Gy",)
+            if args.codeview or (args.retail_text and rel.as_posix() in RETAIL_CODEVIEW_SOURCES):
+                extra += ("/Z7",)
         obj, log = check.compile_source(src, headers=headers, out=objdir / rel.with_suffix(".obj"),
-                                        extra=() if use_group or src.suffix == ".asm" else ("/Gy",),
-                                        flags=grouped_flags() if use_group else None)
+                                        extra=extra, flags=grouped_flags() if use_group else None)
         if obj is None:
             (objdir / rel.with_suffix(".obj")).unlink(missing_ok=True)
             failed.append((rel.as_posix(), log.strip().splitlines()[-3:]))

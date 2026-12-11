@@ -72,7 +72,7 @@ void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
 extern bool DAT_0089E04C;
 int __fastcall Get_Selected_Scenario_Row(void);
 int __fastcall Coop_House_From_Name(char const * name);
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 void __fastcall SendPublicGameopts(char const * text);
 bool Set_Scenario_Info_From_Index(int slot);
 int __fastcall RandomMapWaypointCount(int value);
@@ -271,7 +271,7 @@ int __fastcall FUN_005C1980(MPCooperative * coop)
 void MPCooperative::vt_entry_20(void)
 {
 	DAT_008316A4 = -1;
-	FUN_004068E0("Sending observer slot of 8");
+	DebugString("Sending observer slot of 8");
 	SendPublicGameopts("O8");
 	if (WS_Find_Dialog(0xc2) != NULL || WS_Find_Dialog(0xbc) != NULL) {
 		if (Current != NULL) {
@@ -333,7 +333,7 @@ void MPCooperative::vt_entry_20(void)
 			DAT_0089F518.FUN_0049E3B0(map, &entry);
 			void * name = NULL;
 			Current->Get_Map(&name, 0);
-			FUN_004068E0("@@@ Looking for %s", Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]));
+			DebugString("@@@ Looking for %s", Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]));
 			if (strnicmp(Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]), (char const *)name, strlen((char const *)name)) != 0) {
 				int first = (map == 0);
 				do {
@@ -778,9 +778,9 @@ bool MPCooperative::vt_entry_64(void)
 			strcat(buffer, piece);
 		}
 	}
-	FUN_004068E0("@@@@ Sending campaign game AI settings: %s\n", buffer);
+	DebugString("@@@@ Sending campaign game AI settings: %s\n", buffer);
 	SendPublicGameopts(buffer);
-	FUN_004068E0("@@@@ Sent\n");
+	DebugString("@@@@ Sent\n");
 	return(true);
 }
 
@@ -937,7 +937,7 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 				}
 			}
 			if (!found) {
-				FUN_004068E0("Assigning Starting Points for house %d (%s)\n", h, (char const *)house->Class->IniName);
+				DebugString("Assigning Starting Points for house %d (%s)\n", h, (char const *)house->Class->IniName);
 				int start = FUN_005C2D00(h, &cells, satisfied);
 				int node = -1;
 				for (int k = 0; k < Session.Players.Count(); k++) {
@@ -949,7 +949,7 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 				if (node != -1) {
 					Session.Players[node]->Set_Start(start);
 					Session.Players[node]->Set_Team(0);
-					FUN_004068E0("Playernum %d:Starting position is %d, team is %d\n", node, Session.Players[node]->Get_Start(), Session.Players[node]->Get_Team());
+					DebugString("Playernum %d:Starting position is %d, team is %d\n", node, Session.Players[node]->Get_Start(), Session.Players[node]->Get_Team());
 				} else {
 					int c = 0;
 					while ((Session.Options.AISlots.Countries[c] == -1 || Session.Options.AISlots.Starts[c] != -2) && c < 8) {
@@ -957,7 +957,7 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 					}
 					Session.Options.AISlots.Starts[c] = start;
 					Session.Options.AISlots.Allies[c] = 1;
-					FUN_004068E0("AI Playernum %d:Starting position is %d, team is %d\n", c, Session.Options.AISlots.Starts[c], 1);
+					DebugString("AI Playernum %d:Starting position is %d, team is %d\n", c, Session.Options.AISlots.Starts[c], 1);
 				}
 				house->Set_Base_Spawn_Cell(cells[start]);
 			} else {
@@ -972,7 +972,7 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 bool MPCooperative::vt_entry_68(void)
 {
 	int aiCount = RandomMapWaypointCount(Session.Options.ScenarioIndex) - Scen->NumCoopHumanStartSpots;
-	FUN_004068E0("@@@@ Adding %d AI players\n", aiCount);
+	DebugString("@@@@ Adding %d AI players\n", aiCount);
 	if (aiCount <= 0) {
 		return(false);
 	}
@@ -995,13 +995,13 @@ bool MPCooperative::vt_entry_68(void)
 	}
 	for (int slot = Scen->NumCoopHumanStartSpots; slot < 8; slot++) {
 		if (added < aiCount) {
-			FUN_004068E0("@@@@ Setting slot %d for AI\n", slot);
+			DebugString("@@@@ Setting slot %d for AI\n", slot);
 			if (Options.CampDifficulty == 0) {
 				Session.Options.AISlots.Difficulties[slot] = 2;
 			} else {
 				Session.Options.AISlots.Difficulties[slot] = (Options.CampDifficulty == 1);
 			}
-			FUN_004068E0("@@@@     AI difficulty: %d\n", Session.Options.AISlots.Difficulties[slot]);
+			DebugString("@@@@     AI difficulty: %d\n", Session.Options.AISlots.Difficulties[slot]);
 			Session.Options.AISlots.Countries[slot] = -2;
 			Session.Options.AISlots.Colors[slot] = -2;
 			Session.Options.AISlots.Starts[slot] = -2;
@@ -1021,19 +1021,19 @@ bool MPCooperative::vt_entry_68(void)
 // FUNCTION: GAMEMD 0x005C3220
 bool MPCooperative::AllyTeams(void)
 {
-	FUN_004068E0("@@@@ Making Alliances\n");
+	DebugString("@@@@ Making Alliances\n");
 	for (int i = 0; i < Houses.Count(); i++) {
 		HouseClass * first = Houses[i];
 		char * houseName = FUN_007350C0(first->UIName);
-		FUN_004068E0("@@@@     House1 = %s, team is %d\n", houseName, first->StartingAllies);
+		DebugString("@@@@     House1 = %s, team is %d\n", houseName, first->StartingAllies);
 		if (!first->Class->IsMultiplayPassive && first->IsHuman ) {
 			for (int j = i + 1; j < Houses.Count(); j++) {
 				HouseClass * second = Houses[j];
-				FUN_004068E0("@@@@         House2 = %s\n", FUN_007350C0(second->UIName));
+				DebugString("@@@@         House2 = %s\n", FUN_007350C0(second->UIName));
 				if (!second->Class->IsMultiplayPassive && second->IsHuman ) {
 					char * secondName = FUN_007350C0(second->UIName);
 					char * firstName = FUN_007350C0(first->UIName);
-					FUN_004068E0("@@@@ Making Allies of %s(%d/%d/%d) and %s(%d/%d/%d)\n", firstName, first->Class->House, first->Class->Side, first->Class->Scheme, secondName, second->Class->House, second->Class->Side, second->Class->Scheme);
+					DebugString("@@@@ Making Allies of %s(%d/%d/%d) and %s(%d/%d/%d)\n", firstName, first->Class->House, first->Class->Side, first->Class->Scheme, secondName, second->Class->House, second->Class->Side, second->Class->Scheme);
 					first->Make_Ally(second, false);
 					second->Make_Ally(first, false);
 				}
@@ -1043,15 +1043,15 @@ bool MPCooperative::AllyTeams(void)
 	for (int m = 0; m < Houses.Count(); m++) {
 		HouseClass * first = Houses[m];
 		char * houseName = FUN_007350C0(first->UIName);
-		FUN_004068E0("@@@@     House1 = %s, team is %d\n", houseName, first->StartingAllies);
+		DebugString("@@@@     House1 = %s, team is %d\n", houseName, first->StartingAllies);
 		if (!first->Class->IsMultiplayPassive && !first->IsHuman) {
 			for (int n = m + 1; n < Houses.Count(); n++) {
 				HouseClass * second = Houses[n];
-				FUN_004068E0("@@@@         House2 = %s\n", FUN_007350C0(second->UIName));
+				DebugString("@@@@         House2 = %s\n", FUN_007350C0(second->UIName));
 				if (!second->Class->IsMultiplayPassive && !second->IsHuman) {
 					char * secondName = FUN_007350C0(second->UIName);
 					char * firstName = FUN_007350C0(first->UIName);
-					FUN_004068E0("@@@@ Making Allies of %s(%d/%d/%d) and %s(%d/%d/%d)\n", firstName, first->Class->House, first->Class->Side, first->Class->Scheme, secondName, second->Class->House, second->Class->Side, second->Class->Scheme);
+					DebugString("@@@@ Making Allies of %s(%d/%d/%d) and %s(%d/%d/%d)\n", firstName, first->Class->House, first->Class->Side, first->Class->Scheme, secondName, second->Class->House, second->Class->Side, second->Class->Scheme);
 					first->Make_Ally(second, false);
 					second->Make_Ally(first, false);
 				}
@@ -1062,7 +1062,7 @@ bool MPCooperative::AllyTeams(void)
 }
 
 // FUNCTION: GAMEMD 0x005C34F0
-int MPCooperative::FUN_005C34F0(void)
+int MPCooperative::RandomHumanCountryIndex(void)
 {
 	int total = HouseTypes.Count();
 	bool found = false;
@@ -1089,12 +1089,12 @@ int MPCooperative::FUN_005C34F0(void)
 			}
 		}
 	} while (!found);
-	FUN_004068E0("@@@@ Choosing a random player house: %d(%s)\n", pick, FUN_007350C0(HouseTypes[pick]->UIName));
+	DebugString("@@@@ Choosing a random player house: %d(%s)\n", pick, FUN_007350C0(HouseTypes[pick]->UIName));
 	return(pick);
 }
 
 // FUNCTION: GAMEMD 0x005C35F0
-int MPCooperative::FUN_005C35F0(void)
+int MPCooperative::RandomAICountryIndex(void)
 {
 	int total = HouseTypes.Count();
 	bool found = false;
@@ -1121,7 +1121,7 @@ int MPCooperative::FUN_005C35F0(void)
 			}
 		}
 	} while (!found);
-	FUN_004068E0("@@@@ Choosing a random AI house: %d(%s)\n", pick, FUN_007350C0(HouseTypes[pick]->UIName));
+	DebugString("@@@@ Choosing a random AI house: %d(%s)\n", pick, FUN_007350C0(HouseTypes[pick]->UIName));
 	return(pick);
 }
 
@@ -1146,7 +1146,7 @@ void MPCooperative::vt_entry_A0(bool playerWon)
 			playerWins = true;
 		}
 	}
-	FUN_004068E0("@@@@ End-of-Game: PlayerWins:%d, win:%d\n", playerWon, playerWins);
+	DebugString("@@@@ End-of-Game: PlayerWins:%d, win:%d\n", playerWon, playerWins);
 	if (playerWins) {
 		int scheme = GadgetClass::Get_Color_Scheme();
 		if (Current != NULL) {
@@ -1275,7 +1275,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 				SendMessageA(list, 0x4CD, 0, (LPARAM)text);
 				SendMessageA(list, 0x19A, i, (LPARAM)found);
 			} else {
-				FUN_004068E0("@@@@ Could not find %s for %s\n", name, names[i]);
+				DebugString("@@@@ Could not find %s for %s\n", name, names[i]);
 			}
 			delete names[i];
 		}
@@ -1553,7 +1553,7 @@ int MPCooperative::vt_entry_B8(void)
 		int campaign;
 		Current->Get_Campaign_Type(&campaign);
 		result = 1 << campaign;
-		FUN_004068E0("Woohoo!, I just finished cooperative campaign %d.  I get persistant accomplishment code 0x%032x\n", campaign, result);
+		DebugString("Woohoo!, I just finished cooperative campaign %d.  I get persistant accomplishment code 0x%032x\n", campaign, result);
 	}
 	return(result);
 }
@@ -1602,7 +1602,7 @@ void MPCooperative::vt_entry_AC(void)
 	Session.MasterPlayerID = MasterPlayerID;
 	::Seed = Seed;
 	Init_Random();
-	FUN_004068E0("Setup Rematch: Random Seed = %d\n", ::Seed);
+	DebugString("Setup Rematch: Random Seed = %d\n", ::Seed);
 	BuildLevel = TechLevel;
 	Session.Options.UnitCount = UnitCount;
 	Session.Options.Credits = Credits;
@@ -1667,7 +1667,7 @@ void MPCooperative::vt_entry_AC(void)
 	}
 	Session.LatencyFudge = 1;
 	if (worst != 0 && worst != 1000) {
-		FUN_004068E0("Max ping is %d ms\n", worst);
+		DebugString("Max ping is %d ms\n", worst);
 		if (worst > 1000) {
 			Session.LatencyFudge = 2;
 		} else if (worst < 600) {
@@ -1701,7 +1701,7 @@ void MPCooperative::vt_entry_AC(void)
 		}
 	} else {
 		Session.PrecalcDesiredFrameRate = 0;
-		FUN_004068E0("Ping times not available\n");
+		DebugString("Ping times not available\n");
 	}
 	Session.MaxMaxAhead = Session.MaxAhead;
 	memset(Session.ConnectionStats, 0, sizeof(Session.ConnectionStats));
@@ -1712,7 +1712,7 @@ void MPCooperative::vt_entry_AC(void)
 	DoList.Init();
 	OutList.Init();
 	ToolTips->Activate(false);
-	FUN_004068E0("@@@@ Before destroying connections players.count() = %d\n", Session.Players.Count());
+	DebugString("@@@@ Before destroying connections players.count() = %d\n", Session.Players.Count());
 	while (Ipx.Num_Connections()) {
 		Ipx.Delete_Connection(Ipx.Connection_ID(0));
 	}
@@ -1722,7 +1722,7 @@ void MPCooperative::vt_entry_AC(void)
 		}
 		Session.ViaPacketRouter = 0;
 	}
-	FUN_004068E0("@@@@ After destroying connections players.count() = %d\n", Session.Players.Count());
+	DebugString("@@@@ After destroying connections players.count() = %d\n", Session.Players.Count());
 }
 
 // FUNCTION: GAMEMD 0x005C4CA0

@@ -2747,7 +2747,7 @@ void DisplayClass::Update_Cell_Colors(void)
 	}
 }
 
-extern bool DAT_00A8F7D8;
+extern bool ShowCursorCoordinates;
 wchar_t DAT_008A0630[100];
 
 // FUNCTION: GAMEMD 0x004AE4F0
@@ -2768,7 +2768,7 @@ char const * DisplayClass::Help_Text(int id)
 	Point2D point(mp.X - bx, mp.Y - by);
 	Map.Resolve_Point(point, cell, coord, object, fog, shadow);
 
-	if (DAT_00A8F7D8) {
+	if (ShowCursorCoordinates) {
 		swprintf(DAT_008A0630, L"(%d,%d)", coord.X / 256, coord.Y / 256);
 		return((char const *)DAT_008A0630);
 	}

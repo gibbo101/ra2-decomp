@@ -17,8 +17,9 @@ import os
 import re
 import struct
 import sys
+from collections import defaultdict
 from itertools import combinations
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,24 +37,34 @@ RELOC_SIZES = {0x06: 4, 0x07: 4, 0x14: 4, 0x0A: 2, 0x0B: 4, 0x09: 2}  # DIR32 DI
 def archive_members(path):
     """[(member name, object bytes)] of a COFF archive, in archive order."""
     data = Path(path).read_bytes()
+    return [(name, data[start:end]) for name, start, end in archive_entries(data)]
+
+
+def archive_entries(data):
+    """Yield member names and payload ranges, excluding the archive indexes."""
     if not data.startswith(b"!<arch>\n"):
-        raise ValueError(f"{path} is not a COFF archive")
-    pos, longnames, out = 8, b"", []
-    while pos + 60 <= len(data):
+        raise ValueError("not a COFF archive")
+    pos, longnames = 8, b""
+    while pos < len(data):
+        if data[pos + 58:pos + 60] != b"`\n":
+            raise ValueError("invalid COFF archive member header")
         name = data[pos:pos + 16].decode("latin-1").rstrip()
         size = int(data[pos + 48:pos + 58])
-        body = data[pos + 60:pos + 60 + size]
-        pos += 60 + size + (size & 1)
+        start = pos + 60
+        end = start + size
+        pos = end + (size & 1)
+        if size < 0 or end > len(data):
+            raise ValueError("truncated COFF archive member")
         if name == "//":
-            longnames = body
-        elif name in ("/", ""):
-            continue
-        else:
+            longnames = data[start:end]
+        elif name not in ("/", ""):
             if name.startswith("/") and name[1:].isdigit():
                 at = int(name[1:])
-                name = longnames[at:longnames.index(b"\0", at)].decode("latin-1")
-            out.append((name.rstrip("/"), body))
-    return out
+                end_name = longnames.find(b"\0", at)
+                if end_name < 0:
+                    end_name = longnames.index(b"/\n", at)
+                name = longnames[at:end_name].decode("latin-1")
+            yield name.rstrip("/"), start, end
 
 
 def code_sections(obj):
@@ -65,10 +76,12 @@ def code_sections(obj):
         return []
     nsec = struct.unpack_from("<H", obj, 2)[0]
     optsize = struct.unpack_from("<H", obj, 16)[0]
-    syms, externals = {}, {}
+    syms, externals, statics = {}, {}, {}
     for index, name, value, sec, scl, _ in coffgen.read_symbols(obj):
         if scl == coffgen.CLASS_EXTERNAL:
             externals[index] = (name, sec)
+        if scl == coffgen.CLASS_STATIC and sec > 0 and not name.startswith("."):
+            statics[index] = (sec, value)
         if sec > 0 and scl in (2, 3) and not name.startswith("."):
             syms.setdefault(sec, []).append((name, value, scl == 2))
     out = []
@@ -79,18 +92,24 @@ def code_sections(obj):
             continue
         data = obj[rawptr:rawptr + rawsize]
         mask = bytearray(rawsize)
-        calls = []
+        calls, pointers, local_calls = [], [], []
         for r in range(nreloc):
             roff, target, rtype = struct.unpack_from("<IIH", obj, relptr + 10 * r)
-            if (rtype == coffgen.REL_REL32 and roff + 4 <= rawsize and target in externals
-                    and externals[target][1] != i + 1):
-                calls.append((roff, externals[target][0]))
+            if roff + 4 <= rawsize and target in externals and externals[target][1] != i + 1:
+                if rtype == coffgen.REL_REL32:
+                    calls.append((roff, externals[target][0]))
+                elif rtype == coffgen.REL_DIR32:
+                    pointers.append((roff, externals[target][0]))
+            if (rtype == coffgen.REL_REL32 and roff + 4 <= rawsize and target in statics
+                    and statics[target][0] != i + 1):
+                local_calls.append((roff, *statics[target]))
             for k in range(RELOC_SIZES.get(rtype, 0)):
                 if roff + k < rawsize:
                     mask[roff + k] = 1
         align = 1 << (((flags >> 20) & 0xF) - 1) if (flags >> 20) & 0xF else 16
         out.append({"index": i + 1, "size": rawsize, "align": align, "data": data, "mask": bytes(mask),
-                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []), "calls": calls})
+                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []),
+                    "calls": calls, "pointers": pointers, "local_calls": local_calls})
     return out
 
 
@@ -147,11 +166,38 @@ def named_extents(rows, base):
     return functions
 
 
-def referenced_sections(sections, tail, functions, placed):
-    """Anchor ambiguous bodies with a named function extent and a caller's COFF REL32.
+def rel32_target(section, tail, pos, offset):
+    delta = struct.unpack_from("<i", tail, pos + offset)[0]
+    addend = struct.unpack_from("<i", section["data"], offset)[0]
+    return pos + offset + 4 + delta - addend
 
-    The caller must already occupy its census address. Both complete sections
-    must match their named extents, which excludes calls to a folded alias.
+
+def local_call_claims(sections, tail, placed):
+    """Bind an ambiguous static helper by a unique caller in the same archive member."""
+    by_section = {(sec["member_key"], sec["index"]): sec
+                  for sec in sections if "index" in sec}
+    claims = set()
+    for caller in sections:
+        if not caller.get("local_calls") or len(caller["cands"]) != 1:
+            continue
+        (position,) = caller["cands"]
+        if placed.get(caller["id"]) != position:
+            continue
+        for offset, target_index, value in caller["local_calls"]:
+            target = by_section.get((caller["member_key"], target_index))
+            if target is None or not 0 <= value < target["size"]:
+                continue
+            start = rel32_target(caller, tail, position, offset) - value
+            if start in target["cands"]:
+                claims.add((target["id"], start, start + target["size"]))
+    return claims
+
+
+def referenced_sections(sections, tail, functions, placed):
+    """Anchor ambiguous bodies with COFF REL32 references from confirmed callers.
+
+    External targets require a named census extent. Static targets are identified
+    by their section and offset within the caller's archive member.
     Addresses throughout are offsets in tail.
     """
     matches = {}
@@ -169,15 +215,89 @@ def referenced_sections(sections, tail, functions, placed):
         if placed.get(caller["id"]) != pos:
             continue
         for off, target in caller["calls"]:
-            delta = struct.unpack_from("<i", tail, pos + off)[0]
-            addend = struct.unpack_from("<i", caller["data"], off)[0]
-            targets.setdefault(target, set()).add(pos + off + 4 + delta - addend)
+            targets.setdefault(target, set()).add(rel32_target(caller, tail, pos, off))
 
-    claims = set()
+    claims = local_call_claims(sections, tail, placed)
     for (name, pos), defs in matches.items():
         if len(defs) == 1 and targets.get(name) == {pos} and (name, 0, True) in defs[0]["symbols"]:
             claims.add((defs[0]["id"], pos, pos + defs[0]["size"]))
+    return disjoint_placements(claims)
 
+
+def catalogue_sections(sections, tail, rows, base, data_rows=()):
+    """Confirm whole archive sections against the library census and retail relocations."""
+    extents, targets, pointers = {}, {}, {}
+    for row in rows:
+        name, pos = row["symbol"], int(row["address"], 16) - base
+        key = (row["library"].casefold(), row["object"].casefold(), name)
+        extents.setdefault(key, set()).add((pos, int(row["size"])))
+        targets.setdefault(name, set()).add(pos)
+    for row in data_rows:
+        if row["symbol"]:
+            pointers.setdefault(row["symbol"], set()).add(int(row["address"], 16))
+
+    claims, entries, proved_calls = set(), [], {}
+    for section in sections:
+        library = section["library"].casefold()
+        member = PureWindowsPath(section["member"]).name.casefold()
+        size = section["size"]
+        pieces = defaultdict(set)
+        for name, offset, external in section["symbols"]:
+            if not external:
+                continue
+            for pos, length in extents.get((library, member, name), ()):
+                if 0 <= offset < offset + length <= size and pos - offset in section["cands"]:
+                    pieces[pos - offset].add((offset, offset + length))
+        positions = [pos for pos, ranges in pieces.items() if covers_section(ranges, size)]
+        if len(positions) != 1:
+            continue
+        (pos,) = positions
+        calls = [(name, rel32_target(section, tail, pos, off)) for off, name in section["calls"]]
+        confirmed = [
+            targets[name] == {target}
+            for name, target in calls if len(targets.get(name, ())) == 1
+        ]
+        for off, name in section["pointers"]:
+            if len(pointers.get(name, ())) == 1:
+                linked = struct.unpack_from("<I", tail, pos + off)[0]
+                addend = struct.unpack_from("<I", section["data"], off)[0]
+                confirmed.append(pointers[name] == {(linked - addend) & 0xFFFFFFFF})
+        if confirmed and all(confirmed):
+            claims.add((section["id"], pos, pos + size))
+            proved_calls[section["id"]] = calls
+        elif not confirmed:
+            entries.append((section, pos))
+
+    # Relocation-free sections can use a corroborated caller or a verified code
+    # pointer in names.csv. Their extent may span several public entries.
+    incoming = defaultdict(set)
+    for section_id in disjoint_placements(claims):
+        for name, target in proved_calls[section_id]:
+            incoming[name].add(target)
+    for section, pos in entries:
+        refs = []
+        for name, offset, external in section["symbols"]:
+            if not external:
+                continue
+            if name in incoming:
+                refs.append(incoming[name] == {pos + offset})
+            if name in pointers:
+                refs.append(pointers[name] == {base + pos + offset})
+        if refs and all(refs):
+            claims.add((section["id"], pos, pos + section["size"]))
+    return disjoint_placements(claims)
+
+
+def covers_section(ranges, size):
+    end = 0
+    for first, last in sorted(ranges):
+        if first > end:
+            return False
+        end = max(end, last)
+    return end == size
+
+
+def disjoint_placements(claims):
     # Aliases can name one section. A section needs one position, and its
     # complete body must be disjoint from every other directly evidenced body.
     conflicts = set()
@@ -380,6 +500,14 @@ def run(libdir, start, hints=None):
     with (ROOT / "data/functions.csv").open() as f:
         functions = named_extents(csv.DictReader(f), base)
     anchors = referenced_sections(sections, tail, functions, placed)
+    with (ROOT / "data/library.csv").open() as library, (ROOT / "data/names.csv").open() as data:
+        catalogue = catalogue_sections(sections, tail, csv.DictReader(library), base, csv.DictReader(data))
+    # Combine independent evidence without allowing either census to override a contradiction.
+    anchors = disjoint_placements({
+        (sid, pos, pos + sections[sid]["size"])
+        for evidence in (anchors, catalogue)
+        for sid, pos in evidence.items()
+    })
     # Retain every independent placement that can coexist with the named REL32 targets.
     if any(placed.get(sid) != pos for sid, pos in anchors.items()):
         previous = placed

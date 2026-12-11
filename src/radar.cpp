@@ -55,7 +55,6 @@ extern bool __fastcall Planning_Active();
 extern int __fastcall Planning_Selection_Kind();
 
 extern BeaconManagerClass BeaconManager;
-int DAT_00B04A30;
 extern HouseClass * PlayerPtr;
 inline bool RadarTrackingStruct::Use_Head(void) const { return(Object->House == PlayerPtr); }
 void __fastcall Set_Frame_Rate_Limit(int value);
@@ -110,7 +109,7 @@ ShapeButtonClass RadarStatics::DAT_00B04978;
 
 // SYNTHETIC: GAMEMD 0x00652910 SYMBOL
 // _$E163
-Rect DAT_00B04A20;
+Rect OptionsButtonRect;
 
 // SYNTHETIC: GAMEMD 0x00652920 SYMBOL
 // _$E168
@@ -191,7 +190,6 @@ void * BriefingButtonShape;
 void * OptionsButtonShape;
 bool IsBriefingButtonShapeLoaded;
 bool IsOptionsButtonShapeLoaded;
-Rect OptionsButtonRect;
 
 #include "movies.h"
 bool __fastcall FUN_0053BAE0(void);
@@ -230,10 +228,11 @@ void RadarClass::One_Time(void)
 
 	BASECLASS::One_Time();
 
-	DAT_00B04A20.X = RadOffX;
-	DAT_00B04A20.Y = RadIHeight;
-	DAT_00B04A20.Width = RadPWidth;
-	DAT_00B04A30 = 223;
+	RadarButton.Y = RadOffX;
+	RadarButton.Width = RadIHeight;
+	RadarButton.Height = RadPWidth;
+	RadarButton.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTHELD | GadgetClass::LEFTRELEASE
+		| GadgetClass::LEFTUP | GadgetClass::RIGHTPRESS | GadgetClass::RIGHTRELEASE | GadgetClass::RIGHTUP);
 	TransmissionVox = Vox_From_Name("EVA_IncomingTransmission");
 }
 
@@ -2058,7 +2057,7 @@ void RadarClass::Complete_Radar_Refresh(void)
 	}
 }
 
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 int FUN_004E3320(int side);
 LRESULT FUN_00603DD0(HWND window, bool allied);
 namespace UI
@@ -2129,7 +2128,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 			}
 			HouseClass * house;
 			if (houseIndex < count && (house = Houses[houseIndex]) != NULL && house->Class->IsMultiplay) {
-				if (!Rule->AlliesAllowed || DAT_00AC1198 == PlayerPtr || Session.WOLWelcomeChoice == 2) {
+				if (!Rule->AlliesAllowed || ObserverHouse == PlayerPtr || Session.WOLWelcomeChoice == 2) {
 					ShowWindow(allianceControl, SW_HIDE);
 				} else {
 					FUN_00603DB0(allianceControl, true);
@@ -2261,7 +2260,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 		wcscpy(buffer, house->UIName);
 
 		ColorScheme * scheme;
-		if (house == DAT_00AC1198) {
+		if (house == ObserverHouse) {
 			scheme = Fetch_Scheme_By_Name("LightGrey", 1);
 		} else if (house->IsDefeated) {
 			scheme = Fetch_Scheme_By_Name("Grey", 1);
@@ -2277,7 +2276,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 
 		HWND flag = GetDlgItem(dialog, FUN_004E3320(index));
 		Surface * surface = FUN_004E3560(house->Class->HeapID);
-		if (house == DAT_00AC1198) {
+		if (house == ObserverHouse) {
 			surface = FUN_004E3560(-3);
 		}
 		FUN_00603D30(flag, surface);

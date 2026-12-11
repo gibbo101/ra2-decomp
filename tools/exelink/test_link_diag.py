@@ -10,6 +10,7 @@ import unittest
 import unittest.mock
 from unittest.mock import patch
 
+import imports_native
 import link_diag
 
 
@@ -121,8 +122,8 @@ class LinkDiagTests(unittest.TestCase):
         with (patch.object(link_diag, "object_paths", return_value=[]),
               patch.object(link_diag, "archive_symbols", return_value=set()),
               patch.object(link_diag, "layout_report", return_value=({}, {})),
-              patch.object(link_diag, "retail_import_options",
-                           side_effect=lambda ref, calibrated=None: ["/INCLUDE:" + ("b" if calibrated else "a")]),
+              patch.object(imports_native, "stage",
+                           return_value=([out / "slots.obj"], [out / "thunks.lib"])),
               patch.object(link_diag, "imports_match", side_effect=list(retail_match)),
               patch.object(link_diag.subprocess, "run", side_effect=run)):
             with patch("builtins.print"):
@@ -136,15 +137,36 @@ class LinkDiagTests(unittest.TestCase):
         self.assertNotIn("/DEBUG", plain)
         self.assertEqual(debug[debug.index("/DEBUG") + 1], "/PDB:NONE")
 
-    def test_retail_imports_relinks_with_calibrated_order_only_when_needed(self):
+    def test_retail_imports_stages_tables_and_thunks_for_one_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            first, second = self.strict_rsp(out, ["--retail-imports"], retail_match=(False, True))
-            self.assertIn("/INCLUDE:a", first)
-            self.assertIn("/INCLUDE:b", second)
+            args, = self.strict_rsp(out, ["--retail-imports"])
+            self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
+            self.assertIn(f'"{link_diag.wine_path(out / "thunks.lib")}"', args)
+            self.assertNotIn("KERNEL32.LIB", args)
             self.assertEqual(json.loads((out / "report.json").read_text())["retail_imports"],
-                             {"links": 2, "slots_match": True})
-            self.assertEqual(len(self.strict_rsp(out, ["--retail-imports"], retail_match=(True,))), 1)
+                             {"links": 1, "slots_match": True})
+
+    def test_full_retail_link_uses_prepared_crt_order_and_retail_imports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp).resolve() / "link"
+            layout = Path(tmp) / "crt_tail_layout.json"
+            layout.write_text('{"schema": 1}')
+            runtime = out / "native-crt/LIBCMT.LIB"
+            thunks = out / "native-crt/KERNEL32.LIB"
+            with (patch.object(link_diag.paths, "WORK", Path(tmp)),
+                  patch.object(link_diag.paths, "TAIL_LAYOUT", layout),
+                  patch.object(link_diag, "retail_object_order", return_value=[]),
+                  patch("native_resources.build", return_value=out / "resources.obj"),
+                  patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
+                args, = self.strict_rsp(out, ["--retail-link"])
+            self.assertEqual(crt.call_args.args[0], {"schema": 1})
+            self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
+            self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
+            self.assertIn(f'"{link_diag.wine_path(out / "resources.obj")}"', args)
+            self.assertLess(args.index(f'"{link_diag.wine_path(thunks)}"'),
+                            args.index(f'"{link_diag.wine_path(runtime)}"'))
+            self.assertNotIn("LIBCMT.LIB", args)
 
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):
@@ -170,6 +192,79 @@ class LinkDiagTests(unittest.TestCase):
         self.assertEqual(link_diag.retail_object_order(objdir, objects, rows),
                          [objects[2], objects[0], objects[1]])
 
+    def test_readonly_objects_use_data_anchors_in_existing_code_order(self):
+        from implib import _coff, _Names, _sym
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            left, middle, right, unverified, late, early = [
+                root / (name + ".obj")
+                for name in ("left", "middle", "right", "unverified", "late", "early")
+            ]
+            original = [left, middle, right, unverified, late, early]
+            for path in (early, late, unverified):
+                names = _Names()
+                sections = [(".rdata", 0x40300040, bytes(8), []),
+                            (".data", 0xC0301040, b"text\0", [])]
+                symbols = [_sym(names, path.stem, 0, 1, 2),
+                           _sym(names, "??_C@literal", 0, 2, 2)]
+                path.write_bytes(_coff(sections, symbols, bytes(names.table)))
+            anchors = {left, middle, right}
+            placement = {"symbols": [
+                [".rdata", 0x100, 8, "a", "global", "left.obj"],
+                [".rdata", 0x108, 8, "early", "global", "early.obj"],
+                [".rdata", 0x110, 8, "late", "global", "late.obj"],
+                [".rdata", 0x118, 4, "stale", "global", "unverified.obj"],
+                [".rdata", 0x120, 8, "b", "global", "right.obj"],
+            ]}
+            self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement),
+                             [left, early, late, middle, right, unverified])
+            # The placement cannot reverse an order already established by code.
+            reversed_order = [right, middle, left, unverified, late, early]
+            self.assertEqual(link_diag.order_readonly_objects(reversed_order, anchors, placement),
+                             reversed_order)
+            # A second owner at the same boundary leaves the gap ambiguous.
+            placement["symbols"].append([".rdata", 0x120, 8, "c", "global", "middle.obj"])
+            self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement), original)
+
+    def test_writable_data_only_object_uses_verified_data_neighbours(self):
+        from implib import _coff, _Names, _sym
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            left, other, pooled, right, table = (
+                root / name for name in ("cpu.obj", "recovered/cpu.obj", "pool.obj",
+                                         "codec.obj", "tables.obj")
+            )
+            other.parent.mkdir()
+            for path, symbols, sections in [
+                (left, [("cpu", 0)], [(".data", 0xC0300040, bytes(8), [])]),
+                (other, [("cpu", 0)], [(".text", 0x60300020, bytes(8), [])]),
+                (pooled, [("string", 0)], [(".data", 0xC0301040, bytes(8), [])]),
+                (right, [("??_R0?AVCodec@@@8", 0)], [(".data", 0xC0401040, bytes(8), [])]),
+                (table, [("first", 0), ("second", 8)], [(".data", 0xC0300040, bytes(16), [])]),
+            ]:
+                names = _Names()
+                entries = [_sym(names, name, value, 1, 2) for name, value in symbols]
+                if path == table:
+                    sections.append((".data", 0xC0301040, b"text\0", []))
+                    entries.append(_sym(names, "??_C@table", 0, 2, 2))
+                path.write_bytes(_coff(sections, entries, bytes(names.table)))
+            original = [left, other, pooled, right, table]
+            code = {left, other, pooled, right}
+            placement = {"symbols": [
+                [".data", 0x100, 8, "cpu", "global", "cpu.obj"],
+                [".data", 0x100, 8, "string", "global", "pool.obj"],
+                [".data", 0x108, 8, "first", "global", "tables.obj"],
+                [".data", 0x110, 8, "second", "global", "tables.obj"],
+                [".data", 0x118, 8, "??_R0?AVCodec@@@8", "rtti", "codec.obj"],
+            ]}
+            self.assertEqual(link_diag.order_writable_objects(original, code, placement),
+                             [left, other, pooled, table, right])
+            # The same owner and symbol sizes do not suffice if their offsets changed.
+            placement["symbols"][3][1] += 1
+            self.assertEqual(link_diag.order_writable_objects(original, code, placement), original)
+
     def test_data_layout_needs_a_placement(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(link_diag.data_layout_report(Path(tmp), Path(tmp), {}, Path(tmp) / "placement.json"))
@@ -188,6 +283,7 @@ class LinkDiagTests(unittest.TestCase):
                 "import_thunks": {"exact": 0, "known": 1, "in_order": 1},
                 "project_data_without_original_address": {".rdata": 2},
                 "original_bytes_without_source": {".rdata": 8},
+                "file_backed_gaps": {".rdata": {"bytes": 6, "nonzero": 2}},
                 "headers": {"sections": {".rsrc": {"original": [0, 16, 16], "linked": None}}}}
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
@@ -195,6 +291,7 @@ class LinkDiagTests(unittest.TestCase):
         text = out.getvalue()
         self.assertIn("data .rdata: 0/0 at their original offset", text)
         self.assertIn("1 with no original", text)
+        self.assertIn(".rdata uncovered file-backed bytes: 6 (2 nonzero)", text)
         self.assertIn(".rsrc   original       16  linked        -", text)
 
     def test_wine_path(self):

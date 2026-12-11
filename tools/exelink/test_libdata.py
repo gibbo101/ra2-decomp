@@ -87,6 +87,20 @@ class LibraryDataTests(unittest.TestCase):
         sections = [(".data", FLAGS, raw, [(off, 1, DIR32) for off in offsets]), (".rdata", FLAGS, leaf, [])]
         return sections, [symbol("_table", 1), symbol("_str", 2)]
 
+    def test_runtime_subsections_preserve_descriptor_relocation(self):
+        array = LEAF + 0x20
+        sections = [(".xdata$x", FLAGS, bytes(4), [(0, 1, DIR32)]),
+                    (".rdata$r", FLAGS, b"base descriptor", [])]
+        symbols = [symbol("??_R2Class@@8", 1), symbol("??_R1Class@@8", 2)]
+        self.retail.patch(array, struct.pack("<I", LEAF))
+        self.retail.patch(LEAF, sections[1][2])
+        locations = {"??_R2Class@@8": {array}, "??_R1Class@@8": {LEAF}}
+        base, table = sorted(self.member(sections, symbols, locs=locations), key=lambda p: p["va"])
+        self.assertEqual(base["data"], b"base descriptor")
+        self.assertEqual((table["va"], table["relocs"]), (array, [(0, f"??_R1Class@@8@pin{LEAF:08X}", DIR32)]))
+        self.retail.patch(array, struct.pack("<I", LEAF + 4))
+        self.assertEqual([base], self.member(sections, symbols, locs=locations))
+
     def test_referring_table_proves_local_literal_and_preserves_archive_addend(self):
         sections, symbols = self.table()
         self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")
@@ -105,6 +119,30 @@ class LibraryDataTests(unittest.TestCase):
         self.assertEqual(self.member(sections, symbols, locs={}), [])
         self.retail.patch(TABLE + 4, b"X")
         self.assertEqual(self.member(sections, symbols), [])
+
+    def test_equivalent_archive_type_descriptors_use_a_verified_member(self):
+        class_type = "??_R0?AVException@@@8"
+        body = bytes(8) + b".?AVException@@\0"
+        self.retail.patch(TABLE, body)
+
+        def member(owner, selection=2, actual_name=class_type):
+            labels = [(".data", 0, 1, coffgen.CLASS_STATIC, bytes(14) + bytes([selection])),
+                      symbol(actual_name, 1)]
+            parsed = parse_coff_bytes(build([(".data", FLAGS | coffgen.SCN_LNK_COMDAT, body, [])], labels))
+            section, = libdata.member_pieces(owner, parsed, {}, {}, lambda _: {TABLE}, self.retail, self.regions)
+            return section
+
+        one, two = member("rtti.obj"), member("exception.obj")
+        fold = libdata.fold_archive_rtti
+        selected, = fold([two, one], {"rtti.obj": 0x401100, "exception.obj": 0x401200})
+        self.assertEqual(selected["object"], "rtti.obj")
+        self.assertNotIn("_archive_rtti", selected)
+        self.assertEqual(fold([one, two], {"exception.obj": 0x401200})[0]["object"], "exception.obj")
+        self.assertEqual(len(fold([one, two], {})), 2)
+        for different in (member("other.obj", selection=1), member("other.obj", actual_name="_unrelated"),
+                          dict(two, relocs=[(0, "_other", DIR32)]), dict(two, data=bytes(len(body))),
+                          dict(two, _needs={("other.obj", TABLE, 4)})):
+            self.assertEqual(len(fold([one, different], {"rtti.obj": 0x401100})), 2)
 
     def test_same_reference_must_resolve_consistently_across_slots(self):
         sections, symbols = self.table(offsets=(0, 4))
@@ -151,6 +189,23 @@ class LibraryDataTests(unittest.TestCase):
         self.retail.patch(TABLE, struct.pack("<I", BSS))
         self.assertEqual(self.member(sections, syms, code={}), [])
 
+    def test_weak_archive_pointer_links_against_a_proven_member_default(self):
+        address = 0x401234
+        self.retail.patch(LEAF, struct.pack("<I", address))
+        sections = [(".rdata", 0x40300040, bytes(4), [(0, 1, DIR32)]),
+                    (".text", 0x60300020, b"\xC3", [])]
+        weak = ("_weak", 0, 0, 105, struct.pack("<II", 3, 2))
+        labels = [symbol("_table", 1), weak, symbol("_default", 0), symbol("_default", 2)]
+        pins = {"_table": {LEAF}, "_default": {address}}
+        piece, = self.member(sections, labels, locs=pins, code={2: address})
+        self.assertEqual(piece["relocs"], [(0, "_default", DIR32)])
+        for wrong_pins, code in ((dict(pins, _weak={address + 1}), {2: address}),
+                                 (dict(pins, _default={address, address + 1}), {2: address}),
+                                 (pins, {2: address + 1}), (pins, {3: address})):
+            self.assertEqual(self.member(sections, labels, locs=wrong_pins, code=code), [])
+        invalid = (*weak[:4], struct.pack("<II", 1, 2))
+        self.assertEqual(self.member(sections, [labels[0], invalid, *labels[2:]], locs=pins, code={2: address}), [])
+
     def test_bss_requires_zeros_in_file_and_has_no_raw_body_past_file(self):
         sec = [(".bss", 0xC0300080, 8, [])]
         syms = [symbol("_table", 1)]
@@ -158,6 +213,32 @@ class LibraryDataTests(unittest.TestCase):
         self.retail.patch(TABLE, bytes(8))
         self.assertEqual(self.member(sec, syms)[0]["data"], bytes(8))
         self.assertIsNone(self.member(sec, syms, locs={"_table": {BSS}})[0]["data"])
+
+    def test_identical_pooled_strings_prefer_the_only_locally_referenced_member(self):
+        data = b"library message\0"
+        name = "??_C@_0P@STRING@"
+        self.retail.patch(LEAF, data)
+
+        def member(owner, observed, selection=2, flag=coffgen.SCN_LNK_COMDAT, symbol_name=name):
+            section = (".rdata", 0x40300040 | flag, data, [])
+            aux = bytes(14) + bytes([selection])
+            labels = [(".rdata", 0, 1, coffgen.CLASS_STATIC, aux), symbol(symbol_name, 1)]
+            parsed = parse_coff_bytes(build([section], labels))
+            local = {2: {LEAF}} if observed else {}
+            return libdata.member_pieces(owner, parsed, local, {5: 0x401010} if observed else {},
+                                         lambda _: {LEAF}, self.retail, self.regions)[0]
+
+        anchored = member("crt.obj", True)
+        duplicate = member("unlinked.obj", False)
+        selected, = libdata.available([duplicate, anchored], [])
+        self.assertEqual((selected["object"], selected["data"]), ("crt.obj", data))
+        self.assertNotIn("_pooled_string", selected)
+        self.assertEqual(libdata.available([duplicate, anchored], [], rejected_extents=[(LEAF, len(data))]), [])
+        for other in (member("also-linked.obj", True), member("not-comdat.obj", False, flag=0),
+                      member("no-duplicates.obj", False, selection=1),
+                      member("other-name.obj", False, symbol_name="??_C@_0P@OTHER@")):
+            self.assertEqual(libdata.available([other, anchored], []), [])
+        self.assertEqual(libdata.available([duplicate, member("no-proof.obj", False)], []), [])
 
     def test_overlap_rejects_competing_claims_and_leaves_orphans_unclaimed(self):
         sections, syms = self.table()
@@ -167,6 +248,22 @@ class LibraryDataTests(unittest.TestCase):
         self.assertEqual(libdata.available(pieces, [{"va": TABLE + 1, "size": 1}]), [])
         competing = dict(pieces[0], object="another.lib(competing.obj)")
         self.assertEqual(libdata.available(self.member(sections, syms) + [competing], []), [])
+
+    def test_direct_archive_reference_prefers_only_member_with_pinned_code(self):
+        complete = {"va": TABLE, "size": 8, "names": ["_exit", "_type"], "offsets": [0, 4],
+                    "object": "wincrt0.obj"}
+        partial = {"va": TABLE, "size": 4, "names": ["_exit"], "offsets": [0],
+                   "object": "dllcrt0.obj"}
+        candidates = [partial, complete]
+        direct = {("wincrt0.obj", TABLE, "_exit")}
+        choose = libdata.prefer_referenced_member
+        self.assertEqual(choose(candidates, {"wincrt0.obj"}, direct), [complete])
+        self.assertEqual(choose(candidates, {"wincrt0.obj"}, set()), candidates)
+        self.assertEqual(choose(candidates, {"dllcrt0.obj", "wincrt0.obj"}, direct), candidates)
+        self.assertEqual(choose(candidates, set(), direct), candidates)
+        other = dict(partial, names=["_other"])
+        self.assertEqual(choose([other, complete], {"wincrt0.obj"}, direct), [other, complete])
+        self.assertEqual(libdata.available([other, complete], []), [])
 
     def test_inferred_project_literal_requires_a_matching_definition(self):
         sections, syms = self.table()
@@ -226,3 +323,25 @@ class LibraryDataTests(unittest.TestCase):
             self.assertEqual((piece["object"], piece["data"]), ("UUID.LIB(guid.obj)", raw))
             self.assertEqual(libdata.placements(*args, [{"va": LEAF, "size": 16}]), [])
             self.assertEqual(libdata.placements(*args, [], rejected_extents={(LEAF, 16)}), [])
+
+    def test_crt_entry_requires_known_target_and_a_unique_slot_within_its_sentinels(self):
+        initializer = 0x401020
+        sections = [(".CRT$XIC", FLAGS, bytes(4), [(0, 1, DIR32)])]
+        symbols = [symbol("_pinit", 1, storage=coffgen.CLASS_STATIC), symbol("_init", 0)]
+        parsed = parse_coff_bytes(build(sections, symbols))
+        locations = {"___xi_a": {TABLE}, "___xi_z": {TABLE + 12}, "_init": {initializer}}
+        self.retail.patch(TABLE + 4, struct.pack("<I", initializer))
+        self.retail.patch(TABLE + 16, struct.pack("<I", initializer))
+
+        def pieces():
+            return list(libdata.crt_pieces("LIBCMT.LIB(init.obj)", parsed, {}, lambda name: locations.get(name, set()),
+                                          self.retail, self.regions))
+
+        piece, = pieces()
+        self.assertEqual((piece["va"], piece["relocs"]),
+                         (TABLE + 4, [(0, f"_init@pin{initializer:08X}", DIR32)]))
+        locations["_init"].clear()
+        self.assertEqual(pieces(), [])
+        locations["_init"].add(initializer)
+        self.retail.patch(TABLE + 8, struct.pack("<I", initializer))
+        self.assertEqual(pieces(), [])

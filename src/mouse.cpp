@@ -517,7 +517,7 @@ int MouseClass::Get_Mouse_Frame_Count(MouseType mouse) const
 	return(MouseControl[mouse].FrameCount);
 }
 
-MouseClass::MouseClass(NoInitClass const & x) :
+inline MouseClass::MouseClass(NoInitClass const & x) :
 	BASECLASS(x)
 {
 }

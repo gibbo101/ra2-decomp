@@ -29,7 +29,7 @@
 
 #include "filesystem.h"
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 int FUN_00407000(void);
 
 static int InstanceCount = 0;
@@ -89,7 +89,7 @@ bool MSFont::Init(bool use_side_palette)
 			file.Set_Name("FULLFNT3.SHP");
 			FontFile = (SHPStruct *)Load_Alloc_Data(file);
 			AllocLoaded = true;
-			FUN_004068E0("MSFont: AllocLoaded FULLFNT3.SHP\n");
+			DebugString("MSFont: AllocLoaded FULLFNT3.SHP\n");
 		}
 
 		if (FontFile == NULL) {
@@ -226,7 +226,7 @@ void MSFont::Draw_Character(Surface * surface, wchar_t character, int x, int y, 
 {
 	char ch = (char)character;
 	if (ch == 176) {
-		FUN_004068E0("Denzil!\n");
+		DebugString("Denzil!\n");
 	}
 
 	CharToOemBuff((LPCSTR)&ch, (LPSTR)&ch, 1);

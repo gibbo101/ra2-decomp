@@ -18,8 +18,6 @@
 
 using namespace WorldDominationTour;
 
-WideWstring __fastcall FUN_007B8170(const WideWstring & a, const WideWstring & b);
-
 
 // SYNTHETIC: GAMEMD 0x00765D50 SYMBOL
 // _$E2
@@ -232,20 +230,6 @@ WideWstring Conflict::Process_Game_Options(void)
 
 // TEMPLATE: GAMEMD 0x00766AA0
 // ?Get_String@?$ValueGameOption@E@WorldDominationTour@@UAE?AVWideWstring@@ABV?$rc_ptr@VWDTTerritory@@@@ABV3@@Z
-template<class T>
-WideWstring ValueGameOption<T>::Get_String(const rc_ptr<WDTTerritory> & territory, const WideWstring & prefix)
-{
-	wchar_t buffer[64];
-
-	Wstring value = Wstring_FromInt((territory.Get()->*Getter)());
-	WideWstring format(StringTable::LoadString(StringID.text(), 0, "D:\\ra2mdpost\\wdtgameoptions.h", 161));
-	swprintf(buffer, format.get(), value.c_str());
-	if (prefix.length() != 0) {
-		WideWstring comma(L", ");
-		FUN_007B8170(prefix, comma) + buffer;
-	}
-	return(WideWstring(buffer));
-}
 
 
 // TEMPLATE: GAMEMD 0x00766BC0

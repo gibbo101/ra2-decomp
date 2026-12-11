@@ -15,6 +15,7 @@ ConvertClass * AnimDrawer;
 ConvertClass * NormalDrawer;
 ConvertClass * MouseDrawer;
 ConvertClass * SidebarDrawer;
+ConvertClass * ObserverSidebarDrawer;
 
 // SYNTHETIC: GAMEMD 0x0040C1B0 SYMBOL
 // _$E4

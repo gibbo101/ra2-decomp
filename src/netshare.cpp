@@ -56,6 +56,7 @@
 #include "swap.h"
 
 IChat * g_pChat;
+HouseClass * ObserverHouse;
 INetUtil * g_pNetUtil;
 IDownload * g_pDownload;
 
@@ -78,7 +79,6 @@ char * DAT_008316D0 = "wolacpt.pcx";
 bool IsRandomMap = true;
 
 const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
-const COLORREF ColorMe = RGB(255, 255, 64);
 
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E2
@@ -100,7 +100,7 @@ void Show_Joiner_Status(void);
 void FUN_007A27D0(void);
 void FUN_005E2340(void);
 void FUN_005E23A0(void);
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 
 // SYNTHETIC: GAMEMD 0x005E2430 SYMBOL
@@ -769,7 +769,7 @@ void SendPublicGameopts(char const * options)
 		packet.Options.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		for (int i = 1; i < Session.Players.Count(); i++) {
 			NodeNameType * node = Session.Players[i];
-			FUN_004068E0("Sending public game options to %s\n", FUN_007350C0(node->Name));
+			DebugString("Sending public game options to %s\n", FUN_007350C0(node->Name));
 			Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &node->Address, 0, 0);
 			Call_Back();
 		}
@@ -794,7 +794,7 @@ void SendPrivateGameopts(char const * player, char const * options)
 		Session.GPacket.Options.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		for (int i = 1; i < Session.Players.Count(); i++) {
 			if (stricmp(FUN_007350C0(Session.Players[i]->Name), player) == 0) {
-				FUN_004068E0("Sending private game options to %ls\n", Session.Players[i]);
+				DebugString("Sending private game options to %ls\n", Session.Players[i]);
 				Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.Players[i]->Address, 0, 0);
 				Call_Back();
 			}
@@ -952,7 +952,7 @@ bool DecodePubGameopt(char * options, char * name)
 	char * token = string;
 
 	if (*token == 'Z') {
-		FUN_004068E0("Decoding public OPTION_NAT\n");
+		DebugString("Decoding public OPTION_NAT\n");
 		switch (token[1]) {
 			case '1': {
 				for (int i = 0; i < 8; i++) {
@@ -992,7 +992,7 @@ bool DecodePubGameopt(char * options, char * name)
 	bool locked = Session.Type == GAME_INTERNET && (g_PlayingNetGame || g_GameStarted != 0);
 	if (!locked) {
 		if (*token == 'W') {
-			FUN_004068E0("Saw Waypoint info [%s]\n", token);
+			DebugString("Saw Waypoint info [%s]\n", token);
 			token++;
 			int width = 0;
 			int height = 0;
@@ -1111,7 +1111,7 @@ bool DecodePubGameopt(char * options, char * name)
 				return(false);
 			}
 			if (string[1] == '0') {
-				FUN_004068E0("@@@@ Decoding cooperative campaign game options %s\n", options);
+				DebugString("@@@@ Decoding cooperative campaign game options %s\n", options);
 				int index = -1;
 				DynamicVectorClass<int> picks;
 				int b = 0;
@@ -1157,17 +1157,17 @@ bool DecodePubGameopt(char * options, char * name)
 				}
 				for (int m = 0; m <= Game_Mode_Total(); m++) {
 					if (MultiplayerGameMode::Get(m) != NULL) {
-						FUN_004068E0("Setting Campaign info for Mode %d: %s\n", m, FUN_007350C0(MultiplayerGameMode::Get(m)->UIName.text()));
+						DebugString("Setting Campaign info for Mode %d: %s\n", m, FUN_007350C0(MultiplayerGameMode::Get(m)->UIName.text()));
 						if (MultiplayerGameMode::Get(m)->vt_entry_58(index, picks, map, mapname)) {
 							MultiplayerGameMode::Get(m)->vt_entry_5C(a, b, (unsigned)stats);
 						}
 					}
 				}
 			} else {
-				FUN_004068E0("@@@@ Decoding cooperative campaign game options %s\n", options);
+				DebugString("@@@@ Decoding cooperative campaign game options %s\n", options);
 				for (int m = 0; m <= Game_Mode_Total(); m++) {
 					if (MultiplayerGameMode::Get(m) != NULL) {
-						FUN_004068E0("Handling Campaign info for Mode %d: %s\n", m, FUN_007350C0(MultiplayerGameMode::Get(m)->UIName.text()));
+						DebugString("Handling Campaign info for Mode %d: %s\n", m, FUN_007350C0(MultiplayerGameMode::Get(m)->UIName.text()));
 						if (length < 3) {
 							free(string);
 							return(false);
@@ -1250,7 +1250,7 @@ bool DecodePubGameopt(char * options, char * name)
 			free(string);
 			return(false);
 		} else if (*token == 'P') {
-			FUN_004068E0("Got Ping game options string. %s\n", token);
+			DebugString("Got Ping game options string. %s\n", token);
 			char * p = &token[3];
 			if (Session.Type == GAME_INTERNET) {
 				while (*p) {
@@ -1282,7 +1282,7 @@ bool DecodePubGameopt(char * options, char * name)
 		if (topid != IDD_MPLAYER_HOST && topid != IDD_MPLAYER_GUEST) {
 			SendDlgItemMessage(GameoptWindow(), IDC_USERS, OD_DISABLEPAINT, 0, 1);
 		}
-		FUN_004068E0("Decoding game options %s\n", options);
+		DebugString("Decoding game options %s\n", options);
 
 		token = strtok(token, ",");
 		if (token) Seed = atol(token);
@@ -1419,7 +1419,7 @@ bool DecodePubGameopt(char * options, char * name)
 		}
 
 		if (!same_scenario) {
-			FUN_004068E0("Not same scenario...\n");
+			DebugString("Not same scenario...\n");
 			if (Session.ScenarioIsOfficial && !found && stricmp(Session.ScenarioFileName, "RandMap.Sed") != 0) {
 				if (GameoptWindow()) {
 #line 2068 "D:\\ra2mdpost\\netshare.cpp"
@@ -2205,7 +2205,7 @@ void PregameSetup(void)
 	Scen->Scenario = Session.Options.ScenarioIndex;
 	Frame = 0;
 	Session.NumPlayers = Session.Players.Count();
-	FUN_004068E0("Pregame setup for %d players.\n", Session.NumPlayers);
+	DebugString("Pregame setup for %d players.\n", Session.NumPlayers);
 	Options.GameSpeed = Session.Options.GameSpeed;
 	Session.CommProtocol = (CommProtocolType)2;
 	Special.IsHarvesterImmune = Session.Options.HarvTruce;
@@ -2263,7 +2263,7 @@ void Update_Network_Dialog_Preview(HWND win)
 				char name[128];
 				strcpy(name, Session.ScenarioFileName);
 				strupr(name);
-				FUN_004068E0("Checking for file %s in local directory\n", name);
+				DebugString("Checking for file %s in local directory\n", name);
 				if (!Session.ScenarioIsOfficial && strstr(name, ".MPR") != NULL &&
 					strstr(name, ".YRM") != NULL) {
 					break;
@@ -2328,12 +2328,12 @@ bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 void Receive_Random_Map_Preview(void)
 {
 	Ipx.Set_Timing(50, -1, 5000);
-	FUN_004068E0("Starting map preview download\n");
+	DebugString("Starting map preview download\n");
 
 	GlobalPacketType packet;
 	memset(&packet, 0, sizeof(packet));
 	packet.Command = NET_PREVIEW_ACK;
-	FUN_004068E0("Sending preview mode acks\n");
+	DebugString("Sending preview mode acks\n");
 	while (true) {
 		if (Send_To_Host(&packet, sizeof(packet), 1)) {
 			break;
@@ -2343,26 +2343,26 @@ void Receive_Random_Map_Preview(void)
 	while (Ipx.Global_Num_Send() != 0) {
 		Call_Back();
 	}
-	FUN_004068E0("Preview mode acks sent\n");
+	DebugString("Preview mode acks sent\n");
 
 	Session.GAddress = Session.HostAddress;
-	FUN_004068E0("Calling Get_File_From_Host to receive the file download\n");
+	DebugString("Calling Get_File_From_Host to receive the file download\n");
 	char preview_name[256];
 	bool got_file = Get_File_From_Host(preview_name, GAME_IPX, false);
 	if (!got_file) {
-		FUN_004068E0("got_file is false. Download failed\n");
+		DebugString("got_file is false. Download failed\n");
 		Ipx.Set_Timing(30, -1, 600);
 		return;
 	}
 
-	FUN_004068E0("Loading the compressed preview image\n");
+	DebugString("Loading the compressed preview image\n");
 	RawFileClass file(preview_name);
 	int size = file.Size();
 	char * buffer = new char[size];
 	file.Read(buffer, size);
 	int preview_size = ((int *)buffer)[0];
 
-	FUN_004068E0("Decompressing the preview image\n");
+	DebugString("Decompressing the preview image\n");
 
 	BufferStraw bstraw(&((int *)buffer)[1], size);
 	LZOStraw lzostraw(LZOStraw::DECOMPRESS);
@@ -2370,7 +2370,7 @@ void Receive_Random_Map_Preview(void)
 	char * preview = new char[2 * preview_size];
 	lzostraw.Get(preview, preview_size);
 
-	FUN_004068E0("Creating the new preview surface\n");
+	DebugString("Creating the new preview surface\n");
 	if (MultiplayerMapPreview) {
 		delete MultiplayerMapPreview;
 	}
@@ -2378,7 +2378,7 @@ void Receive_Random_Map_Preview(void)
 	MultiplayerMapPreview->Create_Preview_Surface(preview);
 	InvalidateRect(WS_Top_Window(), NULL, FALSE);
 
-	FUN_004068E0("Cleaning up the temporary decompression buffers\n");
+	DebugString("Cleaning up the temporary decompression buffers\n");
 	delete [] preview;
 	delete [] buffer;
 
@@ -2468,7 +2468,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 				options[0] = 'Z';
 				options[1] = '3';
 				options[2] = 0;
-				FUN_004068E0(
+				DebugString(
 					"Sending public options string %s\n",
 					options);
 				g_pChat->RequestPublicGameOptions(options);
@@ -2487,12 +2487,12 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 									Session.Players[peer]->Address)) {
 								goto next_peer;
 							}
-							FUN_004068E0(
+							DebugString(
 								"Player %s has different local and external IPs - no preview download possible\n",
 								FUN_007350C0(
 									Session.Players[peer]->Name));
 						} else {
-							FUN_004068E0(
+							DebugString(
 								"Player %s has a NAT - no preview download possible\n",
 								FUN_007350C0(
 									Session.Players[peer]->Name));
@@ -2506,7 +2506,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 			}
 		}
 
-		FUN_004068E0("Starting map preview upload\n");
+		DebugString("Starting map preview upload\n");
 		memset(&packet, 0, sizeof(packet));
 		packet.Command = NET_PREVIEW_MODE;
 		strcpy(packet.Name, Session.Handle);
@@ -2529,7 +2529,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 		memset(responses, 0, sizeof(responses));
 		int num_responses = 0;
 		response_timer = TIMER_SECOND * 30;
-		FUN_004068E0(
+		DebugString(
 			"Waiting for %d players to signal ready to receive\n",
 			Session.Players.Count() - 1);
 
@@ -2557,11 +2557,11 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 		}
 
 		if (num_responses == Session.Players.Count() - 1) {
-			FUN_004068E0("Creating low-res preview image\n");
+			DebugString("Creating low-res preview image\n");
 			size = 0;
 			unsigned * palette =
 				preview->Create_Paletted_Preview(64, size);
-			FUN_004068E0("Preview size is %d bytes\n", size);
+			DebugString("Preview size is %d bytes\n", size);
 
 			unsigned * buffer = new unsigned[size];
 			BufferPipe bpipe(buffer, size * sizeof(unsigned));
@@ -2571,7 +2571,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 			comp_size += lzopipe.End();
 			delete [] palette;
 
-			FUN_004068E0(
+			DebugString(
 				"Compressed preview image is %d bytes\n",
 				comp_size);
 			RawFileClass file("Preview.bin");
@@ -2584,7 +2584,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 			file.Close();
 			delete [] buffer;
 
-			FUN_004068E0(
+			DebugString(
 				"Calling Send_Remote_File to send the preview\n");
 			Send_Remote_File(
 				"Preview.bin", GAME_IPX, true, false);
@@ -3253,7 +3253,7 @@ bool Channel_Full(void)
 	int players = Session.Players.Count();
 
 	if (players - Seated_Observer() > count) {
-		FUN_004068E0("Channel full - Session.ScenarioMaxPlayers = %d\n", Session.ScenarioMaxPlayers);
+		DebugString("Channel full - Session.ScenarioMaxPlayers = %d\n", Session.ScenarioMaxPlayers);
 		return(true);
 	}
 	return(false);
@@ -4426,7 +4426,7 @@ void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 	if (DAT_008316A4 == -1 && Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_BC()) {
 		DAT_008316A4 = 7;
 		Clear_Observer_Slots(dialog);
-		FUN_004068E0("Sending observer slot of 7\n");
+		DebugString("Sending observer slot of 7\n");
 		NodeNameType * node = Session.Slots[DAT_008316A4];
 		WideWstring name;
 		if (FUN_005E93F0(node)) {
@@ -5291,7 +5291,7 @@ Cell * __fastcall FUN_005EE6F0(Cell * result, int house, DynamicVectorClass<Cell
 }
 
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x005EE9D0
 void __fastcall FUN_005EE9D0(bool arg)
@@ -5318,11 +5318,11 @@ void __fastcall FUN_005EE9D0(bool arg)
 				}
 			}
 			if (!found) {
-				FUN_004068E0("Assigning Starting Points for house %d (%s)\n", i, type->Name());
+				DebugString("Assigning Starting Points for house %d (%s)\n", i, type->Name());
 				Cell cell;
 				Cell chosen = *FUN_005EE6F0(&cell, i, &cells, used, true);
 				house->Set_Base_Spawn_Cell(chosen);
-				FUN_004068E0("Starting point for house %d is x=%d y=%d\n", house->Get_Base_Center().X, house->Get_Base_Center().Y);
+				DebugString("Starting point for house %d is x=%d y=%d\n", house->Get_Base_Center().X, house->Get_Base_Center().Y);
 			} else {
 				house->Set_Base_Spawn_Cell(cells[point]);
 			}
@@ -5332,11 +5332,11 @@ void __fastcall FUN_005EE9D0(bool arg)
 		HouseClass * house = Houses[n];
 		HouseTypeClass * type = house->Class;
 		if (!type->IsMultiplayPassive && !house->IsHuman) {
-			FUN_004068E0("Assigning Starting Points for house %d (%s)\n", n, type->Name());
+			DebugString("Assigning Starting Points for house %d (%s)\n", n, type->Name());
 			Cell cell;
 			Cell chosen = *FUN_005EE6F0(&cell, n, &cells, used, false);
 			house->Set_Base_Spawn_Cell(chosen);
-			FUN_004068E0("Starting point for house %d is x=%d y=%d\n", house->Get_Base_Center().X, house->Get_Base_Center().Y);
+			DebugString("Starting point for house %d is x=%d y=%d\n", house->Get_Base_Center().X, house->Get_Base_Center().Y);
 		}
 	}
 }
@@ -5397,4 +5397,5 @@ const COLORREF ColorPrivAction = RGB(255, 0, 255);
 const COLORREF ColorAction     = RGB(255, 80, 48);
 const COLORREF ColorOp         = RGB(0, 255, 255);
 const COLORREF ColorPaged      = RGB(255, 255, 255);
+const COLORREF ColorMe = RGB(255, 255, 64);
 const COLORREF ColorNoJoin     = RGB(128, 128, 128);

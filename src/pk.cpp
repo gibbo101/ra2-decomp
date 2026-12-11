@@ -153,8 +153,3 @@ int PKey::Decrypt(void const * source, int slen, void * dest) const
 template<> int Int<64>::Error = 0;
 template<> bool Int<64>::Carry = false;
 template<> bool Int<64>::Borrow = false;
-
-extern char const Keys[] =
-	"[PublicKey]\n"
-	"1=AihRvNoIbTn85FZRYNZRcT+i6KpU+maCsEqr3Q5q+LDB5tH7Tz2qQ38V\n"
-	"\n";

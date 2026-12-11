@@ -281,7 +281,7 @@ void TeamClass::Assign_Mission_Target(AbstractClass * new_target)
 	}
 }
 
-void __cdecl FUN_004068E0(char const * text, ...);
+#include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x006E9140
 void TeamClass::AI(void)
@@ -345,7 +345,7 @@ void TeamClass::AI(void)
 			while (techno) {
 				if (Class->TransportsReturnOnUnload && techno->Techno_Type_Class()->MaxPassengers > 0) {
 					if (techno->ArchiveTarget != NULL) {
-						FUN_004068E0("A Transport just recieved orders to go home after unloading\n");
+						DebugString("A Transport just recieved orders to go home after unloading\n");
 					}
 				} else {
 					techno->ArchiveTarget = NULL;
@@ -2699,7 +2699,6 @@ void TeamClass::TMission_TALK_BUBBLE(TeamMissionClass * mission, bool first_time
 	}
 }
 
-void __cdecl FUN_004068E0(char const * text, ...);
 
 static inline void Find_Gathering_Cell(
 	Coord const & base, DirType dir, FootClass const * leader, Cell & cell)
@@ -2745,7 +2744,7 @@ void TeamClass::TMission_MOVE_TO_ENEMY_APPROACH(
 		Cell cell;
 		Find_Gathering_Cell(there, dir, leader, cell);
 		Assign_Mission_Target(&Map[cell]);
-		FUN_004068E0(
+		DebugString(
 			"A %s Team has chosen ( %d, %d) for its GatherAtEnemy cell.\n",
 			Class->Full_Name(), cell.X, cell.Y);
 	}

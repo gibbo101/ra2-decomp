@@ -13,7 +13,7 @@
 class SHPStruct;
 
 extern DynamicVectorClass<char const *> Movies;
-void __cdecl FUN_004068E0(char const *, ...);
+void __cdecl DebugString(char const *, ...);
 
 namespace OwnerDraw {
 	struct WinData {
@@ -176,15 +176,7 @@ namespace OwnerDraw {
 
 		WinData(void);
 		WinData(WinData const & that);
-		~WinData(void)
-		{
-			Set_Text((wchar_t const *)0);
-			while (nodes != NULL) {
-				WinNode *node = nodes;
-				Remove_Node(node);
-			}
-			delete editText;
-		}
+		~WinData(void);
 		WinData & operator=(WinData const & that);
 
 		WinNode *Add_Node(int length);
@@ -10414,7 +10406,15 @@ OwnerDraw::WinData::WinData(void)
 }
 
 // FUNCTION: GAMEMD 0x006233A0
-// OwnerDraw::WinData::~WinData
+OwnerDraw::WinData::~WinData(void)
+{
+	Set_Text((wchar_t const *)0);
+	while (nodes != NULL) {
+		WinNode *node = nodes;
+		Remove_Node(node);
+	}
+	delete editText;
+}
 
 // FUNCTION: GAMEMD 0x00623420
 OwnerDraw::WinNode * OwnerDraw::WinData::Add_Node(int length)
@@ -11005,7 +11005,7 @@ bool __fastcall FUN_006242B0(HWND control)
 // ?shrinkVector@?$ArrayList@H@@AAEDXZ
 
 // FUNCTION: GAMEMD 0x006255F0
-OwnerDraw::ColumnData::ColumnData(ColumnData & that)
+inline OwnerDraw::ColumnData::ColumnData(ColumnData & that)
 	: xPos(that.xPos), width(that.width), cells(that.cells)
 {
 }
@@ -11837,7 +11837,7 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 				if (data->StaticMovieHandle->FramesLeft()) {
 					if (data->StaticLoopMovie) {
 						data->StaticMovieHandle->SeekToFrame(1);
-						FUN_004068E0("Looping movie\n");
+						DebugString("Looping movie\n");
 					} else {
 						Stop_Static_Movie(data, window);
 					}

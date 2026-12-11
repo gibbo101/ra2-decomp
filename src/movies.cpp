@@ -592,7 +592,7 @@ bool __fastcall Movie_Find_Movie_File(char const * name, char * out, bool unused
 	return(false);
 }
 
-void __cdecl FUN_004068E0(char const *, ...);
+#include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x005C07D0
 MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * surface, Rect * bounds)
@@ -609,7 +609,7 @@ MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * 
 	}
 	char * ext = strrchr(buffer, '.');
 	if (ext != NULL && strcmpi(ext, ".bik") == 0) {
-		FUN_004068E0("Play_Movie() as Bink!\n");
+		DebugString("Play_Movie() as Bink!\n");
 		BinkHandle * bink = new BinkHandle(buffer, surface);
 		return(new BinkMovieHandle(bink));
 	}

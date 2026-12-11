@@ -62,7 +62,7 @@ extern const char * _mzones[MZONE_COUNT];
 
 #define IS_TILE_IN_SET(setname, setsize) (tile >= IsometricTileTypeClass::setname && tile < IsometricTileTypeClass::setname + setsize)
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
 
@@ -5735,7 +5735,7 @@ void MapClass::Reshroud(HouseClass * house)
 
 	if (house == PlayerPtr || house == NULL) {
 		if (house == NULL) {
-			FUN_004068E0("We tried to reset the shroud without an owner");
+			DebugString("We tried to reset the shroud without an owner");
 		}
 		Map.Update_Technos_Visibility(false, false);
 		Reset_Iterator();
@@ -5765,7 +5765,7 @@ void MapClass::Shroud_The_Map(HouseClass * house)
 
 	if (house == PlayerPtr || house == NULL) {
 		if (house == NULL) {
-			FUN_004068E0("We tried to reset the shroud without an owner");
+			DebugString("We tried to reset the shroud without an owner");
 		}
 		Reset_Iterator();
 		CellClass * cellptr = Iterate();
@@ -5792,7 +5792,7 @@ void MapClass::FUN_00577C90(HouseClass * house)
 
 	if (house == PlayerPtr || house == NULL) {
 		if (house == NULL) {
-			FUN_004068E0("We tried to reset the shroud without an owner");
+			DebugString("We tried to reset the shroud without an owner");
 		}
 		Map.Update_Technos_Visibility(false, false);
 		Reset_Iterator();
@@ -5823,7 +5823,7 @@ void MapClass::Reveal(HouseClass * house)
 
 	if (house == PlayerPtr || house == NULL) {
 		if (house == NULL) {
-			FUN_004068E0("We tried to clear the shroud without an owner");
+			DebugString("We tried to clear the shroud without an owner");
 		}
 		bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04();
 		if (!PlayerPtr->IsVisionary) {
@@ -5873,7 +5873,7 @@ void MapClass::Reveal_The_Map(HouseClass * house)
 
 	if (house == PlayerPtr || house == NULL) {
 		if (house == NULL) {
-			FUN_004068E0("We tried to clear the shroud without an owner");
+			DebugString("We tried to clear the shroud without an owner");
 		}
 		bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04();
 		if (!PlayerPtr->IsVisionary) {
@@ -11195,7 +11195,7 @@ void __fastcall FUN_00588AC0(MapClass * map)
 
 // TEMPLATE: GAMEMD 0x00589E20
 // ?Add_Object@?$HashTableClass@IUSubzoneConnectionStruct@@@@QAE_NHABU?$HashObject@IUSubzoneConnectionStruct@@@@@Z
-bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucket_index, ObjectType const & object)
+inline bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucket_index, ObjectType const & object)
 {
 	BucketType & bucket = Buckets[bucket_index];
 
@@ -11261,7 +11261,7 @@ bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucke
 // ??_G?$VectorClass@USubzoneTrackingStruct@@@@UAEPAXI@Z
 
 // FUNCTION: GAMEMD 0x0058A500
-SubzoneTrackingStruct & SubzoneTrackingStruct::operator=(const SubzoneTrackingStruct & that)
+inline SubzoneTrackingStruct & SubzoneTrackingStruct::operator=(const SubzoneTrackingStruct & that)
 {
 	Connections = that.Connections;
 	ParentSubzoneID = that.ParentSubzoneID;

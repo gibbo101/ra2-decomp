@@ -34,15 +34,16 @@ class ObjectWriter:
 
     def __init__(self):
         self.sections = []   # (section name, flags, data, external names, COMDAT, relocations)
+        self._label_offsets = {}  # (section number, name) -> interior label offset
         self.commons = []    # (name, size)
         self.anchor = []     # names the anchor table points at
         self.aliases = []    # (name, target) weak externals
         self.absolutes = []  # (name, va) absolute symbols (pinned retail addresses)
 
-    def add_code_comdat(self, names, size, align=16, fill=0xCC, section=".text", relocs=()):
+    def add_code_comdat(self, names, size, align=16, fill=0xCC, section=".text", relocs=(), interior_labels=()):
         """One .text COMDAT of `size` fill bytes (`fill`: a byte value, or a bytes object of
         exactly `size` bytes for retail-content stubs); names[0] is the COMDAT key,
-        the rest are extra external labels at offset 0 of the same section. relocs are
+        the rest are aliases at its start. interior_labels are (name, offset) pairs. relocs are
         (section offset, target symbol, COFF type), e.g. a library thunk's IAT relocation."""
         if not names or size <= 0:
             raise ValueError("a code stub needs at least one name and a positive size")
@@ -50,7 +51,11 @@ class ObjectWriter:
         content = bytes(fill) if isinstance(fill, (bytes, bytearray)) else bytes([fill]) * size
         if len(content) != size:
             raise ValueError("code stub fill must be exactly `size` bytes")
-        self.sections.append((section, flags, content, list(names), True, tuple(relocs)))
+        labels = list(interior_labels)
+        if any(not 0 <= offset < size for _, offset in labels):
+            raise ValueError("code label outside its COMDAT")
+        self.sections.append((section, flags, content, list(names) + [name for name, _ in labels], True, tuple(relocs)))
+        self._label_offsets.update({(len(self.sections), name): offset for name, offset in labels})
 
     def add_common(self, name, size):
         self.commons.append((name, max(1, size)))
@@ -100,7 +105,8 @@ class ObjectWriter:
             count += 2
             for ext in externals:
                 index[ext] = count
-                symbols += name_field(ext) + struct.pack("<IhHBB", 0, i, DT_FUNCTION, CLASS_EXTERNAL, 0)
+                value = self._label_offsets.get((i, ext), 0)
+                symbols += name_field(ext) + struct.pack("<IhHBB", value, i, DT_FUNCTION, CLASS_EXTERNAL, 0)
                 count += 1
         for name, size in self.commons:
             index[name] = count
@@ -167,8 +173,8 @@ def read_symbols(data):
     return out
 
 
-def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_defaults=False):
-    """Return (object bytes, count) with symbol definitions renamed per
+def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_defaults=False, *, undefined=False):
+    """Return (object bytes, count) with symbols renamed per
     mapping {old: new}.
 
     retarget=True moves only the definition: a new undefined external with
@@ -180,6 +186,7 @@ def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_de
     to the replacement undefined external when retarget=True.
     statics=True renames static (file-local) definitions too and makes them
     external, so LINK can place them through /ORDER (it ignores statics).
+    undefined=True includes non-COMMON undefined externals and their references.
     """
     data = bytearray(data)
     nsec = struct.unpack_from("<H", data, 2)[0]
@@ -201,8 +208,10 @@ def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_de
     added = bytearray()
     renamed = 0
     symbol_rows = read_symbols(bytes(data))
-    for idx, name, _, section, scl, _ in symbol_rows:
-        if name not in mapping or section <= 0:
+    for idx, name, value, section, scl, _ in symbol_rows:
+        if name not in mapping:
+            continue
+        if section <= 0 and not (undefined and section == value == 0 and scl == CLASS_EXTERNAL):
             continue
         if not (scl == CLASS_EXTERNAL or (statics and scl == CLASS_STATIC)):
             continue
@@ -211,7 +220,7 @@ def rename_symbols(data, mapping, retarget=True, statics=False, retarget_weak_de
         if statics and scl == CLASS_STATIC:
             data[off + 16] = CLASS_EXTERNAL
         renamed += 1
-        if retarget and scl == CLASS_EXTERNAL:
+        if retarget and scl == CLASS_EXTERNAL and section > 0:
             retargets[idx] = nsyms + len(retargets)
             sym_type = struct.unpack_from("<H", data, off + 14)[0]
             added += field(name.encode("latin-1")) + struct.pack("<IhHBB", 0, 0, sym_type, CLASS_EXTERNAL, 0)

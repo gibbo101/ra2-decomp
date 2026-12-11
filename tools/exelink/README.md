@@ -80,6 +80,10 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   its first function inside the module of `data/modules.csv` holding most of its functions.
   The import libraries then precede the runtime libraries, so the game's import thunks
   start the library tail as in the original.
+  When the prepared retail image is available, the linker also orders adjacent
+  project COMDATs that occupy complete, equally aligned retail code slots. It
+  stages copies of their objects with the same code, relocations, and COMDAT
+  associations.
 - `--opt ARG` replaces the `/OPT` switches. The original kept unreferenced COMDATs:
   compiler-generated deleting destructors no code or data refers to, and runtime functions
   such as `___sbh_heap_check`. It also kept identical, relocation-free template bodies at
@@ -103,12 +107,21 @@ The original's data addresses are the ones a source-data link (`link.py --hybrid
 --search-literals`) recorded in its `placement.json` (`--placement`). The unpinned link's addresses
 come from its map. The map leaves out static data, so a static takes its address from its
 object's section: either a symbol of that section that the map lists, or a relocation in placed
-code that points into the section. Offsets count from each section's start, and `.bss` offsets
+code that points into the section. The report also reads the COFF sections of linked members
+of `LIBCMT.LIB`, `COMSUPP.LIB` and `LIBCPMT.LIB`. It qualifies member names with their archive
+when locating statics, so two archives can contain an object with the same basename.
+Offsets count from each section's start, and `.bss` offsets
 from its first symbol. The key also compares the `.CRT$XCU` slots by the function each one calls,
 the import directory, IAT and thunks, and the section table.
 The JSON field `data_layout.imports.missing` lists absent retail imports in
 their original order as triples of DLL name, export name or `#ordinal`, and
 byte offset from the beginning of the retail IAT.
+
+
+The JSON field `data_layout.file_backed_gaps` lists uncovered retail spans in
+`.rdata` and `.data`, sorted by nonzero byte count. It measures only bytes
+inside both the section's virtual extent and its raw file extent. The
+`original_bytes_without_source` totals still cover the full virtual extent.
 
 At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original offset yet:
 
@@ -148,10 +161,24 @@ At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original
   the `ISO_TILE_PIXEL` copies. 75,626 bytes of the original's `.rdata` and `.data` (17,548 and
   58,078) are in no placed piece.
 
+#### CodeView object profile
+
+`build.py --codeview` adds VC6's `/Z7` to C++ objects without defining
+`_DEBUG`. It writes to `build/exelink/obj_codeview`. With `--group-text`,
+the compiler flag is included in the grouped object's directory key.
+Pass the printed object directory to `prepare.py`, `link.py` or
+`link_diag.py` with `--objdir`.
+
+This reproduces file-backed constants that VC6 drops from its ordinary
+release objects. For example, the 35 block-local Dropship UI constants
+at `0x007E8380` through `0x007E840B` are present with `/Z7`.
+The default object and checker profiles keep their existing flags.
+
 #### The original's link settings
 
 `--retail-link` (with `--strict`) links with the settings the original's image records:
-`--retail-order`, `--retail-debug` and the resources (`--artwork-from`, by default the original).
+`--retail-order`, `--retail-debug`, `--retail-imports` and the resources
+(`--artwork-from`, by default the original).
 
 - `--retail-debug` passes `/DEBUG /PDB:NONE`. LINK then stores MISC, FPO and CodeView debug
   directory entries after the IAT, at the same offset as in the original, and appends the debug
@@ -159,13 +186,12 @@ At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original
   adds a COFF entry, which the original lacks. Every entry in the original has a file offset and
   no address, and its CodeView entry is about 30 MB long, which means the CodeView data was in
   the image rather than in a PDB. The `.rdata` drift then starts at the `ISO_TILE_PIXEL` copies.
-- The original's IAT order is not the order of first reference, which LINK uses for the thunks.
-  LINK takes the IAT order from its own internal structures, and it changes with the
-  libraries' search passes. Adding LIBCMT, for example, reverses OLE32's order, although no CRT
-  function imports from OLE32. No link option was found that reproduces the original's order.
-  `--retail-imports` requests the imports with `/INCLUDE` in an order calibrated by an extra
-  link (`import_order.py`). Every slot then matches, but only 126 of the 371 thunks remain in
-  order, so `--retail-link` leaves it out.
+- `--retail-imports` stages the IAT and lookup tables in retail order. With `--retail-order`,
+  the first run of import thunks follows the program code, with CRT thunks still in archives.
+  If `prepare.py` has written `build/exelink/inputs/crt_tail_layout.json`, `--retail-link`
+  orders the CRT archive sections and the later thunk runs via named `.text$` subsections.
+  The staged archives keep their original index, symbols and COMDAT selection. Use
+  `--crt-layout PATH` to select a layout from a separate prepared build.
 - `.rsrc`: LINK writes the CD's resource layout. The digital release's `.rsrc` was rewritten after
   the link: its debug directory still gives the CD's file offsets.
 - These fields are not set by link options. The timestamp is the link time, and VC6 LINK has no

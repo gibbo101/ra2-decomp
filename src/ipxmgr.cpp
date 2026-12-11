@@ -56,7 +56,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 struct IPXAddressRaw { int a, b, c; };
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 #include "ownertalk.h"
 
@@ -486,7 +486,7 @@ int IPXManagerClass::Send_Global_Message(void *buf, int buflen, int ack_req,
 	rc = GlobalChannel->Send_Packet(buf, buflen, address, ack_req, port, packet_id);
 	if (!rc) {
 		SendOverflows++;
-		FUN_004068E0("Send overflow %d\n", SendOverflows);
+		DebugString("Send overflow %d\n", SendOverflows);
 	}
 	return rc;
 }
@@ -566,7 +566,7 @@ int IPXManagerClass::Send_Lobby_Message(void *buf, int buflen, bool ack_req)
 	rc = LobbyChannel->Send_Packet(buf, buflen, &LobbyChannel->Address, ack_req, 0, 0);
 	if (!rc) {
 		SendOverflows++;
-		FUN_004068E0("Send overflow %d\n", SendOverflows);
+		DebugString("Send overflow %d\n", SendOverflows);
 	}
 	return rc;
 }
@@ -669,7 +669,7 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 		if (packet->ForwardPort == DAT_00841F3C) {
 			packet->ForwardPort = port;
 			memcpy(&packet->ForwardAddress, from + 4, 4);
-			FUN_004068E0("Forwarding packet from %s ; %d to forwarder\n", ((IPXAddressClass *)from)->As_String(0), port);
+			DebugString("Forwarding packet from %s ; %d to forwarder\n", ((IPXAddressClass *)from)->As_String(0), port);
 			PacketTransport->WriteTo(buf, buflen, loopback, 12, false, true, DAT_00841F3C);
 			return true;
 		}
@@ -677,7 +677,7 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 			NetNodeType node;
 			Session.Players[0]->Address.Get_Node(node);
 			if (memcmp(node, &packet->ForwardAddress, 4) == 0 && Session.PlayerPorts[0] == packet->ForwardPort) {
-				FUN_004068E0("Packet is supposed to be forwarded to us - just adding it to our queue\n");
+				DebugString("Packet is supposed to be forwarded to us - just adding it to our queue\n");
 				return false;
 			}
 			if (packet->ForwardAddress) {
@@ -689,7 +689,7 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 				address.Set_Port(oldport);
 				packet->ForwardPort = 0;
 				memset(&packet->ForwardAddress, 0, 4);
-				FUN_004068E0("Forwarding packet from router to %s\n", address.As_String(0));
+				DebugString("Forwarding packet from router to %s\n", address.As_String(0));
 				PacketTransport->WriteTo(buf, buflen, &address, 12, false, true, oldport);
 				return true;
 			}

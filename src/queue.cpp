@@ -386,7 +386,7 @@ void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall Write_Sync_File(int index, EventClass *ev);
 void __fastcall Emergency_Exit(void);
 void __fastcall Exit_Process(int code);
-namespace Game { extern unsigned char EnableMPSyncDebug; }
+namespace Game { unsigned char EnableMPSyncDebug; }
 
 static void Queue_AI_Normal(void);
 static void Queue_Playback(void);
@@ -868,7 +868,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 // SYNTHETIC: GAMEMD 0x00648340 SYMBOL
 // _$E218
-void Check_Mirror(void)
+static void Check_Mirror(void)
 {
 }
 
@@ -1164,7 +1164,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 	if (DAT_00B04468 == 2) {
 		return 1;
 	}
-	new_time = timeout_timer->Value() / 60;
+	new_time = *timeout_timer / 60;
 	if (fresh || new_time != DAT_00B04898) {
 		DAT_00B04898 = new_time;
 		HWND item = GetDlgItem(DAT_00AC6658, 0x650);
@@ -2025,7 +2025,7 @@ void Reset_Ping_Counters(void)
 	DAT_00B04878 = 0;
 }
 
-unsigned char DAT_00A8F900;
+extern unsigned char DAT_00A8F900;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Destroy_Connection(int id, int error);
@@ -3129,6 +3129,7 @@ const char * Get_CPU_Type_Name(void);
 void __fastcall Print_CRCs(EventClass *ev)
 {
 	int i, j;
+	InfantryClass *infp;
 	ObjectClass *objp;
 	FILE *fp;
 	HousesType house;
@@ -3231,7 +3232,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 		DAT_00AC51FC = 0;
 		fprintf(fp, "-------------------- %s (%d) Infantry -------------------\n", housep->Class->Name(), housep->HeapID);
 		for (i = 0; i < Infantry.Count(); i++) {
-			InfantryClass *infp = Infantry[i];
+			infp = Infantry[i];
 			if (infp->House == housep) {
 				Add_CRC(&DAT_00AC51FC, (int)infp->PositionCoord.As_Int() + (int)infp->PrimaryFacing.Current().As_Dir256());
 
@@ -4574,7 +4575,5 @@ static int Extract_Uncompressed_Events(void * buf, int bufsize)
 	}
 	return count;
 }
-
-unsigned int ScenarioCRC;
 
 unsigned long DAT_00AC5210[8];

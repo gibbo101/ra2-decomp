@@ -6,6 +6,12 @@
 #include "always.h"
 #include "random.h"
 
+// FUNCTION: GAMEMD 0x0065C630
+RandomClass::RandomClass(unsigned seed) :
+	Seed(seed)
+{
+}
+
 // FUNCTION: GAMEMD 0x0065C640
 int RandomClass::operator ()(void)
 {

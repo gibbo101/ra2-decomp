@@ -194,13 +194,13 @@ void Motion_Capture(void)
 }
 
 #include "ownertalk.h"
-extern void __cdecl FUN_004068E0(char const * format, ...);
+extern void __cdecl DebugString(char const * format, ...);
 void Send_Port_Unreachable(void);
 
 // FUNCTION: GAMEMD 0x0055CF10
 void Disconnect_Gracefully(void)
 {
-	FUN_004068E0("Disconnect_Gracefully\n");
+	DebugString("Disconnect_Gracefully\n");
 	if (Session.Type == GAME_INTERNET && PacketTransport && Session.ViaPacketRouter) {
 		if (Ipx.LobbyChannel) {
 			OwnerTalk.Send_Shutdown();
@@ -334,7 +334,7 @@ int DAT_00ABCE04;
 extern bool DAT_00A8EDDC;
 int DAT_0082A030 = 21;
 float DAT_0082A034 = 2.5f;
-extern int DAT_00B07784;
+extern int ScenarioInputUnlockFrame;
 int TeamEvent;
 int TeamNumber;
 extern bool Debug_Trap_Check_Heap;
@@ -608,9 +608,9 @@ bool Main_Loop(void)
 
 	if (!PlayerWins && !PlayerLoses && !PlayerRestarts && !PlayerAborts) {
 		Frame++;
-		if (DAT_00B07784 != 0 && DAT_00B07784 < Frame) {
+		if (ScenarioInputUnlockFrame != 0 && ScenarioInputUnlockFrame < Frame) {
 			Unlock_Scenario_Input();
-			DAT_00B07784 = 0;
+			ScenarioInputUnlockFrame = 0;
 		}
 		Sync_Delay();
 		Process_Deferred_Deletion();

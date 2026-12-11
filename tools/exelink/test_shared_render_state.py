@@ -23,7 +23,7 @@ OBJCOPY = shutil.which("i686-w64-mingw32-objcopy")
 class SharedRenderStateTest(unittest.TestCase):
     def test_read_write_across_translation_units(self):
         fixtures = Path(__file__).resolve().parent / "fixtures"
-        sources = (paths.ROOT / "src/globals.cpp",
+        sources = (paths.ROOT / "src/globals.cpp", paths.ROOT / "src/_surface.cpp",
                    fixtures / "render_state_main.cpp", fixtures / "render_state_writer.cpp")
         headers = check.prepare_headers(None)
         self.addCleanup(shutil.rmtree, headers)
@@ -34,10 +34,10 @@ class SharedRenderStateTest(unittest.TestCase):
                 obj, log = check.compile_source(src, headers=headers, out=out / (src.stem + ".obj"),
                                                 extra=("/Gy",))
                 self.assertIsNotNone(obj, log)
-                if src.name == "globals.cpp":
+                if src.name in ("globals.cpp", "_surface.cpp"):
                     # Keep the actual storage and offsets of the frame and surface globals. The other
-                    # sections of globals.obj initialize unrelated game subsystems at startup.
-                    bss = out / "render_bss.obj"
+                    # sections of these objects initialize unrelated game subsystems at startup.
+                    bss = out / (src.stem + "_bss.obj")
                     subprocess.run([OBJCOPY, "--only-section=.bss", "--strip-unneeded",
                                     "--keep-symbol=?Frame@@3HA", "--keep-symbol=?LogicalSurface@@3PAVSurface@@A",
                                     "--keep-symbol=?CompositeSurface@@3PAVDSurface@@A",

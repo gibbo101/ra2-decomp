@@ -8,7 +8,7 @@
 #include "notice.h"
 #include "sidebar.h"
 
-class TabClass: public SidebarClass, public INoticeSink
+class TabClass: public SidebarClass, private INoticeSink
 {
 		typedef SidebarClass BASECLASS;
 

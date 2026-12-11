@@ -241,7 +241,7 @@ void SidebarClass::FUN_006A5090(void)
 }
 
 namespace Unsorted { }
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 int DAT_00B0B4DC;
 int DAT_00B0B4E8;
 int DAT_00B0B4F4;
@@ -252,7 +252,7 @@ inline HouseClass * Nth_Valid_House(int n)
 	int found = 0;
 	for (int index = 0; index < Houses.Count(); index++) {
 		HouseClass * house = Houses[index];
-		if (house && house->Class->IsMultiplayPassive != true && house != DAT_00AC1198 && house->IsHuman) {
+		if (house && house->Class->IsMultiplayPassive != true && house != ObserverHouse && house->IsHuman) {
 			if (found == n) {
 				return(house);
 			}
@@ -302,7 +302,7 @@ inline ColorScheme * Color_Of(HouseClass * house)
 	if (house == NULL) {
 		return(Fetch_Scheme_By_Name("Grey", 1));
 	}
-	if (house == DAT_00AC1198) {
+	if (house == ObserverHouse) {
 		return(Fetch_Scheme_By_Name("LightGrey", 1));
 	}
 	if (house->IsDefeated) {
@@ -525,7 +525,7 @@ bool DAT_00B0B489;
 bool DAT_00B0B48A;
 bool DAT_00B0B48B;
 bool DAT_00B0B48F;
-ConvertClass * DAT_0087F6D0;
+extern ConvertClass * ObserverSidebarDrawer;
 
 PaletteClass * __fastcall FUN_0072F4A0(void);
 PaletteClass * __fastcall FUN_0072F4E0(void);
@@ -575,11 +575,11 @@ void SidebarClass::Init_For_House(void)
 	DAT_00B0B474 = FileSystem::LoadWholeFileEx("ADDON.SHP", DAT_00B0B48B);
 
 	PaletteClass observer = *FUN_0072F4E0();
-	if (DAT_0087F6D0) {
-		delete DAT_0087F6D0;
-		DAT_0087F6D0 = NULL;
+	if (ObserverSidebarDrawer) {
+		delete ObserverSidebarDrawer;
+		ObserverSidebarDrawer = NULL;
 	}
-	DAT_0087F6D0 = new ConvertClass(observer, observer, *VisibleSurface, 1, false);
+	ObserverSidebarDrawer = new ConvertClass(observer, observer, *VisibleSurface, 1, false);
 
 	DAT_00B0B490 = FileSystem::LoadWholeFileEx("OBSALLI.SHP", DAT_00B0B4CC);
 	DAT_00B0B494 = FileSystem::LoadWholeFileEx("OBSSOVI.SHP", DAT_00B0B4CD);
@@ -785,7 +785,7 @@ bool SidebarClass::Add(RTTIType type, int id)
 // FUNCTION: GAMEMD 0x006A6610
 void SidebarClass::UpdateScrollButtons(void)
 {
-	if (PlayerPtr != DAT_00AC1198) {
+	if (PlayerPtr != ObserverHouse) {
 		int visible = GetVisibleCameoCount();
 		if (Column[ActiveTabIndex].BuildableCount > visible) {
 			if (!Upgrade.Is_Enabled()) {
@@ -1527,7 +1527,7 @@ bool SidebarClass::StripClass::Scroll(bool up, int amount)
 		Scroller -= amount;
 	} else {
 		int rows = Map.Max_Visible();
-		if (PlayerPtr == DAT_00AC1198) {
+		if (PlayerPtr == ObserverHouse) {
 			if (TopIndex + rows / 2 >= Map.DiplomacyNumHouses) {
 				return false;
 			}
@@ -1549,7 +1549,7 @@ bool SidebarClass::StripClass::Scroll(bool up)
 bool SidebarClass::StripClass::Page(bool up)
 {
 	int amount = Map.Max_Visible();
-	if (PlayerPtr == DAT_00AC1198) {
+	if (PlayerPtr == ObserverHouse) {
 		amount = 1;
 	}
 	return Scroll(up, amount);
@@ -1576,7 +1576,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 		int count = BuildableCount;
 		int columns = 2;
 		int visible = rows * 2;
-		if (PlayerPtr == DAT_00AC1198) {
+		if (PlayerPtr == ObserverHouse) {
 			count = Map.DiplomacyNumHouses;
 			rows /= 2;
 			columns = 1;
@@ -1709,7 +1709,7 @@ building:
 			}
 		}
 	}
-	if (AllowedToDraw && PlayerPtr == DAT_00AC1198) {
+	if (AllowedToDraw && PlayerPtr == ObserverHouse) {
 		for (int index = 0; index < Map.DiplomacyNumHouses; index++) {
 			HouseClass * house = Map.DiplomacyHouses[index];
 			if (house) {
@@ -1833,7 +1833,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 
 			bool inproduction = false;
 			int scan = 0;
-			if (PlayerPtr == DAT_00AC1198) {
+			if (PlayerPtr == ObserverHouse) {
 				scan = BuildableCount;
 			}
 			for (; scan < BuildableCount; scan++) {
@@ -1847,7 +1847,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 			int columns = 2;
 			int row = 0;
 
-			if (PlayerPtr == DAT_00AC1198) {
+			if (PlayerPtr == ObserverHouse) {
 				row = rows;
 			}
 			for (; row < rows; row++) {
@@ -2037,7 +2037,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				}
 			}
 
-			if (PlayerPtr == DAT_00AC1198) {
+			if (PlayerPtr == ObserverHouse) {
 				int count = rows / 2;
 				for (row = 0; row < count; row++) {
 					int index = row + TopIndex;
@@ -2066,7 +2066,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						}
 						if (logo != NULL) {
 							Rect rect(0, 0, x + logo->Get_Width(), y + logo->Get_Height());
-							Draw_Shape(*SidebarSurface, *DAT_0087F6D0, logo, 0, Point2D(x, y), rect, SHAPE_WIN_REL);
+							Draw_Shape(*SidebarSurface, *ObserverSidebarDrawer, logo, 0, Point2D(x, y), rect, SHAPE_WIN_REL);
 						}
 					}
 
@@ -2094,7 +2094,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 								Draw_Shape(*SidebarSurface, *drawer, flag, 0, Point2D(x + 70, y + 70), rect, SHAPE_WIN_REL);
 							} else {
 								Rect rect(0, 0, x + flag->Get_Width() + 70, y + flag->Get_Height() + 70);
-								Draw_Shape(*SidebarSurface, *DAT_0087F6D0, flag, 0, Point2D(x + 70, y + 70), rect, SHAPE_WIN_REL);
+								Draw_Shape(*SidebarSurface, *ObserverSidebarDrawer, flag, 0, Point2D(x + 70, y + 70), rect, SHAPE_WIN_REL);
 							}
 						}
 					}

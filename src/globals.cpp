@@ -38,16 +38,16 @@ bool VisceroidsAsSnoBees = false;
 #include "tube.h"
 
 int Frame = 0;
-DSurface * SidebarSurface;
-Surface * VisibleSurface;
-Surface * HiddenSurface;
-Surface * AlternateSurface;
-Surface * LogicalSurface;
-DSurface * CompositeSurface;
+int _dialog_count;
+SpecialClass Special;
 
+unsigned int ScenarioCRC;
 int ScenarioInit;
+class Buffer;
+Buffer * DAT_00A83DB8;
 bool GameActive;
 bool GameInFocus = false;
+bool DAT_00A8ED81;
 
 SpecialDialogType SpecialDialog = SDLG_NONE;
 bool TacticalActive;
@@ -56,8 +56,6 @@ bool UserInputLocked;
 wchar_t DAT_00887734[] = L"";
 
 char DAT_00889F64[] = "";
-
-Surface * TileSurface;
 
 bool Debug_Map = false;
 
@@ -1543,7 +1541,6 @@ RGBClass DAT_00A8E980(255,255,0);
 // SYNTHETIC: GAMEMD 0x004F0E80
 // ??_G?$DynamicVectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
 
-GroundType Ground[LAND_COUNT];
 
 int CustomSeed = 0;
 bool Debug_IngameModeChange = false;
@@ -1572,6 +1569,7 @@ bool _special_dialog_flag = true;
 int LogicTriggerID;
 
 bool ScoresPresent;
+int DAT_00A8EC90;
 
 bool drag_select_aborted = false;
 
@@ -1579,7 +1577,6 @@ bool DAT_00A8ED64;
 
 bool DAT_00A8EDDC;
 
-bool DAT_00A8F7D8;
 
 int NewMaxAheadFrame2;
 

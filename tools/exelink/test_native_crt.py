@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: MIT
+"""Check that the native CRT ordering changes only COFF section names."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from coffgen import section_alignment, set_section_names
+from crt_ident import archive_entries
+from implib import DATA_RW4, _coff, write_archive
+from imports_native import thunk_object
+from native_crt import WritableBlock, noref_order_roots, runtime_alignments, stage, stage_writable, subsection_order
+from test_crt_ident import obj_with_text
+
+
+def fixture(root):
+    runtime = root / "LIBCMT.LIB"
+    runtime.write_bytes(write_archive("long-runtime-member.obj", [
+        (obj_with_text(b"\xc3"), ["_f"]),
+        (obj_with_text(b"\x90\xc3"), ["_unlisted"]),
+    ]))
+    imports = root / "KERNEL32.LIB"
+    names = ["_First@0", "_Second@0"]
+    imports.write_bytes(write_archive("KERNEL32.dll", [
+        (thunk_object([names]), [*names, *("__imp_" + name for name in names)])
+    ]))
+    layout = {
+        "schema": 1, "tail_start": "0x1000", "unnamed_thunks": 0,
+        "sections": [{"library": runtime.name, "member": "long-runtime-member.obj",
+                      "member_index": 0, "section": 1, "addr": "0x1010", "len": 1, "align": 16,
+                      "comdat": False, "symbols": [["_f", 0]]}],
+        "thunks": [{"addr": "0x0FFA", "name": "_Program@0"}, {"addr": "0x1000", "name": names[0]},
+                   {"addr": "0x1006", "name": names[1]}],
+    }
+    return layout, [runtime], [imports]
+
+
+class NativeCrtTests(unittest.TestCase):
+    def check_archive(self, original, staged, names):
+        archive = original.read_bytes()
+        expected = bytearray(archive)
+        entries = list(archive_entries(archive))
+        for (_, start, end), name in zip(entries, names, strict=True):
+            expected[start:end] = set_section_names(archive[start:end], {1: name})
+        self.assertEqual(staged.read_bytes(), bytes(expected))
+
+    def test_order_preserves_archives_and_grouped_thunk_relocations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, runtime, imports = fixture(root)
+            after_runtime, after_imports = stage(layout, runtime, imports, root / "ordered")
+            self.check_archive(runtime[0], after_runtime[0], [".text$02", ".text$lz"])
+            self.check_archive(imports[0], after_imports[0], [".text$00"])
+
+    def test_writable_order_keeps_payload_and_checks_the_retail_bytes(self):
+        body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
+        block = WritableBlock("copy.obj", 1, 0x1010, 4, 0x1008, 16, ".data$00")
+        names = {}
+        changed = stage_writable(body, "copy.obj", [block], names, lambda _, size: b"abcd"[:size])
+        self.assertEqual(names, {1: ".data$00"})
+        self.assertEqual(section_alignment(changed, 1), 16)
+        # Only the section alignment field changes at this stage.
+        self.assertEqual(changed[:56] + changed[60:], body[:56] + body[60:])
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            stage_writable(body, "copy.obj", [block], {}, lambda _, size: bytes(size))
+
+    def test_runtime_alignment_requires_the_original_int3_fill(self):
+        rows = [
+            {"addr": "0x100A", "len": 23, "symbols": [["_abort", 0]]},
+            {"addr": "0x1030", "library": "COMSUPP.LIB", "symbols": [["?_com_issue_error@@YGXJ@Z", 0]]},
+        ]
+
+        def read_fill(start, size):
+            self.assertEqual((start, size), (0x1021, 15))
+            return b"\xcc" * size
+
+        self.assertEqual(runtime_alignments(rows, read_fill), {0x1030: 16})
+        with self.assertRaisesRegex(ValueError, "unexpected alignment"):
+            runtime_alignments(rows, lambda _, size: b"\x90" * size)
+
+    def test_noref_roots_require_the_verified_crt_members(self):
+        startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",
+                   "addr": "0x007cd80f", "symbols": [["_WinMainCRTStartup", 0]]}
+        locale = {"library": "LIBCMT.LIB", "member": r"build\intel\w_map.obj",
+                  "addr": "0x007da2b6", "symbols": [["___crtLCMapStringW", 0]]}
+        self.assertEqual(noref_order_roots({"sections": [locale, startup]}),
+                         ("_WinMainCRTStartup", "___crtLCMapStringW"))
+        self.assertEqual(noref_order_roots({"sections": [startup]}), ())
+        self.assertEqual(noref_order_roots({"sections": [startup, {**locale, "member": "a_map.obj"}]}), ())
+
+    def test_stale_member_or_thunk_layout_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, runtime, imports = fixture(root)
+            layout["sections"][0]["len"] = 2
+            with self.assertRaisesRegex(ValueError, "does not match archive section"):
+                stage(layout, runtime, imports, root / "ordered")
+            layout["sections"][0]["len"] = 1
+            layout["thunks"][2]["addr"] = "0x1007"
+            with self.assertRaisesRegex(ValueError, "CRT import thunk layout differs"):
+                stage(layout, runtime, imports, root / "ordered")
+            layout["thunks"][2]["addr"] = "0x1000"
+            with self.assertRaisesRegex(ValueError, "invalid CRT tail order"):
+                subsection_order(layout)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -860,7 +860,7 @@ void Selection::End(void)
 
 // TEMPLATE: GAMEMD 0x0076F000
 // ?FUN_0076F000@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z
-rc_ptr<Territory> Map::FUN_0076F000(int id)
+inline rc_ptr<Territory> Map::FUN_0076F000(int id)
 {
 	return(Find_Territory_By_ID(&Territories, id));
 }

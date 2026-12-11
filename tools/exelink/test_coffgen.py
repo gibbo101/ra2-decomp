@@ -32,6 +32,13 @@ class WriterTests(unittest.TestCase):
         w.set_anchor(["?stub_00401000@@YAXXZ", "?Matched@@YAXXZ"])
         return w.build()
 
+    def test_interior_label_keeps_the_existing_section_symbol_inventory(self):
+        w = coffgen.ObjectWriter()
+        w.add_code_comdat(["_Start"], 12, interior_labels=[("_Interior", 6)])
+        self.assertEqual({name for sec in w.sections for name in sec[3]}, {"_Start", "_Interior"})
+        defs = {name: (value, section) for _, name, value, section, _, _ in coffgen.read_symbols(w.build())}
+        self.assertEqual((defs["_Start"], defs["_Interior"]), ((0, 1), (6, 1)))
+
     def test_sections_symbols_and_fill(self):
         data = self.build()
         raw, sections, symbols, aux = parse(data)

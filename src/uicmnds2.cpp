@@ -109,7 +109,7 @@ char const * __fastcall StringTable::GetLanguageName(CSFLanguages language)
 #include "session.h"
 #include "mapgen.h"
 
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 
 static int Read_CSF_Header(char const * name)
 {
@@ -171,8 +171,8 @@ int __fastcall StringTable::LoadFile(char const * filename)
 
 	ReadFile(csf_name);
 	qsort(Labels, LabelCount, sizeof(CSFLabel), (int (__cdecl *)(const void *, const void *))stricmp);
-	FUN_004068E0("MaxLabelLen = %d\n", MaxLabelLen);
-	FUN_004068E0("Language: %s\n", GetLanguageName(Language));
+	DebugString("MaxLabelLen = %d\n", MaxLabelLen);
+	DebugString("Language: %s\n", GetLanguageName(Language));
 	Session.Load_Call_Wait_Strings();
 	RandomMapGen.SeedData.Reload_Description();
 	return 1;
@@ -353,7 +353,7 @@ wchar_t const * StringTable::LoadString(char const * label, char ** extra, char 
 	}
 	CSFString * string = new CSFString;
 	swprintf(string->Text, L"MISSING:\'%hs\'", label, file, line);
-	FUN_004068E0("***NO_STRING*** '%s' -> file:%s line:%d\n", label, file, line);
+	DebugString("***NO_STRING*** '%s' -> file:%s line:%d\n", label, file, line);
 	string->PreviousEntry = LastLoadedString;
 	LastLoadedString = string;
 	return string->Text;

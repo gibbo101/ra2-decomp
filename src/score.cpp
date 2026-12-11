@@ -75,14 +75,13 @@ bool StillUpdating;
 // _$E38
 // SYNTHETIC: GAMEMD 0x0068CD00 SYMBOL
 // _$E41
-Coord DAT_00B05568(128, 128, 0);
 
 int score_font_count;
 
 int FUN_00407000(void);
 
 
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 
 struct ScoreTextSoundStruct {
 	void * mSound;
@@ -789,7 +788,7 @@ void ScoreClass::Animate_Cursor(int pos, int ypos)
 }
 
 // SYNTHETIC: GAMEMD 0x00690150 SYMBOL
-// _$E101
+// _$E98
 // FUNCTION: GAMEMD 0x00690160
 void ScoreClass::Call_Back_Delay(int time)
 {
@@ -952,7 +951,7 @@ void ScoreFontClass::Load_Sounds(void)
 			text_sounds[0].mSound = Load_Alloc_Data(file);
 			text_sounds[0].mAllocated = true;
 			file.Close();
-			FUN_004068E0("ScoreScreen: Loaded TEXT1.AUD\n");
+			DebugString("ScoreScreen: Loaded TEXT1.AUD\n");
 		}
 		text_sounds[1].mSound = (void *)FileSystem::LoadFile("TEXT2.AUD", false);
 		if (text_sounds[1].mSound == NULL) {
@@ -960,7 +959,7 @@ void ScoreFontClass::Load_Sounds(void)
 			text_sounds[1].mSound = Load_Alloc_Data(file);
 			text_sounds[1].mAllocated = true;
 			file.Close();
-			FUN_004068E0("ScoreScreen: Loaded TEXT2.AUD\n");
+			DebugString("ScoreScreen: Loaded TEXT2.AUD\n");
 		}
 		text_sounds[2].mSound = (void *)FileSystem::LoadFile("TEXT3.AUD", false);
 		if (text_sounds[2].mSound == NULL) {
@@ -968,7 +967,7 @@ void ScoreFontClass::Load_Sounds(void)
 			text_sounds[2].mSound = Load_Alloc_Data(file);
 			text_sounds[2].mAllocated = true;
 			file.Close();
-			FUN_004068E0("ScoreScreen: Loaded TEXT3.AUD\n");
+			DebugString("ScoreScreen: Loaded TEXT3.AUD\n");
 		}
 	}
 }
@@ -1066,7 +1065,7 @@ ScoreFullFontClass::ScoreFullFontClass(ConvertClass * drawer) :
 		ShapePtr = (ShapeSet const *)Load_Alloc_Data(file);
 		IsShapeAllocated = true;
 		file.Close();
-		FUN_004068E0("ScoreScreen: Loaded FULLFNT3.SHP\n");
+		DebugString("ScoreScreen: Loaded FULLFNT3.SHP\n");
 	}
 	Width = 11;
 	Drawer = drawer;
@@ -1084,7 +1083,7 @@ ScoreBigFontClass::ScoreBigFontClass(ConvertClass * drawer) :
 		ShapePtr = (ShapeSet const *)Load_Alloc_Data(file);
 		IsShapeAllocated = true;
 		file.Close();
-		FUN_004068E0("ScoreScreen: Loaded BIGFONT.SHP\n");
+		DebugString("ScoreScreen: Loaded BIGFONT.SHP\n");
 	}
 	Width = 20;
 	Drawer = drawer;

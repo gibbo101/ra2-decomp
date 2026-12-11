@@ -43,6 +43,18 @@ class OrderProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unknown C\\+\\+ sources"):
                 build.grouped_profile(selection, sources)
 
+    def test_retail_profile_keeps_observer_functions_in_comdats(self):
+        import build
+        import paths
+
+        sources = [paths.ROOT / "src" / name for name in ("a.cpp", "mpobserver.cpp", "c.asm")]
+        retail, selected = build.grouped_profile(None, sources, retail_text=True)
+        grouped, all_cpp = build.grouped_profile("*", sources)
+        self.assertEqual(selected, {"src/a.cpp"})
+        self.assertEqual(all_cpp, {"src/a.cpp", "src/mpobserver.cpp"})
+        self.assertNotEqual(retail, grouped)
+        self.assertNotEqual(retail, paths.OBJDIR)
+
     def test_grouped_flags_invalidate_both_object_profiles(self):
         import tempfile
         from unittest.mock import patch
@@ -65,6 +77,20 @@ class OrderProbeTests(unittest.TestCase):
                         previous = build.grouped_profile(group, sources)
                     self.assertNotEqual(current[0], previous[0])
                     self.assertEqual(current[1], previous[1])
+
+
+    def test_codeview_keeps_default_objects_separate(self):
+        import build
+        import paths
+
+        sources = [paths.ROOT / "src/a.cpp"]
+        normal, _ = build.grouped_profile(None, sources)
+        codeview, _ = build.grouped_profile(None, sources, codeview=True)
+        grouped, grouped_sources = build.grouped_profile("*", sources)
+        grouped_codeview, grouped_codeview_sources = build.grouped_profile("*", sources, codeview=True)
+        self.assertEqual(len({normal, codeview, grouped, grouped_codeview}), 4)
+        self.assertEqual(normal, paths.OBJDIR)
+        self.assertEqual(grouped_sources, grouped_codeview_sources)
 
 
 class FullLayoutTests(unittest.TestCase):

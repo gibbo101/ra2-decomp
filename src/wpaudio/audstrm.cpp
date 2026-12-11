@@ -7,7 +7,7 @@
 #include "wwfile.h"
 #include <string.h>
 
-void __cdecl FUN_004068E0(char const * format, ...);
+#include "dbgprint.h"
 
 static STM_SBUFFER * STM_next_sbuffer(STM_SBUFFER * sbuf)
 {
@@ -196,7 +196,7 @@ STM_ACCESS * __fastcall STM_StreamAcquireAccess(STM_STREAM * stm, int access_id)
 	access = &stm->access[access_id];
 
 	if (access->ref) {
-		FUN_004068E0("%s access to stream failed. Access already acquired.\n", access->id == vSTM_ACCESS_ID_IN ? "Write" : "Read");
+		DebugString("%s access to stream failed. Access already acquired.\n", access->id == vSTM_ACCESS_ID_IN ? "Write" : "Read");
 		return NULL;
 	}
 

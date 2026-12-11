@@ -60,7 +60,7 @@ int DAT_0083ED20 = -1;
 extern char DAT_00889F64[];
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
 char * __fastcall FUN_007350C0(wchar_t const * text);
-void __cdecl FUN_004068E0(char const * format, ...);
+void __cdecl DebugString(char const * format, ...);
 void __fastcall Lock_Scenario_Input(void);
 extern AudioAttribs * AudioGroupAttribs1;
 extern CCToolTip * ToolTips;
@@ -70,7 +70,6 @@ void Audio_Stop_Events(void);
 void Sound_Clear_Static(void);
 void Speech_Reset(void);
 void FUN_00752CA0(void);
-extern int DAT_00B07784;
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
@@ -545,6 +544,7 @@ void SessionOptionsClass::Read(CCINIClass & ini, char const * section, int defau
 }
 
 #include "_rand.h"
+int ScenarioInputUnlockFrame;
 bool DAT_00B07788;
 
 // FUNCTION: GAMEMD 0x006980C0
@@ -1021,7 +1021,7 @@ void __fastcall Read_Map_Header(char const *filename, wchar_t *description, char
 		}
 	} while (true);
 	end[1] = '\0';
-	FUN_004068E0("Read first %d%% of file looking for [Basic] section\n", percent);
+	DebugString("Read first %d%% of file looking for [Basic] section\n", percent);
 
 	percent = 0;
 	char *tail = 0;
@@ -1048,7 +1048,7 @@ void __fastcall Read_Map_Header(char const *filename, wchar_t *description, char
 			return;
 		}
 	} while (true);
-	FUN_004068E0("Read last  %d%% of file looking for [Digest] section\n", percent);
+	DebugString("Read last  %d%% of file looking for [Digest] section\n", percent);
 
 	CCINIClass ini;
 	BufferStraw straw(head, end - head);
@@ -1067,8 +1067,8 @@ void __fastcall Read_Map_Header(char const *filename, wchar_t *description, char
 	FUN_00735060(description, name, -1);
 	digest_ini.Get_String("Digest", "1", "No Digest", digest, 0x20);
 	*official = ini.Get_Bool("Basic", "Official", false);
-	FUN_004068E0("MPR %s (%d/%d): official: %d, desc: %s\n", filename, *min_players, *max_players, *official, name);
-	FUN_004068E0("\t\tGameModes: %s\n", modes);
+	DebugString("MPR %s (%d/%d): official: %d, desc: %s\n", filename, *min_players, *max_players, *official, name);
+	DebugString("\t\tGameModes: %s\n", modes);
 	delete[] head;
 	delete[] tail;
 }
@@ -1170,7 +1170,7 @@ void SessionClass::Read_Scenario_Descriptions(void)
 						}
 						ini.Clear();
 					} else {
-						FUN_004068E0("Can't see .pkt inside .yro!\n");
+						DebugString("Can't see .pkt inside .yro!\n");
 					}
 				}
 			}
@@ -1795,7 +1795,7 @@ void __stdcall FUN_0069B8B0(int, int)
 // FUNCTION: GAMEMD 0x0069B8C0
 void SessionClass::FUN_0069B8C0(void)
 {
-	FUN_004068E0("Processing Random Assignments...\n");
+	DebugString("Processing Random Assignments...\n");
 	int count = Session.Players.Count();
 	for (int i = 0; i < count; i++) {
 		NodeNameType * player = Session.Players[i];
@@ -1820,7 +1820,7 @@ void SessionClass::FUN_0069B8C0(void)
 		if (i == 0) {
 			Session.PrefColor = player->Slot.ColorIdx;
 		}
-		FUN_004068E0("Player %i, %s: Side = %i, Color = %i\n", i, FUN_007350C0(player->Name), player->Get_Country(), player->Get_Color());
+		DebugString("Player %i, %s: Side = %i, Color = %i\n", i, FUN_007350C0(player->Name), player->Get_Country(), player->Get_Color());
 	}
 	for (int k = 0; k < 8; k++) {
 		if (Session.Options.AISlots.Countries[k] == -2) {
@@ -1833,7 +1833,7 @@ void SessionClass::FUN_0069B8C0(void)
 		if (Session.Options.AISlots.Colors[k] == -2) {
 			Session.Options.AISlots.Colors[k] = Session.Random_Color();
 		}
-		FUN_004068E0("AI %i: Side = %i, Color = %i\n", k, Session.Options.AISlots.Countries[k], Session.Options.AISlots.Colors[k]);
+		DebugString("AI %i: Side = %i, Color = %i\n", k, Session.Options.AISlots.Countries[k], Session.Options.AISlots.Colors[k]);
 	}
 }
 
@@ -1850,7 +1850,7 @@ void SessionClass::Resume(void)
 		}
 		if (!Scen->IsInputLocked) {
 			Lock_Scenario_Input();
-			DAT_00B07784 = ::Frame + 3;
+			ScenarioInputUnlockFrame = ::Frame + 3;
 		}
 		if (!MouseCursor->Is_Captured()) {
 			MouseCursor->Capture_Mouse();
@@ -1882,7 +1882,7 @@ void SessionClass::Pause(void)
 			MouseCursor->Release_Mouse();
 		}
 		MouseCursor->Hide_Mouse();
-		DAT_00B07784 = 0;
+		ScenarioInputUnlockFrame = 0;
 	}
 }
 
@@ -1966,7 +1966,7 @@ void SessionClass::FUN_0069BD60(void)
 	unsigned short port_offset = 1;
 	DynamicVectorClass<NodeNameType *> ordered;
 
-	FUN_004068E0("Allocating port numbers and local addresses\n");
+	DebugString("Allocating port numbers and local addresses\n");
 	if (Players.Count() < 2) {
 		return;
 	}
@@ -1979,7 +1979,7 @@ void SessionClass::FUN_0069BD60(void)
 		int slot = Player_To_Slot(player);
 		if (slot >= 0 && slot < MAX_PLAYERS) {
 			Players[player]->Address.Set_Port(PlayerPortBase[slot]);
-			FUN_004068E0("Allocated port for player %s - %s\n", Narrow_Text(Players[player]->Name), Players[player]->Address.As_String(NULL));
+			DebugString("Allocated port for player %s - %s\n", Narrow_Text(Players[player]->Name), Players[player]->Address.As_String(NULL));
 		}
 	}
 
@@ -2027,12 +2027,12 @@ void SessionClass::FUN_0069BD60(void)
 						ordered[j]->Address.Set_Port(
 							PlayerPortBase[peer_slot] + port_offset++);
 						used[j] = true;
-						FUN_004068E0(
+						DebugString(
 							"Adjusted port number to %d for player %s\n",
 							port_offset - 1,
 							FUN_007350C0(ordered[j]->Name));
 					} else {
-						FUN_004068E0(
+						DebugString(
 							"Two player behand the same NAT but they are using different port bases anyway\n");
 					}
 
@@ -2051,7 +2051,7 @@ void SessionClass::FUN_0069BD60(void)
 	}
 
 	if (PortNumberOverride) {
-		FUN_004068E0("Using %d for local port\n", PortNumberOverride);
+		DebugString("Using %d for local port\n", PortNumberOverride);
 		Players[0]->Address.Set_Port(PortNumberOverride);
 		Slots[Player_To_Slot(0)]->Address.Set_Port(PortNumberOverride);
 	}
@@ -2069,7 +2069,7 @@ void SessionClass::FUN_0069BD60(void)
 
 	for (i = 1; i < Players.Count(); i++) {
 		if (own_address.Is_Same_Node(Players[i]->Address)) {
-			FUN_004068E0(
+			DebugString(
 				"%s has the same IP address as me\n",
 				FUN_007350C0(Players[i]->Name));
 
@@ -2080,7 +2080,7 @@ void SessionClass::FUN_0069BD60(void)
 					Players[i]->Address.Set_Address(
 						NULL, local_node, Players[i]->Address.Get_Port());
 
-					FUN_004068E0(
+					DebugString(
 						"Talking to NAT player %s on IP address %s\n",
 						Narrow_Text(Players[i]->Name),
 						Players[i]->Address.As_String(NULL));

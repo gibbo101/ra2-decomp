@@ -346,19 +346,18 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 	return(Exception_Handler(e_info->ExceptionRecord->ExceptionCode, e_info));
 }
 
-struct VirtualObject { virtual ~VirtualObject(); };
 #include "bitfont.h"
 #include "filesystem.h"
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 #include "buff.h"
-Buffer * DAT_00A83DB8;
+extern Buffer * DAT_00A83DB8;
 HANDLE DAT_00B0BCE8;
 DWORD DAT_00B0BCEC;
 namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
-MixFileClass * DAT_00884E00;
-MixFileClass * DAT_00884E04;
+extern MixFileClass * DAT_00884E00;
+extern MixFileClass * DAT_00884E04;
 void Mono_Window_Shutdown(void);
 void FUN_005F77F0(void);
 void FUN_0060D440(void);
@@ -377,9 +376,9 @@ void Audio_Shutdown(void);
 #include "wolopt.h"
 #include <wchar.h>
 
-void __cdecl FUN_004068E0(char const *, ...);
+void __cdecl DebugString(char const *, ...);
 extern TiberianSunClassFactory TibSunFactory;
-int DAT_00A8F784;
+extern int AudioRecordingMode;
 namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
 int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
 int __fastcall Audio_File_Init(int, int);
@@ -398,12 +397,12 @@ const struct RegStruct {
 
 static void Init_Keys(void)
 {
-	FUN_004068E0("Init_Keys - declarations\n");
+	DebugString("Init_Keys - declarations\n");
 	RAMFileClass file((void *)Keys, strlen(Keys));
 	INIClass ini;
-	FUN_004068E0("Init_Keys - Load\n");
+	DebugString("Init_Keys - Load\n");
 	ini.Load(file);
-	FUN_004068E0("Init_Keys - Init fast key\n");
+	DebugString("Init_Keys - Init fast key\n");
 	FastKey = ini.Get_PKey(true);
 }
 
@@ -616,64 +615,64 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	wchar_t buffer[512];
 	ProgramInstance = instance;
 	MainThread = (HANDLE)GetCurrentThreadId();
-	FUN_004068E0("%d-%d\n", 1660, sizeof(CrateData));
-	FUN_004068E0("%d-%d\n", 1661, sizeof(CrateShares));
-	FUN_004068E0("%d-%d\n", 1662, sizeof(CrateAnims));
-	FUN_004068E0("%d-%d\n", 1663, sizeof(Powerups::Naval));
-	FUN_004068E0("%d-%d\n", 1664, sizeof(Tactical));
-	FUN_004068E0("%d-%d\n", 1665, sizeof(AircraftClass));
-	FUN_004068E0("%d-%d\n", 1666, sizeof(AircraftTypeClass));
-	FUN_004068E0("%d-%d\n", 1667, sizeof(AITriggerTypeClass));
-	FUN_004068E0("%d-%d\n", 1668, sizeof(AnimClass));
-	FUN_004068E0("%d-%d\n", 1669, sizeof(AnimTypeClass));
-	FUN_004068E0("%d-%d\n", 1670, sizeof(BaseClass));
-	FUN_004068E0("%d-%d\n", 1671, sizeof(BuildingClass));
-	FUN_004068E0("%d-%d\n", 1672, sizeof(BuildingTypeClass));
-	FUN_004068E0("%d-%d\n", 1673, sizeof(BulletClass));
-	FUN_004068E0("%d-%d\n", 1674, sizeof(BulletTypeClass));
-	FUN_004068E0("%d-%d\n", 1675, sizeof(CellClass));
-	FUN_004068E0("%d-%d\n", 1676, sizeof(FactoryClass));
-	FUN_004068E0("%d-%d\n", 1677, sizeof(HouseClass));
-	FUN_004068E0("%d-%d\n", 1678, sizeof(HouseTypeClass));
-	FUN_004068E0("%d-%d\n", 1679, sizeof(InfantryClass));
-	FUN_004068E0("%d-%d\n", 1680, sizeof(InfantryTypeClass));
-	FUN_004068E0("%d-%d\n", 1681, sizeof(LayerClass));
-	FUN_004068E0("%d-%d\n", 1682, sizeof(MouseClass));
-	FUN_004068E0("%d-%d\n", 1683, sizeof(Tactical));
-	FUN_004068E0("%d-%d\n", 1684, sizeof(OverlayClass));
-	FUN_004068E0("%d-%d\n", 1685, sizeof(OverlayTypeClass));
-	FUN_004068E0("%d-%d\n", 1686, sizeof(SmudgeClass));
-	FUN_004068E0("%d-%d\n", 1687, sizeof(SmudgeTypeClass));
-	FUN_004068E0("%d-%d\n", 1688, sizeof(TaskForceClass));
-	FUN_004068E0("%d-%d\n", 1689, sizeof(TeamClass));
-	FUN_004068E0("%d-%d\n", 1690, sizeof(TeamTypeClass));
-	FUN_004068E0("%d-%d\n", 1691, sizeof(TerrainClass));
-	FUN_004068E0("%d-%d\n", 1692, sizeof(TerrainTypeClass));
-	FUN_004068E0("%d-%d\n", 1693, sizeof(TriggerClass));
-	FUN_004068E0("%d-%d\n", 1694, sizeof(TriggerTypeClass));
-	FUN_004068E0("%d-%d\n", 1695, sizeof(TagTypeClass));
-	FUN_004068E0("%d-%d\n", 1696, sizeof(TagClass));
-	FUN_004068E0("%d-%d\n", 1697, sizeof(UnitClass));
-	FUN_004068E0("%d-%d\n", 1698, sizeof(UnitTypeClass));
-	FUN_004068E0("%d-%d\n", 1699, sizeof(ScenarioClass));
-	FUN_004068E0("%d-%d\n", 1700, sizeof(SuperWeaponTypeClass));
-	FUN_004068E0("%d-%d\n", 1701, sizeof(SuperClass));
-	FUN_004068E0("%d-%d\n", 1702, sizeof(Ground));
-	FUN_004068E0("%d-%d\n", 1703, sizeof(RulesClass));
-	FUN_004068E0("%d-%d\n", 1704, sizeof(MissionControl));
-	FUN_004068E0("%d-%d\n", 1705, 1);
-	FUN_004068E0("%d-%d\n", 1706, sizeof(TechnoClass));
-	FUN_004068E0("%d-%d\n", 1707, sizeof(RadioClass));
-	FUN_004068E0("%d-%d\n", 1708, sizeof(MissionClass));
-	FUN_004068E0("%d-%d\n", 1709, 8);
-	FUN_004068E0("%d-%d\n", 1710, sizeof(StageClass));
-	FUN_004068E0("%d-%d\n", 1711, 4);
-	FUN_004068E0("%d-%d\n", 1712, 8);
-	FUN_004068E0("%d-%d\n", 1713, sizeof(StorageClass));
-	FUN_004068E0("%d-%d\n", 1714, sizeof(DelayTimerClass));
-	FUN_004068E0("%d-%d\n", 1715, sizeof(FacingClass));
+	DebugString("%d-%d\n", 1660, sizeof(CrateData));
+	DebugString("%d-%d\n", 1661, sizeof(CrateShares));
+	DebugString("%d-%d\n", 1662, sizeof(CrateAnims));
+	DebugString("%d-%d\n", 1663, sizeof(Powerups::Naval));
+	DebugString("%d-%d\n", 1664, sizeof(Tactical));
+	DebugString("%d-%d\n", 1665, sizeof(AircraftClass));
+	DebugString("%d-%d\n", 1666, sizeof(AircraftTypeClass));
+	DebugString("%d-%d\n", 1667, sizeof(AITriggerTypeClass));
+	DebugString("%d-%d\n", 1668, sizeof(AnimClass));
+	DebugString("%d-%d\n", 1669, sizeof(AnimTypeClass));
+	DebugString("%d-%d\n", 1670, sizeof(BaseClass));
+	DebugString("%d-%d\n", 1671, sizeof(BuildingClass));
+	DebugString("%d-%d\n", 1672, sizeof(BuildingTypeClass));
+	DebugString("%d-%d\n", 1673, sizeof(BulletClass));
+	DebugString("%d-%d\n", 1674, sizeof(BulletTypeClass));
+	DebugString("%d-%d\n", 1675, sizeof(CellClass));
+	DebugString("%d-%d\n", 1676, sizeof(FactoryClass));
+	DebugString("%d-%d\n", 1677, sizeof(HouseClass));
+	DebugString("%d-%d\n", 1678, sizeof(HouseTypeClass));
+	DebugString("%d-%d\n", 1679, sizeof(InfantryClass));
+	DebugString("%d-%d\n", 1680, sizeof(InfantryTypeClass));
+	DebugString("%d-%d\n", 1681, sizeof(LayerClass));
+	DebugString("%d-%d\n", 1682, sizeof(MouseClass));
+	DebugString("%d-%d\n", 1683, sizeof(Tactical));
+	DebugString("%d-%d\n", 1684, sizeof(OverlayClass));
+	DebugString("%d-%d\n", 1685, sizeof(OverlayTypeClass));
+	DebugString("%d-%d\n", 1686, sizeof(SmudgeClass));
+	DebugString("%d-%d\n", 1687, sizeof(SmudgeTypeClass));
+	DebugString("%d-%d\n", 1688, sizeof(TaskForceClass));
+	DebugString("%d-%d\n", 1689, sizeof(TeamClass));
+	DebugString("%d-%d\n", 1690, sizeof(TeamTypeClass));
+	DebugString("%d-%d\n", 1691, sizeof(TerrainClass));
+	DebugString("%d-%d\n", 1692, sizeof(TerrainTypeClass));
+	DebugString("%d-%d\n", 1693, sizeof(TriggerClass));
+	DebugString("%d-%d\n", 1694, sizeof(TriggerTypeClass));
+	DebugString("%d-%d\n", 1695, sizeof(TagTypeClass));
+	DebugString("%d-%d\n", 1696, sizeof(TagClass));
+	DebugString("%d-%d\n", 1697, sizeof(UnitClass));
+	DebugString("%d-%d\n", 1698, sizeof(UnitTypeClass));
+	DebugString("%d-%d\n", 1699, sizeof(ScenarioClass));
+	DebugString("%d-%d\n", 1700, sizeof(SuperWeaponTypeClass));
+	DebugString("%d-%d\n", 1701, sizeof(SuperClass));
+	DebugString("%d-%d\n", 1702, sizeof(Ground));
+	DebugString("%d-%d\n", 1703, sizeof(RulesClass));
+	DebugString("%d-%d\n", 1704, sizeof(MissionControl));
+	DebugString("%d-%d\n", 1705, 1);
+	DebugString("%d-%d\n", 1706, sizeof(TechnoClass));
+	DebugString("%d-%d\n", 1707, sizeof(RadioClass));
+	DebugString("%d-%d\n", 1708, sizeof(MissionClass));
+	DebugString("%d-%d\n", 1709, 8);
+	DebugString("%d-%d\n", 1710, sizeof(StageClass));
+	DebugString("%d-%d\n", 1711, 4);
+	DebugString("%d-%d\n", 1712, 8);
+	DebugString("%d-%d\n", 1713, sizeof(StorageClass));
+	DebugString("%d-%d\n", 1714, sizeof(DelayTimerClass));
+	DebugString("%d-%d\n", 1715, sizeof(FacingClass));
 	if (!CopyProtection::IsLauncherRunning()) {
-		FUN_004068E0("Launcher not running....Bail!\n");
+		DebugString("Launcher not running....Bail!\n");
 		return(EXIT_SUCCESS);
 	}
 	Unsorted::AppMutex = ::CreateMutex(NULL, FALSE, "29e3bb2a-2f36-11d3-a72c-0090272fa661");
@@ -687,16 +686,16 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			CloseHandle(Unsorted::AppMutex);
 			Unsorted::AppMutex = NULL;
 		}
-		FUN_004068E0("TibSun is already running...Bail!\n");
+		DebugString("TibSun is already running...Bail!\n");
 		return(EXIT_SUCCESS);
 	} else {
-		FUN_004068E0("Create AppMutex okay.\n");
+		DebugString("Create AppMutex okay.\n");
 		do {
 			DAT_00B0BCE8 = ::OpenMutex(MUTEX_ALL_ACCESS, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
 			if (DAT_00B0BCE8 != NULL) {
-				FUN_004068E0("Waiting for Autoplay to quit!\n");
+				DebugString("Waiting for Autoplay to quit!\n");
 				if (::WaitForSingleObject(DAT_00B0BCE8, 30000) == WAIT_FAILED) {
-					FUN_004068E0("Failed waiting for AutoPlayMutex\n");
+					DebugString("Failed waiting for AutoPlayMutex\n");
 					::CloseHandle(DAT_00B0BCE8);
 					DAT_00B0BCE8 = NULL;
 				}
@@ -708,11 +707,11 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 					DAT_00B0BCE8 = NULL;
 					Sleep(2500);
 				} else {
-					FUN_004068E0("Create AutoPlayMutex.\n");
+					DebugString("Create AutoPlayMutex.\n");
 				}
 			}
 		} while (DAT_00B0BCE8 == NULL);
-		FUN_004068E0("Got AutoPlayMutex okay.\n");
+		DebugString("Got AutoPlayMutex okay.\n");
 	}
 	_controlfp(_RC_CHOP, MCW_RC);
 	set_control_word();
@@ -748,7 +747,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		if (RegisterClasses()) {
 			exit(EXIT_FAILURE);
 		}
-		FUN_004068E0("Init Encryption Keys.\n");
+		DebugString("Init Encryption Keys.\n");
 		Init_Keys();
 		DiskID cur_cd = CD::Get_Required_Disk();
 		CD::Set_Required_Disk(DISK_LOCAL);
@@ -832,10 +831,10 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 				}
 			}
 		}
-		if (DAT_00A8F784 && Audio_File_Init(1000, 102400)) {
-			if (DAT_00A8F784 == 1) {
+		if (AudioRecordingMode && Audio_File_Init(1000, 102400)) {
+			if (AudioRecordingMode == 1) {
 				Audio_File_Record("session.ipb");
-			} else if (DAT_00A8F784 == 2) {
+			} else if (AudioRecordingMode == 2) {
 				Audio_File_Open_Stream("session.ipb");
 			}
 		}
@@ -853,7 +852,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			}
 		}
 		if (!CopyProtection::NotifyLauncher()) {
-			FUN_004068E0("Failed to notify launcher\n");
+			DebugString("Failed to notify launcher\n");
 			exit(EXIT_FAILURE);
 		}
 		for (;;) {
@@ -914,7 +913,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			Main_Game(argc, argv);
 		} else {
 			__try {
-				FUN_004068E0("Main_Game\n");
+				DebugString("Main_Game\n");
 				Main_Game(argc, argv);
 			} __except(Exception_Handler(GetExceptionCode(), GetExceptionInformation())) {}
 			SetUnhandledExceptionFilter((LPTOP_LEVEL_EXCEPTION_FILTER)&Top_Level_Exception_Filter);
@@ -953,7 +952,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
-extern ConvertClass * DAT_0087F6D0;
+extern ConvertClass * ObserverSidebarDrawer;
 extern MixFileClass * DAT_00884DD8;
 extern MixFileClass * DAT_00884DDC;
 extern MixFileClass * DAT_00884DF8;
@@ -968,7 +967,8 @@ extern MixFileClass * DAT_00884E20;
 extern MixFileClass * DAT_00884E24;
 extern MixFileClass * DAT_00884E28;
 extern MixFileClass * DAT_00884E2C;
-VirtualObject * DAT_00884E30;
+struct VirtualObject { virtual ~VirtualObject(); };
+extern VirtualObject * DAT_00884E30;
 extern MixFileClass * DAT_00884E34;
 extern MixFileClass * DAT_00884E38;
 extern MixFileClass * DAT_00884E3C;
@@ -983,11 +983,10 @@ extern MixFileClass * DAT_00884E5C;
 extern MixFileClass * DAT_00884E60;
 extern MixFileClass * DAT_00884E64;
 extern MixFileClass * DAT_00884E68;
-VirtualObject * DAT_00884E6C;
+extern VirtualObject * DAT_00884E6C;
 extern MixFileClass * DAT_00884E70;
 extern MixFileClass * DAT_00884E74;
 extern MixFileClass * DAT_00884E78;
-VirtualObject * DAT_00887320;
 #include "bsurface.h"
 extern BSurface * CloakingSurface;
 extern ConvertClass * EightBitDrawer;
@@ -1108,9 +1107,9 @@ void __cdecl Prog_End(void)
 		delete SidebarDrawer;
 		SidebarDrawer = NULL;
 	}
-	if (DAT_0087F6D0 != NULL) {
-		delete DAT_0087F6D0;
-		DAT_0087F6D0 = NULL;
+	if (ObserverSidebarDrawer != NULL) {
+		delete ObserverSidebarDrawer;
+		ObserverSidebarDrawer = NULL;
 	}
 	if (CameoDrawer != NULL) {
 		delete CameoDrawer;
@@ -1196,9 +1195,9 @@ void __cdecl Prog_End(void)
 		delete SlopeZShapes[3];
 		SlopeZShapes[3] = NULL;
 	}
-	if (DAT_00887320 != NULL) {
-		delete DAT_00887320;
-		DAT_00887320 = NULL;
+	if (PreviewSurface != NULL) {
+		delete PreviewSurface;
+		PreviewSurface = NULL;
 	}
 	if (DAT_00884E2C != NULL) {
 		delete DAT_00884E2C;

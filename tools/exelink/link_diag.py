@@ -15,15 +15,23 @@ needs the toolchain and the object build, never the retail binary.
 
 A strict link also compares every manifest function's linked address with the original's
 (report key "layout"). --retail-order gives LINK the objects in the original's module order and
-the import libraries before the runtime. --opt replaces the /OPT switches. --keep-manifest adds
+the import libraries before the runtime. It also interleaves reconstructed assembly
+with its original neighbours when those functions share a grouped C++ section.
+--opt replaces the /OPT switches. --keep-manifest adds
 /INCLUDE for every manifest function an object defines externally, so /OPT:REF discards only
 the COMDATs the original does not contain. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
-link recorded in --placement (default build/exelink/hybrid/placement.json).
+link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
+--retail-order also places data-only objects between their original neighbours when their
+contributions can be verified. It binds verified project vtable slots to the original game's
+pure virtual handler.
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
-requests the imports so that each takes the original's IAT slot, at the cost of the thunk order.
---retail-link combines --retail-order, --retail-debug and resources whose artwork comes from the original.
+stages the descriptor and lookup tables in retail order. With --retail-order it
+places the program thunks in their recorded order and keeps the CRT thunks in archives.
+With a prepared CRT tail layout, --retail-link interleaves those thunks with the runtime
+sections using ordered COFF subsections. --crt-layout can supply a prepared layout explicitly.
+--retail-link combines --retail-order, --retail-debug, --retail-imports and artwork from the original.
 
 Usage:
   tools/exelink/build.py
@@ -34,6 +42,7 @@ Usage:
 
 import argparse
 from collections import Counter, defaultdict
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -44,6 +53,7 @@ import sys
 
 import implib
 import order_probe
+import place_reconstructed
 from verify_vtable import parse_coff, VerifyError
 import paths  # noqa: E402
 
@@ -70,6 +80,9 @@ DUPLICATE = re.compile(r'^(?P<obj>.*?) : (?:error|warning) LNK2005: (?:"(?P<text
                        r'already defined in (?P<other>\S+)\s*$')
 CALLCONV_FN = re.compile(r"__(?:thiscall|cdecl|stdcall|fastcall) [^(*]*\(")
 REL32 = 0x14
+SCN_COMDAT = 0x1000
+SCN_UNINITIALISED = 0x80
+STORAGE_STATIC = 3
 
 
 def wine_path(path):
@@ -180,16 +193,186 @@ def object_paths(objdir):
 def project_rows():
     import prepare
 
-    return [{"address": int(r["addr"], 16), "symbol": r["sym"], "source": r["tu"]}
+    return [{"address": int(r["addr"], 16), "size": int(r["len"], 16), "symbol": r["sym"], "source": r["tu"]}
             for r in prepare.manifest_rows()]
 
 
-def retail_object_order(objdir, objects, rows):
+def pooled_string(section, definitions):
+    return (section.name == ".data" and section.flags & SCN_COMDAT and len(definitions) == 1
+            and definitions[0].value == 0 and definitions[0].name.startswith("??_C@"))
+
+
+def readonly_definition(path):
+    """Name and size of a data-only object's single read-only definition, if proved by COFF."""
+    from coff import CoffObject, STORAGE_EXTERNAL
+
+    obj = CoffObject(path.read_bytes())
+    sections = [sec for sec in obj.sections
+                if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
+    definitions = defaultdict(list)
+    for sym in obj.symbols:
+        if sym.section > 0 and sym.storage == STORAGE_EXTERNAL:
+            definitions[sym.section].append(sym)
+    readonly = []
+    for sec in sections:
+        names = definitions[sec.number]
+        if sec.name == ".rdata" and len(names) == 1 and names[0].value == 0:
+            readonly.append((names[0].name, len(sec.data)))
+        elif not pooled_string(sec, names):
+            return None  # LINK pools the string COMDATs. Other contributions need their own evidence.
+    return readonly[0] if len(readonly) == 1 else None
+
+
+def order_readonly_objects(ordered, code_objects, placement):
+    """Place verified read-only objects without changing the relative order of code objects."""
+    owners = defaultdict(list)
+    for path in ordered:
+        owners[path.name.lower()].append(path)
+    spans = defaultdict(list)
+    for section, start, size, name, _, owner in placement["symbols"]:
+        matches = owners[owner.lower()]
+        if section == ".rdata" and size > 0 and len(matches) == 1:
+            spans[matches[0]].append((start, start + size, name))
+
+    regions = [(start, end, path) for path, symbols in spans.items()
+               for start, end, _ in symbols]
+    anchors = [(start, end, path) for start, end, path in regions if path in code_objects]
+    ranks = {path: i for i, path in enumerate(ordered)}
+    inserts = defaultdict(list)
+    moved = set()
+    for path in ordered:
+        if path in code_objects or len(spans[path]) != 1:
+            continue
+        start, end, name = spans[path][0]
+        if readonly_definition(path) != (name, end - start):
+            continue
+        if any(owner != path and a < end and b > start for a, b, owner in regions):
+            continue
+        # Use the nearest completed contribution on each side. Leave ambiguous
+        # boundaries and data whose neighbours disagree with the code order alone.
+        left = max((b for _, b, _ in anchors if b <= start), default=None)
+        right = min((a for a, _, _ in anchors if a >= end), default=None)
+        before = {p for _, b, p in anchors if b == left}
+        after = {p for a, _, p in anchors if a == right}
+        if len(before) == 1 and len(after) == 1:
+            first, last = next(iter(before)), next(iter(after))
+            if ranks[first] < ranks[last]:
+                inserts[first].append((start, path))
+                moved.add(path)
+    return [item for path in ordered if path not in moved
+            for item in (path, *(p for _, p in sorted(inserts[path])))]
+
+
+def order_writable_objects(ordered, code_objects, placement):
+    """Place objects with one .data block using their complete range and verified neighbours."""
+    from coff import CoffObject, STORAGE_EXTERNAL
+
+    owners = defaultdict(list)
+    for path in ordered:
+        owners[path.name.lower()].append(path)
+
+    @cache
+    def object_info(path):
+        obj = CoffObject(path.read_bytes())
+        external = defaultdict(list)
+        for sym in obj.symbols:
+            if sym.section > 0 and sym.storage == STORAGE_EXTERNAL:
+                external[sym.section].append(sym)
+        contributions = {sec.number: sec for sec in obj.sections if sec.data
+                         and not sec.name.startswith((".debug$", ".drectve"))
+                         and not pooled_string(sec, external[sec.number])}
+        plain = {num: len(sec.data) for num, sec in contributions.items()
+                 if sec.name == ".data" and not sec.is_code
+                 and not sec.flags & (SCN_COMDAT | SCN_UNINITIALISED)}
+        definitions = {sym.name: (sym.value, plain[sym.section]) for sym in obj.symbols
+                       if sym.section in plain and sym.storage in (STORAGE_EXTERNAL, STORAGE_STATIC)
+                       and sym.name != ".data"}
+        # A recorded TypeDescriptor gives an additional boundary even though
+        # LINK retains that definition as a .data COMDAT.
+        for num, sec in contributions.items():
+            if sec.name == ".data" and sec.flags & SCN_COMDAT and not sec.is_code:
+                for sym in external[num]:
+                    if sym.value == 0 and sym.name.startswith("??_R0"):
+                        definitions[sym.name] = (0, len(sec.data))
+        extent = next(iter(plain.values())) if len(contributions) == len(plain) == 1 else 0
+        return definitions, extent
+
+    evidence = [(start, start + size, name, owners[owner.lower()])
+                for section, start, size, name, kind, owner in placement["symbols"]
+                if section == ".data" and kind in ("global", "rtti") and size > 0
+                and owner.lower() in owners]
+    candidates = {}
+    for path in ordered:
+        if path in code_objects or not any(path in paths for _, _, _, paths in evidence):
+            continue
+        definitions, extent = object_info(path)
+        if not extent:
+            continue
+        spans = sorted((start, end, name) for start, end, name, paths in evidence if paths == [path])
+        if not spans:
+            continue
+        start = spans[0][0]
+        cursor = start
+        for lo, hi, name in spans:
+            if lo != cursor or definitions.get(name) != (lo - start, extent):
+                break
+            cursor = hi
+        else:
+            if cursor == start + extent:
+                candidates[path] = (start, cursor)
+    if not candidates:
+        return ordered
+
+    anchors = []
+    for lo, hi, name, paths in evidence:
+        # The object name alone may name both an archived and a reconstructed
+        # object. Require a matching current definition in the relevant section.
+        providers = []
+        for path in paths:
+            if path in code_objects:
+                field = object_info(path)[0].get(name)
+                if field and hi - lo <= field[1] - field[0]:
+                    providers.append(path)
+        if len(providers) == 1:
+            anchors.append((lo, hi, providers[0]))
+
+    ranks = {path: index for index, path in enumerate(ordered)}
+    inserts = defaultdict(list)
+    moved = set()
+    for path, (start, end) in candidates.items():
+        if any(lo < end and hi > start for lo, hi, _ in anchors):
+            continue
+        if any(other != path and lo < end and hi > start
+               for other, (lo, hi) in candidates.items()):
+            continue
+        left = max((hi for _, hi, _ in anchors if hi <= start), default=None)
+        right = min((lo for lo, _, _ in anchors if lo >= end), default=None)
+        before = {owner for _, hi, owner in anchors if hi == left}
+        after = {owner for lo, _, owner in anchors if lo == right}
+        if len(before) == len(after) == 1:
+            first, last = next(iter(before)), next(iter(after))
+            if ranks[first] < ranks[last]:
+                inserts[last].append((start, path))
+                moved.add(path)
+    result = []
+    for path in ordered:
+        if path not in moved:
+            result.extend(item for _, item in sorted(inserts[path]))
+            result.append(path)
+    return result
+
+
+def retail_object_order(objdir, objects, rows, placement=None):
     sources = [o.relative_to(objdir).with_suffix("").as_posix() for o in objects]
     stems = {Path(r["source"]).with_suffix("").as_posix(): r["source"] for r in rows}
     ordered = order_probe.retail_order([stems.get(s, s) for s in sources], rows,
                                        order_probe.read_modules(paths.ROOT / "data/modules.csv"))
-    return [objdir / Path(s).with_suffix(".obj") for s in ordered]
+    paths_in_order = [objdir / Path(s).with_suffix(".obj") for s in ordered]
+    if placement is None:
+        return paths_in_order
+    code_objects = {objdir / Path(s).with_suffix(".obj") for s in stems}
+    paths_in_order = order_readonly_objects(paths_in_order, code_objects, placement)
+    return order_writable_objects(paths_in_order, code_objects, placement)
 
 
 def layout_report(map_path, rows):
@@ -201,7 +384,7 @@ def layout_report(map_path, rows):
     return result, linked
 
 
-def data_layout_report(out, objdir, linked, placement):
+def data_layout_report(out, objects, linked, placement):
     """Data layout against a source-data link's placement, or None when it or the original is absent."""
     if not placement.is_file() or not paths.RETAIL.is_file():
         return None
@@ -211,7 +394,8 @@ def data_layout_report(out, objdir, linked, placement):
     thunks = json.loads(report_file.read_text()).get("thunk_names", []) if report_file.is_file() else []
     return data_layout.report(json.loads(placement.read_text()), paths.RETAIL.read_bytes(),
                               (out / "strict.exe").read_bytes(), (out / "strict.map").read_text(encoding="latin-1"),
-                              object_paths(objdir), linked, thunks)
+                              objects, linked, thunks,
+                              archives=[paths.LIBDIR / name for name in TOOL_LIBS])
 
 
 def print_data_layout(data):
@@ -238,6 +422,8 @@ def print_data_layout(data):
     print("unmeasured: " + ", ".join(f"{k} {v}" for k, v in data["project_data_without_original_address"].items())
           + " project data symbols with no original address; original bytes no source places: "
           + ", ".join(f"{k} {v}" for k, v in data["original_bytes_without_source"].items()))
+    for name, gaps in data["file_backed_gaps"].items():
+        print(f"  {name} uncovered file-backed bytes: {gaps['bytes']} ({gaps['nonzero']} nonzero)")
     for name, s in data["headers"]["sections"].items():
         print(f"  {name:<7} original {s['original'][1] if s['original'] else '-':>8}  "
               f"linked {s['linked'][1] if s['linked'] else '-':>8}")
@@ -257,14 +443,78 @@ def manifest_includes(objects, rows):
     return [f'"/INCLUDE:{name}"' for name in sorted(found)]
 
 
+def stage_retail_inputs(objects, objdir, out, placement):
+    """The objects in retail order, with each verified per-object code and data restoration staged."""
+    import native_bss
+    import native_callbacks
+    import native_comdats
+    import native_fastmath
+    import native_mapgen_literal
+    import native_purecall
+    import native_readonly_data
+    import native_readonly_literals
+    import native_startup
+    import native_voc
+    import native_vqa_data
+    import retail_aliases
+    from hybrid import Retail
+
+    rows = project_rows()
+    read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
+    objects = retail_object_order(objdir, objects, rows, placement)
+    # Stages that find their objects by source path also accept the copies earlier stages wrote.
+    objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
+    objects = native_comdats.stage(objects, objdir, out, rows)
+    prior = (out / "reconstructed", out / "ordered-comdats")
+    objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
+    prior += (out / "retail-aliases",)
+    objects = native_purecall.stage(objects, objdir, out, placement, prior)
+    prior += (out / "retail-purecall",)
+    objects = native_startup.stage(objects, objdir, out, rows, prior)
+    objects = native_callbacks.stage(objects, out, rows)
+    objects = native_voc.stage(objects, out, rows)
+    objects = native_bss.stage(objects, objdir, out, placement)
+    objects = native_fastmath.stage(objects, out)
+    objects = native_vqa_data.stage(objects, out)
+    objects = native_readonly_data.stage(objects, out)
+    if read_retail is not None:
+        objects = native_readonly_literals.stage(objects, out, rows, read_retail)
+        objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
+    return objects
+
+
+def stage_retail_data(objects, objdir, out, placement):
+    """Staged copies that restore retail data contributions after the code order is fixed."""
+    import native_astar_data
+    import native_ccini_data
+    import native_filename_pools
+    import native_guids
+    import native_inheritance
+    import native_network_ports
+    import native_rtti
+    import native_rules_data
+    import native_scalar_data
+    import winasm_order
+
+    objects = native_rtti.stage(objects, out, placement)
+    objects = native_ccini_data.stage(objects, out, placement)
+    objects = native_guids.stage(objects, out)
+    objects = native_scalar_data.stage(objects, out)
+    objects = native_rules_data.stage(objects, out)
+    objects = native_inheritance.stage(objects, out)
+    objects = native_astar_data.stage(objects, out)
+    objects = native_network_ports.stage(objects, out)
+    objects = native_filename_pools.stage(objects, out)
+    return winasm_order.stage(objects, objdir, out, project_rows())
+
+
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
-             debug=False, import_options=()):
+             debug=False, retail_imports=False, crt_layout=None, placement=None):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
-    bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
-        objects = retail_object_order(objdir, objects, project_rows())
+        objects = stage_retail_inputs(objects, objdir, out, placement)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
@@ -273,20 +523,51 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     if opt:
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
     lines = LINK_FLAGS + flags + (RETAIL_DEBUG if debug else [])
+    if retail_order and "/OPT:REF" in flags:
+        import native_guids
+
+        lines.extend(f'"/INCLUDE:{name}"' for name in native_guids.retained_atl_guids(objects))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
-    lines += includes + list(import_options)
+    lines += includes
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
-    lines += [f'"{wine_path(o)}"' for o in objects]
-    libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
-    if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
-        libraries = IMPORT_LIBS + [f'"{wine_path(bink)}"'] + TOOL_LIBS
+    if retail_order:
+        objects = stage_retail_data(objects, objdir, out, placement)
+    runtime = TOOL_LIBS
+    staged = []
+    if retail_imports:
+        import imports_native
+        catalog = paths.ROOT / "data/library.csv" if retail_order else None
+        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
+                                                 IMPORT_LIBS + ["binkw32.lib"], catalog)
+        if crt_layout is not None:
+            import native_crt
+            layout = json.loads(crt_layout.read_text())
+            writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
+            readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
+            staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
+                                                       archives, out / "native-crt", reference=paths.RETAIL,
+                                                       writable_layout=writable, readonly_layout=readonly)
+            if retail_order:
+                objects, staged = native_crt.stage_program_tail(
+                    layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
+            if keep:
+                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
+            elif retail_order and "/OPT:NOREF" in flags:
+                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
+            runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
+        imports = [f'"{wine_path(path)}"' for path in archives]
+    else:
+        bink = build_bink_lib(vc6, env, out)
+        imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
+    # The original's tail starts with the game's import thunks, then the runtime.
     dxguid = paths.dxguid_override()
     if dxguid is not None:
-        libraries.insert(libraries.index(TOOL_LIBS[0]), f'"{wine_path(dxguid)}"')
-    lines += libraries
+        runtime = [f'"{wine_path(dxguid)}"', *runtime]
+    lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],
                           env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -296,23 +577,14 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     library_names = set()
     for name in TOOL_LIBS:
         library_names |= archive_symbols(libdir / name)
-    return log, proc.returncode, image.is_file(), library_names, len(objects)
-
-
-def retail_import_options(reference, calibrated=None):
-    """/INCLUDE options that request each import in the reference image's IAT order; with a
-    calibration image linked from the uncalibrated options, the order that lands each in its slot."""
-    import import_order
-
-    return import_order.options(import_order.import_slots(reference),
-                                import_order.import_slots(calibrated) if calibrated else None,
-                                import_order.linker_symbols(paths.LIBDIR))
+    return log, proc.returncode, image.is_file(), library_names, objects
 
 
 def imports_match(reference, image):
     import import_order
 
-    return import_order.import_slots(reference) == import_order.import_slots(image)
+    expected, actual = (import_order.import_slots(path) for path in (reference, image))
+    return list(expected) == list(actual) and expected == actual
 
 
 def unix_object(name, objdir):
@@ -365,49 +637,52 @@ def main(argv=None):
     ap.add_argument("--retail-debug", action="store_true",
                     help="with --strict: link /DEBUG /PDB:NONE, giving the original's debug directory")
     ap.add_argument("--retail-imports", action="store_true",
-                    help="with --strict: request the imports so that each takes its IAT slot in the original "
-                         "(a calibration link, then the final link)")
+                    help="with --strict: place import slots in retail order while retaining native thunk extraction")
     ap.add_argument("--retail-link", action="store_true",
-                    help="with --strict: --retail-order, --retail-debug and, unless --artwork-from is given, "
-                         "resources with artwork from the original")
+                    help="with --strict: retail ordering, debug directory, imports, and resources")
+    ap.add_argument("--crt-layout", type=Path,
+                    help="prepared CRT tail layout, with --retail-order and --retail-imports")
     ap.add_argument("--out", type=Path, help="output directory (default link_diag or link_strict under build/exelink)")
     ap.add_argument("--json", type=Path, help="write the full report here (default OUT/report.json)")
     args = ap.parse_args(argv)
     if args.retail_link:
-        args.retail_order = args.retail_debug = True
+        args.retail_order = args.retail_debug = args.retail_imports = True
         args.artwork_from = args.artwork_from or paths.RETAIL
     if (args.artwork_from or args.retail_order or args.keep_manifest or args.retail_debug
             or args.retail_imports) and not args.strict:
         ap.error("--artwork-from, --retail-order, --keep-manifest and --retail-* require --strict")
+    if args.crt_layout and not (args.retail_order and args.retail_imports):
+        ap.error("--crt-layout requires --retail-order and --retail-imports")
+    if args.retail_link and args.crt_layout is None and paths.TAIL_LAYOUT.is_file():
+        args.crt_layout = paths.TAIL_LAYOUT
     objdir = args.objdir.resolve()
     out = (args.out or paths.WORK / ("link_strict" if args.strict else "link_diag")).resolve()
     if args.artwork_from and paths.WORK.resolve() not in out.parents:
         ap.error("artwork-derived outputs must stay under build/exelink/")
     imports = None
     try:
-        link = lambda options=(): run_link(objdir, out, args.strict, args.artwork_from, args.retail_order,
-                                           args.opt, args.keep_manifest, args.retail_debug, options)
+        placement = None
+        if args.retail_order and args.placement.is_file():
+            placement = json.loads(args.placement.read_text())
+        log, code, linked, library_names, objects = run_link(
+            objdir, out, args.strict, args.artwork_from, args.retail_order, args.opt, args.keep_manifest,
+            args.retail_debug, args.retail_imports, args.crt_layout, placement)
         if args.retail_imports:
-            options = retail_import_options(paths.RETAIL)
-            log, code, linked, library_names, nobj = link(options)
             imports = {"links": 1, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
-            if linked and not imports["slots_match"]:
-                options = retail_import_options(paths.RETAIL, out / "strict.exe")
-                log, code, linked, library_names, nobj = link(options)
-                imports = {"links": 2, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
-        else:
-            log, code, linked, library_names, nobj = link()
     except (OSError, ValueError, VerifyError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
     result = report(log, library_names, objdir)
+    nobj = len(objects)
     result.update({"objects": nobj, "strict": args.strict, "link_exit_code": code, "image_written": linked})
     if imports is not None:
         result["retail_imports"] = imports
+    if args.crt_layout is not None:
+        result["retail_crt_order"] = str(args.crt_layout)
     if args.strict and linked and (out / "strict.map").is_file():
         result["layout"], addresses = layout_report(out / "strict.map", project_rows())
         if args.retail_order:
-            result["data_layout"] = data_layout_report(out, objdir, addresses, args.placement)
+            result["data_layout"] = data_layout_report(out, objects, addresses, args.placement)
     path = args.json or out / "report.json"
     path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(f"{nobj} objects linked; LINK exit {code}; image {'written' if linked else 'NOT written'}")
@@ -434,7 +709,7 @@ def main(argv=None):
         print(f"data layout: not measured ({args.placement} or {paths.RETAIL} is missing)")
     print(f"report: {path}")
     if args.strict:
-        return 0 if code == 0 and linked else 1
+        return 0 if code == 0 and linked and (imports is None or imports["slots_match"]) else 1
     return 0 if linked else 1
 
 

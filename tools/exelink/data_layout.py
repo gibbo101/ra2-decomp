@@ -12,14 +12,16 @@ Offsets are measured from each section's start, and .bss from its first symbol, 
 link_diag.py calls report() after a strict link; the functions below are its parts.
 """
 
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 import re
 import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import crt_ident  # noqa: E402
 from coff import CoffObject, STORAGE_EXTERNAL  # noqa: E402
+from datasource import scan_initialiser_slots  # noqa: E402
 import order_probe  # noqa: E402
 
 STORAGE_STATIC = 3
@@ -29,6 +31,8 @@ SCN_UNINITIALISED = 0x80
 MAP_ROW = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8})\s+(?:[fi]\s+)*(\S+)\s*$", re.I)
 MAP_SECTION = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+([0-9a-f]{8})H\s+(\S+)\s+(CODE|DATA)\s*$", re.I)
 ANONYMOUS = re.compile(r"\?%[^@]*@")
+SEH3_PROLOGUE = b"\x55\x8b\xec\x6a\xff\x68"
+SCOPE_SYMBOL = re.compile(r"\$T[0-9]+$")
 GROUPS = (".rdata", ".data", ".bss")
 SEPARATE = ("import", "initialiser")
 SAMPLES = 12
@@ -59,7 +63,7 @@ def archive_name(owner):
     return owner[:owner.index("(")] if owner.endswith(")") and "(" in owner else "project"
 
 
-def read_map(text):
+def read_map(text, *, qualify_libraries=False):
     """(contributions [(name, VA, size)], rows [(object, normal name, VA)]) of a LINK map."""
     starts, contributions, rows = {}, [], []
     for line in text.splitlines():
@@ -69,7 +73,11 @@ def read_map(text):
             continue
         m = MAP_ROW.match(line)
         if m and int(m[1], 16) > 0:
-            rows.append((owner_name(m[5]), normal_name(m[3]), int(m[4], 16)))
+            owner = owner_name(m[5])
+            if qualify_libraries and ":" in m[5]:
+                library = m[5].split(":", 1)[0].lower().removesuffix(".lib")
+                owner = f"{library}:{owner}"
+            rows.append((owner, normal_name(m[3]), int(m[4], 16)))
             starts.setdefault(int(m[1], 16), int(m[4], 16) - int(m[2], 16))
     return [(name, starts[sec] + off, size) for name, sec, off, size in contributions if sec in starts], rows
 
@@ -173,13 +181,30 @@ def section_bases(obj, owner, listed, image, shared=frozenset()):
     return bases
 
 
-def object_symbols(objects, rows, image):
+def archive_object_name(library, member):
+    return f"{Path(library).stem.lower()}:{owner_name(member)}"
+
+
+def library_objects(archives, rows):
+    """Parse only archive members the linker reported, qualified by library."""
+    linked = {owner for owner, _, _ in rows}
+    for archive in archives:
+        if not archive.is_file():
+            continue
+        for member, raw in crt_ident.archive_members(archive):
+            owner = archive_object_name(archive, member)
+            if owner in linked:
+                yield owner, CoffObject(raw)
+
+
+def object_symbols(objects, rows, image, *, members=()):
     """{(object, normal name): linked VA} for the data definitions of each object whose
     section's base the map or a relocation reveals."""
     listed = defaultdict(list)
     for owner, name, va in rows:
         listed[owner, name].append(va)
     parsed = [(path.name.lower(), CoffObject(path.read_bytes())) for path in objects]
+    parsed.extend(members)
     defined = Counter((owner, normal_name(sym.name)) for owner, obj in parsed
                       for sym in {s.name: s for s in obj.symbols if s.section > 0}.values())
     shared_by = defaultdict(set)
@@ -211,7 +236,9 @@ def locate(placed, rows, symbols):
     out = []
     for sym in placed:
         key = (owner_name(sym["object"]), normal_name(sym["name"]))
-        va, owner = symbols.get(key), key[0]
+        library = archive_name(sym["object"])
+        qualified = archive_object_name(library, key[0]) if library != "project" else key[0]
+        va, owner = symbols.get((qualified, key[1])), key[0]
         if va is None and len(by_pair.get(key, ())) == 1:
             va = by_pair[key][0]
         if va is None and len({v for _, v in by_name.get(key[1], ())}) == 1:
@@ -315,35 +342,94 @@ def compare_imports(retail, image):
                           image.directories[1][0], image.directories[1][1]]}
 
 
-def compare_initialisers(placed, retail, image, contributions, linked, names):
-    """Slot of each original static initialiser in the linked .CRT$XCU table, by the function it calls."""
-    xcu = next(((va, size) for name, va, size in contributions if name == ".CRT$XCU"), None)
-    to_retail = {v: k for k, v in linked.items() if v is not None}
-    slots, extra = {}, []
-    if xcu:
-        for i in range(xcu[1] // 4):
-            fn = image.dword(xcu[0] + 4 * i)
-            if fn in to_retail:
-                slots.setdefault(to_retail[fn], xcu[0] + 4 * i)
-            else:
-                extra.append(" ".join(names.get(fn, [f"0x{fn:08X}"])))
-    rows = sorted((s["va"], slots.get(retail.dword(s["va"]))) for s in placed)
-    found = [r for r in rows if r[1] is not None]
-    first_r, first_l = (rows[0][0], xcu[0]) if rows and xcu else (0, 0)
+def scope_table_aliases(placed, retail, image, linked, symbols):
+    """Identify renamed VC6 single-entry SEH3 tables by their function and handler offsets."""
+    scopes = {(sym["va"], owner_name(sym["object"])): sym["name"] for sym in placed
+              if sym["project"] and sym["section"] == ".rdata" and sym["size"] == 12
+              and SCOPE_SYMBOL.fullmatch(sym["name"])}
+    if not scopes:
+        return {}
+    native = defaultdict(list)
+    for (owner, name), va in symbols.items():
+        if SCOPE_SYMBOL.fullmatch(name):
+            native[va].append((owner, name))
+    aliases = defaultdict(set)
+    for original_fn, linked_fn in linked.items():
+        if linked_fn is None or retail.read(original_fn, len(SEH3_PROLOGUE)) != SEH3_PROLOGUE:
+            continue
+        if image.read(linked_fn, len(SEH3_PROLOGUE)) != SEH3_PROLOGUE:
+            continue
+        original_va = retail.dword(original_fn + len(SEH3_PROLOGUE))
+        linked_va = image.dword(linked_fn + len(SEH3_PROLOGUE))
+        for owner, name in native.get(linked_va, ()):
+            old_name = scopes.get((original_va, owner))
+            if old_name is None:
+                continue
+            original = scope_offsets(retail, original_va, original_fn)
+            if original is not None and original == scope_offsets(image, linked_va, linked_fn):
+                aliases[owner, old_name].add((name, linked_va))
+    return {key: next(iter(matches)) for key, matches in aliases.items() if len(matches) == 1}
+
+
+def scope_offsets(image, va, function):
+    """Check that the table is file-backed and its two handlers point into code."""
+    rodata = image.section(".rdata")
+    text = image.section(".text")
+    if rodata is None or text is None or not rodata[1] <= va <= rodata[1] + min(rodata[2], rodata[4]) - 12:
+        return None
+    enclosing, first, second = struct.unpack("<III", image.read(va, 12))
+    if enclosing != 0xffffffff or any(not function <= a < text[1] + text[2] for a in (first, second)):
+        return None
+    return first - function, second - function
+
+def compare_initialisers(retail, image, contributions, linked, names):
+    """Compare all retail registrations, including ones the pinned source-data link did not place."""
+    _, start, _, _, raw_size = retail.section(".data")
+    original = sorted((slot, fn) for fn, slots in scan_initialiser_slots(start, raw_size, retail.dword).items()
+                      for slot in slots)
+    first_l, length = next(((va, size) for name, va, size in contributions if name == ".CRT$XCU"), (0, 0))
+    actual = {va: image.dword(va) for va in range(first_l, first_l + length, 4)}
+    slots = defaultdict(deque)
+    for va, fn in actual.items():
+        if fn is not None:
+            slots[fn].append(va)
+    found, missing = [], []
+    for va, fn in original:
+        candidates = slots.get(linked.get(fn))
+        if candidates:
+            found.append((va, candidates.popleft()))
+        else:
+            missing.append((va, fn))
+    unused = set(actual).difference(va for _, va in found)
+    extra = [" ".join(names.get(actual[va], [f"0x{actual[va]:08X}"])) if actual[va] is not None else "<unreadable>"
+             for va in sorted(unused)]
+    first_r = start + 4
     exact = [r - first_r == l - first_l for r, l in found]
-    return {"original_slots": len(rows), "linked_slots": xcu[1] // 4 if xcu else 0, "found": len(found),
+    return {"original_slots": len(original), "linked_slots": len(actual), "found": len(found),
             "exact_slot": sum(exact), "first_drift": next((r for r, e in zip(found, exact) if not e), None),
             "in_order": len(order_probe.longest_increasing([l for _, l in found])),
             "exact_spacings": sum(b[1] - a[1] == b[0] - a[0] for a, b in zip(found, found[1:])),
-            "linked_without_original_slot": extra}
+            "missing_original_slots": missing, "linked_without_original_slot": extra}
 
 
-def compare_thunks(thunks, rows):
+def compare_thunks(thunks, rows, image=None):
     """Import thunks in .text: [name, original VA] against the map's address for the name."""
     by_name = defaultdict(set)
+    wanted = {name for name, _ in thunks}
+    iat_rva, iat_size = image.directories[12] if image is not None else (0, 0)
     for owner, name, va in rows:
+        if name not in wanted:
+            continue
         if owner.endswith(".dll"):
             by_name[name].add(va)
+        elif iat_size:
+            # The initial run may be an explicit object. Check the linked
+            # instruction and its IAT operand before counting that symbol.
+            code = image.read(va, 6)
+            if code and code[:2] == b"\xff\x25":
+                offset = struct.unpack_from("<I", code, 2)[0] - image.base - iat_rva
+                if 0 <= offset <= iat_size - 4 and offset % 4 == 0:
+                    by_name[name].add(va)
     pairs = sorted((va, next(iter(by_name[name])) if len(by_name.get(name, ())) == 1 else None)
                    for name, va in thunks)
     placed = [p for p in pairs if p[1] is not None]
@@ -395,6 +481,42 @@ def unknown_bytes(pieces, retail):
     return {name: retail.section(name)[2] - covered[name] for name in (".rdata", ".data") if retail.section(name)}
 
 
+def file_backed_gaps(pieces, retail):
+    """Find uncovered file-backed spans and count the nonzero bytes in each."""
+    by_section = defaultdict(list)
+    for section, va, size, *_ in pieces:
+        if size > 0:
+            by_section[section].append((va, va + size))
+
+    result = {}
+    for name in (".rdata", ".data"):
+        section = retail.section(name)
+        if section is None:
+            continue
+        _, start, virtual_size, _, raw_size = section
+        end = start + min(virtual_size, raw_size)
+        cursor = start
+        gaps = []
+        for lo, hi in sorted(by_section[name]):
+            if hi <= cursor or lo >= end:
+                continue
+            if lo > cursor:
+                gaps.append((cursor, lo))
+            cursor = min(end, hi)
+        if cursor < end:
+            gaps.append((cursor, end))
+
+        spans = []
+        for lo, hi in gaps:
+            size = hi - lo
+            spans.append({"address": lo, "size": size, "nonzero": size - retail.read(lo, size).count(0)})
+        spans.sort(key=lambda span: (-span["nonzero"], span["address"]))
+        result[name] = {"bytes": sum(span["size"] for span in spans),
+                        "nonzero": sum(span["nonzero"] for span in spans),
+                        "spans": spans}
+    return result
+
+
 def unmeasured(objects, known):
     """Data definitions of the project's objects that the original's placement does not name:
     {section: count} and the most frequent names."""
@@ -411,16 +533,19 @@ def unmeasured(objects, known):
     return dict(count.most_common()), names.most_common(SAMPLES)
 
 
-def report(placement, retail_data, image_data, map_text, objects, linked, thunks=()):
+def report(placement, retail_data, image_data, map_text, objects, linked, thunks=(), *, archives=()):
     """Data layout of an unpinned link against the original. `placement` is a source-data link's
     placement.json; `linked` maps each manifest function's original address to its linked address."""
     retail, image = Image(retail_data), Image(image_data)
     contributions, rows = read_map(map_text)
-    symbols = object_symbols(objects, rows, image)
+    _, qualified_rows = read_map(map_text, qualify_libraries=True)
+    symbols = object_symbols(objects, qualified_rows, image, members=library_objects(archives, qualified_rows))
     project = {p.name.lower() for p in objects}
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
     ordinary = [s for s in placed if s["kind"] not in SEPARATE]
+    scopes = scope_table_aliases(ordinary, retail, image, linked, symbols)
+    symbols.update({key: va for key, (_, va) in scopes.items()})
     data_start = retail.section(".data")[1]
     initialised_end = max((s["va"] + s["size"] for s in ordinary if s["kind"] != "bss" and s["va"] >= data_start),
                           default=data_start)
@@ -438,14 +563,15 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     for owner, name, va in rows:
         names[va].append(f"{owner}:{name}")
     known = {(owner_name(s["object"]), normal_name(s["name"])) for s in placed} | {normal_name(s["name"]) for s in placed}
+    known.update((owner, native_name) for (owner, _), (native_name, _) in scopes.items())
     counts, common = unmeasured(objects, known)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
             "supplied_by_other_object": moved,
-            "initialisers": compare_initialisers([s for s in placed if s["kind"] == "initialiser"],
-                                                 retail, image, contributions, linked, names),
+            "initialisers": compare_initialisers(retail, image, contributions, linked, names),
             "imports": compare_imports(retail, image),
-            "import_thunks": compare_thunks(thunks, rows),
+            "import_thunks": compare_thunks(thunks, rows, image),
             "headers": headers(retail, image),
             "original_bytes_without_source": unknown_bytes(placement.get("pieces", ()), retail),
+            "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail),
             "project_data_without_original_address": counts,
             "project_data_without_original_address_common": common}
