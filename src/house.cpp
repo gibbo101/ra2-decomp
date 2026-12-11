@@ -4166,6 +4166,8 @@ void HouseClass::Write_All(CCINIClass & ini)
 // FUNCTION: GAMEMD 0x00501210
 void HouseClass::Write_INI(CCINIClass & ini)
 {
+	static const int _credits_per_ini_unit = 100;
+
 	char name[20];
 	strcpy(name, IniName);
 
@@ -4173,7 +4175,7 @@ void HouseClass::Write_INI(CCINIClass & ini)
 
 	ini.Put_String(name, "Country", Class->IniName);
 	ini.Put_Int(name, "TechLevel", Control.TechLevel);
-	ini.Put_Int(name, "Credits", (int)(Control.InitialCredits / 100));
+	ini.Put_Int(name, "Credits", (int)(Control.InitialCredits / _credits_per_ini_unit));
 	ini.Put_Int(name, "IQ", Control.IQ);
 	ini.Put_SourceType(name, "Edge", Control.Edge);
 	ini.Put_Bool(name, "PlayerControl", IsPlayerControl);
@@ -5537,13 +5539,18 @@ void HouseClass::Mark_Scouted(HouseClass const * house)
 // FUNCTION: GAMEMD 0x005048A0
 void HouseClass::FUN_005048A0(int index)
 {
+	static const int _minimum_water_cells = 3000;
+	static const int _inner_search_radius = 25;
+	static const int _outer_search_radius = 30;
+	static const int _dummy_node_spacing = 3;
+
 	int i;
 
 	Cell center = Get_Base_Center();
 	int zone = Map.Get_Cell_Zone(&center, MZONE_NORMAL, false);
 	Cell start = Map.Nearby_Location(center, SPEED_FOOT, zone, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true, Cell(0, 0));
 	int waterzone = -1;
-	if (Map.Find_Largest_Water_Zone(&waterzone) < 3000) {
+	if (Map.Find_Largest_Water_Zone(&waterzone) < _minimum_water_cells) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
 		return;
@@ -5560,7 +5567,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 
 	DynamicVectorClass<Cell> cells;
-	Map.Find_Water_Cells_Around(&center, 25, 30, MZONE_WATER, waterzone, &cells, width, height);
+	Map.Find_Water_Cells_Around(&center, _inner_search_radius, _outer_search_radius, MZONE_WATER, waterzone, &cells, width, height);
 	if (cells.Count() == 0) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
@@ -5631,7 +5638,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 	for (i = first; i < path->Length; i++) {
 		if (counter == 0) {
-			counter = 3;
+			counter = _dummy_node_spacing;
 			Base.Nodes.Insert_After(BaseNodeClass(dummy, cell), after);
 			after++;
 		} else {
@@ -6123,14 +6130,16 @@ Cell Clamp_Cell(Rect const & bounds, Cell const & cell)
 // FUNCTION: GAMEMD 0x00506D50
 void HouseClass::Calculate_Defense_Values(BuildingClass const * building, int value, int * values, Rect const & area) const
 {
+	static const int _defense_radius = 6;
+
 	if (value <= 0) value = 1;
 
 	Cell center = building->PositionCoord.As_Cell();
 
-	int x_min = MAX(center.X - 6, area.X);
-	int x_max = MIN(area.X + area.Width, center.X + 6);
-	int y_min = MAX(center.Y - 6, area.Y);
-	int y_max = MIN(area.Y + area.Height, center.Y + 6);
+	int x_min = MAX(center.X - _defense_radius, area.X);
+	int x_max = MIN(area.X + area.Width, center.X + _defense_radius);
+	int y_min = MAX(center.Y - _defense_radius, area.Y);
+	int y_max = MIN(area.Y + area.Height, center.Y + _defense_radius);
 
 	for (int y = y_min; y < y_max; ++y) {
 		for (int x = x_min; x < x_max; ++x) {
