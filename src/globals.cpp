@@ -40,12 +40,6 @@ bool VisceroidsAsSnoBees = false;
 int Frame = 0;
 int _dialog_count;
 SpecialClass Special;
-DSurface * SidebarSurface;
-Surface * VisibleSurface;
-Surface * HiddenSurface;
-Surface * AlternateSurface;
-Surface * LogicalSurface;
-DSurface * CompositeSurface;
 
 unsigned int ScenarioCRC;
 int ScenarioInit;

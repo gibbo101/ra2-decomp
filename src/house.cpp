@@ -2596,7 +2596,7 @@ void HouseClass::MPlayer_Defeated(void)
 		if (!Class->IsMultiplayPassive) {
 			Houses[HeapID]->MapIsClear = true;
 			DebugString("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
-			if (this != DAT_00AC1198) {
+			if (this != ObserverHouse) {
 				swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 5017), UIName);
 				Session.Messages.Add_Message(NULL, 0, txt, Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 				VoxClass::Play("EVA_PlayerDefeated", -1, -1);

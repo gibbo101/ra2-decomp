@@ -92,7 +92,7 @@ def code_sections(obj):
             continue
         data = obj[rawptr:rawptr + rawsize]
         mask = bytearray(rawsize)
-        calls, pointers = [], []
+        calls, pointers, local_calls = [], [], []
         for r in range(nreloc):
             roff, target, rtype = struct.unpack_from("<IIH", obj, relptr + 10 * r)
             if roff + 4 <= rawsize and target in externals and externals[target][1] != i + 1:
@@ -100,13 +100,16 @@ def code_sections(obj):
                     calls.append((roff, externals[target][0]))
                 elif rtype == coffgen.REL_DIR32:
                     pointers.append((roff, externals[target][0]))
+            if (rtype == coffgen.REL_REL32 and roff + 4 <= rawsize and target in statics
+                    and statics[target][0] != i + 1):
+                local_calls.append((roff, *statics[target]))
             for k in range(RELOC_SIZES.get(rtype, 0)):
                 if roff + k < rawsize:
                     mask[roff + k] = 1
         align = 1 << (((flags >> 20) & 0xF) - 1) if (flags >> 20) & 0xF else 16
         out.append({"index": i + 1, "size": rawsize, "align": align, "data": data, "mask": bytes(mask),
                     "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []),
-                    "calls": calls, "pointers": pointers})
+                    "calls": calls, "pointers": pointers, "local_calls": local_calls})
     return out
 
 
@@ -169,8 +172,25 @@ def rel32_target(section, tail, pos, offset):
     return pos + offset + 4 + delta - addend
 
 
-def referenced_sections(sections, tail, functions, placed):
-    """Anchor ambiguous bodies with a named function extent and a caller's COFF REL32.
+def local_call_claims(sections, tail, placed):
+    """Bind an ambiguous static helper by a unique caller in the same archive member."""
+    by_section = {(sec["member_key"], sec["index"]): sec
+                  for sec in sections if "index" in sec}
+    claims = set()
+    for caller in sections:
+        if not caller.get("local_calls") or len(caller["cands"]) != 1:
+            continue
+        (position,) = caller["cands"]
+        if placed.get(caller["id"]) != position:
+            continue
+        for offset, target_index, value in caller["local_calls"]:
+            target = by_section.get((caller["member_key"], target_index))
+            if target is None or not 0 <= value < target["size"]:
+                continue
+            start = rel32_target(caller, tail, position, offset) - value
+            if start in target["cands"]:
+                claims.add((target["id"], start, start + target["size"]))
+    return claims
 
 
 def referenced_sections(sections, tail, functions, placed):

@@ -968,7 +968,7 @@ extern MixFileClass * DAT_00884E24;
 extern MixFileClass * DAT_00884E28;
 extern MixFileClass * DAT_00884E2C;
 struct VirtualObject { virtual ~VirtualObject(); };
-VirtualObject * DAT_00884E30;
+extern VirtualObject * DAT_00884E30;
 extern MixFileClass * DAT_00884E34;
 extern MixFileClass * DAT_00884E38;
 extern MixFileClass * DAT_00884E3C;

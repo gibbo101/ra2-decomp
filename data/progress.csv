@@ -14147,7 +14147,7 @@ address,name,result,size,source,symbol
 0x006CADB0,_$E35,MATCH,15,src/super.cpp,_$E35
 0x006CADC0,_$E38,MATCH,18,src/super.cpp,_$E38
 0x006CADE0,_$E41,MATCH,26,src/super.cpp,_$E41
-0x006CAE00,Init_006CAE00,MATCH,191,src/super.cpp,_$E155
+0x006CAE00,_$E155,MATCH,191,src/super.cpp,_$E155
 0x006CAEC0,SuperClass::SuperClass,MATCH,199,src/super.cpp,??0SuperClass@@QAE@XZ
 0x006CAF90,SuperClass::SuperClass,MATCH,389,src/super.cpp,??0SuperClass@@QAE@PAVSuperWeaponTypeClass@@PAVHouseClass@@@Z
 0x006CB120,SuperClass::~SuperClass,MATCH,443,src/super.cpp,??1SuperClass@@UAE@XZ
@@ -14287,9 +14287,9 @@ address,name,result,size,source,symbol
 0x006D04A0,TabClass::Add_Command_Buttons,MATCH,38,src/tab.cpp,?Add_Command_Buttons@TabClass@@QAEXXZ
 0x006D04D0,TabClass::Remove_Command_Buttons,MATCH,31,src/tab.cpp,?Remove_Command_Buttons@TabClass@@QAEXXZ
 0x006D04F0,TabClass::Activate,MATCH,396,src/tab.cpp,?Activate@TabClass@@UAE_NH@Z
+0x006D0680,TabClass::AI,MATCH,822,src/tab.cpp,?AI@TabClass@@UAEXAAW4KeyNumType@@ABVPoint2D@@@Z
 0x006D09C0,SetToolTip,MATCH,83,src/tab.cpp,?SetToolTip@@YIXPAVShapeButtonClass@@PBD@Z
 0x006D0A20,TabClass::Draw_It,MATCH,1063,src/tab.cpp,?Draw_It@TabClass@@UAEX_N@Z
-0x006D0680,TabClass::AI,MATCH,822,src/tab.cpp,?AI@TabClass@@UAEXAAW4KeyNumType@@ABVPoint2D@@@Z
 0x006D0E50,_$E145,MATCH,1,src/tab.cpp,_$E145
 0x006D0E60,TabClass::Draw_Credits_Tab,MATCH,90,src/tab.cpp,?Draw_Credits_Tab@TabClass@@QAEXXZ
 0x006D0EC0,TabClass::Flash_Money,MATCH,53,src/tab.cpp,?Flash_Money@TabClass@@QAEXXZ
@@ -19275,13 +19275,13 @@ address,name,result,size,source,symbol
 0x007BA2C0,Block_Mouse,MATCH,48,src/wwmous.cpp,?Block_Mouse@@YIXXZ
 0x007BA2F0,FUN_007BA2F0,MATCH,13,src/wwmous.cpp,?FUN_007BA2F0@@YAXXZ
 0x007BA300,??_GMouse@@UAEPAXI@Z,MATCH,32,src/wwmous.cpp,??_GMouse@@UAEPAXI@Z
-0x007BA3A0,??_GWWMouseClass@@UAEPAXI@Z,MATCH,30,src/wwmous.cpp,??_GWWMouseClass@@UAEPAXI@Z
 0x007BA320,WWMouseClass::Is_Hidden,MATCH,11,src/wwmous.cpp,?Is_Hidden@WWMouseClass@@UBE_NXZ
 0x007BA330,WWMouseClass::Is_Captured,MATCH,4,src/wwmous.cpp,?Is_Captured@WWMouseClass@@UBE_NXZ
 0x007BA340,WWMouseClass::Get_Mouse_X,MATCH,4,src/wwmous.cpp,?Get_Mouse_X@WWMouseClass@@UBEHXZ
 0x007BA350,WWMouseClass::Get_Mouse_Y,MATCH,4,src/wwmous.cpp,?Get_Mouse_Y@WWMouseClass@@UBEHXZ
 0x007BA360,WWMouseClass::Get_Mouse_Point,MATCH,18,src/wwmous.cpp,?Get_Mouse_Point@WWMouseClass@@UBE?AVPoint2D@@XZ
 0x007BA380,WWMouseClass::Set_Mouse_Point,MATCH,17,src/wwmous.cpp,?Set_Mouse_Point@WWMouseClass@@UAEXHH@Z
+0x007BA3A0,??_GWWMouseClass@@UAEPAXI@Z,MATCH,30,src/wwmous.cpp,??_GWWMouseClass@@UAEPAXI@Z
 0x007BA3C0,BufferPipe::Put,MATCH,88,src/xpipe.cpp,?Put@BufferPipe@@UAEHPBXH@Z
 0x007BA420,FilePipe::~FilePipe,MATCH,48,src/xpipe.cpp,??1FilePipe@@UAE@XZ
 0x007BA450,FilePipe::End,MATCH,39,src/xpipe.cpp,?End@FilePipe@@UAEHXZ

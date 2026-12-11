@@ -119,7 +119,7 @@ void __fastcall FUN_005C9850(HWND dialog, int id, int value)
 	SendMessage(item, 0x4b2, 0, (LPARAM)text);
 }
 
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 #include "dbgprint.h"
 
 // FUNCTION: GAMEMD 0x005C98A0

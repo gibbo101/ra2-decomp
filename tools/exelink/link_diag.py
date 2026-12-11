@@ -23,7 +23,8 @@ the COMDATs the original does not contain. With --retail-order it also compares 
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
 link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
 --retail-order also places data-only objects between their original neighbours when their
-contributions can be verified.
+contributions can be verified. It binds verified project vtable slots to the original game's
+pure virtual handler.
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
 stages the descriptor and lookup tables in retail order. With --retail-order it
@@ -393,7 +394,7 @@ def data_layout_report(out, objects, linked, placement):
     thunks = json.loads(report_file.read_text()).get("thunk_names", []) if report_file.is_file() else []
     return data_layout.report(json.loads(placement.read_text()), paths.RETAIL.read_bytes(),
                               (out / "strict.exe").read_bytes(), (out / "strict.map").read_text(encoding="latin-1"),
-                              object_paths(objdir), linked, thunks,
+                              objects, linked, thunks,
                               archives=[paths.LIBDIR / name for name in TOOL_LIBS])
 
 
@@ -442,16 +443,78 @@ def manifest_includes(objects, rows):
     return [f'"/INCLUDE:{name}"' for name in sorted(found)]
 
 
+def stage_retail_inputs(objects, objdir, out, placement):
+    """The objects in retail order, with each verified per-object code and data restoration staged."""
+    import native_bss
+    import native_callbacks
+    import native_comdats
+    import native_fastmath
+    import native_mapgen_literal
+    import native_purecall
+    import native_readonly_data
+    import native_readonly_literals
+    import native_startup
+    import native_voc
+    import native_vqa_data
+    import retail_aliases
+    from hybrid import Retail
+
+    rows = project_rows()
+    read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
+    objects = retail_object_order(objdir, objects, rows, placement)
+    # Stages that find their objects by source path also accept the copies earlier stages wrote.
+    objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
+    objects = native_comdats.stage(objects, objdir, out, rows)
+    prior = (out / "reconstructed", out / "ordered-comdats")
+    objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
+    prior += (out / "retail-aliases",)
+    objects = native_purecall.stage(objects, objdir, out, placement, prior)
+    prior += (out / "retail-purecall",)
+    objects = native_startup.stage(objects, objdir, out, rows, prior)
+    objects = native_callbacks.stage(objects, out, rows)
+    objects = native_voc.stage(objects, out, rows)
+    objects = native_bss.stage(objects, objdir, out, placement)
+    objects = native_fastmath.stage(objects, out)
+    objects = native_vqa_data.stage(objects, out)
+    objects = native_readonly_data.stage(objects, out)
+    if read_retail is not None:
+        objects = native_readonly_literals.stage(objects, out, rows, read_retail)
+        objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
+    return objects
+
+
+def stage_retail_data(objects, objdir, out, placement):
+    """Staged copies that restore retail data contributions after the code order is fixed."""
+    import native_astar_data
+    import native_ccini_data
+    import native_filename_pools
+    import native_guids
+    import native_inheritance
+    import native_network_ports
+    import native_rtti
+    import native_rules_data
+    import native_scalar_data
+    import winasm_order
+
+    objects = native_rtti.stage(objects, out, placement)
+    objects = native_ccini_data.stage(objects, out, placement)
+    objects = native_guids.stage(objects, out)
+    objects = native_scalar_data.stage(objects, out)
+    objects = native_rules_data.stage(objects, out)
+    objects = native_inheritance.stage(objects, out)
+    objects = native_astar_data.stage(objects, out)
+    objects = native_network_ports.stage(objects, out)
+    objects = native_filename_pools.stage(objects, out)
+    return winasm_order.stage(objects, objdir, out, project_rows())
+
+
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
-             debug=False, import_options=(), placement=None):
+             debug=False, retail_imports=False, crt_layout=None, placement=None):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     objects = object_paths(objdir)
     if retail_order:
-        objects = retail_object_order(objdir, objects, project_rows(), placement)
-        import native_fastmath
-
-        objects = native_fastmath.stage(objects, out)
+        objects = stage_retail_inputs(objects, objdir, out, placement)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
@@ -465,19 +528,15 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
 
         lines.extend(f'"/INCLUDE:{name}"' for name in native_guids.retained_atl_guids(objects))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
-    lines += includes + list(import_options)
-    if retail_order:
-        import native_filename_pools
-
-        objects = native_filename_pools.stage(objects, out)
+    lines += includes
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
     if retail_order:
-        import winasm_order
-        objects = winasm_order.stage(objects, objdir, out, project_rows())
-    lines += [f'"{wine_path(o)}"' for o in objects]
+        objects = stage_retail_data(objects, objdir, out, placement)
+    runtime = TOOL_LIBS
+    staged = []
     if retail_imports:
         import imports_native
         catalog = paths.ROOT / "data/library.csv" if retail_order else None
@@ -605,18 +664,11 @@ def main(argv=None):
         placement = None
         if args.retail_order and args.placement.is_file():
             placement = json.loads(args.placement.read_text())
-        link = lambda options=(): run_link(objdir, out, args.strict, args.artwork_from, args.retail_order,
-                                           args.opt, args.keep_manifest, args.retail_debug, options, placement)
+        log, code, linked, library_names, objects = run_link(
+            objdir, out, args.strict, args.artwork_from, args.retail_order, args.opt, args.keep_manifest,
+            args.retail_debug, args.retail_imports, args.crt_layout, placement)
         if args.retail_imports:
-            options = retail_import_options(paths.RETAIL)
-            log, code, linked, library_names, objects = link(options)
             imports = {"links": 1, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
-            if linked and not imports["slots_match"]:
-                options = retail_import_options(paths.RETAIL, out / "strict.exe")
-                log, code, linked, library_names, objects = link(options)
-                imports = {"links": 2, "slots_match": linked and imports_match(paths.RETAIL, out / "strict.exe")}
-        else:
-            log, code, linked, library_names, objects = link()
     except (OSError, ValueError, VerifyError, subprocess.CalledProcessError) as exc:
         print(f"link_diag: {exc}", file=sys.stderr)
         return 2
