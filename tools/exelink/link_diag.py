@@ -294,6 +294,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         import native_rules_data
 
         objects = native_rules_data.stage(objects, out)
+        import native_inheritance
+
+        objects = native_inheritance.stage(objects, out)
     lines += [f'"{wine_path(o)}"' for o in objects]
     libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
     if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
