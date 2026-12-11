@@ -395,19 +395,25 @@ def _scan(path, parsed, final, address_of, resolver, retail, regions, search, in
     return accepted, rejected
 
 
-def initialiser_slots(retail):
-    """{entry value: [slot VA]} of the retail initialiser table: the dwords between the zero that opens
-    .data (__xc_a) and the next zero (__xc_z). Each entry is the address of a dynamic initialiser."""
-    start = retail.by_name[".data"][0]
-    slots, at = {}, start + 4
-    if struct.unpack("<I", retail.fill(start, 4))[0] != 0:
-        return slots
-    while True:
-        value, = struct.unpack("<I", retail.fill(at, 4))
+def scan_initialiser_slots(start, raw_size, dword):
+    """{entry value: [slot VA]} between the file-backed __xc_a and __xc_z sentinels."""
+    if raw_size < 8 or dword(start) != 0:
+        return {}
+    slots = {}
+    for at in range(start + 4, start + raw_size - 3, 4):
+        value = dword(at)
+        if value is None:
+            break
         if value == 0:
             return slots
         slots.setdefault(value, []).append(at)
-        at += 4
+    return {}
+
+
+def initialiser_slots(retail):
+    """Read the zero-delimited startup table at the start of the retail image's .data."""
+    start, _, _, raw_size = retail.by_name[".data"]
+    return scan_initialiser_slots(start, raw_size, lambda at: struct.unpack("<I", retail.fill(at, 4))[0])
 
 
 def jump_thunk_target(data, sections, symbols, symidx, names):
