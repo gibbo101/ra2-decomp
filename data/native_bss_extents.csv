@@ -2,6 +2,7 @@ object,retail_begin,retail_end,compiled_size
 bfiofile2.obj,0x0089C490,0x0089C4A8,20
 bittext.obj,0x0089C4B8,0x0089C4D0,20
 credits.obj,0x0089F860,0x0089F960,260
+egos.obj,0x008A0F58,0x008A3788,10284
 gadget.obj,0x008B3E78,0x008B3E98,36
 goptions.obj,0x00A8EDE0,0x00A8EE88,172
 laser.obj,0x00ABC718,0x00ABC8C0,416

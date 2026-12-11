@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import order_data_only, reorder
+from native_bss import block_entries, order_data_only, reorder
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -70,6 +70,19 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(new.sections[1:], old.sections[1:])
         self.assertEqual({s.name: s.value for s in new.symbols if s.name in bindings},
                          {"_first": 8, "_second": 0})
+
+    def test_only_confirmed_commons_outside_the_extent_are_ignored(self):
+        writer = ObjectWriter()
+        writer.add_common("_common", 4)
+        raw = writer.build()
+        extent = (0x900000, 0x900008, 8)
+        inside = [(0x900000, 4, "_first"), (0x900004, 4, "_second")]
+        matched = [*inside, (0x901000, 4, "_common")]
+        self.assertEqual(block_entries(raw, matched, None), matched)
+        self.assertEqual(block_entries(raw, matched, extent), inside)
+        for outlier in ((0x901000, 8, "_common"), (0x900006, 4, "_common"), (0x901000, 4, "_missing")):
+            with self.subTest(outlier=outlier):
+                self.assertEqual(block_entries(raw, [*inside, outlier], extent), [])
 
     def test_orders_a_standalone_definition_at_the_next_aligned_block(self):
         with TemporaryDirectory() as directory:
