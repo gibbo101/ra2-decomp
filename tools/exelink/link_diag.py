@@ -291,9 +291,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         lines.extend(f'"{wine_path(path)}"' for path in staged)
         if crt_layout is not None:
             import native_crt
-            staged_runtime, archives = native_crt.stage(json.loads(crt_layout.read_text()),
-                                                       [paths.LIBDIR / name for name in TOOL_LIBS],
+            layout = json.loads(crt_layout.read_text())
+            staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt")
+            if keep:
+                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:

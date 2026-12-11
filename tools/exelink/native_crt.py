@@ -103,3 +103,17 @@ def stage(layout, runtime, imports, directory):
     directory.mkdir(parents=True, exist_ok=True)
     return ([stage_runtime(path, directory, sections, labels) for path in runtime],
             stage_imports(imports, directory, thunks))
+
+
+def retained_symbols(layout, staged_imports):
+    """Keep the retail program thunks and each identified CRT contribution."""
+    sections, late_thunks, _ = subsection_order(layout)
+    names = set(late_thunks)
+    names.update(min(row["symbols"], key=lambda symbol: symbol[1])[0]
+                 for row in sections if row["symbols"])
+    for path in staged_imports:
+        if path.name != "native-program-thunks.obj":
+            continue
+        for section in code_sections(path.read_bytes()):
+            names.update(symbol for symbol, _, external in section["symbols"] if external)
+    return sorted(names)
