@@ -1686,6 +1686,7 @@ address,name,symbol,evidence
 0x00AC4A18,LEVEL_LEPTON_H,src/particle.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/particle.cpp initializes it; 6 references in 6 matched functions agree
 0x00AC4B62,$S158,src/planmgr.cpp::_$S158,Matched initializer _$E156 in src/planmgr.cpp initializes it; 6 references in 3 matched functions agree
 0x00B048A8,$S149,src/radar.cpp::_$S149,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
+0x00B048A8,$S148,src/radar.cpp::_$S148,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B04E18,CELL_NONE,src/rocket.cpp::_CELL_NONE,Matched initializer _$E32 in src/rocket.cpp initializes it; 6 references in 2 matched functions agree
 0x007F0CAC,RulesClass::Do_HouseTypes::HOUSES,src/rules.cpp::_?HOUSES@?1??Do_HouseTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
 0x007F0CD0,RulesClass::Do_OverlayTypes::OVERLAYTYPES,src/rules.cpp::_?OVERLAYTYPES@?1??Do_OverlayTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
