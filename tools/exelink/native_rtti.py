@@ -13,9 +13,11 @@ from native_comdats import code_signature, reorder
 
 # Complete spans of type descriptors in the CD link. Some runs are already
 # ordered in one compiler profile and need no staging there.
-COMMAND_START = 0x00803858
-COMMAND_END = 0x00804764
-COMMAND_NEXT = 0x00804768
+# Contribution start, payload end, next contribution, and its alignment.
+READONLY_RUNS = {
+    "display.obj": (0x007FFCCC, 0x007FFD4C, 0x007FFD4C, 4),
+    "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
+}
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
@@ -178,14 +180,15 @@ def readonly_symbols(obj):
             and obj.sections[s.section - 1].name == ".rdata$r"}
 
 
-def command_order(raw, obj, placement, earlier, read_retail):
-    """Require one complete run of command RTTI and verify each pointer by name."""
+def readonly_order(raw, obj, placement, earlier, read_retail, owner):
+    """Verify one complete RTTI run and the identity of every pointer."""
+    start, end, following, following_alignment = READONLY_RUNS[owner]
     selected = []
     anchors = defaultdict(set)
-    for section, va, size, name, kind, owner in placement["symbols"]:
+    for section, va, size, name, kind, compiled_in in placement["symbols"]:
         anchors[name].add(va)
-        if section == ".rdata" and COMMAND_START <= va < COMMAND_END:
-            if kind != "rtti" or owner != "init.obj":
+        if section == ".rdata" and start <= va < end:
+            if kind != "rtti" or compiled_in != owner:
                 return []
             selected.append((va, size, name))
     if not selected:
@@ -197,7 +200,7 @@ def command_order(raw, obj, placement, earlier, read_retail):
              and auxiliary == 1 and raw[symbol_table + 18 * i + 32] == COMDAT_ANY}
     original = readonly_symbols(obj)
     order = []
-    cursor = COMMAND_START
+    cursor = start
     for va, size, name in sorted(selected):
         section = original.get(name)
         if (section is None or section.number not in plain or name in earlier
@@ -224,20 +227,20 @@ def command_order(raw, obj, placement, earlier, read_retail):
         cursor = va + size
 
     chosen = set(order)
-    if cursor != COMMAND_END or len(chosen) != len(order) or order == sorted(order):
+    if cursor != end or len(chosen) != len(order) or order == sorted(order):
         return []
     copies = {section.number for name, section in original.items()
               if earlier.get(name) is not None and code_signature(obj, section) == earlier[name]}
     if any(section.name == ".rdata$r" and section.data and section.number not in chosen | copies
            for section in obj.sections[min(order) - 1:max(order)]):
         return []
-    compiled = COMMAND_START
+    compiled = start
     for number in sorted(order):
         section = obj.sections[number - 1]
         alignment = section_alignment(raw, number)
         compiled = ((compiled + alignment - 1) & -alignment) + len(section.data)
-    if (((compiled + 7) & ~7) != COMMAND_NEXT
-            or read_retail(cursor, COMMAND_NEXT - cursor) != bytes(COMMAND_NEXT - cursor)):
+    aligned_end = (compiled + following_alignment - 1) & -following_alignment
+    if aligned_end != following or read_retail(cursor, following - cursor) != bytes(following - cursor):
         return []
     return order
 
@@ -255,9 +258,10 @@ def stage(objects, out, placement=None):
         if b"??_R0" in raw:
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
-            if readonly_earlier is not None and path.name == "init.obj":
-                group = command_order(raw, obj, placement, readonly_earlier, retail.fill)
-                readonly_earlier = None
+            if readonly_earlier is not None and path.name in READONLY_RUNS:
+                group = readonly_order(raw, obj, placement, readonly_earlier, retail.fill, path.name)
+                if path.name == "init.obj":
+                    readonly_earlier = None
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
@@ -266,7 +270,7 @@ def stage(objects, out, placement=None):
                         path.write_bytes(changed)
                         raw, obj = changed, CoffObject(changed)
                         found = descriptors(raw, obj)
-            elif readonly_earlier is not None:
+            if readonly_earlier is not None:
                 for name, section in readonly_symbols(obj).items():
                     readonly_earlier.setdefault(name, code_signature(obj, section))
             if path.name in RUNS:

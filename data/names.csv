@@ -544,7 +544,7 @@ address,name,symbol,evidence
 0x008A03FC,DisplayClass::PlacementShapes,?PlacementShapes@DisplayClass@@0PBXB,Matched DisplayClass::One_Time 0x004A8850 stores PLACE.SHP here. Draw_Placement_Cursor draws its placement frames.
 0x0081CC70,CellClass::Wall_Update::_offsets,_?_offsets@?1??Wall_Update@CellClass@@QAEX_N@Z@4PAW4FacingType@@A,All five facing entries match the table addressed by both loops in CellClass::Wall_Update at 0x00480630
 0x0089F688,AdjacentCell,?AdjacentCell@@3QBVCell@@B,YRpp Unsorted.h AdjacentCell array; TibSun coord.cpp supplies the eight Cell offsets indexed in CellClass::Wall_Update at 0x00480630
-0x0081CC20,CellClass::Recalc_Attributes::_facings,_?_facings@?FK@??Recalc_Attributes@CellClass@@QAEXH@Z@4QBW4FacingType@@B,Recalc_Attributes indexes this four-entry tunnel-facing table at 0x0047D935. Its dwords 2/4/6/0 match FACING_E/S/W/N in the object and executable.
+0x0081CC20,CellClass::Recalc_Attributes::_facings,_?_facings@?FK@??Recalc_Attributes@CellClass@@QAEXH@Z@4PAW4FacingType@@A,Recalc_Attributes indexes this four-entry tunnel-facing table at 0x0047D935. Its dwords 2/4/6/0 match FACING_E/S/W/N in the object and executable.
 0x00B0CD48,ZPixelsPerLepton,,YRpp TacticalClass::AdjustForZ and the height factor used by 0x006D20E0 and 0x006DB095
 0x00842940,WaypointLinePattern,,16-byte five-on three-off pattern passed to Draw_Masked_Dashed_Line at 0x006DB155
 0x00B0E644,Tactical::Draw_Waypoints::mouseshapes,_?mouseshapes@?4??Draw_Waypoints@Tactical@@QAEX_N@Z@4PBVShapeSet@@B,Only referenced by the MOUSE.SHA lazy-load check and assignment and by its Draw_Shape call in 0x006DAD60

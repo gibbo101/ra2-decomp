@@ -1392,8 +1392,8 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 // FUNCTION: GAMEMD 0x004BDF00
 bool DSurface::DrawRGBMultiplyingLine(Rect const & cliprect, Point2D const & startpoint, Point2D const & endpoint, RGBClass const & color, float intensity, int start_depth, int end_depth)
 {
-	static const int _blend_shift = 7;
 	static const int _minimum_color = 8;
+	static const int _blend_shift = 7;
 	int r = (int)(color.Get_Red() * intensity);
 	int g = (int)(color.Get_Green() * intensity);
 	int b = (int)(color.Get_Blue() * intensity);
@@ -1703,7 +1703,9 @@ bool DSurface::Draw_Trail_Line(Rect const & cliprect, Point2D & startpoint, Poin
 	Point2D start;
 	Point2D end;
 
-	if (alpha >= 8) {
+	static const int _maximum_invisible_alpha = 7;
+
+	if (alpha >= _maximum_invisible_alpha + 1) {
 
 	Rect rect = Intersect(cliprect, Get_Rect());
 	if (rect.Width != 0 || rect.Height != 0) {

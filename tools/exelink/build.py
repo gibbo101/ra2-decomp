@@ -55,7 +55,7 @@ RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/dropship.cpp"}
 
 # /Z7 also retains compiler storage for these original read-only constants.
 RETAIL_CODEVIEW_SOURCES.update({
-    "src/dsurface.cpp", "src/fly.cpp", "src/mapgen.cpp", "src/revent.cpp", "src/vein.cpp",
+    "src/display.cpp", "src/dsurface.cpp", "src/fly.cpp", "src/mapgen.cpp", "src/revent.cpp", "src/vein.cpp",
 })
 
 

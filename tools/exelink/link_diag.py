@@ -498,6 +498,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_scalar_data
     import native_shared_globals
     import native_table_order
+    import native_vendor_string
     import winasm_order
     from hybrid import Retail
 
@@ -519,6 +520,7 @@ def stage_retail_data(objects, objdir, out, placement):
         objects = native_atl_version.place_dispatch_guid(objects, out, read_retail)
         objects = native_atl_version.stage(objects, out, read_retail)
         objects = native_shared_globals.stage(objects, out, rows, read_retail)
+        objects = native_vendor_string.stage(objects, out, rows, read_retail)
     return objects
 
 
