@@ -281,7 +281,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         lines.append(f'"{wine_path(resources)}"')
     if retail_order:
         import winasm_order
-        objects = winasm_order.stage(objects, objdir, out)
+        objects = winasm_order.stage(objects, objdir, out, project_rows())
     lines += [f'"{wine_path(o)}"' for o in objects]
     libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
     if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
