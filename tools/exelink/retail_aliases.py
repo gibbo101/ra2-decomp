@@ -165,6 +165,9 @@ def proved_aliases(objects, sources, manifest, addresses, read_retail=None):
 
 def stage(objects, objdir, out, catalog, prior_stages=()):
     """Rename only identical, independently verified ANY definitions on staged copies."""
+    if not objects:
+        return objects
+
     from check import decorated_addresses
 
     roots = (objdir, *prior_stages)
