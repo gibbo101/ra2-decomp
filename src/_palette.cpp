@@ -42,6 +42,11 @@ PaletteClass WaypointPalette;
 // _$E35
 PKey FastKey;
 
+extern char const Keys[] =
+	"[PublicKey]\n"
+	"1=AihRvNoIbTn85FZRYNZRcT+i6KpU+maCsEqr3Q5q+LDB5tH7Tz2qQ38V\n"
+	"\n";
+
 // SYNTHETIC: GAMEMD 0x0040D9F0 SYMBOL
 // _$E38
 Random2Class NonCriticalRandomNumber;
