@@ -952,7 +952,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
-extern ConvertClass * DAT_0087F6D0;
+extern ConvertClass * ObserverSidebarDrawer;
 extern MixFileClass * DAT_00884DD8;
 extern MixFileClass * DAT_00884DDC;
 extern MixFileClass * DAT_00884DF8;
@@ -1107,9 +1107,9 @@ void __cdecl Prog_End(void)
 		delete SidebarDrawer;
 		SidebarDrawer = NULL;
 	}
-	if (DAT_0087F6D0 != NULL) {
-		delete DAT_0087F6D0;
-		DAT_0087F6D0 = NULL;
+	if (ObserverSidebarDrawer != NULL) {
+		delete ObserverSidebarDrawer;
+		ObserverSidebarDrawer = NULL;
 	}
 	if (CameoDrawer != NULL) {
 		delete CameoDrawer;
