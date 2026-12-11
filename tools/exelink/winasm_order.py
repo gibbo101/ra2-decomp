@@ -30,6 +30,10 @@ BUFFER_START = 0x00877D20
 LINE_BUFFER_OFFSETS = {"TopLine": (0, 0), "BottomLine": (2560, 2560), "LineBuffer": (5120, 5124)}
 VQA_TABLE_START = 0x00879B30
 SOS_TABLE_START = 0x008759B0
+GENERAL_SOS_TABLE_START = 0x008758C4
+DEFORMATION_STATE_START = 0x008759A0
+DEFORMATION_STATE = {"_DeformPointHeight": 0, "_DeformPointWidth": 4,
+                     "_DeformPointXAdd": 8, "_DeformPointYAdd": 12}
 
 
 def configure(data, groups):
@@ -97,6 +101,34 @@ def codec_storage(raw, read_retail, address, size):
             or section.data != read_retail(address, size)):
         return None
     return section
+
+
+def align_deformation_state(objects, following, out, read_retail):
+    """Restore the checked boundary between the two SOS table contributions."""
+    index = objects.index(following)
+    if index < 2:
+        return objects
+    previous, path = objects[index - 2:index]
+    if (previous.name, path.name) != ("olsosdec.obj", "smartdeform_.obj"):
+        return objects
+    end = GENERAL_SOS_TABLE_START + 210
+    padding = DEFORMATION_STATE_START - end
+    if (read_retail(end, padding) != bytes(padding)
+            or codec_storage(previous.read_bytes(), read_retail, GENERAL_SOS_TABLE_START, 210) is None):
+        return objects
+    raw = path.read_bytes()
+    block = codec_storage(raw, read_retail, DEFORMATION_STATE_START, SOS_TABLE_START - DEFORMATION_STATE_START)
+    if block is None or section_alignment(raw, block.number) != 4:
+        return objects
+    symbols = {name: value for _, name, value, sec, storage, aux in read_symbols(raw)
+               if sec == block.number and storage == CLASS_EXTERNAL and not aux}
+    if symbols != DEFORMATION_STATE:
+        return objects
+    # The complete General SOS tables end at 0x00875996. LINK supplies the
+    # ten zero bytes to the 16-byte boundary before these assembled fields.
+    target = out / path.name
+    target.write_bytes(set_alignment(raw, block.number, 16))
+    return [target if obj == path else obj for obj in objects]
 
 
 def move_line_buffers(objects, source, out, read_retail):
@@ -179,6 +211,7 @@ def move_line_buffers(objects, source, out, read_retail):
     vqa.write_bytes(set_alignment(audio, successor.number, 16))
     buffers = directory / "winasm-data.obj"
     buffers.write_bytes(_coff([(".data", block.flags, block.data + bytes(4), [])], exports, bytes(names.table)))
+    objects = align_deformation_state(objects, previous, directory, read_retail)
     result = [winasm if path == source else vqa if path == following else path for path in objects]
     result.insert(position, buffers)
     return result
