@@ -1013,10 +1013,6 @@ void Print_MP_Stats(void)
 	}
 }
 
-char const * LayerName[LAYER_COUNT] = {
-	"Underground", "Surface", "Ground", "Air", "Top",
-};
-
 unsigned int ExceptionReturnStack;
 unsigned int ExceptionReturnAddress;
 unsigned int ExceptionReturnFrame;
