@@ -22,6 +22,8 @@
 #include "visual.hh"
 #include "zgrad.hh"
 
+EXTERN_C const IID IID_ILocomotion = {0x070F3290, 0x9841, 0x11D1, {0xB7, 0x09, 0x00, 0xA0, 0x24, 0xDD, 0xAF, 0xD1}};
+
 // SYNTHETIC: GAMEMD 0x0055A4B0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0055A4D0 SYMBOL
