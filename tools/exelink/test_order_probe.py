@@ -67,6 +67,20 @@ class OrderProbeTests(unittest.TestCase):
                     self.assertEqual(current[1], previous[1])
 
 
+    def test_codeview_keeps_default_objects_separate(self):
+        import build
+        import paths
+
+        sources = [paths.ROOT / "src/a.cpp"]
+        normal, _ = build.grouped_profile(None, sources)
+        codeview, _ = build.grouped_profile(None, sources, codeview=True)
+        grouped, grouped_sources = build.grouped_profile("*", sources)
+        grouped_codeview, grouped_codeview_sources = build.grouped_profile("*", sources, codeview=True)
+        self.assertEqual(len({normal, codeview, grouped, grouped_codeview}), 4)
+        self.assertEqual(normal, paths.OBJDIR)
+        self.assertEqual(grouped_sources, grouped_codeview_sources)
+
+
 class FullLayoutTests(unittest.TestCase):
     MAP = """ 0001:00000000       _first                     00401000 f   a.obj
  0001:00000010       _$E2                       00401010 f   audio.obj
