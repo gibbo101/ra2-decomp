@@ -532,7 +532,7 @@ address,name,symbol,evidence
 0x0087DE38,eClassBucket,,Seven by ten array of list heads cleared by AudioServiceAllEvents and scanned by bucketGetWeaker
 0x0087E1B8,audioCompressionAttribs,,Initialized by AudioEventSetUp; AudioServiceAllEvents adjusts and updates its volume level
 0x004055C0,AudioEventService,,Second event pass in AudioServiceAllEvents calls the per-event state machine
-0x0081CD4C,CellClass::Bounce_Direction::facing_lookup,_?facing_lookup@?1??Bounce_Direction@CellClass@@QBE?AW4FacingType@@ABVCoord@@@Z@4QBW43@B,Nine FacingType values identical in the object and gamemd.exe; lookup at 0x004848EE indexes from the center at 0x0081CD5C
+0x0081CD4C,CellClass::Bounce_Direction::facing_lookup,_?facing_lookup@?1??Bounce_Direction@CellClass@@QBE?AW4FacingType@@ABVCoord@@@Z@4PAW43@A,Nine FacingType values identical in the object and gamemd.exe; lookup at 0x004848EE indexes from the center at 0x0081CD5C
 0x0081CC30,CellClass::Draw_Overlay::_bridge_variation,_?_bridge_variation@?BB@??Draw_Overlay@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@@Z@4PAHA,Draw_Overlay 0x0047F6A0 indexes this four-by-four bridge frame table. All 16 dwords match the original data.
 0x00AA1060,SlopeZShapes,?SlopeZShapes@@3PAPAVShapeSet@@A,IsometricTileTypeClass::Clear_Z_Shapes 0x00549B30 clears all four consecutive shape pointers. Draw_Overlay indexes the same array by ramp.
 0x00B054D0,ColorSchemes,?ColorSchemes@@3V?$DynamicVectorClass@PAVColorScheme@@@@A,YRpp ColorScheme::Array. Draw_Overlay indexes the vector by the player color scheme and reads its converter.
@@ -4961,7 +4961,10 @@ address,name,symbol,evidence
 0x008B3FB8,CELL_SLOPE_ANGLE,src/gdlgsupp.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E37 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B4030,CELL_DIAG_SLOPE_ANGLE,src/gdlgsupp.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E40 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B40B4,BRIDGE_LEPTON_HEIGHT,src/gdlgsupp.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E43 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
-0x00822C54,Get_CPU_Type_Name::names,src/getcpu.cpp::_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4QBQBDB,In src/getcpu.cpp its; 1 reference in 1 matched function agrees
+0x007E89E8,FlyLocomotionClass::Process_Landing::_landing_pitch_step,src/fly.cpp::_?_landing_pitch_step@?1??Process_Landing@FlyLocomotionClass@@QAE_NXZ@4NB,The operand at 0x004CE8EF addresses the separately stored 0.02 pitch step.
+0x007F6620,VeinholeMonsterClass::AI::_idle_stage_chance,src/vein.cpp::_?_idle_stage_chance@?1??AI@VeinholeMonsterClass@@UAEXXZ@4NB,The operand at 0x0074CF8B addresses the original 0.004 probability.
+0x007F6628,VeinholeMonsterClass::AI::_attack_stage_chance,src/vein.cpp::_?_attack_stage_chance@?1??AI@VeinholeMonsterClass@@UAEXXZ@4NB,The operand at 0x0074D211 addresses the original 0.1 probability.
+0x00822C54,Get_CPU_Type_Name::names,src/getcpu.cpp::_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4PAPBDA,In src/getcpu.cpp its; 1 reference in 1 matched function agrees
 0x007E9B50,ISO_TILE_SIZE,src/globals.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/globals.cpp equal the exe's here; src/globals.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00A8EB58,PIXELS_PER_LEPTON,src/globals.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A8EB20,RAD_45,src/globals.cpp::_RAD_45,Matched initializer _$E11 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees

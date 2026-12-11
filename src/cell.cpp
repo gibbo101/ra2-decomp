@@ -3330,7 +3330,7 @@ FacingType CellClass::Bounce_Direction(Coord const & xorigin) const
 	int dx = CellID.X - origin.X;
 	int dy = CellID.Y - origin.Y;
 
-	static FacingType const facing_lookup[9] = {
+	static FacingType facing_lookup[9] = {
 		FACING_NW, FACING_N,    FACING_NE,
 		FACING_W,  FACING_NONE, FACING_E,
 		FACING_SW, FACING_S,    FACING_SE

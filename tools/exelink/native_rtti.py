@@ -20,6 +20,8 @@ COMMAND_NEXT = 0x00804768
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
+    "brain.obj": (0x00818C30, 0x00818C9D),
+    "building.obj": (0x00818CF8, 0x00818D7C),
     "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
@@ -46,6 +48,8 @@ RUNS = {
 COMPILED_ENDS = {
     "astar.obj": (0x008188AE,),
     "base.obj": (0x00818990,),
+    "brain.obj": (0x00818C99,),
+    "building.obj": (0x00818D7E,),
     "convert.obj": (0x0081F040,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
