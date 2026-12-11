@@ -54,7 +54,7 @@
 // SYNTHETIC: GAMEMD 0x005D5AA0 SYMBOL
 // _$E56
 
-static char const * DAT_007EED18 = "MultiplayerDialogSettings";
+static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
 extern char DAT_00889F64[];
 
 bool __fastcall FUN_0077D940(void);

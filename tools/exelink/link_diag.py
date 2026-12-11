@@ -273,6 +273,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
 
         read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
         objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
+        import native_readonly_data
+
+        objects = native_readonly_data.stage(objects, out)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
