@@ -1771,7 +1771,7 @@ extern unsigned char DAT_00A8ED6B;
 extern int DAT_00840A70;
 extern int DAT_00A8F784;
 extern unsigned char DAT_0089E3A0;
-namespace Game { unsigned char EnableMPSyncDebug; }
+namespace Game { extern unsigned char EnableMPSyncDebug; }
 extern bool DAT_00A8EDDC;
 int DAT_00B77E18;
 extern unsigned char DAT_008175B0;

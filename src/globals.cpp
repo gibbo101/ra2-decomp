@@ -45,6 +45,7 @@ Surface * AlternateSurface;
 Surface * LogicalSurface;
 DSurface * CompositeSurface;
 
+unsigned int ScenarioCRC;
 int ScenarioInit;
 class Buffer;
 Buffer * DAT_00A83DB8;
