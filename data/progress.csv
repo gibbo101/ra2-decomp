@@ -9182,8 +9182,8 @@ address,name,result,size,source,symbol
 0x005C2EF0,MPCooperative::StartingPositionsToHouseBaseCells2,MATCH,451,src/mpcoop.cpp,?StartingPositionsToHouseBaseCells2@MPCooperative@@UAE_N_N@Z
 0x005C30C0,MPCooperative::vt_entry_68,MATCH,343,src/mpcoop.cpp,?vt_entry_68@MPCooperative@@UAE_NXZ
 0x005C3220,MPCooperative::AllyTeams,MATCH,715,src/mpcoop.cpp,?AllyTeams@MPCooperative@@UAE_NXZ
-0x005C34F0,MPCooperative::FUN_005C34F0,MATCH,254,src/mpcoop.cpp,?FUN_005C34F0@MPCooperative@@QAEHXZ
-0x005C35F0,MPCooperative::FUN_005C35F0,MATCH,254,src/mpcoop.cpp,?FUN_005C35F0@MPCooperative@@QAEHXZ
+0x005C34F0,MPCooperative::RandomHumanCountryIndex,MATCH,254,src/mpcoop.cpp,?RandomHumanCountryIndex@MPCooperative@@UAEHXZ
+0x005C35F0,MPCooperative::RandomAICountryIndex,MATCH,254,src/mpcoop.cpp,?RandomAICountryIndex@MPCooperative@@UAEHXZ
 0x005C36F0,MPCooperative::vt_entry_8C,MATCH,5,src/mpcoop.cpp,?vt_entry_8C@MPCooperative@@UAE_NXZ
 0x005C3700,MPCooperative::IsAIAllowed,MATCH,3,src/mpcoop.cpp,?IsAIAllowed@MPCooperative@@UAE_NXZ
 0x005C3710,MPCooperative::vt_entry_A0,MATCH,1012,src/mpcoop.cpp,?vt_entry_A0@MPCooperative@@UAEX_N@Z
