@@ -11195,7 +11195,7 @@ void __fastcall FUN_00588AC0(MapClass * map)
 
 // TEMPLATE: GAMEMD 0x00589E20
 // ?Add_Object@?$HashTableClass@IUSubzoneConnectionStruct@@@@QAE_NHABU?$HashObject@IUSubzoneConnectionStruct@@@@@Z
-bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucket_index, ObjectType const & object)
+inline bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucket_index, ObjectType const & object)
 {
 	BucketType & bucket = Buckets[bucket_index];
 
@@ -11261,7 +11261,7 @@ bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucke
 // ??_G?$VectorClass@USubzoneTrackingStruct@@@@UAEPAXI@Z
 
 // FUNCTION: GAMEMD 0x0058A500
-SubzoneTrackingStruct & SubzoneTrackingStruct::operator=(const SubzoneTrackingStruct & that)
+inline SubzoneTrackingStruct & SubzoneTrackingStruct::operator=(const SubzoneTrackingStruct & that)
 {
 	Connections = that.Connections;
 	ParentSubzoneID = that.ParentSubzoneID;
