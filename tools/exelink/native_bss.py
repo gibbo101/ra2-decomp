@@ -237,7 +237,7 @@ def order_surface_storage(objects, rows, initialized_rows, retail):
             or any(sec.is_code or sec.relocs or sec.flags & SCN_LNK_COMDAT for sec in live)):
         return objects
 
-    start, end = 0x008872FC, 0x00887324
+    start, end = 0x008872FC, 0x00887328
     definitions = {(normal_name(sym.name), sym.value) for sym in obj.symbols
                    if sym.section == bss.number and sym.name != ".bss"}
     expected = {(name, va - start) for va, width, name, owner in rows

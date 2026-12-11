@@ -17,4 +17,7 @@ Surface * Unk2Surface;
 DSurface * CompositeSurface;
 Surface * PreviewSurface;
 
+class Tactical;
+Tactical * TacticalMap;
+
 bool HicolorFlag = true;
