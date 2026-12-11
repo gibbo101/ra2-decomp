@@ -78,7 +78,6 @@ char * DAT_008316D0 = "wolacpt.pcx";
 bool IsRandomMap = true;
 
 const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
-const COLORREF ColorMe = RGB(255, 255, 64);
 
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E2
@@ -5397,4 +5396,5 @@ const COLORREF ColorPrivAction = RGB(255, 0, 255);
 const COLORREF ColorAction     = RGB(255, 80, 48);
 const COLORREF ColorOp         = RGB(0, 255, 255);
 const COLORREF ColorPaged      = RGB(255, 255, 255);
+const COLORREF ColorMe = RGB(255, 255, 64);
 const COLORREF ColorNoJoin     = RGB(128, 128, 128);

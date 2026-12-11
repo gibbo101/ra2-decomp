@@ -77,8 +77,8 @@ short SineTable2[496];
 extern int IntensityTable[_INTENSITY_TABLE_SIZE];
 bool _tables_calculated;
 
-static const float WaveLengthFactor[] = { 1.0f, 1.05f, 1.05f, 1.0f };
 const float WaveStep = 0.05f;
+static const float WaveLengthFactor[] = { 1.0f, 1.05f, 1.05f, 1.0f };
 
 FacingType Facing_Between_Points(Point2D const & pt1, Point2D const & pt2);
 
