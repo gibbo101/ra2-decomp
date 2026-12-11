@@ -8,12 +8,12 @@ import unittest
 import crt_ident
 
 
-def obj_with_text(code, reloc_offsets=(), target=None):
+def obj_with_text(code, reloc_offsets=(), target=None, reloc_type=0x14):
     """Minimal COFF object with one .text section and one external symbol."""
     hdr_size, sec_hdr = 20, 40
     rawptr = hdr_size + sec_hdr
     relptr = rawptr + len(code)
-    relocs = b"".join(struct.pack("<IIH", o, int(target is not None), 0x14) for o in reloc_offsets)
+    relocs = b"".join(struct.pack("<IIH", o, int(target is not None), reloc_type) for o in reloc_offsets)
     symptr = relptr + len(relocs)
     sec = struct.pack("<8sIIIIIIHHI", b".text", 0, 0, len(code), rawptr, relptr, 0, len(reloc_offsets), 0,
                       0x60500020)
@@ -104,6 +104,70 @@ class CrtIdentTests(unittest.TestCase):
         placed, alive, inferred = crt_ident.identify(secs, bytes(100))
         self.assertEqual(placed, {0: 10, 1: 20})
         self.assertFalse(alive)
+
+    def test_archive_census_anchors_complete_body_with_corroborating_rel32(self):
+        # Relocation fields alone cannot distinguish these two five-byte bodies.
+        (section,) = crt_ident.code_sections(obj_with_text(b"\xe8\x02\0\0\0", [1], "_callee"))
+        section.update(id=0, cands=[0, 5], library="LIBCMT.LIB", member=r"build\test\func.obj")
+        tail = b"\xe8" + struct.pack("<i", 22 - 5) + b"\xe8" + struct.pack("<i", 32 - 10)
+        base = 0x400000
+        source = {"address": hex(base), "size": "5", "symbol": "_f",
+                  "library": "libcmt.lib", "object": "FUNC.OBJ"}
+        target = dict(source, address=hex(base + 20), symbol="_callee")
+        self.assertEqual(crt_ident.catalogue_sections([section], tail, [source, target], base), {0: 0})
+        for rows in (
+            [source],
+            [dict(source, size="4"), target],
+            [dict(source, library="libcpmt.lib"), target],
+            [dict(source, object="other.obj"), target],
+            [dict(source, symbol="_other"), target],
+            [source, dict(target, address=hex(base + 30))],
+            [source, target, dict(target, address=hex(base + 30))],
+            [source, dict(source, address=hex(base + 5)), target],
+        ):
+            with self.subTest(rows=rows):
+                self.assertFalse(crt_ident.catalogue_sections([section], tail, rows, base))
+
+    def test_archive_census_validates_data_pointer_and_addend(self):
+        (section,) = crt_ident.code_sections(obj_with_text(b"\xa1\xfc\xff\xff\xff\xc3", [1], "_locale", 6))
+        self.assertEqual(section["pointers"], [(1, "_locale")])
+        self.assertFalse(section["calls"])
+        section.update(id=0, cands=[0], library="LIBCMT.LIB", member="lconv.obj")
+        base = 0x400000
+        tail = b"\xa1" + struct.pack("<I", base + 0xFC) + b"\xc3"
+        library = [{"address": hex(base), "size": "6", "symbol": "_f",
+                    "library": "LIBCMT.LIB", "object": "lconv.obj"}]
+        data = {"address": hex(base + 0x100), "symbol": "_locale"}
+        self.assertEqual(crt_ident.catalogue_sections([section], tail, library, base, [data]), {0: 0})
+        wrong = dict(data, address=hex(base + 0x10C))
+        for rows in ([], [wrong], [data, wrong]):
+            with self.subTest(rows=rows):
+                self.assertFalse(crt_ident.catalogue_sections([section], tail, library, base, rows))
+
+    def test_catalogue_anchors_adjacent_public_entries_from_a_corroborated_caller(self):
+        caller = {"id": 0, "cands": [0], "size": 10, "library": "LIBCMT.LIB", "member": "caller.obj",
+                  "symbols": [("_caller", 0, True)], "data": bytes(10),
+                  "calls": [(1, "_src"), (6, "_copy")], "pointers": []}
+        copy = {"id": 1, "cands": [16], "size": 7, "library": "LIBCMT.LIB", "member": "copy.obj",
+                "symbols": [("_copy", 0, True), ("_append", 3, True)], "calls": [], "pointers": []}
+        clone = dict(copy, id=2, member="alias.obj")
+        sections = [caller, copy, clone]
+        base = 0x400000
+        tail = b"\xe8" + struct.pack("<i", 30 - 5) + b"\xe8" + struct.pack("<i", 16 - 10) + bytes(22)
+
+        def row(addr, size, name, obj):
+            return {"address": hex(base + addr), "size": str(size), "symbol": name, "library": "LIBCMT.LIB",
+                    "object": obj}
+
+        rows = [row(0, 10, "_caller", "caller.obj"), row(30, 2, "_src", "src.obj"),
+                row(16, 3, "_copy", "copy.obj"), row(19, 4, "_append", "copy.obj")]
+        self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows, base), {0: 0, 1: 16})
+        self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows[:-1], base), {0: 0})
+        self.assertFalse(crt_ident.catalogue_sections(sections, tail, rows[2:], base))
+        code_pointer = {"address": hex(base + 19), "symbol": "_append"}
+        self.assertEqual(crt_ident.catalogue_sections(sections, tail, rows[2:], base, [code_pointer]), {1: 16})
+        wrong = dict(code_pointer, address=hex(base + 20))
+        self.assertFalse(crt_ident.catalogue_sections(sections, tail, rows[2:], base, [code_pointer, wrong]))
 
     def test_identical_siblings_are_order_inferred(self):
         def sec(i, size, cands):
