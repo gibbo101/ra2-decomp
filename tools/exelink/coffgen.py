@@ -34,15 +34,16 @@ class ObjectWriter:
 
     def __init__(self):
         self.sections = []   # (section name, flags, data, external names, COMDAT, relocations)
+        self._label_offsets = {}  # (section number, name) -> interior label offset
         self.commons = []    # (name, size)
         self.anchor = []     # names the anchor table points at
         self.aliases = []    # (name, target) weak externals
         self.absolutes = []  # (name, va) absolute symbols (pinned retail addresses)
 
-    def add_code_comdat(self, names, size, align=16, fill=0xCC, section=".text", relocs=()):
+    def add_code_comdat(self, names, size, align=16, fill=0xCC, section=".text", relocs=(), interior_labels=()):
         """One .text COMDAT of `size` fill bytes (`fill`: a byte value, or a bytes object of
         exactly `size` bytes for retail-content stubs); names[0] is the COMDAT key,
-        the rest are extra external labels at offset 0 of the same section. relocs are
+        the rest are aliases at its start. interior_labels are (name, offset) pairs. relocs are
         (section offset, target symbol, COFF type), e.g. a library thunk's IAT relocation."""
         if not names or size <= 0:
             raise ValueError("a code stub needs at least one name and a positive size")
@@ -50,7 +51,11 @@ class ObjectWriter:
         content = bytes(fill) if isinstance(fill, (bytes, bytearray)) else bytes([fill]) * size
         if len(content) != size:
             raise ValueError("code stub fill must be exactly `size` bytes")
-        self.sections.append((section, flags, content, list(names), True, tuple(relocs)))
+        labels = list(interior_labels)
+        if any(not 0 <= offset < size for _, offset in labels):
+            raise ValueError("code label outside its COMDAT")
+        self.sections.append((section, flags, content, list(names) + [name for name, _ in labels], True, tuple(relocs)))
+        self._label_offsets.update({(len(self.sections), name): offset for name, offset in labels})
 
     def add_common(self, name, size):
         self.commons.append((name, max(1, size)))
@@ -100,7 +105,8 @@ class ObjectWriter:
             count += 2
             for ext in externals:
                 index[ext] = count
-                symbols += name_field(ext) + struct.pack("<IhHBB", 0, i, DT_FUNCTION, CLASS_EXTERNAL, 0)
+                value = self._label_offsets.get((i, ext), 0)
+                symbols += name_field(ext) + struct.pack("<IhHBB", value, i, DT_FUNCTION, CLASS_EXTERNAL, 0)
                 count += 1
         for name, size in self.commons:
             index[name] = count

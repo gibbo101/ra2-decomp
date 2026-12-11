@@ -140,6 +140,11 @@ def write_library(dll, exports, hints=None):
     members = descriptor_members(dll)
     for sym, ordinal in exports:
         members.append((short_import(dll, sym, ordinal, hints.get(sym, 0)), [sym, "__imp_" + sym]))
+    return write_archive(dll, members)
+
+
+def write_archive(dll, members):
+    """Archive members and the symbols through which LINK can extract each member."""
     member_name = dll + "/"
     longnames = b""
     if len(member_name) > 16:

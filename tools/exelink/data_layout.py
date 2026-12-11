@@ -404,12 +404,24 @@ def compare_initialisers(placed, retail, image, contributions, linked, names):
             "linked_without_original_slot": extra}
 
 
-def compare_thunks(thunks, rows):
+def compare_thunks(thunks, rows, image=None):
     """Import thunks in .text: [name, original VA] against the map's address for the name."""
     by_name = defaultdict(set)
+    wanted = {name for name, _ in thunks}
+    iat_rva, iat_size = image.directories[12] if image is not None else (0, 0)
     for owner, name, va in rows:
+        if name not in wanted:
+            continue
         if owner.endswith(".dll"):
             by_name[name].add(va)
+        elif iat_size:
+            # The initial run may be an explicit object. Check the linked
+            # instruction and its IAT operand before counting that symbol.
+            code = image.read(va, 6)
+            if code and code[:2] == b"\xff\x25":
+                offset = struct.unpack_from("<I", code, 2)[0] - image.base - iat_rva
+                if 0 <= offset <= iat_size - 4 and offset % 4 == 0:
+                    by_name[name].add(va)
     pairs = sorted((va, next(iter(by_name[name])) if len(by_name.get(name, ())) == 1 else None)
                    for name, va in thunks)
     placed = [p for p in pairs if p[1] is not None]
@@ -550,7 +562,7 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
             "initialisers": compare_initialisers([s for s in placed if s["kind"] == "initialiser"],
                                                  retail, image, contributions, linked, names),
             "imports": compare_imports(retail, image),
-            "import_thunks": compare_thunks(thunks, rows),
+            "import_thunks": compare_thunks(thunks, rows, image),
             "headers": headers(retail, image),
             "original_bytes_without_source": unknown_bytes(placement.get("pieces", ()), retail),
             "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail),
