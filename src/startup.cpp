@@ -350,7 +350,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 #include "filesystem.h"
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 #include "buff.h"
-Buffer * DAT_00A83DB8;
+extern Buffer * DAT_00A83DB8;
 HANDLE DAT_00B0BCE8;
 DWORD DAT_00B0BCEC;
 namespace Unsorted { HANDLE AppMutex; }

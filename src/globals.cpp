@@ -46,8 +46,11 @@ Surface * LogicalSurface;
 DSurface * CompositeSurface;
 
 int ScenarioInit;
+class Buffer;
+Buffer * DAT_00A83DB8;
 bool GameActive;
 bool GameInFocus = false;
+bool DAT_00A8ED81;
 
 SpecialDialogType SpecialDialog = SDLG_NONE;
 bool TacticalActive;
@@ -1572,6 +1575,7 @@ bool _special_dialog_flag = true;
 int LogicTriggerID;
 
 bool ScoresPresent;
+int DAT_00A8EC90;
 
 bool drag_select_aborted = false;
 

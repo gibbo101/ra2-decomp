@@ -156,7 +156,7 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #define GET_WHEEL_DELTA_WPARAM(wParam) ((short)HIWORD(wParam))
 #endif
 bool _MouseWheel;
-bool DAT_00A8ED81;
+extern bool DAT_00A8ED81;
 int IMEResult;
 wchar_t IMEResultString[257];
 extern Mouse * MouseCursor;

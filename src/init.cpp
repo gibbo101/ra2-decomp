@@ -2477,7 +2477,7 @@ bool Init_Bulk_Data(void)
 	return(Init_One_Time_Systems());
 }
 
-int DAT_00A8EC90;
+extern int DAT_00A8EC90;
 
 // FUNCTION: GAMEMD 0x005318C0
 bool Save_Recording_Values(CCFileClass & file)
