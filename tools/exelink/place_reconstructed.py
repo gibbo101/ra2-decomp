@@ -13,7 +13,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP
 from capstone.x86_const import X86_OP_IMM
 
 from coff import CoffObject
-from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, DT_FUNCTION, I386, REL_DIR32, REL_REL32,
+from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, DT_FUNCTION, I386, REL_DIR32, REL_REL32,
                      SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, read_symbols, section_alignment)
 
 
@@ -22,6 +22,9 @@ RELOCATION = struct.Struct("<IIH")
 LINE = struct.Struct("<IH")
 SYMBOL_SIZE = 18
 UNINITIALIZED_DATA = 0x80
+COMDAT_ASSOCIATIVE = 5
+CLASS_FUNCTION = 101
+DEBUG_SECTION = -2
 
 
 class Object:
@@ -90,8 +93,9 @@ class Object:
             h[7] = len(relocations)
             for relocation in relocations:
                 data.extend(RELOCATION.pack(*relocation))
+            h[6] = position + len(data) if lines else 0
+            h[8] = len(lines)
             if lines:
-                h[6] = position + len(data)
                 for n, line in enumerate(lines):
                     line_offsets[original[6] + LINE.size * n] = position + len(data)
                     data.extend(LINE.pack(*line))
@@ -230,7 +234,73 @@ def insert_routine(cpp_raw, asm_raw, previous, routine_name, following):
     return cpp.build()
 
 
-def place(objects, objdir, out, rows):
+
+def select_assembly(cpp, asm, routine_name, address, read_retail):
+    """Use an exact MASM definition in the conflicting C++ COMDAT's existing slot."""
+    first = cpp.externals.get(routine_name)
+    second = asm.externals.get(routine_name)
+    if not first or not second or min(first.section, second.section) <= 0 or first.value or second.value:
+        return None
+    host = cpp.coff.sections[first.section - 1]
+    donor = asm.coff.sections[second.section - 1]
+    if (first.type != DT_FUNCTION or not host.is_code or not donor.is_code
+            or not host.flags & SCN_LNK_COMDAT or host.relocs or donor.relocs
+            or not donor.data or len(donor.data) > len(host.data)
+            or any(s.section > 0 and s.index != second.index for s in asm.externals.values())
+            or any(s.number != donor.number and s.data and (not s.name.startswith(".debug$") or s.relocs)
+                   for s in asm.coff.sections)):
+        return None
+
+    definition = cpp.section_definition(host)
+    auxiliary = cpp.records[definition.index + 1]
+    if auxiliary[14] != COMDAT_ANY:
+        return None
+    markers = [s for s in cpp.coff.symbols
+               if s.section == host.number and s.index not in (definition.index, first.index)]
+    if any(s.storage != CLASS_FUNCTION or s.name not in (".bf", ".lf", ".ef") for s in markers):
+        return None
+
+    tail = host.data[len(donor.data):]
+    payload = donor.data + tail
+    if any(byte not in (0x90, 0xcc) for byte in tail) or payload != read_retail(address, len(host.data)):
+        return None
+
+    debug_sections = {}
+    for section in cpp.coff.sections:
+        if not section.flags & SCN_LNK_COMDAT:
+            continue
+        symbol = cpp.section_definition(section)
+        record = cpp.records[symbol.index + 1]
+        if record[14] != COMDAT_ASSOCIATIVE or struct.unpack_from("<H", record, 12)[0] != host.number:
+            continue
+        if (not section.name.startswith(".debug$")
+                or any(s.section == section.number and s.index != symbol.index for s in cpp.coff.symbols)):
+            return None
+        debug_sections[section.number] = symbol
+    removed = {s.index for s in markers} | {s.index for s in debug_sections.values()}
+    if any(r.symbol in removed for section in cpp.coff.sections if section.number not in debug_sections
+           for r in section.relocs):
+        return None
+
+    # Keep symbol indices and COMDAT selection, but discard the C++ source and
+    # frame records that describe the body being replaced.
+    cpp.data[host.number - 1] = payload
+    cpp.lines[host.number - 1] = []
+    struct.pack_into("<HI", auxiliary, 6, 0, 0)
+    if cpp.extents[first.index]:
+        struct.pack_into("<III", cpp.records[first.index + 1], 0, 0, len(donor.data), 0)
+    for marker in markers:
+        struct.pack_into("<Ih", cpp.records[marker.index], 8, 0, DEBUG_SECTION)
+    for number, symbol in debug_sections.items():
+        n = number - 1
+        cpp.data[n] = b""
+        cpp.relocations[n] = []
+        cpp.lines[n] = []
+        struct.pack_into("<IHHI", cpp.records[symbol.index + 1], 0, 0, 0, 0, 0)
+    return cpp.build()
+
+
+def place(objects, objdir, out, rows, *, read_retail=None):
     """Stage merged link inputs for single-routine reconstructions within one C++ object."""
     by_source = {p.relative_to(objdir).with_suffix("").as_posix(): p for p in objects}
     ordered = sorted(rows, key=lambda r: r["address"])
@@ -249,7 +319,12 @@ def place(objects, objdir, out, rows):
         if cpp is None or donor is None:
             continue
         data = replacements[cpp].read_bytes() if cpp in replacements else cpp.read_bytes()
-        merged = insert_routine(data, donor.read_bytes(), left["symbol"], entry["symbol"], right["symbol"])
+        assembly = donor.read_bytes()
+        merged = None
+        if read_retail:
+            merged = select_assembly(Object(data), Object(assembly), entry["symbol"], entry["address"], read_retail)
+        if merged is None:
+            merged = insert_routine(data, assembly, left["symbol"], entry["symbol"], right["symbol"])
         if merged is not None:
             target = out / "reconstructed" / cpp.relative_to(objdir)
             target.parent.mkdir(parents=True, exist_ok=True)
