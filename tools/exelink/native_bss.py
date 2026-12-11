@@ -39,7 +39,8 @@ def reorder(raw, bindings, extent=None, reserved=()):
     if machine != I386 or optional:
         return raw
     obj = CoffObject(raw)
-    sections = [s for s in obj.sections if s.name == ".bss" and s.data]
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data
+                and (not reserved or not s.flags & SCN_LNK_COMDAT)]
     if len(sections) != 1 or any(s.flags & SCN_LNK_NRELOC_OVFL for s in obj.sections):
         return raw
     section, = sections
@@ -64,7 +65,8 @@ def reorder(raw, bindings, extent=None, reserved=()):
 
     origin = min(address for address, _ in bindings.values())
     alignment = section_alignment(raw, section.number)
-    end = max(address + width for address, width in bindings.values())
+    end = extent[1] if extent is not None and reserved else max(
+        address + width for address, width in bindings.values())
     target_size = end - origin
     resizing = target_size != size
     if origin % alignment or end % alignment or ((resizing or reserved) and extent != (origin, end, size)):
@@ -216,7 +218,7 @@ def stage(objects, objdir, out, placement):
         entries = block_entries(original, entries, extent)
         if len(entries) >= 2:
             begin = min(address for address, _, _ in entries)
-            end = max(address + size for address, size, _ in entries)
+            end = extent[1] if reserved else max(address + size for address, size, _ in entries)
             bindings = {name: (address, size) for address, size, name in entries}
             overlap = any(va < end and va + size > begin and owner != path.name
                           for va, size, _, owner in rows)

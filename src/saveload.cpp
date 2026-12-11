@@ -1114,7 +1114,7 @@ extern AnimType Anims[19];
 extern double Arguments[19];
 extern bool Naval[19];
 }
-extern int DAT_00B07784;
+extern int ScenarioInputUnlockFrame;
 
 // FUNCTION: GAMEMD 0x0067F7E0
 int Save_Misc_Values(IStream * stream)
@@ -1209,7 +1209,7 @@ int Save_Misc_Values(IStream * stream)
 		return(res);
 	}
 
-	res = stream->Write(&DAT_00B07784, sizeof(DAT_00B07784), NULL);
+	res = stream->Write(&ScenarioInputUnlockFrame, sizeof(ScenarioInputUnlockFrame), NULL);
 	if (FAILED(res)) {
 		return(res);
 	}
@@ -1325,7 +1325,7 @@ int Load_Misc_Values(IStream * stream)
 		return(res);
 	}
 
-	res = stream->Read(&DAT_00B07784, sizeof(DAT_00B07784), NULL);
+	res = stream->Read(&ScenarioInputUnlockFrame, sizeof(ScenarioInputUnlockFrame), NULL);
 	if (FAILED(res)) {
 		return(res);
 	}

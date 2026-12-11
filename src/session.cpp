@@ -70,7 +70,6 @@ void Audio_Stop_Events(void);
 void Sound_Clear_Static(void);
 void Speech_Reset(void);
 void FUN_00752CA0(void);
-extern int DAT_00B07784;
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
@@ -545,6 +544,7 @@ void SessionOptionsClass::Read(CCINIClass & ini, char const * section, int defau
 }
 
 #include "_rand.h"
+int ScenarioInputUnlockFrame;
 bool DAT_00B07788;
 
 // FUNCTION: GAMEMD 0x006980C0
@@ -1850,7 +1850,7 @@ void SessionClass::Resume(void)
 		}
 		if (!Scen->IsInputLocked) {
 			Lock_Scenario_Input();
-			DAT_00B07784 = ::Frame + 3;
+			ScenarioInputUnlockFrame = ::Frame + 3;
 		}
 		if (!MouseCursor->Is_Captured()) {
 			MouseCursor->Capture_Mouse();
@@ -1882,7 +1882,7 @@ void SessionClass::Pause(void)
 			MouseCursor->Release_Mouse();
 		}
 		MouseCursor->Hide_Mouse();
-		DAT_00B07784 = 0;
+		ScenarioInputUnlockFrame = 0;
 	}
 }
 

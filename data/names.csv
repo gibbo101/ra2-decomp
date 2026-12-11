@@ -222,6 +222,7 @@ address,name,symbol,evidence
 0x00887310,AlternateSurface,,TibSun _surface.h AlternateSurface; YRpp DSurface::Alternate; GraphicMenu::Presentation clears this surface and takes its rectangle
 0x0088730C,HiddenSurface,,TibSun HiddenSurface (gscreen.h, _surface.h); YRpp DSurface::Hidden; read by 0x00642A60 and 0x00554400
 0x00643E90,ProgressScreenClass::Get_Current_Progress,,thiscall ret 4: PlayerProgress[i]/MainProgress, or MainProgress when index >= PlayerCount; called by SessionClass::Update_Progress 0x0069AE90
+0x00B07784,ScenarioInputUnlockFrame,?ScenarioInputUnlockFrame@@3HA,SessionClass::Resume at 0x0069BAB0 stores Frame + 3 here. Game::MainLoop reads it before unlocking scenario input.
 0x00B077B0,SHPHead,,head of the SHPReference list: the constructor 0x0069E430 links each new reference here; 0x0069E500/0x0069E180/0x0069E930 read it
 0x00B077B4,SHPCache,,"0x0069E210 tests, deletes (inline ~SHPStruct) and zeroes it"
 0x00B077B8,SHPCacheSize,,0x0069E210 zeroes it with the cache
