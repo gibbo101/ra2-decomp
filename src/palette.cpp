@@ -98,7 +98,7 @@ int PaletteClass::Closest_Color(RGBClass const & rgb) const
 
 #include "filesystem.h"
 
-char * DAT_00836464 = "PAL";
+char const * PaletteExtension = "PAL";
 
 class SchemeNode
 {
@@ -415,7 +415,7 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 	strcpy(path, name);
 	strcat(path, Theaters[Mode].Suffix);
 	strcat(path, ".");
-	strcat(path, DAT_00836464);
+	strcat(path, PaletteExtension);
 	strupr(path);
 
 	PaletteClass pal;

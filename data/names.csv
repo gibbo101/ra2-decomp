@@ -800,6 +800,9 @@ address,name,symbol,evidence
 0x00884E80,BlackPalette,?BlackPalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D900 initializes this 256-entry PaletteClass
 0x00885180,WaypointPalette,?WaypointPalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D9A0 initializes this 256-entry PaletteClass
 0x00885780,GamePalette,?GamePalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D8C0 initializes this 256-entry PaletteClass
+0x0083645C,SnowExtensionPointer,,Points to SNO at 0x00836470. Base RA2 has the same three extension pointers at 0x007EB5DC in snow/temperate/palette order.
+0x00836460,TemperateExtensionPointer,,Points to TEM at 0x0083646C. The corresponding base RA2 slot at 0x007EB5E0 points to TEM.
+0x00836464,PaletteExtension,?PaletteExtension@@3PBDB,SchemeLibrary::Generate reads this pointer at operand 0x0062764C to append PAL. The base RA2 palette module names its corresponding pointer PaletteExtension.
 0x00885A80,OriginalPalette,?OriginalPalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D940 initializes this 256-entry PaletteClass
 0x00885D80,WhitePalette,?WhitePalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D920 initializes this 256-entry PaletteClass
 0x00886380,SchemePalette,?SchemePalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D8E0 initializes this 256-entry PaletteClass
