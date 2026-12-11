@@ -2,6 +2,7 @@
 """Restore the retail offsets within completely verified native BSS blocks."""
 
 from collections import Counter, defaultdict
+import csv
 import struct
 
 from coff import CoffObject, STORAGE_EXTERNAL
@@ -13,18 +14,27 @@ import paths
 UNINITIALIZED_DATA = 0x80
 
 
-def dense(ranges, size, alignment):
+def dense(ranges, size, alignment, exact_padding=False):
     """Require a complete block, with room only for ordinary alignment between variables."""
     cursor = 0
     for start, width in sorted(ranges):
         if width <= 0 or not 0 <= start - cursor < alignment:
             return False
+        if exact_padding and not alignment_gap(cursor, start, alignment):
+            return False
         cursor = start + width
-    return 0 <= size - cursor < alignment
+    return (0 <= size - cursor < alignment
+            and (not exact_padding or alignment_gap(cursor, size, alignment)))
 
 
-def reorder(raw, bindings):
-    """Move verified BSS definitions without changing the section's extent or relocations."""
+def alignment_gap(cursor, offset, maximum):
+    # The largest allowed alignment that divides offset supplies the widest possible gap.
+    alignment = min(maximum, (offset & -offset) or maximum)
+    return (cursor + alignment - 1) & -alignment == offset
+
+
+def reorder(raw, bindings, extent=None):
+    """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
         return raw
@@ -55,17 +65,26 @@ def reorder(raw, bindings):
     origin = min(address for address, _ in bindings.values())
     alignment = section_alignment(raw, section.number)
     end = max(address + width for address, width in bindings.values())
-    if origin % alignment or end % alignment or end - origin != size:
+    target_size = end - origin
+    resizing = target_size != size
+    if origin % alignment or end % alignment or (resizing and extent != (origin, end, size)):
         return raw
     before = [(names[name].value, width) for name, (_, width) in bindings.items()]
     after = [(address - origin, width) for address, width in bindings.values()]
-    if not dense(before, size, alignment) or not dense(after, size, alignment):
+    if (not dense(before, size, alignment, exact_padding=resizing)
+            or not dense(after, target_size, alignment, exact_padding=resizing)):
         return raw
-    if before == after:
+    if before == after and not resizing:
         return raw
 
     table, = struct.unpack_from("<I", raw, 8)
     result = bytearray(raw)
+    if resizing:
+        auxiliary = table + 18 * (section_symbol + 1)
+        if struct.unpack_from("<IHH", raw, auxiliary) != (size, 0, 0):
+            return raw
+        struct.pack_into("<I", result, header + 16, target_size)
+        struct.pack_into("<I", result, auxiliary, target_size)
     for name, (address, _) in bindings.items():
         struct.pack_into("<I", result, table + 18 * names[name].index + 8, address - origin)
     return bytes(result)
@@ -74,6 +93,11 @@ def reorder(raw, bindings):
 def stage(objects, objdir, out, placement):
     if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
+    with (paths.ROOT / "data" / "native_bss_extents.csv").open(newline="") as file:
+        extents = {
+            row["object"]: (int(row["retail_begin"], 16), int(row["retail_end"], 16), int(row["compiled_size"]))
+            for row in csv.DictReader(file)
+        }
     rows = [(va, size, normal_name(name), owner) for _, va, size, name, kind, owner
             in placement["symbols"] if kind == "bss"]
     by_owner = defaultdict(list)
@@ -95,7 +119,7 @@ def stage(objects, objdir, out, placement):
             if (len(bindings) == len(entries) and not overlap
                     and data_start + raw_size <= begin < end <= data_start + virtual_size):
                 original = path.read_bytes()
-                reordered = reorder(original, bindings)
+                reordered = reorder(original, bindings, extents.get(path.name))
                 if reordered != original:
                     name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
                     target = out / "retail-bss" / name
