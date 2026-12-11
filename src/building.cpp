@@ -8443,6 +8443,8 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 	}
 }
 
+FacingType DAT_00818CB8[4] = {FACING_N, FACING_E, FACING_S, FACING_W};
+
 // SYNTHETIC: GAMEMD 0x00456970 SYMBOL
 // _$E296
 // FUNCTION: GAMEMD 0x00456980
@@ -9713,8 +9715,6 @@ bool BuildingClass::FUN_00459CA0(void) const
 // ??0?$VectorClass@PAVReestablish@@@@QAE@HPBQAVReestablish@@@Z
 // TEMPLATE: GAMEMD 0x0045AEA0
 // ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIPersist@@$1?_GUID_0000010c_0000_0000_c000_000000000046@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@@Z
-
-FacingType DAT_00818CB8[4] = {FACING_N, FACING_E, FACING_S, FACING_W};
 
 // TEMPLATE: GAMEMD 0x0045AF20
 // ?_QueryInterface@?$_com_ptr_t@V?$_com_IIID@UIPiggyback@@$1?_GUID_92fea800_a184_11d1_b70a_00a024ddafd1@@3U__s_GUID@@A@@@@AAEJABV?$_com_ptr_t@V?$_com_IIID@UILocomotion@@$1?_GUID_070f3290_9841_11d1_b709_00a024ddafd1@@3U__s_GUID@@A@@@@@Z
