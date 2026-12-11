@@ -13,9 +13,7 @@
 #include "ccini.h"
 #include "dsaudio.h"
 #include "globals.h"
-#include "goptions.h"
 #include "mixfile.h"
-#include "tactical.h"
 #include "ini.h"
 #include "vector.h"
 #include "vox.h"
@@ -53,9 +51,9 @@
 // _$E38
 
 // SYNTHETIC: GAMEMD 0x00752210 SYMBOL
-// _$E63
+// _$E52
 // SYNTHETIC: GAMEMD 0x00752250 SYMBOL
-// _$E61
+// _$E50
 DynamicVectorClass<VoxClass *> VoxArray;
 
 extern int FUN_00407000(void);

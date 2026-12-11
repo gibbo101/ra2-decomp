@@ -7,13 +7,13 @@
 #include "ccfile.h"
 #include "ccini.h"
 #include "coopcamp.h"
+#include "geometry.h"
 #include "house.h"
 #include "houstype.h"
 #include "mplayerscore.h"
 #include <cstring>
 #include <cctype>
 #include <math.h>
-#include "geometry.h"
 
 char DAT_0089ED18[1024];
 char DAT_0089F118[1024];
@@ -39,39 +39,38 @@ static inline int HexValue(char c)
 	return 0;
 }
 // SYNTHETIC: GAMEMD 0x0049B180 SYMBOL
-// _$E18
+// _$E14
 // SYNTHETIC: GAMEMD 0x0049B1B0 SYMBOL
-// _$E21
+// _$E17
 // SYNTHETIC: GAMEMD 0x0049B1D0 SYMBOL
-// _$E24
+// _$E20
 // SYNTHETIC: GAMEMD 0x0049B1F0 SYMBOL
-// _$E27
+// _$E23
 // SYNTHETIC: GAMEMD 0x0049B210 SYMBOL
-// _$E30
+// _$E26
 // SYNTHETIC: GAMEMD 0x0049B230 SYMBOL
-// _$E33
+// _$E29
 // SYNTHETIC: GAMEMD 0x0049B250 SYMBOL
-// _$E36
+// _$E32
 // SYNTHETIC: GAMEMD 0x0049B290 SYMBOL
-// _$E39
+// _$E35
 // SYNTHETIC: GAMEMD 0x0049B2C0 SYMBOL
-// _$E42
+// _$E38
 // SYNTHETIC: GAMEMD 0x0049B2F0 SYMBOL
-// _$E45
+// _$E41
 // SYNTHETIC: GAMEMD 0x0049B320 SYMBOL
-// _$E48
+// _$E44
 // SYNTHETIC: GAMEMD 0x0049B330 SYMBOL
-// _$E51
+// _$E47
 // SYNTHETIC: GAMEMD 0x0049B350 SYMBOL
-// _$E54
+// _$E50
 // SYNTHETIC: GAMEMD 0x0049B370 SYMBOL
-// _$E59
-const Rect RECT_NONE_2(0, 0, 0, 0);
+// _$E53
 
 // SYNTHETIC: GAMEMD 0x0049B390 SYMBOL
-// _$E64
+// _$E61
 // SYNTHETIC: GAMEMD 0x0049B420 SYMBOL
-// _$E62
+// _$E59
 CoopCampSource_0049E4F0 DAT_0089F518;
 
 #include "stringtable.h"
