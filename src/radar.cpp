@@ -2057,7 +2057,7 @@ void RadarClass::Complete_Radar_Refresh(void)
 	}
 }
 
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 int FUN_004E3320(int side);
 LRESULT FUN_00603DD0(HWND window, bool allied);
 namespace UI
@@ -2128,7 +2128,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 			}
 			HouseClass * house;
 			if (houseIndex < count && (house = Houses[houseIndex]) != NULL && house->Class->IsMultiplay) {
-				if (!Rule->AlliesAllowed || DAT_00AC1198 == PlayerPtr || Session.WOLWelcomeChoice == 2) {
+				if (!Rule->AlliesAllowed || ObserverHouse == PlayerPtr || Session.WOLWelcomeChoice == 2) {
 					ShowWindow(allianceControl, SW_HIDE);
 				} else {
 					FUN_00603DB0(allianceControl, true);
@@ -2260,7 +2260,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 		wcscpy(buffer, house->UIName);
 
 		ColorScheme * scheme;
-		if (house == DAT_00AC1198) {
+		if (house == ObserverHouse) {
 			scheme = Fetch_Scheme_By_Name("LightGrey", 1);
 		} else if (house->IsDefeated) {
 			scheme = Fetch_Scheme_By_Name("Grey", 1);
@@ -2276,7 +2276,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 
 		HWND flag = GetDlgItem(dialog, FUN_004E3320(index));
 		Surface * surface = FUN_004E3560(house->Class->HeapID);
-		if (house == DAT_00AC1198) {
+		if (house == ObserverHouse) {
 			surface = FUN_004E3560(-3);
 		}
 		FUN_00603D30(flag, surface);

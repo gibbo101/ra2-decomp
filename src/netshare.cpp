@@ -56,6 +56,7 @@
 #include "swap.h"
 
 IChat * g_pChat;
+HouseClass * ObserverHouse;
 INetUtil * g_pNetUtil;
 IDownload * g_pDownload;
 

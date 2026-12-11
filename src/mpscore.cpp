@@ -129,7 +129,7 @@ void MP_Tally_Scores(void)
 	int count = Houses.Count();
 	for (int house = 0; house < count; house++) {
 		HouseClass * hptr = Houses[house];
-		if (!hptr || hptr->Class->IsMultiplayPassive == true || hptr == DAT_00AC1198) {
+		if (!hptr || hptr->Class->IsMultiplayPassive == true || hptr == ObserverHouse) {
 			continue;
 		}
 		int score_index = Session.NumScores++;

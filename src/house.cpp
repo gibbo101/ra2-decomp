@@ -94,7 +94,7 @@ EXTERN_C const IID IID_IHouse = {0x941582E0, 0x86DA, 0x11D1, {0xB7, 0x06, 0x00, 
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
 namespace Unsorted { extern Cell CellSpreadTable[];  }
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 
 // SYNTHETIC: GAMEMD 0x004F4EE0 SYMBOL
@@ -2585,7 +2585,7 @@ void HouseClass::MPlayer_Defeated(void)
 		if (WS_Top_Window_ID() == 0x73) {
 			Map.Update_Diplomacy_Rows(WS_Top_Window());
 		}
-		if (DAT_00AC1198 != PlayerPtr) {
+		if (ObserverHouse != PlayerPtr) {
 			swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 4995), UIName);
 			Session.Messages.Add_Message(NULL, 0, txt, Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			VoxClass::Play("EVA_YouHaveLost", -1, -1);
@@ -2821,7 +2821,7 @@ bool HouseClass::Flag_To_Lose(bool silent)
 			Map.Flag_To_Redraw();
 		} else if (Is_Player_Control()) {
 			TacticalMap->Set_Caption_Text(StringTable::LoadString("TXT_LOST", NULL, "D:\\ra2mdpost\\House.CPP", 5697), 3);
-			if (PlayerPtr != DAT_00AC1198) {
+			if (PlayerPtr != ObserverHouse) {
 				VoxClass::Play("EVA_YouHaveLost", -1, -1);
 			}
 			Map.Flag_To_Redraw();
