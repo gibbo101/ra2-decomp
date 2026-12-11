@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import struct
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, order_data_only, reorder
+from native_bss import block_entries, order_data_only, reorder, stage
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -118,6 +120,37 @@ class NativeBSSTests(unittest.TestCase):
         padded_span = ((0x900004, 0x901000),)
         section = CoffObject(reorder(bytes(padded), padded_bindings, padded_end, padded_span)).sections[0]
         self.assertEqual(len(section.data), 4104)
+
+    def test_file_backed_bss_requires_zero_bytes_and_a_qualified_owner(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("data", "wpaudio", "vqalib"):
+                (root / name).mkdir()
+            (root / "data/native_bss_extents.csv").touch()
+            (root / "data/native_bss_unnamed.csv").write_text(
+                "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
+                "wpaudio/audio.obj,0x900000,0x900010,8,0x900004:0x90000C\n",
+                encoding="ascii")
+            work = [root / name / "audio.obj" for name in ("wpaudio", "vqalib")]
+            for path in work:
+                path.write_bytes(fixture())
+            retail_path, totals = root / "game.exe", root / "totals.json"
+            retail_path.touch()
+            totals.touch()
+            files = SimpleNamespace(ROOT=root, RETAIL=retail_path, TOTALS=totals)
+            symbols = [(".data", 0x900000, 4, "_second", "bss", "audio.obj"),
+                       (".data", 0x90000C, 4, "_first", "bss", "audio.obj")]
+            image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
+                                    fill=lambda _, size: bytes(size))
+            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+                staged = stage(work, root, root / "stage", {"symbols": symbols})
+                self.assertNotEqual(staged[0], work[0])
+                self.assertEqual(staged[1], work[1])
+                self.assertEqual(len(CoffObject(staged[0].read_bytes()).sections[0].data), 16)
+                conflicting = symbols + [(".data", 0x900004, 1, "value", "global", "another.obj")]
+                self.assertEqual(stage(work, root, root / "stage", {"symbols": conflicting}), work)
+                image.fill = lambda _, size: b"\x01" * size
+                self.assertEqual(stage(work, root, root / "stage", {"symbols": symbols}), work)
 
     def test_verified_extent_can_end_before_the_next_section_alignment(self):
         raw = bytearray(fixture(first_size=12))

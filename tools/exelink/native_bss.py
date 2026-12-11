@@ -235,15 +235,18 @@ def stage(objects, objdir, out, placement):
     retail = Retail(paths.RETAIL)
     data_start, virtual_size, _, raw_size = retail.by_name[".data"]
     object_names = Counter(obj.name for obj in objects)
+    qualified_names = Counter(obj.parent.name + "/" + obj.name for obj in objects)
 
     staged = []
     for path in objects:
         entries = by_owner[path.name]
-        if len(entries) < 2 or object_names[path.name] != 1:
+        owner = path.parent.name + "/" + path.name
+        specific = owner in extents and qualified_names[owner] == 1
+        if len(entries) < 2 or (object_names[path.name] != 1 and not specific):
             staged.append(path)
             continue
         original = path.read_bytes()
-        extent, reserved = extents.get(path.name, (None, ()))
+        extent, reserved = extents.get(owner if specific else path.name, (None, ()))
         entries = block_entries(original, entries, extent)
         if len(entries) >= 2:
             begin = min(address for address, _, _ in entries)
@@ -251,8 +254,17 @@ def stage(objects, objdir, out, placement):
             bindings = {name: (address, size) for address, size, name in entries}
             overlap = any(va < end and va + size > begin and owner != path.name
                           for va, size, _, owner in rows)
-            if (len(bindings) == len(entries) and not overlap
-                    and data_start + raw_size <= begin < end <= data_start + virtual_size):
+            raw_end = data_start + raw_size
+            in_tail = False
+            # The CD's file-backed alignment tail includes early zero-filled
+            # globals. Require an audited extent and no initialized owner.
+            if reserved and data_start <= begin < min(end, raw_end):
+                tail_end = min(end, raw_end)
+                in_tail = (not any(retail.fill(begin, tail_end - begin))
+                           and not any(kind != "bss" and va < tail_end and va + width > begin
+                                       for _, va, width, _, kind, _ in placement["symbols"]))
+            if (len(bindings) == len(entries) and not overlap and (raw_end <= begin or in_tail)
+                    and begin < end <= data_start + virtual_size):
                 if reserved and any(start < va + width and va < end
                                     for start, end in reserved
                                     for _, va, width, _, _, _ in placement["symbols"]):
