@@ -4986,14 +4986,13 @@ static double Map_Cell_Distance(Cell const & from, Cell const & to)
 }
 
 // FUNCTION: GAMEMD 0x0059B940
-double MapGeneratorClass::Direction_Weighted_Cell_Distance(Cell const & from, Cell const & to, Rect const & rect, Cell const & center, float weight_x, float weight_y)
+float MapGeneratorClass::Direction_Weighted_Cell_Distance(Cell const & from, Cell const & to, Rect const & rect, Cell const & center, float weight_x, float weight_y)
 {
 	if (!(rect == RECT_NONE)) {
 		int u = abs(((to.X - to.Y) >> 1) - ((center.X - center.Y) >> 1));
 		int v = abs(((to.X + to.Y) >> 1) - ((center.X + center.Y) >> 1));
 		if (u == 0 && v == 0) {
-			static const float zero = 0.0f;
-			return zero;
+			return 0.0f;
 		}
 		double length = fastmath::sqrt((double)(v * v + u * u));
 		double ratio_u = u / length;
