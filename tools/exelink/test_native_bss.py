@@ -105,6 +105,19 @@ class NativeBSSTests(unittest.TestCase):
         section = CoffObject(reorder(bytes(padded), padded_bindings, padded_end, padded_span)).sections[0]
         self.assertEqual(len(section.data), 4104)
 
+    def test_verified_extent_can_end_before_the_next_section_alignment(self):
+        raw = bytearray(fixture(first_size=12))
+        struct.pack_into("<I", raw, 20 + 36, 0xC0400080)
+        original = bytes(raw)
+        bindings = {"_first": (0x900008, 12), "_second": (0x900000, 4)}
+        self.assertEqual(reorder(original, bindings), original)
+        self.assertEqual(reorder(original, bindings, (0x900000, 0x900017, 16)), original)
+
+        reordered = CoffObject(reorder(original, bindings, (0x900000, 0x900014, 16)))
+        self.assertEqual(len(reordered.sections[0].data), 20)
+        self.assertEqual({s.name: s.value for s in reordered.symbols if s.name in bindings},
+                         {"_first": 8, "_second": 0})
+
     def test_only_confirmed_commons_outside_the_extent_are_ignored(self):
         writer = ObjectWriter()
         writer.add_common("_common", 4)

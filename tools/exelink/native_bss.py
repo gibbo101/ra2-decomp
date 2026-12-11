@@ -69,7 +69,8 @@ def reorder(raw, bindings, extent=None, reserved=()):
         address + width for address, width in bindings.values())
     target_size = end - origin
     resizing = target_size != size
-    if origin % alignment or end % alignment or ((resizing or reserved) and extent != (origin, end, size)):
+    needs_extent = resizing or reserved or end % alignment
+    if origin % alignment or (needs_extent and extent != (origin, end, size)):
         return raw
     before = [(names[name].value, width) for name, (_, width) in bindings.items()]
     after = [(address - origin, width) for address, width in bindings.values()]
