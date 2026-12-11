@@ -188,6 +188,7 @@ class LinkDiagTests(unittest.TestCase):
                 "import_thunks": {"exact": 0, "known": 1, "in_order": 1},
                 "project_data_without_original_address": {".rdata": 2},
                 "original_bytes_without_source": {".rdata": 8},
+                "file_backed_gaps": {".rdata": {"bytes": 6, "nonzero": 2}},
                 "headers": {"sections": {".rsrc": {"original": [0, 16, 16], "linked": None}}}}
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
@@ -195,6 +196,7 @@ class LinkDiagTests(unittest.TestCase):
         text = out.getvalue()
         self.assertIn("data .rdata: 0/0 at their original offset", text)
         self.assertIn("1 with no original", text)
+        self.assertIn(".rdata uncovered file-backed bytes: 6 (2 nonzero)", text)
         self.assertIn(".rsrc   original       16  linked        -", text)
 
     def test_wine_path(self):

@@ -268,6 +268,22 @@ class ImageTests(unittest.TestCase):
         pieces = [[".rdata", 0x401000, 8, "project", "x"], [".text", 0x400000, 99, "project", "f"]]
         self.assertEqual(data_layout.unknown_bytes(pieces, retail), {".rdata": 24, ".data": 16})
 
+    def test_file_backed_gaps_clip_and_merge_coverage(self):
+        data = b"\x00\x00\x00covered\x00\x7f\x22\x00"
+        image = bytearray(pe([(".data", 0x3000, data)]))
+        struct.pack_into("<I", image, 0x58 + 0xE0 + 8, 0x1000)
+        retail = data_layout.Image(image)
+        pieces = [[".data", 0x402FFC, 4, "project", "before"],
+                  [".data", 0x403000, 1, "project", "first"],
+                  [".data", 0x403003, 4, "project", "a"],
+                  [".data", 0x403004, 6, "project", "b"],
+                  [".data", 0x40300D, 500, "project", "c"]]
+        gaps = data_layout.file_backed_gaps(pieces, retail)
+        self.assertEqual(gaps, {".data": {"bytes": 5, "nonzero": 2, "spans": [
+            {"address": 0x40300A, "size": 3, "nonzero": 2},
+            {"address": 0x403001, "size": 2, "nonzero": 0},
+        ]}})
+
     def test_import_thunks_by_name(self):
         _, rows = data_layout.read_map(MAP)
         result = data_layout.compare_thunks([["_Sleep@4", 0x401080], ["_Missing@0", 0x401086]], rows)

@@ -239,6 +239,8 @@ def print_data_layout(data):
     print("unmeasured: " + ", ".join(f"{k} {v}" for k, v in data["project_data_without_original_address"].items())
           + " project data symbols with no original address; original bytes no source places: "
           + ", ".join(f"{k} {v}" for k, v in data["original_bytes_without_source"].items()))
+    for name, gaps in data["file_backed_gaps"].items():
+        print(f"  {name} uncovered file-backed bytes: {gaps['bytes']} ({gaps['nonzero']} nonzero)")
     for name, s in data["headers"]["sections"].items():
         print(f"  {name:<7} original {s['original'][1] if s['original'] else '-':>8}  "
               f"linked {s['linked'][1] if s['linked'] else '-':>8}")

@@ -461,6 +461,42 @@ def unknown_bytes(pieces, retail):
     return {name: retail.section(name)[2] - covered[name] for name in (".rdata", ".data") if retail.section(name)}
 
 
+def file_backed_gaps(pieces, retail):
+    """Find uncovered file-backed spans and count the nonzero bytes in each."""
+    by_section = defaultdict(list)
+    for section, va, size, *_ in pieces:
+        if size > 0:
+            by_section[section].append((va, va + size))
+
+    result = {}
+    for name in (".rdata", ".data"):
+        section = retail.section(name)
+        if section is None:
+            continue
+        _, start, virtual_size, _, raw_size = section
+        end = start + min(virtual_size, raw_size)
+        cursor = start
+        gaps = []
+        for lo, hi in sorted(by_section[name]):
+            if hi <= cursor or lo >= end:
+                continue
+            if lo > cursor:
+                gaps.append((cursor, lo))
+            cursor = min(end, hi)
+        if cursor < end:
+            gaps.append((cursor, end))
+
+        spans = []
+        for lo, hi in gaps:
+            size = hi - lo
+            spans.append({"address": lo, "size": size, "nonzero": size - retail.read(lo, size).count(0)})
+        spans.sort(key=lambda span: (-span["nonzero"], span["address"]))
+        result[name] = {"bytes": sum(span["size"] for span in spans),
+                        "nonzero": sum(span["nonzero"] for span in spans),
+                        "spans": spans}
+    return result
+
+
 def unmeasured(objects, known):
     """Data definitions of the project's objects that the original's placement does not name:
     {section: count} and the most frequent names."""
@@ -517,5 +553,6 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
             "import_thunks": compare_thunks(thunks, rows),
             "headers": headers(retail, image),
             "original_bytes_without_source": unknown_bytes(placement.get("pieces", ()), retail),
+            "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail),
             "project_data_without_original_address": counts,
             "project_data_without_original_address_common": common}
