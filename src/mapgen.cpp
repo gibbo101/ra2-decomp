@@ -6515,6 +6515,8 @@ void MapGeneratorClass::Fixup_Cliff_Corners(void)
 // FUNCTION: GAMEMD 0x005A1C70
 void MapGeneratorClass::Init_Regions(void)
 {
+	static const int _large_water_region = 8000;
+
 	int i;
 
 	MapRegionClass::Destroy_Cell_Regions();
@@ -6523,7 +6525,7 @@ void MapGeneratorClass::Init_Regions(void)
 	for (i = 0; i < MapRegionClass::MapRegions.Count(); i++) {
 		MapRegionClass *ptr = MapRegionClass::MapRegions[i];
 		if (ptr->ContainsWater) {
-			ptr->Grow(4 + (ptr->CellCount > 8000) + !FUN_0058BD20(SeedData.MapType));
+			ptr->Grow(4 + (ptr->CellCount > _large_water_region) + !FUN_0058BD20(SeedData.MapType));
 			ptr->Claim_Expandable_Cells();
 		}
 	}
@@ -6585,6 +6587,8 @@ bool MapGeneratorClass::Expand_All_High_Ground(void)
 // FUNCTION: GAMEMD 0x005A1FB0
 bool MapGeneratorClass::Init_Start_Points(void)
 {
+	static const int _maximum_spread = 400;
+
 	int player_index = 0;
 
 	if (SeedData.NumPlayers > 0) {
@@ -6606,7 +6610,7 @@ bool MapGeneratorClass::Init_Start_Points(void)
 			queue->Insert(nodes[0]);
 
 			CellNode * node = queue->Extract_Min();
-			while (node != NULL && spread_count < 400) {
+			while (node != NULL && spread_count < _maximum_spread) {
 				MapRegionClass::Get_Cell_Data(node->Element).Inviolate = true;
 
 				FacingType dir = FACING_FIRST;
@@ -7658,7 +7662,10 @@ void MapGeneratorClass::Generate_Urban_Roads(DynamicVectorClass<Cell> const & ce
 // FUNCTION: GAMEMD 0x005A6510
 void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> & cells)
 {
-	int count = Pick_Random_UInt(cells.Count() / 20, cells.Count() / 10) / 2;
+	static const int _max_cells_per_building = 20;
+	static const int _min_cells_per_building = 10;
+
+	int count = Pick_Random_UInt(cells.Count() / _max_cells_per_building, cells.Count() / _min_cells_per_building) / 2;
 	int tries = 0;
 	int placed = 0;
 
@@ -7782,13 +7789,15 @@ void MapGeneratorClass::Generate_Urban_Units(const DynamicVectorClass<Cell> & ce
 // FUNCTION: GAMEMD 0x005A6BA0
 bool MapGeneratorClass::Is_Area_Cliff_Free(const Cell & cell)
 {
+	static const int _clearance = 7;
+
 	int yy = cell.Y;
 	int xx = cell.X;
 
-	int xmin = xx - 7;
-	int ymin = yy - 7;
-	int xmax = xx + 7;
-	int ymax = yy + 7;
+	int xmin = xx - _clearance;
+	int ymin = yy - _clearance;
+	int xmax = xx + _clearance;
+	int ymax = yy + _clearance;
 
 	for (int x = xmin; x < xmax; x++) {
 		for (int y = ymin; y < ymax; y++) {
@@ -8033,7 +8042,9 @@ bool MapGeneratorClass::Can_Place_Paved_Road_Junction(Rect & rect)
 // FUNCTION: GAMEMD 0x005A78D0
 void MapGeneratorClass::Generate_Urban_Pavement(DynamicVectorClass<Cell> & cells)
 {
-	Rect sizes[5] = {
+	static const int _pavement_shapes = 5;
+
+	Rect sizes[_pavement_shapes] = {
 		Rect(0, 0, 6, 4),
 		Rect(0, 0, 4, 6),
 		Rect(0, 0, 4, 4),
@@ -8050,7 +8061,7 @@ void MapGeneratorClass::Generate_Urban_Pavement(DynamicVectorClass<Cell> & cells
 		bool place = false;
 		Rect area(cell.X, cell.Y, 0, 0);
 		while (!place) {
-			if (size >= 5) {
+			if (size >= _pavement_shapes) {
 				break;
 			}
 			area.Width = sizes[size].Width;
@@ -8171,6 +8182,9 @@ void MapGeneratorClass::Mark_Tile(IsometricTileType ittype, Cell const & cell, b
 // FUNCTION: GAMEMD 0x005A80B0
 void MapGeneratorClass::Generate_Rural_Areas(void)
 {
+	static const int _site_attempts = 20;
+	static const int _area_attempts = 10;
+
 	Init_Dirt_Roads();
 
 	int count = (SeedData.Cities + 0.49) * 2;
@@ -8185,13 +8199,13 @@ void MapGeneratorClass::Generate_Rural_Areas(void)
 		int tries_here = 0;
 		while (true) {
 			cell = MapRegionClass::Pick_Random_Clear_Map_Cell();
-			if (++tries_here >= 20) break;
+			if (++tries_here >= _site_attempts) break;
 			if (MapRegionClass::CellData::Is_Not_Inviolate(cell) && Can_Place_Paved_Road(Rect(cell.X - 4, cell.Y - 4, 8, 8), false, false) && Map.In_Local_Radar(cell)) {
 				break;
 			}
 		}
 
-		if (tries_here != 20) {
+		if (tries_here != _site_attempts) {
 			if (Generate_Rural_Roads(cell)) {
 				Generate_Rural_Buildings(cell);
 				Generate_Rural_Units(cell);
@@ -8200,7 +8214,7 @@ void MapGeneratorClass::Generate_Rural_Areas(void)
 		}
 
 		tries++;
-		if (tries >= 10) {
+		if (tries >= _area_attempts) {
 			break;
 		}
 	}

@@ -116,7 +116,7 @@ void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy)
 extern int VideoModeWidth;
 extern int VideoModeHeight;
 
-namespace OwnerDraw { extern SHPStruct * CloseButtonShape; }
+namespace OwnerDraw { SHPStruct * CloseButtonShape; }
 
 void * Load_Alloc_Data(FileClass & file);
 void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, ConvertClass ** convert);
@@ -338,7 +338,7 @@ Rect * DAT_00B0FC48;
 Rect * DAT_00B0FC4C;
 Rect * DAT_00B0FC50;
 Rect * DAT_00B0FC54;
-extern Rect * DAT_00B0FC58;
+Rect * DAT_00B0FC58;
 Rect * DAT_00B0FC5C;
 Rect * DAT_00B0FC60;
 Rect * DAT_00B0FC64;
@@ -3135,7 +3135,7 @@ SHPStruct * DAT_00B0FAC8;
 SHPStruct * DAT_00B0FAD4;
 SHPStruct * DAT_00B0FAFC;
 SHPStruct * DAT_00B0FB08;
-namespace OwnerDraw { extern SHPStruct * SideButtonShape; }
+namespace OwnerDraw { SHPStruct * SideButtonShape; }
 
 extern Rect VisibleRect;
 Rect __fastcall Get_Title_Screen_Area(void);
