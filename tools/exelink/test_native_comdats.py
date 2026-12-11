@@ -2,10 +2,11 @@
 """Check native COMDAT ordering without rewriting code or relocation indices."""
 import struct
 import unittest
+from unittest.mock import patch
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_REL32, read_symbols
-from native_comdats import order_groups, reorder
+from native_comdats import UNUSED_WIN_NODES, order_groups, order_ownerdraw_tail, reorder
 
 
 def fixture(unmatched=False, dependent=".debug$S", split_debug=False):
@@ -48,6 +49,28 @@ class NativeComdatTests(unittest.TestCase):
                 self.assertEqual(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000, dict(earlier))),
                                  expected)
                 self.assertFalse(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)))
+
+    def test_contiguous_tail_skips_unused_helpers_and_preserves_live_references(self):
+        unused = sorted(UNUSED_WIN_NODES)
+        entries = {"_first": [(0x401000, 8)], "_second": [(0x401008, 8)]}
+        text = b"\x01" * 8 + b"\x02" * 8
+        for live in (False, True):
+            writer = ObjectWriter()
+            writer.add_code_comdat(["_second"], 8, align=8, fill=2)
+            writer.add_code_comdat([unused[0]], 8, align=8)
+            writer.add_code_comdat([unused[1]], 8, align=8)
+            writer.add_code_comdat(["_first"], 8, align=8, fill=1)
+            if live:
+                writer.add_code_comdat(["_other"], 8, align=8, relocs=[(1, unused[0], REL_REL32)])
+            raw = writer.build()
+            with patch("native_comdats.OWNERDRAW_TAIL", (0x401000, 0x401010)):
+                staged = order_ownerdraw_tail(raw, CoffObject(raw), entries, text, 0x401000)
+            if live:
+                self.assertEqual(staged, raw)
+            else:
+                obj = CoffObject(staged)
+                self.assertEqual([s.data[0] for s in obj.sections if not s.flags & 0x800], [1, 2])
+                self.assertEqual(sum(bool(s.flags & 0x800) for s in obj.sections), 2)
 
     def test_leaves_already_ordered_neighbours_out_of_a_permutation(self):
         writer = ObjectWriter()
