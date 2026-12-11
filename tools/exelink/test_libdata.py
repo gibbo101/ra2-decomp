@@ -87,6 +87,20 @@ class LibraryDataTests(unittest.TestCase):
         sections = [(".data", FLAGS, raw, [(off, 1, DIR32) for off in offsets]), (".rdata", FLAGS, leaf, [])]
         return sections, [symbol("_table", 1), symbol("_str", 2)]
 
+    def test_runtime_subsections_preserve_descriptor_relocation(self):
+        array = LEAF + 0x20
+        sections = [(".xdata$x", FLAGS, bytes(4), [(0, 1, DIR32)]),
+                    (".rdata$r", FLAGS, b"base descriptor", [])]
+        symbols = [symbol("??_R2Class@@8", 1), symbol("??_R1Class@@8", 2)]
+        self.retail.patch(array, struct.pack("<I", LEAF))
+        self.retail.patch(LEAF, sections[1][2])
+        locations = {"??_R2Class@@8": {array}, "??_R1Class@@8": {LEAF}}
+        base, table = sorted(self.member(sections, symbols, locs=locations), key=lambda p: p["va"])
+        self.assertEqual(base["data"], b"base descriptor")
+        self.assertEqual((table["va"], table["relocs"]), (array, [(0, f"??_R1Class@@8@pin{LEAF:08X}", DIR32)]))
+        self.retail.patch(array, struct.pack("<I", LEAF + 4))
+        self.assertEqual([base], self.member(sections, symbols, locs=locations))
+
     def test_referring_table_proves_local_literal_and_preserves_archive_addend(self):
         sections, symbols = self.table()
         self.retail.patch(TABLE, struct.pack("<I", LEAF + 3) + b"suffix")

@@ -12,7 +12,7 @@ import paths
 import pindata
 from verify_vtable import parse_coff_bytes
 
-DATA_SECTIONS = (".data", ".rdata", ".bss")
+DATA_SECTIONS = (".data", ".rdata", ".bss", ".xdata")
 
 
 def unique(values):
@@ -114,7 +114,7 @@ def inferred_leaf(owner, parsed, symbol, expected, base, retail, regions):
     if sn == 0:
         return common_piece(owner, symbol, expected, regions)
     sec = parsed[1].get(sn)
-    if sn in base or not sec or sec["name"] not in DATA_SECTIONS or not sec["raw_size"] or sec["relocs"]:
+    if sn in base or not sec or sec["name"].partition("$")[0] not in DATA_SECTIONS or not sec["raw_size"] or sec["relocs"]:
         return None
     return section_piece(owner, sn, parsed, expected - symbol["value"], None, retail, regions)
 
@@ -140,7 +140,7 @@ def member_pieces(owner, parsed, local, code_bases, external, retail, regions):
     inferred = defaultdict(set)
     parents = []
     for n, sec in sections.items():
-        if base.get(n) is None or sec["name"] not in DATA_SECTIONS or not sec["raw_size"]:
+        if base.get(n) is None or sec["name"].partition("$")[0] not in DATA_SECTIONS or not sec["raw_size"]:
             continue
         children = {}
 
@@ -271,7 +271,7 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
             for s in symbols.values():
                 if s["storage_class"] == coffgen.CLASS_EXTERNAL and s["section"] in code_bases:
                     external[s["name"]].add(code_bases[s["section"]] + s["value"])
-            if code_bases or any(sec["name"] in DATA_SECTIONS and sec["raw_size"] for sec in sections.values()):
+            if code_bases or any(sec["name"].partition("$")[0] in DATA_SECTIONS and sec["raw_size"] for sec in sections.values()):
                 members.append((f"{lib}({name})", parsed, local, code_bases))
 
     def external_addresses(name):
