@@ -161,7 +161,7 @@ bool SurfaceCacheClass::CacheBMP(char const * name, void * bitmap, int bytes, in
 	return(true);
 }
 
-template<> char Dictionary<Wstring, SurfaceCacheEntry>::remove(Wstring &key)
+template<> inline char Dictionary<Wstring, SurfaceCacheEntry>::remove(Wstring &key)
 {
 	SurfaceCacheEntry value;
 	return(remove(key, value));
