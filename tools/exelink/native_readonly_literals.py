@@ -4,7 +4,7 @@
 import struct
 
 from coff import CoffObject
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
 from place_reconstructed import Object
 
 
@@ -29,8 +29,35 @@ SHARED = (
 )
 
 
+# Retail shares the map generator's local 5.0 between the out-of-line
+# tile-patch score, its inline copy, and Spread_Land.
+TILE_PATCH_WEIGHT = "_?_random_range@?1??Get_Tile_Patch_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB"
+POOLED_FIVE = "__real@8@4001a000000000000000"
+TILE_PATCH_STORAGE = 0x007ED808
+TILE_PATCH_USERS = (
+    ("?Place_Tile_Patch@MapGeneratorClass@@QAEXPAVCellClass@@W4IsometricTileType@@HH_N@Z", 0x005A4E8F),
+    ("?Get_Tile_Patch_Score@MapGeneratorClass@@QBENABVCell@@0@Z", 0x005A5001),
+)
+SPREAD_LAND = "?Spread_Land@MapGeneratorClass@@QAEHHABV?$TRect@H@@ABVPoint2D@@_NABVCell@@N2@Z"
+
+# The retail 0.7 used by both vegetation routines sits between the compiled
+# 25.0 and 84.0 contributions, outside Seed_River's literal run.
+VEGETATION = (
+    ("__real@8@4003c800000000000000", 0x007EDAB8),
+    ("__real@8@3ffeb333333333333000", 0x007EDAC0),
+    ("__real@8@4005a000000000000000", 0x007EDAC8),
+)
+VEGETATION_USERS = (
+    ("?Generate_Vegetation@MapGeneratorClass@@QAEXXZ", 0x005A3F4C),
+    ("?Generate_Arctic_Vegetation@MapGeneratorClass@@QAEXXZ", 0x005A4428),
+)
+
+
 def read_scalar(obj, name, width, address, read_retail):
-    symbol = obj.externals.get(name)
+    return scalar(obj, obj.externals.get(name), width, address, read_retail)
+
+
+def scalar(obj, symbol, width, address, read_retail):
     if symbol is None or symbol.section <= 0 or symbol.type or obj.extents[symbol.index]:
         return None
     section = obj.coff.sections[symbol.section - 1]
@@ -59,8 +86,9 @@ def verified_operand(obj, function, address, target, literal, starts, read_retai
 
 
 def incoming(obj, name):
+    indices = {s.index for s in obj.coff.symbols if s.name == name}
     return {(sec.number, i) for sec in obj.coff.sections if not sec.name.startswith(".debug$")
-            for i, r in enumerate(sec.relocs) if obj.coff.by_index[r.symbol].name == name}
+            for i, (_, index, _) in enumerate(obj.relocations[sec.number - 1]) if index in indices}
 
 
 def resize_readonly(obj, section, payload, comdat):
@@ -130,6 +158,88 @@ def separate(mapgen, starts, read_retail):
     return resize_readonly(mapgen, section, payload, False)
 
 
+def share_tile_patch_weight(mapgen, starts, read_retail):
+    existing = [s for s in mapgen.coff.symbols if s.name == TILE_PATCH_WEIGHT and s.section > 0]
+    if len(existing) != 1:
+        return
+    keep, = existing
+    if (scalar(mapgen, keep, 8, TILE_PATCH_STORAGE, read_retail) is None
+            or read_scalar(mapgen, POOLED_FIVE, 8, TILE_PATCH_STORAGE, read_retail) is None):
+        return
+    sites = {verified_operand(mapgen, fn, addr, TILE_PATCH_STORAGE, TILE_PATCH_WEIGHT, starts, read_retail)
+             for fn, addr in TILE_PATCH_USERS}
+    spread = verified_operand(mapgen, SPREAD_LAND, 0x0059C213, TILE_PATCH_STORAGE, POOLED_FIVE,
+                              starts, read_retail)
+    if (None in sites or len(sites) != len(TILE_PATCH_USERS) or incoming(mapgen, TILE_PATCH_WEIGHT) != sites
+            or spread is None or incoming(mapgen, POOLED_FIVE) != {spread}):
+        return
+    number, rank = spread
+    offset, _, kind = mapgen.relocations[number - 1][rank]
+    mapgen.relocations[number - 1][rank] = (offset, keep.index, kind)
+
+
+def move_readonly_after(obj, source, predecessor):
+    """Rotate the .rdata slots through predecessor, preserving their relocation records."""
+    slots = [s.number for s in obj.coff.sections
+             if source <= s.number <= predecessor and s.name == ".rdata"]
+    if len(slots) < 2 or slots[0] != source or slots[-1] != predecessor:
+        return False
+    selected = set(slots)
+    # These contributions have no associative children in either VC6 profile.
+    # A different object may require moving a debug family with its parent.
+    for sym in obj.coff.symbols:
+        if (sym.section <= 0 or sym.value or sym.storage != CLASS_STATIC or obj.extents[sym.index] != 1
+                or sym.name != obj.coff.sections[sym.section - 1].name):
+            continue
+        aux = obj.records[sym.index + 1]
+        parent, = struct.unpack_from("<H", aux, 12)
+        if aux[14] == 5 and (parent in selected or sym.section in selected):
+            return False
+    if any(obj.lines[n - 1] for n in slots):
+        return False
+
+    rotated = slots[1:] + slots[:1]
+    relocated = dict(zip(rotated, slots))
+    for fields in (obj.headers, obj.data, obj.relocations, obj.lines):
+        snapshot = [fields[n - 1] for n in rotated]
+        for n, field in zip(slots, snapshot):
+            fields[n - 1] = field
+    for sym in obj.coff.symbols:
+        if sym.section in relocated:
+            struct.pack_into("<h", obj.records[sym.index], 12, relocated[sym.section])
+    return True
+
+
+def place_vegetation(mapgen, raw, other_paths, starts, read_retail):
+    slots = []
+    for name, address in VEGETATION:
+        result = read_scalar(mapgen, name, 8, address, read_retail)
+        if result is None:
+            return
+        symbol, section, _ = result
+        if (symbol.value or len(section.data) != 8 or not section.flags & SCN_LNK_COMDAT
+                or section_alignment(raw, section.number) != 8):
+            return
+        try:
+            definition = mapgen.section_definition(section)
+        except ValueError:
+            return
+        if mapgen.records[definition.index + 1][14] != COMDAT_ANY:
+            return
+        slots.append(symbol.section)
+    left, center, right = slots
+    if not center < left < right:
+        return
+    name, va = VEGETATION[1]
+    sites = {verified_operand(mapgen, fn, addr, va, name, starts, read_retail) for fn, addr in VEGETATION_USERS}
+    if None in sites or len(sites) != len(VEGETATION_USERS) or incoming(mapgen, name) != sites:
+        return
+    encoded = name.encode() + b"\0"
+    if any(encoded in path.read_bytes() for path in other_paths):
+        return
+    move_readonly_after(mapgen, center, left)
+
+
 def compatible_owners(paths, selected):
     """Check that later objects cannot supply or silently reuse a retired copy."""
     positions = {path: i for i, path in enumerate(paths)}
@@ -162,11 +272,15 @@ def stage(paths, out, rows, read_retail):
     if not compatible_owners(paths, found):
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
-    objects = {name: Object(p.read_bytes()) for name, p in found.items()}
+    raw = {name: p.read_bytes() for name, p in found.items()}
+    objects = {name: Object(data) for name, data in raw.items()}
     if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
         return paths
     if not separate(objects["mapgen.obj"], starts, read_retail):
         return paths
+    share_tile_patch_weight(objects["mapgen.obj"], starts, read_retail)
+    other_paths = (p for p in paths if p != found["mapgen.obj"])
+    place_vegetation(objects["mapgen.obj"], raw["mapgen.obj"], other_paths, starts, read_retail)
     directory = out / "retail-readonly-literals"
     directory.mkdir(exist_ok=True)
     changed = {name for entry in SHARED for name in (entry[0], entry[2])} | {"mapgen.obj"}
