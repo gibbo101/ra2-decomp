@@ -298,6 +298,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
             if keep:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
+            elif retail_order and "/OPT:NOREF" in flags:
+                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:

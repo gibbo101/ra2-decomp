@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Order the native runtime tail without changing archive extraction or COMDAT selection."""
 from itertools import product
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from coffgen import set_alignment, set_section_names
 from crt_ident import archive_entries, code_sections
@@ -186,3 +186,21 @@ def retained_symbols(layout, staged_imports):
         for section in code_sections(path.read_bytes()):
             names.update(symbol for symbol, _, external in section["symbols"] if external)
     return sorted(names)
+
+
+def noref_order_roots(layout):
+    """Keep the CD extraction order for startup and locale data under LINK 6."""
+    # The default compiler profile needs both roots to reproduce the retail
+    # read-only and import extents. Use the same pair for CodeView.
+    roots = (
+        ("_WinMainCRTStartup", "wincrt0.obj", 0x007CD80F),
+        ("___crtLCMapStringW", "w_map.obj", 0x007DA2B6),
+    )
+    entries = {
+        (name, PureWindowsPath(row["member"]).name.lower(), int(row["addr"], 16))
+        for row in layout["sections"] if row["library"].lower() == "libcmt.lib"
+        for name, offset in row["symbols"] if offset == 0
+    }
+    if not all(root in entries for root in roots):
+        return ()
+    return tuple(name for name, _, _ in roots)

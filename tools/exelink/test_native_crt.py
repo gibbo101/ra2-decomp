@@ -8,7 +8,7 @@ from coffgen import set_section_names
 from crt_ident import archive_entries
 from implib import write_archive
 from imports_native import thunk_object
-from native_crt import runtime_alignments, stage, subsection_order
+from native_crt import noref_order_roots, runtime_alignments, stage, subsection_order
 from test_crt_ident import obj_with_text
 
 
@@ -64,6 +64,16 @@ class NativeCrtTests(unittest.TestCase):
         self.assertEqual(runtime_alignments(rows, read_fill), {0x1030: 16})
         with self.assertRaisesRegex(ValueError, "unexpected alignment"):
             runtime_alignments(rows, lambda _, size: b"\x90" * size)
+
+    def test_noref_roots_require_the_verified_crt_members(self):
+        startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",
+                   "addr": "0x007cd80f", "symbols": [["_WinMainCRTStartup", 0]]}
+        locale = {"library": "LIBCMT.LIB", "member": r"build\intel\w_map.obj",
+                  "addr": "0x007da2b6", "symbols": [["___crtLCMapStringW", 0]]}
+        self.assertEqual(noref_order_roots({"sections": [locale, startup]}),
+                         ("_WinMainCRTStartup", "___crtLCMapStringW"))
+        self.assertEqual(noref_order_roots({"sections": [startup]}), ())
+        self.assertEqual(noref_order_roots({"sections": [startup, {**locale, "member": "a_map.obj"}]}), ())
 
     def test_stale_member_or_thunk_layout_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
