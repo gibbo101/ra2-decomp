@@ -1,17 +1,22 @@
 # SPDX-License-Identifier: MIT
-"""Keep audited writable RTTI descriptor runs in their original order."""
+"""Keep audited native RTTI runs in their original order."""
 
+from collections import defaultdict
 import struct
 
 import paths
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, read_symbols, section_alignment
 from hybrid import Retail
-from native_comdats import reorder
+from native_comdats import code_signature, reorder
 
 
 # Exact, size-preserving spans of type descriptors in the CD link. Some runs
 # are already ordered in one compiler profile and need no staging there.
+COMMAND_START = 0x00803858
+COMMAND_END = 0x00804764
+COMMAND_NEXT = 0x00804768
+
 RUNS = {
     "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
@@ -142,18 +147,105 @@ def next_descriptor_alignment(path, earlier):
         return 1
     return section_alignment(raw, first.number)
 
-def stage(objects, out):
+
+def readonly_symbols(obj):
+    return {s.name: obj.sections[s.section - 1] for s in obj.symbols
+            if s.section > 0 and s.value == 0 and s.storage == STORAGE_EXTERNAL
+            and s.name.startswith(("??_R1", "??_R2", "??_R3", "??_R4"))
+            and obj.sections[s.section - 1].name == ".rdata$r"}
+
+
+def command_order(raw, obj, placement, earlier, read_retail):
+    """Require one complete run of command RTTI and verify each pointer by name."""
+    selected = []
+    anchors = defaultdict(set)
+    for section, va, size, name, kind, owner in placement["symbols"]:
+        anchors[name].add(va)
+        if section == ".rdata" and COMMAND_START <= va < COMMAND_END:
+            if kind != "rtti" or owner != "init.obj":
+                return []
+            selected.append((va, size, name))
+    if not selected:
+        return []
+
+    symbol_table, = struct.unpack_from("<I", raw, 8)
+    plain = {n for i, name, value, n, storage, auxiliary in read_symbols(raw)
+             if n > 0 and name == ".rdata$r" and value == 0 and storage == CLASS_STATIC
+             and auxiliary == 1 and raw[symbol_table + 18 * i + 32] == COMDAT_ANY}
+    original = readonly_symbols(obj)
+    order = []
+    cursor = COMMAND_START
+    for va, size, name in sorted(selected):
+        section = original.get(name)
+        if (section is None or section.number not in plain or name in earlier
+                or len(section.data) != size):
+            return []
+        alignment = section_alignment(raw, section.number)
+        if (va != ((cursor + alignment - 1) & -alignment)
+                or read_retail(cursor, va - cursor) != bytes(va - cursor)):
+            return []
+        actual = bytearray(section.data)
+        expected = read_retail(va, size)
+        for rel in section.relocs:
+            if rel.type != REL_DIR32 or rel.offset + 4 > size:
+                return []
+            target = obj.by_index[rel.symbol]
+            value, = struct.unpack_from("<I", expected, rel.offset)
+            addend, = struct.unpack_from("<I", actual, rel.offset)
+            if value - addend not in anchors[target.name]:
+                return []
+            struct.pack_into("<I", actual, rel.offset, value)
+        if actual != expected:
+            return []
+        order.append(section.number)
+        cursor = va + size
+
+    chosen = set(order)
+    if cursor != COMMAND_END or len(chosen) != len(order) or order == sorted(order):
+        return []
+    copies = {section.number for name, section in original.items()
+              if earlier.get(name) is not None and code_signature(obj, section) == earlier[name]}
+    if any(section.name == ".rdata$r" and section.data and section.number not in chosen | copies
+           for section in obj.sections[min(order) - 1:max(order)]):
+        return []
+    compiled = COMMAND_START
+    for number in sorted(order):
+        section = obj.sections[number - 1]
+        alignment = section_alignment(raw, number)
+        compiled = ((compiled + alignment - 1) & -alignment) + len(section.data)
+    if (((compiled + 7) & ~7) != COMMAND_NEXT
+            or read_retail(cursor, COMMAND_NEXT - cursor) != bytes(COMMAND_NEXT - cursor)):
+        return []
+    return order
+
+
+def stage(objects, out, placement=None):
     """Write staged object copies and preserve the link's first COMDAT definitions."""
     if not paths.RETAIL.is_file():
         return objects
     retail = Retail(paths.RETAIL)
     earlier = {}
+    readonly_earlier = {} if placement else None
     staged = []
     for i, path in enumerate(objects):
         raw = path.read_bytes()
         if b"??_R0" in raw:
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
+            if readonly_earlier is not None and path.name == "init.obj":
+                group = command_order(raw, obj, placement, readonly_earlier, retail.fill)
+                readonly_earlier = None
+                if group:
+                    changed = reorder(raw, obj, [group])
+                    if changed != raw:
+                        path = out / "ordered-rtti" / path.name
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(changed)
+                        raw, obj = changed, CoffObject(changed)
+                        found = descriptors(raw, obj)
+            elif readonly_earlier is not None:
+                for name, section in readonly_symbols(obj).items():
+                    readonly_earlier.setdefault(name, code_signature(obj, section))
             if path.name in RUNS:
                 alignment = 1
                 if path.name == "_astar2.obj" and i + 1 < len(objects):

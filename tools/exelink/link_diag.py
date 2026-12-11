@@ -258,7 +258,7 @@ def manifest_includes(objects, rows):
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
-             debug=False, import_options=()):
+             debug=False, import_options=(), placement=None):
     vc6, env = toolenv()
     out.mkdir(parents=True, exist_ok=True)
     bink = build_bink_lib(vc6, env, out)
@@ -285,7 +285,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     if retail_order:
         import native_rtti
 
-        objects = native_rtti.stage(objects, out)
+        objects = native_rtti.stage(objects, out, placement)
     lines += [f'"{wine_path(o)}"' for o in objects]
     libraries = TOOL_LIBS + IMPORT_LIBS + [f'"{wine_path(bink)}"']
     if retail_order:   # the original's tail starts with the game's import thunks, then the runtime
@@ -392,8 +392,9 @@ def main(argv=None):
         ap.error("artwork-derived outputs must stay under build/exelink/")
     imports = None
     try:
+        placement = json.loads(args.placement.read_text()) if args.retail_order and args.placement.is_file() else None
         link = lambda options=(): run_link(objdir, out, args.strict, args.artwork_from, args.retail_order,
-                                           args.opt, args.keep_manifest, args.retail_debug, options)
+                                           args.opt, args.keep_manifest, args.retail_debug, options, placement)
         if args.retail_imports:
             options = retail_import_options(paths.RETAIL)
             log, code, linked, library_names, nobj = link(options)
