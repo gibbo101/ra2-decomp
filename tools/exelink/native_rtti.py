@@ -19,6 +19,7 @@ RUNS = {
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
+    "init.obj": (0x00826978, 0x00826F83),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "mschoice.obj": (0x00830380, 0x008304A4),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
@@ -53,7 +54,28 @@ def descriptors(raw, obj):
     return result
 
 
-def verified_order(raw, obj, original, earlier, start, end, read_retail, *, following_alignment=1):
+
+def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail):
+    """Verify an unchanged string run absorbs the difference in its final alignment."""
+    for section in sections:
+        if section.name != ".data" or not section.data:
+            continue
+        alignment = section_alignment(raw, section.number)
+        next_retail = (retail + alignment - 1) & ~(alignment - 1)
+        next_compiled = (compiled + alignment - 1) & ~(alignment - 1)
+        if read_retail(retail, next_retail - retail) != bytes(next_retail - retail):
+            return False
+        if next_retail >= boundary:
+            return next_retail == next_compiled == boundary
+        size = len(section.data)
+        if section.relocs or next_retail + size > boundary or section.data != read_retail(next_retail, size):
+            return False
+        compiled = next_compiled + size
+        retail = next_retail + size
+    return False
+
+def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
+                   following_alignment=1, trailing_strings=None):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -91,7 +113,10 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *, foll
     for section in sorted(order, key=lambda section: section.number):
         alignment = section_alignment(raw, section.number)
         cursor = ((cursor + alignment - 1) & ~(alignment - 1)) + len(section.data)
-    if cursor != end:
+    if cursor != end and trailing_strings is not None:
+        if not verified_string_tail(raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
+            return []
+    elif cursor != end:
         boundary = (end + following_alignment - 1) & ~(following_alignment - 1)
         linked_boundary = (cursor + following_alignment - 1) & ~(following_alignment - 1)
         if linked_boundary != boundary or read_retail(end, boundary - end) != bytes(boundary - end):
@@ -133,8 +158,9 @@ def stage(objects, out):
                 alignment = 1
                 if path.name == "_astar2.obj" and i + 1 < len(objects):
                     alignment = next_descriptor_alignment(objects[i + 1], earlier)
+                tail = 0x008270B0 if path.name == "init.obj" else None
                 group = verified_order(raw, obj, found, earlier, *RUNS[path.name], retail.fill,
-                                       following_alignment=alignment)
+                                       following_alignment=alignment, trailing_strings=tail)
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
