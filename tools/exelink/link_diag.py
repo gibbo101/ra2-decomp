@@ -268,6 +268,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         rows = project_rows()
         objects = retail_object_order(objdir, objects, rows)
         objects = native_comdats.stage(objects, objdir, out, rows)
+        import native_vqa_data
+
+        objects = native_vqa_data.stage(objects, out)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
