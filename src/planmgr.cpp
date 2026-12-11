@@ -127,6 +127,11 @@ void __fastcall FUN_006339A0(void)
 {
 }
 
+// The retail CRT registers this empty routine after PlanMgr's vector initializers.
+#pragma data_seg(".CRT$XCU")
+static void (__fastcall * Planning_Startup)(void) = FUN_006339A0;
+#pragma data_seg()
+
 // FUNCTION: GAMEMD 0x006339B0
 int __fastcall Planning_House(TechnoClass * techno)
 {
