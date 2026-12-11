@@ -379,7 +379,7 @@ void Audio_Shutdown(void);
 
 void __cdecl FUN_004068E0(char const *, ...);
 extern TiberianSunClassFactory TibSunFactory;
-int DAT_00A8F784;
+extern int AudioRecordingMode;
 namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
 int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
 int __fastcall Audio_File_Init(int, int);
@@ -832,10 +832,10 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 				}
 			}
 		}
-		if (DAT_00A8F784 && Audio_File_Init(1000, 102400)) {
-			if (DAT_00A8F784 == 1) {
+		if (AudioRecordingMode && Audio_File_Init(1000, 102400)) {
+			if (AudioRecordingMode == 1) {
 				Audio_File_Record("session.ipb");
-			} else if (DAT_00A8F784 == 2) {
+			} else if (AudioRecordingMode == 2) {
 				Audio_File_Open_Stream("session.ipb");
 			}
 		}

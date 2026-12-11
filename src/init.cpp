@@ -1769,7 +1769,7 @@ void Anim_Init(void)
 
 extern unsigned char DAT_00A8ED6B;
 extern int DAT_00840A70;
-extern int DAT_00A8F784;
+int AudioRecordingMode;
 extern unsigned char DAT_0089E3A0;
 namespace Game { extern unsigned char EnableMPSyncDebug; }
 extern bool DAT_00A8EDDC;
@@ -1807,11 +1807,11 @@ bool Parse_Command_Line(int argc, char * argv[])
 			continue;
 		}
 		if (stricmp("-record", string) == 0) {
-			DAT_00A8F784 = 1;
+			AudioRecordingMode = 1;
 			continue;
 		}
 		if (stricmp("-play", string) == 0) {
-			DAT_00A8F784 = 2;
+			AudioRecordingMode = 2;
 			continue;
 		}
 
@@ -2743,7 +2743,7 @@ void FUN_00532140(void)
 
 extern char DAT_00A8F5B4[];
 wchar_t DAT_00A8F654[128];
-extern bool DAT_00A8F7D8;
+bool ShowCursorCoordinates;
 void __fastcall Group_Assign(int group);
 void __fastcall FUN_007311C0(int group);
 void __fastcall Group_Reselect(int group);
@@ -4138,7 +4138,7 @@ class CursorPositionCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			DAT_00A8F7D8 = !DAT_00A8F7D8;
+			ShowCursorCoordinates = !ShowCursorCoordinates;
 		}
 };
 

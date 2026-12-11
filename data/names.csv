@@ -2009,6 +2009,8 @@ address,name,symbol,evidence
 0x00A8F2E8,RECT_NONE,src/init.cpp::_RECT_NONE,Matched initializer _$E2 in src/init.cpp initializes it; 4 references in 1 matched function agree
 0x00A8F418,CELL_LEPTON_DIAG,src/init.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E9 in src/init.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F780,LEVEL_LEPTON_H,src/init.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/init.cpp initializes it; 4 references in 4 matched functions agree
+0x00A8F784,AudioRecordingMode,?AudioRecordingMode@@3HA,Parse_Command_Line sets the recording or playback mode used by startup to open session.ipb.
+0x00A8F7D8,ShowCursorCoordinates,?ShowCursorCoordinates@@3_NA,CursorCheat toggles this flag and DisplayClass::Help_Text prints map coordinates when set.
 0x00A8F908,RECT_NONE,src/interpal.cpp::_RECT_NONE,Matched initializer _$E7 in src/interpal.cpp initializes it; src/interpal.cpp .bss places all 5 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x00A9F948,CELL_LEPTON_DIAG,src/intro.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/intro.cpp initializes it; 4 references in 4 matched functions agree
 0x00A9F9A0,LEVEL_LEPTON_H,src/intro.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/intro.cpp initializes it; 4 references in 4 matched functions agree

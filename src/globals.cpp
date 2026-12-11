@@ -38,6 +38,8 @@ bool VisceroidsAsSnoBees = false;
 #include "tube.h"
 
 int Frame = 0;
+int _dialog_count;
+SpecialClass Special;
 DSurface * SidebarSurface;
 Surface * VisibleSurface;
 Surface * HiddenSurface;
@@ -1544,7 +1546,6 @@ RGBClass DAT_00A8E980(255,255,0);
 // SYNTHETIC: GAMEMD 0x004F0E80
 // ??_G?$DynamicVectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
 
-GroundType Ground[LAND_COUNT];
 
 int CustomSeed = 0;
 bool Debug_IngameModeChange = false;
@@ -1580,7 +1581,6 @@ bool DAT_00A8ED64;
 
 bool DAT_00A8EDDC;
 
-bool DAT_00A8F7D8;
 
 int NewMaxAheadFrame2;
 

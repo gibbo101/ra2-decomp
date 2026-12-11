@@ -19,7 +19,7 @@
 // _$E2
 
 
-extern bool DAT_00A8F7D8;
+extern bool ShowCursorCoordinates;
 
 // FUNCTION: GAMEMD 0x00724000
 ToolTipManager::ToolTipManager(HWND window) :
@@ -83,7 +83,7 @@ void ToolTipManager::Message_Handler(MSG * msg)
 				break;
 
 			case WM_MOUSEMOVE:
-				if (ToolTipDelay != 0 && !DAT_00A8F7D8) {
+				if (ToolTipDelay != 0 && !ShowCursorCoordinates) {
 					KillTimer(Window, TOOLTIP_EVENT);
 					SetTimer(Window, TOOLTIP_EVENT, ToolTipDelay, NULL);
 					Reset_Current();
