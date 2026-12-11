@@ -3,7 +3,8 @@
 
 import struct
 
-from coffgen import (ALIGN, CLASS_EXTERNAL, COMDAT_ANY, ObjectWriter, REL_DIR32,
+from coff import CoffObject
+from coffgen import (ALIGN, CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, ObjectWriter, REL_DIR32, read_symbols,
                      SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_READ, SCN_MEM_WRITE)
 from hybrid import Retail
 from native_rules_data import replace_section
@@ -32,6 +33,7 @@ HIERARCHIES = {
 }
 STAGE_TYPE = 0x00817AB8
 FLASHER_TYPE = 0x00817AD8
+OBJECT_TYPE = 0x00817AF8
 
 
 def type_symbol(name):
@@ -101,25 +103,61 @@ def external(obj, name):
     return symbol.index if symbol is not None else obj.add_symbol(name, 0, 0, 0, CLASS_EXTERNAL)
 
 
-def add_flasher_type(obj, read):
-    name = type_symbol("FlasherClass")
-    data = bytes(8) + b".?AVFlasherClass@@\0"
-    if (name in obj.externals or TYPE_INFO not in obj.externals
-            or read(FLASHER_TYPE, 4) != read(STAGE_TYPE, 4)
-            or read(FLASHER_TYPE + 4, len(data) - 4) != data[4:]):
-        raise ValueError("unexpected Flasher type descriptor")
+def add_type(obj, name, address, read):
+    symbol = type_symbol(name)
+    data = bytes(8) + (".?AV" + name + "@@\0").encode("ascii")
+    if (symbol in obj.externals or TYPE_INFO not in obj.externals
+            or read(address, 4) != read(OBJECT_TYPE, 4)
+            or read(address + 4, len(data) - 4) != data[4:]):
+        raise ValueError(f"unexpected {name} type descriptor")
     writer = ObjectWriter()
     flags = ALIGN[8] | SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | SCN_MEM_WRITE | SCN_LNK_COMDAT
     writer.sections.append((".data", flags, data, [], True))
     template = Object(writer.build())
     new = obj.add_data_section(template, template.coff.sections[0])
-    auxiliary = obj.records[-1]  # add_data_section appends a section definition and its aux record
-    obj.add_symbol(name, 0, new, 0, CLASS_EXTERNAL)
+    auxiliary = obj.records[-1]
+    index = obj.add_symbol(symbol, 0, new, 0, CLASS_EXTERNAL)
     obj.relocations[new - 1] = [(0, obj.externals[TYPE_INFO].index, REL_DIR32)]
     struct.pack_into("<H", auxiliary, 4, 1)
+    return new, index
 
 
-def insert_base_records(obj, carrier, bases):
+def order_aircraft_types(raw, records):
+    """Keep the two restored base descriptors before ObjectClass."""
+    obj = CoffObject(raw)
+    anchor, = [s for s in obj.symbols if s.name == type_symbol("ObjectClass")
+               and s.section > 0 and s.value == 0 and s.storage == CLASS_EXTERNAL]
+    entries = [s.number for s in obj.sections
+               if anchor.section <= s.number and s.name == ".data" and s.data]
+    if not entries or entries[0] != anchor.section or entries[-2:] != records:
+        raise ValueError("unexpected aircraft writable RTTI order")
+    indices = dict(zip(records + entries[:-2], entries))
+    ordered = bytearray(raw)
+    for old, new in indices.items():
+        source, target = (20 + 40 * (number - 1) for number in (old, new))
+        ordered[target:target + 40] = raw[source:source + 40]
+
+    symbol_table = struct.unpack_from("<I", raw, 8)[0]
+    for index, name, value, section, storage, auxiliary in read_symbols(raw):
+        if section <= 0:
+            continue
+        offset = symbol_table + 18 * index
+        current = indices.get(section, section)
+        if current != section:
+            struct.pack_into("<h", ordered, offset + 12, current)
+        # An associative COMDAT's section-definition record follows its symbol.
+        if storage == CLASS_STATIC and not value and auxiliary == 1 and raw[offset + 32] == 5:
+            parent = struct.unpack_from("<h", raw, offset + 30)[0]
+            target = indices.get(parent, parent)
+            if target != parent or current != section:
+                if target >= current:
+                    raise ValueError(f"unexpected associative RTTI section {name}")
+                struct.pack_into("<h", ordered, offset + 30, target)
+    return bytes(ordered)
+
+
+def insert_base_records(obj, carrier, bases, *, type_indices=None):
+    type_indices = type_indices or {}
     section = rtti_record(obj, carrier)
     definition = obj.section_definition(section)
     if any(index == definition.index for relocations in obj.relocations for _, index, _ in relocations):
@@ -129,7 +167,10 @@ def insert_base_records(obj, carrier, bases):
         if name in obj.externals:
             raise ValueError(f"RTTI base already defined in the carrier: {name}")
         symbols[name] = obj.add_symbol(name, len(records), section.number, 0, CLASS_EXTERNAL)
-        relocations.append((len(records), external(obj, type_symbol(clazz)), REL_DIR32))
+        target = type_indices.get(clazz)
+        if target is None:
+            target = external(obj, type_symbol(clazz))
+        relocations.append((len(records), target, REL_DIR32))
         records.extend(struct.pack("<IIIiII", 0, 0, offset, -1, 0, 0))
     original = obj.relocations[section.number - 1]
     relocations.extend((offset + len(records), index, kind) for offset, index, kind in original)
@@ -171,9 +212,14 @@ def restore(raw, owner, read):
         if before != after:
             replace_section(obj, record, bytes(4) + struct.pack("<5I", *after),
                             obj.relocations[record.number - 1])
+    ordered_types = []
     if owner == "aircraft.obj":
-        add_flasher_type(obj, read)
-        shared = insert_base_records(obj, OBJECT_ROOT, reversed(bases))
+        type_indices = {}
+        for base, position in (("StageClass", STAGE_TYPE), ("FlasherClass", FLASHER_TYPE)):
+            section, index = add_type(obj, base, position, read)
+            ordered_types.append(section)
+            type_indices[base] = index
+        shared = insert_base_records(obj, OBJECT_ROOT, reversed(bases), type_indices=type_indices)
     elif is_anim:
         shared = insert_base_records(obj, names[0], bases)
     else:
@@ -184,7 +230,8 @@ def restore(raw, owner, read):
     array_relocations = [(i * 4, index, REL_DIR32) for i, index in enumerate(indices)]
     replace_section(obj, array, bytes(4 * len(indices) + tail), array_relocations)
     replace_section(obj, hierarchy, struct.pack("<4I", *header, 0), obj.relocations[hierarchy.number - 1])
-    return obj.build()
+    output = obj.build()
+    return order_aircraft_types(output, ordered_types) if ordered_types else output
 
 
 def stage(objects, out):
