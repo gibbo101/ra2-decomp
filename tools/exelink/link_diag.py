@@ -264,7 +264,13 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
-        objects = retail_object_order(objdir, objects, project_rows())
+        rows = project_rows()
+        objects = retail_object_order(objdir, objects, rows)
+        if paths.RETAIL.is_file():
+            from hybrid import Retail
+            from native_mapgen_literal import stage
+
+            objects = stage(objects, out, rows, Retail(paths.RETAIL).fill)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
