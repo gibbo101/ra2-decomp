@@ -795,6 +795,13 @@ address,name,symbol,evidence
 0x007E96B0,CLSID_OverlayClass,_CLSID_OverlayClass,CLSID_OverlayClass in TibSun isun_i.c matches all 16 retail bytes. OverlayClass::GetClassID at 0x005FDF10 copies the four 32-bit values into the output GUID.
 0x007E9690,CLSID_SmudgeClass,_CLSID_SmudgeClass,CLSID_SmudgeClass in TibSun isun_i.c matches all 16 retail bytes. SmudgeClass::GetClassID at 0x006B4F50 copies the four 32-bit values into the output GUID.
 0x007E99B0,CLSID_VeinholeMonsterClass,_CLSID_VeinholeMonsterClass,CLSID_VeinholeMonsterClass in TibSun isun_i.c matches all 16 retail bytes. VeinholeMonsterClass::GetClassID at 0x0074F2D0 copies the four 32-bit values into the output GUID.
+0x007E99C0,LIBID_AIHouseClass,_LIBID_AIHouseClass,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E99D0,CLSID_AIHouse,_CLSID_AIHouse,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E99E0,CLSID_AIMeade,_CLSID_AIMeade,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E99F0,CLSID_AIJackson,_CLSID_AIJackson,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E9A00,CLSID_AIGrant,_CLSID_AIGrant,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E9A10,CLSID_AIHooker,_CLSID_AIHooker,All 16 bytes match the definition in the Tiberian Sun isun_i.c in retail GUID order.
+0x007E9A20,LIBID_LocomotionLibrary,_LIBID_LocomotionLibrary,All 16 bytes match the definition in the Tiberian Sun ilocos_i.c in retail GUID order.
 0x007E9590,CLSID_UnitTypeClass,_CLSID_UnitTypeClass,The 16-byte CLSID_UnitTypeClass initializer in reference/tibsun/code/isun_i.c equals the complete GUID at this address (SHA-256 10cea99013ac694d1d167c0d813d692b4ea23f5d5103793eec376b60e0e75c5c). UnitTypeClass::GetClassID at 0x00747F30 independently copies this GUID.
 0x007E95A0,CLSID_InfantryTypeClass,_CLSID_InfantryTypeClass,The 16-byte CLSID_InfantryTypeClass initializer in reference/tibsun/code/isun_i.c equals the complete GUID at this address (SHA-256 eaed776d2975dbb166d6364b35bdfdd7f957287416dc6d766ddebfc6f9719e98). InfantryTypeClass::GetClassID at 0x00524C70 independently copies this GUID.
 0x007E95B0,CLSID_AircraftTypeClass,_CLSID_AircraftTypeClass,The 16-byte CLSID_AircraftTypeClass initializer in reference/tibsun/code/isun_i.c equals the complete GUID at this address (SHA-256 07a11d14a984e5b6ce7cdf80fe19b89db05c7427960918fb69e283b8c4d4cfbe). AircraftTypeClass::GetClassID at 0x0041CEB0 independently copies this GUID.
