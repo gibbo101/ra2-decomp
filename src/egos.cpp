@@ -114,7 +114,7 @@ void EgoClass::Wipe (Surface *background)
 	LogicalSurface->Blit_From(r, *background, r);
 }
 
-static wchar_t DAT_008A0F5C[1024];
+static wchar_t DAT_008A0F5C[5120];
 
 static wchar_t * Expand_Credits_Labels(char const * text)
 {
