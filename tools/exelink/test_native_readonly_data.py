@@ -63,6 +63,13 @@ class ReadOnlyDataTests(unittest.TestCase):
             spans = {native.WOL_GUIDS - 16: prefix, native.WOL_GUIDS: archive_bytes}
             retail = SimpleNamespace(fill=lambda addr, size: spans.get(addr, b"")[:size])
             with patch.object(native.paths, "ROOT", root):
+                bindings = {name: (native.WOL_GUIDS + 16 * i, "symbol_bindings")
+                            for i, name in enumerate(definitions)}
+                pieces = native.missing_wol_guid_pieces(retail, bindings, selected)
+                self.assertEqual({p["names"][0]: (p["va"], p["data"]) for p in pieces},
+                                 {n: (bindings[n][0], d) for n, d in definitions.items() if n not in selected})
+                name = next(iter(definitions))
+                self.assertEqual(native.missing_wol_guid_pieces(retail, {name: (0, "wrong")}, []), [])
                 staged, = native.restore_wol_guids([wonline], root, retail)
                 updated = Object(staged.read_bytes())
                 self.assertEqual(updated.data, [prefix + archive_bytes])
@@ -70,6 +77,7 @@ class ReadOnlyDataTests(unittest.TestCase):
                                  {name: 16 + 16 * i for i, name in enumerate(definitions)})
                 self.assertEqual(wonline.read_bytes(), original)
                 spans[native.WOL_GUIDS] = bytes(256)
+                self.assertEqual(native.missing_wol_guid_pieces(retail, bindings, selected), [])
                 self.assertEqual(native.restore_wol_guids([wonline], root, retail), [wonline])
 
 

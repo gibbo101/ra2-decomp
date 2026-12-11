@@ -6413,6 +6413,13 @@ address,name,symbol,evidence
 0x00B04970,CELL_DIAG_SLOPE_ANGLE,src/radar.cpp::_CELL_DIAG_SLOPE_ANGLE,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049F4,BRIDGE_LEPTON_HEIGHT,src/radar.cpp::_BRIDGE_LEPTON_HEIGHT,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049E8,CELL_CENTER_COORD,src/radar.cpp::_CELL_CENTER_COORD,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
+0x007F7520,IID_IRTPatcher,_IID_IRTPatcher,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F7530,IID_IRTPatcherEvent,_IID_IRTPatcherEvent,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75A0,IID_IChat2,_IID_IChat2,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75B0,IID_IChat2Event,_IID_IChat2Event,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75C0,LIBID_WOLAPILib,_LIBID_WOLAPILib,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75D0,CLSID_RTPatcher,_CLSID_RTPatcher,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F7610,CLSID_Chat2,_CLSID_Chat2,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
 0x007F7540,IID_IChat,_IID_IChat,The 16 bytes in the WOL type library match the GUID at this address. 0x7853c2 in src/wonline.cpp references it.
 0x007F7550,IID_IChatEvent,_IID_IChatEvent,The 16 bytes in the WOL type library match the GUID at this address. 0x785460 in src/wonline.cpp references it.
 0x007F7560,IID_IDownload,_IID_IDownload,The 16 bytes in the WOL type library match the GUID at this address. 0x785588 in src/wonline.cpp references it.
