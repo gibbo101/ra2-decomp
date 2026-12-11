@@ -5435,6 +5435,9 @@ bool TechnoClass::Was_Z_Fudge_Bridge(void) const
 // FUNCTION: GAMEMD 0x00703E70
 int TechnoClass::Get_Z_Fudge_Column(void) const
 {
+	static const int _first_under_bridge_tile = 7;
+	static const int _last_under_bridge_tile = 16;
+
 	Cell cell = Get_Cell();
 	int fudge = 0;
 	CellClass * cptr = &Map[cell];
@@ -5447,19 +5450,19 @@ int TechnoClass::Get_Z_Fudge_Column(void) const
 		if (south != NULL && east != NULL && south_east != NULL) {
 			if (south->ITType != (IsometricTileType)0xFFFF && south->ITType != (IsometricTileType)0xFF) {
 				int tile = south->ITType - IsometricTileTypeClass::BridgeSet + 1;
-				if (tile >= 7 && tile <= 16) {
+				if (tile >= _first_under_bridge_tile && tile <= _last_under_bridge_tile) {
 					fudge = 1;
 				}
 			}
 			if (east->ITType != (IsometricTileType)0xFFFF && east->ITType != (IsometricTileType)0xFF) {
 				int tile = east->ITType - IsometricTileTypeClass::BridgeSet + 1;
-				if (tile >= 7 && tile <= 16) {
+				if (tile >= _first_under_bridge_tile && tile <= _last_under_bridge_tile) {
 					fudge = 1;
 				}
 			}
 			if (south_east->ITType != (IsometricTileType)0xFFFF && south_east->ITType != (IsometricTileType)0xFF) {
 				int tile = south_east->ITType - IsometricTileTypeClass::BridgeSet + 1;
-				if (tile >= 7 && tile <= 16) {
+				if (tile >= _first_under_bridge_tile && tile <= _last_under_bridge_tile) {
 					fudge++;
 				}
 			}
@@ -5536,6 +5539,9 @@ int TechnoClass::Get_Z_Fudge_Cliff(void) const
 // FUNCTION: GAMEMD 0x00704350
 int TechnoClass::Get_Z_Adjust(void) const
 {
+	static const int _tall_tile_z_adjust = -2;
+	static const int _default_tile_z_adjust = -1;
+
 	CellClass *cptrs[3];
 	int width;
 	int height;
@@ -5609,14 +5615,14 @@ int TechnoClass::Get_Z_Adjust(void) const
 						cptrs[1] = ahead_left;
 						cptrs[2] = ahead;
 					} else {
-						return zadjust - 1;
+						return zadjust + _default_tile_z_adjust;
 					}
 					if (cptr->IsOvershadowed) {
-						return zadjust - 1;
+						return zadjust + _default_tile_z_adjust;
 					}
 					for (int i = 0; i < 3; i++) {
 						if (cptrs[i]->IsOvershadowed) {
-							return zadjust - 1;
+							return zadjust + _default_tile_z_adjust;
 						}
 					}
 					for (int j = 0; j < 3; j++) {
@@ -5632,10 +5638,10 @@ int TechnoClass::Get_Z_Adjust(void) const
 						}
 						iptr->Get_Tile_Pixel_Dimensions(subtile, width, height);
 						if (height > 36) {
-							return zadjust - 2;
+							return zadjust + _tall_tile_z_adjust;
 						}
 					}
-					return zadjust - 1;
+					return zadjust + _default_tile_z_adjust;
 				} else {
 					ramp = true;
 				}
@@ -5647,7 +5653,7 @@ int TechnoClass::Get_Z_Adjust(void) const
 	if (ramp) {
 		return _techno_zadj_ramp2 + zadjust;
 	}
-	return zadjust - 1;
+	return zadjust + _default_tile_z_adjust;
 }
 
 bool DAT_00843128[16] = {
