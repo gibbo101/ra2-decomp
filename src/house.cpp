@@ -89,6 +89,8 @@ extern float DAT_007E2AC8;
 #include "color.hh"
 #include "strategy.hh"
 
+EXTERN_C const IID IID_IHouse = {0x941582E0, 0x86DA, 0x11D1, {0xB7, 0x06, 0x00, 0xA0, 0x24, 0xDD, 0xAF, 0xD1}};
+
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
 namespace Unsorted { extern Cell CellSpreadTable[];  }
