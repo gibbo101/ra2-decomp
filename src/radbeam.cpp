@@ -235,7 +235,7 @@ void RadBeam::Set_Segment_Length(int value)
 
 extern const double DAT_007F04C0;
 extern const double DAT_007E2800;
-extern const double DegreesToRadians;
+extern double DegreesToRadians;
 extern const double DAT_007E1738;
 
 // FUNCTION: GAMEMD 0x00659590
@@ -463,4 +463,4 @@ void RadBeam::Compute_Swing_Step(void)
 	Tint.Set_Blue(blue);
 }
 
-double const DegreesToRadians = 0.017453292519943295;
+double DegreesToRadians = 0.017453292519943295;
