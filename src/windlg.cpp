@@ -447,5 +447,3 @@ HFONT Ez_Create_Font (HDC hdc, const char * face_name, int decipt_width,
 HWND g_TopWindow;
 int g_TopWindowID;
 int g_LastResponse;
-
-int _dialog_count;

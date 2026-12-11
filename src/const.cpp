@@ -10,6 +10,8 @@
 #include "coord.h"
 #include "globals.h"
 
+GroundType Ground[LAND_COUNT];
+
 // SYNTHETIC: GAMEMD 0x0048E270 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0048E290 SYMBOL
