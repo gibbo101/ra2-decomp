@@ -6626,6 +6626,44 @@ address,name,symbol,evidence
 0x0084555C,LastCheerFrame,?LastCheerFrame@@3HA,0x00730F30 compares this frame plus MaximumCheerRate with Frame and updates it when sending ALL_CHEER
 0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
 0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
+0x007F7C30,IID_IWOLBrowser,_IID_IWOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
+0x007F7C60,CLSID_WOLBrowser,_CLSID_WOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
+0x0081B9B0,_pipscales,src/ccini.cpp::__pipscales,4 references across 2 matched functions agree on this data address including 0x00474940 and 0x004749B0.
+0x0081DA78,LayerName,?LayerName@@3PAPBDA,3 references across 2 matched functions agree on this data address including 0x0048E050 and 0x0048E090.
+0x008333BC,OverlayClass::ToOwn,?ToOwn@OverlayClass@@0W4HousesType@@A,3 references across 2 matched functions agree on this data address including 0x005FC380 and 0x005FC570.
+0x00839644,Random3Class::Mix1,?Mix1@Random3Class@@1PAHA,3 references across 3 matched functions agree on this data address including 0x0065C6D0 and 0x0065C8B0.
+0x00839694,Random3Class::Mix2,?Mix2@Random3Class@@1PAHA,3 references across 3 matched functions agree on this data address including 0x0065C6D0 and 0x0065C8B0.
+0x0087E7F0,threadHandle,src/wpaudio/audplay.cpp::_threadHandle,3 references across 2 matched functions agree on this data address including 0x00407550 and 0x00407780.
+0x0087E820,threadCreated,src/wpaudio/audplay.cpp::_threadCreated,3 references across 2 matched functions agree on this data address including 0x00407550 and 0x00407780.
+0x0087E878,drv_ref,src/wpaudio/drv_dsnd.cpp::_drv_ref,9 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
+0x0087E898,thread_created,src/wpaudio/drv_dsnd.cpp::_thread_created,4 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
+0x0087E89C,AUD_sound_object,?AUD_sound_object@@3PAUIDirectSound@@A,8 references across 5 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
+0x00887734,NoUIName_00887734,src/abstype.cpp::_NoUIName_00887734,3 references across 3 matched functions agree on this data address including 0x00410800 and 0x00410960.
+0x00887770,_AHandleCallbackFunc2,?_AHandleCallbackFunc2@@3P6AJPAU_VQAHandle@@PAX@ZA,2 references across 2 matched functions agree on this data address including 0x00411B20 and 0x004123A0.
+0x0089F990,CurrentPalette,?CurrentPalette@@3PAEA,3 references across 2 matched functions agree on this data address including 0x004A3C30 and 0x004A4780.
+0x0089FC90,PalettePtr,src/ddraw.cpp::_PalettePtr,3 references across 2 matched functions agree on this data address including 0x004A42F0 and 0x004A4780.
+0x00A8F8F8,Int<64>::Error,?Error@?$Int@$0EA@@@2HA,5 references across 4 matched functions agree on this data address including 0x00632050 and 0x00632740.
+0x00A8F8FC,Int<64>::Carry,?Carry@?$Int@$0EA@@@2_NA,2 references across 2 matched functions agree on this data address including 0x00632AA0 and 0x00632AC0.
+0x00A8F8FD,Int<64>::Borrow,?Borrow@?$Int@$0EA@@@2_NA,3 references across 2 matched functions agree on this data address including 0x00632050 and 0x006329C0.
+0x00A9F9A8,$S172,src/ion.cpp::_$S171,4 references across 2 matched functions agree on this data address including 0x00539660 and 0x00539700.
+0x00AA0150,BlastSurfaceStride,?BlastSurfaceStride@@3HA,3 references across 2 matched functions agree on this data address including 0x0053D850 and 0x0053D9F0.
+0x00AA0568,IPXConnClass::Socket,?Socket@IPXConnClass@@1GA,2 references across 2 matched functions agree on this data address including 0x0053F4F0 and 0x0053F540.
+0x00ABFBE0,InstanceCount,src/msfont.cpp::_InstanceCount,5 references across 3 matched functions agree on this data address including 0x005D2E00 and 0x005D2E30.
+0x00ABFD70,Game_Modes::$S128,src/multiplayer.cpp::_?$S88@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,33 references across 9 matched functions agree on this data address including 0x005D5AC0 and 0x005D5E10.
+0x00AC48EC,_mouse_counter,?_mouse_counter@@3HA,5 references across 2 matched functions agree on this data address including 0x006225E0 and 0x00622610.
+0x00AC4B62,$S158,src/planmgr.cpp::_$S157,6 references across 3 matched functions agree on this data address including 0x00633800 and 0x006338A0.
+0x00AC4E74,PowerClass::PowerPipShape,?PowerPipShape@PowerClass@@0PBXB,7 references across 3 matched functions agree on this data address including 0x0063F7C0 and 0x0063F7E0.
+0x00B07BB1,$S172,src/sidebar.cpp::_$S171,12 references across 6 matched functions agree on this data address including 0x006A4C80 and 0x006A4CC0.
+0x00B0BDD0,CompressionBuffer,src/stbuffer.cpp::_CompressionBuffer,4 references across 2 matched functions agree on this data address including 0x006C89E0 and 0x006C8B10.
+0x00B0EA30,RAD_90,src/techno.cpp::_RAD_90,2 references across 2 matched functions agree on this data address including 0x006F2950 and 0x006F2970.
+0x00B0EA38,$S273,src/techno.cpp::_$S272,4 references across 2 matched functions agree on this data address including 0x006F2AD0 and 0x006F2B20.
+0x00B0EB38,TechnoClass::TalkBubbleOwner,?TalkBubbleOwner@TechnoClass@@2PAV1@A,3 references across 2 matched functions agree on this data address including 0x006F5190 and 0x0070F120.
+0x00B0EB3C,TechnoClass::TalkBubbleType,?TalkBubbleType@TechnoClass@@2W4TalkType@@A,4 references across 2 matched functions agree on this data address including 0x006F5190 and 0x0070F120.
+0x00B45E68,SineTable2,?SineTable2@@3PAFA,3 references across 2 matched functions agree on this data address including 0x0075F020 and 0x00760190.
+0x00B4669C,RadiusTable,?RadiusTable@@3PAY0BCM@GA,4 references across 3 matched functions agree on this data address including 0x0075EDF0 and 0x0075F020.
+0x00B725CC,_tables_calculated,?_tables_calculated@@3_NA,3 references across 3 matched functions agree on this data address including 0x0075E950 and 0x0075EBE0.
+0x00B72F4C,g_LastResponse,?g_LastResponse@@3HA,4 references across 3 matched functions agree on this data address including 0x007757E0 and 0x007759E0.
+0x00B73098,last_view_ini_section_name,?last_view_ini_section_name@@3PBDB,6 references across 4 matched functions agree on this data address including 0x007768F0 and 0x00776A70.
 0x0083ED04,SessionClass::CallWaitStringIDs,?CallWaitStringIDs@SessionClass@@2PAPBDA,Load_Call_Wait_Strings at 0x006977C0 indexes four writable pointer slots at 0x0083ED04 holding the call waiting string IDs.
 0x00846064,VeinholeMonsterClass::AI::_unused_bools,src/vein.cpp::_?_unused_bools@?1??AI@VeinholeMonsterClass@@UAEXXZ@4PA_NA,The 12-byte boolean table matches at vein.obj .data + 0x11C. The preceding five AI tables and the constructor's ramps table agree on the section base 0x00845F48.
 0x00849E20,WindowsVersionInfo::Version_String::_unknown,src/winfix.cpp::_?_unknown@?1??Version_String@WindowsVersionInfo@@QAEPADXZ@4PADA,The nine bytes of Unknown followed by a space and NUL match at winfix.obj .data + 0x38. All four version strings put the section base at 0x00849DE8.
