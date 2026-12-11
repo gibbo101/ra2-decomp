@@ -6613,6 +6613,10 @@ address,name,symbol,evidence
 0x007F7C30,IID_IWOLBrowser,_IID_IWOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
 0x007F7C60,CLSID_WOLBrowser,_CLSID_WOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
 0x0081B9B0,_pipscales,src/ccini.cpp::__pipscales,4 references across 2 matched functions agree on this data address including 0x00474940 and 0x004749B0.
+0x007E4C50,ActionName,?ActionName@@3QBQBDB,All 73 table entries match the action names in ccini.cpp. Three operands in CCINIClass::Get_ActionType identify the base.
+0x0081DA28,LandName,?LandName@@3PAPBDA,All 12 entries match const.cpp. Land_From_Name and Name_From_Land reference this base.
+0x0081DA58,SpeedName,?SpeedName@@3PAPBDA,All eight entries match const.cpp. Speed_From_Name and Name_From_Speed reference this base.
+0x008421D8,SubtitleAlignments,?SubtitleAlignments@@3PAUSubtitleAlignment@@A,Parse_Position operands at 0x006CA6D3 and 0x006CA6E3 and 0x006CA716 address this table. The wide strings and the NULL entry with the Center value match.
 0x0081DA78,LayerName,?LayerName@@3PAPBDA,3 references across 2 matched functions agree on this data address including 0x0048E050 and 0x0048E090.
 0x008333BC,OverlayClass::ToOwn,?ToOwn@OverlayClass@@0W4HousesType@@A,3 references across 2 matched functions agree on this data address including 0x005FC380 and 0x005FC570.
 0x00839644,Random3Class::Mix1,?Mix1@Random3Class@@1PAHA,3 references across 3 matched functions agree on this data address including 0x0065C6D0 and 0x0065C8B0.
