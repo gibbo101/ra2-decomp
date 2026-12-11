@@ -50,6 +50,8 @@ def reconstructed_routines(objdir):
 # This module's scalar deleting destructors are interleaved with ordinary
 # functions in retail. /Gy keeps both kinds individually orderable by LINK.
 RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
+# /Z7 retains the scalar constants in the original Dropship read-only block.
+RETAIL_CODEVIEW_SOURCES = {"src/dropship.cpp"}
 
 
 def grouped_profile(list_file, all_sources, *, retail_text=False):
@@ -64,7 +66,11 @@ def grouped_profile(list_file, all_sources, *, retail_text=False):
     if unknown:
         raise ValueError("unknown C++ sources: " + ", ".join(sorted(unknown)))
     # A partial rebuild must not reuse objects compiled with a different profile.
-    profile = json.dumps([grouped_flags(), sorted(selected)])
+    codeview_sources = sorted(available & RETAIL_CODEVIEW_SOURCES) if retail_text else []
+    profile_flags = [grouped_flags(), sorted(selected)]
+    if codeview_sources:
+        profile_flags.append(codeview_sources)
+    profile = json.dumps(profile_flags)
     digest = hashlib.sha256(profile.encode()).hexdigest()[:16]
     return paths.WORK / f"obj_grouped_{digest}", selected
 
@@ -93,8 +99,11 @@ def main(argv=None):
     def one(src):
         rel = src.relative_to(paths.ROOT)
         use_group = rel.as_posix() in grouped
+        extra = () if use_group or src.suffix == ".asm" else ("/Gy",)
+        if args.retail_text and rel.as_posix() in RETAIL_CODEVIEW_SOURCES:
+            extra += ("/Z7",)
         obj, log = check.compile_source(src, headers=headers, out=objdir / rel.with_suffix(".obj"),
-                                        extra=() if use_group or src.suffix == ".asm" else ("/Gy",),
+                                        extra=extra,
                                         flags=grouped_flags() if use_group else None)
         if obj is None:
             (objdir / rel.with_suffix(".obj")).unlink(missing_ok=True)
