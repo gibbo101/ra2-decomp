@@ -9,7 +9,7 @@ import unittest
 from coff import CoffObject
 from coffgen import (ALIGN, CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
                      SCN_CNT_INITIALIZED_DATA, SCN_MEM_READ, read_symbols)
-from place_reconstructed import insert_routine, place
+from place_reconstructed import Object, insert_routine, place, select_assembly
 
 
 def grouped_code(first=b"\xc3", *, comdat=False, lines=False):
@@ -59,6 +59,35 @@ def assembly():
 
 
 class PlaceReconstructedTests(unittest.TestCase):
+    def test_selects_an_exact_assembler_body_and_retires_its_cpp_debug_records(self):
+        cpp_writer = ObjectWriter()
+        cpp_writer.add_code_comdat(["_asm"], 16, fill=b"\xcc" * 16)
+        cpp_writer.sections.append((".debug$S", SCN_LNK_COMDAT | SCN_CNT_INITIALIZED_DATA | ALIGN[4],
+                                    b"C++ debug", [], True, ()))
+        cpp_writer.sections.append((".rdata", SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | ALIGN[4],
+                                    b"unrelated", ["_unrelated"], False, ()))
+        cpp = Object(cpp_writer.build())
+        debug_symbol = cpp.section_definition(cpp.coff.sections[1])
+        struct.pack_into("<HB", cpp.records[debug_symbol.index + 1], 12, 1, 5)
+        cpp_raw = cpp.build()
+        asm_writer = ObjectWriter()
+        code = b"\x33\xc0\xc3"
+        asm_writer.add_code_comdat(["_asm"], len(code), fill=code)
+        asm_raw = asm_writer.build()
+
+        def read_retail(address, extent):
+            self.assertEqual((address, extent), (0x1000, 16))
+            return code.ljust(extent, b"\xcc")
+
+        result = Object(select_assembly(Object(cpp_raw), Object(asm_raw), "_asm", 0x1000, read_retail))
+        self.assertEqual(result.coff.sections[0].data, code.ljust(16, b"\xcc"))
+        self.assertEqual(result.coff.sections[1].data, b"")
+        self.assertEqual(result.coff.sections[2].data, b"unrelated")
+        self.assertEqual(result.externals["_asm"].index, cpp.externals["_asm"].index)
+        self.assertEqual(result.externals["_asm"].section, 1)
+        self.assertIsNone(select_assembly(Object(cpp_raw), Object(asm_raw), "_asm", 0x1000,
+                                          lambda address, extent: bytes(extent)))
+
     def test_code_symbols_and_both_kinds_of_relocations_follow_the_move(self):
         source, donor = grouped_code(), assembly()
         result = CoffObject(insert_routine(source, donor, "_first", "_asm", "_after"))

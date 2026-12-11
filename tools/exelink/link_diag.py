@@ -269,7 +269,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     if retail_order:
         rows = project_rows()
         objects = retail_object_order(objdir, objects, rows)
-        objects = place_reconstructed.place(objects, objdir, out, rows)
+        from hybrid import Retail
+
+        read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
+        objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
