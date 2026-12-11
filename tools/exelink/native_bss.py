@@ -33,7 +33,7 @@ def alignment_gap(cursor, offset, maximum):
     return (cursor + alignment - 1) & -alignment == offset
 
 
-def reorder(raw, bindings, extent=None):
+def reorder(raw, bindings, extent=None, reserved=()):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
@@ -67,10 +67,13 @@ def reorder(raw, bindings, extent=None):
     end = max(address + width for address, width in bindings.values())
     target_size = end - origin
     resizing = target_size != size
-    if origin % alignment or end % alignment or (resizing and extent != (origin, end, size)):
+    if origin % alignment or end % alignment or ((resizing or reserved) and extent != (origin, end, size)):
         return raw
     before = [(names[name].value, width) for name, (_, width) in bindings.items()]
     after = [(address - origin, width) for address, width in bindings.values()]
+    # Audited unnamed spans occupy space in the retail block but supply no
+    # symbol. Leave the compiled variable widths and all relocation indices intact.
+    after.extend((start - origin, end - start) for start, end in reserved)
     if (not dense(before, size, alignment, exact_padding=resizing)
             or not dense(after, target_size, alignment, exact_padding=resizing)):
         return raw
@@ -184,11 +187,15 @@ def block_entries(raw, entries, extent):
 def stage(objects, objdir, out, placement):
     if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
-    with (paths.ROOT / "data" / "native_bss_extents.csv").open(newline="") as file:
-        extents = {
-            row["object"]: (int(row["retail_begin"], 16), int(row["retail_end"], 16), int(row["compiled_size"]))
-            for row in csv.DictReader(file)
-        }
+    extents = {}
+    for filename in ("native_bss_extents.csv", "native_bss_unnamed.csv"):
+        with (paths.ROOT / "data" / filename).open(newline="") as file:
+            for row in csv.DictReader(file):
+                range_text = row.get("unnamed_spans") or ""
+                reserved = tuple(tuple(int(va, 16) for va in interval.split(":"))
+                                 for interval in range_text.split("|") if interval)
+                extent = (int(row["retail_begin"], 16), int(row["retail_end"], 16), int(row["compiled_size"]))
+                extents[row["object"]] = extent, reserved
     rows = [(va, size, normal_name(name), owner) for _, va, size, name, kind, owner
             in placement["symbols"] if kind == "bss"]
     by_owner = defaultdict(list)
@@ -205,7 +212,7 @@ def stage(objects, objdir, out, placement):
             staged.append(path)
             continue
         original = path.read_bytes()
-        extent = extents.get(path.name)
+        extent, reserved = extents.get(path.name, (None, ()))
         entries = block_entries(original, entries, extent)
         if len(entries) >= 2:
             begin = min(address for address, _, _ in entries)
@@ -215,7 +222,12 @@ def stage(objects, objdir, out, placement):
                           for va, size, _, owner in rows)
             if (len(bindings) == len(entries) and not overlap
                     and data_start + raw_size <= begin < end <= data_start + virtual_size):
-                reordered = reorder(original, bindings, extent)
+                if reserved and any(start < va + width and va < end
+                                    for start, end in reserved
+                                    for _, va, width, _, _, _ in placement["symbols"]):
+                    staged.append(path)
+                    continue
+                reordered = reorder(original, bindings, extent, reserved)
                 if reordered != original:
                     name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
                     target = out / "retail-bss" / name

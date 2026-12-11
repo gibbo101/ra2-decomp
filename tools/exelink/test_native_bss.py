@@ -71,6 +71,22 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual({s.name: s.value for s in new.symbols if s.name in bindings},
                          {"_first": 8, "_second": 0})
 
+    def test_keeps_a_verified_unnamed_span_without_inventing_symbols(self):
+        original = fixture()
+        bindings = {**BINDINGS, "_first": (0x901004, 4)}
+        extent = (0x900000, 0x901008, 8)
+        reserved = ((0x900004, 0x901004),)
+        self.assertEqual(reorder(original, bindings, extent), original)
+        self.assertEqual(reorder(original, bindings, reserved=reserved), original)
+        self.assertEqual(reorder(original, bindings, extent, ((0x900000, 0x901004),)), original)
+        updated = CoffObject(reorder(original, bindings, extent, reserved))
+        old = CoffObject(original)
+        self.assertEqual(updated.sections[0].data, bytes(4104))
+        self.assertEqual(updated.sections[1:], old.sections[1:])
+        self.assertEqual([sym.name for sym in updated.symbols], [sym.name for sym in old.symbols])
+        self.assertEqual({s.name: s.value for s in updated.symbols if s.name in bindings},
+                         {"_first": 4100, "_second": 0})
+
     def test_only_confirmed_commons_outside_the_extent_are_ignored(self):
         writer = ObjectWriter()
         writer.add_common("_common", 4)
