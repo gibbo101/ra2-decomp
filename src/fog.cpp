@@ -641,4 +641,3 @@ Cell FoggedObjectClass::Get_Cell(void)
 
 // TEMPLATE: GAMEMD 0x004D2F00
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAVFoggedObjectClass@@@@PAU12@HABU12@@Z
-template IndexClass<int, FoggedObjectClass *>::NodeElement * Binary_Search(IndexClass<int, FoggedObjectClass *>::NodeElement *, int, IndexClass<int, FoggedObjectClass *>::NodeElement const &);
