@@ -102,6 +102,10 @@
 // _$E41
 
 
+char const * const InfantryClass::INI_Name = "Infantry";
+
+int const InfantryClass::HumanShape[32] = {7,7,6,6,6,6,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,2,1,1,1,1,0,0,0,0,7,7};
+
 DoStruct const InfantryClass::MasterDoControls[] = {
 	{true, false, false, 0}, // Ready
 	{true, false, false, 0}, // Guard
@@ -4111,7 +4115,3 @@ RTTIType InfantryClass::Fetch_RTTI(void) const
 
 // TEMPLATE: GAMEMD 0x00523440
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAVAbstractClass@@@@PAU12@HABU12@@Z
-
-char const * const InfantryClass::INI_Name = "Infantry";
-
-int const InfantryClass::HumanShape[32] = {7,7,6,6,6,6,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,2,1,1,1,1,0,0,0,0,7,7};
