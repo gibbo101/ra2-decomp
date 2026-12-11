@@ -248,7 +248,17 @@ historical Rich product counts, timestamp, debug-stripped flag, debug directory 
 and external-debug filename record. The shipped PE checksum is stale and is preserved.
 The Rich counts describe Westwood's build. The pinned sections still include the artwork
 and retail fill reported by `compare.json`. Independent reproduction by an unpinned
-VC6 link remains a separate milestone.
+VC6 link remains a separate milestone. The same final whole-file SHA gate can read a
+strict native link with the three appended VC6 debug streams.
+
+```sh
+uv run tools/exelink/retail_cd.py --native build/exelink/strict/strict.exe
+```
+
+The native option removes the FPO and CodeView streams and writes the historical CD
+debug records. It keeps the linked code, game data, resources, and section extents. The SHA
+gate rejects the result while any native code, data, section layout, or resource
+bytes differ.
 
 ## What the link found in the source
 
