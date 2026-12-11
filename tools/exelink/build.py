@@ -51,7 +51,10 @@ def grouped_profile(list_file, all_sources, *, codeview=False):
     if list_file is None:
         return (paths.WORK / "obj_codeview" if codeview else paths.OBJDIR), set()
     available = {p.relative_to(paths.ROOT).as_posix() for p in all_sources if p.suffix == ".cpp"}
-    selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
+    if retail_text:
+        selected = available - RETAIL_FUNCTION_COMDATS
+    else:
+        selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
     unknown = selected - available
     if unknown:
         raise ValueError("unknown C++ sources: " + ", ".join(sorted(unknown)))
@@ -64,7 +67,8 @@ def grouped_profile(list_file, all_sources, *, codeview=False):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
+    grouping = ap.add_mutually_exclusive_group()
+    grouping.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
                     help="group ordinary functions in the listed C++ sources (omit FILE for all)")
     ap.add_argument("--codeview", action="store_true",
                     help="retain VC6 /Z7 debug information in an isolated C++ object profile")
