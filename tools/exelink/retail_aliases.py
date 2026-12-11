@@ -2,17 +2,34 @@
 """Let LINK select one COMDAT for verified retail function aliases."""
 
 from collections import defaultdict
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 import csv
+import json
 import struct
 
 from coff import CoffObject
-from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, SCN_LNK_COMDAT, read_symbols,
+from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, read_symbols,
                      rename_symbols)
+import paths
+from verify_relocations import LITERAL, _literal_size, _retail_bytes
+from verify_vtable import VerifyError, load_pe
 
 
 COMDAT_ASSOCIATIVE = 5
+
+
+def literal_bytes(obj, target):
+    size = _literal_size(target.name)
+    if not size or not 0 < target.section <= len(obj.sections):
+        return None
+    section = obj.sections[target.section - 1]
+    end = target.value + size
+    if (section.name not in (".bss", ".data", ".rdata") or end > len(section.data)
+            or any(r.offset < end and r.offset + 4 > target.value for r in section.relocs)):
+        return None
+    return section.data[target.value:end]
 
 
 def body_for(obj, symbol, selections):
@@ -32,31 +49,55 @@ def body_for(obj, symbol, selections):
     fixups = []
     for rel in section.relocs:
         target = obj.by_index.get(rel.symbol)
-        if rel.type != REL_DIR32 or target is None or target.storage != CLASS_EXTERNAL:
+        if rel.type not in (REL_DIR32, REL_REL32) or target is None or target.storage != CLASS_EXTERNAL:
             return None
-        fixups.append((rel.offset, target.name))
+        literal = None
+        if LITERAL.fullmatch(target.name):
+            if rel.type != REL_DIR32:
+                return None
+            literal = literal_bytes(obj, target)
+            if literal is None:
+                return None
+        fixups.append((rel.offset, rel.type, target.name, literal))
     return section.data, section.flags, tuple(fixups)
 
 
-def matches_retail(body, manifest, addresses):
+def matches_retail(body, manifest, addresses, read_retail=None):
     data, _, fixups = body
     size = int(manifest["size"])
     if size > len(data) or any(value not in (0x90, 0xCC) for value in data[size:]):
         return False
     resolved = bytearray(data[:size])
+    address = int(manifest["address"], 16)
     end = 0
-    for offset, name in sorted(fixups):
-        values = addresses.get(name, ())
-        if len(values) != 1 or offset < end or offset + 4 > size:
+    for offset, kind, name, literal in sorted(fixups):
+        if offset < end or offset + 4 > size:
             return False
-        target, = values
         addend, = struct.unpack_from("<I", resolved, offset)
-        struct.pack_into("<I", resolved, offset, (target + addend) & 0xFFFFFFFF)
+        if literal is None:
+            values = addresses.get(name, ())
+            if len(values) != 1:
+                return False
+            target, = values
+        else:
+            if read_retail is None:
+                return False
+            try:
+                field, = struct.unpack("<I", read_retail(address + offset, 4))
+                target = (field - addend) & 0xFFFFFFFF
+                if read_retail(target, len(literal)) != literal:
+                    return False
+            except VerifyError:
+                return False
+        value = target + addend
+        if kind == REL_REL32:
+            value -= address + offset + 4
+        struct.pack_into("<I", resolved, offset, value & 0xFFFFFFFF)
         end = offset + 4
     return sha256(resolved).hexdigest() == manifest["sha256"]
 
 
-def proved_aliases(objects, sources, manifest, addresses):
+def proved_aliases(objects, sources, manifest, addresses, read_retail=None):
     rows = defaultdict(list)
     for row in manifest:
         rows[int(row["address"], 16)].append(row)
@@ -106,7 +147,7 @@ def proved_aliases(objects, sources, manifest, addresses):
         first, body = canonicals[0]
         if body is None or sources[first] != Path(entry["source"]).with_suffix(".obj"):
             continue
-        if not matches_retail(body, entry, addresses):
+        if not matches_retail(body, entry, addresses, read_retail):
             continue
         # First definition selection must still select the manifest owner.
         # A separate declared-only reference cannot be changed by renaming an object definition.
@@ -129,8 +170,11 @@ def stage(objects, objdir, out, catalog, prior_stages=()):
     roots = (objdir, *prior_stages)
     sources = [next((path.relative_to(root) for root in roots if path.is_relative_to(root)), None)
                for path in objects]
+    expected = json.loads(paths.TOTALS.read_text())["_meta"]["sha256"]
+    image, _, sections = load_pe(paths.RETAIL, expected)
+    read_retail = partial(_retail_bytes, image, sections)
     with catalog.open(newline="") as f:
-        changes = proved_aliases(objects, sources, csv.DictReader(f), decorated_addresses())
+        changes = proved_aliases(objects, sources, csv.DictReader(f), decorated_addresses(), read_retail)
     staged = list(objects)
     for index, mapping in changes.items():
         original = objects[index]
