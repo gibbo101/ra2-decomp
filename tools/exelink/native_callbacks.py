@@ -203,6 +203,10 @@ def stage(objects, out, rows):
         data = reorder(original, rows, retail.fill, source)
         if data == original:
             continue
+        if source == WONLINE:
+            import native_wonline
+
+            data = native_wonline.stage(data, rows, retail.fill, objects)
         target = out / "retail-callbacks" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
