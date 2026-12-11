@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Reconstruct retail CD 1.001 link metadata on a pinned image and verify its full SHA-256."""
+"""Reconstruct retail CD 1.001 link metadata on a linked image and verify its full SHA-256."""
 import argparse
 import hashlib
 import struct
@@ -42,23 +42,81 @@ def rich_header(dos_stub):
     return encoded + struct.pack("<4sI", b"Rich", key) + bytes(16)
 
 
-def reconstruct(image):
+MAPPED_END = 0x497000
+DEBUG_ENTRY = struct.Struct("<IIHHIIII")
+# The MAX_PATH buffer retains part of the old executable name after its NUL.
+MISC_TRAILER = struct.pack("<III260s", 1, 272, 0, b"tsun.dbg\0SUN.exe")
+# The stripped CD retains the FPO and CodeView descriptors outside the
+# advertised directory. Their streams are absent from the shipped file.
+CD_DEBUG_STREAMS = ((4, len(MISC_TRAILER)), (3, 310320), (2, 30221832))
+
+
+def debug_descriptors():
+    offset = MAPPED_END
+    entries = []
+    for kind, width in CD_DEBUG_STREAMS:
+        entries.append(DEBUG_ENTRY.pack(0, TIMESTAMP, 0, 0, kind, width, 0, offset))
+        offset += width
+    return b"".join(entries)
+
+
+def native_debug_offset(pe, image, rdata):
+    """Validate the three consecutive external streams written by VC6 LINK."""
+    if pe.get_overlay_data_start_offset() != MAPPED_END:
+        raise ValueError("expected the native CD 1.001 debug overlay")
+    debug = pe.OPTIONAL_HEADER.DATA_DIRECTORY[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_DEBUG"]]
+    offset = debug.VirtualAddress - rdata.VirtualAddress
+    if (debug.Size != len(CD_DEBUG_STREAMS) * DEBUG_ENTRY.size or offset < 0
+            or offset + debug.Size > rdata.SizeOfRawData):
+        raise ValueError("expected three LINK debug records in .rdata")
+    start = rdata.PointerToRawData + offset
+    cursor = MAPPED_END
+    for index, (expected_kind, _) in enumerate(CD_DEBUG_STREAMS):
+        entry = DEBUG_ENTRY.unpack_from(image, start + index * DEBUG_ENTRY.size)
+        flags, stamp, major, minor, kind, width, rva, offset = entry
+        if ((flags, major, minor, kind, rva, offset) != (0, 0, 0, expected_kind, 0, cursor)
+                or stamp != pe.FILE_HEADER.TimeDateStamp or not width or cursor + width > len(image)):
+            raise ValueError("unexpected LINK debug stream descriptor")
+        if kind == 4 and (width != len(MISC_TRAILER)
+                          or struct.unpack_from("<II", image, cursor) != (1, width)
+                          or image[cursor + 8]):
+            raise ValueError("unexpected LINK MISC debug stream")
+        cursor += width
+    if cursor != len(image):
+        raise ValueError("unexpected bytes after the LINK debug streams")
+    return start
+
+
+def reconstruct_metadata(image, *, native=False):
+    """Finish the CD release envelope while keeping the linked program bytes."""
     with pefile.PE(data=image, fast_load=True) as pe:
         first_raw = min(s.PointerToRawData for s in pe.sections if s.SizeOfRawData)
-        if (first_raw != 0x1000 or len(image) != 0x497000
-                or pe.get_overlay_data_start_offset() is not None):
-            raise ValueError("expected the pinned CD 1.001 section layout without a trailer")
+        end_raw = max(s.PointerToRawData + s.SizeOfRawData for s in pe.sections if s.SizeOfRawData)
+        if first_raw != 0x1000 or end_raw != MAPPED_END:
+            mode = "native" if native else "pinned"
+            raise ValueError(f"expected the {mode} CD 1.001 section layout")
         rdata = next((s for s in pe.sections if s.Name.rstrip(b"\0") == b".rdata"), None)
         if rdata is None:
             raise ValueError("missing .rdata")
-        # IMAGE_DEBUG_MISC has a MAX_PATH buffer. The CD record retains the old
-        # executable name after the terminating NUL of its separate-debug filename.
-        trailer = struct.pack("<III260s", 1, 272, 0, b"tsun.dbg\0SUN.exe")
-        directory = struct.pack("<IIHHIIII", 0, TIMESTAMP, 0, 0, 4, len(trailer), 0, len(image))
-        data = rdata.get_data()
-        if data.count(directory) != 1:
-            raise ValueError("expected one retail MISC debug directory in linked .rdata")
-        debug_rva = rdata.VirtualAddress + data.index(directory)
+        debug_index = pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_DEBUG"]
+        if len(pe.OPTIONAL_HEADER.DATA_DIRECTORY) <= debug_index:
+            raise ValueError("missing PE debug directory slot")
+        debug = pe.OPTIONAL_HEADER.DATA_DIRECTORY[debug_index]
+
+        payload = image[first_raw:MAPPED_END]
+        descriptors = debug_descriptors()
+        if native:
+            start = native_debug_offset(pe, image, rdata) - first_raw
+            payload = payload[:start] + descriptors + payload[start + len(descriptors):]
+            debug_rva = debug.VirtualAddress
+        else:
+            if len(image) != MAPPED_END or pe.get_overlay_data_start_offset() is not None:
+                raise ValueError("expected the pinned CD 1.001 section layout without a trailer")
+            data = rdata.get_data()
+            directory = descriptors[:DEBUG_ENTRY.size]
+            if data.count(directory) != 1:
+                raise ValueError("expected one retail MISC debug directory in linked .rdata")
+            debug_rva = rdata.VirtualAddress + data.index(directory)
 
         dos = bytearray(image[:0x80])  # LINK's standard DOS stub
         rich = rich_header(dos)
@@ -72,15 +130,15 @@ def reconstruct(image):
         coff = pe.FILE_HEADER.get_file_offset() - old_start
         struct.pack_into("<I", header, coff + 4, TIMESTAMP)
         struct.pack_into("<H", header, coff + 18, pe.FILE_HEADER.Characteristics | 0x0200)
-        debug_index = pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_DEBUG"]
-        if len(pe.OPTIONAL_HEADER.DATA_DIRECTORY) <= debug_index:
-            raise ValueError("missing PE debug directory slot")
-        debug = pe.OPTIONAL_HEADER.DATA_DIRECTORY[debug_index]
-        struct.pack_into("<II", header, debug.get_file_offset() - old_start, debug_rva, len(directory))
+        struct.pack_into("<II", header, debug.get_file_offset() - old_start, debug_rva, DEBUG_ENTRY.size)
         checksum_at = pe.OPTIONAL_HEADER.get_field_absolute_offset("CheckSum") - old_start
         struct.pack_into("<I", header, checksum_at, SHIPPED_CHECKSUM)
 
-    result = (dos + rich + header).ljust(first_raw, b"\0") + image[first_raw:] + trailer
+    return (dos + rich + header).ljust(first_raw, b"\0") + payload + MISC_TRAILER
+
+
+def reconstruct(image, *, native=False):
+    result = reconstruct_metadata(image, native=native)
     digest = hashlib.sha256(result).hexdigest()
     if digest != RETAIL_SHA256:
         raise ValueError(f"whole-file SHA-256 {digest}, expected {RETAIL_SHA256}")
@@ -89,7 +147,8 @@ def reconstruct(image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("image", type=Path, help="pinned image.exe under build/exelink/")
+    parser.add_argument("image", type=Path, help="linker output under build/exelink/")
+    parser.add_argument("--native", action="store_true", help="strip LINK's appended debug streams from a native link")
     args = parser.parse_args()
     image = args.image.resolve()
     work = Path(__file__).resolve().parents[2] / "build/exelink"
@@ -99,7 +158,7 @@ def main():
     if output == image:
         parser.error("supply the unmodified linker output")
     try:
-        result = reconstruct(image.read_bytes())
+        result = reconstruct(image.read_bytes(), native=args.native)
     except (OSError, ValueError, pefile.PEFormatError) as exc:
         parser.exit(1, f"{exc}\n")
     with tempfile.NamedTemporaryFile(dir=image.parent, delete=False) as tmp:

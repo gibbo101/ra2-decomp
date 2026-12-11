@@ -7,8 +7,32 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pefile
+
 import retail_cd
 from test_verify_vtable import pe_image
+
+
+def native_debug_image():
+    """Make a PE with a fixed raw extent and three ordered LINK streams."""
+    image = bytearray(pe_image()[:0x200])
+    image.extend(bytes(retail_cd.MAPPED_END - len(image)))
+    opt = 0x80 + 24
+    section = opt + 224
+    end = retail_cd.MAPPED_END
+    struct.pack_into("<I", image, opt + 92, 16)
+    struct.pack_into("<II", image, opt + 96 + 6 * 8, 0x1008, 84)
+    struct.pack_into("<IIII", image, section + 8, end - 0x1000, 0x1000, end - 0x1000, 0x1000)
+    image[0x1000:0x1008] = b"contents"
+    image[end - 1] = 0xAB
+    width = len(retail_cd.MISC_TRAILER)
+    streams = ((4, struct.pack("<II264s", 1, width, b"\0strict.exe")),
+               (3, bytes(16)), (2, b"NB11" + bytes(12)))
+    for i, (kind, stream) in enumerate(streams):
+        retail_cd.DEBUG_ENTRY.pack_into(image, 0x1008 + i * 28, 0, 0, 0, 0,
+                                        kind, len(stream), 0, len(image))
+        image.extend(stream)
+    return bytes(image)
 
 
 class RetailCdTests(unittest.TestCase):
@@ -23,6 +47,33 @@ class RetailCdTests(unittest.TestCase):
     def test_rejects_other_layouts(self):
         with self.assertRaisesRegex(ValueError, "pinned CD"):
             retail_cd.reconstruct(pe_image())
+
+    def test_native_debug_strip_preserves_program_bytes_and_padding(self):
+        image = native_debug_image()
+        result = retail_cd.reconstruct_metadata(image, native=True)
+        end = retail_cd.MAPPED_END
+        self.assertEqual(result[0x1000:0x1008], image[0x1000:0x1008])
+        self.assertEqual(result[0x105c:end], image[0x105c:end])
+        self.assertEqual(result[end:], retail_cd.MISC_TRAILER)
+        with pefile.PE(data=result, fast_load=True) as pe:
+            debug = pe.OPTIONAL_HEADER.DATA_DIRECTORY[6]
+            self.assertEqual((debug.VirtualAddress, debug.Size), (0x1008, 28))
+            self.assertTrue(pe.FILE_HEADER.Characteristics & 0x0200)
+            self.assertEqual(pe.FILE_HEADER.TimeDateStamp, retail_cd.TIMESTAMP)
+        fpo = retail_cd.DEBUG_ENTRY.unpack_from(result, 0x1008 + 28)
+        self.assertEqual(fpo[4:], (3, 310320, 0, end + 272))
+        with self.assertRaisesRegex(ValueError, "whole-file SHA-256"):
+            retail_cd.reconstruct(image, native=True)
+
+    def test_native_strip_rejects_an_unaccounted_trailer(self):
+        with self.assertRaisesRegex(ValueError, "unexpected bytes after"):
+            retail_cd.reconstruct_metadata(native_debug_image() + b"extra", native=True)
+
+    def test_native_strip_rejects_a_moved_stream(self):
+        image = bytearray(native_debug_image())
+        struct.pack_into("<I", image, 0x1008 + 28 + 24, retail_cd.MAPPED_END)
+        with self.assertRaisesRegex(ValueError, "unexpected LINK debug stream descriptor"):
+            retail_cd.reconstruct_metadata(image, native=True)
 
     def test_cd_link_and_changed_raw_padding(self):
         root = Path(retail_cd.__file__).resolve().parents[2]
