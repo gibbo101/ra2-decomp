@@ -32,11 +32,11 @@ void __cdecl FUN_004068E0(char const * format, ...);
 
 extern MixFileClass * DAT_00884E2C;
 extern MixFileClass * ScoresMix;
-MixFileClass * DAT_00884DDC;
+extern MixFileClass * DAT_00884DDC;
 extern MixFileClass * DAT_00884DD8;
 extern MixFileClass * DAT_00884E64;
 extern MixFileClass * DAT_00884E60;
-MixFileClass * DAT_00884E34;
+extern MixFileClass * DAT_00884E34;
 
 // FUNCTION: GAMEMD 0x004790A0
 DiskID CD::Get_Current_Disk(int timeout)

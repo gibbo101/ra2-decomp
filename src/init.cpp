@@ -2074,12 +2074,12 @@ bool Init_Expansion_Files(void)
 	return(true);
 }
 
-MFCD * DAT_00884DF8;
-MFCD * DAT_00884DFC;
-MFCD * DAT_00884E48;
-MFCD * DAT_00884E4C;
-MFCD * DAT_00884E50;
-MFCD * DAT_00884E54;
+extern MFCD * DAT_00884DF8;
+extern MFCD * DAT_00884DFC;
+extern MFCD * DAT_00884E48;
+extern MFCD * DAT_00884E4C;
+extern MFCD * DAT_00884E50;
+extern MFCD * DAT_00884E54;
 
 // FUNCTION: GAMEMD 0x005301A0
 bool Init_Bootstrap_Mixfiles(void)
@@ -2139,19 +2139,19 @@ bool Init_Bootstrap_Mixfiles(void)
 	return(true);
 }
 
-MFCD * DAT_00884E38;
-MFCD * DAT_00884E3C;
-MFCD * DAT_00884E40;
-MFCD * DAT_00884E44;
-MFCD * DAT_00884E18;
-MFCD * DAT_00884E14;
-MFCD * DAT_00884E28;
-MFCD * DAT_00884E24;
-MFCD * DAT_00884E60;
-MFCD * DAT_00884E64;
-MFCD * DAT_00884DD8;
+extern MFCD * DAT_00884E38;
+extern MFCD * DAT_00884E3C;
+extern MFCD * DAT_00884E40;
+extern MFCD * DAT_00884E44;
+extern MFCD * DAT_00884E18;
+extern MFCD * DAT_00884E14;
+extern MFCD * DAT_00884E28;
+extern MFCD * DAT_00884E24;
+extern MFCD * DAT_00884E60;
+extern MFCD * DAT_00884E64;
+extern MFCD * DAT_00884DD8;
 extern MFCD * DAT_0087E738;
-MFCD * DAT_00884E2C;
+extern MFCD * DAT_00884E2C;
 extern DynamicVectorClass<MFCD *> ExpandSideMix;
 extern DynamicVectorClass<MFCD *> MoviesMixLocal;
 
@@ -4618,11 +4618,11 @@ void Delete_All_Objects(void)
 	ScenarioInit--;
 }
 
-MFCD * DAT_00884E0C;
-MFCD * DAT_00884E08;
-MFCD * DAT_00884E10;
-MFCD * DAT_00884E20;
-MFCD * DAT_00884E1C;
+extern MFCD * DAT_00884E0C;
+extern MFCD * DAT_00884E08;
+extern MFCD * DAT_00884E10;
+extern MFCD * DAT_00884E20;
+extern MFCD * DAT_00884E1C;
 void __fastcall Set_Scheme_Table_Theater(TheaterType theater);
 
 // FUNCTION: GAMEMD 0x005349C0
@@ -4735,8 +4735,8 @@ void __fastcall Init_Theater(TheaterType theater)
 	}
 }
 
-MFCD * DAT_00884E5C;
-MFCD * DAT_00884E58;
+extern MFCD * DAT_00884E5C;
+extern MFCD * DAT_00884E58;
 
 // FUNCTION: GAMEMD 0x00534DE0
 bool FUN_00534DE0(void)
@@ -4769,10 +4769,10 @@ bool FUN_00534E50(void)
 	return true;
 }
 
-MFCD * DAT_00884E68;
-MFCD * DAT_00884E70;
-MFCD * DAT_00884E74;
-MFCD * DAT_00884E78;
+extern MFCD * DAT_00884E68;
+extern MFCD * DAT_00884E70;
+extern MFCD * DAT_00884E74;
+extern MFCD * DAT_00884E78;
 extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
 void FUN_0072F350(void);
