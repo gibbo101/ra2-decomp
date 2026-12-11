@@ -2840,10 +2840,6 @@ void TechnoClass::DestroyGap(void)
 	}
 }
 
-bool DAT_00843128[16] = {
-	true, true, true, true, true, false, false, false, true, true, true, true, true, false, false, false,
-};
-
 static inline Rect Moved_Rect(Rect const & rect, Point2D const & point)
 {
 	return(Rect(rect.Top_Left() + point, rect.Width, rect.Height));
@@ -5653,6 +5649,10 @@ int TechnoClass::Get_Z_Adjust(void) const
 	}
 	return zadjust - 1;
 }
+
+bool DAT_00843128[16] = {
+	true, true, true, true, true, false, false, false, true, true, true, true, true, false, false, false,
+};
 
 // FUNCTION: GAMEMD 0x007049C0
 void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned char a, unsigned char b) const
