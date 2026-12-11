@@ -47,11 +47,19 @@ def reconstructed_routines(objdir):
     return names
 
 
-def grouped_profile(list_file, all_sources):
-    if list_file is None:
+# This module's scalar deleting destructors are interleaved with ordinary
+# functions in retail. /Gy keeps both kinds individually orderable by LINK.
+RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
+
+
+def grouped_profile(list_file, all_sources, *, retail_text=False):
+    if list_file is None and not retail_text:
         return paths.OBJDIR, set()
     available = {p.relative_to(paths.ROOT).as_posix() for p in all_sources if p.suffix == ".cpp"}
-    selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
+    if retail_text:
+        selected = available - RETAIL_FUNCTION_COMDATS
+    else:
+        selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
     unknown = selected - available
     if unknown:
         raise ValueError("unknown C++ sources: " + ", ".join(sorted(unknown)))
@@ -63,14 +71,17 @@ def grouped_profile(list_file, all_sources):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
+    grouping = ap.add_mutually_exclusive_group()
+    grouping.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
                     help="group ordinary functions in the listed C++ sources (omit FILE for all)")
+    grouping.add_argument("--retail-text", action="store_true",
+                          help="group C++ code except modules with verified interleaved function COMDATs")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", nargs="*", type=Path, help="rebuild just these sources (the index keeps the rest)")
     args = ap.parse_args(argv)
     all_sources = sources()
     try:
-        objdir, grouped = grouped_profile(args.group_text, all_sources)
+        objdir, grouped = grouped_profile(args.group_text, all_sources, retail_text=args.retail_text)
     except (OSError, ValueError) as exc:
         ap.error(str(exc))
     objdir.mkdir(parents=True, exist_ok=True)
