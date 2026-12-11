@@ -48,6 +48,34 @@ class CrtIdentTests(unittest.TestCase):
         tail = b"\xcc" * 3 + b"\x55\x8b\xec\xe8\x12\x34\x56\x78\x5d\xc3" + b"\xcc" * 3
         self.assertEqual(crt_ident.candidates(sec, tail), [3])
 
+    def test_identical_local_helpers_follow_their_own_member(self):
+        # Each caller has a COFF reference to section 2 in its own member.
+        # The identical helper bytes cannot establish these identities by themselves.
+        coff = crt_ident.coffgen
+        builder = coff.ObjectWriter()
+        builder.add_code_comdat(["_caller"], 5, fill=b"\xe8\x02\0\0\0",
+                                relocs=[(1, "_helper", coff.REL_REL32)])
+        builder.add_code_comdat(["_helper"], 4)
+        raw = bytearray(builder.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        index, = [row[0] for row in coff.read_symbols(raw) if row[1] == "_helper"]
+        struct.pack_into("<I", raw, table + 18 * index + 8, 1)
+        raw[table + 18 * index + 16] = coff.CLASS_STATIC
+        first, helper = crt_ident.code_sections(raw)
+        self.assertEqual(first["local_calls"], [(1, 2, 1)])
+        self.assertFalse(first["calls"])
+        first.update(id=0, member_key=0, cands=[0])
+        second = dict(first, id=1, member_key=1, cands=[5])
+        helper.update(id=2, member_key=0, cands=[12, 20])
+        other = dict(helper, id=3, member_key=1)
+        tail = b"\xe8" + struct.pack("<i", 20 + 3 - 5) + b"\xe8" + struct.pack("<i", 12 + 3 - 10)
+        placed = {0: 0, 1: 5, 2: 12, 3: 20}
+        self.assertEqual(crt_ident.referenced_sections([first, second, helper, other], tail, {}, placed),
+                         {2: 20, 3: 12})
+        first["cands"] = [0, 3]
+        self.assertEqual(crt_ident.referenced_sections([first, second, helper, other], tail, {}, placed),
+                         {3: 12})
+
     def test_census_rejects_a_name_at_multiple_addresses(self):
         def row(pos):
             return {"name": "_callee", "address": hex(pos), "size": "3"}

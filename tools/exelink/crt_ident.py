@@ -65,10 +65,12 @@ def code_sections(obj):
         return []
     nsec = struct.unpack_from("<H", obj, 2)[0]
     optsize = struct.unpack_from("<H", obj, 16)[0]
-    syms, externals = {}, {}
+    syms, externals, statics = {}, {}, {}
     for index, name, value, sec, scl, _ in coffgen.read_symbols(obj):
         if scl == coffgen.CLASS_EXTERNAL:
             externals[index] = (name, sec)
+        if scl == coffgen.CLASS_STATIC and sec > 0 and not name.startswith("."):
+            statics[index] = (sec, value)
         if sec > 0 and scl in (2, 3) and not name.startswith("."):
             syms.setdefault(sec, []).append((name, value, scl == 2))
     out = []
@@ -79,18 +81,22 @@ def code_sections(obj):
             continue
         data = obj[rawptr:rawptr + rawsize]
         mask = bytearray(rawsize)
-        calls = []
+        calls, local_calls = [], []
         for r in range(nreloc):
             roff, target, rtype = struct.unpack_from("<IIH", obj, relptr + 10 * r)
             if (rtype == coffgen.REL_REL32 and roff + 4 <= rawsize and target in externals
                     and externals[target][1] != i + 1):
                 calls.append((roff, externals[target][0]))
+            if (rtype == coffgen.REL_REL32 and roff + 4 <= rawsize and target in statics
+                    and statics[target][0] != i + 1):
+                local_calls.append((roff, *statics[target]))
             for k in range(RELOC_SIZES.get(rtype, 0)):
                 if roff + k < rawsize:
                     mask[roff + k] = 1
         align = 1 << (((flags >> 20) & 0xF) - 1) if (flags >> 20) & 0xF else 16
         out.append({"index": i + 1, "size": rawsize, "align": align, "data": data, "mask": bytes(mask),
-                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []), "calls": calls})
+                    "comdat": bool(flags & SCN_COMDAT), "symbols": syms.get(i + 1, []),
+                    "calls": calls, "local_calls": local_calls})
     return out
 
 
@@ -147,11 +153,34 @@ def named_extents(rows, base):
     return functions
 
 
-def referenced_sections(sections, tail, functions, placed):
-    """Anchor ambiguous bodies with a named function extent and a caller's COFF REL32.
+def local_call_claims(sections, tail, placed):
+    """Bind an ambiguous static helper by a unique caller in the same archive member."""
+    by_section = {(sec["member_key"], sec["index"]): sec
+                  for sec in sections if "index" in sec}
+    claims = set()
+    for caller in sections:
+        if not caller.get("local_calls") or len(caller["cands"]) != 1:
+            continue
+        (position,) = caller["cands"]
+        if placed.get(caller["id"]) != position:
+            continue
+        for offset, target_index, value in caller["local_calls"]:
+            target = by_section.get((caller["member_key"], target_index))
+            if target is None or not 0 <= value < target["size"]:
+                continue
+            delta = struct.unpack_from("<i", tail, position + offset)[0]
+            addend = struct.unpack_from("<i", caller["data"], offset)[0]
+            start = position + offset + 4 + delta - addend - value
+            if start in target["cands"]:
+                claims.add((target["id"], start, start + target["size"]))
+    return claims
 
-    The caller must already occupy its census address. Both complete sections
-    must match their named extents, which excludes calls to a folded alias.
+
+def referenced_sections(sections, tail, functions, placed):
+    """Anchor ambiguous bodies with COFF REL32 references from confirmed callers.
+
+    External targets require a named census extent. Static targets are identified
+    by their section and offset within the caller's archive member.
     Addresses throughout are offsets in tail.
     """
     matches = {}
@@ -173,7 +202,7 @@ def referenced_sections(sections, tail, functions, placed):
             addend = struct.unpack_from("<i", caller["data"], off)[0]
             targets.setdefault(target, set()).add(pos + off + 4 + delta - addend)
 
-    claims = set()
+    claims = local_call_claims(sections, tail, placed)
     for (name, pos), defs in matches.items():
         if len(defs) == 1 and targets.get(name) == {pos} and (name, 0, True) in defs[0]["symbols"]:
             claims.add((defs[0]["id"], pos, pos + defs[0]["size"]))
