@@ -356,8 +356,8 @@ DWORD DAT_00B0BCEC;
 namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
-MixFileClass * DAT_00884E00;
-MixFileClass * DAT_00884E04;
+extern MixFileClass * DAT_00884E00;
+extern MixFileClass * DAT_00884E04;
 void Mono_Window_Shutdown(void);
 void FUN_005F77F0(void);
 void FUN_0060D440(void);
@@ -983,7 +983,7 @@ extern MixFileClass * DAT_00884E5C;
 extern MixFileClass * DAT_00884E60;
 extern MixFileClass * DAT_00884E64;
 extern MixFileClass * DAT_00884E68;
-VirtualObject * DAT_00884E6C;
+extern VirtualObject * DAT_00884E6C;
 extern MixFileClass * DAT_00884E70;
 extern MixFileClass * DAT_00884E74;
 extern MixFileClass * DAT_00884E78;
