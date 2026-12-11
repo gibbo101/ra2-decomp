@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: MIT
+"""Retain OwnerDraw's copies of two verified writable filename pools."""
+
+from collections import defaultdict
+import struct
+
+import paths
+from coff import CoffObject
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, SCN_LNK_COMDAT, read_symbols
+from hybrid import Retail
+
+
+# Donor, first OwnerDraw symbol, start, end (including final alignment), count.
+POOLS = (
+    ("mpscore.obj", "??_C@_0BC@CAIM@mpyscrnlbar10?4pcx?$AA@", 0x00835A38, 0x00835C90, 30),
+    ("gdlgsupp.obj", "??_C@_08PJPP@yrii?4pcx?$AA@", 0x00836328, 0x008363AC, 11),
+)
+WRITABLE_STRING = 0xC0301040  # Four-byte-aligned writable COMDAT.
+ASSOCIATIVE = 5
+
+
+def literals(raw):
+    obj = CoffObject(raw)
+    table, = struct.unpack_from("<I", raw, 8)
+    sections = defaultdict(list)
+    dependents = set()
+    for record in read_symbols(raw):
+        index, name, value, number, storage, auxiliary = record
+        if number <= 0:
+            continue
+        sections[number].append(record)
+        if (value == 0 and storage == CLASS_STATIC and auxiliary == 1
+                and name == obj.sections[number - 1].name):
+            aux_at = table + 18 * (index + 1)
+            if raw[aux_at + 14] == ASSOCIATIVE:
+                dependents.add(struct.unpack_from("<h", raw, aux_at + 12)[0])
+
+    refs = {r.symbol for sec in obj.sections for r in sec.relocs}
+    found = {}
+    for sec in obj.sections:
+        if (sec.name != ".data" or sec.flags != WRITABLE_STRING or not sec.data
+                or sec.relocs or sec.number in dependents or len(sections[sec.number]) != 2):
+            continue
+        definition, symbol = sorted(sections[sec.number], key=lambda r: r[4] == CLASS_EXTERNAL)
+        def_idx, def_name, def_value, _, storage, aux = definition
+        sym_idx, name, value, _, cls, sym_aux = symbol
+        def_aux = table + 18 * (def_idx + 1)
+        header = 20 + 40 * (sec.number - 1)
+        if ((def_name, def_value, storage, aux) != (".data", 0, CLASS_STATIC, 1)
+                or cls != CLASS_EXTERNAL or value or sym_aux or not name.startswith("??_C@")
+                or raw[def_aux + 14] != COMDAT_ANY or def_idx in refs
+                or struct.unpack_from("<H", raw, header + 34)[0]
+                or obj.by_index[sym_idx].type):
+            continue
+        found[sec.number] = (name, sym_idx, def_aux, sec.data)
+    return found
+
+
+def match_pool(available, first, begin, end, count, read_retail):
+    starts = [number for number, (name, *_) in available.items() if name == first]
+    if len(starts) != 1:
+        return []
+    start, = starts
+    run = [available.get(i) for i in range(start, start + count)]
+    if any(row is None for row in run):
+        return []
+    payload = b"".join(data + bytes(-len(data) % 4) for _, _, _, data in run)
+    if len(payload) != end - begin or payload != read_retail(begin, end - begin):
+        return []
+    return [(name, data) for name, _, _, data in run]
+
+
+def retire_copies(raw, wanted):
+    matches = defaultdict(list)
+    for number, (name, index, aux, data) in literals(raw).items():
+        matches[name].append((number, index, aux, data))
+    copies = []
+    for name, expected in wanted:
+        found = matches[name]
+        if len(found) != 1 or found[0][3] != expected:
+            return None
+        copies.append(found[0])
+    if len({row[0] for row in copies}) != len(copies):
+        return None
+
+    table, = struct.unpack_from("<I", raw, 8)
+    result = bytearray(raw)
+    for number, index, aux, _ in copies:
+        header = 20 + 40 * (number - 1)
+        struct.pack_into("<I", result, header + 16, 0)
+        struct.pack_into("<I", result, header + 36, WRITABLE_STRING & ~SCN_LNK_COMDAT)
+        struct.pack_into("<I", result, aux, 0)
+        result[aux + 14] = 0
+        struct.pack_into("<Ih", result, table + 18 * index + 8, 0, 0)
+    return bytes(result)
+
+
+def stage(objects, out):
+    if not paths.RETAIL.is_file():
+        return objects
+    wanted = {"ownrdraw.obj", *(row[0] for row in POOLS)}
+    found = {}
+    for i, path in enumerate(objects):
+        if path.name in wanted:
+            if path.name in found:
+                return objects
+            found[path.name] = (i, path)
+    if found.keys() != wanted:
+        return objects
+    owner_index, owner = found["ownrdraw.obj"]
+    retail = Retail(paths.RETAIL)
+    available = literals(owner.read_bytes())
+    changes = {}
+    for donor, *pool in POOLS:
+        index, path = found[donor]
+        if index >= owner_index:
+            return objects
+        run = match_pool(available, *pool, retail.fill)
+        if not run:
+            return objects
+        changed = retire_copies(path.read_bytes(), run)
+        if changed is None:
+            return objects
+        changes[path] = changed
+
+    directory = out / "retail-filename-pools"
+    directory.mkdir(parents=True, exist_ok=True)
+    replacements = {}
+    for path, data in changes.items():
+        staged = directory / path.name
+        staged.write_bytes(data)
+        replacements[path] = staged
+    return [replacements.get(path, path) for path in objects]
