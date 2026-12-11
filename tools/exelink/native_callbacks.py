@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Place the audited OwnerDraw callbacks next to their retail neighbours."""
+"""Place audited grouped functions next to their retail neighbours."""
 
 from hashlib import sha256
 import json
+from pathlib import Path
 import struct
 
 from coff import CoffObject
@@ -10,20 +11,48 @@ from coffgen import CLASS_STATIC, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SC
 from hybrid import Retail
 import paths
 
-SOURCE = "src/ownrdraw.cpp"
-CALLBACKS = ((0x0060A5B0, 0x0060AA50), (0x0060D540, 0x0060F320),
-             (0x006153E0, 0x006163A0), (0x00618D40, 0x0061C690))
+OWNERDRAW = "src/ownrdraw.cpp"
+WONLINE = "src/wonline.cpp"
+
+OWNERDRAW_MOVES = ((0x0060A5B0, 0x0060AA50, 0x0060AA50),
+                   (0x0060D540, 0x0060F320, 0x0060F320),
+                   (0x006153E0, 0x006163A0, 0x006163A0),
+                   (0x00618D40, 0x0061C690, 0x0061C690))
+WONLINE_MOVES = ((0x0077E430, 0x0077E780, 0x0077E780),
+                 (0x00789B60, 0x0078A470, 0x0078A470),
+                 (0x0078F7F0, 0x00791AA0, 0x00791AA0),
+                 (0x00791B10, 0x00792BE0, 0x00792BE0),
+                 (0x00797C20, 0x00798140, 0x00798140),
+                 (0x007A2330, 0x007A2600, 0x007A2600),
+                 (0x007A5890, 0x007A70E0, 0x007A70E0),
+                 (0x007AC4F0, 0x007AC500, None))
 
 # The grouped code bytes and function boundaries were checked for direct transfers
 # across these cuts, including the code beside each insertion point. The
 # audited forms cover the grouped WinData and ColumnData definitions.
-AUDITED = {
+OWNERDRAW_AUDITED = {
     "d6d0d1074f08ecc4db69c27482ed61def7a9e5d8050452047154a6665d919636":
         "e9b0395e3ddc78577b6e5c46ce45b38d0afdee3547d332c5fa871b794550b906",
     "0a77ef86751b6fd8e5396b1ffe8dba8d5449f2f36d3063df06e2e29dd88e0a8c":
         "8085054cbc147e3809b4d27682fb3e151e08ff6700c31ae9f3f3fc48895d38e8",
     "d523da09dd85e841395128bde9a0950611ddc3c252008f7905a4f5948a88fba9":
         "e0c5322d13816211cfdbff16d7a78b162e2d6d66347a32f207a277aec336817a",
+}
+
+
+# Both compiler profiles agree on the original and CRT-staged grouped layouts.
+# Init_WDT_Sounds moves with its following initializer as one contiguous span.
+# The final callback precedes the first standalone COMDAT.
+WONLINE_AUDITED = {
+    "eef4d3f411bd20681a581263ce170426b080d6d963a86189fe4f2d28e6046096":
+        "99693d377fa9a1d9f680942024a4404722f03a66dca9e37843177d94ffd725c5",
+    "55b91226169826de7bc009e5605c02d499289d6ce554bf821832872ba26f0c57":
+        "e17a628fb69ec3d6d65bfa5a740dd44aab9beeee79f5eec977e97f1f21f84eae",
+}
+
+LAYOUTS = {
+    OWNERDRAW: (OWNERDRAW_MOVES, OWNERDRAW_AUDITED),
+    WONLINE: (WONLINE_MOVES, WONLINE_AUDITED),
 }
 
 
@@ -113,7 +142,8 @@ def relocate_records(raw, obj, sec, spans, functions):
     return bytes(out)
 
 
-def reorder(raw, rows, read_retail):
+def reorder(raw, rows, read_retail, source):
+    placements, audited = LAYOUTS[source]
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
         return raw
@@ -122,7 +152,7 @@ def reorder(raw, rows, read_retail):
         if (section.name != ".text" or not section.is_code
                 or section.flags & (SCN_LNK_COMDAT | SCN_LNK_NRELOC_OVFL)):
             continue
-        fingerprint = AUDITED.get(sha256(section.data).hexdigest())
+        fingerprint = audited.get(sha256(section.data).hexdigest())
         if fingerprint is not None:
             break
     else:
@@ -132,14 +162,16 @@ def reorder(raw, rows, read_retail):
     if sha256(bounds).hexdigest() != fingerprint:
         return raw
     starts = {s.name: (a, b) for s, a, b in functions}
-    labels = {r["address"]: r["symbol"] for r in rows if r["source"] == SOURCE}
+    ends = {b for _, _, b in functions}
+    labels = {r["address"]: r["symbol"] for r in rows if r["source"] == source}
     moves = {}
-    for address, neighbour in CALLBACKS:
-        if labels.get(address) not in starts or labels.get(neighbour) not in starts:
+    for address, retail_end, neighbour in placements:
+        if labels.get(address) not in starts or (neighbour is not None and labels.get(neighbour) not in starts):
             return raw
-        start, end = starts[labels[address]]
-        destination, _ = starts[labels[neighbour]]
-        if end - start != neighbour - address:
+        start, first_end = starts[labels[address]]
+        end = start + retail_end - address
+        destination = len(section.data) if neighbour is None else starts[labels[neighbour]][0]
+        if end < first_end or end not in ends:
             return raw
         retail = read_retail(address, end - start)
         actual = bytearray(section.data[start:end])
@@ -157,15 +189,22 @@ def reorder(raw, rows, read_retail):
 
 
 def stage(objects, out, rows):
-    indices = [i for i, path in enumerate(objects) if path.name == "ownrdraw.obj"]
-    if len(indices) != 1 or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
+    if not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
-    index, = indices
-    original = objects[index].read_bytes()
-    staged = reorder(original, rows, Retail(paths.RETAIL).fill)
-    if staged == original:
-        return objects
-    target = out / "retail-callbacks" / objects[index].name
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(staged)
-    return [*objects[:index], target, *objects[index + 1:]]
+    staged = list(objects)
+    retail = Retail(paths.RETAIL)
+    for source in LAYOUTS:
+        name = Path(source).with_suffix(".obj").name
+        indices = [i for i, path in enumerate(objects) if path.name == name]
+        if len(indices) != 1:
+            continue
+        index, = indices
+        original = objects[index].read_bytes()
+        data = reorder(original, rows, retail.fill, source)
+        if data == original:
+            continue
+        target = out / "retail-callbacks" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        staged[index] = target
+    return staged

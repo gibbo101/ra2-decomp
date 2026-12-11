@@ -35,16 +35,15 @@ def fixture(addend=0):
 
 
 class NativeCallbackTests(unittest.TestCase):
-    def reorder(self, raw, retail=b"CALL"):
+    def reorder(self, raw, retail=b"CALL", placements=((0x1000, 0x1004, 0x1004),)):
         obj = CoffObject(raw)
         code = obj.sections[0]
         bounds = [(s.name, a, b) for s, sec, a, b in obj.functions() if sec is code]
         digest = sha256(json.dumps(bounds, separators=(",", ":")).encode()).hexdigest()
-        rows = [{"address": address, "symbol": name, "source": callbacks.SOURCE}
+        rows = [{"address": address, "symbol": name, "source": callbacks.OWNERDRAW}
                 for address, name in ((0x1000, "_call"), (0x1004, "_next"))]
-        with patch.multiple(callbacks, CALLBACKS=((0x1000, 0x1004),),
-                            AUDITED={sha256(code.data).hexdigest(): digest}):
-            return callbacks.reorder(raw, rows, lambda *_: retail)
+        with patch.dict(callbacks.LAYOUTS, {callbacks.OWNERDRAW: (placements, {sha256(code.data).hexdigest(): digest})}):
+            return callbacks.reorder(raw, rows, lambda *_: retail, callbacks.OWNERDRAW)
 
     def test_moves_the_line_at_the_callback_end_with_its_owner(self):
         raw = fixture()
@@ -56,6 +55,11 @@ class NativeCallbackTests(unittest.TestCase):
         self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
         ref = obj.sections[1].relocs[0]
         self.assertEqual((obj.by_index[ref.symbol].name, obj.by_index[ref.symbol].value), ("_call", 4))
+
+    def test_places_the_final_grouped_function_before_standalone_sections(self):
+        raw = fixture()
+        result = self.reorder(raw, retail=b"NEXT", placements=((0x1004, 0x1008, None),))
+        self.assertEqual(CoffObject(result).sections[0].data, b"LEFTCALLNEXT")
 
     def test_rejects_an_addend_or_different_retail_body(self):
         raw = fixture(addend=4)
