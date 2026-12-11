@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Retain OwnerDraw's copies of two verified writable filename pools."""
+"""Retain OwnerDraw's copies of verified writable filename pools."""
 
 from collections import defaultdict
 import struct
@@ -13,7 +13,9 @@ from hybrid import Retail
 # Donor, first OwnerDraw symbol, start, end (including final alignment), count.
 POOLS = (
     ("mpscore.obj", "??_C@_0BC@CAIM@mpyscrnlbar10?4pcx?$AA@", 0x00835A38, 0x00835C90, 30),
+    ("gdlgsupp.obj", "??_C@_09JAOK@pingr?4pcx?$AA@", 0x00835C90, 0x00835CB4, 3),
     ("gdlgsupp.obj", "??_C@_08PJPP@yrii?4pcx?$AA@", 0x00836328, 0x008363AC, 11),
+    ("gdlgsupp.obj", "??_C@_08BCHM@rani?4pcx?$AA@", 0x008363AC, 0x008363B8, 1),
 )
 WRITABLE_STRING = 0xC0301040  # Four-byte-aligned writable COMDAT.
 ASSOCIATIVE = 5
@@ -118,7 +120,8 @@ def stage(objects, out):
         run = match_pool(available, *pool, retail.fill)
         if not run:
             return objects
-        changed = retire_copies(path.read_bytes(), run)
+        raw = changes[path] if path in changes else path.read_bytes()
+        changed = retire_copies(raw, run)
         if changed is None:
             return objects
         changes[path] = changed

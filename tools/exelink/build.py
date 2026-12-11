@@ -53,6 +53,11 @@ RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
 # /Z7 retains the original Anim and Dropship scalar constants.
 RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/dropship.cpp"}
 
+# /Z7 also retains compiler storage for these original read-only constants.
+RETAIL_CODEVIEW_SOURCES.update({
+    "src/dsurface.cpp", "src/fly.cpp", "src/mapgen.cpp", "src/revent.cpp", "src/vein.cpp",
+})
+
 
 def grouped_profile(list_file, all_sources, *, codeview=False, retail_text=False):
     if list_file is None and not retail_text:
