@@ -190,7 +190,7 @@ def object_paths(objdir):
 def project_rows():
     import prepare
 
-    return [{"address": int(r["addr"], 16), "symbol": r["sym"], "source": r["tu"]}
+    return [{"address": int(r["addr"], 16), "size": int(r["len"], 16), "symbol": r["sym"], "source": r["tu"]}
             for r in prepare.manifest_rows()]
 
 
