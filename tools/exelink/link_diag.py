@@ -264,7 +264,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     bink = build_bink_lib(vc6, env, out)
     objects = object_paths(objdir)
     if retail_order:
-        objects = retail_object_order(objdir, objects, project_rows())
+        import native_callbacks
+
+        rows = project_rows()
+        objects = retail_object_order(objdir, objects, rows)
+        objects = native_callbacks.stage(objects, out, rows)
     includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
