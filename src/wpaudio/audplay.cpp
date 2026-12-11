@@ -25,7 +25,7 @@
 #define STM_EOF 2
 
 void Call_Back(void);
-namespace Game { bool IsReadingAudioFile; }
+namespace Game { extern bool IsReadingAudioFile; }
 
 #include "audstrm.h"
 
