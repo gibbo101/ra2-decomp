@@ -279,6 +279,7 @@ address,name,symbol,evidence
 0x0087E8A4,AlphaBuffer,?AlphaBuffer@@3PAVABuffer@@A,YRpp Drawing.h ABuffer::Instance at 0x87E8A4; data/symbols.csv agrees; existing real ABuffer type constructor and Fill contracts
 0x00887644,DepthBuffer,?DepthBuffer@@3PAVZBuffer@@A,YRpp Drawing.h ZBuffer::Instance at 0x887644; data/symbols.csv agrees; existing real ZBuffer type
 0x00887314,LogicalSurface,?LogicalSurface@@3PAVSurface@@A,YRpp Surface.h DSurface::Temp at 0x887314; independently matched GScreenClass::Input 0x004F4320 saves/restores LogicalSurface around Buttons->Input
+0x00840A70,AudioAllowed,?AudioAllowed@@3HA,Parse_Command_Line clears the flag for -noaudio at operand 0x0052F6DC. The load at 0x0052BBC3 passes it to audio initialization. The base RA2 counterpart is AudioAllowed at 0x007F4CC8.
 0x008A00A0,SurfacesRestored,?SurfacesRestored@@3_NA,Independent matched MSEngine::Restore_And_Advance 0x005D1E50 stores byte 1 at 0x008A00A0; matched Title_Screen_Restore 0x00532100 tests and clears same byte; same source global SurfacesRestored
 0x0069E740,SHPStruct::GetPixels,?GetPixels@SHPStruct@@QBEPAEH@Z,Independently matched complete 152-byte SHPStruct::GetPixels body and all 14 shapipe annotations with the YRpp unsigned-byte pointer return contract; existing layout and calling convention unchanged.
 0x00887300,SidebarSurface,,TibSun SidebarSurface (_surface.h); YRpp DSurface::Sidebar; read by 0x0069DEB0

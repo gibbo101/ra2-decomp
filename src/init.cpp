@@ -224,7 +224,7 @@ void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
-int DAT_00840A70 = 1;
+int AudioAllowed = 1;
 ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
@@ -1768,7 +1768,6 @@ void Anim_Init(void)
 }
 
 extern unsigned char DAT_00A8ED6B;
-extern int DAT_00840A70;
 int AudioRecordingMode;
 extern unsigned char DAT_0089E3A0;
 namespace Game { extern unsigned char EnableMPSyncDebug; }
@@ -1803,7 +1802,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 			continue;
 		}
 		if (stricmp("-noaudio", string) == 0) {
-			DAT_00840A70 = 0;
+			AudioAllowed = 0;
 			continue;
 		}
 		if (stricmp("-record", string) == 0) {
@@ -5806,7 +5805,7 @@ static bool Bootstrap(void)
 	BitText::Instance = new BitText;
 	FUN_0060D430();
 	Load_All_Art();
-	FUN_00406B10(DAT_00840A70);
+	FUN_00406B10(AudioAllowed);
 	Keyboard->Clear();
 
 	memmove(&SchemePalette[0], FileSystem::LoadFile("UNITSNO.PAL", false), sizeof(SchemePalette));
