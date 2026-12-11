@@ -13,6 +13,7 @@ from native_comdats import reorder
 # Exact, size-preserving spans of type descriptors in the CD link. Some runs
 # are already ordered in one compiler profile and need no staging there.
 RUNS = {
+    "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
@@ -52,7 +53,7 @@ def descriptors(raw, obj):
     return result
 
 
-def verified_order(raw, obj, original, earlier, start, end, read_retail):
+def verified_order(raw, obj, original, earlier, start, end, read_retail, *, following_alignment=1):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -91,9 +92,30 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail):
         alignment = section_alignment(raw, section.number)
         cursor = ((cursor + alignment - 1) & ~(alignment - 1)) + len(section.data)
     if cursor != end:
-        return []
+        boundary = (end + following_alignment - 1) & ~(following_alignment - 1)
+        linked_boundary = (cursor + following_alignment - 1) & ~(following_alignment - 1)
+        if linked_boundary != boundary or read_retail(end, boundary - end) != bytes(boundary - end):
+            return []
+        if any(section.name == ".data" and section.data and section.number not in folded
+               for section in obj.sections[max(numbers):]):
+            return []
     return numbers
 
+
+
+def next_descriptor_alignment(path, earlier):
+    """Read the first writable contribution of the object following AStar."""
+    if path.name != "_command.obj":
+        return 1
+    symbol = "??_R0?AV?$VectorClass@PBVCommandClass@@@@@8"
+    if symbol in earlier:
+        return 1
+    raw = path.read_bytes()
+    obj = CoffObject(raw)
+    first = next((section for section in obj.sections if section.name == ".data" and section.data), None)
+    if first is None or descriptors(raw, obj).get(symbol) != first:
+        return 1
+    return section_alignment(raw, first.number)
 
 def stage(objects, out):
     """Write staged object copies and preserve the link's first COMDAT definitions."""
@@ -102,13 +124,17 @@ def stage(objects, out):
     retail = Retail(paths.RETAIL)
     earlier = {}
     staged = []
-    for path in objects:
+    for i, path in enumerate(objects):
         raw = path.read_bytes()
         if b"??_R0" in raw:
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
             if path.name in RUNS:
-                group = verified_order(raw, obj, found, earlier, *RUNS[path.name], retail.fill)
+                alignment = 1
+                if path.name == "_astar2.obj" and i + 1 < len(objects):
+                    alignment = next_descriptor_alignment(objects[i + 1], earlier)
+                group = verified_order(raw, obj, found, earlier, *RUNS[path.name], retail.fill,
+                                       following_alignment=alignment)
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
