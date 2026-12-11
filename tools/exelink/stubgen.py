@@ -800,7 +800,7 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
             {name: va for name, (va, _) in bindings.items()}, rtti, game_aliases,
             aliases={(r["symbol"], int(r["addr"], 16)): provider[int(r["addr"], 16)] for r in reused
                      if int(r["addr"], 16) in provider},
-            slot_aliases=slot_aliases)
+            slot_aliases=slot_aliases, code_providers=providers)
     # M2 data pinning: project definitions of bound globals become absolute symbols at
     # their retail addresses, so code references the retail storage directly.
     pin_map = {name: va for name, (va, _) in bindings.items() if section_of(va) in (".rdata", ".data")} \
