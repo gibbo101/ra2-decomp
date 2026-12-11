@@ -165,6 +165,23 @@ class LibraryDataTests(unittest.TestCase):
         self.retail.patch(TABLE, struct.pack("<I", BSS))
         self.assertEqual(self.member(sections, syms, code={}), [])
 
+    def test_weak_archive_pointer_links_against_a_proven_member_default(self):
+        address = 0x401234
+        self.retail.patch(LEAF, struct.pack("<I", address))
+        sections = [(".rdata", 0x40300040, bytes(4), [(0, 1, DIR32)]),
+                    (".text", 0x60300020, b"\xC3", [])]
+        weak = ("_weak", 0, 0, 105, struct.pack("<II", 3, 2))
+        labels = [symbol("_table", 1), weak, symbol("_default", 0), symbol("_default", 2)]
+        pins = {"_table": {LEAF}, "_default": {address}}
+        piece, = self.member(sections, labels, locs=pins, code={2: address})
+        self.assertEqual(piece["relocs"], [(0, "_default", DIR32)])
+        for wrong_pins, code in ((dict(pins, _weak={address + 1}), {2: address}),
+                                 (dict(pins, _default={address, address + 1}), {2: address}),
+                                 (pins, {2: address + 1}), (pins, {3: address})):
+            self.assertEqual(self.member(sections, labels, locs=wrong_pins, code=code), [])
+        invalid = (*weak[:4], struct.pack("<II", 1, 2))
+        self.assertEqual(self.member(sections, [labels[0], invalid, *labels[2:]], locs=pins, code={2: address}), [])
+
     def test_bss_requires_zeros_in_file_and_has_no_raw_body_past_file(self):
         sec = [(".bss", 0xC0300080, 8, [])]
         syms = [symbol("_table", 1)]
