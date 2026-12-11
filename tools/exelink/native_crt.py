@@ -10,6 +10,7 @@ from coff import CoffObject
 from coffgen import REL_DIR32, SCN_CNT_INITIALIZED_DATA, section_alignment, set_alignment, set_section_names
 from crt_ident import archive_entries, code_sections
 from imports_native import THUNK
+from native_crt_readonly import readonly_blocks, stage_readonly
 
 
 # LINK sorts these after the game's plain .text and before its .text$mmx.
@@ -129,7 +130,7 @@ def stage_writable(body, member, blocks, names, read_retail):
     return body
 
 
-def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), read_retail=None):
+def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(), read_retail=None):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -138,6 +139,8 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
     writable_by_member = defaultdict(list)
     for (index, _), block in dict(writable).items():
         writable_by_member[index].append(block)
+
+    readonly_by_member = dict(readonly)
 
     def order_member(index, name, body):
         code = {section["index"]: section for section in code_sections(body)}
@@ -156,10 +159,12 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
                 body = set_alignment(body, section["index"], alignments[address])
         if blocks := writable_by_member.pop(index, ()):
             body = stage_writable(body, name, blocks, names, read_retail)
+        if blocks := readonly_by_member.pop(index, ()):
+            body = stage_readonly(body, name, blocks, names, read_retail)
         return set_section_names(body, names)
 
     staged = write_archive(archive, directory / archive.name, order_member)
-    if members or writable_by_member:
+    if members or writable_by_member or readonly_by_member:
         raise ValueError(f"{archive.name}: CRT layout names absent archive members")
     return staged
 
@@ -231,7 +236,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
     return ([staged_assembly if path == assembly else path for path in objects],
             [staged_program if path == program else path for path in imports])
 
-def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None):
+def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -252,8 +257,16 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         writable = writable_blocks(writable_layout, read_retail)
         if writable.keys() - known:
             raise ValueError("CRT writable layout names an archive outside the link")
+    readonly = {}
+    if readonly_layout is not None:
+        if read_retail is None:
+            raise ValueError("CRT read-only order requires the retail executable")
+        readonly = readonly_blocks(readonly_layout, read_retail)
+        if readonly.keys() - known:
+            raise ValueError("CRT read-only layout names an archive outside the link")
     return ([stage_runtime(path, directory, sections, labels, alignments,
-                           writable=writable.get(path.name.casefold(), ()), read_retail=read_retail)
+                           writable=writable.get(path.name.casefold(), ()),
+                           readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
              for path in runtime], stage_imports(imports, directory, thunks))
 
 
