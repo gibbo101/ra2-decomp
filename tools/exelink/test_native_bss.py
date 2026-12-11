@@ -21,7 +21,8 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
         (".text", 0x60500020, bytes(4), ["_use"], False, [(0, target, REL_DIR32)]),
     ))
     if extra_comdat:
-        writer.sections.append((".bss", 0xC0301080, bytes(1), ["_empty_literal"], True))
+        name = extra_comdat if isinstance(extra_comdat, str) else "_empty_literal"
+        writer.sections.append((".bss", 0xC0301080, bytes(1), [name], True))
     raw = bytearray(writer.build())
     table, = struct.unpack_from("<I", raw, 8)
     struct.pack_into("<I", raw, 40, 0)  # uninitialized section has no file-backed bytes
@@ -30,6 +31,7 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
     for index, name, *_ in read_symbols(raw):
         if name in BINDINGS:
             struct.pack_into("<IH", raw, table + 18 * index + 8, first_size if name == "_second" else 0, 1)
+        if name in BINDINGS or name == extra_comdat:
             struct.pack_into("<H", raw, table + 18 * index + 14, 0)
     return bytes(raw)
 
@@ -52,6 +54,18 @@ class NativeBSSTests(unittest.TestCase):
         reordered = reorder(original, bindings, (0x900000, 0x900010, 8), ((0x900004, 0x90000C),))
         self.assertNotEqual(reordered, original)
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
+
+    def test_verified_extent_can_exclude_the_separate_empty_string(self):
+        original = fixture(extra_comdat="??_C@_00A@?$AA@")
+        extent = (0x900000, 0x900008, 8)
+        self.assertEqual(reorder(original, BINDINGS), original)
+        self.assertEqual(reorder(original, BINDINGS, (0x900000, 0x90000C, 8)), original)
+        updated = reorder(original, BINDINGS, extent)
+        self.assertNotEqual(updated, original)
+        self.assertEqual(CoffObject(updated).sections[2], CoffObject(original).sections[2])
+        self.assertEqual(CoffObject(updated).symbols[-1], CoffObject(original).symbols[-1])
+        other = fixture(extra_comdat="_unrelated_bss")
+        self.assertEqual(reorder(other, BINDINGS, extent), other)
 
     def test_requires_full_non_overlapping_layout_with_same_extent(self):
         original = fixture()

@@ -6,12 +6,14 @@ import csv
 import struct
 
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import CLASS_STATIC, I386, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, read_symbols, section_alignment
+from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
+                     read_symbols, section_alignment)
 from data_layout import normal_name
 from hybrid import Retail
 import paths
 
 UNINITIALIZED_DATA = 0x80
+EMPTY_STRING = "??_C@_00A@?$AA@"
 
 
 def dense(ranges, size, alignment, exact_padding=False):
@@ -33,6 +35,27 @@ def alignment_gap(cursor, offset, maximum):
     return (cursor + alignment - 1) & -alignment == offset
 
 
+def empty_string_comdat(raw, obj, section):
+    """Identify VC6's ordinary folded one-byte zero string, outside the BSS block."""
+    flags = SCN_LNK_COMDAT | UNINITIALIZED_DATA
+    if (section.flags & flags != flags
+            or section.data != b"\0" or section.relocs):
+        return False
+    header = 20 + 40 * (section.number - 1)
+    if struct.unpack_from("<I", raw, header + 20)[0]:
+        return False
+    labels = [sym for sym in obj.symbols if sym.section == section.number and sym.name != ".bss"]
+    if (len(labels) != 1
+            or (labels[0].name, labels[0].value, labels[0].type, labels[0].storage)
+            != (EMPTY_STRING, 0, 0, STORAGE_EXTERNAL)):
+        return False
+    table, = struct.unpack_from("<I", raw, 8)
+    definitions = [i for i, name, value, sec, storage, aux in read_symbols(raw)
+                   if name == ".bss" and value == 0 and sec == section.number
+                   and storage == CLASS_STATIC and aux == 1]
+    return len(definitions) == 1 and raw[table + 18 * (definitions[0] + 1) + 14] == COMDAT_ANY
+
+
 def reorder(raw, bindings, extent=None, reserved=()):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
@@ -41,6 +64,11 @@ def reorder(raw, bindings, extent=None, reserved=()):
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data
                 and (not reserved or not s.flags & SCN_LNK_COMDAT)]
+    separate_literal = False
+    if len(sections) == 2 and extent is not None and not reserved:
+        main = [s for s in sections if not empty_string_comdat(raw, obj, s)]
+        separate_literal = len(main) != len(sections)
+        sections = main
     if len(sections) != 1 or any(s.flags & SCN_LNK_NRELOC_OVFL for s in obj.sections):
         return raw
     section, = sections
@@ -69,7 +97,7 @@ def reorder(raw, bindings, extent=None, reserved=()):
         address + width for address, width in bindings.values())
     target_size = end - origin
     resizing = target_size != size
-    needs_extent = resizing or reserved or end % alignment
+    needs_extent = resizing or reserved or separate_literal or end % alignment
     if origin % alignment or (needs_extent and extent != (origin, end, size)):
         return raw
     before = [(names[name].value, width) for name, (_, width) in bindings.items()]
