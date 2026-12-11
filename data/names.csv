@@ -236,6 +236,9 @@ address,name,symbol,evidence
 0x007E841C,Dropship_Screen::_loadout_slot_ys,_?_loadout_slot_ys@?1??Dropship_Screen@@YIXXZ@4QAY124$$CBHA,Complete 180-byte literal table equals original .rdata; SHA-256 ca19e5e09e594cc59c7be5fd0fd723dc630ac4f31c3b48968f11aa27b93974d7.
 0x007E84D0,Dropship_Screen::_green_light_ys,_?_green_light_ys@?1??Dropship_Screen@@YIXXZ@4QBHB,Complete 16-byte literal table equals original .rdata; SHA-256 c48fe75b2d30b0504b1711fd307431f1235d6c2bf6cde0baf9d825c33dd6e141.
 0x007E840C,Dropship_Screen::_pilot_chance,_?_pilot_chance@?1??Dropship_Screen@@YIXXZ@4MB,Complete 4-byte float equals original .rdata; SHA-256 8b35fe1a9b331dc0217e0419be35288af59676e9c57022a334110ab0e4799df4.
+0x007E3318,AnimClass::Flaming_Guy_AI::_max_distance,src/anim.cpp::_?_max_distance@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB,VC6 emits this local at +0 in the 12-byte anim constant run. The sequence is unique in YR at 0x007E3318 and RA2 at 0x0079C048.
+0x007E331C,AnimClass::Flaming_Guy_AI::_max_tries,src/anim.cpp::_?_max_tries@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB,VC6 emits this local at +4 in the 12-byte anim constant run. The sequence is unique in YR at 0x007E3318 and RA2 at 0x0079C048.
+0x007E3320,AnimClass::Flaming_Guy_AI::_frame_divisor,src/anim.cpp::_?_frame_divisor@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB,VC6 emits this local at +8 in the 12-byte anim constant run. The sequence is unique in YR at 0x007E3318 and RA2 at 0x0079C048.
 0x007E8380,Dropship_Screen::_cameo_count,src/dropship.cpp::_?_cameo_count@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
 0x007E8384,Dropship_Screen::_cameo_x,src/dropship.cpp::_?_cameo_x@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
 0x007E8388,Dropship_Screen::_cameo_y,src/dropship.cpp::_?_cameo_y@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
