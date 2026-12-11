@@ -518,6 +518,7 @@ def stage_retail_data(objects, objdir, out, placement):
         objects = native_dialog_pointers.stage(objects, out, placement, read_retail)
         objects = native_atl_version.place_dispatch_guid(objects, out, read_retail)
         objects = native_atl_version.stage(objects, out, read_retail)
+        objects = native_guids.stage_browser(objects, out, read_retail)
         objects = native_shared_globals.stage(objects, out, rows, read_retail)
     return objects
 
