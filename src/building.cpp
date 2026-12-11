@@ -3484,7 +3484,7 @@ void BuildingClass::Repair(int control)
 	}
 }
 
-void BuildingClass::Begin_Anim(BAnimType anim, bool damaged, int delay)
+inline void BuildingClass::Begin_Anim(BAnimType anim, bool damaged, int delay)
 {
 	bool garrisoned = GetOccupantCount() > 0;
 	char const * name = damaged ? Class->AnimData[anim].AnimDamaged : (garrisoned ? Class->AnimData[anim].AnimGarrisoned : Class->AnimData[anim].Anim);
