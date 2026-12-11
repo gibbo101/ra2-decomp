@@ -76,10 +76,12 @@ def code_sections(obj):
         return []
     nsec = struct.unpack_from("<H", obj, 2)[0]
     optsize = struct.unpack_from("<H", obj, 16)[0]
-    syms, externals = {}, {}
+    syms, externals, statics = {}, {}, {}
     for index, name, value, sec, scl, _ in coffgen.read_symbols(obj):
         if scl == coffgen.CLASS_EXTERNAL:
             externals[index] = (name, sec)
+        if scl == coffgen.CLASS_STATIC and sec > 0 and not name.startswith("."):
+            statics[index] = (sec, value)
         if sec > 0 and scl in (2, 3) and not name.startswith("."):
             syms.setdefault(sec, []).append((name, value, scl == 2))
     out = []
@@ -170,8 +172,12 @@ def rel32_target(section, tail, pos, offset):
 def referenced_sections(sections, tail, functions, placed):
     """Anchor ambiguous bodies with a named function extent and a caller's COFF REL32.
 
-    The caller must already occupy its census address. Both complete sections
-    must match their named extents, which excludes calls to a folded alias.
+
+def referenced_sections(sections, tail, functions, placed):
+    """Anchor ambiguous bodies with COFF REL32 references from confirmed callers.
+
+    External targets require a named census extent. Static targets are identified
+    by their section and offset within the caller's archive member.
     Addresses throughout are offsets in tail.
     """
     matches = {}
@@ -191,7 +197,7 @@ def referenced_sections(sections, tail, functions, placed):
         for off, target in caller["calls"]:
             targets.setdefault(target, set()).add(rel32_target(caller, tail, pos, off))
 
-    claims = set()
+    claims = local_call_claims(sections, tail, placed)
     for (name, pos), defs in matches.items():
         if len(defs) == 1 and targets.get(name) == {pos} and (name, 0, True) in defs[0]["symbols"]:
             claims.add((defs[0]["id"], pos, pos + defs[0]["size"]))
