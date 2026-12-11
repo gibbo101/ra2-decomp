@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import struct
 import sys
@@ -7,8 +8,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from coffgen import ObjectWriter, REL_DIR32, REL_REL32, read_symbols
-from native_readonly_literals import move_readonly_after, verified_operand
+from coffgen import CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, read_symbols
+from native_readonly_literals import move_readonly_after, share_cell_fog, verified_operand
 from place_reconstructed import Object
 
 
@@ -33,6 +34,42 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         self.assertIsNone(self.check_operand(addend=4))
         self.assertIsNone(self.check_operand(old="other"))
         self.assertIsNone(self.check_operand(target=0x007ED779))
+
+    def test_reconstructed_fog_uses_the_cpp_literal_only_for_a_shared_retail_address(self):
+        literal = "??_C@_07BIFH@FOG?4SHP?$AA@"
+        suffix = "@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z"
+        starts = {"?Draw_Shroud_Or_Fog_Shape" + suffix: 0x47EFE0,
+                  "?Draw_Fog_Shape" + suffix: 0x47F250}
+        writer = ObjectWriter()
+        target = 0x81CE10
+        retail = {target: b"FOG.SHP\0"}
+        for (name, start), address, following in zip(starts.items(), (0x47F005, 0x47F25F),
+                                                      (b"\xA3\0", b"\xC6\x05")):
+            offset = address - start
+            data = bytes(offset - 2) + b"\xD2\xB9" + bytes(4) + following
+            writer.add_code_comdat([name], len(data), fill=data, relocs=[(offset, literal, REL_DIR32)])
+            retail[address - 2] = b"\xD2\xB9" + struct.pack("<I", target) + following
+        writer.sections.append((".data", 0xC0301040, retail[target], [literal], True, []))
+        writer.sections.append((".rdata", 0x40300040, b"FOG.SHP\0SHROUD.SHP\0", [], False, []))
+        obj = Object(writer.build())
+        private = obj.add_symbol(literal, 0, 4, 0, CLASS_STATIC)
+        obj.relocations[0][0] = (0x25, private, REL_DIR32)
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            inputs = [folder / "cell.obj"]
+            inputs[0].write_bytes(obj.build())
+
+            def read(address, size):
+                return retail[address][:size]
+
+            result = share_cell_fog(inputs, folder, starts, read)
+            self.assertNotEqual(result, inputs)
+            staged = Object(result[0].read_bytes())
+            self.assertEqual(staged.relocations[0][0], (0x25, staged.externals[literal].index, REL_DIR32))
+            self.assertEqual(staged.data, obj.data)
+            self.assertEqual(share_cell_fog(result, folder, starts, read), result)
+            retail[0x47F003] = b"\xD2\xB9" + struct.pack("<I", target + 8) + b"\xA3"
+            self.assertEqual(share_cell_fog(inputs, folder, starts, read), inputs)
 
     def test_rotation_preserves_symbol_identity_and_skips_other_sections(self):
         writer = ObjectWriter()
