@@ -11005,7 +11005,7 @@ bool __fastcall FUN_006242B0(HWND control)
 // ?shrinkVector@?$ArrayList@H@@AAEDXZ
 
 // FUNCTION: GAMEMD 0x006255F0
-OwnerDraw::ColumnData::ColumnData(ColumnData & that)
+inline OwnerDraw::ColumnData::ColumnData(ColumnData & that)
 	: xPos(that.xPos), width(that.width), cells(that.cells)
 {
 }
