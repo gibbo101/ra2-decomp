@@ -21,6 +21,7 @@ RUNS = {
     "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
+    "convert.obj": (0x0081DC30, 0x0081F039),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
@@ -41,6 +42,7 @@ RUNS = {
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
+    "convert.obj": (0x0081F040,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
