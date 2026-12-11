@@ -90,6 +90,74 @@ def reorder(raw, bindings, extent=None):
     return bytes(result)
 
 
+
+def order_data_only(objects, rows):
+    """Place a standalone BSS definition immediately before its verified neighbour."""
+    by_owner = defaultdict(list)
+    for row in rows:
+        by_owner[row[3]].append(row)
+    owners = defaultdict(list)
+    for path in objects:
+        owners[path.name].append(path)
+
+    proposed = defaultdict(list)
+    for path in objects:
+        entries = by_owner[path.name]
+        if len(entries) != 1 or len(owners[path.name]) != 1:
+            continue
+        start, size, name, _ = entries[0]
+        raw = path.read_bytes()
+        obj = CoffObject(raw)
+        live = [sec for sec in obj.sections
+                if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
+        if len(live) != 1:
+            continue
+        block, = live
+        if (block.name != ".bss" or len(block.data) != size or block.relocs
+                or not block.flags & UNINITIALIZED_DATA or block.flags & SCN_LNK_COMDAT
+                or start % section_alignment(raw, block.number)):
+            continue
+        symbols = [sym for sym in obj.symbols if sym.section == block.number and sym.name != ".bss"]
+        if (len(symbols) != 1 or normal_name(symbols[0].name) != name
+                or symbols[0].value != 0 or symbols[0].storage != STORAGE_EXTERNAL):
+            continue
+        end = start + size
+        others = [row for row in rows if row[3] != path.name]
+        if any(va < end and va + width > start for va, width, _, _ in others):
+            continue
+        next_start = min((va for va, _, _, _ in others if va >= end), default=None)
+        next_rows = [(symbol, owner) for va, _, symbol, owner in others if va == next_start]
+        if len(next_rows) != 1:
+            continue
+        symbol, owner = next_rows[0]
+        if len(owners[owner]) != 1:
+            continue
+        neighbour, = owners[owner]
+        neighbour_raw = neighbour.read_bytes()
+        target = CoffObject(neighbour_raw)
+        bss = [sec for sec in target.sections if sec.name == ".bss" and sec.data
+               and sec.flags & UNINITIALIZED_DATA and not sec.flags & SCN_LNK_COMDAT]
+        if len(bss) != 1:
+            continue
+        section, = bss
+        alignment = section_alignment(neighbour_raw, section.number)
+        if (next_start == ((end + alignment - 1) & -alignment)
+                and any(sym.section == section.number and sym.value == 0 and normal_name(sym.name) == symbol
+                        for sym in target.symbols)):
+            proposed[neighbour].append(path)
+
+    moved = {neighbour: paths[0] for neighbour, paths in proposed.items() if len(paths) == 1}
+    if moved.keys() & set(moved.values()):
+        return objects  # Do not reorder ambiguous chains of standalone contributions.
+    result = []
+    moved_paths = set(moved.values())
+    for path in objects:
+        if path in moved:
+            result.append(moved[path])
+        if path not in moved_paths:
+            result.append(path)
+    return result
+
 def stage(objects, objdir, out, placement):
     if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
@@ -127,4 +195,4 @@ def stage(objects, objdir, out, placement):
                     target.write_bytes(reordered)
                     path = target
         staged.append(path)
-    return staged
+    return order_data_only(staged, rows)

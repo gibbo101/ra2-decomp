@@ -45,6 +45,7 @@ Surface * AlternateSurface;
 Surface * LogicalSurface;
 DSurface * CompositeSurface;
 
+unsigned int ScenarioCRC;
 int ScenarioInit;
 bool GameActive;
 bool GameInFocus = false;

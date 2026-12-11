@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import struct
 import sys
 import unittest
@@ -8,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import reorder
+from native_bss import order_data_only, reorder
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -69,6 +70,30 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(new.sections[1:], old.sections[1:])
         self.assertEqual({s.name: s.value for s in new.symbols if s.name in bindings},
                          {"_first": 8, "_second": 0})
+
+    def test_orders_a_standalone_definition_at_the_next_aligned_block(self):
+        with TemporaryDirectory() as directory:
+            stand = Path(directory) / "single.obj"
+            neighbour = Path(directory) / "next.obj"
+            writer = ObjectWriter()
+            writer.sections.append((".bss", 0xC0300080, bytes(1), ["_flag"], False))
+            raw = bytearray(writer.build())
+            struct.pack_into("<I", raw, 40, 0)
+            stand.write_bytes(raw)
+            raw = bytearray(fixture())
+            struct.pack_into("<I", raw, 20 + 36, 0xC0400080)
+            neighbour.write_bytes(raw)
+
+            rows = [(0x900000, 1, "_flag", stand.name), (0x900008, 4, "_first", neighbour.name)]
+            self.assertEqual(order_data_only([neighbour, stand], rows), [stand, neighbour])
+            for misplaced in (
+                (0x900010, 4, "_first", neighbour.name),  # a hole larger than alignment
+                (0x900008, 4, "_second", neighbour.name),  # inside the next block
+                (0x900000, 4, "_first", neighbour.name),  # overlapping ownership
+            ):
+                with self.subTest(misplaced=misplaced):
+                    self.assertEqual(order_data_only([neighbour, stand], [rows[0], misplaced]),
+                                     [neighbour, stand])
 
     def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
         raw = bytearray(fixture())

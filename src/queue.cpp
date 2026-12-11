@@ -386,7 +386,7 @@ void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall Write_Sync_File(int index, EventClass *ev);
 void __fastcall Emergency_Exit(void);
 void __fastcall Exit_Process(int code);
-namespace Game { extern unsigned char EnableMPSyncDebug; }
+namespace Game { unsigned char EnableMPSyncDebug; }
 
 static void Queue_AI_Normal(void);
 static void Queue_Playback(void);
@@ -2025,7 +2025,7 @@ void Reset_Ping_Counters(void)
 	DAT_00B04878 = 0;
 }
 
-unsigned char DAT_00A8F900;
+extern unsigned char DAT_00A8F900;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Destroy_Connection(int id, int error);
@@ -4574,7 +4574,5 @@ static int Extract_Uncompressed_Events(void * buf, int bufsize)
 	}
 	return count;
 }
-
-unsigned int ScenarioCRC;
 
 unsigned long DAT_00AC5210[8];
