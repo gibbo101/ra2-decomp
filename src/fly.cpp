@@ -361,6 +361,9 @@ bool FlyLocomotionClass::Edge_Of_World_AI(void)
 // FUNCTION: GAMEMD 0x004CD600
 void FlyLocomotionClass::Movement_AI(void)
 {
+	static const int _dropship_climb_step = 16;
+	static const int _dropship_cruise_descent_step = 16;
+	static const int _dropship_low_descent_step = 6;
 	Cell lastcell = LinkedTo->Get_Cell();
 	if (lastcell != LinkedTo->LastFlightMapCoords) {
 		if (Is_Moving_Now()) {
@@ -483,8 +486,8 @@ void FlyLocomotionClass::Movement_AI(void)
 
 			if (is_dropship) {
 				int climb = FlightLevel - current_height;
-				if (climb > 16) {
-					climb = 16;
+				if (climb > _dropship_climb_step) {
+					climb = _dropship_climb_step;
 				}
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			} else {
@@ -504,14 +507,14 @@ void FlyLocomotionClass::Movement_AI(void)
 					int limit = descent / 20 + 10;
 					descent = MIN(MIN(limit, 48), descent);
 				} else if (FlightLevel == LinkedTo->TClass->GetFlightLevel()) {
-					if (current_height > 16) {
-						descent = 16;
+					if (current_height > _dropship_cruise_descent_step) {
+						descent = _dropship_cruise_descent_step;
 					} else {
 						descent = current_height;
 					}
 				} else {
-					if (current_height > 6) {
-						descent = 6;
+					if (current_height > _dropship_low_descent_step) {
+						descent = _dropship_low_descent_step;
 					} else {
 						descent = current_height;
 					}
@@ -693,6 +696,7 @@ bool FlyLocomotionClass::Process_Take_Off(void)
 // FUNCTION: GAMEMD 0x004CE840
 bool FlyLocomotionClass::Process_Landing(void)
 {
+	static const double _landing_pitch_step = 0.02;
 	if (!IsLanding) {
 		return(true);
 	}
@@ -707,7 +711,7 @@ bool FlyLocomotionClass::Process_Landing(void)
 	if (LinkedTo->TClass->IsDropship) {
 		if (height == 0) {
 			if (LinkedTo->PitchAngle > 0) {
-				LinkedTo->PitchAngle = MAX(0.0, LinkedTo->PitchAngle - 0.02);
+				LinkedTo->PitchAngle = MAX(0.0, LinkedTo->PitchAngle - _landing_pitch_step);
 			}
 		}
 		TargetSpeed = 0;

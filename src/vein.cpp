@@ -258,6 +258,8 @@ static inline void Halt_Stage(StageClass & stage)
 // FUNCTION: GAMEMD 0x0074CE50
 void VeinholeMonsterClass::AI(void)
 {
+	static const double _idle_stage_chance = 0.004;
+	static const double _attack_stage_chance = 0.1;
 	static int _state_to_mouth_frame[STATE_COUNT][FRAME_COUNT + 1] = {{1, 7, 6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0}, {4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {1, 8, 9, 10, 11, 11, 11, 11, 11, 10, 9, 8, 1}, {12, 11, 10, 9, 8, 1, 0, 0, 0, 0, 0, 0, 0}};
 	static int _state_transition_stage[STATE_COUNT] = {-1, 4, -1, -1};
 	static int _state_loop_stage[STATE_COUNT] = {8, 4, 13, 6};
@@ -278,7 +280,7 @@ void VeinholeMonsterClass::AI(void)
 				if (Map.Is_Something_Nearby(CellID, 2)) {
 					DesiredState = ALERT;
 				} else if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < 0.004) {
+					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < _idle_stage_chance) {
 						Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 						Control.Set_Step(-1);
 					}
@@ -321,7 +323,7 @@ void VeinholeMonsterClass::AI(void)
 		}
 		if (LogicTimer != 0 || IsToPuffGas) {
 			if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-				if (Random_Double(0.0, 1.0) < 0.1) {
+				if (Random_Double(0.0, 1.0) < _attack_stage_chance) {
 					Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 					Control.Set_Step(-1);
 				}
@@ -476,9 +478,10 @@ void VeinholeMonsterClass::Reset(void)
 // FUNCTION: GAMEMD 0x0074D7C0
 void VeinholeMonsterClass::Grow(void)
 {
+	static const int _growth_steps = 5;
 	if (GrowthLogic.GrowthQueue && GrowthLogic.GrowthCount <= Rule->MaxVeinholeGrowth - 40 && VeinCount <= Rule->MaxVeinholeGrowth - 100 && Scen->IsVeinGrowth) {
 		int index = 0;
-		int count = (abs(Scen->RandomNumber) % 5) + 1;
+		int count = (abs(Scen->RandomNumber) % _growth_steps) + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {
@@ -528,9 +531,10 @@ void VeinholeMonsterClass::Grow(void)
 // FUNCTION: GAMEMD 0x0074DC00
 void VeinholeMonsterClass::Shrink(void)
 {
+	static const int _shrink_steps = 4;
 	if (GrowthLogic.GrowthQueue != NULL) {
 		int index = 0;
-		int count = abs(Scen->RandomNumber()) % 4 + 1;
+		int count = abs(Scen->RandomNumber()) % _shrink_steps + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {
