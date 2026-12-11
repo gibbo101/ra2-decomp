@@ -143,3 +143,42 @@ def stage(objects, out):
     guid_object.write_bytes(combined)
     return [item for path in objects
             for item in ((guid_object, path) if path == right else (copies.get(path, path),))]
+
+
+# These browser GUIDs follow the last project vtables in the retail link.
+BROWSER_GUIDS = {
+    0x007F7C20: "_IID_IWOLBrowserEvent",
+    0x007F7C30: "_IID_IWOLBrowser",
+    0x007F7C60: "_CLSID_WOLBrowser",
+}
+
+
+def stage_browser(objects, out, read):
+    """Move verified browser identifiers after XSurface without adding storage."""
+    browsers = [path for path in objects if path.name == "webbrowser.obj"]
+    surfaces = [path for path in objects if path.name == "xsurface.obj"]
+    if len(browsers) != 1 or len(surfaces) != 1:
+        return objects
+    browser, = browsers
+    surface, = surfaces
+    if objects.index(browser) >= objects.index(surface):
+        return objects
+
+    expected = {read(address, GUID_SIZE): name for address, name in BROWSER_GUIDS.items()}
+    if len(expected) != len(BROWSER_GUIDS):
+        return objects
+    remaining, extracted = extract(browser.read_bytes(), expected)
+    if extracted != expected:
+        return objects
+    directory = out / "browser-guids"
+    directory.mkdir(parents=True, exist_ok=True)
+    copy = directory / browser.name
+    copy.write_bytes(remaining)
+    strings = _Names()
+    names = [_sym(strings, name, index * GUID_SIZE, 1, CLASS_EXTERNAL)
+             for index, name in enumerate(expected.values())]
+    tail = directory / "browser-guid-tail.obj"
+    tail.write_bytes(_coff([(".rdata", 0x40400040, b"".join(expected), [])], names, bytes(strings.table)))
+    result = [copy if path == browser else path for path in objects]
+    result.insert(result.index(surface) + 1, tail)
+    return result

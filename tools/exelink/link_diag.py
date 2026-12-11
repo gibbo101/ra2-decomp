@@ -492,7 +492,9 @@ def stage_retail_inputs(objects, objdir, out, placement):
 def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
     import native_astar_data
+    import native_atl_version
     import native_ccini_data
+    import native_dialog_pointers
     import native_filename_pools
     import native_guids
     import native_inheritance
@@ -500,7 +502,10 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_rtti
     import native_rules_data
     import native_scalar_data
+    import native_shared_globals
+    import native_table_order
     import winasm_order
+    from hybrid import Retail
 
     objects = native_rtti.stage(objects, out, placement)
     objects = native_ccini_data.stage(objects, out, placement)
@@ -511,7 +516,17 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_astar_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
-    return winasm_order.stage(objects, objdir, out, project_rows())
+    rows = project_rows()
+    objects = winasm_order.stage(objects, objdir, out, rows)
+    if paths.RETAIL.is_file():
+        read_retail = Retail(paths.RETAIL).fill
+        objects = native_table_order.stage(objects, out, read_retail)
+        objects = native_dialog_pointers.stage(objects, out, placement, read_retail)
+        objects = native_atl_version.place_dispatch_guid(objects, out, read_retail)
+        objects = native_atl_version.stage(objects, out, read_retail)
+        objects = native_guids.stage_browser(objects, out, read_retail)
+        objects = native_shared_globals.stage(objects, out, rows, read_retail)
+    return objects
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,

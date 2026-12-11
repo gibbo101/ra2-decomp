@@ -13,7 +13,7 @@ externdef	?AlphaBuffer@@3PAVABuffer@@A:dword
 externdef	?TacticalRect@@3V?$TRect@H@@A:dword
 externdef	?DAT_007E4EB8@@3HB:dword
 
-		.const
+		.data
 
 ??_C@_07BIFH@FOG?4SHP?$AA@		db	"FOG.SHP", 0
 ??_C@_0L@HLOI@SHROUD?4SHP?$AA@	db	"SHROUD.SHP", 0
