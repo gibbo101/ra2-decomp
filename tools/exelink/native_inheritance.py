@@ -3,6 +3,8 @@
 
 import struct
 
+import datasource
+from verify_vtable import parse_coff_bytes
 from coff import CoffObject
 from coffgen import (ALIGN, CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, ObjectWriter, REL_DIR32, read_symbols,
                      SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_READ, SCN_MEM_WRITE)
@@ -232,6 +234,22 @@ def restore(raw, owner, read):
     replace_section(obj, hierarchy, struct.pack("<4I", *header, 0), obj.relocations[hierarchy.number - 1])
     output = obj.build()
     return order_aircraft_types(output, ordered_types) if ordered_types else output
+
+
+def pinned_candidates(path, raw, retail, regions, names):
+    """Verify the restored hierarchy's bytes and relocation targets for the pinned data link."""
+    if path.name not in HIERARCHIES:
+        return []
+    try:
+        restored = restore(raw, path.name, retail.fill)
+    except ValueError:
+        # Other source revisions can have a different hierarchy. Their compiled
+        # records still go through the ordinary source-data placement pass.
+        return []
+    pieces, _ = datasource.candidates(path, parse_coff_bytes(restored), restored,
+                                      lambda _, symbol: names.address(symbol["name"]),
+                                      datasource.Resolver(names), retail, regions)
+    return [piece for piece in pieces if piece["kind"] == "rtti"]
 
 
 def stage(objects, out):
