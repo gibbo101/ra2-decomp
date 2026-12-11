@@ -119,7 +119,7 @@ void __fastcall FUN_005C9850(HWND dialog, int id, int value)
 	SendMessage(item, 0x4b2, 0, (LPARAM)text);
 }
 
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 void __cdecl FUN_004068E0(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x005C98A0
@@ -129,7 +129,7 @@ void MP_Tally_Scores(void)
 	int count = Houses.Count();
 	for (int house = 0; house < count; house++) {
 		HouseClass * hptr = Houses[house];
-		if (!hptr || hptr->Class->IsMultiplayPassive == true || hptr == DAT_00AC1198) {
+		if (!hptr || hptr->Class->IsMultiplayPassive == true || hptr == ObserverHouse) {
 			continue;
 		}
 		int score_index = Session.NumScores++;

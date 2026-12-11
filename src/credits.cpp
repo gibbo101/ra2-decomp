@@ -71,7 +71,7 @@ CreditClass::CreditClass(void) :
 {
 }
 
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 namespace Drawing { extern RGBClass TooltipColor; }
 
 // Formats a duration as hours, minutes and seconds, capped at 99 hours.
@@ -95,7 +95,7 @@ void CreditClass::Graphic_Logic(bool forced)
 	if (forced || IsToRedraw) {
 		int xx = SidebarSurface->Get_Width() / 2;
 
-		if (PlayerPtr == DAT_00AC1198) {
+		if (PlayerPtr == ObserverHouse) {
 			Map.Draw_Credits_Tab();
 
 			int side = Scen->PlayerSideIndex;
@@ -145,7 +145,7 @@ void CreditClass::AI(bool forced)
 
 	_last = Frame;
 
-	if (PlayerPtr == DAT_00AC1198) {
+	if (PlayerPtr == ObserverHouse) {
 		int c = Scen->ElapsedTimer() / 60;
 		Credits = c;
 		if (c == Current && !forced) return;

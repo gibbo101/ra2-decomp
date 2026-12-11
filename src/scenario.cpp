@@ -2152,7 +2152,7 @@ void Write_Scenario_INI(char const * fname, bool mplayer)
 	ini.Save(rawfile, true);
 }
 
-HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 
 // FUNCTION: GAMEMD 0x00687F10
 void Assign_Houses(void)
@@ -2170,7 +2170,7 @@ void Assign_Houses(void)
 	for (i = 0; i < MAX_PLAYERS; i++) {
 		assigned[i] = false;
 	}
-	DAT_00AC1198 = NULL;
+	ObserverHouse = NULL;
 
 	for (i = 0; i < count; i++) {
 		int index = -1;
@@ -2209,7 +2209,7 @@ void Assign_Houses(void)
 			PlayerPtr->IsPlayerControl = true;
 		}
 		if (player->Slot.SpectatorFlag == -1) {
-			DAT_00AC1198 = housep;
+			ObserverHouse = housep;
 		}
 
 		housep->Control.TechLevel = BuildLevel;

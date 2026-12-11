@@ -150,7 +150,7 @@ void Queue_Send(void)
 #include "win.h"
 #include <winsock.h>
 
-extern HouseClass * DAT_00AC1198;
+extern HouseClass * ObserverHouse;
 extern int WestwoodOnline_GameID;
 extern int WestwoodOnline_GameSKU_TS;
 namespace Game { namespace Network { extern int GameStockKeepingUnit; } }
@@ -224,7 +224,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 	static char field_player_memory[5]				= { "MEM?" };
 	static char field_player_video_memory[5]		= { "VID?" };
 
-	if (DAT_00AC1198 != NULL && PlayerPtr == DAT_00AC1198) {
+	if (ObserverHouse != NULL && PlayerPtr == ObserverHouse) {
 		return;
 	}
 
@@ -274,7 +274,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 	HouseClass *houses[MAX_PLAYERS];
 	for (int h = 0; h < Houses.Count(); h++) {
 		HouseClass *ptr = Houses[h];
-		if (ptr->IsHuman && ptr != DAT_00AC1198) {
+		if (ptr->IsHuman && ptr != ObserverHouse) {
 			houses[playercount] = ptr;
 			playercount++;
 		}
