@@ -417,13 +417,13 @@ int __fastcall WDT_Setup_Game(bool first_time)
 // _$E90
 // SYNTHETIC: GAMEMD 0x007B00B0 SYMBOL
 // _$E88
-WDTPointer<void> g_WDTUnusedPointer1;
+WDTPointer<char> g_WDTUnusedPointer1;
 
 // SYNTHETIC: GAMEMD 0x007B00D0 SYMBOL
 // _$E95
 // SYNTHETIC: GAMEMD 0x007B00F0 SYMBOL
 // _$E93
-WDTPointer<void> g_WDTUnusedPointer2;
+WDTPointer<char> g_WDTUnusedPointer2;
 
 // SYNTHETIC: GAMEMD 0x007B0110 SYMBOL
 // _$E100
@@ -478,38 +478,28 @@ void __fastcall WDT_Resume_Campaign(rc_ptr<WDTState> const & state)
 	DAT_00B77F78 = FUN_00764B30(g_NickName, FUN_0076BE90(state));
 }
 
-char * DAT_00B77F54;
-
 // FUNCTION: GAMEMD 0x007B0310
 char * __cdecl FUN_007B0310(void)
 {
-	return DAT_00B77F54;
+	return(*g_WDTUnusedPointer1);
 }
 
 // FUNCTION: GAMEMD 0x007B0320
 void __fastcall FUN_007B0320(char * state)
 {
-	if (DAT_00B77F54 != NULL) {
-		delete DAT_00B77F54;
-	}
-	DAT_00B77F54 = state;
+	g_WDTUnusedPointer1 = state;
 }
-
-char * DAT_00B77F60;
 
 // FUNCTION: GAMEMD 0x007B0340
 char * __cdecl FUN_007B0340(void)
 {
-	return DAT_00B77F60;
+	return(*g_WDTUnusedPointer2);
 }
 
 // FUNCTION: GAMEMD 0x007B0350
 void __fastcall FUN_007B0350(char * state)
 {
-	if (DAT_00B77F60 != NULL) {
-		delete DAT_00B77F60;
-	}
-	DAT_00B77F60 = state;
+	g_WDTUnusedPointer2 = state;
 }
 
 // FUNCTION: GAMEMD 0x007B0370

@@ -98,6 +98,36 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual({s.name: s.value for s in new.symbols if s.name in bindings},
                          {"_first": 8, "_second": 0})
 
+    def test_worlddom_preserves_writepcx_boundary_with_shared_pointer_owners(self):
+        from native_bss import worlddom_bindings
+
+        sizes = (4, 8, 4, 4, 4, 16, 4, 8, 4, 8, 8, 4, 4, 12, 4, 4, 8, 4, 8, 8,
+                 12, 4, 8, 4, 8, 8, 8, 4, 8, 4, 4, 4)
+        first = "?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A"
+        second = "?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A"
+        bindings = {}
+        cursor = 0x00B77EB0
+        for i, size in enumerate(sizes):
+            alignment = min(8, size & -size)
+            cursor = (cursor + alignment - 1) & -alignment
+            name = {21: first, 23: second}.get(i, str(i))
+            bindings[name] = cursor, size
+            cursor += size
+
+        targets, extent = worlddom_bindings(bindings)
+        self.assertEqual(extent, (0, 228, 220))
+        self.assertEqual(targets["24"], (152, 8))
+        self.assertEqual(targets["8"], (176, 4))
+        self.assertEqual(targets["28"], (64, 8))
+        self.assertEqual(targets[first], (192, 4))
+        self.assertEqual(targets[second], (208, 4))
+        self.assertEqual(targets["31"], (224, 4))
+        self.assertEqual(sorted(targets), sorted(bindings))
+        for bad in (dict(bindings, extra=(0x00B77F64, 4)),
+                    {**bindings, first: (0x00B77F60, 4)},
+                    {**bindings, "25": (0x00B77F70, 4)}):
+            self.assertEqual(worlddom_bindings(bad), (bad, None))
+
     def test_keeps_a_verified_unnamed_span_without_inventing_symbols(self):
         original = fixture()
         bindings = {**BINDINGS, "_first": (0x901004, 4)}
