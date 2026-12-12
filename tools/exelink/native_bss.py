@@ -40,6 +40,8 @@ def worlddom_bindings(bindings):
     begin = 0x00B77EB0
     slots = sorted((address, size, name) for name, (address, size) in bindings.items())
     if (len(slots) != 32 or slots[0][0] != begin or slots[20][:2] != (0x00B77F48, 12)
+            or slots[4] != (0x00B77EC8, 4, "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A")
+            or slots[5] != (0x00B77ED0, 16, "_RECT_NONE") or slots[9] != (0x00B77EF8, 8, "_RAD_60")
             or slots[8][:2] != (0x00B77EF0, 4) or slots[28][:2] != (0x00B77F88, 8)
             or slots[-1][:2] != (0x00B77F98, 4)
             or bindings.get("?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A") != (0x00B77F54, 4)
@@ -52,7 +54,9 @@ def worlddom_bindings(bindings):
     # campaign at +152 and keep the three contiguous rc_ptrs together there.
     # Retain WDT_Faction_Name's fallback at +176, after the campaign run.
     # LEPTONS_PER_PIXEL fills the fallback's former eight-byte aligned slot.
-    prefix = slots[:8] + [slots[28]] + slots[9:20]
+    # Keep the RECT_NONE / RAD_60 pair at +24 and +40, as in the existing
+    # WorldDom BSS group. Place the country string after LEPTONS_PER_PIXEL.
+    prefix = slots[:4] + [slots[5], slots[9]] + slots[6:8] + [slots[28], slots[4]] + slots[10:20]
     owners = slots[24:27] + [slots[8]] + slots[20:24]
     targets = {}
     cursor = 0
