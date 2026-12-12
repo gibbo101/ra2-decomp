@@ -261,6 +261,13 @@ FINAL_RUNS = {
 }
 
 
+# The two leading slots are restored by order_neighbors.
+GEOMETRY_RUNS = {
+    "progress.obj": (0, 264, 0x00AC4F30, 0x00AC5008),
+    "wolpersonainformation.obj": (0, 136, 0x00B73598, 0x00B735E8),
+}
+
+
 # The expanded TxtLabel2 block keeps both button shapes, the intervening
 # slope constant and two early globals in their existing linked slots.
 TXT_RETAINED = {
@@ -354,6 +361,19 @@ def txtlabel_slots(offsets, widths):
     return result
 
 
+def wol_run_matches(offsets, widths, run):
+    """Check every slot in a WOL interval, including any unexpected labels."""
+    start = offsets.get(run[0][0])
+    if start is None:
+        return False
+    cursor = start
+    for address, size in run:
+        if offsets.get(address) != cursor or widths.get(address) != size:
+            return False
+        cursor += size
+    return sum(start <= pos < cursor for pos in offsets.values()) == len(run)
+
+
 def wol_clan_slots(offsets, widths):
     """Place Clan2_Players after the channel queue and user locales."""
     # The 132-byte buffer precedes the poll time in the compiled group order.
@@ -369,15 +389,7 @@ def wol_clan_slots(offsets, widths):
         (0x00B76530, 56), (0x00B765EC, 4), (0x00B768FC, 4), (0x00B765F0, 4),
         (0x00B76904, 4), (0x00B765F8, 12),
     )
-    start = offsets.get(run[0][0])
-    if start is None or start % 8:
-        return offsets
-    cursor = start
-    for address, size in run:
-        if offsets.get(address) != cursor or widths.get(address) != size:
-            return offsets
-        cursor += size
-    if sum(start <= pos < cursor for pos in offsets.values()) != len(run):
+    if not wol_run_matches(offsets, widths, run) or offsets[run[0][0]] % 8:
         return offsets
     result = offsets.copy()
     result[0x00B768FC] = offsets[0x00B76568]
@@ -385,6 +397,35 @@ def wol_clan_slots(offsets, widths):
     for address, _ in run[3:14]:
         result[address] -= 128
     return result
+
+
+def wol_opponent_slots(offsets, widths):
+    """Reunite the two words surrounding g_MatchOpponent before g_PingQueue."""
+    run = (
+        (0x00B76AC0, 4), (0x00B76954, 4), (0x00B76AC8, 4), (0x00B76960, 16),
+        (0x00B76970, 12), (0x00B77A8C, 4), (0x00B76980, 16), (0x00B76990, 56),
+        (0x00B769C8, 248), (0x00B76AC4, 4), (0x00B76AEC, 4), (0x00B76AD0, 16),
+    )
+    if not wol_run_matches(offsets, widths, run) or offsets[0x00B76AC4] % 8:
+        return offsets
+    # Retain the spacing from COORD_NONE through the WDT server. Moving
+    # this entire run back one aligned slot leaves room for the guard and
+    # the first word. The disconnects column frees the slot for the second.
+    result = offsets.copy()
+    for address, _ in run[3:9]:
+        result[address] -= 8
+    opponent = offsets[0x00B76AC4]
+    result[0x00B76954] = opponent - 8
+    result[0x00B76AC0] = opponent - 4
+    result[0x00B76AC8] = opponent + 4
+    result[0x00B76AEC] = offsets[0x00B76AC0]
+    # Restore the neighbours of the WDT timer, channel text and filter mode.
+    pairs = (
+        (0x00B76474, 0x00B76478, 0x00B76604),
+        (0x00B76E34, 0x00B76E28, 0x00B7778C),
+        (0x00B77E44, 0x00B77E48, 0x00B77DF4),
+    )
+    return pair_slots(result, widths, pairs, 18604)
 
 
 def wol_channel_slots(offsets, widths):
@@ -474,6 +515,17 @@ def order_groups(raw, entries, run):
         groups = fit_groups(groups, fixed, start, end)
     elif not compact:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
+    if run in GEOMETRY_RUNS.values():
+        # Both blocks already start with the adjacent CELL_LEPTON_DIAG and
+        # RAD_60 slots. Continue in CD order from this pair and put the
+        # earlier RAD_90 and rectangle groups at the end of the block.
+        prefix = [(s.name, s.value, bindings.get(s.name)) for s in slots if s.value < 16]
+        if (alignment != 8 or end != len(section.data)
+                or prefix != [("_CELL_LEPTON_DIAG", 0, (first, 8)), ("_RAD_60", 8, (first + 8, 8))]
+                or groups[0][0][1].name != "_RAD_90" or groups[0][0][0] != first - 32):
+            return raw
+        split = next(i for i, group in enumerate(groups) if group[0][0] == first)
+        groups = groups[split:] + groups[:split]
     result = bytearray(raw)
     cursor = start
     for group in groups:
@@ -519,6 +571,7 @@ def order_groups(raw, entries, run):
             if wol:
                 offsets = wol_channel_slots(offsets, widths)
                 offsets = wol_clan_slots(offsets, widths)
+                offsets = wol_opponent_slots(offsets, widths)
         for address, value in offsets.items():
             struct.pack_into("<I", result, fields[address], value)
     return bytes(result)

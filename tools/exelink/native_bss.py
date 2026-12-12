@@ -356,6 +356,7 @@ def order_window(raw, entries, window):
 # Each tuple identifies the compiled size, the two original slots by offset
 # and CD address, and the fixed neighbour of the restored definition.
 NEIGHBOR_PAIRS = {
+    "_warhead.obj": (136, 40, 0x008874E0, 8, 0x00887498, 0x008874D8),
     "bullettype.obj": (128, 0, 0x0089DEC8, 80, 0x0089DEC0, 0x0089DED0),
     "mouse.obj": (169, 88, 0x00ABF298, 104, 0x00ABF280, 0x00ABF2A0),
     "partsys.obj": (128, 8, 0x00AC4A48, 48, 0x00AC4A40, 0x00AC4A50),
@@ -404,17 +405,106 @@ def order_neighbors(raw, entries, pair):
     return reorder(raw, bindings, (0, size, size))
 
 
+# Adjacent geometry runs in the early game modules. Each entry gives the CD
+# base, compiled size, definition count, retained slots, then (CD offset,
+# section offset) for the start of each run. Keep the bridge height by
+# BombList and leave the aligned cell and angle anchors in their own slots.
+GEOMETRY_RUNS = {
+    # Wrap the lepton pair to the front. The cursor and both flags stay
+    # fixed while the aligned RAD_90 run extends to BRIDGE_LEPTON_HEIGHT.
+    "mouse.obj": (0x00ABF248, 169, 20, {0: 24, 8: 32, 16: 40, 88: 112, 148: 160, 149: 168},
+                  ((136, 0), (0, 24), (148, 160), (149, 168))),
+    "_astar2.obj": (0x0087F5B0, 164, 14, {120: 16, 152: 48, 148: 156},
+                    ((0, 0), (112, 8), (152, 48), (8, 56), (96, 80), (32, 96), (148, 156), (160, 160))),
+    "_rtti.obj": (0x00886FC0, 128, 14, {0: 16, 48: 64, 56: 72, 120: 124},
+                  ((96, 0), (0, 16), (112, 112), (120, 124))),
+    "_vanim.obj": (0x00887358, 168, 17, {120: 24, 80: 96},
+                   ((96, 0), (72, 76), (0, 80), (80, 96), (16, 104), (88, 160))),
+    # Keep MapRegions and LEPTONS_PER_PIXEL fixed. Restore the tail from
+    # CELL_CENTER_COORD through TotalCount, retaining both five-int arrays.
+    "mapgen.obj": (0x00ABDF90, 3504, 34, {0: 16, 992: 1008, 3432: 3448},
+                   ((3400, 0), (0, 16), (3344, 3348), (3336, 3376), (3368, 3384),
+                    (3464, 3412), (3416, 3432), (3504, 3484))),
+    # Join the geometry and storm runs around Coords, CloudsPresent and Active.
+    "ion.obj": (0x00A9F9A8, 312, 38, {36: 68, 40: 72, 240: 208, 268: 300},
+                ((280, 0), (297, 24), (0, 32))),
+    # Preserve COORD_NONE and the adjoining geometry. The outer definitions
+    # occupy separate slots outside the restored sequence.
+    "nullmgr.obj": (0x00AC1270, 216, 16, {24: 24, 144: 128, 160: 144},
+                    ((0, 0), (128, 112), (200, 184), (112, 200), (196, 212))),
+    "objtype.obj": (0x00AC13D0, 192, 26, {32: 128, 56: 40, 72: 56, 96: 80},
+                    ((0, 0), (40, 32), (56, 40), (32, 128), (152, 136), (144, 176), (48, 184))),
+}
+
+
+def order_geometry(raw, entries, spec):
+    """Place the coordinate, angle and lepton intervals around fixed definitions."""
+    base, size, count, retained, runs = spec
+    cells = {va - base: (name, width) for va, width, name in entries}
+    starts = dict(runs)
+    # MouseCursor belongs to the earlier _xmouse block in the CD.
+    cursor = 0x00887640 - base if base == 0x00ABF248 else 0
+    if (len(cells) != count or len(entries) != count or min(cells) != cursor
+            or 0 not in starts or len(starts) != len(runs) or not starts.keys() <= cells.keys()):
+        return raw
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data
+                and not empty_string_comdat(raw, obj, s)]
+    if (len(sections) != 1 or len(sections[0].data) != size
+            or section_alignment(raw, sections[0].number) != 8):
+        return raw
+    offsets = {normal_name(s.name): s.value for s in obj.symbols
+               if s.section == sections[0].number and s.name != ".bss"}
+    if any(va not in cells or offsets.get(cells[va][0]) != pos for va, pos in retained.items()):
+        return raw
+
+    bindings = {}
+    if cursor:
+        name = "?MouseCursor@@3PAVMouse@@A"
+        if cells.pop(cursor) != (name, 4) or offsets.get(name) != 16:
+            return raw
+        bindings[name] = 16, 4
+    end = 0
+    for va in sorted(cells):
+        if va in starts:
+            start = va
+        name, width = cells[va]
+        target = starts[start] + va - start
+        # Only these two retail gaps span a full alignment unit. Neither
+        # supplies a definition or extends the compiled section.
+        gap = (base + end, base + va)
+        known_gap = gap in ((0x00ABED2C, 0x00ABED40), (0x00AC12E8, 0x00AC12F0))
+        # Preserve the compiled four-byte alignment of MapGen's two arrays.
+        alignment = min(width & -width, 8)
+        if base + va in (0x00ABE304, 0x00ABECA0) and offsets.get(name) == target:
+            alignment = 4
+        if (width < GEOMETRY_WIDTHS.get(name, 1) or va < end
+                or (va - end >= 8 and not known_gap) or target % alignment):
+            return raw
+        end = va + width
+        bindings[name] = target, width
+    if len(bindings) != count or max(pos + width for pos, width in bindings.values()) != size:
+        return raw
+    return reorder(raw, bindings, (0, size, size))
+
+
 def order_windows(objects, out, by_owner):
     counts = Counter(path.name for path in objects)
     result = []
     for path in objects:
         window = PACKED_WINDOWS.get(path.name)
         pair = NEIGHBOR_PAIRS.get(path.name)
-        if (window or pair) and counts[path.name] == 1 and not path.is_relative_to(out / "retail-bss"):
+        geometry = GEOMETRY_RUNS.get(path.name)
+        if (window or pair or geometry) and counts[path.name] == 1 and not path.is_relative_to(out / "retail-bss"):
             raw = path.read_bytes()
             ordered = order_window(raw, by_owner[path.name], window) if window else raw
+            if geometry:
+                ordered = order_geometry(ordered, by_owner[path.name], geometry)
             if pair:
                 ordered = order_neighbors(ordered, by_owner[path.name], pair)
+                run = native_bss_groups.GEOMETRY_RUNS.get(path.name)
+                if run and ordered != raw:
+                    ordered = native_bss_groups.order_groups(ordered, by_owner[path.name], run)
             if ordered != raw:
                 path = out / "retail-bss-windows" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)

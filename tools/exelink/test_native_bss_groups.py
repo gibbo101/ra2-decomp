@@ -74,6 +74,34 @@ class NativeBSSGroupTests(unittest.TestCase):
         widths[base + 782] = 4
         self.assertEqual(native_bss_groups.txtlabel_slots(offsets, widths), offsets)
 
+    def test_wol_opponent_words_and_buddy_run(self):
+        run = [
+            (0xB76AC0, 4), (0xB76954, 4), (0xB76AC8, 4), (0xB76960, 16),
+            (0xB76970, 12), (0xB77A8C, 4), (0xB76980, 16), (0xB76990, 56),
+            (0xB769C8, 248), (0xB76AC4, 4), (0xB76AEC, 4), (0xB76AD0, 16),
+        ]
+        offsets = {}
+        cursor = 13212
+        for address, width in run:
+            offsets[address] = cursor
+            cursor += width
+        widths = dict(run)
+        result = native_bss_groups.wol_opponent_slots(offsets, widths)
+        pos = 13212
+        for address in sorted(result, key=result.get):
+            self.assertEqual(result[address], pos)
+            self.assertEqual(pos % 8, offsets[address] % 8)
+            pos += widths[address]
+        self.assertEqual(pos, cursor)
+        for address in (0xB76AC0, 0xB76AC4, 0xB76AC8):
+            self.assertEqual(result[address] - result[0xB76AC4], address - 0xB76AC4)
+        self.assertEqual(native_bss_groups.wol_opponent_slots(result, widths), result)
+        widths[0xB769C8] -= 4
+        self.assertEqual(native_bss_groups.wol_opponent_slots(offsets, widths), offsets)
+        widths[0xB769C8] += 4
+        offsets[0xB769CC] = offsets[0xB769C8] + 4
+        self.assertEqual(native_bss_groups.wol_opponent_slots(offsets, widths), offsets)
+
     def test_wol_clan_buffer_preserves_slot_alignment_and_timer_spacing(self):
         run = [
             (0xB76460, 8), (0xB76468, 4), (0xB76568, 132), (0xB7646C, 4),
@@ -245,6 +273,25 @@ class NativeBSSGroupTests(unittest.TestCase):
         self.assertEqual(positions(first, first), {"_a": 0, "_b": 16, "_c": 8})
         invalid = (8, 24, 0x900010, 0x900008)
         self.assertEqual(positions(invalid, (8, 24, 0x900010, 0x900000)), {"_a": 0, "_b": 8, "_c": 16})
+
+    def test_progress_and_persona_keep_the_first_geometry_pair(self):
+        for name in ("progress.obj", "wolpersonainformation.obj"):
+            run = native_bss_groups.GEOMETRY_RUNS[name]
+            _, end, first, last = run
+            slots = {"_CELL_LEPTON_DIAG": (0, first, 8), "_RAD_60": (8, first + 8, 8),
+                     "_RAD_90": (16, first - 32, 8), "_RECT_NONE": (24, first - 24, 16),
+                     "_CELL_NONE": (40, first - 8, 4), "_slope": (48, first + 16, 8),
+                     "_tail": (end - 8, last, 8)}
+            raw = self.group_fixture(slots, end)
+            entries = [(va, width, key) for key, (_, va, width) in slots.items()]
+            ordered = native_bss_groups.order_groups(raw, entries, run)
+            positions = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+            self.assertEqual(positions["_CELL_LEPTON_DIAG"], 0)
+            self.assertEqual(positions["_RAD_60"], 8)
+            self.assertEqual(positions["_slope"], 16)
+            self.assertEqual(positions["_RAD_90"], end - 32)
+            entries[1] = (first + 12, 4, "_RAD_60")
+            self.assertEqual(native_bss_groups.order_groups(raw, entries, run), raw)
 
     def test_final_interval_checks_post_sort_boundaries(self):
         slots = {"_a": (0, 0x900018, 8), "_b": (8, 0x900008, 8),
