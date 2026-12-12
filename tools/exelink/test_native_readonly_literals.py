@@ -83,12 +83,16 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         self.assertEqual(len(offsets), 496)
         self.assertEqual(sorted(offsets), [i for i in range(504) if not (356 <= i < 360 or 380 <= i < 384)])
         packed = b"".join(original[i:j] for i, j in order)
+        # compact_mapgen inserts the separate road double before the lights.
+        packed = bytes(8) + packed
+        self.assertEqual(packed[8:24], original[472:488])
         self.assertEqual(packed[96:232], original[96:232])
         self.assertEqual(packed[232:336], weights)
-        self.assertEqual(packed[368:376], original[496:])
+        self.assertEqual(packed[352:376], original[232:256])
         self.assertEqual(packed[392:480], original[384:440] + original[448:456]
                          + original[440:448] + original[456:472])
-        self.assertEqual(packed[480:], original[472:488])
+        self.assertEqual(packed[480:496], original[344:356] + original[376:380])
+        self.assertEqual(packed[496:], original[496:])
         for offset in (0, 56, 232, 336, 356, 380, 384, 440, 448, 456, 472, 496):
             altered = original.copy()
             altered[offset] ^= 1

@@ -334,13 +334,13 @@ def mapgen_road_slices(data, read):
             or data[360:376] != read(0x007ED7C0, 16) or data[356:360] + data[380:384] != bytes(8)):
         return None
 
-    # Pair the patch and shore integers. Omitting their old alignment gaps
-    # makes room for one separate double without changing the section size.
-    # In the remaining pool the river double precedes the terrain scores.
-    # Restore the two cell counts before the urban score and the road before the lights.
-    return (((232, 320), (336, 344), (96, 232)) + angles
-            + ((320, 336), (344, 356), (376, 380), (496, 504), (360, 376),
-               (384, 440), (448, 456), (440, 448), (456, 472), (472, 488)))
+    # Keep the road and lights together in the compact prefix. The three
+    # Seed_Land_Type1 doubles start 0x100 bytes after ISO_TILE_SIZE in the CD.
+    # Pair the patch and shore integers to reclaim their alignment gaps for
+    # the separate road double.
+    return (((472, 488), (256, 320), (336, 344), (96, 232)) + angles
+            + ((320, 336), (232, 256), (360, 376), (384, 440), (448, 456),
+               (440, 448), (456, 472), (344, 356), (376, 380), (496, 504)))
 
 
 def compact_mapgen(obj, starts, read):
