@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 
 from coff import REL_DIR32, REL_REL32
-from libmatch import import_fields, imports_agree, match_local_calls, short_imports
+from libmatch import choose_match, import_fields, imports_agree, match_local_calls, short_imports
 
 
 def short(symbol, dll, hint, how):
@@ -23,6 +23,17 @@ def archive(bodies):
 
 
 class LocalCallTests(unittest.TestCase):
+    def test_only_a_verified_same_extent_candidate_breaks_a_tie(self):
+        first = (17, "__tell", "LIBCMT.LIB", "tell.obj")
+        row = (17, "__ismbbkalnum", "LIBCMT.LIB", "ismbbyte.obj")
+        self.assertEqual(choose_match(None, first, row), first)
+        self.assertEqual(choose_match(first, row, None), first)
+        self.assertEqual(choose_match(first, row, row), row)
+        self.assertEqual(choose_match(row, first, row), row)
+        for other in [(16, *row[1:]), (*row[:2], "OTHER.LIB", row[3])]:
+            self.assertEqual(choose_match(first, other, other), first)
+
+
     def test_same_shape_calls_different_local_functions(self):
         # Both relative calls have the same displacement at different image addresses.
         code = b"\xe8" + struct.pack("<i", -5) + b"\xe8" + struct.pack("<i", -5)

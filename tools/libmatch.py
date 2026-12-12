@@ -10,7 +10,9 @@ A function found exactly once is recorded with
 its library and member. Functions under 8 bytes are skipped: too short to place on their own.
 
 data/library_identified.json supplements those matches with explicit identities
-corroborated by incoming relocations, referenced globals, or named RTTI vtables.
+corroborated by calls, referenced globals, code pointers, or named RTTI vtables.
+For a collision between equal-sized matches, only an independently verified
+identity among the matching candidates can displace the first archive hit.
 Complete object blocks and initialized pointer tables can identify smaller bodies
 whose positions and named incoming references are otherwise ambiguous.
 library_identified.py verifies the linked archive bodies before the map is written.
@@ -149,6 +151,14 @@ def match_local_calls(code, base, hits, calls, anchors):
     return [hit for hit in hits if all(agrees(hit, *field) for field in known)]
 
 
+def choose_match(first, candidate, verified):
+    """Break a tie only within the same archive and extent."""
+    if first is None or (candidate == verified and
+                         first[0] == candidate[0] and first[2] == candidate[2]):
+        return candidate
+    return first
+
+
 def main() -> None:
     libs = [Path(a) for a in sys.argv[1:]] or [LIBDIR / "LIBCMT.LIB", LIBDIR / "COMSUPP.LIB"]
     pe = pefile.PE(str(ROOT / "orig/gamemd.exe"), fast_load=True)
@@ -156,6 +166,11 @@ def main() -> None:
     code = text.get_data()
     base = pe.OPTIONAL_HEADER.ImageBase + text.VirtualAddress
     found: dict[int, tuple] = {}
+    identified = ROOT / "data/library_identified.json"
+    verified = {}
+    if identified.exists():
+        from library_identified import merge, verify
+        verified = verify(identified)
     imports = named_import_slots(pe)
     ambiguous = 0
     resolved = {}
@@ -177,9 +192,10 @@ def main() -> None:
                     if fields:
                         hits = [hit for hit in hits if imports_agree(code, hit, fields, imports)]
                 if len(hits) == 1:
-                    anchors[sym.index] = base + hits[0]
-                    found.setdefault(base + hits[0], (end - start, sym.name, lib.name,
-                                                      member.split("\\")[-1]))
+                    address = base + hits[0]
+                    anchors[sym.index] = address
+                    row = (end - start, sym.name, lib.name, member.split("\\")[-1])
+                    found[address] = choose_match(found.get(address), row, verified.get(address))
                 elif len(hits) > 1:
                     calls = [(r.offset - start, r.symbol, struct.unpack_from("<i", sec.data, r.offset)[0])
                              for r in sec.relocs if r.type == REL_REL32 and start <= r.offset <= end - 4]
@@ -196,10 +212,8 @@ def main() -> None:
             found.setdefault(address, identities.pop())
     thunks = import_thunks(pe, code, base, found)
     found.update(thunks)
-    identified = ROOT / "data/library_identified.json"
-    if identified.exists():
-        from library_identified import merge, verify
-        found = merge(found, verify(identified))
+    if verified:
+        found = merge(found, verified)
     out = ROOT / "data/library.csv"
     with out.open("w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
