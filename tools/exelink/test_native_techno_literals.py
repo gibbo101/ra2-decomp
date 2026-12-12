@@ -46,6 +46,7 @@ class TechnoLiteralTests(unittest.TestCase):
                     obj.records[obj.externals["_WaveRange"].index][16] = CLASS_STATIC
                 path.write_bytes(obj.build())
                 paths.append(path)
+            retail[0x007F4E34, 8] = retail[0x007F4E34, 4] + retail[0x007F4E38, 4]
             read = lambda address, width: retail.get((address, width), bytes(width))
             result = stage(paths, root, rows, read)
             self.assertNotEqual(result, paths)
@@ -54,6 +55,10 @@ class TechnoLiteralTests(unittest.TestCase):
             self.assertEqual(techno.externals[SHARED_RANGE].section, 0)
             for owner, key, _, _ in COPIES[:-1]:
                 self.assertIn("_Techno_" + key, (techno if owner == "techno.obj" else unit).externals)
+            # The same values with a different pool order cannot fill this span.
+            retail[0x007F4E34, 8] = retail[0x007F4E38, 4] + retail[0x007F4E34, 4]
+            self.assertEqual(stage(paths, root, rows, read), paths)
+            retail[0x007F4E34, 8] = retail[0x007F4E34, 4] + retail[0x007F4E38, 4]
             # A retail operand now selects another identical float.
             retail[0x0073B063 - 2, 8] = bytes(8)
             self.assertEqual(stage(paths, root, rows, read), paths)

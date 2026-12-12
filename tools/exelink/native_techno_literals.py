@@ -64,6 +64,12 @@ def stage(paths, out, rows, read_retail):
     # A private key connects Draw_A_Link_To to the compiled IonBlast value.
     # Other objects can still use their own ordinary 512.0 COMDAT.
     techno = objects["techno.obj"]
+    first, second = (techno.externals[name].section for name in (HUNDREDTH, TWO_HUNDREDTHS))
+    if first >= second:
+        return paths
+    payload = b"".join(techno.coff.sections[n - 1].data for n in (first, second))
+    if payload != read_retail(0x007F4E34, 8):
+        return paths
     pooled = techno.externals[RANGE]
     if not resize_readonly(techno, techno.coff.sections[pooled.section - 1], b"", True):
         return paths
