@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from verify_relocations import (DEFAULT_BINDINGS, DEFAULT_MANIFEST, VerifyError,
-                                _literal_size, verify)
+                                _literal_size, _retail_bytes, verify)
 
 
 BASE = 0x00400000
@@ -370,6 +370,15 @@ class VerifyRelocationsTests(unittest.TestCase):
         with self.assertRaisesRegex(VerifyError, "no unique matched or explicit binding"):
             self.global_case(central={"other.cpp::global": hex(DATA_VA)}, manifest=own)
 
+    def test_local_binding_beats_global_regardless_of_file_order(self):
+        own = [{"sym": "entry", "addr": hex(TEXT_VA), "tu": "own.cpp",
+                "status": "matched", "pct": 100}]
+        for local_first in (True, False):
+            with self.subTest(local_first=local_first):
+                items = [("own.cpp::global", DATA_VA + 4), ("global", DATA_VA)]
+                with self.assertRaisesRegex(VerifyError, "retail target is"):
+                    self.global_case(central=dict(items if local_first else reversed(items)), manifest=own)
+
     def test_switch_label_after_span_uses_its_position(self):
         # 4-byte span; the $L label (a jump table) sits at +8 in the same section.
         rows = self.run_verify(
@@ -398,6 +407,27 @@ class VerifyRelocationsTests(unittest.TestCase):
         self.assertEqual(self.literal_case(name, b"hi\0", retail)[0]["target"], DATA_VA + 4)
         with self.assertRaisesRegex(VerifyError, "differ from its contents"):
             self.literal_case(name, b"hi\0", b"\0" * 4 + b"ho\0" + b"\0" * 25)
+
+    def test_literal_cannot_match_just_a_prefix(self):
+        name = "??_C@_02A@hi?$AA@"
+        retail = b"_" * 4 + b"ho\0"
+        with self.assertRaisesRegex(VerifyError, "truncated literal"):
+            self.literal_case(name, b"h", retail)
+        with self.assertRaisesRegex(VerifyError, "differ from its contents"):
+            self.run_verify(
+                text=b"\0" * 8, retail_text=struct.pack("<I", DATA_VA + 4) + b"\0" * 4,
+                relocations=[(0, name, 0x0006)],
+                symbols=self.symbols_for({"name": name, "value": 0, "section": 2},
+                                         {"name": "suffix", "value": 1, "section": 2}),
+                obj_data=b"hi\0", retail_data=retail)
+
+    def test_literal_zero_fill_only_in_virtual_tail(self):
+        pe = b"XXXXY"
+        tail = [(".data", DATA_VA, 5, 0, 4)]
+        padding = [(".data", DATA_VA, 4, 0, 5)]
+        self.assertEqual(_retail_bytes(pe, tail, DATA_VA + 3, 2), b"X\0")
+        with self.assertRaisesRegex(VerifyError, "outside the image sections"):
+            _retail_bytes(pe, padding, DATA_VA + 3, 2)
 
     def test_literal_size_comes_from_its_name(self):
         self.assertEqual(_literal_size("??_C@_00A@?$AA@"), 1)

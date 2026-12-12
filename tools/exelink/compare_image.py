@@ -42,9 +42,14 @@ def loader_fields(data):
         "machine": struct.unpack_from("<H", data, coff)[0],
         "entry point RVA": struct.unpack_from("<I", data, opt + 16)[0],
         "image base": struct.unpack_from("<I", data, opt + 28)[0],
+        "image size": struct.unpack_from("<I", data, opt + 56)[0],
         "subsystem": struct.unpack_from("<H", data, opt + 68)[0],
     }
-    for index, name in ((1, "import"), (2, "resource"), (12, "import address table")):
+    # The debug record and certificate table may differ between links.
+    for index, name in ((0, "export"), (1, "import"), (2, "resource"), (3, "exception"),
+                        (5, "base relocation"), (9, "TLS"), (10, "load configuration"),
+                        (11, "bound import"), (12, "import address table"), (13, "delay import"),
+                        (14, "CLR runtime")):
         fields[name + " directory"] = (struct.unpack_from("<II", data, opt + 96 + 8 * index)
                                        if index < directories else (0, 0))
     for i in range(count):

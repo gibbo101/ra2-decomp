@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 import paths  # noqa: E402
-from verify_vtable import (ROOT, DEFAULT_MANIFEST, DEFAULT_TOTALS, VerifyError,
+from verify_vtable import (DEFAULT_MANIFEST, DEFAULT_TOTALS, VerifyError,
                           IMAGE_SYM_CLASS_WEAK_EXTERNAL, defined_symbol,
                           load_pe, manifest_symbol_addrs, parse_coff,
                           resolve_symbol)
@@ -56,7 +56,8 @@ def _scoped(central, source_tu):
     for key, value in central.items():
         tu, sep, name = key.partition("::") if isinstance(key, str) else ("", "", key)
         if not sep:
-            scoped[key] = value
+            # A TU-local symbol shadows its global namesake in either file order.
+            scoped.setdefault(key, value)
         elif tu == source_tu:
             scoped[name] = value
     return scoped
@@ -98,21 +99,25 @@ def _literal_size(name):
 def _retail_bytes(pe, pe_sections, address, length):
     """Retail image bytes; the zero-filled tail beyond a section's raw data reads as zeros."""
     for _, start, virtual_size, raw_pointer, raw_size in pe_sections:
-        if start <= address and address + length <= start + max(virtual_size, raw_size):
+        if start <= address and address + length <= start + virtual_size:
             out = bytearray(length)
-            filed = max(0, min(address + length, start + min(virtual_size, raw_size)) - address)
+            filed = max(0, min(address + length, start + raw_size) - address)
             out[:filed] = pe[raw_pointer + address - start:raw_pointer + address - start + filed]
             return bytes(out)
     raise VerifyError(f"retail address {address:#010x} is outside the image sections")
 
 
 def _literal_address(data, section, target, symbols, address, pe, pe_sections, name):
-    extent = min([item["value"] for item in symbols.values()
-                  if item["section"] == target["section"] and item["value"] > target["value"]]
-                 + [section["raw_size"]])
     size = _literal_size(name)
-    if size is not None:
-        extent = min(extent, target["value"] + size)
+    if size is None:
+        extent = min([item["value"] for item in symbols.values()
+                      if item["section"] == target["section"] and item["value"] > target["value"]]
+                     + [section["raw_size"]])
+    else:
+        # A label inside a pooled string does not shorten the original literal.
+        extent = target["value"] + size
+    if not target["value"] < extent <= section["raw_size"]:
+        raise VerifyError(f"truncated literal {name} in COFF section")
     if any(target["value"] - 4 < offset < extent for offset, _, _ in section["relocs"]):
         raise VerifyError(f"literal {name} contains a relocation")
     if section["uninitialized"]:

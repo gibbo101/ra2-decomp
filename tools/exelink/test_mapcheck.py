@@ -51,6 +51,15 @@ class MapcheckTests(unittest.TestCase):
         self.assertEqual(publics["?B@@YAXXZ"], 0x401040)
         self.assertEqual(sections[0][3], ".text")
 
+    def test_static_symbol_cannot_supply_a_missing_public(self):
+        text = MAP.replace("?A@@YAXXZ", "?Different@@YAXXZ")
+        text += "\n Static symbols\n\n 0001:00000000 ?A@@YAXXZ 00401000 f   unrelated.obj\n"
+        root = Path(self.tmp.name)
+        (root / "m.map").write_text(text)
+        check = mapcheck.check(root / "m.map", root / "plan.json")
+        self.assertEqual(check["matched_at_retail_address"], 0)
+        self.assertEqual(check["entries_missing_from_map"], 1)
+
     def test_addresses_and_drift_source(self):
         self.assertEqual(self.c["matched_functions"], 3)
         self.assertEqual(self.c["matched_at_retail_address"], 1)

@@ -53,6 +53,11 @@ class SectionComparison(unittest.TestCase):
         for off, fmt, value, message in (
                 (opt + 16, "I", 0x1234, "entry point"), (opt + 68, "H", 3, "subsystem"),
                 (0x84, "H", 0x8664, "machine"), (0x178 + 36, "I", 0xe0000040, "permissions"),
+                (opt + 56, "I", 0x1000, "image size"),
+                (opt + 136, "I", 0x1000, "base relocation directory"),
+                (opt + 168, "I", 0x1000, "TLS directory"),
+                (opt + 176, "I", 0x1000, "load configuration directory"),
+                (opt + 200, "I", 0x1000, "delay import directory"),
                 (opt + 104, "I", 0, "import directory"), (opt + 116, "I", 0, "resource directory"),
                 (opt + 192, "I", 0, "import address table"), (opt + 92, "I", 12, "import address table"),
                 (opt + 92, "I", 17, "exceeds optional header")):
