@@ -489,7 +489,7 @@ def stage(objects, objdir, out, placement):
             in_tail = False
             # The CD's file-backed alignment tail includes early zero-filled
             # globals. Require an audited extent and no initialized owner.
-            if reserved and data_start <= begin < min(end, raw_end):
+            if extent and extent[:2] == (begin, end) and data_start <= begin < min(end, raw_end):
                 tail_end = min(end, raw_end)
                 in_tail = (not any(retail.fill(begin, tail_end - begin))
                            and not any(kind != "bss" and va < tail_end and va + width > begin

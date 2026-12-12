@@ -73,8 +73,6 @@ class AudioEvent
 		AudioChannel * channel;
 		unsigned : 32;
 		AudioAttribs attribs;
-		unsigned : 32;
-		unsigned : 32;
 		int stamp;
 		volatile unsigned delay;
 		volatile TimeStamp timeOut;

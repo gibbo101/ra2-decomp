@@ -81,7 +81,6 @@ struct AudioChannel
 	AudioDevice * Device;
 	unsigned gap2[10];
 	AudioAttribs attribs;
-	unsigned gap3[2];
 	struct AudioDriverChannel * drvData;
 	AudioChannelCB * drvCBNextFrame;
 	AudioChannelCB * drvCBNextSample;

@@ -253,6 +253,30 @@ class NativeBSSTests(unittest.TestCase):
                 image.fill = lambda _, size: b"\x01" * size
                 self.assertEqual(stage(work, root, root / "stage", {"symbols": symbols}), work)
 
+    def test_fully_owned_extent_in_file_backed_zero_fill(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            obj = root / "auddev.obj"
+            obj.write_bytes(fixture())
+            (root / "data").mkdir()
+            (root / "data/native_bss_unnamed.csv").touch()
+            extent = root / "data/native_bss_extents.csv"
+            extent.write_text("object,retail_begin,retail_end,compiled_size\nauddev.obj,0x900000,0x900008,8\n")
+            files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
+            symbols = [(".data", va, size, name, "bss", obj.name) for name, (va, size) in BINDINGS.items()]
+            image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
+                                    fill=lambda _, size: bytes(size))
+            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+                result, = stage([obj], root, root / "out", {"symbols": symbols})
+                self.assertEqual(result.read_bytes(), reorder(obj.read_bytes(), BINDINGS))
+                conflict = (".data", 0x900003, 1, "value", "global", "other.obj")
+                self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols + [conflict]}), [obj])
+                image.fill = lambda _, size: b"\x01" * size
+                self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols}), [obj])
+                image.fill = lambda _, size: bytes(size)
+                extent.write_text("")
+                self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols}), [obj])
+
     def test_verified_extent_can_end_before_the_next_section_alignment(self):
         raw = bytearray(fixture(first_size=12))
         struct.pack_into("<I", raw, 20 + 36, 0xC0400080)
