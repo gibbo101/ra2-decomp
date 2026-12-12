@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-bool VisceroidsAsSnoBees = false;
 #include "_surface.h"
 #include "globals.h"
 #include "geometry.h"
@@ -38,6 +37,7 @@ bool VisceroidsAsSnoBees = false;
 #include "tube.h"
 
 int Frame = 0;
+bool VisceroidsAsSnoBees = false;
 int _dialog_count;
 SpecialClass Special;
 
