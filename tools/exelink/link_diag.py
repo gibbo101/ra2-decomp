@@ -503,6 +503,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_network_ports
     import native_rtti
     import native_rules_data
+    import native_readonly_literals
     import native_scalar_data
     import native_shared_globals
     import native_table_order
@@ -524,6 +525,7 @@ def stage_retail_data(objects, objdir, out, placement):
     if paths.RETAIL.is_file():
         read_retail = Retail(paths.RETAIL).fill
         objects = native_table_order.stage(objects, out, read_retail)
+        objects = native_readonly_literals.stage_mapgen_road(objects, out, rows, read_retail)
         objects = native_dialog_pointers.stage(objects, out, placement, read_retail)
         objects = native_atl_version.place_dispatch_guid(objects, out, read_retail)
         objects = native_atl_version.stage(objects, out, read_retail)

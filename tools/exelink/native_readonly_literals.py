@@ -309,3 +309,86 @@ def stage_mapgen_scalars(paths, out, rows, read_retail):
     target.parent.mkdir(exist_ok=True)
     target.write_bytes(obj.build())
     return [target if p == source else p for p in paths]
+
+
+ROAD_TILE = "?Find_Dirt_Road_Tile@MapGeneratorClass@@SI_NW4FacingType@@ABVCell@@HAAW4IsometricTileType@@AAV3@AAH@Z"
+ROAD_STORAGE = 0x007ED838
+ROAD_LITERAL = "_mapgen_road_literal"
+
+
+def mapgen_road_slices(data, read):
+    """Verify the expanded table-order layout and return slices of the compiled data."""
+    # Group land, water and region thresholds, retaining the geometry offset.
+    # Put all three angle weights with the bridge, mask, ramp and start parameters.
+    angles = ((488, 496), (8, 16), (0, 8), (16, 96))
+    if (len(data) != 504 or data[96:228] != read(0x007ED620, 132)
+            or b"".join(data[i:j] for i, j in angles) != read(0x007ED6A8, 104)
+            or data[228:256] != read(0x007ED71C, 28) or data[256:264] != read(0x007ED990, 8)
+            or data[264:288] != read(0x007ED740, 24) or data[288:292] != read(0x007ED738, 4)
+            or data[292:304] != read(0x007ED764, 12) or data[304:308] != read(0x007ED774, 4)
+            or data[308:320] != read(0x007ED780, 12) or data[496:504] != read(0x007ED778, 8)
+            or data[336:356] != read(0x007ED7A8, 20) or data[376:380] != read(0x007ED7D0, 4)
+            or data[360:376] != read(0x007ED7C0, 16) or data[356:360] + data[380:384] != bytes(8)):
+        return None
+
+    # Pair the patch and shore integers. Omitting their old alignment gaps
+    # makes room for one separate double without changing the section size.
+    return (((232, 320), (336, 344), (96, 232)) + angles
+            + ((320, 336), (344, 356), (376, 380), (360, 376), (384, 488), (496, 504)))
+
+
+def compact_mapgen(obj, starts, read):
+    sections = [s for s in obj.coff.sections if s.name == ".rdata" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1:
+        return False
+    section, = sections
+    order = mapgen_road_slices(section.data, read)
+    if order is None:
+        return False
+    shared, vegetation = VEGETATION[1]
+    road = verified_operand(obj, ROAD_TILE, 0x005A8FFD, ROAD_STORAGE, shared, starts, read)
+    existing = read_scalar(obj, shared, 8, ROAD_STORAGE, read)
+    keep = {verified_operand(obj, fn, addr, vegetation, shared, starts, read) for fn, addr in VEGETATION_USERS}
+    if (road is None or existing is None or None in keep or len(keep) != len(VEGETATION_USERS)
+            or existing[2] != read(vegetation, 8) or incoming(obj, shared) != keep | {road}
+            or any(s.name == ROAD_LITERAL for s in obj.coff.symbols)):
+        return False
+
+    symbols = [s for s in obj.coff.symbols if s.section == section.number and s.name != section.name]
+    if {s.value for s in symbols if s.name.endswith("@4HB") and s.value in (352, 376)} != {352, 376}:
+        return False
+    payload = bytearray()
+    positions = {}
+    for begin, end in order:
+        if begin == 496:  # Leave the final Seed_River double in place.
+            position = len(payload)
+            payload.extend(existing[2])
+        for s in symbols:
+            if begin <= s.value < end:
+                positions[s.index] = len(payload) + s.value - begin
+        payload.extend(section.data[begin:end])
+    if (len(positions) != len(symbols) or len(payload) != len(section.data)
+            or not resize_readonly(obj, section, payload, False)):
+        return False
+    for index, value in positions.items():
+        struct.pack_into("<I", obj.records[index], 8, value)
+    number, rank = road
+    offset, _, kind = obj.relocations[number - 1][rank]
+    index = obj.add_symbol(ROAD_LITERAL, position, section.number, 0, CLASS_STATIC)
+    obj.relocations[number - 1][rank] = offset, index, kind
+    return True
+
+
+def stage_mapgen_road(paths, out, rows, read):
+    owners = [p for p in paths if p.name == "mapgen.obj"]
+    if len(owners) != 1:
+        return paths
+    source, = owners
+    obj = Object(source.read_bytes())
+    starts = {row["symbol"]: row["address"] for row in rows}
+    if not compact_mapgen(obj, starts, read):
+        return paths
+    target = out / "mapgen-road" / source.name
+    target.parent.mkdir(exist_ok=True)
+    target.write_bytes(obj.build())
+    return [target if p == source else p for p in paths]
