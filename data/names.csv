@@ -1479,6 +1479,12 @@ address,name,symbol,evidence
 0x00A9F91C,InterpolationPaletteChanged,?InterpolationPaletteChanged@@3_NA,Src/interpal.cpp .bss places all 5 referenced symbols at one offset from the exe's; 5 references in 3 matched functions agree
 0x00A9FFA8,WavePhaseSpeed,?WavePhaseSpeed@@3NA,Matched initializer _$E130 in src/ionblast.cpp initializes it; 5 references in 3 matched functions agree
 0x00ABBED0,IsoTilePalette,?IsoTilePalette@@3VPaletteClass@@A,Matched initializer _$E191 in src/isotype.cpp initializes it; 5 references in 4 matched functions agree
+0x0081B1E0,CampScoreHostPCX,?CampScoreHostPCX@@3PADA,Points to wolhost.pcx at 0x0081B2B8. The load at 0x0046FA22 passes this pointer to SurfaceCache.GetSurface.
+0x0081B1E4,CampScoreAcceptPCX,?CampScoreAcceptPCX@@3PADA,Points to wolacpt.pcx at 0x0081B2AC. The load at 0x0046FA3B passes this pointer to SurfaceCache.GetSurface.
+0x0083126C,Net2HostPCX,,Points to wolhost.pcx at 0x0081B2B8. Immediately before Net2IsGameListActive. The corresponding base RA2 pointer is at 0x007E6994.
+0x00831270,Net2AcceptPCX,,Points to wolacpt.pcx at 0x0081B2AC. Immediately before Net2IsGameListActive. The corresponding base RA2 pointer is at 0x007E6998.
+0x008316CC,NetShareHostPCX,?NetShareHostPCX@@3PADA,Points to wolhost.pcx at 0x0081B2B8. The load at 0x005EA37A passes this pointer to SurfaceCache.GetSurface.
+0x008316D0,NetShareAcceptPCX,?NetShareAcceptPCX@@3PADA,Points to wolacpt.pcx at 0x0081B2AC. The load at 0x005EA3AD passes this pointer to SurfaceCache.GetSurface.
 0x00831274,Net2IsGameListActive,?Net2IsGameListActive@@3_NA,Its 1 initial bytes in src/netdlg2.cpp equal the exe's here; 5 references in 3 matched functions agree
 0x00887420,VoxelShadowLightVector,?VoxelShadowLightVector@@3VVector3@@A,5 references across 3 translation units agree on this base
 0x007F7C70,IID_IPersist,_IID_IPersist,4 references across 4 translation units agree on this base
