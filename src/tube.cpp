@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include <comdef.h>
 #include "globals.h"
 #include "geometry.h"
 #include "tube.h"

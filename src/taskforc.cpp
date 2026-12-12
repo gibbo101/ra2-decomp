@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
+#include "swizzle.h"
 #include "taskforc.h"
 #include "ahtoi.h"
 #include "ccini.h"
@@ -14,7 +15,6 @@
 #include "globals.h"
 #include "sun.h"
 #include "session.h"
-#include "swizzle.h"
 #include "techtype.h"
 #include "tracker.h"
 #include "trim.h"
