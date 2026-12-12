@@ -4855,8 +4855,8 @@ address,name,result,size,source,symbol
 0x004E5260,FUN_004E5260,MATCH,169,src/gdlgsupp.cpp,?FUN_004E5260@@YIXPAUHWND__@@H@Z
 0x004E5310,FUN_004E5310,MATCH,177,src/gdlgsupp.cpp,?FUN_004E5310@@YIXPAUHWND__@@@Z
 0x004E53D0,FUN_004E53D0,MATCH,164,src/gdlgsupp.cpp,?FUN_004E53D0@@YIXPAUHWND__@@H@Z
-0x004E5480,Select_Color_Combo,MATCH,635,src/gdlgsupp.cpp,?Select_Color_Combo@@YIXPAUHWND__@@HH@Z
-0x004E5700,Color_Combo_Changed,MATCH,507,src/gdlgsupp.cpp,?Color_Combo_Changed@@YIXPAUHWND__@@H@Z
+0x004E5480,Select_Start_Combo,MATCH,635,src/gdlgsupp.cpp,?Select_Start_Combo@@YIXPAUHWND__@@HH@Z
+0x004E5700,Start_Combo_Changed,MATCH,507,src/gdlgsupp.cpp,?Start_Combo_Changed@@YIXPAUHWND__@@H@Z
 0x004E5900,FUN_004E5900,MATCH,53,src/gdlgsupp.cpp,?FUN_004E5900@@YIHPAUHWND__@@HH@Z
 0x004E5940,FUN_004E5940,MATCH,96,src/gdlgsupp.cpp,?FUN_004E5940@@YIHH@Z
 0x004E59A0,FUN_004E59A0,MATCH,105,src/gdlgsupp.cpp,?FUN_004E59A0@@YIHH@Z

@@ -3436,7 +3436,7 @@ int __fastcall FUN_004E4230(int id);
 void __fastcall FUN_004E4C20(HWND dialog, int id);
 int __fastcall FUN_004E5900(HWND dialog, int id, int flag);
 int __fastcall FUN_004E4EC0(int id);
-void __fastcall Color_Combo_Changed(HWND dialog, int id);
+void __fastcall Start_Combo_Changed(HWND dialog, int id);
 
 // FUNCTION: GAMEMD 0x005E9B60
 void __fastcall Set_Slot_Country(HWND dialog, int combo)
@@ -3485,7 +3485,7 @@ void __fastcall Set_Slot_Color(HWND dialog, int combo)
 	int start = FUN_004E5900(dialog, combo, -1);
 	int slot = FUN_004E4EC0(combo);
 	if (slot == Session.LocalSlot) {
-		Color_Combo_Changed(dialog, combo);
+		Start_Combo_Changed(dialog, combo);
 		if (Is_Color_Taken(start)) {
 			start = -2;
 		}
@@ -3521,7 +3521,7 @@ void __fastcall FUN_004E5ED0(HWND dialog, int id, int value);
 int __fastcall FUN_004E5940(int id);
 int __fastcall FUN_004E4E60(int id);
 void __fastcall FUN_004E3F70(HWND dialog, int id, int value);
-void __fastcall Select_Color_Combo(HWND dialog, int id, int value);
+void __fastcall Select_Start_Combo(HWND dialog, int id, int value);
 
 // FUNCTION: GAMEMD 0x005E9DB0
 void __fastcall FUN_005E9DB0(HWND dialog, int combo)
@@ -3567,7 +3567,7 @@ void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enable)
 	if (DAT_008316A4 >= 0 && slot == DAT_008316A4 && (Session.Slots[slot] == LobbyObserverEntry || slot == 0 || Session.Slots[slot]->Slot.SpectatorFlag == -1)) {
 		FUN_004E3F70(dialog, country, -3);
 		FUN_004E49A0(dialog, color, -2);
-		Select_Color_Combo(dialog, start, -2);
+		Select_Start_Combo(dialog, start, -2);
 		FUN_004E5ED0(dialog, team, -2);
 		HWND item = GetDlgItem(dialog, country);
 		EnableWindow(item, 0);
@@ -3585,7 +3585,7 @@ void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enable)
 	if (!enable) {
 		FUN_004E3F70(dialog, country, -2);
 		FUN_004E49A0(dialog, color, -2);
-		Select_Color_Combo(dialog, start, -2);
+		Select_Start_Combo(dialog, start, -2);
 		FUN_004E5ED0(dialog, team, -2);
 	}
 	HWND countryItem = GetDlgItem(dialog, country);
@@ -3900,7 +3900,7 @@ void __fastcall FUN_005EADA0(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
 		int id = FUN_004E4E60(i);
-		Select_Color_Combo(dialog, id, FUN_005EAA10(i));
+		Select_Start_Combo(dialog, id, FUN_005EAA10(i));
 	}
 }
 
@@ -4821,7 +4821,7 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 		if (kind == 2 || kind == 3) {
 			FUN_004E3F70(dialog, country_id, Session.MPGameMode->vt_entry_28());
 			FUN_004E49A0(dialog, color_id, -2);
-			Select_Color_Combo(dialog, start_id, -2);
+			Select_Start_Combo(dialog, start_id, -2);
 			FUN_004E5ED0(dialog, team_id, Session.MPGameMode->vt_entry_2C());
 			HWND country_box = GetDlgItem(dialog, country_id);
 			HWND color_box = GetDlgItem(dialog, color_id);
@@ -4834,7 +4834,7 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 		} else if (kind == 7) {
 			FUN_004E3F70(dialog, country_id, -3);
 			FUN_004E49A0(dialog, color_id, -2);
-			Select_Color_Combo(dialog, start_id, -2);
+			Select_Start_Combo(dialog, start_id, -2);
 			FUN_004E5ED0(dialog, team_id, Session.MPGameMode->vt_entry_2C());
 			HWND country_box = GetDlgItem(dialog, country_id);
 			HWND color_box = GetDlgItem(dialog, color_id);
@@ -4849,7 +4849,7 @@ void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass * opts)
 			Set_Slot_Country(dialog, country_id);
 			FUN_004E49A0(dialog, color_id, opts->SlotData[i][2]);
 			FUN_005E9C00(dialog, color_id);
-			Select_Color_Combo(dialog, start_id, -2);
+			Select_Start_Combo(dialog, start_id, -2);
 			Set_Slot_Color(dialog, start_id);
 			FUN_004E5ED0(dialog, team_id, Session.MPGameMode->vt_entry_30());
 			FUN_005E9DB0(dialog, team_id);
@@ -5090,7 +5090,7 @@ void __fastcall Update_Observer_Buttons(HWND dialog)
 
 int __fastcall FUN_004E5940(int id);
 int __fastcall FUN_004E4E60(int index);
-void __fastcall Color_Combo_Changed(HWND dialog, int id);
+void __fastcall Start_Combo_Changed(HWND dialog, int id);
 int __fastcall FUN_004E5900(HWND dialog, int id, int index);
 void __fastcall FUN_004E5ED0(HWND dialog, int id, int value);
 
@@ -5200,7 +5200,7 @@ void __fastcall FUN_005EE6A0(HWND dialog)
 	if (dialog) {
 		for (int i = 0; i < 8; i++) {
 			int id = FUN_004E4E60(i);
-			Color_Combo_Changed(dialog, id);
+			Start_Combo_Changed(dialog, id);
 			int value = FUN_004E5900(dialog, id, -1);
 			if (Session.Slots[i]) {
 				Session.Slots[i]->Set_Start(value);

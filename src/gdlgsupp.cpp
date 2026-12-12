@@ -697,7 +697,7 @@ void __fastcall FUN_004E5310(HWND dialog)
 	}
 }
 
-void __fastcall Select_Color_Combo(HWND dialog, int id, int wanted);
+void __fastcall Select_Start_Combo(HWND dialog, int id, int wanted);
 
 // FUNCTION: GAMEMD 0x004E53D0
 void __fastcall FUN_004E53D0(HWND dialog, int slot)
@@ -709,11 +709,11 @@ void __fastcall FUN_004E53D0(HWND dialog, int slot)
 			wanted = 8;
 		}
 	}
-	Select_Color_Combo(dialog, id, wanted);
+	Select_Start_Combo(dialog, id, wanted);
 }
 
 // FUNCTION: GAMEMD 0x004E5480
-void __fastcall Select_Color_Combo(HWND dialog, int id, int wanted)
+void __fastcall Select_Start_Combo(HWND dialog, int id, int wanted)
 {
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
@@ -739,7 +739,7 @@ void __fastcall Select_Color_Combo(HWND dialog, int id, int wanted)
 }
 
 // FUNCTION: GAMEMD 0x004E5700
-void __fastcall Color_Combo_Changed(HWND dialog, int id)
+void __fastcall Start_Combo_Changed(HWND dialog, int id)
 {
 	int owned = FUN_004E5000(id);
 	if (owned != -1) {

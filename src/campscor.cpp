@@ -1061,7 +1061,7 @@ int __fastcall FUN_0046F880(int index)
 
 #include "srfcache.h"
 void __fastcall FUN_004E49A0(HWND dialog, int combo, int value);
-void __fastcall Select_Color_Combo(HWND dialog, int combo, int value);
+void __fastcall Select_Start_Combo(HWND dialog, int combo, int value);
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
@@ -1121,7 +1121,7 @@ void __fastcall FUN_0046FAC0(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
 		int combo = FUN_004E4E60(i);
-		Select_Color_Combo(dialog, combo, FUN_0046F880(i));
+		Select_Start_Combo(dialog, combo, FUN_0046F880(i));
 	}
 }
 
