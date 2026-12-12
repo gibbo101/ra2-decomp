@@ -6618,6 +6618,7 @@ address,name,symbol,evidence
 0x00839644,Random3Class::Mix1,?Mix1@Random3Class@@1PAHA,3 references across 3 matched functions agree on this data address including 0x0065C6D0 and 0x0065C8B0.
 0x00839694,Random3Class::Mix2,?Mix2@Random3Class@@1PAHA,3 references across 3 matched functions agree on this data address including 0x0065C6D0 and 0x0065C8B0.
 0x0087E7F0,threadHandle,src/wpaudio/audplay.cpp::_threadHandle,3 references across 2 matched functions agree on this data address including 0x00407550 and 0x00407780.
+0x0087E7F4,threadId,src/wpaudio/audplay.cpp::_threadId,AudioStreamerInit passes this DWORD to CreateThread as its thread ID output at 0x004075FA and stores the returned handle at 0x0087E7F0. Base RA2 uses the corresponding pair at 0x00831504 and 0x00831500.
 0x0087E820,threadCreated,src/wpaudio/audplay.cpp::_threadCreated,3 references across 2 matched functions agree on this data address including 0x00407550 and 0x00407780.
 0x0087E878,drv_ref,src/wpaudio/drv_dsnd.cpp::_drv_ref,9 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
 0x0087E898,thread_created,src/wpaudio/drv_dsnd.cpp::_thread_created,4 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
