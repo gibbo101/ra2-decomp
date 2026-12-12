@@ -327,6 +327,7 @@ def mapgen_road_slices(data, read):
             or data[264:288] != read(0x007ED740, 24) or data[288:292] != read(0x007ED738, 4)
             or data[292:304] != read(0x007ED764, 12) or data[304:308] != read(0x007ED774, 4)
             or data[308:320] != read(0x007ED780, 12) or data[496:504] != read(0x007ED778, 8)
+            or data[320:336] != read(0x007ED790, 16)
             or data[336:356] != read(0x007ED7A8, 20) or data[376:380] != read(0x007ED7D0, 4)
             or data[384:440] != read(0x007ED7D8, 56) or data[448:456] != read(0x007ED810, 8)
             or data[440:448] != read(0x007ED818, 8) or data[456:472] != read(0x007ED820, 16)
@@ -334,13 +335,14 @@ def mapgen_road_slices(data, read):
             or data[360:376] != read(0x007ED7C0, 16) or data[356:360] + data[380:384] != bytes(8)):
         return None
 
-    # Keep the road and lights together in the compact prefix. The three
-    # Seed_Land_Type1 doubles start 0x100 bytes after ISO_TILE_SIZE in the CD.
-    # Pair the patch and shore integers to reclaim their alignment gaps for
-    # the separate road double.
-    return (((472, 488), (256, 320), (336, 344), (96, 232)) + angles
-            + ((320, 336), (232, 256), (360, 376), (384, 440), (448, 456),
-               (440, 448), (456, 472), (344, 356), (376, 380), (496, 504)))
+    # Relative to ISO_TILE_SIZE, both land fraction sets start at their CD
+    # offsets (+0x100 and +0x120), followed by Get_Angle_Score at +0x170.
+    # Pack the two integer limits together between the land sets. Keep the
+    # vegetation doubles and the urban count/score group intact.
+    return (((472, 488), (256, 264), (336, 344), (448, 456), (440, 448),
+             (456, 472), (308, 320), (292, 304), (96, 232)) + angles
+            + ((344, 356), (376, 380), (232, 256), (288, 292), (304, 308),
+               (264, 288), (384, 440), (320, 336), (496, 504), (360, 376)))
 
 
 def compact_mapgen(obj, starts, read):
