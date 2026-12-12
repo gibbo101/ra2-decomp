@@ -34,3 +34,34 @@ class NativeWolDataTests(unittest.TestCase):
         earlier = {"folded": (0, signature(obj, folded))}
         self.assertFalse(closes_neutral(obj, raw, [last, first], 0, 4, {"folded": (4, signature(obj, folded))}, ".data"))
         self.assertTrue(closes_neutral(obj, raw, [last, first], 0, 4, earlier, ".data"))
+
+    def test_lobby_prefix_moves_only_with_complete_settings_run(self):
+        import struct
+        from native_wol_data import writable_group
+
+        writer = ObjectWriter()
+        records = []
+        retail = bytearray(32)
+        for name, value, address in (("??_C@setting", b"Set\0", 24),
+                                     ("??_C@label", b"One\0", 28),
+                                     ("??_C@prefix", b"Lob_41_\0", 0)):
+            writer.sections.append((".data", 0xC0301040, value, [name], True, []))
+            records.append((".data", address, len(value), name, "string", "wonline.obj"))
+            retail[address:address + len(value)] = value
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        for symbol in CoffObject(raw).symbols:
+            if symbol.name.startswith("??_C@"):
+                struct.pack_into("<H", raw, table + 18 * symbol.index + 14, 0)
+        raw = bytes(raw)
+
+        def ordered(rows, earlier):
+            result = writable_group(raw, CoffObject(raw), rows, lambda a, w: retail[a:a + w],
+                                    earlier, range(0, 8, 8), (24, 32), 3, 4)
+            return [s.number for s in result]
+
+        self.assertEqual(ordered(records, {}), [3, 1, 2])
+        self.assertEqual(ordered(records[:-1], {}), [])
+        self.assertEqual(ordered(records, {"??_C@prefix": None}), [])
+        retail[24] ^= 1
+        self.assertEqual(ordered(records, {}), [])

@@ -14,6 +14,10 @@ from rttimap import TYPE_INFO_VTABLE
 import paths
 
 
+# Lob_41_ precedes the closed run from Read_WOL_Settings through
+# Refresh_Lobby_List. The other three prefixes follow in a separate run.
+FIRST_PREFIX = range(0x0084A214, 0x0084A21C, 8)
+FIRST_RUN = (0x0084A4C4, 0x0084A684)
 WRITABLE = (0x0084A960, 0x0084D6A8)
 PREFIXES = range(0x0084A21C, 0x0084A234, 8)
 READONLY = (0x007F76B0, 0x007F7904)
@@ -63,12 +67,13 @@ def closes_neutral(obj, raw, sections, start, next_alignment, earlier, section_n
     return extent(sections) == extent(sorted(sections, key=lambda s: s.number))
 
 
-def writable_group(raw, obj, records, read_retail, earlier):
+def writable_group(raw, obj, records, read_retail, earlier,
+                   prefixes=PREFIXES, span=WRITABLE, count=429, next_alignment=8):
     available = {name: obj.sections[number - 1] for number, (name, *_) in literals(raw).items()}
     available.update(descriptors(raw, obj))
     expected = sorted((va, size, name, kind) for lane, va, size, name, kind, owner in records
                       if lane == ".data" and owner == "wonline.obj"
-                      and (WRITABLE[0] <= va < WRITABLE[1] or va in PREFIXES))
+                      and (span[0] <= va < span[1] or va in prefixes))
     type_info = {va for _, va, _, name, _, _ in records if name == TYPE_INFO_VTABLE}
     prefix, body = [], []
     for address, size, name, kind in expected:
@@ -80,13 +85,13 @@ def writable_group(raw, obj, records, read_retail, earlier):
             return []
         if section.data[skip:] != read_retail(address + skip, size - skip):
             return []
-        (prefix if address in PREFIXES else body).append((address, section))
-    if (len(expected) != 429 or [address for address, _ in prefix] != list(PREFIXES)
-            or not closed_span(raw, prefix, PREFIXES.start, PREFIXES.stop, read_retail)
-            or not closed_span(raw, body, *WRITABLE, read_retail)):
+        (prefix if address in prefixes else body).append((address, section))
+    if (len(expected) != count or [address for address, _ in prefix] != list(prefixes)
+            or not closed_span(raw, prefix, prefixes.start, prefixes.stop, read_retail)
+            or not closed_span(raw, body, *span, read_retail)):
         return []
     order = [section for _, section in prefix + body]
-    return order if closes_neutral(obj, raw, order, WRITABLE[0], 8, earlier, ".data") else []
+    return order if closes_neutral(obj, raw, order, span[0], next_alignment, earlier, ".data") else []
 
 
 def readonly_group(raw, obj, records, starts, read_retail, earlier):
@@ -173,7 +178,8 @@ def stage(objects, out, placement, starts):
     readonly = readonly_group(raw, obj, records, starts, read, earlier)
     if not writable or not readonly:
         return objects
-    groups = [[section.number for section in order] for order in (writable, readonly)]
+    first = writable_group(raw, obj, records, read, earlier, FIRST_PREFIX, FIRST_RUN, 27, 4)
+    groups = [[section.number for section in order] for order in (writable, readonly, first) if order]
     if all(group == sorted(group) for group in groups):
         return objects
     staged = out / "retail-wol-data" / path.name
