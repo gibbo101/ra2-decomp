@@ -563,13 +563,24 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             layout = json.loads(crt_layout.read_text())
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
+            from native_crt_common import common_definitions
+
+            commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement) if retail_order else None
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
+                                                       order_bss=commons is not None,
                                                        writable_layout=writable, readonly_layout=readonly,
                                                        objects=objects if retail_order else ())
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
+            if commons is not None:
+                common_obj = out / "native-crt" / "commons.obj"
+                common_obj.write_bytes(commons)
+                staged = [*staged, common_obj]
+                # setlocal.obj's COMMON counters no longer pull in its code under NOREF.
+                if "/OPT:NOREF" in flags:
+                    lines.insert(0, '"/INCLUDE:_setlocale"')
             if keep:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
             elif retail_order and "/OPT:NOREF" in flags:
