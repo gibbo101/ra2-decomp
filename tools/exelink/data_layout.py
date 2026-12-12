@@ -291,13 +291,22 @@ def locate(placed, rows, symbols):
 
 
 def locate_aliases(placed, locations, references, rows, symbols, retail, image):
-    """Resolve missing project names from paired code operands when all function starts match."""
+    """Check renamed storage and return the proven definitions of split string literals."""
+    # A string COMDAT can have several retail addresses. A name-only
+    # fallback to another object can select the wrong copy after a split.
+    strings = defaultdict(set)
+    for sym in placed:
+        if sym["project"] and sym["kind"] == "string":
+            strings[normal_name(sym["name"])].add(sym["va"])
     missing = defaultdict(list)
-    for i, (sym, (va, _)) in enumerate(zip(placed, locations)):
-        if va is None and sym["project"] and sym["kind"] in ("global", "vtable", "string"):
+    for i, (sym, (va, owner)) in enumerate(zip(placed, locations)):
+        if not sym["project"] or sym["kind"] not in ("global", "vtable", "string"):
+            continue
+        if va is None or (sym["kind"] == "string" and owner != owner_name(sym["object"])
+                          and len(strings[normal_name(sym["name"])]) > 1):
             missing[sym["va"]].append(i)
     if not missing:
-        return
+        return set()
 
     # Several objects can define the same COMDAT. Use the owner selected by LINK
     # when it appears in the map, and the object's own name for a private static.
@@ -311,6 +320,22 @@ def locate_aliases(placed, locations, references, rows, symbols, retail, image):
 
     # A literal may have split into several copies. Reject conflicting targets,
     # changed instructions and references with no identifiable data provider.
+    # The second byte after a pointer can itself be a relocated address
+    # in a following PUSH imm32. Only accept that difference when the
+    # instruction is intact and both targets agree with a known placement.
+    known = {(s["va"], va) for s, (va, _) in zip(placed, locations) if va is not None}
+    operands = {site for site, _, extra in references if not extra}
+
+    def same_suffix(site):
+        suffix = image.read(site + 4, 2)
+        original = retail.read(site + 4, 2)
+        if not suffix or not original:
+            return False
+        if suffix == original:
+            return True
+        return (suffix[0] == original[0] == 0x68 and site + 5 in operands
+                and (retail.dword(site + 5), image.dword(site + 5)) in known)
+
     targets = defaultdict(set)
     for site, name, addend in references:
         original = retail.dword(site)
@@ -321,27 +346,37 @@ def locate_aliases(placed, locations, references, rows, symbols, retail, image):
             continue
         pointer = image.dword(site)
         if (pointer is None or image.read(site - 2, 2) != retail.read(site - 2, 2)
-                or image.read(site + 4, 2) != retail.read(site + 4, 2)):
+                or not same_suffix(site)):
             targets[address].add(None)
             continue
         dest = (pointer - addend) & 0xFFFFFFFF
         providers = listed[dest, name] or owners[dest, name]
         if len(providers) == 1:
             provider, = providers
-            targets[address].add((dest, provider))
+            targets[address].add((dest, provider, name))
         else:
             targets[address].add(None)
 
+    confirmed = set()
     for address, indices in missing.items():
         matches = targets[address]
         if len(matches) != 1 or None in matches:
             continue
-        (dest, owner), = matches
+        (dest, owner, name), = matches
         for i in indices:
+            # Supersede an existing fallback only when LINK selected the
+            # expected object under a different name.
+            split = locations[i][0] is not None
+            if split and (owner != owner_name(placed[i]["object"]) or not listed[dest, name]
+                          or name == normal_name(placed[i]["name"])):
+                continue
             size = placed[i]["size"]
             expected = retail.read(address, size)
             if expected and any(expected) and expected == image.read(dest, size):
                 locations[i] = dest, owner
+                if split:
+                    confirmed.update((obj, name) for obj in owners[dest, name])
+    return confirmed
 
 
 def label(sym):
@@ -655,8 +690,9 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
               ".bss": (retail_bss, linked_bss)}
     groups, moved = defaultdict(list), 0
     locations = locate(ordinary, rows, symbols)
+    confirmed = set()
     if references:
-        locate_aliases(ordinary, locations, references, rows, symbols, retail, image)
+        confirmed = locate_aliases(ordinary, locations, references, rows, symbols, retail, image)
     for sym, (va, owner) in zip(ordinary, locations):
         group = ".rdata" if sym["va"] < data_start else ".bss" if retail_bss and sym["va"] >= retail_bss else ".data"
         groups[group].append((sym["va"], va, sym))
@@ -664,7 +700,8 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     names = defaultdict(list)
     for owner, name, va in rows:
         names[va].append(f"{owner}:{name}")
-    known = {(owner_name(s["object"]), normal_name(s["name"])) for s in placed} | {normal_name(s["name"]) for s in placed}
+    confirmed.update((owner_name(s["object"]), normal_name(s["name"])) for s in placed)
+    known = confirmed | {normal_name(s["name"]) for s in placed}
     known.update((owner, native_name) for (owner, _), (native_name, _) in scopes.items())
     counts, common = unmeasured(objects, known)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},

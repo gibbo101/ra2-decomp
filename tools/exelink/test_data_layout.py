@@ -131,6 +131,47 @@ class AliasTests(unittest.TestCase):
         self.assertEqual(locations[1], (0x404000, "b.obj"))
         return locations[0]
 
+    def test_following_push_requires_a_known_target_and_operand_relocation(self):
+        def build(dest, arg, opcode):
+            code = b"\x8b\x15" + struct.pack("<I", dest) + opcode + struct.pack("<I", arg)
+            return data_layout.Image(pe([(".text", 0x1000, code), (".data", dest - 0x400000, b"text")]))
+
+        retail = build(0x402000, 0x402010, b"\x68")
+        entries = [symbol("_old", 0x402000), symbol("_arg", 0x402010)]
+        refs = [(0x401002, "_new", 0), (0x401007, "_arg", 0)]
+        for arg, opcode, sites, accept in ((0x403020, b"\x68", refs, True), (0x403020, b"\x68", refs[:1], False),
+                                           (0x403021, b"\x68", refs, False), (0x403020, b"\x6a", refs, False)):
+            locations = [(None, None), (0x403020, "a.obj")]
+            native = build(0x403000, arg, opcode)
+            data_layout.locate_aliases(entries, locations, sites, [], {("a.obj", "_new"): 0x403000}, retail, native)
+            self.assertEqual(locations[0], (0x403000, "a.obj") if accept else (None, None))
+
+    def test_split_string_overrides_only_the_wrong_copy_from_another_object(self):
+        def build(dest, text):
+            code = b"\x8b\x15" + struct.pack("<I", dest) + b"\x90\xc3"
+            return data_layout.Image(pe([(".text", 0x1000, code), (".data", 0x2000, b"0\0xx" + text)]))
+
+        retail = build(0x402004, b"0\0")
+        entries = [symbol("_zero", 0x402000, "string", "a.obj", size=2),
+                   symbol("_zero", 0x402004, "string", "b.obj", size=2)]
+        rows = [("a.obj", "_zero", 0x402000), ("b.obj", "_other", 0x402004)]
+        definitions = {(owner, name): va for owner, name, va in rows}
+        definitions["c.obj", "_other"] = 0x402004
+        definitions["d.obj", "_other"] = 0x402008
+        refs = [(0x401002, "_other", 0)]
+        for text, sites, listed, accept in (
+                (b"0\0", refs, rows, True), (b"1\0", refs, rows, False),
+                (b"0\0", [], rows, False), (b"0\0", refs, rows[:1], False),
+                (b"0\0", refs + [(0x401002, "_zero", 0)], rows, False)):
+            with self.subTest(text=text, sites=sites, listed=listed):
+                found = data_layout.locate(entries, listed, definitions)
+                self.assertEqual(found, [(0x402000, "a.obj")] * 2)
+                confirmed = data_layout.locate_aliases(entries, found, sites, listed, definitions,
+                                                       retail, build(0x402004, text))
+                self.assertEqual(found[0], (0x402000, "a.obj"))
+                self.assertEqual(found[1], (0x402004, "b.obj") if accept else found[0])
+                self.assertEqual(confirmed, {("b.obj", "_other"), ("c.obj", "_other")} if accept else set())
+
     def test_renamed_storage_uses_both_positive_and_negative_addends(self):
         self.assertEqual(self.resolve(), (0x403000, "x.obj"))
 
