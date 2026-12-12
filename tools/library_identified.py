@@ -11,7 +11,6 @@ data-table evidence requires distinct named pointers and all table relocations.
 """
 
 import json
-import re
 import struct
 import sys
 from pathlib import Path
@@ -74,8 +73,7 @@ class Audit:
         member, raw, obj, pick = self.object(entry)
         _, section, start, end = pick
         code, masked = check.function_bytes(pick)
-        hits = [self.base + match.start() for match in
-                re.finditer(b"(?=" + libmatch.pattern(code, masked) + b")", self.text, re.S)]
+        hits = [self.base + hit for hit in libmatch.placements(self.text, code, masked)]
         address = int(entry["address"], 16)
         require(hits == [address], f"Anchor does not have one independent location: {entry}")
         references = []
@@ -131,8 +129,7 @@ class Audit:
             struct.pack_into("<I", linked, reference.offset, value & 0xFFFFFFFF)
         require(bytes(linked) == self.original.read(address, len(code)),
                 f"Fully relocated archive body differs: {entry}")
-        hits = [self.base + match.start() for match in
-                re.finditer(b"(?=" + re.escape(bytes(linked)) + b")", self.text)]
+        hits = [self.base + hit for hit in libmatch.placements(self.text, bytes(linked), set())]
         return {"size": len(code),
                 "fully_linked_locations": [f"0x{hit:08X}" for hit in hits]}
 
@@ -205,8 +202,7 @@ class Audit:
         require(len(combined) == block["size"] and
                 addresses[entry["symbol"]] == int(entry["address"], 16),
                 "Object-block size or target position differs")
-        hits = [self.base + m.start() for m in re.finditer(
-            b"(?=" + libmatch.pattern(bytes(combined), masked) + b")", self.text, re.S)]
+        hits = [self.base + hit for hit in libmatch.placements(self.text, bytes(combined), masked)]
         require(hits == [address], "Complete object block is not independently unique")
         anchors = {}
         for anchor in block["anchors"]:
@@ -285,12 +281,11 @@ class Audit:
                     0 <= relocation.offset <= len(section.data) - 4,
                     "Unsupported or truncated data table relocation")
         mask = {r.offset + k for r in section.relocs for k in range(4)}
-        pattern = b"(?=" + libmatch.pattern(section.data, mask) + b")"
         hits = []
         for pe_section in self.original.pe.sections:
             base = self.original.base + pe_section.VirtualAddress
             data = self.original.read(base, pe_section.SizeOfRawData)
-            hits.extend(base + m.start() for m in re.finditer(pattern, data, re.S))
+            hits.extend(base + hit for hit in libmatch.placements(data, section.data, mask))
         require(hits == [address], "Complete data table is not independently unique")
         functions = {a["symbol"]: self.unique_anchor(a) for a in table["function_anchors"]}
         pointers = table["target_pointers"]

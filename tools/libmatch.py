@@ -32,6 +32,7 @@ import pefile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from coff import CoffObject, REL_DIR32, REL_REL32  # noqa: E402
+from masked_search import pattern as pattern, placements  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MIN_SIZE = 8
@@ -107,10 +108,6 @@ def import_thunks(pe, code: bytes, base: int, located: dict[int, tuple]) -> dict
     return found
 
 
-def pattern(code: bytes, masked: set[int]) -> bytes:
-    return b"".join(b"." if k in masked else re.escape(code[k:k + 1]) for k in range(len(code)))
-
-
 def named_import_slots(pe):
     """Map each named import address slot to the symbol stored in it."""
     pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
@@ -171,7 +168,7 @@ def main() -> None:
                     continue
                 masked = {r.offset - start + k for r in sec.relocs
                           if start <= r.offset < end for k in range(4)}
-                hits = [m.start() for m in re.finditer(pattern(sec.data[start:end], masked), code, re.S)]
+                hits = list(placements(code, sec.data[start:end], masked))
                 if hits:
                     fields = import_fields(obj, sec, start, end)
                     if fields:
