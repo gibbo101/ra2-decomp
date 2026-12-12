@@ -1714,7 +1714,7 @@ bool SessionClass::Is_Color_Used(int color) const
 }
 
 // FUNCTION: GAMEMD 0x0069B670
-int SessionClass::FUN_0069B670(void)
+int SessionClass::Random_Side(void)
 {
 	return Scen->RandomNumber(0, 9);
 }
@@ -1730,13 +1730,13 @@ int SessionClass::Random_Color(void)
 }
 
 // FUNCTION: GAMEMD 0x0069B700
-int SessionClass::FUN_0069B700(void) const
+int SessionClass::Chosen_House(void) const
 {
 	return (idxSide2 == -2) ? -2 : House;
 }
 
 // FUNCTION: GAMEMD 0x0069B720
-int SessionClass::FUN_0069B720(void) const
+int SessionClass::Chosen_Color(void) const
 {
 	return (ColorIdx == -2) ? -2 : PrefColor;
 }
@@ -1748,7 +1748,7 @@ int SessionClass::FUN_0069B740(void) const
 }
 
 // FUNCTION: GAMEMD 0x0069B760
-void SessionClass::FUN_0069B760(int side, bool random)
+void SessionClass::Set_Side(int side, bool random)
 {
 	if (side == -2) {
 		if (random) {
@@ -1793,7 +1793,7 @@ void __stdcall FUN_0069B8B0(int, int)
 }
 
 // FUNCTION: GAMEMD 0x0069B8C0
-void SessionClass::FUN_0069B8C0(void)
+void SessionClass::Assign_Random_Choices(void)
 {
 	DebugString("Processing Random Assignments...\n");
 	int count = Session.Players.Count();
@@ -1827,7 +1827,7 @@ void SessionClass::FUN_0069B8C0(void)
 			if (MPGameMode != NULL) {
 				Session.Options.AISlots.Countries[k] = MPGameMode->RandomAICountryIndex();
 			} else {
-				Session.Options.AISlots.Countries[k] = Session.FUN_0069B670();
+				Session.Options.AISlots.Countries[k] = Session.Random_Side();
 			}
 		}
 		if (Session.Options.AISlots.Colors[k] == -2) {
@@ -1887,7 +1887,7 @@ void SessionClass::Pause(void)
 }
 
 // FUNCTION: GAMEMD 0x0069BBE0
-bool SessionClass::FUN_0069BBE0(void) const
+bool SessionClass::Is_In_Game(void) const
 {
 	return CurrentlyInGame;
 }
@@ -1934,7 +1934,7 @@ int SessionClass::Player_To_Slot(int index)
 }
 
 // FUNCTION: GAMEMD 0x0069BCC0
-int SessionClass::FUN_0069BCC0(char const * name)
+int SessionClass::Name_To_Slot(char const * name)
 {
 	int i = 0;
 	for (NodeNameType ** slot = Session.Slots; (int)slot < (int)&Session.Slots[8]; slot++, i++) {
@@ -1946,7 +1946,7 @@ int SessionClass::FUN_0069BCC0(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x0069BD00
-int SessionClass::FUN_0069BD00(int slot)
+int SessionClass::Slot_To_Player(int slot)
 {
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		if (stricmp(Narrow_Text(Session.Players[i]->Name), Narrow_Text(Session.Slots[slot]->Name)) == 0) {
@@ -2019,9 +2019,9 @@ void SessionClass::FUN_0069BD60(void)
 				if (j != i && !used[j] &&
 					address.Is_Same_Node(ordered[j]->Address)) {
 					int peer_slot =
-						FUN_0069BCC0(FUN_007350C0(ordered[j]->Name));
+						Name_To_Slot(FUN_007350C0(ordered[j]->Name));
 					int local_slot =
-						FUN_0069BCC0(FUN_007350C0(ordered[i]->Name));
+						Name_To_Slot(FUN_007350C0(ordered[i]->Name));
 
 					if (PlayerPortBase[peer_slot] == PlayerPortBase[local_slot]) {
 						ordered[j]->Address.Set_Port(

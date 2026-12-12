@@ -307,7 +307,7 @@ bool MultiplayerGameMode::IsMapAllowed(MultiMission const * map)
 // FUNCTION: GAMEMD 0x005D6430
 int MultiplayerGameMode::RandomHumanCountryIndex(void)
 {
-	return(Session.FUN_0069B670());
+	return(Session.Random_Side());
 }
 
 // FUNCTION: GAMEMD 0x005D6440

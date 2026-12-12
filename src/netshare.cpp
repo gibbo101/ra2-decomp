@@ -790,7 +790,7 @@ void SendPrivateGameopts(char const * player, char const * options)
 		packet.Command = NET_PRIV_GAMEOPT;
 		strcpy(packet.Name, Session.Handle);
 		strcpy(packet.Options.Buf, options);
-		Session.GPacket.Options.Color = Session.FUN_0069B720();
+		Session.GPacket.Options.Color = Session.Chosen_Color();
 		Session.GPacket.Options.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		for (int i = 1; i < Session.Players.Count(); i++) {
 			if (stricmp(FUN_007350C0(Session.Players[i]->Name), player) == 0) {
@@ -3444,7 +3444,7 @@ void __fastcall Set_Slot_Country(HWND dialog, int combo)
 	int country = FUN_004E4170(dialog, combo, -1);
 	int slot = FUN_004E3830(combo);
 	if (slot == Session.LocalSlot) {
-		Session.FUN_0069B760(country, false);
+		Session.Set_Side(country, false);
 		if (Session.Players.Count()) {
 			Session.Players[0]->Set_Country(country);
 		}

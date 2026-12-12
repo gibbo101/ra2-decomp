@@ -1228,7 +1228,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					}
 					_Send_To_Players((NetCommandType)0x34);
 					Session.MPGameMode->vt_entry_68();
-					Session.FUN_0069B8C0();
+					Session.Assign_Random_Choices();
 					DAT_0089E058++;
 					FUN_0046D4A0();
 				}
@@ -1269,7 +1269,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				if (Is_Host() && FUN_0046D460() && a7) {
 					_Send_To_Players((NetCommandType)0x34);
 					Session.MPGameMode->vt_entry_68();
-					Session.FUN_0069B8C0();
+					Session.Assign_Random_Choices();
 					DAT_0089E058++;
 					FUN_0046D4A0();
 				}
