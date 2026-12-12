@@ -328,13 +328,19 @@ def mapgen_road_slices(data, read):
             or data[292:304] != read(0x007ED764, 12) or data[304:308] != read(0x007ED774, 4)
             or data[308:320] != read(0x007ED780, 12) or data[496:504] != read(0x007ED778, 8)
             or data[336:356] != read(0x007ED7A8, 20) or data[376:380] != read(0x007ED7D0, 4)
+            or data[384:440] != read(0x007ED7D8, 56) or data[448:456] != read(0x007ED810, 8)
+            or data[440:448] != read(0x007ED818, 8) or data[456:472] != read(0x007ED820, 16)
+            or data[472:488] != read(0x007ED844, 16)
             or data[360:376] != read(0x007ED7C0, 16) or data[356:360] + data[380:384] != bytes(8)):
         return None
 
     # Pair the patch and shore integers. Omitting their old alignment gaps
     # makes room for one separate double without changing the section size.
+    # In the remaining pool the river double precedes the terrain scores.
+    # Restore the two cell counts before the urban score and the road before the lights.
     return (((232, 320), (336, 344), (96, 232)) + angles
-            + ((320, 336), (344, 356), (376, 380), (360, 376), (384, 488), (496, 504)))
+            + ((320, 336), (344, 356), (376, 380), (496, 504), (360, 376),
+               (384, 440), (448, 456), (440, 448), (456, 472), (472, 488)))
 
 
 def compact_mapgen(obj, starts, read):
@@ -360,7 +366,7 @@ def compact_mapgen(obj, starts, read):
     payload = bytearray()
     positions = {}
     for begin, end in order:
-        if begin == 496:  # Leave the final Seed_River double in place.
+        if begin == 472:  # Insert the road literal before the light counts.
             position = len(payload)
             payload.extend(existing[2])
         for s in symbols:
