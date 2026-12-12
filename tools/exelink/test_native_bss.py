@@ -39,6 +39,30 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_cell_table_alignment_and_fixed_window_bounds(self):
+        from native_bss import order_window
+        writer = ObjectWriter()
+        slots = {"_head": 0, "_later": 8, "_cells": 12, "_first": 28, "_tail": 32}
+        writer.sections.append((".bss", 0xC0400080, bytes(40), list(slots), False))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        for i, name, *_ in read_symbols(raw):
+            if name in slots:
+                struct.pack_into("<I", raw, table + 18 * i + 8, slots[name])
+                struct.pack_into("<H", raw, table + 18 * i + 14, 0)
+        raw = bytes(raw)
+        rows = [(0x900000, 8, "_head"), (0x90001C, 4, "_later"), (0x90000C, 16, "_cells"),
+                (0x900008, 4, "_first"), (0x900020, 8, "_tail")]
+        run = (40, 8, 32, 3, 0x90001C, 0x900008)
+        obj = CoffObject(order_window(raw, rows, run))
+        self.assertEqual(len(obj.sections[0].data), 40)
+        self.assertEqual({s.name: s.value for s in obj.symbols if s.name in slots},
+                         {"_head": 0, "_first": 8, "_cells": 12, "_later": 28, "_tail": 32})
+        self.assertEqual(order_window(raw, rows[:-1], run), raw)
+        self.assertEqual(order_window(raw, rows, (*run[:-1], 0x90000C)), raw)
+        self.assertEqual(order_window(raw, rows + rows[:1], run), raw)
+
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
         raw = reorder(original, BINDINGS)

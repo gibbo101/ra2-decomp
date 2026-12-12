@@ -280,6 +280,87 @@ def order_surface_storage(objects, rows, initialized_rows, retail):
     return ordered
 
 
+# Sort only the closed, measured subranges. Each row records the size of
+# the object BSS, the compiled interval, count and both input CD labels.
+PACKED_WINDOWS = {
+    "conquer.obj": (168, 32, 120, 9, 0x0089E920, 0x0089E990),
+    "infatype.obj": (136, 8, 132, 14, 0x00A8F248, 0x00A8F2BC),
+    "ion.obj": (312, 68, 120, 5, 0x00A9F9CC, 0x00A9F9F8),
+    "mapgen.obj": (3504, 16, 936, 11, 0x00ABDF90, 0x00ABE304),
+    "overlay.obj": (216, 0, 80, 7, 0x00AC1510, 0x00AC1548),
+    "rules.obj": (136, 96, 136, 5, 0x00B053B8, 0x00B053B0),
+    "startup.obj": (169, 0, 168, 19, 0x00B0BC50, 0x00B0BCE0),
+    "uicmnds.obj": (264, 0, 244, 19, 0x00B0FD70, 0x00B0FE5C),
+    "unit.obj": (304, 0, 24, 3, 0x00B1D000, 0x00B1CFA0),
+}
+GEOMETRY_WIDTHS = {
+    "_CELL_NONE": 4, "_BRIDGE_LEPTON_HEIGHT": 4, "_LEVEL_LEPTON_H": 4,
+    "_CELL_CENTER_COORD": 12, "_COORD_NONE": 12,
+}
+
+
+def order_window(raw, entries, window):
+    """Keep the surrounding definitions and section size fixed."""
+    size, start, stop, count, first, last = window
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data
+                and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1 or len(sections[0].data) != size:
+        return raw
+    section = sections[0]
+    if section_alignment(raw, section.number) != 8:
+        return raw
+    records = {name: (a, w) for a, w, name in entries}
+    if len(records) != len(entries):
+        return raw
+    slots = sorted((s.value, normal_name(s.name)) for s in obj.symbols
+                   if s.section == section.number and s.name != ".bss")
+    boundaries = {v for v, _ in slots} | {size}
+    if len(boundaries) != len(slots) + 1 or not {start, stop} <= boundaries:
+        return raw
+    bindings = {}
+    run = []
+    for offset, name in slots:
+        address, width = records.get(name, (0, 0))
+        if not address or width < GEOMETRY_WIDTHS.get(name, 1):
+            return raw
+        width = GEOMETRY_WIDTHS.get(name, width)
+        bindings[name] = offset, width
+        if start <= offset < stop:
+            run.append((address, name, width))
+    if (len(run) != count or not run or (run[0][0], run[-1][0]) != (first, last)
+            or len({a for a, _, _ in run}) != count):
+        return raw
+    cursor = start
+    for address, name, width in sorted(run):
+        # A Cell array can have a multiple-of-eight size and a four-byte
+        # base. Use the observed alignment for these arrays.
+        alignment = min(8 if address % 8 == 0 else 4, width & -width)
+        cursor = (cursor + alignment - 1) & -alignment
+        bindings[name] = cursor, width
+        cursor += width
+    if cursor > stop or stop - cursor >= 8:
+        return raw
+    result = reorder(raw, bindings, (0, size, size))
+    return result if len(CoffObject(result).sections[section.number - 1].data) == size else raw
+
+
+def order_windows(objects, out, by_owner):
+    counts = Counter(path.name for path in objects)
+    result = []
+    for path in objects:
+        window = PACKED_WINDOWS.get(path.name)
+        if window and counts[path.name] == 1 and not path.is_relative_to(out / "retail-bss"):
+            raw = path.read_bytes()
+            ordered = order_window(raw, by_owner[path.name], window)
+            if ordered != raw:
+                path = out / "retail-bss-windows" / path.name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(ordered)
+        result.append(path)
+    return result
+
+
 def stage(objects, objdir, out, placement):
     if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
@@ -344,6 +425,7 @@ def stage(objects, objdir, out, placement):
                     path = target
         staged.append(path)
     staged = native_bss_groups.stage(staged, out, by_owner)
+    staged = order_windows(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)

@@ -15,6 +15,41 @@ import native_bss_groups
 
 
 class NativeBSSGroupTests(unittest.TestCase):
+    def test_expanded_txtlabel_retains_shapes_and_moves_complete_palette_slots(self):
+        base = 0x00B0F9D8
+        widths = {base + i: 4 for i in range(0, 920, 4)}
+        widths[base + 128] = 8
+        del widths[base + 132]
+        for i in range(780, 872, 4):
+            widths[base + i] = widths[base + i + 2] = 2
+        offsets = {a: a - base for a in widths}
+        for left, right, width in [(12, 780, 4), (20, 788, 4), (124, 892, 16)]:
+            for address, position in list(offsets.items()):
+                if left <= position < left + width:
+                    offsets[address] = position + right - left
+                elif right <= position < right + width:
+                    offsets[address] = position + left - right
+        offsets[base + 384] = 920
+        offsets[base], offsets[base + 4] = 4, 0
+        expected = dict(offsets)
+        expected[base], expected[base + 4] = 0, 4
+        self.assertEqual(native_bss_groups.txtlabel_slots(offsets, widths), expected)
+        offsets[base + 128] = 888
+        self.assertEqual(native_bss_groups.txtlabel_slots(offsets, widths), offsets)
+        offsets[base + 128] = 896
+        widths[base + 782] = 4
+        self.assertEqual(native_bss_groups.txtlabel_slots(offsets, widths), offsets)
+
+    def test_wol_channel_words_require_adjacent_creator_and_language(self):
+        offsets = {0xB77E48: 17632, 0xB77E68: 17636, 0xB77E08: 18592,
+                   0xB77E4C: 18596, 0xB77E50: 18600}
+        widths = dict.fromkeys(offsets, 4)
+        expected = dict(offsets)
+        expected[0xB77E48], expected[0xB77E08] = 18592, 17632
+        self.assertEqual(native_bss_groups.wol_channel_slots(offsets, widths), expected)
+        offsets[0xB77E50] = 18604
+        self.assertEqual(native_bss_groups.wol_channel_slots(offsets, widths), offsets)
+
     def test_pair_slots_checks_both_sides_of_anchor(self):
         offsets = {16: 0, 4: 4, 20: 8, 8: 12, 12: 16}
         widths = {address: 4 for address in offsets}
@@ -166,6 +201,27 @@ class NativeBSSGroupTests(unittest.TestCase):
                 self.assertEqual(next(s.value for s in CoffObject(result.read_bytes()).symbols
                                       if s.name == "_d"), 24)
 
+    def test_walk_diagonal_requires_the_retail_rad_60_neighbour(self):
+        run = native_bss_groups.RUNS["walk.obj"]
+        first = run[2]
+        slots = {"_RAD_45": (0, first + 8, 8), "_RAD_60": (8, first - 32, 8),
+                 "_prefix": (16, first - 88, 8), "_diag": (24, first, 8),
+                 "_rest": (32, first - 80, 40), "_coord": (72, first - 16, 16),
+                 "_CELL_LEPTON_DIAG": (88, first - 40, 8), "_end": (96, first + 16, 32)}
+        raw = self.group_fixture(slots, 128)
+
+        def positions():
+            rows = [(va, width, name) for name, (_, va, width) in slots.items()]
+            ordered = CoffObject(native_bss_groups.order_groups(raw, rows, run))
+            return {s.name: s.value for s in ordered.symbols if s.name in slots}
+
+        self.assertEqual(positions()["_CELL_LEPTON_DIAG"], 0)
+        self.assertEqual(positions()["_RAD_45"], 88)
+        self.assertEqual(positions()["_RAD_60"], 8)
+        slots["_RAD_60"] = (8, first - 24, 8)
+        self.assertEqual(positions()["_CELL_LEPTON_DIAG"], 88)
+        self.assertEqual(positions()["_RAD_45"], 0)
+
     def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
         writer = ObjectWriter()
         writer.sections.append((".bss", 0xC0400080, bytes(24), ["_a", "_b", "_c", "_d"], False))
@@ -189,6 +245,18 @@ class NativeBSSGroupTests(unittest.TestCase):
         self.assertEqual(native_bss_groups.order_groups(raw, entries, (0, 12, 0x900010, 0x900000)), raw)
         self.assertEqual(native_bss_groups.order_groups(raw, entries, (0, 16, 0x900010, 0x900008)), raw)
         self.assertEqual(native_bss_groups.order_groups(raw, [(0x900010, 8, "_a"), *entries[1:]], run), raw)
+
+    def test_wol_alternate_intervals_require_every_boundary(self):
+        slots = {"_a": (0, 0x900008, 8), "_b": (8, 0x900000, 8),
+                 "_c": (16, 0x900018, 8), "_d": (24, 0x900010, 8)}
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        raw = self.group_fixture(slots, 32)
+        runs = ((0, 16, 0x900008, 0x900000), (16, 32, 0x900018, 0x900010))
+        ordered = native_bss_groups.order_wol_flag_runs(raw, entries, runs)
+        self.assertEqual({s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots},
+                         {"_b": 0, "_a": 8, "_d": 16, "_c": 24})
+        self.assertEqual(native_bss_groups.order_wol_flag_runs(raw, entries[:-1], runs), raw)
+        self.assertEqual(native_bss_groups.order_wol_flag_runs(ordered, entries, runs), ordered)
 
     def test_group_stage_skips_duplicate_owners_and_already_restored_blocks(self):
         with TemporaryDirectory() as directory:
