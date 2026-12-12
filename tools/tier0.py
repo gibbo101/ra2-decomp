@@ -791,7 +791,7 @@ def land(u: Unit, matched_before: set[int]) -> None:
         text = render(u)
         # The checker must find each landed function by the name its marker reads.
         names = dict(annotations_text(text))
-        bad = [fn for fn in u.fns if not fn.symbol.startswith(check.mangled(names.get(fn.address, "?")))]
+        bad = [fn for fn in u.fns if not check.symbol_matcher(names.get(fn.address, "?"))(fn.symbol)]
         for fn in bad:
             drop(u, fn, f"checker reads the name as '{names.get(fn.address)}'")
         if bad:

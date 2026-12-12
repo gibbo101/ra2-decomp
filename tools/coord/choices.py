@@ -146,10 +146,9 @@ def observations(src, raw, job, orig, names):
     caller = int(job["address"], 16)
     target_names = {caller: dict(check.annotations(src))[caller]}
     target_names.update({int(a, 16): n for a, n in job.get("helpers", {}).items()})
-    functions = list(obj.functions())
     picks, results = {}, {}
     for addr, name in target_names.items():
-        candidates = [f for f in functions if f[0].name.startswith(check.mangled(name))]
+        candidates = check.candidates(obj, name)
         bound = [f for f in candidates if local.get(f[0].name) == addr]
         eligible = bound or [f for f in candidates if f[0].name not in local]
         if len(eligible) != 1:
