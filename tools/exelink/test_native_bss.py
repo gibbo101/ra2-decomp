@@ -39,6 +39,43 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_neighbor_pairs_preserve_anchors_and_relocations(self):
+        from native_bss import NEIGHBOR_PAIRS, order_neighbors
+        for owner, pair in NEIGHBOR_PAIRS.items():
+            with self.subTest(owner=owner):
+                size, source, move, target, peer, anchor = pair
+                width = abs(anchor - move)
+                fixed = target + anchor - move
+                slots = {"_move": source, "_peer": target, "_fixed": fixed}
+                rows = [(move, width, "_move"), (peer, width, "_peer"), (anchor, width, "_fixed")]
+                for offset in range(0, size, width):
+                    if offset not in slots.values():
+                        name = "_filler%d" % offset
+                        slots[name] = offset
+                        rows.append((0x900000 + offset, min(width, size - offset), name))
+                writer = ObjectWriter()
+                writer.sections.extend((
+                    (".bss", 0xC0400080, bytes(size), list(slots), False),
+                    (".text", 0x60500020, bytes(4), ["_use"], False, [(0, "_move", REL_DIR32)]),
+                ))
+                raw = bytearray(writer.build())
+                table, = struct.unpack_from("<I", raw, 8)
+                struct.pack_into("<I", raw, 40, 0)
+                for i, name, *_ in read_symbols(raw):
+                    if name in slots:
+                        struct.pack_into("<I", raw, table + 18 * i + 8, slots[name])
+                        struct.pack_into("<H", raw, table + 18 * i + 14, 0)
+                raw = bytes(raw)
+                ordered = order_neighbors(raw, rows, pair)
+                before, after = CoffObject(raw), CoffObject(ordered)
+                self.assertEqual(before.sections, after.sections)
+                self.assertEqual({s.name: s.value for s in after.symbols if s.name in slots},
+                                 dict(slots, _move=target, _peer=source))
+                self.assertEqual(order_neighbors(ordered, rows, pair), ordered)
+                self.assertEqual(order_neighbors(raw, rows[:2] + rows[3:], pair), raw)
+                self.assertEqual(order_neighbors(raw, [(move, width - 1, "_move")] + rows[1:], pair), raw)
+                self.assertEqual(order_neighbors(raw, rows, (size + 8, *pair[1:])), raw)
+
     def test_cell_table_alignment_and_fixed_window_bounds(self):
         from native_bss import order_window
         writer = ObjectWriter()

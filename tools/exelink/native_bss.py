@@ -345,14 +345,60 @@ def order_window(raw, entries, window):
     return result if len(CoffObject(result).sections[section.number - 1].data) == size else raw
 
 
+# Equal-width definitions left on opposite sides of the aligned groups.
+# Each tuple identifies the compiled size, the two original slots by offset
+# and CD address, and the fixed neighbour of the restored definition.
+NEIGHBOR_PAIRS = {
+    "mouse.obj": (169, 88, 0x00ABF298, 104, 0x00ABF280, 0x00ABF2A0),
+    "radar.obj": (420, 200, 0x00B048F0, 48, 0x00B04970, 0x00B048E8),
+    "rules.obj": (136, 80, 0x00B05390, 96, 0x00B05368, 0x00B05398),
+    "uicmnds.obj": (264, 252, 0x00B0FE68, 240, 0x00B0FE70, 0x00B0FE6C),
+    "voc.obj": (192, 188, 0x00B1D3A0, 136, 0x00B1D3B0, 0x00B1D3A4),
+}
+
+
+def order_neighbors(raw, entries, pair):
+    """Restore one CD adjacency without moving the intervening definitions."""
+    size, source, move, target, peer, anchor = pair
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data
+                and not s.flags & SCN_LNK_COMDAT]
+    if (len(sections) != 1 or len(sections[0].data) != size
+            or section_alignment(raw, sections[0].number) != 8):
+        return raw
+    slots = {normal_name(s.name): s.value for s in obj.symbols
+             if s.section == sections[0].number and s.name != ".bss"}
+    names = {va: name for va, _, name in entries}
+    widths = {name: GEOMETRY_WIDTHS.get(name, width) for _, width, name in entries}
+    if (len(names) != len(entries) or len(widths) != len(entries) or not slots.keys() <= widths.keys()
+            or any(names.get(va) not in slots for va in (move, peer, anchor))):
+        return raw
+    width = abs(move - anchor)
+    if (width not in (4, 8) or slots[names[anchor]] + move - anchor != target
+            or (move > anchor and widths[names[anchor]] != width)):
+        return raw
+    offsets = sorted(slots.values())
+    ends = dict(zip(offsets, offsets[1:] + [size]))
+    for va, offset in ((move, source), (peer, target)):
+        if (slots[names[va]] != offset or widths[names[va]] != width
+                or ends[offset] != offset + width or offset % width):
+            return raw
+    slots[names[move]], slots[names[peer]] = target, source
+    bindings = {name: (offset, widths[name]) for name, offset in slots.items()}
+    return reorder(raw, bindings, (0, size, size))
+
+
 def order_windows(objects, out, by_owner):
     counts = Counter(path.name for path in objects)
     result = []
     for path in objects:
         window = PACKED_WINDOWS.get(path.name)
-        if window and counts[path.name] == 1 and not path.is_relative_to(out / "retail-bss"):
+        pair = NEIGHBOR_PAIRS.get(path.name)
+        if (window or pair) and counts[path.name] == 1 and not path.is_relative_to(out / "retail-bss"):
             raw = path.read_bytes()
-            ordered = order_window(raw, by_owner[path.name], window)
+            ordered = order_window(raw, by_owner[path.name], window) if window else raw
+            if pair:
+                ordered = order_neighbors(ordered, by_owner[path.name], pair)
             if ordered != raw:
                 path = out / "retail-bss-windows" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)
