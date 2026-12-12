@@ -133,6 +133,29 @@ class NativeBSSTests(unittest.TestCase):
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
 
+    def test_second_interval_requires_the_first_permutation_and_new_boundaries(self):
+        slots = {"_a": (0, 0x900008, 8), "_b": (8, 0x900010, 8), "_c": (16, 0x900000, 8)}
+        raw = self.group_fixture(slots, 24)
+        owner = "test.obj"
+        bindings = {owner: [(va, width, name) for name, (_, va, width) in slots.items()]}
+        first = (8, 24, 0x900010, 0x900000)
+        second = (0, 16, 0x900008, 0x900000)
+
+        def positions(run, following):
+            with TemporaryDirectory() as folder:
+                path = Path(folder) / owner
+                path.write_bytes(raw)
+                with patch.dict(native_bss_groups.RUNS, {owner: run}), \
+                        patch.dict(native_bss_groups.ADDITIONAL_RUNS, {owner: following}):
+                    result, = native_bss_groups.stage([path], Path(folder), bindings)
+                obj = CoffObject(result.read_bytes())
+                return {s.name: s.value for s in obj.symbols if s.name in slots}
+
+        self.assertEqual(positions(first, second), {"_a": 8, "_b": 16, "_c": 0})
+        self.assertEqual(positions(first, first), {"_a": 0, "_b": 16, "_c": 8})
+        invalid = (8, 24, 0x900010, 0x900008)
+        self.assertEqual(positions(invalid, (8, 24, 0x900010, 0x900000)), {"_a": 0, "_b": 8, "_c": 16})
+
     def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
         writer = ObjectWriter()
         writer.sections.append((".bss", 0xC0400080, bytes(24), ["_a", "_b", "_c", "_d"], False))
