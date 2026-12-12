@@ -5,6 +5,7 @@ import struct
 
 from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
+from native_comdats import reorder
 from place_reconstructed import Object
 
 
@@ -262,16 +263,65 @@ def compatible_owners(paths, selected):
     return True
 
 
+# Bounce's rotation scale is used at the earlier Anim address. Keep the local
+# copy first even when the separate cross-object sharing pass cannot run.
+BOUNCE_INIT = "?Init@BounceClass@@QAEXABVCoord@@NNNN@Z"
+BOUNCE_LITERALS = (
+    (BOUNCE_SCALE, 4, SHARED[0][4], SHARED[0][6], SHARED[0][7]),
+    ("__real@8@4000a000000000000000", 8, 0x007E3D80, "?AI@BounceClass@@QAE?AW4BounceResultType@@XZ", (0x0043A08E,)),
+    ("__real@8@3ffec90fdaa22168c000", 8, 0x007E3D88, BOUNCE_INIT, (0x00439736,)),
+    ("__real@8@4000c000000000000000", 8, 0x007E3D90, BOUNCE_INIT, (0x004396E3,)),
+)
+
+
+def order_bounce(raw, starts, read_retail):
+    """Order the four compiler literals by their targets in Init and AI."""
+    obj = Object(raw)
+    slots = []
+    for name, width, address, function, uses in BOUNCE_LITERALS:
+        entry = read_scalar(obj, name, width, address, read_retail)
+        if entry is None:
+            return raw
+        symbol, section, _ = entry
+        if (symbol.value or len(section.data) != width or not section.flags & SCN_LNK_COMDAT
+                or section_alignment(raw, section.number) != width or obj.lines[section.number - 1]):
+            return raw
+        try:
+            definition = obj.section_definition(section)
+        except ValueError:
+            return raw
+        if obj.records[definition.index + 1][14] != COMDAT_ANY:
+            return raw
+        sites = {verified_operand(obj, function, a, address, name, starts, read_retail) for a in uses}
+        if None in sites or len(sites) != len(uses) or incoming(obj, name) != sites:
+            return raw
+        slots.append(section.number)
+    scale, threshold, pitch, speed = slots
+    if not pitch < speed < scale < threshold:
+        return raw
+    return reorder(raw, obj.coff, [slots])
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
+    starts = {row["symbol"]: row["address"] for row in rows}
+    bounce = [p for p in paths if p.name == "bounce.obj"]
+    if len(bounce) == 1:
+        source, = bounce
+        raw = source.read_bytes()
+        ordered = order_bounce(raw, starts, read_retail)
+        if ordered != raw:
+            target = out / "bounce-literals" / source.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(ordered)
+            paths = [target if p == source else p for p in paths]
     required = {name for entry in SHARED for name in (entry[0], entry[2], entry[5])} | {"mapgen.obj"}
     found = {p.name: p for p in paths if p.name in required}
     if found.keys() != required or sum(p.name in required for p in paths) != len(required):
         return paths
     if not compatible_owners(paths, found):
         return paths
-    starts = {row["symbol"]: row["address"] for row in rows}
     raw = {name: p.read_bytes() for name, p in found.items()}
     objects = {name: Object(data) for name, data in raw.items()}
     if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
