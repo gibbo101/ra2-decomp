@@ -71,10 +71,16 @@ def restore(raw, rows, read_retail):
     def header(sec):
         return 20 + (sec.number - 1) * 40
 
+    # Each donor inspects every COMDAT for debug companions. Index the
+    # original section definitions once, preserving the uniqueness check.
+    definitions = defaultdict(list)
+    for sym in obj.symbols:
+        if sym.section > 0 and sym.storage == CLASS_STATIC and sym.value == 0 and symbols[18 * sym.index + 17] == 1:
+            definitions[sym.section, sym.name].append(sym.index)
+
     def definition(sec):
-        sym, = [sym for sym in obj.symbols if sym.section == sec.number and sym.storage == CLASS_STATIC
-                and sym.name == sec.name and sym.value == 0 and symbols[18 * sym.index + 17] == 1]
-        return sym.index
+        index, = definitions[sec.number, sec.name]
+        return index
 
     def rebase(sym, section, value):
         struct.pack_into("<Ih", symbols, 18 * sym.index + 8, value, section)

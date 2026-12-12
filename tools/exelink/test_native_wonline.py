@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from coff import CoffObject
-from coffgen import CLASS_STATIC, ObjectWriter, REL_REL32
+from coffgen import CLASS_STATIC, ObjectWriter, REL_REL32, SCN_LNK_COMDAT
 import native_wonline as wol
 
 
@@ -20,10 +20,16 @@ class WonlineLayoutTests(unittest.TestCase):
                                 ((1, "_donor", REL_REL32),)))
         writer.add_code_comdat(["_donor"], len(donor), fill=donor)
         writer.add_code_comdat([wol.GROW], len(grow), fill=grow)
+        # Same-named debug sections for one donor plus an unrelated COMDAT.
+        for _ in range(3):
+            writer.sections.append((".debug$S", 0x42101040, b"debug", [], True, ()))
         raw = bytearray(writer.build())
         obj = CoffObject(raw)
         after = next(sym for sym in obj.symbols if sym.name == "_after")
         table, = struct.unpack_from("<I", raw, 8)
+        debug = [sym for sym in obj.symbols if sym.name == ".debug$S"]
+        for sym, parent in zip(debug, (2, 2)):
+            struct.pack_into("<HB", raw, table + 18 * sym.index + 30, parent, 5)
         struct.pack_into("<I", raw, table + 18 * after.index + 8, 16)
         obj = CoffObject(raw)
         bounds = [(sym.name, a, b) for sym, sec, a, b in obj.functions() if sec.number == 1]
@@ -31,7 +37,12 @@ class WonlineLayoutTests(unittest.TestCase):
         rows = [{"address": va, "source": wol.SOURCE, "symbol": name}
                 for va, name in [(0x1020, "_donor"), (0x1030, "_after"), (wol.GROW_SLOT, wol.GROW)]]
         with patch.multiple(wol, AUDITED={sha256(code).hexdigest(): digest}, RUNS=((0x1020, 0x1030),)):
-            result = CoffObject(wol.restore(bytes(raw), rows, lambda va, _: donor if va == 0x1020 else grow))
+            restored = wol.restore(bytes(raw), rows, lambda va, _: donor if va == 0x1020 else grow)
+        result = CoffObject(restored)
+        table, = struct.unpack_from("<I", restored, 8)
+        for sym, selection in zip(debug, (0, 0, 2), strict=True):
+            self.assertEqual(struct.unpack_from("<HB", restored, table + 18 * sym.index + 30), (0, selection))
+            self.assertEqual(bool(result.sections[sym.section - 1].flags & SCN_LNK_COMDAT), bool(selection))
         moved = result.sections[0]
         self.assertEqual(moved.data, code[:16] + donor + code[16:])
         fix, = moved.relocs
