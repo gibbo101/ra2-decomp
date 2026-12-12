@@ -5,8 +5,12 @@ from __future__ import annotations
 
 from functools import cached_property
 import struct
+from typing import TYPE_CHECKING
 
 import capstone
+
+if TYPE_CHECKING:
+    from check import Original
 
 # Access codes of a decorated member function that make it virtual (thunks included).
 VIRTUAL_CODES = set("EFGHMNOPUVWX")
