@@ -273,27 +273,75 @@ TXT_RETAINED = {
 }
 
 
+def compact_txtlabel_slots(offsets, widths):
+    """Order the shorter TxtLabel2 block without the three external definitions."""
+    base = 0x00B0F9D8
+    anchors = {344: 624, 384: 912, 456: 592, 616: 752}
+    if (len(offsets) != 249 or offsets.keys() != widths.keys()
+            or any(base + i in offsets for i in (20, 244, 640))
+            or any(offsets.get(base + i) != slot or widths[base + i] != 4
+                   for i, slot in anchors.items())):
+        return offsets
+
+    # The converter and rectangle at +456 and +616 agree on the central
+    # run's displacement. Wrap the palette run to the front. RAD_90
+    # starts an aligned group after the missing button at +20.
+    runs = ((0, 12, 904), (12, 20, 880), (24, 40, 888),
+            (40, 744, 176), (744, 920, 0))
+    result = {}
+    for address, width in widths.items():
+        position = address - base
+        for start, end, slot in runs:
+            if start <= position < position + width <= end:
+                result[address] = slot + position - start
+                break
+        else:
+            return offsets
+
+    # Retain the shape's section-relative address by exchanging its
+    # complete pointer slot with the corresponding converter.
+    shape, converter = base + 344, base + 488
+    if widths.get(converter) != 4:
+        return offsets
+    result[shape], result[converter] = result[converter], result[shape]
+    for layout in (offsets, result):
+        cursor = 0
+        for address in sorted(layout, key=layout.get):
+            if not 0 <= layout[address] - cursor < 8:
+                return offsets
+            cursor = layout[address] + widths[address]
+        if cursor != 916:
+            return offsets
+    return result
+
+
 def txtlabel_slots(offsets, widths):
-    """Restore CD spacing, exchanging only the runs covered by retained slots."""
+    """Keep the opening shape and geometry run together with the retained slots."""
     base = 0x00B0F9D8
     if (len(offsets) != 252 or min(offsets) != base or offsets.keys() != widths.keys()
             or any((offsets.get(a), widths.get(a)) != slot for a, slot in TXT_RETAINED.items())):
         return offsets
+
+    # All five retained fields have the same displacement from their CD
+    # positions. Exchange the corresponding complete runs, including the
+    # palette and converter entries, up to the trailing LEVEL_LEPTON_H.
+    tail = offsets[base + 12] - 12
+    length = offsets[base + 384] - tail
     result = offsets.copy()
     for address, width in widths.items():
         position = address - base
         if width <= 0 or position + width > 920:
             return offsets
-        if address in TXT_RETAINED:
+        if address == base + 384:
             continue
-        # Keep a palette, converter or flag pair together when it occupies
-        # a retained field's position in the CD.
-        for anchor, (start, size) in TXT_RETAINED.items():
-            if position < start + size and position + width > start:
-                if position < start or position + width > start + size:
-                    return offsets
-                position += anchor - base - start
-                break
+        if position < length:
+            if position + width > length:
+                return offsets
+            position += tail
+        elif position >= tail:
+            position -= tail
+        elif position + width > tail:
+            return offsets
         result[address] = position
     for layout in (offsets, result):
         cursor = 0
@@ -303,6 +351,39 @@ def txtlabel_slots(offsets, widths):
             cursor = layout[address] + widths[address]
         if cursor != 924:
             return offsets
+    return result
+
+
+def wol_clan_slots(offsets, widths):
+    """Place Clan2_Players after the channel queue and user locales."""
+    # The 132-byte buffer precedes the poll time in the compiled group order.
+    # In the CD the timer, ATL module, sound list, queue and locale dictionary
+    # share the spacing from CELL_SLOPE_ANGLE through the locale lookup queue.
+    # Moving the poll run back 128 bytes restores those relative offsets.
+    # Exchange the trailing word with the buffer to retain every slot's
+    # existing alignment and keep both ends of the interval fixed.
+    run = (
+        (0x00B76460, 8), (0x00B76468, 4), (0x00B76568, 132), (0x00B7646C, 4),
+        (0x00B76604, 4), (0x00B76478, 12), (0x00B766B8, 4), (0x00B76488, 136),
+        (0x00B76510, 12), (0x00B778D0, 4), (0x00B76520, 12), (0x00B768F8, 4),
+        (0x00B76530, 56), (0x00B765EC, 4), (0x00B768FC, 4), (0x00B765F0, 4),
+        (0x00B76904, 4), (0x00B765F8, 12),
+    )
+    start = offsets.get(run[0][0])
+    if start is None or start % 8:
+        return offsets
+    cursor = start
+    for address, size in run:
+        if offsets.get(address) != cursor or widths.get(address) != size:
+            return offsets
+        cursor += size
+    if sum(start <= pos < cursor for pos in offsets.values()) != len(run):
+        return offsets
+    result = offsets.copy()
+    result[0x00B768FC] = offsets[0x00B76568]
+    result[0x00B76568] = offsets[0x00B765F0] - 132
+    for address, _ in run[3:14]:
+        result[address] -= 128
     return result
 
 
@@ -326,6 +407,9 @@ def order_groups(raw, entries, run):
     if len(sections) != 1:
         return raw
     section, = sections
+    compact = run == RUNS["txtlabel2.obj"] and len(section.data) == 916
+    if compact:
+        start, end, first, *last = (0, 912, 0x00B0FAE0, 0x00B0FAC4)
     fixed = {}
     wol = run == RUNS["wonline.obj"]
     if wol:
@@ -388,7 +472,7 @@ def order_groups(raw, entries, run):
 
     if fixed:
         groups = fit_groups(groups, fixed, start, end)
-    else:
+    elif not compact:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
     result = bytearray(raw)
     cursor = start
@@ -416,7 +500,7 @@ def order_groups(raw, entries, run):
     elif groups and run == RUNS["txtlabel2.obj"] and len(section.data) == 924:
         pairs = TXTLABEL_PAIRS
     expanded = groups and run == FINAL_RUNS["txtlabel2.obj"] and len(section.data) == 924
-    if pairs or expanded:
+    if pairs or expanded or compact:
         fields = {}
         widths = {}
         for symbol in slots:
@@ -426,12 +510,15 @@ def order_groups(raw, entries, run):
             fields[address] = table + 18 * symbol.index + 8
             widths[address] = width
         offsets = {a: struct.unpack_from("<I", result, pos)[0] for a, pos in fields.items()}
-        if expanded:
+        if compact:
+            offsets = compact_txtlabel_slots(offsets, widths)
+        elif expanded:
             offsets = txtlabel_slots(offsets, widths)
         else:
             offsets = pair_slots(offsets, widths, pairs, len(section.data))
             if wol:
                 offsets = wol_channel_slots(offsets, widths)
+                offsets = wol_clan_slots(offsets, widths)
         for address, value in offsets.items():
             struct.pack_into("<I", result, fields[address], value)
     return bytes(result)

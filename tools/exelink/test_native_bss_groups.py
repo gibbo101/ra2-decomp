@@ -15,6 +15,25 @@ import native_bss_groups
 
 
 class NativeBSSGroupTests(unittest.TestCase):
+    def test_compact_txtlabel_wraps_palette_and_preserves_shape(self):
+        base = 0x00B0F9D8
+        widths = {base + i: 4 for i in range(0, 916, 4) if i not in (20, 244, 640)}
+        for i in range(652, 744, 4):
+            widths[base + i] = widths[base + i + 2] = 2
+        offsets = {a: a - base for a in widths}
+        for i, slot in ((344, 624), (384, 912), (456, 592), (616, 752)):
+            offsets[base + i], offsets[base + slot] = slot, i
+        result = native_bss_groups.compact_txtlabel_slots(offsets, widths)
+        for i, slot in ((0, 904), (8, 912), (12, 880), (24, 888), (40, 176),
+                        (344, 624), (488, 480), (616, 752), (742, 878), (744, 0)):
+            self.assertEqual(result[base + i], slot)
+        self.assertEqual(native_bss_groups.compact_txtlabel_slots(result, widths), result)
+        widths[base + 742] = 4
+        self.assertEqual(native_bss_groups.compact_txtlabel_slots(offsets, widths), offsets)
+        widths[base + 742] = 2
+        offsets[base + 616] = 756
+        self.assertEqual(native_bss_groups.compact_txtlabel_slots(offsets, widths), offsets)
+
     def test_expanded_txtlabel_retains_shapes_and_moves_complete_palette_slots(self):
         base = 0x00B0F9D8
         widths = {base + i: 4 for i in range(0, 920, 4)}
@@ -31,14 +50,60 @@ class NativeBSSGroupTests(unittest.TestCase):
                     offsets[address] = position + left - right
         offsets[base + 384] = 920
         offsets[base], offsets[base + 4] = 4, 0
-        expected = dict(offsets)
-        expected[base], expected[base + 4] = 0, 4
-        self.assertEqual(native_bss_groups.txtlabel_slots(offsets, widths), expected)
+        expected = {a: a - base for a in widths}
+        expected[base + 384] = 920
+        for a, position in list(expected.items()):
+            if position < 152:
+                expected[a] += 768
+            elif 768 <= position < 920:
+                expected[a] -= 768
+        result = native_bss_groups.txtlabel_slots(offsets, widths)
+        self.assertEqual(result, expected)
+        self.assertEqual(native_bss_groups.txtlabel_slots(result, widths), result)
+        for boundary in (152, 768):
+            # An otherwise valid field spanning a cut must stay intact.
+            left = base + boundary - 4
+            fields = dict(widths)
+            fields[left], fields[left + 4] = 6, 2
+            shifted = dict(offsets)
+            shifted[left + 4] += 2
+            self.assertEqual(native_bss_groups.txtlabel_slots(shifted, fields), shifted)
         offsets[base + 128] = 888
         self.assertEqual(native_bss_groups.txtlabel_slots(offsets, widths), offsets)
         offsets[base + 128] = 896
         widths[base + 782] = 4
         self.assertEqual(native_bss_groups.txtlabel_slots(offsets, widths), offsets)
+
+    def test_wol_clan_buffer_preserves_slot_alignment_and_timer_spacing(self):
+        run = [
+            (0xB76460, 8), (0xB76468, 4), (0xB76568, 132), (0xB7646C, 4),
+            (0xB76604, 4), (0xB76478, 12), (0xB766B8, 4), (0xB76488, 136),
+            (0xB76510, 12), (0xB778D0, 4), (0xB76520, 12), (0xB768F8, 4),
+            (0xB76530, 56), (0xB765EC, 4), (0xB768FC, 4), (0xB765F0, 4),
+            (0xB76904, 4), (0xB765F8, 12),
+        ]
+        offsets = {}
+        cursor = 12536
+        for address, size in run:
+            offsets[address] = cursor
+            cursor += size
+        widths = dict(run)
+        result = native_bss_groups.wol_clan_slots(offsets, widths)
+        pos = 12536
+        for address in sorted(result, key=result.get):
+            self.assertEqual(result[address], pos)
+            self.assertEqual(pos % 8, offsets[address] % 8)
+            pos += widths[address]
+        self.assertEqual(pos, cursor)
+        for address in (0xB76478, 0xB76488, 0xB76510, 0xB76520, 0xB76530, 0xB765F8):
+            self.assertEqual(result[address] - result[0xB76460], address - 0xB76460)
+        self.assertEqual(result[0xB76568] + 132, result[0xB765F0])
+        self.assertEqual(native_bss_groups.wol_clan_slots(result, widths), result)
+        widths[0xB76568] = 128
+        self.assertEqual(native_bss_groups.wol_clan_slots(offsets, widths), offsets)
+        widths[0xB76568] = 132
+        offsets[0xB7656C] = offsets[0xB76568] + 4
+        self.assertEqual(native_bss_groups.wol_clan_slots(offsets, widths), offsets)
 
     def test_wol_channel_words_require_adjacent_creator_and_language(self):
         offsets = {0xB77E48: 17632, 0xB77E68: 17636, 0xB77E08: 18592,
