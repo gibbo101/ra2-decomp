@@ -3,6 +3,7 @@
 
 import re
 import struct
+from uuid import UUID
 
 from coffgen import ALIGN, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_READ
 from implib import _Names, _coff, _sym
@@ -15,6 +16,15 @@ import paths
 
 
 WOL_GUIDS = 0x007F7520
+BROWSER_GUIDS = 0x007F7C20
+# MIDL order in electronicarts/CnC_Renegade at 3e00c3a1, Code/WOLBrowser/WOLBrowser_i.c.
+BROWSER_IDS = {
+    "_IID_IWOLBrowserEvent": UUID("28cc9f2d-1f5f-4d3f-a8c6-0c8c2172d68d").bytes_le,
+    "_IID_IWOLBrowser": UUID("0315484a-dc04-47a5-8f50-cdb7402425c5").bytes_le,
+    "_IID_IWOLBrowserScript": UUID("4a992e36-766a-4ff9-af04-8541dc43b2dd").bytes_le,
+    "_LIBID_WOLBrowserLib": UUID("3f326056-5b6d-4ecb-8603-b36116d3f857").bytes_le,
+    "_CLSID_WOLBrowser": UUID("e6f33e57-c630-4eaf-aa4a-43f3a59ea608").bytes_le,
+}
 SIDEBAR_CONSTANTS = 0x007F5BE0
 DECLARATION = re.compile(r"^const (?:IID|CLSID) (\w+) = \{([0-9a-fA-Fx{},\s]+)\};", re.M)
 
@@ -30,16 +40,43 @@ def archive_guids(source):
     return entries
 
 
-def restore_wol_guids(objects, out, retail):
+def verified_wol_guids(retail):
     archive = paths.ROOT / "reference/tibsun/code/wolapi/wolapi_i.c"
-    owners = [p for p in objects if p.name == "wonline.obj"]
-    if len(owners) != 1 or not archive.is_file():
-        return objects
+    if not archive.is_file():
+        return {}
     entries = archive_guids(archive.read_text(encoding="ascii"))
     payload = b"".join(entries.values())
-    if len(entries) != 16 or len(payload) != 256 or retail.fill(WOL_GUIDS, len(payload)) != payload:
-        return objects
+    if len(entries) != 16 or retail.fill(WOL_GUIDS, len(payload)) != payload:
+        return {}
+    return entries
 
+
+def missing_wol_guid_pieces(retail, bindings, defined):
+    """Fill bound GUIDs absent from the compiled objects using the original MIDL declarations."""
+    groups = [(WOL_GUIDS, "wolapi_i.c", verified_wol_guids(retail))]
+    browser = b"".join(BROWSER_IDS.values())
+    if retail.fill(BROWSER_GUIDS, len(browser)) == browser:
+        groups.append((BROWSER_GUIDS, "WOLBrowser_i.c", BROWSER_IDS))
+
+    pieces = []
+    for start, source, entries in groups:
+        for index, (name, data) in enumerate(entries.items()):
+            va = start + 16 * index
+            if name in defined or bindings.get(name, (None,))[0] != va:
+                continue
+            pieces.append({"names": [name], "offsets": [0], "kind": "global", "va": va, "size": len(data),
+                           "data": data, "relocs": [], "object": source, "region": "file"})
+    return pieces
+
+
+def restore_wol_guids(objects, out, retail):
+    owners = [p for p in objects if p.name == "wonline.obj"]
+    if len(owners) != 1:
+        return objects
+    entries = verified_wol_guids(retail)
+    if not entries:
+        return objects
+    payload = b"".join(entries.values())
     path, = owners
     obj = Object(path.read_bytes())
     try:

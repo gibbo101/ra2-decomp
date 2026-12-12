@@ -47,6 +47,7 @@ from pathlib import Path
 import coffgen
 import datasource
 import libdata
+from native_readonly_data import missing_wol_guid_pieces
 import hybrid as hybrid_module
 import idata
 import import_thunks
@@ -928,6 +929,7 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
             writer.add_code_comdat([name], UNKNOWN_CODE_SIZE, 1, section=".text" if hybrid else TAIL)
     data_pieces, data_report = [], None
     if source_data:
+        data_candidates.extend(missing_wol_guid_pieces(retail, bindings, defined_in))
         data_pieces, data_rejected = datasource.assign(data_candidates, data_rejected)
         data_pieces.extend(idata.unclaimed(import_pieces, data_pieces))
         if tail_plan:
