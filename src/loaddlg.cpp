@@ -316,7 +316,7 @@ bool LoadOptionsClass::Dialog(void)
 				button = GetDlgItem(dialog, 0x40F);
 				HWND title = GetDlgItem(dialog, 0x694);
 				SendMessage(title, 0x4B2, 0, (LPARAM)GetUIString_Load());
-				if (!Session.FUN_0069BBE0()) {
+				if (!Session.Is_In_Game()) {
 					HWND hide = GetDlgItem(dialog, 0x40C);
 					ShowWindow(hide, SW_HIDE);
 				}
@@ -336,7 +336,7 @@ bool LoadOptionsClass::Dialog(void)
 				button = GetDlgItem(dialog, 0x6C7);
 				HWND title = GetDlgItem(dialog, 0x694);
 				SendMessage(title, 0x4B2, 0, (LPARAM)GetUIString_Save());
-				if (!Session.FUN_0069BBE0()) {
+				if (!Session.Is_In_Game()) {
 					HWND hide = GetDlgItem(dialog, 0x40C);
 					ShowWindow(hide, SW_HIDE);
 				}
@@ -349,7 +349,7 @@ bool LoadOptionsClass::Dialog(void)
 				button = GetDlgItem(dialog, 0x6C8);
 				HWND title = GetDlgItem(dialog, 0x694);
 				SendMessage(title, 0x4B2, 0, (LPARAM)GetUIString_Delete());
-				if (!Session.FUN_0069BBE0()) {
+				if (!Session.Is_In_Game()) {
 					HWND hide = GetDlgItem(dialog, 0x40C);
 					ShowWindow(hide, SW_HIDE);
 				}
