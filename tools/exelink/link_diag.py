@@ -486,6 +486,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
+        objects = native_readonly_literals.stage_tile_patch_weight(objects, out, rows, read_retail)
     return objects
 
 
