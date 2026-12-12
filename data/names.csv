@@ -2425,6 +2425,7 @@ address,name,symbol,evidence
 0x00B0BCE0,LEVEL_LEPTON_H,src/startup.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/startup.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0BCF8,RECT_NONE,src/statbtn.cpp::_RECT_NONE,Matched initializer _$E2 in src/statbtn.cpp initializes it; 4 references in 1 matched function agree
 0x00B0BD30,CELL_LEPTON_DIAG,src/stats.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/stats.cpp initializes it; 4 references in 4 matched functions agree
+0x00B0BDB8,PacketLater,?PacketLater@@3PAXA,TibSun conquer.cpp clears PacketLater between GameStatisticsPacketSent and ConnectionLost. The corresponding word at 0x0048CE42 follows GameTimerInUse in the stats.cpp data.
 0x00B0BDB0,LEVEL_LEPTON_H,src/stats.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/stats.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0BD10,RECT_NONE,src/stats.cpp::_RECT_NONE,Matched initializer _$E41 in src/stats.cpp initializes it; 4 references in 1 matched function agree
 0x00B0BDC0,RECT_NONE,src/stbuffer.cpp::_RECT_NONE,Matched initializer _$E2 in src/stbuffer.cpp initializes it; 4 references in 1 matched function agree

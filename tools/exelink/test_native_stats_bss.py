@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import struct
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from coff import CoffObject
+from coffgen import ObjectWriter, REL_DIR32, read_symbols
+from native_stats_bss import CONQUER_GROUPS, PACKET, stage
+
+
+def fixture(path, size, slots):
+    writer = ObjectWriter()
+    writer.sections.extend((
+        (".bss", 0xC0400080, bytes(size), list(slots), False),
+        (".text", 0x60500020, bytes(4), ["_use"], False, [(0, next(iter(slots)), REL_DIR32)]),
+    ))
+    raw = bytearray(writer.build())
+    table, = struct.unpack_from("<I", raw, 8)
+    struct.pack_into("<I", raw, 40, 0)
+    for index, name, *_ in read_symbols(raw):
+        if name in slots:
+            struct.pack_into("<I", raw, table + index * 18 + 8, slots[name])
+            struct.pack_into("<H", raw, table + index * 18 + 14, 0)
+    path.write_bytes(raw)
+
+
+class StatsBSSTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.out = Path(temp.name)
+        self.objects = [self.out / (name + ".obj") for name in ("conquer", "startup", "statbtn", "stats")]
+        self.rows = []
+        self.placement = {"symbols": self.rows}
+        addresses = sorted(va for group in CONQUER_GROUPS for va in group)
+        widths = (8, 12, 16, 4, 8, 4, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 4)
+        offsets = (16, 48, 32, 60, 112, 64, 8, 144, 96, 24, 0, 72, 128, 152, 88, 156, 124, 68, 120, 80)
+        slots = {}
+        for va, width, offset in zip(addresses, widths, offsets):
+            name = "_COORD_NONE" if va == 0x0089E968 else f"_c{va:X}"
+            self.rows.append((".bss", va, width, name, "bss", "conquer.obj"))
+            slots[name] = offset
+        fixture(self.objects[0], 160, slots)
+
+        offsets = (0, 8, 24, 32, 40, 48, 56, 80, 96, 104, 112, 120, 132, 136, 144, 148, 152, 156, 160, 168)
+        widths = (8, 16, 4, 8, 8, 8, 24, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 1, 1)
+        slots = {}
+        for va, width, offset in zip((*offsets[:-2], 164, 165), widths, offsets):
+            name = f"_s{va}"
+            self.rows.append((".bss", 0x00B0BC50 + va, width, name, "bss", "startup.obj"))
+            slots[name] = offset
+        fixture(self.objects[1], 169, slots)
+        fixture(self.objects[2], 16, {"_RECT_NONE": 0})
+        offsets = (16, 40, 56, 64, 120, 8, 152, 84, 72, 104, 32, 128, 0, 88, 160, 136, 164, 96, 168, 24, 172)
+        positions = (0, 8, 24, 32, 40, 48, 56, 64, 72, 88, 104, 112, 120, 128, 136, 144, 156, 160, 168, 172, 176)
+        widths = (8, 16, 8, 8, 8, 8, 8, 4, 12, 16, 8, 8, 8, 8, 4, 12, 4, 8, 4, 4, 4)
+        slots = {}
+        for va, width, offset in zip(positions, widths, offsets):
+            name = {172: "?GameTimerInUse@@3_NA", 176: PACKET}.get(va, f"_t{va}")
+            self.rows.append((".bss", 0x00B0BD08 + va, width, name, "bss", "stats.obj"))
+            slots[name] = offset
+        fixture(self.objects[3], 176, slots)
+        self.rows.append((".bss", 0x00B0BCF8, 16, "_RECT_NONE", "bss", "statbtn.obj"))
+
+    def test_orders_both_runs_and_retains_relocations(self):
+        staged = stage(self.objects, self.out, self.placement)
+        for src, dst, size, anchor, offset in ((self.objects[0], staged[0], 164, "_c89E920", 32),
+                                               (self.objects[1], staged[1], 162, "_s165", 161),
+                                               (self.objects[3], staged[3], 180, PACKET, 176)):
+            before, after = CoffObject(src.read_bytes()), CoffObject(dst.read_bytes())
+            self.assertEqual(len(after.sections[0].data), size)
+            self.assertEqual(after.sections[1:], before.sections[1:])
+            self.assertEqual([s.value for s in after.symbols if s.name == anchor], [offset])
+        self.assertEqual(staged[2], self.objects[2])
+        self.assertEqual(stage(staged, self.out, self.placement), staged)
+
+    def test_rejects_partial_or_ambiguous_inputs(self):
+        for index in (0, 20, -2, -1):
+            partial = {"symbols": [row for row in self.rows if row != self.rows[index]]}
+            self.assertEqual(stage(self.objects, self.out, partial), self.objects)
+        doubled = self.objects + self.objects
+        self.assertEqual(stage(doubled, self.out, self.placement), doubled)
+        fixture(self.objects[3], 180, {"?GameTimerInUse@@3_NA": 172, PACKET: 175})
+        self.assertEqual(stage(self.objects, self.out, self.placement), self.objects)

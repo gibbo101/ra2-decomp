@@ -455,6 +455,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_readonly_data
     import native_readonly_literals
     import native_startup
+    import native_stats_bss
     import native_voc
     import native_vqa_data
     import retail_aliases
@@ -481,6 +482,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_voc.stage(objects, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
     objects = native_fastmath.stage(objects, out)
+    objects = native_stats_bss.stage(objects, out, placement)
     objects = native_vqa_data.stage(objects, out)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
