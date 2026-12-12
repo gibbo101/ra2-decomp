@@ -158,6 +158,10 @@ void SmudgeClass::Write_INI(CCINIClass & ini)
 	}
 }
 
+inline SmudgeClass::SmudgeClass(NoInitClass const & x) : BASECLASS(x)
+{
+}
+
 // FUNCTION: GAMEMD 0x006B4EA0
 HRESULT STDMETHODCALLTYPE SmudgeClass::Load(IStream *stream)
 {

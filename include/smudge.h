@@ -17,7 +17,7 @@ class SmudgeClass : public ObjectClass
 		SmudgeTypeClass * Class;
 
 		SmudgeClass(SmudgeTypeClass const * type, Coord const & pos = COORD_NONE, HousesType = HOUSE_NONE);
-		SmudgeClass(NoInitClass const & x) : BASECLASS(x) {};
+		inline SmudgeClass(NoInitClass const & x);
 		virtual ~SmudgeClass(void) override;
 
 		virtual HRESULT STDMETHODCALLTYPE GetClassID(CLSID * retval) override;
