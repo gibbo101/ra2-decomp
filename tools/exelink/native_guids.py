@@ -8,6 +8,7 @@ from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, SCN_LNK_COMDAT, read_symbols, truncate_section
 from hybrid import Retail
 from implib import _Names, _coff, _sym
+from native_readonly_data import BROWSER_IDS
 
 
 GUID_START, GUID_END = 0x007E94F0, 0x007E9B50
@@ -160,4 +161,61 @@ def stage(objects, out):
     result = [copies.get(path, path) for path in objects]
     boundary = objects.index(left) + 1 if rocket_names else objects.index(right)
     result.insert(boundary, guid_object)
+    return result
+
+
+# These browser GUIDs follow the last project vtables in the retail link.
+BROWSER_GUIDS = {
+    0x007F7C20: "_IID_IWOLBrowserEvent",
+    0x007F7C30: "_IID_IWOLBrowser",
+    0x007F7C60: "_CLSID_WOLBrowser",
+}
+
+
+def browser_interfaces(objects, extracted, read):
+    """Complete the three browser IIDs from the MIDL record used by the source-data link."""
+    # There is no incoming code reference to the Script IID. Verify the complete
+    # MIDL sequence, including the following type library and class identifiers.
+    if any(BROWSER_IDS[name] != guid for guid, name in extracted.items()):
+        return extracted
+    sequence = b"".join(BROWSER_IDS.values())
+    if read(min(BROWSER_GUIDS), len(sequence)) != sequence:
+        return extracted
+    script = "_IID_IWOLBrowserScript"
+    if any(script.encode() in path.read_bytes() for path in objects):
+        return extracted
+    return {**extracted, BROWSER_IDS[script]: script}
+
+
+def stage_browser(objects, out, read):
+    """Move the verified browser identifiers after XSurface in MIDL order."""
+    browsers = [path for path in objects if path.name == "webbrowser.obj"]
+    surfaces = [path for path in objects if path.name == "xsurface.obj"]
+    if len(browsers) != 1 or len(surfaces) != 1:
+        return objects
+    browser, = browsers
+    surface, = surfaces
+    if objects.index(browser) >= objects.index(surface):
+        return objects
+
+    expected = {read(address, GUID_SIZE): name for address, name in BROWSER_GUIDS.items()}
+    if len(expected) != len(BROWSER_GUIDS):
+        return objects
+    remaining, extracted = extract(browser.read_bytes(), expected)
+    if extracted != expected:
+        return objects
+    extracted = browser_interfaces(objects, extracted, read)
+    order = list(BROWSER_IDS)
+    ordered = sorted(extracted, key=lambda guid: order.index(extracted[guid]))
+    directory = out / "browser-guids"
+    directory.mkdir(parents=True, exist_ok=True)
+    copy = directory / browser.name
+    copy.write_bytes(remaining)
+    strings = _Names()
+    names = [_sym(strings, extracted[guid], index * GUID_SIZE, 1, CLASS_EXTERNAL)
+             for index, guid in enumerate(ordered)]
+    tail = directory / "browser-guid-tail.obj"
+    tail.write_bytes(_coff([(".rdata", 0x40400040, b"".join(ordered), [])], names, bytes(strings.table)))
+    result = [copy if path == browser else path for path in objects]
+    result.insert(result.index(surface) + 1, tail)
     return result

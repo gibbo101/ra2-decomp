@@ -521,6 +521,8 @@ def stage_retail_data(objects, objdir, out, placement):
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
     objects = native_wol_data.stage(objects, out, placement, rows)
     objects = native_empty_strings.stage(objects, out, placement, read_retail)
+    if read_retail is not None:
+        objects = native_guids.stage_browser(objects, out, read_retail)
     return winasm_order.stage(objects, objdir, out, rows)
 
 
