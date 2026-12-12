@@ -5,10 +5,10 @@
 
 #include "always.h"
 #include "geometry.h"
+#include "_tactica.h"
 #include "tunnel.h"
 #include "_map.h"
 #include "_rules.h"
-#include "_tactica.h"
 #include "anim.h"
 #include "cell.h"
 #include "combat.h"
