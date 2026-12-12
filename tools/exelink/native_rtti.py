@@ -229,6 +229,22 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
     return numbers
 
 
+def house_prefix(raw, obj, candidates, earlier, read_retail):
+    """Verify all 15 House descriptors but leave the three TeamType descriptors in place."""
+    start, end = RUNS["house.obj"]
+    # CodeView ends with Vector instead of TypeList, putting TXT_LOW_POWER
+    # four bytes later. Order the prefix separately to preserve
+    # the addresses of the following strings.
+    order = verified_order(raw, obj, candidates, earlier, start, end, read_retail,
+                           compiled_ends=(0x00824717,))
+    if len(order) != 15 or max(order[:12]) > min(order[12:]):
+        return []
+    # The next aligned descriptor must absorb the difference between
+    # HouseClass and the StartingTechno vector at the end of the prefix.
+    boundary = 0x00824680
+    return verified_order(raw, obj, candidates, earlier, start, boundary, read_retail,
+                          trailing_strings=boundary)
+
 
 def next_descriptor_alignment(path, earlier):
     """Read the first writable contribution of the object following AStar."""
@@ -360,6 +376,8 @@ def stage(objects, out, placement=None):
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
+                if not group and path.name == "house.obj":
+                    group = house_prefix(raw, obj, candidates, earlier, retail.fill)
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
