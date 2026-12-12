@@ -968,6 +968,8 @@ address,name,symbol,evidence
 0x00B73E10,g_UserChannels,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st clear; static-init order (1st ArrayList<Channel>)
 0x00B76468,g_CurrentServerIndex,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot after RA2 match-state block; confirmed: OnServerList = 0 / = chat_server_index = TibSun L2727/2752, FUN_00797640 (Request_WDT_Server_List) = 0 = TibSun L10260"
 0x00B76530,g_UserLocales,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear after locale queue; static-init order after g_WDTTeamLookupQueue
+0x00B77E44,g_GameChannelListSortMode,?DAT_00B77E44@@3HA,The channel filter reads the selected order at 0x00781131. The list rebuild at 0x0078152B uses it to select one or two passes over g_GameChannelList.
+0x00B77E48,g_UserListSortMode,?DAT_00B77E48@@3HA,The user insertion dispatch reads this mode at 0x00783071. The dialog toggles name order at 0x0078C4BF and ladder rank at 0x0078C51B. The third control at 0x0078C577 sorts by squad abbreviation.
 0x00B77E4C,g_IsChannelCreator,,WOL_Wait_Callback (L1343 vs TibSun L1087) PumpGameopts/SetChannelExInfo gate = TibSun L1248/1251; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; Handle_User_Leave '= 0' = TibSun L4740
 0x00B73BE8,s_TempChannel,,OnChannelJoin CHAT_E_CHANNELDOESNOTEXIST loops compare it against g_UserChannels/g_GameChannelList (src 14655/14662 = ts 3262/3269); Request_Channel_Join assigns it before RequestChannelJoin (src 4359 = ts 5450 Join_Lobby); TibSun declares it non-static despite the s_ prefix
 0x00B778D8,g_Servers,,"static-init order (first list, ArrayList<Server>, the only one) = TibSun L150 order; confirmed: OnServerList IRC addTail = TibSun L2726, Request_WDT_Server_List setEmpty = TibSun L10259"
