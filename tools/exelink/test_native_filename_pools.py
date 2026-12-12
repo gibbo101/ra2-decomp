@@ -32,6 +32,30 @@ def fixture(order, *, reference=False):
 
 
 class FilenamePoolTests(unittest.TestCase):
+    def test_dialog_literals_move_as_verified_sections(self):
+        from native_filename_pools import order_dialog_literals
+
+        writer = ObjectWriter()
+        parts = (b"ComboDropWin\0", b"msctls_hotkey32\0", b"c%ce_i.pcx\0", "...\0".encode("utf-16le"),
+                 b"Scrollbar\0", b"Dropd=%p  Master=%p  Dlg=%p\0", b"Looping movie\n\0")
+        addresses = (0x008357A0, 0x00835804, 0x00835968, 0x008357D8, 0x008357B0, 0x008357BC, 0x00835958)
+        retail = {a: s + bytes(-len(s) % 4) for a, s in zip(addresses, parts)}
+        for i, payload in enumerate(parts):
+            writer.sections.append((".data", WRITABLE_STRING, payload, [f"??_C@{i}"], True))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        for index, name, *_ in read_symbols(raw):
+            if name.startswith("??_C@"):
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+        def read(address, size):
+            return retail[address][:size]
+
+        ordered = order_dialog_literals(raw, read)
+        self.assertEqual([s.data for s in CoffObject(ordered).sections], [parts[i] for i in (0, 4, 5, 3, 1, 6, 2)])
+        self.assertEqual(order_dialog_literals(ordered, read), ordered)
+        retail[0x008357B0] = b"Scrollbar\0\0!"
+        self.assertEqual(order_dialog_literals(raw, read), raw)
+
     def test_requires_complete_retail_run_including_alignment(self):
         available = literals(fixture((0, 1)))
         self.assertEqual(match_pool(available, NAMES[0], 100, 112, 2, lambda *_: CD), RUN)
