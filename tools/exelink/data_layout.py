@@ -227,7 +227,7 @@ def code_references(obj, bases):
                 yield bases[sec.number] + rel.offset, normal_name(target.name), addend
 
 
-def object_symbols(objects, rows, image, *, members=(), contributions=(), references=None):
+def object_symbols(objects, rows, image, *, members=(), contributions=(), references=None, bss_bases=None):
     """{(object, normal name): linked VA} for the data definitions of each object whose
     section's base the map or a relocation reveals."""
     listed = defaultdict(list)
@@ -260,11 +260,31 @@ def object_symbols(objects, rows, image, *, members=(), contributions=(), refere
             key = (owner, normal_name(sym.name))
             if sym.section in bases and key[1] not in shared:
                 found.setdefault(key, bases[sym.section] + sym.value)
+                if bss_bases is not None and sec.flags & SCN_UNINITIALISED:
+                    bss_bases.add((sec.name, bases[sym.section]))
             elif key[1] in shared:
                 ambiguous.add(key)
     for key in ambiguous:
         found.pop(key, None)
     return found
+
+
+def linked_bss_start(image, contributions, bss_bases):
+    """LINK retains input group names after /MERGE. Walk back from the first
+    .bss group over preceding groups in the same PE section only when a
+    placed uninitialised COFF section proves the group's name and base."""
+    groups = sorted((va, name, size) for name, va, size in contributions if size)
+    for i, (va, name, size) in enumerate(groups):
+        if name.split("$")[0] != ".bss":
+            continue
+        for _, start, length, _, _ in image.sections:
+            if start <= va and va + size <= start + length:
+                for base, group, count in reversed(groups[:i]):
+                    if base < start or base + count > va or (group, base) not in bss_bases:
+                        break
+                    va = base
+                return va
+    return 0
 
 
 def locate(placed, rows, symbols):
@@ -637,8 +657,9 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     contributions, rows = read_map(map_text)
     _, qualified_rows = read_map(map_text, qualify_libraries=True)
     references = [] if linked and all(va == target for va, target in linked.items()) else None
+    bss_bases = set()
     symbols = object_symbols(objects, qualified_rows, image, members=library_objects(archives, qualified_rows),
-                             contributions=contributions, references=references)
+                             contributions=contributions, references=references, bss_bases=bss_bases)
     project = {p.name.lower() for p in objects}
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
@@ -649,7 +670,7 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     initialised_end = max((s["va"] + s["size"] for s in ordinary if s["kind"] != "bss" and s["va"] >= data_start),
                           default=data_start)
     retail_bss = min((s["va"] for s in ordinary if s["kind"] == "bss" and s["va"] >= initialised_end), default=0)
-    linked_bss = next((va for name, va, _ in contributions if name == ".bss"), 0)
+    linked_bss = linked_bss_start(image, contributions, bss_bases)
     starts = {".rdata": (retail.section(".rdata")[1], image.section(".rdata")[1] if image.section(".rdata") else 0),
               ".data": (data_start, image.section(".data")[1] if image.section(".data") else 0),
               ".bss": (retail_bss, linked_bss)}
