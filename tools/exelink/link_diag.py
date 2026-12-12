@@ -496,7 +496,9 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_filename_pools
     import native_guids
     import native_inheritance
+    import native_mainopt_data
     import native_network_ports
+    import native_overlay_data
     import native_rtti
     import native_rules_data
     import native_scalar_data
@@ -509,7 +511,9 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
     objects = native_astar_data.stage(objects, out)
+    objects = native_mainopt_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
+    objects = native_overlay_data.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
     return winasm_order.stage(objects, objdir, out, project_rows())
 
