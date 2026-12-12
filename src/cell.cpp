@@ -37,6 +37,7 @@
 #include "inline.h"
 #include "ion.h"
 #include "isotype.h"
+#include "lepton.h"
 #include "light.h"
 #include "lightcalc.h"
 #include "lightcon.h"
@@ -2073,9 +2074,7 @@ int CellClass::Reduce_Wall(int damage)
 // FUNCTION: GAMEMD 0x004810A0
 int CellClass::Spot_Index(Coord const & coord)
 {
-	Point2D rel;
-	rel.X = coord.X & (CELL_LEPTON_W-1);
-	rel.Y = coord.Y & (CELL_LEPTON_H-1);
+	Point2D rel(Coord_XLepton(coord), Coord_YLepton(coord));
 
 	if (Distance(rel, Point2D(CELL_LEPTON/2,CELL_LEPTON/2)) < 60) {
 		return(0);
