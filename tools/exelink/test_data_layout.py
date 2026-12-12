@@ -115,6 +115,32 @@ class LocateTests(unittest.TestCase):
                                  (0x403020, "tzset.obj"), (None, None)])
 
 
+class AliasTests(unittest.TestCase):
+    def resolve(self, *, second=0x403000, body=b"abcd", prefix=b"\x8b\x15", providers=("x.obj",)):
+        def build(data, target, other, opcode):
+            text = b"\x8b\x15" + struct.pack("<I", target + 4) + opcode + struct.pack("<I", other - 4) + b"\x90\xc3"
+            return data_layout.Image(pe([(".text", 0x1000, text), (".data", target - 0x400000, data)]))
+
+        retail = build(b"abcd", 0x402000, 0x402000, b"\x8b\x15")
+        image = build(body, 0x403000, second, prefix)
+        entries = [symbol("_old", 0x402000), symbol("_existing", 0x402000)]
+        locations = [(None, None), (0x404000, "b.obj")]
+        refs = [(0x401002, "_new", 4), (0x401008, "_new", 0xfffffffc)]
+        definitions = {(owner, "_new"): 0x403000 for owner in providers}
+        data_layout.locate_aliases(entries, locations, refs, [], definitions, retail, image)
+        self.assertEqual(locations[1], (0x404000, "b.obj"))
+        return locations[0]
+
+    def test_renamed_storage_uses_both_positive_and_negative_addends(self):
+        self.assertEqual(self.resolve(), (0x403000, "x.obj"))
+
+    def test_renamed_storage_requires_consistent_sites_owner_and_complete_bytes(self):
+        for change in (dict(second=0x403004), dict(body=b"abcx"), dict(prefix=b"\x8b\x05"),
+                       dict(providers=()), dict(providers=("x.obj", "y.obj"))):
+            with self.subTest(change=change):
+                self.assertEqual(self.resolve(**change), (None, None))
+
+
 class SectionBaseTests(unittest.TestCase):
     def obj(self):
         sec = lambda n, name, flags, data=b"", relocs=(): SimpleNamespace(
@@ -152,6 +178,31 @@ class SectionBaseTests(unittest.TestCase):
         data = [symbol("_counter", 0x7000, obj="LIBCMT.LIB(a.obj)", project=False),
                 symbol("_counter", 0x7004, obj="COMSUPP.LIB(a.obj)", project=False)]
         self.assertEqual(data_layout.locate(data, [], symbols), [(0x403104, "a.obj"), (0x403204, "a.obj")])
+
+    def test_archive_prefix_uses_the_numbered_section_and_its_own_library(self):
+        obj = self.obj()
+        obj.sections[1].name = ".rdata$1"
+        rows = [("libcmt:a.obj", "_shown", 0x403108)]
+        symbols = data_layout.object_symbols([], rows, None, members=[("libcmt:a.obj", obj)])
+        owner = "LIBCMT.LIB(a.obj)"
+        data = [symbol(f"{owner}:.rdata[2]", 0x7000, obj=owner),
+                symbol(f"{owner}:.rdata[3]", 0x7010, obj=owner),
+                symbol(f"{owner}:.rdata[2]", 0x7020, obj="OTHER.LIB(a.obj)")]
+        self.assertEqual(data_layout.locate(data, [], symbols),
+                         [(0x403100, "a.obj"), (None, None), (None, None)])
+
+    def test_archive_crt_slot_requires_one_pointer_in_its_subgroup(self):
+        obj = self.obj()
+        sec = obj.sections[1]
+        sec.name = ".CRT$XIC"
+        sec.data = bytes(4)
+        sec.relocs = [SimpleNamespace(offset=0, symbol=1, type=data_layout.REL_DIR32)]
+        image = SimpleNamespace(dword={0x403000: 0x401008, 0x403004: 0x401008}.get)
+        bases = {1: 0x401000}
+        data_layout.archive_slots(obj, bases, [(".CRT$XIC", 0x403000, 8)], image)
+        self.assertNotIn(2, bases)
+        data_layout.archive_slots(obj, bases, [(".CRT$XIC", 0x403000, 4), (".CRT$XIY", 0x403004, 4)], image)
+        self.assertEqual(bases[2], 0x403000)
 
     def test_a_static_data_name_the_map_lists_elsewhere_is_no_anchor(self):
         image = SimpleNamespace(dword=lambda va: None)
