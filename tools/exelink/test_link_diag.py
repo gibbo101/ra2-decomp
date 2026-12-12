@@ -130,6 +130,13 @@ class LinkDiagTests(unittest.TestCase):
                 link_diag.main(["--strict", "--out", str(out), *extra])
         return rsps
 
+    def test_strict_link_does_not_report_a_previous_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "strict.map").write_text("previous image")
+            self.strict_rsp(out)
+            self.assertNotIn("layout", json.loads((out / "report.json").read_text()))
+
     def test_retail_debug_keeps_codeview_in_the_image(self):
         with tempfile.TemporaryDirectory() as tmp:
             plain, = self.strict_rsp(Path(tmp))
@@ -156,10 +163,14 @@ class LinkDiagTests(unittest.TestCase):
             thunks = out / "native-crt/KERNEL32.LIB"
             with (patch.object(link_diag.paths, "WORK", Path(tmp)),
                   patch.object(link_diag.paths, "TAIL_LAYOUT", layout),
-                  patch.object(link_diag, "retail_object_order", return_value=[]),
+                  patch.object(link_diag, "stage_retail_inputs", return_value=[]) as inputs,
+                  patch.object(link_diag, "stage_retail_data", return_value=[]) as data,
+                  patch.object(link_diag.paths, "dxguid_override", return_value=None),
                   patch("native_resources.build", return_value=out / "resources.obj"),
                   patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
                 args, = self.strict_rsp(out, ["--retail-link"])
+            inputs.assert_called_once()
+            data.assert_called_once()
             self.assertEqual(crt.call_args.args[0], {"schema": 1})
             self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
             self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)

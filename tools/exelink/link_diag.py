@@ -41,7 +41,7 @@ Usage:
 """
 
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 from functools import cache
 import json
 import os
@@ -525,6 +525,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
     image.unlink(missing_ok=True)
+    image.with_suffix(".map").unlink(missing_ok=True)
     flags = ["/OPT:REF", "/OPT:NOICF"] if strict else ["/FORCE", "/OPT:NOREF"]
     if opt:
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
