@@ -56,6 +56,100 @@ def empty_string_comdat(raw, obj, section):
     return len(definitions) == 1 and raw[table + 18 * (definitions[0] + 1) + 14] == COMDAT_ANY
 
 
+# The six CD contributions have identical geometry constants, including
+# twelve bytes for CELL_CENTER_COORD directly before BRIDGE_LEPTON_HEIGHT.
+GEOMETRY_BLOCKS = {
+    "cargo.obj": 0x0089E180, "carry.obj": 0x0089E200, "ccini.obj": 0x0089E290,
+    "delay.obj": 0x008A00B8, "drive.obj": 0x008A0758, "droppod.obj": 0x008A07E8,
+}
+
+
+def order_geometry_block(raw, entries, begin):
+    """Join the verified CD runs without changing the 128-byte contribution."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(blocks) != 1 or len(blocks[0].data) != 128 or section_alignment(raw, blocks[0].number) != 8:
+        return raw
+    positions = {normal_name(s.name): s.value for s in obj.symbols
+                 if s.section == blocks[0].number and s.name != ".bss"}
+    slots = sorted(entries)
+    widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
+    if [w for _, w, _ in slots] != widths or len(positions) != len(slots):
+        return raw
+    cursor = begin
+    for address, width, _ in slots:
+        if address != cursor:
+            return raw
+        cursor += width
+
+    offsets = [positions.get(name) for _, _, name in slots]
+    if offsets == [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]:
+        # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
+        # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
+        runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
+    elif offsets == [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]:
+        # RAD_90 and COORD_NONE agree on the same displacement. Wrap
+        # LEPTONS_PER_PIXEL and LEVEL_LEPTON_H into the first aligned slots.
+        runs = [(12, 14, 0), (0, 12, 16)]
+    else:
+        return raw
+    bindings = {}
+    for first, end, start in runs:
+        for address, width, name in slots[first:end]:
+            bindings[name] = start + address - slots[first][0], width
+    return reorder(raw, bindings, (0, 128, 128))
+
+
+def order_surface_colors(raw, entries):
+    """Restore the adjacent clipper, channel shifts, brightness masks and two flags."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
+    if len(blocks) != 1 or len(blocks[0].data) != 1267 or section_alignment(raw, blocks[0].number) != 8:
+        return raw
+    positions = {normal_name(s.name): s.value for s in obj.symbols
+                 if s.section == blocks[0].number and s.name != ".bss"}
+    slots = {va: (positions.get(name), size) for va, size, name in entries}
+    if len(slots) != 36 or len(entries) != 36 or len(positions) != 36:
+        return raw
+
+    # The two layouts share the gradient table, center coordinate and tail.
+    # Check the original split of the color run before moving any definition.
+    start = 0x008A0DC8
+    expected = [(1232, 4), (1224, 4)] + [(i, 4) for i in range(1236, 1260, 4)]
+    expected += [(1260, 2), (1262, 2), (1264, 2), (1116, 1), (1172, 1)]
+    end = start + 40
+    if ([slots[a] for a in sorted(slots) if start <= a < end] != expected
+            or slots.get(0x008A0980) != (88, 1028) or slots.get(0x008A0DB0) != (1184, 12)
+            or slots.get(0x008A0DBC) != (1228, 4) or slots.get(0x008A0DC0) != (1136, 8)
+            or slots.get(0x008A0DF1) != (1266, 1)):
+        return raw
+    targets = {0x008A0DBC: 1196}  # BRIDGE_LEPTON_HEIGHT follows CELL_CENTER_COORD.
+    if slots.get(0x008A009C) == (16, 4):
+        # Exchange the four opening groups for the complete 40-byte run.
+        # Keep the palette, RAD_90, RECT_NONE and RAD_60 in CD order at the tail.
+        if (slots.get(0x008A0970) != (8, 8) or slots.get(0x008A0928) != (24, 8)
+                or slots.get(0x008A0930) != (32, 16)):
+            return raw
+        targets.update({0x008A009C: 1224, 0x008A0928: 1232, 0x008A0930: 1240, 0x008A0970: 1256})
+        first, cursor = start, 8
+    elif slots.get(0x008A009C) == (1128, 4):
+        # Keep LEVEL_LEPTON_H at +1232. The last eight bytes of masks and
+        # flags fit immediately before it, leaving room for all six shifts.
+        first, cursor = 0x008A0DE8, 1224
+    else:
+        return raw
+    address = start
+    for _, width in expected:
+        if slots.get(address, (None, 0))[1] != width:
+            return raw
+        targets[address] = cursor + (address - first) % 40
+        address += width
+    bindings = {name: (targets.get(va, positions.get(name)), width) for va, width, name in entries}
+    if set(bindings) != set(positions):
+        return raw
+    return reorder(raw, bindings, (0, 1267, 1267))
+
+
 def reorder(raw, bindings, extent=None, reserved=()):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
@@ -296,8 +390,29 @@ def stage(objects, objdir, out, placement):
     for address, size, name, owner in rows:
         by_owner[owner].append((address, size, name))
     retail = Retail(paths.RETAIL)
-    data_start, virtual_size, _, raw_size = retail.by_name[".data"]
     object_names = Counter(obj.name for obj in objects)
+    staged = stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names)
+    for index, path in enumerate(staged):
+        if object_names[path.name] != 1:
+            continue
+        if path.name == "dsurface.obj":
+            raw = path.read_bytes()
+            ordered = order_surface_colors(raw, by_owner[path.name])
+        elif path.name in GEOMETRY_BLOCKS:
+            raw = path.read_bytes()
+            ordered = order_geometry_block(raw, by_owner[path.name], GEOMETRY_BLOCKS[path.name])
+        else:
+            continue
+        if ordered != raw:
+            target = out / "retail-bss-runs" / path.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(ordered)
+            staged[index] = target
+    return staged
+
+
+def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names):
+    data_start, virtual_size, _, raw_size = retail.by_name[".data"]
     qualified_names = Counter(obj.parent.name + "/" + obj.name for obj in objects)
 
     staged = []
