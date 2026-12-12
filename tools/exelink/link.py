@@ -131,6 +131,12 @@ def equal_rows(objdir, index, manifest, retail):
 
 def run(objdir, out, hybrid=False, source_data=False, search=(), source_resources=False):
     out.mkdir(parents=True, exist_ok=True)
+    # A failed build or a change of link mode must not leave a previous
+    # image's successful verification beside this run's outputs.
+    for name in ("placement.json", "data_linked_diff.json", "link_report.json",
+                 "mapcheck.json", "tailcheck.json", "compare.json"):
+        (out / name).unlink(missing_ok=True)
+    link_diag.object_paths(objdir)  # Same complete-build check as the unpinned link.
     retail = None
     linked_diff = {}
     reject = set()   # (VA, size) of source-placed data that did not come out equal to the original's bytes
@@ -153,7 +159,8 @@ def run(objdir, out, hybrid=False, source_data=False, search=(), source_resource
         index = json.loads((objdir / "objects.json").read_text())
         pe, _, pe_sections = pindata.load_retail()
         pin_plan = pindata.derive(objdir, index, equal_rows(objdir, index, load_manifest(), retail), pe, pe_sections)
-    for _ in range(MAX_ROUNDS + 4):
+    limit = MAX_ROUNDS + 4
+    for _ in range(limit):
         result = stubgen.plan(objdir, library_names, out / "stubs", extra, pin_data=pin_data, pin_plan=pin_plan,
                               order_tail=order_tail, libdir=paths.LIBDIR, retail=retail,
                               source_data=source_data, data_reject=reject, data_search=search,
@@ -170,28 +177,35 @@ def run(objdir, out, hybrid=False, source_data=False, search=(), source_resource
             includes = result["order_symbols"]
         if source_resources:
             objects = [resource_obj] + objects
+        # LINK can leave outputs behind even on an unsuccessful round.
+        image, map_file = out / "image.exe", out / "image.map"
+        image.unlink(missing_ok=True)
+        map_file.unlink(missing_ok=True)
         code, log = link(objects, library_order(bink), out, includes)
+        if code == 0 and not (image.is_file() and map_file.is_file()):
+            raise RuntimeError("LINK reported success without writing both image.exe and image.map")
         unresolved, duplicates = link_diag.parse_link_log(log)
         rounds.append({"exit": code, "unresolved": len(unresolved), "duplicates": len(duplicates)})
         new = set(unresolved) - extra
         if source_data and code == 0 and not new:
             # a source-placed piece the linker put somewhere else, or filled differently, gives its place back
-            bad = datasource.verify_image((out / "image.exe").read_bytes(), result["_data_pieces"], retail)
+            bad = datasource.verify_image(image.read_bytes(), result["_data_pieces"], retail)
             rounds[-1]["data_pieces_differing"] = len(bad)
             if bad:
+                if len(rounds) == limit:
+                    raise RuntimeError(f"source data still differs after {len(rounds)} link rounds")
                 reject |= set(bad)
                 linked_diff.update({f"0x{va:X}+{size}": [list(d) for d in diffs] for (va, size), diffs in bad.items()})
                 continue
         if not new:
             break
         extra |= new
-    if hybrid:
+    if hybrid and code == 0:
         placement = [[".text", va, size, origin, name] for va, size, origin, name in result["text_pieces"]]
-        if source_resources and code == 0:
+        if source_resources:
             rsrc_pack.check_image(out / "image.exe", retail)
             placement.extend(resource_pieces)
-        if code == 0:
-            placement.extend(linker_padding)
+        placement.extend(linker_padding)
         symbols = []
         for p in result.get("_data_pieces", ()):
             section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
@@ -247,7 +261,7 @@ def main(argv=None):
     print(f"ordered entries {summary['ordered_entries']} (matched {summary['matched_placed']}, "
           f"stubs {summary['stubs_placed']}); demoted to original bytes "
           f"{len(summary['hybrid_rows_demoted_to_retail_bytes'])}")
-    if not (out / "image.map").is_file():
+    if summary["link_exit_code"] != 0 or not (out / "image.map").is_file():
         return 1
     check = mapcheck.check(out / "image.map", out / "stubs/plan.json")
     (out / "mapcheck.json").write_text(json.dumps(check, indent=1) + "\n")
@@ -258,9 +272,8 @@ def main(argv=None):
         (out / "tailcheck.json").write_text(json.dumps(tail, indent=1) + "\n")
         print(f"library tail: {tail['at_retail_address']} of {tail['symbols']} symbols at their original addresses "
               f"({tail['displaced']} displaced, {tail['not_in_map']} not in map)")
-        if summary["link_exit_code"] == 0:
-            return compare_image.main([str(out / "image.exe"), "--json", str(out / "compare.json")])
-    return 0 if summary["link_exit_code"] == 0 else 1
+        return compare_image.main([str(out / "image.exe"), "--json", str(out / "compare.json")])
+    return 0
 
 
 if __name__ == "__main__":
