@@ -156,6 +156,27 @@ class CrtIdentTests(unittest.TestCase):
             with self.subTest(rows=rows):
                 self.assertFalse(crt_ident.catalogue_sections([section], tail, rows, base))
 
+    def test_archive_census_distinguishes_wrappers_by_import_slot(self):
+        base = 0x400000
+        tail = b"\xff\x15" + struct.pack("<I", 0x5000) + b"\xff\x15" + struct.pack("<I", 0x5004)
+        sections, rows = [], []
+        for i, symbol in enumerate(("_R", "_W")):
+            (sec,) = crt_ident.code_sections(obj_with_text(b"\xff\x15\0\0\0\0", [2], "__imp_" + symbol, 6))
+            sec.update(id=i, cands=[0, 6], library="lib.lib", member="check.obj", symbols=[(symbol, 0, True)])
+            sections.append(sec)
+            rows.append({"address": hex(base + i * 6), "size": "6", "symbol": symbol,
+                         "library": "lib.lib", "object": "check.obj"})
+        slots = [(0x5000, "_R"), (0x5004, "_W")]
+        for imports, expected in (
+            (slots, {0: 0, 1: 6}),
+            ([], {}),
+            ([(0x5004, "_R"), (0x5000, "_W")], {}),
+            (slots + [(0x5008, "_R")], {1: 6}),
+        ):
+            with self.subTest(imports=imports):
+                actual = crt_ident.catalogue_sections(sections, tail, rows, base, imports=imports)
+                self.assertEqual(actual, expected)
+
     def test_archive_census_validates_data_pointer_and_addend(self):
         (section,) = crt_ident.code_sections(obj_with_text(b"\xa1\xfc\xff\xff\xff\xc3", [1], "_locale", 6))
         self.assertEqual(section["pointers"], [(1, "_locale")])
