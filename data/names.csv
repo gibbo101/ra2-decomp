@@ -1488,6 +1488,7 @@ address,name,symbol,evidence
 0x00B7883C,??A?$IndexClass@HPBVCommandClass@@@@QBEABQBVCommandClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPBVCommandClass@@@@QBEABQBVCommandClass@@ABH@Z@4PBV2@B,4 references across 3 translation units agree on this base
 0x00A8B1F8,NewMaxAheadFrame1,?NewMaxAheadFrame1@@3HA,4 references across 3 translation units agree on this base
 0x00A8B1DC,NewMaxAheadFrame2,?NewMaxAheadFrame2@@3HA,4 references across 3 translation units agree on this base
+0x00822CF0,UnknownGlobalBool,?UnknownGlobalBool@@3_NA,TibSun globals.cpp initializes this flag before DrawShapeShadows. A unique run from AuthenticAMD through BuildLevel contains the three true bytes at YR 0x00822CF0 and RA2 1.006 0x007D88D4.
 0x00822CF1,DrawShapeShadows,?DrawShapeShadows@@3_NA,4 references across 3 translation units agree on this base
 0x00822CF2,MoveFeedback,?MoveFeedback@@3_NA,4 references across 2 translation units agree on this base
 0x00A83ED0,MirrorList,?MirrorList@@3V?$QueueClass@VEventClass@@$0BAA@@@A,Matched initializer _$E375 in src/globals.cpp initializes it; 4 references in 1 matched function agree
