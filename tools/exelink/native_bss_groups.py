@@ -14,10 +14,17 @@ from data_layout import normal_name
 # have different last definitions in the two verified input layouts.
 RUNS = {
     "_astar2.obj": (0, 24, 0x0087F628, 0x0087F5B0),
+    "_vanim.obj": (80, 168, 0x008873E0, 0x00887400),
     "airctype.obj": (0, 24, 0x00889F28, 0x00889ED0),
+    "bullet.obj": (16, 64, 0x0089DE00, 0x0089DDF4),
+    "campscor.obj": (128, 264, 0x0089E018, 0x0089E034),
     "capturemanager.obj": (64, 88, 0x0089E170, 0x0089E138),
     "conquer.obj": (32, 152, 0x0089E930, 0x0089E990),
     "const.obj": (56, 624, 0x0089E9F0, 0x0089EC20),
+    "disklaser.obj": (176, 240, 0x008A0260, 0x008A0250),
+    "dsurface.obj": (16, 1136, 0x008A0928, 0x008A009C),
+    "empulse.obj": (64, 160, 0x008A3890, 0x008A38B0),
+    "enviro.obj": (0, 128, 0x008A3950, 0x008A38E0),
     "gdlgsupp.obj": (344, 400, 0x008B40A0, 0x008B40A8),
     "gscreen.obj": (64, 136, 0x00A8EF48, 0x008A0E10),
     "house.obj": (40, 248, 0x00A8EFE0, 0x00A8F038),
@@ -30,8 +37,11 @@ RUNS = {
     "modemhst.obj": (72, 120, 0x00ABF100, 0x00ABF0F0),
     "mouse.obj": (24, 120, 0x00ABF248, 0x00ABF294),
     "multiplayerteam2.obj": (8, 88, 0x00ABFE80, 0x00ABFE90),
+    "nullmgr.obj": (8, 168, 0x00AC12F0, 0x00AC1300),
+    "objtype.obj": (0, 64, 0x00AC1440, 0x00AC1430),
     "ownrdraw.obj": (872, 12136, 0x00AC48D4, 0x00AC4898, 0x00AC48C0),
     "parasite.obj": (0, 120, 0x00AC4960, 0x00AC4930),
+    "progress.obj": (24, 264, 0x00AC4FE0, 0x00AC5010),
     "radar.obj": (0, 64, 0x00B048A8, 0x00B04970),
     "restate.obj": (8, 136, 0x00B04CD0, 0x00B04D20),
     "rules.obj": (8, 32, 0x00B05360, 0x00B05380),
@@ -47,9 +57,75 @@ RUNS = {
     "voc.obj": (8, 136, 0x00B1D358, 0x00B1D318),
     "waypoint.obj": (88, 120, 0x00B72654, 0x00B72620),
     "webbrowser.obj": (64, 88, 0x00B72D00, 0x00B72CC8),
+    "windlg.obj": (528, 568, 0x00B72F54, 0x00B72F48),
     "winstub.obj": (24, 120, 0x00B73570, 0x00B732F8),
+    "wolpersonainformation.obj": (24, 136, 0x00B73590, 0x00B735F0),
     "wolpersonainformation2.obj": (0, 96, 0x00B73648, 0x00B73630),
+    "wonline.obj": (1160, 17688, 0x00B73680, 0x00B778F8),
+    "worlddom.obj": (16, 56, 0x00B77EF8, 0x00B77ED0),
+    "wsproto.obj": (0, 104, 0x00B78070, 0x00B78040),
 }
+
+
+# Once the two button shapes are owned by TxtLabel2, the OwnerDraw
+# SubclassProcs dictionary is the last complete group before the component
+# masks. Keep the SysTab buffer with its preceding guard, and the two colors
+# from opposite ends of the CD block, in their existing compiled slots.
+OWNER_RUN = (0, 12208, 0x00AC4830, 0x00AC18C0)
+OWNER_FIXED = {
+    32: ((0x00AC461C, 4), (0x00AC462C, 516)),
+    12144: ((0x00AC48B0, 4), (0x00AC184C, 4)),
+}
+
+
+# In the two compiled WOL layouts the timer and its guard occupy independent
+# groups. Keep both, the detached kick message and the group ending with the
+# unbound OLE initializer at their compiled offsets. Only regular WOL globals
+# can fill the intervals between these groups.
+WOL_OLE = "?g_OLEInitializer@@3VOLEInitializer@@A"
+
+
+def wol_groups(size):
+    timer, guard = {18604: (1848, 13632), 18596: (1552, 13624)}[size]
+    return {
+        timer: ((0x00B78608, 8),),
+        timer + 16: ((0x00B778F4, 4), (0x00B785C0, 64), (0x00B73684, 76)),
+        guard: ((0x00B78600, 1), (0x00B76AF0, 3), (0x00B76AF4, 4)),
+        guard + 8: ((0x00B76188, 12), (0, 4)),
+    }
+
+
+def fit_groups(groups, fixed, start, end):
+    """Fill each open interval with the earliest CD groups that fit in it."""
+    pending = []
+    retained = {}
+    for group in groups:
+        offset = group[0][1].value
+        if offset in fixed:
+            if tuple((va, size) for va, _, size in group) != fixed[offset]:
+                return []
+            retained[offset] = group
+        else:
+            pending.append(group)
+    if retained.keys() != fixed.keys():
+        return []
+    pending.sort(key=lambda group: min(va for va, _, _ in group))
+    result = []
+    cursor = start
+    for limit in [*sorted(retained), end]:
+        while cursor < limit:
+            for index, group in enumerate(pending):
+                width = sum(size for _, _, size in group)
+                if cursor + width <= limit:
+                    result.append(pending.pop(index))
+                    cursor += width
+                    break
+            else:
+                return []
+        if limit in retained:
+            result.append(retained[limit])
+            cursor += sum(size for _, _, size in retained[limit])
+    return result if not pending and cursor == end else []
 
 
 def order_groups(raw, entries, run):
@@ -63,6 +139,22 @@ def order_groups(raw, entries, run):
     if len(sections) != 1:
         return raw
     section, = sections
+    fixed = {}
+    wol = run == RUNS["wonline.obj"]
+    if wol:
+        size = len(section.data)
+        if size not in (18604, 18596):
+            return raw
+        end = size - 916
+        fixed = wol_groups(size)
+    if run == RUNS["ownrdraw.obj"] and len(section.data) == 12218:
+        start, end, first, *last = OWNER_RUN
+        fixed = OWNER_FIXED
+    elif run == RUNS["txtlabel2.obj"] and len(section.data) == 924:
+        # With the two button shapes present, include the adjacent palette
+        # groups but keep CELL_SLOPE_ANGLE in its original aligned slot.
+        start, first = 744, 0x00B0FD00
+        fixed = {896: ((0x00B0FA58, 8),)}
     alignment = section_alignment(raw, section.number)
     header = 20 + 40 * (section.number - 1)
     if (not section.flags & 0x80 or section.relocs or struct.unpack_from("<I", raw, header + 20)[0]
@@ -86,22 +178,34 @@ def order_groups(raw, entries, run):
         if not start <= symbol.value < end:
             continue
         address, width = bindings.get(normal_name(symbol.name), (0, 0))
-        if (not address or not 0 < width <= limit - symbol.value
-                or symbol.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or symbol.type):
+        if symbol.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or symbol.type:
             return raw
+        if not address:
+            if not (wol and symbol.name == WOL_OLE and symbol.value == max(fixed) + 12):
+                return raw
+        elif not 0 < width <= limit - symbol.value:
+            return raw
+        elif wol and not 0x00B73680 <= address < 0x00B77EB0 and address not in (
+                0x00B78608, 0x00B785C0, 0x00B78600):
+            return raw
+        else:
+            ranges.append((address, address + width))
         if symbol.value % alignment == 0:
             groups.append([])
         groups[-1].append((address, symbol, limit - symbol.value))
-        ranges.append((address, address + width))
     if not groups or groups[0][0][0] != first or groups[-1][-1][0] not in last:
         return raw
     ranges.sort()
     if any(stop > following for (_, stop), (following, _) in zip(ranges, ranges[1:])):
         return raw
 
+    if fixed:
+        groups = fit_groups(groups, fixed, start, end)
+    else:
+        groups.sort(key=lambda items: min(va for va, _, _ in items))
     result = bytearray(raw)
     cursor = start
-    for group in sorted(groups, key=lambda items: min(va for va, _, _ in items)):
+    for group in groups:
         for _, symbol, size in group:
             struct.pack_into("<I", result, table + 18 * symbol.index + 8, cursor)
             cursor += size

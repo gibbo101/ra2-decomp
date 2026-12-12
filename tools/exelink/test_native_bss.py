@@ -41,6 +41,98 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 class NativeBSSTests(unittest.TestCase):
 
+    def test_earliest_group_that_fits_before_retained_slots(self):
+        small = [(0x900030, SimpleNamespace(value=0), 8)]
+        fixed = [(0x900020, SimpleNamespace(value=8), 4),
+                 (0x900034, SimpleNamespace(value=12), 4)]
+        large = [(0x900000, SimpleNamespace(value=16), 16)]
+        middle = [(0x900010, SimpleNamespace(value=32), 8)]
+        groups = [small, fixed, large, middle]
+        slots = {8: ((0x900020, 4), (0x900034, 4))}
+        self.assertEqual(native_bss_groups.fit_groups(groups, slots, 0, 40), [middle, fixed, large, small])
+        self.assertEqual(native_bss_groups.fit_groups(groups, {8: ((0x900020, 8),)}, 0, 40), [])
+        self.assertEqual(native_bss_groups.fit_groups([small, large, middle], slots, 0, 32), [])
+        self.assertEqual(native_bss_groups.fit_groups([fixed, large], slots, 0, 24), [])
+
+    def test_owner_draw_rejects_mismatched_retained_buffer(self):
+        slots = {
+            "_a": (0, 0x00AC4830, 8),
+            "_guard": (32, 0x00AC461C, 4),
+            "_buffer": (36, 0x00AC462C, 516),
+            "_late": (552, 0x00AC4900, 8),
+            "_early": (560, 0x00AC1800, 4),
+            "_background": (12144, 0x00AC48B0, 4),
+            "_caret": (12148, 0x00AC184C, 4),
+            "_subclass": (12152, 0x00AC18C0, 56),
+            "_tail": (12208, 0x00AC48AC, 4),
+        }
+        original = self.group_fixture(slots, 12218)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        run = native_bss_groups.RUNS["ownrdraw.obj"]
+        self.assertNotEqual(native_bss_groups.order_groups(original, entries, run), original)
+        entries[2] = (0x00AC4630, 516, "_buffer")
+        self.assertEqual(native_bss_groups.order_groups(original, entries, run), original)
+
+    def test_txtlabel_keeps_slope_slot_in_expanded_layout(self):
+        slots = {
+            "_late": (744, 0x00B0FD00, 4),
+            "_first": (760, 0x00B0F9DC, 4),
+            "_slope": (896, 0x00B0FA58, 8),
+            "_last": (904, 0x00B0FAC4, 4),
+            "_tail": (920, 0x00B0FB58, 4),
+        }
+        original = self.group_fixture(slots, 924)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        run = native_bss_groups.RUNS["txtlabel2.obj"]
+        obj = CoffObject(native_bss_groups.order_groups(original, entries, run))
+        values = {s.name: s.value for s in obj.symbols if s.name in slots}
+        self.assertEqual(values, {"_first": 744, "_last": 880, "_slope": 896, "_late": 904, "_tail": 920})
+        entries[2] = (0x00B0FA50, 8, "_slope")
+        self.assertEqual(native_bss_groups.order_groups(original, entries, run), original)
+
+    def test_wol_keeps_detached_groups_and_unbound_initializer(self):
+        for size in (18604, 18596):
+            fixed = native_bss_groups.wol_groups(size)
+            timer, kick, guard, ole = sorted(fixed)
+            end = size - 916
+            slots = {
+                "_first": (1160, 0x00B73680, 4),
+                "_later": (1168, 0x00B77EA0, 4),
+                "_earlier": (1176, 0x00B73704, 4),
+                "_gap": (1184, 0x00B77E94, 4),
+                "_between": (timer + 8, 0x00B77E90, 4),
+                "_middle": (kick + 144, 0x00B74500, 4),
+                "_last": (ole + 16, 0x00B778F8, 4),
+                "_after": (end, 0x00B777B0, 4),
+            }
+            for offset, group in fixed.items():
+                for va, width in group:
+                    name = "_slot_%x" % va if va else native_bss_groups.WOL_OLE
+                    slots[name] = (offset, va, width)
+                    offset += width
+            entries = [(va, width, name) for name, (_, va, width) in slots.items() if va]
+            original = self.group_fixture(slots, size)
+            run = native_bss_groups.RUNS["wonline.obj"]
+            obj = CoffObject(native_bss_groups.order_groups(original, entries, run))
+            values = {s.name: s.value for s in obj.symbols if s.name in slots}
+            self.assertEqual(values["_earlier"], 1168)
+            self.assertEqual(values[native_bss_groups.WOL_OLE], ole + 12)
+            self.assertEqual(values["_slot_b785c0"], kick + 4)
+            self.assertEqual(native_bss_groups.order_groups(original, entries[:-1], run), original)
+
+    @staticmethod
+    def group_fixture(slots, size):
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(size), list(slots), False))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        for index, name, *_ in read_symbols(raw):
+            if name in slots:
+                struct.pack_into("<I", raw, table + 18 * index + 8, slots[name][0])
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+        return bytes(raw)
+
     def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
         writer = ObjectWriter()
         writer.sections.append((".bss", 0xC0400080, bytes(24), ["_a", "_b", "_c", "_d"], False))
