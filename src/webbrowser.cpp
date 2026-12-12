@@ -289,13 +289,11 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnBeforeNavigate(const wchar_t *, const wc
 	return S_OK;
 }
 
-wchar_t DAT_008496B8[] = L"Main";
-
 // FUNCTION: GAMEMD 0x00773B10
 HRESULT STDMETHODCALLTYPE WebBrowser::OnDocumentComplete(const wchar_t *, BOOL isTopFrame)
 {
 	if (isTopFrame) {
-		Browser->Navigate(PendingURL, 0, DAT_008496B8);
+		Browser->Navigate(PendingURL, 0, L"Main");
 	}
 	return S_OK;
 }

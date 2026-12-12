@@ -10,6 +10,37 @@ from coffgen import ObjectWriter, REL_DIR32
 from native_rtti import descriptors, verified_order
 
 
+class SelectionRTTITests(unittest.TestCase):
+    def test_wdt_selection_animation_cursor_precedes_territory_cursor(self):
+        from native_rtti import COMPILED_ENDS, RUNS
+
+        start, end = RUNS["wdtsel.obj"]
+        names = [
+            ".?AV?$VectorCursor@PAVMSAnim@@V?$DynamicVectorClass@PAVMSAnim@@@@@@",
+            ".?AV?$VectorCursor@V?$rc_ptr@VTerritory@WorldDominationTour@@@@"
+            "V?$DynamicVectorClass@V?$rc_ptr@VTerritory@WorldDominationTour@@@@@@@@",
+        ]
+        retail = bytearray()
+        writer = ObjectWriter()
+        for name in names:
+            retail.extend(bytes(-len(retail) % 8))
+            retail.extend(bytes.fromhex("94957f00") + bytes(4) + name.encode() + b"\0")
+        for name in reversed(names):
+            writer.sections.append((".data", 0xC0400040, bytes(8) + name.encode() + b"\0",
+                                    ["??_R0" + name[1:] + "@8"], True,
+                                    [(0, "??_7type_info@@6B@", REL_DIR32)]))
+        raw = writer.build()
+        obj = CoffObject(raw)
+        found = descriptors(raw, obj)
+        args = (raw, obj, found, {}, start, end, lambda va, n: retail[va - start:va - start + n])
+        self.assertEqual(start + len(retail), end)
+        self.assertEqual(verified_order(*args), [])
+        ends = COMPILED_ENDS["wdtsel.obj"]
+        self.assertEqual(verified_order(*args, compiled_ends=ends), [2, 1])
+        retail[76] = 1
+        self.assertEqual(verified_order(*args, compiled_ends=ends), [])
+
+
 class NativeRTTITests(unittest.TestCase):
     def test_only_audited_input_extents_allow_moving_the_following_contribution(self):
         start = 0x800000
