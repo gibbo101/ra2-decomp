@@ -37,6 +37,38 @@ class NativeCrtReadonlyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unexpected CRT read-only relocations|payload differs"):
                 stage_readonly(raw, MEMBER, [BLOCK], {}, lambda *_: RETAIL)
 
+    def test_compare_literals_follow_common_and_precede_map(self):
+        source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
+        blocks = readonly_blocks(source, lambda address, size: bytes(size))["libcmt.lib"]
+        common = blocks[601][-1]
+        literal, wide = blocks[259][:2]
+        table = blocks[262][0]
+        self.assertEqual(literal, ReadonlyBlock(r"build\intel\mt_obj\a_cmp.obj", 3,
+                                                0x007F98E4, 2, 4, 4, ".rdata$9", ()))
+        self.assertEqual(wide, ReadonlyBlock(r"build\intel\mt_obj\a_cmp.obj", 4,
+                                             0x007F98E8, 4, 4, 4, ".rdata$9", ()))
+        self.assertEqual(common.address + common.size, literal.address)
+        self.assertLess(common.subsection, literal.subsection)
+        self.assertLess(literal.subsection, table.subsection)
+        self.assertEqual(table.address, 0x007F98F0)
+        for index in (262, 263, 316, 319, 320):
+            self.assertEqual(blocks[index][-2][1:], literal[1:])
+            self.assertEqual(blocks[index][-1][1:], wide[1:])
+
+    def test_rejects_narrow_key_on_wide_storage(self):
+        block = ReadonlyBlock("a_cmp.obj", 1, 0x007F98E8, 4, 4, 4, ".rdata$9", ())
+        writer = ObjectWriter()
+        writer.sections.append((".rdata", 0x40301040, bytes(4), ["??_C@_01A@?$AA?$AA@"], True, ()))
+        with self.assertRaisesRegex(ValueError, "compare literal key"):
+            stage_readonly(writer.build(), block.member, [block], {}, lambda address, size: bytes(size))
+
+    def test_rejects_an_unrelated_two_byte_literal(self):
+        block = ReadonlyBlock(r"build\intel\mt_obj\a_cmp.obj", 1, 0x007F98E4, 2, 4, 4, ".rdata$9", ())
+        writer = ObjectWriter()
+        writer.sections.append((".rdata", 0x40301040, bytes(2), ["_other"], True, ()))
+        with self.assertRaisesRegex(ValueError, "compare literal key"):
+            stage_readonly(writer.build(), block.member, [block], {}, lambda address, size: bytes(size))
+
     def test_catalogue_reproduces_only_authenticated_alignment(self):
         source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
         with tempfile.TemporaryDirectory() as tmp:
@@ -49,7 +81,7 @@ class NativeCrtReadonlyTests(unittest.TestCase):
                 return bytes(size)
             blocks = readonly_blocks(copy, read_retail)
             count = sum(len(entries) for archive in blocks.values() for entries in archive.values())
-            self.assertEqual(count, 288)
+            self.assertEqual(count, 300)
             self.assertEqual(blocks["libcmt.lib"][77][-1].subsection, ".rdata$s")
             copy.write_text(catalogue.replace(",8,4,16,.rdata$0,", ",8,4,8,.rdata$0,", 1),
                             encoding="ascii")

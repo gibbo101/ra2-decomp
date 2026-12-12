@@ -5,16 +5,21 @@ from collections import defaultdict
 import csv
 from typing import NamedTuple
 
-from coff import CoffObject
-from coffgen import REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_MEM_WRITE, section_alignment, set_alignment
+from coff import CoffObject, STORAGE_EXTERNAL
+from coffgen import REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_WRITE
+from coffgen import section_alignment, set_alignment
 
 
 START = 0x007F9590
 END = 0x007FA4B0
 RTTI_START = 0x0080EE00
 RTTI_END = 0x0080EFC8
-GROUPS = tuple(f".rdata${suffix}" for suffix in "0123456789ABCDEFGHIJKLMNOPQRstuvw")
+GROUPS = tuple(f".rdata${suffix}" for suffix in "0123456789:ABCDEFGHIJKLMNOPQRstuvw")
 EXTRA_ALIGNMENT = {START, 0x007F98F0}
+COMPARE_KEYS = {
+    0x007F98E4: "??_C@_01A@?$AA?$AA@",
+    0x007F98E8: "??_C@_13A@?$AA?$AA?$AA?$AA@",
+}
 
 
 class ReadonlyBlock(NamedTuple):
@@ -78,9 +83,20 @@ def readonly_blocks(path, read_retail):
         identities.add(identity)
         cursor = address + size
     check_end(cursor, RTTI_END)
-    if (len(rows) != 288 or len(groups) != len(GROUPS)
+    if (len(rows) != 290 or len(groups) != len(GROUPS)
             or read_retail(cursor, RTTI_END - cursor) != bytes(RTTI_END - cursor)):
         raise ValueError("incomplete CRT read-only layout")
+
+    # REF selects a_cmp and NOREF selects w_map. The six archive members
+    # emit the same two COMDATs. Order both copies in each provider.
+    runtime = blocks["libcmt.lib"]
+    literals = [block for block in runtime[259] if block.address in COMPARE_KEYS]
+    if [(block.section, block.address, block.size) for block in literals] != [
+            (3, 0x007F98E4, 2), (4, 0x007F98E8, 4)]:
+        raise ValueError("unexpected CRT compare literals")
+    for index, stem in ((262, "a_map"), (263, "a_str"), (316, "w_cmp"), (319, "w_map"), (320, "w_str")):
+        member = rf"build\intel\mt_obj\{stem}.obj"
+        runtime[index].extend(block._replace(member=member) for block in literals)
     return blocks
 
 
@@ -96,6 +112,11 @@ def stage_readonly(body, member, blocks, names, read_retail):
                 or section.flags & SCN_MEM_WRITE or len(section.data) != block.size
                 or section_alignment(body, block.section) != block.compiled_alignment):
             raise ValueError(f"{member}: unexpected CRT read-only section")
+        if block.address in COMPARE_KEYS:
+            keys = [(symbol.name, symbol.value) for symbol in obj.symbols
+                    if symbol.section == block.section and symbol.storage == STORAGE_EXTERNAL]
+            if not section.flags & SCN_LNK_COMDAT or keys != [(COMPARE_KEYS[block.address], 0)]:
+                raise ValueError(f"{member}: unexpected CRT compare literal key")
         relocs = tuple((rel.offset, obj.by_index[rel.symbol].name)
                        for rel in section.relocs if rel.type == REL_DIR32)
         if len(relocs) != len(section.relocs) or relocs != block.relocations:
