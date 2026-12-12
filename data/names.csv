@@ -638,8 +638,10 @@ address,name,symbol,evidence
 0x007F5BF8,SidebarWidth,,"same global as Red Alert 2 1.006 0x007ADD80 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B04A00,BriefingButtonRect,,"same global as Red Alert 2 1.006 0x00AB6468 (inferred: referenced by matched src/radar.cpp (28 references), which RedAlert2 rebuilds byte for byte"
 0x00B048C8,OptionsButtonRect,,"same global as Red Alert 2 1.006 0x00AB6338 (inferred: referenced by matched src/radar.cpp (24 references), which RedAlert2 rebuilds byte for byte"
-0x008391F4,BriefingButtonShapeName,,"same global as Red Alert 2 1.006 0x007EE064 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
-0x008391F8,OptionsButtonShapeName,,"same global as Red Alert 2 1.006 0x007EE068 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
+0x008391F4,BriefingButtonShapeName,?BriefingButtonShapeName@@3PBDB,Radar loads DIPLOBTN.SHP at operand 0x00652F46. Base RA2 uses the same filename pointer at 0x007EE064.
+0x008391F8,OptionsButtonShapeName,?OptionsButtonShapeName@@3PBDB,Radar loads OPTBTN.SHP at operand 0x00652F67. Base RA2 uses the same filename pointer at 0x007EE068.
+0x00833654,DBAK6440_PCX_Filename,?DAT_00833654@@3PBDB,ODCacheImages caches dbak6440.pcx at operand 0x0061F211. The background draw retrieves the same filename at 0x006222B3. The corresponding RA2 pointer is at 0x007E8D1C.
+0x00833674,SDWRNANM_SHP_Filename,?DAT_00833674@@3PBDB,The branch for control 0x71C loads SDWRNANM.SHP at operand 0x006039FC. Its pointer follows TMBTTN.SHP in both YR and base RA2 at 0x007E8D3C.
 0x00B0FA68,RadarAnimShape,,"same global as Red Alert 2 1.006 0x00AC1070 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00B0F9E0,RadarFrameShape,,"same global as Red Alert 2 1.006 0x00AC0FF0 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00753580,Remove_Speech_Hold,?Remove_Speech_Hold@@YIXXZ,Matched 33-byte speech hold decrement; volatile counter accesses verified across vox.
@@ -958,7 +960,7 @@ address,name,symbol,evidence
 0x00B77E28,g_GameStarted,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; OnGameStart sets 2 where TibSun L3662 sets true; Handle_Preview_Download/Poke_The_Host '!DAT_00B77E28' = TibSun 'if (g_GameStarted)'; debug ""Local user leaving channel after game start""; RA2 widens it to an int with values 0..2"
 0x00B76AE0,g_GameChannelList,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
 0x00B77E0C,g_ActiveLadder,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291): '= &WDT dict' in the WDT branch, '= &General dict' otherwise = TibSun L1330/1336"
-0x0084A234,g_GameSKU,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) else-branch 'sku = DAT_0084A234' = TibSun 'sku = g_GameSKU'; OnGameStart 'SKU_TS = DAT_0084A234' = TibSun L3636; initialised .data (0x2900); DAT_ also referenced in src/mpcoop.cpp
+0x0084A234,g_GameSKU,?g_GameSKU@@3HA,Reset_WOL_Globals reads the product identifier at operand 0x00780455. The field starts at 0x2900 in YR and 0x2100 at 0x007FD370 in base RA2.
 0x0084A24C,TCPStateNames,?TCPStateNames@@3PAY0CA@DA,Thirteen 32-byte writable labels after the WOL port follow MIB TCP state indices 0 through 12 from ? to DELETE_TCB. The CD spells state 4 SEN_RECEIVED.
 0x00B761A8,g_LadderServerHost,,"OnServerList FUN_007A41C0 'LAD' branch strcpy(X, host) = TS 2789; FUN_00799D30 RequestLadderList/RequestHighscore(X, DAT_00B77A90, ...) = TS 3376 RequestLadderList(g_LadderServerHost, g_LadderServerPort, ...)"
 0x00B73E1C,g_Lobbies,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) TXT_LOB_1.. loads = TibSun L1377; Handle_User_Leave lobby-name printf = TibSun L4731
@@ -977,7 +979,7 @@ address,name,symbol,evidence
 0x00B77DC0,g_IgnoreNetStatus,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot between g_GameStartRequested and g_ShowMOTD; confirmed: Initialize_Wonline (Login_WOL head) sets 1 = TibSun L4970, Logout_WOnline sets 1 = TibSun L4806, OnNetStatus gate = TibSun L4146"
 0x00B77DD0,g_ChannelCount,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot = TibSun L1405; Handle_User_Leave '= 0' = TibSun L4738; Leave_Channel / Join_Lobby wait loop
 0x00B77DEC,g_GameStartRequested,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; SetPlayerAccepted (FUN_0077E900) '!DAT_00B77DEC ... RequestGameStart; = true' = TibSun L8982 pattern
-0x0084A238,g_PlaintextPassword,,Initial .data value 1 matches '= true'; StoreLogin 3rd arg in Login_WOL (TS 5954); login dlg sets true on edit/clear and false after GetNick pass (TS 5938/5946)
+0x0084A238,g_PlaintextPassword,?g_PlaintextPassword@@3_NA,Connect_To_Server reads this flag at operand 0x00786585 for RequestConnection. Both YR and base RA2 initialize the flag to true after the SKU.
 0x00B77AC0,SnmpUtilMemFreePtr,,"Find_Local_Address GetProcAddress(snmpapi_dll,""SnmpUtilMemFree"") L6996; same Westwood routine as Renegade/Generals"
 0x00B768C0,g_BattleClansLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st ladder clear; static-init order (1st of 3 ladder dicts)
 0x00B77D80,g_GeneralLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 'g_ActiveLadder = &DAT_00B77D80' in else branch = TibSun L1336; static-init order 3rd
@@ -1026,7 +1028,7 @@ address,name,symbol,evidence
 0x00B7792C,SnmpExtensionInitPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionInit"") L6993; same Westwood routine as Renegade/Generals"
 0x00B76678,SnmpExtensionQueryPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionQuery"") L6994; same Westwood routine as Renegade/Generals"
 0x00B77E2C,g_RecievingPreview,,Handle_Preview_Download L7390-7392 set true/false around Receive_Random_Map_Preview() = TibSun L9861-9863 g_RecievingPreview
-0x0084A1B8,g_ShowMOTD,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= 1' slot = TibSun L1362; .data initialised 1 like TibSun; OnConnection ""if (X) MOTD"" = TibSun L3063"
+0x0084A1B8,g_ShowMOTD,?g_ShowMOTD@@3DA,Reset_WOL_Globals sets the flag at operand 0x007804F9. OnConnection tests it at 0x007A5559 before displaying the message of the day.
 0x00B736CC,WDT_TERRITORY_LOBBY_INDEXES,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset(-1) right after the g_Lobbies loads = TibSun L1384
 0x00B76E38,g_LadderPos,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= 1' = TibSun L1412 (only reset-to-1 in the block); OnLadderList
 0x00B77E00,g_RuleCRC,,GetINIHash 1st operand = TibSun L920; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= Get_Rule_Unique_ID()' = TibSun L1428
@@ -1038,7 +1040,7 @@ address,name,symbol,evidence
 0x00B77EA8,prev_stat,,"OnProgressUpdate: 'if (time(NULL) - X != 0) { ...; X = time(NULL); }' = TS 2565-2567 prev_stat; a function-local static in TibSun, not a global"
 0x00B77EA4,icons_loaded,,OnConnection gametype-icon block guarded and set (src 11331/11351 = ts 3036/3059); a function-local static in TibSun
 0x00B75E50,_tername,,"Pick_Lobby: 'X = _wcsdup(wide_name)' after ini.Get_String(buf,""Name"",""A territory"",...) = TS 5371-5372 '_tername = strdup(name)'; a function-local static in TibSun, not a global"
-0x0084A1C0,g_ListIconHeight,,"CChatEventSink::OnConnection: GetGametypeInfo(type, DAT_0084A1C0, ...) (src 11344) = GetGametypeInfo(gtype, g_ListIconHeight, ...) (ts 3052); exe initial value 14 = TibSun initializer"
+0x0084A1C0,g_ListIconHeight,?g_ListIconHeight@@3HA,OnConnection reads the initial icon height of 14 at operand 0x007A54F8 for GetGametypeInfo. The same field is at 0x007FD304 in base RA2.
 0x00B77A8C,g_Col_ChanName,,"FUN_00781480 (game-list part of Draw_Channel_List): text cell ""name n/m"" with ColorSystem/ColorNoJoin when full (src 2023) = ts 1652 MAKEWPARAM(g_Col_ChanName,...); cell order name/icon/private/ping matches ts 1652-1685"
 0x00B778D0,g_Col_ChanIcon,,"FUN_00781480 icon cell woltrny/wolclan/gt18 (src 2039) = ts 1667 MAKEWPARAM(g_Col_ChanIcon,...) with the same three surfaces"
 0x00B778CC,g_Col_ChanPrivate,,"FUN_00781480 wolpriv.pcx / INVALID cell (src 2050) = ts 1676 MAKEWPARAM(g_Col_ChanPrivate,...)"
