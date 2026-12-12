@@ -42,13 +42,15 @@ def controls(addend=4, extra=False):
 def generator(existing, stale=False):
     writer = ObjectWriter()
     data = bytes(range(180)) * 2
-    labels = {"_?_height_max@": 160, "_?scale@": 188, "_?_random_range@": 192, "_?_step_weight@": 196,
+    labels = {"_?_angle_weight@?1??Get_Angle_Score@": 40, "_?_length_weight@?1??Get_Angle_Score@": 48,
+              "_?_height_max@": 160, "_?scale@": 188, "_?_random_range@": 192, "_?_step_weight@": 196,
               "?DAT_007ED990@@3NB": 200, "?DAT_007ED740@@3NB": 208, "?DAT_007ED748@@3NB": 216,
               "?DAT_007ED750@@3NB": 224, "_tail": 232}
     if existing:
         labels["_mapgen_region_angle_literal"] = 352
     writer.sections.append((".rdata", 0x40400040, data[:360 if existing else 352], list(labels), False))
-    values = {0x7ED688: data[160:188], 0x7ED764: data[188:200], 0x7ED990: data[200:208],
+    values = {0x7ED6B8: data[40:48], 0x7ED6B0: data[48:56],
+              0x7ED688: data[160:188], 0x7ED764: data[188:200], 0x7ED990: data[200:208],
               0x7ED740: data[208:232], 0x7ED6A8: data[352:], 0x7ED778: struct.pack("<d", 0.7)}
     starts = {}
     literals = {name: values[va] for _, _, va, name, _ in MAPGEN_LITERALS}
@@ -96,6 +98,12 @@ class RadarLayoutTests(unittest.TestCase):
             raw = mapgen(obj, starts, lambda va, n: values[va][:n])
             changed = Object(raw)
             data = section_by_name(changed, ".rdata").data
+            self.assertEqual(data[40:64], values[0x7ED6A8] + values[0x7ED6B0] + values[0x7ED6B8])
+            self.assertEqual(data[368:], values[0x7ED990])
+            angle = [s.value for s in changed.coff.symbols if s.name == "_mapgen_region_angle_literal"]
+            self.assertEqual(angle, [40])
+            self.assertEqual(changed.externals["_?_angle_weight@?1??Get_Angle_Score@"].value, 56)
+            self.assertEqual(changed.externals["?DAT_007ED990@@3NB"].value, 368)
             self.assertEqual(data[224:236], values[0x7ED764])
             self.assertEqual(data[240:248], values[0x7ED778])
             self.assertEqual(changed.externals["_tail"].value, 248)
@@ -107,6 +115,12 @@ class RadarLayoutTests(unittest.TestCase):
                 for fn, _ in VEGETATION_USERS:
                     user = changed.coff.sections[changed.externals[fn].section - 1]
                     self.assertEqual(user.relocs[0].symbol, copy.index)
+
+    def test_rejects_swapped_angle_and_length_inputs(self):
+        obj, starts, values = generator(False)
+        values[0x7ED6B0], values[0x7ED6B8] = values[0x7ED6B8], values[0x7ED6B0]
+        with self.assertRaisesRegex(ValueError, "unexpected MapGen spread data"):
+            mapgen(obj, starts, lambda va, n: values[va][:n])
 
     def test_cross_group_addend_rejects_mapgen(self):
         obj, starts, values = generator(False, stale=True)

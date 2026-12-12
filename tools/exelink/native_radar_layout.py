@@ -151,6 +151,12 @@ def mapgen(obj, starts, read):
     symbols = list(ordinary(obj, section, size))
     by_pos = {s.value: s.name for s in symbols}
     if (len(by_pos) != len(symbols) or by_pos.get(160, "").split("@")[0] != "_?_height_max"
+            or not by_pos.get(40, "").startswith("_?_angle_weight@?1??Get_Angle_Score@")
+            or not by_pos.get(48, "").startswith("_?_length_weight@?1??Get_Angle_Score@")
+            or any(i > 352 for i in by_pos)
+            or {i for i in by_pos if 40 <= i < 56} != {40, 48}
+            or section.data[40:48] != read(0x007ED6B8, 8)
+            or section.data[48:56] != read(0x007ED6B0, 8)
             or [by_pos.get(i, "").split("@")[0] for i in (188, 192, 196)] != [
                 "_?scale", "_?_random_range", "_?_step_weight"]
             or [by_pos.get(i) for i in range(200, 232, 8)] != [
@@ -161,28 +167,45 @@ def mapgen(obj, starts, read):
             or section.data[200:208] != read(0x007ED990, 8)
             or section.data[208:232] != read(0x007ED740, 24)):
         raise ValueError("unexpected MapGen spread data")
-    check_addends(obj, section, (188, 200, 232, size))
+    check_addends(obj, section, (40, 48, 56, 188, 200, 208, 232, 352, size))
     river = separate(obj, section, 240, MAPGEN_LITERALS[1], starts, read)
-    # Keep all unclassified groups in their existing order. The three
-    # spread floats lie between 0x007ED750 and the Seed_River operand.
-    data = bytearray(section.data[:188])
-    data.extend(bytes(-len(data) % 8))
-    data.extend(section.data[200:232])
-    data.extend(section.data[188:200])
-    data.extend(bytes(-len(data) % 8))
-    data.extend(river)
-    data.extend(section.data[232:])
-    for s in symbols:
-        if s.value >= 188:
-            delta = 36 if s.value < 200 else -8 if s.value < 232 else 16
-            struct.pack_into("<I", obj.records[s.index], 8, s.value + delta)
-    # The Init-to-Startup pass can already have separated the region
-    # weight. In that layout the remaining pooled users are Vegetation.
+    # The Init-to-Startup pass may have already separated the region weight.
     if size == 352:
         angle = MAPGEN_LITERALS[0]
-        data.extend(separate(obj, section, len(data), (*angle[:4], "_mapgen_region_angle_literal"), starts, read))
-    elif by_pos.get(352) != "_mapgen_region_angle_literal" or section.data[352:] != read(0x007ED6A8, 8):
+        weight = separate(obj, section, 40, (*angle[:4], "_mapgen_region_angle_literal"), starts, read)
+    elif by_pos.get(352) == "_mapgen_region_angle_literal" and section.data[352:] == read(0x007ED6A8, 8):
+        weight = section.data[352:]
+    else:
         raise ValueError("missing MapRegion weight")
+
+    # Get_Angle_Score uses the consecutive doubles at 0x007ED6A8,
+    # 0x007ED6B0 and 0x007ED6B8. The 0.45 literal follows the spread
+    # and river groups at 0x007ED990.
+    src = section.data
+    data = bytearray(src[:40] + weight + src[48:56] + src[40:48] + src[56:188])
+    data.extend(bytes(-len(data) % 8))
+    data.extend(src[208:232])
+    data.extend(src[188:200])
+    data.extend(bytes(-len(data) % 8))
+    data.extend(river)
+    data.extend(src[232:352])
+    data.extend(src[200:208])
+    moved = {40: 56, 48: 48, 200: 368, 352: 40}
+    for s in symbols:
+        pos = s.value
+        if pos < 40:
+            continue
+        if pos in moved:
+            offset = moved[pos]
+        elif pos < 188:
+            offset = pos + 8
+        elif pos < 200:
+            offset = pos + 36
+        elif pos < 232:
+            offset = pos - 8
+        else:
+            offset = pos + 16
+        struct.pack_into("<I", obj.records[s.index], 8, offset)
     if not resize_readonly(obj, section, data, False):
         raise ValueError("cannot place MapGen literals")
     return obj.build() if size == 352 else vegetation(obj, starts, read)
