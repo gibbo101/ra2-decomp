@@ -7,8 +7,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from coffgen import ObjectWriter, REL_DIR32, REL_REL32, read_symbols
-from native_readonly_literals import move_readonly_after, verified_operand
+from coffgen import ALIGN, ObjectWriter, REL_DIR32, REL_REL32, SCN_CNT_INITIALIZED_DATA, SCN_MEM_READ, read_symbols
+from native_readonly_literals import move_readonly_after, place_smoke_decay, verified_operand
 from place_reconstructed import Object
 
 
@@ -61,3 +61,30 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         obj = Object(bytes(raw))
         self.assertFalse(move_readonly_after(obj, 1, 3))
         self.assertEqual(obj.build(), raw)
+
+    def test_smoke_decay_precedes_geometry_only_for_the_retail_operand(self):
+        function = "?Smoke_AI@ParticleSystemClass@@AAEXXZ"
+        literal = "__real@4@3ffdb333330000000000"
+        address = 0x0062F1CC
+        target = 0x007EFB50
+        geometry = struct.pack("<dd", 60, 0.017453292519943295)
+        coefficient = struct.pack("<f", 0.35)
+        opcode = bytes.fromhex("D8 0D")
+        tail = bytes.fromhex("D8 E9")
+        writer = ObjectWriter()
+        writer.sections.append((".rdata", SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | ALIGN[8], geometry, [], False, ()))
+        writer.add_code_comdat([function], 8, fill=opcode + bytes(4) + tail,
+                               relocs=[(2, literal, REL_DIR32)])
+        writer.add_code_comdat([literal], 4, fill=coefficient, align=4, section=".rdata")
+        obj = Object(writer.build())
+        struct.pack_into("<H", obj.records[obj.externals[literal].index], 14, 0)
+        raw = obj.build()
+        retail = {address - 2: opcode + struct.pack("<I", target) + tail,
+                  target: coefficient, target + 8: geometry}
+        read = lambda va, size: retail[va][:size]
+        starts = {function: address - 2}
+        moved = Object(place_smoke_decay(raw, starts, read))
+        self.assertEqual([s.data for s in moved.coff.sections if s.name == ".rdata"],
+                         [coefficient, geometry])
+        retail[address - 2] = opcode + struct.pack("<I", target + 4) + tail
+        self.assertEqual(place_smoke_decay(raw, starts, read), raw)
