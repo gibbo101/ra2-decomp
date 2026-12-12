@@ -47,6 +47,7 @@
 
 bool GameTimerInUse;
 int GameEndTime;
+void * PacketLater = NULL;
 
 struct PacketEntry {
 	int Kind;
