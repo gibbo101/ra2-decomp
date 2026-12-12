@@ -84,9 +84,15 @@ def order_geometry_block(raw, entries, begin):
 
     offsets = [positions.get(name) for _, _, name in slots]
     if offsets == [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]:
-        # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
-        # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
-        runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
+        if begin in (GEOMETRY_BLOCKS["cargo.obj"], GEOMETRY_BLOCKS["carry.obj"], GEOMETRY_BLOCKS["ccini.obj"]):
+            # Before the Cell block the BSS displacement differs by eight.
+            # Preserve RAD_45 and CELL_SLOPE_ANGLE at 0 and 112. The CD run
+            # from CELL_CENTER_COORD to LEVEL_LEPTON_H fits just before the slope.
+            runs = [(8, 9, 0), (0, 5, 8), (6, 8, 56), (10, 14, 80), (5, 6, 112), (9, 10, 120)]
+        else:
+            # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
+            # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
+            runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
     elif offsets == [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]:
         # RAD_90 and COORD_NONE agree on the same displacement. Wrap
         # LEPTONS_PER_PIXEL and LEVEL_LEPTON_H into the first aligned slots.

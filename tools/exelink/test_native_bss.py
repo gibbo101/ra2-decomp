@@ -85,6 +85,15 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(order_geometry_block(result, rows, begin), result)
             self.assertEqual(order_geometry_block(raw, rows, begin + 8), raw)
             self.assertEqual(order_geometry_block(raw, rows[:-1], begin), raw)
+            if input_slots[1] == 24:
+                for start in (0x0089E180, 0x0089E200, 0x0089E290):
+                    entries = [(start + a - begin, w, name) for a, w, name in rows]
+                    changed = order_geometry_block(raw, entries, start)
+                    values = {s.name: s.value for s in CoffObject(changed).symbols}
+                    self.assertEqual([values[n] for n in names],
+                                     [8, 16, 32, 40, 48, 112, 56, 72, 0, 120, 80, 92, 96, 104])
+                    self.assertEqual(CoffObject(changed).sections, CoffObject(raw).sections)
+                    self.assertEqual(order_geometry_block(changed, entries, start), changed)
 
     def test_surface_channels_keep_full_bss_and_reference(self):
         from native_bss import order_surface_colors
