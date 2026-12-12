@@ -5541,6 +5541,8 @@ int TechnoClass::Get_Z_Adjust(void) const
 {
 	static const int _tall_tile_z_adjust = -2;
 	static const int _default_tile_z_adjust = -1;
+	static const int _unload_z_adjust = -3;
+	static const int _refinery_z_adjust = -14;
 
 	CellClass *cptrs[3];
 	int width;
@@ -5558,13 +5560,13 @@ int TechnoClass::Get_Z_Adjust(void) const
 		if (unit->IsTethered) {
 			BuildingClass *building = (BuildingClass *)unit->FUN_0065AD40(0);
 			if (building->RTTI == RTTI_BUILDING && building->Get_Mission() == MISSION_UNLOAD) {
-				return zadjust2 - 3;
+				return zadjust2 + _unload_z_adjust;
 			}
 		}
 		if (unit->Class->Harvester) {
 			BuildingClass *building = Get_Cell_Ptr()->Cell_Building();
 			if (building != 0 && building->Class->IsRefinery) {
-				return zadjust2 - 14;
+				return zadjust2 + _refinery_z_adjust;
 			}
 		}
 	}
