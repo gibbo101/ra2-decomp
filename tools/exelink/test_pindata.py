@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """pindata: retail addresses of referenced data from relocation sites, and the relocation retargeting."""
 
-import json
 from pathlib import Path
 import struct
 import tempfile
@@ -24,7 +23,6 @@ def build_object(functions, extra_symbols=()):
     Symbol indices: 0.. are the function symbols, then extra_symbols (raw 18-byte records)."""
     n = len(functions)
     headers, body, offset = b"", b"", 20 + 40 * n
-    relocs_at = []
     for i, (name, code, relocs) in enumerate(functions):
         rel = b"".join(struct.pack("<IIH", o, s, k) for o, s, k in relocs)
         headers += b".text\0\0\0" + struct.pack("<IIIIIIHHI", 0, 0, len(code), offset, offset + len(code) if rel else 0,
@@ -34,7 +32,6 @@ def build_object(functions, extra_symbols=()):
     syms = b"".join(sym(f[0], 0, i + 1, coffgen.CLASS_EXTERNAL) for i, f in enumerate(functions))
     syms += b"".join(extra_symbols)
     nsyms = n + len(extra_symbols)
-    names = b"\0\0\0\0"
     names = struct.pack("<I", 4)
     return struct.pack("<HHIIIHH", coffgen.I386, n, 0, offset, nsyms, 0, 0) + headers + body + syms + names
 

@@ -469,7 +469,7 @@ class DataObjectTests(unittest.TestCase):
             self.assertEqual(a, b)
 
     def test_a_piece_outside_the_regions_is_refused(self):
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(hybrid.VerifyError, "outside the data regions: 0x900000"):
             hybrid.data_object(FakeRetail(), [{"va": 0x900000, "size": 4, "data": bytes(4), "relocs": []}])
 
 

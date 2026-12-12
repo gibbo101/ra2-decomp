@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """hybrid: the retail-content data object, droppable sections, slot checks and the tail pins."""
 
-import os
 from pathlib import Path
 import shutil
 import struct
@@ -97,7 +96,7 @@ class DataObjectTests(unittest.TestCase):
     def test_nonzero_gap_after_the_iat_is_refused(self):
         retail = FakeRetail()
         retail.patch(RDATA + 0x18, b"\x01")
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(hybrid.VerifyError, "import address table.*not zero"):
             hybrid.data_object(retail)
 
     def test_fill_zero_pads_past_raw_data(self):
