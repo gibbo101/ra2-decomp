@@ -508,12 +508,13 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_wol_data
     import winasm_order
 
-    objects = native_rtti.stage(objects, out, placement)
     objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
     objects = native_scalar_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
+    # Verify the Building and Foot RTTI records against the restored base classes.
+    objects = native_rtti.stage(objects, out, placement)
     objects = native_astar_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)

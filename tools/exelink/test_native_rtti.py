@@ -99,3 +99,31 @@ class NativeRTTITests(unittest.TestCase):
             self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
             placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
             self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+
+    def test_house_readonly_records_require_the_complete_chain_and_matching_neighbor(self):
+        owner = "house.obj"
+        start, end, following, alignment = READONLY_RUNS[owner]
+        first, second = "??_R4HouseClass@@6BIHouse@@@", "??_R3HouseClass@@8"
+        writer = ObjectWriter()
+        size = end - start - 20
+        writer.sections.append((".rdata$r", 0x40301040, bytes(size), [second], True, []))
+        writer.sections.append((".rdata$r", 0x40301040, bytes(20), [first], True, [(16, second, REL_DIR32)]))
+        raw = writer.build()
+        obj = CoffObject(raw)
+        retail = bytearray(following - start)
+        retail[16:20] = (start + 20).to_bytes(4, "little")
+        read = lambda va, width: retail[va - start:va - start + width]
+        placement = {"symbols": [
+            (".rdata", start, 20, first, "rtti", owner),
+            (".rdata", start + 20, size, second, "rtti", owner),
+        ]}
+        self.assertEqual(alignment, 8)
+        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
+        retail[16] ^= 4
+        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+        retail[16] ^= 4
+        retail[-1] = 1
+        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+        retail[-1] = 0
+        placement["symbols"].pop()
+        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
