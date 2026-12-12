@@ -6617,7 +6617,10 @@ address,name,symbol,evidence
 0x0084555C,LastCheerFrame,?LastCheerFrame@@3HA,0x00730F30 compares this frame plus MaximumCheerRate with Frame and updates it when sending ALL_CHEER
 0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
 0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
+0x007F7C20,IID_IWOLBrowserEvent,_IID_IWOLBrowserEvent,First of five consecutive identifiers in EA Renegade Code/WOLBrowser/WOLBrowser_i.c. WebBrowser::QueryInterface compares this event IID.
 0x007F7C30,IID_IWOLBrowser,_IID_IWOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
+0x007F7C40,IID_IWOLBrowserScript,_IID_IWOLBrowserScript,Third of the five identifiers in EA Renegade Code/WOLBrowser/WOLBrowser_i.c. All 80 bytes match in order at 0x007F7C20.
+0x007F7C50,LIBID_WOLBrowserLib,_LIBID_WOLBrowserLib,Fourth of the five identifiers in EA Renegade Code/WOLBrowser/WOLBrowser_i.c immediately before CLSID_WOLBrowser.
 0x007F7C60,CLSID_WOLBrowser,_CLSID_WOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
 0x0081B9B0,_pipscales,src/ccini.cpp::__pipscales,4 references across 2 matched functions agree on this data address including 0x00474940 and 0x004749B0.
 0x0081DA78,LayerName,?LayerName@@3PAPBDA,3 references across 2 matched functions agree on this data address including 0x0048E050 and 0x0048E090.
