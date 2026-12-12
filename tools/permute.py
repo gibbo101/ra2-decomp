@@ -339,7 +339,8 @@ def evaluate(parent: str, n_mut: int, seed: int, simplify: bool = False, hot: tu
         if not names:
             return {"text": None, "names": [], "score": None}
     h = digest(text)
-    dist = distance(_W["base_lines"], text)
+    # Only cleanup compares edit distances. A whole-file diff can dominate the search.
+    dist = distance(_W["base_lines"], text) if simplify else None
     if h in cache:
         return {"text": text, "names": names, "score": cache[h], "dup": True, "dist": dist}
     score = compile_and_score(text)
@@ -375,12 +376,12 @@ def acceptable(s: Score, target: Score) -> bool:
     return s.status in ("partial", "match", "bytes") and s.value <= target.value and s.norm >= target.norm - 1e-9
 
 
-def simplify(pool, text: str, target: Score, jobs: int, seconds: float, counter: Counter,
+def simplify(pool, base_text: str, text: str, target: Score, jobs: int, seconds: float, counter: Counter,
              say=print) -> tuple[str, Score]:
     """Undo the rewrites the score does not need: keep each meaning-preserving rewrite
     that brings the text closer to the start without losing score."""
     cur, cur_score = text, target
-    cur_dist = pool.submit(evaluate, text, 0, 0).result()["dist"]
+    cur_dist = distance(base_text.splitlines(), text)
     start_dist = cur_dist
     rng = random.Random(0x5eed)
     t0 = time.time()
@@ -396,7 +397,7 @@ def simplify(pool, text: str, target: Score, jobs: int, seconds: float, counter:
             r = fut.result()
             if r["text"] is not None and not r.get("dup"):
                 counter["compiles"] += 1
-            if r["text"] is not None and r["dist"] < cur_dist and acceptable(r["score"], target):
+            if r["text"] is not None and r["dist"] < cur_dist and acceptable(r["score"], cur_score):
                 cur, cur_score, cur_dist = r["text"], r["score"], r["dist"]
                 fails = 0
             else:
@@ -619,7 +620,7 @@ def permute(src: Path, address: int, overlay: Path | None, minutes: float, jobs:
         search_minutes = (time.time() - t0) / 60
         search_compiles = counter["compiles"]
         if best.text != base_text and cleanup > 0:
-            text, sc = simplify(pool, best.text, best.score, jobs, cleanup * 60, counter, say)
+            text, sc = simplify(pool, base_text, best.text, best.score, jobs, cleanup * 60, counter, say)
             best = Entry(text, sc, best.serial, best.lineage)
         pool.shutdown(wait=True, cancel_futures=True)
     for note in (out / "work").glob("*/headers.txt"):
