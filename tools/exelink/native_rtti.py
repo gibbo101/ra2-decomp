@@ -42,6 +42,7 @@ RUNS = {
     "slavemanager.obj": (0x0083FC98, 0x0083FDB7),
     "spawnmanager.obj": (0x008400A8, 0x008401C7),
     "swizzle.obj": (0x00842718, 0x008427CA),
+    "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
@@ -78,6 +79,7 @@ COMPILED_ENDS = {
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
+    "waypoint.obj": (0x00847FCC,),
 }
 
 
