@@ -1,4 +1,6 @@
 object,retail_begin,retail_end,compiled_size
+_astar.obj,0x0087E8B0,0x0087F5AC,3328
+_convert.obj,0x0087F698,0x0087F6D4,64
 bfiofile2.obj,0x0089C490,0x0089C4A8,20
 bittext.obj,0x0089C4B8,0x0089C4D0,20
 credits.obj,0x0089F860,0x0089F960,260
