@@ -14,8 +14,27 @@ from native_comdats import code_signature, reorder
 # Complete spans of type descriptors in the CD link. Some runs are already
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
+    "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
+    "_astar2.obj": (0x007FA5F0, 0x007FA71C, 0x007FA720, 8),
+    "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
+    "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
+    "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
+    "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
+    "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
+    "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
+    "infatype.obj": (0x008033D0, 0x00803574, 0x00803578, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
+    "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "multiplayer.obj": (0x00807080, 0x0080725C, 0x0080725C, 4),
+    "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
+    "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
+    "slavemanager.obj": (0x008095D0, 0x008097AC, 0x008097B0, 8),
+    "spawnmanager.obj": (0x008099B8, 0x00809B94, 0x00809B98, 8),
+    "swizzle.obj": (0x0080B6E0, 0x0080B7DC, 0x0080B7E0, 8),
+    "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
+    "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
+    "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
+    "wsproto.obj": (0x0080EA78, 0x0080EB3C, 0x0080EB40, 8),
 }
 
 STRING_BOUNDARIES = {"init.obj": 0x008270B0, "multiplayer.obj": 0x00830BCC}
@@ -180,12 +199,15 @@ def readonly_symbols(obj):
 def readonly_order(raw, obj, placement, earlier, read_retail, owner):
     """Verify one complete RTTI run and the identity of every pointer."""
     start, end, following, following_alignment = READONLY_RUNS[owner]
+    # The pinned placement uses AnimType's copy of the file classes. In link
+    # order AudBag supplies their first definitions.
+    placement_owner = "animtype.obj" if owner == "audbag.obj" else owner
     selected = []
     anchors = defaultdict(set)
     for section, va, size, name, kind, compiled_in in placement["symbols"]:
         anchors[name].add(va)
         if section == ".rdata" and start <= va < end:
-            if kind != "rtti" or compiled_in != owner:
+            if kind != "rtti" or compiled_in != placement_owner:
                 return []
             selected.append((va, size, name))
     if not selected:
@@ -248,17 +270,17 @@ def stage(objects, out, placement=None):
         return objects
     retail = Retail(paths.RETAIL)
     earlier = {}
-    readonly_earlier = {} if placement else None
+    readonly_earlier = {}
+    last_readonly = max((i for i, path in enumerate(objects) if path.name in READONLY_RUNS),
+                        default=-1) if placement else -1
     staged = []
     for i, path in enumerate(objects):
         raw = path.read_bytes()
         if b"??_R0" in raw:
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
-            if readonly_earlier is not None and path.name in READONLY_RUNS:
+            if i <= last_readonly and path.name in READONLY_RUNS:
                 group = readonly_order(raw, obj, placement, readonly_earlier, retail.fill, path.name)
-                if path.name == "multiplayer.obj":
-                    readonly_earlier = None
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
@@ -267,9 +289,10 @@ def stage(objects, out, placement=None):
                         path.write_bytes(changed)
                         raw, obj = changed, CoffObject(changed)
                         found = descriptors(raw, obj)
-            if readonly_earlier is not None:
+            if i < last_readonly:
                 for name, section in readonly_symbols(obj).items():
-                    readonly_earlier.setdefault(name, code_signature(obj, section))
+                    if name not in readonly_earlier:
+                        readonly_earlier[name] = code_signature(obj, section)
             if path.name in RUNS:
                 alignment = 1
                 if path.name == "_astar2.obj" and i + 1 < len(objects):

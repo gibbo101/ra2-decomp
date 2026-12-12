@@ -49,3 +49,24 @@ class NativeRTTITests(unittest.TestCase):
         with patch.dict(READONLY_RUNS, {owner: (start, end, end, 4)}):
             self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
             self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
+
+    def test_audbag_requires_animtype_placement_and_first_definition(self):
+        start = 0x7FA4B0
+        first, second = "??_R2File@@8", "??_R1File@@8"
+        writer = ObjectWriter()
+        writer.sections.append((".rdata$r", 0x40301040, b"12345678", [second], True, []))
+        writer.sections.append((".rdata$r", 0x40301040, bytes(4), [first], True, [(0, second, REL_DIR32)]))
+        raw = writer.build()
+        obj = CoffObject(raw)
+        retail = (start + 4).to_bytes(4, "little") + b"12345678" + bytes(4)
+        read = lambda va, size: retail[va - start:va - start + size]
+        placement = {"symbols": [
+            (".rdata", start, 4, first, "rtti", "animtype.obj"),
+            (".rdata", start + 4, 8, second, "rtti", "animtype.obj"),
+        ]}
+        owner = "audbag.obj"
+        with patch.dict(READONLY_RUNS, {owner: (start, start + 12, start + 16, 8)}):
+            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
+            self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
+            placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
+            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
