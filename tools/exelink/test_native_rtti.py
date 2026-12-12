@@ -64,7 +64,11 @@ class NativeRTTITests(unittest.TestCase):
         self.assertEqual(start + len(retail), 0x82DFD9)
         retail.extend(bytes(3))
         writer = ObjectWriter()
-        writer.sections.extend(sections[i] for i in (1, 2, 3, 4, 0, 6, 5))
+        strings = b"C" * (0x82DF68 - 0x82DC18 - 1) + b"\0"
+        retail[0x82DC18 - start:0x82DF68 - start] = strings
+        writer.sections.extend(sections[i] for i in (1, 2, 3, 4, 0))
+        writer.sections.append((".data", 0xC0300040, strings, [], False))
+        writer.sections.extend(sections[i] for i in (6, 5))
         writer.sections.append((".data", 0xC0300040, b"tail", [], False))
         with TemporaryDirectory() as folder, patch.object(native_rtti, "Retail") as image:
             root = Path(folder)
@@ -75,9 +79,12 @@ class NativeRTTITests(unittest.TestCase):
             def ordered():
                 with patch.object(native_rtti.paths, "RETAIL", src):
                     result, = native_rtti.stage([src], root)
-                return [s.data for s in CoffObject(result.read_bytes()).sections[:-1]]
+                return [s.data for s in CoffObject(result.read_bytes()).sections if s.relocs]
 
             self.assertEqual(ordered(), [row[2] for row in sections])
+            retail[0x82DC18 - start] ^= 1
+            self.assertEqual(ordered(), [sections[i][2] for i in (1, 2, 3, 4, 0, 5, 6)])
+            retail[0x82DC18 - start] ^= 1
             retail[10] ^= 1
             self.assertEqual(ordered(), [sections[i][2] for i in (1, 2, 3, 4, 0, 5, 6)])
 
