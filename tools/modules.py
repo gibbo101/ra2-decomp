@@ -71,7 +71,6 @@ import collections
 import csv
 import re
 import struct
-import sys
 from pathlib import Path
 
 import capstone

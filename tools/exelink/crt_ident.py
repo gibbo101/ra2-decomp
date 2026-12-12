@@ -552,7 +552,6 @@ def run(libdir, start, hints=None):
         groups.setdefault((tuple(sorted(cs)), s["size"]), []).append(f"{s['library']}:{s['member']}:{s['symbols'][0][0] if s['symbols'] else s['index']}")
     ambiguous = [{"addrs": [f"0x{base + c:08X}" for c in cs], "len": n, "sections": sorted(m)}
                  for (cs, n), m in sorted(groups.items())]
-    unplaced = [s for s in sections if s["id"] not in placed]
     stats = {
         "tail_start": f"0x{base:08X}", "tail_len": len(tail),
         "sections_total": len(sections), "sections_placed": len(placed), "sections_inferred_by_order": len(inferred),
