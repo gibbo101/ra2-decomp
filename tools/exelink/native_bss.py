@@ -215,6 +215,19 @@ def block_entries(raw, entries, extent):
     return inside
 
 
+def paired_extents(objects, staged, directory):
+    """Tab grows by eight bytes and Tactical shrinks by eight at their shared boundary."""
+    pair = {"tab.obj", "tactical.obj"}
+    indices = [i for i, path in enumerate(objects) if path.name in pair]
+    changed = [i for i in indices if staged[i] != objects[i] and staged[i].is_relative_to(directory)]
+    if len(indices) == len(changed) == 2 and {objects[i].name for i in changed} == pair:
+        return staged
+    # An unrecognized input on either side must leave subsequent objects in place.
+    for i in changed:
+        staged[i] = objects[i]
+    return staged
+
+
 def order_surface_storage(objects, rows, initialized_rows, retail):
     """Place the data-only Surface contribution after the verified Script block."""
     surface = [path for path in objects if path.name == "_surface.obj"]
@@ -343,4 +356,5 @@ def stage(objects, objdir, out, placement):
         staged.append(path)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
+    staged = paired_extents(objects, staged, out / "retail-bss")
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)

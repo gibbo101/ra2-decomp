@@ -249,5 +249,25 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(reorder(bytes(raw), BINDINGS), bytes(raw))
 
 
+class PairedExtentsTests(unittest.TestCase):
+    def test_only_accepts_both_extents_together(self):
+        from native_bss import paired_extents
+
+        directory = Path("out/retail-bss")
+        tab, tactical, other = Path("tab.obj"), Path("tactical.obj"), Path("other.obj")
+        changed = [directory / "src" / tab, directory / tactical, directory / other]
+        original = [tab, tactical, other]
+        self.assertEqual(paired_extents(original, changed.copy(), directory), changed)
+        for first, second in [(tab, changed[1]), (changed[0], tactical), (tab, tactical)]:
+            self.assertEqual(paired_extents(original, [first, second, changed[2]], directory),
+                             [tab, tactical, changed[2]])
+        self.assertEqual(paired_extents([tab], changed[:1], directory), [tab])
+        self.assertEqual(paired_extents(original + [tab], changed + [tab], directory),
+                         [tab, tactical, changed[2], tab])
+        grouped = Path("out/retail-bss-groups/tab.obj")
+        self.assertEqual(paired_extents(original, [grouped, *changed[1:]], directory),
+                         [grouped, tactical, changed[2]])
+
+
 if __name__ == "__main__":
     unittest.main()
