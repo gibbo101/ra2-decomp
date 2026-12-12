@@ -52,6 +52,8 @@ def parse_map(text):
                 sections.append((int(m.group(1), 16), int(m.group(2), 16), int(m.group(3), 16), m.group(4),
                                  m.group(5)))
             continue
+        if line.strip().lower() == "static symbols":
+            break
         m = PUBLIC.match(line)
         if m:
             publics.setdefault(m.group(3), int(m.group(4), 16))
