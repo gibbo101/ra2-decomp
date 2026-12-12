@@ -345,13 +345,15 @@ def stage(objects, objdir, out, placement):
                    if section == ".data" and kind == "global"]
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
 
-# Each eight-byte definition immediately precedes another bound Globals symbol in the CD.
+# CD-adjacent pairs. Move the eight-byte member beside its wider neighbour.
+# Entries give the left address, its width, and which member to move.
 GLOBALS_NEIGHBORS = (
-    0x00A8E8C8,  # TibSunFactory, TaskForces
-    0x00A8E958,  # CELL_DIAG_SLOPE_ANGLE, Special
-    0x00A8EB20,  # RAD_45, VoxelAnimTypes
-    0x00A8EB58,  # PIXELS_PER_LEPTON, Options
-    0x00A8ECD8,  # DropPodVoxel, VerNum
+    (0x00A83D98, 24, "right"),  # ParticleTypes, RAD_60
+    (0x00A8E8C8, 8, "left"),   # TibSunFactory, TaskForces
+    (0x00A8E958, 8, "left"),   # CELL_DIAG_SLOPE_ANGLE, Special
+    (0x00A8EB20, 8, "left"),   # RAD_45, VoxelAnimTypes
+    (0x00A8EB58, 8, "left"),   # PIXELS_PER_LEPTON, Options
+    (0x00A8ECD8, 8, "left"),   # DropPodVoxel, VerNum
 )
 
 
@@ -385,20 +387,30 @@ def globals_neighbors(raw, entries):
             return raw
         slots[va] = symbol
         widths[symbol.index] = end - symbol.value
-    before = {}
-    for va in GLOBALS_NEIGHBORS:
-        left, right = slots.get(va), slots.get(va + 8)
-        if (left is None or right is None or widths[left.index] != 8
-                or bindings[normal_name(left.name)][1] != 8):
+    before, after = {}, {}
+    moved = set()
+    for va, width, member in GLOBALS_NEIGHBORS:
+        left, right = slots.get(va), slots.get(va + width)
+        if (left is None or right is None or widths[left.index] != width
+                or bindings[normal_name(left.name)][1] != width):
             return raw
-        before[right.index] = left
-    moved = {s.index for s in before.values()}
+        if member == "right":
+            if widths[right.index] != 8 or bindings[normal_name(right.name)][1] != 8:
+                return raw
+            after[left.index] = right
+            moved.add(right.index)
+        else:
+            before[right.index] = left
+            moved.add(left.index)
     order = []
     for symbol in symbols:
+        if symbol.index in moved:
+            continue
         if symbol.index in before:
             order.append(before[symbol.index])
-        if symbol.index not in moved:
-            order.append(symbol)
+        order.append(symbol)
+        if symbol.index in after:
+            order.append(after[symbol.index])
     result = bytearray(raw)
     table, = struct.unpack_from("<I", raw, 8)
     offset = 0
