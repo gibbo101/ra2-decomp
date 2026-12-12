@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Restore the first writable Diplomacy table alongside the Progress type change.
+"""Verify the writable Diplomacy table alongside the Progress type change.
 
 Keep the MapGen and Particle contributions together. The spread floats
 follow the MapGen doubles, with 8-byte alignment for the adjacent weights.
@@ -49,20 +49,17 @@ def check_addends(obj, section, boundaries, *, one_past=False):
 def radar(obj, starts, read):
     rd = section_by_name(obj, ".rdata")
     wr = section_by_name(obj, ".data")
-    tables = [s for s in ordinary(obj, rd, 144) if s.value >= 16]
-    buttons = list(ordinary(obj, wr, 8))
-    controls = ("Name", "Kills", "Alliance", "Chat")
+    tables = [s for s in ordinary(obj, rd, 112) if s.value >= 16]
+    buttons = list(ordinary(obj, wr, 40))
+    controls = ("Kills", "Alliance", "Chat")
     if (rd.flags != 0x40400040 or wr.flags != 0xC0300040 or rd.relocs
-            or rd.data[16:] != read(0x008391FC, 128) or any(wr.data)
+            or wr.data[8:] + rd.data[16:] != read(0x008391FC, 128) or any(wr.data[:8])
             or sorted((s.value, s.name) for s in tables) != [
                 (16 + 32 * i, "_Diplomacy" + label + "IDs") for i, label in enumerate(controls)]
             or sorted((s.value, s.name) for s in buttons) != [
-                (0, "?BriefingButtonShapeName@@3PBDB"), (4, "?OptionsButtonShapeName@@3PBDB")]
+                (0, "?BriefingButtonShapeName@@3PBDB"), (4, "?OptionsButtonShapeName@@3PBDB"), (8, NAMES)]
             or [(r.offset, r.type) for r in wr.relocs] != [(0, REL_DIR32), (4, REL_DIR32)]):
         raise ValueError("unexpected Radar controls")
-    # The last two arrays retain their one-past loop comparisons. The
-    # preceding constants must not address the names through an addend.
-    check_addends(obj, rd, (16, 48, 144), one_past=True)
     # The second dialog reference points at entry 1, not the start of the array.
     sites = set()
     for function, va, addend in ((DIALOG, 0x00657DF5, 0), (DIALOG, 0x0065800A, 4),
@@ -79,13 +76,6 @@ def radar(obj, starts, read):
                      if r.offset == offset and r.type == REL_DIR32 and obj.coff.by_index[r.symbol].name == NAMES)
     if len(sites) != 3 or sites != incoming(obj, NAMES):
         raise ValueError("unexpected Diplomacy references")
-    for table in tables:
-        if table.name == NAMES:
-            struct.pack_into("<Ih", obj.records[table.index], 8, len(wr.data), wr.number)
-        else:
-            struct.pack_into("<I", obj.records[table.index], 8, table.value - 32)
-    replace_section(obj, wr, wr.data + rd.data[16:48], obj.relocations[wr.number - 1])
-    replace_section(obj, rd, rd.data[:16] + rd.data[48:], [])
 
 
 def separate(obj, section, offset, entry, starts, read):
@@ -272,7 +262,7 @@ def stage(objects, out, rows, read):
         particle(effects, starts, read)
         result = {progress: screen_base(progress.read_bytes(), abstract.read_bytes(), read),
                   gen: mapgen(Object(gen.read_bytes()), starts, read),
-                  particles: effects.build(), controls: panel.build()}
+                  particles: effects.build()}
     except (KeyError, ValueError):
         return objects
     folder = out / "native-radar"

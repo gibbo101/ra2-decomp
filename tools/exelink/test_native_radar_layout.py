@@ -23,11 +23,11 @@ def positions(writer, locations):
 def controls(addend=4, extra=False):
     writer = ObjectWriter()
     buttons = ["?BriefingButtonShapeName@@3PBDB", "?OptionsButtonShapeName@@3PBDB"]
-    writer.sections.append((".data", 0xC0300040, bytes(8), buttons, False,
-                            [(0, "_brief", REL_DIR32), (4, "_options", REL_DIR32)]))
     names = [f"_Diplomacy{suffix}IDs" for suffix in ("Name", "Kills", "Alliance", "Chat")]
     table = bytes(range(128))
-    writer.sections.append((".rdata", 0x40400040, bytes(16) + table, names, False))
+    writer.sections.append((".data", 0xC0300040, bytes(8) + table[:32], buttons + [NAMES], False,
+                            [(0, "_brief", REL_DIR32), (4, "_options", REL_DIR32)]))
+    writer.sections.append((".rdata", 0x40400040, bytes(16) + table[32:], names[1:], False))
     code = bytearray(624)
     struct.pack_into("<I", code, 0x25A, addend)
     sites = [0x45, 0x25A] + ([0] if extra else [])
@@ -35,7 +35,7 @@ def controls(addend=4, extra=False):
     writer.add_code_comdat([UPDATE], 32, fill=bytes(32), relocs=[(2, NAMES, REL_DIR32)])
     values = {0x8391FC: table, 0x657DF5: struct.pack("<I", 0x8391FC),
               0x65800A: struct.pack("<I", 0x839200), 0x658352: struct.pack("<I", 0x8391FC)}
-    obj = positions(writer, dict(zip(buttons + names, (0, 4, 16, 48, 80, 112))))
+    obj = positions(writer, dict(zip(buttons + names, (0, 4, 8, 16, 48, 80))))
     return obj, {DIALOG: 0x657DB0, UPDATE: 0x658350}, lambda va, n: values[va][:n]
 
 
@@ -75,17 +75,13 @@ def generator(existing, stale=False):
 
 
 class RadarLayoutTests(unittest.TestCase):
-    def test_move_only_names_and_preserve_relocations(self):
+    def test_writable_names_follow_button_pointers(self):
         obj, starts, read = controls()
         before = obj.build()
         radar(obj, starts, read)
-        new = Object(obj.build())
-        self.assertEqual(section_by_name(new, ".data").data, bytes(8) + bytes(range(32)))
-        self.assertEqual(section_by_name(new, ".rdata").data, bytes(16) + bytes(range(32, 128)))
-        self.assertEqual(new.relocations, Object(before).relocations)
-        self.assertEqual(new.externals[NAMES].section, 1)
-        self.assertEqual(new.externals[NAMES].value, 8)
-        self.assertEqual(new.externals["_DiplomacyKillsIDs"].value, 16)
+        self.assertEqual(obj.build(), before)
+        with self.assertRaises(ValueError):
+            radar(obj, starts, lambda va, n: bytes(n) if va == 0x8391FC else read(va, n))
 
     def test_reject_different_index_or_unaccounted_reader(self):
         for fixture in (controls(0), controls(extra=True)):
