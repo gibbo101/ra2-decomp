@@ -449,6 +449,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_bss
     import native_callbacks
     import native_comdats
+    import native_cpu_data
     import native_fastmath
     import native_mapgen_literal
     import native_purecall
@@ -480,6 +481,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_callbacks.stage(objects, out, rows)
     objects = native_voc.stage(objects, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
+    objects = native_cpu_data.stage(objects, out, read_retail)
     objects = native_fastmath.stage(objects, out)
     objects = native_vqa_data.stage(objects, out)
     objects = native_readonly_data.stage(objects, out)
