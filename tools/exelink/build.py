@@ -95,7 +95,16 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         ap.error(str(exc))
     objdir.mkdir(parents=True, exist_ok=True)
-    todo = [p.resolve() for p in args.only] if args.only else all_sources
+    todo = list(dict.fromkeys(p.resolve() for p in args.only)) if args.only else all_sources
+    index_path = objdir / "objects.json"
+    previous = json.loads(index_path.read_text()) if args.only and index_path.is_file() else {}
+    # A missing or legacy index cannot tell us which exports were retired.
+    # Refresh cached assembly once, including any interrupted MASM output.
+    cached_asm = [src for src in all_sources if args.only and src.suffix == ".asm" and src not in todo
+                  and (objdir / src.relative_to(paths.ROOT).with_suffix(".obj")).is_file()]
+    if "reconstructed_routines" not in previous:
+        todo.extend(cached_asm)
+        cached_asm = []
     headers = check.prepare_headers(None)
     starts = check.asm_object_starts()
     failed, assembled = [], []
@@ -118,11 +127,17 @@ def main(argv=None):
         return rel
 
     try:
+        # Once any object is replaced the old index no longer describes the directory.
+        index_path.unlink(missing_ok=True)
         with ThreadPoolExecutor(args.jobs) as pool:
             list(pool.map(one, todo))
+            rebuilt = reconstructed_routines(objdir)
+            if sorted(rebuilt) != previous.get("reconstructed_routines"):
+                # Retirement changes symbols and section flags irreversibly. Reassemble
+                # the archived objects when a reconstruction gains or loses an export.
+                list(pool.map(one, (src for src in cached_asm if not check.is_reconstructed(src))))
     finally:
         shutil.rmtree(headers, ignore_errors=True)
-    rebuilt = reconstructed_routines(objdir)
     for src, obj in assembled:   # MASM writes one plain .text; make it a COMDAT /ORDER can place
         data = obj.read_bytes()
         for symbol in starts.get(src.relative_to(paths.ROOT).as_posix(), ()):
@@ -136,7 +151,8 @@ def main(argv=None):
         if (objdir / rel.with_suffix(".obj")).is_file():
             objects.append({"source": rel.as_posix(), "object": rel.with_suffix(".obj").as_posix()})
     index = {"objects": objects, "success": not failed and len(objects) == len(all_sources)}
-    (objdir / "objects.json").write_text(json.dumps(index, indent=1) + "\n")
+    index["reconstructed_routines"] = sorted(rebuilt)
+    index_path.write_text(json.dumps(index, indent=1) + "\n")
     print(f"{len(objects)} objects in {objdir}; {len(failed)} sources failed")
     for rel, tail in failed:
         print(f"  {rel}: {' | '.join(tail)}")

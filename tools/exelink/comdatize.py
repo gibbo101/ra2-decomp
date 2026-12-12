@@ -153,13 +153,17 @@ def retire(data, names):
         data = split(data, cut[1])
     retired = {idx: section for idx, name, _, section, scl, _ in symbols
                if section > 0 and scl == coffgen.CLASS_EXTERNAL and name in names and code_section(data, section)}
+    # ungroup_retired removes whole sections, including private labels and
+    # section symbols. A live relocation to any of them would dangle.
+    removed = set(retired.values())
+    removed_symbols = {idx: section for idx, _, _, section, _, _ in symbols if section in removed}
     nsec, symptr = struct.unpack_from("<H", data, 2)[0], struct.unpack_from("<I", data, 8)[0]
     for i in range(1, nsec + 1):
         off = 20 + 40 * (i - 1)
         relptr, nrel = struct.unpack_from("<I", data, off + 24)[0], struct.unpack_from("<H", data, off + 32)[0]
         for r in range(nrel):
             idx = struct.unpack_from("<I", data, relptr + 10 * r + 4)[0]
-            if idx in retired and retired[idx] != i:
+            if idx in removed_symbols and removed_symbols[idx] != i:
                 raise ValueError(f"section {i} refers to a retired routine")
     # A "$" name is no key /ORDER or the stub plan can take for the rebuilt routine's.
     data, _ = coffgen.rename_symbols(data, {name: "$retired$" + name for idx, name, *_ in symbols
