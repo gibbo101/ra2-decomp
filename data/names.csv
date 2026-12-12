@@ -6655,3 +6655,13 @@ address,name,symbol,evidence
 0x0067BAC0,TGet_Class<InfantryTypeClass>,?TGet_Class@@YIPAVInfantryTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714DE7 targets the earlier verified Rules COMDAT
 0x0067BD30,TGet_Class<AircraftTypeClass>,?TGet_Class@@YIPAVAircraftTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
 0x0087F6D0,ObserverSidebarDrawer,?ObserverSidebarDrawer@@3PAVConvertClass@@A,Sidebar constructs this conversion table from the observer palette and uses it to draw the observer logo and flags. The pointer follows the other conversion tables in CD storage.
+0x008A0DF0,Game::bDirect3DIsUseable,?bDirect3DIsUseable@Game@@3_NA,GScreenClass::Blit_Display tests this flag at 0x004F45B1 before BeginScene. The startup fallback clears it at 0x006BDD9A and 0x006BDE39.
+0x008A0DF4,Direct3D2Object,?DAT_008A0DF4@@3PAUIDirect3D2@@A,QueryInterface for IID_IDirect3D2 writes this pointer via 0x004C1624. CreateDevice uses it at 0x004C16B8.
+0x008A0DF8,Direct3DDevice,?DAT_008A0DF8@@3PAUIDirect3DDevice2@@A,CreateDevice for IID_IDirect3DHALDevice uses this output slot at 0x004C16BE. Blit_Display calls BeginScene and EndScene through it at 0x004F45D1 and 0x004F4744.
+0x008A0DFC,Direct3DViewport,?DAT_008A0DFC@@3PAUIDirect3DViewport2@@A,CreateViewport uses this output slot at 0x004C16F7. AddViewport and SetCurrentViewport read it at 0x004C1710 and 0x004C17B7.
+0x008A0E00,DirectDraw2Object,?DAT_008A0E00@@3PAUIDirectDraw2@@A,QueryInterface for IID_IDirectDraw2 uses this output slot at 0x004C160E. The IID_IDirect3D2 query uses it at 0x004C161F.
+0x008A0E04,RadialTexture,?DAT_008A0E04@@3PAVTexture3D@@A,Setup at 0x004C16A0 builds the 256 by 256 radial intensity texture and uploads its pixels via 0x004C18E7. Texture3DCache::Flush reads it at 0x004A370B.
+0x008A0E08,Direct3DZBuffer,?DAT_008A0E08@@3PAVTexture3D@@A,Setup at 0x004C16A0 stores a type 1 Texture3D at 0x004C1950. Its constructor requests a 16-bit Z buffer. Texture3DCache::Flush attaches its surface via 0x004A36D8.
+0x008A0E0C,OverrideTexture,?DAT_008A0E0C@@3PAVTexture3D@@A,Texture3DCache::Flush selects this optional texture at 0x004A3716 in preference to the radial texture. Blit_Display checks it at 0x004F45F9 and 0x004F4611.
+0x008A0E10,TextureCache,?DAT_008A0E10@@3PAVTexture3DCache@@A,Setup stores the new Texture3DCache at 0x004C1983. Blit_Display adds two triangles via 0x004F4710 and 0x004F4720 then flushes via 0x004F4739.
+0x00A9FA94,SuppressVisibleSurfaceUpdate,?DAT_00A9FA94@@3_NA,The time warp render sets and clears this flag at 0x0053B666 and 0x0053B685 around Map.Render. Blit_Display tests it at 0x004F474F before Update_Visible_Surface.
