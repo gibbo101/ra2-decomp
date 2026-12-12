@@ -5,13 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "isotile.h"
 #include "_isotile.h"
 #include "_map.h"
 #include "anim.h"
 #include "cell.h"
-#include "globals.h"
 #include "isotype.h"
 #include "overtype.h"
 #include "swizzle.h"

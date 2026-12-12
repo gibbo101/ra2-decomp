@@ -5,13 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 #include "tagtype.h"
 #include "ahtoi.h"
 #include "ccini.h"
 #include "findmake.h"
-#include "globals.h"
 #include "noinit.h"
 #include "sun.h"
 #include "swizzle.h"
