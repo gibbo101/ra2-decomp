@@ -47,7 +47,7 @@ class NativeBSSTests(unittest.TestCase):
         struct.pack_into("<I", raw, symbol_table + 18 * (section_symbol + 1), 16)
         raw = bytes(raw)
         entries = [(0x900008, 8, "_first"), (0x900000, 8, "_second")]
-        with patch("native_bss.GLOBALS_NEIGHBORS", (0x900000,)):
+        with patch("native_bss.GLOBALS_NEIGHBORS", ((0x900000, 8, "left"),)):
             placed = globals_neighbors(raw, entries)
             self.assertNotEqual(placed, raw)
             self.assertEqual(CoffObject(placed).sections, CoffObject(raw).sections)
@@ -56,6 +56,21 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(globals_neighbors(placed, entries), placed)
             self.assertEqual(globals_neighbors(raw, entries[:1]), raw)
             self.assertEqual(globals_neighbors(raw, [entries[0], (0x900000, 4, "_second")]), raw)
+
+    def test_places_eight_byte_global_after_vector(self):
+        raw = bytearray(fixture(first_size=8))
+        table, = struct.unpack_from("<I", raw, 8)
+        section = next(index for index, name, *_ in read_symbols(raw) if name == ".bss")
+        struct.pack_into("<I", raw, 20 + 16, 32)
+        struct.pack_into("<I", raw, table + 18 * (section + 1), 32)
+        raw = bytes(raw)
+        entries = [(0x900018, 8, "_first"), (0x900000, 24, "_second")]
+        with patch("native_bss.GLOBALS_NEIGHBORS", ((0x900000, 24, "right"),)):
+            placed = globals_neighbors(raw, entries)
+            self.assertEqual({s.name: s.value for s in CoffObject(placed).symbols if s.name in BINDINGS},
+                             {"_second": 0, "_first": 24})
+            self.assertEqual(globals_neighbors(placed, entries), placed)
+            self.assertEqual(globals_neighbors(raw, [(0x900018, 4, "_first"), entries[1]]), raw)
 
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
