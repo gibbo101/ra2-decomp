@@ -18481,7 +18481,7 @@ address,size,symbol,source,sha256
 0x0077E900,666,?SetPlayerAccepted@@YIXABVWstring@@H@Z,src/wonline.cpp,5fb0ff05d87a7eb7fb988e89de3d6cfbe3af40880158f8c2bdeea7389d3c0107
 0x0077EBA0,350,?GetPlayerAccepted@@YIHABVWstring@@@Z,src/wonline.cpp,13af77de987016fd226848c0549d6e42d9d18af0be12ee4056f933f95ff84229
 0x0077ED00,645,?Assign_House_And_Color@@YIHABVWstring@@HHHH@Z,src/wonline.cpp,672c090bca7ce220993afb7232234eb2cb7f1691f6a6f9212c643bae018e2ab6
-0x0077EF90,399,?Request_Channel_List@@YI_NHE@Z,src/wonline.cpp,3b8216b1db5551aea44375236a5a8f997702371a5634c938eee958eee01accdd
+0x0077EF90,399,?Request_Channel_List@@YI_NIE@Z,src/wonline.cpp,3b8216b1db5551aea44375236a5a8f997702371a5634c938eee958eee01accdd
 0x0077F120,499,?FUN_0077F120@@YI_NXZ,src/wonline.cpp,407118145bbdd97e8c61d5cbe8a1e07c2251f03b8bca83bdd3b7e303edf627d4
 0x0077F320,507,?Queue_Channel_List_Request@@YI_NHE_N@Z,src/wonline.cpp,456c19d820392f51eff2098d6a509963403d7847279ff0f91d0a13a7cde1ab7f
 0x0077F520,481,?FUN_0077F520@@YI_N_N@Z,src/wonline.cpp,f8faf98d1b9456939a30cf85d1ec0b4ac082097d4e71840c5ccdb9b8a75854b5
@@ -18742,7 +18742,7 @@ address,size,symbol,source,sha256
 0x007AC9D0,41,?getPointer@?$ArrayList@UServer@@@@QBEDPAPAUServer@@H@Z,src/wonline.cpp,d08a3d2e90cce74a4fb9f2b7c30a25b14df338654cdb3bc4e5805329b112f665
 0x007ACA00,390,?add@?$ArrayList@UUser@@@@QAEDAAUUser@@H@Z,src/wonline.cpp,c038daa252d6a3afafec552a344c1cba4bd3a29db6a6d8a8d5f95f59c8939e44
 0x007ACB90,50,?get@?$ArrayList@UUser@@@@QBEDAAUUser@@H@Z,src/wonline.cpp,94013daf092ff603ef6a45379e974cd17fc13174ef0f9d0b636647c34a9bf76d
-0x007ACBD0,7,?clear@?$ArrayList@H@@QAEXXZ,src/wonline.cpp,92eb3b367d6ee91190fb0a8be2e0959e6ee590dca281c332dfc805ffe6f846d2
+0x007ACBD0,7,?clear@?$ArrayList@I@@QAEXXZ,src/wonline.cpp,92eb3b367d6ee91190fb0a8be2e0959e6ee590dca281c332dfc805ffe6f846d2
 0x007ACBE0,321,?add@?$Dictionary@VWstring@@H@@QAEDAAVWstring@@AAH@Z,src/wonline.cpp,b2a27c69b5f89ee391963d4f7a822df399709d9d67560fec6c13821593d01551
 0x007ACD30,38,?clear@?$ArrayList@VWstring@@@@QAEXXZ,src/wonline.cpp,c8fd935d05a64c34715deeaa06af749ede4116344f9e782c4daba9f9eb8dd690
 0x007ACD60,207,?remove@?$ArrayList@VWstring@@@@QAEDH@Z,src/wonline.cpp,75184e074352be683c1ed0e1477ae64a43d55dd979532c4c64e28b87f9023b1e
@@ -18775,7 +18775,7 @@ address,size,symbol,source,sha256
 0x007AD930,150,?shrinkVector@?$ArrayList@UChannel@@@@AAEDXZ,src/wonline.cpp,09bf351d55b4808b087274b3b2b6efc881b83048ea6d6e092491421f3c513391
 0x007AD9D0,148,?growVector@?$ArrayList@UUser@@@@AAEDXZ,src/wonline.cpp,21fe472e6849844b7b53ed8cd882972474180182a87ace1d1d30c306acf5661e
 0x007ADA70,142,?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ,src/wonline.cpp,74109ef4800f85e58b4c1bb13914f6a3815b1ce5cdd27c6731d5b29cd96031dc
-0x007ADB00,346,?add@?$ArrayList@H@@QAEDAAHH@Z,src/wonline.cpp,2202fdd2d4e0c5941bfc32dc5cd71628508f6852f0a8f68f2efacaf1fe858099
+0x007ADB00,346,?add@?$ArrayList@I@@QAEDAAIH@Z,src/wonline.cpp,2202fdd2d4e0c5941bfc32dc5cd71628508f6852f0a8f68f2efacaf1fe858099
 0x007ADC60,107,?getPointer@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@PAPAULadder@@@Z,src/wonline.cpp,4e12698716300db3083ad783c1070a32c60b1ce674d9330641d148faeb5b9640
 0x007ADCD0,657,?remove@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@AAULadder@@@Z,src/wonline.cpp,9fe6f281b9d276139206c78c30e79e0419d94b60004d84a702138944b89a9118
 0x007ADF70,168,?shrink@?$Dictionary@VWstring@@ULadder@@@@AAEXXZ,src/wonline.cpp,ada97f1edcd8f4bcec431a0090a293807523c8a3a336b5e95a2be48a03afabec
@@ -18798,9 +18798,9 @@ address,size,symbol,source,sha256
 0x007AECD0,74,??0?$VectorClass@PAUtConnInfoStruct@@@@QAE@HPBQAUtConnInfoStruct@@@Z,src/wonline.cpp,f7cba8b72481c6e38db1b16ecad509bfa11f445903a5b415383b50c5813b0f26
 0x007AED20,30,??_G?$DNode@VWstring@@UHighscore@@@@QAEPAXI@Z,src/wonline.cpp,7792fec42bec41b5b3e26f17714a0ac0dfb2dedf8338d15ebba6d21bfbc2ee4d
 0x007AED40,142,?growVector@?$ArrayList@UServer@@@@AAEDXZ,src/wonline.cpp,0cc5d71211c08a0ac6202afe1d9f327814e709296e4f779670d974eb68cd4c52
-0x007AEDD0,190,?remove@?$ArrayList@H@@QAEDH@Z,src/wonline.cpp,cc85fb05ae3368836130076f0ea7b3b5fb9a6f1277d0d9855d008fffdd650794
-0x007AEE90,34,?get@?$ArrayList@H@@QBEDAAHH@Z,src/wonline.cpp,526bd45e236058150771be744cc1499162ca047c2a0e890e59bf273c5a4f6c11
-0x007AEEC0,143,?growVector@?$ArrayList@H@@AAEDXZ,src/wonline.cpp,a6bc6971b7be93cb410c8db7bc9fa9d7b74ae907c4f0168ec75e2b73788f76b3
+0x007AEDD0,190,?remove@?$ArrayList@I@@QAEDH@Z,src/wonline.cpp,cc85fb05ae3368836130076f0ea7b3b5fb9a6f1277d0d9855d008fffdd650794
+0x007AEE90,34,?get@?$ArrayList@I@@QBEDAAIH@Z,src/wonline.cpp,526bd45e236058150771be744cc1499162ca047c2a0e890e59bf273c5a4f6c11
+0x007AEEC0,143,?growVector@?$ArrayList@I@@AAEDXZ,src/wonline.cpp,a6bc6971b7be93cb410c8db7bc9fa9d7b74ae907c4f0168ec75e2b73788f76b3
 0x007AEF50,168,?shrink@?$Dictionary@VWstring@@UHighscore@@@@AAEXXZ,src/wonline.cpp,497b9f797512b99a4bc6d3628ec19b9db345396f16864c0a749a5174896a14af
 0x007AF000,143,?growVector@?$ArrayList@VWstring@@@@AAEDXZ,src/wonline.cpp,752a0aa829da39e7ed8f78209105e090ca14dd30803cd61f69407939e09e73d6
 0x007AF090,23,_$E2,src/worlddom.cpp,19a9d5df9dc54911a31ae9be0e54139b73f3ce75c16cb79636fbaf0c1b07a243

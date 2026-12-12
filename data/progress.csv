@@ -18262,7 +18262,7 @@ address,name,result,size,source,symbol
 0x0077E900,SetPlayerAccepted,MATCH,666,src/wonline.cpp,?SetPlayerAccepted@@YIXABVWstring@@H@Z
 0x0077EBA0,GetPlayerAccepted,MATCH,350,src/wonline.cpp,?GetPlayerAccepted@@YIHABVWstring@@@Z
 0x0077ED00,Assign_House_And_Color,MATCH,645,src/wonline.cpp,?Assign_House_And_Color@@YIHABVWstring@@HHHH@Z
-0x0077EF90,Request_Channel_List,MATCH,399,src/wonline.cpp,?Request_Channel_List@@YI_NHE@Z
+0x0077EF90,Request_Channel_List,MATCH,399,src/wonline.cpp,?Request_Channel_List@@YI_NIE@Z
 0x0077F120,FUN_0077F120,MATCH,499,src/wonline.cpp,?FUN_0077F120@@YI_NXZ
 0x0077F320,Queue_Channel_List_Request,MATCH,507,src/wonline.cpp,?Queue_Channel_List_Request@@YI_NHE_N@Z
 0x0077F520,FUN_0077F520,MATCH,481,src/wonline.cpp,?FUN_0077F520@@YI_N_N@Z
@@ -18520,7 +18520,7 @@ address,name,result,size,source,symbol
 0x007AC9D0,?getPointer@?$ArrayList@UServer@@@@QBEDPAPAUServer@@H@Z,MATCH,41,src/wonline.cpp,?getPointer@?$ArrayList@UServer@@@@QBEDPAPAUServer@@H@Z
 0x007ACA00,?add@?$ArrayList@UUser@@@@QAEDAAUUser@@H@Z,MATCH,390,src/wonline.cpp,?add@?$ArrayList@UUser@@@@QAEDAAUUser@@H@Z
 0x007ACB90,?get@?$ArrayList@UUser@@@@QBEDAAUUser@@H@Z,MATCH,50,src/wonline.cpp,?get@?$ArrayList@UUser@@@@QBEDAAUUser@@H@Z
-0x007ACBD0,?clear@?$ArrayList@H@@QAEXXZ,MATCH,7,src/wonline.cpp,?clear@?$ArrayList@H@@QAEXXZ
+0x007ACBD0,?clear@?$ArrayList@I@@QAEXXZ,MATCH,7,src/wonline.cpp,?clear@?$ArrayList@I@@QAEXXZ
 0x007ACBE0,?add@?$Dictionary@VWstring@@H@@QAEDAAVWstring@@AAH@Z,MATCH,321,src/wonline.cpp,?add@?$Dictionary@VWstring@@H@@QAEDAAVWstring@@AAH@Z
 0x007ACD30,?clear@?$ArrayList@VWstring@@@@QAEXXZ,MATCH,38,src/wonline.cpp,?clear@?$ArrayList@VWstring@@@@QAEXXZ
 0x007ACD60,?remove@?$ArrayList@VWstring@@@@QAEDH@Z,MATCH,207,src/wonline.cpp,?remove@?$ArrayList@VWstring@@@@QAEDH@Z
@@ -18545,7 +18545,7 @@ address,name,result,size,source,symbol
 0x007AD930,?shrinkVector@?$ArrayList@UChannel@@@@AAEDXZ,MATCH,150,src/wonline.cpp,?shrinkVector@?$ArrayList@UChannel@@@@AAEDXZ
 0x007AD9D0,?growVector@?$ArrayList@UUser@@@@AAEDXZ,MATCH,148,src/wonline.cpp,?growVector@?$ArrayList@UUser@@@@AAEDXZ
 0x007ADA70,?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ,MATCH,142,src/wonline.cpp,?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ
-0x007ADB00,?add@?$ArrayList@H@@QAEDAAHH@Z,MATCH,346,src/wonline.cpp,?add@?$ArrayList@H@@QAEDAAHH@Z
+0x007ADB00,?add@?$ArrayList@I@@QAEDAAIH@Z,MATCH,346,src/wonline.cpp,?add@?$ArrayList@I@@QAEDAAIH@Z
 0x007ADC60,?getPointer@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@PAPAULadder@@@Z,MATCH,107,src/wonline.cpp,?getPointer@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@PAPAULadder@@@Z
 0x007ADCD0,?remove@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@AAULadder@@@Z,MATCH,657,src/wonline.cpp,?remove@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@AAULadder@@@Z
 0x007ADF70,?shrink@?$Dictionary@VWstring@@ULadder@@@@AAEXXZ,MATCH,168,src/wonline.cpp,?shrink@?$Dictionary@VWstring@@ULadder@@@@AAEXXZ
@@ -18568,9 +18568,9 @@ address,name,result,size,source,symbol
 0x007AECD0,??0?$VectorClass@PAUtConnInfoStruct@@@@QAE@HPBQAUtConnInfoStruct@@@Z,MATCH,74,src/wonline.cpp,??0?$VectorClass@PAUtConnInfoStruct@@@@QAE@HPBQAUtConnInfoStruct@@@Z
 0x007AED20,??_G?$DNode@VWstring@@UHighscore@@@@QAEPAXI@Z,MATCH,30,src/wonline.cpp,??_G?$DNode@VWstring@@UHighscore@@@@QAEPAXI@Z
 0x007AED40,?growVector@?$ArrayList@UServer@@@@AAEDXZ,MATCH,142,src/wonline.cpp,?growVector@?$ArrayList@UServer@@@@AAEDXZ
-0x007AEDD0,?remove@?$ArrayList@H@@QAEDH@Z,MATCH,190,src/wonline.cpp,?remove@?$ArrayList@H@@QAEDH@Z
-0x007AEE90,?get@?$ArrayList@H@@QBEDAAHH@Z,MATCH,34,src/wonline.cpp,?get@?$ArrayList@H@@QBEDAAHH@Z
-0x007AEEC0,?growVector@?$ArrayList@H@@AAEDXZ,MATCH,143,src/wonline.cpp,?growVector@?$ArrayList@H@@AAEDXZ
+0x007AEDD0,?remove@?$ArrayList@I@@QAEDH@Z,MATCH,190,src/wonline.cpp,?remove@?$ArrayList@I@@QAEDH@Z
+0x007AEE90,?get@?$ArrayList@I@@QBEDAAIH@Z,MATCH,34,src/wonline.cpp,?get@?$ArrayList@I@@QBEDAAIH@Z
+0x007AEEC0,?growVector@?$ArrayList@I@@AAEDXZ,MATCH,143,src/wonline.cpp,?growVector@?$ArrayList@I@@AAEDXZ
 0x007AEF50,?shrink@?$Dictionary@VWstring@@UHighscore@@@@AAEXXZ,MATCH,168,src/wonline.cpp,?shrink@?$Dictionary@VWstring@@UHighscore@@@@AAEXXZ
 0x007AF000,?growVector@?$ArrayList@VWstring@@@@AAEDXZ,MATCH,143,src/wonline.cpp,?growVector@?$ArrayList@VWstring@@@@AAEDXZ
 0x007AD440,CDownloadEventSink::OnEnd,MATCH,26,src/wonline.cpp,?OnEnd@CDownloadEventSink@@UAGJXZ
