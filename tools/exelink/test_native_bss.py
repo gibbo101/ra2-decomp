@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import (block_entries, globals_neighbors, globals_window, order_data_only, order_surface_storage,
+from native_bss import (block_entries, globals_neighbors, globals_window, globals_outlist, order_data_only, order_surface_storage,
                         reorder, stage)
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
@@ -304,6 +304,28 @@ class NativeBSSTests(unittest.TestCase):
         self.assertIsNone(globals_window(offsets | {session: offsets[session] + 8},
                                          sizes, limit + 14))
         self.assertIsNone(globals_window(offsets, sizes | {start + 24: 10}, limit + 14))
+
+    def test_globals_outlist_preserves_the_superweapons_anchor(self):
+        color, flag = 0x8B40E0, 0x8B41C0
+        queue, anchor = 0xA802C8, 0xA83CB8
+        sizes = {color: 8, flag: 8, queue: 14736, 0xA83C58: 16, 0xA83C68: 24,
+                 0xA83C80: 24, 0xA83C98: 24, anchor: 24}
+        symbols = {color: SimpleNamespace(name="?DAT_008B40E0@@3VRGBClass@@A"),
+                   flag: SimpleNamespace(name="?PlayerRestarts@@3_NA")}
+        offsets = {}
+        size = 0
+        for va, width in sizes.items():
+            offsets[va] = size
+            size += width
+        result = globals_outlist(offsets, sizes, symbols, size)
+        self.assertEqual(result[anchor], offsets[anchor])
+        self.assertEqual(result[anchor] - result[queue], anchor - queue)
+        self.assertEqual(result[color], result[flag] + 1)
+        self.assertEqual(globals_outlist(offsets, sizes | {color: 4}, symbols, size), offsets)
+        changed = offsets | {queue: offsets[queue] + 4}
+        self.assertEqual(globals_outlist(changed, sizes, symbols, size), changed)
+        symbols[flag].name = "?PlayerRestarts@@3HA"
+        self.assertEqual(globals_outlist(offsets, sizes, symbols, size), offsets)
 
     def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
         raw = bytearray(fixture())
