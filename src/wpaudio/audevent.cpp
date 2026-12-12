@@ -1585,3 +1585,6 @@ int __fastcall Audio_Event_Apply_Keyword(int * type, char const * name)
 // FUNCTION: GAMEMD 0x004068E0
 // DebugString
 #include "dbgprint.h"
+
+// SYNTHETIC: GAMEMD 0x004068F0 SYMBOL
+// ??_H@YGXPAXIHP6EX0@Z@Z
