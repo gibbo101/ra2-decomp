@@ -345,9 +345,10 @@ def stage(objects, objdir, out, placement):
                    if section == ".data" and kind == "global"]
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
 
-# CD-adjacent pairs. Move the eight-byte member beside its wider neighbour.
+# CD-adjacent pairs. Move a whole aligned slot beside its neighbour.
 # Entries give the left address, its width, and which member to move.
 GLOBALS_NEIGHBORS = (
+    (0x008B41E0, 24, "left"),  # building vector, DoList
     (0x00A83D98, 24, "right"),  # ParticleTypes, RAD_60
     (0x00A8E8C8, 8, "left"),   # TibSunFactory, TaskForces
     (0x00A8E958, 8, "left"),   # CELL_DIAG_SLOPE_ANGLE, Special
@@ -498,7 +499,7 @@ def globals_neighbors(raw, entries):
     offset = 0
     offsets = {}
     for symbol in order:
-        # Eight-byte slots preserve the alignment of every other definition.
+        # Slots divisible by eight preserve the alignment of every other definition.
         if (offset - symbol.value) % 8:
             return raw
         offsets[bindings[normal_name(symbol.name)][0]] = offset

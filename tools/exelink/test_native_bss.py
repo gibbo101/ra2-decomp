@@ -40,6 +40,20 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_places_the_globals_vector_before_the_queue(self):
+        raw = bytearray(fixture(first_size=8))
+        table, = struct.unpack_from("<I", raw, 8)
+        section = next(index for index, name, *_ in read_symbols(raw) if name == ".bss")
+        struct.pack_into("<I", raw, 20 + 16, 32)
+        struct.pack_into("<I", raw, table + 18 * (section + 1), 32)
+        raw = bytes(raw)
+        with patch("native_bss.GLOBALS_NEIGHBORS", ((0x008B41E0, 24, "left"),)):
+            entries = [(0x008B41F8, 8, "_first"), (0x008B41E0, 24, "_second")]
+            fixed = globals_neighbors(raw, entries)
+            self.assertEqual({s.name: s.value for s in CoffObject(fixed).symbols if s.name in BINDINGS},
+                             {"_second": 0, "_first": 24})
+            self.assertEqual(globals_neighbors(raw, [entries[0], (0x008B41E0, 16, "_second")]), raw)
+
     def test_adjacent_globals_keep_their_storage_and_relocations(self):
         raw = bytearray(fixture(first_size=8))
         symbol_table, = struct.unpack_from("<I", raw, 8)
