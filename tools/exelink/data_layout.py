@@ -291,19 +291,21 @@ def locate(placed, rows, symbols):
 
 
 def locate_aliases(placed, locations, references, rows, symbols, retail, image):
-    """Check renamed storage and return the proven definitions of split string literals."""
-    # A string COMDAT can have several retail addresses. A name-only
+    """Check renamed storage and return the proven definitions of split literals."""
+    # A literal COMDAT can have several retail addresses. A name-only
     # fallback to another object can select the wrong copy after a split.
-    strings = defaultdict(set)
+    literals = defaultdict(set)
     for sym in placed:
-        if sym["project"] and sym["kind"] == "string":
-            strings[normal_name(sym["name"])].add(sym["va"])
+        if sym["project"] and sym["kind"] in ("string", "float"):
+            literals[normal_name(sym["name"])].add(sym["va"])
     missing = defaultdict(list)
     for i, (sym, (va, owner)) in enumerate(zip(placed, locations)):
-        if not sym["project"] or sym["kind"] not in ("global", "vtable", "string"):
+        if not sym["project"]:
             continue
-        if va is None or (sym["kind"] == "string" and owner != owner_name(sym["object"])
-                          and len(strings[normal_name(sym["name"])]) > 1):
+        absent = va is None and sym["kind"] in ("global", "vtable", "string")
+        fallback = (sym["kind"] in ("string", "float") and va is not None
+                    and owner != owner_name(sym["object"]) and len(literals[normal_name(sym["name"])]) > 1)
+        if absent or fallback:
             missing[sym["va"]].append(i)
     if not missing:
         return set()
@@ -364,10 +366,10 @@ def locate_aliases(placed, locations, references, rows, symbols, retail, image):
             continue
         (dest, owner, name), = matches
         for i in indices:
-            # Supersede an existing fallback only when LINK selected the
-            # expected object under a different name.
+            # Supersede a fallback only if the renamed copy has the
+            # expected owner. A private literal has no public map row.
             split = locations[i][0] is not None
-            if split and (owner != owner_name(placed[i]["object"]) or not listed[dest, name]
+            if split and (owner != owner_name(placed[i]["object"])
                           or name == normal_name(placed[i]["name"])):
                 continue
             size = placed[i]["size"]

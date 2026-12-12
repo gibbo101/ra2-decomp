@@ -146,6 +146,22 @@ class AliasTests(unittest.TestCase):
             data_layout.locate_aliases(entries, locations, sites, [], {("a.obj", "_new"): 0x403000}, retail, native)
             self.assertEqual(locations[0], (0x403000, "a.obj") if accept else (None, None))
 
+    def test_private_float_requires_a_unique_definition_in_the_expected_object(self):
+        value = struct.pack("<d", 2.5)
+        entries = [symbol("_real", 0x402000, "float", "a.obj", size=8),
+                   symbol("_real", 0x402008, "float", "b.obj", size=8)]
+        rows = [("a.obj", "_real", 0x402000)]
+        code = b"\xdc\x05" + struct.pack("<I", 0x402008) + b"\x90\xc3"
+        image = data_layout.Image(pe([(".text", 0x1000, code), (".rdata", 0x2000, value * 2)]))
+        for providers in (("b.obj",), ("c.obj",), ("b.obj", "c.obj")):
+            definitions = {(owner, "_local"): 0x402008 for owner in providers}
+            found = data_layout.locate(entries, rows, definitions)
+            confirmed = data_layout.locate_aliases(entries, found, [(0x401002, "_local", 0)],
+                                                    rows, definitions, image, image)
+            accept = providers == ("b.obj",)
+            self.assertEqual(found[1], (0x402008, "b.obj") if accept else found[0])
+            self.assertEqual(confirmed, {("b.obj", "_local")} if accept else set())
+
     def test_split_string_overrides_only_the_wrong_copy_from_another_object(self):
         def build(dest, text):
             code = b"\x8b\x15" + struct.pack("<I", dest) + b"\x90\xc3"
