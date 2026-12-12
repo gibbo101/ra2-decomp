@@ -284,7 +284,10 @@ uv run tools/exelink/retail_cd.py --native build/exelink/strict/strict.exe
 The native option removes the FPO and CodeView streams and writes the historical CD
 debug records. It keeps the linked code, game data, resources, and section extents. The SHA
 gate rejects the result while any native code, data, section layout, or resource
-bytes differ.
+bytes differ. Add `--compare orig/gamemd.exe` to report the differing file bytes and
+first mismatch in each CD section after metadata reconstruction. The comparison
+checks the reference SHA-256 and counts header, section padding and trailer differences
+separately. A change in virtual size is reported even if the on-disk section bytes agree.
 
 ## What the link found in the source
 
@@ -466,3 +469,26 @@ uv run tools/exelink/import_order.py orig/gamemd.exe --verify second.exe
 ```
 
 This optional experiment uses the reference import order as an explicit target. LINK produces its own import descriptors, thunks and addresses. Verification compares DLL order and the offset of every named or ordinal import from the beginning of the IAT. An identical IAT RVA or byte-identical import directory requires a separate image comparison.
+
+### Scoring native address changes
+
+For a storage-only layout experiment, link the baseline response file again with
+`/FIXED:NO` in place of `/FIXED` and distinct output paths. Supply each proposed
+layout as a CSV with columns `site,before,after`. These are the operand VA and
+the old and proposed linked values (including the symbol addend), in decimal or
+`0x` notation. Derive the rows from the affected COFF references. Include every
+affected absolute code operand for a whole-section prediction.
+
+```sh
+uv run tools/exelink/score_address_moves.py baseline.exe relocatable.exe orig/gamemd.exe plan.csv
+```
+
+The score counts recovered and lost retail bytes independently. The relocation
+witness must have identical code and supplies the actual HIGHLOW operand sites.
+Validate the selected plan with a native link to check its predicted placements
+and the other sections.
+
+Add `--manifest data/manifest.csv` to count functions that become byte-exact
+and list the addresses of any that lose an exact match. The comparison uses
+the supplied function ranges at fixed addresses. Alignment bytes outside those
+ranges still contribute to the overall byte count.

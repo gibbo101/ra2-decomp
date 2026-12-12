@@ -1072,7 +1072,7 @@ bool FUN_00602490(HWND dialog, HWND control)
 			id == 0x735)) {
 		return true;
 	}
-	if (Is_Owner_Draw_Message(type) && id == 0x695 && !Session.FUN_0069BBE0()) {
+	if (Is_Owner_Draw_Message(type) && id == 0x695 && !Session.Is_In_Game()) {
 		return true;
 	}
 	return false;
@@ -3339,7 +3339,7 @@ BOOL CALLBACK InitCompactDialogControlsProc(HWND window, LPARAM lparam);
 // FUNCTION: GAMEMD 0x00608070
 bool FUN_00608070(HWND dialog)
 {
-	if (Session.FUN_0069BBE0()) {
+	if (Session.Is_In_Game()) {
 		return false;
 	}
 	OwnerDraw::WinData *data = Get_Data(dialog);
@@ -3384,7 +3384,7 @@ bool RunOpenAnimationIfNeeded(HWND dialog)
 {
 	OwnerDraw::WinData *data = NULL;
 
-	if (Session.FUN_0069BBE0()) {
+	if (Session.Is_In_Game()) {
 		return false;
 	}
 	bool armed;
@@ -4040,7 +4040,7 @@ bool FUN_00609B30(HWND dialog, HWND control)
 // FUNCTION: GAMEMD 0x00609BC0
 bool FUN_00609BC0(HWND parent, HWND child)
 {
-	if (Session.FUN_0069BBE0()) {
+	if (Session.Is_In_Game()) {
 		return false;
 	}
 	if (FUN_006096A0(parent, child)) {
@@ -4055,7 +4055,7 @@ bool FUN_00609BC0(HWND parent, HWND child)
 // FUNCTION: GAMEMD 0x00609CF0
 bool FUN_00609CF0(HWND parent, HWND child)
 {
-	if (!Session.FUN_0069BBE0()) {
+	if (!Session.Is_In_Game()) {
 		return false;
 	}
 	if (FUN_006096A0(parent, child)) {
@@ -4306,7 +4306,7 @@ inline int Centre_Y(int span, bool compact)
 void __fastcall FUN_0060AF50(HWND window, Rect *rect)
 {
 	HWND parent = GetParent(window);
-	bool compact = Session.FUN_0069BBE0();
+	bool compact = Session.Is_In_Game();
 	RECT frame;
 	GetWindowRect(parent, &frame);
 	int span = frame.right - frame.left;
@@ -4343,7 +4343,7 @@ extern Rect *DAT_00B0FC48;
 void __fastcall FUN_0060B000(HWND window, Point2D const &size)
 {
 	HWND parent = GetParent(window);
-	bool compact = Session.FUN_0069BBE0();
+	bool compact = Session.Is_In_Game();
 	RECT parent_rect;
 	RECT rect;
 	GetWindowRect(parent, &parent_rect);
@@ -4405,7 +4405,7 @@ static inline int Sidebar_Margin(HWND window, int width)
 void __fastcall FUN_0060B1D0(HWND window, Point2D const &size)
 {
 	HWND parent = GetParent(window);
-	bool compact = Session.FUN_0069BBE0();
+	bool compact = Session.Is_In_Game();
 	RECT parent_rect;
 	RECT rect;
 	GetWindowRect(parent, &parent_rect);
@@ -4431,7 +4431,7 @@ void __fastcall FUN_0060B1D0(HWND window, Point2D const &size)
 void __fastcall FUN_0060B350(HWND window)
 {
 	HWND parent = GetParent(window);
-	bool compact = Session.FUN_0069BBE0();
+	bool compact = Session.Is_In_Game();
 	RECT frame;
 	RECT own;
 	GetWindowRect(parent, &frame);
@@ -4472,7 +4472,7 @@ compact_button:
 void __fastcall FUN_0060B420(HWND window)
 {
 	HWND parent = GetParent(window);
-	bool compact = Session.FUN_0069BBE0();
+	bool compact = Session.Is_In_Game();
 	RECT client;
 	RECT own;
 	GetClientRect(parent, &client);
@@ -4494,7 +4494,7 @@ void __fastcall FUN_0060B420(HWND window)
 void __fastcall FUN_0060B550(HWND window)
 {
 	HWND parent = GetParent(window);
-	bool compact = Session.FUN_0069BBE0();
+	bool compact = Session.Is_In_Game();
 	RECT client;
 	RECT own;
 	GetClientRect(parent, &client);
@@ -4520,7 +4520,7 @@ void __fastcall FUN_0060B550(HWND window)
 void __fastcall FUN_0060B610(HWND window)
 {
 	HWND parent = GetParent(window);
-	bool compact = Session.FUN_0069BBE0();
+	bool compact = Session.Is_In_Game();
 	RECT client;
 	RECT own;
 	GetClientRect(parent, &client);
@@ -4557,7 +4557,7 @@ void __fastcall FUN_0060B740(HWND window)
 void __fastcall FUN_0060B7A0(HWND window)
 {
 	HWND parent = GetParent(window);
-	if (Session.FUN_0069BBE0()) {
+	if (Session.Is_In_Game()) {
 		RECT own;
 		RECT frame;
 		GetWindowRect(window, &own);
@@ -4634,11 +4634,11 @@ void __fastcall FUN_0060B950(HWND window)
 	if (Is_General_Dialog_Type(type) && id == 0x694) {
 		if (Is_Flag_Control_A_Type(type)) {
 			if (Has_Top_Panel_Animation(type)) {
-				if (!Session.FUN_0069BBE0()) {
+				if (!Session.Is_In_Game()) {
 					y += 1;
 				}
 			} else {
-				if (!Session.FUN_0069BBE0()) {
+				if (!Session.Is_In_Game()) {
 					y += 7;
 					h += 1;
 				}
@@ -6330,7 +6330,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 
 			if (style & WS_DISABLED) {
 				int pixel;
-				if (Session.FUN_0069BBE0()) {
+				if (Session.Is_In_Game()) {
 					int side = Scen->PlayerSideIndex;
 					if (side == 0) {
 						pixel = DSurface::Build_Hicolor_Pixel(DAT_00B0F9FC);
@@ -9951,7 +9951,7 @@ void __fastcall OwnerDraw::Paint(HWND window)
 
 		int mode = entry->LayoutBand;
 		if (mode == 1) {
-			if (Session.FUN_0069BBE0()) {
+			if (Session.Is_In_Game()) {
 				FUN_0072F540(surf, &rFull, false);
 			} else if (FUN_0072E260()) {
 				FUN_0072E450(surf, &rFull, !entry->Unknown_0D4);
@@ -9978,7 +9978,7 @@ void __fastcall OwnerDraw::Paint(HWND window)
 
 			SHPStruct * shape;
 			ConvertClass * palette;
-			if (Session.FUN_0069BBE0()) {
+			if (Session.Is_In_Game()) {
 				int theme = Scen->PlayerSideIndex;
 				if (theme == 0) {
 					shape = DAT_00B0FC84;
@@ -10184,7 +10184,7 @@ void __fastcall UI::RegisterWindow(HWND window, int type)
 	OwnerDraw::PrepareDialogChildControls(window, 0);
 	Resize_Dialogs(window);
 	FUN_0060D2C0(window, type);
-	if (!Session.FUN_0069BBE0()) {
+	if (!Session.Is_In_Game()) {
 		FUN_0060CF00(window);
 	}
 	FUN_0060CAF0(window);

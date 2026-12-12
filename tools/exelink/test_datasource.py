@@ -58,7 +58,7 @@ class Fixture(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_candidates(self, obj, addresses, names=None, aliases=None, search=(), slot_aliases=None):
+    def run_candidates(self, obj, addresses, names=None, aliases=None, search=(), slot_aliases=None, code_providers=()):
         path = self.dir / "a.obj"
         path.write_bytes(obj)
 
@@ -66,7 +66,8 @@ class Fixture(unittest.TestCase):
             return addresses.get(symbol["name"])
 
         return datasource.candidates(path, parse_coff(path), obj, address_of,
-                                     datasource.Resolver(names or {}, aliases=aliases, slot_aliases=slot_aliases),
+                                     datasource.Resolver(names or {}, aliases=aliases, slot_aliases=slot_aliases,
+                                                         code_providers=code_providers),
                                      self.retail, self.regions, search)
 
 
@@ -303,6 +304,20 @@ class CandidateTests(Fixture):
                      ("??_GA@@UAEPAXI@Z", 0, 0, 2, None)])
         acc, _ = self.run_candidates(obj, {"??_7A@@6B@": RDATA + 0x140}, {"??_GA@@UAEPAXI@Z": 0x401230})
         self.assertEqual(acc[0]["relocs"][0][1], "??_GA@@UAEPAXI@Z@pin00401230")
+
+    def test_linked_definition_overrides_a_weak_fallback(self):
+        weak, fallback = "??_EA@@UAEPAXI@Z", "??_GA@@UAEPAXI@Z"
+        va = RDATA + 0x140
+        self.retail.patch(va, struct.pack("<I", 0x401230))
+        obj = build([(".rdata", COMDAT | RDATA_FLAGS, bytes(4), [(0, 1, coffgen.REL_DIR32)])],
+                    [("??_7A@@6B@", 0, 1, 2, None),
+                     (weak, 0, 0, coffgen.CLASS_WEAK_EXTERNAL, struct.pack("<II", 3, 3)),
+                     (fallback, 0, 0, 2, None)])
+        addresses = {weak: 0x401230, fallback: 0x401260}
+        acc, _ = self.run_candidates(obj, {"??_7A@@6B@": va}, addresses, code_providers={weak})
+        self.assertEqual(acc[0]["relocs"][0][1], pindata.pin_name(weak, 0x401230))
+        acc, _ = self.run_candidates(obj, {"??_7A@@6B@": va}, addresses)
+        self.assertEqual(acc, [])
 
     def test_bss_definitions_are_accounted_in_the_bss_tail(self):
         bss_va = DATA + 0x1000 + 0x40   # inside the bss tail of the fake image

@@ -52,7 +52,7 @@ int DAT_00AA0434;
 int DAT_00AA0438;
 short DAT_00AA0168[256];
 int IPXProtocol = 1;
-extern int MessageLoopCount;
+int MessageLoopCount;
 int DAT_00AA043C;
 int DAT_00AA0440;
 int DAT_00AA0478;

@@ -118,17 +118,18 @@ def thunk_runs(tail_base, tail, text_base, text, gaps):
 
 
 def build(libdir, hints=None):
-    ident = crt_ident.run(libdir, None, hints)
     import os
     sha = json.loads(Path(crt_ident.DEFAULT_TOTALS).read_text())["_meta"]["sha256"]
     pe, base, secs = load_pe(os.environ["GAMEMD_BINARY"], sha)
     text = next(s for s in secs if s[0] == ".text")
     text_bytes = pe[text[3]:text[3] + min(text[2], text[4])]
-    tail_base = int(ident["stats"]["tail_start"], 16)
     slots = import_slots(pe, base, secs)
     names = decorated_names(libdir)
     _, bink = implib.parse_def((paths.BINKDEF).read_text(encoding="latin-1"))
     names.update({("binkw32", e if isinstance(e, str) else e[0]): (e if isinstance(e, str) else e[0]) for e in bink})
+    imports = [(slot, names[entry]) for slot, entry in slots.items() if entry in names]
+    ident = crt_ident.run(libdir, None, hints, imports=imports)
+    tail_base = int(ident["stats"]["tail_start"], 16)
     thunks, unnamed = [], 0
     for va, slot in thunk_runs(tail_base, None, text[1], text_bytes, ident["gaps"]):
         entry = slots.get(slot)

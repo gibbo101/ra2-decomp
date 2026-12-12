@@ -8,7 +8,7 @@ import unittest
 
 from coff import CoffObject
 from coffgen import (ALIGN, CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
-                     SCN_CNT_INITIALIZED_DATA, SCN_MEM_READ, read_symbols)
+                     SCN_CNT_INITIALIZED_DATA, SCN_MEM_READ, SCN_MEM_WRITE, read_symbols)
 from place_reconstructed import Object, insert_routine, place, select_assembly
 
 
@@ -44,13 +44,18 @@ def grouped_code(first=b"\xc3", *, comdat=False, lines=False):
     return bytes(obj)
 
 
-def assembly():
+def assembly(*, writable=False, pointer=False):
     writer = ObjectWriter()
     code = b"\xa1\0\0\0\0\xe8\0\0\0\0\xc3"
     writer.add_code_comdat(["_asm"], len(code), align=4, fill=code,
                           relocs=[(1, "_private_data", REL_DIR32), (6, "_long_external_name", REL_REL32)])
-    writer.sections.append((".rdata", SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | ALIGN[4],
-                            b"DATA", ["_private_data"], False, ()))
+    section = ".data" if writable else ".rdata"
+    flags = SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | ALIGN[4]
+    if writable:
+        flags |= SCN_MEM_WRITE
+    payload = bytes(4) if pointer else b"DATA"
+    fixups = [(0, "_long_external_name", REL_DIR32)] if pointer else ()
+    writer.sections.append((section, flags, payload, ["_private_data"], False, fixups))
     output = bytearray(writer.build())
     symbol_offset = struct.unpack_from("<I", output, 8)[0]
     data = next(x for x in read_symbols(output) if x[1] == "_private_data")
@@ -104,6 +109,18 @@ class PlaceReconstructedTests(unittest.TestCase):
         self.assertEqual([(r.offset, result.by_index[r.symbol].name, r.type) for r in sections[0].relocs],
                          [(17, "_private_data", REL_DIR32), (22, "_long_external_name", REL_REL32),
                           (33, "_asm", REL_REL32)])
+
+    def test_carries_private_masm_writable_data(self):
+        result = CoffObject(insert_routine(grouped_code(), assembly(writable=True), "_first", "_asm", "_after"))
+        data = result.sections[1]
+        self.assertEqual((data.name, data.data), (".data", b"DATA"))
+        self.assertTrue(data.flags & SCN_MEM_WRITE)
+        private = result.by_index[result.sections[0].relocs[0].symbol]
+        self.assertEqual((private.name, private.section, private.value), ("_private_data", 2, 0))
+
+    def test_rejects_private_writable_data_with_an_internal_fixup(self):
+        with self.assertRaisesRegex(ValueError, "unsupported reconstruction relocation target _private_data"):
+            insert_routine(grouped_code(), assembly(writable=True, pointer=True), "_first", "_asm", "_after")
 
     def test_updates_line_addresses_and_function_auxiliary_file_pointer(self):
         combined = insert_routine(grouped_code(lines=True), assembly(), "_first", "_asm", "_after")

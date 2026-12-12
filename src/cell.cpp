@@ -2324,13 +2324,8 @@ int CellClass::Tiberium_Adjust(bool pregame)
 }
 
 namespace Powerups {
-	int Weights[CRATE_COUNT] = {
-		50, 20, 1, 3, 5, 5, 20, 1, 1, 10, 10, 10, 1, 3, 1, 1, 1, 1, 1
-	};
-	AnimType Anims[CRATE_COUNT] = {
-		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE,
-		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE
-	};
+	extern int Weights[CRATE_COUNT];
+	extern AnimType Anims[CRATE_COUNT];
 	bool Naval[CRATE_COUNT];
 	double Arguments[CRATE_COUNT];
 }

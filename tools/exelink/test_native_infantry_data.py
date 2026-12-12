@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, ObjectWriter, REL_DIR32
-from native_readonly_literals import infantry_controls
+from native_readonly_literals import house_tables_ready, infantry_controls
 from place_reconstructed import Object
 
 
@@ -62,3 +62,37 @@ class InfantryDataTests(unittest.TestCase):
                 self.retail[address] = bytes(len(data))
                 self.assertIsNone(infantry_controls(raw, self.read))
                 self.retail[address] = data
+
+    def test_requires_complete_house_prefix_and_writable_cpu_table(self):
+        data = bytes(range(88))
+        self.retail[0x007EA758] = data
+
+        def make_house(payload):
+            w = ObjectWriter()
+            w.sections.append((".rdata", 0x40400040, payload, [], False))
+            obj = Object(w.build())
+            for offset, key in ((0, "_ISO_TILE_SIZE"), (8, "_ONE_RAD"), (16, "_IID_IHouse"),
+                                (56, "_wall_step_facings"), (72, "_wall_adjacent_facings")):
+                obj.add_symbol(key, offset, 1, 0, CLASS_STATIC)
+            return Object(obj.build())
+
+        def cpu(section, count):
+            w = ObjectWriter()
+            refs = [(i * 4, "name" + str(i), REL_DIR32) for i in range(count)]
+            w.sections.append((section, 0xC0300040, bytes(36), [], False, refs))
+            for i in range(9):
+                payload = bytes([65 + i, 0])
+                w.sections.append((".data", 0xC0301040, payload, ["name" + str(i)], True))
+                self.retail[0x00822C54 + 4 * i] = struct.pack("<I", 0x00822C78 + 4 * i)
+                self.retail[0x00822C78 + 4 * i] = payload
+            obj = Object(w.build())
+            obj.add_symbol("_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4QBQBDB", 0, 1, 0, CLASS_STATIC)
+            return Object(obj.build())
+
+        house, names = make_house(data), cpu(".data", 9)
+        self.assertTrue(house_tables_ready(house, names, self.read))
+        self.assertFalse(house_tables_ready(make_house(bytes(88)), names, self.read))
+        self.assertFalse(house_tables_ready(house, cpu(".rdata", 9), self.read))
+        self.assertFalse(house_tables_ready(house, cpu(".data", 8), self.read))
+        self.retail[0x00822C78] = b"Z" + bytes(1)
+        self.assertFalse(house_tables_ready(house, names, self.read))

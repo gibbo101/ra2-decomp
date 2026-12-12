@@ -449,6 +449,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_bss
     import native_callbacks
     import native_comdats
+    import native_cpu_data
     import native_fastmath
     import native_mapgen_literal
     import native_purecall
@@ -480,12 +481,14 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_callbacks.stage(objects, out, rows)
     objects = native_voc.stage(objects, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
+    objects = native_cpu_data.stage(objects, out, read_retail)
     objects = native_fastmath.stage(objects, out)
     objects = native_vqa_data.stage(objects, out)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
+        objects = native_readonly_literals.stage_tile_patch_weight(objects, out, rows, read_retail)
     return objects
 
 
@@ -493,6 +496,8 @@ def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
     import native_astar_data
     import native_ccini_data
+    import native_empty_strings
+    from hybrid import Retail
     import native_filename_pools
     import native_guids
     import native_inheritance
@@ -500,6 +505,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_rtti
     import native_rules_data
     import native_scalar_data
+    import native_wol_data
     import winasm_order
 
     objects = native_rtti.stage(objects, out, placement)
@@ -511,7 +517,11 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_astar_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
-    return winasm_order.stage(objects, objdir, out, project_rows())
+    rows = project_rows()
+    read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
+    objects = native_wol_data.stage(objects, out, placement, rows)
+    objects = native_empty_strings.stage(objects, out, placement, read_retail)
+    return winasm_order.stage(objects, objdir, out, rows)
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,

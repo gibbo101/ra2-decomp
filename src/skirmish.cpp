@@ -306,7 +306,7 @@ allied:
 			SendMessage(handle, 0x4b3, 20, (LPARAM)name);
 			::WideToCharString(Session.Handle, name, -1);
 			int side = FUN_004E4170(window, 0x6a1, -1);
-			Session.FUN_0069B760(side, true);
+			Session.Set_Side(side, true);
 
 			for (i = 0; i < 7; i++) {
 				int slot = i + 1;
@@ -369,7 +369,7 @@ allied:
 				who->Slot.Time = -1;
 				Session.Players.Add(who);
 			}
-			Session.FUN_0069B8C0();
+			Session.Assign_Random_Choices();
 
 			handle = GetDlgItem(window, 0x529);
 			if (handle) {

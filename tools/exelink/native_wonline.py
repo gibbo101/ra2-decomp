@@ -14,15 +14,13 @@ from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, DT_FUNCTION, REL_DIR32, REL_R
 SOURCE = "src/wonline.cpp"
 RUNS = ((0x007A2E70, 0x007A2EA0, 0x007A2F30, 0x007A2FC0),
         (0x007A3100, 0x007A3B30))
-GROW = "?growVector@?$ArrayList@H@@AAEDXZ"
-GROW_SLOT = 0x007AEEC0
 # The grouped bytes and function bounds below were checked for unrelocated
 # branches across both insertion points, with and without the CRT staging pass.
 AUDITED = {
     "85bb76788dd89f1bdf466ed66078fb198d41480e893e34bebcdc1d7cae62bf3a":
-        "c7a2c731d1849dd291fa9dba6ec8214e6af04ae20998d4cdbaa43c11cb6fa628",
+        "ebdaab75479a53db16651a53a6ddfdd3e6c3bd7b3eeb98b985d5edff8a3a08de",
     "232f17c81e3b72b187125fbf12a5d64fb0a8729f27586e18e145f4165360c3f6":
-        "4204cb62b9fb165910bd170bad70a3c728971d160f131340858f4c82d9b01c39",
+        "555473d39223fe6ac1da71fbc4bfd682b1ce8cf2a863c7d391a3dc09689b5bb9",
 }
 LINE = struct.Struct("<IH")
 RELOCATION = struct.Struct("<IIH")
@@ -164,18 +162,6 @@ def restore(raw, rows, read_retail):
         struct.pack_into("<IHH", symbols, 18 * section_definition + 18, 0, 0, 0)
         symbols[18 * section_definition + 32] = 0
 
-    # LINK ordinarily unifies these two int specializations. The CD contains
-    # a local copy in WOL and a separate OwnerDraw copy. All WOL fixups keep their
-    # original symbol indices and the function name is retained in the map.
-    grow, sec, start, end = entry(GROW_SLOT)
-    require(grow.name == GROW and grow.storage == CLASS_EXTERNAL and start == 0
-            and end == 144 and matches_slot(sec, GROW_SLOT, GROW_SLOT + end, read_retail)
-            and symbols[18 * definition(sec) + 32] == 2,
-            "unexpected WOL ArrayList specialization")
-    debug_children(sec.number, grow)
-    unassociate(sec)
-    symbols[18 * grow.index + 16] = CLASS_STATIC
-
     content = bytearray()
     end = 0
     for cut, data in sorted(blocks.items()):
@@ -210,12 +196,7 @@ def restore(raw, rows, read_retail):
     return bytes(prefix + payload + symbols)
 
 
-def stage(raw, rows, read_retail, objects):
-    """Apply only when the other specialization is confined to its original object."""
-    references = {obj.name.lower() for obj in objects
-                  if (GROW + "\0").encode("ascii") in obj.read_bytes()}
-    if references != {"wonline.obj", "ownrdraw.obj"}:
-        return raw
+def stage(raw, rows, read_retail):
     try:
         return restore(raw, rows, read_retail)
     except (KeyError, TypeError, ValueError, IndexError, struct.error):

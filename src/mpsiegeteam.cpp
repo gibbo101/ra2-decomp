@@ -55,10 +55,10 @@ MultiplayerSiegeDefenderTeam::~MultiplayerSiegeDefenderTeam(void)
 }
 
 // FUNCTION: GAMEMD 0x005CAE70
-bool __stdcall Siege_Only_Spectators_Remain(int self)
+bool MultiplayerSiegeDefenderTeam::IsTeamIncluded(int index)
 {
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (self != i && Session.Players[i]->Slot.SpectatorFlag == 1) {
+		if (index != i && Session.Players[i]->Slot.SpectatorFlag == 1) {
 			return(false);
 		}
 	}

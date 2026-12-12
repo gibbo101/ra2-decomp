@@ -10,9 +10,9 @@ from hybrid import Retail
 from implib import _Names, _coff, _sym
 
 
-# The rocket GUID occupies the slot between the two runs. Its definition is
-# supplied by a separate contribution in the current build.
-RUNS = ((0x007E94F0, 0x007E9AD0), (0x007E9AE0, 0x007E9B50))
+GUID_START, GUID_END = 0x007E94F0, 0x007E9B50
+ROCKET_ADDRESS = 0x007E9AD0
+ROCKET_SYMBOL = "?Rocket@CLSIDs@LocomotionClass@@2U_GUID@@B"
 GUID_SIZE = 16
 
 # VC6 emits these ATL type-library identifiers as unreferenced COMDATs.
@@ -91,6 +91,8 @@ def extract(raw, slots):
         start = offset + GUID_SIZE
     remaining.extend(section.data[start:])
     for index, name, value, _, _, _ in records:
+        if index == definitions[0][0]:
+            continue
         if index in moved:
             struct.pack_into("<Ih", data, table + 18 * index + 8, 0, 0)
         else:
@@ -103,7 +105,7 @@ def extract(raw, slots):
 
 
 def stage(objects, out):
-    """Write source-backed staged copies and put the GUID run before globals."""
+    """Stage the complete GUID run immediately after the dialog constants."""
     by_name = {name: [path for path in objects if path.name == name]
                for name in ("app.obj", "loco.obj", "gdlgsupp.obj", "globals.obj")}
     if not paths.RETAIL.is_file() or any(len(found) != 1 for found in by_name.values()):
@@ -113,27 +115,41 @@ def stage(objects, out):
         return objects
 
     read_retail = Retail(paths.RETAIL).fill
-    expected = [read_retail(address, GUID_SIZE) for start, end in RUNS
-                for address in range(start, end, GUID_SIZE)]
-    slots = {guid: index for index, guid in enumerate(expected)}
-    if len(slots) != len(expected):
+    rocket_payload = read_retail(ROCKET_ADDRESS, GUID_SIZE)
+    expected = {address: read_retail(address, GUID_SIZE)
+                for address in range(GUID_START, GUID_END, GUID_SIZE)}
+    if len(set(expected.values())) != len(expected):
         raise ValueError("retail GUID run contains repeated entries")
+    rocket_inputs = [path for path in objects if path.name == "rocket.obj"]
+    staged = {}
+    rocket_names = {}
+    if len(rocket_inputs) == 1:
+        rocket, = rocket_inputs
+        rocket_data, rocket_names = extract(rocket.read_bytes(), {rocket_payload})
+        if rocket_names and rocket_names != {rocket_payload: ROCKET_SYMBOL}:
+            raise ValueError("unexpected Rocket GUID definition")
+        if rocket_names:
+            staged[rocket] = rocket_data
+    # A partial input list can stage the two original runs without Rocket.
+    if not rocket_names:
+        del expected[ROCKET_ADDRESS]
+    slots = {guid: index for index, guid in enumerate(expected.values())}
     app_data, app_names = extract(app.read_bytes(), slots)
     loco_data, loco_names = extract(loco.read_bytes(), slots)
-    names = app_names | loco_names
+    names = app_names | loco_names | rocket_names
     if names.keys() != slots.keys():
-        # Earlier source baselines may not define all GUIDs in these runs.
         return objects
-    if app_names.keys() & loco_names.keys():
+    if len(names) != len(app_names) + len(loco_names) + len(rocket_names):
         raise ValueError("several objects define the same GUID in the verified runs")
     if len(set(names.values())) != len(names):
         raise ValueError("compiled GUID run contains repeated symbols")
 
+    staged.update({app: app_data, loco: loco_data})
     directory = out / "ordered-guids"
     directory.mkdir(parents=True, exist_ok=True)
-    copies = {app: directory / app.name, loco: directory / loco.name}
-    copies[app].write_bytes(app_data)
-    copies[loco].write_bytes(loco_data)
+    copies = {path: directory / path.name for path in staged}
+    for path, blob in staged.items():
+        copies[path].write_bytes(blob)
     strings = _Names()
     ordered = sorted(names, key=slots.__getitem__)
     exports = [_sym(strings, names[guid], index * GUID_SIZE, 1, CLASS_EXTERNAL)
@@ -141,5 +157,7 @@ def stage(objects, out):
     combined = _coff([(".rdata", 0x40400040, b"".join(ordered), [])], exports, bytes(strings.table))
     guid_object = directory / "native-guid-order.obj"
     guid_object.write_bytes(combined)
-    return [item for path in objects
-            for item in ((guid_object, path) if path == right else (copies.get(path, path),))]
+    result = [copies.get(path, path) for path in objects]
+    boundary = objects.index(left) + 1 if rocket_names else objects.index(right)
+    result.insert(boundary, guid_object)
+    return result
