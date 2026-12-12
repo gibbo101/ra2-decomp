@@ -69,6 +69,38 @@ class NativeBSSTests(unittest.TestCase):
         other = fixture(extra_comdat="_unrelated_bss")
         self.assertEqual(reorder(other, BINDINGS, extent), other)
 
+    def test_house_window_preserves_external_slots_and_extent(self):
+        from native_bss import order_house_window
+
+        rows = [(0x0089C374, 4, "?DAT_0089C374@@3PAVHouseClass@@A", "house.obj"),
+                (0x00A8F040, 4, "?DAT_00A8F040@@3HA", "house.obj")]
+        cursor = 0x00A8EF58
+        widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4)
+        names = {0: "_RAD_90", 19: "_LEVEL_LEPTON_H"}
+        for i, width in enumerate(widths):
+            if width % 8 == 0:
+                cursor = (cursor + 7) & ~7
+            rows.append((cursor, width, names.get(i, f"_item{i}"), "house.obj"))
+            cursor += width
+        self.assertEqual(cursor, 0x00A8F040)
+        layout = {name: va - 0x00A8EF58 + 16 for va, _, name, _ in rows[2:]}
+        layout.update({rows[0][2]: 0, rows[1][2]: 8})
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(248), list(layout), False))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        for index, name, *_ in read_symbols(raw):
+            if name in layout:
+                offset = {16: 24, 24: 16}.get(layout[name], layout[name])
+                struct.pack_into("<IhH", raw, table + 18 * index + 8, offset, 1, 0)
+        raw = bytes(raw)
+        fixed = order_house_window(raw, rows)
+        self.assertEqual({s.name: s.value for s in CoffObject(fixed).symbols if s.name in layout}, layout)
+        self.assertEqual(CoffObject(raw).sections, CoffObject(fixed).sections)
+        self.assertEqual(order_house_window(raw, rows[1:]), raw)
+        self.assertEqual(order_house_window(raw, rows + [(0x00A8EF60, 4, "_other", "other.obj")]), raw)
+
     def test_requires_full_non_overlapping_layout_with_same_extent(self):
         original = fixture()
         for bindings in ({"_first": BINDINGS["_first"]},

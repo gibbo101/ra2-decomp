@@ -22,6 +22,7 @@ address,name,symbol,evidence
 0x0050B730,HouseClass::Is_Human_Player,?Is_Human_Player@HouseClass@@QBE_NXZ,All 54 calls with this decorated symbol resolve to 0x0050B730. Its campaign path tests IsHuman or IsPlayerControl and its multiplayer path returns IsHuman. The TibSun HouseClass::Is_Human_Player definition emits the same 35 bytes in the YR House module.
 0x0050B6F0,HouseClass::Is_Player_Control,,byte-identical to TibSun's body; called by 0x007404B0 UnitClass::What_Action
 0x004ADFF0,DisplayClass::All_To_Look,?All_To_Look@DisplayClass@@QAEX_N0@Z,TibSun All_To_Look body; Encroach_Shadow at 0x004ACAC0+0xDC and Encroach_Fog at 0x004ACBC0+0x3E call the matched FUN_004ADFF0 implementation
+0x0089C374,UnusedHouse,?DAT_0089C374@@3PAVHouseClass@@A,HouseClass destructor compares and clears this pointer at 0x004F7365 and 0x004F736D matching TibSun house.cpp and the declaration in base.h
 0x00A83D4C,PlayerPtr,,YRpp HouseClass::CurrentPlayer; TibSun's PlayerPtr in 0x007404B0 and earlier matches
 0x008B4150,AnimTypes,,YRpp AnimTypeClass::Array; TibSun's AnimTypes in 0x00422B20 AnimTypeClass lookup
 0x00481180,CellClass::Closest_Free_Spot,,YRpp FindInfantrySubposition; TibSun's argument use, ret 0x14

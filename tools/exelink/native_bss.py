@@ -29,6 +29,38 @@ def dense(ranges, size, alignment, exact_padding=False):
             and (not exact_padding or alignment_gap(cursor, size, alignment)))
 
 
+def order_house_window(raw, rows):
+    """Recover the House run from RAD_90 through the AI guard in a fixed-size block."""
+    start, end = 0x00A8EF58, 0x00A8F040
+    entries = [(va, size, name) for va, size, name, owner in rows if owner == "house.obj"]
+    if (len(entries) != 23 or any(owner != "house.obj" and va < end and va + size > start
+                                 for va, size, _, owner in rows)):
+        return raw
+    # DAT_0089C374 belongs much earlier in the CD. DAT_00A8F040 follows
+    # the guard but lies past the compiled end when the two offset tables
+    # and BuildChoice retain their existing spacing. Keep the two separate
+    # globals in the leading slots, outside the contiguous retail run.
+    prefix = {0x0089C374: ("?DAT_0089C374@@3PAVHouseClass@@A", 0),
+              0x00A8F040: ("?DAT_00A8F040@@3HA", 8)}
+    bindings = {}
+    for va, width, name in entries:
+        if va in prefix:
+            expected, offset = prefix[va]
+            if name != expected or width != 4:
+                return raw
+        elif start <= va < va + width <= end:
+            offset = va - start + 16
+        else:
+            return raw
+        if width <= 0 or offset % min(width & -width, 8):
+            return raw
+        bindings[name] = (offset, width)
+    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (16, 8)
+            or bindings.get("_LEVEL_LEPTON_H") != (240, 4)):
+        return raw
+    return reorder(raw, bindings, (0, 248, 248))
+
+
 def alignment_gap(cursor, offset, maximum):
     # The largest allowed alignment that divides offset supplies the widest possible gap.
     alignment = min(maximum, (offset & -offset) or maximum)
@@ -310,6 +342,15 @@ def stage(objects, objdir, out, placement):
             continue
         original = path.read_bytes()
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
+        if (path.name == "house.obj" and extent is None
+                and data_start + raw_size <= 0x00A8EF58 < 0x00A8F040 <= data_start + virtual_size):
+            ordered = order_house_window(original, rows)
+            if ordered != original:
+                target = out / "retail-bss" / path.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(ordered)
+                staged.append(target)
+                continue
         entries = block_entries(original, entries, extent)
         if len(entries) >= 2:
             begin = min(address for address, _, _ in entries)
