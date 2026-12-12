@@ -51,7 +51,7 @@ def reconstructed_routines(objdir):
 # functions in retail. /Gy keeps both kinds individually orderable by LINK.
 RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
 # /Z7 retains the original Anim and Dropship scalar constants.
-RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/dropship.cpp"}
+RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/dropship.cpp", "src/tactical.cpp"}
 
 
 def grouped_profile(list_file, all_sources, *, codeview=False, retail_text=False):

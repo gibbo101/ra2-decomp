@@ -5716,6 +5716,7 @@ address,name,symbol,evidence
 0x00B0CEA0,PIXELS_PER_LEPTON,src/tactical.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0CD90,CELL_SLOPE_ANGLE,src/tactical.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0CE20,CELL_DIAG_SLOPE_ANGLE,src/tactical.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/tactical.cpp initializes it; 1 reference in 1 matched function agrees
+0x007F4190,Pick_Scan_Distance::scan_cells,src/tactical.cpp::_?scan_cells@?1??Pick_Scan_Distance@@YIHH@Z@4HB,The CodeView object places 6 between ONE_RAD and Cell_Shadow::_shadow. The 276 bytes starting at 0x007F4180 match RA2 1.006 at 0x007AC3A8. Both picking paths scan six diagonal cells.
 0x007F4194,Tactical::Cell_Shadow::_shadow,src/tactical.cpp::_?_shadow@?1??Cell_Shadow@Tactical@@QAEHABVCell@@_N@Z@4QBDB,Its 256 initial bytes in src/tactical.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007F43B8,ISO_TILE_SIZE,src/taction.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/taction.cpp equal the exe's here; src/taction.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B0E6C0,PIXELS_PER_LEPTON,src/taction.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/taction.cpp initializes it; 1 reference in 1 matched function agrees
