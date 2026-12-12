@@ -2248,6 +2248,11 @@ address,name,symbol,evidence
 0x00ABFDF8,CELL_LEPTON_DIAG,src/multiplayerteam.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/multiplayerteam.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFE50,LEVEL_LEPTON_H,src/multiplayerteam.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/multiplayerteam.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFE78,CELL_LEPTON_DIAG,src/multiplayerteam2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/multiplayerteam2.cpp initializes it; 4 references in 4 matched functions agree
+0x0081DA8C,Powerups::Weights,?Weights@Powerups@@3PAHA,RulesClass::Powerups stores the parsed weight through 0x00673F08. CellClass::Goodie_Check uses the weights at 0x00481AD6 and 0x00481B02.
+0x0081DAD8,Powerups::Anims,?Anims@Powerups@@3PAW4AnimType@@A,RulesClass::Powerups sets the animation through 0x00673F32. CellClass::Goodie_Check tests it at 0x004832FC and reads it at 0x00483374.
+0x0089EC28,Powerups::Arguments,?Arguments@Powerups@@3PANA,RulesClass::Powerups accesses the double arguments at 0x00673EA8. The save and load operands at 0x0067F96A and 0x0067FCC3 agree on the base of the 19 entries.
+0x0089ECC0,Powerups::Naval,?Naval@Powerups@@3PA_NA,The water check at 0x00481D5D and the stores at 0x00673F66 and 0x00673F81 agree with the 19 flags immediately after Powerups::Arguments.
+0x00A8F900,GameStatisticsPacketSent,?DAT_00A8F900@@3EA,The internet game reset at 0x0048CE3C and the statistics send at 0x006C87A5 match the flag in TibSun conquer.cpp and stats.cpp. Main_Loop_End checks it through 0x0055D102.
 0x00ABFEE8,LEVEL_LEPTON_H,src/multiplayerteam2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/multiplayerteam2.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFE60,RECT_NONE,src/multiplayerteam2.cpp::_RECT_NONE,Matched initializer _$E41 in src/multiplayerteam2.cpp initializes it; 4 references in 1 matched function agree
 0x00830CA8,FirewallHelperClass::Get_Next_Mangled_Source_Port::_packet_id,src/multiplayerteam2.cpp::_?_packet_id@?1??Get_Next_Mangled_Source_Port@FirewallHelperClass@@QAEGG@Z@4KA,Its 4 initial bytes in src/multiplayerteam2.cpp equal the exe's here; src/multiplayerteam2.cpp .data places all 2 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
