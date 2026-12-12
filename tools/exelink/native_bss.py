@@ -344,3 +344,191 @@ def stage(objects, objdir, out, placement):
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
+
+# CD-adjacent pairs. Move a whole aligned slot beside its neighbour.
+# Entries give the left address, its width, and which member to move.
+GLOBALS_NEIGHBORS = (
+    (0x008B41E0, 24, "left"),  # building vector, DoList
+    (0x00A83D98, 24, "right"),  # ParticleTypes, RAD_60
+    (0x00A8E8C8, 8, "left"),   # TibSunFactory, TaskForces
+    (0x00A8E958, 8, "left"),   # CELL_DIAG_SLOPE_ANGLE, Special
+    (0x00A8EB20, 8, "left"),   # RAD_45, VoxelAnimTypes
+    (0x00A8EB58, 8, "left"),   # PIXELS_PER_LEPTON, Options
+    (0x00A8ECD8, 8, "left"),   # DropPodVoxel, VerNum
+)
+
+
+def globals_window(offsets, sizes, size):
+    """Recover CD-relative offsets from SuperWeapons through SpecialDialog."""
+    anchor, end = 0x00A83CB8, 0x00A8EDA4
+    rad, anim = 0x008B4168, 0x008B4150
+    white, houses, black = 0x00A80220, 0x00A80228, 0x00A83CD9
+    # The two final flags form a separate pair across a 52-byte gap. The
+    # narrow/wide zero strings have their own retail owners outside Globals.
+    tail = (0x00A8EDD8, 0x00A8EDDC, 0x00887734, 0x00889F64)
+    required = {rad: 8, anim: 24, white: 8, houses: 24, black: 3, anchor: 24,
+                0x00A8B230: 8, 0x00A8B238: 12508, end - 4: 4,
+                **dict(zip(tail, (4, 4, 4, 1)))}
+    if offsets.keys() != sizes.keys() or any(sizes.get(va) != width for va, width in required.items()):
+        return None
+    origin = offsets[anchor]
+    if (not offsets[rad] < offsets[black] < offsets[anim] < offsets[houses] < origin <= offsets[white]
+            or any(offsets[va] != origin + va - anchor for va in (0x00A8B230, 0x00A8B238))):
+        return None
+
+    # Free BlackColor's eight-byte slot for WhiteColor before Houses and
+    # move RAD_90 after AnimTypes. All other prefix definitions retain order.
+    result = {}
+    cursor = 0
+    for va in sorted(offsets, key=offsets.get):
+        if offsets[va] >= origin:
+            break
+        if va in (black, rad):
+            continue
+        if va == houses:
+            result[white] = cursor
+            cursor += sizes[white]
+        result[va] = cursor
+        cursor += sizes[va]
+        if va == anim:
+            result[rad] = cursor
+            cursor += sizes[rad]
+    if cursor != origin:
+        return None
+
+    # Keep the native start and section size. CD gaps in this run are at
+    # most eight bytes. A missing definition must not open a larger hole.
+    for va in sorted(sizes):
+        if anchor <= va < end:
+            result[va] = origin + va - anchor
+    cursor = origin + end - anchor
+    for va in tail:
+        result[va] = cursor
+        cursor += sizes[va]
+    if (result.keys() != offsets.keys() or not dense([(x, sizes[a]) for a, x in result.items()], size, 9)
+            or any(x % min(sizes[a] & -sizes[a], 8) for a, x in result.items())):
+        return None
+    return result
+
+
+def globals_outlist(offsets, sizes, symbols, size):
+    """Extend the verified Globals window back to the outgoing event queue."""
+    color, flag = 0x008B40E0, 0x008B41C0
+    queue, anchor = 0x00A802C8, 0x00A83CB8
+    required = {color: 8, flag: 8, queue: 14736, 0x00A83C58: 16,
+                0x00A83C68: 24, 0x00A83C80: 24, 0x00A83C98: 24, anchor: 24}
+    if (any(sizes.get(va) != width for va, width in required.items())
+            or symbols[color].name != "?DAT_008B40E0@@3VRGBClass@@A"
+            or symbols[flag].name != "?PlayerRestarts@@3_NA"):
+        return offsets
+    # HouseTypes ends eight bytes before SuperWeapons in the CD. The
+    # preceding queue, rectangle and three vectors are contiguous in both.
+    start, stop = offsets[color], offsets[anchor]
+    if (not start + 8 <= offsets[flag] < offsets[queue] < stop
+            or any(offsets[va] != stop + va - anchor + 8
+                   for va in required if queue <= va < anchor)):
+        return offsets
+    # The two eight-byte placement spans include alignment. RGBClass is
+    # three bytes and PlayerRestarts is a bool. Use the available space
+    # after the flag in the native link only, keeping separate names.
+    result = {va: pos - 8 if start < pos < stop else pos for va, pos in offsets.items()}
+    result[color] = result[flag] + 1
+    widths = sizes | {color: 3, flag: 1}
+    if (not dense([(pos, widths[va]) for va, pos in result.items()], size, 9)
+            or any(pos % min(widths[va] & -widths[va], 8) for va, pos in result.items())):
+        return offsets
+    return result
+
+
+def globals_neighbors(raw, entries):
+    machine, = struct.unpack_from("<H", raw)
+    if machine != I386:
+        return raw
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1:
+        return raw
+    section, = sections
+    if not section.flags & UNINITIALIZED_DATA or section.relocs:
+        return raw
+    records = [s for s in obj.symbols if s.section == section.number]
+    section_defs = [s for s in records if s.name == ".bss"]
+    if len(section_defs) != 1 or any(r.symbol == section_defs[0].index for s in obj.sections for r in s.relocs):
+        return raw
+    symbols = sorted((s for s in records if s.name != ".bss"), key=lambda s: s.value)
+    bindings = {normal_name(name): (va, width) for va, width, name in entries}
+    if (len(bindings) != len(entries) or not symbols or symbols[0].value
+            or any(normal_name(s.name) not in bindings for s in symbols)):
+        return raw
+    slots = {}
+    widths = {}
+    for i, symbol in enumerate(symbols):
+        va, width = bindings[normal_name(symbol.name)]
+        end = symbols[i + 1].value if i + 1 < len(symbols) else len(section.data)
+        if (symbol.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or symbol.type
+                or va in slots or not 0 < width <= end - symbol.value):
+            return raw
+        slots[va] = symbol
+        widths[symbol.index] = end - symbol.value
+    before, after = {}, {}
+    moved = set()
+    for va, width, member in GLOBALS_NEIGHBORS:
+        left, right = slots.get(va), slots.get(va + width)
+        if (left is None or right is None or widths[left.index] != width
+                or bindings[normal_name(left.name)][1] != width):
+            return raw
+        if member == "right":
+            if widths[right.index] != 8 or bindings[normal_name(right.name)][1] != 8:
+                return raw
+            after[left.index] = right
+            moved.add(right.index)
+        else:
+            before[right.index] = left
+            moved.add(left.index)
+    order = []
+    for symbol in symbols:
+        if symbol.index in moved:
+            continue
+        if symbol.index in before:
+            order.append(before[symbol.index])
+        order.append(symbol)
+        if symbol.index in after:
+            order.append(after[symbol.index])
+    result = bytearray(raw)
+    table, = struct.unpack_from("<I", raw, 8)
+    offset = 0
+    offsets = {}
+    for symbol in order:
+        # Slots divisible by eight preserve the alignment of every other definition.
+        if (offset - symbol.value) % 8:
+            return raw
+        offsets[bindings[normal_name(symbol.name)][0]] = offset
+        offset += widths[symbol.index]
+    sizes = {va: bindings[normal_name(symbol.name)][1] for va, symbol in slots.items()}
+    targets = globals_window(offsets, sizes, len(section.data))
+    if targets is not None:
+        targets = globals_outlist(targets, sizes, slots, len(section.data))
+    else:
+        targets = offsets
+    for va, symbol in slots.items():
+        struct.pack_into("<I", result, table + 18 * symbol.index + 8, targets[va])
+    return bytes(result)
+
+
+def stage_globals_neighbors(objects, out, placement):
+    if not placement:
+        return objects
+    candidates = [p for p in objects if p.name == "globals.obj"]
+    if len(candidates) != 1:
+        return objects
+    source, = candidates
+    entries = [(va, size, name) for _, va, size, name, kind, owner in placement["symbols"]
+               if owner == source.name and kind == "bss"]
+    raw = source.read_bytes()
+    placed = globals_neighbors(raw, entries)
+    if placed == raw:
+        return objects
+    target = out / "globals-neighbors" / source.name
+    target.parent.mkdir(exist_ok=True)
+    target.write_bytes(placed)
+    return [target if p == source else p for p in objects]

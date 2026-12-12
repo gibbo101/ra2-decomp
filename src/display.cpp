@@ -2576,11 +2576,9 @@ void DisplayClass::Restore_Map_State(void * stash)
 		cptr->OverlayData = (*(unsigned char *)data);
 		data += sizeof(cptr->OverlayData);
 
+		static const int _cell_record_tail_size = sizeof(cptr->IsIceGrowthAllowed) + sizeof(unsigned int);
 		cptr->IsIceGrowthAllowed = (*(unsigned char *)data);
-		data += sizeof(cptr->IsIceGrowthAllowed);
-
-		int tag = (*(unsigned int *)data);
-		data += sizeof(tag);
+		data += _cell_record_tail_size;
 
 		cptr = Iterate();
 	}

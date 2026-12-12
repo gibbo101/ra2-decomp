@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
 from native_filename_pools import WRITABLE_STRING, literals, match_pool, retire_copies
+from native_vendor_string import ADDRESS, LITERAL, VENDOR, bind
 
 
 NAMES = ("??_C@first", "??_C@second")
@@ -53,3 +54,31 @@ class FilenamePoolTests(unittest.TestCase):
     def test_rejects_an_absent_or_different_duplicate(self):
         self.assertIsNone(retire_copies(fixture((0,)), RUN))
         self.assertIsNone(retire_copies(fixture((0, 1)), [(NAMES[0], b"zz\0")]))
+
+
+class VendorStringTests(unittest.TestCase):
+    def test_binds_operand_and_retires_the_last_literal_definition(self):
+        writer = ObjectWriter()
+        payload = b"Not available\0"
+        start = 0x00401000
+        code = b"\x8b\x0d" + bytes(4) + b"\x8b\xc8"
+        writer.sections.append((".data", WRITABLE_STRING, payload, [LITERAL], True))
+        writer.sections.append((".text", 0x60300020, code, ["_log"], False, [(2, LITERAL, REL_DIR32)]))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        for i, name, *_ in read_symbols(raw):
+            if name == LITERAL:
+                struct.pack_into("<H", raw, table + 18 * i + 14, 0)
+
+        sites = (("_log", start + 2),)
+        starts = {"_log": start}
+        witness = code[:2] + struct.pack("<I", ADDRESS) + code[6:]
+        edited = CoffObject(bind(raw, sites, starts, lambda *_: witness, payload))
+        literal, function = edited.sections
+        self.assertEqual(literal.data, b"")
+        self.assertEqual(function.data, code)
+        operand, = function.relocs
+        self.assertEqual(edited.by_index[operand.symbol].name, VENDOR)
+        self.assertNotIn(LITERAL, {s.name for s in edited.symbols})
+        with self.assertRaisesRegex(ValueError, "unexpected operands"):
+            bind(raw, sites, starts, lambda *_: code, payload)
