@@ -496,6 +496,7 @@ def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
     import native_astar_data
     import native_ccini_data
+    import native_control_layout
     import native_empty_strings
     from hybrid import Retail
     import native_filename_pools
@@ -520,6 +521,8 @@ def stage_retail_data(objects, objdir, out, placement):
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
     objects = native_wol_data.stage(objects, out, placement, rows)
+    if read_retail is not None:
+        objects = native_control_layout.stage(objects, out, rows, read_retail)
     objects = native_empty_strings.stage(objects, out, placement, read_retail)
     return winasm_order.stage(objects, objdir, out, rows)
 
