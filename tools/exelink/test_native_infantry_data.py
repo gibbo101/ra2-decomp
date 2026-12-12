@@ -22,12 +22,13 @@ class InfantryDataTests(unittest.TestCase):
         }
         self.data = self.retail[0x007EAEE8] + bytes(4) + self.retail[0x007EAEFC]
 
-    def make(self, controls=148, extra=(), locator="??_R4InfantryClass@@6BINoticeSource@@@"):
+    def make(self, controls=148, extra=(), locator="??_R4InfantryClass@@6BINoticeSource@@@",
+             callback="?INoticeSource_Unknown@AbstractClass@@UAGXXZ"):
         writer = ObjectWriter()
         writer.sections.extend([
             (".rdata", 0x40400040, self.data, [], False, [(16, "name", REL_DIR32), *extra]),
             (".data", 0xC0301040, b"Infantry\0", ["name"], True),
-            (".rdata", 0x40301040, bytes(8), [], True, [(0, locator, REL_DIR32), (4, "callback", REL_DIR32)]),
+            (".rdata", 0x40301040, bytes(8), [], True, [(0, locator, REL_DIR32), (4, callback, REL_DIR32)]),
         ])
         obj = Object(writer.build())
         obj.add_symbol("_ISO_TILE_SIZE", 0, 1, 0, CLASS_STATIC)
@@ -54,7 +55,7 @@ class InfantryDataTests(unittest.TestCase):
 
     def test_requires_both_boundaries_and_the_full_array(self):
         for raw in (self.make(controls=144), self.make(extra=[(20, "name", REL_DIR32)]),
-                    self.make(locator="other class")):
+                    self.make(locator="other class"), self.make(callback="other method")):
             self.assertIsNone(infantry_controls(raw, self.read))
         raw = self.make()
         for address, data in self.retail.items():
@@ -76,15 +77,19 @@ class InfantryDataTests(unittest.TestCase):
                 obj.add_symbol(key, offset, 1, 0, CLASS_STATIC)
             return Object(obj.build())
 
-        def cpu(section, count):
+        def cpu(section, count, flags=0xC0300040, name_section=".data"):
             w = ObjectWriter()
             refs = [(i * 4, "name" + str(i), REL_DIR32) for i in range(count)]
-            w.sections.append((section, 0xC0300040, bytes(36), [], False, refs))
-            for i in range(9):
-                payload = bytes([65 + i, 0])
-                w.sections.append((".data", 0xC0301040, payload, ["name" + str(i)], True))
-                self.retail[0x00822C54 + 4 * i] = struct.pack("<I", 0x00822C78 + 4 * i)
-                self.retail[0x00822C78 + 4 * i] = payload
+            w.sections.append((section, flags, bytes(36), [], False, refs))
+            names = (b"486", b"Pentium", b"Pentium Pro", b"Pentium II", b"Pentium III",
+                     b"Celeron", b"Pentium 4", b"AMD", b"Cyrix")
+            cursor = 0x00822C78
+            for i in reversed(range(9)):
+                payload = names[i] + bytes(1)
+                w.sections.append((name_section, 0xC0301040, payload, ["name" + str(i)], True))
+                self.retail[0x00822C54 + 4 * i] = struct.pack("<I", cursor)
+                self.retail[cursor] = payload
+                cursor += (len(payload) + 3) & ~3
             obj = Object(w.build())
             obj.add_symbol("_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4QBQBDB", 0, 1, 0, CLASS_STATIC)
             return Object(obj.build())
@@ -94,5 +99,7 @@ class InfantryDataTests(unittest.TestCase):
         self.assertFalse(house_tables_ready(make_house(bytes(88)), names, self.read))
         self.assertFalse(house_tables_ready(house, cpu(".rdata", 9), self.read))
         self.assertFalse(house_tables_ready(house, cpu(".data", 8), self.read))
+        self.assertFalse(house_tables_ready(house, cpu(".data", 9, 0x40300040), self.read))
+        self.assertFalse(house_tables_ready(house, cpu(".data", 9, name_section=".rdata"), self.read))
         self.retail[0x00822C78] = b"Z" + bytes(1)
         self.assertFalse(house_tables_ready(house, names, self.read))

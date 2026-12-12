@@ -4,7 +4,7 @@
 import struct
 
 from coff import CoffObject
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, SCN_MEM_WRITE, section_alignment
 from native_comdats import reorder
 from place_reconstructed import Object
 
@@ -307,8 +307,10 @@ def infantry_controls(raw, read):
     # Base RA2 has the same word at 0x007A350C after 38 entries instead of 42.
     # Neither game has a known reference or a source name for it.
     word = struct.pack("<I", 16)
-    if ([(r.offset, r.type) for r in vtable.relocs] != [(0, REL_DIR32), (4, REL_DIR32)]
+    if (vtable.name != ".rdata" or not vtable.flags & SCN_LNK_COMDAT or vtable.flags & SCN_MEM_WRITE
+            or [(r.offset, r.type) for r in vtable.relocs] != [(0, REL_DIR32), (4, REL_DIR32)]
             or obj.coff.by_index[vtable.relocs[0].symbol].name != "??_R4InfantryClass@@6BINoticeSource@@@"
+            or obj.coff.by_index[vtable.relocs[1].symbol].name != "?INoticeSource_Unknown@AbstractClass@@UAGXXZ"
             or vtable.data != bytes(8)
             or read(0x007EB024, 12) != word + struct.pack("<II", 0x00803300, 0x00410590)):
         return None
@@ -338,21 +340,26 @@ def house_tables_ready(house, cpu, read):
     if len(tables) != 1:
         return False
     table, = tables
-    if (table.data != bytes(36)
+    if (table.data != bytes(36) or not table.flags & SCN_MEM_WRITE
             or [(r.offset, r.type) for r in table.relocs] != [(i * 4, REL_DIR32) for i in range(9)]
             or not any(s.section == table.number and s.value == 0 and s.name.startswith("_?names@?1??Get_CPU_Type_Name@@")
                        for s in cpu.coff.symbols)):
         return False
-    for r in table.relocs:
+    # VC6 emits the nine names in reverse index order. The first string
+    # after them is CyrixInstead, at 0x00822CC8.
+    cursor = 0x00822C78
+    for index, r in enumerate(reversed(table.relocs), 1):
         symbol = cpu.coff.by_index[r.symbol]
-        if symbol.section <= 0 or symbol.value:
+        if symbol.section != table.number + index or symbol.value:
             return False
         literal = cpu.coff.sections[symbol.section - 1]
         address, = struct.unpack("<I", read(0x00822C54 + r.offset, 4))
-        if (not 0x00822C78 <= address <= 0x00822CC4 or literal.relocs
-                or not literal.data.endswith(bytes(1)) or read(address, len(literal.data)) != literal.data):
+        if (address != cursor or literal.name != ".data" or not literal.flags & SCN_MEM_WRITE
+                or literal.relocs or not literal.data.endswith(bytes(1)) or 0 in literal.data[:-1]
+                or read(address, len(literal.data)) != literal.data):
             return False
-    return True
+        cursor += (len(literal.data) + 3) & ~3
+    return cursor == 0x00822CC8
 
 
 def stage_house_volume(paths, out, starts, read):
@@ -370,7 +377,10 @@ def stage_house_volume(paths, out, starts, read):
         return paths
     objects = {name: Object(selected[name].read_bytes()) for name in ("globals.obj", "voc.obj")}
     objects.update({"house.obj": house, "infantry.obj": controls})
-    if not share(objects, SHARED[1], starts, read):
+    donor = objects["globals.obj"]
+    volume = read_scalar(donor, VOLUME_SCALE, 4, 0x007EAAE0, read)
+    if (volume is None or volume[0].value != 16 or volume[1].data[:16] != read(0x007E9B50, 16)
+            or incoming(donor, VOLUME_SCALE) or not share(objects, SHARED[1], starts, read)):
         return paths
     directory = out / "house-volume"
     directory.mkdir(exist_ok=True)
