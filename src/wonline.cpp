@@ -142,7 +142,7 @@ ArrayList<User> g_UserList;
 
 // FUNCTION: GAMEMD 0x0077BA00
 // FUNCTION: GAMEMD 0x0077BA20
-ArrayList<int> g_ChanListQueue;
+ArrayList<unsigned int> g_ChanListQueue;
 
 
 
@@ -1172,7 +1172,7 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x0077EF90
-bool __fastcall Request_Channel_List(int type, unsigned char ping)
+bool __fastcall Request_Channel_List(unsigned int type, unsigned char ping)
 {
 	DebugString("Requesting channel list type = %d, ping = %d\n", type, ping);
 	if (g_pChat->RequestChannelList(type, ping) != 0) {
@@ -14478,7 +14478,7 @@ STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
 		return 0;
 	}
 
-	int type = 0;
+	unsigned int type = 0;
 	if (result == 0x4013B) {
 		type = 0x29;
 	} else {
@@ -15000,7 +15000,7 @@ struct tConnInfoStruct;
 // ?get@?$ArrayList@UUser@@@@QBEDAAUUser@@H@Z
 
 // TEMPLATE: GAMEMD 0x007ACBD0
-// ?clear@?$ArrayList@H@@QAEXXZ
+// ?clear@?$ArrayList@I@@QAEXXZ
 
 // TEMPLATE: GAMEMD 0x007ACBE0
 // ?add@?$Dictionary@VWstring@@H@@QAEDAAVWstring@@AAH@Z
@@ -15066,7 +15066,7 @@ struct tConnInfoStruct;
 // ?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ
 
 // TEMPLATE: GAMEMD 0x007ADB00
-// ?add@?$ArrayList@H@@QAEDAAHH@Z
+// ?add@?$ArrayList@I@@QAEDAAIH@Z
 
 // TEMPLATE: GAMEMD 0x007ADC60
 // ?getPointer@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@PAPAULadder@@@Z
@@ -15135,13 +15135,13 @@ struct tConnInfoStruct;
 // ?growVector@?$ArrayList@UServer@@@@AAEDXZ
 
 // TEMPLATE: GAMEMD 0x007AEDD0
-// ?remove@?$ArrayList@H@@QAEDH@Z
+// ?remove@?$ArrayList@I@@QAEDH@Z
 
 // TEMPLATE: GAMEMD 0x007AEE90
-// ?get@?$ArrayList@H@@QBEDAAHH@Z
+// ?get@?$ArrayList@I@@QBEDAAIH@Z
 
 // TEMPLATE: GAMEMD 0x007AEEC0
-// ?growVector@?$ArrayList@H@@AAEDXZ
+// ?growVector@?$ArrayList@I@@AAEDXZ
 
 // TEMPLATE: GAMEMD 0x007AEF50
 // ?shrink@?$Dictionary@VWstring@@UHighscore@@@@AAEXXZ

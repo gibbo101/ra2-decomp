@@ -1005,7 +1005,7 @@ address,name,symbol,evidence
 0x00B778F0,SnmpUtilMemAllocPtr,,"Find_Local_Address GetProcAddress(snmpapi_dll,""SnmpUtilMemAlloc"") L6995 = Westwood's own Renegade NAT.cpp / Generals GameSpyGameInfo.cpp routine (same 4 pointers, same NULL test)"
 0x00B779CC,g_TargetServerIndex,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot after g_CurrentServerIndex; confirmed: OnServerList X = CurrentServerIndex = TibSun L2754; Request_WDT_Server_List = 0 = TibSun L10261
 0x00B77DD8,g_JoinLobbyNow,,"Westwood debug string ""Setting g_JoinLobbyNow, Guest"" right before 'DAT_00B77DD8 = 1' in Handle_User_Leave; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot = TibSun L1414"
-0x00B76520,g_ChanListQueue,,Request_Channel_List RequestChannelList then addTail(type) = TibSun WOL_Wait_Callback (L1343 vs TibSun L1087) L1108; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291); static-init order
+0x00B76520,g_ChanListQueue,?g_ChanListQueue@@3V?$ArrayList@I@@A,Request_Channel_List RequestChannelList then addTail(type) = TibSun WOL_Wait_Callback (L1343 vs TibSun L1087) L1108; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291); static-init order
 0x00B7646C,g_NextWDTStatePollTime,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 'time+86400' = TibSun L1310; WOL_Wait_Callback (L1343 vs TibSun L1087) 'time > X: X = time+30; Get_WDT_State_Silent()' = TibSun L1237
 0x00B76234,g_AllowPage,,Read/Write_WOL_Settings 'AllowPage' = TibSun L733/747; Apply_WOL_Settings SetFindPage 2nd arg = TibSun L764
 0x00B779F0,g_AllowFind,,Read/Write 'AllowFind'; SetFindPage 1st arg

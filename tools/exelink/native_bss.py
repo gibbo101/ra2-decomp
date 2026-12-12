@@ -10,6 +10,7 @@ from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, SCN_LNK_COMDAT, SCN_LNK_NRE
                      read_symbols, section_alignment)
 from data_layout import normal_name
 from hybrid import Retail
+import native_wol_bss
 import paths
 
 UNINITIALIZED_DATA = 0x80
@@ -309,6 +310,13 @@ def stage(objects, objdir, out, placement):
             staged.append(path)
             continue
         original = path.read_bytes()
+        if path.name == "wonline.obj" and object_names[path.name] == 1:
+            ordered = native_wol_bss.order(original, entries)
+            if ordered != original:
+                target = out / "retail-wol-bss" / path.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(ordered)
+                path, original = target, ordered
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
         entries = block_entries(original, entries, extent)
         if len(entries) >= 2:
