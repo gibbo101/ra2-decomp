@@ -500,6 +500,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_rtti
     import native_rules_data
     import native_scalar_data
+    import native_wol_data
     import winasm_order
 
     objects = native_rtti.stage(objects, out, placement)
@@ -511,7 +512,9 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_astar_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
-    return winasm_order.stage(objects, objdir, out, project_rows())
+    rows = project_rows()
+    objects = native_wol_data.stage(objects, out, placement, rows)
+    return winasm_order.stage(objects, objdir, out, rows)
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
