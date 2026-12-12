@@ -387,6 +387,13 @@ address,name,symbol,evidence
 0x007CBB76,wcstoul,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 1; called by 0x006CA5A0, matched"
 0x0087F5D8,BombListInstance,,BombListClass global (YRpp BombListClass::Instance); built by _$E43 0x0040B540 and destroyed by _$E41 0x0040B5C0 with no $S guard
 0x00887308,VisibleSurface,,TibSun _surface.h VisibleSurface (YRpp DSurface::Primary); its neighbours sit at TibSun's surface offsets
+0x007EED18,MultiplayerDialogSettingsName,src/multiplayer.cpp::_DAT_007EED18,Points to MultiplayerDialogSettings at 0x0083079C. MultiplayerGameMode tests the section at 0x005D5C8A and reads four settings through the same pointer.
+0x00ABFDD4,ObserverStartAssigned,?DAT_00ABFDD4@@3_NA,AssignStartingPositionsToHouse clears this flag at 0x005D68D3 and sets it for the observer at a random cell (0x005D69D2) or an occupied one (0x005D6BA6).
+0x00ABFDD5,ObserverStartShared,?DAT_00ABFDD5@@3_NA,AssignStartingPositionsToHouse tests this flag at 0x005D69FC and sets it when a house takes the observer cell (0x005D6A09) or the observer takes an occupied cell (0x005D6BA1).
+0x00B73E44,ManglerServerNames,?DAT_00B73E44@@3PAY0IA@DA,OnServerList clears the host array at 0x007A499F and copies each mangler hostname into a 128-byte slot at 0x007A4A34. FirewallHelperClass::Detect loads the array address at 0x005D94E5.
+0x00B76338,ManglerServerPorts,?DAT_00B76338@@3PAHA,OnServerList clears the port array at 0x007A49B0 and stores the parsed port at 0x007A4A75. FirewallHelperClass::Detect loads the paired array address at 0x005D94DD.
+0x00B77E1C,ManglerServerCount,?DAT_00B77E1C@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
+0x00B77E20,CurrentManglerServer,?DAT_00B77E20@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
 0x00ABCB78,LineTrailArray,,DynamicVectorClass<LineTrail *> (YRpp LineTrail::Array); walked by LineTrail::Process_All
 0x00ABFEC8,FirewallHelper,,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
 0x00B052D0,OwnerTalk,,OwnerTalkClass global (rocket2.cpp); built by its initialiser 0x00663800 and called with mov ecx 0xB052D0 from IPXManagerClass::Service
@@ -1512,6 +1519,7 @@ address,name,symbol,evidence
 0x008A009C,PaletteSurface,?PaletteSurface@@3PAUIDirectDrawSurface@@A,3 references across 2 translation units agree on this base
 0x00ABDC50,BlubCell,?BlubCell@@3VCellClass@@A,3 references across 2 translation units agree on this base
 0x008B3F14,Game_Time,?Game_Time@@3VGameTimeClass@@A,Matched initializer _$E2 in src/gametime.cpp initializes it; 3 references in 3 matched functions agree
+0x00A8F244,InfantryShadowShape,?DAT_00A8F244@@3PBVShapeSet@@B,InfantryClass::Draw_It tests this pointer at 0x005194F0 and stores the INFSHDW.SHP load result at 0x00519507. It reads the same pointer for Draw_Shape at 0x00519569.
 0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E353 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
 0x00B05478,ScenUnusedTimer,?ScenUnusedTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E279 in src/scenario.cpp initializes it; 3 references in 1 matched function agree
 0x00B77F54,g_WDTUnusedPointer1,?g_WDTUnusedPointer1@@3V?$WDTPointer@X@@A,Matched initializer _$E88 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
