@@ -5,8 +5,9 @@ import unittest
 
 from types import SimpleNamespace
 
+from masked_search import placements
 from coff import REL_DIR32, REL_REL32
-from libmatch import import_fields, imports_agree, match_local_calls, placements, short_imports
+from libmatch import import_fields, imports_agree, match_local_calls, short_imports
 
 
 def short(symbol, dll, hint, how):
