@@ -136,12 +136,12 @@ def share(objects, entry, starts, read_retail):
     return True
 
 
-def separate(mapgen, starts, read_retail):
+def separate(mapgen, starts, read_retail, expected_size=368):
     sections = [s for s in mapgen.coff.sections if s.name == ".rdata" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(sections) != 1:
         return False
     section, = sections
-    if len(section.data) != 368:
+    if expected_size is not None and len(section.data) != expected_size:
         return False
     payload = bytearray(section.data)
     for function, address, va, old, new in MAPGEN_LITERALS:
@@ -287,3 +287,25 @@ def stage(paths, out, rows, read_retail):
     for name in changed:
         (directory / name).write_bytes(objects[name].build())
     return [directory / p.name if p.name in changed else p for p in paths]
+
+
+def stage_mapgen_scalars(paths, out, rows, read_retail):
+    """Keep the angle weight and river chance distinct on the expanded MapGen layout."""
+    candidates = [p for p in paths if p.name == "mapgen.obj"]
+    if len(candidates) != 1:
+        return paths
+    source, = candidates
+    obj = Object(source.read_bytes())
+    locals_by_name = {s.name: s for s in obj.coff.symbols if s.section > 0}
+    for name, address in (
+            ("_?_min_patch@?1??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4HB", 0x007ED7B8),
+            ("_?_shore_growth@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4HB", 0x007ED7D0)):
+        if scalar(obj, locals_by_name.get(name), 4, address, read_retail) is None:
+            return paths
+    starts = {row["symbol"]: row["address"] for row in rows}
+    if not separate(obj, starts, read_retail, expected_size=None):
+        return paths
+    target = out / "mapgen-scalars" / source.name
+    target.parent.mkdir(exist_ok=True)
+    target.write_bytes(obj.build())
+    return [target if p == source else p for p in paths]

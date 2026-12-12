@@ -6645,6 +6645,8 @@ bool MapGeneratorClass::Init_Start_Points(void)
 // FUNCTION: GAMEMD 0x005A23A0
 void MapGeneratorClass::Create_Tiberium(void)
 {
+	static const int _min_patch = 500;
+
 	int waypoint_base = 0;
 	bool use_nearest = FUN_0058BD80(SeedData.MapType, SeedData.Resources);
 
@@ -6720,7 +6722,7 @@ void MapGeneratorClass::Create_Tiberium(void)
 		bool flag = (SeedData.Resources == 3 && FUN_0058BCD0(SeedData.MapType));
 		for (int f = 0; f < region->Unknown20; f++) {
 			amount = (int)((mean_distances[f] - min_mean_distance) * 15.0);
-			Create_Tiberium_Patch(Scen->Get_Waypoint_Cell((WAYPOINT)(waypoint_base + f)), amount + 500, waypoint_base + f + 1, flag);
+			Create_Tiberium_Patch(Scen->Get_Waypoint_Cell((WAYPOINT)(waypoint_base + f)), amount + _min_patch, waypoint_base + f + 1, flag);
 		}
 
 		waypoint_base += region->Unknown20;
@@ -7008,6 +7010,8 @@ void MapGeneratorClass::Generate_Hills(void)
 // FUNCTION: GAMEMD 0x005A38C0
 void MapGeneratorClass::Seed_Vegetation(void)
 {
+	static const int _shore_growth = 10;
+
 	Map.Reset_Iterator();
 	CellClass * cptr = Map.Iterate();
 
@@ -7023,7 +7027,7 @@ void MapGeneratorClass::Seed_Vegetation(void)
 				for (int y = cptr->Fetch_CellID().Y - 2; y < cptr->Fetch_CellID().Y + 3; y++) {
 					if (My_In_Radar(Cell(x, y))) {
 						data.RoughTileChance = rough;
-						data.GreenTileChance = density * green * 10.0;
+						data.GreenTileChance = density * green * _shore_growth;
 						data.SandTileChance = 0;
 					}
 				}

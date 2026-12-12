@@ -480,6 +480,8 @@ def stage_retail_inputs(objects, objdir, out, placement):
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
+        objects = native_readonly_literals.stage_mapgen_scalars(objects, out, rows, read_retail)
+    objects = native_bss.stage_globals_neighbors(objects, out, placement)
     return objects
 
 

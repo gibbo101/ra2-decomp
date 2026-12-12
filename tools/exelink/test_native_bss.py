@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, order_data_only, order_surface_storage, reorder, stage
+from native_bss import block_entries, globals_neighbors, order_data_only, order_surface_storage, reorder, stage
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -39,6 +39,24 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_adjacent_globals_keep_their_storage_and_relocations(self):
+        raw = bytearray(fixture(first_size=8))
+        symbol_table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 20 + 16, 16)
+        section_symbol = next(index for index, name, *_ in read_symbols(raw) if name == ".bss")
+        struct.pack_into("<I", raw, symbol_table + 18 * (section_symbol + 1), 16)
+        raw = bytes(raw)
+        entries = [(0x900008, 8, "_first"), (0x900000, 8, "_second")]
+        with patch("native_bss.GLOBALS_NEIGHBORS", (0x900000,)):
+            placed = globals_neighbors(raw, entries)
+            self.assertNotEqual(placed, raw)
+            self.assertEqual(CoffObject(placed).sections, CoffObject(raw).sections)
+            self.assertEqual({s.name: s.value for s in CoffObject(placed).symbols if s.name in BINDINGS},
+                             {"_second": 0, "_first": 8})
+            self.assertEqual(globals_neighbors(placed, entries), placed)
+            self.assertEqual(globals_neighbors(raw, entries[:1]), raw)
+            self.assertEqual(globals_neighbors(raw, [entries[0], (0x900000, 4, "_second")]), raw)
+
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
         raw = reorder(original, BINDINGS)

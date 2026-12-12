@@ -344,3 +344,87 @@ def stage(objects, objdir, out, placement):
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
+
+# Each eight-byte definition immediately precedes another bound Globals symbol in the CD.
+GLOBALS_NEIGHBORS = (
+    0x00A8E8C8,  # TibSunFactory, TaskForces
+    0x00A8E958,  # CELL_DIAG_SLOPE_ANGLE, Special
+    0x00A8EB20,  # RAD_45, VoxelAnimTypes
+    0x00A8EB58,  # PIXELS_PER_LEPTON, Options
+    0x00A8ECD8,  # DropPodVoxel, VerNum
+)
+
+
+def globals_neighbors(raw, entries):
+    machine, = struct.unpack_from("<H", raw)
+    if machine != I386:
+        return raw
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1:
+        return raw
+    section, = sections
+    if not section.flags & UNINITIALIZED_DATA or section.relocs:
+        return raw
+    records = [s for s in obj.symbols if s.section == section.number]
+    section_defs = [s for s in records if s.name == ".bss"]
+    if len(section_defs) != 1 or any(r.symbol == section_defs[0].index for s in obj.sections for r in s.relocs):
+        return raw
+    symbols = sorted((s for s in records if s.name != ".bss"), key=lambda s: s.value)
+    bindings = {normal_name(name): (va, width) for va, width, name in entries}
+    if (len(bindings) != len(entries) or not symbols or symbols[0].value
+            or any(normal_name(s.name) not in bindings for s in symbols)):
+        return raw
+    slots = {}
+    widths = {}
+    for i, symbol in enumerate(symbols):
+        va, width = bindings[normal_name(symbol.name)]
+        end = symbols[i + 1].value if i + 1 < len(symbols) else len(section.data)
+        if (symbol.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or symbol.type
+                or va in slots or not 0 < width <= end - symbol.value):
+            return raw
+        slots[va] = symbol
+        widths[symbol.index] = end - symbol.value
+    before = {}
+    for va in GLOBALS_NEIGHBORS:
+        left, right = slots.get(va), slots.get(va + 8)
+        if (left is None or right is None or widths[left.index] != 8
+                or bindings[normal_name(left.name)][1] != 8):
+            return raw
+        before[right.index] = left
+    moved = {s.index for s in before.values()}
+    order = []
+    for symbol in symbols:
+        if symbol.index in before:
+            order.append(before[symbol.index])
+        if symbol.index not in moved:
+            order.append(symbol)
+    result = bytearray(raw)
+    table, = struct.unpack_from("<I", raw, 8)
+    offset = 0
+    for symbol in order:
+        # Eight-byte slots preserve the alignment of every other definition.
+        if (offset - symbol.value) % 8:
+            return raw
+        struct.pack_into("<I", result, table + 18 * symbol.index + 8, offset)
+        offset += widths[symbol.index]
+    return bytes(result)
+
+
+def stage_globals_neighbors(objects, out, placement):
+    if not placement:
+        return objects
+    candidates = [p for p in objects if p.name == "globals.obj"]
+    if len(candidates) != 1:
+        return objects
+    source, = candidates
+    entries = [(va, size, name) for _, va, size, name, kind, owner in placement["symbols"]
+               if owner == source.name and kind == "bss"]
+    raw = source.read_bytes()
+    placed = globals_neighbors(raw, entries)
+    if placed == raw:
+        return objects
+    target = out / "globals-neighbors" / source.name
+    target.parent.mkdir(exist_ok=True)
+    target.write_bytes(placed)
+    return [target if p == source else p for p in objects]
