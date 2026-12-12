@@ -8,7 +8,7 @@ import struct
 
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, DT_FUNCTION, REL_DIR32, REL_REL32,
-                     SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, SCN_LNK_REMOVE, section_alignment)
+                     SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, section_alignment)
 
 
 SOURCE = "src/wonline.cpp"
@@ -158,7 +158,7 @@ def restore(raw, rows, read_retail):
         groups[offset].extend((value + offset if line else value, line, old) for value, line, old in lines(sec))
         relocs.extend((offset + rel.offset, rel.symbol, rel.type) for rel in sec.relocs)
         struct.pack_into("<IIIIHHI", prefix, header(sec) + 16, 0, 0, 0, 0, 0, 0,
-                         (sec.flags | SCN_LNK_REMOVE) & ~SCN_LNK_COMDAT)
+                         sec.flags & ~SCN_LNK_COMDAT)
         struct.pack_into("<IHH", symbols, 18 * section_definition + 18, 0, 0, 0)
         symbols[18 * section_definition + 32] = 0
 
