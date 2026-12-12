@@ -762,6 +762,16 @@ def ref_checks(orig, obj, raw, pick, ours: bytes, theirs: bytes, address: int, n
         else:
             continue
         status, want = check_ref(orig, obj, raw, target_sym, sec, start, address, got, names, local)
+        # VC6 references the x86 exception chain through the TEB, not a data VA.
+        # Only bind a direct FS load/store of the undefined external at offset zero.
+        if (status == "unverified" and r.type == REL_DIR32 and addend == 0
+                and target_sym.name == "__except_list" and target_sym.section == 0
+                and target_sym.storage == STORAGE_EXTERNAL and target_sym.value == 0
+                and (ours[:off].endswith((b"\x64\xa1", b"\x64\xa3"))
+                     or (off >= 3 and ours[off - 3:off - 1] in (b"\x64\x89", b"\x64\x8b")
+                         and ours[off - 1] & 0xC7 == 0x05))):
+            want = 0
+            status = "ok" if got == want else "mismatch"
         if status == "unverified" and names and r.type == REL_DIR32:
             body = vftable_type(target_sym.name)
             offset = vftable_offset(obj, target_sym) if body else None
