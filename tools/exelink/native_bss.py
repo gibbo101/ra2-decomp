@@ -43,24 +43,27 @@ def worlddom_bindings(bindings):
             or slots[4] != (0x00B77EC8, 4, "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A")
             or slots[5] != (0x00B77ED0, 16, "_RECT_NONE") or slots[9] != (0x00B77EF8, 8, "_RAD_60")
             or slots[8][:2] != (0x00B77EF0, 4) or slots[28][:2] != (0x00B77F88, 8)
+            or slots[19] != (0x00B77F40, 8, "_PIXELS_PER_LEPTON")
+            or slots[20][2] != "_CELL_CENTER_COORD" or slots[22][:2] != (0x00B77F58, 8)
+            or slots[27] != (0x00B77F80, 4, "_BRIDGE_LEPTON_HEIGHT")
             or slots[-1][:2] != (0x00B77F98, 4)
             or bindings.get("?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A") != (0x00B77F54, 4)
             or bindings.get("?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A") != (0x00B77F60, 4)
             or [s[:2] for s in slots[24:27]] != [(0x00B77F68, 8), (0x00B77F70, 8), (0x00B77F78, 8)]
             or not dense([(a - begin, w) for a, w, _ in slots], 236, 8, exact_padding=True)):
         return bindings, None
-    # Sharing the accessor and destructor storage removes two four-byte variables.
-    # The full CD order would move WritePCX eight bytes later. Retain the first
-    # campaign at +152 and keep the three contiguous rc_ptrs together there.
-    # Retain WDT_Faction_Name's fallback at +176, after the campaign run.
-    # LEPTONS_PER_PIXEL fills the fallback's former eight-byte aligned slot.
-    # Keep the RECT_NONE / RAD_60 pair at +24 and +40, as in the existing
-    # WorldDom BSS group. Place the country string after LEPTONS_PER_PIXEL.
-    prefix = slots[:4] + [slots[5], slots[9]] + slots[6:8] + [slots[28], slots[4]] + slots[10:20]
-    owners = slots[24:27] + [slots[8]] + slots[20:24]
+    # Keep the existing RECT_NONE / RAD_60 offsets and country fallback.
+    # Preserve the state and first campaign at +144 and +152 even when VC6
+    # gives the preceding WOL contribution its shorter alignment.
+    prefix = slots[:4] + [slots[5], slots[9]] + slots[6:8] + [slots[28], slots[4]] + slots[10:19]
+    owners = [slots[22]] + slots[24:27]
+    # Keep the faction fallback at +176, then the pixel scale and the two
+    # shared owners around the center and bridge-height pair. The following
+    # level height and theater flags retain the WritePCX boundary.
+    tail = [slots[i] for i in (8, 19, 21, 20, 27, 23)] + slots[29:]
     targets = {}
     cursor = 0
-    for _, width, name in prefix + owners + [slots[27]] + slots[29:]:
+    for _, width, name in prefix + owners + tail:
         alignment = min(8, width & -width)
         cursor = (cursor + alignment - 1) & -alignment
         targets[name] = cursor, width

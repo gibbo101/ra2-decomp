@@ -106,7 +106,8 @@ class NativeBSSTests(unittest.TestCase):
         first = "?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A"
         second = "?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A"
         country = "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A"
-        names = {4: country, 5: "_RECT_NONE", 9: "_RAD_60", 21: first, 23: second}
+        names = {4: country, 5: "_RECT_NONE", 9: "_RAD_60", 19: "_PIXELS_PER_LEPTON",
+                 20: "_CELL_CENTER_COORD", 21: first, 23: second, 27: "_BRIDGE_LEPTON_HEIGHT"}
         bindings = {}
         cursor = 0x00B77EB0
         for i, size in enumerate(sizes):
@@ -121,16 +122,21 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(targets["_RECT_NONE"], (24, 16))
         self.assertEqual(targets["_RAD_60"], (40, 8))
         self.assertEqual(targets[country], (72, 4))
+        self.assertEqual(targets["22"], (144, 8))
         self.assertEqual(targets["24"], (152, 8))
+        self.assertEqual(targets["_PIXELS_PER_LEPTON"], (184, 8))
+        self.assertEqual(targets["_CELL_CENTER_COORD"], (196, 12))
+        self.assertEqual(targets["_BRIDGE_LEPTON_HEIGHT"], (208, 4))
         self.assertEqual(targets["8"], (176, 4))
         self.assertEqual(targets["28"], (64, 8))
         self.assertEqual(targets[first], (192, 4))
-        self.assertEqual(targets[second], (208, 4))
+        self.assertEqual(targets[second], (212, 4))
         self.assertEqual(targets["31"], (224, 4))
         self.assertEqual(sorted(targets), sorted(bindings))
         for bad in (dict(bindings, extra=(0x00B77F64, 4)),
                     {**bindings, country: bindings["2"], "2": bindings[country]},
                     {**bindings, first: (0x00B77F60, 4)},
+                    {**bindings, "_PIXELS_PER_LEPTON": bindings["22"], "22": bindings["_PIXELS_PER_LEPTON"]},
                     {**bindings, "25": (0x00B77F70, 4)}):
             self.assertEqual(worlddom_bindings(bad), (bad, None))
 
