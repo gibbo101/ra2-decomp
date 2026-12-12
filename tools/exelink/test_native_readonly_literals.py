@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, read_symbols
-from native_readonly_literals import move_readonly_after, share_cell_fog, verified_operand
+from native_readonly_literals import move_readonly_after, place_cell_shroud, share_cell_fog, verified_operand
 from place_reconstructed import Object
 
 
@@ -70,6 +70,38 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
             self.assertEqual(share_cell_fog(result, folder, starts, read), result)
             retail[0x47F003] = b"\xD2\xB9" + struct.pack("<I", target + 8) + b"\xA3"
             self.assertEqual(share_cell_fog(inputs, folder, starts, read), inputs)
+
+    def test_writable_shroud_follows_shared_fog(self):
+        fog = "??_C@_07BIFH@FOG?4SHP?$AA@"
+        shroud = "??_C@_0L@HLOI@SHROUD?4SHP?$AA@"
+        filenames = b"FOG.SHP\0SHROUD.SHP\0"
+        writer = ObjectWriter()
+        code = b"\x90\x68" + bytes(4) + b"\x90\x90"
+        writer.add_code_comdat(["draw"], len(code), fill=code, relocs=[(2, fog, REL_DIR32)])
+        writer.sections.append((".data", 0xC0301040, filenames[:8], [fog], True, []))
+        writer.sections.append((".data", 0xC0300040, filenames, [], False, []))
+        obj = Object(writer.build())
+        private = obj.add_symbol(fog, 0, 3, 0, CLASS_STATIC)
+        label = obj.add_symbol(shroud, 8, 3, 0, CLASS_STATIC)
+        obj.relocations[0][0] = (2, label, REL_DIR32)
+        raw = obj.build()
+        retail = {0x0081CE10: filenames, 0x0047EFF0: code[:2] + struct.pack("<I", 0x0081CE18) + code[6:]}
+
+        def stage(paths):
+            obj = Object(raw)
+            place_cell_shroud(obj, paths, paths[0], obj.coff.by_index[private], obj.externals[fog],
+                              "draw", {"draw": 0x0047EFF0}, lambda addr, width: retail[addr][:width])
+            return Object(obj.build())
+
+        with TemporaryDirectory() as directory:
+            cell = Path(directory) / "cell.obj"
+            other = Path(directory) / "other.obj"
+            other.write_bytes(raw)
+            self.assertEqual(stage([cell, other]).data, Object(raw).data)
+            result = stage([cell])
+            self.assertEqual(result.data[1:], [filenames, filenames[:8]])
+            self.assertEqual((result.coff.by_index[label].section, result.coff.by_index[label].value), (2, 8))
+            self.assertEqual(result.relocations[0], [(2, label, REL_DIR32)])
 
     def test_rotation_preserves_symbol_identity_and_skips_other_sections(self):
         writer = ObjectWriter()
