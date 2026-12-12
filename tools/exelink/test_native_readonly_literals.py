@@ -89,14 +89,16 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         self.assertEqual(packed[96:232], original[96:232])
         self.assertEqual(packed[232:336], weights)
         self.assertEqual(packed[352:376], original[232:256])
-        self.assertEqual(packed[40:72], original[448:456] + original[440:448] + original[456:472])
-        self.assertEqual(packed[336:352], original[344:356] + original[376:380])
+        self.assertEqual(packed[24:48], original[448:472])
+        self.assertEqual(packed[336:352], original[408:424])
         self.assertEqual(packed[376:384], original[288:292] + original[304:308])
         self.assertEqual(packed[384:408], original[264:288])
-        self.assertEqual(packed[408:464], original[384:440])
+        self.assertEqual(packed[420:432], original[292:304])
+        self.assertEqual(packed[432:456], original[384:408])
+        self.assertEqual(packed[456:464], original[496:504])
         self.assertEqual(packed[464:480], original[320:336])
-        self.assertEqual(packed[480:], original[496:] + original[360:376])
-        for offset in (0, 56, 232, 264, 288, 304, 320, 336, 356, 380, 384, 440, 448, 456, 472, 496):
+        self.assertEqual(packed[488:], original[336:352])
+        for offset in (0, 56, 232, 264, 288, 292, 304, 320, 336, 356, 380, 384, 440, 448, 456, 472, 496):
             altered = original.copy()
             altered[offset] ^= 1
             self.assertIsNone(mapgen_road_slices(altered, read))

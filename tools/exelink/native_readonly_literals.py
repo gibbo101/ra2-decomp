@@ -335,14 +335,15 @@ def mapgen_road_slices(data, read):
             or data[360:376] != read(0x007ED7C0, 16) or data[356:360] + data[380:384] != bytes(8)):
         return None
 
-    # Relative to ISO_TILE_SIZE, both land fraction sets start at their CD
-    # offsets (+0x100 and +0x120), followed by Get_Angle_Score at +0x170.
-    # Pack the two integer limits together between the land sets. Keep the
-    # vegetation doubles and the urban count/score group intact.
-    return (((472, 488), (256, 264), (336, 344), (448, 456), (440, 448),
-             (456, 472), (308, 320), (292, 304), (96, 232)) + angles
-            + ((344, 356), (376, 380), (232, 256), (288, 292), (304, 308),
-               (264, 288), (384, 440), (320, 336), (496, 504), (360, 376)))
+    # Keep the land sets and angle weights in place. Get_Spread_Score's
+    # three parameters are at +0x144 from ISO_TILE_SIZE. The two region
+    # thresholds and the tiberium distance scale form one run at +0x188.
+    # Retain the temperate and arctic vegetation groups as separate runs.
+    return (((472, 488), (448, 472), (352, 356), (308, 320), (424, 448),
+             (256, 264), (96, 232)) + angles
+            + ((408, 424), (232, 256), (288, 292), (304, 308), (264, 288),
+               (368, 380), (292, 304), (384, 408), (496, 504), (320, 336),
+               (360, 368), (336, 352)))
 
 
 def compact_mapgen(obj, starts, read):
