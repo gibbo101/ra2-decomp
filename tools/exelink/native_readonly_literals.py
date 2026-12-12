@@ -5,6 +5,7 @@ import struct
 
 from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
+from native_comdats import reorder
 from place_reconstructed import Object
 
 
@@ -262,16 +263,52 @@ def compatible_owners(paths, selected):
     return True
 
 
+def place_smoke_decay(raw, starts, read_retail):
+    """Place Smoke_AI's speed decay immediately before the PartSys geometry constants."""
+    obj = Object(raw)
+    literal = "__real@4@3ffdb333330000000000"
+    target = 0x007EFB50
+    scalar = read_scalar(obj, literal, 4, target, read_retail)
+    if scalar is None:
+        return raw
+    symbol, section, _ = scalar
+    if (symbol.value or len(section.data) != 4 or not section.flags & SCN_LNK_COMDAT
+            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
+        return raw
+    site = verified_operand(obj, "?Smoke_AI@ParticleSystemClass@@AAEXXZ", 0x0062F1CC,
+                            target, literal, starts, read_retail)
+    if site is None or incoming(obj, literal) != {site}:
+        return raw
+
+    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
+                and len(s.data) == 16 and s.data == read_retail(0x007EFB58, 16) and not s.relocs]
+    if len(geometry) != 1 or geometry[0].number >= section.number:
+        return raw
+    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
+             and geometry[0].number <= s.number < section.number]
+    return reorder(raw, obj.coff, [[section.number, *slots]])
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
+    starts = {row["symbol"]: row["address"] for row in rows}
+    particles = [p for p in paths if p.name == "partsys.obj"]
+    if len(particles) == 1:
+        original = particles[0].read_bytes()
+        placed = place_smoke_decay(original, starts, read_retail)
+        if placed != original:
+            directory = out / "retail-readonly-literals"
+            directory.mkdir(exist_ok=True)
+            particle = directory / particles[0].name
+            particle.write_bytes(placed)
+            paths = [particle if p == particles[0] else p for p in paths]
     required = {name for entry in SHARED for name in (entry[0], entry[2], entry[5])} | {"mapgen.obj"}
     found = {p.name: p for p in paths if p.name in required}
     if found.keys() != required or sum(p.name in required for p in paths) != len(required):
         return paths
     if not compatible_owners(paths, found):
         return paths
-    starts = {row["symbol"]: row["address"] for row in rows}
     raw = {name: p.read_bytes() for name, p in found.items()}
     objects = {name: Object(data) for name, data in raw.items()}
     if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
