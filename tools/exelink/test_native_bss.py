@@ -41,6 +41,22 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 class NativeBSSTests(unittest.TestCase):
 
+    def test_pair_slots_checks_both_sides_of_anchor(self):
+        offsets = {16: 0, 4: 4, 20: 8, 8: 12, 12: 16}
+        widths = {address: 4 for address in offsets}
+        pairs = ((4, 8, 20), (12, 8, 16))
+        self.assertEqual(native_bss_groups.pair_slots(offsets, widths, pairs[:1], 20),
+                         offsets)
+        offsets = {16: 0, 4: 4, 20: 12, 8: 16, 12: 28, 24: 20, 28: 8, 32: 24}
+        widths = {address: 4 for address in offsets}
+        pairs = ((4, 8, 20), (12, 8, 24))
+        expected = dict(offsets)
+        expected.update({4: 12, 20: 4, 12: 20, 24: 28})
+        self.assertEqual(native_bss_groups.pair_slots(offsets, widths, pairs, 32), expected)
+        self.assertEqual(native_bss_groups.pair_slots(offsets, widths, pairs, 36), offsets)
+        widths[24] = 1
+        self.assertEqual(native_bss_groups.pair_slots(offsets, widths, pairs, 32), offsets)
+
     def test_earliest_group_that_fits_before_retained_slots(self):
         small = [(0x900030, SimpleNamespace(value=0), 8)]
         fixed = [(0x900020, SimpleNamespace(value=8), 4),

@@ -203,6 +203,43 @@ def fit_groups(groups, fixed, start, end):
     return result if not pending and cursor == end else []
 
 
+# Adjacent CD globals separated by the aligned group order. The first
+# address is the definition to move, the second its fixed neighbour and
+# the third the current occupant of the four-byte slot beside it.
+TXTLABEL_PAIRS = (
+    (0x00B0FA4C, 0x00B0FA50, 0x00B0FB00),
+    (0x00B0FA54, 0x00B0FA58, 0x00B0FB90),
+    (0x00B0FA60, 0x00B0FA58, 0x00B0FC40),
+    (0x00B0FA90, 0x00B0FA8C, 0x00B0FACC),
+    (0x00B0FB88, 0x00B0FB8C, 0x00B0FD0C),
+    (0x00B0FD04, 0x00B0FD08, 0x00B0FB5C),
+)
+WOL_PAIRS = (
+    (0x00B76234, 0x00B76238, 0x00B77E5C),
+    (0x00B779C0, 0x00B779BC, 0x00B779D8),
+    (0x00B77E4C, 0x00B77E50, 0x00B77E28),
+)
+
+
+def pair_slots(offsets, widths, pairs, length):
+    """Recover neighbouring definitions by exchanging equal, equally aligned slots."""
+    order = sorted(offsets, key=offsets.get)
+    ends = dict(zip(order, [offsets[a] for a in order[1:]] + [length]))
+    result = offsets.copy()
+    for move, anchor, peer in pairs:
+        if any(a not in offsets for a in (move, anchor, peer)):
+            return offsets
+        step = move - anchor
+        if (step != (-4 if step < 0 else widths[anchor])
+                or ends[anchor] - offsets[anchor] < widths[anchor]
+                or offsets[anchor] + step != offsets[peer]
+                or (offsets[move] - offsets[peer]) % 8
+                or any(widths[a] != 4 or ends[a] - offsets[a] != 4 for a in (move, peer))):
+            return offsets
+        result[move], result[peer] = offsets[peer], offsets[move]
+    return result
+
+
 def order_groups(raw, entries, run):
     """Move whole alignment groups, including their existing internal padding."""
     start, end, first, *last = run
@@ -284,6 +321,23 @@ def order_groups(raw, entries, run):
         for _, symbol, size in group:
             struct.pack_into("<I", result, table + 18 * symbol.index + 8, cursor)
             cursor += size
+    pairs = ()
+    if groups and wol and len(section.data) == 18604:
+        pairs = WOL_PAIRS
+    elif groups and run == RUNS["txtlabel2.obj"] and len(section.data) == 924:
+        pairs = TXTLABEL_PAIRS
+    if pairs:
+        fields = {}
+        widths = {}
+        for symbol in slots:
+            address, width = bindings.get(normal_name(symbol.name), (0, 0))
+            if address in fields or symbol.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or symbol.type:
+                return bytes(result)
+            fields[address] = table + 18 * symbol.index + 8
+            widths[address] = width
+        offsets = {a: struct.unpack_from("<I", result, pos)[0] for a, pos in fields.items()}
+        for address, value in pair_slots(offsets, widths, pairs, len(section.data)).items():
+            struct.pack_into("<I", result, fields[address], value)
     return bytes(result)
 
 
