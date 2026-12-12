@@ -495,6 +495,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_ccini_data
     import native_filename_pools
     import native_guids
+    import native_techno_data
     import native_inheritance
     import native_network_ports
     import native_rtti
@@ -506,6 +507,7 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
     objects = native_scalar_data.stage(objects, out)
+    objects = native_techno_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
     objects = native_astar_data.stage(objects, out)
