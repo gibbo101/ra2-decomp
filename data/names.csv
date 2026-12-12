@@ -6601,7 +6601,23 @@ address,name,symbol,evidence
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x00A8ED90,VisceroidsAsSnoBees,?VisceroidsAsSnoBees@@3_NA,OriginalCheats at 0x00825C28 points its PENGO entry at this byte; Cheat_Disable and Cheat_Key_Process use the table state pointers
 0x00ABECA0,seed_text,src/mapgen.cpp::_?seed_text@?1??Set_Settings@MapSeedClass@@QAEXPAUHWND__@@@Z@4PADA,MapSeedClass::Set_Settings at 0x00596E50 formats Seed and sends the same buffer to the dialog; the base RA2 function uses a 24-byte static buffer.
-0x0082B058,DAT_0082B058,?DAT_0082B058@@3PAPBDA,Retail slots at 0x0082B058 and 0x0082B05C point to TXT_THEATER_TEMPERATE and TXT_THEATER_SNOW between the resource and time-of-day string tables.
+0x0082B034,MapSeedMapTypeLabels,?DAT_0082B034@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by MapType at CD operand 0x00597052. All 5 pointers resolve in order from TXT_MAP_ARCHIPELAGO to TXT_MAP_MOUNTAINOUS.
+0x0082B048,MapSeedResourceLabels,?DAT_0082B048@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Resources at CD operand 0x005971C7. All 4 pointers resolve in order from TXT_RESOURCE_LOW to TXT_RESOURCE_EXTREME.
+0x0082B058,MapSeedTheaterLabels,?DAT_0082B058@@3PAPBDA,Retail slots at 0x0082B058 and 0x0082B05C point to TXT_THEATER_TEMPERATE and TXT_THEATER_SNOW between the resource and time-of-day string tables.
+0x0082B060,MapSeedTimeOfDayLabels,?DAT_0082B060@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Time at CD operand 0x00596EF3. All 4 pointers resolve in order from TXT_TIME_MORNING to TXT_TIME_NIGHT.
+0x0082B070,MapSeedMapSizeLabels,?DAT_0082B070@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Width at CD operand 0x00596FA1. All 4 pointers resolve in order from TXT_MAPSIZE_SMALL to TXT_MAPSIZE_VERY_LARGE.
+0x0082B080,MapSeedCliffsMin,?DAT_0082B080@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cliffs by map type at CD operand 0x005972E6.
+0x0082B094,MapSeedCliffsMax,?DAT_0082B094@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Cliffs by map type at CD operand 0x005972DF.
+0x0082B0A8,MapSeedWaterAmountMin,?DAT_0082B0A8@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for WaterAmount by map type at CD operand 0x00597272.
+0x0082B0BC,MapSeedWaterAmountMax,?DAT_0082B0BC@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for WaterAmount by map type at CD operand 0x0059726B.
+0x0082B0D0,MapSeedAccessibilityMax,?DAT_0082B0D0@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Accessibility by map type at CD operand 0x005972C2.
+0x0082B0F8,MapSeedCitiesMax,?DAT_0082B0F8@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Cities by map type at CD operand 0x005972A5.
+0x0082B10C,MapSeedHillsMin,?DAT_0082B10C@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Hills by map type at CD operand 0x0059728F.
+0x0082B120,MapSeedHillsMax,?DAT_0082B120@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Hills by map type at CD operand 0x00597288.
+0x0082B138,MapGenUrbanBuildingNames,?DAT_0082B138@@3PAPBDA,The CD operand at 0x005A65CB addresses the 18 urban type names from CITY01 to CITY18 in src/mapgen.cpp. All pointers and strings match in order.
+0x0082B180,MapGenUrbanUnitNames,?DAT_0082B180@@3PAPBDA,The CD operand at 0x005A69DB addresses the 7 urban type names from CIV1 to CAR in src/mapgen.cpp. All pointers and strings match in order.
+0x00ABED18,MapSeedAccessibilityMin,?DAT_00ABED18@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Accessibility by map type at CD operand 0x005972C9.
+0x00ABED40,MapSeedCitiesMin,?DAT_00ABED40@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cities by map type at CD operand 0x005972AC.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
 0x00B75E58,PlayerState,src/wonline.cpp::?PlayerState@<unnamed>@@3UReadinessDialogState@1@A,WOL server reset and copies address the first member. The cell initializer and player-ready stores independently identify offsets 248 and 252.
 0x00845550,LastGroupSelectionTime,?LastGroupSelectionTime@@3HA,0x007311C0 stores timeGetTime() after testing the elapsed time for repeated group selection
