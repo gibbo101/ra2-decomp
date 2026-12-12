@@ -65,3 +65,27 @@ class ScoreAddressMoves(unittest.TestCase):
         struct.pack_into("<I", bad, len(bad)-8, 6)
         with self.assertRaises(moves.VerifyError):
             moves.operand_sites(bad, 0x401000, 8)
+
+    def test_function_changes_use_whole_ranges_and_ignore_alignment(self):
+        with tempfile.TemporaryDirectory() as folder:
+            manifest = Path(folder) / "manifest.csv"
+            manifest.write_text("address,size,symbol\n0x401008,4,b\n0x401000,6,a\n")
+            native = bytes(12)
+            target = bytes([1, 2, 0, 0, 3]) + bytes(7)
+            index = moves.function_index(manifest, 0x401000, native, target)
+            changes = {}
+            plan = [(0x401000, 0, 513), (0x401004, 0, 0x10003), (0x401008, 0, 1)]
+            sites = {site for site, _, _ in plan}
+            moves.score(plan[:1], sites, 0x401000, native, target, changes)
+            self.assertEqual(moves.function_changes(index, changes), ([], []))
+            moves.score(plan[1:], sites, 0x401000, native, target, changes)
+            self.assertEqual(moves.function_changes(index, changes), ([0x401000], [0x401008]))
+            self.assertEqual(moves.function_changes(index, {}), ([], []))
+
+    def test_invalid_function_ranges(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "manifest.csv"
+            for rows in ("", "2,4\n4,2", "1,0", "0,3", "3,7", "1,invalid"):
+                path.write_text("address,size\n" + rows)
+                with self.assertRaises(ValueError):
+                    moves.function_index(path, 1, bytes(8), bytes(8))

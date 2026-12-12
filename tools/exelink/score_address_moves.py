@@ -8,6 +8,8 @@ Site is the address of the four-byte operand; before and after include its
 addend. Plans are independent. The score assumes code layout stays fixed.
 """
 import argparse
+from bisect import bisect_right
+from collections import Counter
 import csv
 from pathlib import Path
 import struct
@@ -79,7 +81,51 @@ def read_plan(path):
                 raise ValueError(f"{path}:{rows.line_num}: invalid address row") from exc
 
 
-def score(plan, sites, start, native, retail):
+def function_index(path, start, native, retail):
+    """Count differing bytes per manifest function once, independently of the plans."""
+    with path.open(newline="") as handle:
+        rows = csv.DictReader(handle)
+        if not rows.fieldnames or not {"address", "size"}.issubset(rows.fieldnames):
+            raise ValueError("manifest requires address and size columns")
+        try:
+            ranges = sorted((int(row["address"], 0), int(row["size"])) for row in rows)
+        except (ValueError, TypeError) as exc:
+            raise ValueError("invalid manifest address or size") from exc
+    if not ranges:
+        raise ValueError("empty function manifest")
+    functions = {}
+    previous = start
+    for address, size in ranges:
+        offset = address - start
+        if size <= 0 or address < previous or offset + size > len(native):
+            raise ValueError(f"{address:#x}: invalid or overlapping function range")
+        before = native[offset:offset + size]
+        target = retail[offset:offset + size]
+        previous = address + size
+        functions[address] = previous, sum(a != b for a, b in zip(before, target))
+    return list(functions), functions
+
+
+def function_changes(index, changes):
+    """Aggregate byte deltas before deciding whether a whole function changed status."""
+    starts, functions = index
+    delta = Counter()
+    for address, difference in changes.items():
+        i = bisect_right(starts, address) - 1
+        if i >= 0 and address < functions[starts[i]][0]:
+            delta[starts[i]] += difference
+    gained, lost = [], []
+    for address in sorted(delta):
+        _, before = functions[address]
+        after = before + delta[address]
+        if before and not after:
+            gained.append(address)
+        elif after and not before:
+            lost.append(address)
+    return gained, lost
+
+
+def score(plan, sites, start, native, retail, changes=None):
     recovered = lost = 0
     visited = set()
     for site, before, after in plan:
@@ -91,7 +137,10 @@ def score(plan, sites, start, native, retail):
             raise ValueError(f"{site:#x}: current operand differs from plan")
         if not 0 <= after <= 0xFFFFFFFF:
             raise ValueError(f"{site:#x}: proposed operand outside PE32")
-        for old, new, target in zip(native[at:at+4], struct.pack("<I", after), retail[at:at+4]):
+        proposed = struct.pack("<I", after)
+        for i, (old, new, target) in enumerate(zip(native[at:at+4], proposed, retail[at:at+4])):
+            if changes is not None and (old == target) != (new == target):
+                changes[site + i] = 1 if old == target else -1
             recovered += old != target and new == target
             lost += old == target and new != target
     return recovered, lost
@@ -102,6 +151,7 @@ def main(argv=None):
     for name in ("native", "witness", "retail"):
         parser.add_argument(name, type=Path)
     parser.add_argument("plans", nargs="+", type=Path)
+    parser.add_argument("--manifest", type=Path, help="report changes to byte-exact manifest functions")
     args = parser.parse_args(argv)
     try:
         base, start, native = code(args.native.read_bytes())
@@ -113,8 +163,10 @@ def main(argv=None):
             raise VerifyError("retail .text layout differs")
         sites = operand_sites(witness, start, len(native))
         baseline = sum(a != b for a, b in zip(native, retail))
+        index = function_index(args.manifest, start, native, retail) if args.manifest else None
         for path in args.plans:
-            gained, lost = score(read_plan(path), sites, start, native, retail)
+            changes = {} if index else None
+            gained, lost = score(read_plan(path), sites, start, native, retail, changes)
             print(f"{path}: recovered {gained}, lost {lost}, "
                   f"predicted differing .text bytes {baseline - gained + lost} (baseline {baseline})")
     except (OSError, VerifyError, ValueError, csv.Error) as exc:

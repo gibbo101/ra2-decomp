@@ -484,3 +484,8 @@ The score counts recovered and lost retail bytes independently. The relocation
 witness must have identical code and supplies the actual HIGHLOW operand sites.
 Validate the selected plan with a native link to check its predicted placements
 and the other sections.
+
+Add `--manifest data/manifest.csv` to count functions that become byte-exact
+and list the addresses of any that lose an exact match. The comparison uses
+the supplied function ranges at fixed addresses. Alignment bytes outside those
+ranges still contribute to the overall byte count.
