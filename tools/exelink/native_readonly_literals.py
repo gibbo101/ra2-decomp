@@ -113,7 +113,7 @@ def resize_readonly(obj, section, payload, comdat):
     return True
 
 
-def share(objects, entry, starts, read_retail):
+def share(objects, entry, starts, read_retail, *, keep_volume=False):
     source, alias, dest, existing, va, consumer, function, addresses, comdat = entry
     donor, owner, caller = (objects[name] for name in (source, dest, consumer))
     old = read_scalar(donor, alias, 4, va, read_retail)
@@ -129,10 +129,25 @@ def share(objects, entry, starts, read_retail):
             or any(s.value >= removed.value and s.index != removed.index and s.name != section.name
                    for s in donor.coff.symbols if s.section == section.number)):
         return False
+    if keep_volume and (entry != SHARED[1] or removed.value != 16
+                        or section.data[:16] != read_retail(0x007E9B50, 16)):
+        return False
     if not resize_readonly(donor, section, section.data[:removed.value], comdat):
         return False
     struct.pack_into("<Ih", donor.records[removed.index], 8, 0, 0)
-    owner.add_symbol(alias, retained.value, retained.section, 0, CLASS_EXTERNAL)
+    if keep_volume:
+        # Globals' geometry is immediately followed by the vector vtables.
+        # Keep both compiled floats live on layouts without the full pooling
+        # pass. Move the separate volume contribution to House, where the
+        # two retail Voc references resolve, retaining its section flags.
+        number = owner.add_data_section(donor, section)
+        payload = section.data[removed.value:]
+        owner.data[number - 1] = payload
+        # add_data_section copies the donor's auxiliary record by reference.
+        owner.records[-1] = struct.pack("<I14x", len(payload))
+        owner.add_symbol(alias, 0, number, 0, CLASS_EXTERNAL)
+    else:
+        owner.add_symbol(alias, retained.value, retained.section, 0, CLASS_EXTERNAL)
     return True
 
 
@@ -274,9 +289,16 @@ def stage(paths, out, rows, read_retail):
     starts = {row["symbol"]: row["address"] for row in rows}
     raw = {name: p.read_bytes() for name, p in found.items()}
     objects = {name: Object(data) for name, data in raw.items()}
-    if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
-        return paths
     if not separate(objects["mapgen.obj"], starts, read_retail):
+        if not share(objects, SHARED[1], starts, read_retail, keep_volume=True):
+            return paths
+        directory = out / "house-volume"
+        directory.mkdir(exist_ok=True)
+        changed = {"globals.obj", "house.obj"}
+        for name in changed:
+            (directory / name).write_bytes(objects[name].build())
+        return [directory / p.name if p.name in changed else p for p in paths]
+    if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
         return paths
     share_tile_patch_weight(objects["mapgen.obj"], starts, read_retail)
     other_paths = (p for p in paths if p != found["mapgen.obj"])
