@@ -4,10 +4,10 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "bomb.h"
 #include "ftimer.h"
 #include "globals.h"
 #include "geometry.h"
-#include "bomb.h"
 #include "_map.h"
 #include "_rules.h"
 #include "anim.h"
