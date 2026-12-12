@@ -11856,10 +11856,10 @@ address,name,result,size,source,symbol
 0x00659570,RadBeam::Is_Visible,MATCH,4,src/radbeam.cpp,?Is_Visible@RadBeam@@QAEEXZ
 0x00659580,RadBeam::Set_Segment_Length,MATCH,10,src/radbeam.cpp,?Set_Segment_Length@RadBeam@@QAEXH@Z
 0x00659590,RadBeam::Draw_Line,MATCH,187,src/radbeam.cpp,?Draw_Line@RadBeam@@QAEXABVCoord@@0F@Z
-0x00659650,RadBeam::FUN_00659650,MATCH,879,src/radbeam.cpp,?FUN_00659650@RadBeam@@QAE_NXZ
-0x006599C0,RadBeam::FUN_006599C0,MATCH,100,src/radbeam.cpp,?FUN_006599C0@RadBeam@@QAEXXZ
-0x00659A30,RadBeam::FUN_00659A30,MATCH,136,src/radbeam.cpp,?FUN_00659A30@RadBeam@@QAEXXZ
-0x00659AC0,RadBeam::FUN_00659AC0,MATCH,474,src/radbeam.cpp,?FUN_00659AC0@RadBeam@@QAEXXZ
+0x00659650,RadBeam::Draw_Pulse,MATCH,879,src/radbeam.cpp,?Draw_Pulse@RadBeam@@QAE_NXZ
+0x006599C0,RadBeam::Compute_Delta,MATCH,100,src/radbeam.cpp,?Compute_Delta@RadBeam@@QAEXXZ
+0x00659A30,RadBeam::Start_Pass,MATCH,136,src/radbeam.cpp,?Start_Pass@RadBeam@@QAEXXZ
+0x00659AC0,RadBeam::Compute_Pulse_Step,MATCH,474,src/radbeam.cpp,?Compute_Pulse_Step@RadBeam@@QAEXXZ
 0x00659CA0,RadBeam::Draw_Swing,MATCH,388,src/radbeam.cpp,?Draw_Swing@RadBeam@@QAE_NXZ
 0x00659E30,RadBeam::Setup_Swing,MATCH,162,src/radbeam.cpp,?Setup_Swing@RadBeam@@QAEXXZ
 0x00659EE0,RadBeam::Update_Swing,MATCH,264,src/radbeam.cpp,?Update_Swing@RadBeam@@QAEXXZ
