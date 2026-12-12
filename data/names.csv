@@ -635,6 +635,12 @@ address,name,symbol,evidence
 0x00B048E0,BriefingButtonShape,,"same global as Red Alert 2 1.006 0x00AB6350 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048F8,IsOptionsButtonShapeLoaded,,"same global as Red Alert 2 1.006 0x00AB6368 (inferred: referenced by matched src/radar.cpp (3 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048AC,OptionsButtonShape,,"same global as Red Alert 2 1.006 0x00AB6318 (inferred: referenced by matched src/radar.cpp (4 references)), which RedAlert2 rebuilds byte for byte"
+0x007F5BE0,LowResWidth,?DAT_007F5BE0@@3HA,LoadProgressMgr::Compute_Rects selects the 640-pixel width when VideoModeWidth is 640. CD operand 0x00552B22 corresponds to RA2 1.006 operand 0x005359F2 at value address 0x007ADD68.
+0x007F5BE4,StandardResWidth,?DAT_007F5BE4@@3HA,LoadProgressMgr::Compute_Rects selects the 800-pixel width outside low-resolution mode. CD operand 0x00552B2F corresponds to RA2 1.006 operand 0x005359FF at value address 0x007ADD6C.
+0x007F5BEC,LowResHeight,?DAT_007F5BEC@@3HA,LoadProgressMgr::Compute_Rects pairs this 480-pixel height with LowResWidth. CD operand 0x00552B40 corresponds to RA2 1.006 operand 0x00535A10 at value address 0x007ADD74.
+0x007F5BF0,StandardResHeight,?DAT_007F5BF0@@3HA,LoadProgressMgr::Compute_Rects pairs this 600-pixel height with StandardResWidth. CD operand 0x00552B47 corresponds to RA2 1.006 operand 0x00535A17 at value address 0x007ADD78.
+0x007F5BF4,WideScreenHeight,?DAT_007F5BF4@@3HA,GadgetClass::Extract_Gadget_At initializes its search rectangle with WideScreenThreshold and this 768-pixel height. CD operand 0x004E15AA corresponds to RA2 1.006 operand 0x004CF29A at value address 0x007ADD7C.
+0x007F5BFC,TabBarHeight,?DAT_007F5BFC@@3HA,TabClass::AI uses this 32-pixel height minus two for its mouse area. The sidebar adds the same height at 0x006A516F. CD operand 0x006D06E8 corresponds to RA2 1.006 operand 0x006A0F98 at value address 0x007ADD84.
 0x007F5BF8,SidebarWidth,,"same global as Red Alert 2 1.006 0x007ADD80 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B04A00,BriefingButtonRect,,"same global as Red Alert 2 1.006 0x00AB6468 (inferred: referenced by matched src/radar.cpp (28 references), which RedAlert2 rebuilds byte for byte"
 0x00B048C8,OptionsButtonRect,,"same global as Red Alert 2 1.006 0x00AB6338 (inferred: referenced by matched src/radar.cpp (24 references), which RedAlert2 rebuilds byte for byte"
