@@ -2,12 +2,13 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import descriptors, verified_order
+from native_rtti import READONLY_RUNS, descriptors, readonly_order, verified_order
 
 
 class NativeRTTITests(unittest.TestCase):
@@ -28,3 +29,44 @@ class NativeRTTITests(unittest.TestCase):
         self.assertEqual(verified_order(*args), [])
         self.assertEqual(verified_order(*args, compiled_ends=(start + 32,)), [])
         self.assertEqual(verified_order(*args, compiled_ends=(start + 40,)), [2, 1])
+
+    def test_readonly_run_preserves_its_four_byte_boundary(self):
+        owner = "multiplayer.obj"
+        start = 0x807080
+        first, second = "??_R3First@@8", "??_R3Second@@8"
+        writer = ObjectWriter()
+        for name, data in ((second, b"22222222"), (first, b"1111")):
+            writer.sections.append((".rdata$r", 0x40301040, data, [name], True, []))
+        raw = writer.build()
+        obj = CoffObject(raw)
+        retail = b"111122222222"
+        end = start + len(retail)
+        placement = {"symbols": [
+            (".rdata", start, 4, first, "rtti", owner),
+            (".rdata", start + 4, 8, second, "rtti", owner),
+        ]}
+        read = lambda va, size: retail[va - start:va - start + size]
+        with patch.dict(READONLY_RUNS, {owner: (start, end, end, 4)}):
+            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
+            self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
+
+    def test_audbag_requires_animtype_placement_and_first_definition(self):
+        start = 0x7FA4B0
+        first, second = "??_R2File@@8", "??_R1File@@8"
+        writer = ObjectWriter()
+        writer.sections.append((".rdata$r", 0x40301040, b"12345678", [second], True, []))
+        writer.sections.append((".rdata$r", 0x40301040, bytes(4), [first], True, [(0, second, REL_DIR32)]))
+        raw = writer.build()
+        obj = CoffObject(raw)
+        retail = (start + 4).to_bytes(4, "little") + b"12345678" + bytes(4)
+        read = lambda va, size: retail[va - start:va - start + size]
+        placement = {"symbols": [
+            (".rdata", start, 4, first, "rtti", "animtype.obj"),
+            (".rdata", start + 4, 8, second, "rtti", "animtype.obj"),
+        ]}
+        owner = "audbag.obj"
+        with patch.dict(READONLY_RUNS, {owner: (start, start + 12, start + 16, 8)}):
+            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
+            self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
+            placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
+            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])

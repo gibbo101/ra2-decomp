@@ -9424,7 +9424,7 @@ address,name,result,size,source,symbol
 0x005CADF0,_$E41,MATCH,26,src/mpsiegeteam.cpp,_$E41
 0x005CAE10,MultiplayerSiegeDefenderTeam::MultiplayerSiegeDefenderTeam,MATCH,67,src/mpsiegeteam.cpp,??0MultiplayerSiegeDefenderTeam@@QAE@XZ
 0x005CAE60,MultiplayerSiegeDefenderTeam::~MultiplayerSiegeDefenderTeam,MATCH,11,src/mpsiegeteam.cpp,??1MultiplayerSiegeDefenderTeam@@UAE@XZ
-0x005CAE70,Siege_Only_Spectators_Remain,MATCH,63,src/mpsiegeteam.cpp,?Siege_Only_Spectators_Remain@@YG_NH@Z
+0x005CAE70,MultiplayerSiegeDefenderTeam::IsTeamIncluded,MATCH,63,src/mpsiegeteam.cpp,?IsTeamIncluded@MultiplayerSiegeDefenderTeam@@UAE_NH@Z
 0x005CAEB0,MultiplayerSiegeAttackerTeam::MultiplayerSiegeAttackerTeam,MATCH,67,src/mpsiegeteam.cpp,??0MultiplayerSiegeAttackerTeam@@QAE@XZ
 0x005CAF00,MultiplayerSiegeAttackerTeam::~MultiplayerSiegeAttackerTeam,MATCH,11,src/mpsiegeteam.cpp,??1MultiplayerSiegeAttackerTeam@@UAE@XZ
 0x005CAF10,??_GMultiplayerSiegeDefenderTeam@@UAEPAXI@Z,MATCH,36,src/mpsiegeteam.cpp,??_GMultiplayerSiegeDefenderTeam@@UAEPAXI@Z
