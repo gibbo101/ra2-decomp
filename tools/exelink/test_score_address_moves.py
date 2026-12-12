@@ -53,6 +53,14 @@ class ScoreAddressMoves(unittest.TestCase):
             self.assertIn("one.csv: recovered 1, lost 0, predicted differing .text bytes 0", out.getvalue())
             self.assertIn("two.csv: recovered 0, lost 0, predicted differing .text bytes 1", out.getvalue())
 
+            manifest = folder / "functions.csv"
+            manifest.write_text("address,size\n0x401000,4\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                moves.main(args + ["--manifest", str(manifest)])
+            self.assertIn("exact functions gained 1, lost 0", out.getvalue())
+            self.assertIn("exact functions gained 0, lost 0", out.getvalue())
+
             (folder / "relocatable").write_bytes(retail)
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 moves.main(args)

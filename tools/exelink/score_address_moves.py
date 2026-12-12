@@ -169,6 +169,11 @@ def main(argv=None):
             gained, lost = score(read_plan(path), sites, start, native, retail, changes)
             print(f"{path}: recovered {gained}, lost {lost}, "
                   f"predicted differing .text bytes {baseline - gained + lost} (baseline {baseline})")
+            if index:
+                wins, losses = function_changes(index, changes)
+                print(f"  exact functions gained {len(wins)}, lost {len(losses)}")
+                for address in losses:
+                    print(f"  lost {address:#010x}")
     except (OSError, VerifyError, ValueError, csv.Error) as exc:
         parser.exit(1, f"score_address_moves: {exc}\n")
 
