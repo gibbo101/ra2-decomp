@@ -382,6 +382,34 @@ def scope_offsets(image, va, function):
         return None
     return first - function, second - function
 
+def compare_vtables(entries, retail, image, linked):
+    """Compare function targets inside vtables even when the tables have moved."""
+    slots = set()
+    matched = missing = 0
+    first = None
+    for original, address, sym in entries:
+        if sym["kind"] != "vtable":
+            continue
+        for offset in range(0, sym["size"] - 3, 4):
+            slot = original + offset
+            target = retail.dword(slot)
+            location = address + offset if address is not None else None
+            if target is None or target not in linked or (slot, location) in slots:
+                continue
+            slots.add((slot, location))
+            expected = linked[target]
+            actual = image.dword(location) if location is not None else None
+            if actual is None or not expected:
+                missing += 1
+            elif actual == expected:
+                matched += 1
+            elif first is None:
+                first = {"table": sym["name"], "offset": offset, "retail_slot": slot,
+                         "linked_slot": location, "expected": expected, "actual": actual}
+    return {"slots": len(slots), "matching": matched, "unresolved": missing,
+            "mismatched": len(slots) - matched - missing, "first_mismatch": first}
+
+
 def compare_initialisers(retail, image, contributions, linked, names):
     """Compare all retail registrations, including ones the pinned source-data link did not place."""
     _, start, _, _, raw_size = retail.section(".data")
@@ -567,6 +595,7 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     counts, common = unmeasured(objects, known)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
             "supplied_by_other_object": moved,
+            "vtable_targets": compare_vtables(groups[".rdata"], retail, image, linked),
             "initialisers": compare_initialisers(retail, image, contributions, linked, names),
             "imports": compare_imports(retail, image),
             "import_thunks": compare_thunks(thunks, rows, image),
