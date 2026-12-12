@@ -87,8 +87,10 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         raw = obj.build()
         retail = {0x0081CE10: filenames, 0x0047EFF0: code[:2] + struct.pack("<I", 0x0081CE18) + code[6:]}
 
-        def stage(paths):
+        def stage(paths, private_reference=False):
             obj = Object(raw)
+            if private_reference:
+                obj.relocations[0].append((0, private, REL_DIR32))
             place_cell_shroud(obj, paths, paths[0], obj.coff.by_index[private], obj.externals[fog],
                               "draw", {"draw": 0x0047EFF0}, lambda addr, width: retail[addr][:width])
             return Object(obj.build())
@@ -98,6 +100,7 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
             other = Path(directory) / "other.obj"
             other.write_bytes(raw)
             self.assertEqual(stage([cell, other]).data, Object(raw).data)
+            self.assertEqual(stage([cell], private_reference=True).data, Object(raw).data)
             result = stage([cell])
             self.assertEqual(result.data[1:], [filenames, filenames[:8]])
             self.assertEqual((result.coff.by_index[label].section, result.coff.by_index[label].value), (2, 8))

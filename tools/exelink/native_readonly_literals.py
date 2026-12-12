@@ -281,6 +281,9 @@ def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_
     shroud = obj.coff.by_index[obj.relocations[site[0] - 1][site[1]][1]]
     if shroud.section != donor.number or shroud.value != 8 or shroud.storage != CLASS_STATIC:
         return
+    if any(key == private.index for sec in obj.coff.sections if not sec.name.startswith(".debug$")
+           for _, key, _ in obj.relocations[sec.number - 1]):
+        return
     # A second FOG.SHP COMDAT could discard the contribution carrying the private suffix.
     for path in paths:
         if path == cell:
