@@ -57,6 +57,83 @@ class NativeBSSTests(unittest.TestCase):
         self.assertNotEqual(reordered, original)
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
+    def test_geometry_runs_preserve_size_and_anchors(self):
+        from native_bss import order_geometry_block
+
+        begin = 0x008A0758
+        widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
+        rows = [(begin + sum(widths[:i]), width, "_field%d" % i) for i, width in enumerate(widths)]
+        for input_slots, expected in [
+                ([16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124],
+                 [16, 24, 40, 48, 56, 64, 72, 88, 96, 104, 112, 124, 0, 8]),
+                ([16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124],
+                 [96, 104, 120, 88, 72, 80, 0, 16, 24, 32, 40, 52, 56, 64])]:
+            names = [n for _, _, n in rows]
+            writer = ObjectWriter()
+            writer.sections.append((".bss", 0xC0400080, bytes(128), names, False))
+            raw = bytearray(writer.build())
+            table, = struct.unpack_from("<I", raw, 8)
+            struct.pack_into("<I", raw, 40, 0)
+            for index, name, *_ in read_symbols(raw):
+                if name in names:
+                    struct.pack_into("<IhH", raw, table + 18 * index + 8, input_slots[names.index(name)], 1, 0)
+            raw = bytes(raw)
+            result = order_geometry_block(raw, rows, begin)
+            values = {s.name: s.value for s in CoffObject(result).symbols}
+            self.assertEqual([values[n] for n in names], expected)
+            self.assertEqual(CoffObject(raw).sections, CoffObject(result).sections)
+            self.assertEqual(order_geometry_block(result, rows, begin), result)
+            self.assertEqual(order_geometry_block(raw, rows, begin + 8), raw)
+            self.assertEqual(order_geometry_block(raw, rows[:-1], begin), raw)
+
+    def test_surface_channels_keep_full_bss_and_reference(self):
+        from native_bss import order_surface_colors
+
+        for grouped in (False, True):
+            with self.subTest(grouped=grouped):
+                # The color run has eight DWORDs, three WORDs and two flags.
+                slots = {0x008A0DC8: (1232, 4), 0x008A0DCC: (1224, 4),
+                         0x008A0DEE: (1116, 1), 0x008A0DEF: (1172, 1)}
+                slots.update({0x008A0DD0 + i: (1236 + i, 4) for i in range(0, 24, 4)})
+                slots.update({0x008A0DE8 + i: (1260 + i, 2) for i in range(0, 6, 2)})
+                slots.update({0x008A0980: (88, 1028), 0x008A0DB0: (1184, 12),
+                              0x008A0DBC: (1228, 4), 0x008A0DC0: (1136, 8),
+                              0x008A0DF1: (1266, 1), 0x008A0970: (8, 8),
+                              0x008A0930: (32, 16), 0x008A009C: (16 if grouped else 1128, 4),
+                              0x008A0928: (24 if grouped else 16, 8)})
+                for i, (offset, width) in enumerate([
+                        (0, 8), (1128 if grouped else 24, 8), (48, 8), (56, 32), (1120, 8),
+                        (1144, 16), (1160, 8), (1168, 4), (1176, 4), (1200, 8),
+                        (1208, 4), (1212, 4), (1216, 4), (1220, 4)]):
+                    slots[0x900000 + i * 32] = offset, width
+                names = {address: "_v%X" % address for address in slots}
+                rows = [(a, width, names[a]) for a, (_, width) in slots.items()]
+                positions = {names[a]: offset for a, (offset, _) in slots.items()}
+                writer = ObjectWriter()
+                writer.sections.extend((
+                    (".bss", 0xC0400080, bytes(1267), list(positions), False),
+                    (".text", 0x60500020, bytes(4), ["_use"], False, [(0, names[0x008A0DD0], REL_DIR32)]),
+                ))
+                raw = bytearray(writer.build())
+                table, = struct.unpack_from("<I", raw, 8)
+                struct.pack_into("<I", raw, 40, 0)
+                for index, name, *_ in read_symbols(raw):
+                    if name in positions:
+                        struct.pack_into("<IhH", raw, table + 18 * index + 8, positions[name], 1, 0)
+                raw = bytes(raw)
+                result = order_surface_colors(raw, rows)
+                before, after = CoffObject(raw), CoffObject(result)
+                self.assertEqual(before.sections, after.sections)
+                values = {s.name: s.value for s in after.symbols}
+                for a in slots:
+                    if 0x008A0DC8 <= a < 0x008A0DF0:
+                        expected = 8 + a - 0x008A0DC8 if grouped else 1224 + (a - 0x008A0DE8) % 40
+                        self.assertEqual(values[names[a]], expected)
+                self.assertEqual(values[names[0x008A0DBC]], 1196)
+                self.assertEqual(order_surface_colors(result, rows), result)
+                self.assertEqual(order_surface_colors(raw, rows[:-1]), raw)
+                self.assertEqual(order_surface_colors(raw, [(0x008A0DC8, 3, rows[0][2])] + rows[1:]), raw)
+
     def test_verified_extent_can_exclude_the_separate_empty_string(self):
         original = fixture(extra_comdat="??_C@_00A@?$AA@")
         extent = (0x900000, 0x900008, 8)
