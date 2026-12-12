@@ -65,3 +65,23 @@ class NativeWolDataTests(unittest.TestCase):
         self.assertEqual(ordered(records, {"??_C@prefix": None}), [])
         retail[24] ^= 1
         self.assertEqual(ordered(records, {}), [])
+
+    def test_event_ids_require_the_complete_writable_triplet(self):
+        from native_wol_data import EVENT_GUIDS, EVENT_IDS, event_guid_group
+
+        writer = ObjectWriter()
+        for index in (1, 0, 2):
+            guid = EVENT_IDS[index]
+            name = "__GUID_" + str(guid).replace("-", "_")
+            writer.sections.append((".data", 0xC0401040, guid.bytes_le, [name], True, []))
+        obj = CoffObject(writer.build())
+        retail = bytearray().join(guid.bytes_le for guid in EVENT_IDS)
+
+        def read(address, size):
+            offset = address - EVENT_GUIDS
+            return retail[offset:offset + size]
+
+        self.assertEqual([s.number for s in event_guid_group(obj, read, {})], [2, 1, 3])
+        self.assertEqual(event_guid_group(obj, read, {name: None}), [])
+        retail[-1] ^= 1
+        self.assertEqual(event_guid_group(obj, read, {}), [])

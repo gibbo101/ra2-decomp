@@ -3,6 +3,7 @@
 
 from collections import defaultdict
 import struct
+from uuid import UUID
 
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, read_symbols, section_alignment
@@ -24,6 +25,39 @@ READONLY = (0x007F76B0, 0x007F7904)
 COMDAT_LARGEST = 6
 WEAK_EXTERNAL = 105
 WEAK_SEARCH_LIBRARY = 2
+
+
+# VC6 emits separate writable __uuidof COMDATs for IChatEvent, IDownloadEvent
+# and INetUtilEvent. Their const IID definitions live in a different section.
+EVENT_GUIDS = 0x0084A900
+EVENT_IDS = (
+    UUID("4dd3baf6-7579-11d1-b1c6-006097176556"),
+    UUID("6869e99d-9fb4-11d1-9dc8-006097c54321"),
+    UUID("b832b0ac-a7d3-11d1-97c3-00609706fa0c"),
+)
+
+
+def event_guid_group(obj, read_retail, earlier):
+    names = ["__GUID_" + str(guid).replace("-", "_") for guid in EVENT_IDS]
+    symbols = [s for s in obj.symbols if s.name in names and s.section > 0]
+    if len(symbols) != len(names):
+        return []
+    by_name = {s.name: s for s in symbols}
+    order = []
+    for i, (name, guid) in enumerate(zip(names, EVENT_IDS)):
+        symbol = by_name.get(name)
+        if symbol is None or name in earlier or symbol.storage != STORAGE_EXTERNAL or symbol.value:
+            return []
+        section = obj.sections[symbol.section - 1]
+        if (section.name != ".data" or section.flags != 0xC0401040 or section.relocs
+                or section.data != guid.bytes_le or section.data != read_retail(EVENT_GUIDS + i * 16, 16)):
+            return []
+        order.append(section)
+    numbers = sorted(s.number for s in order)
+    for section in obj.sections[numbers[0] - 1:numbers[-1]]:
+        if section.number not in numbers and not section.name.startswith(".debug$"):
+            return []
+    return order
 
 
 def align(up_to, boundary):
@@ -179,7 +213,8 @@ def stage(objects, out, placement, starts):
     if not writable or not readonly:
         return objects
     first = writable_group(raw, obj, records, read, earlier, FIRST_PREFIX, FIRST_RUN, 27, 4)
-    groups = [[section.number for section in order] for order in (writable, readonly, first) if order]
+    guids = event_guid_group(obj, read, earlier)
+    groups = [[section.number for section in order] for order in (writable, readonly, first, guids) if order]
     if all(group == sorted(group) for group in groups):
         return objects
     staged = out / "retail-wol-data" / path.name
