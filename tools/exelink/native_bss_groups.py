@@ -15,11 +15,9 @@ from data_layout import normal_name
 RUNS = {
     "_astar2.obj": (0, 24, 0x0087F628, 0x0087F5B0),
     "airctype.obj": (0, 24, 0x00889F28, 0x00889ED0),
-    "campscor.obj": (0, 360, 0x0089E010, 0x0089E060),
     "capturemanager.obj": (64, 88, 0x0089E170, 0x0089E138),
     "conquer.obj": (32, 152, 0x0089E930, 0x0089E990),
     "const.obj": (56, 624, 0x0089E9F0, 0x0089EC20),
-    "enviro.obj": (128, 192, 0x008A3958, 0x008A3930),
     "gdlgsupp.obj": (344, 400, 0x008B40A0, 0x008B40A8),
     "gscreen.obj": (64, 136, 0x00A8EF48, 0x008A0E10),
     "house.obj": (40, 248, 0x00A8EFE0, 0x00A8F038),
@@ -31,10 +29,7 @@ RUNS = {
     "mapgen.obj": (40, 3504, 0x00ABE328, 0x00ABED40),
     "modemhst.obj": (72, 120, 0x00ABF100, 0x00ABF0F0),
     "mouse.obj": (24, 120, 0x00ABF248, 0x00ABF294),
-    "mpcoop.obj": (56, 160, 0x00ABF448, 0x00ABF498),
     "multiplayerteam2.obj": (8, 88, 0x00ABFE80, 0x00ABFE90),
-    "nullmgr.obj": (0, 200, 0x00AC1318, 0x00AC1328),
-    "objtype.obj": (0, 128, 0x00AC1440, 0x00AC1408),
     "ownrdraw.obj": (872, 12136, 0x00AC48D4, 0x00AC4898, 0x00AC48C0),
     "parasite.obj": (0, 120, 0x00AC4960, 0x00AC4930),
     "radar.obj": (0, 64, 0x00B048A8, 0x00B04970),
@@ -54,7 +49,6 @@ RUNS = {
     "webbrowser.obj": (64, 88, 0x00B72D00, 0x00B72CC8),
     "winstub.obj": (24, 120, 0x00B73570, 0x00B732F8),
     "wolpersonainformation2.obj": (0, 96, 0x00B73648, 0x00B73630),
-    "worlddom.obj": (160, 208, 0x00B77F78, 0x00B77F20),
 }
 
 
