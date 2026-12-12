@@ -1511,6 +1511,9 @@ address,name,symbol,evidence
 0x00AA1094,IsometricTileTypeClass::PavedRoadSlopes,?PavedRoadSlopes@IsometricTileTypeClass@@2W4IsometricTileType@@A,3 references across 2 translation units agree on this base
 0x008A009C,PaletteSurface,?PaletteSurface@@3PAUIDirectDrawSurface@@A,3 references across 2 translation units agree on this base
 0x00ABDC50,BlubCell,?BlubCell@@3VCellClass@@A,3 references across 2 translation units agree on this base
+0x008B3F30,GameDialogStartEntries,?DAT_008B3F30@@3PAUGDNameEntry@@A,The initializer at 0x004E4F50 assigns the eight start position labels and a final zero string at 0x004E4FA2. The operand at 0x004E51CF starts the combo loop at the first owner field with a stride of 12.
+0x008B3FC0,GameDialogTeamEntries,?DAT_008B3FC0@@3PAUGDLetterEntry@@A,The initializer at 0x004E5AC0 stores LETTER_A through LETTER_D in 12-byte records. The team combo operands at 0x004E5C1B and 0x004E5C3D delimit the first four entries.
+0x008B4038,GameDialogColorEntries,?DAT_008B4038@@3PAUGDColorEntry@@A,Init_Color_Entries stores the Gold abbreviation at 0x004E43E8 and Gray at 0x004E44AF. Combo_Color checks the owner field at offset 8 in each of the nine 12-byte records.
 0x008B3F14,Game_Time,?Game_Time@@3VGameTimeClass@@A,Matched initializer _$E2 in src/gametime.cpp initializes it; 3 references in 3 matched functions agree
 0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E353 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
 0x00B05478,ScenUnusedTimer,?ScenUnusedTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E279 in src/scenario.cpp initializes it; 3 references in 1 matched function agree
