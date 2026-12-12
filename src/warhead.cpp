@@ -5,13 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "ilocos.h"
 #include "warhead.h"
 #include "_warhead.h"
 #include "animtype.h"
 #include "ccini.h"
 #include "findmake.h"
-#include "globals.h"
 #include "partsys.h"
 #include "psystype.h"
 #include "session.h"
