@@ -202,6 +202,59 @@ class NativeBSSTests(unittest.TestCase):
                     self.assertEqual(order_data_only([neighbour, stand], [rows[0], misplaced]),
                                      [neighbour, stand])
 
+    def test_orders_depth_storage_only_when_both_sections_agree(self):
+        from native_bss import order_depth_storage
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            depth = out / "_zbuffer.obj"
+            abstract = out / "abstract.obj"
+            pointer = "?DepthBuffer@@3PAVZBuffer@@A"
+            gradients = "?ZGradients@@3PAUZGradStruct@@A"
+            writer = ObjectWriter()
+            writer.sections.extend((
+                (".data", 0xC0300040, bytes(range(96)), [gradients], False),
+                (".bss", 0xC0300080, bytes(4), [pointer], False),
+            ))
+            depth.write_bytes(writer.build())
+            rows = [(".data", 0x817710, 96, gradients, "global", depth.name),
+                    (".data", 0x817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
+                    (".bss", 0x887644, 4, pointer, "bss", depth.name)]
+            names = ("_RECT_NONE", "_RAD_90", "_RECT_NONE_2", "_CELL_NONE", "_CELL_LEPTON_DIAG",
+                     "_RAD_60", "_CELL_SLOPE_ANGLE", "_COORD_NONE", "_CELL_DIAG_SLOPE_ANGLE",
+                     "_RAD_45", "_PIXELS_PER_LEPTON", "_CELL_CENTER_COORD", "_BRIDGE_LEPTON_HEIGHT",
+                     "_LEPTONS_PER_PIXEL", "_LEVEL_LEPTON_H")
+            before = dict(zip(names, (32, 0, 112, 48, 88, 8, 128, 72, 16, 24, 56, 96, 136, 64, 140)))
+            expected = dict(zip(names, (24, 0, 104, 76, 80, 88, 96, 120, 8, 16, 40, 48, 60, 64, 72)))
+            va = 0x887630
+            for name, width in zip(names, (16, 8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4)):
+                if name == "_RAD_90":
+                    va = 0x887648
+                rows.append((".bss", va, width, name, "bss", abstract.name))
+                va += width
+            writer = ObjectWriter()
+            writer.sections.append((".bss", 0xC0400080, bytes(144), names, False))
+            raw = bytearray(writer.build())
+            table, = struct.unpack_from("<I", raw, 8)
+            struct.pack_into("<I", raw, 40, 0)
+            for i, name, *_ in read_symbols(raw):
+                if name in before:
+                    struct.pack_into("<I", raw, table + 18 * i + 8, before[name])
+                    struct.pack_into("<H", raw, table + 18 * i + 14, 0)
+            abstract.write_bytes(raw)
+            retail = SimpleNamespace(fill=lambda va, size: bytes(range(size)))
+            objects = [abstract, depth]
+            result = order_depth_storage(objects, out, {"symbols": rows}, retail)
+            self.assertEqual(result[0], depth)
+            obj = CoffObject(result[1].read_bytes())
+            self.assertEqual(len(obj.sections[0].data), 132)
+            self.assertEqual({s.name: s.value for s in obj.symbols if s.name in before}, expected)
+            self.assertEqual(abstract.read_bytes(), raw)
+            for i in range(len(rows)):
+                placement = {"symbols": rows[:i] + rows[i+1:]}
+                self.assertEqual(order_depth_storage(objects, out, placement, retail), objects)
+            retail.fill = lambda va, size: bytes(size)
+            self.assertEqual(order_depth_storage(objects, out, {"symbols": rows}, retail), objects)
+
     def test_orders_surface_after_the_verified_script_boundary(self):
         with TemporaryDirectory() as directory:
             surface = Path(directory) / "_surface.obj"
