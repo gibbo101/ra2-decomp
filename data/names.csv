@@ -6146,6 +6146,7 @@ address,name,symbol,evidence
 0x0070E1E0,TechnoClass::Is_Valid_Weapon_Index,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2cdb50 ?Is_Valid_Weapon_Index@TechnoClass@@QAEHH@Z (src/m85/src/techno.cpp); unique pair, similarity 0.973, shape 0.925; our independently typed signature equals the RA2 decorated one"
 0x00718B70,TeleportLocomotionClass::Pick_Arrival,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2d5b20 ?Pick_Arrival@TeleportLocomotionClass@@QAE_NABVCoord@@@Z (src/m85/src/teleport.cpp); unique pair, similarity 0.8887, shape 0.9855; our independently typed signature equals the RA2 decorated one"
 0x0072E1B0,Relayout_Interface_Art,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2e83a0 ?Relayout_Interface_Art@@YIXHH@Z (src/m85/src/txtlabel2.cpp); unique pair, similarity 1.0, shape 0.8911; our independently typed signature equals the RA2 decorated one"
+0x0082FD5C,MPScoreControls,src/mpscore.cpp::_MPScoreControls,The multiplayer score dialog indexes eight rows of five control IDs. All 160 bytes agree with the base RA2 table at 0x007E5518.
 0x00844BC0,DAT_00844BC0,?DAT_00844BC0@@3PBDB,Retail filename slot points to 0x008454C0 (MPLS.PAL) between the neighboring shell resource filename pointers.
 0x00844CBC,DAT_00844CBC,?DAT_00844CBC@@3PBDB,Retail filename slot points to 0x008451BC (FSBCSM.SHP) between the neighboring shell resource filename pointers.
 0x00844CC0,DAT_00844CC0,?DAT_00844CC0@@3PBDB,Retail filename slot points to 0x008451B0 (FSBCLG.SHP) between the neighboring shell resource filename pointers.

@@ -216,7 +216,7 @@ void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 Surface * __fastcall FUN_005CA110(int index);
 
-static const int DAT_0082FD5C[8][5] = {
+static const int MPScoreControls[MAX_MULTI_NAMES][5] = {
 	{ 0x411, 0x419, 0x6a3, 0x6a5, 0x6a6 },
 	{ 0x412, 0x41a, 0x6a4, 0x6a7, 0x6a8 },
 	{ 0x413, 0x41b, 0x6a9, 0x6aa, 0x6ab },
@@ -290,25 +290,25 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 				if (item && surface) {
 					FUN_00603D30(item, surface);
 				}
-				int id = DAT_0082FD5C[i][0];
+				int id = MPScoreControls[i][0];
 				wchar_t * name = DAT_00ABF958[i]->Name;
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x4b2, 0, (LPARAM)name);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
-				id = DAT_0082FD5C[i][1];
+				id = MPScoreControls[i][1];
 				FUN_005C9850(window, id, DAT_00ABF958[i]->Kills[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
-				id = DAT_0082FD5C[i][2];
+				id = MPScoreControls[i][2];
 				FUN_005C9850(window, id, DAT_00ABF958[i]->Lost[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
-				id = DAT_0082FD5C[i][3];
+				id = MPScoreControls[i][3];
 				FUN_005C9850(window, id, DAT_00ABF958[i]->Built[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
-				id = DAT_0082FD5C[i][4];
+				id = MPScoreControls[i][4];
 				FUN_005C9850(window, id, DAT_00ABF958[i]->Score[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
@@ -324,7 +324,7 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 		case WM_PAINT:
 			item = GetDlgItem(window, 0x6d2);
 			Get_Display_Rect(item, &first);
-			int last_id = DAT_0082FD5C[Session.NumScores - 1][4];
+			int last_id = MPScoreControls[Session.NumScores - 1][4];
 			item = GetDlgItem(window, last_id);
 			Get_Display_Rect(item, &last);
 			Rect rect(first.left, first.top, last.right - first.left, last.bottom - first.top);
