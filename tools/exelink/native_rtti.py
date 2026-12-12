@@ -38,12 +38,15 @@ RUNS = {
     "swizzle.obj": (0x00842718, 0x008427CA),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtnet.obj": (0x00848BF8, 0x00848CA7),
+    "wdtsel.obj": (0x00848F78, 0x00849056),
     "xsurface.obj": (0x0084E6B8, 0x0084E734),
 }
 
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
+    # The reversed cursor descriptors put TargetZoom four bytes early.
+    "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
     "base.obj": (0x00818990,),
     "convert.obj": (0x0081F040,),
