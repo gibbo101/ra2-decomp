@@ -61,20 +61,24 @@ class ExeIndex:
         md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         return list(md.disasm(self.body(address), address))
 
-    def calls(self, address: int) -> list[int]:
+    def calls(self, address: int, *, instructions=None) -> list[int]:
         """Function starts this function reaches by a direct call or tail jump, in order."""
         out, end = [], address + self.functions[address]
-        for ins in self.instructions(address):
+        if instructions is None:
+            instructions = self.instructions(address)
+        for ins in instructions:
             if ins.mnemonic in ("call", "jmp") and ins.op_str.startswith("0x"):
                 target = int(ins.op_str, 16)
                 if target in self.functions and not address <= target < end:
                     out.append(target)
         return out
 
-    def data_refs(self, address: int) -> set[int]:
+    def data_refs(self, address: int, *, instructions=None) -> set[int]:
         """Absolute addresses outside .text that the function's instructions name."""
         refs = set()
-        for ins in self.instructions(address):
+        if instructions is None:
+            instructions = self.instructions(address)
+        for ins in instructions:
             for h in ADDRESS.findall(ins.op_str):
                 v = int(h, 16)
                 if v >= self.t0 + len(self.code) and v < self.base + 0x1000000:
