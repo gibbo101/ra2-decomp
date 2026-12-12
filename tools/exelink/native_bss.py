@@ -287,11 +287,18 @@ PACKED_WINDOWS = {
     "infatype.obj": (136, 8, 132, 14, 0x00A8F248, 0x00A8F2BC),
     "ion.obj": (312, 68, 120, 5, 0x00A9F9CC, 0x00A9F9F8),
     "mapgen.obj": (3504, 16, 936, 11, 0x00ABDF90, 0x00ABE304),
+    "mpcoop.obj": (160, 128, 156, 3, 0x00ABF480, 0x00ABF48C),
+    "mpfreeforall.obj": (128, 96, 124, 3, 0x00ABF500, 0x00ABF50C),
+    "mpobserver.obj": (128, 96, 124, 3, 0x00ABF938, 0x00ABF944),
+    "mpsiege.obj": (128, 96, 124, 3, 0x00ABFA60, 0x00ABFA6C),
+    "mpsiegeteam.obj": (128, 96, 124, 3, 0x00ABFAE0, 0x00ABFAEC),
+    "mpunholyalliance.obj": (128, 96, 124, 3, 0x00ABFB68, 0x00ABFB74),
     "overlay.obj": (216, 0, 80, 7, 0x00AC1510, 0x00AC1548),
     "rules.obj": (136, 96, 136, 5, 0x00B053B8, 0x00B053B0),
     "startup.obj": (169, 0, 168, 19, 0x00B0BC50, 0x00B0BCE0),
     "uicmnds.obj": (264, 0, 244, 19, 0x00B0FD70, 0x00B0FE5C),
     "unit.obj": (304, 0, 24, 3, 0x00B1D000, 0x00B1CFA0),
+    "winfix.obj": (332, 0, 292, 6, 0x00B730A4, 0x00B7309C),
 }
 GEOMETRY_WIDTHS = {
     "_CELL_NONE": 4, "_BRIDGE_LEPTON_HEIGHT": 4, "_LEVEL_LEPTON_H": 4,
