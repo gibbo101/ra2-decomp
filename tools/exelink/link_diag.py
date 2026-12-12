@@ -453,6 +453,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_mapgen_literal
     import native_purecall
     import native_readonly_data
+    import native_alphashape
     import native_readonly_literals
     import native_startup
     import native_voc
@@ -485,6 +486,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
+        objects = native_alphashape.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
     return objects
 

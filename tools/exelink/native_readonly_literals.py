@@ -240,12 +240,12 @@ def place_vegetation(mapgen, raw, other_paths, starts, read_retail):
     move_readonly_after(mapgen, center, left)
 
 
-def compatible_owners(paths, selected):
+def compatible_owners(paths, selected, entries=SHARED):
     """Check that later objects cannot supply or silently reuse a retired copy."""
     positions = {path: i for i, path in enumerate(paths)}
     for path in paths:
         raw = path.read_bytes()
-        for source, alias, dest, existing, _, consumer, *_ in SHARED:
+        for source, alias, dest, existing, _, consumer, *_ in entries:
             check_alias = path not in (selected[source], selected[consumer]) and alias.encode() + b"\0" in raw
             check_owner = positions[path] < positions[selected[dest]] and existing.encode() + b"\0" in raw
             if not (check_alias or check_owner):
