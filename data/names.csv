@@ -653,6 +653,7 @@ address,name,symbol,evidence
 0x00778130,IME_Close,,"same function as Red Alert 2 1.006 0x007380C0 (compiled from src/winstub.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00778150,IME_Close_Alt,,"same function as Red Alert 2 1.006 0x007380E0 (compiled from src/winstub.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00B73570,IMEResult,,"same global as Red Alert 2 1.006 0x00B263F8 (inferred: referenced by matched src/winstub.cpp (3 reference), which RedAlert2 rebuilds byte for byte"
+0x00B73560,_MouseCaptured,?DAT_00B73560@@3_NA,TibSun winstub.cpp saves MouseCursor->Is_Captured() in _MouseCaptured on focus loss. The CD store operand at 0x007773E9 and restore test at 0x0077745F address the same byte named in both debug strings.
 0x00B73561,_MouseWheel,,"same global as Red Alert 2 1.006 0x00B263E9 (inferred: referenced by matched src/winstub.cpp (3 reference), which RedAlert2 rebuilds byte for byte"
 0x00B7354C,ProgramIcon,,"same global as Red Alert 2 1.006 0x00B263D4 (inferred: referenced by matched src/winstub.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
 0x00B73548,ProgramCursor,,"same global as Red Alert 2 1.006 0x00B263D0 (inferred: referenced by matched src/winstub.cpp (1 reference), which RedAlert2 rebuilds byte for byte"
@@ -958,6 +959,11 @@ address,name,symbol,evidence
 0x00B77E28,g_GameStarted,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; OnGameStart sets 2 where TibSun L3662 sets true; Handle_Preview_Download/Poke_The_Host '!DAT_00B77E28' = TibSun 'if (g_GameStarted)'; debug ""Local user leaving channel after game start""; RA2 widens it to an int with values 0..2"
 0x00B76AE0,g_GameChannelList,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
 0x00B77E0C,g_ActiveLadder,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291): '= &WDT dict' in the WDT branch, '= &General dict' otherwise = TibSun L1330/1336"
+0x0084A1BC,g_ServerType,?DAT_0084A1BC@@3HA,TibSun wonline.cpp resets g_ServerType to -1 and sets it before TXT_REQ_CHANLIST. Reset_WOL_Globals and Join_WOL_Lobby write -1 and 0x29 at operands 0x00780530 and 0x00787BFF.
+0x0084A210,g_HasJoinedLobby,?DAT_0084A210@@3DA,Join_WOL_Lobby reads this flag before Join_Lobby at 0x00787CEF and sets it at 0x00787D24. The base RA2 handler uses g_HasJoinedLobby in both places.
+0x0084A23C,g_LastJoinedGameIndex,?DAT_0084A23C@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
+0x0084A240,g_LastSelectedGameIndex,?DAT_0084A240@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
+0x00B77E78,g_LastSelectedGameName,?DAT_00B77E78@@3PADA,WOL_Main_Dialog_Proc clears this buffer on initial selection at 0x0078C122 and compares and copies the selected channel name at 0x0078C12F and 0x0078C1AA.
 0x0084A234,g_GameSKU,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) else-branch 'sku = DAT_0084A234' = TibSun 'sku = g_GameSKU'; OnGameStart 'SKU_TS = DAT_0084A234' = TibSun L3636; initialised .data (0x2900); DAT_ also referenced in src/mpcoop.cpp
 0x0084A24C,TCPStateNames,?TCPStateNames@@3PAY0CA@DA,Thirteen 32-byte writable labels after the WOL port follow MIB TCP state indices 0 through 12 from ? to DELETE_TCB. The CD spells state 4 SEN_RECEIVED.
 0x00B761A8,g_LadderServerHost,,"OnServerList FUN_007A41C0 'LAD' branch strcpy(X, host) = TS 2789; FUN_00799D30 RequestLadderList/RequestHighscore(X, DAT_00B77A90, ...) = TS 3376 RequestLadderList(g_LadderServerHost, g_LadderServerPort, ...)"
