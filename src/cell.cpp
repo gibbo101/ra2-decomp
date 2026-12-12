@@ -973,7 +973,7 @@ void CellClass::Recalc_Attributes(int cell_height)
 				}
 
 				if (tunnel_dir != -1) {
-					static FacingType const _facings[] = { FACING_E, FACING_S, FACING_W, FACING_N };
+					static FacingType _facings[] = { FACING_E, FACING_S, FACING_W, FACING_N };
 					new TubeClass(CellID, _facings[tunnel_dir]);
 				}
 			}
@@ -3330,7 +3330,7 @@ FacingType CellClass::Bounce_Direction(Coord const & xorigin) const
 	int dx = CellID.X - origin.X;
 	int dy = CellID.Y - origin.Y;
 
-	static FacingType const facing_lookup[9] = {
+	static FacingType facing_lookup[9] = {
 		FACING_NW, FACING_N,    FACING_NE,
 		FACING_W,  FACING_NONE, FACING_E,
 		FACING_SW, FACING_S,    FACING_SE

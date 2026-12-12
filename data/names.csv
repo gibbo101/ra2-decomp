@@ -532,7 +532,7 @@ address,name,symbol,evidence
 0x0087DE38,eClassBucket,,Seven by ten array of list heads cleared by AudioServiceAllEvents and scanned by bucketGetWeaker
 0x0087E1B8,audioCompressionAttribs,,Initialized by AudioEventSetUp; AudioServiceAllEvents adjusts and updates its volume level
 0x004055C0,AudioEventService,,Second event pass in AudioServiceAllEvents calls the per-event state machine
-0x0081CD4C,CellClass::Bounce_Direction::facing_lookup,_?facing_lookup@?1??Bounce_Direction@CellClass@@QBE?AW4FacingType@@ABVCoord@@@Z@4QBW43@B,Nine FacingType values identical in the object and gamemd.exe; lookup at 0x004848EE indexes from the center at 0x0081CD5C
+0x0081CD4C,CellClass::Bounce_Direction::facing_lookup,_?facing_lookup@?1??Bounce_Direction@CellClass@@QBE?AW4FacingType@@ABVCoord@@@Z@4PAW43@A,Nine FacingType values identical in the object and gamemd.exe; lookup at 0x004848EE indexes from the center at 0x0081CD5C
 0x0081CC30,CellClass::Draw_Overlay::_bridge_variation,_?_bridge_variation@?BB@??Draw_Overlay@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@@Z@4PAHA,Draw_Overlay 0x0047F6A0 indexes this four-by-four bridge frame table. All 16 dwords match the original data.
 0x00AA1060,SlopeZShapes,?SlopeZShapes@@3PAPAVShapeSet@@A,IsometricTileTypeClass::Clear_Z_Shapes 0x00549B30 clears all four consecutive shape pointers. Draw_Overlay indexes the same array by ramp.
 0x00B054D0,ColorSchemes,?ColorSchemes@@3V?$DynamicVectorClass@PAVColorScheme@@@@A,YRpp ColorScheme::Array. Draw_Overlay indexes the vector by the player color scheme and reads its converter.
@@ -544,7 +544,7 @@ address,name,symbol,evidence
 0x008A03FC,DisplayClass::PlacementShapes,?PlacementShapes@DisplayClass@@0PBXB,Matched DisplayClass::One_Time 0x004A8850 stores PLACE.SHP here. Draw_Placement_Cursor draws its placement frames.
 0x0081CC70,CellClass::Wall_Update::_offsets,_?_offsets@?1??Wall_Update@CellClass@@QAEX_N@Z@4PAW4FacingType@@A,All five facing entries match the table addressed by both loops in CellClass::Wall_Update at 0x00480630
 0x0089F688,AdjacentCell,?AdjacentCell@@3QBVCell@@B,YRpp Unsorted.h AdjacentCell array; TibSun coord.cpp supplies the eight Cell offsets indexed in CellClass::Wall_Update at 0x00480630
-0x0081CC20,CellClass::Recalc_Attributes::_facings,_?_facings@?FK@??Recalc_Attributes@CellClass@@QAEXH@Z@4QBW4FacingType@@B,Recalc_Attributes indexes this four-entry tunnel-facing table at 0x0047D935. Its dwords 2/4/6/0 match FACING_E/S/W/N in the object and executable.
+0x0081CC20,CellClass::Recalc_Attributes::_facings,_?_facings@?FK@??Recalc_Attributes@CellClass@@QAEXH@Z@4PAW4FacingType@@A,Recalc_Attributes indexes this four-entry tunnel-facing table at 0x0047D935. Its dwords 2/4/6/0 match FACING_E/S/W/N in the object and executable.
 0x00B0CD48,ZPixelsPerLepton,,YRpp TacticalClass::AdjustForZ and the height factor used by 0x006D20E0 and 0x006DB095
 0x00842940,WaypointLinePattern,,16-byte five-on three-off pattern passed to Draw_Masked_Dashed_Line at 0x006DB155
 0x00B0E644,Tactical::Draw_Waypoints::mouseshapes,_?mouseshapes@?4??Draw_Waypoints@Tactical@@QAEX_N@Z@4PBVShapeSet@@B,Only referenced by the MOUSE.SHA lazy-load check and assignment and by its Draw_Shape call in 0x006DAD60
@@ -1096,6 +1096,7 @@ address,name,symbol,evidence
 0x0076D4D0,WorldDominationTour::Selection::Do_Target_Anim,?Do_Target_Anim@Selection@WorldDominationTour@@QAEXABV?$rc_ptr@VState@WorldDominationTour@@@@_N1@Z,Matched Selection::Do_Target_Selection (0x0076E2F0) and Present_Ticks (0x0076E4F0) call this existing declared member at native operand offsets +0x118 and +0x17C; both REL32 destinations are 0x0076D4D0. Name binding only; the body is not claimed matched.
 0x007ED790,MapGeneratorClass::Get_Angle_Score::_random_weight,_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@@QAENABVCell@@0N@Z@4NB,Random-score weight read by Get_Angle_Score at 0x005A1190 + 0xBC.
 0x007ED798,MapGeneratorClass::Get_Angle_Score::_angle_weight,_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@@QAENABVCell@@0N@Z@4NB,Angle-difference weight read by Get_Angle_Score at 0x005A1190 + 0xC2.
+0x007ED7B0,MapGeneratorClass::Create_Tiberium::_distance_scale,src/mapgen.cpp::_?_distance_scale@?CH@??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4NB,The 8-byte Tiberian Sun local constant matches the double read at 0x005A23A0 + 0x45D.
 0x00818858,_GUID_0000010c_0000_0000_c000_000000000046,,IPersist IID: native 16 bytes 0c01000000000000c000000000000046 agree with 24 annotated COFF references in 11 modules.
 0x0088746C,VoxelLightAngle,?VoxelLightAngle@@3MA,Set_Voxel_Light_Angle at 0x00754C00 + 0x13.
 0x00B43188,SlopeQuaternions,?SlopeQuaternions@@3PAVQuaternion@@A,Get_Slope_Transition_Matrix at 0x00755A40 + 0x20; Get_Slope_Transition_Matrix at 0x00755A40 + 0x2A.
@@ -4961,7 +4962,10 @@ address,name,symbol,evidence
 0x008B3FB8,CELL_SLOPE_ANGLE,src/gdlgsupp.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E37 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B4030,CELL_DIAG_SLOPE_ANGLE,src/gdlgsupp.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E40 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B40B4,BRIDGE_LEPTON_HEIGHT,src/gdlgsupp.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E43 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
-0x00822C54,Get_CPU_Type_Name::names,src/getcpu.cpp::_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4QBQBDB,In src/getcpu.cpp its; 1 reference in 1 matched function agrees
+0x007E89E8,FlyLocomotionClass::Process_Landing::_landing_pitch_step,src/fly.cpp::_?_landing_pitch_step@?1??Process_Landing@FlyLocomotionClass@@QAE_NXZ@4NB,The operand at 0x004CE8EF addresses the separately stored 0.02 pitch step.
+0x007F6620,VeinholeMonsterClass::AI::_idle_stage_chance,src/vein.cpp::_?_idle_stage_chance@?1??AI@VeinholeMonsterClass@@UAEXXZ@4NB,The operand at 0x0074CF8B addresses the original 0.004 probability.
+0x007F6628,VeinholeMonsterClass::AI::_attack_stage_chance,src/vein.cpp::_?_attack_stage_chance@?1??AI@VeinholeMonsterClass@@UAEXXZ@4NB,The operand at 0x0074D211 addresses the original 0.1 probability.
+0x00822C54,Get_CPU_Type_Name::names,src/getcpu.cpp::_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4PAPBDA,In src/getcpu.cpp its; 1 reference in 1 matched function agrees
 0x007E9B50,ISO_TILE_SIZE,src/globals.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/globals.cpp equal the exe's here; src/globals.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00A8EB58,PIXELS_PER_LEPTON,src/globals.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A8EB20,RAD_45,src/globals.cpp::_RAD_45,Matched initializer _$E11 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
