@@ -6719,9 +6719,11 @@ void MapGeneratorClass::Create_Tiberium(void)
 			}
 		}
 
+		static const double _distance_scale = 15.0;
+
 		bool flag = (SeedData.Resources == 3 && FUN_0058BCD0(SeedData.MapType));
 		for (int f = 0; f < region->Unknown20; f++) {
-			amount = (int)((mean_distances[f] - min_mean_distance) * 15.0);
+			amount = (int)((mean_distances[f] - min_mean_distance) * _distance_scale);
 			Create_Tiberium_Patch(Scen->Get_Waypoint_Cell((WAYPOINT)(waypoint_base + f)), amount + _min_patch, waypoint_base + f + 1, flag);
 		}
 
