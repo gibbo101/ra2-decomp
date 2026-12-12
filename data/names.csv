@@ -3,6 +3,48 @@ address,name,symbol,evidence
 0x00886080,CCPalette,?CCPalette@@3VPaletteClass@@A,CCPalette static initializer 0x0040D8A0 in _palette.cpp constructs the PaletteClass at this address
 0x0084E7EC,VerTag,?VerTag@@3PADA,"The VQA playback version, compiler and build date form the $VER$ record; VQA_IDString returns the same playback identification. See TibSun vqalib/vertag.cpp."
 0x0084E838,ReqTag,?ReqTag@@3PADA,The $REQ$Support library 5.0 or better. record follows VerTag and matches VQA_REQUIRES in vqaplayp.h.
+0x007E9500,CLSID_BlowfishObject,_CLSID_BlowfishObject,app.cpp defines this GUID. The matched blowfish.cpp operand at 0x00437F64 points here.
+0x007E9510,LIBID_TiberianSun,_LIBID_TiberianSun,app.cpp defines this GUID. The matched startup.cpp operand at 0x006BB3F7 points here.
+0x007E9530,IID_ILinkStream,_IID_ILinkStream,app.cpp defines this GUID. The matched cstream.cpp operand at 0x004A29E4 points here.
+0x007E9550,IID_IPowerEvents,_IID_IPowerEvents,app.cpp defines this GUID. The matched house.cpp operand at 0x004F64B8 points here. All 3 references agree.
+0x007E9AF0,IID_IAIHouse,_IID_IAIHouse,app.cpp defines this GUID. The matched house.cpp operand at 0x0050405E points here.
+0x007EAEFC,InfantryClass::HumanShape,?HumanShape@InfantryClass@@2QBHB,infantry.cpp defines this static member. The matched infantry.cpp operand at 0x00518F13 points here. Both references agree.
+0x007F7CF0,IID_IStream,_IID_IStream,UUID.LIB defines this GUID. The matched cstream.cpp operand at 0x004A29CD points here.
+0x007F7D00,IID_IPropertySetStorage,_IID_IPropertySetStorage,UUID.LIB defines this GUID. The matched savever.cpp operand at 0x00681302 points here. Both references agree.
+0x00817710,ZGradients,?ZGradients@@3PAUZGradStruct@@A,_zbuffer.cpp defines this global. The matched blit.cpp operand at 0x00437432 points here. Both references agree.
+0x0081D27C,ConnectionClass::Commands,?Commands@ConnectionClass@@1PAPBDA,connect.cpp defines this static member. The matched connect.cpp operand at 0x0048C63C points here.
+0x008205D5,DSurface::OverlappedVideoBlits,?OverlappedVideoBlits@DSurface@@2_NA,dsurface.cpp defines this static member. The matched ddraw.cpp operand at 0x004A3EFA points here. Both references agree.
+0x00822CFC,_special_dialog_flag,?_special_dialog_flag@@3_NA,globals.cpp defines this global. The matched conquer.cpp operand at 0x0048C8FF points here. All 6 references agree.
+0x00822D40,BuildDate,?BuildDate@@3PADA,globals.cpp defines this global. The matched winstub.cpp operand at 0x00777ACC resolves to this base with addend 28.
+0x0083FFD8,SmudgeClass::ToOwn,?ToOwn@SmudgeClass@@0W4HousesType@@A,smudge.cpp defines this static member. The matched smudge.cpp operand at 0x006B4B0D points here. Both references agree.
+0x0084026C,_SineTab,?_SineTab@@3PAHA,sprite.cpp defines this global. The matched sprite.cpp operand at 0x006B8F51 points here.
+0x0084066C,_CosineTab,?_CosineTab@@3PAHA,sprite.cpp defines this global. The matched sprite.cpp operand at 0x006B8F4B points here.
+0x008458B0,UnitClass::Visceroid_Fire_List,?Visceroid_Fire_List@UnitClass@@0PAHA,unit.cpp defines this static member. The matched unit.cpp operand at 0x00736F3B points here.
+0x008458D0,UnitClass::Harvester_Load_List,?Harvester_Load_List@UnitClass@@0PAHA,unit.cpp defines this static member. The matched unit.cpp operand at 0x00740DB7 points here.
+0x00889F5C,AircraftTypeClass::LRotorData,?LRotorData@AircraftTypeClass@@2PBXB,airctype.cpp defines this static member. The matched airctype.cpp operand at 0x0041CB04 points here.
+0x00889F60,AircraftTypeClass::RRotorData,?RRotorData@AircraftTypeClass@@2PBXB,airctype.cpp defines this static member. The matched airctype.cpp operand at 0x0041CB0E points here.
+0x00A83E48,Debug_ScenarioName,?Debug_ScenarioName@@3PADA,globals.cpp defines this global. The matched scenario.cpp operand at 0x00683AEA points here.
+0x00A8EC30,LParam,?LParam@@3HA,globals.cpp defines this global. The matched radio.cpp operand at 0x0065AAAC points here. All 3 references agree.
+0x00A8EC34,TargetScan,?TargetScan@@3HA,globals.cpp defines this global. The matched techno.cpp operand at 0x006F8DF5 points here. Both references agree.
+0x00A8ED91,Just4Fun,?Just4Fun@@3_NA,globals.cpp defines this global. The matched scenario.cpp operand at 0x00687B22 points here.
+0x00A8F1C4,HSVClass::BlackColor,?BlackColor@HSVClass@@0V1@B,hsv.cpp defines this static member. The matched hsv.cpp operand at 0x00517343 points here. All 3 references agree.
+0x00AA0508,IPXConnClass::SendBuf,?SendBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F523 points here.
+0x00AA0530,IPXConnClass::ListenBuf,?ListenBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F51E points here.
+0x00AA055C,IPXConnClass::ListenHeader,?ListenHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F50A points here.
+0x00AA056C,IPXConnClass::PacketLen,?PacketLen@IPXConnClass@@1HA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F529 points here.
+0x00AA0578,IPXConnClass::SendHeader,?SendHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F514 points here.
+0x00ABF3FC,MovieInt1,?MovieInt1@@3HA,movies.cpp defines this global. The matched movies.cpp operand at 0x005BFB8A points here.
+0x00B04E9C,RouterMessage,?RouterMessage@@3URouterMessageType@@A,rocket2.cpp defines this global. The matched rocket2.cpp operand at 0x0066410C points here. All 5 references agree.
+0x00B1D144,UnitTypeClass::SmallVisceroidShapes,?SmallVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x0074749D points here.
+0x00B1D148,UnitTypeClass::LargeVisceroidShapes,?LargeVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x007474A7 points here.
+0x00B1D4E0,Voxel256Array,?Voxel256Array@@3PAEA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BD4 points here.
+0x00B2D5EC,Voxel16BitColors,?Voxel16BitColors@@3PAGA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BF7 points here.
+0x00B2FB58,VPLLUTCount,?VPLLUTCount@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BB6 points here.
+0x00B2FB74,VPLRemapStart,?VPLRemapStart@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BA2 points here.
+0x00B43178,VPLUnused,?VPLUnused@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BBB points here.
+0x00B4317C,VPLRemapEnd,?VPLRemapEnd@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BAC points here.
+0x00B73554,UnusedWindow,?UnusedWindow@@3PAUHWND__@@A,winstub.cpp defines this global. The matched display.cpp operand at 0x004AE6B1 points here. Both references agree.
+0x00B78160,AllowNegativeY,?AllowNegativeY@@3_NA,wwmous.cpp defines this global. The matched wwmous.cpp operand at 0x007B9DC0 points here.
 0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
 0x00B05584,StillUpdating,?StillUpdating@@3_NA,Animate_Score_Objs at 0x00690360 clears this byte and ScorePrintClass::Update at 0x00690D60 sets it
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
