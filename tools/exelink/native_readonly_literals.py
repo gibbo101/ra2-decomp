@@ -161,21 +161,38 @@ def separate(mapgen, starts, read_retail):
 def share_tile_patch_weight(mapgen, starts, read_retail):
     existing = [s for s in mapgen.coff.symbols if s.name == TILE_PATCH_WEIGHT and s.section > 0]
     if len(existing) != 1:
-        return
+        return False
     keep, = existing
     if (scalar(mapgen, keep, 8, TILE_PATCH_STORAGE, read_retail) is None
             or read_scalar(mapgen, POOLED_FIVE, 8, TILE_PATCH_STORAGE, read_retail) is None):
-        return
+        return False
     sites = {verified_operand(mapgen, fn, addr, TILE_PATCH_STORAGE, TILE_PATCH_WEIGHT, starts, read_retail)
              for fn, addr in TILE_PATCH_USERS}
     spread = verified_operand(mapgen, SPREAD_LAND, 0x0059C213, TILE_PATCH_STORAGE, POOLED_FIVE,
                               starts, read_retail)
     if (None in sites or len(sites) != len(TILE_PATCH_USERS) or incoming(mapgen, TILE_PATCH_WEIGHT) != sites
             or spread is None or incoming(mapgen, POOLED_FIVE) != {spread}):
-        return
+        return False
     number, rank = spread
     offset, _, kind = mapgen.relocations[number - 1][rank]
     mapgen.relocations[number - 1][rank] = (offset, keep.index, kind)
+    return True
+
+
+def stage_tile_patch_weight(paths, out, rows, read_retail):
+    """Bind the three MapGen operands even if another literal group is unavailable."""
+    mapgens = [path for path in paths if path.name == "mapgen.obj"]
+    if len(mapgens) != 1:
+        return paths
+    source, = mapgens
+    mapgen = Object(source.read_bytes())
+    starts = {row["symbol"]: row["address"] for row in rows}
+    if not share_tile_patch_weight(mapgen, starts, read_retail):
+        return paths
+    output = out / "retail-tile-patch" / source.name
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(mapgen.build())
+    return [output if path == source else path for path in paths]
 
 
 def move_readonly_after(obj, source, predecessor):
@@ -278,7 +295,6 @@ def stage(paths, out, rows, read_retail):
         return paths
     if not separate(objects["mapgen.obj"], starts, read_retail):
         return paths
-    share_tile_patch_weight(objects["mapgen.obj"], starts, read_retail)
     other_paths = (p for p in paths if p != found["mapgen.obj"])
     place_vegetation(objects["mapgen.obj"], raw["mapgen.obj"], other_paths, starts, read_retail)
     directory = out / "retail-readonly-literals"
