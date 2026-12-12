@@ -61,7 +61,10 @@ class HeaderInputs:
         if sdk and "/include/" not in path.casefold():
             return
         self.by_name[p.name.casefold()].append(path)
-        self.files[path] = (entry, includes(data))
+        # The compiler gate checks inline assembly against archive source text
+        # outside the include graph. Use the whole-tree key for these units.
+        inline_asm = path.startswith("src/") and p.suffix == ".cpp" and b"_asm" in data
+        self.files[path] = (entry, None if inline_asm else includes(data))
 
     def keys(self, units, tree):
         result = {}

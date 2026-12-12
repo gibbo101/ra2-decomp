@@ -56,3 +56,21 @@ class LandingTests(unittest.TestCase):
             self.assertFalse(any("stale.py" in str(call.args) for call in run.call_args_list))
             for name in ("attempts.csv", "modules.csv", "manifest.csv"):
                 self.assertEqual((self.data / name).read_text(), "previous")
+
+    def test_gate_stamp_covers_assembly_boundaries_and_reconstruction_approval(self):
+        for name in ("orig/gamemd.exe", "data/functions.csv", "data/names.csv", "data/symbols.csv",
+                     "data/library.csv", "data/exe_patches.csv", "data/asm_objects.csv",
+                     "data/reconstructed.csv", "tools/wcl", "tools/wml", "tools/wineenv.sh"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        with patch.object(subprocess, "check_output", return_value=b"fixed checkout"):
+            stamp = land.fingerprint(self.root)
+            self.gate.write_text(self.gate.read_text().replace("valid", stamp))
+            land.check_log(self.root, self.gate)
+            for name in ("asm_objects.csv", "reconstructed.csv"):
+                with self.subTest(name=name):
+                    (self.data / name).write_text("changed")
+                    with self.assertRaisesRegex(ValueError, "completed"):
+                        land.check_log(self.root, self.gate)
+                    (self.data / name).write_bytes(b"")

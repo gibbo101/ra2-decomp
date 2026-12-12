@@ -29,7 +29,7 @@ class ReceiptTests(unittest.TestCase):
             obj.write_bytes(b"stale")
             with patch.object(receipt.check, "ROOT", root), patch.object(receipt.check, "Original"), \
                     patch.object(receipt.check, "known_names"), patch.object(receipt, "inputs", return_value=recorded), \
-                    patch.object(receipt.checkall, "main", side_effect=lambda run, validate: run(root / "src/unit.cpp")), \
+                    patch.object(receipt.checkall, "main", side_effect=lambda run, *_: run(root / "src/unit.cpp")), \
                     patch.object(receipt.check, "report") as report:
                 with self.assertRaisesRegex(ValueError, "object missing from receipt or changed"):
                     receipt.gate(root, False, {"inputs": recorded, "objects": {"src/unit.cpp.obj": "old"}})
@@ -78,3 +78,74 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(includes(b'#/* line\r\nbreak */include "a.h"\r#inc\\\r\nlude "b.h"'), {"a.h", "b.h"})
         self.assertIsNone(includes(b'#pragma include_alias("a.h", "b.h")'))
         self.assertIsNone(includes(b'#include SELECT_HEADER'))
+
+    def test_record_rebinds_callers_from_the_receipt_after_a_rename(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "data").mkdir()
+            folder = root / "build/gate"
+            (folder / "src").mkdir(parents=True)
+            progress = root / "data/progress.csv"
+            table = ("address,name,result,size,source,symbol\n"
+                     "0x00401000,F,MATCH,1,src/f.cpp,_Old\n"
+                     "0x00401010,G,MATCH,1,src/g.cpp,_G\n")
+            progress.write_text(table)
+            recorded = dict(tree="fixed", cpp=[], asm=[], environment={})
+            manifest = {"inputs": recorded, "objects": {}}
+            for name, data in (("src/f.cpp", b"_New"), ("src/g.cpp", b"_G _New")):
+                (root / name).touch()
+                (folder / (name + ".obj")).write_bytes(data)
+                manifest["objects"][name + ".obj"] = receipt.digest(data)
+
+            def report(src, raw, original, names, annotations, summary):
+                renamed = "_New" in original.decorated_addresses
+                if src.name == "f.cpp":
+                    print("0x00401000 F: MATCH (1/1 bytes) _New")
+                elif renamed:
+                    print("0x00401010 G: WRONG TARGETS (1/1 bytes) _G")
+                    print("CHECK-SUMMARY: checked=1 failed=1")
+                    return 1
+                else:
+                    print("0x00401010 G: MATCH (1/1 bytes) _G")
+                print("CHECK-SUMMARY: checked=1 failed=0")
+                return 0
+
+            original = receipt.check.Original
+            with patch.object(receipt.check, "ROOT", root), patch.object(receipt.checkall, "ROOT", root), \
+                    patch.object(receipt.checkall, "PROGRESS", progress), \
+                    patch.object(receipt.sys, "argv", ["checkall.py", "--record"]), \
+                    patch.object(receipt.check, "Original", side_effect=lambda: object.__new__(original)), \
+                    patch.object(receipt.check, "known_names"), patch.object(receipt, "inputs", return_value=recorded), \
+                    patch.object(receipt.check, "report", side_effect=report), contextlib.redirect_stdout(io.StringIO()):
+                cold = root / "build/obj/src/g.obj"
+                cold.parent.mkdir(parents=True)
+                for stale in (False, True):
+                    with self.subTest(stale=stale):
+                        progress.write_text(table)
+                        if stale:
+                            cold.write_bytes(b"_G unrelated object")
+                        with self.assertRaises(SystemExit) as failure:
+                            receipt.gate(folder, False, manifest)
+                        self.assertEqual(failure.exception.code, 1)
+                        self.assertEqual(progress.read_text(), table)
+
+    def test_inline_assembly_depends_on_archive_even_without_includes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("include", "toolchain/vc6sp3", "tools", "src", "reference/tibsun/code"):
+                (root / name).mkdir(parents=True)
+            for name in ("tools/check.py", "tools/wcl", "tools/wml", "tools/wineenv.sh", "src/plain.cpp"):
+                (root / name).touch()
+            text = "void f() { __asm { nop } }"
+            (root / "src/a.cpp").write_text(text)
+            archive = root / "reference/tibsun/code/original.cpp"
+            archive.write_text(text)
+            old = receipt.inputs(root)
+            archive.write_text("void f() {}")
+            new = receipt.inputs(root)
+            self.assertFalse(receipt.can_reuse(old, new, "src/a.cpp.obj"))
+            self.assertTrue(receipt.can_reuse(old, new, "src/plain.cpp.obj"))

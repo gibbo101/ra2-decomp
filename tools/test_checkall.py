@@ -286,6 +286,8 @@ sys.exit(case['exit'])
         def run(src):
             calls.append(src)
             out = outputs[min(len(calls), len(outputs)) - 1]
+            if isinstance(out, Exception):
+                raise out
             return SimpleNamespace(stdout=out, stderr="", returncode=0 if "%" not in out else 1)
 
         self.child("")
@@ -310,6 +312,45 @@ sys.exit(case['exit'])
         calls, code = self.record_with([renamed, flipped.replace("WRONG TARGETS", "50.0%")])
         self.assertEqual((calls, code), (2, 1))
         self.assertEqual(original, self.progress.read_bytes())
+
+    def test_record_requires_every_row_to_survive_a_recheck(self):
+        original = self.progress.read_bytes()
+        renamed = self.baseline().replace("_Second", "_Renamed") + self.complete(2)
+        for out in (self.match() + self.complete(1), self.baseline() + self.complete(2)):
+            calls, code = self.record_with([renamed, out])
+            self.assertEqual((calls, code), (2, 1))
+            self.assertEqual(self.progress.read_bytes(), original)
+
+    def test_failed_object_read_during_recheck_rolls_back_progress(self):
+        original = self.progress.read_bytes()
+        renamed = self.baseline().replace("_Second", "_Renamed") + self.complete(2)
+        with self.assertRaisesRegex(OSError, "unreadable"):
+            self.record_with([renamed, OSError("unreadable")])
+        self.assertEqual(self.progress.read_bytes(), original)
+
+    def test_record_rechecks_proven_references_after_a_rename(self):
+        import hashlib
+        import os
+        original = self.progress.read_bytes()
+        site = "00401000 1/6/0/401010"
+        with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+            path = Path(tmp) / "base.json"
+            path.write_text(json.dumps(dict(version=1, exe=hashlib.sha256(b"fixture").hexdigest(),
+                                            sites=[site])))
+            exe = self.root / "orig/gamemd.exe"
+            exe.parent.mkdir()
+            exe.write_bytes(b"fixture")
+            first = (self.match() + "CHECK-REFERENCES " + site + "\n"
+                     + self.match("0x00401010", "Second").replace("_Second", "_Renamed")
+                     + "CHECK-REFERENCES 00401010 \n" + self.complete(2))
+            try:
+                with patch.dict(os.environ, RA2_REQUIRE_REFERENCES=str(path)):
+                    self.assertEqual(self.record_with([first, first.replace(site, "00401000")]), (2, 1))
+                    self.assertEqual(self.progress.read_bytes(), original)
+                    self.assertEqual(self.record_with([first]), (2, 0))
+            finally:
+                exe.unlink()
+                exe.parent.rmdir()
 
     def test_unchanged_symbols_are_not_rechecked(self):
         calls, code = self.record_with([self.baseline() + self.complete(2)])
