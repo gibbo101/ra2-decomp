@@ -346,6 +346,27 @@ class Audit:
         require(bytes(linked) == self.original.read(address, len(linked)),
                 "Relocated assembly section differs")
 
+    def local_call(self, entry):
+        """Prove either end of a call to a static function in the same archive member."""
+        direction, = (key for key in ("caller", "callee") if key in entry)
+        peer = {"library": entry["library"], "object": entry["object"],
+                "symbol": entry[direction]["symbol"], "address": entry[direction]["address"]}
+        self.unique_anchor(peer)
+        caller, callee = (peer, entry) if direction == "caller" else (entry, peer)
+        _, _, _, (_, section, start, end) = self.object(caller)
+        _, _, _, (target, _, _, _) = self.object(callee)
+        require(target.storage == 3 and caller["address"] != callee["address"],
+                "Expected a distinct member-local callee")
+        calls = [(r.offset - start, r.symbol, struct.unpack_from("<i", section.data, r.offset)[0])
+                 for r in section.relocs if r.type == coff.REL_REL32 and
+                 start <= r.offset <= end - 4 and r.symbol == target.index]
+        hit = int(caller["address"], 16) - self.base
+        anchors = {target.index: int(callee["address"], 16)}
+        require(calls and 0 <= hit <= len(self.text) - (end - start) and
+                libmatch.match_local_calls(self.text, self.base, [hit], calls, anchors),
+                "Member-local call does not resolve to the named callee")
+        return {target.name: anchors[target.index]}
+
     def target(self, entry):
         address = int(entry["address"], 16)
         bindings = {}
@@ -357,6 +378,16 @@ class Audit:
             bindings = self.object_block(entry)
         elif entry["kind"] == "data_table":
             bindings = self.data_table(entry)
+        elif entry["kind"] == "local_call":
+            bindings = self.local_call(entry)
+        elif entry["kind"] == "code_pointer":
+            # A verified global symbol in names.csv can identify a tiny CRT
+            # body, but only if it occupies a complete relocation-free section.
+            _, _, _, (symbol, section, start, end) = self.object(entry)
+            require(symbol.storage == coff.STORAGE_EXTERNAL and start == 0 and
+                    end == len(section.data) and not section.relocs and
+                    self.original.decorated_addresses.get(symbol.name) == {address},
+                    "Expected one verified code pointer to a complete archive section")
         elif entry["kind"] in ("incoming", "global"):
             symbol = entry["symbol"] if entry["kind"] == "incoming" else entry["global_symbol"]
             target = entry["address"] if entry["kind"] == "incoming" else entry["global_address"]

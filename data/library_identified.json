@@ -496,6 +496,57 @@
       ]
     },
     {
+      "address": "0x007D4BF0",
+      "symbol": "_strcpy",
+      "library": "LIBCMT.LIB",
+      "object": "strcat.obj",
+      "size": 16,
+      "kind": "incoming",
+      "anchors": [
+        {
+          "address": "0x007CDD5A",
+          "symbol": "__setlocale_set_cat",
+          "library": "LIBCMT.LIB",
+          "object": "setlocal.obj"
+        }
+      ]
+    },
+    {
+      "address": "0x007D4C00",
+      "symbol": "_strcat",
+      "library": "LIBCMT.LIB",
+      "object": "strcat.obj",
+      "size": 224,
+      "kind": "incoming",
+      "anchors": [
+        {
+          "address": "0x007CDE75",
+          "symbol": "__setlocale_get_all",
+          "library": "LIBCMT.LIB",
+          "object": "setlocal.obj"
+        }
+      ]
+    },
+    {
+      "address": "0x007D5408",
+      "symbol": "__strdup",
+      "library": "LIBCMT.LIB",
+      "object": "strdup.obj",
+      "size": 43,
+      "kind": "incoming",
+      "anchors": [
+        {
+          "address": "0x007DABAC",
+          "symbol": "_copy_environ",
+          "library": "LIBCMT.LIB",
+          "object": "setenv.obj"
+        }
+      ],
+      "requires": [
+        "0x007D4BF0"
+      ]
+    },
+    {
       "address": "0x007D67F9",
       "symbol": "_fix_grouping",
       "library": "LIBCMT.LIB",
@@ -528,6 +579,26 @@
       ]
     },
     {
+      "address": "0x007D6CE7",
+      "symbol": "___init_collate",
+      "library": "LIBCMT.LIB",
+      "object": "initcoll.obj",
+      "size": 3,
+      "kind": "code_pointer"
+    },
+    {
+      "address": "0x007DA4BF",
+      "symbol": "_wcsncnt",
+      "library": "LIBCMT.LIB",
+      "object": "w_map.obj",
+      "size": 48,
+      "kind": "local_call",
+      "caller": {
+        "address": "0x007DA2B6",
+        "symbol": "___crtLCMapStringW"
+      }
+    },
+    {
       "address": "0x007DA9A2",
       "symbol": "_strncnt",
       "library": "LIBCMT.LIB",
@@ -542,6 +613,30 @@
           "object": "a_cmp.obj"
         }
       ]
+    },
+    {
+      "address": "0x007DAD91",
+      "symbol": "__ismbbkalnum",
+      "library": "LIBCMT.LIB",
+      "object": "ismbbyte.obj",
+      "size": 17,
+      "kind": "local_call",
+      "callee": {
+        "address": "0x007DAE6E",
+        "symbol": "_x_ismbbtype"
+      }
+    },
+    {
+      "address": "0x007DD4F4",
+      "symbol": "__cprintf",
+      "library": "LIBCMT.LIB",
+      "object": "cprintf.obj",
+      "size": 17,
+      "kind": "local_call",
+      "callee": {
+        "address": "0x007DD505",
+        "symbol": "_output"
+      }
     },
     {
       "address": "0x007DDCAB",
