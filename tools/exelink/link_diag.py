@@ -454,6 +454,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_purecall
     import native_readonly_data
     import native_readonly_literals
+    import native_shared_range
     import native_startup
     import native_voc
     import native_vqa_data
@@ -485,6 +486,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
+        objects = native_shared_range.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
     return objects
 
@@ -572,7 +574,15 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     # The original's tail starts with the game's import thunks, then the runtime.
     dxguid = paths.dxguid_override()
     if dxguid is not None:
-        runtime = [f'"{wine_path(dxguid)}"', *runtime]
+        archives = (dxguid,)
+        if retail_order and crt_layout is not None:
+            from hybrid import Retail
+            import native_sdk_guids
+
+            uuid = paths.LIBDIR / "UUID.LIB"
+            if uuid.is_file():
+                archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill)
+        runtime = [*(f'"{wine_path(path)}"' for path in archives), *runtime]
     lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],
