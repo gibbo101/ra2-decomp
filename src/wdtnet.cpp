@@ -273,6 +273,10 @@ bool WDTState::Is_Previous_Cycle(void)
 // FUNCTION: GAMEMD 0x0076B0A0
 bool WDTState::Create_History(void *data, int count)
 {
+	static const unsigned char _mask3 = 0xC0;
+	static const unsigned char _mask2 = 0x30;
+	static const unsigned char _mask1 = 0x0C;
+	static const unsigned char _mask0 = 0x03;
 	unsigned int i;
 
 	if (4 * count < NumTicks * NumTerritories) {
@@ -292,19 +296,19 @@ bool WDTState::Create_History(void *data, int count)
 		for (unsigned int territory = 0; territory < NumTerritories; territory++) {
 			switch (index) {
 				case CONTESTED:
-					OwnerHistory[tick][territory] = (PEEK_AT(data, pos)) & 3;
+					OwnerHistory[tick][territory] = (PEEK_AT(data, pos) & _mask0);
 					break;
 
 				case GDI:
-					OwnerHistory[tick][territory] = (PEEK_AT(data, pos) >> 2) & 3;
+					OwnerHistory[tick][territory] = (PEEK_AT(data, pos) & _mask1) >> 2;
 					break;
 
 				case NOD:
-					OwnerHistory[tick][territory] = (PEEK_AT(data, pos) >> 4) & 3;
+					OwnerHistory[tick][territory] = (PEEK_AT(data, pos) & _mask2) >> 4;
 					break;
 
 				default:
-					OwnerHistory[tick][territory] = (PEEK_AT(data, pos) >> 6) & 3;
+					OwnerHistory[tick][territory] = (PEEK_AT(data, pos) & _mask3) >> 6;
 					break;
 			}
 
