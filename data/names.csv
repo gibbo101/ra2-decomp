@@ -89,7 +89,7 @@ address,name,symbol,evidence
 0x00B0CC40,CommandBarStatics::ButtonB,,constructed by initialiser 0x006CFC40
 0x0071BB90,TerrainClass::TerrainClass,??0TerrainClass@@QAE@PBVTerrainTypeClass@@ABVCell@@@Z,YRpp TerrainClass(TerrainTypeClass*; CellStruct*); the (type; cell) overload with ret 8
 0x0071BDF0,TerrainClass::TerrainClass,??0TerrainClass@@QAE@XZ,no-argument constructor (calls ObjectClass default 0x005F3900); called by TClassFactory<TerrainClass>::CreateInstance 0x006BF390
-0x0087E8B8,Search,,TS global (_astar.h); 0x00746000 and 0x005221D0 match calling Search.Test_Cell_Walk
+0x0087E8B8,Search,?Search@@3VAStarClass@@A,TS global (_astar.h); 0x00746000 and 0x005221D0 match calling Search.Test_Cell_Walk
 0x0042D170,AStarClass::Test_Cell_Walk,,TS name (astar.h); six arguments and ret 0x18 as called by 0x00746000 and 0x005221D0
 0x00481A00,CellClass::Goodie_Check,,TS name (cell.h); returns bool in al with ret 4 as called by 0x0054C550
 0x00B0CEC8,Tactical::SelectableObjects,,TS name (tactical.h); the selectable-object array 0x006DC430 walks
@@ -388,7 +388,7 @@ address,name,symbol,evidence
 0x0087F5D8,BombListInstance,,BombListClass global (YRpp BombListClass::Instance); built by _$E43 0x0040B540 and destroyed by _$E41 0x0040B5C0 with no $S guard
 0x00887308,VisibleSurface,,TibSun _surface.h VisibleSurface (YRpp DSurface::Primary); its neighbours sit at TibSun's surface offsets
 0x00ABCB78,LineTrailArray,,DynamicVectorClass<LineTrail *> (YRpp LineTrail::Array); walked by LineTrail::Process_All
-0x00ABFEC8,FirewallHelper,,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
+0x00ABFEC8,FirewallHelper,?FirewallHelper@@3VFirewallHelperClass@@A,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
 0x00B052D0,OwnerTalk,,OwnerTalkClass global (rocket2.cpp); built by its initialiser 0x00663800 and called with mov ecx 0xB052D0 from IPXManagerClass::Service
 0x00ABC2B8,IsometricTileTypeClass::RoughTile,,stored from the RoughTile lookup result in 0x00545150 (isotype.h static)
 0x00ABB104,IsometricTileTypeClass::SandTile,,stored from the SandTile lookup result in 0x00545150 (isotype.h static)
@@ -407,17 +407,17 @@ address,name,symbol,evidence
 0x00ABC1D8,IsometricTileTypeClass::RampStart,?RampStart@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/RampBase and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00ABC2B0,IsometricTileTypeClass::PaveTile,?PaveTile@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/PaveTile and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x008B4138,Tubes,,0x00727FD0 TubeClass::TubeClass adds this to the vector at 0x008B4138 (mov ecx and call through [0x8b4138])
-0x00B1CFC0,UnitCompositeDirtyRect,,0x0073B470 UnitClass::Unit_Draw_Voxel reads and writes it at +0/+4/+8/+C
+0x00B1CFC0,UnitCompositeDirtyRect,?UnitCompositeDirtyRect@@3V?$TRect@H@@A,0x0073B470 UnitClass::Unit_Draw_Voxel reads and writes it at +0/+4/+8/+C
 0x00816328,_AUD_driver,src/wpaudio/drv_dsnd.cpp::__AUD_driver,"drv_dsnd static AudioDriver: NULL then the 11 driver entry points 0x0040A260-0x0040A790; held by _AUD_system_master"
 0x00816358,_AUD_system_master,src/wpaudio/drv_dsnd.cpp::__AUD_system_master,"drv_dsnd static AudioSystemMaster {""Direct Sound Driver V2.0"",0,0,0,'AUDm',load,unload,open,close,&_AUD_driver}; layout equals EA WPAudio AUD_DSoundDriver.cpp"
-0x00816380,AUD_log_table,,"drv_dsnd static int[101] {-10000,-6644,...,0}, EA AUD_DSoundDriver.cpp's table; read by audioUpdate 0x0040A6D0"
+0x00816380,AUD_log_table,src/wpaudio/drv_dsnd.cpp::_AUD_log_table,"drv_dsnd static int[101] {-10000,-6644,...,0}, EA AUD_DSoundDriver.cpp's table; read by audioUpdate 0x0040A6D0"
 0x00815E98,audioData,,"auddev static AudioData * initialised to &audioDataStruct (0x0087DD88); read by AudioSetUp 0x00402940"
 0x0087DD88,audioDataStruct,,"auddev static AudioData; only 0x00815E98 holds its address"
 0x0087DE2C,audioInitialized,,AudioSetUp at 0x00402940 sets this flag and AudioCloseDown at 0x00402990 clears it after unloading all devices and systems
 0x0087DE28,audioExclusiveSystemLoaded,,AudioLoadSystem at 0x00402AF0 sets this flag for an exclusive system and AudioUnloadSystem at 0x00402B80 clears it
 0x00402990,AudioCloseDown,,The final call from audio shutdown at 0x00406D40 destroys all devices and unloads all systems
 0x00816108,eventsOn,,AudioEventTurnOff 0x00406730 clears this flag; AudioEventTurnOn 0x00406740 sets it and AudioEventOn 0x00406750 returns it
-0x0087E8A8,AlphaLightingRemapInit,,"TibSun _alpha.cpp global; static initialiser 0x0040AD60 builds it and registers its atexit 0x0040AD80"
+0x0087E8A8,AlphaLightingRemapInit,?AlphaLightingRemapInit@@3VAlphaLightingRemapInitClass@@A,"TibSun _alpha.cpp global; static initialiser 0x0040AD60 builds it and registers its atexit 0x0040AD80"
 0x0087E294,AudioIDXData::Instance,,"YRpp AudioIDXData::Instance; set by AudioIDXData::Create in audevent.cpp"
 0x00822D80,FPU_FLAG,_FPU_FLAG,set_control_word and _ftol share the archive FPU flag initialized to 0xE7F
 0x0084E860,UseCMOV,_UseCMOV,detproc.asm stores the conditional move enable flag at CPUType minus three
@@ -506,7 +506,7 @@ address,name,symbol,evidence
 0x008A0DD0,DSurface::RedRight,?RedRight@DSurface@@2HA,YRpp Drawing.h RedShiftLeft; TibSun and canonical Build_Hicolor_Pixel shift right by *Left and left by *Right; verified in 0x00478E30
 0x0087F770,Keyboard,?Keyboard@@3PAUKeyboardClass@@A,"YRpp InputManagerClass::Instance; Custom_Message_Box_Proc passes it to matched WWKeyboardClass::Put (0x0054F1C0), Mouse_Left_Release queries its left Shift state, and the Wonline modal loop clears it (WWKeyboardClass::Clear, 0x0054F720) before and after"
 0x006D6070,Tactical::Set_Tactical_Position(Coord const &),?Set_Tactical_Position@Tactical@@QAEXABVCoord@@@Z,YRpp TacticalClass::SetTacticalPosition takes a CoordStruct reference; DisplayClass::Compute_Start_Pos at 0x004AC64D passes the coordinate to this overload
-0x0087E880,thread_access,,DirectSound audioLoad passes this critical section to InitializeCriticalSection at 0x0040947A and AUD_service_thread enters and leaves it at 0x004095F0 and 0x00409823
+0x0087E880,thread_access,src/wpaudio/drv_dsnd.cpp::_thread_access,DirectSound audioLoad passes this critical section to InitializeCriticalSection at 0x0040947A and AUD_service_thread enters and leaves it at 0x004095F0 and 0x00409823
 0x00ABDC50,InvalidCell,,YRpp MapClass::InvalidCell; returned by 0x005657A0 for invalid cells
 0x00A8ED28,IsometricTileTypes,,YRpp IsometricTileTypeClass::Array; tile vector used by Recalc_Attributes
 0x0047CA80,CellClass::Fixup_LAT,,YRpp CellClass::SetupLAT; the land-transition fixup called by Recalc_Attributes
