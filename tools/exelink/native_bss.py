@@ -35,6 +35,37 @@ def alignment_gap(cursor, offset, maximum):
     return (cursor + alignment - 1) & -alignment == offset
 
 
+def worlddom_bindings(bindings):
+    """Keep the campaign run in the existing WorldDom footprint before WritePCX."""
+    begin = 0x00B77EB0
+    slots = sorted((address, size, name) for name, (address, size) in bindings.items())
+    if (len(slots) != 32 or slots[0][0] != begin or slots[20][:2] != (0x00B77F48, 12)
+            or slots[8][:2] != (0x00B77EF0, 4) or slots[28][:2] != (0x00B77F88, 8)
+            or slots[-1][:2] != (0x00B77F98, 4)
+            or bindings.get("?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A") != (0x00B77F54, 4)
+            or bindings.get("?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A") != (0x00B77F60, 4)
+            or [s[:2] for s in slots[24:27]] != [(0x00B77F68, 8), (0x00B77F70, 8), (0x00B77F78, 8)]
+            or not dense([(a - begin, w) for a, w, _ in slots], 236, 8, exact_padding=True)):
+        return bindings, None
+    # Sharing the accessor and destructor storage removes two four-byte variables.
+    # The full CD order would move WritePCX eight bytes later. Retain the first
+    # campaign at +152 and keep the three contiguous rc_ptrs together there.
+    # Retain WDT_Faction_Name's fallback at +176, after the campaign run.
+    # LEPTONS_PER_PIXEL fills the fallback's former eight-byte aligned slot.
+    prefix = slots[:8] + [slots[28]] + slots[9:20]
+    owners = slots[24:27] + [slots[8]] + slots[20:24]
+    targets = {}
+    cursor = 0
+    for _, width, name in prefix + owners + [slots[27]] + slots[29:]:
+        alignment = min(8, width & -width)
+        cursor = (cursor + alignment - 1) & -alignment
+        targets[name] = cursor, width
+        cursor += width
+    if cursor != 228:
+        return bindings, None
+    return targets, (0, 228, 220)
+
+
 def empty_string_comdat(raw, obj, section):
     """Identify VC6's ordinary folded one-byte zero string, outside the BSS block."""
     flags = SCN_LNK_COMDAT | UNINITIALIZED_DATA
@@ -315,6 +346,8 @@ def stage(objects, objdir, out, placement):
             begin = min(address for address, _, _ in entries)
             end = extent[1] if reserved else max(address + size for address, size, _ in entries)
             bindings = {name: (address, size) for address, size, name in entries}
+            if path.name == "worlddom.obj" and extent is None:
+                bindings, extent = worlddom_bindings(bindings)
             overlap = any(va < end and va + size > begin and owner != path.name
                           for va, size, _, owner in rows)
             raw_end = data_start + raw_size
