@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, globals_neighbors, order_data_only, order_surface_storage, reorder, stage
+from native_bss import (block_entries, globals_neighbors, globals_window, order_data_only, order_surface_storage,
+                        reorder, stage)
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -274,6 +275,35 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(order_surface_storage(objects, rows, initialized, retail), [script, source, surface])
             self.assertEqual(order_surface_storage(objects, rows[1:], initialized, retail), objects)
             self.assertEqual(order_surface_storage(objects, rows, [], retail), objects)
+
+    def test_globals_window_uses_the_native_anchor_and_preserves_session(self):
+        # Collapse unrelated CD runs into ranges. The prefix contains RAD_90,
+        # BlackColor, AnimTypes, Houses. WhiteColor occupies a later slot.
+        start, end = 0xA83CB8, 0xA8EDA4
+        scen, session = 0xA8B230, 0xA8B238
+        black, white = 0xA83CD9, 0xA80220
+        sizes = {0x8B4168: 8, black: 3, 0x8B4150: 24, 0xA80228: 24, white: 8,
+                 start: 24, start + 24: 4, black + 3: scen - black - 3,
+                 scen: 8, session: 12508, 0xA8E314: end - 4 - 0xA8E314, end - 4: 4,
+                 0xA8EDD8: 4, 0xA8EDDC: 4, 0x887734: 4, 0x889F64: 1}
+        origin = 64
+        offsets = {a: origin + a - start for a in sizes}
+        offsets.update({0x8B4168: 0, black: 8, 0x8B4150: 16, 0xA80228: 40,
+                        white: origin + 24, start + 24: origin + 32})
+        limit = origin + end - start
+        offsets.update({0xA8EDD8: limit, 0xA8EDDC: limit + 4,
+                        0x887734: limit + 8, 0x889F64: limit + 12})
+        result = globals_window(offsets, sizes, limit + 14)
+        self.assertEqual(result[start], origin)
+        self.assertEqual(result[scen], offsets[scen])
+        self.assertEqual(result[session], offsets[session])
+        self.assertEqual(result[black], origin + black - start)
+        self.assertEqual(result[white], offsets[0xA80228] - 8)
+        self.assertEqual(result[0x8B4168], result[0x8B4150] + 24)
+        self.assertIsNone(globals_window(offsets, sizes, limit + 12))
+        self.assertIsNone(globals_window(offsets | {session: offsets[session] + 8},
+                                         sizes, limit + 14))
+        self.assertIsNone(globals_window(offsets, sizes | {start + 24: 10}, limit + 14))
 
     def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
         raw = bytearray(fixture())

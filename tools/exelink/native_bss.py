@@ -357,6 +357,59 @@ GLOBALS_NEIGHBORS = (
 )
 
 
+def globals_window(offsets, sizes, size):
+    """Recover CD-relative offsets from SuperWeapons through SpecialDialog."""
+    anchor, end = 0x00A83CB8, 0x00A8EDA4
+    rad, anim = 0x008B4168, 0x008B4150
+    white, houses, black = 0x00A80220, 0x00A80228, 0x00A83CD9
+    # The two final flags form a separate pair across a 52-byte gap. The
+    # narrow/wide zero strings have their own retail owners outside Globals.
+    tail = (0x00A8EDD8, 0x00A8EDDC, 0x00887734, 0x00889F64)
+    required = {rad: 8, anim: 24, white: 8, houses: 24, black: 3, anchor: 24,
+                0x00A8B230: 8, 0x00A8B238: 12508, end - 4: 4,
+                **dict(zip(tail, (4, 4, 4, 1)))}
+    if offsets.keys() != sizes.keys() or any(sizes.get(va) != width for va, width in required.items()):
+        return None
+    origin = offsets[anchor]
+    if (not offsets[rad] < offsets[black] < offsets[anim] < offsets[houses] < origin <= offsets[white]
+            or any(offsets[va] != origin + va - anchor for va in (0x00A8B230, 0x00A8B238))):
+        return None
+
+    # Free BlackColor's eight-byte slot for WhiteColor before Houses and
+    # move RAD_90 after AnimTypes. All other prefix definitions retain order.
+    result = {}
+    cursor = 0
+    for va in sorted(offsets, key=offsets.get):
+        if offsets[va] >= origin:
+            break
+        if va in (black, rad):
+            continue
+        if va == houses:
+            result[white] = cursor
+            cursor += sizes[white]
+        result[va] = cursor
+        cursor += sizes[va]
+        if va == anim:
+            result[rad] = cursor
+            cursor += sizes[rad]
+    if cursor != origin:
+        return None
+
+    # Keep the native start and section size. CD gaps in this run are at
+    # most eight bytes. A missing definition must not open a larger hole.
+    for va in sorted(sizes):
+        if anchor <= va < end:
+            result[va] = origin + va - anchor
+    cursor = origin + end - anchor
+    for va in tail:
+        result[va] = cursor
+        cursor += sizes[va]
+    if (result.keys() != offsets.keys() or not dense([(x, sizes[a]) for a, x in result.items()], size, 9)
+            or any(x % min(sizes[a] & -sizes[a], 8) for a, x in result.items())):
+        return None
+    return result
+
+
 def globals_neighbors(raw, entries):
     machine, = struct.unpack_from("<H", raw)
     if machine != I386:
@@ -414,12 +467,17 @@ def globals_neighbors(raw, entries):
     result = bytearray(raw)
     table, = struct.unpack_from("<I", raw, 8)
     offset = 0
+    offsets = {}
     for symbol in order:
         # Eight-byte slots preserve the alignment of every other definition.
         if (offset - symbol.value) % 8:
             return raw
-        struct.pack_into("<I", result, table + 18 * symbol.index + 8, offset)
+        offsets[bindings[normal_name(symbol.name)][0]] = offset
         offset += widths[symbol.index]
+    sizes = {va: bindings[normal_name(symbol.name)][1] for va, symbol in slots.items()}
+    targets = globals_window(offsets, sizes, len(section.data)) or offsets
+    for va, symbol in slots.items():
+        struct.pack_into("<I", result, table + 18 * symbol.index + 8, targets[va])
     return bytes(result)
 
 
