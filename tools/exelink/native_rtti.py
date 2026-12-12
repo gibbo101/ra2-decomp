@@ -357,11 +357,21 @@ def stage(objects, out, placement=None):
                 candidates = found
                 if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
                     candidates = {}
+                groups = []
+                if path.name == "mpcoop.obj":
+                    # With MPCooperative last the campaign strings start four bytes
+                    # early. Both orders reach the score vectors at 0x0082DF68.
+                    prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
+                                            retail.fill, compiled_ends=(0x0082DC14,))
+                    if prefix:
+                        groups.append(prefix)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
                 if group:
-                    changed = reorder(raw, obj, [group])
+                    groups.append(group)
+                if groups:
+                    changed = reorder(raw, obj, groups)
                     if changed != raw:
                         path = out / "ordered-rtti" / path.name
                         path.parent.mkdir(parents=True, exist_ok=True)

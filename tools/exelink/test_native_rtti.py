@@ -41,6 +41,46 @@ class NativeRTTITests(unittest.TestCase):
         retail[45] = 1
         self.assertEqual(verified_order(*args, compiled_ends=ends), [])
 
+    def test_mpcoop_prefix_and_score_vectors_are_independent(self):
+        from tempfile import TemporaryDirectory
+        import native_rtti
+
+        names = [".?AVMPCooperative@@", ".?AV?$VectorClass@PAVCoopCampaignClass@@@@",
+                 ".?AV?$DynamicVectorClass@PAVCoopCampaignClass@@@@",
+                 ".?AV?$VectorClass@PAUNodeNameType@@@@", ".?AV?$DynamicVectorClass@PAUNodeNameType@@@@",
+                 ".?AV?$VectorClass@PAUMPlayerScoreType@@@@", ".?AV?$DynamicVectorClass@PAUMPlayerScoreType@@@@"]
+        start = 0x82DB18
+        retail = bytearray()
+        sections = []
+        for i, name in enumerate(names):
+            if i == 5:
+                self.assertEqual(start + len(retail), 0x82DC15)
+                retail.extend(bytes(0x82DF68 - start - len(retail)))
+            retail.extend(bytes(-len(retail) % 8))
+            body = bytes(8) + name.encode() + b"\0"
+            retail.extend(bytes.fromhex("34128000") + body[4:])
+            sections.append((".data", 0xC0400040, body, ["??_R0" + name[1:] + "@8"], True,
+                             [(0, "??_7type_info@@6B@", REL_DIR32)]))
+        self.assertEqual(start + len(retail), 0x82DFD9)
+        retail.extend(bytes(3))
+        writer = ObjectWriter()
+        writer.sections.extend(sections[i] for i in (1, 2, 3, 4, 0, 6, 5))
+        writer.sections.append((".data", 0xC0300040, b"tail", [], False))
+        with TemporaryDirectory() as folder, patch.object(native_rtti, "Retail") as image:
+            root = Path(folder)
+            src = root / "mpcoop.obj"
+            src.write_bytes(writer.build())
+            image.return_value.fill.side_effect = lambda va, n: retail[va - start:va - start + n]
+
+            def ordered():
+                with patch.object(native_rtti.paths, "RETAIL", src):
+                    result, = native_rtti.stage([src], root)
+                return [s.data for s in CoffObject(result.read_bytes()).sections[:-1]]
+
+            self.assertEqual(ordered(), [row[2] for row in sections])
+            retail[10] ^= 1
+            self.assertEqual(ordered(), [sections[i][2] for i in (1, 2, 3, 4, 0, 5, 6)])
+
     def test_only_audited_input_extents_allow_moving_the_following_contribution(self):
         start = 0x800000
         short = b".?AVX@@\0"
