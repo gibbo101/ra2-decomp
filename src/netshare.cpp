@@ -74,8 +74,8 @@ COLORREF PlayerColorTable[9] = {
     RGB(96, 96, 96),
 };
 
-char * DAT_008316CC = "wolhost.pcx";
-char * DAT_008316D0 = "wolacpt.pcx";
+char * NetShareHostPCX = "wolhost.pcx";
+char * NetShareAcceptPCX = "wolacpt.pcx";
 bool IsRandomMap = true;
 
 const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
@@ -3657,9 +3657,9 @@ void __fastcall FUN_005EA2A0(HWND dialog)
 		Surface * surface = NULL;
 		NodeNameType * node = Session.Slots[i];
 		if (FUN_005E93F0(node) && !wcscmp(node->Name, Session.GameName)) {
-			surface = SurfaceCache.GetSurface(DAT_008316CC, NULL);
+			surface = SurfaceCache.GetSurface(NetShareHostPCX, NULL);
 		} else if (FUN_005EA8E0(i) == 1) {
-			surface = SurfaceCache.GetSurface(DAT_008316D0, NULL);
+			surface = SurfaceCache.GetSurface(NetShareAcceptPCX, NULL);
 		}
 		FUN_00603D30(item, surface);
 	}

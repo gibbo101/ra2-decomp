@@ -51,8 +51,8 @@
 // _$E49
 
 int DAT_0089E050;
-char * DAT_0081B1E0 = "wolhost.pcx";
-char * DAT_0081B1E4 = "wolacpt.pcx";
+char * CampScoreHostPCX = "wolhost.pcx";
+char * CampScoreAcceptPCX = "wolacpt.pcx";
 int DAT_0081B1E8 = -1;
 
 #include "campaignscore.h"
@@ -1088,8 +1088,8 @@ void __fastcall FUN_0046F8F0(HWND dialog)
 // FUNCTION: GAMEMD 0x0046FA20
 void __fastcall FUN_0046FA20(HWND dialog)
 {
-	Surface * first = SurfaceCache.GetSurface(DAT_0081B1E0, NULL);
-	Surface * second = SurfaceCache.GetSurface(DAT_0081B1E4, NULL);
+	Surface * first = SurfaceCache.GetSurface(CampScoreHostPCX, NULL);
+	Surface * second = SurfaceCache.GetSurface(CampScoreAcceptPCX, NULL);
 	for (int i = 0; i < 8; i++) {
 		if (Session.Slots[i] != NULL && FUN_005E93F0(Session.Slots[i])) {
 			int id;
