@@ -128,6 +128,26 @@ class SectionBaseTests(unittest.TestCase):
         return SimpleNamespace(sections=[code, sec(2, ".data", 0xC0000040, bytes(16))], symbols=symbols,
                                by_index={s.index: s for s in symbols})
 
+    def test_report_reads_each_project_object_once_and_keeps_unknown_statics(self):
+        image = pe([(".text", 0x1000, bytes(64)), (".rdata", 0x2000, bytes(32)),
+                    (".data", 0x3000, bytes(64))])
+        placement = {"symbols": [[".data", 0x403108, 4, "_shown", "global", "a.obj"]]}
+        with (patch.object(Path, "read_bytes", return_value=b"object") as read,
+              patch.object(data_layout, "CoffObject", return_value=self.obj()) as parse):
+            report = data_layout.report(placement, image, image, MAP, [Path("a.obj")], {})
+        read.assert_called_once()
+        parse.assert_called_once_with(b"object")
+        self.assertEqual(report["project_data_without_original_address"], {".data": 1})
+        self.assertEqual(report["project_data_without_original_address_common"], [(".data _counter", 1)])
+
+    def test_duplicate_basenames_cannot_borrow_each_others_anchors(self):
+        paths = [Path("one/a.obj"), Path("other/A.obj")]
+        image = SimpleNamespace(dword=lambda va: None)
+        with (patch.object(Path, "read_bytes", return_value=b"object"),
+              patch.object(data_layout, "CoffObject", side_effect=[self.obj(), self.obj()])):
+            result = data_layout.object_symbols(paths, [("a.obj", "_shown", 0x403108)], image)
+        self.assertEqual(result, {})
+
     def test_static_data_takes_its_base_from_a_placed_relocation(self):
         image = SimpleNamespace(dword=lambda va: {0x401001: 0x403108}.get(va))
         listed = {("a.obj", "_f"): [0x401000]}

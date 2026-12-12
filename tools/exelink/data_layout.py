@@ -48,7 +48,7 @@ DEBUG_TYPES = {1: "COFF", 2: "CodeView", 3: "FPO", 4: "MISC"}
 
 def normal_name(name):
     """A symbol name without the build-specific path and hash of an anonymous namespace."""
-    return ANONYMOUS.sub("?%@", name)
+    return ANONYMOUS.sub("?%@", name) if "?%" in name else name
 
 
 def owner_name(owner):
@@ -197,32 +197,41 @@ def library_objects(archives, rows):
                 yield owner, CoffObject(raw)
 
 
-def object_symbols(objects, rows, image, *, members=()):
+def object_groups(objects, members):
+    """Only objects with the same map owner need to be in memory together."""
+    paths = defaultdict(list)
+    for path in objects:
+        paths[path.name.lower()].append(path)
+    for owner, group in paths.items():
+        yield owner, [CoffObject(path.read_bytes()) for path in group]
+    archives = defaultdict(list)
+    for owner, obj in members:
+        archives[owner].append(obj)
+    yield from archives.items()
+
+
+def object_symbols(objects, rows, image, *, members=(), definitions=None):
     """{(object, normal name): linked VA} for the data definitions of each object whose
     section's base the map or a relocation reveals."""
     listed = defaultdict(list)
     for owner, name, va in rows:
         listed[owner, name].append(va)
-    parsed = [(path.name.lower(), CoffObject(path.read_bytes())) for path in objects]
-    parsed.extend(members)
-    defined = Counter((owner, normal_name(sym.name)) for owner, obj in parsed
-                      for sym in {s.name: s for s in obj.symbols if s.section > 0}.values())
-    shared_by = defaultdict(set)
-    for (owner, name), n in defined.items():
-        if n > 1:
-            shared_by[owner].add(name)
-    found, ambiguous = {}, set()
-    for owner, obj in parsed:
-        shared = shared_by[owner]
-        bases = section_bases(obj, owner, listed, image, shared)
-        for sym, sec in data_symbols(obj):
-            key = (owner, normal_name(sym.name))
-            if sym.section in bases and key[1] not in shared:
-                found.setdefault(key, bases[sym.section] + sym.value)
-            elif key[1] in shared:
-                ambiguous.add(key)
-    for key in ambiguous:
-        found.pop(key, None)
+    found = {}
+    for owner, group in object_groups(objects, members):
+        # Two files may share a basename. Different anonymous namespace paths
+        # within a single object can also collapse to the same normalized name.
+        defined = Counter(normal_name(name) for obj in group
+                          for name in {s.name for s in obj.symbols if s.section > 0})
+        shared = {name for name, count in defined.items() if count > 1}
+        for obj in group:
+            bases = section_bases(obj, owner, listed, image, shared)
+            for sym, sec in data_symbols(obj):
+                key = (owner, normal_name(sym.name))
+                if definitions is not None and ":" not in owner and not sec.name.startswith(".CRT"):
+                    kind = ".bss" if sec.flags & SCN_UNINITIALISED else sec.name.split("$")[0]
+                    definitions.append((owner, key[1], kind))
+                if sym.section in bases and key[1] not in shared:
+                    found.setdefault(key, bases[sym.section] + sym.value)
     return found
 
 
@@ -517,17 +526,12 @@ def file_backed_gaps(pieces, retail):
     return result
 
 
-def unmeasured(objects, known):
+def unmeasured(definitions, known):
     """Data definitions of the project's objects that the original's placement does not name:
     {section: count} and the most frequent names."""
     count, names = Counter(), Counter()
-    for path in objects:
-        owner = path.name.lower()
-        for sym, sec in data_symbols(CoffObject(path.read_bytes())):
-            name = normal_name(sym.name)
-            if sec.name.startswith(".CRT") or (owner, name) in known or name in known:
-                continue
-            group = ".bss" if sec.flags & SCN_UNINITIALISED else sec.name.split("$")[0]
+    for owner, name, group in definitions:
+        if (owner, name) not in known and name not in known:
             count[group] += 1
             names[group + " " + name.replace("?%@", "")] += 1
     return dict(count.most_common()), names.most_common(SAMPLES)
@@ -537,9 +541,11 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     """Data layout of an unpinned link against the original. `placement` is a source-data link's
     placement.json; `linked` maps each manifest function's original address to its linked address."""
     retail, image = Image(retail_data), Image(image_data)
-    contributions, rows = read_map(map_text)
-    _, qualified_rows = read_map(map_text, qualify_libraries=True)
-    symbols = object_symbols(objects, qualified_rows, image, members=library_objects(archives, qualified_rows))
+    contributions, qualified_rows = read_map(map_text, qualify_libraries=True)
+    rows = [(owner.rpartition(":")[2], name, va) for owner, name, va in qualified_rows]
+    definitions = []
+    symbols = object_symbols(objects, qualified_rows, image, definitions=definitions,
+                             members=library_objects(archives, qualified_rows))
     project = {p.name.lower() for p in objects}
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
@@ -564,7 +570,7 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
         names[va].append(f"{owner}:{name}")
     known = {(owner_name(s["object"]), normal_name(s["name"])) for s in placed} | {normal_name(s["name"]) for s in placed}
     known.update((owner, native_name) for (owner, _), (native_name, _) in scopes.items())
-    counts, common = unmeasured(objects, known)
+    counts, common = unmeasured(definitions, known)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
             "supplied_by_other_object": moved,
             "initialisers": compare_initialisers(retail, image, contributions, linked, names),
