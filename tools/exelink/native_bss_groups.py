@@ -59,6 +59,7 @@ RUNS = {
     "modemgst.obj": (24, 120, 0x00ABF058, 0x00ABF040),
     "modemhst.obj": (72, 120, 0x00ABF100, 0x00ABF0F0),
     "mouse.obj": (24, 120, 0x00ABF248, 0x00ABF294),
+    "mpcoop.obj": (0, 88, 0x00ABF450, 0x00ABF418),
     "mpfreeforall.obj": (24, 120, 0x00ABF4E8, 0x00ABF4D0),
     "mpobserver.obj": (24, 120, 0x00ABF920, 0x00ABF908),
     "mpsiege.obj": (24, 120, 0x00ABFA48, 0x00ABFA30),
@@ -143,6 +144,7 @@ ADDITIONAL_RUNS = {
     "mpsiegeteam.obj": (0, 88, 0x00ABFAD0, 0x00ABFAC8),
     "mpunholyalliance.obj": (0, 88, 0x00ABFB58, 0x00ABFB50),
     "options.obj": (0, 72, 0x00AC14E0, 0x00AC14D8),
+    "ownrdraw.obj": (1352, 12168, 0x00AC4608, 0x00AC48DC),
     "particle.obj": (96, 136, 0x00AC49F8, 0x00AC4A0C),
     "radar.obj": (184, 368, 0x00B04A00, 0x00B048F0),
     "reinf.obj": (8, 128, 0x00B04C48, 0x00B04C98),
@@ -250,6 +252,13 @@ def pair_slots(offsets, widths, pairs, length):
             return offsets
         result[move], result[peer] = offsets[peer], offsets[move]
     return result
+
+
+# Boundaries after the preceding groups have been restored.
+FINAL_RUNS = {
+    "scenario.obj": (0, 72, 0x00B054A0, 0x00B05460),
+    "txtlabel2.obj": (672, 760, 0x00B0FC10, 0x00B0F9DC),
+}
 
 
 def order_groups(raw, entries, run):
@@ -365,6 +374,8 @@ def stage(objects, out, by_owner):
             ordered = order_groups(raw, by_owner[path.name], run)
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
+            if ordered != raw and path.name in FINAL_RUNS:
+                ordered = order_groups(ordered, by_owner[path.name], FINAL_RUNS[path.name])
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)

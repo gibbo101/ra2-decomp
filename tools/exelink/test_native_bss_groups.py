@@ -146,6 +146,26 @@ class NativeBSSGroupTests(unittest.TestCase):
         invalid = (8, 24, 0x900010, 0x900008)
         self.assertEqual(positions(invalid, (8, 24, 0x900010, 0x900000)), {"_a": 0, "_b": 8, "_c": 16})
 
+    def test_final_interval_checks_post_sort_boundaries(self):
+        slots = {"_a": (0, 0x900018, 8), "_b": (8, 0x900008, 8),
+                 "_c": (16, 0x900010, 8), "_d": (24, 0x900000, 8)}
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        raw = self.group_fixture(slots, 32)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "example.obj"
+            path.write_bytes(raw)
+            with patch.dict(native_bss_groups.RUNS, {path.name: (0, 16, 0x900018, 0x900008)}), \
+                    patch.dict(native_bss_groups.ADDITIONAL_RUNS, {path.name: (8, 24, 0x900018, 0x900010)}), \
+                    patch.dict(native_bss_groups.FINAL_RUNS, {path.name: (16, 32, 0x900018, 0x900000)}):
+                result, = native_bss_groups.stage([path], Path(folder), {path.name: entries})
+                ordered = CoffObject(result.read_bytes())
+                self.assertEqual({s.name: s.value for s in ordered.symbols if s.name in slots},
+                                 {"_b": 0, "_c": 8, "_d": 16, "_a": 24})
+                native_bss_groups.FINAL_RUNS[path.name] = (16, 32, 0x900010, 0x900000)
+                result, = native_bss_groups.stage([path], Path(folder), {path.name: entries})
+                self.assertEqual(next(s.value for s in CoffObject(result.read_bytes()).symbols
+                                      if s.name == "_d"), 24)
+
     def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
         writer = ObjectWriter()
         writer.sections.append((".bss", 0xC0400080, bytes(24), ["_a", "_b", "_c", "_d"], False))
