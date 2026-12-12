@@ -85,3 +85,40 @@ class NativeWolDataTests(unittest.TestCase):
         self.assertEqual(event_guid_group(obj, read, {name: None}), [])
         retail[-1] ^= 1
         self.assertEqual(event_guid_group(obj, read, {}), [])
+
+    def test_buddy_globals_precede_unsplit_player_values(self):
+        import struct
+        from native_wol_data import BUDDY_GLOBALS, order_dialog_data
+
+        writer = ObjectWriter()
+        players = struct.pack("<12I", 1, 2, 0, 1, 1897, 1889, 1892, 1890, 1893, 1896, 1894, 1895)
+        buddy = struct.pack("<9i", 1, -1, 14, 4, 210, 227, 240, 257, 416)
+        payload = bytes(20) + players + buddy + bytes(416)
+        offsets = {"_PlayerDialogValues": 20, **{n: 68 + 4 * i for i, n in enumerate(BUDDY_GLOBALS)}}
+        writer.sections.append((".data", 0xC0300040, payload, list(offsets), False, []))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        for symbol in CoffObject(raw).symbols:
+            if symbol.name in offsets:
+                field = table + 18 * symbol.index
+                struct.pack_into("<I", raw, field + 8, offsets[symbol.name])
+                struct.pack_into("<H", raw, field + 14, 0)
+                if symbol.name == "_PlayerDialogValues":
+                    raw[field + 16] = 3
+        raw = bytes(raw)
+        values = {0x0084A1B8: buddy, 0x0084A1E0: players}
+
+        def read(address, size):
+            return values[address][:size]
+
+        changed = order_dialog_data(raw, read)
+        obj = CoffObject(changed)
+        self.assertEqual(obj.sections[0].data, bytes(20) + buddy + players + bytes(416))
+        by_name = {s.name: s.value for s in obj.symbols}
+        self.assertEqual(by_name["_PlayerDialogValues"], 56)
+        self.assertEqual([by_name[n] for n in BUDDY_GLOBALS], list(range(20, 56, 4)))
+        self.assertEqual(order_dialog_data(changed, read), changed)
+        self.assertEqual(order_dialog_data(raw.replace(b"_PlayerDialog", b"_Other_Dialog"), read),
+                         raw.replace(b"_PlayerDialog", b"_Other_Dialog"))
+        values[0x0084A1B8] = bytes(36)
+        self.assertEqual(order_dialog_data(raw, read), raw)

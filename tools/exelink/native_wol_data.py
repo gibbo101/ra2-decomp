@@ -181,6 +181,49 @@ def readonly_group(raw, obj, records, starts, read_retail, earlier):
     return order if closes_neutral(obj, raw, order, READONLY[0], 8, earlier, ".rdata") else []
 
 
+# After extracting the two network ports, VC6 places PlayerDialogValues
+# immediately before the buddy dialog globals. Retail reverses those two runs.
+# The word at 0x0084A1DC between them has no confirmed owner.
+BUDDY_GLOBALS = (
+    "?g_ShowMOTD@@3DA", "?DAT_0084A1BC@@3HA", "?g_ListIconHeight@@3HA",
+    "?g_BuddyColumns@@3HA", "?DAT_0084A1C8@@3HA", "?DAT_0084A1CC@@3HA",
+    "?DAT_0084A1D0@@3HA", "?DAT_0084A1D4@@3HA", "?DAT_0084A1D8@@3HA",
+)
+
+
+def order_dialog_data(raw, read_retail):
+    """Place the buddy globals before the complete player rank and checkbox table."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".data" and s.flags == 0xC0300040 and s.data]
+    if len(blocks) != 1:
+        return raw
+    block, = blocks
+    if (len(block.data) != 520 or block.relocs
+            or block.data[20:68] != read_retail(0x0084A1E0, 48)
+            or block.data[68:104] != read_retail(0x0084A1B8, 36)):
+        return raw
+    labels = [s for s in obj.symbols if s.section == block.number]
+    definitions = [s for s in labels if s.name == ".data" and s.storage == CLASS_STATIC]
+    if len(definitions) != 1 or any(r.symbol == definitions[0].index for s in obj.sections for r in s.relocs):
+        return raw
+    positions = {"_PlayerDialogValues": (20, CLASS_STATIC)}
+    positions.update({name: (68 + 4 * i, STORAGE_EXTERNAL) for i, name in enumerate(BUDDY_GLOBALS)})
+    moved = [s for s in labels if 20 <= s.value < 104]
+    if len(moved) != len(positions) or {s.name: (s.value, s.storage) for s in moved} != positions:
+        return raw
+    table, = struct.unpack_from("<I", raw, 8)
+    pointer, = struct.unpack_from("<I", raw, 20 + 40 * (block.number - 1) + 20)
+    result = bytearray(raw)
+    result[pointer + 20:pointer + 104] = block.data[68:104] + block.data[20:68]
+    for symbol in moved:
+        offset = table + 18 * symbol.index
+        if symbol.type or raw[offset + 17]:
+            return raw
+        value = 56 if symbol.name == "_PlayerDialogValues" else symbol.value - 48
+        struct.pack_into("<I", result, offset + 8, value)
+    return bytes(result)
+
+
 def stage(objects, out, placement, starts):
     if not placement or not paths.RETAIL.is_file():
         return objects
@@ -215,9 +258,10 @@ def stage(objects, out, placement, starts):
     first = writable_group(raw, obj, records, read, earlier, FIRST_PREFIX, FIRST_RUN, 27, 4)
     guids = event_guid_group(obj, read, earlier)
     groups = [[section.number for section in order] for order in (writable, readonly, first, guids) if order]
-    if all(group == sorted(group) for group in groups):
+    ordered = order_dialog_data(raw, read)
+    if ordered == raw and all(group == sorted(group) for group in groups):
         return objects
     staged = out / "retail-wol-data" / path.name
     staged.parent.mkdir(parents=True, exist_ok=True)
-    staged.write_bytes(reorder(raw, obj, groups))
+    staged.write_bytes(reorder(ordered, CoffObject(ordered), groups))
     return [staged if other == path else other for other in objects]
