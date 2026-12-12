@@ -41,6 +41,30 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_keyboard_alignment_requires_the_four_byte_slot_and_matching_run(self):
+        from native_bss import KEYBOARD, order_keyboard_block, stage_keyboard_span
+
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0300080, bytes(4), [KEYBOARD], False))
+        raw = bytearray(writer.build())
+        struct.pack_into("<I", raw, 40, 0)
+        raw = bytes(raw)
+        entries = [(0x87F770, 4, KEYBOARD)]
+        updated = order_keyboard_block(raw, "_keyboar.obj", entries)
+        self.assertEqual(CoffObject(updated).sections[0].flags, 0xC0400080)
+        self.assertEqual(order_keyboard_block(updated, "_keyboar.obj", entries), updated)
+        self.assertEqual(order_keyboard_block(raw, "_keyboar.obj", [(0x87F770, 8, KEYBOARD)]), raw)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = [root / name for name in ("_keyboar.obj", "_rtti.obj", "_rules.obj",
+                                              "_warhead.obj", "_weapon.obj")]
+            for path in paths:
+                path.write_bytes(raw)
+            by_owner = {"_keyboar.obj": entries, "_isotile.obj": [(0x87F768, 4, "_LEVEL_LEPTON_H")],
+                        "_logic.obj": [(0x87F778, 24, "?Logic@@3VLogicClass@@A")]}
+            self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
+            self.assertFalse((root / "retail-keyboard").exists())
+
     def test_player_window_preserves_neighbour_and_relocation_indices(self):
         names = [*PLAYER_STORAGE, PLAYER_NEXT]
         writer = ObjectWriter()
