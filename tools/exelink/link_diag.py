@@ -498,6 +498,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_inheritance
     import native_network_ports
     import native_rtti
+    import native_serial_data
     import native_rules_data
     import native_scalar_data
     import winasm_order
@@ -505,6 +506,9 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_rtti.stage(objects, out, placement)
     objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
+    if paths.RETAIL.is_file():
+        from hybrid import Retail
+        objects = native_serial_data.stage(objects, out, Retail(paths.RETAIL).fill)
     objects = native_scalar_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
