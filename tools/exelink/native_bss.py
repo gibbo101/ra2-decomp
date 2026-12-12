@@ -125,6 +125,87 @@ def reorder(raw, bindings, extent=None, reserved=()):
 
 
 
+def compact_abstract(raw, rows):
+    """Keep the leading RAD_90 and the CD runs inside the shared aligned footprint."""
+    anchors = {name: (va, width) for _, va, width, name, kind, owner in rows
+               if owner == "abstract.obj" and kind == "bss"}
+    if (len(anchors) != 15 or anchors.get("_RAD_90") != (0x00887648, 8)
+            or anchors.get("_RECT_NONE") != (0x00887630, 16)
+            or anchors.get("_RECT_NONE_2") != (0x00887650, 16)
+            or anchors.get("_CELL_NONE") != (0x00887660, 8)
+            or anchors.get("_COORD_NONE") != (0x00887680, 16)
+            or anchors.get("_CELL_DIAG_SLOPE_ANGLE") != (0x00887690, 8)
+            or anchors.get("_LEVEL_LEPTON_H") != (0x008876C0, 4)):
+        return raw
+    # Cell and Coord each occupy four bytes less than their CD slots.
+    # Keep the rectangle and CELL_LEPTON_DIAG at their section offsets.
+    targets = {"_RAD_90": (0, 8), "_CELL_NONE": (76, 4), "_RECT_NONE": (24, 16),
+               "_RECT_NONE_2": (104, 16), "_COORD_NONE": (120, 12)}
+    for name, (va, width) in anchors.items():
+        if name in targets:
+            continue
+        if 0x00887690 <= va < va + width <= 0x008876A0:
+            pos = 8 + va - 0x00887690
+        elif 0x008876A0 <= va < va + width <= 0x008876C4:
+            pos = 40 + va - 0x008876A0
+        elif 0x00887668 <= va < va + width <= 0x00887680:
+            pos = 80 + va - 0x00887668
+        else:
+            return raw
+        if pos % min(width & -width, 8):
+            return raw
+        targets[name] = pos, width
+    if sum(size for _, size in targets.values()) != 132:
+        return raw
+    return reorder(raw, targets, (0, 132, 144))
+
+
+def order_depth_storage(objects, out, placement, retail):
+    """Both ZGradients and DepthBuffer end at the first Abstract contribution."""
+    paths = {name: [p for p in objects if p.name == name] for name in ("_zbuffer.obj", "abstract.obj")}
+    if not all(len(group) == 1 for group in paths.values()):
+        return objects
+    depth, = paths["_zbuffer.obj"]
+    abstract, = paths["abstract.obj"]
+    symbols = placement["symbols"]
+    initialized = "?ZGradients@@3PAUZGradStruct@@A"
+    pointer = "?DepthBuffer@@3PAVZBuffer@@A"
+    rows = {(va, size, name, kind, owner) for _, va, size, name, kind, owner in symbols
+            if 0x00817710 <= va < 0x00817771 or 0x00887644 <= va < 0x00887649}
+    if rows != {(0x00817710, 96, initialized, "global", depth.name),
+                (0x00817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
+                (0x00887644, 4, pointer, "bss", depth.name),
+                (0x00887648, 8, "_RAD_90", "bss", abstract.name)}:
+        return objects
+
+    raw = depth.read_bytes()
+    obj = CoffObject(raw)
+    live = [s for s in obj.sections if s.data and not s.name.startswith((".debug$", ".drectve"))]
+    if (sorted(s.name for s in live) != [".bss", ".data"]
+            or any(s.is_code or s.relocs or s.flags & SCN_LNK_COMDAT for s in live)):
+        return objects
+    bss, data = sorted(live, key=lambda sec: sec.name)
+    labels = [(s.name, s.value, s.section, s.storage) for s in obj.symbols
+              if s.section in (bss.number, data.number) and s.name not in (".bss", ".data")]
+    if (not bss.flags & UNINITIALIZED_DATA or data.flags & UNINITIALIZED_DATA
+            or len(bss.data) != 4 or section_alignment(raw, bss.number) != 4
+            or data.data != retail.fill(0x00817710, 96)
+            or sorted(labels) != [(pointer, 0, bss.number, STORAGE_EXTERNAL),
+                                  (initialized, 0, data.number, STORAGE_EXTERNAL)]):
+        return objects
+    original = abstract.read_bytes()
+    ordered = compact_abstract(original, symbols)
+    if ordered == original:
+        return objects
+    target = out / "depth-bss" / abstract.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(ordered)
+    result = [p for p in objects if p != depth]
+    index = result.index(abstract)
+    result[index:index + 1] = [depth, target]
+    return result
+
+
 def order_data_only(objects, rows):
     """Place a standalone BSS definition immediately before its verified neighbour."""
     by_owner = defaultdict(list)
@@ -300,6 +381,7 @@ def stage(objects, objdir, out, placement):
     object_names = Counter(obj.name for obj in objects)
     qualified_names = Counter(obj.parent.name + "/" + obj.name for obj in objects)
 
+    objects = order_depth_storage(objects, out, placement, retail)
     staged = []
     for path in objects:
         entries = by_owner[path.name]
