@@ -137,11 +137,49 @@ def reconstruct_metadata(image, *, native=False):
     return (dos + rich + header).ljust(first_raw, b"\0") + payload + MISC_TRAILER
 
 
-def reconstruct(image, *, native=False):
+def file_differences(result, reference):
+    """Count actual file differences using the CD's raw section boundaries."""
+    lines = []
+    total = 0
+
+    def compare(label, start, end):
+        nonlocal total
+        actual, expected = result[start:end], reference[start:end]
+        if actual == expected:
+            return
+        count = sum(a != b for a, b in zip(actual, expected))
+        first = next(i for i, (a, b) in enumerate(zip(actual, expected)) if a != b)
+        lines.append(f"{label}: differing bytes {count}, first file offset 0x{start + first:X}")
+        total += count
+
+    with pefile.PE(data=reference, fast_load=True) as cd, pefile.PE(data=result, fast_load=True) as linked:
+        sizes = {s.Name: s.Misc_VirtualSize for s in linked.sections}
+        cursor = 0
+        for section in sorted(cd.sections, key=lambda s: s.PointerToRawData):
+            name = section.Name.rstrip(b"\0").decode("ascii")
+            start = section.PointerToRawData
+            end = start + section.SizeOfRawData
+            body_end = min(end, start + section.Misc_VirtualSize)
+            compare("headers" if cursor == 0 else "section gap", cursor, start)
+            compare(name, start, body_end)
+            compare(name + " padding", body_end, end)
+            if section.Name in sizes and sizes[section.Name] != section.Misc_VirtualSize:
+                lines.append(f"{name} virtual size: {sizes[section.Name]} (CD {section.Misc_VirtualSize})")
+            cursor = end
+        compare("trailer", cursor, len(reference))
+    return "\n".join([f"{total} differing file bytes after CD metadata reconstruction", *lines])
+
+
+def reconstruct(image, *, native=False, reference=None):
+    if reference is not None and hashlib.sha256(reference).hexdigest() != RETAIL_SHA256:
+        raise ValueError("comparison requires the original CD 1.001 executable")
     result = reconstruct_metadata(image, native=native)
     digest = hashlib.sha256(result).hexdigest()
     if digest != RETAIL_SHA256:
-        raise ValueError(f"whole-file SHA-256 {digest}, expected {RETAIL_SHA256}")
+        message = f"whole-file SHA-256 {digest}, expected {RETAIL_SHA256}"
+        if reference is not None:
+            message += "\n" + file_differences(result, reference)
+        raise ValueError(message)
     return result
 
 
@@ -149,6 +187,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path, help="linker output under build/exelink/")
     parser.add_argument("--native", action="store_true", help="strip LINK's appended debug streams from a native link")
+    parser.add_argument("--compare", type=Path, metavar="CD", help="on a SHA mismatch, compare with the CD executable")
     args = parser.parse_args()
     image = args.image.resolve()
     work = Path(__file__).resolve().parents[2] / "build/exelink"
@@ -158,7 +197,8 @@ def main():
     if output == image:
         parser.error("supply the unmodified linker output")
     try:
-        result = reconstruct(image.read_bytes(), native=args.native)
+        reference = args.compare.read_bytes() if args.compare else None
+        result = reconstruct(image.read_bytes(), native=args.native, reference=reference)
     except (OSError, ValueError, pefile.PEFormatError) as exc:
         parser.exit(1, f"{exc}\n")
     with tempfile.NamedTemporaryFile(dir=image.parent, delete=False) as tmp:

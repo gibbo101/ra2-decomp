@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Retain OwnerDraw's copies of verified writable filename pools."""
+"""Retain OwnerDraw's copies of two verified writable filename pools."""
 
 from collections import defaultdict
 import struct
@@ -8,14 +8,13 @@ import paths
 from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, SCN_LNK_COMDAT, read_symbols
 from hybrid import Retail
+from native_comdats import reorder
 
 
 # Donor, first OwnerDraw symbol, start, end (including final alignment), count.
 POOLS = (
     ("mpscore.obj", "??_C@_0BC@CAIM@mpyscrnlbar10?4pcx?$AA@", 0x00835A38, 0x00835C90, 30),
-    ("gdlgsupp.obj", "??_C@_09JAOK@pingr?4pcx?$AA@", 0x00835C90, 0x00835CB4, 3),
     ("gdlgsupp.obj", "??_C@_08PJPP@yrii?4pcx?$AA@", 0x00836328, 0x008363AC, 11),
-    ("gdlgsupp.obj", "??_C@_08BCHM@rani?4pcx?$AA@", 0x008363AC, 0x008363B8, 1),
 )
 WRITABLE_STRING = 0xC0301040  # Four-byte-aligned writable COMDAT.
 ASSOCIATIVE = 5
@@ -97,6 +96,41 @@ def retire_copies(raw, wanted):
     return bytes(result)
 
 
+def order_dialog_literals(raw, read):
+    """Group the OwnerDraw dialog diagnostics ahead of the filename pools."""
+    # The first four strings form a single 64-byte CD sequence. The movie
+    # diagnostic immediately precedes the first control filename.
+    addresses = (0x008357A0, 0x008357B0, 0x008357BC, 0x008357D8, 0x00835804, 0x00835958, 0x00835968)
+    payloads = (b"ComboDropWin\0", b"Scrollbar\0", b"Dropd=%p  Master=%p  Dlg=%p\0",
+                "...\0".encode("utf-16le"), b"msctls_hotkey32\0", b"Looping movie\n\0", b"c%ce_i.pcx\0")
+    found = defaultdict(list)
+    for number, (_, _, _, payload) in literals(raw).items():
+        if payload in payloads:
+            found[bytes(payload)].append(number)
+    for address, payload in zip(addresses, payloads):
+        aligned = payload + bytes(-len(payload) % 4)
+        if len(found[payload]) != 1 or read(address, len(aligned)) != aligned:
+            return raw
+
+    combo, scroll, drop, dots, hotkey, movie, control = (found[s][0] for s in payloads)
+    if not (combo + 1 == hotkey < control < dots < scroll < drop < movie):
+        return raw
+    # Preserve all intervening .data contributions, including type descriptors.
+    obj = CoffObject(raw)
+    order = []
+    for section in obj.sections:
+        number = section.number
+        if section.name != ".data" or not hotkey <= number <= movie:
+            continue
+        if number == hotkey:
+            order.extend((scroll, drop, dots))
+        if number == control:
+            order.append(movie)
+        if number not in (scroll, drop, dots, movie):
+            order.append(number)
+    return reorder(raw, obj, [order])
+
+
 def stage(objects, out):
     if not paths.RETAIL.is_file():
         return objects
@@ -120,11 +154,15 @@ def stage(objects, out):
         run = match_pool(available, *pool, retail.fill)
         if not run:
             return objects
-        raw = changes[path] if path in changes else path.read_bytes()
-        changed = retire_copies(raw, run)
+        changed = retire_copies(path.read_bytes(), run)
         if changed is None:
             return objects
         changes[path] = changed
+
+    raw = owner.read_bytes()
+    ordered = order_dialog_literals(raw, retail.fill)
+    if ordered != raw:
+        changes[owner] = ordered
 
     directory = out / "retail-filename-pools"
     directory.mkdir(parents=True, exist_ok=True)

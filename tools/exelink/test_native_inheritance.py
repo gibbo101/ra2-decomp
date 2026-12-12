@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MIT
+from pathlib import Path
+from types import SimpleNamespace
 import struct
 import unittest
 
 from coffgen import ALIGN, ObjectWriter, REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_READ
-from native_inheritance import ANIM_BASE, HIERARCHIES, restore, type_symbol
+from native_inheritance import ANIM_BASE, HIERARCHIES, pinned_candidates, restore, type_symbol
 from place_reconstructed import Object
 
 
@@ -42,10 +44,36 @@ def retail_anim(stage_offset=0xAC):
         0x4108: b".?AVObjectClass@@\0",
         0x4208: b".?AVStageClass@@\0",
     }
-    return lambda address, size: records[address][:size].ljust(size, b"\0")
+    def read(address, size):
+        for start, data in records.items():
+            if start <= address < start + len(data):
+                offset = address - start
+                return data[offset:offset + size].ljust(size, b"\0")
+        return bytes(size)
+    return read
 
 
 class NativeInheritanceTests(unittest.TestCase):
+    def test_pinned_hierarchy_uses_compiled_relocations(self):
+        class Names(dict):
+            address = dict.get
+
+        va = HIERARCHIES["anim.obj"][1]
+        names = Names({HIERARCHY: va, ARRAY: 0x2000, ANIM: 0x3000, BASE: 0x3018,
+                       ANIM_BASE[0]: 0x3030, type_symbol("AnimClass"): 0x4000,
+                       type_symbol("ObjectClass"): 0x4100, type_symbol("StageClass"): 0x4200})
+        regions = SimpleNamespace(locate=lambda va, size: "file", text_end=0x401000)
+        def placed(read):
+            return {p["va"]: p for p in pinned_candidates(Path("anim.obj"), anim_object(),
+                                                           SimpleNamespace(fill=read), regions, names)}
+
+        hierarchy = placed(retail_anim())[va]
+        self.assertEqual(hierarchy["data"], struct.pack("<4I", 0, 1, 3, 0))
+        self.assertEqual([(offset, kind) for offset, _, kind in hierarchy["relocs"]], [(12, REL_DIR32)])
+        names[ARRAY] += 4
+        self.assertNotIn(va, placed(retail_anim()))
+        self.assertEqual(placed(retail_anim(stage_offset=0xB0)), {})
+
     def test_anim_restores_base_and_preserves_the_compiled_array_tail(self):
         result = Object(restore(anim_object(), "anim.obj", retail_anim()))
         root, stage, array = (result.externals[name] for name in (ANIM, ANIM_BASE[0], ARRAY))

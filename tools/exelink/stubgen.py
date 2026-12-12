@@ -47,6 +47,7 @@ from pathlib import Path
 import coffgen
 import datasource
 import libdata
+from native_readonly_data import missing_wol_guid_pieces
 import hybrid as hybrid_module
 import idata
 import import_thunks
@@ -55,6 +56,7 @@ import rttimap
 import taillink
 from verify_vtable import VerifyError, parse_coff
 from coff_equivalence import plan_folds
+import native_inheritance
 import paths  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -800,7 +802,7 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
             {name: va for name, (va, _) in bindings.items()}, rtti, game_aliases,
             aliases={(r["symbol"], int(r["addr"], 16)): provider[int(r["addr"], 16)] for r in reused
                      if int(r["addr"], 16) in provider},
-            slot_aliases=slot_aliases)
+            slot_aliases=slot_aliases, code_providers=providers)
     # M2 data pinning: project definitions of bound globals become absolute symbols at
     # their retail addresses, so code references the retail storage directly.
     pin_map = {name: va for name, (va, _) in bindings.items() if section_of(va) in (".rdata", ".data")} \
@@ -857,6 +859,7 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
                 acc, rej = datasource.candidates(path, parsed, data, address_of, resolver, retail, regions, data_search)
                 data_candidates += acc
                 data_rejected += rej
+                data_candidates.extend(native_inheritance.pinned_candidates(path, parsed[0], retail, regions, rtti))
                 acc, rej, nsec, consecutive, thunks = datasource.initialisers(path, parsed, data, resolver, init_slots)
                 init_sections[2] += thunks
                 data_candidates += acc
@@ -928,6 +931,7 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
             writer.add_code_comdat([name], UNKNOWN_CODE_SIZE, 1, section=".text" if hybrid else TAIL)
     data_pieces, data_report = [], None
     if source_data:
+        data_candidates.extend(missing_wol_guid_pieces(retail, bindings, defined_in))
         data_pieces, data_rejected = datasource.assign(data_candidates, data_rejected)
         data_pieces.extend(idata.unclaimed(import_pieces, data_pieces))
         if tail_plan:

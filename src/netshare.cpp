@@ -74,8 +74,8 @@ COLORREF PlayerColorTable[9] = {
     RGB(96, 96, 96),
 };
 
-char * DAT_008316CC = "wolhost.pcx";
-char * DAT_008316D0 = "wolacpt.pcx";
+char * NetShareHostPCX = "wolhost.pcx";
+char * NetShareAcceptPCX = "wolacpt.pcx";
 bool IsRandomMap = true;
 
 const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
@@ -790,7 +790,7 @@ void SendPrivateGameopts(char const * player, char const * options)
 		packet.Command = NET_PRIV_GAMEOPT;
 		strcpy(packet.Name, Session.Handle);
 		strcpy(packet.Options.Buf, options);
-		Session.GPacket.Options.Color = Session.FUN_0069B720();
+		Session.GPacket.Options.Color = Session.Chosen_Color();
 		Session.GPacket.Options.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		for (int i = 1; i < Session.Players.Count(); i++) {
 			if (stricmp(FUN_007350C0(Session.Players[i]->Name), player) == 0) {
@@ -3444,7 +3444,7 @@ void __fastcall Set_Slot_Country(HWND dialog, int combo)
 	int country = FUN_004E4170(dialog, combo, -1);
 	int slot = FUN_004E3830(combo);
 	if (slot == Session.LocalSlot) {
-		Session.FUN_0069B760(country, false);
+		Session.Set_Side(country, false);
 		if (Session.Players.Count()) {
 			Session.Players[0]->Set_Country(country);
 		}
@@ -3657,9 +3657,9 @@ void __fastcall FUN_005EA2A0(HWND dialog)
 		Surface * surface = NULL;
 		NodeNameType * node = Session.Slots[i];
 		if (FUN_005E93F0(node) && !wcscmp(node->Name, Session.GameName)) {
-			surface = SurfaceCache.GetSurface(DAT_008316CC, NULL);
+			surface = SurfaceCache.GetSurface(NetShareHostPCX, NULL);
 		} else if (FUN_005EA8E0(i) == 1) {
-			surface = SurfaceCache.GetSurface(DAT_008316D0, NULL);
+			surface = SurfaceCache.GetSurface(NetShareAcceptPCX, NULL);
 		}
 		FUN_00603D30(item, surface);
 	}

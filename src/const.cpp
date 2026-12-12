@@ -9,6 +9,7 @@
 #include <math.h>
 #include "coord.h"
 #include "globals.h"
+#include "layer.hh"
 
 GroundType Ground[LAND_COUNT];
 
@@ -51,6 +52,30 @@ Coord const StoppingCoordAbs[5] = {
 	Coord(3 * CELL_LEPTON_W / 4, 3 * CELL_LEPTON_H / 4, 0)
 };
 
+char const * LandName[LAND_COUNT] = {
+	"Clear", "Road", "Water", "Rock", "Wall", "Tiberium",
+	"Beach", "Rough", "Ice", "Railroad", "Tunnel", "Weeds",
+};
+
+char const * SpeedName[SPEED_COUNT] = {
+	"Foot", "Track", "Wheel", "Hover", "Winged", "Float",
+	"Amphibious", "FloatBeach",
+};
+
+char const * LayerName[LAYER_COUNT] = {
+	"Underground", "Surface", "Ground", "Air", "Top",
+};
+
+namespace Powerups {
+	int Weights[CRATE_COUNT] = {
+		50, 20, 1, 3, 5, 5, 20, 1, 1, 10, 10, 10, 1, 3, 1, 1, 1, 1, 1
+	};
+	AnimType Anims[CRATE_COUNT] = {
+		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE,
+		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE
+	};
+}
+
 char const * const ArmorName[ARMOR_COUNT] = {
 	"none", "flak", "plate", "light", "medium", "heavy",
 	"wood", "steel", "concrete", "special_1", "special_2",
@@ -61,14 +86,4 @@ char const * const CrateNames[CRATE_COUNT] = {
 	"Squad", "Darkness", "Reveal", "Armor", "Speed", "Firepower",
 	"ICBM", "Invulnerability", "Veteran", "IonStorm", "Gas", "Tiberium",
 	"Pod",
-};
-
-char const * LandName[LAND_COUNT] = {
-	"Clear", "Road", "Water", "Rock", "Wall", "Tiberium",
-	"Beach", "Rough", "Ice", "Railroad", "Tunnel", "Weeds",
-};
-
-char const * SpeedName[SPEED_COUNT] = {
-	"Foot", "Track", "Wheel", "Hover", "Winged", "Float",
-	"Amphibious", "FloatBeach",
 };

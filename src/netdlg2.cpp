@@ -977,8 +977,8 @@ bool Net2Remote_Connect(void)
 				memset(who, 0, sizeof(*who));
 				wcscpy(who->Name, Narrow_To_Wide(Session.Handle));
 				strcpy(who->Player.Serial, DAT_00ABFF7C);
-				who->Set_Country(Session.FUN_0069B700());
-				who->Set_Color(Session.FUN_0069B720());
+				who->Set_Country(Session.Chosen_House());
+				who->Set_Color(Session.Chosen_Color());
 				who->Set_Start(-2);
 				who->Set_Team(-2);
 				who->Slot.Unknown77 = 1;
@@ -1168,7 +1168,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			mode->vt_entry_68();
-			Session.FUN_0069B8C0();
+			Session.Assign_Random_Choices();
 			PumpGameopts(true, true);
 			Send_Slot_Names();
 			mode->vt_entry_64();
@@ -2077,8 +2077,8 @@ int __fastcall Request_To_Join(int index, char flag)
 	packet.Command = NET_QUERY_JOIN;
 	strcpy(packet.Name, Session.Handle);
 	strcpy(packet.Serial, DAT_00ABFF7C);
-	packet.PlayerInfo.House = Session.FUN_0069B700();
-	packet.PlayerInfo.Color = Session.FUN_0069B720();
+	packet.PlayerInfo.House = Session.Chosen_House();
+	packet.PlayerInfo.Color = Session.Chosen_Color();
 	packet.PlayerInfo.MinVersion = VerNum.Min_Version();
 	packet.PlayerInfo.MaxVersion = VerNum.Max_Version();
 	packet.PlayerInfo.CheatCheck = RulesID;
@@ -2237,8 +2237,8 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 		mypacket.Command = NET_ANSWER_PLAYER;
 		strcpy(mypacket.Name, Session.Handle);
 		strcpy(mypacket.Serial, DAT_00ABFF7C);
-		mypacket.PlayerInfo.House = Session.FUN_0069B700();
-		mypacket.PlayerInfo.Color = Session.FUN_0069B720();
+		mypacket.PlayerInfo.House = Session.Chosen_House();
+		mypacket.PlayerInfo.Color = Session.Chosen_Color();
 		mypacket.PlayerInfo.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		mypacket.PlayerInfo.Slot = Session.LocalSlot;
 		mypacket.PlayerInfo.Flag = Session.LocalSlot == DAT_008316A4;
@@ -2450,7 +2450,7 @@ static void Get_Join_Responses(void)
 		if (Session.GPacket.Command == NET_CONFIRM_JOIN) {
 			if (JoinState != JOIN_CONFIRMED) {
 				wcscpy(Session.GameName, Narrow_To_Wide(Session.GPacket.Name));
-				Session.FUN_0069B760(Session.GPacket.PlayerInfo.House, false);
+				Session.Set_Side(Session.GPacket.PlayerInfo.House, false);
 				Session.Set_Color(Session.GPacket.PlayerInfo.Color, false);
 				JoinState = JOIN_CONFIRMED;
 				Session.HostAddress = Session.GAddress;
@@ -2460,8 +2460,8 @@ static void Get_Join_Responses(void)
 				who = new NodeNameType;
 				memset(who, 0, sizeof(*who));
 				wcscpy(who->Name, Narrow_To_Wide(Session.Handle));
-				who->Set_Country(Session.FUN_0069B700());
-				who->Set_Color(Session.FUN_0069B720());
+				who->Set_Country(Session.Chosen_House());
+				who->Set_Color(Session.Chosen_Color());
 				who->Set_Start(-2);
 				who->Set_Team(-2);
 				DAT_008316A4 = Session.GPacket.PlayerInfo.Flag;

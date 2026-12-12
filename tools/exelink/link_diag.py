@@ -445,9 +445,11 @@ def manifest_includes(objects, rows):
 
 def stage_retail_inputs(objects, objdir, out, placement):
     """The objects in retail order, with each verified per-object code and data restoration staged."""
+    import grouped_aliases
     import native_bss
     import native_callbacks
     import native_comdats
+    import native_cpu_data
     import native_fastmath
     import native_mapgen_literal
     import native_purecall
@@ -457,6 +459,8 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_voc
     import native_vqa_data
     import retail_aliases
+    import prepare
+    from check import decorated_addresses
     from hybrid import Retail
 
     rows = project_rows()
@@ -466,6 +470,9 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
     objects = native_comdats.stage(objects, objdir, out, rows)
     prior = (out / "reconstructed", out / "ordered-comdats")
+    objects = grouped_aliases.stage(objects, objdir, out, prepare.manifest_rows(),
+                                    decorated_addresses(), prior)
+    prior += (out / "folded-aliases",)
     objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
     prior += (out / "retail-aliases",)
     objects = native_purecall.stage(objects, objdir, out, placement, prior)
@@ -474,21 +481,23 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_callbacks.stage(objects, out, rows)
     objects = native_voc.stage(objects, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
+    objects = native_cpu_data.stage(objects, out, read_retail)
     objects = native_fastmath.stage(objects, out)
     objects = native_vqa_data.stage(objects, out)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
+        objects = native_readonly_literals.stage_tile_patch_weight(objects, out, rows, read_retail)
     return objects
 
 
 def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
     import native_astar_data
-    import native_atl_version
     import native_ccini_data
-    import native_dialog_pointers
+    import native_empty_strings
+    from hybrid import Retail
     import native_filename_pools
     import native_guids
     import native_inheritance
@@ -496,10 +505,8 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_rtti
     import native_rules_data
     import native_scalar_data
-    import native_shared_globals
-    import native_table_order
+    import native_wol_data
     import winasm_order
-    from hybrid import Retail
 
     objects = native_rtti.stage(objects, out, placement)
     objects = native_ccini_data.stage(objects, out, placement)
@@ -511,15 +518,10 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_network_ports.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
     rows = project_rows()
-    objects = winasm_order.stage(objects, objdir, out, rows)
-    if paths.RETAIL.is_file():
-        read_retail = Retail(paths.RETAIL).fill
-        objects = native_table_order.stage(objects, out, read_retail)
-        objects = native_dialog_pointers.stage(objects, out, placement, read_retail)
-        objects = native_atl_version.place_dispatch_guid(objects, out, read_retail)
-        objects = native_atl_version.stage(objects, out, read_retail)
-        objects = native_shared_globals.stage(objects, out, rows, read_retail)
-    return objects
+    read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
+    objects = native_wol_data.stage(objects, out, placement, rows)
+    objects = native_empty_strings.stage(objects, out, placement, read_retail)
+    return winasm_order.stage(objects, objdir, out, rows)
 
 
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,

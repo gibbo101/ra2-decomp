@@ -118,7 +118,32 @@ class Object:
         return bytes(self.file_header) + b"".join(headers) + data + b"".join(self.records) + self.strings
 
 
-def check_cut(cpp, section, cut):
+def switch_table_end_of_code(cpp, section, start, end):
+    """Recognize a VC6 switch pointer table and optional byte-index table at a function tail."""
+    labels = {s.index: s.value for s in cpp.coff.symbols
+              if s.section == section.number and s.storage == 6 and start <= s.value < end}
+    relocs = {r.offset: r for r in section.relocs if start <= r.offset < end}
+    references = {labels[r.symbol]: r.offset for r in relocs.values()
+                  if r.type == REL_DIR32 and r.symbol in labels and r.offset < labels[r.symbol]}
+    for table in sorted(references):
+        cursor = table
+        while cursor in relocs:
+            r = relocs[cursor]
+            if r.type != REL_DIR32 or not start <= labels.get(r.symbol, -1) < table:
+                break
+            if section.data[cursor:cursor + 4] != b"\0" * 4:
+                break
+            cursor += 4
+        targets = (cursor - table) // 4
+        if not targets or any(offset >= cursor for offset in relocs):
+            continue
+        tail = section.data[cursor:end].rstrip(b"\x90\xcc")
+        if not tail or (references.get(cursor, table) < table and max(tail) < targets):
+            return table
+    return end
+
+
+def check_cut(cpp, section, cut, *, switch_tables=False):
     """Reject relative instructions and implicit section addends that would cross the cut."""
     section_symbol = cpp.section_definition(section)
     if any(index == section_symbol.index for relocs in cpp.relocations for _, index, _ in relocs):
@@ -132,6 +157,8 @@ def check_cut(cpp, section, cut):
     for symbol, code, start, end in cpp.coff.functions():
         if code.number != section.number or end == start:
             continue
+        if switch_tables:
+            end = switch_table_end_of_code(cpp, section, start, end)
         stop = start
         for instruction in disassembler.disasm(code.data[start:end], start):
             stop = instruction.address + instruction.size

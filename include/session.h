@@ -583,22 +583,22 @@ class SessionClass
 		int Color_Index_To_Scheme(int id);
 		bool Is_Random_Map(void) const;
 		bool Is_Color_Used(int color) const;
-		int FUN_0069B670(void);
+		int Random_Side(void);
 		int Random_Color(void);
-		int FUN_0069B700(void) const;
-		int FUN_0069B720(void) const;
+		int Chosen_House(void) const;
+		int Chosen_Color(void) const;
 		int FUN_0069B740(void) const;
-		void FUN_0069B760(int side, bool random);
+		void Set_Side(int side, bool random);
 		void Set_Color(int color, bool random);
-		void FUN_0069B8C0(void);
+		void Assign_Random_Choices(void);
 		void Resume(void);
 		void Pause(void);
 		unsigned short Player_Port(int connection_id);
 		int Player_To_Slot(int index);
-		int FUN_0069BCC0(char const * name);
-		int FUN_0069BD00(int slot);
+		int Name_To_Slot(char const * name);
+		int Slot_To_Player(int slot);
 		void FUN_0069BD60(void);
-		bool FUN_0069BBE0(void) const;
+		bool Is_In_Game(void) const;
 
 		bool Log_To_File(FILE *out);
 

@@ -22,9 +22,6 @@
 
 #include <cstdio>
 
-static char BaseSectionName[] = "Base";
-char const * const BaseClass::INI_NAME = BaseSectionName;
-
 // SYNTHETIC: GAMEMD 0x0042E430 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0042E460 SYMBOL
