@@ -47,7 +47,7 @@ class NativeImportTests(unittest.TestCase):
             path = Path(folder) / "kernel32.lib"
             path.write_bytes(thunk_library(LAYOUT[0]))
             self.assertEqual(archive_symbols(path), {"_Named@4", "__imp__Named@4", "_Ordinal@0", "__imp__Ordinal@0"})
-            for (name, member), entry in zip(archive_members(path), LAYOUT[0].entries):
+            for (name, member), entry in zip(archive_members(path), LAYOUT[0].entries, strict=True):
                 self.assertEqual(name, "kernel32.dll")
                 obj = CoffObject(member)
                 thunk = obj.sections[0]
