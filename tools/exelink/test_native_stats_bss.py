@@ -68,13 +68,20 @@ class StatsBSSTests(unittest.TestCase):
 
     def test_orders_both_runs_and_retains_relocations(self):
         staged = stage(self.objects, self.out, self.placement)
-        for src, dst, size, anchor, offset in ((self.objects[0], staged[0], 164, "_c89E920", 32),
+        for src, dst, size, anchor, offset in ((self.objects[0], staged[0], 164, "_c89E920", 8),
                                                (self.objects[1], staged[1], 162, "_s165", 161),
                                                (self.objects[3], staged[3], 180, PACKET, 176)):
             before, after = CoffObject(src.read_bytes()), CoffObject(dst.read_bytes())
             self.assertEqual(len(after.sections[0].data), size)
             self.assertEqual(after.sections[1:], before.sections[1:])
             self.assertEqual([s.value for s in after.symbols if s.name == anchor], [offset])
+        positions = {s.name: s.value for s in CoffObject(staged[0].read_bytes()).symbols}
+        for _, va, _, name, _, owner in self.rows:
+            if owner == "conquer.obj" and 0x0089E918 <= va <= 0x0089E968:
+                self.assertEqual(positions[name], va - 0x0089E918, name)
+        self.assertEqual(positions["_c89E988"], 96)
+        self.assertEqual(positions["_c89E990"], 104)
+        self.assertEqual(positions["_c89E9A0"], 120)
         self.assertEqual(staged[2], self.objects[2])
         self.assertEqual(stage(staged, self.out, self.placement), staged)
 

@@ -7,15 +7,15 @@ from data_layout import normal_name
 from native_bss import reorder
 
 
-# Conquer still owns three exception globals from outside the geometry
-# interval. Keep the four leading aligned constants together and retain
-# the exception return address/time pair before the final coordinate group.
+# Keep the leading geometry and timer block through COORD_NONE in CD
+# order. Preserve the existing pixel scale and cell center offsets, then
+# the other two angles. Conquer also owns three exception globals here.
 CONQUER_GROUPS = (
-    (0x0089E918, 0x0089E958, 0x0089E978, 0x0089E980),
-    (0x0089E920, 0x0089E930, 0x0089E940, 0x0089E948, 0x0089E950,
-     0x0089E960, 0x0089E968, 0x0089E988, 0x0089E9A0),
-    (0x008B3A80, 0x0089E9B0, 0x008B3A7C, 0x008B3A84),
-    (0x0089E990, 0x0089E99C, 0x0089E9A8),
+    (0x0089E918, 0x0089E920, 0x0089E930, 0x0089E940, 0x0089E948,
+     0x0089E950, 0x0089E958, 0x0089E960, 0x0089E968),
+    (0x0089E988, 0x0089E990, 0x0089E99C, 0x0089E9A0),
+    (0x0089E978, 0x0089E980, 0x0089E9A8),
+    (0x008B3A7C, 0x0089E9B0, 0x008B3A80, 0x008B3A84),
 )
 PACKET = "?PacketLater@@3PAXA"
 
