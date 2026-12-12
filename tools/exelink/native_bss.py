@@ -349,11 +349,20 @@ def order_window(raw, entries, window):
 # Each tuple identifies the compiled size, the two original slots by offset
 # and CD address, and the fixed neighbour of the restored definition.
 NEIGHBOR_PAIRS = {
+    "bullettype.obj": (128, 0, 0x0089DEC8, 80, 0x0089DEC0, 0x0089DED0),
     "mouse.obj": (169, 88, 0x00ABF298, 104, 0x00ABF280, 0x00ABF2A0),
+    "partsys.obj": (128, 8, 0x00AC4A48, 48, 0x00AC4A40, 0x00AC4A50),
+    "phoneed.obj": (128, 8, 0x00AC4AD8, 48, 0x00AC4AD0, 0x00AC4AE0),
+    "progress.obj": (264, 48, 0x00AC4F30, 0, 0x00AC4FE8, 0x00AC4F38),
     "radar.obj": (420, 200, 0x00B048F0, 48, 0x00B04970, 0x00B048E8),
     "rules.obj": (136, 80, 0x00B05390, 96, 0x00B05368, 0x00B05398),
     "uicmnds.obj": (264, 252, 0x00B0FE68, 240, 0x00B0FE70, 0x00B0FE6C),
+    "unit.obj": (304, 0, 0x00B1D000, 96, 0x00B1CFF8, 0x00B1D008),
+    "vanim.obj": (128, 8, 0x00B1D178, 48, 0x00B1D170, 0x00B1D180),
+    "vanimtype.obj": (128, 8, 0x00B1D1F8, 48, 0x00B1D1F0, 0x00B1D200),
     "voc.obj": (192, 188, 0x00B1D3A0, 136, 0x00B1D3B0, 0x00B1D3A4),
+    "winstub.obj": (1220, 120, 0x00B730D0, 0, 0x00B73310, 0x00B730D8),
+    "wolpersonainformation.obj": (136, 56, 0x00B73598, 0, 0x00B735C8, 0x00B735A0),
 }
 
 
