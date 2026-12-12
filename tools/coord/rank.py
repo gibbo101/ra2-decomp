@@ -1,5 +1,5 @@
 from shortlist_inputs import finished_addresses
-import csv, bisect, collections, json, sys
+import csv, bisect, collections, sys
 D="data"
 fn=[(int(r["address"],16),int(r["size"])) for r in csv.DictReader(open(f"{D}/functions.csv"))]
 done = finished_addresses(f"{D}/progress.csv")
