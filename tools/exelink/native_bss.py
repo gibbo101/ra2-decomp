@@ -192,6 +192,45 @@ def order_data_only(objects, rows):
             result.append(path)
     return result
 
+# In VC6's _rules.obj these two runs are densely packed in ordinary BSS.
+# Each tuple gives the compiled order and the width of each verified slot.
+RULES_WINDOWS = (
+    (144, (("_LEPTONS_PER_PIXEL", 8), ("_COORD_NONE", 16), ("_CELL_LEPTON_DIAG", 8),
+           ("?AIINI@@3VCCINIClass@@A", 88))),
+    (440, (("?RA2MDINI@@3VCCINIClass@@A", 88), ("_CELL_CENTER_COORD", 12),
+           ("?Rule@@3PAVRulesClass@@A", 4), ("_CELL_SLOPE_ANGLE", 8),
+           ("_BRIDGE_LEPTON_HEIGHT", 4), ("_LEVEL_LEPTON_H", 4))),
+)
+
+
+def order_rules_windows(raw, bindings):
+    """Apply retail order within two closed runs while retaining the compiled BSS extent."""
+    obj = CoffObject(raw)
+    sections = [sec for sec in obj.sections if sec.name == ".bss" and sec.data]
+    if len(sections) != 1 or len(sections[0].data) != 560:
+        return raw
+    offsets = {normal_name(sym.name): sym.value for sym in obj.symbols
+               if sym.section == sections[0].number and sym.name != ".bss"}
+    if offsets.keys() != bindings.keys():
+        return raw
+    targets = {name: (offset, bindings[name][1]) for name, offset in offsets.items()}
+    for start, members in RULES_WINDOWS:
+        end = start
+        for name, width in members:
+            if offsets.get(name) != end or bindings[name][1] != width:
+                return raw
+            end += width
+        cursor = start
+        for name, width in sorted(members, key=lambda member: bindings[member[0]][0]):
+            if cursor % min(width & -width, 8):
+                return raw
+            targets[name] = cursor, width
+            cursor += width
+    # reorder validates the complete symbol inventory, section relocations,
+    # alignment and non-overlap before changing any COFF symbol value.
+    return reorder(raw, targets)
+
+
 def block_entries(raw, entries, extent):
     """Separate verified Commons outside an audited physical BSS block."""
     if extent is None:
@@ -334,6 +373,8 @@ def stage(objects, objdir, out, placement):
                     staged.append(path)
                     continue
                 reordered = reorder(original, bindings, extent, reserved)
+                if reordered == original and path.name == "_rules.obj" and extent is None:
+                    reordered = order_rules_windows(original, bindings)
                 if reordered != original:
                     name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
                     target = out / "retail-bss" / name
