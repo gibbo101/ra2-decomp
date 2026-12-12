@@ -2181,6 +2181,12 @@ address,name,symbol,evidence
 0x00ABEDE0,RECT_NONE,src/mech.cpp::_RECT_NONE,Matched initializer _$E52 in src/mech.cpp initializes it; 4 references in 1 matched function agree
 0x00ABEE60,RECT_NONE,src/milsectmr.cpp::_RECT_NONE,Matched initializer _$E41 in src/milsectmr.cpp initializes it; 4 references in 1 matched function agree
 0x00ABEE78,CELL_LEPTON_DIAG,src/milsectmr.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/milsectmr.cpp initializes it; 4 references in 4 matched functions agree
+0x007DD4F4,_cprintf,src/facing.cpp::_cprintf,The recursive exception diagnostic calls this entry at 0x004C85B5. The 17-byte LIBCMT cprintf.obj wrapper calls _output at 0x007DD505 through the operand at 0x007DD4FE.
+0x0081BABC,_vhpscan,src/ccini.cpp::__vhpscan,"The read at 0x004775B3 indexes three pointers to None, Normal and Strong in declaration order."
+0x0084E738,_defaultconfig,src/vqalib/config.cpp::__defaultconfig,VQA_DefaultConfig copies the VQAConfig at 0x007BE645. All 136 bytes match the initialized object in config.cpp.
+0x0087BF50,_iob,src/jshell.cpp::__iob,The vfprintf call loads stderr at 0x0054A8D0 with a 64-byte addend. The 640-byte FILE table is in the LIBCMT _file.obj contribution.
+0x00ABEED4,MillisecondTimerClass::operator double::has_mmx,src/milsectmr.cpp::_?has_mmx@?1???BMillisecondTimerClass@@QBENXZ@4_NA,The address operand at 0x005B1E55 passes the boolean output of Get_CPU_Type alongside cpu_type.
+0x00B78820,"IndexClass<unsigned int, ToolTip const *>::operator[]::x",src/tooltip.cpp::?x@?4???A?$IndexClass@IPBVToolTip@@@@QBEABQBVToolTip@@ABI@Z@4PBV2@B,The two missing-key paths at 0x007247A7 and 0x007249FA return the address of this static pointer in the const index operator.
 0x00ABEED0,LEVEL_LEPTON_H,src/milsectmr.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/milsectmr.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABEEE0,RECT_NONE,src/missile.cpp::_RECT_NONE,Matched initializer _$E41 in src/missile.cpp initializes it; 4 references in 1 matched function agree
 0x00ABEEF8,CELL_LEPTON_DIAG,src/missile.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/missile.cpp initializes it; 4 references in 4 matched functions agree
