@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
+import native_bss_groups
 from native_bss import block_entries, order_data_only, order_surface_storage, reorder, stage
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
@@ -39,6 +40,47 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
 
 
 class NativeBSSTests(unittest.TestCase):
+
+    def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(24), ["_a", "_b", "_c", "_d"], False))
+        writer.sections.append((".text", 0x60500020, bytes(4), ["_caller"], False, [(0, "_b", REL_DIR32)]))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        offsets = {"_a": 0, "_b": 4, "_c": 8, "_d": 16}
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<I", raw, table + 18 * index + 8, offsets[name])
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+        raw = bytes(raw)
+        entries = [(0x900010, 4, "_a"), (0x900014, 4, "_b"), (0x900000, 8, "_c"), (0x900020, 8, "_d")]
+        run = (0, 16, 0x900010, 0x900000)
+        result = CoffObject(native_bss_groups.order_groups(raw, entries, run))
+        self.assertEqual({s.name: s.value for s in result.symbols if s.name in offsets},
+                         {"_a": 8, "_b": 12, "_c": 0, "_d": 16})
+        self.assertEqual(CoffObject(raw).sections, result.sections)
+        self.assertEqual(native_bss_groups.order_groups(raw, entries[1:], run), raw)
+        self.assertEqual(native_bss_groups.order_groups(raw, entries, (0, 12, 0x900010, 0x900000)), raw)
+        self.assertEqual(native_bss_groups.order_groups(raw, entries, (0, 16, 0x900010, 0x900008)), raw)
+        self.assertEqual(native_bss_groups.order_groups(raw, [(0x900010, 8, "_a"), *entries[1:]], run), raw)
+
+    def test_group_stage_skips_duplicate_owners_and_already_restored_blocks(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / "example.obj"
+            restored = root / "retail-bss" / obj.name
+            bindings = {obj.name: []}
+            with patch.dict(native_bss_groups.RUNS, {obj.name: (0, 8, 1, 2)}):
+                two = [obj, root / "second" / obj.name]
+                self.assertEqual(native_bss_groups.stage(two, root, bindings), two)
+                self.assertEqual(native_bss_groups.stage([restored], root, bindings), [restored])
+                obj.write_bytes(b"input")
+                with patch.object(native_bss_groups, "order_groups", return_value=b"output"):
+                    placed, = native_bss_groups.stage([obj], root, bindings)
+                    self.assertEqual(placed.read_bytes(), b"output")
+                    self.assertEqual(obj.read_bytes(), b"input")
+
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
         raw = reorder(original, BINDINGS)

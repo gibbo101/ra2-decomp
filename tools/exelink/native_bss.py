@@ -5,6 +5,8 @@ from collections import Counter, defaultdict
 import csv
 import struct
 
+import native_bss_groups
+
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
                      read_symbols, section_alignment)
@@ -341,6 +343,7 @@ def stage(objects, objdir, out, placement):
                     target.write_bytes(reordered)
                     path = target
         staged.append(path)
+    staged = native_bss_groups.stage(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
