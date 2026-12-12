@@ -513,7 +513,7 @@ def placeholder_linked(orig: Original, obj: CoffObject, sec, start: int, ours: b
     out = bytearray(ours)
     for r in sec.relocs:
         off = r.offset - start
-        if not 0 <= off <= len(out) - 4:
+        if r.type not in (REL_DIR32, REL_REL32) or not 0 <= off <= len(out) - 4:
             continue
         addend = struct.unpack_from("<i", out, off)[0]
         target = obj.by_index[r.symbol]
@@ -639,13 +639,26 @@ def compare(orig: Original, obj: CoffObject, raw: bytes, address: int, name: str
     return max(partials, key=lambda r: (r.bytes_match, r.ratio))
 
 
-def candidates(obj: CoffObject, name: str) -> list:
-    """The compiled functions an annotation's name can be: an exact symbol, or those its
-    decorations start."""
-    prefixes = mangled(name)
+def symbol_matcher(name: str):
+    """Match exact symbols and whole C names while allowing C++ overloads."""
     if name.startswith("="):
-        return [f for f in obj.functions() if f[0].name == prefixes[0]]
-    return [f for f in obj.functions() if f[0].name.startswith(prefixes)]
+        exact = name[1:]
+        return lambda symbol: symbol == exact
+    prefixes = mangled(name)
+
+    def matches(symbol):
+        # The cdecl prefix "_Open" also starts "_OpenFile". Keep the historical
+        # unnamed-marker fallback, which selects by bytes among C symbols.
+        return symbol.startswith(prefixes) and (
+            not name or symbol.startswith("?") or qualified(symbol) == name)
+
+    return matches
+
+
+def candidates(obj: CoffObject, name: str) -> list:
+    """The compiled functions an annotation's name can identify."""
+    matches = symbol_matcher(name)
+    return [f for f in obj.functions() if matches(f[0].name)]
 
 
 def masm_fill(n: int) -> bytes:
@@ -664,8 +677,18 @@ def asm_object_starts() -> dict[str, list[str]]:
 
 def function_bytes(pick):
     _, sec, start, end = pick
-    relocs = [r for r in sec.relocs if start <= r.offset < end]
-    masked = {r.offset - start + k for r in relocs for k in range(4)}
+    masked = set()
+    for r in sec.relocs:
+        # IMAGE_REL_I386_ABSOLUTE is a no-op. Every masked field must be
+        # checked by ref_checks, which only understands complete 32-bit fields.
+        if r.type == 0 or not start <= r.offset < end:
+            continue
+        off = r.offset - start
+        if r.type not in (REL_DIR32, REL_REL32):
+            raise ValueError(f"Unchecked relocation: unsupported code relocation 0x{r.type:X} at +0x{off:X}")
+        if r.offset + 4 > end:
+            raise ValueError(f"relocation at +0x{off:X} extends past function end")
+        masked.update(range(off, off + 4))
     ours = sec.data[start:end]
     if end in sec.object_starts:
         fill = max((n for n in range(1, 64) if ours.endswith(masm_fill(n))), default=0)
@@ -678,12 +701,15 @@ def function_bytes(pick):
 
 def compare_one(orig, obj, raw, address, name, names, local, pick, score=False) -> Result:
     sym, sec, start, end = pick
-    ours, masked = function_bytes(pick)
     size = orig.sizes.get(address)
     if size is None:
         raise SystemExit(f"0x{address:08X} is not a function start in data/functions.csv")
+    try:
+        ours, masked = function_bytes(pick)
+    except ValueError as error:
+        return Result(address, name, size, end - start, False, sym.name, diff=[str(error)])
     theirs = orig.read(address, size)
-    same = len(ours) == len(theirs) and all(
+    same = len(ours) == len(theirs) == size and all(
         k in masked or a == b for k, (a, b) in enumerate(zip(ours, theirs)))
     res = Result(address, name, size, len(ours), same, sym.name)
 
@@ -753,14 +779,15 @@ def ref_checks(orig, obj, raw, pick, ours: bytes, theirs: bytes, address: int, n
         off = r.offset - start
         if off + 4 > len(theirs):
             continue
-        target_sym = obj.by_index[r.symbol]
-        addend = struct.unpack_from("<i", ours, off)[0] if off + 4 <= len(ours) else 0
         if r.type == REL_DIR32:
-            got = orig.u32(address + off) - addend
+            linked = orig.u32(address + off)
         elif r.type == REL_REL32:
-            got = (address + off + 4 + struct.unpack_from("<i", theirs, off)[0] - addend) & 0xFFFFFFFF
+            linked = address + off + 4 + struct.unpack_from("<i", theirs, off)[0]
         else:
             continue
+        target_sym = obj.by_index[r.symbol]
+        addend = struct.unpack_from("<i", ours, off)[0] if off + 4 <= len(ours) else 0
+        got = (linked - addend) & 0xFFFFFFFF
         status, want = check_ref(orig, obj, raw, target_sym, sec, start, address, got, names, local)
         if status == "unverified" and names and r.type == REL_DIR32:
             body = vftable_type(target_sym.name)
