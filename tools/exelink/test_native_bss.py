@@ -744,6 +744,31 @@ class NativeBSSTests(unittest.TestCase):
 
 
 class PairedExtentsTests(unittest.TestCase):
+    def test_missing_tab_keeps_tactical_size_but_orders_its_groups(self):
+        import native_bss_groups
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "data/native_bss_extents.csv").touch()
+            (root / "data/native_bss_unnamed.csv").write_text(
+                "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
+                "tactical.obj,0x900000,0x900010,8,0x900004:0x90000C\n", encoding="ascii")
+            obj = root / "tactical.obj"
+            obj.write_bytes(fixture())
+            files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
+            image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x100)})
+            symbols = [(".data", 0x90000C, 4, "_first", "bss", obj.name),
+                       (".data", 0x900000, 4, "_second", "bss", obj.name)]
+            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image), \
+                    patch.dict(native_bss_groups.RUNS, {obj.name: (0, 8, 0x90000C, 0x900000)}):
+                path, = stage([obj], root, root / "out", {"symbols": symbols})
+            # The complete extent would grow to 16 bytes. Only its in-place order is safe.
+            changed = CoffObject(path.read_bytes())
+            self.assertEqual(changed.sections, CoffObject(obj.read_bytes()).sections)
+            self.assertEqual({s.name: s.value for s in changed.symbols if s.name in BINDINGS},
+                             {"_first": 4, "_second": 0})
+
     def test_only_accepts_both_extents_together(self):
         from native_bss import paired_extents
 
