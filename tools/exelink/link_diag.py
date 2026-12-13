@@ -511,6 +511,7 @@ def stage_retail_data(objects, objdir, out, placement):
     from hybrid import Retail
     import native_filename_pools
     import native_guids
+    import native_techno_data
     import native_inheritance
     import native_mainopt_data
     import native_network_ports
@@ -529,6 +530,7 @@ def stage_retail_data(objects, objdir, out, placement):
         from hybrid import Retail
         objects = native_serial_data.stage(objects, out, Retail(paths.RETAIL).fill)
     objects = native_scalar_data.stage(objects, out)
+    objects = native_techno_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
     objects = native_astar_data.stage(objects, out)
