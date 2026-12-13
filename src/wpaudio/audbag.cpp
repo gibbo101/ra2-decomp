@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #include "always.h"
 #include "audbag.h"
+#include <string.h>
 #include "ccfile.h"
 #include <windows.h>
-#include <string.h>
 #include <stdlib.h>
 
 // FUNCTION: GAMEMD 0x004011B0
