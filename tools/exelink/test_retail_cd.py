@@ -5,6 +5,7 @@ import struct
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pefile
@@ -64,6 +65,29 @@ class RetailCdTests(unittest.TestCase):
         self.assertEqual(fpo[4:], (3, 310320, 0, end + 272))
         with self.assertRaisesRegex(ValueError, "whole-file SHA-256"):
             retail_cd.reconstruct(image, native=True)
+
+    def test_comparison_includes_padding_after_stripping_native_debug_streams(self):
+        native = bytearray(native_debug_image())
+        section = 0x80 + 24 + 224
+        struct.pack_into("<I", native, section + 8, 0x100)
+        reference = retail_cd.reconstruct_metadata(native, native=True)
+        with patch.object(retail_cd, "RETAIL_SHA256", hashlib.sha256(reference).hexdigest()):
+            self.assertEqual(retail_cd.reconstruct(native, native=True, reference=reference), reference)
+            native[0x1000] ^= 1
+            native[retail_cd.MAPPED_END - 1] ^= 1
+            struct.pack_into("<I", native, section + 8, 0x108)
+            with self.assertRaisesRegex(ValueError, "whole-file SHA-256") as error:
+                retail_cd.reconstruct(native, native=True, reference=reference)
+        message = str(error.exception)
+        self.assertIn("3 differing file bytes", message)
+        self.assertIn("headers: differing bytes 1", message)
+        self.assertIn(".rdata: differing bytes 1, first file offset 0x1000", message)
+        self.assertIn(".rdata padding: differing bytes 1", message)
+        self.assertIn(".rdata virtual size: 264 (CD 256)", message)
+
+    def test_comparison_rejects_a_different_edition(self):
+        with self.assertRaisesRegex(ValueError, "original CD 1.001"):
+            retail_cd.reconstruct(native_debug_image(), native=True, reference=b"another build")
 
     def test_native_strip_rejects_an_unaccounted_trailer(self):
         with self.assertRaisesRegex(ValueError, "unexpected bytes after"):

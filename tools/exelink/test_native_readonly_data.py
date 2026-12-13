@@ -44,6 +44,23 @@ class ReadOnlyDataTests(unittest.TestCase):
             self.assertEqual(native.move_sidebar_constants([sidebar, right, left], root, retail),
                              [sidebar, right, left])
 
+    def test_browser_uses_missing_midl_entries_only_after_verifying_the_full_run(self):
+        browser = b"".join(native.BROWSER_IDS.values())
+        bindings = {name: (0x007F7C20 + i * 16, "symbol_bindings")
+                    for i, name in enumerate(native.BROWSER_IDS)}
+        defined = {"_IID_IWOLBrowserEvent", "_IID_IWOLBrowser", "_CLSID_WOLBrowser"}
+        spans = {0x007F7C20: browser}
+        retail = SimpleNamespace(fill=lambda addr, size: spans.get(addr, b"")[:size])
+        pieces = native.missing_wol_guid_pieces(retail, bindings, defined)
+        self.assertEqual([(p["names"][0], p["va"], p["data"]) for p in pieces], [
+            ("_IID_IWOLBrowserScript", 0x007F7C40, bytes.fromhex("362e994a6a76f94faf048541dc43b2dd")),
+            ("_LIBID_WOLBrowserLib", 0x007F7C50, bytes.fromhex("5660323f6d5bcb4e8603b36116d3f857")),
+        ])
+        bindings["_LIBID_WOLBrowserLib"] = (0, "wrong")
+        self.assertEqual(native.missing_wol_guid_pieces(retail, bindings, defined), pieces[:1])
+        spans[0x007F7C20] = browser[:-1] + bytes(1)
+        self.assertEqual(native.missing_wol_guid_pieces(retail, bindings, defined), [])
+
     def test_wol_fills_the_archived_slots_and_keeps_the_original_contribution(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -63,6 +80,13 @@ class ReadOnlyDataTests(unittest.TestCase):
             spans = {native.WOL_GUIDS - 16: prefix, native.WOL_GUIDS: archive_bytes}
             retail = SimpleNamespace(fill=lambda addr, size: spans.get(addr, b"")[:size])
             with patch.object(native.paths, "ROOT", root):
+                bindings = {name: (native.WOL_GUIDS + 16 * i, "symbol_bindings")
+                            for i, name in enumerate(definitions)}
+                pieces = native.missing_wol_guid_pieces(retail, bindings, selected)
+                self.assertEqual({p["names"][0]: (p["va"], p["data"]) for p in pieces},
+                                 {n: (bindings[n][0], d) for n, d in definitions.items() if n not in selected})
+                name = next(iter(definitions))
+                self.assertEqual(native.missing_wol_guid_pieces(retail, {name: (0, "wrong")}, []), [])
                 staged, = native.restore_wol_guids([wonline], root, retail)
                 updated = Object(staged.read_bytes())
                 self.assertEqual(updated.data, [prefix + archive_bytes])
@@ -70,6 +94,7 @@ class ReadOnlyDataTests(unittest.TestCase):
                                  {name: 16 + 16 * i for i, name in enumerate(definitions)})
                 self.assertEqual(wonline.read_bytes(), original)
                 spans[native.WOL_GUIDS] = bytes(256)
+                self.assertEqual(native.missing_wol_guid_pieces(retail, bindings, selected), [])
                 self.assertEqual(native.restore_wol_guids([wonline], root, retail), [wonline])
 
 

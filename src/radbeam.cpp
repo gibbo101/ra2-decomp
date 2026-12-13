@@ -100,7 +100,7 @@ void RadBeam::Update_All(void)
 			else if (step > 100)
 				step = 100;
 			beam->Set_Segment_Length(step);
-			finished = beam->FUN_00659650();
+			finished = beam->Draw_Pulse();
 		} else if (beam->Type == 2) {
 			if (beam->IsVisible) {
 				if (NonCriticalRandomNumber(0, 99) < int(drop * 100.0)) {
@@ -254,11 +254,11 @@ void RadBeam::Draw_Line(Coord const & from, Coord const & to, short color)
 }
 
 // FUNCTION: GAMEMD 0x00659650
-bool RadBeam::FUN_00659650(void)
+bool RadBeam::Draw_Pulse(void)
 {
 	if (!IsInitialized) {
 		IsInitialized = 1;
-		FUN_006599C0();
+		Compute_Delta();
 	}
 	if (unknown_58 && Owner != NULL) {
 		Coord target;
@@ -268,12 +268,12 @@ bool RadBeam::FUN_00659650(void)
 			target = ((ObjectClass *)Owner)->Target_Coord();
 		}
 		TargetLocation = target;
-		FUN_006599C0();
+		Compute_Delta();
 	}
 	if (IsVisible) {
-		FUN_00659A30();
+		Start_Pass();
 		for (Segment = 0; double(Segment) * SegmentLength < Length; Segment++) {
-			FUN_00659AC0();
+			Compute_Pulse_Step();
 			unsigned short green = Tint.Get_Green();
 			short color = DSurface::Build_Hicolor_Pixel(Tint.Get_Red(), green, Tint.Get_Blue());
 			Draw_Line(PointA, PointB, color);
@@ -293,7 +293,7 @@ bool RadBeam::FUN_00659650(void)
 }
 
 // FUNCTION: GAMEMD 0x006599C0
-void RadBeam::FUN_006599C0(void)
+void RadBeam::Compute_Delta(void)
 {
 	Delta = TargetLocation - SourceLocation;
 	int squared_length = Delta.X * Delta.X + Delta.Y * Delta.Y + Delta.Z * Delta.Z;
@@ -301,7 +301,7 @@ void RadBeam::FUN_006599C0(void)
 }
 
 // FUNCTION: GAMEMD 0x00659A30
-void RadBeam::FUN_00659A30(void)
+void RadBeam::Start_Pass(void)
 {
 	SegmentCount = (int)(Length / SegmentLength);
 	Point3D step(Delta.X, Delta.Y, Delta.Z);
@@ -314,7 +314,7 @@ void RadBeam::FUN_00659A30(void)
 }
 
 // FUNCTION: GAMEMD 0x00659AC0
-void RadBeam::FUN_00659AC0(void)
+void RadBeam::Compute_Pulse_Step(void)
 {
 	double span = (Length < 360.0 ? 360.0 : Length) * 2.0;
 	double i = Segment;

@@ -11,7 +11,7 @@ over real objects or hard-coded addresses are rejected however well they score.
 `docs/AGENTS.md` holds the rules the agents follow and every lesson learned. Pull requests
 from people are just as welcome and go through the same checker and rules (`CONTRIBUTING.md`).
 
-**Status (11 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
+**Status (12 December 2026):** every function in the game is matched or reconstructed. 3.81 MB
 of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its 19,353 functions,
 and the other 6 are hand-written assembly routines reconstructed from the executable. Each function is checked on
 its own, and `tools/exelink/` links the whole executable from our objects, every function and

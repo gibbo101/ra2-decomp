@@ -3,6 +3,48 @@ address,name,symbol,evidence
 0x00886080,CCPalette,?CCPalette@@3VPaletteClass@@A,CCPalette static initializer 0x0040D8A0 in _palette.cpp constructs the PaletteClass at this address
 0x0084E7EC,VerTag,?VerTag@@3PADA,"The VQA playback version, compiler and build date form the $VER$ record; VQA_IDString returns the same playback identification. See TibSun vqalib/vertag.cpp."
 0x0084E838,ReqTag,?ReqTag@@3PADA,The $REQ$Support library 5.0 or better. record follows VerTag and matches VQA_REQUIRES in vqaplayp.h.
+0x007E9500,CLSID_BlowfishObject,_CLSID_BlowfishObject,app.cpp defines this GUID. The matched blowfish.cpp operand at 0x00437F64 points here.
+0x007E9510,LIBID_TiberianSun,_LIBID_TiberianSun,app.cpp defines this GUID. The matched startup.cpp operand at 0x006BB3F7 points here.
+0x007E9530,IID_ILinkStream,_IID_ILinkStream,app.cpp defines this GUID. The matched cstream.cpp operand at 0x004A29E4 points here.
+0x007E9550,IID_IPowerEvents,_IID_IPowerEvents,app.cpp defines this GUID. The matched house.cpp operand at 0x004F64B8 points here. All 3 references agree.
+0x007E9AF0,IID_IAIHouse,_IID_IAIHouse,app.cpp defines this GUID. The matched house.cpp operand at 0x0050405E points here.
+0x007EAEFC,InfantryClass::HumanShape,?HumanShape@InfantryClass@@2QBHB,infantry.cpp defines this static member. The matched infantry.cpp operand at 0x00518F13 points here. Both references agree.
+0x007F7CF0,IID_IStream,_IID_IStream,UUID.LIB defines this GUID. The matched cstream.cpp operand at 0x004A29CD points here.
+0x007F7D00,IID_IPropertySetStorage,_IID_IPropertySetStorage,UUID.LIB defines this GUID. The matched savever.cpp operand at 0x00681302 points here. Both references agree.
+0x00817710,ZGradients,?ZGradients@@3PAUZGradStruct@@A,_zbuffer.cpp defines this global. The matched blit.cpp operand at 0x00437432 points here. Both references agree.
+0x0081D27C,ConnectionClass::Commands,?Commands@ConnectionClass@@1PAPBDA,connect.cpp defines this static member. The matched connect.cpp operand at 0x0048C63C points here.
+0x008205D5,DSurface::OverlappedVideoBlits,?OverlappedVideoBlits@DSurface@@2_NA,dsurface.cpp defines this static member. The matched ddraw.cpp operand at 0x004A3EFA points here. Both references agree.
+0x00822CFC,_special_dialog_flag,?_special_dialog_flag@@3_NA,globals.cpp defines this global. The matched conquer.cpp operand at 0x0048C8FF points here. All 6 references agree.
+0x00822D40,BuildDate,?BuildDate@@3PADA,globals.cpp defines this global. The matched winstub.cpp operand at 0x00777ACC resolves to this base with addend 28.
+0x0083FFD8,SmudgeClass::ToOwn,?ToOwn@SmudgeClass@@0W4HousesType@@A,smudge.cpp defines this static member. The matched smudge.cpp operand at 0x006B4B0D points here. Both references agree.
+0x0084026C,_SineTab,?_SineTab@@3PAHA,sprite.cpp defines this global. The matched sprite.cpp operand at 0x006B8F51 points here.
+0x0084066C,_CosineTab,?_CosineTab@@3PAHA,sprite.cpp defines this global. The matched sprite.cpp operand at 0x006B8F4B points here.
+0x008458B0,UnitClass::Visceroid_Fire_List,?Visceroid_Fire_List@UnitClass@@0PAHA,unit.cpp defines this static member. The matched unit.cpp operand at 0x00736F3B points here.
+0x008458D0,UnitClass::Harvester_Load_List,?Harvester_Load_List@UnitClass@@0PAHA,unit.cpp defines this static member. The matched unit.cpp operand at 0x00740DB7 points here.
+0x00889F5C,AircraftTypeClass::LRotorData,?LRotorData@AircraftTypeClass@@2PBXB,airctype.cpp defines this static member. The matched airctype.cpp operand at 0x0041CB04 points here.
+0x00889F60,AircraftTypeClass::RRotorData,?RRotorData@AircraftTypeClass@@2PBXB,airctype.cpp defines this static member. The matched airctype.cpp operand at 0x0041CB0E points here.
+0x00A83E48,Debug_ScenarioName,?Debug_ScenarioName@@3PADA,globals.cpp defines this global. The matched scenario.cpp operand at 0x00683AEA points here.
+0x00A8EC30,LParam,?LParam@@3HA,globals.cpp defines this global. The matched radio.cpp operand at 0x0065AAAC points here. All 3 references agree.
+0x00A8EC34,TargetScan,?TargetScan@@3HA,globals.cpp defines this global. The matched techno.cpp operand at 0x006F8DF5 points here. Both references agree.
+0x00A8ED91,Just4Fun,?Just4Fun@@3_NA,globals.cpp defines this global. The matched scenario.cpp operand at 0x00687B22 points here.
+0x00A8F1C4,HSVClass::BlackColor,?BlackColor@HSVClass@@0V1@B,hsv.cpp defines this static member. The matched hsv.cpp operand at 0x00517343 points here. All 3 references agree.
+0x00AA0508,IPXConnClass::SendBuf,?SendBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F523 points here.
+0x00AA0530,IPXConnClass::ListenBuf,?ListenBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F51E points here.
+0x00AA055C,IPXConnClass::ListenHeader,?ListenHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F50A points here.
+0x00AA056C,IPXConnClass::PacketLen,?PacketLen@IPXConnClass@@1HA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F529 points here.
+0x00AA0578,IPXConnClass::SendHeader,?SendHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F514 points here.
+0x00ABF3FC,MovieInt1,?MovieInt1@@3HA,movies.cpp defines this global. The matched movies.cpp operand at 0x005BFB8A points here.
+0x00B04E9C,RouterMessage,?RouterMessage@@3URouterMessageType@@A,rocket2.cpp defines this global. The matched rocket2.cpp operand at 0x0066410C points here. All 5 references agree.
+0x00B1D144,UnitTypeClass::SmallVisceroidShapes,?SmallVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x0074749D points here.
+0x00B1D148,UnitTypeClass::LargeVisceroidShapes,?LargeVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x007474A7 points here.
+0x00B1D4E0,Voxel256Array,?Voxel256Array@@3PAEA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BD4 points here.
+0x00B2D5EC,Voxel16BitColors,?Voxel16BitColors@@3PAGA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BF7 points here.
+0x00B2FB58,VPLLUTCount,?VPLLUTCount@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BB6 points here.
+0x00B2FB74,VPLRemapStart,?VPLRemapStart@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BA2 points here.
+0x00B43178,VPLUnused,?VPLUnused@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BBB points here.
+0x00B4317C,VPLRemapEnd,?VPLRemapEnd@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BAC points here.
+0x00B73554,UnusedWindow,?UnusedWindow@@3PAUHWND__@@A,winstub.cpp defines this global. The matched display.cpp operand at 0x004AE6B1 points here. Both references agree.
+0x00B78160,AllowNegativeY,?AllowNegativeY@@3_NA,wwmous.cpp defines this global. The matched wwmous.cpp operand at 0x007B9DC0 points here.
 0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
 0x00B05584,StillUpdating,?StillUpdating@@3_NA,Animate_Score_Objs at 0x00690360 clears this byte and ScorePrintClass::Update at 0x00690D60 sets it
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
@@ -236,6 +278,9 @@ address,name,symbol,evidence
 0x007E841C,Dropship_Screen::_loadout_slot_ys,_?_loadout_slot_ys@?1??Dropship_Screen@@YIXXZ@4QAY124$$CBHA,Complete 180-byte literal table equals original .rdata; SHA-256 ca19e5e09e594cc59c7be5fd0fd723dc630ac4f31c3b48968f11aa27b93974d7.
 0x007E84D0,Dropship_Screen::_green_light_ys,_?_green_light_ys@?1??Dropship_Screen@@YIXXZ@4QBHB,Complete 16-byte literal table equals original .rdata; SHA-256 c48fe75b2d30b0504b1711fd307431f1235d6c2bf6cde0baf9d825c33dd6e141.
 0x007E840C,Dropship_Screen::_pilot_chance,_?_pilot_chance@?1??Dropship_Screen@@YIXXZ@4MB,Complete 4-byte float equals original .rdata; SHA-256 8b35fe1a9b331dc0217e0419be35288af59676e9c57022a334110ab0e4799df4.
+0x007E3318,AnimClass::Flaming_Guy_AI::_max_distance,src/anim.cpp::_?_max_distance@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB,VC6 emits this local at +0 in the 12-byte anim constant run. The sequence is unique in YR at 0x007E3318 and RA2 at 0x0079C048.
+0x007E331C,AnimClass::Flaming_Guy_AI::_max_tries,src/anim.cpp::_?_max_tries@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB,VC6 emits this local at +4 in the 12-byte anim constant run. The sequence is unique in YR at 0x007E3318 and RA2 at 0x0079C048.
+0x007E3320,AnimClass::Flaming_Guy_AI::_frame_divisor,src/anim.cpp::_?_frame_divisor@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB,VC6 emits this local at +8 in the 12-byte anim constant run. The sequence is unique in YR at 0x007E3318 and RA2 at 0x0079C048.
 0x007E8380,Dropship_Screen::_cameo_count,src/dropship.cpp::_?_cameo_count@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
 0x007E8384,Dropship_Screen::_cameo_x,src/dropship.cpp::_?_cameo_x@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
 0x007E8388,Dropship_Screen::_cameo_y,src/dropship.cpp::_?_cameo_y@?1??Dropship_Screen@@YIXXZ@4HB,Matches the ordered 140-byte block of VC6 /Z7 Dropship_Screen constants.
@@ -274,11 +319,22 @@ address,name,symbol,evidence
 0x007E8410,Dropship_Screen::_pilot_x,src/dropship.cpp::_?_pilot_x@?1??Dropship_Screen@@YIXXZ@4HB,VC6 /Z7 emits the same 4 bytes between the verified pilot chance and loadout slot table.
 0x007E8414,Dropship_Screen::_pilot_y,src/dropship.cpp::_?_pilot_y@?1??Dropship_Screen@@YIXXZ@4HB,VC6 /Z7 emits the same 4 bytes between the verified pilot chance and loadout slot table.
 0x007E8418,Dropship_Screen::_pilot_delay,src/dropship.cpp::_?_pilot_delay@?1??Dropship_Screen@@YIXXZ@4HB,VC6 /Z7 emits the same 4 bytes between the verified pilot chance and loadout slot table.
+0x007E84E0,Draw_Cost::_width,src/dropship.cpp::_?_width@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4HB,The seven trailing constants in the 396-byte VC6 /Z7 Dropship contribution match this retail interval and its base RA2 counterpart.
+0x007E84E4,Draw_Cost::_height,src/dropship.cpp::_?_height@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4HB,The seven trailing constants in the 396-byte VC6 /Z7 Dropship contribution match this retail interval and its base RA2 counterpart.
+0x007E84E8,Draw_Unit_Info::_xpos,src/dropship.cpp::_?_xpos@?1??Draw_Unit_Info@@YIXPAVSurface@@PAVConvertClass@@PAVTechnoTypeClass@@_N@Z@4HB,The seven trailing constants in the 396-byte VC6 /Z7 Dropship contribution match this retail interval and its base RA2 counterpart.
+0x007E84EC,Draw_Unit_Info::_ypos,src/dropship.cpp::_?_ypos@?1??Draw_Unit_Info@@YIXPAVSurface@@PAVConvertClass@@PAVTechnoTypeClass@@_N@Z@4HB,The seven trailing constants in the 396-byte VC6 /Z7 Dropship contribution match this retail interval and its base RA2 counterpart.
+0x007E84F0,Draw_Unit_Info::_width,src/dropship.cpp::_?_width@?1??Draw_Unit_Info@@YIXPAVSurface@@PAVConvertClass@@PAVTechnoTypeClass@@_N@Z@4HB,The seven trailing constants in the 396-byte VC6 /Z7 Dropship contribution match this retail interval and its base RA2 counterpart.
+0x007E84F4,Draw_Unit_Info::_height,src/dropship.cpp::_?_height@?1??Draw_Unit_Info@@YIXPAVSurface@@PAVConvertClass@@PAVTechnoTypeClass@@_N@Z@4HB,The seven trailing constants in the 396-byte VC6 /Z7 Dropship contribution match this retail interval and its base RA2 counterpart.
+0x007E84F8,Draw_Unit_Info::_offset,src/dropship.cpp::_?_offset@?1??Draw_Unit_Info@@YIXPAVSurface@@PAVConvertClass@@PAVTechnoTypeClass@@_N@Z@4HB,The seven trailing constants in the 396-byte VC6 /Z7 Dropship contribution match this retail interval and its base RA2 counterpart.
 0x00820328,Dropship_Screen::_drop_btn_names,_?_drop_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All three original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x00820334,Dropship_Screen::_green_btn_names,_?_green_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All four original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x0087E8A4,AlphaBuffer,?AlphaBuffer@@3PAVABuffer@@A,YRpp Drawing.h ABuffer::Instance at 0x87E8A4; data/symbols.csv agrees; existing real ABuffer type constructor and Fill contracts
+0x0089E7C5,CellClass::Draw_Shroud_Or_Fog_Shape::shapes_loaded,src/ra2asm/cell.asm::_?shapes_loaded@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA,The two retail operands at +0x07 and +0x18 in 0x0047EFE0 independently address this private definition.
+0x0089E794,CellClass::Draw_Shroud_Or_Fog_Shape::shadow_shapes,src/ra2asm/cell.asm::_?shadow_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x2A and +0x51 in 0x0047EFE0 independently address this private definition.
+0x0089E790,CellClass::Draw_Shroud_Or_Fog_Shape::fog_shapes,src/ra2asm/cell.asm::_?fog_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x34 and +0x46 in 0x0047EFE0 independently address this private definition.
 0x00887644,DepthBuffer,?DepthBuffer@@3PAVZBuffer@@A,YRpp Drawing.h ZBuffer::Instance at 0x887644; data/symbols.csv agrees; existing real ZBuffer type
 0x00887314,LogicalSurface,?LogicalSurface@@3PAVSurface@@A,YRpp Surface.h DSurface::Temp at 0x887314; independently matched GScreenClass::Input 0x004F4320 saves/restores LogicalSurface around Buttons->Input
+0x00840A70,AudioAllowed,?AudioAllowed@@3HA,Parse_Command_Line clears the flag for -noaudio at operand 0x0052F6DC. The load at 0x0052BBC3 passes it to audio initialization. The base RA2 counterpart is AudioAllowed at 0x007F4CC8.
 0x008A00A0,SurfacesRestored,?SurfacesRestored@@3_NA,Independent matched MSEngine::Restore_And_Advance 0x005D1E50 stores byte 1 at 0x008A00A0; matched Title_Screen_Restore 0x00532100 tests and clears same byte; same source global SurfacesRestored
 0x0069E740,SHPStruct::GetPixels,?GetPixels@SHPStruct@@QBEPAEH@Z,Independently matched complete 152-byte SHPStruct::GetPixels body and all 14 shapipe annotations with the YRpp unsigned-byte pointer return contract; existing layout and calling convention unchanged.
 0x00887300,SidebarSurface,,TibSun SidebarSurface (_surface.h); YRpp DSurface::Sidebar; read by 0x0069DEB0
@@ -635,11 +691,19 @@ address,name,symbol,evidence
 0x00B048E0,BriefingButtonShape,,"same global as Red Alert 2 1.006 0x00AB6350 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048F8,IsOptionsButtonShapeLoaded,,"same global as Red Alert 2 1.006 0x00AB6368 (inferred: referenced by matched src/radar.cpp (3 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048AC,OptionsButtonShape,,"same global as Red Alert 2 1.006 0x00AB6318 (inferred: referenced by matched src/radar.cpp (4 references)), which RedAlert2 rebuilds byte for byte"
+0x007F5BE0,LowResWidth,?DAT_007F5BE0@@3HA,LoadProgressMgr::Compute_Rects selects the 640-pixel width when VideoModeWidth is 640. CD operand 0x00552B22 corresponds to RA2 1.006 operand 0x005359F2 at value address 0x007ADD68.
+0x007F5BE4,StandardResWidth,?DAT_007F5BE4@@3HA,LoadProgressMgr::Compute_Rects selects the 800-pixel width outside low-resolution mode. CD operand 0x00552B2F corresponds to RA2 1.006 operand 0x005359FF at value address 0x007ADD6C.
+0x007F5BEC,LowResHeight,?DAT_007F5BEC@@3HA,LoadProgressMgr::Compute_Rects pairs this 480-pixel height with LowResWidth. CD operand 0x00552B40 corresponds to RA2 1.006 operand 0x00535A10 at value address 0x007ADD74.
+0x007F5BF0,StandardResHeight,?DAT_007F5BF0@@3HA,LoadProgressMgr::Compute_Rects pairs this 600-pixel height with StandardResWidth. CD operand 0x00552B47 corresponds to RA2 1.006 operand 0x00535A17 at value address 0x007ADD78.
+0x007F5BF4,WideScreenHeight,?DAT_007F5BF4@@3HA,GadgetClass::Extract_Gadget_At initializes its search rectangle with WideScreenThreshold and this 768-pixel height. CD operand 0x004E15AA corresponds to RA2 1.006 operand 0x004CF29A at value address 0x007ADD7C.
+0x007F5BFC,TabBarHeight,?DAT_007F5BFC@@3HA,TabClass::AI uses this 32-pixel height minus two for its mouse area. The sidebar adds the same height at 0x006A516F. CD operand 0x006D06E8 corresponds to RA2 1.006 operand 0x006A0F98 at value address 0x007ADD84.
 0x007F5BF8,SidebarWidth,,"same global as Red Alert 2 1.006 0x007ADD80 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B04A00,BriefingButtonRect,,"same global as Red Alert 2 1.006 0x00AB6468 (inferred: referenced by matched src/radar.cpp (28 references), which RedAlert2 rebuilds byte for byte"
 0x00B048C8,OptionsButtonRect,,"same global as Red Alert 2 1.006 0x00AB6338 (inferred: referenced by matched src/radar.cpp (24 references), which RedAlert2 rebuilds byte for byte"
-0x008391F4,BriefingButtonShapeName,,"same global as Red Alert 2 1.006 0x007EE064 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
-0x008391F8,OptionsButtonShapeName,,"same global as Red Alert 2 1.006 0x007EE068 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
+0x008391F4,BriefingButtonShapeName,?BriefingButtonShapeName@@3PBDB,Radar loads DIPLOBTN.SHP at operand 0x00652F46. Base RA2 uses the same filename pointer at 0x007EE064.
+0x008391F8,OptionsButtonShapeName,?OptionsButtonShapeName@@3PBDB,Radar loads OPTBTN.SHP at operand 0x00652F67. Base RA2 uses the same filename pointer at 0x007EE068.
+0x00833654,DBAK6440_PCX_Filename,?DAT_00833654@@3PBDB,ODCacheImages caches dbak6440.pcx at operand 0x0061F211. The background draw retrieves the same filename at 0x006222B3. The corresponding RA2 pointer is at 0x007E8D1C.
+0x00833674,SDWRNANM_SHP_Filename,?DAT_00833674@@3PBDB,The branch for control 0x71C loads SDWRNANM.SHP at operand 0x006039FC. Its pointer follows TMBTTN.SHP in both YR and base RA2 at 0x007E8D3C.
 0x00B0FA68,RadarAnimShape,,"same global as Red Alert 2 1.006 0x00AC1070 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00B0F9E0,RadarFrameShape,,"same global as Red Alert 2 1.006 0x00AC0FF0 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00753580,Remove_Speech_Hold,?Remove_Speech_Hold@@YIXXZ,Matched 33-byte speech hold decrement; volatile counter accesses verified across vox.
@@ -653,6 +717,7 @@ address,name,symbol,evidence
 0x00778130,IME_Close,,"same function as Red Alert 2 1.006 0x007380C0 (compiled from src/winstub.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00778150,IME_Close_Alt,,"same function as Red Alert 2 1.006 0x007380E0 (compiled from src/winstub.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00B73570,IMEResult,,"same global as Red Alert 2 1.006 0x00B263F8 (inferred: referenced by matched src/winstub.cpp (3 reference), which RedAlert2 rebuilds byte for byte"
+0x00B73560,_MouseCaptured,?DAT_00B73560@@3_NA,TibSun winstub.cpp saves MouseCursor->Is_Captured() in _MouseCaptured on focus loss. The CD store operand at 0x007773E9 and restore test at 0x0077745F address the same byte named in both debug strings.
 0x00B73561,_MouseWheel,,"same global as Red Alert 2 1.006 0x00B263E9 (inferred: referenced by matched src/winstub.cpp (3 reference), which RedAlert2 rebuilds byte for byte"
 0x00B7354C,ProgramIcon,,"same global as Red Alert 2 1.006 0x00B263D4 (inferred: referenced by matched src/winstub.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
 0x00B73548,ProgramCursor,,"same global as Red Alert 2 1.006 0x00B263D0 (inferred: referenced by matched src/winstub.cpp (1 reference), which RedAlert2 rebuilds byte for byte"
@@ -800,6 +865,9 @@ address,name,symbol,evidence
 0x00884E80,BlackPalette,?BlackPalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D900 initializes this 256-entry PaletteClass
 0x00885180,WaypointPalette,?WaypointPalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D9A0 initializes this 256-entry PaletteClass
 0x00885780,GamePalette,?GamePalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D8C0 initializes this 256-entry PaletteClass
+0x0083645C,SnowExtensionPointer,,Points to SNO at 0x00836470. Base RA2 has the same three extension pointers at 0x007EB5DC in snow/temperate/palette order.
+0x00836460,TemperateExtensionPointer,,Points to TEM at 0x0083646C. The corresponding base RA2 slot at 0x007EB5E0 points to TEM.
+0x00836464,PaletteExtension,?PaletteExtension@@3PBDB,SchemeLibrary::Generate reads this pointer at operand 0x0062764C to append PAL. The base RA2 palette module names its corresponding pointer PaletteExtension.
 0x00885A80,OriginalPalette,?OriginalPalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D940 initializes this 256-entry PaletteClass
 0x00885D80,WhitePalette,?WhitePalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D920 initializes this 256-entry PaletteClass
 0x00886380,SchemePalette,?SchemePalette@@3VPaletteClass@@A,The named palette initializer in src/_palette.cpp at 0x0040D8E0 initializes this 256-entry PaletteClass
@@ -958,7 +1026,13 @@ address,name,symbol,evidence
 0x00B77E28,g_GameStarted,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; OnGameStart sets 2 where TibSun L3662 sets true; Handle_Preview_Download/Poke_The_Host '!DAT_00B77E28' = TibSun 'if (g_GameStarted)'; debug ""Local user leaving channel after game start""; RA2 widens it to an int with values 0..2"
 0x00B76AE0,g_GameChannelList,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
 0x00B77E0C,g_ActiveLadder,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291): '= &WDT dict' in the WDT branch, '= &General dict' otherwise = TibSun L1330/1336"
-0x0084A234,g_GameSKU,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) else-branch 'sku = DAT_0084A234' = TibSun 'sku = g_GameSKU'; OnGameStart 'SKU_TS = DAT_0084A234' = TibSun L3636; initialised .data (0x2900); DAT_ also referenced in src/mpcoop.cpp
+0x0084A1BC,g_ServerType,?DAT_0084A1BC@@3HA,TibSun wonline.cpp resets g_ServerType to -1 and sets it before TXT_REQ_CHANLIST. Reset_WOL_Globals and Join_WOL_Lobby write -1 and 0x29 at operands 0x00780530 and 0x00787BFF.
+0x0084A210,g_HasJoinedLobby,?DAT_0084A210@@3DA,Join_WOL_Lobby reads this flag before Join_Lobby at 0x00787CEF and sets it at 0x00787D24. The base RA2 handler uses g_HasJoinedLobby in both places.
+0x0084A23C,g_LastJoinedGameIndex,?DAT_0084A23C@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
+0x0084A240,g_LastSelectedGameIndex,?DAT_0084A240@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
+0x00B77E78,g_LastSelectedGameName,?DAT_00B77E78@@3PADA,WOL_Main_Dialog_Proc clears this buffer on initial selection at 0x0078C122 and compares and copies the selected channel name at 0x0078C12F and 0x0078C1AA.
+0x0084A234,g_GameSKU,?g_GameSKU@@3HA,Reset_WOL_Globals reads the product identifier at operand 0x00780455. The field starts at 0x2900 in YR and 0x2100 at 0x007FD370 in base RA2.
+0x0084A248,g_WaitDialogDelay,?DAT_0084A248@@3HA,WOL_Waiting_Dialog_Proc passes this 7000 ms delay to SetTimer for timer 0x45 (operand 0x00792D94). The paired base RA2 handler reads 0x007FD384 at 0x0074D67F.
 0x0084A24C,TCPStateNames,?TCPStateNames@@3PAY0CA@DA,Thirteen 32-byte writable labels after the WOL port follow MIB TCP state indices 0 through 12 from ? to DELETE_TCB. The CD spells state 4 SEN_RECEIVED.
 0x00B761A8,g_LadderServerHost,,"OnServerList FUN_007A41C0 'LAD' branch strcpy(X, host) = TS 2789; FUN_00799D30 RequestLadderList/RequestHighscore(X, DAT_00B77A90, ...) = TS 3376 RequestLadderList(g_LadderServerHost, g_LadderServerPort, ...)"
 0x00B73E1C,g_Lobbies,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) TXT_LOB_1.. loads = TibSun L1377; Handle_User_Leave lobby-name printf = TibSun L4731
@@ -977,7 +1051,7 @@ address,name,symbol,evidence
 0x00B77DC0,g_IgnoreNetStatus,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot between g_GameStartRequested and g_ShowMOTD; confirmed: Initialize_Wonline (Login_WOL head) sets 1 = TibSun L4970, Logout_WOnline sets 1 = TibSun L4806, OnNetStatus gate = TibSun L4146"
 0x00B77DD0,g_ChannelCount,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot = TibSun L1405; Handle_User_Leave '= 0' = TibSun L4738; Leave_Channel / Join_Lobby wait loop
 0x00B77DEC,g_GameStartRequested,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; SetPlayerAccepted (FUN_0077E900) '!DAT_00B77DEC ... RequestGameStart; = true' = TibSun L8982 pattern
-0x0084A238,g_PlaintextPassword,,Initial .data value 1 matches '= true'; StoreLogin 3rd arg in Login_WOL (TS 5954); login dlg sets true on edit/clear and false after GetNick pass (TS 5938/5946)
+0x0084A238,g_PlaintextPassword,?g_PlaintextPassword@@3_NA,Connect_To_Server reads this flag at operand 0x00786585 for RequestConnection. Both YR and base RA2 initialize the flag to true after the SKU.
 0x00B77AC0,SnmpUtilMemFreePtr,,"Find_Local_Address GetProcAddress(snmpapi_dll,""SnmpUtilMemFree"") L6996; same Westwood routine as Renegade/Generals"
 0x00B768C0,g_BattleClansLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st ladder clear; static-init order (1st of 3 ladder dicts)
 0x00B77D80,g_GeneralLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 'g_ActiveLadder = &DAT_00B77D80' in else branch = TibSun L1336; static-init order 3rd
@@ -1005,7 +1079,7 @@ address,name,symbol,evidence
 0x00B778F0,SnmpUtilMemAllocPtr,,"Find_Local_Address GetProcAddress(snmpapi_dll,""SnmpUtilMemAlloc"") L6995 = Westwood's own Renegade NAT.cpp / Generals GameSpyGameInfo.cpp routine (same 4 pointers, same NULL test)"
 0x00B779CC,g_TargetServerIndex,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot after g_CurrentServerIndex; confirmed: OnServerList X = CurrentServerIndex = TibSun L2754; Request_WDT_Server_List = 0 = TibSun L10261
 0x00B77DD8,g_JoinLobbyNow,,"Westwood debug string ""Setting g_JoinLobbyNow, Guest"" right before 'DAT_00B77DD8 = 1' in Handle_User_Leave; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot = TibSun L1414"
-0x00B76520,g_ChanListQueue,,Request_Channel_List RequestChannelList then addTail(type) = TibSun WOL_Wait_Callback (L1343 vs TibSun L1087) L1108; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291); static-init order
+0x00B76520,g_ChanListQueue,?g_ChanListQueue@@3V?$ArrayList@I@@A,Request_Channel_List RequestChannelList then addTail(type) = TibSun WOL_Wait_Callback (L1343 vs TibSun L1087) L1108; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291); static-init order
 0x00B7646C,g_NextWDTStatePollTime,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 'time+86400' = TibSun L1310; WOL_Wait_Callback (L1343 vs TibSun L1087) 'time > X: X = time+30; Get_WDT_State_Silent()' = TibSun L1237
 0x00B76234,g_AllowPage,,Read/Write_WOL_Settings 'AllowPage' = TibSun L733/747; Apply_WOL_Settings SetFindPage 2nd arg = TibSun L764
 0x00B779F0,g_AllowFind,,Read/Write 'AllowFind'; SetFindPage 1st arg
@@ -1026,7 +1100,7 @@ address,name,symbol,evidence
 0x00B7792C,SnmpExtensionInitPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionInit"") L6993; same Westwood routine as Renegade/Generals"
 0x00B76678,SnmpExtensionQueryPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionQuery"") L6994; same Westwood routine as Renegade/Generals"
 0x00B77E2C,g_RecievingPreview,,Handle_Preview_Download L7390-7392 set true/false around Receive_Random_Map_Preview() = TibSun L9861-9863 g_RecievingPreview
-0x0084A1B8,g_ShowMOTD,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= 1' slot = TibSun L1362; .data initialised 1 like TibSun; OnConnection ""if (X) MOTD"" = TibSun L3063"
+0x0084A1B8,g_ShowMOTD,?g_ShowMOTD@@3DA,Reset_WOL_Globals sets the flag at operand 0x007804F9. OnConnection tests it at 0x007A5559 before displaying the message of the day.
 0x00B736CC,WDT_TERRITORY_LOBBY_INDEXES,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset(-1) right after the g_Lobbies loads = TibSun L1384
 0x00B76E38,g_LadderPos,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= 1' = TibSun L1412 (only reset-to-1 in the block); OnLadderList
 0x00B77E00,g_RuleCRC,,GetINIHash 1st operand = TibSun L920; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= Get_Rule_Unique_ID()' = TibSun L1428
@@ -1038,7 +1112,7 @@ address,name,symbol,evidence
 0x00B77EA8,prev_stat,,"OnProgressUpdate: 'if (time(NULL) - X != 0) { ...; X = time(NULL); }' = TS 2565-2567 prev_stat; a function-local static in TibSun, not a global"
 0x00B77EA4,icons_loaded,,OnConnection gametype-icon block guarded and set (src 11331/11351 = ts 3036/3059); a function-local static in TibSun
 0x00B75E50,_tername,,"Pick_Lobby: 'X = _wcsdup(wide_name)' after ini.Get_String(buf,""Name"",""A territory"",...) = TS 5371-5372 '_tername = strdup(name)'; a function-local static in TibSun, not a global"
-0x0084A1C0,g_ListIconHeight,,"CChatEventSink::OnConnection: GetGametypeInfo(type, DAT_0084A1C0, ...) (src 11344) = GetGametypeInfo(gtype, g_ListIconHeight, ...) (ts 3052); exe initial value 14 = TibSun initializer"
+0x0084A1C0,g_ListIconHeight,?g_ListIconHeight@@3HA,OnConnection reads the initial icon height of 14 at operand 0x007A54F8 for GetGametypeInfo. The same field is at 0x007FD304 in base RA2.
 0x00B77A8C,g_Col_ChanName,,"FUN_00781480 (game-list part of Draw_Channel_List): text cell ""name n/m"" with ColorSystem/ColorNoJoin when full (src 2023) = ts 1652 MAKEWPARAM(g_Col_ChanName,...); cell order name/icon/private/ping matches ts 1652-1685"
 0x00B778D0,g_Col_ChanIcon,,"FUN_00781480 icon cell woltrny/wolclan/gt18 (src 2039) = ts 1667 MAKEWPARAM(g_Col_ChanIcon,...) with the same three surfaces"
 0x00B778CC,g_Col_ChanPrivate,,"FUN_00781480 wolpriv.pcx / INVALID cell (src 2050) = ts 1676 MAKEWPARAM(g_Col_ChanPrivate,...)"
@@ -1479,6 +1553,12 @@ address,name,symbol,evidence
 0x00A9F91C,InterpolationPaletteChanged,?InterpolationPaletteChanged@@3_NA,Src/interpal.cpp .bss places all 5 referenced symbols at one offset from the exe's; 5 references in 3 matched functions agree
 0x00A9FFA8,WavePhaseSpeed,?WavePhaseSpeed@@3NA,Matched initializer _$E130 in src/ionblast.cpp initializes it; 5 references in 3 matched functions agree
 0x00ABBED0,IsoTilePalette,?IsoTilePalette@@3VPaletteClass@@A,Matched initializer _$E191 in src/isotype.cpp initializes it; 5 references in 4 matched functions agree
+0x0081B1E0,CampScoreHostPCX,?CampScoreHostPCX@@3PADA,Points to wolhost.pcx at 0x0081B2B8. The load at 0x0046FA22 passes this pointer to SurfaceCache.GetSurface.
+0x0081B1E4,CampScoreAcceptPCX,?CampScoreAcceptPCX@@3PADA,Points to wolacpt.pcx at 0x0081B2AC. The load at 0x0046FA3B passes this pointer to SurfaceCache.GetSurface.
+0x0083126C,Net2HostPCX,,Points to wolhost.pcx at 0x0081B2B8. Immediately before Net2IsGameListActive. The corresponding base RA2 pointer is at 0x007E6994.
+0x00831270,Net2AcceptPCX,,Points to wolacpt.pcx at 0x0081B2AC. Immediately before Net2IsGameListActive. The corresponding base RA2 pointer is at 0x007E6998.
+0x008316CC,NetShareHostPCX,?NetShareHostPCX@@3PADA,Points to wolhost.pcx at 0x0081B2B8. The load at 0x005EA37A passes this pointer to SurfaceCache.GetSurface.
+0x008316D0,NetShareAcceptPCX,?NetShareAcceptPCX@@3PADA,Points to wolacpt.pcx at 0x0081B2AC. The load at 0x005EA3AD passes this pointer to SurfaceCache.GetSurface.
 0x00831274,Net2IsGameListActive,?Net2IsGameListActive@@3_NA,Its 1 initial bytes in src/netdlg2.cpp equal the exe's here; 5 references in 3 matched functions agree
 0x00887420,VoxelShadowLightVector,?VoxelShadowLightVector@@3VVector3@@A,5 references across 3 translation units agree on this base
 0x007F7C70,IID_IPersist,_IID_IPersist,4 references across 4 translation units agree on this base
@@ -3220,6 +3300,7 @@ address,name,symbol,evidence
 0x007F4188,ONE_RAD,src/tactical.cpp::_ONE_RAD,Its 8 initial bytes in src/tactical.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00B0CEA8,CELL_CENTER_COORD,src/tactical.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/tactical.cpp initializes it; 3 references in 1 matched function agree
 0x007F43C0,ONE_RAD,src/taction.cpp::_ONE_RAD,Its 8 initial bytes in src/taction.cpp equal the exe's here; src/taction.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007F43C8,TActionClass::TAction_METEOR_SHOWER::_scale,src/taction.cpp::_?_scale@?1??TAction_METEOR_SHOWER@TActionClass@@AAE_NPAVHouseClass@@PAVObjectClass@@PAVTriggerClass@@ABVCell@@@Z@4HB,The CodeView object emits the meteor scatter scale of 70 immediately after ONE_RAD. The complete 20-byte TAction sequence is unique in YR at 0x007F43B8 and in RA2 at 0x007AC5D8.
 0x00B0E6C8,CELL_CENTER_COORD,src/taction.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/taction.cpp initializes it; 3 references in 1 matched function agree
 0x007F44A8,ONE_RAD,src/tag.cpp::_ONE_RAD,Its 8 initial bytes in src/tag.cpp equal the exe's here; src/tag.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00B0E738,COORD_NONE,src/tag.cpp::_COORD_NONE,Matched initializer _$E35 in src/tag.cpp initializes it; 3 references in 1 matched function agree
@@ -3866,6 +3947,13 @@ address,name,symbol,evidence
 0x007ED7E0,MapGeneratorClass::Seed_Vegetation::green,src/mapgen.cpp::_?green@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 1 matched function agree
 0x007ED7E8,MapGeneratorClass::Seed_Vegetation::sand,src/mapgen.cpp::_?sand@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 1 matched function agree
 0x007ED800,MapGeneratorClass::Get_Forest_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Forest_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
+0x007ED720,RMGLandType1MinimumFraction,?DAT_007ED720@@3NB,Seed_Land_Type1 uses the lower bound on the land fraction (0.45). YR operand 0x0059AFEF and base RA2 operand 0x0057C7CF read the same double. Base RA2 storage: 0x007A5C58.
+0x007ED728,RMGLandType1MaximumFraction,?DAT_007ED728@@3NB,Seed_Land_Type1 uses the upper bound on the land fraction (0.5). YR operand 0x0059AFE9 and base RA2 operand 0x0057C7C9 read the same double. Base RA2 storage: 0x007A5C60.
+0x007ED730,RMGLandType1ChunkFraction,?DAT_007ED730@@3NB,Seed_Land_Type1 uses the fraction used to cap the generated chunk size (0.03). YR operand 0x0059B009 and base RA2 operand 0x0057C7E9 read the same double. Base RA2 storage: 0x007A5C68.
+0x007ED740,RMGLandType2MinimumFraction,?DAT_007ED740@@3NB,Seed_Land_Type2 uses the lower bound on the land fraction (0.15). YR operand 0x0059B246 and base RA2 operand 0x0057CA26 read the same double. Base RA2 storage: 0x007A5C78.
+0x007ED748,RMGLandType2MaximumFraction,?DAT_007ED748@@3NB,Seed_Land_Type2 uses the upper bound on the land fraction (0.2). YR operand 0x0059B240 and base RA2 operand 0x0057CA20 read the same double. Base RA2 storage: 0x007A5C80.
+0x007ED750,RMGLandType2ChunkFraction,?DAT_007ED750@@3NB,Seed_Land_Type2 uses the fraction used to cap the generated chunk size (0.06). YR operand 0x0059B263 and base RA2 operand 0x0057CA43 read the same double. Base RA2 storage: 0x007A5C88.
+0x007ED990,RMGRegionFillFloor,?DAT_007ED990@@3NB,Seed_Land_Type0 uses the floor added to the random region fill fraction (0.45). YR operand 0x0059AE87 and base RA2 operand 0x0057C667 read the same double. Base RA2 storage: 0x007A5ED0.
 0x007ED808,MapGeneratorClass::Get_Tile_Patch_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Tile_Patch_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x007ED818,MapGeneratorClass::Get_Urban_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Urban_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x0082B1B0,MapGeneratorClass::Generate_Rural_Buildings::_names,src/mapgen.cpp::_?_names@?1??Generate_Rural_Buildings@MapGeneratorClass@@QAEXABVCell@@@Z@4PAPBDA,In src/mapgen.cpp its; 2 references in 1 matched function agree
@@ -4367,7 +4455,7 @@ address,name,symbol,evidence
 0x00846034,VeinholeMonsterClass::AI::_state_loop_stage,src/vein.cpp::_?_state_loop_stage@?1??AI@VeinholeMonsterClass@@UAEXXZ@4PAHA,Its 16 initial bytes in src/vein.cpp equal the exe's here; src/vein.cpp .data places all 6 referenced symbols at one offset from the exe's; 2 references in 1 matched function agree
 0x00845F54,VeinholeMonsterClass::AI::_state_to_mouth_frame,src/vein.cpp::_?_state_to_mouth_frame@?1??AI@VeinholeMonsterClass@@UAEXXZ@4PAY0N@HA,Its 208 initial bytes in src/vein.cpp equal the exe's here; src/vein.cpp .data places all 6 referenced symbols at one offset from the exe's; 2 references in 1 matched function agree
 0x00846358,Version_Name::empty,src/version.cpp::_?empty@?1??Version_Name@@YIPBDXZ@4_NA,Its 4 initial bytes in src/version.cpp equal the exe's here; 2 references in 1 matched function agree
-0x008463B8,AbilityName,src/version.cpp::_AbilityName,In src/version.cpp its; 2 references in 1 matched function agree
+0x008463B8,AbilityName,src/veteran.cpp::_AbilityName,Ability_From_Name indexes the 18-entry table at 0x008463B8.
 0x00B1D398,LEPTONS_PER_PIXEL,src/voc.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/voc.cpp initializes it; 2 references in 2 matched functions agree
 0x00B1D330,RAD_60,src/voc.cpp::_RAD_60,Matched initializer _$E14 in src/voc.cpp initializes it; 2 references in 2 matched functions agree
 0x00B1D2F8,RAD_90,src/voc.cpp::_RAD_90,Matched initializer _$E17 in src/voc.cpp initializes it; 2 references in 2 matched functions agree
@@ -6140,12 +6228,28 @@ address,name,symbol,evidence
 0x00639210,Planning_Find_Node,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x20db90 Planning_Find_Node (src/m85/src/planmgr.cpp); unique pair, similarity 0.9857, shape 0.9655; meastes/redalert2-decomp's RA2 1.006 twin is also named Planning_Find_Node"
 0x0063CFC0,Planning_Bright_Color,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x211930 ?Planning_Bright_Color@@YIHPAVTechnoClass@@@Z (src/m85/src/planmgr.cpp); unique pair, similarity 0.9778, shape 0.8911; meastes/redalert2-decomp's RA2 1.006 twin is also named Planning_Bright_Color"
 0x00659590,RadBeam::Draw_Line,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x22cdb0 ?Draw_Line@RadBeam@@QAEXABVCoord@@0F@Z (src/m85/src/radbeam.cpp); unique pair, similarity 0.9831, shape 0.9593; meastes/redalert2-decomp's RA2 1.006 twin is also named RadBeam::Draw_Line"
+0x00659650,RadBeam::Draw_Pulse,,meastes and RobinDigitalPro use this name in RA2. Update_All dispatches type 1 here and type 2 to Draw_Swing. The type 1 loop draws one line per segment.
+0x006599C0,RadBeam::Compute_Delta,,meastes and RobinDigitalPro use this name in RA2. Subtracts SourceLocation from TargetLocation and stores the length of the resulting vector.
+0x00659A30,RadBeam::Start_Pass,,"meastes and RobinDigitalPro use this name in RA2. Initializes the segment count, step vector, starting point, amplitude and tint before the pulse loop."
+0x00659AC0,RadBeam::Compute_Pulse_Step,,meastes and RobinDigitalPro use this name in RA2. Computes the endpoints and tint of one pulse segment. Its DegreesToRadians reference pairs with RA2 1.006 at 0x00635C30.
 0x0069B690,SessionClass::Random_Color,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x268bf0 ?Random_Color@SessionClass@@QAEHXZ (src/m85/src/session.cpp); unique pair, similarity 0.8889, shape 0.989; same class and the same signature as ours"
+0x0069B670,SessionClass::Random_Side,,meastes and RobinDigitalPro use this name in RA2. RandomHumanCountryIndex and the AI country loop use this for a random country. YR draws directly from 0 through 9.
+0x0069B700,SessionClass::Chosen_House,,meastes and RobinDigitalPro use this name in RA2. Returns -2 for a random selection and House otherwise. The lobby sends the result as the player's house.
+0x0069B720,SessionClass::Chosen_Color,,meastes and RobinDigitalPro use this name in RA2. Returns -2 for a random selection and PrefColor otherwise. The lobby sends the result as the player's color.
+0x0069B760,SessionClass::Set_Side,,"meastes and RobinDigitalPro use this name in RA2. Records Side and Side2 in House and idxSide2, preserving the random choice for Chosen_House. Set_Color does the same for color."
+0x0069B8C0,SessionClass::Assign_Random_Choices,,meastes and RobinDigitalPro use this name in RA2. Resolves random countries and colors for human and AI slots before play. YR also handles observers and saves the local color.
+0x0069BBE0,SessionClass::Is_In_Game,,"meastes and RobinDigitalPro use this name in RA2. Returns CurrentlyInGame, which Resume sets and Pause clears. OwnerDraw and the load dialog both test it."
+0x0069BCC0,SessionClass::Name_To_Slot,,meastes and RobinDigitalPro use this name in RA2. Searches the eight session slots by name. The port allocator looks up both peers with it.
+0x0069BD00,SessionClass::Slot_To_Player,,"meastes uses this name in RA2 1.006. Matches the name in Slots[slot] against Players to find the player index, reversing Player_To_Slot."
 0x00709550,TechnoClass::Distribute_Fire,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2c9970 ?Distribute_Fire@TechnoClass@@QAEXXZ (src/m85/src/techno.cpp); unique pair, similarity 0.8973, shape 0.9676; same class and the same signature as ours"
 0x0070DC60,TechnoClass::Has_Turret_Weapons,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2cd950 ?Has_Turret_Weapons@TechnoClass@@QAE_NXZ (src/m85/src/techno.cpp); unique pair, similarity 1.0, shape 0.8889; same class and the same signature as ours"
 0x0070E1E0,TechnoClass::Is_Valid_Weapon_Index,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2cdb50 ?Is_Valid_Weapon_Index@TechnoClass@@QAEHH@Z (src/m85/src/techno.cpp); unique pair, similarity 0.973, shape 0.925; our independently typed signature equals the RA2 decorated one"
 0x00718B70,TeleportLocomotionClass::Pick_Arrival,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2d5b20 ?Pick_Arrival@TeleportLocomotionClass@@QAE_NABVCoord@@@Z (src/m85/src/teleport.cpp); unique pair, similarity 0.8887, shape 0.9855; our independently typed signature equals the RA2 decorated one"
 0x0072E1B0,Relayout_Interface_Art,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2e83a0 ?Relayout_Interface_Art@@YIXHH@Z (src/m85/src/txtlabel2.cpp); unique pair, similarity 1.0, shape 0.8911; our independently typed signature equals the RA2 decorated one"
+0x0084E864,CPUModel,_CPUModel,Detect_MMX_Availability stores bits 7 through 4 of the leaf 1 EAX result here. Get_CPU_Type_Name uses the classifier that reads this byte at 0x004E61CA and 0x004E6230.
+0x0082FD5C,MPScoreControls,src/mpscore.cpp::_MPScoreControls,The multiplayer score dialog indexes eight rows of five control IDs. All 160 bytes agree with the base RA2 table at 0x007E5518.
+0x0082FDFC,MPScoreHeaderIDs,src/mpscore.cpp::_DAT_0082FDFC,The multiplayer score dialog reads these two control IDs at 0x005C9D8E and passes them to GetDlgItem before assigning the header surfaces.
+0x0082FE04,MPScorePlayerFlagIDs,src/mpscore.cpp::_DAT_0082FE04,The indexed load at 0x005C9E4F selects a player flag control for GetDlgItem. The preceding header loop also compares its end pointer with this address at 0x005C9DC5.
 0x00844BC0,DAT_00844BC0,?DAT_00844BC0@@3PBDB,Retail filename slot points to 0x008454C0 (MPLS.PAL) between the neighboring shell resource filename pointers.
 0x00844CBC,DAT_00844CBC,?DAT_00844CBC@@3PBDB,Retail filename slot points to 0x008451BC (FSBCSM.SHP) between the neighboring shell resource filename pointers.
 0x00844CC0,DAT_00844CC0,?DAT_00844CC0@@3PBDB,Retail filename slot points to 0x008451B0 (FSBCLG.SHP) between the neighboring shell resource filename pointers.
@@ -6164,7 +6268,7 @@ address,name,symbol,evidence
 0x007ED898,RMGRandomScale,?RMGRandomScale@@3NB,meastes' RA2 1.006 tree names its twin 0x007A5DD0 RMGRandomScale; 4 twin function pairs reference the two at the same operand (YR 0x0058BE20~RA2 0x0056D720 1.0; YR 0x0058BEA0~RA2 0x0056D7A0 1.0; YR 0x0058C320~RA2 0x0056DC20 1.0)
 0x0082A944,BridgeSideFacings,?BridgeSideFacings@@3PAW4FacingType@@A,meastes' RA2 1.006 tree names its twin 0x007E0454 BridgeSideFacings; 3 twin function pairs reference the two at the same operand (YR 0x00582D70~RA2 0x00564B60 1.0; YR 0x00584E50~RA2 0x00566C30 1.0; YR 0x005851B0~RA2 0x00566F90 0.991)
 0x00839530,DegreesToRadians,?DegreesToRadians@@3NA,meastes' RA2 1.006 tree names its twin 0x007EE398 DegreesToRadians; 2 twin function pairs reference the two at the same operand (YR 0x00659AC0~RA2 0x00635C30 1.0; YR 0x00659FF0~RA2 0x00636130 1.0)
-0x0084A1C4,g_BuddyColumns,?g_BuddyColumns@@3HA,meastes' RA2 1.006 tree names its twin 0x007FD308 g_BuddyColumns; 2 twin function pairs reference the two at the same operand (YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079E520~RA2 0x00758750 0.998)
+0x0084A1C4,g_BuddyColumns,?g_BuddyColumns@@3HA,meastes' RA2 1.006 tree names its twin 0x007FD308 g_BuddyColumns; 2 twin function pairs reference the two at the same operand (YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079E520~RA2 0x00758750 0.998); six 32-bit column positions at 0x0084A1C4 match the RA2 table at 0x007FD308 byte for byte.
 0x0084A1E0,PlayerDialogValues,src/wonline.cpp::_PlayerDialogValues,The four connection ranks and eight readiness checkbox IDs occupy twelve consecutive integers. Rank lookups use the player slot and can read into the IDs.
 0x0084A1F0,g_PlayerCheckBoxIDs,,The readiness dialog indexes the eight checkbox IDs beginning at PlayerDialogValues + 4.
 0x00A80220,WhiteColor,?WhiteColor@@3VRGBClass@@A,meastes' RA2 1.006 tree names its twin 0x00AB6849 WhiteColor; 4 twin function pairs reference the two at the same operand (YR 0x00434500~RA2 0x00431CC0 1.0; YR 0x00434CD0~RA2 0x00432490 0.99; YR 0x00635830~RA2 0x006125D0 1.0)
@@ -6182,7 +6286,7 @@ address,name,symbol,evidence
 0x00AC11AC,LobbyHardAIEntry,?LobbyHardAIEntry@@3PAUNodeNameType@@A,meastes' RA2 1.006 tree names its twin 0x00A72D3C LobbyHardAIEntry; 4 twin function pairs reference the two at the same operand (YR 0x005E87A0~RA2 0x005C86E0 1.0; YR 0x005E8A20~RA2 0x005C8950 1.0; YR 0x005E8BF0~RA2 0x005C8B20 1.0)
 0x00AC11B0,LobbyWaitingEntry,?LobbyWaitingEntry@@3PAUNodeNameType@@A,meastes' RA2 1.006 tree names its twin 0x00A72D40 LobbyWaitingEntry; 4 twin function pairs reference the two at the same operand (YR 0x005E87A0~RA2 0x005C86E0 1.0; YR 0x005E8A20~RA2 0x005C8950 1.0; YR 0x005E8BF0~RA2 0x005C8B20 1.0)
 0x00AC11B4,LobbyObserverEntry,?LobbyObserverEntry@@3PAUNodeNameType@@A,meastes' RA2 1.006 tree names its twin 0x00A72D44 LobbyObserverEntry; 4 twin function pairs reference the two at the same operand (YR 0x004E3B90~RA2 0x004D16D0 1.0; YR 0x004E4820~RA2 0x004D2300 1.0; YR 0x004E48E0~RA2 0x004D23C0 1.0)
-0x00AC4C68,PlanningMouseDown,?PlanningMouseDown@@3UPoint2DStruct@@A,meastes' RA2 1.006 tree names its twin 0x00A76728 PlanningMouseDown; 3 twin function pairs reference the two at the same operand (YR 0x00637070~RA2 0x00613E10 1.0; YR 0x0063AAC0~RA2 0x00617860 1.0; YR 0x0063AB00~RA2 0x006178A0 1.0)
+0x00AC4C68,PlanningMouseDown,?PlanningMouseDown@@3VPoint2D@@A,meastes' RA2 1.006 tree names its twin 0x00A76728 PlanningMouseDown; 3 twin function pairs reference the two at the same operand (YR 0x00637070~RA2 0x00613E10 1.0; YR 0x0063AAC0~RA2 0x00617860 1.0; YR 0x0063AB00~RA2 0x006178A0 1.0)
 0x00AC50FC,SavedUnitCounts,?SavedUnitCounts@@3PAHA,meastes' RA2 1.006 tree names its twin 0x00A76B74 SavedUnitCounts; 2 twin function pairs reference the two at the same operand (YR 0x006475F0~RA2 0x00623B00 0.989; YR 0x0064BDD0~RA2 0x006282D0 1.0)
 0x00B0FE68,TypeSelectKeyTime,?TypeSelectKeyTime@@3IA,meastes' RA2 1.006 tree names its twin 0x00AC1340 TypeSelectKeyTime; 2 twin function pairs reference the two at the same operand (YR 0x00732CA0~RA2 0x006F7650 1.0; YR 0x00732CC0~RA2 0x006F7670 1.0)
 0x00B736F4,g_MatchPingsReceived,?g_MatchPingsReceived@@3HA,meastes' RA2 1.006 tree names its twin 0x00B26568 g_MatchPingsReceived; 3 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1330~RA2 0x0075B590 1.0; YR 0x007A40F0~RA2 0x0075DF30 0.98)
@@ -6413,6 +6517,13 @@ address,name,symbol,evidence
 0x00B04970,CELL_DIAG_SLOPE_ANGLE,src/radar.cpp::_CELL_DIAG_SLOPE_ANGLE,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049F4,BRIDGE_LEPTON_HEIGHT,src/radar.cpp::_BRIDGE_LEPTON_HEIGHT,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
 0x00B049E8,CELL_CENTER_COORD,src/radar.cpp::_CELL_CENTER_COORD,Radar geometry initializer sequence at 0x00652680 through 0x00652850 retains the same retail targets
+0x007F7520,IID_IRTPatcher,_IID_IRTPatcher,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F7530,IID_IRTPatcherEvent,_IID_IRTPatcherEvent,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75A0,IID_IChat2,_IID_IChat2,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75B0,IID_IChat2Event,_IID_IChat2Event,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75C0,LIBID_WOLAPILib,_LIBID_WOLAPILib,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F75D0,CLSID_RTPatcher,_CLSID_RTPatcher,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
+0x007F7610,CLSID_Chat2,_CLSID_Chat2,Tiberian Sun wolapi_i.c supplies all 16 contiguous GUIDs in this order. The original 16 bytes here match the archived definition.
 0x007F7540,IID_IChat,_IID_IChat,The 16 bytes in the WOL type library match the GUID at this address. 0x7853c2 in src/wonline.cpp references it.
 0x007F7550,IID_IChatEvent,_IID_IChatEvent,The 16 bytes in the WOL type library match the GUID at this address. 0x785460 in src/wonline.cpp references it.
 0x007F7560,IID_IDownload,_IID_IDownload,The 16 bytes in the WOL type library match the GUID at this address. 0x785588 in src/wonline.cpp references it.
@@ -6601,7 +6712,23 @@ address,name,symbol,evidence
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x00A8ED90,VisceroidsAsSnoBees,?VisceroidsAsSnoBees@@3_NA,OriginalCheats at 0x00825C28 points its PENGO entry at this byte; Cheat_Disable and Cheat_Key_Process use the table state pointers
 0x00ABECA0,seed_text,src/mapgen.cpp::_?seed_text@?1??Set_Settings@MapSeedClass@@QAEXPAUHWND__@@@Z@4PADA,MapSeedClass::Set_Settings at 0x00596E50 formats Seed and sends the same buffer to the dialog; the base RA2 function uses a 24-byte static buffer.
-0x0082B058,DAT_0082B058,?DAT_0082B058@@3PAPBDA,Retail slots at 0x0082B058 and 0x0082B05C point to TXT_THEATER_TEMPERATE and TXT_THEATER_SNOW between the resource and time-of-day string tables.
+0x0082B034,MapSeedMapTypeLabels,?DAT_0082B034@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by MapType at CD operand 0x00597052. All 5 pointers resolve in order from TXT_MAP_ARCHIPELAGO to TXT_MAP_MOUNTAINOUS.
+0x0082B048,MapSeedResourceLabels,?DAT_0082B048@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Resources at CD operand 0x005971C7. All 4 pointers resolve in order from TXT_RESOURCE_LOW to TXT_RESOURCE_EXTREME.
+0x0082B058,MapSeedTheaterLabels,?DAT_0082B058@@3PAPBDA,Retail slots at 0x0082B058 and 0x0082B05C point to TXT_THEATER_TEMPERATE and TXT_THEATER_SNOW between the resource and time-of-day string tables.
+0x0082B060,MapSeedTimeOfDayLabels,?DAT_0082B060@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Time at CD operand 0x00596EF3. All 4 pointers resolve in order from TXT_TIME_MORNING to TXT_TIME_NIGHT.
+0x0082B070,MapSeedMapSizeLabels,?DAT_0082B070@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Width at CD operand 0x00596FA1. All 4 pointers resolve in order from TXT_MAPSIZE_SMALL to TXT_MAPSIZE_VERY_LARGE.
+0x0082B080,MapSeedCliffsMin,?DAT_0082B080@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cliffs by map type at CD operand 0x005972E6.
+0x0082B094,MapSeedCliffsMax,?DAT_0082B094@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Cliffs by map type at CD operand 0x005972DF.
+0x0082B0A8,MapSeedWaterAmountMin,?DAT_0082B0A8@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for WaterAmount by map type at CD operand 0x00597272.
+0x0082B0BC,MapSeedWaterAmountMax,?DAT_0082B0BC@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for WaterAmount by map type at CD operand 0x0059726B.
+0x0082B0D0,MapSeedAccessibilityMax,?DAT_0082B0D0@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Accessibility by map type at CD operand 0x005972C2.
+0x0082B0F8,MapSeedCitiesMax,?DAT_0082B0F8@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Cities by map type at CD operand 0x005972A5.
+0x0082B10C,MapSeedHillsMin,?DAT_0082B10C@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Hills by map type at CD operand 0x0059728F.
+0x0082B120,MapSeedHillsMax,?DAT_0082B120@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Hills by map type at CD operand 0x00597288.
+0x0082B138,MapGenUrbanBuildingNames,?DAT_0082B138@@3PAPBDA,The CD operand at 0x005A65CB addresses the 18 urban type names from CITY01 to CITY18 in src/mapgen.cpp. All pointers and strings match in order.
+0x0082B180,MapGenUrbanUnitNames,?DAT_0082B180@@3PAPBDA,The CD operand at 0x005A69DB addresses the 7 urban type names from CIV1 to CAR in src/mapgen.cpp. All pointers and strings match in order.
+0x00ABED18,MapSeedAccessibilityMin,?DAT_00ABED18@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Accessibility by map type at CD operand 0x005972C9.
+0x00ABED40,MapSeedCitiesMin,?DAT_00ABED40@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cities by map type at CD operand 0x005972AC.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
 0x00B75E58,PlayerState,src/wonline.cpp::?PlayerState@<unnamed>@@3UReadinessDialogState@1@A,WOL server reset and copies address the first member. The cell initializer and player-ready stores independently identify offsets 248 and 252.
 0x00845550,LastGroupSelectionTime,?LastGroupSelectionTime@@3HA,0x007311C0 stores timeGetTime() after testing the elapsed time for repeated group selection
@@ -6610,14 +6737,22 @@ address,name,symbol,evidence
 0x0084555C,LastCheerFrame,?LastCheerFrame@@3HA,0x00730F30 compares this frame plus MaximumCheerRate with Frame and updates it when sending ALL_CHEER
 0x00845560,LastSelectedHealthStatus,?LastSelectedHealthStatus@@3HA,0x00733380 cycles from this status and selects units by GetHealthStatus() before storing the chosen status
 0x00845564,LastSelectedVeterancyLevel,?LastSelectedVeterancyLevel@@3HA,0x007336C0 cycles from this level and filters by Veterancy.Remaining_Levels() before storing the chosen level
+0x007F7C20,IID_IWOLBrowserEvent,_IID_IWOLBrowserEvent,First of five consecutive identifiers in EA Renegade Code/WOLBrowser/WOLBrowser_i.c. WebBrowser::QueryInterface compares this event IID.
 0x007F7C30,IID_IWOLBrowser,_IID_IWOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
+0x007F7C40,IID_IWOLBrowserScript,_IID_IWOLBrowserScript,Third of the five identifiers in EA Renegade Code/WOLBrowser/WOLBrowser_i.c. All 80 bytes match in order at 0x007F7C20.
+0x007F7C50,LIBID_WOLBrowserLib,_LIBID_WOLBrowserLib,Fourth of the five identifiers in EA Renegade Code/WOLBrowser/WOLBrowser_i.c immediately before CLSID_WOLBrowser.
 0x007F7C60,CLSID_WOLBrowser,_CLSID_WOLBrowser,3 references across 3 matched functions agree on this data address including 0x00773450 and 0x00773590.
 0x0081B9B0,_pipscales,src/ccini.cpp::__pipscales,4 references across 2 matched functions agree on this data address including 0x00474940 and 0x004749B0.
+0x007E4C50,ActionName,?ActionName@@3QBQBDB,All 73 table entries match the action names in ccini.cpp. Three operands in CCINIClass::Get_ActionType identify the base.
+0x0081DA28,LandName,?LandName@@3PAPBDA,All 12 entries match const.cpp. Land_From_Name and Name_From_Land reference this base.
+0x0081DA58,SpeedName,?SpeedName@@3PAPBDA,All eight entries match const.cpp. Speed_From_Name and Name_From_Speed reference this base.
+0x008421D8,SubtitleAlignments,?SubtitleAlignments@@3PAUSubtitleAlignment@@A,Parse_Position operands at 0x006CA6D3 and 0x006CA6E3 and 0x006CA716 address this table. The wide strings and the NULL entry with the Center value match.
 0x0081DA78,LayerName,?LayerName@@3PAPBDA,3 references across 2 matched functions agree on this data address including 0x0048E050 and 0x0048E090.
 0x008333BC,OverlayClass::ToOwn,?ToOwn@OverlayClass@@0W4HousesType@@A,3 references across 2 matched functions agree on this data address including 0x005FC380 and 0x005FC570.
 0x00839644,Random3Class::Mix1,?Mix1@Random3Class@@1PAHA,3 references across 3 matched functions agree on this data address including 0x0065C6D0 and 0x0065C8B0.
 0x00839694,Random3Class::Mix2,?Mix2@Random3Class@@1PAHA,3 references across 3 matched functions agree on this data address including 0x0065C6D0 and 0x0065C8B0.
 0x0087E7F0,threadHandle,src/wpaudio/audplay.cpp::_threadHandle,3 references across 2 matched functions agree on this data address including 0x00407550 and 0x00407780.
+0x0087E7F4,threadId,src/wpaudio/audplay.cpp::_threadId,AudioStreamerInit passes this DWORD to CreateThread as its thread ID output at 0x004075FA and stores the returned handle at 0x0087E7F0. Base RA2 uses the corresponding pair at 0x00831504 and 0x00831500.
 0x0087E820,threadCreated,src/wpaudio/audplay.cpp::_threadCreated,3 references across 2 matched functions agree on this data address including 0x00407550 and 0x00407780.
 0x0087E878,drv_ref,src/wpaudio/drv_dsnd.cpp::_drv_ref,9 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
 0x0087E898,thread_created,src/wpaudio/drv_dsnd.cpp::_thread_created,4 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
@@ -6655,3 +6790,18 @@ address,name,symbol,evidence
 0x0067BAC0,TGet_Class<InfantryTypeClass>,?TGet_Class@@YIPAVInfantryTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714DE7 targets the earlier verified Rules COMDAT
 0x0067BD30,TGet_Class<AircraftTypeClass>,?TGet_Class@@YIPAVAircraftTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
 0x0087F6D0,ObserverSidebarDrawer,?ObserverSidebarDrawer@@3PAVConvertClass@@A,Sidebar constructs this conversion table from the observer palette and uses it to draw the observer logo and flags. The pointer follows the other conversion tables in CD storage.
+0x007E9AD0,LocomotionClass::CLSIDs::Rocket,?Rocket@CLSIDs@LocomotionClass@@2U_GUID@@B,The compiled 16-byte Rocket CLSID equals the retail GUID. The operands at 0x006633E2 and 0x006BD213 independently agree.
+0x00833658,RADTRANS_SHP_Filename,,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.
+0x0083365C,BTRANSTP_SHP_Filename,,CD 1.001 points to BTRANSTP.SHP at 0x008336DC. The corresponding base RA2 pointer is at 0x007E8D24 in the same ordered run.
+0x00833660,BTRANSMD_SHP_Filename,,CD 1.001 points to BTRANSMD.SHP at 0x008336CC. The corresponding base RA2 pointer is at 0x007E8D28 in the same ordered run.
+0x00833664,BTRANSBT_SHP_Filename,,CD 1.001 points to BTRANSBT.SHP at 0x008336BC. The corresponding base RA2 pointer is at 0x007E8D2C in the same ordered run.
+0x00833668,AMBTTN_SHP_Filename,,CD 1.001 points to AMBTTN.SHP at 0x008336B0. The corresponding base RA2 pointer is at 0x007E8D30 in the same ordered run.
+0x0083366C,SMBTTN_SHP_Filename,,CD 1.001 points to SMBTTN.SHP at 0x008336A4. The corresponding base RA2 pointer is at 0x007E8D34 in the same ordered run.
+0x00833670,TMBTTN_SHP_Filename,,CD 1.001 points to TMBTTN.SHP at 0x00833698. The corresponding base RA2 pointer is at 0x007E8D38 in the same ordered run.
+0x0084A1C8,g_BuddyColumns[1],?DAT_0084A1C8@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the mode cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 1 at 0x007FD30C.
+0x0084A1CC,g_BuddyColumns[2],?DAT_0084A1CC@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the password cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 2 at 0x007FD310.
+0x0084A1D0,g_BuddyColumns[3],?DAT_0084A1D0@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the game type cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 3 at 0x007FD314.
+0x0084A1D4,g_BuddyColumns[4],?DAT_0084A1D4@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the status cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 4 at 0x007FD318.
+0x0084A1D8,g_BuddyColumns[5],?DAT_0084A1D8@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the ping cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 5 at 0x007FD31C.
+0x00B765F0,g_BuddyNameWidth,?DAT_00B765F0@@3HA,The initializer stores g_BuddyColumns[1] - g_BuddyColumns[0] - 4 through operand 0x0077CE21. Buddy_Dialog_Proc reads the width at operand 0x0079E64A. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyNameWidth for this column.
+0x00B73E3C,g_BuddyStatusWidth,?DAT_00B73E3C@@3HA,The initializer stores g_BuddyColumns[5] - g_BuddyColumns[4] - 4 through operand 0x0077CE41. Buddy_Dialog_Proc reads the width at operand 0x0079E699. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyStatusWidth for this column.

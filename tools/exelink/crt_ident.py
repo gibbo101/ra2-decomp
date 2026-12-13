@@ -224,7 +224,7 @@ def referenced_sections(sections, tail, functions, placed):
     return disjoint_placements(claims)
 
 
-def catalogue_sections(sections, tail, rows, base, data_rows=()):
+def catalogue_sections(sections, tail, rows, base, data_rows=(), imports=()):
     """Confirm whole archive sections against the library census and retail relocations."""
     extents, targets, pointers = {}, {}, {}
     for row in rows:
@@ -235,6 +235,11 @@ def catalogue_sections(sections, tail, rows, base, data_rows=()):
     for row in data_rows:
         if row["symbol"]:
             pointers.setdefault(row["symbol"], set()).add(int(row["address"], 16))
+
+    # Identical wrappers such as _ValidateRead and _ValidateWrite differ only
+    # at the DIR32 operand naming the imported function's IAT slot.
+    for slot, name in imports:
+        pointers.setdefault("__imp_" + name, set()).add(slot)
 
     claims, entries, proved_calls = set(), [], {}
     for section in sections:
@@ -478,7 +483,7 @@ def gather(libdir):
     return sections
 
 
-def run(libdir, start, hints=None):
+def run(libdir, start, hints=None, *, imports=()):
     base, tail = load_retail(start)
     sections = gather(libdir)
     for s in sections:
@@ -501,7 +506,7 @@ def run(libdir, start, hints=None):
         functions = named_extents(csv.DictReader(f), base)
     anchors = referenced_sections(sections, tail, functions, placed)
     with (ROOT / "data/library.csv").open() as library, (ROOT / "data/names.csv").open() as data:
-        catalogue = catalogue_sections(sections, tail, csv.DictReader(library), base, csv.DictReader(data))
+        catalogue = catalogue_sections(sections, tail, csv.DictReader(library), base, csv.DictReader(data), imports)
     # Combine independent evidence without allowing either census to override a contradiction.
     anchors = disjoint_placements({
         (sid, pos, pos + sections[sid]["size"])

@@ -5,15 +5,29 @@ from collections import Counter, defaultdict
 import csv
 import struct
 
+import native_bss_groups
+
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
                      read_symbols, section_alignment)
 from data_layout import normal_name
 from hybrid import Retail
+import native_wol_bss
 import paths
 
 UNINITIALIZED_DATA = 0x80
 EMPTY_STRING = "??_C@_00A@?$AA@"
+
+# These four definitions occupy a closed window before ParticleSystemTypes.
+# The offsets describe VC6's original object, before the retail permutation.
+PLAYER_STORAGE = {
+    "?PlayerAborts@@3_NA": (0x00A83D48, 1, 24),
+    "?PlayerWins@@3_NA": (0x00A83D49, 3, 25),
+    "?PlayerPtr@@3PAVHouseClass@@A": (0x00A83D4C, 4, 28),
+    "?ShowTimers@@3V?$DynamicVectorClass@PAVSuperClass@@@@A": (0x00A83D50, 24, 0),
+}
+PLAYER_WINDOW = (0x00A83D48, 0x00A83D68)
+PLAYER_NEXT = "?ParticleSystemTypes@@3V?$DynamicVectorClass@PAVParticleSystemTypeClass@@@@A"
 
 
 def dense(ranges, size, alignment, exact_padding=False):
@@ -27,6 +41,38 @@ def dense(ranges, size, alignment, exact_padding=False):
         cursor = start + width
     return (0 <= size - cursor < alignment
             and (not exact_padding or alignment_gap(cursor, size, alignment)))
+
+
+def order_house_window(raw, rows):
+    """Recover the House run from RAD_90 through the AI guard in a fixed-size block."""
+    start, end = 0x00A8EF58, 0x00A8F040
+    entries = [(va, size, name) for va, size, name, owner in rows if owner == "house.obj"]
+    if (len(entries) != 23 or any(owner != "house.obj" and va < end and va + size > start
+                                 for va, size, _, owner in rows)):
+        return raw
+    # DAT_0089C374 belongs much earlier in the CD. DAT_00A8F040 follows
+    # the guard but lies past the compiled end when the two offset tables
+    # and BuildChoice retain their existing spacing. Keep the two separate
+    # globals in the leading slots, outside the contiguous retail run.
+    prefix = {0x0089C374: ("?DAT_0089C374@@3PAVHouseClass@@A", 0),
+              0x00A8F040: ("?DAT_00A8F040@@3HA", 8)}
+    bindings = {}
+    for va, width, name in entries:
+        if va in prefix:
+            expected, offset = prefix[va]
+            if name != expected or width != 4:
+                return raw
+        elif start <= va < va + width <= end:
+            offset = va - start + 16
+        else:
+            return raw
+        if width <= 0 or offset % min(width & -width, 8):
+            return raw
+        bindings[name] = (offset, width)
+    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (16, 8)
+            or bindings.get("_LEVEL_LEPTON_H") != (240, 4)):
+        return raw
+    return reorder(raw, bindings, (0, 248, 248))
 
 
 def alignment_gap(cursor, offset, maximum):
@@ -124,6 +170,59 @@ def reorder(raw, bindings, extent=None, reserved=()):
     return bytes(result)
 
 
+def reorder_player_storage(raw, rows):
+    """Restore the player state and timer list within their verified BSS window."""
+    begin, end = PLAYER_WINDOW
+    expected = {(address, size, name, "globals.obj") for name, (address, size, _) in PLAYER_STORAGE.items()}
+    if ({row for row in rows if row[0] < end and begin < row[0] + row[1]} != expected
+            or (end, 24, PLAYER_NEXT, "globals.obj") not in rows):
+        return raw
+
+    machine, _, _, table, _, optional = struct.unpack_from("<HHIIIH", raw)
+    if machine != I386 or optional:
+        return raw
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1 or any(s.flags & SCN_LNK_NRELOC_OVFL for s in obj.sections):
+        return raw
+    section, = sections
+    raw_pointer, = struct.unpack_from("<I", raw, 20 + 40 * (section.number - 1) + 20)
+    if raw_pointer or section.relocs or not section.flags & UNINITIALIZED_DATA:
+        return raw
+    symbols = list(read_symbols(raw))
+    section_definitions = [i for i, name, offset, sec, storage, aux in symbols
+                           if (name, offset, sec, storage, aux) == (".bss", 0, section.number, CLASS_STATIC, 1)]
+    if len(section_definitions) != 1:
+        return raw
+    definition, = section_definitions
+    if any(rel.symbol == definition for sec in obj.sections for rel in sec.relocs):
+        return raw
+
+    following = [s for s in obj.symbols if s.name == PLAYER_NEXT and s.section == section.number]
+    if len(following) != 1:
+        return raw
+    boundary, = following
+    start = boundary.value - (end - begin)
+    alignment = section_alignment(raw, section.number)
+    if start < 0 or start % alignment or begin % alignment or boundary.value + 24 > len(section.data):
+        return raw
+    window = [s for s in obj.symbols if s.section == section.number and s.name != ".bss"
+              and (start <= s.value < boundary.value or s.name in PLAYER_STORAGE)]
+    if (len(window) != len(PLAYER_STORAGE)
+            or {(s.name, s.value - start) for s in window}
+            != {(name, offset) for name, (_, _, offset) in PLAYER_STORAGE.items()}
+            or any(s.storage != STORAGE_EXTERNAL or s.type for s in (*window, boundary))):
+        return raw
+    indices = {s.index for s in (*window, boundary)}
+    if any(aux for i, _, _, _, _, aux in symbols if i in indices):
+        return raw
+    result = bytearray(raw)
+    for symbol in window:
+        address, _, _ = PLAYER_STORAGE[symbol.name]
+        struct.pack_into("<I", result, table + 18 * symbol.index + 8, start + address - begin)
+    return bytes(result)
+
+
 
 def order_data_only(objects, rows):
     """Place a standalone BSS definition immediately before its verified neighbour."""
@@ -192,6 +291,45 @@ def order_data_only(objects, rows):
             result.append(path)
     return result
 
+# In VC6's _rules.obj these two runs are densely packed in ordinary BSS.
+# Each tuple gives the compiled order and the width of each verified slot.
+RULES_WINDOWS = (
+    (144, (("_LEPTONS_PER_PIXEL", 8), ("_COORD_NONE", 16), ("_CELL_LEPTON_DIAG", 8),
+           ("?AIINI@@3VCCINIClass@@A", 88))),
+    (440, (("?RA2MDINI@@3VCCINIClass@@A", 88), ("_CELL_CENTER_COORD", 12),
+           ("?Rule@@3PAVRulesClass@@A", 4), ("_CELL_SLOPE_ANGLE", 8),
+           ("_BRIDGE_LEPTON_HEIGHT", 4), ("_LEVEL_LEPTON_H", 4))),
+)
+
+
+def order_rules_windows(raw, bindings):
+    """Apply retail order within two closed runs while retaining the compiled BSS extent."""
+    obj = CoffObject(raw)
+    sections = [sec for sec in obj.sections if sec.name == ".bss" and sec.data]
+    if len(sections) != 1 or len(sections[0].data) != 560:
+        return raw
+    offsets = {normal_name(sym.name): sym.value for sym in obj.symbols
+               if sym.section == sections[0].number and sym.name != ".bss"}
+    if offsets.keys() != bindings.keys():
+        return raw
+    targets = {name: (offset, bindings[name][1]) for name, offset in offsets.items()}
+    for start, members in RULES_WINDOWS:
+        end = start
+        for name, width in members:
+            if offsets.get(name) != end or bindings[name][1] != width:
+                return raw
+            end += width
+        cursor = start
+        for name, width in sorted(members, key=lambda member: bindings[member[0]][0]):
+            if cursor % min(width & -width, 8):
+                return raw
+            targets[name] = cursor, width
+            cursor += width
+    # reorder validates the complete symbol inventory, section relocations,
+    # alignment and non-overlap before changing any COFF symbol value.
+    return reorder(raw, targets)
+
+
 def block_entries(raw, entries, extent):
     """Separate verified Commons outside an audited physical BSS block."""
     if extent is None:
@@ -213,6 +351,19 @@ def block_entries(raw, entries, extent):
     if any(commons[name, size] != 1 for size, name in outside):
         return []
     return inside
+
+
+def paired_extents(objects, staged, directory):
+    """Tab grows by eight bytes and Tactical shrinks by eight at their shared boundary."""
+    pair = {"tab.obj", "tactical.obj"}
+    indices = [i for i, path in enumerate(objects) if path.name in pair]
+    changed = [i for i in indices if staged[i] != objects[i] and staged[i].is_relative_to(directory)]
+    if len(indices) == len(changed) == 2 and {objects[i].name for i in changed} == pair:
+        return staged
+    # An unrecognized input on either side must leave subsequent objects in place.
+    for i in changed:
+        staged[i] = objects[i]
+    return staged
 
 
 def order_surface_storage(objects, rows, initialized_rows, retail):
@@ -309,15 +460,32 @@ def stage(objects, objdir, out, placement):
             staged.append(path)
             continue
         original = path.read_bytes()
+        if path.name == "wonline.obj" and object_names[path.name] == 1:
+            ordered = native_wol_bss.order(original, entries)
+            if ordered != original:
+                target = out / "retail-wol-bss" / path.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(ordered)
+                path, original = target, ordered
+        reordered = original
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
+        if (path.name == "house.obj" and extent is None
+                and data_start + raw_size <= 0x00A8EF58 < 0x00A8F040 <= data_start + virtual_size):
+            ordered = order_house_window(original, rows)
+            if ordered != original:
+                target = out / "retail-bss" / path.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(ordered)
+                staged.append(target)
+                continue
         entries = block_entries(original, entries, extent)
+        raw_end = data_start + raw_size
         if len(entries) >= 2:
             begin = min(address for address, _, _ in entries)
             end = extent[1] if reserved else max(address + size for address, size, _ in entries)
             bindings = {name: (address, size) for address, size, name in entries}
             overlap = any(va < end and va + size > begin and owner != path.name
                           for va, size, _, owner in rows)
-            raw_end = data_start + raw_size
             in_tail = False
             # The CD's file-backed alignment tail includes early zero-filled
             # globals. Require an audited extent and no initialized owner.
@@ -334,13 +502,21 @@ def stage(objects, objdir, out, placement):
                     staged.append(path)
                     continue
                 reordered = reorder(original, bindings, extent, reserved)
-                if reordered != original:
-                    name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
-                    target = out / "retail-bss" / name
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(reordered)
-                    path = target
+                if reordered == original and path.name == "_rules.obj" and extent is None:
+                    reordered = order_rules_windows(original, bindings)
+        if path.name == "globals.obj" and reordered == original:
+            player_begin, player_end = PLAYER_WINDOW
+            if raw_end <= player_begin < player_end <= data_start + virtual_size:
+                reordered = reorder_player_storage(original, rows)
+        if reordered != original:
+            name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
+            target = out / "retail-bss" / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(reordered)
+            path = target
         staged.append(path)
+    staged = native_bss_groups.stage(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
+    staged = paired_extents(objects, staged, out / "retail-bss")
     return order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)

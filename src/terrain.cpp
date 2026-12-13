@@ -38,6 +38,8 @@
 #include "draw.hh"
 #include <cstdio>
 
+char const * const TerrainClass::INI_NAME = "Terrain";
+
 // SYNTHETIC: GAMEMD 0x0071B5A0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0071B5D0 SYMBOL
@@ -650,5 +652,3 @@ HRESULT STDMETHODCALLTYPE TerrainClass::GetClassID(CLSID * retval)
 
 // SYNTHETIC: GAMEMD 0x0071D350
 // ??_GTerrainClass@@UAEPAXI@Z
-
-char const * const TerrainClass::INI_NAME = "Terrain";

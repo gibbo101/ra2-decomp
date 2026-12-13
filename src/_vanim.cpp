@@ -9,6 +9,9 @@
 #include "vector.h"
 #include "geometry.h"
 
+class CCToolTip;
+CCToolTip * ToolTips;
+
 // SYNTHETIC: GAMEMD 0x0040EC10 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0040EC30 SYMBOL

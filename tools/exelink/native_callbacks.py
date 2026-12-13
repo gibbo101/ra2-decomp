@@ -45,9 +45,9 @@ OWNERDRAW_AUDITED = {
 # The final callback precedes the first standalone COMDAT.
 WONLINE_AUDITED = {
     "eef4d3f411bd20681a581263ce170426b080d6d963a86189fe4f2d28e6046096":
-        "99693d377fa9a1d9f680942024a4404722f03a66dca9e37843177d94ffd725c5",
+        "e524817544562005e5f5c456f28cadabed68f8e715be4c1ea107b631f7d5760c",
     "55b91226169826de7bc009e5605c02d499289d6ce554bf821832872ba26f0c57":
-        "e17a628fb69ec3d6d65bfa5a740dd44aab9beeee79f5eec977e97f1f21f84eae",
+        "8ed292bd29a6f896b19e717b86125bf8e77669b9cf0ecd686820a2d9a19208c6",
 }
 
 LAYOUTS = {
@@ -206,7 +206,7 @@ def stage(objects, out, rows):
         if source == WONLINE:
             import native_wonline
 
-            data = native_wonline.stage(data, rows, retail.fill, objects)
+            data = native_wonline.stage(data, rows, retail.fill)
         target = out / "retail-callbacks" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

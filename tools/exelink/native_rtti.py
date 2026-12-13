@@ -6,16 +6,36 @@ import struct
 
 import paths
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, read_symbols, section_alignment
+from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, read_symbols, section_alignment
 from hybrid import Retail
 from native_comdats import code_signature, reorder
 
 
 # Complete spans of type descriptors in the CD link. Some runs are already
 # ordered in one compiler profile and need no staging there.
-COMMAND_START = 0x00803858
-COMMAND_END = 0x00804764
-COMMAND_NEXT = 0x00804768
+READONLY_RUNS = {
+    "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
+    "_astar2.obj": (0x007FA5F0, 0x007FA71C, 0x007FA720, 8),
+    "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
+    "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
+    "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
+    "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
+    "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
+    "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
+    "infatype.obj": (0x008033D0, 0x00803574, 0x00803578, 8),
+    "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
+    "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
+    "multiplayer.obj": (0x00807080, 0x0080725C, 0x0080725C, 4),
+    "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
+    "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
+    "slavemanager.obj": (0x008095D0, 0x008097AC, 0x008097B0, 8),
+    "spawnmanager.obj": (0x008099B8, 0x00809B94, 0x00809B98, 8),
+    "swizzle.obj": (0x0080B6E0, 0x0080B7DC, 0x0080B7E0, 8),
+    "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
+    "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
+    "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
+    "wsproto.obj": (0x0080EA78, 0x0080EB3C, 0x0080EB40, 8),
+}
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
@@ -23,34 +43,92 @@ RUNS = {
     "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
+    "animfile.obj": (0x00818300, 0x0081832F),
     "convert.obj": (0x0081DC30, 0x0081F039),
+    "coopcamp.obj": (0x0081F240, 0x0081F309),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
     "infatype.obj": (0x008257F8, 0x008258AC),
     "init.obj": (0x00826978, 0x00826F83),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
+    "map.obj": (0x0082AA88, 0x0082ACA7),
+    "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
     "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
     "netshare.obj": (0x008319C8, 0x00831A2E),
+    "pkpipe.obj": (0x00836838, 0x00836867),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
     "session.obj": (0x0083F530, 0x0083F606),
+    "slavemanager.obj": (0x0083FC98, 0x0083FDB7),
+    "spawnmanager.obj": (0x008400A8, 0x008401C7),
     "swizzle.obj": (0x00842718, 0x008427CA),
+    "waypoint.obj": (0x00847F48, 0x00847FD0),
+    "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
+    "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtnet.obj": (0x00848BF8, 0x00848CA7),
     "xsurface.obj": (0x0084E6B8, 0x0084E734),
+}
+
+# These runs have the same extent after aligning the following contribution.
+FOLLOWING_ALIGNMENTS = {
+    "animfile.obj": 8,
+    "map.obj": 8,
+    "mpcoop.obj": 4,
+    "pkpipe.obj": 8,
+    "slavemanager.obj": 8,
+    "spawnmanager.obj": 8,
+    "wdtcampaign.obj": 4,
+    "wdtconflict.obj": 8,
+}
+STRING_BOUNDARIES = {
+    "init.obj": 0x008270B0,
+    "map.obj": 0x0082ACA8,
+    "mpcoop.obj": 0x0082DFDC,
+    "multiplayer.obj": 0x00830BCC,
+    "slavemanager.obj": 0x0083FDB8,
+    "wdtcampaign.obj": 0x0084819C,
+    "wdtconflict.obj": 0x00848608,
 }
 
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
     "astar.obj": (0x008188AE,),
+    "coopcamp.obj": (0x0081F30F,),
     "base.obj": (0x00818990,),
     "convert.obj": (0x0081F040,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
+    "waypoint.obj": (0x00847FCC,),
 }
+
+
+def coopcamp_prefix(objects, read_retail):
+    """Require the Cell, Conquer and Const data sizes that precede the vector pairs,
+    with the facing tables in Cell and the layer names and crate tables in Const."""
+    expected = {
+        "cell.obj": (0x0081C900, 1136, 0),
+        "conquer.obj": (0x0081D4E0, 8, 0),
+        "const.obj": (0x0081DA28, 252, 100),
+    }
+    sources = [path for path in objects if path.name in expected]
+    if [path.name for path in sources] != list(expected):
+        return False
+    for path in sources:
+        start, size, pointers = expected[path.name]
+        sections = [s for s in CoffObject(path.read_bytes()).sections
+                    if s.name == ".data" and s.data and not s.flags & SCN_LNK_COMDAT]
+        if len(sections) != 1 or len(sections[0].data) != size:
+            return False
+        section = sections[0]
+        if sorted((r.offset, r.type) for r in section.relocs) != [(i, REL_DIR32) for i in range(0, pointers, 4)]:
+            return False
+        if section.data[pointers:] != read_retail(start + pointers, size - pointers):
+            return False
+    return True
 
 
 def descriptors(raw, obj):
@@ -174,14 +252,18 @@ def readonly_symbols(obj):
             and obj.sections[s.section - 1].name == ".rdata$r"}
 
 
-def command_order(raw, obj, placement, earlier, read_retail):
-    """Require one complete run of command RTTI and verify each pointer by name."""
+def readonly_order(raw, obj, placement, earlier, read_retail, owner):
+    """Verify one complete RTTI run and the identity of every pointer."""
+    start, end, following, following_alignment = READONLY_RUNS[owner]
+    # The pinned placement uses AnimType's copy of the file classes. In link
+    # order AudBag supplies their first definitions.
+    placement_owner = "animtype.obj" if owner == "audbag.obj" else owner
     selected = []
     anchors = defaultdict(set)
-    for section, va, size, name, kind, owner in placement["symbols"]:
+    for section, va, size, name, kind, compiled_in in placement["symbols"]:
         anchors[name].add(va)
-        if section == ".rdata" and COMMAND_START <= va < COMMAND_END:
-            if kind != "rtti" or owner != "init.obj":
+        if section == ".rdata" and start <= va < end:
+            if kind != "rtti" or compiled_in != placement_owner:
                 return []
             selected.append((va, size, name))
     if not selected:
@@ -193,7 +275,7 @@ def command_order(raw, obj, placement, earlier, read_retail):
              and auxiliary == 1 and raw[symbol_table + 18 * i + 32] == COMDAT_ANY}
     original = readonly_symbols(obj)
     order = []
-    cursor = COMMAND_START
+    cursor = start
     for va, size, name in sorted(selected):
         section = original.get(name)
         if (section is None or section.number not in plain or name in earlier
@@ -220,20 +302,20 @@ def command_order(raw, obj, placement, earlier, read_retail):
         cursor = va + size
 
     chosen = set(order)
-    if cursor != COMMAND_END or len(chosen) != len(order) or order == sorted(order):
+    if cursor != end or len(chosen) != len(order) or order == sorted(order):
         return []
     copies = {section.number for name, section in original.items()
               if earlier.get(name) is not None and code_signature(obj, section) == earlier[name]}
     if any(section.name == ".rdata$r" and section.data and section.number not in chosen | copies
            for section in obj.sections[min(order) - 1:max(order)]):
         return []
-    compiled = COMMAND_START
+    compiled = start
     for number in sorted(order):
         section = obj.sections[number - 1]
         alignment = section_alignment(raw, number)
         compiled = ((compiled + alignment - 1) & -alignment) + len(section.data)
-    if (((compiled + 7) & ~7) != COMMAND_NEXT
-            or read_retail(cursor, COMMAND_NEXT - cursor) != bytes(COMMAND_NEXT - cursor)):
+    aligned_end = (compiled + following_alignment - 1) & -following_alignment
+    if aligned_end != following or read_retail(cursor, following - cursor) != bytes(following - cursor):
         return []
     return order
 
@@ -244,16 +326,17 @@ def stage(objects, out, placement=None):
         return objects
     retail = Retail(paths.RETAIL)
     earlier = {}
-    readonly_earlier = {} if placement else None
+    readonly_earlier = {}
+    last_readonly = max((i for i, path in enumerate(objects) if path.name in READONLY_RUNS),
+                        default=-1) if placement else -1
     staged = []
     for i, path in enumerate(objects):
         raw = path.read_bytes()
         if b"??_R0" in raw:
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
-            if readonly_earlier is not None and path.name == "init.obj":
-                group = command_order(raw, obj, placement, readonly_earlier, retail.fill)
-                readonly_earlier = None
+            if i <= last_readonly and path.name in READONLY_RUNS:
+                group = readonly_order(raw, obj, placement, readonly_earlier, retail.fill, path.name)
                 if group:
                     changed = reorder(raw, obj, [group])
                     if changed != raw:
@@ -262,15 +345,19 @@ def stage(objects, out, placement=None):
                         path.write_bytes(changed)
                         raw, obj = changed, CoffObject(changed)
                         found = descriptors(raw, obj)
-            elif readonly_earlier is not None:
+            if i < last_readonly:
                 for name, section in readonly_symbols(obj).items():
-                    readonly_earlier.setdefault(name, code_signature(obj, section))
+                    if name not in readonly_earlier:
+                        readonly_earlier[name] = code_signature(obj, section)
             if path.name in RUNS:
-                alignment = 1
+                alignment = FOLLOWING_ALIGNMENTS.get(path.name, 1)
                 if path.name == "_astar2.obj" and i + 1 < len(objects):
                     alignment = next_descriptor_alignment(objects[i + 1], earlier)
-                tail = 0x008270B0 if path.name == "init.obj" else None
-                group = verified_order(raw, obj, found, earlier, *RUNS[path.name], retail.fill,
+                tail = STRING_BOUNDARIES.get(path.name)
+                candidates = found
+                if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
+                    candidates = {}
+                group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
                 if group:

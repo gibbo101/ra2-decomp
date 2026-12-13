@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
-"""Restore shared and distinct scalar storage selected by the retail link."""
+"""Restore shared and distinct literal storage selected by the retail link."""
 
 import struct
 
 from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
+from native_comdats import reorder
 from place_reconstructed import Object
 
 
@@ -67,18 +68,19 @@ def scalar(obj, symbol, width, address, read_retail):
     return symbol, section, payload
 
 
-def verified_operand(obj, function, address, target, literal, starts, read_retail):
+def verified_operand(obj, function, address, target, literal, starts, read_retail, *, suffix_size=2):
     begin = starts.get(function)
     symbol = obj.externals.get(function)
     if begin is None or symbol is None or symbol.section <= 0 or address < begin + 2:
         return None
     section = obj.coff.sections[symbol.section - 1]
     offset = symbol.value + address - begin
-    if not section.is_code or offset + 6 > len(section.data):
+    if not section.is_code or offset + 4 + suffix_size > len(section.data):
         return None
-    around = read_retail(address - 2, 8)
+    around = read_retail(address - 2, 6 + suffix_size)
     if (around[2:6] != struct.pack("<I", target) or section.data[offset - 2:offset] != around[:2]
-            or section.data[offset:offset + 4] != bytes(4) or section.data[offset + 4:offset + 6] != around[6:]):
+            or section.data[offset:offset + 4] != bytes(4)
+            or section.data[offset + 4:offset + 4 + suffix_size] != around[6:]):
         return None
     matches = [i for i, r in enumerate(section.relocs) if r.offset == offset and r.type == REL_DIR32
                and obj.coff.by_index[r.symbol].name == literal]
@@ -161,21 +163,38 @@ def separate(mapgen, starts, read_retail):
 def share_tile_patch_weight(mapgen, starts, read_retail):
     existing = [s for s in mapgen.coff.symbols if s.name == TILE_PATCH_WEIGHT and s.section > 0]
     if len(existing) != 1:
-        return
+        return False
     keep, = existing
     if (scalar(mapgen, keep, 8, TILE_PATCH_STORAGE, read_retail) is None
             or read_scalar(mapgen, POOLED_FIVE, 8, TILE_PATCH_STORAGE, read_retail) is None):
-        return
+        return False
     sites = {verified_operand(mapgen, fn, addr, TILE_PATCH_STORAGE, TILE_PATCH_WEIGHT, starts, read_retail)
              for fn, addr in TILE_PATCH_USERS}
     spread = verified_operand(mapgen, SPREAD_LAND, 0x0059C213, TILE_PATCH_STORAGE, POOLED_FIVE,
                               starts, read_retail)
     if (None in sites or len(sites) != len(TILE_PATCH_USERS) or incoming(mapgen, TILE_PATCH_WEIGHT) != sites
             or spread is None or incoming(mapgen, POOLED_FIVE) != {spread}):
-        return
+        return False
     number, rank = spread
     offset, _, kind = mapgen.relocations[number - 1][rank]
     mapgen.relocations[number - 1][rank] = (offset, keep.index, kind)
+    return True
+
+
+def stage_tile_patch_weight(paths, out, rows, read_retail):
+    """Bind the three MapGen operands even if another literal group is unavailable."""
+    mapgens = [path for path in paths if path.name == "mapgen.obj"]
+    if len(mapgens) != 1:
+        return paths
+    source, = mapgens
+    mapgen = Object(source.read_bytes())
+    starts = {row["symbol"]: row["address"] for row in rows}
+    if not share_tile_patch_weight(mapgen, starts, read_retail):
+        return paths
+    output = out / "retail-tile-patch" / source.name
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(mapgen.build())
+    return [output if path == source else path for path in paths]
 
 
 def move_readonly_after(obj, source, predecessor):
@@ -262,23 +281,146 @@ def compatible_owners(paths, selected):
     return True
 
 
+def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_retail):
+    # The next writable CD literal belongs to the MASM shroud draw.
+    name = "??_C@_0L@HLOI@SHROUD?4SHP?$AA@"
+    donor = obj.coff.sections[private.section - 1]
+    host = obj.coff.sections[shared.section - 1]
+    if (donor.name != ".data" or host.name != ".data" or donor.flags & SCN_LNK_COMDAT
+            or not host.flags & SCN_LNK_COMDAT or donor.number == host.number
+            or donor.data != b"FOG.SHP\0SHROUD.SHP\0" or host.data != donor.data[:8]
+            or shared.value or private.value or donor.relocs or host.relocs
+            or obj.lines[donor.number - 1] or obj.lines[host.number - 1]
+            or read_retail(0x0081CE10, 19) != donor.data):
+        return
+    site = verified_operand(obj, function, 0x0047EFF2, 0x0081CE18, name, starts, read_retail)
+    if site is None:
+        return
+    shroud = obj.coff.by_index[obj.relocations[site[0] - 1][site[1]][1]]
+    if shroud.section != donor.number or shroud.value != 8 or shroud.storage != CLASS_STATIC:
+        return
+    if any(key == private.index for sec in obj.coff.sections if not sec.name.startswith(".debug$")
+           for _, key, _ in obj.relocations[sec.number - 1]):
+        return
+    # A second FOG.SHP COMDAT could discard the contribution carrying the private suffix.
+    for path in paths:
+        if path == cell:
+            continue
+        raw = path.read_bytes()
+        if shared.name.encode() in raw:
+            if path.suffix.lower() != ".obj":
+                return
+            other = CoffObject(raw)
+            if any(s.name == shared.name and s.section > 0 and s.storage == CLASS_EXTERNAL
+                   for s in other.symbols):
+                return
+    for sec, labels in ((host, {shared.index}), (donor, {private.index, shroud.index})):
+        definition = obj.section_definition(sec)
+        if ({s.index for s in obj.coff.symbols if s.section == sec.number}
+                != labels | {definition.index}
+                or any(r.symbol == definition.index for section in obj.coff.sections
+                       for r in section.relocs)):
+            return
+    struct.pack_into("<h", obj.records[shroud.index], 12, host.number)
+    for section, data in ((host, donor.data), (donor, host.data)):
+        obj.data[section.number - 1] = data
+        struct.pack_into("<I", obj.records[obj.section_definition(section).index + 1], 0, len(data))
+
+
+def share_cell_fog(paths, out, starts, read_retail):
+    # VC6 and MASM each define FOG.SHP. Both retail load sites reference the same address.
+    cells = [path for path in paths if path.name == "cell.obj"]
+    if len(cells) != 1:
+        return paths
+    cell, = cells
+    obj = Object(cell.read_bytes())
+    name = "??_C@_07BIFH@FOG?4SHP?$AA@"
+    args = "@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z"
+    target = 0x0081CE10
+    # The following A3 instruction has another relocation immediately after its opcode.
+    donor = verified_operand(obj, "?Draw_Shroud_Or_Fog_Shape" + args, 0x0047F005,
+                             target, name, starts, read_retail, suffix_size=1)
+    host = verified_operand(obj, "?Draw_Fog_Shape" + args, 0x0047F25F,
+                            target, name, starts, read_retail)
+    if donor is None or host is None:
+        return paths
+
+    section, index = donor
+    offset, old, kind = obj.relocations[section - 1][index]
+    keep = obj.relocations[host[0] - 1][host[1]][1]
+    payload = b"FOG.SHP\0"
+    if read_retail(target, len(payload)) != payload:
+        return paths
+    for symbol_index, storage in ((old, CLASS_STATIC), (keep, CLASS_EXTERNAL)):
+        symbol = obj.coff.by_index[symbol_index]
+        if symbol.section <= 0 or symbol.storage != storage:
+            return paths
+        data = obj.coff.sections[symbol.section - 1].data
+        if data[symbol.value:symbol.value + len(payload)] != payload:
+            return paths
+
+    obj.relocations[section - 1][index] = (offset, keep, kind)
+    place_cell_shroud(obj, paths, cell, obj.coff.by_index[old], obj.coff.by_index[keep],
+                      "?Draw_Shroud_Or_Fog_Shape" + args, starts, read_retail)
+    output = out / "retail-cell-fog" / cell.name
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(obj.build())
+    return [output if path == cell else path for path in paths]
+
+
+def place_smoke_decay(raw, starts, read_retail):
+    """Place Smoke_AI's speed decay immediately before the PartSys geometry constants."""
+    obj = Object(raw)
+    literal = "__real@4@3ffdb333330000000000"
+    target = 0x007EFB50
+    scalar = read_scalar(obj, literal, 4, target, read_retail)
+    if scalar is None:
+        return raw
+    symbol, section, _ = scalar
+    if (symbol.value or len(section.data) != 4 or not section.flags & SCN_LNK_COMDAT
+            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
+        return raw
+    site = verified_operand(obj, "?Smoke_AI@ParticleSystemClass@@AAEXXZ", 0x0062F1CC,
+                            target, literal, starts, read_retail)
+    if site is None or incoming(obj, literal) != {site}:
+        return raw
+
+    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
+                and len(s.data) == 16 and s.data == read_retail(0x007EFB58, 16) and not s.relocs]
+    if len(geometry) != 1 or geometry[0].number >= section.number:
+        return raw
+    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
+             and geometry[0].number <= s.number < section.number]
+    return reorder(raw, obj.coff, [[section.number, *slots]])
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
+    starts = {row["symbol"]: row["address"] for row in rows}
+    particles = [p for p in paths if p.name == "partsys.obj"]
+    if len(particles) == 1:
+        original = particles[0].read_bytes()
+        placed = place_smoke_decay(original, starts, read_retail)
+        if placed != original:
+            directory = out / "retail-readonly-literals"
+            directory.mkdir(exist_ok=True)
+            particle = directory / particles[0].name
+            particle.write_bytes(placed)
+            paths = [particle if p == particles[0] else p for p in paths]
+    paths = share_cell_fog(paths, out, starts, read_retail)
     required = {name for entry in SHARED for name in (entry[0], entry[2], entry[5])} | {"mapgen.obj"}
     found = {p.name: p for p in paths if p.name in required}
     if found.keys() != required or sum(p.name in required for p in paths) != len(required):
         return paths
     if not compatible_owners(paths, found):
         return paths
-    starts = {row["symbol"]: row["address"] for row in rows}
     raw = {name: p.read_bytes() for name, p in found.items()}
     objects = {name: Object(data) for name, data in raw.items()}
     if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
         return paths
     if not separate(objects["mapgen.obj"], starts, read_retail):
         return paths
-    share_tile_patch_weight(objects["mapgen.obj"], starts, read_retail)
     other_paths = (p for p in paths if p != found["mapgen.obj"])
     place_vegetation(objects["mapgen.obj"], raw["mapgen.obj"], other_paths, starts, read_retail)
     directory = out / "retail-readonly-literals"

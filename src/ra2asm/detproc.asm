@@ -14,7 +14,7 @@
 
 externdef	C UseMMX:byte
 externdef	C CPUType:byte
-externdef	C DAT_0084E864:byte
+externdef	C CPUModel:byte
 externdef	C VendorID:byte
 
 
@@ -24,7 +24,7 @@ Detect_MMX_Availability proc C uses ebx ecx edx
 		local	idflag:byte
 		local	local_cputype:byte
 
-		mov	[DAT_0084E864],0
+		mov	[CPUModel],0
 		mov	[idflag],0
 
 		pushfd			;get Eflags in EAX
@@ -73,7 +73,7 @@ Detect_MMX_Availability proc C uses ebx ecx edx
 		mov	edx,eax
 		and	edx,0f0H
 		shr	edx,04H
-		mov	[DAT_0084E864],dl
+		mov	[CPUModel],dl
 
 		and	eax,0f00H
 		shr	eax,08H

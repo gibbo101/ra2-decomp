@@ -197,7 +197,37 @@ def library_objects(archives, rows):
                 yield owner, CoffObject(raw)
 
 
-def object_symbols(objects, rows, image, *, members=()):
+def archive_slots(obj, bases, contributions, image):
+    """Recover static CRT function pointers by their relocated value within their LINK subgroup."""
+    for sec in obj.sections:
+        if (sec.number in bases or not sec.name.startswith(".CRT$") or sec.data != bytes(4)
+                or len(sec.relocs) != 1):
+            continue
+        rel, = sec.relocs
+        target = obj.by_index.get(rel.symbol)
+        if (rel.offset or rel.type != REL_DIR32 or target is None or target.section not in bases
+                or not obj.sections[target.section - 1].flags & SCN_CODE):
+            continue
+        pointer = bases[target.section] + target.value
+        slots = [va for name, start, size in contributions if name == sec.name
+                 for va in range(start, start + size - 3, 4) if image.dword(va) == pointer]
+        if len(slots) == 1:
+            bases[sec.number] = slots[0]
+
+
+def code_references(obj, bases):
+    """Linked DIR32 sites, symbolic targets and COFF addends in placed code."""
+    for sec in obj.sections:
+        if not sec.flags & SCN_CODE or sec.number not in bases:
+            continue
+        for rel in sec.relocs:
+            target = obj.by_index.get(rel.symbol)
+            if rel.type == REL_DIR32 and target is not None and rel.offset + 4 <= len(sec.data):
+                addend, = struct.unpack_from("<I", sec.data, rel.offset)
+                yield bases[sec.number] + rel.offset, normal_name(target.name), addend
+
+
+def object_symbols(objects, rows, image, *, members=(), contributions=(), references=None):
     """{(object, normal name): linked VA} for the data definitions of each object whose
     section's base the map or a relocation reveals."""
     listed = defaultdict(list)
@@ -211,10 +241,21 @@ def object_symbols(objects, rows, image, *, members=()):
     for (owner, name), n in defined.items():
         if n > 1:
             shared_by[owner].add(name)
+    owner_counts = Counter(owner for owner, _ in parsed)
     found, ambiguous = {}, set()
     for owner, obj in parsed:
         shared = shared_by[owner]
         bases = section_bases(obj, owner, listed, image, shared)
+        if references is not None and ":" not in owner:
+            references.extend(code_references(obj, bases))
+        if ":" in owner and owner_counts[owner] == 1:
+            archive_slots(obj, bases, contributions, image)
+            # libdata.section_piece labels the anonymous prefix before a named symbol
+            # with the input section number. LINK may have added a subgroup suffix.
+            for number, va in bases.items():
+                section = obj.sections[number - 1]
+                if section.name.split("$")[0] == ".rdata":
+                    found[owner, f".rdata[{number}]"] = va
         for sym, sec in data_symbols(obj):
             key = (owner, normal_name(sym.name))
             if sym.section in bases and key[1] not in shared:
@@ -239,12 +280,68 @@ def locate(placed, rows, symbols):
         library = archive_name(sym["object"])
         qualified = archive_object_name(library, key[0]) if library != "project" else key[0]
         va, owner = symbols.get((qualified, key[1])), key[0]
+        if va is None and library != "project" and key[1].startswith(sym["object"] + ":"):
+            va = symbols.get((qualified, key[1].removeprefix(sym["object"] + ":")))
         if va is None and len(by_pair.get(key, ())) == 1:
             va = by_pair[key][0]
         if va is None and len({v for _, v in by_name.get(key[1], ())}) == 1:
             owner, va = next(iter(by_name[key[1]]))
         out.append((va, owner if va is not None else None))
     return out
+
+
+def locate_aliases(placed, locations, references, rows, symbols, retail, image):
+    """Resolve missing project names from paired code operands when all function starts match."""
+    missing = defaultdict(list)
+    for i, (sym, (va, _)) in enumerate(zip(placed, locations)):
+        if va is None and sym["project"] and sym["kind"] in ("global", "vtable", "string"):
+            missing[sym["va"]].append(i)
+    if not missing:
+        return
+
+    # Several objects can define the same COMDAT. Use the owner selected by LINK
+    # when it appears in the map, and the object's own name for a private static.
+    owners = defaultdict(set)
+    for (owner, name), va in symbols.items():
+        owners[va, name].add(owner)
+    listed = defaultdict(set)
+    for owner, name, va in rows:
+        if (va, name) in owners:
+            listed[va, name].add(owner)
+
+    # A literal may have split into several copies. Reject conflicting targets,
+    # changed instructions and references with no identifiable data provider.
+    targets = defaultdict(set)
+    for site, name, addend in references:
+        original = retail.dword(site)
+        if original is None:
+            continue
+        address = (original - addend) & 0xFFFFFFFF
+        if address not in missing:
+            continue
+        pointer = image.dword(site)
+        if (pointer is None or image.read(site - 2, 2) != retail.read(site - 2, 2)
+                or image.read(site + 4, 2) != retail.read(site + 4, 2)):
+            targets[address].add(None)
+            continue
+        dest = (pointer - addend) & 0xFFFFFFFF
+        providers = listed[dest, name] or owners[dest, name]
+        if len(providers) == 1:
+            provider, = providers
+            targets[address].add((dest, provider))
+        else:
+            targets[address].add(None)
+
+    for address, indices in missing.items():
+        matches = targets[address]
+        if len(matches) != 1 or None in matches:
+            continue
+        (dest, owner), = matches
+        for i in indices:
+            size = placed[i]["size"]
+            expected = retail.read(address, size)
+            if expected and any(expected) and expected == image.read(dest, size):
+                locations[i] = dest, owner
 
 
 def label(sym):
@@ -539,7 +636,9 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     retail, image = Image(retail_data), Image(image_data)
     contributions, rows = read_map(map_text)
     _, qualified_rows = read_map(map_text, qualify_libraries=True)
-    symbols = object_symbols(objects, qualified_rows, image, members=library_objects(archives, qualified_rows))
+    references = [] if linked and all(va == target for va, target in linked.items()) else None
+    symbols = object_symbols(objects, qualified_rows, image, members=library_objects(archives, qualified_rows),
+                             contributions=contributions, references=references)
     project = {p.name.lower() for p in objects}
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
@@ -555,7 +654,10 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
               ".data": (data_start, image.section(".data")[1] if image.section(".data") else 0),
               ".bss": (retail_bss, linked_bss)}
     groups, moved = defaultdict(list), 0
-    for sym, (va, owner) in zip(ordinary, locate(ordinary, rows, symbols)):
+    locations = locate(ordinary, rows, symbols)
+    if references:
+        locate_aliases(ordinary, locations, references, rows, symbols, retail, image)
+    for sym, (va, owner) in zip(ordinary, locations):
         group = ".rdata" if sym["va"] < data_start else ".bss" if retail_bss and sym["va"] >= retail_bss else ".data"
         groups[group].append((sym["va"], va, sym))
         moved += va is not None and owner != owner_name(sym["object"])

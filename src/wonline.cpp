@@ -142,7 +142,7 @@ ArrayList<User> g_UserList;
 
 // FUNCTION: GAMEMD 0x0077BA00
 // FUNCTION: GAMEMD 0x0077BA20
-ArrayList<int> g_ChanListQueue;
+ArrayList<unsigned int> g_ChanListQueue;
 
 
 
@@ -1172,7 +1172,7 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x0077EF90
-bool __fastcall Request_Channel_List(int type, unsigned char ping)
+bool __fastcall Request_Channel_List(unsigned int type, unsigned char ping)
 {
 	DebugString("Requesting channel list type = %d, ping = %d\n", type, ping);
 	if (g_pChat->RequestChannelList(type, ping) != 0) {
@@ -4046,7 +4046,7 @@ bool __fastcall Connect_To_Server(Server * server)
 		}
 	}
 	strcpy(Session.Handle, g_NickName.get());
-	Session.FUN_0069B760(profile.Get()->Country, false);
+	Session.Set_Side(profile.Get()->Country, false);
 	Session.Set_Color(profile.Get()->Field20, false);
 	Session.Write_MultiPlayer_Settings();
 	FUN_00779F10(g_NickName);
@@ -5301,7 +5301,7 @@ int __fastcall Parse_Online_Command(wchar_t * input)
 					SMessagePrintf(ColorSystem, message);
 				}
 			}
-			if (Session.FUN_0069BBE0()) {
+			if (Session.Is_In_Game()) {
 				int scheme = GadgetClass::Get_Color_Scheme();
 				Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			}
@@ -5430,7 +5430,7 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 						SMessagePrintf(ColorSystem, message);
 					}
 				}
-				if (Session.FUN_0069BBE0()) {
+				if (Session.Is_In_Game()) {
 					int scheme = GadgetClass::Get_Color_Scheme();
 					Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 				}
@@ -13565,19 +13565,19 @@ STDMETHODIMP CChatEventSink::OnUserList(HRESULT result, Channel * channel, User 
 				} else {
 					profile = DAT_00B75E48;
 				}
-				Session.FUN_0069B760(profile.Get()->Country, false);
+				Session.Set_Side(profile.Get()->Country, false);
 				Session.Set_Color(profile.Get()->Field20, false);
 
 				if (Game::ObserverMode && !Is_Internal_Session()) {
-					Session.FUN_0069B760(-3, false);
+					Session.Set_Side(-3, false);
 					Session.Set_Color(-2, false);
 				}
-				if (!Game::ObserverMode && !Is_Internal_Session() && Session.FUN_0069B700() == -3) {
+				if (!Game::ObserverMode && !Is_Internal_Session() && Session.Chosen_House() == -3) {
 					if (Session.Players.Count()) {
-						Session.FUN_0069B760(Session.Players[0]->Get_Country(), false);
+						Session.Set_Side(Session.Players[0]->Get_Country(), false);
 						Session.Set_Color(Session.Players[0]->Get_Color(), false);
 					} else {
-						Session.FUN_0069B760(-2, false);
+						Session.Set_Side(-2, false);
 						Session.Set_Color(-2, false);
 					}
 				}
@@ -13588,7 +13588,7 @@ STDMETHODIMP CChatEventSink::OnUserList(HRESULT result, Channel * channel, User 
 					NetNodeType node;
 					unsigned short port;
 					Session.LocalAddress.Get_Address(net, node, &port);
-					sprintf(buffer, "R%d,%d,%d,%d,%x,%x,%x", Session.FUN_0069B700(), Session.FUN_0069B720(), -2, -2, *(int *)node, (unsigned short)FirewallHelper.Detected, Session.PortBase);
+					sprintf(buffer, "R%d,%d,%d,%d,%x,%x,%x", Session.Chosen_House(), Session.Chosen_Color(), -2, -2, *(int *)node, (unsigned short)FirewallHelper.Detected, Session.PortBase);
 				}
 				DebugString("Sending private game options (%s)\n", buffer);
 				User host;
@@ -14221,7 +14221,7 @@ STDMETHODIMP CChatEventSink::OnPageSend(HRESULT result)
 			return 0;
 		}
 	}
-	if (Session.FUN_0069BBE0()) {
+	if (Session.Is_In_Game()) {
 		int scheme = GadgetClass::Get_Color_Scheme();
 		Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 	}
@@ -14402,7 +14402,7 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 				return 0;
 			}
 		}
-		if (Session.FUN_0069BBE0()) {
+		if (Session.Is_In_Game()) {
 			int color = GadgetClass::Get_Color_Scheme();
 			Session.Messages.Add_Message(
 				0, 0, text, color, TextPrintType(0x16),
@@ -14478,7 +14478,7 @@ STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
 		return 0;
 	}
 
-	int type = 0;
+	unsigned int type = 0;
 	if (result == 0x4013B) {
 		type = 0x29;
 	} else {
@@ -15000,7 +15000,7 @@ struct tConnInfoStruct;
 // ?get@?$ArrayList@UUser@@@@QBEDAAUUser@@H@Z
 
 // TEMPLATE: GAMEMD 0x007ACBD0
-// ?clear@?$ArrayList@H@@QAEXXZ
+// ?clear@?$ArrayList@I@@QAEXXZ
 
 // TEMPLATE: GAMEMD 0x007ACBE0
 // ?add@?$Dictionary@VWstring@@H@@QAEDAAVWstring@@AAH@Z
@@ -15066,7 +15066,7 @@ struct tConnInfoStruct;
 // ?shrinkVector@?$ArrayList@UUser@@@@AAEDXZ
 
 // TEMPLATE: GAMEMD 0x007ADB00
-// ?add@?$ArrayList@H@@QAEDAAHH@Z
+// ?add@?$ArrayList@I@@QAEDAAIH@Z
 
 // TEMPLATE: GAMEMD 0x007ADC60
 // ?getPointer@?$Dictionary@VWstring@@ULadder@@@@QAEDAAVWstring@@PAPAULadder@@@Z
@@ -15135,13 +15135,13 @@ struct tConnInfoStruct;
 // ?growVector@?$ArrayList@UServer@@@@AAEDXZ
 
 // TEMPLATE: GAMEMD 0x007AEDD0
-// ?remove@?$ArrayList@H@@QAEDH@Z
+// ?remove@?$ArrayList@I@@QAEDH@Z
 
 // TEMPLATE: GAMEMD 0x007AEE90
-// ?get@?$ArrayList@H@@QBEDAAHH@Z
+// ?get@?$ArrayList@I@@QBEDAAIH@Z
 
 // TEMPLATE: GAMEMD 0x007AEEC0
-// ?growVector@?$ArrayList@H@@AAEDXZ
+// ?growVector@?$ArrayList@I@@AAEDXZ
 
 // TEMPLATE: GAMEMD 0x007AEF50
 // ?shrink@?$Dictionary@VWstring@@UHighscore@@@@AAEXXZ
@@ -15742,7 +15742,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				}
 			}
 			mode->vt_entry_68();
-			Session.FUN_0069B8C0();
+			Session.Assign_Random_Choices();
 			Send_Player_List();
 			PumpGameopts(true, true);
 			mode->vt_entry_64();
@@ -16918,13 +16918,13 @@ bool __fastcall FUN_00789B60(void)
 	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(g_NickName);
 	else profile = DAT_00B75E48.Get();
 	if (profile.Get()) {
-		Session.FUN_0069B760(profile->Country, false);
+		Session.Set_Side(profile->Country, false);
 		Session.Set_Color(profile->Field20, false);
 	}
 	Session.Start = -1;
 	Session.InitialStart = -2;
-	who->Set_Country(Session.FUN_0069B700());
-	who->Set_Color(Session.FUN_0069B720());
+	who->Set_Country(Session.Chosen_House());
+	who->Set_Color(Session.Chosen_Color());
 	who->Set_Start(-2);
 	who->Set_Team(-2);
 	who->Slot.Unknown77 = 1;

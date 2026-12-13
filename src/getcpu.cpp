@@ -32,7 +32,7 @@ void Get_CPU_Type(int & cpu_type, bool & mmx, char * vendor_id, int vendor_id_le
 }
 
 extern "C" {
-char DAT_0084E864;
+char CPUModel;
 }
 
 // FUNCTION: GAMEMD 0x004E6190
@@ -46,7 +46,7 @@ int FUN_004E6190(void)
 	if (vendor != NULL) {
 		strncpy(vendor, &VendorID, 64);
 	}
-	if (cpu == 0 || DAT_0084E864 == 0) {
+	if (cpu == 0 || CPUModel == 0) {
 		return -1;
 	}
 	if (strcmpi(vendor, "AuthenticAMD") == 0) {
@@ -61,7 +61,7 @@ int FUN_004E6190(void)
 	case 5:
 		return 1;
 	case 6:
-		switch (DAT_0084E864) {
+		switch (CPUModel) {
 		case 3:
 		case 5:
 			return 3;
