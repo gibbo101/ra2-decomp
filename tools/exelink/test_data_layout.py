@@ -231,6 +231,27 @@ class SectionBaseTests(unittest.TestCase):
             result = data_layout.object_symbols(paths, [("a.obj", "_shown", 0x403108)], image)
         self.assertEqual(result, {})
 
+    def test_merged_bss_uses_the_placed_uninitialised_group_before_alignment(self):
+        image = data_layout.Image(pe([(".data", 0x3000, bytes(0x80))]))
+        obj = self.obj()
+        sec = obj.sections[1]
+        sec.name = ".abss"
+        rows = [("a.obj", "_shown", 0x403018)]
+        groups = [(".abss", 0x403010, 0x10), (".bss", 0x403030, 0x40)]
+        for flags, expected in [(0xC0000040, 0x403030), (0xC0000080, 0x403010)]:
+            sec.flags = flags
+            bases = set()
+            data_layout.object_symbols([], rows, image, members=[("a.obj", obj)], bss_bases=bases)
+            self.assertEqual(data_layout.linked_bss_start(image, groups, bases), expected)
+
+    def test_bss_subgroups_ignore_empty_and_unrelated_contributions(self):
+        image = data_layout.Image(pe([(".abss", 0x2000, bytes(16)), (".data", 0x3000, bytes(64))]))
+        groups = [(".bss$02", 0x403020, 4), (".bss", 0x403000, 0), (".bss$01", 0x403010, 4)]
+        bases = {(".abss", 0x402000), (".abss", 0x403004)}
+        for prefix in [(".abss", 0x402000, 16), (".abss", 0x403000, 8), (".data", 0x403004, 8)]:
+            self.assertEqual(data_layout.linked_bss_start(image, groups + [prefix], bases), 0x403010)
+        self.assertEqual(data_layout.linked_bss_start(image, [(".bss", 0x403000, 0)], bases), 0)
+
     def test_static_data_takes_its_base_from_a_placed_relocation(self):
         image = SimpleNamespace(dword=lambda va: {0x401001: 0x403108}.get(va))
         listed = {("a.obj", "_f"): [0x401000]}
