@@ -43,6 +43,21 @@ class OrderProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unknown C\\+\\+ sources"):
                 build.grouped_profile(selection, sources)
 
+    def test_bullet_closure_limit_uses_a_separate_retail_profile(self):
+        from unittest.mock import patch
+        import build
+        import paths
+
+        sources = [paths.ROOT / "src/bullet.cpp"]
+        retail = build.grouped_profile(None, sources, retail_text=True)
+        grouped = build.grouped_profile("*", sources)
+        with patch.object(build, "RETAIL_CODEVIEW_SOURCES",
+                          build.RETAIL_CODEVIEW_SOURCES - {"src/bullet.cpp"}):
+            previous = build.grouped_profile(None, sources, retail_text=True)
+            self.assertNotEqual(retail[0], previous[0])
+            self.assertEqual(retail[1], previous[1])
+            self.assertEqual(grouped, build.grouped_profile("*", sources))
+
     def test_retail_profile_keeps_observer_functions_in_comdats(self):
         import build
         import paths
