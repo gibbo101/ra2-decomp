@@ -58,6 +58,7 @@ RUNS = {
     "modemgst.obj": (24, 120, 0x00ABF058, 0x00ABF040),
     "modemhst.obj": (72, 120, 0x00ABF100, 0x00ABF0F0),
     "mouse.obj": (24, 120, 0x00ABF248, 0x00ABF294),
+    "mpcoop.obj": (24, 104, 0x00ABF460, 0x00ABF490),
     "mpfreeforall.obj": (24, 120, 0x00ABF4E8, 0x00ABF4D0),
     "mpobserver.obj": (24, 120, 0x00ABF920, 0x00ABF908),
     "mpsiege.obj": (24, 120, 0x00ABFA48, 0x00ABFA30),
