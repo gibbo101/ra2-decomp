@@ -20,12 +20,14 @@ REGISTER = "?dwRegisterMap@@3KA"
 
 
 def session_order(raw, obj, earlier, read):
-    # The observed run ending with DynamicVector<PhoneEntryClass *> is
-    # 336 bytes. Other orders need a separate alignment check.
+    # The two compiled orders end with MultiMission or PhoneEntryClass.
+    # Both align RECORD.BIN at 0x0083EEB0 before the rotation.
     found = descriptors(raw, obj)
     group = verified_order(raw, obj, found, earlier, 0x0083ED60, 0x0083EEA9,
-                           read, compiled_ends=(0x0083EEB0,))
-    if (len(group) != 6 or sorted(group) != group[2:] + group[:2]
+                           read, compiled_ends=(0x0083EEAD, 0x0083EEB0))
+    phone_last = group[2:] + group[:2]
+    mission_last = group[:2] + group[4:] + group[2:4]
+    if (len(group) != 6 or sorted(group) not in (phone_last, mission_last)
             or read(0x0083EEA9, 14) != bytes(3) + b"RECORD.BIN\0"):
         return []
     if read(0x0083ED44, 28) != b"TXT_CWAIT_STAR70" + bytes(4) + b"P\0\0\0T\0\0\0":

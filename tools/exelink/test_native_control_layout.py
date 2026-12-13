@@ -67,7 +67,8 @@ class ControlLayoutTests(unittest.TestCase):
     def test_session_requires_full_run_and_neighbors(self):
         self.assertEqual(session_order(*session()), [8, 9, 4, 5, 6, 7])
         self.assertFalse(session_order(*session(record=b"OTHER\0")))
-        self.assertFalse(session_order(*session(order=(0, 1, 4, 5, 2, 3))))
+        self.assertEqual(session_order(*session(order=(0, 1, 4, 5, 2, 3))), [4, 5, 8, 9, 6, 7])
+        self.assertFalse(session_order(*session(order=(1, 0, 4, 5, 2, 3))))
         self.assertFalse(session_order(*session(order=range(6))))
 
     def test_score_preserves_pointer_and_loop_relocations(self):
