@@ -81,6 +81,44 @@ def alignment_gap(cursor, offset, maximum):
     return (cursor + alignment - 1) & -alignment == offset
 
 
+def worlddom_bindings(bindings):
+    """Keep the campaign run in the existing WorldDom footprint before WritePCX."""
+    begin = 0x00B77EB0
+    slots = sorted((address, size, name) for name, (address, size) in bindings.items())
+    if (len(slots) != 32 or slots[0][0] != begin or slots[20][:2] != (0x00B77F48, 12)
+            or slots[4] != (0x00B77EC8, 4, "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A")
+            or slots[5] != (0x00B77ED0, 16, "_RECT_NONE") or slots[9] != (0x00B77EF8, 8, "_RAD_60")
+            or slots[8][:2] != (0x00B77EF0, 4) or slots[28][:2] != (0x00B77F88, 8)
+            or slots[19] != (0x00B77F40, 8, "_PIXELS_PER_LEPTON")
+            or slots[20][2] != "_CELL_CENTER_COORD" or slots[22][:2] != (0x00B77F58, 8)
+            or slots[27] != (0x00B77F80, 4, "_BRIDGE_LEPTON_HEIGHT")
+            or slots[-1][:2] != (0x00B77F98, 4)
+            or bindings.get("?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A") != (0x00B77F54, 4)
+            or bindings.get("?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A") != (0x00B77F60, 4)
+            or [s[:2] for s in slots[24:27]] != [(0x00B77F68, 8), (0x00B77F70, 8), (0x00B77F78, 8)]
+            or not dense([(a - begin, w) for a, w, _ in slots], 236, 8, exact_padding=True)):
+        return bindings, None
+    # Keep the existing RECT_NONE / RAD_60 offsets and country fallback.
+    # Preserve the state and first campaign at +144 and +152 even when VC6
+    # gives the preceding WOL contribution its shorter alignment.
+    prefix = slots[:4] + [slots[5], slots[9]] + slots[6:8] + [slots[28], slots[4]] + slots[10:19]
+    owners = [slots[22]] + slots[24:27]
+    # Keep the faction fallback at +176, then the pixel scale and the two
+    # shared owners around the center and bridge-height pair. The following
+    # level height and theater flags retain the WritePCX boundary.
+    tail = [slots[i] for i in (8, 19, 21, 20, 27, 23)] + slots[29:]
+    targets = {}
+    cursor = 0
+    for _, width, name in prefix + owners + tail:
+        alignment = min(8, width & -width)
+        cursor = (cursor + alignment - 1) & -alignment
+        targets[name] = cursor, width
+        cursor += width
+    if cursor != 228:
+        return bindings, None
+    return targets, (0, 228, 220)
+
+
 def empty_string_comdat(raw, obj, section):
     """Identify VC6's ordinary folded one-byte zero string, outside the BSS block."""
     flags = SCN_LNK_COMDAT | UNINITIALIZED_DATA
@@ -484,6 +522,8 @@ def stage(objects, objdir, out, placement):
             begin = min(address for address, _, _ in entries)
             end = extent[1] if reserved else max(address + size for address, size, _ in entries)
             bindings = {name: (address, size) for address, size, name in entries}
+            if path.name == "worlddom.obj" and extent is None:
+                bindings, extent = worlddom_bindings(bindings)
             overlap = any(va < end and va + size > begin and owner != path.name
                           for va, size, _, owner in rows)
             in_tail = False
