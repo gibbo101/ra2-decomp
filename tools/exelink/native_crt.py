@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Order the native runtime tail without changing archive extraction or COMDAT selection."""
-import struct
+"""Order the native runtime tail and its archive retention roots."""
 from collections import defaultdict
 import csv
 from itertools import product
@@ -11,7 +10,6 @@ from coff import CoffObject
 from coffgen import REL_DIR32, SCN_CNT_INITIALIZED_DATA, section_alignment, set_alignment, set_section_names
 from crt_ident import archive_entries, code_sections
 from imports_native import THUNK
-from implib import DATA_RW4
 from native_crt_readonly import readonly_blocks, stage_readonly
 
 
@@ -132,73 +130,7 @@ def stage_writable(body, member, blocks, names, read_retail):
     return body
 
 
-# LINK orders contributions with the same suffix by archive extraction order,
-# which differs under /OPT:REF. Keep the XI and XP phases and their sentinels.
-CALLBACK_GROUPS = (
-    (".CRT$XIC", 0x00815DAC, "BCD", ("___onexitinit", "___initstdio", "___initmbctable")),
-    (".CRT$XPX", 0x00815DC4, "WXY", ("___endstdio", "__rmtmp", "___termcon")),
-)
-
-
-def callback_order(rows, read_retail):
-    """Identify the C initializers and pre-terminators by their retail function pointers."""
-    by_member = defaultdict(dict)
-    if read_retail is None:
-        return by_member
-    by_name = {sym: row for row in rows if row["library"].casefold() == "libcmt.lib"
-               for sym, offset in row["symbols"] if offset == 0}
-    for group, address, suffixes, symbols in CALLBACK_GROUPS:
-        if not all(sym in by_name for sym in symbols):
-            continue
-        for i, (suffix, symbol) in enumerate(zip(suffixes, symbols, strict=True)):
-            row = by_name[symbol]
-            slot = address + 4 * i
-            if read_retail(slot, 4) != int(row["addr"], 16).to_bytes(4, "little"):
-                raise ValueError(f"CRT callback {symbol} does not match retail slot {slot:#x}")
-            by_member[row["member_index"]][group] = (symbol, row["section"], group[:-1] + suffix)
-    return by_member
-
-
-def order_callbacks(body, entries):
-    """Rename only single-pointer contributions with verified local targets."""
-    obj = CoffObject(body)
-    names = {}
-    for group, (symbol, section, label) in entries.items():
-        matches = [s for s in obj.sections if s.name == group]
-        if len(matches) != 1 or matches[0].data != bytes(4) or len(matches[0].relocs) != 1:
-            raise ValueError(f"unexpected CRT callback section for {symbol}")
-        slot, = matches
-        reloc, = slot.relocs
-        target = obj.by_index[reloc.symbol]
-        if (reloc.offset != 0 or reloc.type != REL_DIR32 or target.name != symbol
-                or target.section != section or target.value != 0):
-            raise ValueError(f"unexpected CRT callback relocation for {symbol}")
-        names[slot.number] = label
-    return names
-
-
-def complete_initializer_span(objects):
-    """The CD's XI and XP groups follow 3,944 ordinary C++ initializer slots."""
-    total = 0
-    for path in objects:
-        with path.open("rb") as stream:
-            header = stream.read(20)
-            if len(header) != 20 or header[:2] != b"L\x01" or header[16:18] != b"\0\0":
-                return False
-            size = int.from_bytes(header[2:4], "little") * 40
-            sections = stream.read(size)
-            if len(sections) != size:
-                return False
-        for name, width, flags in struct.iter_unpack("<8s8xI16xI", sections):
-            if name == b".CRT$XCU":
-                if flags != DATA_RW4 or width % 4:
-                    return False
-                total += width
-    return total == 0x00815DA4 - 0x00812004
-
-
-def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
-                  read_retail=None, order_crt=False):
+def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(), read_retail=None):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -209,7 +141,6 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         writable_by_member[index].append(block)
 
     readonly_by_member = dict(readonly)
-    callbacks = callback_order(rows, read_retail) if order_crt and archive.name.casefold() == "libcmt.lib" else {}
 
     def order_member(index, name, body):
         code = {section["index"]: section for section in code_sections(body)}
@@ -226,8 +157,6 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
             names[section["index"]] = labels[address]
             if address in alignments:
                 body = set_alignment(body, section["index"], alignments[address])
-        if entries := callbacks.pop(index, None):
-            names.update(order_callbacks(body, entries))
         if blocks := writable_by_member.pop(index, ()):
             body = stage_writable(body, name, blocks, names, read_retail)
         if blocks := readonly_by_member.pop(index, ()):
@@ -307,8 +236,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
     return ([staged_assembly if path == assembly else path for path in objects],
             [staged_program if path == program else path for path in imports])
 
-def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          objects=()):
+def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -336,26 +264,35 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         readonly = readonly_blocks(readonly_layout, read_retail)
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
-    order_crt = read_retail is not None and complete_initializer_span(objects)
     return ([stage_runtime(path, directory, sections, labels, alignments,
                            writable=writable.get(path.name.casefold(), ()),
-                           readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail,
-                           order_crt=order_crt)
+                           readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
              for path in runtime], stage_imports(imports, directory, thunks))
 
 
-def retained_symbols(layout, staged_imports):
+def retained_symbols(layout, staged_imports, *, order_callbacks=False):
     """Keep the retail program thunks and each identified CRT contribution."""
     sections, late_thunks, _ = subsection_order(layout)
     names = set(late_thunks)
-    names.update(min(row["symbols"], key=lambda symbol: symbol[1])[0]
-                 for row in sections if row["symbols"])
     for path in staged_imports:
         if path.name != "native-program-thunks.obj":
             continue
         for section in code_sections(path.read_bytes()):
             names.update(symbol for symbol, _, external in section["symbols"] if external)
-    return sorted(names)
+    # LINK orders equal .CRT suffixes by archive extraction. Pull onexit
+    # before _file (.CRT$XIC at 0x815DAC) and initcon after rmtmp (.CRT$XPX
+    # at 0x815DC4). Any retained function can extract its entire member.
+    priority = {}
+    for row in sections:
+        if not row["symbols"]:
+            continue
+        symbol, _ = min(row["symbols"], key=lambda item: item[1])
+        names.add(symbol)
+        if order_callbacks and row["library"].lower() == "libcmt.lib":
+            member = PureWindowsPath(row["member"]).name.lower()
+            if member in ("onexit.obj", "initcon.obj"):
+                priority[symbol] = -1 if member == "onexit.obj" else 1
+    return sorted(names, key=lambda name: (priority.get(name, 0), name))
 
 
 def noref_order_roots(layout):
