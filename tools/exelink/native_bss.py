@@ -613,6 +613,26 @@ def order_rules_windows(raw, bindings):
                 return raw
             targets[name] = cursor, width
             cursor += width
+    # Pack the three CCINIClass objects in CD order between the diagonal
+    # and the slope angle. Keep AIINI and ArtINI adjacent as at 887128/887180.
+    ai = "?AIINI@@3VCCINIClass@@A"
+    art = "?ArtINI@@3VCCINIClass@@A"
+    ini = "?DAT_00887058@@3VCCINIClass@@A"
+    if (bindings.get(ini) == (0x00887058, 88)
+            and bindings.get(ai) == (0x00887128, 88)
+            and bindings.get(art) == (0x00887180, 88)
+            and bindings.get("_COORD_NONE") == (0x00887118, 16)
+            and bindings.get("_LEPTONS_PER_PIXEL") == (0x00887268, 8)
+            and targets.get("_COORD_NONE") == (152, 16)
+            and targets.get(ai) == (168, 88)
+            and targets.get("_LEPTONS_PER_PIXEL") == (256, 8)
+            and targets.get(ini) == (264, 88)
+            and targets.get(art) == (352, 88)):
+        targets[ini] = (152, 88)
+        targets[ai] = (240, 88)
+        targets[art] = (328, 88)
+        targets["_COORD_NONE"] = (416, 16)
+        targets["_LEPTONS_PER_PIXEL"] = (432, 8)
     # reorder validates the complete symbol inventory, section relocations,
     # alignment and non-overlap before changing any COFF symbol value.
     return reorder(raw, targets)
