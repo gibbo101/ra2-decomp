@@ -321,8 +321,11 @@ def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_
                 or any(r.symbol == definition.index for section in obj.coff.sections
                        for r in section.relocs)):
             return
-    struct.pack_into("<h", obj.records[shroud.index], 12, host.number)
-    for section, data in ((host, donor.data), (donor, host.data)):
+    # The draw routines already share the COMDAT. Keep the private label
+    # there too so the old MASM section contributes no second FOG.SHP.
+    for symbol in (private, shroud):
+        struct.pack_into("<h", obj.records[symbol.index], 12, host.number)
+    for section, data in ((host, donor.data), (donor, b"")):
         obj.data[section.number - 1] = data
         struct.pack_into("<I", obj.records[obj.section_definition(section).index + 1], 0, len(data))
 
