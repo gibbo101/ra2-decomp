@@ -153,7 +153,18 @@ def mapgen(obj, starts, read):
             or section.data[200:208] != read(0x007ED990, 8)
             or section.data[208:232] != read(0x007ED740, 24)):
         raise ValueError("unexpected MapGen spread data")
-    check_addends(obj, section, (40, 48, 56, 188, 200, 208, 232, 352, size))
+    pairs = (
+        (0, 0x007ED620, "_ISO_TILE_SIZE", "_ONE_RAD"),
+        (56, 0x007ED6D8, "_?lo@?1??Build_Neighbor_Region_Mask@", "_?hi@?1??Build_Neighbor_Region_Mask@"),
+        (232, 0x007ED790, "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@",
+         "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@"),
+    )
+    for pos, address, left, right in pairs:
+        if ({i for i in by_pos if pos <= i < pos + 16} != {pos, pos + 8}
+                or not by_pos[pos].startswith(left) or not by_pos[pos + 8].startswith(right)
+                or section.data[pos:pos + 16] != read(address, 16)):
+            raise ValueError("unexpected MapGen double pair")
+    check_addends(obj, section, (16, 40, 48, 56, 72, 188, 200, 208, 232, 248, 352, size))
     river = separate(obj, section, 240, MAPGEN_LITERALS[1], starts, read)
     # The Init-to-Startup pass may have already separated the region weight.
     if size == 352:
@@ -164,24 +175,26 @@ def mapgen(obj, starts, read):
     else:
         raise ValueError("missing MapRegion weight")
 
-    # The four dimension tables end at 0x007ED6A4. Get_Angle_Score
-    # reads its three doubles at the next 8-byte boundary, 0x007ED6A8.
+    # Geometry directly precedes the waterfall and dimension tables at
+    # 0x007ED620. The mask bounds belong at 0x007ED6D8. Keep the other
+    # angle pair together with the seed weights before this interval.
     src = section.data
-    data = bytearray(src[:40] + src[208:232] + src[56:188])
+    data = bytearray(src[232:248] + src[16:40] + src[208:232] + src[:16] + src[72:188])
     data.extend(bytes(-len(data) % 8))
     data.extend(weight + src[48:56] + src[40:48])
     data.extend(src[188:200])
     data.extend(bytes(-len(data) % 8))
     data.extend(river)
-    data.extend(src[232:352])
+    data.extend(src[56:72] + src[248:352])
     data.extend(src[200:208])
-    moved = {40: 216, 48: 208, 200: 368, 352: 200}
+    moved = {0: 64, 8: 72, 40: 216, 48: 208, 56: 248, 64: 256,
+             200: 368, 232: 0, 240: 8, 352: 200}
     for s in symbols:
         pos = s.value
-        if pos < 40:
-            continue
         if pos in moved:
             offset = moved[pos]
+        elif pos < 40:
+            continue
         elif pos < 188:
             offset = pos + 8
         elif pos < 200:

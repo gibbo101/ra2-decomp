@@ -42,14 +42,19 @@ def controls(addend=4, extra=False):
 def generator(existing, stale=False):
     writer = ObjectWriter()
     data = bytes(range(180)) * 2
-    labels = {"_?_angle_weight@?1??Get_Angle_Score@": 40, "_?_length_weight@?1??Get_Angle_Score@": 48,
+    labels = {"_ISO_TILE_SIZE": 0, "_ONE_RAD": 8,
+              "_?lo@?1??Build_Neighbor_Region_Mask@": 56, "_?hi@?1??Build_Neighbor_Region_Mask@": 64,
+              "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@": 232,
+              "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@": 240,
+              "_?_angle_weight@?1??Get_Angle_Score@": 40, "_?_length_weight@?1??Get_Angle_Score@": 48,
               "_?_height_max@": 160, "_?scale@": 188, "_?_random_range@": 192, "_?_step_weight@": 196,
               "?DAT_007ED990@@3NB": 200, "?DAT_007ED740@@3NB": 208, "?DAT_007ED748@@3NB": 216,
-              "?DAT_007ED750@@3NB": 224, "_tail": 232}
+              "?DAT_007ED750@@3NB": 224, "_tail": 248}
     if existing:
         labels["_mapgen_region_angle_literal"] = 352
     writer.sections.append((".rdata", 0x40400040, data[:360 if existing else 352], list(labels), False))
-    values = {0x7ED6B8: data[40:48], 0x7ED6B0: data[48:56],
+    values = {0x7ED620: data[:16], 0x7ED6D8: data[56:72], 0x7ED790: data[232:248],
+              0x7ED6B8: data[40:48], 0x7ED6B0: data[48:56],
               0x7ED688: data[160:188], 0x7ED764: data[188:200], 0x7ED990: data[200:208],
               0x7ED740: data[208:232], 0x7ED6A8: data[352:], 0x7ED778: struct.pack("<d", 0.7)}
     starts = {}
@@ -106,7 +111,12 @@ class RadarLayoutTests(unittest.TestCase):
             self.assertEqual(changed.externals["?DAT_007ED990@@3NB"].value, 368)
             self.assertEqual(data[224:236], values[0x7ED764])
             self.assertEqual(data[240:248], values[0x7ED778])
-            self.assertEqual(changed.externals["_tail"].value, 248)
+            self.assertEqual(data[64:80], values[0x7ED620])
+            self.assertEqual(data[248:264], values[0x7ED6D8])
+            self.assertEqual(data[:16], values[0x7ED790])
+            self.assertEqual(changed.externals["_ISO_TILE_SIZE"].value, 64)
+            self.assertEqual(changed.externals["_?hi@?1??Build_Neighbor_Region_Mask@"].value, 256)
+            self.assertEqual(changed.externals["_tail"].value, 264)
             self.assertEqual(sum(len(s.data) for s in changed.coff.sections if s.name == ".rdata"),
                              sum(len(s.data) for s in obj.coff.sections if s.name == ".rdata") + 24)
             if existing:
@@ -115,6 +125,13 @@ class RadarLayoutTests(unittest.TestCase):
                 for fn, _ in VEGETATION_USERS:
                     user = changed.coff.sections[changed.externals[fn].section - 1]
                     self.assertEqual(user.relocs[0].symbol, copy.index)
+
+    def test_rejects_unverified_double_pairs(self):
+        for target in (0x7ED620, 0x7ED6D8, 0x7ED790):
+            obj, starts, values = generator(False)
+            values[target] = bytes(16)
+            with self.assertRaisesRegex(ValueError, "unexpected MapGen double pair"):
+                mapgen(obj, starts, lambda va, n: values[va][:n])
 
     def test_rejects_swapped_angle_and_length_inputs(self):
         obj, starts, values = generator(False)
