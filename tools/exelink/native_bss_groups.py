@@ -44,9 +44,9 @@ RUNS = {
     "init.obj": (8, 464, 0x00A8F5A0, 0x00B77E18),
     "ion.obj": (64, 272, 0x00A9FAA0, 0x00A9FA78),
     "ipxaddr.obj": (16, 928, 0x00AA0368, 0x00AA047C),
-    "ipxgconn.obj": (56, 96, 0x00AA0608, 0x00AA05D0),
+    "ipxgconn.obj": (56, 112, 0x00AA0608, 0x00AA0610),
     "logic.obj": (64, 136, 0x00ABCD18, 0x00ABCCF0),
-    "mainloop.obj": (48, 144, 0x00ABCDC0, 0x00ABCD80),
+    "mainloop.obj": (0, 152, 0x00ABCDC8, 0x00ABCD48),
     "map2.obj": (24, 120, 0x00ABDED8, 0x00ABDEC0),
     "map3.obj": (24, 120, 0x00ABDF58, 0x00ABDF40),
     "mapgen.obj": (40, 3504, 0x00ABE328, 0x00ABED40),
@@ -56,8 +56,9 @@ RUNS = {
     "missile.obj": (24, 120, 0x00ABEF20, 0x00ABEF08),
     "mission.obj": (24, 120, 0x00ABEFA0, 0x00ABEF88),
     "modemgst.obj": (24, 120, 0x00ABF058, 0x00ABF040),
-    "modemhst.obj": (72, 120, 0x00ABF100, 0x00ABF0F0),
-    "mouse.obj": (24, 120, 0x00ABF248, 0x00ABF294),
+    "modemhst.obj": (0, 128, 0x00ABF0E0, 0x00ABF0C0),
+    "mouse.obj": (0, 120, 0x00ABF2B0, 0x00ABF294),
+    "mpcoop.obj": (24, 104, 0x00ABF460, 0x00ABF490),
     "mpfreeforall.obj": (24, 120, 0x00ABF4E8, 0x00ABF4D0),
     "mpobserver.obj": (24, 120, 0x00ABF920, 0x00ABF908),
     "mpsiege.obj": (24, 120, 0x00ABFA48, 0x00ABFA30),
@@ -68,7 +69,7 @@ RUNS = {
     "multiplayerteam2.obj": (8, 88, 0x00ABFE80, 0x00ABFE90),
     "netdlg.obj": (24, 96, 0x00ABFF38, 0x00ABFF10),
     "nullmgr.obj": (8, 168, 0x00AC12F0, 0x00AC1300),
-    "objtype.obj": (0, 64, 0x00AC1440, 0x00AC1430),
+    "objtype.obj": (0, 80, 0x00AC1440, 0x00AC13D8),
     "options.obj": (24, 88, 0x00AC14D8, 0x00AC14C8),
     "overlay.obj": (32, 80, 0x00AC1580, 0x00AC1588),
     "ownrdraw.obj": (872, 12136, 0x00AC48D4, 0x00AC4898, 0x00AC48C0),
@@ -83,14 +84,19 @@ RUNS = {
     "reinf.obj": (24, 120, 0x00B04C68, 0x00B04C50),
     "restate.obj": (8, 136, 0x00B04CD0, 0x00B04D20),
     "rocket.obj": (24, 120, 0x00B04E48, 0x00B04E30),
+    "rocket2.obj": (1136, 1160, 0x00B05328, 0x00B052F0),
     "rules.obj": (8, 32, 0x00B05360, 0x00B05380),
+    "saveload.obj": (64, 88, 0x00B05430, 0x00B053F8),
     "scenario.obj": (8, 56, 0x00B05468, 0x00B05458),
+    "sidebar.obj": (32, 328, 0x00B0B4E8, 0x00B0B310),
     "startup.obj": (0, 160, 0x00B0BCB8, 0x00B0BC88),
     "tab.obj": (0, 3048, 0x00B0C1AC, 0x00B0C1B8, 0x00B0CB70),
     "tactical.obj": (6032, 6112, 0x00B0CD58, 0x00B0CE20),
+    "techno.obj": (208, 264, 0x00B0EA90, 0x00B0EB34),
+    "tracker.obj": (0, 248, 0x00B0F6F0, 0x00B0F5D8),
     "txtlabel2.obj": (800, 920, 0x00B0FC44, 0x00B0FAC4),
     "uicmnds.obj": (0, 256, 0x00B0FE28, 0x00B0FE08),
-    "unit.obj": (48, 280, 0x00B1CFF8, 0x00B1D0A0),
+    "unit.obj": (0, 304, 0x00B1D000, 0x00B1D0B8),
     "unittype.obj": (0, 120, 0x00B1D110, 0x00B1D120),
     "vanim.obj": (24, 120, 0x00B1D198, 0x00B1D180),
     "vanimtype.obj": (24, 120, 0x00B1D218, 0x00B1D200),
@@ -132,20 +138,29 @@ ADDITIONAL_RUNS = {
     "gscreen.obj": (0, 48, 0x00A8EF28, 0x00A8EEE0),
     "house.obj": (0, 80, 0x00A8EF78, 0x00A8EF68),
     "infatype.obj": (8, 56, 0x00A8F270, 0x00A8F268),
+    "init.obj": (424, 728, 0x00A8F7AD, 0x00A8F654),
+    "ion.obj": (24, 176, 0x00A9FA08, 0x00A9FA40),
     "logic.obj": (32, 144, 0x00ABCD08, 0x00ABCD38),
-    "mainloop.obj": (24, 136, 0x00ABCE14, 0x00ABCDF0),
-    "mapgen.obj": (24, 3344, 0x00ABDFA8, 0x00ABED00),
-    "modemhst.obj": (64, 128, 0x00ABF10C, 0x00ABF0C0),
+    "mapgen.obj": (0, 3448, 0x00ABECD8, 0x00ABECF4),
+    "mapsel.obj": (8, 48, 0x00ABED80, 0x00ABED70),
+    "mech.obj": (8, 48, 0x00ABEE00, 0x00ABEDF0),
+    "milsectmr.obj": (8, 48, 0x00ABEE80, 0x00ABEE70),
     "mpfreeforall.obj": (0, 88, 0x00ABF4F0, 0x00ABF4E8),
     "mpobserver.obj": (0, 88, 0x00ABF928, 0x00ABF920),
     "mpsiege.obj": (0, 88, 0x00ABFA50, 0x00ABFA48),
     "mpsiegeteam.obj": (0, 88, 0x00ABFAD0, 0x00ABFAC8),
     "mpunholyalliance.obj": (0, 88, 0x00ABFB58, 0x00ABFB50),
     "options.obj": (0, 72, 0x00AC14E0, 0x00AC14D8),
+    # Two mixed color pairs precede the SubclassProcs dictionary when
+    # the side and close button pointers still belong to OwnerDraw.
+    "ownrdraw.obj": (12144, 12216, 0x00AC1AF8, 0x00AC18C0),
     "radar.obj": (184, 368, 0x00B04A00, 0x00B048F0),
     "reinf.obj": (8, 128, 0x00B04C48, 0x00B04C98),
     "rocket.obj": (8, 128, 0x00B04E28, 0x00B04E78),
+    "rules.obj": (64, 88, 0x00B053A8, 0x00B05370),
     "scenario.obj": (56, 144, 0x00B05478, 0x00B05470),
+    "sidebar.obj": (456, 1056, 0x00B0B518, 0x00B07DE0),
+    "tracker.obj": (224, 304, 0x00B0F720, 0x00B0F6B0),
     "waypoint.obj": (0, 80, 0x00B72638, 0x00B72608),
     "webbrowser.obj": (0, 32, 0x00B72CE0, 0x00B72CD8),
 }
@@ -169,6 +184,93 @@ OWNER_FIXED = {
 WOL_OLE = "?g_OLEInitializer@@3VOLEInitializer@@A"
 
 
+# The two locale dictionaries can precede the channel globals or already
+# sit beside them. The first Wstring in the lookup run identifies each form.
+LOCALE_RUNS = {
+    11496: (1336, 13488, 0x00B76530, 0x00B77A94),
+    11528: (1632, 13496, 0x00B76530, 0x00B77A94),
+    12816: (1632, 13496, 0x00B76530, 0x00B77A94),
+    12928: (12536, 13216, 0x00B76460, 0x00B76AC0),
+}
+LOCALE_GROUPS = (
+    (0x00B765EC, 8), (0x00B765F0, 8), (0x00B765F8, 16), (0x00B76608, 56),
+    (0x00B76640, 56), (0x00B76678, 8), (0x00B76680, 56), (0x00B766BC, 8),
+)
+
+
+def channel_groups(groups):
+    """Join the channel list to its locale dictionary and the following clan array."""
+    # The full WOL pass groups the server index with the 132-byte clan name array. On the CD
+    # the array follows the locale dictionary and ends at the first Wstring.
+    prefix = (
+        ((0x00B76460, 8),),
+        ((0x00B76468, 4), (0x00B76568, 132)),
+        ((0x00B7646C, 4), (0x00B76604, 4)),
+        ((0x00B76478, 12), (0x00B766B8, 4)),
+        ((0x00B76488, 136),),
+        ((0x00B76510, 12), (0x00B778D0, 4)),
+        ((0x00B76520, 12), (0x00B768F8, 4)),
+        ((0x00B76530, 56),),
+        ((0x00B765EC, 4), (0x00B768FC, 4)),
+    )
+    if tuple(tuple((va, width) for va, _, width in group)
+             for group in groups[:len(prefix)]) != prefix:
+        return []
+    server, clan = groups[1]
+    poll, request = groups[2]
+    name, column = groups[8]
+    # The three new groups all begin on an eight-byte boundary. The
+    # Wstring follows the array at its four-byte-aligned CD offset.
+    return [groups[0], [server, poll], [request, column], *groups[3:8], [clan, name]]
+
+
+def locale_groups(groups, start, end, source):
+    """Keep the locale queue and its dictionaries together in the channel interval."""
+    # Use the channel fallback's queue slot as the origin for CD spacing.
+    offsets = {va: (12800 + ((va - 0x00B76520) & -8), size) for va, size in LOCALE_GROUPS}
+    if source == 12928:
+        prefix = channel_groups(groups)
+        if not prefix:
+            return []
+        groups = prefix + groups[len(prefix):]
+        # The clan array carries the Wstring that heads the lookup run in the
+        # other forms. Its replacement groups span 400 bytes.
+        del offsets[0x00B765EC]
+        cursor = offsets[0x00B765F0][0]
+        for group in reversed(prefix):
+            size = sum(width for _, _, width in group)
+            cursor -= size
+            offsets[group[0][0]] = cursor, size
+    else:
+        offsets[0x00B76520] = 12800, 16
+        offsets[0x00B76530] = 12816, 56
+    first = min(offset for offset, _ in offsets.values())
+
+    retained = {}
+    pending = []
+    for group in groups:
+        address, symbol, _ = group[0]
+        offset = symbol.value
+        width = sum(size for _, _, size in group)
+        if address in offsets:
+            offset, expected = offsets.pop(address)
+            if width != expected:
+                return []
+        elif offset + width > first:
+            pending.append(group)
+            continue
+        if offset in retained:
+            return []
+        retained[offset] = group
+    if offsets:
+        return []
+    # Fit the largest displaced groups first. Only the last interval
+    # can accommodate the server or the current channel.
+    pending.sort(key=lambda group: (-sum(size for _, _, size in group),
+                                    min(va for va, _, _ in group)))
+    return pack_groups(pending, retained, start, end)
+
+
 def wol_groups(size):
     timer, guard = {18604: (1848, 13632), 18596: (1552, 13624)}[size]
     return {
@@ -177,6 +279,17 @@ def wol_groups(size):
         guard: ((0x00B78600, 1), (0x00B76AF0, 3), (0x00B76AF4, 4)),
         guard + 8: ((0x00B76188, 12), (0, 4)),
     }
+
+
+# In the 18604-byte layout, two different keys/timer positions can prevent
+# the full WOL pass. The channel-list interval has the same boundaries in both.
+WOL_CHANNEL_RUN = (11216, 15216, 0x00B76468, 0x00B73DF8)
+WOL_CHANNEL_FIXED = {
+    13448: ((0x00B77DE8, 4), (0x00B77A94, 44)),
+    13632: ((0x00B78600, 1), (0x00B76AF0, 3), (0x00B76AF4, 4)),
+    13640: ((0x00B76188, 12), (0, 4)),
+    14928: ((0x00B73BE8, 268), (0x00B76E38, 4)),
+}
 
 
 def fit_groups(groups, fixed, start, end):
@@ -194,9 +307,15 @@ def fit_groups(groups, fixed, start, end):
     if retained.keys() != fixed.keys():
         return []
     pending.sort(key=lambda group: min(va for va, _, _ in group))
+    return pack_groups(pending, retained, start, end)
+
+
+def pack_groups(pending, retained, start, end):
     result = []
     cursor = start
     for limit in [*sorted(retained), end]:
+        if cursor > limit:
+            return []
         while cursor < limit:
             for index, group in enumerate(pending):
                 width = sum(size for _, _, size in group)
@@ -249,9 +368,10 @@ def pair_slots(offsets, widths, pairs, length):
     return result
 
 
-def order_groups(raw, entries, run):
+def order_groups(raw, entries, run, retained=None):
     """Move whole alignment groups, including their existing internal padding."""
-    start, end, first, *last = run
+    if run is not LOCALE_RUNS:
+        start, end, first, *last = run
     machine, _, _, table, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
         return raw
@@ -260,23 +380,49 @@ def order_groups(raw, entries, run):
     if len(sections) != 1:
         return raw
     section, = sections
-    fixed = {}
+    fixed = retained or {}
     wol = run == RUNS["wonline.obj"]
-    if wol:
+    channel = run == WOL_CHANNEL_RUN
+    if channel:
+        if len(section.data) != 18604:
+            return raw
+        fixed = WOL_CHANNEL_FIXED
+    elif wol:
         size = len(section.data)
         if size not in (18604, 18596):
             return raw
         end = size - 916
         fixed = wol_groups(size)
-    if run == RUNS["ownrdraw.obj"] and len(section.data) == 12218:
+    if run == RUNS["tactical.obj"] and len(section.data) == 6416:
+        # Keep DirtyAreas in its compiled slot when Tab cannot absorb the alignment change.
+        start, end, first, *last = 6064, 6400, 0x00B0CD59, 0x00B0E63C
+    elif run == RUNS["ownrdraw.obj"] and len(section.data) == 12218:
         start, end, first, *last = OWNER_RUN
         fixed = OWNER_FIXED
+    elif run == RUNS["txtlabel2.obj"] and len(section.data) == 916:
+        # The shorter layout keeps the two button shapes in OwnerDraw.
+        # Order the mixed flag and palette groups before the radar shapes.
+        start, end, first, *last = 232, 824, 0x00B0FCA7, 0x00B0FA20
     elif run == RUNS["txtlabel2.obj"] and len(section.data) == 924:
         # With the two button shapes present, include the adjacent palette
         # groups but keep CELL_SLOPE_ANGLE in its original aligned slot.
         start, first = 744, 0x00B0FD00
         fixed = {896: ((0x00B0FA58, 8),)}
+    source = None
+    if run is LOCALE_RUNS:
+        if len(section.data) != 18604:
+            return raw
+        names = {name for va, width, name in entries if va == 0x00B765EC and width == 4}
+        offsets = [s.value for s in obj.symbols if s.section == section.number
+                   and normal_name(s.name) in names]
+        if len(names) != 1 or len(offsets) != 1 or offsets[0] not in LOCALE_RUNS:
+            return raw
+        source, = offsets
+        run = LOCALE_RUNS[source]
+        start, end, first, *last = run
     alignment = section_alignment(raw, section.number)
+    if source is not None and alignment != 8:
+        return raw
     header = 20 + 40 * (section.number - 1)
     if (not section.flags & 0x80 or section.relocs or struct.unpack_from("<I", raw, header + 20)[0]
             or not 0 <= start < end <= len(section.data) or start % alignment or end % alignment):
@@ -302,11 +448,13 @@ def order_groups(raw, entries, run):
         if symbol.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or symbol.type:
             return raw
         if not address:
-            if not (wol and symbol.name == WOL_OLE and symbol.value == max(fixed) + 12):
+            if not (wol or channel) or symbol.name != WOL_OLE:
+                return raw
+            if symbol.value != (13652 if channel else max(fixed) + 12):
                 return raw
         elif not 0 < width <= limit - symbol.value:
             return raw
-        elif wol and not 0x00B73680 <= address < 0x00B77EB0 and address not in (
+        elif (wol or channel) and not 0x00B73680 <= address < 0x00B77EB0 and address not in (
                 0x00B78608, 0x00B785C0, 0x00B78600):
             return raw
         else:
@@ -320,7 +468,15 @@ def order_groups(raw, entries, run):
     if any(stop > following for (_, stop), (following, _) in zip(ranges, ranges[1:])):
         return raw
 
-    if fixed:
+    if source is not None:
+        if any(va < 0x00B73680 or limit > 0x00B77EB0 for va, limit in ranges
+               if va not in (0x00B78608, 0x00B785C0)):
+            return raw
+        if source == 12928 and any(bindings[normal_name(symbol.name)][1] != size
+                                   for group in groups[:9] for _, symbol, size in group):
+            return raw
+        groups = locale_groups(groups, start, end, source)
+    elif fixed:
         groups = fit_groups(groups, fixed, start, end)
     else:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
@@ -360,8 +516,12 @@ def stage(objects, out, by_owner):
         if run and counts[path.name] == 1 and not path.is_relative_to(directory):
             raw = path.read_bytes()
             ordered = order_groups(raw, by_owner[path.name], run)
+            if ordered == raw and path.name == "wonline.obj":
+                ordered = order_groups(raw, by_owner[path.name], WOL_CHANNEL_RUN)
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
+            if path.name == "wonline.obj":
+                ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)

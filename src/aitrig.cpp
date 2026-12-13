@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "aitrig.h"
 #include "_rules.h"
+#include "aitrig.h"
 #include "airctype.h"
 #include "builtype.h"
 #include "crc.h"

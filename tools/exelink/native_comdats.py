@@ -9,6 +9,7 @@ from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import (CLASS_STATIC, CLASS_WEAK_EXTERNAL, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
                      read_symbols, section_alignment)
 import paths
+from native_retire import discard
 from verify_vtable import load_pe
 
 
@@ -204,11 +205,7 @@ def retire_unused_nodes(data, obj):
             if fallback is None or fallback.section in retired:
                 return None
 
-    result = bytearray(data)
-    for section in retired:
-        at = 20 + 40 * (section - 1) + 36
-        struct.pack_into("<I", result, at, obj.sections[section - 1].flags | 0x800)  # IMAGE_SCN_LNK_REMOVE
-    return bytes(result)
+    return discard(data, retired)
 
 
 def order_ownerdraw_tail(data, obj, entries, text, base):
@@ -235,10 +232,9 @@ def order_ownerdraw_tail(data, obj, entries, text, base):
         cursor += width
     if cursor != end:
         return data
-    retired = retire_unused_nodes(data, obj)
-    if retired is None:
-        return data
-    return reorder(retired, CoffObject(retired), [[section for section, _ in ordered]])
+    ordered_data = reorder(data, obj, [[section for section, _ in ordered]])
+    retired = retire_unused_nodes(ordered_data, CoffObject(ordered_data))
+    return data if retired is None else retired
 
 
 def stage(objects, objdir, out, rows):

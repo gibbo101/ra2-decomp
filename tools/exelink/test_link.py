@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """link: library order, and (with Wine + toolchain) the LINK 6 behaviour the stub layout relies on."""
 
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -49,6 +48,75 @@ class HybridExitStatus(unittest.TestCase):
                 self.assertEqual(link.main(["--hybrid", "--out", str(out)]), 1)
                 compare.assert_called_once()
 
+
+
+class LinkRunTests(unittest.TestCase):
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.objdir = Path(root.name)
+        self.out = self.objdir / "out"
+        self.out.mkdir()
+        (self.objdir / "objects.json").write_text('{"objects":[],"success":true}')
+        import build
+        self.mock(build, "sources", [])
+        self.mock(link.implib, "build_from_def", None)
+        self.mock(link, "library_symbols", set())
+        self.mock(stubgen, "plan", {"objects": [], "order_symbols": [], "text_pieces": [], "_data_pieces": []})
+
+    def mock(self, module, name, value):
+        patcher = patch.object(module, name, return_value=value)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
+    def test_rejects_incomplete_build_before_linking(self):
+        (self.objdir / "objects.json").write_text('{"objects":[],"success":false}')
+        with patch.object(link, "link", return_value=(0, "")) as invoke:
+            with self.assertRaisesRegex(ValueError, "unsuccessful build"):
+                link.run(self.objdir, self.out)
+            invoke.assert_not_called()
+
+    def test_retry_cannot_reuse_executable_or_map_from_previous_round(self):
+        def invoke(*args):
+            if called.call_count == 1:
+                for name in ("image.map", "image.exe"):
+                    (self.out / name).touch()
+                return 1, "unresolved"
+            return 0, ""
+
+        with (patch.object(link, "link", side_effect=invoke) as called,
+              patch.object(link_diag, "parse_link_log", side_effect=[({"_x"}, set()), (set(), set())])):
+            with self.assertRaisesRegex(RuntimeError, "image.exe"):
+                link.run(self.objdir, self.out)
+            self.assertEqual(called.call_count, 2)
+            self.assertFalse((self.out / "image.map").exists())
+
+    def test_failed_relink_does_not_publish_old_verification(self):
+        old = ["placement.json", "data_linked_diff.json", "compare.json", "mapcheck.json", "tailcheck.json"]
+        for name in old:
+            (self.out / name).touch()
+        with patch.object(link, "link", return_value=(1, "failed")):
+            self.assertEqual(link.run(self.objdir, self.out)["link_exit_code"], 1)
+        self.assertFalse(any((self.out / name).exists() for name in old))
+
+    def test_exhausted_data_retries_do_not_publish_unverified_placement(self):
+        def invoke(*args):
+            (self.out / "image.map").touch()
+            (self.out / "image.exe").touch()
+            return 0, ""
+
+        self.mock(link.hybrid_module, "Retail", object())
+        self.mock(link.hybrid_module, "data_object", (b"", []))
+        self.mock(link.import_thunks, "long_libraries", {})
+        self.mock(link.idata, "plan", ([], {}))
+        self.mock(link.pindata, "load_retail", (b"", None, []))
+        self.mock(link.pindata, "derive", {})
+        self.mock(link, "load_manifest", [])
+        self.mock(link.datasource, "verify_image", {(0x812000, 4): [(0, 1, 2)]})
+        with patch.object(link, "link", side_effect=invoke):
+            with self.assertRaisesRegex(RuntimeError, "source data"):
+                link.run(self.objdir, self.out, hybrid=True, source_data=True)
+        self.assertFalse((self.out / "placement.json").exists())
 
 
 def toolchain_ready():

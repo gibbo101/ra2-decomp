@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "data.h"
 #include "rect.h"
 #include "geometry.h"
 #include "terrtype.h"
@@ -14,7 +15,6 @@
 #include "_theater.h"
 #include "ccfile.h"
 #include "ccini.h"
-#include "data.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"

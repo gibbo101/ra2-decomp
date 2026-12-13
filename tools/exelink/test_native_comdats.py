@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_REL32, read_symbols
+from native_retire import discard
 from native_comdats import UNUSED_WIN_NODES, order_groups, order_ownerdraw_tail, reorder
 
 
@@ -30,6 +31,44 @@ def fixture(unmatched=False, dependent=".debug$S", split_debug=False):
 
 
 class NativeComdatTests(unittest.TestCase):
+    def test_discard_removes_the_matching_undefined_declaration(self):
+        from coffgen import CLASS_EXTERNAL, DT_FUNCTION
+        from place_reconstructed import Object
+
+        writer = ObjectWriter()
+        writer.add_code_comdat(["_retired"], 8)
+        writer.add_code_comdat(["_live"], 8)
+        obj = Object(writer.build())
+        obj.add_symbol("_retired", 0, 0, DT_FUNCTION, CLASS_EXTERNAL)
+        result = CoffObject(discard(obj.build(), {1}))
+        self.assertFalse(any(s.name == "_retired" for s in result.symbols))
+        self.assertEqual([s.name for s in result.symbols if s.storage == CLASS_EXTERNAL], ["_live"])
+
+    def test_discard_requires_a_whole_unreferenced_family(self):
+        raw, _, _ = fixture()
+        with self.assertRaisesRegex(ValueError, "retained child"):
+            discard(raw, {1})
+        with self.assertRaisesRegex(ValueError, "reference"):
+            discard(raw, {1, 2})
+
+    def test_discard_updates_relocation_and_debug_parent_indices(self):
+        writer = ObjectWriter()
+        writer.add_code_comdat(["_unused"], 8)
+        writer.add_code_comdat(["_live"], 8)
+        writer.sections.append((".debug$S", 0x42101040, b"debug", [], True, ()))
+        writer.add_code_comdat(["_caller"], 8, relocs=[(1, "_live", REL_REL32)])
+        data = bytearray(writer.build())
+        table, = struct.unpack_from("<I", data, 8)
+        debug = next(i for i, name, *_ in read_symbols(data) if name == ".debug$S")
+        struct.pack_into("<HB", data, table + debug * 18 + 30, 2, 5)
+        result = discard(data, {1})
+        obj = CoffObject(result)
+        self.assertEqual([s.name for s in obj.sections], [".text", ".debug$S", ".text"])
+        self.assertEqual(obj.by_index[obj.sections[-1].relocs[0].symbol].name, "_live")
+        table, = struct.unpack_from("<I", result, 8)
+        debug = next(i for i, name, *_ in read_symbols(result) if name == ".debug$S")
+        self.assertEqual(struct.unpack_from("<HB", result, table + debug * 18 + 30), (1, 5))
+
     def test_identical_earlier_comdat_is_not_a_barrier(self):
         shared = b"\xe8\0\0\0\0\xc3\xcc\xcc"
         owner = ObjectWriter()
@@ -69,8 +108,8 @@ class NativeComdatTests(unittest.TestCase):
                 self.assertEqual(staged, raw)
             else:
                 obj = CoffObject(staged)
-                self.assertEqual([s.data[0] for s in obj.sections if not s.flags & 0x800], [1, 2])
-                self.assertEqual(sum(bool(s.flags & 0x800) for s in obj.sections), 2)
+                self.assertEqual([s.data[0] for s in obj.sections], [1, 2])
+                self.assertTrue(UNUSED_WIN_NODES.isdisjoint(s.name for s in obj.symbols))
 
     def test_leaves_already_ordered_neighbours_out_of_a_permutation(self):
         writer = ObjectWriter()

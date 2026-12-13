@@ -146,6 +146,8 @@ def rtti_classes(data):
     pos = blob.find(b".?A")
     while pos >= 0:
         end = blob.find(b"\0", pos)
+        if end < 0:
+            break  # An unterminated suffix is not a type name.
         name = blob[pos:end].decode("latin-1")
         if name not in located and (pos - 8) % 4 == 0:
             bare.add(name)

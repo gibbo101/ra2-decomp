@@ -14,9 +14,7 @@ from native_comdats import code_signature, reorder
 # Complete spans of type descriptors in the CD link. Some runs are already
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
-    "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
-    "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
@@ -24,7 +22,6 @@ READONLY_RUNS = {
     "multiplayer.obj": (0x00807080, 0x0080725C, 0x0080725C, 4),
     "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
-    "slavemanager.obj": (0x008095D0, 0x008097AC, 0x008097B0, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
@@ -32,13 +29,15 @@ READONLY_RUNS = {
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
-    "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
     "animfile.obj": (0x00818300, 0x0081832F),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
+    "dropship.obj": (0x008203A8, 0x00820491),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
+    "infatype.obj": (0x008257F8, 0x008258AC),
+    "ini.obj": (0x00825A90, 0x00825B62),
     "init.obj": (0x00826978, 0x00826F83),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
@@ -49,12 +48,12 @@ RUNS = {
     "pkpipe.obj": (0x00836838, 0x00836867),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
     "session.obj": (0x0083F530, 0x0083F606),
-    "slavemanager.obj": (0x0083FC98, 0x0083FDB7),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtnet.obj": (0x00848BF8, 0x00848CA7),
+    "wdtsel.obj": (0x00848F78, 0x00849056),
     "xsurface.obj": (0x0084E6B8, 0x0084E734),
 }
 
@@ -64,7 +63,6 @@ FOLLOWING_ALIGNMENTS = {
     "map.obj": 8,
     "mpcoop.obj": 4,
     "pkpipe.obj": 8,
-    "slavemanager.obj": 8,
     "wdtcampaign.obj": 4,
     "wdtconflict.obj": 8,
 }
@@ -73,7 +71,6 @@ STRING_BOUNDARIES = {
     "map.obj": 0x0082ACA8,
     "mpcoop.obj": 0x0082DFDC,
     "multiplayer.obj": 0x00830BCC,
-    "slavemanager.obj": 0x0083FDB8,
     "wdtcampaign.obj": 0x0084819C,
     "wdtconflict.obj": 0x00848608,
 }
@@ -81,9 +78,16 @@ STRING_BOUNDARIES = {
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
+    # The reversed cursor descriptors put TargetZoom four bytes early.
+    "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
     "coopcamp.obj": (0x0081F30F,),
     "convert.obj": (0x0081F040,),
+    # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
+    # back four bytes and the next aligned descriptor still starts at 0x00825B70.
+    "dropship.obj": (0x00820494,),
+    "ini.obj": (0x00825B68,),
+    "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
     "waypoint.obj": (0x00847FCC,),
@@ -158,6 +162,28 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
         retail = next_retail + size
     return False
 
+def mpcoop_tail(raw, obj, found, earlier, prefix, staged, read_retail):
+    """Require the campaign strings to absorb the shifted descriptor boundary."""
+    folded = {sec.number for name, sec in found.items() if earlier.get(name) == sec.data}
+
+    def shared_strings(unit):
+        # CoopCamp has earlier COMDAT copies of both literals.
+        for sym in unit.symbols:
+            if (sym.section <= 0 or sym.value or sym.storage != STORAGE_EXTERNAL
+                    or not sym.name.startswith("??_C@")):
+                continue
+            section = unit.sections[sym.section - 1]
+            if (section.name == ".data" and section.flags & SCN_LNK_COMDAT and not section.relocs
+                    and section.data in (b",\0", b"@@@@ Sent\n\0")):
+                yield (sym.name, section.data), section.number
+
+    shared = {key for path in staged if path.name == "coopcamp.obj"
+              for key, _ in shared_strings(CoffObject(path.read_bytes()))}
+    folded.update(number for key, number in shared_strings(obj) if key in shared)
+    tail = (s for s in obj.sections[max(prefix):] if s.number not in folded)
+    return verified_string_tail(raw, tail, 0x0082DC14, 0x0082DC15, 0x0082DF68, read_retail)
+
+
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                    following_alignment=1, trailing_strings=None, compiled_ends=()):
     """Require the full retail extent and no intervening selected data contribution."""
@@ -213,6 +239,20 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
     return numbers
 
 
+def house_prefix(raw, obj, candidates, earlier, read_retail):
+    """Verify all 15 House descriptors but leave the three TeamType descriptors in place."""
+    start, end = RUNS["house.obj"]
+    # CodeView ends with Vector, not TypeList, putting TXT_LOW_POWER four bytes later.
+    # Order the prefix separately to keep the following strings' addresses.
+    order = verified_order(raw, obj, candidates, earlier, start, end, read_retail,
+                           compiled_ends=(0x00824717,))
+    if len(order) != 15 or max(order[:12]) > min(order[12:]):
+        return []
+    # The next aligned descriptor must absorb the difference between
+    # HouseClass and the StartingTechno vector at the end of the prefix.
+    boundary = 0x00824680
+    return verified_order(raw, obj, candidates, earlier, start, boundary, read_retail,
+                          trailing_strings=boundary)
 
 def readonly_symbols(obj):
     return {s.name: obj.sections[s.section - 1] for s in obj.symbols
@@ -224,15 +264,12 @@ def readonly_symbols(obj):
 def readonly_order(raw, obj, placement, earlier, read_retail, owner):
     """Verify one complete RTTI run and the identity of every pointer."""
     start, end, following, following_alignment = READONLY_RUNS[owner]
-    # The pinned placement uses AnimType's copy of the file classes. In link
-    # order AudBag supplies their first definitions.
-    placement_owner = "animtype.obj" if owner == "audbag.obj" else owner
     selected = []
     anchors = defaultdict(set)
     for section, va, size, name, kind, compiled_in in placement["symbols"]:
         anchors[name].add(va)
         if section == ".rdata" and start <= va < end:
-            if kind != "rtti" or compiled_in != placement_owner:
+            if kind != "rtti" or compiled_in != owner:
                 return []
             selected.append((va, size, name))
     if not selected:
@@ -324,11 +361,23 @@ def stage(objects, out, placement=None):
                 candidates = found
                 if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
                     candidates = {}
+                groups = []
+                if path.name == "mpcoop.obj":
+                    # With MPCooperative last the campaign strings start four bytes
+                    # early. Both orders reach the score vectors at 0x0082DF68.
+                    prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
+                                            retail.fill, compiled_ends=(0x0082DC14,))
+                    if prefix and mpcoop_tail(raw, obj, found, earlier, prefix, staged, retail.fill):
+                        groups.append(prefix)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
+                if not group and path.name == "house.obj":
+                    group = house_prefix(raw, obj, candidates, earlier, retail.fill)
                 if group:
-                    changed = reorder(raw, obj, [group])
+                    groups.append(group)
+                if groups:
+                    changed = reorder(raw, obj, groups)
                     if changed != raw:
                         path = out / "ordered-rtti" / path.name
                         path.parent.mkdir(parents=True, exist_ok=True)

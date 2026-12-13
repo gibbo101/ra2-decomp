@@ -30,6 +30,16 @@ inline Coord Coord_Snap(Coord const & coord)
 	return(Coord(coord.X / CELL_LEPTON_W * CELL_LEPTON_W + CELL_LEPTON_W / 2, coord.Y / CELL_LEPTON_H * CELL_LEPTON_H + CELL_LEPTON_H / 2, coord.Z));
 }
 
+inline LEPTON Coord_XLepton(Coord const & coord)
+{
+	return(coord.X & (CELL_LEPTON_W - 1));
+}
+
+inline LEPTON Coord_YLepton(Coord const & coord)
+{
+	return(coord.Y & (CELL_LEPTON_H - 1));
+}
+
 inline Coord Coord_Fraction(Coord const & coord)
 {
 	Coord tmp;

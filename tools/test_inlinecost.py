@@ -94,7 +94,7 @@ class BudgetTests(unittest.TestCase):
     def test_tiny_sites_are_free(self):
         sites = [Site(f"t{i}", 40) for i in range(90)] + [Site("big", 980)]
         out = decide(17, sites)
-        self.assertTrue(all(out.values()))
+        self.assertEqual(out, {site.name: True for site in sites})
 
     def test_plain_cap(self):
         out = decide(17, [Site("plain", 175, inline=False), Site("plain2", 174, inline=False)])

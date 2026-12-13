@@ -20206,7 +20206,7 @@ address,size,evidence,name
 0x007DABAC,103,CGL,_copy_environ
 0x007DAC13,89,GL,__chsize
 0x007DAC6C,293,CGL,__chsize_lk
-0x007DAD91,17,L,__tell
+0x007DAD91,17,L,__ismbbkalnum
 0x007DADA2,17,L,__ismbbkprint
 0x007DADB3,17,L,__ismbbkpunct
 0x007DADC4,20,L,__ismbbalnum
@@ -20342,7 +20342,7 @@ address,size,evidence,name
 0x007DD3F2,33,L,__ungetch
 0x007DD413,33,CL,__ungetch_lk
 0x007DD434,192,CGL,__getextendedkeycode
-0x007DD4F4,17,CGL,__execlp
+0x007DD4F4,17,CGL,__cprintf
 0x007DD505,1837,CGL,_output
 0x007DDC32,26,CGL,_write_char
 0x007DDC4C,44,CGL,_write_multi_char

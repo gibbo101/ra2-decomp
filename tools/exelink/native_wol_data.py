@@ -181,9 +181,9 @@ def readonly_group(raw, obj, records, starts, read_retail, earlier):
     return order if closes_neutral(obj, raw, order, READONLY[0], 8, earlier, ".rdata") else []
 
 
-# After extracting the two network ports, VC6 places PlayerDialogValues
-# immediately before the buddy dialog globals. Retail reverses those two runs.
-# The word at 0x0084A1DC between them has no confirmed owner.
+# Retail reverses the runs left after the network ports (selections/timer, PlayerDialogValues,
+# buddy globals). The unowned words at 0x0084A1DC and 0x0084A244 stay outside them.
+DIALOG_SETTINGS = ("?DAT_0084A23C@@3HA", "?DAT_0084A240@@3HA", "?DAT_0084A248@@3HA")
 BUDDY_GLOBALS = (
     "?g_ShowMOTD@@3DA", "?DAT_0084A1BC@@3HA", "?g_ListIconHeight@@3HA",
     "?g_BuddyColumns@@3HA", "?DAT_0084A1C8@@3HA", "?DAT_0084A1CC@@3HA",
@@ -192,13 +192,15 @@ BUDDY_GLOBALS = (
 
 
 def order_dialog_data(raw, read_retail):
-    """Place the buddy globals before the complete player rank and checkbox table."""
+    """Place the complete player table between the buddy globals and dialog settings."""
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".data" and s.flags == 0xC0300040 and s.data]
     if len(blocks) != 1:
         return raw
     block, = blocks
     if (len(block.data) != 520 or block.relocs
+            or block.data[8:16] != read_retail(0x0084A23C, 8)
+            or block.data[16:20] != read_retail(0x0084A248, 4)
             or block.data[20:68] != read_retail(0x0084A1E0, 48)
             or block.data[68:104] != read_retail(0x0084A1B8, 36)):
         return raw
@@ -207,19 +209,25 @@ def order_dialog_data(raw, read_retail):
     if len(definitions) != 1 or any(r.symbol == definitions[0].index for s in obj.sections for r in s.relocs):
         return raw
     positions = {"_PlayerDialogValues": (20, CLASS_STATIC)}
+    positions.update({name: (8 + 4 * i, STORAGE_EXTERNAL) for i, name in enumerate(DIALOG_SETTINGS)})
     positions.update({name: (68 + 4 * i, STORAGE_EXTERNAL) for i, name in enumerate(BUDDY_GLOBALS)})
-    moved = [s for s in labels if 20 <= s.value < 104]
+    moved = [s for s in labels if 8 <= s.value < 104]
     if len(moved) != len(positions) or {s.name: (s.value, s.storage) for s in moved} != positions:
         return raw
     table, = struct.unpack_from("<I", raw, 8)
     pointer, = struct.unpack_from("<I", raw, 20 + 40 * (block.number - 1) + 20)
     result = bytearray(raw)
-    result[pointer + 20:pointer + 104] = block.data[68:104] + block.data[20:68]
+    result[pointer + 8:pointer + 104] = block.data[68:104] + block.data[20:68] + block.data[8:20]
     for symbol in moved:
         offset = table + 18 * symbol.index
         if symbol.type or raw[offset + 17]:
             return raw
-        value = 56 if symbol.name == "_PlayerDialogValues" else symbol.value - 48
+        if symbol.name == "_PlayerDialogValues":
+            value = 44
+        elif symbol.name in DIALOG_SETTINGS:
+            value = symbol.value + 84
+        else:
+            value = symbol.value - 60
         struct.pack_into("<I", result, offset + 8, value)
     return bytes(result)
 

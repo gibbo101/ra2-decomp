@@ -61,7 +61,6 @@ struct AudioDevice
 	AudioFormat DefaultFormat;
 	unsigned Reserved3;
 	AudioAttribs Attribs;
-	unsigned Reserved4[2];
 	AudioAttribs * GroupAttribs;
 	int Unit;
 	int channels;
