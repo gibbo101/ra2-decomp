@@ -62,7 +62,7 @@ int __fastcall FUN_004E4E60(int index);
 int __fastcall FUN_004E5940(int index);
 void __fastcall FUN_004E3F70(HWND dialog, int id, int value);
 void __fastcall FUN_004E49A0(HWND dialog, int id, int value);
-void __fastcall Select_Color_Combo(HWND dialog, int id, int value);
+void __fastcall Select_Start_Combo(HWND dialog, int id, int value);
 void __fastcall FUN_004E5ED0(HWND dialog, int id, int value);
 void __fastcall FUN_006ADF00(HWND dialog, int first, int count);
 void __fastcall FUN_006AE080(HWND dialog, int first);
@@ -197,7 +197,7 @@ void __fastcall FUN_006ADDF0(HWND dialog, int from, int to);
 int __fastcall FUN_004E3830(int id);
 void __fastcall FUN_004E3690(HWND dialog, int side);
 void __fastcall FUN_004E4C20(HWND dialog, int id);
-void __fastcall Color_Combo_Changed(HWND dialog, int id);
+void __fastcall Start_Combo_Changed(HWND dialog, int id);
 int __fastcall FUN_004E4170(HWND dialog, int id, int index);
 int __fastcall FUN_004E4E20(HWND dialog, int id, int index);
 int __fastcall FUN_004E5900(HWND dialog, int id, int index);
@@ -484,7 +484,7 @@ allied:
 		case 0x6a3: case 0x6a4: case 0x6a5: case 0x6a6: case 0x6a7: case 0x6a8:
 		case 0x6aa: case 0x6ab:
 			if (code == 1) {
-				Color_Combo_Changed(window, id);
+				Start_Combo_Changed(window, id);
 			}
 			break;
 	}
@@ -507,7 +507,7 @@ void __fastcall FUN_006ADC20(HWND dialog, int id)
 	if (!enable) {
 		FUN_004E49A0(dialog, color, -2);
 		FUN_004E3F70(dialog, country, -2);
-		Select_Color_Combo(dialog, start, -2);
+		Select_Start_Combo(dialog, start, -2);
 	}
 
 	HWND colorItem = GetDlgItem(dialog, color);
@@ -847,7 +847,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 		if (level == -1) {
 			FUN_004E3F70(window, country, -2);
 			FUN_004E49A0(window, color, -2);
-			Select_Color_Combo(window, start, -2);
+			Select_Start_Combo(window, start, -2);
 			FUN_004E5ED0(window, team, -2);
 			HWND countryItem = GetDlgItem(window, country);
 			HWND colorItem = GetDlgItem(window, color);
