@@ -150,6 +150,24 @@ class ComdatizeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             comdatize.retire(two_routine_object(), {"_first"})
 
+    def test_retire_checks_private_labels_in_the_removed_section(self):
+        writer = coffgen.ObjectWriter()
+        writer.add_code_comdat(["_public"], 16, interior_labels=[("_helper", 8)],
+                               relocs=[(0, "_helper", coffgen.REL_DIR32)])
+
+        def with_private_label():
+            data = bytearray(writer.build())
+            table, = struct.unpack_from("<I", data, 8)
+            helper = next(s[0] for s in coffgen.read_symbols(data) if s[1] == "_helper")
+            data[table + 18 * helper + 16] = coffgen.CLASS_STATIC
+            return data
+
+        # A self-reference disappears with the section, but a live caller would dangle.
+        comdatize.retire(with_private_label(), {"_public"})
+        writer.add_code_comdat(["_caller"], 16, relocs=[(4, "_helper", coffgen.REL_DIR32)])
+        with self.assertRaisesRegex(ValueError, "section 2 refers to a retired routine"):
+            comdatize.retire(with_private_label(), {"_public"})
+
     def test_retiring_nothing_changes_nothing(self):
         self.assertEqual(comdatize.retire(two_routine_object(), {"_other"}), two_routine_object())
 
