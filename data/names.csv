@@ -1613,6 +1613,7 @@ address,name,symbol,evidence
 0x00B2FB78,VoxelRGBColors,?VoxelRGBColors@@3PAURGBStruct@@A,6 references across 2 translation units agree on this base
 0x007E36C0,IID_IApplication,_IID_IApplication,5 references across 2 translation units agree on this base
 0x007F4890,TechnoClass::BodyShape,?BodyShape@TechnoClass@@2QBHB,5 references across 2 translation units agree on this base
+0x007E3878,BaseClass::INI_NAME,?INI_NAME@BaseClass@@2QBDB,The pointer after ONE_RAD in base.obj targets the Base string at 0x008188B0. RA2 1.006 has the same pointer after ONE_RAD at 0x0079C588 targeting 0x007CF260.
 0x007E3E88,BuildingClass::INI_NAME,?INI_NAME@BuildingClass@@0QBDB,Src/building.cpp .rdata places all 3 referenced symbols at one offset from the exe's; 5 references in 3 matched functions agree
 0x007E2A18,AITriggerTypeClass::INI_NAME,?INI_NAME@AITriggerTypeClass@@0QBDB,This pointer in the executable names the AITriggerTypes INI section. AITriggerTypeClass::Write_All reads it at 0x0041F490 and the corresponding reader uses the same pointer.
 0x007E2A1C,AITriggerTypeClass::INI_NAME_ENABLE,?INI_NAME_ENABLE@AITriggerTypeClass@@0QBDB,This pointer in the executable names the AITriggerTypesEnable INI section. AITriggerTypeClass::Write_All reads it at 0x0041F529 and the corresponding reader uses the same pointer.
