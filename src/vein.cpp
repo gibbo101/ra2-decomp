@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_tactica.h"
 #include "terrtype.h"
 #include "vein.h"
 #include "_map.h"
@@ -12,7 +13,6 @@
 #include "_rect.h"
 #include "_rules.h"
 #include "_surface.h"
-#include "_tactica.h"
 #include "_theater.h"
 #include "astar.h"
 #include "ccrand.h"
