@@ -75,6 +75,77 @@ def order_house_window(raw, rows):
     return reorder(raw, bindings, (0, 248, 248))
 
 
+def order_cost_storage(raw, rows):
+    """Keep both full-width Draw_Cost buffers and their geometry initializers separate."""
+    start, end = 0x008A0868, 0x008A0924
+    entries = [(va, width, name) for va, width, name, owner in rows if owner == "dropship.obj"]
+    if (len(entries) != 16 or any(va < end and va + width > start and owner != "dropship.obj"
+                                  for va, width, _, owner in rows)):
+        return raw
+    bindings = {name: (va - start, width) for va, width, name in entries}
+    # The placement map ends both buffers at the first geometry store, but
+    # Draw_Cost formats into two wchar_t[40] arrays. Keep all 80 bytes of each.
+    suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
+    cost = "_?cost_text" + suffix
+    maximum = "_?max_text" + suffix
+    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (0, 8)
+            or bindings.get(cost) != (8, 32) or bindings.get(maximum) != (88, 32)
+            or bindings.get("_RECT_NONE") != (40, 16) or bindings.get("_CELL_SLOPE_ANGLE") != (80, 8)
+            or bindings.get("_COORD_NONE") != (120, 16) or bindings.get("_PIXELS_PER_LEPTON") != (152, 8)
+            or bindings.get("_CELL_CENTER_COORD") != (160, 12) or bindings.get("_LEVEL_LEPTON_H") != (184, 4)):
+        return raw
+    # After max_text, retain its adjacent COORD_NONE through PIXELS_PER_LEPTON
+    # group, then the earlier displaced RECT_NONE group and the original tail.
+    runs = ((0, 8, 0), (40, 88, 208), (120, 160, 168), (160, 188, 256))
+    for name, (offset, width) in bindings.items():
+        if name in (cost, maximum):
+            bindings[name] = (offset, 80)
+            continue
+        for begin, limit, dest in runs:
+            if begin <= offset < offset + width <= limit:
+                if offset % min(width & -width, 8):
+                    return raw
+                bindings[name] = (dest + offset - begin, width)
+                break
+        else:
+            return raw
+    return reorder(raw, bindings, (0, 288, 288), ((284, 288),))
+
+
+def order_dialog_tables(raw, rows):
+    """Give both ninth dialog entries and the startup geometry independent storage."""
+    start, end = 0x008B3F28, 0x008B40C8
+    entries = [(va, width, name) for va, width, name, owner in rows if owner == "gdlgsupp.obj"]
+    if (len(entries) != 17 or any(va < end and va + width > start and owner != "gdlgsupp.obj"
+                                  for va, width, _, owner in rows)):
+        return raw
+    bindings = {name: (va - start, width) for va, width, name in entries}
+    # The CD placements stop at 96 bytes, but the stores at 0x004E4FA0
+    # and 0x004E44AE start a ninth 12-byte entry in each of these tables.
+    names = "?DAT_008B3F30@@3PAUGDNameEntry@@A"
+    colors = "?DAT_008B4038@@3PAUGDColorEntry@@A"
+    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (0, 8)
+            or bindings.get(names) != (8, 96) or bindings.get(colors) != (272, 96)
+            or bindings.get("?DAT_008B3FC0@@3PAUGDLetterEntry@@A") != (152, 64)
+            or bindings.get("_COORD_NONE") != (248, 16)
+            or bindings.get("_RECT_NONE") != (104, 16) or bindings.get("_RAD_45") != (368, 8)
+            or bindings.get("_PIXELS_PER_LEPTON") != (376, 8)
+            or bindings.get("_LEVEL_LEPTON_H") != (408, 4)):
+        return raw
+    bindings[names] = (8, 108)
+    bindings[colors] = (272, 108)
+    # The three overlapping initializers fit together in CD order in the
+    # aligned interval between the five-letter table and COORD_NONE.
+    bindings["_RECT_NONE"] = (216, 16)
+    bindings["_RAD_45"] = (232, 8)
+    bindings["_PIXELS_PER_LEPTON"] = (240, 8)
+    if any(not 0 <= offset < offset + width <= 412 or offset % min(width & -width, 8)
+           for offset, width in bindings.values()):
+        return raw
+    # Retain the original section size, including final alignment.
+    return reorder(raw, bindings, (0, 416, 416), ((412, 416),))
+
+
 def alignment_gap(cursor, offset, maximum):
     # The largest allowed alignment that divides offset supplies the widest possible gap.
     alignment = min(maximum, (offset & -offset) or maximum)
@@ -745,6 +816,12 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     staged.append(path)
                     continue
                 reordered = reorder(original, bindings, extent, reserved)
+                if (reordered == original and path.name == "dropship.obj" and extent is None
+                        and 0x008A0924 <= data_start + virtual_size):
+                    reordered = order_cost_storage(original, rows)
+                if (reordered == original and path.name == "gdlgsupp.obj" and extent is None
+                        and 0x008B40C8 <= data_start + virtual_size):
+                    reordered = order_dialog_tables(original, rows)
                 if reordered == original and path.name == "_rules.obj" and extent is None:
                     reordered = order_rules_windows(original, bindings)
         if path.name == "globals.obj" and reordered == original:
