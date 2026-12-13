@@ -179,7 +179,7 @@ namespace DirectDrawWrap { extern bool DoSmth; void DisposeOfStuff(void); }
 void FUN_004C19B0(void);
 extern int ReadyToQuit;
 
-DWORD dwRegisterMap = -1;
+extern DWORD dwRegisterMap;
 
 DynamicVectorClass<DWORD> RegisteredClasses;
 
@@ -1385,6 +1385,10 @@ void Exit_Process(int code)
 {
 	exit(code);
 }
+
+namespace Game { bool bVideoBackBuffer = true; }
+int AudioAllowed = 1;
+DWORD dwRegisterMap = -1;
 
 extern ShapeSet const * DAT_00B0BCF0;
 bool DAT_00B0BCF4;
