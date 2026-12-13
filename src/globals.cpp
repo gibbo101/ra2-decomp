@@ -1590,6 +1590,4 @@ int FPU_FLAG = 0x00000E7F;
 float DAT_007E2AC8 = 1.0f;
 extern float const DAT_007EAAE0 = 0.01f;
 
-int DAT_007EEF48 = 8421504;
-
 char const *DAT_00833674 = "SDWRNANM.SHP";

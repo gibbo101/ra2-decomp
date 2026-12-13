@@ -1185,6 +1185,7 @@ address,name,symbol,evidence
 0x00B77EA4,icons_loaded,,OnConnection gametype-icon block guarded and set (src 11331/11351 = ts 3036/3059); a function-local static in TibSun
 0x00B75E50,_tername,,"Pick_Lobby: 'X = _wcsdup(wide_name)' after ini.Get_String(buf,""Name"",""A territory"",...) = TS 5371-5372 '_tername = strdup(name)'; a function-local static in TibSun, not a global"
 0x0084A1C0,g_ListIconHeight,?g_ListIconHeight@@3HA,OnConnection reads the initial icon height of 14 at operand 0x007A54F8 for GetGametypeInfo. The same field is at 0x007FD304 in base RA2.
+0x007EEF48,ColorNoJoin,?ColorNoJoin@@3KB,0x007818D3 and 0x007818E2 in the WOL channel list use the gray color immediately after ColorMe. TibSun wonline.cpp uses ColorNoJoin in both paths.
 0x00B77A8C,g_Col_ChanName,,"FUN_00781480 (game-list part of Draw_Channel_List): text cell ""name n/m"" with ColorSystem/ColorNoJoin when full (src 2023) = ts 1652 MAKEWPARAM(g_Col_ChanName,...); cell order name/icon/private/ping matches ts 1652-1685"
 0x00B778D0,g_Col_ChanIcon,,"FUN_00781480 icon cell woltrny/wolclan/gt18 (src 2039) = ts 1667 MAKEWPARAM(g_Col_ChanIcon,...) with the same three surfaces"
 0x00B778CC,g_Col_ChanPrivate,,"FUN_00781480 wolpriv.pcx / INVALID cell (src 2050) = ts 1676 MAKEWPARAM(g_Col_ChanPrivate,...)"
