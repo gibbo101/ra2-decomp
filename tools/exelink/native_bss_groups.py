@@ -274,7 +274,7 @@ def pair_slots(offsets, widths, pairs, length):
     return result
 
 
-def order_groups(raw, entries, run):
+def order_groups(raw, entries, run, retained=None):
     """Move whole alignment groups, including their existing internal padding."""
     start, end, first, *last = run
     machine, _, _, table, _, optional = struct.unpack_from("<HHIIIH", raw)
@@ -285,7 +285,7 @@ def order_groups(raw, entries, run):
     if len(sections) != 1:
         return raw
     section, = sections
-    fixed = {}
+    fixed = retained or {}
     wol = run == RUNS["wonline.obj"]
     channel = run == WOL_CHANNEL_RUN
     if channel:

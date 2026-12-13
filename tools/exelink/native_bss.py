@@ -974,6 +974,12 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             player_begin, player_end = PLAYER_WINDOW
             if raw_end <= player_begin < player_end <= data_start + virtual_size:
                 reordered = reorder_player_storage(original, rows)
+                if reordered != original:
+                    # Order the UnitTypes through Options interval around the
+                    # existing TibSunFactory and MoveFlashes slots.
+                    run = (0x1D6EA0, 0x1DAAF0, 0x00A83CE0, 0x00A8EB60)
+                    retained = {0x1D6F40: ((0x00A8E8C8, 8),), 0x1D6F78: ((0x00A83E00, 24),)}
+                    reordered = native_bss_groups.order_groups(reordered, entries, run, retained)
         if reordered != original:
             name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
             target = out / "retail-bss" / name
