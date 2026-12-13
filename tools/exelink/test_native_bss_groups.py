@@ -110,6 +110,39 @@ class NativeBSSGroupTests(unittest.TestCase):
             self.assertEqual(values["_slot_b785c0"], kick + 4)
             self.assertEqual(native_bss_groups.order_groups(original, entries[:-1], run), original)
 
+    def test_wol_channel_fallback_keeps_mixed_groups_and_initializer(self):
+        slots = {
+            "_before": (0, 0x00B73680, 4),
+            "_first": (11216, 0x00B76468, 8),
+            "_later": (11224, 0x00B76520, 8),
+            "_body": (11232, 0x00B76530, 8),
+            "_end": (13432, 0x00B77E80, 16),
+            "_next": (13496, 0x00B77DF0, 4),
+            "_tail": (13656, 0x00B76C1C, 4),
+            "_rect": (15200, 0x00B73DF8, 16),
+            "_after": (15216, 0x00B75F5C, 4),
+        }
+        for offset, group in native_bss_groups.WOL_CHANNEL_FIXED.items():
+            for va, width in group:
+                name = "_slot_%x" % va if va else native_bss_groups.WOL_OLE
+                slots[name] = (offset, va, width)
+                offset += width
+        entries = [(va, width, name) for name, (_, va, width) in slots.items() if va]
+        original = self.group_fixture(slots, 18604)
+
+        def stage(rows):
+            with TemporaryDirectory() as folder:
+                path = Path(folder) / "wonline.obj"
+                path.write_bytes(original)
+                ordered, = native_bss_groups.stage([path], Path(folder), {path.name: rows})
+                return ordered.read_bytes()
+
+        values = {s.name: s.value for s in CoffObject(stage(entries)).symbols}
+        self.assertEqual(values["_rect"], 11216)
+        for name in ("_before", "_slot_b77a94", native_bss_groups.WOL_OLE, "_slot_b73be8", "_after"):
+            self.assertEqual(values[name], slots[name][0])
+        self.assertEqual(stage([r for r in entries if r[0] != 0x00B77A94]), original)
+
     @staticmethod
     def group_fixture(slots, size):
         writer = ObjectWriter()
