@@ -5,16 +5,17 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_rules.h"
+#include "_surface.h"
 #include "msanim.h"
 #include "rect.h"
 #include "geometry.h"
+#include "sun.h"
 #include "overtype.h"
 #include "_convert.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "_rect.h"
-#include "_rules.h"
-#include "_surface.h"
 #include "_theater.h"
 #include "animtype.h"
 #include "ccfile.h"
@@ -30,7 +31,6 @@
 #include "resource.h"
 #include "scenario.h"
 #include "shapeset.h"
-#include "sun.h"
 #include "swizzle.h"
 #include "tracker.h"
 
