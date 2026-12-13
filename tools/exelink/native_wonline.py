@@ -14,8 +14,7 @@ from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, DT_FUNCTION, REL_DIR32, REL_R
 SOURCE = "src/wonline.cpp"
 RUNS = ((0x007A2E70, 0x007A2EA0, 0x007A2F30, 0x007A2FC0),
         (0x007A3100, 0x007A3B30))
-# The grouped bytes and function bounds below were checked for unrelocated
-# branches across both insertion points, with and without the CRT staging pass.
+# Both insertion points are clear of unrelocated branches before and after CRT staging.
 # FUN_0077CF60 now returns bool. Only its decorated name changed in the bounds digest.
 AUDITED = {
     "85bb76788dd89f1bdf466ed66078fb198d41480e893e34bebcdc1d7cae62bf3a":
