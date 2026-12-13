@@ -268,7 +268,10 @@ def order_groups(raw, entries, run):
             return raw
         end = size - 916
         fixed = wol_groups(size)
-    if run == RUNS["ownrdraw.obj"] and len(section.data) == 12218:
+    if run == RUNS["tactical.obj"] and len(section.data) == 6416:
+        # Keep DirtyAreas in its compiled slot when Tab cannot absorb the alignment change.
+        start, end, first, *last = 6064, 6400, 0x00B0CD59, 0x00B0E63C
+    elif run == RUNS["ownrdraw.obj"] and len(section.data) == 12218:
         start, end, first, *last = OWNER_RUN
         fixed = OWNER_FIXED
     elif run == RUNS["txtlabel2.obj"] and len(section.data) == 924:
