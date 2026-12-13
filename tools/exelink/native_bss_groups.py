@@ -169,6 +169,94 @@ OWNER_FIXED = {
 WOL_OLE = "?g_OLEInitializer@@3VOLEInitializer@@A"
 
 
+# The two locale dictionaries can precede the channel globals or already
+# sit beside them. The first Wstring in the lookup run identifies each form.
+LOCALE_RUNS = {
+    11496: (1336, 13488, 0x00B76530, 0x00B77A94),
+    11528: (1632, 13496, 0x00B76530, 0x00B77A94),
+    12816: (1632, 13496, 0x00B76530, 0x00B77A94),
+    12928: (12536, 13216, 0x00B76460, 0x00B76AC0),
+}
+LOCALE_GROUPS = (
+    (0x00B765EC, 8), (0x00B765F0, 8), (0x00B765F8, 16), (0x00B76608, 56),
+    (0x00B76640, 56), (0x00B76678, 8), (0x00B76680, 56), (0x00B766BC, 8),
+)
+
+
+def channel_groups(groups):
+    """Join the channel list to its locale dictionary and the following clan array."""
+    # In the full WOL pass the current server index shares an alignment
+    # group with the 132-byte clan name array. On the CD the array follows
+    # the locale dictionary and ends exactly at the first Wstring.
+    prefix = (
+        ((0x00B76460, 8),),
+        ((0x00B76468, 4), (0x00B76568, 132)),
+        ((0x00B7646C, 4), (0x00B76604, 4)),
+        ((0x00B76478, 12), (0x00B766B8, 4)),
+        ((0x00B76488, 136),),
+        ((0x00B76510, 12), (0x00B778D0, 4)),
+        ((0x00B76520, 12), (0x00B768F8, 4)),
+        ((0x00B76530, 56),),
+        ((0x00B765EC, 4), (0x00B768FC, 4)),
+    )
+    if tuple(tuple((va, width) for va, _, width in group)
+             for group in groups[:len(prefix)]) != prefix:
+        return []
+    server, clan = groups[1]
+    poll, request = groups[2]
+    name, column = groups[8]
+    # The three new groups all begin on an eight-byte boundary. The
+    # Wstring follows the array at its four-byte-aligned CD offset.
+    return [groups[0], [server, poll], [request, column], *groups[3:8], [clan, name]]
+
+
+def locale_groups(groups, start, end, source):
+    """Keep the locale queue and its dictionaries together in the channel interval."""
+    # Use the channel fallback's queue slot as the origin for CD spacing.
+    offsets = {va: (12800 + ((va - 0x00B76520) & -8), size) for va, size in LOCALE_GROUPS}
+    if source == 12928:
+        prefix = channel_groups(groups)
+        if not prefix:
+            return []
+        groups = prefix + groups[len(prefix):]
+        # The clan array carries the Wstring previously at the head
+        # of the lookup run. Its replacement groups span 400 bytes.
+        del offsets[0x00B765EC]
+        cursor = offsets[0x00B765F0][0]
+        for group in reversed(prefix):
+            size = sum(width for _, _, width in group)
+            cursor -= size
+            offsets[group[0][0]] = cursor, size
+    else:
+        offsets[0x00B76520] = 12800, 16
+        offsets[0x00B76530] = 12816, 56
+    first = min(offset for offset, _ in offsets.values())
+
+    retained = {}
+    pending = []
+    for group in groups:
+        address, symbol, _ = group[0]
+        offset = symbol.value
+        width = sum(size for _, _, size in group)
+        if address in offsets:
+            offset, expected = offsets.pop(address)
+            if width != expected:
+                return []
+        elif offset + width > first:
+            pending.append(group)
+            continue
+        if offset in retained:
+            return []
+        retained[offset] = group
+    if offsets:
+        return []
+    # Fit the largest displaced groups first. Only the last interval
+    # can accommodate the server or the current channel.
+    pending.sort(key=lambda group: (-sum(size for _, _, size in group),
+                                    min(va for va, _, _ in group)))
+    return pack_groups(pending, retained, start, end)
+
+
 def wol_groups(size):
     timer, guard = {18604: (1848, 13632), 18596: (1552, 13624)}[size]
     return {
@@ -194,9 +282,15 @@ def fit_groups(groups, fixed, start, end):
     if retained.keys() != fixed.keys():
         return []
     pending.sort(key=lambda group: min(va for va, _, _ in group))
+    return pack_groups(pending, retained, start, end)
+
+
+def pack_groups(pending, retained, start, end):
     result = []
     cursor = start
     for limit in [*sorted(retained), end]:
+        if cursor > limit:
+            return []
         while cursor < limit:
             for index, group in enumerate(pending):
                 width = sum(size for _, _, size in group)
@@ -251,7 +345,8 @@ def pair_slots(offsets, widths, pairs, length):
 
 def order_groups(raw, entries, run):
     """Move whole alignment groups, including their existing internal padding."""
-    start, end, first, *last = run
+    if run is not LOCALE_RUNS:
+        start, end, first, *last = run
     machine, _, _, table, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
         return raw
@@ -276,7 +371,21 @@ def order_groups(raw, entries, run):
         # groups but keep CELL_SLOPE_ANGLE in its original aligned slot.
         start, first = 744, 0x00B0FD00
         fixed = {896: ((0x00B0FA58, 8),)}
+    source = None
+    if run is LOCALE_RUNS:
+        if len(section.data) != 18604:
+            return raw
+        names = {name for va, width, name in entries if va == 0x00B765EC and width == 4}
+        offsets = [s.value for s in obj.symbols if s.section == section.number
+                   and normal_name(s.name) in names]
+        if len(names) != 1 or len(offsets) != 1 or offsets[0] not in LOCALE_RUNS:
+            return raw
+        source, = offsets
+        run = LOCALE_RUNS[source]
+        start, end, first, *last = run
     alignment = section_alignment(raw, section.number)
+    if source is not None and alignment != 8:
+        return raw
     header = 20 + 40 * (section.number - 1)
     if (not section.flags & 0x80 or section.relocs or struct.unpack_from("<I", raw, header + 20)[0]
             or not 0 <= start < end <= len(section.data) or start % alignment or end % alignment):
@@ -320,7 +429,15 @@ def order_groups(raw, entries, run):
     if any(stop > following for (_, stop), (following, _) in zip(ranges, ranges[1:])):
         return raw
 
-    if fixed:
+    if source is not None:
+        if any(va < 0x00B73680 or limit > 0x00B77EB0 for va, limit in ranges
+               if va not in (0x00B78608, 0x00B785C0)):
+            return raw
+        if source == 12928 and any(bindings[normal_name(symbol.name)][1] != size
+                                   for group in groups[:9] for _, symbol, size in group):
+            return raw
+        groups = locale_groups(groups, start, end, source)
+    elif fixed:
         groups = fit_groups(groups, fixed, start, end)
     else:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
@@ -362,6 +479,8 @@ def stage(objects, out, by_owner):
             ordered = order_groups(raw, by_owner[path.name], run)
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
+            if path.name == "wonline.obj":
+                ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)

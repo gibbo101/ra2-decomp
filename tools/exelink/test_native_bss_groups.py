@@ -123,6 +123,78 @@ class NativeBSSGroupTests(unittest.TestCase):
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
 
+    def test_wol_channel_and_clan_array_in_the_full_locale_run(self):
+        slots = {}
+        offset = 12536
+        for address, width in (
+                (0xB76460, 8), (0xB76468, 4), (0xB76568, 132), (0xB7646C, 4), (0xB76604, 4),
+                (0xB76478, 12), (0xB766B8, 4), (0xB76488, 136), (0xB76510, 12), (0xB778D0, 4),
+                (0xB76520, 12), (0xB768F8, 4), (0xB76530, 56), (0xB765EC, 4), (0xB768FC, 4),
+                (0xB765F0, 8), (0xB765F8, 12), (0xB7690C, 4), (0xB76608, 56), (0xB76640, 56), (0xB76678, 8),
+                (0xB76680, 56), (0xB766BC, 8), (0xB768C0, 56), (0xB76900, 8), (0xB76AC0, 8),
+                (0xB76AC8, 8)):
+            slots[f"_{address:x}"] = offset, address, width
+            offset += width
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        raw = self.group_fixture(slots, 18604)
+        run = native_bss_groups.LOCALE_RUNS
+        ordered = native_bss_groups.order_groups(raw, entries, run)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        for address in (0xB76460, 0xB76468, 0xB7646C, 0xB76478, 0xB76488, 0xB76510, 0xB76520,
+                        0xB76530, 0xB76568, 0xB765EC, 0xB765F0, 0xB765F8, 0xB76608):
+            self.assertEqual(values[f"_{address:x}"] - values["_b76520"], address - 0xB76520)
+        self.assertEqual(values["_b76ac8"], 13216)
+        self.assertEqual(native_bss_groups.order_groups(ordered, entries, run), ordered)
+        wrong = [(va, 128 if va == 0xB76568 else width, name) for va, width, name in entries]
+        self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
+
+    def test_wol_locale_order_preserves_the_queue_and_displaced_groups(self):
+        slots = {
+            "_locales": (1632, 0x00B76530, 56),
+            "_teams": (1688, 0x00B76680, 56),
+            "_pings": (1744, 0x00B76970, 12),
+            "_channels": (12800, 0x00B76520, 12),
+            "_name": (12816, 0x00B765EC, 4),
+            "_column": (12820, 0x00B768FC, 4),
+            "_flag": (12824, 0x00B765F0, 4),
+            "_queue": (12832, 0x00B765F8, 12),
+            "_channel_map": (12848, 0x00B76608, 56),
+            "_scores": (12904, 0x00B76640, 56),
+            "_query": (12960, 0x00B76678, 4),
+            "_last": (12968, 0x00B766BC, 4),
+            "_a": (12976, 0x00B76980, 112),
+            "_b": (13088, 0x00B76A00, 128),
+            "_server": (13216, 0x00B76B10, 248),
+            "_tail": (13464, 0x00B77A94, 32),
+            "_outside": (13496, 0x00B77DF0, 4),
+        }
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        original = self.group_fixture(slots, 18604)
+        run = native_bss_groups.LOCALE_RUNS
+        ordered = native_bss_groups.order_groups(original, entries, run)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        for name in ("_pings", "_channels", "_outside"):
+            self.assertEqual(values[name], slots[name][0])
+        self.assertEqual(values["_locales"] - values["_channels"], 16)
+        self.assertEqual(values["_column"] - values["_name"], 4)
+        self.assertEqual(values["_queue"] - values["_locales"], 0xC8)
+        self.assertEqual(values["_teams"] - values["_scores"], 64)
+        self.assertEqual((values["_a"], values["_b"], values["_tail"]), (1632, 12872, 13464))
+        self.assertEqual(native_bss_groups.order_groups(ordered, entries, run), ordered)
+        bad = [row for row in entries if row[0] != 0x00B76640]
+        self.assertEqual(native_bss_groups.order_groups(original, bad, run), original)
+
+        # With the channel pass absent, two eight-byte slots can occupy
+        # the queue's position. Restore the same queue-to-dictionary spacing.
+        slots["_channels"] = (12784, 0x00B76520, 12)
+        slots["_sku"] = (12800, 0x00B779C8, 4)
+        slots["_scale"] = (12808, 0x00B77CD8, 8)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        ordered = native_bss_groups.order_groups(self.group_fixture(slots, 18604), entries, run)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        self.assertEqual((values["_channels"], values["_locales"]), (12800, 12816))
+        self.assertEqual(len(set(values.values())), len(slots))
+
     def test_second_interval_requires_the_first_permutation_and_new_boundaries(self):
         slots = {"_a": (0, 0x900008, 8), "_b": (8, 0x900010, 8), "_c": (16, 0x900000, 8)}
         raw = self.group_fixture(slots, 24)
