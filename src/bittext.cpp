@@ -68,6 +68,7 @@ inline bool Draw_Line(BitFont * font, wchar_t const * & start, wchar_t const * e
 }
 
 BitText * BitText::Instance;
+BitFont * BitFont::Instance;
 
 void Create_Font(void);
 void Destroy_Font(void);

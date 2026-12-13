@@ -29,9 +29,6 @@ static inline void Reset_Defaults(BitFont * font)
 	font->State_2C = 1;
 }
 
-
-BitFont * BitFont::Instance;
-
 // SYNTHETIC: GAMEMD 0x00433860 SYMBOL
 // _$E8
 
