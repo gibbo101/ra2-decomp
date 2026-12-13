@@ -16,7 +16,7 @@ import native_wol_bss
 import paths
 
 UNINITIALIZED_DATA = 0x80
-EMPTY_STRING = "??_C@_00A@?$AA@"
+EMPTY_STRINGS = {"??_C@_00A@?$AA@": b"\0", "??_C@_11A@?$AA?$AA@": b"\0\0"}
 
 # These four definitions occupy a closed window before ParticleSystemTypes.
 # The offsets describe VC6's original object, before the retail permutation.
@@ -191,18 +191,16 @@ def worlddom_bindings(bindings):
 
 
 def empty_string_comdat(raw, obj, section):
-    """Identify VC6's ordinary folded one-byte zero string, outside the BSS block."""
+    """Identify VC6's folded empty narrow or wide string, outside the BSS block."""
     flags = SCN_LNK_COMDAT | UNINITIALIZED_DATA
-    if (section.flags & flags != flags
-            or section.data != b"\0" or section.relocs):
+    if section.flags & flags != flags or section.relocs:
         return False
     header = 20 + 40 * (section.number - 1)
     if struct.unpack_from("<I", raw, header + 20)[0]:
         return False
     labels = [sym for sym in obj.symbols if sym.section == section.number and sym.name != ".bss"]
-    if (len(labels) != 1
-            or (labels[0].name, labels[0].value, labels[0].type, labels[0].storage)
-            != (EMPTY_STRING, 0, 0, STORAGE_EXTERNAL)):
+    if (len(labels) != 1 or EMPTY_STRINGS.get(labels[0].name) != section.data
+            or (labels[0].value, labels[0].type, labels[0].storage) != (0, 0, STORAGE_EXTERNAL)):
         return False
     table, = struct.unpack_from("<I", raw, 8)
     definitions = [i for i, name, value, sec, storage, aux in read_symbols(raw)

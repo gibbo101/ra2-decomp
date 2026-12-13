@@ -18,7 +18,7 @@ from native_bss import (PLAYER_NEXT, PLAYER_STORAGE, PLAYER_WINDOW, RULES_WINDOW
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
 
-def fixture(target="_first", first_size=4, extra_comdat=False):
+def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1):
     writer = ObjectWriter()
     writer.sections.extend((
         (".bss", 0xC0300080, bytes(first_size + 4), ["_first", "_second"], False),
@@ -26,7 +26,7 @@ def fixture(target="_first", first_size=4, extra_comdat=False):
     ))
     if extra_comdat:
         name = extra_comdat if isinstance(extra_comdat, str) else "_empty_literal"
-        writer.sections.append((".bss", 0xC0301080, bytes(1), [name], True))
+        writer.sections.append((".bss", 0xC0301080, bytes(comdat_size), [name], True))
     raw = bytearray(writer.build())
     table, = struct.unpack_from("<I", raw, 8)
     struct.pack_into("<I", raw, 40, 0)  # uninitialized section has no file-backed bytes
@@ -247,6 +247,19 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(CoffObject(updated).symbols[-1], CoffObject(original).symbols[-1])
         other = fixture(extra_comdat="_unrelated_bss")
         self.assertEqual(reorder(other, BINDINGS, extent), other)
+
+    def test_wide_empty_string_requires_its_exact_width_and_a_verified_extent(self):
+        extent = (0x900000, 0x900008, 8)
+        wide = "??_C@_11A@?$AA?$AA@"
+        original = fixture(extra_comdat=wide, comdat_size=2)
+        self.assertEqual(reorder(original, BINDINGS), original)
+        updated = reorder(original, BINDINGS, extent)
+        self.assertNotEqual(updated, original)
+        self.assertEqual(CoffObject(updated).sections[2], CoffObject(original).sections[2])
+        self.assertEqual(CoffObject(updated).symbols[-1], CoffObject(original).symbols[-1])
+        for name, size in [(wide, 1), (wide, 4), ("??_C@_00A@?$AA@", 2), ("_other", 2)]:
+            wrong = fixture(extra_comdat=name, comdat_size=size)
+            self.assertEqual(reorder(wrong, BINDINGS, extent), wrong)
 
     def test_house_window_preserves_external_slots_and_extent(self):
         from native_bss import order_house_window
