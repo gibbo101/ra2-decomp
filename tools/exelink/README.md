@@ -123,6 +123,14 @@ The JSON field `data_layout.file_backed_gaps` lists uncovered retail spans in
 inside both the section's virtual extent and its raw file extent. The
 `original_bytes_without_source` totals still cover the full virtual extent.
 
+A gap describes coverage by the source-data placement. The native link can
+already contain those bytes. If a span contains nonzero data and occurs
+exactly once in the corresponding linked section, `unique_linked_va` gives
+that address. This byte match cannot establish which symbol supplied it.
+`debug_directory_bytes` counts any overlap with stored debug records,
+including records the stripped header no longer counts. Both fields are
+optional and leave coverage totals unchanged.
+
 At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original offset yet:
 
 | section | known | placed | in order | spacings exact | modules in order | modules with exact spacing |
