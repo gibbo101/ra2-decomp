@@ -604,6 +604,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
+                                                       retained_bss=commons is not None and "/OPT:NOREF" in flags,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(

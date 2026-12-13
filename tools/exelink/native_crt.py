@@ -164,7 +164,7 @@ def order_bss_tail(body, member, order, addresses, read_retail):
 
 
 def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
-                  read_retail=None, order_bss=False):
+                  read_retail=None, order_bss=False, retained=()):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -176,10 +176,12 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
 
     tail = {name: i for i, (lib, name, *_) in enumerate(BSS_TAIL)
             if order_bss and lib == archive.name.casefold()}
+    retained = dict(retained)
     readonly_by_member = dict(readonly)
     def order_member(index, name, body):
         code = {section["index"]: section for section in code_sections(body)}
         names = dict.fromkeys(code, UNPLACED)
+        names.update(retained.pop(index, {}))
         if (order := tail.pop(PureWindowsPath(name).name.casefold(), None)) is not None:
             addresses = {row["section"]: int(row["addr"], 16) for row in members.get(index, ())}
             addresses.update((b.section, b.address) for b in writable_by_member.get(index, ()))
@@ -203,7 +205,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         return set_section_names(body, names)
 
     staged = write_archive(archive, directory / archive.name, order_member)
-    if members or writable_by_member or readonly_by_member or tail:
+    if members or writable_by_member or readonly_by_member or tail or retained:
         raise ValueError(f"{archive.name}: CRT layout names absent archive members")
     return staged
 
@@ -276,7 +278,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             [staged_program if path == program else path for path in imports])
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False):
+          order_bss=False, retained_bss=False):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -306,7 +308,16 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         readonly = readonly_blocks(readonly_layout, read_retail)
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
-    return ([stage_runtime(path, directory, sections, labels, alignments, order_bss=order_bss,
+    retained = {}
+    if retained_bss:
+        from native_crt_bss import retained_sections
+
+        if not order_bss or not writable:
+            raise ValueError("retained CRT BSS requires the COMMON and writable layouts")
+        retained = retained_sections(runtime, sections, writable, read_retail)
+    return ([stage_runtime(path, directory, sections, labels, alignments,
+                           order_bss=order_bss and not retained_bss,
+                           retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
              for path in runtime], stage_imports(imports, directory, thunks))

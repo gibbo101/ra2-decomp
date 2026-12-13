@@ -69,6 +69,53 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
             checked(member(), target=0xB78584)
 
+    def test_retained_bss_reconciles_local_and_external_pointers(self):
+        from coff import Reloc, Section, Symbol, REL_DIR32, REL_REL32, STORAGE_EXTERNAL
+        from native_crt_bss import section_bases
+
+        key = ("libcmt.lib", 12, 3)
+        blocks = {key: (8, 4)}
+        exports = {"_end": (key, 4)}
+        local = Symbol(0, "_base", 0, 3, 0, STORAGE_EXTERNAL)
+        external = Symbol(1, "_end", 0, 0, 0, STORAGE_EXTERNAL)
+        site = ("libcmt.lib", 12, Section(1, ".text", bytes(4), 0), 0x1000, Reloc(0, 0, REL_DIR32), local)
+
+        def resolve(target=0x2008, addend=4, kind=REL_DIR32, address=0x1010):
+            source = Section(1, ".text", addend.to_bytes(4, "little"), 0)
+            second = ("libcmt.lib", 20, source, address, Reloc(0, 1, kind), external)
+
+            def read(pointer, size):
+                return {0x1000: 0x2000, 0x1010: target}[pointer].to_bytes(size, "little")
+
+            return section_bases(blocks, exports, [site, second], read)
+
+        self.assertEqual(resolve(), ({key: 0x2000}, {0x1000, 0x1010}))
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            resolve(target=0x2007)
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            resolve(target=0x2009, addend=5)
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            resolve(kind=REL_REL32)
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            resolve(address=0x1000)
+
+    def test_retained_bss_uses_only_a_unique_slot_for_the_unreferenced_member(self):
+        from native_crt_bss import order_blocks
+
+        blocks = {"first": (4, 4), "orphan": (4, 4), "next": (4, 8), "last": (4, 4)}
+        anchors = {"last": 0x100C, "first": 0x1000, "next": 0x1008}
+        self.assertEqual(order_blocks(blocks, anchors, "orphan", 0x1000, 0x1010),
+                         ["first", "orphan", "next", "last"])
+        with self.assertRaisesRegex(ValueError, "no unique"):
+            order_blocks(blocks, anchors, "orphan", 0x1000, 0x1013)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            order_blocks(blocks, {"first": 0x1000}, "orphan", 0x1000, 0x1010)
+        # Two four-byte alignment gaps would both fit the unreferenced definition.
+        blocks["last"] = (4, 8)
+        anchors["last"] = 0x1010
+        with self.assertRaisesRegex(ValueError, "no unique"):
+            order_blocks(blocks, anchors, "orphan", 0x1000, 0x1014)
+
     def test_crt_commons_have_no_file_payload_and_keep_their_alignment(self):
         from coff import CoffObject
         from native_crt_common import common_definitions, zero_fill
