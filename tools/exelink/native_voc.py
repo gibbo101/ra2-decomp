@@ -7,8 +7,9 @@ import struct
 
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, CLASS_WEAK_EXTERNAL, REL_DIR32, REL_REL32,
-                     SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, SCN_LNK_REMOVE, read_symbols)
+                     SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, read_symbols)
 import paths
+from native_retire import discard
 from verify_relocations import _retail_bytes
 from verify_vtable import VerifyError, load_pe
 
@@ -146,7 +147,6 @@ def coalesce(raw, obj, substitutions, rows, read_retail, addresses):
     for section in obj.sections:
         at = 20 + 40 * (section.number - 1)
         if section.number in retired:
-            struct.pack_into("<I", data, at + 36, section.flags | SCN_LNK_REMOVE)
             continue
         if section.name == ".drectve":
             require(all(obj.by_index[index].name.encode("latin-1") not in section.data
@@ -166,7 +166,7 @@ def coalesce(raw, obj, substitutions, rows, read_retail, addresses):
                     "unmapped weak vector fallback")
             if target in redirected:
                 struct.pack_into("<I", data, at, redirected[target])
-    return bytes(data)
+    return discard(bytes(data), retired)
 
 
 def stage(objects, out, rows):

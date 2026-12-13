@@ -51,6 +51,8 @@
 const Rect RECT_NONE_2(0, 0, 0, 0);
 
 
+#include "house.h"
+
 // FUNCTION: GAMEMD 0x00410170
 AbstractClass::AbstractClass(void) :
 	ID(-1),

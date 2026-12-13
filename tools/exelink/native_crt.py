@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Order the native runtime tail without changing archive extraction or COMDAT selection."""
+"""Order the native runtime tail and its archive retention roots."""
 from collections import defaultdict
 import csv
 from itertools import product
@@ -130,7 +130,41 @@ def stage_writable(body, member, blocks, names, read_retail):
     return body
 
 
-def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(), read_retail=None):
+# The six uninitialised contributions /OPT:REF scatters (five LIBCMT, COMSUPP's null GUID), each
+# with its member's pointer: archive, member, pointer section, offset, CD site, target, width.
+BSS_TAIL = (
+    ("libcmt.lib", "crtmbox.obj", 2, 0x005, 0x007DAEA4, 0x00B78580, 12),
+    ("libcmt.lib", "inithelp.obj", 1, 0x0CF, 0x007DAFF7, 0x00B7858C, 8),
+    ("libcmt.lib", "lconv.obj", 1, 0x00C, 0x0087D5F4, 0x00B78594, 1),
+    ("libcmt.lib", "w_loc.obj", 2, 0x027, 0x007DC4F0, 0x00B78598, 4),
+    ("libcmt.lib", "a_loc.obj", 2, 0x027, 0x007DC603, 0x00B7859C, 4),
+    ("comsupp.lib", "comsupp.obj", 11, 0x284, 0x007DCA4F, 0x00B785A0, 16),
+)
+
+
+def order_bss_tail(body, member, order, addresses, read_retail):
+    """Check the CD pointer's source and target before naming a zero-fill section."""
+    _, _, section, offset, site, address, size = BSS_TAIL[order]
+    obj = CoffObject(body)
+    matches = [s for s in obj.sections if s.name == ".bss" and s.data]
+    if (len(matches) != 1 or matches[0].data != bytes(size) or matches[0].relocs
+            or matches[0].flags != (0xC0401080 if size == 16 else 0xC0300080)):
+        raise ValueError(f"{member}: unexpected CRT BSS section")
+    source = obj.sections[section - 1] if section <= len(obj.sections) else None
+    if (source is None or addresses.get(section) != site - offset
+            or source.data[offset:offset + 4] != bytes(4)
+            or read_retail(site, 4) != address.to_bytes(4, "little")):
+        raise ValueError(f"{member}: unexpected CRT BSS pointer at {site:#x}")
+    relocs = [r for r in source.relocs if r.offset == offset]
+    if (len(relocs) != 1 or relocs[0].type != REL_DIR32
+            or obj.by_index[relocs[0].symbol].section != matches[0].number
+            or obj.by_index[relocs[0].symbol].value != 0):
+        raise ValueError(f"{member}: unexpected CRT BSS relocation")
+    return {matches[0].number: f".bss${order:02x}"}
+
+
+def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
+                  read_retail=None, order_bss=False):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -140,11 +174,16 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
     for (index, _), block in dict(writable).items():
         writable_by_member[index].append(block)
 
+    tail = {name: i for i, (lib, name, *_) in enumerate(BSS_TAIL)
+            if order_bss and lib == archive.name.casefold()}
     readonly_by_member = dict(readonly)
-
     def order_member(index, name, body):
         code = {section["index"]: section for section in code_sections(body)}
         names = dict.fromkeys(code, UNPLACED)
+        if (order := tail.pop(PureWindowsPath(name).name.casefold(), None)) is not None:
+            addresses = {row["section"]: int(row["addr"], 16) for row in members.get(index, ())}
+            addresses.update((b.section, b.address) for b in writable_by_member.get(index, ()))
+            names.update(order_bss_tail(body, name, order, addresses, read_retail))
         for row in members.pop(index, ()):
             section = code.get(row["section"])
             if (row["member"] != name or section is None or
@@ -164,7 +203,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         return set_section_names(body, names)
 
     staged = write_archive(archive, directory / archive.name, order_member)
-    if members or writable_by_member or readonly_by_member:
+    if members or writable_by_member or readonly_by_member or tail:
         raise ValueError(f"{archive.name}: CRT layout names absent archive members")
     return staged
 
@@ -236,7 +275,8 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
     return ([staged_assembly if path == assembly else path for path in objects],
             [staged_program if path == program else path for path in imports])
 
-def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None):
+def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
+          order_bss=False):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -249,6 +289,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         from hybrid import Retail
 
         read_retail = Retail(reference).fill
+    if order_bss and (read_retail is None or {row[0] for row in BSS_TAIL} - known):
+        raise ValueError("CRT BSS tail requires both runtime archives and the retail executable")
     alignments = runtime_alignments(sections, read_retail)
     writable = {}
     if writable_layout is not None:
@@ -264,24 +306,34 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         readonly = readonly_blocks(readonly_layout, read_retail)
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
-    return ([stage_runtime(path, directory, sections, labels, alignments,
+    return ([stage_runtime(path, directory, sections, labels, alignments, order_bss=order_bss,
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
              for path in runtime], stage_imports(imports, directory, thunks))
 
 
-def retained_symbols(layout, staged_imports):
+def retained_symbols(layout, staged_imports, *, order_callbacks=False):
     """Keep the retail program thunks and each identified CRT contribution."""
     sections, late_thunks, _ = subsection_order(layout)
     names = set(late_thunks)
-    names.update(min(row["symbols"], key=lambda symbol: symbol[1])[0]
-                 for row in sections if row["symbols"])
     for path in staged_imports:
         if path.name != "native-program-thunks.obj":
             continue
         for section in code_sections(path.read_bytes()):
             names.update(symbol for symbol, _, external in section["symbols"] if external)
-    return sorted(names)
+    # LINK orders equal .CRT suffixes by archive extraction, so onexit precedes _file
+    # (.CRT$XIC, 0x815DAC) and initcon follows rmtmp (.CRT$XPX, 0x815DC4).
+    priority = {}
+    for row in sections:
+        if not row["symbols"]:
+            continue
+        symbol, _ = min(row["symbols"], key=lambda item: item[1])
+        names.add(symbol)
+        if order_callbacks and row["library"].lower() == "libcmt.lib":
+            member = PureWindowsPath(row["member"]).name.lower()
+            if member in ("onexit.obj", "initcon.obj"):
+                priority[symbol] = -1 if member == "onexit.obj" else 1
+    return sorted(names, key=lambda name: (priority.get(name, 0), name))
 
 
 def noref_order_roots(layout):

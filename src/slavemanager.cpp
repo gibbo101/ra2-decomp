@@ -6,11 +6,11 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "ftimer.h"
+#include "slavemgr.h"
 #include "geometry.h"
 #include "_rules.h"
 #include "rules.h"
 #include "coord.h"
-#include "slavemgr.h"
 #include "swizzle.h"
 #include "infantry.h"
 #include "infatype.h"

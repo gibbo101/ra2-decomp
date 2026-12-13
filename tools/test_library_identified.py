@@ -213,6 +213,48 @@ class LibraryIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "truncated"):
             audit.target(entry)
 
+    def test_local_call_proves_either_end_and_requires_the_static_definition(self):
+        code = b"\xe8" + struct.pack("<i", 3) + b"\xc3"
+        image = b"\xe8" + struct.pack("<i", 4) + b"\xc3ABCDEF"
+        audit = audit_fixture(code, image, [Reloc(1, 1, REL_REL32)])
+        obj = audit.object(ENTRY)[2]
+        obj.sections.append(Section(2, ".text", b"ABCDEF", CODE))
+        target = obj.by_index[1]
+        target.storage, target.section = 3, 2
+        picks = {p[0].name: p for p in obj.functions()}
+        audit.object = lambda entry: ("fixture.obj", b"", obj, picks[entry["symbol"]])
+        caller = {**ENTRY, "kind": "local_call"}
+        callee = {**caller, "symbol": "_target", "address": "0x00001006"}
+        audit.target({**caller, "callee": callee})
+        audit.target({**callee, "caller": caller})
+        with self.assertRaisesRegex(ValueError, "does not resolve"):
+            audit.target({**callee, "caller": caller, "address": "0x00001007"})
+        target.storage = STORAGE_EXTERNAL
+        with self.assertRaisesRegex(ValueError, "member-local"):
+            audit.target({**caller, "callee": callee})
+        target.storage = 3
+        obj.sections[0].relocs[0].type = REL_DIR32
+        with self.assertRaisesRegex(ValueError, "does not resolve"):
+            audit.target({**caller, "callee": callee})
+
+    def test_code_pointer_requires_one_address_and_a_complete_relocation_free_section(self):
+        audit = audit_fixture(b"ABCDEF", b"ABCDEFABCDEF")
+        entry = {**ENTRY, "kind": "code_pointer"}
+        for addresses in [set(), {0x1006}, {0x1000, 0x1006}]:
+            audit.original.decorated_addresses["_caller"] = addresses
+            with self.assertRaisesRegex(ValueError, "code pointer"):
+                audit.target(entry)
+        audit.original.decorated_addresses["_caller"] = {0x1000}
+        audit.target(entry)
+        section = audit.object(entry)[3][1]
+        section.relocs.append(Reloc(0, 1, REL_DIR32))
+        with self.assertRaisesRegex(ValueError, "code pointer"):
+            audit.target(entry)
+        section.relocs.clear()
+        section.data += b"suffix"
+        with self.assertRaisesRegex(ValueError, "code pointer"):
+            audit.target(entry)
+
     def test_overlapping_anchor_matches_are_ambiguous(self):
         audit = audit_fixture(b"AA", b"AAA")
         with self.assertRaisesRegex(ValueError, "one independent location"):

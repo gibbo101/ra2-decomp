@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "swizzle.h"
 #include "bullettype.h"
 #include "_map.h"
 #include "_rules.h"
@@ -16,7 +17,6 @@
 #include "rules.h"
 #include "scheme.h"
 #include "sun.h"
-#include "swizzle.h"
 #include "tracker.h"
 #include "vector.h"
 #include "weapon.h"

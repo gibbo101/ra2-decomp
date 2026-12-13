@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "_rules.h"
+#include "swizzle.h"
 #include "radsite.h"
 #include "geometry.h"
 #include "cell.h"
@@ -13,7 +14,6 @@
 #include "map.h"
 #include "rules.h"
 #include "scenario.h"
-#include "swizzle.h"
 #include "tracker.h"
 #include <cstring>
 

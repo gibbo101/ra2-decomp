@@ -10,6 +10,7 @@ def fingerprint(root):
         h.update(key.encode() + b"\0" + os.environ.get(key, "").encode() + b"\0")
     paths = [root / n for n in ("orig/gamemd.exe", "data/functions.csv", "data/progress.csv", "data/names.csv",
                                  "data/symbols.csv", "data/library.csv", "data/exe_patches.csv",
+                                 "data/asm_objects.csv", "data/reconstructed.csv",
                                  "tools/wcl", "tools/wml", "tools/wineenv.sh")]
     for name in ("src", "include", "reference/tibsun/code", "toolchain/vc6sp3"):
         paths.extend(p for p in (root / name).rglob("*") if p.is_file())

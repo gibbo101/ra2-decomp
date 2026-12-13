@@ -132,21 +132,57 @@ def changed_symbols(old_table: bytes | None, rows) -> set[str]:
     return {symbol for _, symbol in old ^ new if symbol}
 
 
-def affected_sources(sources, symbols):
+def affected_sources(sources, symbols, object_path=None):
     """Sources whose compiled object names any of `symbols`; one with no object counts."""
     names = [s.encode() for s in symbols]
     if not names:
         return []
     out = []
     for src in sources:
-        obj = ROOT / "build/obj" / src.relative_to(ROOT).with_suffix(".obj")
+        obj = object_path(src) if object_path else ROOT / "build/obj" / src.relative_to(ROOT).with_suffix(".obj")
         data = obj.read_bytes() if obj.exists() else None
         if data is None or any(n in data for n in names):
             out.append(src)
     return out
 
 
-def main(run_source=run_checker, validate=None) -> None:
+def record_progress(rows, sources, refs, run_source, select_recheck):
+    """Keep a newly written table only if its own bindings reproduce the affected results."""
+    old_table = PROGRESS.read_bytes() if PROGRESS.exists() else None
+    symbols = changed_symbols(old_table, rows)
+    keep = False
+    try:
+        with PROGRESS.open("w", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(["address", "name", "result", "size", "source", "symbol"])
+            w.writerows(rows)
+        broken = []
+        affected = select_recheck(sources, symbols) if symbols else []
+        if affected:
+            print(f"rechecking {len(affected)} sources against the recorded symbols")
+            paths = {s.relative_to(ROOT).as_posix() for s in affected}
+            expected = [r for r in rows if r[4] in paths]
+            recorded = {r[0]: r[2] for r in expected if r[2] in KEPT}
+            proofs = SimpleNamespace(enabled=refs.enabled, sites=set())
+            checked, broken, _ = check_sources(affected, recorded, proofs, run_source)
+            if checked != expected:
+                broken.append("recorded results changed during recheck")
+            if refs.enabled:
+                addresses = {r[0][2:] for r in expected}
+                for site in sorted(refs.expected - proofs.sites):
+                    if site.split()[0] in addresses:
+                        broken.append(f"lost proven reference {site}")
+        keep = not broken
+        return broken
+    finally:
+        if not keep:
+            if old_table is None:
+                PROGRESS.unlink(missing_ok=True)
+            else:
+                PROGRESS.write_bytes(old_table)
+
+
+def main(run_source=run_checker, validate=None, select_recheck=affected_sources) -> None:
     record = "--record" in sys.argv[1:]
     before = {}
     if PROGRESS.exists():
@@ -176,25 +212,10 @@ def main(run_source=run_checker, validate=None) -> None:
     if validate is not None:
         validate()
     if record and not broken:
-        old_table = PROGRESS.read_bytes() if PROGRESS.exists() else None
-        with PROGRESS.open("w", newline="") as f:
-            w = csv.writer(f, lineterminator="\n")
-            w.writerow(["address", "name", "result", "size", "source", "symbol"])
-            w.writerows(rows)
-        # The checker binds names through progress.csv, so a recorded rename can change a result.
-        affected = affected_sources(sources, changed_symbols(old_table, rows))
-        if affected:
-            print(f"rechecking {len(affected)} sources against the recorded symbols")
-            recorded = {r[0]: r[2] for r in rows if r[2] in KEPT}
-            _, again, _ = check_sources(affected, recorded, SimpleNamespace(enabled=False), run_source)
-            if again:
-                if old_table is None:
-                    PROGRESS.unlink()
-                else:
-                    PROGRESS.write_bytes(old_table)
-                print("no longer matching once recorded: " + ", ".join(again))
-                print("data/progress.csv left as it was")
-                broken.extend(again)
+        broken = record_progress(rows, sources, refs, run_source, select_recheck)
+        if broken:
+            print("no longer matching once recorded: " + ", ".join(broken))
+            print("data/progress.csv left as it was")
     if not broken:
         refs.save()
     sys.exit(1 if broken else 0)

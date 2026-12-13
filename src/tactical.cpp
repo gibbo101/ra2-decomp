@@ -1490,12 +1490,7 @@ static inline void Set_Ground_Position(Coord & coord, Point2D const & point)
 	coord.Z = 0;
 }
 
-// One diagonal cell step projects to one tile height.
-static inline int Pick_Scan_Distance(int cell_size)
-{
-	static int const scan_cells = 6;
-	return scan_cells * cell_size;
-}
+extern int const scan_cells = 6;
 
 // FUNCTION: GAMEMD 0x006D6410
 Cell Tactical::Coord_To_Cell(Coord const & coord)
@@ -1507,7 +1502,7 @@ Cell Tactical::Coord_To_Cell(Coord const & coord)
 	int baseheight = Map[cell].Height;
 
 	Coord origin;
-	Set_Ground_Position(origin, Point2D(center.X + Pick_Scan_Distance(CELL_LEPTON_W), center.Y + Pick_Scan_Distance(CELL_LEPTON_H)));
+	Set_Ground_Position(origin, Point2D(center.X + CELL_LEPTON_W * 6, center.Y + CELL_LEPTON_H * 6));
 	Coord scan = origin;
 
 	Cell scancell = cell;
@@ -1544,7 +1539,7 @@ Cell Tactical::Pixel_To_Cell(Point2D const &point)
 	Point2D xy = point - TacticalRect.Top_Left();
 
 	Point2D scan = xy;
-	const int scan_height = Pick_Scan_Distance(ISO_TILE_PIXEL_H);
+	const int scan_height = 12 * (ISO_TILE_PIXEL_H / 2);
 	scan.Y += scan_height;
 
 	int count = 0;

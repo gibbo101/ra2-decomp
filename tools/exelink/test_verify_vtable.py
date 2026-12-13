@@ -19,7 +19,6 @@ def coff_obj(target_names=("foo", "bar"), slot_targets=(0, 1),
              include_second_reloc=True, relocation_kind=6, aux=False,
              relocation_to_aux=False):
     # Two sections: executable function targets and a two-slot read-only table.
-    names = [b".text", b".rdata"]
     records = []
     target_indices = []
     for i, name in enumerate(target_names):
@@ -27,7 +26,6 @@ def coff_obj(target_names=("foo", "bar"), slot_targets=(0, 1),
         records.append((name.encode(), i * 4, 1, 0))
         if aux and i == 0:
             records.append((b"", 0, 0, 0, True))
-    vt_index = len(records)
     records.append((b"vftable", 0, 2, 0))
 
     header_size = 20 + 40 * 2
@@ -196,6 +194,19 @@ class VerifyVtableTests(unittest.TestCase):
     def test_verified_slots(self):
         result = self.run_verify()
         self.assertEqual([row[2] for row in result], [0x401000, 0x401004])
+
+    def test_relocation_touching_first_slot_from_before_is_rejected(self):
+        obj = bytearray(coff_obj())
+        # Use just the second slot as the vtable. The preceding relocation
+        # is fine when adjacent but overlaps this slot if moved forward.
+        symbols = struct.unpack_from("<I", obj, 8)[0]
+        struct.pack_into("<I", obj, symbols + 2 * 18 + 8, 4)
+        retail = pe_image((0x401004, 0))
+        self.assertEqual(len(self.run_verify(obj_bytes=obj, pe_bytes=retail, slots=1)), 1)
+        relocs = struct.unpack_from("<I", obj, 20 + 40 + 24)[0]
+        struct.pack_into("<I", obj, relocs, 2)
+        with self.assertRaisesRegex(VerifyError, "crossing relocation"):
+            self.run_verify(obj_bytes=obj, pe_bytes=retail, slots=1)
 
     def test_wrong_retail_slot_rejected(self):
         with self.assertRaisesRegex(VerifyError, "slot 1"):

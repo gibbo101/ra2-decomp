@@ -4,6 +4,8 @@ import contextlib
 import importlib.util
 import tempfile
 import unittest
+from collections import Counter
+from concurrent.futures import Future
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -31,6 +33,36 @@ class PermuteScoreTests(unittest.TestCase):
         with patch.object(permute, "Original", return_value=orig), patch.object(permute, "known_names", return_value={}):
             scorer = permute.Scorer(self.address, "=_target", {"_other": 0x403000}, [])
         return obj, scorer
+
+    def test_only_cleanup_diffs_the_source_even_with_a_cached_score(self):
+        score = permute.Score(2, .9, .8, "partial")
+        worker = SimpleNamespace(mutate=lambda *a, **kw: ("return x;", ["rewrite"]))
+        state = dict(base_lines=["return y;"], cache={}, mutator=worker, simplifier=worker)
+        with patch.dict(permute._W, state), patch.object(permute, "compile_and_score", return_value=score) as compile_one:
+            with patch.object(permute, "distance", side_effect=AssertionError("unused search diff")):
+                first = permute.evaluate("return y;", 1, 0)
+                self.assertIs(first["score"], score)
+                self.assertFalse(first["dup"])
+            second = permute.evaluate(first["text"], 0, 0, simplify=True)
+            self.assertTrue(second["dup"])
+            self.assertEqual(second["dist"], 1)
+            compile_one.assert_called_once_with("return x;")
+
+    def test_cleanup_keeps_a_new_match_when_a_shorter_partial_finishes_later(self):
+        partial = permute.Score(5, .8, .8, "partial")
+        match = permute.Score(0, 1, 1, "match")
+        ready = []
+        for text, score in [("return -x;", match), ("return y;", partial)]:
+            dist = permute.distance(["return z;"], text)
+            future = Future()
+            future.set_result({"text": text, "score": score, "dist": dist})
+            ready.append(future)
+        pending = iter(ready)
+        pool = SimpleNamespace(submit=lambda *args: next(pending))
+        with patch.object(permute, "wait", side_effect=[(ready, set()), SimpleNamespace(done=set())]), \
+                patch.object(permute.time, "time", side_effect=[0, 0, 10, 10]):
+            result = permute.simplify(pool, "return z;", "return y + 1;", partial, 1, 2, Counter(), lambda msg: None)
+        self.assertEqual(result, ("return -x;", match))
 
     def test_wrong_call_target_invalidates_guard(self):
         # The original calls 0x402000. The COFF relocation names a different function.

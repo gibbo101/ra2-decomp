@@ -20,7 +20,6 @@ for a,s in fn:
     seg[k]+=1
     if s<1536: cs[k]+=1
 print("total",tot); print("done",c); print("untried",seg); print("untried<1536",cs)
-import sys
 b=collections.Counter(); bm=collections.Counter()
 for a,s in fn:
     if a in lib or a in done or a in tried: continue
