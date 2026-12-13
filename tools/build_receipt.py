@@ -71,6 +71,16 @@ def can_reuse(previous, current, name):
 def gate(directory, capture, manifest, reuse=None):
     original, names = check.Original(), check.known_names()
 
+    def select_recheck(sources, symbols):
+        # The receipt has its own objects. A cold gate's build/obj can be stale.
+        # Re-read the recorded bindings and verify the same hashes even on capture.
+        nonlocal original, capture, reuse
+        affected = checkall.affected_sources(sources, symbols, lambda src: directory / object_name(src))
+        if affected:
+            original = check.Original()
+            capture, reuse = False, None
+        return affected
+
     def run(src):
         name = object_name(src)
         path = directory / name
@@ -105,7 +115,7 @@ def gate(directory, capture, manifest, reuse=None):
     if not capture:
         validate()
     try:
-        checkall.main(run, validate)
+        checkall.main(run, validate, select_recheck)
     except SystemExit as exc:
         if exc.code:
             raise
