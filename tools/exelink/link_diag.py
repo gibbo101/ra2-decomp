@@ -412,6 +412,15 @@ def print_data_layout(data):
         print(f"  spacing breaks: {breaks.get('inside a module', 0)} inside a module, "
               f"{breaks.get('between modules', 0)} between modules; not found: "
               + (", ".join(f"{k} {v}" for k, v in s["not_found_by_archive"].items()) or "none"))
+    vtables = data.get("vtable_targets")
+    if vtables is not None:
+        print(f"vtable targets: {vtables['matching']}/{vtables['slots']} match, "
+              f"{vtables['unresolved']} unresolved, {vtables['mismatched']} mismatched")
+        drift = vtables["first_mismatch"]
+        if drift:
+            print(f"  first mismatch: {drift['table']} +0x{drift['offset']:X} at "
+                  f"0x{drift['linked_slot']:08X} points to 0x{drift['actual']:08X}, "
+                  f"expected 0x{drift['expected']:08X}")
     ini, imp, thunks = data["initialisers"], data["imports"], data["import_thunks"]
     print(f"initialisers: {ini['exact_slot']}/{ini['original_slots']} in their original slot, {ini['in_order']} "
           f"in order; {ini['linked_slots']} linked slots, {len(ini['linked_without_original_slot'])} with no original")
