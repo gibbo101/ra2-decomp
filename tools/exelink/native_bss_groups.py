@@ -142,6 +142,9 @@ ADDITIONAL_RUNS = {
     "mpsiegeteam.obj": (0, 88, 0x00ABFAD0, 0x00ABFAC8),
     "mpunholyalliance.obj": (0, 88, 0x00ABFB58, 0x00ABFB50),
     "options.obj": (0, 72, 0x00AC14E0, 0x00AC14D8),
+    # Two mixed color pairs precede the SubclassProcs dictionary when
+    # the side and close button pointers still belong to OwnerDraw.
+    "ownrdraw.obj": (12144, 12216, 0x00AC1AF8, 0x00AC18C0),
     "radar.obj": (184, 368, 0x00B04A00, 0x00B048F0),
     "reinf.obj": (8, 128, 0x00B04C48, 0x00B04C98),
     "rocket.obj": (8, 128, 0x00B04E28, 0x00B04E78),
