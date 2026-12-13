@@ -375,9 +375,25 @@ def retail_object_order(objdir, objects, rows, placement=None):
     return order_writable_objects(paths_in_order, code_objects, placement)
 
 
-def layout_report(map_path, rows):
+def warn_vc6_dxguid(found):
+    """Detect the individual VC6 archive members actually extracted by LINK."""
+    members = {(owner, name) for owner, name in found
+               if owner == "dxguid.obj" or owner.startswith("guid") and re.fullmatch(r"guid[0-9]+\.obj", owner)}
+    if members == {("guid3.obj", "_IID_IDirectDraw2"), ("guid31.obj", "_IID_IDirect3D2"),
+                   ("guid34.obj", "_IID_IDirect3DHALDevice"), ("guid39.obj", "_IID_IDirect3DTexture2")}:
+        from native_sdk_guids import DXGUID_COUNT, GUID_SIZE
+
+        gap = (DXGUID_COUNT - len(members)) * GUID_SIZE
+        print(f"link_diag: warning: VC6 DXGUID.LIB contributed {len(members)} of {DXGUID_COUNT} retail GUIDs "
+              f"({gap} fewer .rdata bytes). Set RA2_DXGUID_LIB to the DirectX Foundations 6.1 SDK's DXGUID.LIB.",
+              file=sys.stderr)
+
+
+def layout_report(map_path, rows, *, retail_order=False):
     """The function layout and each manifest function's linked address, by original address."""
     found = order_probe.map_symbols(map_path.read_text(encoding="latin-1"))
+    if retail_order:
+        warn_vc6_dxguid(found)
     linked, moved = order_probe.resolve(rows, found)
     result = order_probe.layout(rows, linked)
     result["supplied_by_other_object"] = len(moved)
@@ -752,7 +768,7 @@ def main(argv=None):
     if args.crt_layout is not None:
         result["retail_crt_order"] = str(args.crt_layout)
     if args.strict and linked and (out / "strict.map").is_file():
-        result["layout"], addresses = layout_report(out / "strict.map", project_rows())
+        result["layout"], addresses = layout_report(out / "strict.map", project_rows(), retail_order=args.retail_order)
         if args.retail_order:
             result["data_layout"] = data_layout_report(out, objects, addresses, args.placement)
     path = args.json or out / "report.json"
