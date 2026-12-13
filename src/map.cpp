@@ -64,9 +64,6 @@ extern const char * _mzones[MZONE_COUNT];
 
 void __cdecl DebugString(char const * format, ...);
 
-unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
-
-
 // SYNTHETIC: GAMEMD 0x005616F0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00561710 SYMBOL
@@ -6437,6 +6434,8 @@ const Cell CliffVariantOffsets[] = {
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
 	Cell(0, 0), Cell(1, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
 };
+
+unsigned int Pick_Random_UInt(unsigned int minval, unsigned int maxval);
 
 // FUNCTION: GAMEMD 0x00579620
 bool MapClass::Place_Cliff(CellClass * cellptr, int region_id)
