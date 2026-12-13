@@ -302,6 +302,8 @@ def verify(obj, vtable_symbol, address, slots, binary, manifest_path,
         raise VerifyError(f"vtable {vtable_symbol} does not contain {slots} complete slots")
     wanted_by_offset = {}
     for rva, symidx, kind in sec["relocs"]:
+        if rva < start < rva + 4:
+            raise VerifyError(f"crossing relocation before vtable at {rva - start:#x}")
         if start <= rva < end:
             if kind != IMAGE_REL_I386_DIR32:
                 raise VerifyError(f"slot relocation at +{rva-start:#x} has unsupported type {kind:#x}")
