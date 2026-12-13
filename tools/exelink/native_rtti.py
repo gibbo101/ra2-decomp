@@ -26,11 +26,9 @@ READONLY_RUNS = {
     "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
     "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "foot.obj": (0x00800818, 0x00800A8C, 0x00800A90, 8),
     "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
     "houstype.obj": (0x00802EB8, 0x00803224, 0x00803228, 8),
     "infatype.obj": (0x008033D0, 0x00803574, 0x00803578, 8),
-    "ini.obj": (0x008035C8, 0x0080371C, 0x00803720, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
@@ -51,7 +49,6 @@ READONLY_RUNS = {
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
     "wonline.obj": (0x0080E768, 0x0080E92C, 0x0080E930, 8),
     "wsproto.obj": (0x0080EA78, 0x0080EB3C, 0x0080EB40, 8),
-    "xsurface.obj": (0x0080ECC0, 0x0080EDFC, 0x0080EE00, 8),
 }
 
 RUNS = {
@@ -80,7 +77,6 @@ RUNS = {
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
-    "xsurface.obj": (0x0084E6B8, 0x0084E734),
 }
 
 # These runs have the same extent after aligning the following contribution.
