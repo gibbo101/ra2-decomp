@@ -63,6 +63,28 @@ class NativeBSSGroupTests(unittest.TestCase):
         entries[2] = (0x00AC4630, 516, "_buffer")
         self.assertEqual(native_bss_groups.order_groups(original, entries, run), original)
 
+    def test_txtlabel_short_layout_preserves_boundaries_and_mixed_groups(self):
+        slots = {
+            "_before": (224, 0x00B0FCA6, 1),
+            "_flag": (232, 0x00B0FCA7, 1),
+            "_flag2": (233, 0x00B0FCA8, 1),
+            "_palette": (236, 0x00B0FBF4, 4),
+            "_body": (240, 0x00B0FBE8, 4),
+            "_first": (816, 0x00B0FA04, 4),
+            "_last": (820, 0x00B0FA20, 4),
+            "_after": (824, 0x00B0FA18, 4),
+        }
+        original = self.group_fixture(slots, 916)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        run = native_bss_groups.RUNS["txtlabel2.obj"]
+        ordered = native_bss_groups.order_groups(original, entries, run)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        self.assertEqual(values, {"_before": 224, "_first": 232, "_last": 236,
+                                  "_body": 240, "_flag": 816, "_flag2": 817,
+                                  "_palette": 820, "_after": 824})
+        entries.remove((0x00B0FA20, 4, "_last"))
+        self.assertEqual(native_bss_groups.order_groups(original, entries, run), original)
+
     def test_txtlabel_keeps_slope_slot_in_expanded_layout(self):
         slots = {
             "_late": (744, 0x00B0FD00, 4),
