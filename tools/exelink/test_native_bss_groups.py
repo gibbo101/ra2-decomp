@@ -31,6 +31,19 @@ class NativeBSSGroupTests(unittest.TestCase):
         widths[24] = 1
         self.assertEqual(native_bss_groups.pair_slots(offsets, widths, pairs, 32), offsets)
 
+    def test_retained_slots_keep_both_sides_and_reject_a_changed_boundary(self):
+        slots = {"_last": (0, 0x900018, 8), "_anchor": (8, 0x900008, 8),
+                 "_first": (16, 0x900000, 8), "_middle": (24, 0x900010, 8)}
+        original = self.group_fixture(slots, 32)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        run = (0, 32, 0x900018, 0x900010)
+        fixed = {8: ((0x900008, 8),)}
+        ordered = native_bss_groups.order_groups(original, entries, run, fixed)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        self.assertEqual(values, {"_first": 0, "_anchor": 8, "_middle": 16, "_last": 24})
+        entries[1] = (0x90000C, 4, "_anchor")
+        self.assertEqual(native_bss_groups.order_groups(original, entries, run, fixed), original)
+
     def test_earliest_group_that_fits_before_retained_slots(self):
         small = [(0x900030, SimpleNamespace(value=0), 8)]
         fixed = [(0x900020, SimpleNamespace(value=8), 4),
