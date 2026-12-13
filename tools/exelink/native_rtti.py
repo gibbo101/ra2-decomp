@@ -38,7 +38,6 @@ READONLY_RUNS = {
     "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
     "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
     "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
-    "pkpipe.obj": (0x00807D00, 0x00807D9C, 0x00807DA0, 8),
     "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
     "session.obj": (0x00809078, 0x00809384, 0x00809388, 8),
@@ -72,7 +71,6 @@ RUNS = {
     "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
     "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
-    "pkpipe.obj": (0x00836838, 0x00836867),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
     "session.obj": (0x0083F530, 0x0083F606),
     "slavemanager.obj": (0x0083FC98, 0x0083FDB7),
@@ -89,7 +87,6 @@ RUNS = {
 FOLLOWING_ALIGNMENTS = {
     "map.obj": 8,
     "mpcoop.obj": 4,
-    "pkpipe.obj": 8,
     "slavemanager.obj": 8,
     "spawnmanager.obj": 8,
     "wdtcampaign.obj": 4,
