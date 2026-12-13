@@ -6,8 +6,8 @@
 #include "always.h"
 #include "abuffer.h"
 #include "assert.h"
-#include "bsurface.h"
 #include <cstdlib>
+#include "bsurface.h"
 #define ABUFFER_COLOR  0x007F
 #define ABUFFER_MAX    0x8000
 #define ABUFFER_BPP    2
