@@ -8,7 +8,6 @@ from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, SCN_LNK_COMDAT, read_symbols, truncate_section
 from hybrid import Retail
 from implib import _Names, _coff, _sym
-from native_readonly_data import BROWSER_IDS
 
 
 GUID_START, GUID_END = 0x007E94F0, 0x007E9B50
@@ -168,23 +167,9 @@ def stage(objects, out):
 BROWSER_GUIDS = {
     0x007F7C20: "_IID_IWOLBrowserEvent",
     0x007F7C30: "_IID_IWOLBrowser",
+    0x007F7C40: "_IID_IWOLBrowserScript",
     0x007F7C60: "_CLSID_WOLBrowser",
 }
-
-
-def browser_interfaces(objects, extracted, read):
-    """Complete the three browser IIDs from the MIDL record used by the source-data link."""
-    # There is no incoming code reference to the Script IID. Verify the complete
-    # MIDL sequence, including the following type library and class identifiers.
-    if any(BROWSER_IDS[name] != guid for guid, name in extracted.items()):
-        return extracted
-    sequence = b"".join(BROWSER_IDS.values())
-    if read(min(BROWSER_GUIDS), len(sequence)) != sequence:
-        return extracted
-    script = "_IID_IWOLBrowserScript"
-    if any(script.encode() in path.read_bytes() for path in objects):
-        return extracted
-    return {**extracted, BROWSER_IDS[script]: script}
 
 
 def stage_browser(objects, out, read):
@@ -204,8 +189,7 @@ def stage_browser(objects, out, read):
     remaining, extracted = extract(browser.read_bytes(), expected)
     if extracted != expected:
         return objects
-    extracted = browser_interfaces(objects, extracted, read)
-    order = list(BROWSER_IDS)
+    order = list(BROWSER_GUIDS.values())
     ordered = sorted(extracted, key=lambda guid: order.index(extracted[guid]))
     directory = out / "browser-guids"
     directory.mkdir(parents=True, exist_ok=True)

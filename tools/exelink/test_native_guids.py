@@ -135,44 +135,11 @@ class NativeGuidTests(unittest.TestCase):
             self.assertEqual([(s.name, s.value) for s in ordered.symbols],
                              [(name, i * GUID_SIZE) for i, name in enumerate(BROWSER_GUIDS.values())])
             self.assertEqual(stage_browser([surface, browser], root, read), [surface, browser])
+            script = payloads[0x007F7C40]
+            browser.write_bytes(browser.read_bytes().replace(script, bytes(GUID_SIZE)))
+            self.assertEqual(stage_browser([browser, surface], root, read), [browser, surface])
+            browser.write_bytes(_coff([(".rdata", 0x40400040, original, [])], names, bytes(strings.table)))
             payloads[0x007F7C30] = b"X" * GUID_SIZE
             self.assertEqual(stage_browser([browser, surface], root, read), [browser, surface])
             self.assertEqual(stage_browser([browser, surface], root, lambda a, s: bytes(s)),
                              [browser, surface])
-
-    def test_script_iid_requires_the_complete_midl_sequence_and_no_existing_copy(self):
-        from native_readonly_data import BROWSER_IDS
-
-        script = "_IID_IWOLBrowserScript"
-        names = list(BROWSER_GUIDS.values())
-        payload = b"".join(BROWSER_IDS[name] for name in names)
-        records = _Names()
-        symbols = [_sym(records, ".rdata", 0, 1, CLASS_STATIC, 1), struct.pack("<I14x", len(payload))]
-        symbols.extend(_sym(records, name, index * GUID_SIZE, 1, CLASS_EXTERNAL)
-                       for index, name in enumerate(names))
-        retail = bytearray(b"".join(BROWSER_IDS.values()))
-
-        def read(address, size):
-            offset = address - 0x007F7C20
-            return bytes(retail[offset:offset + size])
-
-        with TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            browser, surface = root / "webbrowser.obj", root / "xsurface.obj"
-            browser.write_bytes(_coff([(".rdata", 0x40400040, payload, [])], symbols, bytes(records.table)))
-            surface.touch()
-
-            def tail():
-                paths = stage_browser([browser, surface], root / "stage", read)
-                return CoffObject(paths[-1].read_bytes())
-
-            result = tail()
-            self.assertEqual(result.sections[0].data, payload[:32] + BROWSER_IDS[script] + payload[32:])
-            self.assertEqual([(s.name, s.value) for s in result.symbols],
-                             [(names[0], 0), (names[1], 16), (script, 32), (names[2], 48)])
-            # A different LIBID invalidates the evidence for the unreferenced IID.
-            retail[48] ^= 1
-            self.assertEqual(tail().sections[0].data, payload)
-            retail[48] ^= 1
-            surface.write_bytes(script.encode() + b"\0")
-            self.assertEqual(tail().sections[0].data, payload)
