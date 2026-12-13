@@ -371,6 +371,32 @@ def share_cell_fog(paths, out, starts, read_retail):
     return [output if path == cell else path for path in paths]
 
 
+def place_vein_probability(raw, starts, read_retail):
+    """Keep the idle probability just after Vein's geometry pair."""
+    obj = Object(raw)
+    literal = "__real@8@3ff783126e978d4fe000"
+    target = 0x007F6620
+    entry = read_scalar(obj, literal, 8, target, read_retail)
+    if entry is None:
+        return raw
+    symbol, section, _ = entry
+    if (symbol.value or len(section.data) != 8 or not section.flags & SCN_LNK_COMDAT
+            or section_alignment(raw, section.number) != 8
+            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
+        return raw
+    site = verified_operand(obj, "?AI@VeinholeMonsterClass@@UAEXXZ", 0x0074CF8B,
+                            target, literal, starts, read_retail)
+    if site is None or incoming(obj, literal) != {site}:
+        return raw
+    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
+                and len(s.data) == 16 and s.data == read_retail(0x007F6610, 16) and not s.relocs]
+    if len(geometry) != 1:
+        return raw
+    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
+             and geometry[0].number < s.number < section.number]
+    return reorder(raw, obj.coff, [[section.number, *slots]]) if slots else raw
+
+
 def place_smoke_decay(raw, starts, read_retail):
     """Place Smoke_AI's speed decay immediately before the PartSys geometry constants."""
     obj = Object(raw)
@@ -440,16 +466,19 @@ def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
-    particles = [p for p in paths if p.name == "partsys.obj"]
-    if len(particles) == 1:
-        original = particles[0].read_bytes()
-        placed = place_smoke_decay(original, starts, read_retail)
+    for name, place in (("partsys.obj", place_smoke_decay), ("vein.obj", place_vein_probability)):
+        owners = [p for p in paths if p.name == name]
+        if len(owners) != 1:
+            continue
+        source, = owners
+        original = source.read_bytes()
+        placed = place(original, starts, read_retail)
         if placed != original:
             directory = out / "retail-readonly-literals"
             directory.mkdir(exist_ok=True)
-            particle = directory / particles[0].name
-            particle.write_bytes(placed)
-            paths = [particle if p == particles[0] else p for p in paths]
+            target = directory / name
+            target.write_bytes(placed)
+            paths = [target if p == source else p for p in paths]
     paths = share_cell_fog(paths, out, starts, read_retail)
     bounce = [p for p in paths if p.name == "bounce.obj"]
     if len(bounce) == 1:
