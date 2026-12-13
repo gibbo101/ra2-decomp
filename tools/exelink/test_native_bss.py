@@ -292,15 +292,14 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(order_geometry_block(result, rows, begin), result)
             self.assertEqual(order_geometry_block(raw, rows, begin + 8), raw)
             self.assertEqual(order_geometry_block(raw, rows[:-1], begin), raw)
-            if input_slots[1] == 24:
-                for start in (0x0089E180, 0x0089E200, 0x0089E290):
-                    entries = [(start + a - begin, w, name) for a, w, name in rows]
-                    changed = order_geometry_block(raw, entries, start)
-                    values = {s.name: s.value for s in CoffObject(changed).symbols}
-                    self.assertEqual([values[n] for n in names],
-                                     [8, 16, 32, 40, 48, 112, 56, 72, 0, 120, 80, 92, 96, 104])
-                    self.assertEqual(CoffObject(changed).sections, CoffObject(raw).sections)
-                    self.assertEqual(order_geometry_block(changed, entries, start), changed)
+            for start in (0x0089E180, 0x0089E200, 0x0089E290, 0x0089E310):
+                entries = [(start + a - begin, w, name) for a, w, name in rows]
+                changed = order_geometry_block(raw, entries, start)
+                values = {s.name: s.value for s in CoffObject(changed).symbols}
+                self.assertEqual([values[n] for n in names],
+                                 [48, 56, 72, 80, 88, 96, 104, 120, 0, 8, 16, 28, 32, 40])
+                self.assertEqual(CoffObject(changed).sections, CoffObject(raw).sections)
+                self.assertEqual(order_geometry_block(changed, entries, start), changed)
 
     def test_surface_channels_keep_full_bss_and_reference(self):
         from native_bss import order_surface_colors
@@ -317,11 +316,14 @@ class NativeBSSTests(unittest.TestCase):
                               0x008A0DF1: (1266, 1), 0x008A0970: (8, 8),
                               0x008A0930: (32, 16), 0x008A009C: (16 if grouped else 1128, 4),
                               0x008A0928: (24 if grouped else 16, 8)})
+                addresses = (0x008A0DA0, 0x008A0DA8, 0x008A0940, 0x008A0948, 0x008A0D98,
+                             0x008A0D88, 0x008A0968, 0x00B1D13C, 0x008A0DFC, 0x008A0978,
+                             0x008A0DF4, 0x008A0E00, 0x008A0E04, 0x008A0E08)
                 for i, (offset, width) in enumerate([
                         (0, 8), (1128 if grouped else 24, 8), (48, 8), (56, 32), (1120, 8),
                         (1144, 16), (1160, 8), (1168, 4), (1176, 4), (1200, 8),
                         (1208, 4), (1212, 4), (1216, 4), (1220, 4)]):
-                    slots[0x900000 + i * 32] = offset, width
+                    slots[addresses[i]] = offset, width
                 names = {address: "_v%X" % address for address in slots}
                 rows = [(a, width, names[a]) for a, (_, width) in slots.items()]
                 positions = {names[a]: offset for a, (offset, _) in slots.items()}
@@ -346,9 +348,41 @@ class NativeBSSTests(unittest.TestCase):
                         expected = 8 + a - 0x008A0DC8 if grouped else 1224 + (a - 0x008A0DE8) % 40
                         self.assertEqual(values[names[a]], expected)
                 self.assertEqual(values[names[0x008A0DBC]], 1196)
+                if grouped:
+                    for address in (0x008A0940, 0x008A0948, 0x008A0968, 0x008A0970, 0x008A0978):
+                        self.assertEqual(values[names[address]], 1160 + address - 0x008A0968)
+                    self.assertEqual(values[names[0x008A0DFC]] - values[names[0x008A0DF4]], 8)
+                    self.assertEqual(values[names[0x00B1D13C]], 1256)
                 self.assertEqual(order_surface_colors(result, rows), result)
                 self.assertEqual(order_surface_colors(raw, rows[:-1]), raw)
                 self.assertEqual(order_surface_colors(raw, [(0x008A0DC8, 3, rows[0][2])] + rows[1:]), raw)
+
+    def test_slope_block_keeps_the_compiled_end_and_height(self):
+        from native_bss import order_slope_block
+
+        # Environment has a 72-byte object between the diagonal and RAD_60.
+        begin = 0x008A38B8
+        widths = [8, 16, 8, 8, 72, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
+        names = ["_RAD_90", "_rect", "_cell", "_diag", "_env", "_rad60", "_CELL_SLOPE_ANGLE",
+                 "_COORD_NONE", "_angle", "_rad45", "_scale", "_center", "_bridge", "_pixel", "_LEVEL_LEPTON_H"]
+        rows = [(begin + sum(widths[:i]), widths[i], n) for i, n in enumerate(names)]
+        offsets = dict(zip(names, [0, 8, 24, 160, 32, 104, 184, 144, 112, 120, 128, 168, 192, 136, 196]))
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(200), names, False))
+        raw = bytearray(writer.build())
+        struct.pack_into("<I", raw, 40, 0)
+        table, = struct.unpack_from("<I", raw, 8)
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IHH", raw, table + 18 * index + 8, offsets[name], 1, 0)
+        original = bytes(raw)
+        result = order_slope_block(original, rows, begin)
+        self.assertEqual(CoffObject(result).sections, CoffObject(original).sections)
+        values = {s.name: s.value for s in CoffObject(result).symbols}
+        self.assertEqual([values[name] for name in names],
+                         [64, 72, 88, 96, 104, 176, 184, 0, 16, 24, 32, 40, 52, 56, 196])
+        self.assertEqual(order_slope_block(result, rows, begin), result)
+        self.assertEqual(order_slope_block(original, rows[:-1], begin), original)
 
     def test_audited_block_leaves_both_literal_widths_or_the_atl_triplet_intact(self):
         extent = (0x900000, 0x900008, 8)
