@@ -43,6 +43,7 @@ def generator(existing, stale=False):
     writer = ObjectWriter()
     data = bytes(range(180)) * 2
     labels = {"_ISO_TILE_SIZE": 0, "_ONE_RAD": 8,
+              "?DAT_007ED720@@3NB": 16, "?DAT_007ED728@@3NB": 24, "?DAT_007ED730@@3NB": 32,
               "_?lo@?1??Build_Neighbor_Region_Mask@": 56, "_?hi@?1??Build_Neighbor_Region_Mask@": 64,
               "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@": 232,
               "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@": 240,
@@ -50,12 +51,15 @@ def generator(existing, stale=False):
               "_?_height_max@": 160, "_?scale@": 188, "_?_random_range@": 192, "_?_step_weight@": 196,
               "?DAT_007ED990@@3NB": 200, "?DAT_007ED740@@3NB": 208, "?DAT_007ED748@@3NB": 216,
               "?DAT_007ED750@@3NB": 224, "_tail": 248}
+    labels.update({f"slot{i}": i for i in range(256, 337, 8)})
     if existing:
         labels["_mapgen_region_angle_literal"] = 352
     writer.sections.append((".rdata", 0x40400040, data[:360 if existing else 352], list(labels), False))
     values = {0x7ED620: data[:16], 0x7ED6D8: data[56:72], 0x7ED790: data[232:248],
               0x7ED6B8: data[40:48], 0x7ED6B0: data[48:56],
               0x7ED688: data[160:188], 0x7ED764: data[188:200], 0x7ED990: data[200:208],
+              0x7ED720: data[16:40], 0x7ED7C0: data[256:272], 0x7ED7F0: data[296:312],
+              0x7ED800: data[312:328], 0x7ED818: data[328:336], 0x7ED844: data[336:352],
               0x7ED740: data[208:232], 0x7ED6A8: data[352:], 0x7ED778: struct.pack("<d", 0.7)}
     starts = {}
     literals = {name: values[va] for _, _, va, name, _ in MAPGEN_LITERALS}
@@ -99,16 +103,21 @@ class RadarLayoutTests(unittest.TestCase):
             raw = mapgen(obj, starts, lambda va, n: values[va][:n])
             changed = Object(raw)
             data = section_by_name(changed, ".rdata").data
-            self.assertEqual(data[40:64], values[0x7ED740])
-            self.assertEqual(changed.externals["?DAT_007ED740@@3NB"].value, 40)
+            self.assertEqual(data[320:344], values[0x7ED720])
+            self.assertEqual(data[352:], values[0x7ED740])
+            self.assertEqual(changed.externals["?DAT_007ED720@@3NB"].value, 320)
+            self.assertEqual(changed.externals["?DAT_007ED740@@3NB"].value, 352)
+            for key, pos in ((256, 312), (264, 344), (296, 272), (304, 280), (312, 16), (336, 40)):
+                self.assertEqual(changed.externals[f"slot{key}"].value, pos)
+                self.assertEqual(data[pos:pos + 8], obj.coff.sections[0].data[key:key + 8])
             self.assertEqual(data[168:196], values[0x7ED688])
             self.assertEqual(data[196:200], bytes(4))
             self.assertEqual(data[200:224], values[0x7ED6A8] + values[0x7ED6B0] + values[0x7ED6B8])
-            self.assertEqual(data[368:], values[0x7ED990])
+            self.assertEqual(data[56:64], values[0x7ED990])
             angle = [s.value for s in changed.coff.symbols if s.name == "_mapgen_region_angle_literal"]
             self.assertEqual(angle, [200])
             self.assertEqual(changed.externals["_?_angle_weight@?1??Get_Angle_Score@"].value, 216)
-            self.assertEqual(changed.externals["?DAT_007ED990@@3NB"].value, 368)
+            self.assertEqual(changed.externals["?DAT_007ED990@@3NB"].value, 56)
             self.assertEqual(data[224:236], values[0x7ED764])
             self.assertEqual(data[240:248], values[0x7ED778])
             self.assertEqual(data[64:80], values[0x7ED620])
@@ -131,6 +140,13 @@ class RadarLayoutTests(unittest.TestCase):
             obj, starts, values = generator(False)
             values[target] = bytes(16)
             with self.assertRaisesRegex(ValueError, "unexpected MapGen double pair"):
+                mapgen(obj, starts, lambda va, n: values[va][:n])
+
+    def test_rejects_unverified_land_and_score_runs(self):
+        for address in (0x7ED720, 0x7ED740, 0x7ED7C0, 0x7ED7F0, 0x7ED800, 0x7ED818, 0x7ED844):
+            obj, starts, values = generator(False)
+            values[address] = bytes(24)
+            with self.assertRaisesRegex(ValueError, "unexpected MapGen"):
                 mapgen(obj, starts, lambda va, n: values[va][:n])
 
     def test_rejects_swapped_angle_and_length_inputs(self):
