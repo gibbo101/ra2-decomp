@@ -750,6 +750,41 @@ def block_entries(raw, entries, extent):
     return inside
 
 
+def order_storm_storage(raw, bindings, rows):
+    """Restore the Ion definitions in CD order within the compiled footprint."""
+    start = 0x00A9F9A8
+    end = 0x00A9FAD5
+    # GScreen still owns the flag between the geometry height and the
+    # first countdown. Leave that four-byte interval untouched.
+    peers = [(va, width, name, owner) for va, width, name, owner in rows
+             if va < end and va + width > start and owner != "ion.obj"]
+    if (peers != [(0x00A9FA94, 4, "?DAT_00A9FA94@@3_NA", "gscreen.obj")]
+            or any(va < 0x00A9FA98 and va + width > 0x00A9FA94 for va, width in bindings.values())
+            or bindings.get("_LEVEL_LEPTON_H") != (0x00A9FA90, 4)
+            or bindings.get("?DAT_00A9FA98@@3HA") != (0x00A9FA98, 4)):
+        return raw
+    tail = (
+        ("?Owner@PsyDom@@2PAVHouseClass@@A", 0x00A9FAC8, 4, 8),
+        ("?Owner@LightningStorm@@2PAVHouseClass@@A", 0x00A9FACC, 4, 8),
+        ("?TimeToEnd@LightningStorm@@2_NA", 0x00A9FAD0, 1, 4),
+        ("?DAT_00A9FAD1@@3_NA", 0x00A9FAD1, 4, 4),
+    )
+    if (min(bindings.values(), default=None) != (start, 1)
+            or any(bindings.get(name) != (va, width) for name, va, width, _ in tail)):
+        return raw
+    # Keep the compiled eight-byte slots of both owners and the four-byte
+    # slots of both flags. The next object's alignment boundary stays fixed.
+    targets = {name: (va - start, size) for name, (va, size) in bindings.items()
+               if va + size <= tail[0][1]}
+    cursor = tail[0][1] - start
+    for name, _, width, slot in tail:
+        targets[name] = (cursor, width)
+        cursor += slot
+    if len(targets) != len(bindings):
+        return raw
+    return reorder(raw, targets, (0, cursor, cursor))
+
+
 def paired_extents(objects, staged, directory):
     """Tab grows by eight bytes and Tactical shrinks by eight at their shared boundary."""
     pair = {"tab.obj", "tactical.obj"}
@@ -931,6 +966,10 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     reordered = order_dialog_tables(original, rows)
                 if reordered == original and path.name == "_rules.obj" and extent is None:
                     reordered = order_rules_windows(original, bindings)
+            if (path.name == "ion.obj" and reordered == original and extent is None
+                    and len(bindings) == len(entries) and raw_end <= begin == 0x00A9F9A8
+                    and end == 0x00A9FAD5 <= data_start + virtual_size):
+                reordered = order_storm_storage(original, bindings, rows)
         if path.name == "globals.obj" and reordered == original:
             player_begin, player_end = PLAYER_WINDOW
             if raw_end <= player_begin < player_end <= data_start + virtual_size:

@@ -169,6 +169,41 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(order_rules_windows(original, {**bindings, "_COORD_NONE": (0x900098, 12)}),
                          original)
 
+    def test_storm_order_preserves_compiled_owner_and_flag_slots(self):
+        from native_bss import order_storm_storage
+
+        names = ["_guard", "_prefix", "_LEVEL_LEPTON_H", "?DAT_00A9FA98@@3HA", "_suffix",
+                  "?Owner@PsyDom@@2PAVHouseClass@@A",
+                 "?Owner@LightningStorm@@2PAVHouseClass@@A", "?TimeToEnd@LightningStorm@@2_NA",
+                 "?DAT_00A9FAD1@@3_NA"]
+        writer = ObjectWriter()
+        writer.sections.extend((
+            (".bss", 0xC0400080, bytes(312), names, False),
+            (".text", 0x60500020, bytes(4), ["_use"], False, [(0, names[5], REL_DIR32)]),
+        ))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        slots = dict(zip(names, [0, 1, 232, 240, 244, 296, 288, 308, 304]))
+        for index, name, *_ in read_symbols(raw):
+            if name in slots:
+                struct.pack_into("<IHH", raw, table + 18 * index + 8, slots[name], 1, 0)
+        original = bytes(raw)
+        entries = dict(zip(names, [(0xA9F9A8, 1), (0xA9F9A9, 231), (0xA9FA90, 4),
+                                   (0xA9FA98, 4), (0xA9FA9C, 44), (0xA9FAC8, 4),
+                                   (0xA9FACC, 4), (0xA9FAD0, 1), (0xA9FAD1, 4)]))
+        rows = [(0xA9FA94, 4, "?DAT_00A9FA94@@3_NA", "gscreen.obj")]
+        ordered = order_storm_storage(original, entries, rows)
+        obj = CoffObject(ordered)
+        self.assertEqual(obj.sections, CoffObject(original).sections)
+        self.assertEqual({s.name: s.value for s in obj.symbols if s.name in names},
+                         dict(zip(names, [0, 1, 232, 240, 244, 288, 296, 304, 308])))
+        self.assertEqual(order_storm_storage(ordered, entries, rows), ordered)
+        other = (0xA9FA96, 1, "_other", "other.obj")
+        self.assertEqual(order_storm_storage(original, entries, rows + [other]), original)
+        entries[names[5]] = (0xA9FAC8, 8)
+        self.assertEqual(order_storm_storage(original, entries, rows), original)
+
     def test_leaves_an_uninitialised_comdat_unchanged(self):
         original = fixture(extra_comdat=True)
         bindings = {**BINDINGS, "_first": (0x90000C, 4)}
