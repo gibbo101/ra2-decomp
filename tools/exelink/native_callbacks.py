@@ -43,11 +43,12 @@ OWNERDRAW_AUDITED = {
 # Both compiler profiles agree on the original and CRT-staged grouped layouts.
 # Init_WDT_Sounds moves with its following initializer as one contiguous span.
 # The final callback precedes the first standalone COMDAT.
+# FUN_0077CF60 now returns bool. Only its decorated name changed in the bounds digest.
 WONLINE_AUDITED = {
     "eef4d3f411bd20681a581263ce170426b080d6d963a86189fe4f2d28e6046096":
-        "e524817544562005e5f5c456f28cadabed68f8e715be4c1ea107b631f7d5760c",
+        "619663ae66e92341a963fb8a27fac9abdcdd9d0ee1117fc26c0093a7f5f348ea",
     "55b91226169826de7bc009e5605c02d499289d6ce554bf821832872ba26f0c57":
-        "8ed292bd29a6f896b19e717b86125bf8e77669b9cf0ecd686820a2d9a19208c6",
+        "9687e449f7a7636b51afaf7d6bdf94841d5edc17bf9eb80f6cec12e78f91892b",
 }
 
 LAYOUTS = {
