@@ -1718,6 +1718,7 @@ address,name,symbol,evidence
 0x007F32C8,SmudgeClass::INI_NAME,?INI_NAME@SmudgeClass@@0QBDB,This retail pointer names the Smudge INI section. SmudgeClass::Read_INI loads it at 0x006B4C8E and Write_INI loads it at 0x006B4DD6.
 0x007F4550,TagTypeClass::INI_NAME,?INI_NAME@TagTypeClass@@0QBDB,This retail pointer names the Tags INI section. TagTypeClass::Read_INI loads it at 0x006E6098 and Write_INI loads it at 0x006E6187.
 0x007F51F0,TerrainClass::INI_NAME,?INI_NAME@TerrainClass@@0QBDB,This retail pointer names the Terrain INI section. TerrainClass::Read_INI loads it at 0x0071CA7F and Write_INI loads it at 0x0071CB90.
+0x007F51F4,TerrainClass::Take_Damage::_damage,src/terrain.cpp::_?_damage@?BA@??Take_Damage@TerrainClass@@UAE?AW4ResultType@@AAHHPBVWarheadTypeClass@@PAVTechnoClass@@_N3PAVHouseClass@@@Z@4HB,The TibSun Take_Damage declaration survives in terrain.cpp. CodeView emits 100 at offset 0x14 directly after the Terrain INI pointer at 0x007F51F0. This is the first of two adjacent 100s.
 0x007F5C38,UnitClass::INI_NAME,?INI_NAME@UnitClass@@0QBDB,This retail pointer names the Units INI section. UnitClass::Read_INI loads it at 0x00743284 and Write_INI loads it at 0x007436E6.
 0x008255C8,SequenceName,?SequenceName@@3PAPBDA,In src/infatype.cpp its; 2 references in 1 matched function agree
 0x007DD0F8,wcsicmp,_wcsicmp,"OLDNAMES alias of __wcsicmp, which data/library.csv places here (LIBCMT wcsicmp.obj); 26 references across 13 translation units agree"
@@ -2954,6 +2955,7 @@ address,name,symbol,evidence
 0x007E4538,ONE_RAD,src/builtype.cpp::_ONE_RAD,Its 8 initial bytes in src/builtype.cpp equal the exe's here; src/builtype.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0089D350,CELL_CENTER_COORD,src/builtype.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/builtype.cpp initializes it; 3 references in 1 matched function agree
 0x007E4668,ONE_RAD,src/bullet.cpp::_ONE_RAD,Its 8 initial bytes in src/bullet.cpp equal the exe's here; src/bullet.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007E4670,BulletClass::AI::_limit,src/bullet.cpp::_?_limit@?1??AI@BulletClass@@UAEXXZ@4HB,The TibSun AI declaration survives in bullet.cpp. CodeView emits 60 immediately after ONE_RAD at offset 0x10. The 20-byte run beginning at 0x007E4660 is unique in the CD image.
 0x0089DE58,CELL_CENTER_COORD,src/bullet.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/bullet.cpp initializes it; 3 references in 1 matched function agree
 0x007E4910,ONE_RAD,src/bullettype.cpp::_ONE_RAD,Its 8 initial bytes in src/bullettype.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x0089DEB0,COORD_NONE,src/bullettype.cpp::_COORD_NONE,Matched initializer _$E47 in src/bullettype.cpp initializes it; 3 references in 1 matched function agree
