@@ -527,7 +527,6 @@ def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
     import native_astar_data
     import native_base_layout
-    import native_ccini_data
     import native_control_layout
     import native_radar_layout
     import native_empty_strings
@@ -545,7 +544,6 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_wol_data
     import winasm_order
 
-    objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
     if paths.RETAIL.is_file():
         from hybrid import Retail
