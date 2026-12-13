@@ -197,7 +197,7 @@ def empty_string_comdat(raw, obj, section):
         return False
     header = 20 + 40 * (section.number - 1)
     if struct.unpack_from("<I", raw, header + 20)[0]:
-        return False
+        return None
     labels = [sym for sym in obj.symbols if sym.section == section.number and sym.name != ".bss"]
     if (len(labels) != 1 or EMPTY_STRINGS.get(labels[0].name) != section.data
             or (labels[0].value, labels[0].type, labels[0].storage) != (0, 0, STORAGE_EXTERNAL)):
@@ -206,7 +206,9 @@ def empty_string_comdat(raw, obj, section):
     definitions = [i for i, name, value, sec, storage, aux in read_symbols(raw)
                    if name == ".bss" and value == 0 and sec == section.number
                    and storage == CLASS_STATIC and aux == 1]
-    return len(definitions) == 1 and raw[table + 18 * (definitions[0] + 1) + 14] == COMDAT_ANY
+    if len(definitions) != 1 or raw[table + 18 * (definitions[0] + 1) + 14] != COMDAT_ANY:
+        return None
+    return labels[0].name
 
 
 # The six CD contributions have identical geometry constants, including
@@ -317,11 +319,12 @@ def reorder(raw, bindings, extent=None, reserved=()):
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data
                 and (not reserved or not s.flags & SCN_LNK_COMDAT)]
-    separate_literal = False
-    if len(sections) == 2 and extent is not None and not reserved:
-        main = [s for s in sections if not empty_string_comdat(raw, obj, s)]
-        separate_literal = len(main) != len(sections)
-        sections = main
+    separate = len(sections) > 1 and extent is not None and not reserved
+    if separate:
+        folded = [s for s in sections if s.flags & SCN_LNK_COMDAT]
+        if not independent_bss(raw, obj, folded):
+            return raw
+        sections = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
     if len(sections) != 1 or any(s.flags & SCN_LNK_NRELOC_OVFL for s in obj.sections):
         return raw
     section, = sections
@@ -350,7 +353,8 @@ def reorder(raw, bindings, extent=None, reserved=()):
         address + width for address, width in bindings.values())
     target_size = end - origin
     resizing = target_size != size
-    needs_extent = resizing or reserved or separate_literal or end % alignment
+    check_padding = resizing or keep_size
+    needs_extent = check_padding or reserved or separate or end % alignment
     if origin % alignment or (needs_extent and extent != (origin, end, size)):
         return raw
     before = [(names[name].value, width) for name, (_, width) in bindings.items()]
@@ -358,8 +362,8 @@ def reorder(raw, bindings, extent=None, reserved=()):
     # Audited unnamed spans occupy space in the retail block but supply no
     # symbol. Leave the compiled variable widths and all relocation indices intact.
     after.extend((start - origin, end - start) for start, end in reserved)
-    if (not dense(before, size, alignment, exact_padding=resizing)
-            or not dense(after, target_size, alignment, exact_padding=resizing)):
+    if (not dense(before, size, alignment, exact_padding=check_padding)
+            or not dense(after, target_size, alignment, exact_padding=check_padding)):
         return raw
     if before == after and not resizing:
         return raw
@@ -370,11 +374,51 @@ def reorder(raw, bindings, extent=None, reserved=()):
         auxiliary = table + 18 * (section_symbol + 1)
         if struct.unpack_from("<IHH", raw, auxiliary) != (size, 0, 0):
             return raw
-        struct.pack_into("<I", result, header + 16, target_size)
-        struct.pack_into("<I", result, auxiliary, target_size)
+        if keep_size:
+            if not 0 < size - target_size <= alignment:
+                return raw
+        else:
+            struct.pack_into("<I", result, header + 16, target_size)
+            struct.pack_into("<I", result, auxiliary, target_size)
     for name, (address, _) in bindings.items():
         struct.pack_into("<I", result, table + 18 * names[name].index + 8, address - origin)
     return bytes(result)
+
+
+def order_window_storage(raw, bindings):
+    """Recover the WinStub runs around the two fixed IME buffers."""
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data]
+    if len(sections) != 1 or len(sections[0].data) != 1220 or section_alignment(raw, sections[0].number) != 8:
+        return raw
+    positions = {normal_name(s.name): s.value for s in obj.symbols if s.section == sections[0].number}
+    # Each wchar_t[257] occupies a 516-byte slot including alignment.
+    result = "?IMEResultString@@3PAGA"
+    composing = "?IMECompositionString@OwnerDraw@@3PAGA"
+    if (len(bindings) != 30 or positions.get(result) != 164 or positions.get(composing) != 688
+            or bindings.get(result) != (0x00B730EC, 516) or bindings.get(composing) != (0x00B73318, 516)
+            or bindings.get("_CELL_SLOPE_ANGLE") != (0x00B730E0, 8)
+            or bindings.get("?IMECompositionStringLength@OwnerDraw@@3HA") != (0x00B73564, 4)
+            or bindings.get("?IMEResult@@3HA") != (0x00B73570, 4)):
+        return raw
+
+    # Keep the geometry following ProgramInstance and the window globals
+    # in the open prefix. MainThread precedes the result buffer. The length,
+    # cursor, composition flag and result follow the composition buffer.
+    runs = ((0x00B732F8, 0x00B73318, 0),
+            (0x00B73520, 0x00B73564, 32),
+            (0x00B730B0, 0x00B732F4, 104),
+            (0x00B73318, 0x00B7351C, 688),
+            (0x00B73564, 0x00B73574, 1204))
+    targets = {}
+    for name, (address, width) in bindings.items():
+        for start, end, offset in runs:
+            if start <= address < address + width <= end:
+                targets[name] = offset + address - start, width
+                break
+        else:
+            return raw
+    return reorder(raw, targets, (0, 1220, 1220))
 
 
 def reorder_player_storage(raw, rows):
@@ -728,7 +772,7 @@ def stage_keyboard_span(objects, out, by_owner):
 
 
 def block_entries(raw, entries, extent):
-    """Separate verified Commons outside an audited physical BSS block."""
+    """Separate verified Commons and folded definitions outside the audited block."""
     if extent is None:
         return entries
     begin, end, _ = extent
@@ -743,9 +787,14 @@ def block_entries(raw, entries, extent):
             return []
     if not outside:
         return inside
-    commons = Counter((normal_name(s.name), s.value) for s in CoffObject(raw).symbols
-                      if s.section == 0 and s.storage == STORAGE_EXTERNAL and s.type == 0 and s.value > 0)
-    if any(commons[name, size] != 1 for size, name in outside):
+    obj = CoffObject(raw)
+    separate = Counter((normal_name(s.name), s.value) for s in obj.symbols
+                       if s.section == 0 and s.storage == STORAGE_EXTERNAL and s.type == 0 and s.value > 0)
+    # WebBrowser supplies the folded ATL module pointer in a different
+    # section from its own geometry constants.
+    folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
+    separate.update(independent_bss(raw, obj, folded).items())
+    if any(separate[name, size] != 1 for size, name in outside):
         return []
     return inside
 

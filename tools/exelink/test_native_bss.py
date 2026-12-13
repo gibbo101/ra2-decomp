@@ -24,18 +24,21 @@ def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1):
         (".bss", 0xC0300080, bytes(first_size + 4), ["_first", "_second"], False),
         (".text", 0x60500020, bytes(4), ["_use"], False, [(0, target, REL_DIR32)]),
     ))
-    if extra_comdat:
+    extras = {}
+    if isinstance(extra_comdat, dict):
+        extras = extra_comdat
+    elif extra_comdat:
         name = extra_comdat if isinstance(extra_comdat, str) else "_empty_literal"
         writer.sections.append((".bss", 0xC0301080, bytes(comdat_size), [name], True))
     raw = bytearray(writer.build())
     table, = struct.unpack_from("<I", raw, 8)
     struct.pack_into("<I", raw, 40, 0)  # uninitialized section has no file-backed bytes
-    if extra_comdat:
-        struct.pack_into("<I", raw, 120, 0)
+    for i in range(len(extras)):
+        struct.pack_into("<I", raw, 120 + 40 * i, 0)
     for index, name, *_ in read_symbols(raw):
         if name in BINDINGS:
             struct.pack_into("<IH", raw, table + 18 * index + 8, first_size if name == "_second" else 0, 1)
-        if name in BINDINGS or name == extra_comdat:
+        if name in BINDINGS or name in extras:
             struct.pack_into("<H", raw, table + 18 * index + 14, 0)
     return bytes(raw)
 
@@ -452,6 +455,32 @@ class NativeBSSTests(unittest.TestCase):
                          {**BINDINGS, "_second": (0x900001, 3)}):
             with self.subTest(bindings=bindings):
                 self.assertEqual(reorder(original, bindings), original)
+
+    def test_in_place_requires_exact_bounds_even_when_the_block_size_is_unchanged(self):
+        original = fixture(extra_comdat="??_C@_00A@?$AA@")
+        self.assertEqual(reorder(original, BINDINGS, keep_size=True), original)
+        wrong = (0x900000, 0x900008, 12)
+        self.assertEqual(reorder(original, BINDINGS, wrong, keep_size=True), original)
+        ordered = reorder(original, BINDINGS, (0x900000, 0x900008, 8), keep_size=True)
+        self.assertNotEqual(ordered, original)
+        self.assertEqual(CoffObject(ordered).sections, CoffObject(original).sections)
+        self.assertEqual(CoffObject(ordered).symbols[-1], CoffObject(original).symbols[-1])
+
+    def test_in_place_layout_preserves_both_size_records_and_rejects_growth(self):
+        raw = bytearray(fixture(first_size=8))
+        struct.pack_into("<I", raw, 20 + 36, 0xC0400080)
+        small = bytes(raw)
+        grow = {"_first": (0x900008, 8), "_second": (0x900000, 4)}
+        proof = (0x900000, 0x900010, 12)
+        self.assertEqual(reorder(small, grow, proof, keep_size=True), small)
+        large = reorder(small, grow, proof)
+        shrink = {"_first": (0x900000, 8), "_second": (0x900008, 4)}
+        ordered = reorder(large, shrink, (0x900000, 0x90000C, 16), keep_size=True)
+        self.assertEqual(CoffObject(ordered).sections, CoffObject(large).sections)
+        table, = struct.unpack_from("<I", ordered, 8)
+        self.assertEqual(struct.unpack_from("<I", ordered, table + 18), (16,))
+        self.assertEqual({s.name: s.value for s in CoffObject(ordered).symbols if s.name in shrink},
+                         {"_first": 0, "_second": 8})
 
     def test_resizes_only_when_sizes_addresses_and_padding_are_verified(self):
         raw = bytearray(fixture(first_size=8))
