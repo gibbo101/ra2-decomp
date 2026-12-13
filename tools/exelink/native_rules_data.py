@@ -5,6 +5,8 @@ import struct
 
 from coffgen import REL_DIR32, SCN_LNK_COMDAT
 from hybrid import Retail
+from native_comdats import reorder
+from native_filename_pools import literals
 from place_reconstructed import Object
 import paths
 
@@ -15,6 +17,8 @@ SECTION_COUNT = 32
 POINTER_SIZE = 4
 GEOMETRY_SIZE = SECTION_POINTERS - RULES_GEOMETRY
 LAND_COUNT = 12
+BUTTON_LIST = 0x00839D10
+LAND_NAMES = 0x00839D68
 
 
 def c_string(read, address, limit):
@@ -54,6 +58,42 @@ def replace_section(obj, section, payload, relocations):
     obj.relocations[slot] = relocations
     record = obj.section_definition(section).index + 1
     struct.pack_into("<IH", obj.records[record], 0, len(payload), len(relocations))
+
+
+def order_land_names(raw, read):
+    """Move the intact land table behind the five section names that precede it on CD."""
+    obj = Object(raw)
+    data = [s for s in obj.coff.sections if s.name == ".data" and s.data]
+    if len(data) < 6:
+        return raw
+    land, *names = data[:6]
+    if (land.flags != 0xC0300040 or land.data != bytes(POINTER_SIZE * LAND_COUNT)
+            or len(land.relocs) != LAND_COUNT):
+        return raw
+    labels = list(section_symbols(obj, land).values())
+    if len(labels) != 1 or labels[0].value or not labels[0].name.startswith("_?_lands@"):
+        return raw
+
+    # All six sections have four-byte alignment, so both orders end at the
+    # same address. Leave the five literal COMDATs independently foldable.
+    strings = literals(raw)
+    cursor = BUTTON_LIST
+    for section in names:
+        if section.number not in strings:
+            return raw
+        size = len(section.data)
+        width = (size + 3) & ~3
+        if cursor + width > LAND_NAMES or read(cursor, width) != section.data.ljust(width, b"\0"):
+            return raw
+        cursor += width
+    if cursor != LAND_NAMES:
+        return raw
+    for i, reference in enumerate(land.relocs):
+        offset = i * POINTER_SIZE
+        address, = struct.unpack("<I", read(LAND_NAMES + offset, POINTER_SIZE))
+        if pointer_string(obj, land, offset, reference) != c_string(read, address, 64):
+            return raw
+    return reorder(raw, obj.coff, [[s.number for s in names + [land]]])
 
 
 def restore(raw, retail):
@@ -118,7 +158,7 @@ def restore(raw, retail):
     struct.pack_into("<I", obj.records[land.index], 8, 0)
     replace_section(obj, writable, land_data, land_relocations)
     replace_section(obj, readonly, readonly_payload, readonly_relocations)
-    return obj.build()
+    return order_land_names(obj.build(), read)
 
 
 def stage(objects, out):
