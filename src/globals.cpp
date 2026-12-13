@@ -59,6 +59,7 @@ char DAT_00889F64[] = "";
 
 bool Debug_Map = false;
 
+bool UnknownGlobalBool = true;
 bool DrawShapeShadows = true;
 bool AllowVoice = true;
 
