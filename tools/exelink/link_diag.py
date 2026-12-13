@@ -569,8 +569,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
-                                                       writable_layout=writable, readonly_layout=readonly,
-                                                       objects=objects if retail_order else ())
+                                                       writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
@@ -582,7 +581,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 if "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
             if keep:
-                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
+                roots = native_crt.retained_symbols(layout, staged, order_callbacks=retail_order and "/OPT:REF" in flags)
+                lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]

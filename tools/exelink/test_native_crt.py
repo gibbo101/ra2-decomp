@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Check that the native CRT ordering changes only COFF section names."""
+"""Check native CRT archive staging and retention order."""
 import tempfile
 import unittest
 from pathlib import Path
 
-from coffgen import ObjectWriter, REL_DIR32, REL_REL32, section_alignment, set_section_names
+from coffgen import section_alignment, set_section_names
 from crt_ident import archive_entries
 from implib import DATA_RW4, _coff, write_archive
 from imports_native import thunk_object
@@ -96,66 +96,6 @@ class NativeCrtTests(unittest.TestCase):
             self.check_archive(runtime[0], after_runtime[0], [".text$02", ".text$lz"])
             self.check_archive(imports[0], after_imports[0], [".text$00"])
 
-    def test_retains_crt_phases_but_orders_callbacks_by_retail_slot(self):
-        from native_crt import stage_runtime
-
-        groups = [(".CRT$XIC", 0x815DAC, "BCD", ["___onexitinit", "___initstdio", "___initmbctable"]),
-                  (".CRT$XPX", 0x815DC4, "WXY", ["___endstdio", "__rmtmp", "___termcon"])]
-        expected, rows, slots, members, labels = [], [], {}, [], {}
-        for group, base, suffixes, symbols in groups:
-            for i, symbol in enumerate(symbols):
-                index = len(rows)
-                address = 0x401000 + 16 * index
-                writer = ObjectWriter()
-                writer.add_code_comdat([symbol], 1)
-                writer.sections.append((group, DATA_RW4, bytes(4), [], False, [(0, symbol, REL_DIR32)]))
-                body = writer.build()
-                members.append((body, [symbol]))
-                rows.append(dict(library="LIBCMT.LIB", member="callbacks.obj", member_index=index,
-                                 section=1, addr=hex(address), len=1, align=16,
-                                 comdat=True, symbols=[[symbol, 0]]))
-                labels[address] = f".text$0{index}"
-                expected.append(set_section_names(body, {1: labels[address], 2: group[:-1] + suffixes[i]}))
-                slots[base + 4 * i] = address.to_bytes(4, "little")
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            archive, out = root / "LIBCMT.LIB", root / "ordered"
-            out.mkdir()
-            archive.write_bytes(write_archive("callbacks.obj", members))
-            def read(a, size):
-                return slots[a][:size]
-
-            staged = stage_runtime(archive, out, rows, labels, {}, read_retail=read, order_crt=True).read_bytes()
-            self.assertEqual([staged[start:end] for _, start, end in archive_entries(staged)], expected)
-            slots[0x815DAC] = slots[0x815DB0]
-            with self.assertRaisesRegex(ValueError, "retail slot"):
-                stage_runtime(archive, out, rows, labels, {}, read_retail=read, order_crt=True)
-
-    def test_crt_callback_requires_one_direct_relocation_to_the_selected_function(self):
-        from native_crt import order_callbacks
-
-        for kind, addend, target in ((REL_REL32, 0, "_f"), (REL_DIR32, 1, "_f"), (REL_DIR32, 0, "_g")):
-            with self.subTest(kind=kind, addend=addend, target=target):
-                writer = ObjectWriter()
-                writer.add_code_comdat(["_f", "_g"], 1)
-                writer.sections.append((".CRT$XPX", DATA_RW4, addend.to_bytes(4, "little"), [], False,
-                                        [(0, target, kind)]))
-                message = "callback section" if addend else "callback relocation"
-                with self.assertRaisesRegex(ValueError, message):
-                    order_callbacks(writer.build(), {".CRT$XPX": ("_f", 1, ".CRT$XPY")})
-
-    def test_callback_labels_require_full_initializer_span(self):
-        from native_crt import complete_initializer_span
-
-        with tempfile.TemporaryDirectory() as tmp:
-            first, last = Path(tmp) / "a.obj", Path(tmp) / "b.obj"
-            first.write_bytes(_coff([(".CRT$XCU", DATA_RW4, bytes(3943 * 4), [])], []))
-            last.write_bytes(_coff([(".CRT$XCU", DATA_RW4, bytes(4), [])], []))
-            self.assertFalse(complete_initializer_span([first]))
-            self.assertTrue(complete_initializer_span([first, last]))
-            self.assertFalse(complete_initializer_span([first, last, last]))
-
     def test_writable_order_keeps_payload_and_checks_the_retail_bytes(self):
         body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
         block = WritableBlock("copy.obj", 1, 0x1010, 4, 0x1008, 16, ".data$00")
@@ -181,6 +121,18 @@ class NativeCrtTests(unittest.TestCase):
         self.assertEqual(runtime_alignments(rows, read_fill), {0x1030: 16})
         with self.assertRaisesRegex(ValueError, "unexpected alignment"):
             runtime_alignments(rows, lambda _, size: b"\x90" * size)
+
+    def test_callback_order_moves_whole_members_without_changing_retention(self):
+        from native_crt import retained_symbols
+
+        names = [("initcon", "___initconin"), ("initcon", "___termcon"), ("onexit", "_atexit"),
+                 ("onexit", "___onexitinit"), ("_file", "___initstdio"), ("rmtmp", "__rmtmp")]
+        rows = [dict(library="libcmt.lib", member=f"obj\\{member}.obj", addr=hex(0x1000 + i),
+                     symbols=[[symbol, 0]]) for i, (member, symbol) in enumerate(names)]
+        layout = dict(schema=1, tail_start="0x1000", unnamed_thunks=0, sections=rows, thunks=[])
+        self.assertEqual(retained_symbols(layout, []), sorted(symbol for _, symbol in names))
+        self.assertEqual(retained_symbols(layout, [], order_callbacks=True),
+                         ["___onexitinit", "_atexit", "___initstdio", "__rmtmp", "___initconin", "___termcon"])
 
     def test_noref_roots_require_the_verified_crt_members(self):
         startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",
