@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "slavemgr.h"
 #include "ftimer.h"
+#include "slavemgr.h"
 #include "geometry.h"
 #include "_rules.h"
 #include "rules.h"
