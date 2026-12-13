@@ -68,6 +68,7 @@ RUNS = {
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtnet.obj": (0x00848BF8, 0x00848CA7),
+    "wdtsel.obj": (0x00848F78, 0x00849056),
     "xsurface.obj": (0x0084E6B8, 0x0084E734),
 }
 
@@ -95,6 +96,8 @@ STRING_BOUNDARIES = {
 # These complete descriptor runs end at different offsets before ordering
 # because the two profiles can emit a different last descriptor.
 COMPILED_ENDS = {
+    # The reversed cursor descriptors put TargetZoom four bytes early.
+    "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
     "coopcamp.obj": (0x0081F30F,),
     "base.obj": (0x00818990,),
