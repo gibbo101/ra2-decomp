@@ -271,6 +271,10 @@ def order_groups(raw, entries, run):
     if run == RUNS["ownrdraw.obj"] and len(section.data) == 12218:
         start, end, first, *last = OWNER_RUN
         fixed = OWNER_FIXED
+    elif run == RUNS["txtlabel2.obj"] and len(section.data) == 916:
+        # The shorter layout keeps the two button shapes in OwnerDraw.
+        # Order the mixed flag and palette groups before the radar shapes.
+        start, end, first, *last = 232, 824, 0x00B0FCA7, 0x00B0FA20
     elif run == RUNS["txtlabel2.obj"] and len(section.data) == 924:
         # With the two button shapes present, include the adjacent palette
         # groups but keep CELL_SLOPE_ANGLE in its original aligned slot.
