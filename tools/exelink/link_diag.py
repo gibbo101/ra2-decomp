@@ -458,6 +458,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_startup
     import native_voc
     import native_vqa_data
+    import native_wdt_options
     import retail_aliases
     import prepare
     from check import decorated_addresses
@@ -484,6 +485,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_cpu_data.stage(objects, out, read_retail)
     objects = native_fastmath.stage(objects, out)
     objects = native_vqa_data.stage(objects, out)
+    objects = native_wdt_options.stage(objects, out)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
