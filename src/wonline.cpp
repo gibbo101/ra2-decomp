@@ -275,7 +275,7 @@ bool FUN_0077CF40(void)
 }
 
 // FUNCTION: GAMEMD 0x0077CF60
-int FUN_0077CF60(void)
+bool FUN_0077CF60(void)
 {
 	return Session.WOLWelcomeChoice == 2;
 }
@@ -16850,20 +16850,41 @@ static inline wchar_t const * Wonline_Text(char const * label, int line) { retur
 BOOL CALLBACK WOL_Game_Options_Proc(HWND, UINT, WPARAM, LPARAM);
 void __fastcall Seat_First_Player(int slot);
 
+static inline void Show_Game_Options(void)
+{
+	bool online = !Is_Internal_Session();
+	if (online) {
+		HWND window = WS_Top_Window();
+		bool slide = window != NULL;
+		if (slide) {
+			OwnerDraw::DrawCampaignMenuTransition(window, false);
+			Darken_Surface(NULL, true);
+		}
+		Darken_Surface(NULL, true);
+		FUN_0072CF40();
+		HWND dialog = UI::BeginDialog(0xC2, WOL_Game_Options_Proc, 0);
+		Session.MPGameMode->vt_entry_9C();
+		Session.MPGameMode->vt_entry_20();
+		Session.MPGameMode->vt_entry_18();
+		Session.MPGameMode->UnfixAlliances();
+		ShowWindow(dialog, SW_SHOWNORMAL);
+		bool hide = window != NULL;
+		if (hide) ShowWindow(window, SW_HIDE);
+	}
+}
+
 // FUNCTION: GAMEMD 0x00789B60
 bool __fastcall FUN_00789B60(void)
 {
 	Wstring password;
-	bool test = Options.ScreenWidth >= 1024;
-	if (test) Session.WOLLimitResolution = false;
+	if (Options.ScreenWidth >= 1024) Session.WOLLimitResolution = false;
 	CreateGameDialogControl control(Session.WOLLimitResolution, Game::ObserverMode == 1);
 	g_GameStartRequested = false;
 	if (Is_Internal_Session()) {
 		g_MaxPlayers = 2;
 	} else {
 		Darken_Surface(NULL, true);
-		test = Run_Dialog_Control(0xC3, WOL_New_Game_Dialog_Proc, &control) == IDCANCEL;
-		if (test) return false;
+		if (Run_Dialog_Control(0xC3, WOL_New_Game_Dialog_Proc, &control) == IDCANCEL) return false;
 		password = control.Text;
 		password.replace(" ", "_");
 	}
@@ -16873,8 +16894,8 @@ bool __fastcall FUN_00789B60(void)
 	sprintf((char *)channel.name, "%s's_game", g_NickName.c_str());
 	channel.type = 41;
 	channel.minUsers = 1;
-	test = g_MaxPlayers < 2;
-	if (test) g_MaxPlayers = 6;
+	bool few = g_MaxPlayers < 2;
+	if (few) g_MaxPlayers = 6;
 	strcpy((char *)channel.key, password.get());
 	channel.maxUsers = g_MaxPlayers;
 	char user_options[80];
@@ -16911,7 +16932,7 @@ bool __fastcall FUN_00789B60(void)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(g_NickName);
-	else profile = DAT_00B75E48.Get();
+	else profile = DAT_00B75E48;
 	if (profile.Get()) {
 		Session.Set_Side(profile->Country, false);
 		Session.Set_Color(profile->Field20, false);
@@ -16936,14 +16957,14 @@ bool __fastcall FUN_00789B60(void)
 	Seat_First_Player(0);
 	wcscpy(Session.GameName, name.get());
 	HRESULT result = g_pChat->RequestChannelCreate(&channel);
-	test = result == 0x800401F8;
-	if (test) {
+	bool bad_key = result == 0x800401F8;
+	if (bad_key) {
 		ODMessageBox(Wonline_Text("TXT_BAD_CHANKEY", 0x2E0D), 0, FUN_0077D710, false);
 		Close_Wonline_Wait(0x80);
 		return false;
 	}
-	test = result != 0;
-	if (test) {
+	bool failed = result != 0;
+	if (failed) {
 		ODMessageBox(Wonline_Text("TXT_CANTCREATE_CHAN", 0x2E13), 0, FUN_0077D710, false);
 		Close_Wonline_Wait(0x80);
 		return false;
@@ -16953,28 +16974,12 @@ bool __fastcall FUN_00789B60(void)
 	Close_Wonline_Wait(0x80);
 	Show_Wait_Window(4, title, true);
 	int index = Player_Name_To_Index(g_NickName);
-	test = index < 0;
-	if (test) return false;
+	bool missing = index < 0;
+	if (missing) return false;
 	User * user = NULL;
 	g_UserList.getPointer(&user, index);
 	who->Address = FUN_0077D720(user);
-	if (!Is_Internal_Session()) {
-		HWND window = WS_Top_Window();
-		if (window) {
-			OwnerDraw::DrawCampaignMenuTransition(window, false);
-			Darken_Surface(NULL, true);
-		}
-		Darken_Surface(NULL, true);
-		FUN_0072CF40();
-		HWND dialog = UI::BeginDialog(0xC2, WOL_Game_Options_Proc, 0);
-		Session.MPGameMode->vt_entry_9C();
-		Session.MPGameMode->vt_entry_20();
-		Session.MPGameMode->vt_entry_18();
-		Session.MPGameMode->UnfixAlliances();
-		ShowWindow(dialog, SW_SHOWNORMAL);
-		test = window != NULL;
-		if (test) ShowWindow(window, SW_HIDE);
-	}
+	Show_Game_Options();
 	return true;
 }
 
