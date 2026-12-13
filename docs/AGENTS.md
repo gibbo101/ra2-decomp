@@ -429,7 +429,8 @@ Each entry: what the diff showed, then the source change that fixed it.
   with if/else (LoadProgressMgr::Draw 0x00552D60, the suffix and background choices).
 - VC6 computes a `2 * x` term once and shares it between consecutive loops when each loop
   has one back edge. Where the exe recomputes it with `lea` in each loop, the source loops
-  had a second back edge (XSurface::Draw_Ellipse 0x007BB350, still a REMATCH row).
+  had a second back edge: in `for (;;)` a `continue` jumps to the increment, `while (true)`'s
+  to the top (XSurface::Draw_Ellipse 0x007BB350 skips its last plot with `continue`).
 - A very small auto-inline (a null test plus an accessor) never fails the inline budget, at
   any depth. If the exe calls one out of line, look for a cause other than budget
   (0x0058D620's `Get_Region`).
