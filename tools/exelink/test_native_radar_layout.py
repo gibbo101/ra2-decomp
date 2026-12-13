@@ -94,11 +94,15 @@ class RadarLayoutTests(unittest.TestCase):
             raw = mapgen(obj, starts, lambda va, n: values[va][:n])
             changed = Object(raw)
             data = section_by_name(changed, ".rdata").data
-            self.assertEqual(data[40:64], values[0x7ED6A8] + values[0x7ED6B0] + values[0x7ED6B8])
+            self.assertEqual(data[40:64], values[0x7ED740])
+            self.assertEqual(changed.externals["?DAT_007ED740@@3NB"].value, 40)
+            self.assertEqual(data[168:196], values[0x7ED688])
+            self.assertEqual(data[196:200], bytes(4))
+            self.assertEqual(data[200:224], values[0x7ED6A8] + values[0x7ED6B0] + values[0x7ED6B8])
             self.assertEqual(data[368:], values[0x7ED990])
             angle = [s.value for s in changed.coff.symbols if s.name == "_mapgen_region_angle_literal"]
-            self.assertEqual(angle, [40])
-            self.assertEqual(changed.externals["_?_angle_weight@?1??Get_Angle_Score@"].value, 56)
+            self.assertEqual(angle, [200])
+            self.assertEqual(changed.externals["_?_angle_weight@?1??Get_Angle_Score@"].value, 216)
             self.assertEqual(changed.externals["?DAT_007ED990@@3NB"].value, 368)
             self.assertEqual(data[224:236], values[0x7ED764])
             self.assertEqual(data[240:248], values[0x7ED778])
