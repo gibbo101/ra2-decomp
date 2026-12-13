@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "swizzle.h"
 #include "globals.h"
 #include "geometry.h"
 #include "tiberium.h"
@@ -19,7 +20,6 @@
 #include "priority.h"
 #include "scenario.h"
 #include "sun.h"
-#include "swizzle.h"
 #include "tracker.h"
 #define MAX_SPREAD_DELAY	50
 #define MAX_GROWTH_DELAY	50
