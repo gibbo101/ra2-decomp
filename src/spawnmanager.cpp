@@ -3,8 +3,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "spawnmgr.h"
 #include "geometry.h"
+#include "spawnmgr.h"
 #include "weapon.h"
 #include "animtype.h"
 #include "anim.h"

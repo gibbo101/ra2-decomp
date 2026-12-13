@@ -14,35 +14,37 @@ from native_comdats import code_signature, reorder
 # Complete spans of type descriptors in the CD link. Some runs are already
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
-    "_astar2.obj": (0x007FA5F0, 0x007FA71C, 0x007FA720, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
-    "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
+    "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
+    "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
-    "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
+    "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
+    "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "infatype.obj": (0x008033D0, 0x00803574, 0x00803578, 8),
+    "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
+    "houstype.obj": (0x00802EB8, 0x00803224, 0x00803228, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
-    "multiplayer.obj": (0x00807080, 0x0080725C, 0x0080725C, 4),
+    "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
+    "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
+    "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
+    "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
+    "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
     "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
-    "spawnmanager.obj": (0x008099B8, 0x00809B94, 0x00809B98, 8),
-    "swizzle.obj": (0x0080B6E0, 0x0080B7DC, 0x0080B7E0, 8),
+    "session.obj": (0x00809078, 0x00809384, 0x00809388, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
+    "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
     "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
+    "wdtmap.obj": (0x0080DDC0, 0x0080DF3C, 0x0080DF40, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
-    "wsproto.obj": (0x0080EA78, 0x0080EB3C, 0x0080EB40, 8),
+    "wonline.obj": (0x0080E768, 0x0080E92C, 0x0080E930, 8),
 }
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
-    "base.obj": (0x008188B8, 0x0081898B),
-    "_astar2.obj": (0x00816880, 0x0081694A),
-    "abuffer.obj": (0x00817860, 0x008178A7),
-    "animfile.obj": (0x00818300, 0x0081832F),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
-    "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
     "dropship.obj": (0x008203A8, 0x00820491),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
@@ -54,28 +56,19 @@ RUNS = {
     "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
     "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
-    "netshare.obj": (0x008319C8, 0x00831A2E),
-    "pkpipe.obj": (0x00836838, 0x00836867),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
     "session.obj": (0x0083F530, 0x0083F606),
-    "spawnmanager.obj": (0x008400A8, 0x008401C7),
-    "swizzle.obj": (0x00842718, 0x008427CA),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
-    "wdtnet.obj": (0x00848BF8, 0x00848CA7),
     "wdtsel.obj": (0x00848F78, 0x00849056),
-    "xsurface.obj": (0x0084E6B8, 0x0084E734),
 }
 
 # These runs have the same extent after aligning the following contribution.
 FOLLOWING_ALIGNMENTS = {
-    "animfile.obj": 8,
     "map.obj": 8,
     "mpcoop.obj": 4,
-    "pkpipe.obj": 8,
-    "spawnmanager.obj": 8,
     "wdtcampaign.obj": 4,
     "wdtconflict.obj": 8,
 }
@@ -95,7 +88,6 @@ COMPILED_ENDS = {
     "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
     "coopcamp.obj": (0x0081F30F,),
-    "base.obj": (0x00818990,),
     "convert.obj": (0x0081F040,),
     # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
     # back four bytes and the next aligned descriptor still starts at 0x00825B70.
@@ -103,7 +95,6 @@ COMPILED_ENDS = {
     "ini.obj": (0x00825B68,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
-    "netshare.obj": (0x00831A2D,),
     "waypoint.obj": (0x00847FCC,),
 }
 
@@ -268,21 +259,6 @@ def house_prefix(raw, obj, candidates, earlier, read_retail):
     return verified_order(raw, obj, candidates, earlier, start, boundary, read_retail,
                           trailing_strings=boundary)
 
-def next_descriptor_alignment(path, earlier):
-    """Read the first writable contribution of the object following AStar."""
-    if path.name != "_command.obj":
-        return 1
-    symbol = "??_R0?AV?$VectorClass@PBVCommandClass@@@@@8"
-    if symbol in earlier:
-        return 1
-    raw = path.read_bytes()
-    obj = CoffObject(raw)
-    first = next((section for section in obj.sections if section.name == ".data" and section.data), None)
-    if first is None or descriptors(raw, obj).get(symbol) != first:
-        return 1
-    return section_alignment(raw, first.number)
-
-
 def readonly_symbols(obj):
     return {s.name: obj.sections[s.section - 1] for s in obj.symbols
             if s.section > 0 and s.value == 0 and s.storage == STORAGE_EXTERNAL
@@ -386,8 +362,6 @@ def stage(objects, out, placement=None):
                         readonly_earlier[name] = code_signature(obj, section)
             if path.name in RUNS:
                 alignment = FOLLOWING_ALIGNMENTS.get(path.name, 1)
-                if path.name == "_astar2.obj" and i + 1 < len(objects):
-                    alignment = next_descriptor_alignment(objects[i + 1], earlier)
                 tail = STRING_BOUNDARIES.get(path.name)
                 candidates = found
                 if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):

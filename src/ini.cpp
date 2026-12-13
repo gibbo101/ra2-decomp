@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "widewstring.h"
 #include "ini.h"
 #include "b64pipe.h"
 #include "b64straw.h"
@@ -16,7 +17,6 @@
 #include "trim.h"
 #include "xpipe.h"
 #include "wstring.h"
-#include "widewstring.h"
 #include "xstraw.h"
 #include <cctype>
 #include <cstddef>

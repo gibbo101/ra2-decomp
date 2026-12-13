@@ -4,13 +4,13 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "dialog.h"
 #include "list.h"
 #include "_convert.h"
 #include "_surface.h"
 #include "bound.h"
 #include "convert.h"
 #include "data.h"
-#include "dialog.h"
 #include "dsurface.h"
 #include "font.h"
 #include "bitfont.h"

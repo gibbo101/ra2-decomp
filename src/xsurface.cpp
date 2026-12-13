@@ -4,11 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "xsurface.h"
+#include "swap.h"
 #include "assert.h"
 #include "blit.h"
+#include "xsurface.h"
 #include "blitblit.h"
-#include "swap.h"
 
 // SYNTHETIC: GAMEMD 0x007BA5C0 SYMBOL
 // _$E2

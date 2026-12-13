@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "keyboard.h"
 #include "grphmenu.h"
 #include "_keyboar.h"
 #include "_surface.h"
@@ -11,7 +12,6 @@
 #include "globals.h"
 #include "grphmitm.h"
 #include "ini.h"
-#include "keyboard.h"
 #include "msbinkanim.h"
 #include "ownrdraw.h"
 #include "theme.h"
