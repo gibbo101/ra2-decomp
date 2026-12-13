@@ -85,8 +85,8 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(definitions[first.name], (first.index, first.section, 4))
         self.assertEqual(definitions[second.name], (second.index, second.section, 0))
 
-    def test_rules_windows_use_retail_order_and_preserve_surrounding_slots(self):
-        slots = [("_prefix", 0, 144), ("_middle", 264, 176)]
+    def rules_fixture(self, middle):
+        slots = [("_prefix", 0, 144), *middle]
         for start, members in RULES_WINDOWS:
             for name, width in members:
                 slots.append((name, start, width))
@@ -108,6 +108,32 @@ class NativeBSSTests(unittest.TestCase):
         bindings["_LEPTONS_PER_PIXEL"] = (0x901000, 8)
         bindings["_CELL_SLOPE_ANGLE"] = (0x9001B0, 8)
         bindings["?RA2MDINI@@3VCCINIClass@@A"] = (0x9001B8, 88)
+        return original, bindings
+
+    def test_rules_ini_run_requires_verified_slots(self):
+        ini = "?DAT_00887058@@3VCCINIClass@@A"
+        ai = "?AIINI@@3VCCINIClass@@A"
+        art = "?ArtINI@@3VCCINIClass@@A"
+        original, bindings = self.rules_fixture([(ini, 264, 88), (art, 352, 88)])
+        bindings.update({ini: (0x887058, 88), ai: (0x887128, 88), art: (0x887180, 88),
+                         "_CELL_LEPTON_DIAG": (0x887050, 8), "_COORD_NONE": (0x887118, 16),
+                         "_LEPTONS_PER_PIXEL": (0x887268, 8)})
+        names = ("_CELL_LEPTON_DIAG", ini, ai, art, "_COORD_NONE", "_LEPTONS_PER_PIXEL",
+                 "_CELL_SLOPE_ANGLE", "?Rule@@3PAVRulesClass@@A")
+
+        def positions(entries):
+            obj = CoffObject(order_rules_windows(original, entries))
+            self.assertEqual(obj.sections, CoffObject(original).sections)
+            offsets = {s.name: s.value for s in obj.symbols}
+            return [offsets[n] for n in names]
+
+        self.assertEqual(positions(bindings), [144, 152, 240, 328, 416, 432, 440, 548])
+        # Without the exact pair, only the two original windows are ordered.
+        self.assertEqual(positions({**bindings, art: (0x887188, 88)}),
+                         [144, 264, 168, 352, 152, 256, 440, 548])
+
+    def test_rules_windows_use_retail_order_and_preserve_surrounding_slots(self):
+        original, bindings = self.rules_fixture([("_middle", 264, 176)])
         updated = order_rules_windows(original, bindings)
         result = CoffObject(updated)
         positions = {sym.name: sym.value for sym in result.symbols}
