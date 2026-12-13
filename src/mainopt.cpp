@@ -259,9 +259,18 @@ void Main_Options_Dialog(void)
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
-extern char const * DAT_0082A248[];
-extern char const * DAT_0082A254[];
-extern char const * DAT_0082A260[];
+char const * DAT_0082A248[3] = {
+	"TXT_LOW", "TXT_MEDIUM", "TXT_HIGH"
+};
+
+char const * DAT_0082A254[3] = {
+	"TXT_EASY", "TXT_NORMAL", "TXT_HARD"
+};
+
+char const * DAT_0082A260[7] = {
+	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
+};
+
 extern int FUN_00407000(void);
 
 // FUNCTION: GAMEMD 0x0055FDB0
@@ -983,15 +992,3 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	}
 	return(0);
 }
-
-char const * DAT_0082A248[3] = {
-	"TXT_LOW", "TXT_MEDIUM", "TXT_HIGH"
-};
-
-char const * DAT_0082A254[3] = {
-	"TXT_EASY", "TXT_NORMAL", "TXT_HARD"
-};
-
-char const * DAT_0082A260[7] = {
-	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
-};
