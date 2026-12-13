@@ -417,6 +417,64 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False):
     return bytes(result)
 
 
+def order_globals_tail(raw, entries):
+    """Order Globals from the last colour through the frame and dialog flags."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(blocks) != 1 or len(blocks[0].data) != 0x1DAC4A:
+        return raw
+    offsets = {normal_name(s.name): s.value for s in obj.symbols
+               if s.section == blocks[0].number and s.name != ".bss"}
+    locations = {name: (va, width) for va, width, name in entries}
+    # The empty arrays occupy four bytes (including alignment) and one
+    # byte here. native_empty_strings binds them to the earlier CD storage.
+    anchors = {
+        "?DAT_00A83EC8@@3VRGBClass@@A": (0x1D71B0, 0x00A83EC8, 4),
+        "?DAT_00887734@@3PAGA": (0x1DAC28, 0x00887734, 4),
+        "?DAT_00889F64@@3PADA": (0x1DAC2C, 0x00889F64, 1),
+        "?ReadyToQuit@@3HA": (0x1DAC44, 0x00A8EDD8, 4),
+    }
+    if (len(locations) != len(entries) or offsets.keys() != locations.keys()
+            or any(offsets.get(name) != start or locations.get(name) != (va, width)
+                   for name, (start, va, width) in anchors.items())
+            or not dense([(offsets[n], w) for _, w, n in entries], 0x1DAC4A, 8, exact_padding=True)):
+        return raw
+    # Placement widths include alignment. DAT_00A8ED64 is a bool in a
+    # four-byte slot. Pack it with the seven other flags between
+    # LEVEL_LEPTON_H and NewINIFormat.
+    bindings = {}
+    cursor = 0x1D71B0
+    previous = 0
+    for va, width, name in sorted(entries):
+        if va < previous:
+            return raw
+        previous = va + width
+        offset = offsets[name]
+        if offset >= 0x1D71B0 and offset not in (0x1DAC28, 0x1DAC2C):
+            if not (va == 0x00A83EC8 or 0x00A8B1DC <= va < 0x00A8EDE0):
+                return raw
+            if name.endswith("@@3_NA"):
+                width = 1
+            alignment = min(8, width & -width)
+            if va % alignment:
+                return raw
+            if va == 0x00A8EDD8:
+                if cursor != 0x1DAC18:
+                    return raw
+                cursor = offsets[name]
+            offset = (cursor + alignment - 1) & -alignment
+            cursor = offset + width
+        bindings[name] = (offset, width)
+    if (bindings.get("?Session@@3VSessionClass@@A") != (0x1D7210, 12508)
+            or bindings.get("?Frame@@3HA") != (0x1DABFC, 4)
+            or bindings.get("?DAT_00A8EDDC@@3_NA") != (0x1DAC48, 1)):
+        return raw
+    # Only part of the CD's 52-byte gap after SpecialDialog fits. Keep
+    # ReadyToQuit and the two arrays at their compiled offsets.
+    return reorder(raw, bindings, (0, 0x1DAC4A, 0x1DAC4A),
+                   ((0x1DAC18, 0x1DAC28), (0x1DAC2D, 0x1DAC44)))
+
+
 def order_window_storage(raw, bindings):
     """Recover the WinStub runs around the two fixed IME buffers."""
     obj = CoffObject(raw)
@@ -1065,6 +1123,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     run = (0x1D6EA0, 0x1DAAF0, 0x00A83CE0, 0x00A8EB60)
                     retained = {0x1D6F40: ((0x00A8E8C8, 8),), 0x1D6F78: ((0x00A83E00, 24),)}
                     reordered = native_bss_groups.order_groups(reordered, entries, run, retained)
+                    reordered = order_globals_tail(reordered, entries)
         if reordered != original:
             name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
             target = out / "retail-bss" / name
