@@ -360,9 +360,8 @@ def order_surface_colors(raw, entries):
                 or slots.get(0x008A0930) != (32, 16)):
             return raw
         targets.update({0x008A009C: 1224, 0x008A0928: 1232, 0x008A0930: 1240, 0x008A0970: 1256})
-        # Keep CELL_LEPTON_DIAG at 1160. CELL_NONE through CELL_SLOPE_ANGLE
-        # then form a single 64-byte run, with PixelFormat at its CD offset.
-        # The four displaced geometry constants occupy the old 40-byte pair.
+        # Keep CELL_LEPTON_DIAG at 1160 and CELL_NONE..CELL_SLOPE_ANGLE as one 64-byte run, with
+        # PixelFormat at its CD offset; the four displaced geometry constants fill the old pair.
         if (slots.get(0x008A0940) == (48, 8) and slots.get(0x008A0948) == (56, 32)
                 and slots.get(0x008A0968) == (1160, 8) and slots.get(0x008A0978) == (1200, 8)
                 and slots.get(0x008A0D88) == (1144, 16) and slots.get(0x008A0D98) == (1120, 8)
@@ -813,9 +812,8 @@ def order_keyboard_block(raw, owner, entries):
     if owner == "_rtti.obj" and size == 128 and offsets.get("_COORD_NONE") == 72:
         second = (24, 88)
     elif owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
-        # Rule and the diagonal in the ordered pair sit 400 bytes apart in
-        # both layouts. Keep their offsets 536 and 136 and restore the entire
-        # RAD_90 through PIXELS_PER_LEPTON run, including all four INI objects.
+        # Rule and the diagonal sit 400 bytes apart in both layouts: keep offsets 536 and 136 and
+        # restore the whole RAD_90..PIXELS_PER_LEPTON run, all four INI objects included.
         start, split = 0x00887040, 0x008871F8
         if (len(entries) != 20 or offsets.get("?Rule@@3PAVRulesClass@@A") != 536
                 or bindings.get("_RAD_90") != (start, 8)
@@ -1132,9 +1130,8 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             if raw_end <= player_begin < player_end <= data_start + virtual_size:
                 reordered = reorder_player_storage(original, rows)
                 if reordered != original:
-                    # The RGB slot follows LogicTags. Keep RAD_45 between Teams
-                    # and Units and retain TriggerTypes while grouping BuildingLights
-                    # with MapTags. PlayerRestarts and the later slots stay put.
+                    # The RGB slot follows LogicTags; RAD_45 stays between Teams and Units, BuildingLights
+                    # joins MapTags, and TriggerTypes, PlayerRestarts and later slots stay put.
                     vectors = (24, 288, 0x008B40E8, 0x008B41A8)
                     fixed = {56: ((0x00A8EB20, 8),), 240: ((0x008B4178, 24),)}
                     reordered = native_bss_groups.order_groups(reordered, entries, vectors, fixed)

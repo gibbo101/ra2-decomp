@@ -43,6 +43,7 @@ READONLY_RUNS = {
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
+    "base.obj": (0x008188B8, 0x0081898B),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "dropship.obj": (0x008203A8, 0x00820491),
@@ -87,6 +88,7 @@ COMPILED_ENDS = {
     # The reversed cursor descriptors put TargetZoom four bytes early.
     "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
+    "base.obj": (0x00818990,),
     "coopcamp.obj": (0x0081F30F,),
     "convert.obj": (0x0081F040,),
     # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move

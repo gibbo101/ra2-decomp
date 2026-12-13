@@ -521,9 +521,8 @@ def stage(objects, out, by_owner):
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
                 if path.name == "sidebar.obj":
-                    # The first pass ends inside the flag and counter groups.
-                    # Join their tail with the geometry and Waypoint groups
-                    # immediately before the Background control.
+                    # The first pass ends inside the flag and counter groups; join their tail with the
+                    # geometry and Waypoint groups just before the Background control.
                     ordered = order_groups(ordered, by_owner[path.name],
                                            (280, 456, 0x00B0B4F8, 0x00B0B408))
             if path.name == "wonline.obj":
