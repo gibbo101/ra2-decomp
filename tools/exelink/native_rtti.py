@@ -179,6 +179,28 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
         retail = next_retail + size
     return False
 
+def mpcoop_tail(raw, obj, found, earlier, prefix, staged, read_retail):
+    """Require the campaign strings to absorb the shifted descriptor boundary."""
+    folded = {sec.number for name, sec in found.items() if earlier.get(name) == sec.data}
+
+    def shared_strings(unit):
+        # CoopCamp has earlier COMDAT copies of both literals.
+        for sym in unit.symbols:
+            if (sym.section <= 0 or sym.value or sym.storage != STORAGE_EXTERNAL
+                    or not sym.name.startswith("??_C@")):
+                continue
+            section = unit.sections[sym.section - 1]
+            if (section.name == ".data" and section.flags & SCN_LNK_COMDAT and not section.relocs
+                    and section.data in (b",\0", b"@@@@ Sent\n\0")):
+                yield (sym.name, section.data), section.number
+
+    shared = {key for path in staged if path.name == "coopcamp.obj"
+              for key, _ in shared_strings(CoffObject(path.read_bytes()))}
+    folded.update(number for key, number in shared_strings(obj) if key in shared)
+    tail = (s for s in obj.sections[max(prefix):] if s.number not in folded)
+    return verified_string_tail(raw, tail, 0x0082DC14, 0x0082DC15, 0x0082DF68, read_retail)
+
+
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                    following_alignment=1, trailing_strings=None, compiled_ends=()):
     """Require the full retail extent and no intervening selected data contribution."""
@@ -378,13 +400,23 @@ def stage(objects, out, placement=None):
                 candidates = found
                 if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
                     candidates = {}
+                groups = []
+                if path.name == "mpcoop.obj":
+                    # With MPCooperative last the campaign strings start four bytes
+                    # early. Both orders reach the score vectors at 0x0082DF68.
+                    prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
+                                            retail.fill, compiled_ends=(0x0082DC14,))
+                    if prefix and mpcoop_tail(raw, obj, found, earlier, prefix, staged, retail.fill):
+                        groups.append(prefix)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
                 if not group and path.name == "house.obj":
                     group = house_prefix(raw, obj, candidates, earlier, retail.fill)
                 if group:
-                    changed = reorder(raw, obj, [group])
+                    groups.append(group)
+                if groups:
+                    changed = reorder(raw, obj, groups)
                     if changed != raw:
                         path = out / "ordered-rtti" / path.name
                         path.parent.mkdir(parents=True, exist_ok=True)
