@@ -3157,7 +3157,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, 0, 0);
-	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
+	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", &VendorID);
 
 	fprintf(fp, "Frames: %d\n", Frame);
 	fprintf(fp, "Average FPS: %d\n", FPSCounter::TotalTimeElapsed != 0 ? FPSCounter::TotalFramesElapsed / FPSCounter::TotalTimeElapsed : 0);
@@ -4222,7 +4222,7 @@ void __fastcall Write_Sync_File(int slot, EventClass *ev)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, 0, 0);
-	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
+	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", &VendorID);
 
 	fprintf(fp, "Frames: %d\n", Frame);
 	fprintf(fp, "Average FPS: %d\n", FPSCounter::TotalTimeElapsed != 0 ? FPSCounter::TotalFramesElapsed / FPSCounter::TotalTimeElapsed : 0);

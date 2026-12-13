@@ -2555,7 +2555,7 @@ BOOL CALLBACK Version_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F520);
 			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F394);
 			Get_CPU_Type(cpu_type, mmx, NULL, 0);
-			sprintf(buffer, "MMX %s, Vendor: %s", mmx ? "Yes" : "No", "Not available");
+			sprintf(buffer, "MMX %s, Vendor: %s", mmx ? "Yes" : "No", &VendorID);
 			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
 
 			Get_Language_Version(buffer);
