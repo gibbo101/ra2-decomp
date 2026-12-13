@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Check that the native CRT ordering changes only COFF section names."""
+"""Check native CRT archive staging and retention order."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -76,6 +76,18 @@ class NativeCrtTests(unittest.TestCase):
         self.assertEqual(runtime_alignments(rows, read_fill), {0x1030: 16})
         with self.assertRaisesRegex(ValueError, "unexpected alignment"):
             runtime_alignments(rows, lambda _, size: b"\x90" * size)
+
+    def test_callback_order_moves_whole_members_without_changing_retention(self):
+        from native_crt import retained_symbols
+
+        names = [("initcon", "___initconin"), ("initcon", "___termcon"), ("onexit", "_atexit"),
+                 ("onexit", "___onexitinit"), ("_file", "___initstdio"), ("rmtmp", "__rmtmp")]
+        rows = [dict(library="libcmt.lib", member=f"obj\\{member}.obj", addr=hex(0x1000 + i),
+                     symbols=[[symbol, 0]]) for i, (member, symbol) in enumerate(names)]
+        layout = dict(schema=1, tail_start="0x1000", unnamed_thunks=0, sections=rows, thunks=[])
+        self.assertEqual(retained_symbols(layout, []), sorted(symbol for _, symbol in names))
+        self.assertEqual(retained_symbols(layout, [], order_callbacks=True),
+                         ["___onexitinit", "_atexit", "___initstdio", "__rmtmp", "___initconin", "___termcon"])
 
     def test_noref_roots_require_the_verified_crt_members(self):
         startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Order the native runtime tail without changing archive extraction or COMDAT selection."""
+"""Order the native runtime tail and its archive retention roots."""
 from collections import defaultdict
 import csv
 from itertools import product
@@ -270,18 +270,29 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
              for path in runtime], stage_imports(imports, directory, thunks))
 
 
-def retained_symbols(layout, staged_imports):
+def retained_symbols(layout, staged_imports, *, order_callbacks=False):
     """Keep the retail program thunks and each identified CRT contribution."""
     sections, late_thunks, _ = subsection_order(layout)
     names = set(late_thunks)
-    names.update(min(row["symbols"], key=lambda symbol: symbol[1])[0]
-                 for row in sections if row["symbols"])
     for path in staged_imports:
         if path.name != "native-program-thunks.obj":
             continue
         for section in code_sections(path.read_bytes()):
             names.update(symbol for symbol, _, external in section["symbols"] if external)
-    return sorted(names)
+    # LINK orders equal .CRT suffixes by archive extraction. Pull onexit
+    # before _file (.CRT$XIC at 0x815DAC) and initcon after rmtmp (.CRT$XPX
+    # at 0x815DC4). Any retained function can extract its entire member.
+    priority = {}
+    for row in sections:
+        if not row["symbols"]:
+            continue
+        symbol, _ = min(row["symbols"], key=lambda item: item[1])
+        names.add(symbol)
+        if order_callbacks and row["library"].lower() == "libcmt.lib":
+            member = PureWindowsPath(row["member"]).name.lower()
+            if member in ("onexit.obj", "initcon.obj"):
+                priority[symbol] = -1 if member == "onexit.obj" else 1
+    return sorted(names, key=lambda name: (priority.get(name, 0), name))
 
 
 def noref_order_roots(layout):
