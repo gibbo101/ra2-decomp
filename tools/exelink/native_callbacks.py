@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import struct
+import sys
 
 from coff import CoffObject
 from coffgen import CLASS_STATIC, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, read_symbols
@@ -160,6 +161,8 @@ def reorder(raw, rows, read_retail, source):
     functions = [(s, start, end) for s, sec, start, end in obj.functions() if sec is section]
     bounds = json.dumps([(s.name, a, b) for s, a, b in functions], separators=(",", ":")).encode()
     if sha256(bounds).hexdigest() != fingerprint:
+        print(f"warning: {source}: audited code but unaudited function names or bounds; "
+              "callback reorder skipped", file=sys.stderr)
         return raw
     starts = {s.name: (a, b) for s, a, b in functions}
     ends = {b for _, _, b in functions}

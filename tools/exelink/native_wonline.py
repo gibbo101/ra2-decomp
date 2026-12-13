@@ -5,6 +5,7 @@ from collections import defaultdict
 from hashlib import sha256
 import json
 import struct
+import sys
 
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, DT_FUNCTION, REL_DIR32, REL_REL32,
@@ -58,8 +59,11 @@ def restore(raw, rows, read_retail):
     _, group, _, _ = entry(RUNS[0][-1])
     grouped = [(sym, start, end) for sym, sec, start, end in funcs if sec is group]
     fingerprint = json.dumps([(s.name, a, b) for s, a, b in grouped], separators=(",", ":")).encode()
-    require(AUDITED.get(sha256(group.data).hexdigest()) == sha256(fingerprint).hexdigest(),
-            "unknown WOL grouped code or function boundaries")
+    expected = AUDITED.get(sha256(group.data).hexdigest())
+    if expected is not None and expected != sha256(fingerprint).hexdigest():
+        print(f"warning: {SOURCE}: audited code but unaudited function names or bounds; "
+              "COMDAT runs not restored", file=sys.stderr)
+    require(expected == sha256(fingerprint).hexdigest(), "unknown WOL grouped code or function boundaries")
 
     table, = struct.unpack_from("<I", raw, 8)
     prefix = bytearray(raw[:table])
