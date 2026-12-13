@@ -5,9 +5,9 @@
 
 #include "always.h"
 
-#include "geometry.h"
 #include "wdtnet.h"
 
+#include "geometry.h"
 #include "packet.h"
 #include "session.h"
 

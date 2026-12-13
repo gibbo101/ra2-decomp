@@ -15,22 +15,34 @@ from native_comdats import code_signature, reorder
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
+    "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
+    "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
+    "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
+    "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
+    "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
+    "houstype.obj": (0x00802EB8, 0x00803224, 0x00803228, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
-    "multiplayer.obj": (0x00807080, 0x0080725C, 0x0080725C, 4),
+    "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
+    "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
+    "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
+    "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
+    "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
     "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
+    "session.obj": (0x00809078, 0x00809384, 0x00809388, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
+    "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
     "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
+    "wdtmap.obj": (0x0080DDC0, 0x0080DF3C, 0x0080DF40, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
+    "wonline.obj": (0x0080E768, 0x0080E92C, 0x0080E930, 8),
 }
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
-    "abuffer.obj": (0x00817860, 0x008178A7),
-    "animfile.obj": (0x00818300, 0x0081832F),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "dropship.obj": (0x008203A8, 0x00820491),
@@ -44,25 +56,19 @@ RUNS = {
     "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
     "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
-    "netshare.obj": (0x008319C8, 0x00831A2E),
-    "pkpipe.obj": (0x00836838, 0x00836867),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
     "session.obj": (0x0083F530, 0x0083F606),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
-    "wdtnet.obj": (0x00848BF8, 0x00848CA7),
     "wdtsel.obj": (0x00848F78, 0x00849056),
-    "xsurface.obj": (0x0084E6B8, 0x0084E734),
 }
 
 # These runs have the same extent after aligning the following contribution.
 FOLLOWING_ALIGNMENTS = {
-    "animfile.obj": 8,
     "map.obj": 8,
     "mpcoop.obj": 4,
-    "pkpipe.obj": 8,
     "wdtcampaign.obj": 4,
     "wdtconflict.obj": 8,
 }
@@ -89,7 +95,6 @@ COMPILED_ENDS = {
     "ini.obj": (0x00825B68,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
-    "netshare.obj": (0x00831A2D,),
     "waypoint.obj": (0x00847FCC,),
 }
 
