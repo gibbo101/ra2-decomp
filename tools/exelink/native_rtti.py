@@ -15,41 +15,30 @@ from native_comdats import code_signature, reorder
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
     "audbag.obj": (0x007FA4B0, 0x007FA5A4, 0x007FA5A8, 8),
-    "_astar2.obj": (0x007FA5F0, 0x007FA71C, 0x007FA720, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
-    "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
     "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
-    "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "infatype.obj": (0x008033D0, 0x00803574, 0x00803578, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "multiplayer.obj": (0x00807080, 0x0080725C, 0x0080725C, 4),
     "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
     "slavemanager.obj": (0x008095D0, 0x008097AC, 0x008097B0, 8),
-    "spawnmanager.obj": (0x008099B8, 0x00809B94, 0x00809B98, 8),
-    "swizzle.obj": (0x0080B6E0, 0x0080B7DC, 0x0080B7E0, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
-    "wsproto.obj": (0x0080EA78, 0x0080EB3C, 0x0080EB40, 8),
 }
 
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
-    "base.obj": (0x008188B8, 0x0081898B),
-    "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
     "animfile.obj": (0x00818300, 0x0081832F),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
-    "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
-    "infatype.obj": (0x008257F8, 0x008258AC),
     "init.obj": (0x00826978, 0x00826F83),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
@@ -61,8 +50,6 @@ RUNS = {
     "rules.obj": (0x00839EC8, 0x0083A0B9),
     "session.obj": (0x0083F530, 0x0083F606),
     "slavemanager.obj": (0x0083FC98, 0x0083FDB7),
-    "spawnmanager.obj": (0x008400A8, 0x008401C7),
-    "swizzle.obj": (0x00842718, 0x008427CA),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
@@ -78,7 +65,6 @@ FOLLOWING_ALIGNMENTS = {
     "mpcoop.obj": 4,
     "pkpipe.obj": 8,
     "slavemanager.obj": 8,
-    "spawnmanager.obj": 8,
     "wdtcampaign.obj": 4,
     "wdtconflict.obj": 8,
 }
@@ -97,9 +83,7 @@ STRING_BOUNDARIES = {
 COMPILED_ENDS = {
     "astar.obj": (0x008188AE,),
     "coopcamp.obj": (0x0081F30F,),
-    "base.obj": (0x00818990,),
     "convert.obj": (0x0081F040,),
-    "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
     "waypoint.obj": (0x00847FCC,),
@@ -230,21 +214,6 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
 
 
 
-def next_descriptor_alignment(path, earlier):
-    """Read the first writable contribution of the object following AStar."""
-    if path.name != "_command.obj":
-        return 1
-    symbol = "??_R0?AV?$VectorClass@PBVCommandClass@@@@@8"
-    if symbol in earlier:
-        return 1
-    raw = path.read_bytes()
-    obj = CoffObject(raw)
-    first = next((section for section in obj.sections if section.name == ".data" and section.data), None)
-    if first is None or descriptors(raw, obj).get(symbol) != first:
-        return 1
-    return section_alignment(raw, first.number)
-
-
 def readonly_symbols(obj):
     return {s.name: obj.sections[s.section - 1] for s in obj.symbols
             if s.section > 0 and s.value == 0 and s.storage == STORAGE_EXTERNAL
@@ -351,8 +320,6 @@ def stage(objects, out, placement=None):
                         readonly_earlier[name] = code_signature(obj, section)
             if path.name in RUNS:
                 alignment = FOLLOWING_ALIGNMENTS.get(path.name, 1)
-                if path.name == "_astar2.obj" and i + 1 < len(objects):
-                    alignment = next_descriptor_alignment(objects[i + 1], earlier)
                 tail = STRING_BOUNDARIES.get(path.name)
                 candidates = found
                 if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
