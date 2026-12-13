@@ -251,7 +251,7 @@ class LinkDiagTests(unittest.TestCase):
             for path, symbols, sections in [
                 (left, [("cpu", 0)], [(".data", 0xC0300040, bytes(8), [])]),
                 (other, [("cpu", 0)], [(".text", 0x60300020, bytes(8), [])]),
-                (pooled, [("string", 0)], [(".data", 0xC0301040, bytes(8), [])]),
+                (pooled, [("??_C@pool", 0)], [(".data", 0xC0301040, bytes(8), [])]),
                 (right, [("??_R0?AVCodec@@@8", 0)], [(".data", 0xC0401040, bytes(8), [])]),
                 (table, [("first", 0), ("second", 8)], [(".data", 0xC0300040, bytes(16), [])]),
             ]:
@@ -265,13 +265,22 @@ class LinkDiagTests(unittest.TestCase):
             code = {left, other, pooled, right}
             placement = {"symbols": [
                 [".data", 0x100, 8, "cpu", "global", "cpu.obj"],
-                [".data", 0x100, 8, "string", "global", "pool.obj"],
+                [".data", 0x100, 8, "??_C@pool", "global", "pool.obj"],
                 [".data", 0x108, 8, "first", "global", "tables.obj"],
                 [".data", 0x110, 8, "second", "global", "tables.obj"],
                 [".data", 0x118, 8, "??_R0?AVCodec@@@8", "rtti", "codec.obj"],
             ]}
             self.assertEqual(link_diag.order_writable_objects(original, code, placement),
                              [left, other, pooled, table, right])
+            # An adjacent verified string must not be separated from the
+            # table by another object's alignment, even without data there.
+            placement["symbols"][1][4] = "string"
+            separated = [left, pooled, other, right, table]
+            self.assertEqual(link_diag.order_writable_objects(separated, code, placement),
+                             [left, pooled, table, other, right])
+            placement["symbols"][1][1:3] = [0x104, 4]
+            self.assertEqual(link_diag.order_writable_objects(separated, code, placement),
+                             [left, pooled, other, table, right])
             # The same owner and symbol sizes do not suffice if their offsets changed.
             placement["symbols"][3][1] += 1
             self.assertEqual(link_diag.order_writable_objects(original, code, placement), original)
