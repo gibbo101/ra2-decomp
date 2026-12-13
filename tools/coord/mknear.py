@@ -6,7 +6,7 @@ One Opus job per module with PER_JOB or more near misses, smaller modules groupe
 Functions claimed by open pull requests or the claims issue (claims.py) are never picked.
 """
 from shortlist_inputs import finished_addresses, banked_paths
-import bisect, collections, csv, glob, json, os, re, sys
+import bisect, collections, csv, json, os, re, sys
 from claims import claimed
 from retry_budget import exhausted_retries
 from pathlib import Path
@@ -99,8 +99,9 @@ for k, b in enumerate(batches):
     other_batches = ", ".join(str(first + kk) for kk in range(nb) if kk != k)
     total = sum(map(sz, b))
     s = re.sub(r"name: 'batch-\d+-small-functions'", f"name: 'batch-{n}-near-misses'", template)
+    upper = f" and under {MAX:g}%" if MAX < 1000 else ""
     s = re.sub(r"description: '[^']*'",
-               f"description: 'Finish {total} near misses (best {MIN:g}% or more{f" and under {MAX:g}%" if MAX < 1000 else ""}) in {len(b)} Opus jobs over "
+               f"description: 'Finish {total} near misses (best {MIN:g}% or more{upper}) in {len(b)} Opus jobs over "
                f"{sum(len(j['modules']) for j in b)} modules, alongside batch {other_batches} into src/, then a header merge'", s)
     s = s.replace("REPO_PATH", os.getcwd()).replace("OTHERS", ", ".join(others))
     (OUT / f"batch{n}.js").write_text(s)
