@@ -179,6 +179,17 @@ def wol_groups(size):
     }
 
 
+# In the 18604-byte layout, two different keys/timer positions can prevent
+# the full WOL pass. The channel-list interval has the same boundaries in both.
+WOL_CHANNEL_RUN = (11216, 15216, 0x00B76468, 0x00B73DF8)
+WOL_CHANNEL_FIXED = {
+    13448: ((0x00B77DE8, 4), (0x00B77A94, 44)),
+    13632: ((0x00B78600, 1), (0x00B76AF0, 3), (0x00B76AF4, 4)),
+    13640: ((0x00B76188, 12), (0, 4)),
+    14928: ((0x00B73BE8, 268), (0x00B76E38, 4)),
+}
+
+
 def fit_groups(groups, fixed, start, end):
     """Fill each open interval with the earliest CD groups that fit in it."""
     pending = []
@@ -262,7 +273,12 @@ def order_groups(raw, entries, run):
     section, = sections
     fixed = {}
     wol = run == RUNS["wonline.obj"]
-    if wol:
+    channel = run == WOL_CHANNEL_RUN
+    if channel:
+        if len(section.data) != 18604:
+            return raw
+        fixed = WOL_CHANNEL_FIXED
+    elif wol:
         size = len(section.data)
         if size not in (18604, 18596):
             return raw
@@ -302,11 +318,13 @@ def order_groups(raw, entries, run):
         if symbol.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or symbol.type:
             return raw
         if not address:
-            if not (wol and symbol.name == WOL_OLE and symbol.value == max(fixed) + 12):
+            if not (wol or channel) or symbol.name != WOL_OLE:
+                return raw
+            if symbol.value != (13652 if channel else max(fixed) + 12):
                 return raw
         elif not 0 < width <= limit - symbol.value:
             return raw
-        elif wol and not 0x00B73680 <= address < 0x00B77EB0 and address not in (
+        elif (wol or channel) and not 0x00B73680 <= address < 0x00B77EB0 and address not in (
                 0x00B78608, 0x00B785C0, 0x00B78600):
             return raw
         else:
@@ -360,6 +378,8 @@ def stage(objects, out, by_owner):
         if run and counts[path.name] == 1 and not path.is_relative_to(directory):
             raw = path.read_bytes()
             ordered = order_groups(raw, by_owner[path.name], run)
+            if ordered == raw and path.name == "wonline.obj":
+                ordered = order_groups(raw, by_owner[path.name], WOL_CHANNEL_RUN)
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
             if ordered != raw:
