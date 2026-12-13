@@ -19,6 +19,7 @@ READONLY_RUNS = {
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
+    "display.obj": (0x007FFC08, 0x007FFDCC, 0x007FFDD0, 8),
     "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
     "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
