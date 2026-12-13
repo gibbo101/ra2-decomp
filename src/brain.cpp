@@ -5,10 +5,10 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "brain.h"
 #include "crc.h"
 #include "ftimer.h"
-#include "globals.h"
 #include "noinit.h"
 #include "sun.h"
 #include "swizzle.h"

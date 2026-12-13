@@ -18,7 +18,6 @@ READONLY_RUNS = {
     "_astar2.obj": (0x007FA5F0, 0x007FA71C, 0x007FA720, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
     "base.obj": (0x007FBD60, 0x007FBED4, 0x007FBED8, 8),
-    "brain.obj": (0x007FC108, 0x007FC244, 0x007FC248, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "cpoint.obj": (0x007FF6A8, 0x007FF90C, 0x007FF910, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
@@ -40,7 +39,6 @@ READONLY_RUNS = {
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
-    "brain.obj": (0x00818C30, 0x00818C9D),
     "_astar2.obj": (0x00816880, 0x0081694A),
     "audbag.obj": (0x00815DE0, 0x00815E72),
     "abuffer.obj": (0x00817860, 0x008178A7),
@@ -99,7 +97,6 @@ COMPILED_ENDS = {
     "astar.obj": (0x008188AE,),
     "coopcamp.obj": (0x0081F30F,),
     "base.obj": (0x00818990,),
-    "brain.obj": (0x00818C99,),
     "convert.obj": (0x0081F040,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
