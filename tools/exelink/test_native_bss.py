@@ -18,24 +18,29 @@ from native_bss import (PLAYER_NEXT, PLAYER_STORAGE, PLAYER_WINDOW, RULES_WINDOW
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
 
-def fixture(target="_first", first_size=4, extra_comdat=False):
+def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1):
     writer = ObjectWriter()
     writer.sections.extend((
         (".bss", 0xC0300080, bytes(first_size + 4), ["_first", "_second"], False),
         (".text", 0x60500020, bytes(4), ["_use"], False, [(0, target, REL_DIR32)]),
     ))
-    if extra_comdat:
+    extras = {}
+    if isinstance(extra_comdat, dict):
+        extras = extra_comdat
+    elif extra_comdat:
         name = extra_comdat if isinstance(extra_comdat, str) else "_empty_literal"
-        writer.sections.append((".bss", 0xC0301080, bytes(1), [name], True))
+        extras[name] = comdat_size
+    for name, width in extras.items():
+        writer.sections.append((".bss", 0xC0301080, bytes(width), [name], True))
     raw = bytearray(writer.build())
     table, = struct.unpack_from("<I", raw, 8)
     struct.pack_into("<I", raw, 40, 0)  # uninitialized section has no file-backed bytes
-    if extra_comdat:
-        struct.pack_into("<I", raw, 120, 0)
+    for i in range(len(extras)):
+        struct.pack_into("<I", raw, 120 + 40 * i, 0)
     for index, name, *_ in read_symbols(raw):
         if name in BINDINGS:
             struct.pack_into("<IH", raw, table + 18 * index + 8, first_size if name == "_second" else 0, 1)
-        if name in BINDINGS or name == extra_comdat:
+        if name in BINDINGS or name in extras:
             struct.pack_into("<H", raw, table + 18 * index + 14, 0)
     return bytes(raw)
 
@@ -126,6 +131,29 @@ class NativeBSSTests(unittest.TestCase):
         self.assertNotEqual(reordered, original)
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
+    def test_audited_block_leaves_both_literal_widths_or_the_atl_triplet_intact(self):
+        extent = (0x900000, 0x900008, 8)
+        literals = {"??_C@_00A@?$AA@": 1, "??_C@_11A@?$AA?$AA@": 2}
+        atl = {"?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA": 4,
+               "?m_libid@CComModule@ATL@@2U_GUID@@A": 16, "?_pModule@ATL@@3PAVCComModule@1@A": 4}
+        for labels in (literals, atl):
+            raw = fixture(extra_comdat=labels)
+            self.assertEqual(reorder(raw, BINDINGS), raw)
+            result = reorder(raw, BINDINGS, extent)
+            self.assertNotEqual(result, raw)
+            self.assertEqual(CoffObject(result).sections[1:], CoffObject(raw).sections[1:])
+            wrong = {**labels, next(iter(labels)): 8}
+            raw = fixture(extra_comdat=wrong)
+            self.assertEqual(reorder(raw, BINDINGS, extent), raw)
+        module = "?_pModule@ATL@@3PAVCComModule@1@A"
+        inside = [(0x900000, 4, "_second"), (0x900004, 4, "_first")]
+        raw = fixture(extra_comdat=atl)
+        self.assertEqual(block_entries(raw, inside + [(0x910000, 4, module)], extent), inside)
+        self.assertEqual(block_entries(raw, inside + [(0x910000, 8, module)], extent), [])
+        for labels in (dict(list(atl.items())[:2]), {**literals, "_extra": 4}):
+            raw = fixture(extra_comdat=labels)
+            self.assertEqual(reorder(raw, BINDINGS, extent), raw)
+
     def test_verified_extent_can_exclude_the_separate_empty_string(self):
         original = fixture(extra_comdat="??_C@_00A@?$AA@")
         extent = (0x900000, 0x900008, 8)
@@ -137,6 +165,37 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(CoffObject(updated).symbols[-1], CoffObject(original).symbols[-1])
         other = fixture(extra_comdat="_unrelated_bss")
         self.assertEqual(reorder(other, BINDINGS, extent), other)
+
+    def test_window_storage_preserves_both_ime_buffers_and_their_neighbours(self):
+        from native_bss import order_window_storage
+
+        names = {48: "_CELL_SLOPE_ANGLE", 60: "?IMEResultString@@3PAGA",
+                 616: "?IMECompositionString@OwnerDraw@@3PAGA",
+                 1204: "?IMECompositionStringLength@OwnerDraw@@3HA", 1216: "?IMEResult@@3HA"}
+        widths = (8, 16, 4, 8, 8, 8, 4, 516, 4, 16, 8, 8, 516, 8, 12, 4, 8, 4, 4, 4, 4, 4, 4, 4, 1, 3, 4, 4, 4, 4)
+        offsets = (0, 8, 24, 32, 40, 48, 56, 60, 576, 584, 600, 608, 616, 1136, 1144, 1156, 1160, 1168, 1172,
+                   1176, 1180, 1184, 1188, 1196, 1200, 1201, 1204, 1208, 1212, 1216)
+        source = (16, 48, 68, 120, 8, 152, 88, 164, 92, 104, 40, 0, 688, 80, 136, 680, 96, 1212, 1216,
+                  160, 32, 72, 64, 128, 28, 76, 684, 1204, 1208, 24)
+        bindings = {names.get(x, str(x)): (0x00B730B0 + x, width) for x, width in zip(offsets, widths)}
+        positions = dict(zip(bindings, source))
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(1220), list(bindings), False))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        for index, name, *_ in read_symbols(raw):
+            if name in positions:
+                struct.pack_into("<IH", raw, table + 18 * index + 8, positions[name], 1)
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+        raw = bytes(raw)
+        ordered = order_window_storage(raw, bindings)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in bindings}
+        self.assertEqual([values[names[i]] for i in (48, 60, 616, 1204, 1216)], [152, 164, 688, 1204, 1216])
+        self.assertEqual((values["56"], values["576"]), (160, 680))
+        self.assertEqual(CoffObject(ordered).sections, CoffObject(raw).sections)
+        wrong = {**bindings, names[60]: (0x00B730EC, 514)}
+        self.assertEqual(order_window_storage(raw, wrong), raw)
 
     def test_house_window_preserves_external_slots_and_extent(self):
         from native_bss import order_house_window
@@ -178,6 +237,32 @@ class NativeBSSTests(unittest.TestCase):
                          {**BINDINGS, "_second": (0x900001, 3)}):
             with self.subTest(bindings=bindings):
                 self.assertEqual(reorder(original, bindings), original)
+
+    def test_in_place_requires_exact_bounds_even_when_the_block_size_is_unchanged(self):
+        original = fixture(extra_comdat="??_C@_00A@?$AA@")
+        self.assertEqual(reorder(original, BINDINGS, keep_size=True), original)
+        wrong = (0x900000, 0x900008, 12)
+        self.assertEqual(reorder(original, BINDINGS, wrong, keep_size=True), original)
+        ordered = reorder(original, BINDINGS, (0x900000, 0x900008, 8), keep_size=True)
+        self.assertNotEqual(ordered, original)
+        self.assertEqual(CoffObject(ordered).sections, CoffObject(original).sections)
+        self.assertEqual(CoffObject(ordered).symbols[-1], CoffObject(original).symbols[-1])
+
+    def test_in_place_layout_preserves_both_size_records_and_rejects_growth(self):
+        raw = bytearray(fixture(first_size=8))
+        struct.pack_into("<I", raw, 20 + 36, 0xC0400080)
+        small = bytes(raw)
+        grow = {"_first": (0x900008, 8), "_second": (0x900000, 4)}
+        proof = (0x900000, 0x900010, 12)
+        self.assertEqual(reorder(small, grow, proof, keep_size=True), small)
+        large = reorder(small, grow, proof)
+        shrink = {"_first": (0x900000, 8), "_second": (0x900008, 4)}
+        ordered = reorder(large, shrink, (0x900000, 0x90000C, 16), keep_size=True)
+        self.assertEqual(CoffObject(ordered).sections, CoffObject(large).sections)
+        table, = struct.unpack_from("<I", ordered, 8)
+        self.assertEqual(struct.unpack_from("<I", ordered, table + 18), (16,))
+        self.assertEqual({s.name: s.value for s in CoffObject(ordered).symbols if s.name in shrink},
+                         {"_first": 0, "_second": 8})
 
     def test_resizes_only_when_sizes_addresses_and_padding_are_verified(self):
         raw = bytearray(fixture(first_size=8))

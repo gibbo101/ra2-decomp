@@ -16,7 +16,7 @@ import native_wol_bss
 import paths
 
 UNINITIALIZED_DATA = 0x80
-EMPTY_STRING = "??_C@_00A@?$AA@"
+EMPTY_STRINGS = {"??_C@_00A@?$AA@": b"\0", "??_C@_11A@?$AA?$AA@": b"\0\0"}
 
 # These four definitions occupy a closed window before ParticleSystemTypes.
 # The offsets describe VC6's original object, before the retail permutation.
@@ -81,28 +81,63 @@ def alignment_gap(cursor, offset, maximum):
     return (cursor + alignment - 1) & -alignment == offset
 
 
-def empty_string_comdat(raw, obj, section):
-    """Identify VC6's ordinary folded one-byte zero string, outside the BSS block."""
+# ATL emits these as independent selectany definitions. They share the
+# .bss name with the ordinary globals but not the section or its extent.
+ATL_BSS = {
+    "?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA": 4,
+    "?m_libid@CComModule@ATL@@2U_GUID@@A": 16,
+    "?_pModule@ATL@@3PAVCComModule@1@A": 4,
+}
+
+
+def folded_bss_label(raw, obj, section):
+    """Accept one external definition at the start of a zero-fill COMDAT."""
     flags = SCN_LNK_COMDAT | UNINITIALIZED_DATA
-    if (section.flags & flags != flags
-            or section.data != b"\0" or section.relocs):
-        return False
+    if section.flags & flags != flags or section.relocs:
+        return None
     header = 20 + 40 * (section.number - 1)
     if struct.unpack_from("<I", raw, header + 20)[0]:
-        return False
+        return None
     labels = [sym for sym in obj.symbols if sym.section == section.number and sym.name != ".bss"]
-    if (len(labels) != 1
-            or (labels[0].name, labels[0].value, labels[0].type, labels[0].storage)
-            != (EMPTY_STRING, 0, 0, STORAGE_EXTERNAL)):
-        return False
+    if len(labels) != 1 or (labels[0].value, labels[0].type, labels[0].storage) != (0, 0, STORAGE_EXTERNAL):
+        return None
     table, = struct.unpack_from("<I", raw, 8)
     definitions = [i for i, name, value, sec, storage, aux in read_symbols(raw)
                    if name == ".bss" and value == 0 and sec == section.number
                    and storage == CLASS_STATIC and aux == 1]
-    return len(definitions) == 1 and raw[table + 18 * (definitions[0] + 1) + 14] == COMDAT_ANY
+    if len(definitions) != 1 or raw[table + 18 * (definitions[0] + 1) + 14] != COMDAT_ANY:
+        return None
+    return labels[0].name
 
 
-def reorder(raw, bindings, extent=None, reserved=()):
+def empty_string_comdat(raw, obj, section):
+    """Identify a folded empty string outside the ordinary BSS block."""
+    return EMPTY_STRINGS.get(folded_bss_label(raw, obj, section)) == section.data
+
+
+def independent_bss(raw, obj, sections):
+    """Require either distinct empty strings or the complete ATL triplet."""
+    labels = {folded_bss_label(raw, obj, s): len(s.data) for s in sections}
+    if len(labels) != len(sections):
+        return {}
+    if labels == ATL_BSS or all(name in EMPTY_STRINGS and size == len(EMPTY_STRINGS[name])
+                                for name, size in labels.items()):
+        return labels
+    return {}
+
+
+# Restore the relative positions without shifting later objects. A complete
+# extent can replace an in-place layout once the next boundary is verified.
+IN_PLACE = {
+    "coord.obj": (0x0089F680, 0x0089F75C, 224),
+    "modemhst.obj": (0x00ABF090, 0x00ABF110, 136),
+    "phoneed.obj": (0x00AC4AB0, 0x00AC4B2C, 128),
+    "radar.obj": (0x00B048A0, 0x00B04A3C, 420),
+    "vein.obj": (0x00B1D250, 0x00B1D2F4, 172),
+}
+
+
+def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
@@ -110,11 +145,12 @@ def reorder(raw, bindings, extent=None, reserved=()):
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data
                 and (not reserved or not s.flags & SCN_LNK_COMDAT)]
-    separate_literal = False
-    if len(sections) == 2 and extent is not None and not reserved:
-        main = [s for s in sections if not empty_string_comdat(raw, obj, s)]
-        separate_literal = len(main) != len(sections)
-        sections = main
+    separate = len(sections) > 1 and extent is not None and not reserved
+    if separate:
+        folded = [s for s in sections if s.flags & SCN_LNK_COMDAT]
+        if not independent_bss(raw, obj, folded):
+            return raw
+        sections = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
     if len(sections) != 1 or any(s.flags & SCN_LNK_NRELOC_OVFL for s in obj.sections):
         return raw
     section, = sections
@@ -143,7 +179,8 @@ def reorder(raw, bindings, extent=None, reserved=()):
         address + width for address, width in bindings.values())
     target_size = end - origin
     resizing = target_size != size
-    needs_extent = resizing or reserved or separate_literal or end % alignment
+    check_padding = resizing or keep_size
+    needs_extent = check_padding or reserved or separate or end % alignment
     if origin % alignment or (needs_extent and extent != (origin, end, size)):
         return raw
     before = [(names[name].value, width) for name, (_, width) in bindings.items()]
@@ -151,8 +188,8 @@ def reorder(raw, bindings, extent=None, reserved=()):
     # Audited unnamed spans occupy space in the retail block but supply no
     # symbol. Leave the compiled variable widths and all relocation indices intact.
     after.extend((start - origin, end - start) for start, end in reserved)
-    if (not dense(before, size, alignment, exact_padding=resizing)
-            or not dense(after, target_size, alignment, exact_padding=resizing)):
+    if (not dense(before, size, alignment, exact_padding=check_padding)
+            or not dense(after, target_size, alignment, exact_padding=check_padding)):
         return raw
     if before == after and not resizing:
         return raw
@@ -163,11 +200,51 @@ def reorder(raw, bindings, extent=None, reserved=()):
         auxiliary = table + 18 * (section_symbol + 1)
         if struct.unpack_from("<IHH", raw, auxiliary) != (size, 0, 0):
             return raw
-        struct.pack_into("<I", result, header + 16, target_size)
-        struct.pack_into("<I", result, auxiliary, target_size)
+        if keep_size:
+            if not 0 < size - target_size <= alignment:
+                return raw
+        else:
+            struct.pack_into("<I", result, header + 16, target_size)
+            struct.pack_into("<I", result, auxiliary, target_size)
     for name, (address, _) in bindings.items():
         struct.pack_into("<I", result, table + 18 * names[name].index + 8, address - origin)
     return bytes(result)
+
+
+def order_window_storage(raw, bindings):
+    """Recover the WinStub runs around the two fixed IME buffers."""
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data]
+    if len(sections) != 1 or len(sections[0].data) != 1220 or section_alignment(raw, sections[0].number) != 8:
+        return raw
+    positions = {normal_name(s.name): s.value for s in obj.symbols if s.section == sections[0].number}
+    # Each wchar_t[257] occupies a 516-byte slot including alignment.
+    result = "?IMEResultString@@3PAGA"
+    composing = "?IMECompositionString@OwnerDraw@@3PAGA"
+    if (len(bindings) != 30 or positions.get(result) != 164 or positions.get(composing) != 688
+            or bindings.get(result) != (0x00B730EC, 516) or bindings.get(composing) != (0x00B73318, 516)
+            or bindings.get("_CELL_SLOPE_ANGLE") != (0x00B730E0, 8)
+            or bindings.get("?IMECompositionStringLength@OwnerDraw@@3HA") != (0x00B73564, 4)
+            or bindings.get("?IMEResult@@3HA") != (0x00B73570, 4)):
+        return raw
+
+    # Keep the geometry following ProgramInstance and the window globals
+    # in the open prefix. MainThread precedes the result buffer. The length,
+    # cursor, composition flag and result follow the composition buffer.
+    runs = ((0x00B732F8, 0x00B73318, 0),
+            (0x00B73520, 0x00B73564, 32),
+            (0x00B730B0, 0x00B732F4, 104),
+            (0x00B73318, 0x00B7351C, 688),
+            (0x00B73564, 0x00B73574, 1204))
+    targets = {}
+    for name, (address, width) in bindings.items():
+        for start, end, offset in runs:
+            if start <= address < address + width <= end:
+                targets[name] = offset + address - start, width
+                break
+        else:
+            return raw
+    return reorder(raw, targets, (0, 1220, 1220))
 
 
 def reorder_player_storage(raw, rows):
@@ -331,7 +408,7 @@ def order_rules_windows(raw, bindings):
 
 
 def block_entries(raw, entries, extent):
-    """Separate verified Commons outside an audited physical BSS block."""
+    """Separate verified Commons and folded definitions outside the audited block."""
     if extent is None:
         return entries
     begin, end, _ = extent
@@ -346,9 +423,14 @@ def block_entries(raw, entries, extent):
             return []
     if not outside:
         return inside
-    commons = Counter((normal_name(s.name), s.value) for s in CoffObject(raw).symbols
-                      if s.section == 0 and s.storage == STORAGE_EXTERNAL and s.type == 0 and s.value > 0)
-    if any(commons[name, size] != 1 for size, name in outside):
+    obj = CoffObject(raw)
+    separate = Counter((normal_name(s.name), s.value) for s in obj.symbols
+                       if s.section == 0 and s.storage == STORAGE_EXTERNAL and s.type == 0 and s.value > 0)
+    # WebBrowser supplies the folded ATL module pointer in a different
+    # section from its own geometry constants.
+    folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
+    separate.update(independent_bss(raw, obj, folded).items())
+    if any(separate[name, size] != 1 for size, name in outside):
         return []
     return inside
 
@@ -501,7 +583,12 @@ def stage(objects, objdir, out, placement):
                                     for _, va, width, _, _, _ in placement["symbols"]):
                     staged.append(path)
                     continue
-                reordered = reorder(original, bindings, extent, reserved)
+                if extent is None and path.name in IN_PLACE:
+                    reordered = reorder(original, bindings, IN_PLACE[path.name], keep_size=True)
+                else:
+                    reordered = reorder(original, bindings, extent, reserved)
+                if reordered == original and path.name == "winstub.obj" and extent is None:
+                    reordered = order_window_storage(original, bindings)
                 if reordered == original and path.name == "_rules.obj" and extent is None:
                     reordered = order_rules_windows(original, bindings)
         if path.name == "globals.obj" and reordered == original:
