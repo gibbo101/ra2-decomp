@@ -766,7 +766,28 @@ def order_keyboard_block(raw, owner, entries):
     if owner == "_rtti.obj" and size == 128 and offsets.get("_COORD_NONE") == 72:
         second = (24, 88)
     elif owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
-        second = (136, 152)
+        # Rule and the diagonal in the ordered pair sit 400 bytes apart in
+        # both layouts. Keep their offsets 536 and 136 and restore the entire
+        # RAD_90 through PIXELS_PER_LEPTON run, including all four INI objects.
+        start, split = 0x00887040, 0x008871F8
+        if (len(entries) != 20 or offsets.get("?Rule@@3PAVRulesClass@@A") != 536
+                or bindings.get("_RAD_90") != (start, 8)
+                or bindings.get("_CELL_LEPTON_DIAG") != (start + 16, 8)
+                or bindings.get("?Rule@@3PAVRulesClass@@A") != (0x008871E0, 4)
+                or bindings.get("_CELL_CENTER_COORD") != (split, 12)
+                or bindings.get("_LEVEL_LEPTON_H") != (0x00887270, 4)):
+            return raw
+        # The remaining five definitions occupy the first 120 bytes. Pair
+        # the two heights before the aligned LEPTONS_PER_PIXEL.
+        targets = {}
+        for name, (address, width) in bindings.items():
+            offset = address - start + 120 if address < split else address - split
+            if name == "_LEVEL_LEPTON_H":
+                offset = 108
+            if width <= 0 or offset % min(width & -width, 8):
+                return raw
+            targets[name] = offset, width
+        return reorder(raw, targets)
     else:
         return raw
     targets = {name: (offset, bindings[name][1]) for name, offset in offsets.items()}

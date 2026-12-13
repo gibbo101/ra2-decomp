@@ -70,6 +70,54 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
             self.assertFalse((root / "retail-keyboard").exists())
 
+    def test_keyboard_rules_anchors_keep_the_ini_run_together(self):
+        from native_bss import order_keyboard_block
+
+        # (CD address, width, symbol, initial offset)
+        slots = [
+            (0x00887040, 8, "_RAD_90", 16),
+            (0x00887048, 4, "?RuleINI@@3PAVCCINIClass@@A", 112),
+            (0x0088704C, 4, "_CELL_NONE", 128),
+            (0x00887050, 8, "_CELL_LEPTON_DIAG", 144),
+            (0x00887058, 88, "?DAT_00887058@@3VCCINIClass@@A", 152),
+            (0x008870B0, 8, "_RAD_60", 8),
+            (0x008870B8, 8, "_CELL_SLOPE_ANGLE", 440),
+            (0x008870C0, 88, "?RA2MDINI@@3VCCINIClass@@A", 448),
+            (0x00887118, 16, "_COORD_NONE", 416),
+            (0x00887128, 88, "?AIINI@@3VCCINIClass@@A", 240),
+            (0x00887180, 88, "?ArtINI@@3VCCINIClass@@A", 328),
+            (0x008871D8, 8, "_CELL_DIAG_SLOPE_ANGLE", 120),
+            (0x008871E0, 4, "?Rule@@3PAVRulesClass@@A", 536),
+            (0x008871E8, 8, "_RAD_45", 0),
+            (0x008871F0, 8, "_PIXELS_PER_LEPTON", 136),
+            (0x008871F8, 12, "_CELL_CENTER_COORD", 540),
+            (0x00887208, 88, "?UIMDINI@@3VCCINIClass@@A", 24),
+            (0x00887260, 4, "_BRIDGE_LEPTON_HEIGHT", 552),
+            (0x00887268, 8, "_LEPTONS_PER_PIXEL", 432),
+            (0x00887270, 4, "_LEVEL_LEPTON_H", 556),
+        ]
+        writer = ObjectWriter()
+        offsets = {name: offset for _, _, name, offset in slots}
+        writer.sections.append((".bss", 0xC0400080, bytes(560), list(offsets), False))
+        raw = bytearray(writer.build())
+        struct.pack_into("<I", raw, 40, 0)
+        table, = struct.unpack_from("<I", raw, 8)
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IHH", raw, table + 18 * index + 8, offsets[name], 1, 0)
+        original = bytes(raw)
+        entries = [row[:3] for row in slots]
+        ordered = order_keyboard_block(original, "_rules.obj", entries)
+        self.assertEqual(CoffObject(ordered).sections, CoffObject(original).sections)
+        result = {s.name: s.value for s in CoffObject(ordered).symbols}
+        for address, _, name in entries[:15]:
+            self.assertEqual(result[name] - result["_CELL_LEPTON_DIAG"], address - 0x00887050)
+        self.assertEqual(result["?Rule@@3PAVRulesClass@@A"], 536)
+        self.assertEqual(result["_LEVEL_LEPTON_H"], 108)
+        self.assertEqual(order_keyboard_block(ordered, "_rules.obj", entries), ordered)
+        entries[3] = (0x00887058, 8, "_CELL_LEPTON_DIAG")
+        self.assertEqual(order_keyboard_block(original, "_rules.obj", entries), original)
+
     def test_player_window_preserves_neighbour_and_relocation_indices(self):
         names = [*PLAYER_STORAGE, PLAYER_NEXT]
         writer = ObjectWriter()
