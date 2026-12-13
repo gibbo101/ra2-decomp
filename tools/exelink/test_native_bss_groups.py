@@ -191,6 +191,36 @@ class NativeBSSGroupTests(unittest.TestCase):
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
 
+    def test_sidebar_joins_the_ordered_counter_tail_to_the_waypoint_group(self):
+        slots = {
+            "_counter": (32, 0x00B0B4E8, 4),
+            "_counter_tail": (40, 0x00B0B4F8, 4),
+            "_angle": (88, 0x00B0B310, 8),
+            "_rect": (328, 0x00B07DC8, 16),
+            "_shape": (344, 0x00B07BC0, 4),
+            "_cell": (348, 0x00B07DD8, 4),
+            "_clock": (352, 0x00B0B484, 4),
+            "_waypoint": (360, 0x00B0B408, 96),
+            "_blit": (456, 0x00B0B518, 1),
+            "_diag": (1048, 0x00B07DE0, 8),
+        }
+        original = self.group_fixture(slots, 1056)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+
+        def stage(bindings):
+            with TemporaryDirectory() as tmp:
+                path = Path(tmp) / "sidebar.obj"
+                path.write_bytes(original)
+                result, = native_bss_groups.stage([path], Path(tmp), {path.name: bindings})
+                return {s.name: s.value for s in CoffObject(result.read_bytes()).symbols if s.name in slots}
+
+        self.assertEqual(stage(entries), {
+            "_angle": 32, "_counter": 272, "_shape": 280, "_cell": 284, "_rect": 288,
+            "_waypoint": 304, "_clock": 400, "_counter_tail": 408, "_diag": 456, "_blit": 464,
+        })
+        changed = [entry for entry in entries if entry[2] != "_waypoint"]
+        self.assertEqual(stage(changed)["_counter_tail"], 280)
+
     def test_wol_channel_and_clan_array_in_the_full_locale_run(self):
         slots = {}
         offset = 12536
