@@ -60,7 +60,6 @@ struct AudioChannel
 	ListNode nd;
 	int Type;
 	AudioAttribs ChannelAttribs;
-	char pad88[8];
 	AudioAttribs * SfxAttribs;
 	AudioAttribs * GroupAttribs;
 	AudioAttribs * CompAttribs;
@@ -75,7 +74,7 @@ struct AudioChannel
 	char padC4[0x10];
 	AudioChannelDriver * driver;
 	AudioAttribs attribs;
-	char pad150[0xc];
+	char pad158[4];
 	AudioChannelCB drvCBNextFrame;
 	AudioChannelCB drvCBNextSample;
 	AudioChannelCB drvCBSampleDone;
