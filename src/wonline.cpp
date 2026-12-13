@@ -5372,6 +5372,12 @@ int __fastcall Parse_Page_Command(wchar_t * input)
 	return result;
 }
 
+// The wide copy of `text`, valid until eight later conversions have reused its buffer.
+inline wchar_t * Wide_Text(char const * text)
+{
+	return Narrow_To_Wide(text);
+}
+
 // FUNCTION: GAMEMD 0x0078A8F0
 int __fastcall Reply_To_Last_Pager(wchar_t * input)
 {
@@ -5405,7 +5411,7 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 		bool muted = false;
 		if (Is_Multiplayer_Observer()) {
 			for (int i = 0; i < Session.Players.Count(); i++) {
-				if (wcsicmp(Session.Players[i]->Name, Narrow_To_Wide(DAT_00B77E30)) == 0) {
+				if (wcsicmp(Session.Players[i]->Name, Wide_Text(DAT_00B77E30)) == 0) {
 					muted = true;
 					break;
 				}
@@ -5653,7 +5659,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 								while (*body && wcsncmp(body, L" ", 1) == 0) {
 									++body;
 								}
-								wcscpy(nickname, Narrow_To_Wide(DAT_00B77E30));
+								wcscpy(nickname, Wide_Text(DAT_00B77E30));
 								if (wcslen(nickname) > 0 && wcslen(body) > 0) {
 									PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
 								} else if (wcslen(nickname) > 0) {
@@ -6987,11 +6993,6 @@ void Update_Channel_Player_Limit(void)
 	}
 }
 
-static inline wchar_t * Wide_Squad_Name(User const & user)
-{
-	return Narrow_To_Wide((char const *)user.squadname);
-}
-
 wchar_t DAT_00B76238[128];
 
 // FUNCTION: GAMEMD 0x0078F200
@@ -7022,11 +7023,11 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	if (player_found) {
 		if (has_squad) {
 			if (squad_found) {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_Text((char const *)user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_R_C_CR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D5C),
 					StringTable::LoadString("TXT_RANK", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D5C), player_ladder.rung, squad_name, squad_ladder.rung);
 			} else {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_Text((char const *)user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_R_C_CUNR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D60),
 					StringTable::LoadString("TXT_RANK", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D60), player_ladder.rung, squad_name);
 			}
@@ -7037,11 +7038,11 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	} else {
 		if (has_squad) {
 			if (squad_found) {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_Text((char const *)user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_UNR_C_CR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D6A),
 					StringTable::LoadString("TXT_UNRANKED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D6A), squad_name, squad_ladder.rung);
 			} else {
-				wchar_t * squad_name = Wide_Squad_Name(user);
+				wchar_t * squad_name = Wide_Text((char const *)user.squadname);
 				swprintf(DAT_00B76238, StringTable::LoadString("TXT_PLAYER_TOOLTIP_UNR_C_CUNR", 0, "D:\\ra2mdpost\\wonline.cpp", 0x3D6E),
 					StringTable::LoadString("TXT_UNRANKED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D6E), squad_name);
 			}
@@ -7271,13 +7272,13 @@ void __fastcall User_List_To_Session_Players(User * unused)
 	for (int i = 0; i < g_UserList.length(); i++) {
 		User user;
 		g_UserList.get(user, i);
-		NodeNameType * node = FUN_005E8BF0(Narrow_To_Wide((char *)user.name));
+		NodeNameType * node = FUN_005E8BF0(Wide_Text((char *)user.name));
 		if (node && FUN_005E93F0(node)) {
 			node->Player.SquadID = user.squadID;
 		}
 		if (strcmpi((char *)user.name, g_NickName.get()) != 0) {
 			if (user.flags & 1) {
-				NodeNameType * host = FUN_005E8BF0(Narrow_To_Wide((char *)user.name));
+				NodeNameType * host = FUN_005E8BF0(Wide_Text((char *)user.name));
 				NetNumType net;
 				NetNodeType addr;
 				host->Address.Get_Address(net, addr);
@@ -8595,7 +8596,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 			::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 			User * host = Get_Channel_Host();
 			if (host) {
-				Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Narrow_To_Wide((char *)host->name));
+				Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Wide_Text((char *)host->name));
 			}
 
 			CDTimerClass<SystemTimerClass> timer;
@@ -8613,7 +8614,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 				packet.Command = NET_NO_SCENARIO;
 				User * host = Get_Channel_Host();
 				if (host) {
-					Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Narrow_To_Wide((char *)host->name));
+					Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Wide_Text((char *)host->name));
 				}
 				DebugString("Sent NET_NO_SCENARIO\n");
 
@@ -8728,17 +8729,12 @@ bool Handle_Preview_Download(void)
 	return false;
 }
 
-static inline int Current_Channel_Type(void)
-{
-	return g_CurrentChannel.type;
-}
-
 // FUNCTION: GAMEMD 0x00796960
 void Poke_The_Host(void)
 {
 	if (Session.Type != GAME_INTERNET) {
 		IPXAddressClass address;
-		if (g_UserList.length() >= 2 && !Is_Channel_Owner() && !g_GameStarted && Current_Channel_Type() != 0) {
+		if (g_UserList.length() >= 2 && !Is_Channel_Owner() && !g_GameStarted && g_CurrentChannel.type != 0) {
 			User user;
 			g_UserList.get(user, 0);
 			user.next = NULL;
@@ -8752,7 +8748,7 @@ void Poke_The_Host(void)
 			::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 			User * host = Get_Channel_Host();
 			if (host) {
-				Ipx.Send_Global_Message_To_Name(&packet, sizeof(packet), 1, Narrow_To_Wide((char *)host->name));
+				Ipx.Send_Global_Message_To_Name(&packet, sizeof(packet), 1, Wide_Text((char *)host->name));
 			}
 			Call_Back();
 		}
@@ -10577,7 +10573,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 					}
 					status.string.set(location.get());
 				} else {
-					status.string.set(Narrow_To_Wide((char *)channel.name));
+					status.string.set(Wide_Text((char *)channel.name));
 				}
 				name.color = status.color = 0xff4000;
 			}
@@ -12302,7 +12298,7 @@ void __fastcall Handle_Matchmaking_Command(char const * message, bool strict)
 		return;
 	}
 	if (strnicmp(message, "Info ", 5) == 0) {
-		PMessagePrintf(0xFF8080, Narrow_To_Wide(message + 5));
+		PMessagePrintf(0xFF8080, Wide_Text(message + 5));
 		return;
 	}
 	if (strnicmp(message, "Pool ", 5) == 0) {
@@ -15529,7 +15525,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 													: wcslen(alternate_command));
 						while (*body && wcsncmp(body, L" ", 1) == 0)
 							++body;
-						wcscpy(nickname, Narrow_To_Wide(DAT_00B77E30));
+						wcscpy(nickname, Wide_Text(DAT_00B77E30));
 						if (wcslen(body) > 0 && wcslen(nickname) > 0)
 							PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
 						else if (wcslen(nickname) > 0)
@@ -16229,7 +16225,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 								while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
 									++message_text;
 								wchar_t name[16];
-								wcscpy(name, Narrow_To_Wide(DAT_00B77E30));
+								wcscpy(name, Wide_Text(DAT_00B77E30));
 								if (wcslen(name) > 0 && wcslen(message_text) > 0) {
 									PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), name,
 												   message_text);
