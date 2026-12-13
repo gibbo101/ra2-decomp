@@ -22,7 +22,6 @@ import sys
 import coffgen
 
 CNT_CODE = coffgen.SCN_CNT_CODE
-SCN_LNK_REMOVE = 0x00000800
 
 
 def comdatize(data):
@@ -175,15 +174,11 @@ def retire(data, names):
 
 
 def ungroup_retired(data):
-    """Copy of the object with each section of retired routines named plain .text and marked for
-    removal: LINK keeps a grouped section's padding even when /OPT:REF drops all of its contents."""
+    """Drop retired routines completely, including their grouped-section alignment."""
+    from native_retire import discard
     sections = {section for _, name, _, section, _, _ in coffgen.read_symbols(data)
                 if section > 0 and name.startswith("$retired$")}
-    data = bytearray(coffgen.set_section_names(data, {section: ".text" for section in sections}))
-    for section in sections:
-        off = 20 + 40 * (section - 1) + 36
-        struct.pack_into("<I", data, off, struct.unpack_from("<I", data, off)[0] | SCN_LNK_REMOVE)
-    return bytes(data)
+    return discard(data, sections) if sections else data
 
 
 def code_section(data, section):

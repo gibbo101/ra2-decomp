@@ -137,14 +137,13 @@ class ComdatizeTests(unittest.TestCase):
         out = comdatize.split(two_routine_object(align=16), "_second")
         self.assertEqual([coffgen.section_alignment(out, i) for i in (1, 2)], [16, 16])
 
-    def test_retired_routine_gets_a_section_of_its_own_as_a_static(self):
+    def test_retired_routine_leaves_no_symbol_or_section(self):
         out = comdatize.ungroup_retired(comdatize.comdatize(comdatize.retire(two_routine_object(), {"_second"}))[0])
         symbols = {s[1]: s for s in coffgen.read_symbols(out)}
         self.assertNotIn("_second", symbols)
-        self.assertEqual(symbols["$retired$_second"][2:5], (0, 2, coffgen.CLASS_STATIC))
+        self.assertNotIn("$retired$_second", symbols)
         self.assertEqual(symbols["_first"][2:5], (0, 1, coffgen.CLASS_EXTERNAL))
-        flags = [struct.unpack_from("<I", out, 20 + 40 * i + 36)[0] for i in range(2)]
-        self.assertEqual([f & comdatize.SCN_LNK_REMOVE for f in flags], [0, comdatize.SCN_LNK_REMOVE])
+        self.assertEqual(struct.unpack_from("<H", out, 2)[0], 1)
 
     def test_retiring_a_routine_another_one_refers_to_is_refused(self):
         with self.assertRaises(ValueError):

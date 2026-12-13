@@ -47,6 +47,7 @@ class WonlineLayoutTests(unittest.TestCase):
             self.assertEqual(bool(result.sections[sym.section - 1].flags & coffgen.SCN_LNK_COMDAT), bool(selection))
         moved = result.sections[0]
         self.assertEqual(moved.data, code[:16] + donor + code[16:])
+        self.assertFalse(any(s.flags & 0x800 for s in result.sections))
         fix, = moved.relocs
         self.assertEqual((fix.offset, result.by_index[fix.symbol].name, result.by_index[fix.symbol].value),
                          (1, "_donor", 16))
