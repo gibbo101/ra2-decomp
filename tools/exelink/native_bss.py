@@ -439,9 +439,8 @@ def order_globals_tail(raw, entries):
                    for name, (start, va, width) in anchors.items())
             or not dense([(offsets[n], w) for _, w, n in entries], 0x1DAC4A, 8, exact_padding=True)):
         return raw
-    # Placement widths include alignment. DAT_00A8ED64 is a bool in a
-    # four-byte slot. Pack it with the seven other flags between
-    # LEVEL_LEPTON_H and NewINIFormat.
+    # DAT_00A8ED64 is a bool in a four-byte slot. Pack it with the seven
+    # other flags between LEVEL_LEPTON_H and NewINIFormat.
     bindings = {}
     cursor = 0x1D71B0
     previous = 0
