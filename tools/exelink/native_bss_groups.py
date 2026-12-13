@@ -85,7 +85,7 @@ RUNS = {
     "restate.obj": (8, 136, 0x00B04CD0, 0x00B04D20),
     "rocket.obj": (24, 120, 0x00B04E48, 0x00B04E30),
     "rocket2.obj": (1136, 1160, 0x00B05328, 0x00B052F0),
-    "rules.obj": (8, 32, 0x00B05360, 0x00B05380),
+    "rules.obj": (0, 64, 0x00B05388, 0x00B05390),
     "saveload.obj": (64, 88, 0x00B05430, 0x00B053F8),
     "scenario.obj": (8, 56, 0x00B05468, 0x00B05458),
     "sidebar.obj": (32, 328, 0x00B0B4E8, 0x00B0B310),
@@ -520,6 +520,12 @@ def stage(objects, out, by_owner):
                 ordered = order_groups(raw, by_owner[path.name], WOL_CHANNEL_RUN)
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
+                if path.name == "sidebar.obj":
+                    # The first pass ends inside the flag and counter groups.
+                    # Join their tail with the geometry and Waypoint groups
+                    # immediately before the Background control.
+                    ordered = order_groups(ordered, by_owner[path.name],
+                                           (280, 456, 0x00B0B4F8, 0x00B0B408))
             if path.name == "wonline.obj":
                 ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
             if ordered != raw:

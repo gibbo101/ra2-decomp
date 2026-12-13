@@ -1132,6 +1132,12 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             if raw_end <= player_begin < player_end <= data_start + virtual_size:
                 reordered = reorder_player_storage(original, rows)
                 if reordered != original:
+                    # The RGB slot follows LogicTags. Keep RAD_45 between Teams
+                    # and Units and retain TriggerTypes while grouping BuildingLights
+                    # with MapTags. PlayerRestarts and the later slots stay put.
+                    vectors = (24, 288, 0x008B40E8, 0x008B41A8)
+                    fixed = {56: ((0x00A8EB20, 8),), 240: ((0x008B4178, 24),)}
+                    reordered = native_bss_groups.order_groups(reordered, entries, vectors, fixed)
                     # Order the UnitTypes through Options interval around the
                     # existing TibSunFactory and MoveFlashes slots.
                     run = (0x1D6EA0, 0x1DAAF0, 0x00A83CE0, 0x00A8EB60)
