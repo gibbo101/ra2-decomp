@@ -7,9 +7,8 @@ from data_layout import normal_name
 from native_bss import reorder
 
 
-# Keep the leading geometry and timer block through COORD_NONE in CD
-# order. Preserve the existing pixel scale and cell center offsets, then
-# the other two angles. Conquer also owns three exception globals here.
+# Conquer's CD order: geometry and timers through COORD_NONE, the pixel scale and cell
+# center, the other two angles, then its three exception globals.
 CONQUER_GROUPS = (
     (0x0089E918, 0x0089E920, 0x0089E930, 0x0089E940, 0x0089E948,
      0x0089E950, 0x0089E958, 0x0089E960, 0x0089E968),
@@ -73,9 +72,8 @@ def stage(objects, out, placement):
             or sorted(startup)[-3:] != [0x00B0BCEC, 0x00B0BCF4, 0x00B0BCF5]
             or any(startup[va][1] != 1 for va in (0x00B0BCF4, 0x00B0BCF5))):
         return objects
-    # Check the expanded Stats contribution together with the corresponding
-    # owner changes before staging any object. This profile includes the
-    # four-byte packet pointer immediately after GameTimerInUse.
+    # Verify the expanded Stats contribution, with the packet pointer after GameTimerInUse,
+    # and its owner changes before staging any object.
     stats = rows["stats.obj"]
     if (len(stats) != 21 or min(stats) != 0x00B0BD08 or max(stats) != 0x00B0BDB8
             or stats.get(0x00B0BDB4) != ("?GameTimerInUse@@3_NA", 4)
@@ -88,9 +86,8 @@ def stage(objects, out, placement):
     if updated == raw:
         return objects
 
-    # Init still owns the mouse shape pointer at 0x00B0BCF0. Keep the
-    # two following bools together. StatBtn's alignment rounds 162 up
-    # to 168, recovering the eight aligned bytes gained by Stats.
+    # Init keeps the mouse shape pointer at 0x00B0BCF0 and the two following bools. StatBtn's
+    # alignment rounds 162 up to 168, absorbing the eight bytes Stats gains.
     copies = {"stats.obj": updated}
     order = tuple(va for group in CONQUER_GROUPS for va in group)
     for name, sequence, size, target in (("conquer.obj", order, 160, 164),

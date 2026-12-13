@@ -278,9 +278,8 @@ def object_symbols(objects, rows, image, *, members=(), definitions=None, contri
 
 
 def linked_bss_start(image, contributions, bss_bases):
-    """LINK retains input group names after /MERGE. Walk back from the first
-    .bss group over preceding groups in the same PE section only when a
-    placed uninitialised COFF section proves the group's name and base."""
+    """Walk back from the first .bss group over earlier groups of its PE section (LINK keeps group
+    names after /MERGE) while a placed uninitialised COFF section proves each name and base."""
     groups = sorted((va, name, size) for name, va, size in contributions if size)
     for i, (va, name, size) in enumerate(groups):
         if name.split("$")[0] != ".bss":
@@ -348,11 +347,8 @@ def locate_aliases(placed, locations, references, rows, symbols, retail, image):
         if (va, name) in owners:
             listed[va, name].add(owner)
 
-    # A literal may have split into several copies. Reject conflicting targets,
-    # changed instructions and references with no identifiable data provider.
-    # The second byte after a pointer can itself be a relocated address
-    # in a following PUSH imm32. Only accept that difference when the
-    # instruction is intact and both targets agree with a known placement.
+    # Reject split-literal target conflicts, changed instructions and providerless references. A PUSH
+    # imm32 relocated after a pointer passes only intact and with both targets at known placements.
     known = {(s["va"], va) for s, (va, _) in zip(placed, locations) if va is not None}
     operands = {site for site, _, extra in references if not extra}
 

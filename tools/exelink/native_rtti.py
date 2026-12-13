@@ -97,9 +97,8 @@ COMPILED_ENDS = {
     "coopcamp.obj": (0x0081F30F,),
     "base.obj": (0x00818990,),
     "convert.obj": (0x0081F040,),
-    # DropShip aligns the next string at 0x00820494 in either order.
-    # In INI, the two bracket strings move back four bytes and the next
-    # eight-byte-aligned descriptor still starts at 0x00825B70.
+    # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
+    # back four bytes and the next aligned descriptor still starts at 0x00825B70.
     "dropship.obj": (0x00820494,),
     "ini.obj": (0x00825B68,),
     "infatype.obj": (0x008258B0,),
@@ -257,9 +256,8 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
 def house_prefix(raw, obj, candidates, earlier, read_retail):
     """Verify all 15 House descriptors but leave the three TeamType descriptors in place."""
     start, end = RUNS["house.obj"]
-    # CodeView ends with Vector instead of TypeList, putting TXT_LOW_POWER
-    # four bytes later. Order the prefix separately to preserve
-    # the addresses of the following strings.
+    # CodeView ends with Vector, not TypeList, putting TXT_LOW_POWER four bytes later.
+    # Order the prefix separately to keep the following strings' addresses.
     order = verified_order(raw, obj, candidates, earlier, start, end, read_retail,
                            compiled_ends=(0x00824717,))
     if len(order) != 15 or max(order[:12]) > min(order[12:]):
@@ -269,7 +267,6 @@ def house_prefix(raw, obj, candidates, earlier, read_retail):
     boundary = 0x00824680
     return verified_order(raw, obj, candidates, earlier, start, boundary, read_retail,
                           trailing_strings=boundary)
-
 
 def next_descriptor_alignment(path, earlier):
     """Read the first writable contribution of the object following AStar."""

@@ -130,10 +130,8 @@ def stage_writable(body, member, blocks, names, read_retail):
     return body
 
 
-# /OPT:REF scatters these last six uninitialised contributions. The first five
-# come from LIBCMT, the last is COMSUPP's null GUID. Each has a direct pointer
-# from its own member. lconv's pointer is in the writable layout, not code.
-# Archive, member, input section containing the pointer, offset, CD site, target, width.
+# The six uninitialised contributions /OPT:REF scatters (five LIBCMT, COMSUPP's null GUID), each
+# with its member's pointer: archive, member, pointer section, offset, CD site, target, width.
 BSS_TAIL = (
     ("libcmt.lib", "crtmbox.obj", 2, 0x005, 0x007DAEA4, 0x00B78580, 12),
     ("libcmt.lib", "inithelp.obj", 1, 0x0CF, 0x007DAFF7, 0x00B7858C, 8),
@@ -323,9 +321,8 @@ def retained_symbols(layout, staged_imports, *, order_callbacks=False):
             continue
         for section in code_sections(path.read_bytes()):
             names.update(symbol for symbol, _, external in section["symbols"] if external)
-    # LINK orders equal .CRT suffixes by archive extraction. Pull onexit
-    # before _file (.CRT$XIC at 0x815DAC) and initcon after rmtmp (.CRT$XPX
-    # at 0x815DC4). Any retained function can extract its entire member.
+    # LINK orders equal .CRT suffixes by archive extraction, so onexit precedes _file
+    # (.CRT$XIC, 0x815DAC) and initcon follows rmtmp (.CRT$XPX, 0x815DC4).
     priority = {}
     for row in sections:
         if not row["symbols"]:

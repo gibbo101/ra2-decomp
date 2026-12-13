@@ -1,10 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Verify the writable Diplomacy table alongside the Progress type change.
-
-Keep the MapGen and Particle contributions together. The spread floats
-follow the MapGen doubles, with 8-byte alignment for the adjacent weights.
-Separate the double literals only where retail operands prove their use.
-"""
+"""Verify the writable Diplomacy table with the Progress type change, keeping MapGen and Particle
+together and separating double literals only where retail operands prove their use."""
 import struct
 
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32
@@ -201,12 +197,8 @@ def mapgen(obj, starts, read):
 
 
 def screen_base(progress, abstract, read):
-    """Restore the private INoticeSource descriptor of ProgressScreenClass.
-
-    The callback implementation currently lives on a stand-in base. The CD
-    array at 0x808160 links the screen descriptor to INoticeSource at offset
-    zero with VC6 private-base attributes (9). Share the earlier type record.
-    """
+    """Give ProgressScreenClass the private INoticeSource base that the CD array at 0x808160
+    records (offset zero, attributes 9), sharing the earlier type record."""
     from coffgen import rename_symbols
     from native_inheritance import rtti_record, targets
     from native_rtti import descriptors

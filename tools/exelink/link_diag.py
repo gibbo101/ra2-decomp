@@ -612,7 +612,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 common_obj = out / "native-crt" / "commons.obj"
                 common_obj.write_bytes(commons)
                 staged = [*staged, common_obj]
-                # setlocal.obj's COMMON counters no longer pull in its code under NOREF.
+                # Under NOREF, setlocal.obj's staged COMMON counters do not pull in its code.
                 if "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
             if keep:

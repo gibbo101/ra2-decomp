@@ -181,9 +181,8 @@ def readonly_group(raw, obj, records, starts, read_retail, earlier):
     return order if closes_neutral(obj, raw, order, READONLY[0], 8, earlier, ".rdata") else []
 
 
-# After extracting the network ports, the VC6 runs are selections/timer,
-# PlayerDialogValues and buddy globals. Retail has them in reverse order.
-# Leave the unowned words at 0x0084A1DC and 0x0084A244 out of the runs.
+# Retail reverses the runs left after the network ports (selections/timer, PlayerDialogValues,
+# buddy globals). The unowned words at 0x0084A1DC and 0x0084A244 stay outside them.
 DIALOG_SETTINGS = ("?DAT_0084A23C@@3HA", "?DAT_0084A240@@3HA", "?DAT_0084A248@@3HA")
 BUDDY_GLOBALS = (
     "?g_ShowMOTD@@3DA", "?DAT_0084A1BC@@3HA", "?g_ListIconHeight@@3HA",

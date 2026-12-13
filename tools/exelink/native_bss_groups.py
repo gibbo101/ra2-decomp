@@ -58,6 +58,7 @@ RUNS = {
     "modemgst.obj": (24, 120, 0x00ABF058, 0x00ABF040),
     "modemhst.obj": (0, 128, 0x00ABF0E0, 0x00ABF0C0),
     "mouse.obj": (0, 120, 0x00ABF2B0, 0x00ABF294),
+    "mpcoop.obj": (24, 104, 0x00ABF460, 0x00ABF490),
     "mpfreeforall.obj": (24, 120, 0x00ABF4E8, 0x00ABF4D0),
     "mpobserver.obj": (24, 120, 0x00ABF920, 0x00ABF908),
     "mpsiege.obj": (24, 120, 0x00ABFA48, 0x00ABFA30),
@@ -199,9 +200,8 @@ LOCALE_GROUPS = (
 
 def channel_groups(groups):
     """Join the channel list to its locale dictionary and the following clan array."""
-    # In the full WOL pass the current server index shares an alignment
-    # group with the 132-byte clan name array. On the CD the array follows
-    # the locale dictionary and ends exactly at the first Wstring.
+    # The full WOL pass groups the server index with the 132-byte clan name array. On the CD
+    # the array follows the locale dictionary and ends at the first Wstring.
     prefix = (
         ((0x00B76460, 8),),
         ((0x00B76468, 4), (0x00B76568, 132)),
@@ -233,8 +233,8 @@ def locale_groups(groups, start, end, source):
         if not prefix:
             return []
         groups = prefix + groups[len(prefix):]
-        # The clan array carries the Wstring previously at the head
-        # of the lookup run. Its replacement groups span 400 bytes.
+        # The clan array carries the Wstring that heads the lookup run in the
+        # other forms. Its replacement groups span 400 bytes.
         del offsets[0x00B765EC]
         cursor = offsets[0x00B765F0][0]
         for group in reversed(prefix):

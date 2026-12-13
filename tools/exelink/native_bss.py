@@ -169,14 +169,12 @@ def worlddom_bindings(bindings):
             or [s[:2] for s in slots[24:27]] != [(0x00B77F68, 8), (0x00B77F70, 8), (0x00B77F78, 8)]
             or not dense([(a - begin, w) for a, w, _ in slots], 236, 8, exact_padding=True)):
         return bindings, None
-    # Keep the existing RECT_NONE / RAD_60 offsets and country fallback.
-    # Preserve the state and first campaign at +144 and +152 even when VC6
-    # gives the preceding WOL contribution its shorter alignment.
+    # Keep RECT_NONE, RAD_60 and the country fallback in place, and the state and first
+    # campaign at +144 and +152 whatever alignment the preceding WOL contribution has.
     prefix = slots[:4] + [slots[5], slots[9]] + slots[6:8] + [slots[28], slots[4]] + slots[10:19]
     owners = [slots[22]] + slots[24:27]
-    # Keep the faction fallback at +176, then the pixel scale and the two
-    # shared owners around the center and bridge-height pair. The following
-    # level height and theater flags retain the WritePCX boundary.
+    # The faction fallback stays at +176, then the pixel scale and the owners around the center
+    # and bridge-height pair. Level height and theater flags keep the WritePCX boundary.
     tail = [slots[i] for i in (8, 19, 21, 20, 27, 23)] + slots[29:]
     targets = {}
     cursor = 0
@@ -190,18 +188,26 @@ def worlddom_bindings(bindings):
     return targets, (0, 228, 220)
 
 
-def empty_string_comdat(raw, obj, section):
-    """Identify VC6's folded empty narrow or wide string, outside the BSS block."""
+# ATL emits these as independent selectany definitions. They share the
+# .bss name with the ordinary globals but not the section or its extent.
+ATL_BSS = {
+    "?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA": 4,
+    "?m_libid@CComModule@ATL@@2U_GUID@@A": 16,
+    "?_pModule@ATL@@3PAVCComModule@1@A": 4,
+}
+
+
+def folded_bss_label(raw, obj, section):
+    """Accept one external definition at the start of a zero-fill COMDAT."""
     flags = SCN_LNK_COMDAT | UNINITIALIZED_DATA
     if section.flags & flags != flags or section.relocs:
-        return False
+        return None
     header = 20 + 40 * (section.number - 1)
     if struct.unpack_from("<I", raw, header + 20)[0]:
         return None
     labels = [sym for sym in obj.symbols if sym.section == section.number and sym.name != ".bss"]
-    if (len(labels) != 1 or EMPTY_STRINGS.get(labels[0].name) != section.data
-            or (labels[0].value, labels[0].type, labels[0].storage) != (0, 0, STORAGE_EXTERNAL)):
-        return False
+    if len(labels) != 1 or (labels[0].value, labels[0].type, labels[0].storage) != (0, 0, STORAGE_EXTERNAL):
+        return None
     table, = struct.unpack_from("<I", raw, 8)
     definitions = [i for i, name, value, sec, storage, aux in read_symbols(raw)
                    if name == ".bss" and value == 0 and sec == section.number
@@ -209,6 +215,33 @@ def empty_string_comdat(raw, obj, section):
     if len(definitions) != 1 or raw[table + 18 * (definitions[0] + 1) + 14] != COMDAT_ANY:
         return None
     return labels[0].name
+
+
+def empty_string_comdat(raw, obj, section):
+    """Identify a folded empty string outside the ordinary BSS block."""
+    return EMPTY_STRINGS.get(folded_bss_label(raw, obj, section)) == section.data
+
+
+def independent_bss(raw, obj, sections):
+    """Require either distinct empty strings or the complete ATL triplet."""
+    labels = {folded_bss_label(raw, obj, s): len(s.data) for s in sections}
+    if len(labels) != len(sections):
+        return {}
+    if labels == ATL_BSS or all(name in EMPTY_STRINGS and size == len(EMPTY_STRINGS[name])
+                                for name, size in labels.items()):
+        return labels
+    return {}
+
+
+# Restore the relative positions without shifting later objects. A complete
+# extent can replace an in-place layout once the next boundary is verified.
+IN_PLACE = {
+    "coord.obj": (0x0089F680, 0x0089F75C, 224),
+    "modemhst.obj": (0x00ABF090, 0x00ABF110, 136),
+    "phoneed.obj": (0x00AC4AB0, 0x00AC4B2C, 128),
+    "radar.obj": (0x00B048A0, 0x00B04A3C, 420),
+    "vein.obj": (0x00B1D250, 0x00B1D2F4, 172),
+}
 
 
 # The six CD contributions have identical geometry constants, including
@@ -240,9 +273,8 @@ def order_geometry_block(raw, entries, begin):
     offsets = [positions.get(name) for _, _, name in slots]
     if offsets == [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]:
         if begin in (GEOMETRY_BLOCKS["cargo.obj"], GEOMETRY_BLOCKS["carry.obj"], GEOMETRY_BLOCKS["ccini.obj"]):
-            # Before the Cell block the BSS displacement differs by eight.
-            # Preserve RAD_45 and CELL_SLOPE_ANGLE at 0 and 112. The CD run
-            # from CELL_CENTER_COORD to LEVEL_LEPTON_H fits just before the slope.
+            # The displacement before the Cell block is eight. RAD_45 and CELL_SLOPE_ANGLE stay at
+            # 0 and 112, with CELL_CENTER_COORD through LEVEL_LEPTON_H just before the slope.
             runs = [(8, 9, 0), (0, 5, 8), (6, 8, 56), (10, 14, 80), (5, 6, 112), (9, 10, 120)]
         else:
             # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
@@ -311,7 +343,7 @@ def order_surface_colors(raw, entries):
     return reorder(raw, bindings, (0, 1267, 1267))
 
 
-def reorder(raw, bindings, extent=None, reserved=()):
+def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
@@ -402,9 +434,8 @@ def order_window_storage(raw, bindings):
             or bindings.get("?IMEResult@@3HA") != (0x00B73570, 4)):
         return raw
 
-    # Keep the geometry following ProgramInstance and the window globals
-    # in the open prefix. MainThread precedes the result buffer. The length,
-    # cursor, composition flag and result follow the composition buffer.
+    # The geometry and window globals stay in the open prefix. MainThread precedes the result
+    # buffer, and the length, cursor, flag and result follow the composition buffer.
     runs = ((0x00B732F8, 0x00B73318, 0),
             (0x00B73520, 0x00B73564, 32),
             (0x00B730B0, 0x00B732F4, 104),
@@ -1006,13 +1037,18 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                                     for _, va, width, _, _, _ in placement["symbols"]):
                     staged.append(path)
                     continue
-                reordered = reorder(original, bindings, extent, reserved)
+                if extent is None and path.name in IN_PLACE:
+                    reordered = reorder(original, bindings, IN_PLACE[path.name], keep_size=True)
+                else:
+                    reordered = reorder(original, bindings, extent, reserved)
                 if (reordered == original and path.name == "dropship.obj" and extent is None
                         and 0x008A0924 <= data_start + virtual_size):
                     reordered = order_cost_storage(original, rows)
                 if (reordered == original and path.name == "gdlgsupp.obj" and extent is None
                         and 0x008B40C8 <= data_start + virtual_size):
                     reordered = order_dialog_tables(original, rows)
+                if reordered == original and path.name == "winstub.obj" and extent is None:
+                    reordered = order_window_storage(original, bindings)
                 if reordered == original and path.name == "_rules.obj" and extent is None:
                     reordered = order_rules_windows(original, bindings)
             if (path.name == "ion.obj" and reordered == original and extent is None
@@ -1041,7 +1077,6 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
     staged = native_bss_groups.stage(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
-    staged = paired_extents(objects, staged, out / "retail-bss")
     staged = order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
     # Keyboard is a data-only object. Verify its order only after that pass.
     return stage_keyboard_span(staged, out, by_owner)

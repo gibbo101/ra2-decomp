@@ -1,12 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Stage the Init to Startup data interval when Session's six descriptors match.
-
-The two flags leave Init for Startup. The writable MPScore header pair
-restores the original width before Session. Its descriptor order saves
-four bytes before RECORD.BIN and four at the following aligned vector.
-In read-only storage the local MapRegion literal and the header pair have
-equal widths. Validate the entire combination before emitting any object.
-"""
+"""Stage the Init to Startup data interval when Session's six descriptors match: the two flags
+move to Startup and the MPScore header pair precedes Session, all validated before any output."""
 import struct
 
 from coff import CoffObject
