@@ -226,10 +226,8 @@ def channel_groups(groups):
 
 def complete_channel(groups, start, end):
     """Reunite the two channel groups left just beyond the fallback run."""
-    # The locale pass leaves the clan array with the server index. The slope
-    # and GDI sound list are just past the end of the channel fallback.
-    # Keep everything from the first column to the final counter pair fixed,
-    # including the detached guard and the OLE initializer.
+    # Bring the slope and sound list back into the channel run. Preserve the
+    # columns, detached guard, OLE initializer and final counter pair.
     by_offset = {group[0][1].value: group for group in groups}
     if not {12872, 13000, 13008, 15216, 15224, 15232, 15248, 17688} <= by_offset.keys():
         return []
@@ -243,9 +241,8 @@ def complete_channel(groups, start, end):
     for group in reversed(prefix):
         cursor -= sum(size for _, _, size in group)
         retained[cursor] = group
-    # The server vector is one of the groups displaced by the clan array.
-    # Use the same CD origin as the channel queue to restore it beside the
-    # refresh timer. Fit the clan and owner records before the small groups.
+    # Use the queue origin to place the server vector beside the refresh
+    # timer. Fit the clan and owner records before the small groups.
     remaining = {pos: group for pos, group in by_offset.items()
                  if 12872 <= pos < 13000 or pos == 15216 or pos >= 17688}
     for pos, va, size in ((12984, 0x00B778D8, 16), (17800, 0x00B778C8, 8)):
