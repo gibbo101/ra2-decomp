@@ -46,9 +46,11 @@ RUNS = {
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "cpoint.obj": (0x0081F5F8, 0x0081F7B1),
+    "dropship.obj": (0x008203A8, 0x00820491),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
     "infatype.obj": (0x008257F8, 0x008258AC),
+    "ini.obj": (0x00825A90, 0x00825B62),
     "init.obj": (0x00826978, 0x00826F83),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
@@ -98,6 +100,11 @@ COMPILED_ENDS = {
     "coopcamp.obj": (0x0081F30F,),
     "base.obj": (0x00818990,),
     "convert.obj": (0x0081F040,),
+    # DropShip aligns the next string at 0x00820494 in either order.
+    # In INI, the two bracket strings move back four bytes and the next
+    # eight-byte-aligned descriptor still starts at 0x00825B70.
+    "dropship.obj": (0x00820494,),
+    "ini.obj": (0x00825B68,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     "netshare.obj": (0x00831A2D,),
