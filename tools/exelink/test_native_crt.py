@@ -43,6 +43,51 @@ class NativeCrtTests(unittest.TestCase):
             expected[start:end] = set_section_names(archive[start:end], {1: name})
         self.assertEqual(staged.read_bytes(), bytes(expected))
 
+    def test_bss_tail_requires_the_retail_pointer_and_its_local_relocation(self):
+        from coffgen import ObjectWriter, REL_DIR32, REL_REL32
+        from native_crt import order_bss_tail
+
+        def member(kind=REL_DIR32, target="_table", size=12):
+            writer = ObjectWriter()
+            writer.sections.append((".bss", 0xC0300080, bytes(size), ["_table"], False))
+            writer.add_code_comdat(["_f"], 16, fill=0, relocs=[(5, target, kind)])
+            return writer.build()
+
+        def checked(body, base=0x7DAE9F, target=0xB78580):
+            def read(site, width):
+                self.assertEqual((site, width), (0x7DAEA4, 4))
+                return target.to_bytes(4, "little")
+
+            return order_bss_tail(body, "crtmbox.obj", 0, {2: base}, read)
+
+        self.assertEqual(checked(member()), {1: ".bss$00"})
+        for raw in (member(REL_REL32), member(target="_f"), member(size=8)):
+            with self.assertRaisesRegex(ValueError, "CRT BSS"):
+                checked(raw)
+        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
+            checked(member(), base=0x7DAEA0)
+        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
+            checked(member(), target=0xB78584)
+
+    def test_crt_commons_have_no_file_payload_and_keep_their_alignment(self):
+        from coff import CoffObject
+        from native_crt_common import common_definitions, zero_fill
+
+        raw = zero_fill([(0x1000, 4, "_a"), (0x1010, 12, "_b"), (0x1020, 257, "_c")])
+        obj = CoffObject(raw)
+        self.assertEqual([(s.name, s.flags, len(s.data)) for s in obj.sections],
+                         [(".bss$z00", 0xC0300080, 4), (".bss$z01", 0xC0500080, 12),
+                          (".bss$z02", 0xC0600080, 257)])
+        self.assertEqual([(s.name, s.section, s.type) for s in obj.symbols if s.storage == 2],
+                         [("_a", 1, 0), ("_b", 2, 0), ("_c", 3, 0)])
+        for i in range(3):
+            self.assertEqual(raw[40 + i * 40:44 + i * 40], bytes(4))
+        self.assertIsNone(common_definitions([], None, None))
+        with self.assertRaisesRegex(ValueError, "spacing"):
+            zero_fill([(0x1000, 4, "_a"), (0x1004, 12, "_b")])
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            common_definitions([], None, {"symbols": [(".data", 0xB78820, 4, "_a", "bss", "a.obj")]})
+
     def test_order_preserves_archives_and_grouped_thunk_relocations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
