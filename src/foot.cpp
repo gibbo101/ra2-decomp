@@ -5,7 +5,6 @@
 
 #include "always.h"
 #include "geometry.h"
-#include "building.h"
 #include "foot.h"
 #include "_astar.h"
 #include "_bench.h"
@@ -23,6 +22,7 @@
 #include "astar.h"
 #include "bench.h"
 #include "bomb.h"
+#include "building.h"
 #include "builtype.h"
 #include "capmgr.h"
 #include "ccrand.h"

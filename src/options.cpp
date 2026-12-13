@@ -36,8 +36,6 @@
 
 namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
 
-char const * const OptionsClass::HotkeyName = "WinHotkeys";
-
 // SYNTHETIC: GAMEMD 0x005FA0D0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x005FA100 SYMBOL
@@ -794,3 +792,5 @@ MovieUnlockableInfo MovieUnlockableInfo::Soviet[] = {
 	{"S08_F00e", "Name:SovFinalMovie", 2},
 	{NULL, NULL, 0},
 };
+
+char const * const OptionsClass::HotkeyName = "WinHotkeys";

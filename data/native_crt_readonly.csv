@@ -72,7 +72,8 @@ libcmt.lib,615,..\build\intel\mt_obj\testfdiv.obj,6,0x007F9870,26,4,4,.rdata$6,
 libcmt.lib,615,..\build\intel\mt_obj\testfdiv.obj,7,0x007F988C,9,4,4,.rdata$6,
 libcmt.lib,579,..\build\intel\mt_obj\cvt.obj,11,0x007F9898,6,4,4,.rdata$7,
 libcmt.lib,601,..\build\intel\mt_obj\common.obj,3,0x007F98A0,68,16,16,.rdata$8,
-libcmt.lib,262,build\intel\mt_obj\a_map.obj,5,0x007F98F0,24,8,16,.rdata$9,4:$L17193|8:$L17194|16:$L17197|20:$L17198
+libcmt.lib,259,build\intel\mt_obj\a_cmp.obj,3,0x007F98E4,2,4,4,.rdata$9,
+libcmt.lib,262,build\intel\mt_obj\a_map.obj,5,0x007F98F0,24,8,16,.rdata$:,4:$L17193|8:$L17194|16:$L17197|20:$L17198
 libcmt.lib,76,build\intel\mt_obj\stdexcpt.obj,8,0x007F9908,12,4,4,.rdata$A,0:??_R4exception@@6B@|4:??_Eexception@@UAEPAXI@Z|8:?what@exception@@UBEPBDXZ
 libcmt.lib,76,build\intel\mt_obj\stdexcpt.obj,21,0x007F9914,18,4,4,.rdata$A,
 libcmt.lib,67,build\intel\mt_obj\throw.obj,1,0x007F9928,32,8,8,.rdata$B,

@@ -289,13 +289,11 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnBeforeNavigate(const wchar_t *, const wc
 	return S_OK;
 }
 
-wchar_t DAT_008496B8[] = L"Main";
-
 // FUNCTION: GAMEMD 0x00773B10
 HRESULT STDMETHODCALLTYPE WebBrowser::OnDocumentComplete(const wchar_t *, BOOL isTopFrame)
 {
 	if (isTopFrame) {
-		Browser->Navigate(PendingURL, 0, DAT_008496B8);
+		Browser->Navigate(PendingURL, 0, L"Main");
 	}
 	return S_OK;
 }
@@ -471,4 +469,5 @@ bool __fastcall Is_Web_Browser_Visible(void)
 
 EXTERN_C const IID IID_IWOLBrowserEvent = {0x28CC9F2D, 0x1F5F, 0x4D3F, {0xA8, 0xC6, 0x0C, 0x8C, 0x21, 0x72, 0xD6, 0x8D}};
 EXTERN_C const IID IID_IWOLBrowser = {0x0315484A, 0xDC04, 0x47A5, {0x8F, 0x50, 0xCD, 0xB7, 0x40, 0x24, 0x25, 0xC5}};
+EXTERN_C const IID IID_IWOLBrowserScript = {0x4A992E36, 0x766A, 0x4FF9, {0xAF, 0x04, 0x85, 0x41, 0xDC, 0x43, 0xB2, 0xDD}};
 EXTERN_C const CLSID CLSID_WOLBrowser = {0xE6F33E57, 0xC630, 0x4EAF, {0xAA, 0x4A, 0x43, 0xF3, 0xA5, 0x9E, 0xA6, 0x08}};

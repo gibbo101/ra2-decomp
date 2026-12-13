@@ -66,7 +66,7 @@ def parse(sym):
     static = " static " in " " + head
     ret = re.sub(r"^(?:\[thunk\]:)?(public|private|protected):\s*", "", head)
     ret = re.sub(r"\b(virtual|static)\b", "", ret).strip()
-    depth, i = 0, len(tail) - 1
+    depth = 0
     # parameters: the last balanced (...) group
     end = tail.rfind(")")
     j = end
@@ -387,7 +387,6 @@ def main():
     P("|---|---|---|---|")
     for r in vrows:
         a = int(r[0], 16)
-        po, pt = parse(r[5]), parse(r[6])
         ev = ("slot of " + ", ".join(sorted(set(rtti.slot_of.get(a, []))))[:90] if a in rtti.slot_of
               else "class vtable holds a deleting destructor" if r[5].startswith("??1") else "")
         P(f"| {r[0]} | `{short(r[5], 60)}` | `{short(r[6], 60)}` | {ev} |")

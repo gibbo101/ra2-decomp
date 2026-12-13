@@ -27,7 +27,6 @@
 #include "teamtype.h"
 #include "techno.h"
 #include "techtype.h"
-#include "unit.h"
 
 // SYNTHETIC: GAMEMD 0x0065D6C0 SYMBOL
 // _$E2

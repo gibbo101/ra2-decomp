@@ -2,6 +2,7 @@
 import struct
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -53,6 +54,19 @@ class PatternTests(unittest.TestCase):
 
 @unittest.skipIf(crossexe is None, "capstone and pefile are needed")
 class GradeTests(unittest.TestCase):
+    def test_literal_search_includes_overlaps_and_checks_both_ends(self):
+        body = b"\x90" * 5
+        # Three literal bytes in the middle. A hit requires a byte on either side.
+        self.assertEqual(crossexe.grade(b"\x90" * 6, T0, body, {0, 4}),
+                         {T0: "exact", T0 + 1: "exact"})
+        self.assertEqual(crossexe.grade(b"\x90" * 4, T0, body, {0, 4}), {})
+
+    def test_fully_relocated_pattern_and_last_possible_start(self):
+        self.assertEqual(crossexe.grade(b"abc", T0, b"\x90\x90", {0, 1}),
+                         {T0: "exact", T0 + 1: "exact"})
+        self.assertEqual(crossexe.grade(b"ab\x90\x90", T0, b"\x90" * 3, {0}),
+                         {T0 + 1: "exact"})
+
     def test_each_copy_gets_its_strongest_level(self):
         exact = bytes.fromhex("8b4110" "83c005" "e812345678" "c3")
         disp = bytes.fromhex("8b4114" "83c005" "e800000000" "c3")
@@ -117,6 +131,16 @@ class CallerTests(unittest.TestCase):
                                              (T0 + 0x21, "code-imm"), (T0 + 0x60, "data")])
         e.known = {T0: 0x10, T0 + 0x10: 0x10, T0 + 0x20: 0x10, T0 + 0x40: 0x10}
         self.assertEqual(crossexe.callers(e, T0 + 0x40), [T0, T0 + 0x10])
+
+    def test_deferred_references_scan_only_displayed_hits(self):
+        e = image(b"\x90" * 32, struct.pack("<I", T0 + 16))
+        e.known = {T0 + 16: 8}
+        eager = crossexe.search([e], b"\x90" * 8, set())[e.key]
+        with patch.object(e, "refs", wraps=e.refs) as scan:
+            hits = crossexe.search([e], b"\x90" * 8, set(), defer_refs=True)[e.key]
+            scan.assert_not_called()
+            self.assertEqual(crossexe.describe(e, hits, 1), crossexe.describe(e, eager, 1))
+            scan.assert_called_once_with(T0 + 16)
 
     def test_describe_lists_start_hits_first(self):
         e = image(b"\xcc" * 0x40)

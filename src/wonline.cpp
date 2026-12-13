@@ -1898,7 +1898,6 @@ int g_Col_PingTime;
 
 
 
-extern int DAT_007EEF48;
 
 // FUNCTION: GAMEMD 0x00781480
 void FUN_00781480(void)
@@ -2014,10 +2013,10 @@ void FUN_00781480(void)
 				cell.color = ColorSystem;
 				if (Game::ObserverMode) {
 					if (fifth == 0 || fourth != 0) {
-						cell.color = DAT_007EEF48;
+						cell.color = ColorNoJoin;
 					}
 				} else if (players == maxplayers) {
-					cell.color = DAT_007EEF48;
+					cell.color = ColorNoJoin;
 				}
 				SendMessage(list, 0x4A8, MAKEWPARAM(g_Col_ChanName, row), (LPARAM)&cell);
 

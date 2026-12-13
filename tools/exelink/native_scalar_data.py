@@ -5,6 +5,8 @@ from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, REL_DIR32, SCN_LNK_NRELOC_OVFL
 from coffgen import read_symbols, rename_symbols, truncate_section
 from hybrid import Retail
+from native_rules_data import replace_section
+from place_reconstructed import Object
 import paths
 
 
@@ -46,6 +48,53 @@ def debug_reference(section, reloc):
     return section.name == ".debug$S" and reloc.type in DEBUG_RELOCS
 
 
+DISTANCE = "_?_distance_scale@?CH@??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4NB"
+HEIGHT_MAX = "_?_height_max@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB"
+STEP_WEIGHT = "_?_step_weight@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB"
+
+
+def pack_mapgen(raw, retail):
+    """Keep both float runs together so the distance scale fits without growing .rdata."""
+    obj = Object(raw)
+    scales = [s for s in obj.coff.symbols if s.name == DISTANCE]
+    if len(scales) != 1 or scales[0].section <= 0 or scales[0].value != 256:
+        return raw
+    section = obj.coff.sections[scales[0].section - 1]
+    data = section.data
+    if (section.name != ".rdata" or section.flags != 0x40400040 or len(data) != 360
+            or section.relocs or obj.lines[section.number - 1]):
+        return raw
+    definition = obj.section_definition(section)
+    if any(r.symbol == definition.index for sec in obj.coff.sections for r in sec.relocs):
+        return raw
+    # VC6 pads both the waterfall/map-size tables and the three spread
+    # weights to eight bytes. Verify every run before dropping either gap.
+    runs = ((72, 188, 0x007ED630), (192, 200, 0x007ED990), (200, 224, 0x007ED740),
+            (224, 236, 0x007ED764), (240, 256, 0x007ED790), (256, 264, 0x007ED7B0))
+    if (data[188:192] + data[236:240] != bytes(8)
+            or any(data[i:j] != retail.fill(va, j - i) for i, j, va in runs)):
+        return raw
+    symbols = [s for s in obj.coff.symbols if s.section == section.number and s.value >= 72]
+    expected = [72, 76, 104, 132, 160, 192, 200, 208, 216, 224, 228, 232, *range(240, 345, 8)]
+    names = {s.value: s.name for s in symbols}
+    if (sorted(names) != expected or len(names) != len(symbols)
+            or names[160] != HEIGHT_MAX or names[232] != STEP_WEIGHT):
+        return raw
+    for symbol in symbols:
+        pos = symbol.value
+        if pos < 192:
+            continue
+        if pos < 224:
+            pos += 8
+        elif pos < 240:
+            pos -= 36
+        else:
+            pos -= 8
+        struct.pack_into("<I", obj.records[symbol.index], 8, pos)
+    replace_section(obj, section, data[:188] + data[224:236] + data[192:224] + data[240:], [])
+    return obj.build()
+
+
 def redirect_scale(raw, retail):
     obj = CoffObject(raw)
     scale, = [symbol for symbol in obj.symbols if symbol.name == SCALE]
@@ -74,7 +123,7 @@ def redirect_scale(raw, retail):
         table, = struct.unpack_from("<I", raw, header + 24)
         struct.pack_into("<I", data, table + slot * 10 + 4, literal.index)
     struct.pack_into("<IhHBB", data, symbol_offset(raw, scale.index), 0, 0, 0, CLASS_STATIC, 0)
-    return data
+    return pack_mapgen(bytes(data), retail)
 
 
 def retire_scale(raw, retail):

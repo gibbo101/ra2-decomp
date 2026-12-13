@@ -4855,8 +4855,8 @@ address,name,result,size,source,symbol
 0x004E5260,FUN_004E5260,MATCH,169,src/gdlgsupp.cpp,?FUN_004E5260@@YIXPAUHWND__@@H@Z
 0x004E5310,FUN_004E5310,MATCH,177,src/gdlgsupp.cpp,?FUN_004E5310@@YIXPAUHWND__@@@Z
 0x004E53D0,FUN_004E53D0,MATCH,164,src/gdlgsupp.cpp,?FUN_004E53D0@@YIXPAUHWND__@@H@Z
-0x004E5480,Select_Color_Combo,MATCH,635,src/gdlgsupp.cpp,?Select_Color_Combo@@YIXPAUHWND__@@HH@Z
-0x004E5700,Color_Combo_Changed,MATCH,507,src/gdlgsupp.cpp,?Color_Combo_Changed@@YIXPAUHWND__@@H@Z
+0x004E5480,Select_Start_Combo,MATCH,635,src/gdlgsupp.cpp,?Select_Start_Combo@@YIXPAUHWND__@@HH@Z
+0x004E5700,Start_Combo_Changed,MATCH,507,src/gdlgsupp.cpp,?Start_Combo_Changed@@YIXPAUHWND__@@H@Z
 0x004E5900,FUN_004E5900,MATCH,53,src/gdlgsupp.cpp,?FUN_004E5900@@YIHPAUHWND__@@HH@Z
 0x004E5940,FUN_004E5940,MATCH,96,src/gdlgsupp.cpp,?FUN_004E5940@@YIHH@Z
 0x004E59A0,FUN_004E59A0,MATCH,105,src/gdlgsupp.cpp,?FUN_004E59A0@@YIHH@Z
@@ -16898,7 +16898,6 @@ address,name,result,size,source,symbol
 0x007538E0,?ID@?$DynamicVectorClass@PAVVoxClass@@@@UAEHABQAVVoxClass@@@Z,MATCH,38,src/vox.cpp,?ID@?$DynamicVectorClass@PAVVoxClass@@@@UAEHABQAVVoxClass@@@Z
 0x00753910,??_G?$VectorClass@PAVVoxClass@@@@UAEPAXI@Z,MATCH,73,src/vox.cpp,??_G?$VectorClass@PAVVoxClass@@@@UAEPAXI@Z
 0x00753960,??_G?$DynamicVectorClass@PAVVoxClass@@@@UAEPAXI@Z,MATCH,73,src/vox.cpp,??_G?$DynamicVectorClass@PAVVoxClass@@@@UAEPAXI@Z
-0x004068F0,??_H@YGXPAXIHP6EX0@Z@Z,MATCH,42,src/voxdrsys.cpp,??_H@YGXPAXIHP6EX0@Z@Z
 0x007539B0,_$E2,MATCH,23,src/voxdrsys.cpp,_$E2
 0x007539D0,_$E7,MATCH,87,src/voxdrsys.cpp,_$E7
 0x00753A30,_$E5,MATCH,21,src/voxdrsys.cpp,_$E5
@@ -18829,6 +18828,7 @@ address,name,result,size,source,symbol
 0x00406820,Audio_Control_Apply_Keyword,MATCH,73,src/wpaudio/audevent.cpp,?Audio_Control_Apply_Keyword@@YIHPAHPBD@Z
 0x00406870,Audio_Event_Apply_Keyword,MATCH,98,src/wpaudio/audevent.cpp,?Audio_Event_Apply_Keyword@@YIHPAHPBD@Z
 0x004068E0,DebugString,MATCH,1,src/wpaudio/audevent.cpp,?DebugString@@YAXPBDZZ
+0x004068F0,??_H@YGXPAXIHP6EX0@Z@Z,MATCH,42,src/wpaudio/audevent.cpp,??_H@YGXPAXIHP6EX0@Z@Z
 0x00406920,_$E2,MATCH,40,src/wpaudio/audio.cpp,_$E2
 0x00406950,_$E5,MATCH,19,src/wpaudio/audio.cpp,_$E5
 0x00406970,_$E8,MATCH,19,src/wpaudio/audio.cpp,_$E8

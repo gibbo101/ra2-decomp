@@ -259,12 +259,12 @@ def place_vegetation(mapgen, raw, other_paths, starts, read_retail):
     move_readonly_after(mapgen, center, left)
 
 
-def compatible_owners(paths, selected):
+def compatible_owners(paths, selected, entries=SHARED):
     """Check that later objects cannot supply or silently reuse a retired copy."""
     positions = {path: i for i, path in enumerate(paths)}
     for path in paths:
         raw = path.read_bytes()
-        for source, alias, dest, existing, _, consumer, *_ in SHARED:
+        for source, alias, dest, existing, _, consumer, *_ in entries:
             check_alias = path not in (selected[source], selected[consumer]) and alias.encode() + b"\0" in raw
             check_owner = positions[path] < positions[selected[dest]] and existing.encode() + b"\0" in raw
             if not (check_alias or check_owner):
@@ -321,8 +321,11 @@ def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_
                 or any(r.symbol == definition.index for section in obj.coff.sections
                        for r in section.relocs)):
             return
-    struct.pack_into("<h", obj.records[shroud.index], 12, host.number)
-    for section, data in ((host, donor.data), (donor, host.data)):
+    # The draw routines already share the COMDAT. Keep the private label
+    # there too so the old MASM section contributes no second FOG.SHP.
+    for symbol in (private, shroud):
+        struct.pack_into("<h", obj.records[symbol.index], 12, host.number)
+    for section, data in ((host, donor.data), (donor, b"")):
         obj.data[section.number - 1] = data
         struct.pack_into("<I", obj.records[obj.section_definition(section).index + 1], 0, len(data))
 
@@ -368,6 +371,32 @@ def share_cell_fog(paths, out, starts, read_retail):
     return [output if path == cell else path for path in paths]
 
 
+def place_vein_probability(raw, starts, read_retail):
+    """Keep the idle probability just after Vein's geometry pair."""
+    obj = Object(raw)
+    literal = "__real@8@3ff783126e978d4fe000"
+    target = 0x007F6620
+    entry = read_scalar(obj, literal, 8, target, read_retail)
+    if entry is None:
+        return raw
+    symbol, section, _ = entry
+    if (symbol.value or len(section.data) != 8 or not section.flags & SCN_LNK_COMDAT
+            or section_alignment(raw, section.number) != 8
+            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
+        return raw
+    site = verified_operand(obj, "?AI@VeinholeMonsterClass@@UAEXXZ", 0x0074CF8B,
+                            target, literal, starts, read_retail)
+    if site is None or incoming(obj, literal) != {site}:
+        return raw
+    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
+                and len(s.data) == 16 and s.data == read_retail(0x007F6610, 16) and not s.relocs]
+    if len(geometry) != 1:
+        return raw
+    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
+             and geometry[0].number < s.number < section.number]
+    return reorder(raw, obj.coff, [[section.number, *slots]]) if slots else raw
+
+
 def place_smoke_decay(raw, starts, read_retail):
     """Place Smoke_AI's speed decay immediately before the PartSys geometry constants."""
     obj = Object(raw)
@@ -394,21 +423,73 @@ def place_smoke_decay(raw, starts, read_retail):
     return reorder(raw, obj.coff, [[section.number, *slots]])
 
 
+# Bounce's rotation scale is used at the earlier Anim address. Keep the local
+# copy first even when the separate cross-object sharing pass cannot run.
+BOUNCE_INIT = "?Init@BounceClass@@QAEXABVCoord@@NNNN@Z"
+BOUNCE_LITERALS = (
+    (BOUNCE_SCALE, 4, SHARED[0][4], SHARED[0][6], SHARED[0][7]),
+    ("__real@8@4000a000000000000000", 8, 0x007E3D80, "?AI@BounceClass@@QAE?AW4BounceResultType@@XZ", (0x0043A08E,)),
+    ("__real@8@3ffec90fdaa22168c000", 8, 0x007E3D88, BOUNCE_INIT, (0x00439736,)),
+    ("__real@8@4000c000000000000000", 8, 0x007E3D90, BOUNCE_INIT, (0x004396E3,)),
+)
+
+
+def order_bounce(raw, starts, read_retail):
+    """Order the four compiler literals by their targets in Init and AI."""
+    obj = Object(raw)
+    slots = []
+    for name, width, address, function, uses in BOUNCE_LITERALS:
+        entry = read_scalar(obj, name, width, address, read_retail)
+        if entry is None:
+            return raw
+        symbol, section, _ = entry
+        if (symbol.value or len(section.data) != width or not section.flags & SCN_LNK_COMDAT
+                or section_alignment(raw, section.number) != width or obj.lines[section.number - 1]):
+            return raw
+        try:
+            definition = obj.section_definition(section)
+        except ValueError:
+            return raw
+        if obj.records[definition.index + 1][14] != COMDAT_ANY:
+            return raw
+        sites = {verified_operand(obj, function, a, address, name, starts, read_retail) for a in uses}
+        if None in sites or len(sites) != len(uses) or incoming(obj, name) != sites:
+            return raw
+        slots.append(section.number)
+    scale, threshold, pitch, speed = slots
+    if not pitch < speed < scale < threshold:
+        return raw
+    return reorder(raw, obj.coff, [slots])
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
-    particles = [p for p in paths if p.name == "partsys.obj"]
-    if len(particles) == 1:
-        original = particles[0].read_bytes()
-        placed = place_smoke_decay(original, starts, read_retail)
+    for name, place in (("partsys.obj", place_smoke_decay), ("vein.obj", place_vein_probability)):
+        owners = [p for p in paths if p.name == name]
+        if len(owners) != 1:
+            continue
+        source, = owners
+        original = source.read_bytes()
+        placed = place(original, starts, read_retail)
         if placed != original:
             directory = out / "retail-readonly-literals"
             directory.mkdir(exist_ok=True)
-            particle = directory / particles[0].name
-            particle.write_bytes(placed)
-            paths = [particle if p == particles[0] else p for p in paths]
+            target = directory / name
+            target.write_bytes(placed)
+            paths = [target if p == source else p for p in paths]
     paths = share_cell_fog(paths, out, starts, read_retail)
+    bounce = [p for p in paths if p.name == "bounce.obj"]
+    if len(bounce) == 1:
+        source, = bounce
+        raw = source.read_bytes()
+        ordered = order_bounce(raw, starts, read_retail)
+        if ordered != raw:
+            target = out / "bounce-literals" / source.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(ordered)
+            paths = [target if p == source else p for p in paths]
     required = {name for entry in SHARED for name in (entry[0], entry[2], entry[5])} | {"mapgen.obj"}
     found = {p.name: p for p in paths if p.name in required}
     if found.keys() != required or sum(p.name in required for p in paths) != len(required):

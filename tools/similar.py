@@ -17,10 +17,11 @@ CACHE = ROOT / "build/similar_cache.json"
 
 
 def features(index: ExeIndex, address: int) -> dict:
-    ops = [i.mnemonic for i in index.instructions(address)]
+    instructions = index.instructions(address)
+    ops = [i.mnemonic for i in instructions]
     grams = sorted({" ".join(ops[k:k + 4]) for k in range(max(0, len(ops) - 3))})
-    return {"grams": grams, "calls": sorted(set(index.calls(address))),
-            "data": sorted(index.data_refs(address)), "length": len(ops)}
+    return {"grams": grams, "calls": sorted(set(index.calls(address, instructions=instructions))),
+            "data": sorted(index.data_refs(address, instructions=instructions)), "length": len(ops)}
 
 
 def jaccard(a: set, b: set) -> float:
@@ -37,7 +38,11 @@ def score(target: dict, other: dict) -> float:
 
 
 def matched_features(index: ExeIndex) -> dict[str, dict]:
-    stamp = hashlib.sha256(index.code + (ROOT / "data/progress.csv").read_bytes()).hexdigest()
+    # Function boundaries affect both the decoded body and which call targets count.
+    inputs = hashlib.sha256(index.code)
+    inputs.update((ROOT / "data/progress.csv").read_bytes())
+    inputs.update(json.dumps((index.base, index.t0, index.functions), sort_keys=True).encode())
+    stamp = inputs.hexdigest()
     if CACHE.exists():
         cached = json.loads(CACHE.read_text())
         if cached.get("stamp") == stamp:

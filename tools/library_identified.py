@@ -11,7 +11,6 @@ data-table evidence requires distinct named pointers and all table relocations.
 """
 
 import json
-import re
 import struct
 import sys
 from pathlib import Path
@@ -74,8 +73,7 @@ class Audit:
         member, raw, obj, pick = self.object(entry)
         _, section, start, end = pick
         code, masked = check.function_bytes(pick)
-        hits = [self.base + match.start() for match in
-                re.finditer(b"(?=" + libmatch.pattern(code, masked) + b")", self.text, re.S)]
+        hits = [self.base + hit for hit in libmatch.placements(self.text, code, masked)]
         address = int(entry["address"], 16)
         require(hits == [address], f"Anchor does not have one independent location: {entry}")
         references = []
@@ -131,8 +129,7 @@ class Audit:
             struct.pack_into("<I", linked, reference.offset, value & 0xFFFFFFFF)
         require(bytes(linked) == self.original.read(address, len(code)),
                 f"Fully relocated archive body differs: {entry}")
-        hits = [self.base + match.start() for match in
-                re.finditer(b"(?=" + re.escape(bytes(linked)) + b")", self.text)]
+        hits = [self.base + hit for hit in libmatch.placements(self.text, bytes(linked), set())]
         return {"size": len(code),
                 "fully_linked_locations": [f"0x{hit:08X}" for hit in hits]}
 
@@ -205,8 +202,7 @@ class Audit:
         require(len(combined) == block["size"] and
                 addresses[entry["symbol"]] == int(entry["address"], 16),
                 "Object-block size or target position differs")
-        hits = [self.base + m.start() for m in re.finditer(
-            b"(?=" + libmatch.pattern(bytes(combined), masked) + b")", self.text, re.S)]
+        hits = [self.base + hit for hit in libmatch.placements(self.text, bytes(combined), masked)]
         require(hits == [address], "Complete object block is not independently unique")
         anchors = {}
         for anchor in block["anchors"]:
@@ -285,12 +281,11 @@ class Audit:
                     0 <= relocation.offset <= len(section.data) - 4,
                     "Unsupported or truncated data table relocation")
         mask = {r.offset + k for r in section.relocs for k in range(4)}
-        pattern = b"(?=" + libmatch.pattern(section.data, mask) + b")"
         hits = []
         for pe_section in self.original.pe.sections:
             base = self.original.base + pe_section.VirtualAddress
             data = self.original.read(base, pe_section.SizeOfRawData)
-            hits.extend(base + m.start() for m in re.finditer(pattern, data, re.S))
+            hits.extend(base + hit for hit in libmatch.placements(data, section.data, mask))
         require(hits == [address], "Complete data table is not independently unique")
         functions = {a["symbol"]: self.unique_anchor(a) for a in table["function_anchors"]}
         pointers = table["target_pointers"]
@@ -346,6 +341,27 @@ class Audit:
         require(bytes(linked) == self.original.read(address, len(linked)),
                 "Relocated assembly section differs")
 
+    def local_call(self, entry):
+        """Prove either end of a call to a static function in the same archive member."""
+        direction, = (key for key in ("caller", "callee") if key in entry)
+        peer = {"library": entry["library"], "object": entry["object"],
+                "symbol": entry[direction]["symbol"], "address": entry[direction]["address"]}
+        self.unique_anchor(peer)
+        caller, callee = (peer, entry) if direction == "caller" else (entry, peer)
+        _, _, _, (_, section, start, end) = self.object(caller)
+        _, _, _, (target, _, _, _) = self.object(callee)
+        require(target.storage == 3 and caller["address"] != callee["address"],
+                "Expected a distinct member-local callee")
+        calls = [(r.offset - start, r.symbol, struct.unpack_from("<i", section.data, r.offset)[0])
+                 for r in section.relocs if r.type == coff.REL_REL32 and
+                 start <= r.offset <= end - 4 and r.symbol == target.index]
+        hit = int(caller["address"], 16) - self.base
+        anchors = {target.index: int(callee["address"], 16)}
+        require(calls and 0 <= hit <= len(self.text) - (end - start) and
+                libmatch.match_local_calls(self.text, self.base, [hit], calls, anchors),
+                "Member-local call does not resolve to the named callee")
+        return {target.name: anchors[target.index]}
+
     def target(self, entry):
         address = int(entry["address"], 16)
         bindings = {}
@@ -357,6 +373,16 @@ class Audit:
             bindings = self.object_block(entry)
         elif entry["kind"] == "data_table":
             bindings = self.data_table(entry)
+        elif entry["kind"] == "local_call":
+            bindings = self.local_call(entry)
+        elif entry["kind"] == "code_pointer":
+            # A verified global symbol in names.csv can identify a tiny CRT
+            # body, but only if it occupies a complete relocation-free section.
+            _, _, _, (symbol, section, start, end) = self.object(entry)
+            require(symbol.storage == coff.STORAGE_EXTERNAL and start == 0 and
+                    end == len(section.data) and not section.relocs and
+                    self.original.decorated_addresses.get(symbol.name) == {address},
+                    "Expected one verified code pointer to a complete archive section")
         elif entry["kind"] in ("incoming", "global"):
             symbol = entry["symbol"] if entry["kind"] == "incoming" else entry["global_symbol"]
             target = entry["address"] if entry["kind"] == "incoming" else entry["global_address"]

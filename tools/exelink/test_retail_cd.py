@@ -14,13 +14,12 @@ import retail_cd
 from test_verify_vtable import pe_image
 
 
-def native_debug_image():
+def native_debug_image(end=retail_cd.MAPPED_END):
     """Make a PE with a fixed raw extent and three ordered LINK streams."""
     image = bytearray(pe_image()[:0x200])
-    image.extend(bytes(retail_cd.MAPPED_END - len(image)))
+    image.extend(bytes(end - len(image)))
     opt = 0x80 + 24
     section = opt + 224
-    end = retail_cd.MAPPED_END
     struct.pack_into("<I", image, opt + 92, 16)
     struct.pack_into("<II", image, opt + 96 + 6 * 8, 0x1008, 84)
     struct.pack_into("<IIII", image, section + 8, end - 0x1000, 0x1000, end - 0x1000, 0x1000)
@@ -84,6 +83,26 @@ class RetailCdTests(unittest.TestCase):
         self.assertIn(".rdata: differing bytes 1, first file offset 0x1000", message)
         self.assertIn(".rdata padding: differing bytes 1", message)
         self.assertIn(".rdata virtual size: 264 (CD 256)", message)
+
+    def test_comparison_aligns_sections_of_another_extent(self):
+        reference = retail_cd.reconstruct_metadata(native_debug_image(), native=True)
+        shorter = native_debug_image(retail_cd.MAPPED_END - 0x1000)
+        with self.assertRaisesRegex(ValueError, "expected the native CD 1.001 section layout"):
+            retail_cd.reconstruct(shorter, native=True)
+        with patch.object(retail_cd, "RETAIL_SHA256", hashlib.sha256(reference).hexdigest()):
+            with self.assertRaisesRegex(ValueError, "whole-file SHA-256") as error:
+                retail_cd.reconstruct(shorter, native=True, reference=reference)
+        message = str(error.exception)
+        self.assertIn(".rdata virtual size", message)
+        self.assertIn(".rdata.SizeOfRawData", message)
+        self.assertNotIn("trailer", message)
+        self.assertIn("4102 differing file bytes", message)
+        self.assertIn(".rdata: differing bytes 4100, first file offset 0x1021", message)
+
+    def test_address_bytes_counts_only_bytes_of_differing_addresses(self):
+        expected = struct.pack("<IIB", 0x00812000, 0x00001234, 7)
+        actual = struct.pack("<IIB", 0x00812010, 0x00001235, 8)
+        self.assertEqual(retail_cd.address_bytes(actual, expected, 0x00800000, 0x00900000), 1)
 
     def test_comparison_rejects_a_different_edition(self):
         with self.assertRaisesRegex(ValueError, "original CD 1.001"):

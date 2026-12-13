@@ -1,0 +1,263 @@
+# SPDX-License-Identifier: MIT
+"""Verify the writable Diplomacy table with the Progress type change, keeping MapGen and Particle
+together and separating double literals only where retail operands prove their use."""
+import struct
+
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32
+from native_comdats import reorder
+from native_control_layout import ordinary
+from native_readonly_literals import (MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS, incoming,
+                                      read_scalar, resize_readonly, verified_operand)
+from native_rules_data import replace_section, section_by_name
+from place_reconstructed import Object
+
+
+MEMBERS = ("abstract.obj", "mapgen.obj", "particle.obj", "progress.obj", "radar.obj")
+NAMES = "_DiplomacyNameIDs"
+DIALOG = "?Diplomacy_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z"
+UPDATE = "?FUN_00658330@RadarClass@@QAEXPAUHWND__@@HPAVHouseClass@@@Z"
+FIRE = ("?Fire_Behavior_AI@ParticleClass@@QAEXXZ", 0x0062CB5B, 0x007EFB40,
+        "__real@8@3ff9a3d70a3d70a3d800", "_particle_fire_step")
+
+
+def check_addends(obj, section, boundaries, *, one_past=False):
+    """A symbol moves with its block. An addend into another block would not."""
+    symbols = {s.index: s.value for s in ordinary(obj, section, len(section.data))}
+    ends = {i: next(end for end in boundaries if pos < end)
+            for i, pos in symbols.items() if pos < len(section.data)}
+    if len(ends) != len(symbols):
+        raise ValueError("unexpected symbol outside contribution")
+    for user in obj.coff.sections:
+        if user.name.startswith(".debug$"):
+            continue
+        for reloc in user.relocs:
+            if reloc.symbol not in symbols:
+                continue
+            off = reloc.offset
+            if reloc.type != REL_DIR32 or off + 4 > len(user.data):
+                raise ValueError("unexpected data reference")
+            addend, = struct.unpack_from("<I", user.data, off)
+            end = ends[reloc.symbol]
+            if symbols[reloc.symbol] + addend >= end + int(one_past and end == len(section.data)):
+                raise ValueError("reference crosses a moved contribution")
+
+
+def radar(obj, starts, read):
+    rd = section_by_name(obj, ".rdata")
+    wr = section_by_name(obj, ".data")
+    tables = [s for s in ordinary(obj, rd, 112) if s.value >= 16]
+    buttons = list(ordinary(obj, wr, 40))
+    controls = ("Kills", "Alliance", "Chat")
+    if (rd.flags != 0x40400040 or wr.flags != 0xC0300040 or rd.relocs
+            or wr.data[8:] + rd.data[16:] != read(0x008391FC, 128) or any(wr.data[:8])
+            or sorted((s.value, s.name) for s in tables) != [
+                (16 + 32 * i, "_Diplomacy" + label + "IDs") for i, label in enumerate(controls)]
+            or sorted((s.value, s.name) for s in buttons) != [
+                (0, "?BriefingButtonShapeName@@3PBDB"), (4, "?OptionsButtonShapeName@@3PBDB"), (8, NAMES)]
+            or [(r.offset, r.type) for r in wr.relocs] != [(0, REL_DIR32), (4, REL_DIR32)]):
+        raise ValueError("unexpected Radar controls")
+    # The second dialog reference points at entry 1, not the start of the array.
+    sites = set()
+    for function, va, addend in ((DIALOG, 0x00657DF5, 0), (DIALOG, 0x0065800A, 4),
+                                 (UPDATE, 0x00658352, 0)):
+        fn = obj.externals[function]
+        if fn.section <= 0:
+            raise ValueError("missing Diplomacy reader")
+        section = obj.coff.sections[fn.section - 1]
+        offset = fn.value + va - starts[function]
+        if (not section.is_code or offset < 0 or section.data[offset:offset + 4] != struct.pack("<I", addend)
+                or read(va, 4) != struct.pack("<I", 0x008391FC + addend)):
+            raise ValueError("unexpected Diplomacy operand")
+        sites.update((section.number, i) for i, r in enumerate(section.relocs)
+                     if r.offset == offset and r.type == REL_DIR32 and obj.coff.by_index[r.symbol].name == NAMES)
+    if len(sites) != 3 or sites != incoming(obj, NAMES):
+        raise ValueError("unexpected Diplomacy references")
+
+
+def separate(obj, section, offset, entry, starts, read):
+    fn, va, target, literal, name = entry
+    existing = read_scalar(obj, literal, 8, target, read)
+    site = verified_operand(obj, fn, va, target, literal, starts, read)
+    if not existing or not site or any(s.name == name for s in obj.coff.symbols):
+        raise ValueError("unexpected pooled constant")
+    number, rank = site
+    index = obj.add_symbol(name, offset, section.number, 0, CLASS_STATIC)
+    pos, _, kind = obj.relocations[number - 1][rank]
+    obj.relocations[number - 1][rank] = (pos, index, kind)
+    return existing[2]
+
+
+def particle(obj, starts, read):
+    section = section_by_name(obj, ".rdata")
+    level, = [s for s in ordinary(obj, section, 24) if s.value >= 16]
+    if (level.value != 16 or not level.name.startswith("_?_level_scale@?1??Gas_Motion_AI@")
+            or section.data[16:] != read(0x007EFB48, 8) or section.flags != 0x40400040):
+        raise ValueError("unexpected Particle scale")
+    check_addends(obj, section, (16, 24))
+    value = separate(obj, section, 16, FIRE, starts, read)
+    struct.pack_into("<I", obj.records[level.index], 8, 24)
+    if not resize_readonly(obj, section, section.data[:16] + value + section.data[16:], False):
+        raise ValueError("cannot restore Particle scale order")
+
+
+def vegetation(obj, starts, read):
+    # Two uses share the 0.7 between 25.0 and 84.0. Leave the dirt road's
+    # independent copy in its original contribution.
+    slots = []
+    for name, va in VEGETATION:
+        symbol, section, _ = read_scalar(obj, name, 8, va, read) or (None, None, None)
+        if (not symbol or symbol.value or len(section.data) != 8 or section.flags != 0x40401040
+                or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
+            raise ValueError("unexpected Vegetation literals")
+        slots.append(section)
+    left, center, right = slots
+    key = "_mapgen_vegetation_literal"
+    if not center.number < left.number < right.number or key in obj.externals:
+        raise ValueError("unexpected Vegetation order")
+    name, va = VEGETATION[1]
+    sites = {verified_operand(obj, fn, operand, va, name, starts, read)
+             for fn, operand in VEGETATION_USERS}
+    if None in sites or len(sites) != 2:
+        raise ValueError("unexpected Vegetation references")
+    number = obj.add_data_section(obj, center)
+    index = obj.add_symbol(key, 0, number, 0, CLASS_EXTERNAL)
+    for sec, rank in sites:
+        offset, _, kind = obj.relocations[sec - 1][rank]
+        obj.relocations[sec - 1][rank] = (offset, index, kind)
+    raw = obj.build()
+    group = [number] + [s.number for s in obj.coff.sections if s.name == ".rdata" and s.number > left.number]
+    return reorder(raw, Object(raw).coff, [group])
+
+
+def mapgen(obj, starts, read):
+    section = section_by_name(obj, ".rdata")
+    size = len(section.data)
+    if size not in (352, 360) or section.flags != 0x40400040:
+        raise ValueError("unexpected MapGen data")
+    symbols = list(ordinary(obj, section, size))
+    by_pos = {s.value: s.name for s in symbols}
+    if (len(by_pos) != len(symbols) or by_pos.get(160, "").split("@")[0] != "_?_height_max"
+            or not by_pos.get(40, "").startswith("_?_angle_weight@?1??Get_Angle_Score@")
+            or not by_pos.get(48, "").startswith("_?_length_weight@?1??Get_Angle_Score@")
+            or any(i > 352 for i in by_pos)
+            or {i for i in by_pos if 40 <= i < 56} != {40, 48}
+            or section.data[40:48] != read(0x007ED6B8, 8)
+            or section.data[48:56] != read(0x007ED6B0, 8)
+            or [by_pos.get(i, "").split("@")[0] for i in (188, 192, 196)] != [
+                "_?scale", "_?_random_range", "_?_step_weight"]
+            or [by_pos.get(i) for i in range(200, 232, 8)] != [
+                f"?DAT_{va:08X}@@3NB" for va in (0x007ED990, 0x007ED740, 0x007ED748, 0x007ED750)]
+            or {i for i in by_pos if 160 < i < 232} != {188, 192, 196, 200, 208, 216, 224}
+            or section.data[160:188] != read(0x007ED688, 28)
+            or section.data[188:200] != read(0x007ED764, 12)
+            or section.data[200:208] != read(0x007ED990, 8)
+            or section.data[208:232] != read(0x007ED740, 24)):
+        raise ValueError("unexpected MapGen spread data")
+    check_addends(obj, section, (40, 48, 56, 188, 200, 208, 232, 352, size))
+    river = separate(obj, section, 240, MAPGEN_LITERALS[1], starts, read)
+    # The Init-to-Startup pass may have already separated the region weight.
+    if size == 352:
+        angle = MAPGEN_LITERALS[0]
+        weight = separate(obj, section, 200, (*angle[:4], "_mapgen_region_angle_literal"), starts, read)
+    elif by_pos.get(352) == "_mapgen_region_angle_literal" and section.data[352:] == read(0x007ED6A8, 8):
+        weight = section.data[352:]
+    else:
+        raise ValueError("missing MapRegion weight")
+
+    # The four dimension tables end at 0x007ED6A4. Get_Angle_Score
+    # reads its three doubles at the next 8-byte boundary, 0x007ED6A8.
+    src = section.data
+    data = bytearray(src[:40] + src[208:232] + src[56:188])
+    data.extend(bytes(-len(data) % 8))
+    data.extend(weight + src[48:56] + src[40:48])
+    data.extend(src[188:200])
+    data.extend(bytes(-len(data) % 8))
+    data.extend(river)
+    data.extend(src[232:352])
+    data.extend(src[200:208])
+    moved = {40: 216, 48: 208, 200: 368, 352: 200}
+    for s in symbols:
+        pos = s.value
+        if pos < 40:
+            continue
+        if pos in moved:
+            offset = moved[pos]
+        elif pos < 188:
+            offset = pos + 8
+        elif pos < 200:
+            offset = pos + 36
+        elif pos < 232:
+            offset = pos - 168
+        else:
+            offset = pos + 16
+        struct.pack_into("<I", obj.records[s.index], 8, offset)
+    if not resize_readonly(obj, section, data, False):
+        raise ValueError("cannot place MapGen literals")
+    return obj.build() if size == 352 else vegetation(obj, starts, read)
+
+
+def screen_base(progress, abstract, read):
+    """Give ProgressScreenClass the private INoticeSource base that the CD array at 0x808160
+    records (offset zero, attributes 9), sharing the earlier type record."""
+    from coffgen import rename_symbols
+    from native_inheritance import rtti_record, targets
+    from native_rtti import descriptors
+
+    old_type = "??_R0?AVProgressNotifier@@@8"
+    old_base = "??_R1A@?0A@A@ProgressNotifier@@8"
+    new_type = "??_R0?AVINoticeSource@@@8"
+    new_base = "??_R1A@?0A@8INoticeSource@@8"
+    screen = "??_R1A@?0A@A@ProgressScreenClass@@8"
+    array = "??_R2ProgressScreenClass@@8"
+    obj = Object(progress)
+    earlier = Object(abstract)
+    donor = descriptors(abstract, earlier.coff).get(new_type)
+    prior = descriptors(progress, obj.coff).get(old_type)
+    base = rtti_record(obj, old_base)
+    parents = rtti_record(obj, array)
+    if (new_type in obj.externals or new_base in obj.externals
+            or donor is None or prior is None or donor.flags != prior.flags
+            or donor.data != bytes(8) + b".?AVINoticeSource@@\0"
+            or prior.data != bytes(8) + b".?AVProgressNotifier@@\0"
+            or targets(obj, parents, (0, 4)) != [screen, old_base]
+            or parents.data != bytes(9)
+            or targets(obj, base, (0,)) != [old_type]
+            or base.data != struct.pack("<6I", 0, 0, 0, 0xFFFFFFFF, 0, 0)
+            or incoming(obj, old_type) != {(base.number, 0)}
+            or incoming(obj, old_base) != {(parents.number, 1)}):
+        raise ValueError("unexpected ProgressNotifier hierarchy")
+    private = base.data[:20] + struct.pack("<I", 9)
+    if (read(0x00808160, 9) != struct.pack("<IIB", 0x00808148, 0x00808130, 0)
+            or read(0x00808148, 8) != struct.pack("<II", 0x00836E90, 1)
+            or read(0x00808130, 24) != struct.pack("<I", 0x008177E8) + private[4:]
+            or read(0x008177EC, len(donor.data) - 4) != donor.data[4:]):
+        raise ValueError("unexpected CD progress hierarchy")
+    for section, data in ((prior, donor.data), (base, private)):
+        replace_section(obj, section, data, obj.relocations[section.number - 1])
+    result, count = rename_symbols(obj.build(), {old_type: new_type, old_base: new_base}, retarget=False)
+    if count != 2:
+        raise ValueError("incomplete progress hierarchy")
+    return result
+
+
+def stage(objects, out, rows, read):
+    members = [p for p in objects if p.name in MEMBERS]
+    if tuple(p.name for p in members) != MEMBERS:
+        return objects
+    abstract, gen, particles, progress, controls = members
+    starts = {r["symbol"]: r["address"] for r in rows}
+    try:
+        panel = Object(controls.read_bytes())
+        effects = Object(particles.read_bytes())
+        radar(panel, starts, read)
+        particle(effects, starts, read)
+        result = {progress: screen_base(progress.read_bytes(), abstract.read_bytes(), read),
+                  gen: mapgen(Object(gen.read_bytes()), starts, read),
+                  particles: effects.build()}
+    except (KeyError, ValueError):
+        return objects
+    folder = out / "native-radar"
+    folder.mkdir(parents=True, exist_ok=True)
+    for path, data in result.items():
+        (folder / path.name).write_bytes(data)
+    return [folder / p.name if p in result else p for p in objects]

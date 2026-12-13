@@ -1,4 +1,4 @@
-import subprocess, re, sys
+import subprocess, re
 files = subprocess.run("(git diff HEAD --name-only -- src include; git ls-files --others --exclude-standard -- src include) | sort -u", shell=True, capture_output=True, text=True).stdout.split()
 MARK = re.compile(r"^\s*// (FUNCTION|TEMPLATE|SYNTHETIC|LIBRARY|GLOBAL|VTABLE|STRING|SYMBOL)|^\s*// [?_]")
 def runs(text):

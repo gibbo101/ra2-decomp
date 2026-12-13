@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "geometry.h"
 #include "objtype.h"
 #include "sun.h"
@@ -16,7 +17,6 @@
 #include "builtype.h"
 #include "ccfile.h"
 #include "coord.h"
-#include "globals.h"
 #include "house.h"
 #include "mixfile.h"
 #include "rules.h"

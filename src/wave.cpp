@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
+#include "tracker.h"
 #include "rect.h"
 #include "wave.h"
 #include "_logic.h"
@@ -30,7 +31,6 @@
 #include "swizzle.h"
 #include "tactical.h"
 #include "techno.h"
-#include "tracker.h"
 #include "vector.h"
 #include "warhead.h"
 #include "weapon.h"

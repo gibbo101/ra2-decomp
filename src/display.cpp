@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "_rect.h"
 #include "rect.h"
 #include "geometry.h"
 #include "display.h"
@@ -15,6 +14,7 @@
 #include "_map.h"
 #include "_mixfile.h"
 #include "_palette.h"
+#include "_rect.h"
 #include "_rtti.h"
 #include "_rules.h"
 #include "_surface.h"

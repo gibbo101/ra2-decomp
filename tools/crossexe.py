@@ -53,6 +53,7 @@ import pefile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from coff import CoffObject  # noqa: E402
+import masked_search  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build/crossexe"
@@ -61,6 +62,7 @@ RECOVERED = ROOT / "reference/redalert2-decomp/src/recovered"
 CHECK_1006 = ROOT / "reference/ra2-help/for-mischa85-RedAlert2/1006_check.csv"
 LEVELS = ("exact", "disp", "loose")
 PAD = (0x90, 0xCC)
+NUMBER = re.compile(r"0x[0-9a-f]+|\b\d+\b")
 MAX_REFS = 12
 MARKER = re.compile(r"^\s*//\s*(?:FUNCTION|TEMPLATE|SYNTHETIC|LIBRARY):\s*GAMEMD\s+0x[0-9A-Fa-f]+")
 HELPER_PREFIX = re.compile(r"^(static inline |inline static |static __inline |__inline |static |inline )"
@@ -127,23 +129,34 @@ def masked_offsets(body: bytes, relocs: set[int], level: str) -> set[int]:
 
 def pattern(body: bytes, masked: set[int]) -> re.Pattern:
     """A regex matching body at every position, overlapping ones included, with masked bytes free."""
-    parts = (b"." if k in masked else re.escape(body[k:k + 1]) for k in range(len(body)))
-    return re.compile(b"(?=" + b"".join(parts) + b")", re.S)
+    return re.compile(b"(?=" + masked_search.pattern(body, masked) + b")", re.S)
 
 
 def grade(code: bytes, t0: int, body: bytes, relocs: set[int]) -> dict[int, str]:
     """{address: strongest level} of every place in code that body matches at some strength."""
+    # Each weaker level includes every stronger hit. Search once at the weakest
+    # level, then test only those positions against the stricter patterns.
+    masks = [masked_offsets(body, relocs, level) for level in LEVELS]
+    positions = masked_search.placements(code, body, masks[-1])
+    weakest = masks.index(masks[-1])
+    if weakest == 0:
+        return {t0 + start: LEVELS[0] for start in positions}
+    stricter = [pattern(body, mask) for mask in masks[:weakest]]
     seen: dict[int, str] = {}
-    for level in LEVELS:
-        for m in pattern(body, masked_offsets(body, relocs, level)).finditer(code):
-            seen.setdefault(t0 + m.start(), level)
+    for start in positions:
+        for level, matcher in zip(LEVELS, stricter):
+            if matcher.match(code, start):
+                seen[t0 + start] = level
+                break
+        else:
+            seen[t0 + start] = LEVELS[weakest]
     return seen
 
 
 def mnemonics(body: bytes, va: int = 0) -> list[str]:
     """Each instruction as mnemonic and operands, with every number replaced by N."""
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    return [f"{i.mnemonic} {re.sub(r'0x[0-9a-f]+|\b\d+\b', 'N', i.op_str)}" for i in md.disasm(body, va)]
+    return [f"{i.mnemonic} {NUMBER.sub('N', i.op_str)}" for i in md.disasm(body, va)]
 
 
 def shape_ratio(want: list[str], got: list[str], floor: float) -> float | None:
@@ -356,13 +369,14 @@ def compile_bodies(src: Path, wanted, overlay: Path | None, extern: bool, keep: 
                 source.unlink(missing_ok=True)
 
 
-def search(exes: list[Exe], body: bytes, relocs: set[int]) -> dict[str, list[tuple[int, str, bool, list]]]:
-    """{exe key: [(address, level, at a start, references)]}, strongest level first."""
+def search(exes: list[Exe], body: bytes, relocs: set[int], *,
+           defer_refs: bool = False) -> dict[str, list[tuple[int, str, bool, list | None]]]:
+    """Hits strongest first. The CLI defers image-wide reference scans until it prints a hit."""
     result = {}
     for e in exes:
         seen = grade(e.code, e.t0, body, relocs)
         order = sorted(seen.items(), key=lambda kv: (LEVELS.index(kv[1]), kv[0]))
-        result[e.key] = [(va, level, e.is_start(va), e.refs(va)) for va, level in order]
+        result[e.key] = [(va, level, e.is_start(va), None if defer_refs else e.refs(va)) for va, level in order]
     return result
 
 
@@ -438,6 +452,8 @@ def describe(e: Exe, hits, max_hits: int, twins: bool = False) -> list[str]:
     for va, level, start, refs in (starts + [h for h in hits if not h[2]])[:max_hits]:
         tag = "start" if start else f"inside {label(e, e.containing(va), False)}"
         lines.append(f"    0x{va:08X} {level:<5} {tag} {e.names.get(va, '')}".rstrip())
+        if refs is None:
+            refs = e.refs(va)
         for site, kind in refs[:MAX_REFS]:
             holder = e.containing(site) if kind != "data" else None
             lines.append(f"        {kind:<8} from 0x{site:08X}" + (f" in {label(e, holder, twins)}" if holder else ""))
@@ -465,7 +481,7 @@ def report(exes: list[Exe], bodies, args) -> None:
                 print(f"  {i.address:08X}: {i.bytes.hex():<20} {i.mnemonic} {i.op_str}")
         if len(body) < 8:
             print("  (short body: hits are weak evidence)")
-        res = search(exes, body, relocs)
+        res = search(exes, body, relocs, defer_refs=True)
         for e in exes:
             print("\n".join(describe(e, res[e.key], args.max_hits, args.twins)))
             if args.near and not any(h[2] for h in res[e.key]):
@@ -487,13 +503,14 @@ def sweep(exes: list[Exe], src: Path, args) -> None:
         return
     print(f"## {src.name}: {len(bodies)} bodies ({', '.join(sorted(names))})")
     for sym, full, body, relocs in bodies:
-        starts = {k: [h for h in v if h[2]] for k, v in search(exes, body, relocs).items()}
+        starts = {k: [h for h in v if h[2]] for k, v in search(exes, body, relocs, defer_refs=True).items()}
         found = any(starts.get(k) for k in ("game", "ts"))
         tally = " ".join(f"{k}:{len(v)}" for k, v in starts.items())
         print(f"  {'*' if found else ' '} {full} ({len(body)} B) starts {tally}")
         if found:
             for e in exes:
-                for va, level, _, refs in starts[e.key][:4]:
+                for va, level, _, _ in starts[e.key][:4]:
+                    refs = e.refs(va)
                     holders = callers(e, va)
                     print(f"      {e.key} 0x{va:08X} {level} {e.names.get(va, '')}; {len(refs)} refs, callers "
                           f"{', '.join(label(e, h, args.twins) for h in holders[:5])}")
