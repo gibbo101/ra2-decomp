@@ -38,6 +38,93 @@ def order_run(slots, alignment):
     return positions
 
 
+def wide_positions(slots):
+    """Keep the wait, chat, channel and player runs at their CD distances from ChanListQueue."""
+    # The locale dictionary follows the channel queue at offset 12800.
+    # Preserve the detached timer and the entire guard through the OLE slot.
+    origin = 0xB76520 - 12800
+    fixed = {0xB78608: (1848, 8), 0xB78600: (13632, 1), 0xB76AF0: (13633, 3),
+             0xB76AF4: (13636, 4), 0xB76188: (13640, 12), 0: (13652, 4)}
+    widths = {0xB73684: 72, 0xB73BE8: 268, 0xB73E40: 4, 0xB73E44: 8192,
+              0xB75E58: 260, 0xB76520: 12, 0xB766C0: 512, 0xB76E40: 2368,
+              0xB77900: 12, 0xB77AD0: 512, 0xB785C0: 64, 0xB78620: 512}
+    retained = {}
+    pending = []
+    end = 0
+    for va in sorted(slots):
+        offset, size = slots[va]
+        if va < end or size <= 0 or size != widths.pop(va, size):
+            return {}
+        end = va + size
+        if va in fixed:
+            if (offset, size) != fixed.pop(va):
+                return {}
+        elif (0xB73680 <= va < 0xB766C0 and va != 0xB73BE8) or 0xB76AC0 <= va < 0xB77AD0:
+            offset = va - origin
+        elif (0xB766C0 <= va < 0xB76AC0 or 0xB77AD0 <= va < 0xB77EB0
+              or va in (0xB73BE8, 0xB785C0, 0xB78620)):
+            pending.append((va, size))
+            continue
+        else:
+            return {}
+        if offset in retained:
+            return {}
+        retained[offset] = va, size
+    if widths or fixed or sum(size for _, size in slots.values()) != 18510:
+        return {}
+
+    # The guard splits the selection array's CD span. Place the larger
+    # displaced buffers first and keep the smaller records in CD order.
+    pending.sort(key=lambda item: -item[1] if item[1] > 8 else 0)
+    result = {}
+    cursor = 0
+    for limit in [*sorted(retained), 18604]:
+        if limit - cursor >= 8:
+            cursor = fill_window(cursor, limit, pending, result)
+        if not 0 <= limit - cursor <= 4:
+            return {}
+        if limit in retained:
+            va, size = retained[limit]
+            result[va] = limit
+            cursor = limit + size
+    return {} if pending else result
+
+
+def fill_window(cursor, limit, pending, result):
+    """Fit whole records without exceeding the next retained definition."""
+    while cursor < limit:
+        for i, (va, size) in enumerate(pending):
+            alignment = min(8, size & -size)
+            start = (cursor + alignment - 1) & -alignment
+            if start + size <= limit:
+                result[va] = start
+                cursor = start + size
+                pending.pop(i)
+                break
+        else:
+            break
+    return cursor
+
+
+def wide_order(symbols, ends, entries):
+    """Recognise the 18,604-byte layout with the timer at 1848 and the OLE slot at 13652."""
+    if len(symbols) != 236 or len(entries) != 235 or ends[-1] != 18604:
+        return []
+    bindings = {normal_name(name): (va, size) for va, size, name in entries}
+    # The OLE initializer has no CD binding. Its four-byte slot is immovable.
+    bindings["?g_OLEInitializer@@3VOLEInitializer@@A"] = (0, 4)
+    slots = {}
+    members = {}
+    for symbol, end in zip(symbols, ends):
+        va, size = bindings.get(normal_name(symbol.name), (None, 0))
+        if va is None or va in slots or not 0 < size <= end - symbol.value:
+            return []
+        slots[va] = symbol.value, size
+        members[va] = symbol
+    positions = wide_positions(slots)
+    return [(members[va], offset) for va, offset in positions.items()]
+
+
 def order(raw, entries):
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
@@ -66,6 +153,12 @@ def order(raw, entries):
     table, = struct.unpack_from("<I", raw, 8)
     run = []
     ends = [s.value for s in symbols[1:]] + [len(section.data)]
+    if len(section.data) == 18604:
+        positions = wide_order(symbols, ends, entries)
+        if positions:
+            for member, offset in positions:
+                struct.pack_into("<I", result, table + 18 * member.index + 8, offset)
+            return bytes(result)
     for symbol, end in zip(symbols, ends):
         if end <= symbol.value:
             return raw
