@@ -241,6 +241,12 @@ class NativeBSSGroupTests(unittest.TestCase):
             for va in (0xA83D4C, 0xA83D50, 0xA83E00, 0xA83ED0, 0xA8B230, 0xA8B238,
                        0xA8E314, 0xA8E3A8, 0xA8E7A8, 0xA8E7B0):
                 self.assertEqual(values[f"_{va:x}"] - values["_a83ce0"], va - 0xA83CE0)
+            if run == native_bss_groups.GLOBALS_PACKED:
+                for va in (0xA83CD4, 0xA83CDC, 0xA83DB8, 0xA83DBC, 0xA83E30, 0xA83E48,
+                           0xA83EC8, 0xA83ECC, 0xA8B1DC, 0xA8E8C4, 0xA8E8C8):
+                    self.assertEqual(values[f"_{va:x}"] - values["_a83ce0"], va - 0xA83CE0)
+                wrong = [(va, 8 if va == 0xA83DBC else width, name) for va, width, name in entries]
+                self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
             self.assertEqual(values[f"_{tail[-1][1]:x}"], run[1])
             self.assertEqual(native_bss_groups.order_groups(ordered, entries, run), ordered)
             wrong = [(va, 12504 if va == 0xA8B238 else width, name) for va, width, name in entries]
