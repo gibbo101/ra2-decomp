@@ -220,6 +220,37 @@ def channel_groups(groups):
     return [groups[0], [server, poll], [request, column], *groups[3:8], [clan, name]]
 
 
+def complete_channel(groups, start, end):
+    """Reunite the two channel groups left just beyond the fallback run."""
+    # Bring the slope and sound list back into the channel run. Preserve the
+    # columns, detached guard, OLE initializer and final counter pair.
+    by_offset = {group[0][1].value: group for group in groups}
+    if not {12872, 13000, 13008, 15216, 15224, 15232, 15248, 17688} <= by_offset.keys():
+        return []
+    channel = [group for pos, group in by_offset.items()
+               if pos < 12872 or pos == 13000 or 15224 <= pos < 15248]
+    prefix = channel_groups(sorted(channel, key=lambda group: group[0][0]))
+    if not prefix or len(prefix) != len(channel):
+        return []
+    retained = {pos: group for pos, group in by_offset.items() if 13008 <= pos < 15216 or 15248 <= pos < 17688}
+    cursor = 13008
+    for group in reversed(prefix):
+        cursor -= sum(size for _, _, size in group)
+        retained[cursor] = group
+    # Use the queue origin to place the server vector beside the refresh
+    # timer. Fit the clan and owner records before the small groups.
+    remaining = {pos: group for pos, group in by_offset.items()
+                 if 12872 <= pos < 13000 or pos == 15216 or pos >= 17688}
+    for pos, va, size in ((12984, 0x00B778D8, 16), (17800, 0x00B778C8, 8)):
+        group = remaining.pop(pos, [])
+        if len(group) != 1 or group[0][0] != va or group[0][2] != size:
+            return []
+        retained[12800 + va - 0x00B76520] = group
+    displaced = list(remaining.values())
+    displaced.sort(key=lambda group: -sum(size for _, _, size in group))
+    return pack_groups(displaced, retained, start, end)
+
+
 def locale_groups(groups, start, end, source):
     """Keep the locale queue and its dictionaries together in the channel interval."""
     # Use the channel fallback's queue slot as the origin for CD spacing.
@@ -280,6 +311,7 @@ def wol_groups(size):
 # In the 18604-byte layout, two different keys/timer positions can prevent
 # the full WOL pass. The channel-list interval has the same boundaries in both.
 WOL_CHANNEL_RUN = (11216, 15216, 0x00B76468, 0x00B73DF8)
+WOL_CHANNEL_TAIL = (12504, 17976, 0x00B76468, 0x00B77A04)
 WOL_CHANNEL_FIXED = {
     13448: ((0x00B77DE8, 4), (0x00B77A94, 44)),
     13632: ((0x00B78600, 1), (0x00B76AF0, 3), (0x00B76AF4, 4)),
@@ -378,7 +410,8 @@ def order_groups(raw, entries, run, retained=None):
     section, = sections
     fixed = retained or {}
     wol = run == RUNS["wonline.obj"]
-    channel = run == WOL_CHANNEL_RUN
+    tail = run == WOL_CHANNEL_TAIL
+    channel = run == WOL_CHANNEL_RUN or tail
     if channel:
         if len(section.data) != 18604:
             return raw
@@ -417,7 +450,7 @@ def order_groups(raw, entries, run, retained=None):
         run = LOCALE_RUNS[source]
         start, end, first, *last = run
     alignment = section_alignment(raw, section.number)
-    if source is not None and alignment != 8:
+    if (source is not None or tail) and alignment != 8:
         return raw
     header = 20 + 40 * (section.number - 1)
     if (not section.flags & 0x80 or section.relocs or struct.unpack_from("<I", raw, header + 20)[0]
@@ -472,6 +505,13 @@ def order_groups(raw, entries, run, retained=None):
                                    for group in groups[:9] for _, symbol, size in group):
             return raw
         groups = locale_groups(groups, start, end, source)
+    elif tail:
+        if any(bindings[normal_name(symbol.name)][1] != size
+               for group in groups for _, symbol, size in group
+               if symbol.value < 12872 or 15224 <= symbol.value < 15248
+               or 13000 <= symbol.value < 13008):
+            return raw
+        groups = complete_channel(groups, start, end)
     elif fixed:
         groups = fit_groups(groups, fixed, start, end)
     else:
@@ -523,6 +563,7 @@ def stage(objects, out, by_owner):
                                            (280, 456, 0x00B0B4F8, 0x00B0B408))
             if path.name == "wonline.obj":
                 ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
+                ordered = order_groups(ordered, by_owner[path.name], WOL_CHANNEL_TAIL)
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
                 path.parent.mkdir(parents=True, exist_ok=True)

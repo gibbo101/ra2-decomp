@@ -281,6 +281,38 @@ class NativeBSSGroupTests(unittest.TestCase):
         wrong = [(va, 128 if va == 0xB76568 else width, name) for va, width, name in entries]
         self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
 
+    def test_wol_channel_fallback_rejoins_the_slope_and_sound_groups(self):
+        slots = {}
+        offset = 12504
+        for address, width in (
+                (0xB76468, 4), (0xB76568, 132), (0xB7646C, 4), (0xB76604, 4), (0xB76478, 12),
+                (0xB766B8, 4), (0xB76488, 136), (0xB76520, 12), (0xB768F8, 4), (0xB76530, 56),
+                (0xB76980, 96), (0xB77830, 16), (0xB778D8, 16), (0xB765EC, 4), (0xB768FC, 4),
+                (0xB765F0, 4)):
+            slots[f"_{address:x}"] = offset, address, width
+            offset += width
+        slots.update({
+            "_counter": (15216, 0xB75F5C, 8), "_slope": (15224, 0xB76460, 8),
+            "_sound": (15232, 0xB76510, 12), "_icon": (15244, 0xB778D0, 4),
+            "_after": (15248, 0xB768C0, 56),
+            "_owner": (17688, 0xB777B0, 108), "_timer": (17800, 0xB778C8, 4),
+            "_alloc": (17808, 0xB778F0, 4), "_users": (17816, 0xB77900, 12),
+            "_filter": (17832, 0xB779BC, 4), "_allow": (17840, 0xB779F0, 4),
+            "_clan1": (17844, 0xB77A04, 132), "_end": (17976, 0xB77AC0, 4),
+        })
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        raw = self.group_fixture(slots, 18604)
+        run = native_bss_groups.WOL_CHANNEL_TAIL
+        ordered = native_bss_groups.order_groups(raw, entries, run)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        for name in ("_slope", "_sound", "_b76468", "_b76568", "_b765ec", "_b765f0", "_timer", "_b778d8"):
+            self.assertEqual(values[name] - values["_b76520"], slots[name][1] - 0xB76520)
+        self.assertEqual(values["_after"], 15248)
+        self.assertEqual(values["_end"], 17976)
+        self.assertEqual(native_bss_groups.order_groups(ordered, entries, run), ordered)
+        wrong = [(va, 8 if va == 0xB76510 else width, name) for va, width, name in entries]
+        self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
+
     def test_wol_locale_order_preserves_the_queue_and_displaced_groups(self):
         slots = {
             "_locales": (1632, 0x00B76530, 56),
