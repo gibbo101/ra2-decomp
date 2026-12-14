@@ -565,6 +565,7 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_base_layout.stage(objects, out, rows, read_retail)
     objects = native_wol_data.stage(objects, out, placement, rows)
     if read_retail is not None:
+        objects = native_network_ports.stage_ipx(objects, out, read_retail)
         objects = native_control_layout.stage(objects, out, rows, read_retail)
         objects = native_radar_layout.stage(objects, out, rows, read_retail)
     objects = native_empty_strings.stage(objects, out, placement, read_retail)
