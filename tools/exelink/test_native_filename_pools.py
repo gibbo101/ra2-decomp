@@ -17,21 +17,60 @@ RUN = [(name, data) for name, data in zip(NAMES, PAYLOADS)]
 CD = b"aa\0\0bcde\0\0\0\0"
 
 
+def string_object(writer):
+    raw = bytearray(writer.build())
+    table, = struct.unpack_from("<I", raw, 8)
+    for index, name, *_ in read_symbols(raw):
+        if name.startswith("??_C@"):
+            struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+    return raw
+
+
 def fixture(order, *, reference=False):
     writer = ObjectWriter()
     for i in order:
         writer.sections.append((".data", WRITABLE_STRING, PAYLOADS[i], [NAMES[i]], True))
     if reference:
         writer.sections.append((".text", 0x60300020, bytes(4), ["_load"], False, [(0, NAMES[0], REL_DIR32)]))
-    raw = bytearray(writer.build())
-    table, = struct.unpack_from("<I", raw, 8)
-    for index, name, *_ in read_symbols(raw):
-        if name in NAMES:
-            struct.pack_into("<H", raw, table + 18*index + 14, 0)
-    return raw
+    return string_object(writer)
 
 
 class FilenamePoolTests(unittest.TestCase):
+    def test_game_dialog_checks_pcx_targets_and_aligned_label_block(self):
+        from native_filename_pools import order_game_dialog
+
+        writer = ObjectWriter()
+        names = [f"??_C@file{i}" for i in range(15)]
+        relocs = [(4 * i, name, REL_DIR32) for i, name in enumerate(names)]
+        writer.sections.append((".data", 0xC0300040, bytes(60), ["_icons"], False, relocs))
+        retail = {}
+        for i in reversed(range(15)):
+            address = 0x00835C90 + 12 * i
+            retail[0x00844AE8 + 4 * i] = struct.pack("<I", address)
+            retail[address] = f"icon{i}.pcx\0".encode()
+            writer.sections.append((".data", WRITABLE_STRING, retail[address], [names[i]], True))
+        labels = [f"dialog-label-{i:02}\0".encode() for i in range(48)]
+        labels.extend(f"longer-game-dialog-label-{i:05}\0".encode() for i in range(3))
+        block = b"".join(s + bytes(-len(s) % 4) for s in labels)
+        retail[0x008228AC] = block
+        for i, label in enumerate(labels):
+            writer.sections.append((".data", WRITABLE_STRING, label, [f"??_C@label{i}"], True))
+        raw = string_object(writer)
+
+        def read(address, size):
+            return retail[address][:size]
+
+        ordered = order_game_dialog(raw, read)
+        obj = CoffObject(ordered)
+        self.assertEqual([s.data for s in obj.sections[15:-1]], labels)
+        self.assertEqual([obj.by_index[r.symbol].name for r in obj.sections[-1].relocs], names)
+        self.assertEqual(order_game_dialog(ordered, read), ordered)
+        retail[0x008228AC] = block[:-1] + b"!"
+        self.assertEqual(order_game_dialog(raw, read), raw)
+        retail[0x008228AC] = block
+        retail[0x00844AE8] = retail[0x00844AEC]
+        self.assertEqual(order_game_dialog(raw, read), raw)
+
     def test_dialog_literals_move_as_verified_sections(self):
         from native_filename_pools import order_dialog_literals
 
@@ -42,11 +81,8 @@ class FilenamePoolTests(unittest.TestCase):
         retail = {a: s + bytes(-len(s) % 4) for a, s in zip(addresses, parts)}
         for i, payload in enumerate(parts):
             writer.sections.append((".data", WRITABLE_STRING, payload, [f"??_C@{i}"], True))
-        raw = bytearray(writer.build())
-        table, = struct.unpack_from("<I", raw, 8)
-        for index, name, *_ in read_symbols(raw):
-            if name.startswith("??_C@"):
-                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+        raw = string_object(writer)
+
         def read(address, size):
             return retail[address][:size]
 
