@@ -186,6 +186,7 @@ LOCALE_RUNS = {
     11496: (1336, 13488, 0x00B76530, 0x00B77A94),
     11528: (1632, 13496, 0x00B76530, 0x00B77A94),
     12816: (1632, 13496, 0x00B76530, 0x00B77A94),
+    12936: (12512, 13216, 0x00B7617C, 0x00B76AEC),
     12928: (12536, 13216, 0x00B76460, 0x00B76AC0),
 }
 LOCALE_GROUPS = (
@@ -255,6 +256,8 @@ def locale_groups(groups, start, end, source):
     """Keep the locale queue and its dictionaries together in the channel interval."""
     # Use the channel fallback's queue slot as the origin for CD spacing.
     offsets = {va: (12800 + ((va - 0x00B76520) & -8), size) for va, size in LOCALE_GROUPS}
+    if source == 12936:
+        return compact_channel_groups(groups)
     if source == 12928:
         prefix = channel_groups(groups)
         if not prefix:
@@ -296,6 +299,178 @@ def locale_groups(groups, start, end, source):
     pending.sort(key=lambda group: (-sum(size for _, _, size in group),
                                     min(va for va, _, _ in group)))
     return pack_groups(pending, retained, start, end)
+
+
+WOL_USERS = (14192, 18592, 0x00B76B10, 0x00B77E28)
+WOL_DETAILS = (15104, 18384, 0xB77E2C, 0xB7790C)
+
+
+def user_groups(groups, start, end):
+    """Use the channel queue as the origin for the compact WOL user records."""
+    widths = {
+        0xB76B10: 272, 0xB76E40: 2368, 0xB777B0: 112, 0xB77820: 16,
+        0xB77830: 16, 0xB778C8: 8, 0xB778D8: 16, 0xB778E8: 8,
+        0xB778F0: 8, 0xB77900: 16, 0xB779B0: 16, 0xB779C8: 8,
+        0xB779E0: 16, 0xB77AC0: 8,
+    }
+    retained = {}
+    pending = []
+    for group in groups:
+        va = group[0][0]
+        if va not in widths:
+            pending.append(group)
+            continue
+        if sum(size for _, _, size in group) != widths.pop(va):
+            return []
+        retained[12800 + va - 0xB76520] = group
+    if widths:
+        return []
+    # Fit the two large buffers before the smaller residual groups.
+    pending.sort(key=lambda group: (-sum(size for _, _, size in group), group[0][0]))
+    return pack_groups(pending, retained, start, end)
+
+
+def user_details(groups, bindings):
+    """Restore the buddy and player-list records within the compact user run."""
+    # The queue at offset 12800 establishes the same origin as user_groups.
+    origin = 0xB76520 - 12800
+    records = {
+        0xB76E24: 4, 0xB76E28: 12, 0xB77790: 4, 0xB777A0: 12,
+        0xB7782C: 4, 0xB77840: 128, 0xB778CC: 4, 0xB778F8: 4,
+        0xB7790C: 32, 0xB7792C: 4, 0xB77930: 128,
+        0xB779BC: 4, 0xB779C4: 4, 0xB779CC: 4, 0xB779DC: 4,
+        0xB779F0: 4, 0xB779F4: 4,
+    }
+    # The squad name and clan array do not both fit before the ladder
+    # dictionary. Keep them in the two open runs around it. The remaining
+    # counters fit between the selected buddy, lookup queue and server.
+    pending = {
+        0xB77DC8: (15128, 4), 0xB77E58: (15132, 4), 0xB77E30: (17504, 16),
+        0xB77DCC: (17528, 4), 0xB77CD0: (17548, 4), 0xB77DC0: (17824, 1),
+        0xB779D4: (18080, 4), 0xB779F8: (18096, 12),
+        0xB77A04: (18136, 132), 0xB77A94: (18340, 44),
+    }
+    placed = {}
+    for group in groups:
+        for va, symbol, _ in group:
+            width = bindings[normal_name(symbol.name)][1]
+            if va in records:
+                offset, expected = va - origin, records.pop(va)
+            elif va in pending:
+                offset, expected = pending.pop(va)
+            else:
+                offset, expected = symbol.value, width
+            if width != expected or offset in placed:
+                return []
+            placed[offset] = va, symbol, width
+    if records or pending:
+        return []
+    order = sorted(placed)
+    result = []
+    for start, end in zip(order, order[1:] + [WOL_DETAILS[1]]):
+        va, symbol, width = placed[start]
+        alignment = min(8, end & -end)
+        if (start + width + alignment - 1) & -alignment != end:
+            return []
+        result.append((va, symbol, end - start))
+    return [result]
+
+
+def compact_channel_groups(groups):
+    """Restore the channel and clan sequence in the 18,596-byte WOL block."""
+    expected = (
+        ((0xB7617C, 4), (0xB76568, 132)),
+        ((0xB76184, 4), (0xB779D0, 4)),
+        ((0xB76438, 4), (0xB76604, 4)),
+        ((0xB76460, 8),),
+        ((0xB76468, 4), (0xB766B8, 4)),
+        ((0xB7646C, 4), (0xB768F8, 4)),
+        ((0xB76470, 4), (0xB768FC, 4)),
+        ((0xB76478, 12), (0xB76904, 4)),
+        ((0xB76488, 136),),
+        ((0xB76510, 12), (0xB778D0, 4)),
+        ((0xB76520, 12), (0xB7690C, 4)),
+        ((0xB76530, 56),),
+        ((0xB765EC, 4), (0xB76910, 4)),
+    )
+    if (len(groups) != 22 or tuple(tuple((va, size) for va, _, size in group)
+                                  for group in groups[:13]) != expected
+            or tuple((group[0][0], sum(size for _, _, size in group))
+                     for group in groups[13:]) != LOCALE_GROUPS[1:] + ((0xB768C0, 56), (0xB76900, 8))):
+        return []
+    # The clan array is paired with a request time in the object. On CD it
+    # follows UserLocales and ends at the Wstring preceding the lookup queue.
+    request, clan = groups[0]
+    server, team = groups[4]
+    poll, column = groups[5]
+    name, flag = groups[12]
+    return [groups[20], groups[2], [request, flag], groups[1], [team, column], groups[21],
+            groups[3], [server, poll], *groups[6:12], [clan, name], *groups[13:20]]
+
+
+WOL_PREFIX = (0, 12512, 0x00B736EC, 0x00B779C0)
+
+
+def wol_prefix(groups, bindings):
+    """Place the wait handles, buddy list and channel arrays through the readiness dialog."""
+    # The compact channel queue places 0xB76520 at offset 12800. Use the same
+    # origin here and leave the timer and detached kick message where VC6 put them.
+    origin = 0xB76520 - 12800
+    fixed = {0xB78608: (1552, 8), 0xB778F4: (1568, 4), 0xB785C0: (1572, 64)}
+    runs = {
+        0xB73680: 4, 0xB73684: 72, 0xB736CC: 32, 0xB736EC: 4, 0xB736F0: 4,
+        0xB736F4: 4, 0xB736F8: 12, 0xB73704: 4, 0xB73708: 12,
+        0xB73AA8: 12, 0xB73AB4: 4, 0xB73AB8: 4, 0xB73AC0: 8, 0xB73ACC: 4,
+        0xB73AD0: 4, 0xB73AE0: 4, 0xB73AE4: 4, 0xB73AE8: 12, 0xB73AF8: 56,
+        0xB73B30: 4, 0xB73B34: 128, 0xB73BB4: 32, 0xB73BD8: 12,
+        0xB73DF8: 16, 0xB73E08: 4, 0xB73E10: 12, 0xB73E1C: 32, 0xB73E3C: 4, 0xB73E40: 4,
+        0xB73E44: 8192, 0xB75E48: 8, 0xB75E50: 4, 0xB75E58: 260,
+        0xB75F5C: 4, 0xB75F60: 8, 0xB75F68: 4,
+    }
+    retained = {}
+    pending = []
+    for group in groups:
+        for va, symbol, slot in group:
+            width = bindings[normal_name(symbol.name)][1]
+            if va in fixed:
+                if (symbol.value, width) != fixed.pop(va):
+                    return []
+                retained[symbol.value] = (va, symbol, width)
+            elif va in runs:
+                if width != runs.pop(va):
+                    return []
+                retained[va - origin] = (va, symbol, width)
+            else:
+                if not 0xB73680 <= va <= 0xB78620 or width not in (4, 8, 32, 64, 128, 256, 268, 512):
+                    return []
+                pending.append((va, symbol, width))
+    if fixed or runs or sum(width for _, _, width in [*pending, *retained.values()]) != WOL_PREFIX[1] - 24:
+        return []
+
+    # Pack 512-byte arrays into the few intervals that can hold them before the
+    # smaller records, preserving double alignment and the 24 bytes of slack.
+    pending.sort(key=lambda item: (-item[2], item[0]))
+    result = []
+    cursor = 0
+    for limit in [*sorted(retained), WOL_PREFIX[1]]:
+        if cursor > limit:
+            return []
+        while cursor < limit:
+            for i, (_, _, width) in enumerate(pending):
+                if cursor + width <= limit and (width != 8 or cursor % 8 == 0):
+                    result.append(pending.pop(i))
+                    cursor += width
+                    break
+            else:
+                if not result:
+                    return []
+                va, symbol, size = result[-1]
+                result[-1] = (va, symbol, size + limit - cursor)
+                cursor = limit
+        if limit in retained:
+            result.append(retained[limit])
+            cursor += retained[limit][2]
+    return [result] if not pending else []
 
 
 def wol_groups(size):
@@ -438,8 +613,10 @@ def order_groups(raw, entries, run, retained=None):
         start, first = 744, 0x00B0FD00
         fixed = {896: ((0x00B0FA58, 8),)}
     source = None
+    if run in (WOL_USERS, WOL_DETAILS) and len(section.data) != 18596:
+        return raw
     if run is LOCALE_RUNS:
-        if len(section.data) != 18604:
+        if len(section.data) not in (18596, 18604):
             return raw
         names = {name for va, width, name in entries if va == 0x00B765EC and width == 4}
         offsets = [s.value for s in obj.symbols if s.section == section.number
@@ -447,6 +624,8 @@ def order_groups(raw, entries, run, retained=None):
         if len(names) != 1 or len(offsets) != 1 or offsets[0] not in LOCALE_RUNS:
             return raw
         source, = offsets
+        if (source == 12936) != (len(section.data) == 18596):
+            return raw
         run = LOCALE_RUNS[source]
         start, end, first, *last = run
     alignment = section_alignment(raw, section.number)
@@ -501,8 +680,9 @@ def order_groups(raw, entries, run, retained=None):
         if any(va < 0x00B73680 or limit > 0x00B77EB0 for va, limit in ranges
                if va not in (0x00B78608, 0x00B785C0)):
             return raw
-        if source == 12928 and any(bindings[normal_name(symbol.name)][1] != size
-                                   for group in groups[:9] for _, symbol, size in group):
+        prefix = {12928: 9, 12936: 13}.get(source, 0)
+        if any(bindings[normal_name(symbol.name)][1] != size
+               for group in groups[:prefix] for _, symbol, size in group):
             return raw
         groups = locale_groups(groups, start, end, source)
     elif tail:
@@ -562,6 +742,8 @@ def stage(objects, out, by_owner):
                     ordered = order_groups(ordered, by_owner[path.name],
                                            (280, 456, 0x00B0B4F8, 0x00B0B408))
             if path.name == "wonline.obj":
+                ordered = order_groups(ordered, by_owner[path.name], WOL_USERS)
+                ordered = order_groups(ordered, by_owner[path.name], WOL_DETAILS)
                 ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
                 ordered = order_groups(ordered, by_owner[path.name], WOL_CHANNEL_TAIL)
             if ordered != raw:
