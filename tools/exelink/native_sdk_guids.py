@@ -27,14 +27,27 @@ DXGUID_ADDRESS = UUID_ADDRESS + len(UUID_SYMBOLS) * GUID_SIZE
 DXGUID_COUNT = 391
 SUBSECTION = ".rdata$!"
 
-# The smaller VC6 library supplies individual members, not dxguid.obj.
-# The four used here follow the UUID group in the retail image.
+# CD addresses of the four GUIDs referenced from the individual VC6 members.
 VC6_IDS = {
     "_IID_IDirectDraw2": 0x007F7D50,
     "_IID_IDirect3D2": 0x007F8070,
     "_IID_IDirect3DHALDevice": 0x007F80B0,
     "_IID_IDirect3DTexture2": 0x007F8130,
 }
+
+
+# VC6 has only 15 linked slots before the CRT. Keep Direct3D2 at 0x7F7C70,
+# the two intact UUID runs, and DirectDraw2 at its CD address 0x7F7D50.
+VC6_ORDER = (
+    "_IID_IDirect3D2",
+    *UUID_SYMBOLS[1:8],
+    "_IID_IPersist",
+    *UUID_SYMBOLS[9:],
+    "_IID_IDirect3DHALDevice",
+    "_IID_IStream",
+    "_IID_IDirect3DTexture2",
+    "_IID_IDirectDraw2",
+)
 
 
 def individual_sections(archive, read_retail):
@@ -52,7 +65,7 @@ def individual_sections(archive, read_retail):
             if not entry or entry[0] != symbol.section or symbol.name in seen or index in sections:
                 return {}
             seen.add(symbol.name)
-            sections[index] = entry[0]
+            sections[index] = entry[0], symbol.name
     return sections if seen == VC6_IDS.keys() else {}
 
 
@@ -83,9 +96,10 @@ def stage(uuid, dxguid, directory, read_retail):
         contribution = readonly_guid_section(CoffObject(body), DXGUID_ADDRESS, DXGUID_COUNT, read_retail)
         if contribution:
             section, _ = contribution
-            dx_sections[index] = section
+            dx_sections[index] = section, None
 
-    if not dx_sections:
+    compact = not dx_sections
+    if compact:
         dx_sections = individual_sections(directx, read_retail)
         if not dx_sections:
             return (dxguid,)
@@ -99,34 +113,38 @@ def stage(uuid, dxguid, directory, read_retail):
         body = system[start:stop]
         obj = CoffObject(body)
         symbols = [symbol for symbol in obj.symbols
-                   if symbol.section > 0 and symbol.storage == STORAGE_EXTERNAL and symbol.name in expected]
+                   if symbol.section > 0 and symbol.storage == STORAGE_EXTERNAL and symbol.name in UUID_SYMBOLS]
         if not symbols:
             continue
-        if len(symbols) != 1:
+        if len(symbols) != 1 or symbols[0].name not in expected:
             return (dxguid,)
         symbol, = symbols
         address = expected.pop(symbol.name)
         contribution = readonly_guid_section(obj, address, 1, read_retail)
-        if not contribution:
+        if not contribution or contribution[0] != symbol.section:
             return (dxguid,)
         section, _ = contribution
-        uuid_sections[index] = section, address == UUID_ADDRESS
+        uuid_sections[index] = section, symbol.name
     if expected:
         return (dxguid,)
 
-    def order_uuid(index, _name, body):
-        if index not in uuid_sections:
-            return body
-        section, first = uuid_sections[index]
-        if first:
-            body = set_alignment(body, section, 16)
-        return set_section_names(body, {section: SUBSECTION})
-
-    def order_dxguid(index, _name, body):
-        if index in dx_sections:
-            return set_section_names(body, {dx_sections[index]: SUBSECTION})
-        return body
+    def order(sections):
+        def edit(index, _name, body):
+            if index not in sections:
+                return body
+            section, symbol = sections[index]
+            group = SUBSECTION
+            first = symbol == UUID_SYMBOLS[0]
+            if compact:
+                # LINK sorts these subsections before the CRT's .rdata$0.
+                slot = VC6_ORDER.index(symbol)
+                group = ".rdata$" + chr(ord("!") + slot)
+                first = slot == 0
+            if first:
+                body = set_alignment(body, section, 16)
+            return set_section_names(body, {section: group})
+        return edit
 
     directory.mkdir(parents=True, exist_ok=True)
-    return (write_archive(uuid, directory / uuid.name, order_uuid),
-            write_archive(dxguid, directory / dxguid.name, order_dxguid))
+    return (write_archive(uuid, directory / uuid.name, order(uuid_sections)),
+            write_archive(dxguid, directory / dxguid.name, order(dx_sections)))
