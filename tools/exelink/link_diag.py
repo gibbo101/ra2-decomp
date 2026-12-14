@@ -485,7 +485,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_stats_bss
     import native_voc
     import native_vqa_data
-    import native_wdt_options
     import retail_aliases
     import prepare
     from check import decorated_addresses
@@ -513,7 +512,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_fastmath.stage(objects, out)
     objects = native_stats_bss.stage(objects, out, placement)
     objects = native_vqa_data.stage(objects, out)
-    objects = native_wdt_options.stage(objects, out)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
@@ -535,11 +533,8 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_filename_pools
     import native_guids
     import native_inheritance
-    import native_mainopt_data
     import native_network_ports
-    import native_overlay_data
     import native_rtti
-    import native_serial_data
     import native_rules_data
     import native_scalar_data
     import native_wol_data
@@ -547,18 +542,13 @@ def stage_retail_data(objects, objdir, out, placement):
 
     objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
-    if paths.RETAIL.is_file():
-        from hybrid import Retail
-        objects = native_serial_data.stage(objects, out, Retail(paths.RETAIL).fill)
     objects = native_scalar_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
     # Verify the Building and Foot RTTI records against the restored base classes.
     objects = native_rtti.stage(objects, out, placement)
     objects = native_astar_data.stage(objects, out)
-    objects = native_mainopt_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
-    objects = native_overlay_data.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None

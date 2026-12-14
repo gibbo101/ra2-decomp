@@ -45,6 +45,14 @@ static inline int ComboBox_AddString(HWND h, const void *s) { return (int)SendMe
 #define ComboBox_FindString(h, i, s) ((int)SendMessage((h), 0x4b8, (i), (LPARAM)(s)))
 static inline int ComboBox_AddStringA(HWND h, const void *s) { return (int)SendMessage(h, 0x4bc, 0, (LPARAM)s); }
 #define LS(name, line) StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\SerialEd.cpp", line)
+static const char *portname[] = {
+	"TXT_COM1",
+	"TXT_COM2",
+	"TXT_COM3",
+	"TXT_COM4",
+	"TXT_CUSTOM",
+};
+
 static wchar_t const *baudname[] = {
 	L"14400",
 	L"19200",
@@ -442,14 +450,6 @@ void SerialEdit::Init(SerialSettingsType *settings)
 // FUNCTION: GAMEMD 0x00696200
 void SerialEdit::Build_Port_Listbox(void)
 {
-	static const char *portname[] = {
-		"TXT_COM1",
-		"TXT_COM2",
-		"TXT_COM3",
-		"TXT_COM4",
-		"TXT_CUSTOM",
-	};
-
 	int i;
 	int index;
 	int port_index;
