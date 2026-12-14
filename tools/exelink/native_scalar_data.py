@@ -57,11 +57,11 @@ def pack_mapgen(raw, retail):
     """Keep both float runs together so the distance scale fits without growing .rdata."""
     obj = Object(raw)
     scales = [s for s in obj.coff.symbols if s.name == DISTANCE]
-    if len(scales) != 1 or scales[0].section <= 0 or scales[0].value != 256:
+    if len(scales) != 1 or scales[0].section <= 0 or scales[0].value != 248:
         return raw
     section = obj.coff.sections[scales[0].section - 1]
     data = section.data
-    if (section.name != ".rdata" or section.flags != 0x40400040 or len(data) != 360
+    if (section.name != ".rdata" or section.flags != 0x40400040 or len(data) != 352
             or section.relocs or obj.lines[section.number - 1]):
         return raw
     definition = obj.section_definition(section)
@@ -69,29 +69,29 @@ def pack_mapgen(raw, retail):
         return raw
     # VC6 pads both the waterfall/map-size tables and the three spread
     # weights to eight bytes. Verify every run before dropping either gap.
-    runs = ((72, 188, 0x007ED630), (192, 200, 0x007ED990), (200, 224, 0x007ED740),
-            (224, 236, 0x007ED764), (240, 256, 0x007ED790), (256, 264, 0x007ED7B0))
-    if (data[188:192] + data[236:240] != bytes(8)
+    runs = ((72, 188, 0x007ED630), (192, 216, 0x007ED740),
+            (216, 228, 0x007ED764), (232, 248, 0x007ED790), (248, 256, 0x007ED7B0))
+    if (data[188:192] + data[228:232] != bytes(8)
             or any(data[i:j] != retail.fill(va, j - i) for i, j, va in runs)):
         return raw
     symbols = [s for s in obj.coff.symbols if s.section == section.number and s.value >= 72]
-    expected = [72, 76, 104, 132, 160, 192, 200, 208, 216, 224, 228, 232, *range(240, 345, 8)]
+    expected = [72, 76, 104, 132, 160, 192, 200, 208, 216, 220, 224, *range(232, 337, 8)]
     names = {s.value: s.name for s in symbols}
     if (sorted(names) != expected or len(names) != len(symbols)
-            or names[160] != HEIGHT_MAX or names[232] != STEP_WEIGHT):
+            or names[160] != HEIGHT_MAX or names[224] != STEP_WEIGHT):
         return raw
     for symbol in symbols:
         pos = symbol.value
         if pos < 192:
             continue
-        if pos < 224:
+        if pos < 216:
             pos += 8
-        elif pos < 240:
-            pos -= 36
+        elif pos < 232:
+            pos -= 28
         else:
             pos -= 8
         struct.pack_into("<I", obj.records[symbol.index], 8, pos)
-    replace_section(obj, section, data[:188] + data[224:236] + data[192:224] + data[240:], [])
+    replace_section(obj, section, data[:188] + data[216:228] + data[192:216] + data[232:], [])
     return obj.build()
 
 
