@@ -221,6 +221,29 @@ class NativeBSSGroupTests(unittest.TestCase):
         changed = [entry for entry in entries if entry[2] != "_waypoint"]
         self.assertEqual(stage(changed)["_counter_tail"], 280)
 
+    def test_compact_user_run_keeps_aligned_groups_and_rejects_a_changed_slot(self):
+        # The two large buffers remain whole when fitting the user records.
+        sizes = [(0xB76B10, 272), (0xB76E40, 2368), (0xB777B0, 112), (0xB77820, 16),
+                 (0xB77830, 16), (0xB778C8, 8), (0xB778D8, 16), (0xB778E8, 8),
+                 (0xB778F0, 8), (0xB77900, 16), (0xB779B0, 16), (0xB779C8, 8),
+                 (0xB779E0, 16), (0xB77AC0, 8)]
+        start, end, *_ = native_bss_groups.WOL_USERS
+        groups = [[(va, None, size)] for va, size in sizes]
+        groups.extend([[(0xB77AD0, None, 512)], [(0xB77CE8, None, 128)]])
+        remaining = end - start - sum(group[0][2] for group in groups)
+        groups.extend([(0xB74000 + offset, None, 8)] for offset in range(0, remaining, 8))
+        result = native_bss_groups.user_groups(groups, start, end)
+        self.assertCountEqual(result, groups)
+        cursor = start
+        for group in result:
+            va, _, size = group[0]
+            if (va, size) in sizes:
+                self.assertEqual(cursor - 12800, va - 0xB76520)
+            cursor += size
+        self.assertEqual(cursor, end)
+        groups[9] = [(0xB77900, None, 8)]
+        self.assertEqual(native_bss_groups.user_groups(groups, start, end), [])
+
     def test_compact_channel_block_restores_clan_and_both_dictionaries(self):
         slots = {}
         offset = 12512

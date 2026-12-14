@@ -199,6 +199,34 @@ LOCALE_GROUPS = (
 )
 
 
+WOL_USERS = (14192, 18592, 0x00B76B10, 0x00B77E28)
+
+
+def user_groups(groups, start, end):
+    """Use the channel queue as the origin for the compact WOL user records."""
+    widths = {
+        0xB76B10: 272, 0xB76E40: 2368, 0xB777B0: 112, 0xB77820: 16,
+        0xB77830: 16, 0xB778C8: 8, 0xB778D8: 16, 0xB778E8: 8,
+        0xB778F0: 8, 0xB77900: 16, 0xB779B0: 16, 0xB779C8: 8,
+        0xB779E0: 16, 0xB77AC0: 8,
+    }
+    retained = {}
+    pending = []
+    for group in groups:
+        va = group[0][0]
+        if va not in widths:
+            pending.append(group)
+            continue
+        if sum(size for _, _, size in group) != widths.pop(va):
+            return []
+        retained[12800 + va - 0xB76520] = group
+    if widths:
+        return []
+    # Fit the two large buffers before the smaller residual groups.
+    pending.sort(key=lambda group: (-sum(size for _, _, size in group), group[0][0]))
+    return pack_groups(pending, retained, start, end)
+
+
 def compact_channel_groups(groups):
     """Restore the channel and clan sequence in the 18,596-byte WOL block."""
     expected = (
@@ -444,6 +472,8 @@ def order_groups(raw, entries, run, retained=None):
         start, first = 744, 0x00B0FD00
         fixed = {896: ((0x00B0FA58, 8),)}
     source = None
+    if run == WOL_USERS and len(section.data) != 18596:
+        return raw
     if run is LOCALE_RUNS:
         if len(section.data) not in (18596, 18604):
             return raw
@@ -516,6 +546,10 @@ def order_groups(raw, entries, run, retained=None):
         groups = locale_groups(groups, start, end, source)
     elif fixed:
         groups = fit_groups(groups, fixed, start, end)
+    elif run == WOL_USERS:
+        if alignment != 8 or any(va < 0xB73680 or limit > 0xB77EB0 for va, limit in ranges):
+            return raw
+        groups = user_groups(groups, start, end)
     else:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
     result = bytearray(raw)
@@ -564,6 +598,7 @@ def stage(objects, out, by_owner):
                     ordered = order_groups(ordered, by_owner[path.name],
                                            (280, 456, 0x00B0B4F8, 0x00B0B408))
             if path.name == "wonline.obj":
+                ordered = order_groups(ordered, by_owner[path.name], WOL_USERS)
                 ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
