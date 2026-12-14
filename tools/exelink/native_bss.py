@@ -321,9 +321,11 @@ def independent_bss(raw, obj, sections):
 IN_PLACE = {
     "coord.obj": (0x0089F680, 0x0089F75C, 224),
     "modemhst.obj": (0x00ABF090, 0x00ABF110, 136),
+    "msglist.obj": (0x00ABFC10, 0x00ABFC8C, 128),
     "phoneed.obj": (0x00AC4AB0, 0x00AC4B2C, 128),
     "radar.obj": (0x00B048A0, 0x00B04A3C, 420),
     "vein.obj": (0x00B1D250, 0x00B1D2F4, 172),
+    "vqa.obj": (0x00B45B10, 0x00B45BA5, 153),
 }
 
 
@@ -949,9 +951,21 @@ def order_keyboard_block(raw, owner, entries):
 
     if offsets.get("_RAD_60") != 8 or offsets.get("_RAD_90") != 16:
         return raw
-    if owner == "_rtti.obj" and size == 128 and offsets.get("_COORD_NONE") == 72:
-        second = (24, 88)
-    elif owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
+    if owner == "_rtti.obj":
+        # Preserve the four aligned slots from the two smaller runs. The level
+        # height fits before RAD_90 through LEPTONS_PER_PIXEL at offset 8.
+        if (size != 128 or len(entries) != 14 or offsets.get("_COORD_NONE") != 72
+                or bindings.get("_RAD_90") != (0x00886FC0, 8)
+                or bindings.get("_CELL_CENTER_COORD") != (0x00887020, 12)
+                or bindings.get("_BRIDGE_LEPTON_HEIGHT") != (0x0088702C, 4)
+                or bindings.get("_LEPTONS_PER_PIXEL") != (0x00887030, 8)
+                or bindings.get("_LEVEL_LEPTON_H") != (0x00887038, 4)):
+            return raw
+        targets = {name: (address - 0x00886FC0 + 8, width)
+                   for name, (address, width) in bindings.items()}
+        targets["_LEVEL_LEPTON_H"] = (0, 4)
+        return reorder(raw, targets)
+    if owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
         # Rule and the diagonal sit 400 bytes apart in both layouts: keep offsets 536 and 136 and
         # restore the whole RAD_90..PIXELS_PER_LEPTON run, all four INI objects included.
         start, split = 0x00887040, 0x008871F8
@@ -973,18 +987,7 @@ def order_keyboard_block(raw, owner, entries):
                 return raw
             targets[name] = offset, width
         return reorder(raw, targets)
-    else:
-        return raw
-    targets = {name: (offset, bindings[name][1]) for name, offset in offsets.items()}
-    for begin, end in ((8, 24), second):
-        cursor = begin
-        for name in sorted((n for n, v in offsets.items() if begin <= v < end), key=bindings.get):
-            width = bindings[name][1]
-            targets[name] = cursor, width
-            cursor += width
-        if cursor != end:
-            return raw
-    return reorder(raw, targets)
+    return raw
 
 
 def stage_keyboard_span(objects, out, by_owner):
