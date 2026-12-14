@@ -93,7 +93,7 @@ RUNS = {
     "tab.obj": (0, 3048, 0x00B0C1AC, 0x00B0C1B8, 0x00B0CB70),
     "tactical.obj": (6032, 6112, 0x00B0CD58, 0x00B0CE20),
     "techno.obj": (208, 264, 0x00B0EA90, 0x00B0EB34),
-    "tracker.obj": (0, 248, 0x00B0F6F0, 0x00B0F5D8),
+    "tracker.obj": (0, 416, 0x00B0F6F0, 0x00B0F670),
     "txtlabel2.obj": (800, 920, 0x00B0FC44, 0x00B0FAC4),
     "uicmnds.obj": (0, 256, 0x00B0FE28, 0x00B0FE08),
     "unit.obj": (0, 304, 0x00B1D000, 0x00B1D0B8),
@@ -160,7 +160,6 @@ ADDITIONAL_RUNS = {
     "rules.obj": (64, 88, 0x00B053A8, 0x00B05370),
     "scenario.obj": (56, 144, 0x00B05478, 0x00B05470),
     "sidebar.obj": (456, 1056, 0x00B0B518, 0x00B07DE0),
-    "tracker.obj": (224, 304, 0x00B0F720, 0x00B0F6B0),
     "waypoint.obj": (0, 80, 0x00B72638, 0x00B72608),
     "webbrowser.obj": (0, 32, 0x00B72CE0, 0x00B72CD8),
 }
@@ -368,6 +367,30 @@ def pair_slots(offsets, widths, pairs, length):
     return result
 
 
+def tracker_groups(groups):
+    """Keep ObjectsToDelete and ObjectPtrTracker in place and restore the run between them."""
+    if len(groups) != 25 or any(len(group) != 1 for group in groups):
+        return []
+    ordered = sorted(groups, key=lambda group: group[0][0])
+    # The first 22 compiled slots have the CD spacing. CELL_CENTER_COORD
+    # and BRIDGE_LEPTON_HEIGHT each have four extra bytes of alignment.
+    cursor = 0x00B0F5B8
+    for group in ordered[:22]:
+        address, _, size = group[0]
+        if address != cursor:
+            return []
+        cursor += size
+    if (cursor != 0x00B0F738 or ordered[6][0][0] != 0x00B0F630
+            or ordered[11][0][0] != 0x00B0F688 or ordered[13][0][0] != 0x00B0F698
+            or ordered[21][0][0] != 0x00B0F720
+            or [(g[0][0], g[0][2]) for g in ordered[22:]] != [
+                (0x00B0F738, 16), (0x00B0F744, 8), (0x00B0F748, 8)]):
+        return []
+    # Keep the RAD_60 through ObjectPtrTracker span together at +120.
+    # The CELL_NONE through AbstractTypePtrTracker span follows it.
+    return ordered[:6] + ordered[11:22] + ordered[6:11] + ordered[22:]
+
+
 def order_groups(raw, entries, run, retained=None):
     """Move whole alignment groups, including their existing internal padding."""
     if run is not LOCALE_RUNS:
@@ -476,6 +499,10 @@ def order_groups(raw, entries, run, retained=None):
                                    for group in groups[:9] for _, symbol, size in group):
             return raw
         groups = locale_groups(groups, start, end, source)
+    elif run == RUNS["tracker.obj"]:
+        if alignment != 8 or len(section.data) != 420:
+            return raw
+        groups = tracker_groups(groups)
     elif fixed:
         groups = fit_groups(groups, fixed, start, end)
     else:

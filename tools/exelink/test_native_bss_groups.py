@@ -57,6 +57,28 @@ class NativeBSSGroupTests(unittest.TestCase):
         self.assertEqual(native_bss_groups.fit_groups([small, large, middle], slots, 0, 32), [])
         self.assertEqual(native_bss_groups.fit_groups([fixed, large], slots, 0, 24), [])
 
+    def test_tracker_joins_both_vector_runs_and_checks_spacing(self):
+        # Compiled offsets in CD order, including the two padded geometry slots.
+        locations = (128, 64, 224, 360, 152, 96, 168, 304, 72, 248, 392, 32, 352,
+                     176, 288, 120, 40, 24, 272, 0, 312, 200, 336, 384, 280, 416)
+        widths = (24, 8, 24, 24, 16, 24, 8, 8, 24, 24, 24, 8, 8,
+                  24, 16, 8, 24, 8, 8, 24, 24, 24, 12, 4, 8, 4)
+        slots = {}
+        cursor = 0x00B0F5B8
+        for index, (offset, size) in enumerate(zip(locations, widths)):
+            slots[f"_v{index}"] = (offset, cursor, size)
+            cursor += size
+        raw = self.group_fixture(slots, 420)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        run = native_bss_groups.RUNS["tracker.obj"]
+        ordered = native_bss_groups.order_groups(raw, entries, run)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        self.assertEqual([values[k] for k in slots],
+                         [0, 24, 32, 56, 80, 96, 296, 304, 312, 336, 360, 120, 128,
+                          136, 160, 176, 184, 208, 216, 224, 248, 272, 384, 400, 408, 416])
+        entries[14] = (0x00B0F6B4, 12, "_v14")
+        self.assertEqual(native_bss_groups.order_groups(raw, entries, run), raw)
+
     def test_owner_draw_rejects_mismatched_retained_buffer(self):
         slots = {
             "_a": (0, 0x00AC4830, 8),
