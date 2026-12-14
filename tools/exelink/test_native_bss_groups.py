@@ -15,6 +15,39 @@ import native_bss_groups
 
 
 class NativeBSSGroupTests(unittest.TestCase):
+    def test_owner_edit_and_surface_cache_runs(self):
+        rows = [
+            (1680, 0xAC1CA0, 8), (1688, 0xAC1CAC, 4), (1692, 0xAC48D0, 4),
+            (1696, 0xAC1CB0, 4), (1700, 0xAC4620, 4), (1704, 0xAC1DD8, 4),
+            (1708, 0xAC1DF0, 4), (1712, 0xAC1DE0, 16), (1728, 0xAC1DF8, 12),
+            (1744, 0xAC48E8, 4), (1748, 0xAC1E04, 10240), (11992, 0xAC4604, 4),
+            (11996, 0xB0FACC, 4), (12000, 0xAC4618, 4), (12004, 0xAC48A8, 4),
+            (12008, 0xAC48C4, 4), (12012, 0xAC4628, 4), (12016, 0xAC4838, 8),
+            (12024, 0xAC4848, 56), (12080, 0xAC4888, 12), (12092, 0xAC48DC, 4),
+            (12096, 0xAC48CC, 4), (12100, 0xAC4894, 4), (12104, 0xAC489C, 4),
+            (12108, 0xB0F9EC, 4), (12112, 0xAC48A0, 8), (12120, 0xAC48C8, 4),
+            (12124, 0xAC48D8, 4), (12128, 0xAC48D4, 4), (12136, 0xAC48B4, 4),
+            (12140, 0xAC48C0, 4), (12144, 0xAC48B0, 4), (12148, 0xAC184C, 4),
+            (12152, 0xAC18C0, 56),
+        ]
+        slots = {f"_s{va:X}": (offset, va, width) for offset, va, width in rows}
+        entries = [(va, w, name) for name, (_, va, w) in slots.items()]
+        raw = self.group_fixture(slots, 12226)
+        run = native_bss_groups.OWNER_CACHE_RUN
+        new = native_bss_groups.order_groups(raw, entries, run)
+        positions = {s.name: s.value for s in CoffObject(new).symbols}
+        for start, last in ((0xAC1DD8, 0xAC4604), (0xAC4848, 0xAC48DC)):
+            delta = positions[f"_s{start:X}"] - start
+            for va, _, name in entries:
+                if start <= va <= last:
+                    self.assertEqual(positions[name], va + delta)
+        self.assertEqual(positions["_sAC18C0"], 12152)
+        self.assertEqual(native_bss_groups.order_groups(new, entries, run), new)
+        short = [(va, 512 if va == 0xAC1E04 else w, name) for va, w, name in entries]
+        self.assertEqual(native_bss_groups.order_groups(raw, short, run), raw)
+        self.assertEqual(native_bss_groups.order_groups(self.group_fixture(slots, 12218), entries, run),
+                         self.group_fixture(slots, 12218))
+
     def test_pair_slots_checks_both_sides_of_anchor(self):
         offsets = {16: 0, 4: 4, 20: 8, 8: 12, 12: 16}
         widths = {address: 4 for address in offsets}

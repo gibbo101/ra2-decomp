@@ -198,6 +198,46 @@ LOCALE_GROUPS = (
 )
 
 
+OWNER_CACHE_RUN = (1680, 12152, 0xAC1CA0, 0xAC184C)
+
+
+def owner_cache_groups(groups, bindings):
+    """Restore the edit buffer and surface cache runs within their existing footprint."""
+    incoming = (
+        (0xAC1CA0, 8), (0xAC1CAC, 4), (0xAC48D0, 4), (0xAC1CB0, 4), (0xAC4620, 4),
+        (0xAC1DD8, 4), (0xAC1DF0, 4), (0xAC1DE0, 16), (0xAC1DF8, 12),
+        (0xAC48E8, 4), (0xAC1E04, 10240), (0xAC4604, 4), (0xB0FACC, 4),
+        (0xAC4618, 4), (0xAC48A8, 4), (0xAC48C4, 4), (0xAC4628, 4), (0xAC4838, 8),
+        (0xAC4848, 56), (0xAC4888, 12), (0xAC48DC, 4), (0xAC48CC, 4), (0xAC4894, 4),
+        (0xAC489C, 4), (0xB0F9EC, 4), (0xAC48A0, 8), (0xAC48C8, 4), (0xAC48D8, 4),
+        (0xAC48D4, 4), (0xAC48B4, 4), (0xAC48C0, 4), (0xAC48B0, 4), (0xAC184C, 4),
+    )
+    items = [item for group in groups for item in group]
+    if tuple(bindings[normal_name(sym.name)] for _, sym, _ in items) != incoming:
+        return []
+    symbols = {}
+    for (va, sym, slot), (_, width) in zip(items, incoming):
+        if slot != width + (4 if va in (0xAC1DF8, 0xAC1E04, 0xAC48D4) else 0):
+            return []
+        symbols[va] = sym, width
+
+    # Keep COORD_NONE directly before the edit buffer. The two button shapes
+    # still belong to this object and fit together before the ComboDrop handles.
+    order = (
+        0xAC1CA0, 0xAC1CAC, 0xAC1CB0, 0xAC1DD8, 0xAC1DE0, 0xAC1DF0, 0xAC1DF8,
+        0xAC1E04, 0xAC4604, 0xAC4838, 0xAC4848, 0xAC4618, 0xAC4620, 0xAC4888,
+        0xAC4894, 0xAC4628, 0xAC489C, 0xAC48A0, 0xAC48A8, 0xAC184C, 0xAC48B0,
+        0xAC48B4, 0xB0F9EC, 0xB0FACC, 0xAC48C0, 0xAC48C4, 0xAC48C8, 0xAC48CC,
+        0xAC48D0, 0xAC48D4, 0xAC48D8, 0xAC48DC, 0xAC48E8,
+    )
+    result = []
+    for va in order:
+        sym, width = symbols[va]
+        # Align the window array, COORD_NONE and the following dictionary.
+        result.append((va, sym, width + (4 if va in (0xAC1DD8, 0xAC1DF0, 0xAC48E8) else 0)))
+    return [result]
+
+
 def channel_groups(groups):
     """Join the channel list to its locale dictionary and the following clan array."""
     # The full WOL pass groups the server index with the 132-byte clan name array. On the CD
@@ -478,6 +518,10 @@ def order_groups(raw, entries, run, retained=None):
         groups = locale_groups(groups, start, end, source)
     elif fixed:
         groups = fit_groups(groups, fixed, start, end)
+    elif run == OWNER_CACHE_RUN:
+        if alignment != 8 or len(section.data) != 12226:
+            return raw
+        groups = owner_cache_groups(groups, bindings)
     else:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
     result = bytearray(raw)
@@ -525,6 +569,8 @@ def stage(objects, out, by_owner):
                     # geometry and Waypoint groups just before the Background control.
                     ordered = order_groups(ordered, by_owner[path.name],
                                            (280, 456, 0x00B0B4F8, 0x00B0B408))
+            if path.name == "ownrdraw.obj" and ordered != raw:
+                ordered = order_groups(ordered, by_owner[path.name], OWNER_CACHE_RUN)
             if path.name == "wonline.obj":
                 ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
             if ordered != raw:
