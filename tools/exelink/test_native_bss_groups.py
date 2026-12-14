@@ -221,6 +221,37 @@ class NativeBSSGroupTests(unittest.TestCase):
         changed = [entry for entry in entries if entry[2] != "_waypoint"]
         self.assertEqual(stage(changed)["_counter_tail"], 280)
 
+    def test_compact_channel_block_restores_clan_and_both_dictionaries(self):
+        slots = {}
+        offset = 12512
+        for address, width in (
+                (0xB7617C, 4), (0xB76568, 132), (0xB76184, 4), (0xB779D0, 4), (0xB76438, 4),
+                (0xB76604, 4), (0xB76460, 8), (0xB76468, 4), (0xB766B8, 4), (0xB7646C, 4),
+                (0xB768F8, 4), (0xB76470, 4), (0xB768FC, 4), (0xB76478, 12), (0xB76904, 4),
+                (0xB76488, 136), (0xB76510, 12), (0xB778D0, 4), (0xB76520, 12), (0xB7690C, 4),
+                (0xB76530, 56), (0xB765EC, 4), (0xB76910, 4), (0xB765F0, 4), (0xB76958, 4),
+                (0xB765F8, 12), (0xB76608, 56), (0xB76640, 56), (0xB76678, 4), (0xB76AC0, 4),
+                (0xB76680, 56), (0xB766BC, 4), (0xB76AC8, 4), (0xB768C0, 56), (0xB76900, 4),
+                (0xB76AEC, 4), (0xB76954, 4)):
+            slots[f"_{address:x}"] = offset, address, width
+            # The lookup queue has four bytes of alignment before the dictionary.
+            offset += 16 if address == 0xB765F8 else width
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        raw = self.group_fixture(slots, 18596)
+        run = native_bss_groups.LOCALE_RUNS
+        ordered = native_bss_groups.order_groups(raw, entries, run)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+        self.assertEqual(values["_b76520"], 12800)
+        for address in (0xB76460, 0xB76468, 0xB7646C, 0xB76470, 0xB76478, 0xB76488,
+                        0xB76510, 0xB76530, 0xB76568, 0xB765EC, 0xB765F0, 0xB765F8,
+                        0xB76608, 0xB76640, 0xB76678, 0xB76680):
+            self.assertEqual(values[f"_{address:x}"] - values["_b76520"], address - 0xB76520)
+        self.assertEqual(native_bss_groups.order_groups(ordered, entries, run), ordered)
+        wrong = [(va, 128 if va == 0xB76568 else width, name) for va, width, name in entries]
+        self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
+        other = self.group_fixture(slots, 18604)
+        self.assertEqual(native_bss_groups.order_groups(other, entries, run), other)
+
     def test_wol_channel_and_clan_array_in_the_full_locale_run(self):
         slots = {}
         offset = 12536

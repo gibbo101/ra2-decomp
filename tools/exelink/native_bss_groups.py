@@ -190,12 +190,45 @@ LOCALE_RUNS = {
     11496: (1336, 13488, 0x00B76530, 0x00B77A94),
     11528: (1632, 13496, 0x00B76530, 0x00B77A94),
     12816: (1632, 13496, 0x00B76530, 0x00B77A94),
+    12936: (12512, 13216, 0x00B7617C, 0x00B76AEC),
     12928: (12536, 13216, 0x00B76460, 0x00B76AC0),
 }
 LOCALE_GROUPS = (
     (0x00B765EC, 8), (0x00B765F0, 8), (0x00B765F8, 16), (0x00B76608, 56),
     (0x00B76640, 56), (0x00B76678, 8), (0x00B76680, 56), (0x00B766BC, 8),
 )
+
+
+def compact_channel_groups(groups):
+    """Restore the channel and clan sequence in the 18,596-byte WOL block."""
+    expected = (
+        ((0xB7617C, 4), (0xB76568, 132)),
+        ((0xB76184, 4), (0xB779D0, 4)),
+        ((0xB76438, 4), (0xB76604, 4)),
+        ((0xB76460, 8),),
+        ((0xB76468, 4), (0xB766B8, 4)),
+        ((0xB7646C, 4), (0xB768F8, 4)),
+        ((0xB76470, 4), (0xB768FC, 4)),
+        ((0xB76478, 12), (0xB76904, 4)),
+        ((0xB76488, 136),),
+        ((0xB76510, 12), (0xB778D0, 4)),
+        ((0xB76520, 12), (0xB7690C, 4)),
+        ((0xB76530, 56),),
+        ((0xB765EC, 4), (0xB76910, 4)),
+    )
+    if (len(groups) != 22 or tuple(tuple((va, size) for va, _, size in group)
+                                  for group in groups[:13]) != expected
+            or tuple((group[0][0], sum(size for _, _, size in group))
+                     for group in groups[13:]) != LOCALE_GROUPS[1:] + ((0xB768C0, 56), (0xB76900, 8))):
+        return []
+    # The clan array is paired with a request time in the object. On CD it
+    # follows UserLocales and ends at the Wstring preceding the lookup queue.
+    request, clan = groups[0]
+    server, team = groups[4]
+    poll, column = groups[5]
+    name, flag = groups[12]
+    return [groups[20], groups[2], [request, flag], groups[1], [team, column], groups[21],
+            groups[3], [server, poll], *groups[6:12], [clan, name], *groups[13:20]]
 
 
 def channel_groups(groups):
@@ -228,6 +261,8 @@ def locale_groups(groups, start, end, source):
     """Keep the locale queue and its dictionaries together in the channel interval."""
     # Use the channel fallback's queue slot as the origin for CD spacing.
     offsets = {va: (12800 + ((va - 0x00B76520) & -8), size) for va, size in LOCALE_GROUPS}
+    if source == 12936:
+        return compact_channel_groups(groups)
     if source == 12928:
         prefix = channel_groups(groups)
         if not prefix:
@@ -410,7 +445,7 @@ def order_groups(raw, entries, run, retained=None):
         fixed = {896: ((0x00B0FA58, 8),)}
     source = None
     if run is LOCALE_RUNS:
-        if len(section.data) != 18604:
+        if len(section.data) not in (18596, 18604):
             return raw
         names = {name for va, width, name in entries if va == 0x00B765EC and width == 4}
         offsets = [s.value for s in obj.symbols if s.section == section.number
@@ -418,6 +453,8 @@ def order_groups(raw, entries, run, retained=None):
         if len(names) != 1 or len(offsets) != 1 or offsets[0] not in LOCALE_RUNS:
             return raw
         source, = offsets
+        if (source == 12936) != (len(section.data) == 18596):
+            return raw
         run = LOCALE_RUNS[source]
         start, end, first, *last = run
     alignment = section_alignment(raw, section.number)
@@ -472,8 +509,9 @@ def order_groups(raw, entries, run, retained=None):
         if any(va < 0x00B73680 or limit > 0x00B77EB0 for va, limit in ranges
                if va not in (0x00B78608, 0x00B785C0)):
             return raw
-        if source == 12928 and any(bindings[normal_name(symbol.name)][1] != size
-                                   for group in groups[:9] for _, symbol, size in group):
+        prefix = {12928: 9, 12936: 13}.get(source, 0)
+        if any(bindings[normal_name(symbol.name)][1] != size
+               for group in groups[:prefix] for _, symbol, size in group):
             return raw
         groups = locale_groups(groups, start, end, source)
     elif fixed:
