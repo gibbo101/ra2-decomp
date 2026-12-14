@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
+import native_bss
 import native_bss_groups
 
 
@@ -144,6 +145,40 @@ class NativeBSSGroupTests(unittest.TestCase):
             self.assertEqual(values[native_bss_groups.WOL_OLE], ole + 12)
             self.assertEqual(values["_slot_b785c0"], kick + 4)
             self.assertEqual(native_bss_groups.order_groups(original, entries[:-1], run), original)
+
+    def test_globals_suffix_packs_debug_flags_without_moving_empty_arrays(self):
+        # Coalesce the large runs between the colour, Session and debug flags.
+        slots = {
+            "_prefix": (0, 0x00400000, 0x1D71B0),
+            "?DAT_00A83EC8@@3VRGBClass@@A": (0x1D71B0, 0x00A83EC8, 4),
+            "_vectors": (0x1D71B8, 0x00A8B1DC, 92),
+            "?Session@@3VSessionClass@@A": (0x1D7218, 0x00A8B238, 12508),
+            "_ticks": (0x1DA2F4, 0x00A8E314, 4),
+            "_objects": (0x1DA2F8, 0x00A8E318, 2300),
+            "?DAT_00A8EDDC@@3_NA": (0x1DAC04, 0x00A8EDDC, 4),
+            "?DAT_00A8ED64@@3_NA": (0x1DAC08, 0x00A8ED64, 4),
+            "_focus": (0x1DAC18, 0x00A8ED80, 4),
+            "?Frame@@3HA": (0x1DAC1C, 0x00A8ED84, 4),
+            "_format": (0x1DAC20, 0x00A8ED7C, 4),
+            "_dialog": (0x1DAC24, 0x00A8EDA0, 4),
+            "?DAT_00887734@@3PAGA": (0x1DAC28, 0x00887734, 4),
+            "?DAT_00889F64@@3PADA": (0x1DAC2C, 0x00889F64, 1),
+            "_seeds": (0x1DAC30, 0x00A8ED8C, 20),
+            "?ReadyToQuit@@3HA": (0x1DAC44, 0x00A8EDD8, 4),
+        }
+        flags = (0x1DABF4, 0x1DABF8, 0x1DABFC, 0x1DAC00, 0x1DAC0C, 0x1DAC10, 0x1DAC48)
+        for offset, va in zip(flags, (0x5C, 0x5D, 0x61, 0x63, 0x6B, 0x72, 0x74)):
+            slots[f"?flag{va}@@3_NA"] = (offset, 0x00A8ED00 + va, 1)
+        original = self.group_fixture(slots, 0x1DAC4A)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        ordered = native_bss.order_globals_tail(original, entries)
+        values = {s.name: s.value for s in CoffObject(ordered).symbols}
+        self.assertEqual(values["?DAT_00A8ED64@@3_NA"], 0x1DABF0)
+        self.assertEqual(values["?Frame@@3HA"], 0x1DABFC)
+        for name in ("?DAT_00887734@@3PAGA", "?DAT_00889F64@@3PADA", "?ReadyToQuit@@3HA"):
+            self.assertEqual(values[name], slots[name][0])
+            changed = [(va, width + (n == name), n) for va, width, n in entries]
+            self.assertEqual(native_bss.order_globals_tail(original, changed), original)
 
     def test_wol_channel_fallback_keeps_mixed_groups_and_initializer(self):
         slots = {
