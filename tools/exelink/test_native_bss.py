@@ -70,6 +70,50 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
             self.assertFalse((root / "retail-keyboard").exists())
 
+    @staticmethod
+    def keyboard_fixture(slots, size):
+        writer = ObjectWriter()
+        offsets = {name: offset for _, _, name, offset in slots}
+        writer.sections.append((".bss", 0xC0400080, bytes(size), list(offsets), False))
+        raw = bytearray(writer.build())
+        struct.pack_into("<I", raw, 40, 0)
+        table, = struct.unpack_from("<I", raw, 8)
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IHH", raw, table + 18 * index + 8, offsets[name], 1, 0)
+        return bytes(raw)
+
+    def test_keyboard_rtti_preserves_anchors_and_packs_center_coord(self):
+        from native_bss import order_keyboard_block
+
+        slots = [
+            (0x00886FC0, 8, "_RAD_90", 16),
+            (0x00886FC8, 16, "_RECT_NONE", 32),
+            (0x00886FD8, 8, "_CELL_NONE", 48),
+            (0x00886FE0, 8, "_CELL_LEPTON_DIAG", 56),
+            (0x00886FE8, 8, "_RAD_60", 8),
+            (0x00886FF0, 8, "_CELL_SLOPE_ANGLE", 64),
+            (0x00886FF8, 16, "_COORD_NONE", 72),
+            (0x00887008, 8, "_CELL_DIAG_SLOPE_ANGLE", 24),
+            (0x00887010, 8, "_RAD_45", 0),
+            (0x00887018, 8, "_PIXELS_PER_LEPTON", 88),
+            (0x00887020, 12, "_CELL_CENTER_COORD", 96),
+            (0x0088702C, 4, "_BRIDGE_LEPTON_HEIGHT", 120),
+            (0x00887030, 8, "_LEPTONS_PER_PIXEL", 112),
+            (0x00887038, 4, "_LEVEL_LEPTON_H", 124),
+        ]
+        original = self.keyboard_fixture(slots, 128)
+        entries = [row[:3] for row in slots]
+        ordered = order_keyboard_block(original, "_rtti.obj", entries)
+        self.assertEqual(CoffObject(ordered).sections, CoffObject(original).sections)
+        result = {s.name: s.value for s in CoffObject(ordered).symbols}
+        for address, _, name in entries[:-1]:
+            self.assertEqual(result[name], address - 0x00886FC0 + 8)
+        self.assertEqual(result["_LEVEL_LEPTON_H"], 0)
+        self.assertEqual(order_keyboard_block(ordered, "_rtti.obj", entries), ordered)
+        entries[-1] = (0x0088703C, 4, "_LEVEL_LEPTON_H")
+        self.assertEqual(order_keyboard_block(original, "_rtti.obj", entries), original)
+
     def test_keyboard_rules_anchors_keep_the_ini_run_together(self):
         from native_bss import order_keyboard_block
 
@@ -96,16 +140,7 @@ class NativeBSSTests(unittest.TestCase):
             (0x00887268, 8, "_LEPTONS_PER_PIXEL", 432),
             (0x00887270, 4, "_LEVEL_LEPTON_H", 556),
         ]
-        writer = ObjectWriter()
-        offsets = {name: offset for _, _, name, offset in slots}
-        writer.sections.append((".bss", 0xC0400080, bytes(560), list(offsets), False))
-        raw = bytearray(writer.build())
-        struct.pack_into("<I", raw, 40, 0)
-        table, = struct.unpack_from("<I", raw, 8)
-        for index, name, *_ in read_symbols(raw):
-            if name in offsets:
-                struct.pack_into("<IHH", raw, table + 18 * index + 8, offsets[name], 1, 0)
-        original = bytes(raw)
+        original = self.keyboard_fixture(slots, 560)
         entries = [row[:3] for row in slots]
         ordered = order_keyboard_block(original, "_rules.obj", entries)
         self.assertEqual(CoffObject(ordered).sections, CoffObject(original).sections)
