@@ -191,67 +191,6 @@ class NativeBSSGroupTests(unittest.TestCase):
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
 
-    def test_globals_queues_and_session_retain_their_cd_spacing(self):
-        # Compiled offset relative to MirrorList, CD address and verified width.
-        prefix = [
-            (0, 0xA83ED0, 29452), (29452, 0xA8ED78, 4), (29456, 0xA80220, 8), (29464, 0xA83CD4, 3),
-            (29467, 0xA8E9A0, 1), (29468, 0xA8E980, 4), (29472, 0xA83CDC, 4), (29476, 0xA83E48, 128),
-            (29604, 0xA83ECC, 4), (29608, 0xA83D40, 8), (29616, 0xA8E8C8, 8), (29624, 0xA83CE0, 24),
-            (29648, 0xA83CF8, 24), (29672, 0xA83E00, 24), (29696, 0xA83D10, 48), (29744, 0xA83D48, 1),
-            (29745, 0xA83D49, 3), (29748, 0xA83D4C, 4), (29752, 0xA83D50, 24), (29776, 0xA83D68, 24),
-            (29800, 0xA83D80, 24), (29824, 0xA83D98, 24), (29848, 0xA8E7B0, 276), (30124, 0xA83DB8, 4),
-            (30128, 0xA83DBC, 4), (30136, 0xA83DC0, 8), (30144, 0xA83DC8, 24), (30168, 0xA83DE0, 8),
-            (30176, 0xA83DE8, 24), (30200, 0xA83E18, 16), (30216, 0xA83E30, 24), (30240, 0xA83EC8, 4),
-        ]
-        regular = [
-            (30248, 0xA8B1DC, 4), (30256, 0xA8B1E0, 24), (30280, 0xA8ED64, 4), (30284, 0xA8B1F8, 4),
-            (30288, 0xA8B200, 24), (30312, 0xA8B218, 24), (30336, 0xA8B230, 8),
-            (30344, 0xA8B238, 12508), (42852, 0xA8E314, 4), (42856, 0xA8E318, 24),
-            (42880, 0xA8E330, 24), (42904, 0xA8E348, 24), (42928, 0xA8E360, 24), (42952, 0xA8E378, 8),
-            (42960, 0xA8E380, 16), (42976, 0xA8E390, 24), (43000, 0xA8E3A8, 1024),
-            (44024, 0xA8E7A8, 4), (44028, 0xA8E7AC, 4), (44032, 0xA8E8C4, 4), (44040, 0xA8E8D0, 24),
-            (44064, 0xA8E8E8, 112), (44176, 0xA8E960, 8), (44184, 0xA8E968, 24), (44208, 0xA8E988, 24),
-            (44232, 0xA8E9A8, 24), (44256, 0xA8E9C0, 176), (44432, 0xA8EA70, 116),
-            (44552, 0xA8EAE4, 4), (44560, 0xA8EAE8, 24), (44584, 0xA8EB00, 24), (44608, 0xA8EB28, 24),
-            (44632, 0xA8EB40, 24), (44656, 0xA8EB58, 8), (44664, 0xA8EB60, 184), (44848, 0xA8EC68, 12),
-            (44860, 0xA8ED8C, 4), (44864, 0xA8EC90, 4), (44872, 0xA8EC98, 8), (44880, 0xA8ED81, 3),
-            (44888, 0xA8ED9C, 1), (44896, 0xA8EC18, 24), (44920, 0xA8EC30, 4),
-        ]
-        packed = [
-            (30244, 0xA8B1DC, 4), (30248, 0xA8B1E0, 24), (30272, 0xA8B1F8, 4), (30280, 0xA8B200, 24),
-            (30304, 0xA8B218, 24), (30328, 0xA8B230, 8), (30336, 0xA8B238, 12508),
-            (42844, 0xA8E314, 4), (42848, 0xA8E318, 24), (42872, 0xA8E330, 24), (42896, 0xA8E348, 24),
-            (42920, 0xA8E360, 24), (42944, 0xA8E378, 8), (42952, 0xA8E380, 16), (42968, 0xA8E390, 24),
-            (42992, 0xA8E3A8, 1024), (44016, 0xA8E7A8, 4), (44020, 0xA8E7AC, 4), (44024, 0xA8E8C4, 4),
-            (44032, 0xA8E8D0, 24), (44056, 0xA8E8E8, 112), (44168, 0xA8E960, 8), (44176, 0xA8E968, 24),
-            (44200, 0xA8E988, 24), (44224, 0xA8E9A8, 24), (44248, 0xA8E9C0, 176),
-            (44424, 0xA8EA70, 116), (44540, 0xA8EAE4, 4), (44544, 0xA8EAE8, 24), (44568, 0xA8EB00, 24),
-            (44592, 0xA8EB28, 24), (44616, 0xA8EB40, 24), (44640, 0xA8EB58, 8), (44648, 0xA8EB60, 184),
-            (44832, 0xA8EC18, 24), (44856, 0xA8EC30, 4), (44860, 0xA8EC34, 4), (44864, 0xA8EC38, 24),
-            (44888, 0xA8EC50, 24), (44912, 0xA8EC68, 12),
-        ]
-        for run, tail in ((native_bss_groups.GLOBALS_RUN, regular),
-                          (native_bss_groups.GLOBALS_PACKED, packed)):
-            slots = {f"_{va:x}": (run[0] + offset, va, width)
-                     for offset, va, width in prefix + tail}
-            entries = [(va, width, name) for name, (_, va, width) in slots.items()]
-            raw = self.group_fixture(slots, 1944650)
-            ordered = native_bss_groups.order_groups(raw, entries, run)
-            values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
-            for va in (0xA83D4C, 0xA83D50, 0xA83E00, 0xA83ED0, 0xA8B230, 0xA8B238,
-                       0xA8E314, 0xA8E3A8, 0xA8E7A8, 0xA8E7B0):
-                self.assertEqual(values[f"_{va:x}"] - values["_a83ce0"], va - 0xA83CE0)
-            if run == native_bss_groups.GLOBALS_PACKED:
-                for va in (0xA83CD4, 0xA83CDC, 0xA83DB8, 0xA83DBC, 0xA83E30, 0xA83E48,
-                           0xA83EC8, 0xA83ECC, 0xA8B1DC, 0xA8E8C4, 0xA8E8C8):
-                    self.assertEqual(values[f"_{va:x}"] - values["_a83ce0"], va - 0xA83CE0)
-                wrong = [(va, 8 if va == 0xA83DBC else width, name) for va, width, name in entries]
-                self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
-            self.assertEqual(values[f"_{tail[-1][1]:x}"], run[1])
-            self.assertEqual(native_bss_groups.order_groups(ordered, entries, run), ordered)
-            wrong = [(va, 12504 if va == 0xA8B238 else width, name) for va, width, name in entries]
-            self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
-
     def test_sidebar_joins_the_ordered_counter_tail_to_the_waypoint_group(self):
         slots = {
             "_counter": (32, 0x00B0B4E8, 4),
@@ -376,6 +315,74 @@ class NativeBSSGroupTests(unittest.TestCase):
         self.assertEqual(positions(first, first), {"_a": 0, "_b": 16, "_c": 8})
         invalid = (8, 24, 0x900010, 0x900008)
         self.assertEqual(positions(invalid, (8, 24, 0x900010, 0x900000)), {"_a": 0, "_b": 8, "_c": 16})
+
+    def test_globals_rejoins_anims_to_the_player_and_session_runs(self):
+        from native_bss import order_globals_storage
+
+        # Compiled offset, CD address and slot size, in compiler order.
+        rows = [
+            (0x0, 0x8B40C8, 24), (0x18, 0x8B40E8, 24), (0x30, 0xA8ECD8, 8), (0x38, 0xA8EB20, 8),
+            (0x40, 0xA83DB0, 8), (0x48, 0x8B4108, 24), (0x60, 0x8B4120, 24), (0x78, 0x8B4168, 8),
+            (0x80, 0x8B41E0, 24), (0x98, 0xA83CD9, 3), (0xA0, 0x8B4138, 24), (0xB8, 0x8B4150, 24),
+            (0xD0, 0x8B40E0, 8), (0xD8, 0x8B4190, 24), (0xF0, 0x8B4178, 24), (0x108, 0x8B41A8, 24),
+            (0x120, 0x8B41C0, 8), (0x128, 0x8B41C8, 24), (0x140, 0x8B41F8, 1884176), (0x1CC150, 0xA80208, 24),
+            (0x1CC168, 0xA80228, 24), (0x1CC180, 0xA8E958, 8), (0x1CC188, 0xA802C8, 14736),
+            (0x1CFB18, 0xA83C58, 16), (0x1CFB28, 0xA83C68, 24), (0x1CFB40, 0xA83C80, 24),
+            (0x1CFB58, 0xA83C98, 24), (0x1CFB70, 0xA83CB8, 24), (0x1CFB88, 0xA83CD0, 4),
+            (0x1CFB90, 0xA83ED0, 29452), (0x1D6E9C, 0xA8ED78, 4), (0x1D6EA0, 0xA83CE0, 24),
+            (0x1D6EB8, 0xA83CF8, 24), (0x1D6ED0, 0xA83D10, 48), (0x1D6F00, 0xA8ED9C, 1), (0x1D6F08, 0xA83D50, 24),
+            (0x1D6F20, 0xA83D48, 1), (0x1D6F21, 0xA83D49, 3), (0x1D6F24, 0xA83D4C, 4), (0x1D6F28, 0xA83D68, 24),
+            (0x1D6F40, 0xA8E8C8, 8), (0x1D6F48, 0xA83D80, 24), (0x1D6F60, 0xA83D98, 24), (0x1D6F78, 0xA83E00, 24),
+            (0x1D6F90, 0xA83DC8, 24), (0x1D6FA8, 0xA83DE8, 24), (0x1D6FC0, 0xA80220, 8), (0x1D6FC8, 0xA83E18, 16),
+            (0x1D6FD8, 0xA83E30, 24), (0x1D6FF0, 0xA83CDC, 4), (0x1D6FF4, 0xA83E48, 128), (0x1D7074, 0xA83ECC, 4),
+            (0x1D7078, 0xA8B1DC, 4), (0x1D7080, 0xA8B1E0, 24), (0x1D7098, 0xA8ED64, 4), (0x1D709C, 0xA8B1F8, 4),
+            (0x1D70A0, 0xA8ED81, 3), (0x1D70A8, 0xA8EB58, 8), (0x1D70B0, 0xA8EAE4, 4), (0x1D70B8, 0xA8B200, 24),
+            (0x1D70D0, 0xA83DBC, 4), (0x1D70D8, 0xA8B218, 24), (0x1D70F0, 0xA8B230, 8),
+            (0x1D70F8, 0xA8B238, 12508), (0x1DA1D4, 0xA8E314, 4), (0x1DA1D8, 0xA8E318, 24),
+            (0x1DA1F0, 0xA8EC90, 4), (0x1DA1F8, 0xA8E330, 24), (0x1DA210, 0xA8E348, 24), (0x1DA228, 0xA8E360, 24),
+            (0x1DA240, 0xA8EC98, 8), (0x1DA248, 0xA8E378, 8), (0x1DA250, 0xA8E380, 16), (0x1DA260, 0xA83D40, 8),
+            (0x1DA268, 0xA8E390, 24), (0x1DA280, 0xA8E3A8, 1024), (0x1DA680, 0xA8E7A8, 4),
+            (0x1DA684, 0xA8E7AC, 4), (0x1DA688, 0xA83DC0, 8), (0x1DA690, 0xA8E7B0, 276), (0x1DA7A4, 0xA83DB8, 4),
+            (0x1DA7A8, 0xA8E8D0, 24), (0x1DA7C0, 0xA83EC8, 4), (0x1DA7C8, 0xA8E8E8, 112), (0x1DA838, 0xA8E960, 8),
+            (0x1DA840, 0xA8E968, 24), (0x1DA858, 0xA8E8C4, 4), (0x1DA860, 0xA8E988, 24), (0x1DA878, 0xA83CD4, 3),
+            (0x1DA87B, 0xA8E9A0, 1), (0x1DA87C, 0xA8E980, 4), (0x1DA880, 0xA8E9A8, 24), (0x1DA898, 0xA8E9C0, 176),
+            (0x1DA948, 0xA8EA70, 116), (0x1DA9C0, 0xA8EAE8, 24), (0x1DA9D8, 0xA8EB00, 24),
+            (0x1DA9F0, 0xA8EC68, 12), (0x1DA9FC, 0xA8ED8C, 4), (0x1DAA00, 0xA83DE0, 8), (0x1DAA08, 0xA8EB28, 24),
+            (0x1DAA20, 0xA8EB40, 24), (0x1DAA38, 0xA8EB60, 184), (0x1DAAF0, 0xA8EC18, 24),
+            (0x1DAB08, 0xA8EC30, 4), (0x1DAB0C, 0xA8EC34, 4), (0x1DAB10, 0xA8EC38, 24), (0x1DAB28, 0xA8EC50, 24),
+            (0x1DAB40, 0xA8EC74, 4), (0x1DAB48, 0xA8EC78, 24), (0x1DAB60, 0xA8EC94, 4), (0x1DAB68, 0xA8ECA0, 24),
+            (0x1DAB80, 0xA8ECB8, 24), (0x1DAB98, 0xA8ECD0, 1), (0x1DAB99, 0xA8EDDC, 4), (0x1DABA0, 0xA8ECE0, 72),
+            (0x1DABE8, 0xA8ED28, 24), (0x1DAC00, 0xA8ED40, 24), (0x1DAC18, 0xA8ED58, 4), (0x1DAC1C, 0xA8ED84, 4),
+            (0x1DAC20, 0xA8ED90, 1), (0x1DAC21, 0xA8ED80, 1), (0x1DAC24, 0xA8EDA0, 4), (0x1DAC28, 0x887734, 4),
+            (0x1DAC2C, 0x889F64, 1), (0x1DAC2D, 0xA8ED6B, 1), (0x1DAC2E, 0xA8ED5C, 1), (0x1DAC30, 0xA8ED94, 4),
+            (0x1DAC34, 0xA8ED98, 4), (0x1DAC38, 0xA8ED63, 1), (0x1DAC39, 0xA8ED61, 1), (0x1DAC3A, 0xA8ED74, 1),
+            (0x1DAC3B, 0xA8ED72, 1), (0x1DAC3C, 0xA8ED91, 3), (0x1DAC40, 0xA8ED7C, 4), (0x1DAC44, 0xA8EDD8, 4),
+            (0x1DAC48, 0xA8ED5D, 1), (0x1DAC49, 0xA8ED9D, 1),
+        ]
+        names = {0x887734: "?DAT_00887734@@3PAGA", 0x889F64: "?DAT_00889F64@@3PADA",
+                 0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA"}
+        for va in (0x8B41C0, 0xA83D49, 0xA8ED64, 0xA8ED81, 0xA8E378, 0xA8EC74, 0xA8EDDC, 0xA8ED91):
+            names[va] = f"?flag_{va:x}@@3_NA"
+        slots = {names.get(va, f"_{va:x}"): (off, va, size) for off, va, size in rows}
+        entries = [(va, size, name) for name, (_, va, size) in slots.items()]
+        raw = self.group_fixture(slots, 0x1DAC4A)
+        ordered = order_globals_storage(raw, entries)
+        obj = CoffObject(ordered)
+        values = {slots[s.name][1]: s.value for s in obj.symbols if s.name in slots}
+        self.assertEqual(len(obj.sections[0].data), 0x1DAC4A)
+        for va in (0xA83D4C, 0xA83DB0, 0xA83ED0, 0xA8B230, 0xA8B238, 0xA8E3A8, 0xA8E7B0,
+                   0xA8E8E8, 0xA8E960, 0xA8E968, 0xA8E988, 0xA8E9A0, 0xA8E9A8):
+            self.assertEqual(values[va] - values[0xA83CE0], va - 0xA83CE0)
+        self.assertEqual(values[0xA8ED84], 0x1DABFC)
+        self.assertEqual(values[0xA8ED8C] - values[0xA8ED84], 8)
+        self.assertEqual(values[0xA8EDD8], 0x1DAC44)
+        self.assertEqual(values[0xA8EA70] - values[0xA8E9C0], 176)
+        self.assertEqual(order_globals_storage(ordered, entries), ordered)
+        self.assertEqual(order_globals_storage(raw, entries[:-1]), raw)
+        for target in (0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40):
+            bad = [(va, size - 4 if va == target else size, name) for va, size, name in entries]
+            self.assertEqual(order_globals_storage(raw, bad), raw)
+
 
     def test_orders_aligned_groups_and_keeps_their_internal_offsets(self):
         writer = ObjectWriter()
