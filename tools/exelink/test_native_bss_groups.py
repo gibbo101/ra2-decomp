@@ -270,6 +270,39 @@ class NativeBSSGroupTests(unittest.TestCase):
             changed = [(va, width + (n == name), n) for va, width, n in entries]
             self.assertEqual(native_bss.order_globals_tail(original, changed), original)
 
+    def test_wol_player_list_uses_the_channel_queue_origin(self):
+        records = [
+            (15104, 0xB77E2C, 4), (15108, 0xB77E30, 16), (15124, 0xB77E44, 4),
+            (15128, 0xB76E24, 4), (15136, 0xB76E40, 2368), (17504, 0xB7782C, 4),
+            (17508, 0xB77A94, 44), (17552, 0xB777B0, 108), (17660, 0xB7792C, 4),
+            (17664, 0xB77820, 12), (17680, 0xB77830, 16), (17696, 0xB779F0, 4),
+            (17700, 0xB77A04, 132), (17832, 0xB778C8, 4), (17840, 0xB77788, 4),
+            (17844, 0xB778F8, 4), (17848, 0xB778D8, 16), (17864, 0xB778E8, 8),
+            (17872, 0xB778F0, 4), (17876, 0xB779C4, 4), (17880, 0xB779BC, 4),
+            (17884, 0xB779D8, 4), (17888, 0xB77900, 12), (17900, 0xB779D4, 4),
+            (17904, 0xB76E28, 12), (17916, 0xB77840, 128), (18044, 0xB778CC, 4),
+            (18048, 0xB779F8, 12), (18064, 0xB779B0, 12), (18076, 0xB77DC0, 1),
+            (18080, 0xB779CC, 4), (18084, 0xB77DC8, 4), (18088, 0xB779C8, 4),
+            (18096, 0xB779DC, 4), (18100, 0xB77DCC, 4), (18104, 0xB779F4, 4),
+            (18108, 0xB77E58, 4), (18112, 0xB779E0, 16), (18128, 0xB777A0, 12),
+            (18140, 0xB77930, 128), (18268, 0xB77A88, 4), (18272, 0xB77D80, 56),
+            (18328, 0xB77CD8, 8), (18336, 0xB77AC0, 4), (18340, 0xB77CD0, 4),
+            (18344, 0xB77790, 4), (18348, 0xB7790C, 32), (18384, 0xB77E6C, 4),
+        ]
+        slots = {f"_s{va:X}": (k, va, width) for k, va, width in records}
+        entries = [(va, width, n) for n, (_, va, width) in slots.items()]
+        raw = self.group_fixture(slots, 18596)
+        run = native_bss_groups.WOL_DETAILS
+        new = native_bss_groups.order_groups(raw, entries, run)
+        offsets = {s.name: s.value for s in CoffObject(new).symbols}
+        for va in (0xB76E24, 0xB76E28, 0xB777A0, 0xB7782C, 0xB77840, 0xB7790C,
+                   0xB7792C, 0xB77930, 0xB779BC, 0xB779C4, 0xB779CC, 0xB779F4):
+            self.assertEqual(offsets[f"_s{va:X}"] - 12800, va - 0xB76520)
+        self.assertEqual(offsets["_sB77E6C"], 18384)
+        self.assertEqual(native_bss_groups.order_groups(new, entries, run), new)
+        short = [(va, 28 if va == 0xB7790C else w, n) for va, w, n in entries]
+        self.assertEqual(native_bss_groups.order_groups(raw, short, run), raw)
+
     def test_wol_channel_fallback_keeps_mixed_groups_and_initializer(self):
         slots = {
             "_before": (0, 0x00B73680, 4),

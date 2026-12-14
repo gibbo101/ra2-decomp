@@ -219,9 +219,8 @@ def owner_cache_groups(groups, bindings):
             return []
         symbols[va] = sym, width
 
-    # Keep the three 16-bit masks between the surface count and the
-    # ComboDrop handles. The two button shapes remain in this object,
-    # immediately before the SubclassProcs dictionary.
+    # Keep the three 16-bit masks between the surface count and the ComboDrop
+    # handles; the two button shapes stay just before the SubclassProcs dictionary.
     order = (
         0xAC1CA0, 0xAC1CAC, 0xAC1CB0, 0xAC1DD8, 0xAC1DE0, 0xAC1DF0, 0xAC1DF8,
         0xAC1E04, 0xAC4604, 0xAC4838, 0xAC4848, 0xAC4618, 0xAC4620, 0xAC4888,
@@ -386,9 +385,8 @@ def user_details(groups, bindings):
         0xB779BC: 4, 0xB779C4: 4, 0xB779CC: 4, 0xB779DC: 4,
         0xB779F0: 4, 0xB779F4: 4,
     }
-    # The squad name and clan array do not both fit before the ladder
-    # dictionary. Keep them in the two open runs around it. The remaining
-    # counters fit between the selected buddy, lookup queue and server.
+    # The squad name and clan array take the two open runs around the ladder dictionary;
+    # the remaining counters fit between the selected buddy, lookup queue and server.
     pending = {
         0xB77DC8: (15128, 4), 0xB77E58: (15132, 4), 0xB77E30: (17504, 16),
         0xB77DCC: (17528, 4), 0xB77CD0: (17548, 4), 0xB77DC0: (17824, 1),
@@ -801,6 +799,18 @@ def order_groups(raw, entries, run, retained=None):
                or 13000 <= symbol.value < 13008):
             return raw
         groups = complete_channel(groups, start, end)
+    elif not fixed and run in (WOL_USERS, WOL_DETAILS):
+        if alignment != 8 or any(va < 0xB73680 or limit > 0xB77EB0 for va, limit in ranges):
+            return raw
+        groups = user_groups(groups, start, end) if run == WOL_USERS else user_details(groups, bindings)
+    elif run == WOL_PREFIX:
+        if alignment != 8 or len(section.data) != 18596:
+            return raw
+        groups = wol_prefix(groups, bindings)
+    elif run == RUNS["tracker.obj"]:
+        if alignment != 8 or len(section.data) != 420:
+            return raw
+        groups = tracker_groups(groups)
     elif fixed:
         groups = fit_groups(groups, fixed, start, end)
     elif run == OWNER_CACHE_RUN:
@@ -862,6 +872,7 @@ def stage(objects, out, by_owner):
                 ordered = order_groups(ordered, by_owner[path.name], WOL_USERS)
                 ordered = order_groups(ordered, by_owner[path.name], WOL_DETAILS)
                 ordered = order_groups(ordered, by_owner[path.name], LOCALE_RUNS)
+                ordered = order_groups(ordered, by_owner[path.name], WOL_PREFIX)
                 ordered = order_groups(ordered, by_owner[path.name], WOL_CHANNEL_TAIL)
             if ordered != raw:
                 path = out / "retail-bss-groups" / path.name
