@@ -198,7 +198,7 @@ LOCALE_GROUPS = (
 )
 
 
-OWNER_CACHE_RUN = (1680, 12152, 0xAC1CA0, 0xAC184C)
+OWNER_CACHE_RUN = (1680, 12226, 0xAC1CA0, 0xAC48BC)
 
 
 def owner_cache_groups(groups, bindings):
@@ -211,6 +211,8 @@ def owner_cache_groups(groups, bindings):
         (0xAC4848, 56), (0xAC4888, 12), (0xAC48DC, 4), (0xAC48CC, 4), (0xAC4894, 4),
         (0xAC489C, 4), (0xB0F9EC, 4), (0xAC48A0, 8), (0xAC48C8, 4), (0xAC48D8, 4),
         (0xAC48D4, 4), (0xAC48B4, 4), (0xAC48C0, 4), (0xAC48B0, 4), (0xAC184C, 4),
+        (0xAC18C0, 56), (0xAC1AF8, 4), (0xAC4624, 4), (0xAC48AC, 4),
+        (0xAC48B8, 2), (0xAC48BA, 2), (0xAC48BC, 2),
     )
     items = [item for group in groups for item in group]
     if tuple(bindings[normal_name(sym.name)] for _, sym, _ in items) != incoming:
@@ -221,21 +223,25 @@ def owner_cache_groups(groups, bindings):
             return []
         symbols[va] = sym, width
 
-    # Keep COORD_NONE directly before the edit buffer. The two button shapes
-    # still belong to this object and fit together before the ComboDrop handles.
+    # Keep the three 16-bit masks between the surface count and the
+    # ComboDrop handles. The two button shapes remain in this object,
+    # immediately before the SubclassProcs dictionary.
     order = (
         0xAC1CA0, 0xAC1CAC, 0xAC1CB0, 0xAC1DD8, 0xAC1DE0, 0xAC1DF0, 0xAC1DF8,
         0xAC1E04, 0xAC4604, 0xAC4838, 0xAC4848, 0xAC4618, 0xAC4620, 0xAC4888,
-        0xAC4894, 0xAC4628, 0xAC489C, 0xAC48A0, 0xAC48A8, 0xAC184C, 0xAC48B0,
-        0xAC48B4, 0xB0F9EC, 0xB0FACC, 0xAC48C0, 0xAC48C4, 0xAC48C8, 0xAC48CC,
-        0xAC48D0, 0xAC48D4, 0xAC48D8, 0xAC48DC, 0xAC48E8,
+        0xAC4894, 0xAC4628, 0xAC489C, 0xAC48A0, 0xAC48A8, 0xAC48AC, 0xAC48B0,
+        0xAC48B4, 0xAC48B8, 0xAC48BA, 0xAC48BC, 0xAC48C0, 0xAC48C4, 0xAC48C8,
+        0xAC48CC, 0xAC48D0, 0xAC48D4, 0xAC48D8, 0xAC48DC, 0xB0F9EC, 0xB0FACC,
+        0xAC18C0, 0xAC1AF8, 0xAC4624, 0xAC184C, 0xAC48E8,
     )
+    # Align the window array, COORD_NONE and the first handle. The last
+    # flag ends two bytes before the unchanged end of the section.
+    gaps = {0xAC1DD8: 4, 0xAC1DF0: 4, 0xAC48BC: 2}
     result = []
     for va in order:
         sym, width = symbols[va]
-        # Align the window array, COORD_NONE and the following dictionary.
-        result.append((va, sym, width + (4 if va in (0xAC1DD8, 0xAC1DF0, 0xAC48E8) else 0)))
-    return [result]
+        result.append((va, sym, width + gaps.get(va, 0)))
+    return [result] if sum(size for _, _, size in result) + 2 == OWNER_CACHE_RUN[1] - OWNER_CACHE_RUN[0] else []
 
 
 def channel_groups(groups):
@@ -465,7 +471,8 @@ def order_groups(raw, entries, run, retained=None):
         return raw
     header = 20 + 40 * (section.number - 1)
     if (not section.flags & 0x80 or section.relocs or struct.unpack_from("<I", raw, header + 20)[0]
-            or not 0 <= start < end <= len(section.data) or start % alignment or end % alignment):
+            or not 0 <= start < end <= len(section.data) or start % alignment
+            or (end % alignment and run != OWNER_CACHE_RUN)):
         return raw
     symbols = [s for s in obj.symbols if s.section == section.number]
     definitions = [s.index for s in symbols if s.name == ".bss"]

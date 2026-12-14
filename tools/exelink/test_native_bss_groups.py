@@ -28,7 +28,9 @@ class NativeBSSGroupTests(unittest.TestCase):
             (12108, 0xB0F9EC, 4), (12112, 0xAC48A0, 8), (12120, 0xAC48C8, 4),
             (12124, 0xAC48D8, 4), (12128, 0xAC48D4, 4), (12136, 0xAC48B4, 4),
             (12140, 0xAC48C0, 4), (12144, 0xAC48B0, 4), (12148, 0xAC184C, 4),
-            (12152, 0xAC18C0, 56),
+            (12152, 0xAC18C0, 56), (12208, 0xAC1AF8, 4), (12212, 0xAC4624, 4),
+            (12216, 0xAC48AC, 4), (12220, 0xAC48B8, 2), (12222, 0xAC48BA, 2),
+            (12224, 0xAC48BC, 2),
         ]
         slots = {f"_s{va:X}": (offset, va, width) for offset, va, width in rows}
         entries = [(va, w, name) for name, (_, va, w) in slots.items()]
@@ -41,12 +43,17 @@ class NativeBSSGroupTests(unittest.TestCase):
             for va, _, name in entries:
                 if start <= va <= last:
                     self.assertEqual(positions[name], va + delta)
+        self.assertEqual(positions["_sAC48B8"], 12104)
+        self.assertEqual((positions["_sB0F9EC"], positions["_sB0FACC"]), (12144, 12148))
         self.assertEqual(positions["_sAC18C0"], 12152)
+        self.assertEqual(positions["_sAC48E8"], 12220)
+        bad_mask = [(va, 1 if va == 0xAC48BA else w, name) for va, w, name in entries]
+        self.assertEqual(native_bss_groups.order_groups(raw, bad_mask, run), raw)
         self.assertEqual(native_bss_groups.order_groups(new, entries, run), new)
         short = [(va, 512 if va == 0xAC1E04 else w, name) for va, w, name in entries]
         self.assertEqual(native_bss_groups.order_groups(raw, short, run), raw)
-        self.assertEqual(native_bss_groups.order_groups(self.group_fixture(slots, 12218), entries, run),
-                         self.group_fixture(slots, 12218))
+        longer = self.group_fixture(slots, 12232)
+        self.assertEqual(native_bss_groups.order_groups(longer, entries, run), longer)
 
     def test_pair_slots_checks_both_sides_of_anchor(self):
         offsets = {16: 0, 4: 4, 20: 8, 8: 12, 12: 16}
