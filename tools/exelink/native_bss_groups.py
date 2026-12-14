@@ -199,6 +199,81 @@ LOCALE_GROUPS = (
 )
 
 
+def channel_groups(groups):
+    """Join the channel list to its locale dictionary and the following clan array."""
+    # The full WOL pass groups the server index with the 132-byte clan name array. On the CD
+    # the array follows the locale dictionary and ends at the first Wstring.
+    prefix = (
+        ((0x00B76460, 8),),
+        ((0x00B76468, 4), (0x00B76568, 132)),
+        ((0x00B7646C, 4), (0x00B76604, 4)),
+        ((0x00B76478, 12), (0x00B766B8, 4)),
+        ((0x00B76488, 136),),
+        ((0x00B76510, 12), (0x00B778D0, 4)),
+        ((0x00B76520, 12), (0x00B768F8, 4)),
+        ((0x00B76530, 56),),
+        ((0x00B765EC, 4), (0x00B768FC, 4)),
+    )
+    if tuple(tuple((va, width) for va, _, width in group)
+             for group in groups[:len(prefix)]) != prefix:
+        return []
+    server, clan = groups[1]
+    poll, request = groups[2]
+    name, column = groups[8]
+    # The three new groups all begin on an eight-byte boundary. The
+    # Wstring follows the array at its four-byte-aligned CD offset.
+    return [groups[0], [server, poll], [request, column], *groups[3:8], [clan, name]]
+
+
+def locale_groups(groups, start, end, source):
+    """Keep the locale queue and its dictionaries together in the channel interval."""
+    # Use the channel fallback's queue slot as the origin for CD spacing.
+    offsets = {va: (12800 + ((va - 0x00B76520) & -8), size) for va, size in LOCALE_GROUPS}
+    if source == 12936:
+        return compact_channel_groups(groups)
+    if source == 12928:
+        prefix = channel_groups(groups)
+        if not prefix:
+            return []
+        groups = prefix + groups[len(prefix):]
+        # The clan array carries the Wstring that heads the lookup run in the
+        # other forms. Its replacement groups span 400 bytes.
+        del offsets[0x00B765EC]
+        cursor = offsets[0x00B765F0][0]
+        for group in reversed(prefix):
+            size = sum(width for _, _, width in group)
+            cursor -= size
+            offsets[group[0][0]] = cursor, size
+    else:
+        offsets[0x00B76520] = 12800, 16
+        offsets[0x00B76530] = 12816, 56
+    first = min(offset for offset, _ in offsets.values())
+
+    retained = {}
+    pending = []
+    for group in groups:
+        address, symbol, _ = group[0]
+        offset = symbol.value
+        width = sum(size for _, _, size in group)
+        if address in offsets:
+            offset, expected = offsets.pop(address)
+            if width != expected:
+                return []
+        elif offset + width > first:
+            pending.append(group)
+            continue
+        if offset in retained:
+            return []
+        retained[offset] = group
+    if offsets:
+        return []
+    # Fit the largest displaced groups first. Only the last interval
+    # can accommodate the server or the current channel.
+    pending.sort(key=lambda group: (-sum(size for _, _, size in group),
+                                    min(va for va, _, _ in group)))
+    return pack_groups(pending, retained, start, end)
+
+
 WOL_USERS = (14192, 18592, 0x00B76B10, 0x00B77E28)
 WOL_DETAILS = (15104, 18384, 0xB77E2C, 0xB7790C)
 
@@ -304,81 +379,6 @@ def compact_channel_groups(groups):
     name, flag = groups[12]
     return [groups[20], groups[2], [request, flag], groups[1], [team, column], groups[21],
             groups[3], [server, poll], *groups[6:12], [clan, name], *groups[13:20]]
-
-
-def channel_groups(groups):
-    """Join the channel list to its locale dictionary and the following clan array."""
-    # The full WOL pass groups the server index with the 132-byte clan name array. On the CD
-    # the array follows the locale dictionary and ends at the first Wstring.
-    prefix = (
-        ((0x00B76460, 8),),
-        ((0x00B76468, 4), (0x00B76568, 132)),
-        ((0x00B7646C, 4), (0x00B76604, 4)),
-        ((0x00B76478, 12), (0x00B766B8, 4)),
-        ((0x00B76488, 136),),
-        ((0x00B76510, 12), (0x00B778D0, 4)),
-        ((0x00B76520, 12), (0x00B768F8, 4)),
-        ((0x00B76530, 56),),
-        ((0x00B765EC, 4), (0x00B768FC, 4)),
-    )
-    if tuple(tuple((va, width) for va, _, width in group)
-             for group in groups[:len(prefix)]) != prefix:
-        return []
-    server, clan = groups[1]
-    poll, request = groups[2]
-    name, column = groups[8]
-    # The three new groups all begin on an eight-byte boundary. The
-    # Wstring follows the array at its four-byte-aligned CD offset.
-    return [groups[0], [server, poll], [request, column], *groups[3:8], [clan, name]]
-
-
-def locale_groups(groups, start, end, source):
-    """Keep the locale queue and its dictionaries together in the channel interval."""
-    # Use the channel fallback's queue slot as the origin for CD spacing.
-    offsets = {va: (12800 + ((va - 0x00B76520) & -8), size) for va, size in LOCALE_GROUPS}
-    if source == 12936:
-        return compact_channel_groups(groups)
-    if source == 12928:
-        prefix = channel_groups(groups)
-        if not prefix:
-            return []
-        groups = prefix + groups[len(prefix):]
-        # The clan array carries the Wstring that heads the lookup run in the
-        # other forms. Its replacement groups span 400 bytes.
-        del offsets[0x00B765EC]
-        cursor = offsets[0x00B765F0][0]
-        for group in reversed(prefix):
-            size = sum(width for _, _, width in group)
-            cursor -= size
-            offsets[group[0][0]] = cursor, size
-    else:
-        offsets[0x00B76520] = 12800, 16
-        offsets[0x00B76530] = 12816, 56
-    first = min(offset for offset, _ in offsets.values())
-
-    retained = {}
-    pending = []
-    for group in groups:
-        address, symbol, _ = group[0]
-        offset = symbol.value
-        width = sum(size for _, _, size in group)
-        if address in offsets:
-            offset, expected = offsets.pop(address)
-            if width != expected:
-                return []
-        elif offset + width > first:
-            pending.append(group)
-            continue
-        if offset in retained:
-            return []
-        retained[offset] = group
-    if offsets:
-        return []
-    # Fit the largest displaced groups first. Only the last interval
-    # can accommodate the server or the current channel.
-    pending.sort(key=lambda group: (-sum(size for _, _, size in group),
-                                    min(va for va, _, _ in group)))
-    return pack_groups(pending, retained, start, end)
 
 
 WOL_PREFIX = (0, 12512, 0x00B736EC, 0x00B779C0)
@@ -656,16 +656,16 @@ def order_groups(raw, entries, run, retained=None):
                for group in groups[:prefix] for _, symbol, size in group):
             return raw
         groups = locale_groups(groups, start, end, source)
+    elif not fixed and run in (WOL_USERS, WOL_DETAILS):
+        if alignment != 8 or any(va < 0xB73680 or limit > 0xB77EB0 for va, limit in ranges):
+            return raw
+        groups = user_groups(groups, start, end) if run == WOL_USERS else user_details(groups, bindings)
     elif run == WOL_PREFIX:
         if alignment != 8 or len(section.data) != 18596:
             return raw
         groups = wol_prefix(groups, bindings)
     elif fixed:
         groups = fit_groups(groups, fixed, start, end)
-    elif run in (WOL_USERS, WOL_DETAILS):
-        if alignment != 8 or any(va < 0xB73680 or limit > 0xB77EB0 for va, limit in ranges):
-            return raw
-        groups = user_groups(groups, start, end) if run == WOL_USERS else user_details(groups, bindings)
     else:
         groups.sort(key=lambda items: min(va for va, _, _ in items))
     result = bytearray(raw)
