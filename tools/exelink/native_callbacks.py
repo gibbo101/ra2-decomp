@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import struct
+import sys
 
 from coff import CoffObject
 from coffgen import CLASS_STATIC, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, read_symbols
@@ -45,9 +46,9 @@ OWNERDRAW_AUDITED = {
 # The final callback precedes the first standalone COMDAT.
 WONLINE_AUDITED = {
     "eef4d3f411bd20681a581263ce170426b080d6d963a86189fe4f2d28e6046096":
-        "e524817544562005e5f5c456f28cadabed68f8e715be4c1ea107b631f7d5760c",
+        "619663ae66e92341a963fb8a27fac9abdcdd9d0ee1117fc26c0093a7f5f348ea",
     "55b91226169826de7bc009e5605c02d499289d6ce554bf821832872ba26f0c57":
-        "8ed292bd29a6f896b19e717b86125bf8e77669b9cf0ecd686820a2d9a19208c6",
+        "9687e449f7a7636b51afaf7d6bdf94841d5edc17bf9eb80f6cec12e78f91892b",
 }
 
 LAYOUTS = {
@@ -160,6 +161,8 @@ def reorder(raw, rows, read_retail, source):
     functions = [(s, start, end) for s, sec, start, end in obj.functions() if sec is section]
     bounds = json.dumps([(s.name, a, b) for s, a, b in functions], separators=(",", ":")).encode()
     if sha256(bounds).hexdigest() != fingerprint:
+        print(f"warning: {source}: audited code but unaudited function names or bounds; "
+              "callback reorder skipped", file=sys.stderr)
         return raw
     starts = {s.name: (a, b) for s, a, b in functions}
     ends = {b for _, _, b in functions}

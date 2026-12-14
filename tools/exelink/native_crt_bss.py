@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: MIT
+"""Recover the ordered run of retained VC6 BSS sections from their CD pointers."""
+from collections import defaultdict
+from pathlib import PureWindowsPath
+
+from coff import CoffObject, REL_DIR32, STORAGE_EXTERNAL
+from coffgen import section_alignment
+from crt_ident import archive_entries
+
+
+START, END = 0x00B7819C, 0x00B785B0
+
+
+def order_blocks(blocks, bases, unreferenced, start, end):
+    """Insert rmtmp's unreferenced definition only if a single order fits all anchors."""
+    if set(blocks) != set(bases) | {unreferenced} or unreferenced in bases:
+        raise ValueError("incomplete CRT BSS anchors")
+    anchored = sorted(bases, key=bases.get)
+    orders = []
+    for index in range(len(anchored) + 1):
+        order = anchored[:index] + [unreferenced] + anchored[index:]
+        cursor = start
+        for key in order:
+            size, alignment = blocks[key]
+            cursor = (cursor + alignment - 1) & -alignment
+            if cursor != bases.get(key, cursor):
+                break
+            cursor += size
+        else:
+            if cursor == end:
+                orders.append(order)
+    if len(orders) != 1:
+        raise ValueError("no unique CRT BSS order")
+    return orders[0]
+
+
+def section_bases(blocks, exports, pointers, read_retail):
+    """Subtract the COFF symbol offset and the raw DIR32 addend at each retail site."""
+    bases, sites = {}, set()
+    for lib, index, source, address, rel, symbol in pointers:
+        if symbol.section:
+            key, value = (lib, index, symbol.section), symbol.value
+        elif symbol.name in exports:
+            key, value = exports[symbol.name]
+        else:
+            continue
+        site = address + rel.offset
+        if rel.type != REL_DIR32 or rel.offset + 4 > len(source.data) or site in sites:
+            raise ValueError(f"invalid CRT BSS relocation at {site:#x}")
+        offset = value + int.from_bytes(source.data[rel.offset:rel.offset + 4], "little")
+        base = int.from_bytes(read_retail(site, 4), "little") - offset
+        # __getlocaleinfo references both the start and the one-past-end address of wcbuffer.
+        if value >= blocks[key][0] or offset > blocks[key][0] or bases.setdefault(key, base) != base:
+            raise ValueError(f"conflicting CRT BSS pointer at {site:#x}")
+        sites.add(site)
+    return bases, sites
+
+
+def retained_sections(runtime, rows, writable, read_retail):
+    """Resolve local and cross-member pointers without changing any archive payload."""
+    sources = defaultdict(dict)
+    for row in rows:
+        sources[row["library"].casefold(), row["member_index"]][row["section"]] = int(row["addr"], 16)
+    for library, records in writable.items():
+        for (index, number), block in records.items():
+            sources[library, index][number] = block.address
+
+    blocks, exports, pointers = {}, {}, []
+    unreferenced = None
+    for path in runtime:
+        lib = path.name.casefold()
+        if lib not in ("libcmt.lib", "comsupp.lib"):
+            continue
+        archive = path.read_bytes()
+        for index, (member, begin, end) in enumerate(archive_entries(archive)):
+            # Five data-only members have no mapped code or initialized storage.
+            stem = PureWindowsPath(member).name.lower()
+            if (lib, index) not in sources and stem not in (
+                    "nlsdata2.obj", "_newmode.obj", "ncommode.obj", "nlsdata3.obj", "txtmode.obj"):
+                continue
+            body = archive[begin:end]
+            obj = CoffObject(body)
+            for sec in obj.sections:
+                if sec.name != ".bss" or not sec.data:
+                    continue
+                if sec.relocs or any(sec.data) or sec.flags not in (0xC0300080, 0xC0400080, 0xC0401080):
+                    raise ValueError(f"{member}: unexpected CRT BSS section")
+                key = lib, index, sec.number
+                blocks[key] = len(sec.data), section_alignment(body, sec.number)
+                definitions = [s for s in obj.symbols if s.section == sec.number and s.name != ".bss"]
+                if stem == "rmtmp.obj":
+                    if (blocks[key] != (4, 4)
+                            or [(s.name, s.value) for s in definitions] != [("__old_pfxlen", 0)]):
+                        raise ValueError("unexpected rmtmp CRT BSS definition")
+                    unreferenced = key
+                for symbol in definitions:
+                    if symbol.storage == STORAGE_EXTERNAL:
+                        if symbol.name in exports:
+                            raise ValueError(f"duplicate CRT BSS export: {symbol.name}")
+                        exports[symbol.name] = key, symbol.value
+            for number, address in sources[lib, index].items():
+                source = obj.sections[number - 1]
+                for rel in source.relocs:
+                    symbol = obj.by_index[rel.symbol]
+                    if symbol.section and (lib, index, symbol.section) not in blocks:
+                        continue
+                    pointers.append((lib, index, source, address, rel, symbol))
+
+    bases, sites = section_bases(blocks, exports, pointers, read_retail)
+    if len(sites) != 409 or len(blocks) != 41 or unreferenced is None:
+        raise ValueError("incomplete retained CRT BSS")
+    order = order_blocks(blocks, bases, unreferenced, START, END)
+    result = defaultdict(lambda: defaultdict(dict))
+    # Extend the ordered tail through getqloc and the adjacent locale helpers.
+    order = [key for key in order if bases.get(key, 0) >= 0x00B78544]
+    for rank, (library, member, number) in enumerate(order):
+        result[library][member][number] = f".bss${rank:02x}"
+    return result

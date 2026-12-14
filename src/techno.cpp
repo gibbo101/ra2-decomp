@@ -108,6 +108,8 @@ PlanningTokenClass * __fastcall Planning_New_Token(TechnoClass * techno);
 #include "tube.hh"
 #include "trajhelp.h"
 
+bool TechnoClass::ActionLines = true;
+
 // SYNTHETIC: GAMEMD 0x006F28A0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006F28D0 SYMBOL
@@ -10082,8 +10084,6 @@ void TechnoClass::AddPassenger(FootClass * passenger)
 
 // TEMPLATE: GAMEMD 0x00710890
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAUEntry@StaticBufferClass@@@@PAU12@HABU12@@Z
-
-bool TechnoClass::ActionLines = true;
 
 int const TechnoClass::BodyShape[FACING_COUNT * 4] = {28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,31,30,29};
 

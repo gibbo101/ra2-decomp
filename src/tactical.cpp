@@ -1490,6 +1490,8 @@ static inline void Set_Ground_Position(Coord & coord, Point2D const & point)
 	coord.Z = 0;
 }
 
+extern int const scan_cells = 6;
+
 // FUNCTION: GAMEMD 0x006D6410
 Cell Tactical::Coord_To_Cell(Coord const & coord)
 {

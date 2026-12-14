@@ -153,7 +153,31 @@ def mapgen(obj, starts, read):
             or section.data[200:208] != read(0x007ED990, 8)
             or section.data[208:232] != read(0x007ED740, 24)):
         raise ValueError("unexpected MapGen spread data")
-    check_addends(obj, section, (40, 48, 56, 188, 200, 208, 232, 352, size))
+    pairs = (
+        (0, 0x007ED620, "_ISO_TILE_SIZE", "_ONE_RAD"),
+        (56, 0x007ED6D8, "_?lo@?1??Build_Neighbor_Region_Mask@", "_?hi@?1??Build_Neighbor_Region_Mask@"),
+        (232, 0x007ED790, "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@",
+         "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@"),
+    )
+    for pos, address, left, right in pairs:
+        if ({i for i in by_pos if pos <= i < pos + 16} != {pos, pos + 8}
+                or not by_pos[pos].startswith(left) or not by_pos[pos + 8].startswith(right)
+                or section.data[pos:pos + 16] != read(address, 16)):
+            raise ValueError("unexpected MapGen double pair")
+    # The two land fraction triples have the same shape. Their operands
+    # use different bases, separated by 32 bytes.
+    if ([by_pos.get(i) for i in (16, 24, 32)] != [
+            f"?DAT_{va:08X}@@3NB" for va in (0x007ED720, 0x007ED728, 0x007ED730)]
+            or {i for i in by_pos if 16 <= i < 40} != {16, 24, 32}
+            or section.data[16:40] != read(0x007ED720, 24)):
+        raise ValueError("unexpected MapGen land weights")
+    runs = ((256, 272, 0x007ED7C0), (296, 312, 0x007ED7F0), (312, 328, 0x007ED800),
+            (328, 336, 0x007ED818), (336, 352, 0x007ED844))
+    if ({i for i in by_pos if 256 <= i < 352} != set(range(256, 337, 8))
+            or any(section.data[i:j] != read(address, j - i) for i, j, address in runs)):
+        raise ValueError("unexpected MapGen score and light constants")
+    check_addends(obj, section, (16, 40, 48, 56, 72, 188, 200, 208, 232, 248,
+                                 256, 264, 272, 296, 312, 352, size))
     river = separate(obj, section, 240, MAPGEN_LITERALS[1], starts, read)
     # The Init-to-Startup pass may have already separated the region weight.
     if size == 352:
@@ -164,30 +188,38 @@ def mapgen(obj, starts, read):
     else:
         raise ValueError("missing MapRegion weight")
 
-    # The four dimension tables end at 0x007ED6A4. Get_Angle_Score
-    # reads its three doubles at the next 8-byte boundary, 0x007ED6A8.
+    # Retain the score and light group before the geometry pair. The
+    # dimension tables and region angle stay at their existing offsets.
     src = section.data
-    data = bytearray(src[:40] + src[208:232] + src[56:188])
+    data = bytearray(src[232:248] + src[312:352] + src[200:208] + src[:16] + src[72:188])
     data.extend(bytes(-len(data) % 8))
     data.extend(weight + src[48:56] + src[40:48])
     data.extend(src[188:200])
     data.extend(bytes(-len(data) % 8))
     data.extend(river)
-    data.extend(src[232:352])
-    data.extend(src[200:208])
-    moved = {40: 216, 48: 208, 200: 368, 352: 200}
+    data.extend(src[56:72] + src[248:256])
+    # Keep each climate's vegetation constants together. Seed_Land_Type1
+    # starts at 0x007ED720 and Seed_Land_Type2 starts at 0x007ED740.
+    data.extend(src[296:312] + src[272:296] + src[256:264])
+    data.extend(src[16:40] + src[264:272] + src[208:232])
+    moved = {0: 64, 8: 72, 40: 216, 48: 208, 56: 248, 64: 256,
+             200: 56, 232: 0, 240: 8, 256: 312, 264: 344, 352: 200}
     for s in symbols:
         pos = s.value
-        if pos < 40:
-            continue
         if pos in moved:
             offset = moved[pos]
+        elif pos < 40:
+            offset = pos + 304
         elif pos < 188:
             offset = pos + 8
         elif pos < 200:
             offset = pos + 36
         elif pos < 232:
-            offset = pos - 168
+            offset = pos + 144
+        elif pos >= 312:
+            offset = pos - 296
+        elif pos >= 296:
+            offset = pos - 24
         else:
             offset = pos + 16
         struct.pack_into("<I", obj.records[s.index], 8, offset)

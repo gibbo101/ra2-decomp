@@ -32,7 +32,7 @@ pinning already succeeds: every object links with no unresolved or duplicate sym
 (`tools/exelink/link_diag.py --strict`). The next milestone is the original's link order, so
 that this unpinned link reproduces the retail SHA-256 as well. With the objects in the original's
 module order, it already places all 19,353 functions at their original addresses, and the whole
-file is 602,018 bytes from retail, all of them in data placement.
+file is 601,183 bytes from retail, all of them in data placement.
 `docs/PLAN.md` has the method, and `docs/rounds/` records every batch. Live progress,
 updated on every push:
 https://bytematch.dev/gibbo101/ra2-decomp

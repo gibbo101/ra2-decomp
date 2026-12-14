@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
+from contextlib import redirect_stderr
 from hashlib import sha256
+import io
 import json
 import struct
 import unittest
@@ -12,7 +14,7 @@ import native_wonline as wol
 
 
 class WonlineLayoutTests(unittest.TestCase):
-    def test_insertion_preserves_the_relocation_and_external_specialization(self):
+    def fixture(self):
         writer = ObjectWriter()
         code = b"\xe8\0\0\0\0" + b"\x90" * 11 + b"\xc3" * 16
         donor = b"\xcc" * 16
@@ -38,8 +40,12 @@ class WonlineLayoutTests(unittest.TestCase):
         digest = sha256(json.dumps(bounds, separators=(",", ":")).encode()).hexdigest()
         rows = [{"address": va, "source": wol.SOURCE, "symbol": name}
                 for va, name in [(0x1020, "_donor"), (0x1030, "_after"), (0x007AEEC0, "?growVector@?$ArrayList@I@@AAEDXZ")]]
+        return bytes(raw), code, donor, grow, debug, digest, rows
+
+    def test_insertion_preserves_the_relocation_and_external_specialization(self):
+        raw, code, donor, grow, debug, digest, rows = self.fixture()
         with patch.multiple(wol, AUDITED={sha256(code).hexdigest(): digest}, RUNS=((0x1020, 0x1030),)):
-            restored = wol.restore(bytes(raw), rows, lambda va, _: donor if va == 0x1020 else grow)
+            restored = wol.restore(raw, rows, lambda va, _: donor if va == 0x1020 else grow)
         result = CoffObject(restored)
         table, = struct.unpack_from("<I", restored, 8)
         for sym, selection in zip(debug, (0, 0, 2), strict=True):
@@ -52,3 +58,11 @@ class WonlineLayoutTests(unittest.TestCase):
         self.assertEqual((fix.offset, result.by_index[fix.symbol].name, result.by_index[fix.symbol].value),
                          (1, "_donor", 16))
         self.assertEqual(next(s.storage for s in result.symbols if s.name == "?growVector@?$ArrayList@I@@AAEDXZ"), CLASS_EXTERNAL)
+
+    def test_warns_when_audited_code_has_unaudited_names(self):
+        raw, code, donor, grow, _, _, rows = self.fixture()
+        stderr = io.StringIO()
+        with (patch.multiple(wol, AUDITED={sha256(code).hexdigest(): "0" * 64}, RUNS=((0x1020, 0x1030),)),
+              redirect_stderr(stderr)):
+            self.assertEqual(wol.stage(raw, rows, lambda va, _: donor if va == 0x1020 else grow), raw)
+        self.assertIn("COMDAT runs not restored", stderr.getvalue())
