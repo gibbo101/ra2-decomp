@@ -292,6 +292,48 @@ WOL_CHANNEL_FIXED = {
 }
 
 
+GLOBALS_RUN = (1899408, 1944328, 0x00A83ED0, 0x00A8EC18)
+GLOBALS_PACKED = (1899408, 1944320, 0x00A83ED0, 0x00A8EC50)
+
+
+def globals_groups(groups, packed):
+    """Keep the aligned groups intact around MirrorList, Session and CryptRandom."""
+    # Interim placement: keep the 688-byte Anims tail together in the
+    # prefix. Its CD addresses lie beyond this window.
+    split = next((i for i, group in enumerate(groups) if group[0][0] == 0x00A8E9A8), None)
+    if split is None or groups[split][0][1].value != (1943632 if packed else 1943640):
+        return []
+    # These keys order groups, not individual definitions. Sort mixed
+    # groups by Debug_ScenarioName and NewMaxAheadFrame1. The two
+    # eight-byte slots around the colour group precede UnitTypes.
+    order = {
+        0x00A8E8C8: 0x00A83CC8,  # TibSunFactory
+        0x00A80220: 0x00A83CD8,  # WhiteColor
+        0x00A83CDC: 0x00A83E48,  # Debug_ScenarioName
+    }
+    if packed:
+        # With the frame counters packed, Special occupies the eight-byte
+        # interval before MapTriggerID instead of the second counter.
+        order[0x00A8E960] = 0x00A83DB0
+    else:
+        order[0x00A8B1DC] = 0x00A83DB0  # NewMaxAheadFrame2
+        order[0x00A8ED64] = 0x00A8B1F8  # NewMaxAheadFrame1
+    ordered = sorted(groups[:split], key=lambda group: order.get(group[0][0], group[0][0]))
+    # Require the full CD spacing of the player, queue and scenario anchors.
+    offsets = {}
+    cursor = 0
+    for group in ordered:
+        for address, _, size in group:
+            offsets[address] = cursor
+            cursor += size
+    anchors = (0x00A83CE0, 0x00A83D4C, 0x00A83D68, 0x00A83DC8, 0x00A83E00,
+               0x00A83ED0, 0x00A8B1E0, 0x00A8B230, 0x00A8B238, 0x00A8E318,
+               0x00A8E3A8, 0x00A8E7A8, 0x00A8E7B0, 0x00A8E8D0, 0x00A8E8E8)
+    if any(offsets.get(va) != va - 0x00A83CC8 for va in anchors):
+        return []
+    return groups[split:] + ordered
+
+
 def fit_groups(groups, fixed, start, end):
     """Fill each open interval with the earliest CD groups that fit in it."""
     pending = []
@@ -468,7 +510,15 @@ def order_groups(raw, entries, run, retained=None):
     if any(stop > following for (_, stop), (following, _) in zip(ranges, ranges[1:])):
         return raw
 
-    if source is not None:
+    if run in (GLOBALS_RUN, GLOBALS_PACKED):
+        if alignment != 8 or len(section.data) != 1944650:
+            return raw
+        widths = {va: width for va, width, _ in entries}
+        if (widths.get(0x00A83ED0) != 29452 or widths.get(0x00A8B238) != 12508
+                or widths.get(0x00A8E7B0) != 276):
+            return raw
+        groups = globals_groups(groups, run == GLOBALS_PACKED)
+    elif source is not None:
         if any(va < 0x00B73680 or limit > 0x00B77EB0 for va, limit in ranges
                if va not in (0x00B78608, 0x00B785C0)):
             return raw

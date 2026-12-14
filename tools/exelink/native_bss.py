@@ -1142,6 +1142,9 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     reordered = native_bss_groups.order_groups(reordered, entries, run, retained)
         if reordered != original:
             name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
+            if path.name == "globals.obj":
+                for run in (native_bss_groups.GLOBALS_RUN, native_bss_groups.GLOBALS_PACKED):
+                    reordered = native_bss_groups.order_groups(reordered, entries, run)
             target = out / "retail-bss" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(reordered)

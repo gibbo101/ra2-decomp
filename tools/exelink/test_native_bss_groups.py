@@ -191,6 +191,61 @@ class NativeBSSGroupTests(unittest.TestCase):
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
 
+    def test_globals_queues_and_session_retain_their_cd_spacing(self):
+        # Compiled offset relative to MirrorList, CD address and verified width.
+        prefix = [
+            (0, 0xA83ED0, 29452), (29452, 0xA8ED78, 4), (29456, 0xA80220, 8), (29464, 0xA83CD4, 3),
+            (29467, 0xA8E9A0, 1), (29468, 0xA8E980, 4), (29472, 0xA83CDC, 4), (29476, 0xA83E48, 128),
+            (29604, 0xA83ECC, 4), (29608, 0xA83D40, 8), (29616, 0xA8E8C8, 8), (29624, 0xA83CE0, 24),
+            (29648, 0xA83CF8, 24), (29672, 0xA83E00, 24), (29696, 0xA83D10, 48), (29744, 0xA83D48, 1),
+            (29745, 0xA83D49, 3), (29748, 0xA83D4C, 4), (29752, 0xA83D50, 24), (29776, 0xA83D68, 24),
+            (29800, 0xA83D80, 24), (29824, 0xA83D98, 24), (29848, 0xA8E7B0, 276), (30124, 0xA83DB8, 4),
+            (30128, 0xA83DBC, 4), (30136, 0xA83DC0, 8), (30144, 0xA83DC8, 24), (30168, 0xA83DE0, 8),
+            (30176, 0xA83DE8, 24), (30200, 0xA83E18, 16), (30216, 0xA83E30, 24), (30240, 0xA83EC8, 4),
+        ]
+        regular = [
+            (30248, 0xA8B1DC, 4), (30256, 0xA8B1E0, 24), (30280, 0xA8ED64, 4), (30284, 0xA8B1F8, 4),
+            (30288, 0xA8B200, 24), (30312, 0xA8B218, 24), (30336, 0xA8B230, 8),
+            (30344, 0xA8B238, 12508), (42852, 0xA8E314, 4), (42856, 0xA8E318, 24),
+            (42880, 0xA8E330, 24), (42904, 0xA8E348, 24), (42928, 0xA8E360, 24), (42952, 0xA8E378, 8),
+            (42960, 0xA8E380, 16), (42976, 0xA8E390, 24), (43000, 0xA8E3A8, 1024),
+            (44024, 0xA8E7A8, 4), (44028, 0xA8E7AC, 4), (44032, 0xA8E8C4, 4), (44040, 0xA8E8D0, 24),
+            (44064, 0xA8E8E8, 112), (44176, 0xA8E960, 8), (44184, 0xA8E968, 24), (44208, 0xA8E988, 24),
+            (44232, 0xA8E9A8, 24), (44256, 0xA8E9C0, 176), (44432, 0xA8EA70, 116),
+            (44552, 0xA8EAE4, 4), (44560, 0xA8EAE8, 24), (44584, 0xA8EB00, 24), (44608, 0xA8EB28, 24),
+            (44632, 0xA8EB40, 24), (44656, 0xA8EB58, 8), (44664, 0xA8EB60, 184), (44848, 0xA8EC68, 12),
+            (44860, 0xA8ED8C, 4), (44864, 0xA8EC90, 4), (44872, 0xA8EC98, 8), (44880, 0xA8ED81, 3),
+            (44888, 0xA8ED9C, 1), (44896, 0xA8EC18, 24), (44920, 0xA8EC30, 4),
+        ]
+        packed = [
+            (30244, 0xA8B1DC, 4), (30248, 0xA8B1E0, 24), (30272, 0xA8B1F8, 4), (30280, 0xA8B200, 24),
+            (30304, 0xA8B218, 24), (30328, 0xA8B230, 8), (30336, 0xA8B238, 12508),
+            (42844, 0xA8E314, 4), (42848, 0xA8E318, 24), (42872, 0xA8E330, 24), (42896, 0xA8E348, 24),
+            (42920, 0xA8E360, 24), (42944, 0xA8E378, 8), (42952, 0xA8E380, 16), (42968, 0xA8E390, 24),
+            (42992, 0xA8E3A8, 1024), (44016, 0xA8E7A8, 4), (44020, 0xA8E7AC, 4), (44024, 0xA8E8C4, 4),
+            (44032, 0xA8E8D0, 24), (44056, 0xA8E8E8, 112), (44168, 0xA8E960, 8), (44176, 0xA8E968, 24),
+            (44200, 0xA8E988, 24), (44224, 0xA8E9A8, 24), (44248, 0xA8E9C0, 176),
+            (44424, 0xA8EA70, 116), (44540, 0xA8EAE4, 4), (44544, 0xA8EAE8, 24), (44568, 0xA8EB00, 24),
+            (44592, 0xA8EB28, 24), (44616, 0xA8EB40, 24), (44640, 0xA8EB58, 8), (44648, 0xA8EB60, 184),
+            (44832, 0xA8EC18, 24), (44856, 0xA8EC30, 4), (44860, 0xA8EC34, 4), (44864, 0xA8EC38, 24),
+            (44888, 0xA8EC50, 24), (44912, 0xA8EC68, 12),
+        ]
+        for run, tail in ((native_bss_groups.GLOBALS_RUN, regular),
+                          (native_bss_groups.GLOBALS_PACKED, packed)):
+            slots = {f"_{va:x}": (run[0] + offset, va, width)
+                     for offset, va, width in prefix + tail}
+            entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+            raw = self.group_fixture(slots, 1944650)
+            ordered = native_bss_groups.order_groups(raw, entries, run)
+            values = {s.name: s.value for s in CoffObject(ordered).symbols if s.name in slots}
+            for va in (0xA83D4C, 0xA83D50, 0xA83E00, 0xA83ED0, 0xA8B230, 0xA8B238,
+                       0xA8E314, 0xA8E3A8, 0xA8E7A8, 0xA8E7B0):
+                self.assertEqual(values[f"_{va:x}"] - values["_a83ce0"], va - 0xA83CE0)
+            self.assertEqual(values[f"_{tail[-1][1]:x}"], run[1])
+            self.assertEqual(native_bss_groups.order_groups(ordered, entries, run), ordered)
+            wrong = [(va, 12504 if va == 0xA8B238 else width, name) for va, width, name in entries]
+            self.assertEqual(native_bss_groups.order_groups(raw, wrong, run), raw)
+
     def test_sidebar_joins_the_ordered_counter_tail_to_the_waypoint_group(self):
         slots = {
             "_counter": (32, 0x00B0B4E8, 4),
