@@ -551,6 +551,41 @@ WOL_PAIRS = (
 )
 
 
+OWNER_DIALOG_RUN = (0, 1680, 0x00AC4830, 0x00AC1BA0)
+
+
+def owner_dialog_groups(groups, bindings):
+    """Recover the dialog procedure dictionary and the following SysTab caption run."""
+    # Keep the wide SysTab buffer, tooltip and control messages in their own groups.
+    retained = [group for group in groups if 24 <= group[0][1].value < 928]
+    if not retained or retained[0][0][1].value != 24 or sum(w for g in retained for _, _, w in g) != 904:
+        return []
+    moving = [item for group in groups if group not in retained for item in group]
+    expected = (
+        (0xAC4830, 8), (0xAC1B88, 8), (0xAC1898, 8),
+        (0xAC1CA8, 4), (0xAC1890, 4), (0xAC18A0, 4), (0xAC18A4, 4), (0xAC4880, 4),
+        (0xAC18F8, 512), (0xAC1B00, 56), (0xAC1B40, 8), (0xAC1B48, 56),
+        (0xAC1B90, 4), (0xAC4898, 4), (0xAC1CB4, 4), (0xAC1B94, 4),
+        (0xAC4608, 4), (0xAC1B98, 4), (0xAC1B9C, 4), (0xAC1BA0, 64),
+    )
+    if tuple(bindings[normal_name(sym.name)] for _, sym, _ in moving) != expected:
+        return []
+    # The brush and the ComboDrop guard shed their alignment tails before the
+    # adjacent colors. RAD_90 and RAD_45 still need eight-byte alignment.
+    ordered = []
+    for va, symbol, slot in moving:
+        width = bindings[normal_name(symbol.name)][1]
+        if slot != (8 if va in (0xAC18A0, 0xAC1B9C) else width):
+            return []
+        ordered.append((va, symbol, 8 if va in (0xAC1890, 0xAC4608) else width))
+
+    # The compiled Dialogs reaches into CELL_LEPTON_DIAG's space. Keep that
+    # double in the aligned gap between DialogProcs and RAD_60.
+    ordered.sort(key=lambda item: item[0])
+    ordered[6], ordered[7] = ordered[7], ordered[6]
+    return [ordered[:4], *retained, ordered[4:]]
+
+
 def pair_slots(offsets, widths, pairs, length):
     """Recover neighbouring definitions by exchanging equal, equally aligned slots."""
     order = sorted(offsets, key=offsets.get)
@@ -699,7 +734,11 @@ def order_groups(raw, entries, run, retained=None):
     if any(stop > following for (_, stop), (following, _) in zip(ranges, ranges[1:])):
         return raw
 
-    if source is not None:
+    if run == OWNER_DIALOG_RUN:
+        if alignment != 8 or len(section.data) != 12226:
+            return raw
+        groups = owner_dialog_groups(groups, bindings)
+    elif source is not None:
         if any(va < 0x00B73680 or limit > 0x00B77EB0 for va, limit in ranges
                if va not in (0x00B78608, 0x00B785C0)):
             return raw
@@ -759,6 +798,8 @@ def stage(objects, out, by_owner):
                 ordered = order_groups(raw, by_owner[path.name], WOL_CHANNEL_RUN)
             if ordered != raw and path.name in ADDITIONAL_RUNS:
                 ordered = order_groups(ordered, by_owner[path.name], ADDITIONAL_RUNS[path.name])
+                if path.name == "ownrdraw.obj":
+                    ordered = order_groups(ordered, by_owner[path.name], OWNER_DIALOG_RUN)
                 if path.name == "sidebar.obj":
                     # The first pass ends inside the flag and counter groups; join their tail with the
                     # geometry and Waypoint groups just before the Background control.

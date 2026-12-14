@@ -99,6 +99,34 @@ class NativeBSSGroupTests(unittest.TestCase):
         entries[2] = (0x00AC4630, 516, "_buffer")
         self.assertEqual(native_bss_groups.order_groups(original, entries, run), original)
 
+    def test_owner_dialog_procedures_and_caption(self):
+        slots = {
+            "_rad45": (0, 0xAC4830, 8), "_rad60": (8, 0xAC1B88, 8),
+            "_rad90": (16, 0xAC1898, 8), "_retained": (24, 0xAC5000, 8),
+            "_messages": (872, 0xAC1858, 56), "_border": (928, 0xAC1CA8, 4),
+            "_alpha": (932, 0xAC1890, 4), "_brush": (936, 0xAC18A0, 4),
+            "_primary": (944, 0xAC18A4, 4), "_selection": (948, 0xAC4880, 4),
+            "_combo": (952, 0xAC18F8, 512), "_dialogs": (1464, 0xAC1B00, 56),
+            "_diag": (1520, 0xAC1B40, 8), "_procs": (1528, 0xAC1B48, 56),
+            "_accent": (1584, 0xAC1B90, 4), "_overlay": (1588, 0xAC4898, 4),
+            "_disabled": (1592, 0xAC1CB4, 4), "_shadow": (1596, 0xAC1B94, 4),
+            "_selected": (1600, 0xAC4608, 4), "_light": (1604, 0xAC1B98, 4),
+            "_guard": (1608, 0xAC1B9C, 4), "_caption": (1616, 0xAC1BA0, 64),
+            "_slope": (1680, 0xAC1CA0, 8),
+        }
+        original = self.group_fixture(slots, 12226)
+        entries = [(va, width, name) for name, (_, va, width) in slots.items()]
+        run = native_bss_groups.OWNER_DIALOG_RUN
+        result = native_bss_groups.order_groups(original, entries, run)
+        offsets = {s.name: s.value for s in CoffObject(result).symbols}
+        for name in ("_procs", "_rad60", "_accent", "_shadow", "_light", "_guard", "_caption"):
+            self.assertEqual(offsets[name] + 0xAC1570, slots[name][1])
+        self.assertEqual((offsets["_messages"], offsets["_slope"]), (872, 1680))
+        self.assertEqual(offsets["_diag"], offsets["_procs"] + 56)
+        self.assertEqual(native_bss_groups.order_groups(result, entries, run), result)
+        entries[6] = (0xAC18A0, 8, "_brush")
+        self.assertEqual(native_bss_groups.order_groups(original, entries, run), original)
+
     def test_txtlabel_short_layout_preserves_boundaries_and_mixed_groups(self):
         slots = {
             "_before": (224, 0x00B0FCA6, 1),
