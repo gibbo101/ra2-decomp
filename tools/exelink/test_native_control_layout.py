@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_control_layout import headers, long_house_tail, session_order
+from native_control_layout import check_startup, headers, long_house_tail, session_order
 from native_rtti import descriptors
 from native_rules_data import section_by_name
 from place_reconstructed import Object
@@ -111,6 +111,22 @@ class ControlLayoutTests(unittest.TestCase):
         self.assertEqual(changed.externals["_DAT_0082FDFC"].section, new.number)
         self.assertEqual(changed.externals["_DAT_0082FE04"].value, 176)
         self.assertEqual(changed.coff.sections[2].relocs, obj.coff.sections[2].relocs)
+
+    def test_startup_register_precedes_dll_without_reordering(self):
+        register = (".data", 0xC0300040, b"\xff" * 4, ["_register"], False)
+        dll = (".data", 0xC0301040, b"blowfish.dll\0", ["_dll"], True)
+        vector = (".data", 0xC0401040, bytes(8) + b".?AV?$VectorClass@K@@\0", ["_vector"], True)
+
+        def read(va, size):
+            self.assertEqual((va, size), (0x840A74, 17))
+            return register[2] + dll[2]
+
+        writer = ObjectWriter()
+        writer.sections.extend([register, dll, vector])
+        check_startup(CoffObject(writer.build()), read)
+        writer.sections[:] = [dll, register, vector]
+        with self.assertRaises(ValueError):
+            check_startup(CoffObject(writer.build()), read)
 
     def test_header_loop_requires_two_entries(self):
         with self.assertRaises(ValueError):

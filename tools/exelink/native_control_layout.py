@@ -72,13 +72,13 @@ def flags(init, startup, starts, read):
     register, = ordinary(startup, target, 4)
     if (register.name != REGISTER or register.value or target.relocs
             or source.flags != 0xC0400040 or target.flags != 0xC0300040
-            or {(s.name, s.value) for s in symbols if s.value < 8} != {(AUDIO, 0), (VIDEO, 4)}
+            or {(s.name, s.value) for s in symbols if s.value < 8} != {(VIDEO, 0), (AUDIO, 4)}
             or any(s.storage != CLASS_EXTERNAL or s.type or init.extents[s.index]
                    for s in symbols if s.value < 8)
             or any(r.offset < 8 or r.type != REL_DIR32 for r in source.relocs)
             or startup.externals[VIDEO].section != 0 or AUDIO in startup.externals):
         raise ValueError("unexpected Init or Startup symbols")
-    values = source.data[4:8] + source.data[:4] + target.data
+    values = source.data[:8] + target.data
     if (values != read(0x00840A6C, 12)
             or not verified_operand(init, "?Allocate_Surfaces@@YI_NABV?$TRect@H@@000_N@Z",
                                     0x005340C1, 0x00840A6C, VIDEO, starts, read)
@@ -98,14 +98,12 @@ def flags(init, startup, starts, read):
     replace_section(startup, target, values, [])
 
 
-def startup_order(raw, read):
-    obj = CoffObject(raw)
-    dll, register, vector = [s for s in obj.sections if s.name == ".data" and s.data][:3]
+def check_startup(obj, read):
+    register, dll, vector = [s for s in obj.sections if s.name == ".data" and s.data][:3]
     if (dll.data != b"blowfish.dll\0" or dll.flags != 0xC0301040 or dll.relocs
             or register.data + dll.data != read(0x00840A74, 17)
             or vector.data[8:] != b".?AV?$VectorClass@K@@\0" or vector.flags != 0xC0401040):
         raise ValueError("unexpected Startup section order")
-    return reorder(raw, obj, [[register.number, dll.number]])
 
 
 def headers(score, starts, read):
@@ -188,7 +186,8 @@ def stage(objects, out, rows, read):
     starts = {r["symbol"]: r["address"] for r in rows}
     try:
         settings = Object(init.read_bytes())
-        main = Object(startup_order(startup.read_bytes(), read))
+        main = Object(startup.read_bytes())
+        check_startup(main.coff, read)
         generator, scores = Object(gen.read_bytes()), Object(score.read_bytes())
         flags(settings, main, starts, read)
         headers(scores, starts, read)
