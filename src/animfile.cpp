@@ -4,8 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "animfile.h"
 #include "assert.h"
+#include "animfile.h"
 #include "bsurface.h"
 #include "palette.h"
 #include "wwfile.h"

@@ -244,10 +244,11 @@ IN_PLACE = {
 }
 
 
-# The six CD contributions have identical geometry constants, including
+# The seven CD contributions have identical geometry constants, including
 # twelve bytes for CELL_CENTER_COORD directly before BRIDGE_LEPTON_HEIGHT.
 GEOMETRY_BLOCKS = {
     "cargo.obj": 0x0089E180, "carry.obj": 0x0089E200, "ccini.obj": 0x0089E290,
+    "cctooltip.obj": 0x0089E310,
     "delay.obj": 0x008A00B8, "drive.obj": 0x008A0758, "droppod.obj": 0x008A07E8,
 }
 
@@ -271,16 +272,20 @@ def order_geometry_block(raw, entries, begin):
         cursor += width
 
     offsets = [positions.get(name) for _, _, name in slots]
-    if offsets == [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]:
-        if begin in (GEOMETRY_BLOCKS["cargo.obj"], GEOMETRY_BLOCKS["carry.obj"], GEOMETRY_BLOCKS["ccini.obj"]):
-            # The displacement before the Cell block is eight. RAD_45 and CELL_SLOPE_ANGLE stay at
-            # 0 and 112, with CELL_CENTER_COORD through LEVEL_LEPTON_H just before the slope.
-            runs = [(8, 9, 0), (0, 5, 8), (6, 8, 56), (10, 14, 80), (5, 6, 112), (9, 10, 120)]
-        else:
-            # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
-            # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
-            runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
-    elif offsets == [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]:
+    grouped = [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]
+    original = [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]
+    if begin in (GEOMETRY_BLOCKS["cargo.obj"], GEOMETRY_BLOCKS["carry.obj"],
+                 GEOMETRY_BLOCKS["ccini.obj"], GEOMETRY_BLOCKS["cctooltip.obj"]):
+        if offsets not in (grouped, original):
+            return raw
+        # Keep RAD_45 at zero and restore the CD order around it. The
+        # four bytes after LEVEL_LEPTON_H align the wrapped RAD_90.
+        runs = [(8, 14, 0), (0, 8, 48)]
+    elif offsets == grouped:
+        # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
+        # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
+        runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
+    elif offsets == original:
         # RAD_90 and COORD_NONE agree on the same displacement. Wrap
         # LEPTONS_PER_PIXEL and LEVEL_LEPTON_H into the first aligned slots.
         runs = [(12, 14, 0), (0, 12, 16)]
@@ -291,6 +296,37 @@ def order_geometry_block(raw, entries, begin):
         for address, width, name in slots[first:end]:
             bindings[name] = start + address - slots[first][0], width
     return reorder(raw, bindings, (0, 128, 128))
+
+
+def order_slope_block(raw, entries, begin):
+    """Keep EnlistedMember and Environment's slope and height at their compiled offsets."""
+    size = 144 if begin == 0x008A3788 else 200
+    bindings = {name: (va, width) for va, width, name in entries}
+    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (begin, 8)
+            or bindings.get("_CELL_SLOPE_ANGLE") != (begin + size - 80, 8)
+            or bindings.get("_COORD_NONE") != (begin + size - 72, 16)
+            or bindings.get("_LEVEL_LEPTON_H") != (begin + size - 8, 4)):
+        return raw
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
+    if len(blocks) != 1 or len(blocks[0].data) != size or blocks[0].flags != 0xC0400080:
+        return raw
+    offsets = {normal_name(s.name): s.value for s in obj.symbols if s.section == blocks[0].number}
+    if offsets.get("_CELL_SLOPE_ANGLE") != size - 16 or offsets.get("_LEVEL_LEPTON_H") != size - 4:
+        return raw
+    # The 64-byte COORD_NONE through LEPTONS_PER_PIXEL interval fits
+    # immediately before the RAD_90 through CELL_SLOPE_ANGLE interval.
+    targets = {}
+    for name, (address, width) in bindings.items():
+        offset = address - begin + 64
+        if name == "_LEVEL_LEPTON_H":
+            offset = size - 4
+        elif offset >= size - 8:
+            offset -= size - 8
+        if width <= 0 or offset % min(width & -width, 8):
+            return raw
+        targets[name] = offset, width
+    return reorder(raw, targets, (0, size, size))
 
 
 def order_surface_colors(raw, entries):
@@ -324,6 +360,16 @@ def order_surface_colors(raw, entries):
                 or slots.get(0x008A0930) != (32, 16)):
             return raw
         targets.update({0x008A009C: 1224, 0x008A0928: 1232, 0x008A0930: 1240, 0x008A0970: 1256})
+        # Keep CELL_LEPTON_DIAG at 1160 and CELL_NONE..CELL_SLOPE_ANGLE as one 64-byte run, with
+        # PixelFormat at its CD offset; the four displaced geometry constants fill the old pair.
+        if (slots.get(0x008A0940) == (48, 8) and slots.get(0x008A0948) == (56, 32)
+                and slots.get(0x008A0968) == (1160, 8) and slots.get(0x008A0978) == (1200, 8)
+                and slots.get(0x008A0D88) == (1144, 16) and slots.get(0x008A0D98) == (1120, 8)
+                and slots.get(0x008A0DA8) == (1128, 8) and slots.get(0x00B1D13C) == (1168, 4)
+                and slots.get(0x008A0DF4) == (1208, 4) and slots.get(0x008A0DFC) == (1176, 4)):
+            targets.update({0x008A0940: 1120, 0x008A0948: 1128, 0x008A0970: 1168, 0x008A0978: 1176,
+                            0x008A0D88: 48, 0x008A0D98: 64, 0x008A0DA8: 72, 0x008A0DC0: 80,
+                            0x008A0DF4: 1200, 0x008A0DFC: 1208, 0x00B1D13C: 1256})
         first, cursor = start, 8
     elif slots.get(0x008A009C) == (1128, 4):
         # Keep LEVEL_LEPTON_H at +1232. The last eight bytes of masks and
@@ -766,7 +812,27 @@ def order_keyboard_block(raw, owner, entries):
     if owner == "_rtti.obj" and size == 128 and offsets.get("_COORD_NONE") == 72:
         second = (24, 88)
     elif owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
-        second = (136, 152)
+        # Rule and the diagonal sit 400 bytes apart in both layouts: keep offsets 536 and 136 and
+        # restore the whole RAD_90..PIXELS_PER_LEPTON run, all four INI objects included.
+        start, split = 0x00887040, 0x008871F8
+        if (len(entries) != 20 or offsets.get("?Rule@@3PAVRulesClass@@A") != 536
+                or bindings.get("_RAD_90") != (start, 8)
+                or bindings.get("_CELL_LEPTON_DIAG") != (start + 16, 8)
+                or bindings.get("?Rule@@3PAVRulesClass@@A") != (0x008871E0, 4)
+                or bindings.get("_CELL_CENTER_COORD") != (split, 12)
+                or bindings.get("_LEVEL_LEPTON_H") != (0x00887270, 4)):
+            return raw
+        # The remaining five definitions occupy the first 120 bytes. Pair
+        # the two heights before the aligned LEPTONS_PER_PIXEL.
+        targets = {}
+        for name, (address, width) in bindings.items():
+            offset = address - start + 120 if address < split else address - split
+            if name == "_LEVEL_LEPTON_H":
+                offset = 108
+            if width <= 0 or offset % min(width & -width, 8):
+                return raw
+            targets[name] = offset, width
+        return reorder(raw, targets)
     else:
         return raw
     targets = {name: (offset, bindings[name][1]) for name, offset in offsets.items()}
@@ -967,6 +1033,10 @@ def stage(objects, objdir, out, placement):
         if path.name == "dsurface.obj":
             raw = path.read_bytes()
             ordered = order_surface_colors(raw, by_owner[path.name])
+        elif path.name in ("emember.obj", "enviro.obj"):
+            raw = path.read_bytes()
+            begin = 0x008A3788 if path.name == "emember.obj" else 0x008A38B8
+            ordered = order_slope_block(raw, by_owner[path.name], begin)
         elif path.name in GEOMETRY_BLOCKS:
             raw = path.read_bytes()
             ordered = order_geometry_block(raw, by_owner[path.name], GEOMETRY_BLOCKS[path.name])
@@ -1060,6 +1130,11 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             if raw_end <= player_begin < player_end <= data_start + virtual_size:
                 reordered = reorder_player_storage(original, rows)
                 if reordered != original:
+                    # The RGB slot follows LogicTags; RAD_45 stays between Teams and Units, BuildingLights
+                    # joins MapTags, and TriggerTypes, PlayerRestarts and later slots stay put.
+                    vectors = (24, 288, 0x008B40E8, 0x008B41A8)
+                    fixed = {56: ((0x00A8EB20, 8),), 240: ((0x008B4178, 24),)}
+                    reordered = native_bss_groups.order_groups(reordered, entries, vectors, fixed)
                     # Order the UnitTypes through Options interval around the
                     # existing TibSunFactory and MoveFlashes slots.
                     run = (0x1D6EA0, 0x1DAAF0, 0x00A83CE0, 0x00A8EB60)

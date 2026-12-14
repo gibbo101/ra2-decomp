@@ -18190,7 +18190,7 @@ address,name,result,size,source,symbol
 0x0077CF10,_$E253,MATCH,22,src/wonline.cpp,_$E253
 0x0077CF30,_$E251,MATCH,10,src/wonline.cpp,_$E251
 0x0077CF40,FUN_0077CF40,MATCH,29,src/wonline.cpp,?FUN_0077CF40@@YI_NXZ
-0x0077CF60,FUN_0077CF60,MATCH,15,src/wonline.cpp,?FUN_0077CF60@@YIHXZ
+0x0077CF60,FUN_0077CF60,MATCH,15,src/wonline.cpp,?FUN_0077CF60@@YI_NXZ
 0x0077CF70,_$E258,MATCH,22,src/wonline.cpp,_$E258
 0x0077CF90,_$E256,MATCH,10,src/wonline.cpp,_$E256
 0x0077CFA0,_$E263,MATCH,22,src/wonline.cpp,_$E263

@@ -5,6 +5,7 @@ from collections import defaultdict
 from hashlib import sha256
 import json
 import struct
+import sys
 
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, DT_FUNCTION, REL_DIR32, REL_REL32,
@@ -18,9 +19,9 @@ RUNS = ((0x007A2E70, 0x007A2EA0, 0x007A2F30, 0x007A2FC0),
 # branches across both insertion points, with and without the CRT staging pass.
 AUDITED = {
     "85bb76788dd89f1bdf466ed66078fb198d41480e893e34bebcdc1d7cae62bf3a":
-        "ebdaab75479a53db16651a53a6ddfdd3e6c3bd7b3eeb98b985d5edff8a3a08de",
+        "02d0a75533f6f95219582808bda633e3c17ba5fff6b4c2f056af9a756cf8ba8f",
     "232f17c81e3b72b187125fbf12a5d64fb0a8729f27586e18e145f4165360c3f6":
-        "555473d39223fe6ac1da71fbc4bfd682b1ce8cf2a863c7d391a3dc09689b5bb9",
+        "326af35dbaebdd3bb25840a4d864f67b7373efa7fe381bbb9a9a7b339125b666",
 }
 LINE = struct.Struct("<IH")
 RELOCATION = struct.Struct("<IIH")
@@ -58,8 +59,11 @@ def restore(raw, rows, read_retail):
     _, group, _, _ = entry(RUNS[0][-1])
     grouped = [(sym, start, end) for sym, sec, start, end in funcs if sec is group]
     fingerprint = json.dumps([(s.name, a, b) for s, a, b in grouped], separators=(",", ":")).encode()
-    require(AUDITED.get(sha256(group.data).hexdigest()) == sha256(fingerprint).hexdigest(),
-            "unknown WOL grouped code or function boundaries")
+    expected = AUDITED.get(sha256(group.data).hexdigest())
+    if expected is not None and expected != sha256(fingerprint).hexdigest():
+        print(f"warning: {SOURCE}: audited code but unaudited function names or bounds; "
+              "COMDAT runs not restored", file=sys.stderr)
+    require(expected == sha256(fingerprint).hexdigest(), "unknown WOL grouped code or function boundaries")
 
     table, = struct.unpack_from("<I", raw, 8)
     prefix = bytearray(raw[:table])

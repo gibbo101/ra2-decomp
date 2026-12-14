@@ -375,9 +375,25 @@ def retail_object_order(objdir, objects, rows, placement=None):
     return order_writable_objects(paths_in_order, code_objects, placement)
 
 
-def layout_report(map_path, rows):
+def warn_vc6_dxguid(found):
+    """Detect the individual VC6 archive members actually extracted by LINK."""
+    members = {(owner, name) for owner, name in found
+               if owner == "dxguid.obj" or owner.startswith("guid") and re.fullmatch(r"guid[0-9]+\.obj", owner)}
+    if members == {("guid3.obj", "_IID_IDirectDraw2"), ("guid31.obj", "_IID_IDirect3D2"),
+                   ("guid34.obj", "_IID_IDirect3DHALDevice"), ("guid39.obj", "_IID_IDirect3DTexture2")}:
+        from native_sdk_guids import DXGUID_COUNT, GUID_SIZE
+
+        gap = (DXGUID_COUNT - len(members)) * GUID_SIZE
+        print(f"link_diag: warning: VC6 DXGUID.LIB contributed {len(members)} of {DXGUID_COUNT} retail GUIDs "
+              f"({gap} fewer .rdata bytes). Set RA2_DXGUID_LIB to the DirectX Foundations 6.1 SDK's DXGUID.LIB.",
+              file=sys.stderr)
+
+
+def layout_report(map_path, rows, *, retail_order=False):
     """The function layout and each manifest function's linked address, by original address."""
     found = order_probe.map_symbols(map_path.read_text(encoding="latin-1"))
+    if retail_order:
+        warn_vc6_dxguid(found)
     linked, moved = order_probe.resolve(rows, found)
     result = order_probe.layout(rows, linked)
     result["supplied_by_other_object"] = len(moved)
@@ -518,7 +534,6 @@ def stage_retail_data(objects, objdir, out, placement):
     from hybrid import Retail
     import native_filename_pools
     import native_guids
-    import native_techno_data
     import native_inheritance
     import native_mainopt_data
     import native_network_ports
@@ -530,16 +545,16 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_wol_data
     import winasm_order
 
-    objects = native_rtti.stage(objects, out, placement)
     objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
     if paths.RETAIL.is_file():
         from hybrid import Retail
         objects = native_serial_data.stage(objects, out, Retail(paths.RETAIL).fill)
     objects = native_scalar_data.stage(objects, out)
-    objects = native_techno_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
+    # Verify the Building and Foot RTTI records against the restored base classes.
+    objects = native_rtti.stage(objects, out, placement)
     objects = native_astar_data.stage(objects, out)
     objects = native_mainopt_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
@@ -604,6 +619,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
+                                                       retained_bss=commons is not None and "/OPT:NOREF" in flags,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
@@ -751,7 +767,7 @@ def main(argv=None):
     if args.crt_layout is not None:
         result["retail_crt_order"] = str(args.crt_layout)
     if args.strict and linked and (out / "strict.map").is_file():
-        result["layout"], addresses = layout_report(out / "strict.map", project_rows())
+        result["layout"], addresses = layout_report(out / "strict.map", project_rows(), retail_order=args.retail_order)
         if args.retail_order:
             result["data_layout"] = data_layout_report(out, objects, addresses, args.placement)
     path = args.json or out / "report.json"

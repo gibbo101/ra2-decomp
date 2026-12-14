@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Check link_diag's log parsing and symbol classification without Wine or retail bytes."""
 
+import io
 import json
 from pathlib import Path
 import struct
@@ -136,6 +137,28 @@ class LinkDiagTests(unittest.TestCase):
             (out / "strict.map").write_text("previous image")
             self.strict_rsp(out)
             self.assertNotIn("layout", json.loads((out / "report.json").read_text()))
+
+    def test_retail_layout_warns_only_for_the_vc6_dxguid_contribution(self):
+        vc6 = """ 0002:00000000 _IID_IDirectDraw2          007f7000     DXGUID:guid3.obj
+ 0002:00000010 _IID_IDirect3D2            007f7010     DXGUID:guid31.obj
+ 0002:00000020 _IID_IDirect3DHALDevice    007f7020     DXGUID:guid34.obj
+ 0002:00000030 _IID_IDirect3DTexture2     007f7030     DXGUID:guid39.obj
+"""
+        sdk = " 0002:00000040 _CLSID_DirectDraw 007f7040 DXGUID:dxguid.obj\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "strict.map"
+            path.write_text(vc6)
+            with patch("sys.stderr", new_callable=io.StringIO) as err:
+                plain = link_diag.layout_report(path, [])
+                self.assertEqual(err.getvalue(), "")
+                self.assertEqual(link_diag.layout_report(path, [], retail_order=True), plain)
+                self.assertIn("4 of 391 retail GUIDs (6192 fewer .rdata bytes)", err.getvalue())
+                self.assertIn("RA2_DXGUID_LIB", err.getvalue())
+            for other in (sdk, vc6 + sdk, vc6.splitlines()[0], ""):
+                path.write_text(other)
+                with patch("sys.stderr", new_callable=io.StringIO) as err:
+                    link_diag.layout_report(path, [], retail_order=True)
+                    self.assertEqual(err.getvalue(), "")
 
     def test_retail_debug_keeps_codeview_in_the_image(self):
         with tempfile.TemporaryDirectory() as tmp:
