@@ -19,13 +19,30 @@ AUDIO = "?AudioAllowed@@3HA"
 REGISTER = "?dwRegisterMap@@3KA"
 
 
-def session_order(raw, obj, earlier, read):
-    # The observed run ending with DynamicVector<PhoneEntryClass *> is
-    # 336 bytes. Other orders need a separate alignment check.
+def long_house_tail(raw, obj, found, earlier, read):
+    # Ending on Vector instead of TypeList puts TXT_LOW_POWER four bytes late.
+    # The next eight-byte boundary doubles that displacement before Init.
+    group = verified_order(raw, obj, found, earlier, 0x00824680, 0x00824714,
+                           read, compiled_ends=(0x00824717,))
+    if len(group) != 3 or sorted(group) != group[1:] + group[:1]:
+        return False
+    first = next((s for s in obj.sections[max(group):] if s.name == ".data" and s.data), None)
+    return (first is not None and not first.relocs and section_alignment(raw, first.number) == 4
+            and first.data == read(0x00824714, 14) == b"TXT_LOW_POWER\0")
+
+
+def session_order(raw, obj, earlier, read, *, long_tail=False):
+    # The two compiled orders end with MultiMission or PhoneEntryClass.
+    # Both align RECORD.BIN at 0x0083EEB0 before the rotation.
     found = descriptors(raw, obj)
     group = verified_order(raw, obj, found, earlier, 0x0083ED60, 0x0083EEA9,
-                           read, compiled_ends=(0x0083EEB0,))
-    if (len(group) != 6 or sorted(group) != group[2:] + group[:2]
+                           read, compiled_ends=(0x0083EEAD, 0x0083EEB0))
+    phone_last = group[2:] + group[:2]
+    mission_last = group[:2] + group[4:] + group[2:4]
+    # The MultiMission layout can already have an aligned MapGen interval.
+    # Only the longer House tail leaves room to remove the two Init flags.
+    allowed = (phone_last, mission_last) if long_tail else (phone_last,)
+    if (len(group) != 6 or sorted(group) not in allowed
             or read(0x0083EEA9, 14) != bytes(3) + b"RECORD.BIN\0"):
         return []
     if read(0x0083ED44, 28) != b"TXT_CWAIT_STAR70" + bytes(4) + b"P\0\0\0T\0\0\0":
@@ -155,12 +172,17 @@ def stage(objects, out, rows, read):
     raw = session.read_bytes()
     obj = CoffObject(raw)
     earlier = {}
+    long_tail = False
     for path in objects[:objects.index(session)]:
         data = path.read_bytes()
         if b"??_R0?AV?$VectorClass@" in data or b"??_R0?AV?$DynamicVectorClass@" in data:
-            for name, section in descriptors(data, CoffObject(data)).items():
+            unit = CoffObject(data)
+            found = descriptors(data, unit)
+            if path.name == "house.obj":
+                long_tail = long_house_tail(data, unit, found, earlier, read)
+            for name, section in found.items():
                 earlier.setdefault(name, section.data)
-    group = session_order(raw, obj, earlier, read)
+    group = session_order(raw, obj, earlier, read, long_tail=long_tail)
     if not group:
         return objects
     starts = {r["symbol"]: r["address"] for r in rows}

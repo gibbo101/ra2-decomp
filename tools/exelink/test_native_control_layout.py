@@ -8,9 +8,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_control_layout import headers, session_order
+from native_control_layout import headers, long_house_tail, session_order
+from native_rtti import descriptors
 from native_rules_data import section_by_name
 from place_reconstructed import Object
+
+
+def house_tail(order, following=b"TXT_LOW_POWER\0"):
+    names = [f".?AV?${container}@PBVTeamTypeClass@@@@" for container in
+             ("VectorClass", "DynamicVectorClass", "TypeList")]
+    image = bytearray()
+    writer = ObjectWriter()
+    for name in names:
+        image.extend(bytes(-len(image) % 8))
+        image.extend(bytes.fromhex("94957f00") + bytes(4) + name.encode() + b"\0")
+    image.extend(b"TXT_LOW_POWER\0")
+    for i in order:
+        name = names[i]
+        writer.sections.append((".data", 0xC0401040, bytes(8) + name.encode() + b"\0",
+                                ["??_R0" + name[1:] + "@8"], True, [(0, "??_7type_info@@6B@", REL_DIR32)]))
+    writer.sections.append((".data", 0xC0301040, following, ["_end"], True))
+    raw = writer.build()
+    obj = CoffObject(raw)
+    return long_house_tail(raw, obj, descriptors(raw, obj), {},
+                           lambda va, n: image[va - 0x824680:va - 0x824680 + n])
 
 
 def session(order=(2, 3, 4, 5, 0, 1), record=b"RECORD.BIN\0"):
@@ -67,8 +88,16 @@ class ControlLayoutTests(unittest.TestCase):
     def test_session_requires_full_run_and_neighbors(self):
         self.assertEqual(session_order(*session()), [8, 9, 4, 5, 6, 7])
         self.assertFalse(session_order(*session(record=b"OTHER\0")))
-        self.assertFalse(session_order(*session(order=(0, 1, 4, 5, 2, 3))))
+        self.assertFalse(session_order(*session(order=(1, 0, 4, 5, 2, 3)), long_tail=True))
         self.assertFalse(session_order(*session(order=range(6))))
+
+    def test_mission_last_requires_the_long_house_tail(self):
+        mission = session(order=(0, 1, 4, 5, 2, 3))
+        self.assertFalse(session_order(*mission))
+        self.assertFalse(house_tail((0, 1, 2)))
+        self.assertFalse(house_tail((1, 2, 0), b"OTHER\0"))
+        self.assertFalse(house_tail((2, 1, 0)))
+        self.assertEqual(session_order(*mission, long_tail=house_tail((1, 2, 0))), [4, 5, 8, 9, 6, 7])
 
     def test_score_preserves_pointer_and_loop_relocations(self):
         obj, starts, read = score()
