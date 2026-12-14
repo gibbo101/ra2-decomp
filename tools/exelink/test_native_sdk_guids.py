@@ -19,6 +19,21 @@ def fixture_object(names, payload):
 
 
 class NativeSdkGuidsTests(unittest.TestCase):
+    def test_separate_guid_members_require_the_complete_verified_set(self):
+        entries = [(name, bytes([i]) * sdk.GUID_SIZE) for i, name in enumerate(sdk.VC6_IDS, 1)]
+        blocks = {sdk.VC6_IDS[name]: data for name, data in entries}
+
+        def check(items):
+            raw = write_archive("guid3.obj", [(fixture_object([name], data), [name])
+                                              for name, data in items])
+            return sdk.individual_sections(raw, lambda address, size: blocks[address][:size])
+
+        self.assertEqual(check(entries), {i: 1 for i in range(len(entries))})
+        self.assertEqual(check(entries[:-1]), {})
+        self.assertEqual(check(entries + entries[:1]), {})
+        blocks[sdk.VC6_IDS[entries[0][0]]] = bytes(sdk.GUID_SIZE)
+        self.assertEqual(check(entries), {})
+
     def test_stage_changes_only_section_headers_for_the_matching_sdk(self):
         dx_names = ("_DX_A", "_DX_B")
         uuid_names = sdk.UUID_SYMBOLS

@@ -135,6 +135,8 @@ class NativeGuidTests(unittest.TestCase):
             self.assertEqual([(s.name, s.value) for s in ordered.symbols],
                              [(name, i * GUID_SIZE) for i, name in enumerate(BROWSER_GUIDS.values())])
             self.assertEqual(stage_browser([surface, browser], root, read), [surface, browser])
+            self.assertEqual(len(ordered.sections[0].data), 80)
+            self.assertEqual(ordered.sections[0].data[48:64], payloads[0x007F7C50])
             script = payloads[0x007F7C40]
             browser.write_bytes(browser.read_bytes().replace(script, bytes(GUID_SIZE)))
             self.assertEqual(stage_browser([browser, surface], root, read), [browser, surface])

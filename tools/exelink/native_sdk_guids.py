@@ -27,6 +27,34 @@ DXGUID_ADDRESS = UUID_ADDRESS + len(UUID_SYMBOLS) * GUID_SIZE
 DXGUID_COUNT = 391
 SUBSECTION = ".rdata$!"
 
+# The smaller VC6 library supplies individual members, not dxguid.obj.
+# The four used here follow the UUID group in the retail image.
+VC6_IDS = {
+    "_IID_IDirectDraw2": 0x007F7D50,
+    "_IID_IDirect3D2": 0x007F8070,
+    "_IID_IDirect3DHALDevice": 0x007F80B0,
+    "_IID_IDirect3DTexture2": 0x007F8130,
+}
+
+
+def individual_sections(archive, read_retail):
+    sections = {}
+    seen = set()
+    for index, (name, start, stop) in enumerate(archive_entries(archive)):
+        member = PureWindowsPath(name).stem.lower()
+        if not member.startswith("guid") or not member[4:].isdigit():
+            continue
+        obj = CoffObject(archive[start:stop])
+        for symbol in obj.symbols:
+            if symbol.name not in VC6_IDS or symbol.storage != STORAGE_EXTERNAL or symbol.section <= 0:
+                continue
+            entry = readonly_guid_section(obj, VC6_IDS[symbol.name], 1, read_retail)
+            if not entry or entry[0] != symbol.section or symbol.name in seen or index in sections:
+                return {}
+            seen.add(symbol.name)
+            sections[index] = entry[0]
+    return sections if seen == VC6_IDS.keys() else {}
+
 
 def readonly_guid_section(obj, address, count, read_retail):
     """Identify a complete reloc-free GUID contribution and verify its symbol offsets."""
@@ -57,8 +85,11 @@ def stage(uuid, dxguid, directory, read_retail):
             section, _ = contribution
             dx_sections[index] = section
 
-    # A different SDK can still use its original link order.
-    if len(dx_sections) != 1:
+    if not dx_sections:
+        dx_sections = individual_sections(directx, read_retail)
+        if not dx_sections:
+            return (dxguid,)
+    elif len(dx_sections) != 1:
         return (dxguid,)
 
     system = uuid.read_bytes()

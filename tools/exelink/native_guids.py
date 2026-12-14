@@ -168,6 +168,7 @@ BROWSER_GUIDS = {
     0x007F7C20: "_IID_IWOLBrowserEvent",
     0x007F7C30: "_IID_IWOLBrowser",
     0x007F7C40: "_IID_IWOLBrowserScript",
+    0x007F7C50: "_LIBID_WOLBrowserLib",
     0x007F7C60: "_CLSID_WOLBrowser",
 }
 

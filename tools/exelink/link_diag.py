@@ -644,7 +644,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
     dxguid = paths.dxguid_override()
-    if dxguid is not None:
+    override = dxguid is not None
+    if not override and retail_order and crt_layout is not None:
+        dxguid = paths.LIBDIR / "DXGUID.LIB"
+    if dxguid is not None and (override or dxguid.is_file()):
         archives = (dxguid,)
         if retail_order and crt_layout is not None:
             from hybrid import Retail
@@ -653,7 +656,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             uuid = paths.LIBDIR / "UUID.LIB"
             if uuid.is_file():
                 archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill)
-        runtime = [*(f'"{wine_path(path)}"' for path in archives), *runtime]
+        # Without an override, preserve the implicit library search unless
+        # both the SDK and system archive passed the layout checks.
+        if override or len(archives) == 2:
+            runtime = [*(f'"{wine_path(path)}"' for path in archives), *runtime]
     lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],
