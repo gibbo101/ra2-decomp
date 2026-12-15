@@ -7774,20 +7774,29 @@ void HouseClass::ReshroudMap(void)
 // FUNCTION: GAMEMD 0x0050BD30
 double HouseClass::GetArmorMultiplier(TechnoTypeClass const * type) const
 {
+	float multiplier;
 	switch (type->Fetch_RTTI()) {
 	case RTTI_INFANTRYTYPE:
-		return Class->ArmorInfantryMult;
+		multiplier = Class->ArmorInfantryMult;
+		break;
 	case RTTI_UNITTYPE:
-		return Class->ArmorUnitsMult;
+		multiplier = Class->ArmorUnitsMult;
+		break;
 	case RTTI_AIRCRAFTTYPE:
-		return Class->ArmorAircraftMult;
+		multiplier = Class->ArmorAircraftMult;
+		break;
 	case RTTI_BUILDINGTYPE:
 		if (((BuildingTypeClass const *)type)->BuildCat == 5) {
-			return Class->ArmorDefensesMult;
+			multiplier = Class->ArmorDefensesMult;
+			break;
 		}
-		return Class->ArmorBuildingsMult;
+		multiplier = Class->ArmorBuildingsMult;
+		break;
+	default:
+		multiplier = 1.0f;
+		break;
 	}
-	return DAT_007E2AC8;
+	return multiplier;
 }
 
 // FUNCTION: GAMEMD 0x0050BDF0
@@ -7806,7 +7815,7 @@ float HouseClass::FUN_0050BDF0(TechnoTypeClass const * type) const
 		}
 		return Class->CostBuildingsMult;
 	}
-	return DAT_007E2AC8;
+	return 1.0f;
 }
 
 // FUNCTION: GAMEMD 0x0050BEB0
@@ -7825,7 +7834,7 @@ float HouseClass::FUN_0050BEB0(TechnoTypeClass const * type) const
 		}
 		return CostBuildingsMult;
 	}
-	return DAT_007E2AC8;
+	return 1.0f;
 }
 
 // FUNCTION: GAMEMD 0x0050BF60
@@ -7862,20 +7871,29 @@ double HouseClass::Speed_Multiplier(TechnoTypeClass const * type) const
 // FUNCTION: GAMEMD 0x0050C0A0
 double HouseClass::FUN_0050C0A0(TechnoTypeClass const * type) const
 {
+	float multiplier;
 	switch (type->Fetch_RTTI()) {
 	case RTTI_INFANTRYTYPE:
-		return Class->BuildtimeInfantryMult;
+		multiplier = Class->BuildtimeInfantryMult;
+		break;
 	case RTTI_UNITTYPE:
-		return Class->BuildtimeUnitsMult;
+		multiplier = Class->BuildtimeUnitsMult;
+		break;
 	case RTTI_AIRCRAFTTYPE:
-		return Class->BuildtimeAircraftMult;
+		multiplier = Class->BuildtimeAircraftMult;
+		break;
 	case RTTI_BUILDINGTYPE:
 		if (((BuildingTypeClass const *)type)->BuildCat == 5) {
-			return Class->BuildtimeDefensesMult;
+			multiplier = Class->BuildtimeDefensesMult;
+			break;
 		}
-		return Class->BuildtimeBuildingsMult;
+		multiplier = Class->BuildtimeBuildingsMult;
+		break;
+	default:
+		multiplier = 1.0f;
+		break;
 	}
-	return DAT_007E2AC8;
+	return multiplier;
 }
 
 // FUNCTION: GAMEMD 0x0050C160
