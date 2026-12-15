@@ -12,7 +12,7 @@ from native_rules_data import replace_section, section_by_name
 from place_reconstructed import Object
 
 
-MEMBERS = ("abstract.obj", "mapgen.obj", "particle.obj", "progress.obj", "radar.obj")
+MEMBERS = ("abstract.obj", "mapgen.obj", "particle.obj", "partsys.obj", "progress.obj", "radar.obj")
 # (table, dialog operands, update operands). The dialog skips entry 0
 # and walks the two checkbox arrays to their one-past-the-end pointers.
 CONTROLS = (
@@ -26,7 +26,8 @@ CONTROLS = (
 DIALOG = "?Diplomacy_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z"
 UPDATE = "?FUN_00658330@RadarClass@@QAEXPAUHWND__@@HPAVHouseClass@@@Z"
 FIRE = "?Fire_Behavior_AI@ParticleClass@@QAEXXZ"
-FIRE_STEP = "_particle_fire_step"
+GAS = "?Gas_Motion_AI@ParticleClass@@QAEXXZ"
+SMOKE = "?Smoke_AI@ParticleSystemClass@@AAEXXZ"
 
 
 def check_addends(obj, section, boundaries, *, one_past=False):
@@ -135,18 +136,23 @@ def separate(obj, section, offset, entry, starts, read):
     return existing[2]
 
 
-def particle(obj, starts, read):
-    section = section_by_name(obj, ".rdata")
-    labels = sorted((s.value, s.name) for s in ordinary(obj, section, 40) if s.value >= 16)
-    site = verified_operand(obj, FIRE, 0x0062CB5B, 0x007EFB40, FIRE_STEP, starts, read)
-    if (section.flags != 0x40400040 or section.relocs
-            or labels != [(16, "?ParticleFireDivisor@@3HB"), (24, FIRE_STEP),
-                          (32, "_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB")]
-            or section.data[:20] != read(0x007EF900, 20) or section.data[20:24] != bytes(4)
-            or section.data[24:] != read(0x007EFB40, 16)
-            or not site or incoming(obj, FIRE_STEP) != {site}):
-        raise ValueError("unexpected Particle scales")
-    check_addends(obj, section, (16, 20, 24, 32, 40))
+def particle(obj, systems, starts, read):
+    """The Particle vtables separate the divisor from the three motion scales."""
+    scales = ((obj, FIRE, 0x0062CB5B, 0, "?ParticleFireStep@@3NB"),
+              (obj, GAS, 0x0062D4D8, 8, "?ParticleGasLevelScale@@3NB"),
+              (systems, SMOKE, 0x0062F1CC, 16, "_SmokeSpeedDecay"))
+    for owner, base, size, labels in (
+            (obj, 0x007EF900, 20, [(16, "?ParticleFireDivisor@@3HB")]),
+            (systems, 0x007EFB40, 44, [(offset, name) for _, _, _, offset, name in scales])):
+        section = section_by_name(owner, ".rdata")
+        symbols = {(s.value, s.name) for s in ordinary(owner, section, size)}
+        if (section.flags != 0x40400040 or section.relocs or section.data != read(base, size)
+                or not symbols.issuperset(labels)):
+            raise ValueError("unexpected Particle storage")
+    for owner, function, operand, offset, name in scales:
+        site = verified_operand(owner, function, operand, 0x007EFB40 + offset, name, starts, read)
+        if not site or incoming(owner, name) != {site}:
+            raise ValueError("unexpected Particle scale reference")
 
 
 ROAD = "?Find_Dirt_Road_Tile@MapGeneratorClass@@SI_NW4FacingType@@ABVCell@@HAAW4IsometricTileType@@AAV3@AAH@Z"
@@ -335,12 +341,12 @@ def stage(objects, out, rows, read):
     members = [p for p in objects if p.name in MEMBERS]
     if tuple(p.name for p in members) != MEMBERS:
         return objects
-    abstract, gen, particles, progress, controls = members
+    abstract, gen, particles, systems, progress, controls = members
     starts = {r["symbol"]: r["address"] for r in rows}
     try:
         panel = Object(controls.read_bytes())
         radar(panel, starts, read)
-        particle(Object(particles.read_bytes()), starts, read)
+        particle(Object(particles.read_bytes()), Object(systems.read_bytes()), starts, read)
         result = {progress: screen_base(progress.read_bytes(), abstract.read_bytes(), read),
                   gen: mapgen(Object(gen.read_bytes()), starts, read)}
     except (KeyError, ValueError):

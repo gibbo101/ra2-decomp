@@ -393,32 +393,6 @@ def place_vein_probability(raw, starts, read_retail):
     return reorder(raw, obj.coff, [[section.number, *slots]]) if slots else raw
 
 
-def place_smoke_decay(raw, starts, read_retail):
-    """Place Smoke_AI's speed decay immediately before the PartSys geometry constants."""
-    obj = Object(raw)
-    literal = "__real@4@3ffdb333330000000000"
-    target = 0x007EFB50
-    scalar = read_scalar(obj, literal, 4, target, read_retail)
-    if scalar is None:
-        return raw
-    symbol, section, _ = scalar
-    if (symbol.value or len(section.data) != 4 or not section.flags & SCN_LNK_COMDAT
-            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
-        return raw
-    site = verified_operand(obj, "?Smoke_AI@ParticleSystemClass@@AAEXXZ", 0x0062F1CC,
-                            target, literal, starts, read_retail)
-    if site is None or incoming(obj, literal) != {site}:
-        return raw
-
-    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
-                and len(s.data) in (16, 20) and s.data == read_retail(0x007EFB58, len(s.data)) and not s.relocs]
-    if len(geometry) != 1 or geometry[0].number >= section.number:
-        return raw
-    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
-             and geometry[0].number <= s.number < section.number]
-    return reorder(raw, obj.coff, [[section.number, *slots]])
-
-
 # Bounce's rotation scale is used at the earlier Anim address. Keep the local
 # copy first even when the separate cross-object sharing pass cannot run.
 BOUNCE_INIT = "?Init@BounceClass@@QAEXABVCoord@@NNNN@Z"
@@ -462,17 +436,14 @@ def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
-    for name, place in (("partsys.obj", place_smoke_decay), ("vein.obj", place_vein_probability)):
-        owners = [p for p in paths if p.name == name]
-        if len(owners) != 1:
-            continue
-        source, = owners
+    vein = [p for p in paths if p.name == "vein.obj"]
+    if len(vein) == 1:
+        source, = vein
         original = source.read_bytes()
-        placed = place(original, starts, read_retail)
+        placed = place_vein_probability(original, starts, read_retail)
         if placed != original:
-            directory = out / "retail-readonly-literals"
-            directory.mkdir(exist_ok=True)
-            target = directory / name
+            target = out / "retail-readonly-literals" / source.name
+            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(placed)
             paths = [target if p == source else p for p in paths]
     paths = share_cell_fog(paths, out, starts, read_retail)

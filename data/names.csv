@@ -5666,8 +5666,9 @@ address,name,symbol,evidence
 0x00AC49F0,RAD_45,src/particle.cpp::_RAD_45,Matched initializer _$E11 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC49C8,CELL_SLOPE_ANGLE,src/particle.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC49E8,CELL_DIAG_SLOPE_ANGLE,src/particle.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
-0x007EFB48,ParticleClass::Gas_Motion_AI::_level_scale,src/particle.cpp::_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB,Its 8 initial bytes in src/particle.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007EFB40,particle_fire_step,src/particle.cpp::_particle_fire_step,The FMUL operand at 0x0062CB5B in ParticleClass::Fire_Behavior_AI addresses this 0.02 double immediately before the Gas_Motion_AI scale.
+0x007EFB40,ParticleFireStep,?ParticleFireStep@@3NB,Fire_Behavior_AI reads the 0.02 double at operand 0x0062CB5B.
+0x007EFB48,ParticleGasLevelScale,?ParticleGasLevelScale@@3NB,Gas_Motion_AI reads the 2.5 double at operand 0x0062D4D8.
+0x007EFB50,SmokeSpeedDecay,src/partsys.cpp::_SmokeSpeedDecay,Smoke_AI reads the 0.35 float at operand 0x0062F1CC.
 0x007EFB58,ISO_TILE_SIZE,src/partsys.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/partsys.cpp equal the exe's here; src/partsys.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00AC4A78,PIXELS_PER_LEPTON,src/partsys.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC4A70,RAD_45,src/partsys.cpp::_RAD_45,Matched initializer _$E11 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees

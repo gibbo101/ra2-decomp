@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import ObjectWriter, REL_DIR32
-from native_radar_layout import DIALOG, NAMES, ROAD, UPDATE, mapgen, radar
+from native_radar_layout import DIALOG, FIRE, GAS, NAMES, ROAD, SMOKE, UPDATE, mapgen, particle, radar
 from native_readonly_literals import MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS
 from native_rules_data import section_by_name
 from place_reconstructed import Object
@@ -85,6 +85,30 @@ def generator(existing, stale=False):
 
 
 class RadarLayoutTests(unittest.TestCase):
+    def test_particle_scales_require_three_distinct_retail_operands(self):
+        particles, systems = ObjectWriter(), ObjectWriter()
+        geometry = struct.pack("<dd", 60.0, 0.017453292519943295)
+        head = geometry + struct.pack("<i", 50)
+        tail = struct.pack("<ddf4x", 0.02, 2.5, 0.35) + geometry + struct.pack("<i", 12)
+        divisor = "?ParticleFireDivisor@@3HB"
+        scales = {"?ParticleFireStep@@3NB": 0, "?ParticleGasLevelScale@@3NB": 8, "_SmokeSpeedDecay": 16}
+        particles.sections.append((".rdata", 0x40400040, head, [divisor], False))
+        systems.sections.append((".rdata", 0x40400040, tail, list(scales), False))
+        retail = {0x7EF900: head, 0x7EFB40: tail}
+        starts = {FIRE: 0x62CB59, GAS: 0x62D4D6, SMOKE: 0x62F1CA}
+        for (fn, va), (name, offset) in zip(starts.items(), scales.items()):
+            writer = systems if fn == SMOKE else particles
+            writer.add_code_comdat([fn], 8, fill=bytes(8), relocs=[(2, name, REL_DIR32)])
+            retail[va] = struct.pack("<2xI2x", 0x7EFB40 + offset)
+        args = (positions(particles, {divisor: 16}), positions(systems, scales), starts,
+                lambda va, size: retail[va][:size])
+        particle(*args)
+        for va, data in list(retail.items()):
+            retail[va] = bytes(len(data))
+            with self.assertRaises(ValueError):
+                particle(*args)
+            retail[va] = data
+
     def test_writable_names_follow_button_pointers(self):
         obj, starts, read = controls()
         before = obj.build()
