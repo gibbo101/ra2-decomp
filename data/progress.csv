@@ -4256,7 +4256,7 @@ address,name,result,size,source,symbol
 0x004C84E0,Exception_Dialog,MATCH,247,src/facing.cpp,?Exception_Dialog@@YIHXZ
 0x004C85E0,Dump_Exception_Info,MATCH,2556,src/facing.cpp,?Dump_Exception_Info@@YIXPAU_EXCEPTION_POINTERS@@@Z
 0x004C8FE0,Exception_Handler,MATCH,357,src/facing.cpp,?Exception_Handler@@YIHHPAU_EXCEPTION_POINTERS@@@Z
-0x004C9150,FUN_004C9150,MATCH,3,src/facing.cpp,?FUN_004C9150@@YIHXZ
+0x004C9150,_purecall,MATCH,3,src/facing.cpp,__purecall
 0x004C9160,Expansion_Present,MATCH,80,src/facing.cpp,?Expansion_Present@@YI_NXZ
 0x004C91B0,Expansion_Dialog,MATCH,3,src/facing.cpp,?Expansion_Dialog@@YI_NXZ
 0x004C91C0,FacingClass::FacingClass,MATCH,28,src/facing.cpp,??0FacingClass@@QAE@XZ
