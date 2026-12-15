@@ -1066,15 +1066,20 @@ def order_dialog_block(raw, owner, entries):
 
     if owner == "ownrdraw.obj":
         if (cursor != 1704 or bindings.get(slots.get(1680)) != (0xAC1CA0, 8)
-                or bindings.get(slots.get(1676)) != (0xAC4898, 4) or 12212 not in slots):
+                or bindings.get(slots.get(1676)) != (0xAC4898, 4)
+                or bindings.get(slots.get(12068)) != (0xAC4894, 4)
+                or bindings.get(slots.get(12072)) != (0xAC4628, 4)
+                or bindings.get(slots.get(12076)) != (0xAC489C, 4) or 12212 not in slots):
             return raw
-        # AltDisabledTextColor follows the ComboBox buffer. Exchange its
-        # four-byte slot with DisabledOverlayAlpha, leaving the cache run intact.
+        # AltDisabledTextColor follows the ComboBox buffer. Keep DisabledOverlayAlpha
+        # between its CD neighbours and move UnusedMidGrayColor to the vacated slot.
         for offset, name, end in spans:
             if offset < 1680:
                 continue
-            if offset == 12208:
+            if offset == 12072:
                 name = slots[1676]
+            elif offset == 12208:
+                name = slots[12072]
             targets[name] = offset + 24, end - offset
     return reorder(raw, targets, (0, new, old))
 
