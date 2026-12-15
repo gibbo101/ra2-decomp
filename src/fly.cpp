@@ -73,6 +73,7 @@
 extern int const FLY_DROPSHIP_CLIMB = 16;
 extern int const FLY_DROPSHIP_DESCENT = 16;
 extern int const FLY_DROPSHIP_LOW_DESCENT = 6;
+static double const FLY_DROPSHIP_PITCH_STEP = 0.02;
 
 // FUNCTION: GAMEMD 0x004CC9A0
 FlyLocomotionClass::FlyLocomotionClass(void) :
@@ -711,7 +712,7 @@ bool FlyLocomotionClass::Process_Landing(void)
 	if (LinkedTo->TClass->IsDropship) {
 		if (height == 0) {
 			if (LinkedTo->PitchAngle > 0) {
-				LinkedTo->PitchAngle = MAX(0.0, LinkedTo->PitchAngle - 0.02);
+				LinkedTo->PitchAngle = MAX(0.0, LinkedTo->PitchAngle - FLY_DROPSHIP_PITCH_STEP);
 			}
 		}
 		TargetSpeed = 0;
