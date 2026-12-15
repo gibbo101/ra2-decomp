@@ -6,6 +6,7 @@
 #include "always.h"
 #include "geometry.h"
 #include "droppod.h"
+#include "jumpjet.h"
 #include "_map.h"
 #include "_rand.h"
 #include "_rules.h"
