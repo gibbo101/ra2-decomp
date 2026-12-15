@@ -15,6 +15,17 @@ class SHPStruct;
 extern DynamicVectorClass<char const *> Movies;
 void __cdecl DebugString(char const *, ...);
 
+int DAT_00833650 = 72;
+char const * DAT_00833654 = "dbak6440.pcx";
+char const * OwnerDrawRadarTransitionName = "RADTRANS.SHP";
+char const * OwnerDrawBarTransitions[] = {
+	"BTRANSTP.SHP", "BTRANSMD.SHP", "BTRANSBT.SHP"
+};
+char const * OwnerDrawButtonNames[] = {
+	"AMBTTN.SHP", "SMBTTN.SHP", "TMBTTN.SHP"
+};
+char const * DAT_00833674 = "SDWRNANM.SHP";
+
 namespace OwnerDraw {
 	struct WinData {
 
@@ -315,6 +326,7 @@ namespace OwnerDraw {
 	int TooltipBackgroundColor;
 	int UnusedDarkAccentColor;
 }
+
 
 // FUNCTION: GAMEMD 0x00600560
 void OwnerDraw::Initialize(void)
@@ -1456,7 +1468,6 @@ typed:
 	return drawer;
 }
 
-extern char const *DAT_00833674;
 extern SHPStruct *DAT_00B0FB48;
 extern SHPStruct *DAT_00B0FB10;
 extern SHPStruct *DAT_00B0FB30;
@@ -4332,7 +4343,7 @@ extern int SidebarWidth;
 #include "msanim.h"
 namespace OwnerDraw {
 extern SHPStruct *SmallButtonAnimShape;
-SHPStruct *SideButtonShape;
+extern SHPStruct * SideButtonShape;
 }
 extern Rect *DAT_00B0FC24;
 extern Rect *DAT_00B0FC4C;
@@ -5566,10 +5577,10 @@ void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
 // FUNCTION: GAMEMD 0x00610CA0
 LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
+	static bool was_in_focus = true;
 	static POINT min_update_rect = {0xFFFFFF, 0xFFFFFF};
 	static POINT max_update_rect;
 	static int num_rect_updates;
-	static bool was_in_focus = true;
 	static char in_programmatic_reorder;
 
 	if (message == WM_SETCURSOR) {
@@ -6199,7 +6210,7 @@ void __fastcall DrawBeveledBorder(Surface & surface, Rect const & rect, int offs
 }
 
 namespace OwnerDraw {
-SHPStruct *CloseButtonShape;
+extern SHPStruct * CloseButtonShape;
 ConvertClass *GetSideButtonConvert(void);
 }
 ConvertClass *FUN_0072B050(void);
@@ -7273,9 +7284,6 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 	return 0;
 }
 
-namespace OwnerDraw {
-LRESULT CALLBACK AutoRadioButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-}
 
 // FUNCTION: GAMEMD 0x00616980
 // OwnerDraw::AutoRadioButtonHandler
@@ -7474,9 +7482,6 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 	return CallWindowProc(proc, window, message, wparam, lparam);
 }
 
-namespace OwnerDraw {
-LRESULT CALLBACK ScrollBarHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-}
 void ODDrawEdgeGlows(Surface & surface, Rect const & rect, BOOL raised, int count, int left_alpha, int top_alpha, int right_alpha, int bottom_alpha);
 void ODDrawArrowBitmap(Surface * surface, Rect const & rect, BOOL upward, BOOL pressed, bool dark);
 
@@ -9057,8 +9062,6 @@ void ODInitMasks(void)
 	ODBComponentMask = ODBComponentMask >> DSurface::Get_Blue_Left();
 	ODBComponentMask <<= DSurface::Get_Blue_Right();
 }
-
-char const * DAT_00833654 = "dbak6440.pcx";
 
 // FUNCTION: GAMEMD 0x0061F210
 void ODCacheImages(void)
@@ -11031,7 +11034,7 @@ namespace OwnerDraw {
 	extern HWND ComboDropActiveParentHwnd;
 	extern HWND ComboDropActiveDropHwnd;
 }
-void __fastcall FUN_0072A9E0(Rect *rect, int amount);
+
 
 inline int Get_Item_Text(HWND window, int index, wchar_t * buffer, int size)
 {

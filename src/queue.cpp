@@ -7,6 +7,7 @@
 #include "_warhead.h"
 #include "geometry.h"
 #include "queue.h"
+#include "mono.h"
 #include "_script.h"
 #include "_keyboar.h"
 #include "_logic.h"
@@ -51,7 +52,6 @@
 #include "language\language.h"
 #include "light.h"
 #include "mainloop.h"
-#include "mono.h"
 #include "msgbox.h"
 #include "msgloop.h"
 #include "netshare.h"
@@ -656,6 +656,9 @@ static int Process_Send_Period(ConnManClass *net)
 	}
 	return(1);
 }
+
+int NetMonoMode = 1;
+int NewMonoMode = 1;
 
 static int SyncNameButtonControlsIDs[MAX_PLAYERS] = {
 	0x640, 0x642, 0x641, 0x643, 0x644, 0x645, 0x646, 0x647
@@ -3200,6 +3203,8 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 	fprintf(fp, "\n---Player Details---\n");
 
+	static char _NO_NAME[] = "None";
+
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		DAT_00AC51FC = 0;
 		HouseClass *housep = Houses[house];
@@ -3232,7 +3237,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = infp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3241,7 +3246,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 				int navcom_x = 0;
 				int navcom_y = 0;
-				const char *navcom_name = "None";
+				const char *navcom_name = _NO_NAME;
 				AbstractClass *navcom = infp->NavCom;
 				if (navcom != NULL) {
 					navcom_x = navcom->Center_Coord().X;
@@ -3270,7 +3275,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = unitp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3279,7 +3284,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 				int navcom_x = 0;
 				int navcom_y = 0;
-				const char *navcom_name = "None";
+				const char *navcom_name = _NO_NAME;
 				AbstractClass *navcom = unitp->NavCom;
 				if (navcom != NULL) {
 					navcom_x = navcom->Center_Coord().X;
@@ -3308,7 +3313,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = bldgp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3335,7 +3340,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = airp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3773,6 +3778,10 @@ void __fastcall Print_CRCs(EventClass *ev)
 	fclose(fp);
 
 }
+// Both games have distinct writable copies here, before the network messages.
+char DAT_008373AC[] = "Unknown";
+char DAT_008373B4[] = "Unknown";
+
 
 static void Queue_AI_Normal(void)
 {
@@ -4187,6 +4196,8 @@ void __fastcall Fill_Sync_State(int index)
 	}
 	state->LogicCount = count;
 }
+
+extern int const DAT_007F02A0 = 5;
 
 // FUNCTION: GAMEMD 0x006516F0
 void __fastcall Write_Sync_File(int slot, EventClass *ev)

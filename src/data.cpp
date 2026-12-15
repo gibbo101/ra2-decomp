@@ -25,7 +25,11 @@ extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
 EXTERN_C const GUID IID_IDirect3DTexture2;
 LPDIRECTDRAWSURFACE DAT_0089F970;
 
-const DWORD DAT_0081FC60[3] = {0x5000, 0x24000, 0x5000};
+static DWORD TextureSurfaceCaps[3] = {
+	DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE,
+	DDSCAPS_VIDEOMEMORY | DDSCAPS_ZBUFFER,
+	DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE
+};
 
 #include "texture3d.h"
 
@@ -44,7 +48,7 @@ Texture3D::Texture3D(int width, int height, int type)
 	memset(&Desc, '\0', sizeof(Desc));
 	Desc.dwSize = sizeof(DDSURFACEDESC);
 	Desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-	Desc.ddsCaps.dwCaps = DAT_0081FC60[type];
+	Desc.ddsCaps.dwCaps = TextureSurfaceCaps[type];
 	Desc.dwWidth = width;
 	Desc.dwHeight = height;
 	if (type == 1) {

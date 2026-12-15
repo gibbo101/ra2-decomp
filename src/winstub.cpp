@@ -83,6 +83,8 @@ void Audio_Focus_Regain(void);
 
 extern Mouse * MouseCursor;
 bool DAT_00B73560;
+int DAT_00849E68 = 1;
+ThemeType OldTheme = THEME_NONE;
 
 // SYNTHETIC: GAMEMD 0x007773A0 SYMBOL
 // _$E45
