@@ -442,6 +442,30 @@ class NativeBSSTests(unittest.TestCase):
             raw = fixture(extra_comdat=labels)
             self.assertEqual(reorder(raw, BINDINGS, extent), raw)
 
+    def test_audited_block_keeps_atl_and_both_empty_strings_outside_the_ordinary_block(self):
+        module = "?_pModule@ATL@@3PAVCComModule@1@A"
+        wide = "??_C@_11A@?$AA?$AA@"
+        folded = {"?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA": 4,
+                  "?m_libid@CComModule@ATL@@2U_GUID@@A": 16, module: 4,
+                  "??_C@_00A@?$AA@": 1, wide: 2}
+        extent = (0x900000, 0x900008, 8)
+        inside = [(0x900000, 4, "_second"), (0x900004, 4, "_first")]
+        rows = inside + [(0x910000, 4, module), (0x920000, 2, wide)]
+        raw = fixture(extra_comdat=folded)
+        self.assertEqual(block_entries(raw, rows, extent), inside)
+        self.assertEqual(reorder(raw, BINDINGS), raw)
+        result = reorder(raw, BINDINGS, extent)
+        self.assertNotEqual(result, raw)
+        self.assertEqual(CoffObject(result).sections[1:], CoffObject(raw).sections[1:])
+
+        for labels in ({**folded, module: 8}, {**folded, wide: 1}, {**folded, "_extra": 4},
+                       {k: v for k, v in folded.items() if k != module},
+                       {k: v for k, v in folded.items() if k != wide}):
+            with self.subTest(labels=labels):
+                raw = fixture(extra_comdat=labels)
+                self.assertEqual(block_entries(raw, rows, extent), [])
+                self.assertEqual(reorder(raw, BINDINGS, extent), raw)
+
     def test_verified_extent_can_exclude_the_separate_empty_string(self):
         original = fixture(extra_comdat="??_C@_00A@?$AA@")
         extent = (0x900000, 0x900008, 8)
