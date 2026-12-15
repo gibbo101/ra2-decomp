@@ -38,6 +38,14 @@ def order_run(slots, alignment):
     return positions
 
 
+# Keep the final WOL records together through the WorldDom boundary.
+# The channel queue remains at +12800. The displaced tail starts after
+# the packed player records in both compiler layouts.
+TAIL = 0xB77E0C
+TAIL_OFFSET = 18412
+WIDE_SIZE = TAIL_OFFSET + (0xB77EB0 - TAIL)
+
+
 def wide_positions(slots, extent):
     """Keep the wait, chat, channel and player runs at their CD distances from ChanListQueue."""
     # Identify the detached OnPublicGameOptions timer and byte guard,
@@ -53,7 +61,9 @@ def wide_positions(slots, extent):
                0xB76AF4: (guard + 4, 4), 0xB76188: (guard + 8, 12), 0: (guard + 20, 4)}
     widths = {0xB73684: 72, 0xB73BE8: 268, 0xB73E40: 4, 0xB73E44: 8192,
               0xB75E58: 260, 0xB76520: 12, 0xB766C0: 512, 0xB76E40: 2368,
-              0xB77900: 12, 0xB77AD0: 512, 0xB785C0: 64, 0xB78620: 512}
+              0xB77900: 12, 0xB77AD0: 512, 0xB77CD8: 8, 0xB77D70: 4, 0xB77D74: 4,
+              0xB77D80: 56, 0xB77E00: 4, 0xB77E04: 4, 0xB77E08: 4, TAIL: 4,
+              0xB77EA8: 4, 0xB785C0: 64, 0xB78620: 512}
     retained = {}
     pending = []
     end = 0
@@ -64,9 +74,17 @@ def wide_positions(slots, extent):
         end = va + size
         if va in anchors and (offset, size) != anchors.pop(va):
             return {}
-        if 0xB73680 <= va < 0xB77AD0 and va != 0xB73BE8:
+        # Keep the two words after the packed ladder dictionary and the
+        # existing LEPTONS_PER_PIXEL slot in the gap before MessageOfTheDay.
+        if va in (0xB77D70, 0xB77D74):
+            offset = 18400 + (va - 0xB77D70)
+        elif va == 0xB77CD8:
+            offset = 0xB73AD8 - origin
+        elif TAIL <= va < 0xB77EB0:
+            offset = TAIL_OFFSET + va - TAIL
+        elif 0xB73680 <= va < 0xB77AD0 and va != 0xB73BE8:
             offset = va - origin
-        elif 0xB77AD0 <= va < 0xB77EB0 or va in (0, 0xB73BE8, 0xB785C0, 0xB78600, 0xB78608, 0xB78620):
+        elif 0xB77AD0 <= va < TAIL or va in (0, 0xB73BE8, 0xB785C0, 0xB78600, 0xB78608, 0xB78620):
             pending.append((va, size))
             continue
         else:
@@ -79,11 +97,14 @@ def wide_positions(slots, extent):
 
     # The 512-byte error and key buffers fit before the wait globals
     # and in the temporary channel span. Keep small records in CD order.
+    # The three checksums are written and consumed together.
+    pending = [(va, 12 if va == 0xB77E00 else size) for va, size in pending
+               if va not in (0xB77E04, 0xB77E08)]
     pending.sort(key=lambda item: -item[1] if item[1] > 4 else 0)
     result = {}
     gaps = []
     cursor = 0
-    for limit in [*sorted(retained), extent]:
+    for limit in [*sorted(retained), WIDE_SIZE]:
         if limit - cursor > 4:
             cursor = fill_window(cursor, limit, pending, result)
         if not 0 <= limit - cursor <= 4:
@@ -97,7 +118,13 @@ def wide_positions(slots, extent):
     # Only the remaining small definitions need inter-record alignment space.
     for start, limit in reversed(gaps):
         fill_window(start, limit, pending, result)
-    return {} if pending else result
+    if pending:
+        return {}
+    for delta in (4, 8):
+        result[0xB77E00 + delta] = result[0xB77E00] + delta
+    if result[0xB77D80] + 56 != result[0xB77D70]:
+        return {}
+    return result
 
 
 def fill_window(cursor, limit, pending, result):
@@ -171,6 +198,17 @@ def order(raw, entries):
             return raw
         positions = wide_order(symbols, ends, entries)
         if positions:
+            # Drop only unused inter-record space. LINK reads the section
+            # size and the COFF auxiliary record must describe the same span.
+            header = 20 + 40 * (section.number - 1)
+            auxiliary = table + 18 * (defs[0].index + 1)
+            if (section.flags != 0xC0400080 or defs[0].storage != CLASS_STATIC
+                    or defs[0].value or struct.unpack_from("<I", raw, header + 20)[0]
+                    or raw[auxiliary - 1] != 1
+                    or struct.unpack_from("<IHH", raw, auxiliary) != (len(section.data), 0, 0)):
+                return raw
+            struct.pack_into("<I", result, header + 16, WIDE_SIZE)
+            struct.pack_into("<I", result, auxiliary, WIDE_SIZE)
             for member, offset in positions:
                 struct.pack_into("<I", result, table + 18 * member.index + 8, offset)
             return bytes(result)

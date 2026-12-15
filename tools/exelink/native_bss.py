@@ -153,7 +153,7 @@ def alignment_gap(cursor, offset, maximum):
 
 
 def worlddom_bindings(bindings):
-    """Keep the campaign run in the existing WorldDom footprint before WritePCX."""
+    """Restore the complete WorldDom run through the last flag before WritePCX."""
     begin = 0x00B77EB0
     slots = sorted((address, size, name) for name, (address, size) in bindings.items())
     if (len(slots) != 32 or slots[0][0] != begin or slots[20][:2] != (0x00B77F48, 12)
@@ -169,23 +169,26 @@ def worlddom_bindings(bindings):
             or [s[:2] for s in slots[24:27]] != [(0x00B77F68, 8), (0x00B77F70, 8), (0x00B77F78, 8)]
             or not dense([(a - begin, w) for a, w, _ in slots], 236, 8, exact_padding=True)):
         return bindings, None
-    # Keep RECT_NONE, RAD_60 and the country fallback in place, and the state and first
-    # campaign at +144 and +152 whatever alignment the preceding WOL contribution has.
-    prefix = slots[:4] + [slots[5], slots[9]] + slots[6:8] + [slots[28], slots[4]] + slots[10:19]
-    owners = [slots[22]] + slots[24:27]
-    # The faction fallback stays at +176, then the pixel scale and the owners around the center
-    # and bridge-height pair. Level height and theater flags keep the WritePCX boundary.
-    tail = [slots[i] for i in (8, 19, 21, 20, 27, 23)] + slots[29:]
-    targets = {}
-    cursor = 0
-    for _, width, name in prefix + owners + tail:
-        alignment = min(8, width & -width)
-        cursor = (cursor + alignment - 1) & -alignment
-        targets[name] = cursor, width
-        cursor += width
-    if cursor != 228:
+    return bindings, (begin, 0x00B77F9C, 220)
+
+
+def wsproto_bindings(bindings):
+    """Restore the WSProto geometry run and retain its detached pointer."""
+    name = "?PacketTransport@@3PAVWinsockInterfaceClass@@A"
+    begin = 0x00B78020
+    if (len(bindings) != 17 or bindings.get(name) != (0x00887628, 8)
+            or bindings.get("_RAD_90") != (begin, 8)
+            or bindings.get("_RECT_NONE") != (begin + 8, 16)
+            or bindings.get("?DAT_00B780A0@@3HA") != (begin + 128, 4)):
         return bindings, None
-    return targets, (0, 228, 220)
+    offsets = {n: (va - begin, size) for n, (va, size) in bindings.items() if n != name}
+    if not dense(offsets.values(), 132, 8, exact_padding=True):
+        return bindings, None
+    # The eight-byte placement span includes alignment after a single
+    # WinsockInterfaceClass pointer. Keep the four-byte x86 definition
+    # in the alignment gap before WSPUDP until its early owner is restored.
+    offsets[name] = 132, 4
+    return offsets, (0, 136, 144)
 
 
 # ATL emits these as independent selectany definitions. They share the
@@ -1090,6 +1093,10 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             bindings = {name: (address, size) for address, size, name in entries}
             if path.name == "worlddom.obj" and extent is None:
                 bindings, extent = worlddom_bindings(bindings)
+            if path.name == "wsproto.obj" and extent is None:
+                bindings, extent = wsproto_bindings(bindings)
+                if extent:
+                    begin, end = 0x00B78020, 0x00B780A8
             overlap = any(va < end and va + size > begin and owner != path.name
                           for va, size, _, owner in rows)
             in_tail = False

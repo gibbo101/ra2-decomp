@@ -80,7 +80,15 @@ class WolBssTests(unittest.TestCase):
         for va in sorted(offsets, key=offsets.get):
             self.assertIn(offsets[va] - cursor, range(5))
             cursor = offsets[va] + slots[va][1]
-        self.assertEqual(cursor, extent)
+        self.assertEqual(cursor, 18576)
+        self.assertEqual(offsets[0xB77D80] + 56, offsets[0xB77D70])
+        self.assertEqual(offsets[0xB77D74], offsets[0xB77D70] + 4)
+        self.assertEqual(offsets[0xB77E04], offsets[0xB77E00] + 4)
+        self.assertEqual(offsets[0xB77E08], offsets[0xB77E00] + 8)
+        for va in slots:
+            if 0xB77E0C <= va < 0xB77EB0:
+                self.assertEqual(cursor - offsets[va], 0xB77EB0 - va, hex(va))
+        self.assertEqual(wide_positions({**slots, 0xB77E04: (0, 3), 0xB77E08: (0, 5)}, extent), {})
         self.assertEqual(wide_positions({**slots, 0xB78608: (timer + 8, 8)}, extent), {})
         self.assertEqual(wide_positions({**slots, 0xB78600: (guard - 1, 1)}, extent), {})
         self.assertEqual(wide_positions({**slots, 0: (guard + 12, 4)}, extent), {})
