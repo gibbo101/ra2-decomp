@@ -1067,19 +1067,25 @@ def order_dialog_block(raw, owner, entries):
     if owner == "ownrdraw.obj":
         if (cursor != 1704 or bindings.get(slots.get(1680)) != (0xAC1CA0, 8)
                 or bindings.get(slots.get(1676)) != (0xAC4898, 4)
+                or bindings.get(slots.get(12052)) != (0xAC4620, 4)
                 or bindings.get(slots.get(12068)) != (0xAC4894, 4)
                 or bindings.get(slots.get(12072)) != (0xAC4628, 4)
-                or bindings.get(slots.get(12076)) != (0xAC489C, 4) or 12212 not in slots):
+                or bindings.get(slots.get(12076)) != (0xAC489C, 4)
+                or bindings.get(slots.get(12212)) != (0xAC4624, 4)
+                or bindings.get(slots.get(12216)) != (0xAC184C, 4)):
             return raw
-        # AltDisabledTextColor follows the ComboBox buffer. Keep DisabledOverlayAlpha
-        # between its CD neighbours and move UnusedMidGrayColor to the vacated slot.
+        # AltDisabledTextColor follows the ComboBox buffer. Its old slot
+        # and the one after DefaultBorderColor hold the two adjacent colors.
+        # Keep DisabledOverlayAlpha in the surface run and give CaretColor
+        # the four bytes vacated by AltDisabledBorderColor.
+        replacements = {12052: 12216, 12072: 1676, 12208: 12052, 12216: 12072}
         for offset, name, end in spans:
             if offset < 1680:
                 continue
-            if offset == 12072:
-                name = slots[1676]
-            elif offset == 12208:
-                name = slots[12072]
+            if offset in replacements:
+                if end - offset != 4:
+                    return raw
+                name = slots[replacements[offset]]
             targets[name] = offset + 24, end - offset
     return reorder(raw, targets, (0, new, old))
 
