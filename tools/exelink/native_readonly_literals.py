@@ -212,32 +212,6 @@ def share_cell_fog(paths, out, starts, read_retail):
     return [output if path == cell else path for path in paths]
 
 
-def place_vein_probability(raw, starts, read_retail):
-    """Keep the idle probability just after Vein's geometry pair."""
-    obj = Object(raw)
-    literal = "__real@8@3ff783126e978d4fe000"
-    target = 0x007F6620
-    entry = read_scalar(obj, literal, 8, target, read_retail)
-    if entry is None:
-        return raw
-    symbol, section, _ = entry
-    if (symbol.value or len(section.data) != 8 or not section.flags & SCN_LNK_COMDAT
-            or section_alignment(raw, section.number) != 8
-            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
-        return raw
-    site = verified_operand(obj, "?AI@VeinholeMonsterClass@@UAEXXZ", 0x0074CF8B,
-                            target, literal, starts, read_retail)
-    if site is None or incoming(obj, literal) != {site}:
-        return raw
-    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
-                and len(s.data) == 16 and s.data == read_retail(0x007F6610, 16) and not s.relocs]
-    if len(geometry) != 1:
-        return raw
-    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
-             and geometry[0].number < s.number < section.number]
-    return reorder(raw, obj.coff, [[section.number, *slots]]) if slots else raw
-
-
 # Bounce and Anim both divide by 65535.0f. LINK selects the earlier Anim scale.
 BOUNCE_INIT = "?Init@BounceClass@@QAEXABVCoord@@NNNN@Z"
 BOUNCE_LITERALS = (
@@ -281,16 +255,6 @@ def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
-    vein = [p for p in paths if p.name == "vein.obj"]
-    if len(vein) == 1:
-        source, = vein
-        original = source.read_bytes()
-        placed = place_vein_probability(original, starts, read_retail)
-        if placed != original:
-            target = out / "retail-readonly-literals" / source.name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(placed)
-            paths = [target if p == source else p for p in paths]
     paths = share_cell_fog(paths, out, starts, read_retail)
     bounce = [p for p in paths if p.name == "bounce.obj"]
     if len(bounce) == 1:

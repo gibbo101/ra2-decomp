@@ -1250,7 +1250,6 @@ void AnimClass::Flaming_Guy_AI(void)
 	static const int _max_distance = 18;
 	static const int _max_tries = 7;
 	static const int _frame_divisor = 3;
-	static const int _min_stage = 0;
 
 	if (!FlamingGuyExpire) {
 		Animation.Set_Rate(0);
@@ -1321,7 +1320,7 @@ void AnimClass::Flaming_Guy_AI(void)
 	}
 
 	if (!FlamingGuyExpire) {
-		int stage = _min_stage;
+		int stage = 0;
 		if (FlamingGuyCoords != COORD_NONE) {
 			stage = Type->RunningFrames * (Facing_Sub(-1, ::Direction(Center_Coord(), FlamingGuyCoords).As_Dir8()));
 		}

@@ -8,8 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from coffgen import (ALIGN, CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, SCN_CNT_INITIALIZED_DATA,
-                     SCN_MEM_READ, read_symbols)
+from coffgen import CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, read_symbols
 from native_readonly_literals import (move_readonly_after, place_cell_shroud,
                                       share_cell_fog, verified_operand)
 from place_reconstructed import Object
@@ -175,31 +174,3 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         obj = Object(bytes(raw))
         self.assertFalse(move_readonly_after(obj, 1, 3))
         self.assertEqual(obj.build(), raw)
-
-    def test_vein_probability_follows_geometry_only_for_verified_input(self):
-        from native_readonly_literals import place_vein_probability
-        function = "?AI@VeinholeMonsterClass@@UAEXXZ"
-        literal = "__real@8@3ff783126e978d4fe000"
-        address, target = 0x0074CF8B, 0x007F6620
-        geometry = struct.pack("<dd", 60, 0.017453292519943295)
-        value = struct.pack("<d", 0.004)
-        writer = ObjectWriter()
-        writer.sections.append((".rdata", 0x40400040, geometry, [], False, ()))
-        writer.sections.append((".rdata", 0x40401040, bytes(8), ["_other"], True, ()))
-        writer.add_code_comdat([function], 8, fill=bytes(8), relocs=[(2, literal, REL_DIR32)])
-        writer.sections.append((".rdata", 0x40401040, value, [literal], True, ()))
-        obj = Object(writer.build())
-        struct.pack_into("<H", obj.records[obj.externals[literal].index], 14, 0)
-        raw = obj.build()
-        retail = {address - 2: bytes(2) + struct.pack("<I", target) + bytes(2),
-                  target: value, target - 16: geometry}
-        starts = {function: address - 2}
-        read = lambda va, size: retail[va][:size]
-        moved = place_vein_probability(raw, starts, read)
-        self.assertEqual([s.data for s in Object(moved).coff.sections if s.name == ".rdata"],
-                         [geometry, value, bytes(8)])
-        self.assertEqual(place_vein_probability(moved, starts, read), moved)
-        for va, expected in list(retail.items()):
-            retail[va] = bytes(len(expected))
-            self.assertEqual(place_vein_probability(raw, starts, read), raw)
-            retail[va] = expected
