@@ -657,7 +657,10 @@ class NativeBSSGroupTests(unittest.TestCase):
         obj = CoffObject(ordered)
         values = {slots[s.name][1]: s.value for s in obj.symbols if s.name in slots}
         self.assertEqual(len(obj.sections[0].data), 0x1DAC4A)
-        for va in (0xA83D4C, 0xA83DB0, 0xA83ED0, 0xA8B230, 0xA8B238, 0xA8E3A8, 0xA8E7B0,
+        self.assertEqual(values[0xA802C8] + 14736, values[0xA8E9C0])
+        self.assertEqual(values[0xA8ED28] + 24, values[0xA83C58])
+        for va in (0xA83C58, 0xA83C68, 0xA83C80, 0xA83C98, 0xA83CB8, 0xA83CD0, 0xA83CD4,
+                   0xA83D4C, 0xA83DB0, 0xA83ED0, 0xA8B230, 0xA8B238, 0xA8E3A8, 0xA8E7B0,
                    0xA8E8E8, 0xA8E960, 0xA8E968, 0xA8E988, 0xA8E9A0, 0xA8E9A8):
             self.assertEqual(values[va] - values[0xA83CE0], va - 0xA83CE0)
         self.assertEqual(values[0xA8ED84], 0x1DABFC)
@@ -666,7 +669,7 @@ class NativeBSSGroupTests(unittest.TestCase):
         self.assertEqual(values[0xA8EA70] - values[0xA8E9C0], 176)
         self.assertEqual(order_globals_storage(ordered, entries), ordered)
         self.assertEqual(order_globals_storage(raw, entries[:-1]), raw)
-        for target in (0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40):
+        for target in (0xA83C58, 0xA83C98, 0xA83CB8, 0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40):
             bad = [(va, size - 4 if va == target else size, name) for va, size, name in entries]
             self.assertEqual(order_globals_storage(raw, bad), raw)
 
