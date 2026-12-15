@@ -804,7 +804,7 @@ void PsyDom::PrintMessage(void)
 float DAT_00A9FAA0;
 float DAT_00A9FAA4;
 
-extern bool DAT_00A9FA94;
+bool DAT_00A9FA94;
 DSurface * DAT_00A9FAAC;
 int DAT_00A9FAA8;
 bool DAT_00A9FAD1;
