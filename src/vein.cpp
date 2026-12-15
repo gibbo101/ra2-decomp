@@ -96,6 +96,11 @@ inline VeinholeLogic::VeinholeLogic(bool) :
 DynamicVectorClass<VeinholeMonsterClass *> VeinholeMonsterClass::VeinholeMonsters;
 
 
+extern double const VEIN_IDLE_LOOP_CHANCE = 0.004;
+extern double const VEIN_ATTACK_LOOP_CHANCE = 0.1;
+extern int const VEIN_GROWTH_LIMIT = 5;
+extern int const VEIN_SHRINK_LIMIT = 4;
+
 // FUNCTION: GAMEMD 0x0074C420
 VeinholeMonsterClass::VeinholeMonsterClass(NoInitClass const & x) :
 	BASECLASS(x),
@@ -278,7 +283,7 @@ void VeinholeMonsterClass::AI(void)
 				if (Map.Is_Something_Nearby(CellID, 2)) {
 					DesiredState = ALERT;
 				} else if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < 0.004) {
+					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < VEIN_IDLE_LOOP_CHANCE) {
 						Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 						Control.Set_Step(-1);
 					}
@@ -321,7 +326,7 @@ void VeinholeMonsterClass::AI(void)
 		}
 		if (LogicTimer != 0 || IsToPuffGas) {
 			if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-				if (Random_Double(0.0, 1.0) < 0.1) {
+				if (Random_Double(0.0, 1.0) < VEIN_ATTACK_LOOP_CHANCE) {
 					Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 					Control.Set_Step(-1);
 				}
@@ -478,7 +483,7 @@ void VeinholeMonsterClass::Grow(void)
 {
 	if (GrowthLogic.GrowthQueue && GrowthLogic.GrowthCount <= Rule->MaxVeinholeGrowth - 40 && VeinCount <= Rule->MaxVeinholeGrowth - 100 && Scen->IsVeinGrowth) {
 		int index = 0;
-		int count = (abs(Scen->RandomNumber) % 5) + 1;
+		int count = (abs(Scen->RandomNumber) % VEIN_GROWTH_LIMIT) + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {
@@ -530,7 +535,7 @@ void VeinholeMonsterClass::Shrink(void)
 {
 	if (GrowthLogic.GrowthQueue != NULL) {
 		int index = 0;
-		int count = abs(Scen->RandomNumber()) % 4 + 1;
+		int count = abs(Scen->RandomNumber()) % VEIN_SHRINK_LIMIT + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {

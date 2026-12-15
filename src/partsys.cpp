@@ -455,6 +455,8 @@ void ParticleSystemClass::Smoke_AI(void)
 	}
 }
 
+extern int const DAT_007EFB68 = 12;
+
 extern short SineTable[];
 
 static int _FireStepX[FACING_COUNT] = { 1,  1,  0, -1, -1, -1,  0,  1 };

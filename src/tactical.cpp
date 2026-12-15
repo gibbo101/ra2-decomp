@@ -2992,6 +2992,8 @@ void Tactical::Draw_Waypoints(bool inshroud)
 	memcpy(table + 1, saved_colors, sizeof(saved_colors));
 }
 
+extern int const OccupierMarkerSize = 3;
+
 // FUNCTION: GAMEMD 0x006DB210
 void Tactical::Debug_Draw_Occupier_Links(void)
 {
@@ -3011,7 +3013,7 @@ void Tactical::Debug_Draw_Occupier_Links(void)
 			Coord coord2 = object->Center_Coord();
 			Point2D end;
 			Coord_To_Pixel(coord2, end);
-			Rect rect(start.X - 1, start.Y - 1, 3, 3);
+			Rect rect(start.X - 1, start.Y - 1, OccupierMarkerSize, OccupierMarkerSize);
 			LogicalSurface->Fill_Rect(TacticalRect, rect, ocolor1);
 			LogicalSurface->Draw_Line(TacticalRect, start, end, ocolor1);
 		}
@@ -3025,7 +3027,7 @@ void Tactical::Debug_Draw_Occupier_Links(void)
 			Coord coord2 = object->Center_Coord();
 			Point2D end;
 			Coord_To_Pixel(coord2, end);
-			Rect rect(start.X - 1, start.Y - 1, 3, 3);
+			Rect rect(start.X - 1, start.Y - 1, OccupierMarkerSize, OccupierMarkerSize);
 			LogicalSurface->Fill_Rect(TacticalRect, rect, ocolor2);
 			LogicalSurface->Draw_Line(TacticalRect, start, end, ocolor2);
 		}

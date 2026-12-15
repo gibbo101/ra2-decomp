@@ -5434,6 +5434,11 @@ bool TechnoClass::Was_Z_Fudge_Bridge(void) const
 	return(false);
 }
 
+int const TechnoClass::BodyShape[FACING_COUNT * 4] = {28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,31,30,29};
+
+extern int const FirstUnderBridgeTile = 7;
+extern int const LastUnderBridgeTile = 16;
+
 // FUNCTION: GAMEMD 0x00703E70
 int TechnoClass::Get_Z_Fudge_Column(void) const
 {
@@ -5449,19 +5454,19 @@ int TechnoClass::Get_Z_Fudge_Column(void) const
 		if (south != NULL && east != NULL && south_east != NULL) {
 			if (south->ITType != (IsometricTileType)0xFFFF && south->ITType != (IsometricTileType)0xFF) {
 				int tile = south->ITType - IsometricTileTypeClass::BridgeSet + 1;
-				if (tile >= 7 && tile <= 16) {
+				if (tile >= FirstUnderBridgeTile && tile <= LastUnderBridgeTile) {
 					fudge = 1;
 				}
 			}
 			if (east->ITType != (IsometricTileType)0xFFFF && east->ITType != (IsometricTileType)0xFF) {
 				int tile = east->ITType - IsometricTileTypeClass::BridgeSet + 1;
-				if (tile >= 7 && tile <= 16) {
+				if (tile >= FirstUnderBridgeTile && tile <= LastUnderBridgeTile) {
 					fudge = 1;
 				}
 			}
 			if (south_east->ITType != (IsometricTileType)0xFFFF && south_east->ITType != (IsometricTileType)0xFF) {
 				int tile = south_east->ITType - IsometricTileTypeClass::BridgeSet + 1;
-				if (tile >= 7 && tile <= 16) {
+				if (tile >= FirstUnderBridgeTile && tile <= LastUnderBridgeTile) {
 					fudge++;
 				}
 			}
@@ -5535,6 +5540,11 @@ int TechnoClass::Get_Z_Fudge_Cliff(void) const
 	return(fudge);
 }
 
+extern int const TallTileZAdjust = -2;
+extern int const DefaultTileZAdjust = -1;
+extern int const UnloadZAdjust = -3;
+extern int const RefineryZAdjust = -14;
+
 // FUNCTION: GAMEMD 0x00704350
 int TechnoClass::Get_Z_Adjust(void) const
 {
@@ -5554,13 +5564,13 @@ int TechnoClass::Get_Z_Adjust(void) const
 		if (unit->IsTethered) {
 			BuildingClass *building = (BuildingClass *)unit->FUN_0065AD40(0);
 			if (building->RTTI == RTTI_BUILDING && building->Get_Mission() == MISSION_UNLOAD) {
-				return zadjust2 - 3;
+				return zadjust2 + UnloadZAdjust;
 			}
 		}
 		if (unit->Class->Harvester) {
 			BuildingClass *building = Get_Cell_Ptr()->Cell_Building();
 			if (building != 0 && building->Class->IsRefinery) {
-				return zadjust2 - 14;
+				return zadjust2 + RefineryZAdjust;
 			}
 		}
 	}
@@ -5611,14 +5621,14 @@ int TechnoClass::Get_Z_Adjust(void) const
 						cptrs[1] = ahead_left;
 						cptrs[2] = ahead;
 					} else {
-						return zadjust - 1;
+						return zadjust + DefaultTileZAdjust;
 					}
 					if (cptr->IsOvershadowed) {
-						return zadjust - 1;
+						return zadjust + DefaultTileZAdjust;
 					}
 					for (int i = 0; i < 3; i++) {
 						if (cptrs[i]->IsOvershadowed) {
-							return zadjust - 1;
+							return zadjust + DefaultTileZAdjust;
 						}
 					}
 					for (int j = 0; j < 3; j++) {
@@ -5634,10 +5644,10 @@ int TechnoClass::Get_Z_Adjust(void) const
 						}
 						iptr->Get_Tile_Pixel_Dimensions(subtile, width, height);
 						if (height > 36) {
-							return zadjust - 2;
+							return zadjust + TallTileZAdjust;
 						}
 					}
-					return zadjust - 1;
+					return zadjust + DefaultTileZAdjust;
 				} else {
 					ramp = true;
 				}
@@ -5649,7 +5659,7 @@ int TechnoClass::Get_Z_Adjust(void) const
 	if (ramp) {
 		return _techno_zadj_ramp2 + zadjust;
 	}
-	return zadjust - 1;
+	return zadjust + DefaultTileZAdjust;
 }
 
 bool DAT_00843128[16] = {
@@ -8270,6 +8280,8 @@ bool TechnoClass::Is_On_Elevation(void) const
 	return(cell != Get_Cell());
 }
 
+extern int const RailgunStepCount = TechnoClass::RAILGUN_STEPS;
+
 // FUNCTION: GAMEMD 0x0070C690
 Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, WeaponTypeClass *weapon)
 {
@@ -8286,8 +8298,8 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 	Vector3 delta = end - start;
 	DynamicVectorClass<ObjectClass *> targets;
 
-	for (int i = 0; i < RAILGUN_STEPS; i++) {
-		final_impact = Lerp(coord, center, i * (1.0f / (RAILGUN_STEPS - 1)));
+	for (int i = 0; i < RailgunStepCount; i++) {
+		final_impact = Lerp(coord, center, i * (1.0f / (RailgunStepCount - 1)));
 
 		if (final_impact.As_Cell() != final_cell) {
 			final_cell = final_impact.As_Cell();
@@ -8497,6 +8509,8 @@ int TechnoClass::Apparent_Brightness(int brightness) const
 	return(brightness);
 }
 
+extern int const SubterraneanHeight = -20;
+
 // FUNCTION: GAMEMD 0x0070D1D0
 bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 {
@@ -8518,7 +8532,7 @@ bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 	bool is_shrouded = Map.Is_Shrouded(Get_Coord()) && MainWindow;
 	bool is_fogged = Scen->Special.IsFogOfWar && Map.Is_Fogged(Get_Coord());
 
-	if (!is_fogged && Cloak != CLOAKED && height >= -20 && !ability_radar_invisible && !is_shrouded) {
+	if (!is_fogged && Cloak != CLOAKED && height >= SubterraneanHeight && !ability_radar_invisible && !is_shrouded) {
 		return(true);
 	}
 
@@ -8527,7 +8541,7 @@ bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 	}
 
 	if (!PlayerPtr->Is_Ally(House) && !ability_radar_invisible && !is_fogged && !is_shrouded) {
-		detected = (height < -20) ? DETECTED_SUBTERRANEAN : DETECTED_CLOAKED;
+		detected = (height < SubterraneanHeight) ? DETECTED_SUBTERRANEAN : DETECTED_CLOAKED;
 	}
 	return(true);
 }
@@ -10085,7 +10099,6 @@ void TechnoClass::AddPassenger(FootClass * passenger)
 // TEMPLATE: GAMEMD 0x00710890
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPAUEntry@StaticBufferClass@@@@PAU12@HABU12@@Z
 
-int const TechnoClass::BodyShape[FACING_COUNT * 4] = {28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,31,30,29};
 
 TechnoClass * TechnoClass::TalkBubbleOwner = NULL;
 

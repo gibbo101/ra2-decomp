@@ -45,6 +45,8 @@
 // SYNTHETIC: GAMEMD 0x005BC130 SYMBOL
 // _$E35
 
+extern int const DAT_007EDF88 = 32;
+
 struct DebugPoint {
 	int X;
 	int Y;

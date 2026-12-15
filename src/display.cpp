@@ -2437,6 +2437,8 @@ void DisplayClass::Write_INI(CCINIClass & ini)
 	AlternateSurface->Unlock();
 }
 
+extern int const DAT_007E6058 = 5;
+
 // FUNCTION: GAMEMD 0x004ADA30
 int DisplayClass::Stash_Map_State(void * stash, int)
 {

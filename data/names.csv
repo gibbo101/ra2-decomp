@@ -654,7 +654,7 @@ address,name,symbol,evidence
 0x0087DE38,eClassBucket,,Seven by ten array of list heads cleared by AudioServiceAllEvents and scanned by bucketGetWeaker
 0x0087E1B8,audioCompressionAttribs,,Initialized by AudioEventSetUp; AudioServiceAllEvents adjusts and updates its volume level
 0x004055C0,AudioEventService,,Second event pass in AudioServiceAllEvents calls the per-event state machine
-0x0081CD4C,CellClass::Bounce_Direction::facing_lookup,_?facing_lookup@?1??Bounce_Direction@CellClass@@QBE?AW4FacingType@@ABVCoord@@@Z@4QBW43@B,Nine FacingType values identical in the object and gamemd.exe; lookup at 0x004848EE indexes from the center at 0x0081CD5C
+0x0081CD4C,CellClass::Bounce_Direction::facing_lookup,_?facing_lookup@?1??Bounce_Direction@CellClass@@QBE?AW4FacingType@@ABVCoord@@@Z@4PAW43@A,Nine FacingType values identical in the object and gamemd.exe; lookup at 0x004848EE indexes from the center at 0x0081CD5C
 0x0081CC30,CellClass::Draw_Overlay::_bridge_variation,_?_bridge_variation@?BB@??Draw_Overlay@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@@Z@4PAHA,Draw_Overlay 0x0047F6A0 indexes this four-by-four bridge frame table. All 16 dwords match the original data.
 0x00AA1060,SlopeZShapes,?SlopeZShapes@@3PAPAVShapeSet@@A,IsometricTileTypeClass::Clear_Z_Shapes 0x00549B30 clears all four consecutive shape pointers. Draw_Overlay indexes the same array by ramp.
 0x00B054D0,ColorSchemes,?ColorSchemes@@3V?$DynamicVectorClass@PAVColorScheme@@@@A,YRpp ColorScheme::Array. Draw_Overlay indexes the vector by the player color scheme and reads its converter.
@@ -666,7 +666,7 @@ address,name,symbol,evidence
 0x008A03FC,DisplayClass::PlacementShapes,?PlacementShapes@DisplayClass@@0PBXB,Matched DisplayClass::One_Time 0x004A8850 stores PLACE.SHP here. Draw_Placement_Cursor draws its placement frames.
 0x0081CC70,CellClass::Wall_Update::_offsets,_?_offsets@?1??Wall_Update@CellClass@@QAEX_N@Z@4PAW4FacingType@@A,All five facing entries match the table addressed by both loops in CellClass::Wall_Update at 0x00480630
 0x0089F688,AdjacentCell,?AdjacentCell@@3QBVCell@@B,YRpp Unsorted.h AdjacentCell array; TibSun coord.cpp supplies the eight Cell offsets indexed in CellClass::Wall_Update at 0x00480630
-0x0081CC20,CellClass::Recalc_Attributes::_facings,_?_facings@?FK@??Recalc_Attributes@CellClass@@QAEXH@Z@4QBW4FacingType@@B,Recalc_Attributes indexes this four-entry tunnel-facing table at 0x0047D935. Its dwords 2/4/6/0 match FACING_E/S/W/N in the object and executable.
+0x0081CC20,CellClass::Recalc_Attributes::_facings,_?_facings@?FK@??Recalc_Attributes@CellClass@@QAEXH@Z@4PAW4FacingType@@A,Recalc_Attributes indexes this four-entry tunnel-facing table at 0x0047D935. Its dwords 2/4/6/0 match FACING_E/S/W/N in the object and executable.
 0x00B0CD48,ZPixelsPerLepton,,YRpp TacticalClass::AdjustForZ and the height factor used by 0x006D20E0 and 0x006DB095
 0x00842940,WaypointLinePattern,,16-byte five-on three-off pattern passed to Draw_Masked_Dashed_Line at 0x006DB155
 0x00B0E644,Tactical::Draw_Waypoints::mouseshapes,_?mouseshapes@?4??Draw_Waypoints@Tactical@@QAEX_N@Z@4PBVShapeSet@@B,Only referenced by the MOUSE.SHA lazy-load check and assignment and by its Draw_Shape call in 0x006DAD60
@@ -1101,6 +1101,10 @@ address,name,symbol,evidence
 0x0084A23C,g_LastJoinedGameIndex,?DAT_0084A23C@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
 0x0084A240,g_LastSelectedGameIndex,?DAT_0084A240@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
 0x00B77E78,g_LastSelectedGameName,?DAT_00B77E78@@3PADA,WOL_Main_Dialog_Proc clears this buffer on initial selection at 0x0078C122 and compares and copies the selected channel name at 0x0078C12F and 0x0078C1AA.
+0x0084A214,LobbyPrefix41,?LobbyPrefix41@@3PADA,31 WOL code operands address the writable Lob_41_ string in the four-prefix run between the lobby flag and game SKU.
+0x0084A21C,LobbyPrefix40,?LobbyPrefix40@@3PADA,3 WOL code operands address the writable Lob_40_ string in the four-prefix run between the lobby flag and game SKU.
+0x0084A224,LobbyPrefix35,?LobbyPrefix35@@3PADA,2 WOL code operands address the writable Lob_35_ string in the four-prefix run between the lobby flag and game SKU.
+0x0084A22C,LobbyPrefix39,?LobbyPrefix39@@3PADA,1 WOL code operand addresses the writable Lob_39_ string in the four-prefix run between the lobby flag and game SKU.
 0x0084A234,g_GameSKU,?g_GameSKU@@3HA,Reset_WOL_Globals reads the product identifier at operand 0x00780455. The field starts at 0x2900 in YR and 0x2100 at 0x007FD370 in base RA2.
 0x0084A248,g_WaitDialogDelay,?DAT_0084A248@@3HA,WOL_Waiting_Dialog_Proc passes this 7000 ms delay to SetTimer for timer 0x45 (operand 0x00792D94). The paired base RA2 handler reads 0x007FD384 at 0x0074D67F.
 0x0084A24C,TCPStateNames,?TCPStateNames@@3PAY0CA@DA,Thirteen 32-byte writable labels after the WOL port follow MIB TCP state indices 0 through 12 from ? to DELETE_TCB. The CD spells state 4 SEN_RECEIVED.
@@ -1891,7 +1895,7 @@ address,name,symbol,evidence
 0x00B0CD78,CELL_LEPTON_DIAG,src/tactical.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/tactical.cpp initializes it; 7 references in 7 matched functions agree
 0x00B0CD88,RAD_60,src/tactical.cpp::_RAD_60,Matched initializer _$E14 in src/tactical.cpp initializes it; 7 references in 5 matched functions agree
 0x00B1D0AC,BRIDGE_LEPTON_HEIGHT,src/unit.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/unit.cpp initializes it; 7 references in 7 matched functions agree
-0x00887680,COORD_NONE,src/abstract.cpp::_COORD_NONE,Matched initializer _$E42 in src/abstract.cpp initializes it; 6 references in 2 matched functions agree
+0x00887680,COORD_NONE,src/abstract.cpp::_COORD_NONE,Matched initializer _$E35 in src/abstract.cpp initializes it; 6 references in 2 matched functions agree
 0x0089C2D8,LEVEL_LEPTON_H,src/astar.cpp::_LEVEL_LEPTON_H,Matched initializer _$E30 in src/astar.cpp initializes it; 6 references in 6 matched functions agree
 0x0089DE70,LEVEL_LEPTON_H,src/bullet.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/bullet.cpp initializes it; 6 references in 5 matched functions agree
 0x00A8F280,COORD_NONE,src/infatype.cpp::_COORD_NONE,Matched initializer _$E35 in src/infatype.cpp initializes it; 6 references in 2 matched functions agree
@@ -1957,6 +1961,7 @@ address,name,symbol,evidence
 0x00ABF6B4,_reciprical_high_digit,src/mpmath.cpp::__reciprical_high_digit,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 5 references in 5 matched functions agree
 0x00AC13BC,BRIDGE_LEPTON_HEIGHT,src/object.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/object.cpp initializes it; 5 references in 5 matched functions agree
 0x00837340,Queue_AI_Multiplayer::_timings,src/queue.cpp::_?_timings@?3??Queue_AI_Multiplayer@@YIXXZ@4PAU__unnamed@@A,Its 96 initial bytes in src/queue.cpp equal the exe's here; 5 references in 1 matched function agree
+0x008373A4,Print_CRCs::_NO_NAME,src/queue.cpp::_?_NO_NAME@?BE@??Print_CRCs@@YIXPAVEventClass@@@Z@4PADA,Six Print_CRCs references use the same writable None string. It follows the 0xFFFFFFFF word at 0x008373A0 and matches the local array in TibSun queue.cpp.
 0x00B056C0,LEVEL_LEPTON_H,src/scroll.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/scroll.cpp initializes it; 5 references in 5 matched functions agree
 0x007F1308,_deaccel,src/ship.cpp::__deaccel,Its 8 initial bytes in src/ship.cpp equal the exe's here; src/ship.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 5 references in 2 matched functions agree
 0x00B0E6A0,COORD_NONE,src/taction.cpp::_COORD_NONE,Matched initializer _$E35 in src/taction.cpp initializes it; 5 references in 3 matched functions agree
@@ -1997,10 +2002,10 @@ address,name,symbol,evidence
 0x00887500,LEVEL_LEPTON_H,src/_warhead.cpp::_LEVEL_LEPTON_H,Matched initializer _$E22 in src/_warhead.cpp initializes it; 4 references in 4 matched functions agree
 0x00887518,CELL_LEPTON_DIAG,src/_weapon.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/_weapon.cpp initializes it; 4 references in 4 matched functions agree
 0x00887590,LEVEL_LEPTON_H,src/_weapon.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/_weapon.cpp initializes it; 4 references in 4 matched functions agree
-0x00887630,RECT_NONE,src/abstract.cpp::_RECT_NONE,Matched initializer _$E6 in src/abstract.cpp initializes it; 4 references in 1 matched function agree
-0x00887668,CELL_LEPTON_DIAG,src/abstract.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E12 in src/abstract.cpp initializes it; 4 references in 4 matched functions agree
-0x008876C0,LEVEL_LEPTON_H,src/abstract.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/abstract.cpp initializes it; 4 references in 4 matched functions agree
-0x00887650,RECT_NONE_2,src/abstract.cpp::_RECT_NONE_2,Matched initializer _$E48 in src/abstract.cpp initializes it; 4 references in 1 matched function agree
+0x00887630,RECT_NONE,src/_xmouse.cpp::_RECT_NONE,Matched initializer _$E2 in src/_xmouse.cpp initializes it; 4 references in 1 matched function agree
+0x00887668,CELL_LEPTON_DIAG,src/abstract.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E5 in src/abstract.cpp initializes it; 4 references in 4 matched functions agree
+0x008876C0,LEVEL_LEPTON_H,src/abstract.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/abstract.cpp initializes it; 4 references in 4 matched functions agree
+0x00887650,RECT_NONE,src/abstract.cpp::_RECT_NONE,Matched initializer _$E45 in src/abstract.cpp initializes it; 4 references in 1 matched function agree
 0x008876D8,CELL_LEPTON_DIAG,src/abstype.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E10 in src/abstype.cpp initializes it; 4 references in 4 matched functions agree
 0x00887730,LEVEL_LEPTON_H,src/abstype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E28 in src/abstype.cpp initializes it; 4 references in 4 matched functions agree
 0x00887738,RECT_NONE,src/abuffer.cpp::_RECT_NONE,Matched initializer _$E2 in src/abuffer.cpp initializes it; 4 references in 1 matched function agree
@@ -2127,6 +2132,7 @@ address,name,symbol,evidence
 0x0089F860,Format_Time::buffer,src/credits.cpp::_?buffer@?1??Format_Time@@YIPBGH@Z@4PAGA,CreditClass::Graphic_Logic formats and prints the same wide text at this address. The next mapped object starts 128 bytes later.
 0x0089F900,CELL_LEPTON_DIAG,src/credits.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E9 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F958,LEVEL_LEPTON_H,src/credits.cpp::_LEVEL_LEPTON_H,Matched initializer _$E36 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
+0x0081FC60,TextureSurfaceCaps,src/data.cpp::_TextureSurfaceCaps,Texture3D constructor loads the type-indexed DirectDraw capabilities at 0x004A32B4. The three writable entries select video memory plus texture or Z-buffer storage.
 0x0089F960,RECT_NONE,src/data.cpp::_RECT_NONE,Matched initializer _$E2 in src/data.cpp initializes it; 4 references in 1 matched function agree
 0x0089F980,RECT_NONE,src/ddraw.cpp::_RECT_NONE,Matched initializer _$E2 in src/ddraw.cpp initializes it; 4 references in 1 matched function agree
 0x008A00C0,RECT_NONE,src/delay.cpp::_RECT_NONE,Matched initializer _$E2 in src/delay.cpp initializes it; 4 references in 1 matched function agree
@@ -2882,7 +2888,7 @@ address,name,symbol,evidence
 0x00887530,COORD_NONE,src/_weapon.cpp::_COORD_NONE,Matched initializer _$E35 in src/_weapon.cpp initializes it; 3 references in 1 matched function agree
 0x00887558,CELL_CENTER_COORD,src/_weapon.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/_weapon.cpp initializes it; 3 references in 1 matched function agree
 0x007E1F18,ONE_RAD,src/abstract.cpp::_ONE_RAD,Its 8 initial bytes in src/abstract.cpp equal the exe's here; 3 references in 3 matched functions agree
-0x008876A8,CELL_CENTER_COORD,src/abstract.cpp::_CELL_CENTER_COORD,Matched initializer _$E45 in src/abstract.cpp initializes it; 3 references in 1 matched function agree
+0x008876A8,CELL_CENTER_COORD,src/abstract.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/abstract.cpp initializes it; 3 references in 1 matched function agree
 0x007E1FC8,ONE_RAD,src/abstype.cpp::_ONE_RAD,Its 8 initial bytes in src/abstype.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x008876F0,COORD_NONE,src/abstype.cpp::_COORD_NONE,Matched initializer _$E43 in src/abstype.cpp initializes it; 3 references in 1 matched function agree
 0x00887718,CELL_CENTER_COORD,src/abstype.cpp::_CELL_CENTER_COORD,Matched initializer _$E46 in src/abstype.cpp initializes it; 3 references in 1 matched function agree
@@ -3667,10 +3673,10 @@ address,name,symbol,evidence
 0x00887520,RAD_60,src/_weapon.cpp::_RAD_60,Matched initializer _$E14 in src/_weapon.cpp initializes it; 2 references in 2 matched functions agree
 0x00887508,RAD_90,src/_weapon.cpp::_RAD_90,Matched initializer _$E17 in src/_weapon.cpp initializes it; 2 references in 2 matched functions agree
 0x00887510,CELL_NONE,src/_weapon.cpp::_CELL_NONE,Matched initializer _$E32 in src/_weapon.cpp initializes it; 2 references in 1 matched function agree
-0x008876B8,LEPTONS_PER_PIXEL,src/abstract.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E12 in src/abstract.cpp initializes it; 2 references in 2 matched functions agree
-0x00887670,RAD_60,src/abstract.cpp::_RAD_60,Matched initializer _$E21 in src/abstract.cpp initializes it; 2 references in 2 matched functions agree
-0x00887648,RAD_90,src/abstract.cpp::_RAD_90,Matched initializer _$E24 in src/abstract.cpp initializes it; 2 references in 2 matched functions agree
-0x00887660,CELL_NONE,src/abstract.cpp::_CELL_NONE,Matched initializer _$E39 in src/abstract.cpp initializes it; 2 references in 1 matched function agree
+0x008876B8,LEPTONS_PER_PIXEL,src/abstract.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/abstract.cpp initializes it; 2 references in 2 matched functions agree
+0x00887670,RAD_60,src/abstract.cpp::_RAD_60,Matched initializer _$E14 in src/abstract.cpp initializes it; 2 references in 2 matched functions agree
+0x00887648,RAD_90,src/abstract.cpp::_RAD_90,Matched initializer _$E17 in src/abstract.cpp initializes it; 2 references in 2 matched functions agree
+0x00887660,CELL_NONE,src/abstract.cpp::_CELL_NONE,Matched initializer _$E32 in src/abstract.cpp initializes it; 2 references in 1 matched function agree
 0x00887728,LEPTONS_PER_PIXEL,src/abstype.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E13 in src/abstype.cpp initializes it; 2 references in 2 matched functions agree
 0x008876E0,RAD_60,src/abstype.cpp::_RAD_60,Matched initializer _$E22 in src/abstype.cpp initializes it; 2 references in 2 matched functions agree
 0x008876C8,RAD_90,src/abstype.cpp::_RAD_90,Matched initializer _$E25 in src/abstype.cpp initializes it; 2 references in 2 matched functions agree
@@ -4786,11 +4792,11 @@ address,name,symbol,evidence
 0x00887540,CELL_DIAG_SLOPE_ANGLE,src/_weapon.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/_weapon.cpp initializes it; 1 reference in 1 matched function agrees
 0x00887580,BRIDGE_LEPTON_HEIGHT,src/_weapon.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/_weapon.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E1F10,ISO_TILE_SIZE,src/abstract.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/abstract.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x008876A0,PIXELS_PER_LEPTON,src/abstract.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E15 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
-0x00887698,RAD_45,src/abstract.cpp::_RAD_45,Matched initializer _$E18 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
-0x00887678,CELL_SLOPE_ANGLE,src/abstract.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E30 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
-0x00887690,CELL_DIAG_SLOPE_ANGLE,src/abstract.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E33 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
-0x008876B4,BRIDGE_LEPTON_HEIGHT,src/abstract.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E36 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
+0x008876A0,PIXELS_PER_LEPTON,src/abstract.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
+0x00887698,RAD_45,src/abstract.cpp::_RAD_45,Matched initializer _$E11 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
+0x00887678,CELL_SLOPE_ANGLE,src/abstract.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
+0x00887690,CELL_DIAG_SLOPE_ANGLE,src/abstract.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
+0x008876B4,BRIDGE_LEPTON_HEIGHT,src/abstract.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/abstract.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E1FC0,ISO_TILE_SIZE,src/abstype.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/abstype.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00887710,PIXELS_PER_LEPTON,src/abstype.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E16 in src/abstype.cpp initializes it; 1 reference in 1 matched function agrees
 0x00887708,RAD_45,src/abstype.cpp::_RAD_45,Matched initializer _$E19 in src/abstype.cpp initializes it; 1 reference in 1 matched function agrees
@@ -5182,7 +5188,7 @@ address,name,symbol,evidence
 0x008B3FB8,CELL_SLOPE_ANGLE,src/gdlgsupp.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E37 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B4030,CELL_DIAG_SLOPE_ANGLE,src/gdlgsupp.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E40 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
 0x008B40B4,BRIDGE_LEPTON_HEIGHT,src/gdlgsupp.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E43 in src/gdlgsupp.cpp initializes it; 1 reference in 1 matched function agrees
-0x00822C54,Get_CPU_Type_Name::names,src/getcpu.cpp::_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4QBQBDB,In src/getcpu.cpp its; 1 reference in 1 matched function agrees
+0x00822C54,Get_CPU_Type_Name::names,src/getcpu.cpp::_?names@?1??Get_CPU_Type_Name@@YIPBDXZ@4PAPBDA,Get_CPU_Type_Name indexes this table at 0x004E62C2. All nine pointers in the writable table target the corresponding CPU model strings.
 0x007E9B50,ISO_TILE_SIZE,src/globals.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/globals.cpp equal the exe's here; src/globals.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00A8EB58,PIXELS_PER_LEPTON,src/globals.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A8EB20,RAD_45,src/globals.cpp::_RAD_45,Matched initializer _$E11 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
@@ -5411,10 +5417,10 @@ address,name,symbol,evidence
 0x0082AF18,MapRegionClass::Build_Neighbor_Region_Mask::_facing_bits,src/mapgen.cpp::_?_facing_bits@?P@??Build_Neighbor_Region_Mask@MapRegionClass@@QAEIABVCell@@AA_NHM@Z@4PAY02HA,Its 36 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082AFC8,MapRegionClass::Build_North_Ramp::ramps,src/mapgen.cpp::_?ramps@?1??Build_North_Ramp@MapRegionClass@@QAE_NABVCell@@0H@Z@4PAHA,Its 40 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082B02C,Map_Seed_Dialog_Proc::_unused,src/mapgen.cpp::_?_unused@?1??Map_Seed_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4HA,Its 4 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED634,MapGeneratorClass::Init_Map::_width_min,src/mapgen.cpp::_?_width_min@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED650,MapGeneratorClass::Init_Map::_width_max,src/mapgen.cpp::_?_width_max@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED66C,MapGeneratorClass::Init_Map::_height_min,src/mapgen.cpp::_?_height_min@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED688,MapGeneratorClass::Init_Map::_height_max,src/mapgen.cpp::_?_height_max@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED634,MapGeneratorClass::width_min,src/mapgen.cpp::__width_min,Init_Map indexes the seven dimension limits in the same order as the CD.
+0x007ED650,MapGeneratorClass::width_max,src/mapgen.cpp::__width_max,Init_Map indexes the seven dimension limits in the same order as the CD.
+0x007ED66C,MapGeneratorClass::height_min,src/mapgen.cpp::__height_min,Init_Map indexes the seven dimension limits in the same order as the CD.
+0x007ED688,MapGeneratorClass::height_max,src/mapgen.cpp::__height_max,Init_Map indexes the seven dimension limits in the same order as the CD.
 0x007ED630,_waterfall_chance,src/mapgen.cpp::__waterfall_chance,Its 4 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082B5B4,RoadTileCounts,src/mapgen.cpp::_RoadTileCounts,Its 128 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007ED844,MapGeneratorClass::Generate_Lights::_light_counts,src/mapgen.cpp::_?_light_counts@?9??Generate_Lights@MapGeneratorClass@@QAEXXZ@4QBHB,Its 16 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
@@ -5661,6 +5667,7 @@ address,name,symbol,evidence
 0x00AC49C8,CELL_SLOPE_ANGLE,src/particle.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC49E8,CELL_DIAG_SLOPE_ANGLE,src/particle.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EFB48,ParticleClass::Gas_Motion_AI::_level_scale,src/particle.cpp::_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB,Its 8 initial bytes in src/particle.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007EFB40,particle_fire_step,src/particle.cpp::_particle_fire_step,The FMUL operand at 0x0062CB5B in ParticleClass::Fire_Behavior_AI addresses this 0.02 double immediately before the Gas_Motion_AI scale.
 0x007EFB58,ISO_TILE_SIZE,src/partsys.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/partsys.cpp equal the exe's here; src/partsys.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00AC4A78,PIXELS_PER_LEPTON,src/partsys.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC4A70,RAD_45,src/partsys.cpp::_RAD_45,Matched initializer _$E11 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6948,48 +6955,6 @@ address,name,symbol,evidence
 0x008A0E0C,OverrideTexture,?DAT_008A0E0C@@3PAVTexture3D@@A,Texture3DCache::Flush selects this optional texture at 0x004A3716 in preference to the radial texture. Blit_Display checks it at 0x004F45F9 and 0x004F4611.
 0x008A0E10,TextureCache,?DAT_008A0E10@@3PAVTexture3DCache@@A,Setup stores the new Texture3DCache at 0x004C1983. Blit_Display adds two triangles via 0x004F4710 and 0x004F4720 then flushes via 0x004F4739.
 0x00A9FA94,SuppressVisibleSurfaceUpdate,?DAT_00A9FA94@@3_NA,The time warp render sets and clears this flag at 0x0053B666 and 0x0053B685 around Map.Render. Blit_Display tests it at 0x004F474F before Update_Visible_Surface.
-0x00844AE8,RandomSideIconFilename,?DAT_00844AE8@@3PADA,The side icon lookup at 0x004E3569 uses Side_Name index -2 (Random). The pointer targets rani.pcx at 0x008363AC.
-0x00844AEC,ObserverSideIconFilename,?DAT_00844AEC@@3PADA,The side icon lookup at 0x004E365C uses Side_Name index -3 (Observer). The pointer targets obsi.pcx at 0x00836334.
-0x00844AF0,AmericaSideIconFilename,?DAT_00844AF0@@3PADA,The side icon lookup at 0x004E3580 uses Side_Name index 0 (America). The pointer targets usai.pcx at 0x008363A0.
-0x00844AF4,KoreaSideIconFilename,?DAT_00844AF4@@3PADA,The side icon lookup at 0x004E3597 uses Side_Name index 1 (Korea). The pointer targets japi.pcx at 0x00836394.
-0x00844AF8,FranceSideIconFilename,?DAT_00844AF8@@3PADA,The side icon lookup at 0x004E35AF uses Side_Name index 2 (France). The pointer targets frai.pcx at 0x00836388.
-0x00844AFC,GermanySideIconFilename,?DAT_00844AFC@@3PADA,The side icon lookup at 0x004E35C8 uses Side_Name index 3 (Germany). The pointer targets geri.pcx at 0x0083637C.
-0x00844B00,BritainSideIconFilename,?DAT_00844B00@@3PADA,The side icon lookup at 0x004E35E1 uses Side_Name index 4 (Britain). The pointer targets gbri.pcx at 0x00836370.
-0x00844B04,LibyaSideIconFilename,?DAT_00844B04@@3PADA,The side icon lookup at 0x004E35F9 uses Side_Name index 5 (Libya). The pointer targets djbi.pcx at 0x00836364.
-0x00844B08,IraqSideIconFilename,?DAT_00844B08@@3PADA,The side icon lookup at 0x004E3612 uses Side_Name index 6 (Iraq). The pointer targets arbi.pcx at 0x00836358.
-0x00844B0C,CubaSideIconFilename,?DAT_00844B0C@@3PADA,The side icon lookup at 0x004E362B uses Side_Name index 7 (Cuba). The pointer targets lati.pcx at 0x0083634C.
-0x00844B10,RussiaSideIconFilename,?DAT_00844B10@@3PADA,The side icon lookup at 0x004E3643 uses Side_Name index 8 (Russia). The pointer targets rusi.pcx at 0x00836340.
-0x00844B14,YuriCountrySideIconFilename,?DAT_00844B14@@3PADA,The side icon lookup at 0x004E3675 uses Side_Name index 9 (YuriCountry). The pointer targets yrii.pcx at 0x00836328.
-0x00844B18,GreenPingIconFilename,?DAT_00844B18@@3PADA,The ping icon lookups at 0x004E33F7 and 0x004E351C use index 0. The pointer targets pingg.pcx at 0x00835CA8.
-0x00844B1C,YellowPingIconFilename,?DAT_00844B1C@@3PADA,The ping icon lookups at 0x004E340F and 0x004E352B use index 1. The pointer targets pingy.pcx at 0x00835C9C.
-0x00844B20,RedPingIconFilename,?DAT_00844B20@@3PADA,The ping icon lookups at 0x004E3428 and 0x004E353B use index 2. The pointer targets pingr.pcx at 0x00835C90.
-0x00844B24,AlliedScoreBar01Filename,?DAT_00844B24@@3PADA,The multiplayer score lookup at 0x005CA12A uses PlayerSideIndex 0 and bar index 0. The pointer targets mpascrnlbar01.pcx at 0x00835C7C.
-0x00844B28,AlliedScoreBar02Filename,?DAT_00844B28@@3PADA,The multiplayer score lookup at 0x005CA141 uses PlayerSideIndex 0 and bar index 1. The pointer targets mpascrnlbar02.pcx at 0x00835C68.
-0x00844B2C,AlliedScoreBar03Filename,?DAT_00844B2C@@3PADA,The multiplayer score lookup at 0x005CA159 uses PlayerSideIndex 0 and bar index 2. The pointer targets mpascrnlbar03.pcx at 0x00835C54.
-0x00844B30,AlliedScoreBar04Filename,?DAT_00844B30@@3PADA,The multiplayer score lookup at 0x005CA172 uses PlayerSideIndex 0 and bar index 3. The pointer targets mpascrnlbar04.pcx at 0x00835C40.
-0x00844B34,AlliedScoreBar05Filename,?DAT_00844B34@@3PADA,The multiplayer score lookup at 0x005CA18B uses PlayerSideIndex 0 and bar index 4. The pointer targets mpascrnlbar05.pcx at 0x00835C2C.
-0x00844B38,AlliedScoreBar06Filename,?DAT_00844B38@@3PADA,The multiplayer score lookup at 0x005CA1A3 uses PlayerSideIndex 0 and bar index 5. The pointer targets mpascrnlbar06.pcx at 0x00835C18.
-0x00844B3C,AlliedScoreBar07Filename,?DAT_00844B3C@@3PADA,The multiplayer score lookup at 0x005CA1BC uses PlayerSideIndex 0 and bar index 6. The pointer targets mpascrnlbar07.pcx at 0x00835C04.
-0x00844B40,AlliedScoreBar08Filename,?DAT_00844B40@@3PADA,The multiplayer score lookup at 0x005CA1D5 uses PlayerSideIndex 0 and bar index 7. The pointer targets mpascrnlbar08.pcx at 0x00835BF0.
-0x00844B44,AlliedScoreBar09Filename,?DAT_00844B44@@3PADA,The multiplayer score lookup at 0x005CA1ED uses PlayerSideIndex 0 and bar index 8. The pointer targets mpascrnlbar09.pcx at 0x00835BDC.
-0x00844B48,AlliedScoreBar10Filename,?DAT_00844B48@@3PADA,The multiplayer score lookup at 0x005CA20A uses PlayerSideIndex 0 and bar index 9. The pointer targets mpascrnlbar10.pcx at 0x00835BC8.
-0x00844B4C,SovietScoreBar01Filename,?DAT_00844B4C@@3PADA,The multiplayer score lookup at 0x005CA22B uses PlayerSideIndex 1 and bar index 0. The pointer targets mpsscrnlbar01.pcx at 0x00835BB4.
-0x00844B50,SovietScoreBar02Filename,?DAT_00844B50@@3PADA,The multiplayer score lookup at 0x005CA242 uses PlayerSideIndex 1 and bar index 1. The pointer targets mpsscrnlbar02.pcx at 0x00835BA0.
-0x00844B54,SovietScoreBar03Filename,?DAT_00844B54@@3PADA,The multiplayer score lookup at 0x005CA25B uses PlayerSideIndex 1 and bar index 2. The pointer targets mpsscrnlbar03.pcx at 0x00835B8C.
-0x00844B58,SovietScoreBar04Filename,?DAT_00844B58@@3PADA,The multiplayer score lookup at 0x005CA274 uses PlayerSideIndex 1 and bar index 3. The pointer targets mpsscrnlbar04.pcx at 0x00835B78.
-0x00844B5C,SovietScoreBar05Filename,?DAT_00844B5C@@3PADA,The multiplayer score lookup at 0x005CA28C uses PlayerSideIndex 1 and bar index 4. The pointer targets mpsscrnlbar05.pcx at 0x00835B64.
-0x00844B60,SovietScoreBar06Filename,?DAT_00844B60@@3PADA,The multiplayer score lookup at 0x005CA2A5 uses PlayerSideIndex 1 and bar index 5. The pointer targets mpsscrnlbar06.pcx at 0x00835B50.
-0x00844B64,SovietScoreBar07Filename,?DAT_00844B64@@3PADA,The multiplayer score lookup at 0x005CA2BE uses PlayerSideIndex 1 and bar index 6. The pointer targets mpsscrnlbar07.pcx at 0x00835B3C.
-0x00844B68,SovietScoreBar08Filename,?DAT_00844B68@@3PADA,The multiplayer score lookup at 0x005CA2D6 uses PlayerSideIndex 1 and bar index 7. The pointer targets mpsscrnlbar08.pcx at 0x00835B28.
-0x00844B6C,SovietScoreBar09Filename,?DAT_00844B6C@@3PADA,The multiplayer score lookup at 0x005CA2EF uses PlayerSideIndex 1 and bar index 8. The pointer targets mpsscrnlbar09.pcx at 0x00835B14.
-0x00844B70,SovietScoreBar10Filename,?DAT_00844B70@@3PADA,The multiplayer score lookup at 0x005CA30C uses PlayerSideIndex 1 and bar index 9. The pointer targets mpsscrnlbar10.pcx at 0x00835B00.
-0x00844B74,YuriScoreBar01Filename,?DAT_00844B74@@3PADA,The multiplayer score lookup at 0x005CA32C uses PlayerSideIndex 2 and bar index 0. The pointer targets mpyscrnlbar01.pcx at 0x00835AEC.
-0x00844B78,YuriScoreBar02Filename,?DAT_00844B78@@3PADA,The multiplayer score lookup at 0x005CA344 uses PlayerSideIndex 2 and bar index 1. The pointer targets mpyscrnlbar02.pcx at 0x00835AD8.
-0x00844B7C,YuriScoreBar03Filename,?DAT_00844B7C@@3PADA,The multiplayer score lookup at 0x005CA35D uses PlayerSideIndex 2 and bar index 2. The pointer targets mpyscrnlbar03.pcx at 0x00835AC4.
-0x00844B80,YuriScoreBar04Filename,?DAT_00844B80@@3PADA,The multiplayer score lookup at 0x005CA375 uses PlayerSideIndex 2 and bar index 3. The pointer targets mpyscrnlbar04.pcx at 0x00835AB0.
-0x00844B84,YuriScoreBar05Filename,?DAT_00844B84@@3PADA,The multiplayer score lookup at 0x005CA38E uses PlayerSideIndex 2 and bar index 4. The pointer targets mpyscrnlbar05.pcx at 0x00835A9C.
-0x00844B88,YuriScoreBar06Filename,?DAT_00844B88@@3PADA,The multiplayer score lookup at 0x005CA3A7 uses PlayerSideIndex 2 and bar index 5. The pointer targets mpyscrnlbar06.pcx at 0x00835A88.
-0x00844B8C,YuriScoreBar07Filename,?DAT_00844B8C@@3PADA,The multiplayer score lookup at 0x005CA3BF uses PlayerSideIndex 2 and bar index 6. The pointer targets mpyscrnlbar07.pcx at 0x00835A74.
-0x00844B90,YuriScoreBar08Filename,?DAT_00844B90@@3PADA,The multiplayer score lookup at 0x005CA3D8 uses PlayerSideIndex 2 and bar index 7. The pointer targets mpyscrnlbar08.pcx at 0x00835A60.
-0x00844B94,YuriScoreBar09Filename,?DAT_00844B94@@3PADA,The multiplayer score lookup at 0x005CA3F1 uses PlayerSideIndex 2 and bar index 8. The pointer targets mpyscrnlbar09.pcx at 0x00835A4C.
-0x00844B98,YuriScoreBar10Filename,?DAT_00844B98@@3PADA,The multiplayer score lookup at 0x005CA409 uses PlayerSideIndex 2 and bar index 9. The pointer targets mpyscrnlbar10.pcx at 0x00835A38.
+0x007F6620,VEIN_IDLE_LOOP_CHANCE,?VEIN_IDLE_LOOP_CHANCE@@3NB,The probability comparison reads this double at operand 0x0074CF8B.
+0x007F6628,VEIN_ATTACK_LOOP_CHANCE,?VEIN_ATTACK_LOOP_CHANCE@@3NB,The probability comparison reads this double at operand 0x0074D211.
+0x008399EC,RouterProgram,src/rocket2.cpp::_RouterProgram,OwnerTalkClass::Start_Router passes this mphmd.exe filename to CreateProcess at operand 0x00663FE9. The name precedes the two ConnectionListStruct vector descriptors.

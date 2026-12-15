@@ -5,7 +5,6 @@
 
 #define INCLUDE_COM
 #include "always.h"
-extern float DAT_007E2AC8;
 #include "ftimer.h"
 #include "rect.h"
 #include "velocity.h"
@@ -132,6 +131,11 @@ ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 DynamicVectorClass<HouseClass::BuildChoiceClass *> HouseClass::BuildChoice;
 
 extern int const DAT_007EA778 = 100;
+extern int const HOUSE_MINIMUM_WATER_SIZE = 3000;
+extern int const HOUSE_SEARCH_RADIUS = 25;
+extern int const HOUSE_MAX_SITES = 30;
+extern int const HOUSE_NODE_INTERVAL = 3;
+extern int const HOUSE_DEFENSE_RADIUS = 6;
 
 // FUNCTION: GAMEMD 0x004F5190
 HouseClass::HouseClass(NoInitClass const & x) :
@@ -5545,7 +5549,7 @@ void HouseClass::FUN_005048A0(int index)
 	int zone = Map.Get_Cell_Zone(&center, MZONE_NORMAL, false);
 	Cell start = Map.Nearby_Location(center, SPEED_FOOT, zone, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true, Cell(0, 0));
 	int waterzone = -1;
-	if (Map.Find_Largest_Water_Zone(&waterzone) < 3000) {
+	if (Map.Find_Largest_Water_Zone(&waterzone) < HOUSE_MINIMUM_WATER_SIZE) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
 		return;
@@ -5562,7 +5566,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 
 	DynamicVectorClass<Cell> cells;
-	Map.Find_Water_Cells_Around(&center, 25, 30, MZONE_WATER, waterzone, &cells, width, height);
+	Map.Find_Water_Cells_Around(&center, HOUSE_SEARCH_RADIUS, HOUSE_MAX_SITES, MZONE_WATER, waterzone, &cells, width, height);
 	if (cells.Count() == 0) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
@@ -5595,7 +5599,7 @@ void HouseClass::FUN_005048A0(int index)
 		} else {
 			path = NULL;
 		}
-		if (path != NULL && path->Length <= 25) {
+		if (path != NULL && path->Length <= HOUSE_SEARCH_RADIUS) {
 			found = true;
 		} else {
 			cells.Delete_Index(0);
@@ -5622,7 +5626,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 
 	cell = last;
-	int counter = 2;
+	int counter = HOUSE_NODE_INTERVAL - 1;
 	int after = index - 1;
 	StructType dummy = STRUCT_NONE;
 	for (i = 0; i < Rule->BuildDummy.Count(); i++) {
@@ -5633,7 +5637,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 	for (i = first; i < path->Length; i++) {
 		if (counter == 0) {
-			counter = 3;
+			counter = HOUSE_NODE_INTERVAL;
 			Base.Nodes.Insert_After(BaseNodeClass(dummy, cell), after);
 			after++;
 		} else {
@@ -6129,16 +6133,16 @@ void HouseClass::Calculate_Defense_Values(BuildingClass const * building, int va
 
 	Cell center = building->PositionCoord.As_Cell();
 
-	int x_min = MAX(center.X - 6, area.X);
-	int x_max = MIN(area.X + area.Width, center.X + 6);
-	int y_min = MAX(center.Y - 6, area.Y);
-	int y_max = MIN(area.Y + area.Height, center.Y + 6);
+	int x_min = MAX(center.X - HOUSE_DEFENSE_RADIUS, area.X);
+	int x_max = MIN(area.X + area.Width, center.X + HOUSE_DEFENSE_RADIUS);
+	int y_min = MAX(center.Y - HOUSE_DEFENSE_RADIUS, area.Y);
+	int y_max = MIN(area.Y + area.Height, center.Y + HOUSE_DEFENSE_RADIUS);
 
 	for (int y = y_min; y < y_max; ++y) {
 		for (int x = x_min; x < x_max; ++x) {
 			int y_offset = y - center.Y;
 			double distance = fastmath::sqrt((double)((x - center.X) * (x - center.X) + y_offset * y_offset));
-			if (distance < 6.0) {
+			if (distance < HOUSE_DEFENSE_RADIUS) {
 				double adjusted_distance = distance;
 				int x_offset = x - area.X;
 				int area_y_offset = y - area.Y;
@@ -7857,15 +7861,22 @@ void HouseClass::CalculateCostMultipliers(void)
 // FUNCTION: GAMEMD 0x0050C050
 double HouseClass::Speed_Multiplier(TechnoTypeClass const * type) const
 {
+	float multiplier;
 	switch (type->Fetch_RTTI()) {
 	case RTTI_AIRCRAFTTYPE:
-		return Class->SpeedAircraftMult;
+		multiplier = Class->SpeedAircraftMult;
+		break;
 	case RTTI_INFANTRYTYPE:
-		return Class->SpeedInfantryMult;
+		multiplier = Class->SpeedInfantryMult;
+		break;
 	case RTTI_UNITTYPE:
-		return Class->SpeedUnitsMult;
+		multiplier = Class->SpeedUnitsMult;
+		break;
+	default:
+		multiplier = 1.0f;
+		break;
 	}
-	return DAT_007E2AC8;
+	return multiplier;
 }
 
 // FUNCTION: GAMEMD 0x0050C0A0

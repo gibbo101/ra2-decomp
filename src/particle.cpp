@@ -82,6 +82,9 @@ LEPTON ParticleClass::GasWindY[FACING_COUNT] = { -2, -2, 0, 2, 2, 2, 0, -2 };
 // _$E38
 // SYNTHETIC: GAMEMD 0x0062B5C0 SYMBOL
 // _$E41
+
+extern int const ParticleFireDivisor = 50;
+
 // FUNCTION: GAMEMD 0x0062B5E0
 ParticleClass::ParticleClass(ParticleTypeClass const * type, Coord const & origin, Coord const & target, ParticleSystemClass * partsys) :
 	Class(type),
@@ -351,11 +354,13 @@ void ParticleClass::Spark_Behavior_AI(void)
 	}
 }
 
+static double const particle_fire_step = 1.0 / ParticleFireDivisor;
+
 // FUNCTION: GAMEMD 0x0062CB10
 void ParticleClass::Fire_Behavior_AI(void)
 {
 	if (Speed > 0.0) {
-		double rndval = (double)(((Scen->RandomNumber() % 10) - 5) / 50.0) + 1.0;
+		double rndval = (double)(((Scen->RandomNumber() % 10) - 5) * particle_fire_step) + 1.0;
 
 		Vector3 motion = rndval * MovementDirection;
 		FireMoveDelta = Coord(motion.X * Speed, motion.Y * Speed, motion.Z * Speed);

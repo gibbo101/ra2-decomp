@@ -70,6 +70,10 @@
 // SYNTHETIC: GAMEMD 0x004CC980 SYMBOL
 // _$E52
 
+extern int const FLY_DROPSHIP_CLIMB = 16;
+extern int const FLY_DROPSHIP_DESCENT = 16;
+extern int const FLY_DROPSHIP_LOW_DESCENT = 6;
+
 // FUNCTION: GAMEMD 0x004CC9A0
 FlyLocomotionClass::FlyLocomotionClass(void) :
 	BASECLASS(),
@@ -483,8 +487,8 @@ void FlyLocomotionClass::Movement_AI(void)
 
 			if (is_dropship) {
 				int climb = FlightLevel - current_height;
-				if (climb > 16) {
-					climb = 16;
+				if (climb > FLY_DROPSHIP_CLIMB) {
+					climb = FLY_DROPSHIP_CLIMB;
 				}
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			} else {
@@ -504,14 +508,14 @@ void FlyLocomotionClass::Movement_AI(void)
 					int limit = descent / 20 + 10;
 					descent = MIN(MIN(limit, 48), descent);
 				} else if (FlightLevel == LinkedTo->TClass->GetFlightLevel()) {
-					if (current_height > 16) {
-						descent = 16;
+					if (current_height > FLY_DROPSHIP_DESCENT) {
+						descent = FLY_DROPSHIP_DESCENT;
 					} else {
 						descent = current_height;
 					}
 				} else {
-					if (current_height > 6) {
-						descent = 6;
+					if (current_height > FLY_DROPSHIP_LOW_DESCENT) {
+						descent = FLY_DROPSHIP_LOW_DESCENT;
 					} else {
 						descent = current_height;
 					}
