@@ -170,7 +170,7 @@ def order_dialog_literals(raw, read, *, expanded=False):
 
 def expanded_dialog(raw, read):
     """Restore the complete filename header and its accompanying dialog strings together."""
-    from native_rules_data import replace_section
+    from native_sections import replace_section
     from place_reconstructed import Object
 
     obj = Object(raw)

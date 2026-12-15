@@ -8,7 +8,7 @@ from native_comdats import reorder
 from native_control_layout import ordinary
 from native_readonly_literals import (MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS, incoming,
                                       read_scalar, resize_readonly, verified_operand)
-from native_rules_data import replace_section, section_by_name
+from native_sections import replace_section, section_by_name
 from place_reconstructed import Object
 
 

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import CLASS_STATIC, ObjectWriter, REL_DIR32
 from native_base_layout import BITS, DIRECTION, INI_NAME, LITERAL, VISIBLE, building, has_name
-from native_rules_data import section_by_name, section_symbols
+from native_sections import section_by_name, section_symbols
 from place_reconstructed import Object
 
 

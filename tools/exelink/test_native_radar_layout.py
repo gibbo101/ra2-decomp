@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coffgen import ObjectWriter, REL_DIR32
 from native_radar_layout import DIALOG, FIRE, GAS, NAMES, ROAD, SMOKE, UPDATE, mapgen, particle, radar
 from native_readonly_literals import MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS
-from native_rules_data import section_by_name
+from native_sections import section_by_name
 from place_reconstructed import Object
 
 

@@ -9,7 +9,7 @@ from native_comdats import reorder
 from native_readonly_literals import (MAPGEN_LITERALS, incoming, read_scalar, resize_readonly,
                                       verified_operand)
 from native_rtti import descriptors, verified_order
-from native_rules_data import replace_section, section_by_name, section_symbols
+from native_sections import replace_section, section_by_name, section_symbols
 from place_reconstructed import Object
 
 

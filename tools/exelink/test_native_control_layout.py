@@ -10,7 +10,7 @@ from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
 from native_control_layout import check_startup, headers, long_house_tail, session_order
 from native_rtti import descriptors
-from native_rules_data import section_by_name
+from native_sections import section_by_name
 from place_reconstructed import Object
 
 

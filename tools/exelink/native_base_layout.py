@@ -6,7 +6,7 @@ from coffgen import CLASS_STATIC, REL_DIR32, section_alignment
 from native_cell_layout import cell
 from native_comdats import reorder
 from native_rtti import descriptors, verified_order
-from native_rules_data import section_by_name, section_symbols
+from native_sections import section_by_name, section_symbols
 from place_reconstructed import Object
 
 

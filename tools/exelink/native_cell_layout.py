@@ -4,7 +4,7 @@
 import struct
 
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT
-from native_rules_data import replace_section, section_by_name, section_symbols
+from native_sections import replace_section, section_by_name, section_symbols
 from place_reconstructed import Object
 
 

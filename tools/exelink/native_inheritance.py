@@ -9,7 +9,7 @@ from coff import CoffObject
 from coffgen import (ALIGN, CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, ObjectWriter, REL_DIR32, read_symbols,
                      SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_READ, SCN_MEM_WRITE)
 from hybrid import Retail
-from native_rules_data import replace_section
+from native_sections import replace_section
 from place_reconstructed import Object
 import paths
 

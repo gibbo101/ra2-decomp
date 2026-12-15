@@ -1489,7 +1489,7 @@ def cursor_storage(obj, name, storage_class, width):
 
 def pair_cursor_depth(objects, out, rows):
     """Place MouseCursor just before DepthBuffer in the gap up to Abstract."""
-    from native_rules_data import replace_section
+    from native_sections import replace_section
     from place_reconstructed import Object
 
     cursor = "?MouseCursor@@3PAVMouse@@A"

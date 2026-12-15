@@ -6,7 +6,7 @@ from pathlib import Path
 
 from coffgen import CLASS_EXTERNAL, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_WRITE
 from native_readonly_literals import incoming, verified_operand
-from native_rules_data import replace_section
+from native_sections import replace_section
 from place_reconstructed import Object
 
 
