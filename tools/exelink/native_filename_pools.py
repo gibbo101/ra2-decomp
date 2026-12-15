@@ -127,13 +127,16 @@ def order_game_dialog(raw, read):
     return reorder(raw, obj, [[s.number for s in data[1:]] + [pointers.number]])
 
 
-def order_dialog_literals(raw, read):
+def order_dialog_literals(raw, read, *, expanded=False):
     """Group the OwnerDraw dialog diagnostics ahead of the filename pools."""
     # The first four strings form a single 64-byte CD sequence. The movie
     # diagnostic immediately precedes the first control filename.
     addresses = (0x008357A0, 0x008357B0, 0x008357BC, 0x008357D8, 0x00835804, 0x00835958, 0x00835968)
     payloads = (b"ComboDropWin\0", b"Scrollbar\0", b"Dropd=%p  Master=%p  Dlg=%p\0",
                 "...\0".encode("utf-16le"), b"msctls_hotkey32\0", b"Looping movie\n\0", b"c%ce_i.pcx\0")
+    if expanded:
+        addresses += (0x008357E0,)
+        payloads += (b"ComboBox dropdown windata = NULL\n\0",)
     found = defaultdict(list)
     for number, (_, _, _, payload) in literals(raw).items():
         if payload in payloads:
@@ -143,9 +146,12 @@ def order_dialog_literals(raw, read):
         if len(found[payload]) != 1 or read(address, len(aligned)) != aligned:
             return raw
 
-    combo, scroll, drop, dots, hotkey, movie, control = (found[s][0] for s in payloads)
+    combo, scroll, drop, dots, hotkey, movie, control, *extra = (found[s][0] for s in payloads)
     if not (combo + 1 == hotkey < control < dots < scroll < drop < movie):
         return raw
+    if extra and not drop < extra[0] < movie:
+        return raw
+    diagnostics = (scroll, drop, dots, *extra)
     # Preserve all intervening .data contributions, including type descriptors.
     obj = CoffObject(raw)
     order = []
@@ -154,12 +160,68 @@ def order_dialog_literals(raw, read):
         if section.name != ".data" or not hotkey <= number <= movie:
             continue
         if number == hotkey:
-            order.extend((scroll, drop, dots))
+            order.extend(diagnostics)
         if number == control:
             order.append(movie)
-        if number not in (scroll, drop, dots, movie):
+        if number != movie and number not in diagnostics:
             order.append(number)
     return reorder(raw, obj, [order])
+
+
+def expanded_dialog(raw, read):
+    """Restore the complete filename header and its accompanying dialog strings together."""
+    from native_rules_data import replace_section
+    from place_reconstructed import Object
+
+    obj = Object(raw)
+    data = [s for s in obj.coff.sections if s.name == ".data" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(data) != 1:
+        return raw
+    section, = data
+    # In the expanded source the nine file pointers precede the focus flag,
+    # min_update_rect and the previous button state. VC6 aligns the POINT
+    # to eight bytes. Both 32-bit coordinates are four-byte aligned on CD.
+    if (len(section.data) != 57 or section.flags != 0xC0400040
+            or section.data[4:40] != bytes(36) or section.data[44:48] != bytes(4)
+            or section.data[:4] != read(0x00833650, 4)
+            or section.data[40:44] + section.data[48:] != read(0x00833678, 13)):
+        return raw
+    symbols = [x for x in obj.coff.symbols if x.section == section.number and x.name != ".data"]
+    slots = {x.value: x for x in symbols}
+    if (len(symbols) != 9 or set(slots) != {0, 4, 8, 12, 24, 36, 40, 48, 56}
+            or not slots[40].name.startswith("_?was_in_focus@")
+            or not slots[48].name.startswith("_?min_update_rect@")
+            or not slots[48].name.endswith("UtagPOINT@@A")
+            or not slots[56].name.startswith("_?_prev_state@")):
+        return raw
+    definition = obj.section_definition(section)
+    if any(r.symbol == definition.index for s in obj.coff.sections for r in s.relocs):
+        return raw
+    # Every target must already be a VC6 string contribution. Verify the
+    # pointer order and walk the complete aligned filename run in reverse.
+    strings = literals(raw)
+    if len(section.relocs) != 9:
+        return raw
+    cursor = 0x00833688
+    for offset, r in zip(range(36, 0, -4), reversed(section.relocs)):
+        target = obj.coff.by_index[r.symbol]
+        item = strings.get(target.section)
+        if (r.type != REL_DIR32 or r.offset != offset or not item or item[1] != r.symbol
+                or read(0x00833650 + offset, 4) != struct.pack("<I", cursor)):
+            return raw
+        padded = item[3] + bytes(-len(item[3]) % 4)
+        if read(cursor, len(padded)) != padded:
+            return raw
+        cursor += len(padded)
+    if cursor != 0x0083370C:
+        return raw
+
+    for offset in (48, 56):
+        struct.pack_into("<I", obj.records[slots[offset].index], 8, offset - 4)
+    replace_section(obj, section, section.data[:44] + section.data[48:], obj.relocations[section.number - 1])
+    compact = obj.build()
+    ordered = order_dialog_literals(compact, read, expanded=True)
+    return ordered if ordered != compact else raw
 
 
 def stage(objects, out):
@@ -176,7 +238,8 @@ def stage(objects, out):
         return objects
     owner_index, owner = found["ownrdraw.obj"]
     retail = Retail(paths.RETAIL)
-    available = literals(owner.read_bytes())
+    owner_raw = owner.read_bytes()
+    available = literals(owner_raw)
     changes = {}
     for donor, *pool in POOLS:
         index, path = found[donor]
@@ -186,6 +249,11 @@ def stage(objects, out):
         if not run:
             return objects
         raw = path.read_bytes()
+        # Some source layouts already centralize both filename runs. Never
+        # retire a partial pool or combine the two different layouts.
+        names = {n for n, _ in run}
+        if not any(x.name in names and x.section > 0 for x in CoffObject(raw).symbols):
+            continue
         if donor == "gdlgsupp.obj":
             raw = order_game_dialog(raw, retail.fill)
         changed = retire_copies(raw, run)
@@ -193,9 +261,15 @@ def stage(objects, out):
             return objects
         changes[path] = changed
 
-    raw = owner.read_bytes()
-    ordered = order_dialog_literals(raw, retail.fill)
-    if ordered != raw:
+    if len(changes) == len(POOLS):
+        ordered = order_dialog_literals(owner_raw, retail.fill)
+    elif not changes:
+        ordered = expanded_dialog(owner_raw, retail.fill)
+        if ordered == owner_raw:
+            return objects
+    else:
+        return objects
+    if ordered != owner_raw:
         changes[owner] = ordered
 
     directory = out / "retail-filename-pools"

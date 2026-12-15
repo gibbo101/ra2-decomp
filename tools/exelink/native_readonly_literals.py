@@ -118,7 +118,9 @@ def share(objects, entry, starts, read_retail):
         return False
     removed, section, _ = old
     retained, _, _ = keep
-    sites = {verified_operand(caller, function, a, va, alias, starts, read_retail) for a in addresses}
+    functions = (function,) * len(addresses) if isinstance(function, str) else function
+    sites = {verified_operand(caller, f, a, va, alias, starts, read_retail)
+             for f, a in zip(functions, addresses)}
     if None in sites or len(sites) != len(addresses) or incoming(caller, alias) != sites:
         return False
     if (len(section.data) != removed.value + 4 or comdat and removed.value != 0
@@ -409,7 +411,7 @@ def place_smoke_decay(raw, starts, read_retail):
         return raw
 
     geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
-                and len(s.data) == 16 and s.data == read_retail(0x007EFB58, 16) and not s.relocs]
+                and len(s.data) in (16, 20) and s.data == read_retail(0x007EFB58, len(s.data)) and not s.relocs]
     if len(geometry) != 1 or geometry[0].number >= section.number:
         return raw
     slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data

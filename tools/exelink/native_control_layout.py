@@ -147,6 +147,8 @@ def headers(score, starts, read):
 
 def region_weight(obj, starts, read):
     section = section_by_name(obj, ".rdata")
+    if len(section.data) == 564 and not section.relocs and section.data == read(0x007ED620, 564):
+        return
     fn, va, address, old, _ = MAPGEN_LITERALS[0]
     name = "_mapgen_region_angle_literal"
     existing = read_scalar(obj, old, 8, address, read)
@@ -180,7 +182,8 @@ def stage(objects, out, rows, read):
                 long_tail = long_house_tail(data, unit, found, earlier, read)
             for name, section in found.items():
                 earlier.setdefault(name, section.data)
-    group = session_order(raw, obj, earlier, read, long_tail=long_tail)
+    headers_writable = any(s.name == ".data" and s.data == read(0x0082FD5C, 200) for s in CoffObject(score.read_bytes()).sections if len(s.data)==200)
+    group = session_order(raw, obj, earlier, read, long_tail=long_tail or headers_writable)
     if not group:
         return objects
     starts = {r["symbol"]: r["address"] for r in rows}
@@ -190,9 +193,15 @@ def stage(objects, out, rows, read):
         check_startup(main.coff, read)
         generator, scores = Object(gen.read_bytes()), Object(score.read_bytes())
         flags(settings, main, starts, read)
-        headers(scores, starts, read)
+        score_data = section_by_name(scores, ".data")
+        if (len(score_data.data) != 200 or score_data.relocs
+                or score_data.data != read(0x0082FD5C, 200)):
+            raise ValueError("unexpected writable MPScore controls")
         region_weight(generator, starts, read)
-        result = (settings.build(), generator.build(), scores.build(), reorder(raw, obj, [group]), main.build())
+        options, = (p for p in objects if p.name == "options.obj")
+        movies = order_movie_tables(options.read_bytes(), read)
+        result = (settings.build(), generator.build(), scores.build(), reorder(raw, obj, [group]), main.build(), movies)
+        members = [*members, options]
     except (KeyError, ValueError):
         return objects
     folder = out / "native-controls"
@@ -200,3 +209,29 @@ def stage(objects, out, rows, read):
     for path, data in zip(members, result):
         (folder / path.name).write_bytes(data)
     return [folder / p.name if p in members else p for p in objects]
+
+
+
+def order_movie_tables(raw, retail):
+    """Keep the three movie lists together ahead of the delay and hotkey settings."""
+    obj = Object(raw)
+    data = section_by_name(obj, ".data")
+    hotkey, = [x for x in obj.coff.sections if x.data == b"WinHotkeys\0"]
+    if (hotkey.number + 1 != data.number or retail(0x832D90, 11) != hotkey.data
+            or len(data.data) != 372 or any(data.data[132:136])
+            or retail(0x832D0C, 132) != data.data[:132]):
+        raise ValueError("unexpected Options data order")
+    labels = sorted(ordinary(obj, data, 372), key=lambda x: x.value)
+    movies = ["?" + group + "@MovieUnlockableInfo@@2PAU1@A" for group in ("Common", "Allied", "Soviet")]
+    if ([x.value for x in labels] != [0, 128, 136, 152, 264]
+            or [x.name for x in labels[2:]] != movies
+            or len(data.relocs) != 34 or any(r.type != REL_DIR32 or not 136 <= r.offset <= 368
+                                            for r in data.relocs)):
+        raise ValueError("unexpected Options movie records")
+    for label in labels:
+        offset = label.value
+        struct.pack_into("<I", obj.records[label.index], 8, offset + 236 if offset < 132 else offset - 136)
+    relocs = [(r.offset - 136, r.symbol, r.type) for r in data.relocs]
+    replace_section(obj, data, data.data[136:] + data.data[:132], relocs)
+    ordered = obj.build()
+    return reorder(ordered, CoffObject(ordered), [[data.number, hotkey.number]])

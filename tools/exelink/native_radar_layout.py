@@ -13,11 +13,20 @@ from place_reconstructed import Object
 
 
 MEMBERS = ("abstract.obj", "mapgen.obj", "particle.obj", "progress.obj", "radar.obj")
-NAMES = "_DiplomacyNameIDs"
+# (table, dialog operands, update operands). The dialog skips entry 0
+# and walks the two checkbox arrays to their one-past-the-end pointers.
+CONTROLS = (
+    ("_DiplomacyNameIDs", ((0x657DF5, 0), (0x65800A, 4)), ((0x658352, 0),)),
+    ("_DiplomacyKillsIDs", ((0x657E14, 0), (0x65804E, 4)), ((0x658349, 0),)),
+    ("_DiplomacyAllianceIDs", ((0x657E62, 4), (0x6581E2, 0), (0x6581EF, 32),
+                               (0x658221, 0), (0x65822F, 32)), ((0x658498, 0),)),
+    ("_DiplomacyChatIDs", ((0x657E72, 4), (0x6581F6, 0), (0x658203, 32), (0x658299, 0),
+                           (0x6582AC, 32)), ((0x658532, 0), (0x65855C, 0))),
+)
 DIALOG = "?Diplomacy_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z"
 UPDATE = "?FUN_00658330@RadarClass@@QAEXPAUHWND__@@HPAVHouseClass@@@Z"
-FIRE = ("?Fire_Behavior_AI@ParticleClass@@QAEXXZ", 0x0062CB5B, 0x007EFB40,
-        "__real@8@3ff9a3d70a3d70a3d800", "_particle_fire_step")
+FIRE = "?Fire_Behavior_AI@ParticleClass@@QAEXXZ"
+FIRE_STEP = "_particle_fire_step"
 
 
 def check_addends(obj, section, boundaries, *, one_past=False):
@@ -42,7 +51,10 @@ def check_addends(obj, section, boundaries, *, one_past=False):
                 raise ValueError("reference crosses a moved contribution")
 
 
-def radar(obj, starts, read):
+NAMES = CONTROLS[0][0]
+
+
+def split_controls(obj, starts, read):
     rd = section_by_name(obj, ".rdata")
     wr = section_by_name(obj, ".data")
     tables = [s for s in ordinary(obj, rd, 112) if s.value >= 16]
@@ -74,6 +86,42 @@ def radar(obj, starts, read):
         raise ValueError("unexpected Diplomacy references")
 
 
+def radar(obj, starts, read):
+    if len(section_by_name(obj, ".data").data) == 40:
+        return split_controls(obj, starts, read)
+    rd = section_by_name(obj, ".rdata")
+    wr = section_by_name(obj, ".data")
+    buttons = [(0, "?BriefingButtonShapeName@@3PBDB"), (4, "?OptionsButtonShapeName@@3PBDB")]
+    buttons.extend((8 + i * 32, name) for i, (name, _, _) in enumerate(CONTROLS))
+    ordinary(obj, rd, 16)
+    if (rd.flags != 0x40400040 or wr.flags != 0xC0300040 or rd.relocs
+            or wr.data[8:] != read(0x008391FC, 128) or any(wr.data[:8])
+            or sorted((s.value, s.name) for s in ordinary(obj, wr, 136)) != buttons
+            or [(r.offset, r.type) for r in wr.relocs] != [(0, REL_DIR32), (4, REL_DIR32)]):
+        raise ValueError("unexpected Radar controls")
+    for i, (name, dialog, update) in enumerate(CONTROLS):
+        target = 0x008391FC + 32 * i
+        found = set()
+        for function, operands in ((DIALOG, dialog), (UPDATE, update)):
+            fn = obj.externals.get(function)
+            if fn is None or fn.section <= 0 or function not in starts:
+                raise ValueError("missing Diplomacy reader")
+            section = obj.coff.sections[fn.section - 1]
+            for va, addend in operands:
+                offset = fn.value + va - starts[function]
+                if (not section.is_code or offset < 0
+                        or section.data[offset:offset + 4] != struct.pack("<I", addend)
+                        or read(va, 4) != struct.pack("<I", target + addend)):
+                    raise ValueError("unexpected Diplomacy operand")
+                matches = [j for j, r in enumerate(section.relocs) if r.offset == offset
+                           and r.type == REL_DIR32 and obj.coff.by_index[r.symbol].name == name]
+                if len(matches) != 1:
+                    raise ValueError("missing Diplomacy relocation")
+                found.add((section.number, matches[0]))
+        if len(found) != len(dialog) + len(update) or found != incoming(obj, name):
+            raise ValueError("unexpected Diplomacy references")
+
+
 def separate(obj, section, offset, entry, starts, read):
     fn, va, target, literal, name = entry
     existing = read_scalar(obj, literal, 8, target, read)
@@ -89,15 +137,16 @@ def separate(obj, section, offset, entry, starts, read):
 
 def particle(obj, starts, read):
     section = section_by_name(obj, ".rdata")
-    level, = [s for s in ordinary(obj, section, 24) if s.value >= 16]
-    if (level.value != 16 or not level.name.startswith("_?_level_scale@?1??Gas_Motion_AI@")
-            or section.data[16:] != read(0x007EFB48, 8) or section.flags != 0x40400040):
-        raise ValueError("unexpected Particle scale")
-    check_addends(obj, section, (16, 24))
-    value = separate(obj, section, 16, FIRE, starts, read)
-    struct.pack_into("<I", obj.records[level.index], 8, 24)
-    if not resize_readonly(obj, section, section.data[:16] + value + section.data[16:], False):
-        raise ValueError("cannot restore Particle scale order")
+    labels = sorted((s.value, s.name) for s in ordinary(obj, section, 40) if s.value >= 16)
+    site = verified_operand(obj, FIRE, 0x0062CB5B, 0x007EFB40, FIRE_STEP, starts, read)
+    if (section.flags != 0x40400040 or section.relocs
+            or labels != [(16, "?ParticleFireDivisor@@3HB"), (24, FIRE_STEP),
+                          (32, "_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB")]
+            or section.data[:20] != read(0x007EF900, 20) or section.data[20:24] != bytes(4)
+            or section.data[24:] != read(0x007EFB40, 16)
+            or not site or incoming(obj, FIRE_STEP) != {site}):
+        raise ValueError("unexpected Particle scales")
+    check_addends(obj, section, (16, 20, 24, 32, 40))
 
 
 ROAD = "?Find_Dirt_Road_Tile@MapGeneratorClass@@SI_NW4FacingType@@ABVCell@@HAAW4IsometricTileType@@AAV3@AAH@Z"
@@ -135,6 +184,8 @@ def vegetation(obj, read):
             raise ValueError("unexpected Vegetation literals")
         slots.append(section.number)
     left, center, right = slots
+    if left < center < right:
+        return obj.build()
     if not center < left < right:
         raise ValueError("unexpected Vegetation order")
     group = [s.number for s in obj.coff.sections if s.name == ".rdata" and center < s.number <= left]
@@ -145,6 +196,8 @@ def vegetation(obj, read):
 def mapgen(obj, starts, read):
     section = section_by_name(obj, ".rdata")
     size = len(section.data)
+    if size == 564 and not section.relocs and section.data == read(0x007ED620, 564):
+        return vegetation(obj, read)
     if size not in (344, 352) or section.flags != 0x40400040:
         raise ValueError("unexpected MapGen data")
     symbols = list(ordinary(obj, section, size))
@@ -286,12 +339,10 @@ def stage(objects, out, rows, read):
     starts = {r["symbol"]: r["address"] for r in rows}
     try:
         panel = Object(controls.read_bytes())
-        effects = Object(particles.read_bytes())
         radar(panel, starts, read)
-        particle(effects, starts, read)
+        particle(Object(particles.read_bytes()), starts, read)
         result = {progress: screen_base(progress.read_bytes(), abstract.read_bytes(), read),
-                  gen: mapgen(Object(gen.read_bytes()), starts, read),
-                  particles: effects.build()}
+                  gen: mapgen(Object(gen.read_bytes()), starts, read)}
     except (KeyError, ValueError):
         return objects
     folder = out / "native-radar"

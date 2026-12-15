@@ -14,6 +14,7 @@ from native_comdats import code_signature, reorder
 # Complete spans of type descriptors in the CD link. Some runs are already
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
+    "abstract.obj": (0x007FAF90, 0x007FB174, 0x007FB178, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
     "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
@@ -49,11 +50,13 @@ RUNS = {
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "dropship.obj": (0x008203A8, 0x00820491),
+    "fog.obj": (0x00822438, 0x008224DB),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
     "infatype.obj": (0x008257F8, 0x008258AC),
     "ini.obj": (0x00825A90, 0x00825B62),
     "init.obj": (0x00826978, 0x00826F83),
+    "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
     "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
@@ -97,9 +100,14 @@ COMPILED_ENDS = {
     # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
     # back four bytes and the next aligned descriptor still starts at 0x00825B70.
     "dropship.obj": (0x00820494,),
+    "fog.obj": (0x008224E0,),
+    "house.obj": (0x00824717,),
     "ini.obj": (0x00825B68,),
+    "isotype.obj": (0x00829135,),
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
+    # The DiskID list ends at F604 when VC6 emits it after the Wstring vector.
+    "session.obj": (0x0083F604,),
     "waypoint.obj": (0x00847FCC,),
 }
 
@@ -379,6 +387,20 @@ def stage(objects, out, placement=None):
                                              retail.fill, trailing_strings=0x0081BFE0)
                     if streams:
                         groups.append(streams)
+                if path.name == "wdtconflict.obj":
+                    # Flag, base and value options precede the WDT strings.
+                    # Both orders reach the vector cursor at the same address.
+                    options = verified_order(raw, obj, found, earlier, 0x00848368, 0x0084842A,
+                                             retail.fill, trailing_strings=0x008484D0)
+                    if options:
+                        groups.append(options)
+                if path.name == "mschoice.obj":
+                    # The animation vectors precede the stage and sound vectors.
+                    # Both orders reach the aligned Sounds literal at 0x008302CC.
+                    vectors = verified_order(raw, obj, found, earlier, 0x00830198, 0x008302CB,
+                                             retail.fill, compiled_ends=(0x008302CC,))
+                    if vectors:
+                        groups.append(vectors)
                 if path.name == "mpcoop.obj":
                     # With MPCooperative last the campaign strings start four bytes
                     # early. Both orders reach the score vectors at 0x0082DF68.

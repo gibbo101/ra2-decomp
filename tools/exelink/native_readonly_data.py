@@ -135,9 +135,11 @@ def move_sidebar_constants(objects, out, retail):
         return objects
 
     obj = Object(sidebar.read_bytes())
-    if not all(name in obj.externals for name in SIDEBAR_NAMES):
+    word = obj.externals.get("?DAT_0083F8C0@@3HA")
+    names = SIDEBAR_NAMES + ("?DAT_007F5C00@@3HA",) if word else SIDEBAR_NAMES
+    if not all(name in obj.externals for name in names):
         return objects
-    selected = [obj.externals[name] for name in SIDEBAR_NAMES]
+    selected = [obj.externals[name] for name in names]
     numbers = {s.section for s in selected}
     if len(numbers) != 1 or min(numbers) <= 0:
         return objects
@@ -145,13 +147,20 @@ def move_sidebar_constants(objects, out, retail):
     if (section.name != ".data" or section.flags & SCN_LNK_COMDAT or section.relocs
             or obj.lines[section.number - 1]):
         return objects
-    content = section.data
-    if len(content) != 32 or content != retail.fill(SIDEBAR_CONSTANTS, len(content)):
+    # Leave the writable word before the screen dimensions in Sidebar.
+    prefix = section.data[:4] if word else b""
+    content = section.data[len(prefix):]
+    if word and (word.section != section.number or word.value or word.type or obj.extents[word.index]
+                 or prefix != struct.pack("<i", 2) or prefix != retail.fill(0x0083F8C0, 4)):
+        return objects
+    if len(content) != len(names) * 4 or content != retail.fill(SIDEBAR_CONSTANTS, len(content)):
         return objects
     definitions = section_symbols(obj, section)
-    expected = list(zip(range(0, len(content), 4), SIDEBAR_NAMES))
+    expected = [(i*4, name) for i,name in enumerate(names)]
     section_index = obj.section_definition(section).index
-    if (sorted((s.value, s.name) for s in definitions.values()) != expected
+    layout = [(0, word.name)] if word else []
+    layout.extend((len(prefix) + offset, name) for offset, name in expected)
+    if (sorted((s.value, s.name) for s in definitions.values()) != layout
             or any(s.type or s.storage != STORAGE_EXTERNAL or obj.extents[s.index] for s in selected)
             or any(r.symbol == section_index
                    for other in obj.coff.sections for r in other.relocs)):
@@ -163,7 +172,7 @@ def move_sidebar_constants(objects, out, retail):
     readonly = _coff([(".rdata", flags, content, [])], exports, bytes(names.table))
     for symbol in selected:
         struct.pack_into("<Ih", obj.records[symbol.index], 8, 0, 0)
-    replace_section(obj, section, b"", [])
+    replace_section(obj, section, prefix, [])
     directory = out / "retail-sidebar"
     directory.mkdir(exist_ok=True)
     adjusted = directory / sidebar.name

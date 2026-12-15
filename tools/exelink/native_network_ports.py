@@ -14,8 +14,8 @@ from native_filename_pools import literals
 DATA_FLAGS = 0xC0300040  # Ordinary writable data, aligned to four bytes.
 PORTS = (
     ("wspudp.obj", "?UDPListenPort@UDPInterfaceClass@@2HA", 0),
-    ("wonline.obj", "?DAT_00841F34@@3HA", 8),
-    ("wonline.obj", "?DAT_00841F38@@3HA", 12),
+    ("wonline.obj", "?DAT_00841F34@@3HA", 0),
+    ("wonline.obj", "?DAT_00841F38@@3HA", 4),
     ("ipxconn.obj", "?DAT_00841F3C@@3HA", 0),
 )
 PORT_START = 0x00841F30
@@ -164,7 +164,7 @@ def stage(objects, out):
     for owner in donors:
         bindings = {name: offset for source, name, offset in PORTS if source == owner}
         _, path = inputs[owner]
-        moved = extract(path.read_bytes(), 528 if owner == "wonline.obj" else 4, bindings)
+        moved = extract(path.read_bytes(), 572 if owner == "wonline.obj" else 4, bindings)
         if moved is None:
             return objects
         copies[path], definitions = moved

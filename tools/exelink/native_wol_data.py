@@ -121,7 +121,7 @@ def writable_group(raw, obj, records, read_retail, earlier,
             return []
         (prefix if address in prefixes else body).append((address, section))
     if (len(expected) != count or [address for address, _ in prefix] != list(prefixes)
-            or not closed_span(raw, prefix, prefixes.start, prefixes.stop, read_retail)
+            or (prefixes and not closed_span(raw, prefix, prefixes.start, prefixes.stop, read_retail))
             or not closed_span(raw, body, *span, read_retail)):
         return []
     order = [section for _, section in prefix + body]
@@ -259,14 +259,22 @@ def stage(objects, out, placement, starts):
             if earlier.setdefault(symbol.name, proof) != proof:
                 earlier[symbol.name] = None
     read = Retail(paths.RETAIL).fill
-    writable = writable_group(raw, obj, records, read, earlier)
+    # Explicit lobby arrays already precede the ordinary WOL data.
+    arrays = any(s.name.startswith("?LobbyPrefix41@@") and s.section > 0 for s in obj.symbols)
+    if arrays:
+        writable = writable_group(raw, obj, records, read, earlier, range(0), WRITABLE, 426)
+    else:
+        writable = writable_group(raw, obj, records, read, earlier)
     readonly = readonly_group(raw, obj, records, starts, read, earlier)
     if not writable or not readonly:
         return objects
-    first = writable_group(raw, obj, records, read, earlier, FIRST_PREFIX, FIRST_RUN, 27, 4)
+    if arrays:
+        first = writable_group(raw, obj, records, read, earlier, range(0), FIRST_RUN, 26, 4)
+    else:
+        first = writable_group(raw, obj, records, read, earlier, FIRST_PREFIX, FIRST_RUN, 27, 4)
     guids = event_guid_group(obj, read, earlier)
     groups = [[section.number for section in order] for order in (writable, readonly, first, guids) if order]
-    ordered = order_dialog_data(raw, read)
+    ordered = raw if arrays else order_dialog_data(raw, read)
     if ordered == raw and all(group == sorted(group) for group in groups):
         return objects
     staged = out / "retail-wol-data" / path.name
