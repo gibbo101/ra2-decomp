@@ -383,6 +383,42 @@ def order_geometry_block(raw, entries, begin):
     return reorder(raw, bindings, (0, 128, 128))
 
 
+def order_logic_storage(raw, entries):
+    """Keep the frame counters together in the original VC6 footprint."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(blocks) != 1 or len(blocks[0].data) != 156 or section_alignment(raw, blocks[0].number) != 8:
+        return raw
+    positions = {normal_name(s.name): s.value for s in obj.symbols
+                 if s.section == blocks[0].number and s.name != ".bss"}
+    slots = sorted(entries)
+    widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 4, 4, 4]
+    if [width for _, width, _ in slots] != widths:
+        return raw
+    cursor = 0x00ABCCC0
+    for address, width, _ in slots:
+        if address != cursor:
+            return raw
+        cursor += width
+    offsets = [positions.get(name) for _, _, name in slots]
+    if offsets != [16, 40, 56, 96, 8, 136, 80, 32, 0, 64, 120, 144, 72, 148, 24, 152, 112, 108, 116, 104]:
+        return raw
+
+    # Keep the first five geometry constants at the front. Move the compiled
+    # slope/bridge pair together to the end so the run from LEPTONS_PER_PIXEL
+    # through ReducedEffects fits directly after the aligned center coordinate.
+    targets = {}
+    for address, width, name in slots:
+        if address in (0x00ABCCF0, 0x00ABCD2C):
+            offset = positions[name] + 8
+        elif address < 0x00ABCCF0:
+            offset = address - 0x00ABCCC0
+        else:
+            offset = address - 0x00ABCCC8
+        targets[name] = offset, width
+    return reorder(raw, targets, (0, 156, 156))
+
+
 def order_slope_block(raw, entries, begin):
     """Keep EnlistedMember and Environment's slope and height at their compiled offsets."""
     size = 144 if begin == 0x008A3788 else 200
@@ -1176,6 +1212,9 @@ def stage(objects, objdir, out, placement):
         if path.name == "dsurface.obj":
             raw = path.read_bytes()
             ordered = order_surface_colors(raw, by_owner[path.name])
+        elif path.name == "logic.obj":
+            raw = path.read_bytes()
+            ordered = order_logic_storage(raw, by_owner[path.name])
         elif path.name in ("emember.obj", "enviro.obj"):
             raw = path.read_bytes()
             begin = 0x008A3788 if path.name == "emember.obj" else 0x008A38B8
