@@ -25,7 +25,6 @@ INITIALIZERS = {
     "src/ptype": "_$E41",
     "src/unvqtblc": "_$E2",
     "src/warhead": "_$E4",
-    "src/wonline": "_$E9",
 }
 
 # VC6 emits XOR EAX,EAX followed by four relocated dword stores and a RET.

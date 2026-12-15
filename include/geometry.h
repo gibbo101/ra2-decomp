@@ -33,8 +33,10 @@ const Cell CELL_NONE(0, 0);
 const Coord COORD_NONE(0, 0, 0);
 const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
 #else
-namespace {
+namespace WOL {
 extern const Cell CELL_NONE;
 extern const Coord COORD_NONE;
 }
+using WOL::COORD_NONE;
+using WOL::CELL_NONE;
 #endif

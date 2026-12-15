@@ -18,12 +18,10 @@ SOURCE = "src/wonline.cpp"
 RUNS = ((0x007A2E70, 0x007A2EA0, 0x007A2F30, 0x007A2FC0),)
 
 # The SimpleWonlineDialogControl deleting destructor and two ATL functions
-# precede the first network sink method, with or without CRT staging.
+# precede the first network sink method.
 AUDITED = {
-    "68f994cc0fde283eae6a959fe53d2f81adafd0741dbbd72e465633d4f4b39d95":
-        "3eb1865cf9d36a407f1fe8cad5bfb22c664146a876182bcfda0fcb24de58e18e",
     "eb3e3114c3c5f3a8535158695e8367248b1a020453cdbd6e613385ab50608e79":
-        "b5df93534f7d99a23da543ffc92ccb5dd3027add29d1c0de10224eb7caa737b0",
+        "afd1dcd624448b40b5c79775bfa6c852756205cc7ffc1aa4f7945fe348fae802",
 }
 LINE = struct.Struct("<IH")
 RELOCATION = struct.Struct("<IIH")

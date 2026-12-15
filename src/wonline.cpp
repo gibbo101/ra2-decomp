@@ -5,61 +5,17 @@
 
 #define RA2_OWN_GEOMETRY_SENTINELS
 #include "always.h"
-#include "theme.h"
-#include "arraylist.h"
-#include "session.h"
-#include "timer.h"
-#include "wstring.h"
-#include "widewstring.h"
-#include "ipxaddr.h"
-#include "ccini.h"
-#include "rawfile.h"
-#include "playerprofile.h"
-#include "ownrdraw.h"
-#include "rcptr.h"
-#include "rules.h"
 #include "netshare.h"
-#include "ipxmgr.h"
-#include "_rules.h"
-#include "gadget.h"
-#include "_xmouse.h"
-#include "coopcamp.h"
-#include "windlg.h"
-#include "tiprequest.h"
-#include "wolopt.h"
-
 #include <windows.h>
+#include <stddef.h>
 #pragma push_macro("LoadString")
 #undef LoadString
 #include <ole2.h>
 #include <ocidl.h>
 #include "wolapi/wolapi.h"
-#include <shellapi.h>
-#include <winsock.h>
-#include <stddef.h>
-#include <string.h>
-#include <time.h>
-#include "srfcache.h"
-#include "stringtable.h"
-
-rc_ptr<PlayerProfile> __fastcall FUN_00778710(void);
-
-unsigned int __fastcall Wstring_Hash(Wstring & string);
-#define HASH_ARG (Wstring_Hash)
-
-extern char LobbyPrefix41[];
-class OLEInitializer
-{
-public:
-	OLEInitializer(void) { OleInitialize(NULL); }
-	~OLEInitializer(void) { OleUninitialize(); }
-};
-
-#include <io.h>
-#include <math.h>
 #include "geometry.h"
 
-namespace {
+namespace WOL {
 // The other seven control IDs precede Player0Check and read bytes before Checked.
 // Keep the server, null cell and check flags together when the linker moves them.
 struct ReadinessDialogState {
@@ -81,38 +37,83 @@ ReadinessDialogState PlayerState;
 const Coord COORD_NONE(0, 0, 0);
 const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
 }
+using WOL::PlayerState;
 
 extern int WestwoodOnline_Tournament;
 
 // SYNTHETIC: GAMEMD 0x0077B690 SYMBOL
-// _$E13
+// _$E2
 // SYNTHETIC: GAMEMD 0x0077B6C0 SYMBOL
-// _$E16
+// _$E5
 // SYNTHETIC: GAMEMD 0x0077B6E0 SYMBOL
-// _$E19
+// _$E8
 // SYNTHETIC: GAMEMD 0x0077B700 SYMBOL
-// _$E22
+// _$E11
 // SYNTHETIC: GAMEMD 0x0077B720 SYMBOL
-// _$E25
+// _$E14
 // SYNTHETIC: GAMEMD 0x0077B740 SYMBOL
-// _$E28
+// _$E17
 // SYNTHETIC: GAMEMD 0x0077B760 SYMBOL
-// _$E31
+// _$E20
 // SYNTHETIC: GAMEMD 0x0077B7A0 SYMBOL
-// _$E34
+// _$E23
 // SYNTHETIC: GAMEMD 0x0077B7D0 SYMBOL
-// _$E37
+// _$E26
 // SYNTHETIC: GAMEMD 0x0077B800 SYMBOL
-// _$E40
+// _$E29
 // SYNTHETIC: GAMEMD 0x0077B830 SYMBOL
-// _$E73
+// _$E32
 // SYNTHETIC: GAMEMD 0x0077B840 SYMBOL
-// _$E76
+// _$E35
 // SYNTHETIC: GAMEMD 0x0077B860 SYMBOL
-// _$E79
+// _$E38
 // SYNTHETIC: GAMEMD 0x0077B880 SYMBOL
-// _$E82
-const Rect RECT_NONE_2(0, 0, 0, 0);
+// _$E41
+#include "rect.h"
+#include "arraylist.h"
+#include "session.h"
+#include "timer.h"
+#include "wstring.h"
+#include "widewstring.h"
+#include "ipxaddr.h"
+#include "ccini.h"
+#include "rawfile.h"
+#include "playerprofile.h"
+#include "ownrdraw.h"
+#include "rcptr.h"
+#include "rules.h"
+#include "ipxmgr.h"
+#include "_rules.h"
+#include "gadget.h"
+#include "_xmouse.h"
+#include "coopcamp.h"
+#include "windlg.h"
+#include "tiprequest.h"
+#include "wolopt.h"
+
+#include <shellapi.h>
+#include <winsock.h>
+#include <string.h>
+#include <time.h>
+#include "srfcache.h"
+#include "stringtable.h"
+
+rc_ptr<PlayerProfile> __fastcall FUN_00778710(void);
+
+unsigned int __fastcall Wstring_Hash(Wstring & string);
+#define HASH_ARG (Wstring_Hash)
+
+extern char LobbyPrefix41[];
+class OLEInitializer
+{
+public:
+	OLEInitializer(void) { OleInitialize(NULL); }
+	~OLEInitializer(void) { OleUninitialize(); }
+};
+
+#include <io.h>
+#include <math.h>
+#include "theme.h"
 
 // FUNCTION: GAMEMD 0x0077B8A0
 // FUNCTION: GAMEMD 0x0077B8C0
@@ -10557,7 +10558,7 @@ void Init_WDT_Sounds(void)
 }
 
 // SYNTHETIC: GAMEMD 0x00798120 SYMBOL
-// _$E372
+// _$E369
 
 // FUNCTION: GAMEMD 0x00798140
 void Deinit_WDT_Sounds(void)
@@ -15519,12 +15520,12 @@ STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User
 
 bool __fastcall DecodePubGameopt(char * options, char * name);
 
-static inline BasicTimerClass<SystemTimerClass> &Get_Scenario_Preview_Retry_Timer(void);
+static inline BasicTimerClass<SystemTimerClass> &Get_Lobby_Map_Preview_Timeout_Timer(void);
 
 // FUNCTION: GAMEMD 0x007A7EA0
 STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * channel, User * user, LPCSTR options)
 {
-	BasicTimerClass<SystemTimerClass> &timer = Get_Scenario_Preview_Retry_Timer();
+	BasicTimerClass<SystemTimerClass> &timer = Get_Lobby_Map_Preview_Timeout_Timer();
 	if (result < 0) return S_OK;
 	char * buffer = strdup(options);
 	bool scenario_changed = DecodePubGameopt(buffer, (char *)user->name);
@@ -16770,14 +16771,14 @@ STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 	return 0;
 }
 
-static inline BasicTimerClass<SystemTimerClass> &Get_Scenario_Preview_Retry_Timer(void)
+static inline BasicTimerClass<SystemTimerClass> &Get_Lobby_Map_Preview_Timeout_Timer(void)
 {
 	static BasicTimerClass<SystemTimerClass> timer;
 	return timer;
 }
 
 // SYNTHETIC: GAMEMD 0x007AC4F0 SYMBOL
-// _$E374
+// _$E371
 // FUNCTION: GAMEMD 0x007AC500
 // ATL::AtlModuleTerm
 

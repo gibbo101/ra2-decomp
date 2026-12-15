@@ -169,8 +169,8 @@ def wide_order(symbols, ends, entries):
 # local and retain all four original relocation targets.
 LATE = (
     (0xB785C0, 64, "?_kickmessage@@3PADA"),
-    (0xB78600, 1, "_?$S373@?1??Get_Scenario_Preview_Retry_Timer@@YIAAV?$BasicTimerClass@VSystemTimerClass@@@@XZ@4EA"),
-    (0xB78608, 8, "_?timer@?1??Get_Scenario_Preview_Retry_Timer@@YIAAV?$BasicTimerClass@VSystemTimerClass@@@@XZ@4V2@A"),
+    (0xB78600, 1, "_?$S370@?1??Get_Lobby_Map_Preview_Timeout_Timer@@YIAAV?$BasicTimerClass@VSystemTimerClass@@@@XZ@4EA"),
+    (0xB78608, 8, "_?timer@?1??Get_Lobby_Map_Preview_Timeout_Timer@@YIAAV?$BasicTimerClass@VSystemTimerClass@@@@XZ@4V2@A"),
     (0xB78620, 512, "_?keys@?4??OnUserList@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@@Z@4PADA"),
 )
 BEGIN, END = 0xB73680, 0xB77EB0
@@ -201,8 +201,8 @@ def order_complete(raw, entries, section, symbols, ends, definition):
     if any(not 0 < bindings[normal_name(s.name)][1] <= end - s.value for s, end in zip(symbols, ends)):
         return raw
     if (bindings.get("?DAT_00B77E18@@3HA") != (0xB77E18, 4) or
-            bindings.get("?DAT_00B77E75@@3DA") != (0xB77E75, 2) or
-            sum(w for v, w in bindings.values()) != 18514):
+            bindings.get("?DAT_00B77E75@@3DA") != (0xB77E75, 3) or
+            sum(w for v, w in bindings.values()) != 18515):
         return raw
     for va, width, name in LATE:
         del bindings[name]
