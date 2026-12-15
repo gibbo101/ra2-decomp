@@ -486,6 +486,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     """The objects in retail order, with each verified per-object code and data restoration staged."""
     import grouped_aliases
     import native_bss
+    import native_wol_bss
     import native_callbacks
     import native_comdats
     import native_cpu_data
@@ -521,11 +522,15 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_callbacks.stage(objects, out, rows)
     objects = native_voc.stage(objects, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
-    objects = native_cpu_data.stage(objects, out, read_retail)
+    compact = any(p.parent.name == "retail-wol-bss" and p.name == "wonline.obj" and
+                  native_wol_bss.has_late_storage(p.read_bytes()) for p in objects)
+    objects = native_cpu_data.stage(objects, out, read_retail, compact=compact)
     objects = native_fastmath.stage(objects, out)
     objects = native_stats_bss.stage(objects, out, placement)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
+        import native_techno_literals
+        objects = native_techno_literals.stage(objects, out, rows, read_retail)
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
         objects = native_alphashape.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)

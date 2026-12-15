@@ -657,11 +657,12 @@ class NativeBSSGroupTests(unittest.TestCase):
         obj = CoffObject(ordered)
         values = {slots[s.name][1]: s.value for s in obj.symbols if s.name in slots}
         self.assertEqual(len(obj.sections[0].data), 0x1DAC4A)
-        self.assertEqual(values[0xA802C8] + 14736, values[0xA8E9C0])
-        self.assertEqual(values[0xA8ED28] + 24, values[0xA83C58])
+        self.assertEqual(values[0xA802C8] + 14736, values[0xA8EB28])
+        self.assertEqual(values[0xA8EC18] + 24, values[0xA83C58])
         for va in (0xA83C58, 0xA83C68, 0xA83C80, 0xA83C98, 0xA83CB8, 0xA83CD0, 0xA83CD4,
                    0xA83D4C, 0xA83DB0, 0xA83ED0, 0xA8B230, 0xA8B238, 0xA8E3A8, 0xA8E7B0,
-                   0xA8E8E8, 0xA8E960, 0xA8E968, 0xA8E988, 0xA8E9A0, 0xA8E9A8):
+                   0xA8E8E8, 0xA8E960, 0xA8E968, 0xA8E988, 0xA8E9A0, 0xA8E9A8,
+                   0xA8E9C0, 0xA8EA70, 0xA8EAE8, 0xA8EB00):
             self.assertEqual(values[va] - values[0xA83CE0], va - 0xA83CE0)
         self.assertEqual(values[0xA8ED84], 0x1DABFC)
         self.assertEqual(values[0xA8ED8C] - values[0xA8ED84], 8)

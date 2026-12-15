@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_stats_bss import CONQUER_GROUPS, PACKET, stage
+from native_stats_bss import PACKET, stage
 
 
 def fixture(path, size, slots):
@@ -36,15 +36,32 @@ class StatsBSSTests(unittest.TestCase):
         self.objects = [self.out / (name + ".obj") for name in ("conquer", "startup", "statbtn", "stats")]
         self.rows = []
         self.placement = {"symbols": self.rows}
-        addresses = sorted(va for group in CONQUER_GROUPS for va in group)
-        widths = (8, 12, 16, 4, 8, 4, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 4)
-        offsets = (16, 48, 32, 60, 112, 64, 8, 144, 96, 24, 0, 72, 128, 152, 88, 156, 124, 68, 120, 80)
+        self.objects.insert(1, self.out / "facing.obj")
+        positions = (0, 8, 24, 40, 48, 56, 64, 72, 80, 96, 104, 112, 120, 132, 136, 144, 152)
+        widths = (8, 12, 16, 4, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 8)
+        offsets = (16, 48, 32, 60, 104, 64, 8, 136, 88, 24, 0, 72, 120, 144, 80, 148, 112)
         slots = {}
-        for va, width, offset in zip(addresses, widths, offsets):
-            name = "_COORD_NONE" if va == 0x0089E968 else f"_c{va:X}"
+        for pos, width, offset in zip(positions, widths, offsets):
+            va = 0x0089E918 + pos
+            name = {40: "_CELL_NONE", 56: "_?$S126@?1??IPX_Call_Back@@YIXXZ@4EA",
+                    152: "?DAT_0089E9B0@@3JA", 80: "_COORD_NONE"}.get(pos, f"_c{va:X}")
             self.rows.append((".bss", va, width, name, "bss", "conquer.obj"))
             slots[name] = offset
-        fixture(self.objects[0], 160, slots)
+        fixture(self.objects[0], 152, slots)
+
+        positions = (0, 8, 65544, 65560, 65568, 65576, 65584, 65592, 65608, 65616, 65624,
+                     65632, 65644, 65648, 65656, *range(65660, 65708, 4))
+        widths = (8, 65536, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4) + (4,) * 12
+        offsets = (16, 24, 65568, 65584, 65632, 8, 65664, 65616, 65560, 0, 65592, 65648,
+                   65672, 65608, 65676, 65588, 65640, 65600, *range(65680, 65716, 4))
+        names = {65560: "_CELL_NONE", 65592: "_COORD_NONE", 65660: "?ExceptionReturnStack@@3IA",
+                 65664: "?ExceptionReturnAddress@@3IA", 65668: "?ExceptionReturnFrame@@3IA"}
+        slots = {}
+        for pos, width, offset in zip(positions, widths, offsets):
+            name = names.get(pos, f"_f{pos}")
+            self.rows.append((".bss", 0x008A3A00 + pos, width, name, "bss", "facing.obj"))
+            slots[name] = offset
+        fixture(self.objects[1], 65716, slots)
 
         offsets = (0, 8, 24, 32, 40, 48, 56, 80, 96, 104, 112, 120, 132, 136, 144, 148, 152, 156, 160, 168)
         widths = (8, 16, 4, 8, 8, 8, 24, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 1, 1)
@@ -53,8 +70,8 @@ class StatsBSSTests(unittest.TestCase):
             name = f"_s{va}"
             self.rows.append((".bss", 0x00B0BC50 + va, width, name, "bss", "startup.obj"))
             slots[name] = offset
-        fixture(self.objects[1], 169, slots)
-        fixture(self.objects[2], 16, {"_RECT_NONE": 0})
+        fixture(self.objects[2], 169, slots)
+        fixture(self.objects[3], 16, {"_RECT_NONE": 0})
         offsets = (16, 40, 56, 64, 120, 8, 152, 84, 72, 104, 32, 128, 0, 88, 160, 136, 164, 96, 168, 24, 172)
         positions = (0, 8, 24, 32, 40, 48, 56, 64, 72, 88, 104, 112, 120, 128, 136, 144, 156, 160, 168, 172, 176)
         widths = (8, 16, 8, 8, 8, 8, 8, 4, 12, 16, 8, 8, 8, 8, 4, 12, 4, 8, 4, 4, 4)
@@ -63,14 +80,15 @@ class StatsBSSTests(unittest.TestCase):
             name = {172: "?GameTimerInUse@@3_NA", 176: PACKET}.get(va, f"_t{va}")
             self.rows.append((".bss", 0x00B0BD08 + va, width, name, "bss", "stats.obj"))
             slots[name] = offset
-        fixture(self.objects[3], 176, slots)
+        fixture(self.objects[4], 176, slots)
         self.rows.append((".bss", 0x00B0BCF8, 16, "_RECT_NONE", "bss", "statbtn.obj"))
 
     def test_orders_both_runs_and_retains_relocations(self):
         staged = stage(self.objects, self.out, self.placement)
-        for src, dst, size, anchor, offset in ((self.objects[0], staged[0], 164, "_c89E920", 8),
-                                               (self.objects[1], staged[1], 162, "_s165", 161),
-                                               (self.objects[3], staged[3], 180, PACKET, 176)):
+        for src, dst, size, anchor, offset in ((self.objects[0], staged[0], 156, "_c89E920", 8),
+                                               (self.objects[1], staged[1], 65708, "?ExceptionReturnStack@@3IA", 65660),
+                                               (self.objects[2], staged[2], 162, "_s165", 161),
+                                               (self.objects[4], staged[4], 180, PACKET, 176)):
             before, after = CoffObject(src.read_bytes()), CoffObject(dst.read_bytes())
             self.assertEqual(len(after.sections[0].data), size)
             self.assertEqual(after.sections[1:], before.sections[1:])
@@ -79,17 +97,17 @@ class StatsBSSTests(unittest.TestCase):
         for _, va, _, name, _, owner in self.rows:
             if owner == "conquer.obj" and 0x0089E918 <= va <= 0x0089E968:
                 self.assertEqual(positions[name], va - 0x0089E918, name)
-        self.assertEqual(positions["_c89E988"], 96)
-        self.assertEqual(positions["_c89E990"], 104)
-        self.assertEqual(positions["_c89E9A0"], 120)
-        self.assertEqual(staged[2], self.objects[2])
+        self.assertEqual(positions["_c89E988"], 112)
+        self.assertEqual(positions["_c89E990"], 120)
+        self.assertEqual(positions["_c89E9A0"], 136)
+        self.assertEqual(staged[3], self.objects[3])
         self.assertEqual(stage(staged, self.out, self.placement), staged)
 
     def test_rejects_partial_or_ambiguous_inputs(self):
-        for index in (0, 20, -2, -1):
+        for index in (0, 20, 32, 45, -2, -1):
             partial = {"symbols": [row for row in self.rows if row != self.rows[index]]}
             self.assertEqual(stage(self.objects, self.out, partial), self.objects)
         doubled = self.objects + self.objects
         self.assertEqual(stage(doubled, self.out, self.placement), doubled)
-        fixture(self.objects[3], 180, {"?GameTimerInUse@@3_NA": 172, PACKET: 175})
+        fixture(self.objects[4], 180, {"?GameTimerInUse@@3_NA": 172, PACKET: 175})
         self.assertEqual(stage(self.objects, self.out, self.placement), self.objects)

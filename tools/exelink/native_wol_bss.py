@@ -162,7 +162,94 @@ def wide_order(symbols, ends, entries):
     return [(members[va], offset) for va, offset in positions.items()]
 
 
-def order(raw, entries):
+
+# The kick buffer, guard, timer and key buffer sit between the final CRT
+# contribution and the first COMMON. Their CD offsets follow from VC6
+# alignment, including the gap after the byte guard. Keep local symbols
+# local and retain all four original relocation targets.
+LATE = (
+    (0xB785C0, 64, "?_kickmessage@@3PADA"),
+    (0xB78600, 1, "_?$S373@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@4EA"),
+    (0xB78608, 8, "_?timer@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@4V?$BasicTimerClass@VSystemTimerClass@@@@A"),
+    (0xB78620, 512, "_?keys@?4??OnUserList@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@@Z@4PADA"),
+)
+BEGIN, END = 0xB73680, 0xB77EB0
+OLE = "?g_OLEInitializer@@3VOLEInitializer@@A"
+
+
+def order_complete(raw, entries, section, symbols, ends, definition):
+    """Emit the four detached slots after CRT storage and before COMMONs."""
+    from place_reconstructed import Object
+
+    if (len(section.data) not in (18604, 18612) or len(symbols) != 237 or len(entries) != 236
+            or section.flags != 0xC0400080 or definition.value or definition.storage != CLASS_STATIC
+            or struct.unpack_from("<I", raw, 20 + 40 * (section.number - 1) + 20)[0]):
+        return raw
+    obj = Object(raw)
+    if any(s.name.startswith(".bss$y") for s in obj.coff.sections):
+        return raw
+    slots = {normal_name(s.name): s for s in symbols}
+    bindings = {normal_name(n): (va, size) for va, size, n in entries}
+    if (len(slots) != len(symbols) or slots.keys() != bindings.keys() | {OLE}
+            or any(bindings.get(n) != (va, size) for va, size, n in LATE)):
+        return raw
+    # The empty OLE initializer is unreferenced. Retain its complete
+    # four-byte slot in the open interval immediately after DAT_00B73A20.
+    bindings[OLE] = (0xB73A24, 4)
+    if any(r.symbol == slots[OLE].index for sc in obj.coff.sections for r in sc.relocs):
+        return raw
+    if any(not 0 < bindings[normal_name(s.name)][1] <= end - s.value for s, end in zip(symbols, ends)):
+        return raw
+    if (bindings.get("?DAT_00B77E18@@3HA") != (0xB77E18, 4) or
+            bindings.get("?DAT_00B77E75@@3DA") != (0xB77E75, 3) or
+            sum(w for v, w in bindings.values()) != 18515):
+        return raw
+    for va, width, name in LATE:
+        del bindings[name]
+    cursor = BEGIN
+    for va, width in sorted(bindings.values()):
+        if va < cursor or va + width > END:
+            return raw
+        cursor = va + width
+    if min(bindings.values())[0] != BEGIN or cursor != END - 4:
+        return raw
+    if obj.records[definition.index][17] != 1:
+        return raw
+    aux = obj.records[definition.index + 1]
+    if struct.unpack_from("<IHH", aux) != (len(section.data), 0, 0):
+        return raw
+    struct.pack_into("<I", aux, 0, END - BEGIN)
+    obj.data[section.number - 1] = bytes(END - BEGIN)
+    for name, (va, _) in bindings.items():
+        struct.pack_into("<I", obj.records[slots[name].index], 8, va - BEGIN)
+    cursor = 0xB785B0
+    for i, (va, width, name) in enumerate(LATE):
+        align = 32 if width > 16 else 8 if width > 4 else 4
+        if (cursor + align - 1) & -align != va:
+            return raw
+        cursor = va + width
+        label = f".bss$y{i}"
+        hdr = obj.headers[section.number - 1].copy()
+        hdr[0] = label.encode()
+        hdr[9] = 0xC0000080 | align.bit_length() << 20
+        obj.headers.append(hdr)
+        obj.data.append(bytes(width))
+        obj.relocations.append([])
+        obj.lines.append([])
+        index = len(obj.headers)
+        obj.add_symbol(label, 0, index, 0, CLASS_STATIC, (struct.pack("<I14x", width),))
+        struct.pack_into("<Ih", obj.records[slots[name].index], 8, 0, index)
+    return obj.build() if cursor == 0xB78820 else raw
+
+
+def has_late_storage(raw):
+    """Only the four separate, aligned BSS subsections allow compacting the CPU block."""
+    sections = [s for s in CoffObject(raw).sections if s.name.startswith(".bss$y")]
+    return [(s.name, len(s.data), section_alignment(raw, s.number)) for s in sections] == [
+        (".bss$y0", 64, 32), (".bss$y1", 1, 4), (".bss$y2", 8, 8), (".bss$y3", 512, 32)]
+
+
+def order(raw, entries, *, combined=False):
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(sections) != 1:
@@ -190,6 +277,8 @@ def order(raw, entries):
     table, = struct.unpack_from("<I", raw, 8)
     run = []
     ends = [s.value for s in symbols[1:]] + [len(section.data)]
+    if combined:
+        return order_complete(raw, entries, section, symbols, ends, defs[0])
     if len(section.data) in (18596, 18604):
         # The empty OLE initializer has no CD address. Only repack its slot
         # when its constructor and destructor take no address of the object.

@@ -7,15 +7,6 @@ from data_layout import normal_name
 from native_bss import reorder
 
 
-# Conquer's CD order: geometry and timers through COORD_NONE, the pixel scale and cell
-# center, the other two angles, then its three exception globals.
-CONQUER_GROUPS = (
-    (0x0089E918, 0x0089E920, 0x0089E930, 0x0089E940, 0x0089E948,
-     0x0089E950, 0x0089E958, 0x0089E960, 0x0089E968),
-    (0x0089E988, 0x0089E990, 0x0089E99C, 0x0089E9A0),
-    (0x0089E978, 0x0089E980, 0x0089E9A8),
-    (0x008B3A7C, 0x0089E9B0, 0x008B3A80, 0x008B3A84),
-)
 PACKET = "?PacketLater@@3PAXA"
 
 
@@ -50,7 +41,7 @@ def stage(objects, out, placement):
     """Keep the Conquer span and the combined Startup through Stats span stable."""
     if not placement:
         return objects
-    needed = ("conquer.obj", "startup.obj", "statbtn.obj", "stats.obj")
+    needed = ("conquer.obj", "facing.obj", "startup.obj", "statbtn.obj", "stats.obj")
     owners = {}
     for path in objects:
         if path.name in needed:
@@ -89,14 +80,37 @@ def stage(objects, out, placement):
     # Init keeps the mouse shape pointer at 0x00B0BCF0 and the two following bools. StatBtn's
     # alignment rounds 162 up to 168, absorbing the eight bytes Stats gains.
     copies = {"stats.obj": updated}
-    order = tuple(va for group in CONQUER_GROUPS for va in group)
-    for name, sequence, size, target in (("conquer.obj", order, 160, 164),
-                                         ("startup.obj", sorted(startup), 169, 162)):
-        raw = owners[name].read_bytes()
-        changed = pack(raw, rows[name], sequence, size, target)
-        if changed == raw:
+    # Conquer gives up the three return variables to the exception handler.
+    # The eight-byte reduction and increase cancel after alignment.
+    facing = rows["facing.obj"]
+    for i, variable in enumerate(("Stack", "Address", "Frame")):
+        if facing.get(0x008B3A7C + 4*i) != ("?ExceptionReturn" + variable + "@@3IA", 4):
             return objects
-        copies[name] = changed
+    for name, bounds in (("conquer.obj", (0x0089E918, 0x0089E9B4, 152)),
+                         ("facing.obj", (0x008A3A00, 0x008B3AAC, 65716))):
+        raw = owners[name].read_bytes()
+        bindings = {label: (va, width) for va, (label, width) in rows[name].items()}
+        for label, width in (("_COORD_NONE", 12), ("_CELL_NONE", 4)):
+            if label not in bindings or bindings[label][1] not in (width, width + 4):
+                return objects
+            bindings[label] = bindings[label][0], width
+        if name == "conquer.obj":
+            # Placement includes the following alignment in the initializer guard
+            # and the last time_t. Each uses one four-byte slot in the object.
+            for va, label in ((0x0089E950, "_?$S126@?1??IPX_Call_Back@@YIXXZ@4EA"),
+                              (0x0089E9B0, "?DAT_0089E9B0@@3JA")):
+                if bindings.get(label) != (va, 8):
+                    return objects
+                bindings[label] = va, 4
+        updated = reorder(raw, bindings, bounds)
+        if updated == raw:
+            return objects
+        copies[name] = updated
+    raw = owners["startup.obj"].read_bytes()
+    updated = pack(raw, startup, sorted(startup), 169, 162)
+    if updated == raw:
+        return objects
+    copies["startup.obj"] = updated
 
     directory = out / "stats-bss"
     directory.mkdir(parents=True, exist_ok=True)
