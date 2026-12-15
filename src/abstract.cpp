@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "abstract.h"
 #include "vector.h"
 #include "geometry.h"
-#include "abstract.h"
 #include "_rtti.h"
 #include "assert.h"
 #include "coord.h"

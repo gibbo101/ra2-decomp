@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "fog.h"
 #include "geometry.h"
 #include "_convert.h"
@@ -21,7 +22,6 @@
 #include "coord.h"
 #include "crc.h"
 #include "draw.h"
-#include "globals.h"
 #include "goptions.h"
 #include "house.h"
 #include "inline.h"
