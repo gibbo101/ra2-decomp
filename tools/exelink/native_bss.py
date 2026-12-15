@@ -993,6 +993,139 @@ def order_keyboard_block(raw, owner, entries):
     return raw
 
 
+# (Incoming offset, CD address, placement width) in recovered order.
+# The shorter NullMgr and ObjectType runs make room for the dialog records.
+DIALOG_BLOCKS = {
+    "nullmgr.obj": (
+        (8, 0xAC1270, 8), (16, 0xAC1278, 16), (32, 0xAC1288, 80), (112, 0xAC12D8, 8),
+        (128, 0xAC1300, 16), (168, 0xAC12E0, 8), (120, 0xAC12F0, 8), (200, 0xAC12F8, 8),
+        (144, 0xAC1310, 8), (0, 0xAC1318, 8), (152, 0xAC1320, 8), (184, 0xAC1328, 12),
+        (208, 0xAC1334, 4), (160, 0xAC1338, 8), (212, 0xAC1340, 4), (176, 0xAC1344, 4),
+    ),
+    "objtype.obj": (
+        (0, 0xAC13D0, 8), (8, 0xAC13D8, 16), (128, 0xAC13F0, 8), (24, 0xAC13F8, 8),
+        (32, 0xAC1418, 24), (56, 0xAC1430, 8), (140, 0xAC1438, 8), (64, 0xAC1440, 8),
+        (96, 0xAC1448, 8), (152, 0xAC1450, 12), (84, 0xAC145C, 4), (180, 0xAC1460, 4),
+        (80, 0xAC13E8, 4), (104, 0xAC1468, 8), (184, 0xAC1470, 4), (188, 0xAC1474, 4),
+        (92, 0xAC1478, 4), (88, 0xAC147C, 4), (176, 0xAC1480, 4), (136, 0xAC1484, 4),
+        (72, 0xAC1488, 1), (73, 0xAC1489, 1), (74, 0xAC148A, 1), (75, 0xAC148B, 5),
+        (168, 0xAC1400, 8), (112, 0xAC1408, 16),
+    ),
+    "ownrdraw.obj": (
+        (872, 0xAC1858, 56), (0, 0xAC1890, 4), (8, 0xAC1898, 8), (16, 0xAC18A0, 4),
+        (20, 0xAC18A4, 4), (32, 0xAC461C, 4), (36, 0xAC462C, 516), (584, 0xAC1CB8, 288),
+        (580, 0xAC48EC, 4), (552, 0xAC4610, 8), (560, 0xAC18B0, 16), (928, 0xAC18F8, 512),
+        (12208, 0xAC1AF8, 4), (1440, 0xAC1B00, 56), (576, 0xAC1B38, 4), (1552, 0xAC1B40, 8),
+        (1496, 0xAC1B48, 56), (1672, 0xAC4880, 4), (1560, 0xAC1B88, 8), (1568, 0xAC1B90, 4),
+        (1572, 0xAC1B94, 4), (1576, 0xAC1B98, 4), (1580, 0xAC1B9C, 4), (1584, 0xAC1BA0, 64),
+        (1648, 0xAC1CA8, 4), (1664, 0xAC4830, 8), (1652, 0xAC1CB4, 4), (1656, 0xAC4608, 4),
+        (24, 0xAC48E0, 8),
+    ),
+}
+
+
+def order_dialog_block(raw, owner, entries):
+    """Restore whole definitions, keeping the tooltip and surface cache in place."""
+    if owner not in DIALOG_BLOCKS:
+        return raw
+    old, new = {"nullmgr.obj": (216, 200), "objtype.obj": (192, 184),
+                "ownrdraw.obj": (12226, 12250)}[owner]
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1 or len(sections[0].data) != old or section_alignment(raw, sections[0].number) != 8:
+        return raw
+    symbols = sorted((s.value, normal_name(s.name)) for s in obj.symbols
+                     if s.section == sections[0].number and s.name != ".bss")
+    slots = {offset: name for offset, name in symbols}
+    bindings = {name: (va, width) for va, width, name in entries}
+    if (len(slots) != len(symbols) or len(bindings) != len(entries)
+            or len(symbols) != len(bindings) or set(slots.values()) != bindings.keys()):
+        return raw
+
+    ranges = sorted((va, va + width) for va, width in bindings.values())
+    if any(end > start for (_, end), (start, _) in zip(ranges, ranges[1:])):
+        return raw
+
+    # A placement slot may include alignment, but must never extend into its neighbour.
+    spans = [(offset, name, end) for (offset, name), end in zip(symbols, sorted(slots)[1:] + [old])]
+    if any(not 0 < bindings[name][1] <= end - offset for offset, name, end in spans):
+        return raw
+
+    targets = {}
+    cursor = 0
+    for offset, va, width in DIALOG_BLOCKS[owner]:
+        name = slots.get(offset)
+        if bindings.get(name) != (va, width):
+            return raw
+        if va in (0xAC12D8, 0xAC1300):
+            if name != ("_CELL_NONE" if va == 0xAC12D8 else "_COORD_NONE"):
+                return raw
+            width -= 4  # Drop only the alignment tail of Cell and Coord.
+        targets[name] = cursor, width
+        cursor += width
+        # Start the next aligned group after these partial slots.
+        if va in (0xAC1890, 0xAC461C, 0xAC462C, 0xAC48EC, 0xAC1AF8, 0xAC1B38, 0xAC4880, 0xAC1CA8):
+            cursor = (cursor + 7) & ~7
+
+    if owner == "ownrdraw.obj":
+        if (cursor != 1704 or bindings.get(slots.get(1680)) != (0xAC1CA0, 8)
+                or bindings.get(slots.get(1676)) != (0xAC4898, 4)
+                or bindings.get(slots.get(12052)) != (0xAC4620, 4)
+                or bindings.get(slots.get(12068)) != (0xAC4894, 4)
+                or bindings.get(slots.get(12072)) != (0xAC4628, 4)
+                or bindings.get(slots.get(12076)) != (0xAC489C, 4)
+                or bindings.get(slots.get(12212)) != (0xAC4624, 4)
+                or bindings.get(slots.get(12216)) != (0xAC184C, 4)):
+            return raw
+        # AltDisabledTextColor follows the ComboBox buffer. Its old slot
+        # and the one after DefaultBorderColor hold the two adjacent colors.
+        # Keep DisabledOverlayAlpha in the surface run and give CaretColor
+        # the four bytes vacated by AltDisabledBorderColor.
+        replacements = {12052: 12216, 12072: 1676, 12208: 12052, 12216: 12072}
+        for offset, name, end in spans:
+            if offset < 1680:
+                continue
+            if offset in replacements:
+                if end - offset != 4:
+                    return raw
+                name = slots[replacements[offset]]
+            targets[name] = offset + 24, end - offset
+    return reorder(raw, targets, (0, new, old))
+
+
+def stage_dialog_span(objects, out, by_owner):
+    """Move the NullMgr, ObjectType and OwnerDraw boundaries together or leave all three alone."""
+    paths = [p for p in objects if p.name in DIALOG_BLOCKS]
+    if [p.name for p in paths] != list(DIALOG_BLOCKS):
+        return objects
+    # An intervening alignment change could absorb the shift before OwnerDraw.
+    span = objects[objects.index(paths[0]):objects.index(paths[-1]) + 1]
+    expected = ("nullmgr.obj", "object.obj", "objtype.obj", "obscure.obj", "options.obj",
+                "overlay.obj", "overtype.obj", "ovrlight.obj", "ownrdraw.obj")
+    if tuple(p.name for p in span) != expected:
+        return objects
+    for path, size in zip(span, (None, 132, None, 0, 124, 212, 140, 456, None)):
+        if size is None:
+            continue
+        raw = path.read_bytes()
+        blocks = [(len(s.data), section_alignment(raw, s.number)) for s in CoffObject(raw).sections
+                  if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+        if blocks != ([(size, 8)] if size else []):
+            return objects
+    pending = {}
+    for path in paths:
+        raw = path.read_bytes()
+        ordered = order_dialog_block(raw, path.name, by_owner.get(path.name, ()))
+        if ordered == raw:
+            return objects
+        pending[path] = ordered
+    directory = out / "retail-dialogs"
+    directory.mkdir(parents=True, exist_ok=True)
+    for path, raw in pending.items():
+        (directory / path.name).write_bytes(raw)
+    return [directory / path.name if path in pending else path for path in objects]
+
+
 def stage_keyboard_span(objects, out, by_owner):
     """The keyboard alignment and shorter geometry tail keep WinFix fixed together."""
     if ([f.name for f in objects if f.name in KEYBOARD_SPAN] != list(KEYBOARD_SPAN)
@@ -1307,5 +1440,6 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     staged = order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
+    staged = stage_dialog_span(staged, out, by_owner)
     # Keyboard is a data-only object. Verify its order only after that pass.
     return stage_keyboard_span(staged, out, by_owner)
