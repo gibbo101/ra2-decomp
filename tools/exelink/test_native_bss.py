@@ -966,6 +966,55 @@ class NativeBSSTests(unittest.TestCase):
             retail.fill = lambda va, size: bytes(size)
             self.assertEqual(order_depth_storage(objects, out, {"symbols": rows}, retail), objects)
 
+    def test_cursor_and_depth_share_the_aligned_slot_before_abstract(self):
+        from native_bss import pair_cursor_depth
+
+        cursor = "?MouseCursor@@3PAVMouse@@A"
+        depth = "?DepthBuffer@@3PAVZBuffer@@A"
+        rows = [(0x887640, 4, cursor, "mouse.obj"), (0x887644, 4, depth, "_zbuffer.obj"),
+                (0x887648, 8, "_RAD_90", "abstract.obj")]
+
+        def make(name, size, flags=0xC0400080):
+            writer = ObjectWriter()
+            writer.sections.append((".bss", flags, bytes(size), [name], False))
+            if name == cursor:
+                writer.sections.append((".text", 0x60500020, bytes(4), ["_use"], False, [(0, cursor, REL_DIR32)]))
+            raw = bytearray(writer.build())
+            struct.pack_into("<I", raw, 40, 0)
+            table, = struct.unpack_from("<I", raw, 8)
+            for i, label, *_ in read_symbols(raw):
+                if label == name:
+                    struct.pack_into("<HB", raw, table + 18 * i + 14, 0, 3 if name == "_RAD_90" else 2)
+            return raw
+
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            paths = [out / (m + ".obj") for m in ("_winfix", "_zbuffer", "abstract", "mouse")]
+            winfix, zbuf, abstract, mouse = paths
+            winfix.write_bytes(make("_win", 144))
+            zbuf.write_bytes(make(depth, 4, 0xC0300080))
+            abstract.write_bytes(make("_RAD_90", 132))
+            mouse.write_bytes(make(cursor, 169))
+            before = [p.read_bytes() for p in paths]
+            result = pair_cursor_depth(paths, out, rows)
+            pair = CoffObject(result[1].read_bytes())
+            self.assertEqual(len(pair.sections[0].data), 8)
+            self.assertEqual({s.name: s.value for s in pair.symbols if s.section == 1 and s.name != ".bss"},
+                             {cursor: 0, depth: 4})
+            donor = CoffObject(result[3].read_bytes())
+            self.assertEqual(len(donor.sections[0].data), 169)
+            ref, = donor.sections[1].relocs
+            self.assertEqual(ref.symbol, CoffObject(before[3]).sections[1].relocs[0].symbol)
+            self.assertEqual((donor.by_index[ref.symbol].name, donor.by_index[ref.symbol].section), (cursor, 0))
+            self.assertEqual([p.read_bytes() for p in paths], before)
+            self.assertEqual(pair_cursor_depth(result, out, rows), result)
+            for incomplete in (rows[:-1], rows + [(0x887642, 2, "_other", "mouse.obj")]):
+                self.assertEqual(pair_cursor_depth(paths, out, incomplete), paths)
+            separated = [winfix, zbuf, out / "extra.obj", abstract, mouse]
+            self.assertEqual(pair_cursor_depth(separated, out, rows), separated)
+            winfix.write_bytes(make("_win", 140))
+            self.assertEqual(pair_cursor_depth(paths, out, rows), paths)
+
     def test_orders_surface_after_the_verified_script_boundary(self):
         with TemporaryDirectory() as directory:
             surface = Path(directory) / "_surface.obj"
