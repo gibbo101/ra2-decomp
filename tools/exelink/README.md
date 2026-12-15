@@ -123,6 +123,14 @@ The JSON field `data_layout.file_backed_gaps` lists uncovered retail spans in
 inside both the section's virtual extent and its raw file extent. The
 `original_bytes_without_source` totals still cover the full virtual extent.
 
+A gap describes coverage by the source-data placement. The native link can
+already contain those bytes. If a span contains nonzero data and occurs
+exactly once in the corresponding linked section, `unique_linked_va` gives
+that address. This byte match cannot establish which symbol supplied it.
+`debug_directory_bytes` counts any overlap with stored debug records,
+including records the stripped header no longer counts. Both fields are
+optional and leave coverage totals unchanged.
+
 At `c689851d` (grouped objects, `/OPT:NOREF`), no data symbol is at its original offset yet:
 
 | section | known | placed | in order | spacings exact | modules in order | modules with exact spacing |
@@ -284,10 +292,20 @@ uv run tools/exelink/retail_cd.py --native build/exelink/strict/strict.exe
 The native option removes the FPO and CodeView streams and writes the historical CD
 debug records. It keeps the linked code, game data, resources, and section extents. The SHA
 gate rejects the result while any native code, data, section layout, or resource
-bytes differ. Add `--compare orig/gamemd.exe` to report the differing file bytes and
-first mismatch in each CD section after metadata reconstruction. The comparison
+bytes differ. Add `--compare CD` (the CD 1.001 executable) to report the differing file
+bytes and first mismatch in each CD section after metadata reconstruction. The comparison
 checks the reference SHA-256 and counts header, section padding and trailer differences
 separately. A change in virtual size is reported even if the on-disk section bytes agree.
+With `--compare`, a link whose sections end elsewhere than the CD's is still measured: the
+metadata follows the link's own extent, and each section is compared from its own start in
+either file, with the length difference counted as differing bytes. The first line is the
+whole-file distance in bytes. The code section's line also counts the differing bytes that
+lie in an address of data in both files, and the last line names every PE header field that
+still differs.
+
+```sh
+uv run tools/exelink/retail_cd.py --native --compare orig/gamemd-retail.exe build/exelink/<name>/strict.exe
+```
 
 ## What the link found in the source
 
@@ -342,6 +360,13 @@ To see which direction layout moved across a batch of native links, run
 with maps for the current manifest. The JSON reports address movement and counts
 function pairs that gained or lost strict retail order. It compares pairs placed in
 both maps and lists missing or newly placed retail addresses separately.
+
+To distinguish displaced RTTI from a changed class hierarchy, run
+`uv run tools/exelink/compare_rtti.py baseline.exe candidate.exe [candidate2.exe ...]`.
+It finds classes through their vtable locators in each image and compares the
+hierarchy signature, flags, locator offsets and ordered base subobjects by type
+name. It ignores relocated addresses and reports missing or added classes.
+An exit status of 1 indicates differences and 2 indicates an unreadable input.
 
 To test grouping in a complete unpinned build, put one repository-relative C++
 source path per line in a file and run `build.py --group-text FILE`. Pass the

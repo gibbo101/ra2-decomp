@@ -10,6 +10,14 @@ from unittest.mock import patch
 import prepare
 
 
+class RttiTests(unittest.TestCase):
+    def test_unterminated_type_at_end_of_data(self):
+        from test_data_layout import pe
+        data = bytes(8) + b".?AVOne@@\0".ljust(16, b"\0") + b".?AVTruncated"
+        image = pe([(".rdata", 0x1000, bytes(8)), (".data", 0x2000, data)])
+        self.assertEqual(prepare.rtti_classes(image)["type_descriptors_without_locator"], [".?AVOne@@"])
+
+
 class BindingTests(unittest.TestCase):
     def test_ambiguous_binding_is_discarded_only_in_its_own_source(self):
         with tempfile.TemporaryDirectory() as tmp:

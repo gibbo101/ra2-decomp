@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Check link_diag's log parsing and symbol classification without Wine or retail bytes."""
 
+import io
 import json
 from pathlib import Path
 import struct
@@ -130,6 +131,35 @@ class LinkDiagTests(unittest.TestCase):
                 link_diag.main(["--strict", "--out", str(out), *extra])
         return rsps
 
+    def test_strict_link_does_not_report_a_previous_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "strict.map").write_text("previous image")
+            self.strict_rsp(out)
+            self.assertNotIn("layout", json.loads((out / "report.json").read_text()))
+
+    def test_retail_layout_warns_only_for_the_vc6_dxguid_contribution(self):
+        vc6 = """ 0002:00000000 _IID_IDirectDraw2          007f7000     DXGUID:guid3.obj
+ 0002:00000010 _IID_IDirect3D2            007f7010     DXGUID:guid31.obj
+ 0002:00000020 _IID_IDirect3DHALDevice    007f7020     DXGUID:guid34.obj
+ 0002:00000030 _IID_IDirect3DTexture2     007f7030     DXGUID:guid39.obj
+"""
+        sdk = " 0002:00000040 _CLSID_DirectDraw 007f7040 DXGUID:dxguid.obj\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "strict.map"
+            path.write_text(vc6)
+            with patch("sys.stderr", new_callable=io.StringIO) as err:
+                plain = link_diag.layout_report(path, [])
+                self.assertEqual(err.getvalue(), "")
+                self.assertEqual(link_diag.layout_report(path, [], retail_order=True), plain)
+                self.assertIn("4 of 391 retail GUIDs (6192 fewer .rdata bytes)", err.getvalue())
+                self.assertIn("RA2_DXGUID_LIB", err.getvalue())
+            for other in (sdk, vc6 + sdk, vc6.splitlines()[0], ""):
+                path.write_text(other)
+                with patch("sys.stderr", new_callable=io.StringIO) as err:
+                    link_diag.layout_report(path, [], retail_order=True)
+                    self.assertEqual(err.getvalue(), "")
+
     def test_retail_debug_keeps_codeview_in_the_image(self):
         with tempfile.TemporaryDirectory() as tmp:
             plain, = self.strict_rsp(Path(tmp))
@@ -156,10 +186,14 @@ class LinkDiagTests(unittest.TestCase):
             thunks = out / "native-crt/KERNEL32.LIB"
             with (patch.object(link_diag.paths, "WORK", Path(tmp)),
                   patch.object(link_diag.paths, "TAIL_LAYOUT", layout),
-                  patch.object(link_diag, "retail_object_order", return_value=[]),
+                  patch.object(link_diag, "stage_retail_inputs", return_value=[]) as inputs,
+                  patch.object(link_diag, "stage_retail_data", return_value=[]) as data,
+                  patch.object(link_diag.paths, "dxguid_override", return_value=None),
                   patch("native_resources.build", return_value=out / "resources.obj"),
                   patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
                 args, = self.strict_rsp(out, ["--retail-link"])
+            inputs.assert_called_once()
+            data.assert_called_once()
             self.assertEqual(crt.call_args.args[0], {"schema": 1})
             self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
             self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
@@ -240,7 +274,7 @@ class LinkDiagTests(unittest.TestCase):
             for path, symbols, sections in [
                 (left, [("cpu", 0)], [(".data", 0xC0300040, bytes(8), [])]),
                 (other, [("cpu", 0)], [(".text", 0x60300020, bytes(8), [])]),
-                (pooled, [("string", 0)], [(".data", 0xC0301040, bytes(8), [])]),
+                (pooled, [("??_C@pool", 0)], [(".data", 0xC0301040, bytes(8), [])]),
                 (right, [("??_R0?AVCodec@@@8", 0)], [(".data", 0xC0401040, bytes(8), [])]),
                 (table, [("first", 0), ("second", 8)], [(".data", 0xC0300040, bytes(16), [])]),
             ]:
@@ -254,13 +288,22 @@ class LinkDiagTests(unittest.TestCase):
             code = {left, other, pooled, right}
             placement = {"symbols": [
                 [".data", 0x100, 8, "cpu", "global", "cpu.obj"],
-                [".data", 0x100, 8, "string", "global", "pool.obj"],
+                [".data", 0x100, 8, "??_C@pool", "global", "pool.obj"],
                 [".data", 0x108, 8, "first", "global", "tables.obj"],
                 [".data", 0x110, 8, "second", "global", "tables.obj"],
                 [".data", 0x118, 8, "??_R0?AVCodec@@@8", "rtti", "codec.obj"],
             ]}
             self.assertEqual(link_diag.order_writable_objects(original, code, placement),
                              [left, other, pooled, table, right])
+            # An adjacent verified string must not be separated from the
+            # table by another object's alignment, even without data there.
+            placement["symbols"][1][4] = "string"
+            separated = [left, pooled, other, right, table]
+            self.assertEqual(link_diag.order_writable_objects(separated, code, placement),
+                             [left, pooled, table, other, right])
+            placement["symbols"][1][1:3] = [0x104, 4]
+            self.assertEqual(link_diag.order_writable_objects(separated, code, placement),
+                             [left, pooled, other, table, right])
             # The same owner and symbol sizes do not suffice if their offsets changed.
             placement["symbols"][3][1] += 1
             self.assertEqual(link_diag.order_writable_objects(original, code, placement), original)

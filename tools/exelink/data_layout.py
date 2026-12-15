@@ -48,7 +48,7 @@ DEBUG_TYPES = {1: "COFF", 2: "CodeView", 3: "FPO", 4: "MISC"}
 
 def normal_name(name):
     """A symbol name without the build-specific path and hash of an anonymous namespace."""
-    return ANONYMOUS.sub("?%@", name)
+    return ANONYMOUS.sub("?%@", name) if "?%" in name else name
 
 
 def owner_name(owner):
@@ -227,44 +227,71 @@ def code_references(obj, bases):
                 yield bases[sec.number] + rel.offset, normal_name(target.name), addend
 
 
-def object_symbols(objects, rows, image, *, members=(), contributions=(), references=None):
+def object_groups(objects, members):
+    """Only objects with the same map owner need to be in memory together."""
+    paths = defaultdict(list)
+    for path in objects:
+        paths[path.name.lower()].append(path)
+    for owner, group in paths.items():
+        yield owner, [CoffObject(path.read_bytes()) for path in group]
+    archives = defaultdict(list)
+    for owner, obj in members:
+        archives[owner].append(obj)
+    yield from archives.items()
+
+
+def object_symbols(objects, rows, image, *, members=(), definitions=None, contributions=(), references=None, bss_bases=None):
     """{(object, normal name): linked VA} for the data definitions of each object whose
     section's base the map or a relocation reveals."""
     listed = defaultdict(list)
     for owner, name, va in rows:
         listed[owner, name].append(va)
-    parsed = [(path.name.lower(), CoffObject(path.read_bytes())) for path in objects]
-    parsed.extend(members)
-    defined = Counter((owner, normal_name(sym.name)) for owner, obj in parsed
-                      for sym in {s.name: s for s in obj.symbols if s.section > 0}.values())
-    shared_by = defaultdict(set)
-    for (owner, name), n in defined.items():
-        if n > 1:
-            shared_by[owner].add(name)
-    owner_counts = Counter(owner for owner, _ in parsed)
-    found, ambiguous = {}, set()
-    for owner, obj in parsed:
-        shared = shared_by[owner]
-        bases = section_bases(obj, owner, listed, image, shared)
-        if references is not None and ":" not in owner:
-            references.extend(code_references(obj, bases))
-        if ":" in owner and owner_counts[owner] == 1:
-            archive_slots(obj, bases, contributions, image)
-            # libdata.section_piece labels the anonymous prefix before a named symbol
-            # with the input section number. LINK may have added a subgroup suffix.
-            for number, va in bases.items():
-                section = obj.sections[number - 1]
-                if section.name.split("$")[0] == ".rdata":
-                    found[owner, f".rdata[{number}]"] = va
-        for sym, sec in data_symbols(obj):
-            key = (owner, normal_name(sym.name))
-            if sym.section in bases and key[1] not in shared:
-                found.setdefault(key, bases[sym.section] + sym.value)
-            elif key[1] in shared:
-                ambiguous.add(key)
-    for key in ambiguous:
-        found.pop(key, None)
+    found = {}
+    for owner, group in object_groups(objects, members):
+        # Two files may share a basename. Different anonymous namespace paths
+        # within a single object can also collapse to the same normalized name.
+        defined = Counter(normal_name(name) for obj in group
+                          for name in {s.name for s in obj.symbols if s.section > 0})
+        shared = {name for name, count in defined.items() if count > 1}
+        for obj in group:
+            bases = section_bases(obj, owner, listed, image, shared)
+            if references is not None and ":" not in owner:
+                references.extend(code_references(obj, bases))
+            if ":" in owner and len(group) == 1:
+                archive_slots(obj, bases, contributions, image)
+                # libdata.section_piece labels the anonymous prefix before a named symbol
+                # with the input section number. LINK may have added a subgroup suffix.
+                for number, va in bases.items():
+                    section = obj.sections[number - 1]
+                    if section.name.split("$")[0] == ".rdata":
+                        found[owner, f".rdata[{number}]"] = va
+            for sym, sec in data_symbols(obj):
+                key = (owner, normal_name(sym.name))
+                if definitions is not None and ":" not in owner and not sec.name.startswith(".CRT"):
+                    kind = ".bss" if sec.flags & SCN_UNINITIALISED else sec.name.split("$")[0]
+                    definitions.append((owner, key[1], kind))
+                if sym.section in bases and key[1] not in shared:
+                    found.setdefault(key, bases[sym.section] + sym.value)
+                    if bss_bases is not None and sec.flags & SCN_UNINITIALISED:
+                        bss_bases.add((sec.name, bases[sym.section]))
     return found
+
+
+def linked_bss_start(image, contributions, bss_bases):
+    """Walk back from the first .bss group over earlier groups of its PE section (LINK keeps group
+    names after /MERGE) while a placed uninitialised COFF section proves each name and base."""
+    groups = sorted((va, name, size) for name, va, size in contributions if size)
+    for i, (va, name, size) in enumerate(groups):
+        if name.split("$")[0] != ".bss":
+            continue
+        for _, start, length, _, _ in image.sections:
+            if start <= va and va + size <= start + length:
+                for base, group, count in reversed(groups[:i]):
+                    if base < start or base + count > va or (group, base) not in bss_bases:
+                        break
+                    va = base
+                return va
+    return 0
 
 
 def locate(placed, rows, symbols):
@@ -291,13 +318,24 @@ def locate(placed, rows, symbols):
 
 
 def locate_aliases(placed, locations, references, rows, symbols, retail, image):
-    """Resolve missing project names from paired code operands when all function starts match."""
+    """Check renamed storage and return the proven definitions of split literals."""
+    # A literal COMDAT can have several retail addresses. A name-only
+    # fallback to another object can select the wrong copy after a split.
+    literals = defaultdict(set)
+    for sym in placed:
+        if sym["project"] and sym["kind"] in ("string", "float"):
+            literals[normal_name(sym["name"])].add(sym["va"])
     missing = defaultdict(list)
-    for i, (sym, (va, _)) in enumerate(zip(placed, locations)):
-        if va is None and sym["project"] and sym["kind"] in ("global", "vtable", "string"):
+    for i, (sym, (va, owner)) in enumerate(zip(placed, locations)):
+        if not sym["project"]:
+            continue
+        absent = va is None and sym["kind"] in ("global", "vtable", "string")
+        fallback = (sym["kind"] in ("string", "float") and va is not None
+                    and owner != owner_name(sym["object"]) and len(literals[normal_name(sym["name"])]) > 1)
+        if absent or fallback:
             missing[sym["va"]].append(i)
     if not missing:
-        return
+        return set()
 
     # Several objects can define the same COMDAT. Use the owner selected by LINK
     # when it appears in the map, and the object's own name for a private static.
@@ -309,8 +347,21 @@ def locate_aliases(placed, locations, references, rows, symbols, retail, image):
         if (va, name) in owners:
             listed[va, name].add(owner)
 
-    # A literal may have split into several copies. Reject conflicting targets,
-    # changed instructions and references with no identifiable data provider.
+    # Reject split-literal target conflicts, changed instructions and providerless references. A PUSH
+    # imm32 relocated after a pointer passes only intact and with both targets at known placements.
+    known = {(s["va"], va) for s, (va, _) in zip(placed, locations) if va is not None}
+    operands = {site for site, _, extra in references if not extra}
+
+    def same_suffix(site):
+        suffix = image.read(site + 4, 2)
+        original = retail.read(site + 4, 2)
+        if not suffix or not original:
+            return False
+        if suffix == original:
+            return True
+        return (suffix[0] == original[0] == 0x68 and site + 5 in operands
+                and (retail.dword(site + 5), image.dword(site + 5)) in known)
+
     targets = defaultdict(set)
     for site, name, addend in references:
         original = retail.dword(site)
@@ -321,27 +372,37 @@ def locate_aliases(placed, locations, references, rows, symbols, retail, image):
             continue
         pointer = image.dword(site)
         if (pointer is None or image.read(site - 2, 2) != retail.read(site - 2, 2)
-                or image.read(site + 4, 2) != retail.read(site + 4, 2)):
+                or not same_suffix(site)):
             targets[address].add(None)
             continue
         dest = (pointer - addend) & 0xFFFFFFFF
         providers = listed[dest, name] or owners[dest, name]
         if len(providers) == 1:
             provider, = providers
-            targets[address].add((dest, provider))
+            targets[address].add((dest, provider, name))
         else:
             targets[address].add(None)
 
+    confirmed = set()
     for address, indices in missing.items():
         matches = targets[address]
         if len(matches) != 1 or None in matches:
             continue
-        (dest, owner), = matches
+        (dest, owner, name), = matches
         for i in indices:
+            # Supersede a fallback only if the renamed copy has the
+            # expected owner. A private literal has no public map row.
+            split = locations[i][0] is not None
+            if split and (owner != owner_name(placed[i]["object"])
+                          or name == normal_name(placed[i]["name"])):
+                continue
             size = placed[i]["size"]
             expected = retail.read(address, size)
             if expected and any(expected) and expected == image.read(dest, size):
                 locations[i] = dest, owner
+                if split:
+                    confirmed.update((obj, name) for obj in owners[dest, name])
+    return confirmed
 
 
 def label(sym):
@@ -479,6 +540,34 @@ def scope_offsets(image, va, function):
         return None
     return first - function, second - function
 
+def compare_vtables(entries, retail, image, linked):
+    """Compare function targets inside vtables even when the tables have moved."""
+    slots = set()
+    matched = missing = 0
+    first = None
+    for original, address, sym in entries:
+        if sym["kind"] != "vtable":
+            continue
+        for offset in range(0, sym["size"] - 3, 4):
+            slot = original + offset
+            target = retail.dword(slot)
+            location = address + offset if address is not None else None
+            if target is None or target not in linked or (slot, location) in slots:
+                continue
+            slots.add((slot, location))
+            expected = linked[target]
+            actual = image.dword(location) if location is not None else None
+            if actual is None or not expected:
+                missing += 1
+            elif actual == expected:
+                matched += 1
+            elif first is None:
+                first = {"table": sym["name"], "offset": offset, "retail_slot": slot,
+                         "linked_slot": location, "expected": expected, "actual": actual}
+    return {"slots": len(slots), "matching": matched, "unresolved": missing,
+            "mismatched": len(slots) - matched - missing, "first_mismatch": first}
+
+
 def compare_initialisers(retail, image, contributions, linked, names):
     """Compare all retail registrations, including ones the pinned source-data link did not place."""
     _, start, _, _, raw_size = retail.section(".data")
@@ -578,8 +667,11 @@ def unknown_bytes(pieces, retail):
     return {name: retail.section(name)[2] - covered[name] for name in (".rdata", ".data") if retail.section(name)}
 
 
-def file_backed_gaps(pieces, retail):
-    """Find uncovered file-backed spans and count the nonzero bytes in each."""
+def file_backed_gaps(pieces, retail, image=None):
+    """Uncovered spans in the original. A unique byte match in the corresponding
+    linked section is a location hint only. Never count it as source coverage."""
+    debug = retail.base + retail.directories[6][0]
+    debug_end = debug + 28 * len(debug_entries(retail)["stored"])
     by_section = defaultdict(list)
     for section, va, size, *_ in pieces:
         if size > 0:
@@ -603,10 +695,23 @@ def file_backed_gaps(pieces, retail):
         if cursor < end:
             gaps.append((cursor, end))
 
+        linked = image.section(name) if image else None
+        if linked:
+            _, base, extent, offset, width = linked
+            limit = offset + min(extent, width)
         spans = []
         for lo, hi in gaps:
             size = hi - lo
-            spans.append({"address": lo, "size": size, "nonzero": size - retail.read(lo, size).count(0)})
+            data = retail.read(lo, size)
+            span = {"address": lo, "size": size, "nonzero": size - data.count(0)}
+            overlap = min(hi, debug_end) - max(lo, debug)
+            if overlap > 0:
+                span["debug_directory_bytes"] = overlap
+            if linked and span["nonzero"]:
+                pos = image.data.find(data, offset, limit)
+                if pos >= 0 and image.data.find(data, pos + 1, limit) < 0:
+                    span["unique_linked_va"] = base + pos - offset
+            spans.append(span)
         spans.sort(key=lambda span: (-span["nonzero"], span["address"]))
         result[name] = {"bytes": sum(span["size"] for span in spans),
                         "nonzero": sum(span["nonzero"] for span in spans),
@@ -614,17 +719,12 @@ def file_backed_gaps(pieces, retail):
     return result
 
 
-def unmeasured(objects, known):
+def unmeasured(definitions, known):
     """Data definitions of the project's objects that the original's placement does not name:
     {section: count} and the most frequent names."""
     count, names = Counter(), Counter()
-    for path in objects:
-        owner = path.name.lower()
-        for sym, sec in data_symbols(CoffObject(path.read_bytes())):
-            name = normal_name(sym.name)
-            if sec.name.startswith(".CRT") or (owner, name) in known or name in known:
-                continue
-            group = ".bss" if sec.flags & SCN_UNINITIALISED else sec.name.split("$")[0]
+    for owner, name, group in definitions:
+        if (owner, name) not in known and name not in known:
             count[group] += 1
             names[group + " " + name.replace("?%@", "")] += 1
     return dict(count.most_common()), names.most_common(SAMPLES)
@@ -634,11 +734,14 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     """Data layout of an unpinned link against the original. `placement` is a source-data link's
     placement.json; `linked` maps each manifest function's original address to its linked address."""
     retail, image = Image(retail_data), Image(image_data)
-    contributions, rows = read_map(map_text)
-    _, qualified_rows = read_map(map_text, qualify_libraries=True)
+    contributions, qualified_rows = read_map(map_text, qualify_libraries=True)
+    rows = [(owner.rpartition(":")[2], name, va) for owner, name, va in qualified_rows]
+    definitions = []
     references = [] if linked and all(va == target for va, target in linked.items()) else None
-    symbols = object_symbols(objects, qualified_rows, image, members=library_objects(archives, qualified_rows),
-                             contributions=contributions, references=references)
+    bss_bases = set()
+    symbols = object_symbols(objects, qualified_rows, image, definitions=definitions,
+                             members=library_objects(archives, qualified_rows),
+                             contributions=contributions, references=references, bss_bases=bss_bases)
     project = {p.name.lower() for p in objects}
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
@@ -649,14 +752,15 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     initialised_end = max((s["va"] + s["size"] for s in ordinary if s["kind"] != "bss" and s["va"] >= data_start),
                           default=data_start)
     retail_bss = min((s["va"] for s in ordinary if s["kind"] == "bss" and s["va"] >= initialised_end), default=0)
-    linked_bss = next((va for name, va, _ in contributions if name == ".bss"), 0)
+    linked_bss = linked_bss_start(image, contributions, bss_bases)
     starts = {".rdata": (retail.section(".rdata")[1], image.section(".rdata")[1] if image.section(".rdata") else 0),
               ".data": (data_start, image.section(".data")[1] if image.section(".data") else 0),
               ".bss": (retail_bss, linked_bss)}
     groups, moved = defaultdict(list), 0
     locations = locate(ordinary, rows, symbols)
+    confirmed = set()
     if references:
-        locate_aliases(ordinary, locations, references, rows, symbols, retail, image)
+        confirmed = locate_aliases(ordinary, locations, references, rows, symbols, retail, image)
     for sym, (va, owner) in zip(ordinary, locations):
         group = ".rdata" if sym["va"] < data_start else ".bss" if retail_bss and sym["va"] >= retail_bss else ".data"
         groups[group].append((sym["va"], va, sym))
@@ -664,16 +768,18 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     names = defaultdict(list)
     for owner, name, va in rows:
         names[va].append(f"{owner}:{name}")
-    known = {(owner_name(s["object"]), normal_name(s["name"])) for s in placed} | {normal_name(s["name"]) for s in placed}
+    confirmed.update((owner_name(s["object"]), normal_name(s["name"])) for s in placed)
+    known = confirmed | {normal_name(s["name"]) for s in placed}
     known.update((owner, native_name) for (owner, _), (native_name, _) in scopes.items())
-    counts, common = unmeasured(objects, known)
+    counts, common = unmeasured(definitions, known)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
             "supplied_by_other_object": moved,
+            "vtable_targets": compare_vtables(groups[".rdata"], retail, image, linked),
             "initialisers": compare_initialisers(retail, image, contributions, linked, names),
             "imports": compare_imports(retail, image),
             "import_thunks": compare_thunks(thunks, rows, image),
             "headers": headers(retail, image),
             "original_bytes_without_source": unknown_bytes(placement.get("pieces", ()), retail),
-            "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail),
+            "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail, image),
             "project_data_without_original_address": counts,
             "project_data_without_original_address_common": common}

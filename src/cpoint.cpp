@@ -4,8 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "rect.h"
 #include "cpoint.h"
+#include "rect.h"
 #include "globals.h"
 #include "geometry.h"
 #include "scenario.h"

@@ -51,8 +51,7 @@ MISC_TRAILER = struct.pack("<III260s", 1, 272, 0, b"tsun.dbg\0SUN.exe")
 CD_DEBUG_STREAMS = ((4, len(MISC_TRAILER)), (3, 310320), (2, 30221832))
 
 
-def debug_descriptors():
-    offset = MAPPED_END
+def debug_descriptors(offset=MAPPED_END):
     entries = []
     for kind, width in CD_DEBUG_STREAMS:
         entries.append(DEBUG_ENTRY.pack(0, TIMESTAMP, 0, 0, kind, width, 0, offset))
@@ -60,9 +59,9 @@ def debug_descriptors():
     return b"".join(entries)
 
 
-def native_debug_offset(pe, image, rdata):
+def native_debug_offset(pe, image, rdata, end_raw=MAPPED_END):
     """Validate the three consecutive external streams written by VC6 LINK."""
-    if pe.get_overlay_data_start_offset() != MAPPED_END:
+    if pe.get_overlay_data_start_offset() != end_raw:
         raise ValueError("expected the native CD 1.001 debug overlay")
     debug = pe.OPTIONAL_HEADER.DATA_DIRECTORY[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_DEBUG"]]
     offset = debug.VirtualAddress - rdata.VirtualAddress
@@ -70,7 +69,7 @@ def native_debug_offset(pe, image, rdata):
             or offset + debug.Size > rdata.SizeOfRawData):
         raise ValueError("expected three LINK debug records in .rdata")
     start = rdata.PointerToRawData + offset
-    cursor = MAPPED_END
+    cursor = end_raw
     for index, (expected_kind, _) in enumerate(CD_DEBUG_STREAMS):
         entry = DEBUG_ENTRY.unpack_from(image, start + index * DEBUG_ENTRY.size)
         flags, stamp, major, minor, kind, width, rva, offset = entry
@@ -87,12 +86,14 @@ def native_debug_offset(pe, image, rdata):
     return start
 
 
-def reconstruct_metadata(image, *, native=False):
-    """Finish the CD release envelope while keeping the linked program bytes."""
+def reconstruct_metadata(image, *, native=False, any_extent=False):
+    """Finish the CD release envelope while keeping the linked program bytes.
+
+    With any_extent, the envelope follows the image's own section extent instead of the CD's."""
     with pefile.PE(data=image, fast_load=True) as pe:
         first_raw = min(s.PointerToRawData for s in pe.sections if s.SizeOfRawData)
         end_raw = max(s.PointerToRawData + s.SizeOfRawData for s in pe.sections if s.SizeOfRawData)
-        if first_raw != 0x1000 or end_raw != MAPPED_END:
+        if first_raw != 0x1000 or (end_raw != MAPPED_END and not any_extent):
             mode = "native" if native else "pinned"
             raise ValueError(f"expected the {mode} CD 1.001 section layout")
         rdata = next((s for s in pe.sections if s.Name.rstrip(b"\0") == b".rdata"), None)
@@ -103,14 +104,14 @@ def reconstruct_metadata(image, *, native=False):
             raise ValueError("missing PE debug directory slot")
         debug = pe.OPTIONAL_HEADER.DATA_DIRECTORY[debug_index]
 
-        payload = image[first_raw:MAPPED_END]
-        descriptors = debug_descriptors()
+        payload = image[first_raw:end_raw]
+        descriptors = debug_descriptors(end_raw)
         if native:
-            start = native_debug_offset(pe, image, rdata) - first_raw
+            start = native_debug_offset(pe, image, rdata, end_raw) - first_raw
             payload = payload[:start] + descriptors + payload[start + len(descriptors):]
             debug_rva = debug.VirtualAddress
         else:
-            if len(image) != MAPPED_END or pe.get_overlay_data_start_offset() is not None:
+            if len(image) != end_raw or pe.get_overlay_data_start_offset() is not None:
                 raise ValueError("expected the pinned CD 1.001 section layout without a trailer")
             data = rdata.get_data()
             directory = descriptors[:DEBUG_ENTRY.size]
@@ -137,43 +138,104 @@ def reconstruct_metadata(image, *, native=False):
     return (dos + rich + header).ljust(first_raw, b"\0") + payload + MISC_TRAILER
 
 
+def count_differences(actual, expected):
+    """Differing bytes over the common length plus the length difference, and the first one."""
+    count = sum(a != b for a, b in zip(actual, expected)) + abs(len(actual) - len(expected))
+    if not count:
+        return 0, None
+    first = next((i for i, (a, b) in enumerate(zip(actual, expected)) if a != b),
+                 min(len(actual), len(expected)))
+    return count, first
+
+
+def address_bytes(actual, expected, low, high):
+    """Count differing bytes inside a dword that holds an address in [low, high) in both images."""
+    count = 0
+    for i in range(min(len(actual), len(expected))):
+        if actual[i] != expected[i] and any(
+                low <= int.from_bytes(actual[s:s + 4], "little") < high
+                and low <= int.from_bytes(expected[s:s + 4], "little") < high
+                for s in range(max(i - 3, 0), i + 1)):
+            count += 1
+    return count
+
+
+def structure_fields(structure, prefix):
+    for keys in structure.__keys__:
+        yield prefix + keys[0], getattr(structure, keys[0])
+
+
+def header_fields(pe):
+    """Every PE header value, with data directories and sections keyed by name."""
+    fields = dict(structure_fields(pe.DOS_HEADER, ""))
+    fields.update(structure_fields(pe.FILE_HEADER, ""))
+    fields.update((k, v) for k, v in structure_fields(pe.OPTIONAL_HEADER, "") if k != "DATA_DIRECTORY")
+    for entry in pe.OPTIONAL_HEADER.DATA_DIRECTORY:
+        name = entry.name.replace("IMAGE_DIRECTORY_ENTRY_", "")
+        fields.update(structure_fields(entry, f"directory {name}."))
+    for section in pe.sections:
+        name = section.Name.rstrip(b"\0").decode("ascii", "replace")
+        fields.update((k, v) for k, v in structure_fields(section, f"{name}.") if not k.endswith(".Name"))
+    return fields
+
+
 def file_differences(result, reference):
-    """Count actual file differences using the CD's raw section boundaries."""
+    """Count file differences, comparing each section from its own start in either file."""
     lines = []
     total = 0
 
-    def compare(label, start, end):
+    def compare(label, actual, expected, base, data_range=None):
         nonlocal total
-        actual, expected = result[start:end], reference[start:end]
-        if actual == expected:
-            return
-        count = sum(a != b for a, b in zip(actual, expected))
-        first = next(i for i, (a, b) in enumerate(zip(actual, expected)) if a != b)
-        lines.append(f"{label}: differing bytes {count}, first file offset 0x{start + first:X}")
-        total += count
+        count, first = count_differences(actual, expected)
+        if count:
+            line = f"{label}: differing bytes {count}, first file offset 0x{base + first:X}"
+            if data_range:
+                line += f", {address_bytes(actual, expected, *data_range)} in data addresses"
+            lines.append(line)
+            total += count
 
     with pefile.PE(data=reference, fast_load=True) as cd, pefile.PE(data=result, fast_load=True) as linked:
-        sizes = {s.Name: s.Misc_VirtualSize for s in linked.sections}
-        cursor = 0
+        ours = {s.Name: s for s in linked.sections}
+        cd_end = linked_end = 0
+        base = cd.OPTIONAL_HEADER.ImageBase
         for section in sorted(cd.sections, key=lambda s: s.PointerToRawData):
             name = section.Name.rstrip(b"\0").decode("ascii")
             start = section.PointerToRawData
             end = start + section.SizeOfRawData
-            body_end = min(end, start + section.Misc_VirtualSize)
-            compare("headers" if cursor == 0 else "section gap", cursor, start)
-            compare(name, start, body_end)
-            compare(name + " padding", body_end, end)
-            if section.Name in sizes and sizes[section.Name] != section.Misc_VirtualSize:
-                lines.append(f"{name} virtual size: {sizes[section.Name]} (CD {section.Misc_VirtualSize})")
-            cursor = end
-        compare("trailer", cursor, len(reference))
+            body = min(section.SizeOfRawData, section.Misc_VirtualSize)
+            mine = ours.pop(section.Name, None)
+            here = mine.PointerToRawData if mine else len(result)
+            there = here + (mine.SizeOfRawData if mine else 0)
+            if cd_end == 0:
+                compare("headers", result[:here], reference[:start], 0)
+            else:
+                compare("section gap", result[linked_end:here], reference[cd_end:start], cd_end)
+            code = section.Characteristics & pefile.SECTION_CHARACTERISTICS["IMAGE_SCN_CNT_CODE"]
+            data_range = (base + section.VirtualAddress + section.Misc_VirtualSize,
+                          base + cd.OPTIONAL_HEADER.SizeOfImage) if code else None
+            compare(name, result[here:min(here + body, there)], reference[start:start + body], start, data_range)
+            compare(name + " padding", result[here + body:there], reference[start + body:end], start + body)
+            if mine and mine.Misc_VirtualSize != section.Misc_VirtualSize:
+                lines.append(f"{name} virtual size: {mine.Misc_VirtualSize} (CD {section.Misc_VirtualSize})")
+            cd_end, linked_end = end, max(linked_end, there)
+        for name, extra in ours.items():
+            compare(name.rstrip(b"\0").decode("ascii") + " (not in CD)",
+                    result[extra.PointerToRawData:extra.PointerToRawData + extra.SizeOfRawData], b"", 0)
+        compare("trailer", result[linked_end:], reference[cd_end:], cd_end)
+        expected, actual = header_fields(cd), header_fields(linked)
+        show = lambda value: f"0x{value:X}" if isinstance(value, int) else repr(value)
+        fields = [f"{k} {show(actual[k])} (CD {show(v)})" if k in actual else f"{k} missing"
+                  for k, v in expected.items() if actual.get(k) != v]
+        fields += [f"{k} not in CD" for k in actual if k not in expected]
+    if fields:
+        lines.append("header fields that differ: " + ", ".join(fields))
     return "\n".join([f"{total} differing file bytes after CD metadata reconstruction", *lines])
 
 
 def reconstruct(image, *, native=False, reference=None):
     if reference is not None and hashlib.sha256(reference).hexdigest() != RETAIL_SHA256:
         raise ValueError("comparison requires the original CD 1.001 executable")
-    result = reconstruct_metadata(image, native=native)
+    result = reconstruct_metadata(image, native=native, any_extent=reference is not None)
     digest = hashlib.sha256(result).hexdigest()
     if digest != RETAIL_SHA256:
         message = f"whole-file SHA-256 {digest}, expected {RETAIL_SHA256}"

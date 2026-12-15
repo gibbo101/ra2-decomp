@@ -6,7 +6,7 @@ import struct
 
 import paths
 from coff import CoffObject
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, SCN_LNK_COMDAT, read_symbols
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, read_symbols
 from hybrid import Retail
 from native_comdats import reorder
 
@@ -96,6 +96,37 @@ def retire_copies(raw, wanted):
     return bytes(result)
 
 
+def order_game_dialog(raw, read):
+    """Keep the country and ping pointer block after the game dialog strings."""
+    obj = CoffObject(raw)
+    data = [s for s in obj.sections if s.name == ".data" and s.data]
+    if len(data) != 1 + 15 + 51:
+        return raw
+    pointers, filenames, labels = data[0], data[1:16], data[16:]
+    if (pointers.flags != 0xC0300040 or pointers.data != bytes(60)
+            or len(pointers.relocs) != 15):
+        return raw
+
+    # VC6 emits the filename literals in reverse pointer order. Check them
+    # before retiring the copies also emitted by OwnerDraw.
+    strings = literals(raw)
+    for i, (reloc, literal) in enumerate(zip(pointers.relocs, reversed(filenames))):
+        if (literal.number not in strings or reloc.offset != 4 * i
+                or reloc.type != REL_DIR32 or reloc.symbol != strings[literal.number][1]):
+            return raw
+        address, = struct.unpack("<I", read(0x00844AE8 + reloc.offset, 4))
+        if not 0x00835C90 <= address < 0x008363B8 or read(address, len(literal.data)) != literal.data:
+            return raw
+
+    # STT:PlayerSideYuriCountry through GUI:NoneAsSymbols, including alignment.
+    if any(s.number not in strings for s in labels):
+        return raw
+    block = b"".join(s.data + bytes(-len(s.data) % 4) for s in labels)
+    if len(block) != 0x00822C0C - 0x008228AC or block != read(0x008228AC, len(block)):
+        return raw
+    return reorder(raw, obj, [[s.number for s in data[1:]] + [pointers.number]])
+
+
 def order_dialog_literals(raw, read):
     """Group the OwnerDraw dialog diagnostics ahead of the filename pools."""
     # The first four strings form a single 64-byte CD sequence. The movie
@@ -154,7 +185,10 @@ def stage(objects, out):
         run = match_pool(available, *pool, retail.fill)
         if not run:
             return objects
-        changed = retire_copies(path.read_bytes(), run)
+        raw = path.read_bytes()
+        if donor == "gdlgsupp.obj":
+            raw = order_game_dialog(raw, retail.fill)
+        changed = retire_copies(raw, run)
         if changed is None:
             return objects
         changes[path] = changed

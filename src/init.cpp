@@ -224,6 +224,7 @@ void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
+namespace Game { bool bVideoBackBuffer = true; }
 int AudioAllowed = 1;
 ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
@@ -2555,7 +2556,7 @@ BOOL CALLBACK Version_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F520);
 			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F394);
 			Get_CPU_Type(cpu_type, mmx, NULL, 0);
-			sprintf(buffer, "MMX %s, Vendor: %s", mmx ? "Yes" : "No", "Not available");
+			sprintf(buffer, "MMX %s, Vendor: %s", mmx ? "Yes" : "No", &VendorID);
 			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
 
 			Get_Language_Version(buffer);
@@ -4340,8 +4341,6 @@ void Execute_Command(char const * name)
 		}
 	}
 }
-
-namespace Game { bool bVideoBackBuffer = true; }
 
 static inline int System_Memory_Flag(bool system_memory)
 {

@@ -5,8 +5,8 @@
 
 #include <windows.h>
 #include "always.h"
-#include "geometry.h"
 #include "bomblist.h"
+#include "geometry.h"
 
 BombListClass BombListInstance;
 

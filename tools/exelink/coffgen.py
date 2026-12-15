@@ -157,7 +157,7 @@ class ObjectWriter:
 
 def read_symbols(data):
     """[(index, name, value, section, storage_class, naux)] of a COFF object."""
-    nsec, symptr, nsyms = struct.unpack_from("<H", data, 2)[0], *struct.unpack_from("<II", data, 8)
+    symptr, nsyms = struct.unpack_from("<II", data, 8)
     strtab = symptr + nsyms * 18
     out, i = [], 0
     while i < nsyms:
@@ -335,7 +335,7 @@ def absolutise_symbols(data, mapping):
     {name: va} turned into absolute symbols at va. Only definitions in
     non-COMDAT, non-code sections are changed; their storage stays in the object
     unused, and every relocation against the symbol now resolves to va."""
-    nsec, symptr, nsyms = struct.unpack_from("<H", data, 2)[0], *struct.unpack_from("<II", data, 8)
+    symptr, = struct.unpack_from("<I", data, 8)
     out, count = bytearray(data), 0
     for idx, name, value, section, scl, _ in read_symbols(data):
         if section <= 0 or scl != CLASS_EXTERNAL or name not in mapping:

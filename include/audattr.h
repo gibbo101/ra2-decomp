@@ -20,8 +20,8 @@ struct AudioAttribs
 	unsigned : 32;
 	unsigned : 32;
 	AudioLevel PanPosition;
-	unsigned : 32;
-	unsigned : 32;
+	unsigned __int64 : 64;
+	unsigned __int64 : 64;
 };
 
 #define AUDIO_LEVEL_APPLY(l, v) ((unsigned)((v) * ((unsigned)(l)->level >> AUDIO_LEVEL_SCALE)) >> 14)

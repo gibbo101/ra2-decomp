@@ -866,7 +866,7 @@ address,size,symbol,library,object
 0x007D9FCA,295,__flswbuf,LIBCMT.LIB,_flswbuf.obj
 0x007DA0F1,453,___crtGetStringTypeW,LIBCMT.LIB,w_str.obj
 0x007DA2B6,521,___crtLCMapStringW,LIBCMT.LIB,w_map.obj
-0x007DA4BF,48,_wcsncnt,LIBCMT.LIB,w_cmp.obj
+0x007DA4BF,48,_wcsncnt,LIBCMT.LIB,w_map.obj
 0x007DA4EF,35,_fgetwc,LIBCMT.LIB,fgetwc.obj
 0x007DA512,241,__getwc_lk,LIBCMT.LIB,fgetwc.obj
 0x007DA603,11,_getwc,LIBCMT.LIB,fgetwc.obj
@@ -879,7 +879,7 @@ address,size,symbol,library,object
 0x007DABAC,103,_copy_environ,LIBCMT.LIB,setenv.obj
 0x007DAC13,89,__chsize,LIBCMT.LIB,chsize.obj
 0x007DAC6C,293,__chsize_lk,LIBCMT.LIB,chsize.obj
-0x007DAD91,17,__tell,LIBCMT.LIB,tell.obj
+0x007DAD91,17,__ismbbkalnum,LIBCMT.LIB,ismbbyte.obj
 0x007DADA2,17,__ismbbkprint,LIBCMT.LIB,ismbbyte.obj
 0x007DADB3,17,__ismbbkpunct,LIBCMT.LIB,ismbbyte.obj
 0x007DADC4,20,__ismbbalnum,LIBCMT.LIB,ismbbyte.obj
@@ -1015,7 +1015,7 @@ address,size,symbol,library,object
 0x007DD3F2,33,__ungetch,LIBCMT.LIB,getch.obj
 0x007DD413,33,__ungetch_lk,LIBCMT.LIB,getch.obj
 0x007DD434,192,__getextendedkeycode,LIBCMT.LIB,getch.obj
-0x007DD4F4,17,__execlp,LIBCMT.LIB,execlp.obj
+0x007DD4F4,17,__cprintf,LIBCMT.LIB,cprintf.obj
 0x007DD505,1837,_output,LIBCMT.LIB,cprintf.obj
 0x007DDC32,26,_write_char,LIBCMT.LIB,cprintf.obj
 0x007DDC4C,44,_write_multi_char,LIBCMT.LIB,cprintf.obj

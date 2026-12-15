@@ -882,7 +882,6 @@ static void Check_Mirror(void)
 unsigned short SentCommandCount;
 extern int SentFrameSyncCount;
 
-int __fastcall Send_Packets(ConnManClass *net, char *multi_packet_buf, int multi_packet_max, int max_ahead, int my_sent);
 int __fastcall Process_Receive_Packet(ConnManClass *net, char *multi_packet_buf, int id, int packetlen, FrameSyncStruct *their, BasicTimerClass<SystemTimerClass> *timer);
 static int Breakup_Receive_Packet(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
@@ -1933,8 +1932,6 @@ void ListBox_Trim(HWND listbox)
 	ListBox_SetTopIndex(listbox, string_count - 1);
 }
 
-void __fastcall Cast_Kick_Vote(int kicker, int kickee);
-
 static HWND Reconnect_Message_List(HWND dialog)
 {
 	return GetDlgItem(dialog, 0x651);
@@ -2026,12 +2023,8 @@ void Reset_Ping_Counters(void)
 }
 
 extern unsigned char DAT_00A8F900;
-extern bool ConnectionLost;
-void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Destroy_Connection(int id, int error);
 
-extern int g_PingsSent;
-extern int g_PingsReceived;
 int DAT_00B04890;
 extern char g_GameServerHost[];
 
@@ -3164,7 +3157,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, 0, 0);
-	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
+	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", &VendorID);
 
 	fprintf(fp, "Frames: %d\n", Frame);
 	fprintf(fp, "Average FPS: %d\n", FPSCounter::TotalTimeElapsed != 0 ? FPSCounter::TotalFramesElapsed / FPSCounter::TotalTimeElapsed : 0);
@@ -4229,7 +4222,7 @@ void __fastcall Write_Sync_File(int slot, EventClass *ev)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, 0, 0);
-	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
+	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", &VendorID);
 
 	fprintf(fp, "Frames: %d\n", Frame);
 	fprintf(fp, "Average FPS: %d\n", FPSCounter::TotalTimeElapsed != 0 ? FPSCounter::TotalFramesElapsed / FPSCounter::TotalTimeElapsed : 0);

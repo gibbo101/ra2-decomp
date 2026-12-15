@@ -5,8 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "globals.h"
 #include "geometry.h"
+#include "object.h"
+#include "globals.h"
 #include "animtype.h"
 #include "_mixfile.h"
 #include "_rules.h"

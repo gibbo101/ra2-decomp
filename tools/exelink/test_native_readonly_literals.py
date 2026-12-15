@@ -16,6 +16,42 @@ from place_reconstructed import Object
 
 
 class NativeReadonlyLiteralTests(unittest.TestCase):
+    def test_bounce_order_requires_all_six_operands_and_their_original_values(self):
+        from native_readonly_literals import BOUNCE_LITERALS, order_bounce
+
+        writer = ObjectWriter()
+        retail, starts = {}, {}
+        for i in (2, 3, 0, 1):
+            name, width, address, function, uses = BOUNCE_LITERALS[i]
+            retail[address] = bytes([i + 1]) * width
+            flags = 0x40301040 if width == 4 else 0x40401040
+            writer.sections.append((".rdata", flags, retail[address], [name], True, ()))
+            starts[function] = min(starts.get(function, uses[0] - 2), uses[0] - 2)
+        for function, begin in starts.items():
+            sites = [(a, name, addr) for name, _, addr, fn, uses in BOUNCE_LITERALS
+                     if fn == function for a in uses]
+            data = bytearray(max(a for a, _, _ in sites) - begin + 6)
+            for a, name, addr in sites:
+                retail[a - 2] = bytes(2) + struct.pack("<I", addr) + bytes(2)
+            writer.add_code_comdat([function], len(data), fill=data,
+                                   relocs=[(a - begin, name, REL_DIR32) for a, name, _ in sites])
+        obj = Object(writer.build())
+        for name, *_ in BOUNCE_LITERALS:
+            struct.pack_into("<H", obj.records[obj.externals[name].index], 14, 0)
+        raw = obj.build()
+
+        def read(a, n):
+            return retail[a][:n]
+
+        ordered = order_bounce(raw, starts, read)
+        self.assertEqual([s.data for s in Object(ordered).coff.sections if s.name == ".rdata"],
+                         [retail[addr] for _, _, addr, _, _ in BOUNCE_LITERALS])
+        self.assertEqual(order_bounce(ordered, starts, read), ordered)
+        for address, old in list(retail.items()):
+            retail[address] = bytes(len(old))
+            self.assertEqual(order_bounce(raw, starts, read), raw)
+            retail[address] = old
+
     def check_operand(self, kind=REL_DIR32, addend=0, old="pooled", target=0x007ED778):
         # Grouped code has an offset inside the section as well as the offset
         # from the retail function start. Check that both are used.
@@ -104,7 +140,11 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
             self.assertEqual(stage([cell, other]).data, Object(raw).data)
             self.assertEqual(stage([cell], private_reference=True).data, Object(raw).data)
             result = stage([cell])
-            self.assertEqual(result.data[1:], [filenames, filenames[:8]])
+            self.assertEqual(result.data[1:], [filenames, b""])
+            self.assertEqual((result.coff.by_index[private].section, result.coff.by_index[private].value), (2, 0))
+            for section in result.coff.sections[1:]:
+                aux = result.records[result.section_definition(section).index + 1]
+                self.assertEqual(struct.unpack_from("<I", aux)[0], len(section.data))
             self.assertEqual((result.coff.by_index[label].section, result.coff.by_index[label].value), (2, 8))
             self.assertEqual(result.relocations[0], [(2, label, REL_DIR32)])
 
@@ -135,6 +175,34 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         obj = Object(bytes(raw))
         self.assertFalse(move_readonly_after(obj, 1, 3))
         self.assertEqual(obj.build(), raw)
+
+    def test_vein_probability_follows_geometry_only_for_verified_input(self):
+        from native_readonly_literals import place_vein_probability
+        function = "?AI@VeinholeMonsterClass@@UAEXXZ"
+        literal = "__real@8@3ff783126e978d4fe000"
+        address, target = 0x0074CF8B, 0x007F6620
+        geometry = struct.pack("<dd", 60, 0.017453292519943295)
+        value = struct.pack("<d", 0.004)
+        writer = ObjectWriter()
+        writer.sections.append((".rdata", 0x40400040, geometry, [], False, ()))
+        writer.sections.append((".rdata", 0x40401040, bytes(8), ["_other"], True, ()))
+        writer.add_code_comdat([function], 8, fill=bytes(8), relocs=[(2, literal, REL_DIR32)])
+        writer.sections.append((".rdata", 0x40401040, value, [literal], True, ()))
+        obj = Object(writer.build())
+        struct.pack_into("<H", obj.records[obj.externals[literal].index], 14, 0)
+        raw = obj.build()
+        retail = {address - 2: bytes(2) + struct.pack("<I", target) + bytes(2),
+                  target: value, target - 16: geometry}
+        starts = {function: address - 2}
+        read = lambda va, size: retail[va][:size]
+        moved = place_vein_probability(raw, starts, read)
+        self.assertEqual([s.data for s in Object(moved).coff.sections if s.name == ".rdata"],
+                         [geometry, value, bytes(8)])
+        self.assertEqual(place_vein_probability(moved, starts, read), moved)
+        for va, expected in list(retail.items()):
+            retail[va] = bytes(len(expected))
+            self.assertEqual(place_vein_probability(raw, starts, read), raw)
+            retail[va] = expected
 
     def test_smoke_decay_precedes_geometry_only_for_the_retail_operand(self):
         function = "?Smoke_AI@ParticleSystemClass@@AAEXXZ"

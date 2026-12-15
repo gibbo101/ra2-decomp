@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
+from contextlib import redirect_stderr
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 import struct
@@ -66,6 +68,22 @@ class NativeCallbackTests(unittest.TestCase):
         self.assertEqual(self.reorder(raw), raw)
         raw = fixture()
         self.assertEqual(self.reorder(raw, retail=b"ABCD"), raw)
+
+    def test_warns_when_audited_code_has_unaudited_names(self):
+        raw = fixture()
+        code = CoffObject(raw).sections[0]
+        stderr = io.StringIO()
+        audited = {sha256(code.data).hexdigest(): "0" * 64}
+        with patch.dict(callbacks.LAYOUTS, {callbacks.OWNERDRAW: ((), audited)}), redirect_stderr(stderr):
+            self.assertEqual(callbacks.reorder(raw, [], lambda *_: b"", callbacks.OWNERDRAW), raw)
+        self.assertIn("callback reorder skipped", stderr.getvalue())
+
+    def test_unaudited_code_is_skipped_without_a_warning(self):
+        raw = fixture()
+        stderr = io.StringIO()
+        with patch.dict(callbacks.LAYOUTS, {callbacks.OWNERDRAW: ((), {})}), redirect_stderr(stderr):
+            self.assertEqual(callbacks.reorder(raw, [], lambda *_: b"", callbacks.OWNERDRAW), raw)
+        self.assertEqual(stderr.getvalue(), "")
 
 
 if __name__ == "__main__":

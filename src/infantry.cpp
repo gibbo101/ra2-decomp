@@ -151,6 +151,8 @@ DoStruct const InfantryClass::MasterDoControls[] = {
 	{true, false, false, 1}, // SecondaryProne
 };
 
+extern int const DAT_007EB024 = 16;
+
 // FUNCTION: GAMEMD 0x00517A50
 InfantryClass::InfantryClass(InfantryTypeClass const * type, HouseClass * house) :
 	BASECLASS(house),
@@ -1878,11 +1880,6 @@ bool InfantryClass::Random_Animate(void)
 	return(false);
 }
 
-static inline Point2D Cell_Fraction(Coord const & x, Coord const & y)
-{
-	return Point2D(x.X & (CELL_LEPTON_W - 1), y.Y & (CELL_LEPTON_H - 1));
-}
-
 // FUNCTION: GAMEMD 0x0051D0D0
 void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 {
@@ -1909,7 +1906,7 @@ void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 			toface = DirType().Direction(threat, PositionCoord).As_Dir8();
 			toface = (FacingType)(toface + Random_Pick(FACING_FIRST, FACING_180) - FACING_90);
 		} else {
-			Point2D coord = Cell_Fraction(Center_Coord(), Center_Coord());
+			Point2D coord = Point2D(Coord_XLepton(Center_Coord()), Coord_YLepton(Center_Coord()));
 
 			if (coord != Point2D(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2)) {
 				toface = ::Direction(Point2D(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2), coord).As_Dir8();

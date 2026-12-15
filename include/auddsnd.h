@@ -5,7 +5,7 @@
 #pragma once
 
 #include "audattr.h"
-#include "audtimer.h"
+#include "audsvc.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -40,11 +40,7 @@ struct AudioSample
 
 struct AudioChannel;
 struct AudioDevice;
-
-struct AudioServiceInfo
-{
-	unsigned data[26];
-};
+struct AudioDriver;
 
 struct AudioSearch
 {
@@ -56,6 +52,8 @@ struct AudioLock
 	volatile int count;
 };
 
+typedef int(__fastcall AudioDeviceCB)(AudioDevice * dev);
+
 struct AudioDevice
 {
 	unsigned gap0[17];
@@ -64,11 +62,18 @@ struct AudioDevice
 	int maxChannels;
 	unsigned gap2[3];
 	AudioLock channelAccess;
-	unsigned gap3[26];
+	unsigned Reserved8;
+	AudioDeviceCB * deviceHandler;
+	AudioServiceInfo attribsUpdate;
+	unsigned Reserved5[2];
 	AudioServiceInfo mixerUpdate;
+	unsigned Reserved9[2];
+	AudioDriver * driver;
+	unsigned Reserved6;
 	int frames;
 	int over_sample;
 	int frame_lag;
+	unsigned Reserved7;
 };
 
 typedef void(__fastcall AudioChannelCB)(AudioChannel * chan);
@@ -81,7 +86,6 @@ struct AudioChannel
 	AudioDevice * Device;
 	unsigned gap2[10];
 	AudioAttribs attribs;
-	unsigned gap3[2];
 	struct AudioDriverChannel * drvData;
 	AudioChannelCB * drvCBNextFrame;
 	AudioChannelCB * drvCBNextSample;
@@ -138,10 +142,6 @@ struct AudioSystemMaster
 };
 
 void __cdecl DebugString(const char * fmt, ...);
-void __fastcall AudioServiceSetInterval(AudioServiceInfo * info, TimeStamp interval);
-void __fastcall AudioServiceSetMustServiceInterval(AudioServiceInfo * info, TimeStamp interval);
-void __fastcall AudioServiceSetResetInterval(AudioServiceInfo * info, TimeStamp interval);
-void __fastcall AudioServicePerform(AudioServiceInfo * info, TimeStamp now);
 AudioChannel * __fastcall AudioDeviceFirstChannel(AudioDevice * dev, AudioSearch * sh);
 AudioChannel * __fastcall AudioDeviceNextChannel(AudioSearch * sh);
 int __fastcall AudioDeviceService(AudioDevice * dev);

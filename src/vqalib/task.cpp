@@ -1218,6 +1218,3 @@ long VQA_LargestLoop(VQAHandleP *vqap, long streamsize)
 	}
 	return(largest);
 }
-
-char VerTag[] = "$VER$" VQA_IDSTRING " MSVC (" VQA_DATE ")";
-char ReqTag[] = "$REQ$" VQA_REQUIRES;

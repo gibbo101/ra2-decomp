@@ -124,7 +124,6 @@ extern bool UserInputLocked;
 extern int TeamEvent;
 extern int TeamNumber;
 extern unsigned char DAT_00A8F900;
-int DAT_00B0BDB8;
 extern bool ConnectionLost;
 bool __fastcall Main_Loop_End(void);
 void __fastcall Reload_Art_Set(void);
@@ -306,7 +305,7 @@ ret_addr:
 		if (Session.Type == GAME_INTERNET) {
 			Register_Game_Start_Time();
 			DAT_00A8F900 = 0;
-			DAT_00B0BDB8 = 0;
+			PacketLater = NULL;
 			ConnectionLost = false;
 		}
 

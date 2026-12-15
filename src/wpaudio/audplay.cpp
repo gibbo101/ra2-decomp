@@ -34,7 +34,6 @@ struct AudioChannel
 	ListNode nd;
 	int Type;
 	AudioAttribs ChannelAttribs;
-	char pad88[8];
 	AudioAttribs * SfxAttribs;
 	AudioAttribs * GroupAttribs;
 	AudioAttribs * CompAttribs;

@@ -1,6 +1,6 @@
 """List unmatched game functions whose best attempt is >= MIN percent, with module and banked file."""
 from shortlist_inputs import finished_addresses, banked_paths
-import bisect, csv, glob, os, sys, collections
+import bisect, csv, sys
 D = "data"
 MIN = float(sys.argv[1]) if len(sys.argv) > 1 else 98
 done = finished_addresses(f"{D}/progress.csv")

@@ -429,7 +429,8 @@ Each entry: what the diff showed, then the source change that fixed it.
   with if/else (LoadProgressMgr::Draw 0x00552D60, the suffix and background choices).
 - VC6 computes a `2 * x` term once and shares it between consecutive loops when each loop
   has one back edge. Where the exe recomputes it with `lea` in each loop, the source loops
-  had a second back edge (XSurface::Draw_Ellipse 0x007BB350, still a REMATCH row).
+  had a second back edge: in `for (;;)` a `continue` jumps to the increment, `while (true)`'s
+  to the top (XSurface::Draw_Ellipse 0x007BB350 skips its last plot with `continue`).
 - A very small auto-inline (a null test plus an accessor) never fails the inline budget, at
   any depth. If the exe calls one out of line, look for a cause other than budget
   (0x0058D620's `Get_Region`).
@@ -688,8 +689,8 @@ Each entry: what the diff showed, then the source change that fixed it.
 - An unverified reference proves nothing: a wrong offset into a global object whose
   address check.py does not know passes. Give each object you reach into a names.csv
   row; `uv run tools/refaudit.py` lists symbols whose references imply different bases.
-- In a `__try` function the diff shows `fs:[0]` against `fs:[<addr>]`. That is the listing
-  only: check.py masks the field and counts `__except_list` as unverified, so it can match.
+- In a `__try` function the listing masks the address in `fs:[<addr>]`. check.py
+  verifies that direct FS loads and stores of `__except_list` reference offset zero.
 - Code ported from TibSun brings Westwood's `/* ** */` comments and commented-out code:
   cut them to the comment rules (two `//` lines of behaviour) before landing.
 - Every file builds with NDEBUG, as the original did: the exe holds no assert, and a header

@@ -5,10 +5,10 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "airstrike.h"
 #include "ftimer.h"
 #include "globals.h"
 #include "geometry.h"
-#include "airstrike.h"
 #include "_rules.h"
 #include "aircraft.h"
 #include "foot.h"

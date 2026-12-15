@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Check that the native CRT ordering changes only COFF section names."""
+"""Check native CRT archive staging and retention order."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +43,98 @@ class NativeCrtTests(unittest.TestCase):
             expected[start:end] = set_section_names(archive[start:end], {1: name})
         self.assertEqual(staged.read_bytes(), bytes(expected))
 
+    def test_bss_tail_requires_the_retail_pointer_and_its_local_relocation(self):
+        from coffgen import ObjectWriter, REL_DIR32, REL_REL32
+        from native_crt import order_bss_tail
+
+        def member(kind=REL_DIR32, target="_table", size=12):
+            writer = ObjectWriter()
+            writer.sections.append((".bss", 0xC0300080, bytes(size), ["_table"], False))
+            writer.add_code_comdat(["_f"], 16, fill=0, relocs=[(5, target, kind)])
+            return writer.build()
+
+        def checked(body, base=0x7DAE9F, target=0xB78580):
+            def read(site, width):
+                self.assertEqual((site, width), (0x7DAEA4, 4))
+                return target.to_bytes(4, "little")
+
+            return order_bss_tail(body, "crtmbox.obj", 0, {2: base}, read)
+
+        self.assertEqual(checked(member()), {1: ".bss$00"})
+        for raw in (member(REL_REL32), member(target="_f"), member(size=8)):
+            with self.assertRaisesRegex(ValueError, "CRT BSS"):
+                checked(raw)
+        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
+            checked(member(), base=0x7DAEA0)
+        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
+            checked(member(), target=0xB78584)
+
+    def test_retained_bss_reconciles_local_and_external_pointers(self):
+        from coff import Reloc, Section, Symbol, REL_DIR32, REL_REL32, STORAGE_EXTERNAL
+        from native_crt_bss import section_bases
+
+        key = ("libcmt.lib", 12, 3)
+        blocks = {key: (8, 4)}
+        exports = {"_end": (key, 4)}
+        local = Symbol(0, "_base", 0, 3, 0, STORAGE_EXTERNAL)
+        external = Symbol(1, "_end", 0, 0, 0, STORAGE_EXTERNAL)
+        site = ("libcmt.lib", 12, Section(1, ".text", bytes(4), 0), 0x1000, Reloc(0, 0, REL_DIR32), local)
+
+        def resolve(target=0x2008, addend=4, kind=REL_DIR32, address=0x1010):
+            source = Section(1, ".text", addend.to_bytes(4, "little"), 0)
+            second = ("libcmt.lib", 20, source, address, Reloc(0, 1, kind), external)
+
+            def read(pointer, size):
+                return {0x1000: 0x2000, 0x1010: target}[pointer].to_bytes(size, "little")
+
+            return section_bases(blocks, exports, [site, second], read)
+
+        self.assertEqual(resolve(), ({key: 0x2000}, {0x1000, 0x1010}))
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            resolve(target=0x2007)
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            resolve(target=0x2009, addend=5)
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            resolve(kind=REL_REL32)
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            resolve(address=0x1000)
+
+    def test_retained_bss_uses_only_a_unique_slot_for_the_unreferenced_member(self):
+        from native_crt_bss import order_blocks
+
+        blocks = {"first": (4, 4), "orphan": (4, 4), "next": (4, 8), "last": (4, 4)}
+        anchors = {"last": 0x100C, "first": 0x1000, "next": 0x1008}
+        self.assertEqual(order_blocks(blocks, anchors, "orphan", 0x1000, 0x1010),
+                         ["first", "orphan", "next", "last"])
+        with self.assertRaisesRegex(ValueError, "no unique"):
+            order_blocks(blocks, anchors, "orphan", 0x1000, 0x1013)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            order_blocks(blocks, {"first": 0x1000}, "orphan", 0x1000, 0x1010)
+        # Two four-byte alignment gaps would both fit the unreferenced definition.
+        blocks["last"] = (4, 8)
+        anchors["last"] = 0x1010
+        with self.assertRaisesRegex(ValueError, "no unique"):
+            order_blocks(blocks, anchors, "orphan", 0x1000, 0x1014)
+
+    def test_crt_commons_have_no_file_payload_and_keep_their_alignment(self):
+        from coff import CoffObject
+        from native_crt_common import common_definitions, zero_fill
+
+        raw = zero_fill([(0x1000, 4, "_a"), (0x1010, 12, "_b"), (0x1020, 257, "_c")])
+        obj = CoffObject(raw)
+        self.assertEqual([(s.name, s.flags, len(s.data)) for s in obj.sections],
+                         [(".bss$z00", 0xC0300080, 4), (".bss$z01", 0xC0500080, 12),
+                          (".bss$z02", 0xC0600080, 257)])
+        self.assertEqual([(s.name, s.section, s.type) for s in obj.symbols if s.storage == 2],
+                         [("_a", 1, 0), ("_b", 2, 0), ("_c", 3, 0)])
+        for i in range(3):
+            self.assertEqual(raw[40 + i * 40:44 + i * 40], bytes(4))
+        self.assertIsNone(common_definitions([], None, None))
+        with self.assertRaisesRegex(ValueError, "spacing"):
+            zero_fill([(0x1000, 4, "_a"), (0x1004, 12, "_b")])
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            common_definitions([], None, {"symbols": [(".data", 0xB78820, 4, "_a", "bss", "a.obj")]})
+
     def test_order_preserves_archives_and_grouped_thunk_relocations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -76,6 +168,18 @@ class NativeCrtTests(unittest.TestCase):
         self.assertEqual(runtime_alignments(rows, read_fill), {0x1030: 16})
         with self.assertRaisesRegex(ValueError, "unexpected alignment"):
             runtime_alignments(rows, lambda _, size: b"\x90" * size)
+
+    def test_callback_order_moves_whole_members_without_changing_retention(self):
+        from native_crt import retained_symbols
+
+        names = [("initcon", "___initconin"), ("initcon", "___termcon"), ("onexit", "_atexit"),
+                 ("onexit", "___onexitinit"), ("_file", "___initstdio"), ("rmtmp", "__rmtmp")]
+        rows = [dict(library="libcmt.lib", member=f"obj\\{member}.obj", addr=hex(0x1000 + i),
+                     symbols=[[symbol, 0]]) for i, (member, symbol) in enumerate(names)]
+        layout = dict(schema=1, tail_start="0x1000", unnamed_thunks=0, sections=rows, thunks=[])
+        self.assertEqual(retained_symbols(layout, []), sorted(symbol for _, symbol in names))
+        self.assertEqual(retained_symbols(layout, [], order_callbacks=True),
+                         ["___onexitinit", "_atexit", "___initstdio", "__rmtmp", "___initconin", "___termcon"])
 
     def test_noref_roots_require_the_verified_crt_members(self):
         startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",

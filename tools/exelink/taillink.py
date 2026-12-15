@@ -37,33 +37,20 @@ def hx(s):
     return int(s, 16)
 
 
-def make_comdat_with_key(obj, section, key, offset_zero_names):
-    """(object bytes, key symbol name) with `section` (1-based) a COMDAT whose key symbol is external.
-
-    key: preferred external name defined at offset 0 of the section, or None."""
-    data = bytearray(obj)
+def make_comdat(obj, section, symbols):
+    """Convert a plain code section to COMDAT_ANY without changing an existing selection."""
     sec_off = 20 + 40 * (section - 1)
-    flags = struct.unpack_from("<I", data, sec_off + 36)[0]
-    symptr, nsyms = struct.unpack_from("<II", data, 8)
-    rows = coffgen.read_symbols(bytes(data))
-    if not flags & coffgen.SCN_LNK_COMDAT:
-        struct.pack_into("<I", data, sec_off + 36, flags | coffgen.SCN_LNK_COMDAT)
-        for idx, name, value, sec, scl, naux in rows:
-            if sec == section and scl == coffgen.CLASS_STATIC and value == 0 and naux and name.startswith("."):
-                data[symptr + 18 * (idx + 1) + 14] = coffgen.COMDAT_ANY
-                break
-    if key:
-        return bytes(data), key
-    return bytes(data), None
-
-
-def external_at_zero(obj, section):
-    """The first named symbol of the section in symbol-table order: LINK takes that one as the
-    section's COMDAT key, whatever its offset (probe: tail_layout of memcpy.obj, pow.obj)."""
-    for idx, name, value, sec, scl, naux in coffgen.read_symbols(obj):
-        if sec == section and scl in (coffgen.CLASS_EXTERNAL, coffgen.CLASS_STATIC) and not name.startswith("."):
-            return idx, name, scl
-    return None
+    flags = struct.unpack_from("<I", obj, sec_off + 36)[0]
+    if flags & coffgen.SCN_LNK_COMDAT:
+        return obj
+    symptr, = struct.unpack_from("<I", obj, 8)
+    data = bytearray(obj)
+    struct.pack_into("<I", data, sec_off + 36, flags | coffgen.SCN_LNK_COMDAT)
+    for idx, name, value, sec, scl, naux in symbols:
+        if sec == section and scl == coffgen.CLASS_STATIC and value == 0 and naux and name.startswith("."):
+            data[symptr + 18 * (idx + 1) + 14] = coffgen.COMDAT_ANY
+            break
+    return bytes(data)
 
 
 def add_symbol(obj, name, section):
@@ -87,17 +74,20 @@ def prepare_member(obj, sections):
     sections: [(section index, unique tag for generated names)]"""
     keys = {}
     for section, tag in sections:
-        found = external_at_zero(obj, section)
-        flags = struct.unpack_from("<I", obj, 20 + 40 * (section - 1) + 36)[0]
-        obj, _ = make_comdat_with_key(obj, section, None, ())
+        symbols = coffgen.read_symbols(obj)
+        # LINK takes the first named symbol in table order, even at a nonzero offset.
+        found = next(((name, scl) for _, name, _, sec, scl, _ in symbols
+                      if sec == section and scl in (coffgen.CLASS_EXTERNAL, coffgen.CLASS_STATIC)
+                      and not name.startswith(".")), None)
+        obj = make_comdat(obj, section, symbols)
         if found is None:
             key = f"?tail_{tag}@@YAXXZ"
             obj = add_symbol(obj, key, section)
-        elif found[2] == coffgen.CLASS_STATIC:
+        elif found[1] == coffgen.CLASS_STATIC:
             key = f"?tail_{tag}@@YAXXZ"
-            obj, _ = coffgen.rename_symbols(obj, {found[1]: key}, retarget=False, statics=True)
+            obj, _ = coffgen.rename_symbols(obj, {found[0]: key}, retarget=False, statics=True)
         else:
-            key = found[1]
+            key = found[0]
         keys[section] = key
     return obj, keys
 

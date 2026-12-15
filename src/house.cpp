@@ -131,6 +131,8 @@ ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 // _$E191
 DynamicVectorClass<HouseClass::BuildChoiceClass *> HouseClass::BuildChoice;
 
+extern int const DAT_007EA778 = 100;
+
 // FUNCTION: GAMEMD 0x004F5190
 HouseClass::HouseClass(NoInitClass const & x) :
 	BASECLASS(x),

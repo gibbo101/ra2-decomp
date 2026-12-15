@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vector.h"
 #include "globals.h"
 #include "geometry.h"
 
@@ -18,9 +19,10 @@
 #include "session.h"
 #include "overtype.h"
 #include "swizzle.h"
-#include "vector.h"
 
 #include <cstdio>
+
+char const * const BaseClass::INI_NAME = "Base";
 
 // SYNTHETIC: GAMEMD 0x0042E430 SYMBOL
 // _$E2

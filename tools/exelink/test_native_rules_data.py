@@ -7,7 +7,8 @@ import unittest
 from coff import CoffObject
 from coffgen import (ALIGN, ObjectWriter, REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_MEM_READ,
                      SCN_MEM_WRITE, SCN_LNK_COMDAT)
-from native_rules_data import GEOMETRY_SIZE, LAND_COUNT, RULES_GEOMETRY, SECTION_COUNT, restore
+from native_rules_data import (BUTTON_LIST, GEOMETRY_SIZE, LAND_COUNT, LAND_NAMES, RULES_GEOMETRY,
+                               SECTION_COUNT, order_land_names, restore)
 from place_reconstructed import Object
 
 
@@ -62,6 +63,47 @@ class RulesNativeDataTests(unittest.TestCase):
         positions = {s.name: (s.section, s.value) for s in actual.symbols}
         self.assertEqual([positions[name] for name in names],
                          [(2, GEOMETRY_SIZE + 4 * i) for i in range(SECTION_COUNT)])
+
+    def test_land_table_follows_the_complete_button_list_run(self):
+        writer = ObjectWriter()
+        titles = [b"ButtonList", b"MultiplayerAdvancedCommandBar", b"AdvancedCommandBar",
+                  b"Movies", b"JumpjetControls"]
+        names = [f"Land{i}".encode() for i in range(LAND_COUNT)]
+        targets = [f"??_C@land{i}" for i in range(LAND_COUNT)]
+        flags = SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | SCN_MEM_WRITE | ALIGN[4]
+        refs = [(4 * i, name, REL_DIR32) for i, name in enumerate(targets)]
+        writer.sections.append((".data", flags, bytes(4 * LAND_COUNT), ["_?_lands@fixture"], False, refs))
+        for name in titles + names:
+            writer.sections.append((".data", flags | SCN_LNK_COMDAT, name + b"\0",
+                                    ["??_C@" + name.decode().lower()], True, ()))
+        compiled = Object(writer.build())
+        for symbol in compiled.externals.values():
+            struct.pack_into("<H", compiled.records[symbol.index], 14, 0)  # Data, not functions.
+        raw = compiled.build()
+        base = LAND_NAMES + 4 * LAND_COUNT
+        image = bytearray()
+        for title in titles:
+            image.extend(title + b"\0")
+            image.extend(bytes(-len(image) % 4))
+        self.assertEqual(BUTTON_LIST + len(image), LAND_NAMES)
+        image.extend(b"".join(struct.pack("<I", base + 64 * i) for i in range(LAND_COUNT)))
+        image.extend(b"".join(name.ljust(64, b"\0") for name in names))
+
+        def read(address, size):
+            offset = address - BUTTON_LIST
+            return image[offset:offset + size]
+
+        moved = order_land_names(raw, read)
+        obj = CoffObject(moved)
+        self.assertEqual([s.data for s in obj.sections[:5]], [name + b"\0" for name in titles])
+        self.assertEqual([(r.offset, obj.by_index[r.symbol].name, r.type)
+                          for r in obj.sections[5].relocs], refs)
+        self.assertEqual(order_land_names(moved, read), moved)
+        for offset in (0, 11, LAND_NAMES - BUTTON_LIST - 1, len(image) - 64):
+            with self.subTest(offset=offset):
+                image[offset] ^= 1
+                self.assertEqual(order_land_names(raw, read), raw)
+                image[offset] ^= 1
 
     def test_rejects_a_literal_disagreement(self):
         raw, retail, _, _ = fixture()

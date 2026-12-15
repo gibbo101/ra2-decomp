@@ -86,15 +86,17 @@ class NativeWolDataTests(unittest.TestCase):
         retail[-1] ^= 1
         self.assertEqual(event_guid_group(obj, read, {}), [])
 
-    def test_buddy_globals_precede_unsplit_player_values(self):
+    def test_unsplit_player_values_between_buddy_globals_and_settings(self):
         import struct
-        from native_wol_data import BUDDY_GLOBALS, order_dialog_data
+        from native_wol_data import BUDDY_GLOBALS, DIALOG_SETTINGS, order_dialog_data
 
         writer = ObjectWriter()
         players = struct.pack("<12I", 1, 2, 0, 1, 1897, 1889, 1892, 1890, 1893, 1896, 1894, 1895)
         buddy = struct.pack("<9i", 1, -1, 14, 4, 210, 227, 240, 257, 416)
-        payload = bytes(20) + players + buddy + bytes(416)
+        settings = struct.pack("<3i", -1, -1, 7000)
+        payload = bytes(8) + settings + players + buddy + bytes(416)
         offsets = {"_PlayerDialogValues": 20, **{n: 68 + 4 * i for i, n in enumerate(BUDDY_GLOBALS)}}
+        offsets.update({n: 8 + 4 * i for i, n in enumerate(DIALOG_SETTINGS)})
         writer.sections.append((".data", 0xC0300040, payload, list(offsets), False, []))
         raw = bytearray(writer.build())
         table, = struct.unpack_from("<I", raw, 8)
@@ -106,19 +108,24 @@ class NativeWolDataTests(unittest.TestCase):
                 if symbol.name == "_PlayerDialogValues":
                     raw[field + 16] = 3
         raw = bytes(raw)
-        values = {0x0084A1B8: buddy, 0x0084A1E0: players}
+        values = {0x0084A1B8: buddy, 0x0084A1E0: players,
+                  0x0084A23C: settings[:8], 0x0084A248: settings[8:]}
 
         def read(address, size):
             return values[address][:size]
 
         changed = order_dialog_data(raw, read)
         obj = CoffObject(changed)
-        self.assertEqual(obj.sections[0].data, bytes(20) + buddy + players + bytes(416))
+        self.assertEqual(obj.sections[0].data, bytes(8) + buddy + players + settings + bytes(416))
         by_name = {s.name: s.value for s in obj.symbols}
-        self.assertEqual(by_name["_PlayerDialogValues"], 56)
-        self.assertEqual([by_name[n] for n in BUDDY_GLOBALS], list(range(20, 56, 4)))
+        self.assertEqual(by_name["_PlayerDialogValues"], 44)
+        self.assertEqual([by_name[n] for n in BUDDY_GLOBALS], list(range(8, 44, 4)))
+        self.assertEqual([by_name[n] for n in DIALOG_SETTINGS], [92, 96, 100])
         self.assertEqual(order_dialog_data(changed, read), changed)
         self.assertEqual(order_dialog_data(raw.replace(b"_PlayerDialog", b"_Other_Dialog"), read),
                          raw.replace(b"_PlayerDialog", b"_Other_Dialog"))
-        values[0x0084A1B8] = bytes(36)
-        self.assertEqual(order_dialog_data(raw, read), raw)
+        for address, expected in values.items():
+            with self.subTest(address=address):
+                values[address] = bytes(len(expected))
+                self.assertEqual(order_dialog_data(raw, read), raw)
+                values[address] = expected

@@ -41,7 +41,7 @@ Usage:
 """
 
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 from functools import cache
 import json
 import os
@@ -295,7 +295,9 @@ def order_writable_objects(ordered, code_objects, placement):
                     if sym.value == 0 and sym.name.startswith("??_R0"):
                         definitions[sym.name] = (0, len(sec.data))
         extent = next(iter(plain.values())) if len(contributions) == len(plain) == 1 else 0
-        return definitions, extent
+        strings = {external[sec.number][0].name: len(sec.data) for sec in obj.sections
+                   if pooled_string(sec, external[sec.number])}
+        return definitions, extent, strings
 
     evidence = [(start, start + size, name, owners[owner.lower()])
                 for section, start, size, name, kind, owner in placement["symbols"]
@@ -305,7 +307,7 @@ def order_writable_objects(ordered, code_objects, placement):
     for path in ordered:
         if path in code_objects or not any(path in paths for _, _, _, paths in evidence):
             continue
-        definitions, extent = object_info(path)
+        definitions, extent, _ = object_info(path)
         if not extent:
             continue
         spans = sorted((start, end, name) for start, end, name, paths in evidence if paths == [path])
@@ -339,6 +341,12 @@ def order_writable_objects(ordered, code_objects, placement):
     ranks = {path: index for index, path in enumerate(ordered)}
     inserts = defaultdict(list)
     moved = set()
+    # Some tables follow a string pool without a gap. Inserting them just
+    # before the next global lets intervening aligned objects split the pair.
+    strings = defaultdict(list)
+    for section, lo, size, name, kind, owner in placement["symbols"]:
+        if section == ".data" and kind == "string" and size > 0:
+            strings[lo + size].append((owner.lower(), name, size))
     for path, (start, end) in candidates.items():
         if any(lo < end and hi > start for lo, hi, _ in anchors):
             continue
@@ -352,12 +360,18 @@ def order_writable_objects(ordered, code_objects, placement):
         if len(before) == len(after) == 1:
             first, last = next(iter(before)), next(iter(after))
             if ranks[first] < ranks[last]:
+                if len(strings[start]) == 1:
+                    owner, name, size = strings[start][0]
+                    matches = [p for p in owners[owner] if p in code_objects
+                               and object_info(p)[2].get(name) == size]
+                    if len(matches) == 1 and ranks[first] <= ranks[matches[0]] < ranks[last]:
+                        last = ordered[ranks[matches[0]] + 1]
                 inserts[last].append((start, path))
                 moved.add(path)
     result = []
     for path in ordered:
+        result.extend(item for _, item in sorted(inserts[path]))
         if path not in moved:
-            result.extend(item for _, item in sorted(inserts[path]))
             result.append(path)
     return result
 
@@ -375,9 +389,25 @@ def retail_object_order(objdir, objects, rows, placement=None):
     return order_writable_objects(paths_in_order, code_objects, placement)
 
 
-def layout_report(map_path, rows):
+def warn_vc6_dxguid(found):
+    """Detect the individual VC6 archive members actually extracted by LINK."""
+    members = {(owner, name) for owner, name in found
+               if owner == "dxguid.obj" or owner.startswith("guid") and re.fullmatch(r"guid[0-9]+\.obj", owner)}
+    if members == {("guid3.obj", "_IID_IDirectDraw2"), ("guid31.obj", "_IID_IDirect3D2"),
+                   ("guid34.obj", "_IID_IDirect3DHALDevice"), ("guid39.obj", "_IID_IDirect3DTexture2")}:
+        from native_sdk_guids import DXGUID_COUNT, GUID_SIZE
+
+        gap = (DXGUID_COUNT - len(members)) * GUID_SIZE
+        print(f"link_diag: warning: VC6 DXGUID.LIB contributed {len(members)} of {DXGUID_COUNT} retail GUIDs "
+              f"({gap} fewer .rdata bytes). Set RA2_DXGUID_LIB to the DirectX Foundations 6.1 SDK's DXGUID.LIB.",
+              file=sys.stderr)
+
+
+def layout_report(map_path, rows, *, retail_order=False):
     """The function layout and each manifest function's linked address, by original address."""
     found = order_probe.map_symbols(map_path.read_text(encoding="latin-1"))
+    if retail_order:
+        warn_vc6_dxguid(found)
     linked, moved = order_probe.resolve(rows, found)
     result = order_probe.layout(rows, linked)
     result["supplied_by_other_object"] = len(moved)
@@ -412,6 +442,15 @@ def print_data_layout(data):
         print(f"  spacing breaks: {breaks.get('inside a module', 0)} inside a module, "
               f"{breaks.get('between modules', 0)} between modules; not found: "
               + (", ".join(f"{k} {v}" for k, v in s["not_found_by_archive"].items()) or "none"))
+    vtables = data.get("vtable_targets")
+    if vtables is not None:
+        print(f"vtable targets: {vtables['matching']}/{vtables['slots']} match, "
+              f"{vtables['unresolved']} unresolved, {vtables['mismatched']} mismatched")
+        drift = vtables["first_mismatch"]
+        if drift:
+            print(f"  first mismatch: {drift['table']} +0x{drift['offset']:X} at "
+                  f"0x{drift['linked_slot']:08X} points to 0x{drift['actual']:08X}, "
+                  f"expected 0x{drift['expected']:08X}")
     ini, imp, thunks = data["initialisers"], data["imports"], data["import_thunks"]
     print(f"initialisers: {ini['exact_slot']}/{ini['original_slots']} in their original slot, {ini['in_order']} "
           f"in order; {ini['linked_slots']} linked slots, {len(ini['linked_without_original_slot'])} with no original")
@@ -454,10 +493,11 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_mapgen_literal
     import native_purecall
     import native_readonly_data
+    import native_alphashape
     import native_readonly_literals
     import native_startup
+    import native_stats_bss
     import native_voc
-    import native_vqa_data
     import retail_aliases
     import prepare
     from check import decorated_addresses
@@ -483,10 +523,11 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = native_bss.stage(objects, objdir, out, placement)
     objects = native_cpu_data.stage(objects, out, read_retail)
     objects = native_fastmath.stage(objects, out)
-    objects = native_vqa_data.stage(objects, out)
+    objects = native_stats_bss.stage(objects, out, placement)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
+        objects = native_alphashape.stage(objects, out, rows, read_retail)
         objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
         objects = native_readonly_literals.stage_tile_patch_weight(objects, out, rows, read_retail)
     return objects
@@ -495,7 +536,9 @@ def stage_retail_inputs(objects, objdir, out, placement):
 def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
     import native_astar_data
-    import native_ccini_data
+    import native_base_layout
+    import native_control_layout
+    import native_radar_layout
     import native_empty_strings
     from hybrid import Retail
     import native_filename_pools
@@ -508,19 +551,26 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_wol_data
     import winasm_order
 
-    objects = native_rtti.stage(objects, out, placement)
-    objects = native_ccini_data.stage(objects, out, placement)
     objects = native_guids.stage(objects, out)
     objects = native_scalar_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
+    # Verify the Building and Foot RTTI records against the restored base classes.
+    objects = native_rtti.stage(objects, out, placement)
     objects = native_astar_data.stage(objects, out)
     objects = native_network_ports.stage(objects, out)
     objects = native_filename_pools.stage(objects, out)
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
+    objects = native_base_layout.stage(objects, out, rows, read_retail)
     objects = native_wol_data.stage(objects, out, placement, rows)
+    if read_retail is not None:
+        objects = native_network_ports.stage_ipx(objects, out, read_retail)
+        objects = native_control_layout.stage(objects, out, rows, read_retail)
+        objects = native_radar_layout.stage(objects, out, rows, read_retail)
     objects = native_empty_strings.stage(objects, out, placement, read_retail)
+    if read_retail is not None:
+        objects = native_guids.stage_browser(objects, out, read_retail)
     return winasm_order.stage(objects, objdir, out, rows)
 
 
@@ -535,6 +585,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
     image.unlink(missing_ok=True)
+    image.with_suffix(".map").unlink(missing_ok=True)
     flags = ["/OPT:REF", "/OPT:NOICF"] if strict else ["/FORCE", "/OPT:NOREF"]
     if opt:
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
@@ -563,14 +614,27 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             layout = json.loads(crt_layout.read_text())
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
+            from native_crt_common import common_definitions
+
+            commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement) if retail_order else None
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
+                                                       order_bss=commons is not None,
+                                                       retained_bss=commons is not None and "/OPT:NOREF" in flags,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
+            if commons is not None:
+                common_obj = out / "native-crt" / "commons.obj"
+                common_obj.write_bytes(commons)
+                staged = [*staged, common_obj]
+                # Under NOREF, setlocal.obj's staged COMMON counters do not pull in its code.
+                if "/OPT:NOREF" in flags:
+                    lines.insert(0, '"/INCLUDE:_setlocale"')
             if keep:
-                lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.retained_symbols(layout, staged))
+                roots = native_crt.retained_symbols(layout, staged, order_callbacks=retail_order and "/OPT:REF" in flags)
+                lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
@@ -582,7 +646,15 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     # The original's tail starts with the game's import thunks, then the runtime.
     dxguid = paths.dxguid_override()
     if dxguid is not None:
-        runtime = [f'"{wine_path(dxguid)}"', *runtime]
+        archives = (dxguid,)
+        if retail_order and crt_layout is not None:
+            from hybrid import Retail
+            import native_sdk_guids
+
+            uuid = paths.LIBDIR / "UUID.LIB"
+            if uuid.is_file():
+                archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill)
+        runtime = [*(f'"{wine_path(path)}"' for path in archives), *runtime]
     lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],
@@ -696,7 +768,7 @@ def main(argv=None):
     if args.crt_layout is not None:
         result["retail_crt_order"] = str(args.crt_layout)
     if args.strict and linked and (out / "strict.map").is_file():
-        result["layout"], addresses = layout_report(out / "strict.map", project_rows())
+        result["layout"], addresses = layout_report(out / "strict.map", project_rows(), retail_order=args.retail_order)
         if args.retail_order:
             result["data_layout"] = data_layout_report(out, objects, addresses, args.placement)
     path = args.json or out / "report.json"

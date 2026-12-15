@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-extern const float DAT_007EAAE0;
 #include "audlist.h"
 #include "audmem.h"
 #include "rect.h"
@@ -141,7 +140,8 @@ bool VocEntry::Read_INI(INIClass & ini)
 		token = strtok(NULL, " \t\n");
 	}
 
-	float volume = ini.Get_Float(Name(), "Volume", DAT_008464B4) * DAT_007EAAE0;
+	float volume = ini.Get_Float(Name(), "Volume", DAT_008464B4);
+	volume *= 0.01f;
 	if (volume > 1.0) {
 		volume = 1.0f;
 	} else if (volume <= 0.0f) {
@@ -151,7 +151,8 @@ bool VocEntry::Read_INI(INIClass & ini)
 
 	Voc->Audio_Event_Type_Set_Percent(ini.Get_Int(Name(), "VShift", 0));
 
-	float minVolume = ini.Get_Float(Name(), "MinVolume", DAT_008464B8) * DAT_007EAAE0;
+	float minVolume = ini.Get_Float(Name(), "MinVolume", DAT_008464B8);
+	minVolume *= 0.01f;
 	if (minVolume > 1.0) {
 		minVolume = 1.0f;
 	} else if (minVolume <= 0.0f) {

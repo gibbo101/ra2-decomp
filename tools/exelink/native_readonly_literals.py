@@ -4,29 +4,23 @@
 import struct
 
 from coff import CoffObject
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, SCN_MEM_WRITE, section_alignment
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
 from native_comdats import reorder
 from place_reconstructed import Object
 
 
 BOUNCE_SCALE = "__real@4@3fef8000800000000000"
 ANIM_SCALE = "__real@4@3fef8000800080008000"
-VOLUME_SCALE = "?DAT_007EAAE0@@3MB"
-HOUSE_SCALE = "__real@4@3ff8a3d70a0000000000"
 MAPGEN_LITERALS = (
     ("?Get_Angle_Score@MapRegionClass@@QAENABVCell@@0N@Z", 0x0058C7D2, 0x007ED6A8,
      "__real@8@4000a000000000000000", "_?_random_weight@?1??Get_Angle_Score@MapRegionClass@@QAENABVCell@@0N@Z@4NB"),
     ("?Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z", 0x0059E375, 0x007ED778,
      "__real@8@3ffeb333333333333000", "_?_raise_chance@?1??Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z@4NB"),
 )
-# The two array entries describe every non-debug incoming relocation to the
-# retired symbols. The original uses the surviving copy at each site.
 SHARED = (
     ("bounce.obj", BOUNCE_SCALE, "anim.obj", ANIM_SCALE, 0x007E3560,
      "bounce.obj", "?Init@BounceClass@@QAEXABVCoord@@NNNABVVector3@@N@Z",
      (0x004398A9, 0x004398BA, 0x004398C8), True),
-    ("globals.obj", VOLUME_SCALE, "house.obj", HOUSE_SCALE, 0x007EAAE0,
-     "voc.obj", "?Read_INI@VocEntry@@QAE_NAAVINIClass@@@Z", (0x00750509, 0x007505A4), False),
 )
 
 
@@ -281,115 +275,6 @@ def compatible_owners(paths, selected, entries=SHARED):
     return True
 
 
-def infantry_controls(raw, read):
-    """Retain the unnamed DWORD between MasterDoControls and the first Infantry vtable."""
-    obj = Object(raw)
-    sections = [s for s in obj.coff.sections if s.name == ".rdata" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(sections) != 1:
-        return None
-    section, = sections
-    labels = {s.name: s.value for s in obj.coff.symbols if s.section == section.number and s.name != ".rdata"}
-    if (labels != {"_ISO_TILE_SIZE": 0, "_ONE_RAD": 8, "?INI_Name@InfantryClass@@0QBDB": 16,
-                   "?HumanShape@InfantryClass@@2QBHB": 20, "?MasterDoControls@InfantryClass@@0QBUDoStruct@@B": 148}
-            or len(section.data) != 148 + 42 * 4 or len(section.relocs) != 1
-            or section.data[:16] != read(0x007EAEE8, 16) or section.data[16:20] != bytes(4)
-            or section.data[20:] != read(0x007EAEFC, 296)):
-        return None
-    pointer, = section.relocs
-    name = obj.coff.by_index[pointer.symbol]
-    table = obj.externals.get("??_7InfantryClass@@6BINoticeSource@@@")
-    if (pointer.offset != 16 or pointer.type != REL_DIR32 or name.section <= 0 or name.value
-            or obj.coff.sections[name.section - 1].data != b"Infantry\0"
-            or read(0x007EAEF8, 4) != struct.pack("<I", 0x008173D0) or read(0x008173D0, 9) != b"Infantry\0"
-            or table is None or table.section <= section.number or table.value != 4):
-        return None
-    vtable = obj.coff.sections[table.section - 1]
-    # Base RA2 has the same word at 0x007A350C after 38 entries instead of 42.
-    # Neither game has a known reference or a source name for it.
-    word = struct.pack("<I", 16)
-    if (vtable.name != ".rdata" or not vtable.flags & SCN_LNK_COMDAT or vtable.flags & SCN_MEM_WRITE
-            or [(r.offset, r.type) for r in vtable.relocs] != [(0, REL_DIR32), (4, REL_DIR32)]
-            or obj.coff.by_index[vtable.relocs[0].symbol].name != "??_R4InfantryClass@@6BINoticeSource@@@"
-            or obj.coff.by_index[vtable.relocs[1].symbol].name != "?INoticeSource_Unknown@AbstractClass@@UAGXXZ"
-            or vtable.data != bytes(8)
-            or read(0x007EB024, 12) != word + struct.pack("<II", 0x00803300, 0x00410590)):
-        return None
-    definition = obj.section_definition(section)
-    aux = obj.records[definition.index + 1]
-    if (struct.unpack_from("<IHH", aux) != (len(section.data), 1, 0)
-            or any(r.symbol == definition.index for s in obj.coff.sections for r in s.relocs)):
-        return None
-    obj.data[section.number - 1] = section.data + word
-    struct.pack_into("<I", aux, 0, len(section.data) + len(word))
-    return obj
-
-
-def house_tables_ready(house, cpu, read):
-    """Require the complete wall-facing prefix and the writable CPU name table."""
-    headers = [s for s in house.coff.sections if s.name == ".rdata" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(headers) != 1:
-        return False
-    head, = headers
-    if (len(head.data) != 88 or head.relocs or head.data != read(0x007EA758, 88)
-            or {s.name: s.value for s in house.coff.symbols if s.section == head.number and s.name != ".rdata"}
-            != {"_ISO_TILE_SIZE": 0, "_ONE_RAD": 8, "_IID_IHouse": 16,
-                "_wall_step_facings": 56, "_wall_adjacent_facings": 72}):
-        return False
-
-    tables = [s for s in cpu.coff.sections if s.name == ".data" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(tables) != 1:
-        return False
-    table, = tables
-    if (table.data != bytes(36) or not table.flags & SCN_MEM_WRITE
-            or [(r.offset, r.type) for r in table.relocs] != [(i * 4, REL_DIR32) for i in range(9)]
-            or not any(s.section == table.number and s.value == 0 and s.name.startswith("_?names@?1??Get_CPU_Type_Name@@")
-                       for s in cpu.coff.symbols)):
-        return False
-    # VC6 emits the nine names in reverse index order. The first string
-    # after them is CyrixInstead, at 0x00822CC8.
-    cursor = 0x00822C78
-    for index, r in enumerate(reversed(table.relocs), 1):
-        symbol = cpu.coff.by_index[r.symbol]
-        if symbol.section != table.number + index or symbol.value:
-            return False
-        literal = cpu.coff.sections[symbol.section - 1]
-        address, = struct.unpack("<I", read(0x00822C54 + r.offset, 4))
-        if (address != cursor or literal.name != ".data" or not literal.flags & SCN_MEM_WRITE
-                or literal.relocs or not literal.data.endswith(bytes(1)) or 0 in literal.data[:-1]
-                or read(address, len(literal.data)) != literal.data):
-            return False
-        cursor += (len(literal.data) + 3) & ~3
-    return cursor == 0x00822CC8
-
-
-def stage_house_volume(paths, out, starts, read):
-    # Without the full pool, the volume and Infantry contributions balance
-    # only after the preceding read-only tables have their CD storage.
-    names = {"getcpu.obj", "globals.obj", "house.obj", "infantry.obj", "voc.obj"}
-    selected = {p.name: p for p in paths if p.name in names}
-    if selected.keys() != names or sum(p.name in names for p in paths) != len(names):
-        return paths
-    house = Object(selected["house.obj"].read_bytes())
-    if not house_tables_ready(house, Object(selected["getcpu.obj"].read_bytes()), read):
-        return paths
-    controls = infantry_controls(selected["infantry.obj"].read_bytes(), read)
-    if controls is None or not compatible_owners(paths, selected, SHARED[1:]):
-        return paths
-    objects = {name: Object(selected[name].read_bytes()) for name in ("globals.obj", "voc.obj")}
-    objects.update({"house.obj": house, "infantry.obj": controls})
-    donor = objects["globals.obj"]
-    volume = read_scalar(donor, VOLUME_SCALE, 4, 0x007EAAE0, read)
-    if (volume is None or volume[0].value != 16 or volume[1].data[:16] != read(0x007E9B50, 16)
-            or incoming(donor, VOLUME_SCALE) or not share(objects, SHARED[1], starts, read)):
-        return paths
-    directory = out / "house-volume"
-    directory.mkdir(exist_ok=True)
-    changed = {"globals.obj", "house.obj", "infantry.obj"}
-    for name in changed:
-        (directory / name).write_bytes(objects[name].build())
-    return [directory / p.name if p.name in changed else p for p in paths]
-
-
 def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_retail):
     # The next writable CD literal belongs to the MASM shroud draw.
     name = "??_C@_0L@HLOI@SHROUD?4SHP?$AA@"
@@ -430,8 +315,11 @@ def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_
                 or any(r.symbol == definition.index for section in obj.coff.sections
                        for r in section.relocs)):
             return
-    struct.pack_into("<h", obj.records[shroud.index], 12, host.number)
-    for section, data in ((host, donor.data), (donor, host.data)):
+    # The draw routines already share the COMDAT. Keep the private label
+    # there too so the old MASM section contributes no second FOG.SHP.
+    for symbol in (private, shroud):
+        struct.pack_into("<h", obj.records[symbol.index], 12, host.number)
+    for section, data in ((host, donor.data), (donor, b"")):
         obj.data[section.number - 1] = data
         struct.pack_into("<I", obj.records[obj.section_definition(section).index + 1], 0, len(data))
 
@@ -477,6 +365,32 @@ def share_cell_fog(paths, out, starts, read_retail):
     return [output if path == cell else path for path in paths]
 
 
+def place_vein_probability(raw, starts, read_retail):
+    """Keep the idle probability just after Vein's geometry pair."""
+    obj = Object(raw)
+    literal = "__real@8@3ff783126e978d4fe000"
+    target = 0x007F6620
+    entry = read_scalar(obj, literal, 8, target, read_retail)
+    if entry is None:
+        return raw
+    symbol, section, _ = entry
+    if (symbol.value or len(section.data) != 8 or not section.flags & SCN_LNK_COMDAT
+            or section_alignment(raw, section.number) != 8
+            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
+        return raw
+    site = verified_operand(obj, "?AI@VeinholeMonsterClass@@UAEXXZ", 0x0074CF8B,
+                            target, literal, starts, read_retail)
+    if site is None or incoming(obj, literal) != {site}:
+        return raw
+    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
+                and len(s.data) == 16 and s.data == read_retail(0x007F6610, 16) and not s.relocs]
+    if len(geometry) != 1:
+        return raw
+    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
+             and geometry[0].number < s.number < section.number]
+    return reorder(raw, obj.coff, [[section.number, *slots]]) if slots else raw
+
+
 def place_smoke_decay(raw, starts, read_retail):
     """Place Smoke_AI's speed decay immediately before the PartSys geometry constants."""
     obj = Object(raw)
@@ -503,33 +417,85 @@ def place_smoke_decay(raw, starts, read_retail):
     return reorder(raw, obj.coff, [[section.number, *slots]])
 
 
+# Bounce's rotation scale is used at the earlier Anim address. Keep the local
+# copy first even when the separate cross-object sharing pass cannot run.
+BOUNCE_INIT = "?Init@BounceClass@@QAEXABVCoord@@NNNN@Z"
+BOUNCE_LITERALS = (
+    (BOUNCE_SCALE, 4, SHARED[0][4], SHARED[0][6], SHARED[0][7]),
+    ("__real@8@4000a000000000000000", 8, 0x007E3D80, "?AI@BounceClass@@QAE?AW4BounceResultType@@XZ", (0x0043A08E,)),
+    ("__real@8@3ffec90fdaa22168c000", 8, 0x007E3D88, BOUNCE_INIT, (0x00439736,)),
+    ("__real@8@4000c000000000000000", 8, 0x007E3D90, BOUNCE_INIT, (0x004396E3,)),
+)
+
+
+def order_bounce(raw, starts, read_retail):
+    """Order the four compiler literals by their targets in Init and AI."""
+    obj = Object(raw)
+    slots = []
+    for name, width, address, function, uses in BOUNCE_LITERALS:
+        entry = read_scalar(obj, name, width, address, read_retail)
+        if entry is None:
+            return raw
+        symbol, section, _ = entry
+        if (symbol.value or len(section.data) != width or not section.flags & SCN_LNK_COMDAT
+                or section_alignment(raw, section.number) != width or obj.lines[section.number - 1]):
+            return raw
+        try:
+            definition = obj.section_definition(section)
+        except ValueError:
+            return raw
+        if obj.records[definition.index + 1][14] != COMDAT_ANY:
+            return raw
+        sites = {verified_operand(obj, function, a, address, name, starts, read_retail) for a in uses}
+        if None in sites or len(sites) != len(uses) or incoming(obj, name) != sites:
+            return raw
+        slots.append(section.number)
+    scale, threshold, pitch, speed = slots
+    if not pitch < speed < scale < threshold:
+        return raw
+    return reorder(raw, obj.coff, [slots])
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
-    particles = [p for p in paths if p.name == "partsys.obj"]
-    if len(particles) == 1:
-        original = particles[0].read_bytes()
-        placed = place_smoke_decay(original, starts, read_retail)
+    for name, place in (("partsys.obj", place_smoke_decay), ("vein.obj", place_vein_probability)):
+        owners = [p for p in paths if p.name == name]
+        if len(owners) != 1:
+            continue
+        source, = owners
+        original = source.read_bytes()
+        placed = place(original, starts, read_retail)
         if placed != original:
             directory = out / "retail-readonly-literals"
             directory.mkdir(exist_ok=True)
-            particle = directory / particles[0].name
-            particle.write_bytes(placed)
-            paths = [particle if p == particles[0] else p for p in paths]
+            target = directory / name
+            target.write_bytes(placed)
+            paths = [target if p == source else p for p in paths]
     paths = share_cell_fog(paths, out, starts, read_retail)
+    bounce = [p for p in paths if p.name == "bounce.obj"]
+    if len(bounce) == 1:
+        source, = bounce
+        raw = source.read_bytes()
+        ordered = order_bounce(raw, starts, read_retail)
+        if ordered != raw:
+            target = out / "bounce-literals" / source.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(ordered)
+            paths = [target if p == source else p for p in paths]
     required = {name for entry in SHARED for name in (entry[0], entry[2], entry[5])} | {"mapgen.obj"}
     found = {p.name: p for p in paths if p.name in required}
     if found.keys() != required or sum(p.name in required for p in paths) != len(required):
         return paths
     if not compatible_owners(paths, found):
-        return stage_house_volume(paths, out, starts, read_retail)
+        return paths
     raw = {name: p.read_bytes() for name, p in found.items()}
     objects = {name: Object(data) for name, data in raw.items()}
     if not all(share(objects, entry, starts, read_retail) for entry in SHARED):
-        return stage_house_volume(paths, out, starts, read_retail)
+        return paths
     if not separate(objects["mapgen.obj"], starts, read_retail):
-        return stage_house_volume(paths, out, starts, read_retail)
+        return paths
     other_paths = (p for p in paths if p != found["mapgen.obj"])
     place_vegetation(objects["mapgen.obj"], raw["mapgen.obj"], other_paths, starts, read_retail)
     directory = out / "retail-readonly-literals"
