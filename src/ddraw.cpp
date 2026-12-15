@@ -15,6 +15,8 @@
 #include "vector.h"
 #include <cstdio>
 
+LPDIRECTDRAWSURFACE PaletteSurface;
+
 LPDIRECTDRAW DirectDrawObject;
 
 // SYNTHETIC: GAMEMD 0x004A3C10 SYMBOL

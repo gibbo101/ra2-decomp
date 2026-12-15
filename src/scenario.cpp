@@ -3482,5 +3482,3 @@ void ScenarioClass::FUN_0068C050(void)
 
 // TEMPLATE: GAMEMD 0x0068C2B0
 // ??4?$VectorClass@VCell@@@@QAEAAV0@ABV0@@Z
-
-bool ScenarioClass::WasGameSaved;

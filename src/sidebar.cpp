@@ -60,6 +60,8 @@
 #include "color.hh"
 #include <cmath>
 
+// Between the Side and Sidebar descriptors in both games (RA2 0x007F3D50).
+int DAT_0083F8C0 = 2;
 bool SidebarClass::IsToBlitSidebar;
 
 // SYNTHETIC: GAMEMD 0x006A4A00 SYMBOL
@@ -3002,6 +3004,7 @@ int DAT_007F5BF0 = 600;
 int DAT_007F5BF4 = 768;
 int SidebarWidth = 168;
 int DAT_007F5BFC = 32;
+int DAT_007F5C00 = 15;
 
 bool SidebarClass::IsToEraseSidebarMouse = false;
 

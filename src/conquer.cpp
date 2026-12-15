@@ -1011,7 +1011,3 @@ void Print_MP_Stats(void)
 		}
 	}
 }
-
-unsigned int ExceptionReturnStack;
-unsigned int ExceptionReturnAddress;
-unsigned int ExceptionReturnFrame;

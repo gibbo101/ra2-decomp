@@ -23,13 +23,13 @@ LPDIRECTDRAWCLIPPER DSurface::Clipper;
 // _$E2
 
 extern LPDIRECTDRAW DirectDrawObject;
-LPDIRECTDRAWSURFACE PaletteSurface;
+namespace Game { bool bDirect3DIsUseable; }
 extern bool WindowedMode;
 extern bool GameInFocus;
 namespace DirectDrawWrap { extern bool DoSmth; extern LPDIRECTDRAW lpDD; }
 LPDIRECTDRAW2 DAT_008A0E00;
 LPDIRECT3D2 DAT_008A0DF4;
-extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
+LPDIRECT3DDEVICE2 DAT_008A0DF8;
 LPDIRECT3DVIEWPORT2 DAT_008A0DFC;
 #pragma comment(lib, "dxguid.lib")
 EXTERN_C const GUID IID_IDirectDraw2;
@@ -40,8 +40,8 @@ EXTERN_C const GUID IID_IDirect3DHALDevice;
 
 Texture3D * DAT_008A0E04;
 Texture3D * DAT_008A0E08;
-extern Texture3D * DAT_008A0E0C;
-extern Texture3DCache * DAT_008A0E10;
+Texture3D * DAT_008A0E0C;
+Texture3DCache * DAT_008A0E10;
 unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
 void __cdecl DebugString(const char * string, ...);
@@ -83,6 +83,13 @@ unsigned short DSurface::EighthbrightMask = 0;
 // _$E38
 // SYNTHETIC: GAMEMD 0x004BA580 SYMBOL
 // _$E41
+
+extern int const DSURFACE_GRADIENT_LEVELS = 256;
+extern int const DSURFACE_GRADIENT_SHIFT = 8;
+extern int const DSURFACE_COVERAGE_SHIFT = 7;
+extern int const DSURFACE_BLEND_SHIFT = 7;
+extern int const DSURFACE_TRAIL_SHIFT = 7;
+extern int const DSURFACE_SHADE_SHIFT = 7;
 
 // FUNCTION: GAMEMD 0x004BA5A0
 DSurface::DSurface(int width, int height, unsigned char system_memory, bool device_3d) :
@@ -918,14 +925,14 @@ int __fastcall Brighten_Hicolor_Pixel(RGBClass const * rgb, int red_add, int gre
 // FUNCTION: GAMEMD 0x004BC750
 bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const & startpoint, Point2D const & endpoint, RGBClass & color, int start_depth, int end_depth, bool write_depth, bool blend_red, bool blend_green, bool blend_blue, float intensity)
 {
-	static int GradientTable[257];
+	static int GradientTable[DSURFACE_GRADIENT_LEVELS + 1];
 	static bool onetime = false;
 	int r1, g1, b1, r2, g2, b2;
 
 	// One-time build of the gradient/falloff lookup table.
 	if (!onetime) {
 		onetime = true;
-		for (int i = 0; i <= 256; i++) {
+		for (int i = 0; i <= DSURFACE_GRADIENT_LEVELS; i++) {
 			GradientTable[i] = (int)((pow((double)i / 128.0 - 1.0, 3.0) + 1.0) * 128.0);
 		}
 	}
@@ -1038,7 +1045,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 			// The depth gradient changes faster than either axis: depth drives the step.
 			if (abs_adelta > dx && abs_adelta > abs_dy) {
 
-				int weight = 256;
+				int weight = DSURFACE_GRADIENT_LEVELS;
 				if (dx > abs_dy) {
 
 					int grad = (int)((double)abs_dy / (double)xcount * 256.0);
@@ -1049,11 +1056,11 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 							if (z < *zbuffer) {
 								if (cov) {
 									int lidx = (int)((double)weight * intensity);
-									int oidx = (int)((double)(256 - weight) * intensity);
+									int oidx = (int)((double)(DSURFACE_GRADIENT_LEVELS - weight) * intensity);
 									int f1 = GradientTable[lidx];
-									int bk1 = GradientTable[256 - lidx];
+									int bk1 = GradientTable[DSURFACE_GRADIENT_LEVELS - lidx];
 									int f2 = GradientTable[oidx];
-									int bk2 = GradientTable[256 - oidx];
+									int bk2 = GradientTable[DSURFACE_GRADIENT_LEVELS - oidx];
 
 									RGBClass line = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + 2 * xoff));
 									RGBClass neighbor = Deconstruct_Hicolor_Pixel(((unsigned short *)buffer)[xoff + half_pitch]);
@@ -1087,7 +1094,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 
 							weight -= grad;
 							if (weight < 0) {
-								weight += 256;
+								weight += DSURFACE_GRADIENT_LEVELS;
 								buffer = (unsigned char *)buffer + pitch;
 								zbuffer += zwidth;
 								abuffer += zwidth;
@@ -1199,7 +1206,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 			} else {
 
 				// Either axis changes at least as fast as the depth: the major axis drives the step.
-				int weight = 256;
+				int weight = DSURFACE_GRADIENT_LEVELS;
 				if (dx > abs_dy) {
 
 					int dx2 = xcount << 1;
@@ -1217,9 +1224,9 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 									int lidx = (int)((double)weight * intensity);
 									int oidx = (int)((double)otherweight * intensity);
 									int f1 = GradientTable[lidx];
-									int bk1 = GradientTable[256 - lidx];
+									int bk1 = GradientTable[DSURFACE_GRADIENT_LEVELS - lidx];
 									int f2 = GradientTable[oidx];
-									int bk2 = GradientTable[256 - oidx];
+									int bk2 = GradientTable[DSURFACE_GRADIENT_LEVELS - oidx];
 
 									RGBClass line = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + 2 * xoff));
 									RGBClass neighbor = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + neighoff));
@@ -1253,9 +1260,9 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 
 							weight -= grad;
 							otherweight -= neg_grad;
-							if (otherweight > 256) {
-								weight += 256;
-								otherweight -= 256;
+							if (otherweight > DSURFACE_GRADIENT_LEVELS) {
+								weight += DSURFACE_GRADIENT_LEVELS;
+								otherweight -= DSURFACE_GRADIENT_LEVELS;
 								buffer = (unsigned char *)buffer + pitch;
 								zbuffer += zwidth;
 								abuffer += zwidth;
@@ -1561,7 +1568,7 @@ bool DSurface::DrawRGBMultiplyingLine(Rect const & cliprect, Point2D const & sta
 				int alpha = *abuffer;
 				if (z < *zbuffer) {
 					rgb = Deconstruct_Hicolor_Pixel(*((unsigned short *)buffer + i));
-					*((unsigned short *)buffer + i) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> 7, (alpha * g) >> 7, (alpha * b) >> 7);
+					*((unsigned short *)buffer + i) = (unsigned short)Brighten_Hicolor_Pixel(&rgb, (alpha * r) >> DSURFACE_BLEND_SHIFT, (alpha * g) >> DSURFACE_BLEND_SHIFT, (alpha * b) >> DSURFACE_BLEND_SHIFT);
 				}
 
 				if (ydelta > 0) {
@@ -1690,7 +1697,7 @@ int __fastcall Brighten_Hicolor_Pixel(RGBClass const * rgb, int red_add, int gre
 
 static inline int Alpha_Hicolor_Pixel(RGBClass const & rgb, int v, int inv_alpha, int red, int green, int blue)
 {
-	return(DSurface::Build_Hicolor_Pixel(((((rgb.Get_Red() * inv_alpha) >> 8) + red) * v) >> 7, ((((rgb.Get_Green() * inv_alpha) >> 8) + green) * v) >> 7, ((((rgb.Get_Blue() * inv_alpha) >> 8) + blue) * v) >> 7));
+	return(DSurface::Build_Hicolor_Pixel(((((rgb.Get_Red() * inv_alpha) >> 8) + red) * v) >> DSURFACE_TRAIL_SHIFT, ((((rgb.Get_Green() * inv_alpha) >> 8) + green) * v) >> DSURFACE_TRAIL_SHIFT, ((((rgb.Get_Blue() * inv_alpha) >> 8) + blue) * v) >> DSURFACE_TRAIL_SHIFT));
 }
 
 // FUNCTION: GAMEMD 0x004BEAC0
@@ -2281,8 +2288,8 @@ bool DSurface::Draw_Depth_Shaded_Line(Rect const & cliprect, Point2D const & sta
 
 				int v = *abuffer;
 				if (z < *zbuffer && v != 0) {
-					if (v != 127) {
-						*(unsigned short *)((char *)buffer + 2 * i) = (unsigned short)((((red * v) >> 7 >> RedLeft) << RedRight) | (((green * v) >> 7 >> GreenLeft) << GreenRight) | (((blue * v) >> 7 >> BlueLeft) << BlueRight));
+					if (v != (1 << DSURFACE_SHADE_SHIFT) - 1) {
+						*(unsigned short *)((char *)buffer + 2 * i) = (unsigned short)((((red * v) >> DSURFACE_SHADE_SHIFT >> RedLeft) << RedRight) | (((green * v) >> DSURFACE_SHADE_SHIFT >> GreenLeft) << GreenRight) | (((blue * v) >> DSURFACE_SHADE_SHIFT >> BlueLeft) << BlueRight));
 					} else {
 						*(unsigned short *)((char *)buffer + 2 * i) = (unsigned short)color;
 					}
@@ -3138,7 +3145,6 @@ bool DSurface::AllowHWFill = true;
 bool DSurface::AllowStretchBlits;
 DDPIXELFORMAT DSurface::PixelFormat;
 
-Surface * EightBitSurface;
 
 bool DSurface::OverlappedVideoBlits = true;
 

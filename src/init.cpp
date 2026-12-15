@@ -108,6 +108,7 @@
 #include "skirmish.h"
 #include "smudtype.h"
 #include "stimer.h"
+#include <atlbase.h>
 #undef LoadString
 #include "stringtable.h"
 #include "tactical.h"
@@ -1773,7 +1774,7 @@ int AudioRecordingMode;
 extern unsigned char DAT_0089E3A0;
 namespace Game { extern unsigned char EnableMPSyncDebug; }
 extern bool DAT_00A8EDDC;
-int DAT_00B77E18;
+extern int DAT_00B77E18;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
 extern bool DAT_00A8ED64;
@@ -2176,8 +2177,9 @@ bool Init_Secondary_Mixfiles(void)
 	if (DAT_00884E18 != NULL) {
 		delete DAT_00884E18;
 	}
-	DAT_00884E18 = new MFCD("GENERMD.MIX", &FastKey);
-	DAT_00884E18->Cache();
+	MFCD * mix = new MFCD("GENERMD.MIX", &FastKey);
+	DAT_00884E18 = mix;
+	mix->Cache();
 	if (DAT_00884E14 != NULL) {
 		delete DAT_00884E14;
 	}

@@ -48,6 +48,7 @@ unsigned int __fastcall Wstring_Hash(Wstring & string);
 #define HASH_ARG (Wstring_Hash)
 
 
+extern char LobbyPrefix41[];
 class OLEInitializer
 {
 public:
@@ -1290,7 +1291,7 @@ unsigned int g_LastWDTUserTeamRequestTime;
 Dictionary<Wstring, Ladder> * g_ActiveLadder;
 int g_InstalledLadderSKU;
 int g_SelectedLadderSKU;
-int g_GameSKU = 0x2900;
+extern int g_GameSKU;
 Channel s_TempChannel;
 Server g_WDTServer;
 extern int WDT_TERRITORY_LOBBY_INDEXES[8];
@@ -1592,8 +1593,8 @@ void Refresh_Lobby_List(void)
 	for (int i = 0; i < count; i++) {
 		Channel chan;
 		g_UserChannels.get(chan, i);
-		if (strncmp((char *)chan.name, "Lob_41_", strlen("Lob_41_")) == 0) {
-			int number = atol((char *)chan.name + strlen("Lob_41_"));
+		if (strncmp((char *)chan.name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
+			int number = atol((char *)chan.name + strlen(LobbyPrefix41));
 			bool current = strcmp((char *)chan.name, (char *)g_CurrentChannel.name) == 0;
 			int copy = number / 8;
 			int slot = number % 8;
@@ -1609,7 +1610,7 @@ void Refresh_Lobby_List(void)
 				int item = SendMessage(list, LB_GETITEMDATA, pos, 0);
 				Channel other;
 				g_UserChannels.get(other, item);
-				if (atol((char *)other.name + strlen("Lob_41_")) > number) {
+				if (atol((char *)other.name + strlen(LobbyPrefix41)) > number) {
 					break;
 				}
 			}
@@ -3619,8 +3620,8 @@ void __fastcall Handle_User_Leave(User *user)
 		}
 		wchar_t name[64];
 		FUN_00735060(name, (char *)g_CurrentChannel.name, -1);
-		if (strncmp((char *)g_CurrentChannel.name, "Lob_41_", 7) == 0) {
-			int number = atol((char *)g_CurrentChannel.name + strlen("Lob_41_"));
+		if (strncmp((char *)g_CurrentChannel.name, LobbyPrefix41, 7) == 0) {
+			int number = atol((char *)g_CurrentChannel.name + strlen(LobbyPrefix41));
 			int page = number / 8;
 			int lobby = number % 8;
 			if (page == 0) {
@@ -3941,7 +3942,7 @@ int Select_WDT_Location(void);
 int g_LadderServerPort;
 char g_LadderServerHost[128];
 void __fastcall FUN_00779F10(Wstring const & value);
-bool g_PlaintextPassword = true;
+extern bool g_PlaintextPassword;
 
 static inline Wstring Strip_Server_Prefix(Server * server)
 {
@@ -4422,7 +4423,7 @@ void Init_WDT_Sounds(void)
 
 // SYNTHETIC: GAMEMD 0x00798120 SYMBOL
 // _$E367
-char DAT_0084A210 = 1;
+extern char DAT_0084A210;
 void Play_WDT_Sound(ArrayList<Wstring> list);
 void FUN_0079D4E0(void);
 bool Start_Network_Session(void);
@@ -4642,7 +4643,7 @@ BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wp
 
 static inline void Set_Lobby_Number(Channel & chan)
 {
-	g_CurrentLobby = atol((char *)chan.name + strlen("Lob_41_"));
+	g_CurrentLobby = atol((char *)chan.name + strlen(LobbyPrefix41));
 }
 
 
@@ -4684,7 +4685,7 @@ int __fastcall Pick_Lobby(bool flag)
 		delete mix;
 	}
 
-	Wstring lobby = Wstring("Lob_41_") + Wstring_FromInt(g_CurrentLobby, 1);
+	Wstring lobby = Wstring(LobbyPrefix41) + Wstring_FromInt(g_CurrentLobby, 1);
 
 	for (i = 0; i < count; i++) {
 		g_UserChannels.get(chan, i);
@@ -4724,7 +4725,7 @@ int __fastcall Pick_Lobby(bool flag)
 				continue;
 			}
 		}
-		if (strncmp((char *)chan.name, "Lob_41_", strlen("Lob_41_")) == 0) {
+		if (strncmp((char *)chan.name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
 			if (!flag || (int)chan.currentUsers <= user_cap) {
 				Set_Lobby_Number(chan);
 				return i;
@@ -4738,7 +4739,7 @@ int __fastcall Pick_Lobby(bool flag)
 
 	if (best != -1) {
 		g_UserChannels.get(chan, best);
-		g_CurrentLobby = atol((char *)chan.name + strlen("Lob_41_"));
+		g_CurrentLobby = atol((char *)chan.name + strlen(LobbyPrefix41));
 	}
 	return best;
 }
@@ -5478,8 +5479,8 @@ int DAT_00B77E8C;
 
 
 char DAT_00B77E78[17];
-int DAT_0084A23C = -1;
-int DAT_0084A240 = -1;
+extern int DAT_0084A23C;
+extern int DAT_0084A240;
 void __fastcall FUN_00608440(HWND window);
 void FUN_0072BAC0(void);
 void FUN_0072BB10(void);
@@ -5560,7 +5561,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						if (g_UserChannels.get(chan, extra)) {
 							if (strcmp((char *)chan.name, (char *)g_CurrentChannel.name) != 0 && strcmp((char *)chan.name, (char *)s_TempChannel.name) != 0) {
 								g_JoinLobbyNow = 1;
-								g_CurrentLobby = atol((char *)chan.name + strlen("Lob_41_"));
+								g_CurrentLobby = atol((char *)chan.name + strlen(LobbyPrefix41));
 								SetEvent(g_WaitEventHandles[9]);
 								return FALSE;
 							}
@@ -7170,7 +7171,7 @@ void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag)
 	}
 }
 
-int DAT_0084A248 = 7000;
+extern int DAT_0084A248;
 void __fastcall FUN_00608440(HWND window);
 
 // FUNCTION: GAMEMD 0x00792CF0
@@ -7332,6 +7333,18 @@ User * Get_Channel_Host(void)
 	return NULL;
 }
 
+char g_ShowMOTD = 1;
+int DAT_0084A1BC = -1;
+int g_ListIconHeight = 14;
+int g_BuddyColumns = 4;
+int DAT_0084A1C8 = 210;
+int DAT_0084A1CC = 227;
+int DAT_0084A1D0 = 240;
+int DAT_0084A1D4 = 257;
+int DAT_0084A1D8 = 416;
+// The same 1 follows the last buddy column in RA2 at 0x007FD320.
+int DAT_0084A1DC = 1;
+
 // The rank lookup uses the player slot. For slots 4 through 7 it reads
 // the first four checkbox IDs immediately following the four ranks.
 enum { PlayerCheckboxOffset = 4 };
@@ -7350,6 +7363,19 @@ static int PlayerDialogValues[] = {
 	1, 2, 0, 1,
 	Player0Check, Player1Check, Player2Check, Player3Check, Player4Check, Player5Check, Player6Check, Player7Check,
 };
+
+char DAT_0084A210 = 1;
+char LobbyPrefix41[] = "Lob_41_";
+char LobbyPrefix40[] = "Lob_40_";
+char LobbyPrefix35[] = "Lob_35_";
+char LobbyPrefix39[] = "Lob_39_";
+int g_GameSKU = 0x2900;
+bool g_PlaintextPassword = true;
+int DAT_0084A23C = -1;
+int DAT_0084A240 = -1;
+// A third -1 precedes the timer in RA2 at 0x007FD380.
+int DAT_0084A244 = -1;
+int DAT_0084A248 = 7000;
 
 // FUNCTION: GAMEMD 0x007931F0
 void __fastcall Mark_Player_Checked(int index)
@@ -10473,15 +10499,6 @@ bool __fastcall Find_Channel(Wstring * name, ArrayList<Channel> * channels, Chan
 
 void __fastcall Update_Buddy_Buttons(HWND dialog);
 
-char g_ShowMOTD = 1;
-int DAT_0084A1BC = -1;
-int g_ListIconHeight = 14;
-int g_BuddyColumns = 4;
-int DAT_0084A1C8 = 210;
-int DAT_0084A1CC = 227;
-int DAT_0084A1D0 = 240;
-int DAT_0084A1D4 = 257;
-int DAT_0084A1D8 = 416;
 // FUNCTION: GAMEMD 0x0079AF10
 void __fastcall Refresh_Buddy_List(HWND dialog)
 {
@@ -10561,8 +10578,8 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 				status.string.set(StringTable::LoadString("WOL:BuddyOnline", 0, "D:\\ra2mdpost\\wonline.cpp", 0x67E9));
 				name.color = status.color = 0xf0f0;
 			} else {
-				if (channel.type == 0 && strncmp((char *)channel.name, "Lob_41_", strlen("Lob_41_")) == 0) {
-					int lobby = atol((char *)channel.name + strlen("Lob_41_"));
+				if (channel.type == 0 && strncmp((char *)channel.name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
+					int lobby = atol((char *)channel.name + strlen(LobbyPrefix41));
 					int page = lobby / 8;
 
 					WideWstring location(g_Lobbies[lobby % 8]);
@@ -11780,9 +11797,9 @@ int FUN_0079FC40(void)
 
 	Channel chan;
 	memset(&chan, 0, sizeof(chan));
-	char const * prefix = "Lob_39_";
+	char const * prefix = LobbyPrefix39;
 	if (Session.WOLWelcomeChoice != 2) {
-		prefix = "Lob_40_";
+		prefix = LobbyPrefix40;
 	}
 	int i;
 	for (i = 0; i < g_UserChannels.length(); i++) {
@@ -12960,6 +12977,7 @@ int g_GameServerPort;
 char DAT_00B77CE8[128];
 int DAT_00B75F5C;
 char DAT_00B73E44[64][128];
+int DAT_00B77E18;
 int DAT_00B77E1C;
 int DAT_00B76338[64];
 #include "ccrand.h"
@@ -14241,9 +14259,9 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 
 		if (channel) {
 			if (channel->type == 0) {
-				if (!_strnicmp((char *)channel->name, "Lob_40_", strlen("Lob_40_")))
+				if (!_strnicmp((char *)channel->name, LobbyPrefix40, strlen(LobbyPrefix40)))
 					status = (WolEntryState)7;
-				else if (!_strnicmp((char *)channel->name, "Lob_35_", strlen("Lob_35_")))
+				else if (!_strnicmp((char *)channel->name, LobbyPrefix35, strlen(LobbyPrefix35)))
 					status = (WolEntryState)8;
 				else
 					status = (WolEntryState)4;
@@ -14261,8 +14279,8 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 				DAT_00B76608.add(g_BuddyFindName, *channel);
 
 			strcpy(name, (char *)channel->name);
-			if (!strncmp(name, "Lob_41_", 7)) {
-				int value = atol(name + strlen("Lob_41_"));
+			if (!strncmp(name, LobbyPrefix41, 7)) {
+				int value = atol(name + strlen(LobbyPrefix41));
 				int division = value / 8;
 				int remainder = value % 8;
 				if (division == 0)
@@ -14315,8 +14333,8 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 
 			if (channel && label) {
 				if (channel->type == 0 &&
-					!strncmp((char *)channel->name, "Lob_41_", strlen("Lob_41_"))) {
-					int value = atol((char *)channel->name + strlen("Lob_41_"));
+					!strncmp((char *)channel->name, LobbyPrefix41, strlen(LobbyPrefix41))) {
+					int value = atol((char *)channel->name + strlen(LobbyPrefix41));
 					int division = value / 8;
 					location.set(g_Lobbies[value % 8]);
 					if (division != 0) {
@@ -14347,8 +14365,8 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 
 		if (channel) {
 			if (channel->type == 0 &&
-				!strncmp((char *)channel->name, "Lob_41_", strlen("Lob_41_"))) {
-				int value = atol((char *)channel->name + strlen("Lob_41_"));
+				!strncmp((char *)channel->name, LobbyPrefix41, strlen(LobbyPrefix41))) {
+				int value = atol((char *)channel->name + strlen(LobbyPrefix41));
 				int division = value / 8;
 				int remainder = value % 8;
 				WideWstring lobby(g_Lobbies[remainder]);
@@ -14749,8 +14767,8 @@ STDMETHODIMP CChatEventSink::OnUserKick(HRESULT result, Channel * channel, User 
 		return 0;
 	}
 	memset(_kickmessage, 0, sizeof(_kickmessage));
-	if (strnicmp((char *)channel->name, "Lob_41_", strlen("Lob_41_")) == 0) {
-		int lobby = atol((char *)channel->name + strlen("Lob_41_"));
+	if (strnicmp((char *)channel->name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
+		int lobby = atol((char *)channel->name + strlen(LobbyPrefix41));
 		int copy = lobby / 8;
 		int slot = lobby % 8;
 		if (copy == 0) {
@@ -16475,8 +16493,8 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 	joinname[0] = 0;
 	if (channel) {
 		FUN_00735060(joinname, (char *)channel->name, -1);
-		if (strncmp((char *)channel->name, "Lob_41_", 7) == 0) {
-			int lobby = atol((char *)channel->name + strlen("Lob_41_"));
+		if (strncmp((char *)channel->name, LobbyPrefix41, 7) == 0) {
+			int lobby = atol((char *)channel->name + strlen(LobbyPrefix41));
 			int d = lobby / 8;
 			int m = lobby % 8;
 			if (d == 0) {
@@ -16575,7 +16593,7 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 						   joinname);
 		}
 		if (channel->type == 0) {
-			g_CurrentLobby = atol((char *)channel->name + strlen("Lob_41_"));
+			g_CurrentLobby = atol((char *)channel->name + strlen(LobbyPrefix41));
 			HWND main = WS_Find_Dialog(0x113);
 			if (main) {
 				EnableWindow(GetDlgItem(main, 0x53D), TRUE);

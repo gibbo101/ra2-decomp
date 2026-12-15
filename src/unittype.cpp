@@ -30,6 +30,7 @@
 #include <cstring>
 #include <stdlib.h>
 
+Surface * EightBitSurface;
 ConvertClass * EightBitDrawer;
 
 // SYNTHETIC: GAMEMD 0x00746EC0 SYMBOL

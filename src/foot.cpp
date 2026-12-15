@@ -5,10 +5,10 @@
 
 #include "always.h"
 #include "geometry.h"
-#include "foot.h"
 #include "_astar.h"
 #include "_bench.h"
 #include "_convert.h"
+#include "foot.h"
 #include "_keyboar.h"
 #include "_map.h"
 #include "_rand.h"
