@@ -1395,7 +1395,6 @@ FULL_BLOCKS = {
     "abstract.obj": (0x887648, 0x8876C4, 128),
     "wsproto.obj": (0xB78020, 0xB780A4, 136),
     "mouse.obj": (0xABF248, 0xABF2DE, 161),
-    "ddraw.obj": (0x89F978, 0x8A00B4, 1848),
     "dsurface.obj": (0x8A0928, 0x8A0E14, 1263),
     "gscreen.obj": (0xA8EED8, 0xA8EF58, 132),
     "init.obj": (0xA8F2E0, 0xA8F7D9, 1269),

@@ -19,7 +19,7 @@
 
 
 #include "dbgprint.h"
-bool DAT_00B0B800;
+bool DAT_00B0B800 = false;
 extern int FUN_00407000(void);
 
 namespace UI {

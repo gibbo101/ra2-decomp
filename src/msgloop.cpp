@@ -33,7 +33,7 @@ struct AcceleratorTracker {
 // _$E10
 static DynamicVectorClass<AcceleratorTracker> _Accelerators;
 
-bool (*Message_Intercept_Handler)(MSG &msg);
+bool (*Message_Intercept_Handler)(MSG &msg) = NULL;
 
 
 namespace CopyProtection { void __fastcall DispatchLauncherMessage(MSG *msg); }

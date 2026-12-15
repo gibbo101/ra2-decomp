@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "conquer.h"
 #include "geometry.h"
 #include "rules.h"
 #include "_palette.h"
@@ -18,7 +19,6 @@
 #include "builtype.h"
 #include "bullettype.h"
 #include "ccfile.h"
-#include "conquer.h"
 #include "convert.h"
 #include "dbgprint.h"
 #include "findmake.h"
