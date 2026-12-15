@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, section_alignment, set_alignment, set_section_names
 from crt_ident import archive_entries
 from implib import _Names, _coff, _sym, write_archive
@@ -19,6 +20,68 @@ def fixture_object(names, payload):
 
 
 class NativeSdkGuidsTests(unittest.TestCase):
+    def test_separate_guid_members_require_the_complete_verified_set(self):
+        entries = [(name, bytes([i]) * sdk.GUID_SIZE) for i, name in enumerate(sdk.VC6_IDS, 1)]
+        blocks = {sdk.VC6_IDS[name]: data for name, data in entries}
+
+        def check(items):
+            raw = write_archive("guid3.obj", [(fixture_object([name], data), [name])
+                                              for name, data in items])
+            return sdk.individual_sections(raw, lambda address, size: blocks[address][:size])
+
+        self.assertEqual(check(entries), {i: (1, name) for i, (name, _) in enumerate(entries)})
+        self.assertEqual(check(entries[:-1]), {})
+        self.assertEqual(check(entries + entries[:1]), {})
+        blocks[sdk.VC6_IDS[entries[0][0]]] = bytes(sdk.GUID_SIZE)
+        self.assertEqual(check(entries), {})
+
+    def test_compact_archive_keeps_direct3d2_and_restores_directdraw2(self):
+        addresses = {name: sdk.UUID_ADDRESS + i * 16 for i, name in enumerate(sdk.UUID_SYMBOLS)}
+        addresses.update(sdk.VC6_IDS)
+        blocks = {va: bytes([i]) * 16 for i, va in enumerate(addresses.values(), 1)}
+
+        def archive(member, names):
+            return write_archive(member, [(fixture_object([name], blocks[addresses[name]]), [name])
+                                          for name in names])
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            uuid, dx = root / "UUID.LIB", root / "DXGUID.LIB"
+            uuid.write_bytes(archive("uuid.obj", reversed(sdk.UUID_SYMBOLS)))
+            dx.write_bytes(archive("guid3.obj", reversed(sdk.VC6_IDS)))
+
+            def placement(keep):
+                directory = root / ("manifest" if keep else "ordered")
+                staged = sdk.stage(uuid, dx, directory, lambda va, size: blocks[va][:size], keep_manifest=keep)
+                members = []
+                for source, result in zip((uuid, dx), staged, strict=True):
+                    before, after = source.read_bytes(), result.read_bytes()
+                    expected = bytearray(before)
+                    for _, start, stop in archive_entries(before):
+                        section, = CoffObject(after[start:stop]).sections
+                        self.assertLess(section.name, ".rdata$0")
+                        members.append((section.name, section.data))
+                        body = before[start:stop]
+                        if section.data == blocks[0x007F7C70 if keep else 0x007F8070]:
+                            body = set_alignment(body, 1, 16)
+                        expected[start:stop] = set_section_names(body, {1: section.name})
+                    self.assertEqual(after, expected)
+                self.assertEqual(len({group for group, _ in members}), 15)
+                return {sdk.UUID_ADDRESS + i * 16: data for i, (_, data) in enumerate(sorted(members))}
+
+            placed = placement(False)
+            self.assertEqual(placed[0x007F7C70], blocks[0x007F8070])
+            for va in (*range(0x007F7C80, 0x007F7CF0, 16), 0x007F7D00, 0x007F7D10, 0x007F7D50):
+                self.assertEqual(placed[va], blocks[va])
+
+            placed = placement(True)
+            for va in (*range(0x007F7C70, 0x007F7D20, 16), 0x007F7D50):
+                self.assertEqual(placed[va], blocks[va])
+
+            uuid.write_bytes(archive("uuid.obj", (*sdk.UUID_SYMBOLS, sdk.UUID_SYMBOLS[0])))
+            self.assertEqual(sdk.stage(uuid, dx, root / "bad", lambda va, _: blocks[va]), (dx,))
+            self.assertFalse((root / "bad").exists())
+
     def test_stage_changes_only_section_headers_for_the_matching_sdk(self):
         dx_names = ("_DX_A", "_DX_B")
         uuid_names = sdk.UUID_SYMBOLS

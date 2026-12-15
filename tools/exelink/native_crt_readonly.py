@@ -15,7 +15,10 @@ END = 0x007FA4B0
 RTTI_START = 0x0080EE00
 RTTI_END = 0x0080EFC8
 GROUPS = tuple(f".rdata${suffix}" for suffix in "0123456789:ABCDEFGHIJKLMNOPQRstuvw")
-EXTRA_ALIGNMENT = {START, 0x007F98F0}
+COMPARE_LITERALS = {
+    0x007F98E4: "??_C@_01A@?$AA?$AA@",
+    0x007F98E8: "??_C@_13A@?$AA?$AA?$AA?$AA@",
+}
 
 
 class ReadonlyBlock(NamedTuple):
@@ -59,7 +62,7 @@ def readonly_blocks(path, read_retail):
         if (size <= 0 or number <= 0 or index < 0 or identity in identities
                 or not cursor <= address < address + size <= end
                 or compiled not in (1, 2, 4, 8, 16)
-                or alignment != (16 if address in EXTRA_ALIGNMENT else compiled)
+                or alignment != (16 if address == START else compiled)
                 or alignment < compiled or (cursor + alignment - 1) & -alignment != address
                 or read_retail(cursor, address - cursor) != bytes(address - cursor)
                 or any(not 0 <= offset <= size - 4 or not name for offset, name in relocations)
@@ -79,19 +82,20 @@ def readonly_blocks(path, read_retail):
         identities.add(identity)
         cursor = address + size
     check_end(cursor, RTTI_END)
-    if (len(rows) != 289 or len(groups) != len(GROUPS)
+    if (len(rows) != 290 or len(groups) != len(GROUPS)
             or read_retail(cursor, RTTI_END - cursor) != bytes(RTTI_END - cursor)):
         raise ValueError("incomplete CRT read-only layout")
 
-    # REF selects a_cmp and NOREF selects w_map. The six archive members
-    # emit the same narrow COMDAT, so its order must follow the selected copy.
+    # REF selects a_cmp and NOREF selects w_map. Both literals come from
+    # the same six members, and either selection must preserve their order.
     runtime = blocks["libcmt.lib"]
-    literal = next((block for block in runtime[259] if block.address == 0x007F98E4), None)
-    if literal is None or literal.section != 3 or literal.size != 2:
-        raise ValueError("unexpected CRT compare literal")
+    literals = [b for b in runtime[259] if b.address in COMPARE_LITERALS]
+    if [(b.section, b.address, b.size, b.subsection) for b in literals] != [
+            (3, 0x007F98E4, 2, ".rdata$9"), (4, 0x007F98E8, 4, ".rdata$9")]:
+        raise ValueError("unexpected CRT compare literals")
     for index, stem in ((262, "a_map"), (263, "a_str"), (316, "w_cmp"), (319, "w_map"), (320, "w_str")):
         member = rf"build\intel\mt_obj\{stem}.obj"
-        runtime[index].append(literal._replace(member=member))
+        runtime[index].extend(b._replace(member=member) for b in literals)
     return blocks
 
 
@@ -107,10 +111,10 @@ def stage_readonly(body, member, blocks, names, read_retail):
                 or section.flags & SCN_MEM_WRITE or len(section.data) != block.size
                 or section_alignment(body, block.section) != block.compiled_alignment):
             raise ValueError(f"{member}: unexpected CRT read-only section")
-        if block.address == 0x007F98E4:
+        if block.address in COMPARE_LITERALS:
             keys = [(symbol.name, symbol.value) for symbol in obj.symbols
                     if symbol.section == block.section and symbol.storage == STORAGE_EXTERNAL]
-            if not section.flags & SCN_LNK_COMDAT or keys != [("??_C@_01A@?$AA?$AA@", 0)]:
+            if not section.flags & SCN_LNK_COMDAT or keys != [(COMPARE_LITERALS[block.address], 0)]:
                 raise ValueError(f"{member}: unexpected CRT compare literal key")
         relocs = tuple((rel.offset, obj.by_index[rel.symbol].name)
                        for rel in section.relocs if rel.type == REL_DIR32)
