@@ -1,40 +1,11 @@
 # SPDX-License-Identifier: MIT
 """Order the BSS groups affected by the ownership of PacketLater."""
 
-from coff import CoffObject
-from coffgen import section_alignment
 from data_layout import normal_name
 from native_bss import reorder
 
 
 PACKET = "?PacketLater@@3PAXA"
-
-
-def pack(raw, rows, order, size, target):
-    """Pack complete definitions with their observed alignment, preserving relocations."""
-    if len(rows) != len(order) or rows.keys() != set(order):
-        return raw
-    obj = CoffObject(raw)
-    blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
-    if (len(blocks) != 1 or len(blocks[0].data) != size
-            or section_alignment(raw, blocks[0].number) != 8):
-        return raw
-    cursor = 0
-    bindings = {}
-    for va in order:
-        name, width = rows[va]
-        # COORD_NONE uses three ints. Its following four bytes can be alignment.
-        if name == "_COORD_NONE" and width == 16:
-            width = 12
-        if width <= 0 or name in bindings:
-            return raw
-        alignment = min(8, va & -va, width & -width)
-        cursor = (cursor + alignment - 1) & -alignment
-        bindings[name] = cursor, width
-        cursor += width
-    if cursor != target:
-        return raw
-    return reorder(raw, bindings, (0, target, size))
 
 
 def stage(objects, out, placement):
@@ -59,8 +30,9 @@ def stage(objects, out, placement):
     startup = rows["startup.obj"]
     if (rows["stats.obj"].get(0x00B0BDB8) != (PACKET, 4)
             or rows["statbtn.obj"] != {0x00B0BCF8: ("_RECT_NONE", 16)}
-            or len(startup) != 20 or min(startup) != 0x00B0BC50
-            or sorted(startup)[-3:] != [0x00B0BCEC, 0x00B0BCF4, 0x00B0BCF5]
+            or len(startup) != 21 or min(startup) != 0x00B0BC50
+            or sorted(startup)[-4:] != [0x00B0BCEC, 0x00B0BCF0, 0x00B0BCF4, 0x00B0BCF5]
+            or startup[0x00B0BCF0] != ("?DAT_00B0BCF0@@3PBVShapeSet@@B", 4)
             or any(startup[va][1] != 1 for va in (0x00B0BCF4, 0x00B0BCF5))):
         return objects
     # Verify the expanded Stats contribution, with the packet pointer after GameTimerInUse,
@@ -77,8 +49,8 @@ def stage(objects, out, placement):
     if updated == raw:
         return objects
 
-    # Init keeps the mouse shape pointer at 0x00B0BCF0 and the two following bools. StatBtn's
-    # alignment rounds 162 up to 168, absorbing the eight bytes Stats gains.
+    # Startup ends with the mouse shape pointer and two flags. StatBtn starts
+    # at the next eight-byte boundary after the 166-byte contribution.
     copies = {"stats.obj": updated}
     # Conquer gives up the three return variables to the exception handler.
     # The eight-byte reduction and increase cancel after alignment.
@@ -87,7 +59,8 @@ def stage(objects, out, placement):
         if facing.get(0x008B3A7C + 4*i) != ("?ExceptionReturn" + variable + "@@3IA", 4):
             return objects
     for name, bounds in (("conquer.obj", (0x0089E918, 0x0089E9B4, 152)),
-                         ("facing.obj", (0x008A3A00, 0x008B3AAC, 65716))):
+                         ("facing.obj", (0x008A3A00, 0x008B3AAC, 65716)),
+                         ("startup.obj", (0x00B0BC50, 0x00B0BCF6, 169))):
         raw = owners[name].read_bytes()
         bindings = {label: (va, width) for va, (label, width) in rows[name].items()}
         for label, width in (("_COORD_NONE", 12), ("_CELL_NONE", 4)):
@@ -106,11 +79,6 @@ def stage(objects, out, placement):
         if updated == raw:
             return objects
         copies[name] = updated
-    raw = owners["startup.obj"].read_bytes()
-    updated = pack(raw, startup, sorted(startup), 169, 162)
-    if updated == raw:
-        return objects
-    copies["startup.obj"] = updated
 
     directory = out / "stats-bss"
     directory.mkdir(parents=True, exist_ok=True)

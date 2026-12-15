@@ -1431,7 +1431,7 @@ FULL_BLOCKS = {
     "dsurface.obj": (0x8A0928, 0x8A0E14, 1263),
     "gscreen.obj": (0xA8EED8, 0xA8EF58, 132),
     "house.obj": (0xA8EF58, 0xA8F044, 248),
-    "init.obj": (0xA8F2E0, 0xA8F7D9, 1277),
+    "init.obj": (0xA8F2E0, 0xA8F7D9, 1269),
     "ion.obj": (0xA9F9A8, 0xA9FAD2, 312),
     "nullmgr.obj": (0xAC1270, 0xAC1348, 216),
     "objtype.obj": (0xAC13D0, 0xAC148C, 192),
@@ -1445,21 +1445,21 @@ def complete_block(raw, entries, owner):
     for va, width, name in entries:
         if owner == "abstract.obj" and name in ("_CELL_NONE", "_COORD_NONE"):
             width = 4 if name == "_CELL_NONE" else 12
-        # These two four-byte pointers still have owners outside their CD
-        # blocks. Retain them in free slots rather than dropping their storage.
+        # Retain the House pointer until its earlier owner is restored.
         if owner == "house.obj" and (va, width, name) == (0x89C374, 4, "?DAT_0089C374@@3PAVHouseClass@@A"):
             va = 0xA8EF9C
         if owner == "init.obj":
             if va == 0xA8F2F8:
                 width = 4
-            if (va, width, name) == (0xB0BCF0, 4, "?DAT_00B0BCF0@@3PBVShapeSet@@B"):
-                va = 0xA8F5B0
             if name in (WIDE_EMPTY, "?_pModule@ATL@@3PAVCComModule@1@A"):
                 continue
         if name.endswith("@@3_NA") or va in (0xA8F7D8, 0xA8F7AD):
             width = 1
         bindings[name] = va, width
-    gaps = {"nullmgr.obj": ((0xAC12E8, 0xAC12F0),), "init.obj": ((0xA8F650, 0xA8F654),)}
+    gaps = {
+        "nullmgr.obj": ((0xAC12E8, 0xAC12F0),),
+        "init.obj": ((0xA8F5B0, 0xA8F5B4), (0xA8F650, 0xA8F654)),
+    }
     result = reorder(raw, bindings, FULL_BLOCKS[owner], gaps.get(owner, ()))
     if result == raw:
         raise ValueError("unrecognized BSS block in %s (%d)" % (owner, len(bindings)))

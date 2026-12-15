@@ -227,7 +227,7 @@ void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 namespace Game { bool bVideoBackBuffer = true; }
 int AudioAllowed = 1;
-ShapeSet const * DAT_00B0BCF0;
+extern ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
 static bool Bootstrap(void);

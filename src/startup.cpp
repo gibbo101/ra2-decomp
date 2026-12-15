@@ -1386,7 +1386,7 @@ void Exit_Process(int code)
 	exit(code);
 }
 
-extern ShapeSet const * DAT_00B0BCF0;
+ShapeSet const * DAT_00B0BCF0;
 bool DAT_00B0BCF4;
 
 // FUNCTION: GAMEMD 0x006BEC60

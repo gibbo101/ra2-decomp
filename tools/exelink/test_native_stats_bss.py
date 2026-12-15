@@ -63,11 +63,13 @@ class StatsBSSTests(unittest.TestCase):
             slots[name] = offset
         fixture(self.objects[1], 65716, slots)
 
-        offsets = (0, 8, 24, 32, 40, 48, 56, 80, 96, 104, 112, 120, 132, 136, 144, 148, 152, 156, 160, 168)
-        widths = (8, 16, 4, 8, 8, 8, 24, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 1, 1)
+        positions = (0, 8, 24, 32, 40, 48, 56, 80, 96, 104, 112, 120, 132, 136, 144, 148, 152, 156, 160, 164, 165)
+        widths = (8, 16, 4, 8, 8, 8, 24, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 4, 1, 1)
+        offsets = (16, 32, 48, 104, 8, 128, 136, 88, 24, 0, 72, 112, 160, 80, 164, 68, 64, 52, 56, 60, 168)
         slots = {}
-        for va, width, offset in zip((*offsets[:-2], 164, 165), widths, offsets):
-            name = f"_s{va}"
+        names = {24: "_CELL_NONE", 80: "_COORD_NONE", 160: "?DAT_00B0BCF0@@3PBVShapeSet@@B"}
+        for va, width, offset in zip(positions, widths, offsets):
+            name = names.get(va, f"_s{va}")
             self.rows.append((".bss", 0x00B0BC50 + va, width, name, "bss", "startup.obj"))
             slots[name] = offset
         fixture(self.objects[2], 169, slots)
@@ -87,7 +89,7 @@ class StatsBSSTests(unittest.TestCase):
         staged = stage(self.objects, self.out, self.placement)
         for src, dst, size, anchor, offset in ((self.objects[0], staged[0], 156, "_c89E920", 8),
                                                (self.objects[1], staged[1], 65708, "?ExceptionReturnStack@@3IA", 65660),
-                                               (self.objects[2], staged[2], 162, "_s165", 161),
+                                               (self.objects[2], staged[2], 166, "_s165", 165),
                                                (self.objects[4], staged[4], 180, PACKET, 176)):
             before, after = CoffObject(src.read_bytes()), CoffObject(dst.read_bytes())
             self.assertEqual(len(after.sections[0].data), size)
@@ -100,8 +102,18 @@ class StatsBSSTests(unittest.TestCase):
         self.assertEqual(positions["_c89E988"], 112)
         self.assertEqual(positions["_c89E990"], 120)
         self.assertEqual(positions["_c89E9A0"], 136)
+        startup = {s.name: s.value for s in CoffObject(staged[2].read_bytes()).symbols}
+        self.assertEqual(startup["?DAT_00B0BCF0@@3PBVShapeSet@@B"], 160)
+        self.assertEqual(startup["_s164"], 164)
         self.assertEqual(staged[3], self.objects[3])
         self.assertEqual(stage(staged, self.out, self.placement), staged)
+
+    def test_rejects_mouse_pointer_in_init_or_overlapping_the_flags(self):
+        index = next(i for i, row in enumerate(self.rows) if row[1] == 0x00B0BCF0)
+        section, va, _, name, kind, _ = self.rows[index]
+        for width, owner in ((4, "init.obj"), (8, "startup.obj")):
+            self.rows[index] = (section, va, width, name, kind, owner)
+            self.assertEqual(stage(self.objects, self.out, self.placement), self.objects)
 
     def test_rejects_partial_or_ambiguous_inputs(self):
         for index in (0, 20, 32, 45, -2, -1):
