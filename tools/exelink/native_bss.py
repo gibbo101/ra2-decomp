@@ -56,6 +56,9 @@ def order_globals_storage(raw, entries):
     anchors = {
         0x00887734: (0x1DAC28, 4), 0x00889F64: (0x1DAC2C, 1),  # empty strings
         0x008B41F8: (0x140, 1884176), 0x00A802C8: (0x1CC188, 14736),
+        0x00A83C58: (0x1CFB18, 16), 0x00A83C68: (0x1CFB28, 24),
+        0x00A83C80: (0x1CFB40, 24), 0x00A83C98: (0x1CFB58, 24),
+        0x00A83CB8: (0x1CFB70, 24), 0x00A83CD0: (0x1CFB88, 4),
         0x00A83ED0: (0x1CFB90, 29452), 0x00A8B238: (0x1D70F8, 12508),
         0x00A8E7B0: (0x1DA690, 276), 0x00A8E9A8: (0x1DA880, 24),
         0x00A8E9C0: (0x1DA898, 176), 0x00A8EA70: (0x1DA948, 116),
@@ -77,11 +80,11 @@ def order_globals_storage(raw, entries):
         (0x008B40C8, 0x008B4100, 8), (0x008B4108, 0x008B4170, 64),
         (0x008B4190, 0x008B41C0, 168), (0x008B4178, 0x008B4190, 240),
         (0x008B41C0, 0x008B41F8, 264),
-        # The network, type, options and version runs fit before the colours.
-        (0x00A8E9C0, 0x00A8EB18, 0x1CFB90), (0x00A8EB28, 0x00A8EB58, 0x1CFCE8),
-        (0x00A8EB60, 0x00A8EC30, 0x1CFD18), (0x00A8ECE0, 0x00A8ED40, 0x1CFDE8),
-        # Keep CD spacing through Anims, then LParam through PlayerLoses.
-        (0x00A83CD4, 0x00A8E9C0, 0x1CFE4C), (0x00A8EC30, 0x00A8ECD1, 0x1DAB40),
+        # Keep the four displaced groups together between OutList and RECT_NONE.
+        (0x00A8E9C0, 0x00A8EB18, 0x1CFB18), (0x00A8EB28, 0x00A8EB58, 0x1CFC70),
+        (0x00A8EB60, 0x00A8EC30, 0x1CFCA0), (0x00A8ECE0, 0x00A8ED40, 0x1CFD70),
+        # RECT_NONE through CELL_NONE immediately precede the first colour.
+        (0x00A83C58, 0x00A8E9C0, 0x1CFDD0), (0x00A8EC30, 0x00A8ECD1, 0x1DAB40),
     )
     singles = {
         0x00887734: 0, 0x00889F64: 4, 0x00A83CD9: 216, 0x00A8EB20: 224, 0x00A8ECD8: 232,
@@ -107,7 +110,7 @@ def order_globals_storage(raw, entries):
         elif 0x00A8ED5C <= va < 0x00A8ED88:
             offset = (cursor + alignment - 1) & -alignment
             cursor = offset + width
-        elif va not in (0x00A8E958, 0x00A8EDD8) and not 0x008B41F8 <= va < 0x00A83CD4:
+        elif va not in (0x00A8E958, 0x00A8EDD8) and not 0x008B41F8 <= va < 0x00A83C58:
             for start, end, base in runs:
                 if start <= va < va + width <= end:
                     offset = base + va - start
@@ -120,10 +123,10 @@ def order_globals_storage(raw, entries):
     if (cursor != 0x1DAC00 or bindings.get("?Frame@@3HA") != (0x1DABFC, 4)
             or bindings.get("?_dialog_count@@3HA") != (0x1DAC04, 4)):
         return raw
-    # Preserve the eight-byte gap in the CD map after CreditDisplay. Bullets
-    # uses part of the gap between SpecialDialog and ReadyToQuit.
+    # The CD leaves eight bytes after both HouseTypes and CreditDisplay.
+    # Bullets uses part of the gap between SpecialDialog and ReadyToQuit.
     return reorder(raw, bindings, (0, size, size),
-                   ((0x1CFFA0, 0x1CFFA8), (0x1DAC38, 0x1DAC44)))
+                   ((0x1CFE28, 0x1CFE30), (0x1CFFA0, 0x1CFFA8), (0x1DAC38, 0x1DAC44)))
 
 
 def order_house_window(raw, rows):
