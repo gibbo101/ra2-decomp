@@ -19,13 +19,30 @@ AUDIO = "?AudioAllowed@@3HA"
 REGISTER = "?dwRegisterMap@@3KA"
 
 
-def session_order(raw, obj, earlier, read):
-    # The observed run ending with DynamicVector<PhoneEntryClass *> is
-    # 336 bytes. Other orders need a separate alignment check.
+def long_house_tail(raw, obj, found, earlier, read):
+    # Ending on Vector instead of TypeList puts TXT_LOW_POWER four bytes late.
+    # The next eight-byte boundary doubles that displacement before Init.
+    group = verified_order(raw, obj, found, earlier, 0x00824680, 0x00824714,
+                           read, compiled_ends=(0x00824717,))
+    if len(group) != 3 or sorted(group) != group[1:] + group[:1]:
+        return False
+    first = next((s for s in obj.sections[max(group):] if s.name == ".data" and s.data), None)
+    return (first is not None and not first.relocs and section_alignment(raw, first.number) == 4
+            and first.data == read(0x00824714, 14) == b"TXT_LOW_POWER\0")
+
+
+def session_order(raw, obj, earlier, read, *, long_tail=False):
+    # The two compiled orders end with MultiMission or PhoneEntryClass.
+    # Both align RECORD.BIN at 0x0083EEB0 before the rotation.
     found = descriptors(raw, obj)
     group = verified_order(raw, obj, found, earlier, 0x0083ED60, 0x0083EEA9,
-                           read, compiled_ends=(0x0083EEB0,))
-    if (len(group) != 6 or sorted(group) != group[2:] + group[:2]
+                           read, compiled_ends=(0x0083EEAD, 0x0083EEB0))
+    phone_last = group[2:] + group[:2]
+    mission_last = group[:2] + group[4:] + group[2:4]
+    # The MultiMission layout can already have an aligned MapGen interval.
+    # Only the longer House tail leaves room to remove the two Init flags.
+    allowed = (phone_last, mission_last) if long_tail else (phone_last,)
+    if (len(group) != 6 or sorted(group) not in allowed
             or read(0x0083EEA9, 14) != bytes(3) + b"RECORD.BIN\0"):
         return []
     if read(0x0083ED44, 28) != b"TXT_CWAIT_STAR70" + bytes(4) + b"P\0\0\0T\0\0\0":
@@ -55,13 +72,13 @@ def flags(init, startup, starts, read):
     register, = ordinary(startup, target, 4)
     if (register.name != REGISTER or register.value or target.relocs
             or source.flags != 0xC0400040 or target.flags != 0xC0300040
-            or {(s.name, s.value) for s in symbols if s.value < 8} != {(AUDIO, 0), (VIDEO, 4)}
+            or {(s.name, s.value) for s in symbols if s.value < 8} != {(VIDEO, 0), (AUDIO, 4)}
             or any(s.storage != CLASS_EXTERNAL or s.type or init.extents[s.index]
                    for s in symbols if s.value < 8)
             or any(r.offset < 8 or r.type != REL_DIR32 for r in source.relocs)
             or startup.externals[VIDEO].section != 0 or AUDIO in startup.externals):
         raise ValueError("unexpected Init or Startup symbols")
-    values = source.data[4:8] + source.data[:4] + target.data
+    values = source.data[:8] + target.data
     if (values != read(0x00840A6C, 12)
             or not verified_operand(init, "?Allocate_Surfaces@@YI_NABV?$TRect@H@@000_N@Z",
                                     0x005340C1, 0x00840A6C, VIDEO, starts, read)
@@ -81,14 +98,12 @@ def flags(init, startup, starts, read):
     replace_section(startup, target, values, [])
 
 
-def startup_order(raw, read):
-    obj = CoffObject(raw)
-    dll, register, vector = [s for s in obj.sections if s.name == ".data" and s.data][:3]
+def check_startup(obj, read):
+    register, dll, vector = [s for s in obj.sections if s.name == ".data" and s.data][:3]
     if (dll.data != b"blowfish.dll\0" or dll.flags != 0xC0301040 or dll.relocs
             or register.data + dll.data != read(0x00840A74, 17)
             or vector.data[8:] != b".?AV?$VectorClass@K@@\0" or vector.flags != 0xC0401040):
         raise ValueError("unexpected Startup section order")
-    return reorder(raw, obj, [[register.number, dll.number]])
 
 
 def headers(score, starts, read):
@@ -155,18 +170,24 @@ def stage(objects, out, rows, read):
     raw = session.read_bytes()
     obj = CoffObject(raw)
     earlier = {}
+    long_tail = False
     for path in objects[:objects.index(session)]:
         data = path.read_bytes()
         if b"??_R0?AV?$VectorClass@" in data or b"??_R0?AV?$DynamicVectorClass@" in data:
-            for name, section in descriptors(data, CoffObject(data)).items():
+            unit = CoffObject(data)
+            found = descriptors(data, unit)
+            if path.name == "house.obj":
+                long_tail = long_house_tail(data, unit, found, earlier, read)
+            for name, section in found.items():
                 earlier.setdefault(name, section.data)
-    group = session_order(raw, obj, earlier, read)
+    group = session_order(raw, obj, earlier, read, long_tail=long_tail)
     if not group:
         return objects
     starts = {r["symbol"]: r["address"] for r in rows}
     try:
         settings = Object(init.read_bytes())
-        main = Object(startup_order(startup.read_bytes(), read))
+        main = Object(startup.read_bytes())
+        check_startup(main.coff, read)
         generator, scores = Object(gen.read_bytes()), Object(score.read_bytes())
         flags(settings, main, starts, read)
         headers(scores, starts, read)

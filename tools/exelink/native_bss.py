@@ -43,6 +43,89 @@ def dense(ranges, size, alignment, exact_padding=False):
             and (not exact_padding or alignment_gap(cursor, size, alignment)))
 
 
+def order_globals_storage(raw, entries):
+    """Restore the queue and scenario runs in the existing Globals contribution."""
+    size = 0x1DAC4A
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
+        return raw
+    offsets = {normal_name(s.name): s.value for s in obj.symbols
+               if s.section == blocks[0].number and s.name != ".bss"}
+    slots = {va: (offsets.get(name), width) for va, width, name in entries}
+    anchors = {
+        0x00887734: (0x1DAC28, 4), 0x00889F64: (0x1DAC2C, 1),  # empty strings
+        0x008B41F8: (0x140, 1884176), 0x00A802C8: (0x1CC188, 14736),
+        0x00A83ED0: (0x1CFB90, 29452), 0x00A8B238: (0x1D70F8, 12508),
+        0x00A8E7B0: (0x1DA690, 276), 0x00A8E9A8: (0x1DA880, 24),
+        0x00A8E9C0: (0x1DA898, 176), 0x00A8EA70: (0x1DA948, 116),
+        0x00A8EB60: (0x1DAA38, 184), 0x00A8ECE0: (0x1DABA0, 72),
+        0x00A8ED40: (0x1DAC00, 24), 0x00A8ED84: (0x1DAC1C, 4),
+        0x00A8E958: (0x1CC180, 8), 0x00A8EDD8: (0x1DAC44, 4),
+    }
+    if (offsets.get("?DAT_00887734@@3PAGA") != 0x1DAC28
+            or offsets.get("?DAT_00889F64@@3PADA") != 0x1DAC2C):
+        return raw
+    if (len(entries) != len(slots) or len(slots) != 137 or any(k is None for k, _ in slots.values())
+            or any(slots.get(va) != pair for va, pair in anchors.items())
+            or not dense(slots.values(), size, 8, exact_padding=True)):
+        return raw
+
+    # The two empty strings precede LogicTags in the CD and are bound to their
+    # earlier owners by native_empty_strings. Keep DoList and OutList in place.
+    runs = (
+        (0x008B40C8, 0x008B4100, 8), (0x008B4108, 0x008B4170, 64),
+        (0x008B4190, 0x008B41C0, 168), (0x008B4178, 0x008B4190, 240),
+        (0x008B41C0, 0x008B41F8, 264),
+        # The network, type, options and version runs fit before the colours.
+        (0x00A8E9C0, 0x00A8EB18, 0x1CFB90), (0x00A8EB28, 0x00A8EB58, 0x1CFCE8),
+        (0x00A8EB60, 0x00A8EC30, 0x1CFD18), (0x00A8ECE0, 0x00A8ED40, 0x1CFDE8),
+        # Keep CD spacing through Anims, then LParam through PlayerLoses.
+        (0x00A83CD4, 0x00A8E9C0, 0x1CFE4C), (0x00A8EC30, 0x00A8ECD1, 0x1DAB40),
+    )
+    singles = {
+        0x00887734: 0, 0x00889F64: 4, 0x00A83CD9: 216, 0x00A8EB20: 224, 0x00A8ECD8: 232,
+        0x00A80220: 0x1DAAD0, 0x00A8EB58: 0x1DAB38, 0x00A8ED58: 0x1DABE4,
+        0x00A8ED40: 0x1DAC20, 0x00A8EDDC: 0x1DAC48,
+    }
+    bindings = {}
+    cursor = 0x1DABE8
+    previous = 0
+    for va, width, name in sorted(entries):
+        if va < previous or width <= 0:
+            return raw
+        previous = va + width
+        if name.endswith("@@3_NA"):
+            width = 1
+        alignment = min(8, width & -width)
+        offset = offsets[name]
+        if va in singles:
+            offset = singles[va]
+        elif 0x00A8ED8C <= va < 0x00A8EDA4:
+            # The dialog count follows Frame by eight bytes in the CD.
+            offset = 0x1DAC04 + va - 0x00A8ED8C
+        elif 0x00A8ED5C <= va < 0x00A8ED88:
+            offset = (cursor + alignment - 1) & -alignment
+            cursor = offset + width
+        elif va not in (0x00A8E958, 0x00A8EDD8) and not 0x008B41F8 <= va < 0x00A83CD4:
+            for start, end, base in runs:
+                if start <= va < va + width <= end:
+                    offset = base + va - start
+                    break
+            else:
+                return raw
+        if offset % alignment:
+            return raw
+        bindings[name] = (offset, width)
+    if (cursor != 0x1DAC00 or bindings.get("?Frame@@3HA") != (0x1DABFC, 4)
+            or bindings.get("?_dialog_count@@3HA") != (0x1DAC04, 4)):
+        return raw
+    # Preserve the eight-byte gap in the CD map after CreditDisplay. Bullets
+    # uses part of the gap between SpecialDialog and ReadyToQuit.
+    return reorder(raw, bindings, (0, size, size),
+                   ((0x1CFFA0, 0x1CFFA8), (0x1DAC38, 0x1DAC44)))
+
+
 def order_house_window(raw, rows):
     """Recover the House run from RAD_90 through the AI guard in a fixed-size block."""
     start, end = 0x00A8EF58, 0x00A8F040
@@ -238,9 +321,11 @@ def independent_bss(raw, obj, sections):
 IN_PLACE = {
     "coord.obj": (0x0089F680, 0x0089F75C, 224),
     "modemhst.obj": (0x00ABF090, 0x00ABF110, 136),
+    "msglist.obj": (0x00ABFC10, 0x00ABFC8C, 128),
     "phoneed.obj": (0x00AC4AB0, 0x00AC4B2C, 128),
     "radar.obj": (0x00B048A0, 0x00B04A3C, 420),
     "vein.obj": (0x00B1D250, 0x00B1D2F4, 172),
+    "vqa.obj": (0x00B45B10, 0x00B45BA5, 153),
 }
 
 
@@ -461,6 +546,63 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False):
     for name, (address, _) in bindings.items():
         struct.pack_into("<I", result, table + 18 * names[name].index + 8, address - origin)
     return bytes(result)
+
+
+def order_globals_tail(raw, entries):
+    """Order Globals from the last colour through the frame and dialog flags."""
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(blocks) != 1 or len(blocks[0].data) != 0x1DAC4A:
+        return raw
+    offsets = {normal_name(s.name): s.value for s in obj.symbols
+               if s.section == blocks[0].number and s.name != ".bss"}
+    locations = {name: (va, width) for va, width, name in entries}
+    # The empty arrays occupy four bytes (including alignment) and one
+    # byte here. native_empty_strings binds them to the earlier CD storage.
+    anchors = {
+        "?DAT_00A83EC8@@3VRGBClass@@A": (0x1D71B0, 0x00A83EC8, 4),
+        "?DAT_00887734@@3PAGA": (0x1DAC28, 0x00887734, 4),
+        "?DAT_00889F64@@3PADA": (0x1DAC2C, 0x00889F64, 1),
+        "?ReadyToQuit@@3HA": (0x1DAC44, 0x00A8EDD8, 4),
+    }
+    if (len(locations) != len(entries) or offsets.keys() != locations.keys()
+            or any(offsets.get(name) != start or locations.get(name) != (va, width)
+                   for name, (start, va, width) in anchors.items())
+            or not dense([(offsets[n], w) for _, w, n in entries], 0x1DAC4A, 8, exact_padding=True)):
+        return raw
+    # DAT_00A8ED64 is a bool in a four-byte slot. Pack it with the seven
+    # other flags between LEVEL_LEPTON_H and NewINIFormat.
+    bindings = {}
+    cursor = 0x1D71B0
+    previous = 0
+    for va, width, name in sorted(entries):
+        if va < previous:
+            return raw
+        previous = va + width
+        offset = offsets[name]
+        if offset >= 0x1D71B0 and offset not in (0x1DAC28, 0x1DAC2C):
+            if not (va == 0x00A83EC8 or 0x00A8B1DC <= va < 0x00A8EDE0):
+                return raw
+            if name.endswith("@@3_NA"):
+                width = 1
+            alignment = min(8, width & -width)
+            if va % alignment:
+                return raw
+            if va == 0x00A8EDD8:
+                if cursor != 0x1DAC18:
+                    return raw
+                cursor = offsets[name]
+            offset = (cursor + alignment - 1) & -alignment
+            cursor = offset + width
+        bindings[name] = (offset, width)
+    if (bindings.get("?Session@@3VSessionClass@@A") != (0x1D7210, 12508)
+            or bindings.get("?Frame@@3HA") != (0x1DABFC, 4)
+            or bindings.get("?DAT_00A8EDDC@@3_NA") != (0x1DAC48, 1)):
+        return raw
+    # Only part of the CD's 52-byte gap after SpecialDialog fits. Keep
+    # ReadyToQuit and the two arrays at their compiled offsets.
+    return reorder(raw, bindings, (0, 0x1DAC4A, 0x1DAC4A),
+                   ((0x1DAC18, 0x1DAC28), (0x1DAC2D, 0x1DAC44)))
 
 
 def order_window_storage(raw, bindings):
@@ -809,9 +951,21 @@ def order_keyboard_block(raw, owner, entries):
 
     if offsets.get("_RAD_60") != 8 or offsets.get("_RAD_90") != 16:
         return raw
-    if owner == "_rtti.obj" and size == 128 and offsets.get("_COORD_NONE") == 72:
-        second = (24, 88)
-    elif owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
+    if owner == "_rtti.obj":
+        # Preserve the four aligned slots from the two smaller runs. The level
+        # height fits before RAD_90 through LEPTONS_PER_PIXEL at offset 8.
+        if (size != 128 or len(entries) != 14 or offsets.get("_COORD_NONE") != 72
+                or bindings.get("_RAD_90") != (0x00886FC0, 8)
+                or bindings.get("_CELL_CENTER_COORD") != (0x00887020, 12)
+                or bindings.get("_BRIDGE_LEPTON_HEIGHT") != (0x0088702C, 4)
+                or bindings.get("_LEPTONS_PER_PIXEL") != (0x00887030, 8)
+                or bindings.get("_LEVEL_LEPTON_H") != (0x00887038, 4)):
+            return raw
+        targets = {name: (address - 0x00886FC0 + 8, width)
+                   for name, (address, width) in bindings.items()}
+        targets["_LEVEL_LEPTON_H"] = (0, 4)
+        return reorder(raw, targets)
+    if owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
         # Rule and the diagonal sit 400 bytes apart in both layouts: keep offsets 536 and 136 and
         # restore the whole RAD_90..PIXELS_PER_LEPTON run, all four INI objects included.
         start, split = 0x00887040, 0x008871F8
@@ -833,18 +987,7 @@ def order_keyboard_block(raw, owner, entries):
                 return raw
             targets[name] = offset, width
         return reorder(raw, targets)
-    else:
-        return raw
-    targets = {name: (offset, bindings[name][1]) for name, offset in offsets.items()}
-    for begin, end in ((8, 24), second):
-        cursor = begin
-        for name in sorted((n for n, v in offsets.items() if begin <= v < end), key=bindings.get):
-            width = bindings[name][1]
-            targets[name] = cursor, width
-            cursor += width
-        if cursor != end:
-            return raw
-    return reorder(raw, targets)
+    return raw
 
 
 def stage_keyboard_span(objects, out, by_owner):
@@ -1125,6 +1268,9 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     and len(bindings) == len(entries) and raw_end <= begin == 0x00A9F9A8
                     and end == 0x00A9FAD5 <= data_start + virtual_size):
                 reordered = order_storm_storage(original, bindings, rows)
+        if (path.name == "globals.obj" and reordered == original and extent is None
+                and raw_end <= 0x008B40C8 and 0x00A8EDE0 <= data_start + virtual_size):
+            reordered = order_globals_storage(original, entries)
         if path.name == "globals.obj" and reordered == original:
             player_begin, player_end = PLAYER_WINDOW
             if raw_end <= player_begin < player_end <= data_start + virtual_size:
@@ -1140,6 +1286,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     run = (0x1D6EA0, 0x1DAAF0, 0x00A83CE0, 0x00A8EB60)
                     retained = {0x1D6F40: ((0x00A8E8C8, 8),), 0x1D6F78: ((0x00A83E00, 24),)}
                     reordered = native_bss_groups.order_groups(reordered, entries, run, retained)
+                    reordered = order_globals_tail(reordered, entries)
         if reordered != original:
             name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
             target = out / "retail-bss" / name

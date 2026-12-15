@@ -44,6 +44,10 @@
 #include "xstraw.h"
 #include "overlay.hh"
 
+char const * const OverlayClass::INI_NAME = "OVERLAY";
+
+HousesType OverlayClass::ToOwn = HOUSE_NONE;
+
 // SYNTHETIC: GAMEMD 0x005FC170 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x005FC1A0 SYMBOL
@@ -657,7 +661,3 @@ void OverlayClass::Post_Read_Vein_Fixups(void)
 
 // FUNCTION: GAMEMD 0x005FE020
 // XSurface::XSurface
-
-char const * const OverlayClass::INI_NAME = "OVERLAY";
-
-HousesType OverlayClass::ToOwn = HOUSE_NONE;

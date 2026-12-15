@@ -224,6 +224,7 @@ void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
+namespace Game { bool bVideoBackBuffer = true; }
 int AudioAllowed = 1;
 ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
@@ -4340,8 +4341,6 @@ void Execute_Command(char const * name)
 		}
 	}
 }
-
-namespace Game { bool bVideoBackBuffer = true; }
 
 static inline int System_Memory_Flag(bool system_memory)
 {

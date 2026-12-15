@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Place the four verified network port definitions before statistics data."""
+"""Restore IPX mode string order and place the network ports before statistics data."""
 
 import struct
 
@@ -7,6 +7,8 @@ import paths
 from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, ObjectWriter, read_symbols, truncate_section
 from hybrid import Retail
+from native_comdats import reorder
+from native_filename_pools import literals
 
 
 DATA_FLAGS = 0xC0300040  # Ordinary writable data, aligned to four bytes.
@@ -83,6 +85,51 @@ def port_object(payload):
         if name in offsets:
             struct.pack_into("<IhH", data, table + 18*idx + 8, offsets[name], 1, 0)
     return data
+
+
+def order_ipx_modes(raw, read):
+    """Keep the stream modes ahead of IPXProtocol in ipxaddr.obj."""
+    obj = CoffObject(raw)
+    protocol = [s for s in obj.symbols if s.name == "?IPXProtocol@@3HA"]
+    if len(protocol) != 1 or protocol[0].section <= 0 or protocol[0].value:
+        return raw
+    first = protocol[0].section
+    sec = obj.sections[first - 1]
+    if (sec.name != ".data" or sec.flags != DATA_FLAGS or sec.relocs
+            or sec.data != struct.pack("<I", 1)):
+        return raw
+
+    strings = literals(raw)
+    modes = [number for number, (_, _, _, text) in strings.items() if text in (b"wb\0", b"rb\0")]
+    if len(modes) != 2 or modes[0] <= first or modes[1] != modes[0] + 1:
+        return raw
+    # Audio_File_Record and Audio_File_Open_Stream reference the two modes.
+    # The first IPX constructor that tests the protocol reads the next word.
+    block = b"".join(strings[i][3] + b"\0" for i in modes) + sec.data
+    if (read(0x00828138, 12) != block or any(
+            read(site, 4) != struct.pack("<I", target) for site, target in
+            ((0x0053E511, 0x00828138), (0x0053E575, 0x0082813C), (0x0053ECFA, 0x00828140)))):
+        return raw
+    # Preserve the relative order of any intervening pooled strings.
+    run = [s.number for s in obj.sections[first:modes[1]] if s.name == ".data" and s.data]
+    if any(i not in strings for i in run):
+        return raw
+    return reorder(raw, obj, [run + [first]])
+
+
+def stage_ipx(objects, out, read):
+    sources = [path for path in objects if path.name == "ipxaddr.obj"]
+    if len(sources) != 1:
+        return objects
+    source, = sources
+    raw = source.read_bytes()
+    ordered = order_ipx_modes(raw, read)
+    if ordered == raw:
+        return objects
+    target = out / "network-ports" / source.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(ordered)
+    return [target if path == source else path for path in objects]
 
 
 def stage(objects, out):

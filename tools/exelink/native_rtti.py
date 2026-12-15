@@ -19,6 +19,7 @@ READONLY_RUNS = {
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
+    "display.obj": (0x007FFC08, 0x007FFDCC, 0x007FFDD0, 8),
     "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
     "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
@@ -44,6 +45,7 @@ READONLY_RUNS = {
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
+    "ccini.obj": (0x0081C140, 0x0081C1C0),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "dropship.obj": (0x008203A8, 0x00820491),
@@ -74,6 +76,7 @@ FOLLOWING_ALIGNMENTS = {
     "wdtconflict.obj": 8,
 }
 STRING_BOUNDARIES = {
+    "ccini.obj": 0x0081C1C0,
     "init.obj": 0x008270B0,
     "map.obj": 0x0082ACA8,
     "mpcoop.obj": 0x0082DFDC,
@@ -369,6 +372,13 @@ def stage(objects, out, placement=None):
                 if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
                     candidates = {}
                 groups = []
+                if path.name == "ccini.obj":
+                    # Pipe and SHAPipe precede Straw and FileStraw. Either order
+                    # reaches the Digest literal at the same aligned boundary.
+                    streams = verified_order(raw, obj, found, earlier, 0x0081BF80, 0x0081BFE0,
+                                             retail.fill, trailing_strings=0x0081BFE0)
+                    if streams:
+                        groups.append(streams)
                 if path.name == "mpcoop.obj":
                     # With MPCooperative last the campaign strings start four bytes
                     # early. Both orders reach the score vectors at 0x0082DF68.

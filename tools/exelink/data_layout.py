@@ -667,8 +667,11 @@ def unknown_bytes(pieces, retail):
     return {name: retail.section(name)[2] - covered[name] for name in (".rdata", ".data") if retail.section(name)}
 
 
-def file_backed_gaps(pieces, retail):
-    """Find uncovered file-backed spans and count the nonzero bytes in each."""
+def file_backed_gaps(pieces, retail, image=None):
+    """Uncovered spans in the original. A unique byte match in the corresponding
+    linked section is a location hint only. Never count it as source coverage."""
+    debug = retail.base + retail.directories[6][0]
+    debug_end = debug + 28 * len(debug_entries(retail)["stored"])
     by_section = defaultdict(list)
     for section, va, size, *_ in pieces:
         if size > 0:
@@ -692,10 +695,23 @@ def file_backed_gaps(pieces, retail):
         if cursor < end:
             gaps.append((cursor, end))
 
+        linked = image.section(name) if image else None
+        if linked:
+            _, base, extent, offset, width = linked
+            limit = offset + min(extent, width)
         spans = []
         for lo, hi in gaps:
             size = hi - lo
-            spans.append({"address": lo, "size": size, "nonzero": size - retail.read(lo, size).count(0)})
+            data = retail.read(lo, size)
+            span = {"address": lo, "size": size, "nonzero": size - data.count(0)}
+            overlap = min(hi, debug_end) - max(lo, debug)
+            if overlap > 0:
+                span["debug_directory_bytes"] = overlap
+            if linked and span["nonzero"]:
+                pos = image.data.find(data, offset, limit)
+                if pos >= 0 and image.data.find(data, pos + 1, limit) < 0:
+                    span["unique_linked_va"] = base + pos - offset
+            spans.append(span)
         spans.sort(key=lambda span: (-span["nonzero"], span["address"]))
         result[name] = {"bytes": sum(span["size"] for span in spans),
                         "nonzero": sum(span["nonzero"] for span in spans),
@@ -764,6 +780,6 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
             "import_thunks": compare_thunks(thunks, rows, image),
             "headers": headers(retail, image),
             "original_bytes_without_source": unknown_bytes(placement.get("pieces", ()), retail),
-            "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail),
+            "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail, image),
             "project_data_without_original_address": counts,
             "project_data_without_original_address_common": common}

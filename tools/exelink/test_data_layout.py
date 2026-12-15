@@ -443,6 +443,22 @@ class ImageTests(unittest.TestCase):
             {"address": 0x403001, "size": 2, "nonzero": 0},
         ]}})
 
+    def test_unplaced_data_can_already_be_in_the_link(self):
+        data = b"ABCD/aaa"
+        retail = data_layout.Image(pe([(".rdata", 0x1000, data)]))
+        linked = data_layout.Image(pe([(".rdata", 0x3000, b"xxxxABCDaaaa"), (".data", 0x4000, data)]))
+        gaps = data_layout.file_backed_gaps([(".rdata", 0x401004, 1)], retail, linked)[".rdata"]
+        self.assertEqual(gaps["bytes"], 7)
+        self.assertEqual(gaps["spans"][0]["unique_linked_va"], 0x403004)
+        # Overlapping occurrences in .rdata are ambiguous, even with one exact copy in .data.
+        self.assertNotIn("unique_linked_va", gaps["spans"][1])
+
+    def test_gap_includes_stripped_debug_records(self):
+        record = struct.pack("<IIHHIIII", 0, 0, 0, 0, 2, 12, 0, 100)
+        retail = data_layout.Image(pe([(".rdata", 0x1000, bytes(8) + record * 3)], {6: (0x1008, 28)}))
+        gap, = data_layout.file_backed_gaps([], retail)[".rdata"]["spans"]
+        self.assertEqual((gap["size"], gap["debug_directory_bytes"]), (92, 84))
+
     def test_import_thunks_by_name(self):
         _, rows = data_layout.read_map(MAP)
         result = data_layout.compare_thunks([["_Sleep@4", 0x401080], ["_Missing@0", 0x401086]], rows)

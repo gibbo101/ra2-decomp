@@ -34,6 +34,22 @@
 #include "xpipe.h"
 #include "xstraw.h"
 
+char const * const ActionName[ACTION_COUNT] = {
+	"None", "Move", "NoMove", "Enter", "Self", "Attack",
+	"Harvest", "Select", "ToggleSelect", "Capture", "Eaten", "Repair",
+	"Sell", "SellUnit", "NoSell", "NoRepair", "Sabotage", "Tote",
+	"DontUse2", "DontUse3", "Nuke", "DontUse4", "DontUse5", "DontUse6",
+	"DontUse7", "DontUse8", "GuardArea", "Heal", "Damage", "GRepair",
+	"NoDeploy", "NoEnter", "NoGRepair", "TogglePower", "NoTogglePower", "EnterTunnel",
+	"NoEnterTunnel", "IronCurtain", "LightningStorm", "ChronoSphere", "ChronoWarp", "ParaDrop",
+	"PlaceWaypoint", "TibSunBug", "EnterWaypointMode", "FollowWaypoint", "SelectWaypoint", "LoopWaypointPath",
+	"DragWaypoint", "AttackWaypoint", "EnterWaypoint", "PatrolWaypoint", "AreaAttack", "IvanBomb",
+	"NoIvanBomb", "Detonate", "DetonateAll", "DisarmBomb", "SelectNode", "AttackSupport",
+	"PlaceBeacon", "SelectBeacon", "AttackMoveNav", "AttackMoveTar", "Demolish", "AmerParaDrop",
+	"PsychicDominator", "SpyPlane", "GeneticConverter", "ForceShield", "NoForceShield", "Airstrike",
+	"PsychicReveal",
+};
+
 // SYNTHETIC: GAMEMD 0x00473FE0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00474010 SYMBOL
@@ -81,55 +97,6 @@ static inline int _Scale_To_256(int val)
 	val = MIN(val, MPH_LIGHT_SPEED);
 	return(val);
 }
-
-static char const * _vhpscan[3] = {"None", "Normal", "Strong"};
-
-static struct
-{
-	char const * Name;
-	PipEnum Type;
-} _pips[11] = {
-	{ "green", PIP_GREEN },
-	{ "yellow", PIP_YELLOW },
-	{ "white", PIP_WHITE },
-	{ "red", PIP_RED },
-	{ "blue", PIP_BLUE },
-	{ "persongreen", PIP_PERSON_GREEN },
-	{ "personyellow", PIP_PERSON_YELLOW },
-	{ "personwhite", PIP_PERSON_WHITE },
-	{ "personred", PIP_PERSON_RED },
-	{ "personblue", PIP_PERSON_BLUE },
-	{ "personpurple", PIP_PERSON_PURPLE }
-};
-
-static struct
-{
-	char const * Name;
-	BSizeType Type;
-} _foundations[] = {
-	{ "1x1", BSIZE_11 },
-	{ "2x1", BSIZE_21 },
-	{ "1x2", BSIZE_12 },
-	{ "2x2", BSIZE_22 },
-	{ "2x3", BSIZE_23 },
-	{ "3x2", BSIZE_32 },
-	{ "3x3", BSIZE_33 },
-	{ "3x5", BSIZE_35 },
-	{ "4x2", BSIZE_42 },
-	{ "3x3Refinery", BSIZE_33_REF },
-	{ "1x3", BSIZE_13 },
-	{ "3x1", BSIZE_31 },
-	{ "4x3", BSIZE_43 },
-	{ "1x4", BSIZE_14 },
-	{ "1x5", BSIZE_15 },
-	{ "2x6", BSIZE_26 },
-	{ "2x5", BSIZE_25 },
-	{ "5x3", BSIZE_53 },
-	{ "4x4", BSIZE_44 },
-	{ "3x4", BSIZE_34 },
-	{ "6x4", BSIZE_64 },
-	{ "0x0", BSIZE_00 }
-};
 
 // FUNCTION: GAMEMD 0x004741F0
 int CCINIClass::Load(FileClass & file, bool withdigest, bool loadcomments)
@@ -253,6 +220,24 @@ bool CCINIClass::Put_MPHType(char const * section, char const * entry, MPHType v
 {
 	return(Put_Int(section, entry, ((int)value * 100) / (MPH_LIGHT_SPEED + 1)));
 }
+
+static struct
+{
+	char const * Name;
+	PipEnum Type;
+} _pips[11] = {
+	{ "green", PIP_GREEN },
+	{ "yellow", PIP_YELLOW },
+	{ "white", PIP_WHITE },
+	{ "red", PIP_RED },
+	{ "blue", PIP_BLUE },
+	{ "persongreen", PIP_PERSON_GREEN },
+	{ "personyellow", PIP_PERSON_YELLOW },
+	{ "personwhite", PIP_PERSON_WHITE },
+	{ "personred", PIP_PERSON_RED },
+	{ "personblue", PIP_PERSON_BLUE },
+	{ "personpurple", PIP_PERSON_PURPLE }
+};
 
 // FUNCTION: GAMEMD 0x004748A0
 PipEnum CCINIClass::Get_PipEnum(char const * section, char const * entry, PipEnum defvalue) const
@@ -416,6 +401,35 @@ bool CCINIClass::Put_HSVClass(char const * section, char const * entry, HSVClass
 	return(Put_String(section, entry, buffer));
 }
 
+static struct
+{
+	char const * Name;
+	BSizeType Type;
+} _foundations[] = {
+	{ "1x1", BSIZE_11 },
+	{ "2x1", BSIZE_21 },
+	{ "1x2", BSIZE_12 },
+	{ "2x2", BSIZE_22 },
+	{ "2x3", BSIZE_23 },
+	{ "3x2", BSIZE_32 },
+	{ "3x3", BSIZE_33 },
+	{ "3x5", BSIZE_35 },
+	{ "4x2", BSIZE_42 },
+	{ "3x3Refinery", BSIZE_33_REF },
+	{ "1x3", BSIZE_13 },
+	{ "3x1", BSIZE_31 },
+	{ "4x3", BSIZE_43 },
+	{ "1x4", BSIZE_14 },
+	{ "1x5", BSIZE_15 },
+	{ "2x6", BSIZE_26 },
+	{ "2x5", BSIZE_25 },
+	{ "5x3", BSIZE_53 },
+	{ "4x4", BSIZE_44 },
+	{ "3x4", BSIZE_34 },
+	{ "6x4", BSIZE_64 },
+	{ "0x0", BSIZE_00 }
+};
+
 // FUNCTION: GAMEMD 0x00474DA0
 BSizeType CCINIClass::Get_BSizeType(char const * section, char const * entry, BSizeType defvalue) const
 {
@@ -438,6 +452,22 @@ bool CCINIClass::Put_BSizeType(char const * section, char const * entry, BSizeTy
 	}
 	return(false);
 }
+
+char const * _mzones[MZONE_COUNT] = {
+	"Normal",
+	"Crusher",
+	"Destroyer",
+	"AmphibiousDestroyer",
+	"AmphibiousCrusher",
+	"Amphibious",
+	"Subterannean",
+	"Infantry",
+	"InfantryDestroyer",
+	"Fly",
+	"Water",
+	"WaterBeach",
+	"CrusherAll"
+};
 
 // FUNCTION: GAMEMD 0x00474E40
 MZoneType CCINIClass::Get_MZoneType(char const * section, char const * entry, MZoneType defvalue) const
@@ -1308,6 +1338,8 @@ bool CCINIClass::Put_Int3(char const * section, char const * entry, int first, i
 	return(Put_String(section, entry, buffer));
 }
 
+static char const * _vhpscan[3] = {"None", "Normal", "Strong"};
+
 // FUNCTION: GAMEMD 0x00477590
 int CCINIClass::Get_VHPScan(char const * section, char const * entry, int defvalue) const
 {
@@ -1473,35 +1505,3 @@ AbilityFlagsType CCINIClass::Get_Abilities(char const * section, char const * en
 // ??0?$VectorClass@VRGBClass@@@@QAE@HPBVRGBClass@@@Z
 // TEMPLATE: GAMEMD 0x004788E0
 // ??4?$VectorClass@VRGBClass@@@@QAEAAV0@ABV0@@Z
-
-char const * _mzones[MZONE_COUNT] = {
-	"Normal",
-	"Crusher",
-	"Destroyer",
-	"AmphibiousDestroyer",
-	"AmphibiousCrusher",
-	"Amphibious",
-	"Subterannean",
-	"Infantry",
-	"InfantryDestroyer",
-	"Fly",
-	"Water",
-	"WaterBeach",
-	"CrusherAll"
-};
-
-char const * const ActionName[ACTION_COUNT] = {
-	"None", "Move", "NoMove", "Enter", "Self", "Attack",
-	"Harvest", "Select", "ToggleSelect", "Capture", "Eaten", "Repair",
-	"Sell", "SellUnit", "NoSell", "NoRepair", "Sabotage", "Tote",
-	"DontUse2", "DontUse3", "Nuke", "DontUse4", "DontUse5", "DontUse6",
-	"DontUse7", "DontUse8", "GuardArea", "Heal", "Damage", "GRepair",
-	"NoDeploy", "NoEnter", "NoGRepair", "TogglePower", "NoTogglePower", "EnterTunnel",
-	"NoEnterTunnel", "IronCurtain", "LightningStorm", "ChronoSphere", "ChronoWarp", "ParaDrop",
-	"PlaceWaypoint", "TibSunBug", "EnterWaypointMode", "FollowWaypoint", "SelectWaypoint", "LoopWaypointPath",
-	"DragWaypoint", "AttackWaypoint", "EnterWaypoint", "PatrolWaypoint", "AreaAttack", "IvanBomb",
-	"NoIvanBomb", "Detonate", "DetonateAll", "DisarmBomb", "SelectNode", "AttackSupport",
-	"PlaceBeacon", "SelectBeacon", "AttackMoveNav", "AttackMoveTar", "Demolish", "AmerParaDrop",
-	"PsychicDominator", "SpyPlane", "GeneticConverter", "ForceShield", "NoForceShield", "Airstrike",
-	"PsychicReveal",
-};
