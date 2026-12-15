@@ -320,9 +320,9 @@ extern bool GameInFocus;
 unsigned DAT_00ABCE14;
 extern unsigned FramesThisSecond;
 namespace FPSCounter {
-unsigned CurrentFrameRate;
-unsigned TotalFramesElapsed;
-unsigned TotalTimeElapsed;
+extern unsigned CurrentFrameRate;
+extern unsigned TotalFramesElapsed;
+extern unsigned TotalTimeElapsed;
 }
 
 #include "saveload.h"
