@@ -4,7 +4,7 @@
 import struct
 
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, SCN_LNK_COMDAT
-from native_bss import empty_string_comdat
+from native_bss import empty_string_comdat, reorder
 from place_reconstructed import Object
 
 
@@ -35,6 +35,25 @@ def storage(obj, name, storage_class, width):
     return symbol, section
 
 
+def order_ui_storage(raw, symbols):
+    """The four bytes of NoUIName follow the last geometry constant."""
+    members = {}
+    for sec, va, width, label, kind, owner in symbols:
+        if sec != ".data" or va >= 0x00887738 or va + width <= 0x008876C8:
+            continue
+        # These aliases have the same pinned address and own no additional bytes here.
+        if (va, width, label, kind, owner) in (
+                (0x00887734, 4, WIDE_GLOBAL, "bss", "globals.obj"),
+                (0x00887734, 4, "??_C@_11A@?$AA?$AA@", "bss", "init.obj")):
+            continue
+        if kind != "bss" or owner != "abstype.obj" or label in members:
+            return raw
+        members[label] = va, width
+    if members.get(WIDE_UI) != (0x00887734, 4) or members.get("_RAD_90") != (0x008876C8, 8):
+        return raw
+    return reorder(raw, members, (0x008876C8, 0x00887738, 112))
+
+
 def stage(paths, out, placement, read_retail):
     if not placement or read_retail is None:
         return paths
@@ -53,6 +72,8 @@ def stage(paths, out, placement, read_retail):
                 return paths
 
     raw_objects = {p.name: p.read_bytes() for p in members}
+    # Bind the wide alias after reordering so both names retain the same offset.
+    raw_objects["abstype.obj"] = order_ui_storage(raw_objects["abstype.obj"], placement["symbols"])
     objects = {name: Object(raw) for name, raw in raw_objects.items()}
     globals_obj = objects["globals.obj"]
     for alias, target, owner, address, width in BINDINGS:
@@ -75,7 +96,7 @@ def stage(paths, out, placement, read_retail):
             return paths
         if pooled and not empty_string_comdat(raw_objects[owner], obj.coff, section):
             return paths
-        # Only change symbol bindings. The normal link retains its BSS layout.
+        # Leave both sections intact when transferring the Globals alias.
         struct.pack_into("<Ih", globals_obj.records[symbol.index], 8, 0, 0)
         obj.add_symbol(alias, label.value, label.section, 0, CLASS_EXTERNAL)
 

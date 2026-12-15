@@ -56,6 +56,32 @@ class EmptyStringTests(unittest.TestCase):
         for before, after in zip(self.paths, staged):
             self.assertEqual(Object(before.read_bytes()).coff.sections, Object(after.read_bytes()).coff.sections)
 
+    def test_wide_alias_follows_geometry_only_for_an_uncontested_block(self):
+        # Compiler and CD offsets in AbstractType's 112-byte contribution.
+        layout = [
+            ("_RAD_90", 16, 0, 8), ("_CELL_NONE", 32, 8, 4),
+            ("_CELL_LEPTON_DIAG", 72, 16, 8), ("_RAD_60", 8, 24, 8),
+            ("_CELL_SLOPE_ANGLE", 96, 32, 8), ("_COORD_NONE", 56, 40, 16),
+            ("_CELL_DIAG_SLOPE_ANGLE", 24, 56, 8), ("_RAD_45", 0, 64, 8),
+            ("_PIXELS_PER_LEPTON", 40, 72, 8), ("_CELL_CENTER_COORD", 80, 80, 12),
+            ("_BRIDGE_LEPTON_HEIGHT", 104, 92, 4), ("_LEPTONS_PER_PIXEL", 48, 96, 8),
+            ("_LEVEL_LEPTON_H", 108, 104, 4), (WIDE_UI, 36, 108, 4),
+        ]
+        raw = bss({name: old for name, old, _, _ in layout}, 112)
+        struct.pack_into("<I", raw, 56, 0xC0400080)  # eight-byte section alignment
+        self.paths[0].write_bytes(raw)
+        symbols = self.placement["symbols"]
+        symbols[-2:] = [(".data", 0x00887734, 4, WIDE_GLOBAL, "bss", "globals.obj"),
+                        (".data", 0x00887734, 4, "??_C@_11A@?$AA?$AA@", "bss", "init.obj")]
+        symbols.extend((".data", 0x008876C8 + pos, size, name, "bss", "abstype.obj")
+                       for name, _, pos, size in layout)
+        obj = Object(self.staged()[0].read_bytes())
+        offsets = {s.name: s.value for s in obj.coff.symbols if s.section == 1}
+        self.assertEqual([offsets[name] for name, _, _, _ in layout], [pos for _, _, pos, _ in layout])
+        self.assertEqual(offsets[WIDE_GLOBAL], 108)
+        symbols.append((".data", 0x00887730, 4, "_Other", "bss", "other.obj"))
+        self.assertEqual(Object(self.staged()[0].read_bytes()).externals[WIDE_GLOBAL].value, 36)
+
     def test_requires_the_first_narrow_provider(self):
         earlier = self.root / "earlier.obj"
         earlier.write_bytes(self.paths[1].read_bytes())
