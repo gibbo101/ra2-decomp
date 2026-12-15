@@ -1657,7 +1657,7 @@ WideWstring FUN_00603FC0(HWND window, HWND control, WORD low, WORD high)
 namespace OwnerDraw {
 char const * __fastcall GetTooltipStringLabel(HWND dialog, HWND control);
 }
-extern wchar_t DAT_00887734[];
+extern char LobbyStartTooltip[];
 
 // FUNCTION: GAMEMD 0x00604060
 WideWstring FUN_00604060(HWND window, HWND control)
@@ -1666,7 +1666,7 @@ WideWstring FUN_00604060(HWND window, HWND control)
 	if (label != NULL) {
 		return WideWstring(StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\ownrdraw.cpp", 0x7a5));
 	}
-	return WideWstring(DAT_00887734);
+	return WideWstring(L"");
 }
 
 
@@ -1773,7 +1773,7 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 			return "STT:SkirmishComboColor";
 		}
 		if (id == 0x6a3 || id == 0x6a4 || id == 0x6a5 || id == 0x6a6 || id == 0x6a7 || id == 0x6a8 || id == 0x6aa || id == 0x6ab) {
-			return "STT:HostComboStart";
+			return LobbyStartTooltip;
 		}
 		if (id == 0x76d || id == 0x76e || id == 0x76f || id == 0x770 || id == 0x771 || id == 0x772 || id == 0x773 || id == 0x774) {
 			return "STT:HostComboTeam";
@@ -1873,7 +1873,7 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 			return "STT:HostComboColor";
 		}
 		if (id == 0x6a3 || id == 0x6a4 || id == 0x6a5 || id == 0x6a6 || id == 0x6a7 || id == 0x6a8 || id == 0x6aa || id == 0x6ab) {
-			return "STT:HostComboStart";
+			return LobbyStartTooltip;
 		}
 		if (id == 0x76d || id == 0x76e || id == 0x76f || id == 0x770 || id == 0x771 || id == 0x772 || id == 0x773 || id == 0x774) {
 			return "STT:HostComboTeam";
@@ -5944,9 +5944,10 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 					if (tip) {
 						WideWstring text;
 						text = FUN_00603FC0(parent, window, LOWORD(lparam), HIWORD(lparam));
-						if (!wcscmp(text.get(), DAT_00887734)) {
+						wchar_t const * empty = L"";
+						if (!wcscmp(text.get(), empty)) {
 							text = FUN_00603F60(parent, window);
-							if (!wcscmp(text.get(), DAT_00887734)) {
+							if (!wcscmp(text.get(), empty)) {
 								text = FUN_00604060(parent, window);
 							}
 						}
@@ -7488,8 +7489,6 @@ void ODDrawArrowBitmap(Surface * surface, Rect const & rect, BOOL upward, BOOL p
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 char * __fastcall FUN_007350C0(wchar_t const * text);
-extern char DAT_00889F64[];
-
 static inline WNDPROC Find_Original_Proc(HWND &window)
 {
 	WNDPROC proc = NULL;
@@ -7570,7 +7569,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 				}
 			}
 		} else {
-			SendMessage(window, 0x4B4, 0, (LPARAM)DAT_00889F64);
+			SendMessage(window, 0x4B4, 0, (LPARAM)"");
 		}
 		if ((GetWindowLong(window, GWL_STYLE) & 3) == CBS_DROPDOWN) {
 			pass_on = false;
@@ -10273,9 +10272,9 @@ int __fastcall UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPA
 				HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 				if (child != NULL) {
 					text = FUN_00603FC0(window, child, x, y);
-					if (!wcscmp(text.get(), DAT_00887734)) {
+					if (!wcscmp(text.get(), L"")) {
 						text = FUN_00603F60(window, child);
-						if (!wcscmp(text.get(), DAT_00887734)) {
+						if (!wcscmp(text.get(), L"")) {
 							text = FUN_00604060(window, child);
 						}
 					}
@@ -11195,11 +11194,11 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			if (tip) {
 				WideWstring text;
 				text = FUN_00603F00(parent, DAT_00AC48D0, index);
-				if (wcscmp((wchar_t const *)text.get(), DAT_00887734)) {
+				if (wcscmp((wchar_t const *)text.get(), L"")) {
 					SendMessageA(tip, 0x4b2, 0, (LPARAM)text.text());
 				} else {
 					text = FUN_00603F60(parent, DAT_00AC48D0);
-					if (wcscmp((wchar_t const *)text.get(), DAT_00887734)) {
+					if (wcscmp((wchar_t const *)text.get(), L"")) {
 						SendMessageA(tip, 0x4b2, 0, (LPARAM)text.text());
 					}
 				}

@@ -868,7 +868,6 @@ void FUN_005E3AB0(void)
 
 extern bool g_PlayingNetGame;
 extern int g_GameStarted;
-extern wchar_t DAT_00887734[];
 extern NodeNameType * LobbyOpenEntry;
 extern NodeNameType * LobbyClosedEntry;
 extern NodeNameType * LobbyEasyAIEntry;
@@ -1315,7 +1314,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 		bool same_scenario = true;
 		char * scenario_description = strtok(NULL, ",");
-		WideWstring description = (Session.Type == GAME_INTERNET && FUN_0077CF40()) ? WideWstring(DAT_00887734) : Wide_From_7_Bit(scenario_description);
+		WideWstring description = (Session.Type == GAME_INTERNET && FUN_0077CF40()) ? WideWstring(L"") : Wide_From_7_Bit(scenario_description);
 
 		token = strtok(NULL, ",");
 		int old_max = Session.ScenarioMaxPlayers;

@@ -4094,7 +4094,7 @@ address,name,symbol,evidence
 0x007ED748,RMGLandType2MaximumFraction,?DAT_007ED748@@3NB,Seed_Land_Type2 uses the upper bound on the land fraction (0.2). YR operand 0x0059B240 and base RA2 operand 0x0057CA20 read the same double. Base RA2 storage: 0x007A5C80.
 0x007ED750,RMGLandType2ChunkFraction,?DAT_007ED750@@3NB,Seed_Land_Type2 uses the fraction used to cap the generated chunk size (0.06). YR operand 0x0059B263 and base RA2 operand 0x0057CA43 read the same double. Base RA2 storage: 0x007A5C88.
 0x007ED990,RMGRegionFillFloor,,Seed_Land_Type0 uses the floor added to the random region fill fraction (0.45). YR operand 0x0059AE87 and base RA2 operand 0x0057C667 read the same double. Base RA2 storage: 0x007A5ED0.
-0x007ED808,MapGeneratorClass::Get_Tile_Patch_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Tile_Patch_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
+0x007ED808,TilePatchRandomRange,?TilePatchRandomRange@@3NB,Spread_Land at 0x0059C213 and the tile patch scores at 0x005A4E8F and 0x005A5001 all read the double 5.0 at this address
 0x007ED818,MapGeneratorClass::Get_Urban_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Urban_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x0082B1B0,MapGeneratorClass::Generate_Rural_Buildings::_names,src/mapgen.cpp::_?_names@?1??Generate_Rural_Buildings@MapGeneratorClass@@QAEXABVCell@@@Z@4PAPBDA,In src/mapgen.cpp its; 2 references in 1 matched function agree
 0x0082B240,MapGeneratorClass::Generate_Rural_Units::_names,src/mapgen.cpp::_?_names@?1??Generate_Rural_Units@MapGeneratorClass@@QAEXABVCell@@@Z@4PAPBDA,In src/mapgen.cpp its; 2 references in 1 matched function agree
@@ -5268,7 +5268,7 @@ address,name,symbol,evidence
 0x00AA0108,RAD_45,src/ionblast.cpp::_RAD_45,Matched initializer _$E11 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A9FFA0,CELL_SLOPE_ANGLE,src/ionblast.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A9FFC0,CELL_DIAG_SLOPE_ANGLE,src/ionblast.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
-0x007EC050,WaveRange,src/ionblast.cpp::_WaveRange,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x007EC050,WaveRange,?WaveRange@@3NB,The IonBlast initializer at 0x0053CA32 and Draw_A_Link_To at 0x0070510E both load the double 512.0 here.
 0x007EC048,WaveSpeedScale,src/ionblast.cpp::_WaveSpeedScale,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x007EC0B8,ISO_TILE_SIZE,src/ipxconn.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/ipxconn.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00AA0580,PIXELS_PER_LEPTON,src/ipxconn.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E27 in src/ipxconn.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6961,3 +6961,20 @@ address,name,symbol,evidence
 0x007F6628,VEIN_ATTACK_LOOP_CHANCE,?VEIN_ATTACK_LOOP_CHANCE@@3NB,The probability comparison reads this double at operand 0x0074D211.
 0x008399EC,RouterProgram,src/rocket2.cpp::_RouterProgram,OwnerTalkClass::Start_Router passes this mphmd.exe filename to CreateProcess at operand 0x00663FE9. The name precedes the two ConnectionListStruct vector descriptors.
 0x0089C374,UnusedHouse,?UnusedHouse@@3PAVHouseClass@@A,HouseClass::~HouseClass compares and clears this pointer at 0x004F7365 and 0x004F736D. TibSun defines the same pointer in base.cpp.
+0x00828138,AudioRecordMode,src/ipxaddr.cpp::_AudioRecordMode,The fopen call references the wb mode at operand 0x0053E511.
+0x0082813C,AudioStreamMode,src/ipxaddr.cpp::_AudioStreamMode,The fopen call references the rb mode at operand 0x0053E575.
+0x00822B90,LobbyStartTooltip,?LobbyStartTooltip@@3PADA,Multiplayer dialog label STT:HostComboStart referenced at 0x004E4F3D and 0x00606726.
+0x00822BA4,LobbyStart0,?LobbyStart0@@3PADA,Multiplayer dialog label 0 referenced at 0x004E4FA6 and 0x004E5B32.
+0x00822BA8,LobbyStart8,?LobbyStart8@@3PADA,Multiplayer dialog label 8 referenced at 0x004E4F9C.
+0x00822BAC,LobbyStart7,?LobbyStart7@@3PADA,Multiplayer dialog label 7 referenced at 0x004E4F92.
+0x00822BB0,LobbyStart6,?LobbyStart6@@3PADA,Multiplayer dialog label 6 referenced at 0x004E4F88.
+0x00822BB4,LobbyStart5,?LobbyStart5@@3PADA,Multiplayer dialog label 5 referenced at 0x004E4F7E.
+0x00822BB8,LobbyStart4,?LobbyStart4@@3PADA,Multiplayer dialog label 4 referenced at 0x004E4F74.
+0x00822BBC,LobbyStart3,?LobbyStart3@@3PADA,Multiplayer dialog label 3 referenced at 0x004E4F6A.
+0x00822BC0,LobbyStart2,?LobbyStart2@@3PADA,Multiplayer dialog label 2 referenced at 0x004E4F60.
+0x00822BC4,LobbyStart1,?LobbyStart1@@3PADA,Multiplayer dialog label 1 referenced at 0x004E4F56.
+0x00822BC8,LobbyTeamD,?LobbyTeamD@@3PADA,Multiplayer dialog label LETTER_D referenced at 0x004E5B0F.
+0x00822BD4,LobbyTeamC,?LobbyTeamC@@3PADA,Multiplayer dialog label LETTER_C referenced at 0x004E5AF4.
+0x00822BE0,LobbyTeamB,?LobbyTeamB@@3PADA,Multiplayer dialog label LETTER_B referenced at 0x004E5AD9.
+0x00822BEC,LobbyTeamA,?LobbyTeamA@@3PADA,Multiplayer dialog label LETTER_A referenced at 0x004E5ACD.
+0x00822BF8,LobbyNoTeam,?LobbyNoTeam@@3PADA,Multiplayer dialog label GUI:NoneAsSymbols referenced at 0x004E5BF7 and 0x004E5CF9.

@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+extern const double WaveRange;
 class PlanningTokenClass;
 class TechnoClass;
 PlanningTokenClass * __fastcall Planning_New_Token(TechnoClass * techno);
@@ -5737,7 +5738,7 @@ void TechnoClass::Draw_A_Link_To(Coord src, Coord dst, RGBClass color)
 		t /= 16.0;
 		double height = -t * t;
 		height += 1.0;
-		next.Z += height * 512.0;
+		next.Z += height * WaveRange;
 		TacticalMap->Coord_To_Pixel(previous, from);
 		TacticalMap->Coord_To_Pixel(next, to);
 		from.Y += TacticalRect.Y;

@@ -141,7 +141,7 @@ bool VocEntry::Read_INI(INIClass & ini)
 	}
 
 	float volume = ini.Get_Float(Name(), "Volume", DAT_008464B4);
-	volume *= 0.01f;
+	volume /= 100.0f;
 	if (volume > 1.0) {
 		volume = 1.0f;
 	} else if (volume <= 0.0f) {
@@ -152,7 +152,7 @@ bool VocEntry::Read_INI(INIClass & ini)
 	Voc->Audio_Event_Type_Set_Percent(ini.Get_Int(Name(), "VShift", 0));
 
 	float minVolume = ini.Get_Float(Name(), "MinVolume", DAT_008464B8);
-	minVolume *= 0.01f;
+	minVolume /= 100.0f;
 	if (minVolume > 1.0) {
 		minVolume = 1.0f;
 	} else if (minVolume <= 0.0f) {

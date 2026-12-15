@@ -90,9 +90,6 @@ void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 void __fastcall Lock_Scenario_Input(void);
 extern bool UserInputLocked;
 void __fastcall FUN_007315A0(void);
-extern wchar_t DAT_00887734[];
-extern char DAT_00889F64[];
-
 
 VoxType __fastcall Vox_From_Name(char const * name);
 
@@ -1073,8 +1070,8 @@ bool TActionClass::TAction_SET_TIMER(HouseClass * , ObjectClass * , TriggerClass
 {
 	Scen->MissionTimer = Data.Value * TICKS_PER_SECOND;
 	Scen->MissionTimer.Start();
-	Scen->MissionTimerTextCSF = DAT_00887734;
-	Scen->MissionTimerText = DAT_00889F64;
+	Scen->MissionTimerTextCSF = L"";
+	Scen->MissionTimerText = "";
 	Map.Redraw_Tab();
 	return(true);
 }
@@ -1088,8 +1085,8 @@ bool TActionClass::TAction_SET_TIMER_TEXT(HouseClass * , ObjectClass * , Trigger
 		Scen->MissionTimerTextCSF = StringTable::LoadString(text, NULL, "D:\\ra2mdpost\\TAction.CPP", 2242);
 		Scen->MissionTimerText = label;
 	} else {
-		Scen->MissionTimerTextCSF = DAT_00887734;
-		Scen->MissionTimerText = DAT_00889F64;
+		Scen->MissionTimerTextCSF = L"";
+		Scen->MissionTimerText = "";
 	}
 	Map.Redraw_Tab();
 	return(true);

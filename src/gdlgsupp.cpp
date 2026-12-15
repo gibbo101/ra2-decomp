@@ -578,10 +578,26 @@ int __fastcall FUN_004E4EC0(int id)
 	return -1;
 }
 
+extern char LobbyStartTooltip[];
+extern char LobbyStart0[];
+extern char LobbyStart8[];
+extern char LobbyStart7[];
+extern char LobbyStart6[];
+extern char LobbyStart5[];
+extern char LobbyStart4[];
+extern char LobbyStart3[];
+extern char LobbyStart2[];
+extern char LobbyStart1[];
+extern char LobbyTeamD[];
+extern char LobbyTeamC[];
+extern char LobbyTeamB[];
+extern char LobbyTeamA[];
+extern char LobbyNoTeam[];
+
 // FUNCTION: GAMEMD 0x004E4F30
 wchar_t const * __fastcall FUN_004E4F30(int)
 {
-	return StringTable::LoadString("STT:HostComboStart", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x2eb);
+	return StringTable::LoadString(LobbyStartTooltip, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x2eb);
 }
 
 struct GDNameEntry { char const *Name; int Value; int Owner; };
@@ -590,15 +606,15 @@ GDNameEntry DAT_008B3F30[9];
 // FUNCTION: GAMEMD 0x004E4F50
 void FUN_004E4F50(void)
 {
-	DAT_008B3F30[0].Name = "1";
-	DAT_008B3F30[1].Name = "2";
-	DAT_008B3F30[2].Name = "3";
-	DAT_008B3F30[3].Name = "4";
-	DAT_008B3F30[4].Name = "5";
-	DAT_008B3F30[5].Name = "6";
-	DAT_008B3F30[6].Name = "7";
-	DAT_008B3F30[7].Name = "8";
-	DAT_008B3F30[8].Name = "0";
+	DAT_008B3F30[0].Name = LobbyStart1;
+	DAT_008B3F30[1].Name = LobbyStart2;
+	DAT_008B3F30[2].Name = LobbyStart3;
+	DAT_008B3F30[3].Name = LobbyStart4;
+	DAT_008B3F30[4].Name = LobbyStart5;
+	DAT_008B3F30[5].Name = LobbyStart6;
+	DAT_008B3F30[6].Name = LobbyStart7;
+	DAT_008B3F30[7].Name = LobbyStart8;
+	DAT_008B3F30[8].Name = LobbyStart0;
 	for (int i = 0; i < 9; i++) {
 		DAT_008B3F30[i].Owner = -1;
 	}
@@ -809,11 +825,11 @@ GDLetterEntry DAT_008B3FC0[5];
 // FUNCTION: GAMEMD 0x004E5AC0
 void FUN_004E5AC0(void)
 {
-	DAT_008B3FC0[0].Text = StringTable::LoadString("LETTER_A", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x437);
-	DAT_008B3FC0[1].Text = StringTable::LoadString("LETTER_B", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x438);
-	DAT_008B3FC0[2].Text = StringTable::LoadString("LETTER_C", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x439);
-	DAT_008B3FC0[3].Text = StringTable::LoadString("LETTER_D", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x43a);
-	DAT_008B3FC0[4].Text = "0";
+	DAT_008B3FC0[0].Text = StringTable::LoadString(LobbyTeamA, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x437);
+	DAT_008B3FC0[1].Text = StringTable::LoadString(LobbyTeamB, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x438);
+	DAT_008B3FC0[2].Text = StringTable::LoadString(LobbyTeamC, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x439);
+	DAT_008B3FC0[3].Text = StringTable::LoadString(LobbyTeamD, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x43a);
+	DAT_008B3FC0[4].Text = LobbyStart0;
 }
 
 // FUNCTION: GAMEMD 0x004E5B40
@@ -835,12 +851,12 @@ void __fastcall FUN_004E5B60(HWND dialog, int id)
 	SendMessage(item, 0x4de, 0, 9);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 		if (Session.MPGameMode && Session.MPGameMode->vt_entry_2C() < 0) {
-			Add_Item(item, (char const *)StringTable::LoadString("GUI:NoneAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x456), -2);
+			Add_Item(item, (char const *)StringTable::LoadString(LobbyNoTeam, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x456), -2);
 		}
 	} else {
 		MultiplayerGameMode * mode = Get_Current_Game_Mode();
 		if (mode && mode->vt_entry_2C() < 0) {
-			Add_Item(item, (char const *)StringTable::LoadString("GUI:NoneAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x45f), -2);
+			Add_Item(item, (char const *)StringTable::LoadString(LobbyNoTeam, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x45f), -2);
 		}
 	}
 	for (int i = 0; i < 4; i++) {
@@ -867,7 +883,7 @@ void __fastcall FUN_004E5CB0(HWND dialog, int id)
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
 	SendMessage(item, 0x4dd, 0, 1);
 	SendMessage(item, 0x4de, 0, 9);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:NoneAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x48d));
+	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString(LobbyNoTeam, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x48d));
 	SendMessage(item, CB_SETITEMDATA, index, -2);
 	SendMessage(item, 0x498, index, -1);
 	SendMessage(item, CB_SETCURSEL, 0, 0);

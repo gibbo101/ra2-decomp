@@ -215,8 +215,6 @@ bool Voices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & out)
 }
 
 
-extern char DAT_00889F64[];
-
 // FUNCTION: GAMEMD 0x007710B0
 // WorldDominationTour::Voices::Category::Read_Voiceover
 void Voices::Category::Read_Voiceover(INIClass const & ini, Wstring const & section, int side, int outcome, Wstring const & name)
@@ -224,13 +222,13 @@ void Voices::Category::Read_Voiceover(INIClass const & ini, Wstring const & sect
 	Wstring entry = operator+(WDT_Faction_Name(side), Name).operator+(name);
 	Wstring result;
 	{
-		Wstring none(DAT_00889F64);
+		Wstring none("");
 		ini.Get_String(section, entry, none, result);
 	}
 	Parse_Index_List(result, VoiceIndexes[outcome][0]);
 	entry += "Emphasis";
 	{
-		Wstring none(DAT_00889F64);
+		Wstring none("");
 		ini.Get_String(section, entry, none, result);
 	}
 	Parse_Index_List(result, VoiceIndexes[outcome][1]);

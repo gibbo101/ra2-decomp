@@ -100,9 +100,9 @@ void BounceClass::Init(Coord const & coord, double elasticity, double gravity, d
 	Velocity = velocity;
 
 	Vector3 rotation_axis(
-		Random_Pick(-65535, 65535) * (1.0f / 65535.0f),
-		Random_Pick(-65535, 65535) * (1.0f / 65535.0f),
-		Random_Pick(-65535, 65535) * (1.0f / 65535.0f)
+		Random_Pick(-65535, 65535) / 65535.0f,
+		Random_Pick(-65535, 65535) / 65535.0f,
+		Random_Pick(-65535, 65535) / 65535.0f
 	);
 
 	rotation_axis = Normalize_Axis(rotation_axis);

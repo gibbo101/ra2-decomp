@@ -17,9 +17,6 @@
 #include "vector.h"
 
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
-extern wchar_t DAT_00887734[];
-extern char DAT_00889F64[];
-
 // SYNTHETIC: GAMEMD 0x0046C970 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0046C9A0 SYMBOL
@@ -56,7 +53,7 @@ CampaignClass::CampaignClass(char const * name) :
 	Campaigns.Add(this);
 
 	ScenarioName[0] = '\0';
-	wcscpy(Description, DAT_00887734);
+	wcscpy(Description, L"");
 }
 
 // FUNCTION: GAMEMD 0x0046CC10
@@ -109,7 +106,7 @@ void __fastcall Read_Battle_INI(CCINIClass & ini)
 
 	for (int index = 0; index < count; index++) {
 
-		ini.Get_String("Battles", ini.Get_Entry("Battles", index), DAT_00889F64, name, sizeof(name));
+		ini.Get_String("Battles", ini.Get_Entry("Battles", index), "", name, sizeof(name));
 
 		CampaignType ctype = CampaignClass::From_Name(name);
 		CampaignClass * campaign;

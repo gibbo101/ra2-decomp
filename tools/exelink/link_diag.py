@@ -491,12 +491,9 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_comdats
     import native_cpu_data
     import native_fastmath
-    import native_mapgen_literal
     import native_readonly_data
-    import native_alphashape
     import native_readonly_literals
     import native_startup
-    import native_stats_bss
     import native_voc
     import retail_aliases
     import prepare
@@ -523,15 +520,9 @@ def stage_retail_inputs(objects, objdir, out, placement):
                   native_wol_bss.has_late_storage(p.read_bytes()) for p in objects)
     objects = native_cpu_data.stage(objects, out, read_retail, compact=compact)
     objects = native_fastmath.stage(objects, out)
-    objects = native_stats_bss.stage(objects, out, placement)
     objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
-        import native_techno_literals
-        objects = native_techno_literals.stage(objects, out, rows, read_retail)
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
-        objects = native_alphashape.stage(objects, out, rows, read_retail)
-        objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
-        objects = native_readonly_literals.stage_tile_patch_weight(objects, out, rows, read_retail)
     return objects
 
 
@@ -541,7 +532,6 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_base_layout
     import native_control_layout
     import native_radar_layout
-    import native_empty_strings
     from hybrid import Retail
     import native_filename_pools
     import native_guids
@@ -567,12 +557,8 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_base_layout.stage(objects, out, rows, read_retail)
     objects = native_wol_data.stage(objects, out, placement, rows)
     if read_retail is not None:
-        objects = native_network_ports.stage_ipx(objects, out, read_retail)
         objects = native_control_layout.stage(objects, out, rows, read_retail)
         objects = native_radar_layout.stage(objects, out, rows, read_retail)
-    objects = native_empty_strings.stage(objects, out, placement, read_retail)
-    if read_retail is not None:
-        objects = native_guids.stage_browser(objects, out, read_retail)
     return winasm_order.stage(objects, objdir, out, rows)
 
 

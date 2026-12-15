@@ -53,10 +53,6 @@ SpecialDialogType SpecialDialog = SDLG_NONE;
 bool TacticalActive;
 bool UserInputLocked;
 
-wchar_t DAT_00887734[] = L"";
-
-char DAT_00889F64[] = "";
-
 bool Debug_Map = false;
 
 bool UnknownGlobalBool = true;

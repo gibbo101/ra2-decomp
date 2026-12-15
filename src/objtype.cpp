@@ -58,8 +58,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F6FD0 SYMBOL
 // _$E41
-extern char DAT_00889F64[];
-
 bool DAT_00AC1488;
 bool DAT_00AC1489;
 bool DAT_00AC148A;
@@ -111,7 +109,7 @@ ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	LineTrailColorDecrement(16)
 {
 	GraphicName = IniName;
-	TStringID<24> alpha = TStringID<24>(DAT_00889F64);
+	TStringID<24> alpha = TStringID<24>("");
 	AlphaGraphicName = alpha;
 	ObjectTypes.Add(this);
 }

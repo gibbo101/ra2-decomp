@@ -176,8 +176,6 @@ HouseClass::HouseClass(NoInitClass const & x) :
 
 }
 
-extern char DAT_00889F64[];
-
 // FUNCTION: GAMEMD 0x004F54A0
 HouseClass::HouseClass(HouseTypeClass const * type) :
 	BASECLASS(),
@@ -395,7 +393,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 {
 	int index;
 
-	UINameString = DAT_00889F64;
+	UINameString = "";
 	UIName[0] = L'\0';
 
 	Create_ID();
@@ -6473,11 +6471,11 @@ void HouseClass::Calculate_Enemy_Predictions(void)
 	armor = enemy->TotalOwnedVehicleCost + 3000;
 	infantry = enemy->TotalOwnedInfantryCost + 3000;
 
-	range = (int)((Rule->AIForcePredictionFudge[Difficulty] * 0.01f) * air);
+	range = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * air);
 	air += Scen->RandomNumber(-range, range);
-	range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] * 0.01f) * armor);
+	range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * armor);
 	armor += Scen->RandomNumber(-range2, range2);
-	range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] * 0.01f) * infantry);
+	range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * infantry);
 	infantry += Scen->RandomNumber(-range3, range3);
 	if ((total = air + armor + infantry) <= 0) {
 fallback:

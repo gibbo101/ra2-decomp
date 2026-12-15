@@ -55,8 +55,6 @@
 // _$E56
 
 static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
-extern char DAT_00889F64[];
-
 bool __fastcall FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
@@ -747,7 +745,7 @@ void __fastcall Read_Game_Modes(Wstring const & section, MultiplayerGameMode::In
 				Wstring entry = ini.Get_Entry(section, i);
 				int index = entry.toInt();
 				Wstring value;
-				int length = ini.Get_String(section, entry, DAT_00889F64, value);
+				int length = ini.Get_String(section, entry, "", value);
 				if (length <= 0) continue;
 
 				Wstring name;

@@ -62,7 +62,6 @@
 // _$E49
 
 extern int DAT_008316A4;
-extern wchar_t DAT_00887734[];
 void __fastcall Fill_Side_Combos(HWND dialog);
 void Update_Network_Dialog_Preview(HWND dialog);
 void PumpGameopts(bool force, bool now);
@@ -299,7 +298,7 @@ void MPCooperative::vt_entry_20(void)
 			if (Session.Players.Count() == 2) {
 				Current->Set_Players(Session.Players[0]->Name, Session.Players[1]->Name);
 			} else {
-				Current->Set_Players(DAT_00887734, DAT_00887734);
+				Current->Set_Players(L"", L"");
 			}
 		}
 	}
@@ -1236,7 +1235,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 			Current = raw ? raw->FUN_0049B660(Session.Players[0]->Name, Session.Players[1]->Name) : 0;
 		}
 	} else if (Session.Players.Count() != 2) {
-		Current->Set_Players(DAT_00887734, DAT_00887734);
+		Current->Set_Players(L"", L"");
 	}
 	if (Campaigns.Count() == 0) {
 		int records;
@@ -1344,7 +1343,7 @@ void MPCooperative::vt_entry_90(void)
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
 			if (count == -1) {
 				if (Current) {
-					Current->Set_Players(DAT_00887734, DAT_00887734);
+					Current->Set_Players(L"", L"");
 				}
 				return;
 			}
@@ -1388,7 +1387,7 @@ void MPCooperative::vt_entry_90(void)
 		PumpGameopts(true, true);
 	}
 	if (Current) {
-		Current->Set_Players(DAT_00887734, DAT_00887734);
+		Current->Set_Players(L"", L"");
 	}
 }
 
@@ -1483,7 +1482,7 @@ bool MPCooperative::vt_entry_A8(void)
 	if (entry) {
 		Field50->Show(stats, Scen->ElapsedTimer.Value(), index < total, side, entry->Title);
 	} else {
-		Field50->Show(stats, Scen->ElapsedTimer.Value(), index < total, side, DAT_00887734);
+		Field50->Show(stats, Scen->ElapsedTimer.Value(), index < total, side, L"");
 	}
 	while (stats.Count()) {
 		if (stats[0]) {

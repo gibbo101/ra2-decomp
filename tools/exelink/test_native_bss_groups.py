@@ -236,7 +236,7 @@ class NativeBSSGroupTests(unittest.TestCase):
             self.assertEqual(values["_slot_b785c0"], kick + 4)
             self.assertEqual(native_bss_groups.order_groups(original, entries[:-1], run), original)
 
-    def test_globals_suffix_packs_debug_flags_without_moving_empty_arrays(self):
+    def test_globals_suffix_packs_debug_flags_without_moving_ready_to_quit(self):
         # Coalesce the large runs between the colour, Session and debug flags.
         slots = {
             "_prefix": (0, 0x00400000, 0x1D71B0),
@@ -251,22 +251,20 @@ class NativeBSSGroupTests(unittest.TestCase):
             "?Frame@@3HA": (0x1DAC1C, 0x00A8ED84, 4),
             "_format": (0x1DAC20, 0x00A8ED7C, 4),
             "_dialog": (0x1DAC24, 0x00A8EDA0, 4),
-            "?DAT_00887734@@3PAGA": (0x1DAC28, 0x00887734, 4),
-            "?DAT_00889F64@@3PADA": (0x1DAC2C, 0x00889F64, 1),
-            "_seeds": (0x1DAC30, 0x00A8ED8C, 20),
-            "?ReadyToQuit@@3HA": (0x1DAC44, 0x00A8EDD8, 4),
+            "_seeds": (0x1DAC28, 0x00A8ED8C, 20),
+            "?ReadyToQuit@@3HA": (0x1DAC40, 0x00A8EDD8, 4),
         }
-        flags = (0x1DABF4, 0x1DABF8, 0x1DABFC, 0x1DAC00, 0x1DAC0C, 0x1DAC10, 0x1DAC48)
+        flags = (0x1DABF4, 0x1DABF8, 0x1DABFC, 0x1DAC00, 0x1DAC0C, 0x1DAC10, 0x1DAC44)
         for offset, va in zip(flags, (0x5C, 0x5D, 0x61, 0x63, 0x6B, 0x72, 0x74)):
             slots[f"?flag{va}@@3_NA"] = (offset, 0x00A8ED00 + va, 1)
-        original = self.group_fixture(slots, 0x1DAC4A)
+        original = self.group_fixture(slots, 0x1DAC46)
         entries = [(va, width, name) for name, (_, va, width) in slots.items()]
         ordered = native_bss.order_globals_tail(original, entries)
         values = {s.name: s.value for s in CoffObject(ordered).symbols}
         self.assertEqual(values["?DAT_00A8ED64@@3_NA"], 0x1DABF0)
         self.assertEqual(values["?Frame@@3HA"], 0x1DABFC)
-        for name in ("?DAT_00887734@@3PAGA", "?DAT_00889F64@@3PADA", "?ReadyToQuit@@3HA"):
-            self.assertEqual(values[name], slots[name][0])
+        self.assertEqual(values["?ReadyToQuit@@3HA"], 0x1DAC40)
+        for name in ("?DAT_00A83EC8@@3VRGBClass@@A", "?ReadyToQuit@@3HA"):
             changed = [(va, width + (n == name), n) for va, width, n in entries]
             self.assertEqual(native_bss.order_globals_tail(original, changed), original)
 
@@ -640,23 +638,22 @@ class NativeBSSGroupTests(unittest.TestCase):
             (0x1DAB40, 0xA8EC74, 4), (0x1DAB48, 0xA8EC78, 24), (0x1DAB60, 0xA8EC94, 4), (0x1DAB68, 0xA8ECA0, 24),
             (0x1DAB80, 0xA8ECB8, 24), (0x1DAB98, 0xA8ECD0, 1), (0x1DAB99, 0xA8EDDC, 4), (0x1DABA0, 0xA8ECE0, 72),
             (0x1DABE8, 0xA8ED28, 24), (0x1DAC00, 0xA8ED40, 24), (0x1DAC18, 0xA8ED58, 4), (0x1DAC1C, 0xA8ED84, 4),
-            (0x1DAC20, 0xA8ED90, 1), (0x1DAC21, 0xA8ED80, 1), (0x1DAC24, 0xA8EDA0, 4), (0x1DAC28, 0x887734, 4),
-            (0x1DAC2C, 0x889F64, 1), (0x1DAC2D, 0xA8ED6B, 1), (0x1DAC2E, 0xA8ED5C, 1), (0x1DAC30, 0xA8ED94, 4),
-            (0x1DAC34, 0xA8ED98, 4), (0x1DAC38, 0xA8ED63, 1), (0x1DAC39, 0xA8ED61, 1), (0x1DAC3A, 0xA8ED74, 1),
-            (0x1DAC3B, 0xA8ED72, 1), (0x1DAC3C, 0xA8ED91, 3), (0x1DAC40, 0xA8ED7C, 4), (0x1DAC44, 0xA8EDD8, 4),
-            (0x1DAC48, 0xA8ED5D, 1), (0x1DAC49, 0xA8ED9D, 1),
+            (0x1DAC20, 0xA8ED90, 1), (0x1DAC21, 0xA8ED80, 1), (0x1DAC24, 0xA8EDA0, 4),
+            (0x1DAC28, 0xA8ED6B, 1), (0x1DAC29, 0xA8ED5C, 1), (0x1DAC2C, 0xA8ED94, 4),
+            (0x1DAC30, 0xA8ED98, 4), (0x1DAC34, 0xA8ED63, 1), (0x1DAC35, 0xA8ED61, 1), (0x1DAC36, 0xA8ED74, 1),
+            (0x1DAC37, 0xA8ED72, 1), (0x1DAC38, 0xA8ED91, 3), (0x1DAC3C, 0xA8ED7C, 4), (0x1DAC40, 0xA8EDD8, 4),
+            (0x1DAC44, 0xA8ED5D, 1), (0x1DAC45, 0xA8ED9D, 1),
         ]
-        names = {0x887734: "?DAT_00887734@@3PAGA", 0x889F64: "?DAT_00889F64@@3PADA",
-                 0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA"}
+        names = {0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA"}
         for va in (0x8B41C0, 0xA83D49, 0xA8ED64, 0xA8ED81, 0xA8E378, 0xA8EC74, 0xA8EDDC, 0xA8ED91):
             names[va] = f"?flag_{va:x}@@3_NA"
         slots = {names.get(va, f"_{va:x}"): (off, va, size) for off, va, size in rows}
         entries = [(va, size, name) for name, (_, va, size) in slots.items()]
-        raw = self.group_fixture(slots, 0x1DAC4A)
+        raw = self.group_fixture(slots, 0x1DAC46)
         ordered = order_globals_storage(raw, entries)
         obj = CoffObject(ordered)
         values = {slots[s.name][1]: s.value for s in obj.symbols if s.name in slots}
-        self.assertEqual(len(obj.sections[0].data), 0x1DAC4A)
+        self.assertEqual(len(obj.sections[0].data), 0x1DAC46)
         self.assertEqual(values[0xA802C8] + 14736, values[0xA8EB28])
         self.assertEqual(values[0xA8EC18] + 24, values[0xA83C58])
         for va in (0xA83C58, 0xA83C68, 0xA83C80, 0xA83C98, 0xA83CB8, 0xA83CD0, 0xA83CD4,
@@ -666,8 +663,11 @@ class NativeBSSGroupTests(unittest.TestCase):
             self.assertEqual(values[va] - values[0xA83CE0], va - 0xA83CE0)
         self.assertEqual(values[0xA8ED84], 0x1DABFC)
         self.assertEqual(values[0xA8ED8C] - values[0xA8ED84], 8)
-        self.assertEqual(values[0xA8EDD8], 0x1DAC44)
+        self.assertEqual(values[0xA8EDD8], 0x1DAC40)
         self.assertEqual(values[0xA8EA70] - values[0xA8E9C0], 176)
+        combined = CoffObject(order_globals_storage(raw, entries, combined=True))
+        offsets = {slots[s.name][1]: s.value for s in combined.symbols if s.name in slots}
+        self.assertEqual(offsets, {va: va - 0x8B40C8 for _, va, _ in slots.values()})
         self.assertEqual(order_globals_storage(ordered, entries), ordered)
         self.assertEqual(order_globals_storage(raw, entries[:-1]), raw)
         for target in (0xA83C58, 0xA83C98, 0xA83CB8, 0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40):

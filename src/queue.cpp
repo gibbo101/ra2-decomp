@@ -1120,8 +1120,6 @@ extern int g_PingsReceived;
 void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index);
 extern unsigned char DAT_00B04878;
 void Send_Port_Unreachable(void);
-extern wchar_t DAT_00887734[];
-
 #define WAIT_TEXT(label, line) StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Queue.CPP", line)
 
 static inline void Close_Reconnect_Dialog()
@@ -1209,7 +1207,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 						swprintf(buf, WAIT_TEXT("TXT_RECONNECTING_TO", 3914), Session.Players[1]->Name);
 					}
 					_DrawMessage(-1, buf, list);
-					_DrawMessage(-1, DAT_00887734, list);
+					_DrawMessage(-1, L"", list);
 					if (Session.Type == GAME_INTERNET) {
 						wcscpy(buf, WAIT_TEXT("TXT_RECONNECT_HELP3", 3928));
 						wcscat(buf, L" ");
@@ -1217,7 +1215,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 						wcscat(buf, L" ");
 						wcscat(buf, WAIT_TEXT("TXT_RECONNECT_HELP3C", 3932));
 						_DrawMessage(-1, buf, list);
-						_DrawMessage(-1, DAT_00887734, list);
+						_DrawMessage(-1, L"", list);
 					}
 					if (Session.Type == GAME_INTERNET || Session.Type == GAME_IPX) {
 						wcscpy(buf, WAIT_TEXT("TXT_RECONNECT_HELP2", 3939));
@@ -1228,12 +1226,12 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 							wcscat(buf, WAIT_TEXT("TXT_RECONNECT_HELP4", 3945));
 						}
 						_DrawMessage(-1, buf, list);
-						_DrawMessage(-1, DAT_00887734, list);
+						_DrawMessage(-1, L"", list);
 					}
-					_DrawMessage(-1, DAT_00887734, list);
+					_DrawMessage(-1, L"", list);
 					_DrawMessage(-1, WAIT_TEXT("TXT_RECONNECT_HELP5", 3955), list);
 					_DrawMessage(-1, WAIT_TEXT("TXT_RECONNECT_HELP1", 3960), list);
-					_DrawMessage(-1, DAT_00887734, list);
+					_DrawMessage(-1, L"", list);
 				} else {
 					swprintf(buf, WAIT_TEXT("TXT_WAITING_FOR_CONNECTIONS", 3963));
 					_DrawMessage(-1, buf, list);

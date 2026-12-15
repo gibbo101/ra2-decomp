@@ -24,8 +24,6 @@
 
 using namespace WorldDominationTour;
 
-extern char DAT_00889F64[];
-
 bool DAT_008487BC = true;
 bool DAT_008487BD = true;
 void __fastcall FUN_0072E450(Surface * surface, Rect const * rect, bool flag);
@@ -130,7 +128,7 @@ Map::Map(int id, int vq_anim, int faction) :
 	BackgroundAnim(NULL),
 	HelpBarAnim(NULL),
 	MaskSurface(NULL),
-	Name(DAT_00889F64),
+	Name(""),
 	Origin(0, 0),
 	CancelAnim(NULL),
 	CancelActive(false),

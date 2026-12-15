@@ -23,8 +23,6 @@
 
 #include <math.h>
 
-extern char DAT_00889F64[];
-
 
 // SYNTHETIC: GAMEMD 0x0046B9B0 SYMBOL
 // _$E2
@@ -165,7 +163,7 @@ bool BulletTypeClass::Read_INI(CCINIClass & ini)
 		Cluster = ini.Get_Int(Name(), "Cluster", Cluster);
 		Scalable = ini.Get_Bool(Name(), "Scalable", Scalable);
 
-		if (ini.Get_String(Name(), "Image", DAT_00889F64, GraphicName, GraphicName.Size()) > 0) {
+		if (ini.Get_String(Name(), "Image", "", GraphicName, GraphicName.Size()) > 0) {
 			Trailer = TGet_Class(ArtINI, Graphic_Name(), "Trailer", Trailer);
 			SpawnDelay = ArtINI.Get_Int(Graphic_Name(), "SpawnDelay", SpawnDelay);
 			NoRotate = !ArtINI.Get_Bool(Graphic_Name(), "Rotates", !NoRotate);

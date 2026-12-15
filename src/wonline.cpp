@@ -1569,8 +1569,6 @@ void Reset_WOL_Globals(void)
 int __fastcall FUN_00623F00(HWND list, int index, Wstring * text);
 int __fastcall FUN_00623E00(HWND list);
 int DAT_00B76C1C;
-extern wchar_t DAT_00887734[];
-
 // FUNCTION: GAMEMD 0x007806C0
 void Refresh_Lobby_List(void)
 {
@@ -1619,7 +1617,7 @@ void Refresh_Lobby_List(void)
 			OwnerDraw::CellData cell;
 			cell.type = OwnerDraw::CellData::TEXT;
 			cell.string.set(info);
-			cell.hint.set(DAT_00887734);
+			cell.hint.set(L"");
 			SendMessage(list, 0x4A8, MAKEWPARAM(DAT_00B76C1C, row), (LPARAM)&cell);
 			if (current) {
 				SendMessage(list, LB_SETCURSEL, row, 0);
@@ -1692,7 +1690,7 @@ WideWstring __fastcall Get_Mission_Description(Wstring * file)
 			return WideWstring(map->Description());
 		}
 	}
-	return WideWstring(DAT_00887734);
+	return WideWstring(L"");
 }
 
 // FUNCTION: GAMEMD 0x00780E30
@@ -2010,7 +2008,7 @@ void FUN_00781480(void)
 				OwnerDraw::CellData cell;
 				cell.type = OwnerDraw::CellData::TEXT;
 				cell.string.set(text);
-				cell.hint.set(DAT_00887734);
+				cell.hint.set(L"");
 				cell.color = ColorSystem;
 				if (Game::ObserverMode) {
 					if (fifth == 0 || fourth != 0) {
@@ -2022,9 +2020,9 @@ void FUN_00781480(void)
 				SendMessage(list, 0x4A8, MAKEWPARAM(g_Col_ChanName, row), (LPARAM)&cell);
 
 				cell.type = OwnerDraw::CellData::INVALID;
-				cell.hint.set(DAT_00887734);
+				cell.hint.set(L"");
 				cell.type = OwnerDraw::CellData::SURFACE;
-				cell.hint.set(DAT_00887734);
+				cell.hint.set(L"");
 				if (Is_Channel_Flag_8(&chan)) {
 					cell.surf = SurfaceCache.GetSurface("wolclan.pcx", NULL);
 					cell.hint.set(StringTable::LoadString("TXT_BATTLECLAN_GAME", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xD17));
@@ -2033,24 +2031,24 @@ void FUN_00781480(void)
 					cell.hint.set(StringTable::LoadString("TXT_TOURNAMENT_GAME", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xD1C));
 				} else {
 					cell.surf = SurfaceCache.GetSurface("gt18.pcx", NULL);
-					cell.hint.set(DAT_00887734);
+					cell.hint.set(L"");
 				}
 				SendMessage(list, 0x4A8, MAKEWPARAM(g_Col_ChanIcon, row), (LPARAM)&cell);
 
 				cell.type = OwnerDraw::CellData::SURFACE;
-				cell.hint.set(DAT_00887734);
+				cell.hint.set(L"");
 				if (chan.flags & 0x100) {
 					cell.surf = SurfaceCache.GetSurface("wolpriv.pcx", NULL);
 					cell.hint.set(StringTable::LoadString("TXT_GAME_PASSWORD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xD2A));
 				} else {
 					cell.type = OwnerDraw::CellData::INVALID;
-					cell.hint.set(DAT_00887734);
+					cell.hint.set(L"");
 				}
 				SendMessage(list, 0x4A8, MAKEWPARAM(g_Col_ChanPrivate, row), (LPARAM)&cell);
 
 				cell.type = OwnerDraw::CellData::INVALID;
-				cell.string.set(DAT_00887734);
-				cell.hint.set(DAT_00887734);
+				cell.string.set(L"");
+				cell.hint.set(L"");
 				if ((chan.reserved >> 9) & 3) {
 					if (fourth == 0 && fifth != 0) {
 						cell.type = OwnerDraw::CellData::SURFACE;
@@ -2934,7 +2932,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 			rank_string[0] = 0;
 			if (g_ActiveLadder->getValue(ladder_name, ladder)) {
 				swprintf(rank_string, L"%d", ladder.rung);
-				thecell.hint.set(DAT_00887734);
+				thecell.hint.set(L"");
 			}
 			thecell.string.set(rank_string);
 			SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B76438, i), (LPARAM)&thecell);
@@ -2949,8 +2947,8 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 				thecell.surf = SurfaceCache.GetSurface("wolvoice.pcx", NULL);
 				thecell.hint.set(StringTable::LoadString("TXT_VOICE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x10BD));
 			} else {
-				thecell.string.set(DAT_00887734);
-				thecell.hint.set(DAT_00887734);
+				thecell.string.set(L"");
+				thecell.hint.set(L"");
 			}
 			SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B73704, i), (LPARAM)&thecell);
 
@@ -2962,7 +2960,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 					thecell.type = OwnerDraw::CellData::SURFACE;
 					thecell.surf = FUN_00783A90((score.rank % 1000) / 100);
 				} else {
-					thecell.string.set(DAT_00887734);
+					thecell.string.set(L"");
 				}
 				thecell.hint.set(StringTable::LoadString("TXT_OPER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x10D4));
 				SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B7619C, i), (LPARAM)&thecell);
@@ -2972,7 +2970,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 					thecell.type = OwnerDraw::CellData::SURFACE;
 					thecell.surf = FUN_00783A90((score.rank % 100) / 10);
 				} else {
-					thecell.string.set(DAT_00887734);
+					thecell.string.set(L"");
 				}
 				thecell.hint.set(StringTable::LoadString("TXT_OPER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x10DF));
 				SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B76194, i), (LPARAM)&thecell);
@@ -2982,7 +2980,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 					thecell.type = OwnerDraw::CellData::SURFACE;
 					thecell.surf = FUN_00783A90(score.rank % 10);
 				} else {
-					thecell.string.set(DAT_00887734);
+					thecell.string.set(L"");
 				}
 				thecell.hint.set(StringTable::LoadString("TXT_OPER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x10EA));
 				SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B76198, i), (LPARAM)&thecell);
@@ -2992,7 +2990,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 					thecell.type = OwnerDraw::CellData::SURFACE;
 				} else {
 					thecell.type = OwnerDraw::CellData::TEXT;
-					thecell.string.set(DAT_00887734);
+					thecell.string.set(L"");
 				}
 				thecell.hint.set(StringTable::LoadString("TXT_OPER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x10F5));
 				SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B766BC, i), (LPARAM)&thecell);
@@ -3005,7 +3003,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 					thecell.surf = SurfaceCache.GetSurface("cooperat.pcx", NULL);
 				} else {
 					thecell.type = OwnerDraw::CellData::TEXT;
-					thecell.string.set(DAT_00887734);
+					thecell.string.set(L"");
 				}
 				thecell.hint.set(StringTable::LoadString("TXT_OPER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1105));
 				SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B76AC8, i), (LPARAM)&thecell);
@@ -3056,10 +3054,10 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 			} else {
 				if (g_ActiveLadder->getValue(ladder_name, ladder)) {
 					swprintf(info, L"(%s %d)", StringTable::LoadString("TXT_RANK", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1162), ladder.rung);
-					thecell.hint.set(DAT_00887734);
+					thecell.hint.set(L"");
 				} else {
-					swprintf(info, DAT_00887734);
-					thecell.hint.set(DAT_00887734);
+					swprintf(info, L"");
+					thecell.hint.set(L"");
 				}
 			}
 			thecell.string.set(info);
@@ -3117,7 +3115,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 				thecell.hint.set(StringTable::LoadString("TXT_ACCEPTED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x11B4));
 			} else {
 				thecell.type = OwnerDraw::CellData::INVALID;
-				thecell.hint.set(DAT_00887734);
+				thecell.hint.set(L"");
 			}
 			SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B768FC, i), (LPARAM)&thecell);
 
@@ -4211,7 +4209,6 @@ void FUN_0072BCF0(void);
 BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 bool DAT_00B77E68;
-extern char DAT_00889F64[];
 namespace UI { void __fastcall EndDialog(HWND window); }
 
 static inline bool Is_Internal_Session(void)
@@ -4292,7 +4289,7 @@ int Login_WOL(void)
 			g_NickName = FUN_00779DD0();
 		}
 		{
-			Wstring empty(DAT_00889F64);
+			Wstring empty("");
 			FUN_00779C90(empty);
 		}
 		if (failed) {
@@ -4633,11 +4630,9 @@ extern int DAT_00841F3C;
 
 long prev_stat;
 void __fastcall SendPublicGameopts(char const * text);
-extern char DAT_00889F64[];
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 void __fastcall FUN_00779C90(Wstring const & value);
-extern char DAT_00889F64[];
 int __fastcall Request_And_Wait_Server_List(int sku);
 BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
@@ -4908,13 +4903,13 @@ first_nick_retry:
 		Wstring text = Wstring_FromInt(day);
 		Set_Item_Text(dlg, 0x62F, text.get());
 	} else {
-		Set_Item_Text(dlg, 0x62F, DAT_00889F64);
+		Set_Item_Text(dlg, 0x62F, "");
 	}
 	if (year > 0) {
 		Wstring text = Wstring_FromInt(year);
 		Set_Item_Text(dlg, 0x630, text.get());
 	} else {
-		Set_Item_Text(dlg, 0x630, DAT_00889F64);
+		Set_Item_Text(dlg, 0x630, "");
 	}
 	SendDlgItemMessage(dlg, 0x626, 0x4B4, 0, (LPARAM)email);
 	SendDlgItemMessage(dlg, 0x631, 0xF1, newsletter, 0);
@@ -4968,22 +4963,22 @@ pick_dialog:
 	if (DAT_00B77794.length() > 0) {
 		Set_Item_Text(dlg, 0x628, DAT_00B77794.get());
 	} else {
-		Set_Item_Text(dlg, 0x628, DAT_00889F64);
+		Set_Item_Text(dlg, 0x628, "");
 	}
 	if (DAT_00B765EC.length() > 0) {
 		Set_Item_Text(dlg, 0x5E5, DAT_00B765EC.get());
 	} else {
-		Set_Item_Text(dlg, 0x5E5, DAT_00889F64);
+		Set_Item_Text(dlg, 0x5E5, "");
 	}
 	if (DAT_00B778F4.length() > 0) {
 		Set_Item_Text(dlg, 0x72C, DAT_00B778F4.get());
 	} else {
-		Set_Item_Text(dlg, 0x72C, DAT_00889F64);
+		Set_Item_Text(dlg, 0x72C, "");
 	}
 	if (DAT_00B778FC.length() > 0) {
 		Set_Item_Text(dlg, 0x627, DAT_00B778FC.get());
 	} else {
-		Set_Item_Text(dlg, 0x627, DAT_00889F64);
+		Set_Item_Text(dlg, 0x627, "");
 	}
 	ShowWindow(dlg, SW_SHOWNORMAL);
 	SendMessage(dlg, 0x4A9, 0, 1);
@@ -5576,7 +5571,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 				case 0x3ED: {
 					HWND input = GetDlgItem(window, 0x540);
 					WideWstring text = Limit_Name_Text(input);
-					SendMessage(input, 0x4B2, 0, (LPARAM)DAT_00887734);
+					SendMessage(input, 0x4B2, 0, (LPARAM)L"");
 					SetFocus(input);
 					InvalidateRect(input, NULL, FALSE);
 					int color = ColorAction;
@@ -5601,7 +5596,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					HWND input = GetDlgItem(window, 0x540);
 					WideWstring text = Limit_Name_Text(input);
 					if (HIWORD(wparam) == 0x501) {
-						SendMessage(input, 0x4B2, 0, (LPARAM)DAT_00887734);
+						SendMessage(input, 0x4B2, 0, (LPARAM)L"");
 						if (text.length() > 0) {
 							int parsed = Parse_Page_Command(text.get());
 							if (parsed != 0) {
@@ -5824,7 +5819,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					WideWstring text;
 					HWND input = GetDlgItem(window, 0x540);
 					FUN_00623EA0(input, &text);
-					SendMessage(input, 0x4B2, 0, (LPARAM)DAT_00887734);
+					SendMessage(input, 0x4B2, 0, (LPARAM)L"");
 					SetFocus(input);
 					if (g_OwnSquadID) {
 						User user;
@@ -6130,7 +6125,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					DAT_00B77E8C = 0x5C1;
 					HWND item = GetDlgItem(window, 0x5C8);
 					if (item) {
-						SendMessage(item, 0x4B2, 0, (LPARAM)DAT_00887734);
+						SendMessage(item, 0x4B2, 0, (LPARAM)L"");
 					}
 					return FALSE;
 				}
@@ -6149,7 +6144,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 						}
 						HWND item = GetDlgItem(window, 0x5C8);
 						if (item) {
-							SendMessage(item, 0x4B2, 0, (LPARAM)DAT_00887734);
+							SendMessage(item, 0x4B2, 0, (LPARAM)L"");
 						}
 					}
 					DAT_00B77E8C = 0x540;
@@ -6175,13 +6170,13 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 						}
 						HWND item = GetDlgItem(window, 0x5C8);
 						if (item) {
-							SendMessage(item, 0x4B2, 0, (LPARAM)DAT_00887734);
+							SendMessage(item, 0x4B2, 0, (LPARAM)L"");
 						}
 					}
 					DAT_00B77E8C = 0x5C2;
 					HWND input = GetDlgItem(window, 0x540);
 					WideWstring text = Limit_Name_Text(input);
-					SendMessage(input, 0x4B2, 0, (LPARAM)DAT_00887734);
+					SendMessage(input, 0x4B2, 0, (LPARAM)L"");
 					EnableWindow(GetDlgItem(window, 0x5C2), FALSE);
 					SetFocus(input);
 					if (!g_pChat) {
@@ -6229,7 +6224,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 						WideWstring text;
 						HWND input = GetDlgItem(window, 0x540);
 						FUN_00623EA0(input, &text);
-						SendMessage(input, 0x4B2, 0, (LPARAM)DAT_00887734);
+						SendMessage(input, 0x4B2, 0, (LPARAM)L"");
 						SetFocus(input);
 						strcpy((char *)user.name, "0");
 						if (text.length() > 0) {
@@ -6274,7 +6269,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			HWND item = GetDlgItem(window, 0x5C1);
 			SendMessage(item, 0x4D1, 1, 0);
 			item = GetDlgItem(window, 0x5C1);
-			SendMessage(item, 0x4B4, 0, (LPARAM)DAT_00889F64);
+			SendMessage(item, 0x4B4, 0, (LPARAM)"");
 			if (DAT_00B76478 > 0) {
 				item = GetDlgItem(window, 0x5C1);
 				SendMessage(item, 0x4B4, 0, (LPARAM)DAT_00B77E30);
@@ -6297,7 +6292,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				}
 				HWND item = GetDlgItem(window, 0x5C8);
 				if (item) {
-					SendMessage(item, 0x4B2, 0, (LPARAM)DAT_00887734);
+					SendMessage(item, 0x4B2, 0, (LPARAM)L"");
 				}
 				DAT_00B77E8C = 0x540;
 			}
@@ -6469,7 +6464,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				HWND edit = GetDlgItem(window, 0x72C);
 				SendMessage(edit, 0x4D1, 1, 0);
 				edit = GetDlgItem(window, 0x72C);
-				SendMessage(edit, 0x4B4, 0, (LPARAM)DAT_00889F64);
+				SendMessage(edit, 0x4B4, 0, (LPARAM)"");
 				SendDlgItemMessage(window, 0x72C, 0xC5, 8, 0);
 				Focus_Dialog_Item(window, 0x72C);
 				CheckDlgButton(window, 0x629, control->Flag10 != 0);
@@ -6545,7 +6540,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				HWND edit = GetDlgItem(window, 0x72C);
 				SendMessage(edit, 0x4D1, 1, 0);
 				edit = GetDlgItem(window, 0x72C);
-				SendMessage(edit, 0x4B4, 0, (LPARAM)DAT_00889F64);
+				SendMessage(edit, 0x4B4, 0, (LPARAM)"");
 				SendDlgItemMessage(window, 0x72C, 0xC5, 8, 0);
 				Focus_Dialog_Item(window, 0x72C);
 			}
@@ -8080,7 +8075,7 @@ void Start_Game_Now(void)
 		if (Session.WOLWelcomeChoice == 1 || Session.WOLWelcomeChoice == 2 || Session.WOLWelcomeChoice == 3) {
 			FUN_0078ABF0(true, StringTable::LoadString("TXT_AWAY_QUICKMATCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4F69));
 		} else {
-			FUN_0078ABF0(false, DAT_00887734);
+			FUN_0078ABF0(false, L"");
 		}
 		return;
 	}
@@ -9930,7 +9925,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					} else {
 						Wstring const autologin = FUN_00779B50();
 						if (autologin.toLower() == ((Wstring const &)g_NickName).toLower()) {
-							FUN_00779C90(DAT_00889F64);
+							FUN_00779C90("");
 						}
 						return FALSE;
 					}
@@ -9960,15 +9955,15 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 							name.toLower();
 							Wstring const autologin = FUN_00779B50();
 							if (name == autologin.toLower()) {
-								FUN_00779C90(DAT_00889F64);
+								FUN_00779C90("");
 							}
 							Wstring const lastvalid = FUN_00779DD0();
 							if (name == lastvalid.toLower()) {
-								FUN_00779F10(DAT_00889F64);
+								FUN_00779F10("");
 							}
 							int slot = SendMessage(combo, CB_GETITEMDATA, item, 0);
 							if (slot != -1) {
-								g_pChat->SetNick(slot, DAT_00889F64, DAT_00889F64, 1);
+								g_pChat->SetNick(slot, "", "", 1);
 								SendMessage(combo, CB_DELETESTRING, item, 0);
 							}
 							SendMessage(combo, CB_SETCURSEL, -1, 0);
@@ -9979,7 +9974,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 						SendMessage(combo, CB_SETCURSEL, 0, 0);
 						rc_ptr<PlayerProfile> profile = FUN_00778710();
 						if (profile.Get()) {
-							profile->FUN_0077A9F0(window, &(Wstring const &)DAT_00889F64, false);
+							profile->FUN_0077A9F0(window, &(Wstring const &)"", false);
 							HWND check = GetDlgItem(window, 0x6FF);
 							SendMessage(check, 0x49D, 0, 1);
 							EnableWindow(check, FALSE);
@@ -10308,20 +10303,20 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 							name.toLower();
 							Wstring const autologin = FUN_00779B50();
 							if (name == autologin.toLower()) {
-								FUN_00779C90(DAT_00889F64);
+								FUN_00779C90("");
 							}
 							Wstring const lastvalid = FUN_00779DD0();
 							if (name == lastvalid.toLower()) {
-								FUN_00779F10(DAT_00889F64);
+								FUN_00779F10("");
 							}
 							int slot = SendMessage(combo, CB_GETITEMDATA, item, 0);
 							SendMessage(combo, CB_DELETESTRING, item, 0);
-							g_pChat->SetNick(slot, DAT_00889F64, DAT_00889F64, 1);
+							g_pChat->SetNick(slot, "", "", 1);
 						}
-						SendMessage(combo, 0x4B4, 0, (LPARAM)DAT_00889F64);
+						SendMessage(combo, 0x4B4, 0, (LPARAM)"");
 						InvalidateRect(combo, NULL, FALSE);
 						HWND edit = GetDlgItem(window, 0x72C);
-						SendMessage(edit, 0x4B4, 0, (LPARAM)DAT_00889F64);
+						SendMessage(edit, 0x4B4, 0, (LPARAM)"");
 						g_NickName.clear();
 						g_LoginPassword.clear();
 						g_PlaintextPassword = true;
@@ -10520,31 +10515,31 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 		OwnerDraw::CellData name;
 		name.type = OwnerDraw::CellData::TEXT;
 		name.string.set(display.get());
-		name.hint.set(DAT_00887734);
+		name.hint.set(L"");
 
 		OwnerDraw::CellData status;
 		status.type = OwnerDraw::CellData::TEXT;
-		status.hint.set(DAT_00887734);
+		status.hint.set(L"");
 
 		OwnerDraw::CellData mode;
 		mode.type = OwnerDraw::CellData::INVALID;
-		mode.string.set(DAT_00887734);
-		mode.hint.set(DAT_00887734);
+		mode.string.set(L"");
+		mode.hint.set(L"");
 
 		OwnerDraw::CellData password;
 		password.type = OwnerDraw::CellData::INVALID;
-		password.string.set(DAT_00887734);
-		password.hint.set(DAT_00887734);
+		password.string.set(L"");
+		password.hint.set(L"");
 
 		OwnerDraw::CellData gameType;
 		gameType.type = OwnerDraw::CellData::INVALID;
-		gameType.string.set(DAT_00887734);
-		gameType.hint.set(DAT_00887734);
+		gameType.string.set(L"");
+		gameType.hint.set(L"");
 
 		OwnerDraw::CellData ping;
 		ping.type = OwnerDraw::CellData::INVALID;
-		ping.string.set(DAT_00887734);
-		ping.hint.set(DAT_00887734);
+		ping.string.set(L"");
+		ping.hint.set(L"");
 
 		switch (state) {
 		case 1:
@@ -10637,7 +10632,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 					    StringTable::LoadString("TXT_BATTLECLAN_GAME", 0, "D:\\ra2mdpost\\wonline.cpp", 0x6810));
 				} else {
 					mode.surf = SurfaceCache.GetSurface("gt18.bmp", 0);
-					mode.hint.set(DAT_00887734);
+					mode.hint.set(L"");
 				}
 
 				if (game.reserved & 0x600) {
@@ -10838,12 +10833,12 @@ void __fastcall Update_Buddy_Profile(HWND dialog)
 	HWND field0C_label = GetDlgItem(dialog, 0x6F1);
 	HWND field20_label = GetDlgItem(dialog, 0x701);
 	if (g_SelectedBuddy.length() == 0) {
-		Set_Text(name_label, DAT_00887734);
-		Set_Text(rank_label, DAT_00887734);
-		Set_Text(field10_label, DAT_00887734);
-		Set_Text(field08_label, DAT_00887734);
-		Set_Text(field0C_label, DAT_00887734);
-		Set_Text(field20_label, DAT_00887734);
+		Set_Text(name_label, L"");
+		Set_Text(rank_label, L"");
+		Set_Text(field10_label, L"");
+		Set_Text(field08_label, L"");
+		Set_Text(field0C_label, L"");
+		Set_Text(field20_label, L"");
 		return;
 	}
 	WideWstring format(StringTable::LoadString("GUI:UserProfileLabel", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6902));
@@ -11081,7 +11076,7 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					WideWstring text;
 					HWND edit = GetDlgItem(window, 0x540);
 					FUN_00623EA0(edit, &text);
-					SendMessage(edit, 0x4B2, 0, (LPARAM)DAT_00887734);
+					SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 					if (text.length() > 0) {
 						text.trimTrailing(L"\n\r");
 						User user;
@@ -11105,7 +11100,7 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case 0x497: {
 			HWND edit = GetDlgItem(window, 0x540);
 			SendMessage(edit, EM_LIMITTEXT, 0x78, 0);
-			SendMessage(edit, 0x4B2, 0, (LPARAM)DAT_00887734);
+			SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 			EnableWindow(GetDlgItem(window, 0x5C2), FALSE);
 			HWND label = GetDlgItem(window, 0x712);
 			SendMessage(label, 0x4B4, 0, (LPARAM)g_SelectedBuddy.text());
@@ -11214,7 +11209,7 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					WideWstring text;
 					HWND edit = GetDlgItem(window, 0x540);
 					FUN_00623EA0(edit, &text);
-					SendMessage(edit, 0x4B2, 0, (LPARAM)DAT_00887734);
+					SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 					Wstring name = Buddy_Name_From_List(GetDlgItem(window, 0x53F));
 					if (name.length() > 0 && text.length() > 0) {
 						text.trimTrailing(L"\n\r");
@@ -11241,7 +11236,7 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 		case 0x497: {
 			HWND edit = GetDlgItem(window, 0x540);
 			SendMessage(edit, EM_LIMITTEXT, 0x78, 0);
-			SendMessage(edit, 0x4B2, 0, (LPARAM)DAT_00887734);
+			SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 			EnableWindow(GetDlgItem(window, 0x5C2), FALSE);
 			Set_Item_Text(GetDlgItem(window, 0x718), Buddy_Name_From_List(GetDlgItem(window, 0x53F)));
 			if (MouseCursor) {
@@ -11298,7 +11293,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					Wstring name;
 					HWND edit = GetDlgItem(window, 0x540);
 					FUN_00623E40(edit, &name);
-					SendMessage(edit, 0x4B4, 0, (LPARAM)DAT_00889F64);
+					SendMessage(edit, 0x4B4, 0, (LPARAM)"");
 					if (Is_Valid_New_Buddy(&name)) {
 						Add_Buddy(&name);
 					}
@@ -11315,7 +11310,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			HWND edit = GetDlgItem(window, 0x540);
 			SendMessage(edit, EM_LIMITTEXT, 9, 0);
 			SendMessage(edit, 0x4D1, 1, 0);
-			SendMessage(edit, 0x4B4, 0, (LPARAM)DAT_00889F64);
+			SendMessage(edit, 0x4B4, 0, (LPARAM)"");
 			EnableWindow(GetDlgItem(window, 0x702), FALSE);
 			return FALSE;
 		}
@@ -15415,7 +15410,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		HWND child = ChildWindowFromPointEx(window, point, 1);
 		if (child) {
 			text = FUN_00603F60(window, child);
-			if (wcscmp(text.get(), DAT_00887734) == 0)
+			if (wcscmp(text.get(), L"") == 0)
 				text = FUN_00604060(window, child);
 		}
 		SendMessageA(tooltip, 0x4b2, 0, (LPARAM)text.text());
@@ -15466,7 +15461,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		case 0x3ed: {
 			HWND input = GetDlgItem(window, 0x540);
 			WideWstring text = Limit_Name_Text(input);
-			SendMessageA(input, 0x4b2, 0, (LPARAM)DAT_00887734);
+			SendMessageA(input, 0x4b2, 0, (LPARAM)L"");
 			SetFocus(input);
 			InvalidateRect(input, 0, 0);
 			int color = ColorAction;
@@ -15487,7 +15482,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			wchar_t nickname[16], primary_command[64], alternate_command[64];
 			WideWstring text = Limit_Name_Text((HWND)lparam);
 			if ((unsigned short)(wparam >> 16) == 0x501) {
-				SendMessageA((HWND)lparam, 0x4b2, 0, (LPARAM)DAT_00887734);
+				SendMessageA((HWND)lparam, 0x4b2, 0, (LPARAM)L"");
 				if (text.length() > 0) {
 					int parsed = Parse_Page_Command(text.get());
 					if (parsed != 0) {
@@ -16151,7 +16146,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		case 0x3ED: {
 			HWND edit = GetDlgItem(window, 0x540);
 			WideWstring text = Limit_Name_Text(edit);
-			SendMessage(edit, 0x4B2, 0, (LPARAM)DAT_00887734);
+			SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 			SetFocus(edit);
 			InvalidateRect(edit, NULL, FALSE);
 			int color = ColorAction;
@@ -16174,7 +16169,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			HWND edit = (HWND)lparam;
 			WideWstring text = Limit_Name_Text(edit);
 			if (HIWORD(wparam) == 0x501) {
-				SendMessage(edit, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 				if (text.length() > 0) {
 					int page = Parse_Page_Command(text.get());
 					if (page) {

@@ -408,7 +408,6 @@ void VoxClass::SilenceIndex(int index)
 	}
 }
 
-extern char DAT_00889F64[];
 AudioStreamer * DAT_00B1D4D8;
 int DAT_00B1D480;
 int DAT_00846614 = 255;
@@ -532,7 +531,7 @@ bool VoxClass::LoadFromINI(INIClass & ini)
 	Volume = 1.0f;
 	if (ini.Is_Present(Name)) {
 		Volume = ini.Get_Float(Name, "Volume", Volume);
-		ini.Get_String(Name, "Type", DAT_00889F64, buffer, sizeof(buffer));
+		ini.Get_String(Name, "Type", "", buffer, sizeof(buffer));
 		if (strlen(buffer)) {
 			if (!strcmpi(buffer, "QUEUE")) {
 				Type = 1;
@@ -544,7 +543,7 @@ bool VoxClass::LoadFromINI(INIClass & ini)
 				Type = 3;
 			}
 		}
-		ini.Get_String(Name, "Priority", DAT_00889F64, buffer, sizeof(buffer));
+		ini.Get_String(Name, "Priority", "", buffer, sizeof(buffer));
 		if (strlen(buffer)) {
 			if (!strcmpi(buffer, "LOW")) {
 				Priority = 0;
@@ -556,13 +555,13 @@ bool VoxClass::LoadFromINI(INIClass & ini)
 				Priority = 3;
 			}
 		}
-		ini.Get_String(Name, "Yuri", DAT_00889F64, buffer, sizeof(buffer));
+		ini.Get_String(Name, "Yuri", "", buffer, sizeof(buffer));
 		strncpy(Files[0], buffer, 9);
 		Files[0][8] = '\0';
-		ini.Get_String(Name, "Russian", DAT_00889F64, buffer, sizeof(buffer));
+		ini.Get_String(Name, "Russian", "", buffer, sizeof(buffer));
 		strncpy(Files[1], buffer, 9);
 		Files[1][8] = '\0';
-		ini.Get_String(Name, "Allied", DAT_00889F64, buffer, sizeof(buffer));
+		ini.Get_String(Name, "Allied", "", buffer, sizeof(buffer));
 		strncpy(Files[2], buffer, 9);
 		Files[2][8] = '\0';
 		return true;
@@ -585,7 +584,7 @@ void __fastcall FUN_00753000(INIClass & ini)
 		int count = ini.Entry_Count(SECTION);
 		for (int i = 0; i < count; i++) {
 			char name[200];
-			if (ini.Get_String(SECTION, ini.Get_Entry(SECTION, i), DAT_00889F64, name, sizeof(name))) {
+			if (ini.Get_String(SECTION, ini.Get_Entry(SECTION, i), "", name, sizeof(name))) {
 				VoxClass * vox;
 				int index = FindVoxChecked(name);
 				if (index == -1) {

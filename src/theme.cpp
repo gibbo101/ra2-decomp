@@ -58,7 +58,6 @@ extern int FUN_00407000(void);
 extern AudioDevice * AudioGetDevice(void);
 #include "cd.h"
 extern void __cdecl DebugString(char const * format, ...);
-extern char DAT_00889F64[];
 char DAT_00B0F1F8[_MAX_FNAME + _MAX_EXT];
 extern bool DAT_00A8ED64;
 extern AudioAttribs * AudioScoreAttribs;
@@ -83,7 +82,7 @@ bool ThemeControl::Fill_In(CCINIClass & ini)
 {
 	ini.Reset();
 	if (ini.Is_Present(Name)) {
-		ini.Get_String(Name, "Sound", DAT_00889F64, Sound, sizeof(Sound));
+		ini.Get_String(Name, "Sound", "", Sound, sizeof(Sound));
 		char * ptr = Sound;
 		while (*ptr == '$' || *ptr == '#') {
 			ptr++;
@@ -108,7 +107,7 @@ void ThemeClass::Init_Themes(CCINIClass & ini)
 	int count = ini.Entry_Count("Themes");
 	for (int i = 0; i < count; i++) {
 		char name[32];
-		if (ini.Get_String("Themes", ini.Get_Entry("Themes", i), DAT_00889F64, name, sizeof(name))) {
+		if (ini.Get_String("Themes", ini.Get_Entry("Themes", i), "", name, sizeof(name))) {
 
 			ThemeType theme = From_Name(name);
 			if (theme == THEME_NONE) {
@@ -311,7 +310,7 @@ char const * ThemeClass::Theme_File_Name(ThemeType theme)
 		_makepath(DAT_00B0F1F8, NULL, NULL, Themes[theme]->Sound, ".WAV");
 		return(DAT_00B0F1F8);
 	}
-	return(DAT_00889F64);
+	return("");
 }
 
 // FUNCTION: GAMEMD 0x00720E50

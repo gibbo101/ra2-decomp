@@ -208,9 +208,6 @@ void OptionsClass::Set_Voice_Volume(float volume, bool feedback)
 	DebugString("VoiceVolume = %f\n", VoiceVolume);
 }
 
-extern wchar_t DAT_00887734[];
-extern char DAT_00889F64[];
-
 // FUNCTION: GAMEMD 0x005FA620
 void OptionsClass::Load_Settings(void)
 {
@@ -285,7 +282,7 @@ void OptionsClass::Load_Settings(void)
 	LastUnlockedSovMovie = -1;
 	LastUnlockedAllMovie = -1;
 	wchar_t netid[200];
-	RA2MDINI.Get_UnicodeString("Network", "NetID", DAT_00887734, netid, 200);
+	RA2MDINI.Get_UnicodeString("Network", "NetID", L"", netid, 200);
 	if (netid[0] != 0) {
 		for (wchar_t * c = netid; *c; c++) {
 			*c = ~*c;
@@ -314,7 +311,7 @@ void OptionsClass::Load_Settings(void)
 
 	Socket = RA2MDINI.Get_Int("Network", "Socket", Socket);
 	NetCard = RA2MDINI.Get_Int("Network", "NetCard", NetCard);
-	RA2MDINI.Get_String("Network", "DestNet", DAT_00889F64, DestNet, sizeof(DestNet));
+	RA2MDINI.Get_String("Network", "DestNet", "", DestNet, sizeof(DestNet));
 
 	DebugString("--------- Complete -------------------------------\n");
 
@@ -544,7 +541,7 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				SendMessage(hotkey, 0x401, 0, 0);
 
 				HWND hotkey_name = GetDlgItem(window, 0x63B);
-				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)L"");
 				return(TRUE);
 			}
 			return(TRUE);
@@ -567,11 +564,11 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 					}
 				}
 				HWND description = GetDlgItem(window, 0x4CB);
-				SendMessage(description, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(description, 0x4B2, 0, (LPARAM)L"");
 				HWND key_label = GetDlgItem(window, 0x63C);
-				SendMessage(key_label, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(key_label, 0x4B2, 0, (LPARAM)L"");
 				HWND hotkey_name = GetDlgItem(window, 0x63B);
-				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)L"");
 				SendMessage(hotkey_name, LB_SETCURSEL, 0, 0);
 				SendMessage(window, 0x465, 0, 0);
 				return(TRUE);
@@ -644,16 +641,16 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				case 0x4CD:
 					if (HIWORD(wparam) == EN_CHANGE) {
 						HWND error = GetDlgItem(window, 0x63D);
-						SendMessage(error, 0x4B2, 0, (LPARAM)DAT_00887734);
+						SendMessage(error, 0x4B2, 0, (LPARAM)L"");
 						int key = Hotkey_To_Key(SendMessage((HWND)lparam, 0x402, 0, 0));
 						wchar_t const * key_name;
 						if (HotkeyCommands.Is_Present(key)) {
 							key_name = HotkeyCommands[key]->Get_Display_Name();
 							if (key_name == NULL) {
-								key_name = DAT_00887734;
+								key_name = L"";
 							}
 						} else {
-							key_name = DAT_00887734;
+							key_name = L"";
 						}
 						HWND hotkey_name = GetDlgItem(window, 0x63B);
 						SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)key_name);

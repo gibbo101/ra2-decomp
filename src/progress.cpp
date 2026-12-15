@@ -35,8 +35,6 @@ BOOL Get_Display_Rect(HWND window, LPRECT rect);
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 extern Surface * AlternateSurface;
-extern wchar_t DAT_00887734[];
-
 #include "srfcache.h"
 
 // SYNTHETIC: GAMEMD 0x00642790 SYMBOL
@@ -502,7 +500,7 @@ void ProgressScreenClass::Display_Progress(Point2D xpt)
 			ColorScheme * scheme;
 			if (Session.Type == 0) {
 				if (name == 0) {
-					name = DAT_00887734;
+					name = L"";
 				}
 				scheme = Side_Scheme();
 			} else {

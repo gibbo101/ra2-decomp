@@ -109,8 +109,6 @@ void Fill_Slots(void);
 void __fastcall DisplayGameopts(HWND window, int init);
 
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
-extern wchar_t DAT_00887734[];
-
 bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 void FUN_0058BC20(void);
@@ -290,7 +288,7 @@ void __fastcall _Net2DisplayUsers(bool x)
 			int color = PlayerColorTable[Session.Players[i]->Player.Color];
 			thecell.type = OwnerDraw::CellData::PRIMARY;
 			thecell.color = color;
-			thecell.hint.set(DAT_00887734);
+			thecell.hint.set(L"");
 			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(DAT_00AC01A0, i), (LPARAM)&thecell);
 
 			thecell.type = OwnerDraw::CellData::SURFACE;
@@ -298,7 +296,7 @@ void __fastcall _Net2DisplayUsers(bool x)
 			thecell.surf = surf;
 			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(DAT_00AC01D0, i), (LPARAM)&thecell);
 
-			thecell.hint.set(DAT_00887734);
+			thecell.hint.set(L"");
 			thecell.type = OwnerDraw::CellData::SURFACE;
 			if (type == 2) {
 				thecell.surf = SurfaceCache.GetSurface("wolhost.pcx", NULL);
@@ -1388,7 +1386,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		chat.Add(who);
 
 		NodeNameType * game = new NodeNameType;
-		wcscpy(game->Name, DAT_00887734);
+		wcscpy(game->Name, L"");
 		game->Game.IsOpen = 0;
 		game->Game.LastTime = 0;
 		Session.Games.Add(game);
@@ -1523,7 +1521,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		GetWindowRect(window, &rect);
 		pt.x -= rect.left;
 		pt.y -= rect.top;
-		wchar_t const * text = DAT_00887734;
+		wchar_t const * text = L"";
 		HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 		if (child) {
 			char const * label = OwnerDraw::GetTooltipStringLabel(window, child);
@@ -1570,7 +1568,7 @@ void __fastcall Send_Chat_Message(HWND window, int printcolor, int color)
 	text[111] = 0;
 	int len = wcslen(text);
 	input = GetDlgItem(window, 0x540);
-	SendMessage(input, 0x4b2, 0, (LPARAM)DAT_00887734);
+	SendMessage(input, 0x4b2, 0, (LPARAM)L"");
 	InvalidateRect(window, NULL, TRUE);
 
 	if (len > 2) {
@@ -1688,7 +1686,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		GetWindowRect(window, &rect);
 		pt.x -= rect.left;
 		pt.y -= rect.top;
-		wchar_t const * text = DAT_00887734;
+		wchar_t const * text = L"";
 		HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 		if (child) {
 			char const * label = OwnerDraw::GetTooltipStringLabel(window, child);
@@ -3019,7 +3017,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		GetWindowRect(window, &rect);
 		pt.x -= rect.left;
 		pt.y -= rect.top;
-		wchar_t const * text = DAT_00887734;
+		wchar_t const * text = L"";
 		HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 		if (child) {
 			char const * label = OwnerDraw::GetTooltipStringLabel(window, child);

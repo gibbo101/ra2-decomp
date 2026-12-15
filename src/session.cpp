@@ -61,7 +61,6 @@ signed char PlayerColorToColorSchemeLUT[9] = {
 };
 
 int DAT_0083ED20 = -1;
-extern char DAT_00889F64[];
 void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 void __cdecl DebugString(char const * format, ...);
@@ -331,7 +330,7 @@ SessionClass::SessionClass(void) :
 	SerialDefaults.DialMethod = DIAL_TOUCH_TONE;
 	SerialDefaults.InitStringIndex = -1;
 	SerialDefaults.CallWaitStringIndex = 0;
-	strcpy(SerialDefaults.CallWaitString, DAT_00889F64);
+	strcpy(SerialDefaults.CallWaitString, "");
 	ModemType = MODEM_NULL_HOST;
 
 	TrapFrame = 0x7fffffff;
@@ -980,7 +979,7 @@ static inline void Add_Missions(DynamicVectorClass<MultiMission *> & scenarios, 
 {
 	int count = ini.Entry_Count("MultiMaps");
 	for (int index = 0; index < count; index++) {
-		if (ini.Get_String("MultiMaps", ini.Get_Entry("MultiMaps", index), DAT_00889F64, name_buffer, 64)) {
+		if (ini.Get_String("MultiMaps", ini.Get_Entry("MultiMaps", index), "", name_buffer, 64)) {
 			scenarios.Add(new MultiMission(ini, name_buffer));
 		}
 	}
@@ -1149,7 +1148,7 @@ void SessionClass::Read_Scenario_Descriptions(void)
 
 						int count = ini.Entry_Count("MultiMaps");
 						for (int index = 0; index < count; index++) {
-							if (ini.Get_String("MultiMaps", ini.Get_Entry("MultiMaps", index), DAT_00889F64, name_buffer, sizeof(name_buffer))) {
+							if (ini.Get_String("MultiMaps", ini.Get_Entry("MultiMaps", index), "", name_buffer, sizeof(name_buffer))) {
 								MultiMission * mission = new MultiMission(ini, name_buffer);
 								if (mission != NULL) {
 									wchar_t players[64];
@@ -1314,7 +1313,7 @@ MultiMission::MultiMission(INIClass const & ini, char const * name)
 
 		if (ini.Is_Present(name, "DescriptionText")) {
 			char text[ARRAY_SIZE(ScenarioDescription)];
-			ini.Get_String(name, "DescriptionText", DAT_00889F64, text, sizeof(text));
+			ini.Get_String(name, "DescriptionText", "", text, sizeof(text));
 			FUN_00735060(ScenarioDescription, text, -1);
 		} else {
 			ini.ReadStringtableEntry(name, "Description", ScenarioDescription, ARRAY_SIZE(ScenarioDescription));
@@ -1323,7 +1322,7 @@ MultiMission::MultiMission(INIClass const & ini, char const * name)
 		MinPlayers = ini.Get_Int(name, "MinPlayers", MinPlayers);
 		MaxPlayers = ini.Get_Int(name, "MaxPlayers", MaxPlayers);
 
-		if (ini.Get_String(name, "CD", DAT_00889F64, buffer, sizeof(buffer))) {
+		if (ini.Get_String(name, "CD", "", buffer, sizeof(buffer))) {
 			token = strtok(buffer, ",");
 
 			while (token != NULL && *token != '\0') {
@@ -1333,7 +1332,7 @@ MultiMission::MultiMission(INIClass const & ini, char const * name)
 		}
 
 		Wstring modes;
-		if (ini.Get_String(name, "GameMode", DAT_00889F64, modes) > 0) {
+		if (ini.Get_String(name, "GameMode", "", modes) > 0) {
 			Wstring mode;
 			int pos = 0;
 			while ((pos = modes.getToken(pos, ",", mode)) != -1) {

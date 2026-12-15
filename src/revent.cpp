@@ -195,7 +195,7 @@ void RadarEventClass::Process(void)
 					DurationTimer = Get_Duration();
 				} else {
 					RotationAngle += RotationSpeed;
-					RotationSpeed = MAX(Rule->RadarEventRotationSpeed * (1.0f / 3.0f), RotationSpeed - Rule->RadarEventRotationSpeed * 0.02f);
+					RotationSpeed = MAX(Rule->RadarEventRotationSpeed * (1.0f / 3.0f), RotationSpeed - Rule->RadarEventRotationSpeed / 50.0f);
 				}
 			} else {
 				RotationAngle = RotationSpeed + RotationAngle;

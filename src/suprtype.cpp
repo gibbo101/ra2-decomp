@@ -28,8 +28,6 @@
 
 #include "filesystem.h"
 
-extern char DAT_00889F64[];
-
 // SYNTHETIC: GAMEMD 0x006CE380 SYMBOL
 // _$E5
 // SYNTHETIC: GAMEMD 0x006CE3B0 SYMBOL

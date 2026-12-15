@@ -46,7 +46,7 @@ def dense(ranges, size, alignment, exact_padding=False):
 
 def order_globals_storage(raw, entries, *, combined=False):
     """Restore the queue and scenario runs in the existing Globals contribution."""
-    size = 0x1DAC4A
+    size = 0x1DAC46
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
@@ -55,7 +55,6 @@ def order_globals_storage(raw, entries, *, combined=False):
                if s.section == blocks[0].number and s.name != ".bss"}
     slots = {va: (offsets.get(name), width) for va, width, name in entries}
     anchors = {
-        0x00887734: (0x1DAC28, 4), 0x00889F64: (0x1DAC2C, 1),  # empty strings
         0x008B41F8: (0x140, 1884176), 0x00A802C8: (0x1CC188, 14736),
         0x00A83C58: (0x1CFB18, 16), 0x00A83C68: (0x1CFB28, 24),
         0x00A83C80: (0x1CFB40, 24), 0x00A83C98: (0x1CFB58, 24),
@@ -65,19 +64,15 @@ def order_globals_storage(raw, entries, *, combined=False):
         0x00A8E9C0: (0x1DA898, 176), 0x00A8EA70: (0x1DA948, 116),
         0x00A8EB60: (0x1DAA38, 184), 0x00A8ECE0: (0x1DABA0, 72),
         0x00A8ED40: (0x1DAC00, 24), 0x00A8ED84: (0x1DAC1C, 4),
-        0x00A8E958: (0x1CC180, 8), 0x00A8EDD8: (0x1DAC44, 4),
+        0x00A8E958: (0x1CC180, 8), 0x00A8EDD8: (0x1DAC40, 4),
     }
-    if (offsets.get("?DAT_00887734@@3PAGA") != 0x1DAC28
-            or offsets.get("?DAT_00889F64@@3PADA") != 0x1DAC2C):
-        return raw
-    if (len(entries) != len(slots) or len(slots) != 137 or any(k is None for k, _ in slots.values())
+    if (len(entries) != len(slots) or len(slots) != 135 or any(k is None for k, _ in slots.values())
             or any(slots.get(va) != pair for va, pair in anchors.items())
             or not dense(slots.values(), size, 8, exact_padding=True)):
         return raw
 
     if not combined:
-        # The two empty strings precede LogicTags in the CD and are bound to their
-        # earlier owners by native_empty_strings. Keep DoList and OutList in place.
+        # Keep DoList and OutList in place.
         runs = (
             (0x008B40C8, 0x008B4100, 8), (0x008B4108, 0x008B4170, 64),
             (0x008B4190, 0x008B41C0, 168), (0x008B4178, 0x008B4190, 240),
@@ -92,9 +87,9 @@ def order_globals_storage(raw, entries, *, combined=False):
             (0x00A8EC30, 0x00A8ECD1, 0x1DAB48),
         )
         singles = {
-            0x00887734: 0, 0x00889F64: 4, 0x00A83CD9: 216, 0x00A8EB20: 224, 0x00A8ECD8: 232,
+            0x00A83CD9: 216, 0x00A8EB20: 224, 0x00A8ECD8: 232,
             0x00A8EC18: 0x1CFB48, 0x00A80220: 0x1DA860, 0x00A8EB58: 0x1DAAD8,
-            0x00A8ED58: 0x1DABEC, 0x00A8ED40: 0x1DAC20, 0x00A8EDDC: 0x1DAC48,
+            0x00A8ED58: 0x1DABEC, 0x00A8ED40: 0x1DAC20, 0x00A8EDDC: 0x1DAC44,
         }
         bindings = {}
         cursor = 0x1DABF0
@@ -131,15 +126,13 @@ def order_globals_storage(raw, entries, *, combined=False):
         # The CD leaves eight bytes after both HouseTypes and CreditDisplay.
         # Bullets uses part of the gap between SpecialDialog and ReadyToQuit.
         return reorder(raw, bindings, (0, size, size),
-                       ((0x1CFBB8, 0x1CFBC0), (0x1CFD30, 0x1CFD38), (0x1DAC38, 0x1DAC44)))
+                       ((0, 8), (0x1CFBB8, 0x1CFBC0), (0x1CFD30, 0x1CFD38), (0x1DAC38, 0x1DAC40)))
 
-    # The empty strings transfer to Airctype and Abstype after native BSS
-    # ordering. Keep them in the interval after Teams until then.
-    bindings = {}
-    for va, width, name in entries:
-        address = {0x00887734: 0x008B4100, 0x00889F64: 0x008B4104}.get(va, va)
-        bindings[name] = address, 1 if name.endswith("@@3_NA") else width
-    spans = ((0x8B4170, 0x8B4178), (0xA80240, 0xA802C8), (0xA83CB0, 0xA83CB8),
+    # The retail image uses pooled literals in Abstype and Airctype. No
+    # symbols in Globals occupy the eight bytes between Teams and Units.
+    bindings = {name: (va, 1 if name.endswith("@@3_NA") else width)
+                for va, width, name in entries}
+    spans = ((0x8B4100, 0x8B4108), (0x8B4170, 0x8B4178), (0xA80240, 0xA802C8), (0xA83CB0, 0xA83CB8),
              (0xA83CD7, 0xA83CD9), (0xA83E28, 0xA83E30), (0xA8EB18, 0xA8EB20),
              (0xA8ED5E, 0xA8ED61), (0xA8ED62, 0xA8ED63), (0xA8ED65, 0xA8ED6B),
              (0xA8ED6C, 0xA8ED72), (0xA8ED88, 0xA8ED8C), (0xA8EDA4, 0xA8EDD8))
@@ -555,23 +548,19 @@ def order_globals_tail(raw, entries):
     """Order Globals from the last colour through the frame and dialog flags."""
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(blocks) != 1 or len(blocks[0].data) != 0x1DAC4A:
+    if len(blocks) != 1 or len(blocks[0].data) != 0x1DAC46:
         return raw
     offsets = {normal_name(s.name): s.value for s in obj.symbols
                if s.section == blocks[0].number and s.name != ".bss"}
     locations = {name: (va, width) for va, width, name in entries}
-    # The empty arrays occupy four bytes (including alignment) and one
-    # byte here. native_empty_strings binds them to the earlier CD storage.
     anchors = {
         "?DAT_00A83EC8@@3VRGBClass@@A": (0x1D71B0, 0x00A83EC8, 4),
-        "?DAT_00887734@@3PAGA": (0x1DAC28, 0x00887734, 4),
-        "?DAT_00889F64@@3PADA": (0x1DAC2C, 0x00889F64, 1),
-        "?ReadyToQuit@@3HA": (0x1DAC44, 0x00A8EDD8, 4),
+        "?ReadyToQuit@@3HA": (0x1DAC40, 0x00A8EDD8, 4),
     }
     if (len(locations) != len(entries) or offsets.keys() != locations.keys()
             or any(offsets.get(name) != start or locations.get(name) != (va, width)
                    for name, (start, va, width) in anchors.items())
-            or not dense([(offsets[n], w) for _, w, n in entries], 0x1DAC4A, 8, exact_padding=True)):
+            or not dense([(offsets[n], w) for _, w, n in entries], 0x1DAC46, 8, exact_padding=True)):
         return raw
     # DAT_00A8ED64 is a bool in a four-byte slot. Pack it with the seven
     # other flags between LEVEL_LEPTON_H and NewINIFormat.
@@ -583,7 +572,7 @@ def order_globals_tail(raw, entries):
             return raw
         previous = va + width
         offset = offsets[name]
-        if offset >= 0x1D71B0 and offset not in (0x1DAC28, 0x1DAC2C):
+        if offset >= 0x1D71B0:
             if not (va == 0x00A83EC8 or 0x00A8B1DC <= va < 0x00A8EDE0):
                 return raw
             if name.endswith("@@3_NA"):
@@ -600,12 +589,12 @@ def order_globals_tail(raw, entries):
         bindings[name] = (offset, width)
     if (bindings.get("?Session@@3VSessionClass@@A") != (0x1D7210, 12508)
             or bindings.get("?Frame@@3HA") != (0x1DABFC, 4)
-            or bindings.get("?DAT_00A8EDDC@@3_NA") != (0x1DAC48, 1)):
+            or bindings.get("?DAT_00A8EDDC@@3_NA") != (0x1DAC44, 1)):
         return raw
     # Only part of the CD's 52-byte gap after SpecialDialog fits. Keep
-    # ReadyToQuit and the two arrays at their compiled offsets.
-    return reorder(raw, bindings, (0, 0x1DAC4A, 0x1DAC4A),
-                   ((0x1DAC18, 0x1DAC28), (0x1DAC2D, 0x1DAC44)))
+    # ReadyToQuit at its compiled offset.
+    return reorder(raw, bindings, (0, 0x1DAC46, 0x1DAC46),
+                   ((0x1DAC18, 0x1DAC40),))
 
 
 def order_window_storage(raw, bindings):
@@ -1481,9 +1470,26 @@ def recover_windows(objects, by_owner, out):
     return result
 
 
+def cursor_storage(obj, name, storage_class, width):
+    matches = [s for s in obj.coff.symbols if s.name == name]
+    if len(matches) != 1:
+        return None
+    symbol = matches[0]
+    if (symbol.section <= 0 or symbol.storage != storage_class or symbol.type
+            or obj.extents[symbol.index]):
+        return None
+    section = obj.coff.sections[symbol.section - 1]
+    end = symbol.value + width
+    if (section.name != ".bss" or end > len(section.data) or any(section.data[symbol.value:end])
+            or section.relocs or any(other.section == symbol.section and other.index != symbol.index
+                                     and other.name != ".bss" and symbol.value <= other.value < end
+                                     for other in obj.coff.symbols)):
+        return None
+    return symbol, section
+
+
 def pair_cursor_depth(objects, out, rows):
     """Place MouseCursor just before DepthBuffer in the gap up to Abstract."""
-    from native_empty_strings import storage
     from native_rules_data import replace_section
     from place_reconstructed import Object
 
@@ -1513,12 +1519,12 @@ def pair_cursor_depth(objects, out, rows):
         blocks = [(len(s.data), s.flags) for s in obj.sections if s.name == ".bss" and s.data]
         if blocks != [(size, flags)]:
             return objects
-    anchor = storage(suffix, "_RAD_90", CLASS_STATIC, 8)
+    anchor = cursor_storage(suffix, "_RAD_90", CLASS_STATIC, 8)
     if not anchor or anchor[0].value:
         return objects
     source = Object(mouse.read_bytes())
-    original = storage(source, cursor, STORAGE_EXTERNAL, 4)
-    target = storage(dest, depth, STORAGE_EXTERNAL, 4)
+    original = cursor_storage(source, cursor, STORAGE_EXTERNAL, 4)
+    target = cursor_storage(dest, depth, STORAGE_EXTERNAL, 4)
     if not original or not target or cursor in dest.externals:
         return objects
     first, old = original

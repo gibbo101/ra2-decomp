@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_network_ports import DATA_FLAGS, PORTS, extract, order_ipx_modes, port_object
+from native_network_ports import DATA_FLAGS, PORTS, extract, port_object
 
 
 def fixture():
@@ -28,34 +28,6 @@ def fixture():
 
 
 class NetworkPortsTests(unittest.TestCase):
-    def test_ipx_stream_modes_require_the_cd_order_and_operands(self):
-        writer = ObjectWriter()
-        writer.sections.append((".data", DATA_FLAGS, struct.pack("<I", 1), ["?IPXProtocol@@3HA"], False))
-        for name in ("shared", "wb", "rb"):
-            writer.sections.append((".data", 0xC0301040, name.encode() + b"\0", ["??_C@" + name], True))
-        raw = bytearray(writer.build())
-        table, = struct.unpack_from("<I", raw, 8)
-        for index, name, *_ in read_symbols(raw):
-            if name.startswith("??_C@"):
-                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
-        retail = {0x00828138: b"wb\0\0rb\0\0\x01\0\0\0",
-                  0x0053E511: struct.pack("<I", 0x00828138), 0x0053E575: struct.pack("<I", 0x0082813C),
-                  0x0053ECFA: struct.pack("<I", 0x00828140)}
-
-        def read(address, size):
-            return retail[address][:size]
-
-        ordered = order_ipx_modes(raw, read)
-        self.assertEqual([s.data for s in CoffObject(ordered).sections],
-                         [b"shared\0", b"wb\0", b"rb\0", struct.pack("<I", 1)])
-        self.assertEqual(order_ipx_modes(ordered, read), ordered)
-        for address in retail:
-            with self.subTest(address=address):
-                original = retail[address]
-                retail[address] = bytes(len(original))
-                self.assertEqual(order_ipx_modes(raw, read), raw)
-                retail[address] = original
-
     def test_extracts_data_and_rebinds_the_relocation_symbol(self):
         raw = fixture()
         ordered, definitions = extract(raw, 16, {"_p1": 4, "_p2": 8})

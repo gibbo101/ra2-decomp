@@ -45,8 +45,6 @@
 // SYNTHETIC: GAMEMD 0x00644BC0 SYMBOL
 // _$E38
 
-extern char DAT_00889F64[];
-
 // FUNCTION: GAMEMD 0x00644BE0
 ParticleTypeClass::ParticleTypeClass(char const * ininame) :
 	BASECLASS(ininame),
