@@ -6949,3 +6949,48 @@ address,name,symbol,evidence
 0x008A0E0C,OverrideTexture,?DAT_008A0E0C@@3PAVTexture3D@@A,Texture3DCache::Flush selects this optional texture at 0x004A3716 in preference to the radial texture. Blit_Display checks it at 0x004F45F9 and 0x004F4611.
 0x008A0E10,TextureCache,?DAT_008A0E10@@3PAVTexture3DCache@@A,Setup stores the new Texture3DCache at 0x004C1983. Blit_Display adds two triangles via 0x004F4710 and 0x004F4720 then flushes via 0x004F4739.
 0x00A9FA94,SuppressVisibleSurfaceUpdate,?DAT_00A9FA94@@3_NA,The time warp render sets and clears this flag at 0x0053B666 and 0x0053B685 around Map.Render. Blit_Display tests it at 0x004F474F before Update_Visible_Surface.
+0x00844AE8,RandomSideIconFilename,?DAT_00844AE8@@3PADA,The side icon lookup at 0x004E3569 uses Side_Name index -2 (Random). The pointer targets rani.pcx at 0x008363AC.
+0x00844AEC,ObserverSideIconFilename,?DAT_00844AEC@@3PADA,The side icon lookup at 0x004E365C uses Side_Name index -3 (Observer). The pointer targets obsi.pcx at 0x00836334.
+0x00844AF0,AmericaSideIconFilename,?DAT_00844AF0@@3PADA,The side icon lookup at 0x004E3580 uses Side_Name index 0 (America). The pointer targets usai.pcx at 0x008363A0.
+0x00844AF4,KoreaSideIconFilename,?DAT_00844AF4@@3PADA,The side icon lookup at 0x004E3597 uses Side_Name index 1 (Korea). The pointer targets japi.pcx at 0x00836394.
+0x00844AF8,FranceSideIconFilename,?DAT_00844AF8@@3PADA,The side icon lookup at 0x004E35AF uses Side_Name index 2 (France). The pointer targets frai.pcx at 0x00836388.
+0x00844AFC,GermanySideIconFilename,?DAT_00844AFC@@3PADA,The side icon lookup at 0x004E35C8 uses Side_Name index 3 (Germany). The pointer targets geri.pcx at 0x0083637C.
+0x00844B00,BritainSideIconFilename,?DAT_00844B00@@3PADA,The side icon lookup at 0x004E35E1 uses Side_Name index 4 (Britain). The pointer targets gbri.pcx at 0x00836370.
+0x00844B04,LibyaSideIconFilename,?DAT_00844B04@@3PADA,The side icon lookup at 0x004E35F9 uses Side_Name index 5 (Libya). The pointer targets djbi.pcx at 0x00836364.
+0x00844B08,IraqSideIconFilename,?DAT_00844B08@@3PADA,The side icon lookup at 0x004E3612 uses Side_Name index 6 (Iraq). The pointer targets arbi.pcx at 0x00836358.
+0x00844B0C,CubaSideIconFilename,?DAT_00844B0C@@3PADA,The side icon lookup at 0x004E362B uses Side_Name index 7 (Cuba). The pointer targets lati.pcx at 0x0083634C.
+0x00844B10,RussiaSideIconFilename,?DAT_00844B10@@3PADA,The side icon lookup at 0x004E3643 uses Side_Name index 8 (Russia). The pointer targets rusi.pcx at 0x00836340.
+0x00844B14,YuriCountrySideIconFilename,?DAT_00844B14@@3PADA,The side icon lookup at 0x004E3675 uses Side_Name index 9 (YuriCountry). The pointer targets yrii.pcx at 0x00836328.
+0x00844B18,GreenPingIconFilename,?DAT_00844B18@@3PADA,The ping icon lookups at 0x004E33F7 and 0x004E351C use index 0. The pointer targets pingg.pcx at 0x00835CA8.
+0x00844B1C,YellowPingIconFilename,?DAT_00844B1C@@3PADA,The ping icon lookups at 0x004E340F and 0x004E352B use index 1. The pointer targets pingy.pcx at 0x00835C9C.
+0x00844B20,RedPingIconFilename,?DAT_00844B20@@3PADA,The ping icon lookups at 0x004E3428 and 0x004E353B use index 2. The pointer targets pingr.pcx at 0x00835C90.
+0x00844B24,AlliedScoreBar01Filename,?DAT_00844B24@@3PADA,The multiplayer score lookup at 0x005CA12A uses PlayerSideIndex 0 and bar index 0. The pointer targets mpascrnlbar01.pcx at 0x00835C7C.
+0x00844B28,AlliedScoreBar02Filename,?DAT_00844B28@@3PADA,The multiplayer score lookup at 0x005CA141 uses PlayerSideIndex 0 and bar index 1. The pointer targets mpascrnlbar02.pcx at 0x00835C68.
+0x00844B2C,AlliedScoreBar03Filename,?DAT_00844B2C@@3PADA,The multiplayer score lookup at 0x005CA159 uses PlayerSideIndex 0 and bar index 2. The pointer targets mpascrnlbar03.pcx at 0x00835C54.
+0x00844B30,AlliedScoreBar04Filename,?DAT_00844B30@@3PADA,The multiplayer score lookup at 0x005CA172 uses PlayerSideIndex 0 and bar index 3. The pointer targets mpascrnlbar04.pcx at 0x00835C40.
+0x00844B34,AlliedScoreBar05Filename,?DAT_00844B34@@3PADA,The multiplayer score lookup at 0x005CA18B uses PlayerSideIndex 0 and bar index 4. The pointer targets mpascrnlbar05.pcx at 0x00835C2C.
+0x00844B38,AlliedScoreBar06Filename,?DAT_00844B38@@3PADA,The multiplayer score lookup at 0x005CA1A3 uses PlayerSideIndex 0 and bar index 5. The pointer targets mpascrnlbar06.pcx at 0x00835C18.
+0x00844B3C,AlliedScoreBar07Filename,?DAT_00844B3C@@3PADA,The multiplayer score lookup at 0x005CA1BC uses PlayerSideIndex 0 and bar index 6. The pointer targets mpascrnlbar07.pcx at 0x00835C04.
+0x00844B40,AlliedScoreBar08Filename,?DAT_00844B40@@3PADA,The multiplayer score lookup at 0x005CA1D5 uses PlayerSideIndex 0 and bar index 7. The pointer targets mpascrnlbar08.pcx at 0x00835BF0.
+0x00844B44,AlliedScoreBar09Filename,?DAT_00844B44@@3PADA,The multiplayer score lookup at 0x005CA1ED uses PlayerSideIndex 0 and bar index 8. The pointer targets mpascrnlbar09.pcx at 0x00835BDC.
+0x00844B48,AlliedScoreBar10Filename,?DAT_00844B48@@3PADA,The multiplayer score lookup at 0x005CA20A uses PlayerSideIndex 0 and bar index 9. The pointer targets mpascrnlbar10.pcx at 0x00835BC8.
+0x00844B4C,SovietScoreBar01Filename,?DAT_00844B4C@@3PADA,The multiplayer score lookup at 0x005CA22B uses PlayerSideIndex 1 and bar index 0. The pointer targets mpsscrnlbar01.pcx at 0x00835BB4.
+0x00844B50,SovietScoreBar02Filename,?DAT_00844B50@@3PADA,The multiplayer score lookup at 0x005CA242 uses PlayerSideIndex 1 and bar index 1. The pointer targets mpsscrnlbar02.pcx at 0x00835BA0.
+0x00844B54,SovietScoreBar03Filename,?DAT_00844B54@@3PADA,The multiplayer score lookup at 0x005CA25B uses PlayerSideIndex 1 and bar index 2. The pointer targets mpsscrnlbar03.pcx at 0x00835B8C.
+0x00844B58,SovietScoreBar04Filename,?DAT_00844B58@@3PADA,The multiplayer score lookup at 0x005CA274 uses PlayerSideIndex 1 and bar index 3. The pointer targets mpsscrnlbar04.pcx at 0x00835B78.
+0x00844B5C,SovietScoreBar05Filename,?DAT_00844B5C@@3PADA,The multiplayer score lookup at 0x005CA28C uses PlayerSideIndex 1 and bar index 4. The pointer targets mpsscrnlbar05.pcx at 0x00835B64.
+0x00844B60,SovietScoreBar06Filename,?DAT_00844B60@@3PADA,The multiplayer score lookup at 0x005CA2A5 uses PlayerSideIndex 1 and bar index 5. The pointer targets mpsscrnlbar06.pcx at 0x00835B50.
+0x00844B64,SovietScoreBar07Filename,?DAT_00844B64@@3PADA,The multiplayer score lookup at 0x005CA2BE uses PlayerSideIndex 1 and bar index 6. The pointer targets mpsscrnlbar07.pcx at 0x00835B3C.
+0x00844B68,SovietScoreBar08Filename,?DAT_00844B68@@3PADA,The multiplayer score lookup at 0x005CA2D6 uses PlayerSideIndex 1 and bar index 7. The pointer targets mpsscrnlbar08.pcx at 0x00835B28.
+0x00844B6C,SovietScoreBar09Filename,?DAT_00844B6C@@3PADA,The multiplayer score lookup at 0x005CA2EF uses PlayerSideIndex 1 and bar index 8. The pointer targets mpsscrnlbar09.pcx at 0x00835B14.
+0x00844B70,SovietScoreBar10Filename,?DAT_00844B70@@3PADA,The multiplayer score lookup at 0x005CA30C uses PlayerSideIndex 1 and bar index 9. The pointer targets mpsscrnlbar10.pcx at 0x00835B00.
+0x00844B74,YuriScoreBar01Filename,?DAT_00844B74@@3PADA,The multiplayer score lookup at 0x005CA32C uses PlayerSideIndex 2 and bar index 0. The pointer targets mpyscrnlbar01.pcx at 0x00835AEC.
+0x00844B78,YuriScoreBar02Filename,?DAT_00844B78@@3PADA,The multiplayer score lookup at 0x005CA344 uses PlayerSideIndex 2 and bar index 1. The pointer targets mpyscrnlbar02.pcx at 0x00835AD8.
+0x00844B7C,YuriScoreBar03Filename,?DAT_00844B7C@@3PADA,The multiplayer score lookup at 0x005CA35D uses PlayerSideIndex 2 and bar index 2. The pointer targets mpyscrnlbar03.pcx at 0x00835AC4.
+0x00844B80,YuriScoreBar04Filename,?DAT_00844B80@@3PADA,The multiplayer score lookup at 0x005CA375 uses PlayerSideIndex 2 and bar index 3. The pointer targets mpyscrnlbar04.pcx at 0x00835AB0.
+0x00844B84,YuriScoreBar05Filename,?DAT_00844B84@@3PADA,The multiplayer score lookup at 0x005CA38E uses PlayerSideIndex 2 and bar index 4. The pointer targets mpyscrnlbar05.pcx at 0x00835A9C.
+0x00844B88,YuriScoreBar06Filename,?DAT_00844B88@@3PADA,The multiplayer score lookup at 0x005CA3A7 uses PlayerSideIndex 2 and bar index 5. The pointer targets mpyscrnlbar06.pcx at 0x00835A88.
+0x00844B8C,YuriScoreBar07Filename,?DAT_00844B8C@@3PADA,The multiplayer score lookup at 0x005CA3BF uses PlayerSideIndex 2 and bar index 6. The pointer targets mpyscrnlbar07.pcx at 0x00835A74.
+0x00844B90,YuriScoreBar08Filename,?DAT_00844B90@@3PADA,The multiplayer score lookup at 0x005CA3D8 uses PlayerSideIndex 2 and bar index 7. The pointer targets mpyscrnlbar08.pcx at 0x00835A60.
+0x00844B94,YuriScoreBar09Filename,?DAT_00844B94@@3PADA,The multiplayer score lookup at 0x005CA3F1 uses PlayerSideIndex 2 and bar index 8. The pointer targets mpyscrnlbar09.pcx at 0x00835A4C.
+0x00844B98,YuriScoreBar10Filename,?DAT_00844B98@@3PADA,The multiplayer score lookup at 0x005CA409 uses PlayerSideIndex 2 and bar index 9. The pointer targets mpyscrnlbar10.pcx at 0x00835A38.
