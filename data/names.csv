@@ -6891,7 +6891,6 @@ address,name,symbol,evidence
 0x0087E878,drv_ref,src/wpaudio/drv_dsnd.cpp::_drv_ref,9 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
 0x0087E898,thread_created,src/wpaudio/drv_dsnd.cpp::_thread_created,4 references across 2 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
 0x0087E89C,AUD_sound_object,?AUD_sound_object@@3PAUIDirectSound@@A,8 references across 5 matched functions agree on this data address including 0x00409470 and 0x00409FF0.
-0x00887734,NoUIName_00887734,src/abstype.cpp::_NoUIName_00887734,3 references across 3 matched functions agree on this data address including 0x00410800 and 0x00410960.
 0x00887770,_AHandleCallbackFunc2,?_AHandleCallbackFunc2@@3P6AJPAU_VQAHandle@@PAX@ZA,2 references across 2 matched functions agree on this data address including 0x00411B20 and 0x004123A0.
 0x0089F990,CurrentPalette,?CurrentPalette@@3PAEA,3 references across 2 matched functions agree on this data address including 0x004A3C30 and 0x004A4780.
 0x0089FC90,PalettePtr,src/ddraw.cpp::_PalettePtr,3 references across 2 matched functions agree on this data address including 0x004A42F0 and 0x004A4780.
