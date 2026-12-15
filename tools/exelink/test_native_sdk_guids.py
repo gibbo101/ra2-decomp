@@ -49,24 +49,33 @@ class NativeSdkGuidsTests(unittest.TestCase):
             uuid, dx = root / "UUID.LIB", root / "DXGUID.LIB"
             uuid.write_bytes(archive("uuid.obj", reversed(sdk.UUID_SYMBOLS)))
             dx.write_bytes(archive("guid3.obj", reversed(sdk.VC6_IDS)))
-            staged = sdk.stage(uuid, dx, root / "ordered", lambda va, size: blocks[va][:size])
-            members = []
-            for source, result in zip((uuid, dx), staged, strict=True):
-                before, after = source.read_bytes(), result.read_bytes()
-                expected = bytearray(before)
-                for _, start, stop in archive_entries(before):
-                    section, = CoffObject(after[start:stop]).sections
-                    self.assertLess(section.name, ".rdata$0")
-                    members.append((section.name, section.data))
-                    body = before[start:stop]
-                    if section.data == blocks[0x007F8070]:
-                        body = set_alignment(body, 1, 16)
-                    expected[start:stop] = set_section_names(body, {1: section.name})
-                self.assertEqual(after, expected)
-            self.assertEqual(len({group for group, _ in members}), 15)
-            placed = {sdk.UUID_ADDRESS + i * 16: data for i, (_, data) in enumerate(sorted(members))}
+
+            def placement(keep):
+                directory = root / ("manifest" if keep else "ordered")
+                staged = sdk.stage(uuid, dx, directory, lambda va, size: blocks[va][:size], keep_manifest=keep)
+                members = []
+                for source, result in zip((uuid, dx), staged, strict=True):
+                    before, after = source.read_bytes(), result.read_bytes()
+                    expected = bytearray(before)
+                    for _, start, stop in archive_entries(before):
+                        section, = CoffObject(after[start:stop]).sections
+                        self.assertLess(section.name, ".rdata$0")
+                        members.append((section.name, section.data))
+                        body = before[start:stop]
+                        if section.data == blocks[0x007F7C70 if keep else 0x007F8070]:
+                            body = set_alignment(body, 1, 16)
+                        expected[start:stop] = set_section_names(body, {1: section.name})
+                    self.assertEqual(after, expected)
+                self.assertEqual(len({group for group, _ in members}), 15)
+                return {sdk.UUID_ADDRESS + i * 16: data for i, (_, data) in enumerate(sorted(members))}
+
+            placed = placement(False)
             self.assertEqual(placed[0x007F7C70], blocks[0x007F8070])
             for va in (*range(0x007F7C80, 0x007F7CF0, 16), 0x007F7D00, 0x007F7D10, 0x007F7D50):
+                self.assertEqual(placed[va], blocks[va])
+
+            placed = placement(True)
+            for va in (*range(0x007F7C70, 0x007F7D20, 16), 0x007F7D50):
                 self.assertEqual(placed[va], blocks[va])
 
             uuid.write_bytes(archive("uuid.obj", (*sdk.UUID_SYMBOLS, sdk.UUID_SYMBOLS[0])))

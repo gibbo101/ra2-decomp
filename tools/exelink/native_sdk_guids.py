@@ -49,6 +49,11 @@ VC6_ORDER = (
     "_IID_IDirectDraw2",
 )
 
+# Manifest roots pull UUID.LIB first. Keep its full run followed by
+# the three Direct3D members and DirectDraw2 at its retail address.
+VC6_MANIFEST_ORDER = (*UUID_SYMBOLS, "_IID_IDirect3D2", "_IID_IDirect3DHALDevice",
+                      "_IID_IDirect3DTexture2", "_IID_IDirectDraw2")
+
 
 def individual_sections(archive, read_retail):
     sections = {}
@@ -85,7 +90,7 @@ def readonly_guid_section(obj, address, count, read_retail):
     return section.number, symbols
 
 
-def stage(uuid, dxguid, directory, read_retail):
+def stage(uuid, dxguid, directory, read_retail, *, keep_manifest=False):
     """Reorder supported archive members while preserving linker indexes and payloads."""
     directx = dxguid.read_bytes()
     dx_sections = {}
@@ -100,6 +105,7 @@ def stage(uuid, dxguid, directory, read_retail):
 
     compact = not dx_sections
     if compact:
+        slots = VC6_MANIFEST_ORDER if keep_manifest else VC6_ORDER
         dx_sections = individual_sections(directx, read_retail)
         if not dx_sections:
             return (dxguid,)
@@ -137,7 +143,7 @@ def stage(uuid, dxguid, directory, read_retail):
             first = symbol == UUID_SYMBOLS[0]
             if compact:
                 # LINK sorts these subsections before the CRT's .rdata$0.
-                slot = VC6_ORDER.index(symbol)
+                slot = slots.index(symbol)
                 group = ".rdata$" + chr(ord("!") + slot)
                 first = slot == 0
             if first:

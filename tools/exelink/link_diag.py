@@ -656,7 +656,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
 
             uuid = paths.LIBDIR / "UUID.LIB"
             if uuid.is_file():
-                archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill)
+                archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill,
+                                                  keep_manifest=keep)
         # Without an override, preserve the implicit library search unless
         # both the SDK and system archive passed the layout checks.
         if override or len(archives) == 2:
