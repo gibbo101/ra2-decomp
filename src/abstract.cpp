@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vector.h"
+#include "geometry.h"
 #include "abstract.h"
 #include "_rtti.h"
 #include "assert.h"
@@ -13,43 +15,37 @@
 #include "noinit.h"
 #include "scenario.h"
 #include "swizzle.h"
-#include "vector.h"
 #include <math.h>
 #include "rect.h"
-#include "geometry.h"
 
-// SYNTHETIC: GAMEMD 0x0040FF40 SYMBOL
-// _$E6
 // SYNTHETIC: GAMEMD 0x0040FF60 SYMBOL
-// _$E9
+// _$E2
 // SYNTHETIC: GAMEMD 0x0040FF90 SYMBOL
-// _$E12
+// _$E5
 // SYNTHETIC: GAMEMD 0x0040FFB0 SYMBOL
-// _$E15
+// _$E8
 // SYNTHETIC: GAMEMD 0x0040FFD0 SYMBOL
-// _$E18
+// _$E11
 // SYNTHETIC: GAMEMD 0x0040FFF0 SYMBOL
-// _$E21
+// _$E14
 // SYNTHETIC: GAMEMD 0x00410010 SYMBOL
-// _$E24
+// _$E17
 // SYNTHETIC: GAMEMD 0x00410030 SYMBOL
-// _$E27
+// _$E20
 // SYNTHETIC: GAMEMD 0x00410070 SYMBOL
-// _$E30
+// _$E23
 // SYNTHETIC: GAMEMD 0x004100A0 SYMBOL
-// _$E33
+// _$E26
 // SYNTHETIC: GAMEMD 0x004100D0 SYMBOL
-// _$E36
+// _$E29
 // SYNTHETIC: GAMEMD 0x00410100 SYMBOL
-// _$E39
+// _$E32
 // SYNTHETIC: GAMEMD 0x00410110 SYMBOL
-// _$E42
+// _$E35
 // SYNTHETIC: GAMEMD 0x00410130 SYMBOL
-// _$E45
+// _$E38
 // SYNTHETIC: GAMEMD 0x00410150 SYMBOL
-// _$E48
-const Rect RECT_NONE_2(0, 0, 0, 0);
-
+// _$E45
 
 #include "house.h"
 
