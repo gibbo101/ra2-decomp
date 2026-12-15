@@ -700,3 +700,5 @@ unsigned short FirewallHelperClass::Get_Next_Mangled_Source_Port(unsigned short 
 	DebugString("FirewallHelper - Returning next mangled port as %d\n", return_port);
 	return((unsigned short)return_port);
 }
+
+int DAT_00830CAC = 7;
