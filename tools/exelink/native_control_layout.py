@@ -151,7 +151,7 @@ def region_weight(obj, starts, read):
     name = "_mapgen_region_angle_literal"
     existing = read_scalar(obj, old, 8, address, read)
     site = verified_operand(obj, fn, va, address, old, starts, read)
-    if (not existing or not site or len(section.data) != 352
+    if (not existing or not site or len(section.data) != 344
             or any(s.name == name for s in obj.coff.symbols)):
         raise ValueError("unexpected region angle constant")
     number, rank = site
