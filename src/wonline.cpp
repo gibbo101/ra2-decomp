@@ -4624,8 +4624,8 @@ void __fastcall Set_Match_State(int a, int b, int c);
 void __fastcall PregameSetup(void);
 char WestwoodOnline_Clan1_Players[132];
 char WestwoodOnline_Clan2_Players[132];
-int DAT_00841F34 = 1235;
-int DAT_00841F38 = 1236;
+extern int DAT_00841F34;
+extern int DAT_00841F38;
 extern int DAT_00841F3C;
 
 long prev_stat;
