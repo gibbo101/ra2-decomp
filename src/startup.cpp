@@ -522,7 +522,7 @@ static bool RegisterClasses(void)
 	REGISTER_CLASS(DriveLocomotionClass, CLSID_DriveLocomotion);
 	REGISTER_CLASS(JumpjetLocomotionClass, CLSID_JumpjetLocomotion);
 	REGISTER_CLASS(HoverLocomotionClass, CLSID_HoverLocomotion);
-	REGISTER_CLASS(RocketLocomotionClass, LocomotionClass::CLSIDs::Rocket);
+	REGISTER_CLASS(RocketLocomotionClass, CLSID_RocketLocomotion);
 	REGISTER_CLASS(TunnelLocomotionClass, CLSID_TunnelLocomotion);
 	REGISTER_CLASS(WalkLocomotionClass, CLSID_WalkLocomotion);
 	REGISTER_CLASS(DropPodLocomotionClass, CLSID_BallisticLocomotion);

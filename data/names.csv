@@ -6932,7 +6932,7 @@ address,name,symbol,evidence
 0x0067BAC0,TGet_Class<InfantryTypeClass>,?TGet_Class@@YIPAVInfantryTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714DE7 targets the earlier verified Rules COMDAT
 0x0067BD30,TGet_Class<AircraftTypeClass>,?TGet_Class@@YIPAVAircraftTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
 0x0087F6D0,ObserverSidebarDrawer,?ObserverSidebarDrawer@@3PAVConvertClass@@A,Sidebar constructs this conversion table from the observer palette and uses it to draw the observer logo and flags. The pointer follows the other conversion tables in CD storage.
-0x007E9AD0,LocomotionClass::CLSIDs::Rocket,?Rocket@CLSIDs@LocomotionClass@@2U_GUID@@B,The compiled 16-byte Rocket CLSID equals the retail GUID. The operands at 0x006633E2 and 0x006BD213 independently agree.
+0x007E9AD0,CLSID_RocketLocomotion,_CLSID_RocketLocomotion,The compiled 16-byte Rocket CLSID equals the retail GUID. The operands at 0x006633E2 and 0x006BD213 independently agree.
 0x00833658,RADTRANS_SHP_Filename,,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.
 0x0083365C,BTRANSTP_SHP_Filename,,CD 1.001 points to BTRANSTP.SHP at 0x008336DC. The corresponding base RA2 pointer is at 0x007E8D24 in the same ordered run.
 0x00833660,BTRANSMD_SHP_Filename,,CD 1.001 points to BTRANSMD.SHP at 0x008336CC. The corresponding base RA2 pointer is at 0x007E8D28 in the same ordered run.

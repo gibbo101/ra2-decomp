@@ -202,8 +202,8 @@ def pooled_string(section, definitions):
             and definitions[0].value == 0 and definitions[0].name.startswith("??_C@"))
 
 
-def readonly_definition(path):
-    """Name and size of a data-only object's single read-only definition, if proved by COFF."""
+def readonly_definitions(path):
+    """External offsets and extent of one read-only contribution in a data-only object."""
     from coff import CoffObject, STORAGE_EXTERNAL
 
     obj = CoffObject(path.read_bytes())
@@ -216,8 +216,8 @@ def readonly_definition(path):
     readonly = []
     for sec in sections:
         names = definitions[sec.number]
-        if sec.name == ".rdata" and len(names) == 1 and names[0].value == 0:
-            readonly.append((names[0].name, len(sec.data)))
+        if sec.name == ".rdata" and names:
+            readonly.append((sorted((symbol.value, symbol.name) for symbol in names), len(sec.data)))
         elif not pooled_string(sec, names):
             return None  # LINK pools the string COMDATs. Other contributions need their own evidence.
     return readonly[0] if len(readonly) == 1 else None
@@ -241,10 +241,16 @@ def order_readonly_objects(ordered, code_objects, placement):
     inserts = defaultdict(list)
     moved = set()
     for path in ordered:
-        if path in code_objects or len(spans[path]) != 1:
+        if path in code_objects or not spans[path]:
             continue
-        start, end, name = spans[path][0]
-        if readonly_definition(path) != (name, end - start):
+        # Require an exact cover, including every interior definition. A missing
+        # symbol or a stale size must not move a whole block of constants.
+        parts = sorted(spans[path])
+        if any(left[1] != right[0] for left, right in zip(parts, parts[1:])):
+            continue
+        start, end = parts[0][0], parts[-1][1]
+        offsets = [(lo - start, name) for lo, _, name in parts]
+        if readonly_definitions(path) != (offsets, end - start):
             continue
         if any(owner != path and a < end and b > start for a, b, owner in regions):
             continue
@@ -534,7 +540,6 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_radar_layout
     from hybrid import Retail
     import native_filename_pools
-    import native_guids
     import native_inheritance
     import native_rtti
     import native_rules_data
@@ -542,7 +547,6 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_wol_data
     import winasm_order
 
-    objects = native_guids.stage(objects, out)
     objects = native_scalar_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)

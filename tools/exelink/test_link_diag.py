@@ -237,6 +237,31 @@ class LinkDiagTests(unittest.TestCase):
         self.assertEqual(link_diag.retail_object_order(objdir, objects, rows),
                          [objects[2], objects[0], objects[1]])
 
+    def test_readonly_run_requires_contiguous_spans_and_matching_symbol_offsets(self):
+        from implib import _coff, _Names, _sym
+
+        with tempfile.TemporaryDirectory() as tmp:
+            left, right, block = [Path(tmp) / name for name in ("left.obj", "right.obj", "block.obj")]
+            names = _Names()
+            symbols = [_sym(names, "a", 0, 1, 2), _sym(names, "b", 16, 1, 2)]
+            block.write_bytes(_coff([(".rdata", 0x40400040, bytes(32), [])], symbols, bytes(names.table)))
+            original = [left, right, block]
+            rows = [
+                [".rdata", 0x100, 8, "before", "global", left.name],
+                [".rdata", 0x128, 8, "after", "global", right.name],
+                [".rdata", 0x118, 16, "b", "global", block.name],
+                [".rdata", 0x108, 16, "a", "global", block.name],
+            ]
+
+            def order():
+                return link_diag.order_readonly_objects(original, {left, right}, {"symbols": rows})
+
+            self.assertEqual(order(), [left, block, right])
+            rows[3][2] = 12
+            self.assertEqual(order(), original)  # Unverified gap.
+            rows[2][1:3] = [0x114, 20]
+            self.assertEqual(order(), original)  # Right extent, wrong symbol offset.
+
     def test_readonly_objects_use_data_anchors_in_existing_code_order(self):
         from implib import _coff, _Names, _sym
 
