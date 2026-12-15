@@ -1190,7 +1190,72 @@ def stage(objects, objdir, out, placement):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(ordered)
             staged[index] = target
-    return staged
+    return pair_cursor_depth(staged, out, rows)
+
+
+def pair_cursor_depth(objects, out, rows):
+    """Place MouseCursor just before DepthBuffer in the gap up to Abstract."""
+    from native_empty_strings import storage
+    from native_rules_data import replace_section
+    from place_reconstructed import Object
+
+    cursor = "?MouseCursor@@3PAVMouse@@A"
+    depth = "?DepthBuffer@@3PAVZBuffer@@A"
+    span = sorted(row for row in rows if row[0] < 0x00887650 and row[0] + row[1] > 0x00887640)
+    if span != [(0x00887640, 4, cursor, "mouse.obj"), (0x00887644, 4, depth, "_zbuffer.obj"),
+                (0x00887648, 8, "_RAD_90", "abstract.obj")]:
+        return objects
+
+    names = ("_winfix.obj", "_zbuffer.obj", "abstract.obj", "mouse.obj")
+    paths = [p for p in objects if p.name in names]
+    if tuple(p.name for p in paths) != names:
+        return objects
+    winfix, zbuf, abstract, mouse = paths
+    start = objects.index(winfix)
+    if objects[start:start + 3] != paths[:3]:
+        return objects
+
+    # WinVersion ends on an eight-byte boundary. Abstract starts on one,
+    # leaving room for two four-byte pointers without shifting either neighbour.
+    prefix = CoffObject(winfix.read_bytes())
+    dest = Object(zbuf.read_bytes())
+    suffix = Object(abstract.read_bytes())
+    for obj, size, flags in ((prefix, 144, 0xC0400080), (dest.coff, 4, 0xC0300080),
+                             (suffix.coff, 132, 0xC0400080)):
+        blocks = [(len(s.data), s.flags) for s in obj.sections if s.name == ".bss" and s.data]
+        if blocks != [(size, flags)]:
+            return objects
+    anchor = storage(suffix, "_RAD_90", CLASS_STATIC, 8)
+    if not anchor or anchor[0].value:
+        return objects
+    source = Object(mouse.read_bytes())
+    original = storage(source, cursor, STORAGE_EXTERNAL, 4)
+    target = storage(dest, depth, STORAGE_EXTERNAL, 4)
+    if not original or not target or cursor in dest.externals:
+        return objects
+    first, old = original
+    second, block = target
+    if first.value or second.value or old.flags != 0xC0400080 or len(old.data) != 169:
+        return objects
+    for obj, section in ((source, old), (dest, block)):
+        try:
+            definition = obj.section_definition(section)
+        except ValueError:
+            return objects
+        if any(r.symbol == definition.index for s in obj.coff.sections for r in s.relocs):
+            return objects
+
+    # Keep Mouse's extent and its relocations intact. LINK resolves its
+    # original symbol index to the new external definition.
+    struct.pack_into("<Ih", source.records[first.index], 8, 0, 0)
+    struct.pack_into("<I", dest.records[second.index], 8, 4)
+    dest.add_symbol(cursor, 0, block.number, 0, STORAGE_EXTERNAL)
+    replace_section(dest, block, old.data[:4] + block.data, [])
+    directory = out / "cursor-depth"
+    directory.mkdir(parents=True, exist_ok=True)
+    for path, obj in ((mouse, source), (zbuf, dest)):
+        (directory / path.name).write_bytes(obj.build())
+    return [directory / p.name if p in (mouse, zbuf) else p for p in objects]
 
 
 def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names):
