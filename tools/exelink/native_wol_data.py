@@ -9,7 +9,6 @@ from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, read_symbols, section_alignment
 from hybrid import Retail
 from native_comdats import reorder
-from native_filename_pools import literals
 from native_rtti import descriptors
 from rttimap import TYPE_INFO_VTABLE
 import paths
@@ -101,9 +100,50 @@ def closes_neutral(obj, raw, sections, start, next_alignment, earlier, section_n
     return extent(sections) == extent(sorted(sections, key=lambda s: s.number))
 
 
+WRITABLE_STRING = 0xC0301040  # Four-byte-aligned writable COMDAT.
+ASSOCIATIVE = 5
+
+
+def writable_literals(raw, obj):
+    """Collect independent, writable string COMDATs with no section references."""
+    table, = struct.unpack_from("<I", raw, 8)
+    sections = defaultdict(list)
+    dependents = set()
+    for record in read_symbols(raw):
+        index, name, value, number, storage, auxiliary = record
+        if number <= 0:
+            continue
+        sections[number].append(record)
+        if (value == 0 and storage == CLASS_STATIC and auxiliary == 1
+                and name == obj.sections[number - 1].name):
+            aux_at = table + 18 * (index + 1)
+            if raw[aux_at + 14] == ASSOCIATIVE:
+                dependents.add(struct.unpack_from("<h", raw, aux_at + 12)[0])
+
+    refs = {r.symbol for sec in obj.sections for r in sec.relocs}
+    found = {}
+    for sec in obj.sections:
+        if (sec.name != ".data" or sec.flags != WRITABLE_STRING or not sec.data
+                or sec.relocs or sec.number in dependents or len(sections[sec.number]) != 2):
+            continue
+        definition, symbol = sorted(sections[sec.number], key=lambda r: r[4] == STORAGE_EXTERNAL)
+        def_idx, def_name, def_value, _, storage, aux = definition
+        sym_idx, name, value, _, cls, sym_aux = symbol
+        def_aux = table + 18 * (def_idx + 1)
+        header = 20 + 40 * (sec.number - 1)
+        if ((def_name, def_value, storage, aux) != (".data", 0, CLASS_STATIC, 1)
+                or cls != STORAGE_EXTERNAL or value or sym_aux or not name.startswith("??_C@")
+                or raw[def_aux + 14] != COMDAT_ANY or def_idx in refs
+                or struct.unpack_from("<H", raw, header + 34)[0]
+                or obj.by_index[sym_idx].type):
+            continue
+        found[name] = sec
+    return found
+
+
 def writable_group(raw, obj, records, read_retail, earlier,
                    prefixes=PREFIXES, span=WRITABLE, count=429, next_alignment=8):
-    available = {name: obj.sections[number - 1] for number, (name, *_) in literals(raw).items()}
+    available = writable_literals(raw, obj)
     available.update(descriptors(raw, obj))
     expected = sorted((va, size, name, kind) for lane, va, size, name, kind, owner in records
                       if lane == ".data" and owner == "wonline.obj"

@@ -42,10 +42,10 @@ class NativeCallbackTests(unittest.TestCase):
         code = obj.sections[0]
         bounds = [(s.name, a, b) for s, sec, a, b in obj.functions() if sec is code]
         digest = sha256(json.dumps(bounds, separators=(",", ":")).encode()).hexdigest()
-        rows = [{"address": address, "symbol": name, "source": callbacks.OWNERDRAW}
+        rows = [{"address": address, "symbol": name, "source": callbacks.WONLINE}
                 for address, name in ((0x1000, "_call"), (0x1004, "_next"))]
-        with patch.dict(callbacks.LAYOUTS, {callbacks.OWNERDRAW: (placements, {sha256(code.data).hexdigest(): digest})}):
-            return callbacks.reorder(raw, rows, lambda *_: retail, callbacks.OWNERDRAW)
+        with patch.dict(callbacks.LAYOUTS, {callbacks.WONLINE: (placements, {sha256(code.data).hexdigest(): digest})}):
+            return callbacks.reorder(raw, rows, lambda *_: retail, callbacks.WONLINE)
 
     def test_moves_the_line_at_the_callback_end_with_its_owner(self):
         raw = fixture()
@@ -74,15 +74,15 @@ class NativeCallbackTests(unittest.TestCase):
         code = CoffObject(raw).sections[0]
         stderr = io.StringIO()
         audited = {sha256(code.data).hexdigest(): "0" * 64}
-        with patch.dict(callbacks.LAYOUTS, {callbacks.OWNERDRAW: ((), audited)}), redirect_stderr(stderr):
-            self.assertEqual(callbacks.reorder(raw, [], lambda *_: b"", callbacks.OWNERDRAW), raw)
+        with patch.dict(callbacks.LAYOUTS, {callbacks.WONLINE: ((), audited)}), redirect_stderr(stderr):
+            self.assertEqual(callbacks.reorder(raw, [], lambda *_: b"", callbacks.WONLINE), raw)
         self.assertIn("callback reorder skipped", stderr.getvalue())
 
     def test_unaudited_code_is_skipped_without_a_warning(self):
         raw = fixture()
         stderr = io.StringIO()
-        with patch.dict(callbacks.LAYOUTS, {callbacks.OWNERDRAW: ((), {})}), redirect_stderr(stderr):
-            self.assertEqual(callbacks.reorder(raw, [], lambda *_: b"", callbacks.OWNERDRAW), raw)
+        with patch.dict(callbacks.LAYOUTS, {callbacks.WONLINE: ((), {})}), redirect_stderr(stderr):
+            self.assertEqual(callbacks.reorder(raw, [], lambda *_: b"", callbacks.WONLINE), raw)
         self.assertEqual(stderr.getvalue(), "")
 
 

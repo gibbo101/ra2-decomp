@@ -12,13 +12,8 @@ from coffgen import CLASS_STATIC, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SC
 from hybrid import Retail
 import paths
 
-OWNERDRAW = "src/ownrdraw.cpp"
 WONLINE = "src/wonline.cpp"
 
-OWNERDRAW_MOVES = ((0x0060A5B0, 0x0060AA50, 0x0060AA50),
-                   (0x0060D540, 0x0060F320, 0x0060F320),
-                   (0x006153E0, 0x006163A0, 0x006163A0),
-                   (0x00618D40, 0x0061C690, 0x0061C690))
 WONLINE_MOVES = ((0x0077E430, 0x0077E780, 0x0077E780),
                  (0x00789B60, 0x0078A470, 0x0078A470),
                  (0x0078F7F0, 0x00791AA0, 0x00791AA0),
@@ -27,19 +22,6 @@ WONLINE_MOVES = ((0x0077E430, 0x0077E780, 0x0077E780),
                  (0x007A2330, 0x007A2600, 0x007A2600),
                  (0x007A5890, 0x007A70E0, 0x007A70E0),
                  (0x007AC4F0, 0x007AC500, None))
-
-# The grouped code bytes and function boundaries were checked for direct transfers
-# across these cuts, including the code beside each insertion point. The
-# audited forms cover the grouped WinData and ColumnData definitions.
-OWNERDRAW_AUDITED = {
-    "d6d0d1074f08ecc4db69c27482ed61def7a9e5d8050452047154a6665d919636":
-        "e9b0395e3ddc78577b6e5c46ce45b38d0afdee3547d332c5fa871b794550b906",
-    "0a77ef86751b6fd8e5396b1ffe8dba8d5449f2f36d3063df06e2e29dd88e0a8c":
-        "8085054cbc147e3809b4d27682fb3e151e08ff6700c31ae9f3f3fc48895d38e8",
-    "d523da09dd85e841395128bde9a0950611ddc3c252008f7905a4f5948a88fba9":
-        "e0c5322d13816211cfdbff16d7a78b162e2d6d66347a32f207a277aec336817a",
-}
-
 
 # Both compiler profiles agree on the original and CRT-staged grouped layouts.
 # Init_WDT_Sounds moves with its following initializer as one contiguous span.
@@ -52,7 +34,6 @@ WONLINE_AUDITED = {
 }
 
 LAYOUTS = {
-    OWNERDRAW: (OWNERDRAW_MOVES, OWNERDRAW_AUDITED),
     WONLINE: (WONLINE_MOVES, WONLINE_AUDITED),
 }
 
