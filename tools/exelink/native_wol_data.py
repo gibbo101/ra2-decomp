@@ -3,7 +3,6 @@
 
 from collections import defaultdict
 import struct
-from uuid import UUID
 
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, read_symbols, section_alignment
@@ -14,49 +13,11 @@ from rttimap import TYPE_INFO_VTABLE
 import paths
 
 
-# Lob_41_ precedes the closed run from Read_WOL_Settings through
-# Refresh_Lobby_List. The other three prefixes follow in a separate run.
-FIRST_PREFIX = range(0x0084A214, 0x0084A21C, 8)
-FIRST_RUN = (0x0084A4C4, 0x0084A684)
 WRITABLE = (0x0084A960, 0x0084D6A8)
-PREFIXES = range(0x0084A21C, 0x0084A234, 8)
 READONLY = (0x007F76B0, 0x007F7904)
 COMDAT_LARGEST = 6
 WEAK_EXTERNAL = 105
 WEAK_SEARCH_LIBRARY = 2
-
-
-# VC6 emits separate writable __uuidof COMDATs for IChatEvent, IDownloadEvent
-# and INetUtilEvent. Their const IID definitions live in a different section.
-EVENT_GUIDS = 0x0084A900
-EVENT_IDS = (
-    UUID("4dd3baf6-7579-11d1-b1c6-006097176556"),
-    UUID("6869e99d-9fb4-11d1-9dc8-006097c54321"),
-    UUID("b832b0ac-a7d3-11d1-97c3-00609706fa0c"),
-)
-
-
-def event_guid_group(obj, read_retail, earlier):
-    names = ["__GUID_" + str(guid).replace("-", "_") for guid in EVENT_IDS]
-    symbols = [s for s in obj.symbols if s.name in names and s.section > 0]
-    if len(symbols) != len(names):
-        return []
-    by_name = {s.name: s for s in symbols}
-    order = []
-    for i, (name, guid) in enumerate(zip(names, EVENT_IDS)):
-        symbol = by_name.get(name)
-        if symbol is None or name in earlier or symbol.storage != STORAGE_EXTERNAL or symbol.value:
-            return []
-        section = obj.sections[symbol.section - 1]
-        if (section.name != ".data" or section.flags != 0xC0401040 or section.relocs
-                or section.data != guid.bytes_le or section.data != read_retail(EVENT_GUIDS + i * 16, 16)):
-            return []
-        order.append(section)
-    numbers = sorted(s.number for s in order)
-    for section in obj.sections[numbers[0] - 1:numbers[-1]]:
-        if section.number not in numbers and not section.name.startswith(".debug$"):
-            return []
-    return order
 
 
 def align(up_to, boundary):
@@ -80,7 +41,7 @@ def signature(obj, section):
             tuple((rel.offset, rel.type, obj.by_index[rel.symbol].name) for rel in section.relocs))
 
 
-def closes_neutral(obj, raw, sections, start, next_alignment, earlier, section_name):
+def closed_run(obj, raw, sections, start, next_alignment, earlier, section_name, *, extents=None):
     numbers = {section.number for section in sections}
     if len(numbers) != len(sections) or not numbers:
         return False
@@ -97,7 +58,9 @@ def closes_neutral(obj, raw, sections, start, next_alignment, earlier, section_n
             position = align(position, section_alignment(raw, section.number)) + len(section.data)
         return align(position, next_alignment)
 
-    return extent(sections) == extent(sorted(sections, key=lambda s: s.number))
+    before = extent(sorted(sections, key=lambda s: s.number))
+    after = extent(sections)
+    return before == after if extents is None else (before, after) == extents
 
 
 WRITABLE_STRING = 0xC0301040  # Four-byte-aligned writable COMDAT.
@@ -141,15 +104,14 @@ def writable_literals(raw, obj):
     return found
 
 
-def writable_group(raw, obj, records, read_retail, earlier,
-                   prefixes=PREFIXES, span=WRITABLE, count=429, next_alignment=8):
+def writable_group(raw, obj, records, read_retail, earlier):
     available = writable_literals(raw, obj)
     available.update(descriptors(raw, obj))
     expected = sorted((va, size, name, kind) for lane, va, size, name, kind, owner in records
                       if lane == ".data" and owner == "wonline.obj"
-                      and (span[0] <= va < span[1] or va in prefixes))
+                      and WRITABLE[0] <= va < WRITABLE[1])
     type_info = {va for _, va, _, name, _, _ in records if name == TYPE_INFO_VTABLE}
-    prefix, body = [], []
+    body = []
     for address, size, name, kind in expected:
         section = available.get(name)
         if section is None or name in earlier or len(section.data) != size or kind not in ("rtti", "string"):
@@ -159,13 +121,15 @@ def writable_group(raw, obj, records, read_retail, earlier,
             return []
         if section.data[skip:] != read_retail(address + skip, size - skip):
             return []
-        (prefix if address in prefixes else body).append((address, section))
-    if (len(expected) != count or [address for address, _ in prefix] != list(prefixes)
-            or (prefixes and not closed_span(raw, prefix, prefixes.start, prefixes.stop, read_retail))
-            or not closed_span(raw, body, *span, read_retail)):
+        body.append((address, section))
+    if len(body) != 426 or not closed_span(raw, body, *WRITABLE, read_retail):
         return []
-    order = [section for _, section in prefix + body]
-    return order if closes_neutral(obj, raw, order, span[0], next_alignment, earlier, ".data") else []
+    order = [section for _, section in body]
+    # In source order all four RTTI descriptors need four bytes of alignment.
+    # Retail order needs only two such gaps. Check both extents before sorting.
+    if not closed_run(obj, raw, order, WRITABLE[0], 8, earlier, ".data", extents=(WRITABLE[1] + 8, WRITABLE[1])):
+        return []
+    return order
 
 
 def readonly_group(raw, obj, records, starts, read_retail, earlier):
@@ -218,58 +182,7 @@ def readonly_group(raw, obj, records, starts, read_retail, earlier):
     if not closed_span(raw, ordered, *READONLY, read_retail):
         return []
     order = [section for _, section in ordered]
-    return order if closes_neutral(obj, raw, order, READONLY[0], 8, earlier, ".rdata") else []
-
-
-# Retail reverses the runs left after the network ports (selections/timer, PlayerDialogValues,
-# buddy globals). The unowned words at 0x0084A1DC and 0x0084A244 stay outside them.
-DIALOG_SETTINGS = ("?DAT_0084A23C@@3HA", "?DAT_0084A240@@3HA", "?DAT_0084A248@@3HA")
-BUDDY_GLOBALS = (
-    "?g_ShowMOTD@@3DA", "?DAT_0084A1BC@@3HA", "?g_ListIconHeight@@3HA",
-    "?g_BuddyColumns@@3HA", "?DAT_0084A1C8@@3HA", "?DAT_0084A1CC@@3HA",
-    "?DAT_0084A1D0@@3HA", "?DAT_0084A1D4@@3HA", "?DAT_0084A1D8@@3HA",
-)
-
-
-def order_dialog_data(raw, read_retail):
-    """Place the complete player table between the buddy globals and dialog settings."""
-    obj = CoffObject(raw)
-    blocks = [s for s in obj.sections if s.name == ".data" and s.flags == 0xC0300040 and s.data]
-    if len(blocks) != 1:
-        return raw
-    block, = blocks
-    if (len(block.data) != 520 or block.relocs
-            or block.data[8:16] != read_retail(0x0084A23C, 8)
-            or block.data[16:20] != read_retail(0x0084A248, 4)
-            or block.data[20:68] != read_retail(0x0084A1E0, 48)
-            or block.data[68:104] != read_retail(0x0084A1B8, 36)):
-        return raw
-    labels = [s for s in obj.symbols if s.section == block.number]
-    definitions = [s for s in labels if s.name == ".data" and s.storage == CLASS_STATIC]
-    if len(definitions) != 1 or any(r.symbol == definitions[0].index for s in obj.sections for r in s.relocs):
-        return raw
-    positions = {"_PlayerDialogValues": (20, CLASS_STATIC)}
-    positions.update({name: (8 + 4 * i, STORAGE_EXTERNAL) for i, name in enumerate(DIALOG_SETTINGS)})
-    positions.update({name: (68 + 4 * i, STORAGE_EXTERNAL) for i, name in enumerate(BUDDY_GLOBALS)})
-    moved = [s for s in labels if 8 <= s.value < 104]
-    if len(moved) != len(positions) or {s.name: (s.value, s.storage) for s in moved} != positions:
-        return raw
-    table, = struct.unpack_from("<I", raw, 8)
-    pointer, = struct.unpack_from("<I", raw, 20 + 40 * (block.number - 1) + 20)
-    result = bytearray(raw)
-    result[pointer + 8:pointer + 104] = block.data[68:104] + block.data[20:68] + block.data[8:20]
-    for symbol in moved:
-        offset = table + 18 * symbol.index
-        if symbol.type or raw[offset + 17]:
-            return raw
-        if symbol.name == "_PlayerDialogValues":
-            value = 44
-        elif symbol.name in DIALOG_SETTINGS:
-            value = symbol.value + 84
-        else:
-            value = symbol.value - 60
-        struct.pack_into("<I", result, offset + 8, value)
-    return bytes(result)
+    return order if closed_run(obj, raw, order, READONLY[0], 8, earlier, ".rdata") else []
 
 
 def stage(objects, out, placement, starts):
@@ -299,25 +212,14 @@ def stage(objects, out, placement, starts):
             if earlier.setdefault(symbol.name, proof) != proof:
                 earlier[symbol.name] = None
     read = Retail(paths.RETAIL).fill
-    # Explicit lobby arrays already precede the ordinary WOL data.
-    arrays = any(s.name.startswith("?LobbyPrefix41@@") and s.section > 0 for s in obj.symbols)
-    if arrays:
-        writable = writable_group(raw, obj, records, read, earlier, range(0), WRITABLE, 426)
-    else:
-        writable = writable_group(raw, obj, records, read, earlier)
+    writable = writable_group(raw, obj, records, read, earlier)
     readonly = readonly_group(raw, obj, records, starts, read, earlier)
     if not writable or not readonly:
         return objects
-    if arrays:
-        first = writable_group(raw, obj, records, read, earlier, range(0), FIRST_RUN, 26, 4)
-    else:
-        first = writable_group(raw, obj, records, read, earlier, FIRST_PREFIX, FIRST_RUN, 27, 4)
-    guids = event_guid_group(obj, read, earlier)
-    groups = [[section.number for section in order] for order in (writable, readonly, first, guids) if order]
-    ordered = raw if arrays else order_dialog_data(raw, read)
-    if ordered == raw and all(group == sorted(group) for group in groups):
+    groups = [[section.number for section in order] for order in (writable, readonly)]
+    if all(group == sorted(group) for group in groups):
         return objects
     staged = out / "retail-wol-data" / path.name
     staged.parent.mkdir(parents=True, exist_ok=True)
-    staged.write_bytes(reorder(ordered, CoffObject(ordered), groups))
+    staged.write_bytes(reorder(raw, obj, groups))
     return [staged if other == path else other for other in objects]

@@ -88,14 +88,12 @@ class WolBssTests(unittest.TestCase):
         names = {va: name for va, _, name in LATE}
         names.update({0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                       0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"})
-        # The full inventory moves the word at 0xB77E18 out of Init and
-        # includes the last alignment byte in the 0xB77E75 slot.
+        # The full inventory moves the word at 0xB77E18 out of Init.
         runs = self.wol_runs()
         runs[0xB77E18] = (4,)
         entries = []
         for va, widths in sorted(runs.items()):
-            for width in widths:
-                size = 3 if va == 0xB77E75 else width
+            for size in widths:
                 entries.append((va, size, names.get(va, f"_field_{va:x}")))
                 va += size
         offsets = {OLE: 0}

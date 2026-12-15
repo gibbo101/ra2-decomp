@@ -7,21 +7,23 @@ import json
 import struct
 import sys
 
+import paths
+from hybrid import Retail
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, DT_FUNCTION, REL_DIR32, REL_REL32,
                      SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, section_alignment)
 
 
 SOURCE = "src/wonline.cpp"
-RUNS = ((0x007A2E70, 0x007A2EA0, 0x007A2F30, 0x007A2FC0),
-        (0x007A3100, 0x007A3B30))
-# The grouped bytes and function bounds below were checked for unrelocated
-# branches across both insertion points, with and without the CRT staging pass.
+RUNS = ((0x007A2E70, 0x007A2EA0, 0x007A2F30, 0x007A2FC0),)
+
+# The SimpleWonlineDialogControl deleting destructor and two ATL functions
+# precede the first network sink method, with or without CRT staging.
 AUDITED = {
-    "85bb76788dd89f1bdf466ed66078fb198d41480e893e34bebcdc1d7cae62bf3a":
-        "02d0a75533f6f95219582808bda633e3c17ba5fff6b4c2f056af9a756cf8ba8f",
-    "232f17c81e3b72b187125fbf12a5d64fb0a8729f27586e18e145f4165360c3f6":
-        "326af35dbaebdd3bb25840a4d864f67b7373efa7fe381bbb9a9a7b339125b666",
+    "68f994cc0fde283eae6a959fe53d2f81adafd0741dbbd72e465633d4f4b39d95":
+        "3eb1865cf9d36a407f1fe8cad5bfb22c664146a876182bcfda0fcb24de58e18e",
+    "eb3e3114c3c5f3a8535158695e8367248b1a020453cdbd6e613385ab50608e79":
+        "b5df93534f7d99a23da543ffc92ccb5dd3027add29d1c0de10224eb7caa737b0",
 }
 LINE = struct.Struct("<IH")
 RELOCATION = struct.Struct("<IIH")
@@ -211,3 +213,20 @@ def stage(raw, rows, read_retail):
         return restore(raw, rows, read_retail)
     except (KeyError, TypeError, ValueError, IndexError, struct.error):
         return raw
+
+
+def stage_objects(objects, out, rows):
+    if not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
+        return objects
+    candidates = [path for path in objects if path.name == "wonline.obj"]
+    if len(candidates) != 1:
+        return objects
+    source, = candidates
+    original = source.read_bytes()
+    updated = stage(original, rows, Retail(paths.RETAIL).fill)
+    if updated == original:
+        return objects
+    target = out / "retail-wonline" / source.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(updated)
+    return [target if path == source else path for path in objects]

@@ -47,7 +47,6 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778710(void);
 unsigned int __fastcall Wstring_Hash(Wstring & string);
 #define HASH_ARG (Wstring_Hash)
 
-
 extern char LobbyPrefix41[];
 class OLEInitializer
 {
@@ -123,7 +122,6 @@ OLEInitializer g_OLEInitializer;
 // FUNCTION: GAMEMD 0x0077B8F0
 Wstring g_MessageOfTheDay;
 
-
 // FUNCTION: GAMEMD 0x0077B900
 // FUNCTION: GAMEMD 0x0077B920
 ArrayList<Server> g_Servers;
@@ -136,7 +134,6 @@ ArrayList<Channel> g_UserChannels;
 // FUNCTION: GAMEMD 0x0077B9A0
 ArrayList<Channel> g_GameChannelList;
 
-
 // FUNCTION: GAMEMD 0x0077B9C0
 // FUNCTION: GAMEMD 0x0077B9E0
 ArrayList<User> g_UserList;
@@ -144,8 +141,6 @@ ArrayList<User> g_UserList;
 // FUNCTION: GAMEMD 0x0077BA00
 // FUNCTION: GAMEMD 0x0077BA20
 ArrayList<unsigned int> g_ChanListQueue;
-
-
 
 enum WolEntryState {
 	WOL_ENTRY_STATE_NONE
@@ -284,7 +279,6 @@ bool FUN_0077CF60(void)
 // FUNCTION: GAMEMD 0x0077CF70
 // FUNCTION: GAMEMD 0x0077CF90
 Wstring DAT_00B76E34;
-
 
 // FUNCTION: GAMEMD 0x0077CFA0
 // FUNCTION: GAMEMD 0x0077CFC0
@@ -495,8 +489,6 @@ bool FUN_0077D710(void)
 	return WOL_Wait_Callback();
 }
 
-
-
 // FUNCTION: GAMEMD 0x0077D720
 IPXAddressClass __fastcall FUN_0077D720(User * user)
 {
@@ -513,11 +505,9 @@ IPXAddressClass __fastcall FUN_0077D720(User * user)
 	return address;
 }
 
-#include "theme.h"
 #include "scenario.h"
 #include "_map.h"
 #include "_keyboar.h"
-
 
 extern bool UserInputLocked;
 int __fastcall WS_Wait_Dialog(HWND window, bool (*callback)(void), bool, bool place_on_top, bool show);
@@ -702,7 +692,6 @@ Ladder * __fastcall FUN_0077DA50(wchar_t const * name)
 
 bool __fastcall FUN_005E93F0(NodeNameType * slot);
 Wstring __fastcall FUN_005EDEF0(NodeNameType * slot);
-
 
 // FUNCTION: GAMEMD 0x0077DB90
 void Send_Player_List(void)
@@ -930,6 +919,59 @@ extern int Seed;
 int g_RuleCRC;
 int g_ArtCRC;
 int g_AICRC;
+
+Wstring __fastcall Wide_To_7_Bit(WideWstring const & text);
+
+// FUNCTION: GAMEMD 0x0077E430
+void Encode_Game_Options(char * out)
+{
+	static char player_options[512];
+	wchar_t const * description = Session.Options.ScenarioDescription;
+	Wstring name = description ? Wide_To_7_Bit(description) : "";
+	int value = Session.ScenarioMaxPlayers;
+	sprintf(out, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%s,%s:",
+		Seed, Options.GameSpeed, Session.Options.GameSpeed, Session.Options.Credits,
+		Session.Options.UnitCount, Session.Options.ShortGame, Session.Options.SWAllowed,
+		Session.Options.BuildOffAlly, Session.Options.MCVRedeploy, Session.Options.Goodies,
+		Session.Options.MPModeIndex, Options.CampDifficulty, name.get(), value,
+		Session.ScenarioIsOfficial, Session.ScenarioFileLength, Session.ScenarioFileName, Session.ScenarioDigest);
+	memset(player_options, 0, sizeof(player_options));
+	for (int i = 0, count = Session.Players.Count(); i < count; i++) {
+		NodeNameType * entry = Session.Players[i];
+		int country = entry->Get_Country();
+		int color = entry->Get_Color();
+		int start = entry->Get_Start();
+		int team = entry->Get_Team();
+		int address = 0;
+		int firewall = 0;
+		int port_base = 0;
+		for (int j = 0; j < 8; j++) {
+			const wchar_t * slot_name = Session.Slots[j]->Name;
+			char * player_name = FUN_007350C0(Session.Players[i]->Name);
+			if (stricmp(player_name, FUN_007350C0(slot_name)) == 0) {
+				NetNumType net;
+				NetNodeType node;
+				unsigned short socket;
+				Session.PlayerLocalAddress[j].Get_Address(net, node, &socket);
+				memcpy(&address, node, sizeof(address));
+				firewall = Session.PlayerFirewall[j];
+				port_base = Session.PlayerPortBase[j];
+				break;
+			}
+		}
+		Wstring text(Wstring_Narrow(Session.Players[i]->Name));
+		sprintf(player_options + strlen(player_options), "%s,%d,%d,%d,%d,%x,%x,%x,",
+			text.get(), country, color, start, team, address, firewall, port_base);
+	}
+	player_options[strlen(player_options) - 1] = ':';
+	strcat(player_options, "@:");
+	for (int k = 0; k < 8; k++) {
+		sprintf(player_options + strlen(player_options), "%d,%d,%d,%d,%d,",
+			Session.Options.AISlots.Difficulties[k], Session.Options.AISlots.Countries[k],
+			Session.Options.AISlots.Colors[k], Session.Options.AISlots.Starts[k], Session.Options.AISlots.Allies[k]);
+	}
+	strcat(out, player_options);
+}
 
 // FUNCTION: GAMEMD 0x0077E780
 int GetINIHash(void)
@@ -1250,7 +1292,6 @@ bool FUN_0077F120(void)
 	return true;
 }
 
-
 void Reset_Wait_Events(void);
 
 // FUNCTION: GAMEMD 0x0077F320
@@ -1320,7 +1361,6 @@ int g_GameStarted;
 int g_UserAge;
 int g_UserConsent;
 int DAT_00B77E20;
-
 
 void __fastcall PumpGameopts(bool force, bool now);
 void Call_Back(void);
@@ -1857,7 +1897,6 @@ int __cdecl FUN_007813B0(SortEntry const * a, SortEntry const * b)
 	return 0;
 }
 
-
 typedef int (__cdecl * CompareFn)(const void *, const void *);
 
 // FUNCTION: GAMEMD 0x007813E0
@@ -1894,9 +1933,6 @@ int g_Col_ChanIcon;
 int g_Col_ChanPrivate;
 int DAT_00B76AF4;
 int g_Col_PingTime;
-
-
-
 
 // FUNCTION: GAMEMD 0x00781480
 void FUN_00781480(void)
@@ -2820,9 +2856,9 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 	int star;
 
 	HWND win = NULL;
-	win = GameoptWindow();
-	if (win) {
-		FUN_005EA3E0(win, flag);
+	HWND game_options = GameoptWindow();
+	if (game_options) {
+		FUN_005EA3E0(game_options, flag);
 		return;
 	}
 	if (WS_Find_Dialog(0x6B)) return;
@@ -3282,155 +3318,21 @@ int g_Col_Wins;
 int g_Col_Losses;
 int g_Col_Disconnects;
 
-// FUNCTION: GAMEMD 0x007A3100
-inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, int, long, int key_rung)
+class CDownloadEventSink : public ATL::CComObjectRoot, public WOL::IDownloadEvent
 {
-	if (result != 0) {
-		list = NULL;
-	}
-	if (g_PlayingNetGame) {
-		Map.unknown_550C = 1;
-		return 0;
-	}
-	HWND rung_list = GetDlgItem(WS_Find_Dialog(0xC1), 0x57F);
-	if (rung_list && key_rung == -1 && result == 0) {
-		rung_list = NULL;
-	}
-	if (rung_list) {
-		SendMessage(rung_list, LB_RESETCONTENT, 0, 0);
-		if (list == NULL) {
-			SendMessage(rung_list, 0x4CC, (WPARAM)-1, (LPARAM)StringTable::LoadString("TXT_NOT_IN_LADDER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x12B1));
-			InvalidateRect(rung_list, NULL, FALSE);
-			return 0;
-		}
-	} else if (list == NULL) {
-		return 0;
-	}
+public:
+	CDownloadEventSink(void) {}
 
-	Ladder * temp = list;
-	wchar_t list_string[128];
-	int top_rung = list->rung;
-	OwnerDraw::CellData thecell;
+	BEGIN_COM_MAP(CDownloadEventSink)
+		COM_INTERFACE_ENTRY(WOL::IDownloadEvent)
+	END_COM_MAP()
 
-	if (list->sku == 0x802100) {
-		if (g_BattleClansLadderDict.getEntries() > 2000) {
-			g_BattleClansLadderDict.clear();
-		}
-	} else if (list->sku == 0x2300) {
-		if (g_WDTLadderDict.getEntries() > 2000) {
-			g_WDTLadderDict.clear();
-		}
-	} else {
-		if (g_GeneralLadderDict.getEntries() > 2000) {
-			g_GeneralLadderDict.clear();
-		}
-	}
-
-	if (list && rung_list) {
-		g_LadderPos = list->rung;
-	}
-
-	Wstring my_name = ((Wstring const &)g_NickName).toLower();
-	int row = 0;
-	while (temp) {
-		if (temp->points == -1) {
-			temp = temp->next;
-			continue;
-		}
-
-		if (rung_list) {
-			thecell.type = OwnerDraw::CellData::PRIMARY;
-			swprintf(list_string, L"%d", temp->rung);
-			SendMessage(rung_list, 0x4CC, (WPARAM)-1, (LPARAM)list_string);
-			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Rung, row), (LPARAM)&thecell);
-
-			thecell.type = OwnerDraw::CellData::TEXT;
-			wchar_t wide_name[0x1400];
-			FUN_00735060(wide_name, (char *)temp->login_name, -1);
-			thecell.string.set(wide_name);
-			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Name, row), (LPARAM)&thecell);
-
-			swprintf(list_string, L"%d", temp->points);
-			thecell.string.set(list_string);
-			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Points, row), (LPARAM)&thecell);
-
-			swprintf(list_string, L"%d", temp->wins);
-			thecell.string.set(list_string);
-			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Wins, row), (LPARAM)&thecell);
-
-			swprintf(list_string, L"%d", temp->losses);
-			thecell.string.set(list_string);
-			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Losses, row), (LPARAM)&thecell);
-
-			swprintf(list_string, L"%d", temp->disconnects);
-			thecell.string.set(list_string);
-			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Disconnects, row), (LPARAM)&thecell);
-
-			row++;
-		}
-
-		Wstring ladder_name((char *)temp->login_name);
-		ladder_name.toLower();
-
-		if (list->sku == 0x802100) {
-			g_BattleClansLadderDict.remove(ladder_name);
-			g_BattleClansLadderDict.add(ladder_name, *temp);
-		} else if (list->sku == 0x2300) {
-			g_WDTLadderDict.remove(ladder_name);
-			g_WDTLadderDict.add(ladder_name, *temp);
-		} else {
-			g_GeneralLadderDict.remove(ladder_name);
-			g_GeneralLadderDict.add(ladder_name, *temp);
-		}
-
-		if (g_CurrentChannel.type == 0 && (DAT_00B77E48 == 2 || DAT_00B77E48 == 3)) {
-			int count = g_UserList.length();
-			User user;
-			for (int i = 0; i < count; i++) {
-				g_UserList.get(user, i);
-				if (stricmp((char *)temp->login_name, (char *)user.name) == 0) {
-					break;
-				}
-			}
-			if (i < count) {
-				g_UserList.remove(i);
-				FUN_00783070(&user);
-			}
-		}
-
-		if (my_name == ladder_name) {
-			rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
-			if (profile.Get() && profile.Get()->StatsDiffer(temp)) {
-				profile.Get()->UpdateStats(temp);
-				profile.Get()->Save(&ladder_name);
-				HWND dialog = WS_Find_Dialog(0x10E);
-				if (dialog == NULL) {
-					dialog = WS_Find_Dialog(0x114);
-				}
-				if (dialog) {
-					profile.Get()->FUN_0077A9F0(dialog, &g_NickName, false);
-				}
-			}
-		}
-
-		temp = temp->next;
-	}
-
-	if (rung_list) {
-		SendMessage(rung_list, LB_SETCURSEL, (WPARAM)key_rung - top_rung, 0);
-		InvalidateRect(rung_list, NULL, FALSE);
-	} else {
-		Draw_Player_List(0, false);
-	}
-	Request_Buddy_Ladders();
-	HWND dialog = WS_Find_Dialog(0x116);
-	if (dialog) {
-		Update_Buddy_Profile(dialog);
-	}
-	return 0;
-}
-
-
+	STDMETHOD(OnEnd)(void);
+	STDMETHOD(OnError)(int error);
+	STDMETHOD(OnProgressUpdate)(int bytesread, int totalsize, int timetaken, int timeleft);
+	STDMETHOD(OnQueryResume)(void);
+	STDMETHOD(OnStatusUpdate)(int status);
+};
 
 class CChatEventSink : public ATL::CComObjectRoot, public WOL::IChatEvent
 {
@@ -3486,22 +3388,6 @@ public:
 	STDMETHOD(OnServerTime)(HRESULT res, time_t stime);
 	STDMETHOD(OnInsiderStatus)(HRESULT res, User * users);
 	STDMETHOD(OnSetLocalIP)(HRESULT res, LPCSTR message);
-};
-
-class CDownloadEventSink : public ATL::CComObjectRoot, public WOL::IDownloadEvent
-{
-public:
-	CDownloadEventSink(void) {}
-
-	BEGIN_COM_MAP(CDownloadEventSink)
-		COM_INTERFACE_ENTRY(WOL::IDownloadEvent)
-	END_COM_MAP()
-
-	STDMETHOD(OnEnd)(void);
-	STDMETHOD(OnError)(int error);
-	STDMETHOD(OnProgressUpdate)(int bytesread, int totalsize, int timetaken, int timeleft);
-	STDMETHOD(OnQueryResume)(void);
-	STDMETHOD(OnStatusUpdate)(int status);
 };
 
 ATL::CComObject<CChatEventSink> * g_pChatSink;
@@ -4106,7 +3992,6 @@ bool __fastcall Connect_To_Server(Server * server)
 	return true;
 }
 
-
 // FUNCTION: GAMEMD 0x00786D90
 bool Connect_To_Selected_Server(void)
 {
@@ -4363,62 +4248,7 @@ int Login_WOL(void)
 
 char g_WDTSoundsInited;
 
-// FUNCTION: GAMEMD 0x00797C20
-void Init_WDT_Sounds(void)
-{
-	if (g_WDTSoundsInited) {
-		return;
-	}
-	static Wstring _sound_names[16];
-
-	_sound_names[0].set("01-W024.V01");
-	_sound_names[1].set("01-W026.V01");
-	_sound_names[2].set("01-W028.V01");
-	_sound_names[3].set("01-W018.V01");
-	_sound_names[4].set("01-W020.V01");
-	_sound_names[5].set("01-W022.V01");
-	_sound_names[6].set("00-W022.V00");
-	_sound_names[7].set("00-W024.V00");
-	_sound_names[8].set("00-W026.V00");
-	_sound_names[9].set("00-W017.V00");
-	_sound_names[10].set("00-W018.V00");
-	_sound_names[11].set("00-W020.V00");
-	_sound_names[12].set("01-W032.V01");
-	_sound_names[13].set("01-W030.V01");
-	_sound_names[14].set("00-W031.V00");
-	_sound_names[15].set("00-W029.V00");
-
-	g_WDT_NodWinEmphasisSounds.clear();
-	g_WDT_GDIWinEmphasisSounds.clear();
-	g_WDT_NodLoseEmphasisSounds.clear();
-	g_WDT_GDILoseEmphasisSounds.clear();
-	g_WDT_NodTerritoryWinSounds.clear();
-	g_WDT_GDITerritoryWinSounds.clear();
-	g_WDT_NodTerritoryLoseSounds.clear();
-	g_WDT_GDITerritoryLoseSounds.clear();
-
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[0]);
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[1]);
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[2]);
-	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[3]);
-	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[4]);
-	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[5]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[6]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[7]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[8]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[9]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[10]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[11]);
-	g_WDT_NodTerritoryWinSounds.addHead(_sound_names[12]);
-	g_WDT_NodTerritoryLoseSounds.addHead(_sound_names[13]);
-	g_WDT_GDITerritoryWinSounds.addHead(_sound_names[14]);
-	g_WDT_GDITerritoryLoseSounds.addHead(_sound_names[15]);
-
-	g_WDTSoundsInited = 1;
-}
-
-// SYNTHETIC: GAMEMD 0x00798120 SYMBOL
-// _$E367
+void Init_WDT_Sounds(void);
 extern char DAT_0084A210;
 void Play_WDT_Sound(ArrayList<Wstring> list);
 void FUN_0079D4E0(void);
@@ -4609,7 +4439,6 @@ started:
 	goto cleanup;
 }
 
-
 #include "_pk.h"
 #include "ccfile.h"
 #include "wdttour.h"
@@ -4639,7 +4468,6 @@ static inline void Set_Lobby_Number(Channel & chan)
 {
 	g_CurrentLobby = atol((char *)chan.name + strlen(LobbyPrefix41));
 }
-
 
 // FUNCTION: GAMEMD 0x00788180
 int __fastcall Pick_Lobby(bool flag)
@@ -4769,7 +4597,6 @@ bool __fastcall Leave_Channel(int id, int flag)
 	return g_ChannelCount == 0;
 }
 
-
 // FUNCTION: GAMEMD 0x00788800
 long __fastcall Request_Channel_Join(Channel * chan, Wstring & key, WideWstring text)
 {
@@ -4785,7 +4612,6 @@ long __fastcall Request_Channel_Join(Channel * chan, Wstring & key, WideWstring 
 	DebugString("Requesting channel join %s\n", chan->name);
 	return g_pChat->RequestChannelJoin(chan);
 }
-
 
 // FUNCTION: GAMEMD 0x00788A30
 int __fastcall Join_Lobby(bool flag)
@@ -4829,7 +4655,6 @@ int DAT_00B7782C;
 int DAT_00B76228;
 long g_OnNewNickResult;
 int g_AgeCheckResult;
-
 
 static inline void Set_Item_Text(HWND dialog, int id, char const * text)
 {
@@ -5104,7 +4929,6 @@ Wstring __fastcall Server_Name_Without_Prefix(Server * server)
 	return name;
 }
 
-
 int __fastcall FUN_00623840(HWND list);
 
 static inline bool Same_Name(Wstring const & a, Wstring const & b)
@@ -5238,7 +5062,6 @@ inline WonlineStringDialogControl::WonlineStringDialogControl(void)
 {
 }
 
-
 class CreateGameDialogControl : public WonlineStringDialogControl
 {
 	public:
@@ -5258,6 +5081,147 @@ void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
 void FUN_0072CF40(void);
 extern int g_MaxPlayers;
 extern int DAT_008316A4;
+
+static inline wchar_t const * Wonline_Text(char const * label, int line) { return StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\wonline.cpp", line); }
+
+// SYNTHETIC: GAMEMD 0x007AC630
+// ??_GCreateGameDialogControl@@UAEPAXI@Z
+
+BOOL CALLBACK WOL_Game_Options_Proc(HWND, UINT, WPARAM, LPARAM);
+void __fastcall Seat_First_Player(int slot);
+
+static inline void Show_Game_Options(void)
+{
+	bool online = !Is_Internal_Session();
+	if (online) {
+		HWND window = WS_Top_Window();
+		bool slide = window != NULL;
+		if (slide) {
+			OwnerDraw::DrawCampaignMenuTransition(window, false);
+			Darken_Surface(NULL, true);
+		}
+		Darken_Surface(NULL, true);
+		FUN_0072CF40();
+		HWND dialog = UI::BeginDialog(0xC2, WOL_Game_Options_Proc, 0);
+		Session.MPGameMode->vt_entry_9C();
+		Session.MPGameMode->vt_entry_20();
+		Session.MPGameMode->vt_entry_18();
+		Session.MPGameMode->UnfixAlliances();
+		ShowWindow(dialog, SW_SHOWNORMAL);
+		bool hide = window != NULL;
+		if (hide) ShowWindow(window, SW_HIDE);
+	}
+}
+
+// FUNCTION: GAMEMD 0x00789B60
+bool __fastcall FUN_00789B60(void)
+{
+	Wstring password;
+	if (Options.ScreenWidth >= 1024) Session.WOLLimitResolution = false;
+	CreateGameDialogControl control(Session.WOLLimitResolution, Game::ObserverMode == 1);
+	g_GameStartRequested = false;
+	if (Is_Internal_Session()) {
+		g_MaxPlayers = 2;
+	} else {
+		Darken_Surface(NULL, true);
+		if (Run_Dialog_Control(0xC3, WOL_New_Game_Dialog_Proc, &control) == IDCANCEL) return false;
+		password = control.Text;
+		password.replace(" ", "_");
+	}
+	g_pChat->RequestChannelLeave();
+	Channel channel;
+	memset(&channel, 0, sizeof(channel));
+	sprintf((char *)channel.name, "%s's_game", g_NickName.c_str());
+	channel.type = 41;
+	channel.minUsers = 1;
+	bool few = g_MaxPlayers < 2;
+	if (few) g_MaxPlayers = 6;
+	strcpy((char *)channel.key, password.get());
+	channel.maxUsers = g_MaxPlayers;
+	char user_options[80];
+	memset(user_options, 0, sizeof(user_options));
+	Encode_Channel_ExInfo(user_options);
+	user_options[40] = 0;
+	strcpy((char *)channel.exInfo, user_options);
+	if (Is_WDT_Session()) {
+		channel.tournament = 1;
+		channel.reserved |= 0x1000;
+	} else if (Is_Internal_Session()) {
+		if (FUN_0077CF60()) channel.tournament = 0;
+		else channel.tournament = 1;
+		channel.reserved |= 0x800;
+	} else {
+		channel.tournament = control.Flag10;
+		if (control.Flag11) channel.reserved |= 0x100;
+		Session.WOLLimitResolution = control.Flag12;
+		if (control.Flag12) channel.reserved |= Options.ScreenWidth == 800 ? 0x400 : 0x200;
+	}
+	channel.reserved += g_CurrentLobby;
+	Leave_Channel(0xC0, false);
+	Session.MPGameMode = First_Game_Mode();
+	Session.Options.MPModeIndex = Session.MPGameMode->MPModeIndex;
+	Session.MPGameMode->vt_entry_20();
+	Set_Scenario_Info_From_Index(0);
+	Clear_Vector(&Session.Players);
+	Clear_Slot_Lists();
+	Reset_Slots();
+	NodeNameType * who = new NodeNameType;
+	memset(who, 0, sizeof(NodeNameType));
+	WideWstring name = Wstring_To_Wide(g_NickName);
+	wcscpy(who->Name, name.get());
+	WOLOptionsClass options;
+	rc_ptr<PlayerProfile> profile;
+	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(g_NickName);
+	else profile = DAT_00B75E48;
+	if (profile.Get()) {
+		Session.Set_Side(profile->Country, false);
+		Session.Set_Color(profile->Field20, false);
+	}
+	Session.Start = -1;
+	Session.InitialStart = -2;
+	who->Set_Country(Session.Chosen_House());
+	who->Set_Color(Session.Chosen_Color());
+	who->Set_Start(-2);
+	who->Set_Team(-2);
+	who->Slot.Unknown77 = 1;
+	who->Slot.SpectatorFlag = 0;
+	DAT_008316A4 = 7;
+	Game::ObserverMode = control.Flag13;
+	Update_Observer_Buttons(0);
+	if (Game::ObserverMode) {
+		DAT_008316A4 = 0;
+		who->Slot.SpectatorFlag = -1;
+		who->Set_Country(-3);
+	}
+	Session.Players.Add(who);
+	Seat_First_Player(0);
+	wcscpy(Session.GameName, name.get());
+	HRESULT result = g_pChat->RequestChannelCreate(&channel);
+	bool bad_key = result == 0x800401F8;
+	if (bad_key) {
+		ODMessageBox(Wonline_Text("TXT_BAD_CHANKEY", 0x2E0D), 0, FUN_0077D710, false);
+		Close_Wonline_Wait(0x80);
+		return false;
+	}
+	bool failed = result != 0;
+	if (failed) {
+		ODMessageBox(Wonline_Text("TXT_CANTCREATE_CHAN", 0x2E13), 0, FUN_0077D710, false);
+		Close_Wonline_Wait(0x80);
+		return false;
+	}
+	WideWstring title(Wonline_Text("GUI:CreatingChannel", 0x2E1B));
+	Show_Wait_Window(4, title, false);
+	Close_Wonline_Wait(0x80);
+	Show_Wait_Window(4, title, true);
+	int index = Player_Name_To_Index(g_NickName);
+	bool missing = index < 0;
+	if (missing) return false;
+	User * user = NULL;
+	g_UserList.getPointer(&user, index);
+	who->Address = FUN_0077D720(user);
+	Show_Game_Options();
+	return true;
+}
 
 // FUNCTION: GAMEMD 0x0078A470
 int __fastcall Parse_Online_Command(wchar_t * input)
@@ -5463,14 +5427,11 @@ namespace OwnerDraw {
 }
 void __fastcall FUN_00607FD0(HWND window);
 
-
 int __fastcall FUN_00623E40(HWND window, Wstring * text);
 int __fastcall FUN_00623EA0(HWND window, WideWstring * text);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
 int DAT_00B77E8C;
-
-
 
 char DAT_00B77E78[17];
 extern int DAT_0084A23C;
@@ -5480,8 +5441,6 @@ void FUN_0072BAC0(void);
 void FUN_0072BB10(void);
 bool FUN_00789B60(void);
 BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-
-#include "tiprequest.h"
 
 // FUNCTION: GAMEMD 0x0078AC10
 BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -6361,8 +6320,6 @@ BOOL CALLBACK WOL_Download_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 extern int g_MaxPlayers;
 
-
-
 // FUNCTION: GAMEMD 0x0078DB70
 BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -6945,7 +6902,6 @@ bool __fastcall Is_AI_Entry(NodeNameType * slot);
 extern NodeNameType * LobbyOpenEntry;
 extern NodeNameType * LobbyObserverEntry;
 
-
 // FUNCTION: GAMEMD 0x0078F000
 void Update_Channel_Player_Limit(void)
 {
@@ -7117,6 +7073,889 @@ void __fastcall FUN_0078F720(HWND window)
 
 namespace Game { extern int ObserverMode; }
 
+#include "mapgen.h"
+#include "progress.h"
+#include "firewall.h"
+void Broadcast_User_Pings(void);
+extern bool DAT_00AC11C2;
+
+extern char DAT_0084ACE0[];
+wchar_t *__fastcall Player_Info_Tooltip(wchar_t const *name);
+int __fastcall FUN_004E3830(int id);
+wchar_t const *__fastcall Side_Name(int side);
+void __fastcall Fill_Side_Combos(HWND dialog);
+int __fastcall FUN_004E4230(int id);
+wchar_t const *__fastcall FUN_004E42A0(int color);
+void Init_Color_Entries(void);
+void __fastcall FUN_004E4820(HWND dialog);
+int __fastcall FUN_004E4E20(HWND dialog, int id, int index);
+int __fastcall FUN_004E4EC0(int id);
+void FUN_004E4F50(void);
+void __fastcall FUN_004E4FC0(int count);
+void __fastcall FUN_004E5310(HWND dialog);
+int __fastcall FUN_004E5900(HWND dialog, int id, int index);
+int __fastcall FUN_004E59A0(int id);
+void FUN_004E5AC0(void);
+void __fastcall FUN_004E5D60(HWND dialog);
+int __fastcall FUN_004E6030(HWND dialog, int id, int index);
+MultiplayerGameMode *First_Game_Mode(void);
+void FUN_005E2EF0(HWND dialog, MultiplayerGameMode *mode);
+void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
+int __fastcall Control_Slot(int id);
+wchar_t const *__fastcall Entry_Type_Name(NodeNameType *slot);
+NodeNameType * __fastcall FUN_005E9B20(HWND dialog, int id, int index);
+void __fastcall Set_Slot_Country(HWND dialog, int combo);
+void __fastcall FUN_005E9C00(HWND dialog, int combo);
+void __fastcall Set_Slot_Color(HWND dialog, int combo);
+void __fastcall FUN_005E9DB0(HWND dialog, int combo);
+void __fastcall FUN_005EE510(int arg);
+WideWstring FUN_00603F60(HWND window, HWND control);
+WideWstring FUN_00604060(HWND window, HWND control);
+
+#include "version.h"
+#include "dbgprint.h"
+
+extern int DAT_008316A4;
+extern bool IsRandomMap;
+bool Is_Host(void);
+bool __fastcall FUN_005E9470(NodeNameType *slot);
+void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass *options);
+void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass *options);
+void __fastcall FUN_005EC9F0(HWND dialog, int control, NodeNameType *slot, int flag);
+void __fastcall FUN_005E9E00(HWND dialog);
+void FUN_005E3630(void);
+void __fastcall Clear_Observer_Slots(HWND dialog);
+bool __fastcall Reset_AI_Slots(HWND dialog);
+void __fastcall Change_Scenario_Slots(HWND dialog, int old_scenario, int scenario);
+void __fastcall Load_Random_Map_Preview(HWND dialog);
+void FUN_005EE3A0(void);
+void __fastcall FUN_005EE6A0(HWND dialog);
+void __fastcall Select_Player_Side(HWND dialog, int slot);
+void __fastcall Select_Player_Color(HWND dialog, int slot);
+void __fastcall FUN_004E53D0(HWND dialog, int slot);
+void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enabled);
+void __fastcall FUN_005EA2A0(HWND dialog);
+
+// FUNCTION: GAMEMD 0x0078F7F0
+BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+{
+	int i;
+	int handled = UI::StandardWndProc(window, message, wparam, lparam);
+	if (handled)
+		return handled;
+	if (!g_GameStarted) {
+		switch (message) {
+		case 0x497:
+			FUN_0078F720(window);
+			DisplayGameopts(window, 1);
+			break;
+		case WM_HSCROLL:
+			if ((short)wparam == 8) {
+				if (GetDlgItem(window, 0x54f))
+					Session.Options.UnitCount = SendDlgItemMessageA(window, 0x54f, 0x400, 0, 0);
+				if (GetDlgItem(window, 0x402))
+					Session.Options.Credits = SendDlgItemMessageA(window, 0x402, 0x400, 0, 0);
+				if (GetDlgItem(window, 0x529))
+					Session.Options.GameSpeed = 6 - SendDlgItemMessageA(window, 0x529, 0x400, 0, 0);
+				for (int accepted = 1; accepted < 8; ++accepted)
+					g_UserInfo[accepted].Accepted = 0;
+				FUN_005E9850();
+				Draw_Player_List(0, false);
+			}
+			break;
+		case WM_COMMAND: {
+			bool changed = false;
+			switch ((int)(wparam & 0xffff)) {
+			case 0x3e8:
+				Session.Options.MCVRedeploy = false;
+				if (SendDlgItemMessageA(window, 0x3e8, 0xf0, 0, 0) == 1)
+					Session.Options.MCVRedeploy = true;
+				changed = true;
+				break;
+			case 0x54d:
+				Session.Options.Goodies = false;
+				if (SendDlgItemMessageA(window, 0x54d, 0xf0, 0, 0) == 1)
+					Session.Options.Goodies = true;
+				changed = true;
+				break;
+			case 0x551:
+				Session.Options.CrapEngineers = false;
+				if (SendDlgItemMessageA(window, 0x551, 0xf0, 0, 0) == 1)
+					Session.Options.CrapEngineers = true;
+				changed = true;
+				break;
+			case 0x596:
+				Session.Options.HarvTruce = false;
+				if (SendDlgItemMessageA(window, 0x596, 0xf0, 0, 0) == 1)
+					Session.Options.HarvTruce = true;
+				changed = true;
+				break;
+			case 0x597:
+				Session.Options.AlliesAllowed = false;
+				if (SendDlgItemMessageA(window, 0x597, 0xf0, 0, 0) == 1)
+					Session.Options.AlliesAllowed = true;
+				changed = true;
+				break;
+			case 0x599:
+				Session.Options.FogOfWar = false;
+				if (SendDlgItemMessageA(window, 0x599, 0xf0, 0, 0) == 1)
+					Session.Options.FogOfWar = true;
+				changed = true;
+				break;
+			case 0x624:
+				Session.Options.BridgeDestruction = false;
+				if (SendDlgItemMessageA(window, 0x624, 0xf0, 0, 0) == 1)
+					Session.Options.BridgeDestruction = true;
+				changed = true;
+				break;
+			case 0x69a:
+				Session.Options.SWAllowed = false;
+				if (SendDlgItemMessageA(window, 0x69a, 0xf0, 0, 0) == 1)
+					Session.Options.SWAllowed = true;
+				break;
+			case 0x54b:
+				Session.Options.Bases = false;
+				if (SendDlgItemMessageA(window, 0x54b, 0xf0, 0, 0) == 1)
+					Session.Options.Bases = true;
+				else if (!Session.Options.Bases) {
+					Session.Options.ShortGame = 0;
+					SendDlgItemMessageA(window, 0x54e, 0xf1, 0, 0);
+				}
+				changed = true;
+				break;
+			case 0x54e:
+				Session.Options.ShortGame = 0;
+				if (SendDlgItemMessageA(window, 0x54e, 0xf0, 0, 0) == 1) {
+					Session.Options.ShortGame = 1;
+					if (!Session.Options.Bases) {
+						Session.Options.Bases = true;
+						SendDlgItemMessageA(window, 0x54b, 0xf1, 1, 0);
+					}
+				}
+				changed = true;
+				break;
+			case 0x69d:
+				Session.Options.BuildOffAlly = false;
+				if (SendDlgItemMessageA(window, 0x69d, 0xf0, 0, 0) == 1)
+					Session.Options.BuildOffAlly = true;
+				break;
+			}
+			if (changed) {
+				for (int accepted = 1; accepted < 8; ++accepted)
+					g_UserInfo[accepted].Accepted = 0;
+				FUN_005E9850();
+				Draw_Player_List(0, false);
+			}
+			break;
+		}
+		}
+	}
+	switch (message) {
+	case WM_NCHITTEST: {
+		HWND tooltip = GetDlgItem(window, 0x695);
+		if (!tooltip)
+			goto host_unhandled;
+		POINT point;
+		point.x = lparam & 0xffff;
+		point.y = (unsigned)lparam >> 16;
+		RECT bounds;
+		GetWindowRect(window, &bounds);
+		point.x -= bounds.left;
+		point.y -= bounds.top;
+		WideWstring text;
+		HWND child = ChildWindowFromPointEx(window, point, 1);
+		if (child) {
+			text = FUN_00603F60(window, child);
+			if (wcscmp(text.get(), L"") == 0)
+				text = FUN_00604060(window, child);
+		}
+		SendMessageA(tooltip, 0x4b2, 0, (LPARAM)text.text());
+		return 0;
+	}
+	case WM_DRAWITEM:
+		OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
+		return 1;
+	case WM_DESTROY:
+		if (MultiplayerMapPreview) {
+			delete MultiplayerMapPreview;
+			MultiplayerMapPreview = 0;
+		}
+		if (!Progress.Has_Dialog())
+			goto host_unhandled;
+		Progress.Clear_Dialog();
+		return 0;
+	case WM_PAINT:
+		OwnerDraw::Paint(window);
+		FUN_00607FD0(window);
+		if (MultiplayerMapPreview)
+			MultiplayerMapPreview->Blit_Preview(window);
+		else if (Session.Options.ScenarioIndex == -1 && RandomMapGen.MapPreview)
+			RandomMapGen.MapPreview->Blit_Preview(window);
+		if (Progress.Has_Dialog())
+			Progress.Display_Progress();
+		ValidateRect(window, 0);
+		return 0;
+	case WM_COMMAND: {
+		int command = wparam & 0xffff;
+		switch (command) {
+		case WM_DESTROY:
+			if (g_GameStarted)
+				goto host_unhandled;
+			Save_Lobby_Options(window, &Session.WOL);
+			Session.Write_MultiPlayer_Settings();
+			if (MultiplayerMapPreview) {
+				delete MultiplayerMapPreview;
+				MultiplayerMapPreview = 0;
+			}
+			WS_Destroy_Dialog(window, 2);
+			FUN_0072CF90();
+			ShowWindow(window, 0);
+			OwnerDraw::SetUserData2(window, 1);
+			g_pChat->RequestChannelLeave();
+			g_JoinLobbyNow = 1;
+			return 0;
+		case 0x3ed: {
+			HWND input = GetDlgItem(window, 0x540);
+			WideWstring text = Limit_Name_Text(input);
+			SendMessageA(input, 0x4b2, 0, (LPARAM)L"");
+			SetFocus(input);
+			InvalidateRect(input, 0, 0);
+			int color = ColorAction;
+			if (strlen((char *)g_CurrentChannel.name) == 0)
+				PMessagePrintf(
+					-1, StringTable::LoadString("TXT_NOT_IN_CHAN", 0, "D:\\ra2mdpost\\wonline.cpp", 0x41fe));
+			else if (text.length() > 0) {
+				if (Send_Chat_Action(text))
+					color = ColorPrivAction;
+				wchar_t *message_text = text.get();
+				PMessagePrintf(color, L"%hs %s", g_NickName.c_str(), message_text);
+			} else
+				PMessagePrintf(
+					-1, StringTable::LoadString("TXT_ENTER_MESSAGE", 0, "D:\\ra2mdpost\\wonline.cpp", 0x4205));
+			return 0;
+		}
+		case 0x540: {
+			wchar_t nickname[16], primary_command[64], alternate_command[64];
+			WideWstring text = Limit_Name_Text((HWND)lparam);
+			if ((unsigned short)(wparam >> 16) == 0x501) {
+				SendMessageA((HWND)lparam, 0x4b2, 0, (LPARAM)L"");
+				if (text.length() > 0) {
+					int parsed = Parse_Page_Command(text.get());
+					if (parsed != 0) {
+						if (parsed == 1) {
+							int count = 0;
+							unsigned length = text.length() + 1;
+							wchar_t *copy = (wchar_t *)operator new(length * 2);
+							wcscpy(primary_command, StringTable::LoadString("TXT_PAGE_COMMAND", 0,
+																			"D:\\ra2mdpost\\wonline.cpp", 0x418a));
+							if (!copy)
+								return 0;
+							copy = wcsncpy(copy, text.get(), length);
+							if (!copy)
+								return 0;
+							wchar_t *body = copy + wcslen(primary_command);
+							while (*body && wcsncmp(body, L" ", 1) == 0)
+								++body;
+							while (*body) {
+								if (wcsncmp(body, L" ", 1) == 0 || count > 10)
+									break;
+								nickname[count++] = *body++;
+							}
+							nickname[count] = 0;
+							while (*body && wcsncmp(body, L" ", 1) == 0)
+								++body;
+							if (count > 10)
+								PMessagePrintf(-1, StringTable::LoadString("TXT_NAME_TOO_LONG", 0,
+																		   "D:\\ra2mdpost\\wonline.cpp", 0x41a8));
+							else if (count == 0)
+								PMessagePrintf(-1, StringTable::LoadString("TXT_NO_NAME_SPECIFIED", 0,
+																		   "D:\\ra2mdpost\\wonline.cpp", 0x41aa));
+							else if (wcslen(body) > 0)
+								PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
+							else
+								PMessagePrintf(-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0,
+																		   "D:\\ra2mdpost\\wonline.cpp", 0x41b0));
+							operator delete(copy);
+						}
+					} else if (Reply_To_Last_Pager(text.get())) {
+						unsigned length = text.length() + 1;
+						wchar_t *copy = (wchar_t *)operator new(length * 2);
+						wcscpy(primary_command, StringTable::LoadString("TXT_REPLY_COMMAND", 0,
+																		"D:\\ra2mdpost\\wonline.cpp", 0x41c2));
+						wcscpy(alternate_command, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", 0,
+																		  "D:\\ra2mdpost\\wonline.cpp", 0x41c3));
+						if (!copy)
+							return 0;
+						copy = wcsncpy(copy, text.get(), length);
+						if (!copy)
+							return 0;
+						wchar_t *body = copy + (wcsncmp(copy, primary_command, wcslen(primary_command)) == 0
+													? wcslen(primary_command)
+													: wcslen(alternate_command));
+						while (*body && wcsncmp(body, L" ", 1) == 0)
+							++body;
+						wcscpy(nickname, Wide_Text(DAT_00B77E30));
+						if (wcslen(body) > 0 && wcslen(nickname) > 0)
+							PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
+						else if (wcslen(nickname) > 0)
+							PMessagePrintf(-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0,
+																	   "D:\\ra2mdpost\\wonline.cpp", 0x41e0));
+						operator delete(copy);
+					} else if (!Parse_Online_Command(text.get())) {
+						int color = ColorMe;
+						if (Send_Chat_Message(text) == 1)
+							color = ColorPriv;
+						wchar_t *message_text = text.get();
+						PMessagePrintf(color, L"[%hs] %s", g_NickName.c_str(), message_text);
+					}
+				}
+			}
+			return 0;
+		}
+		case 0x411:
+		case 0x412:
+		case 0x413:
+		case 0x414:
+		case 0x415:
+		case 0x416:
+		case 0x417:
+		case 0x418:
+			if ((unsigned short)(wparam >> 16) != 1 || g_GameStarted)
+				goto host_unhandled;
+			if (!Is_Host())
+				goto host_unhandled;
+			{
+				NodeNameType *entry = FUN_005E9B20(window, command, -1);
+				FUN_005EC9F0(window, command, entry, 2);
+			}
+			return 0;
+		case 0x510:
+		case 0x513:
+		case 0x514:
+		case 0x51e:
+		case 0x51f:
+		case 0x520:
+		case 0x521:
+		case 0x6a1:
+			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
+				Set_Slot_Country(window, command);
+				PumpGameopts(true, false);
+				FUN_005EA3E0(window, true);
+			}
+			break;
+		case 0x522:
+		case 0x523:
+		case 0x524:
+		case 0x525:
+		case 0x526:
+		case 0x527:
+		case 0x528:
+		case 0x6a2:
+			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
+				FUN_005E9C00(window, command);
+				PumpGameopts(true, false);
+				FUN_005EA3E0(window, true);
+			}
+			break;
+		case 0x588: {
+			SetFocus(GetDlgItem(window, 0x540));
+			if (g_GameStartRequested == 1)
+				goto host_unhandled;
+			Save_Lobby_Options(window, &Session.WOL);
+			Session.Write_MultiPlayer_Settings();
+			FUN_005EA3E0(window, true);
+			int observers = 0;
+			for (i = 0; i < Session.Players.Count(); ++i)
+				if (Session.Players[i]->Slot.SpectatorFlag == -1)
+					++observers;
+			if (g_UserList.length() - observers < 2) {
+				PMessagePrintf(-1,
+							   StringTable::LoadString("TXT_ONLY_ONE", 0, "D:\\ra2mdpost\\wonline.cpp", 0x406c));
+				return 0;
+			}
+			if (observers && Session.Options.AIPlayers) {
+				PMessagePrintf(
+					-1, StringTable::LoadString("TXT_NO_AI_OBSERVATION", 0, "D:\\ra2mdpost\\wonline.cpp", 0x4078));
+				return 0;
+			}
+			bool missing = false;
+			for (i = 1; i < Session.Players.Count(); ++i)
+				if (!Session.Players[i]->Slot.Unknown7F) {
+					PMessagePrintf(
+						-1, StringTable::LoadString("GUI:HostNoMap", 0, "D:\\ra2mdpost\\wonline.cpp", 0x4084),
+						Session.Players[i], Session.Options.ScenarioDescription);
+					missing = true;
+				}
+			if (missing)
+				return 0;
+			FUN_005E9E00(window);
+			int team = -1;
+			bool all_allied = true;
+			for (i = 0; i < 8; ++i) {
+				NodeNameType *slot = Session.Slots[i];
+				if (FUN_005E9470(slot)) {
+					if (FUN_005E93F0(slot) && slot->Slot.SpectatorFlag != -1) {
+						if (i == 0)
+							team = slot->Slot.Team;
+						else if (team != slot->Slot.Team) {
+							all_allied = false;
+							break;
+						}
+					} else if (Is_AI_Entry(slot) && slot->Slot.SpectatorFlag != -1) {
+						if (team != Session.Options.AISlots.Allies[i]) {
+							all_allied = false;
+							break;
+						}
+					}
+				}
+			}
+			if (all_allied && team >= 0 && !Session.MPGameMode->vt_entry_04()) {
+				PMessagePrintf(
+					-1, StringTable::LoadString("TXT_CANNOT_ALLY", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40af));
+				return 0;
+			}
+			for (i = 0; i < g_UserList.length(); ++i)
+				if (!g_UserInfo[i].Accepted) {
+					FUN_005E3630();
+					PMessagePrintf(-1, StringTable::LoadString("GUI:HostGameStartHost", 0,
+															   "D:\\ra2mdpost\\wonline.cpp", 0x40bf));
+					return 0;
+				}
+			if (Session.Type == 4 && Session.WOLWelcomeChoice == 3) {
+				if (g_UserList.length() < (int)g_CurrentChannel.maxUsers) {
+					PMessagePrintf(
+						-1,
+						StringTable::LoadString("TXT_NEED_MORE_PLAYERS", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40c9),
+						g_CurrentChannel.maxUsers);
+					return 0;
+				}
+				int team1 = 0, team2 = 0;
+				for (i = 0; i < g_UserList.length(); ++i) {
+					if (g_UserInfo[i].House == 0)
+						++team2;
+					else
+						++team1;
+				}
+				if (team1 != team2) {
+					PMessagePrintf(-1, StringTable::LoadString("TXT_NEED_EQUAL_TEAMS", 0,
+															   "D:\\ra2mdpost\\wonline.cpp", 0x40d8));
+					return 0;
+				}
+			}
+			int limit = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
+			int const requested = SendDlgItemMessageA(window, 0x552, 0x400, 0, 0);
+			int const players = g_UserList.length();
+			if (limit < (players - observers) + requested) {
+				PMessagePrintf(
+					-1, StringTable::LoadString("TXT_SCENARIO_TOO_SMALL", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40e3),
+					limit);
+				return 0;
+			}
+			if (players > 6) {
+				PMessagePrintf(
+					-1, StringTable::LoadString("TXT_TOO_MANY_PLAYERS", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40eb));
+				return 0;
+			}
+			MultiplayerGameMode *mode = Session.MPGameMode;
+			WideWstring error;
+			if (!mode->vt_entry_14(&error)) {
+				PMessagePrintf(-1, error.get());
+				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), 1);
+				return 0;
+			}
+			if (Is_Channel_Flag_8(&g_CurrentChannel)) {
+				User *user = 0;
+				unsigned squad1 = 0, squad2 = 0;
+				int count1 = 0, count2 = 0;
+				char observer[10] = "";
+				if (DAT_008316A4 >= 0) {
+					NodeNameType *node = Session.Slots[DAT_008316A4];
+					if (FUN_005E9470(node) && node->Slot.SpectatorFlag == -1) {
+						char *name = FUN_007350C0(node->Name);
+						strncpy(observer, name, 10);
+						observer[9] = 0;
+					}
+				}
+				for (i = 0; i < g_UserList.length(); ++i) {
+					g_UserList.getPointer(&user, i);
+					if (stricmp(observer, (char *)user->name)) {
+						unsigned squad = user->squadID;
+						if (squad < 1) {
+							PMessagePrintf(-1, StringTable::LoadString("TXT_CLAN_NOSTART", 0,
+																	   "D:\\ra2mdpost\\wonline.cpp", 0x4115));
+							return 0;
+						}
+						if (!squad1 || squad1 == squad) {
+							squad1 = squad;
+							++count1;
+						} else {
+							if (squad2 && squad2 != squad) {
+								PMessagePrintf(-1, StringTable::LoadString("TXT_CLAN_NOSTART", 0,
+																		   "D:\\ra2mdpost\\wonline.cpp", 0x4124));
+								return 0;
+							}
+							squad2 = squad;
+							++count2;
+						}
+					}
+				}
+				if (count1 != count2) {
+					PMessagePrintf(
+						-1, StringTable::LoadString("TXT_CLAN_NOSTART", 0, "D:\\ra2mdpost\\wonline.cpp", 0x412a));
+					return 0;
+				}
+			}
+			mode->vt_entry_68();
+			Session.Assign_Random_Choices();
+			Send_Player_List();
+			PumpGameopts(true, true);
+			mode->vt_entry_64();
+			mode->vt_entry_24();
+			User *temp, *head = NULL;
+			User slot_user;
+			memset(&slot_user, 0, sizeof(slot_user));
+			for (i = 0; i < g_UserList.length(); ++i) {
+				g_UserList.get(slot_user, i);
+				temp = new User;
+				*temp = slot_user;
+				temp->next = head;
+				head = temp;
+			}
+			g_pChat->RequestGameStart(head);
+			g_GameStarted = 1;
+			g_GameStartRequested = true;
+			temp = head;
+			while (temp) {
+				head = temp->next;
+				delete temp;
+				temp = head;
+			}
+			return 0;
+		}
+		case 0x5c2:
+			DoFindPage();
+			return 0;
+		case 0x6a3:
+		case 0x6a4:
+		case 0x6a5:
+		case 0x6a6:
+		case 0x6a7:
+		case 0x6a8:
+		case 0x6aa:
+		case 0x6ab:
+			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
+				Set_Slot_Color(window, command);
+				PumpGameopts(true, false);
+				FUN_005EA3E0(window, true);
+			}
+			break;
+		case 0x76d:
+		case 0x76e:
+		case 0x76f:
+		case 0x770:
+		case 0x771:
+		case 0x772:
+		case 0x773:
+		case 0x774:
+			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
+				FUN_005E9DB0(window, command);
+				PumpGameopts(true, false);
+				FUN_005EA3E0(window, true);
+			}
+			break;
+		case 0x5aa: {
+			if (g_GameStarted)
+				goto host_unhandled;
+			int old = Session.Options.ScenarioIndex;
+			bool ai = !Session.MPGameMode || Session.MPGameMode->vt_entry_40();
+			bool observers = !Session.MPGameMode || Session.MPGameMode->vt_entry_BC();
+			char filename[132];
+			wchar_t description[130];
+			strcpy(filename, Session.ScenarioFileName);
+			wcscpy(description, Session.Options.ScenarioDescription);
+			IsRandomMap = false;
+			OwnerDraw::DrawCampaignMenuTransition(window, false);
+			Darken_Surface(0, true);
+			bool cancelled = Scenario_Dialog(MainWindow) == 2;
+			ShowWindow(window, 5);
+			OwnerDraw::SetUserData2(window, 0);
+			SetFocus(GetDlgItem(window, 0x540));
+			if (cancelled) {
+				Session.Options.ScenarioIndex = old;
+				Set_Scenario_Info_From_Index(old);
+				Update_Network_Dialog_Preview(window);
+				IsRandomMap = true;
+				ShowWindow(window, 5);
+				OwnerDraw::SetUserData2(window, 0);
+				Load_Random_Map_Preview(window);
+				PumpGameopts(true, false);
+				InvalidateRect(window, 0, 0);
+				return 0;
+			}
+			if (!Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex))
+				Session.Options.ScenarioIndex = old;
+			else {
+				bool new_ai = !Session.MPGameMode || Session.MPGameMode->vt_entry_40();
+				bool new_observers = !Session.MPGameMode || Session.MPGameMode->vt_entry_BC();
+				if (observers && !new_observers)
+					Clear_Observer_Slots(window);
+				if (ai && !new_ai) {
+					if (Reset_AI_Slots(window)) {
+						Session.Options.AIPlayers = 0;
+						Send_Player_List();
+						Draw_Player_List(0, false);
+						PumpGameopts(true, false);
+					} else
+						Draw_Player_List(0, true);
+				}
+				FUN_005EE3A0();
+				Change_Scenario_Slots(window, old, Session.Options.ScenarioIndex);
+			}
+			Update_Channel_Player_Limit();
+			IsRandomMap = true;
+			ShowWindow(window, 5);
+			OwnerDraw::SetUserData2(window, 0);
+			Set_Skirmish_Dialog_Text(window);
+			if (strcmp(filename, Session.ScenarioFileName) ||
+				wcscmp(description, Session.Options.ScenarioDescription)) {
+				for (int accepted = 1; accepted < 8; ++accepted)
+					g_UserInfo[accepted].Accepted = 0;
+			}
+			FUN_005E9850();
+			Load_Random_Map_Preview(window);
+			int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
+			if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
+				Scen->NumCoopHumanStartSpots <= start_count)
+				FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
+			else
+				FUN_004E4FC0(start_count);
+			FUN_004E5310(window);
+			FUN_005EE6A0(window);
+			FUN_004E5D60(window);
+			FUN_005EE510(-1);
+			FUN_005EA3E0(window, true);
+			PumpGameopts(true, false);
+			InvalidateRect(window, 0, 0);
+			return 0;
+		}
+		}
+		goto host_unhandled;
+	}
+	case 0x497: {
+		SendDlgItemMessageA(window, 0x3ed, 0x49c, 0, (LPARAM)SurfaceCache.GetSurface("wodact.pcx", 0));
+		SendDlgItemMessageA(window, 0x3ed, 0x4aa, 0, (LPARAM)SurfaceCache.GetSurface("wouact.pcx", 0));
+		MultiplayerGameMode *mode = First_Game_Mode();
+		Session.Options.MPModeIndex = mode->MPModeIndex;
+		Session.MPGameMode = mode;
+		mode->vt_entry_20();
+		FUN_005E2EF0(window, mode);
+		Session.Options.ScenarioIndex = mode->FirstValidMapIndex();
+		Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex);
+		Fill_Side_Combos(window);
+		Init_Color_Entries();
+		FUN_004E4820(window);
+		FUN_004E4F50();
+		FUN_004E5AC0();
+		FUN_004E5D60(window);
+		FUN_005EE510(-1);
+		for (int slot = 0; slot < 8; ++slot) {
+			Session.Options.AISlots.Starts[slot] = -2;
+			Session.Options.AISlots.Allies[slot] = -2;
+		}
+		Select_Player_Side(window, Session.LocalSlot);
+		Select_Player_Color(window, Session.LocalSlot);
+		FUN_004E53D0(window, Session.LocalSlot);
+		FUN_005ED5A0(window, &Session.WOL);
+		FUN_0078F720(window);
+		if (Session.MPGameMode && !Session.MPGameMode->vt_entry_BC()) {
+			DAT_008316A4 = -1;
+			Game::ObserverMode = 0;
+			Update_Observer_Buttons(0);
+			Session.Players[0]->Slot.SpectatorFlag = 0;
+			Session.Slots[0]->Set_Country(Session.MPGameMode->vt_entry_28());
+			Session.Slots[0]->Set_Color(-2);
+			Session.Slots[0]->Set_Start(-2);
+			Session.Slots[0]->Set_Team(Session.MPGameMode->vt_entry_2C());
+			FUN_004E4820(window);
+		}
+		FUN_005E9E70(window, 0, true);
+		Change_Scenario_Slots(window, -1, Session.Options.ScenarioIndex);
+		Update_Channel_Player_Limit();
+		FUN_005EA2A0(window);
+		FUN_005E2EF0(window, Session.MPGameMode);
+		Set_Skirmish_Dialog_Text(window);
+		Load_Random_Map_Preview(window);
+		int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
+		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= start_count)
+			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
+		else
+			FUN_004E4FC0(start_count);
+		FUN_004E5310(window);
+		FUN_004E5D60(window);
+		FUN_005EE510(-1);
+		Session.PlayingAgainstVersion = VerNum.Version_Number();
+		SetTimer(window, 0x14af8, 5000, 0);
+		DisplayGameopts(window, 1);
+		FUN_005EA3E0(window, true);
+		SetFocus(GetDlgItem(window, 0x540));
+		if (g_GameStarted)
+			goto host_unhandled;
+		User user;
+		memset(&user, 0, sizeof(user));
+		int count = g_UserList.length();
+		int handle = 0;
+		int i = 0;
+		if (count > 0) {
+			do {
+				g_UserList.get(user, i);
+				in_addr address;
+				address.s_addr = user.ipaddr;
+				DebugString("Requesting ping for %s at %s\n", user.name, inet_ntoa(address));
+				g_pNetUtil->RequestPing(inet_ntoa(address), 1000, &handle);
+				++i;
+			} while (i < count);
+			return 0;
+		}
+		goto host_unhandled;
+	}
+	case WM_HSCROLL:
+	case 0x115:
+		if ((HWND)lparam == GetDlgItem(window, 0x732)) {
+			if (g_GameStarted)
+				goto host_unhandled;
+			Options.CampDifficulty = SendDlgItemMessageA(window, 0x732, 0x400, 0, 0);
+			return 0;
+		}
+		if (!g_GameStarted) {
+			Session.Options.UnitCount = SendDlgItemMessageA(window, 0x54f, 0x400, 0, 0);
+			Session.Options.Credits = SendDlgItemMessageA(window, 0x402, 0x400, 0, 0);
+			Session.Options.GameSpeed = 6 - SendDlgItemMessageA(window, 0x529, 0x400, 0, 0);
+			return 0;
+		}
+		goto host_unhandled;
+	case WM_TIMER: {
+		if (wparam != 0x14af8 || !Is_Host())
+			goto host_unhandled;
+		Broadcast_User_Pings();
+		if (g_GameStarted)
+			goto host_unhandled;
+		User user;
+		memset(&user, 0, sizeof(user));
+		int count = g_UserList.length();
+		int handle = 0;
+		int i = 0;
+		if (count <= 0)
+			goto host_unhandled;
+		do {
+			g_UserList.get(user, i);
+			in_addr address;
+			address.s_addr = user.ipaddr;
+			DebugString("Requesting ping for %s at %s\n", user.name, inet_ntoa(address));
+			g_pNetUtil->RequestPing(inet_ntoa(address), 1000, &handle);
+			++i;
+		} while (i < count);
+		return 0;
+	}
+	case 0x49b: {
+		HWND control = GetDlgItem(window, wparam);
+		SendMessageA(control, 0x4b3, 0x7f, lparam);
+		return 0;
+	}
+	case 0x4e9: {
+		TooltipRequest *request = (TooltipRequest *)lparam;
+		int id;
+		{
+			WideWstring &text = request->Text;
+			text = (wchar_t const *)0;
+			if (!request->Window)
+				goto tooltip_done;
+			id = GetDlgCtrlID((HWND)request->Window);
+			if (request->Index != -1) {
+				if (Control_Slot(id) == -1) {
+					if (FUN_004E3830(id) == -1) {
+						if (FUN_004E4230(id) != -1) {
+							text = FUN_004E42A0(FUN_004E4E20(window, id, request->Index));
+							return 1;
+						}
+					} else {
+						int country = FUN_004E4170(window, id, request->Index);
+						if (country != -1) {
+							text = Side_Name(country);
+							return 1;
+						}
+					}
+				} else {
+					NodeNameType *entry = FUN_005E9B20(window, id, request->Index);
+					text = Entry_Type_Name(entry);
+					return 1;
+				}
+				goto tooltip_done;
+			}
+			if (Control_Slot(id) != -1) {
+				NodeNameType *entry = FUN_005E9B20(window, id, -1);
+				if (entry) {
+					WideWstring label = FUN_00604060(window, request->Window);
+					if ((wcscmp(label.get(), StringTable::LoadString("STT:GuestComboPlayer", 0,
+																	 "D:\\ra2mdpost\\wonline.cpp", 0x3e6b)) == 0 ||
+						 wcscmp(label.get(), StringTable::LoadString("STT:HostComboPlayer", 0,
+																	 "D:\\ra2mdpost\\wonline.cpp", 0x3e6b)) ==
+							 0) &&
+						FUN_005E93F0(entry))
+						label = Player_Info_Tooltip(entry->Name);
+					text = label.get();
+				}
+				goto tooltip_done;
+			}
+		}
+		{
+			int player;
+			if (id == 0x754)
+				player = 0;
+			else if (id == 0x755)
+				player = 1;
+			else if (id == 0x756)
+				player = 2;
+			else if (id == 0x757)
+				player = 3;
+			else if (id == 0x758)
+				player = 4;
+			else if (id == 0x759)
+				player = 5;
+			else if (id == 0x75a)
+				player = 6;
+			else if (id == 0x75b)
+				player = 7;
+			else
+				goto tooltip_done;
+			WideWstring ping;
+			int slot = Slot_Control_Id(player);
+			if (slot != -1) {
+				NodeNameType *entry = FUN_005E9B20(window, slot, -1);
+				if (entry && FUN_005E93F0(entry)) {
+					ping = Ping_Tooltip(entry->Name);
+					request->Text = ping;
+				}
+			}
+		}
+	tooltip_done:
+		return 1;
+	}
+	case 0x4ed:
+		ShowWindow(window, 0);
+		OwnerDraw::SetUserData2(window, 1);
+	host_unhandled:
+		return 0;
+	case WM_MOVE:
+	case 0x18:
+		goto host_unhandled;
+	case WM_ERASEBKGND:
+		return 1;
+	default:
+		return 0;
+	}
+	return 0;
+}
+
 // FUNCTION: GAMEMD 0x00791AA0
 void __fastcall Leave_Channel_With_Message(HWND window)
 {
@@ -7136,6 +7975,356 @@ HWND WS_Create_Dialog(HINSTANCE instance, int id, HWND parent, DLGPROC proc, BOO
 void FUN_0072CBA0(void);
 namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
 BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+
+// FUNCTION: GAMEMD 0x00791B10
+BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+{
+	int result = UI::StandardWndProc(window, message, wparam, lparam);
+	if (result) return result;
+	switch (message) {
+	case WM_NCHITTEST: {
+		HWND label = GetDlgItem(window, 0x695);
+		if (!label) return FALSE;
+		RECT rect;
+		POINT point = {LOWORD(lparam), HIWORD(lparam)};
+		GetWindowRect(window, &rect);
+		point.x -= rect.left;
+		point.y -= rect.top;
+		WideWstring text;
+		HWND control = ChildWindowFromPointEx(window, point, CWP_SKIPINVISIBLE);
+		if (control) {
+			text = FUN_00603F60(window, control);
+			if (wcscmp(text.get(), L"") == 0) text = FUN_00604060(window, control);
+		}
+		SendMessage(label, 0x4B2, 0, (LPARAM)text.text());
+		return FALSE;
+	}
+
+	case WM_DESTROY:
+		if (Progress.Has_Dialog()) Progress.Clear_Dialog();
+		if (MultiplayerMapPreview) {
+			delete MultiplayerMapPreview;
+			MultiplayerMapPreview = NULL;
+		}
+		return FALSE;
+	case WM_PAINT:
+		OwnerDraw::Paint(window);
+		FUN_00607FD0(window);
+		Draw_Preview_Start_Points(window);
+		if (Progress.Has_Dialog()) Progress.Display_Progress();
+		ValidateRect(window, NULL);
+		return FALSE;
+	case WM_DRAWITEM:
+		OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
+		return TRUE;
+	case WM_COMMAND:
+		switch (LOWORD(wparam)) {
+		case 0x3ED: {
+			HWND edit = GetDlgItem(window, 0x540);
+			WideWstring text = Limit_Name_Text(edit);
+			SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
+			SetFocus(edit);
+			InvalidateRect(edit, NULL, FALSE);
+			int color = ColorAction;
+			if (strlen((char *)g_CurrentChannel.name) == 0) {
+				PMessagePrintf(-1, StringTable::LoadString("TXT_NOT_IN_CHAN", NULL,
+														   "D:\\ra2mdpost\\wonline.cpp", 17692));
+			} else {
+				if (text.length() > 0) {
+					if (Send_Chat_Action(text)) color = ColorPrivAction;
+					wchar_t *message_text = text.get();
+					PMessagePrintf(color, L"%hs %s", g_NickName.c_str(), message_text);
+				} else {
+					PMessagePrintf(-1, StringTable::LoadString("TXT_ENTER_MESSAGE", NULL,
+															   "D:\\ra2mdpost\\wonline.cpp", 17700));
+				}
+			}
+			return FALSE;
+		}
+		case 0x540: {
+			HWND edit = (HWND)lparam;
+			WideWstring text = Limit_Name_Text(edit);
+			if (HIWORD(wparam) == 0x501) {
+				SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
+				if (text.length() > 0) {
+					int page = Parse_Page_Command(text.get());
+					if (page) {
+						if (page == 1) {
+							int count = 0;
+							int length = text.length() + 1;
+							wchar_t *copy = new wchar_t[length];
+							wchar_t command[64];
+							wcscpy(command, StringTable::LoadString("TXT_PAGE_COMMAND", NULL,
+																	"D:\\ra2mdpost\\wonline.cpp", 17577));
+							if (!copy) return FALSE;
+							{
+								wchar_t *start = wcsncpy(copy, text.get(), length);
+								if (!start) return FALSE;
+								{
+									wchar_t *message_text = start + wcslen(command);
+									while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
+										++message_text;
+									wchar_t name[16];
+									while (*message_text && wcsncmp(message_text, L" ", 1) != 0 &&
+										   count <= 10) {
+										name[count++] = *message_text++;
+									}
+									name[count] = 0;
+									while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
+										++message_text;
+									if (count > 10) {
+										PMessagePrintf(
+											-1, StringTable::LoadString("TXT_NAME_TOO_LONG", NULL,
+																		"D:\\ra2mdpost\\wonline.cpp", 17607));
+									} else if (!count) {
+										PMessagePrintf(
+											-1, StringTable::LoadString("TXT_NO_NAME_SPECIFIED", NULL,
+																		"D:\\ra2mdpost\\wonline.cpp", 17609));
+									} else if (wcslen(message_text) > 0) {
+										PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), name,
+													   message_text);
+									} else {
+										PMessagePrintf(
+											-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", NULL,
+																		"D:\\ra2mdpost\\wonline.cpp", 17615));
+									}
+									delete start;
+								}
+							}
+						}
+					} else if (Reply_To_Last_Pager(text.get())) {
+						int length = text.length() + 1;
+						wchar_t *copy = new wchar_t[length];
+						wchar_t command[64], short_command[64];
+						wcscpy(command, StringTable::LoadString("TXT_REPLY_COMMAND", NULL,
+																"D:\\ra2mdpost\\wonline.cpp", 17633));
+						wcscpy(short_command, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", NULL,
+																	  "D:\\ra2mdpost\\wonline.cpp", 17634));
+						if (!copy) return FALSE;
+						{
+							wchar_t *start = wcsncpy(copy, text.get(), length);
+							if (!start) return FALSE;
+							{
+								int command_length;
+								if (wcsncmp(start, command, wcslen(command)) == 0)
+									command_length = wcslen(command);
+								else
+									command_length = wcslen(short_command);
+								wchar_t *message_text = start + command_length;
+								while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
+									++message_text;
+								wchar_t name[16];
+								wcscpy(name, Wide_Text(DAT_00B77E30));
+								if (wcslen(name) > 0 && wcslen(message_text) > 0) {
+									PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), name,
+												   message_text);
+								} else if (wcslen(name) > 0) {
+									PMessagePrintf(
+										-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", NULL,
+																	"D:\\ra2mdpost\\wonline.cpp", 17663));
+								}
+								delete start;
+							}
+						}
+					} else if (!Parse_Online_Command(text.get())) {
+						int color = ColorMe;
+						if (Send_Chat_Message(text) == 1) color = ColorPriv;
+						wchar_t *message_text = text.get();
+						PMessagePrintf(color, L"[%hs] %s", g_NickName.c_str(), message_text);
+					}
+				}
+			}
+			return FALSE;
+		}
+
+		case IDCANCEL:
+			if (!g_GameStarted && g_pChat->RequestChannelLeave() < 0) {
+				WS_Destroy_Dialog(window, 2);
+				FUN_0072CF90();
+			}
+			return FALSE;
+		case 0x5C2:
+			DoFindPage();
+			return FALSE;
+		case 0x59F: {
+			char options[80];
+			Session.Players[0]->Slot.Unknown77 = 1;
+			sprintf(options, "A1");
+			SendPublicGameopts(options);
+			FUN_005EDDE0(window, false);
+			HWND accept = GetDlgItem(window, 0x59F);
+			EnableWindow(accept, FALSE);
+			InvalidateRect(accept, NULL, FALSE);
+			SendMessage(accept, 0x4DC, 0, 0);
+			Draw_Player_List(0, false);
+			SetFocus(GetDlgItem(window, 0x540));
+			return FALSE;
+		}
+		case 0x510:
+		case 0x513:
+		case 0x514:
+		case 0x51E:
+		case 0x51F:
+		case 0x520:
+		case 0x521:
+		case 0x522:
+		case 0x523:
+		case 0x524:
+		case 0x525:
+		case 0x526:
+		case 0x527:
+		case 0x528:
+		case 0x6A1:
+		case 0x6A2:
+		case 0x6A3:
+		case 0x6A4:
+		case 0x6A5:
+		case 0x6A6:
+		case 0x6A7:
+		case 0x6A8:
+		case 0x6AA:
+		case 0x6AB:
+		case 0x76D:
+		case 0x76E:
+		case 0x76F:
+		case 0x770:
+		case 0x771:
+		case 0x772:
+		case 0x773:
+		case 0x774:
+			if (HIWORD(wparam) == CBN_SELCHANGE) {
+				int country_slot = FUN_004E3830(LOWORD(wparam));
+				int color_slot = FUN_004E4230(LOWORD(wparam));
+				int start_slot = FUN_004E4EC0(LOWORD(wparam));
+				int team_slot = FUN_004E59A0(LOWORD(wparam));
+				int slot = country_slot > color_slot ? country_slot : color_slot;
+				slot = slot > start_slot ? slot : start_slot;
+				slot = slot > team_slot ? slot : team_slot;
+				int country_id = FUN_004E37D0(slot);
+				int color_id = FUN_004E41D0(slot);
+				int start_id = FUN_004E4E60(slot);
+				int team_id = FUN_004E5940(slot);
+				if (slot == country_slot)
+					Set_Slot_Country(window, country_id);
+				else if (slot == color_slot)
+					FUN_005E9C00(window, color_id);
+				else if (slot == start_slot)
+					Set_Slot_Color(window, start_id);
+				else
+					FUN_005E9DB0(window, team_id);
+				int country = FUN_004E4170(window, country_id, -1);
+				int color = FUN_004E4E20(window, color_id, -1);
+				int start = FUN_004E5900(window, start_id, -1);
+				int team = FUN_004E6030(window, team_id, -1);
+				NetNumType net;
+				NetNodeType node;
+				unsigned short port;
+				Session.LocalAddress.Get_Address(net, node, &port);
+				char options[128];
+				sprintf(options, "R%d,%d,%d,%d,%X,%x,%x", country, color, start, team, *(int *)node,
+						(unsigned short)FirewallHelper.Detected, Session.PortBase);
+				DebugString("Sending private game options (%s)\n", options);
+				Wstring host = Wstring_Narrow(Session.GameName);
+				SendPrivateGameopts(host.get(), options);
+			}
+			return FALSE;
+		}
+		return FALSE;
+	case 0x4ED:
+		ShowWindow(window, SW_HIDE);
+		OwnerDraw::SetUserData2(window, 1);
+		return FALSE;
+	case 0x4E9: {
+		TooltipRequest *request = (TooltipRequest *)lparam;
+		request->Text = (wchar_t const *)NULL;
+		if (request->Window) {
+			int control = GetDlgCtrlID(request->Window);
+			if (request->Index != -1) {
+				if (Control_Slot(control) == -1) {
+					if (FUN_004E3830(control) == -1) {
+						if (FUN_004E4230(control) != -1)
+							request->Text = FUN_004E42A0(FUN_004E4E20(window, control, request->Index));
+					} else {
+						int country = FUN_004E4170(window, control, request->Index);
+						if (country != -1) request->Text = Side_Name(country);
+					}
+				} else {
+					NodeNameType *slot = FUN_005E9B20(window, control, request->Index);
+					request->Text = Entry_Type_Name(slot);
+				}
+				goto tooltip_done;
+			}
+			if (Control_Slot(control) != -1) {
+				NodeNameType *slot = FUN_005E9B20(window, control, -1);
+				if (slot) {
+					WideWstring text = FUN_00604060(window, request->Window);
+					if (wcscmp(text.get(), StringTable::LoadString("STT:GuestComboPlayer", NULL,
+																   "D:\\ra2mdpost\\wonline.cpp", 17364)) ==
+							0 ||
+						wcscmp(text.get(), StringTable::LoadString("STT:HostComboPlayer", NULL,
+																   "D:\\ra2mdpost\\wonline.cpp", 17364)) ==
+							0) {
+						if (FUN_005E93F0(slot)) text = Player_Info_Tooltip(slot->Name);
+					}
+					request->Text = text.get();
+				}
+			}
+			{
+				int slot_index = FUN_0078F6B0(control);
+				if (slot_index != -1) {
+					WideWstring text;
+					int combo = Slot_Control_Id(slot_index);
+					if (combo != -1) {
+						NodeNameType *slot = FUN_005E9B20(window, combo, -1);
+						if (slot && FUN_005E93F0(slot)) {
+							text = Ping_Tooltip(slot->Name);
+							request->Text = text;
+						}
+					}
+				}
+			}
+		}
+
+	tooltip_done:
+		return TRUE;
+	}
+	case 0x497: {
+		SetFocus(GetDlgItem(window, 0x540));
+		SendDlgItemMessage(window, 0x3ED, 0x49C, 0, (LPARAM)SurfaceCache.GetSurface("wodact.pcx", NULL));
+		SendDlgItemMessage(window, 0x3ED, 0x4AA, 0, (LPARAM)SurfaceCache.GetSurface("wouact.pcx", NULL));
+		MultiplayerGameMode *mode = First_Game_Mode();
+		Session.Options.MPModeIndex = mode->MPModeIndex;
+		FUN_005E2EF0(window, mode);
+		int scenario = mode->FirstValidMapIndex();
+		Session.Options.ScenarioIndex = scenario;
+		Set_Scenario_Info_From_Index(scenario);
+		Fill_Side_Combos(window);
+		Init_Color_Entries();
+		FUN_004E4820(window);
+		FUN_004E4F50();
+		FUN_004E5AC0();
+		FUN_004E5D60(window);
+		FUN_005EE510(-1);
+		Set_Scenario_Info_From_Index(-1);
+		DAT_00AC11C2 = false;
+		Session.ScenarioMaxPlayers = 8;
+		Set_Skirmish_Dialog_Text(window);
+		Update_Network_Dialog_Preview(window);
+		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
+			Scen->NumCoopHumanStartSpots <= RandomMapWaypointCount(scenario))
+			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
+		else
+			FUN_004E4FC0(RandomMapWaypointCount(scenario));
+		FUN_004E5310(window);
+		FUN_004E5D60(window);
+		FUN_005EE510(-1);
+		DisplayGameopts(window, TRUE);
+		Draw_Player_List(0, false);
+		return FALSE;
+	}
+	}
+	return FALSE;
+}
 
 // FUNCTION: GAMEMD 0x00792BE0
 void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag)
@@ -7574,8 +8763,6 @@ unsigned short __fastcall Get_Port_Blitz_Port_Number(int send_port, int mangled_
 	return result;
 }
 
-#include "firewall.h"
-
 // FUNCTION: GAMEMD 0x007937B0
 int __fastcall Build_Player_Pairs(int (*pairs)[2])
 {
@@ -7612,8 +8799,6 @@ int __fastcall Build_Player_Pairs(int (*pairs)[2])
 	}
 	return n;
 }
-
-
 
 // FUNCTION: GAMEMD 0x00793930
 void __fastcall FUN_00793930(char const * from, char const * to, int state)
@@ -7901,8 +9086,6 @@ unsigned char __fastcall FUN_00793D20(int partner, int tag, int retries)
 	return gotit;
 }
 
-
-
 #include "wspudp.h"
 
 #include <snmp.h>
@@ -7921,7 +9104,6 @@ LPVOID (__stdcall * SnmpUtilMemAllocPtr)(DWORD bytes);
 VOID (__stdcall * SnmpUtilMemFreePtr)(LPVOID mem);
 
 #include "ownertalk.h"
-
 
 extern int Frame;
 bool FUN_007947B0(void);
@@ -9223,7 +10405,6 @@ int __fastcall Request_And_Wait_Server_List(int sku)
 	return result;
 }
 
-
 static inline void Close_Wait_Dialog(void)
 {
 	HWND dialog = WS_Find_Dialog(0xC4);
@@ -9320,6 +10501,63 @@ failed:
 	Close_Wait_Dialog();
 	return true;
 }
+
+// FUNCTION: GAMEMD 0x00797C20
+void Init_WDT_Sounds(void)
+{
+	if (g_WDTSoundsInited) {
+		return;
+	}
+	static Wstring _sound_names[16];
+
+	_sound_names[0].set("01-W024.V01");
+	_sound_names[1].set("01-W026.V01");
+	_sound_names[2].set("01-W028.V01");
+	_sound_names[3].set("01-W018.V01");
+	_sound_names[4].set("01-W020.V01");
+	_sound_names[5].set("01-W022.V01");
+	_sound_names[6].set("00-W022.V00");
+	_sound_names[7].set("00-W024.V00");
+	_sound_names[8].set("00-W026.V00");
+	_sound_names[9].set("00-W017.V00");
+	_sound_names[10].set("00-W018.V00");
+	_sound_names[11].set("00-W020.V00");
+	_sound_names[12].set("01-W032.V01");
+	_sound_names[13].set("01-W030.V01");
+	_sound_names[14].set("00-W031.V00");
+	_sound_names[15].set("00-W029.V00");
+
+	g_WDT_NodWinEmphasisSounds.clear();
+	g_WDT_GDIWinEmphasisSounds.clear();
+	g_WDT_NodLoseEmphasisSounds.clear();
+	g_WDT_GDILoseEmphasisSounds.clear();
+	g_WDT_NodTerritoryWinSounds.clear();
+	g_WDT_GDITerritoryWinSounds.clear();
+	g_WDT_NodTerritoryLoseSounds.clear();
+	g_WDT_GDITerritoryLoseSounds.clear();
+
+	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[0]);
+	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[1]);
+	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[2]);
+	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[3]);
+	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[4]);
+	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[5]);
+	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[6]);
+	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[7]);
+	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[8]);
+	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[9]);
+	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[10]);
+	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[11]);
+	g_WDT_NodTerritoryWinSounds.addHead(_sound_names[12]);
+	g_WDT_NodTerritoryLoseSounds.addHead(_sound_names[13]);
+	g_WDT_GDITerritoryWinSounds.addHead(_sound_names[14]);
+	g_WDT_GDITerritoryLoseSounds.addHead(_sound_names[15]);
+
+	g_WDTSoundsInited = 1;
+}
+
+// SYNTHETIC: GAMEMD 0x00798120 SYMBOL
+// _$E372
 
 // FUNCTION: GAMEMD 0x00798140
 void Deinit_WDT_Sounds(void)
@@ -9719,7 +10957,6 @@ int FUN_00798DE0(void)
 	return chosen != 0;
 }
 
-
 // FUNCTION: GAMEMD 0x00798F50
 void __fastcall Fill_Locale_Combo(HWND combo)
 {
@@ -10043,7 +11280,6 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	}
 	return FALSE;
 }
-
 
 // FUNCTION: GAMEMD 0x00799CD0
 void Clear_Channel_State(void)
@@ -10922,7 +12158,6 @@ void __fastcall Add_Buddy_Name(Wstring * name)
 	g_BuddyAddQueue.addTail(entry);
 	Request_Next_Buddy_Find();
 }
-
 
 // FUNCTION: GAMEMD 0x0079C8D0
 void __fastcall Add_Buddy(Wstring * name)
@@ -12448,7 +13683,6 @@ bool Start_Match(void)
 	return false;
 }
 
-
 bool __fastcall Slots_Need_Confirm(HWND dialog, int count, bool full, bool ai);
 void FUN_005E2AC0(void);
 bool FUN_00779940(void);
@@ -12508,7 +13742,6 @@ BOOL CALLBACK WOL_Match_Wait_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 	return FALSE;
 }
 
-
 // FUNCTION: GAMEMD 0x007A2230
 void __fastcall Set_Player_Endpoint(char * name, char * ip, unsigned long second, unsigned long third)
 {
@@ -12538,12 +13771,61 @@ void __fastcall Set_Player_Endpoint(char * name, char * ip, unsigned long second
 	}
 }
 
-
 #include "cell.h"
 #include "preview.h"
-#include "progress.h"
-#include "mapgen.h"
 void __fastcall FUN_00607FD0(HWND window);
+
+// FUNCTION: GAMEMD 0x007A2330
+void __fastcall Apply_Endpoint_Map(char * options) {
+	char buffer[256];
+	strcpy(buffer, options);
+	char * name = strtok(buffer, ":,");
+	char * country_text = strtok(NULL, ",");
+	int country = atol(country_text);
+	char * color_text = strtok(NULL, ",");
+	int color = atol(color_text);
+	char * ip = strtok(NULL, ",");
+	char * second = strtok(NULL, ",");
+	char * third = strtok(NULL, ",");
+	Set_Player_Endpoint(name, ip, (unsigned long)second, (unsigned long)third);
+	Assign_House_And_Color(name, country, color, -2, -2);
+	char * name2 = strtok(NULL, ",");
+	char * country2_text = strtok(NULL, ",");
+	int country2 = atol(country2_text);
+	char * color2_text = strtok(NULL, ",");
+	int color2 = atol(color2_text);
+	char * ip2 = strtok(NULL, ",");
+	char * second2 = strtok(NULL, ",");
+	char * third2 = strtok(NULL, ",");
+	Set_Player_Endpoint(name2, ip2, (unsigned long)second2, (unsigned long)third2);
+	Assign_House_And_Color(name2, country2, color2, -2, -2);
+	RandomMapGen.SeedData.NumPlayers = 4;
+	strcpy(Session.ScenarioFileName, "RandMap.Sed");
+	Session.Options.ScenarioIndex = -1;
+	HWND dialog = WS_Find_Dialog(0x11F);
+	Do_Random_Map(dialog, FUN_0077D710);
+	RandomMapGen.SeedData.Save("RandMap.Sed");
+	bool found = false;
+	int index;
+	for (index = 0; index < Session.Scenarios.Count(); index++) {
+		if (Session.Scenarios[index]->Is_Random_Map()) {
+			found = true;
+			break;
+		}
+	}
+	char * digest = CalcRandomMapDigest();
+	if (!found) {
+		MultiMission * map = new MultiMission("RandMap.Sed", RandomMapGen.SeedData.MapDescription, digest, true, NULL, 2, 4);
+		Session.Scenarios.Add(map);
+	} else {
+		Session.Scenarios[index]->Set_Digest(digest);
+		Session.Scenarios[index]->Set_Description(RandomMapGen.SeedData.MapDescription);
+	}
+	delete digest;
+	if (Set_Scenario_Info_From_Index(index) == true) {
+		Session.Options.ScenarioIndex = index;
+	}
+}
 
 // FUNCTION: GAMEMD 0x007A2600
 BOOL CALLBACK FUN_007A2600(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -12679,7 +13961,6 @@ void Open_Buddy_Dialog(void)
 	}
 }
 
-
 void __fastcall FUN_00779A40(bool value);
 
 // FUNCTION: GAMEMD 0x007A29E0
@@ -12803,6 +14084,154 @@ HRESULT CNetUtilEventSink::OnGameresSent(HRESULT result)
 		Queue_Pop();
 	}
 	Queue_Send();
+	return 0;
+}
+
+// FUNCTION: GAMEMD 0x007A3100
+HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, int, long, int key_rung)
+{
+	if (result != 0) {
+		list = NULL;
+	}
+	if (g_PlayingNetGame) {
+		Map.unknown_550C = 1;
+		return 0;
+	}
+	HWND rung_list = GetDlgItem(WS_Find_Dialog(0xC1), 0x57F);
+	if (rung_list && key_rung == -1 && result == 0) {
+		rung_list = NULL;
+	}
+	if (rung_list) {
+		SendMessage(rung_list, LB_RESETCONTENT, 0, 0);
+		if (list == NULL) {
+			SendMessage(rung_list, 0x4CC, (WPARAM)-1, (LPARAM)StringTable::LoadString("TXT_NOT_IN_LADDER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x12B1));
+			InvalidateRect(rung_list, NULL, FALSE);
+			return 0;
+		}
+	} else if (list == NULL) {
+		return 0;
+	}
+
+	Ladder * temp = list;
+	wchar_t list_string[128];
+	int top_rung = list->rung;
+	OwnerDraw::CellData thecell;
+
+	if (list->sku == 0x802100) {
+		if (g_BattleClansLadderDict.getEntries() > 2000) {
+			g_BattleClansLadderDict.clear();
+		}
+	} else if (list->sku == 0x2300) {
+		if (g_WDTLadderDict.getEntries() > 2000) {
+			g_WDTLadderDict.clear();
+		}
+	} else {
+		if (g_GeneralLadderDict.getEntries() > 2000) {
+			g_GeneralLadderDict.clear();
+		}
+	}
+
+	if (list && rung_list) {
+		g_LadderPos = list->rung;
+	}
+
+	Wstring my_name = ((Wstring const &)g_NickName).toLower();
+	int row = 0;
+	while (temp) {
+		if (temp->points == -1) {
+			temp = temp->next;
+			continue;
+		}
+
+		if (rung_list) {
+			thecell.type = OwnerDraw::CellData::PRIMARY;
+			swprintf(list_string, L"%d", temp->rung);
+			SendMessage(rung_list, 0x4CC, (WPARAM)-1, (LPARAM)list_string);
+			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Rung, row), (LPARAM)&thecell);
+
+			thecell.type = OwnerDraw::CellData::TEXT;
+			wchar_t wide_name[0x1400];
+			FUN_00735060(wide_name, (char *)temp->login_name, -1);
+			thecell.string.set(wide_name);
+			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Name, row), (LPARAM)&thecell);
+
+			swprintf(list_string, L"%d", temp->points);
+			thecell.string.set(list_string);
+			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Points, row), (LPARAM)&thecell);
+
+			swprintf(list_string, L"%d", temp->wins);
+			thecell.string.set(list_string);
+			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Wins, row), (LPARAM)&thecell);
+
+			swprintf(list_string, L"%d", temp->losses);
+			thecell.string.set(list_string);
+			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Losses, row), (LPARAM)&thecell);
+
+			swprintf(list_string, L"%d", temp->disconnects);
+			thecell.string.set(list_string);
+			SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Disconnects, row), (LPARAM)&thecell);
+
+			row++;
+		}
+
+		Wstring ladder_name((char *)temp->login_name);
+		ladder_name.toLower();
+
+		if (list->sku == 0x802100) {
+			g_BattleClansLadderDict.remove(ladder_name);
+			g_BattleClansLadderDict.add(ladder_name, *temp);
+		} else if (list->sku == 0x2300) {
+			g_WDTLadderDict.remove(ladder_name);
+			g_WDTLadderDict.add(ladder_name, *temp);
+		} else {
+			g_GeneralLadderDict.remove(ladder_name);
+			g_GeneralLadderDict.add(ladder_name, *temp);
+		}
+
+		if (g_CurrentChannel.type == 0 && (DAT_00B77E48 == 2 || DAT_00B77E48 == 3)) {
+			int count = g_UserList.length();
+			User user;
+			for (int i = 0; i < count; i++) {
+				g_UserList.get(user, i);
+				if (stricmp((char *)temp->login_name, (char *)user.name) == 0) {
+					break;
+				}
+			}
+			if (i < count) {
+				g_UserList.remove(i);
+				FUN_00783070(&user);
+			}
+		}
+
+		if (my_name == ladder_name) {
+			rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+			if (profile.Get() && profile.Get()->StatsDiffer(temp)) {
+				profile.Get()->UpdateStats(temp);
+				profile.Get()->Save(&ladder_name);
+				HWND dialog = WS_Find_Dialog(0x10E);
+				if (dialog == NULL) {
+					dialog = WS_Find_Dialog(0x114);
+				}
+				if (dialog) {
+					profile.Get()->FUN_0077A9F0(dialog, &g_NickName, false);
+				}
+			}
+		}
+
+		temp = temp->next;
+	}
+
+	if (rung_list) {
+		SendMessage(rung_list, LB_SETCURSEL, (WPARAM)key_rung - top_rung, 0);
+		InvalidateRect(rung_list, NULL, FALSE);
+	} else {
+		Draw_Player_List(0, false);
+	}
+	Request_Buddy_Ladders();
+	HWND dialog = WS_Find_Dialog(0x116);
+	if (dialog) {
+		Update_Buddy_Profile(dialog);
+	}
 	return 0;
 }
 
@@ -13134,7 +14563,6 @@ STDMETHODIMP CChatEventSink::OnServerList(HRESULT result, Server * servers)
 	return 0;
 }
 
-
 // FUNCTION: GAMEMD 0x007A4C10
 STDMETHODIMP CChatEventSink::OnUpdateList(HRESULT result, Update * updates)
 {
@@ -13256,10 +14684,7 @@ STDMETHODIMP CChatEventSink::OnServerError(HRESULT result, LPCSTR ircmsg)
 	return 0;
 }
 
-
-
 int icons_loaded;
-
 
 // FUNCTION: GAMEMD 0x007A5290
 STDMETHODIMP CChatEventSink::OnConnection(HRESULT result, LPCSTR motd)
@@ -13363,7 +14788,6 @@ STDMETHODIMP CChatEventSink::OnMessageOfTheDay(HRESULT result, LPCSTR motd)
 	return 0;
 }
 
-
 // FUNCTION: GAMEMD 0x007A5690
 STDMETHODIMP CChatEventSink::OnChannelCreate(HRESULT result, Channel * channel)
 {
@@ -13400,6 +14824,418 @@ STDMETHODIMP CChatEventSink::OnChannelCreate(HRESULT result, Channel * channel)
 	return 0;
 }
 
+int __fastcall Assign_Slot(NodeNameType *node);
+void Refresh_Selected_Mode(void);
+void __fastcall Apply_Endpoint_Map(char *options);
+
+static inline void Set_Initial_Player_Options(NodeNameType *node)
+{
+	node->Set_Country(-2);
+	node->Set_Color(-2);
+	node->Set_Start(-2);
+	node->Set_Team(-2);
+}
+
+bool Slots_Filled(void);
+static int Compare_Users(User *u1, User *u2)
+{
+	User *users[2];
+	int value[2];
+	users[0] = u1;
+	users[1] = u2;
+	value[0] = 0;
+	value[1] = 0;
+	for (int i = 0; i < 2; i++) {
+		if (users[i]->flags & 1)
+			value[i] += 4;
+		if (users[i]->flags & 2)
+			value[i] += 2;
+	}
+	if (value[0] < value[1]) {
+		return 1;
+	} else if (value[0] > value[1]) {
+		return -1;
+	}
+	return stricmp((char *)u1->name, (char *)u2->name);
+}
+
+// FUNCTION: GAMEMD 0x007A5890
+HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel, User *user)
+{
+	if (result == 0x8004006C) {
+		return 0;
+	}
+	int i;
+	wchar_t joinname[64];
+	joinname[0] = 0;
+	if (channel) {
+		FUN_00735060(joinname, (char *)channel->name, -1);
+		if (strncmp((char *)channel->name, LobbyPrefix41, 7) == 0) {
+			int lobby = atol((char *)channel->name + strlen(LobbyPrefix41));
+			int d = lobby / 8;
+			int m = lobby % 8;
+			if (d == 0) {
+				swprintf(joinname, L"%s", g_Lobbies[m]);
+			} else {
+				swprintf(joinname, L"%s %d", g_Lobbies[m], d + 1);
+			}
+		}
+	}
+	if (result < 0) {
+		if (result == 0x80040070) {
+			Channel *chan = NULL;
+			for (i = 0; i < g_UserChannels.length(); i++) {
+				g_UserChannels.getPointer(&chan, i);
+				if (strcmp((char *)s_TempChannel.name, (char *)chan->name) == 0) {
+					g_UserChannels.remove(i);
+					break;
+				}
+			}
+			for (i = 0; i < g_GameChannelList.length(); i++) {
+				g_GameChannelList.getPointer(&chan, i);
+				if (strcmp((char *)s_TempChannel.name, (char *)chan->name) == 0) {
+					g_GameChannelList.remove(i);
+					break;
+				}
+			}
+			if (Is_Internal_Session()) {
+				PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_GAME_CLOSED", NULL,
+																	 "D:\\ra2mdpost\\wonline.cpp", 0x1739));
+				SetEvent(g_WaitEventHandles[5]);
+			} else {
+				ODMessageBox(
+					StringTable::LoadString("TXT_GAME_CLOSED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x173C), 0,
+					FUN_0077D710, false);
+			}
+		} else if (result == 0x80040071) {
+			if (Is_Internal_Session()) {
+				PMessagePrintf(ColorSystem,
+							   StringTable::LoadString("TXT_BADPASS", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1743));
+				SetEvent(g_WaitEventHandles[5]);
+			} else {
+				ODMessageBox(StringTable::LoadString("TXT_BADPASS", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1746), 0,
+							 FUN_0077D710, false);
+			}
+		} else if (result == 0x8004006E) {
+			if (Is_Internal_Session()) {
+				PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_CHANNEL_FULL", NULL,
+																	 "D:\\ra2mdpost\\wonline.cpp", 0x174D));
+				SetEvent(g_WaitEventHandles[5]);
+			} else {
+				ODMessageBox(
+					StringTable::LoadString("TXT_CHANNEL_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1750), 0,
+					FUN_0077D710, false);
+				if (s_TempChannel.type == 0) {
+					SetEvent(g_WaitEventHandles[5]);
+				}
+			}
+		} else if (result == 0x80040072) {
+			ODMessageBox(StringTable::LoadString("TXT_JOINBAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1759), 0,
+						 FUN_0077D710, false);
+			SetEvent(g_WaitEventHandles[5]);
+			g_CurrentLobby++;
+		} else {
+			PMessagePrintf(
+				ColorSystem,
+				StringTable::LoadString("TXT_CANT_JOINCHAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1760), result);
+			SetEvent(g_WaitEventHandles[5]);
+		}
+		g_JoinLobbyNow = (s_TempChannel.type != 0);
+		g_IsChannelCreator = 0;
+		g_CurrentChannel.name[0] = 0;
+		memset(&s_TempChannel, 0, sizeof(Channel));
+		Close_Wonline_Wait(2);
+		s_TempChannel.name[0] = 0;
+		FUN_00781480();
+		Draw_Player_List(0, false);
+		SetEvent(g_WaitEventHandles[10]);
+		HWND main = WS_Find_Dialog(0x113);
+		if (main) {
+			ShowWindow(main, SW_SHOW);
+			OwnerDraw::SetUserData2(main, 0);
+		}
+		return 0;
+	}
+
+	s_TempChannel.name[0] = 0;
+	if (user->flags & 0x8000) {
+		memcpy(&g_CurrentChannel, channel, sizeof(Channel));
+		memset(&s_TempChannel, 0, sizeof(Channel));
+		Close_Wonline_Wait(2);
+		g_ChannelCount++;
+		DebugString("Joined Channel\n");
+		if (!Is_Internal_Session()) {
+			PMessagePrintf(ColorSystem,
+						   StringTable::LoadString("TXT_JOINED_S", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1790),
+						   joinname);
+		}
+		if (channel->type == 0) {
+			g_CurrentLobby = atol((char *)channel->name + strlen(LobbyPrefix41));
+			HWND main = WS_Find_Dialog(0x113);
+			if (main) {
+				EnableWindow(GetDlgItem(main, 0x53D), TRUE);
+				bool join = false;
+				bool observe = false;
+				HWND list = GetDlgItem(main, 0x6EE);
+				int index = SendMessage(list, LB_GETCURSEL, 0, 0);
+				if (index != LB_ERR) {
+					index = SendMessage(list, LB_GETITEMDATA, index, 0);
+					if (index >= 0 && index < g_GameChannelList.length()) {
+						Channel choice;
+						memset(&choice, 0, sizeof(choice));
+						g_GameChannelList.get(choice, index);
+						join = FUN_0079BA60(&choice, false, false);
+						observe = FUN_0079BA60(&choice, false, true);
+					}
+				}
+				EnableWindow(GetDlgItem(main, 0x6EE), TRUE);
+				EnableWindow(GetDlgItem(main, 0x62D), join || observe);
+				EnableWindow(GetDlgItem(main, 0x62B), TRUE);
+				EnableWindow(GetDlgItem(main, 0x689), TRUE);
+				EnableWindow(GetDlgItem(main, 0x688), TRUE);
+				EnableWindow(GetDlgItem(main, 0x7A3), TRUE);
+				EnableWindow(GetDlgItem(main, 0x7A6), TRUE);
+				EnableWindow(GetDlgItem(main, 0x61F), TRUE);
+				EnableWindow(GetDlgItem(main, 0x5C2), TRUE);
+				EnableWindow(GetDlgItem(main, 0x686), TRUE);
+				SetFocus(GetDlgItem(main, 0x540));
+			}
+		}
+		if (channel->type == 41) {
+			Session.MPGameMode = First_Game_Mode();
+			Session.ScenarioMaxPlayers = 8;
+			DAT_008316A4 = 7;
+			if (Session.MPGameMode) {
+				Session.MPGameMode->vt_entry_24();
+			}
+			Clear_Vector(&Session.Players);
+			Clear_Slot_Lists();
+			Reset_Slots();
+			NodeNameType *node = new NodeNameType;
+			memset(node, 0, sizeof(NodeNameType));
+			wcscpy(node->Name, Narrow_To_Wide((char *)user->name));
+			node->Address = FUN_0077D720(user);
+			Set_Initial_Player_Options(node);
+			if (!Is_Internal_Session() && Game::ObserverMode) {
+				node->Set_Country(-3);
+				node->Slot.SpectatorFlag = -1;
+			}
+			Session.Players.Add(node);
+			Session.GameName[0] = 0;
+			if (!Is_Internal_Session()) {
+				Darken_Surface(NULL, true);
+				FUN_0072CF40();
+				HWND dlg = WS_Create_Dialog(ProgramInstance, 0xC9, MainWindow, WOL_Guest_Dialog_Proc, FALSE);
+				UI::RegisterWindow(dlg, 0xC9);
+				HWND main = WS_Find_Dialog(0x113);
+				if (main) {
+					ShowWindow(main, SW_HIDE);
+					OwnerDraw::SetUserData2(main, 0);
+				}
+				SendMessage(dlg, 0x4A9, 0, 1);
+				ShowWindow(dlg, SW_NORMAL);
+				memset(g_PlayerPings, -1, 8 * sizeof(int));
+				if (user->squadID != 0 && strlen((char *)user->squadabbrev) == 0) {
+					g_SquadInfoRequests++;
+					g_pChat->RequestSquadInfo(user->squadID);
+				}
+			}
+		}
+	} else {
+		if (g_CurrentChannel.type == 41) {
+			VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, 0x2000, 0);
+		}
+		if (channel->type != 0 && (g_GameStartRequested || g_GameStarted != 0 || g_StartGameReceived)) {
+			g_pChat->RequestUserKick(user);
+			return 0;
+		}
+		if (user->squadID != 0 && strlen((char *)user->squadabbrev) == 0) {
+			g_SquadInfoRequests++;
+			g_pChat->RequestSquadInfo(user->squadID);
+		}
+		{
+			Wstring ladder_name;
+			ladder_name.set((char *)user->name);
+			ladder_name.toLower();
+			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+				Wstring name;
+				bool found = false;
+				for (i = 0; i < g_WDTTeamLookupQueue.length(); i++) {
+					g_WDTTeamLookupQueue.get(name, i);
+					if (name == ladder_name) {
+						found = true;
+						break;
+					}
+				}
+				if (!found) {
+					g_WDTTeamLookupQueue.addHead(ladder_name);
+				}
+			}
+			if (!g_UserLocales.contains(ladder_name)) {
+				Wstring name;
+				bool found = false;
+				for (i = 0; i < g_UserLocaleLookupQueue.length(); i++) {
+					g_UserLocaleLookupQueue.get(name, i);
+					if (name == ladder_name) {
+						found = true;
+						break;
+					}
+				}
+				if (!found) {
+					g_UserLocaleLookupQueue.addHead(ladder_name);
+				}
+			}
+			if (!g_ActiveLadder->contains(ladder_name)) {
+				g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, ladder_name.get(),
+											  g_GameSKU & 0xFFFF00, -1, 0, 0);
+			}
+			if (!DAT_00B76640.contains(ladder_name)) {
+				g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, ladder_name.get(),
+											 g_GameSKU & 0xFFFF00);
+			}
+		}
+		if (channel->type != 0) {
+			for (i = 1; i < sizeof(g_UserInfo) / sizeof(ChannelUserInfo); i++) {
+				g_UserInfo[i].Accepted = 0;
+				EnableWindow(GetDlgItem(GameoptWindow(), 0x59F), TRUE);
+			}
+			if (!g_IsChannelCreator) {
+				HWND dialog = WS_Find_Dialog(0xC9);
+				FUN_005EDDE0(dialog, true);
+			}
+			FUN_005E9850();
+		}
+	}
+
+	User newuser = *user;
+	newuser.next = NULL;
+	if (channel->type == 0) {
+		FUN_00783070(&newuser);
+	} else {
+		int index = g_UserList.length();
+		User temp_user;
+		for (i = 0; i < g_UserList.length(); i++) {
+			g_UserList.get(temp_user, i);
+			if (Compare_Users(user, &temp_user) < 0) {
+				index = i;
+				break;
+			}
+		}
+		g_UserList.add(newuser, index);
+	}
+	if (!(user->flags & 0x8000) && channel->type == 0 && Is_Internal_Session()) {
+		Wstring name((char *)user->name);
+		g_PingQueue.addTail(name);
+		if (g_PingsPending.length() == 0) {
+			Service_Pending_Player_Pings();
+		}
+	}
+	int players = g_UserList.length();
+	int userinfoindex = 0;
+	if (channel->type != 0) {
+		{
+			Wstring name((char *)user->name);
+			userinfoindex = Player_Name_To_Index(name);
+		}
+		memmove(&g_UserInfo[userinfoindex + 1], g_UserInfo + userinfoindex,
+				sizeof(ChannelUserInfo) * (15 - userinfoindex));
+		memset(&g_UserInfo[userinfoindex], 0, sizeof(ChannelUserInfo));
+		strcpy(g_UserInfo[userinfoindex].Name, (char *)user->name);
+		if (g_IsChannelCreator == 1) {
+			if (!Is_Internal_Session()) {
+				Update_Channel_Player_Limit();
+			}
+			if (Slots_Filled() && No_Observer_Slot()) {
+				Wstring name((char *)user->name);
+				WOL_Kick_User(&name);
+			} else {
+				int color = 0;
+				int taken = 0;
+				while (true) {
+					g_UserInfo[userinfoindex].Color = color;
+					taken = 0;
+					for (i = 0; i < players; i++) {
+						if (i != userinfoindex && g_UserInfo[i].Color == color) {
+							color++;
+							taken = 1;
+						}
+					}
+					if (taken == 0) {
+						break;
+					}
+				}
+				NodeNameType *node = new NodeNameType;
+				memset(node, 0, sizeof(NodeNameType));
+				wcscpy(node->Name, Narrow_To_Wide((char *)user->name));
+				node->Address = FUN_0077D720(user);
+				if (Session.MPGameMode) {
+					node->Set_Country(Session.MPGameMode->vt_entry_28());
+				} else {
+					node->Set_Country(-2);
+				}
+				node->Set_Color(-2);
+				node->Set_Start(-2);
+				node->Set_Team(-2);
+				if (!Is_Internal_Session() && Slots_Filled()) {
+					node->Set_Country(-3);
+					node->Set_Color(-2);
+					node->Slot.SpectatorFlag = -1;
+				}
+				if ((user->flags & 0x8000) && !Is_Internal_Session() && Game::ObserverMode) {
+					node->Set_Country(-3);
+					node->Set_Color(-2);
+					node->Slot.SpectatorFlag = -1;
+				}
+				Session.Players.Add(node);
+				Assign_Slot(node);
+				if (Is_Internal_Session() && channel->type != 0) {
+					if (Session.WOLWelcomeChoice != 3) {
+						DecodePubGameopt(g_MatchStartText, NULL);
+					} else {
+						Apply_Endpoint_Map(strchr(g_MatchStartText, ':'));
+					}
+					for (i = 0; i < Session.Scenarios.Count(); i++) {
+						char const *filename = Session.Scenarios[i]->Get_Filename();
+						if (stricmp(Session.ScenarioFileName, filename) == 0) {
+							Set_Scenario_Info_From_Index(i);
+							break;
+						}
+					}
+					if (i >= Session.Scenarios.Count()) {
+						Set_Scenario_Info_From_Index(0);
+					}
+				}
+				FUN_005E9850();
+				Refresh_Selected_Mode();
+				char options[3];
+				options[0] = 'O';
+				options[1] = (DAT_008316A4 < 0 ? 8 : DAT_008316A4) + '0';
+				options[2] = 0;
+				DebugString("Sending observer slot of %c\n", options[1]);
+				g_pChat->RequestPublicGameOptions(options);
+				Send_Player_List();
+				PumpGameopts(true, false);
+				if (Is_Host()) {
+					Broadcast_User_Pings();
+					FUN_007A0D10();
+				}
+			}
+		} else if (!(user->flags & 0x8000)) {
+			NodeNameType *node = new NodeNameType;
+			memset(node, 0, sizeof(NodeNameType));
+			wcscpy(node->Name, Narrow_To_Wide((char *)user->name));
+			node->Address = FUN_0077D720(user);
+			Set_Initial_Player_Options(node);
+			Session.Players.Add(node);
+			HWND dialog = WS_Find_Dialog(0xC9);
+			FUN_005EDDE0(dialog, true);
+			FUN_005E9850();
+		}
+	}
+	SetEvent(g_WaitEventHandles[4]);
+	Draw_Player_List(0, false);
+	return 0;
+}
 
 // FUNCTION: GAMEMD 0x007A70E0
 STDMETHODIMP CChatEventSink::OnChannelLeave(HRESULT result, Channel * channel, User * user)
@@ -13412,7 +15248,6 @@ STDMETHODIMP CChatEventSink::OnChannelLeave(HRESULT result, Channel * channel, U
 	return 0;
 }
 
-
 HWND WS_Next_Lower_Dialog(HWND window);
 
 static inline WideWstring Widen(char const * text)
@@ -13421,18 +15256,7 @@ static inline WideWstring Widen(char const * text)
 	return Wstring_To_Wide(narrow);
 }
 
-
-
-
 extern int IsColorChangePending;
-
-static inline void Set_Initial_Player_Options(NodeNameType *node)
-{
-	node->Set_Country(-2);
-	node->Set_Color(-2);
-	node->Set_Start(-2);
-	node->Set_Team(-2);
-}
 
 // FUNCTION: GAMEMD 0x007A7110
 STDMETHODIMP CChatEventSink::OnUserList(HRESULT result, Channel * channel, User * users)
@@ -13695,11 +15519,12 @@ STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User
 
 bool __fastcall DecodePubGameopt(char * options, char * name);
 
+static inline BasicTimerClass<SystemTimerClass> &Get_Scenario_Preview_Retry_Timer(void);
 
 // FUNCTION: GAMEMD 0x007A7EA0
 STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * channel, User * user, LPCSTR options)
 {
-	static BasicTimerClass<SystemTimerClass> timer;
+	BasicTimerClass<SystemTimerClass> &timer = Get_Scenario_Preview_Retry_Timer();
 	if (result < 0) return S_OK;
 	char * buffer = strdup(options);
 	bool scenario_changed = DecodePubGameopt(buffer, (char *)user->name);
@@ -13771,7 +15596,6 @@ update_dialog:
 
 extern bool IsRandomMap;
 extern int DAT_008316A4;
-bool Slots_Filled(void);
 int __fastcall Assign_Slot(NodeNameType * node);
 void __fastcall FUN_005EC9F0(HWND dialog, int id, NodeNameType * node, int mode);
 bool __fastcall Is_Color_Taken(int id);
@@ -14094,7 +15918,6 @@ STDMETHODIMP CChatEventSink::OnPrivateUnicodeMessage(HRESULT result, User * user
 	return 0;
 }
 
-
 // FUNCTION: GAMEMD 0x007A9200
 STDMETHODIMP CChatEventSink::OnPaged(HRESULT result, User * user, LPCSTR text)
 {
@@ -14234,7 +16057,6 @@ STDMETHODIMP CChatEventSink::OnPageSend(HRESULT result)
 	}
 	return 0;
 }
-
 
 // FUNCTION: GAMEMD 0x007A9970
 HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
@@ -14700,8 +16522,6 @@ STDMETHODIMP CChatEventSink::OnUserIP(HRESULT result, User * user)
 	return 0;
 }
 
-
-
 // FUNCTION: GAMEMD 0x007AB350
 STDMETHODIMP CChatEventSink::OnServerBannedYou(HRESULT result, time_t bannedTill)
 {
@@ -14748,7 +16568,6 @@ STDMETHODIMP CChatEventSink::OnUserFlags(HRESULT result, LPCSTR name, unsigned i
 
 char _kickmessage[64];
 bool Channel_Full(void);
-bool Slots_Filled(void);
 void _DrawMessage(int color, const wchar_t * message, HWND window);
 
 // FUNCTION: GAMEMD 0x007AB670
@@ -14840,7 +16659,6 @@ STDMETHODIMP CChatEventSink::OnUserLocale(HRESULT result, User * users)
 	return 0;
 }
 
-
 // FUNCTION: GAMEMD 0x007ABAF0
 STDMETHODIMP CChatEventSink::OnSetLocale(HRESULT result, Locale newlocale)
 {
@@ -14919,7 +16737,6 @@ STDMETHODIMP CChatEventSink::OnBuddyList(HRESULT result, User * users)
 	return 0;
 }
 
-
 // FUNCTION: GAMEMD 0x007AC4A0
 STDMETHODIMP CChatEventSink::OnBuddyAdd(HRESULT result, User * buddy_added)
 {
@@ -14951,6 +16768,12 @@ STDMETHODIMP CChatEventSink::OnInsiderStatus(HRESULT result, User * users)
 STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 {
 	return 0;
+}
+
+static inline BasicTimerClass<SystemTimerClass> &Get_Scenario_Preview_Retry_Timer(void)
+{
+	static BasicTimerClass<SystemTimerClass> timer;
+	return timer;
 }
 
 // SYNTHETIC: GAMEMD 0x007AC4F0 SYMBOL
@@ -15214,1890 +17037,6 @@ inline HRESULT CDownloadEventSink::OnStatusUpdate(int state)
 inline HRESULT CDownloadEventSink::OnQueryResume(void)
 {
 	return 0;
-}
-
-
-#include "multiplayer.h"
-#include "progress.h"
-#include "firewall.h"
-extern bool DAT_00AC11C2;
-
-extern char DAT_0084ACE0[];
-wchar_t *__fastcall Player_Info_Tooltip(wchar_t const *name);
-int __fastcall FUN_004E3830(int id);
-wchar_t const *__fastcall Side_Name(int side);
-void __fastcall Fill_Side_Combos(HWND dialog);
-int __fastcall FUN_004E4230(int id);
-wchar_t const *__fastcall FUN_004E42A0(int color);
-void Init_Color_Entries(void);
-void __fastcall FUN_004E4820(HWND dialog);
-int __fastcall FUN_004E4E20(HWND dialog, int id, int index);
-int __fastcall FUN_004E4EC0(int id);
-void FUN_004E4F50(void);
-void __fastcall FUN_004E4FC0(int count);
-void __fastcall FUN_004E5310(HWND dialog);
-int __fastcall FUN_004E5900(HWND dialog, int id, int index);
-int __fastcall FUN_004E59A0(int id);
-void FUN_004E5AC0(void);
-void __fastcall FUN_004E5D60(HWND dialog);
-int __fastcall FUN_004E6030(HWND dialog, int id, int index);
-MultiplayerGameMode *First_Game_Mode(void);
-void FUN_005E2EF0(HWND dialog, MultiplayerGameMode *mode);
-void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
-int __fastcall Control_Slot(int id);
-wchar_t const *__fastcall Entry_Type_Name(NodeNameType *slot);
-NodeNameType * __fastcall FUN_005E9B20(HWND dialog, int id, int index);
-void __fastcall Set_Slot_Country(HWND dialog, int combo);
-void __fastcall FUN_005E9C00(HWND dialog, int combo);
-void __fastcall Set_Slot_Color(HWND dialog, int combo);
-void __fastcall FUN_005E9DB0(HWND dialog, int combo);
-void __fastcall FUN_005EE510(int arg);
-WideWstring FUN_00603F60(HWND window, HWND control);
-WideWstring FUN_00604060(HWND window, HWND control);
-
-#include "version.h"
-#include "dbgprint.h"
-
-extern int DAT_008316A4;
-extern bool IsRandomMap;
-bool Is_Host(void);
-bool __fastcall FUN_005E9470(NodeNameType *slot);
-void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass *options);
-void __fastcall FUN_005ED5A0(HWND dialog, SessionOptionsClass *options);
-void __fastcall FUN_005EC9F0(HWND dialog, int control, NodeNameType *slot, int flag);
-void __fastcall FUN_005E9E00(HWND dialog);
-void FUN_005E3630(void);
-void __fastcall Clear_Observer_Slots(HWND dialog);
-bool __fastcall Reset_AI_Slots(HWND dialog);
-void __fastcall Change_Scenario_Slots(HWND dialog, int old_scenario, int scenario);
-void __fastcall Load_Random_Map_Preview(HWND dialog);
-void FUN_005EE3A0(void);
-void __fastcall FUN_005EE6A0(HWND dialog);
-void __fastcall Select_Player_Side(HWND dialog, int slot);
-void __fastcall Select_Player_Color(HWND dialog, int slot);
-void __fastcall FUN_004E53D0(HWND dialog, int slot);
-void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enabled);
-void __fastcall FUN_005EA2A0(HWND dialog);
-
-// FUNCTION: GAMEMD 0x0078F7F0
-BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
-{
-	int i;
-	int handled = UI::StandardWndProc(window, message, wparam, lparam);
-	if (handled)
-		return handled;
-	if (!g_GameStarted) {
-		switch (message) {
-		case 0x497:
-			FUN_0078F720(window);
-			DisplayGameopts(window, 1);
-			break;
-		case WM_HSCROLL:
-			if ((short)wparam == 8) {
-				if (GetDlgItem(window, 0x54f))
-					Session.Options.UnitCount = SendDlgItemMessageA(window, 0x54f, 0x400, 0, 0);
-				if (GetDlgItem(window, 0x402))
-					Session.Options.Credits = SendDlgItemMessageA(window, 0x402, 0x400, 0, 0);
-				if (GetDlgItem(window, 0x529))
-					Session.Options.GameSpeed = 6 - SendDlgItemMessageA(window, 0x529, 0x400, 0, 0);
-				for (int accepted = 1; accepted < 8; ++accepted)
-					g_UserInfo[accepted].Accepted = 0;
-				FUN_005E9850();
-				Draw_Player_List(0, false);
-			}
-			break;
-		case WM_COMMAND: {
-			bool changed = false;
-			switch ((int)(wparam & 0xffff)) {
-			case 0x3e8:
-				Session.Options.MCVRedeploy = false;
-				if (SendDlgItemMessageA(window, 0x3e8, 0xf0, 0, 0) == 1)
-					Session.Options.MCVRedeploy = true;
-				changed = true;
-				break;
-			case 0x54d:
-				Session.Options.Goodies = false;
-				if (SendDlgItemMessageA(window, 0x54d, 0xf0, 0, 0) == 1)
-					Session.Options.Goodies = true;
-				changed = true;
-				break;
-			case 0x551:
-				Session.Options.CrapEngineers = false;
-				if (SendDlgItemMessageA(window, 0x551, 0xf0, 0, 0) == 1)
-					Session.Options.CrapEngineers = true;
-				changed = true;
-				break;
-			case 0x596:
-				Session.Options.HarvTruce = false;
-				if (SendDlgItemMessageA(window, 0x596, 0xf0, 0, 0) == 1)
-					Session.Options.HarvTruce = true;
-				changed = true;
-				break;
-			case 0x597:
-				Session.Options.AlliesAllowed = false;
-				if (SendDlgItemMessageA(window, 0x597, 0xf0, 0, 0) == 1)
-					Session.Options.AlliesAllowed = true;
-				changed = true;
-				break;
-			case 0x599:
-				Session.Options.FogOfWar = false;
-				if (SendDlgItemMessageA(window, 0x599, 0xf0, 0, 0) == 1)
-					Session.Options.FogOfWar = true;
-				changed = true;
-				break;
-			case 0x624:
-				Session.Options.BridgeDestruction = false;
-				if (SendDlgItemMessageA(window, 0x624, 0xf0, 0, 0) == 1)
-					Session.Options.BridgeDestruction = true;
-				changed = true;
-				break;
-			case 0x69a:
-				Session.Options.SWAllowed = false;
-				if (SendDlgItemMessageA(window, 0x69a, 0xf0, 0, 0) == 1)
-					Session.Options.SWAllowed = true;
-				break;
-			case 0x54b:
-				Session.Options.Bases = false;
-				if (SendDlgItemMessageA(window, 0x54b, 0xf0, 0, 0) == 1)
-					Session.Options.Bases = true;
-				else if (!Session.Options.Bases) {
-					Session.Options.ShortGame = 0;
-					SendDlgItemMessageA(window, 0x54e, 0xf1, 0, 0);
-				}
-				changed = true;
-				break;
-			case 0x54e:
-				Session.Options.ShortGame = 0;
-				if (SendDlgItemMessageA(window, 0x54e, 0xf0, 0, 0) == 1) {
-					Session.Options.ShortGame = 1;
-					if (!Session.Options.Bases) {
-						Session.Options.Bases = true;
-						SendDlgItemMessageA(window, 0x54b, 0xf1, 1, 0);
-					}
-				}
-				changed = true;
-				break;
-			case 0x69d:
-				Session.Options.BuildOffAlly = false;
-				if (SendDlgItemMessageA(window, 0x69d, 0xf0, 0, 0) == 1)
-					Session.Options.BuildOffAlly = true;
-				break;
-			}
-			if (changed) {
-				for (int accepted = 1; accepted < 8; ++accepted)
-					g_UserInfo[accepted].Accepted = 0;
-				FUN_005E9850();
-				Draw_Player_List(0, false);
-			}
-			break;
-		}
-		}
-	}
-	switch (message) {
-	case WM_NCHITTEST: {
-		HWND tooltip = GetDlgItem(window, 0x695);
-		if (!tooltip)
-			goto host_unhandled;
-		POINT point;
-		point.x = lparam & 0xffff;
-		point.y = (unsigned)lparam >> 16;
-		RECT bounds;
-		GetWindowRect(window, &bounds);
-		point.x -= bounds.left;
-		point.y -= bounds.top;
-		WideWstring text;
-		HWND child = ChildWindowFromPointEx(window, point, 1);
-		if (child) {
-			text = FUN_00603F60(window, child);
-			if (wcscmp(text.get(), L"") == 0)
-				text = FUN_00604060(window, child);
-		}
-		SendMessageA(tooltip, 0x4b2, 0, (LPARAM)text.text());
-		return 0;
-	}
-	case WM_DRAWITEM:
-		OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
-		return 1;
-	case WM_DESTROY:
-		if (MultiplayerMapPreview) {
-			delete MultiplayerMapPreview;
-			MultiplayerMapPreview = 0;
-		}
-		if (!Progress.Has_Dialog())
-			goto host_unhandled;
-		Progress.Clear_Dialog();
-		return 0;
-	case WM_PAINT:
-		OwnerDraw::Paint(window);
-		FUN_00607FD0(window);
-		if (MultiplayerMapPreview)
-			MultiplayerMapPreview->Blit_Preview(window);
-		else if (Session.Options.ScenarioIndex == -1 && RandomMapGen.MapPreview)
-			RandomMapGen.MapPreview->Blit_Preview(window);
-		if (Progress.Has_Dialog())
-			Progress.Display_Progress();
-		ValidateRect(window, 0);
-		return 0;
-	case WM_COMMAND: {
-		int command = wparam & 0xffff;
-		switch (command) {
-		case WM_DESTROY:
-			if (g_GameStarted)
-				goto host_unhandled;
-			Save_Lobby_Options(window, &Session.WOL);
-			Session.Write_MultiPlayer_Settings();
-			if (MultiplayerMapPreview) {
-				delete MultiplayerMapPreview;
-				MultiplayerMapPreview = 0;
-			}
-			WS_Destroy_Dialog(window, 2);
-			FUN_0072CF90();
-			ShowWindow(window, 0);
-			OwnerDraw::SetUserData2(window, 1);
-			g_pChat->RequestChannelLeave();
-			g_JoinLobbyNow = 1;
-			return 0;
-		case 0x3ed: {
-			HWND input = GetDlgItem(window, 0x540);
-			WideWstring text = Limit_Name_Text(input);
-			SendMessageA(input, 0x4b2, 0, (LPARAM)L"");
-			SetFocus(input);
-			InvalidateRect(input, 0, 0);
-			int color = ColorAction;
-			if (strlen((char *)g_CurrentChannel.name) == 0)
-				PMessagePrintf(
-					-1, StringTable::LoadString("TXT_NOT_IN_CHAN", 0, "D:\\ra2mdpost\\wonline.cpp", 0x41fe));
-			else if (text.length() > 0) {
-				if (Send_Chat_Action(text))
-					color = ColorPrivAction;
-				wchar_t *message_text = text.get();
-				PMessagePrintf(color, L"%hs %s", g_NickName.c_str(), message_text);
-			} else
-				PMessagePrintf(
-					-1, StringTable::LoadString("TXT_ENTER_MESSAGE", 0, "D:\\ra2mdpost\\wonline.cpp", 0x4205));
-			return 0;
-		}
-		case 0x540: {
-			wchar_t nickname[16], primary_command[64], alternate_command[64];
-			WideWstring text = Limit_Name_Text((HWND)lparam);
-			if ((unsigned short)(wparam >> 16) == 0x501) {
-				SendMessageA((HWND)lparam, 0x4b2, 0, (LPARAM)L"");
-				if (text.length() > 0) {
-					int parsed = Parse_Page_Command(text.get());
-					if (parsed != 0) {
-						if (parsed == 1) {
-							int count = 0;
-							unsigned length = text.length() + 1;
-							wchar_t *copy = (wchar_t *)operator new(length * 2);
-							wcscpy(primary_command, StringTable::LoadString("TXT_PAGE_COMMAND", 0,
-																			"D:\\ra2mdpost\\wonline.cpp", 0x418a));
-							if (!copy)
-								return 0;
-							copy = wcsncpy(copy, text.get(), length);
-							if (!copy)
-								return 0;
-							wchar_t *body = copy + wcslen(primary_command);
-							while (*body && wcsncmp(body, L" ", 1) == 0)
-								++body;
-							while (*body) {
-								if (wcsncmp(body, L" ", 1) == 0 || count > 10)
-									break;
-								nickname[count++] = *body++;
-							}
-							nickname[count] = 0;
-							while (*body && wcsncmp(body, L" ", 1) == 0)
-								++body;
-							if (count > 10)
-								PMessagePrintf(-1, StringTable::LoadString("TXT_NAME_TOO_LONG", 0,
-																		   "D:\\ra2mdpost\\wonline.cpp", 0x41a8));
-							else if (count == 0)
-								PMessagePrintf(-1, StringTable::LoadString("TXT_NO_NAME_SPECIFIED", 0,
-																		   "D:\\ra2mdpost\\wonline.cpp", 0x41aa));
-							else if (wcslen(body) > 0)
-								PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
-							else
-								PMessagePrintf(-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0,
-																		   "D:\\ra2mdpost\\wonline.cpp", 0x41b0));
-							operator delete(copy);
-						}
-					} else if (Reply_To_Last_Pager(text.get())) {
-						unsigned length = text.length() + 1;
-						wchar_t *copy = (wchar_t *)operator new(length * 2);
-						wcscpy(primary_command, StringTable::LoadString("TXT_REPLY_COMMAND", 0,
-																		"D:\\ra2mdpost\\wonline.cpp", 0x41c2));
-						wcscpy(alternate_command, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", 0,
-																		  "D:\\ra2mdpost\\wonline.cpp", 0x41c3));
-						if (!copy)
-							return 0;
-						copy = wcsncpy(copy, text.get(), length);
-						if (!copy)
-							return 0;
-						wchar_t *body = copy + (wcsncmp(copy, primary_command, wcslen(primary_command)) == 0
-													? wcslen(primary_command)
-													: wcslen(alternate_command));
-						while (*body && wcsncmp(body, L" ", 1) == 0)
-							++body;
-						wcscpy(nickname, Wide_Text(DAT_00B77E30));
-						if (wcslen(body) > 0 && wcslen(nickname) > 0)
-							PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
-						else if (wcslen(nickname) > 0)
-							PMessagePrintf(-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0,
-																	   "D:\\ra2mdpost\\wonline.cpp", 0x41e0));
-						operator delete(copy);
-					} else if (!Parse_Online_Command(text.get())) {
-						int color = ColorMe;
-						if (Send_Chat_Message(text) == 1)
-							color = ColorPriv;
-						wchar_t *message_text = text.get();
-						PMessagePrintf(color, L"[%hs] %s", g_NickName.c_str(), message_text);
-					}
-				}
-			}
-			return 0;
-		}
-		case 0x411:
-		case 0x412:
-		case 0x413:
-		case 0x414:
-		case 0x415:
-		case 0x416:
-		case 0x417:
-		case 0x418:
-			if ((unsigned short)(wparam >> 16) != 1 || g_GameStarted)
-				goto host_unhandled;
-			if (!Is_Host())
-				goto host_unhandled;
-			{
-				NodeNameType *entry = FUN_005E9B20(window, command, -1);
-				FUN_005EC9F0(window, command, entry, 2);
-			}
-			return 0;
-		case 0x510:
-		case 0x513:
-		case 0x514:
-		case 0x51e:
-		case 0x51f:
-		case 0x520:
-		case 0x521:
-		case 0x6a1:
-			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
-				Set_Slot_Country(window, command);
-				PumpGameopts(true, false);
-				FUN_005EA3E0(window, true);
-			}
-			break;
-		case 0x522:
-		case 0x523:
-		case 0x524:
-		case 0x525:
-		case 0x526:
-		case 0x527:
-		case 0x528:
-		case 0x6a2:
-			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
-				FUN_005E9C00(window, command);
-				PumpGameopts(true, false);
-				FUN_005EA3E0(window, true);
-			}
-			break;
-		case 0x588: {
-			SetFocus(GetDlgItem(window, 0x540));
-			if (g_GameStartRequested == 1)
-				goto host_unhandled;
-			Save_Lobby_Options(window, &Session.WOL);
-			Session.Write_MultiPlayer_Settings();
-			FUN_005EA3E0(window, true);
-			int observers = 0;
-			for (i = 0; i < Session.Players.Count(); ++i)
-				if (Session.Players[i]->Slot.SpectatorFlag == -1)
-					++observers;
-			if (g_UserList.length() - observers < 2) {
-				PMessagePrintf(-1,
-							   StringTable::LoadString("TXT_ONLY_ONE", 0, "D:\\ra2mdpost\\wonline.cpp", 0x406c));
-				return 0;
-			}
-			if (observers && Session.Options.AIPlayers) {
-				PMessagePrintf(
-					-1, StringTable::LoadString("TXT_NO_AI_OBSERVATION", 0, "D:\\ra2mdpost\\wonline.cpp", 0x4078));
-				return 0;
-			}
-			bool missing = false;
-			for (i = 1; i < Session.Players.Count(); ++i)
-				if (!Session.Players[i]->Slot.Unknown7F) {
-					PMessagePrintf(
-						-1, StringTable::LoadString("GUI:HostNoMap", 0, "D:\\ra2mdpost\\wonline.cpp", 0x4084),
-						Session.Players[i], Session.Options.ScenarioDescription);
-					missing = true;
-				}
-			if (missing)
-				return 0;
-			FUN_005E9E00(window);
-			int team = -1;
-			bool all_allied = true;
-			for (i = 0; i < 8; ++i) {
-				NodeNameType *slot = Session.Slots[i];
-				if (FUN_005E9470(slot)) {
-					if (FUN_005E93F0(slot) && slot->Slot.SpectatorFlag != -1) {
-						if (i == 0)
-							team = slot->Slot.Team;
-						else if (team != slot->Slot.Team) {
-							all_allied = false;
-							break;
-						}
-					} else if (Is_AI_Entry(slot) && slot->Slot.SpectatorFlag != -1) {
-						if (team != Session.Options.AISlots.Allies[i]) {
-							all_allied = false;
-							break;
-						}
-					}
-				}
-			}
-			if (all_allied && team >= 0 && !Session.MPGameMode->vt_entry_04()) {
-				PMessagePrintf(
-					-1, StringTable::LoadString("TXT_CANNOT_ALLY", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40af));
-				return 0;
-			}
-			for (i = 0; i < g_UserList.length(); ++i)
-				if (!g_UserInfo[i].Accepted) {
-					FUN_005E3630();
-					PMessagePrintf(-1, StringTable::LoadString("GUI:HostGameStartHost", 0,
-															   "D:\\ra2mdpost\\wonline.cpp", 0x40bf));
-					return 0;
-				}
-			if (Session.Type == 4 && Session.WOLWelcomeChoice == 3) {
-				if (g_UserList.length() < (int)g_CurrentChannel.maxUsers) {
-					PMessagePrintf(
-						-1,
-						StringTable::LoadString("TXT_NEED_MORE_PLAYERS", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40c9),
-						g_CurrentChannel.maxUsers);
-					return 0;
-				}
-				int team1 = 0, team2 = 0;
-				for (i = 0; i < g_UserList.length(); ++i) {
-					if (g_UserInfo[i].House == 0)
-						++team2;
-					else
-						++team1;
-				}
-				if (team1 != team2) {
-					PMessagePrintf(-1, StringTable::LoadString("TXT_NEED_EQUAL_TEAMS", 0,
-															   "D:\\ra2mdpost\\wonline.cpp", 0x40d8));
-					return 0;
-				}
-			}
-			int limit = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
-			int const requested = SendDlgItemMessageA(window, 0x552, 0x400, 0, 0);
-			int const players = g_UserList.length();
-			if (limit < (players - observers) + requested) {
-				PMessagePrintf(
-					-1, StringTable::LoadString("TXT_SCENARIO_TOO_SMALL", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40e3),
-					limit);
-				return 0;
-			}
-			if (players > 6) {
-				PMessagePrintf(
-					-1, StringTable::LoadString("TXT_TOO_MANY_PLAYERS", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40eb));
-				return 0;
-			}
-			MultiplayerGameMode *mode = Session.MPGameMode;
-			WideWstring error;
-			if (!mode->vt_entry_14(&error)) {
-				PMessagePrintf(-1, error.get());
-				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), 1);
-				return 0;
-			}
-			if (Is_Channel_Flag_8(&g_CurrentChannel)) {
-				User *user = 0;
-				unsigned squad1 = 0, squad2 = 0;
-				int count1 = 0, count2 = 0;
-				char observer[10] = "";
-				if (DAT_008316A4 >= 0) {
-					NodeNameType *node = Session.Slots[DAT_008316A4];
-					if (FUN_005E9470(node) && node->Slot.SpectatorFlag == -1) {
-						char *name = FUN_007350C0(node->Name);
-						strncpy(observer, name, 10);
-						observer[9] = 0;
-					}
-				}
-				for (i = 0; i < g_UserList.length(); ++i) {
-					g_UserList.getPointer(&user, i);
-					if (stricmp(observer, (char *)user->name)) {
-						unsigned squad = user->squadID;
-						if (squad < 1) {
-							PMessagePrintf(-1, StringTable::LoadString("TXT_CLAN_NOSTART", 0,
-																	   "D:\\ra2mdpost\\wonline.cpp", 0x4115));
-							return 0;
-						}
-						if (!squad1 || squad1 == squad) {
-							squad1 = squad;
-							++count1;
-						} else {
-							if (squad2 && squad2 != squad) {
-								PMessagePrintf(-1, StringTable::LoadString("TXT_CLAN_NOSTART", 0,
-																		   "D:\\ra2mdpost\\wonline.cpp", 0x4124));
-								return 0;
-							}
-							squad2 = squad;
-							++count2;
-						}
-					}
-				}
-				if (count1 != count2) {
-					PMessagePrintf(
-						-1, StringTable::LoadString("TXT_CLAN_NOSTART", 0, "D:\\ra2mdpost\\wonline.cpp", 0x412a));
-					return 0;
-				}
-			}
-			mode->vt_entry_68();
-			Session.Assign_Random_Choices();
-			Send_Player_List();
-			PumpGameopts(true, true);
-			mode->vt_entry_64();
-			mode->vt_entry_24();
-			User *temp, *head = NULL;
-			User slot_user;
-			memset(&slot_user, 0, sizeof(slot_user));
-			for (i = 0; i < g_UserList.length(); ++i) {
-				g_UserList.get(slot_user, i);
-				temp = new User;
-				*temp = slot_user;
-				temp->next = head;
-				head = temp;
-			}
-			g_pChat->RequestGameStart(head);
-			g_GameStarted = 1;
-			g_GameStartRequested = true;
-			temp = head;
-			while (temp) {
-				head = temp->next;
-				delete temp;
-				temp = head;
-			}
-			return 0;
-		}
-		case 0x5c2:
-			DoFindPage();
-			return 0;
-		case 0x6a3:
-		case 0x6a4:
-		case 0x6a5:
-		case 0x6a6:
-		case 0x6a7:
-		case 0x6a8:
-		case 0x6aa:
-		case 0x6ab:
-			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
-				Set_Slot_Color(window, command);
-				PumpGameopts(true, false);
-				FUN_005EA3E0(window, true);
-			}
-			break;
-		case 0x76d:
-		case 0x76e:
-		case 0x76f:
-		case 0x770:
-		case 0x771:
-		case 0x772:
-		case 0x773:
-		case 0x774:
-			if ((unsigned short)(wparam >> 16) == 1 && !g_GameStarted) {
-				FUN_005E9DB0(window, command);
-				PumpGameopts(true, false);
-				FUN_005EA3E0(window, true);
-			}
-			break;
-		case 0x5aa: {
-			if (g_GameStarted)
-				goto host_unhandled;
-			int old = Session.Options.ScenarioIndex;
-			bool ai = !Session.MPGameMode || Session.MPGameMode->vt_entry_40();
-			bool observers = !Session.MPGameMode || Session.MPGameMode->vt_entry_BC();
-			char filename[132];
-			wchar_t description[130];
-			strcpy(filename, Session.ScenarioFileName);
-			wcscpy(description, Session.Options.ScenarioDescription);
-			IsRandomMap = false;
-			OwnerDraw::DrawCampaignMenuTransition(window, false);
-			Darken_Surface(0, true);
-			bool cancelled = Scenario_Dialog(MainWindow) == 2;
-			ShowWindow(window, 5);
-			OwnerDraw::SetUserData2(window, 0);
-			SetFocus(GetDlgItem(window, 0x540));
-			if (cancelled) {
-				Session.Options.ScenarioIndex = old;
-				Set_Scenario_Info_From_Index(old);
-				Update_Network_Dialog_Preview(window);
-				IsRandomMap = true;
-				ShowWindow(window, 5);
-				OwnerDraw::SetUserData2(window, 0);
-				Load_Random_Map_Preview(window);
-				PumpGameopts(true, false);
-				InvalidateRect(window, 0, 0);
-				return 0;
-			}
-			if (!Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex))
-				Session.Options.ScenarioIndex = old;
-			else {
-				bool new_ai = !Session.MPGameMode || Session.MPGameMode->vt_entry_40();
-				bool new_observers = !Session.MPGameMode || Session.MPGameMode->vt_entry_BC();
-				if (observers && !new_observers)
-					Clear_Observer_Slots(window);
-				if (ai && !new_ai) {
-					if (Reset_AI_Slots(window)) {
-						Session.Options.AIPlayers = 0;
-						Send_Player_List();
-						Draw_Player_List(0, false);
-						PumpGameopts(true, false);
-					} else
-						Draw_Player_List(0, true);
-				}
-				FUN_005EE3A0();
-				Change_Scenario_Slots(window, old, Session.Options.ScenarioIndex);
-			}
-			Update_Channel_Player_Limit();
-			IsRandomMap = true;
-			ShowWindow(window, 5);
-			OwnerDraw::SetUserData2(window, 0);
-			Set_Skirmish_Dialog_Text(window);
-			if (strcmp(filename, Session.ScenarioFileName) ||
-				wcscmp(description, Session.Options.ScenarioDescription)) {
-				for (int accepted = 1; accepted < 8; ++accepted)
-					g_UserInfo[accepted].Accepted = 0;
-			}
-			FUN_005E9850();
-			Load_Random_Map_Preview(window);
-			int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-			if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
-				Scen->NumCoopHumanStartSpots <= start_count)
-				FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
-			else
-				FUN_004E4FC0(start_count);
-			FUN_004E5310(window);
-			FUN_005EE6A0(window);
-			FUN_004E5D60(window);
-			FUN_005EE510(-1);
-			FUN_005EA3E0(window, true);
-			PumpGameopts(true, false);
-			InvalidateRect(window, 0, 0);
-			return 0;
-		}
-		}
-		goto host_unhandled;
-	}
-	case 0x497: {
-		SendDlgItemMessageA(window, 0x3ed, 0x49c, 0, (LPARAM)SurfaceCache.GetSurface("wodact.pcx", 0));
-		SendDlgItemMessageA(window, 0x3ed, 0x4aa, 0, (LPARAM)SurfaceCache.GetSurface("wouact.pcx", 0));
-		MultiplayerGameMode *mode = First_Game_Mode();
-		Session.Options.MPModeIndex = mode->MPModeIndex;
-		Session.MPGameMode = mode;
-		mode->vt_entry_20();
-		FUN_005E2EF0(window, mode);
-		Session.Options.ScenarioIndex = mode->FirstValidMapIndex();
-		Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex);
-		Fill_Side_Combos(window);
-		Init_Color_Entries();
-		FUN_004E4820(window);
-		FUN_004E4F50();
-		FUN_004E5AC0();
-		FUN_004E5D60(window);
-		FUN_005EE510(-1);
-		for (int slot = 0; slot < 8; ++slot) {
-			Session.Options.AISlots.Starts[slot] = -2;
-			Session.Options.AISlots.Allies[slot] = -2;
-		}
-		Select_Player_Side(window, Session.LocalSlot);
-		Select_Player_Color(window, Session.LocalSlot);
-		FUN_004E53D0(window, Session.LocalSlot);
-		FUN_005ED5A0(window, &Session.WOL);
-		FUN_0078F720(window);
-		if (Session.MPGameMode && !Session.MPGameMode->vt_entry_BC()) {
-			DAT_008316A4 = -1;
-			Game::ObserverMode = 0;
-			Update_Observer_Buttons(0);
-			Session.Players[0]->Slot.SpectatorFlag = 0;
-			Session.Slots[0]->Set_Country(Session.MPGameMode->vt_entry_28());
-			Session.Slots[0]->Set_Color(-2);
-			Session.Slots[0]->Set_Start(-2);
-			Session.Slots[0]->Set_Team(Session.MPGameMode->vt_entry_2C());
-			FUN_004E4820(window);
-		}
-		FUN_005E9E70(window, 0, true);
-		Change_Scenario_Slots(window, -1, Session.Options.ScenarioIndex);
-		Update_Channel_Player_Limit();
-		FUN_005EA2A0(window);
-		FUN_005E2EF0(window, Session.MPGameMode);
-		Set_Skirmish_Dialog_Text(window);
-		Load_Random_Map_Preview(window);
-		int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= start_count)
-			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
-		else
-			FUN_004E4FC0(start_count);
-		FUN_004E5310(window);
-		FUN_004E5D60(window);
-		FUN_005EE510(-1);
-		Session.PlayingAgainstVersion = VerNum.Version_Number();
-		SetTimer(window, 0x14af8, 5000, 0);
-		DisplayGameopts(window, 1);
-		FUN_005EA3E0(window, true);
-		SetFocus(GetDlgItem(window, 0x540));
-		if (g_GameStarted)
-			goto host_unhandled;
-		User user;
-		memset(&user, 0, sizeof(user));
-		int count = g_UserList.length();
-		int handle = 0;
-		int i = 0;
-		if (count > 0) {
-			do {
-				g_UserList.get(user, i);
-				in_addr address;
-				address.s_addr = user.ipaddr;
-				DebugString("Requesting ping for %s at %s\n", user.name, inet_ntoa(address));
-				g_pNetUtil->RequestPing(inet_ntoa(address), 1000, &handle);
-				++i;
-			} while (i < count);
-			return 0;
-		}
-		goto host_unhandled;
-	}
-	case WM_HSCROLL:
-	case 0x115:
-		if ((HWND)lparam == GetDlgItem(window, 0x732)) {
-			if (g_GameStarted)
-				goto host_unhandled;
-			Options.CampDifficulty = SendDlgItemMessageA(window, 0x732, 0x400, 0, 0);
-			return 0;
-		}
-		if (!g_GameStarted) {
-			Session.Options.UnitCount = SendDlgItemMessageA(window, 0x54f, 0x400, 0, 0);
-			Session.Options.Credits = SendDlgItemMessageA(window, 0x402, 0x400, 0, 0);
-			Session.Options.GameSpeed = 6 - SendDlgItemMessageA(window, 0x529, 0x400, 0, 0);
-			return 0;
-		}
-		goto host_unhandled;
-	case WM_TIMER: {
-		if (wparam != 0x14af8 || !Is_Host())
-			goto host_unhandled;
-		Broadcast_User_Pings();
-		if (g_GameStarted)
-			goto host_unhandled;
-		User user;
-		memset(&user, 0, sizeof(user));
-		int count = g_UserList.length();
-		int handle = 0;
-		int i = 0;
-		if (count <= 0)
-			goto host_unhandled;
-		do {
-			g_UserList.get(user, i);
-			in_addr address;
-			address.s_addr = user.ipaddr;
-			DebugString("Requesting ping for %s at %s\n", user.name, inet_ntoa(address));
-			g_pNetUtil->RequestPing(inet_ntoa(address), 1000, &handle);
-			++i;
-		} while (i < count);
-		return 0;
-	}
-	case 0x49b: {
-		HWND control = GetDlgItem(window, wparam);
-		SendMessageA(control, 0x4b3, 0x7f, lparam);
-		return 0;
-	}
-	case 0x4e9: {
-		TooltipRequest *request = (TooltipRequest *)lparam;
-		int id;
-		{
-			WideWstring &text = request->Text;
-			text = (wchar_t const *)0;
-			if (!request->Window)
-				goto tooltip_done;
-			id = GetDlgCtrlID((HWND)request->Window);
-			if (request->Index != -1) {
-				if (Control_Slot(id) == -1) {
-					if (FUN_004E3830(id) == -1) {
-						if (FUN_004E4230(id) != -1) {
-							text = FUN_004E42A0(FUN_004E4E20(window, id, request->Index));
-							return 1;
-						}
-					} else {
-						int country = FUN_004E4170(window, id, request->Index);
-						if (country != -1) {
-							text = Side_Name(country);
-							return 1;
-						}
-					}
-				} else {
-					NodeNameType *entry = FUN_005E9B20(window, id, request->Index);
-					text = Entry_Type_Name(entry);
-					return 1;
-				}
-				goto tooltip_done;
-			}
-			if (Control_Slot(id) != -1) {
-				NodeNameType *entry = FUN_005E9B20(window, id, -1);
-				if (entry) {
-					WideWstring label = FUN_00604060(window, request->Window);
-					if ((wcscmp(label.get(), StringTable::LoadString("STT:GuestComboPlayer", 0,
-																	 "D:\\ra2mdpost\\wonline.cpp", 0x3e6b)) == 0 ||
-						 wcscmp(label.get(), StringTable::LoadString("STT:HostComboPlayer", 0,
-																	 "D:\\ra2mdpost\\wonline.cpp", 0x3e6b)) ==
-							 0) &&
-						FUN_005E93F0(entry))
-						label = Player_Info_Tooltip(entry->Name);
-					text = label.get();
-				}
-				goto tooltip_done;
-			}
-		}
-		{
-			int player;
-			if (id == 0x754)
-				player = 0;
-			else if (id == 0x755)
-				player = 1;
-			else if (id == 0x756)
-				player = 2;
-			else if (id == 0x757)
-				player = 3;
-			else if (id == 0x758)
-				player = 4;
-			else if (id == 0x759)
-				player = 5;
-			else if (id == 0x75a)
-				player = 6;
-			else if (id == 0x75b)
-				player = 7;
-			else
-				goto tooltip_done;
-			WideWstring ping;
-			int slot = Slot_Control_Id(player);
-			if (slot != -1) {
-				NodeNameType *entry = FUN_005E9B20(window, slot, -1);
-				if (entry && FUN_005E93F0(entry)) {
-					ping = Ping_Tooltip(entry->Name);
-					request->Text = ping;
-				}
-			}
-		}
-	tooltip_done:
-		return 1;
-	}
-	case 0x4ed:
-		ShowWindow(window, 0);
-		OwnerDraw::SetUserData2(window, 1);
-	host_unhandled:
-		return 0;
-	case WM_MOVE:
-	case 0x18:
-		goto host_unhandled;
-	case WM_ERASEBKGND:
-		return 1;
-	default:
-		return 0;
-	}
-	return 0;
-}
-
-// FUNCTION: GAMEMD 0x00791B10
-BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
-{
-	int result = UI::StandardWndProc(window, message, wparam, lparam);
-	if (result) return result;
-	switch (message) {
-	case WM_NCHITTEST: {
-		HWND label = GetDlgItem(window, 0x695);
-		if (!label) return FALSE;
-		RECT rect;
-		POINT point = {LOWORD(lparam), HIWORD(lparam)};
-		GetWindowRect(window, &rect);
-		point.x -= rect.left;
-		point.y -= rect.top;
-		WideWstring text;
-		HWND control = ChildWindowFromPointEx(window, point, CWP_SKIPINVISIBLE);
-		if (control) {
-			text = FUN_00603F60(window, control);
-			if (wcscmp(text.get(), L"") == 0) text = FUN_00604060(window, control);
-		}
-		SendMessage(label, 0x4B2, 0, (LPARAM)text.text());
-		return FALSE;
-	}
-
-	case WM_DESTROY:
-		if (Progress.Has_Dialog()) Progress.Clear_Dialog();
-		if (MultiplayerMapPreview) {
-			delete MultiplayerMapPreview;
-			MultiplayerMapPreview = NULL;
-		}
-		return FALSE;
-	case WM_PAINT:
-		OwnerDraw::Paint(window);
-		FUN_00607FD0(window);
-		Draw_Preview_Start_Points(window);
-		if (Progress.Has_Dialog()) Progress.Display_Progress();
-		ValidateRect(window, NULL);
-		return FALSE;
-	case WM_DRAWITEM:
-		OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
-		return TRUE;
-	case WM_COMMAND:
-		switch (LOWORD(wparam)) {
-		case 0x3ED: {
-			HWND edit = GetDlgItem(window, 0x540);
-			WideWstring text = Limit_Name_Text(edit);
-			SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
-			SetFocus(edit);
-			InvalidateRect(edit, NULL, FALSE);
-			int color = ColorAction;
-			if (strlen((char *)g_CurrentChannel.name) == 0) {
-				PMessagePrintf(-1, StringTable::LoadString("TXT_NOT_IN_CHAN", NULL,
-														   "D:\\ra2mdpost\\wonline.cpp", 17692));
-			} else {
-				if (text.length() > 0) {
-					if (Send_Chat_Action(text)) color = ColorPrivAction;
-					wchar_t *message_text = text.get();
-					PMessagePrintf(color, L"%hs %s", g_NickName.c_str(), message_text);
-				} else {
-					PMessagePrintf(-1, StringTable::LoadString("TXT_ENTER_MESSAGE", NULL,
-															   "D:\\ra2mdpost\\wonline.cpp", 17700));
-				}
-			}
-			return FALSE;
-		}
-		case 0x540: {
-			HWND edit = (HWND)lparam;
-			WideWstring text = Limit_Name_Text(edit);
-			if (HIWORD(wparam) == 0x501) {
-				SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
-				if (text.length() > 0) {
-					int page = Parse_Page_Command(text.get());
-					if (page) {
-						if (page == 1) {
-							int count = 0;
-							int length = text.length() + 1;
-							wchar_t *copy = new wchar_t[length];
-							wchar_t command[64];
-							wcscpy(command, StringTable::LoadString("TXT_PAGE_COMMAND", NULL,
-																	"D:\\ra2mdpost\\wonline.cpp", 17577));
-							if (!copy) return FALSE;
-							{
-								wchar_t *start = wcsncpy(copy, text.get(), length);
-								if (!start) return FALSE;
-								{
-									wchar_t *message_text = start + wcslen(command);
-									while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
-										++message_text;
-									wchar_t name[16];
-									while (*message_text && wcsncmp(message_text, L" ", 1) != 0 &&
-										   count <= 10) {
-										name[count++] = *message_text++;
-									}
-									name[count] = 0;
-									while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
-										++message_text;
-									if (count > 10) {
-										PMessagePrintf(
-											-1, StringTable::LoadString("TXT_NAME_TOO_LONG", NULL,
-																		"D:\\ra2mdpost\\wonline.cpp", 17607));
-									} else if (!count) {
-										PMessagePrintf(
-											-1, StringTable::LoadString("TXT_NO_NAME_SPECIFIED", NULL,
-																		"D:\\ra2mdpost\\wonline.cpp", 17609));
-									} else if (wcslen(message_text) > 0) {
-										PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), name,
-													   message_text);
-									} else {
-										PMessagePrintf(
-											-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", NULL,
-																		"D:\\ra2mdpost\\wonline.cpp", 17615));
-									}
-									delete start;
-								}
-							}
-						}
-					} else if (Reply_To_Last_Pager(text.get())) {
-						int length = text.length() + 1;
-						wchar_t *copy = new wchar_t[length];
-						wchar_t command[64], short_command[64];
-						wcscpy(command, StringTable::LoadString("TXT_REPLY_COMMAND", NULL,
-																"D:\\ra2mdpost\\wonline.cpp", 17633));
-						wcscpy(short_command, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", NULL,
-																	  "D:\\ra2mdpost\\wonline.cpp", 17634));
-						if (!copy) return FALSE;
-						{
-							wchar_t *start = wcsncpy(copy, text.get(), length);
-							if (!start) return FALSE;
-							{
-								int command_length;
-								if (wcsncmp(start, command, wcslen(command)) == 0)
-									command_length = wcslen(command);
-								else
-									command_length = wcslen(short_command);
-								wchar_t *message_text = start + command_length;
-								while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
-									++message_text;
-								wchar_t name[16];
-								wcscpy(name, Wide_Text(DAT_00B77E30));
-								if (wcslen(name) > 0 && wcslen(message_text) > 0) {
-									PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), name,
-												   message_text);
-								} else if (wcslen(name) > 0) {
-									PMessagePrintf(
-										-1, StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", NULL,
-																	"D:\\ra2mdpost\\wonline.cpp", 17663));
-								}
-								delete start;
-							}
-						}
-					} else if (!Parse_Online_Command(text.get())) {
-						int color = ColorMe;
-						if (Send_Chat_Message(text) == 1) color = ColorPriv;
-						wchar_t *message_text = text.get();
-						PMessagePrintf(color, L"[%hs] %s", g_NickName.c_str(), message_text);
-					}
-				}
-			}
-			return FALSE;
-		}
-
-		case IDCANCEL:
-			if (!g_GameStarted && g_pChat->RequestChannelLeave() < 0) {
-				WS_Destroy_Dialog(window, 2);
-				FUN_0072CF90();
-			}
-			return FALSE;
-		case 0x5C2:
-			DoFindPage();
-			return FALSE;
-		case 0x59F: {
-			char options[80];
-			Session.Players[0]->Slot.Unknown77 = 1;
-			sprintf(options, "A1");
-			SendPublicGameopts(options);
-			FUN_005EDDE0(window, false);
-			HWND accept = GetDlgItem(window, 0x59F);
-			EnableWindow(accept, FALSE);
-			InvalidateRect(accept, NULL, FALSE);
-			SendMessage(accept, 0x4DC, 0, 0);
-			Draw_Player_List(0, false);
-			SetFocus(GetDlgItem(window, 0x540));
-			return FALSE;
-		}
-		case 0x510:
-		case 0x513:
-		case 0x514:
-		case 0x51E:
-		case 0x51F:
-		case 0x520:
-		case 0x521:
-		case 0x522:
-		case 0x523:
-		case 0x524:
-		case 0x525:
-		case 0x526:
-		case 0x527:
-		case 0x528:
-		case 0x6A1:
-		case 0x6A2:
-		case 0x6A3:
-		case 0x6A4:
-		case 0x6A5:
-		case 0x6A6:
-		case 0x6A7:
-		case 0x6A8:
-		case 0x6AA:
-		case 0x6AB:
-		case 0x76D:
-		case 0x76E:
-		case 0x76F:
-		case 0x770:
-		case 0x771:
-		case 0x772:
-		case 0x773:
-		case 0x774:
-			if (HIWORD(wparam) == CBN_SELCHANGE) {
-				int country_slot = FUN_004E3830(LOWORD(wparam));
-				int color_slot = FUN_004E4230(LOWORD(wparam));
-				int start_slot = FUN_004E4EC0(LOWORD(wparam));
-				int team_slot = FUN_004E59A0(LOWORD(wparam));
-				int slot = country_slot > color_slot ? country_slot : color_slot;
-				slot = slot > start_slot ? slot : start_slot;
-				slot = slot > team_slot ? slot : team_slot;
-				int country_id = FUN_004E37D0(slot);
-				int color_id = FUN_004E41D0(slot);
-				int start_id = FUN_004E4E60(slot);
-				int team_id = FUN_004E5940(slot);
-				if (slot == country_slot)
-					Set_Slot_Country(window, country_id);
-				else if (slot == color_slot)
-					FUN_005E9C00(window, color_id);
-				else if (slot == start_slot)
-					Set_Slot_Color(window, start_id);
-				else
-					FUN_005E9DB0(window, team_id);
-				int country = FUN_004E4170(window, country_id, -1);
-				int color = FUN_004E4E20(window, color_id, -1);
-				int start = FUN_004E5900(window, start_id, -1);
-				int team = FUN_004E6030(window, team_id, -1);
-				NetNumType net;
-				NetNodeType node;
-				unsigned short port;
-				Session.LocalAddress.Get_Address(net, node, &port);
-				char options[128];
-				sprintf(options, "R%d,%d,%d,%d,%X,%x,%x", country, color, start, team, *(int *)node,
-						(unsigned short)FirewallHelper.Detected, Session.PortBase);
-				DebugString("Sending private game options (%s)\n", options);
-				Wstring host = Wstring_Narrow(Session.GameName);
-				SendPrivateGameopts(host.get(), options);
-			}
-			return FALSE;
-		}
-		return FALSE;
-	case 0x4ED:
-		ShowWindow(window, SW_HIDE);
-		OwnerDraw::SetUserData2(window, 1);
-		return FALSE;
-	case 0x4E9: {
-		TooltipRequest *request = (TooltipRequest *)lparam;
-		request->Text = (wchar_t const *)NULL;
-		if (request->Window) {
-			int control = GetDlgCtrlID(request->Window);
-			if (request->Index != -1) {
-				if (Control_Slot(control) == -1) {
-					if (FUN_004E3830(control) == -1) {
-						if (FUN_004E4230(control) != -1)
-							request->Text = FUN_004E42A0(FUN_004E4E20(window, control, request->Index));
-					} else {
-						int country = FUN_004E4170(window, control, request->Index);
-						if (country != -1) request->Text = Side_Name(country);
-					}
-				} else {
-					NodeNameType *slot = FUN_005E9B20(window, control, request->Index);
-					request->Text = Entry_Type_Name(slot);
-				}
-				goto tooltip_done;
-			}
-			if (Control_Slot(control) != -1) {
-				NodeNameType *slot = FUN_005E9B20(window, control, -1);
-				if (slot) {
-					WideWstring text = FUN_00604060(window, request->Window);
-					if (wcscmp(text.get(), StringTable::LoadString("STT:GuestComboPlayer", NULL,
-																   "D:\\ra2mdpost\\wonline.cpp", 17364)) ==
-							0 ||
-						wcscmp(text.get(), StringTable::LoadString("STT:HostComboPlayer", NULL,
-																   "D:\\ra2mdpost\\wonline.cpp", 17364)) ==
-							0) {
-						if (FUN_005E93F0(slot)) text = Player_Info_Tooltip(slot->Name);
-					}
-					request->Text = text.get();
-				}
-			}
-			{
-				int slot_index = FUN_0078F6B0(control);
-				if (slot_index != -1) {
-					WideWstring text;
-					int combo = Slot_Control_Id(slot_index);
-					if (combo != -1) {
-						NodeNameType *slot = FUN_005E9B20(window, combo, -1);
-						if (slot && FUN_005E93F0(slot)) {
-							text = Ping_Tooltip(slot->Name);
-							request->Text = text;
-						}
-					}
-				}
-			}
-		}
-
-	tooltip_done:
-		return TRUE;
-	}
-	case 0x497: {
-		SetFocus(GetDlgItem(window, 0x540));
-		SendDlgItemMessage(window, 0x3ED, 0x49C, 0, (LPARAM)SurfaceCache.GetSurface("wodact.pcx", NULL));
-		SendDlgItemMessage(window, 0x3ED, 0x4AA, 0, (LPARAM)SurfaceCache.GetSurface("wouact.pcx", NULL));
-		MultiplayerGameMode *mode = First_Game_Mode();
-		Session.Options.MPModeIndex = mode->MPModeIndex;
-		FUN_005E2EF0(window, mode);
-		int scenario = mode->FirstValidMapIndex();
-		Session.Options.ScenarioIndex = scenario;
-		Set_Scenario_Info_From_Index(scenario);
-		Fill_Side_Combos(window);
-		Init_Color_Entries();
-		FUN_004E4820(window);
-		FUN_004E4F50();
-		FUN_004E5AC0();
-		FUN_004E5D60(window);
-		FUN_005EE510(-1);
-		Set_Scenario_Info_From_Index(-1);
-		DAT_00AC11C2 = false;
-		Session.ScenarioMaxPlayers = 8;
-		Set_Skirmish_Dialog_Text(window);
-		Update_Network_Dialog_Preview(window);
-		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
-			Scen->NumCoopHumanStartSpots <= RandomMapWaypointCount(scenario))
-			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
-		else
-			FUN_004E4FC0(RandomMapWaypointCount(scenario));
-		FUN_004E5310(window);
-		FUN_004E5D60(window);
-		FUN_005EE510(-1);
-		DisplayGameopts(window, TRUE);
-		Draw_Player_List(0, false);
-		return FALSE;
-	}
-	}
-	return FALSE;
-}
-
-void FUN_0072CF40(void);
-int __fastcall Assign_Slot(NodeNameType *node);
-void Refresh_Selected_Mode(void);
-void __fastcall Apply_Endpoint_Map(char *options);
-
-static int Compare_Users(User *u1, User *u2)
-{
-	User *users[2];
-	int value[2];
-	users[0] = u1;
-	users[1] = u2;
-	value[0] = 0;
-	value[1] = 0;
-	for (int i = 0; i < 2; i++) {
-		if (users[i]->flags & 1)
-			value[i] += 4;
-		if (users[i]->flags & 2)
-			value[i] += 2;
-	}
-	if (value[0] < value[1]) {
-		return 1;
-	} else if (value[0] > value[1]) {
-		return -1;
-	}
-	return stricmp((char *)u1->name, (char *)u2->name);
-}
-
-// FUNCTION: GAMEMD 0x007A5890
-HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel, User *user)
-{
-	if (result == 0x8004006C) {
-		return 0;
-	}
-	int i;
-	wchar_t joinname[64];
-	joinname[0] = 0;
-	if (channel) {
-		FUN_00735060(joinname, (char *)channel->name, -1);
-		if (strncmp((char *)channel->name, LobbyPrefix41, 7) == 0) {
-			int lobby = atol((char *)channel->name + strlen(LobbyPrefix41));
-			int d = lobby / 8;
-			int m = lobby % 8;
-			if (d == 0) {
-				swprintf(joinname, L"%s", g_Lobbies[m]);
-			} else {
-				swprintf(joinname, L"%s %d", g_Lobbies[m], d + 1);
-			}
-		}
-	}
-	if (result < 0) {
-		if (result == 0x80040070) {
-			Channel *chan = NULL;
-			for (i = 0; i < g_UserChannels.length(); i++) {
-				g_UserChannels.getPointer(&chan, i);
-				if (strcmp((char *)s_TempChannel.name, (char *)chan->name) == 0) {
-					g_UserChannels.remove(i);
-					break;
-				}
-			}
-			for (i = 0; i < g_GameChannelList.length(); i++) {
-				g_GameChannelList.getPointer(&chan, i);
-				if (strcmp((char *)s_TempChannel.name, (char *)chan->name) == 0) {
-					g_GameChannelList.remove(i);
-					break;
-				}
-			}
-			if (Is_Internal_Session()) {
-				PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_GAME_CLOSED", NULL,
-																	 "D:\\ra2mdpost\\wonline.cpp", 0x1739));
-				SetEvent(g_WaitEventHandles[5]);
-			} else {
-				ODMessageBox(
-					StringTable::LoadString("TXT_GAME_CLOSED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x173C), 0,
-					FUN_0077D710, false);
-			}
-		} else if (result == 0x80040071) {
-			if (Is_Internal_Session()) {
-				PMessagePrintf(ColorSystem,
-							   StringTable::LoadString("TXT_BADPASS", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1743));
-				SetEvent(g_WaitEventHandles[5]);
-			} else {
-				ODMessageBox(StringTable::LoadString("TXT_BADPASS", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1746), 0,
-							 FUN_0077D710, false);
-			}
-		} else if (result == 0x8004006E) {
-			if (Is_Internal_Session()) {
-				PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_CHANNEL_FULL", NULL,
-																	 "D:\\ra2mdpost\\wonline.cpp", 0x174D));
-				SetEvent(g_WaitEventHandles[5]);
-			} else {
-				ODMessageBox(
-					StringTable::LoadString("TXT_CHANNEL_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1750), 0,
-					FUN_0077D710, false);
-				if (s_TempChannel.type == 0) {
-					SetEvent(g_WaitEventHandles[5]);
-				}
-			}
-		} else if (result == 0x80040072) {
-			ODMessageBox(StringTable::LoadString("TXT_JOINBAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1759), 0,
-						 FUN_0077D710, false);
-			SetEvent(g_WaitEventHandles[5]);
-			g_CurrentLobby++;
-		} else {
-			PMessagePrintf(
-				ColorSystem,
-				StringTable::LoadString("TXT_CANT_JOINCHAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1760), result);
-			SetEvent(g_WaitEventHandles[5]);
-		}
-		g_JoinLobbyNow = (s_TempChannel.type != 0);
-		g_IsChannelCreator = 0;
-		g_CurrentChannel.name[0] = 0;
-		memset(&s_TempChannel, 0, sizeof(Channel));
-		Close_Wonline_Wait(2);
-		s_TempChannel.name[0] = 0;
-		FUN_00781480();
-		Draw_Player_List(0, false);
-		SetEvent(g_WaitEventHandles[10]);
-		HWND main = WS_Find_Dialog(0x113);
-		if (main) {
-			ShowWindow(main, SW_SHOW);
-			OwnerDraw::SetUserData2(main, 0);
-		}
-		return 0;
-	}
-
-	s_TempChannel.name[0] = 0;
-	if (user->flags & 0x8000) {
-		memcpy(&g_CurrentChannel, channel, sizeof(Channel));
-		memset(&s_TempChannel, 0, sizeof(Channel));
-		Close_Wonline_Wait(2);
-		g_ChannelCount++;
-		DebugString("Joined Channel\n");
-		if (!Is_Internal_Session()) {
-			PMessagePrintf(ColorSystem,
-						   StringTable::LoadString("TXT_JOINED_S", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1790),
-						   joinname);
-		}
-		if (channel->type == 0) {
-			g_CurrentLobby = atol((char *)channel->name + strlen(LobbyPrefix41));
-			HWND main = WS_Find_Dialog(0x113);
-			if (main) {
-				EnableWindow(GetDlgItem(main, 0x53D), TRUE);
-				bool join = false;
-				bool observe = false;
-				HWND list = GetDlgItem(main, 0x6EE);
-				int index = SendMessage(list, LB_GETCURSEL, 0, 0);
-				if (index != LB_ERR) {
-					index = SendMessage(list, LB_GETITEMDATA, index, 0);
-					if (index >= 0 && index < g_GameChannelList.length()) {
-						Channel choice;
-						memset(&choice, 0, sizeof(choice));
-						g_GameChannelList.get(choice, index);
-						join = FUN_0079BA60(&choice, false, false);
-						observe = FUN_0079BA60(&choice, false, true);
-					}
-				}
-				EnableWindow(GetDlgItem(main, 0x6EE), TRUE);
-				EnableWindow(GetDlgItem(main, 0x62D), join || observe);
-				EnableWindow(GetDlgItem(main, 0x62B), TRUE);
-				EnableWindow(GetDlgItem(main, 0x689), TRUE);
-				EnableWindow(GetDlgItem(main, 0x688), TRUE);
-				EnableWindow(GetDlgItem(main, 0x7A3), TRUE);
-				EnableWindow(GetDlgItem(main, 0x7A6), TRUE);
-				EnableWindow(GetDlgItem(main, 0x61F), TRUE);
-				EnableWindow(GetDlgItem(main, 0x5C2), TRUE);
-				EnableWindow(GetDlgItem(main, 0x686), TRUE);
-				SetFocus(GetDlgItem(main, 0x540));
-			}
-		}
-		if (channel->type == 41) {
-			Session.MPGameMode = First_Game_Mode();
-			Session.ScenarioMaxPlayers = 8;
-			DAT_008316A4 = 7;
-			if (Session.MPGameMode) {
-				Session.MPGameMode->vt_entry_24();
-			}
-			Clear_Vector(&Session.Players);
-			Clear_Slot_Lists();
-			Reset_Slots();
-			NodeNameType *node = new NodeNameType;
-			memset(node, 0, sizeof(NodeNameType));
-			wcscpy(node->Name, Narrow_To_Wide((char *)user->name));
-			node->Address = FUN_0077D720(user);
-			Set_Initial_Player_Options(node);
-			if (!Is_Internal_Session() && Game::ObserverMode) {
-				node->Set_Country(-3);
-				node->Slot.SpectatorFlag = -1;
-			}
-			Session.Players.Add(node);
-			Session.GameName[0] = 0;
-			if (!Is_Internal_Session()) {
-				Darken_Surface(NULL, true);
-				FUN_0072CF40();
-				HWND dlg = WS_Create_Dialog(ProgramInstance, 0xC9, MainWindow, WOL_Guest_Dialog_Proc, FALSE);
-				UI::RegisterWindow(dlg, 0xC9);
-				HWND main = WS_Find_Dialog(0x113);
-				if (main) {
-					ShowWindow(main, SW_HIDE);
-					OwnerDraw::SetUserData2(main, 0);
-				}
-				SendMessage(dlg, 0x4A9, 0, 1);
-				ShowWindow(dlg, SW_NORMAL);
-				memset(g_PlayerPings, -1, 8 * sizeof(int));
-				if (user->squadID != 0 && strlen((char *)user->squadabbrev) == 0) {
-					g_SquadInfoRequests++;
-					g_pChat->RequestSquadInfo(user->squadID);
-				}
-			}
-		}
-	} else {
-		if (g_CurrentChannel.type == 41) {
-			VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, 0x2000, 0);
-		}
-		if (channel->type != 0 && (g_GameStartRequested || g_GameStarted != 0 || g_StartGameReceived)) {
-			g_pChat->RequestUserKick(user);
-			return 0;
-		}
-		if (user->squadID != 0 && strlen((char *)user->squadabbrev) == 0) {
-			g_SquadInfoRequests++;
-			g_pChat->RequestSquadInfo(user->squadID);
-		}
-		{
-			Wstring ladder_name;
-			ladder_name.set((char *)user->name);
-			ladder_name.toLower();
-			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
-				Wstring name;
-				bool found = false;
-				for (i = 0; i < g_WDTTeamLookupQueue.length(); i++) {
-					g_WDTTeamLookupQueue.get(name, i);
-					if (name == ladder_name) {
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					g_WDTTeamLookupQueue.addHead(ladder_name);
-				}
-			}
-			if (!g_UserLocales.contains(ladder_name)) {
-				Wstring name;
-				bool found = false;
-				for (i = 0; i < g_UserLocaleLookupQueue.length(); i++) {
-					g_UserLocaleLookupQueue.get(name, i);
-					if (name == ladder_name) {
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					g_UserLocaleLookupQueue.addHead(ladder_name);
-				}
-			}
-			if (!g_ActiveLadder->contains(ladder_name)) {
-				g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, ladder_name.get(),
-											  g_GameSKU & 0xFFFF00, -1, 0, 0);
-			}
-			if (!DAT_00B76640.contains(ladder_name)) {
-				g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, ladder_name.get(),
-											 g_GameSKU & 0xFFFF00);
-			}
-		}
-		if (channel->type != 0) {
-			for (i = 1; i < sizeof(g_UserInfo) / sizeof(ChannelUserInfo); i++) {
-				g_UserInfo[i].Accepted = 0;
-				EnableWindow(GetDlgItem(GameoptWindow(), 0x59F), TRUE);
-			}
-			if (!g_IsChannelCreator) {
-				HWND dialog = WS_Find_Dialog(0xC9);
-				FUN_005EDDE0(dialog, true);
-			}
-			FUN_005E9850();
-		}
-	}
-
-	User newuser = *user;
-	newuser.next = NULL;
-	if (channel->type == 0) {
-		FUN_00783070(&newuser);
-	} else {
-		int index = g_UserList.length();
-		User temp_user;
-		for (i = 0; i < g_UserList.length(); i++) {
-			g_UserList.get(temp_user, i);
-			if (Compare_Users(user, &temp_user) < 0) {
-				index = i;
-				break;
-			}
-		}
-		g_UserList.add(newuser, index);
-	}
-	if (!(user->flags & 0x8000) && channel->type == 0 && Is_Internal_Session()) {
-		Wstring name((char *)user->name);
-		g_PingQueue.addTail(name);
-		if (g_PingsPending.length() == 0) {
-			Service_Pending_Player_Pings();
-		}
-	}
-	int players = g_UserList.length();
-	int userinfoindex = 0;
-	if (channel->type != 0) {
-		{
-			Wstring name((char *)user->name);
-			userinfoindex = Player_Name_To_Index(name);
-		}
-		memmove(&g_UserInfo[userinfoindex + 1], g_UserInfo + userinfoindex,
-				sizeof(ChannelUserInfo) * (15 - userinfoindex));
-		memset(&g_UserInfo[userinfoindex], 0, sizeof(ChannelUserInfo));
-		strcpy(g_UserInfo[userinfoindex].Name, (char *)user->name);
-		if (g_IsChannelCreator == 1) {
-			if (!Is_Internal_Session()) {
-				Update_Channel_Player_Limit();
-			}
-			if (Slots_Filled() && No_Observer_Slot()) {
-				Wstring name((char *)user->name);
-				WOL_Kick_User(&name);
-			} else {
-				int color = 0;
-				int taken = 0;
-				while (true) {
-					g_UserInfo[userinfoindex].Color = color;
-					taken = 0;
-					for (i = 0; i < players; i++) {
-						if (i != userinfoindex && g_UserInfo[i].Color == color) {
-							color++;
-							taken = 1;
-						}
-					}
-					if (taken == 0) {
-						break;
-					}
-				}
-				NodeNameType *node = new NodeNameType;
-				memset(node, 0, sizeof(NodeNameType));
-				wcscpy(node->Name, Narrow_To_Wide((char *)user->name));
-				node->Address = FUN_0077D720(user);
-				if (Session.MPGameMode) {
-					node->Set_Country(Session.MPGameMode->vt_entry_28());
-				} else {
-					node->Set_Country(-2);
-				}
-				node->Set_Color(-2);
-				node->Set_Start(-2);
-				node->Set_Team(-2);
-				if (!Is_Internal_Session() && Slots_Filled()) {
-					node->Set_Country(-3);
-					node->Set_Color(-2);
-					node->Slot.SpectatorFlag = -1;
-				}
-				if ((user->flags & 0x8000) && !Is_Internal_Session() && Game::ObserverMode) {
-					node->Set_Country(-3);
-					node->Set_Color(-2);
-					node->Slot.SpectatorFlag = -1;
-				}
-				Session.Players.Add(node);
-				Assign_Slot(node);
-				if (Is_Internal_Session() && channel->type != 0) {
-					if (Session.WOLWelcomeChoice != 3) {
-						DecodePubGameopt(g_MatchStartText, NULL);
-					} else {
-						Apply_Endpoint_Map(strchr(g_MatchStartText, ':'));
-					}
-					for (i = 0; i < Session.Scenarios.Count(); i++) {
-						char const *filename = Session.Scenarios[i]->Get_Filename();
-						if (stricmp(Session.ScenarioFileName, filename) == 0) {
-							Set_Scenario_Info_From_Index(i);
-							break;
-						}
-					}
-					if (i >= Session.Scenarios.Count()) {
-						Set_Scenario_Info_From_Index(0);
-					}
-				}
-				FUN_005E9850();
-				Refresh_Selected_Mode();
-				char options[3];
-				options[0] = 'O';
-				options[1] = (DAT_008316A4 < 0 ? 8 : DAT_008316A4) + '0';
-				options[2] = 0;
-				DebugString("Sending observer slot of %c\n", options[1]);
-				g_pChat->RequestPublicGameOptions(options);
-				Send_Player_List();
-				PumpGameopts(true, false);
-				if (Is_Host()) {
-					Broadcast_User_Pings();
-					FUN_007A0D10();
-				}
-			}
-		} else if (!(user->flags & 0x8000)) {
-			NodeNameType *node = new NodeNameType;
-			memset(node, 0, sizeof(NodeNameType));
-			wcscpy(node->Name, Narrow_To_Wide((char *)user->name));
-			node->Address = FUN_0077D720(user);
-			Set_Initial_Player_Options(node);
-			Session.Players.Add(node);
-			HWND dialog = WS_Find_Dialog(0xC9);
-			FUN_005EDDE0(dialog, true);
-			FUN_005E9850();
-		}
-	}
-	SetEvent(g_WaitEventHandles[4]);
-	Draw_Player_List(0, false);
-	return 0;
-}
-
-static inline wchar_t const * Wonline_Text(char const * label, int line) { return StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\wonline.cpp", line); }
-
-// SYNTHETIC: GAMEMD 0x007AC630
-// ??_GCreateGameDialogControl@@UAEPAXI@Z
-
-BOOL CALLBACK WOL_Game_Options_Proc(HWND, UINT, WPARAM, LPARAM);
-void __fastcall Seat_First_Player(int slot);
-
-static inline void Show_Game_Options(void)
-{
-	bool online = !Is_Internal_Session();
-	if (online) {
-		HWND window = WS_Top_Window();
-		bool slide = window != NULL;
-		if (slide) {
-			OwnerDraw::DrawCampaignMenuTransition(window, false);
-			Darken_Surface(NULL, true);
-		}
-		Darken_Surface(NULL, true);
-		FUN_0072CF40();
-		HWND dialog = UI::BeginDialog(0xC2, WOL_Game_Options_Proc, 0);
-		Session.MPGameMode->vt_entry_9C();
-		Session.MPGameMode->vt_entry_20();
-		Session.MPGameMode->vt_entry_18();
-		Session.MPGameMode->UnfixAlliances();
-		ShowWindow(dialog, SW_SHOWNORMAL);
-		bool hide = window != NULL;
-		if (hide) ShowWindow(window, SW_HIDE);
-	}
-}
-
-// FUNCTION: GAMEMD 0x00789B60
-bool __fastcall FUN_00789B60(void)
-{
-	Wstring password;
-	if (Options.ScreenWidth >= 1024) Session.WOLLimitResolution = false;
-	CreateGameDialogControl control(Session.WOLLimitResolution, Game::ObserverMode == 1);
-	g_GameStartRequested = false;
-	if (Is_Internal_Session()) {
-		g_MaxPlayers = 2;
-	} else {
-		Darken_Surface(NULL, true);
-		if (Run_Dialog_Control(0xC3, WOL_New_Game_Dialog_Proc, &control) == IDCANCEL) return false;
-		password = control.Text;
-		password.replace(" ", "_");
-	}
-	g_pChat->RequestChannelLeave();
-	Channel channel;
-	memset(&channel, 0, sizeof(channel));
-	sprintf((char *)channel.name, "%s's_game", g_NickName.c_str());
-	channel.type = 41;
-	channel.minUsers = 1;
-	bool few = g_MaxPlayers < 2;
-	if (few) g_MaxPlayers = 6;
-	strcpy((char *)channel.key, password.get());
-	channel.maxUsers = g_MaxPlayers;
-	char user_options[80];
-	memset(user_options, 0, sizeof(user_options));
-	Encode_Channel_ExInfo(user_options);
-	user_options[40] = 0;
-	strcpy((char *)channel.exInfo, user_options);
-	if (Is_WDT_Session()) {
-		channel.tournament = 1;
-		channel.reserved |= 0x1000;
-	} else if (Is_Internal_Session()) {
-		if (FUN_0077CF60()) channel.tournament = 0;
-		else channel.tournament = 1;
-		channel.reserved |= 0x800;
-	} else {
-		channel.tournament = control.Flag10;
-		if (control.Flag11) channel.reserved |= 0x100;
-		Session.WOLLimitResolution = control.Flag12;
-		if (control.Flag12) channel.reserved |= Options.ScreenWidth == 800 ? 0x400 : 0x200;
-	}
-	channel.reserved += g_CurrentLobby;
-	Leave_Channel(0xC0, false);
-	Session.MPGameMode = First_Game_Mode();
-	Session.Options.MPModeIndex = Session.MPGameMode->MPModeIndex;
-	Session.MPGameMode->vt_entry_20();
-	Set_Scenario_Info_From_Index(0);
-	Clear_Vector(&Session.Players);
-	Clear_Slot_Lists();
-	Reset_Slots();
-	NodeNameType * who = new NodeNameType;
-	memset(who, 0, sizeof(NodeNameType));
-	WideWstring name = Wstring_To_Wide(g_NickName);
-	wcscpy(who->Name, name.get());
-	WOLOptionsClass options;
-	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(g_NickName);
-	else profile = DAT_00B75E48;
-	if (profile.Get()) {
-		Session.Set_Side(profile->Country, false);
-		Session.Set_Color(profile->Field20, false);
-	}
-	Session.Start = -1;
-	Session.InitialStart = -2;
-	who->Set_Country(Session.Chosen_House());
-	who->Set_Color(Session.Chosen_Color());
-	who->Set_Start(-2);
-	who->Set_Team(-2);
-	who->Slot.Unknown77 = 1;
-	who->Slot.SpectatorFlag = 0;
-	DAT_008316A4 = 7;
-	Game::ObserverMode = control.Flag13;
-	Update_Observer_Buttons(0);
-	if (Game::ObserverMode) {
-		DAT_008316A4 = 0;
-		who->Slot.SpectatorFlag = -1;
-		who->Set_Country(-3);
-	}
-	Session.Players.Add(who);
-	Seat_First_Player(0);
-	wcscpy(Session.GameName, name.get());
-	HRESULT result = g_pChat->RequestChannelCreate(&channel);
-	bool bad_key = result == 0x800401F8;
-	if (bad_key) {
-		ODMessageBox(Wonline_Text("TXT_BAD_CHANKEY", 0x2E0D), 0, FUN_0077D710, false);
-		Close_Wonline_Wait(0x80);
-		return false;
-	}
-	bool failed = result != 0;
-	if (failed) {
-		ODMessageBox(Wonline_Text("TXT_CANTCREATE_CHAN", 0x2E13), 0, FUN_0077D710, false);
-		Close_Wonline_Wait(0x80);
-		return false;
-	}
-	WideWstring title(Wonline_Text("GUI:CreatingChannel", 0x2E1B));
-	Show_Wait_Window(4, title, false);
-	Close_Wonline_Wait(0x80);
-	Show_Wait_Window(4, title, true);
-	int index = Player_Name_To_Index(g_NickName);
-	bool missing = index < 0;
-	if (missing) return false;
-	User * user = NULL;
-	g_UserList.getPointer(&user, index);
-	who->Address = FUN_0077D720(user);
-	Show_Game_Options();
-	return true;
-}
-
-Wstring __fastcall Wide_To_7_Bit(WideWstring const & text);
-
-// FUNCTION: GAMEMD 0x0077E430
-void Encode_Game_Options(char * out)
-{
-	static char player_options[512];
-	wchar_t const * description = Session.Options.ScenarioDescription;
-	Wstring name = description ? Wide_To_7_Bit(description) : "";
-	int value = Session.ScenarioMaxPlayers;
-	sprintf(out, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%s,%s:",
-		Seed, Options.GameSpeed, Session.Options.GameSpeed, Session.Options.Credits,
-		Session.Options.UnitCount, Session.Options.ShortGame, Session.Options.SWAllowed,
-		Session.Options.BuildOffAlly, Session.Options.MCVRedeploy, Session.Options.Goodies,
-		Session.Options.MPModeIndex, Options.CampDifficulty, name.get(), value,
-		Session.ScenarioIsOfficial, Session.ScenarioFileLength, Session.ScenarioFileName, Session.ScenarioDigest);
-	memset(player_options, 0, sizeof(player_options));
-	for (int i = 0, count = Session.Players.Count(); i < count; i++) {
-		NodeNameType * entry = Session.Players[i];
-		int country = entry->Get_Country();
-		int color = entry->Get_Color();
-		int start = entry->Get_Start();
-		int team = entry->Get_Team();
-		int address = 0;
-		int firewall = 0;
-		int port_base = 0;
-		for (int j = 0; j < 8; j++) {
-			const wchar_t * slot_name = Session.Slots[j]->Name;
-			char * player_name = FUN_007350C0(Session.Players[i]->Name);
-			if (stricmp(player_name, FUN_007350C0(slot_name)) == 0) {
-				NetNumType net;
-				NetNodeType node;
-				unsigned short socket;
-				Session.PlayerLocalAddress[j].Get_Address(net, node, &socket);
-				memcpy(&address, node, sizeof(address));
-				firewall = Session.PlayerFirewall[j];
-				port_base = Session.PlayerPortBase[j];
-				break;
-			}
-		}
-		Wstring text(Wstring_Narrow(Session.Players[i]->Name));
-		sprintf(player_options + strlen(player_options), "%s,%d,%d,%d,%d,%x,%x,%x,",
-			text.get(), country, color, start, team, address, firewall, port_base);
-	}
-	player_options[strlen(player_options) - 1] = ':';
-	strcat(player_options, "@:");
-	for (int k = 0; k < 8; k++) {
-		sprintf(player_options + strlen(player_options), "%d,%d,%d,%d,%d,",
-			Session.Options.AISlots.Difficulties[k], Session.Options.AISlots.Countries[k],
-			Session.Options.AISlots.Colors[k], Session.Options.AISlots.Starts[k], Session.Options.AISlots.Allies[k]);
-	}
-	strcat(out, player_options);
-}
-
-// FUNCTION: GAMEMD 0x007A2330
-void __fastcall Apply_Endpoint_Map(char * options) {
-	char buffer[256];
-	strcpy(buffer, options);
-	char * name = strtok(buffer, ":,");
-	char * country_text = strtok(NULL, ",");
-	int country = atol(country_text);
-	char * color_text = strtok(NULL, ",");
-	int color = atol(color_text);
-	char * ip = strtok(NULL, ",");
-	char * second = strtok(NULL, ",");
-	char * third = strtok(NULL, ",");
-	Set_Player_Endpoint(name, ip, (unsigned long)second, (unsigned long)third);
-	Assign_House_And_Color(name, country, color, -2, -2);
-	char * name2 = strtok(NULL, ",");
-	char * country2_text = strtok(NULL, ",");
-	int country2 = atol(country2_text);
-	char * color2_text = strtok(NULL, ",");
-	int color2 = atol(color2_text);
-	char * ip2 = strtok(NULL, ",");
-	char * second2 = strtok(NULL, ",");
-	char * third2 = strtok(NULL, ",");
-	Set_Player_Endpoint(name2, ip2, (unsigned long)second2, (unsigned long)third2);
-	Assign_House_And_Color(name2, country2, color2, -2, -2);
-	RandomMapGen.SeedData.NumPlayers = 4;
-	strcpy(Session.ScenarioFileName, "RandMap.Sed");
-	Session.Options.ScenarioIndex = -1;
-	HWND dialog = WS_Find_Dialog(0x11F);
-	Do_Random_Map(dialog, FUN_0077D710);
-	RandomMapGen.SeedData.Save("RandMap.Sed");
-	bool found = false;
-	int index;
-	for (index = 0; index < Session.Scenarios.Count(); index++) {
-		if (Session.Scenarios[index]->Is_Random_Map()) {
-			found = true;
-			break;
-		}
-	}
-	char * digest = CalcRandomMapDigest();
-	if (!found) {
-		MultiMission * map = new MultiMission("RandMap.Sed", RandomMapGen.SeedData.MapDescription, digest, true, NULL, 2, 4);
-		Session.Scenarios.Add(map);
-	} else {
-		Session.Scenarios[index]->Set_Digest(digest);
-		Session.Scenarios[index]->Set_Description(RandomMapGen.SeedData.MapDescription);
-	}
-	delete digest;
-	if (Set_Scenario_Info_From_Index(index) == true) {
-		Session.Options.ScenarioIndex = index;
-	}
 }
 
 char g_GameServerHost[128];

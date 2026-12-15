@@ -18312,7 +18312,7 @@ address,name,result,size,source,symbol
 0x00786EF0,FUN_00786EF0,MATCH,276,src/wonline.cpp,?FUN_00786EF0@@YI_NXZ
 0x00787010,Login_WOL,MATCH,1882,src/wonline.cpp,?Login_WOL@@YIHXZ
 0x00797C20,Init_WDT_Sounds,MATCH,1268,src/wonline.cpp,?Init_WDT_Sounds@@YIXXZ
-0x00798120,_$E367,MATCH,28,src/wonline.cpp,_$E367
+0x00798120,_$E372,MATCH,28,src/wonline.cpp,_$E372
 0x00787770,Join_WOL_Lobby,MATCH,2568,src/wonline.cpp,?Join_WOL_Lobby@@YIHPAUHWND__@@_N@Z
 0x00788180,Pick_Lobby,MATCH,1412,src/wonline.cpp,?Pick_Lobby@@YIH_N@Z
 0x00788710,Leave_Channel,MATCH,237,src/wonline.cpp,?Leave_Channel@@YI_NHH@Z
