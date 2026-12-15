@@ -146,38 +146,6 @@ def order_globals_storage(raw, entries, *, combined=False):
     return reorder(raw, bindings, (0x008B40C8, 0x00A8EDDD, size), spans)
 
 
-def order_house_window(raw, rows):
-    """Recover the House run from RAD_90 through the AI guard in a fixed-size block."""
-    start, end = 0x00A8EF58, 0x00A8F040
-    entries = [(va, size, name) for va, size, name, owner in rows if owner == "house.obj"]
-    if (len(entries) != 23 or any(owner != "house.obj" and va < end and va + size > start
-                                 for va, size, _, owner in rows)):
-        return raw
-    # DAT_0089C374 belongs much earlier in the CD. DAT_00A8F040 follows
-    # the guard but lies past the compiled end when the two offset tables
-    # and BuildChoice retain their existing spacing. Keep the two separate
-    # globals in the leading slots, outside the contiguous retail run.
-    prefix = {0x0089C374: ("?DAT_0089C374@@3PAVHouseClass@@A", 0),
-              0x00A8F040: ("?DAT_00A8F040@@3HA", 8)}
-    bindings = {}
-    for va, width, name in entries:
-        if va in prefix:
-            expected, offset = prefix[va]
-            if name != expected or width != 4:
-                return raw
-        elif start <= va < va + width <= end:
-            offset = va - start + 16
-        else:
-            return raw
-        if width <= 0 or offset % min(width & -width, 8):
-            return raw
-        bindings[name] = (offset, width)
-    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (16, 8)
-            or bindings.get("_LEVEL_LEPTON_H") != (240, 4)):
-        return raw
-    return reorder(raw, bindings, (0, 248, 248))
-
-
 def order_cost_storage(raw, rows):
     """Keep both full-width Draw_Cost buffers and their geometry initializers separate."""
     start, end = 0x008A0868, 0x008A0924
@@ -1430,7 +1398,6 @@ FULL_BLOCKS = {
     "ddraw.obj": (0x89F978, 0x8A00B4, 1848),
     "dsurface.obj": (0x8A0928, 0x8A0E14, 1263),
     "gscreen.obj": (0xA8EED8, 0xA8EF58, 132),
-    "house.obj": (0xA8EF58, 0xA8F044, 248),
     "init.obj": (0xA8F2E0, 0xA8F7D9, 1269),
     "ion.obj": (0xA9F9A8, 0xA9FAD2, 312),
     "nullmgr.obj": (0xAC1270, 0xAC1348, 216),
@@ -1445,9 +1412,6 @@ def complete_block(raw, entries, owner):
     for va, width, name in entries:
         if owner == "abstract.obj" and name in ("_CELL_NONE", "_COORD_NONE"):
             width = 4 if name == "_CELL_NONE" else 12
-        # Retain the House pointer until its earlier owner is restored.
-        if owner == "house.obj" and (va, width, name) == (0x89C374, 4, "?DAT_0089C374@@3PAVHouseClass@@A"):
-            va = 0xA8EF9C
         if owner == "init.obj":
             if va == 0xA8F2F8:
                 width = 4
@@ -1631,15 +1595,6 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             continue
         reordered = original
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
-        if (path.name == "house.obj" and extent is None
-                and data_start + raw_size <= 0x00A8EF58 < 0x00A8F040 <= data_start + virtual_size):
-            ordered = order_house_window(original, rows)
-            if ordered != original:
-                target = out / "retail-bss" / path.name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(ordered)
-                staged.append(target)
-                continue
         # Placement widths include trailing alignment. The two local static
         # guards and the boolean flags in these blocks each occupy one byte.
         if extent and path.name in ("logic.obj", "mainloop.obj", "scenario.obj"):

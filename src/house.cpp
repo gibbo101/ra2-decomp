@@ -786,8 +786,6 @@ DiffType HouseClass::Assign_Handicap(DiffType handicap)
 	return(old);
 }
 
-HouseClass * DAT_0089C374;
-
 // FUNCTION: GAMEMD 0x004F7140
 HouseClass::~HouseClass(void)
 {
@@ -835,8 +833,8 @@ HouseClass::~HouseClass(void)
 	TagPtrTracker.Delete(this);
 	ObjectPtrTracker.Delete(this);
 
-	if (DAT_0089C374 == this) {
-		DAT_0089C374 = NULL;
+	if (UnusedHouse == this) {
+		UnusedHouse = NULL;
 	}
 
 	Houses.Delete(this);

@@ -597,37 +597,37 @@ class NativeBSSTests(unittest.TestCase):
         wrong = {**bindings, names[60]: (0x00B730EC, 514)}
         self.assertEqual(order_window_storage(raw, wrong), raw)
 
-    def test_house_window_preserves_external_slots_and_extent(self):
-        from native_bss import order_house_window
-
-        rows = [(0x0089C374, 4, "?DAT_0089C374@@3PAVHouseClass@@A", "house.obj"),
-                (0x00A8F040, 4, "?DAT_00A8F040@@3HA", "house.obj")]
-        cursor = 0x00A8EF58
-        widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4)
-        names = {0: "_RAD_90", 19: "_LEVEL_LEPTON_H"}
-        for i, width in enumerate(widths):
-            if width % 8 == 0:
-                cursor = (cursor + 7) & ~7
-            rows.append((cursor, width, names.get(i, f"_item{i}"), "house.obj"))
-            cursor += width
-        self.assertEqual(cursor, 0x00A8F040)
-        layout = {name: va - 0x00A8EF58 + 16 for va, _, name, _ in rows[2:]}
-        layout.update({rows[0][2]: 0, rows[1][2]: 8})
-        writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(248), list(layout), False))
-        raw = bytearray(writer.build())
-        table, = struct.unpack_from("<I", raw, 8)
-        struct.pack_into("<I", raw, 40, 0)
-        for index, name, *_ in read_symbols(raw):
-            if name in layout:
-                offset = {16: 24, 24: 16}.get(layout[name], layout[name])
-                struct.pack_into("<IhH", raw, table + 18 * index + 8, offset, 1, 0)
-        raw = bytes(raw)
-        fixed = order_house_window(raw, rows)
-        self.assertEqual({s.name: s.value for s in CoffObject(fixed).symbols if s.name in layout}, layout)
-        self.assertEqual(CoffObject(raw).sections, CoffObject(fixed).sections)
-        self.assertEqual(order_house_window(raw, rows[1:]), raw)
-        self.assertEqual(order_house_window(raw, rows + [(0x00A8EF60, 4, "_other", "other.obj")]), raw)
+    def test_house_extent_leaves_only_alignment_after_cell_none(self):
+        # The last dword in Base is no longer a definition in House.
+        # Match the VC6 offsets to the CD order, including the final dword.
+        offsets = (56, 48, 96, 0, 112, 160, 168, 64, 40, 224, 216, 144, 228, 88, 32, 128, 200, 232, 136, 236, 120, 116)
+        widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4, 4)
+        names = {0: "_RAD_90", 2: "_RECT_NONE", 4: "_CELL_NONE", 5: "_CELL_LEPTON_DIAG", 21: "?DAT_00A8F040@@3HA"}
+        fields = [(names.get(i, f"_item{i}"), offset) for i, offset in enumerate(offsets)]
+        raw = self.dialog_object(fields, 240)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            obj = root / "house.obj"
+            obj.write_bytes(raw)
+            paths = SimpleNamespace(ROOT=Path(__file__).resolve().parents[2], RETAIL=obj, TOTALS=obj)
+            image = SimpleNamespace(by_name={".data": (0x00810000, 0x400000, 0, 0x70000)})
+            symbols = [(".data", 0x0089C374, 4, "?UnusedHouse@@3PAVHouseClass@@A", "bss", "base.obj")]
+            cursor = 0x00A8EF58
+            for (name, _), width in zip(fields, widths):
+                if width % 8 == 0:
+                    cursor = (cursor + 7) & ~7
+                symbols.append((".data", cursor, width, name, "bss", obj.name))
+                cursor += width
+            with patch("native_bss.paths", paths), patch("native_bss.Retail", return_value=image):
+                result, = stage([obj], root, root / "out", {"symbols": symbols})
+                fixed = CoffObject(result.read_bytes())
+                self.assertEqual(len(fixed.sections[0].data), 236)
+                self.assertEqual({s.name: s.value for s in fixed.symbols if s.section == 1 and s.name != ".bss"},
+                                 {name: va - 0x00A8EF58 for _, va, _, name, _, _ in symbols[1:]})
+                self.assertEqual(fixed.sections[1], CoffObject(raw).sections[1])
+                self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols[:-1]}), [obj])
+                symbols.append((".data", 0x00A8EF9C, 4, "_other", "bss", "other.obj"))
+                self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols}), [obj])
 
     @staticmethod
     def dialog_object(fields, size):
