@@ -11,22 +11,16 @@ from place_reconstructed import Object
 
 BOUNCE_SCALE = "__real@4@3fef8000800000000000"
 ANIM_SCALE = "__real@4@3fef8000800080008000"
-VOLUME_SCALE = "?DAT_007EAAE0@@3MB"
-HOUSE_SCALE = "__real@4@3ff8a3d70a0000000000"
 MAPGEN_LITERALS = (
     ("?Get_Angle_Score@MapRegionClass@@QAENABVCell@@0N@Z", 0x0058C7D2, 0x007ED6A8,
      "__real@8@4000a000000000000000", "_?_random_weight@?1??Get_Angle_Score@MapRegionClass@@QAENABVCell@@0N@Z@4NB"),
     ("?Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z", 0x0059E375, 0x007ED778,
      "__real@8@3ffeb333333333333000", "_?_raise_chance@?1??Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z@4NB"),
 )
-# The two array entries describe every non-debug incoming relocation to the
-# retired symbols. The original uses the surviving copy at each site.
 SHARED = (
     ("bounce.obj", BOUNCE_SCALE, "anim.obj", ANIM_SCALE, 0x007E3560,
      "bounce.obj", "?Init@BounceClass@@QAEXABVCoord@@NNNABVVector3@@N@Z",
      (0x004398A9, 0x004398BA, 0x004398C8), True),
-    ("globals.obj", VOLUME_SCALE, "house.obj", HOUSE_SCALE, 0x007EAAE0,
-     "voc.obj", "?Read_INI@VocEntry@@QAE_NAAVINIClass@@@Z", (0x00750509, 0x007505A4), False),
 )
 
 

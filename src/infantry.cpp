@@ -151,6 +151,8 @@ DoStruct const InfantryClass::MasterDoControls[] = {
 	{true, false, false, 1}, // SecondaryProne
 };
 
+extern int const DAT_007EB024 = 16;
+
 // FUNCTION: GAMEMD 0x00517A50
 InfantryClass::InfantryClass(InfantryTypeClass const * type, HouseClass * house) :
 	BASECLASS(house),
