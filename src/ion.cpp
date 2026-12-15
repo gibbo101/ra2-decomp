@@ -900,7 +900,7 @@ void FUN_0053B560(void)
 done:;
 }
 
-extern int DAT_007F5BFC;
+extern const int DAT_007F5BFC;
 
 // FUNCTION: GAMEMD 0x0053B780
 void __fastcall FUN_0053B780(DSurface * surface)

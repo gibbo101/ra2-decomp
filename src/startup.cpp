@@ -594,7 +594,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 	}
 }
 
-extern int SidebarWidth;
+extern const int SidebarWidth;
 namespace Powerups { extern bool Naval[19]; }
 int Get_Performance_Profile(void);
 extern "C" void __cdecl set_control_word(void);

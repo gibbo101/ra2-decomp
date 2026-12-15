@@ -497,7 +497,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_comdats
     import native_cpu_data
     import native_fastmath
-    import native_readonly_data
     import native_readonly_literals
     import native_startup
     import native_voc
@@ -526,7 +525,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
                   native_wol_bss.has_late_storage(p.read_bytes()) for p in objects)
     objects = native_cpu_data.stage(objects, out, read_retail, compact=compact)
     objects = native_fastmath.stage(objects, out)
-    objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
     return objects

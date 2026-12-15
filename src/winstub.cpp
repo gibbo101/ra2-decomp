@@ -572,7 +572,7 @@ int __fastcall OwnerDraw::ServiceIMEMessage(HWND hwnd, UINT message, WPARAM wPar
 	return(0);
 }
 
-extern int WideScreenThreshold;
+extern const int WideScreenThreshold;
 void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool flag);
 extern Rect __fastcall Get_Title_Screen_Area(void);
 

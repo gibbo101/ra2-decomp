@@ -636,7 +636,7 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 
 #include "filesystem.h"
 
-extern int SidebarWidth;
+extern const int SidebarWidth;
 Rect Get_Title_Screen_Area(void);
 void Relayout_Interface_Art(int width, int height);
 HWND WS_Next_Lower_Dialog(HWND window);

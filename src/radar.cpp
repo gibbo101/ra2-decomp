@@ -181,7 +181,7 @@ void RadarClass::Queue_Next_Movie(void)
 #undef LoadString
 #include "stringtable.h"
 
-extern int SidebarWidth;
+extern const int SidebarWidth;
 class SHPStruct;
 extern SHPStruct * RadarAnimShape;
 char const * BriefingButtonShapeName = "DIPLOBTN.SHP";

@@ -321,7 +321,7 @@ bool TabClass::Activate(int control)
 
 
 extern Rect * DAT_00B0FC58;
-extern int DAT_007F5BFC;
+extern const int DAT_007F5BFC;
 extern int AttackMoveCommandIndex;
 extern int BeaconCommandIndex;
 extern int CheerCommandIndex;

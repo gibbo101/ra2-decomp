@@ -226,7 +226,7 @@ CRCEngine Object_CRCs(void)
 #include "theme.h"
 
 extern bool UserInputLocked;
-extern int SidebarWidth;
+extern const int SidebarWidth;
 extern DynamicVectorClass<BuildingClass *> DAT_008B41E0;
 bool __fastcall Prep_For_Side(int side);
 Rect __fastcall Get_Title_Screen_Area(void);

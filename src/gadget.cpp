@@ -20,8 +20,8 @@ GadgetClass * GadgetClass::Focused = NULL;
 // SYNTHETIC: GAMEMD 0x004E12B0 SYMBOL
 // _$E2
 
-extern int WideScreenThreshold;
-extern int DAT_007F5BF4;
+extern const int WideScreenThreshold;
+extern const int DAT_007F5BF4;
 GadgetClass * DAT_008B3E94 = NULL;
 
 // FUNCTION: GAMEMD 0x004E12D0

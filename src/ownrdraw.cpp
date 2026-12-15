@@ -3109,7 +3109,7 @@ void Audio_Update(void);
 int FUN_0060A230(HWND window);
 int FUN_0060A300(HWND window);
 extern Rect *DAT_00B0FC28;
-extern int DAT_007F5BE4;
+extern const int DAT_007F5BE4;
 // A piece's slide phase at a step: -1 before it starts, -2 once its six frames are done.
 static inline int Slide_Phase(int delta)
 {
@@ -3461,9 +3461,9 @@ void FUN_006084A0(HWND dialog)
 	}
 }
 
-extern int DAT_007F5BE0;
-extern int DAT_007F5BE4;
-extern int WideScreenThreshold;
+extern const int DAT_007F5BE0;
+extern const int DAT_007F5BE4;
+extern const int WideScreenThreshold;
 
 inline int Get_Layout_Dialog_Type(HWND dialog)
 {
@@ -4300,8 +4300,8 @@ void __fastcall FUN_0060AF40(HWND dialog)
 	EnumChildWindows(dialog, OwnerDraw::InitCompactDialogControlsProc, 0);
 }
 
-extern int DAT_007F5BE4;
-extern int DAT_007F5BF0;
+extern const int DAT_007F5BE4;
+extern const int DAT_007F5BF0;
 
 inline int Centre_Y(int span, bool compact)
 {
@@ -4338,7 +4338,7 @@ void __fastcall FUN_0060AF50(HWND window, Rect *rect)
 
 extern Rect *DAT_00B0FC28;
 extern Rect *DAT_00B0FC50;
-extern int SidebarWidth;
+extern const int SidebarWidth;
 
 #include "msanim.h"
 namespace OwnerDraw {
@@ -4617,7 +4617,7 @@ bool __fastcall FUN_0060B880(HWND dialog, HWND control)
 }
 
 
-extern int DAT_007F5BEC;
+extern const int DAT_007F5BEC;
 
 inline bool Is_Multiplayer_Lobby(int type)
 {
@@ -10174,9 +10174,9 @@ BOOL CALLBACK FUN_0060F320(HWND edit, LPARAM lparam);
 void __fastcall FUN_0060CF00(HWND dialog);
 void __fastcall Resize_Dialogs(HWND window);
 void __fastcall Center_Window_Within_Window(HWND window);
-extern int DAT_007F5BE0;
+extern const int DAT_007F5BE0;
 
-extern int DAT_007F5BEC;
+extern const int DAT_007F5BEC;
 namespace UI { void __fastcall RegisterWindow(HWND window, int type); }
 
 // FUNCTION: GAMEMD 0x00622820
@@ -10195,7 +10195,7 @@ void __fastcall UI::RegisterWindow(HWND window, int type)
 	FUN_0060CDB0(window);
 	FUN_0060AF40(window);
 	if (OwnerDraw::TrySetDialogLayoutBand1(window)) {
-		int layout[2] = { DAT_007F5BE0, DAT_007F5BEC };
+		int const layout[2] = { DAT_007F5BE0, DAT_007F5BEC };
 		OwnerDraw::UpdateControlPosition(window, (LPARAM)layout);
 	} else {
 		OwnerDraw::TrySetDialogLayoutBand2(window);
