@@ -85,6 +85,9 @@ namespace Unsorted { }
 #include "tube.hh"
 #include "lightstorm.h"
 
+char const * const UnitClass::INI_NAME = "Units";
+extern int const UnitCompositeBaseHeight = 16;
+
 
 
 
@@ -1974,15 +1977,15 @@ void UnitClass::Unit_Blit_Voxel(Surface * surface, Point2D drawpoint, Rect clipr
 	Rect rect(UnitCompositeDirtyRect.X + drawpoint.X - 128,
 		UnitCompositeDirtyRect.Y + drawpoint.Y - 128,
 		UnitCompositeDirtyRect.Width, UnitCompositeDirtyRect.Height);
-	if (fudge && UnitCompositeDirtyRect.Height > 16) {
+	if (fudge && UnitCompositeDirtyRect.Height > UnitCompositeBaseHeight) {
 		Rect source_rect = UnitCompositeDirtyRect;
-		rect.Height = UnitCompositeDirtyRect.Height - 16;
+		rect.Height = UnitCompositeDirtyRect.Height - UnitCompositeBaseHeight;
 		source_rect.Height = rect.Height;
 		Bit_Blit(*surface, cliprect, rect, *LogicalSurface, LogicalSurface->Get_Rect(), source_rect, *blitter, Get_Z_Adjust() - 5, ZGRAD_GROUND, brightness, tint, predoffset);
 		rect.Y += rect.Height;
 		source_rect.Y += rect.Height;
-		rect.Height = 16;
-		source_rect.Height = 16;
+		rect.Height = UnitCompositeBaseHeight;
+		source_rect.Height = UnitCompositeBaseHeight;
 		Bit_Blit(*surface, cliprect, rect, *LogicalSurface, LogicalSurface->Get_Rect(), source_rect, *blitter, Get_Z_Adjust(), ZGRAD_90DEG, brightness, tint, predoffset);
 	} else {
 		Bit_Blit(*surface, cliprect, rect, *LogicalSurface, LogicalSurface->Get_Rect(), UnitCompositeDirtyRect, *blitter, Get_Z_Adjust(), Get_Z_Gradient(), brightness, tint, predoffset);
@@ -5501,7 +5504,6 @@ DirType UnitClass::Turret_Facing(void) const
 
 // TEMPLATE: GAMEMD 0x00746EA0
 // ?Is_Archive_Same@?$IndexClass@HPAUEntry@StaticBufferClass@@@@ABE_NABH@Z
-char const * const UnitClass::INI_NAME = "Units";
 
 int UnitClass::Visceroid_Fire_List[FACING_COUNT] = { 100, 105, 110, 115, 120, 125, 90, 95 };
 
