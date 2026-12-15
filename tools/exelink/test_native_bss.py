@@ -717,6 +717,47 @@ class NativeBSSTests(unittest.TestCase):
                     {**bindings, "25": (0x00B77F70, 4)}):
             self.assertEqual(worlddom_bindings(bad), (bad, None))
 
+    def test_leading_unnamed_span_is_part_of_the_checked_extent(self):
+        original = fixture()
+        bindings = {"_first": (0x900014, 4), "_second": (0x900008, 4)}
+        extent = (0x900000, 0x900018, 8)
+        spans = ((0x90000C, 0x900014), (0x900000, 0x900008))
+        before = CoffObject(original)
+        after = CoffObject(reorder(original, bindings, extent, spans))
+        self.assertEqual(len(after.sections[0].data), 24)
+        self.assertEqual(after.sections[1:], before.sections[1:])
+        self.assertEqual({s.name: s.value for s in after.symbols if s.name in bindings},
+                         {"_first": 20, "_second": 8})
+        self.assertEqual(reorder(original, bindings, extent, spans[:1]), original)
+        self.assertEqual(reorder(original, bindings, extent, spans + ((0x900004, 0x900008),)), original)
+        self.assertEqual(reorder(original, bindings, reserved=spans), original)
+
+    def test_leading_span_checks_file_bytes_before_the_first_label(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "data/native_bss_extents.csv").touch()
+            (root / "data/native_bss_unnamed.csv").write_text(
+                "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
+                "sample.obj,0x900000,0x900010,8,0x900000:0x900008\n", encoding="ascii")
+            obj = root / "sample.obj"
+            obj.write_bytes(fixture())
+            symbols = [(".data", 0x900008, 4, "_second", "bss", obj.name),
+                       (".data", 0x90000C, 4, "_first", "bss", obj.name)]
+            files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
+            image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
+                                    fill=lambda _, size: bytes(size))
+            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+                def run(rows):
+                    return stage([obj], root, root / "stage", {"symbols": rows})
+
+                result, = run(symbols)
+                self.assertEqual(len(CoffObject(result.read_bytes()).sections[0].data), 16)
+                for kind in ("global", "bss"):
+                    self.assertEqual(run(symbols + [(".data", 0x900004, 4, "_other", kind, "x.obj")]), [obj])
+                image.fill = lambda a, n: b"\x01" * n
+                self.assertEqual(run(symbols), [obj])
+
     def test_keeps_a_verified_unnamed_span_without_inventing_symbols(self):
         original = fixture()
         bindings = {**BINDINGS, "_first": (0x901004, 4)}

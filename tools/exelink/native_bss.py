@@ -474,6 +474,14 @@ def order_surface_colors(raw, entries):
     return reorder(raw, bindings, (0, 1267, 1267))
 
 
+def block_start(bindings, reserved):
+    """Include any audited unnamed prefix in both the CD and COFF range checks."""
+    first = min(address for address, _ in bindings.values())
+    if reserved:
+        first = min(first, min(start for start, _ in reserved))
+    return first
+
+
 def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
@@ -510,7 +518,7 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False):
     if any(r.symbol == section_symbol for s in obj.sections for r in s.relocs):
         return raw
 
-    origin = min(address for address, _ in bindings.values())
+    origin = block_start(bindings, reserved)
     alignment = section_alignment(raw, section.number)
     end = extent[1] if extent is not None and reserved else max(
         address + width for address, width in bindings.values())
@@ -1228,9 +1236,9 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
         entries = block_entries(original, entries, extent)
         raw_end = data_start + raw_size
         if len(entries) >= 2:
-            begin = min(address for address, _, _ in entries)
-            end = extent[1] if reserved else max(address + size for address, size, _ in entries)
             bindings = {name: (address, size) for address, size, name in entries}
+            begin = block_start(bindings, reserved)
+            end = extent[1] if reserved else max(address + size for address, size, _ in entries)
             if path.name == "worlddom.obj" and extent is None:
                 bindings, extent = worlddom_bindings(bindings)
             overlap = any(va < end and va + size > begin and owner != path.name
