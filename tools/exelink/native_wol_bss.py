@@ -38,13 +38,19 @@ def order_run(slots, alignment):
     return positions
 
 
-def wide_positions(slots):
+def wide_positions(slots, extent):
     """Keep the wait, chat, channel and player runs at their CD distances from ChanListQueue."""
-    # The locale dictionary follows the channel queue at offset 12800.
-    # Preserve the detached timer and the entire guard through the OLE slot.
+    # Identify the detached OnPublicGameOptions timer and byte guard,
+    # the adjacent records and the unbound OLE initializer before moving them.
     origin = 0xB76520 - 12800
-    fixed = {0xB78608: (1848, 8), 0xB78600: (13632, 1), 0xB76AF0: (13633, 3),
-             0xB76AF4: (13636, 4), 0xB76188: (13640, 12), 0: (13652, 4)}
+    if extent == 18596:
+        timer, guard = 1552, 13624
+    elif extent == 18604:
+        timer, guard = 1848, 13632
+    else:
+        return {}
+    anchors = {0xB78608: (timer, 8), 0xB78600: (guard, 1), 0xB76AF0: (guard + 1, 3),
+               0xB76AF4: (guard + 4, 4), 0xB76188: (guard + 8, 12), 0: (guard + 20, 4)}
     widths = {0xB73684: 72, 0xB73BE8: 268, 0xB73E40: 4, 0xB73E44: 8192,
               0xB75E58: 260, 0xB76520: 12, 0xB766C0: 512, 0xB76E40: 2368,
               0xB77900: 12, 0xB77AD0: 512, 0xB785C0: 64, 0xB78620: 512}
@@ -56,13 +62,11 @@ def wide_positions(slots):
         if va < end or size <= 0 or size != widths.pop(va, size):
             return {}
         end = va + size
-        if va in fixed:
-            if (offset, size) != fixed.pop(va):
-                return {}
-        elif (0xB73680 <= va < 0xB766C0 and va != 0xB73BE8) or 0xB76AC0 <= va < 0xB77AD0:
+        if va in anchors and (offset, size) != anchors.pop(va):
+            return {}
+        if 0xB73680 <= va < 0xB77AD0 and va != 0xB73BE8:
             offset = va - origin
-        elif (0xB766C0 <= va < 0xB76AC0 or 0xB77AD0 <= va < 0xB77EB0
-              or va in (0xB73BE8, 0xB785C0, 0xB78620)):
+        elif 0xB77AD0 <= va < 0xB77EB0 or va in (0, 0xB73BE8, 0xB785C0, 0xB78600, 0xB78608, 0xB78620):
             pending.append((va, size))
             continue
         else:
@@ -70,23 +74,29 @@ def wide_positions(slots):
         if offset in retained:
             return {}
         retained[offset] = va, size
-    if widths or fixed or sum(size for _, size in slots.values()) != 18510:
+    if widths or anchors or sum(size for _, size in slots.values()) != 18510:
         return {}
 
-    # The guard splits the selection array's CD span. Place the larger
-    # displaced buffers first and keep the smaller records in CD order.
-    pending.sort(key=lambda item: -item[1] if item[1] > 8 else 0)
+    # The 512-byte error and key buffers fit before the wait globals
+    # and in the temporary channel span. Keep small records in CD order.
+    pending.sort(key=lambda item: -item[1] if item[1] > 4 else 0)
     result = {}
+    gaps = []
     cursor = 0
-    for limit in [*sorted(retained), 18604]:
-        if limit - cursor >= 8:
+    for limit in [*sorted(retained), extent]:
+        if limit - cursor > 4:
             cursor = fill_window(cursor, limit, pending, result)
         if not 0 <= limit - cursor <= 4:
             return {}
+        if cursor < limit:
+            gaps.append((cursor, limit))
         if limit in retained:
             va, size = retained[limit]
             result[va] = limit
             cursor = limit + size
+    # Only the remaining small definitions need inter-record alignment space.
+    for start, limit in reversed(gaps):
+        fill_window(start, limit, pending, result)
     return {} if pending else result
 
 
@@ -107,11 +117,11 @@ def fill_window(cursor, limit, pending, result):
 
 
 def wide_order(symbols, ends, entries):
-    """Recognise the 18,604-byte layout with the timer at 1848 and the OLE slot at 13652."""
-    if len(symbols) != 236 or len(entries) != 235 or ends[-1] != 18604:
+    """Recognise the two WOL layouts with 235 known bindings and one OLE initializer."""
+    if len(symbols) != 236 or len(entries) != 235:
         return []
     bindings = {normal_name(name): (va, size) for va, size, name in entries}
-    # The OLE initializer has no CD binding. Its four-byte slot is immovable.
+    # The OLE initializer has no CD binding. Account for its full slot.
     bindings["?g_OLEInitializer@@3VOLEInitializer@@A"] = (0, 4)
     slots = {}
     members = {}
@@ -121,7 +131,7 @@ def wide_order(symbols, ends, entries):
             return []
         slots[va] = symbol.value, size
         members[va] = symbol
-    positions = wide_positions(slots)
+    positions = wide_positions(slots, ends[-1])
     return [(members[va], offset) for va, offset in positions.items()]
 
 
@@ -153,7 +163,12 @@ def order(raw, entries):
     table, = struct.unpack_from("<I", raw, 8)
     run = []
     ends = [s.value for s in symbols[1:]] + [len(section.data)]
-    if len(section.data) == 18604:
+    if len(section.data) in (18596, 18604):
+        # The empty OLE initializer has no CD address. Only repack its slot
+        # when its constructor and destructor take no address of the object.
+        ole = next((s for s in symbols if s.name == "?g_OLEInitializer@@3VOLEInitializer@@A"), None)
+        if ole and any(r.symbol == ole.index for sc in obj.sections for r in sc.relocs):
+            return raw
         positions = wide_order(symbols, ends, entries)
         if positions:
             for member, offset in positions:

@@ -31,7 +31,7 @@ class WolBssTests(unittest.TestCase):
             cursor += widths[positions.index(symbol.value)]
         self.assertEqual(cursor, sum(widths))
 
-    def test_wide_wol_keeps_the_queue_origin_and_detached_slots(self):
+    def test_wide_wol_restores_the_channel_and_player_runs(self):
         # CD runs of adjacent definitions. Each width excludes inter-run alignment.
         runs = {
             0xB73680: (4, 72, 32, 4, 4, 4, 12, 4, 12, 256, 4),
@@ -53,25 +53,36 @@ class WolBssTests(unittest.TestCase):
             0xB77E78: (20, 4, 4), 0xB77E98: (4,), 0xB77EA0: (4, 4, 4),
             0xB785C0: (64, 1), 0xB78608: (8,), 0xB78620: (512,),
         }
-        fixed = {0xB78608: 1848, 0xB78600: 13632, 0xB76AF0: 13633, 0xB76AF4: 13636,
-                 0xB76188: 13640, 0: 13652}
-        slots = {0: (13652, 4)}
+        for extent, timer, guard in ((18596, 1552, 13624), (18604, 1848, 13632)):
+            with self.subTest(extent=extent):
+                self.check_wol_layout(runs, extent, timer, guard)
+
+    def check_wol_layout(self, runs, extent, timer, guard):
+        fixed = {0xB78608: timer, 0xB78600: guard, 0xB76AF0: guard + 1,
+                 0xB76AF4: guard + 4, 0xB76188: guard + 8, 0: guard + 20}
+        slots = {0: (guard + 20, 4)}
         for va, widths in runs.items():
             for size in widths:
                 slots[va] = fixed.get(va), size
                 va += size
-        offsets = wide_positions(slots)
+        offsets = wide_positions(slots, extent)
         self.assertEqual(offsets.keys(), slots.keys())
-        self.assertEqual({va: offsets[va] for va in fixed}, fixed)
         self.assertEqual(offsets[0xB76520], 12800)
-        for va in (0xB73684, 0xB73AA8, 0xB73E40, 0xB73E44, 0xB75E58, 0xB76530,
-                   0xB76E40, 0xB778D8, 0xB77900, 0xB7790C, 0xB77930):
-            self.assertEqual(offsets[va] - offsets[0xB76520], va - 0xB76520)
+        # The guard and OLE slots used to split the selection and buddy runs.
+        for va in slots:
+            if 0xB73680 <= va < 0xB77AD0 and va != 0xB73BE8:
+                self.assertEqual(offsets[va] - offsets[0xB76520], va - 0xB76520, hex(va))
+        self.assertEqual(offsets[0xB77AD0], 0)
+        self.assertEqual(offsets[0xB78620], 2248)
+        self.assertEqual(offsets[0xB78608] % 8, 0)
+        self.assertEqual(offsets[0] % 4, 0)
         cursor = 0
         for va in sorted(offsets, key=offsets.get):
             self.assertIn(offsets[va] - cursor, range(5))
             cursor = offsets[va] + slots[va][1]
-        self.assertEqual(cursor, 18604)
-        self.assertEqual(wide_positions({**slots, 0: (13644, 4)}), {})
-        self.assertEqual(wide_positions({**slots, 0xB73684: (1932, 76)}), {})
-        self.assertEqual(wide_positions({**slots, 0xB77900: (17816, 8)}), {})
+        self.assertEqual(cursor, extent)
+        self.assertEqual(wide_positions({**slots, 0xB78608: (timer + 8, 8)}, extent), {})
+        self.assertEqual(wide_positions({**slots, 0xB78600: (guard - 1, 1)}, extent), {})
+        self.assertEqual(wide_positions({**slots, 0: (guard + 12, 4)}, extent), {})
+        self.assertEqual(wide_positions({**slots, 0xB73684: (1932, 76)}, extent), {})
+        self.assertEqual(wide_positions({**slots, 0xB77900: (17816, 8)}, extent), {})
