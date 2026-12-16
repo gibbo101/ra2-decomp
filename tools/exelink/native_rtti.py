@@ -30,7 +30,6 @@ READONLY_RUNS = {
     "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
-    "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
     "wdtmap.obj": (0x0080DDC0, 0x0080DF3C, 0x0080DF40, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
     "wonline.obj": (0x0080E768, 0x0080E92C, 0x0080E930, 8),
@@ -54,7 +53,6 @@ RUNS = {
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
-    "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtsel.obj": (0x00848F78, 0x00849056),
 }
@@ -63,7 +61,6 @@ RUNS = {
 FOLLOWING_ALIGNMENTS = {
     "map.obj": 8,
     "wdtcampaign.obj": 4,
-    "wdtconflict.obj": 8,
 }
 STRING_BOUNDARIES = {
     "ccini.obj": 0x0081C1C0,
@@ -71,7 +68,6 @@ STRING_BOUNDARIES = {
     "map.obj": 0x0082ACA8,
     "multiplayer.obj": 0x00830BCC,
     "wdtcampaign.obj": 0x0084819C,
-    "wdtconflict.obj": 0x00848608,
 }
 
 # These complete descriptor runs end at different offsets before ordering
@@ -347,13 +343,6 @@ def stage(objects, out, placement=None):
                                              retail.fill, trailing_strings=0x0081BFE0)
                     if streams:
                         groups.append(streams)
-                if path.name == "wdtconflict.obj":
-                    # Flag, base and value options precede the WDT strings.
-                    # Both orders reach the vector cursor at the same address.
-                    options = verified_order(raw, obj, found, earlier, 0x00848368, 0x0084842A,
-                                             retail.fill, trailing_strings=0x008484D0)
-                    if options:
-                        groups.append(options)
                 if path.name == "mschoice.obj":
                     # The animation vectors precede the stage and sound vectors.
                     # Both orders reach the aligned Sounds literal at 0x008302CC.
