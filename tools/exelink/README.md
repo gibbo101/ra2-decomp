@@ -34,9 +34,11 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
   in its own COMDAT so `/ORDER` can place it; it changes how code is packaged, not the code.
   Archived `.asm` objects get `comdatize.py`, which marks their `.text` a COMDAT keyed on the
   routine at offset 0.
-- `src/asmdata/` contains archived data-only assembly objects. The function checker skips them.
-  The source-data link checks their compiled data against the original at the addresses
-  recorded in `data/names.csv`.
+- `src/asmdata/` contains data-only assembly. MASM assembles both the source and its
+  same-named TibSun file. The archive tables must remain contiguous and byte-identical,
+  with the same relative symbol offsets. The source can declare storage on either side.
+  The source-data link checks the complete ranges at the addresses in `data/names.csv`.
+  These modules supply no function matches.
 - Everything written goes under `build/exelink/` and contains bytes of the original: never
   commit it. `link.py` refuses an `--out` outside it.
 - `export_map.py OUT.csv` writes a symbol map after a source-data link: address, decorated
@@ -80,8 +82,8 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   its first function inside the module of `data/modules.csv` holding most of its functions.
   The import libraries then precede the runtime libraries, so the game's import thunks
   start the library tail as in the original.
-  VC6 emits the project code COMDATs in retail order with `build.py --retail-text`.
-  The linker preserves their order within each object.
+  With `build.py --retail-text`, VC6 emits the project code COMDATs and RTTI records
+  in retail order. The linker preserves their order within each object.
 - `--opt ARG` replaces the `/OPT` switches. The original kept unreferenced COMDATs:
   compiler-generated deleting destructors no code or data refers to, and runtime functions
   such as `___sbh_heap_check`. It also kept identical, relocation-free template bodies at

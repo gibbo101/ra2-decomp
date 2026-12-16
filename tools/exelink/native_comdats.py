@@ -1,18 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Shared COFF section helpers for RTTI and read-only data."""
+"""Move COFF sections together with their associated debug records."""
 import struct
 from collections import defaultdict
 
-from coff import STORAGE_EXTERNAL
 from coffgen import CLASS_STATIC, read_symbols
-
-
-def code_signature(obj, section):
-    targets = [obj.by_index.get(rel.symbol) for rel in section.relocs]
-    if any(symbol is None or symbol.storage != STORAGE_EXTERNAL for symbol in targets):
-        return None
-    relocs = tuple((rel.offset, rel.type, symbol.name) for rel, symbol in zip(section.relocs, targets))
-    return section.data, section.flags, relocs
 
 
 def reorder(data, obj, groups):

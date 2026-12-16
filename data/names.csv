@@ -749,7 +749,7 @@ address,name,symbol,evidence
 0x004335E0,Bit_Stuff,,"same function as Red Alert 2 1.006 0x00430DA0 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x004336C0,Bit_Unstuff,,"same function as Red Alert 2 1.006 0x00430E80 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00433770,Bit_Unstuff_String,,"same function as Red Alert 2 1.006 0x00430F30 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
-0x0089C490,BinkVolume,,"same global as Red Alert 2 1.006 0x0084E9A8 (inferred: referenced by matched src/bfiofile2.cpp (5 referen), which RedAlert2 rebuilds byte for byte"
+0x0089C490,BinkVoiceVolume,,Inferred Bink voice volume cache at RA2 1.006 0x0084E9A8. The five references in bfiofile2.cpp copy and compare Options.VoiceVolume for BinkSetVolume.
 0x00AA0430,MessageLoopCount,,"same global as Red Alert 2 1.006 0x00A52298 (inferred: referenced by matched src/msgloop.cpp (10 referenc), which RedAlert2 rebuilds byte for byte"
 0x0053E770,Peek_Windows_Message,,"same function as Red Alert 2 1.006 0x00522ED0 (inferred: referenced by matched src/msgloop.cpp (7 reference), which RedAlert2 rebuilds byte for byte"
 0x0053E730,Get_Windows_Message,,"same function as Red Alert 2 1.006 0x00522E90 (inferred: referenced by matched src/msgloop.cpp (4 reference), which RedAlert2 rebuilds byte for byte"
@@ -869,7 +869,7 @@ address,name,symbol,evidence
 0x00AA1028,IsometricTileTypeClass::BridgeMiddle2,?BridgeMiddle2@IsometricTileTypeClass@@2W4IsometricTileType@@A,TibSun declaration and consistent relocations in existing matched src/map.cpp functions
 0x00A83CD9,BlackColor,?BlackColor@@3VRGBClass@@B,"TibSun rgb.cpp defines RGBClass const BlackColor(0,0,0); independently matched PaletteClass::Adjust 0x006260F0 and Partial_Adjust 0x00626170 both reference this RGB; matched globals initializer 0x004E8120 initializes all three bytes to zero."
 0x00886B88,NonCriticalRandomNumber,?NonCriticalRandomNumber@@3VRandom2Class@@A,YRpp Randomizer::Global; independently matched Game::InitRandom 0x0052FC20 seeds this global and CellClass::Clear_Icon 0x004814F0 draws from it.
-0x00886980,FastKey,?FastKey@@3VPKey@@A,Independent matched _palette.cpp PKey initializer _$E35 at 0x0040D9C0 constructs Modulus at 0x00886980 and Exponent at +0x100 and initializes BitPrecision at +0x200
+0x00886980,FastKey,?FastKey@@3VPKey@@A,Independent matched _pk.cpp PKey initializer _$E6 at 0x0040D9C0 constructs Modulus at 0x00886980 and Exponent at +0x100 and initializes BitPrecision at +0x200
 0x00A8EC74,ScoresPresent,?ScoresPresent@@3_NA,Independent matched ThemeClass::Scan at 0x007207F0 begins by reading this bool; native source uses ScoresPresent
 0x00625560,"DNode<HWND, OwnerDraw::WinData>::scalar deleting destructor",??_G?$DNode@PAUHWND__@@UWinData@OwnerDraw@@@@QAEPAXI@Z,Matched 138-byte compiler-generated deleting destructor from explicit DNode instantiation.
 0x0082AFF0,MapRegionClass::Build_West_Ramp::_heights,_?_heights@?BF@??Build_West_Ramp@MapRegionClass@@QAE_NABVCell@@0H@Z@4PAHA,Complete 20-byte lookup table equals original data; SHA-256 f96702bafafa0bd042cbeadfa4b5c92a07eebeb322d605140560d31023401b45
@@ -1266,11 +1266,13 @@ address,name,symbol,evidence
 0x00B07DF8,SidebarClass::Power,,Static initializer 0x006A4C60 constructs this control and 0x006A4C80 destroys it.
 0x00B0B3A0,SidebarClass::Repair,,Static initializer 0x006A4CA0 constructs this control and 0x006A4CC0 destroys it.
 0x00B07E80,SidebarClass::StripClass::SelectButton,,Array initializer 0x006A4DC0 uses this base and the matching destructor 0x006A4E10 uses the same base.
+0x0084E878,DAT_0084E878,_DAT_0084E878,2060 initialized bytes from the end of the CPU data to sin_tab match the range at 0x007E98F8 in base RA2 1.001
 0x0084F084,sin_tab,_sin_tab,Matching fastmath.cpp code references this address and the archived table matches all 40976 bytes
 0x00859094,asin_tab,_asin_tab,Matching fastmath.cpp code references this address and the archived table matches all 16400 bytes
 0x0085D0A4,tan_tab,_tan_tab,Matching fastmath.cpp code references this address and the archived table matches all 16400 bytes
 0x008610B4,atan_tab,_atan_tab,Matching fastmath.cpp code references this address and the archived table matches all 16392 bytes
 0x008650BC,sqrt_tab,_sqrt_tab,Matching fastmath.cpp code references this address and the archived table matches all 65544 bytes
+0x008750C4,DAT_008750C4,_DAT_008750C4,2048 zero bytes between sqrt_tab and wCODECIndexTab match the range at 0x00810144 in base RA2 1.001
 0x008872FC,TileSurface,?TileSurface@@3PAVSurface@@A,Allocate_Surfaces at 0x00533FD0 allocates the tile surface and Tactical::Blit_Tiles at 0x006D5F30 reads it at +0x8.
 0x00843108,TechnoClass::ActionLines,?ActionLines@TechnoClass@@2_NA,TechnoClass::Set_Action_Lines at 0x0070D180 writes its bool argument to this byte at +0x2.
 0x008428EC,Tactical::Setup_Trigger_Scroll::_speeds,_?_speeds@?1??Setup_Trigger_Scroll@Tactical@@QAEXABVCoord@@H@Z@4PAMA,0x006D2446 indexes the five scroll-speed floats at the start of a unique 108-byte initialized-data match. The next three integers are independently consumed by Render and Cell_To_Rectangular_Centered.
@@ -1696,7 +1698,7 @@ address,name,symbol,evidence
 0x00AC6660,QueueRecords,?QueueRecords@@3PAUQueueRecord@@A,Matched initializer _$E213 in src/queue.cpp initializes it; 2 references in 2 matched functions agree
 0x0083D598,_GUID_0d5cd78e_6470_11d2_9b74_00104b972fe8,__GUID_0d5cd78e_6470_11d2_9b74_00104b972fe8,Its 16 initial bytes in src/saveload.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x0083E1AC,_indexes,?_indexes@@3PA_NA,Its 256 initial bytes in src/scheme.cpp equal the exe's here; 2 references in 2 matched functions agree
-0x00885480,ScorePalette,?ScorePalette@@3VPaletteClass@@A,Matched initializer _$E26 in src/_palette.cpp initializes it; 1 reference in 1 matched function agrees
+0x00885480,ScorePalette,?ScorePalette@@3VPaletteClass@@A,Matched initializer _$E20 in src/_palette.cpp initializes it; 1 reference in 1 matched function agrees
 0x00818C08,_GUID_e0113100_6a7c_11d1_b6f9_00a024ddafd1,__GUID_e0113100_6a7c_11d1_b6f9_00a024ddafd1,Its 16 initial bytes in src/blowfish.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00820E60,UnusedEHBool,?UnusedEHBool@@3_NA,Its 4 initial bytes in src/facing.cpp equal the exe's here; src/facing.cpp .data places all 4 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00A83E18,CreditDisplay,?CreditDisplay@@3VCreditClass@@A,Matched initializer _$E366 in src/globals.cpp initializes it; 1 reference in 1 matched function agrees
@@ -2171,6 +2173,8 @@ address,name,symbol,evidence
 0x008A0F40,LEVEL_LEPTON_H,src/effects.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/effects.cpp initializes it; 4 references in 4 matched functions agree
 0x008A0ED0,RECT_NONE,src/effects.cpp::_RECT_NONE,Matched initializer _$E41 in src/effects.cpp initializes it; 4 references in 1 matched function agree
 0x008A0F48,RECT_NONE_2,src/effects.cpp::_RECT_NONE_2,Matched initializer _$E44 in src/effects.cpp initializes it; 4 references in 1 matched function agree
+0x008A0F58,CreditsBackgroundSurface,?CreditsBackgroundSurface@@3PAVSurface@@A,Show_Who_Was_Responsible allocates the credits surface at 0x004C3E30. The draw routine at 0x004C3D00 passes it to PrintTextFixedLength.
+0x008A0F5C,ExpandedLine,src/egos.cpp::_ExpandedLine,Show_Who_Was_Responsible at 0x004C3E30 expands the string labels of a credits line here before constructing the EgoClass.
 0x008A3760,RECT_NONE,src/egos.cpp::_RECT_NONE,Matched initializer _$E6 in src/egos.cpp initializes it; 4 references in 1 matched function agree
 0x008A3798,CELL_LEPTON_DIAG,src/emember.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/emember.cpp initializes it; 4 references in 4 matched functions agree
 0x008A3810,LEVEL_LEPTON_H,src/emember.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/emember.cpp initializes it; 4 references in 4 matched functions agree
@@ -5909,7 +5913,40 @@ address,name,symbol,evidence
 0x00B0BC80,CELL_SLOPE_ANGLE,src/startup.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCB0,CELL_DIAG_SLOPE_ANGLE,src/startup.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCD4,BRIDGE_LEPTON_HEIGHT,src/startup.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
-0x007F3718,$T134699,src/startup.cpp::$T134699,The three exception scope words match the original including both handler addresses inside WinMain.
+0x007F3718,WinMain::exception_scope,src/startup.cpp::<seh>@_WinMain@16,The pointer at 0x006BB9A6 names a single scope with enclosing level -1 and WinMain labels at 0x006BE068 and 0x006BE075.
+0x0089C838,BuildingClass::Draw_Radial_Indicator::initialization_flags,src/building.cpp::<guard>@?7??Draw_Radial_Indicator@BuildingClass@@UAEXK@Z@4EA,0x00456750 reads this byte at 0x0045679E and writes it at 0x004567B9 to guard the static white RGB value.
+0x0089DDD0,bullet::initializer_00466320::initialization_flags,src/bullet.cpp::<guard>@0x00466320,The initializer at 0x00466320 tests this guard byte at 0x00466322 and sets it at 0x00466343.
+0x008A03E1,display::initializer_004A8680::initialization_flags,src/display.cpp::<guard>@0x004A8680,The initializer at 0x004A8680 tests this guard byte at 0x004A8682 and sets it at 0x004A8693.
+0x008A03E0,display::initializer_004A8710::initialization_flags,src/display.cpp::<guard>@0x004A8710,The initializer at 0x004A8710 tests this guard byte at 0x004A8712 and sets it at 0x004A8720.
+0x008A0618,DisplayClass::Set_Cursor_Shape::initialization_flags,src/display.cpp::<guard>@?7??Set_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z@4EA,0x004A8BF0 reads this byte at 0x004A8C56 and writes it at 0x004A8C6A to guard the local Cell list.
+0x008A0619,DisplayClass::FUN_004A8D50::initialization_flags,src/display.cpp::<guard>@?7??FUN_004A8D50@DisplayClass@@QAEXPBVCell@@@Z@4EA,0x004A8D50 reads this byte at 0x004A8DB6 and writes it at 0x004A8DCA to guard the local Cell list.
+0x008A3818,empulse::initializer_004C5250::initialization_flags,src/empulse.cpp::<guard>@0x004C5250,The initializer at 0x004C5250 tests this guard byte at 0x004C5252 and sets it at 0x004C5273.
+0x008B3CD5,fog::initializer_004D0790::initialization_flags,src/fog.cpp::<guard>@0x004D0790,The initializer at 0x004D0790 tests this guard byte at 0x004D0792 and sets it at 0x004D07B3.
+0x008B3CD4,fog::initializer_004D0820::initialization_flags,src/fog.cpp::<guard>@0x004D0820,The initializer at 0x004D0820 tests this guard byte at 0x004D0822 and sets it at 0x004D0838.
+0x00A8EF60,house::initializer_004F5130::initialization_flags,src/house.cpp::<guard>@0x004F5130,The initializer at 0x004F5130 tests this guard byte at 0x004F5132 and sets it at 0x004F5153.
+0x00A8F03C,HouseClass::AI::initialization_flags,src/house.cpp::<guard>@?DP@??AI@HouseClass@@UAEXXZ@4EA,0x004F8440 reads this byte at 0x004F886D and writes it at 0x004F8884 to guard the static random side.
+0x00A8F004,HouseClass::Where_To_Place_Building::initialization_flags,src/house.cpp::<guard>@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4EA,0x005060B0 reads this byte at 0x0050670F and writes it at 0x00506727 to guard the scan and step offset arrays. All 4 operands agree.
+0x00A9F9A9,ion::initializer_005395C0::initialization_flags,src/ion.cpp::<guard>@0x005395C0,The initializer at 0x005395C0 tests this guard byte at 0x005395C2 and sets it at 0x005395E3.
+0x00A9FAD8,ionblast::initializer_0053CAB0::initialization_flags,src/ionblast.cpp::<guard>@0x0053CAB0,The initializer at 0x0053CAB0 tests this guard byte at 0x0053CAB2 and sets it at 0x0053CAD3.
+0x00ABC7C8,LaserDrawClass::FUN_005509F0::initialization_flags,src/laser.cpp::<guard>@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4EA,0x005509F0 reads this byte at 0x005509F7 and writes it at 0x00550B0A to guard the local offsets array.
+0x00ABDFB0,mapgen::initializer_0058BC70::initialization_flags,src/mapgen.cpp::<guard>@0x0058BC70,The initializer at 0x0058BC70 tests this guard byte at 0x0058BC72 and sets it at 0x0058BC93.
+0x00AC1470,objtype::initializer_005F7030::initialization_flags,src/objtype.cpp::<guard>@0x005F7030,The initializer at 0x005F7030 tests this guard byte at 0x005F7032 and sets it at 0x005F7053.
+0x00AC4B61,planmgr::initializer_00633620::initialization_flags,src/planmgr.cpp::<guard>@0x00633620,The initializer at 0x00633620 tests this guard byte at 0x00633622 and sets it at 0x00633643.
+0x00AC4B60,planmgr::initializer_006336C0::initialization_flags,src/planmgr.cpp::<guard>@0x006336C0,The initializer at 0x006336C0 tests this guard byte at 0x006336C2 and sets it at 0x006336E3.
+0x00AC4B63,planmgr::initializer_00633760::initialization_flags,src/planmgr.cpp::<guard>@0x00633760,The initializer at 0x00633760 tests this guard byte at 0x00633762 and sets it at 0x00633783.
+0x00AC4E90,MapPreviewClass::Blit_Preview::initialization_flags,src/preview.cpp::<guard>@?4??Blit_Preview@MapPreviewClass@@QAEXPAUHWND__@@@Z@4EA,0x00640710 reads this byte at 0x0064088B and writes it at 0x006408A9 to guard the STARTBUT.SHP shape pointer.
+0x00B05629,scroll::initializer_00692270::initialization_flags,src/scroll.cpp::<guard>@0x00692270,The initializer at 0x00692270 tests this guard byte at 0x00692272 and sets it at 0x00692280.
+0x00B07BB0,sidebar::initializer_006A4C40::initialization_flags,src/sidebar.cpp::<guard>@0x006A4C40,The initializer at 0x006A4C40 tests this guard byte at 0x006A4C42 and sets it at 0x006A4C50.
+0x00B0CD58,tactical::initializer_006D1AA0::initialization_flags,src/tactical.cpp::<guard>@0x006D1AA0,The initializer at 0x006D1AA0 tests this guard byte at 0x006D1AA2 and sets it at 0x006D1AC3.
+0x00B0CD59,tactical::initializer_006D1B50::initialization_flags,src/tactical.cpp::<guard>@0x006D1B50,The initializer at 0x006D1B50 tests this guard byte at 0x006D1B52 and sets it at 0x006D1B73.
+0x00B0CE90,Tactical::Draw_Radial_Indicators::initialization_flags,src/tactical.cpp::<guard>@?P@??Draw_Radial_Indicators@Tactical@@QAEXXZ@4EA,0x006DBE20 reads this byte at 0x006DBEE0 and writes it at 0x006DBEFB to guard the two local black RGB values. All 4 operands agree.
+0x00B0EB30,TechnoClass::Fire_At::initialization_flags,src/techno.cpp::<guard>@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4EA,0x006FDD50 reads this byte at 0x006FDFA9 and writes it at 0x006FE032 to guard the static spray offsets.
+0x00B1D250,vein::initializer_0074C3C0::initialization_flags,src/vein.cpp::<guard>@0x0074C3C0,The initializer at 0x0074C3C0 tests this guard byte at 0x0074C3C2 and sets it at 0x0074C3E3.
+0x00B45D88,WaveClass::Draw_Magnetic::initialization_flags,src/wave.cpp::<guard>@?1??Draw_Magnetic@WaveClass@@AAEXABVCoord@@0@Z@4EA,0x00762070 reads this byte at 0x00762083 and writes it at 0x007620AF to guard the local WaveSize table.
+0x00B77F0C,WDT_Faction_Name::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4EA,0x007AF2A0 reads this byte at 0x007AF2A5 and writes it at 0x007AF2B8 to guard the four static Wstring values. All 8 operands agree.
+0x00B77EC4,WDT_Country_Name::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4EA,0x007AF3D0 reads this byte at 0x007AF3D5 and writes it at 0x007AF3E8 to guard the four static Wstring values. All 8 operands agree.
+0x00AC1B9C,OwnerDraw::ComboDropWindowHandler::initialization_flags,src/ownrdraw.cpp::<guard>@?1??ComboDropWindowHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4EA,The guard for solid_brush is read at 0x0060D541 and written at 0x0060D55B.
+0x00B78600,CChatEventSink::OnPublicGameOptions::initialization_flags,src/wonline.cpp::<guard>@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@4EA,The guard for the local timer is read at 0x007A7EA1 and written at 0x007A7EBB.
 0x007F3F30,ISO_TILE_SIZE,src/stats.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/stats.cpp equal the exe's here; src/stats.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B0BD88,PIXELS_PER_LEPTON,src/stats.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BD80,RAD_45,src/stats.cpp::_RAD_45,Matched initializer _$E11 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6510,7 +6547,7 @@ address,name,symbol,evidence
 0x00ABDE48,MapClass::Build_Reachable_Subzones::_subzone_flood_visited,src/map.cpp::_?_subzone_flood_visited@?1??Build_Reachable_Subzones@MapClass@@QAE_NPAVCellClass@@HAAV?$DynamicVectorClass@G@@PBVFootClass@@@Z@4PAY07DA,meastes names the twin's object MapClass::Build_Reachable_Subzones::_subzone_flood_visited at RA2 1.006 0x00A6FBF0: 0x005840C0 and its mutual twin 0x00565EB0 (shape 0.99) read it at the aligned instruction; 5 references in 1 matched functions agree
 0x00ABE2F0,RECT_NONE,src/mapgen.cpp::_RECT_NONE,meastes names the twin's object RECT_NONE at RA2 1.006 0x00A70080: 0x0059B940 and its mutual twin 0x0057D120 (shape 0.96) read it at the aligned instruction (2 function pairs); 12 references in 3 matched functions agree
 0x00ABFB98,MSVQAnim::Get_Rect::$S15,src/msanim.cpp::_?$S15@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4EA,meastes names the twin's object MSVQAnim::Get_Rect::$S18 at RA2 1.006 0x00A71800: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 2 references in 1 matched functions agree
-0x00ABFBA0,MSVQAnim::Get_Rect::_rect_none,src/msanim.cpp::_?_rect_none@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4V3@A,meastes names the twin's object MSVQAnim::Get_Rect::_rect_none at RA2 1.006 0x00A71818: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 5 references in 1 matched functions agree
+0x00ABFBA0,MSVQAnim::Get_Rect::empty_rect,src/msanim.cpp::_?empty_rect@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4V3@A,meastes names the twin's object MSVQAnim::Get_Rect::_rect_none at RA2 1.006 0x00A71818: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 5 references in 1 matched functions agree
 0x00B1D010,UnitClass::Goto_Clear_Spot::_offsets,src/unit.cpp::_?_offsets@?P@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4PAVCell@@A,38 exact relocation sites agree with the existing src/unit.cpp binding at this address.
 0x00ABFD70,Game_Modes::$S128,src/multiplayer.cpp::_?$S128@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,33 exact relocation sites agree with the existing src/multiplayer.cpp binding at this address.
 0x00AC1548,OverlayClass::Mark::$S141,src/overlay.cpp::_?$S141@?EA@??Mark@OverlayClass@@UAE_NW4MarkType@@@Z@4EA,8 exact relocation sites agree with the existing src/overlay.cpp binding at this address.

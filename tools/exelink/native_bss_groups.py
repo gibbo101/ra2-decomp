@@ -43,7 +43,6 @@ RUNS = {
     "infatype.obj": (24, 128, 0x00A8F298, 0x00A8F278),
     "init.obj": (8, 464, 0x00A8F5A0, 0x00B77E18),
     "ion.obj": (64, 272, 0x00A9FAA0, 0x00A9FA78),
-    "ipxaddr.obj": (16, 928, 0x00AA0368, 0x00AA047C),
     "ipxgconn.obj": (0, 112, 0x00AA0600, 0x00AA0610),
     "logic.obj": (0, 128, 0x00ABCD10, 0x00ABCD20),
     "mainloop.obj": (0, 152, 0x00ABCDC8, 0x00ABCD48),

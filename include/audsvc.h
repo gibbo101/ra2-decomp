@@ -21,6 +21,7 @@ struct AudioServiceInfo
 	volatile int Missed;
 	volatile int LastCount;
 	int Anim;
+	unsigned Reserved[2];
 };
 
 void __fastcall AudioServiceInfoInit(AudioServiceInfo * info);

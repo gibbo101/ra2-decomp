@@ -5,13 +5,15 @@
 
 #include "always.h"
 
-#include "convert.h"
+#include <stdlib.h>
 
-#include "blitblit.h"
+#include "convert.h"
 #include "dsurface.h"
-#include "hsv.h"
-#include "rlerle.h"
+#include "blitblit.h"
 #include "vector.h"
+#include <math.h>
+#include "rlerle.h"
+#include "hsv.h"
 
 #include "palette.h"
 #include "rgb.h"
@@ -183,138 +185,243 @@ ConvertClass::ConvertClass(PaletteClass const & artpalette, PaletteClass const &
 // FUNCTION: GAMEMD 0x0048EBF0
 void ConvertClass::Create_Blitters(void)
 {
+	typedef RLEBlitTransLucent25AlphaZReadWarp<unsigned short> RLEBlitTransLucent25AlphaZReadWarp16Bit;
+	typedef RLEBlitTransLucent25ZReadWrite<unsigned short> RLEBlitTransLucent25ZReadWrite16Bit;
+	typedef BlitTransZRemapXlatAlphaZReadWrite<unsigned short> BlitTransZRemapXlatAlphaZReadWrite16Bit;
+	typedef BlitTransLucent25ZReadWarp<unsigned short> BlitTransLucent25ZReadWarp16Bit;
+	typedef BlitTransLucent50<unsigned short> BlitTransLucent50_16Bit;
+	typedef RLEBlitTransLucent50ZReadWrite<unsigned short> RLEBlitTransLucent50ZReadWrite16Bit;
+	typedef RLEBlitTransLucent25Alpha<unsigned short> RLEBlitTransLucent25Alpha16Bit;
+	typedef RLEBlitTransLucent50AlphaZReadWrite<unsigned short> RLEBlitTransLucent50AlphaZReadWrite16Bit;
+	typedef RLEBlitTransXlatZReadWrite<unsigned short> RLEBlitTransXlatZReadWrite16Bit;
+	typedef BlitTransLucent75ZReadWarp<unsigned short> BlitTransLucent75ZReadWarp16Bit;
+	typedef RLEBlitTransZRemapXlatZRead<unsigned char> RLEBlitTransZRemapXlatZRead8Bit;
+	typedef RLEBlitTransLucent25<unsigned short> RLEBlitTransLucent25_16Bit;
+	typedef BlitTransXlatZRead<unsigned short> BlitTransXlatZRead16Bit;
+	typedef RLEBlitTransZRemapXlatZReadWrite<unsigned char> RLEBlitTransZRemapXlatZReadWrite8Bit;
+	typedef BlitTransLucent50ZReadWarp<unsigned short> BlitTransLucent50ZReadWarp16Bit;
+	typedef BlitTransLucent75ZRead<unsigned short> BlitTransLucent75ZRead16Bit;
+	typedef RLEBlitTransXlatZRead<unsigned char> RLEBlitTransXlatZRead8Bit;
+	typedef BlitTransDarken<unsigned short> BlitTransDarken16Bit;
+	typedef BlitTransXlat<unsigned short> BlitTransXlat16Bit;
+	typedef BlitTransRemapXlat<unsigned char> BlitTransRemapXlat8Bit;
+	typedef RLEBlitTransZRemapXlat<unsigned short> RLEBlitTransZRemapXlat16Bit;
+	typedef RLEBlitTransXlatZReadWrite<unsigned char> RLEBlitTransXlatZReadWrite8Bit;
+	typedef BlitTransLucent25<unsigned short> BlitTransLucent25_16Bit;
+	typedef RLEBlitTransLucent75AlphaZRead<unsigned short> RLEBlitTransLucent75AlphaZRead16Bit;
+	typedef RLEBlitTransLucent75AlphaZReadWrite<unsigned short> RLEBlitTransLucent75AlphaZReadWrite16Bit;
+	typedef BlitTransZRemapXlatZRead<unsigned short> BlitTransZRemapXlatZRead16Bit;
+	typedef RLEBlitTransLucent50Alpha<unsigned short> RLEBlitTransLucent50Alpha16Bit;
+	typedef BlitPlainXlatZRead<unsigned short> BlitPlainXlatZRead16Bit;
+	typedef RLEBlitTransZRemapXlatAlpha<unsigned short> RLEBlitTransZRemapXlatAlpha16Bit;
+	typedef RLEBlitTransLucent25ZReadWarp<unsigned short> RLEBlitTransLucent25ZReadWarp16Bit;
+	typedef RLEBlitTransLucent75Alpha<unsigned short> RLEBlitTransLucent75Alpha16Bit;
+	typedef BlitTransZRemapXlat<unsigned char> BlitTransZRemapXlat8Bit;
+	typedef BlitTransLucent25AlphaZRead<unsigned short> BlitTransLucent25AlphaZRead16Bit;
+	typedef BlitTransZRemapXlatAlphaZRead<unsigned short> BlitTransZRemapXlatAlphaZRead16Bit;
+	typedef RLEBlitTransLucent50AlphaZRead<unsigned short> RLEBlitTransLucent50AlphaZRead16Bit;
+	typedef BlitTransDarkenZRead<unsigned short> BlitTransDarkenZRead16Bit;
+	typedef RLEBlitTransXlat<unsigned char> RLEBlitTransXlat8Bit;
+	typedef BlitTransLucent25ZReadWrite<unsigned short> BlitTransLucent25ZReadWrite16Bit;
+	typedef BlitTransZRemapXlat<unsigned short> BlitTransZRemapXlat16Bit;
+	typedef RLEBlitTransLucent50ZReadWarp<unsigned short> RLEBlitTransLucent50ZReadWarp16Bit;
+	typedef BlitTransRemapDest<unsigned char> BlitTransRemapDest8Bit;
+	typedef BlitTransZRemapXlatAlpha<unsigned short> BlitTransZRemapXlatAlpha16Bit;
+	typedef BlitTransLucent50AlphaZReadWrite<unsigned short> BlitTransLucent50AlphaZReadWrite16Bit;
+	typedef BlitTransLucent75AlphaZReadWarp<unsigned short> BlitTransLucent75AlphaZReadWarp16Bit;
+	typedef BlitTransLucent75ZReadWrite<unsigned short> BlitTransLucent75ZReadWrite16Bit;
+	typedef RLEBlitTransXlatAlpha<unsigned short> RLEBlitTransXlatAlpha16Bit;
+	typedef BlitTranslucent50ZeroAlpha<unsigned short> BlitTranslucent50ZeroAlpha16Bit;
+	typedef RLEBlitTransXlatAlphaZReadWrite<unsigned short> RLEBlitTransXlatAlphaZReadWrite16Bit;
+	typedef BlitTransLucent75Alpha<unsigned short> BlitTransLucent75Alpha16Bit;
+	typedef BlitTransLucent75AlphaZRead<unsigned short> BlitTransLucent75AlphaZRead16Bit;
+	typedef BlitTransLucent25AlphaZReadWrite<unsigned short> BlitTransLucent25AlphaZReadWrite16Bit;
+	typedef RLEBlitTransRemapDest<unsigned char> RLEBlitTransRemapDest8Bit;
+	typedef BlitTransXlatAlphaZRead<unsigned short> BlitTransXlatAlphaZRead16Bit;
+	typedef RLEBlitTransZRemapXlatZRead<unsigned short> RLEBlitTransZRemapXlatZRead16Bit;
+	typedef BlitTransZRemapXlatZReadWrite<unsigned short> BlitTransZRemapXlatZReadWrite16Bit;
+	typedef RLEBlitTransRemapXlat<unsigned char> RLEBlitTransRemapXlat8Bit;
+	typedef BlitPlainXlatAlpha<unsigned short> BlitPlainXlatAlpha16Bit;
+	typedef BlitTransLucent50AlphaZRead<unsigned short> BlitTransLucent50AlphaZRead16Bit;
+	typedef RLEBlitTransRemapXlatZRead<unsigned char> RLEBlitTransRemapXlatZRead8Bit;
+	typedef BlitTranslucentWriteAlpha<unsigned short> BlitTranslucentWriteAlpha16Bit;
+	typedef RLEBlitTransZRemapXlatAlphaZRead<unsigned short> RLEBlitTransZRemapXlatAlphaZRead16Bit;
+	typedef BlitTransXlat<unsigned char> BlitTransXlat8Bit;
+	typedef RLEBlitTransZRemapXlatAlphaZReadWrite<unsigned short> RLEBlitTransZRemapXlatAlphaZReadWrite16Bit;
+	typedef BlitPlainXlat<unsigned char> BlitPlainXlat8Bit;
+	typedef RLEBlitTransXlat<unsigned short> RLEBlitTransXlat16Bit;
+	typedef BlitTransXlatAlphaZReadWrite<unsigned short> BlitTransXlatAlphaZReadWrite16Bit;
+	typedef RLEBlitTransLucent75<unsigned short> RLEBlitTransLucent75_16Bit;
+	typedef RLEBlitTransXlatZRead<unsigned short> RLEBlitTransXlatZRead16Bit;
+	typedef BlitTransLucent50ZReadWrite<unsigned short> BlitTransLucent50ZReadWrite16Bit;
+	typedef BlitTransLucent75AlphaZReadWrite<unsigned short> BlitTransLucent75AlphaZReadWrite16Bit;
+	typedef RLEBlitTransDarkenZReadWrite<unsigned short> RLEBlitTransDarkenZReadWrite16Bit;
+	typedef RLEBlitTransRemapDestZRead<unsigned char> RLEBlitTransRemapDestZRead8Bit;
+	typedef RLEBlitTransRemapXlatZReadWrite<unsigned char> RLEBlitTransRemapXlatZReadWrite8Bit;
+	typedef BlitTransXlatAlpha<unsigned short> BlitTransXlatAlpha16Bit;
+	typedef RLEBlitTransLucent75AlphaZReadWarp<unsigned short> RLEBlitTransLucent75AlphaZReadWarp16Bit;
+	typedef BlitTransDarkenZReadWrite<unsigned short> BlitTransDarkenZReadWrite16Bit;
+	typedef BlitTranslucent50NonzeroAlpha<unsigned short> BlitTranslucent50NonzeroAlpha16Bit;
+	typedef BlitTransXlatZReadWrite<unsigned short> BlitTransXlatZReadWrite16Bit;
+	typedef RLEBlitTransLucent75ZReadWarp<unsigned short> RLEBlitTransLucent75ZReadWarp16Bit;
+	typedef BlitTransLucent25AlphaZReadWarp<unsigned short> BlitTransLucent25AlphaZReadWarp16Bit;
+	typedef RLEBlitTransLucent25ZRead<unsigned short> RLEBlitTransLucent25ZRead16Bit;
+	typedef BlitTransXlatMultWriteAlpha<unsigned short> BlitTransXlatMultWriteAlpha16Bit;
+	typedef RLEBlitTransXlatAlphaZRead<unsigned short> RLEBlitTransXlatAlphaZRead16Bit;
+	typedef BlitTransLucent25Alpha<unsigned short> BlitTransLucent25Alpha16Bit;
+	typedef RLEBlitTransLucent50ZRead<unsigned short> RLEBlitTransLucent50ZRead16Bit;
+	typedef RLEBlitTransZRemapXlat<unsigned char> RLEBlitTransZRemapXlat8Bit;
+	typedef BlitTransLucent25ZRead<unsigned short> BlitTransLucent25ZRead16Bit;
+	typedef RLEBlitTransLucent25AlphaZReadWrite<unsigned short> RLEBlitTransLucent25AlphaZReadWrite16Bit;
+	typedef RLEBlitTransZRemapXlatZReadWrite<unsigned short> RLEBlitTransZRemapXlatZReadWrite16Bit;
+	typedef RLEBlitTransLucent25AlphaZRead<unsigned short> RLEBlitTransLucent25AlphaZRead16Bit;
+	typedef RLEBlitTransDarken<unsigned short> RLEBlitTransDarken16Bit;
+	typedef BlitPlainXlatZReadWrite<unsigned short> BlitPlainXlatZReadWrite16Bit;
+	typedef RLEBlitTransRemapDestZReadWrite<unsigned char> RLEBlitTransRemapDestZReadWrite8Bit;
+	typedef BlitTransLucent50Alpha<unsigned short> BlitTransLucent50Alpha16Bit;
+	typedef BlitTransXlatWriteAlpha<unsigned short> BlitTransXlatWriteAlpha16Bit;
+	typedef BlitTransLucent75<unsigned short> BlitTransLucent75_16Bit;
+	typedef RLEBlitTransLucent50AlphaZReadWarp<unsigned short> RLEBlitTransLucent50AlphaZReadWarp16Bit;
+	typedef RLEBlitTransDarkenZRead<unsigned short> RLEBlitTransDarkenZRead16Bit;
+	typedef BlitTransLucent50ZRead<unsigned short> BlitTransLucent50ZRead16Bit;
+	typedef RLEBlitTransLucent50<unsigned short> RLEBlitTransLucent50_16Bit;
+	typedef BlitTransLucent50AlphaZReadWarp<unsigned short> BlitTransLucent50AlphaZReadWarp16Bit;
+	typedef RLEBlitTransLucent75ZReadWrite<unsigned short> RLEBlitTransLucent75ZReadWrite16Bit;
+	typedef RLEBlitTransLucent75ZRead<unsigned short> RLEBlitTransLucent75ZRead16Bit;
+	typedef BlitPlainXlat<unsigned short> BlitPlainXlat16Bit;
+
 	if (BBP == 1) {
-		PlainBlitter = new BlitPlainXlat<unsigned char>((unsigned char const *)Translator);
-		TransBlitter = new BlitTransXlat<unsigned char>((unsigned char const *)Translator);
-		RemapBlitter = new BlitTransZRemapXlat<unsigned char>(&RemapTable, (unsigned char const *)Translator);
-		ShadowBlitter = new BlitTransRemapDest<unsigned char>(ShadowTable);
-		Translucent1Blitter = new BlitTransRemapXlat<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		Translucent2Blitter = new BlitTransRemapXlat<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		Translucent3Blitter = new BlitTransRemapXlat<unsigned char>(ShadowTable, (unsigned char const *)Translator);
+		PlainBlitter = new BlitPlainXlat8Bit((unsigned char const *)Translator);
+		TransBlitter = new BlitTransXlat8Bit((unsigned char const *)Translator);
+		RemapBlitter = new BlitTransZRemapXlat8Bit(&RemapTable, (unsigned char const *)Translator);
+		ShadowBlitter = new BlitTransRemapDest8Bit(ShadowTable);
+		Translucent1Blitter = new BlitTransRemapXlat8Bit(ShadowTable, (unsigned char const *)Translator);
+		Translucent2Blitter = new BlitTransRemapXlat8Bit(ShadowTable, (unsigned char const *)Translator);
+		Translucent3Blitter = new BlitTransRemapXlat8Bit(ShadowTable, (unsigned char const *)Translator);
 
-		RLETransBlitter = new RLEBlitTransXlat<unsigned char>((unsigned char const *)Translator);
-		RLERemapBlitter = new RLEBlitTransZRemapXlat<unsigned char>(&RemapTable, (unsigned char const *)Translator);
-		RLEShadowBlitter = new RLEBlitTransRemapDest<unsigned char>(ShadowTable);
-		RLETranslucent1Blitter = new RLEBlitTransRemapXlat<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		RLETranslucent2Blitter = new RLEBlitTransRemapXlat<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		RLETranslucent3Blitter = new RLEBlitTransRemapXlat<unsigned char>(ShadowTable, (unsigned char const *)Translator);
+		RLETransBlitter = new RLEBlitTransXlat8Bit((unsigned char const *)Translator);
+		RLERemapBlitter = new RLEBlitTransZRemapXlat8Bit(&RemapTable, (unsigned char const *)Translator);
+		RLEShadowBlitter = new RLEBlitTransRemapDest8Bit(ShadowTable);
+		RLETranslucent1Blitter = new RLEBlitTransRemapXlat8Bit(ShadowTable, (unsigned char const *)Translator);
+		RLETranslucent2Blitter = new RLEBlitTransRemapXlat8Bit(ShadowTable, (unsigned char const *)Translator);
+		RLETranslucent3Blitter = new RLEBlitTransRemapXlat8Bit(ShadowTable, (unsigned char const *)Translator);
 
-		RLEBlitTransXlatZReadPtr = new RLEBlitTransXlatZRead<unsigned char>((unsigned char const *)Translator);
-		RLEBlitTransZRemapXlatZReadPtr = new RLEBlitTransZRemapXlatZRead<unsigned char>(&RemapTable, (unsigned char const*)Translator);
-		RLEBlitTransDarkenZReadPtr = new RLEBlitTransRemapDestZRead<unsigned char>(ShadowTable);
-		RLEBlitTransLucent75ZReadPtr = new RLEBlitTransRemapXlatZRead<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		RLEBlitTransLucent50ZReadPtr = new RLEBlitTransRemapXlatZRead<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		RLEBlitTransLucent25ZReadPtr = new RLEBlitTransRemapXlatZRead<unsigned char>(ShadowTable, (unsigned char const *)Translator);
+		RLEBlitTransXlatZReadPtr = new RLEBlitTransXlatZRead8Bit((unsigned char const *)Translator);
+		RLEBlitTransZRemapXlatZReadPtr = new RLEBlitTransZRemapXlatZRead8Bit(&RemapTable, (unsigned char const*)Translator);
+		RLEBlitTransDarkenZReadPtr = new RLEBlitTransRemapDestZRead8Bit(ShadowTable);
+		RLEBlitTransLucent75ZReadPtr = new RLEBlitTransRemapXlatZRead8Bit(ShadowTable, (unsigned char const *)Translator);
+		RLEBlitTransLucent50ZReadPtr = new RLEBlitTransRemapXlatZRead8Bit(ShadowTable, (unsigned char const *)Translator);
+		RLEBlitTransLucent25ZReadPtr = new RLEBlitTransRemapXlatZRead8Bit(ShadowTable, (unsigned char const *)Translator);
 
-		RLEBlitTransXlatZReadWritePtr = new RLEBlitTransXlatZReadWrite<unsigned char>((unsigned char const *)Translator);
-		RLEBlitTransZRemapXlatZReadWritePtr = new RLEBlitTransZRemapXlatZReadWrite<unsigned char>(&RemapTable, (unsigned char const*)Translator);
-		RLEBlitTransDarkenZReadWritePtr = new RLEBlitTransRemapDestZReadWrite<unsigned char>(ShadowTable);
-		RLEBlitTransLucent75ZReadWritePtr = new RLEBlitTransRemapXlatZReadWrite<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		RLEBlitTransLucent50ZReadWritePtr = new RLEBlitTransRemapXlatZReadWrite<unsigned char>(ShadowTable, (unsigned char const *)Translator);
-		RLEBlitTransLucent25ZReadWritePtr = new RLEBlitTransRemapXlatZReadWrite<unsigned char>(ShadowTable, (unsigned char const *)Translator);
+		RLEBlitTransXlatZReadWritePtr = new RLEBlitTransXlatZReadWrite8Bit((unsigned char const *)Translator);
+		RLEBlitTransZRemapXlatZReadWritePtr = new RLEBlitTransZRemapXlatZReadWrite8Bit(&RemapTable, (unsigned char const*)Translator);
+		RLEBlitTransDarkenZReadWritePtr = new RLEBlitTransRemapDestZReadWrite8Bit(ShadowTable);
+		RLEBlitTransLucent75ZReadWritePtr = new RLEBlitTransRemapXlatZReadWrite8Bit(ShadowTable, (unsigned char const *)Translator);
+		RLEBlitTransLucent50ZReadWritePtr = new RLEBlitTransRemapXlatZReadWrite8Bit(ShadowTable, (unsigned char const *)Translator);
+		RLEBlitTransLucent25ZReadWritePtr = new RLEBlitTransRemapXlatZReadWrite8Bit(ShadowTable, (unsigned char const *)Translator);
 
 	} else {
-		PlainBlitter = new BlitPlainXlat<unsigned short>((unsigned short const *)Translator);
-		TransBlitter = new BlitTransXlat<unsigned short>((unsigned short const *)Translator);
-		RemapBlitter = new BlitTransZRemapXlat<unsigned short>(&RemapTable, (unsigned short const *)Translator);
-		ShadowBlitter = new BlitTransDarken<unsigned short>((unsigned short)HalfbrightMask);
-		Translucent1Blitter = new BlitTransLucent75<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		Translucent2Blitter = new BlitTransLucent50<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		Translucent3Blitter = new BlitTransLucent25<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		PlainBlitter = new BlitPlainXlat16Bit((unsigned short const *)Translator);
+		TransBlitter = new BlitTransXlat16Bit((unsigned short const *)Translator);
+		RemapBlitter = new BlitTransZRemapXlat16Bit(&RemapTable, (unsigned short const *)Translator);
+		ShadowBlitter = new BlitTransDarken16Bit((unsigned short)HalfbrightMask);
+		Translucent1Blitter = new BlitTransLucent75_16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		Translucent2Blitter = new BlitTransLucent50_16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		Translucent3Blitter = new BlitTransLucent25_16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
 
-		BlitPlainXlatZReadPtr = new BlitPlainXlatZRead<unsigned short>((unsigned short const *)Translator);
-		BlitTransXlatZReadPtr = new BlitTransXlatZRead<unsigned short>((unsigned short const *)Translator);
-		BlitTransZRemapXlatZReadPtr = new BlitTransZRemapXlatZRead<unsigned short>(&RemapTable, (unsigned short const*)Translator);
-		BlitTransDarkenZReadPtr = new BlitTransDarkenZRead<unsigned short>((unsigned short)HalfbrightMask);
-		BlitTransLucent75ZReadPtr = new BlitTransLucent75ZRead<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		BlitTransLucent50ZReadPtr = new BlitTransLucent50ZRead<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		BlitTransLucent25ZReadPtr = new BlitTransLucent25ZRead<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		BlitTransLucent75ZReadWarpPtr = new BlitTransLucent75ZReadWarp<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		BlitTransLucent50ZReadWarpPtr = new BlitTransLucent50ZReadWarp<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		BlitTransLucent25ZReadWarpPtr = new BlitTransLucent25ZReadWarp<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		BlitPlainXlatZReadPtr = new BlitPlainXlatZRead16Bit((unsigned short const *)Translator);
+		BlitTransXlatZReadPtr = new BlitTransXlatZRead16Bit((unsigned short const *)Translator);
+		BlitTransZRemapXlatZReadPtr = new BlitTransZRemapXlatZRead16Bit(&RemapTable, (unsigned short const*)Translator);
+		BlitTransDarkenZReadPtr = new BlitTransDarkenZRead16Bit((unsigned short)HalfbrightMask);
+		BlitTransLucent75ZReadPtr = new BlitTransLucent75ZRead16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		BlitTransLucent50ZReadPtr = new BlitTransLucent50ZRead16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		BlitTransLucent25ZReadPtr = new BlitTransLucent25ZRead16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		BlitTransLucent75ZReadWarpPtr = new BlitTransLucent75ZReadWarp16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		BlitTransLucent50ZReadWarpPtr = new BlitTransLucent50ZReadWarp16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		BlitTransLucent25ZReadWarpPtr = new BlitTransLucent25ZReadWarp16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
 
-		BlitPlainXlatZReadWritePtr = new BlitPlainXlatZReadWrite<unsigned short>((unsigned short const *)Translator);
-		BlitTransXlatZReadWritePtr = new BlitTransXlatZReadWrite<unsigned short>((unsigned short const *)Translator);
-		BlitTransZRemapXlatZReadWritePtr = new BlitTransZRemapXlatZReadWrite<unsigned short>(&RemapTable, (unsigned short const*)Translator);
-		BlitTransDarkenZReadWritePtr = new BlitTransDarkenZReadWrite<unsigned short>((unsigned short)HalfbrightMask);
-		BlitTransLucent75ZReadWritePtr = new BlitTransLucent75ZReadWrite<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		BlitTransLucent50ZReadWritePtr = new BlitTransLucent50ZReadWrite<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		BlitTransLucent25ZReadWritePtr = new BlitTransLucent25ZReadWrite<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		BlitPlainXlatZReadWritePtr = new BlitPlainXlatZReadWrite16Bit((unsigned short const *)Translator);
+		BlitTransXlatZReadWritePtr = new BlitTransXlatZReadWrite16Bit((unsigned short const *)Translator);
+		BlitTransZRemapXlatZReadWritePtr = new BlitTransZRemapXlatZReadWrite16Bit(&RemapTable, (unsigned short const*)Translator);
+		BlitTransDarkenZReadWritePtr = new BlitTransDarkenZReadWrite16Bit((unsigned short)HalfbrightMask);
+		BlitTransLucent75ZReadWritePtr = new BlitTransLucent75ZReadWrite16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		BlitTransLucent50ZReadWritePtr = new BlitTransLucent50ZReadWrite16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		BlitTransLucent25ZReadWritePtr = new BlitTransLucent25ZReadWrite16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
 
-		BlitPlainXlatAlphaPtr = new BlitPlainXlatAlpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransXlatAlphaPtr = new BlitTransXlatAlpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransZRemapXlatAlphaPtr = new BlitTransZRemapXlatAlpha<unsigned short>(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransLucent75AlphaPtr = new BlitTransLucent75Alpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		BlitTransLucent50AlphaPtr = new BlitTransLucent50Alpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		BlitTransLucent25AlphaPtr = new BlitTransLucent25Alpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitPlainXlatAlphaPtr = new BlitPlainXlatAlpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransXlatAlphaPtr = new BlitTransXlatAlpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransZRemapXlatAlphaPtr = new BlitTransZRemapXlatAlpha16Bit(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransLucent75AlphaPtr = new BlitTransLucent75Alpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitTransLucent50AlphaPtr = new BlitTransLucent50Alpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		BlitTransLucent25AlphaPtr = new BlitTransLucent25Alpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
 
-		BlitTransXlatWriteAlphaPtr = new BlitTransXlatWriteAlpha<unsigned short>();
-		BlitTransXlatMultWriteAlphaPtr = new BlitTransXlatMultWriteAlpha<unsigned short>();
-		BlitTranslucentWriteAlphaPtr = new BlitTranslucentWriteAlpha<unsigned short>((unsigned short const *)IntensityTranslator);
-		BlitTranslucent50NonzeroAlphaPtr = new BlitTranslucent50NonzeroAlpha<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		BlitTranslucent50ZeroAlphaPtr = new BlitTranslucent50ZeroAlpha<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		BlitTransXlatWriteAlphaPtr = new BlitTransXlatWriteAlpha16Bit();
+		BlitTransXlatMultWriteAlphaPtr = new BlitTransXlatMultWriteAlpha16Bit();
+		BlitTranslucentWriteAlphaPtr = new BlitTranslucentWriteAlpha16Bit((unsigned short const *)IntensityTranslator);
+		BlitTranslucent50NonzeroAlphaPtr = new BlitTranslucent50NonzeroAlpha16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		BlitTranslucent50ZeroAlphaPtr = new BlitTranslucent50ZeroAlpha16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
 
-		BlitPlainXlatAlphaZReadPtr = new BlitPlainXlatAlpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransXlatAlphaZReadPtr = new BlitTransXlatAlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransZRemapXlatAlphaZReadPtr = new BlitTransZRemapXlatAlphaZRead<unsigned short>(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransLucent75AlphaZReadPtr = new BlitTransLucent75AlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		BlitTransLucent50AlphaZReadPtr = new BlitTransLucent50AlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		BlitTransLucent25AlphaZReadPtr = new BlitTransLucent25AlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		BlitTransLucent75AlphaZReadWarpPtr = new BlitTransLucent75AlphaZReadWarp<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		BlitTransLucent50AlphaZReadWarpPtr = new BlitTransLucent50AlphaZReadWarp<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		BlitTransLucent25AlphaZReadWarpPtr = new BlitTransLucent25AlphaZReadWarp<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitPlainXlatAlphaZReadPtr = new BlitPlainXlatAlpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransXlatAlphaZReadPtr = new BlitTransXlatAlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransZRemapXlatAlphaZReadPtr = new BlitTransZRemapXlatAlphaZRead16Bit(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransLucent75AlphaZReadPtr = new BlitTransLucent75AlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitTransLucent50AlphaZReadPtr = new BlitTransLucent50AlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		BlitTransLucent25AlphaZReadPtr = new BlitTransLucent25AlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitTransLucent75AlphaZReadWarpPtr = new BlitTransLucent75AlphaZReadWarp16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitTransLucent50AlphaZReadWarpPtr = new BlitTransLucent50AlphaZReadWarp16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		BlitTransLucent25AlphaZReadWarpPtr = new BlitTransLucent25AlphaZReadWarp16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
 
-		BlitPlainXlatAlphaZReadWritePtr = new BlitPlainXlatAlpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransXlatAlphaZReadWritePtr = new BlitTransXlatAlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransZRemapXlatAlphaZReadWritePtr = new BlitTransZRemapXlatAlphaZReadWrite<unsigned short>(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
-		BlitTransLucent75AlphaZReadWritePtr = new BlitTransLucent75AlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		BlitTransLucent50AlphaZReadWritePtr = new BlitTransLucent50AlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		BlitTransLucent25AlphaZReadWritePtr = new BlitTransLucent25AlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitPlainXlatAlphaZReadWritePtr = new BlitPlainXlatAlpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransXlatAlphaZReadWritePtr = new BlitTransXlatAlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransZRemapXlatAlphaZReadWritePtr = new BlitTransZRemapXlatAlphaZReadWrite16Bit(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
+		BlitTransLucent75AlphaZReadWritePtr = new BlitTransLucent75AlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		BlitTransLucent50AlphaZReadWritePtr = new BlitTransLucent50AlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		BlitTransLucent25AlphaZReadWritePtr = new BlitTransLucent25AlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
 
-		RLETransBlitter = new RLEBlitTransXlat<unsigned short>((unsigned short const *)Translator);
-		RLERemapBlitter = new RLEBlitTransZRemapXlat<unsigned short>(&RemapTable, (unsigned short const *)Translator);
-		RLEShadowBlitter = new RLEBlitTransDarken<unsigned short>((unsigned short)HalfbrightMask);
-		RLETranslucent1Blitter = new RLEBlitTransLucent75<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		RLETranslucent2Blitter = new RLEBlitTransLucent50<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		RLETranslucent3Blitter = new RLEBlitTransLucent25<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLETransBlitter = new RLEBlitTransXlat16Bit((unsigned short const *)Translator);
+		RLERemapBlitter = new RLEBlitTransZRemapXlat16Bit(&RemapTable, (unsigned short const *)Translator);
+		RLEShadowBlitter = new RLEBlitTransDarken16Bit((unsigned short)HalfbrightMask);
+		RLETranslucent1Blitter = new RLEBlitTransLucent75_16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLETranslucent2Blitter = new RLEBlitTransLucent50_16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		RLETranslucent3Blitter = new RLEBlitTransLucent25_16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
 
-		RLEBlitTransXlatZReadPtr = new RLEBlitTransXlatZRead<unsigned short>((unsigned short const *)Translator);
-		RLEBlitTransZRemapXlatZReadPtr = new RLEBlitTransZRemapXlatZRead<unsigned short>(&RemapTable, (unsigned short const*)Translator);
-		RLEBlitTransDarkenZReadPtr = new RLEBlitTransDarkenZRead<unsigned short>((unsigned short)HalfbrightMask);
-		RLEBlitTransLucent75ZReadPtr = new RLEBlitTransLucent75ZRead<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent50ZReadPtr = new RLEBlitTransLucent50ZRead<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		RLEBlitTransLucent25ZReadPtr = new RLEBlitTransLucent25ZRead<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent75ZReadWarpPtr = new RLEBlitTransLucent75ZReadWarp<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent50ZReadWarpPtr = new RLEBlitTransLucent50ZReadWarp<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		RLEBlitTransLucent25ZReadWarpPtr = new RLEBlitTransLucent25ZReadWarp<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLEBlitTransXlatZReadPtr = new RLEBlitTransXlatZRead16Bit((unsigned short const *)Translator);
+		RLEBlitTransZRemapXlatZReadPtr = new RLEBlitTransZRemapXlatZRead16Bit(&RemapTable, (unsigned short const*)Translator);
+		RLEBlitTransDarkenZReadPtr = new RLEBlitTransDarkenZRead16Bit((unsigned short)HalfbrightMask);
+		RLEBlitTransLucent75ZReadPtr = new RLEBlitTransLucent75ZRead16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent50ZReadPtr = new RLEBlitTransLucent50ZRead16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		RLEBlitTransLucent25ZReadPtr = new RLEBlitTransLucent25ZRead16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent75ZReadWarpPtr = new RLEBlitTransLucent75ZReadWarp16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent50ZReadWarpPtr = new RLEBlitTransLucent50ZReadWarp16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		RLEBlitTransLucent25ZReadWarpPtr = new RLEBlitTransLucent25ZReadWarp16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
 
-		RLEBlitTransXlatZReadWritePtr = new RLEBlitTransXlatZReadWrite<unsigned short>((unsigned short const *)Translator);
-		RLEBlitTransZRemapXlatZReadWritePtr = new RLEBlitTransZRemapXlatZReadWrite<unsigned short>(&RemapTable, (unsigned short const*)Translator);
-		RLEBlitTransDarkenZReadWritePtr = new RLEBlitTransDarkenZReadWrite<unsigned short>((unsigned short)HalfbrightMask);
-		RLEBlitTransLucent75ZReadWritePtr = new RLEBlitTransLucent75ZReadWrite<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent50ZReadWritePtr = new RLEBlitTransLucent50ZReadWrite<unsigned short>((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
-		RLEBlitTransLucent25ZReadWritePtr = new RLEBlitTransLucent25ZReadWrite<unsigned short>((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLEBlitTransXlatZReadWritePtr = new RLEBlitTransXlatZReadWrite16Bit((unsigned short const *)Translator);
+		RLEBlitTransZRemapXlatZReadWritePtr = new RLEBlitTransZRemapXlatZReadWrite16Bit(&RemapTable, (unsigned short const*)Translator);
+		RLEBlitTransDarkenZReadWritePtr = new RLEBlitTransDarkenZReadWrite16Bit((unsigned short)HalfbrightMask);
+		RLEBlitTransLucent75ZReadWritePtr = new RLEBlitTransLucent75ZReadWrite16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent50ZReadWritePtr = new RLEBlitTransLucent50ZReadWrite16Bit((unsigned short const *)Translator, (unsigned short)HalfbrightMask);
+		RLEBlitTransLucent25ZReadWritePtr = new RLEBlitTransLucent25ZReadWrite16Bit((unsigned short const *)Translator, (unsigned short)QuarterbrightMask);
 
-		RLEBlitTransXlatAlphaPtr = new RLEBlitTransXlatAlpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		RLEBlitTransZRemapXlatAlphaPtr = new RLEBlitTransZRemapXlatAlpha<unsigned short>(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
-		RLEBlitTransLucent75AlphaPtr = new RLEBlitTransLucent75Alpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent50AlphaPtr = new RLEBlitTransLucent50Alpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		RLEBlitTransLucent25AlphaPtr = new RLEBlitTransLucent25Alpha<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransXlatAlphaPtr = new RLEBlitTransXlatAlpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		RLEBlitTransZRemapXlatAlphaPtr = new RLEBlitTransZRemapXlatAlpha16Bit(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
+		RLEBlitTransLucent75AlphaPtr = new RLEBlitTransLucent75Alpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent50AlphaPtr = new RLEBlitTransLucent50Alpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		RLEBlitTransLucent25AlphaPtr = new RLEBlitTransLucent25Alpha16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
 
-		RLEBlitTransXlatAlphaZReadPtr = new RLEBlitTransXlatAlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		RLEBlitTransZRemapXlatAlphaZReadPtr = new RLEBlitTransZRemapXlatAlphaZRead<unsigned short>(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
-		RLEBlitTransLucent75AlphaZReadPtr = new RLEBlitTransLucent75AlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent50AlphaZReadPtr = new RLEBlitTransLucent50AlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		RLEBlitTransLucent25AlphaZReadPtr = new RLEBlitTransLucent25AlphaZRead<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent75AlphaZReadWarpPtr = new RLEBlitTransLucent75AlphaZReadWarp<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent50AlphaZReadWarpPtr = new RLEBlitTransLucent50AlphaZReadWarp<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		RLEBlitTransLucent25AlphaZReadWarpPtr = new RLEBlitTransLucent25AlphaZReadWarp<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransXlatAlphaZReadPtr = new RLEBlitTransXlatAlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		RLEBlitTransZRemapXlatAlphaZReadPtr = new RLEBlitTransZRemapXlatAlphaZRead16Bit(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
+		RLEBlitTransLucent75AlphaZReadPtr = new RLEBlitTransLucent75AlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent50AlphaZReadPtr = new RLEBlitTransLucent50AlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		RLEBlitTransLucent25AlphaZReadPtr = new RLEBlitTransLucent25AlphaZRead16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent75AlphaZReadWarpPtr = new RLEBlitTransLucent75AlphaZReadWarp16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent50AlphaZReadWarpPtr = new RLEBlitTransLucent50AlphaZReadWarp16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		RLEBlitTransLucent25AlphaZReadWarpPtr = new RLEBlitTransLucent25AlphaZReadWarp16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
 
-		RLEBlitTransXlatAlphaZReadWritePtr = new RLEBlitTransXlatAlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels);
-		RLEBlitTransZRemapXlatAlphaZReadWritePtr = new RLEBlitTransZRemapXlatAlphaZReadWrite<unsigned short>(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
-		RLEBlitTransLucent75AlphaZReadWritePtr = new RLEBlitTransLucent75AlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
-		RLEBlitTransLucent50AlphaZReadWritePtr = new RLEBlitTransLucent50AlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
-		RLEBlitTransLucent25AlphaZReadWritePtr = new RLEBlitTransLucent25AlphaZReadWrite<unsigned short>((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransXlatAlphaZReadWritePtr = new RLEBlitTransXlatAlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels);
+		RLEBlitTransZRemapXlatAlphaZReadWritePtr = new RLEBlitTransZRemapXlatAlphaZReadWrite16Bit(&RemapTable, (unsigned short const *)IntensityTranslator, IntensityLevels);
+		RLEBlitTransLucent75AlphaZReadWritePtr = new RLEBlitTransLucent75AlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
+		RLEBlitTransLucent50AlphaZReadWritePtr = new RLEBlitTransLucent50AlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)HalfbrightMask);
+		RLEBlitTransLucent25AlphaZReadWritePtr = new RLEBlitTransLucent25AlphaZReadWrite16Bit((unsigned short const *)IntensityTranslator, IntensityLevels, (unsigned short)QuarterbrightMask);
 	}
 }
 

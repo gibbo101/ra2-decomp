@@ -651,8 +651,8 @@ void MSVQAnim::Restore(const Rect & rect)
 // FUNCTION: GAMEMD 0x005CD290
 Rect MSVQAnim::Get_Rect(void) const
 {
-	static Rect _rect_none(0,0,0,0);
-	return(Movie != NULL ? Movie->StretchRect : _rect_none);
+	static Rect empty_rect(0,0,0,0);
+	return(Movie != NULL ? Movie->StretchRect : empty_rect);
 }
 
 // SYNTHETIC: GAMEMD 0x005CD310 SYMBOL
