@@ -8,6 +8,8 @@ import unittest
 from unittest.mock import patch
 
 import build
+import coffgen
+from coff import CoffObject
 from test_comdatize import ml_shaped_object
 
 
@@ -62,6 +64,46 @@ class PartialBuildTests(unittest.TestCase):
         self.compile.reset_mock()
         self.assertEqual(build.main(["--only", str(self.other)]), 0)
         self.assertEqual(self.compile.call_count, 1)
+
+    def test_data_exports_change_without_changing_the_reconstructed_routine(self):
+        self.replacement = self.replacement.with_name(self.archive.name)
+        self.replacement.touch()
+        exports = []
+
+        def assemble(src, *, out, **kwargs):
+            writer = coffgen.ObjectWriter()
+            writer.add_code_comdat(["_replaced"], 1)
+            if src == self.archive:
+                writer.add_code_comdat(["_live"], 6, fill=b"\xa1\0\0\0\0\xc3",
+                                       relocs=[(1, "_state", coffgen.REL_DIR32)])
+            labels = ["_state", "_flags"] if src == self.archive else exports
+            if labels:
+                writer.sections.append((".data", 0xC0500040, b"AB", labels, False))
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(writer.build())
+            return out, ""
+
+        self.compile.side_effect = assemble
+        self.assertEqual(build.main([]), 0)
+        self.assertEqual(self.archive_symbols(), {"_live", "_state", "_flags"})
+        exports.extend(["_state", "_flags"])
+        partial = ["--only", str(self.replacement)]
+        self.assertEqual(build.main(partial), 0)
+        self.assertEqual(self.archive_symbols(), {"_live"})
+        obj = CoffObject((self.objdir / "src/archive.obj").read_bytes())
+        self.assertFalse(any(s.name == ".data" for s in obj.sections))
+        live, = [s for s in obj.sections if s.is_code]
+        ref, = live.relocs
+        sym = obj.by_index[ref.symbol]
+        self.assertEqual((sym.name, sym.section, sym.value), ("_state", 0, 0))
+        self.assertEqual((ref.offset, ref.type, live.data), (1, coffgen.REL_DIR32, b"\xa1\0\0\0\0\xc3"))
+        exports.clear()
+        self.assertEqual(build.main(partial), 0)
+        self.assertEqual(self.archive_symbols(), {"_live", "_state", "_flags"})
+        exports.append("_state")
+        with self.assertRaisesRegex(ValueError, "incomplete replacement"):
+            build.main(partial)
+        self.assertFalse((self.objdir / "objects.json").exists())
 
     def test_postprocessing_failure_invalidates_previous_success(self):
         self.assertEqual(build.main([]), 0)

@@ -34,9 +34,11 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
   in its own COMDAT so `/ORDER` can place it; it changes how code is packaged, not the code.
   Archived `.asm` objects get `comdatize.py`, which marks their `.text` a COMDAT keyed on the
   routine at offset 0.
-- `src/asmdata/` contains archived data-only assembly objects. The function checker skips them.
-  The source-data link checks their compiled data against the original at the addresses
-  recorded in `data/names.csv`.
+- `src/asmdata/` contains data-only assembly. MASM assembles both the source and its
+  same-named TibSun file. The archive tables must remain contiguous and byte-identical,
+  with the same relative symbol offsets. The source can declare storage on either side.
+  The source-data link checks the complete ranges at the addresses in `data/names.csv`.
+  These modules supply no function matches.
 - Everything written goes under `build/exelink/` and contains bytes of the original: never
   commit it. `link.py` refuses an `--out` outside it.
 - `export_map.py OUT.csv` writes a symbol map after a source-data link: address, decorated

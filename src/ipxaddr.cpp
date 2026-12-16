@@ -34,31 +34,40 @@ struct StreamerThreadData {
 void __fastcall Audio_File_Close_Stream(void);
 void __fastcall StreamerThreadFlush(void);
 
-int DAT_00AA0374;
-CRITICAL_SECTION DAT_00AA0418;
-int DAT_00AA0444;
-int DAT_00AA0448;
-int * DAT_00AA044C;
-int DAT_00AA0450;
-STM_STREAM * DAT_00AA045C;
-STM_ACCESS * DAT_00AA0460;
-STM_ACCESS * DAT_00AA0464;
-FILE * DAT_00AA0468;
-int DAT_00AA046C;
-int DAT_00AA0470;
-int DAT_00AA0474;
-CRITICAL_SECTION DAT_00AA0400;
-int DAT_00AA0434;
-int DAT_00AA0438;
-short DAT_00AA0168[256];
+short DAT_00AA0168[256] = {0};
+int DAT_00AA0368 = 0;
+unsigned int DAT_00AA036C = 0;
+int DAT_00AA0370 = 0;
+int DAT_00AA0374 = 0;
+
+StreamerThreadData DAT_00AA0378 = {0};
+HANDLE DAT_00AA03F8 = NULL;
+DWORD DAT_00AA03FC = 0;
+CRITICAL_SECTION DAT_00AA0400 = {0};
+CRITICAL_SECTION DAT_00AA0418 = {0};
+
+int MessageLoopCount = 0;
+int DAT_00AA0434 = 0;
+int DAT_00AA0438 = 0;
+int DAT_00AA043C = 0;
+int DAT_00AA0440 = 0;
+int DAT_00AA0444 = 0;
+int DAT_00AA0448 = 0;
+int * DAT_00AA044C = NULL;
+int DAT_00AA0450 = 0;
+int DAT_00AA0454 = 0;
+int DAT_00AA0458 = 0;
+
+STM_STREAM * DAT_00AA045C = NULL;
+STM_ACCESS * DAT_00AA0460 = NULL;
+STM_ACCESS * DAT_00AA0464 = NULL;
+FILE * DAT_00AA0468 = NULL;
+int DAT_00AA046C = 0;
+int DAT_00AA0470 = 0;
+int DAT_00AA0474 = 0;
+int DAT_00AA0478 = 0;
+
 int IPXProtocol = 1;
-int MessageLoopCount;
-int DAT_00AA043C;
-int DAT_00AA0440;
-int DAT_00AA0478;
-int DAT_00AA0368;
-unsigned int DAT_00AA036C;
-int DAT_00AA0370;
 
 struct MouseRecord {
 	int Frame;
@@ -80,11 +89,6 @@ struct MessageRecord {
 DWORD WINAPI Audio_File_Thread(StreamerThreadData * data);
 void __fastcall Audio_File_Shutdown(void);
 void __fastcall FUN_0053E3C0(HWND window);
-StreamerThreadData DAT_00AA0378;
-HANDLE DAT_00AA03F8;
-DWORD DAT_00AA03FC;
-int DAT_00AA0454;
-int DAT_00AA0458;
 
 // FUNCTION: GAMEMD 0x0053DE00
 int __fastcall Audio_File_Init(int count, int size)
@@ -642,7 +646,7 @@ bool IPXAddressClass::operator <= (IPXAddressClass & addr)
 // FUNCTION: GAMEMD 0x0053F0E0
 const char * IPXAddressClass::As_String(IPXAddressClass * address)
 {
-	static char _addr_str[128];
+	static char _addr_str[128] = "";
 	NetNumType num;
 	NetNodeType node;
 

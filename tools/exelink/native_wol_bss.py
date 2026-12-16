@@ -75,7 +75,7 @@ def wide_positions(slots, extent):
         if va in anchors and (offset, size) != anchors.pop(va):
             return {}
         # Keep the two words after the packed ladder dictionary and the
-        # existing LEPTONS_PER_PIXEL slot in the gap before MessageOfTheDay.
+        # existing MAP_PIXEL_SIZE slot in the gap before MessageOfTheDay.
         if va in (0xB77D70, 0xB77D74):
             offset = 18400 + (va - 0xB77D70)
         elif va == 0xB77CD8:
@@ -171,12 +171,6 @@ def event_commons(obj):
     return {s.name: s.value for s in obj.symbols if s.section == 0 and s.storage == CLASS_EXTERNAL and s.value}
 
 
-def has_complete_storage(raw):
-    obj = CoffObject(raw)
-    return (sorted(event_commons(obj).values()) == [1, 8, 64, 512]
-            and any(s.name == ".bss" and len(s.data) == END - BEGIN for s in obj.sections))
-
-
 def order_complete(raw, obj, entries, section, symbols, ends, definition):
     """Order only regular definitions. The event handlers own four COMMONs."""
     if (len(section.data) != 18028 or len(symbols) != 233 or len(entries) != 236
@@ -201,7 +195,7 @@ def order_complete(raw, obj, entries, section, symbols, ends, definition):
         return raw
     if (bindings.get("?DAT_00B77E18@@3HA") != (0xB77E18, 4) or
             bindings.get("?DAT_00B77E75@@3DA") != (0xB77E75, 3) or
-            sum(w for v, w in bindings.values()) != 17931):
+            sum(w for v, w in bindings.values()) != 17935):
         return raw
     cursor = BEGIN
     for va, width in sorted(bindings.values()):

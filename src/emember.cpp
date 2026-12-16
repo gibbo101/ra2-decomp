@@ -76,10 +76,10 @@ EnlistedMemberClass::EnlistedMemberClass(char const * entry)
 // FUNCTION: GAMEMD 0x004C4F90
 char const * EnlistedMemberClass::Build_INI_Entry(void) const
 {
-	static char _buf[32];
+	static char _ini_entry[32];
 
-	sprintf(_buf, "%d,%s", Quantity, (char const *)Class->IniName);
-	return(_buf);
+	sprintf(_ini_entry, "%d,%s", Quantity, (char const *)Class->IniName);
+	return(_ini_entry);
 }
 
 // FUNCTION: GAMEMD 0x004C4FC0

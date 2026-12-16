@@ -53,7 +53,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 // SYNTHETIC: GAMEMD 0x006ACB20 SYMBOL
 // _$E55
 
-HWND SkirmishDialog;
+HWND SkirmishDialog = NULL;
 
 int __fastcall FUN_004E3320(int index);
 int __fastcall FUN_004E37D0(int index);

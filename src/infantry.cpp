@@ -499,7 +499,7 @@ int InfantryClass::Shape_Number(void) const
 
 #include "filesystem.h"
 
-ShapeSet const * DAT_00A8F244;
+ShapeSet const * DAT_00A8F244 = NULL;
 
 
 

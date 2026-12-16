@@ -101,8 +101,8 @@ void Set_Voxel_Light_Angle(float angle)
 // FUNCTION: GAMEMD 0x00754CB0
 void Init_Voxel_Matrices(void)
 {
-	float slope_angle = CELL_SLOPE_ANGLE;
-	float slope_diag_angle = CELL_DIAG_SLOPE_ANGLE;
+	float slope_angle = AXIS_RAMP_RAD;
+	float slope_diag_angle = TILE_DIAGONAL_RAMP_RAD;
 
 	const double pi = 3.1415;
 
@@ -240,8 +240,8 @@ void Init_Voxel_Matrices(void)
 	SlopeQuaternions[20].Make_Identity();
 
 	IsometricViewMatrix.Make_Identity();
-	IsometricViewMatrix.Rotate_X(-RAD_60);
-	IsometricViewMatrix.Rotate_Z(-RAD_45);
+	IsometricViewMatrix.Rotate_X(-RADIANS_60);
+	IsometricViewMatrix.Rotate_Z(-ISO_ANGLE_Z);
 
 	for (int j = 0; j < ARRAY_SIZE(BounceMatrices); j++) {
 		BounceMatrices[j].Make_Identity();

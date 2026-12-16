@@ -63,8 +63,8 @@ int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 MPlayerScoreType * DAT_00ABF958[8];
-int DAT_00ABF9F4;
-int DAT_00ABF9F8;
+int DAT_00ABF9F4 = 0;
+int DAT_00ABF9F8 = 0;
 
 class MPScoreScreen
 {

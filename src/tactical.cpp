@@ -131,8 +131,8 @@ Tactical::Selectable Tactical::SelectableObjects[Tactical::MAX_SELECTABLE_OBJECT
 DynamicVectorClass<ShadowControlClass *> Tactical::ShadowControls;
 
 static double PixelsPerLepton;
-static double ZPixelsPerLepton = fastmath::sin(RAD_60) * (PixelsPerLepton = 60.0 / CELL_LEPTON_DIAG);
-static double ZLeptonsPerPixel = CELL_LEPTON_DIAG / (fastmath::sin(RAD_60) * 60.0);
+static double ZPixelsPerLepton = fastmath::sin(RADIANS_60) * (PixelsPerLepton = 60.0 / DIAG_TILE_LEPTONS);
+static double ZLeptonsPerPixel = DIAG_TILE_LEPTONS / (fastmath::sin(RADIANS_60) * 60.0);
 
 // SYNTHETIC: GAMEMD 0x006D1A60 SYMBOL
 // _$E244
@@ -183,9 +183,9 @@ Tactical::Tactical(void) :
 	EndGameGraphicsFrame = -1;
 
 	CoordToPixelMatrix.Make_Identity();
-	CoordToPixelMatrix.Rotate_X(RAD_60);
-	CoordToPixelMatrix.Rotate_Z(RAD_45);
-	CoordToPixelMatrix.Scale(60.0f / (float)CELL_LEPTON_DIAG);
+	CoordToPixelMatrix.Rotate_X(RADIANS_60);
+	CoordToPixelMatrix.Rotate_Z(ISO_ANGLE_Z);
+	CoordToPixelMatrix.Scale(60.0f / (float)DIAG_TILE_LEPTONS);
 
 	float x_scale = 8.5334f;
 	float y_scale = 4.2667f;

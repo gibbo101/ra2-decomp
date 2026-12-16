@@ -110,8 +110,8 @@ void __fastcall FUN_006C8FA0(HWND dialog, int id, int value)
 	SendMessage(item, 0x4b2, 0, (LPARAM)text);
 }
 
-AudioController DAT_00B0BF28;
-int DAT_00B0BF64;
+AudioController Score_SFX;
+int DAT_00B0BF64 = 0;
 extern HouseClass ** DAT_00A8022C;
 extern int DAT_00A80238;
 
@@ -127,21 +127,21 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 	case WM_COMMAND:
 		if (LOWORD(wparam) == 0x423) {
 			*result = 1;
-			DAT_00B0BF28.End();
+			Score_SFX.End();
 			return 0;
 		}
 		break;
 	case 2:
 		if (DAT_00B0BF64) {
-			DAT_00B0BF28.End();
-			DAT_00B0BF28.FUN_00405C00();
+			Score_SFX.End();
+			Score_SFX.FUN_00405C00();
 			DAT_00B0BF64 = 0;
 			return 0;
 		}
 		break;
 	case 0x497:
 	{
-		DAT_00B0BF28.Init();
+		Score_SFX.Init();
 		DAT_00B0BF64 = 1;
 		int par = 0;
 		if (Scen->Difficulty == 0) {
@@ -192,8 +192,8 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 		}
 		break;
 	case 0x4ec:
-		DAT_00B0BF28.Stop();
-		DAT_00B0BF28.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->ScoreAnimSound, 1.0f, 0x2000), NULL);
+		Score_SFX.Stop();
+		Score_SFX.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->ScoreAnimSound, 1.0f, 0x2000), NULL);
 		SendDlgItemMessage(window, 0x72b, 0x4d3, 0, 0);
 		break;
 	}

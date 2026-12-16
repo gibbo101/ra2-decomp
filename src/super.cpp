@@ -757,7 +757,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				House->CreatePowerOutage(Rule->ForceShieldBlackoutDuration);
 				Coord center = Map[cell].Center_Coord();
 				int radius = Rule->ForceShieldRadius * 256;
-				if (center != COORD_NONE && center != CELL_CENTER_COORD) {
+				if (center != COORD_NONE && center != ISO_TILE_CENTER_PT) {
 					for (int index = Buildings.Count() - 1; index >= 0; index--) {
 						BuildingClass * building = Buildings[index];
 						if (building->House->Is_Ally(House)) {

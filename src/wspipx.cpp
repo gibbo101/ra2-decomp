@@ -46,7 +46,7 @@
 
 extern Random2Class NonCriticalRandomNumber;
 extern int __cdecl FUN_007B2730(void);
-bool DAT_00B7801C;
+bool DAT_00B7801C = false;
 
 // FUNCTION: GAMEMD 0x007B0D90
 IPXInterfaceClass::IPXInterfaceClass (void) : BASECLASS()

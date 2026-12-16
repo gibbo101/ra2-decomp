@@ -423,9 +423,63 @@ def compile_source(src: Path, overlay: Path | None = None, headers: Path | None 
     return (out if proc.returncode == 0 and out.exists() else None), log
 
 
+def table_data(obj):
+    """One initialized data section with no code, fixups or linker directives."""
+    sections = [s for s in obj.sections if s.data and not s.name.startswith(".debug$")]
+    if len(sections) != 1 or any(s.relocs for s in obj.sections):
+        return None
+    section, = sections
+    # Permit only ordinary read/write initialized data, apart from its alignment.
+    if section.name != ".data" or (section.flags & ~0x00F00000) != 0xC0000040:
+        return None
+    if any(s.data and (s.is_code or s.flags & 0x20000000) for s in obj.sections):
+        return None
+    labels = {}
+    for sym in obj.symbols:
+        if sym.storage == STORAGE_EXTERNAL:
+            if (sym.section != section.number or sym.type or sym.value >= len(section.data)
+                    or sym.name in labels):
+                return None
+            labels[sym.name] = sym.value
+    return (section.data, labels) if labels else None
+
+
+def preserves_tables(archive, candidate):
+    """Allow storage around an intact archive contribution, never between its tables."""
+    original, extended = table_data(archive), table_data(candidate)
+    if not original or not extended:
+        return False
+    data, labels = original
+    body, symbols = extended
+    if not labels.keys() <= symbols.keys():
+        return False
+    shifts = {symbols[name] - offset for name, offset in labels.items()}
+    if len(shifts) != 1:
+        return False
+    start, = shifts
+    end = start + len(data)
+    extra = {symbols[name] for name in symbols.keys() - labels.keys()}
+    # Each added range must start at a public label for the source-data comparison.
+    return (start >= 0 and body[start:end] == data
+            and (start == 0 or 0 in extra) and (end == len(body) or end in extra)
+            and not any(start <= offset < end for offset in extra))
+
+
 def assemble_source(src: Path, out: Path) -> tuple[Path | None, str]:
-    """Assemble src to `out` with MASM: a reconstruction as it is, any other file only if it
-    copies a file of the TibSun archive."""
+    """Assemble archive copies, approved reconstructions and data-only table modules."""
+    if src.resolve().parent == ROOT / "src/asmdata":
+        archive = TIBSUN / src.name
+        if not archive.is_file():
+            return None, f"{src}: missing archive table module {archive}"
+        obj, log = run_assembler(archive, out)
+        if obj is None:
+            return None, log
+        original = CoffObject(obj.read_bytes())
+        obj, log = run_assembler(src, out)
+        if obj is not None and not preserves_tables(original, CoffObject(obj.read_bytes())):
+            out.unlink()
+            return None, f"{src}: expected only data preserving the archive tables and labels"
+        return obj, log
     if is_reconstructed(src):
         text = src.read_text(encoding="latin-1")
         if any(ASM_ANNOTATION.match(line) for line in text.splitlines()):
@@ -435,6 +489,10 @@ def assemble_source(src: Path, out: Path) -> tuple[Path | None, str]:
         source = archived_asm(src)
         if source is None:
             return None, f"{src}: not a copy of an .asm file in {TIBSUN.relative_to(ROOT)}"
+    return run_assembler(source, out)
+
+
+def run_assembler(source: Path, out: Path) -> tuple[Path | None, str]:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
     # Assemble an archive copy beside the pinned archive's .inc files (the SOS codec tables).

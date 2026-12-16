@@ -476,7 +476,7 @@ void FUN_007315A0(void)
 	}
 place:
 	Coord base = PlayerPtr->FUN_0050DF30();
-	if (!(base == COORD_NONE) && !(base == CELL_CENTER_COORD)) {
+	if (!(base == COORD_NONE) && !(base == ISO_TILE_CENTER_PT)) {
 		other = base;
 	}
 	if (!(yard == COORD_NONE)) {

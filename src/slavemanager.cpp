@@ -417,7 +417,7 @@ void SlaveManagerClass::FUN_006B04C0(void)
 			if (target != CELL_NONE) {
 				Coord coord = Map[target].Center_Coord();
 				coord = Map.Closest_Free_Spot(coord, false);
-				if (coord != COORD_NONE && coord != CELL_CENTER_COORD && slave->Unlimbo(coord, DIR_N)) {
+				if (coord != COORD_NONE && coord != ISO_TILE_CENTER_PT && slave->Unlimbo(coord, DIR_N)) {
 					slave->Scatter(Owner->Center_Coord(), true, true);
 					node->State = 1;
 				}

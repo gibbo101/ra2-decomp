@@ -8245,7 +8245,7 @@ BuildingClass * Find_Unit_Repair_Facility(HouseClass * house, TechnoClass * obj)
 	BuildingClass * best_bld = NULL;
 	int best_dist = 0x7FFFFFFF;
 
-	static int max_dist = int(CELL_LEPTON_DIAG * 20.0);
+	static int max_dist = int(DIAG_TILE_LEPTONS * 20.0);
 
 	int count = house->UnitRepairStations.Count();
 	for (int i = 0; i < count; i++) {
@@ -9432,7 +9432,7 @@ bool BuildingClass::FUN_004598D0(void) const
 }
 
 static inline bool _Same(Coord const & a, TPoint3D<int> const & b) {return(a == b);}
-static inline bool _Usable(Coord const & a) {return(a != COORD_NONE && !(a == CELL_CENTER_COORD));}
+static inline bool _Usable(Coord const & a) {return(a != COORD_NONE && !(a == ISO_TILE_CENTER_PT));}
 
 // FUNCTION: GAMEMD 0x00459900
 void BuildingClass::UpdateRefinerySmokeSystems(void)
@@ -9442,7 +9442,7 @@ void BuildingClass::UpdateRefinerySmokeSystems(void)
 		int frames = Class->RefinerySmokeFrames;
 		{
 		Coord offset = Class->RefinerySmokeOffsetOne;
-		if (offset != COORD_NONE && !_Same(offset, CELL_CENTER_COORD)) {
+		if (offset != COORD_NONE && !_Same(offset, ISO_TILE_CENTER_PT)) {
 			ParticleSystemClass * psys = new ParticleSystemClass(type, PositionCoord + offset, NULL, this, COORD_NONE, NULL);
 			psys->FUN_006301F0(frames);
 		}

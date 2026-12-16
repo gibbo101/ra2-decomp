@@ -42,7 +42,7 @@
 #include <math.h>
 #include "geometry.h"
 
-HINSTANCE ProgramInstance;
+HINSTANCE ProgramInstance = NULL;
 
 HWND MainWindow;
 
@@ -159,7 +159,7 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #endif
 bool _MouseWheel;
 extern bool DAT_00A8ED81;
-int IMEResult;
+int IMEResult = 0;
 wchar_t IMEResultString[257];
 extern Mouse * MouseCursor;
 

@@ -173,12 +173,12 @@ def retire(data, names):
     return bytes(data)
 
 
-def ungroup_retired(data):
-    """Drop retired routines completely, including their grouped-section alignment."""
+def ungroup_retired(data, data_exports=()):
+    """Drop retired routines and any data block replaced by the same module."""
     from native_retire import discard
     sections = {section for _, name, _, section, _, _ in coffgen.read_symbols(data)
                 if section > 0 and name.startswith("$retired$")}
-    return discard(data, sections) if sections else data
+    return discard(data, sections, data_exports=data_exports) if sections else data
 
 
 def code_section(data, section):
