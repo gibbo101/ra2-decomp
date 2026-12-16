@@ -22,7 +22,7 @@
 #include <cmath>
 #include "geometry.h"
 
-VQHandle * CurrentVQ;
+VQHandle * CurrentVQ = NULL;
 
 // SYNTHETIC: GAMEMD 0x005BF5C0 SYMBOL
 // _$E2
@@ -53,8 +53,8 @@ VQHandle * CurrentVQ;
 // SYNTHETIC: GAMEMD 0x005BF7B0 SYMBOL
 // _$E45
 
+MovieHandle * CurrentMovieHandle = NULL;
 int MovieInt1 = 0;
-MovieHandle * CurrentMovieHandle;
 namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie(void); }
 
 extern int FUN_00407000(void);

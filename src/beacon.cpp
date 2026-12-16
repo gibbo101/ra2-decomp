@@ -57,8 +57,8 @@
 extern template Rect const Intersect<int>(Rect const &, Rect const &, int *, int *);
 extern Tactical * TacticalMap;
 extern MouseClass Map;
-ShapeSet * BeaconArt;
-ShapeSet * RadarBeaconArt;
+ShapeSet * BeaconArt = NULL;
+ShapeSet * RadarBeaconArt = NULL;
 
 // SYNTHETIC: GAMEMD 0x00430190 SYMBOL
 // _$E133

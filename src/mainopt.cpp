@@ -276,9 +276,9 @@ extern int FUN_00407000(void);
 // FUNCTION: GAMEMD 0x0055FDB0
 BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
+	static bool _initialized = false;
 	static int * _modes = NULL;
 	static int _current_mode = -1;
-	static bool _initialized = false;
 	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc == 0) {
 		int * result = (int *)GetWindowLong(window, DWL_USER);

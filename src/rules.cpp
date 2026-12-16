@@ -3268,9 +3268,8 @@ bool RulesClass::Objects(CCINIClass & ini)
 	return(true);
 }
 
-bool CoopCampLoaded;
-
-unsigned int CoopCampUniqueID;
+unsigned int CoopCampUniqueID = 0;
+bool CoopCampLoaded = false;
 
 // FUNCTION: GAMEMD 0x00679CC0
 int Coop_Camp_Unique_ID(void)

@@ -1777,7 +1777,7 @@ address,name,symbol,evidence
 0x00B45BE8,COORD_NONE,src/walk.cpp::_COORD_NONE,Matched initializer _$E53 in src/walk.cpp initializes it; 74 references in 11 matched functions agree
 0x00B0EDC0,_OccupyLists,src/terrtype.cpp::__OccupyLists,Matched initializer _$E109 in src/terrtype.cpp initializes it; 71 references in 3 matched functions agree
 0x00ABD480,CELL_NONE,src/map.cpp::_CELL_NONE,Matched initializer _$E35 in src/map.cpp initializes it; 64 references in 27 matched functions agree
-0x00B0BD50,Queue,src/stats.cpp::_Queue,Matched initializer _$E49 in src/stats.cpp initializes it; 61 references in 6 matched functions agree
+0x00B0BD50,QueuedStats,src/stats.cpp::_QueuedStats,Matched initializer _$E49 in src/stats.cpp initializes it; 61 references in 6 matched functions agree
 0x008B3D88,CELL_NONE,src/foot.cpp::_CELL_NONE,Matched initializer _$E32 in src/foot.cpp initializes it; 60 references in 26 matched functions agree
 0x007F0CD4,0RulesClass::AI,src/rules.cpp::_?AI@?1??0RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 59 references in 1 matched function agree
 0x00AC1858,OwnerDraw::DefaultHandler::ctrlmessages,src/ownrdraw.cpp::_?ctrlmessages@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@A,Matched initializer _$E122 in src/ownrdraw.cpp initializes it; 58 references in 2 matched functions agree

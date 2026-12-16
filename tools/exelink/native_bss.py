@@ -1394,7 +1394,6 @@ FULL_BLOCKS = {
     "ion.obj": (0xA9F9A8, 0xA9FAD2, 308),
     "nullmgr.obj": (0xAC1270, 0xAC1348, 212),
     "objtype.obj": (0xAC13D0, 0xAC148C, 200),
-    "unittype.obj": (0xB1D0C0, 0xB1D14C, 140),
 }
 
 

@@ -46,7 +46,8 @@
 #include <math.h>
 #include "geometry.h"
 
-ULONG COMRefCount;
+ULONG COMRefCount = 0;
+unsigned FramesThisSecond = 0;
 
 // SYNTHETIC: GAMEMD 0x0055AD30 SYMBOL
 // _$E2
@@ -79,10 +80,10 @@ ULONG COMRefCount;
 
 namespace Detail { unsigned MinFrameRate = 15; unsigned BufferZoneWidth = 5; unsigned GetMinFrameRate(void); }
 namespace FPSCounter {
-unsigned CurrentFrameRate;
-unsigned TotalFramesElapsed;
-unsigned TotalTimeElapsed;
-bool ReducedEffects;
+unsigned CurrentFrameRate = 0;
+unsigned TotalFramesElapsed = 0;
+unsigned TotalTimeElapsed = 0;
+bool ReducedEffects = false;
 }
 
 // FUNCTION: GAMEMD 0x0055AF40
@@ -379,5 +380,3 @@ void LogicClass::Remove(ObjectClass * object)
 
 // TEMPLATE: GAMEMD 0x0055BB40
 // ??0?$VectorClass@PAVTeamClass@@@@QAE@HPBQAVTeamClass@@@Z
-
-unsigned FramesThisSecond=0;

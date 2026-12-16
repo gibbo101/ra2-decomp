@@ -45,7 +45,7 @@
 // SYNTHETIC: GAMEMD 0x006C6AB0 SYMBOL
 // _$E41
 
-bool GameTimerInUse;
+bool GameTimerInUse = false;
 int GameEndTime;
 void * PacketLater = NULL;
 
@@ -80,7 +80,7 @@ PacketEntry & PacketEntry::operator=(PacketEntry const & rhs)
 
 // FUNCTION: GAMEMD 0x006C6B40
 // FUNCTION: GAMEMD 0x006C6B60
-static ArrayList<PacketEntry> Queue;
+static ArrayList<PacketEntry> QueuedStats;
 
 // FUNCTION: GAMEMD 0x006C6B80
 void __fastcall Queue_Packet(void *buf, int size)
@@ -91,13 +91,13 @@ void __fastcall Queue_Packet(void *buf, int size)
 	PacketEntry entry;
 	entry.Size = size;
 	memcpy(entry.Data, buf, size);
-	Queue.addTail(entry);
+	QueuedStats.addTail(entry);
 }
 
 // FUNCTION: GAMEMD 0x006C6D00
 void Queue_Pop(void)
 {
-	Queue.remove(0);
+	QueuedStats.remove(0);
 }
 
 extern struct INetUtil * g_pNetUtil;
@@ -108,23 +108,23 @@ extern int g_GameServerPort;
 void Queue_Send(void)
 {
 	PacketEntry entry;
-	if (Queue.length() == 0) {
+	if (QueuedStats.length() == 0) {
 		return;
 	}
-	Queue.getHead(entry);
+	QueuedStats.getHead(entry);
 	while (entry.Size < 1 || entry.Kind > 10) {
-		Queue.remove(0);
-		if (Queue.length() == 0) {
+		QueuedStats.remove(0);
+		if (QueuedStats.length() == 0) {
 			return;
 		}
-		Queue.getHead(entry);
+		QueuedStats.getHead(entry);
 	}
 	if (g_pNetUtil == NULL) {
 		return;
 	}
 	g_pNetUtil->RequestGameresSend(g_GameServerHost, g_GameServerPort, (unsigned char *)entry.Data, entry.Size);
 	entry.Kind++;
-	Queue.replace(entry, 0);
+	QueuedStats.replace(entry, 0);
 }
 
 #include "aircraft.h"

@@ -31,8 +31,8 @@
 #include <cstring>
 #include <stdlib.h>
 
-Surface * EightBitSurface;
-ConvertClass * EightBitDrawer;
+Surface * EightBitSurface = NULL;
+ConvertClass * EightBitDrawer = NULL;
 
 // SYNTHETIC: GAMEMD 0x00746EC0 SYMBOL
 // _$E2
@@ -441,6 +441,5 @@ int UnitTypeClass::Fetch_Object_Size(void) const
 // SYNTHETIC: GAMEMD 0x00748190
 // ??_GUnitTypeClass@@UAEPAXI@Z
 
-void const * UnitTypeClass::LargeVisceroidShapes = NULL;
-
 void const * UnitTypeClass::SmallVisceroidShapes = NULL;
+void const * UnitTypeClass::LargeVisceroidShapes = NULL;
