@@ -50,8 +50,9 @@ def reconstructed_routines(objdir):
 # This module's scalar deleting destructors are interleaved with ordinary
 # functions in retail. /Gy keeps both kinds individually orderable by LINK.
 RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
-# /Z7 retains the original Anim, Bullet and Dropship scalar constants.
-RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/bullet.cpp", "src/dropship.cpp"}
+# /Z7 retains function-local scalar constants in the retail read-only data.
+RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/bullet.cpp", "src/dropship.cpp",
+                           "src/taction.cpp", "src/terrain.cpp"}
 
 
 def grouped_profile(list_file, all_sources, *, codeview=False, retail_text=False):

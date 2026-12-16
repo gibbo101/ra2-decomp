@@ -39,7 +39,6 @@
 #include <cstdio>
 
 char const * const TerrainClass::INI_NAME = "Terrain";
-extern int const DAT_007F51F8 = 100;
 
 // SYNTHETIC: GAMEMD 0x0071B5A0 SYMBOL
 // _$E2
@@ -124,6 +123,8 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 	return(res);
 }
 
+
+extern int const DAT_007F51F8 = 100;
 
 // FUNCTION: GAMEMD 0x0071BB90
 TerrainClass::TerrainClass(TerrainTypeClass const * type, Cell const & cell) :
