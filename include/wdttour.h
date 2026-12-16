@@ -56,7 +56,7 @@ namespace WorldDominationTour
 			void Set_Back_Down(Selection * selection, bool hovered);
 			void Load(INIClass const & ini, Selection * selection, bool value);
 			void Start_Intro(Selection * selection, Voices * voices);
-			rc_ptr<Territory> FUN_0076F000(int id);
+			rc_ptr<Territory> FUN_0076F000(int id) { return(Find_Territory_By_ID(&Territories, id)); }
 			ConvertClass * Get_Drawer(Wstring const & name);
 			MSShapeAnim * Load_Anim(INIClass const & ini, Wstring const & section, Wstring const & entry, ConvertClass * fallback);
 

@@ -15,6 +15,7 @@
 #include "globals.h"
 #include "ini.h"
 #include "keyboard.h"
+#include "wdttour.h"
 #include "mschoice.h"
 #include "msfont.h"
 #include "netshare.h"
@@ -24,7 +25,6 @@
 #include "theme.h"
 #include "vector.h"
 #include "vcursor.h"
-#include "wdttour.h"
 #include "wdtfaction.h"
 #include "worlddom.h"
 
@@ -859,10 +859,6 @@ void Selection::End(void)
 
 // TEMPLATE: GAMEMD 0x0076F000
 // ?FUN_0076F000@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z
-inline rc_ptr<Territory> Map::FUN_0076F000(int id)
-{
-	return(Find_Territory_By_ID(&Territories, id));
-}
 
 // TEMPLATE: GAMEMD 0x0076F020
 // ??C?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ
