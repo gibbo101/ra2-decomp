@@ -26,10 +26,8 @@ READONLY_RUNS = {
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
     "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
-    "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
     "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
     "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
-    "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
     "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
@@ -52,7 +50,6 @@ RUNS = {
     "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
-    "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
     "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
@@ -65,7 +62,6 @@ RUNS = {
 # These runs have the same extent after aligning the following contribution.
 FOLLOWING_ALIGNMENTS = {
     "map.obj": 8,
-    "mpcoop.obj": 4,
     "wdtcampaign.obj": 4,
     "wdtconflict.obj": 8,
 }
@@ -73,7 +69,6 @@ STRING_BOUNDARIES = {
     "ccini.obj": 0x0081C1C0,
     "init.obj": 0x008270B0,
     "map.obj": 0x0082ACA8,
-    "mpcoop.obj": 0x0082DFDC,
     "multiplayer.obj": 0x00830BCC,
     "wdtcampaign.obj": 0x0084819C,
     "wdtconflict.obj": 0x00848608,
@@ -166,28 +161,6 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
         compiled = next_compiled + size
         retail = next_retail + size
     return False
-
-def mpcoop_tail(raw, obj, found, earlier, prefix, staged, read_retail):
-    """Require the campaign strings to absorb the shifted descriptor boundary."""
-    folded = {sec.number for name, sec in found.items() if earlier.get(name) == sec.data}
-
-    def shared_strings(unit):
-        # CoopCamp has earlier COMDAT copies of both literals.
-        for sym in unit.symbols:
-            if (sym.section <= 0 or sym.value or sym.storage != STORAGE_EXTERNAL
-                    or not sym.name.startswith("??_C@")):
-                continue
-            section = unit.sections[sym.section - 1]
-            if (section.name == ".data" and section.flags & SCN_LNK_COMDAT and not section.relocs
-                    and section.data in (b",\0", b"@@@@ Sent\n\0")):
-                yield (sym.name, section.data), section.number
-
-    shared = {key for path in staged if path.name == "coopcamp.obj"
-              for key, _ in shared_strings(CoffObject(path.read_bytes()))}
-    folded.update(number for key, number in shared_strings(obj) if key in shared)
-    tail = (s for s in obj.sections[max(prefix):] if s.number not in folded)
-    return verified_string_tail(raw, tail, 0x0082DC14, 0x0082DC15, 0x0082DF68, read_retail)
-
 
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                    following_alignment=1, trailing_strings=None, compiled_ends=()):
@@ -388,13 +361,6 @@ def stage(objects, out, placement=None):
                                              retail.fill, compiled_ends=(0x008302CC,))
                     if vectors:
                         groups.append(vectors)
-                if path.name == "mpcoop.obj":
-                    # With MPCooperative last the campaign strings start four bytes
-                    # early. Both orders reach the score vectors at 0x0082DF68.
-                    prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
-                                            retail.fill, compiled_ends=(0x0082DC14,))
-                    if prefix and mpcoop_tail(raw, obj, found, earlier, prefix, staged, retail.fill):
-                        groups.append(prefix)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))

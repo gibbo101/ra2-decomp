@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "_surface.h"
+#include <stddef.h>
 #include <string.h>
 #include "geometry.h"
 #include "fastmath.h"
@@ -24,7 +25,6 @@
 #include "event.h"
 #include "target.h"
 #include "planning.h"
-#include <stddef.h>
 #undef LoadString
 #include "stringtable.h"
 #include "voc.h"
