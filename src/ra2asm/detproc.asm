@@ -7,10 +7,10 @@
 ; it also keeps edx and records the processor model.
 
 		.586
-		.model	flat
+		option	language:C
 
-
-		.code
+_TEXT segment byte public use32 'CODE'
+		assume	ds:_DATA
 
 externdef	C UseCMOV:byte
 externdef	C HasCMOV:byte
@@ -105,7 +105,9 @@ Detect_MMX_Availability proc C uses ebx ecx edx
 
 Detect_MMX_Availability endp
 
-		.data
+_TEXT ends
+
+_DATA segment para public use32 'DATA'
 
 UseCMOV		db	0
 HasCMOV		db	0
@@ -113,5 +115,7 @@ UseMMX		db	0
 CPUType		db	0
 CPUModel	db	0
 VendorID	db	"Not available",0,0,0,0,0,0
+
+_DATA ends
 
 		end
