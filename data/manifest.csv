@@ -1698,7 +1698,7 @@ address,size,symbol,source,sha256
 0x00435530,40,?Release_Font@@YGXPAVBitFont@@@Z,src/bittext.cpp,13a4a0e7d279febb0310fa48c98593c42f90ec80f8ae87d49b98fd54fd1a1d94
 0x00435560,69,??_GBitText@@UAEPAXI@Z,src/bittext.cpp,6564ad0a3193afaaf7384d2850c52160a3c2cb903ef5ca7300de36fbcbcca87b
 0x004355B0,25,??0RGBClass@@QAE@EEE@Z,src/bittext.cpp,b7d215e1d08a46db2474d52c3b3155f5af849cca78017d6a23dd85e3701a994c
-0x004355D0,63,?RGB_To_Int@Drawing@@SIHHHH@Z,src/bittext.cpp,12871c9391aa3e1e1e557668eb41f14092c18cfb9b3bcd9a79eefa7298293ada
+0x004355D0,63,?Build_Hicolor_Pixel@DSurface@@SIHHHH@Z,src/bittext.cpp,12871c9391aa3e1e1e557668eb41f14092c18cfb9b3bcd9a79eefa7298293ada
 0x00435610,40,_$E2,src/blight.cpp,88080362c5e90a4146ddc9e4aa68e5d66f12c6c567e078c6505113631b2fb161
 0x00435640,19,_$E5,src/blight.cpp,7c16b9b57b6829f34ec4863fb611e4dd4bcd77d168a500c0feb8ef23bd96e7f9
 0x00435660,19,_$E8,src/blight.cpp,1859f8de302092a6258e59cd302fd4a34f58c3c756a9737e2e4c6650aa4b0571

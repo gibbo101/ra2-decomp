@@ -1338,7 +1338,7 @@ address,name,result,size,source,symbol
 0x00435530,Release_Font,MATCH,40,src/bittext.cpp,?Release_Font@@YGXPAVBitFont@@@Z
 0x00435560,??_GBitText@@UAEPAXI@Z,MATCH,69,src/bittext.cpp,??_GBitText@@UAEPAXI@Z
 0x004355B0,??0RGBClass@@QAE@EEE@Z,MATCH,25,src/bittext.cpp,??0RGBClass@@QAE@EEE@Z
-0x004355D0,Drawing::RGB_To_Int,MATCH,63,src/bittext.cpp,?RGB_To_Int@Drawing@@SIHHHH@Z
+0x004355D0,?Build_Hicolor_Pixel@DSurface@@SIHHHH@Z,MATCH,63,src/bittext.cpp,?Build_Hicolor_Pixel@DSurface@@SIHHHH@Z
 0x00435610,_$E2,MATCH,40,src/blight.cpp,_$E2
 0x00435640,_$E5,MATCH,19,src/blight.cpp,_$E5
 0x00435660,_$E8,MATCH,19,src/blight.cpp,_$E8
