@@ -3778,7 +3778,6 @@ void __fastcall Print_CRCs(EventClass *ev)
 	fclose(fp);
 
 }
-// Both games have distinct writable copies here, before the network messages.
 char DAT_008373AC[] = "Unknown";
 char DAT_008373B4[] = "Unknown";
 

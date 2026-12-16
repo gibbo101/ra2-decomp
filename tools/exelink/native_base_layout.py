@@ -70,14 +70,15 @@ def building(raw, read):
     # following underscore ends just before the next aligned descriptor.
     found = descriptors(raw, obj.coff)
     group = verified_order(raw, obj.coff, found, {}, 0x00818CF8, 0x00818D7C, read,
-                           compiled_ends=(0x00818D7E,))
-    if len(group) != 3 or sorted(group) != group[-1:] + group[:2]:
+                           compiled_ends=(0x00818D7E,), accept_ordered=True)
+    if len(group) != 3 or sorted(group) not in (group, group[-1:] + group[:2]):
         raise ValueError("unexpected Building descriptor order")
     following = next((s for s in obj.coff.sections[max(group):] if s.name == ".data" and s.data), None)
     if (following is None or following.data != b"_\0" or following.relocs
             or section_alignment(raw, following.number) != 4 or read(0x00818D7C, 4) != b"_\0\0\0"):
         raise ValueError("unexpected Building descriptor boundary")
-    return reorder(obj.build(), obj.coff, [group])
+    # Controls still need relocating when VC6 already emits the retail descriptor order.
+    return obj.build() if group == sorted(group) else reorder(obj.build(), obj.coff, [group])
 
 
 def stage(objects, out, rows, read):
