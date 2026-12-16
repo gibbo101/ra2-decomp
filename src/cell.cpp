@@ -1383,13 +1383,6 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 	return(ok);
 }
 
-// Draw_Shroud_Or_Fog_Shape in ra2asm/cell.asm uses a separate cache from Draw_Fog_Shape.
-extern "C" {
-SHPStruct const * CellFogShapes = NULL;
-SHPStruct const * CellShadowShapes = NULL;
-bool CellShroudShapesLoaded = false;
-}
-
 // FUNCTION: GAMEMD 0x0047F250
 void CellClass::Draw_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect, int shapenum)
 {

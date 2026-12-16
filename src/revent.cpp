@@ -65,26 +65,26 @@ const char * RadarEventNames[RADAREVENT_COUNT] = {
 	"Ally Base Attacked Event",
 };
 
-extern int const RadarEventSuppressionDistance = 8;
+extern int const DAT_007F0990 = 8;
 
 const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
-	{RadarEventSuppressionDistance, 200, 400, true},
-	{RadarEventSuppressionDistance, 200, 400, false},
-	{RadarEventSuppressionDistance, 200, 400, false},
-	{RadarEventSuppressionDistance, 200, 600, true},
-	{RadarEventSuppressionDistance, 200, 400, true},
+	{8, 200, 400, true},
+	{8, 200, 400, false},
+	{8, 200, 400, false},
+	{8, 200, 600, true},
+	{8, 200, 400, true},
 	{6, 200, 400, true},
 	{2, 0, 200, true},
-	{RadarEventSuppressionDistance, 0, 200, true},
+	{8, 0, 200, true},
 	{2, 0, 400, true},
 	{5, 0, 400, false},
-	{RadarEventSuppressionDistance, 0, 100, false},
-	{RadarEventSuppressionDistance, 200, 200, true},
-	{RadarEventSuppressionDistance, 200, 400, false},
-	{RadarEventSuppressionDistance, 0, 5, false},
-	{RadarEventSuppressionDistance, 0, 200, true},
-	{RadarEventSuppressionDistance, 0, 400, true},
-	{RadarEventSuppressionDistance, 200, 600, true},
+	{8, 0, 100, false},
+	{8, 200, 200, true},
+	{8, 200, 400, false},
+	{8, 0, 5, false},
+	{8, 0, 200, true},
+	{8, 0, 400, true},
+	{8, 200, 600, true},
 };
 
 int DAT_00B04D88;
