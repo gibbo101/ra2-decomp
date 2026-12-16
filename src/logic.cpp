@@ -78,7 +78,12 @@ ULONG COMRefCount;
 // _$E45
 
 namespace Detail { unsigned MinFrameRate = 15; unsigned BufferZoneWidth = 5; unsigned GetMinFrameRate(void); }
-namespace FPSCounter { extern unsigned CurrentFrameRate; bool ReducedEffects; }
+namespace FPSCounter {
+unsigned CurrentFrameRate;
+unsigned TotalFramesElapsed;
+unsigned TotalTimeElapsed;
+bool ReducedEffects;
+}
 
 // FUNCTION: GAMEMD 0x0055AF40
 void __fastcall Set_Frame_Rate_Limit(int value)

@@ -453,6 +453,36 @@ class NativeBSSTests(unittest.TestCase):
                 self.assertEqual(order_surface_colors(raw, rows[:-1]), raw)
                 self.assertEqual(order_surface_colors(raw, [(0x008A0DC8, 3, rows[0][2])] + rows[1:]), raw)
 
+    def test_logic_counters_follow_frames_without_growing_the_contribution(self):
+        from native_bss import order_logic_storage
+
+        names = ["_RAD_90", "_rect", "_cell", "_diag", "_rad60", "_CELL_SLOPE_ANGLE",
+                 "_COORD_NONE", "_angle", "_rad45", "_scale", "_center", "_BRIDGE_LEPTON_HEIGHT",
+                 "_pixel", "_LEVEL_LEPTON_H", "?COMRefCount@@3KA", "?FramesThisSecond@@3IA",
+                 "?CurrentFrameRate@FPSCounter@@3IA", "?TotalFramesElapsed@FPSCounter@@3IA",
+                 "?TotalTimeElapsed@FPSCounter@@3IA", "?ReducedEffects@FPSCounter@@3_NA"]
+        widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 4, 4, 4]
+        rows = [(0x00ABCCC0 + sum(widths[:i]), widths[i], n) for i, n in enumerate(names)]
+        offsets = dict(zip(names, [16, 40, 56, 96, 8, 136, 80, 32, 0, 64, 120, 144,
+                                   72, 148, 24, 152, 112, 108, 116, 104]))
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(156), names, False))
+        raw = bytearray(writer.build())
+        struct.pack_into("<I", raw, 40, 0)
+        table, = struct.unpack_from("<I", raw, 8)
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IHH", raw, table + 18 * index + 8, offsets[name], 1, 0)
+        original = bytes(raw)
+        result = order_logic_storage(original, rows)
+        self.assertEqual(CoffObject(result).sections, CoffObject(original).sections)
+        values = {s.name: s.value for s in CoffObject(result).symbols}
+        self.assertEqual([values[n] for n in names[-7:]], [112, 116, 120, 124, 128, 132, 136])
+        self.assertEqual((values["_CELL_SLOPE_ANGLE"], values["_BRIDGE_LEPTON_HEIGHT"]), (144, 152))
+        self.assertEqual(order_logic_storage(result, rows), result)
+        self.assertEqual(order_logic_storage(original, rows[:-1]), original)
+        self.assertEqual(order_logic_storage(original, rows[:-1] + [(0x00ABCD51, 4, names[-1])]), original)
+
     def test_slope_block_keeps_the_compiled_end_and_height(self):
         from native_bss import order_slope_block
 
