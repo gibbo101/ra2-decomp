@@ -58,14 +58,14 @@ class OrderProbeTests(unittest.TestCase):
             self.assertEqual(retail[1], previous[1])
             self.assertEqual(grouped, build.grouped_profile("*", sources))
 
-    def test_retail_profile_groups_both_observer_sources(self):
+    def test_retail_profile_groups_megawealth_and_observer(self):
         import build
         import paths
 
-        sources = [paths.ROOT / "src" / name for name in ("mpobserver.cpp", "mpobserverteam.cpp", "c.asm")]
+        sources = [paths.ROOT / "src" / name for name in ("mpmegawealth.cpp", "mpobserver.cpp", "c.asm")]
         retail, selected = build.grouped_profile(None, sources, retail_text=True)
         grouped, all_cpp = build.grouped_profile("*", sources)
-        self.assertEqual(selected, {"src/mpobserver.cpp", "src/mpobserverteam.cpp"})
+        self.assertEqual(selected, {"src/mpmegawealth.cpp", "src/mpobserver.cpp"})
         self.assertEqual(selected, all_cpp)
         self.assertEqual(retail, grouped)
         self.assertNotEqual(retail, paths.OBJDIR)
