@@ -8,11 +8,6 @@
 #include "rect.h"
 #include "geometry.h"
 #include "mpobserver.h"
-#include "mpsiege.h"
-#include <windows.h>
-#undef LoadString
-#include <stddef.h>
-#include "stringtable.h"
 
 // SYNTHETIC: GAMEMD 0x005C91D0 SYMBOL
 // _$E2
@@ -68,18 +63,3 @@ bool Megawealth::vt_entry_8C(void)
 
 // SYNTHETIC: GAMEMD 0x005C9440
 // ??_GMegawealth@@UAEPAXI@Z
-
-// FUNCTION: GAMEMD 0x005C9470
-MultiplayerObserverTeam::MultiplayerObserverTeam(void) :
-	MultiplayerTeam(StringTable::LoadString("MP:ObserverTeam", NULL, "D:\\ra2mdpost\\MPObserver.cpp", 5), -1)
-{
-}
-
-// FUNCTION: GAMEMD 0x005C94C0
-bool MultiplayerObserverTeam::IsTeamIncluded(int index)
-{
-	return(MultiplayerTeam::IsTeamIncluded(index));
-}
-
-// SYNTHETIC: GAMEMD 0x005C94D0
-// ??_GMultiplayerObserverTeam@@UAEPAXI@Z

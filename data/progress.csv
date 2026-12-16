@@ -9357,9 +9357,9 @@ address,name,result,size,source,symbol
 0x005C9420,Megawealth::~Megawealth,MATCH,11,src/mpobserver.cpp,??1Megawealth@@UAE@XZ
 0x005C9430,Megawealth::vt_entry_8C,MATCH,15,src/mpobserver.cpp,?vt_entry_8C@Megawealth@@UAE_NXZ
 0x005C9440,??_GMegawealth@@UAEPAXI@Z,MATCH,36,src/mpobserver.cpp,??_GMegawealth@@UAEPAXI@Z
-0x005C9470,MultiplayerObserverTeam::MultiplayerObserverTeam,MATCH,67,src/mpobserver.cpp,??0MultiplayerObserverTeam@@QAE@XZ
-0x005C94C0,MultiplayerObserverTeam::IsTeamIncluded,MATCH,13,src/mpobserver.cpp,?IsTeamIncluded@MultiplayerObserverTeam@@UAE_NH@Z
-0x005C94D0,??_GMultiplayerObserverTeam@@UAEPAXI@Z,MATCH,30,src/mpobserver.cpp,??_GMultiplayerObserverTeam@@UAEPAXI@Z
+0x005C9470,MultiplayerObserverTeam::MultiplayerObserverTeam,MATCH,67,src/mpobserverteam.cpp,??0MultiplayerObserverTeam@@QAE@XZ
+0x005C94C0,MultiplayerObserverTeam::IsTeamIncluded,MATCH,13,src/mpobserverteam.cpp,?IsTeamIncluded@MultiplayerObserverTeam@@UAE_NH@Z
+0x005C94D0,??_GMultiplayerObserverTeam@@UAEPAXI@Z,MATCH,30,src/mpobserverteam.cpp,??_GMultiplayerObserverTeam@@UAEPAXI@Z
 0x005C94F0,_$E2,MATCH,23,src/mpscore.cpp,_$E2
 0x005C9510,_$E5,MATCH,40,src/mpscore.cpp,_$E5
 0x005C9540,_$E8,MATCH,19,src/mpscore.cpp,_$E8
