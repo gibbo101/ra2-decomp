@@ -140,7 +140,6 @@
 #include <conio.h>
 #include <io.h>
 #include <cfloat>
-#include <wchar.h>
 
 // SYNTHETIC: GAMEMD 0x006BB050 SYMBOL
 // _$E2
@@ -373,6 +372,7 @@ void Audio_Shutdown(void);
 #include "ship.h"
 #include "winfix.h"
 #include "wolopt.h"
+#include <wchar.h>
 
 void __cdecl DebugString(char const *, ...);
 extern TiberianSunClassFactory TibSunFactory;

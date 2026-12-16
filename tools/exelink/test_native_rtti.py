@@ -43,6 +43,44 @@ class SelectionRTTITests(unittest.TestCase):
 
 
 class NativeRTTITests(unittest.TestCase):
+    def test_building_descriptors_keep_the_following_underscore(self):
+        from tempfile import TemporaryDirectory
+        import native_rtti
+
+        start, end = native_rtti.RUNS["building.obj"]
+        retail = bytearray()
+        sections = []
+        for name in (".?AV?$VectorClass@PAVInfantryClass@@@@", ".?AV?$DynamicVectorClass@PAVInfantryClass@@@@",
+                     ".?AVBuildingClass@@"):
+            retail.extend(bytes(-len(retail) % 8))
+            data = bytes(8) + name.encode() + b"\0"
+            retail.extend(bytes.fromhex("94957f00") + data[4:])
+            sections.append((".data", 0xC0401040, data, ["??_R0" + name[1:] + "@8"], True,
+                             [(0, "??_7type_info@@6B@", REL_DIR32)]))
+        self.assertEqual(start + len(retail), end)
+        retail.extend(b"_\0\0\0")
+        with TemporaryDirectory() as folder, patch.object(native_rtti, "Retail") as image:
+            root = Path(folder)
+            src = root / "building.obj"
+            image.return_value.fill.side_effect = lambda va, n: retail[va - start:va - start + n]
+
+            def ordered(order, following=b"_\0"):
+                writer = ObjectWriter()
+                writer.sections.extend(sections[i] for i in order)
+                writer.sections.append((".data", 0xC0301040, following, ["_underscore"], True))
+                src.write_bytes(writer.build())
+                with patch.object(native_rtti.paths, "RETAIL", src):
+                    result, = native_rtti.stage([src], root)
+                return result
+
+            self.assertEqual(ordered((0, 1, 2)), src)
+            self.assertEqual(ordered((1, 0, 2)), src)
+            self.assertEqual(ordered((2, 0, 1), b"x\0"), src)
+            result = ordered((2, 0, 1))
+            self.assertNotEqual(result, src)
+            self.assertEqual([s.data for s in CoffObject(result.read_bytes()).sections if s.relocs],
+                             [row[2] for row in sections])
+
     def test_waypoint_path_follows_the_two_vectors(self):
         from native_rtti import COMPILED_ENDS, RUNS
 
@@ -71,6 +109,53 @@ class NativeRTTITests(unittest.TestCase):
         self.assertEqual(verified_order(*args, compiled_ends=ends), [2, 3, 1])
         retail[45] = 1
         self.assertEqual(verified_order(*args, compiled_ends=ends), [])
+
+    def test_mpcoop_prefix_and_score_vectors_are_independent(self):
+        from tempfile import TemporaryDirectory
+        import native_rtti
+
+        names = [".?AVMPCooperative@@", ".?AV?$VectorClass@PAVCoopCampaignClass@@@@",
+                 ".?AV?$DynamicVectorClass@PAVCoopCampaignClass@@@@",
+                 ".?AV?$VectorClass@PAUNodeNameType@@@@", ".?AV?$DynamicVectorClass@PAUNodeNameType@@@@",
+                 ".?AV?$VectorClass@PAUMPlayerScoreType@@@@", ".?AV?$DynamicVectorClass@PAUMPlayerScoreType@@@@"]
+        start = 0x82DB18
+        retail = bytearray()
+        sections = []
+        for i, name in enumerate(names):
+            if i == 5:
+                self.assertEqual(start + len(retail), 0x82DC15)
+                retail.extend(bytes(0x82DF68 - start - len(retail)))
+            retail.extend(bytes(-len(retail) % 8))
+            body = bytes(8) + name.encode() + b"\0"
+            retail.extend(bytes.fromhex("34128000") + body[4:])
+            sections.append((".data", 0xC0400040, body, ["??_R0" + name[1:] + "@8"], True,
+                             [(0, "??_7type_info@@6B@", REL_DIR32)]))
+        self.assertEqual(start + len(retail), 0x82DFD9)
+        retail.extend(bytes(3))
+        writer = ObjectWriter()
+        strings = b"C" * (0x82DF68 - 0x82DC18 - 1) + b"\0"
+        retail[0x82DC18 - start:0x82DF68 - start] = strings
+        writer.sections.extend(sections[i] for i in (1, 2, 3, 4, 0))
+        writer.sections.append((".data", 0xC0300040, strings, [], False))
+        writer.sections.extend(sections[i] for i in (6, 5))
+        writer.sections.append((".data", 0xC0300040, b"tail", [], False))
+        with TemporaryDirectory() as folder, patch.object(native_rtti, "Retail") as image:
+            root = Path(folder)
+            src = root / "mpcoop.obj"
+            src.write_bytes(writer.build())
+            image.return_value.fill.side_effect = lambda va, n: retail[va - start:va - start + n]
+
+            def ordered():
+                with patch.object(native_rtti.paths, "RETAIL", src):
+                    result, = native_rtti.stage([src], root)
+                return [s.data for s in CoffObject(result.read_bytes()).sections if s.relocs]
+
+            self.assertEqual(ordered(), [row[2] for row in sections])
+            retail[0x82DC18 - start] ^= 1
+            self.assertEqual(ordered(), [sections[i][2] for i in (1, 2, 3, 4, 0, 5, 6)])
+            retail[0x82DC18 - start] ^= 1
+            retail[10] ^= 1
+            self.assertEqual(ordered(), [sections[i][2] for i in (1, 2, 3, 4, 0, 5, 6)])
 
     def test_only_audited_input_extents_allow_moving_the_following_contribution(self):
         start = 0x800000
@@ -131,10 +216,10 @@ class NativeRTTITests(unittest.TestCase):
             placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
             self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
 
-    def test_readonly_records_require_the_complete_chain_and_matching_neighbor(self):
-        owner = "abstract.obj"
+    def test_house_readonly_records_require_the_complete_chain_and_matching_neighbor(self):
+        owner = "house.obj"
         start, end, following, alignment = READONLY_RUNS[owner]
-        first, second = "??_R4AbstractClass@@6B@", "??_R3AbstractClass@@8"
+        first, second = "??_R4HouseClass@@6BIHouse@@@", "??_R3HouseClass@@8"
         writer = ObjectWriter()
         size = end - start - 20
         writer.sections.append((".rdata$r", 0x40301040, bytes(size), [second], True, []))
