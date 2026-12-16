@@ -2793,7 +2793,7 @@ address,name,result,size,source,symbol
 0x0048E620,ControlClass::Draw_Me,MATCH,33,src/control.cpp,?Draw_Me@ControlClass@@UAEHH@Z
 0x0048E650,GadgetClass::Peer_To_Peer,MATCH,3,src/control.cpp,?Peer_To_Peer@GadgetClass@@UAEXIAAW4KeyNumType@@AAVControlClass@@@Z
 0x0048E660,??_GControlClass@@UAEPAXI@Z,MATCH,30,src/control.cpp,??_GControlClass@@UAEPAXI@Z
-0x0048E680,_$E3,MATCH,23,src/convert.cpp,_$E3
+0x0048E680,_$E4,MATCH,23,src/convert.cpp,_$E4
 0x0048E6A0,_$E29,MATCH,61,src/convert.cpp,_$E29
 0x0048E6E0,_$E26,MATCH,88,src/convert.cpp,_$E26
 0x0048E740,ConvertClass::ConvertClass,MATCH,1185,src/convert.cpp,??0ConvertClass@@QAE@ABVPaletteClass@@0ABVSurface@@H_N@Z
