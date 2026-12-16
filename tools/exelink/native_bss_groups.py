@@ -16,7 +16,6 @@ RUNS = {
     "_rtti.obj": (56, 120, 0x00887018, 0x00886FF0),
     "_vanim.obj": (80, 168, 0x008873E0, 0x00887400),
     "abstract.obj": (0, 32, 0x00887698, 0x00887690),
-    "airctype.obj": (0, 24, 0x00889F28, 0x00889ED0),
     "bullet.obj": (16, 64, 0x0089DE00, 0x0089DDF4),
     "bullettype.obj": (24, 120, 0x0089DEC0, 0x0089DEA8),
     "campaign.obj": (24, 104, 0x0089DF30, 0x0089DF18),
@@ -123,7 +122,6 @@ RUNS = {
 # A second verified interval can begin or end inside the first. Its
 # boundary labels refer to the layout after the first pass.
 ADDITIONAL_RUNS = {
-    "airctype.obj": (56, 128, 0x00889F30, 0x00889F00),
     "conquer.obj": (0, 32, 0x0089E980, 0x0089E978),
     "empulse.obj": (8, 32, 0x008A3888, 0x008A3820),
     "gdlgsupp.obj": (0, 344, 0x008B4098, 0x008B3F30),

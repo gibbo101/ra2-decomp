@@ -7018,3 +7018,4 @@ address,name,symbol,evidence
 0x00B0F1F8,ThemeWaveFile,?ThemeWaveFile@@3PADA,ThemeClass::Theme_File_Name builds the WAV name in this buffer and returns the same address.
 0x00ABF460,SelectedPlayerColors,?SelectedPlayerColors@@3PAHA,Init_Coop_Player_Colors at 0x005C26D0 fills these eight slots. MPCooperative at 0x005C2710 checks them before assigning AI colors.
 0x00AC4998,ParticleClass::Occupy_List::$S145,src/particle.cpp::_?$S145@?1??Occupy_List@ParticleClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/particle.cpp binding at this address.
+0x00889F38,AircraftTypeClass::Occupy_List::$S114,src/airctype.cpp::_?$S114@?1??Occupy_List@AircraftTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/airctype.cpp binding at this address.

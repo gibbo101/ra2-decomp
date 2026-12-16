@@ -7,7 +7,7 @@
 #include "always.h"
 #include "_mixfile.h"
 #include "geometry.h"
-#include "rect.h"
+#include "cell.h"
 #include "airctype.h"
 #include "_rules.h"
 #include "aircraft.h"
@@ -18,7 +18,7 @@
 #include "rules.h"
 #include "sun.h"
 #include "tracker.h"
-#include "animtype.h"
+#include "anim.h"
 #include "swizzle.h"
 #include "ccini.h"
 #include "techtype.h"
@@ -147,7 +147,7 @@ Cell const * AircraftTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x0041CBD0 SYMBOL
-// _$E75
+// _$E115
 // FUNCTION: GAMEMD 0x0041CBE0
 bool AircraftTypeClass::Create_And_Place(Cell const &, HouseClass *) const
 {

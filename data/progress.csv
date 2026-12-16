@@ -704,7 +704,7 @@ address,name,result,size,source,symbol
 0x0041CB50,AircraftTypeClass::CanUseWaypoint,MATCH,3,src/airctype.cpp,?CanUseWaypoint@AircraftTypeClass@@UBE_NXZ
 0x0041CB60,AircraftTypeClass::CanAttackMove,MATCH,3,src/airctype.cpp,?CanAttackMove@AircraftTypeClass@@UBE_NXZ
 0x0041CB70,AircraftTypeClass::Occupy_List,MATCH,91,src/airctype.cpp,?Occupy_List@AircraftTypeClass@@UBEPBVCell@@_N@Z
-0x0041CBD0,_$E75,MATCH,1,src/airctype.cpp,_$E75
+0x0041CBD0,_$E115,MATCH,1,src/airctype.cpp,_$E115
 0x0041CBE0,AircraftTypeClass::Create_And_Place,MATCH,5,src/airctype.cpp,?Create_And_Place@AircraftTypeClass@@UBE_NABVCell@@PAVHouseClass@@@Z
 0x0041CBF0,AircraftTypeClass::Lepton_Dimensions,MATCH,36,src/airctype.cpp,?Lepton_Dimensions@AircraftTypeClass@@UBE?AV?$TPoint3D@H@@XZ
 0x0041CC20,AircraftTypeClass::Read_INI,MATCH,388,src/airctype.cpp,?Read_INI@AircraftTypeClass@@UAE_NAAVCCINIClass@@@Z

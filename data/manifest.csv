@@ -1065,7 +1065,7 @@ address,size,symbol,source,sha256
 0x0041CB50,3,?CanUseWaypoint@AircraftTypeClass@@UBE_NXZ,src/airctype.cpp,01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0
 0x0041CB60,3,?CanAttackMove@AircraftTypeClass@@UBE_NXZ,src/airctype.cpp,01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0
 0x0041CB70,91,?Occupy_List@AircraftTypeClass@@UBEPBVCell@@_N@Z,src/airctype.cpp,c0e9845630ae63a454023b47ba89cc7dcd21c24b318ff51d1c6fcea2790a34b9
-0x0041CBD0,1,_$E75,src/airctype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x0041CBD0,1,_$E115,src/airctype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x0041CBE0,5,?Create_And_Place@AircraftTypeClass@@UBE_NABVCell@@PAVHouseClass@@@Z,src/airctype.cpp,8cad4061f7462df3586af0942fd0de860c94376587768a065839209dcaf67fd5
 0x0041CBF0,36,?Lepton_Dimensions@AircraftTypeClass@@UBE?AV?$TPoint3D@H@@XZ,src/airctype.cpp,075a8f4b8f36fc341af27da6a3232d14d711530354ae720e465b25f8abd43383
 0x0041CC20,388,?Read_INI@AircraftTypeClass@@UAE_NAAVCCINIClass@@@Z,src/airctype.cpp,d48e74b0c45ad0f5a0513262b0ddaa8b491aece11bb3c2513255da9339dfac4e
