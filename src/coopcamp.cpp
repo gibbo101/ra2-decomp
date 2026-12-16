@@ -5,8 +5,8 @@
 
 #include "always.h"
 #include <math.h>
-#include "ccfile.h"
 #include "ccini.h"
+#include "ccfile.h"
 #include "geometry.h"
 #include "house.h"
 #include "session.h"

@@ -556,20 +556,17 @@ template <class T, class V>
 class VectorCursor
 {
 
-	struct CountHelper {
-		typedef VectorClass<T> VEC;
-		static unsigned int Count(VEC const & x) { return(x.Length()); }
-		typedef DynamicVectorClass<T> DYNVEC;
-		static unsigned int Count(DYNVEC const & x) { return(x.Count()); }
-	};
+		static unsigned int Count(VectorClass<T> const & x) { return(x.Length()); }
+		static unsigned int Count(DynamicVectorClass<T> const & x) { return(x.Count()); }
 
 	public:
 		VectorCursor(V & vector, int cursor) : Vector(&vector), Cursor(cursor) {}
 		VectorCursor(V & vector) : Vector(&vector), Cursor(0) {}
+		VectorCursor(const VectorCursor & that) : Vector(that.Vector), Cursor(that.Cursor) {}
 
 		virtual ~VectorCursor(void) {}
 
-		virtual operator bool(void) const { return(Cursor < CountHelper::Count(*Vector)); }
+		virtual operator bool(void) const { return(Cursor < Count(*Vector)); }
 
 		VectorCursor & operator = (const VectorCursor & that)
 		{
@@ -587,10 +584,10 @@ class VectorCursor
 		void Reset(void) { Cursor = 0; }
 
 		T & operator *(void) const { return((*Vector)[Cursor]); }
-		T & operator->(void) const { return((*Vector)[Cursor]); }
+		T & operator->(void) const { return(**this); }
 
-		T Cur(void) const { return((*Vector)[Cursor]); }
-		T & Cur_Ref(void) const { return((*Vector)[Cursor]); }
+		T Cur(void) const { return(**this); }
+		T & Cur_Ref(void) const { return(**this); }
 
 	private:
 

@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "combat.h"
 #include "geometry.h"
 #include "globals.h"
 #include "weapon.h"
@@ -13,7 +14,6 @@
 #include "rect.h"
 #include "animtype.h"
 #include "bullettype.h"
-#include "combat.h"
 #include "findmake.h"
 #include "incdec.h"
 #include "psystype.h"

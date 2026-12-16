@@ -4,15 +4,19 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "refcount.h"
-#include "surface.h"
-#include "ini.h"
-#include "_surface.h"
 #include "vector.h"
 
 namespace WorldDominationTour {
 	class Map;
 }
+
+#include "refcount.h"
+#include "surface.h"
+#include "ini.h"
+#include "_surface.h"
+
+typedef VectorClass<Rect> RECT_LIST;
+typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
 
 #include "wdttour.h"
 #include "wdtfaction.h"
@@ -467,9 +471,6 @@ unsigned int __fastcall Territory_Index_From_Click_Map_Color(unsigned int value)
 #include "wstring.h"
 
 Wstring operator+(Wstring const & a, Wstring const & b);
-
-typedef VectorClass<Rect> RECT_LIST;
-typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
 
 inline void Rewind(RECT_ITER & it, RECT_LIST & list);
 

@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "vector.h"
 #include "_rules.h"
 #include "swizzle.h"
 #include "radsite.h"

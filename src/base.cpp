@@ -5,6 +5,9 @@
 
 #include "always.h"
 #include "globals.h"
+
+class BaseClass;
+
 #include "swizzle.h"
 #include "vector.h"
 #include "geometry.h"

@@ -6,11 +6,11 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "tracker.h"
+#include "ftimer.h"
 #include "team.h"
 #include "rect.h"
 #include "velocity.h"
 #include "geometry.h"
-#include "ftimer.h"
 #include "fastmath.h"
 #include "houseai.h"
 #include "_house.h"

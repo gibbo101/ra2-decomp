@@ -5,8 +5,8 @@
 
 #include "always.h"
 
-#include "refcount.h"
 #include "rect.h"
+#include "refcount.h"
 #include "data.h"
 #include "language\language.h"
 #include "wdtconflict.h"

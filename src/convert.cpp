@@ -13,6 +13,9 @@
 #include "rlerle.h"
 #include "vector.h"
 
+#include "palette.h"
+#include "rgb.h"
+
 // SYNTHETIC: GAMEMD 0x0048E680 SYMBOL
 // _$E3
 

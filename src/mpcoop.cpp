@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "globals.h"
+#include "ccini.h"
 #include "_rules.h"
 #include <cstdio>
 #include "rules.h"
@@ -12,7 +13,6 @@
 #include "mpcoop.h"
 #include "windlg.h"
 #include "ccfile.h"
-#include "ccini.h"
 #include "session.h"
 #include "scenario.h"
 #include "house.h"

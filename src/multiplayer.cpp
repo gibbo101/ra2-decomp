@@ -5,9 +5,9 @@
 
 #include "always.h"
 #include <wchar.h>
+#include "_rules.h"
 #include "geometry.h"
 #include "multiplayer.h"
-#include "_rules.h"
 #include "ccini.h"
 #include "mpfreeforall.h"
 #include "ccfile.h"

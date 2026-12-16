@@ -4,9 +4,14 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
+class PlanningMemberClass;
+class PlanningBranchClass;
+
 #include "_surface.h"
 #include <stddef.h>
 #include <string.h>
+#include "point.h"
 #include "geometry.h"
 #include "notice.h"
 #include "stringtable.h"

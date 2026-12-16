@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "_rules.h"
 #include "swizzle.h"
+#include "_rules.h"
 #include "incdec.h"
 #include "geometry.h"
 #include "rect.h"

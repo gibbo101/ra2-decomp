@@ -5,11 +5,11 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "animtype.h"
 #include "warhead.h"
 #include "globals.h"
 #include "ilocos.h"
 #include "_warhead.h"
-#include "animtype.h"
 #include "ccini.h"
 #include "findmake.h"
 #include "psystype.h"

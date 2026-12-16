@@ -5,12 +5,12 @@
 
 #include "always.h"
 #include "_keyboar.h"
+#include "conquer.h"
 #include "ftimer.h"
 #include "audattr.h"
 #include "_timer.h"
 #include "rect.h"
 #include "geometry.h"
-#include "conquer.h"
 #include "phone.h"
 #include "session.h"
 #include "_map.h"

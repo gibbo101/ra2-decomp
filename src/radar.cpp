@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_surface.h"
 #include "radar.h"
 #include "multiplayer.h"
 #include "_convert.h"
@@ -12,7 +13,6 @@
 #include "_map.h"
 #include "_rect.h"
 #include "_rules.h"
-#include "_surface.h"
 #include "_tactica.h"
 #include "bsurface.h"
 #include "builtype.h"

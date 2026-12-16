@@ -5,10 +5,10 @@
 
 #include "always.h"
 #include "geometry.h"
+#include "_palette.h"
 #include "ini.h"
 #include "target.h"
 #include "rules.h"
-#include "_palette.h"
 #include "_rules.h"
 #include "_warhead.h"
 #include "_weapon.h"

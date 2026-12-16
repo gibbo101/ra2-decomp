@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "sun.h"
 #include "bound.h"
 #include "globals.h"
 #include "geometry.h"
@@ -15,7 +16,6 @@
 #include "dbgprint.h"
 #include "house.h"
 #include "rules.h"
-#include "sun.h"
 #include "swizzle.h"
 #include "tracker.h"
 #include "voc.h"

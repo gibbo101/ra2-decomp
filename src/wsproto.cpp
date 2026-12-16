@@ -4,11 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "globals.h"
 #include "assert.h"
 #include "wsproto.h"
 #include "_keyboar.h"
 #include "dbgprint.h"
-#include "globals.h"
 #include "keyboard.h"
 #include "vector.h"
 #include <cstdio>

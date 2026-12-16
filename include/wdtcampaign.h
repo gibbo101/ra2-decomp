@@ -33,6 +33,7 @@ namespace WorldDominationTour
 			int Get_Previous_Tick(int index);
 			void Write_INI(int index);
 			void Reset_INI(void);
+			CONFLICT_ITER Get_Conflicts(void) { return(CONFLICT_ITER(Conflicts)); }
 			CONFLICT_ITER Get_Conflict_Iterator(int index);
 			void Set_Faction(int faction);
 			int Get_Faction(void) const { return(PlayerFaction); }

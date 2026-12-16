@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "geometry.h"
 #include "ftimer.h"
 #include "globals.h"
-#include "geometry.h"
 #include "rect.h"
 #include "mission.h"
 #include "_bench.h"
