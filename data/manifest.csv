@@ -13558,7 +13558,7 @@ address,size,symbol,source,sha256
 0x006AF100,23,_$E49,src/slavemanager.cpp,b925e03936043d2e70d5a4070ebd64bb3e7de755f8d974cb7691f8772224859b
 0x006AF120,61,_$E74,src/slavemanager.cpp,c5536cbc82668a406fd764cf50ea2e8086d8b1c23b839288fed13f6b41e5dc37
 0x006AF160,59,_$E72,src/slavemanager.cpp,e71b9a4c8f09b85ef93594ee0c07fa2a59773384cb97d90fbc18ad30429e1a15
-0x006AF1A0,440,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PAVInfantryTypeClass@@HHH@Z,src/slavemanager.cpp,f750ef5330f8a6206fe742dd35b0be1818aaee5297f70bbae469db8d73d14176
+0x006AF1A0,440,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PBVInfantryTypeClass@@HHH@Z,src/slavemanager.cpp,f750ef5330f8a6206fe742dd35b0be1818aaee5297f70bbae469db8d73d14176
 0x006AF360,210,??0SlaveManagerClass@@QAE@XZ,src/slavemanager.cpp,4d335e6596434ff7086fcd1649537d5166ab10243fcc05413500eb0a16c412ff
 0x006AF440,90,??0SlaveManagerClass@@QAE@ABVNoInitClass@@@Z,src/slavemanager.cpp,1ded8368d2347b076db8e61d7ca2c3fc1c4fa0d211ddb6c8ebfdce1a13c7e06e
 0x006AF4A0,217,??1SlaveManagerClass@@UAE@XZ,src/slavemanager.cpp,0c05fd68ff4c83ac7c6e805a51395c6f4073647428bf54723f17480575f96c18
@@ -13755,7 +13755,7 @@ address,size,symbol,source,sha256
 0x006B6BF0,23,_$E43,src/spawnmanager.cpp,a6e8056462b664d67c7cf857c730c240c402115332b0aba316f2c152f01dc853
 0x006B6C10,61,_$E113,src/spawnmanager.cpp,dd5997764beea85a141b474e74574c960cf14be8dbfed86a4821c19d8b527fb4
 0x006B6C50,59,_$E111,src/spawnmanager.cpp,d3dcabef32478d25e975338300f9db2e209b5a7a39170dac37d5fc03a3cd1b9f
-0x006B6C90,516,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PAVAircraftTypeClass@@HHH@Z,src/spawnmanager.cpp,695cea9dc3a1106ffb37a36e9e8d0a791d91c766caee10e6136b05ad6354c0cd
+0x006B6C90,516,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PBVAircraftTypeClass@@HHH@Z,src/spawnmanager.cpp,695cea9dc3a1106ffb37a36e9e8d0a791d91c766caee10e6136b05ad6354c0cd
 0x006B6EA0,241,??0SpawnManagerClass@@QAE@XZ,src/spawnmanager.cpp,1c900efb80e1a3b2a8cb84980247f5c546f3d0e522f56b82b6238782e6d186d5
 0x006B6FA0,102,??0SpawnManagerClass@@QAE@ABVNoInitClass@@@Z,src/spawnmanager.cpp,447fc95a1fe5ab3bd0ecab8e259ffe85bc5b18b9f47621a8dd394d574c22dbe2
 0x006B7010,231,??1SpawnManagerClass@@UAE@XZ,src/spawnmanager.cpp,b980ff04338b6ffc8676fff36a7151cd8e84ade927477ad68303bd22fa8011d0

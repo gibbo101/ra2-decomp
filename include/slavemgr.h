@@ -29,7 +29,7 @@ class SlaveManagerClass : public AbstractClass
 		};
 
 		TechnoClass * Owner;
-		InfantryTypeClass * SlaveType;
+		InfantryTypeClass const * SlaveType;
 		int SlaveCount;
 		int RegenRate;
 		int ReloadRate;
@@ -39,7 +39,7 @@ class SlaveManagerClass : public AbstractClass
 		int LastScanFrame;
 
 		SlaveManagerClass(void);
-		SlaveManagerClass(TechnoClass * owner, InfantryTypeClass * type, int number, int regen, int reload);
+		SlaveManagerClass(TechnoClass * owner, InfantryTypeClass const * type, int number, int regen, int reload);
 		SlaveManagerClass(NoInitClass const & x);
 		virtual ~SlaveManagerClass(void) override;
 

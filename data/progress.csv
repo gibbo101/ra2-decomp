@@ -13213,7 +13213,7 @@ address,name,result,size,source,symbol
 0x006AF100,_$E49,MATCH,23,src/slavemanager.cpp,_$E49
 0x006AF120,_$E74,MATCH,61,src/slavemanager.cpp,_$E74
 0x006AF160,_$E72,MATCH,59,src/slavemanager.cpp,_$E72
-0x006AF1A0,SlaveManagerClass::SlaveManagerClass,MATCH,440,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PAVInfantryTypeClass@@HHH@Z
+0x006AF1A0,SlaveManagerClass::SlaveManagerClass,MATCH,440,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PBVInfantryTypeClass@@HHH@Z
 0x006AF360,SlaveManagerClass::SlaveManagerClass,MATCH,210,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@XZ
 0x006AF440,SlaveManagerClass::SlaveManagerClass,MATCH,90,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@ABVNoInitClass@@@Z
 0x006AF4A0,SlaveManagerClass::~SlaveManagerClass,MATCH,217,src/slavemanager.cpp,??1SlaveManagerClass@@UAE@XZ
@@ -13413,7 +13413,7 @@ address,name,result,size,source,symbol
 0x006B6BF0,_$E43,MATCH,23,src/spawnmanager.cpp,_$E43
 0x006B6C10,_$E113,MATCH,61,src/spawnmanager.cpp,_$E113
 0x006B6C50,_$E111,MATCH,59,src/spawnmanager.cpp,_$E111
-0x006B6C90,SpawnManagerClass::SpawnManagerClass,MATCH,516,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PAVAircraftTypeClass@@HHH@Z
+0x006B6C90,SpawnManagerClass::SpawnManagerClass,MATCH,516,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PBVAircraftTypeClass@@HHH@Z
 0x006B6EA0,SpawnManagerClass::SpawnManagerClass,MATCH,241,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@XZ
 0x006B6FA0,SpawnManagerClass::SpawnManagerClass,MATCH,102,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@ABVNoInitClass@@@Z
 0x006B7010,SpawnManagerClass::~SpawnManagerClass,MATCH,231,src/spawnmanager.cpp,??1SpawnManagerClass@@UAE@XZ

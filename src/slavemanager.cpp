@@ -65,7 +65,7 @@ DynamicVectorClass<SlaveManagerClass *> SlaveManagers;
 #include "unit.h"
 
 // FUNCTION: GAMEMD 0x006AF1A0
-SlaveManagerClass::SlaveManagerClass(TechnoClass * owner, InfantryTypeClass * type, int number, int regen, int reload) :
+SlaveManagerClass::SlaveManagerClass(TechnoClass * owner, InfantryTypeClass const * type, int number, int regen, int reload) :
 	AbstractClass()
 {
 	Owner = owner;

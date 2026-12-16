@@ -60,7 +60,7 @@ extern "C" const CLSID CLSID_SpawnManagerClass;
 DynamicVectorClass<SpawnManagerClass *> SpawnManagers;
 
 // FUNCTION: GAMEMD 0x006B6C90
-SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass * type, int number, int regen, int reload) :
+SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass const * type, int number, int regen, int reload) :
 	SpawnedNodes(),
 	UpdateTimer(),
 	SpawnTimer()
