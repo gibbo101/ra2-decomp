@@ -4608,7 +4608,7 @@ address,size,symbol,source,sha256
 0x004C84E0,247,?Exception_Dialog@@YIHXZ,src/facing.cpp,4944e53afd6438ca464009e35e41bdc28c30e656116698522059c73a7013a740
 0x004C85E0,2556,?Dump_Exception_Info@@YIXPAU_EXCEPTION_POINTERS@@@Z,src/facing.cpp,b04e91ae87f4ac8682ddd36634caa7b56b1c596e0631a9b73b8b1532c1e8c4ff
 0x004C8FE0,357,?Exception_Handler@@YIHHPAU_EXCEPTION_POINTERS@@@Z,src/facing.cpp,35a9b7a01a1e991686696c1f398e7d81eb557e11381d7c5d9857718c1fd2bd86
-0x004C9150,3,?FUN_004C9150@@YIHXZ,src/facing.cpp,4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e
+0x004C9150,3,__purecall,src/facing.cpp,4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e
 0x004C9160,80,?Expansion_Present@@YI_NXZ,src/facing.cpp,9c9efb3b80001d8cfb25a04876f1b382f0aae0b5ea3a2bd25fde6df06e2436d5
 0x004C91B0,3,?Expansion_Dialog@@YI_NXZ,src/facing.cpp,e18aacce29affcdddaa5f641ac1ec12552e0fe9d066e6408941b1792818b8619
 0x004C91C0,28,??0FacingClass@@QAE@XZ,src/facing.cpp,51a6ac9069e91b5440dc01fed063ec6b545d560713d02e95d39495ddc342c702
