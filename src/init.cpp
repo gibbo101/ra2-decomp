@@ -49,6 +49,7 @@
 #include "data.h"
 #include "dbgprint.h"
 #include "dialog.h"
+#include "draw.h"
 #include "dsaudio.h"
 #include "dsurface.h"
 #include "egos.h"
@@ -2370,7 +2371,6 @@ static bool Init_One_Time_Systems(void)
 }
 
 #include "bitfont.h"
-#include "draw.h"
 
 
 
