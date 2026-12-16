@@ -46,6 +46,62 @@ def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_dialog_span_restores_both_dictionaries_and_keeps_the_next_object_fixed(self):
+        from native_bss import DIALOG_BLOCKS, stage_dialog_span
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            inputs, entries = [], {}
+            for owner, size in (("nullmgr.obj", 216), ("objtype.obj", 192), ("ownrdraw.obj", 12226)):
+                rows = list(DIALOG_BLOCKS[owner])
+                if owner == "ownrdraw.obj":
+                    rows.extend([(1676, 0xAC4898, 4), (1680, 0xAC1CA0, 8), (1688, 0xAC1CAC, 4),
+                                 (12052, 0xAC4620, 4), (12056, 0xAC4888, 12),
+                                 (12068, 0xAC4894, 4), (12072, 0xAC4628, 4), (12076, 0xAC489C, 4),
+                                 (12212, 0xAC4624, 4), (12216, 0xAC184C, 4), (12220, 0xAC48E8, 4)])
+                labels = {0xAC12D8: "_CELL_NONE", 0xAC1300: "_COORD_NONE"}
+                offsets = {labels.get(va, "_field%x" % va): x for x, va, _ in rows}
+                entries[owner] = [(va, w, name) for (_, va, w), name in zip(rows, offsets)]
+                inputs.append(root / owner)
+                inputs[-1].write_bytes(self.dialog_object(list(offsets.items()), size))
+
+            for i, name, size in [(1, "object", 132), (3, "obscure", 0), (4, "options", 124),
+                                  (5, "overlay", 212), (6, "overtype", 140), (7, "ovrlight", 456)]:
+                path = root / (name + ".obj")
+                writer = ObjectWriter()
+                writer.sections.append((".bss", 0xC0400080, bytes(size), ["_storage"], False))
+                path.write_bytes(writer.build())
+                inputs.insert(i, path)
+            output = stage_dialog_span(inputs, root, entries)
+            blocks = [CoffObject(p.read_bytes()) for p in output if p.name in DIALOG_BLOCKS]
+            self.assertEqual([len(b.sections[0].data) for b in blocks], [200, 184, 12250])
+            for p, block in zip((p for p in inputs if p.name in DIALOG_BLOCKS), blocks):
+                self.assertEqual(block.sections[1:], CoffObject(p.read_bytes()).sections[1:])
+            positions = {s.name: s.value + 0xAC1558 for s in blocks[-1].symbols}
+            for va in (0xAC18F8, 0xAC1AF8, 0xAC1B00, 0xAC1B38, 0xAC1B40, 0xAC1B48, 0xAC1B88, 0xAC1BA0):
+                self.assertEqual(positions["_field%x" % va], va)
+            self.assertEqual(positions["_fieldac1cb8"], 0xAC17B8)
+            self.assertEqual(positions["_fieldac1ca0"], 0xAC1C00)
+            self.assertEqual(positions["_fieldac184c"], 0xAC4484)
+            self.assertEqual([positions["_field%x" % va] for va in (0xAC4620, 0xAC4624, 0xAC4628)],
+                             [0xAC4520, 0xAC4524, 0xAC4528])
+            self.assertEqual(positions["_fieldac4898"], positions["_fieldac4894"] + 4)
+            self.assertEqual(positions["_fieldac489c"], positions["_fieldac4898"] + 4)
+            for address in (0xAC184C, 0xAC4620, 0xAC4624, 0xAC4628, 0xAC4894, 0xAC489C):
+                bad = dict(entries)
+                bad["ownrdraw.obj"] = [(va, 2 if va == address else width, name)
+                                       for va, width, name in entries["ownrdraw.obj"]]
+                self.assertEqual(stage_dialog_span(inputs, root, bad), inputs)
+            self.assertEqual(stage_dialog_span(output, root, entries), output)
+            missing = inputs[:3] + inputs[4:]
+            self.assertEqual(stage_dialog_span(missing, root, entries), missing)
+            self.assertEqual(stage_dialog_span(inputs[::-1], root, entries), inputs[::-1])
+            for owner, rows in entries.items():
+                bad = dict(entries)
+                va, width, name = rows[0]
+                bad[owner] = [(va, width + 1, name)] + rows[1:]
+                self.assertEqual(stage_dialog_span(inputs, root, bad), inputs)
+
     def test_keyboard_alignment_requires_the_four_byte_slot_and_matching_run(self):
         from native_bss import KEYBOARD, order_keyboard_block, stage_keyboard_span
 
