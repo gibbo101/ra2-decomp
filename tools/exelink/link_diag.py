@@ -495,7 +495,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_wol_bss
     import native_cpu_data
     import native_fastmath
-    import native_readonly_literals
     import retail_aliases
     import prepare
     from check import decorated_addresses
@@ -516,8 +515,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
                   native_wol_bss.has_complete_storage(p.read_bytes()) for p in objects)
     objects = native_cpu_data.stage(objects, out, read_retail, compact=compact)
     objects = native_fastmath.stage(objects, out)
-    if read_retail is not None:
-        objects = native_readonly_literals.stage(objects, out, rows, read_retail)
     return objects
 
 

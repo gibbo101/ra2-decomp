@@ -12,10 +12,15 @@ from coffgen import (ALIGN, CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, SC
 from place_reconstructed import Object, insert_routine, place, select_assembly
 
 
-def grouped_code(first=b"\xc3", *, comdat=False, lines=False):
+def grouped_code(first=b"\xc3", *, comdat=False, lines=False, shared=None):
     writer = ObjectWriter()
-    code = first.ljust(16, b"\xcc") + b"\xe8\0\0\0\0\xc3"
-    writer.add_code_comdat(["_first", "_after"], len(code), fill=code, relocs=[(17, "_asm", REL_REL32)])
+    code = first.ljust(16, b"\xcc") + (b"\xb9" if shared else b"\xe8") + b"\0\0\0\0\xc3"
+    ref = (17, shared, REL_DIR32) if shared else (17, "_asm", REL_REL32)
+    writer.add_code_comdat(["_first", "_after"], len(code), fill=code, relocs=[ref])
+    if shared:
+        flags = SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | SCN_MEM_WRITE | SCN_LNK_COMDAT | ALIGN[4]
+        writer.sections.append((".data", flags, b"shared\0", [shared], True, ()))
+        writer.sections.append((".data", flags, b"later\0", ["??_C@later"], True, ()))
     obj = bytearray(writer.build())
     symbol_offset = struct.unpack_from("<I", obj, 8)[0]
     after = next(r[0] for r in read_symbols(obj) if r[1] == "_after")
@@ -109,6 +114,35 @@ class PlaceReconstructedTests(unittest.TestCase):
         self.assertEqual([(r.offset, result.by_index[r.symbol].name, r.type) for r in sections[0].relocs],
                          [(17, "_private_data", REL_DIR32), (22, "_long_external_name", REL_REL32),
                           (33, "_asm", REL_REL32)])
+
+    def test_private_string_follows_shared_string_only_for_reverse_use_order(self):
+        shared, private = "??_C@shared", "??_C@private"
+        cpp = grouped_code(shared=shared)
+
+        def combine(first, second, label):
+            writer = ObjectWriter()
+            code = b"\xb9\0\0\0\0\xba\0\0\0\0\xc3"
+            writer.add_code_comdat(["_asm"], len(code), align=4, fill=code,
+                                   relocs=[(1, first, REL_DIR32), (6, second, REL_DIR32)])
+            flags = SCN_CNT_INITIALIZED_DATA | SCN_MEM_READ | SCN_MEM_WRITE | ALIGN[4]
+            writer.sections.append((".data", flags, b"private\0", [label], False, ()))
+            asm = Object(writer.build())
+            asm.records[asm.externals[label].index][16] = CLASS_STATIC
+            obj = CoffObject(insert_routine(cpp, asm.build(), "_first", "_asm", "_after"))
+            text = obj.sections[0]
+            refs = sorted(text.relocs, key=lambda r: r.offset)
+            self.assertEqual([obj.by_index[r.symbol].name for r in refs], [first, second, shared])
+            for ref in refs:
+                self.assertEqual(text.data[ref.offset:ref.offset + 4], bytes(4))
+                sym = obj.by_index[ref.symbol]
+                expected = b"shared\0" if sym.name == shared else b"private\0"
+                self.assertEqual(obj.sections[sym.section - 1].data, expected)
+            return [s.data for s in obj.sections if s.name == ".data"]
+
+        self.assertEqual(combine(private, shared, private), [b"shared\0", b"private\0", b"later\0"])
+        appended = [b"shared\0", b"later\0", b"private\0"]
+        self.assertEqual(combine(shared, private, private), appended)
+        self.assertEqual(combine("_other", shared, "_other"), appended)
 
     def test_carries_private_masm_writable_data(self):
         result = CoffObject(insert_routine(grouped_code(), assembly(writable=True), "_first", "_asm", "_after"))

@@ -204,6 +204,45 @@ def import_relocations(cpp, asm, routine):
     return translated, set(sections)
 
 
+def place_private_string(raw, cpp, asm, routine, imported, following):
+    """Place an earlier private literal after the next routine's shared one.
+
+    Recognize the reverse-use order of a single pair of VC6 string literals.
+    Keep the usual append order for mixed data or ambiguous references.
+    """
+    if len(imported) != 1:
+        return raw
+    private, = imported
+    pool = asm.coff.sections[private - 1]
+    labels = [s for s in asm.coff.symbols if s.section == private and s.name != pool.name]
+    if (pool.name != ".data" or len(labels) != 1 or labels[0].value
+            or not labels[0].name.startswith("??_C@") or not pool.data.endswith(b"\0")):
+        return raw
+    uses = [r for r in sorted(routine.relocs, key=lambda r: r.offset)
+            if asm.coff.by_index[r.symbol].name.startswith("??_C@")]
+    if (len(uses) != 2 or uses[0].symbol != labels[0].index
+            or any(r.type != REL_DIR32 for r in uses)):
+        return raw
+    shared = cpp.externals.get(asm.coff.by_index[uses[1].symbol].name)
+    if not shared or shared.section <= 0 or shared.value:
+        return raw
+    host = cpp.coff.sections[shared.section - 1]
+    if host.name != ".data" or not host.flags & SCN_LNK_COMDAT:
+        return raw
+    code = cpp.coff.sections[following.section - 1]
+    end = min((s.value for s in cpp.externals.values()
+               if s.section == following.section and s.value > following.value), default=len(code.data))
+    if not any(r.symbol == shared.index and r.type == REL_DIR32 and following.value <= r.offset < end
+               for r in code.relocs):
+        return raw
+
+    from native_comdats import reorder
+
+    obj = CoffObject(raw)
+    tail = [s.number for s in obj.sections if s.name == ".data" and s.number > shared.section]
+    return reorder(raw, obj, [[tail[-1], *tail[:-1]]]) if len(tail) > 1 else raw
+
+
 def insert_routine(cpp_raw, asm_raw, previous, routine_name, following):
     """Combine a single MASM routine with adjacent functions in a grouped object.
 
@@ -260,7 +299,7 @@ def insert_routine(cpp_raw, asm_raw, previous, routine_name, following):
     section_symbol = cpp.section_definition(section)
     aux = cpp.records[section_symbol.index + 1]
     struct.pack_into("<IHH", aux, 0, len(cpp.data[n]), len(cpp.relocations[n]), len(cpp.lines[n]))
-    return cpp.build()
+    return place_private_string(cpp.build(), cpp, asm, donor, imported_sections, right)
 
 
 

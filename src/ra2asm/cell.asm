@@ -15,10 +15,11 @@ externdef	?DAT_007E4EB8@@3HB:dword
 externdef	C CellFogShapes:dword
 externdef	C CellShadowShapes:dword
 externdef	C CellShroudShapesLoaded:byte
+; Draw_Fog_Shape in cell.cpp supplies the shared FOG.SHP literal.
+externdef	??_C@_07BIFH@FOG?4SHP?$AA@:byte
 
 		.data
 
-??_C@_07BIFH@FOG?4SHP?$AA@		db	"FOG.SHP", 0
 ??_C@_0L@HLOI@SHROUD?4SHP?$AA@	db	"SHROUD.SHP", 0
 
 LoadFile	textequ	<?LoadFile@FileSystem@@SIPBXPBD_N@Z>
