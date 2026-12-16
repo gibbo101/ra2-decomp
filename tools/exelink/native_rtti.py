@@ -16,7 +16,6 @@ from native_comdats import code_signature, reorder
 READONLY_RUNS = {
     "abstract.obj": (0x007FAF90, 0x007FB174, 0x007FB178, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
-    "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),

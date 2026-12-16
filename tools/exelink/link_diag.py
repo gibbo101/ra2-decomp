@@ -525,15 +525,11 @@ def stage_retail_inputs(objects, objdir, out, placement):
 
 def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
-    import native_base_layout
-    from hybrid import Retail
     import native_rtti
     import winasm_order
 
     objects = native_rtti.stage(objects, out, placement)
     rows = project_rows()
-    read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
-    objects = native_base_layout.stage(objects, out, rows, read_retail)
     return winasm_order.stage(objects, objdir, out, rows)
 
 

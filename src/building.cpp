@@ -7,9 +7,9 @@
 #include "always.h"
 #include "ftimer.h"
 #include "geometry.h"
+#include "_convert.h"
 #include "rect.h"
 #include "building.h"
-#include "_convert.h"
 #include "_keyboar.h"
 #include "_map.h"
 #include "_rect.h"
@@ -89,6 +89,8 @@
 #include "weapon.h"
 #include "color.hh"
 #include "cast.h"
+
+static int LaserFenceFacingBits[] = { 1 << 0, 1 << 1, 1 << 2, 1 << 3 };
 
 // SYNTHETIC: GAMEMD 0x0043AF40 SYMBOL
 // _$E2
@@ -7099,15 +7101,13 @@ void BuildingClass::Update_Laser_Fence_Connections(int explode)
 		FacingType dir = FACING_N;
 		Cell origin = Center_Coord().As_Cell();
 
-		static int _facing_bits[] = { 1 << 0, 1 << 1, 1 << 2, 1 << 3 };
-
-		for (int i = 0; i < ARRAY_SIZE(_facing_bits); i++) {
+		for (int i = 0; i < ARRAY_SIZE(LaserFenceFacingBits); i++) {
 			Cell adjacent = Adjacent_Cell(origin, dir);
 			BuildingClass * building = Map[adjacent].Cell_Building();
 			if (building != NULL && building->Class->IsLaserFence) {
 				if (Owner() == building->Owner()) {
 					if ((building->PrimaryFacing.Current().As_Axis()) == (dir & 3)) {
-						LaserFenceFrame |= _facing_bits[i];
+						LaserFenceFrame |= LaserFenceFacingBits[i];
 						Disconnect_Laser_Fence(dir, do_explode);
 					}
 				}
