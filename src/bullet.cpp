@@ -206,7 +206,8 @@ void FUN_0053AB70(void);
 
 static inline int Coord_Dist(Coord const & a, Coord const & b);
 
-static inline Coord Ballistic_Move(TVelocity3D<double> & position, TVelocity3D<double> & velocity, double gravity, double elasticity, double max_velocity, TechnoClass * payback, ImpactType & impact, bool & forced)
+template<class T>
+static inline Coord Ballistic_Move(TVelocity3D<T> & position, TVelocity3D<T> & velocity, double gravity, double elasticity, double max_velocity, TechnoClass * payback, ImpactType & impact, bool & forced)
 {
 	velocity.Z -= gravity;
 	if (max_velocity > 0.0) {
