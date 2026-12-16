@@ -5,9 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_bench.h"
 #include "geometry.h"
 #include "infantry.h"
-#include "_bench.h"
 #include "_keyboar.h"
 #include "_convert.h"
 #include "_mixfile.h"

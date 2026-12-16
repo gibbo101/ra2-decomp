@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "rgb.h"
 #include "geometry.h"
 #include "_palette.h"
 #include "ini.h"

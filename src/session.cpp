@@ -8,11 +8,11 @@
 #include "conquer.h"
 #include "ftimer.h"
 #include "audattr.h"
+#include "session.h"
 #include "_timer.h"
 #include "rect.h"
 #include "geometry.h"
 #include "phone.h"
-#include "session.h"
 #include "_map.h"
 #include "_rules.h"
 #include "addon.h"
@@ -77,33 +77,33 @@ void FUN_00752CA0(void);
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 // SYNTHETIC: GAMEMD 0x00696D00 SYMBOL
-// _$E2
+// _$E9
 // SYNTHETIC: GAMEMD 0x00696D20 SYMBOL
-// _$E5
+// _$E13
 // SYNTHETIC: GAMEMD 0x00696D50 SYMBOL
-// _$E8
+// _$E16
 // SYNTHETIC: GAMEMD 0x00696D70 SYMBOL
-// _$E11
+// _$E19
 // SYNTHETIC: GAMEMD 0x00696D90 SYMBOL
-// _$E14
+// _$E22
 // SYNTHETIC: GAMEMD 0x00696DB0 SYMBOL
-// _$E17
+// _$E25
 // SYNTHETIC: GAMEMD 0x00696DD0 SYMBOL
-// _$E20
+// _$E28
 // SYNTHETIC: GAMEMD 0x00696DF0 SYMBOL
-// _$E23
+// _$E31
 // SYNTHETIC: GAMEMD 0x00696E30 SYMBOL
-// _$E26
+// _$E34
 // SYNTHETIC: GAMEMD 0x00696E60 SYMBOL
-// _$E29
+// _$E37
 // SYNTHETIC: GAMEMD 0x00696E90 SYMBOL
-// _$E32
+// _$E40
 // SYNTHETIC: GAMEMD 0x00696EC0 SYMBOL
-// _$E35
+// _$E43
 // SYNTHETIC: GAMEMD 0x00696ED0 SYMBOL
-// _$E38
+// _$E46
 // SYNTHETIC: GAMEMD 0x00696EF0 SYMBOL
-// _$E41
+// _$E49
 
 // FUNCTION: GAMEMD 0x00696F10
 int NodeNameType::Get_Country(void)

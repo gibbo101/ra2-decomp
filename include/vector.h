@@ -454,6 +454,7 @@ int First_False_Bit(void const * array);
 class BooleanVectorClass
 {
 	public:
+		BooleanVectorClass(NoInitClass const & x) : BitArray(x) {}
 		BooleanVectorClass(unsigned size=0, unsigned char * array=0);
 		BooleanVectorClass(BooleanVectorClass const & vector);
 
@@ -481,26 +482,21 @@ class BooleanVectorClass
 		};
 
 		bool Is_True(int index) const {
-			if (index == LastIndex) return(Copy);
-			return(Get_Bit(&BitArray[0], index) != 0);
+			return index == LastIndex ? Copy : Get_Bit(&BitArray[0], index) != 0;
 		};
 
 		int First_False(void) const {
-			if (LastIndex != -1) Fixup(-1);
+			Fixup();
 
 			int retval = First_False_Bit(&BitArray[0]);
-			if (retval < BitCount) return(retval);
-
-			return(-1);
+			return retval < BitCount ? retval : -1;
 		}
 
 		int First_True(void) const {
-			if (LastIndex != -1) Fixup(-1);
+			Fixup();
 
 			int retval = First_True_Bit(&BitArray[0]);
-			if (retval < BitCount) return(retval);
-
-			return(-1);
+			return retval < BitCount ? retval : -1;
 		}
 
 		const VectorClass<unsigned char> &	Get_Bit_Array(void)	{ return BitArray; }

@@ -5,9 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "globals.h"
 #include "astar.h"
 #include "swizzle.h"
-#include "globals.h"
 #include "geometry.h"
 #include "tiberium.h"
 #include "_map.h"

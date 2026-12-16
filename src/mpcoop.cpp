@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vector.h"
 #include "globals.h"
 #include "ccini.h"
 #include "_rules.h"

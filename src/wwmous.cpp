@@ -5,11 +5,11 @@
 
 #include "always.h"
 
+#include "draw.h"
 #include "wwmous.h"
 
 #include "bsurface.h"
 #include "convert.h"
-#include "draw.h"
 #include "globals.h"
 #include "goptions.h"
 #include "dsurface.h"

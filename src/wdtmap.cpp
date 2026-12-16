@@ -10,10 +10,11 @@ namespace WorldDominationTour {
 	class Map;
 }
 
+#include "_surface.h"
+#include "wdtconflict.h"
 #include "refcount.h"
 #include "surface.h"
 #include "ini.h"
-#include "_surface.h"
 
 typedef VectorClass<Rect> RECT_LIST;
 typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;

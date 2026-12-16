@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include <wchar.h>
+#include "rules.h"
 #include "_rules.h"
 #include "geometry.h"
 #include "multiplayer.h"
@@ -20,38 +21,37 @@
 #include "techno.h"
 #include "team.h"
 #include "infatype.h"
-#include "rules.h"
 #include <windows.h>
 #undef LoadString
 #include "stringtable.h"
 #include "mpsiege.h"
 
 // SYNTHETIC: GAMEMD 0x005D58B0 SYMBOL
-// _$E2
+// _$E10
 // SYNTHETIC: GAMEMD 0x005D58E0 SYMBOL
-// _$E5
+// _$E13
 // SYNTHETIC: GAMEMD 0x005D5900 SYMBOL
-// _$E8
+// _$E16
 // SYNTHETIC: GAMEMD 0x005D5920 SYMBOL
-// _$E11
+// _$E19
 // SYNTHETIC: GAMEMD 0x005D5940 SYMBOL
-// _$E14
+// _$E22
 // SYNTHETIC: GAMEMD 0x005D5960 SYMBOL
-// _$E17
+// _$E25
 // SYNTHETIC: GAMEMD 0x005D5980 SYMBOL
-// _$E20
+// _$E28
 // SYNTHETIC: GAMEMD 0x005D59C0 SYMBOL
-// _$E23
+// _$E31
 // SYNTHETIC: GAMEMD 0x005D59F0 SYMBOL
-// _$E26
+// _$E34
 // SYNTHETIC: GAMEMD 0x005D5A20 SYMBOL
-// _$E29
+// _$E37
 // SYNTHETIC: GAMEMD 0x005D5A50 SYMBOL
-// _$E32
+// _$E40
 // SYNTHETIC: GAMEMD 0x005D5A60 SYMBOL
-// _$E35
+// _$E43
 // SYNTHETIC: GAMEMD 0x005D5A80 SYMBOL
-// _$E38
+// _$E46
 // SYNTHETIC: GAMEMD 0x005D5AA0 SYMBOL
 // _$E56
 

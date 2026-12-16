@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
+class SwizzleManagerClass;
 #include <stdlib.h>
 #include "iswizzle.h"
 #include "swizzle.h"

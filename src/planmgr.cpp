@@ -11,6 +11,7 @@ class PlanningBranchClass;
 #include "_surface.h"
 #include <stddef.h>
 #include <string.h>
+#include "_house.h"
 #include "point.h"
 #include "geometry.h"
 #include "notice.h"

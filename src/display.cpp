@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "_mixfile.h"
+#include "globals.h"
 #include "rect.h"
 #include "geometry.h"
 #include "display.h"
@@ -40,7 +41,6 @@
 #include "dsurface.h"
 #include "effects.h"
 #include "foot.h"
-#include "globals.h"
 #include "goptions.h"
 #include "incdec.h"
 #include "infatype.h"

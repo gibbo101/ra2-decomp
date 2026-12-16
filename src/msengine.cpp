@@ -4,11 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "dbgprint.h"
 #include "msengine.h"
 #include "_surface.h"
 #include "_xmouse.h"
 #include "conquer.h"
-#include "dbgprint.h"
 #include "dsaudio.h"
 #include "globals.h"
 #include "goptions.h"

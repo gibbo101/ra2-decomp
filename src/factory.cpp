@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "sun.h"
 #include "bound.h"
+#include "sun.h"
 #include "globals.h"
 #include "geometry.h"
 #include "factory.h"

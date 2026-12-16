@@ -5,6 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+
+class InfantryTypeClass;
+class AircraftTypeClass;
 #include "globals.h"
 #include "rect.h"
 #include "vector.h"

@@ -5,6 +5,10 @@
 
 #include "always.h"
 
+namespace WorldDominationTour {
+	class Selection;
+}
+
 #include "rect.h"
 #include "refcount.h"
 #include "data.h"

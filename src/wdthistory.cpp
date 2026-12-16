@@ -4,8 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "wdtconflict.h"
 #include "wdtcampaign.h"
+#include "wdtconflict.h"
 #include "geometry.h"
 #include <math.h>
 

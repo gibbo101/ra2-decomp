@@ -1919,7 +1919,7 @@ address,name,symbol,evidence
 0x007F0CBC,RulesClass::Do_SuperWeaponTypes::SUPERWEAPONTYPES,src/rules.cpp::_?SUPERWEAPONTYPES@?1??Do_SuperWeaponTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
 0x007F0CCC,RulesClass::Do_SmudgeTypes::SMUDGETYPES,src/rules.cpp::_?SMUDGETYPES@?1??Do_SmudgeTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
 0x007F0CC4,RulesClass::Do_TerrainTypes::TERRAINTYPES,src/rules.cpp::_?TERRAINTYPES@?1??Do_TerrainTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x00B07740,COORD_NONE,src/session.cpp::_COORD_NONE,Matched initializer _$E38 in src/session.cpp initializes it; 6 references in 2 matched functions agree
+0x00B07740,COORD_NONE,src/session.cpp::_COORD_NONE,Matched initializer _$E46 in src/session.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0B5D8,COORD_NONE,src/slavemanager.cpp::_COORD_NONE,Matched initializer _$E35 in src/slavemanager.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0B618,CELL_CENTER_COORD,src/slavemanager.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/slavemanager.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0B728,COORD_NONE,src/smudge.cpp::_COORD_NONE,Matched initializer _$E35 in src/smudge.cpp initializes it; 6 references in 2 matched functions agree
@@ -2415,8 +2415,8 @@ address,name,symbol,evidence
 0x00ABFC30,CELL_LEPTON_DIAG,src/msglist.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E37 in src/msglist.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFC88,LEVEL_LEPTON_H,src/msglist.cpp::_LEVEL_LEPTON_H,Matched initializer _$E55 in src/msglist.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFCA8,RECT_NONE,src/msgloop.cpp::_RECT_NONE,Matched initializer _$E2 in src/msgloop.cpp initializes it; 4 references in 1 matched function agree
-0x00ABFD58,CELL_LEPTON_DIAG,src/multiplayer.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/multiplayer.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABFDD0,LEVEL_LEPTON_H,src/multiplayer.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/multiplayer.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABFD58,CELL_LEPTON_DIAG,src/multiplayer.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E10 in src/multiplayer.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABFDD0,LEVEL_LEPTON_H,src/multiplayer.cpp::_LEVEL_LEPTON_H,Matched initializer _$E28 in src/multiplayer.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFD40,RECT_NONE,src/multiplayer.cpp::_RECT_NONE,Matched initializer _$E56 in src/multiplayer.cpp initializes it; 4 references in 1 matched function agree
 0x00ABFDE0,RECT_NONE,src/multiplayerteam.cpp::_RECT_NONE,Matched initializer _$E41 in src/multiplayerteam.cpp initializes it; 4 references in 1 matched function agree
 0x00ABFDF8,CELL_LEPTON_DIAG,src/multiplayerteam.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/multiplayerteam.cpp initializes it; 4 references in 4 matched functions agree
@@ -2559,10 +2559,10 @@ address,name,symbol,evidence
 0x00B05750,RECT_NONE,src/serialed.cpp::_RECT_NONE,Matched initializer _$E9 in src/serialed.cpp initializes it; 4 references in 1 matched function agree
 0x00B05768,CELL_LEPTON_DIAG,src/serialed.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E13 in src/serialed.cpp initializes it; 4 references in 4 matched functions agree
 0x00B057C0,LEVEL_LEPTON_H,src/serialed.cpp::_LEVEL_LEPTON_H,Matched initializer _$E31 in src/serialed.cpp initializes it; 4 references in 4 matched functions agree
-0x00B057D0,RECT_NONE,src/session.cpp::_RECT_NONE,Matched initializer _$E2 in src/session.cpp initializes it; 4 references in 1 matched function agree
-0x00B057E8,CELL_LEPTON_DIAG,src/session.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/session.cpp initializes it; 4 references in 4 matched functions agree
-0x00B07780,LEVEL_LEPTON_H,src/session.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/session.cpp initializes it; 4 references in 4 matched functions agree
-0x00B057E0,CELL_NONE,src/session.cpp::_CELL_NONE,Matched initializer _$E35 in src/session.cpp initializes it; 4 references in 2 matched functions agree
+0x00B057D0,RECT_NONE,src/session.cpp::_RECT_NONE,Matched initializer _$E9 in src/session.cpp initializes it; 4 references in 1 matched function agree
+0x00B057E8,CELL_LEPTON_DIAG,src/session.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E31 in src/session.cpp initializes it; 4 references in 4 matched functions agree
+0x00B07780,LEVEL_LEPTON_H,src/session.cpp::_LEVEL_LEPTON_H,Matched initializer _$E31 in src/session.cpp initializes it; 4 references in 4 matched functions agree
+0x00B057E0,CELL_NONE,src/session.cpp::_CELL_NONE,Matched initializer _$E43 in src/session.cpp initializes it; 4 references in 2 matched functions agree
 0x00B07790,RECT_NONE,src/shapebtn.cpp::_RECT_NONE,Matched initializer _$E2 in src/shapebtn.cpp initializes it; 4 references in 1 matched function agree
 0x00B077E0,CELL_LEPTON_DIAG,src/ship.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/ship.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0782C,BRIDGE_LEPTON_HEIGHT,src/ship.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/ship.cpp initializes it; 4 references in 3 matched functions agree
@@ -3252,8 +3252,8 @@ address,name,symbol,evidence
 0x00ABFC48,COORD_NONE,src/msglist.cpp::_COORD_NONE,Matched initializer _$E70 in src/msglist.cpp initializes it; 3 references in 1 matched function agree
 0x00ABFC70,CELL_CENTER_COORD,src/msglist.cpp::_CELL_CENTER_COORD,Matched initializer _$E73 in src/msglist.cpp initializes it; 3 references in 1 matched function agree
 0x007EED10,ONE_RAD,src/multiplayer.cpp::_ONE_RAD,Its 8 initial bytes in src/multiplayer.cpp equal the exe's here; src/multiplayer.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x00ABFD78,COORD_NONE,src/multiplayer.cpp::_COORD_NONE,Matched initializer _$E35 in src/multiplayer.cpp initializes it; 3 references in 1 matched function agree
-0x00ABFDB8,CELL_CENTER_COORD,src/multiplayer.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/multiplayer.cpp initializes it; 3 references in 1 matched function agree
+0x00ABFD78,COORD_NONE,src/multiplayer.cpp::_COORD_NONE,Matched initializer _$E43 in src/multiplayer.cpp initializes it; 3 references in 1 matched function agree
+0x00ABFDB8,CELL_CENTER_COORD,src/multiplayer.cpp::_CELL_CENTER_COORD,Matched initializer _$E46 in src/multiplayer.cpp initializes it; 3 references in 1 matched function agree
 0x007EEED0,ONE_RAD,src/multiplayerteam.cpp::_ONE_RAD,Its 8 initial bytes in src/multiplayerteam.cpp equal the exe's here; src/multiplayerteam.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00ABFE10,COORD_NONE,src/multiplayerteam.cpp::_COORD_NONE,Matched initializer _$E35 in src/multiplayerteam.cpp initializes it; 3 references in 1 matched function agree
 0x00ABFE38,CELL_CENTER_COORD,src/multiplayerteam.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/multiplayerteam.cpp initializes it; 3 references in 1 matched function agree
@@ -3383,7 +3383,7 @@ address,name,symbol,evidence
 0x00B057A8,CELL_CENTER_COORD,src/serialed.cpp::_CELL_CENTER_COORD,Matched initializer _$E49 in src/serialed.cpp initializes it; 3 references in 1 matched function agree
 0x0083EB58,baudname,src/serialed.cpp::_baudname,In src/serialed.cpp its; 3 references in 2 matched functions agree
 0x007F1198,ONE_RAD,src/session.cpp::_ONE_RAD,Its 8 initial bytes in src/session.cpp equal the exe's here; src/session.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x00B07768,CELL_CENTER_COORD,src/session.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/session.cpp initializes it; 3 references in 1 matched function agree
+0x00B07768,CELL_CENTER_COORD,src/session.cpp::_CELL_CENTER_COORD,Matched initializer _$E49 in src/session.cpp initializes it; 3 references in 1 matched function agree
 0x007F1300,ONE_RAD,src/ship.cpp::_ONE_RAD,Its 8 initial bytes in src/ship.cpp equal the exe's here; src/ship.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00B07820,CELL_CENTER_COORD,src/ship.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/ship.cpp initializes it; 3 references in 1 matched function agree
 0x007F1310,_sinking,src/ship.cpp::__sinking,Its 8 initial bytes in src/ship.cpp equal the exe's here; src/ship.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 3 references in 1 matched function agree
@@ -4187,10 +4187,10 @@ address,name,symbol,evidence
 0x00ABFC38,RAD_60,src/msglist.cpp::_RAD_60,Matched initializer _$E49 in src/msglist.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABFC10,RAD_90,src/msglist.cpp::_RAD_90,Matched initializer _$E52 in src/msglist.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABFC28,CELL_NONE,src/msglist.cpp::_CELL_NONE,Matched initializer _$E67 in src/msglist.cpp initializes it; 2 references in 1 matched function agree
-0x00ABFDC8,LEPTONS_PER_PIXEL,src/multiplayer.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/multiplayer.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABFD60,RAD_60,src/multiplayer.cpp::_RAD_60,Matched initializer _$E14 in src/multiplayer.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABFD38,RAD_90,src/multiplayer.cpp::_RAD_90,Matched initializer _$E17 in src/multiplayer.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABFD50,CELL_NONE,src/multiplayer.cpp::_CELL_NONE,Matched initializer _$E32 in src/multiplayer.cpp initializes it; 2 references in 1 matched function agree
+0x00ABFDC8,LEPTONS_PER_PIXEL,src/multiplayer.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E13 in src/multiplayer.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABFD60,RAD_60,src/multiplayer.cpp::_RAD_60,Matched initializer _$E22 in src/multiplayer.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABFD38,RAD_90,src/multiplayer.cpp::_RAD_90,Matched initializer _$E25 in src/multiplayer.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABFD50,CELL_NONE,src/multiplayer.cpp::_CELL_NONE,Matched initializer _$E40 in src/multiplayer.cpp initializes it; 2 references in 1 matched function agree
 0x00ABFE48,LEPTONS_PER_PIXEL,src/multiplayerteam.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/multiplayerteam.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABFE00,RAD_60,src/multiplayerteam.cpp::_RAD_60,Matched initializer _$E14 in src/multiplayerteam.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABFDD8,RAD_90,src/multiplayerteam.cpp::_RAD_90,Matched initializer _$E17 in src/multiplayerteam.cpp initializes it; 2 references in 2 matched functions agree
@@ -4377,9 +4377,9 @@ address,name,symbol,evidence
 0x00B05748,RAD_90,src/serialed.cpp::_RAD_90,Matched initializer _$E28 in src/serialed.cpp initializes it; 2 references in 2 matched functions agree
 0x00B05760,CELL_NONE,src/serialed.cpp::_CELL_NONE,Matched initializer _$E43 in src/serialed.cpp initializes it; 2 references in 1 matched function agree
 0x0083EB44,portname,src/serialed.cpp::_portname,In src/serialed.cpp its; 2 references in 1 matched function agree
-0x00B07778,LEPTONS_PER_PIXEL,src/session.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E11 in src/session.cpp initializes it; 2 references in 2 matched functions agree
-0x00B057F0,RAD_60,src/session.cpp::_RAD_60,Matched initializer _$E17 in src/session.cpp initializes it; 2 references in 2 matched functions agree
-0x00B057C8,RAD_90,src/session.cpp::_RAD_90,Matched initializer _$E20 in src/session.cpp initializes it; 2 references in 2 matched functions agree
+0x00B07778,LEPTONS_PER_PIXEL,src/session.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E19 in src/session.cpp initializes it; 2 references in 2 matched functions agree
+0x00B057F0,RAD_60,src/session.cpp::_RAD_60,Matched initializer _$E25 in src/session.cpp initializes it; 2 references in 2 matched functions agree
+0x00B057C8,RAD_90,src/session.cpp::_RAD_90,Matched initializer _$E28 in src/session.cpp initializes it; 2 references in 2 matched functions agree
 0x00B07830,LEPTONS_PER_PIXEL,src/ship.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/ship.cpp initializes it; 2 references in 2 matched functions agree
 0x00B077E8,RAD_60,src/ship.cpp::_RAD_60,Matched initializer _$E14 in src/ship.cpp initializes it; 2 references in 2 matched functions agree
 0x00B077C0,RAD_90,src/ship.cpp::_RAD_90,Matched initializer _$E17 in src/ship.cpp initializes it; 2 references in 2 matched functions agree
@@ -5553,11 +5553,11 @@ address,name,symbol,evidence
 0x00ABFC58,CELL_DIAG_SLOPE_ANGLE,src/msglist.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E61 in src/msglist.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABFC7C,BRIDGE_LEPTON_HEIGHT,src/msglist.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E64 in src/msglist.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EED08,ISO_TILE_SIZE,src/multiplayer.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/multiplayer.cpp equal the exe's here; src/multiplayer.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x00ABFD98,PIXELS_PER_LEPTON,src/multiplayer.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABFD90,RAD_45,src/multiplayer.cpp::_RAD_45,Matched initializer _$E11 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABFD68,CELL_SLOPE_ANGLE,src/multiplayer.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABFD88,CELL_DIAG_SLOPE_ANGLE,src/multiplayer.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABFDC4,BRIDGE_LEPTON_HEIGHT,src/multiplayer.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABFD98,PIXELS_PER_LEPTON,src/multiplayer.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E16 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABFD90,RAD_45,src/multiplayer.cpp::_RAD_45,Matched initializer _$E19 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABFD68,CELL_SLOPE_ANGLE,src/multiplayer.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E31 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABFD88,CELL_DIAG_SLOPE_ANGLE,src/multiplayer.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E34 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABFDC4,BRIDGE_LEPTON_HEIGHT,src/multiplayer.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E37 in src/multiplayer.cpp initializes it; 1 reference in 1 matched function agrees
 0x00817AF8,??_R0?AVObjectClass@@@8,src/multiplayer.cpp::??_R0?AVObjectClass@@@8,RTTI type descriptor: the exe holds .?AVObjectClass@@ at +8; 1 reference agrees
 0x007EEEC8,ISO_TILE_SIZE,src/multiplayerteam.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/multiplayerteam.cpp equal the exe's here; src/multiplayerteam.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00ABFE30,PIXELS_PER_LEPTON,src/multiplayerteam.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/multiplayerteam.cpp initializes it; 1 reference in 1 matched function agrees
@@ -5835,11 +5835,11 @@ address,name,symbol,evidence
 0x00B05790,CELL_DIAG_SLOPE_ANGLE,src/serialed.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E37 in src/serialed.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B057B4,BRIDGE_LEPTON_HEIGHT,src/serialed.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E40 in src/serialed.cpp initializes it; 1 reference in 1 matched function agrees
 0x007F1190,ISO_TILE_SIZE,src/session.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/session.cpp equal the exe's here; src/session.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x00B07760,PIXELS_PER_LEPTON,src/session.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E11 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
-0x00B07758,RAD_45,src/session.cpp::_RAD_45,Matched initializer _$E14 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
-0x00B057F8,CELL_SLOPE_ANGLE,src/session.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E26 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
-0x00B07750,CELL_DIAG_SLOPE_ANGLE,src/session.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E29 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
-0x00B07774,BRIDGE_LEPTON_HEIGHT,src/session.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E32 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
+0x00B07760,PIXELS_PER_LEPTON,src/session.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E19 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
+0x00B07758,RAD_45,src/session.cpp::_RAD_45,Matched initializer _$E22 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
+0x00B057F8,CELL_SLOPE_ANGLE,src/session.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E34 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
+0x00B07750,CELL_DIAG_SLOPE_ANGLE,src/session.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E37 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
+0x00B07774,BRIDGE_LEPTON_HEIGHT,src/session.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E40 in src/session.cpp initializes it; 1 reference in 1 matched function agrees
 0x007F12F8,ISO_TILE_SIZE,src/ship.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/ship.cpp equal the exe's here; src/ship.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B07818,PIXELS_PER_LEPTON,src/ship.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/ship.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B07810,RAD_45,src/ship.cpp::_RAD_45,Matched initializer _$E11 in src/ship.cpp initializes it; 1 reference in 1 matched function agrees

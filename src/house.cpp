@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_house.h"
 #include "tracker.h"
 #include "ftimer.h"
 #include "team.h"
@@ -13,7 +14,6 @@
 #include "geometry.h"
 #include "fastmath.h"
 #include "houseai.h"
-#include "_house.h"
 #include "techtype.h"
 #include "cpoint.h"
 #include "house.h"
