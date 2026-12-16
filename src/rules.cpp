@@ -57,7 +57,6 @@
 #include <cstring>
 
 #include "filesystem.h"
-#include "shapeset.h"
 
 template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);

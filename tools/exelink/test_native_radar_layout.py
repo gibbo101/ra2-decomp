@@ -234,8 +234,7 @@ class ProgressHierarchyTests(unittest.TestCase):
         return obj.build(), owner.build(), image
 
     def test_private_zero_offset_base_shares_the_interface_descriptor(self):
-        from native_radar_layout import screen_base
-        from native_inheritance import rtti_record, targets
+        from native_radar_layout import rtti_record, screen_base, targets
         source, donor, image = self.fixture()
         obj = Object(screen_base(source, donor, lambda va, width: image[va][:width]))
         interface = "??_R0?AVINoticeSource@@@8"

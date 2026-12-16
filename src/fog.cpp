@@ -204,7 +204,7 @@ FoggedObjectClass::FoggedObjectClass(BuildingClass * object, bool fade) :
 			AnimTypeClass *atype = object->Anims[i]->Type;
 			BoundingRect = Union(BoundingRect, object->Anims[i]->Get_Visual_Rect());
 			record.TypeClass = atype;
-			record.FrameNumber = atype->Start + object->Anims[i]->Animation.Fetch_Stage();
+			record.FrameNumber = atype->Start + object->Anims[i]->Fetch_Stage();
 			record.HeightAdjust = 0;
 			record.ZAdjust = object->Anims[i]->ZAdjust;
 			Records.Add(record);

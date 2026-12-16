@@ -2479,7 +2479,7 @@ bool TActionClass::TAction_FlashBuildingsOfType(HouseClass * house, ObjectClass 
 	for (int index = house->Buildings.Count() - 1; index >= 0; index--) {
 		BuildingClass * building = house->Buildings[index];
 		if (TechnoID == building->Class->IniName) {
-			building->Flashing.FlashCount = Data.Value;
+			building->FlashCount = Data.Value;
 		}
 	}
 	return(true);

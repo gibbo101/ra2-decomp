@@ -3,7 +3,7 @@
 together and separating double literals only where retail operands prove their use."""
 import struct
 
-from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT
 from native_comdats import reorder
 from native_control_layout import ordinary
 from native_readonly_literals import (MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS, incoming,
@@ -293,11 +293,36 @@ def mapgen(obj, starts, read):
     return obj.build() if size == 344 else vegetation(obj, read)
 
 
+def rtti_record(obj, name):
+    symbol = obj.externals.get(name)
+    if symbol is None or symbol.section <= 0 or symbol.value or symbol.type:
+        raise ValueError(f"missing ordinary RTTI definition {name}")
+    section = obj.coff.sections[symbol.section - 1]
+    definition = obj.section_definition(section)
+    if (section.name != ".rdata$r" or not section.flags & SCN_LNK_COMDAT
+            or obj.records[definition.index + 1][14] != COMDAT_ANY
+            or obj.lines[section.number - 1]
+            or {s.index for s in obj.coff.symbols if s.section == section.number}
+            != {symbol.index, definition.index}):
+        raise ValueError(f"unsupported RTTI COMDAT {name}")
+    return section
+
+
+def targets(obj, section, offsets):
+    """Return the compiled pointer targets after validating their relocations."""
+    if tuple(r.offset for r in section.relocs) != tuple(offsets):
+        raise ValueError("unexpected RTTI pointer offsets")
+    labels = [obj.coff.by_index[r.symbol] for r in section.relocs]
+    if any(r.type != REL_DIR32 or section.data[r.offset:r.offset + 4] != bytes(4)
+           or s.storage != CLASS_EXTERNAL for r, s in zip(section.relocs, labels)):
+        raise ValueError("unexpected RTTI pointer relocation")
+    return [s.name for s in labels]
+
+
 def screen_base(progress, abstract, read):
     """Give ProgressScreenClass the private INoticeSource base that the CD array at 0x808160
     records (offset zero, attributes 9), sharing the earlier type record."""
     from coffgen import rename_symbols
-    from native_inheritance import rtti_record, targets
     from native_rtti import descriptors
 
     old_type = "??_R0?AVProgressNotifier@@@8"

@@ -439,7 +439,7 @@ void BuildingClass::Create_Damage_Fires(void)
 				DamageFireAnims[i] = anim;
 				anim->ZAdjust = (((Class->DamageFireOffset[i].Y - (Class->Height() + Class->Width()) * 15) * 3) >> 1) - 10;
 				if (anim->ZAdjust > 0) anim->ZAdjust = 0;
-				if (anim->Type->End > 0) anim->Animation.Set_Stage(Random_Pick(0, anim->Type->End - 1));
+				if (anim->Type->End > 0) anim->Set_Stage(Random_Pick(0, anim->Type->End - 1));
 				if (++idx >= count) idx = 0;
 			}
 		}
@@ -987,14 +987,14 @@ void BuildingClass::Draw_Extras(Point2D & xy, Rect & rect)
 		bool construction = false;
 		if ((CurrentMission == MISSION_CONSTRUCTION
 				|| MissionQueue == MISSION_CONSTRUCTION)
-			&& Animation.Fetch_Stage()
+			&& Fetch_Stage()
 				< Class->Anims[BSTATE_CONSTRUCTION].Count
 					+ Class->Anims[BSTATE_CONSTRUCTION].Start - 1) {
 			construction = true;
 		}
 
 		if ((CurrentMission != MISSION_DECONSTRUCTION
-				|| Animation.Fetch_Stage() <= 0)
+				|| Fetch_Stage() <= 0)
 			&& !construction || Class->IsArtillary) {
 
 			int key;
@@ -1091,14 +1091,14 @@ void BuildingClass::Draw_Extras(Point2D & xy, Rect & rect)
 		bool construction = false;
 		if ((CurrentMission == MISSION_CONSTRUCTION
 				|| MissionQueue == MISSION_CONSTRUCTION)
-			&& Animation.Fetch_Stage()
+			&& Fetch_Stage()
 				< Class->Anims[BSTATE_CONSTRUCTION].Count
 					+ Class->Anims[BSTATE_CONSTRUCTION].Start - 1) {
 			construction = true;
 		}
 
 		if ((CurrentMission != MISSION_DECONSTRUCTION
-				|| Animation.Fetch_Stage() <= 0)
+				|| Fetch_Stage() <= 0)
 			&& !construction) {
 
 			static int _dir_adjust = 28;
@@ -1264,8 +1264,8 @@ int BuildingClass::Set_Turret_Frame(void)
 		stage = BASECLASS::BodyShape[PrimaryFacing.Current().As_Dir32()];
 		AnimClass * anim = Anims[BANIM_TURRET];
 		if (anim != NULL) {
-			anim->Animation.Set_Stage(stage);
-			anim->Animation.Set_Step(0);
+			anim->Set_Stage(stage);
+			anim->Set_Step(0);
 		}
 	}
 	return(stage);
@@ -1292,7 +1292,7 @@ void BuildingClass::Set_Turret_Index(int index)
 // FUNCTION: GAMEMD 0x0043EF90
 int BuildingClass::Shape_Number(void) const
 {
-	int shapenum = Animation.Fetch_Stage();
+	int shapenum = Fetch_Stage();
 
 	if (Class->IsLaserFence) {
 		return(LaserFenceFrame);
@@ -1588,11 +1588,11 @@ void BuildingClass::AI(void)
 				BState = QueueBState;
 				BuildingTypeClass::AnimControlType const * ctrl = &Class->Anims[BState];
 				if (BState == BSTATE_CONSTRUCTION || BState == BSTATE_IDLE) {
-					Animation.Set_Rate(Options.Normalize_Delay(ctrl->Rate));
+					Set_Rate(Options.Normalize_Delay(ctrl->Rate));
 				} else {
-					Animation.Set_Rate(ctrl->Rate);
+					Set_Rate(ctrl->Rate);
 				}
-				Animation.Set_Stage(ctrl->Start);
+				Set_Stage(ctrl->Start);
 			}
 			QueueBState = BSTATE_NONE;
 		}
@@ -2051,7 +2051,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 
 	if (Get_Mission() == MISSION_DECONSTRUCTION || Class->IsExploding) {
 		CountDown = 0;
-		Animation.Set_Rate(0);
+		Set_Rate(0);
 	} else {
 		CountDown = 8;
 	}
@@ -3687,8 +3687,8 @@ void BuildingClass::Begin_Mode(BStateType bstate)
 		if (Class->Normalized && bstate != BSTATE_CONSTRUCTION) {
 			rate = Options.Normalize_Delay(rate);
 		}
-		Animation.Set_Rate(rate);
-		Animation.Set_Stage(ctrl->Start);
+		Set_Rate(rate);
+		Set_Stage(ctrl->Start);
 	}
 }
 
@@ -6376,7 +6376,7 @@ void BuildingClass::Repair_AI(void)
 // FUNCTION: GAMEMD 0x004509D0
 void BuildingClass::Animation_AI(void)
 {
-	bool stagechange = Animation.Graphic_Logic();
+	bool stagechange = Graphic_Logic();
 	bool toloop = false;
 
 	Update_Anim_Appearance();
@@ -6416,7 +6416,7 @@ void BuildingClass::Animation_AI(void)
 			if (anim == NULL) {
 				Replay_Anim(this, BANIM_SPECIAL_ONE, HealthRatio <= Rule->ConditionYellow);
 			}
-			Anims[BANIM_SPECIAL_ONE]->Animation.Set_Stage(stage);
+			Anims[BANIM_SPECIAL_ONE]->Set_Stage(stage);
 		} else {
 			if (anim != NULL) {
 				End_Anim(BANIM_SPECIAL_ONE);
@@ -6479,15 +6479,15 @@ void BuildingClass::Animation_AI(void)
 	if (!Is_Turret_Equipped() || Get_Mission() == MISSION_CONSTRUCTION || Get_Mission() == MISSION_DECONSTRUCTION) {
 		if (stagechange) {
 			BuildingTypeClass::AnimControlType const * ctrl = Fetch_Anim_Control();
-			if (Animation.Fetch_Stage() == ctrl->Start+ctrl->Count-1 || (ArchiveTarget == NULL && Class->UndeploysInto != NULL && Get_Mission() == MISSION_DECONSTRUCTION && Animation.Fetch_Stage() == (42-19))) {
+			if (Fetch_Stage() == ctrl->Start+ctrl->Count-1 || (ArchiveTarget == NULL && Class->UndeploysInto != NULL && Get_Mission() == MISSION_DECONSTRUCTION && Fetch_Stage() == (42-19))) {
 				IsReadyToCommence = true;
 			}
-			if (Animation.Fetch_Stage() >= ctrl->Start+ctrl->Count) {
+			if (Fetch_Stage() >= ctrl->Start+ctrl->Count) {
 				toloop = true;
 			}
 			IsToDisplay = true;
 		} else {
-			if (BState == BSTATE_NONE || Animation.Fetch_Rate() == 0) {
+			if (BState == BSTATE_NONE || Fetch_Rate() == 0) {
 				IsReadyToCommence = true;
 			}
 		}
@@ -6504,11 +6504,11 @@ void BuildingClass::Animation_AI(void)
 	if (toloop) {
 		BuildingTypeClass::AnimControlType const * ctrl = Fetch_Anim_Control();
 		if (BState == BSTATE_CONSTRUCTION || BState == BSTATE_IDLE) {
-			Animation.Set_Rate(Options.Normalize_Delay(ctrl->Rate));
+			Set_Rate(Options.Normalize_Delay(ctrl->Rate));
 		} else {
-			Animation.Set_Rate(ctrl->Rate);
+			Set_Rate(ctrl->Rate);
 		}
-		Animation.Set_Stage(ctrl->Start);
+		Set_Stage(ctrl->Start);
 		Mark(MARK_CHANGE);
 	}
 }
@@ -6657,7 +6657,7 @@ void BuildingClass::PlayAnim(char const * name, BAnimType anim, bool damaged, bo
 		Set_Anim_Translucency(TranslucencyLevel);
 
 		if (Anims[anim] != NULL) {
-			animptr->Animation.Set_Stage(Anims[anim]->Animation.Fetch_Stage());
+			animptr->Set_Stage(Anims[anim]->Fetch_Stage());
 			AnimClass * oldanim = Anims[anim];
 			Anims[anim] = NULL;
 			delete oldanim;
@@ -6831,7 +6831,7 @@ void BuildingClass::DisableTemporal(void)
 		if (anim != NULL) {
 			anim->Paused = true;
 			anim->Unpaused = false;
-			anim->PausedAnimFrame = anim->Animation.Fetch_Stage();
+			anim->PausedAnimFrame = anim->Fetch_Stage();
 			anim->UnderTemporal = true;
 		}
 	}
@@ -8525,7 +8525,7 @@ void BuildingClass::Clicked_As_Target(int count)
 // FUNCTION: GAMEMD 0x00456F80
 int BuildingClass::Apparent_Brightness(int brightness) const
 {
-	if ((Flashing.FlashCount & 2) == 2) {
+	if ((FlashCount & 2) == 2) {
 		return(brightness > 1500 ? brightness - 500 : brightness + 500);
 	}
 	return(brightness);

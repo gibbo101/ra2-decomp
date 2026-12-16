@@ -189,8 +189,8 @@ bool ParasiteClass::UpdateGrapple(void)
 			return true;
 		}
 		if (GrappleAnim != NULL) {
-			GrappleAnim->Animation.Set_Rate(128);
-			GrappleAnim->Animation.Set_Stage(GrappleAnimFrame + base + dir.As_Dir8() * 10);
+			GrappleAnim->Set_Rate(128);
+			GrappleAnim->Set_Stage(GrappleAnimFrame + base + dir.As_Dir8() * 10);
 		}
 	}
 	return false;

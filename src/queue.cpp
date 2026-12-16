@@ -24,7 +24,6 @@
 #include "anim.h"
 #include "animtype.h"
 #include "astar.h"
-#include "blight.h"
 #include "building.h"
 #include "builtype.h"
 #include "bullet.h"
@@ -98,6 +97,7 @@
 #include "wsproto.h"
 #include "special.hh"
 #include "ownertalk.h"
+#include "blight.h"
 #include <ctime>
 
 // SYNTHETIC: GAMEMD 0x00646A80 SYMBOL

@@ -152,8 +152,8 @@ CDTimerClass<SystemTimerClass> TechnoClass::TalkBubbleTimer;
 // FUNCTION: GAMEMD 0x006F2B40
 TechnoClass::TechnoClass(HouseClass * house) :
 	BASECLASS(),
-	Flashing(),
-	Animation(),
+	FlasherClass(),
+	StageClass(),
 	Cargo(),
 	Transporter(NULL),
 	LastFireBulletFrame(-100),
@@ -731,8 +731,8 @@ void TechnoClass::Init(void)
 // FUNCTION: GAMEMD 0x006F4300
 TechnoClass::TechnoClass(NoInitClass const & x) :
 	BASECLASS(x),
-	Flashing(x),
-	Animation(x),
+	FlasherClass(x),
+	StageClass(x),
 	Cargo(x),
 	Veterancy(x),
 	IdleTimer(x),
@@ -2368,7 +2368,7 @@ HouseClass * TechnoClass::Owner_HouseClass(void) const
 void TechnoClass::Clicked_As_Target(int count)
 {
 	if (!IsDisguisedAs(PlayerPtr) || GetDisguiseHouse(true)) {
-		Flashing.FlashCount = count;
+		FlashCount = count;
 	}
 }
 
@@ -2446,7 +2446,7 @@ void TechnoClass::AI(void)
 					VocClass::PlayAt(Rule->UpgradeEliteSound, PositionCoord);
 					VoxClass::Play("EVA_UnitPromoted");
 				}
-				Flashing.FlashCount = Rule->EliteFlashTimer;
+				FlashCount = Rule->EliteFlashTimer;
 			} else if (Veterancy.Remaining_Levels() == 1 && House->Is_Player_Control()) {
 				VocClass::PlayAt(Rule->UpgradeVeteranSound, PositionCoord);
 				VoxClass::Play("EVA_UnitPromoted");
@@ -2660,18 +2660,18 @@ void TechnoClass::AI(void)
 	}
 
 	if (RTTI != RTTI_BUILDING) {
-		Animation.Graphic_Logic();
+		Graphic_Logic();
 	}
 
-	unsigned int oldflash = Flashing.FlashCount;
+	unsigned int oldflash = FlashCount;
 	bool was_flash_on = ((oldflash / 2) % 2) == 1;
 
-	if (Flashing.Process()) {
+	if (Process()) {
 		Mark(MARK_CHANGE);
 	}
 
-	if (oldflash != 0 && oldflash != Flashing.FlashCount && RTTI == RTTI_BUILDING) {
-		if (was_flash_on != (((Flashing.FlashCount / 2) % 2) == 1)) {
+	if (oldflash != 0 && oldflash != FlashCount && RTTI == RTTI_BUILDING) {
+		if (was_flash_on != (((FlashCount / 2) % 2) == 1)) {
 			TacticalMap->Register_Dirty_Area(Get_Render_Rect(), false);
 			((BuildingClass *)this)->Update_Anim_Appearance();
 		}
@@ -8504,7 +8504,7 @@ void TechnoClass::Set_Action_Lines(bool on)
 // FUNCTION: GAMEMD 0x0070D190
 int TechnoClass::Apparent_Brightness(int brightness) const
 {
-	if ((Flashing.FlashCount & 2) == 2) {
+	if ((FlashCount & 2) == 2) {
 		return(brightness > 1500 ? 500 : 2000);
 	}
 	return(brightness);

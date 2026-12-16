@@ -76,7 +76,7 @@ inline RTTIType AnimClass::Fetch_RTTI(void) const
 	return(RTTI_ANIM);
 }
 
-inline AnimClass::AnimClass(NoInitClass const & x) : BASECLASS(x), Animation(x), Bounce(x) {}
+inline AnimClass::AnimClass(NoInitClass const & x) : BASECLASS(x), StageClass(x), Bounce(x) {}
 
 // SYNTHETIC: GAMEMD 0x00421C90 SYMBOL
 // _$E2
@@ -125,7 +125,7 @@ extern Texture3DCache * DAT_008A0E10;
 // FUNCTION: GAMEMD 0x00421EA0
 AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timedelay, int loop, ShapeFlags_Type flags, int zadjust, bool reverse) :
 	BASECLASS(),
-	Animation(),
+	StageClass(),
 	Type((AnimTypeClass *)type),
 	OwnerObject(NULL),
 	unknown_D0(-1),
@@ -199,12 +199,12 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 		}
 	}
 	if (Type->Normalized) {
-		Animation.Set_Rate(Options.Normalize_Delay(delay));
+		Set_Rate(Options.Normalize_Delay(delay));
 	} else {
-		Animation.Set_Rate(delay);
+		Set_Rate(delay);
 	}
 
-	Animation.Set_Stage(0);
+	Set_Stage(0);
 
 	if (Type->Layer == LAYER_AIR || Type->Layer == LAYER_TOP) {
 		Height = Rule->FlightLevel;
@@ -216,8 +216,8 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 		Reverse = true;
 	}
 	if (Type->Reverse || Reverse) {
-		Animation.Set_Stage(Type->LoopEnd - 1);
-		Animation.Set_Step(-Animation.Fetch_Step());
+		Set_Stage(Type->LoopEnd - 1);
+		Set_Step(-Fetch_Step());
 	}
 
 	if (!Type->Bouncer && !Type->IsMeteor) {
@@ -273,7 +273,7 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 // FUNCTION: GAMEMD 0x00422720
 AnimClass::AnimClass(void) :
 	BASECLASS(),
-	Animation(),
+	StageClass(),
 	Type(NULL),
 	OwnerObject(NULL),
 	unknown_D0(-1),
@@ -407,8 +407,8 @@ bool AnimClass::Render(Rect & rect, bool forced, bool extras_only) const
 void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 {
 	if (Game::bDirect3DIsUseable && DepthBuffer != NULL && Is_Type_Named("RING1")) {
-		int elapsed = Animation.Fetch_Stage() * Animation.Fetch_Rate() - Animation.Timer.Value();
-		int rate = Animation.Fetch_Rate();
+		int elapsed = Fetch_Stage() * Fetch_Rate() - Timer.Value();
+		int rate = Fetch_Rate();
 		elapsed += rate;
 		int duration = Stage_Count() * rate;
 		int radius = elapsed + 8;
@@ -448,7 +448,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		ShapeSet const * shapefile = (ShapeSet const *)Get_Image_Data();
 		if (shapefile != NULL) {
 			int flags = AnimFlags;
-			int shapenum = Type->Start + Animation.Fetch_Stage();
+			int shapenum = Type->Start + Fetch_Stage();
 			if (UnderTemporal) {
 				if (Type->DoubleThick) {
 					flags |= SHAPE_TRANSLUCENT75;
@@ -463,11 +463,11 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 					if (TranslucencyLevel >= 15) {
 						return;
 					}
-					if (Animation.Fetch_Stage() > Type->End * 0.6) {
+					if (Fetch_Stage() > Type->End * 0.6) {
 						flags |= SHAPE_TRANSLUCENT75;
-					} else if (Animation.Fetch_Stage() > Type->End * 0.4) {
+					} else if (Fetch_Stage() > Type->End * 0.4) {
 						flags |= SHAPE_TRANSLUCENT50;
-					} else if (Animation.Fetch_Stage() > Type->End * 0.2) {
+					} else if (Fetch_Stage() > Type->End * 0.2) {
 						flags |= SHAPE_TRANSLUCENT25;
 					}
 				} else if (Type->Translucency > 0) {
@@ -693,7 +693,7 @@ void AnimClass::AI(void)
 		Set_Occupy_Bit(PositionCoord);
 	}
 
-	if (Unpaused && PausedAnimFrame == Animation.Fetch_Stage()) {
+	if (Unpaused && PausedAnimFrame == Fetch_Stage()) {
 		Unpaused = false;
 	}
 
@@ -798,8 +798,8 @@ void AnimClass::AI(void)
 
 		Mark(MARK_CHANGE);
 
-		if (!PowerOff && !Paused && Animation.Graphic_Logic()) {
-			int stage = Animation.Fetch_Stage();
+		if (!PowerOff && !Paused && Graphic_Logic()) {
+			int stage = Fetch_Stage();
 
 			if (Type->Damage > 0 && !HasExtras) {
 				if (OwnerObject != NULL && OwnerObject->Fetch_RTTI() == RTTI_TERRAIN) {
@@ -828,7 +828,7 @@ void AnimClass::AI(void)
 
 			if (Type->PingPong) {
 				if ((RemainingIterations <= 1 && (stage >= Type->End || stage == 0)) || (RemainingIterations > 1 && (stage >= Type->LoopEnd-Type->Start || stage == Type->Start))) {
-					Animation.Set_Step(-Animation.Fetch_Step());
+					Set_Step(-Fetch_Step());
 					return;
 				}
 			}
@@ -837,9 +837,9 @@ void AnimClass::AI(void)
 				if (RemainingIterations && RemainingIterations != UCHAR_MAX) RemainingIterations--;
 				if (RemainingIterations) {
 					if (!Type->Reverse && !Reverse) {
-						Animation.Set_Stage(Type->LoopStart-Type->Start);
+						Set_Stage(Type->LoopStart-Type->Start);
 					} else {
-						Animation.Set_Stage(Type->LoopEnd);
+						Set_Stage(Type->LoopEnd);
 					}
 					if (Type->RandomLoopDelay.Min != 0 || Type->RandomLoopDelay.Max != 0) {
 						LoopDelay = Random_Pick(Type->RandomLoopDelay.Min, Type->RandomLoopDelay.Max);
@@ -866,11 +866,11 @@ void AnimClass::AI(void)
 							delay = Random_Pick(Type->RandomRate.Min, Type->RandomRate.Max);
 						}
 						if (Type->Normalized) {
-							Animation.Set_Rate(Options.Normalize_Delay(delay));
+							Set_Rate(Options.Normalize_Delay(delay));
 						} else {
-							Animation.Set_Rate(delay);
+							Set_Rate(delay);
 						}
-						Animation.Set_Stage(Type->Start);
+						Set_Stage(Type->Start);
 						Start();
 					} else if (Type->MakeInfantry != -1) {
 						Clear_Occupy_Bit(PositionCoord);
@@ -899,7 +899,7 @@ void AnimClass::AI(void)
 										infantry->QueueMission(MISSION_HUNT, false);
 									}
 								} else {
-									Animation.Set_Stage(Animation.Fetch_Stage() - 1);
+									Set_Stage(Fetch_Stage() - 1);
 									return;
 								}
 							}
@@ -1253,7 +1253,7 @@ void AnimClass::Flaming_Guy_AI(void)
 	static const int _frame_divisor = 3;
 
 	if (!FlamingGuyExpire) {
-		Animation.Set_Rate(0);
+		Set_Rate(0);
 	}
 
 	if (FlamingGuyCoords != COORD_NONE && !FlamingGuyExpire) {
@@ -1279,8 +1279,8 @@ void AnimClass::Flaming_Guy_AI(void)
 				} else {
 					FlamingGuyCoords = COORD_NONE;
 					FlamingGuyExpire = true;
-					Animation.Set_Rate(1);
-					Animation.Set_Stage(Type->RunningFrames * FACING_COUNT + 1);
+					Set_Rate(1);
+					Set_Stage(Type->RunningFrames * FACING_COUNT + 1);
 					return;
 				}
 			}
@@ -1313,8 +1313,8 @@ void AnimClass::Flaming_Guy_AI(void)
 				} else {
 					FlamingGuyCoords = COORD_NONE;
 					FlamingGuyExpire = true;
-					Animation.Set_Rate(1);
-					Animation.Set_Stage(Type->RunningFrames * FACING_COUNT + 1);
+					Set_Rate(1);
+					Set_Stage(Type->RunningFrames * FACING_COUNT + 1);
 				}
 			}
 		}
@@ -1325,11 +1325,11 @@ void AnimClass::Flaming_Guy_AI(void)
 		if (FlamingGuyCoords != COORD_NONE) {
 			stage = Type->RunningFrames * (Facing_Sub(-1, ::Direction(Center_Coord(), FlamingGuyCoords).As_Dir8()));
 		}
-		Animation.Set_Stage(stage + Frame / _frame_divisor % Type->RunningFrames);
+		Set_Stage(stage + Frame / _frame_divisor % Type->RunningFrames);
 		return;
 	} else {
 		int stage = ((ShapeSet const *)Get_Image_Data())->Get_Count() / 2 - 1;
-		if (Animation.Fetch_Stage() >= stage) {
+		if (Fetch_Stage() >= stage) {
 			Delete_Me();
 		}
 	}

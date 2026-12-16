@@ -628,8 +628,8 @@ void UnitClass::Firing_AI(void)
 				}
 
 				if (Class->LargeVisceroid || Class->SmallVisceroid) {
-					Animation.Set_Stage(Visceroid_Fire_List[GetTargetDirection(TarCom).As_Dir8()]);
-					Animation.Set_Rate(5);
+					Set_Stage(Visceroid_Fire_List[GetTargetDirection(TarCom).As_Dir8()]);
+					Set_Rate(5);
 				}
 
 				Fire_At(TarCom, primary);
@@ -693,20 +693,20 @@ void UnitClass::Firing_AI(void)
 void UnitClass::Visceroid_AI(void)
 {
 	Cell cell = PositionCell;
-	int stage = Animation.Fetch_Stage();
+	int stage = Fetch_Stage();
 
 	if (stage >= 90) {
 		if (stage % 5 == 4) {
-			Animation.Set_Stage(TICKS_PER_SECOND * 2 * Random_Pick(0, 2));
-			Animation.Set_Rate(1);
+			Set_Stage(TICKS_PER_SECOND * 2 * Random_Pick(0, 2));
+			Set_Rate(1);
 		}
 		return;
 	}
 
 	if (stage % 30 == 29) {
-		Animation.Set_Stage(TICKS_PER_SECOND * 2 * Random_Pick(0, 2));
+		Set_Stage(TICKS_PER_SECOND * 2 * Random_Pick(0, 2));
 	}
-	Animation.Set_Rate(1);
+	Set_Rate(1);
 
 	if (!Locomotion->Is_Moving()) {
 		if (Class->SmallVisceroid) {
@@ -916,11 +916,11 @@ bool UnitClass::Unlimbo(Coord const & coord, Dir256 dir)
 		}
 
 		if (Class->SmallVisceroid || Class->LargeVisceroid) {
-			Animation.Set_Stage(Random_Pick(0, 29));
-			Animation.Set_Rate(1);
+			Set_Stage(Random_Pick(0, 29));
+			Set_Rate(1);
 		} else {
-			Animation.Set_Stage(0);
-			Animation.Set_Rate(0);
+			Set_Stage(0);
+			Set_Rate(0);
 		}
 
 		return(true);
@@ -1527,7 +1527,7 @@ void UnitClass::Deploy(void)
 			InAir = true;
 		}
 		if (Deploying && DeployAnim != NULL) {
-			if (Animation.Fetch_Stage() >= DeployAnim->Type->End + DeployAnim->Type->Start - 1) {
+			if (Fetch_Stage() >= DeployAnim->Type->End + DeployAnim->Type->Start - 1) {
 				Deployed = true;
 				Deploying = false;
 			}
@@ -1538,8 +1538,8 @@ void UnitClass::Deploy(void)
 					DeployAnim->Attach_To(this);
 					DeployAnim->LightConvert = GetRemapColour();
 				}
-				Animation.Set_Stage(DeployAnim->Type->Start);
-				Animation.Set_Rate(DeployAnim->Type->Rate);
+				Set_Stage(DeployAnim->Type->Start);
+				Set_Rate(DeployAnim->Type->Rate);
 				Deploying = true;
 			} else {
 				Deployed = true;
@@ -1556,7 +1556,7 @@ void UnitClass::Undeploy(void)
 {
 	if (Deployed) {
 		if (Undeploying && DeployAnim != NULL) {
-			if (Animation.Fetch_Stage() >= DeployAnim->Type->End + DeployAnim->Type->Start - 2) {
+			if (Fetch_Stage() >= DeployAnim->Type->End + DeployAnim->Type->Start - 2) {
 				Deployed = false;
 				Undeploying = false;
 				if (Techno_Type_Class()->DeployToLand) {
@@ -1569,8 +1569,8 @@ void UnitClass::Undeploy(void)
 				DeployAnim->Attach_To(this);
 				DeployAnim->LightConvert = GetRemapColour();
 			}
-			Animation.Set_Stage(DeployAnim->Type->Start);
-			Animation.Set_Rate(DeployAnim->Type->Rate);
+			Set_Stage(DeployAnim->Type->Start);
+			Set_Rate(DeployAnim->Type->Rate);
 			Undeploying = true;
 		} else {
 			Deployed = false;
@@ -2477,8 +2477,8 @@ bool UnitClass::Harvesting(void)
 		if (Class->Weeder) {
 			ptr->Reduce_Weed();
 			Storage.Increase_Amount(1, 0);
-			Animation.Set_Stage(0);
-			Animation.Set_Rate(Rule->HarvesterLoadRate * 3);
+			Set_Stage(0);
+			Set_Rate(Rule->HarvesterLoadRate * 3);
 		} else {
 			TiberiumType tib = ptr->Tiberium_Type_Here();
 			int reducer = (int)MIN(1.0f, Class->Capacity - Storage.Get_Total_Amount());
@@ -2487,14 +2487,14 @@ bool UnitClass::Harvesting(void)
 				return(false);
 			}
 			Storage.Increase_Amount(reducer, tib);
-			Animation.Set_Stage(0);
-			Animation.Set_Rate(Rule->HarvesterLoadRate);
+			Set_Stage(0);
+			Set_Rate(Rule->HarvesterLoadRate);
 		}
 		return(true);
 	}
 
-	Animation.Set_Stage(0);
-	Animation.Set_Rate(0);
+	Set_Stage(0);
+	Set_Rate(0);
 	return(false);
 }
 
@@ -2657,8 +2657,8 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 	}
 	if (!IsDumping) {
 		IsDumping = true;
-		Animation.Set_Stage(0);
-		Animation.Set_Rate(1);
+		Set_Stage(0);
+		Set_Rate(1);
 		if (Class->Harvester) {
 			BuildingClass * building = Map[AdjacentCell[FACING_W] + PositionCell].Cell_Building();
 			if (building != NULL) building->PlayNthAnim(BANIM_PRE_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
@@ -2704,7 +2704,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 				QueueMission(MISSION_HARVEST, true);
 				return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 			} else {
-				if (Animation.Fetch_Stage() >= Rule->HarvesterDumpRate * TICKS_PER_MINUTE) {
+				if (Fetch_Stage() >= Rule->HarvesterDumpRate * TICKS_PER_MINUTE) {
 					building->UpdateRefinerySmokeSystems();
 					if (!building->Anim_Active(BANIM_SPECIAL_ONE)) building->PlayNthAnim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rule->ConditionYellow, false, 0);
 					int slot = Storage.First_Used_Slot();
@@ -2717,11 +2717,11 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 					if (slot != -1 && (removed = Storage.Decrease_Amount(amount, slot)) > 0.0f) {
 						if (Class->Weeder) {
 							House->Harvested_Weed((int)removed, slot);
-							Animation.Set_Stage(0);
+							Set_Stage(0);
 						} else {
 							owner->Give_Tiberium(removed, slot);
 							if (bonus > 0.0f) owner->Give_Tiberium(bonus, slot);
-							Animation.Set_Stage(0);
+							Set_Stage(0);
 						}
 					} else {
 						if (building->Class->IsRefinery) building->PlayNthAnim(BANIM_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
@@ -2807,8 +2807,8 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				}
 				if (ok) {
 					IsHarvesting = true;
-					Animation.Set_Rate(2);
-					Animation.Set_Stage(0);
+					Set_Rate(2);
+					Set_Stage(0);
 					Status = HARVESTING;
 					return(1);
 				}
@@ -2832,12 +2832,12 @@ int UnitClass::Do_MISSION_HARVEST(void)
 			break;
 
 		case HARVESTING:
-			if (Animation.Fetch_Rate() == 0) {
-				Animation.Set_Stage(0);
-				Animation.Set_Rate(Rule->HarvesterLoadRate);
+			if (Fetch_Rate() == 0) {
+				Set_Stage(0);
+				Set_Rate(Rule->HarvesterLoadRate);
 			}
 
-			if (Animation.Fetch_Stage() < 9) return(1);
+			if (Fetch_Stage() < 9) return(1);
 			if (!Harvesting()) {
 				IsHarvesting = false;
 				if (Class->Harvester && Tiberium_Load() == 1) {

@@ -529,12 +529,9 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_control_layout
     import native_radar_layout
     from hybrid import Retail
-    import native_inheritance
     import native_rtti
     import winasm_order
 
-    objects = native_inheritance.stage(objects, out)
-    # Verify the Building and Foot RTTI records against the restored base classes.
     objects = native_rtti.stage(objects, out, placement)
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None

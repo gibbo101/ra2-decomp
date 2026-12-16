@@ -510,7 +510,7 @@ void IonStormClass::AI(void)
 	if (LightningStorm::BoltsPresent.Count() > 0) {
 		for (i = LightningStorm::BoltsPresent.Count() - 1; i >= 0; i--) {
 			AnimClass const * anim = LightningStorm::BoltsPresent[i];
-			if (anim->Animation.Fetch_Stage() >= ((short const *)anim->Class_Of()->Get_Image_Data())[3] / 2) {
+			if (anim->Fetch_Stage() >= ((short const *)anim->Class_Of()->Get_Image_Data())[3] / 2) {
 				LightningStorm::BoltsPresent.Delete_Index(i);
 			}
 		}
@@ -518,7 +518,7 @@ void IonStormClass::AI(void)
 
 	for (i = LightningStorm::CloudsManifesting.Count() - 1; i >= 0; i--) {
 		AnimClass const * anim = LightningStorm::CloudsManifesting[i];
-		if (anim->Animation.Fetch_Stage() > ((short const *)anim->Class_Of()->Get_Image_Data())[3] / 2) {
+		if (anim->Fetch_Stage() > ((short const *)anim->Class_Of()->Get_Image_Data())[3] / 2) {
 			FUN_0053A300(anim->Center_Coord());
 			LightningStorm::CloudsManifesting.Delete_Index(i);
 		}
@@ -527,7 +527,7 @@ void IonStormClass::AI(void)
 	if (LightningStorm::CloudsPresent.Count() > 0) {
 		for (i = LightningStorm::CloudsPresent.Count() - 1; i >= 0; i--) {
 			AnimClass const * anim = LightningStorm::CloudsPresent[i];
-			if (anim->Animation.Fetch_Stage() >= ((short const *)anim->Class_Of()->Get_Image_Data())[3] - 1) {
+			if (anim->Fetch_Stage() >= ((short const *)anim->Class_Of()->Get_Image_Data())[3] - 1) {
 				LightningStorm::CloudsPresent.Delete_Index(i);
 			}
 		}
@@ -695,7 +695,7 @@ void FUN_0053AF40(void)
 		case 2:
 			{
 			anim = PsyDom::Anim;
-			float ratio = (float)anim->Animation.Fetch_Stage() / ((SHPStruct const *)PsyDom::Anim->Type->Get_Image_Data())->Get_Count();
+			float ratio = (float)anim->Fetch_Stage() / ((SHPStruct const *)PsyDom::Anim->Type->Get_Image_Data())->Get_Count();
 			if (ratio >= Rule->DominatorFireAtPercentage * 0.01) {
 				PsyDom::Status = 3;
 				FUN_0053B080();
@@ -706,7 +706,7 @@ void FUN_0053AF40(void)
 		case 3:
 			anim = PsyDom::Anim;
 			type = anim->Type;
-			if (((SHPStruct const *)type->Get_Image_Data())->Count - anim->Animation.Fetch_Stage() <= 10) {
+			if (((SHPStruct const *)type->Get_Image_Data())->Count - anim->Fetch_Stage() <= 10) {
 				PsyDom::Status = 4;
 			}
 			break;
@@ -714,7 +714,7 @@ void FUN_0053AF40(void)
 		case 4:
 			anim = PsyDom::Anim;
 			type = anim->Type;
-			if (((SHPStruct const *)type->Get_Image_Data())->Count - anim->Animation.Fetch_Stage() <= 1) {
+			if (((SHPStruct const *)type->Get_Image_Data())->Count - anim->Fetch_Stage() <= 1) {
 				PsyDom::Status = 5;
 				PsyDom::Coords = CELL_NONE;
 				PsyDom::Anim = NULL;
