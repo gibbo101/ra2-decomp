@@ -10,6 +10,7 @@
 #include "cell.h"
 #include "dbgprint.h"
 #include "foot.h"
+#include "globals.h"
 #include "incdec.h"
 #include "infantry.h"
 #include "infatype.h"
@@ -216,8 +217,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 {
 	FacingType face;
 
-	// The tunnel candidate has no facing penalty. Its cost is the distance to the exit.
-	static float _facing_costs[TUNNEL + 1] = {
+	static float _facing_costs[FACING_COUNT] = {
 		0.001f,
 		0.005f,
 		0.002f,

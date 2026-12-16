@@ -5,7 +5,6 @@
 
 #include "always.h"
 #include "_surface.h"
-#include <stddef.h>
 #include <string.h>
 #include "geometry.h"
 #include "notice.h"
@@ -20,6 +19,7 @@
 #include "rect.h"
 #include "shapeset.h"
 #include "planning.h"
+#include <stddef.h>
 #include "_tactica.h"
 #include "globals.h"
 #include "house.h"

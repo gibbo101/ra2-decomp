@@ -51,8 +51,6 @@ CRITICAL_SECTION DAT_00AA0400;
 int DAT_00AA0434;
 int DAT_00AA0438;
 short DAT_00AA0168[256];
-static char AudioRecordMode[] = "wb";
-static char AudioStreamMode[] = "rb";
 int IPXProtocol = 1;
 int MessageLoopCount;
 int DAT_00AA043C;
@@ -280,7 +278,7 @@ int __fastcall Audio_File_Record(char const * name)
 {
 	if (DAT_00AA0448 && !DAT_00AA0468) {
 		EnterCriticalSection(&DAT_00AA0418);
-		DAT_00AA0468 = fopen(name, AudioRecordMode);
+		DAT_00AA0468 = fopen(name, "wb");
 		if (DAT_00AA0468) DAT_00AA0444 = 1;
 		LeaveCriticalSection(&DAT_00AA0418);
 		return DAT_00AA0468 != 0;
@@ -293,7 +291,7 @@ int __fastcall Audio_File_Open_Stream(char const * name)
 {
 	if (DAT_00AA0448 && !DAT_00AA0468) {
 		EnterCriticalSection(&DAT_00AA0418);
-		DAT_00AA0468 = fopen(name, AudioStreamMode);
+		DAT_00AA0468 = fopen(name, "rb");
 		DAT_00AA046C = 0;
 		if (DAT_00AA0468) {
 			DAT_00AA0444 = 2;
