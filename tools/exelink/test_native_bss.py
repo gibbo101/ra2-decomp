@@ -675,7 +675,30 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual({s.name: s.value for s in new.symbols if s.name in bindings},
                          {"_first": 8, "_second": 0})
 
-    def test_worlddom_preserves_writepcx_boundary_with_shared_pointer_owners(self):
+    def test_wsproto_reuses_only_the_gap_after_the_last_flag(self):
+        from native_bss import wsproto_bindings
+
+        ptr = "?PacketTransport@@3PAVWinsockInterfaceClass@@A"
+        flag = "?DAT_00B780A0@@3HA"
+        names = {0: "_RAD_90", 1: "_RECT_NONE", 15: flag}
+        sizes = (8, 16, 4, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4)
+        bindings = {ptr: (0x00887628, 8)}
+        cursor = 0x00B78020
+        for index, width in enumerate(sizes):
+            if width % 8 == 0:
+                cursor = (cursor + 7) & ~7
+            bindings[names.get(index, str(index))] = cursor, width
+            cursor += width
+        targets, extent = wsproto_bindings(bindings)
+        self.assertEqual(extent, (0, 136, 144))
+        self.assertEqual(targets[ptr], (132, 4))
+        self.assertEqual(targets[flag], (128, 4))
+        self.assertEqual(bindings[ptr], (0x00887628, 8))
+        for bad in ({**bindings, ptr: (0x00887630, 8)}, {**bindings, "3": bindings["4"]},
+                    {**bindings, flag: (0x00B780A0, 8)}):
+            self.assertEqual(wsproto_bindings(bad), (bad, None))
+
+    def test_worlddom_restores_cd_spacing_before_writepcx(self):
         from native_bss import worlddom_bindings
 
         sizes = (4, 8, 4, 4, 4, 16, 4, 8, 4, 8, 8, 4, 4, 12, 4, 4, 8, 4, 8, 8,
@@ -695,21 +718,10 @@ class NativeBSSTests(unittest.TestCase):
             cursor += size
 
         targets, extent = worlddom_bindings(bindings)
-        self.assertEqual(extent, (0, 228, 220))
-        self.assertEqual(targets["_RECT_NONE"], (24, 16))
-        self.assertEqual(targets["_RAD_60"], (40, 8))
-        self.assertEqual(targets[country], (72, 4))
-        self.assertEqual(targets["22"], (144, 8))
-        self.assertEqual(targets["24"], (152, 8))
-        self.assertEqual(targets["_PIXELS_PER_LEPTON"], (184, 8))
-        self.assertEqual(targets["_CELL_CENTER_COORD"], (196, 12))
-        self.assertEqual(targets["_BRIDGE_LEPTON_HEIGHT"], (208, 4))
-        self.assertEqual(targets["8"], (176, 4))
-        self.assertEqual(targets["28"], (64, 8))
-        self.assertEqual(targets[first], (192, 4))
-        self.assertEqual(targets[second], (212, 4))
-        self.assertEqual(targets["31"], (224, 4))
-        self.assertEqual(sorted(targets), sorted(bindings))
+        self.assertEqual(extent, (0x00B77EB0, 0x00B77F9C, 220))
+        self.assertEqual(targets, bindings)
+        self.assertEqual(targets[first], (0x00B77F54, 4))
+        self.assertEqual(targets[second], (0x00B77F60, 4))
         for bad in (dict(bindings, extra=(0x00B77F64, 4)),
                     {**bindings, country: bindings["2"], "2": bindings[country]},
                     {**bindings, first: (0x00B77F60, 4)},

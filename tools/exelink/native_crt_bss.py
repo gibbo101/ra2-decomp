@@ -111,8 +111,6 @@ def retained_sections(runtime, rows, writable, read_retail):
         raise ValueError("incomplete retained CRT BSS")
     order = order_blocks(blocks, bases, unreferenced, START, END)
     result = defaultdict(lambda: defaultdict(dict))
-    # Extend the ordered tail through getqloc and the adjacent locale helpers.
-    order = [key for key in order if bases.get(key, 0) >= 0x00B78544]
     for rank, (library, member, number) in enumerate(order):
         result[library][member][number] = f".bss${rank:02x}"
     return result
