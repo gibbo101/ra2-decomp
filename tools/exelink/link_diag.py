@@ -538,7 +538,6 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_inheritance
     import native_rtti
     import native_scalar_data
-    import native_wol_data
     import winasm_order
 
     objects = native_scalar_data.stage(objects, out)
@@ -549,7 +548,6 @@ def stage_retail_data(objects, objdir, out, placement):
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
     objects = native_base_layout.stage(objects, out, rows, read_retail)
-    objects = native_wol_data.stage(objects, out, placement, rows)
     if read_retail is not None:
         objects = native_control_layout.stage(objects, out, rows, read_retail)
         objects = native_radar_layout.stage(objects, out, rows, read_retail)

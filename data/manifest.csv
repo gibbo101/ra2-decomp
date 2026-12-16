@@ -18601,7 +18601,7 @@ address,size,symbol,source,sha256
 0x00797640,433,?Request_And_Wait_Server_List@@YIHH@Z,src/wonline.cpp,18201bc714c3e466803bb220ff145187d00ea6a2fdcb71b7c4abacd3eca43a71
 0x00797800,1042,?Request_WDT_Cycle@@YI_NXZ,src/wonline.cpp,2493cd150f5cbb32e5ceac6d5f4213d59badd6e2c284d4126582101cc5a1c897
 0x00797C20,1268,?Init_WDT_Sounds@@YIXXZ,src/wonline.cpp,30a7751b7f8002f42cb1f2f08544b629884ab630498f3cba11146fae7dad43a9
-0x00798120,28,_$E369,src/wonline.cpp,2172ac844320a41f6013b990edd77996bf1e067a4f45535ff3da8c0d79ab15fc
+0x00798120,28,_$E370,src/wonline.cpp,2172ac844320a41f6013b990edd77996bf1e067a4f45535ff3da8c0d79ab15fc
 0x00798140,338,?Deinit_WDT_Sounds@@YIXXZ,src/wonline.cpp,ab6a79d6895eb4d2a6e2750ab03d022f348cd0a6a58d371c598493079b28e3e1
 0x007982A0,45,?Play_WDT_Sound@@YIXV?$ArrayList@VWstring@@@@@Z,src/wonline.cpp,6ed18c328bf12145c94e9c56451f44cdff6ea7a6974e86dd2a25638a583a01eb
 0x007982D0,111,?Wait_For_Wait_Event@@YIHHH@Z,src/wonline.cpp,b7c0655517309552b6ef58c74dd9918e36dbb618d7cf65ceacf2835cda12d5e1
