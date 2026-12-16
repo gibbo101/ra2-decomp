@@ -65,7 +65,6 @@ template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);
 void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
-int Game_Mode_Total(void);
 void __fastcall FUN_006CFD20(int button, int slot);
 int __fastcall FUN_006CFCC0(char const * name);
 void __fastcall FUN_006CFDB0(int count);
@@ -1536,6 +1535,17 @@ bool RulesClass::Read_ColorAdd(CCINIClass const & ini)
 	return(false);
 }
 
+static inline BuildingTypeClass const * Get_Building_Type(CCINIClass const & ini, char const * section, char const * entry, BuildingTypeClass const * defvalue)
+{
+	char buffer[128];
+
+	if (ini.Get_String(section, entry, "", buffer, sizeof(buffer)) != 0) {
+		return(BuildingTypeClass::Find_Or_Make(buffer));
+	}
+
+	return(defvalue);
+}
+
 // FUNCTION: GAMEMD 0x0066D530
 bool RulesClass::General(CCINIClass const & ini)
 {
@@ -1663,16 +1673,16 @@ bool RulesClass::General(CCINIClass const & ini)
 		NoParachuteMaxFallRate = ini.Get_Int(GENERAL, "NoParachuteMaxFallRate", NoParachuteMaxFallRate);
 
 		RepairBay = TGet_TypeList<BuildingTypeClass>(ini, GENERAL, "RepairBay", RepairBay);
-		GDIGateOne = TGet_Class(ini, GENERAL, "GDIGateOne", GDIGateOne);
-		GDIGateTwo = TGet_Class(ini, GENERAL, "GDIGateTwo", GDIGateTwo);
-		NodGateOne = TGet_Class(ini, GENERAL, "NodGateOne", NodGateOne);
-		NodGateTwo = TGet_Class(ini, GENERAL, "NodGateTwo", NodGateTwo);
-		WallTower = TGet_Class(ini, GENERAL, "WallTower", WallTower);
+		GDIGateOne = Get_Building_Type(ini, GENERAL, "GDIGateOne", GDIGateOne);
+		GDIGateTwo = Get_Building_Type(ini, GENERAL, "GDIGateTwo", GDIGateTwo);
+		NodGateOne = Get_Building_Type(ini, GENERAL, "NodGateOne", NodGateOne);
+		NodGateTwo = Get_Building_Type(ini, GENERAL, "NodGateTwo", NodGateTwo);
+		WallTower = Get_Building_Type(ini, GENERAL, "WallTower", WallTower);
 		Shipyard = TGet_TypeList<BuildingTypeClass>(ini, GENERAL, "Shipyard", Shipyard);
-		GDIPowerPlant = TGet_Class(ini, GENERAL, "GDIPowerPlant", GDIPowerPlant);
-		NodRegularPower = TGet_Class(ini, GENERAL, "NodRegularPower", NodRegularPower);
-		NodAdvancedPower = TGet_Class(ini, GENERAL, "NodAdvancedPower", NodAdvancedPower);
-		ThirdPowerPlant = TGet_Class(ini, GENERAL, "ThirdPowerPlant", ThirdPowerPlant);
+		GDIPowerPlant = Get_Building_Type(ini, GENERAL, "GDIPowerPlant", GDIPowerPlant);
+		NodRegularPower = Get_Building_Type(ini, GENERAL, "NodRegularPower", NodRegularPower);
+		NodAdvancedPower = Get_Building_Type(ini, GENERAL, "NodAdvancedPower", NodAdvancedPower);
+		ThirdPowerPlant = Get_Building_Type(ini, GENERAL, "ThirdPowerPlant", ThirdPowerPlant);
 		PrerequisiteProcAlternate = TGet_Class(ini, GENERAL, "PrerequisiteProcAlternate", PrerequisiteProcAlternate);
 
 		BaseUnit = TGet_TypeList<UnitTypeClass>(ini, GENERAL, "BaseUnit", BaseUnit);
@@ -3236,6 +3246,8 @@ int Coop_Camp_Unique_ID(void)
 	}
 	return CoopCampUniqueID;
 }
+
+int Game_Mode_Total(void);
 
 // FUNCTION: GAMEMD 0x00679D90
 int RulesClass::Get_Rule_Unique_ID(void)
