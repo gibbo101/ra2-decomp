@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "hashtable.h"
 #include "palette.h"
 #include "hashstr.h"
-#include "hashtable.h"
 #include "vector.h"
 #include "scheme.h"
 #include "_theater.h"

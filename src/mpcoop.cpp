@@ -8,8 +8,8 @@
 #include "globals.h"
 #include <cstdio>
 #include "rules.h"
-#include "windlg.h"
 #include "geometry.h"
+#include "windlg.h"
 #include "mpcoop.h"
 #include "ccfile.h"
 #include "ccini.h"
