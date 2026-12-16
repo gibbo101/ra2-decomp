@@ -5269,7 +5269,6 @@ address,name,symbol,evidence
 0x00AA0108,RAD_45,src/ionblast.cpp::_RAD_45,Matched initializer _$E11 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A9FFA0,CELL_SLOPE_ANGLE,src/ionblast.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A9FFC0,CELL_DIAG_SLOPE_ANGLE,src/ionblast.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
-0x007EC050,WaveRange,src/ionblast.cpp::_WaveRange,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x007EC048,WaveSpeedScale,src/ionblast.cpp::_WaveSpeedScale,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x007EC0B8,ISO_TILE_SIZE,src/ipxconn.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/ipxconn.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00AA0580,PIXELS_PER_LEPTON,src/ipxconn.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E27 in src/ipxconn.cpp initializes it; 1 reference in 1 matched function agrees

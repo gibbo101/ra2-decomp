@@ -5096,8 +5096,7 @@ int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const 
 					if (flag2) {
 						nodes[used].Score = Direction_Weighted_Cell_Distance(moving_seed, adjacent, bounds, center, weight_x, weight_y);
 					} else {
-						double distance = Map_Cell_Distance(adjacent, moving_seed);
-						nodes[used].Score = distance + RMG_RANDOM_DOUBLE(5);
+						nodes[used].Score = Get_Tile_Patch_Score(adjacent, moving_seed);
 					}
 					data.SpreadID = WorkingRegionID;
 					heap->Insert(nodes[used++]);
