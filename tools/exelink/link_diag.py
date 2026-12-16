@@ -493,17 +493,13 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_bss
     import native_comdats
     import native_readonly_literals
-    import retail_aliases
     from hybrid import Retail
 
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
     objects = retail_object_order(objdir, objects, rows, placement)
-    # Stages that find their objects by source path also accept the copies earlier stages wrote.
     objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
     objects = native_comdats.stage(objects, objdir, out, rows)
-    prior = (out / "reconstructed", out / "ordered-comdats")
-    objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
     objects = native_bss.stage(objects, objdir, out, placement)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
