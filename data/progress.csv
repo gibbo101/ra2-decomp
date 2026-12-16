@@ -3249,8 +3249,8 @@ address,name,result,size,source,symbol
 0x0049B330,_$E47,MATCH,18,src/coopcamp.cpp,_$E47
 0x0049B350,_$E50,MATCH,26,src/coopcamp.cpp,_$E50
 0x0049B370,_$E53,MATCH,23,src/coopcamp.cpp,_$E53
-0x0049B390,_$E61,MATCH,143,src/coopcamp.cpp,_$E61
-0x0049B420,_$E59,MATCH,10,src/coopcamp.cpp,_$E59
+0x0049B390,_$E71,MATCH,143,src/coopcamp.cpp,_$E71
+0x0049B420,_$E69,MATCH,10,src/coopcamp.cpp,_$E69
 0x0049B430,Hex_Digit,MATCH,25,src/coopcamp.cpp,?Hex_Digit@@YIDH@Z
 0x0049B450,Hex_Value,MATCH,54,src/coopcamp.cpp,?Hex_Value@@YIHD@Z
 0x0049B490,Quoted_Printable_Encode,MATCH,165,src/coopcamp.cpp,?Quoted_Printable_Encode@@YIPADPBD@Z

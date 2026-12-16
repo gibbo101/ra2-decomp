@@ -5,11 +5,12 @@
 
 #include "always.h"
 #include <math.h>
-#include "coopcamp.h"
-#include "ccfile.h"
 #include "ccini.h"
+#include "ccfile.h"
 #include "geometry.h"
 #include "house.h"
+#include "session.h"
+#include "coopcamp.h"
 #include "houstype.h"
 #include "mplayerscore.h"
 #include <cstring>
@@ -68,15 +69,14 @@ static inline int HexValue(char c)
 // _$E53
 
 // SYNTHETIC: GAMEMD 0x0049B390 SYMBOL
-// _$E61
+// _$E71
 // SYNTHETIC: GAMEMD 0x0049B420 SYMBOL
-// _$E59
+// _$E69
 CoopCampSource_0049E4F0 DAT_0089F518;
 
 #include "stringtable.h"
 #include "scenario.h"
 #include "ccrand.h"
-#include "session.h"
 
 // FUNCTION: GAMEMD 0x0049B430
 char __fastcall Hex_Digit(int nibble)
