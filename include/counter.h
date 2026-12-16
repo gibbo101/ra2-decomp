@@ -11,8 +11,11 @@ struct IStream;
 
 class CounterClass : protected VectorClass<int>
 {
+	typedef VectorClass<int> BASECLASS;
+
 public:
 	CounterClass(void);
+	CounterClass(NoInitClass const &) : BASECLASS() { TotalCount = 0; }
 	virtual ~CounterClass(void) override;
 
 	int Increment(int index);

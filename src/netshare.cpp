@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "rect.h"
 #include "fastmath.h"
 #include "firewall.h"
-#include "rect.h"
 #include "geometry.h"
 #include "netshare.h"
 #include "_rules.h"

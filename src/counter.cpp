@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "counter.h"
+#include "noinit.h"
 #include <comdef.h>
 
 // FUNCTION: GAMEMD 0x0049F9B0
@@ -87,7 +88,7 @@ HRESULT CounterClass::Save(IStream * stream)
 // FUNCTION: GAMEMD 0x0049FBE0
 HRESULT CounterClass::Load(IStream * stream)
 {
-	new (this) CounterClass;
+	new (this) CounterClass(NoInitClass());
 
 	HRESULT result = stream->Read(&TotalCount, sizeof(TotalCount), NULL);
 	if (SUCCEEDED(result)) {
