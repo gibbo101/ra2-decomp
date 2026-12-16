@@ -18723,7 +18723,7 @@ address,size,symbol,source,sha256
 0x007AC4C0,5,?OnServerTime@CChatEventSink@@UAGJJJ@Z,src/wonline.cpp,531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1
 0x007AC4D0,5,?OnInsiderStatus@CChatEventSink@@UAGJJPAUUser@@@Z,src/wonline.cpp,531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1
 0x007AC4E0,5,?OnSetLocalIP@CChatEventSink@@UAGJJPBD@Z,src/wonline.cpp,531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1
-0x007AC4F0,1,_$E371,src/wonline.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x007AC4F0,1,?timer@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@$AV?$BasicTimerClass@VSystemTimerClass@@@@A,src/wonline.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x007AC500,193,?AtlModuleTerm@ATL@@YGJPAU_ATL_MODULE@1@@Z,src/wonline.cpp,500fe139425a96ecfece6a9c2ef0a7ef8f88c68aa16317e1d0c19036acba764b
 0x007AC5D0,52,??_GWonlineStringDialogControl@@UAEPAXI@Z,src/wonline.cpp,b227149173d05c6f45cfafd2d57352e85a518bc97dbc61e4c3bccef3ad88dce7
 0x007AC610,32,??0WonlineStringDialogControl@@QAE@XZ,src/wonline.cpp,276997b358b9a495b6b51268f57744c638490092e283ddc04d253c6aca584126

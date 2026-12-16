@@ -18500,7 +18500,7 @@ address,name,result,size,source,symbol
 0x007AC4C0,CChatEventSink::OnServerTime,MATCH,5,src/wonline.cpp,?OnServerTime@CChatEventSink@@UAGJJJ@Z
 0x007AC4D0,CChatEventSink::OnInsiderStatus,MATCH,5,src/wonline.cpp,?OnInsiderStatus@CChatEventSink@@UAGJJPAUUser@@@Z
 0x007AC4E0,CChatEventSink::OnSetLocalIP,MATCH,5,src/wonline.cpp,?OnSetLocalIP@CChatEventSink@@UAGJJPBD@Z
-0x007AC4F0,_$E371,MATCH,1,src/wonline.cpp,_$E371
+0x007AC4F0,?timer@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@$AV?$BasicTimerClass@VSystemTimerClass@@@@A,MATCH,1,src/wonline.cpp,?timer@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@$AV?$BasicTimerClass@VSystemTimerClass@@@@A
 0x007AC500,ATL::AtlModuleTerm,MATCH,193,src/wonline.cpp,?AtlModuleTerm@ATL@@YGJPAU_ATL_MODULE@1@@Z
 0x007AC670,??1?$CComPtr@UIConnectionPointContainer@@@ATL@@QAE@XZ,MATCH,13,src/wonline.cpp,??1?$CComPtr@UIConnectionPointContainer@@@ATL@@QAE@XZ
 0x007AC680,??1?$CComPtr@UIConnectionPoint@@@ATL@@QAE@XZ,MATCH,13,src/wonline.cpp,??1?$CComPtr@UIConnectionPoint@@@ATL@@QAE@XZ

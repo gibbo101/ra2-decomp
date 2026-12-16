@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: MIT
 import itertools
+from pathlib import Path
+import sys
 from types import SimpleNamespace
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from native_wol_bss import order_run, wide_positions
 
@@ -30,24 +34,6 @@ class WolBssTests(unittest.TestCase):
             self.assertEqual(offset, cursor)
             cursor += widths[positions.index(symbol.value)]
         self.assertEqual(cursor, sum(widths))
-
-    def test_late_storage_requires_all_four_aligned_subsections(self):
-        from coffgen import ObjectWriter
-        from native_wol_bss import has_late_storage
-
-        def build(parts):
-            writer = ObjectWriter()
-            writer.sections.append((".data", 0xC0300040, b".bss$y3\0", ["_marker"], False))
-            for index, size, alignment in parts:
-                flags = 0xC0000080 | (alignment.bit_length() << 20)
-                writer.sections.append((f".bss$y{index}", flags, bytes(size), [f"_p{index}"], False))
-            return writer.build()
-
-        rows = [(0, 64, 32), (1, 1, 4), (2, 8, 8), (3, 512, 32)]
-        self.assertTrue(has_late_storage(build(rows)))
-        for bad in ([], rows[:-1], rows[1:], rows[::-1], rows[:-1] + [(3, 512, 4)],
-                    rows[:-1] + [(3, 511, 32)]):
-            self.assertFalse(has_late_storage(build(bad)))
 
     @staticmethod
     def wol_runs():
@@ -79,54 +65,57 @@ class WolBssTests(unittest.TestCase):
             with self.subTest(extent=extent):
                 self.check_wol_layout(runs, extent, timer, guard)
 
-    def test_complete_storage_accepts_both_compiler_extents_and_preserves_relocations(self):
+    def test_complete_storage_keeps_event_statics_common(self):
         import struct
         from coff import CoffObject
         from coffgen import ObjectWriter, read_symbols, REL_DIR32
-        from native_wol_bss import BEGIN, END, LATE, OLE, has_late_storage, order
+        from native_wol_bss import BEGIN, END, OLE, has_complete_storage, order
 
-        names = {va: name for va, _, name in LATE}
-        names.update({0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
-                      0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"})
-        # The full inventory moves the word at 0xB77E18 out of Init and
-        # includes the last alignment byte in the 0xB77E75 slot.
+        names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
+                 0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
         runs = self.wol_runs()
         runs[0xB77E18] = (4,)
         entries = []
         for va, widths in sorted(runs.items()):
             for width in widths:
-                size = 3 if va == 0xB77E75 else width
+                size = {0xB76AF0: 4, 0xB77E75: 3}.get(va, width)
                 entries.append((va, size, names.get(va, f"_field_{va:x}")))
                 va += size
+        regular, commons = entries[:-4], entries[-4:]
         offsets = {OLE: 0}
         cursor = 4
-        for _, size, name in entries:
+        for _, size, name in regular:
             offsets[name] = cursor
             cursor += size
 
-        for extent in (18604, 18612):
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0400080, bytes(extent), list(offsets), False))
-            readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(LATE)]
-            writer.sections.append((".text", 0x60500020, bytes(16), ["_read"], False, readers))
-            raw = bytearray(writer.build())
-            table, = struct.unpack_from("<I", raw, 8)
-            struct.pack_into("<I", raw, 40, 0)
-            for index, name, *_ in read_symbols(raw):
-                if name in offsets:
-                    struct.pack_into("<IhH", raw, table + 18 * index + 8, offsets[name], 1, 0)
-            raw = bytes(raw)
-            ordered = order(raw, entries, combined=True)
-            self.assertTrue(has_late_storage(ordered))
-            obj = CoffObject(ordered)
-            self.assertEqual(len(obj.sections[0].data), END - BEGIN)
-            self.assertEqual(obj.sections[1].relocs, CoffObject(raw).sections[1].relocs)
-            for index, rel in enumerate(obj.sections[1].relocs):
-                sym = obj.by_index[rel.symbol]
-                self.assertEqual((sym.name, sym.value), (LATE[index][2], 0))
-                self.assertEqual(obj.sections[sym.section - 1].name, f".bss$y{index}")
-            self.assertEqual(order(ordered, entries, combined=True), ordered)
-            self.assertEqual(order(raw, entries[:-1], combined=True), raw)
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(18028), list(offsets), False))
+        for _, size, name in commons:
+            writer.add_common(name, size)
+        readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(commons)]
+        writer.sections.append((".text", 0x60500020, bytes(16), ["_read"], False, readers))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IhH", raw, table + 18 * index + 8, offsets[name], 1, 0)
+        raw = bytes(raw)
+        self.assertFalse(has_complete_storage(raw))
+        ordered = order(raw, entries, combined=True)
+        self.assertTrue(has_complete_storage(ordered))
+        obj = CoffObject(ordered)
+        self.assertEqual(len(obj.sections), 2)
+        self.assertEqual(len(obj.sections[0].data), END - BEGIN)
+        self.assertEqual(obj.sections[1].relocs, CoffObject(raw).sections[1].relocs)
+        for rel, (_, size, name) in zip(obj.sections[1].relocs, commons, strict=True):
+            sym = obj.by_index[rel.symbol]
+            self.assertEqual((sym.name, sym.section, sym.value), (name, 0, size))
+        self.assertEqual(order(ordered, entries, combined=True), ordered)
+        self.assertEqual(order(raw, entries[:-1], combined=True), raw)
+        va, size, name = entries[-1]
+        for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
+            self.assertEqual(order(raw, entries[:-1] + [bad], combined=True), raw)
 
     def check_wol_layout(self, runs, extent, timer, guard):
         fixed = {0xB78608: timer, 0xB78600: guard, 0xB76AF0: guard + 1,

@@ -14047,12 +14047,12 @@ void __fastcall WDT_Start_New_Campaign(rc_ptr<WDTState> const & state);
 // ATL::AtlModuleInit
 
 // FUNCTION: GAMEMD 0x007A2FC0
-CNetUtilEventSink::CNetUtilEventSink(void)
+inline CNetUtilEventSink::CNetUtilEventSink(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x007A2FE0
-HRESULT CNetUtilEventSink::OnWDTState(HRESULT result, unsigned char * data, int length)
+inline HRESULT CNetUtilEventSink::OnWDTState(HRESULT result, unsigned char * data, int length)
 {
 	if (result < 0 || length <= 0) {
 		SetEvent(g_WaitEventHandles[5]);
@@ -14078,7 +14078,7 @@ HRESULT CNetUtilEventSink::OnWDTState(HRESULT result, unsigned char * data, int 
 }
 
 // FUNCTION: GAMEMD 0x007A30D0
-HRESULT CNetUtilEventSink::OnGameresSent(HRESULT result)
+inline HRESULT CNetUtilEventSink::OnGameresSent(HRESULT result)
 {
 	DebugString("OnGameresSent  %d\n", result);
 	if (result == 0) {
@@ -14089,7 +14089,7 @@ HRESULT CNetUtilEventSink::OnGameresSent(HRESULT result)
 }
 
 // FUNCTION: GAMEMD 0x007A3100
-HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, int, long, int key_rung)
+inline HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, int, long, int key_rung)
 {
 	if (result != 0) {
 		list = NULL;
@@ -14237,7 +14237,7 @@ HRESULT CNetUtilEventSink::OnLadderList(HRESULT result, Ladder * list, int, long
 }
 
 // FUNCTION: GAMEMD 0x007A3B30
-HRESULT CNetUtilEventSink::OnHighscore(HRESULT result, Highscore * list, int, long, int)
+inline HRESULT CNetUtilEventSink::OnHighscore(HRESULT result, Highscore * list, int, long, int)
 {
 	if (result == 0) {
 		Highscore * temp = list;
@@ -14257,7 +14257,7 @@ HRESULT CNetUtilEventSink::OnHighscore(HRESULT result, Highscore * list, int, lo
 }
 
 // FUNCTION: GAMEMD 0x007A3D90
-HRESULT CNetUtilEventSink::OnNewNick(HRESULT result, LPCSTR message, LPCSTR nick, LPCSTR pass)
+inline HRESULT CNetUtilEventSink::OnNewNick(HRESULT result, LPCSTR message, LPCSTR nick, LPCSTR pass)
 {
 	DebugString("OnNewNick\n");
 	g_OnNewNickResult = result;
@@ -14335,7 +14335,7 @@ HRESULT CNetUtilEventSink::OnNewNick(HRESULT result, LPCSTR message, LPCSTR nick
 }
 
 // FUNCTION: GAMEMD 0x007A4070
-HRESULT CNetUtilEventSink::OnAgeCheck(HRESULT result, int age, int consent)
+inline HRESULT CNetUtilEventSink::OnAgeCheck(HRESULT result, int age, int consent)
 {
 	DebugString("OnAgeCheck\n");
 	g_AgeCheckResult = result;
@@ -14359,7 +14359,7 @@ HRESULT CNetUtilEventSink::OnAgeCheck(HRESULT result, int age, int consent)
 }
 
 // FUNCTION: GAMEMD 0x007A40F0
-HRESULT CNetUtilEventSink::OnPing(HRESULT result, int time, unsigned long address, int extra)
+inline HRESULT CNetUtilEventSink::OnPing(HRESULT result, int time, unsigned long address, int extra)
 {
 	if (g_PlayingNetGame && g_PingsSent) {
 		if (result == 0 && time >= 0 && time < 1000) {
@@ -14392,7 +14392,7 @@ counted:
 }
 
 // FUNCTION: GAMEMD 0x007A41A0
-CChatEventSink::CChatEventSink(void)
+inline CChatEventSink::CChatEventSink(void)
 {
 }
 
@@ -14407,7 +14407,7 @@ int DAT_00B76338[64];
 #include "ccrand.h"
 
 // FUNCTION: GAMEMD 0x007A41C0
-STDMETHODIMP CChatEventSink::OnServerList(HRESULT result, Server * servers)
+inline STDMETHODIMP CChatEventSink::OnServerList(HRESULT result, Server * servers)
 {
 	Server * tmp = servers;
 	Server * server = NULL;
@@ -14565,7 +14565,7 @@ STDMETHODIMP CChatEventSink::OnServerList(HRESULT result, Server * servers)
 }
 
 // FUNCTION: GAMEMD 0x007A4C10
-STDMETHODIMP CChatEventSink::OnUpdateList(HRESULT result, Update * updates)
+inline STDMETHODIMP CChatEventSink::OnUpdateList(HRESULT result, Update * updates)
 {
 	int count = 0;
 	char working_dir[257];
@@ -14626,7 +14626,7 @@ STDMETHODIMP CChatEventSink::OnUpdateList(HRESULT result, Update * updates)
 }
 
 // FUNCTION: GAMEMD 0x007A4EC0
-STDMETHODIMP CChatEventSink::OnSquadInfo(HRESULT result, unsigned long id, Squad * squad)
+inline STDMETHODIMP CChatEventSink::OnSquadInfo(HRESULT result, unsigned long id, Squad * squad)
 {
 	g_SquadInfoRequests--;
 	if (g_RequestingOwnSquadInfo) {
@@ -14666,7 +14666,7 @@ STDMETHODIMP CChatEventSink::OnSquadInfo(HRESULT result, unsigned long id, Squad
 }
 
 // FUNCTION: GAMEMD 0x007A5220
-STDMETHODIMP CChatEventSink::OnLogout(HRESULT result, User * user)
+inline STDMETHODIMP CChatEventSink::OnLogout(HRESULT result, User * user)
 {
 	if (result >= 0) {
 		Handle_User_Leave(user);
@@ -14675,7 +14675,7 @@ STDMETHODIMP CChatEventSink::OnLogout(HRESULT result, User * user)
 }
 
 // FUNCTION: GAMEMD 0x007A5240
-STDMETHODIMP CChatEventSink::OnServerError(HRESULT result, LPCSTR ircmsg)
+inline STDMETHODIMP CChatEventSink::OnServerError(HRESULT result, LPCSTR ircmsg)
 {
 	wchar_t text[512];
 	if (!g_PlayingNetGame) {
@@ -14688,7 +14688,7 @@ STDMETHODIMP CChatEventSink::OnServerError(HRESULT result, LPCSTR ircmsg)
 int icons_loaded;
 
 // FUNCTION: GAMEMD 0x007A5290
-STDMETHODIMP CChatEventSink::OnConnection(HRESULT result, LPCSTR motd)
+inline STDMETHODIMP CChatEventSink::OnConnection(HRESULT result, LPCSTR motd)
 {
 	g_OnConnectionResult = result;
 	if (result < 0) {
@@ -14771,7 +14771,7 @@ STDMETHODIMP CChatEventSink::OnConnection(HRESULT result, LPCSTR motd)
 }
 
 // FUNCTION: GAMEMD 0x007A55F0
-STDMETHODIMP CChatEventSink::OnMessageOfTheDay(HRESULT result, LPCSTR motd)
+inline STDMETHODIMP CChatEventSink::OnMessageOfTheDay(HRESULT result, LPCSTR motd)
 {
 	if (result < 0) {
 		return 0;
@@ -14790,7 +14790,7 @@ STDMETHODIMP CChatEventSink::OnMessageOfTheDay(HRESULT result, LPCSTR motd)
 }
 
 // FUNCTION: GAMEMD 0x007A5690
-STDMETHODIMP CChatEventSink::OnChannelCreate(HRESULT result, Channel * channel)
+inline STDMETHODIMP CChatEventSink::OnChannelCreate(HRESULT result, Channel * channel)
 {
 	if (result < 0) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_CHANCREATE_FAILED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x16C1));
@@ -14861,7 +14861,7 @@ static int Compare_Users(User *u1, User *u2)
 }
 
 // FUNCTION: GAMEMD 0x007A5890
-HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel, User *user)
+inline HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel, User *user)
 {
 	if (result == 0x8004006C) {
 		return 0;
@@ -15239,7 +15239,7 @@ HRESULT __stdcall CChatEventSink::OnChannelJoin(HRESULT result, Channel *channel
 }
 
 // FUNCTION: GAMEMD 0x007A70E0
-STDMETHODIMP CChatEventSink::OnChannelLeave(HRESULT result, Channel * channel, User * user)
+inline STDMETHODIMP CChatEventSink::OnChannelLeave(HRESULT result, Channel * channel, User * user)
 {
 	if (result < 0) {
 		DebugString("OnChannelLeave with error!\n");
@@ -15260,7 +15260,7 @@ static inline WideWstring Widen(char const * text)
 extern int IsColorChangePending;
 
 // FUNCTION: GAMEMD 0x007A7110
-STDMETHODIMP CChatEventSink::OnUserList(HRESULT result, Channel * channel, User * users)
+inline STDMETHODIMP CChatEventSink::OnUserList(HRESULT result, Channel * channel, User * users)
 {
 	if (g_PlayingNetGame) {
 		return 0;
@@ -15449,7 +15449,7 @@ extern int WestwoodOnline_StartTime;
 char WestwoodOnline_UserName[16];
 
 // FUNCTION: GAMEMD 0x007A7B60
-STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User * users, int game_id)
+inline STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User * users, int game_id)
 {
 	bool all_found = true;
 	int count = g_UserList.length();
@@ -15520,12 +15520,10 @@ STDMETHODIMP CChatEventSink::OnGameStart(HRESULT result, Channel * channel, User
 
 bool __fastcall DecodePubGameopt(char * options, char * name);
 
-static inline BasicTimerClass<SystemTimerClass> &Get_Lobby_Map_Preview_Timeout_Timer(void);
-
 // FUNCTION: GAMEMD 0x007A7EA0
-STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * channel, User * user, LPCSTR options)
+inline STDMETHODIMP CChatEventSink::OnPublicGameOptions(HRESULT result, Channel * channel, User * user, LPCSTR options)
 {
-	BasicTimerClass<SystemTimerClass> &timer = Get_Lobby_Map_Preview_Timeout_Timer();
+	static BasicTimerClass<SystemTimerClass> timer;
 	if (result < 0) return S_OK;
 	char * buffer = strdup(options);
 	bool scenario_changed = DecodePubGameopt(buffer, (char *)user->name);
@@ -15603,7 +15601,7 @@ bool __fastcall Is_Color_Taken(int id);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 
 // FUNCTION: GAMEMD 0x007A8260
-STDMETHODIMP CChatEventSink::OnPrivateGameOptions(HRESULT result, User * user, LPCSTR options)
+inline STDMETHODIMP CChatEventSink::OnPrivateGameOptions(HRESULT result, User * user, LPCSTR options)
 {
 	if (g_PlayingNetGame) return S_OK;
 	if (g_GameStarted && options[0] != 'Z') return S_OK;
@@ -15799,7 +15797,7 @@ request_done:
 }
 
 // FUNCTION: GAMEMD 0x007A8DA0
-STDMETHODIMP CChatEventSink::OnPublicMessage(HRESULT result, Channel * channel, User * user, LPCSTR text)
+inline STDMETHODIMP CChatEventSink::OnPublicMessage(HRESULT result, Channel * channel, User * user, LPCSTR text)
 {
 	if (g_PlayingNetGame)
 		return 0;
@@ -15833,7 +15831,7 @@ STDMETHODIMP CChatEventSink::OnPublicMessage(HRESULT result, Channel * channel, 
 }
 
 // FUNCTION: GAMEMD 0x007A8ED0
-STDMETHODIMP CChatEventSink::OnPublicUnicodeMessage(HRESULT result, Channel * channel, User * user, const unsigned short * text)
+inline STDMETHODIMP CChatEventSink::OnPublicUnicodeMessage(HRESULT result, Channel * channel, User * user, const unsigned short * text)
 {
 	if (g_PlayingNetGame) {
 		return 0;
@@ -15859,7 +15857,7 @@ STDMETHODIMP CChatEventSink::OnPublicUnicodeMessage(HRESULT result, Channel * ch
 }
 
 // FUNCTION: GAMEMD 0x007A8FC0
-STDMETHODIMP CChatEventSink::OnPrivateMessage(HRESULT result, User * user, LPCSTR text)
+inline STDMETHODIMP CChatEventSink::OnPrivateMessage(HRESULT result, User * user, LPCSTR text)
 {
 	if (g_PlayingNetGame)
 		return 0;
@@ -15894,7 +15892,7 @@ STDMETHODIMP CChatEventSink::OnPrivateMessage(HRESULT result, User * user, LPCST
 }
 
 // FUNCTION: GAMEMD 0x007A9110
-STDMETHODIMP CChatEventSink::OnPrivateUnicodeMessage(HRESULT result, User * user, const unsigned short * text)
+inline STDMETHODIMP CChatEventSink::OnPrivateUnicodeMessage(HRESULT result, User * user, const unsigned short * text)
 {
 	if (g_PlayingNetGame) {
 		return 0;
@@ -15920,7 +15918,7 @@ STDMETHODIMP CChatEventSink::OnPrivateUnicodeMessage(HRESULT result, User * user
 }
 
 // FUNCTION: GAMEMD 0x007A9200
-STDMETHODIMP CChatEventSink::OnPaged(HRESULT result, User * user, LPCSTR text)
+inline STDMETHODIMP CChatEventSink::OnPaged(HRESULT result, User * user, LPCSTR text)
 {
 	if (result < 0) {
 		return 0;
@@ -15974,7 +15972,7 @@ STDMETHODIMP CChatEventSink::OnPaged(HRESULT result, User * user, LPCSTR text)
 }
 
 // FUNCTION: GAMEMD 0x007A9550
-STDMETHODIMP CChatEventSink::OnPagedUnicode(HRESULT result, User * user, const unsigned short * text)
+inline STDMETHODIMP CChatEventSink::OnPagedUnicode(HRESULT result, User * user, const unsigned short * text)
 {
 	if (result < 0) {
 		return 0;
@@ -16027,7 +16025,7 @@ STDMETHODIMP CChatEventSink::OnPagedUnicode(HRESULT result, User * user, const u
 }
 
 // FUNCTION: GAMEMD 0x007A9800
-STDMETHODIMP CChatEventSink::OnPageSend(HRESULT result)
+inline STDMETHODIMP CChatEventSink::OnPageSend(HRESULT result)
 {
 	wchar_t message[128];
 	if (result == 0) {
@@ -16060,7 +16058,7 @@ STDMETHODIMP CChatEventSink::OnPageSend(HRESULT result)
 }
 
 // FUNCTION: GAMEMD 0x007A9970
-HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
+inline HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 {
 	HWND find_dialog = WS_Find_Dialog(0xCF);
 	WolEntryState status = WOL_ENTRY_STATE_NONE;
@@ -16244,7 +16242,7 @@ HRESULT __stdcall CChatEventSink::OnFind(HRESULT result, Channel *channel)
 }
 
 // FUNCTION: GAMEMD 0x007AA6A0
-STDMETHODIMP CChatEventSink::OnSystemMessage(HRESULT result, LPCSTR message)
+inline STDMETHODIMP CChatEventSink::OnSystemMessage(HRESULT result, LPCSTR message)
 {
 	if (!g_PlayingNetGame && result >= 0) {
 		PMessagePrintf(ColorSystem, L">>> %hs", message);
@@ -16258,7 +16256,7 @@ static inline void Clear_Channel(Channel & channel)
 }
 
 // FUNCTION: GAMEMD 0x007AA6D0
-STDMETHODIMP CChatEventSink::OnNetStatus(HRESULT result)
+inline STDMETHODIMP CChatEventSink::OnNetStatus(HRESULT result)
 {
 	wchar_t message[256];
 	if (g_IgnoreNetStatus) {
@@ -16296,7 +16294,7 @@ STDMETHODIMP CChatEventSink::OnNetStatus(HRESULT result)
 }
 
 // FUNCTION: GAMEMD 0x007AA870
-STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
+inline STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
 {
 	Wstring name;
 	char keys[512 + 1];
@@ -16438,7 +16436,7 @@ STDMETHODIMP CChatEventSink::OnChannelList(HRESULT result, Channel * channels)
 }
 
 // FUNCTION: GAMEMD 0x007AAFB0
-STDMETHODIMP CChatEventSink::OnPrivateAction(HRESULT result, User * user, LPCSTR text)
+inline STDMETHODIMP CChatEventSink::OnPrivateAction(HRESULT result, User * user, LPCSTR text)
 {
 	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
@@ -16457,7 +16455,7 @@ STDMETHODIMP CChatEventSink::OnPrivateAction(HRESULT result, User * user, LPCSTR
 }
 
 // FUNCTION: GAMEMD 0x007AB0A0
-STDMETHODIMP CChatEventSink::OnPrivateUnicodeAction(HRESULT result, User * user, const unsigned short * text)
+inline STDMETHODIMP CChatEventSink::OnPrivateUnicodeAction(HRESULT result, User * user, const unsigned short * text)
 {
 	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
@@ -16475,7 +16473,7 @@ STDMETHODIMP CChatEventSink::OnPrivateUnicodeAction(HRESULT result, User * user,
 }
 
 // FUNCTION: GAMEMD 0x007AB170
-STDMETHODIMP CChatEventSink::OnPublicAction(HRESULT result, Channel * channel, User * user, LPCSTR text)
+inline STDMETHODIMP CChatEventSink::OnPublicAction(HRESULT result, Channel * channel, User * user, LPCSTR text)
 {
 	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
@@ -16494,7 +16492,7 @@ STDMETHODIMP CChatEventSink::OnPublicAction(HRESULT result, Channel * channel, U
 }
 
 // FUNCTION: GAMEMD 0x007AB260
-STDMETHODIMP CChatEventSink::OnPublicUnicodeAction(HRESULT result, Channel * channel, User * user, const unsigned short * text)
+inline STDMETHODIMP CChatEventSink::OnPublicUnicodeAction(HRESULT result, Channel * channel, User * user, const unsigned short * text)
 {
 	if (!g_PlayingNetGame && result >= 0) {
 		bool allowed;
@@ -16512,19 +16510,19 @@ STDMETHODIMP CChatEventSink::OnPublicUnicodeAction(HRESULT result, Channel * cha
 }
 
 // FUNCTION: GAMEMD 0x007AB330
-STDMETHODIMP CChatEventSink::OnChannelTopic(HRESULT result, Channel * channel, LPCSTR topic)
+inline STDMETHODIMP CChatEventSink::OnChannelTopic(HRESULT result, Channel * channel, LPCSTR topic)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AB340
-STDMETHODIMP CChatEventSink::OnUserIP(HRESULT result, User * user)
+inline STDMETHODIMP CChatEventSink::OnUserIP(HRESULT result, User * user)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AB350
-STDMETHODIMP CChatEventSink::OnServerBannedYou(HRESULT result, time_t bannedTill)
+inline STDMETHODIMP CChatEventSink::OnServerBannedYou(HRESULT result, time_t bannedTill)
 {
 	if (!g_PlayingNetGame && result == 0) {
 		wchar_t text[200];
@@ -16535,7 +16533,7 @@ STDMETHODIMP CChatEventSink::OnServerBannedYou(HRESULT result, time_t bannedTill
 }
 
 // FUNCTION: GAMEMD 0x007AB3C0
-STDMETHODIMP CChatEventSink::OnChannelBan(HRESULT result, LPCSTR name, int banned)
+inline STDMETHODIMP CChatEventSink::OnChannelBan(HRESULT result, LPCSTR name, int banned)
 {
 	if (!g_PlayingNetGame) {
 		if (banned) {
@@ -16548,7 +16546,7 @@ STDMETHODIMP CChatEventSink::OnChannelBan(HRESULT result, LPCSTR name, int banne
 }
 
 // FUNCTION: GAMEMD 0x007AB440
-STDMETHODIMP CChatEventSink::OnUserFlags(HRESULT result, LPCSTR name, unsigned int flags, unsigned int mask)
+inline STDMETHODIMP CChatEventSink::OnUserFlags(HRESULT result, LPCSTR name, unsigned int flags, unsigned int mask)
 {
 	if (result == 0) {
 		for (int i = 0; i < g_UserList.length(); i++) {
@@ -16567,12 +16565,11 @@ STDMETHODIMP CChatEventSink::OnUserFlags(HRESULT result, LPCSTR name, unsigned i
 	return 0;
 }
 
-char _kickmessage[64];
 bool Channel_Full(void);
 void _DrawMessage(int color, const wchar_t * message, HWND window);
 
 // FUNCTION: GAMEMD 0x007AB670
-STDMETHODIMP CChatEventSink::OnUserKick(HRESULT result, Channel * channel, User * kicked, User * kicker)
+inline STDMETHODIMP CChatEventSink::OnUserKick(HRESULT result, Channel * channel, User * kicked, User * kicker)
 {
 	if (g_PlayingNetGame) {
 		return 0;
@@ -16580,6 +16577,7 @@ STDMETHODIMP CChatEventSink::OnUserKick(HRESULT result, Channel * channel, User 
 	if (result < 0) {
 		return 0;
 	}
+	static char _kickmessage[64];
 	memset(_kickmessage, 0, sizeof(_kickmessage));
 	if (strnicmp((char *)channel->name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
 		int lobby = atol((char *)channel->name + strlen(LobbyPrefix41));
@@ -16622,7 +16620,7 @@ STDMETHODIMP CChatEventSink::OnUserKick(HRESULT result, Channel * channel, User 
 }
 
 // FUNCTION: GAMEMD 0x007AB8E0
-STDMETHODIMP CChatEventSink::OnUserLocale(HRESULT result, User * users)
+inline STDMETHODIMP CChatEventSink::OnUserLocale(HRESULT result, User * users)
 {
 	bool found = false;
 	if (result < 0) {
@@ -16661,7 +16659,7 @@ STDMETHODIMP CChatEventSink::OnUserLocale(HRESULT result, User * users)
 }
 
 // FUNCTION: GAMEMD 0x007ABAF0
-STDMETHODIMP CChatEventSink::OnSetLocale(HRESULT result, Locale newlocale)
+inline STDMETHODIMP CChatEventSink::OnSetLocale(HRESULT result, Locale newlocale)
 {
 	Wstring name;
 	char handle[64];
@@ -16677,7 +16675,7 @@ STDMETHODIMP CChatEventSink::OnSetLocale(HRESULT result, Locale newlocale)
 }
 
 // FUNCTION: GAMEMD 0x007ABD40
-STDMETHODIMP CChatEventSink::OnUserTeam(HRESULT result, User * users)
+inline STDMETHODIMP CChatEventSink::OnUserTeam(HRESULT result, User * users)
 {
 	if (result >= 0) {
 		User * user = users;
@@ -16699,7 +16697,7 @@ STDMETHODIMP CChatEventSink::OnUserTeam(HRESULT result, User * users)
 }
 
 // FUNCTION: GAMEMD 0x007ABFA0
-STDMETHODIMP CChatEventSink::OnSetTeam(HRESULT result, int newteam)
+inline STDMETHODIMP CChatEventSink::OnSetTeam(HRESULT result, int newteam)
 {
 	if (result == 0) {
 		Session.House = newteam;
@@ -16719,7 +16717,7 @@ STDMETHODIMP CChatEventSink::OnSetTeam(HRESULT result, int newteam)
 }
 
 // FUNCTION: GAMEMD 0x007AC220
-STDMETHODIMP CChatEventSink::OnBuddyList(HRESULT result, User * users)
+inline STDMETHODIMP CChatEventSink::OnBuddyList(HRESULT result, User * users)
 {
 	if (result >= 0) {
 		for (User * user = users; user != NULL; user = user->next) {
@@ -16739,13 +16737,13 @@ STDMETHODIMP CChatEventSink::OnBuddyList(HRESULT result, User * users)
 }
 
 // FUNCTION: GAMEMD 0x007AC4A0
-STDMETHODIMP CChatEventSink::OnBuddyAdd(HRESULT result, User * buddy_added)
+inline STDMETHODIMP CChatEventSink::OnBuddyAdd(HRESULT result, User * buddy_added)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AC4B0
-STDMETHODIMP CChatEventSink::OnBuddyDelete(HRESULT result, User * buddy_deleted)
+inline STDMETHODIMP CChatEventSink::OnBuddyDelete(HRESULT result, User * buddy_deleted)
 {
 	return 0;
 }
@@ -16754,31 +16752,25 @@ STDMETHODIMP CChatEventSink::OnBuddyDelete(HRESULT result, User * buddy_deleted)
 // ??_GWonlineStringDialogControl@@UAEPAXI@Z
 
 // FUNCTION: GAMEMD 0x007AC4C0
-STDMETHODIMP CChatEventSink::OnServerTime(HRESULT result, time_t stime)
+inline STDMETHODIMP CChatEventSink::OnServerTime(HRESULT result, time_t stime)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AC4D0
-STDMETHODIMP CChatEventSink::OnInsiderStatus(HRESULT result, User * users)
+inline STDMETHODIMP CChatEventSink::OnInsiderStatus(HRESULT result, User * users)
 {
 	return 0;
 }
 
 // FUNCTION: GAMEMD 0x007AC4E0
-STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
+inline STDMETHODIMP CChatEventSink::OnSetLocalIP(HRESULT result, LPCSTR message)
 {
 	return 0;
 }
 
-static inline BasicTimerClass<SystemTimerClass> &Get_Lobby_Map_Preview_Timeout_Timer(void)
-{
-	static BasicTimerClass<SystemTimerClass> timer;
-	return timer;
-}
-
 // SYNTHETIC: GAMEMD 0x007AC4F0 SYMBOL
-// _$E371
+// ?timer@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@$AV?$BasicTimerClass@VSystemTimerClass@@@@A
 // FUNCTION: GAMEMD 0x007AC500
 // ATL::AtlModuleTerm
 

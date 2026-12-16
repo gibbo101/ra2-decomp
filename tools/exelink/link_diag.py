@@ -493,7 +493,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import grouped_aliases
     import native_bss
     import native_wol_bss
-    import native_wonline
     import native_comdats
     import native_cpu_data
     import native_fastmath
@@ -518,11 +517,10 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
     prior += (out / "retail-aliases",)
     objects = native_startup.stage(objects, objdir, out, rows, prior)
-    objects = native_wonline.stage_objects(objects, out, rows)
     objects = native_voc.stage(objects, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
     compact = any(p.parent.name == "retail-wol-bss" and p.name == "wonline.obj" and
-                  native_wol_bss.has_late_storage(p.read_bytes()) for p in objects)
+                  native_wol_bss.has_complete_storage(p.read_bytes()) for p in objects)
     objects = native_cpu_data.stage(objects, out, read_retail, compact=compact)
     objects = native_fastmath.stage(objects, out)
     if read_retail is not None:
