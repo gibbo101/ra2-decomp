@@ -720,6 +720,8 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 			BuildChoiceClass(NoInitClass const & ) {};
 			bool operator==(BuildChoiceClass const & ) const {return(false);}
 			bool operator!=(BuildChoiceClass const & ) const {return(true);}
+			HRESULT Save(IStream *) const {return(S_OK);};
+			HRESULT Load(IStream *) {return(S_OK);};
 		};
 
 		static DynamicVectorClass<BuildChoiceClass *> BuildChoice;

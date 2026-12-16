@@ -4,17 +4,15 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "geometry.h"
 #include "_keyboar.h"
+#include "geometry.h"
 #include "rect.h"
-#include "preview.h"
 #include "_theater.h"
-#include "mapgen.h"
-#include "rules.h"
 #include "_map.h"
 #include "_palette.h"
 #include "_tactica.h"
 #include "animtype.h"
+#include "mapgen.h"
 #include "astar.h"
 #include "building.h"
 #include "builtype.h"
@@ -38,8 +36,10 @@
 #include "nodes.h"
 #include "overtype.h"
 #include "pcx.h"
+#include "preview.h"
 #include "progress.h"
 #include "queue.h"
+#include "rules.h"
 #include "smartdeform.h"
 #include "smudtype.h"
 #include "stringtable.h"
@@ -150,10 +150,6 @@ Point2D DAT_00ABE328[8];
 extern int DAT_00ABED40[];
 extern int DAT_00ABED18[];
 static float const _waterfall_chance = 0.25f;
-static const int _width_min[] = {70, 70, 70, 80, 90, 100, 100};
-static const int _width_max[] = {80, 80, 80, 90, 100, 110, 120};
-static const int _height_min[] = {70, 70, 70, 80, 90, 100, 100};
-static const int _height_max[] = {80, 80, 80, 90, 100, 110, 120};
 
 extern bool Debug_Map;
 
@@ -3472,7 +3468,6 @@ int DAT_0082B094[5] = {100, 100, 100, 100, 50};
 int DAT_0082B0A8[5] = {75, 0, 50, 0, 0};
 int DAT_0082B0BC[5] = {100, 25, 100, 100, 100};
 int DAT_0082B0D0[5] = {100, 100, 100, 100, 20};
-// The same nine five-entry rows survive in RA2 at 0x007E0B30.
 int DAT_0082B0E4[5] = {100, 100, 100, 100, 100};
 int DAT_0082B0F8[5] = {50, 100, 100, 100, 0};
 int DAT_0082B10C[5] = {20, 20, 20, 20, 20};
@@ -4124,7 +4119,6 @@ char const * DAT_0082B180[7] = {
 	"CIV1", "CIV2", "CIV3", "PICK", "WINI", "BUS", "CAR"
 };
 
-// After the urban units, RA2 and YR retain the five counts with a zero final entry.
 int DAT_0082B19C[5] = {4, 6, 6, 3, 0};
 
 // FUNCTION: GAMEMD 0x00598960
@@ -4338,6 +4332,11 @@ extern int const DAT_007ED708[] = {300, 3, 5, 0, 0, 100};
 // FUNCTION: GAMEMD 0x00599650
 void MapGeneratorClass::Init_Map(bool full_init)
 {
+	static const int _width_min[] = {70, 70, 70, 80, 90, 100, 100};
+	static const int _width_max[] = {80, 80, 80, 90, 100, 110, 120};
+	static const int _height_min[] = {70, 70, 70, 80, 90, 100, 100};
+	static const int _height_max[] = {80, 80, 80, 90, 100, 110, 120};
+
 	int size_index = SeedData.NumPlayers - 2;
 	float width_frac = SeedData.Width * (1.0f / 3.0f);
 	float height_frac = SeedData.Height * (1.0f / 3.0f);
@@ -5032,8 +5031,6 @@ bool MapGeneratorClass::Cell_In_Generation_Shape(Cell const & cell, Rect const &
 	return rect.Is_Point_Within(Point2D(cell.X, cell.Y));
 }
 
-extern const double TilePatchRandomRange;
-
 // FUNCTION: GAMEMD 0x0059BBC0
 int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const & seed,
 	bool flag, Cell const & center, double ratio, bool flag2)
@@ -5100,7 +5097,7 @@ int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const 
 						nodes[used].Score = Direction_Weighted_Cell_Distance(moving_seed, adjacent, bounds, center, weight_x, weight_y);
 					} else {
 						double distance = Map_Cell_Distance(adjacent, moving_seed);
-						nodes[used].Score = distance + RMG_RANDOM_DOUBLE(TilePatchRandomRange);
+						nodes[used].Score = distance + RMG_RANDOM_DOUBLE(5);
 					}
 					data.SpreadID = WorkingRegionID;
 					heap->Insert(nodes[used++]);
@@ -7264,15 +7261,15 @@ void MapGeneratorClass::Place_Tile_Patch(CellClass * cellptr, IsometricTileType 
 	delete queue;
 }
 
-const double TilePatchRandomRange = 5.0;
-
 // FUNCTION: GAMEMD 0x005A4FA0
 double MapGeneratorClass::Get_Tile_Patch_Score(const Cell & cell1, const Cell & cell2) const
 {
+	static const double _random_range = 5.0;
+
 	int x = cell1.X - cell2.X;
 	int y = cell1.Y - cell2.Y;
 	double dist = fastmath::sqrt(x * x + y * y);
-	return(RMG_RANDOM_DOUBLE(TilePatchRandomRange) + dist);
+	return(RMG_RANDOM_DOUBLE(_random_range) + dist);
 }
 
 void Init_Dirt_Roads(void);

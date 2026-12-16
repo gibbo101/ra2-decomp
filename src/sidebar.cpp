@@ -50,7 +50,6 @@
 #include "cast.h"
 #undef LoadString
 #include "stringtable.h"
-#include "anim.h"
 #include "super.h"
 #include "suprtype.h"
 #include "surface.h"
@@ -61,7 +60,6 @@
 #include "color.hh"
 #include <cmath>
 
-// Between the Side and Sidebar descriptors in both games (RA2 0x007F3D50).
 int DAT_0083F8C0 = 2;
 bool SidebarClass::IsToBlitSidebar;
 

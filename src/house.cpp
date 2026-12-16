@@ -12,7 +12,6 @@
 #include "geometry.h"
 #include "ftimer.h"
 #include "fastmath.h"
-#include "houseai.h"
 #include "_house.h"
 #include "techtype.h"
 #include "cpoint.h"
@@ -24,7 +23,6 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
-#include "anim.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "app.h"
@@ -68,6 +66,8 @@
 #include "slavemgr.h"
 #include "stringtable.h"
 #include "sun.h"
+#include "super.h"
+#include "suprtype.h"
 #include "surface.h"
 #include "swizzle.h"
 #include "tactical.h"
@@ -79,6 +79,7 @@
 #include "trigtype.h"
 #include "unit.h"
 #include "unittype.h"
+#include "vector.h"
 #include "vein.h"
 #include "voc.h"
 #include "vox.h"
@@ -130,11 +131,11 @@ ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 DynamicVectorClass<HouseClass::BuildChoiceClass *> HouseClass::BuildChoice;
 
 extern int const DAT_007EA778 = 100;
-extern int const HOUSE_MINIMUM_WATER_SIZE = 3000;
-extern int const HOUSE_SEARCH_RADIUS = 25;
-extern int const HOUSE_MAX_SITES = 30;
-extern int const HOUSE_NODE_INTERVAL = 3;
-extern int const HOUSE_DEFENSE_RADIUS = 6;
+extern int const DAT_007EA77C = 3000;
+extern int const DAT_007EA780 = 25;
+extern int const DAT_007EA784 = 30;
+extern int const DAT_007EA788 = 3;
+extern int const DAT_007EA78C = 6;
 
 // FUNCTION: GAMEMD 0x004F5190
 HouseClass::HouseClass(NoInitClass const & x) :
@@ -488,7 +489,7 @@ bool HouseClass::Can_Make_Money(void)
 	bool hasdest = CountResourceDestinations > 0;
 	bool hasgath = CountResourceGatherers > 0;
 	bool haswf = CountWarfactories > 0;
-	bool hascy = Has_Construction_Yard(ConYards);
+	bool hascy = ConYards.Count() > 0;
 
 	if (AUQuantity.Value(Get_First_Ownable(Rule->BaseUnit)->HeapID)) {
 		hascy = true;
@@ -886,7 +887,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 		if (!Session.Options.SWAllowed && ttype->Fetch_RTTI() == RTTI_BUILDINGTYPE) {
 			BuildingTypeClass const * btype = (BuildingTypeClass const *)ttype;
 			if (btype->SuperWeapon != -1) {
-				if (!Rule->BuildTech.Is_In_List(btype) && Is_Disableable_From_Shell(SuperWeapon, btype->SuperWeapon)) return(0);
+				if (!Rule->BuildTech.Is_In_List(btype) && SuperWeapon[btype->SuperWeapon]->Class->DisableableFromShell) return(0);
 			}
 		}
 
@@ -2111,7 +2112,7 @@ void HouseClass::FUN_004FAF00(SuperClass * super, Cell const * cell)
 		int probability = Rule->AISuperDefenseProbability[Difficulty];
 		if (Random_Pick(0, 99) > probability) return;
 
-		if (Has_Construction_Yard(ConYards)) {
+		if (ConYards.Count() > 0) {
 			PreferredDefensiveCell = ConYards[0]->Center_Coord().As_Cell();
 			PreferredDefensiveCellStartTime = Frame;
 		} else {
@@ -5544,7 +5545,7 @@ void HouseClass::FUN_005048A0(int index)
 	int zone = Map.Get_Cell_Zone(&center, MZONE_NORMAL, false);
 	Cell start = Map.Nearby_Location(center, SPEED_FOOT, zone, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true, Cell(0, 0));
 	int waterzone = -1;
-	if (Map.Find_Largest_Water_Zone(&waterzone) < HOUSE_MINIMUM_WATER_SIZE) {
+	if (Map.Find_Largest_Water_Zone(&waterzone) < 3000) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
 		return;
@@ -5561,7 +5562,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 
 	DynamicVectorClass<Cell> cells;
-	Map.Find_Water_Cells_Around(&center, HOUSE_SEARCH_RADIUS, HOUSE_MAX_SITES, MZONE_WATER, waterzone, &cells, width, height);
+	Map.Find_Water_Cells_Around(&center, 25, 30, MZONE_WATER, waterzone, &cells, width, height);
 	if (cells.Count() == 0) {
 		Base.Nodes.Delete_Index(index);
 		NodeLogic_1F0 = false;
@@ -5594,7 +5595,7 @@ void HouseClass::FUN_005048A0(int index)
 		} else {
 			path = NULL;
 		}
-		if (path != NULL && path->Length <= HOUSE_SEARCH_RADIUS) {
+		if (path != NULL && path->Length <= 25) {
 			found = true;
 		} else {
 			cells.Delete_Index(0);
@@ -5621,7 +5622,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 
 	cell = last;
-	int counter = HOUSE_NODE_INTERVAL - 1;
+	int counter = 2;
 	int after = index - 1;
 	StructType dummy = STRUCT_NONE;
 	for (i = 0; i < Rule->BuildDummy.Count(); i++) {
@@ -5632,7 +5633,7 @@ void HouseClass::FUN_005048A0(int index)
 	}
 	for (i = first; i < path->Length; i++) {
 		if (counter == 0) {
-			counter = HOUSE_NODE_INTERVAL;
+			counter = 3;
 			Base.Nodes.Insert_After(BaseNodeClass(dummy, cell), after);
 			after++;
 		} else {
@@ -5673,7 +5674,7 @@ TechnoTypeClass const * HouseClass::FirstBuildableFromArray(DynamicVectorClass<B
 						if (Rule->BuildTech.Is_In_List(b)) {
 							return(b);
 						}
-						if (!Is_Disableable_From_Shell(SuperWeapon, b->SuperWeapon)) {
+						if (!SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
 							return(b);
 						}
 					}
@@ -5781,7 +5782,7 @@ void HouseClass::Make_Base_Nodes(void)
 			continue;
 		}
 		if (!Session.Options.SWAllowed && b->SuperWeapon != -1) {
-			if (!Rule->BuildTech.Is_In_List(b) && Is_Disableable_From_Shell(SuperWeapon, b->SuperWeapon)) {
+			if (!Rule->BuildTech.Is_In_List(b) && SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
 				continue;
 			}
 		}
@@ -6128,16 +6129,16 @@ void HouseClass::Calculate_Defense_Values(BuildingClass const * building, int va
 
 	Cell center = building->PositionCoord.As_Cell();
 
-	int x_min = MAX(center.X - HOUSE_DEFENSE_RADIUS, area.X);
-	int x_max = MIN(area.X + area.Width, center.X + HOUSE_DEFENSE_RADIUS);
-	int y_min = MAX(center.Y - HOUSE_DEFENSE_RADIUS, area.Y);
-	int y_max = MIN(area.Y + area.Height, center.Y + HOUSE_DEFENSE_RADIUS);
+	int x_min = MAX(center.X - 6, area.X);
+	int x_max = MIN(area.X + area.Width, center.X + 6);
+	int y_min = MAX(center.Y - 6, area.Y);
+	int y_max = MIN(area.Y + area.Height, center.Y + 6);
 
 	for (int y = y_min; y < y_max; ++y) {
 		for (int x = x_min; x < x_max; ++x) {
 			int y_offset = y - center.Y;
 			double distance = fastmath::sqrt((double)((x - center.X) * (x - center.X) + y_offset * y_offset));
-			if (distance < HOUSE_DEFENSE_RADIUS) {
+			if (distance < 6.0) {
 				double adjusted_distance = distance;
 				int x_offset = x - area.X;
 				int area_y_offset = y - area.Y;
@@ -7462,7 +7463,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 					}
 				}
 
-				if (Is_Disableable_From_Shell(SuperWeapon, s) &&
+				if (SuperWeapon[s]->Class->DisableableFromShell &&
 					!Session.Options.SWAllowed) {
 					present = false;
 				}
@@ -7535,7 +7536,7 @@ void HouseClass::AISupers(void)
 						if (found) break;
 					}
 				}
-				if (Is_Disableable_From_Shell(SuperWeapon, s) && !Session.Options.SWAllowed) continue;
+				if (SuperWeapon[s]->Class->DisableableFromShell && !Session.Options.SWAllowed) continue;
 				if (found) {
 					SuperWeapon[s]->Grant(false, this == PlayerPtr, Power_Fraction() < 1.0);
 					if (this == PlayerPtr) {

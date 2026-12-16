@@ -12,8 +12,8 @@
 #include "mono.h"
 #include "_script.h"
 #include "_keyboar.h"
-#include "_map.h"
 #include "_logic.h"
+#include "_map.h"
 #include "_rtti.h"
 #include "_rules.h"
 #include "_tactica.h"
@@ -38,8 +38,8 @@
 #include "debugpage.h"
 #include "dsurface.h"
 #include "empulse.h"
-#include "getcpu.h"
 #include "factory.h"
+#include "getcpu.h"
 #include "globals.h"
 #include "goptions.h"
 #include "house.h"
@@ -3775,7 +3775,6 @@ void __fastcall Print_CRCs(EventClass *ev)
 	fclose(fp);
 
 }
-// Both games have distinct writable copies here, before the network messages.
 char DAT_008373AC[] = "Unknown";
 char DAT_008373B4[] = "Unknown";
 
