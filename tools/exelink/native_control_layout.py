@@ -145,9 +145,18 @@ def headers(score, starts, read):
                     [(r.offset + 8, r.symbol, r.type) for r in wr.relocs])
 
 
+def complete_mapgen(section, read):
+    if len(section.data) != 564 or section.relocs:
+        return False
+    # Init_Map's local size tables can follow the first group of file constants.
+    # Check the complete block, including the alignment gap before the double.
+    retail = read(0x007ED620, 564)
+    return section.data in (retail, retail[:20] + retail[132:256] + retail[20:132] + retail[256:])
+
+
 def region_weight(obj, starts, read):
     section = section_by_name(obj, ".rdata")
-    if len(section.data) == 564 and not section.relocs and section.data == read(0x007ED620, 564):
+    if complete_mapgen(section, read):
         return
     fn, va, address, old, _ = MAPGEN_LITERALS[0]
     name = "_mapgen_region_angle_literal"

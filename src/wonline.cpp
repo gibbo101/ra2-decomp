@@ -7336,7 +7336,6 @@ int DAT_0084A1CC = 227;
 int DAT_0084A1D0 = 240;
 int DAT_0084A1D4 = 257;
 int DAT_0084A1D8 = 416;
-// The same 1 follows the last buddy column in RA2 at 0x007FD320.
 int DAT_0084A1DC = 1;
 
 // The rank lookup uses the player slot. For slots 4 through 7 it reads
@@ -7367,7 +7366,6 @@ int g_GameSKU = 0x2900;
 bool g_PlaintextPassword = true;
 int DAT_0084A23C = -1;
 int DAT_0084A240 = -1;
-// A third -1 precedes the timer in RA2 at 0x007FD380.
 int DAT_0084A244 = -1;
 int DAT_0084A248 = 7000;
 

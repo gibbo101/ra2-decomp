@@ -67,7 +67,7 @@ const double WaveFrequency = 0.11;
 const double WaveAmplitudeFalloff = 51.0;
 const double WaveRockScale = DEG_TO_RAD(360);
 const double WaveSpeedScale = 0.0125;
-extern const double WaveRange = 512.0;
+const double WaveRange = 512.0;
 
 // SYNTHETIC: GAMEMD 0x0053CA30 SYMBOL
 // _$E127
