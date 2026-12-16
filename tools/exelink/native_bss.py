@@ -1190,12 +1190,10 @@ def order_storm_storage(raw, bindings, rows):
     """Restore the Ion definitions in CD order within the compiled footprint."""
     start = 0x00A9F9A8
     end = 0x00A9FAD5
-    # GScreen still owns the flag between the geometry height and the
-    # first countdown. Leave that four-byte interval untouched.
-    peers = [(va, width, name, owner) for va, width, name, owner in rows
-             if va < end and va + width > start and owner != "ion.obj"]
-    if (peers != [(0x00A9FA94, 4, "?DAT_00A9FA94@@3_NA", "gscreen.obj")]
-            or any(va < 0x00A9FA98 and va + width > 0x00A9FA94 for va, width in bindings.values())
+    # The render flag occupies the slot between the geometry height and the
+    # first countdown. All three definitions must now belong to Ion.
+    if (any(va < end and va + width > start and owner != "ion.obj" for va, width, _, owner in rows)
+            or bindings.get("?DAT_00A9FA94@@3_NA") != (0x00A9FA94, 4)
             or bindings.get("_LEVEL_LEPTON_H") != (0x00A9FA90, 4)
             or bindings.get("?DAT_00A9FA98@@3HA") != (0x00A9FA98, 4)):
         return raw
