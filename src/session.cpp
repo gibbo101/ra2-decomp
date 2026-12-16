@@ -4,12 +4,12 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_keyboar.h"
 #include "ftimer.h"
 #include "_timer.h"
 #include "audattr.h"
 #include "rect.h"
 #include "geometry.h"
-#include "_keyboar.h"
 #include "phone.h"
 #include "session.h"
 #include "_map.h"

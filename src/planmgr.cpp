@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "geometry.h"
+#include "stringtable.h"
 #include "fastmath.h"
 #include "vector.h"
 #include "convert.h"
@@ -26,7 +27,6 @@
 #include "target.h"
 #include "planning.h"
 #undef LoadString
-#include "stringtable.h"
 #include "voc.h"
 #include "_rules.h"
 #include "rules.h"

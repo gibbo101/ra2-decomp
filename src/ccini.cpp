@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vox.h"
 #include "conquer.h"
 #include "globals.h"
 #include "geometry.h"
@@ -30,7 +31,6 @@
 #include "unittype.h"
 #include "veteran.h"
 #include "voc.h"
-#include "vox.h"
 #include "weapon.h"
 #include "xpipe.h"
 #include "xstraw.h"

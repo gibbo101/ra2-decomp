@@ -104,8 +104,6 @@ struct SubzoneTrackingStruct
 		ThreatRegion = 0;
 	}
 
-	SubzoneTrackingStruct & operator=(const SubzoneTrackingStruct & that);
-
 	bool operator==(const SubzoneTrackingStruct & that) const { return(ParentSubzoneID == that.ParentSubzoneID && Passability == that.Passability); }
 	bool operator!=(const SubzoneTrackingStruct & that) const { return(ParentSubzoneID != that.ParentSubzoneID || Passability != that.Passability); }
 

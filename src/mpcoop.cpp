@@ -6,6 +6,7 @@
 #include "always.h"
 #include "_rules.h"
 #include "globals.h"
+#include <cstdio>
 #include "rules.h"
 #include "windlg.h"
 #include "geometry.h"
@@ -24,7 +25,6 @@
 #include "goptions.h"
 #include "event.h"
 #include "queue.h"
-#include <cstdio>
 #include <cstring>
 #include <windows.h>
 #undef LoadString

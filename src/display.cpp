@@ -4,8 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "rect.h"
 #include "_mixfile.h"
+#include "rect.h"
 #include "geometry.h"
 #include "display.h"
 #include "_alpha.h"

@@ -5,9 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_mixfile.h"
 #include "geometry.h"
 #include "rect.h"
-#include "_mixfile.h"
 #include "airctype.h"
 #include "_rules.h"
 #include "aircraft.h"
