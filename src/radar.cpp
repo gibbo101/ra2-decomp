@@ -4,8 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "radar.h"
 #include "multiplayer.h"
+#include "radar.h"
 #include "_convert.h"
 #include "_keyboar.h"
 #include "_map.h"
