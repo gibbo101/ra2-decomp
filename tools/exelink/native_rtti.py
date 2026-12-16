@@ -15,40 +15,57 @@ from native_comdats import code_signature, reorder
 # ordered in one compiler profile and need no staging there.
 READONLY_RUNS = {
     "abstract.obj": (0x007FAF90, 0x007FB174, 0x007FB178, 8),
+    "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
+    "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
     "display.obj": (0x007FFC08, 0x007FFDCC, 0x007FFDD0, 8),
+    "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
     "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
+    "houstype.obj": (0x00802EB8, 0x00803224, 0x00803228, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
     "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
+    "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
+    "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
     "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
+    "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
+    "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
+    "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
     "wdtmap.obj": (0x0080DDC0, 0x0080DF3C, 0x0080DF40, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
     "wonline.obj": (0x0080E768, 0x0080E92C, 0x0080E930, 8),
 }
 
 RUNS = {
+    "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
+    "building.obj": (0x00818CF8, 0x00818D7C),
     "ccini.obj": (0x0081C140, 0x0081C1C0),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
+    "dropship.obj": (0x008203A8, 0x00820491),
     "fog.obj": (0x00822438, 0x008224DB),
     "house.obj": (0x00824418, 0x00824714),
+    "houstype.obj": (0x00825080, 0x00825285),
     "infatype.obj": (0x008257F8, 0x008258AC),
     "ini.obj": (0x00825A90, 0x00825B62),
     "init.obj": (0x00826978, 0x00826F83),
     "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
+    "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
+    "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
+    "rules.obj": (0x00839EC8, 0x0083A0B9),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
+    "wdtconflict.obj": (0x008484D0, 0x00848606),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtsel.obj": (0x00848F78, 0x00849056),
 }
@@ -56,14 +73,18 @@ RUNS = {
 # These runs have the same extent after aligning the following contribution.
 FOLLOWING_ALIGNMENTS = {
     "map.obj": 8,
+    "mpcoop.obj": 4,
     "wdtcampaign.obj": 4,
+    "wdtconflict.obj": 8,
 }
 STRING_BOUNDARIES = {
     "ccini.obj": 0x0081C1C0,
     "init.obj": 0x008270B0,
     "map.obj": 0x0082ACA8,
+    "mpcoop.obj": 0x0082DFDC,
     "multiplayer.obj": 0x00830BCC,
     "wdtcampaign.obj": 0x0084819C,
+    "wdtconflict.obj": 0x00848608,
 }
 
 # These complete descriptor runs end at different offsets before ordering
@@ -71,12 +92,16 @@ STRING_BOUNDARIES = {
 COMPILED_ENDS = {
     # The reversed cursor descriptors put TargetZoom four bytes early.
     "wdtsel.obj": (0x00849054,),
+    "astar.obj": (0x008188AE,),
     "base.obj": (0x00818990,),
+    "building.obj": (0x00818D7E,),
     "coopcamp.obj": (0x0081F30F,),
     "convert.obj": (0x0081F040,),
+    # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
+    # back four bytes and the next aligned descriptor still starts at 0x00825B70.
+    "dropship.obj": (0x00820494,),
     "fog.obj": (0x008224E0,),
     "house.obj": (0x00824717,),
-    # The INI bracket strings move back four bytes. The next aligned descriptor stays at 0x00825B70.
     "ini.obj": (0x00825B68,),
     "isotype.obj": (0x00829135,),
     "infatype.obj": (0x008258B0,),
@@ -154,8 +179,30 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
         retail = next_retail + size
     return False
 
+def mpcoop_tail(raw, obj, found, earlier, prefix, staged, read_retail):
+    """Require the campaign strings to absorb the shifted descriptor boundary."""
+    folded = {sec.number for name, sec in found.items() if earlier.get(name) == sec.data}
+
+    def shared_strings(unit):
+        # CoopCamp has earlier COMDAT copies of both literals.
+        for sym in unit.symbols:
+            if (sym.section <= 0 or sym.value or sym.storage != STORAGE_EXTERNAL
+                    or not sym.name.startswith("??_C@")):
+                continue
+            section = unit.sections[sym.section - 1]
+            if (section.name == ".data" and section.flags & SCN_LNK_COMDAT and not section.relocs
+                    and section.data in (b",\0", b"@@@@ Sent\n\0")):
+                yield (sym.name, section.data), section.number
+
+    shared = {key for path in staged if path.name == "coopcamp.obj"
+              for key, _ in shared_strings(CoffObject(path.read_bytes()))}
+    folded.update(number for key, number in shared_strings(obj) if key in shared)
+    tail = (s for s in obj.sections[max(prefix):] if s.number not in folded)
+    return verified_string_tail(raw, tail, 0x0082DC14, 0x0082DC15, 0x0082DF68, read_retail)
+
+
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
-                   following_alignment=1, trailing_strings=None, compiled_ends=()):
+                   following_alignment=1, trailing_strings=None, compiled_ends=(), accept_ordered=False):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -180,7 +227,7 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                 return []
             position = rounded
     numbers = [section.number for section in order]
-    if len(set(numbers)) != len(numbers) or numbers == sorted(numbers):
+    if len(set(numbers)) != len(numbers) or (not accept_ordered and numbers == sorted(numbers)):
         return []
     folded = {section.number for name, section in original.items()
               if earlier.get(name) == section.data}
@@ -207,6 +254,15 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                for section in obj.sections[max(numbers):]):
             return []
     return numbers
+
+
+def building_boundary(raw, obj, group, read_retail):
+    """Only the two infantry vectors can move ahead of BuildingClass."""
+    if len(group) != 3 or sorted(group) != group[-1:] + group[:2]:
+        return False
+    following = next((s for s in obj.sections[max(group):] if s.name == ".data" and s.data), None)
+    return (following is not None and following.data == b"_\0" and not following.relocs
+            and section_alignment(raw, following.number) == 4 and read_retail(0x00818D7C, 4) == b"_\0\0\0")
 
 
 def house_prefix(raw, obj, candidates, earlier, read_retail):
@@ -339,9 +395,32 @@ def stage(objects, out, placement=None):
                                              retail.fill, trailing_strings=0x0081BFE0)
                     if streams:
                         groups.append(streams)
+                if path.name == "wdtconflict.obj":
+                    # Flag, base and value options precede the WDT strings.
+                    # Both orders reach the vector cursor at the same address.
+                    options = verified_order(raw, obj, found, earlier, 0x00848368, 0x0084842A,
+                                             retail.fill, trailing_strings=0x008484D0)
+                    if options:
+                        groups.append(options)
+                if path.name == "mschoice.obj":
+                    # The animation vectors precede the stage and sound vectors.
+                    # Both orders reach the aligned Sounds literal at 0x008302CC.
+                    vectors = verified_order(raw, obj, found, earlier, 0x00830198, 0x008302CB,
+                                             retail.fill, compiled_ends=(0x008302CC,))
+                    if vectors:
+                        groups.append(vectors)
+                if path.name == "mpcoop.obj":
+                    # With MPCooperative last the campaign strings start four bytes
+                    # early. Both orders reach the score vectors at 0x0082DF68.
+                    prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
+                                            retail.fill, compiled_ends=(0x0082DC14,))
+                    if prefix and mpcoop_tail(raw, obj, found, earlier, prefix, staged, retail.fill):
+                        groups.append(prefix)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
+                if group and path.name == "building.obj" and not building_boundary(raw, obj, group, retail.fill):
+                    group = []
                 if not group and path.name == "house.obj":
                     group = house_prefix(raw, obj, candidates, earlier, retail.fill)
                 if group:

@@ -4,10 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "_rules.h"
-#include "globals.h"
 #include "rules.h"
 #include "windlg.h"
+#include "_rules.h"
 #include "geometry.h"
 #include "mpcoop.h"
 #include "ccfile.h"
@@ -21,6 +20,7 @@
 #include "ipxmgr.h"
 #include "wsproto.h"
 #include "tooltip.h"
+#include "globals.h"
 #include "goptions.h"
 #include "event.h"
 #include "queue.h"
