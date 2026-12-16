@@ -47,9 +47,6 @@ def reconstructed_routines(objdir):
     return names
 
 
-# This module's scalar deleting destructors are interleaved with ordinary
-# functions in retail. /Gy keeps both kinds individually orderable by LINK.
-RETAIL_FUNCTION_COMDATS = {"src/mpobserver.cpp"}
 # /Z7 retains the original Anim, Bullet and Dropship scalar constants.
 RETAIL_CODEVIEW_SOURCES = {"src/anim.cpp", "src/bullet.cpp", "src/dropship.cpp"}
 
@@ -58,10 +55,10 @@ def grouped_profile(list_file, all_sources, *, codeview=False, retail_text=False
     if list_file is None and not retail_text:
         return (paths.WORK / "obj_codeview" if codeview else paths.OBJDIR), set()
     available = {p.relative_to(paths.ROOT).as_posix() for p in all_sources if p.suffix == ".cpp"}
-    if retail_text:
-        selected = available - RETAIL_FUNCTION_COMDATS
+    if retail_text or list_file == "*":
+        selected = available
     else:
-        selected = available if list_file == "*" else set(Path(list_file).read_text(encoding="utf-8").split())
+        selected = set(Path(list_file).read_text(encoding="utf-8").split())
     unknown = selected - available
     if unknown:
         raise ValueError("unknown C++ sources: " + ", ".join(sorted(unknown)))
@@ -82,7 +79,7 @@ def main(argv=None):
     grouping.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
                     help="group ordinary functions in the listed C++ sources (omit FILE for all)")
     grouping.add_argument("--retail-text", action="store_true",
-                          help="group C++ code except modules with verified interleaved function COMDATs")
+                          help="group all C++ sources and retain CodeView for Anim, Bullet and Dropship")
     ap.add_argument("--codeview", action="store_true",
                     help="retain VC6 /Z7 debug information in an isolated C++ object profile")
     ap.add_argument("--jobs", type=int, default=4)

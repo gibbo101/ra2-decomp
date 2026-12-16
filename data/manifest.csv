@@ -9709,9 +9709,9 @@ address,size,symbol,source,sha256
 0x005C9420,11,??1Megawealth@@UAE@XZ,src/mpobserver.cpp,d3715db9d0f7d78d0273e1800a6da4b0953873b087a5718cbb7e79da53900c34
 0x005C9430,15,?vt_entry_8C@Megawealth@@UAE_NXZ,src/mpobserver.cpp,bafa8270e4ed1e6b8a5b32dff07f80c462441e0141d03ffaaa4338f15a8ebcb5
 0x005C9440,36,??_GMegawealth@@UAEPAXI@Z,src/mpobserver.cpp,adb6efa6a49fd7e524e8b9fa9909401c7b2d033dcbcff0894fbdaaf1a4876f05
-0x005C9470,67,??0MultiplayerObserverTeam@@QAE@XZ,src/mpobserver.cpp,435ae6e9eea5f1ecb8078a81aeb7b6b915dba01dc2395d77fd6b0a3e78b4236e
-0x005C94C0,13,?IsTeamIncluded@MultiplayerObserverTeam@@UAE_NH@Z,src/mpobserver.cpp,860a55c0e910269463309f3cb473351cd5a462091bb3a2bc220875a009ef4951
-0x005C94D0,30,??_GMultiplayerObserverTeam@@UAEPAXI@Z,src/mpobserver.cpp,585e35e0da0e229f5af26b29aa206862fcfd5bbf620bae594f964bfe7e1242bb
+0x005C9470,67,??0MultiplayerObserverTeam@@QAE@XZ,src/mpobserverteam.cpp,435ae6e9eea5f1ecb8078a81aeb7b6b915dba01dc2395d77fd6b0a3e78b4236e
+0x005C94C0,13,?IsTeamIncluded@MultiplayerObserverTeam@@UAE_NH@Z,src/mpobserverteam.cpp,860a55c0e910269463309f3cb473351cd5a462091bb3a2bc220875a009ef4951
+0x005C94D0,30,??_GMultiplayerObserverTeam@@UAEPAXI@Z,src/mpobserverteam.cpp,585e35e0da0e229f5af26b29aa206862fcfd5bbf620bae594f964bfe7e1242bb
 0x005C94F0,23,_$E2,src/mpscore.cpp,de9e8cbc7820f0a44f2ec291b1edae884503cbbbf4c4e421dc4e5da83109097a
 0x005C9510,40,_$E5,src/mpscore.cpp,adac4cfe92dff9d0e0e58052cc465fa7a0e78c937b2bac2e1824e9546453d981
 0x005C9540,19,_$E8,src/mpscore.cpp,3396243d6dc71300031997356f0c4e5c55d4f4b614890c09b19994cfd97de695
