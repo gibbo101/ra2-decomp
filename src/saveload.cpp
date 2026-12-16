@@ -613,7 +613,7 @@ bool Put_All(IStream * stream, int save_net)
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, Temporals);
+	res = Save_Vector(stream, TemporalObjects);
 	if (FAILED(res)) {
 		return(false);
 	}

@@ -53,7 +53,7 @@ extern bool ScenarioActive;
 extern bool UserInputLocked;
 char * MissionININame = "MISSIONMD.INI";
 char * BriefingKey = "Briefing";
-wchar_t const * RestateText;
+wchar_t const * RestateDialogText;
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
@@ -93,7 +93,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		} else {
 			text = StringTable::LoadString("Brief:Error", NULL, "D:\\ra2mdpost\\Restate.cpp", 0x8a);
 		}
-		RestateText = text;
+		RestateDialogText = text;
 
 		int result;
 		HWND dialog = UI::BeginDialog(0x10c, Restate_Mission_Dialog_Proc, 0);
@@ -137,7 +137,7 @@ int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case 0x497:
 			{
 				HWND item = GetDlgItem(window, 0x6e7);
-				SendMessage(item, 0x4b2, 0, (LPARAM)RestateText);
+				SendMessage(item, 0x4b2, 0, (LPARAM)RestateDialogText);
 			}
 			break;
 	}

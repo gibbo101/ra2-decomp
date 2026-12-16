@@ -49,7 +49,7 @@
 // _$E72
 // SYNTHETIC: GAMEMD 0x005569E0 SYMBOL
 // _$E70
-static DynamicVectorClass<LineTrail *> LineTrailArray(0);
+static DynamicVectorClass<LineTrail *> LineTrailList(0);
 
 
 // FUNCTION: GAMEMD 0x00556A20
@@ -63,14 +63,14 @@ LineTrail::LineTrail(void) :
 		Trails[index].Position = COORD_NONE;
 		Trails[index].Value = 0;
 	}
-	LineTrailArray.Add(this);
+	LineTrailList.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00556AD0
 LineTrail::~LineTrail(void)
 {
 	Release_Owner();
-	LineTrailArray.Delete(this);
+	LineTrailList.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00556B30
@@ -150,8 +150,8 @@ bool LineTrail::Is_Expired(void) const
 // FUNCTION: GAMEMD 0x00556D40
 void LineTrail::Process_All(void)
 {
-	for (int index = LineTrailArray.Count() - 1; index >= 0; index--) {
-		LineTrail * trail = LineTrailArray[index];
+	for (int index = LineTrailList.Count() - 1; index >= 0; index--) {
+		LineTrail * trail = LineTrailList[index];
 		trail->Update();
 		if (trail->Is_Expired()) {
 			delete trail;
@@ -164,13 +164,13 @@ void LineTrail::Process_All(void)
 // FUNCTION: GAMEMD 0x00556DF0
 void LineTrail::Delete_All(void)
 {
-	for (int index = 0; index < LineTrailArray.Count(); index++) {
-		LineTrail * trail = LineTrailArray[index];
+	for (int index = 0; index < LineTrailList.Count(); index++) {
+		LineTrail * trail = LineTrailList[index];
 		if (trail != NULL) {
 			delete trail;
 		}
 	}
-	LineTrailArray.Clear();
+	LineTrailList.Clear();
 }
 
 // TEMPLATE: GAMEMD 0x00556EB0

@@ -77,7 +77,7 @@ namespace Drawing { extern RGBClass TooltipColor; }
 // Formats a duration as hours, minutes and seconds, capped at 99 hours.
 static inline wchar_t const * Format_Time(int seconds)
 {
-	static wchar_t buffer[64];
+	static wchar_t time_string[64];
 	if (seconds / 3600 > 99) {
 		seconds = 359999;
 	}
@@ -85,8 +85,8 @@ static inline wchar_t const * Format_Time(int seconds)
 	seconds -= hours * 3600;
 	int minutes = seconds / 60;
 	seconds -= minutes * 60;
-	swprintf(buffer, StringTable::LoadString("TXT_TIME_FORMAT_HOURS", NULL, "D:\\ra2mdpost\\Credits.CPP", 107), hours, minutes, seconds);
-	return(buffer);
+	swprintf(time_string, StringTable::LoadString("TXT_TIME_FORMAT_HOURS", NULL, "D:\\ra2mdpost\\Credits.CPP", 107), hours, minutes, seconds);
+	return(time_string);
 }
 
 // FUNCTION: GAMEMD 0x004A2370

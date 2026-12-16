@@ -58,7 +58,7 @@ extern int FUN_00407000(void);
 extern AudioDevice * AudioGetDevice(void);
 #include "cd.h"
 extern void __cdecl DebugString(char const * format, ...);
-char DAT_00B0F1F8[_MAX_FNAME + _MAX_EXT];
+char ThemeWaveFile[_MAX_FNAME + _MAX_EXT];
 extern bool DAT_00A8ED64;
 extern AudioAttribs * AudioScoreAttribs;
 extern AudioAttribs * AudioFadeAttribs;
@@ -307,8 +307,8 @@ int ThemeClass::Play_Song(ThemeType theme)
 char const * ThemeClass::Theme_File_Name(ThemeType theme)
 {
 	if ((unsigned)theme < (unsigned)Themes.Count()) {
-		_makepath(DAT_00B0F1F8, NULL, NULL, Themes[theme]->Sound, ".WAV");
-		return(DAT_00B0F1F8);
+		_makepath(ThemeWaveFile, NULL, NULL, Themes[theme]->Sound, ".WAV");
+		return(ThemeWaveFile);
 	}
 	return("");
 }

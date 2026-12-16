@@ -378,7 +378,7 @@ address,name,symbol,evidence
 0x007C9BFD,atoi,_atoi,YRpp CRT::atoi and existing MultiMission CD-list parser call at 0x0069A5B5 agree; retail routine calls known atol at 0x007C9B72
 0x00ABDFB8,RMGGaussian,?RMGGaussian@@3VNormalDistribution@@A,"Matched initializer 0x0058B780 establishes HasSpare, Spare and Random_Fraction callback at 0x00ABDFB8+0/8/12/16"
 0x00AA0738,IsometricTileTypeClass::WaterSet,?WaterSet@IsometricTileTypeClass@@2W4IsometricTileType@@A,Existing matched Seed_Land 0x0059A6C0 uses WaterSet at offsets 0x21 and0x7b independently of new Seed_Lake
-0x00B04A60,RadBeamArray,?RadBeamArray@@3V?$DynamicVectorClass@PAVRadBeam@@@@A,Existing canonical static initializer 0x00659090 and Allocate0x00659110 independently identify this array and its member offsets
+0x00B04A60,RadBeamVector,?RadBeamVector@@3V?$DynamicVectorClass@PAVRadBeam@@@@A,Existing canonical static initializer 0x00659090 and Allocate0x00659110 independently identify this array and its member offsets
 0x00ABC7F8,LaserDrawClass::FUN_005509F0::_offsets,src/laser.cpp::_?_offsets@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4PAVPoint2D@@A,Retail initializes all 16 Point2D entries at 0x00550A15-0x00550B19; the facing-indexed reads at 0x00550D42-0x00550D64 select pairs of points.
 0x00B0EAA8,TechnoClass::Fire_At::_spray_offsets,src/techno.cpp::_?_spray_offsets@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4PAVCoord@@A,Retail initializes all eight Coord triples at 0x006FDFBE-0x006FE087; 0x006FE110-0x006FE11A indexes the table with a 12-byte stride.
 0x00A8EF78,HouseClass::Where_To_Place_Building::scan_offsets,src/house.cpp::_?scan_offsets@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4PAV3@A,Retail initializes eight Cells at 0x00506742-0x005067FC; the initial placement reads X at 0x00506914. Values and use match scan_offsets in TibSun house.cpp.
@@ -394,7 +394,7 @@ address,name,symbol,evidence
 0x00842930,Tactical::Draw_Rally_Points::_pattern,_?_pattern@?1??Draw_Rally_Points@Tactical@@QAEX_N@Z@4PA_NA,Complete original and compiled 16-byte rally-point dash pattern agree; separate from WaypointLinePattern at 0x00842940.
 0x0089C668,Bombs,,DynamicVectorClass<BombClass *> built by _$E150 0x00438550; separate from BombListClass's instance at 0x0087F5D8
 0x00B0B5F0,SlaveManagers,,YRpp SlaveManagerClass::Array; _$E80 0x006AF120 builds it with vtable 0x007F315C (DynamicVectorClass<SlaveManagerClass *>)
-0x00B0EC60,Temporals,,YRpp TemporalClass::Array; TemporalClass's constructors and destructor add and remove themselves through it
+0x00B0EC60,TemporalObjects,,YRpp TemporalClass::Array; TemporalClass's constructors and destructor add and remove themselves through it
 0x007E98D0,CLSID_TemporalClass,,read by TemporalClass::GetClassID
 0x00AC4910,Parasites,,YRpp ParasiteClass::Array; initialiser _$E25 0x00629190, atexit stub _$E23 0x006291D0
 0x007E98A0,CLSID_ParasiteClass,,read by ParasiteClass::GetClassID
@@ -450,7 +450,7 @@ address,name,symbol,evidence
 0x00B76338,ManglerServerPorts,?DAT_00B76338@@3PAHA,OnServerList clears the port array at 0x007A49B0 and stores the parsed port at 0x007A4A75. FirewallHelperClass::Detect loads the paired array address at 0x005D94DD.
 0x00B77E1C,ManglerServerCount,?DAT_00B77E1C@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
 0x00B77E20,CurrentManglerServer,?DAT_00B77E20@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
-0x00ABCB78,LineTrailArray,,DynamicVectorClass<LineTrail *> (YRpp LineTrail::Array); walked by LineTrail::Process_All
+0x00ABCB78,LineTrailList,,DynamicVectorClass<LineTrail *> (YRpp LineTrail::Array); walked by LineTrail::Process_All
 0x00ABFEC8,FirewallHelper,?FirewallHelper@@3VFirewallHelperClass@@A,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
 0x00B052D0,OwnerTalk,,OwnerTalkClass global (rocket2.cpp); built by its initialiser 0x00663800 and called with mov ecx 0xB052D0 from IPXManagerClass::Service
 0x00ABC2B8,IsometricTileTypeClass::RoughTile,,stored from the RoughTile lookup result in 0x00545150 (isotype.h static)
@@ -720,7 +720,7 @@ address,name,symbol,evidence
 0x005D36A0,Message_Box_Proc,,"same function as Red Alert 2 1.006 0x005B48C0 (compiled from src/msgbox.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x005D3760,Message_Box_On_WM_COMMAND,,"same function as Red Alert 2 1.006 0x005B4980 (compiled from src/msgbox.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x0065F710,Restate_Mission_Dialog_Proc,,"same function as Red Alert 2 1.006 0x0063B270 (compiled from src/restate.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
-0x00B04CA0,RestateText,,"same global as Red Alert 2 1.006 0x00AB66E8 (inferred: referenced by matched src/restate.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
+0x00B04CA0,RestateDialogText,,"same global as Red Alert 2 1.006 0x00AB66E8 (inferred: referenced by matched src/restate.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
 0x00839710,MissionININame,,"same global as Red Alert 2 1.006 0x007EE578 (inferred: referenced by matched src/restate.cpp (1 reference), which RedAlert2 rebuilds byte for byte"
 0x00839714,BriefingKey,,"same global as Red Alert 2 1.006 0x007EE57C (inferred: referenced by matched src/restate.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
 0x007C89EC,GetFileVersionInfoSizeA,,"same function as Red Alert 2 1.006 0x00781BF0 (inferred: referenced by matched src/version.cpp (1 reference), which RedAlert2 rebuilds byte for byte"
@@ -2132,7 +2132,7 @@ address,name,symbol,evidence
 0x0089F800,DIAG_TILE_LEPTONS,src/crate.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E5 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F858,LEVEL_LEPTON_H,src/crate.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/crate.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F8E8,RECT_NONE,src/credits.cpp::_RECT_NONE,Matched initializer _$E2 in src/credits.cpp initializes it; 4 references in 1 matched function agree
-0x0089F860,Format_Time::buffer,src/credits.cpp::_?buffer@?1??Format_Time@@YIPBGH@Z@4PAGA,CreditClass::Graphic_Logic formats and prints the same wide text at this address. The next mapped object starts 128 bytes later.
+0x0089F860,Format_Time::time_string,src/credits.cpp::_?time_string@?1??Format_Time@@YIPBGH@Z@4PAGA,CreditClass::Graphic_Logic formats and prints the same wide text at this address. The next mapped object starts 128 bytes later.
 0x0089F900,DIAG_TILE_LEPTONS,src/credits.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E9 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F958,LEVEL_LEPTON_H,src/credits.cpp::_LEVEL_LEPTON_H,Matched initializer _$E36 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
 0x0081FC60,TextureSurfaceCaps,src/data.cpp::_TextureSurfaceCaps,Texture3D constructor loads the type-indexed DirectDraw capabilities at 0x004A32B4. The three writable entries select video memory plus texture or Z-buffer storage.
@@ -7014,3 +7014,5 @@ address,name,symbol,evidence
 0x00822BF8,LobbyNoTeam,?LobbyNoTeam@@3PADA,Multiplayer dialog label GUI:NoneAsSymbols referenced at 0x004E5BF7 and 0x004E5CF9.
 0x007F5C00,DAT_007F5C00,?DAT_007F5C00@@3HB,The final read-only word after the eight display constants is 15 before the alignment gap at 0x007F5C04. No direct code reference is known.
 0x00B0BF28,Score_SFX,?Score_SFX@@3UAudioController@@A,Score_Dialog_Proc at 0x006C8FF0 initializes this controller and plays ScoreAnimSound on message 0x4EC.
+0x00B0C038,SuperWeaponCellOffsets,?SuperWeaponCellOffsets@@3PAVCell@@A,Initializer 0x006CAE00 constructs nine cells. SuperClass::Launch adds those offsets to the selected cell for area effects.
+0x00B0F1F8,ThemeWaveFile,?ThemeWaveFile@@3PADA,ThemeClass::Theme_File_Name builds the WAV name in this buffer and returns the same address.

@@ -4959,8 +4959,8 @@ void Delete_All_Objects(void)
 		delete Parasites[0];
 	}
 	Process_Deferred_Deletion();
-	while (Temporals.Count()) {
-		delete Temporals[0];
+	while (TemporalObjects.Count()) {
+		delete TemporalObjects[0];
 	}
 	Process_Deferred_Deletion();
 	while (Airstrikes.Count()) {
