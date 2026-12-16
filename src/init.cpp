@@ -18,7 +18,6 @@
 #include "_palette.h"
 #include "_pk.h"
 #include "_rand.h"
-#include "_rect.h"
 #include "_rules.h"
 #include "_script.h"
 #include "_surface.h"
@@ -44,6 +43,7 @@
 #include "cd.h"
 #include "cdcntrl.h"
 #include "cell.h"
+#include "_rect.h"
 #include "command.h"
 #include "conquer.h"
 #include "data.h"
@@ -2808,118 +2808,497 @@ class CreateTeamCommandClass : public CommandClass
 class SetStructureTabCommandClass : public CommandClass
 {
 	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "StructureTab";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_STRUCTURE_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x182A);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x182C);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_STRUCTURE_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x182E);
-		}
-		virtual void Execute(int key) const
-		{
-			if (Map.Column[0].FUN_006ABAC0()) {
-				Map.SetTab(0);
-				BuildingClass * building = FUN_007342A0();
-				if (building != NULL) {
-					PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
-				}
-			}
-		}
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class View4CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
 };
 
 class SetDefenseTabCommandClass : public CommandClass
 {
 	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "DefenseTab";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_DEFENSE_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1844);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1846);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_DEFENSE_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1848);
-		}
-		virtual void Execute(int key) const
-		{
-			if (Map.Column[1].FUN_006ABAC0()) {
-				Map.SetTab(1);
-				BuildingClass * building = FUN_007342B0();
-				if (building != NULL) {
-					PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
-				}
-			}
-		}
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class SetView1CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
 };
 
 class SetInfantryTabCommandClass : public CommandClass
 {
 	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "InfantryTab";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_INFANTRY_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x185E);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1860);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_INFANTRY_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1862);
-		}
-		virtual void Execute(int key) const
-		{
-			if (Map.Column[2].FUN_006ABAC0()) {
-				Map.SetTab(2);
-			}
-		}
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class CenterBaseCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
 };
 
 class SetUnitTabCommandClass : public CommandClass
 {
 	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "UnitTab";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_UNIT_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1873);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1875);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_UNIT_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1877);
-		}
-		virtual void Execute(int key) const
-		{
-			if (Map.Column[3].FUN_006ABAC0()) {
-				Map.SetTab(3);
-			}
-		}
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
 };
+
+class CenterREventCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class ToggleRepairCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class ToggleSellCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class View1CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class TypeSelectCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual bool PreventCombinationOverride(int key) const;
+		virtual bool ExtraTriggerCondition(int key) const;
+		virtual bool Unknown1C(int key) const;
+		virtual void Execute(int key) const;
+};
+
+class HealthNavCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual bool PreventCombinationOverride(int key) const;
+		virtual void Execute(int key) const;
+};
+
+class PlanningModeCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual bool PreventCombinationOverride(int key) const;
+		virtual bool ExtraTriggerCondition(int key) const;
+		virtual bool Unknown1C(int key) const;
+		virtual void Execute(int key) const;
+};
+
+class AllianceCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class DeployCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class GuardCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class ScatterCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class View2CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class View3CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class FollowCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class VeterancyNavCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual bool PreventCombinationOverride(int key) const;
+		virtual void Execute(int key) const;
+};
+
+class CenterViewCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class PrevObjectCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class OptionsCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class SetView2CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class BeaconPlacementCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class CombatantSelectCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual bool PreventCombinationOverride(int key) const;
+		virtual void Execute(int key) const;
+};
+
+class MultiplayerDebugCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class MultiplayerSyncCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class SetView3CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class SetView4CommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class StopCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class AllToCheerCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class SidebarUpCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class SidebarDownCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+class NextObjectCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const;
+		virtual wchar_t const * Get_Display_Name(void) const;
+		virtual wchar_t const * Get_Category(void) const;
+		virtual wchar_t const * Get_Description(void) const;
+		virtual void Execute(int key) const;
+};
+
+inline char const * SetStructureTabCommandClass::Get_Unique_Name(void) const
+{
+	return "StructureTab";
+}
+
+inline wchar_t const * SetStructureTabCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_STRUCTURE_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x182A);
+}
+
+inline wchar_t const * SetStructureTabCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x182C);
+}
+
+inline wchar_t const * SetStructureTabCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_STRUCTURE_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x182E);
+}
+
+inline void SetStructureTabCommandClass::Execute(int key) const
+{
+	if (Map.Column[0].FUN_006ABAC0()) {
+		Map.SetTab(0);
+		BuildingClass * building = FUN_007342A0();
+		if (building != NULL) {
+			PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
+		}
+	}
+}
+
+inline char const * SetDefenseTabCommandClass::Get_Unique_Name(void) const
+{
+	return "DefenseTab";
+}
+
+inline wchar_t const * SetDefenseTabCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_DEFENSE_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1844);
+}
+
+inline wchar_t const * SetDefenseTabCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1846);
+}
+
+inline wchar_t const * SetDefenseTabCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_DEFENSE_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1848);
+}
+
+inline void SetDefenseTabCommandClass::Execute(int key) const
+{
+	if (Map.Column[1].FUN_006ABAC0()) {
+		Map.SetTab(1);
+		BuildingClass * building = FUN_007342B0();
+		if (building != NULL) {
+			PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
+		}
+	}
+}
+
+inline char const * SetInfantryTabCommandClass::Get_Unique_Name(void) const
+{
+	return "InfantryTab";
+}
+
+inline wchar_t const * SetInfantryTabCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_INFANTRY_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x185E);
+}
+
+inline wchar_t const * SetInfantryTabCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1860);
+}
+
+inline wchar_t const * SetInfantryTabCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_INFANTRY_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1862);
+}
+
+inline void SetInfantryTabCommandClass::Execute(int key) const
+{
+	if (Map.Column[2].FUN_006ABAC0()) {
+		Map.SetTab(2);
+	}
+}
+
+inline char const * SetUnitTabCommandClass::Get_Unique_Name(void) const
+{
+	return "UnitTab";
+}
+
+inline wchar_t const * SetUnitTabCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_UNIT_TAB", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1873);
+}
+
+inline wchar_t const * SetUnitTabCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1875);
+}
+
+inline wchar_t const * SetUnitTabCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_UNIT_TAB_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1877);
+}
+
+inline void SetUnitTabCommandClass::Execute(int key) const
+{
+	if (Map.Column[3].FUN_006ABAC0()) {
+		Map.SetTab(3);
+	}
+}
 
 class SelectTeamCommandClass : public CommandClass
 {
@@ -3097,934 +3476,943 @@ class TauntCommandClass : public CommandClass
 		int Team;
 };
 
-class NextObjectCommandClass : public CommandClass
+inline char const * NextObjectCommandClass::Get_Unique_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "NextObject";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_NEXT_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x197E);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1980);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_NEXT_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1982);
-		}
-		virtual void Execute(int key) const
-		{
-			Map.Power_Mode_Control(0);
-			Map.Waypoint_Mode_Control(0, false);
-			Map.Repair_Mode_Control(0);
-			Map.Sell_Mode_Control(0);
-			ObjectClass * obj = Map.Next_Object(CurrentObject.Count() ? CurrentObject[0] : NULL);
-			if (obj != NULL) {
-				Unselect_All();
-				obj->Select();
-				Map.Center_Map();
-				Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
-			}
-		}
-};
+	return "NextObject";
+}
 
-class PlanningModeCommandClass : public CommandClass
+inline wchar_t const * NextObjectCommandClass::Get_Display_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "PlanningMode";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("Cmnd:PlanningMode", NULL, "D:\\ra2mdpost\\Init.CPP", 0x19B4);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x19B6);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("Cmnd:PlanningModeDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x19B8);
-		}
-		virtual bool PreventCombinationOverride(int key) const
-		{
-			return (key & WWKEY_SHIFT_BIT) || (key & WWKEY_CTRL_BIT) || (key & WWKEY_ALT_BIT);
-		}
-		virtual bool ExtraTriggerCondition(int key) const
-		{
-			return true;
-		}
-		virtual bool Unknown1C(int key) const
-		{
-			return !(key & WWKEY_RLS_BIT);
-		}
-		virtual void Execute(int key) const
-		{
-			if (key & WWKEY_RLS_BIT) {
-				Command_Planning_Mode_Off(false);
-			} else {
-				Command_Planning_Mode_On(false);
-			}
-		}
-};
+	return StringTable::LoadString("TXT_NEXT_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x197E);
+}
 
-class CombatantSelectCommandClass : public CommandClass
+inline wchar_t const * NextObjectCommandClass::Get_Category(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "CombatantSelect";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("Cmnd:CombatantSelect", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A08);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A0A);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("Cmnd:CombatantSelectDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A0C);
-		}
-		virtual bool PreventCombinationOverride(int key) const
-		{
-			return (key & WWKEY_SHIFT_BIT) != 0;
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00732280((key & WWKEY_SHIFT_BIT) == 0);
-		}
-};
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1980);
+}
 
-class TypeSelectCommandClass : public CommandClass
+inline wchar_t const * NextObjectCommandClass::Get_Description(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "TypeSelect";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("Cmnd:TypeSelect", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A22);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A24);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("Cmnd:TypeSelectDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A26);
-		}
-		virtual bool PreventCombinationOverride(int key) const
-		{
-			return (key & WWKEY_SHIFT_BIT) != 0;
-		}
-		virtual bool ExtraTriggerCondition(int key) const
-		{
-			return true;
-		}
-		virtual bool Unknown1C(int key) const
-		{
-			return !(key & WWKEY_RLS_BIT);
-		}
-		virtual void Execute(int key) const
-		{
-			if (key & WWKEY_RLS_BIT) {
-				Type_Select_Key_Up();
-			} else {
-				Type_Select_Key_Down();
-			}
-		}
-};
+	return StringTable::LoadString("TXT_NEXT_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1982);
+}
 
-class HealthNavCommandClass : public CommandClass
+inline void NextObjectCommandClass::Execute(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "HealthNav";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("Cmnd:HealthNavigation", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A48);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A4A);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("Cmnd:HealthNavigationDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A4C);
-		}
-		virtual bool PreventCombinationOverride(int key) const
-		{
-			return (key & WWKEY_SHIFT_BIT) != 0;
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00733380((key & WWKEY_SHIFT_BIT) == 0);
-		}
-};
+	Map.Power_Mode_Control(0);
+	Map.Waypoint_Mode_Control(0, false);
+	Map.Repair_Mode_Control(0);
+	Map.Sell_Mode_Control(0);
+	ObjectClass * obj = Map.Next_Object(CurrentObject.Count() ? CurrentObject[0] : NULL);
+	if (obj != NULL) {
+		Unselect_All();
+		obj->Select();
+		Map.Center_Map();
+		Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+	}
+}
 
-class VeterancyNavCommandClass : public CommandClass
+inline char const * PlanningModeCommandClass::Get_Unique_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "VeterancyNav";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("Cmnd:VetNavigation", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A62);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A64);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("Cmnd:VetNavigationDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A66);
-		}
-		virtual bool PreventCombinationOverride(int key) const
-		{
-			return (key & WWKEY_SHIFT_BIT) != 0;
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_007336C0((key & WWKEY_SHIFT_BIT) == 0);
-		}
-};
+	return "PlanningMode";
+}
 
-class PrevObjectCommandClass : public CommandClass
+inline wchar_t const * PlanningModeCommandClass::Get_Display_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "PreviousObject";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_PREV_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AA1);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AA3);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_PREV_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AA5);
-		}
-		virtual void Execute(int key) const
-		{
-			Map.Power_Mode_Control(0);
-			Map.Waypoint_Mode_Control(0, false);
-			Map.Repair_Mode_Control(0);
-			Map.Sell_Mode_Control(0);
-			ObjectClass * obj = Map.Prev_Object(CurrentObject.Count() ? CurrentObject[0] : NULL);
-			if (obj != NULL) {
-				Unselect_All();
-				obj->Select();
-				Map.Center_Map();
-				Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
-			}
-		}
-};
+	return StringTable::LoadString("Cmnd:PlanningMode", NULL, "D:\\ra2mdpost\\Init.CPP", 0x19B4);
+}
 
-class StopCommandClass : public CommandClass
+inline wchar_t const * PlanningModeCommandClass::Get_Category(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "StopObject";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_STOP_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ACA);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ACC);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_STOP_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ACE);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00730EA0();
-		}
-};
+	return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x19B6);
+}
 
-class AllToCheerCommandClass : public CommandClass
+inline wchar_t const * PlanningModeCommandClass::Get_Description(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "AllToCheer";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("Cmnd:AllCheer", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ADC);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ADE);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("Cmnd:AllCheerDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AE0);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00730F30();
-		}
-};
+	return StringTable::LoadString("Cmnd:PlanningModeDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x19B8);
+}
 
-class DeployCommandClass : public CommandClass
+inline bool PlanningModeCommandClass::PreventCombinationOverride(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "DeployObject";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_DEPLOY_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AF7);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AF9);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_DEPLOY_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AFB);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00730AF0();
-		}
-};
+	return (key & WWKEY_SHIFT_BIT) || (key & WWKEY_CTRL_BIT) || (key & WWKEY_ALT_BIT);
+}
 
-class GuardCommandClass : public CommandClass
+inline bool PlanningModeCommandClass::ExtraTriggerCondition(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "GuardObject";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_GUARD", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B13);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B15);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_GUARD_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B17);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00730D60();
-		}
-};
+	return true;
+}
 
-class ScatterCommandClass : public CommandClass
+inline bool PlanningModeCommandClass::Unknown1C(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "ScatterObject";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SCATTER", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B30);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B32);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SCATTER_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B34);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00730FE0();
-		}
-};
+	return !(key & WWKEY_RLS_BIT);
+}
 
-class CenterViewCommandClass : public CommandClass
+inline void PlanningModeCommandClass::Execute(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "CenterView";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_CENTER_VIEW", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B4B);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B4D);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_CENTER_VIEW_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B4F);
-		}
-		virtual void Execute(int key) const
-		{
-			if (CurrentObject.Count() > 0) {
-				Map.Center_Map();
-				Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
-			}
-		}
-};
+	if (key & WWKEY_RLS_BIT) {
+		Command_Planning_Mode_Off(false);
+	} else {
+		Command_Planning_Mode_On(false);
+	}
+}
 
-class CenterBaseCommandClass : public CommandClass
+inline char const * CombatantSelectCommandClass::Get_Unique_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "CenterBase";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_CENTER_BASE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B6A);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B6C);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_CENTER_BASE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B6E);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_007315A0();
-		}
-};
+	return "CombatantSelect";
+}
 
-class AllianceCommandClass : public CommandClass
+inline wchar_t const * CombatantSelectCommandClass::Get_Display_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "ToggleAlliance";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_ALLIANCE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B85);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B87);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_ALLIANCE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B89);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_007318F0();
-		}
-};
+	return StringTable::LoadString("Cmnd:CombatantSelect", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A08);
+}
 
-class ToggleRepairCommandClass : public CommandClass
+inline wchar_t const * CombatantSelectCommandClass::Get_Category(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "ToggleRepair";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_REPAIR_MODE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BBF);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BC1);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_REPAIR_MODE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BC3);
-		}
-		virtual void Execute(int key) const
-		{
-			Map.Repair_Mode_Control(-1);
-		}
-};
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A0A);
+}
 
-class ToggleSellCommandClass : public CommandClass
+inline wchar_t const * CombatantSelectCommandClass::Get_Description(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "ToggleSell";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SELL_MODE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BD9);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BDB);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SELL_MODE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BDD);
-		}
-		virtual void Execute(int key) const
-		{
-			Map.Sell_Mode_Control(-1);
-		}
-};
+	return StringTable::LoadString("Cmnd:CombatantSelectDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A0C);
+}
 
-class BeaconPlacementCommandClass : public CommandClass
+inline bool CombatantSelectCommandClass::PreventCombinationOverride(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "PlaceBeacon";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_PLACE_BEACON", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C04);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C06);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_PLACE_BEACON_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C08);
-		}
-		virtual void Execute(int key) const
-		{
-			if (Session.Type != GAME_NORMAL && Session.Type != 5) {
-				Command_Beacon();
-			}
-		}
-};
+	return (key & WWKEY_SHIFT_BIT) != 0;
+}
 
-class CenterREventCommandClass : public CommandClass
+inline void CombatantSelectCommandClass::Execute(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "CenterOnRadarEvent";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_RADAR_EVENT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C1B);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C1D);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_RADAR_EVENT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C1F);
-		}
-		virtual void Execute(int key) const
-		{
-			FUN_00734120();
-		}
-};
+	FUN_00732280((key & WWKEY_SHIFT_BIT) == 0);
+}
 
-class SidebarUpCommandClass : public CommandClass
+inline char const * TypeSelectCommandClass::Get_Unique_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "SidebarUp";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SIDEBAR_UP", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C51);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C53);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SIDEBAR_UP_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C55);
-		}
-		virtual void Execute(int key) const
-		{
-			Map.Scroll(true, -1);
-		}
-};
+	return "TypeSelect";
+}
 
-class SidebarDownCommandClass : public CommandClass
+inline wchar_t const * TypeSelectCommandClass::Get_Display_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "SidebarDown";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SIDEBAR_DOWN", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1CDD);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1CDF);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SIDEBAR_DOWN_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1CE1);
-		}
-		virtual void Execute(int key) const
-		{
-			Map.Scroll(false, -1);
-		}
-};
+	return StringTable::LoadString("Cmnd:TypeSelect", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A22);
+}
 
-class OptionsCommandClass : public CommandClass
+inline wchar_t const * TypeSelectCommandClass::Get_Category(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "Options";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_OPTIONS", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1D6A);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1D6C);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_OPTIONS_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1D6E);
-		}
-		virtual void Execute(int key) const
-		{
-			Queue_Options();
-		}
-};
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A24);
+}
 
-class View1CommandClass : public CommandClass
+inline wchar_t const * TypeSelectCommandClass::Get_Description(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "View1";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK1", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E1B);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E1D);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK1_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E1F);
-		}
-		virtual void Execute(int key) const
-		{
-			Coord coord(Scen->Views[0]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
-		}
-};
+	return StringTable::LoadString("Cmnd:TypeSelectDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A26);
+}
 
-class View2CommandClass : public CommandClass
+inline bool TypeSelectCommandClass::PreventCombinationOverride(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "View2";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK2", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E3F);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E41);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK2_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E43);
-		}
-		virtual void Execute(int key) const
-		{
-			Coord coord(Scen->Views[1]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
-		}
-};
+	return (key & WWKEY_SHIFT_BIT) != 0;
+}
 
-class View3CommandClass : public CommandClass
+inline bool TypeSelectCommandClass::ExtraTriggerCondition(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "View3";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK3", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E63);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E65);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK3_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E67);
-		}
-		virtual void Execute(int key) const
-		{
-			Coord coord(Scen->Views[2]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
-		}
-};
+	return true;
+}
 
-class View4CommandClass : public CommandClass
+inline bool TypeSelectCommandClass::Unknown1C(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "View4";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK4", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E87);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E89);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_VIEW_BOOKMARK4_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E8B);
-		}
-		virtual void Execute(int key) const
-		{
-			Coord coord(Scen->Views[3]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
-		}
-};
+	return !(key & WWKEY_RLS_BIT);
+}
 
-class SetView1CommandClass : public CommandClass
+inline void TypeSelectCommandClass::Execute(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "SetView1";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK1", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EAB);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EAD);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK1_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EAF);
-		}
-		virtual void Execute(int key) const
-		{
-			Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
-			Scen->Views[0] = TacticalMap->Pixel_To_Cell(pixel);
-		}
-};
+	if (key & WWKEY_RLS_BIT) {
+		Type_Select_Key_Up();
+	} else {
+		Type_Select_Key_Down();
+	}
+}
 
-class SetView2CommandClass : public CommandClass
+inline char const * HealthNavCommandClass::Get_Unique_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "SetView2";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK2", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EC6);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EC8);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK2_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ECA);
-		}
-		virtual void Execute(int key) const
-		{
-			Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
-			Scen->Views[1] = TacticalMap->Pixel_To_Cell(pixel);
-		}
-};
+	return "HealthNav";
+}
 
-class SetView3CommandClass : public CommandClass
+inline wchar_t const * HealthNavCommandClass::Get_Display_Name(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "SetView3";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK3", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EE1);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EE3);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK3_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EE5);
-		}
-		virtual void Execute(int key) const
-		{
-			Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
-			Scen->Views[2] = TacticalMap->Pixel_To_Cell(pixel);
-		}
-};
+	return StringTable::LoadString("Cmnd:HealthNavigation", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A48);
+}
 
-class SetView4CommandClass : public CommandClass
+inline wchar_t const * HealthNavCommandClass::Get_Category(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "SetView4";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK4", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EFC);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EFE);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_SET_BOOKMARK4_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F00);
-		}
-		virtual void Execute(int key) const
-		{
-			Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
-			Scen->Views[3] = TacticalMap->Pixel_To_Cell(pixel);
-		}
-};
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A4A);
+}
 
-class FollowCommandClass : public CommandClass
+inline wchar_t const * HealthNavCommandClass::Get_Description(void) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "Follow";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return StringTable::LoadString("TXT_FOLLOW", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F17);
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F19);
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return StringTable::LoadString("TXT_FOLLOW_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F1B);
-		}
-		virtual void Execute(int key) const
-		{
-			if (CurrentObject.Count() != 0 && Map.Object_To_Follow() == NULL) {
-				Map.Set_To_Follow(CurrentObject[0]);
-			} else {
-				Map.Break_Follow_Mode();
-			}
-		}
-};
+	return StringTable::LoadString("Cmnd:HealthNavigationDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A4C);
+}
 
-class MultiplayerDebugCommandClass : public CommandClass
+inline bool HealthNavCommandClass::PreventCombinationOverride(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "MultiplayerDebug";
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return L"Debug";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return L"Multiplayer debug info";
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return L"Turns multiplayer debug on or off.";
-		}
-		virtual void Execute(int key) const
-		{
-			if (Session.EnableMultiplayerDebug) {
-				Session.DrawMPDebugStats = !Session.DrawMPDebugStats;
-			}
-		}
-};
+	return (key & WWKEY_SHIFT_BIT) != 0;
+}
 
-class MultiplayerSyncCommandClass : public CommandClass
+inline void HealthNavCommandClass::Execute(int key) const
 {
-	public:
-		virtual char const * Get_Unique_Name(void) const
-		{
-			return "ExtraSyncChecking";
-		}
-		virtual wchar_t const * Get_Category(void) const
-		{
-			return L"Debug";
-		}
-		virtual wchar_t const * Get_Display_Name(void) const
-		{
-			return L"Game sync logging";
-		}
-		virtual wchar_t const * Get_Description(void) const
-		{
-			return L"Turns extra game sync logging on or off.";
-		}
-		virtual void Execute(int key) const
-		{
-			Game::EnableMPSyncDebug = !Game::EnableMPSyncDebug;
-			if (Game::EnableMPSyncDebug) {
-				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info ON"), 3, TextPrintType(0x4046), 0x96, false);
-			} else {
-				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info OFF"), 3, TextPrintType(0x4046), 0x96, false);
-			}
-		}
-};
+	FUN_00733380((key & WWKEY_SHIFT_BIT) == 0);
+}
+
+inline char const * VeterancyNavCommandClass::Get_Unique_Name(void) const
+{
+	return "VeterancyNav";
+}
+
+inline wchar_t const * VeterancyNavCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("Cmnd:VetNavigation", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A62);
+}
+
+inline wchar_t const * VeterancyNavCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A64);
+}
+
+inline wchar_t const * VeterancyNavCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("Cmnd:VetNavigationDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1A66);
+}
+
+inline bool VeterancyNavCommandClass::PreventCombinationOverride(int key) const
+{
+	return (key & WWKEY_SHIFT_BIT) != 0;
+}
+
+inline void VeterancyNavCommandClass::Execute(int key) const
+{
+	FUN_007336C0((key & WWKEY_SHIFT_BIT) == 0);
+}
+
+inline char const * PrevObjectCommandClass::Get_Unique_Name(void) const
+{
+	return "PreviousObject";
+}
+
+inline wchar_t const * PrevObjectCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_PREV_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AA1);
+}
+
+inline wchar_t const * PrevObjectCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AA3);
+}
+
+inline wchar_t const * PrevObjectCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_PREV_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AA5);
+}
+
+inline void PrevObjectCommandClass::Execute(int key) const
+{
+	Map.Power_Mode_Control(0);
+	Map.Waypoint_Mode_Control(0, false);
+	Map.Repair_Mode_Control(0);
+	Map.Sell_Mode_Control(0);
+	ObjectClass * obj = Map.Prev_Object(CurrentObject.Count() ? CurrentObject[0] : NULL);
+	if (obj != NULL) {
+		Unselect_All();
+		obj->Select();
+		Map.Center_Map();
+		Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+	}
+}
+
+inline char const * StopCommandClass::Get_Unique_Name(void) const
+{
+	return "StopObject";
+}
+
+inline wchar_t const * StopCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_STOP_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ACA);
+}
+
+inline wchar_t const * StopCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ACC);
+}
+
+inline wchar_t const * StopCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_STOP_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ACE);
+}
+
+inline void StopCommandClass::Execute(int key) const
+{
+	FUN_00730EA0();
+}
+
+inline char const * AllToCheerCommandClass::Get_Unique_Name(void) const
+{
+	return "AllToCheer";
+}
+
+inline wchar_t const * AllToCheerCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("Cmnd:AllCheer", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ADC);
+}
+
+inline wchar_t const * AllToCheerCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ADE);
+}
+
+inline wchar_t const * AllToCheerCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("Cmnd:AllCheerDesc", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AE0);
+}
+
+inline void AllToCheerCommandClass::Execute(int key) const
+{
+	FUN_00730F30();
+}
+
+inline char const * DeployCommandClass::Get_Unique_Name(void) const
+{
+	return "DeployObject";
+}
+
+inline wchar_t const * DeployCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_DEPLOY_OBJECT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AF7);
+}
+
+inline wchar_t const * DeployCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AF9);
+}
+
+inline wchar_t const * DeployCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_DEPLOY_OBJECT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1AFB);
+}
+
+inline void DeployCommandClass::Execute(int key) const
+{
+	FUN_00730AF0();
+}
+
+inline char const * GuardCommandClass::Get_Unique_Name(void) const
+{
+	return "GuardObject";
+}
+
+inline wchar_t const * GuardCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_GUARD", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B13);
+}
+
+inline wchar_t const * GuardCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B15);
+}
+
+inline wchar_t const * GuardCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_GUARD_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B17);
+}
+
+inline void GuardCommandClass::Execute(int key) const
+{
+	FUN_00730D60();
+}
+
+inline char const * ScatterCommandClass::Get_Unique_Name(void) const
+{
+	return "ScatterObject";
+}
+
+inline wchar_t const * ScatterCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SCATTER", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B30);
+}
+
+inline wchar_t const * ScatterCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B32);
+}
+
+inline wchar_t const * ScatterCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SCATTER_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B34);
+}
+
+inline void ScatterCommandClass::Execute(int key) const
+{
+	FUN_00730FE0();
+}
+
+inline char const * CenterViewCommandClass::Get_Unique_Name(void) const
+{
+	return "CenterView";
+}
+
+inline wchar_t const * CenterViewCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_CENTER_VIEW", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B4B);
+}
+
+inline wchar_t const * CenterViewCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B4D);
+}
+
+inline wchar_t const * CenterViewCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_CENTER_VIEW_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B4F);
+}
+
+inline void CenterViewCommandClass::Execute(int key) const
+{
+	if (CurrentObject.Count() > 0) {
+		Map.Center_Map();
+		Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+	}
+}
+
+inline char const * CenterBaseCommandClass::Get_Unique_Name(void) const
+{
+	return "CenterBase";
+}
+
+inline wchar_t const * CenterBaseCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_CENTER_BASE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B6A);
+}
+
+inline wchar_t const * CenterBaseCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_SELECTION", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B6C);
+}
+
+inline wchar_t const * CenterBaseCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_CENTER_BASE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B6E);
+}
+
+inline void CenterBaseCommandClass::Execute(int key) const
+{
+	FUN_007315A0();
+}
+
+inline char const * AllianceCommandClass::Get_Unique_Name(void) const
+{
+	return "ToggleAlliance";
+}
+
+inline wchar_t const * AllianceCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_ALLIANCE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B85);
+}
+
+inline wchar_t const * AllianceCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_CONTROL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B87);
+}
+
+inline wchar_t const * AllianceCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_ALLIANCE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1B89);
+}
+
+inline void AllianceCommandClass::Execute(int key) const
+{
+	FUN_007318F0();
+}
+
+inline char const * ToggleRepairCommandClass::Get_Unique_Name(void) const
+{
+	return "ToggleRepair";
+}
+
+inline wchar_t const * ToggleRepairCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_REPAIR_MODE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BBF);
+}
+
+inline wchar_t const * ToggleRepairCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BC1);
+}
+
+inline wchar_t const * ToggleRepairCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_REPAIR_MODE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BC3);
+}
+
+inline void ToggleRepairCommandClass::Execute(int key) const
+{
+	Map.Repair_Mode_Control(-1);
+}
+
+inline char const * ToggleSellCommandClass::Get_Unique_Name(void) const
+{
+	return "ToggleSell";
+}
+
+inline wchar_t const * ToggleSellCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SELL_MODE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BD9);
+}
+
+inline wchar_t const * ToggleSellCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BDB);
+}
+
+inline wchar_t const * ToggleSellCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SELL_MODE_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1BDD);
+}
+
+inline void ToggleSellCommandClass::Execute(int key) const
+{
+	Map.Sell_Mode_Control(-1);
+}
+
+inline char const * BeaconPlacementCommandClass::Get_Unique_Name(void) const
+{
+	return "PlaceBeacon";
+}
+
+inline wchar_t const * BeaconPlacementCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_PLACE_BEACON", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C04);
+}
+
+inline wchar_t const * BeaconPlacementCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C06);
+}
+
+inline wchar_t const * BeaconPlacementCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_PLACE_BEACON_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C08);
+}
+
+inline void BeaconPlacementCommandClass::Execute(int key) const
+{
+	if (Session.Type != GAME_NORMAL && Session.Type != 5) {
+		Command_Beacon();
+	}
+}
+
+inline char const * CenterREventCommandClass::Get_Unique_Name(void) const
+{
+	return "CenterOnRadarEvent";
+}
+
+inline wchar_t const * CenterREventCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_RADAR_EVENT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C1B);
+}
+
+inline wchar_t const * CenterREventCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C1D);
+}
+
+inline wchar_t const * CenterREventCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_RADAR_EVENT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C1F);
+}
+
+inline void CenterREventCommandClass::Execute(int key) const
+{
+	FUN_00734120();
+}
+
+inline char const * SidebarUpCommandClass::Get_Unique_Name(void) const
+{
+	return "SidebarUp";
+}
+
+inline wchar_t const * SidebarUpCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SIDEBAR_UP", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C51);
+}
+
+inline wchar_t const * SidebarUpCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C53);
+}
+
+inline wchar_t const * SidebarUpCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SIDEBAR_UP_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1C55);
+}
+
+inline void SidebarUpCommandClass::Execute(int key) const
+{
+	Map.Scroll(true, -1);
+}
+
+inline char const * SidebarDownCommandClass::Get_Unique_Name(void) const
+{
+	return "SidebarDown";
+}
+
+inline wchar_t const * SidebarDownCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SIDEBAR_DOWN", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1CDD);
+}
+
+inline wchar_t const * SidebarDownCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1CDF);
+}
+
+inline wchar_t const * SidebarDownCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SIDEBAR_DOWN_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1CE1);
+}
+
+inline void SidebarDownCommandClass::Execute(int key) const
+{
+	Map.Scroll(false, -1);
+}
+
+inline char const * OptionsCommandClass::Get_Unique_Name(void) const
+{
+	return "Options";
+}
+
+inline wchar_t const * OptionsCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_OPTIONS", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1D6A);
+}
+
+inline wchar_t const * OptionsCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1D6C);
+}
+
+inline wchar_t const * OptionsCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_OPTIONS_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1D6E);
+}
+
+inline void OptionsCommandClass::Execute(int key) const
+{
+	Queue_Options();
+}
+
+inline char const * View1CommandClass::Get_Unique_Name(void) const
+{
+	return "View1";
+}
+
+inline wchar_t const * View1CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK1", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E1B);
+}
+
+inline wchar_t const * View1CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E1D);
+}
+
+inline wchar_t const * View1CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK1_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E1F);
+}
+
+inline void View1CommandClass::Execute(int key) const
+{
+	Coord coord(Scen->Views[0]);
+	coord.Z = Map.Get_Height_GL(coord);
+	TacticalMap->Set_Tactical_Position(coord);
+	if (Map.PendingObject) {
+		Map.Set_Cursor_Pos();
+	}
+}
+
+inline char const * View2CommandClass::Get_Unique_Name(void) const
+{
+	return "View2";
+}
+
+inline wchar_t const * View2CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK2", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E3F);
+}
+
+inline wchar_t const * View2CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E41);
+}
+
+inline wchar_t const * View2CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK2_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E43);
+}
+
+inline void View2CommandClass::Execute(int key) const
+{
+	Coord coord(Scen->Views[1]);
+	coord.Z = Map.Get_Height_GL(coord);
+	TacticalMap->Set_Tactical_Position(coord);
+	if (Map.PendingObject) {
+		Map.Set_Cursor_Pos();
+	}
+}
+
+inline char const * View3CommandClass::Get_Unique_Name(void) const
+{
+	return "View3";
+}
+
+inline wchar_t const * View3CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK3", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E63);
+}
+
+inline wchar_t const * View3CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E65);
+}
+
+inline wchar_t const * View3CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK3_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E67);
+}
+
+inline void View3CommandClass::Execute(int key) const
+{
+	Coord coord(Scen->Views[2]);
+	coord.Z = Map.Get_Height_GL(coord);
+	TacticalMap->Set_Tactical_Position(coord);
+	if (Map.PendingObject) {
+		Map.Set_Cursor_Pos();
+	}
+}
+
+inline char const * View4CommandClass::Get_Unique_Name(void) const
+{
+	return "View4";
+}
+
+inline wchar_t const * View4CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK4", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E87);
+}
+
+inline wchar_t const * View4CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E89);
+}
+
+inline wchar_t const * View4CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_VIEW_BOOKMARK4_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1E8B);
+}
+
+inline void View4CommandClass::Execute(int key) const
+{
+	Coord coord(Scen->Views[3]);
+	coord.Z = Map.Get_Height_GL(coord);
+	TacticalMap->Set_Tactical_Position(coord);
+	if (Map.PendingObject) {
+		Map.Set_Cursor_Pos();
+	}
+}
+
+inline char const * SetView1CommandClass::Get_Unique_Name(void) const
+{
+	return "SetView1";
+}
+
+inline wchar_t const * SetView1CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK1", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EAB);
+}
+
+inline wchar_t const * SetView1CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EAD);
+}
+
+inline wchar_t const * SetView1CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK1_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EAF);
+}
+
+inline void SetView1CommandClass::Execute(int key) const
+{
+	Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
+	Scen->Views[0] = TacticalMap->Pixel_To_Cell(pixel);
+}
+
+inline char const * SetView2CommandClass::Get_Unique_Name(void) const
+{
+	return "SetView2";
+}
+
+inline wchar_t const * SetView2CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK2", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EC6);
+}
+
+inline wchar_t const * SetView2CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EC8);
+}
+
+inline wchar_t const * SetView2CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK2_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1ECA);
+}
+
+inline void SetView2CommandClass::Execute(int key) const
+{
+	Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
+	Scen->Views[1] = TacticalMap->Pixel_To_Cell(pixel);
+}
+
+inline char const * SetView3CommandClass::Get_Unique_Name(void) const
+{
+	return "SetView3";
+}
+
+inline wchar_t const * SetView3CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK3", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EE1);
+}
+
+inline wchar_t const * SetView3CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EE3);
+}
+
+inline wchar_t const * SetView3CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK3_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EE5);
+}
+
+inline void SetView3CommandClass::Execute(int key) const
+{
+	Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
+	Scen->Views[2] = TacticalMap->Pixel_To_Cell(pixel);
+}
+
+inline char const * SetView4CommandClass::Get_Unique_Name(void) const
+{
+	return "SetView4";
+}
+
+inline wchar_t const * SetView4CommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK4", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EFC);
+}
+
+inline wchar_t const * SetView4CommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1EFE);
+}
+
+inline wchar_t const * SetView4CommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_SET_BOOKMARK4_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F00);
+}
+
+inline void SetView4CommandClass::Execute(int key) const
+{
+	Point2D pixel = TacticalMap->Get_Relative_Tactical_Position();
+	Scen->Views[3] = TacticalMap->Pixel_To_Cell(pixel);
+}
+
+inline char const * FollowCommandClass::Get_Unique_Name(void) const
+{
+	return "Follow";
+}
+
+inline wchar_t const * FollowCommandClass::Get_Display_Name(void) const
+{
+	return StringTable::LoadString("TXT_FOLLOW", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F17);
+}
+
+inline wchar_t const * FollowCommandClass::Get_Category(void) const
+{
+	return StringTable::LoadString("TXT_INTERFACE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F19);
+}
+
+inline wchar_t const * FollowCommandClass::Get_Description(void) const
+{
+	return StringTable::LoadString("TXT_FOLLOW_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1F1B);
+}
+
+inline void FollowCommandClass::Execute(int key) const
+{
+	if (CurrentObject.Count() != 0 && Map.Object_To_Follow() == NULL) {
+		Map.Set_To_Follow(CurrentObject[0]);
+	} else {
+		Map.Break_Follow_Mode();
+	}
+}
+
+inline char const * MultiplayerDebugCommandClass::Get_Unique_Name(void) const
+{
+	return "MultiplayerDebug";
+}
+
+inline wchar_t const * MultiplayerDebugCommandClass::Get_Category(void) const
+{
+	return L"Debug";
+}
+
+inline wchar_t const * MultiplayerDebugCommandClass::Get_Display_Name(void) const
+{
+	return L"Multiplayer debug info";
+}
+
+inline wchar_t const * MultiplayerDebugCommandClass::Get_Description(void) const
+{
+	return L"Turns multiplayer debug on or off.";
+}
+
+inline void MultiplayerDebugCommandClass::Execute(int key) const
+{
+	if (Session.EnableMultiplayerDebug) {
+		Session.DrawMPDebugStats = !Session.DrawMPDebugStats;
+	}
+}
+
+inline char const * MultiplayerSyncCommandClass::Get_Unique_Name(void) const
+{
+	return "ExtraSyncChecking";
+}
+
+inline wchar_t const * MultiplayerSyncCommandClass::Get_Category(void) const
+{
+	return L"Debug";
+}
+
+inline wchar_t const * MultiplayerSyncCommandClass::Get_Display_Name(void) const
+{
+	return L"Game sync logging";
+}
+
+inline wchar_t const * MultiplayerSyncCommandClass::Get_Description(void) const
+{
+	return L"Turns extra game sync logging on or off.";
+}
+
+inline void MultiplayerSyncCommandClass::Execute(int key) const
+{
+	Game::EnableMPSyncDebug = !Game::EnableMPSyncDebug;
+	if (Game::EnableMPSyncDebug) {
+		Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info ON"), 3, TextPrintType(0x4046), 0x96, false);
+	} else {
+		Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info OFF"), 3, TextPrintType(0x4046), 0x96, false);
+	}
+}
 
 class ScreenCaptureCommandClass : public CommandClass
 {
