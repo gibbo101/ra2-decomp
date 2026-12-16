@@ -7,7 +7,6 @@
 #include "abstract.h"
 #include "coord.h"
 #include "vector.h"
-#include "anim.h"
 #include "notify.h"
 #include "ftimer.h"
 #include "timer.h"

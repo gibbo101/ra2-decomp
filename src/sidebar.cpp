@@ -50,6 +50,7 @@
 #include "cast.h"
 #undef LoadString
 #include "stringtable.h"
+#include "anim.h"
 #include "super.h"
 #include "suprtype.h"
 #include "surface.h"

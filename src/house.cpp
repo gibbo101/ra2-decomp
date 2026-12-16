@@ -12,6 +12,7 @@
 #include "velocity.h"
 #include "geometry.h"
 #include "fastmath.h"
+#include "houseai.h"
 #include "_house.h"
 #include "techtype.h"
 #include "cpoint.h"
@@ -23,6 +24,7 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
+#include "anim.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "app.h"
@@ -66,8 +68,6 @@
 #include "slavemgr.h"
 #include "stringtable.h"
 #include "sun.h"
-#include "super.h"
-#include "suprtype.h"
 #include "surface.h"
 #include "swizzle.h"
 #include "tactical.h"
@@ -79,7 +79,6 @@
 #include "trigtype.h"
 #include "unit.h"
 #include "unittype.h"
-#include "vector.h"
 #include "vein.h"
 #include "voc.h"
 #include "vox.h"
@@ -489,7 +488,7 @@ bool HouseClass::Can_Make_Money(void)
 	bool hasdest = CountResourceDestinations > 0;
 	bool hasgath = CountResourceGatherers > 0;
 	bool haswf = CountWarfactories > 0;
-	bool hascy = ConYards.Count() > 0;
+	bool hascy = Has_Construction_Yard(ConYards);
 
 	if (AUQuantity.Value(Get_First_Ownable(Rule->BaseUnit)->HeapID)) {
 		hascy = true;
@@ -887,7 +886,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 		if (!Session.Options.SWAllowed && ttype->Fetch_RTTI() == RTTI_BUILDINGTYPE) {
 			BuildingTypeClass const * btype = (BuildingTypeClass const *)ttype;
 			if (btype->SuperWeapon != -1) {
-				if (!Rule->BuildTech.Is_In_List(btype) && SuperWeapon[btype->SuperWeapon]->Class->DisableableFromShell) return(0);
+				if (!Rule->BuildTech.Is_In_List(btype) && Is_Disableable_From_Shell(SuperWeapon, btype->SuperWeapon)) return(0);
 			}
 		}
 
@@ -2112,7 +2111,7 @@ void HouseClass::FUN_004FAF00(SuperClass * super, Cell const * cell)
 		int probability = Rule->AISuperDefenseProbability[Difficulty];
 		if (Random_Pick(0, 99) > probability) return;
 
-		if (ConYards.Count() > 0) {
+		if (Has_Construction_Yard(ConYards)) {
 			PreferredDefensiveCell = ConYards[0]->Center_Coord().As_Cell();
 			PreferredDefensiveCellStartTime = Frame;
 		} else {
@@ -5674,7 +5673,7 @@ TechnoTypeClass const * HouseClass::FirstBuildableFromArray(DynamicVectorClass<B
 						if (Rule->BuildTech.Is_In_List(b)) {
 							return(b);
 						}
-						if (!SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
+						if (!Is_Disableable_From_Shell(SuperWeapon, b->SuperWeapon)) {
 							return(b);
 						}
 					}
@@ -5782,7 +5781,7 @@ void HouseClass::Make_Base_Nodes(void)
 			continue;
 		}
 		if (!Session.Options.SWAllowed && b->SuperWeapon != -1) {
-			if (!Rule->BuildTech.Is_In_List(b) && SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
+			if (!Rule->BuildTech.Is_In_List(b) && Is_Disableable_From_Shell(SuperWeapon, b->SuperWeapon)) {
 				continue;
 			}
 		}
@@ -7463,7 +7462,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 					}
 				}
 
-				if (SuperWeapon[s]->Class->DisableableFromShell &&
+				if (Is_Disableable_From_Shell(SuperWeapon, s) &&
 					!Session.Options.SWAllowed) {
 					present = false;
 				}
@@ -7536,7 +7535,7 @@ void HouseClass::AISupers(void)
 						if (found) break;
 					}
 				}
-				if (SuperWeapon[s]->Class->DisableableFromShell && !Session.Options.SWAllowed) continue;
+				if (Is_Disableable_From_Shell(SuperWeapon, s) && !Session.Options.SWAllowed) continue;
 				if (found) {
 					SuperWeapon[s]->Grant(false, this == PlayerPtr, Power_Fraction() < 1.0);
 					if (this == PlayerPtr) {
