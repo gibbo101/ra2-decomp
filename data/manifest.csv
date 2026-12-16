@@ -17764,7 +17764,7 @@ address,size,symbol,source,sha256
 0x00767BF0,32,??1History@WorldDominationTour@@UAE@XZ,src/wdthistory.cpp,bb5e5f82ef7d5543d34fee0f15c92ce12d3ad77b86a144ed2c1775fb6b311b9c
 0x00767C10,52,??_GHistory@WorldDominationTour@@UAEPAXI@Z,src/wdthistory.cpp,313ce6ef4daa6e5cb8d0bbcec9ca9b7684a6f6389ce7ed198e15b8d621301f7a
 0x00767C50,36,??_G?$rc_ptr@VWDTState@@@@UAEPAXI@Z,src/wdthistory.cpp,28015c065401bf7348782d675708eef35b787d387ab21c79312833df14112e3d
-0x00767C80,23,_$E3,src/wdtmap.cpp,6e758b827a820b2aaa5281bc1f46f07ccac60877ba1fa36c051ba6394543f779
+0x00767C80,23,_$E2,src/wdtmap.cpp,6e758b827a820b2aaa5281bc1f46f07ccac60877ba1fa36c051ba6394543f779
 0x00767CA0,40,_$E6,src/wdtmap.cpp,3e0b8866a4fd211b2430754f409f0d12aad61ca41641628d2d4058ecf2f85ae5
 0x00767CD0,19,_$E9,src/wdtmap.cpp,aedc5c979debf7aafb8fc52acf5606474cfbea54440da50a3193345c659e5b18
 0x00767CF0,19,_$E12,src/wdtmap.cpp,ac6ad394dec2043780977f678d36e8095694390e417ce5b4d4218265f0631220

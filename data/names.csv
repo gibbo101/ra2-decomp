@@ -2756,7 +2756,7 @@ address,name,symbol,evidence
 0x00B72818,RECT_NONE,src/wdthistory.cpp::_RECT_NONE,Matched initializer _$E2 in src/wdthistory.cpp initializes it; 4 references in 1 matched function agree
 0x00B72830,CELL_LEPTON_DIAG,src/wdthistory.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/wdthistory.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72888,LEVEL_LEPTON_H,src/wdthistory.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/wdthistory.cpp initializes it; 4 references in 4 matched functions agree
-0x00B72898,RECT_NONE,src/wdtmap.cpp::_RECT_NONE,Matched initializer _$E3 in src/wdtmap.cpp initializes it; 4 references in 1 matched function agree
+0x00B72898,RECT_NONE,src/wdtmap.cpp::_RECT_NONE,Matched initializer _$E2 in src/wdtmap.cpp initializes it; 4 references in 1 matched function agree
 0x00B728B0,CELL_LEPTON_DIAG,src/wdtmap.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E24 in src/wdtmap.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72908,LEVEL_LEPTON_H,src/wdtmap.cpp::_LEVEL_LEPTON_H,Matched initializer _$E24 in src/wdtmap.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72930,CELL_LEPTON_DIAG,src/wdtnet.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/wdtnet.cpp initializes it; 4 references in 4 matched functions agree

@@ -17524,7 +17524,7 @@ address,name,result,size,source,symbol
 0x00767BF0,WorldDominationTour::History::~History,MATCH,32,src/wdthistory.cpp,??1History@WorldDominationTour@@UAE@XZ
 0x00767C10,??_GHistory@WorldDominationTour@@UAEPAXI@Z,MATCH,52,src/wdthistory.cpp,??_GHistory@WorldDominationTour@@UAEPAXI@Z
 0x00767C50,??_G?$rc_ptr@VWDTState@@@@UAEPAXI@Z,MATCH,36,src/wdthistory.cpp,??_G?$rc_ptr@VWDTState@@@@UAEPAXI@Z
-0x00767C80,_$E3,MATCH,23,src/wdtmap.cpp,_$E3
+0x00767C80,_$E2,MATCH,23,src/wdtmap.cpp,_$E2
 0x00767CA0,_$E6,MATCH,40,src/wdtmap.cpp,_$E6
 0x00767CD0,_$E9,MATCH,19,src/wdtmap.cpp,_$E9
 0x00767CF0,_$E12,MATCH,19,src/wdtmap.cpp,_$E12

@@ -24,8 +24,6 @@ READONLY_RUNS = {
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
-    "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
-    "wdtmap.obj": (0x0080DDC0, 0x0080DF3C, 0x0080DF40, 8),
     "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
     "wonline.obj": (0x0080E768, 0x0080E92C, 0x0080E930, 8),
 }
@@ -42,19 +40,12 @@ RUNS = {
     "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
-    "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
-    "wdtmap.obj": (0x008487C0, 0x008489C0),
     "wdtsel.obj": (0x00848F78, 0x00849056),
 }
 
-# These runs have the same extent after aligning the following contribution.
-FOLLOWING_ALIGNMENTS = {
-    "wdtcampaign.obj": 4,
-}
 STRING_BOUNDARIES = {
     "ccini.obj": 0x0081C1C0,
     "init.obj": 0x008270B0,
-    "wdtcampaign.obj": 0x0084819C,
 }
 
 # These complete descriptor runs end at different offsets before ordering
@@ -144,7 +135,7 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
     return False
 
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
-                   following_alignment=1, trailing_strings=None, compiled_ends=()):
+                   trailing_strings=None, compiled_ends=()):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -176,24 +167,16 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
     if any(section.name == ".data" and section.number not in numbers and section.number not in folded
            for section in obj.sections[min(numbers) - 1:max(numbers)]):
         return []
-    # Require either an audited input extent or the same aligned boundary in
-    # both orders.
+    # Require an audited input extent or verify the following strings.
     cursor = start
     for section in sorted(order, key=lambda section: section.number):
         alignment = section_alignment(raw, section.number)
         cursor = ((cursor + alignment - 1) & ~(alignment - 1)) + len(section.data)
     if cursor in compiled_ends:
         return numbers
-    if cursor != end and trailing_strings is not None:
-        if not verified_string_tail(raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
-            return []
-    elif cursor != end:
-        boundary = (end + following_alignment - 1) & ~(following_alignment - 1)
-        linked_boundary = (cursor + following_alignment - 1) & ~(following_alignment - 1)
-        if linked_boundary != boundary or read_retail(end, boundary - end) != bytes(boundary - end):
-            return []
-        if any(section.name == ".data" and section.data and section.number not in folded
-               for section in obj.sections[max(numbers):]):
+    if cursor != end:
+        if trailing_strings is None or not verified_string_tail(
+                raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
             return []
     return numbers
 
@@ -300,7 +283,6 @@ def stage(objects, out, placement=None):
                     if name not in readonly_earlier:
                         readonly_earlier[name] = code_signature(obj, section)
             if path.name in RUNS:
-                alignment = FOLLOWING_ALIGNMENTS.get(path.name, 1)
                 tail = STRING_BOUNDARIES.get(path.name)
                 candidates = found
                 if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
@@ -314,7 +296,7 @@ def stage(objects, out, placement=None):
                     if streams:
                         groups.append(streams)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
-                                       following_alignment=alignment, trailing_strings=tail,
+                                       trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
                 if group:
                     groups.append(group)

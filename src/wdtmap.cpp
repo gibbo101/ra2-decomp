@@ -4,8 +4,16 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-
+#include "refcount.h"
+#include "surface.h"
 #include "ini.h"
+#include "_surface.h"
+#include "vector.h"
+
+namespace WorldDominationTour {
+	class Map;
+}
+
 #include "wdttour.h"
 #include "wdtfaction.h"
 
@@ -14,10 +22,8 @@
 #include "geometry.h"
 #include "rect.h"
 #include "msbinkanim.h"
-#include "surface.h"
 #include "convert.h"
 #include "ccfile.h"
-#include "_surface.h"
 #include "gscreen.h"
 #include "vcursor.h"
 #include "wdtnet.h"
@@ -40,7 +46,7 @@ class MSFrameAnim : public MSAnim
 };
 
 // SYNTHETIC: GAMEMD 0x00767C80 SYMBOL
-// _$E3
+// _$E2
 // SYNTHETIC: GAMEMD 0x00767CA0 SYMBOL
 // _$E6
 // SYNTHETIC: GAMEMD 0x00767CD0 SYMBOL
