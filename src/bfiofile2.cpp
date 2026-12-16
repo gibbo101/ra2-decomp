@@ -42,7 +42,7 @@ extern int MessageLoopCount;
 int FUN_00407000(void);
 struct IDirectSound;
 IDirectSound * GetDirectSoundObject(void);
-float BinkVolume;
+float BinkVoiceVolume;
 
 int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_min, unsigned int filter_max, unsigned int remove);
 int __fastcall Get_Windows_Message(MSG * msg, HWND window, unsigned int filter_min, unsigned int filter_max);
@@ -119,8 +119,8 @@ bool BinkHandle::Open(char const * name)
 		DebugString("Bink Error: %s\n", BinkGetError());
 		return false;
 	}
-	memcpy(&BinkVolume, &Options.VoiceVolume, sizeof(BinkVolume));
-	BinkSetVolume(Bink, (int)(BinkVolume * 32768.0f));
+	memcpy(&BinkVoiceVolume, &Options.VoiceVolume, sizeof(BinkVoiceVolume));
+	BinkSetVolume(Bink, (int)(BinkVoiceVolume * 32768.0f));
 	FrameDelay = 60 / (Bink->FrameRate / Bink->FrameRateDiv);
 	Subtitles = Subtitles_Open(name);
 	Rect draw(0, 0, Bink->Width, Bink->Height);
@@ -253,9 +253,9 @@ void BinkHandle::FUN_00432C70(void)
 // FUNCTION: GAMEMD 0x00432E40
 bool BinkHandle::Draw_Frame(Surface * surface, int x, int y)
 {
-	if (BinkVolume != Options.VoiceVolume) {
-		memcpy(&BinkVolume, &Options.VoiceVolume, sizeof(BinkVolume));
-		BinkSetVolume(Bink, (int)(BinkVolume * 32768));
+	if (BinkVoiceVolume != Options.VoiceVolume) {
+		memcpy(&BinkVoiceVolume, &Options.VoiceVolume, sizeof(BinkVoiceVolume));
+		BinkSetVolume(Bink, (int)(BinkVoiceVolume * 32768));
 	}
 	if (!GameInFocus) {
 		if (Playing == true) {
