@@ -42,7 +42,6 @@
 #include <math.h>
 
 // Unidentified read-only storage before the PhoneEntryClass vector tables.
-// The same 16 zero bytes follow ONE_RAD in RA2 at 0x007A9550.
 extern unsigned char const DAT_007F11A0[16] = {0};
 
 MultiplayerGameMode * First_Game_Mode(void);

@@ -1705,11 +1705,11 @@ bool TActionClass::TAction_CLEAR_SMUDGES(HouseClass * , ObjectClass * , TriggerC
 	return(true);
 }
 
-extern int const MeteorShowerScale = 70;
-
 // FUNCTION: GAMEMD 0x006E2C40
 bool TActionClass::TAction_METEOR_SHOWER(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
+	static const int _scale = 70;
+
 	Cell waypoint = Scen->Get_Waypoint_Cell(EffectLocation);
 	Coord coord = Coord (waypoint);
 	coord.Z = Map.Get_Height_GL(coord);
@@ -1720,7 +1720,7 @@ bool TActionClass::TAction_METEOR_SHOWER(HouseClass * , ObjectClass * , TriggerC
 	AnimType met_large = Anim_From_Name("METLARGE");
 	AnimType met_small = Anim_From_Name("METSMALL");
 
-	int distance = count * MeteorShowerScale;
+	int distance = count * _scale;
 	for (int i = 0; i < count; i++) {
 		Coord meteor_coord = coord + Coord(Scen->RandomNumber % distance, Scen->RandomNumber % distance);
 		meteor_coord.Z = Map.Get_Height_GL(meteor_coord);
