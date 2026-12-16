@@ -492,7 +492,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_cpu_data
     import native_fastmath
     import native_mapgen_literal
-    import native_purecall
     import native_readonly_data
     import native_alphashape
     import native_readonly_literals
@@ -516,8 +515,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     prior += (out / "folded-aliases",)
     objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
     prior += (out / "retail-aliases",)
-    objects = native_purecall.stage(objects, objdir, out, placement, prior)
-    prior += (out / "retail-purecall",)
     objects = native_startup.stage(objects, objdir, out, rows, prior)
     objects = native_callbacks.stage(objects, out, rows)
     objects = native_voc.stage(objects, out, rows)
