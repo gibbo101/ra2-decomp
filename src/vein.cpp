@@ -99,8 +99,8 @@ DynamicVectorClass<VeinholeMonsterClass *> VeinholeMonsterClass::VeinholeMonster
 
 extern double const VEIN_IDLE_LOOP_CHANCE = 0.004;
 extern double const VEIN_ATTACK_LOOP_CHANCE = 0.1;
-extern int const VEIN_GROWTH_LIMIT = 5;
-extern int const VEIN_SHRINK_LIMIT = 4;
+extern int const DAT_007F6630 = 5;
+extern int const DAT_007F6634 = 4;
 
 // FUNCTION: GAMEMD 0x0074C420
 VeinholeMonsterClass::VeinholeMonsterClass(NoInitClass const & x) :
@@ -484,7 +484,7 @@ void VeinholeMonsterClass::Grow(void)
 {
 	if (GrowthLogic.GrowthQueue && GrowthLogic.GrowthCount <= Rule->MaxVeinholeGrowth - 40 && VeinCount <= Rule->MaxVeinholeGrowth - 100 && Scen->IsVeinGrowth) {
 		int index = 0;
-		int count = (abs(Scen->RandomNumber) % VEIN_GROWTH_LIMIT) + 1;
+		int count = (abs(Scen->RandomNumber) % 5) + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {
@@ -536,7 +536,7 @@ void VeinholeMonsterClass::Shrink(void)
 {
 	if (GrowthLogic.GrowthQueue != NULL) {
 		int index = 0;
-		int count = abs(Scen->RandomNumber()) % VEIN_SHRINK_LIMIT + 1;
+		int count = abs(Scen->RandomNumber()) % 4 + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {
