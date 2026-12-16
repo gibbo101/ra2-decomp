@@ -8,8 +8,10 @@
 #include <stddef.h>
 #include <string.h>
 #include "geometry.h"
+#include "notice.h"
 #include "stringtable.h"
 #include "fastmath.h"
+#include "target.h"
 #include "vector.h"
 #include "convert.h"
 #include "draw.h"
@@ -17,6 +19,7 @@
 #include "_rect.h"
 #include "rect.h"
 #include "shapeset.h"
+#include "planning.h"
 #include "_tactica.h"
 #include "globals.h"
 #include "house.h"
@@ -24,13 +27,10 @@
 #include "foot.h"
 #include "tactical.h"
 #include "event.h"
-#include "target.h"
-#include "planning.h"
 #undef LoadString
 #include "voc.h"
 #include "_rules.h"
 #include "rules.h"
-#include "notice.h"
 #include "queue.h"
 #include "mission.h"
 
