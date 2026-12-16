@@ -4,15 +4,15 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "_surface.h"
-#include "radar.h"
 #include "multiplayer.h"
+#include "radar.h"
 #include "_convert.h"
 #include "_keyboar.h"
-#include "_mixfile.h"
 #include "_map.h"
+#include "_mixfile.h"
 #include "_rect.h"
 #include "_rules.h"
+#include "_surface.h"
 #include "_tactica.h"
 #include "bsurface.h"
 #include "builtype.h"

@@ -8912,11 +8912,6 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 	return(result);
 }
 
-static inline bool Needs_Row(ArrayList<int> const * list, int index)
-{
-	return(index >= list->length());
-}
-
 // FUNCTION: GAMEMD 0x00618D40
 LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -9052,7 +9047,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				selections = new ArrayList<int>;
 				data->ListBox.selStates = selections;
 			}
-			if (Needs_Row(selections, last)) {
+			if (last >= selections->length()) {
 				int clear = 0;
 				int new_size = last + 1;
 				selections->setSize(new_size, clear);
@@ -9292,7 +9287,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				index = SendMessage(window, LB_GETCOUNT, 0, 0) - 1;
 			}
 			int last = MAX(index, SendMessage(window, LB_GETCOUNT, 0, 0) - 1);
-			if (Needs_Row(sel_states, last)) {
+			if (last >= sel_states->length()) {
 				int unselected = 0;
 				sel_states->setSize(last + 1, unselected);
 			}
@@ -9453,7 +9448,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				data->ListBox.rowColors = row_colors;
 			}
 			int index = (int)wparam;
-			if (Needs_Row(row_colors, index)) {
+			if (index >= row_colors->length()) {
 				int blank = -1;
 				row_colors->setSize(index + 1, blank);
 			}
@@ -10308,7 +10303,10 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 	if (!range) {
 		WNDPROC proc = NULL;
-		OwnerDraw::DialogProcs.getValue(window, proc);
+		WNDPROC *found = NULL;
+		if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
+			proc = *found;
+		}
 
 		range = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
 		minimum = CallWindowProc(proc, window, TBM_GETRANGEMIN, 0, 0);
@@ -10366,7 +10364,10 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		case WM_NCHITTEST:
 		case WM_GETDLGCODE: {
 			WNDPROC proc = NULL;
-			OwnerDraw::DialogProcs.getValue(window, proc);
+			WNDPROC *found = NULL;
+			if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
+				proc = *found;
+			}
 			return CallWindowProc(proc, window, message, wparam, lparam);
 		}
 

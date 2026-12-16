@@ -5,17 +5,12 @@
 
 #include "always.h"
 
-class PlanningMemberClass;
-class PlanningBranchClass;
-
 #include "_surface.h"
-#include <stddef.h>
 #include <string.h>
 #include "point.h"
 #include "geometry.h"
 #include "notice.h"
 #include "stringtable.h"
-#include "fastmath.h"
 #include "target.h"
 #include "vector.h"
 #include "convert.h"
@@ -25,6 +20,7 @@ class PlanningBranchClass;
 #include "rect.h"
 #include "shapeset.h"
 #include "planning.h"
+#include <stddef.h>
 #include "_tactica.h"
 #include "globals.h"
 #include "house.h"
@@ -37,6 +33,7 @@ class PlanningBranchClass;
 #include "_rules.h"
 #include "rules.h"
 #include "queue.h"
+#include "fastmath.h"
 #include "mission.h"
 
 void __fastcall Planning_Draw_Node(PlanningNodeClass * node);

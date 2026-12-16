@@ -10,7 +10,6 @@ namespace WorldDominationTour {
 }
 
 #include "vector.h"
-#include "wdtconflict.h"
 #include "rect.h"
 #include <math.h>
 #include "geometry.h"
@@ -186,7 +185,7 @@ void WorldDominationTour::Campaign::Reset_INI(void)
 // FUNCTION: GAMEMD 0x00765380
 CONFLICT_ITER WorldDominationTour::Campaign::Get_Conflict_Iterator(int index)
 {
-	CONFLICT_ITER it = Get_Conflicts();
+	CONFLICT_ITER it(Conflicts);
 	for (; it; it++) {
 		if (it->Get_Territory_Index() == index) {
 			break;

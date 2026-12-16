@@ -443,7 +443,7 @@ bool Selection::Select_Territory(rc_ptr<Territory> const & territory)
 	}
 	MousedTerritory->Set_Highlight(true, this);
 	if (TourCampaign->Properties->Get_Current_Tick() == StartTick) {
-		CONFLICT_ITER it = TourCampaign->Get_Conflicts();
+		CONFLICT_ITER it(TourCampaign->Conflicts);
 		for (; it; it++) {
 			rc_ptr<Conflict> const & handle = it.Cur_Ref();
 			Conflict * conflict = handle.operator->();
