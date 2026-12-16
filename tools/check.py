@@ -79,7 +79,7 @@ import capstone
 import pefile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from coff import REL_DIR32, REL_REL32, STORAGE_EXTERNAL, CoffObject  # noqa: E402
+from coff import REL_DIR32, REL_REL32, STORAGE_EXTERNAL, STORAGE_LABEL, STORAGE_STATIC, CoffObject  # noqa: E402
 from exebuild import build_of, restore  # noqa: E402
 from rtti import VIRTUAL_CODES, Rtti, vftable_type  # noqa: E402
 
@@ -300,6 +300,10 @@ SCOPED = re.compile(r"^(src/[^:]+)::(.+)$")
 UNNAMED_DATA = re.compile(r"^(\?[\w$]+)@\?%[^@]+?\.[a-zA-Z]+[0-9]+(@@3.+)$")
 
 
+# The ordinal changes with declaration order. Keep the complete lexical scope and type.
+LOCAL_GUARD = re.compile(r"_\?\$S\d+(@\?(?:[0-9]|[A-P]+@)\?\?.+@4EA)")
+
+
 def scoped_bindings(known: dict[str, int], src: Path, symbols=()) -> dict[str, int]:
     """The bindings `src` sees: every unscoped one, and its own scoped ones by bare symbol."""
     try:
@@ -314,6 +318,18 @@ def scoped_bindings(known: dict[str, int], src: Path, symbols=()) -> dict[str, i
         elif m.group(1) == tu:
             own[m.group(2)] = address
     out.update(own)
+    guards = {}
+    for name, address in own.items():
+        match = LOCAL_GUARD.fullmatch(name)
+        if match:
+            guards.setdefault("<guard>" + match[1], set()).add(address)
+    for key, addresses in guards.items():
+        if key in own:
+            addresses.add(own[key])
+        if len(addresses) == 1:
+            out[key] = next(iter(addresses))
+        else:
+            out.pop(key, None)
     aliases = {}
     for symbol in symbols:
         match = UNNAMED_DATA.fullmatch(symbol.name)
@@ -768,6 +784,31 @@ class RefCheck:
     want: int | None
 
 
+def exception_scope(obj, target, pick, address):
+    """Reconstruct one x86 SEH scope record from its two function-local labels."""
+    if target.storage != STORAGE_STATIC or target.section <= 0 or target.type:
+        return None
+    table = obj.sections[target.section - 1]
+    # Without /Gy other constants and their relocations can precede the record.
+    base = target.value
+    if table.name != ".rdata" or table.data[base:base + 12] != b"\xff" * 4 + bytes(8):
+        return None
+    fields = [r for r in table.relocs if base <= r.offset < base + 12]
+    if len(fields) != 2:
+        return None
+    _, section, start, end = pick
+    words = [0xFFFFFFFF]
+    for offset, reloc in zip((4, 8), sorted(fields, key=lambda r: r.offset)):
+        if reloc.offset != base + offset or reloc.type != REL_DIR32:
+            return None
+        label = obj.by_index[reloc.symbol]
+        if (label.storage != STORAGE_LABEL or label.section != section.number
+                or not start <= label.value < end):
+            return None
+        words.append(address + label.value - start)
+    return struct.pack("<III", *words)
+
+
 def ref_checks(orig, obj, raw, pick, ours: bytes, theirs: bytes, address: int, names, local) -> list[RefCheck]:
     """Each DIR32 or REL32 field of the compiled function `pick` that lies inside the
     original's bytes: the target the original's field holds, and whether it is ours."""
@@ -789,6 +830,14 @@ def ref_checks(orig, obj, raw, pick, ours: bytes, theirs: bytes, address: int, n
         addend = struct.unpack_from("<i", ours, off)[0] if off + 4 <= len(ours) else 0
         got = (linked - addend) & 0xFFFFFFFF
         status, want = check_ref(orig, obj, raw, target_sym, sec, start, address, got, names, local)
+        if (status == "unverified" and r.type == REL_DIR32 and addend == 0
+                and sym is not None and re.fullmatch(r"\$T\d+", target_sym.name)):
+            expected = local.get("<seh>@" + sym.name)
+            if expected is not None:
+                scope = exception_scope(obj, target_sym, pick, address)
+                if scope is not None:
+                    want = expected
+                    status = "ok" if got == want and orig.read(want, len(scope)) == scope else "mismatch"
         # VC6 references the x86 exception chain through the TEB, not a data VA.
         # Only bind a direct FS load/store of the undefined external at offset zero.
         if (status == "unverified" and r.type == REL_DIR32 and addend == 0
@@ -827,6 +876,47 @@ def vftable_offset(obj, target) -> int | None:
     return None
 
 
+def bind_static_guards(obj, local):
+    """Bind unique VC6 guard bytes within this translation unit only."""
+    candidates = {}
+    anonymous = set()
+    for sym in obj.symbols:
+        if not sym.name.startswith(("_?$S", "_$S")):
+            continue
+        if sym.storage != STORAGE_STATIC or sym.section <= 0 or sym.type:
+            continue
+        section = obj.sections[sym.section - 1]
+        if section.name != ".bss" or sym.value >= len(section.data):
+            continue
+        match = LOCAL_GUARD.fullmatch(sym.name)
+        if match:
+            candidates.setdefault("<guard>" + match[1], []).append(sym.name)
+        elif re.fullmatch(r"_\$S\d+", sym.name):
+            anonymous.add(sym.index)
+
+    # Bare _$S numbers have no lexical scope. Require one guard in one
+    # independently annotated initializer, even if VC6 renumbers both.
+    if anonymous and any(key.startswith("<guard>@0x") for key in local):
+        owners = {}
+        for sym, section, start, end in obj.functions():
+            refs = [r for r in section.relocs if start <= r.offset < end and r.symbol in anonymous]
+            indices = {r.symbol for r in refs}
+            owner = None
+            if (len(indices) == 1 and re.fullmatch(r"_\$E\d+", sym.name)
+                    and all(r.type == REL_DIR32 and section.data[r.offset:r.offset + 4] == bytes(4)
+                            for r in refs)):
+                owner = local.get(sym.name)
+            for index in indices:
+                owners.setdefault(index, []).append(owner)
+        for index, addresses in owners.items():
+            if len(addresses) == 1 and addresses[0] is not None:
+                key = f"<guard>@0x{addresses[0]:08X}"
+                candidates.setdefault(key, []).append(obj.by_index[index].name)
+    for key, names in candidates.items():
+        if len(names) == 1 and key in local:
+            local.setdefault(names[0], local[key])
+
+
 def bind_annotations(orig, obj, raw, src: Path) -> tuple[dict[str, int], list[str]]:
     """Decorated symbol -> address for every known match, with each annotated function of
     `src` bound to the compiled function its bytes pick; and a line per double claim."""
@@ -846,6 +936,7 @@ def bind_annotations(orig, obj, raw, src: Path) -> tuple[dict[str, int], list[st
                               f"0x{claimed[symbol]:08X} ({symbol})")
         claimed[symbol] = address
         local[symbol] = address
+    bind_static_guards(obj, local)
     return local, duplicates
 
 

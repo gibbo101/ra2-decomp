@@ -65,6 +65,10 @@ def predefined(target: str) -> dict[str, str]:
 def mingw_view() -> list[str]:
     """Flags that make the MSVC-target compile include and preprocess as the MinGW one does."""
     mingw, msvc = predefined(HEADERS_TARGET), predefined(TARGET)
+    # The MSVC target cannot parse libstdc++ specializations for MinGW-only types.
+    for name in ("__FLOAT128__", "__SIZEOF_FLOAT128__"):
+        if name not in msvc:
+            mingw.pop(name, None)
     macros = WORK / "mingw.h"
     macros.write_text("".join(f"{line}\n" for name, line in mingw.items() if name not in msvc)
                       + "".join(f"#undef {name}\n" for name in msvc if name not in mingw))
@@ -162,7 +166,7 @@ def main() -> None:
     records = yrpp_records(src)
     # A name that is only forward-declared, or names a template, has no layout of its
     # own; clang reports each one, and the run is repeated without them.
-    not_a_class = re.compile(r"incomplete type '::(\w+)'|class template '(\w+)' requires")
+    not_a_class = re.compile(r"incomplete type '::(\w+)'|class template '(?:::)?(\w+)' requires")
     view = mingw_view()
     for _ in range(5):
         copy = prepare(src, records)

@@ -202,7 +202,7 @@ def mpcoop_tail(raw, obj, found, earlier, prefix, staged, read_retail):
 
 
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
-                   following_alignment=1, trailing_strings=None, compiled_ends=()):
+                   following_alignment=1, trailing_strings=None, compiled_ends=(), accept_ordered=False):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -227,7 +227,7 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                 return []
             position = rounded
     numbers = [section.number for section in order]
-    if len(set(numbers)) != len(numbers) or numbers == sorted(numbers):
+    if len(set(numbers)) != len(numbers) or (not accept_ordered and numbers == sorted(numbers)):
         return []
     folded = {section.number for name, section in original.items()
               if earlier.get(name) == section.data}
