@@ -10,7 +10,6 @@
 #include "geometry.h"
 #include "rect.h"
 #include "particle.h"
-#include "particle_motion.h"
 #include "_alpha.h"
 #include "_convert.h"
 #include "_map.h"
@@ -83,8 +82,7 @@ LEPTON ParticleClass::GasWindY[FACING_COUNT] = { -2, -2, 0, 2, 2, 2, 0, -2 };
 // _$E38
 // SYNTHETIC: GAMEMD 0x0062B5C0 SYMBOL
 // _$E41
-
-extern int const ParticleFireDivisor = PARTICLE_FIRE_DIVISOR;
+extern int const DAT_007EF910 = 50;
 
 // FUNCTION: GAMEMD 0x0062B5E0
 ParticleClass::ParticleClass(ParticleTypeClass const * type, Coord const & origin, Coord const & target, ParticleSystemClass * partsys) :
@@ -359,7 +357,7 @@ void ParticleClass::Spark_Behavior_AI(void)
 void ParticleClass::Fire_Behavior_AI(void)
 {
 	if (Speed > 0.0) {
-		double rndval = (double)(((Scen->RandomNumber() % 10) - 5) * ParticleFireStep) + 1.0;
+		double rndval = (double)(((Scen->RandomNumber() % 10) - 5) / 50.0) + 1.0;
 
 		Vector3 motion = rndval * MovementDirection;
 		FireMoveDelta = Coord(motion.X * Speed, motion.Y * Speed, motion.Z * Speed);
@@ -526,6 +524,8 @@ void ParticleClass::Smoke_Motion_AI(void)
 // FUNCTION: GAMEMD 0x0062D3F0
 void ParticleClass::Gas_Motion_AI(void)
 {
+	static const double _level_scale = 2.5;
+
 	Coord coord = PositionCoord;
 	Coord previous_coord = coord;
 
@@ -542,7 +542,7 @@ void ParticleClass::Gas_Motion_AI(void)
 
 	if (Map[previous_coord].IsUnderBridge) {
 		int height = Map.Get_Height_GL(previous_coord) + BRIDGE_LEPTON_HEIGHT;
-		if (previous_coord.Z < height && coord.Z >= height - LEVEL_LEPTON_H * ParticleGasLevelScale) {
+		if (previous_coord.Z < height && coord.Z >= height - LEVEL_LEPTON_H * _level_scale) {
 			IsToDie = true;
 			return;
 		}
