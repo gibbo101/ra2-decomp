@@ -16,11 +16,9 @@ from native_comdats import code_signature, reorder
 READONLY_RUNS = {
     "abstract.obj": (0x007FAF90, 0x007FB174, 0x007FB178, 8),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
-    "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
     "display.obj": (0x007FFC08, 0x007FFDCC, 0x007FFDD0, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
@@ -31,12 +29,10 @@ READONLY_RUNS = {
 RUNS = {
     "base.obj": (0x008188B8, 0x0081898B),
     "ccini.obj": (0x0081C140, 0x0081C1C0),
-    "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "fog.obj": (0x00822438, 0x008224DB),
     "infatype.obj": (0x008257F8, 0x008258AC),
     "ini.obj": (0x00825A90, 0x00825B62),
-    "init.obj": (0x00826978, 0x00826F83),
     "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
@@ -45,7 +41,6 @@ RUNS = {
 
 STRING_BOUNDARIES = {
     "ccini.obj": 0x0081C1C0,
-    "init.obj": 0x008270B0,
 }
 
 # These complete descriptor runs end at different offsets before ordering
@@ -55,7 +50,6 @@ COMPILED_ENDS = {
     "wdtsel.obj": (0x00849054,),
     "base.obj": (0x00818990,),
     "coopcamp.obj": (0x0081F30F,),
-    "convert.obj": (0x0081F040,),
     "fog.obj": (0x008224E0,),
     # The INI bracket strings move back four bytes. The next aligned descriptor stays at 0x00825B70.
     "ini.obj": (0x00825B68,),
