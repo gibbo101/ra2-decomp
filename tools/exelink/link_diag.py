@@ -537,10 +537,8 @@ def stage_retail_data(objects, objdir, out, placement):
     from hybrid import Retail
     import native_inheritance
     import native_rtti
-    import native_scalar_data
     import winasm_order
 
-    objects = native_scalar_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
     # Verify the Building and Foot RTTI records against the restored base classes.
     objects = native_rtti.stage(objects, out, placement)
