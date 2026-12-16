@@ -93,7 +93,7 @@ char const * EventClass::EventNames[LAST_EVENT] = {
 };
 
 int DAT_008209D8 = -1;
-unsigned char DAT_008A39FC;
+unsigned char DAT_008A39FC = 0;
 
 // FUNCTION: GAMEMD 0x004C6570
 unsigned char FUN_004C6570(void)

@@ -74,6 +74,9 @@ class WolBssTests(unittest.TestCase):
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                  0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
         runs = self.wol_runs()
+        # The last column width now owns the four bytes of alignment
+        # before the next record in the compiler placement table.
+        runs[0xB76530] = (56, 132, 4, 8)
         runs[0xB77E18] = (4,)
         entries = []
         for va, widths in sorted(runs.items()):

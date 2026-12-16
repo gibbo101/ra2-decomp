@@ -37,7 +37,7 @@ struct ReadinessDialogState {
 ReadinessDialogState PlayerState;
 
 const Coord COORD_NONE(0, 0, 0);
-const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
+const Coord ISO_TILE_CENTER_PT(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
 }
 using WOL::PlayerState;
 

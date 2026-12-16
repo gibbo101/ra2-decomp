@@ -46,10 +46,12 @@ def dense(ranges, size, alignment, exact_padding=False):
 
 def order_globals_storage(raw, entries, *, combined=False):
     """Restore the queue and scenario runs in the existing Globals contribution."""
-    size = 0x1DAC46
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
+    if len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8:
+        return raw
+    size = len(blocks[0].data)
+    if size != 0x1DAC46 and not (combined and size == 0x1DAC3E):
         return raw
     offsets = {normal_name(s.name): s.value for s in obj.symbols
                if s.section == blocks[0].number and s.name != ".bss"}
@@ -66,6 +68,19 @@ def order_globals_storage(raw, entries, *, combined=False):
         0x00A8ED40: (0x1DAC00, 24), 0x00A8ED84: (0x1DAC1C, 4),
         0x00A8E958: (0x1CC180, 8), 0x00A8EDD8: (0x1DAC40, 4),
     }
+    if size == 0x1DAC3E:
+        anchors = {
+            0x008B41F8: (0x130, 1884176), 0x00A802C8: (0x1CC170, 14736),
+            0x00A83C58: (0x1CFB00, 16), 0x00A83C68: (0x1CFB10, 24),
+            0x00A83C80: (0x1CFB28, 24), 0x00A83C98: (0x1CFB40, 24),
+            0x00A83CB8: (0x1CFB58, 24), 0x00A83CD0: (0x1CFB70, 4),
+            0x00A83ED0: (0x1CFB78, 29452), 0x00A8B238: (0x1D70E8, 12508),
+            0x00A8E7B0: (0x1DA670, 276), 0x00A8E9A8: (0x1DA868, 24),
+            0x00A8E9C0: (0x1DA880, 176), 0x00A8EA70: (0x1DA930, 116),
+            0x00A8EB60: (0x1DAA20, 184), 0x00A8ECE0: (0x1DAB98, 72),
+            0x00A8ED40: (0x1DABF8, 24), 0x00A8ED84: (0x1DAC14, 4),
+            0x00A8E958: (0x1DA818, 8), 0x00A8EDD8: (0x1DAC38, 4),
+        }
     if (len(entries) != len(slots) or len(slots) != 135 or any(k is None for k, _ in slots.values())
             or any(slots.get(va) != pair for va, pair in anchors.items())
             or not dense(slots.values(), size, 8, exact_padding=True)):
@@ -152,13 +167,13 @@ def order_cost_storage(raw, rows):
     suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
     cost = "_?cost_text" + suffix
     maximum = "_?max_text" + suffix
-    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (0, 8)
+    if (len(bindings) != len(entries) or bindings.get("_ANGLE_90") != (0, 8)
             or bindings.get(cost) != (8, 32) or bindings.get(maximum) != (88, 32)
-            or bindings.get("_RECT_NONE") != (40, 16) or bindings.get("_CELL_SLOPE_ANGLE") != (80, 8)
-            or bindings.get("_COORD_NONE") != (120, 16) or bindings.get("_PIXELS_PER_LEPTON") != (152, 8)
-            or bindings.get("_CELL_CENTER_COORD") != (160, 12) or bindings.get("_LEVEL_LEPTON_H") != (184, 4)):
+            or bindings.get("_RECT_NONE") != (40, 16) or bindings.get("_AXIS_RAMP_RAD") != (80, 8)
+            or bindings.get("_COORD_NONE") != (120, 16) or bindings.get("_MAP_LEPTON_SIZE") != (152, 8)
+            or bindings.get("_ISO_TILE_CENTER_PT") != (160, 12) or bindings.get("_LEVEL_LEPTON_H") != (184, 4)):
         return raw
-    # After max_text, retain its adjacent COORD_NONE through PIXELS_PER_LEPTON
+    # After max_text, retain its adjacent COORD_NONE through MAP_LEPTON_SIZE
     # group, then the earlier displaced RECT_NONE group and the original tail.
     runs = ((0, 8, 0), (40, 88, 208), (120, 160, 168), (160, 188, 256))
     for name, (offset, width) in bindings.items():
@@ -188,12 +203,12 @@ def order_dialog_tables(raw, rows):
     # and 0x004E44AE start a ninth 12-byte entry in each of these tables.
     names = "?DAT_008B3F30@@3PAUGDNameEntry@@A"
     colors = "?DAT_008B4038@@3PAUGDColorEntry@@A"
-    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (0, 8)
+    if (len(bindings) != len(entries) or bindings.get("_ANGLE_90") != (0, 8)
             or bindings.get(names) != (8, 96) or bindings.get(colors) != (272, 96)
             or bindings.get("?DAT_008B3FC0@@3PAUGDLetterEntry@@A") != (152, 64)
             or bindings.get("_COORD_NONE") != (248, 16)
-            or bindings.get("_RECT_NONE") != (104, 16) or bindings.get("_RAD_45") != (368, 8)
-            or bindings.get("_PIXELS_PER_LEPTON") != (376, 8)
+            or bindings.get("_RECT_NONE") != (104, 16) or bindings.get("_ISO_ANGLE_Z") != (368, 8)
+            or bindings.get("_MAP_LEPTON_SIZE") != (376, 8)
             or bindings.get("_LEVEL_LEPTON_H") != (408, 4)):
         return raw
     bindings[names] = (8, 108)
@@ -201,8 +216,8 @@ def order_dialog_tables(raw, rows):
     # The three overlapping initializers fit together in CD order in the
     # aligned interval between the five-letter table and COORD_NONE.
     bindings["_RECT_NONE"] = (216, 16)
-    bindings["_RAD_45"] = (232, 8)
-    bindings["_PIXELS_PER_LEPTON"] = (240, 8)
+    bindings["_ISO_ANGLE_Z"] = (232, 8)
+    bindings["_MAP_LEPTON_SIZE"] = (240, 8)
     if any(not 0 <= offset < offset + width <= 412 or offset % min(width & -width, 8)
            for offset, width in bindings.values()):
         return raw
@@ -222,10 +237,10 @@ def worlddom_bindings(bindings):
     slots = sorted((address, size, name) for name, (address, size) in bindings.items())
     if (len(slots) != 32 or slots[0][0] != begin or slots[20][:2] != (0x00B77F48, 12)
             or slots[4] != (0x00B77EC8, 4, "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A")
-            or slots[5] != (0x00B77ED0, 16, "_RECT_NONE") or slots[9] != (0x00B77EF8, 8, "_RAD_60")
+            or slots[5] != (0x00B77ED0, 16, "_RECT_NONE") or slots[9] != (0x00B77EF8, 8, "_RADIANS_60")
             or slots[8][:2] != (0x00B77EF0, 4) or slots[28][:2] != (0x00B77F88, 8)
-            or slots[19] != (0x00B77F40, 8, "_PIXELS_PER_LEPTON")
-            or slots[20][2] != "_CELL_CENTER_COORD" or slots[22][:2] != (0x00B77F58, 8)
+            or slots[19] != (0x00B77F40, 8, "_MAP_LEPTON_SIZE")
+            or slots[20][2] != "_ISO_TILE_CENTER_PT" or slots[22][:2] != (0x00B77F58, 8)
             or slots[27] != (0x00B77F80, 4, "_BRIDGE_LEPTON_HEIGHT")
             or slots[-1][:2] != (0x00B77F98, 4)
             or bindings.get("?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A") != (0x00B77F54, 4)
@@ -241,7 +256,7 @@ def wsproto_bindings(bindings):
     name = "?PacketTransport@@3PAVWinsockInterfaceClass@@A"
     begin = 0x00B78020
     if (len(bindings) != 17 or bindings.get(name) != (0x00887628, 8)
-            or bindings.get("_RAD_90") != (begin, 8)
+            or bindings.get("_ANGLE_90") != (begin, 8)
             or bindings.get("_RECT_NONE") != (begin + 8, 16)
             or bindings.get("?DAT_00B780A0@@3HA") != (begin + 128, 4)):
         return bindings, None
@@ -303,76 +318,20 @@ def independent_bss(raw, obj, sections):
 # Restore the relative positions without shifting later objects. A complete
 # extent can replace an in-place layout once the next boundary is verified.
 IN_PLACE = {
-    "coord.obj": (0x0089F680, 0x0089F75C, 224),
-    "modemhst.obj": (0x00ABF090, 0x00ABF110, 136),
-    "msglist.obj": (0x00ABFC10, 0x00ABFC8C, 128),
-    "phoneed.obj": (0x00AC4AB0, 0x00AC4B2C, 128),
-    "radar.obj": (0x00B048A0, 0x00B04A3C, 420),
-    "vein.obj": (0x00B1D250, 0x00B1D2F4, 172),
-    "vqa.obj": (0x00B45B10, 0x00B45BA5, 153),
+    "coord.obj": (0x0089F680, 0x0089F75C, 228),
+    "modemhst.obj": (0x00ABF090, 0x00ABF110, 132),
+    "radar.obj": (0x00B048A0, 0x00B04A3C, 428),
+    "vein.obj": (0x00B1D250, 0x00B1D2F4, 164),
+    "vqa.obj": (0x00B45B10, 0x00B45BA5, 149),
 }
-
-
-# The seven CD contributions have identical geometry constants, including
-# twelve bytes for CELL_CENTER_COORD directly before BRIDGE_LEPTON_HEIGHT.
-GEOMETRY_BLOCKS = {
-    "cargo.obj": 0x0089E180, "carry.obj": 0x0089E200, "ccini.obj": 0x0089E290,
-    "cctooltip.obj": 0x0089E310,
-    "delay.obj": 0x008A00B8, "drive.obj": 0x008A0758, "droppod.obj": 0x008A07E8,
-}
-
-
-def order_geometry_block(raw, entries, begin):
-    """Join the verified CD runs without changing the 128-byte contribution."""
-    obj = CoffObject(raw)
-    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(blocks) != 1 or len(blocks[0].data) != 128 or section_alignment(raw, blocks[0].number) != 8:
-        return raw
-    positions = {normal_name(s.name): s.value for s in obj.symbols
-                 if s.section == blocks[0].number and s.name != ".bss"}
-    slots = sorted(entries)
-    widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
-    if [w for _, w, _ in slots] != widths or len(positions) != len(slots):
-        return raw
-    cursor = begin
-    for address, width, _ in slots:
-        if address != cursor:
-            return raw
-        cursor += width
-
-    offsets = [positions.get(name) for _, _, name in slots]
-    grouped = [16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124]
-    original = [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]
-    if begin in (GEOMETRY_BLOCKS["cargo.obj"], GEOMETRY_BLOCKS["carry.obj"],
-                 GEOMETRY_BLOCKS["ccini.obj"], GEOMETRY_BLOCKS["cctooltip.obj"]):
-        if offsets not in (grouped, original):
-            return raw
-        # Keep RAD_45 at zero and restore the CD order around it. The
-        # four bytes after LEVEL_LEPTON_H align the wrapped RAD_90.
-        runs = [(8, 14, 0), (0, 8, 48)]
-    elif offsets == grouped:
-        # Retain CELL_LEPTON_DIAG at +88. Put the COORD_NONE through
-        # LEVEL_LEPTON_H run first and keep RAD_90, RECT_NONE and CELL_NONE together.
-        runs = [(6, 14, 0), (4, 6, 72), (3, 4, 88), (0, 3, 96)]
-    elif offsets == original:
-        # RAD_90 and COORD_NONE agree on the same displacement. Wrap
-        # LEPTONS_PER_PIXEL and LEVEL_LEPTON_H into the first aligned slots.
-        runs = [(12, 14, 0), (0, 12, 16)]
-    else:
-        return raw
-    bindings = {}
-    for first, end, start in runs:
-        for address, width, name in slots[first:end]:
-            bindings[name] = start + address - slots[first][0], width
-    return reorder(raw, bindings, (0, 128, 128))
 
 
 def order_slope_block(raw, entries, begin):
     """Keep EnlistedMember and Environment's slope and height at their compiled offsets."""
     size = 144 if begin == 0x008A3788 else 200
     bindings = {name: (va, width) for va, width, name in entries}
-    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (begin, 8)
-            or bindings.get("_CELL_SLOPE_ANGLE") != (begin + size - 80, 8)
+    if (len(bindings) != len(entries) or bindings.get("_ANGLE_90") != (begin, 8)
+            or bindings.get("_AXIS_RAMP_RAD") != (begin + size - 80, 8)
             or bindings.get("_COORD_NONE") != (begin + size - 72, 16)
             or bindings.get("_LEVEL_LEPTON_H") != (begin + size - 8, 4)):
         return raw
@@ -381,10 +340,10 @@ def order_slope_block(raw, entries, begin):
     if len(blocks) != 1 or len(blocks[0].data) != size or blocks[0].flags != 0xC0400080:
         return raw
     offsets = {normal_name(s.name): s.value for s in obj.symbols if s.section == blocks[0].number}
-    if offsets.get("_CELL_SLOPE_ANGLE") != size - 16 or offsets.get("_LEVEL_LEPTON_H") != size - 4:
+    if offsets.get("_AXIS_RAMP_RAD") != size - 16 or offsets.get("_LEVEL_LEPTON_H") != size - 4:
         return raw
-    # The 64-byte COORD_NONE through LEPTONS_PER_PIXEL interval fits
-    # immediately before the RAD_90 through CELL_SLOPE_ANGLE interval.
+    # The 64-byte COORD_NONE through MAP_PIXEL_SIZE interval fits
+    # immediately before the ANGLE_90 through AXIS_RAMP_RAD interval.
     targets = {}
     for name, (address, width) in bindings.items():
         offset = address - begin + 64
@@ -421,15 +380,15 @@ def order_surface_colors(raw, entries):
             or slots.get(0x008A0DBC) != (1228, 4) or slots.get(0x008A0DC0) != (1136, 8)
             or slots.get(0x008A0DF1) != (1266, 1)):
         return raw
-    targets = {0x008A0DBC: 1196}  # BRIDGE_LEPTON_HEIGHT follows CELL_CENTER_COORD.
+    targets = {0x008A0DBC: 1196}  # BRIDGE_LEPTON_HEIGHT follows ISO_TILE_CENTER_PT.
     if slots.get(0x008A009C) == (16, 4):
         # Exchange the four opening groups for the complete 40-byte run.
-        # Keep the palette, RAD_90, RECT_NONE and RAD_60 in CD order at the tail.
+        # Keep the palette, ANGLE_90, RECT_NONE and RADIANS_60 in CD order at the tail.
         if (slots.get(0x008A0970) != (8, 8) or slots.get(0x008A0928) != (24, 8)
                 or slots.get(0x008A0930) != (32, 16)):
             return raw
         targets.update({0x008A009C: 1224, 0x008A0928: 1232, 0x008A0930: 1240, 0x008A0970: 1256})
-        # Keep CELL_LEPTON_DIAG at 1160 and CELL_NONE..CELL_SLOPE_ANGLE as one 64-byte run, with
+        # Keep DIAG_TILE_LEPTONS at 1160 and CELL_NONE..AXIS_RAMP_RAD as one 64-byte run, with
         # PixelFormat at its CD offset; the four displaced geometry constants fill the old pair.
         if (slots.get(0x008A0940) == (48, 8) and slots.get(0x008A0948) == (56, 32)
                 and slots.get(0x008A0968) == (1160, 8) and slots.get(0x008A0978) == (1200, 8)
@@ -609,7 +568,7 @@ def order_window_storage(raw, bindings):
     composing = "?IMECompositionString@OwnerDraw@@3PAGA"
     if (len(bindings) != 30 or positions.get(result) != 164 or positions.get(composing) != 688
             or bindings.get(result) != (0x00B730EC, 516) or bindings.get(composing) != (0x00B73318, 516)
-            or bindings.get("_CELL_SLOPE_ANGLE") != (0x00B730E0, 8)
+            or bindings.get("_AXIS_RAMP_RAD") != (0x00B730E0, 8)
             or bindings.get("?IMECompositionStringLength@OwnerDraw@@3HA") != (0x00B73564, 4)
             or bindings.get("?IMEResult@@3HA") != (0x00B73570, 4)):
         return raw
@@ -687,20 +646,20 @@ def reorder_player_storage(raw, rows):
 
 
 def compact_abstract(raw, rows):
-    """Keep the leading RAD_90 and the CD runs inside the shared aligned footprint."""
+    """Keep the leading ANGLE_90 and the CD runs inside the shared aligned footprint."""
     anchors = {name: (va, width) for _, va, width, name, kind, owner in rows
                if owner == "abstract.obj" and kind == "bss"}
-    if (len(anchors) != 15 or anchors.get("_RAD_90") != (0x00887648, 8)
+    if (len(anchors) != 15 or anchors.get("_ANGLE_90") != (0x00887648, 8)
             or anchors.get("_RECT_NONE") != (0x00887630, 16)
             or anchors.get("_RECT_NONE_2") != (0x00887650, 16)
             or anchors.get("_CELL_NONE") != (0x00887660, 8)
             or anchors.get("_COORD_NONE") != (0x00887680, 16)
-            or anchors.get("_CELL_DIAG_SLOPE_ANGLE") != (0x00887690, 8)
+            or anchors.get("_TILE_DIAGONAL_RAMP_RAD") != (0x00887690, 8)
             or anchors.get("_LEVEL_LEPTON_H") != (0x008876C0, 4)):
         return raw
     # Cell and Coord each occupy four bytes less than their CD slots.
-    # Keep the rectangle and CELL_LEPTON_DIAG at their section offsets.
-    targets = {"_RAD_90": (0, 8), "_CELL_NONE": (76, 4), "_RECT_NONE": (24, 16),
+    # Keep the rectangle and DIAG_TILE_LEPTONS at their section offsets.
+    targets = {"_ANGLE_90": (0, 8), "_CELL_NONE": (76, 4), "_RECT_NONE": (24, 16),
                "_RECT_NONE_2": (104, 16), "_COORD_NONE": (120, 12)}
     for name, (va, width) in anchors.items():
         if name in targets:
@@ -736,7 +695,7 @@ def order_depth_storage(objects, out, placement, retail):
     if rows != {(0x00817710, 96, initialized, "global", depth.name),
                 (0x00817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
                 (0x00887644, 4, pointer, "bss", depth.name),
-                (0x00887648, 8, "_RAD_90", "bss", abstract.name)}:
+                (0x00887648, 8, "_ANGLE_90", "bss", abstract.name)}:
         return objects
 
     raw = depth.read_bytes()
@@ -847,10 +806,10 @@ def order_data_only(objects, rows):
 # In VC6's _rules.obj these two runs are densely packed in ordinary BSS.
 # Each tuple gives the compiled order and the width of each verified slot.
 RULES_WINDOWS = (
-    (144, (("_LEPTONS_PER_PIXEL", 8), ("_COORD_NONE", 16), ("_CELL_LEPTON_DIAG", 8),
+    (144, (("_MAP_PIXEL_SIZE", 8), ("_COORD_NONE", 16), ("_DIAG_TILE_LEPTONS", 8),
            ("?AIINI@@3VCCINIClass@@A", 88))),
-    (440, (("?RA2MDINI@@3VCCINIClass@@A", 88), ("_CELL_CENTER_COORD", 12),
-           ("?Rule@@3PAVRulesClass@@A", 4), ("_CELL_SLOPE_ANGLE", 8),
+    (440, (("?RA2MDINI@@3VCCINIClass@@A", 88), ("_ISO_TILE_CENTER_PT", 12),
+           ("?Rule@@3PAVRulesClass@@A", 4), ("_AXIS_RAMP_RAD", 8),
            ("_BRIDGE_LEPTON_HEIGHT", 4), ("_LEVEL_LEPTON_H", 4))),
 )
 
@@ -887,17 +846,17 @@ def order_rules_windows(raw, bindings):
             and bindings.get(ai) == (0x00887128, 88)
             and bindings.get(art) == (0x00887180, 88)
             and bindings.get("_COORD_NONE") == (0x00887118, 16)
-            and bindings.get("_LEPTONS_PER_PIXEL") == (0x00887268, 8)
+            and bindings.get("_MAP_PIXEL_SIZE") == (0x00887268, 8)
             and targets.get("_COORD_NONE") == (152, 16)
             and targets.get(ai) == (168, 88)
-            and targets.get("_LEPTONS_PER_PIXEL") == (256, 8)
+            and targets.get("_MAP_PIXEL_SIZE") == (256, 8)
             and targets.get(ini) == (264, 88)
             and targets.get(art) == (352, 88)):
         targets[ini] = (152, 88)
         targets[ai] = (240, 88)
         targets[art] = (328, 88)
         targets["_COORD_NONE"] = (416, 16)
-        targets["_LEPTONS_PER_PIXEL"] = (432, 8)
+        targets["_MAP_PIXEL_SIZE"] = (432, 8)
     # reorder validates the complete symbol inventory, section relocations,
     # alignment and non-overlap before changing any COFF symbol value.
     return reorder(raw, targets)
@@ -942,44 +901,44 @@ def order_keyboard_block(raw, owner, entries):
         start = 0x00887508
         if (size != 140 or len(entries) != 14
                 or any(offsets[n] != va - start for n, (va, _) in bindings.items())
-                or bindings.get("_CELL_CENTER_COORD") != (start + 80, 16)
+                or bindings.get("_ISO_TILE_CENTER_PT") != (start + 80, 16)
                 or bindings.get("_BRIDGE_LEPTON_HEIGHT") != (start + 120, 4)
-                or bindings.get("_LEPTONS_PER_PIXEL") != (start + 128, 8)
+                or bindings.get("_MAP_PIXEL_SIZE") != (start + 128, 8)
                 or bindings.get("_LEVEL_LEPTON_H") != (start + 136, 4)):
             return raw
-        bindings.update(_CELL_CENTER_COORD=(start + 80, 12), _BRIDGE_LEPTON_HEIGHT=(start + 92, 4),
-                        _LEPTONS_PER_PIXEL=(start + 120, 8), _LEVEL_LEPTON_H=(start + 128, 4))
+        bindings.update(_ISO_TILE_CENTER_PT=(start + 80, 12), _BRIDGE_LEPTON_HEIGHT=(start + 92, 4),
+                        _MAP_PIXEL_SIZE=(start + 120, 8), _LEVEL_LEPTON_H=(start + 128, 4))
         return reorder(raw, bindings, (start, start + 132, size))
 
-    if offsets.get("_RAD_60") != 8 or offsets.get("_RAD_90") != 16:
+    if offsets.get("_RADIANS_60") != 8 or offsets.get("_ANGLE_90") != 16:
         return raw
     if owner == "_rtti.obj":
         # Preserve the four aligned slots from the two smaller runs. The level
-        # height fits before RAD_90 through LEPTONS_PER_PIXEL at offset 8.
+        # height fits before ANGLE_90 through MAP_PIXEL_SIZE at offset 8.
         if (size != 128 or len(entries) != 14 or offsets.get("_COORD_NONE") != 72
-                or bindings.get("_RAD_90") != (0x00886FC0, 8)
-                or bindings.get("_CELL_CENTER_COORD") != (0x00887020, 12)
+                or bindings.get("_ANGLE_90") != (0x00886FC0, 8)
+                or bindings.get("_ISO_TILE_CENTER_PT") != (0x00887020, 12)
                 or bindings.get("_BRIDGE_LEPTON_HEIGHT") != (0x0088702C, 4)
-                or bindings.get("_LEPTONS_PER_PIXEL") != (0x00887030, 8)
+                or bindings.get("_MAP_PIXEL_SIZE") != (0x00887030, 8)
                 or bindings.get("_LEVEL_LEPTON_H") != (0x00887038, 4)):
             return raw
         targets = {name: (address - 0x00886FC0 + 8, width)
                    for name, (address, width) in bindings.items()}
         targets["_LEVEL_LEPTON_H"] = (0, 4)
         return reorder(raw, targets)
-    if owner == "_rules.obj" and size == 560 and offsets.get("_CELL_LEPTON_DIAG") == 144:
+    if owner == "_rules.obj" and size == 560 and offsets.get("_DIAG_TILE_LEPTONS") == 144:
         # Rule and the diagonal sit 400 bytes apart in both layouts: keep offsets 536 and 136 and
-        # restore the whole RAD_90..PIXELS_PER_LEPTON run, all four INI objects included.
+        # restore the whole ANGLE_90..MAP_LEPTON_SIZE run, all four INI objects included.
         start, split = 0x00887040, 0x008871F8
         if (len(entries) != 20 or offsets.get("?Rule@@3PAVRulesClass@@A") != 536
-                or bindings.get("_RAD_90") != (start, 8)
-                or bindings.get("_CELL_LEPTON_DIAG") != (start + 16, 8)
+                or bindings.get("_ANGLE_90") != (start, 8)
+                or bindings.get("_DIAG_TILE_LEPTONS") != (start + 16, 8)
                 or bindings.get("?Rule@@3PAVRulesClass@@A") != (0x008871E0, 4)
-                or bindings.get("_CELL_CENTER_COORD") != (split, 12)
+                or bindings.get("_ISO_TILE_CENTER_PT") != (split, 12)
                 or bindings.get("_LEVEL_LEPTON_H") != (0x00887270, 4)):
             return raw
         # The remaining five definitions occupy the first 120 bytes. Pair
-        # the two heights before the aligned LEPTONS_PER_PIXEL.
+        # the two heights before the aligned MAP_PIXEL_SIZE.
         targets = {}
         for name, (address, width) in bindings.items():
             offset = address - start + 120 if address < split else address - split
@@ -1134,7 +1093,7 @@ def stage_dialog_span(objects, out, by_owner, *, extended=False):
 
 
 def stage_keyboard_span(objects, out, by_owner, *, complete=False):
-    """The keyboard alignment and shorter geometry tail keep WinFix fixed together."""
+    """Verify the geometry contributions before aligning the Keyboard pointer."""
     if ([f.name for f in objects if f.name in KEYBOARD_SPAN] != list(KEYBOARD_SPAN)
             or (0x0087F768, 4, "_LEVEL_LEPTON_H") not in by_owner.get("_isotile.obj", ())
             or (0x0087F778, 24, "?Logic@@3VLogicClass@@A") not in by_owner.get("_logic.obj", ())):
@@ -1143,9 +1102,23 @@ def stage_keyboard_span(objects, out, by_owner, *, complete=False):
     for path in objects:
         if path.name in KEYBOARD_SPAN:
             if complete and path.name in ("_rtti.obj", "_rules.obj", "_weapon.obj"):
-                # These three objects already have audited whole-block extents.
+                # These contributions already have the required extents.
                 continue
             raw = path.read_bytes()
+            if complete and path.name == "_warhead.obj":
+                # The compiler now emits the complete 132-byte contribution.
+                # Validate it without requiring a rewrite to align Keyboard.
+                obj = CoffObject(raw)
+                blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
+                entries = by_owner.get(path.name, ())
+                if (len(blocks) != 1 or blocks[0].flags != 0xC0400080 or len(blocks[0].data) != 132
+                        or len(entries) != 14 or len({name for _, _, name in entries}) != 14):
+                    return objects
+                offsets = {normal_name(s.name): s.value for s in obj.symbols
+                           if s.section == blocks[0].number and s.name != ".bss"}
+                if offsets != {name: va - 0x887480 for va, _, name in entries}:
+                    return objects
+                continue
             updated = order_keyboard_block(raw, path.name, by_owner.get(path.name, ()))
             if updated == raw:
                 return objects
@@ -1327,17 +1300,9 @@ def stage(objects, objdir, out, placement):
         if path.name == "dsurface.obj":
             raw = path.read_bytes()
             ordered = order_surface_colors(raw, by_owner[path.name])
-        elif path.name == "emember.obj" and complete:
+        elif path.name == "enviro.obj":
             raw = path.read_bytes()
-            bindings = {name: (va, size) for va, size, name in by_owner[path.name]}
-            ordered = reorder(raw, bindings, (0x8A3788, 0x8A3814, 144))
-        elif path.name in ("emember.obj", "enviro.obj"):
-            raw = path.read_bytes()
-            begin = 0x008A3788 if path.name == "emember.obj" else 0x008A38B8
-            ordered = order_slope_block(raw, by_owner[path.name], begin)
-        elif path.name in GEOMETRY_BLOCKS:
-            raw = path.read_bytes()
-            ordered = order_geometry_block(raw, by_owner[path.name], GEOMETRY_BLOCKS[path.name])
+            ordered = order_slope_block(raw, by_owner[path.name], 0x008A38B8)
         else:
             continue
         if ordered != raw:
@@ -1381,16 +1346,13 @@ def complete_layout(count, by_owner):
 
 
 FULL_BLOCKS = {
-    "abstract.obj": (0x887648, 0x8876C4, 128),
-    "wsproto.obj": (0xB78020, 0xB780A4, 136),
-    "mouse.obj": (0xABF248, 0xABF2DE, 161),
-    "dsurface.obj": (0x8A0928, 0x8A0E14, 1263),
-    "gscreen.obj": (0xA8EED8, 0xA8EF58, 132),
-    "init.obj": (0xA8F2E0, 0xA8F7D9, 1269),
-    "ion.obj": (0xA9F9A8, 0xA9FAD2, 312),
-    "nullmgr.obj": (0xAC1270, 0xAC1348, 216),
-    "objtype.obj": (0xAC13D0, 0xAC148C, 192),
-    "unittype.obj": (0xB1D0C0, 0xB1D14C, 152),
+    "mouse.obj": (0xABF248, 0xABF2DE, 157),
+    "dsurface.obj": (0x8A0928, 0x8A0E14, 1275),
+    "init.obj": (0xA8F2E0, 0xA8F7D9, 1265),
+    "ion.obj": (0xA9F9A8, 0xA9FAD2, 308),
+    "nullmgr.obj": (0xAC1270, 0xAC1348, 212),
+    "objtype.obj": (0xAC13D0, 0xAC148C, 200),
+    "unittype.obj": (0xB1D0C0, 0xB1D14C, 140),
 }
 
 
@@ -1398,8 +1360,6 @@ def complete_block(raw, entries, owner):
     """Use placement widths except for typed objects followed by alignment."""
     bindings = {}
     for va, width, name in entries:
-        if owner == "abstract.obj" and name in ("_CELL_NONE", "_COORD_NONE"):
-            width = 4 if name == "_CELL_NONE" else 12
         if owner == "init.obj":
             if va == 0xA8F2F8:
                 width = 4
@@ -1421,9 +1381,9 @@ def complete_block(raw, entries, owner):
 def recover_windows(objects, by_owner, out):
     """Finish the blocks whose live definitions exclude folded sections."""
     extents = {
-        "txtlabel2.obj": (0xB0F9D8, 920, 924),
-        "techno.obj": (0xB0EA30, 272, 272),
-        "sidebar.obj": (0xB078B0, 15466, 15508),
+        "txtlabel2.obj": (0xB0F9D8, 920, 920),
+        "techno.obj": (0xB0EA30, 272, 276),
+        "sidebar.obj": (0xB078B0, 15466, 15492),
     }
     result = []
     for path in objects:
@@ -1487,7 +1447,7 @@ def pair_cursor_depth(objects, out, rows):
     depth = "?DepthBuffer@@3PAVZBuffer@@A"
     span = sorted(row for row in rows if row[0] < 0x00887650 and row[0] + row[1] > 0x00887640)
     if span != [(0x00887640, 4, cursor, "mouse.obj"), (0x00887644, 4, depth, "_zbuffer.obj"),
-                (0x00887648, 8, "_RAD_90", "abstract.obj")]:
+                (0x00887648, 8, "_ANGLE_90", "abstract.obj")]:
         return objects
 
     names = ("_winfix.obj", "_zbuffer.obj", "abstract.obj", "mouse.obj")
@@ -1509,7 +1469,7 @@ def pair_cursor_depth(objects, out, rows):
         blocks = [(len(s.data), s.flags) for s in obj.sections if s.name == ".bss" and s.data]
         if blocks != [(size, flags)]:
             return objects
-    anchor = cursor_storage(suffix, "_RAD_90", CLASS_STATIC, 8)
+    anchor = cursor_storage(suffix, "_ANGLE_90", CLASS_STATIC, 8)
     if not anchor or anchor[0].value:
         return objects
     source = Object(mouse.read_bytes())
@@ -1570,9 +1530,9 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
         if complete and path.name in ("gdlgsupp.obj", "dropship.obj"):
             name = path.stem
             if name == "dropship":
-                span, gaps = (0x8A0868, 0x8A0924, 288), ()
+                span, gaps = (0x8A0868, 0x8A0924, 284), ()
             else:
-                span, gaps = (0x8B3F28, 0x8B40C8, 416), ((0x8B4000, 0x8B4020),)
+                span, gaps = (0x8B3F28, 0x8B40C8, 412), ((0x8B4000, 0x8B4020),)
             binding = {n:(v, w) for v, w, n in entries}
             raw = reorder(original, binding, span, gaps, initializers=(name, retail.fill))
             if raw == original:
@@ -1651,7 +1611,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             if raw_end <= player_begin < player_end <= data_start + virtual_size:
                 reordered = reorder_player_storage(original, rows)
                 if reordered != original:
-                    # The RGB slot follows LogicTags; RAD_45 stays between Teams and Units, BuildingLights
+                    # The RGB slot follows LogicTags; ISO_ANGLE_Z stays between Teams and Units, BuildingLights
                     # joins MapTags, and TriggerTypes, PlayerRestarts and later slots stay put.
                     vectors = (24, 288, 0x008B40E8, 0x008B41A8)
                     fixed = {56: ((0x00A8EB20, 8),), 240: ((0x008B4178, 24),)}
@@ -1697,12 +1657,12 @@ def startup_widths(raw, key, entries, retail):
         suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
         spans = {"_?cost_text" + suffix: (0x8A0870, 32, 80),
                  "_?max_text" + suffix: (0x8A08C0, 32, 80)}
-        start, expected, size = 0x4B67A0, 10, 288
+        start, expected, size = 0x4B67A0, 10, 284
     elif key == "gdlgsupp":
         spans = {"?DAT_008B3F30@@3PAUGDNameEntry@@A": (0x8B3F30, 96, 108),
                  "?DAT_008B3FC0@@3PAUGDLetterEntry@@A": (0x8B3FC0, 64, 64),
                  "?DAT_008B4038@@3PAUGDColorEntry@@A": (0x8B4038, 96, 108)}
-        start, expected, size = 0x4E3110, 3, 416
+        start, expected, size = 0x4E3110, 3, 412
     else:
         raise ValueError("unsupported startup contribution")
     if len(block.data) != size or any(entries.get(n) != (v, w) for n, (v, w, _) in spans.items()):

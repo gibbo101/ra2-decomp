@@ -130,6 +130,18 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
             self.assertFalse((root / "retail-keyboard").exists())
 
+            # A native Warhead contribution still needs Keyboard aligned.
+            offsets = (0, 8, 16, 24, 32, 40, 56, 64, 88, 96, 104, 116, 120, 128)
+            slots = [(0x887480 + off, end - off, f"_field{i}", off)
+                     for i, (off, end) in enumerate(zip(offsets, offsets[1:] + (132,)))]
+            paths[3].write_bytes(self.keyboard_fixture(slots, 132))
+            by_owner["_warhead.obj"] = [slot[:3] for slot in slots]
+            staged = stage_keyboard_span(paths, root, by_owner, complete=True)
+            self.assertEqual(staged[0].read_bytes(), updated)
+            self.assertEqual(staged[1:], paths[1:])
+            by_owner["_warhead.obj"].pop()
+            self.assertEqual(stage_keyboard_span(paths, root, by_owner, complete=True), paths)
+
     @staticmethod
     def keyboard_fixture(slots, size):
         writer = ObjectWriter()
@@ -147,19 +159,19 @@ class NativeBSSTests(unittest.TestCase):
         from native_bss import order_keyboard_block
 
         slots = [
-            (0x00886FC0, 8, "_RAD_90", 16),
+            (0x00886FC0, 8, "_ANGLE_90", 16),
             (0x00886FC8, 16, "_RECT_NONE", 32),
             (0x00886FD8, 8, "_CELL_NONE", 48),
-            (0x00886FE0, 8, "_CELL_LEPTON_DIAG", 56),
-            (0x00886FE8, 8, "_RAD_60", 8),
-            (0x00886FF0, 8, "_CELL_SLOPE_ANGLE", 64),
+            (0x00886FE0, 8, "_DIAG_TILE_LEPTONS", 56),
+            (0x00886FE8, 8, "_RADIANS_60", 8),
+            (0x00886FF0, 8, "_AXIS_RAMP_RAD", 64),
             (0x00886FF8, 16, "_COORD_NONE", 72),
-            (0x00887008, 8, "_CELL_DIAG_SLOPE_ANGLE", 24),
-            (0x00887010, 8, "_RAD_45", 0),
-            (0x00887018, 8, "_PIXELS_PER_LEPTON", 88),
-            (0x00887020, 12, "_CELL_CENTER_COORD", 96),
+            (0x00887008, 8, "_TILE_DIAGONAL_RAMP_RAD", 24),
+            (0x00887010, 8, "_ISO_ANGLE_Z", 0),
+            (0x00887018, 8, "_MAP_LEPTON_SIZE", 88),
+            (0x00887020, 12, "_ISO_TILE_CENTER_PT", 96),
             (0x0088702C, 4, "_BRIDGE_LEPTON_HEIGHT", 120),
-            (0x00887030, 8, "_LEPTONS_PER_PIXEL", 112),
+            (0x00887030, 8, "_MAP_PIXEL_SIZE", 112),
             (0x00887038, 4, "_LEVEL_LEPTON_H", 124),
         ]
         original = self.keyboard_fixture(slots, 128)
@@ -179,25 +191,25 @@ class NativeBSSTests(unittest.TestCase):
 
         # (CD address, width, symbol, initial offset)
         slots = [
-            (0x00887040, 8, "_RAD_90", 16),
+            (0x00887040, 8, "_ANGLE_90", 16),
             (0x00887048, 4, "?RuleINI@@3PAVCCINIClass@@A", 112),
             (0x0088704C, 4, "_CELL_NONE", 128),
-            (0x00887050, 8, "_CELL_LEPTON_DIAG", 144),
+            (0x00887050, 8, "_DIAG_TILE_LEPTONS", 144),
             (0x00887058, 88, "?DAT_00887058@@3VCCINIClass@@A", 152),
-            (0x008870B0, 8, "_RAD_60", 8),
-            (0x008870B8, 8, "_CELL_SLOPE_ANGLE", 440),
+            (0x008870B0, 8, "_RADIANS_60", 8),
+            (0x008870B8, 8, "_AXIS_RAMP_RAD", 440),
             (0x008870C0, 88, "?RA2MDINI@@3VCCINIClass@@A", 448),
             (0x00887118, 16, "_COORD_NONE", 416),
             (0x00887128, 88, "?AIINI@@3VCCINIClass@@A", 240),
             (0x00887180, 88, "?ArtINI@@3VCCINIClass@@A", 328),
-            (0x008871D8, 8, "_CELL_DIAG_SLOPE_ANGLE", 120),
+            (0x008871D8, 8, "_TILE_DIAGONAL_RAMP_RAD", 120),
             (0x008871E0, 4, "?Rule@@3PAVRulesClass@@A", 536),
-            (0x008871E8, 8, "_RAD_45", 0),
-            (0x008871F0, 8, "_PIXELS_PER_LEPTON", 136),
-            (0x008871F8, 12, "_CELL_CENTER_COORD", 540),
+            (0x008871E8, 8, "_ISO_ANGLE_Z", 0),
+            (0x008871F0, 8, "_MAP_LEPTON_SIZE", 136),
+            (0x008871F8, 12, "_ISO_TILE_CENTER_PT", 540),
             (0x00887208, 88, "?UIMDINI@@3VCCINIClass@@A", 24),
             (0x00887260, 4, "_BRIDGE_LEPTON_HEIGHT", 552),
-            (0x00887268, 8, "_LEPTONS_PER_PIXEL", 432),
+            (0x00887268, 8, "_MAP_PIXEL_SIZE", 432),
             (0x00887270, 4, "_LEVEL_LEPTON_H", 556),
         ]
         original = self.keyboard_fixture(slots, 560)
@@ -206,11 +218,11 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(CoffObject(ordered).sections, CoffObject(original).sections)
         result = {s.name: s.value for s in CoffObject(ordered).symbols}
         for address, _, name in entries[:15]:
-            self.assertEqual(result[name] - result["_CELL_LEPTON_DIAG"], address - 0x00887050)
+            self.assertEqual(result[name] - result["_DIAG_TILE_LEPTONS"], address - 0x00887050)
         self.assertEqual(result["?Rule@@3PAVRulesClass@@A"], 536)
         self.assertEqual(result["_LEVEL_LEPTON_H"], 108)
         self.assertEqual(order_keyboard_block(ordered, "_rules.obj", entries), ordered)
-        entries[3] = (0x00887058, 8, "_CELL_LEPTON_DIAG")
+        entries[3] = (0x00887058, 8, "_DIAG_TILE_LEPTONS")
         self.assertEqual(order_keyboard_block(original, "_rules.obj", entries), original)
 
     def test_player_window_preserves_neighbour_and_relocation_indices(self):
@@ -277,8 +289,8 @@ class NativeBSSTests(unittest.TestCase):
         original = bytes(raw)
         bindings = {name: (0x900000 + offset, width) for name, offset, width in slots}
         # Move an eight-byte value ahead of AIINI, and put the slope before RA2MDINI.
-        bindings["_LEPTONS_PER_PIXEL"] = (0x901000, 8)
-        bindings["_CELL_SLOPE_ANGLE"] = (0x9001B0, 8)
+        bindings["_MAP_PIXEL_SIZE"] = (0x901000, 8)
+        bindings["_AXIS_RAMP_RAD"] = (0x9001B0, 8)
         bindings["?RA2MDINI@@3VCCINIClass@@A"] = (0x9001B8, 88)
         return original, bindings
 
@@ -288,10 +300,10 @@ class NativeBSSTests(unittest.TestCase):
         art = "?ArtINI@@3VCCINIClass@@A"
         original, bindings = self.rules_fixture([(ini, 264, 88), (art, 352, 88)])
         bindings.update({ini: (0x887058, 88), ai: (0x887128, 88), art: (0x887180, 88),
-                         "_CELL_LEPTON_DIAG": (0x887050, 8), "_COORD_NONE": (0x887118, 16),
-                         "_LEPTONS_PER_PIXEL": (0x887268, 8)})
-        names = ("_CELL_LEPTON_DIAG", ini, ai, art, "_COORD_NONE", "_LEPTONS_PER_PIXEL",
-                 "_CELL_SLOPE_ANGLE", "?Rule@@3PAVRulesClass@@A")
+                         "_DIAG_TILE_LEPTONS": (0x887050, 8), "_COORD_NONE": (0x887118, 16),
+                         "_MAP_PIXEL_SIZE": (0x887268, 8)})
+        names = ("_DIAG_TILE_LEPTONS", ini, ai, art, "_COORD_NONE", "_MAP_PIXEL_SIZE",
+                 "_AXIS_RAMP_RAD", "?Rule@@3PAVRulesClass@@A")
 
         def positions(entries):
             obj = CoffObject(order_rules_windows(original, entries))
@@ -310,8 +322,8 @@ class NativeBSSTests(unittest.TestCase):
         result = CoffObject(updated)
         positions = {sym.name: sym.value for sym in result.symbols}
         self.assertEqual(result.sections, CoffObject(original).sections)
-        self.assertEqual([positions[n] for n in ("_prefix", "_middle", "_LEPTONS_PER_PIXEL",
-                                                 "_CELL_SLOPE_ANGLE", "?RA2MDINI@@3VCCINIClass@@A")],
+        self.assertEqual([positions[n] for n in ("_prefix", "_middle", "_MAP_PIXEL_SIZE",
+                                                 "_AXIS_RAMP_RAD", "?RA2MDINI@@3VCCINIClass@@A")],
                          [0, 264, 256, 440, 448])
         self.assertEqual(order_rules_windows(updated, bindings), updated)
         self.assertEqual(order_rules_windows(original, {**bindings, "_COORD_NONE": (0x900098, 12)}),
@@ -364,42 +376,24 @@ class NativeBSSTests(unittest.TestCase):
         self.assertNotEqual(reordered, original)
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
-    def test_geometry_runs_preserve_size_and_anchors(self):
-        from native_bss import order_geometry_block
+    def test_geometry_names_follow_retail_bss_order(self):
+        import csv
 
-        begin = 0x008A0758
-        widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
-        rows = [(begin + sum(widths[:i]), width, "_field%d" % i) for i, width in enumerate(widths)]
-        for input_slots, expected in [
-                ([16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124],
-                 [16, 24, 40, 48, 56, 64, 72, 88, 96, 104, 112, 124, 0, 8]),
-                ([16, 24, 40, 88, 8, 112, 48, 64, 0, 72, 96, 120, 80, 124],
-                 [96, 104, 120, 88, 72, 80, 0, 16, 24, 32, 40, 52, 56, 64])]:
-            names = [n for _, _, n in rows]
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0400080, bytes(128), names, False))
-            raw = bytearray(writer.build())
-            table, = struct.unpack_from("<I", raw, 8)
-            struct.pack_into("<I", raw, 40, 0)
-            for index, name, *_ in read_symbols(raw):
-                if name in names:
-                    struct.pack_into("<IhH", raw, table + 18 * index + 8, input_slots[names.index(name)], 1, 0)
-            raw = bytes(raw)
-            result = order_geometry_block(raw, rows, begin)
-            values = {s.name: s.value for s in CoffObject(result).symbols}
-            self.assertEqual([values[n] for n in names], expected)
-            self.assertEqual(CoffObject(raw).sections, CoffObject(result).sections)
-            self.assertEqual(order_geometry_block(result, rows, begin), result)
-            self.assertEqual(order_geometry_block(raw, rows, begin + 8), raw)
-            self.assertEqual(order_geometry_block(raw, rows[:-1], begin), raw)
-            for start in (0x0089E180, 0x0089E200, 0x0089E290, 0x0089E310):
-                entries = [(start + a - begin, w, name) for a, w, name in rows]
-                changed = order_geometry_block(raw, entries, start)
-                values = {s.name: s.value for s in CoffObject(changed).symbols}
-                self.assertEqual([values[n] for n in names],
-                                 [48, 56, 72, 80, 88, 96, 104, 120, 0, 8, 16, 28, 32, 40])
-                self.assertEqual(CoffObject(changed).sections, CoffObject(raw).sections)
-                self.assertEqual(order_geometry_block(changed, entries, start), changed)
+        # Abstract has just the fourteen geometry definitions. VC6 hashes
+        # file-scope names without COFF decoration, with 32-bit arithmetic.
+        def bucket(name):
+            h = 0
+            for byte in name.encode("ascii"):
+                h = ((h >> 4) + (h << 2) + byte) & 0xFFFFFFFF
+            return (h ^ (h >> 16)) & 0x3FF
+
+        path = Path(__file__).resolve().parents[2] / "data" / "names.csv"
+        with path.open(encoding="utf-8", newline="") as file:
+            slots = sorted((int(va, 16), name) for va, name, scope, *_ in csv.reader(file)
+                           if scope.startswith("src/abstract.cpp::_") and 0x887648 <= int(va, 16) < 0x8876C4)
+        self.assertEqual(len(slots), 14)
+        order = [bucket(name) for _, name in slots]
+        self.assertEqual(order, sorted(set(order)))
 
     def test_surface_channels_keep_full_bss_and_reference(self):
         from native_bss import order_surface_colors
@@ -470,10 +464,10 @@ class NativeBSSTests(unittest.TestCase):
     def test_slope_block_keeps_the_compiled_end_and_height(self):
         from native_bss import order_slope_block
 
-        # Environment has a 72-byte object between the diagonal and RAD_60.
+        # Environment has a 72-byte object between the diagonal and RADIANS_60.
         begin = 0x008A38B8
         widths = [8, 16, 8, 8, 72, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
-        names = ["_RAD_90", "_rect", "_cell", "_diag", "_env", "_rad60", "_CELL_SLOPE_ANGLE",
+        names = ["_ANGLE_90", "_rect", "_cell", "_diag", "_env", "_rad60", "_AXIS_RAMP_RAD",
                  "_COORD_NONE", "_angle", "_rad45", "_scale", "_center", "_bridge", "_pixel", "_LEVEL_LEPTON_H"]
         rows = [(begin + sum(widths[:i]), widths[i], n) for i, n in enumerate(names)]
         offsets = dict(zip(names, [0, 8, 24, 160, 32, 104, 184, 144, 112, 120, 128, 168, 192, 136, 196]))
@@ -569,7 +563,7 @@ class NativeBSSTests(unittest.TestCase):
     def test_window_storage_preserves_both_ime_buffers_and_their_neighbours(self):
         from native_bss import order_window_storage
 
-        names = {48: "_CELL_SLOPE_ANGLE", 60: "?IMEResultString@@3PAGA",
+        names = {48: "_AXIS_RAMP_RAD", 60: "?IMEResultString@@3PAGA",
                  616: "?IMECompositionString@OwnerDraw@@3PAGA",
                  1204: "?IMECompositionStringLength@OwnerDraw@@3HA", 1216: "?IMEResult@@3HA"}
         widths = (8, 16, 4, 8, 8, 8, 4, 516, 4, 16, 8, 8, 516, 8, 12, 4, 8, 4, 4, 4, 4, 4, 4, 4, 1, 3, 4, 4, 4, 4)
@@ -600,11 +594,11 @@ class NativeBSSTests(unittest.TestCase):
     def test_house_extent_leaves_only_alignment_after_cell_none(self):
         # The last dword in Base is no longer a definition in House.
         # Match the VC6 offsets to the CD order, including the final dword.
-        offsets = (56, 48, 96, 0, 112, 160, 168, 64, 40, 224, 216, 144, 228, 88, 32, 128, 200, 232, 136, 236, 120, 116)
+        offsets = (40, 32, 72, 0, 88, 96, 140, 48, 112, 212, 120, 128, 216, 176, 184, 192, 200, 220, 224, 232, 108, 104)
         widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4, 4)
-        names = {0: "_RAD_90", 2: "_RECT_NONE", 4: "_CELL_NONE", 5: "_CELL_LEPTON_DIAG", 21: "?DAT_00A8F040@@3HA"}
+        names = {0: "_ANGLE_90", 2: "_RECT_NONE", 4: "_CELL_NONE", 5: "_DIAG_TILE_LEPTONS", 21: "?DAT_00A8F040@@3HA"}
         fields = [(names.get(i, f"_item{i}"), offset) for i, offset in enumerate(offsets)]
-        raw = self.dialog_object(fields, 240)
+        raw = self.dialog_object(fields, 236)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             obj = root / "house.obj"
@@ -652,21 +646,21 @@ class NativeBSSTests(unittest.TestCase):
         suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
         # (name, compiled offset, CD offset, mapped width, independent offset)
         fields = [
-            ("_RAD_90", 16, 0, 8, 0),
+            ("_ANGLE_90", 16, 0, 8, 0),
             ("_?cost_text" + suffix, 204, 8, 32, 8),
             ("_RECT_NONE", 32, 40, 16, 208),
             ("_CELL_NONE", 48, 56, 8, 224),
-            ("_CELL_LEPTON_DIAG", 88, 64, 8, 232),
-            ("_RAD_60", 8, 72, 8, 240),
-            ("_CELL_SLOPE_ANGLE", 192, 80, 8, 248),
+            ("_DIAG_TILE_LEPTONS", 88, 64, 8, 232),
+            ("_RADIANS_60", 8, 72, 8, 240),
+            ("_AXIS_RAMP_RAD", 192, 80, 8, 248),
             ("_?max_text" + suffix, 96, 88, 32, 88),
             ("_COORD_NONE", 72, 120, 16, 168),
-            ("_CELL_DIAG_SLOPE_ANGLE", 24, 136, 8, 184),
-            ("_RAD_45", 0, 144, 8, 192),
-            ("_PIXELS_PER_LEPTON", 56, 152, 8, 200),
-            ("_CELL_CENTER_COORD", 176, 160, 12, 256),
+            ("_TILE_DIAGONAL_RAMP_RAD", 24, 136, 8, 184),
+            ("_ISO_ANGLE_Z", 0, 144, 8, 192),
+            ("_MAP_LEPTON_SIZE", 56, 152, 8, 200),
+            ("_ISO_TILE_CENTER_PT", 176, 160, 12, 256),
             ("_BRIDGE_LEPTON_HEIGHT", 200, 172, 4, 268),
-            ("_LEPTONS_PER_PIXEL", 64, 176, 8, 272),
+            ("_MAP_PIXEL_SIZE", 64, 176, 8, 272),
             ("_LEVEL_LEPTON_H", 284, 184, 4, 280),
         ]
         rows = [(0x008A0868 + off, size, n, "dropship.obj") for n, _, off, size, _ in fields]
@@ -687,21 +681,21 @@ class NativeBSSTests(unittest.TestCase):
 
         # (name, compiled offset, CD offset, mapped width)
         fields = [
-            ("_RAD_90", 0, 0, 8),
+            ("_ANGLE_90", 0, 0, 8),
             ("?DAT_008B3F30@@3PAUGDNameEntry@@A", 8, 8, 96),
             ("_RECT_NONE", 120, 104, 16),
             ("_CELL_NONE", 136, 120, 8),
-            ("_RAD_60", 144, 136, 8),
+            ("_RADIANS_60", 144, 136, 8),
             ("?DAT_008B3FC0@@3PAUGDLetterEntry@@A", 152, 152, 64),
-            ("_CELL_DIAG_SLOPE_ANGLE", 216, 264, 8),
+            ("_TILE_DIAGONAL_RAMP_RAD", 216, 264, 8),
             ("?DAT_008B4038@@3PAUGDColorEntry@@A", 224, 272, 96),
-            ("_RAD_45", 336, 368, 8),
-            ("_CELL_LEPTON_DIAG", 344, 128, 8),
+            ("_ISO_ANGLE_Z", 336, 368, 8),
+            ("_DIAG_TILE_LEPTONS", 344, 128, 8),
             ("_COORD_NONE", 352, 248, 16),
-            ("_PIXELS_PER_LEPTON", 368, 376, 8),
-            ("_CELL_CENTER_COORD", 376, 384, 12),
-            ("_LEPTONS_PER_PIXEL", 392, 400, 8),
-            ("_CELL_SLOPE_ANGLE", 400, 144, 8),
+            ("_MAP_LEPTON_SIZE", 368, 376, 8),
+            ("_ISO_TILE_CENTER_PT", 376, 384, 12),
+            ("_MAP_PIXEL_SIZE", 392, 400, 8),
+            ("_AXIS_RAMP_RAD", 400, 144, 8),
             ("_BRIDGE_LEPTON_HEIGHT", 408, 396, 4),
             ("_LEVEL_LEPTON_H", 412, 408, 4),
         ]
@@ -710,7 +704,7 @@ class NativeBSSTests(unittest.TestCase):
         result = order_dialog_tables(raw, rows)
         obj = CoffObject(result)
         expected = {n: off for n, _, off, _ in fields}
-        expected.update(_RECT_NONE=216, _RAD_45=232, _PIXELS_PER_LEPTON=240)
+        expected.update(_RECT_NONE=216, _ISO_ANGLE_Z=232, _MAP_LEPTON_SIZE=240)
         self.assertEqual({s.name: s.value for s in obj.symbols if s.name in expected}, expected)
         self.assertEqual(CoffObject(raw).sections, obj.sections)
         self.assertEqual(order_dialog_tables(result, rows), result)
@@ -779,7 +773,7 @@ class NativeBSSTests(unittest.TestCase):
 
         ptr = "?PacketTransport@@3PAVWinsockInterfaceClass@@A"
         flag = "?DAT_00B780A0@@3HA"
-        names = {0: "_RAD_90", 1: "_RECT_NONE", 15: flag}
+        names = {0: "_ANGLE_90", 1: "_RECT_NONE", 15: flag}
         sizes = (8, 16, 4, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4)
         bindings = {ptr: (0x00887628, 8)}
         cursor = 0x00B78020
@@ -821,8 +815,8 @@ class NativeBSSTests(unittest.TestCase):
         first = "?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A"
         second = "?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A"
         country = "_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A"
-        names = {4: country, 5: "_RECT_NONE", 9: "_RAD_60", 19: "_PIXELS_PER_LEPTON",
-                 20: "_CELL_CENTER_COORD", 21: first, 23: second, 27: "_BRIDGE_LEPTON_HEIGHT"}
+        names = {4: country, 5: "_RECT_NONE", 9: "_RADIANS_60", 19: "_MAP_LEPTON_SIZE",
+                 20: "_ISO_TILE_CENTER_PT", 21: first, 23: second, 27: "_BRIDGE_LEPTON_HEIGHT"}
         bindings = {}
         cursor = 0x00B77EB0
         for i, size in enumerate(sizes):
@@ -840,7 +834,7 @@ class NativeBSSTests(unittest.TestCase):
         for bad in (dict(bindings, extra=(0x00B77F64, 4)),
                     {**bindings, country: bindings["2"], "2": bindings[country]},
                     {**bindings, first: (0x00B77F60, 4)},
-                    {**bindings, "_PIXELS_PER_LEPTON": bindings["22"], "22": bindings["_PIXELS_PER_LEPTON"]},
+                    {**bindings, "_MAP_LEPTON_SIZE": bindings["22"], "22": bindings["_MAP_LEPTON_SIZE"]},
                     {**bindings, "25": (0x00B77F70, 4)}):
             self.assertEqual(worlddom_bindings(bad), (bad, None))
 
@@ -1030,15 +1024,15 @@ class NativeBSSTests(unittest.TestCase):
             rows = [(".data", 0x817710, 96, gradients, "global", depth.name),
                     (".data", 0x817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
                     (".bss", 0x887644, 4, pointer, "bss", depth.name)]
-            names = ("_RECT_NONE", "_RAD_90", "_RECT_NONE_2", "_CELL_NONE", "_CELL_LEPTON_DIAG",
-                     "_RAD_60", "_CELL_SLOPE_ANGLE", "_COORD_NONE", "_CELL_DIAG_SLOPE_ANGLE",
-                     "_RAD_45", "_PIXELS_PER_LEPTON", "_CELL_CENTER_COORD", "_BRIDGE_LEPTON_HEIGHT",
-                     "_LEPTONS_PER_PIXEL", "_LEVEL_LEPTON_H")
+            names = ("_RECT_NONE", "_ANGLE_90", "_RECT_NONE_2", "_CELL_NONE", "_DIAG_TILE_LEPTONS",
+                     "_RADIANS_60", "_AXIS_RAMP_RAD", "_COORD_NONE", "_TILE_DIAGONAL_RAMP_RAD",
+                     "_ISO_ANGLE_Z", "_MAP_LEPTON_SIZE", "_ISO_TILE_CENTER_PT", "_BRIDGE_LEPTON_HEIGHT",
+                     "_MAP_PIXEL_SIZE", "_LEVEL_LEPTON_H")
             before = dict(zip(names, (32, 0, 112, 48, 88, 8, 128, 72, 16, 24, 56, 96, 136, 64, 140)))
             expected = dict(zip(names, (24, 0, 104, 76, 80, 88, 96, 120, 8, 16, 40, 48, 60, 64, 72)))
             va = 0x887630
             for name, width in zip(names, (16, 8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4)):
-                if name == "_RAD_90":
+                if name == "_ANGLE_90":
                     va = 0x887648
                 rows.append((".bss", va, width, name, "bss", abstract.name))
                 va += width
@@ -1072,7 +1066,7 @@ class NativeBSSTests(unittest.TestCase):
         cursor = "?MouseCursor@@3PAVMouse@@A"
         depth = "?DepthBuffer@@3PAVZBuffer@@A"
         rows = [(0x887640, 4, cursor, "mouse.obj"), (0x887644, 4, depth, "_zbuffer.obj"),
-                (0x887648, 8, "_RAD_90", "abstract.obj")]
+                (0x887648, 8, "_ANGLE_90", "abstract.obj")]
 
         def make(name, size, flags=0xC0400080):
             writer = ObjectWriter()
@@ -1084,7 +1078,7 @@ class NativeBSSTests(unittest.TestCase):
             table, = struct.unpack_from("<I", raw, 8)
             for i, label, *_ in read_symbols(raw):
                 if label == name:
-                    struct.pack_into("<HB", raw, table + 18 * i + 14, 0, 3 if name == "_RAD_90" else 2)
+                    struct.pack_into("<HB", raw, table + 18 * i + 14, 0, 3 if name == "_ANGLE_90" else 2)
             return raw
 
         with TemporaryDirectory() as directory:
@@ -1093,7 +1087,7 @@ class NativeBSSTests(unittest.TestCase):
             winfix, zbuf, abstract, mouse = paths
             winfix.write_bytes(make("_win", 144))
             zbuf.write_bytes(make(depth, 4, 0xC0300080))
-            abstract.write_bytes(make("_RAD_90", 132))
+            abstract.write_bytes(make("_ANGLE_90", 132))
             mouse.write_bytes(make(cursor, 169))
             before = [p.read_bytes() for p in paths]
             result = pair_cursor_depth(paths, out, rows)

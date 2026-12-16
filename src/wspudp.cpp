@@ -54,7 +54,7 @@ extern int __cdecl FUN_007B2730(void);
 extern int DAT_00841F34;
 extern int DAT_00841F38;
 extern int DAT_00841F3C;
-bool DAT_00B78124;
+bool DAT_00B78124 = false;
 
 // FUNCTION: GAMEMD 0x007B2DB0
 UDPInterfaceClass::UDPInterfaceClass (void) : BASECLASS()

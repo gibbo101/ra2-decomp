@@ -20,8 +20,8 @@ extern WinsockInterfaceClass * PacketTransport;
 // SYNTHETIC: GAMEMD 0x007B17B0 SYMBOL
 // _$E2
 
-int DAT_00B780A0;
-bool DAT_00B7809C;
+bool DAT_00B7809C = false;
+int DAT_00B780A0 = 0;
 extern void Add_CRC(unsigned int *crc, unsigned int val);
 extern "C" int __stdcall EnumProtocolsA(int *protocols, void *buffer, unsigned long *len);
 struct PROTOCOL_INFOA { DWORD dwServiceFlags; int iAddressFamily; int iMaxSockAddr; int iMinSockAddr; int iSocketType; int iProtocol; int dwMessageSize; char *lpProtocol; };

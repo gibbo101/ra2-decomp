@@ -72,8 +72,8 @@ char const * const ArmorName[ARMOR_COUNT] = {
 };
 
 namespace Powerups {
-	double Arguments[CRATE_COUNT];
-	bool Naval[CRATE_COUNT];
+	double Arguments[CRATE_COUNT] = {0};
+	bool Naval[CRATE_COUNT] = {false};
 	int Weights[CRATE_COUNT] = {
 		50, 20, 1, 3, 5, 5, 20, 1, 1, 10, 10, 10, 1, 3, 1, 1, 1, 1, 1
 	};

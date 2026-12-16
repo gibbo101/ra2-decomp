@@ -612,7 +612,7 @@ def owner_dialog_groups(groups, bindings):
     if tuple(bindings[normal_name(sym.name)] for _, sym, _ in moving) != expected:
         return []
     # The brush and the ComboDrop guard shed their alignment tails before the
-    # adjacent colors. RAD_90 and RAD_45 still need eight-byte alignment.
+    # adjacent colors. ANGLE_90 and ISO_ANGLE_Z still need eight-byte alignment.
     ordered = []
     for va, symbol, slot in moving:
         width = bindings[normal_name(symbol.name)][1]
@@ -620,8 +620,8 @@ def owner_dialog_groups(groups, bindings):
             return []
         ordered.append((va, symbol, 8 if va in (0xAC1890, 0xAC4608) else width))
 
-    # The compiled Dialogs reaches into CELL_LEPTON_DIAG's space. Keep that
-    # double in the aligned gap between DialogProcs and RAD_60.
+    # The compiled Dialogs reaches into DIAG_TILE_LEPTONS's space. Keep that
+    # double in the aligned gap between DialogProcs and RADIANS_60.
     ordered.sort(key=lambda item: item[0])
     ordered[6], ordered[7] = ordered[7], ordered[6]
     return [ordered[:4], *retained, ordered[4:]]
@@ -651,7 +651,7 @@ def tracker_groups(groups):
     if len(groups) != 25 or any(len(group) != 1 for group in groups):
         return []
     ordered = sorted(groups, key=lambda group: group[0][0])
-    # The first 22 compiled slots have the CD spacing. CELL_CENTER_COORD
+    # The first 22 compiled slots have the CD spacing. ISO_TILE_CENTER_PT
     # and BRIDGE_LEPTON_HEIGHT each have four extra bytes of alignment.
     cursor = 0x00B0F5B8
     for group in ordered[:22]:
@@ -665,7 +665,7 @@ def tracker_groups(groups):
             or [(g[0][0], g[0][2]) for g in ordered[22:]] != [
                 (0x00B0F738, 16), (0x00B0F744, 8), (0x00B0F748, 8)]):
         return []
-    # Keep the RAD_60 through ObjectPtrTracker span together at +120.
+    # Keep the RADIANS_60 through ObjectPtrTracker span together at +120.
     # The CELL_NONE through AbstractTypePtrTracker span follows it.
     return ordered[:6] + ordered[11:22] + ordered[6:11] + ordered[22:]
 
@@ -708,7 +708,7 @@ def order_groups(raw, entries, run, retained=None):
         start, end, first, *last = 232, 824, 0x00B0FCA7, 0x00B0FA20
     elif run == RUNS["txtlabel2.obj"] and len(section.data) == 924:
         # With the two button shapes present, include the adjacent palette
-        # groups but keep CELL_SLOPE_ANGLE in its original aligned slot.
+        # groups but keep AXIS_RAMP_RAD in its original aligned slot.
         start, first = 744, 0x00B0FD00
         fixed = {896: ((0x00B0FA58, 8),)}
     source = None

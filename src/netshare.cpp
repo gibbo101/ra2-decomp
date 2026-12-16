@@ -614,7 +614,7 @@ void PumpGameopts(bool force, bool now)
 	static int _last_unit_count = -1;
 	static bool _last_scenario_is_official = true;
 	static unsigned int _last_scenario_file_length = -1;
-	static wchar_t _last_scenario_description[45];
+	static wchar_t _last_scenario_description[DESCRIP_MAX];
 	static char _last_scenario_file_name[14];
 	static char _last_scenario_digest[33];
 
@@ -660,7 +660,7 @@ void PumpGameopts(bool force, bool now)
 		if (_last_mcv_redeploy != Session.Options.MCVRedeploy) do_pump = true;
 		if (_last_crates != Session.Options.Goodies) do_pump = true;
 
-		_last_scenario_description[43] = 0;
+		_last_scenario_description[DESCRIP_MAX - 1] = 0;
 		if (wcsicmp(_last_scenario_description, Session.Options.ScenarioDescription)) do_pump = true;
 
 		_last_scenario_file_name[13] = 0;
