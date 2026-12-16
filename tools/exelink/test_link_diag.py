@@ -184,22 +184,33 @@ class LinkDiagTests(unittest.TestCase):
             layout.write_text('{"schema": 1}')
             runtime = out / "native-crt/LIBCMT.LIB"
             thunks = out / "native-crt/KERNEL32.LIB"
+            libdir = Path(tmp) / "lib"
+            libdir.mkdir()
+            uuid, dxguid = libdir / "UUID.LIB", libdir / "DXGUID.LIB"
+            uuid.touch()
+            dxguid.touch()
+            archives = (out / "native-sdk/UUID.LIB", out / "native-sdk/DXGUID.LIB")
             with (patch.object(link_diag.paths, "WORK", Path(tmp)),
                   patch.object(link_diag.paths, "TAIL_LAYOUT", layout),
+                  patch.object(link_diag.paths, "LIBDIR", libdir),
+                  patch("hybrid.Retail") as retail,
+                  patch("native_sdk_guids.stage", return_value=archives) as stage,
                   patch.object(link_diag, "stage_retail_inputs", return_value=[]) as inputs,
                   patch.object(link_diag, "stage_retail_data", return_value=[]) as data,
                   patch.object(link_diag.paths, "dxguid_override", return_value=None),
                   patch("native_resources.build", return_value=out / "resources.obj"),
                   patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
                 args, = self.strict_rsp(out, ["--retail-link"])
+            stage.assert_called_once_with(uuid, dxguid, out / "native-sdk", retail.return_value.fill,
+                                          keep_manifest=False)
             inputs.assert_called_once()
             data.assert_called_once()
             self.assertEqual(crt.call_args.args[0], {"schema": 1})
             self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
             self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
             self.assertIn(f'"{link_diag.wine_path(out / "resources.obj")}"', args)
-            self.assertLess(args.index(f'"{link_diag.wine_path(thunks)}"'),
-                            args.index(f'"{link_diag.wine_path(runtime)}"'))
+            positions = [args.index(f'"{link_diag.wine_path(p)}"') for p in (thunks, *archives, runtime)]
+            self.assertEqual(positions, sorted(positions))
             self.assertNotIn("LIBCMT.LIB", args)
 
     def test_retail_options_need_a_strict_link(self):
