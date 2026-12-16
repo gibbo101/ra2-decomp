@@ -4,26 +4,8 @@
 import struct
 
 from coff import CoffObject
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
-from native_comdats import reorder
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, REL_DIR32, SCN_LNK_COMDAT
 from place_reconstructed import Object
-
-
-ANIM_SCALE = "__real@4@3fef8000800080008000"
-
-
-def read_scalar(obj, name, width, address, read_retail):
-    return scalar(obj, obj.externals.get(name), width, address, read_retail)
-
-
-def scalar(obj, symbol, width, address, read_retail):
-    if symbol is None or symbol.section <= 0 or symbol.type or obj.extents[symbol.index]:
-        return None
-    section = obj.coff.sections[symbol.section - 1]
-    payload = section.data[symbol.value:symbol.value + width]
-    if section.name != ".rdata" or section.relocs or payload != read_retail(address, width):
-        return None
-    return symbol, section, payload
 
 
 def verified_operand(obj, function, address, target, literal, starts, read_retail, *, suffix_size=2):
@@ -173,58 +155,8 @@ def share_cell_fog(paths, out, starts, read_retail):
     return [output if path == cell else path for path in paths]
 
 
-# Bounce and Anim both divide by 65535.0f. LINK selects the earlier Anim scale.
-BOUNCE_INIT = "?Init@BounceClass@@QAEXABVCoord@@NNNN@Z"
-BOUNCE_LITERALS = (
-    (ANIM_SCALE, 4, 0x007E3560, "?Init@BounceClass@@QAEXABVCoord@@NNNABVVector3@@N@Z",
-     (0x004398A9, 0x004398BA, 0x004398C8)),
-    ("__real@8@4000a000000000000000", 8, 0x007E3D80, "?AI@BounceClass@@QAE?AW4BounceResultType@@XZ", (0x0043A08E,)),
-    ("__real@8@3ffec90fdaa22168c000", 8, 0x007E3D88, BOUNCE_INIT, (0x00439736,)),
-    ("__real@8@4000c000000000000000", 8, 0x007E3D90, BOUNCE_INIT, (0x004396E3,)),
-)
-
-
-def order_bounce(raw, starts, read_retail):
-    """Order the four compiler literals by their targets in Init and AI."""
-    obj = Object(raw)
-    slots = []
-    for name, width, address, function, uses in BOUNCE_LITERALS:
-        entry = read_scalar(obj, name, width, address, read_retail)
-        if entry is None:
-            return raw
-        symbol, section, _ = entry
-        if (symbol.value or len(section.data) != width or not section.flags & SCN_LNK_COMDAT
-                or section_alignment(raw, section.number) != width or obj.lines[section.number - 1]):
-            return raw
-        try:
-            definition = obj.section_definition(section)
-        except ValueError:
-            return raw
-        if obj.records[definition.index + 1][14] != COMDAT_ANY:
-            return raw
-        sites = {verified_operand(obj, function, a, address, name, starts, read_retail) for a in uses}
-        if None in sites or len(sites) != len(uses) or incoming(obj, name) != sites:
-            return raw
-        slots.append(section.number)
-    scale, threshold, pitch, speed = slots
-    if not pitch < speed < scale < threshold:
-        return raw
-    return reorder(raw, obj.coff, [slots])
-
-
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
-    paths = share_cell_fog(paths, out, starts, read_retail)
-    bounce = [p for p in paths if p.name == "bounce.obj"]
-    if len(bounce) == 1:
-        source, = bounce
-        raw = source.read_bytes()
-        ordered = order_bounce(raw, starts, read_retail)
-        if ordered != raw:
-            target = out / "bounce-literals" / source.name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(ordered)
-            paths = [target if p == source else p for p in paths]
-    return paths
+    return share_cell_fog(paths, out, starts, read_retail)

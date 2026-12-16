@@ -2060,6 +2060,7 @@ address,name,symbol,evidence
 0x0089C6A0,CELL_LEPTON_DIAG,src/bomb.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/bomb.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C6F8,LEVEL_LEPTON_H,src/bomb.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/bomb.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C688,RECT_NONE,src/bomb.cpp::_RECT_NONE,Matched initializer _$E41 in src/bomb.cpp initializes it; 4 references in 1 matched function agree
+0x007E3D80,SettleThreshold,src/bounce.cpp::_SettleThreshold,BounceClass::AI compares remaining motion with the double 2.5 at this address. The operand at 0x0043A08E references it.
 0x0089C708,RECT_NONE,src/bounce.cpp::_RECT_NONE,Matched initializer _$E2 in src/bounce.cpp initializes it; 4 references in 1 matched function agree
 0x0089C720,CELL_LEPTON_DIAG,src/bounce.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E27 in src/bounce.cpp initializes it; 4 references in 4 matched functions agree
 0x0089C778,LEVEL_LEPTON_H,src/bounce.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/bounce.cpp initializes it; 4 references in 4 matched functions agree

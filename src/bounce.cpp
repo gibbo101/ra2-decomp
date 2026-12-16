@@ -18,6 +18,8 @@
 #include "vector3.h"
 #include <math.h>
 
+static const double SettleThreshold = 2.5;
+
 // SYNTHETIC: GAMEMD 0x00439480 SYMBOL
 // _$E2
 
@@ -179,7 +181,7 @@ BounceResultType BounceClass::AI(void)
 	Rotation = Rotation * AngularVelocity;
 
 	double remaining_motion = Get_Remaining_Motion();
-	if (remaining_motion < 2.5) {
+	if (remaining_motion < SettleThreshold) {
 		bounce_result = BOUNCE_SETTLED;
 	}
 	return(bounce_result);
