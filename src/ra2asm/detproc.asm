@@ -12,6 +12,8 @@
 
 		.code
 
+externdef	C UseCMOV:byte
+externdef	C HasCMOV:byte
 externdef	C UseMMX:byte
 externdef	C CPUType:byte
 externdef	C CPUModel:byte
@@ -102,5 +104,14 @@ Detect_MMX_Availability proc C uses ebx ecx edx
 
 
 Detect_MMX_Availability endp
+
+		.data
+
+UseCMOV		db	0
+HasCMOV		db	0
+UseMMX		db	0
+CPUType		db	0
+CPUModel	db	0
+VendorID	db	"Not available",0,0,0,0,0,0
 
 		end

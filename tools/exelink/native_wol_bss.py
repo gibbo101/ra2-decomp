@@ -171,12 +171,6 @@ def event_commons(obj):
     return {s.name: s.value for s in obj.symbols if s.section == 0 and s.storage == CLASS_EXTERNAL and s.value}
 
 
-def has_complete_storage(raw):
-    obj = CoffObject(raw)
-    return (sorted(event_commons(obj).values()) == [1, 8, 64, 512]
-            and any(s.name == ".bss" and len(s.data) == END - BEGIN for s in obj.sections))
-
-
 def order_complete(raw, obj, entries, section, symbols, ends, definition):
     """Order only regular definitions. The event handlers own four COMMONs."""
     if (len(section.data) != 18028 or len(symbols) != 233 or len(entries) != 236

@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE.parent))
 import paths  # noqa: E402
 import check  # noqa: E402
 import coffgen  # noqa: E402
+from coff import CoffObject  # noqa: E402
 import comdatize  # noqa: E402
 from order_probe import grouped_flags
 
@@ -36,15 +37,24 @@ def sources():
     return sorted(p for ext in ("*.cpp", "*.asm") for p in (paths.ROOT / "src").rglob(ext))
 
 
-def reconstructed_routines(objdir):
-    """The routines the objects of src/ra2asm/ in `objdir` define."""
-    names = set()
+def reconstructed_exports(objdir):
+    """Collect code replacements and the data each reconstructed module provides."""
+    routines, blocks = set(), {}
     for src in sources():
         obj = objdir / src.relative_to(paths.ROOT).with_suffix(".obj")
-        if check.is_reconstructed(src) and obj.is_file():
-            names |= {name for _, name, _, section, scl, _ in coffgen.read_symbols(obj.read_bytes())
-                      if section > 0 and scl == coffgen.CLASS_EXTERNAL}
-    return names
+        if not check.is_reconstructed(src) or not obj.is_file():
+            continue
+        coff = CoffObject(obj.read_bytes())
+        for symbol in coff.symbols:
+            if symbol.section <= 0 or symbol.storage != coffgen.CLASS_EXTERNAL:
+                continue
+            section = coff.sections[symbol.section - 1]
+            if section.is_code:
+                routines.add(symbol.name)
+            elif section.name == ".data" and section.data:
+                key = src.relative_to(check.RA2ASM).as_posix()
+                blocks.setdefault(key, []).append(symbol.name)
+    return routines, blocks
 
 
 # /Z7 retains the original Anim, Bullet and Dropship scalar constants.
@@ -128,8 +138,9 @@ def main(argv=None):
         index_path.unlink(missing_ok=True)
         with ThreadPoolExecutor(args.jobs) as pool:
             list(pool.map(one, todo))
-            rebuilt = reconstructed_routines(objdir)
-            if sorted(rebuilt) != previous.get("reconstructed_routines"):
+            rebuilt, blocks = reconstructed_exports(objdir)
+            if (sorted(rebuilt) != previous.get("reconstructed_routines")
+                    or blocks != previous.get("reconstructed_data", {})):
                 # Retirement changes symbols and section flags irreversibly. Reassemble
                 # the archived objects when a reconstruction gains or loses an export.
                 list(pool.map(one, (src for src in cached_asm if not check.is_reconstructed(src))))
@@ -139,9 +150,11 @@ def main(argv=None):
         data = obj.read_bytes()
         for symbol in starts.get(src.relative_to(paths.ROOT).as_posix(), ()):
             data = comdatize.split(data, symbol)
+        exports = ()
         if not check.is_reconstructed(src):
             data = comdatize.retire(data, rebuilt)
-        obj.write_bytes(comdatize.ungroup_retired(comdatize.comdatize(data)[0]))
+            exports = blocks.get(src.relative_to(paths.ROOT / "src").as_posix(), ())
+        obj.write_bytes(comdatize.ungroup_retired(comdatize.comdatize(data)[0], exports))
     objects = []
     for src in all_sources:
         rel = src.relative_to(paths.ROOT)
@@ -149,6 +162,7 @@ def main(argv=None):
             objects.append({"source": rel.as_posix(), "object": rel.with_suffix(".obj").as_posix()})
     index = {"objects": objects, "success": not failed and len(objects) == len(all_sources)}
     index["reconstructed_routines"] = sorted(rebuilt)
+    index["reconstructed_data"] = blocks
     index_path.write_text(json.dumps(index, indent=1) + "\n")
     print(f"{len(objects)} objects in {objdir}; {len(failed)} sources failed")
     for rel, tail in failed:

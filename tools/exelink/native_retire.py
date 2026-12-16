@@ -1,17 +1,38 @@
 # SPDX-License-Identifier: MIT
-"""Remove verified dead VC6 COMDATs without leaving mixed section characteristics."""
+"""Drop retired VC6 COMDATs and superseded MASM data sections."""
 
 import struct
 
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, CLASS_WEAK_EXTERNAL, DT_FUNCTION, SCN_LNK_COMDAT
+from native_sections import section_symbols
 from place_reconstructed import Object
 
 
-def discard(raw, retired):
+def replaced_blocks(obj, exports):
+    """The surviving archive code imports each label from the replacement MASM module."""
+    for section in obj.coff.sections:
+        if section.name != ".data" or not section.data:
+            continue
+        labels = section_symbols(obj, section).values()
+        if not any(s.name in exports and s.storage == CLASS_EXTERNAL for s in labels):
+            continue
+        if (section.flags & SCN_LNK_COMDAT or section.relocs or obj.lines[section.number - 1]
+                or any(s.storage != CLASS_EXTERNAL or s.name not in exports or obj.extents[s.index]
+                       for s in labels)):
+            raise ValueError("incomplete replacement of archive data")
+        for s in labels:
+            s.value = s.section = 0
+            struct.pack_into("<Ih", obj.records[s.index], 8, 0, 0)
+        yield section.number
+
+
+def discard(raw, retired, *, data_exports=()):
     """Prune whole families after their callers have redirected every live reference."""
     obj = Object(raw)
     if not retired or not retired <= {s.number for s in obj.coff.sections if s.flags & SCN_LNK_COMDAT}:
         raise ValueError("expected retired COMDATs")
+    if data_exports:
+        retired = retired.union(replaced_blocks(obj, data_exports))
     live = {s.number for s in obj.coff.sections} - retired
     sections = {old: new for new, old in enumerate(sorted(live), 1)}
     # VC6 may emit an undefined declaration as well as the COMDAT key.
