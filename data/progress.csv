@@ -17574,7 +17574,7 @@ address,name,result,size,source,symbol
 0x00769D20,?GetItem@?$VectorClass@PAUAnimationPalette@Map@WorldDominationTour@@@@UBEPAUAnimationPalette@Map@WorldDominationTour@@H@Z,MATCH,13,src/wdtmap.cpp,?GetItem@?$VectorClass@PAUAnimationPalette@Map@WorldDominationTour@@@@UBEPAUAnimationPalette@Map@WorldDominationTour@@H@Z
 0x00769D30,?GetItem@?$VectorClass@VCentroid@WorldDominationTour@@@@UBE?AVCentroid@WorldDominationTour@@H@Z,MATCH,40,src/wdtmap.cpp,?GetItem@?$VectorClass@VCentroid@WorldDominationTour@@@@UBE?AVCentroid@WorldDominationTour@@H@Z
 0x00769D60,??B?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UBE_NXZ,MATCH,14,src/wdtmap.cpp,??B?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UBE_NXZ
-0x00769D70,Rect_Cursor,MATCH,19,src/wdtmap.cpp,?Rect_Cursor@@YI?AV?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@AAV?$VectorClass@V?$TRect@H@@@@@Z
+0x00769D70,?First@?$VectorIteration@V?$TRect@H@@@@SI?AV?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@AAV?$VectorClass@V?$TRect@H@@@@@Z,MATCH,19,src/wdtmap.cpp,?First@?$VectorIteration@V?$TRect@H@@@@SI?AV?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@AAV?$VectorClass@V?$TRect@H@@@@@Z
 0x00769D90,??_G?$rc_ptr@VMap@WorldDominationTour@@@@UAEPAXI@Z,MATCH,36,src/wdtmap.cpp,??_G?$rc_ptr@VMap@WorldDominationTour@@@@UAEPAXI@Z
 0x00769DC0,??_G?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UAEPAXI@Z,MATCH,32,src/wdtmap.cpp,??_G?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UAEPAXI@Z
 0x00769DE0,??8?$VectorClass@V?$rc_ptr@VTerritory@WorldDominationTour@@@@@@UBE_NABV0@@Z,MATCH,70,src/wdtmap.cpp,??8?$VectorClass@V?$rc_ptr@VTerritory@WorldDominationTour@@@@@@UBE_NABV0@@Z

@@ -30,7 +30,6 @@ typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
 #include "convert.h"
 #include "ccfile.h"
 #include "gscreen.h"
-#include "vcursor.h"
 #include "wdtnet.h"
 
 using namespace WorldDominationTour;
@@ -555,14 +554,23 @@ void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_
 	ini.Save(ifile);
 }
 
-inline RECT_ITER Rect_Cursor(RECT_LIST & list)
+template<class T>
+struct VectorIteration {
+	typedef VectorClass<T> List;
+	typedef VectorCursor<T, List> Cursor;
+	static Cursor First(List & list) { return(Cursor(list)); }
+};
+
+template<> inline RECT_ITER & VectorCursor<Rect, RECT_LIST>::operator=(RECT_ITER const & that)
 {
-	return(Cursor_Of(list));
+	Vector = that.Vector;
+	Cursor = that.Cursor;
+	return(*this);
 }
 
 inline void Rewind(RECT_ITER & it, RECT_LIST & list)
 {
-	it = Rect_Cursor(list);
+	it = VectorIteration<Rect>::First(list);
 }
 
 // SYNTHETIC: GAMEMD 0x00769BD0
@@ -602,8 +610,8 @@ inline void Rewind(RECT_ITER & it, RECT_LIST & list)
 // TEMPLATE: GAMEMD 0x00769D60
 // ??B?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UBE_NXZ
 
-// FUNCTION: GAMEMD 0x00769D70
-// Rect_Cursor
+// TEMPLATE: GAMEMD 0x00769D70
+// ?First@?$VectorIteration@V?$TRect@H@@@@SI?AV?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@AAV?$VectorClass@V?$TRect@H@@@@@Z
 
 // SYNTHETIC: GAMEMD 0x00769D90
 // ??_G?$rc_ptr@VMap@WorldDominationTour@@@@UAEPAXI@Z
