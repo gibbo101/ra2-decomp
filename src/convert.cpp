@@ -8,11 +8,11 @@
 #include <stdlib.h>
 
 #include "convert.h"
+#include "dsurface.h"
 #include "blitblit.h"
 #include "vector.h"
 #include <math.h>
 #include "rlerle.h"
-#include "dsurface.h"
 #include "hsv.h"
 
 // SYNTHETIC: GAMEMD 0x0048E680 SYMBOL
@@ -182,12 +182,6 @@ ConvertClass::ConvertClass(PaletteClass const & artpalette, PaletteClass const &
 // FUNCTION: GAMEMD 0x0048EBF0
 void ConvertClass::Create_Blitters(void)
 {
-	typedef RLEBlitTransXlatZRead<unsigned short> RLEBlitTransXlatZRead16Bit;
-	typedef BlitTransLucent75AlphaZReadWrite<unsigned short> BlitTransLucent75AlphaZReadWrite16Bit;
-	typedef RLEBlitTransRemapDestZRead<unsigned char> RLEBlitTransRemapDestZRead8Bit;
-	typedef BlitTransXlatAlpha<unsigned short> BlitTransXlatAlpha16Bit;
-	typedef BlitTransDarkenZReadWrite<unsigned short> BlitTransDarkenZReadWrite16Bit;
-	typedef BlitTransXlatZReadWrite<unsigned short> BlitTransXlatZReadWrite16Bit;
 	typedef RLEBlitTransLucent25AlphaZReadWarp<unsigned short> RLEBlitTransLucent25AlphaZReadWarp16Bit;
 	typedef RLEBlitTransLucent25ZReadWrite<unsigned short> RLEBlitTransLucent25ZReadWrite16Bit;
 	typedef BlitTransZRemapXlatAlphaZReadWrite<unsigned short> BlitTransZRemapXlatAlphaZReadWrite16Bit;
@@ -200,36 +194,30 @@ void ConvertClass::Create_Blitters(void)
 	typedef BlitTransLucent75ZReadWarp<unsigned short> BlitTransLucent75ZReadWarp16Bit;
 	typedef RLEBlitTransZRemapXlatZRead<unsigned char> RLEBlitTransZRemapXlatZRead8Bit;
 	typedef RLEBlitTransLucent25<unsigned short> RLEBlitTransLucent25_16Bit;
-	typedef RLEBlitTransDarken<unsigned short> RLEBlitTransDarken16Bit;
 	typedef BlitTransXlatZRead<unsigned short> BlitTransXlatZRead16Bit;
-	typedef BlitPlainXlatZReadWrite<unsigned short> BlitPlainXlatZReadWrite16Bit;
 	typedef RLEBlitTransZRemapXlatZReadWrite<unsigned char> RLEBlitTransZRemapXlatZReadWrite8Bit;
-	typedef RLEBlitTransRemapDestZReadWrite<unsigned char> RLEBlitTransRemapDestZReadWrite8Bit;
 	typedef BlitTransLucent50ZReadWarp<unsigned short> BlitTransLucent50ZReadWarp16Bit;
-	typedef BlitTransLucent50Alpha<unsigned short> BlitTransLucent50Alpha16Bit;
 	typedef BlitTransLucent75ZRead<unsigned short> BlitTransLucent75ZRead16Bit;
-	typedef BlitTransXlatWriteAlpha<unsigned short> BlitTransXlatWriteAlpha16Bit;
 	typedef RLEBlitTransXlatZRead<unsigned char> RLEBlitTransXlatZRead8Bit;
-	typedef BlitTransLucent75<unsigned short> BlitTransLucent75_16Bit;
 	typedef BlitTransDarken<unsigned short> BlitTransDarken16Bit;
 	typedef BlitTransXlat<unsigned short> BlitTransXlat16Bit;
-	typedef RLEBlitTransLucent50AlphaZReadWarp<unsigned short> RLEBlitTransLucent50AlphaZReadWarp16Bit;
 	typedef BlitTransRemapXlat<unsigned char> BlitTransRemapXlat8Bit;
-	typedef RLEBlitTransDarkenZRead<unsigned short> RLEBlitTransDarkenZRead16Bit;
 	typedef RLEBlitTransZRemapXlat<unsigned short> RLEBlitTransZRemapXlat16Bit;
-	typedef BlitTransLucent50ZRead<unsigned short> BlitTransLucent50ZRead16Bit;
 	typedef RLEBlitTransXlatZReadWrite<unsigned char> RLEBlitTransXlatZReadWrite8Bit;
-	typedef RLEBlitTransLucent50<unsigned short> RLEBlitTransLucent50_16Bit;
 	typedef BlitTransLucent25<unsigned short> BlitTransLucent25_16Bit;
-	typedef BlitTransLucent50AlphaZReadWarp<unsigned short> BlitTransLucent50AlphaZReadWarp16Bit;
 	typedef RLEBlitTransLucent75AlphaZRead<unsigned short> RLEBlitTransLucent75AlphaZRead16Bit;
 	typedef RLEBlitTransLucent75AlphaZReadWrite<unsigned short> RLEBlitTransLucent75AlphaZReadWrite16Bit;
 	typedef BlitTransZRemapXlatZRead<unsigned short> BlitTransZRemapXlatZRead16Bit;
 	typedef RLEBlitTransLucent50Alpha<unsigned short> RLEBlitTransLucent50Alpha16Bit;
+	typedef BlitPlainXlatZRead<unsigned short> BlitPlainXlatZRead16Bit;
 	typedef RLEBlitTransZRemapXlatAlpha<unsigned short> RLEBlitTransZRemapXlatAlpha16Bit;
+	typedef RLEBlitTransLucent25ZReadWarp<unsigned short> RLEBlitTransLucent25ZReadWarp16Bit;
 	typedef RLEBlitTransLucent75Alpha<unsigned short> RLEBlitTransLucent75Alpha16Bit;
+	typedef BlitTransZRemapXlat<unsigned char> BlitTransZRemapXlat8Bit;
 	typedef BlitTransLucent25AlphaZRead<unsigned short> BlitTransLucent25AlphaZRead16Bit;
+	typedef BlitTransZRemapXlatAlphaZRead<unsigned short> BlitTransZRemapXlatAlphaZRead16Bit;
 	typedef RLEBlitTransLucent50AlphaZRead<unsigned short> RLEBlitTransLucent50AlphaZRead16Bit;
+	typedef BlitTransDarkenZRead<unsigned short> BlitTransDarkenZRead16Bit;
 	typedef RLEBlitTransXlat<unsigned char> RLEBlitTransXlat8Bit;
 	typedef BlitTransLucent25ZReadWrite<unsigned short> BlitTransLucent25ZReadWrite16Bit;
 	typedef BlitTransZRemapXlat<unsigned short> BlitTransZRemapXlat16Bit;
@@ -261,11 +249,17 @@ void ConvertClass::Create_Blitters(void)
 	typedef RLEBlitTransXlat<unsigned short> RLEBlitTransXlat16Bit;
 	typedef BlitTransXlatAlphaZReadWrite<unsigned short> BlitTransXlatAlphaZReadWrite16Bit;
 	typedef RLEBlitTransLucent75<unsigned short> RLEBlitTransLucent75_16Bit;
+	typedef RLEBlitTransXlatZRead<unsigned short> RLEBlitTransXlatZRead16Bit;
 	typedef BlitTransLucent50ZReadWrite<unsigned short> BlitTransLucent50ZReadWrite16Bit;
+	typedef BlitTransLucent75AlphaZReadWrite<unsigned short> BlitTransLucent75AlphaZReadWrite16Bit;
 	typedef RLEBlitTransDarkenZReadWrite<unsigned short> RLEBlitTransDarkenZReadWrite16Bit;
+	typedef RLEBlitTransRemapDestZRead<unsigned char> RLEBlitTransRemapDestZRead8Bit;
 	typedef RLEBlitTransRemapXlatZReadWrite<unsigned char> RLEBlitTransRemapXlatZReadWrite8Bit;
+	typedef BlitTransXlatAlpha<unsigned short> BlitTransXlatAlpha16Bit;
 	typedef RLEBlitTransLucent75AlphaZReadWarp<unsigned short> RLEBlitTransLucent75AlphaZReadWarp16Bit;
+	typedef BlitTransDarkenZReadWrite<unsigned short> BlitTransDarkenZReadWrite16Bit;
 	typedef BlitTranslucent50NonzeroAlpha<unsigned short> BlitTranslucent50NonzeroAlpha16Bit;
+	typedef BlitTransXlatZReadWrite<unsigned short> BlitTransXlatZReadWrite16Bit;
 	typedef RLEBlitTransLucent75ZReadWarp<unsigned short> RLEBlitTransLucent75ZReadWarp16Bit;
 	typedef BlitTransLucent25AlphaZReadWarp<unsigned short> BlitTransLucent25AlphaZReadWarp16Bit;
 	typedef RLEBlitTransLucent25ZRead<unsigned short> RLEBlitTransLucent25ZRead16Bit;
@@ -278,14 +272,20 @@ void ConvertClass::Create_Blitters(void)
 	typedef RLEBlitTransLucent25AlphaZReadWrite<unsigned short> RLEBlitTransLucent25AlphaZReadWrite16Bit;
 	typedef RLEBlitTransZRemapXlatZReadWrite<unsigned short> RLEBlitTransZRemapXlatZReadWrite16Bit;
 	typedef RLEBlitTransLucent25AlphaZRead<unsigned short> RLEBlitTransLucent25AlphaZRead16Bit;
+	typedef RLEBlitTransDarken<unsigned short> RLEBlitTransDarken16Bit;
+	typedef BlitPlainXlatZReadWrite<unsigned short> BlitPlainXlatZReadWrite16Bit;
+	typedef RLEBlitTransRemapDestZReadWrite<unsigned char> RLEBlitTransRemapDestZReadWrite8Bit;
+	typedef BlitTransLucent50Alpha<unsigned short> BlitTransLucent50Alpha16Bit;
+	typedef BlitTransXlatWriteAlpha<unsigned short> BlitTransXlatWriteAlpha16Bit;
+	typedef BlitTransLucent75<unsigned short> BlitTransLucent75_16Bit;
+	typedef RLEBlitTransLucent50AlphaZReadWarp<unsigned short> RLEBlitTransLucent50AlphaZReadWarp16Bit;
+	typedef RLEBlitTransDarkenZRead<unsigned short> RLEBlitTransDarkenZRead16Bit;
+	typedef BlitTransLucent50ZRead<unsigned short> BlitTransLucent50ZRead16Bit;
+	typedef RLEBlitTransLucent50<unsigned short> RLEBlitTransLucent50_16Bit;
+	typedef BlitTransLucent50AlphaZReadWarp<unsigned short> BlitTransLucent50AlphaZReadWarp16Bit;
 	typedef RLEBlitTransLucent75ZReadWrite<unsigned short> RLEBlitTransLucent75ZReadWrite16Bit;
 	typedef RLEBlitTransLucent75ZRead<unsigned short> RLEBlitTransLucent75ZRead16Bit;
 	typedef BlitPlainXlat<unsigned short> BlitPlainXlat16Bit;
-	typedef BlitPlainXlatZRead<unsigned short> BlitPlainXlatZRead16Bit;
-	typedef RLEBlitTransLucent25ZReadWarp<unsigned short> RLEBlitTransLucent25ZReadWarp16Bit;
-	typedef BlitTransZRemapXlat<unsigned char> BlitTransZRemapXlat8Bit;
-	typedef BlitTransZRemapXlatAlphaZRead<unsigned short> BlitTransZRemapXlatAlphaZRead16Bit;
-	typedef BlitTransDarkenZRead<unsigned short> BlitTransDarkenZRead16Bit;
 
 	if (BBP == 1) {
 		PlainBlitter = new BlitPlainXlat8Bit((unsigned char const *)Translator);
