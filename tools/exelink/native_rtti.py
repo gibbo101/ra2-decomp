@@ -16,6 +16,7 @@ from native_comdats import code_signature, reorder
 READONLY_RUNS = {
     "abstract.obj": (0x007FAF90, 0x007FB174, 0x007FB178, 8),
     "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
+    "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
     "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
     "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
@@ -44,6 +45,7 @@ READONLY_RUNS = {
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
+    "building.obj": (0x00818CF8, 0x00818D7C),
     "ccini.obj": (0x0081C140, 0x0081C1C0),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
@@ -92,6 +94,7 @@ COMPILED_ENDS = {
     "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
     "base.obj": (0x00818990,),
+    "building.obj": (0x00818D7E,),
     "coopcamp.obj": (0x0081F30F,),
     "convert.obj": (0x0081F040,),
     # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
@@ -253,6 +256,15 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
     return numbers
 
 
+def building_boundary(raw, obj, group, read_retail):
+    """Only the two infantry vectors can move ahead of BuildingClass."""
+    if len(group) != 3 or sorted(group) != group[-1:] + group[:2]:
+        return False
+    following = next((s for s in obj.sections[max(group):] if s.name == ".data" and s.data), None)
+    return (following is not None and following.data == b"_\0" and not following.relocs
+            and section_alignment(raw, following.number) == 4 and read_retail(0x00818D7C, 4) == b"_\0\0\0")
+
+
 def house_prefix(raw, obj, candidates, earlier, read_retail):
     """Verify all 15 House descriptors but leave the three TeamType descriptors in place."""
     start, end = RUNS["house.obj"]
@@ -407,6 +419,8 @@ def stage(objects, out, placement=None):
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
+                if group and path.name == "building.obj" and not building_boundary(raw, obj, group, retail.fill):
+                    group = []
                 if not group and path.name == "house.obj":
                     group = house_prefix(raw, obj, candidates, earlier, retail.fill)
                 if group:
