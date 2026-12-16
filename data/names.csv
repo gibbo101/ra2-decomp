@@ -151,7 +151,7 @@ address,name,symbol,evidence
 0x0087F778,Logic,,0x006851F0 Clear_Scenario Logic.Init() (LayerClass::Init inline calls Clear through vtable slot 3)
 0x00887324,TacticalMap,,0x006851F0 Clear_Scenario delete/new Tactical matched with TibSun source
 0x00829AE4,LightSourceClass::Recalc,,0x006851F0 Clear_Scenario clears it around object deletion; matched with TibSun source
-0x00887888,AircraftTracker,,0x006851F0 Clear_Scenario AircraftTracker.Clear(); YRpp AircraftTrackerClass::Instance
+0x00887888,AirborneUnitTracker,,0x006851F0 Clear_Scenario AirborneUnitTracker.Clear(); YRpp AircraftTrackerClass::Instance
 0x00822CF4,BuildLevel,,0x00687F10 Assign_Houses sets the tech level from it; matched with TibSun source; YRpp Game::TechLevel
 0x007A41C0,CChatEventSink::OnServerList,,RTTI CChatEventSink vtable 0x007F77A4 and ATL CComObject<CChatEventSink> vtable 0x007F76B4 slot 3 (+0x0C); IChatEvent::OnServerList in wolapi.h; stdcall return pops 12 bytes including this
 0x007A4C10,CChatEventSink::OnUpdateList,,RTTI CChatEventSink vtable 0x007F77A4 and ATL CComObject<CChatEventSink> vtable 0x007F76B4 slot 4 (+0x10); IChatEvent::OnUpdateList in wolapi.h; stdcall return pops 12 bytes including this
@@ -441,7 +441,7 @@ address,name,symbol,evidence
 0x00A8ED78,GasSystem,,"TibSun globals.cpp ParticleSystemClass pointer; cleared by 0x007258D0 Detach_This_From_All, matched with TibSun source"
 0x007CB9B8,wcstol,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 0; called by 0x007B7D80, matched"
 0x007CBB76,wcstoul,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 1; called by 0x006CA5A0, matched"
-0x0087F5D8,BombListInstance,,BombListClass global (YRpp BombListClass::Instance); built by _$E43 0x0040B540 and destroyed by _$E41 0x0040B5C0 with no $S guard
+0x0087F5D8,ActiveBombList,,BombListClass global (YRpp BombListClass::Instance); built by _$E43 0x0040B540 and destroyed by _$E41 0x0040B5C0 with no $S guard
 0x00887308,VisibleSurface,,TibSun _surface.h VisibleSurface (YRpp DSurface::Primary); its neighbours sit at TibSun's surface offsets
 0x007EED18,MultiplayerDialogSettingsName,src/multiplayer.cpp::_DAT_007EED18,Points to MultiplayerDialogSettings at 0x0083079C. MultiplayerGameMode tests the section at 0x005D5C8A and reads four settings through the same pointer.
 0x00ABFDD4,ObserverStartAssigned,?DAT_00ABFDD4@@3_NA,AssignStartingPositionsToHouse clears this flag at 0x005D68D3 and sets it for the observer at a random cell (0x005D69D2) or an occupied one (0x005D6BA6).
@@ -1522,7 +1522,7 @@ address,name,symbol,evidence
 0x008A3870,EMPulseClass::EMPulses,?EMPulses@EMPulseClass@@2V?$DynamicVectorClass@PAVEMPulseClass@@@@A,46 references across 3 translation units agree on this base; matched initializer _$E127 in src/empulse.cpp initializes it
 0x00ABCA40,LightSourceClass::PendingCells,?PendingCells@LightSourceClass@@0V?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@A,Matched initializer _$E167 in src/light.cpp initializes it; 46 references in 5 matched functions agree
 0x008B4190,BuildingLights,?BuildingLights@@3V?$DynamicVectorClass@PAVBuildingLightClass@@@@A,45 references across 5 translation units agree on this base; matched initializer _$E107 in src/globals.cpp initializes it
-0x0089E0F0,CaptureManagerArray,?CaptureManagerArray@@3V?$DynamicVectorClass@PAVCaptureManagerClass@@@@A,44 references across 2 translation units agree on this base; matched initializer _$E84 in src/capturemanager.cpp initializes it
+0x0089E0F0,CaptureManagers,?CaptureManagers@@3V?$DynamicVectorClass@PAVCaptureManagerClass@@@@A,44 references across 2 translation units agree on this base; matched initializer _$E84 in src/capturemanager.cpp initializes it
 0x00A8EAE8,Triggers,?Triggers@@3V?$DynamicVectorClass@PAVTriggerClass@@@@A,44 references across 4 translation units agree on this base; matched initializer _$E102 in src/globals.cpp initializes it
 0x00ABDB68,ShorePieceOffsets,?ShorePieceOffsets@@3PAVCell@@A,Matched initializer _$E243 in src/map.cpp initializes it; 44 references in 2 matched functions agree
 0x00B0E658,Actions,?Actions@@3V?$DynamicVectorClass@PAVTActionClass@@@@A,44 references across 3 translation units agree on this base; matched initializer _$E164 in src/taction.cpp initializes it
@@ -7016,3 +7016,4 @@ address,name,symbol,evidence
 0x00B0BF28,Score_SFX,?Score_SFX@@3UAudioController@@A,Score_Dialog_Proc at 0x006C8FF0 initializes this controller and plays ScoreAnimSound on message 0x4EC.
 0x00B0C038,SuperWeaponCellOffsets,?SuperWeaponCellOffsets@@3PAVCell@@A,Initializer 0x006CAE00 constructs nine cells. SuperClass::Launch adds those offsets to the selected cell for area effects.
 0x00B0F1F8,ThemeWaveFile,?ThemeWaveFile@@3PADA,ThemeClass::Theme_File_Name builds the WAV name in this buffer and returns the same address.
+0x00ABF460,SelectedPlayerColors,?SelectedPlayerColors@@3PAHA,Init_Coop_Player_Colors at 0x005C26D0 fills these eight slots. MPCooperative at 0x005C2710 checks them before assigning AI colors.

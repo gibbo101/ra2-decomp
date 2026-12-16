@@ -61,4 +61,4 @@ class CaptureManagerClass : public AbstractClass
 		virtual void Compute_CRC(CRCEngine & crc) const override;
 };
 
-extern DynamicVectorClass<CaptureManagerClass *> CaptureManagerArray;
+extern DynamicVectorClass<CaptureManagerClass *> CaptureManagers;

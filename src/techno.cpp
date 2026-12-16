@@ -1380,7 +1380,7 @@ bool TechnoClass::Limbo(void)
 			DestroyGap();
 		}
 		if (TClass->BombSight != 0) {
-			BombListInstance.RemoveDetector(this);
+			ActiveBombList.RemoveDetector(this);
 		}
 		if (TClass->OpenTopped) {
 			TechnoClass * passenger = Cargo.Attached_Object();
@@ -1434,7 +1434,7 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 		UpdateSight(0, 0, 0, 0, 0);
 		Map.RevealArea3(Coord(Position), 0, LastSightRange + 3, false);
 		if (TClass->BombSight != 0) {
-			BombListInstance.AddDetector(this);
+			ActiveBombList.AddDetector(this);
 		}
 		House->Tracking_Active_Add(this, false);
 		PrimaryFacing.Set(dir);
@@ -2164,9 +2164,9 @@ AbstractClass * TechnoClass::Greatest_Threat(ThreatType method, Coord const & co
 
 		if (method & THREAT_AIR) {
 			int _mask = mask|(1 << RTTI_INFANTRY)|(1 << RTTI_UNIT);
-			AircraftTracker.FillCurrentVector(&Map[cell], crange);
+			AirborneUnitTracker.FillCurrentVector(&Map[cell], crange);
 			FootClass * object;
-			while ((object = AircraftTracker.Get()) != NULL) {
+			while ((object = AirborneUnitTracker.Get()) != NULL) {
 				int value = 0;
 				if ((!House->Is_Ally(object) || Techno_Type_Class()->AttackFriendlies || Berzerk || controlled) &&
 					(!(method & THREAT_ALLIES) || House->Is_Ally(object->House)) && object->IsDown &&

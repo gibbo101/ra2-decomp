@@ -1267,7 +1267,7 @@ bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (!In_Air()) {
 			LastAdjacencyCell = cell;
 		} else if (Techno_Type_Class()->ConsideredAircraft) {
-			AircraftTracker.Add(this);
+			AirborneUnitTracker.Add(this);
 		}
 
 		double avoidance = Techno_Type_Class()->ThreatAvoidanceCoefficient;
@@ -2717,7 +2717,7 @@ bool FootClass::Limbo(void)
 			RemoveSensorsAt(CELL_NONE);
 		}
 		if (GetLastFlightMapCoords() != CELL_NONE) {
-			AircraftTracker.Remove(this);
+			AirborneUnitTracker.Remove(this);
 		}
 	}
 	return(BASECLASS::Limbo());

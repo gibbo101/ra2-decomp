@@ -146,11 +146,11 @@ int __fastcall Explosion_Damage(
 	int cell_height = Map.Get_Height_GL(cell);
 
 	if (cell_height < coord.Z) {
-		AircraftTracker.FillCurrentVector(
+		AirborneUnitTracker.FillCurrentVector(
 			cptr, (int)warhead->SpreadFactor);
 
 		TechnoClass *techno;
-		while ((techno = AircraftTracker.Get()) != 0) {
+		while ((techno = AirborneUnitTracker.Get()) != 0) {
 			if (techno->IsActive &&
 				techno->IsDown &&
 				techno->Strength > 0) {

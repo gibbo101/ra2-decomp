@@ -50,7 +50,7 @@ inline AircraftTrackerClass::~AircraftTrackerClass(void)
 
 // SYNTHETIC: GAMEMD 0x00412870 SYMBOL
 // _$E75
-AircraftTrackerClass AircraftTracker;
+AircraftTrackerClass AirborneUnitTracker;
 
 // SYNTHETIC: GAMEMD 0x004128F0 SYMBOL
 // _$E73

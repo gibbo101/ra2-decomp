@@ -210,7 +210,7 @@ void LogicClass::AI(void)
 
 	TiberiumClass::Tiberium_Growth();
 	TiberiumClass::Tiberium_Spread();
-	BombListInstance.Update();
+	ActiveBombList.Update();
 	KamikazeInstance.Update();
 
 	DynamicVectorClass<TeamClass *> teams;

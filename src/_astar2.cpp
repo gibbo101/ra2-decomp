@@ -8,7 +8,7 @@
 #include "bomblist.h"
 #include "geometry.h"
 
-BombListClass BombListInstance;
+BombListClass ActiveBombList;
 
 // SYNTHETIC: GAMEMD 0x0040B350 SYMBOL
 // _$E2

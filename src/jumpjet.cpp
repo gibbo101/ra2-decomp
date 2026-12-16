@@ -313,7 +313,7 @@ void JumpjetLocomotionClass::Process_Grounded(void)
 		FlightLevel = Height;
 		if (!LinkedTo->House->IonSensitivesShouldBeOffline()) {
 			if (LinkedTo->GetLastFlightMapCoords() == CELL_NONE) {
-				AircraftTracker.Add(LinkedTo);
+				AirborneUnitTracker.Add(LinkedTo);
 			}
 			CurrentState = ASCENDING;
 		}
@@ -341,11 +341,11 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 
 	Cell cell = LinkedTo->Get_Cell();
 	if (cell != LinkedTo->LastFlightMapCoords) {
-		AircraftTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, cell);
+		AirborneUnitTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, cell);
 	}
 
 	if (height >= FlightLevel) {
-		if (AircraftTracker.IsJumpjet(LinkedTo)) {
+		if (AirborneUnitTracker.IsJumpjet(LinkedTo)) {
 			int face = Random_Pick(0, 7);
 			LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell((FacingType)face), true);
 			bool down = LinkedTo->IsDown;
@@ -449,7 +449,7 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 
 	Cell cell = LinkedTo->Get_Cell();
 	if (cell != LinkedTo->LastFlightMapCoords) {
-		AircraftTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, cell);
+		AirborneUnitTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, cell);
 	}
 
 	DirType dir;
@@ -484,7 +484,7 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 			CurrentState = DESCENDING;
 		} else if (LinkedTo->TarCom == NULL && !balloon) {
 			if (unit != NULL && unit->Class->IsSimpleDeployer && unit->Techno_Type_Class()->DeployToLand && !LinkedTo->IsAttackedByLocomotor) {
-				if (AircraftTracker.IsJumpjet(LinkedTo)) {
+				if (AirborneUnitTracker.IsJumpjet(LinkedTo)) {
 					int face = Random_Pick(0, 7);
 					LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell((FacingType)face), true);
 					LinkedTo->FUN_00705D60();
@@ -503,7 +503,7 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 				LinkedTo->FUN_00705D60();
 			}
 		} else {
-			if (AircraftTracker.IsJumpjet(LinkedTo)) {
+			if (AirborneUnitTracker.IsJumpjet(LinkedTo)) {
 				int face = Random_Pick(0, 7);
 				LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell((FacingType)face), true);
 			} else {
@@ -559,7 +559,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 
 	if (!LinkedTo->IsAttackedByLocomotor) {
 		if ((cellptr->Land_Type() == LAND_WATER || cellptr->Land_Type() == LAND_BEACH) && LinkedTo->MissionQueue != MISSION_ENTER && LinkedTo->Get_Mission() != MISSION_ENTER) {
-			if (AircraftTracker.IsJumpjet(LinkedTo)) {
+			if (AirborneUnitTracker.IsJumpjet(LinkedTo)) {
 				int face = Random_Pick(0, 7);
 				LinkedTo->Assign_Destination(&LinkedTo->Get_Cell_Ptr()->Adjacent_Cell((FacingType)face), true);
 				bool down = LinkedTo->IsDown;
@@ -645,7 +645,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 			if (LinkedTo->Get_Cell_Ptr()->Jumpjet == LinkedTo) {
 				LinkedTo->Get_Cell_Ptr()->TryAssignJumpjet(NULL);
 			}
-			AircraftTracker.Remove(LinkedTo);
+			AirborneUnitTracker.Remove(LinkedTo);
 			CurrentState = GROUNDED;
 			LinkedTo->Get_Cell_Ptr()->Goodie_Check(LinkedTo);
 			LinkedTo->IsLetGoByLocomotor = true;
@@ -791,7 +791,7 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 		if (LinkedTo->Get_Cell_Ptr()->Jumpjet == LinkedTo) {
 			LinkedTo->Get_Cell_Ptr()->TryAssignJumpjet(NULL);
 		}
-		AircraftTracker.Remove(LinkedTo);
+		AirborneUnitTracker.Remove(LinkedTo);
 		CurrentState = UNKNOWN;
 		TargetSpeed = 0;
 		LinkedTo->INoticeSink_Unknown(0x117C, 0);

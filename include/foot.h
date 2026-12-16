@@ -343,4 +343,4 @@ inline FootClass const * AbstractClass::As_FootClass(void) const
 }
 
 extern DynamicVectorClass<FootClass *> Feet;
-extern AircraftTrackerClass AircraftTracker;
+extern AircraftTrackerClass AirborneUnitTracker;

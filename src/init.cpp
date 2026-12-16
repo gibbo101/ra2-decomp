@@ -4947,8 +4947,8 @@ void Delete_All_Objects(void)
 		delete EMPulseClass::EMPulses[0];
 	}
 	Process_Deferred_Deletion();
-	while (CaptureManagerArray.Count()) {
-		delete CaptureManagerArray[0];
+	while (CaptureManagers.Count()) {
+		delete CaptureManagers[0];
 	}
 	Process_Deferred_Deletion();
 	while (DiskLasers.Count()) {

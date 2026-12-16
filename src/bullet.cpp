@@ -924,7 +924,7 @@ void BulletClass::Detonate(Coord const & coord)
 			}
 		}
 	} else if (Warhead->IvanBomb) {
-		BombListInstance.Plant(Payback, As_Techno(TarCom));
+		ActiveBombList.Plant(Payback, As_Techno(TarCom));
 	} else if (Warhead->ElectricAssault) {
 		if (TarCom != NULL && TarCom->Fetch_RTTI() == RTTI_BUILDING && Payback != NULL && Payback->Fetch_RTTI() == RTTI_INFANTRY) {
 			((BuildingClass *)TarCom)->Rotate_Overpowerer((InfantryClass *)Payback);

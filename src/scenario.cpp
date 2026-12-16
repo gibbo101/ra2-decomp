@@ -1067,9 +1067,9 @@ void Clear_Scenario(void)
 	VeinholeMonsterClass::Reset();
 	TiberiumClass::Deinit_Tiberium_Spread_System();
 	TiberiumClass::Deinit_Tiberium_Growth_System();
-	BombListInstance.Clear();
+	ActiveBombList.Clear();
 	KamikazeInstance.Clear();
-	AircraftTracker.Clear();
+	AirborneUnitTracker.Clear();
 	Planning_Reset_State();
 
 	Map.PlayRect = Rect(0, 0, 0, 0);

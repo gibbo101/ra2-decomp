@@ -601,7 +601,7 @@ bool Put_All(IStream * stream, int save_net)
 	if (!RadarEventClass::Save(stream)) {
 		return(false);
 	}
-	res = Save_Vector(stream, CaptureManagerArray);
+	res = Save_Vector(stream, CaptureManagers);
 	if (FAILED(res)) {
 		return(false);
 	}
@@ -630,13 +630,13 @@ bool Put_All(IStream * stream, int save_net)
 		return(false);
 	}
 
-	if (FAILED(AircraftTracker.Save(stream))) {
+	if (FAILED(AirborneUnitTracker.Save(stream))) {
 		return(false);
 	}
 	if (FAILED(KamikazeInstance.Save(stream))) {
 		return(false);
 	}
-	if (FAILED(BombListInstance.Save(stream))) {
+	if (FAILED(ActiveBombList.Save(stream))) {
 		return(false);
 	}
 
@@ -1057,8 +1057,8 @@ bool Get_All(IStream * stream, bool save_net)
 		return(false);
 	}
 
-	AircraftTracker.Clear();
-	if (FAILED(AircraftTracker.Load(stream))) {
+	AirborneUnitTracker.Clear();
+	if (FAILED(AirborneUnitTracker.Load(stream))) {
 		return(false);
 	}
 
@@ -1067,8 +1067,8 @@ bool Get_All(IStream * stream, bool save_net)
 		return(false);
 	}
 
-	BombListInstance.Clear();
-	if (FAILED(BombListInstance.Load(stream))) {
+	ActiveBombList.Clear();
+	if (FAILED(ActiveBombList.Load(stream))) {
 		return(false);
 	}
 

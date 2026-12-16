@@ -198,7 +198,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 				CurrentPitch = final;
 				if (LinkedTo->GetLastFlightMapCoords() == CELL_NONE) {
 					VocClass::PlayAt(LinkedTo->TClass->AuxSound1, LinkedTo->PositionCoord, NULL);
-					AircraftTracker.Add(LinkedTo);
+					AirborneUnitTracker.Add(LinkedTo);
 				}
 				TrailerTimer = 0;
 				MissionState = 3;
@@ -220,7 +220,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 				CurrentPitch = final;
 				MissionState = 3;
 				if (LinkedTo->GetLastFlightMapCoords() == CELL_NONE) {
-					AircraftTracker.Add(LinkedTo);
+					AirborneUnitTracker.Add(LinkedTo);
 				}
 				new AnimClass(AnimTypes[AnimTypeClass::From_Name(DAT_008399AC)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(0x600), -10, false);
 				VocClass::PlayAt(LinkedTo->TClass->AuxSound1, LinkedTo->PositionCoord, NULL);
@@ -336,7 +336,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 		}
 		Cell cell = LinkedTo->Get_Cell();
 		if (cell != LinkedTo->LastFlightMapCoords && LinkedTo->IsActive) {
-			AircraftTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, cell);
+			AirborneUnitTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, cell);
 		}
 		if (LinkedTo->Strength <= 0) {
 			Detonate();
@@ -349,7 +349,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 // FUNCTION: GAMEMD 0x00663030
 void RocketLocomotionClass::Detonate(void)
 {
-	AircraftTracker.Remove(LinkedTo);
+	AirborneUnitTracker.Remove(LinkedTo);
 	AircraftTypeClass const * type = ((AircraftClass *)LinkedTo)->Class;
 	RocketStruct const * data;
 	WarheadTypeClass const * warhead;

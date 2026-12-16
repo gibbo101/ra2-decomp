@@ -32,4 +32,4 @@ class BombListClass
 		int UpdateDelay;
 };
 
-extern BombListClass BombListInstance;
+extern BombListClass ActiveBombList;

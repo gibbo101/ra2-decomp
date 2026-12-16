@@ -58,7 +58,7 @@ extern "C" const CLSID CLSID_CaptureManagerClass;
 // _$E86
 // SYNTHETIC: GAMEMD 0x00471790 SYMBOL
 // _$E84
-DynamicVectorClass<CaptureManagerClass *> CaptureManagerArray;
+DynamicVectorClass<CaptureManagerClass *> CaptureManagers;
 
 #include "swizzle.h"
 
@@ -73,7 +73,7 @@ CaptureManagerClass::CaptureManagerClass(TechnoClass * owner, int damage, bool i
 	OverloadDeathSoundPlayed = false;
 	OverloadDamageDelay = 30;
 	OverloadPipState = 0;
-	CaptureManagerArray.Add(this);
+	CaptureManagers.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00471890
@@ -87,7 +87,7 @@ CaptureManagerClass::CaptureManagerClass(void) :
 	OverloadDeathSoundPlayed = false;
 	OverloadDamageDelay = 30;
 	OverloadPipState = 0;
-	CaptureManagerArray.Add(this);
+	CaptureManagers.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00471950
@@ -100,7 +100,7 @@ CaptureManagerClass::CaptureManagerClass(NoInitClass const & x) :
 // FUNCTION: GAMEMD 0x004719A0
 CaptureManagerClass::~CaptureManagerClass(void)
 {
-	CaptureManagerArray.Delete(this);
+	CaptureManagers.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00471A50

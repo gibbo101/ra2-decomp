@@ -369,7 +369,7 @@ void FlyLocomotionClass::Movement_AI(void)
 	Cell lastcell = LinkedTo->Get_Cell();
 	if (lastcell != LinkedTo->LastFlightMapCoords) {
 		if (Is_Moving_Now()) {
-			AircraftTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, lastcell);
+			AirborneUnitTracker.Update(LinkedTo, LinkedTo->LastFlightMapCoords, lastcell);
 		}
 	}
 
@@ -400,7 +400,7 @@ void FlyLocomotionClass::Movement_AI(void)
 		}
 
 		if (LinkedTo->HeightAGL <= 0) {
-			AircraftTracker.Remove(LinkedTo);
+			AirborneUnitTracker.Remove(LinkedTo);
 			LinkedTo->Set_Height_AGL(0);
 
 			int damage = LinkedTo->Strength;
@@ -783,7 +783,7 @@ bool FlyLocomotionClass::Process_Landing(void)
 			IsLanding = false;
 			IsTakingOff = false;
 			has_landed = true;
-			AircraftTracker.Remove(LinkedTo);
+			AirborneUnitTracker.Remove(LinkedTo);
 			LinkedTo->Set_Speed(0);
 			CurrentSpeed = 0;
 			TargetSpeed = 0;
@@ -1032,7 +1032,7 @@ void FlyLocomotionClass::Take_Off(void)
 		IsTakingOff = true;
 
 		if (LinkedTo->GetLastFlightMapCoords() == CELL_NONE) {
-			AircraftTracker.Add(LinkedTo);
+			AirborneUnitTracker.Add(LinkedTo);
 		}
 
 		FlightLevel = LinkedTo->TClass->GetFlightLevel();

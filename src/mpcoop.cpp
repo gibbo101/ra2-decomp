@@ -83,7 +83,7 @@ HWND GameoptWindow(void);
 void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
-int DAT_00ABF460[8];
+int SelectedPlayerColors[8];
 void __fastcall FUN_005EBC00(HWND dialog, int count);
 int __fastcall FUN_004E37D0(int index);
 void __fastcall FUN_004E3F70(HWND dialog, int slot, int value);
@@ -723,11 +723,11 @@ bool MPCooperative::vt_entry_60(void)
 void Init_Coop_Player_Colors(void)
 {
 	for (int k = 0; k < 8; k++) {
-		DAT_00ABF460[k] = -2;
+		SelectedPlayerColors[k] = -2;
 	}
 	int count = Session.Players.Count();
 	for (int i = 0; i < count; i++) {
-		DAT_00ABF460[i] = Session.Players[i]->Get_Color_Or_Random();
+		SelectedPlayerColors[i] = Session.Players[i]->Get_Color_Or_Random();
 	}
 }
 
@@ -753,7 +753,7 @@ bool MPCooperative::vt_entry_64(void)
 		for (int j = 0; j < 8; j++) {
 			if (j < count) {
 				Lists[j].Add(RandomHumanCountryIndex());
-				Lists2[j].Add(DAT_00ABF460[j]);
+				Lists2[j].Add(SelectedPlayerColors[j]);
 			} else {
 				Lists[j].Add(RandomAICountryIndex());
 				int pick;
@@ -763,14 +763,14 @@ bool MPCooperative::vt_entry_64(void)
 					taken = false;
 					if (pick != -2) {
 						for (int index = 0; index < 8; index++) {
-							if (DAT_00ABF460[index] == pick) {
+							if (SelectedPlayerColors[index] == pick) {
 								taken = true;
 								break;
 							}
 						}
 					}
 				} while (taken);
-				DAT_00ABF460[j] = pick;
+				SelectedPlayerColors[j] = pick;
 				Lists2[j].Add(pick);
 			}
 			sprintf(piece, ",%d,%d", Lists[j][k], Lists2[j][k]);

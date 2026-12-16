@@ -13,7 +13,6 @@ from data_layout import normal_name
 # identify the first and last definitions in the input before ordering. Two modules
 # have different last definitions in the two verified input layouts.
 RUNS = {
-    "_astar2.obj": (0, 24, 0x0087F628, 0x0087F5B0),
     "_rtti.obj": (56, 120, 0x00887018, 0x00886FF0),
     "_vanim.obj": (80, 168, 0x008873E0, 0x00887400),
     "abstract.obj": (0, 32, 0x00887698, 0x00887690),
@@ -22,7 +21,6 @@ RUNS = {
     "bullettype.obj": (24, 120, 0x0089DEC0, 0x0089DEA8),
     "campaign.obj": (24, 104, 0x0089DF30, 0x0089DF18),
     "campscor.obj": (128, 264, 0x0089E018, 0x0089E034),
-    "capturemanager.obj": (64, 88, 0x0089E170, 0x0089E138),
     "cargo.obj": (24, 88, 0x0089E1C8, 0x0089E1B8),
     "carry.obj": (24, 88, 0x0089E248, 0x0089E238),
     "ccini.obj": (24, 88, 0x0089E2D8, 0x0089E2C8),
@@ -57,7 +55,6 @@ RUNS = {
     "modemgst.obj": (24, 120, 0x00ABF058, 0x00ABF040),
     "modemhst.obj": (0, 128, 0x00ABF0E0, 0x00ABF0C0),
     "mouse.obj": (0, 120, 0x00ABF2B0, 0x00ABF294),
-    "mpcoop.obj": (24, 104, 0x00ABF460, 0x00ABF490),
     "mpfreeforall.obj": (24, 120, 0x00ABF4E8, 0x00ABF4D0),
     "mpmegawealth.obj": (24, 120, 0x00ABF920, 0x00ABF908),
     "mpsiege.obj": (24, 120, 0x00ABFA48, 0x00ABFA30),
@@ -129,7 +126,6 @@ RUNS = {
 # boundary labels refer to the layout after the first pass.
 ADDITIONAL_RUNS = {
     "airctype.obj": (56, 128, 0x00889F30, 0x00889F00),
-    "capturemanager.obj": (0, 56, 0x0089E150, 0x0089E118),
     "conquer.obj": (0, 32, 0x0089E980, 0x0089E978),
     "empulse.obj": (8, 32, 0x008A3888, 0x008A3820),
     "gdlgsupp.obj": (0, 344, 0x008B4098, 0x008B3F30),

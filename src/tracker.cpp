@@ -170,13 +170,13 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		for (index = 0; index < ObjectPtrTracker.Count(); index++) {
 			ObjectPtrTracker[index]->Detach(target, all);
 		}
-		BombListInstance.PointerGotInvalid((AbstractClass *)target);
+		ActiveBombList.PointerGotInvalid((AbstractClass *)target);
 		KamikazeInstance.Remove((AbstractClass *)target);
 		for (index = DiskLasers.Count() - 1; index >= 0; index--) {
 			DiskLasers[index]->PointerGotInvalid((AbstractClass *)target);
 		}
 		if (rtti == RTTI_INFANTRY || rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT) {
-			AircraftTracker.FUN_00413490((AbstractClass *)target);
+			AirborneUnitTracker.FUN_00413490((AbstractClass *)target);
 		}
 		Detach_From_Command_List((AbstractClass *)target);
 		if (TacticalMap != NULL) {
