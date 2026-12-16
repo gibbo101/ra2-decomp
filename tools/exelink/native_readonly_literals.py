@@ -4,8 +4,9 @@
 import struct
 
 from coff import CoffObject
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, section_alignment, truncate_section
 from native_comdats import reorder
+from native_sections import replace_section, section_symbols
 from place_reconstructed import Object
 
 
@@ -216,19 +217,182 @@ def order_bounce(raw, starts, read_retail):
     return reorder(raw, obj.coff, [slots])
 
 
+def trim_anim(raw, _starts, read_retail):
+    """CodeView retains a fourth, unreferenced zero beyond the three retail constants."""
+    name = "_?_min_stage@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB"
+    obj = CoffObject(raw)
+    scalars = [s for s in obj.symbols if s.name == name]
+    if len(scalars) != 1:
+        return raw
+    symbol, = scalars
+    if (symbol.section <= 0 or symbol.storage != CLASS_STATIC or symbol.value != 28
+            or any(r.symbol == symbol.index for sec in obj.sections for r in sec.relocs)):
+        return raw
+    section = obj.sections[symbol.section - 1]
+    if (section.name != ".rdata" or section.flags != 0x40400040 or section.relocs
+            or section.data != read_retail(0x007E3308, 28) + bytes(4)
+            or any(other.index != symbol.index and other.section == symbol.section
+                   and other.value >= symbol.value for other in obj.symbols)):
+        return raw
+    data = bytearray(raw)
+    # Keep the unreferenced minimum stage as an absolute zero.
+    struct.pack_into("<Ih", data, struct.unpack_from("<I", raw, 8)[0] + 18 * symbol.index + 8, 0, -1)
+    return truncate_section(data, section.number, symbol.value)
+
+
+def place_smoke_decay(raw, starts, read_retail):
+    """Place Smoke_AI's speed decay immediately before the PartSys geometry constants."""
+    obj = Object(raw)
+    literal = "__real@4@3ffdb333330000000000"
+    target = 0x007EFB50
+    scalar = read_scalar(obj, literal, 4, target, read_retail)
+    if scalar is None:
+        return raw
+    symbol, section, _ = scalar
+    if (symbol.value or len(section.data) != 4 or not section.flags & SCN_LNK_COMDAT
+            or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
+        return raw
+    site = verified_operand(obj, "?Smoke_AI@ParticleSystemClass@@AAEXXZ", 0x0062F1CC,
+                            target, literal, starts, read_retail)
+    if site is None or incoming(obj, literal) != {site}:
+        return raw
+
+    geometry = [s for s in obj.coff.sections if s.name == ".rdata" and not s.flags & SCN_LNK_COMDAT
+                and len(s.data) == 20 and s.data == read_retail(0x007EFB58, 20) and not s.relocs]
+    if len(geometry) != 1 or geometry[0].number >= section.number:
+        return raw
+    slots = [s.number for s in obj.coff.sections if s.name == ".rdata" and s.data
+             and geometry[0].number <= s.number < section.number]
+    return reorder(raw, obj.coff, [[section.number, *slots]])
+
+
+def particle_scale(raw, starts, read_retail):
+    """Keep the gas constant after the last fire literal, following the vtables."""
+    obj = Object(raw)
+    fire = "__real@8@3ff9a3d70a3d70a3d800"
+    gas = "_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB"
+    level = [s for s in obj.coff.symbols if s.name == gas]
+    if len(level) != 1 or level[0].section <= 0 or level[0].value != 24 or level[0].storage != CLASS_STATIC:
+        return raw
+    symbol = level[0]
+    source = obj.coff.sections[symbol.section - 1]
+    if (source.name != ".rdata" or source.flags != 0x40400040 or source.relocs
+            or source.data != read_retail(0x007EF900, 24) + read_retail(0x007EFB48, 8)
+            or any(s.index != symbol.index and s.value >= 20 for s in section_symbols(obj, source).values())):
+        return raw
+    step = read_scalar(obj, fire, 8, 0x007EFB40, read_retail)
+    if (not step or step[0].value or len(step[1].data) != 8 or section_alignment(raw, step[1].number) != 8
+            or not step[1].flags & SCN_LNK_COMDAT or obj.lines[source.number - 1]):
+        return raw
+    for name, fn, site, target in (
+            (fire, "?Fire_Behavior_AI@ParticleClass@@QAEXXZ", 0x0062CB5B, 0x007EFB40),
+            (gas, "?Gas_Motion_AI@ParticleClass@@QAEXXZ", 0x0062D4D8, 0x007EFB48)):
+        use = verified_operand(obj, fn, site, target, name, starts, read_retail)
+        if not use or incoming(obj, name) != {use}:
+            return raw
+    # Keep the compiled double and its original symbol and relocation indices.
+    definition = obj.section_definition(source)
+    if any(r.symbol == definition.index for sec in obj.coff.sections for r in sec.relocs):
+        return raw
+    tail = obj.add_data_section(Object(raw), source)
+    obj.data[tail - 1] = source.data[24:]
+    struct.pack_into("<I", obj.records[-1], 0, len(obj.data[tail - 1]))
+    struct.pack_into("<Ih", obj.records[symbol.index], 8, 0, tail)
+    replace_section(obj, source, source.data[:20], [])
+    result = obj.build()
+    later = [s.number for s in obj.coff.sections[step[1].number:] if s.name == ".rdata" and s.data]
+    return reorder(result, CoffObject(result), [[tail, *later]]) if later else result
+
+
+def order_map_sizes(raw, _starts, read_retail):
+    """Init_Map's four local size tables precede the angle and region constants."""
+    obj = Object(raw)
+    sections = [s for s in obj.coff.sections if s.name == ".rdata" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(sections) != 1:
+        return raw
+    section, = sections
+    data = section.data
+    if section.relocs or obj.lines[section.number - 1] or len(data) != 564 or section.flags != 0x40400040:
+        return raw
+    # The four-byte gap after the waterfall chance becomes the alignment
+    # before the first double, following the four seven-element arrays.
+    ordered = data[:20] + data[144:256] + data[20:144] + data[256:]
+    if ordered != read_retail(0x007ED620, len(data)) or data == ordered:
+        return raw
+    records = section_symbols(obj, section)
+    prefix = [s for s in records.values() if s.value < 256]
+    names = {s.value: s.name for s in prefix}
+    if len(names) != len(prefix) or set(names) != {0, 8, 16, 24, 32, 40, 48, 72, 80, 88, 120, 144, 172, 200, 228}:
+        return raw
+    for i, label in enumerate(("width_min", "width_max", "height_min", "height_max")):
+        if not names.get(144 + i * 28, "").startswith("_?_" + label + "@?1??Init_Map@"):
+            return raw
+    for src in obj.coff.sections:
+        for ref in src.relocs:
+            sym = obj.coff.by_index[ref.symbol]
+            if sym.section == section.number and sym.value < 256:
+                if (ref.symbol not in records or not src.is_code or ref.type != REL_DIR32
+                        or src.data[ref.offset:ref.offset + 4] != bytes(4)):
+                    return raw
+    for sym in records.values():
+        if 20 <= sym.value < 256:
+            delta = 112 if sym.value < 144 else -124
+            struct.pack_into("<I", obj.records[sym.index], 8, sym.value + delta)
+    obj.data[section.number - 1] = ordered
+    return obj.build()
+
+
+def order_ipx_modes(raw, _starts, read):
+    """Keep the stream modes ahead of IPXProtocol in ipxaddr.obj."""
+    from native_rules_data import literals
+
+    obj = CoffObject(raw)
+    protocol = [s for s in obj.symbols if s.name == "?IPXProtocol@@3HA"]
+    if len(protocol) != 1 or protocol[0].section <= 0 or protocol[0].value:
+        return raw
+    first = protocol[0].section
+    sec = obj.sections[first - 1]
+    if (sec.name != ".data" or sec.flags != 0xC0300040 or sec.relocs
+            or sec.data != struct.pack("<I", 1)):
+        return raw
+
+    strings = literals(raw)
+    modes = [number for number, (_, _, _, text) in strings.items() if text in (b"wb\0", b"rb\0")]
+    if len(modes) != 2 or modes[0] <= first or modes[1] != modes[0] + 1:
+        return raw
+    # Audio_File_Record and Audio_File_Open_Stream reference the two modes.
+    # The first IPX constructor that tests the protocol reads the next word.
+    block = b"".join(strings[i][3] + b"\0" for i in modes) + sec.data
+    if (read(0x00828138, 12) != block or any(
+            read(site, 4) != struct.pack("<I", target) for site, target in
+            ((0x0053E511, 0x00828138), (0x0053E575, 0x0082813C), (0x0053ECFA, 0x00828140)))):
+        return raw
+    # Preserve the relative order of any intervening pooled strings.
+    run = [s.number for s in obj.sections[first:modes[1]] if s.name == ".data" and s.data]
+    if any(i not in strings for i in run):
+        return raw
+    return reorder(raw, obj, [run + [first]])
+
+
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
     starts = {row["symbol"]: row["address"] for row in rows}
     paths = share_cell_fog(paths, out, starts, read_retail)
-    bounce = [p for p in paths if p.name == "bounce.obj"]
-    if len(bounce) == 1:
-        source, = bounce
-        raw = source.read_bytes()
-        ordered = order_bounce(raw, starts, read_retail)
+    handlers = {"anim.obj": trim_anim, "mapgen.obj": order_map_sizes,
+                "particle.obj": particle_scale, "partsys.obj": place_smoke_decay,
+                "ipxaddr.obj": order_ipx_modes, "bounce.obj": order_bounce}
+    result = list(paths)
+    for name, handler in handlers.items():
+        sources = [i for i, p in enumerate(paths) if p.name == name]
+        if len(sources) != 1:
+            continue
+        index = sources[0]
+        raw = paths[index].read_bytes()
+        ordered = handler(raw, starts, read_retail)
         if ordered != raw:
-            target = out / "bounce-literals" / source.name
+            target = out / "retail-literals" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(ordered)
-            paths = [target if p == source else p for p in paths]
-    return paths
+            result[index] = target
+    return result

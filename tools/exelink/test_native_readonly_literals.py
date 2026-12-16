@@ -8,6 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from coff import CoffObject
 from coffgen import CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32, read_symbols
 from native_readonly_literals import (move_readonly_after, place_cell_shroud,
                                       share_cell_fog, verified_operand)
@@ -15,6 +16,143 @@ from place_reconstructed import Object
 
 
 class NativeReadonlyLiteralTests(unittest.TestCase):
+    def test_ipx_stream_modes_require_the_cd_order_and_operands(self):
+        from native_readonly_literals import order_ipx_modes
+
+        writer = ObjectWriter()
+        writer.sections.append((".data", 0xC0300040, struct.pack("<I", 1), ["?IPXProtocol@@3HA"], False))
+        for name in ("shared", "wb", "rb"):
+            writer.sections.append((".data", 0xC0301040, name.encode() + b"\0", ["??_C@" + name], True))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        for index, name, *_ in read_symbols(raw):
+            if name.startswith("??_C@"):
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
+        retail = {0x00828138: b"wb\0\0rb\0\0\x01\0\0\0",
+                  0x0053E511: struct.pack("<I", 0x00828138), 0x0053E575: struct.pack("<I", 0x0082813C),
+                  0x0053ECFA: struct.pack("<I", 0x00828140)}
+
+        def read(address, size):
+            return retail[address][:size]
+
+        ordered = order_ipx_modes(raw, {}, read)
+        self.assertEqual([s.data for s in CoffObject(ordered).sections],
+                         [b"shared\0", b"wb\0", b"rb\0", struct.pack("<I", 1)])
+        self.assertEqual(order_ipx_modes(ordered, {}, read), ordered)
+        for address in retail:
+            with self.subTest(address=address):
+                original = retail[address]
+                retail[address] = bytes(len(original))
+                self.assertEqual(order_ipx_modes(raw, {}, read), raw)
+                retail[address] = original
+
+    def test_smoke_decay_precedes_geometry_only_for_the_retail_operand(self):
+        from native_readonly_literals import place_smoke_decay
+
+        function = "?Smoke_AI@ParticleSystemClass@@AAEXXZ"
+        literal = "__real@4@3ffdb333330000000000"
+        address = 0x0062F1CC
+        target = 0x007EFB50
+        geometry = struct.pack("<ddI", 60, 0.017453292519943295, 12)
+        coefficient = struct.pack("<f", 0.35)
+        opcode = bytes.fromhex("D8 0D")
+        tail = bytes.fromhex("D8 E9")
+        writer = ObjectWriter()
+        writer.sections.append((".rdata", 0x40400040, geometry, [], False, ()))
+        writer.add_code_comdat([function], 8, fill=opcode + bytes(4) + tail,
+                               relocs=[(2, literal, REL_DIR32)])
+        writer.add_code_comdat([literal], 4, fill=coefficient, align=4, section=".rdata")
+        obj = Object(writer.build())
+        struct.pack_into("<H", obj.records[obj.externals[literal].index], 14, 0)
+        raw = obj.build()
+        retail = {address - 2: opcode + struct.pack("<I", target) + tail,
+                  target: coefficient, target + 8: geometry}
+        read = lambda va, size: retail[va][:size]
+        starts = {function: address - 2}
+        moved = Object(place_smoke_decay(raw, starts, read))
+        self.assertEqual([s.data for s in moved.coff.sections if s.name == ".rdata"],
+                         [coefficient, geometry])
+        retail[address - 2] = opcode + struct.pack("<I", target + 4) + tail
+        self.assertEqual(place_smoke_decay(raw, starts, read), raw)
+
+    def test_anim_rejects_a_referenced_minimum_stage(self):
+        from native_readonly_literals import trim_anim
+
+        name = "_?_min_stage@?1??Flaming_Guy_AI@AnimClass@@QAEXXZ@4HB"
+        data = bytes(range(28))
+        writer = ObjectWriter()
+        writer.sections.append((".rdata", 0x40400040, data + bytes(4), [], False))
+        obj = Object(writer.build())
+        slot = obj.add_symbol(name, 28, 1, 0, CLASS_STATIC)
+        raw = obj.build()
+        result = CoffObject(trim_anim(raw, {}, lambda va, n: data))
+        self.assertEqual(result.sections[0].data, data)
+        self.assertEqual(result.by_index[slot].section, -1)
+        self.assertEqual(trim_anim(raw, {}, lambda va, n: bytes(n)), raw)
+        obj.relocations[0].append((0, slot, REL_DIR32))
+        raw = obj.build()
+        self.assertEqual(trim_anim(raw, {}, lambda va, n: data), raw)
+
+    def test_mapgen_moves_the_four_local_tables_and_their_labels_together(self):
+        from native_readonly_literals import order_map_sizes
+
+        writer = ObjectWriter()
+        data = bytes(i % 251 for i in range(564))
+        writer.sections.append((".rdata", 0x40400040, data, [], False))
+        obj = Object(writer.build())
+        for offset in (0, 8, 16, 24, 32, 40, 48, 72, 80, 88, 120, 256):
+            obj.add_symbol("field%d" % offset, offset, 1, 0, CLASS_STATIC)
+        for i, label in enumerate(("width_min", "width_max", "height_min", "height_max")):
+            obj.add_symbol("_?_" + label + "@?1??Init_Map@", 144 + 28 * i, 1, 0, CLASS_STATIC)
+        expected = data[:20] + data[144:256] + data[20:144] + data[256:]
+        raw = obj.build()
+        result = CoffObject(order_map_sizes(raw, {}, lambda va, n: expected))
+        self.assertEqual(result.sections[0].data, expected)
+        labels = {s.name: s.value for s in result.symbols}
+        self.assertEqual([labels["field24"], labels["field120"], labels["field256"]], [136, 232, 256])
+        self.assertEqual(sorted(v for k, v in labels.items() if "Init_Map" in k), [20, 48, 76, 104])
+        self.assertEqual(order_map_sizes(raw, {}, lambda va, n: expected[:-1] + b"X"), raw)
+        obj.add_symbol("alias", 145, 1, 0, CLASS_STATIC)
+        raw = obj.build()
+        self.assertEqual(order_map_sizes(raw, {}, lambda va, n: expected), raw)
+
+    def test_gas_scale_keeps_its_symbol_after_the_fire_literal(self):
+        from native_readonly_literals import particle_scale
+
+        fire = "__real@8@3ff9a3d70a3d70a3d800"
+        gas = "_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB"
+        fire_fn = "?Fire_Behavior_AI@ParticleClass@@QAEXXZ"
+        gas_fn = "?Gas_Motion_AI@ParticleClass@@QAEXXZ"
+        prefix = struct.pack("<ddII", 60, 0.017453292519943295, 50, 0)
+        step, level = struct.pack("<d", 0.02), struct.pack("<d", 2.5)
+        writer = ObjectWriter()
+        writer.sections.append((".rdata", 0x40400040, prefix + level, [], False))
+        writer.add_code_comdat([fire], 8, fill=step, section=".rdata", align=8)
+        writer.sections.append((".rdata", 0x40400040, b"other", [], False))
+        writer.add_code_comdat([fire_fn], 8, fill=0, relocs=[(2, fire, REL_DIR32)])
+        writer.add_code_comdat([gas_fn], 8, fill=0)
+        obj = Object(writer.build())
+        struct.pack_into("<H", obj.records[obj.externals[fire].index], 14, 0)
+        index = obj.add_symbol(gas, 24, 1, 0, CLASS_STATIC)
+        obj.relocations[-1].append((2, index, REL_DIR32))
+        raw = obj.build()
+        starts = {fire_fn: 0x0062CB59, gas_fn: 0x0062D4D6}
+        retail = {0x007EF900: prefix, 0x007EFB40: step, 0x007EFB48: level,
+                  starts[fire_fn]: struct.pack("<2xI2x", 0x007EFB40),
+                  starts[gas_fn]: struct.pack("<2xI2x", 0x007EFB48)}
+
+        def read(va, size):
+            return retail[va][:size]
+
+        ordered = Object(particle_scale(raw, starts, read))
+        self.assertEqual([s.data for s in ordered.coff.sections if s.name == ".rdata"],
+                         [prefix[:20], step, level, b"other"])
+        symbol = ordered.coff.by_index[index]
+        self.assertEqual((symbol.value, ordered.data[symbol.section - 1]), (0, level))
+        self.assertEqual(ordered.relocations[ordered.externals[gas_fn].section - 1], [(2, index, REL_DIR32)])
+        retail[starts[gas_fn]] = bytes(8)
+        self.assertEqual(particle_scale(raw, starts, read), raw)
+
     def test_bounce_order_requires_all_six_operands_and_their_original_values(self):
         from native_readonly_literals import BOUNCE_LITERALS, order_bounce
 
