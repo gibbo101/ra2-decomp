@@ -312,7 +312,6 @@ void AlphaShapeClass::Draw_In_Area(
 	}
 }
 
-// Same two values follow the tile mask in RA2 and YR. The original type is unknown.
 extern const unsigned int DAT_007E322C[] = { 254, 254 };
 
 // FUNCTION: GAMEMD 0x00421350
