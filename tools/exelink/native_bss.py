@@ -16,7 +16,8 @@ import native_wol_bss
 import paths
 
 UNINITIALIZED_DATA = 0x80
-EMPTY_STRINGS = {"??_C@_00A@?$AA@": b"\0", "??_C@_11A@?$AA?$AA@": b"\0\0"}
+WIDE_EMPTY = "??_C@_11A@?$AA?$AA@"
+EMPTY_STRINGS = {"??_C@_00A@?$AA@": b"\0", WIDE_EMPTY: b"\0\0"}
 
 # These four definitions occupy a closed window before ParticleSystemTypes.
 # The offsets describe VC6's original object, before the retail permutation.
@@ -159,6 +160,52 @@ def order_house_window(raw, rows):
             or bindings.get("_LEVEL_LEPTON_H") != (240, 4)):
         return raw
     return reorder(raw, bindings, (0, 248, 248))
+
+
+def order_init_storage(raw, rows):
+    """Recover the contiguous Init interval from CELL_NONE to ShowCursorCoordinates."""
+    begin, end = 0x00A8F2F8, 0x00A8F7D9
+    entries = [(va, size, name) for va, size, name, owner in rows if owner == "init.obj"]
+    if len(entries) != 36 or any(owner != "init.obj" and va < end and va + size > 0x00A8F2E0
+                                 for va, size, _, owner in rows):
+        return raw
+    obj = CoffObject(raw)
+    folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
+    if independent_bss(raw, obj, folded) != {name: len(data) for name, data in EMPTY_STRINGS.items()}:
+        return raw
+    # Wrap the first two geometry constants together. The two globals
+    # belonging to later CD blocks stay outside this interval.
+    tail = {
+        0x00A8F2E0: ("_RAD_90", 8, 1256),
+        0x00A8F2E8: ("_RECT_NONE", 16, 1264),
+        0x00B0BCF0: ("?DAT_00B0BCF0@@3PBVShapeSet@@B", 4, 1280),
+        0x00B77E18: ("?DAT_00B77E18@@3HA", 4, 1284),
+    }
+    widths = {begin: (8, 4), 0x00A8F7AD: (3, 1), 0x00A8F7D8: (4, 1)}
+    bindings = {}
+    for va, width, name in entries:
+        if va in tail:
+            label, size, offset = tail[va]
+            if (label, size) != (name, width):
+                return raw
+        elif begin <= va < end:
+            offset = va - begin
+            # The placement spans include the following alignment bytes.
+            if va in widths:
+                if width != widths[va][0]:
+                    return raw
+                width = widths[va][1]
+        else:
+            return raw
+        bindings[name] = offset, width
+    if (len(bindings) != len(entries) or bindings.get("_CELL_NONE") != (0, 4)
+            or bindings.get("?DAT_00A8F5B4@@3PADA") != (700, 128)
+            or bindings.get("?DAT_00A8F654@@3PAGA") != (860, 256)
+            or bindings.get("?ShowCursorCoordinates@@3_NA") != (1248, 1)):
+        return raw
+    # The team command name and description each follow an unnamed CD word.
+    gaps = [(va - begin, va + 4 - begin) for va in (0x00A8F5B0, 0x00A8F650)]
+    return reorder(raw, bindings, (0, 1288, 1277), gaps)
 
 
 def order_cost_storage(raw, rows):
@@ -1180,7 +1227,12 @@ def block_entries(raw, entries, extent):
     # WebBrowser supplies the folded ATL module pointer in a different
     # section from its own geometry constants.
     folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
-    separate.update(independent_bss(raw, obj, folded).items())
+    independent = independent_bss(raw, obj, folded)
+    # AbstractType's two-byte empty literal occupies a four-byte CD slot.
+    if (extent == (0x008876C8, 0x00887734, 112) and independent.get(WIDE_EMPTY) == 2
+            and (0x00887734, 4, WIDE_EMPTY) in entries):
+        independent[WIDE_EMPTY] = 4
+    separate.update(independent.items())
     if any(separate[name, size] != 1 for size, name in outside):
         return []
     return inside
@@ -1426,15 +1478,22 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                 path, original = target, ordered
         reordered = original
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
-        if (path.name == "house.obj" and extent is None
+        # AbstractType now supplies the wide literal. Only restore the Init
+        # run when its former COMDAT has an earlier verified provider.
+        if (path.name == "init.obj" and extent is None
+                and data_start + raw_size <= 0x00A8F2E0 < 0x00A8F7D9 <= data_start + virtual_size
+                and (0x00887734, 4, WIDE_EMPTY) in by_owner.get("abstype.obj", ())
+                and any(p.name == "abstype.obj" and p.is_relative_to(out / "retail-bss") for p in staged)):
+            reordered = order_init_storage(original, rows)
+        elif (path.name == "house.obj" and extent is None
                 and data_start + raw_size <= 0x00A8EF58 < 0x00A8F040 <= data_start + virtual_size):
-            ordered = order_house_window(original, rows)
-            if ordered != original:
-                target = out / "retail-bss" / path.name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(ordered)
-                staged.append(target)
-                continue
+            reordered = order_house_window(original, rows)
+        if reordered != original:
+            target = out / "retail-bss" / path.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(reordered)
+            staged.append(target)
+            continue
         entries = block_entries(original, entries, extent)
         raw_end = data_start + raw_size
         if len(entries) >= 2:

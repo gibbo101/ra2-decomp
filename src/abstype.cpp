@@ -41,9 +41,6 @@
 // SYNTHETIC: GAMEMD 0x004107E0 SYMBOL
 // _$E46
 
-// The display name of a type whose INI section gives no UIName label: empty.
-static wchar_t NoUIName_00887734[2];
-
 // FUNCTION: GAMEMD 0x00410800
 AbstractTypeClass::AbstractTypeClass(char const * ininame) :
 	BASECLASS(),
@@ -59,7 +56,7 @@ AbstractTypeClass::AbstractTypeClass(char const * ininame) :
 		IniName = TStringID<24>(ininame);
 	}
 	GivenName = TStringID<48>(IniName);
-	UIName = NoUIName_00887734;
+	UIName = L"";
 	AbstractTypes.Add(this);
 }
 
@@ -74,7 +71,7 @@ AbstractTypeClass::AbstractTypeClass(NoInitClass const & x) :
 #line 127 "D:\\ra2mdpost\\AbsType.cpp"
 		UIName = StringTable::LoadString(UINameLabel, NULL, __FILE__, __LINE__);
 	} else {
-		UIName = NoUIName_00887734;
+		UIName = L"";
 	}
 }
 
@@ -105,7 +102,7 @@ bool AbstractTypeClass::Read_INI(CCINIClass & ini)
 #line 215 "D:\\ra2mdpost\\AbsType.cpp"
 			UIName = StringTable::LoadString(UINameLabel, NULL, __FILE__, __LINE__);
 		} else {
-			UIName = NoUIName_00887734;
+			UIName = L"";
 		}
 		return(true);
 	}

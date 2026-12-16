@@ -480,6 +480,87 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(order_slope_block(result, rows, begin), result)
         self.assertEqual(order_slope_block(original, rows[:-1], begin), original)
 
+    def test_abstract_type_literal_occupies_a_four_byte_slot_only_at_the_cd_boundary(self):
+        from native_bss import WIDE_EMPTY
+
+        extent = (0x008876C8, 0x00887734, 112)
+        raw = fixture(extra_comdat={WIDE_EMPTY: 2})
+        inside = [(0x00887730, 4, "_first")]
+        self.assertEqual(block_entries(raw, inside + [(0x00887734, 4, WIDE_EMPTY)], extent), inside)
+        self.assertEqual(block_entries(raw, inside + [(0x00887738, 4, WIDE_EMPTY)], extent), [])
+        self.assertEqual(block_entries(raw, inside + [(0x00887734, 8, WIDE_EMPTY)], extent), [])
+
+    def test_init_run_keeps_the_following_object_aligned_when_the_literal_folds(self):
+        from native_bss import EMPTY_STRINGS, order_init_storage
+
+        # CD address and placement width, compiled offset, named anchors.
+        layout = [
+            (0x00A8F2E0, 8, 16, "_RAD_90"),
+            (0x00A8F2E8, 16, 40, "_RECT_NONE"),
+            (0x00A8F2F8, 8, 56, "_CELL_NONE"),
+            (0x00A8F300, 20, 64, ""),
+            (0x00A8F314, 128, 84, ""),
+            (0x00A8F394, 128, 856, ""),
+            (0x00A8F418, 8, 264, ""),
+            (0x00A8F420, 128, 1112, ""),
+            (0x00A8F4A0, 128, 728, ""),
+            (0x00A8F520, 128, 984, ""),
+            (0x00A8F5A0, 8, 8, ""),
+            (0x00A8F5A8, 8, 1256, ""),
+            (0x00A8F5B4, 128, 332, "?DAT_00A8F5B4@@3PADA"),
+            (0x00A8F638, 16, 248, ""),
+            (0x00A8F648, 8, 32, ""),
+            (0x00A8F654, 256, 472, "?DAT_00A8F654@@3PAGA"),
+            (0x00A8F758, 8, 0, ""),
+            (0x00A8F760, 8, 224, ""),
+            (0x00A8F768, 12, 1240, ""),
+            (0x00A8F774, 4, 1264, ""),
+            (0x00A8F778, 8, 240, ""),
+            (0x00A8F780, 4, 1272, ""),
+            (0x00A8F784, 4, 232, ""),
+            (0x00A8F788, 8, 320, ""),
+            (0x00A8F790, 4, 24, ""),
+            (0x00A8F794, 4, 216, ""),
+            (0x00A8F798, 4, 1268, ""),
+            (0x00A8F7A0, 8, 464, "?DAT_00A8F7A0@@3_KA"),
+            (0x00A8F7A8, 4, 276, ""),
+            (0x00A8F7AC, 1, 1276, ""),
+            (0x00A8F7AD, 3, 312, ""),
+            (0x00A8F7B0, 4, 272, ""),
+            (0x00A8F7B8, 32, 280, ""),
+            (0x00A8F7D8, 4, 328, "?ShowCursorCoordinates@@3_NA"),
+            (0x00B0BCF0, 4, 212, "?DAT_00B0BCF0@@3PBVShapeSet@@B"),
+            (0x00B77E18, 4, 460, "?DAT_00B77E18@@3HA"),
+        ]
+        rows = [(va, size, name or f"_slot{i}", "init.obj") for i, (va, size, _, name) in enumerate(layout)]
+        offsets = {row[2]: item[2] for row, item in zip(rows, layout)}
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(1277), list(offsets), False))
+        for label, data in EMPTY_STRINGS.items():
+            writer.sections.append((".bss", 0xC0301080, data, [label], True))
+        raw = bytearray(writer.build())
+        for index in range(3):
+            struct.pack_into("<I", raw, 40 + 40 * index, 0)
+        table, = struct.unpack_from("<I", raw, 8)
+        for i, name, *_ in read_symbols(raw):
+            if name in offsets or name in EMPTY_STRINGS:
+                struct.pack_into("<I", raw, table + 18 * i + 8, offsets.get(name, 0))
+                struct.pack_into("<H", raw, table + 18 * i + 14, 0)
+        original = bytes(raw)
+        result = order_init_storage(original, rows)
+        obj = CoffObject(result)
+        self.assertEqual(len(obj.sections[0].data), 1288)
+        self.assertEqual(obj.sections[1:], CoffObject(original).sections[1:])
+        values = {symbol.name: symbol.value for symbol in obj.symbols}
+        for va, _, name, _ in rows:
+            if 0x00A8F2F8 <= va <= 0x00A8F7D8:
+                self.assertEqual(values[name], va - 0x00A8F2F8)
+        self.assertEqual(order_init_storage(result, rows), result)
+        self.assertEqual(order_init_storage(original, rows[:-1]), original)
+        for va in (0x00A8F5B0, 0x00A8F650):
+            conflict = rows + [(va, 4, "_other", "other.obj")]
+            self.assertEqual(order_init_storage(original, conflict), original)
+
     def test_audited_block_leaves_both_literal_widths_or_the_atl_triplet_intact(self):
         extent = (0x900000, 0x900008, 8)
         literals = {"??_C@_00A@?$AA@": 1, "??_C@_11A@?$AA?$AA@": 2}
