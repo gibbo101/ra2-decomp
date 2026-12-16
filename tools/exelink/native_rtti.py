@@ -26,7 +26,6 @@ READONLY_RUNS = {
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
     "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
-    "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
     "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
@@ -49,7 +48,6 @@ RUNS = {
     "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "map.obj": (0x0082AA88, 0x0082ACA7),
-    "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
@@ -343,13 +341,6 @@ def stage(objects, out, placement=None):
                                              retail.fill, trailing_strings=0x0081BFE0)
                     if streams:
                         groups.append(streams)
-                if path.name == "mschoice.obj":
-                    # The animation vectors precede the stage and sound vectors.
-                    # Both orders reach the aligned Sounds literal at 0x008302CC.
-                    vectors = verified_order(raw, obj, found, earlier, 0x00830198, 0x008302CB,
-                                             retail.fill, compiled_ends=(0x008302CC,))
-                    if vectors:
-                        groups.append(vectors)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
