@@ -61,7 +61,7 @@ static bool BrightnessCalculated = false;
 // _$E55
 DynamicVectorClass<AlphaShapeClass *> AlphaShapes;
 
-unsigned char AlphaShapeClass::BrightnessTable[256][256];
+unsigned char AlphaShapeClass::IntensityScaleTable[256][256];
 
 // FUNCTION: GAMEMD 0x00420960
 AlphaShapeClass::AlphaShapeClass(ObjectClass * owner, int x, int y) :
@@ -281,7 +281,7 @@ void AlphaShapeClass::Draw_In_Area(
 						for (int j = left; j < right; j++) {
 							pixel = *shapeptr++;
 							if (*maskptr++ != '\x20') {
-								*alphaptr = BrightnessTable[pixel][*alphaptr];
+								*alphaptr = IntensityScaleTable[pixel][*alphaptr];
 							}
 							alphaptr++;
 							alphaptr = (unsigned short *)
@@ -298,7 +298,7 @@ void AlphaShapeClass::Draw_In_Area(
 						for (int j = left; j < right; j++) {
 							pixel = *shapeptr++;
 							if (*maskptr++ != '\x20') {
-								*alphaptr = BrightnessTable[pixel][*alphaptr];
+								*alphaptr = IntensityScaleTable[pixel][*alphaptr];
 							}
 							++alphaptr;
 						}
@@ -357,7 +357,7 @@ void AlphaShapeClass::Draw_All(Rect const & cliprect)
 					for (int i = top; i < bottom; i++) {
 						for (int j = left; j < right; j++) {
 							pixel = *shapeptr++;
-							*alphaptr = BrightnessTable[pixel][*alphaptr];
+							*alphaptr = IntensityScaleTable[pixel][*alphaptr];
 							alphaptr++;
 							alphaptr = (unsigned short *)AlphaBuffer->Wrap_Overflow((unsigned)alphaptr);
 						}
@@ -369,7 +369,7 @@ void AlphaShapeClass::Draw_All(Rect const & cliprect)
 					for (int i = top; i < bottom; i++) {
 						for (int j = left; j < right; j++) {
 							pixel = *shapeptr++;
-							*alphaptr = BrightnessTable[pixel][*alphaptr];
+							*alphaptr = IntensityScaleTable[pixel][*alphaptr];
 							++alphaptr;
 						}
 						shapeptr += shape_skip;
@@ -389,7 +389,7 @@ void AlphaShapeClass::Calculate_Brightness_Table(void)
 		int low = i % 256;
 		int high = i / 256;
 		int brightness = MAX(0, MIN(255, low * high / 127));
-		BrightnessTable[0][i] = brightness;
+		IntensityScaleTable[0][i] = brightness;
 	}
 }
 

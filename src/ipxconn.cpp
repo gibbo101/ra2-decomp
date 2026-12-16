@@ -54,7 +54,7 @@ char * IPXConnClass::SendBuf;
 int IPXConnClass::Configured = 0;
 int IPXConnClass::SocketOpen = 0;
 int IPXConnClass::Listening = 0;
-int IPXConnClass::PacketLen;
+int IPXConnClass::Rx_Limit;
 
 // SYNTHETIC: GAMEMD 0x0053F410 SYMBOL
 // _$E57
@@ -96,7 +96,7 @@ void IPXConnClass::Configure (unsigned short socket, int conn_num,
 	SendHeader = send_header;
 	ListenBuf = listen_buf;
 	SendBuf = send_buf;
-	PacketLen = maxpacketlen;
+	Rx_Limit = maxpacketlen;
 
 	Configured = 1;
 }

@@ -1,7 +1,6 @@
 object,retail_begin,retail_end,compiled_size
 _voxel.obj,0x00887408,0x00887480,124
 airctype.obj,0x00889ED0,0x00889F64,148
-alphashp.obj,0x0088A0A0,0x0089A135,65685
 auddev.obj,0x0087DD88,0x0087DE34,172
 conquer.obj,0x0089E918,0x0089E9B8,148
 startup.obj,0x00B0BC50,0x00B0BCF6,173

@@ -165,7 +165,7 @@ class IPXManagerClass : public ConnManClass
 		};
 
 		int NumBufs;
-		int PacketLen;
+		int Rx_Limit;
 		int FullPacketLen;
 
 #if 0

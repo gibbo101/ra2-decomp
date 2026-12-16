@@ -47,7 +47,7 @@ class AlphaShapeClass : public AbstractClass
 
 	private:
 
-		static unsigned char BrightnessTable[256][256];
+		static unsigned char IntensityScaleTable[256][256];
 };
 
 extern DynamicVectorClass<AlphaShapeClass *> AlphaShapes;

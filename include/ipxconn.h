@@ -51,11 +51,11 @@ class IPXConnClass : public ConnectionClass
 			NetNodeType immed, bool flag, unsigned short port);
 		static int Broadcast(char *buf, int buflen);
 
+		static int Rx_Limit;
+
 		static unsigned short Socket;
 
 		static int ConnectionNum;
-
-		static int PacketLen;
 
 		static IPXHeaderType *ListenHeader;
 		static char *ListenBuf;

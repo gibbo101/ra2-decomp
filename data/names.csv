@@ -31,7 +31,7 @@ address,name,symbol,evidence
 0x00AA0508,IPXConnClass::SendBuf,?SendBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F523 points here.
 0x00AA0530,IPXConnClass::ListenBuf,?ListenBuf@IPXConnClass@@1PADA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F51E points here.
 0x00AA055C,IPXConnClass::ListenHeader,?ListenHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F50A points here.
-0x00AA056C,IPXConnClass::PacketLen,?PacketLen@IPXConnClass@@1HA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F529 points here.
+0x00AA056C,IPXConnClass::Rx_Limit,?Rx_Limit@IPXConnClass@@1HA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F529 points here.
 0x00AA0578,IPXConnClass::SendHeader,?SendHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F514 points here.
 0x00ABF3FC,MovieInt1,?MovieInt1@@3HA,movies.cpp defines this global. The matched movies.cpp operand at 0x005BFB8A points here.
 0x00B04E9C,RouterMessage,?RouterMessage@@3URouterMessageType@@A,rocket2.cpp defines this global. The matched rocket2.cpp operand at 0x0066410C points here. All 5 references agree.
@@ -2029,7 +2029,7 @@ address,name,symbol,evidence
 0x0088A0A8,RECT_NONE,src/alphashp.cpp::_RECT_NONE,Matched initializer _$E2 in src/alphashp.cpp initializes it; 4 references in 1 matched function agree
 0x0088A0C0,DIAG_TILE_LEPTONS,src/alphashp.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E8 in src/alphashp.cpp initializes it; 4 references in 4 matched functions agree
 0x0089A130,LEVEL_LEPTON_H,src/alphashp.cpp::_LEVEL_LEPTON_H,Matched initializer _$E26 in src/alphashp.cpp initializes it; 4 references in 4 matched functions agree
-0x0088A118,AlphaShapeClass::BrightnessTable,?BrightnessTable@AlphaShapeClass@@0PAY0BAA@EA,Calculate_Brightness_Table fills 65536 byte entries at 0x0042171F. Draw_In_Area and Draw_All read the same table with the two pixel values as indices.
+0x0088A118,AlphaShapeClass::IntensityScaleTable,?IntensityScaleTable@AlphaShapeClass@@0PAY0BAA@EA,Calculate_Brightness_Table fills 65536 byte entries at 0x0042171F. Draw_In_Area and Draw_All read the same table with the two pixel values as indices.
 0x0089A134,BrightnessCalculated,src/alphashp.cpp::_BrightnessCalculated,Calculate_Brightness_Table sets the flag at 0x004216C1. Both constructors and Update_All test it before initializing the table.
 0x0089A140,RECT_NONE,src/anim.cpp::_RECT_NONE,Matched initializer _$E2 in src/anim.cpp initializes it; 4 references in 1 matched function agree
 0x0089A158,DIAG_TILE_LEPTONS,src/anim.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E10 in src/anim.cpp initializes it; 4 references in 4 matched functions agree

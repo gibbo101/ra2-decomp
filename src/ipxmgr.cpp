@@ -208,7 +208,7 @@ int IPXManagerClass::Init(void)
 	LobbyChannel->Set_TimeOut (Timeout);
 
 	IPXConnClass::Configure(Socket, ConnectionNum,
-		FirstHeaderBuf, SendHeader, FirstDataBuf, SendBuf, PacketLen);
+		FirstHeaderBuf, SendHeader, FirstDataBuf, SendBuf, Rx_Limit);
 
 	if (PacketTransport == NULL) {
 		return(0);
