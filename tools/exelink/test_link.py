@@ -28,6 +28,18 @@ class LibraryOrderTests(unittest.TestCase):
         self.assertEqual(set(link.IMPORT_LIBS) - set(libs), set())
 
 
+class HybridResponseFile(unittest.TestCase):
+    def test_paths_with_spaces_are_single_linker_arguments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "with spaces"
+            out.mkdir()
+            with patch.object(link.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, b"")):
+                link.link([], [], out)
+            lines = (out / "link.rsp").read_text(encoding="latin-1").splitlines()
+            for switch, name in (("/ORDER:@", "stubs/order.txt"), ("/OUT:", "image.exe"), ("/MAP:", "image.map")):
+                self.assertIn(f'"{switch}{link_diag.wine_path(out / name)}"', lines)
+
+
 class HybridExitStatus(unittest.TestCase):
     def test_successful_link_returns_image_comparison_status(self):
         with tempfile.TemporaryDirectory() as tmp:

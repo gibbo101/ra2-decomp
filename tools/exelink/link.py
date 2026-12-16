@@ -93,8 +93,11 @@ def link(objects, libs, out, includes=()):
     _, env = link_diag.toolenv()
     wp = link_diag.wine_path
     rsp = out / "link.rsp"
-    lines = LINK_FLAGS + ["/ORDER:@" + wp(out / "stubs/order.txt"), "/OUT:" + wp(out / "image.exe"),
-                          "/MAP:" + wp(out / "image.map")]
+    lines = LINK_FLAGS + [
+        f'"/ORDER:@{wp(out / "stubs/order.txt")}"',
+        f'"/OUT:{wp(out / "image.exe")}"',
+        f'"/MAP:{wp(out / "image.map")}"',
+    ]
     lines += [f"/INCLUDE:{n}" for n in includes]
     lines += [f'"{wp(o)}"' for o in objects] + [f'"{wp(l)}"' if "/" in str(l) else l for l in libs]
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
