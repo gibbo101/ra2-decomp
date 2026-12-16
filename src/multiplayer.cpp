@@ -7,6 +7,7 @@
 #include <wchar.h>
 #include "_rules.h"
 #include "geometry.h"
+#include "mpsiege.h"
 #include "multiplayer.h"
 #include "ccini.h"
 #include "mpfreeforall.h"
@@ -24,7 +25,6 @@
 #include <windows.h>
 #undef LoadString
 #include "stringtable.h"
-#include "mpsiege.h"
 
 // SYNTHETIC: GAMEMD 0x005D58B0 SYMBOL
 // _$E2

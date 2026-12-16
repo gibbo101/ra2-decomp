@@ -5,9 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "tracker.h"
 #include "team.h"
 #include "rect.h"
+#include "tracker.h"
 #include "velocity.h"
 #include "geometry.h"
 #include "ftimer.h"

@@ -2394,9 +2394,9 @@ address,name,symbol,evidence
 0x00ABF540,DIAG_TILE_LEPTONS,src/mplayer.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E13 in src/mplayer.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF598,LEVEL_LEPTON_H,src/mplayer.cpp::_LEVEL_LEPTON_H,Matched initializer _$E31 in src/mplayer.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF59C,_modulus_sub_precision,src/mpmath.cpp::__modulus_sub_precision,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 4 references in 4 matched functions agree
-0x00ABF8E0,RECT_NONE,src/mpobserver.cpp::_RECT_NONE,Matched initializer _$E41 in src/mpobserver.cpp initializes it; 4 references in 1 matched function agree
-0x00ABF8F8,DIAG_TILE_LEPTONS,src/mpobserver.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/mpobserver.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABF950,LEVEL_LEPTON_H,src/mpobserver.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mpobserver.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABF8E0,RECT_NONE,src/mpmegawealth.cpp::_RECT_NONE,Matched initializer _$E41 in src/mpmegawealth.cpp initializes it; 4 references in 1 matched function agree
+0x00ABF8F8,DIAG_TILE_LEPTONS,src/mpmegawealth.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/mpmegawealth.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABF950,LEVEL_LEPTON_H,src/mpmegawealth.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mpmegawealth.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF980,RECT_NONE,src/mpscore.cpp::_RECT_NONE,Matched initializer _$E41 in src/mpscore.cpp initializes it; 4 references in 1 matched function agree
 0x00ABF998,DIAG_TILE_LEPTONS,src/mpscore.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/mpscore.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF9F0,LEVEL_LEPTON_H,src/mpscore.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mpscore.cpp initializes it; 4 references in 4 matched functions agree
@@ -3237,9 +3237,9 @@ address,name,symbol,evidence
 0x00ABF558,COORD_NONE,src/mplayer.cpp::_COORD_NONE,Matched initializer _$E46 in src/mplayer.cpp initializes it; 3 references in 1 matched function agree
 0x00ABF580,ISO_TILE_CENTER_PT,src/mplayer.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E49 in src/mplayer.cpp initializes it; 3 references in 1 matched function agree
 0x00ABF6B8,_modulus_bit_count,src/mpmath.cpp::__modulus_bit_count,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x007EE5E8,ONE_RAD,src/mpobserver.cpp::_ONE_RAD,Its 8 initial bytes in src/mpobserver.cpp equal the exe's here; src/mpobserver.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x00ABF910,COORD_NONE,src/mpobserver.cpp::_COORD_NONE,Matched initializer _$E35 in src/mpobserver.cpp initializes it; 3 references in 1 matched function agree
-0x00ABF938,ISO_TILE_CENTER_PT,src/mpobserver.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E38 in src/mpobserver.cpp initializes it; 3 references in 1 matched function agree
+0x007EE5E8,ONE_RAD,src/mpmegawealth.cpp::_ONE_RAD,Its 8 initial bytes in src/mpmegawealth.cpp equal the exe's here; src/mpmegawealth.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x00ABF910,COORD_NONE,src/mpmegawealth.cpp::_COORD_NONE,Matched initializer _$E35 in src/mpmegawealth.cpp initializes it; 3 references in 1 matched function agree
+0x00ABF938,ISO_TILE_CENTER_PT,src/mpmegawealth.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E38 in src/mpmegawealth.cpp initializes it; 3 references in 1 matched function agree
 0x007EE6E0,ONE_RAD,src/mpscore.cpp::_ONE_RAD,Its 8 initial bytes in src/mpscore.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00ABF9B0,COORD_NONE,src/mpscore.cpp::_COORD_NONE,Matched initializer _$E35 in src/mpscore.cpp initializes it; 3 references in 1 matched function agree
 0x00ABF9D8,ISO_TILE_CENTER_PT,src/mpscore.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E38 in src/mpscore.cpp initializes it; 3 references in 1 matched function agree
@@ -4167,10 +4167,10 @@ address,name,symbol,evidence
 0x00ABF548,RADIANS_60,src/mplayer.cpp::_RADIANS_60,Matched initializer _$E25 in src/mplayer.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF520,ANGLE_90,src/mplayer.cpp::_ANGLE_90,Matched initializer _$E28 in src/mplayer.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF538,CELL_NONE,src/mplayer.cpp::_CELL_NONE,Matched initializer _$E43 in src/mplayer.cpp initializes it; 2 references in 1 matched function agree
-0x00ABF948,MAP_PIXEL_SIZE,src/mpobserver.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E5 in src/mpobserver.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABF900,RADIANS_60,src/mpobserver.cpp::_RADIANS_60,Matched initializer _$E14 in src/mpobserver.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABF8D8,ANGLE_90,src/mpobserver.cpp::_ANGLE_90,Matched initializer _$E17 in src/mpobserver.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABF8F0,CELL_NONE,src/mpobserver.cpp::_CELL_NONE,Matched initializer _$E32 in src/mpobserver.cpp initializes it; 2 references in 1 matched function agree
+0x00ABF948,MAP_PIXEL_SIZE,src/mpmegawealth.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E5 in src/mpmegawealth.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABF900,RADIANS_60,src/mpmegawealth.cpp::_RADIANS_60,Matched initializer _$E14 in src/mpmegawealth.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABF8D8,ANGLE_90,src/mpmegawealth.cpp::_ANGLE_90,Matched initializer _$E17 in src/mpmegawealth.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABF8F0,CELL_NONE,src/mpmegawealth.cpp::_CELL_NONE,Matched initializer _$E32 in src/mpmegawealth.cpp initializes it; 2 references in 1 matched function agree
 0x00ABF9E8,MAP_PIXEL_SIZE,src/mpscore.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E5 in src/mpscore.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF9A0,RADIANS_60,src/mpscore.cpp::_RADIANS_60,Matched initializer _$E14 in src/mpscore.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF978,ANGLE_90,src/mpscore.cpp::_ANGLE_90,Matched initializer _$E17 in src/mpscore.cpp initializes it; 2 references in 2 matched functions agree
@@ -5517,12 +5517,12 @@ address,name,symbol,evidence
 0x00ABF550,AXIS_RAMP_RAD,src/mplayer.cpp::_AXIS_RAMP_RAD,Matched initializer _$E34 in src/mplayer.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABF568,TILE_DIAGONAL_RAMP_RAD,src/mplayer.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E37 in src/mplayer.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABF58C,BRIDGE_LEPTON_HEIGHT,src/mplayer.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E40 in src/mplayer.cpp initializes it; 1 reference in 1 matched function agrees
-0x007EE5E0,ISO_TILE_SIZE,src/mpobserver.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/mpobserver.cpp equal the exe's here; src/mpobserver.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x00ABF930,MAP_LEPTON_SIZE,src/mpobserver.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E8 in src/mpobserver.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF928,ISO_ANGLE_Z,src/mpobserver.cpp::_ISO_ANGLE_Z,Matched initializer _$E11 in src/mpobserver.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF908,AXIS_RAMP_RAD,src/mpobserver.cpp::_AXIS_RAMP_RAD,Matched initializer _$E23 in src/mpobserver.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF920,TILE_DIAGONAL_RAMP_RAD,src/mpobserver.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E26 in src/mpobserver.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF944,BRIDGE_LEPTON_HEIGHT,src/mpobserver.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/mpobserver.cpp initializes it; 1 reference in 1 matched function agrees
+0x007EE5E0,ISO_TILE_SIZE,src/mpmegawealth.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/mpmegawealth.cpp equal the exe's here; src/mpmegawealth.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
+0x00ABF930,MAP_LEPTON_SIZE,src/mpmegawealth.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E8 in src/mpmegawealth.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF928,ISO_ANGLE_Z,src/mpmegawealth.cpp::_ISO_ANGLE_Z,Matched initializer _$E11 in src/mpmegawealth.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF908,AXIS_RAMP_RAD,src/mpmegawealth.cpp::_AXIS_RAMP_RAD,Matched initializer _$E23 in src/mpmegawealth.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF920,TILE_DIAGONAL_RAMP_RAD,src/mpmegawealth.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E26 in src/mpmegawealth.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF944,BRIDGE_LEPTON_HEIGHT,src/mpmegawealth.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/mpmegawealth.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EE6D8,ISO_TILE_SIZE,src/mpscore.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/mpscore.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00ABF9D0,MAP_LEPTON_SIZE,src/mpscore.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E8 in src/mpscore.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABF9C8,ISO_ANGLE_Z,src/mpscore.cpp::_ISO_ANGLE_Z,Matched initializer _$E11 in src/mpscore.cpp initializes it; 1 reference in 1 matched function agrees
