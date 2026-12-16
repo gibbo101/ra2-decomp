@@ -70,7 +70,6 @@ RUNS = {
     "overlay.obj": (32, 80, 0x00AC1580, 0x00AC1588),
     "ownrdraw.obj": (872, 12136, 0x00AC48D4, 0x00AC4898, 0x00AC48C0),
     "parasite.obj": (0, 120, 0x00AC4960, 0x00AC4930),
-    "particle.obj": (24, 128, 0x00AC49E8, 0x00AC49C8),
     "partsys.obj": (24, 120, 0x00AC4A68, 0x00AC4A50),
     "phoneed.obj": (24, 120, 0x00AC4AF8, 0x00AC4AE0),
     "progress.obj": (24, 264, 0x00AC4FE0, 0x00AC5010),

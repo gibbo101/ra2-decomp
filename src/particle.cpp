@@ -40,7 +40,6 @@
 #include "swizzle.h"
 #include "tactical.h"
 #include "tracker.h"
-#include "unit.h"
 #include "wave.h"
 #include "zbuffer.h"
 #include "draw.hh"
@@ -607,7 +606,7 @@ Cell const * ParticleClass::Occupy_List(bool placement) const
 }
 
 // SYNTHETIC: GAMEMD 0x0062D760 SYMBOL
-// _$E149
+// _$E146
 // FUNCTION: GAMEMD 0x0062D770
 LayerType ParticleClass::In_Which_Layer(void) const
 {
