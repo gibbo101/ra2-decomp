@@ -190,13 +190,14 @@ class LinkDiagTests(unittest.TestCase):
             uuid.touch()
             dxguid.touch()
             archives = (out / "native-sdk/UUID.LIB", out / "native-sdk/DXGUID.LIB")
+            compiled = [out / "init.obj", out / "convert.obj"]
             with (patch.object(link_diag.paths, "WORK", Path(tmp)),
                   patch.object(link_diag.paths, "TAIL_LAYOUT", layout),
                   patch.object(link_diag.paths, "LIBDIR", libdir),
                   patch("hybrid.Retail") as retail,
                   patch("native_sdk_guids.stage", return_value=archives) as stage,
-                  patch.object(link_diag, "stage_retail_inputs", return_value=[]) as inputs,
-                  patch.object(link_diag, "stage_retail_data", return_value=[]) as data,
+                  patch.object(link_diag, "stage_retail_inputs", return_value=compiled) as inputs,
+                  patch("winasm_order.stage", return_value=compiled) as asm,
                   patch.object(link_diag.paths, "dxguid_override", return_value=None),
                   patch("native_resources.build", return_value=out / "resources.obj"),
                   patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
@@ -204,7 +205,10 @@ class LinkDiagTests(unittest.TestCase):
             stage.assert_called_once_with(uuid, dxguid, out / "native-sdk", retail.return_value.fill,
                                           keep_manifest=False)
             inputs.assert_called_once()
-            data.assert_called_once()
+            asm.assert_called_once()
+            self.assertEqual(asm.call_args.args[0], compiled)
+            for obj in compiled:
+                self.assertIn(f'"{link_diag.wine_path(obj)}"', args)
             self.assertEqual(crt.call_args.args[0], {"schema": 1})
             self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
             self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)

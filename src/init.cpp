@@ -44,8 +44,6 @@ class AllToCheerCommandClass;
 class CenterREventCommandClass;
 class CombatantSelectCommandClass;
 class DeployCommandClass;
-class SidebarUpCommandClass;
-class ToggleRepairCommandClass;
 
 #include "_bench.h"
 #include "_convert.h"
