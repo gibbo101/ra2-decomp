@@ -212,16 +212,15 @@ void __stdcall Dispatch_Variable(wchar_t const * name, wchar_t * value, SubTitle
 }
 
 // FUNCTION: GAMEMD 0x006CA940
-template<class Char>
-inline bool __fastcall FUN_006CA940(Straw * straw, Char * buffer, int length)
+inline bool __fastcall FUN_006CA940(Straw * straw, wchar_t * buffer, int length)
 {
 	buffer[0] = 0;
 	bool eof = false;
 	int count = 0;
 
 	while (count < length) {
-		Char c;
-		if (straw->Get(&c, sizeof(c)) != sizeof(c)) {
+		wchar_t c;
+		if (straw->Get(&c, 2) != 2) {
 			eof = true;
 			break;
 		}

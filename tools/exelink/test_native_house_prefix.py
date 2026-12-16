@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from coff import CoffObject
+from coffgen import ObjectWriter, REL_DIR32
+from native_rtti import RUNS, descriptors, house_prefix, verified_order
+
+
+class HousePrefixTests(unittest.TestCase):
+    def test_house_prefix_ends_at_the_aligned_team_type_group(self):
+        start, end = RUNS["house.obj"]
+        names = [
+            ".?AV?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@",
+            ".?AV?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@",
+            ".?AUIConnectionPointContainer@@",
+            ".?AUIPublicHouse@@",
+            ".?AUIHouse@@",
+            ".?AVHouseClass@@",
+            ".?AV?$VectorClass@UScoutStruct@@@@",
+            ".?AV?$DynamicVectorClass@UScoutStruct@@@@",
+            ".?AV?$VectorClass@UAngerStruct@@@@",
+            ".?AV?$DynamicVectorClass@UAngerStruct@@@@",
+            ".?AV?$VectorClass@PAUStartingTechnoStruct@HouseClass@@@@",
+            ".?AV?$DynamicVectorClass@PAUStartingTechnoStruct@HouseClass@@@@",
+            ".?AV?$VectorClass@PBVTeamTypeClass@@@@",
+            ".?AV?$DynamicVectorClass@PBVTeamTypeClass@@@@",
+            ".?AV?$TypeList@PBVTeamTypeClass@@@@",
+        ]
+        retail = bytearray()
+        for name in names:
+            retail.extend(bytes(-len(retail) % 8))
+            retail.extend(bytes.fromhex("94957f00") + bytes(4) + name.encode() + b"\0")
+        self.assertEqual(start + len(retail), end)
+        read = lambda va, n: retail[va - start:va - start + n]
+        # CodeView order, ending with DynamicVector, TypeList, Vector.
+        indices = [0, 1, 10, 11, 8, 9, 6, 7, 2, 3, 4, 5, 13, 14, 12]
+        for alignment in (8, 4):
+            writer = ObjectWriter()
+            for i in indices:
+                flags = 0xC0300040 if i == 13 and alignment == 4 else 0xC0400040
+                name = names[i]
+                writer.sections.append((".data", flags, bytes(8) + name.encode() + b"\0",
+                                        ["??_R0" + name[1:] + "@8"], True,
+                                        [(0, "??_7type_info@@6B@", REL_DIR32)]))
+            raw = writer.build()
+            obj = CoffObject(raw)
+            found = descriptors(raw, obj)
+            self.assertEqual(verified_order(raw, obj, found, {}, start, end, read), [])
+            expected = [indices.index(i) + 1 for i in range(12)] if alignment == 8 else []
+            self.assertEqual(house_prefix(raw, obj, found, {}, read), expected)
+            for offset in (0, len(retail) - 2):
+                retail[offset] ^= 1
+                self.assertEqual(house_prefix(raw, obj, found, {}, read), [])
+                retail[offset] ^= 1
+            prior = {"??_R0" + names[-1][1:] + "@8": bytes(8) + names[-1].encode() + b"\0"}
+            self.assertEqual(house_prefix(raw, obj, found, prior, read), [])

@@ -4,17 +4,12 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #pragma once
 
-#include "typelist.h"
-#include "crate.hh"
-#include "mph.hh"
-#include "voc.hh"
+#include "ccini.h"
 #include "face.h"
 #include "rgb.h"
 
 #include "diff.hh"
 
-class AbstractClass;
-class CCINIClass;
 class AircraftTypeClass;
 class AnimTypeClass;
 class BuildingTypeClass;
@@ -857,6 +852,3 @@ class RulesClass
 		float DirectRockingCoefficient;
 		float FallBackCoefficient;
 };
-
-// Keep the INI interface available to callers after the Rules list types are defined.
-#include "ccini.h"

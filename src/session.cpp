@@ -4,13 +4,12 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "_keyboar.h"
 #include "ftimer.h"
 #include "_timer.h"
 #include "audattr.h"
 #include "rect.h"
 #include "geometry.h"
-#include "phone.h"
+#include "_keyboar.h"
 #include "session.h"
 #include "_map.h"
 #include "_rules.h"
@@ -26,6 +25,7 @@
 #include "language\language.h"
 #include "msgloop.h"
 #include "nullmgr.h"
+#include "phone.h"
 #include "progress.h"
 #include "queue.h"
 #include "rules.h"
@@ -42,7 +42,6 @@
 #include <math.h>
 
 // Unidentified read-only storage before the PhoneEntryClass vector tables.
-// The same 16 zero bytes follow ONE_RAD in RA2 at 0x007A9550.
 extern unsigned char const DAT_007F11A0[16] = {0};
 
 MultiplayerGameMode * First_Game_Mode(void);
