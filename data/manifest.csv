@@ -6173,7 +6173,7 @@ address,size,symbol,source,sha256
 0x005048A0,2270,?FUN_005048A0@HouseClass@@QAEXH@Z,src/house.cpp,ea3143dc42d4b261a767d8296d47f21d0f19caafb0f07461ed6b451b1df1fe74
 0x00505180,95,?Begin_Construction@HouseClass@@QAEXXZ,src/house.cpp,5048aa50ad240f1db8edbbd98c0a2f52e8dcbc8cd10aa18c7c5ff4f665721467
 0x005051E0,291,?FirstBuildableFromArray@HouseClass@@QBEPBVTechnoTypeClass@@ABV?$DynamicVectorClass@PBVBuildingTypeClass@@@@@Z,src/house.cpp,72f87b189ac38a75c3c4f7b4bcc2bf39534cf0cb951b5d43fd234c19e7ea2e85
-0x00505310,79,?Get_First_Ownable@HouseClass@@QBEPBVBuildingTypeClass@@ABV?$DynamicVectorClass@PBVBuildingTypeClass@@@@@Z,src/house.cpp,9379e9613688c83bfdfe9d40983b9ae45bcd5683d89bfc7e88c28f3cc5c65331
+0x00505310,79,?Get_First_Ownable@HouseClass@@QBEPBVUnitTypeClass@@ABV?$DynamicVectorClass@PBVUnitTypeClass@@@@@Z,src/house.cpp,9379e9613688c83bfdfe9d40983b9ae45bcd5683d89bfc7e88c28f3cc5c65331
 0x00505360,324,?AI_Has_Prerequisites@HouseClass@@QBE_NPBVTechnoTypeClass@@AAV?$DynamicVectorClass@PBVBuildingTypeClass@@@@H@Z,src/house.cpp,38ea8cfc31d55488372e7355fd5a973efef144d54fd9e3dcf1f5a8cc9acca5c0
 0x005054B0,2755,?Make_Base_Nodes@HouseClass@@QAEXXZ,src/house.cpp,977aedf7e15d28968cc04ce026d300a71b189edaf31ccee1311cce7376953d1e
 0x00505F80,66,?Base_Cell_Weight_By_Distance@HouseClass@@SIHABV1@ABVCell@@HH@Z,src/house.cpp,9d75bf44bac3974f01b45ea26cc079f835f71cbc805713843be8de588fe6eee7

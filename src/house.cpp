@@ -5685,8 +5685,7 @@ TechnoTypeClass const * HouseClass::FirstBuildableFromArray(DynamicVectorClass<B
 	return(NULL);
 }
 
-// FUNCTION: GAMEMD 0x00505310
-BuildingTypeClass const * HouseClass::Get_First_Ownable(DynamicVectorClass<BuildingTypeClass const *> const & vector) const
+inline BuildingTypeClass const * HouseClass::Get_First_Ownable(DynamicVectorClass<BuildingTypeClass const *> const & vector) const
 {
 	int owners = 1 << HouseTypeClass::From_Name(Class->ParentCountry);
 	for (int i = 0; i < vector.Count(); i++) {
@@ -5698,6 +5697,7 @@ BuildingTypeClass const * HouseClass::Get_First_Ownable(DynamicVectorClass<Build
 	return(NULL);
 }
 
+// FUNCTION: GAMEMD 0x00505310
 UnitTypeClass const * HouseClass::Get_First_Ownable(DynamicVectorClass<UnitTypeClass const *> const & vector) const
 {
 	int owners = 1 << HouseTypeClass::From_Name(Class->ParentCountry);

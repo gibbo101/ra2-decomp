@@ -506,7 +506,7 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		void FUN_005048A0(int index);
 
 		void Begin_Construction(void);
-		BuildingTypeClass const * Get_First_Ownable(DynamicVectorClass<BuildingTypeClass const *> const & owned) const;
+		inline BuildingTypeClass const * Get_First_Ownable(DynamicVectorClass<BuildingTypeClass const *> const & owned) const;
 		UnitTypeClass const * Get_First_Ownable(DynamicVectorClass<UnitTypeClass const *> const & owned) const;
 		bool AI_Has_Prerequisites(TechnoTypeClass const * type, DynamicVectorClass<BuildingTypeClass const *> & owned, int ownedcount) const;
 		void Make_Base_Nodes(void);
