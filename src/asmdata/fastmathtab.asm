@@ -8,7 +8,6 @@
 ;******************************************************************************
 
 .586
-.model flat, C
 OPTION LANGUAGE:C
 
 externdef C sin_tab:dword
@@ -17,7 +16,14 @@ externdef C tan_tab:dword
 externdef C atan_tab:dword
 externdef C sqrt_tab:dword
 
-.data
+externdef C DAT_0084E878:byte
+externdef C DAT_008750C4:byte
+
+_DATA SEGMENT DWORD PUBLIC USE32 'DATA'
+; Base RA2 1.001 and YR 1.001 share the two ranges bracketing the tables.
+; The original types and purpose are unknown.
+DAT_0084E878 db 1, 2059 dup (0)
+
 sin_tab  dd 00000000h, 3A490FD9h, 3AC90FD5h, 3B16CBDBh, 3B490FC5h, 3B7B53A8h, 3B96CBC1h, 3BAFEDA7h, 3BC90F87h, 3BE23160h, 3BFB532Fh, 3C0A3A7Ah, 3C16CB58h, 3C235C30h, 3C2FED01h, 3C3C7DCCh ; ...
 		 dd 3C490E8Fh, 3C559F4Bh, 3C622FFFh, 3C6EC0A9h, 3C7B514Bh, 3C83F0F1h, 3C8A3938h, 3C908179h, 3C96C9B5h, 3C9D11EBh, 3CA35A1Ch, 3CA9A245h, 3CAFEA69h, 3CB63285h, 3CBC7A9Ah, 3CC2C2A9h
 		 dd 3CC90AAFh, 3CCF52AEh, 3CD59AA5h, 3CDBE294h, 3CE22A7Ah, 3CE87257h, 3CEEBA2Ch, 3CF501F7h, 3CFB49B9h, 3D00C8B8h, 3D03EC8Fh, 3D071062h, 3D0A342Eh, 3D0D57F6h, 3D107BB8h, 3D139F74h
@@ -2467,4 +2473,7 @@ sqrt_tab dd 0, 511, 1023, 1535, 2047, 2559, 3071, 3583, 4095, 4606, 5118, 5630, 
 
 		 dd 0, 0
 
+DAT_008750C4 db 2048 dup (0)
+
+_DATA ENDS
 END

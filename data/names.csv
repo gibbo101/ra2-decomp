@@ -1266,11 +1266,13 @@ address,name,symbol,evidence
 0x00B07DF8,SidebarClass::Power,,Static initializer 0x006A4C60 constructs this control and 0x006A4C80 destroys it.
 0x00B0B3A0,SidebarClass::Repair,,Static initializer 0x006A4CA0 constructs this control and 0x006A4CC0 destroys it.
 0x00B07E80,SidebarClass::StripClass::SelectButton,,Array initializer 0x006A4DC0 uses this base and the matching destructor 0x006A4E10 uses the same base.
+0x0084E878,DAT_0084E878,_DAT_0084E878,2060 initialized bytes from the end of the CPU data to sin_tab match the range at 0x007E98F8 in base RA2 1.001
 0x0084F084,sin_tab,_sin_tab,Matching fastmath.cpp code references this address and the archived table matches all 40976 bytes
 0x00859094,asin_tab,_asin_tab,Matching fastmath.cpp code references this address and the archived table matches all 16400 bytes
 0x0085D0A4,tan_tab,_tan_tab,Matching fastmath.cpp code references this address and the archived table matches all 16400 bytes
 0x008610B4,atan_tab,_atan_tab,Matching fastmath.cpp code references this address and the archived table matches all 16392 bytes
 0x008650BC,sqrt_tab,_sqrt_tab,Matching fastmath.cpp code references this address and the archived table matches all 65544 bytes
+0x008750C4,DAT_008750C4,_DAT_008750C4,2048 zero bytes between sqrt_tab and wCODECIndexTab match the range at 0x00810144 in base RA2 1.001
 0x008872FC,TileSurface,?TileSurface@@3PAVSurface@@A,Allocate_Surfaces at 0x00533FD0 allocates the tile surface and Tactical::Blit_Tiles at 0x006D5F30 reads it at +0x8.
 0x00843108,TechnoClass::ActionLines,?ActionLines@TechnoClass@@2_NA,TechnoClass::Set_Action_Lines at 0x0070D180 writes its bool argument to this byte at +0x2.
 0x008428EC,Tactical::Setup_Trigger_Scroll::_speeds,_?_speeds@?1??Setup_Trigger_Scroll@Tactical@@QAEXABVCoord@@H@Z@4PAMA,0x006D2446 indexes the five scroll-speed floats at the start of a unique 108-byte initialized-data match. The next three integers are independently consumed by Render and Cell_To_Rectangular_Centered.

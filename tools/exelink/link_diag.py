@@ -492,7 +492,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     """The objects in retail order, with each verified per-object code and data restoration staged."""
     import grouped_aliases
     import native_bss
-    import native_fastmath
     import retail_aliases
     import prepare
     from check import decorated_addresses
@@ -509,7 +508,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     prior += (out / "folded-aliases",)
     objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
     objects = native_bss.stage(objects, objdir, out, placement)
-    objects = native_fastmath.stage(objects, out)
     return objects
 
 
