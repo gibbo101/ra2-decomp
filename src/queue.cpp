@@ -3121,11 +3121,8 @@ const char * Get_CPU_Type_Name(void);
 // FUNCTION: GAMEMD 0x0064DEA0
 void __fastcall Print_CRCs(EventClass *ev)
 {
-	int i, j;
-	InfantryClass *infp;
-	ObjectClass *objp;
+	int i;
 	FILE *fp;
-	HousesType house;
 
 	char filename[512];
 	sprintf(filename, "SYNC%01d.TXT", PlayerPtr->HeapID);
@@ -3167,8 +3164,8 @@ void __fastcall Print_CRCs(EventClass *ev)
 	fprintf(fp, "FrameSendRate: %d\n", Session.FrameSendRate);
 
 	if (PacketTransport) {
-		for (i = 0; i < PacketTransport->Get_Num_Local_Addresses(); i++) {
-			unsigned char *addr = PacketTransport->Get_Local_Address(i);
+		for (int address = 0; address < PacketTransport->Get_Num_Local_Addresses(); address++) {
+			unsigned char *addr = PacketTransport->Get_Local_Address(address);
 			if (addr != NULL) {
 				unsigned int a = *(unsigned int *)addr;
 				fprintf(fp, "Local address: %d.%d.%d.%d\n", (a) & 0xFF, (a >> 8) & 0xFF, (a >> 16) & 0xFF, (a >> 24) & 0xFF);
@@ -3176,8 +3173,8 @@ void __fastcall Print_CRCs(EventClass *ev)
 		}
 	}
 
-	for (i = 0; i < MAX_PLAYERS; i++) {
-		MPStatsType *stat = &Session.ConnectionStats[i];
+	for (int player = 0; player < MAX_PLAYERS; player++) {
+		MPStatsType *stat = &Session.ConnectionStats[player];
 		if (*stat->Name != '\0') {
 			NetNumType net;
 			NetNodeType node;
@@ -3194,14 +3191,15 @@ void __fastcall Print_CRCs(EventClass *ev)
 		}
 	}
 
-	for (i = 0; i < 256; i++) {
-		fprintf(fp, "CRC[%d]=%x\n", i, DAT_00B04474[i]);
+	for (int frame = 0; frame < 256; frame++) {
+		fprintf(fp, "CRC[%d]=%x\n", frame, DAT_00B04474[frame]);
 	}
 
 	fprintf(fp, "\n---Player Details---\n");
 
 	static char _NO_NAME[] = "None";
 
+	HousesType house;
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		DAT_00AC51FC = 0;
 		HouseClass *housep = Houses[house];
@@ -3227,7 +3225,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 		DAT_00AC51FC = 0;
 		fprintf(fp, "-------------------- %s (%d) Infantry -------------------\n", housep->Class->Name(), housep->HeapID);
 		for (i = 0; i < Infantry.Count(); i++) {
-			infp = Infantry[i];
+			InfantryClass *infp = Infantry[i];
 			if (infp->House == housep) {
 				Add_CRC(&DAT_00AC51FC, (int)infp->PositionCoord.As_Int() + (int)infp->PrimaryFacing.Current().As_Dir256());
 
@@ -3353,10 +3351,11 @@ void __fastcall Print_CRCs(EventClass *ev)
 	}
 
 	DAT_00AC51FC = 0;
+	int j;
 	for (i = 0; i < LAYER_COUNT; i++) {
 		fprintf(fp, ">>>> MAP LAYER %d <<<<\n", i);
 		for (j = 0; j < Map.Layer[i].Count(); j++) {
-			objp = (ObjectClass *)Map.Layer[i][j];
+			ObjectClass *objp = (ObjectClass *)Map.Layer[i][j];
 			if (objp->RTTI == RTTI_ANIM && objp->Fetch_ID() == -2) {
 				continue;
 			}
@@ -3386,7 +3385,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 	DAT_00AC51FC = 0;
 	fprintf(fp, ">>>> LOGIC LAYER <<<<\n");
 	for (i = 0; i < Logic.Count(); i++) {
-		objp = (ObjectClass *)Logic[i];
+		ObjectClass *objp = (ObjectClass *)Logic[i];
 		if (objp->RTTI == RTTI_ANIM && objp->Fetch_ID() == -2) {
 			continue;
 		}

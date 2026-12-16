@@ -28,7 +28,7 @@
 #include "incdec.h"
 #include "infantry.h"
 #include "infatype.h"
-#include "inline.h"
+#include "coordmove.h"
 #include "ion.h"
 #include "map.h"
 #include "mono.h"

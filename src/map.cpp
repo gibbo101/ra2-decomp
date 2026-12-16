@@ -2164,7 +2164,6 @@ static unsigned Zone_Pack8(int zone1, int zone2)
 // FUNCTION: GAMEMD 0x0056C510
 int MapClass::Zone_Reset(void)
 {
-	int i;
 	int j;
 	int k;
 	int bestzone = -1;
@@ -2177,6 +2176,7 @@ int MapClass::Zone_Reset(void)
 
 	ZoneAdjacency->Clear();
 
+	int i;
 	for (i = 0; i < MZONE_COUNT; i++) {
 		if (Zones[i] != NULL) {
 			delete Zones[i];

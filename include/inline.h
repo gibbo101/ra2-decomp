@@ -9,9 +9,7 @@
 #include "coord.h"
 #include "facing.h"
 #include "sun.h"
-
-extern Cell const							AdjacentCell[FACING_COUNT];
-extern Point2D const						AdjacentPoint[FACING_COUNT];
+#include "coordmove.h"
 
 inline LEPTON Cell_To_Lepton(int cell_distance)
 {
@@ -64,33 +62,6 @@ inline Coord Coord_Mid(Coord const & coord1, Coord const & coord2)
 	coord.Y = coord.Y / 2;
 	coord.Z = coord.Z / 2;
 	return(coord);
-}
-
-inline Coord Move_Coord(Coord const & start, DirType const & dir, int distance)
-{
-	double radians = dir.As_Radian();
-	return(Coord((start.X + fastmath::cos(radians) * distance), (start.Y - fastmath::sin(radians) * distance), start.Z));
-}
-
-inline Cell Move_Cell(Cell const & start, DirType const & dir, short distance)
-{
-	double radians = dir.As_Radian();
-	return(Cell((start.X + fastmath::cos(radians) * distance), (start.Y - fastmath::sin(radians) * distance)));
-}
-
-inline FacingType Dir_Facing(DirType facing)
-{
-	return(facing.As_Facing());
-}
-
-inline FacingType Dir_Facing(Dir256 facing)
-{
-	return(Dir_Facing(DirType(facing)));
-}
-
-inline Dir256 Facing_Dir(FacingType facing)
-{
-	return((Dir256)((int)facing << 5));
 }
 
 inline DirType Direction(Coord const & coord1, Coord const & coord2)

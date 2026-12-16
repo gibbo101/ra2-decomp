@@ -80,6 +80,11 @@ class TVelocity3D : public TVelocity2D<T>
 			Z = z;
 		}
 
+		DirType Get_Pitch(void) const
+		{
+			return(fastmath::atan2((double)Z, Horizontal_Speed()));
+		}
+
 		T Horizontal_Speed(void) const { return(fastmath::sqrt(X * X + Y * Y)); }
 
 		T Speed(void) const { return(fastmath::sqrt(X * X + Y * Y + Z * Z)); }
@@ -114,11 +119,6 @@ class TVelocity3D : public TVelocity2D<T>
 			X *= scale;
 			Y *= scale;
 			Z *= scale;
-		}
-
-		DirType Get_Pitch(void) const
-		{
-			return(fastmath::atan2((double)Z, Horizontal_Speed()));
 		}
 
 		void Nonzero_Check(void)
@@ -173,3 +173,7 @@ TVelocity3D<T>::TVelocity3D(DirType const & yaw, DirType const & pitch, T magnit
 {
 }
 
+inline DirType Pitch_Of(TVelocity3D<double> const & velocity)
+{
+	return(fastmath::atan2(velocity.Z, velocity.Horizontal_Speed()));
+}

@@ -51,7 +51,7 @@
 int Projectile_Motion(Coord & coord, TVelocity3D<double> & velocity, Coord const & target_coord, DirType const & rot, bool aircraft, bool airburst, bool veryhigh, bool level)
 {
 	if (target_coord == COORD_NONE) {
-		DirType pitch = velocity.Get_Pitch();
+		DirType pitch = Pitch_Of(velocity);
 		pitch.Turn(DirType(DIR_NE), rot);
 		velocity.Set_Pitch(pitch);
 		TVelocity3D<double> frame_velocity(velocity);
@@ -73,7 +73,7 @@ int Projectile_Motion(Coord & coord, TVelocity3D<double> & velocity, Coord const
 		desired_yaw.Turn(target_direction.Get_Yaw(), rot);
 		velocity.Set_Yaw(desired_yaw);
 
-		DirType desired_pitch = velocity.Get_Pitch();
+		DirType desired_pitch = Pitch_Of(velocity);
 
 		if (!aircraft && (airburst || horizontal_distance > ((veryhigh ? 6 : 3) * CELL_LEPTON)) && rot.As_Dir256() > 1) {
 			TVelocity3D<double> lookahead_velocity(velocity);
