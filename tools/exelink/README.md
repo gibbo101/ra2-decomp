@@ -80,10 +80,8 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   its first function inside the module of `data/modules.csv` holding most of its functions.
   The import libraries then precede the runtime libraries, so the game's import thunks
   start the library tail as in the original.
-  When the prepared retail image is available, the linker also orders adjacent
-  project COMDATs that occupy complete, equally aligned retail code slots. It
-  stages copies of their objects with the same code, relocations, and COMDAT
-  associations.
+  VC6 emits the project code COMDATs in retail order with `build.py --retail-text`.
+  The linker preserves their order within each object.
 - `--opt ARG` replaces the `/OPT` switches. The original kept unreferenced COMDATs:
   compiler-generated deleting destructors no code or data refers to, and runtime functions
   such as `___sbh_heap_check`. It also kept identical, relocation-free template bodies at

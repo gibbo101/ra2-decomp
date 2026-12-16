@@ -1,15 +1,19 @@
 # SPDX-License-Identifier: MIT
 """Check native COMDAT ordering without rewriting code or relocation indices."""
+from pathlib import Path
 import struct
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_REL32, read_symbols
 from native_retire import discard
-from native_comdats import order_groups, reorder
+from native_comdats import reorder
 
 
-def fixture(unmatched=False, dependent=".debug$S", split_debug=False):
+def fixture(dependent=".debug$S", split_debug=False):
     first = b"\xe8\0\0\0\0\xc3\xcc\xcc"
     second = b"\x33\xc0\xc3" + b"\xcc" * 5
     writer = ObjectWriter()
@@ -17,16 +21,13 @@ def fixture(unmatched=False, dependent=".debug$S", split_debug=False):
     if split_debug:
         writer.sections.append((".rdata", 0x40300040, b"independent", [], False, ()))
     writer.sections.append((dependent, 0x42101040, b"debug", [], True, ()))
-    if unmatched:
-        writer.add_code_comdat(["_unknown"], 8, align=8)
     writer.add_code_comdat(["_first"], 8, align=8, fill=first, relocs=[(1, "_second", REL_REL32)])
     data = bytearray(writer.build())
     table, = struct.unpack_from("<I", data, 8)
     debug = next(index for index, name, *_ in read_symbols(data) if name == dependent)
     # This debug COMDAT follows _second, which starts in section 1.
     struct.pack_into("<HB", data, table + debug * 18 + 30, 1, 5)
-    text = b"\xe8\x03\0\0\0\xc3\xcc\xcc" + second
-    return bytes(data), text, {"_first": [(0x401000, 6)], "_second": [(0x401008, 3)]}
+    return bytes(data)
 
 
 class NativeComdatTests(unittest.TestCase):
@@ -44,7 +45,7 @@ class NativeComdatTests(unittest.TestCase):
         self.assertEqual([s.name for s in result.symbols if s.storage == CLASS_EXTERNAL], ["_live"])
 
     def test_discard_requires_a_whole_unreferenced_family(self):
-        raw, _, _ = fixture()
+        raw = fixture()
         with self.assertRaisesRegex(ValueError, "retained child"):
             discard(raw, {1})
         with self.assertRaisesRegex(ValueError, "reference"):
@@ -68,43 +69,10 @@ class NativeComdatTests(unittest.TestCase):
         debug = next(i for i, name, *_ in read_symbols(result) if name == ".debug$S")
         self.assertEqual(struct.unpack_from("<HB", result, table + debug * 18 + 30), (1, 5))
 
-    def test_identical_earlier_comdat_is_not_a_barrier(self):
-        shared = b"\xe8\0\0\0\0\xc3\xcc\xcc"
-        owner = ObjectWriter()
-        owner.add_code_comdat(["_shared"], 8, align=8, fill=shared, relocs=[(1, "_target", REL_REL32)])
-        first_object = owner.build()
-        text = bytes([1] * 8 + [2] * 8) + shared
-        earlier = {}
-        list(order_groups(first_object, CoffObject(first_object), {}, text, 0x401000, earlier))
-        entries = {"_first": [(0x401000, 8)], "_second": [(0x401008, 8)]}
-        for target, expected in (("_target", [[3, 1]]), ("_different_target", [])):
-            writer = ObjectWriter()
-            writer.add_code_comdat(["_second"], 8, align=8, fill=2)
-            writer.add_code_comdat(["_shared"], 8, align=8, fill=shared, relocs=[(1, target, REL_REL32)])
-            writer.add_code_comdat(["_first"], 8, align=8, fill=1)
-            raw = writer.build()
-            with self.subTest(target=target):
-                self.assertEqual(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000, dict(earlier))),
-                                 expected)
-                self.assertFalse(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)))
-
-    def test_leaves_already_ordered_neighbours_out_of_a_permutation(self):
-        writer = ObjectWriter()
-        writer.add_code_comdat(["_second"], 8, align=8, fill=2)
-        writer.add_code_comdat(["_first"], 8, align=8, fill=1)
-        writer.add_code_comdat(["_third"], 8, align=8, fill=3)
-        raw = writer.build()
-        text = bytes([1] * 8 + [2] * 8 + [3] * 8)
-        entries = {name: [(0x401000 + index * 8, 8)]
-                   for index, name in enumerate(("_first", "_second", "_third"))}
-        self.assertEqual(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)), [[2, 1]])
-
     def test_order_rewrites_only_section_inventory_and_association(self):
-        raw, text, entries = fixture()
+        raw = fixture()
         obj = CoffObject(raw)
-        groups = list(order_groups(raw, obj, entries, text, 0x401000))
-        self.assertEqual(groups, [[3, 1]])
-        data = reorder(raw, obj, groups)
+        data = reorder(raw, obj, [[3, 1]])
         staged = CoffObject(data)
         self.assertEqual([s.data for s in staged.sections], [obj.sections[i].data for i in (2, 0, 1)])
         self.assertEqual(staged.sections[0].relocs, obj.sections[2].relocs)
@@ -115,24 +83,15 @@ class NativeComdatTests(unittest.TestCase):
         debug = next(s.index for s in staged.symbols if s.name == ".debug$S")
         self.assertEqual(struct.unpack_from("<HB", data, table + debug * 18 + 30), (2, 5))
 
-    def test_unknown_content_or_gaps_keep_existing_order(self):
-        raw, text, entries = fixture()
-        obj = CoffObject(raw)
-        self.assertFalse(list(order_groups(raw, obj, entries, text[:7] + b"\x90" + text[8:], 0x401000)))
-        self.assertFalse(list(order_groups(raw, obj, {**entries, "_second": [(0x401010, 3)]},
-                                           text[:8] + b"\xcc" * 8 + text[8:], 0x401000)))
-        raw, text, entries = fixture(unmatched=True)
-        self.assertFalse(list(order_groups(raw, CoffObject(raw), entries, text, 0x401000)))
-
     def test_movement_does_not_reorder_associated_loaded_data(self):
-        raw, text, entries = fixture(dependent=".rdata")
+        raw = fixture(dependent=".rdata")
         obj = CoffObject(raw)
-        self.assertEqual(reorder(raw, obj, order_groups(raw, obj, entries, text, 0x401000)), raw)
+        self.assertEqual(reorder(raw, obj, [[3, 1]]), raw)
 
     def test_separated_debug_contribution_moves_with_its_parent(self):
-        raw, text, entries = fixture(split_debug=True)
+        raw = fixture(split_debug=True)
         obj = CoffObject(raw)
-        result = reorder(raw, obj, order_groups(raw, obj, entries, text, 0x401000))
+        result = reorder(raw, obj, [[4, 1]])
         staged = CoffObject(result)
         self.assertEqual([s.name for s in staged.sections], [".text", ".rdata", ".text", ".debug$S"])
         table, = struct.unpack_from("<I", result, 8)

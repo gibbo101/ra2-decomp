@@ -493,7 +493,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import grouped_aliases
     import native_bss
     import native_wol_bss
-    import native_comdats
     import native_cpu_data
     import native_fastmath
     import native_readonly_literals
@@ -507,8 +506,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = retail_object_order(objdir, objects, rows, placement)
     # Stages that find their objects by source path also accept the copies earlier stages wrote.
     objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
-    objects = native_comdats.stage(objects, objdir, out, rows)
-    prior = (out / "reconstructed", out / "ordered-comdats")
+    prior = (out / "reconstructed",)
     objects = grouped_aliases.stage(objects, objdir, out, prepare.manifest_rows(),
                                     decorated_addresses(), prior)
     prior += (out / "folded-aliases",)

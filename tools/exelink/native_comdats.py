@@ -1,39 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Restore the relative section order of verified project code COMDATs."""
-import json
+"""Shared COFF section helpers for RTTI and read-only data."""
 import struct
 from collections import defaultdict
-from itertools import groupby
 
-from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
-                     read_symbols, section_alignment)
-import paths
-from verify_vtable import load_pe
-
-
-def retail_slot(data, section, entries, text, base):
-    """Identify one complete, aligned contribution, including its trailing bytes."""
-    if not section.flags & SCN_LNK_COMDAT or len(entries) != 1:
-        return None
-    address, size = entries[0]
-    alignment = section_alignment(data, section.number)
-    width = len(section.data)
-    if size <= 0 or size > width or address % alignment or width % alignment:
-        return None
-    offset = address - base
-    if offset < 0 or offset + width > len(text):
-        return None
-    candidate = bytearray(section.data)
-    expected = text[offset:offset + width]
-    for relocation in section.relocs:
-        start = relocation.offset
-        if relocation.type not in (REL_DIR32, REL_REL32) or start + 4 > size:
-            return None
-        candidate[start:start + 4] = expected[start:start + 4]
-    if candidate == expected:
-        return address, width, alignment
-    return None
+from coff import STORAGE_EXTERNAL
+from coffgen import CLASS_STATIC, read_symbols
 
 
 def code_signature(obj, section):
@@ -42,76 +13,6 @@ def code_signature(obj, section):
         return None
     relocs = tuple((rel.offset, rel.type, symbol.name) for rel, symbol in zip(section.relocs, targets))
     return section.data, section.flags, relocs
-
-
-def code_slots(data, obj, entries, text, base, earlier):
-    definitions = defaultdict(list)
-    for symbol in obj.symbols:
-        if symbol.storage == STORAGE_EXTERNAL and symbol.section > 0 and symbol.value == 0:
-            definitions[symbol.section].append(symbol.name)
-    table, = struct.unpack_from("<I", data, 8)
-    any_sections = {section for index, name, value, section, storage, auxiliary in read_symbols(data)
-                    if section > 0 and name == ".text" and value == 0 and storage == CLASS_STATIC
-                    and auxiliary == 1 and data[table + 18 * index + 32] == COMDAT_ANY}
-
-    parts, first_definitions = [], {}
-    for section in obj.sections:
-        if not section.is_code or not section.data:
-            continue
-        names = definitions[section.number]
-        plain = section.name == ".text"
-        known = [entry for name in names for entry in entries.get(name, ())]
-        slot = retail_slot(data, section, known, text, base) if plain else None
-        signature = None
-        if plain and section.number in any_sections and len(names) == 1:
-            name, = names
-            signature = code_signature(obj, section)
-            # A later identical ANY copy contributes no slot. The earlier
-            # copy need not have a manifest entry to establish LINK selection.
-            if not known and signature is not None and earlier.get(name) == signature:
-                continue
-        for name in names:
-            first_definitions.setdefault(name, signature)
-        if plain:
-            parts.append((section.number, slot))
-
-    for name, signature in first_definitions.items():
-        earlier.setdefault(name, signature)
-    return parts
-
-
-def order_groups(data, obj, entries, text, base, earlier=None):
-    """Find permutations of adjacent code slots in both the object and retail."""
-    parts = code_slots(data, obj, entries, text, base, earlier if earlier is not None else {})
-
-    for eligible, block in groupby(parts, key=lambda part: part[1] is not None):
-        if not eligible:
-            continue
-        block = list(block)
-        ranks = {section: index for index, (section, _) in enumerate(block)}
-        groups = []
-        end, previous_alignment = None, None
-        for section, (start, width, alignment) in sorted(block, key=lambda part: part[1]):
-            if start != end or alignment != previous_alignment:
-                groups.append([])
-            groups[-1].append(section)
-            end, previous_alignment = start + width, alignment
-        for group in groups:
-            if group == sorted(group):
-                continue
-            slots = [ranks[section] for section in group]
-            first = min(slots)
-            if max(slots) - first + 1 != len(group):
-                continue
-            # Only move disconnected parts of the permutation that need it.
-            # An already ordered neighbour may have a different COMDAT family.
-            start, furthest = 0, -1
-            for end, slot in enumerate(slots):
-                furthest = max(furthest, slot - first)
-                if furthest == end:
-                    if start < end:
-                        yield group[start:end + 1]
-                    start = end + 1
 
 
 def reorder(data, obj, groups):
@@ -157,34 +58,3 @@ def reorder(data, obj, groups):
         if index in associations:
             struct.pack_into("<h", out, record + 30, indices[associations[index]])
     return bytes(out)
-
-
-def stage(objects, objdir, out, rows):
-    if not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
-        return objects
-    expected = json.loads(paths.TOTALS.read_text())["_meta"]["sha256"]
-    image, _, sections = load_pe(paths.RETAIL, expected)
-    _, base, size, start, raw_size = next(section for section in sections if section[0] == ".text")
-    text = image[start:start + min(size, raw_size)]
-    by_source = defaultdict(lambda: defaultdict(list))
-    for row in rows:
-        if row["source"].endswith(".cpp"):
-            key = row["source"][:-4] + ".obj"
-            by_source[key][row["symbol"]].append((row["address"], row["size"]))
-
-    staged, earlier = [], {}
-    for path in objects:
-        relative = path.relative_to(objdir).as_posix() if path.is_relative_to(objdir) else None
-        data = path.read_bytes()
-        machine, _, _, _, _, optional, _ = struct.unpack_from("<HHIIIHH", data)
-        if machine == I386 and not optional:
-            obj = CoffObject(data)
-            entries = by_source.get(relative, {})
-            groups = list(order_groups(data, obj, entries, text, base, earlier))
-            reordered = reorder(data, obj, groups) if groups else data
-            if reordered != data:
-                path = out / "ordered-comdats" / relative
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(reordered)
-        staged.append(path)
-    return staged
