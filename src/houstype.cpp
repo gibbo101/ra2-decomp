@@ -5,11 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "coord.h"
 #include "rect.h"
+#include "vector.h"
+#include "house.hh"
 #include "findmake.h"
 #include "geometry.h"
 #include "comtypes.h"
+#include "coord.h"
 #include "globals.h"
 #include "houstype.h"
 #include "ccini.h"
@@ -18,7 +20,6 @@
 #include "sun.h"
 #include "swizzle.h"
 #include "tracker.h"
-#include "vector.h"
 #include <cmath>
 
 #include "airctype.h"

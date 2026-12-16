@@ -9,9 +9,9 @@
 #include "globals.h"
 #include "geometry.h"
 #include "suprtype.h"
+#include "_source.h"
 #include "ccini.h"
 #include "_rtti.h"
-#include "_source.h"
 #include "rect.h"
 #include "_theater.h"
 #include "airctype.h"
@@ -570,16 +570,16 @@ bool CCINIClass::Put_BuildCat(char const * section, char const * entry, int valu
 // FUNCTION: GAMEMD 0x004750D0
 int CCINIClass::Get_Owners(char const * section, char const * entry, int defvalue) const
 {
-	char buffer[128];
+	EntryList tokens;
 	int ownable = defvalue;
 
-	if (Get_String(section, entry, "", buffer, sizeof(buffer))) {
+	if (tokens.Read(*this, section, entry)) {
 		ownable = 0;
-		char * name = strtok(buffer, ",");
+		char * name = tokens.First();
 
 		while (name) {
 			ownable |= Owner_From_Name(name);
-			name = strtok(NULL, ",");
+			name = tokens.Next();
 		}
 	}
 	return(ownable);
@@ -615,16 +615,16 @@ bool CCINIClass::Put_Owners(char const * section, char const * entry, int value)
 // FUNCTION: GAMEMD 0x00475260
 int CCINIClass::Get_Houses(char const * section, char const * entry, int defvalue) const
 {
-	char buffer[128];
+	EntryList tokens;
 	int ownable = defvalue;
 
-	if (Get_String(section, entry, "", buffer, sizeof(buffer))) {
+	if (tokens.Read(*this, section, entry)) {
 		ownable = 0;
-		char * name = strtok(buffer, ",");
+		char * name = tokens.First();
 
 		while (name) {
 			ownable |= (1 << HouseClass::FindIndexByName(name));
-			name = strtok(NULL, ",");
+			name = tokens.Next();
 		}
 	}
 	return(ownable);
@@ -856,12 +856,12 @@ bool CCINIClass::Put_CrateType(char const * section, char const * entry, CrateTy
 // FUNCTION: GAMEMD 0x00475A60
 int CCINIClass::Get_Buildings(char const * section, char const * entry, int defvalue) const
 {
-	char buffer[128];
+	EntryList tokens;
 	int pre;
 
-	if (Get_String(section, entry, "", buffer, sizeof(buffer))) {
+	if (tokens.Read(*this, section, entry)) {
 		pre = 0;
-		char * token = strtok(buffer, ",");
+		char * token = tokens.First();
 		while (token != NULL && *token != '\0') {
 			if (!strcmpi(token, "POWER")) {
 				pre |= 1L << (32 - 1);
@@ -879,7 +879,7 @@ int CCINIClass::Get_Buildings(char const * section, char const * entry, int defv
 			if (building != STRUCT_NONE) {
 				pre |= (1L << building);
 			}
-			token = strtok(NULL, ",");
+			token = tokens.Next();
 		}
 	} else {
 		pre = defvalue;

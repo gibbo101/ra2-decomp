@@ -5,8 +5,8 @@
 
 #define RA2_OWN_GEOMETRY_SENTINELS
 #include "always.h"
-#include "ipxaddr.h"
 #include "firewall.h"
+#include "ipxaddr.h"
 #include "netshare.h"
 #include <windows.h>
 #include <stddef.h>

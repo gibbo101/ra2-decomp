@@ -19,6 +19,10 @@ class HouseTypeClass : public AbstractTypeClass
 		typedef AbstractTypeClass BASECLASS;
 
 	public:
+		typedef TypeList<InfantryTypeClass const *> InfantryTypeList;
+		typedef TypeList<UnitTypeClass const *> UnitTypeList;
+		typedef TypeList<AircraftTypeClass const *> AircraftTypeList;
+
 		struct CountryName
 		{
 			char Buffer[25];
@@ -61,9 +65,9 @@ class HouseTypeClass : public AbstractTypeClass
 		float BuildtimeBuildingsMult;
 		float BuildtimeDefensesMult;
 		float IncomeMult;
-		TypeList<InfantryTypeClass const *> VeteranInfantry;
-		TypeList<UnitTypeClass const *> VeteranUnits;
-		TypeList<AircraftTypeClass const *> VeteranAircraft;
+		InfantryTypeList VeteranInfantry;
+		UnitTypeList VeteranUnits;
+		AircraftTypeList VeteranAircraft;
 		char Suffix[4];
 		char Prefix;
 		bool IsMultiplay;

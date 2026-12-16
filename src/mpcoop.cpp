@@ -4,8 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "_rules.h"
 #include "globals.h"
+#include "_rules.h"
 #include <cstdio>
 #include "rules.h"
 #include "geometry.h"

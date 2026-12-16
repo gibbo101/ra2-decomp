@@ -72,6 +72,17 @@ class CCINIClass : public INIClass
 {
 		typedef INIClass BASECLASS;
 
+		struct EntryList
+		{
+			char Buffer[128];
+			int Read(CCINIClass const & ini, char const * section, char const * entry)
+			{
+				return ini.Get_String(section, entry, "", Buffer, sizeof(Buffer));
+			}
+			char * First() { return strtok(Buffer, ","); }
+			char * Next() { return strtok(NULL, ","); }
+		};
+
 	public:
 		CCINIClass(void) : IsDigestPresent(false) {}
 
@@ -121,7 +132,25 @@ class CCINIClass : public INIClass
 		TypeList<int> Get_House_List(const char * section, const char * entry, TypeList<int> defvalue) const;
 		TargetClass Get_Target(char const * section, char const * entry, TargetClass const & defvalue) const;
 		SpeedType Get_SpeedType(char const * section, char const * entry, SpeedType defvalue) const;
-		static TypeList<int> Get_VocType_List(CCINIClass const & ini, const char * section, const char * entry, TypeList<int> defvalue);
+		template<class T>
+		static TypeList<T> Get_VocType_List(CCINIClass const & ini, const char * section, const char * entry, TypeList<T> defvalue)
+		{
+			EntryList tokens;
+
+			if (tokens.Read(ini, section, entry)) {
+				TypeList<T> list;
+				char * token = tokens.First();
+				while (token != NULL && *token != '\0') {
+					VocClass * voc = VocClass_From_Name(token);
+					if (voc != NULL) {
+						list.Add(FUN_007515C0(voc));
+					}
+					token = tokens.Next();
+				}
+				return(list);
+			}
+			return(defvalue);
+		}
 
 		static TypeList<int> Get_BuildingType_List(CCINIClass const & ini, char const * section, char const * entry, TypeList<int> defvalue);
 		TechnoTypeClass * Get_TechnoType(char const * section, char const * entry) const;
@@ -221,23 +250,5 @@ inline VocType CCINIClass::Get_VocType(char const * section, char const * key, V
 	return fallback;
 }
 
-inline TypeList<int> CCINIClass::Get_VocType_List(CCINIClass const & ini, const char * section, const char * entry, TypeList<int> defvalue)
-{
-	char buffer[128];
-
-	if (ini.Get_String(section, entry, "", buffer, sizeof(buffer))) {
-		TypeList<int> list;
-		char * token = strtok(buffer, ",");
-		while (token != NULL && *token != '\0') {
-			VocClass * voc = VocClass_From_Name(token);
-			if (voc != NULL) {
-				list.Add(FUN_007515C0(voc));
-			}
-			token = strtok(NULL, ",");
-		}
-		return(list);
-	}
-	return(defvalue);
-}
 
 extern const char * _mzones[MZONE_COUNT];

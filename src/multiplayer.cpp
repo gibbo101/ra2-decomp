@@ -7,7 +7,9 @@
 #include <wchar.h>
 #include "geometry.h"
 #include "multiplayer.h"
+#include "_rules.h"
 #include "ccini.h"
+#include "mpfreeforall.h"
 #include "ccfile.h"
 #include "session.h"
 #include "scenario.h"
@@ -19,7 +21,6 @@
 #include "team.h"
 #include "infatype.h"
 #include "rules.h"
-#include "_rules.h"
 #include <windows.h>
 #undef LoadString
 #include "stringtable.h"
@@ -810,7 +811,6 @@ MultiplayerGameMode::InitializerBase::~InitializerBase(void)
 
 #include "mpmanbattle.h"
 #include "mpunholyalliance.h"
-#include "mpfreeforall.h"
 #include "mpcoop.h"
 
 #include "mpbattle.h"

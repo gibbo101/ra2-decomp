@@ -65,7 +65,14 @@ void SchemeLibrary_Free(void);
 void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 int Game_Mode_Total(void);
+void __fastcall FUN_006CFD20(int button, int slot);
+int __fastcall FUN_006CFCC0(char const * name);
+void __fastcall FUN_006CFDB0(int count);
+
 extern int DAT_008427CC;
+
+bool CoopCampLoaded;
+unsigned int CoopCampUniqueID;
 
 namespace Powerups {
 extern int Weights[19];
@@ -2426,10 +2433,6 @@ bool RulesClass::Do_Movies(CCINIClass const & ini)
 	return(false);
 }
 
-void __fastcall FUN_006CFD20(int button, int slot);
-int __fastcall FUN_006CFCC0(char const * name);
-void __fastcall FUN_006CFDB0(int count);
-
 // FUNCTION: GAMEMD 0x00674650
 bool RulesClass::Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplayer)
 {
@@ -3218,10 +3221,6 @@ bool RulesClass::Objects(CCINIClass & ini)
 	}
 	return(true);
 }
-
-bool CoopCampLoaded;
-
-unsigned int CoopCampUniqueID;
 
 // FUNCTION: GAMEMD 0x00679CC0
 int Coop_Camp_Unique_ID(void)

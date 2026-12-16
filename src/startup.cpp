@@ -355,6 +355,10 @@ DWORD DAT_00B0BCEC;
 namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
+extern MixFileClass * DAT_00884DD8;
+extern MixFileClass * DAT_00884DDC;
+extern MixFileClass * DAT_00884DF8;
+extern MixFileClass * DAT_00884DFC;
 extern MixFileClass * DAT_00884E00;
 extern MixFileClass * DAT_00884E04;
 void Mono_Window_Shutdown(void);
@@ -955,10 +959,6 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
 extern ConvertClass * ObserverSidebarDrawer;
-extern MixFileClass * DAT_00884DD8;
-extern MixFileClass * DAT_00884DDC;
-extern MixFileClass * DAT_00884DF8;
-extern MixFileClass * DAT_00884DFC;
 extern MixFileClass * DAT_00884E08;
 extern MixFileClass * DAT_00884E0C;
 extern MixFileClass * DAT_00884E10;
