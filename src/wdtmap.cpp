@@ -471,15 +471,7 @@ Wstring operator+(Wstring const & a, Wstring const & b);
 typedef VectorClass<Rect> RECT_LIST;
 typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
 
-inline RECT_ITER Rect_Cursor(RECT_LIST & list)
-{
-	return(Cursor_Of(list));
-}
-
-inline void Rewind(RECT_ITER & it, RECT_LIST & list)
-{
-	it = Rect_Cursor(list);
-}
+inline void Rewind(RECT_ITER & it, RECT_LIST & list);
 
 // FUNCTION: GAMEMD 0x00769550
 void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_name)
@@ -559,6 +551,16 @@ void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_
 	ini.Save(ifile);
 	ifile.Open("..\\code\\wdtmapMD.ini", 2);
 	ini.Save(ifile);
+}
+
+inline RECT_ITER Rect_Cursor(RECT_LIST & list)
+{
+	return(Cursor_Of(list));
+}
+
+inline void Rewind(RECT_ITER & it, RECT_LIST & list)
+{
+	it = Rect_Cursor(list);
 }
 
 // SYNTHETIC: GAMEMD 0x00769BD0
