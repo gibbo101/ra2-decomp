@@ -549,7 +549,7 @@ int Exception_Handler(int exception_code, EXCEPTION_POINTERS *e_info)
 }
 
 // FUNCTION: GAMEMD 0x004C9150
-int FUN_004C9150(void)
+extern "C" int __cdecl _purecall(void)
 {
 	return 0;
 }
