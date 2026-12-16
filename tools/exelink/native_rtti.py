@@ -34,7 +34,6 @@ READONLY_RUNS = {
     "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
     "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
-    "session.obj": (0x00809078, 0x00809384, 0x00809388, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
     "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
@@ -63,7 +62,6 @@ RUNS = {
     "mschoice.obj": (0x00830380, 0x008304A4),
     "multiplayer.obj": (0x00830A28, 0x00830BC9),
     "rules.obj": (0x00839EC8, 0x0083A0B9),
-    "session.obj": (0x0083F530, 0x0083F606),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtconflict.obj": (0x008484D0, 0x00848606),
@@ -107,7 +105,6 @@ COMPILED_ENDS = {
     "infatype.obj": (0x008258B0,),
     "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     # The DiskID list ends at F604 when VC6 emits it after the Wstring vector.
-    "session.obj": (0x0083F604,),
     "waypoint.obj": (0x00847FCC,),
 }
 

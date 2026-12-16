@@ -225,8 +225,8 @@ void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
-namespace Game { bool bVideoBackBuffer = true; }
-int AudioAllowed = 1;
+namespace Game { extern bool bVideoBackBuffer; }
+extern int AudioAllowed;
 extern ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 

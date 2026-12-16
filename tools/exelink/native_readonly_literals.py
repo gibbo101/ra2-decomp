@@ -10,23 +10,6 @@ from place_reconstructed import Object
 
 
 ANIM_SCALE = "__real@4@3fef8000800080008000"
-MAPGEN_LITERALS = (
-    ("?Get_Angle_Score@MapRegionClass@@QAENABVCell@@0N@Z", 0x0058C7D2, 0x007ED6A8,
-     "__real@8@4000a000000000000000", "_?_random_weight@?1??Get_Angle_Score@MapRegionClass@@QAENABVCell@@0N@Z@4NB"),
-    ("?Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z", 0x0059E375, 0x007ED778,
-     "__real@8@3ffeb333333333333000", "_?_raise_chance@?1??Seed_River@MapGeneratorClass@@QAE_NABVCell@@N_N@Z@4NB"),
-)
-# The retail 0.7 used by both vegetation routines sits between the compiled
-# 25.0 and 84.0 contributions, outside Seed_River's literal run.
-VEGETATION = (
-    ("__real@8@4003c800000000000000", 0x007EDAB8),
-    ("__real@8@3ffeb333333333333000", 0x007EDAC0),
-    ("__real@8@4005a000000000000000", 0x007EDAC8),
-)
-VEGETATION_USERS = (
-    ("?Generate_Vegetation@MapGeneratorClass@@QAEXXZ", 0x005A3F4C),
-    ("?Generate_Arctic_Vegetation@MapGeneratorClass@@QAEXXZ", 0x005A4428),
-)
 
 
 def read_scalar(obj, name, width, address, read_retail):
@@ -66,28 +49,6 @@ def incoming(obj, name):
     indices = {s.index for s in obj.coff.symbols if s.name == name}
     return {(sec.number, i) for sec in obj.coff.sections if not sec.name.startswith(".debug$")
             for i, (_, index, _) in enumerate(obj.relocations[sec.number - 1]) if index in indices}
-
-
-def resize_readonly(obj, section, payload, comdat):
-    if (obj.lines[section.number - 1] or bool(section.flags & SCN_LNK_COMDAT) != comdat
-            or section.relocs):
-        return False
-    try:
-        definition = obj.section_definition(section)
-    except ValueError:
-        return False
-    if any(r.symbol == definition.index for sec in obj.coff.sections for r in sec.relocs):
-        return False
-    auxiliary = obj.records[definition.index + 1]
-    if (struct.unpack_from("<IHH", auxiliary) != (len(section.data), 0, 0)
-            or auxiliary[14] != (COMDAT_ANY if comdat else 0)):
-        return False
-    if comdat:
-        obj.headers[section.number - 1][9] &= ~SCN_LNK_COMDAT
-        auxiliary[14] = 0
-    struct.pack_into("<I", auxiliary, 0, len(payload))
-    obj.data[section.number - 1] = payload
-    return True
 
 
 def move_readonly_after(obj, source, predecessor):

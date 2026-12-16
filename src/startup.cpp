@@ -377,7 +377,7 @@ void Audio_Shutdown(void);
 void __cdecl DebugString(char const *, ...);
 extern TiberianSunClassFactory TibSunFactory;
 extern int AudioRecordingMode;
-namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
+namespace Game { extern bool bDirect3DIsUseable; }
 int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
 int __fastcall Audio_File_Init(int, int);
 int __fastcall Audio_File_Record(char const *);
@@ -393,6 +393,8 @@ const struct RegStruct {
 	{ &CLSID_BlowfishObject, "blowfish.dll" }
 };
 
+namespace Game { bool bVideoBackBuffer = true; }
+int AudioAllowed = 1;
 DWORD dwRegisterMap = -1;
 
 static void Init_Keys(void)
