@@ -312,12 +312,12 @@ def empty_string_comdat(raw, obj, section):
 
 
 def independent_bss(raw, obj, sections):
-    """Require either distinct empty strings or the complete ATL triplet."""
+    """Accept folded empty strings, the ATL triplet, or both complete sets."""
     labels = {folded_bss_label(raw, obj, s): len(s.data) for s in sections}
     if len(labels) != len(sections):
         return {}
-    if labels == ATL_BSS or all(name in EMPTY_STRINGS and size == len(EMPTY_STRINGS[name])
-                                for name, size in labels.items()):
+    literals = {name: len(data) for name, data in EMPTY_STRINGS.items()}
+    if labels == ATL_BSS or labels == {**ATL_BSS, **literals} or labels.items() <= literals.items():
         return labels
     return {}
 
