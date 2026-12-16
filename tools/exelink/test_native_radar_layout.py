@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import ObjectWriter, REL_DIR32
-from native_radar_layout import DIALOG, NAMES, UPDATE, mapgen, radar
+from native_radar_layout import DIALOG, NAMES, ROAD, UPDATE, mapgen, radar
 from native_readonly_literals import MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS
 from native_rules_data import section_by_name
 from place_reconstructed import Object
@@ -41,33 +41,34 @@ def controls(addend=4, extra=False):
 
 def generator(existing, stale=False):
     writer = ObjectWriter()
-    data = bytes(range(180)) * 2
+    data = bytes(range(176)) * 2
     labels = {"_ISO_TILE_SIZE": 0, "_ONE_RAD": 8,
               "?DAT_007ED720@@3NB": 16, "?DAT_007ED728@@3NB": 24, "?DAT_007ED730@@3NB": 32,
               "_?lo@?1??Build_Neighbor_Region_Mask@": 56, "_?hi@?1??Build_Neighbor_Region_Mask@": 64,
-              "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@": 232,
-              "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@": 240,
+              "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@": 224,
+              "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@": 232,
               "_?_angle_weight@?1??Get_Angle_Score@": 40, "_?_length_weight@?1??Get_Angle_Score@": 48,
               "_?_height_max@": 160, "_?scale@": 188, "_?_random_range@": 192, "_?_step_weight@": 196,
-              "?DAT_007ED990@@3NB": 200, "?DAT_007ED740@@3NB": 208, "?DAT_007ED748@@3NB": 216,
-              "?DAT_007ED750@@3NB": 224, "_tail": 248}
-    labels.update({f"slot{i}": i for i in range(256, 337, 8)})
+              "?DAT_007ED740@@3NB": 200, "?DAT_007ED748@@3NB": 208,
+              "?DAT_007ED750@@3NB": 216, "_tail": 240}
+    labels.update({f"slot{i}": i for i in range(248, 329, 8)})
     if existing:
-        labels["_mapgen_region_angle_literal"] = 352
-    writer.sections.append((".rdata", 0x40400040, data[:360 if existing else 352], list(labels), False))
-    values = {0x7ED620: data[:16], 0x7ED6D8: data[56:72], 0x7ED790: data[232:248],
+        labels["_mapgen_region_angle_literal"] = 344
+    writer.sections.append((".rdata", 0x40400040, data[:352 if existing else 344], list(labels), False))
+    values = {0x7ED620: data[:16], 0x7ED6D8: data[56:72], 0x7ED790: data[224:240],
               0x7ED6B8: data[40:48], 0x7ED6B0: data[48:56],
-              0x7ED688: data[160:188], 0x7ED764: data[188:200], 0x7ED990: data[200:208],
-              0x7ED720: data[16:40], 0x7ED7C0: data[256:272], 0x7ED7F0: data[296:312],
-              0x7ED800: data[312:328], 0x7ED818: data[328:336], 0x7ED844: data[336:352],
-              0x7ED740: data[208:232], 0x7ED6A8: data[352:], 0x7ED778: struct.pack("<d", 0.7)}
+              0x7ED688: data[160:188], 0x7ED764: data[188:200],
+              0x7ED720: data[16:40], 0x7ED7C0: data[248:264], 0x7ED7F0: data[288:304],
+              0x7ED800: data[304:320], 0x7ED818: data[320:328], 0x7ED844: data[328:344],
+              0x7ED740: data[200:224], 0x7ED6A8: data[344:], 0x7ED778: struct.pack("<d", 0.7)}
     starts = {}
     literals = {name: values[va] for _, _, va, name, _ in MAPGEN_LITERALS}
     sites = [entry[:4] for entry in MAPGEN_LITERALS]
-    if existing:
-        for (name, va), value in zip(VEGETATION, (25.0, 0.7, 84.0)):
-            values[va] = literals[name] = struct.pack("<d", value)
-        sites.extend((fn, va, VEGETATION[1][1], VEGETATION[1][0]) for fn, va in VEGETATION_USERS)
+    values[0x7ED838] = values[0x7ED778]
+    sites.append((ROAD, 0x005A8FFD, 0x7ED838, VEGETATION[1][0]))
+    for (name, va), value in zip(VEGETATION, (25.0, 0.7, 84.0)):
+        values[va] = literals[name] = struct.pack("<d", value)
+    sites.extend((fn, va, VEGETATION[1][1], VEGETATION[1][0]) for fn, va in VEGETATION_USERS)
     for name, payload in literals.items():
         writer.sections.append((".rdata", 0x40401040, payload, [name], True, []))
     for fn, va, target, symbol in sites:
@@ -107,33 +108,48 @@ class RadarLayoutTests(unittest.TestCase):
             self.assertEqual(data[352:], values[0x7ED740])
             self.assertEqual(changed.externals["?DAT_007ED720@@3NB"].value, 320)
             self.assertEqual(changed.externals["?DAT_007ED740@@3NB"].value, 352)
-            for key, pos in ((256, 312), (264, 344), (296, 272), (304, 280), (312, 16), (336, 40)):
+            for key, pos in ((248, 224), (256, 232), (288, 272), (296, 280), (304, 32), (320, 312), (328, 48)):
                 self.assertEqual(changed.externals[f"slot{key}"].value, pos)
                 self.assertEqual(data[pos:pos + 8], obj.coff.sections[0].data[key:key + 8])
             self.assertEqual(data[168:196], values[0x7ED688])
             self.assertEqual(data[196:200], bytes(4))
             self.assertEqual(data[200:224], values[0x7ED6A8] + values[0x7ED6B0] + values[0x7ED6B8])
-            self.assertEqual(data[56:64], values[0x7ED990])
+            self.assertEqual(data[344:352], values[0x7ED838])
             angle = [s.value for s in changed.coff.symbols if s.name == "_mapgen_region_angle_literal"]
             self.assertEqual(angle, [200])
             self.assertEqual(changed.externals["_?_angle_weight@?1??Get_Angle_Score@"].value, 216)
-            self.assertEqual(changed.externals["?DAT_007ED990@@3NB"].value, 56)
-            self.assertEqual(data[224:236], values[0x7ED764])
+            self.assertEqual(data[:12], values[0x7ED764])
             self.assertEqual(data[240:248], values[0x7ED778])
             self.assertEqual(data[64:80], values[0x7ED620])
             self.assertEqual(data[248:264], values[0x7ED6D8])
-            self.assertEqual(data[:16], values[0x7ED790])
+            self.assertEqual(data[16:32], values[0x7ED790])
             self.assertEqual(changed.externals["_ISO_TILE_SIZE"].value, 64)
             self.assertEqual(changed.externals["_?hi@?1??Build_Neighbor_Region_Mask@"].value, 256)
             self.assertEqual(changed.externals["_tail"].value, 264)
             self.assertEqual(sum(len(s.data) for s in changed.coff.sections if s.name == ".rdata"),
                              sum(len(s.data) for s in obj.coff.sections if s.name == ".rdata") + 24)
-            if existing:
-                copy = changed.externals["_mapgen_vegetation_literal"]
-                self.assertNotEqual(copy.section, changed.externals[VEGETATION[1][0]].section)
-                for fn, _ in VEGETATION_USERS:
-                    user = changed.coff.sections[changed.externals[fn].section - 1]
-                    self.assertEqual(user.relocs[0].symbol, copy.index)
+            road = changed.coff.sections[changed.externals[ROAD].section - 1]
+            target = changed.coff.by_index[road.relocs[0].symbol]
+            self.assertEqual((target.section, target.value), (1, 344))
+            literal = changed.externals[VEGETATION[1][0]]
+            self.assertEqual(literal.index == target.index, not existing)
+            for fn, _ in VEGETATION_USERS:
+                user = changed.coff.sections[changed.externals[fn].section - 1]
+                self.assertEqual(user.relocs[0].symbol, literal.index)
+
+    def test_rejects_changed_dirt_road_operand(self):
+        obj, starts, values = generator(True)
+        values[0x005A8FFB] = bytes(8)
+        with self.assertRaisesRegex(ValueError, "road or vegetation"):
+            mapgen(obj, starts, lambda va, n: values[va][:n])
+
+    def test_extra_road_weight_reader_blocks_both_layouts(self):
+        for existing in (True, False):
+            obj, starts, values = generator(existing)
+            index = obj.externals[VEGETATION[1][0]].index
+            obj.relocations[-1].append((0, index, REL_DIR32))
+            with self.assertRaisesRegex(ValueError, "road or vegetation"):
+                mapgen(obj, starts, lambda va, n: values[va][:n])
 
     def test_rejects_unverified_double_pairs(self):
         for target in (0x7ED620, 0x7ED6D8, 0x7ED790):

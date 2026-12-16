@@ -3,7 +3,7 @@
 together and separating double literals only where retail operands prove their use."""
 import struct
 
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32
+from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32
 from native_comdats import reorder
 from native_control_layout import ordinary
 from native_readonly_literals import (MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS, incoming,
@@ -100,63 +100,75 @@ def particle(obj, starts, read):
         raise ValueError("cannot restore Particle scale order")
 
 
-def vegetation(obj, starts, read):
-    # Two uses share the 0.7 between 25.0 and 84.0. Leave the dirt road's
-    # independent copy in its original contribution.
+ROAD = "?Find_Dirt_Road_Tile@MapGeneratorClass@@SI_NW4FacingType@@ABVCell@@HAAW4IsometricTileType@@AAV3@AAH@Z"
+
+
+def road_weight(obj, section, starts, read, split):
+    """Bind the road and vegetation reads of 0.7 after separating Seed_River."""
+    name, va = VEGETATION[1]
+    symbol, literal, value = read_scalar(obj, name, 8, 0x007ED838, read) or (None, None, None)
+    if (not symbol or symbol.value or len(literal.data) != 8 or literal.flags != 0x40401040
+            or value != read(va, 8) or list(ordinary(obj, literal, 8)) != [symbol]
+            or obj.records[obj.section_definition(literal).index + 1][14] != COMDAT_ANY):
+        raise ValueError("unexpected road weight")
+    road = verified_operand(obj, ROAD, 0x005A8FFD, 0x007ED838, name, starts, read)
+    sites = {verified_operand(obj, fn, operand, va, name, starts, read)
+             for fn, operand in VEGETATION_USERS}
+    if not road or None in sites or len(sites) != 2 or incoming(obj, name) != sites | {road}:
+        raise ValueError("unexpected road or vegetation references")
+    if split:
+        return separate(obj, section, 344, (ROAD, 0x005A8FFD, 0x007ED838, name, "_mapgen_road_literal"),
+                        starts, read)
+    if not resize_readonly(obj, literal, b"", True):
+        raise ValueError("cannot move road weight")
+    struct.pack_into("<Ih", obj.records[symbol.index], 8, 344, section.number)
+    return value
+
+
+def vegetation(obj, read):
+    # Keep the original literal between 25.0 and 84.0 for the vegetation readers.
     slots = []
     for name, va in VEGETATION:
         symbol, section, _ = read_scalar(obj, name, 8, va, read) or (None, None, None)
         if (not symbol or symbol.value or len(section.data) != 8 or section.flags != 0x40401040
                 or obj.records[obj.section_definition(section).index + 1][14] != COMDAT_ANY):
             raise ValueError("unexpected Vegetation literals")
-        slots.append(section)
+        slots.append(section.number)
     left, center, right = slots
-    key = "_mapgen_vegetation_literal"
-    if not center.number < left.number < right.number or key in obj.externals:
+    if not center < left < right:
         raise ValueError("unexpected Vegetation order")
-    name, va = VEGETATION[1]
-    sites = {verified_operand(obj, fn, operand, va, name, starts, read)
-             for fn, operand in VEGETATION_USERS}
-    if None in sites or len(sites) != 2:
-        raise ValueError("unexpected Vegetation references")
-    number = obj.add_data_section(obj, center)
-    index = obj.add_symbol(key, 0, number, 0, CLASS_EXTERNAL)
-    for sec, rank in sites:
-        offset, _, kind = obj.relocations[sec - 1][rank]
-        obj.relocations[sec - 1][rank] = (offset, index, kind)
+    group = [s.number for s in obj.coff.sections if s.name == ".rdata" and center < s.number <= left]
     raw = obj.build()
-    group = [number] + [s.number for s in obj.coff.sections if s.name == ".rdata" and s.number > left.number]
-    return reorder(raw, Object(raw).coff, [group])
+    return reorder(raw, Object(raw).coff, [group + [center]])
 
 
 def mapgen(obj, starts, read):
     section = section_by_name(obj, ".rdata")
     size = len(section.data)
-    if size not in (352, 360) or section.flags != 0x40400040:
+    if size not in (344, 352) or section.flags != 0x40400040:
         raise ValueError("unexpected MapGen data")
     symbols = list(ordinary(obj, section, size))
     by_pos = {s.value: s.name for s in symbols}
     if (len(by_pos) != len(symbols) or by_pos.get(160, "").split("@")[0] != "_?_height_max"
             or not by_pos.get(40, "").startswith("_?_angle_weight@?1??Get_Angle_Score@")
             or not by_pos.get(48, "").startswith("_?_length_weight@?1??Get_Angle_Score@")
-            or any(i > 352 for i in by_pos)
+            or any(i > 344 for i in by_pos)
             or {i for i in by_pos if 40 <= i < 56} != {40, 48}
             or section.data[40:48] != read(0x007ED6B8, 8)
             or section.data[48:56] != read(0x007ED6B0, 8)
             or [by_pos.get(i, "").split("@")[0] for i in (188, 192, 196)] != [
                 "_?scale", "_?_random_range", "_?_step_weight"]
-            or [by_pos.get(i) for i in range(200, 232, 8)] != [
-                f"?DAT_{va:08X}@@3NB" for va in (0x007ED990, 0x007ED740, 0x007ED748, 0x007ED750)]
-            or {i for i in by_pos if 160 < i < 232} != {188, 192, 196, 200, 208, 216, 224}
+            or [by_pos.get(i) for i in range(200, 224, 8)] != [
+                f"?DAT_{va:08X}@@3NB" for va in (0x007ED740, 0x007ED748, 0x007ED750)]
+            or {i for i in by_pos if 160 < i < 224} != {188, 192, 196, 200, 208, 216}
             or section.data[160:188] != read(0x007ED688, 28)
             or section.data[188:200] != read(0x007ED764, 12)
-            or section.data[200:208] != read(0x007ED990, 8)
-            or section.data[208:232] != read(0x007ED740, 24)):
+            or section.data[200:224] != read(0x007ED740, 24)):
         raise ValueError("unexpected MapGen spread data")
     pairs = (
         (0, 0x007ED620, "_ISO_TILE_SIZE", "_ONE_RAD"),
         (56, 0x007ED6D8, "_?lo@?1??Build_Neighbor_Region_Mask@", "_?hi@?1??Build_Neighbor_Region_Mask@"),
-        (232, 0x007ED790, "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@",
+        (224, 0x007ED790, "_?_random_weight@?1??Get_Angle_Score@MapGeneratorClass@",
          "_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@"),
     )
     for pos, address, left, right in pairs:
@@ -171,61 +183,55 @@ def mapgen(obj, starts, read):
             or {i for i in by_pos if 16 <= i < 40} != {16, 24, 32}
             or section.data[16:40] != read(0x007ED720, 24)):
         raise ValueError("unexpected MapGen land weights")
-    runs = ((256, 272, 0x007ED7C0), (296, 312, 0x007ED7F0), (312, 328, 0x007ED800),
-            (328, 336, 0x007ED818), (336, 352, 0x007ED844))
-    if ({i for i in by_pos if 256 <= i < 352} != set(range(256, 337, 8))
+    runs = ((248, 264, 0x007ED7C0), (288, 304, 0x007ED7F0), (304, 320, 0x007ED800),
+            (320, 328, 0x007ED818), (328, 344, 0x007ED844))
+    if ({i for i in by_pos if 248 <= i < 344} != set(range(248, 329, 8))
             or any(section.data[i:j] != read(address, j - i) for i, j, address in runs)):
         raise ValueError("unexpected MapGen score and light constants")
-    check_addends(obj, section, (16, 40, 48, 56, 72, 188, 200, 208, 232, 248,
-                                 256, 264, 272, 296, 312, 352, size))
+    check_addends(obj, section, (16, 40, 48, 56, 72, 188, 200, 224, 240,
+                                 248, 256, 264, 288, 304, 320, 328, 344, size))
     river = separate(obj, section, 240, MAPGEN_LITERALS[1], starts, read)
     # The Init-to-Startup pass may have already separated the region weight.
-    if size == 352:
+    if size == 344:
         angle = MAPGEN_LITERALS[0]
         weight = separate(obj, section, 200, (*angle[:4], "_mapgen_region_angle_literal"), starts, read)
-    elif by_pos.get(352) == "_mapgen_region_angle_literal" and section.data[352:] == read(0x007ED6A8, 8):
-        weight = section.data[352:]
-    else:
+    elif by_pos.get(344) != "_mapgen_region_angle_literal" or section.data[344:] != read(0x007ED6A8, 8):
         raise ValueError("missing MapRegion weight")
 
-    # Retain the score and light group before the geometry pair. The
-    # dimension tables and region angle stay at their existing offsets.
-    src = section.data
-    data = bytearray(src[232:248] + src[312:352] + src[200:208] + src[:16] + src[72:188])
+    road = road_weight(obj, section, starts, read, size == 352)
+    data = bytearray()
+
+    def append(begin, end):
+        # Each group moves with its symbols. Preserve interior offsets.
+        for symbol in symbols:
+            if begin <= symbol.value < end:
+                offset = len(data) + symbol.value - begin
+                struct.pack_into("<I", obj.records[symbol.index], 8, offset)
+        data.extend(section.data[begin:end])
+
+    # Keep the spread floats and score pairs intact ahead of the geometry pair.
+    append(188, 200)
     data.extend(bytes(-len(data) % 8))
-    data.extend(weight + src[48:56] + src[40:48])
-    data.extend(src[188:200])
+    for begin, end in ((224, 240), (304, 320), (328, 344), (0, 16), (72, 188)):
+        append(begin, end)
     data.extend(bytes(-len(data) % 8))
+    if size == 344:
+        data.extend(weight)
+    else:
+        append(344, 352)
+    append(48, 56)
+    append(40, 48)
+    append(248, 264)
     data.extend(river)
-    data.extend(src[56:72] + src[248:256])
-    # Keep each climate's vegetation constants together. Seed_Land_Type1
-    # starts at 0x007ED720 and Seed_Land_Type2 starts at 0x007ED740.
-    data.extend(src[296:312] + src[272:296] + src[256:264])
-    data.extend(src[16:40] + src[264:272] + src[208:232])
-    moved = {0: 64, 8: 72, 40: 216, 48: 208, 56: 248, 64: 256,
-             200: 56, 232: 0, 240: 8, 256: 312, 264: 344, 352: 200}
-    for s in symbols:
-        pos = s.value
-        if pos in moved:
-            offset = moved[pos]
-        elif pos < 40:
-            offset = pos + 304
-        elif pos < 188:
-            offset = pos + 8
-        elif pos < 200:
-            offset = pos + 36
-        elif pos < 232:
-            offset = pos + 144
-        elif pos >= 312:
-            offset = pos - 296
-        elif pos >= 296:
-            offset = pos - 24
-        else:
-            offset = pos + 16
-        struct.pack_into("<I", obj.records[s.index], 8, offset)
-    if not resize_readonly(obj, section, data, False):
+    for begin, end in ((56, 72), (240, 248), (288, 304), (264, 288), (320, 328)):
+        append(begin, end)
+    # Keep the land triples 32 bytes apart, with the road weight between them.
+    append(16, 40)
+    data.extend(road)
+    append(200, 224)
+    if len(data) != 376 or not resize_readonly(obj, section, data, False):
         raise ValueError("cannot place MapGen literals")
-    return obj.build() if size == 352 else vegetation(obj, starts, read)
+    return obj.build() if size == 344 else vegetation(obj, read)
 
 
 def screen_base(progress, abstract, read):
