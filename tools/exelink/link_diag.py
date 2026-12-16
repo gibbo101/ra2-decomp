@@ -497,7 +497,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_cpu_data
     import native_fastmath
     import native_readonly_literals
-    import native_startup
     import retail_aliases
     import prepare
     from check import decorated_addresses
@@ -514,8 +513,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
                                     decorated_addresses(), prior)
     prior += (out / "folded-aliases",)
     objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
-    prior += (out / "retail-aliases",)
-    objects = native_startup.stage(objects, objdir, out, rows, prior)
     objects = native_bss.stage(objects, objdir, out, placement)
     compact = any(p.parent.name == "retail-wol-bss" and p.name == "wonline.obj" and
                   native_wol_bss.has_complete_storage(p.read_bytes()) for p in objects)

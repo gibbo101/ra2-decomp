@@ -1419,13 +1419,10 @@ def complete_block(raw, entries, owner):
 
 
 def recover_windows(objects, by_owner, out):
-    """Finish the four blocks whose live definitions exclude folded sections."""
-    from coffgen import set_alignment
-
+    """Finish the blocks whose live definitions exclude folded sections."""
     extents = {
         "txtlabel2.obj": (0xB0F9D8, 920, 924),
         "techno.obj": (0xB0EA30, 272, 272),
-        "unvqtblc.obj": (0, 4, 8),
         "sidebar.obj": (0xB078B0, 15466, 15508),
     }
     result = []
@@ -1449,10 +1446,6 @@ def recover_windows(objects, by_owner, out):
             if name not in entries or name in bindings:
                 raise ValueError(f"unverified BSS symbol in {path.name}: {name}")
             va, size = entries[name]
-            if path.name == "unvqtblc.obj":
-                if (name, va, size, sym.value) != ("_HicolorTable", 0xB1D14C, 4, 0):
-                    raise ValueError("unexpected high-color table pointer")
-                va = 0
             if name.endswith("@@3_NA") or va in (0xB0B519, 0xB07BB1):
                 size = 1
             bindings[name] = va, size
@@ -1460,8 +1453,6 @@ def recover_windows(objects, by_owner, out):
         changed = reorder(raw, bindings, (origin, origin + width, old), spans)
         if changed == raw:
             raise ValueError(f"incomplete BSS layout in {path.name}")
-        if path.name == "unvqtblc.obj":
-            changed = set_alignment(changed, section.number, 4)
         target = out / "retail-bss-runs" / path.name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(changed)

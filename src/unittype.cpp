@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "rect.h"
 #include "unittype.h"
 #include "geometry.h"
 #include "_map.h"

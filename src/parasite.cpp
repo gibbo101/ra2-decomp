@@ -7,6 +7,7 @@
 #include "always.h"
 #include "geometry.h"
 #include "parasite.h"
+#include "rect.h"
 #include "anim.h"
 #include "crc.h"
 #include "foot.h"

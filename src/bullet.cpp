@@ -7,6 +7,7 @@
 #include "always.h"
 #include "globals.h"
 #include "geometry.h"
+#include "rect.h"
 #include "overtype.h"
 #include "bullet.h"
 #include "_convert.h"

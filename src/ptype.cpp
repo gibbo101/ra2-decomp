@@ -6,7 +6,6 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
-#include "rect.h"
 #include "ptype.h"
 #include "ccini.h"
 #include "findmake.h"

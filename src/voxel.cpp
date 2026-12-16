@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "geometry.h"
+#include "rect.h"
 #include "_voxel.h"
 #include "globals.h"
 #include "inline.h"

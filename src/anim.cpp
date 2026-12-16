@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "rect.h"
 #include "anim.h"
 #include "_bench.h"
 #include "_convert.h"

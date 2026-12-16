@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "globals.h"
 #include "geometry.h"
+#include "globals.h"
 #include "taction.h"
 #include "_keyboar.h"
 #include "_map.h"

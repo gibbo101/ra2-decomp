@@ -6,6 +6,7 @@
 #include "always.h"
 #include "globals.h"
 #include "geometry.h"
+#include "rect.h"
 #include "objtype.h"
 #include "sun.h"
 #include "_mixfile.h"

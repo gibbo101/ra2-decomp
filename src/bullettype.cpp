@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "swizzle.h"
+#include "rect.h"
 #include "bullettype.h"
 #include "_map.h"
 #include "_rules.h"

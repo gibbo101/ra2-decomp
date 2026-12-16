@@ -7,6 +7,7 @@
 #include "capmgr.h"
 #include "geometry.h"
 #include "_rules.h"
+#include "rect.h"
 #include "anim.h"
 #include "animtype.h"
 #include "building.h"

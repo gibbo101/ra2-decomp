@@ -5,7 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "vector.h"
 #include "geometry.h"
+#include "rect.h"
 #include "builtype.h"
 #include "_map.h"
 #include "_mixfile.h"

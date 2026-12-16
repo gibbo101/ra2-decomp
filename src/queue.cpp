@@ -46,7 +46,6 @@
 #include "incdec.h"
 #include "infantry.h"
 #include "infatype.h"
-#include "internet.h"
 #include "ipxmgr.h"
 #include "keyboard.h"
 #include "language\language.h"

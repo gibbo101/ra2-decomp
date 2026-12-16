@@ -12,6 +12,7 @@
 #include "_warhead.h"
 #include "_weapon.h"
 #include "addon.h"
+#include "rect.h"
 #include "airctype.h"
 #include "anim.h"
 #include "animtype.h"
@@ -33,7 +34,6 @@
 #include "multiplayer.h"
 #include "overtype.h"
 #include "psystype.h"
-#include "rect.h"
 #include "ptype.h"
 #include "scheme.h"
 #include "session.h"
@@ -57,6 +57,7 @@
 #include <cstring>
 
 #include "filesystem.h"
+#include "shapeset.h"
 
 template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);

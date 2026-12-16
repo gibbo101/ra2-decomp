@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_rules.h"
 #include "rect.h"
 #include "geometry.h"
 #include "isotype.h"
@@ -13,7 +14,6 @@
 #include "_map.h"
 #include "_mixfile.h"
 #include "_palette.h"
-#include "_rules.h"
 #include "_surface.h"
 #include "_theater.h"
 #include "_zbuffer.h"

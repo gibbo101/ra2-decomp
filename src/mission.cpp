@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "ftimer.h"
+#include "globals.h"
 #include "geometry.h"
 #include "rect.h"
 #include "mission.h"
@@ -12,7 +13,6 @@
 #include "_mission.h"
 #include "bench.h"
 #include "ccini.h"
-#include "globals.h"
 #include "incdec.h"
 #include "mono.h"
 #include "bench.hh"

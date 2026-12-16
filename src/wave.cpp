@@ -6,8 +6,8 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
-#include "tracker.h"
 #include "rect.h"
+#include "tracker.h"
 #include "wave.h"
 #include "_logic.h"
 #include "_map.h"

@@ -8,8 +8,8 @@
 #include <string.h>
 #include "geometry.h"
 #include "fastmath.h"
-#include "convert.h"
 #include "vector.h"
+#include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
 #include "_rect.h"

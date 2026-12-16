@@ -6,8 +6,8 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "rect.h"
-#include "geometry.h"
 #include "suprtype.h"
+#include "geometry.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "building.h"

@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "ftimer.h"
+#include "_timer.h"
 #include "audattr.h"
 #include "rect.h"
 #include "geometry.h"
@@ -12,7 +13,6 @@
 #include "session.h"
 #include "_map.h"
 #include "_rules.h"
-#include "_timer.h"
 #include "addon.h"
 #include "ccini.h"
 #include "conquer.h"

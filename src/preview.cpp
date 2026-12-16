@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "preview.h"
+#include "rect.h"
 #include "overtype.h"
 #include "_map.h"
 #include "_surface.h"

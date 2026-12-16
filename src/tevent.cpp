@@ -7,6 +7,7 @@
 #include "always.h"
 #include "tevent.h"
 #include "geometry.h"
+#include "rect.h"
 #include "building.h"
 #include "builtype.h"
 #include "globals.h"

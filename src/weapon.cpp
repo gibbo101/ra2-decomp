@@ -10,6 +10,7 @@
 #include "weapon.h"
 #include "_rules.h"
 #include "_weapon.h"
+#include "rect.h"
 #include "animtype.h"
 #include "bullettype.h"
 #include "combat.h"

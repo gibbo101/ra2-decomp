@@ -11,6 +11,7 @@
 #include "_surface.h"
 #include "_tactica.h"
 #include "_zbuffer.h"
+#include "rect.h"
 #include "anim.h"
 #include "bsurface.h"
 #include "building.h"

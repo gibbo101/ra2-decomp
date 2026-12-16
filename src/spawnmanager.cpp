@@ -6,6 +6,7 @@
 #include "geometry.h"
 #include "spawnmgr.h"
 #include "weapon.h"
+#include "rect.h"
 #include "animtype.h"
 #include "anim.h"
 #include "cell.h"

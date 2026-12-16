@@ -11,6 +11,7 @@
 #include "_rtti.h"
 #include "_source.h"
 #include "_theater.h"
+#include "rect.h"
 #include "airctype.h"
 #include "builtype.h"
 #include "category.h"

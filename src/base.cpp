@@ -4,8 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "vector.h"
 #include "globals.h"
+#include "swizzle.h"
+#include "vector.h"
 #include "geometry.h"
 
 #include "base.h"
@@ -18,7 +19,6 @@
 #include "house.h"
 #include "session.h"
 #include "overtype.h"
-#include "swizzle.h"
 
 #include <cstdio>
 

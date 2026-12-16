@@ -7,6 +7,7 @@
 #include "always.h"
 #include "ftimer.h"
 #include "geometry.h"
+#include "rect.h"
 #include "building.h"
 #include "_convert.h"
 #include "_keyboar.h"

@@ -8,6 +8,7 @@
 #include "geometry.h"
 #include <math.h>
 
+#include "rect.h"
 #include "techtype.h"
 #include "voc.h"
 

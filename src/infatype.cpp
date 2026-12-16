@@ -5,12 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_rules.h"
 #include "swizzle.h"
 #include "incdec.h"
 #include "geometry.h"
+#include "rect.h"
 #include "infatype.h"
 #include "_map.h"
-#include "_rules.h"
 #include "cell.h"
 #include "findmake.h"
 #include "globals.h"
