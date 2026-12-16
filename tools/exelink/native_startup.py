@@ -2,7 +2,6 @@
 """Omit verified extra startup registrations and their unused storage in native links."""
 
 from collections import defaultdict
-from hashlib import sha256
 from pathlib import Path
 import struct
 
@@ -11,7 +10,7 @@ from capstone.x86_const import X86_OP_IMM
 
 from coff import CoffObject
 
-from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
+from coffgen import (CLASS_STATIC, REL_DIR32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
                      I386, read_symbols, section_alignment)
 from datasource import initialiser_slots
 from hybrid import Retail
@@ -29,13 +28,6 @@ INITIALIZERS = {
 
 # VC6 emits XOR EAX,EAX followed by four relocated dword stores and a RET.
 ZERO_RECTANGLE = bytes.fromhex("33c0 a300000000 a304000000 a308000000 a30c000000 c3") + b"\x90" * 9
-
-VOC_SOURCE = "src/voc"
-VOCS = "?Vocs@@3V?$DynamicVectorClass@PAVVocClass@@@@A"
-VOC_INIT = "_$E68"
-VOC_EXIT = "_$E66"
-VOC_INIT_HASH = "e8da6dd8676694f5885826c26e45c0f051546bfb08a86b1f5d7a80237becb63a"
-VOC_EXIT_HASH = "2ddc5f64e0a2358dc26be1684fc96d7b2d7d7142ca8cd56bc156104569838c8f"
 
 
 def require(condition, message):
@@ -276,7 +268,7 @@ def omit(raw, name, rows, retail_slots):
 
 
 def retire(raw, obj, code, start, end, init, storage, bss, extent, rows, retail_slots,
-           auxiliary_counts, exit_symbol=None):
+           auxiliary_counts):
     usages = references(obj, init.index)
     registrations = [(s, r) for s, r in usages if s.name == ".CRT$XCU"]
     require(len(registrations) == 1 and all(s.name in (".CRT$XCU", ".debug$S", ".debug$F") for s, _ in usages),
@@ -292,12 +284,6 @@ def retire(raw, obj, code, start, end, init, storage, bss, extent, rows, retail_
     require(slot.storage == CLASS_STATIC and not auxiliary_counts[slot.index]
             and all(s.name == ".debug$S" for s, _ in references(obj, slot.index)), "CRT slot has other uses")
     procs = {init.index}
-    if exit_symbol:
-        require(exit_symbol.storage == CLASS_STATIC and not auxiliary_counts[exit_symbol.index]
-                and all(sec.name in (".debug$S", ".debug$F") or
-                        (sec is code and start <= ref.offset < exit_symbol.value)
-                        for sec, ref in references(obj, exit_symbol.index)), "exit handler has other uses")
-        procs.add(exit_symbol.index)
     check_cut(obj, code, start)
     check_cut(obj, code, end)
     removed = procs | {storage.index, slot.index}
@@ -319,40 +305,6 @@ def retire(raw, obj, code, start, end, init, storage, bss, extent, rows, retail_
     return rewrite(raw, obj, cuts, removed)
 
 
-
-def omit_vocs(raw, rows, retail_slots):
-    """Retire the empty duplicate Vocs vector, retaining its template bodies."""
-    obj = CoffObject(raw)
-    symbols = {s.name: s for s in obj.symbols}
-    require(all(name in symbols for name in (VOC_INIT, VOC_EXIT, VOCS)), "no extra Vocs registration")
-    init, exit_symbol, storage = (symbols[name] for name in (VOC_INIT, VOC_EXIT, VOCS))
-    auxiliary_counts = {row[0]: row[-1] for row in read_symbols(raw)}
-    require(init.section == exit_symbol.section > 0 and init.storage == CLASS_STATIC
-            and storage.section > 0 and storage.storage == CLASS_EXTERNAL
-            and not auxiliary_counts[init.index] and not auxiliary_counts[storage.index],
-            "unexpected Vocs symbols")
-    code = obj.sections[init.section - 1]
-    bss = obj.sections[storage.section - 1]
-    start, middle, end = init.value, exit_symbol.value, exit_symbol.value + 64
-    require(code.name == ".text" and not code.flags & SCN_LNK_COMDAT and start % 16 == 0
-            and middle - start == 64 and sha256(code.data[start:middle]).hexdigest() == VOC_INIT_HASH
-            and sha256(code.data[middle:end]).hexdigest() == VOC_EXIT_HASH, "unknown Vocs initialization code")
-    require(bss.name == ".bss" and storage.value % 4 == 0 and section_alignment(raw, bss.number) <= 8
-            and bss.data[storage.value:storage.value + 24] == bytes(24), "unexpected Vocs storage")
-    require(not any(VOCS.encode() in sec.data for sec in obj.sections if sec.name == ".drectve"),
-            "Vocs is referenced by a linker directive")
-    expected = [(position, VOCS, REL_DIR32) for position in (8, 13, 19, 25, 31, 41, 50, 65, 74, 88, 105, 111, 117)]
-    expected += [(3, VOC_EXIT, REL_DIR32), (35, "??_7?$DynamicVectorClass@PAVVocClass@@@@6B@", REL_DIR32),
-                 (55, "_atexit", REL_REL32), (78, "??_7?$VectorClass@PAVVocClass@@@@6B@", REL_DIR32),
-                 (96, "??3@YAXPAX@Z", REL_REL32)]
-    relocs = [(r.offset - start, obj.by_index[r.symbol].name, r.type) for r in code.relocs if start <= r.offset < end]
-    require(relocs == sorted(expected), "unknown Vocs initialization dependencies")
-    require(not {VOC_INIT, VOC_EXIT} & {row["symbol"] for row in rows}
-            and proof_for_anchors(obj, code, start, end, rows), "retail code anchors do not prove Vocs is extra")
-    return retire(raw, obj, code, start, end, init, storage, bss, 24, rows, retail_slots,
-                  auxiliary_counts, exit_symbol)
-
-
 def stage(objects, objdir, out, rows, prior_stages=()):
     if not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
@@ -360,7 +312,7 @@ def stage(objects, objdir, out, rows, prior_stages=()):
     sources = defaultdict(list)
     for row in rows:
         source = Path(row["source"]).with_suffix("").as_posix()
-        if source in INITIALIZERS or source == VOC_SOURCE:
+        if source in INITIALIZERS:
             sources[source].append(row)
     staged = list(objects)
     roots = (objdir, *prior_stages)
@@ -372,12 +324,7 @@ def stage(objects, objdir, out, rows, prior_stages=()):
         if rel not in sources:
             continue
         try:
-            if rel == VOC_SOURCE:
-                if any(VOCS.encode() + b"\0" in other.read_bytes() for other in objects if other != path):
-                    continue
-                raw = omit_vocs(path.read_bytes(), sources[rel], init_slots)
-            else:
-                raw = omit(path.read_bytes(), INITIALIZERS[rel], sources[rel], init_slots)
+            raw = omit(path.read_bytes(), INITIALIZERS[rel], sources[rel], init_slots)
         except ValueError:
             continue
         dest = out / "retail-startup" / source

@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "rules.h"
 #include "windlg.h"
 #include "geometry.h"
 #include "mpcoop.h"
@@ -13,7 +14,6 @@
 #include "scenario.h"
 #include "house.h"
 #include "houstype.h"
-#include "rules.h"
 #include "_rules.h"
 #include "gadget.h"
 #include "display.h"
@@ -33,31 +33,31 @@
 #include "stringtable.h"
 
 // SYNTHETIC: GAMEMD 0x005C10F0 SYMBOL
-// _$E2
+// _$E10
 // SYNTHETIC: GAMEMD 0x005C1120 SYMBOL
-// _$E5
+// _$E13
 // SYNTHETIC: GAMEMD 0x005C1140 SYMBOL
-// _$E8
+// _$E16
 // SYNTHETIC: GAMEMD 0x005C1160 SYMBOL
-// _$E11
+// _$E19
 // SYNTHETIC: GAMEMD 0x005C1180 SYMBOL
-// _$E14
+// _$E22
 // SYNTHETIC: GAMEMD 0x005C11A0 SYMBOL
-// _$E17
+// _$E25
 // SYNTHETIC: GAMEMD 0x005C11C0 SYMBOL
-// _$E20
+// _$E28
 // SYNTHETIC: GAMEMD 0x005C1200 SYMBOL
-// _$E23
+// _$E31
 // SYNTHETIC: GAMEMD 0x005C1230 SYMBOL
-// _$E26
+// _$E34
 // SYNTHETIC: GAMEMD 0x005C1260 SYMBOL
-// _$E29
+// _$E37
 // SYNTHETIC: GAMEMD 0x005C1290 SYMBOL
-// _$E32
+// _$E40
 // SYNTHETIC: GAMEMD 0x005C12A0 SYMBOL
-// _$E35
+// _$E43
 // SYNTHETIC: GAMEMD 0x005C12C0 SYMBOL
-// _$E38
+// _$E46
 // SYNTHETIC: GAMEMD 0x005C12E0 SYMBOL
 // _$E49
 
