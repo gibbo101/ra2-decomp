@@ -17,14 +17,10 @@ class IniDropShipTests(unittest.TestCase):
                    for kind in ("$VectorClass", "$DynamicVectorClass")]
         ini = [".?AV?$List@PAUINIEntry@INIClass@@@@", ".?AV?$Node@PAUINIEntry@INIClass@@@@",
                ".?AUINIEntry@INIClass@@", ".?AV?$Node@PAUINISection@INIClass@@@@", ".?AUINISection@INIClass@@"]
-        # Keep the alternate DropShip order as a test fixture. The native
-        # build now emits the retail order directly.
-        cases = (
-            ("ini.obj", ini, (3, 4, 0, 1, 2), RUNS["ini.obj"], COMPILED_ENDS["ini.obj"]),
-            ("dropship.obj", vectors, (2, 3, 0, 1), (0x008203A8, 0x00820491), (0x00820494,)),
-        )
-        for owner, types, emitted, (start, end), compiled_ends in cases:
+        for owner, types, emitted in (("ini.obj", ini, (3, 4, 0, 1, 2)),
+                                      ("dropship.obj", vectors, (2, 3, 0, 1))):
             with self.subTest(owner=owner):
+                start, end = RUNS[owner]
                 writer = ObjectWriter()
                 retail = bytearray()
                 for body in types:
@@ -45,8 +41,8 @@ class IniDropShipTests(unittest.TestCase):
                                           lambda a, n: retail[a - start:a - start + n], compiled_ends=ends)
 
                 expected = [emitted.index(i) + 1 for i in range(len(types))]
-                self.assertEqual(order({}, compiled_ends), expected)
+                self.assertEqual(order({}, COMPILED_ENDS[owner]), expected)
                 self.assertEqual(order({}, ()), [])
-                self.assertEqual(order({next(iter(found)): b""}, compiled_ends), [])
+                self.assertEqual(order({next(iter(found)): b""}, COMPILED_ENDS[owner]), [])
                 retail[12] ^= 1
-                self.assertEqual(order({}, compiled_ends), [])
+                self.assertEqual(order({}, COMPILED_ENDS[owner]), [])
