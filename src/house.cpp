@@ -5,7 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "tracker.h"
 #include "ftimer.h"
+#include "team.h"
 #include "rect.h"
 #include "velocity.h"
 #include "geometry.h"
@@ -70,11 +72,9 @@
 #include "tactical.h"
 #include "tag.h"
 #include "taskforc.h"
-#include "team.h"
 #include "techtype.h"
 #include "temporal.h"
 #include "tiberium.h"
-#include "tracker.h"
 #include "trigger.h"
 #include "trigtype.h"
 #include "unit.h"

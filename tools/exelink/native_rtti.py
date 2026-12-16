@@ -20,12 +20,9 @@ READONLY_RUNS = {
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
     "display.obj": (0x007FFC08, 0x007FFDCC, 0x007FFDD0, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
     "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
-    "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
-    "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
     "wdtmap.obj": (0x0080DDC0, 0x0080DF3C, 0x0080DF40, 8),
@@ -39,14 +36,11 @@ RUNS = {
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
     "fog.obj": (0x00822438, 0x008224DB),
-    "house.obj": (0x00824418, 0x00824714),
     "infatype.obj": (0x008257F8, 0x008258AC),
     "ini.obj": (0x00825A90, 0x00825B62),
     "init.obj": (0x00826978, 0x00826F83),
     "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
-    "map.obj": (0x0082AA88, 0x0082ACA7),
-    "multiplayer.obj": (0x00830A28, 0x00830BC9),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
     "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
     "wdtmap.obj": (0x008487C0, 0x008489C0),
@@ -55,14 +49,11 @@ RUNS = {
 
 # These runs have the same extent after aligning the following contribution.
 FOLLOWING_ALIGNMENTS = {
-    "map.obj": 8,
     "wdtcampaign.obj": 4,
 }
 STRING_BOUNDARIES = {
     "ccini.obj": 0x0081C1C0,
     "init.obj": 0x008270B0,
-    "map.obj": 0x0082ACA8,
-    "multiplayer.obj": 0x00830BCC,
     "wdtcampaign.obj": 0x0084819C,
 }
 
@@ -75,12 +66,10 @@ COMPILED_ENDS = {
     "coopcamp.obj": (0x0081F30F,),
     "convert.obj": (0x0081F040,),
     "fog.obj": (0x008224E0,),
-    "house.obj": (0x00824717,),
     # The INI bracket strings move back four bytes. The next aligned descriptor stays at 0x00825B70.
     "ini.obj": (0x00825B68,),
     "isotype.obj": (0x00829135,),
     "infatype.obj": (0x008258B0,),
-    "multiplayer.obj": (0x00830BCC, 0x00830BD0),
     # The DiskID list ends at F604 when VC6 emits it after the Wstring vector.
     "waypoint.obj": (0x00847FCC,),
 }
@@ -209,21 +198,6 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
     return numbers
 
 
-def house_prefix(raw, obj, candidates, earlier, read_retail):
-    """Verify all 15 House descriptors but leave the three TeamType descriptors in place."""
-    start, end = RUNS["house.obj"]
-    # CodeView ends with Vector, not TypeList, putting TXT_LOW_POWER four bytes later.
-    # Order the prefix separately to keep the following strings' addresses.
-    order = verified_order(raw, obj, candidates, earlier, start, end, read_retail,
-                           compiled_ends=(0x00824717,))
-    if len(order) != 15 or max(order[:12]) > min(order[12:]):
-        return []
-    # The next aligned descriptor must absorb the difference between
-    # HouseClass and the StartingTechno vector at the end of the prefix.
-    boundary = 0x00824680
-    return verified_order(raw, obj, candidates, earlier, start, boundary, read_retail,
-                          trailing_strings=boundary)
-
 def readonly_symbols(obj):
     return {s.name: obj.sections[s.section - 1] for s in obj.symbols
             if s.section > 0 and s.value == 0 and s.storage == STORAGE_EXTERNAL
@@ -342,8 +316,6 @@ def stage(objects, out, placement=None):
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
-                if not group and path.name == "house.obj":
-                    group = house_prefix(raw, obj, candidates, earlier, retail.fill)
                 if group:
                     groups.append(group)
                 if groups:

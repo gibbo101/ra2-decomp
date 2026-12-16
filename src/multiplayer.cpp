@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include <wchar.h>
 #include "geometry.h"
 #include "multiplayer.h"
 #include "ccini.h"
@@ -19,7 +20,6 @@
 #include "infatype.h"
 #include "rules.h"
 #include "_rules.h"
-#include <wchar.h>
 #include <windows.h>
 #undef LoadString
 #include "stringtable.h"

@@ -131,10 +131,10 @@ class NativeRTTITests(unittest.TestCase):
             placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
             self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
 
-    def test_house_readonly_records_require_the_complete_chain_and_matching_neighbor(self):
-        owner = "house.obj"
+    def test_readonly_records_require_the_complete_chain_and_matching_neighbor(self):
+        owner = "abstract.obj"
         start, end, following, alignment = READONLY_RUNS[owner]
-        first, second = "??_R4HouseClass@@6BIHouse@@@", "??_R3HouseClass@@8"
+        first, second = "??_R4AbstractClass@@6B@", "??_R3AbstractClass@@8"
         writer = ObjectWriter()
         size = end - start - 20
         writer.sections.append((".rdata$r", 0x40301040, bytes(size), [second], True, []))
