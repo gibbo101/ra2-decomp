@@ -213,7 +213,7 @@ void __fastcall Play_Ingame_Movie(char const * name, bool loop)
 			movie->SetPosition(Map.RadHeight - 3, Map.RadOffX - 1);
 			movie->InitSubtitles(Ingame_Movie_Subtitle);
 			movie->State = loop;
-			IngameVQ.Add(movie);
+			QueuedVQs.Add(movie);
 		}
 	}
 }
@@ -237,7 +237,7 @@ void __fastcall Play_Ingame_Movie(VQType vq, bool loop)
 				movie->SetPosition(Map.RadHeight - 3, Map.RadOffX - 1);
 				movie->InitSubtitles(Ingame_Movie_Subtitle);
 				movie->State = loop;
-				IngameVQ.Add(movie);
+				QueuedVQs.Add(movie);
 			}
 		}
 	}
@@ -246,27 +246,27 @@ void __fastcall Play_Ingame_Movie(VQType vq, bool loop)
 // FUNCTION: GAMEMD 0x005BF450
 void Stop_Ingame_Movie(void)
 {
-	for (int i = 0; i < IngameVQ.Count(); i++) {
-		if (IngameVQ[i] != NULL) {
-			delete IngameVQ[i];
+	for (int i = 0; i < QueuedVQs.Count(); i++) {
+		if (QueuedVQs[i] != NULL) {
+			delete QueuedVQs[i];
 		}
 	}
-	IngameVQ.Clear();
+	QueuedVQs.Clear();
 	Movie_Audio_Resume();
 }
 
 // FUNCTION: GAMEMD 0x005BF500
 void __fastcall Pause_Ingame_Movie(bool pause)
 {
-	if (IngameVQ.Count() > 0) {
-		IngameVQ[0]->Pause(pause);
+	if (QueuedVQs.Count() > 0) {
+		QueuedVQs[0]->Pause(pause);
 	}
 }
 
 // FUNCTION: GAMEMD 0x005BF520
 bool Has_Ingame_Movies(void)
 {
-	return(IngameVQ.Count() > 0);
+	return(QueuedVQs.Count() > 0);
 }
 
 // FUNCTION: GAMEMD 0x005BF530

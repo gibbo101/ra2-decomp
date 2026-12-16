@@ -82,7 +82,7 @@ class LightSourceClass : public AbstractClass
 
 		bool IsEnabled;
 
-		static DynamicVectorClass<PendingCellClass *> PendingCells;
+		static DynamicVectorClass<PendingCellClass *> PendingQueue;
 
 	public:
 

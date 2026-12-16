@@ -532,7 +532,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 		SpecialDialog = SDLG_OPTIONS;
 	}
 
-	if (IngameVQ.Count() > 0 && RadarMode != 3 && RadarMode != 4) {
+	if (QueuedVQs.Count() > 0 && RadarMode != 3 && RadarMode != 4) {
 		SuspendedRadarMode = RadarMode;
 		Radar_Activate(4, 0);
 		unknown_14B8 = 0;
@@ -1941,15 +1941,15 @@ void RadarClass::Update_Transmission(void)
 			break;
 		case 1:
 			if (Is_Speech_Finished(TransmissionVox)) {
-				if (IngameVQ.Count()) {
+				if (QueuedVQs.Count()) {
 					AudioStreamerFadeOutAllStreams();
 				}
 				unknown_14B8 = 2;
 			}
 			break;
 		case 2:
-			if (IngameVQ.Count() == 0 || AudioStreamerAllFaded()) {
-				if (IngameVQ.Count()) {
+			if (QueuedVQs.Count() == 0 || AudioStreamerAllFaded()) {
+				if (QueuedVQs.Count()) {
 					Remove_Speech_Hold();
 					Movie_Audio_Suspend();
 				}
@@ -1971,7 +1971,7 @@ void RadarClass::Play_Movie(void)
 {
 	MovieHandle * movie = NULL;
 	bool hold = false;
-	bool has = IngameVQ.Count() > 0;
+	bool has = QueuedVQs.Count() > 0;
 	bool finished;
 
 	if (!unknown_bool_14BD && has) {
@@ -1986,7 +1986,7 @@ void RadarClass::Play_Movie(void)
 	}
 
 	if (has) {
-		if (IngameVQ.Count() > 0 && (movie = IngameVQ[0]) != NULL) {
+		if (QueuedVQs.Count() > 0 && (movie = QueuedVQs[0]) != NULL) {
 			if (movie->AdvanceFrame() == true) {
 				LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 			}
@@ -2001,10 +2001,10 @@ void RadarClass::Play_Movie(void)
 
 	if (finished == true) {
 		if (movie != NULL) {
-			IngameVQ.Delete(movie);
+			QueuedVQs.Delete(movie);
 			delete movie;
 		}
-		has = IngameVQ.Count() != 0;
+		has = QueuedVQs.Count() != 0;
 		if (has) {
 			DebugString("Radar: Next movie.\n");
 			unknown_14C0.EndLooping();

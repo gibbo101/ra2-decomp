@@ -322,7 +322,6 @@ IN_PLACE = {
     "modemhst.obj": (0x00ABF090, 0x00ABF110, 132),
     "radar.obj": (0x00B048A0, 0x00B04A3C, 428),
     "vein.obj": (0x00B1D250, 0x00B1D2F4, 164),
-    "vqa.obj": (0x00B45B10, 0x00B45BA5, 149),
 }
 
 

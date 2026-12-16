@@ -58,7 +58,7 @@ DynamicVectorClass<LightSourceClass *> LightSources;
 // _$E170
 // SYNTHETIC: GAMEMD 0x00554700 SYMBOL
 // _$E167
-DynamicVectorClass<LightSourceClass::PendingCellClass *> LightSourceClass::PendingCells;
+DynamicVectorClass<LightSourceClass::PendingCellClass *> LightSourceClass::PendingQueue;
 
 bool LightSourceClass::Recalc = true;
 
@@ -116,9 +116,9 @@ void LightSourceClass::Reset(void)
 		LightSources.Delete_Index(0);
 	}
 
-	while (PendingCells.Count() != 0) {
-		delete PendingCells[0];
-		PendingCells.Delete_Index(0);
+	while (PendingQueue.Count() != 0) {
+		delete PendingQueue[0];
+		PendingQueue.Delete_Index(0);
 	}
 
 	Recalc = true;
@@ -160,7 +160,7 @@ void LightSourceClass::ChangeLevels(int intensity, int red, int green, int blue,
 void LightSourceClass::Recalculate_Affected_Cells(bool defer)
 {
 	if (Recalc && Options.DetailLevel >= DetailLevel) {
-		if (defer && PendingCells.Count() != 0) {
+		if (defer && PendingQueue.Count() != 0) {
 			LightSourceClass::Process_Lighting(0, true);
 		}
 
@@ -178,7 +178,7 @@ void LightSourceClass::Recalculate_Affected_Cells(bool defer)
 
 					if (int(fastmath::sqrt(dist)) <= Visibility) {
 						if (defer) {
-							PendingCells.Add(new PendingCellClass(test_cell));
+							PendingQueue.Add(new PendingCellClass(test_cell));
 						} else {
 							Map[test_cell].Init_Drawer();
 						}
@@ -206,9 +206,9 @@ void LightSourceClass::Process_Lighting(int time_budget_ms, bool force)
 
 	_update_frames++;
 
-	if (PendingCells.Count() && !_commit_ready) {
+	if (PendingQueue.Count() && !_commit_ready) {
 		if (_pending_index <= 0) {
-			_pending_remaining = PendingCells.Count();
+			_pending_remaining = PendingQueue.Count();
 			_pending_index = _pending_remaining - 1;
 		}
 		for (; _pending_index >= 0; _pending_index--) {
@@ -218,18 +218,18 @@ void LightSourceClass::Process_Lighting(int time_budget_ms, bool force)
 				}
 			}
 
-			if (PendingCells[_pending_index]->Converter != NULL) {
+			if (PendingQueue[_pending_index]->Converter != NULL) {
 				_pending_remaining--;
 			} else {
 				LightConvertClass * drawer;
 				int intensity, ambient, brightness, tile_brightness, alt_brightness;
-				Map[PendingCells[_pending_index]->CellID].Pick_Drawer(drawer, intensity, ambient, brightness, tile_brightness, alt_brightness);
-				PendingCells[_pending_index]->Converter = drawer;
-				PendingCells[_pending_index]->Intensity = intensity;
-				PendingCells[_pending_index]->Ambient = ambient;
-				PendingCells[_pending_index]->Brightness = brightness;
-				PendingCells[_pending_index]->TileBrightness = tile_brightness;
-				PendingCells[_pending_index]->AltBrightness = alt_brightness;
+				Map[PendingQueue[_pending_index]->CellID].Pick_Drawer(drawer, intensity, ambient, brightness, tile_brightness, alt_brightness);
+				PendingQueue[_pending_index]->Converter = drawer;
+				PendingQueue[_pending_index]->Intensity = intensity;
+				PendingQueue[_pending_index]->Ambient = ambient;
+				PendingQueue[_pending_index]->Brightness = brightness;
+				PendingQueue[_pending_index]->TileBrightness = tile_brightness;
+				PendingQueue[_pending_index]->AltBrightness = alt_brightness;
 				_pending_remaining--;
 			}
 		}
@@ -242,12 +242,12 @@ void LightSourceClass::Process_Lighting(int time_budget_ms, bool force)
 
 	if (_commit_ready) {
 		if (force || time_left >= time_budget_ms - 1) {
-			for (int i = 0; i < PendingCells.Count(); i++) {
-				PendingCellClass * pending = PendingCells[i];
+			for (int i = 0; i < PendingQueue.Count(); i++) {
+				PendingCellClass * pending = PendingQueue[i];
 				Map[pending->CellID].Init_Drawer(pending->Converter, pending->Intensity, pending->Ambient, pending->Brightness, pending->TileBrightness, pending->AltBrightness);
 				delete pending;
 			}
-			PendingCells.Clear();
+			PendingQueue.Clear();
 			_commit_ready = false;
 			Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 		}

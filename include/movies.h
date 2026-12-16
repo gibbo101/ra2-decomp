@@ -192,4 +192,4 @@ class BinkMovieHandle : public MovieHandle
 		virtual void Blit(void);
 };
 
-extern DynamicVectorClass<MovieHandle *> IngameVQ;
+extern DynamicVectorClass<MovieHandle *> QueuedVQs;

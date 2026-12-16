@@ -399,8 +399,8 @@ void Serial_Call_Back(void)
 void Call_Back(void)
 {
 	Audio_Update();
-	if (IngameVQ.Count() > 0) {
-		MovieHandle * movie = IngameVQ[0];
+	if (QueuedVQs.Count() > 0) {
+		MovieHandle * movie = QueuedVQs[0];
 		if (movie != NULL) {
 			movie->Waiting();
 		}

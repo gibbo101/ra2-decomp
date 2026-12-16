@@ -100,7 +100,6 @@ RUNS = {
     "voc.obj": (8, 136, 0x00B1D358, 0x00B1D318),
     "walk.obj": (24, 88, 0x00B45BF8, 0x00B45BE8),
     "warhead.obj": (24, 72, 0x00B45C68, 0x00B45C58),
-    "waypoint.obj": (88, 120, 0x00B72654, 0x00B72620),
     "wdtcampaign.obj": (24, 88, 0x00B726B8, 0x00B726A8),
     "wdtgameoptions.obj": (24, 88, 0x00B727D8, 0x00B727C8),
     "wdthistory.obj": (24, 88, 0x00B72858, 0x00B72848),
@@ -149,7 +148,6 @@ ADDITIONAL_RUNS = {
     "rocket.obj": (8, 128, 0x00B04E28, 0x00B04E78),
     "rules.obj": (64, 88, 0x00B053A8, 0x00B05370),
     "sidebar.obj": (456, 1056, 0x00B0B518, 0x00B07DE0),
-    "waypoint.obj": (0, 80, 0x00B72638, 0x00B72608),
     "webbrowser.obj": (0, 32, 0x00B72CE0, 0x00B72CD8),
 }
 

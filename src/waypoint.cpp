@@ -51,22 +51,22 @@ DynamicVectorClass<WaypointPathClass *> WaypointPaths;
 // FUNCTION: GAMEMD 0x00763610
 const char *Waypoint_To_Name(WAYPOINT wp)
 {
-	static char _string[4];
+	static char wp_name[4];
 
 	if (wp == -1) {
-		_string[0] = '\0';
-		return(_string);
+		wp_name[0] = '\0';
+		return(wp_name);
 	}
 
 	const int num_chars = ('Z' - 'A') + 1;
 
 	if (wp < num_chars) {
-		wsprintf(_string, "%c", wp + 'A');
-		return(_string);
+		wsprintf(wp_name, "%c", wp + 'A');
+		return(wp_name);
 	}
 
-	wsprintf(_string, "%c%c", (wp / num_chars) + ('A' - 1), (wp % num_chars) + 'A');
-	return(_string);
+	wsprintf(wp_name, "%c%c", (wp / num_chars) + ('A' - 1), (wp % num_chars) + 'A');
+	return(wp_name);
 }
 
 // FUNCTION: GAMEMD 0x00763690

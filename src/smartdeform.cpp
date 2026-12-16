@@ -167,24 +167,24 @@ struct UndoInfoStruct {
 // _$E191
 // SYNTHETIC: GAMEMD 0x006B23F0 SYMBOL
 // _$E189
-DynamicVectorClass<UndoInfoStruct> UndoRecords;
+DynamicVectorClass<UndoInfoStruct> DeformUndoList;
 
 bool Commit_Deform_Grid(Cell center, bool forced);
 
 // FUNCTION: GAMEMD 0x006B2430
 void Record_Deform_Undo(const Point2D & point, int oldheight)
 {
-	UndoRecords.Add(UndoInfoStruct(point, oldheight));
+	DeformUndoList.Add(UndoInfoStruct(point, oldheight));
 }
 
 // FUNCTION: GAMEMD 0x006B24A0
 void Undo_Deform(void)
 {
-	for (int i = UndoRecords.Count() - 1; i >= 0; i--) {
-		DeformPointStruct & new_point = DeformPoints[UndoRecords[i].CellPoint.X + UndoRecords[i].CellPoint.Y * DeformPointWidth];
-		new_point.Height = UndoRecords[i].OldHeight;
+	for (int i = DeformUndoList.Count() - 1; i >= 0; i--) {
+		DeformPointStruct & new_point = DeformPoints[DeformUndoList[i].CellPoint.X + DeformUndoList[i].CellPoint.Y * DeformPointWidth];
+		new_point.Height = DeformUndoList[i].OldHeight;
 	}
-	UndoRecords.Clear();
+	DeformUndoList.Clear();
 }
 
 // FUNCTION: GAMEMD 0x006B2520
@@ -694,7 +694,7 @@ bool Ripple_Deform_Points(Point2D start_point, int general_direction, bool force
 // FUNCTION: GAMEMD 0x006B3CD0
 bool Deform_Cell(Cell original_cell, int general_direction, bool forced, int point_mask)
 {
-	UndoRecords.Clear();
+	DeformUndoList.Clear();
 
 	Init_Deform_Grid(original_cell, forced);
 
@@ -741,7 +741,7 @@ bool Deform_Cell(Cell original_cell, int general_direction, bool forced, int poi
 // FUNCTION: GAMEMD 0x006B3E60
 bool Deform_Cell_RMG(Cell original_cell, int general_direction, bool forced, int point_mask)
 {
-	UndoRecords.Clear();
+	DeformUndoList.Clear();
 
 	int new_point_mask = point_mask & 3;
 	new_point_mask |= (point_mask & 4) ? 8 : 0;

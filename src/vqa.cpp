@@ -66,7 +66,7 @@ long __cdecl VQAMemoryHandler(VQAHandle * vqa, long action, void * buffer, long 
 // _$E76
 // SYNTHETIC: GAMEMD 0x007591C0 SYMBOL
 // _$E74
-DynamicVectorClass<MovieHandle *> IngameVQ;
+DynamicVectorClass<MovieHandle *> QueuedVQs;
 
 extern int MessageLoopCount;
 int __fastcall Peek_Windows_Message(MSG *msg, HWND wnd, UINT min, UINT max, UINT flags);
