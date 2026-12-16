@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "vox.h"
+#include "shapipe.h"
 #include "conquer.h"
 #include "geometry.h"
 #include "globals.h"
@@ -24,7 +25,6 @@
 #include "infatype.h"
 #include "movie.h"
 #include "scheme.h"
-#include "shapipe.h"
 #include "side.h"
 #include "target.h"
 #include "theme.h"

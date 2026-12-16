@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "globals.h"
+#include "ccfile.h"
 #include "ccini.h"
 #include "_rules.h"
 #include <cstdio>
@@ -12,7 +13,6 @@
 #include "geometry.h"
 #include "mpcoop.h"
 #include "windlg.h"
-#include "ccfile.h"
 #include "session.h"
 #include "scenario.h"
 #include "house.h"
@@ -33,33 +33,33 @@
 #include "stringtable.h"
 
 // SYNTHETIC: GAMEMD 0x005C10F0 SYMBOL
-// _$E10
+// _$E14
 // SYNTHETIC: GAMEMD 0x005C1120 SYMBOL
-// _$E13
+// _$E17
 // SYNTHETIC: GAMEMD 0x005C1140 SYMBOL
-// _$E16
+// _$E20
 // SYNTHETIC: GAMEMD 0x005C1160 SYMBOL
-// _$E19
+// _$E23
 // SYNTHETIC: GAMEMD 0x005C1180 SYMBOL
-// _$E22
+// _$E26
 // SYNTHETIC: GAMEMD 0x005C11A0 SYMBOL
-// _$E25
+// _$E29
 // SYNTHETIC: GAMEMD 0x005C11C0 SYMBOL
-// _$E28
+// _$E32
 // SYNTHETIC: GAMEMD 0x005C1200 SYMBOL
-// _$E31
+// _$E35
 // SYNTHETIC: GAMEMD 0x005C1230 SYMBOL
-// _$E34
+// _$E38
 // SYNTHETIC: GAMEMD 0x005C1260 SYMBOL
-// _$E37
+// _$E41
 // SYNTHETIC: GAMEMD 0x005C1290 SYMBOL
-// _$E40
+// _$E44
 // SYNTHETIC: GAMEMD 0x005C12A0 SYMBOL
-// _$E43
+// _$E47
 // SYNTHETIC: GAMEMD 0x005C12C0 SYMBOL
-// _$E46
+// _$E50
 // SYNTHETIC: GAMEMD 0x005C12E0 SYMBOL
-// _$E49
+// _$E53
 
 extern int DAT_008316A4;
 void __fastcall Fill_Side_Combos(HWND dialog);

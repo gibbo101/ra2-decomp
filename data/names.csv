@@ -2384,9 +2384,9 @@ address,name,symbol,evidence
 0x00ABF368,RECT_NONE,src/movies.cpp::_RECT_NONE,Matched initializer _$E2 in src/movies.cpp initializes it; 4 references in 1 matched function agree
 0x00ABF380,DIAG_TILE_LEPTONS,src/movies.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E9 in src/movies.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF3F0,LEVEL_LEPTON_H,src/movies.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/movies.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABF420,DIAG_TILE_LEPTONS,src/mpcoop.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/mpcoop.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABF498,LEVEL_LEPTON_H,src/mpcoop.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mpcoop.cpp initializes it; 4 references in 4 matched functions agree
-0x00ABF408,RECT_NONE,src/mpcoop.cpp::_RECT_NONE,Matched initializer _$E49 in src/mpcoop.cpp initializes it; 4 references in 1 matched function agree
+0x00ABF420,DIAG_TILE_LEPTONS,src/mpcoop.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E14 in src/mpcoop.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABF498,LEVEL_LEPTON_H,src/mpcoop.cpp::_LEVEL_LEPTON_H,Matched initializer _$E32 in src/mpcoop.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABF408,RECT_NONE,src/mpcoop.cpp::_RECT_NONE,Matched initializer _$E53 in src/mpcoop.cpp initializes it; 4 references in 1 matched function agree
 0x00ABF4A8,RECT_NONE,src/mpfreeforall.cpp::_RECT_NONE,Matched initializer _$E41 in src/mpfreeforall.cpp initializes it; 4 references in 1 matched function agree
 0x00ABF4C0,DIAG_TILE_LEPTONS,src/mpfreeforall.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/mpfreeforall.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF518,LEVEL_LEPTON_H,src/mpfreeforall.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/mpfreeforall.cpp initializes it; 4 references in 4 matched functions agree
@@ -3228,8 +3228,8 @@ address,name,symbol,evidence
 0x00ABF3B0,COORD_NONE,src/movies.cpp::_COORD_NONE,Matched initializer _$E42 in src/movies.cpp initializes it; 3 references in 1 matched function agree
 0x00ABF3D8,ISO_TILE_CENTER_PT,src/movies.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E45 in src/movies.cpp initializes it; 3 references in 1 matched function agree
 0x007EE270,ONE_RAD,src/mpcoop.cpp::_ONE_RAD,Its 8 initial bytes in src/mpcoop.cpp equal the exe's here; src/mpcoop.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x00ABF438,COORD_NONE,src/mpcoop.cpp::_COORD_NONE,Matched initializer _$E35 in src/mpcoop.cpp initializes it; 3 references in 1 matched function agree
-0x00ABF480,ISO_TILE_CENTER_PT,src/mpcoop.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E38 in src/mpcoop.cpp initializes it; 3 references in 1 matched function agree
+0x00ABF438,COORD_NONE,src/mpcoop.cpp::_COORD_NONE,Matched initializer _$E47 in src/mpcoop.cpp initializes it; 3 references in 1 matched function agree
+0x00ABF480,ISO_TILE_CENTER_PT,src/mpcoop.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E50 in src/mpcoop.cpp initializes it; 3 references in 1 matched function agree
 0x007EE418,ONE_RAD,src/mpfreeforall.cpp::_ONE_RAD,Its 8 initial bytes in src/mpfreeforall.cpp equal the exe's here; src/mpfreeforall.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00ABF4D8,COORD_NONE,src/mpfreeforall.cpp::_COORD_NONE,Matched initializer _$E35 in src/mpfreeforall.cpp initializes it; 3 references in 1 matched function agree
 0x00ABF500,ISO_TILE_CENTER_PT,src/mpfreeforall.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E38 in src/mpfreeforall.cpp initializes it; 3 references in 1 matched function agree
@@ -4155,10 +4155,10 @@ address,name,symbol,evidence
 0x00ABF388,RADIANS_60,src/movies.cpp::_RADIANS_60,Matched initializer _$E21 in src/movies.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF360,ANGLE_90,src/movies.cpp::_ANGLE_90,Matched initializer _$E24 in src/movies.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF378,CELL_NONE,src/movies.cpp::_CELL_NONE,Matched initializer _$E39 in src/movies.cpp initializes it; 2 references in 1 matched function agree
-0x00ABF490,MAP_PIXEL_SIZE,src/mpcoop.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E5 in src/mpcoop.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABF428,RADIANS_60,src/mpcoop.cpp::_RADIANS_60,Matched initializer _$E14 in src/mpcoop.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABF400,ANGLE_90,src/mpcoop.cpp::_ANGLE_90,Matched initializer _$E17 in src/mpcoop.cpp initializes it; 2 references in 2 matched functions agree
-0x00ABF418,CELL_NONE,src/mpcoop.cpp::_CELL_NONE,Matched initializer _$E32 in src/mpcoop.cpp initializes it; 2 references in 1 matched function agree
+0x00ABF490,MAP_PIXEL_SIZE,src/mpcoop.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E17 in src/mpcoop.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABF428,RADIANS_60,src/mpcoop.cpp::_RADIANS_60,Matched initializer _$E26 in src/mpcoop.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABF400,ANGLE_90,src/mpcoop.cpp::_ANGLE_90,Matched initializer _$E29 in src/mpcoop.cpp initializes it; 2 references in 2 matched functions agree
+0x00ABF418,CELL_NONE,src/mpcoop.cpp::_CELL_NONE,Matched initializer _$E44 in src/mpcoop.cpp initializes it; 2 references in 1 matched function agree
 0x00ABF510,MAP_PIXEL_SIZE,src/mpfreeforall.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E5 in src/mpfreeforall.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF4C8,RADIANS_60,src/mpfreeforall.cpp::_RADIANS_60,Matched initializer _$E14 in src/mpfreeforall.cpp initializes it; 2 references in 2 matched functions agree
 0x00ABF4A0,ANGLE_90,src/mpfreeforall.cpp::_ANGLE_90,Matched initializer _$E17 in src/mpfreeforall.cpp initializes it; 2 references in 2 matched functions agree
@@ -5500,11 +5500,11 @@ address,name,symbol,evidence
 0x00ABF3C0,TILE_DIAGONAL_RAMP_RAD,src/movies.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E33 in src/movies.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABF3E4,BRIDGE_LEPTON_HEIGHT,src/movies.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E36 in src/movies.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EE268,ISO_TILE_SIZE,src/mpcoop.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/mpcoop.cpp equal the exe's here; src/mpcoop.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x00ABF458,MAP_LEPTON_SIZE,src/mpcoop.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E8 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF450,ISO_ANGLE_Z,src/mpcoop.cpp::_ISO_ANGLE_Z,Matched initializer _$E11 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF430,AXIS_RAMP_RAD,src/mpcoop.cpp::_AXIS_RAMP_RAD,Matched initializer _$E23 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF448,TILE_DIAGONAL_RAMP_RAD,src/mpcoop.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E26 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABF48C,BRIDGE_LEPTON_HEIGHT,src/mpcoop.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF458,MAP_LEPTON_SIZE,src/mpcoop.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E20 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF450,ISO_ANGLE_Z,src/mpcoop.cpp::_ISO_ANGLE_Z,Matched initializer _$E23 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF430,AXIS_RAMP_RAD,src/mpcoop.cpp::_AXIS_RAMP_RAD,Matched initializer _$E35 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF448,TILE_DIAGONAL_RAMP_RAD,src/mpcoop.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E38 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
+0x00ABF48C,BRIDGE_LEPTON_HEIGHT,src/mpcoop.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E41 in src/mpcoop.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EE410,ISO_TILE_SIZE,src/mpfreeforall.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/mpfreeforall.cpp equal the exe's here; src/mpfreeforall.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00ABF4F8,MAP_LEPTON_SIZE,src/mpfreeforall.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E8 in src/mpfreeforall.cpp initializes it; 1 reference in 1 matched function agrees
 0x00ABF4F0,ISO_ANGLE_Z,src/mpfreeforall.cpp::_ISO_ANGLE_Z,Matched initializer _$E11 in src/mpfreeforall.cpp initializes it; 1 reference in 1 matched function agrees
