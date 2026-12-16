@@ -703,3 +703,5 @@ void BitFont::Init(void)
 
 // SYNTHETIC: GAMEMD 0x00434A40
 // ??_GBitFont@@UAEPAXI@Z
+
+BitText * BitText::Instance;

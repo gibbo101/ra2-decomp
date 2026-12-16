@@ -749,7 +749,7 @@ address,name,symbol,evidence
 0x004335E0,Bit_Stuff,,"same function as Red Alert 2 1.006 0x00430DA0 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x004336C0,Bit_Unstuff,,"same function as Red Alert 2 1.006 0x00430E80 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00433770,Bit_Unstuff_String,,"same function as Red Alert 2 1.006 0x00430F30 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
-0x0089C490,BinkVolume,,"same global as Red Alert 2 1.006 0x0084E9A8 (inferred: referenced by matched src/bfiofile2.cpp (5 referen), which RedAlert2 rebuilds byte for byte"
+0x0089C490,BinkVoiceVolume,,Inferred Bink voice volume cache at RA2 1.006 0x0084E9A8. The five references in bfiofile2.cpp copy and compare Options.VoiceVolume for BinkSetVolume.
 0x00AA0430,MessageLoopCount,,"same global as Red Alert 2 1.006 0x00A52298 (inferred: referenced by matched src/msgloop.cpp (10 referenc), which RedAlert2 rebuilds byte for byte"
 0x0053E770,Peek_Windows_Message,,"same function as Red Alert 2 1.006 0x00522ED0 (inferred: referenced by matched src/msgloop.cpp (7 reference), which RedAlert2 rebuilds byte for byte"
 0x0053E730,Get_Windows_Message,,"same function as Red Alert 2 1.006 0x00522E90 (inferred: referenced by matched src/msgloop.cpp (4 reference), which RedAlert2 rebuilds byte for byte"
@@ -2171,6 +2171,8 @@ address,name,symbol,evidence
 0x008A0F40,LEVEL_LEPTON_H,src/effects.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/effects.cpp initializes it; 4 references in 4 matched functions agree
 0x008A0ED0,RECT_NONE,src/effects.cpp::_RECT_NONE,Matched initializer _$E41 in src/effects.cpp initializes it; 4 references in 1 matched function agree
 0x008A0F48,RECT_NONE_2,src/effects.cpp::_RECT_NONE_2,Matched initializer _$E44 in src/effects.cpp initializes it; 4 references in 1 matched function agree
+0x008A0F58,CreditsBackgroundSurface,?CreditsBackgroundSurface@@3PAVSurface@@A,Show_Who_Was_Responsible allocates the credits surface at 0x004C3E30. The draw routine at 0x004C3D00 passes it to PrintTextFixedLength.
+0x008A0F5C,ExpandedLine,src/egos.cpp::_ExpandedLine,Show_Who_Was_Responsible at 0x004C3E30 expands the string labels of a credits line here before constructing the EgoClass.
 0x008A3760,RECT_NONE,src/egos.cpp::_RECT_NONE,Matched initializer _$E6 in src/egos.cpp initializes it; 4 references in 1 matched function agree
 0x008A3798,CELL_LEPTON_DIAG,src/emember.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/emember.cpp initializes it; 4 references in 4 matched functions agree
 0x008A3810,LEVEL_LEPTON_H,src/emember.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/emember.cpp initializes it; 4 references in 4 matched functions agree
@@ -6510,7 +6512,7 @@ address,name,symbol,evidence
 0x00ABDE48,MapClass::Build_Reachable_Subzones::_subzone_flood_visited,src/map.cpp::_?_subzone_flood_visited@?1??Build_Reachable_Subzones@MapClass@@QAE_NPAVCellClass@@HAAV?$DynamicVectorClass@G@@PBVFootClass@@@Z@4PAY07DA,meastes names the twin's object MapClass::Build_Reachable_Subzones::_subzone_flood_visited at RA2 1.006 0x00A6FBF0: 0x005840C0 and its mutual twin 0x00565EB0 (shape 0.99) read it at the aligned instruction; 5 references in 1 matched functions agree
 0x00ABE2F0,RECT_NONE,src/mapgen.cpp::_RECT_NONE,meastes names the twin's object RECT_NONE at RA2 1.006 0x00A70080: 0x0059B940 and its mutual twin 0x0057D120 (shape 0.96) read it at the aligned instruction (2 function pairs); 12 references in 3 matched functions agree
 0x00ABFB98,MSVQAnim::Get_Rect::$S15,src/msanim.cpp::_?$S15@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4EA,meastes names the twin's object MSVQAnim::Get_Rect::$S18 at RA2 1.006 0x00A71800: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 2 references in 1 matched functions agree
-0x00ABFBA0,MSVQAnim::Get_Rect::_rect_none,src/msanim.cpp::_?_rect_none@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4V3@A,meastes names the twin's object MSVQAnim::Get_Rect::_rect_none at RA2 1.006 0x00A71818: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 5 references in 1 matched functions agree
+0x00ABFBA0,MSVQAnim::Get_Rect::empty_rect,src/msanim.cpp::_?empty_rect@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4V3@A,meastes names the twin's object MSVQAnim::Get_Rect::_rect_none at RA2 1.006 0x00A71818: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 5 references in 1 matched functions agree
 0x00B1D010,UnitClass::Goto_Clear_Spot::_offsets,src/unit.cpp::_?_offsets@?P@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4PAVCell@@A,38 exact relocation sites agree with the existing src/unit.cpp binding at this address.
 0x00ABFD70,Game_Modes::$S128,src/multiplayer.cpp::_?$S128@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,33 exact relocation sites agree with the existing src/multiplayer.cpp binding at this address.
 0x00AC1548,OverlayClass::Mark::$S141,src/overlay.cpp::_?$S141@?EA@??Mark@OverlayClass@@UAE_NW4MarkType@@@Z@4EA,8 exact relocation sites agree with the existing src/overlay.cpp binding at this address.
