@@ -9,8 +9,8 @@
 #include <cstdio>
 #include "rules.h"
 #include "geometry.h"
-#include "windlg.h"
 #include "mpcoop.h"
+#include "windlg.h"
 #include "ccfile.h"
 #include "ccini.h"
 #include "session.h"

@@ -4,9 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "_palette.h"
 #include "geometry.h"
+#include "ini.h"
+#include "target.h"
 #include "rules.h"
+#include "_palette.h"
 #include "_rules.h"
 #include "_warhead.h"
 #include "_weapon.h"
