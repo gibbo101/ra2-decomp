@@ -60,12 +60,12 @@
 #include "stringtable.h"
 
 extern int DAT_00B0B504;
-bool DAT_00AC4E78;
+
 #include "_tooltip.h"
 #include "cctooltip.h"
 
-
-void const * PowerClass::PowerPipShape;
+void const * PowerClass::PowerPipShape = NULL;
+bool OwnPowerPipShape = false;
 
 // FUNCTION: GAMEMD 0x0063F6B0
 PowerClass::PowerClass(void) :
@@ -110,16 +110,16 @@ void PowerClass::One_Time(void)
 void PowerClass::Init_For_House(void)
 {
 	BASECLASS::Init_For_House();
-	PowerPipShape = FileSystem::LoadWholeFileEx("POWERP.SHP", DAT_00AC4E78);
+	PowerPipShape = FileSystem::LoadWholeFileEx("POWERP.SHP", OwnPowerPipShape);
 }
 
 // FUNCTION: GAMEMD 0x0063F7E0
 void PowerClass::DisposeOfArt(void)
 {
 	BASECLASS::DisposeOfArt();
-	if (DAT_00AC4E78) {
+	if (OwnPowerPipShape) {
 		delete [] (char *)PowerPipShape;
-		DAT_00AC4E78 = false;
+		OwnPowerPipShape = false;
 	}
 }
 
@@ -441,11 +441,11 @@ void PowerClass::Reposition_Sidebar(void)
 // FUNCTION: GAMEMD 0x00640450
 char const * PowerClass::Help_Text(int id)
 {
-	static wchar_t _str[128];
+	static wchar_t power_help_text[128];
 
 	if (id == GADGET_POWER) {
-		swprintf(_str, StringTable::LoadString("TXT_POWER_DRAIN", NULL, "D:\\ra2mdpost\\Power.CPP", 670), PlayerPtr->Power, PlayerPtr->Drain);
-		return((char const *)_str);
+		swprintf(power_help_text, StringTable::LoadString("TXT_POWER_DRAIN", NULL, "D:\\ra2mdpost\\Power.CPP", 670), PlayerPtr->Power, PlayerPtr->Drain);
+		return((char const *)power_help_text);
 	}
 
 	return(BASECLASS::Help_Text(id));

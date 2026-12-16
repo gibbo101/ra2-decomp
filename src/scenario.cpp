@@ -159,7 +159,7 @@ void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
 #include "audattr.h"
 extern AudioAttribs * AudioGroupAttribs1;
 int DAT_0083D834 = 16384;
-bool DAT_00B054CC;
+bool WasInputLocked = false;
 extern int ScenarioInputUnlockFrame;
 extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
@@ -171,7 +171,7 @@ void __fastcall Pause_Ingame_Movie(bool pause);
 // _$E279
 // SYNTHETIC: GAMEMD 0x006832B0 SYMBOL
 // _$E277
-CDTimerClass<SystemTimerClass> ScenUnusedTimer;
+CDTimerClass<SystemTimerClass> UnusedScenarioTimer;
 
 // FUNCTION: GAMEMD 0x006832C0
 ScenarioClass::ScenarioClass(void)
@@ -523,8 +523,8 @@ void __fastcall Hold_Scenario(int seconds)
 			Scen->ElapsedTimer.Stop();
 		}
 
-		DAT_00B054CC = Scen->IsInputLocked;
-		if (!DAT_00B054CC) {
+		WasInputLocked = Scen->IsInputLocked;
+		if (!WasInputLocked) {
 			Lock_Scenario_Input();
 		}
 	}
@@ -542,7 +542,7 @@ void Release_Scenario(void)
 		return;
 	}
 
-	if (!DAT_00B054CC) {
+	if (!WasInputLocked) {
 		Unlock_Scenario_Input();
 	}
 

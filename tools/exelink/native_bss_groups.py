@@ -81,7 +81,6 @@ RUNS = {
     "rocket2.obj": (1136, 1160, 0x00B05328, 0x00B052F0),
     "rules.obj": (0, 64, 0x00B05388, 0x00B05390),
     "saveload.obj": (64, 88, 0x00B05430, 0x00B053F8),
-    "scenario.obj": (16, 144, 0x00B05440, 0x00B05470),
     "sidebar.obj": (32, 328, 0x00B0B4E8, 0x00B0B310),
     "startup.obj": (0, 160, 0x00B0BCB8, 0x00B0BC88),
     "tab.obj": (0, 3048, 0x00B0C1AC, 0x00B0C1B8, 0x00B0CB70),
