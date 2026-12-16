@@ -1,18 +1,17 @@
 # SPDX-License-Identifier: MIT
-"""Verify the writable Diplomacy table with the Progress type change, keeping MapGen and Particle
-together and separating double literals only where retail operands prove their use."""
+"""Check the Diplomacy table and restore the Progress and MapGen contributions."""
 import struct
 
 from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32
 from native_comdats import reorder
-from native_control_layout import ordinary
+from native_control_layout import complete_mapgen, ordinary
 from native_readonly_literals import (MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS, incoming,
                                       read_scalar, resize_readonly, verified_operand)
 from native_rules_data import replace_section, section_by_name
 from place_reconstructed import Object
 
 
-MEMBERS = ("abstract.obj", "mapgen.obj", "particle.obj", "partsys.obj", "progress.obj", "radar.obj")
+MEMBERS = ("abstract.obj", "mapgen.obj", "progress.obj", "radar.obj")
 # (table, dialog operands, update operands). The dialog skips entry 0
 # and walks the two checkbox arrays to their one-past-the-end pointers.
 CONTROLS = (
@@ -25,9 +24,6 @@ CONTROLS = (
 )
 DIALOG = "?Diplomacy_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z"
 UPDATE = "?FUN_00658330@RadarClass@@QAEXPAUHWND__@@HPAVHouseClass@@@Z"
-FIRE = "?Fire_Behavior_AI@ParticleClass@@QAEXXZ"
-GAS = "?Gas_Motion_AI@ParticleClass@@QAEXXZ"
-SMOKE = "?Smoke_AI@ParticleSystemClass@@AAEXXZ"
 
 
 def check_addends(obj, section, boundaries, *, one_past=False):
@@ -136,25 +132,6 @@ def separate(obj, section, offset, entry, starts, read):
     return existing[2]
 
 
-def particle(obj, systems, starts, read):
-    """The Particle vtables separate the divisor from the three motion scales."""
-    scales = ((obj, FIRE, 0x0062CB5B, 0, "?ParticleFireStep@@3NB"),
-              (obj, GAS, 0x0062D4D8, 8, "?ParticleGasLevelScale@@3NB"),
-              (systems, SMOKE, 0x0062F1CC, 16, "_SmokeSpeedDecay"))
-    for owner, base, size, labels in (
-            (obj, 0x007EF900, 20, [(16, "?ParticleFireDivisor@@3HB")]),
-            (systems, 0x007EFB40, 44, [(offset, name) for _, _, _, offset, name in scales])):
-        section = section_by_name(owner, ".rdata")
-        symbols = {(s.value, s.name) for s in ordinary(owner, section, size)}
-        if (section.flags != 0x40400040 or section.relocs or section.data != read(base, size)
-                or not symbols.issuperset(labels)):
-            raise ValueError("unexpected Particle storage")
-    for owner, function, operand, offset, name in scales:
-        site = verified_operand(owner, function, operand, 0x007EFB40 + offset, name, starts, read)
-        if not site or incoming(owner, name) != {site}:
-            raise ValueError("unexpected Particle scale reference")
-
-
 ROAD = "?Find_Dirt_Road_Tile@MapGeneratorClass@@SI_NW4FacingType@@ABVCell@@HAAW4IsometricTileType@@AAV3@AAH@Z"
 
 
@@ -202,7 +179,7 @@ def vegetation(obj, read):
 def mapgen(obj, starts, read):
     section = section_by_name(obj, ".rdata")
     size = len(section.data)
-    if size == 564 and not section.relocs and section.data == read(0x007ED620, 564):
+    if complete_mapgen(section, read):
         return vegetation(obj, read)
     if size not in (344, 352) or section.flags != 0x40400040:
         raise ValueError("unexpected MapGen data")
@@ -341,12 +318,11 @@ def stage(objects, out, rows, read):
     members = [p for p in objects if p.name in MEMBERS]
     if tuple(p.name for p in members) != MEMBERS:
         return objects
-    abstract, gen, particles, systems, progress, controls = members
+    abstract, gen, progress, controls = members
     starts = {r["symbol"]: r["address"] for r in rows}
     try:
         panel = Object(controls.read_bytes())
         radar(panel, starts, read)
-        particle(Object(particles.read_bytes()), Object(systems.read_bytes()), starts, read)
         result = {progress: screen_base(progress.read_bytes(), abstract.read_bytes(), read),
                   gen: mapgen(Object(gen.read_bytes()), starts, read)}
     except (KeyError, ValueError):

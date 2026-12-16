@@ -127,12 +127,16 @@ def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_
     name = "??_C@_0L@HLOI@SHROUD?4SHP?$AA@"
     donor = obj.coff.sections[private.section - 1]
     host = obj.coff.sections[shared.section - 1]
-    if (donor.name != ".data" or host.name != ".data" or donor.flags & SCN_LNK_COMDAT
+    if (donor.name not in (".data", ".rdata") or host.name != ".data" or donor.flags & SCN_LNK_COMDAT
             or not host.flags & SCN_LNK_COMDAT or donor.number == host.number
             or donor.data != b"FOG.SHP\0SHROUD.SHP\0" or host.data != donor.data[:8]
             or shared.value or private.value or donor.relocs or host.relocs
             or obj.lines[donor.number - 1] or obj.lines[host.number - 1]
             or read_retail(0x0081CE10, 19) != donor.data):
+        return
+    if donor.name == ".rdata" and not any(
+            s.name == ".data" and len(s.data) == 1136 and s.data == read_retail(0x0081C900, 1136)
+            for s in obj.coff.sections):
         return
     site = verified_operand(obj, function, 0x0047EFF2, 0x0081CE18, name, starts, read_retail)
     if site is None:
