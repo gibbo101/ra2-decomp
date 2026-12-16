@@ -6,10 +6,9 @@ from collections import defaultdict
 from itertools import groupby
 
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import (CLASS_STATIC, CLASS_WEAK_EXTERNAL, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
+from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
                      read_symbols, section_alignment)
 import paths
-from native_retire import discard
 from verify_vtable import load_pe
 
 
@@ -160,83 +159,6 @@ def reorder(data, obj, groups):
     return bytes(out)
 
 
-OWNERDRAW_TAIL = (0x00624460, 0x00625AB0)
-UNUSED_WIN_NODES = frozenset({
-    "??0?$DNode@PAUHWND__@@UWinData@OwnerDraw@@@@QAE@XZ",
-    "??1?$DNode@PAUHWND__@@UWinData@OwnerDraw@@@@QAE@XZ",
-})
-
-
-def retire_unused_nodes(data, obj):
-    """Omit the unused WinData node helpers together with their debug COMDATs."""
-    nodes = [s for s in obj.symbols if s.name in UNUSED_WIN_NODES]
-    if {s.name for s in nodes} != UNUSED_WIN_NODES or len(nodes) != len(UNUSED_WIN_NODES):
-        return None
-    if any(s.section <= 0 or s.value != 0 or s.storage != STORAGE_EXTERNAL for s in nodes):
-        return None
-    roots = {s.section for s in nodes}
-    external = {s.index for s in obj.symbols if s.section in roots and s.storage == STORAGE_EXTERNAL}
-    if (len(roots) != len(nodes) or external != {s.index for s in nodes}
-            or any(not obj.sections[n - 1].flags & SCN_LNK_COMDAT for n in roots)):
-        return None
-    if any(name.encode("latin-1") in sec.data for name in UNUSED_WIN_NODES
-           for sec in obj.sections if sec.name == ".drectve"):
-        return None
-
-    table, = struct.unpack_from("<I", data, 8)
-    symbols = read_symbols(data)
-    retired = set(roots)
-    for index, name, value, section, storage, aux in symbols:
-        at = table + 18 * index
-        if (section > 0 and not value and storage == CLASS_STATIC and aux == 1
-                and name == obj.sections[section - 1].name and data[at + 32] == 5):
-            parent, = struct.unpack_from("<h", data, at + 30)
-            if parent in roots:
-                if not name.startswith(".debug$"):
-                    return None
-                retired.add(section)
-    if any(obj.by_index[r.symbol].section in retired for sec in obj.sections
-           if sec.number not in retired for r in sec.relocs):
-        return None
-    for index, _, _, _, storage, aux in symbols:
-        if storage == CLASS_WEAK_EXTERNAL and aux:
-            target, = struct.unpack_from("<I", data, table + 18 * (index + 1))
-            fallback = obj.by_index.get(target)
-            if fallback is None or fallback.section in retired:
-                return None
-
-    return discard(data, retired)
-
-
-def order_ownerdraw_tail(data, obj, entries, text, base):
-    """Require a complete adjacent run before moving the specialised OwnerDraw COMDATs."""
-    start, end = OWNERDRAW_TAIL
-    targets = {name: [(a, width) for a, width in rows if start <= a < end]
-               for name, rows in entries.items() if any(start <= a < end for a, _ in rows)}
-    confirmed = {}
-    for sym, section, first, last in obj.functions():
-        if sym.name not in targets or first or last != len(section.data):
-            continue
-        slot = retail_slot(data, section, targets[sym.name], text, base)
-        if slot:
-            if sym.name in confirmed:
-                return data
-            confirmed[sym.name] = section.number, slot
-    if not confirmed or confirmed.keys() != targets.keys():
-        return data
-    ordered = sorted(confirmed.values(), key=lambda item: item[1][0])
-    cursor = start
-    for _, (address, width, _) in ordered:
-        if address != cursor:
-            return data
-        cursor += width
-    if cursor != end:
-        return data
-    ordered_data = reorder(data, obj, [[section for section, _ in ordered]])
-    retired = retire_unused_nodes(ordered_data, CoffObject(ordered_data))
-    return data if retired is None else retired
-
-
 def stage(objects, objdir, out, rows):
     if not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
@@ -251,7 +173,6 @@ def stage(objects, objdir, out, rows):
             by_source[key][row["symbol"]].append((row["address"], row["size"]))
 
     staged, earlier = [], {}
-    unused_names = tuple(name.encode("latin-1") for name in UNUSED_WIN_NODES)
     for path in objects:
         relative = path.relative_to(objdir).as_posix() if path.is_relative_to(objdir) else None
         data = path.read_bytes()
@@ -261,13 +182,6 @@ def stage(objects, objdir, out, rows):
             entries = by_source.get(relative, {})
             groups = list(order_groups(data, obj, entries, text, base, earlier))
             reordered = reorder(data, obj, groups) if groups else data
-            if relative == "src/ownrdraw.obj":
-                tail_ordered = order_ownerdraw_tail(reordered, CoffObject(reordered), entries, text, base)
-                if tail_ordered != reordered and not any(
-                    any(name in contents for name in unused_names)
-                    for contents in (other.read_bytes() for other in objects if other != path)
-                ):
-                    reordered = tail_ordered
             if reordered != data:
                 path = out / "ordered-comdats" / relative
                 path.parent.mkdir(parents=True, exist_ok=True)

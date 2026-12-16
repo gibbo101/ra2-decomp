@@ -6658,14 +6658,11 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 LRESULT CALLBACK OwnerDraw::SysListViewHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	WNDPROC original = NULL;
-	WNDPROC *found = NULL;
 	OwnerDraw::WinData *data = NULL;
 	RECT display;
 	RECT client;
 
-	if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-		original = *found;
-	}
+	OwnerDraw::DialogProcs.getValue(window, original);
 	Get_Display_Rect(window, &display);
 	GetClientRect(window, &client);
 	OwnerDraw::Dialogs.getPointer(window, &data);
@@ -6701,10 +6698,7 @@ extern RGBClass DAT_00B0FA94;
 LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	WNDPROC original = NULL;
-	WNDPROC *found = NULL;
-	if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-		original = *found;
-	}
+	OwnerDraw::DialogProcs.getValue(window, original);
 
 	RECT drect;
 	memset(&drect, 0, sizeof(drect));
@@ -7184,10 +7178,7 @@ static inline int Copy_Wide_Text(wchar_t *dest, wchar_t const *source, unsigned 
 LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	WNDPROC proc = NULL;
-	WNDPROC *found = NULL;
-	if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-		proc = *found;
-	}
+	OwnerDraw::DialogProcs.getValue(window, proc);
 
 	OwnerDraw::WinData *data = Find_Data(window);
 	if (data == NULL) {
@@ -7375,10 +7366,7 @@ LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam
 int __fastcall FUN_006149B0(HWND window, wchar_t *out, int size, int *cursor)
 {
 	WNDPROC proc = NULL;
-	WNDPROC *found = NULL;
-	if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-		proc = *found;
-	}
+	OwnerDraw::DialogProcs.getValue(window, proc);
 	char buffer[0x400];
 	DWORD sel_start;
 	DWORD sel_end;
@@ -8011,10 +7999,7 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 
 call_original:
 	WNDPROC proc = NULL;
-	WNDPROC *found = NULL;
-	if (DialogProcs.getPointer(window, &found) && found) {
-		proc = *found;
-	}
+	DialogProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 }
 
@@ -8112,10 +8097,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 
 	case OD_SUBCLASSED: {
 		WNDPROC proc = NULL;
-		WNDPROC *found = NULL;
-		if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-			proc = *found;
-		}
+		OwnerDraw::DialogProcs.getValue(window, proc);
 		data->CheckBox.checkState = CallWindowProc(proc, window, BM_GETCHECK, 0, 0);
 		break;
 	}
@@ -8150,10 +8132,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 	}
 
 	WNDPROC proc = NULL;
-	WNDPROC *found = NULL;
-	if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-		proc = *found;
-	}
+	OwnerDraw::DialogProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 	}
 	return 0;
@@ -8329,10 +8308,7 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 	case WM_LBUTTONUP: {
 		LockWindowUpdate(GetParent(window));
 		WNDPROC proc = NULL;
-		WNDPROC *found = NULL;
-		if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-			proc = *found;
-		}
+		OwnerDraw::DialogProcs.getValue(window, proc);
 		LRESULT result = CallWindowProc(proc, window, WM_LBUTTONUP, wparam, lparam);
 		LockWindowUpdate(NULL);
 		return result;
@@ -8340,20 +8316,14 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 
 	case OD_SUBCLASSED: {
 		WNDPROC proc = NULL;
-		WNDPROC *found = NULL;
-		if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-			proc = *found;
-		}
+		OwnerDraw::DialogProcs.getValue(window, proc);
 		data->CheckBox.checkState = CallWindowProc(proc, window, BM_GETCHECK, 0, 0);
 		break;
 	}
 	}
 
 	WNDPROC proc = NULL;
-	WNDPROC *found = NULL;
-	if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-		proc = *found;
-	}
+	OwnerDraw::DialogProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 }
 
@@ -8942,10 +8912,9 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 	return(result);
 }
 
-// FUNCTION: GAMEMD 0x006255F0
-inline OwnerDraw::ColumnData::ColumnData(ColumnData & that)
-	: xPos(that.xPos), width(that.width), cells(that.cells)
+static inline bool Needs_Row(ArrayList<int> const * list, int index)
 {
+	return(index >= list->length());
 }
 
 // FUNCTION: GAMEMD 0x00618D40
@@ -9083,7 +9052,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				selections = new ArrayList<int>;
 				data->ListBox.selStates = selections;
 			}
-			if (last >= selections->length()) {
+			if (Needs_Row(selections, last)) {
 				int clear = 0;
 				int new_size = last + 1;
 				selections->setSize(new_size, clear);
@@ -9323,7 +9292,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				index = SendMessage(window, LB_GETCOUNT, 0, 0) - 1;
 			}
 			int last = MAX(index, SendMessage(window, LB_GETCOUNT, 0, 0) - 1);
-			if (last >= sel_states->length()) {
+			if (Needs_Row(sel_states, last)) {
 				int unselected = 0;
 				sel_states->setSize(last + 1, unselected);
 			}
@@ -9484,7 +9453,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				data->ListBox.rowColors = row_colors;
 			}
 			int index = (int)wparam;
-			if (index >= row_colors->length()) {
+			if (Needs_Row(row_colors, index)) {
 				int blank = -1;
 				row_colors->setSize(index + 1, blank);
 			}
@@ -9954,10 +9923,7 @@ LRESULT CALLBACK OwnerDraw::ScrollBarHandler(HWND window, UINT message, WPARAM w
 		case WM_NCHITTEST:
 		case WM_GETDLGCODE: {
 			WNDPROC proc = NULL;
-			WNDPROC *found = NULL;
-			if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-				proc = *found;
-			}
+			OwnerDraw::DialogProcs.getValue(window, proc);
 			return CallWindowProc(proc, window, message, wparam, lparam);
 		}
 
@@ -10342,10 +10308,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 	if (!range) {
 		WNDPROC proc = NULL;
-		WNDPROC *found = NULL;
-		if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-			proc = *found;
-		}
+		OwnerDraw::DialogProcs.getValue(window, proc);
 
 		range = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
 		minimum = CallWindowProc(proc, window, TBM_GETRANGEMIN, 0, 0);
@@ -10403,10 +10366,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		case WM_NCHITTEST:
 		case WM_GETDLGCODE: {
 			WNDPROC proc = NULL;
-			WNDPROC *found = NULL;
-			if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-				proc = *found;
-			}
+			OwnerDraw::DialogProcs.getValue(window, proc);
 			return CallWindowProc(proc, window, message, wparam, lparam);
 		}
 
@@ -10778,10 +10738,7 @@ LRESULT CALLBACK OwnerDraw::HotkeyHandler(HWND window, UINT message, WPARAM wpar
 	}
 
 	WNDPROC proc = NULL;
-	WNDPROC *found = NULL;
-	if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-		proc = *found;
-	}
+	OwnerDraw::DialogProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 }
 
@@ -11834,7 +11791,7 @@ int WINAPI ODUpdateWindowRect(HWND window, RECT *rect)
 BOOL CALLBACK ODAddWindowToList(HWND window, ArrayList<HWND> * list)
 {
 	if (list != NULL) {
-		list->add(window, list->length());
+		list->addTail(window);
 	}
 	return(TRUE);
 }
@@ -12745,7 +12702,7 @@ bool __fastcall FUN_006242B0(HWND control)
 // TEMPLATE: GAMEMD 0x00624760
 // ?getPointer@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@QAEDAAPAUHWND__@@PAPAUWinData@OwnerDraw@@@Z
 
-// FUNCTION: GAMEMD 0x006247D0
+// SYNTHETIC: GAMEMD 0x006247D0
 // ??0CellData@OwnerDraw@@QAE@ABU01@@Z
 
 // TEMPLATE: GAMEMD 0x00624810
@@ -12793,6 +12750,9 @@ bool __fastcall FUN_006242B0(HWND control)
 // TEMPLATE: GAMEMD 0x00625830
 // ?shrink@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@AAEXXZ
 
+// SYNTHETIC: GAMEMD 0x006255F0
+// ??0ColumnData@OwnerDraw@@QAE@AAU01@@Z
+
 // TEMPLATE: GAMEMD 0x006258E0
 // ?shrink@?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@AAEXXZ
 
@@ -12801,7 +12761,6 @@ bool __fastcall FUN_006242B0(HWND control)
 
 // SYNTHETIC: GAMEMD 0x00625560
 // ??_G?$DNode@PAUHWND__@@UWinData@OwnerDraw@@@@QAEPAXI@Z
-template class DNode<HWND, OwnerDraw::WinData>;
 
 // TEMPLATE: GAMEMD 0x006248A0
 // ?shrinkVector@?$ArrayList@UCellData@OwnerDraw@@@@AAEDXZ

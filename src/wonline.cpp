@@ -5,6 +5,7 @@
 
 #define RA2_OWN_GEOMETRY_SENTINELS
 #include "always.h"
+#include "firewall.h"
 #include "ipxaddr.h"
 #include "netshare.h"
 #include <windows.h>
@@ -3363,7 +3364,6 @@ void FUN_0072CF90(void);
 void __fastcall Release_Slot_By_Name(char const * name);
 void __fastcall Close_Wonline_Wait(unsigned int mask);
 
-#include "firewall.h"
 #include "wdttour.h"
 
 extern int DAT_008316A4;

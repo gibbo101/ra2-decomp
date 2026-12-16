@@ -10803,7 +10803,7 @@ address,name,result,size,source,symbol
 0x00625390,?keyHash@?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@AAEIAAUCtrlMsgData@OwnerDraw@@@Z,MATCH,29,src/ownrdraw.cpp,?keyHash@?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@AAEIAAUCtrlMsgData@OwnerDraw@@@Z
 0x006253B0,?growVector@?$ArrayList@H@@AAEDXZ,MATCH,143,src/ownrdraw.cpp,?growVector@?$ArrayList@H@@AAEDXZ
 0x00625440,?shrinkVector@?$ArrayList@H@@AAEDXZ,MATCH,134,src/ownrdraw.cpp,?shrinkVector@?$ArrayList@H@@AAEDXZ
-0x006255F0,OwnerDraw::ColumnData::ColumnData,MATCH,388,src/ownrdraw.cpp,??0ColumnData@OwnerDraw@@QAE@AAU01@@Z
+0x006255F0,??0ColumnData@OwnerDraw@@QAE@AAU01@@Z,MATCH,388,src/ownrdraw.cpp,??0ColumnData@OwnerDraw@@QAE@AAU01@@Z
 0x00625780,?shrink@?$Dictionary@PAUHWND__@@P6GJPAU1@IIJ@Z@@AAEXXZ,MATCH,168,src/ownrdraw.cpp,?shrink@?$Dictionary@PAUHWND__@@P6GJPAU1@IIJ@Z@@AAEXXZ
 0x00625830,?shrink@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@AAEXXZ,MATCH,174,src/ownrdraw.cpp,?shrink@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@AAEXXZ
 0x006258E0,?shrink@?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@AAEXXZ,MATCH,168,src/ownrdraw.cpp,?shrink@?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@AAEXXZ

@@ -24,7 +24,6 @@ namespace OwnerDraw {
 
 	struct CellData {
 		CellData(void);
-		CellData(CellData const & that) : type(that.type), string(that.string), hint(that.hint), color(that.color), surf(that.surf), pingtime(that.pingtime)  {}
 		CellData const & operator=(CellData & that)
 		{
 			type = that.type;
@@ -59,7 +58,6 @@ namespace OwnerDraw {
 
 	struct ColumnData {
 		ColumnData(void) : xPos(0), width(0), cells() {}
-		inline ColumnData(ColumnData & that);
 
 		int xPos;
 
