@@ -420,7 +420,7 @@ address,name,result,size,source,symbol
 0x00410540,AbstractClass::As_Coord,MATCH,45,src/abstract.cpp,?As_Coord@AbstractClass@@UBE?AVCoord@@XZ
 0x00410570,AbstractClass::AI,MATCH,1,src/abstract.cpp,?AI@AbstractClass@@UAEXXZ
 0x00410580,AbstractClass::INoticeSink_Unknown,MATCH,5,src/abstract.cpp,?INoticeSink_Unknown@AbstractClass@@UAE_NKK@Z
-0x00410590,AbstractClass::INoticeSource_Unknown,MATCH,3,src/abstract.cpp,?INoticeSource_Unknown@AbstractClass@@UAGXXZ
+0x00410590,AbstractClass::Set_Callback,MATCH,3,src/abstract.cpp,?Set_Callback@AbstractClass@@UAEXPAVINoticeSink@@@Z
 0x004105A0,??_GAbstractClass@@UAEPAXI@Z,MATCH,53,src/abstract.cpp,??_GAbstractClass@@UAEPAXI@Z
 0x004105E0,AbstractClass::QueryInterface,MATCH,10,src/abstract.cpp,?QueryInterface@AbstractClass@@W3AGJABU_GUID@@PAPAX@Z
 0x004105F0,AbstractClass::AddRef,MATCH,10,src/abstract.cpp,?AddRef@AbstractClass@@W3AGKXZ
@@ -11556,7 +11556,7 @@ address,name,result,size,source,symbol
 0x00643D60,ProgressScreenClass::Add_Progress_Percent,MATCH,253,src/progress.cpp,?Add_Progress_Percent@ProgressScreenClass@@QAEXHNVPoint2D@@@Z
 0x00643E60,ProgressScreenClass::Has_Dialog,MATCH,11,src/progress.cpp,?Has_Dialog@ProgressScreenClass@@QBE_NXZ
 0x00643E70,ProgressScreenClass::Clear_Dialog,MATCH,8,src/progress.cpp,?Clear_Dialog@ProgressScreenClass@@QAEXXZ
-0x00643E80,ProgressNotifier::Set_Callback,MATCH,10,src/progress.cpp,?Set_Callback@ProgressNotifier@@UAEXPAVINoticeSink@@@Z
+0x00643E80,ProgressScreenClass::Set_Callback,MATCH,10,src/progress.cpp,?Set_Callback@ProgressScreenClass@@UAEXPAVINoticeSink@@@Z
 0x00643E90,ProgressScreenClass::Get_Current_Progress,MATCH,28,src/progress.cpp,?Get_Current_Progress@ProgressScreenClass@@QBENH@Z
 0x00643EB0,_$E15,MATCH,40,src/psystype.cpp,_$E15
 0x00643EE0,_$E18,MATCH,19,src/psystype.cpp,_$E18

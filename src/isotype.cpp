@@ -5,12 +5,12 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_convert.h"
 #include "_rules.h"
 #include "rect.h"
 #include "geometry.h"
 #include "isotype.h"
 #include "_alpha.h"
-#include "_convert.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "_palette.h"

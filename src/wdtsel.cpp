@@ -7,6 +7,7 @@
 #include "language\language.h"
 
 #include "_keyboar.h"
+#include "newmenu.h"
 #include "_surface.h"
 #include "ccfile.h"
 #include "convert.h"
@@ -16,7 +17,6 @@
 #include "keyboard.h"
 #include "mschoice.h"
 #include "msfont.h"
-#include "newmenu.h"
 #include "netshare.h"
 #include "ownrdraw.h"
 #include "pcx.h"

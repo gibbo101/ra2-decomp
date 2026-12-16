@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "rect.h"
+#include "_mixfile.h"
 #include "geometry.h"
 #include "display.h"
 #include "_alpha.h"
@@ -12,7 +13,6 @@
 #include "_convert.h"
 #include "_keyboar.h"
 #include "_map.h"
-#include "_mixfile.h"
 #include "_palette.h"
 #include "_rect.h"
 #include "_rtti.h"

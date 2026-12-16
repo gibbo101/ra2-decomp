@@ -5,7 +5,6 @@
 
 #include "always.h"
 #include "geometry.h"
-#include "conquer.h"
 #include "rules.h"
 #include "_palette.h"
 #include "_rules.h"
@@ -14,6 +13,7 @@
 #include "addon.h"
 #include "rect.h"
 #include "airctype.h"
+#include "conquer.h"
 #include "anim.h"
 #include "animtype.h"
 #include "bench.h"

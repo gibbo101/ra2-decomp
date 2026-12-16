@@ -276,7 +276,7 @@ bool AbstractClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 }
 
 // FUNCTION: GAMEMD 0x00410590
-void STDMETHODCALLTYPE AbstractClass::INoticeSource_Unknown(void)
+void AbstractClass::Set_Callback(INoticeSink *)
 {
 }
 

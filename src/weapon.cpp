@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "globals.h"
 #include "geometry.h"
+#include "globals.h"
 #include "weapon.h"
 #include "_rules.h"
 #include "_weapon.h"

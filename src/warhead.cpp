@@ -5,9 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "warhead.h"
 #include "globals.h"
 #include "ilocos.h"
-#include "warhead.h"
 #include "_warhead.h"
 #include "animtype.h"
 #include "ccini.h"

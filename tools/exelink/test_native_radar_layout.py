@@ -206,57 +206,5 @@ class RadarLayoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mapgen(obj, starts, lambda va, n: values[va][:n])
 
-class ProgressHierarchyTests(unittest.TestCase):
-    def fixture(self):
-        flags = 0x40401040
-        old = "??_R0?AVProgressNotifier@@@8"
-        new = "??_R0?AVINoticeSource@@@8"
-        base = "??_R1A@?0A@A@ProgressNotifier@@8"
-        root = "??_R1A@?0A@A@ProgressScreenClass@@8"
-        array = "??_R2ProgressScreenClass@@8"
-        typeinfo = [(0, "??_7type_info@@6B@", REL_DIR32)]
-        writer = ObjectWriter()
-        writer.sections.extend((
-            (".data", flags | 0x80000000, bytes(8) + b".?AVProgressNotifier@@\0", [old], True, typeinfo),
-            (".rdata$r", flags, struct.pack("<IIIiII", 0, 0, 0, -1, 0, 0), [base], True, [(0, old, REL_DIR32)]),
-            (".rdata$r", flags, bytes(9), [array], True, [(0, root, REL_DIR32), (4, base, REL_DIR32)]),
-        ))
-        obj = Object(writer.build())
-        for name in (base, array):
-            struct.pack_into("<H", obj.records[obj.externals[name].index], 14, 0)
-        owner = ObjectWriter()
-        owner.sections.append((".data", flags | 0x80000000, bytes(8) + b".?AVINoticeSource@@\0",
-                               [new], True, typeinfo))
-        image = {0x808160: struct.pack("<IIB", 0x808148, 0x808130, 0),
-                 0x808148: struct.pack("<II", 0x836E90, 1),
-                 0x808130: struct.pack("<IIIiII", 0x8177E8, 0, 0, -1, 0, 9),
-                 0x8177EC: bytes(4) + b".?AVINoticeSource@@\0"}
-        return obj.build(), owner.build(), image
-
-    def test_private_zero_offset_base_shares_the_interface_descriptor(self):
-        from native_radar_layout import rtti_record, screen_base, targets
-        source, donor, image = self.fixture()
-        obj = Object(screen_base(source, donor, lambda va, width: image[va][:width]))
-        interface = "??_R0?AVINoticeSource@@@8"
-        base = "??_R1A@?0A@8INoticeSource@@8"
-        record = rtti_record(obj, base)
-        self.assertEqual(record.data, struct.pack("<IIIiII", 0, 0, 0, -1, 0, 9))
-        self.assertEqual(targets(obj, record, (0,)), [interface])
-        array = rtti_record(obj, "??_R2ProgressScreenClass@@8")
-        self.assertEqual(targets(obj, array, (0, 4))[1], base)
-        self.assertNotIn("??_R0?AVProgressNotifier@@@8", obj.externals)
-        self.assertEqual(obj.coff.sections[obj.externals[interface].section - 1].data,
-                         Object(donor).coff.sections[0].data)
-
-    def test_rejects_another_base_or_access_mode(self):
-        from native_radar_layout import screen_base
-        for address, offset in ((0x808160, 4), (0x808130, 20), (0x8177EC, 9)):
-            source, donor, image = self.fixture()
-            data = bytearray(image[address])
-            data[offset] ^= 1
-            image[address] = bytes(data)
-            with self.subTest(address=address), self.assertRaises(ValueError):
-                screen_base(source, donor, lambda va, width: image[va][:width])
-
 if __name__ == "__main__":
     unittest.main()

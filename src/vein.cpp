@@ -5,10 +5,10 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "_tactica.h"
 #include "rect.h"
 #include "terrtype.h"
 #include "vein.h"
+#include "_tactica.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "_rect.h"

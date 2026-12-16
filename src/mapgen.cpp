@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_keyboar.h"
 #include "geometry.h"
 #include "rect.h"
-#include "_keyboar.h"
 #include "_theater.h"
 #include "_map.h"
 #include "_palette.h"

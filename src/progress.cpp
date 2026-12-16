@@ -589,8 +589,8 @@ void ProgressScreenClass::Clear_Dialog(void)
 }
 
 // FUNCTION: GAMEMD 0x00643E80
-// ProgressNotifier::Set_Callback
-void ProgressNotifier::Set_Callback(INoticeSink * callback)
+// ProgressScreenClass::Set_Callback
+void ProgressScreenClass::Set_Callback(INoticeSink * callback)
 {
 	Callback = callback;
 }

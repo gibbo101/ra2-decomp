@@ -4,16 +4,16 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include <math.h>
+#include "coopcamp.h"
 #include "ccfile.h"
 #include "ccini.h"
 #include "geometry.h"
-#include "coopcamp.h"
 #include "house.h"
 #include "houstype.h"
 #include "mplayerscore.h"
 #include <cstring>
 #include <cctype>
-#include <math.h>
 
 char DAT_0089ED18[1024];
 char DAT_0089F118[1024];

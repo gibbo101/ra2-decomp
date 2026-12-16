@@ -1,18 +1,17 @@
 # SPDX-License-Identifier: MIT
-"""Verify the writable Diplomacy table with the Progress type change, keeping MapGen and Particle
-together and separating double literals only where retail operands prove their use."""
+"""Verify the Diplomacy and Particle data and place the MapGen literals."""
 import struct
 
-from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT
+from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32
 from native_comdats import reorder
 from native_control_layout import ordinary
 from native_readonly_literals import (MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS, incoming,
                                       read_scalar, resize_readonly, verified_operand)
-from native_sections import replace_section, section_by_name
+from native_sections import section_by_name
 from place_reconstructed import Object
 
 
-MEMBERS = ("abstract.obj", "mapgen.obj", "particle.obj", "partsys.obj", "progress.obj", "radar.obj")
+MEMBERS = ("mapgen.obj", "particle.obj", "partsys.obj", "radar.obj")
 # (table, dialog operands, update operands). The dialog skips entry 0
 # and walks the two checkbox arrays to their one-past-the-end pointers.
 CONTROLS = (
@@ -293,91 +292,21 @@ def mapgen(obj, starts, read):
     return obj.build() if size == 344 else vegetation(obj, read)
 
 
-def rtti_record(obj, name):
-    symbol = obj.externals.get(name)
-    if symbol is None or symbol.section <= 0 or symbol.value or symbol.type:
-        raise ValueError(f"missing ordinary RTTI definition {name}")
-    section = obj.coff.sections[symbol.section - 1]
-    definition = obj.section_definition(section)
-    if (section.name != ".rdata$r" or not section.flags & SCN_LNK_COMDAT
-            or obj.records[definition.index + 1][14] != COMDAT_ANY
-            or obj.lines[section.number - 1]
-            or {s.index for s in obj.coff.symbols if s.section == section.number}
-            != {symbol.index, definition.index}):
-        raise ValueError(f"unsupported RTTI COMDAT {name}")
-    return section
-
-
-def targets(obj, section, offsets):
-    """Return the compiled pointer targets after validating their relocations."""
-    if tuple(r.offset for r in section.relocs) != tuple(offsets):
-        raise ValueError("unexpected RTTI pointer offsets")
-    labels = [obj.coff.by_index[r.symbol] for r in section.relocs]
-    if any(r.type != REL_DIR32 or section.data[r.offset:r.offset + 4] != bytes(4)
-           or s.storage != CLASS_EXTERNAL for r, s in zip(section.relocs, labels)):
-        raise ValueError("unexpected RTTI pointer relocation")
-    return [s.name for s in labels]
-
-
-def screen_base(progress, abstract, read):
-    """Give ProgressScreenClass the private INoticeSource base that the CD array at 0x808160
-    records (offset zero, attributes 9), sharing the earlier type record."""
-    from coffgen import rename_symbols
-    from native_rtti import descriptors
-
-    old_type = "??_R0?AVProgressNotifier@@@8"
-    old_base = "??_R1A@?0A@A@ProgressNotifier@@8"
-    new_type = "??_R0?AVINoticeSource@@@8"
-    new_base = "??_R1A@?0A@8INoticeSource@@8"
-    screen = "??_R1A@?0A@A@ProgressScreenClass@@8"
-    array = "??_R2ProgressScreenClass@@8"
-    obj = Object(progress)
-    earlier = Object(abstract)
-    donor = descriptors(abstract, earlier.coff).get(new_type)
-    prior = descriptors(progress, obj.coff).get(old_type)
-    base = rtti_record(obj, old_base)
-    parents = rtti_record(obj, array)
-    if (new_type in obj.externals or new_base in obj.externals
-            or donor is None or prior is None or donor.flags != prior.flags
-            or donor.data != bytes(8) + b".?AVINoticeSource@@\0"
-            or prior.data != bytes(8) + b".?AVProgressNotifier@@\0"
-            or targets(obj, parents, (0, 4)) != [screen, old_base]
-            or parents.data != bytes(9)
-            or targets(obj, base, (0,)) != [old_type]
-            or base.data != struct.pack("<6I", 0, 0, 0, 0xFFFFFFFF, 0, 0)
-            or incoming(obj, old_type) != {(base.number, 0)}
-            or incoming(obj, old_base) != {(parents.number, 1)}):
-        raise ValueError("unexpected ProgressNotifier hierarchy")
-    private = base.data[:20] + struct.pack("<I", 9)
-    if (read(0x00808160, 9) != struct.pack("<IIB", 0x00808148, 0x00808130, 0)
-            or read(0x00808148, 8) != struct.pack("<II", 0x00836E90, 1)
-            or read(0x00808130, 24) != struct.pack("<I", 0x008177E8) + private[4:]
-            or read(0x008177EC, len(donor.data) - 4) != donor.data[4:]):
-        raise ValueError("unexpected CD progress hierarchy")
-    for section, data in ((prior, donor.data), (base, private)):
-        replace_section(obj, section, data, obj.relocations[section.number - 1])
-    result, count = rename_symbols(obj.build(), {old_type: new_type, old_base: new_base}, retarget=False)
-    if count != 2:
-        raise ValueError("incomplete progress hierarchy")
-    return result
-
-
 def stage(objects, out, rows, read):
     members = [p for p in objects if p.name in MEMBERS]
     if tuple(p.name for p in members) != MEMBERS:
         return objects
-    abstract, gen, particles, systems, progress, controls = members
+    gen, particles, systems, controls = members
     starts = {r["symbol"]: r["address"] for r in rows}
     try:
         panel = Object(controls.read_bytes())
         radar(panel, starts, read)
         particle(Object(particles.read_bytes()), Object(systems.read_bytes()), starts, read)
-        result = {progress: screen_base(progress.read_bytes(), abstract.read_bytes(), read),
-                  gen: mapgen(Object(gen.read_bytes()), starts, read)}
+        data = mapgen(Object(gen.read_bytes()), starts, read)
     except (KeyError, ValueError):
         return objects
     folder = out / "native-radar"
     folder.mkdir(parents=True, exist_ok=True)
-    for path, data in result.items():
-        (folder / path.name).write_bytes(data)
-    return [folder / p.name if p in result else p for p in objects]
+    target = folder / gen.name
+    target.write_bytes(data)
+    return [target if p == gen else p for p in objects]

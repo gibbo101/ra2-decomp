@@ -781,7 +781,7 @@ address,size,symbol,source,sha256
 0x00410540,45,?As_Coord@AbstractClass@@UBE?AVCoord@@XZ,src/abstract.cpp,ff99cf48c9c7e40940c7859110fb665ebe29d35eeae3e5622e8147d2c06d81f7
 0x00410570,1,?AI@AbstractClass@@UAEXXZ,src/abstract.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x00410580,5,?INoticeSink_Unknown@AbstractClass@@UAE_NKK@Z,src/abstract.cpp,8cad4061f7462df3586af0942fd0de860c94376587768a065839209dcaf67fd5
-0x00410590,3,?INoticeSource_Unknown@AbstractClass@@UAGXXZ,src/abstract.cpp,e598d0c3ba86d917b177d7adde0556aa99bc355543c57aee0a3e50b684dd7e99
+0x00410590,3,?Set_Callback@AbstractClass@@UAEXPAVINoticeSink@@@Z,src/abstract.cpp,e598d0c3ba86d917b177d7adde0556aa99bc355543c57aee0a3e50b684dd7e99
 0x004105A0,53,??_GAbstractClass@@UAEPAXI@Z,src/abstract.cpp,84cf8e01ccee57c1dc8b351debf7371d3a3c961684fabc221c0733af9756af95
 0x004105E0,10,?QueryInterface@AbstractClass@@W3AGJABU_GUID@@PAPAX@Z,src/abstract.cpp,3de84f571d984abdd99ddc8971cd0ff51f8f9b002de0771eeed6cf8e6741a75d
 0x004105F0,10,?AddRef@AbstractClass@@W3AGKXZ,src/abstract.cpp,fd7cc110d209009bccd95527e2c894c5eeb452f4b0b20325b6e904a2b59fe506
@@ -11907,7 +11907,7 @@ address,size,symbol,source,sha256
 0x00643D60,253,?Add_Progress_Percent@ProgressScreenClass@@QAEXHNVPoint2D@@@Z,src/progress.cpp,4d880b5668c1749caf8c6eea887d4d03b0166db01af7d10ce4d31179e4e57e29
 0x00643E60,11,?Has_Dialog@ProgressScreenClass@@QBE_NXZ,src/progress.cpp,41c1e70916d6bb675605d5501a40702606633a1aa5e43533db014bb1e8122f93
 0x00643E70,8,?Clear_Dialog@ProgressScreenClass@@QAEXXZ,src/progress.cpp,9413ce3192367975ae7ea1f42d5031397a7fdc0ef145795e450e5018398ed467
-0x00643E80,10,?Set_Callback@ProgressNotifier@@UAEXPAVINoticeSink@@@Z,src/progress.cpp,01caaa228fe4f4c7fe4269994a79702b290762107c5e6b67c17e8d8525fc7585
+0x00643E80,10,?Set_Callback@ProgressScreenClass@@UAEXPAVINoticeSink@@@Z,src/progress.cpp,01caaa228fe4f4c7fe4269994a79702b290762107c5e6b67c17e8d8525fc7585
 0x00643E90,28,?Get_Current_Progress@ProgressScreenClass@@QBENH@Z,src/progress.cpp,bb1c2cf49e768445d039371f46772098566f839af54eabec2e4185a9ac892294
 0x00643EB0,40,_$E15,src/psystype.cpp,4f0190131a27b88316b9155793d2d20254f785cfb2d1ad937f36cd2df1fc33ab
 0x00643EE0,19,_$E18,src/psystype.cpp,005c9847502585665695183e2ae08b2f53ee65a23702b042d5e6fb0afa45cdcf
