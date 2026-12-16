@@ -20,7 +20,6 @@ READONLY_RUNS = {
     "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
     "display.obj": (0x007FFC08, 0x007FFDCC, 0x007FFDD0, 8),
     "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
     "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
     "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
@@ -36,7 +35,6 @@ RUNS = {
     "fog.obj": (0x00822438, 0x008224DB),
     "infatype.obj": (0x008257F8, 0x008258AC),
     "ini.obj": (0x00825A90, 0x00825B62),
-    "init.obj": (0x00826978, 0x00826F83),
     "isotype.obj": (0x00829030, 0x00829137),
     "loaddlg.obj": (0x00829E18, 0x00829E9F),
     "waypoint.obj": (0x00847F48, 0x00847FD0),
@@ -45,7 +43,6 @@ RUNS = {
 
 STRING_BOUNDARIES = {
     "ccini.obj": 0x0081C1C0,
-    "init.obj": 0x008270B0,
 }
 
 # These complete descriptor runs end at different offsets before ordering
