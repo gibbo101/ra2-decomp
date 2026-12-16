@@ -2241,9 +2241,9 @@ address,name,symbol,evidence
 0x00A8F068,DIAG_TILE_LEPTONS,src/house2.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/house2.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F0C0,LEVEL_LEPTON_H,src/house2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/house2.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F050,RECT_NONE,src/house2.cpp::_RECT_NONE,Matched initializer _$E41 in src/house2.cpp initializes it; 4 references in 1 matched function agree
-0x00A8F0D0,RECT_NONE,src/houstype.cpp::_RECT_NONE,Matched initializer _$E2 in src/houstype.cpp initializes it; 4 references in 1 matched function agree
-0x00A8F0E8,DIAG_TILE_LEPTONS,src/houstype.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E31 in src/houstype.cpp initializes it; 4 references in 4 matched functions agree
-0x00A8F140,LEVEL_LEPTON_H,src/houstype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E31 in src/houstype.cpp initializes it; 4 references in 4 matched functions agree
+0x00A8F0D0,RECT_NONE,src/houstype.cpp::_RECT_NONE,Matched initializer _$E12 in src/houstype.cpp initializes it; 4 references in 1 matched function agree
+0x00A8F0E8,DIAG_TILE_LEPTONS,src/houstype.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E15 in src/houstype.cpp initializes it; 4 references in 4 matched functions agree
+0x00A8F140,LEVEL_LEPTON_H,src/houstype.cpp::_LEVEL_LEPTON_H,Matched initializer _$E33 in src/houstype.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F168,DIAG_TILE_LEPTONS,src/hover.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/hover.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F150,RECT_NONE,src/hover.cpp::_RECT_NONE,Matched initializer _$E52 in src/hover.cpp initializes it; 4 references in 1 matched function agree
 0x00A8F1E8,DIAG_TILE_LEPTONS,src/infantry.cpp::_DIAG_TILE_LEPTONS,Matched initializer _$E2 in src/infantry.cpp initializes it; 4 references in 4 matched functions agree
@@ -3109,8 +3109,8 @@ address,name,symbol,evidence
 0x00A8F080,COORD_NONE,src/house2.cpp::_COORD_NONE,Matched initializer _$E35 in src/house2.cpp initializes it; 3 references in 1 matched function agree
 0x00A8F0A8,ISO_TILE_CENTER_PT,src/house2.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E38 in src/house2.cpp initializes it; 3 references in 1 matched function agree
 0x007EAB20,ONE_RAD,src/houstype.cpp::_ONE_RAD,Its 8 initial bytes in src/houstype.cpp equal the exe's here; src/houstype.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
-0x00A8F100,COORD_NONE,src/houstype.cpp::_COORD_NONE,Matched initializer _$E46 in src/houstype.cpp initializes it; 3 references in 1 matched function agree
-0x00A8F128,ISO_TILE_CENTER_PT,src/houstype.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E49 in src/houstype.cpp initializes it; 3 references in 1 matched function agree
+0x00A8F100,COORD_NONE,src/houstype.cpp::_COORD_NONE,Matched initializer _$E48 in src/houstype.cpp initializes it; 3 references in 1 matched function agree
+0x00A8F128,ISO_TILE_CENTER_PT,src/houstype.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E51 in src/houstype.cpp initializes it; 3 references in 1 matched function agree
 0x007EACF0,ONE_RAD,src/hover.cpp::_ONE_RAD,Its 8 initial bytes in src/hover.cpp equal the exe's here; src/hover.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00A8F160,CELL_NONE,src/hover.cpp::_CELL_NONE,Matched initializer _$E32 in src/hover.cpp initializes it; 3 references in 2 matched functions agree
 0x00A8F1A8,ISO_TILE_CENTER_PT,src/hover.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E38 in src/hover.cpp initializes it; 3 references in 1 matched function agree
@@ -3959,10 +3959,10 @@ address,name,symbol,evidence
 0x00A8F070,RADIANS_60,src/house2.cpp::_RADIANS_60,Matched initializer _$E14 in src/house2.cpp initializes it; 2 references in 2 matched functions agree
 0x00A8F048,ANGLE_90,src/house2.cpp::_ANGLE_90,Matched initializer _$E17 in src/house2.cpp initializes it; 2 references in 2 matched functions agree
 0x00A8F060,CELL_NONE,src/house2.cpp::_CELL_NONE,Matched initializer _$E32 in src/house2.cpp initializes it; 2 references in 1 matched function agree
-0x00A8F138,MAP_PIXEL_SIZE,src/houstype.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E19 in src/houstype.cpp initializes it; 2 references in 2 matched functions agree
-0x00A8F0F0,RADIANS_60,src/houstype.cpp::_RADIANS_60,Matched initializer _$E25 in src/houstype.cpp initializes it; 2 references in 2 matched functions agree
-0x00A8F0C8,ANGLE_90,src/houstype.cpp::_ANGLE_90,Matched initializer _$E28 in src/houstype.cpp initializes it; 2 references in 2 matched functions agree
-0x00A8F0E0,CELL_NONE,src/houstype.cpp::_CELL_NONE,Matched initializer _$E43 in src/houstype.cpp initializes it; 2 references in 1 matched function agree
+0x00A8F138,MAP_PIXEL_SIZE,src/houstype.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E18 in src/houstype.cpp initializes it; 2 references in 2 matched functions agree
+0x00A8F0F0,RADIANS_60,src/houstype.cpp::_RADIANS_60,Matched initializer _$E27 in src/houstype.cpp initializes it; 2 references in 2 matched functions agree
+0x00A8F0C8,ANGLE_90,src/houstype.cpp::_ANGLE_90,Matched initializer _$E30 in src/houstype.cpp initializes it; 2 references in 2 matched functions agree
+0x00A8F0E0,CELL_NONE,src/houstype.cpp::_CELL_NONE,Matched initializer _$E45 in src/houstype.cpp initializes it; 2 references in 1 matched function agree
 0x00A8F1B8,MAP_PIXEL_SIZE,src/hover.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E5 in src/hover.cpp initializes it; 2 references in 2 matched functions agree
 0x00A8F170,RADIANS_60,src/hover.cpp::_RADIANS_60,Matched initializer _$E14 in src/hover.cpp initializes it; 2 references in 2 matched functions agree
 0x00A8F148,ANGLE_90,src/hover.cpp::_ANGLE_90,Matched initializer _$E17 in src/hover.cpp initializes it; 2 references in 2 matched functions agree
@@ -5227,11 +5227,11 @@ address,name,symbol,evidence
 0x00A8F090,TILE_DIAGONAL_RAMP_RAD,src/house2.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E26 in src/house2.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A8F0B4,BRIDGE_LEPTON_HEIGHT,src/house2.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/house2.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EAB18,ISO_TILE_SIZE,src/houstype.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/houstype.cpp equal the exe's here; src/houstype.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
-0x00A8F120,MAP_LEPTON_SIZE,src/houstype.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E19 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
-0x00A8F118,ISO_ANGLE_Z,src/houstype.cpp::_ISO_ANGLE_Z,Matched initializer _$E22 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
-0x00A8F0F8,AXIS_RAMP_RAD,src/houstype.cpp::_AXIS_RAMP_RAD,Matched initializer _$E34 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
-0x00A8F110,TILE_DIAGONAL_RAMP_RAD,src/houstype.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E37 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
-0x00A8F134,BRIDGE_LEPTON_HEIGHT,src/houstype.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E40 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
+0x00A8F120,MAP_LEPTON_SIZE,src/houstype.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E21 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
+0x00A8F118,ISO_ANGLE_Z,src/houstype.cpp::_ISO_ANGLE_Z,Matched initializer _$E24 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
+0x00A8F0F8,AXIS_RAMP_RAD,src/houstype.cpp::_AXIS_RAMP_RAD,Matched initializer _$E36 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
+0x00A8F110,TILE_DIAGONAL_RAMP_RAD,src/houstype.cpp::_TILE_DIAGONAL_RAMP_RAD,Matched initializer _$E39 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
+0x00A8F134,BRIDGE_LEPTON_HEIGHT,src/houstype.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E42 in src/houstype.cpp initializes it; 1 reference in 1 matched function agrees
 0x007EACE8,ISO_TILE_SIZE,src/hover.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/hover.cpp equal the exe's here; src/hover.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00A8F1A0,MAP_LEPTON_SIZE,src/hover.cpp::_MAP_LEPTON_SIZE,Matched initializer _$E8 in src/hover.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A8F198,ISO_ANGLE_Z,src/hover.cpp::_ISO_ANGLE_Z,Matched initializer _$E11 in src/hover.cpp initializes it; 1 reference in 1 matched function agrees

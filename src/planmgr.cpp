@@ -5,13 +5,13 @@
 
 #include "always.h"
 
+#include "target.h"
 #include "_surface.h"
 #include <string.h>
 #include "point.h"
 #include "geometry.h"
 #include "notice.h"
 #include "stringtable.h"
-#include "target.h"
 #include "vector.h"
 #include "convert.h"
 #include "draw.h"

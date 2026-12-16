@@ -5,20 +5,20 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "globals.h"
-#include "rect.h"
 #include "vector.h"
+#include "ccini.h"
+#include "globals.h"
+#include "swizzle.h"
+#include "side.h"
+#include "houstype.h"
+#include "rect.h"
 #include "house.hh"
 #include "findmake.h"
 #include "geometry.h"
 #include "comtypes.h"
 #include "coord.h"
-#include "houstype.h"
-#include "ccini.h"
 #include "crc.h"
-#include "side.h"
 #include "sun.h"
-#include "swizzle.h"
 #include "tracker.h"
 #include <cmath>
 
@@ -27,33 +27,33 @@
 #include "unittype.h"
 
 // SYNTHETIC: GAMEMD 0x005111E0 SYMBOL
-// _$E2
+// _$E12
 // SYNTHETIC: GAMEMD 0x00511200 SYMBOL
-// _$E13
+// _$E15
 // SYNTHETIC: GAMEMD 0x00511230 SYMBOL
-// _$E16
+// _$E18
 // SYNTHETIC: GAMEMD 0x00511250 SYMBOL
-// _$E19
+// _$E21
 // SYNTHETIC: GAMEMD 0x00511270 SYMBOL
-// _$E22
+// _$E24
 // SYNTHETIC: GAMEMD 0x00511290 SYMBOL
-// _$E25
+// _$E27
 // SYNTHETIC: GAMEMD 0x005112B0 SYMBOL
-// _$E28
+// _$E30
 // SYNTHETIC: GAMEMD 0x005112D0 SYMBOL
-// _$E31
+// _$E33
 // SYNTHETIC: GAMEMD 0x00511310 SYMBOL
-// _$E34
+// _$E36
 // SYNTHETIC: GAMEMD 0x00511340 SYMBOL
-// _$E37
+// _$E39
 // SYNTHETIC: GAMEMD 0x00511370 SYMBOL
-// _$E40
+// _$E42
 // SYNTHETIC: GAMEMD 0x005113A0 SYMBOL
-// _$E43
+// _$E45
 // SYNTHETIC: GAMEMD 0x005113B0 SYMBOL
-// _$E46
+// _$E48
 // SYNTHETIC: GAMEMD 0x005113D0 SYMBOL
-// _$E49
+// _$E51
 
 // FUNCTION: GAMEMD 0x005113F0
 HouseTypeClass::HouseTypeClass(char const * ininame) :
