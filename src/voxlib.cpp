@@ -1476,10 +1476,10 @@ VoxelRenderOrientation VoxelRenderOrientations[VOXEL_BOUNDS_COUNT] = {
 	{ 1, 7, 4, 6, 3, 0, 1, 1, -1 }
 };
 
-extern float VoxelNormals1[][3];
-extern float VoxelNormals2[][3];
-extern float VoxelNormals3[][3];
-extern float VoxelNormals4[][3];
+extern float VoxelNormals1[16][3];
+extern float VoxelNormals2[36][3];
+extern float VoxelNormals3[64][3];
+extern float VoxelNormals4[245][3];
 
 const Vector3 *VoxelNormalTables[] =
 {
@@ -1490,6 +1490,15 @@ const Vector3 *VoxelNormalTables[] =
 	(const Vector3 *)VoxelNormals4,
 };
 
+
+int VoxelNormalTableEntryCount[] =
+{
+	0,
+	ARRAY_SIZE(VoxelNormals1),
+	ARRAY_SIZE(VoxelNormals2),
+	ARRAY_SIZE(VoxelNormals3),
+	ARRAY_SIZE(VoxelNormals4),
+};
 
 float VoxelNormals1[][3] = {
 	{     0.54946297f,       -0.000183f,   -0.835518f},
@@ -1865,14 +1874,4 @@ float VoxelNormals4[][3] = {
 	{    -0.328188f,      0.140251f,    0.93414301f},
 	{    -0.328188f,      0.140251f,    0.93414301f},
 	{    -0.328188f,      0.140251f,    0.93414301f}
-};
-
-
-int VoxelNormalTableEntryCount[] =
-{
-	0,
-	ARRAY_SIZE(VoxelNormals1),
-	ARRAY_SIZE(VoxelNormals2),
-	ARRAY_SIZE(VoxelNormals3),
-	ARRAY_SIZE(VoxelNormals4),
 };
