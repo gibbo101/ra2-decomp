@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import ObjectWriter, REL_DIR32
-from native_radar_layout import DIALOG, FIRE, GAS, NAMES, ROAD, SMOKE, UPDATE, mapgen, particle, radar
+from native_radar_layout import DIALOG, NAMES, ROAD, UPDATE, mapgen, radar
 from native_readonly_literals import MAPGEN_LITERALS, VEGETATION, VEGETATION_USERS
 from native_sections import section_by_name
 from place_reconstructed import Object
@@ -85,29 +85,25 @@ def generator(existing, stale=False):
 
 
 class RadarLayoutTests(unittest.TestCase):
-    def test_particle_scales_require_three_distinct_retail_operands(self):
-        particles, systems = ObjectWriter(), ObjectWriter()
-        geometry = struct.pack("<dd", 60.0, 0.017453292519943295)
-        head = geometry + struct.pack("<i", 50)
-        tail = struct.pack("<ddf4x", 0.02, 2.5, 0.35) + geometry + struct.pack("<i", 12)
-        divisor = "?ParticleFireDivisor@@3HB"
-        scales = {"?ParticleFireStep@@3NB": 0, "?ParticleGasLevelScale@@3NB": 8, "_SmokeSpeedDecay": 16}
-        particles.sections.append((".rdata", 0x40400040, head, [divisor], False))
-        systems.sections.append((".rdata", 0x40400040, tail, list(scales), False))
-        retail = {0x7EF900: head, 0x7EFB40: tail}
-        starts = {FIRE: 0x62CB59, GAS: 0x62D4D6, SMOKE: 0x62F1CA}
-        for (fn, va), (name, offset) in zip(starts.items(), scales.items()):
-            writer = systems if fn == SMOKE else particles
-            writer.add_code_comdat([fn], 8, fill=bytes(8), relocs=[(2, name, REL_DIR32)])
-            retail[va] = struct.pack("<2xI2x", 0x7EFB40 + offset)
-        args = (positions(particles, {divisor: 16}), positions(systems, scales), starts,
-                lambda va, size: retail[va][:size])
-        particle(*args)
-        for va, data in list(retail.items()):
-            retail[va] = bytes(len(data))
-            with self.assertRaises(ValueError):
-                particle(*args)
-            retail[va] = data
+    def test_mapgen_local_tables_preserve_every_byte_and_have_no_relocations(self):
+        from native_control_layout import complete_mapgen
+        from types import SimpleNamespace
+
+        retail = bytes(i % 251 for i in range(564))
+        def read(va, size):
+            self.assertEqual((va, size), (0x007ED620, 564))
+            return retail
+
+        local = retail[:20] + retail[132:256] + retail[20:132] + retail[256:]
+        for data in (retail, local):
+            section = SimpleNamespace(data=data, relocs=[])
+            self.assertTrue(complete_mapgen(section, read))
+            section.relocs = [object()]
+            self.assertFalse(complete_mapgen(section, read))
+            section.relocs = []
+            for pos in (0, 20, 144, 256, 563):
+                section.data = data[:pos] + bytes([data[pos] ^ 1]) + data[pos + 1:]
+                self.assertFalse(complete_mapgen(section, read))
 
     def test_writable_names_follow_button_pointers(self):
         obj, starts, read = controls()
