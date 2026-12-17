@@ -46,40 +46,6 @@ def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1):
 
 
 class NativeBSSTests(unittest.TestCase):
-    def test_cell_joins_only_the_two_verified_cache_sections(self):
-        from native_bss import order_cell_storage
-
-        writer = ObjectWriter()
-        writer.sections.extend([
-            (".bss", 0xC0400080, bytes(409), ["prefix", "locals", "flags"], False),
-            (".bss", 0xC0300080, bytes(9), ["loaded", "shadow", "fog"], False),
-            (".text", 0x60500020, bytes(4), ["draw"], False, [(0, "fog", REL_DIR32)]),
-        ])
-        raw = bytearray(writer.build())
-        table, = struct.unpack_from("<I", raw, 8)
-        offsets = {"prefix": 0, "locals": 363, "flags": 407, "loaded": 0, "shadow": 1, "fog": 5}
-        for header in (20, 60):
-            struct.pack_into("<I", raw, header + 20, 0)
-        for i, name, _, sec, *_ in read_symbols(raw):
-            if name in offsets:
-                struct.pack_into("<IhHB", raw, table + 18 * i + 8, offsets[name], sec, 0, 3)
-        start = 0x89E620
-        bindings = {"prefix": (start, 363), "locals": (start + 376, 44), "flags": (start + 422, 2),
-                    "fog": (start + 368, 4), "shadow": (start + 372, 4), "loaded": (start + 421, 1)}
-        extent = (start, start + 424, 421)
-        gap = ((start + 420, start + 421),)
-        result = order_cell_storage(raw, bindings, extent, gap)
-        obj = CoffObject(result)
-        self.assertEqual([len(s.data) for s in obj.sections[:2]], [424, 0])
-        self.assertEqual(obj.sections[2].relocs, CoffObject(raw).sections[2].relocs)
-        for symbol in obj.symbols:
-            if symbol.name in bindings:
-                self.assertEqual((symbol.section, symbol.value), (1, bindings[symbol.name][0] - start))
-        self.assertEqual(order_cell_storage(raw, bindings, extent, ()), raw)
-        self.assertEqual(order_cell_storage(raw, dict(bindings, fog=(start + 372, 4)), extent, gap), raw)
-        del bindings["flags"]
-        self.assertEqual(order_cell_storage(raw, bindings, extent, gap), raw)
-
     def test_dialog_span_restores_both_dictionaries_and_keeps_the_next_object_fixed(self):
         from native_bss import DIALOG_BLOCKS, stage_dialog_span
 

@@ -329,9 +329,9 @@ address,name,symbol,evidence
 0x00820328,Dropship_Screen::_drop_btn_names,_?_drop_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All three original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x00820334,Dropship_Screen::_green_btn_names,_?_green_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All four original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x0087E8A4,AlphaBuffer,?AlphaBuffer@@3PAVABuffer@@A,YRpp Drawing.h ABuffer::Instance at 0x87E8A4; data/symbols.csv agrees; existing real ABuffer type constructor and Fill contracts
-0x0089E7C5,CellClass::Draw_Shroud_Or_Fog_Shape::shapes_loaded,src/ra2asm/cell.asm::_?shapes_loaded@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA,The two retail operands at +0x07 and +0x18 in 0x0047EFE0 independently address this private definition.
-0x0089E794,CellClass::Draw_Shroud_Or_Fog_Shape::shadow_shapes,src/ra2asm/cell.asm::_?shadow_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x2A and +0x51 in 0x0047EFE0 independently address this private definition.
-0x0089E790,CellClass::Draw_Shroud_Or_Fog_Shape::fog_shapes,src/ra2asm/cell.asm::_?fog_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x34 and +0x46 in 0x0047EFE0 independently address this private definition.
+0x0089E7C5,CellShroudShapesLoaded,_CellShroudShapesLoaded,The two retail operands at +0x07 and +0x18 in 0x0047EFE0 independently address this cache in the Cell module.
+0x0089E794,CellShadowShapes,_CellShadowShapes,The two retail operands at +0x2A and +0x51 in 0x0047EFE0 independently address this cache in the Cell module.
+0x0089E790,CellFogShapes,_CellFogShapes,The two retail operands at +0x34 and +0x46 in 0x0047EFE0 independently address this cache in the Cell module.
 0x00887644,DepthBuffer,?DepthBuffer@@3PAVZBuffer@@A,YRpp Drawing.h ZBuffer::Instance at 0x887644; data/symbols.csv agrees; existing real ZBuffer type
 0x00887314,LogicalSurface,?LogicalSurface@@3PAVSurface@@A,YRpp Surface.h DSurface::Temp at 0x887314; independently matched GScreenClass::Input 0x004F4320 saves/restores LogicalSurface around Buttons->Input
 0x00840A70,AudioAllowed,?AudioAllowed@@3HA,Parse_Command_Line clears the flag for -noaudio at operand 0x0052F6DC. The load at 0x0052BBC3 passes it to audio initialization. The base RA2 counterpart is AudioAllowed at 0x007F4CC8.
@@ -2267,7 +2267,7 @@ address,name,symbol,evidence
 0x007EC020,WaveStartDistance,src/ionblast.cpp::_WaveStartDistance,Src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
 0x007EC038,WaveAmplitudeFalloff,src/ionblast.cpp::_WaveAmplitudeFalloff,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
 0x007EC030,WaveFrequency,src/ionblast.cpp::_WaveFrequency,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
-0x00AA0158,RECT_NONE,src/ipxaddr.cpp::_RECT_NONE,Matched initializer _$E2 in src/ipxaddr.cpp initializes it; 4 references in 1 matched function agree
+0x00AA0158,RECT_NONE,src/streamer.cpp::_RECT_NONE,Matched initializer _$E2 in src/streamer.cpp initializes it; 4 references in 1 matched function agree
 0x00AA0510,RECT_NONE,src/ipxconn.cpp::_RECT_NONE,Matched initializer _$E13 in src/ipxconn.cpp initializes it; 4 references in 1 matched function agree
 0x00AA0528,CELL_LEPTON_DIAG,src/ipxconn.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E21 in src/ipxconn.cpp initializes it; 4 references in 4 matched functions agree
 0x00AA05A0,LEVEL_LEPTON_H,src/ipxconn.cpp::_LEVEL_LEPTON_H,Matched initializer _$E39 in src/ipxconn.cpp initializes it; 4 references in 4 matched functions agree
@@ -5420,10 +5420,10 @@ address,name,symbol,evidence
 0x0082AF18,MapRegionClass::Build_Neighbor_Region_Mask::_facing_bits,src/mapgen.cpp::_?_facing_bits@?P@??Build_Neighbor_Region_Mask@MapRegionClass@@QAEIABVCell@@AA_NHM@Z@4PAY02HA,Its 36 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082AFC8,MapRegionClass::Build_North_Ramp::ramps,src/mapgen.cpp::_?ramps@?1??Build_North_Ramp@MapRegionClass@@QAE_NABVCell@@0H@Z@4PAHA,Its 40 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082B02C,Map_Seed_Dialog_Proc::_unused,src/mapgen.cpp::_?_unused@?1??Map_Seed_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4HA,Its 4 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED634,MapGeneratorClass::Init_Map::_width_min,src/mapgen.cpp::_?_width_min@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED650,MapGeneratorClass::Init_Map::_width_max,src/mapgen.cpp::_?_width_max@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED66C,MapGeneratorClass::Init_Map::_height_min,src/mapgen.cpp::_?_height_min@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED688,MapGeneratorClass::Init_Map::_height_max,src/mapgen.cpp::_?_height_max@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED634,MapSize::_width_min,src/mapgen.cpp::__width_min,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED650,MapSize::_width_max,src/mapgen.cpp::__width_max,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED66C,MapSize::_height_min,src/mapgen.cpp::__height_min,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED688,MapSize::_height_max,src/mapgen.cpp::__height_max,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007ED630,_waterfall_chance,src/mapgen.cpp::__waterfall_chance,Its 4 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082B5B4,RoadTileCounts,src/mapgen.cpp::_RoadTileCounts,Its 128 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007ED844,MapGeneratorClass::Generate_Lights::_light_counts,src/mapgen.cpp::_?_light_counts@?9??Generate_Lights@MapGeneratorClass@@QAEXXZ@4QBHB,Its 16 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
@@ -5669,7 +5669,9 @@ address,name,symbol,evidence
 0x00AC49F0,RAD_45,src/particle.cpp::_RAD_45,Matched initializer _$E11 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC49C8,CELL_SLOPE_ANGLE,src/particle.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC49E8,CELL_DIAG_SLOPE_ANGLE,src/particle.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
-0x007EFB48,ParticleClass::Gas_Motion_AI::_level_scale,src/particle.cpp::_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB,Its 8 initial bytes in src/particle.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007EFB48,ParticleClass::Gas_Motion_AI::_level_scale,__real@8@4000a000000000000000,Gas_Motion_AI reads the 2.5 scale at 0x0062D4D8. The grouped and ordinary objects use this pooled double.
+0x007EFB50,ParticleSystemClass smoke speed decay,src/partsys.cpp::__smoke_speed_decay,Smoke_AI uses this float at 0x0062F1CC to reduce the speed of new particles.
+0x007E3D80,BounceClass::AI::_min_motion,src/bounce.cpp::_?_min_motion@?1??AI@BounceClass@@QAE?AW4BounceResultType@@XZ@4NB,BounceClass::AI compares remaining motion with this double at 0x0043A08E.
 0x007EFB58,ISO_TILE_SIZE,src/partsys.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/partsys.cpp equal the exe's here; src/partsys.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00AC4A78,PIXELS_PER_LEPTON,src/partsys.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC4A70,RAD_45,src/partsys.cpp::_RAD_45,Matched initializer _$E11 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees
