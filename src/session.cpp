@@ -41,7 +41,6 @@
 #include <dos.h> // for station ID computation
 #include <math.h>
 
-// Unidentified read-only storage before the PhoneEntryClass vector tables.
 extern unsigned char const DAT_007F11A0[16] = {0};
 
 MultiplayerGameMode * First_Game_Mode(void);

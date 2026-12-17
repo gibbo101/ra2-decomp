@@ -1789,7 +1789,7 @@ address,name,symbol,evidence
 0x00ABDC28,MapClass::Locate_Object::$S239,src/map.cpp::_?$S239@?1??Locate_Object@MapClass@@QBEPAVObjectClass@@ABVCoord@@@Z@4EA,Locate_Object tests bit 0 at 0x0056C24F before constructing its static cell offsets and stores the guard byte at 0x0056C27C.
 0x007F0E4C,ScenarioClass::Write_INI::BASIC,src/scenario.cpp::_?BASIC@?1??Write_INI@ScenarioClass@@QBE_NAAVCCINIClass@@_N@Z@4QBDB,In src/scenario.cpp its; src/scenario.cpp .rdata places all 7 referenced symbols at one offset from the exe's; 42 references in 1 matched function agree
 0x00B0EBF8,COORD_NONE,src/teleport.cpp::_COORD_NONE,Matched initializer _$E113 in src/teleport.cpp initializes it; 40 references in 7 matched functions agree
-0x007E89E8,FLY_DROPSHIP_PITCH_STEP,src/fly.cpp::_FLY_DROPSHIP_PITCH_STEP,FlyLocomotionClass::Process_Landing subtracts this 0.02 double from the grounded dropship pitch at operand 0x004CE8EF.
+0x007E89E8,FlyLocomotionClass::Process_Landing::_dropship_pitch_rate,src/fly.cpp::_?_dropship_pitch_rate@?BB@??Process_Landing@FlyLocomotionClass@@QAE_NXZ@4NB,FlyLocomotionClass::Process_Landing subtracts this 0.02 double from the grounded dropship pitch at operand 0x004CE8EF.
 0x008B3C78,COORD_NONE,src/fly.cpp::_COORD_NONE,Matched initializer _$E35 in src/fly.cpp initializes it; 39 references in 9 matched functions agree
 0x00A8F200,COORD_NONE,src/infantry.cpp::_COORD_NONE,Matched initializer _$E35 in src/infantry.cpp initializes it; 39 references in 12 matched functions agree
 0x00ABC5A8,COORD_NONE,src/jumpjet.cpp::_COORD_NONE,Matched initializer _$E136 in src/jumpjet.cpp initializes it; 36 references in 8 matched functions agree
