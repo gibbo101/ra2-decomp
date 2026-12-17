@@ -116,7 +116,7 @@ void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy)
 extern int VideoModeWidth;
 extern int VideoModeHeight;
 
-namespace OwnerDraw { extern SHPStruct * CloseButtonShape; }
+namespace OwnerDraw { SHPStruct * CloseButtonShape; }
 
 void * Load_Alloc_Data(FileClass & file);
 void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, ConvertClass ** convert);
@@ -134,6 +134,51 @@ void FUN_0072B130(void);
 void FUN_0072B230(void);
 #include "goptions.h"
 extern GameOptionsClass Options;
+char * DAT_00844AE8 = "rani.pcx";
+char * DAT_00844AEC = "obsi.pcx";
+char * DAT_00844AF0 = "usai.pcx";
+char * DAT_00844AF4 = "japi.pcx";
+char * DAT_00844AF8 = "frai.pcx";
+char * DAT_00844AFC = "geri.pcx";
+char * DAT_00844B00 = "gbri.pcx";
+char * DAT_00844B04 = "djbi.pcx";
+char * DAT_00844B08 = "arbi.pcx";
+char * DAT_00844B0C = "lati.pcx";
+char * DAT_00844B10 = "rusi.pcx";
+char * DAT_00844B14 = "yrii.pcx";
+char * DAT_00844B18 = "pingg.pcx";
+char * DAT_00844B1C = "pingy.pcx";
+char * DAT_00844B20 = "pingr.pcx";
+char * DAT_00844B24 = "mpascrnlbar01.pcx";
+char * DAT_00844B28 = "mpascrnlbar02.pcx";
+char * DAT_00844B2C = "mpascrnlbar03.pcx";
+char * DAT_00844B30 = "mpascrnlbar04.pcx";
+char * DAT_00844B34 = "mpascrnlbar05.pcx";
+char * DAT_00844B38 = "mpascrnlbar06.pcx";
+char * DAT_00844B3C = "mpascrnlbar07.pcx";
+char * DAT_00844B40 = "mpascrnlbar08.pcx";
+char * DAT_00844B44 = "mpascrnlbar09.pcx";
+char * DAT_00844B48 = "mpascrnlbar10.pcx";
+char * DAT_00844B4C = "mpsscrnlbar01.pcx";
+char * DAT_00844B50 = "mpsscrnlbar02.pcx";
+char * DAT_00844B54 = "mpsscrnlbar03.pcx";
+char * DAT_00844B58 = "mpsscrnlbar04.pcx";
+char * DAT_00844B5C = "mpsscrnlbar05.pcx";
+char * DAT_00844B60 = "mpsscrnlbar06.pcx";
+char * DAT_00844B64 = "mpsscrnlbar07.pcx";
+char * DAT_00844B68 = "mpsscrnlbar08.pcx";
+char * DAT_00844B6C = "mpsscrnlbar09.pcx";
+char * DAT_00844B70 = "mpsscrnlbar10.pcx";
+char * DAT_00844B74 = "mpyscrnlbar01.pcx";
+char * DAT_00844B78 = "mpyscrnlbar02.pcx";
+char * DAT_00844B7C = "mpyscrnlbar03.pcx";
+char * DAT_00844B80 = "mpyscrnlbar04.pcx";
+char * DAT_00844B84 = "mpyscrnlbar05.pcx";
+char * DAT_00844B88 = "mpyscrnlbar06.pcx";
+char * DAT_00844B8C = "mpyscrnlbar07.pcx";
+char * DAT_00844B90 = "mpyscrnlbar08.pcx";
+char * DAT_00844B94 = "mpyscrnlbar09.pcx";
+char * DAT_00844B98 = "mpyscrnlbar10.pcx";
 char const * DAT_00844B9C = "DIALOGN.PAL";
 char const * DAT_00844BA0 = "DIALOGY.PAL";
 char const * DAT_00844BA4 = "DIALOG.PAL";
@@ -338,7 +383,7 @@ Rect * DAT_00B0FC48;
 Rect * DAT_00B0FC4C;
 Rect * DAT_00B0FC50;
 Rect * DAT_00B0FC54;
-extern Rect * DAT_00B0FC58;
+Rect * DAT_00B0FC58;
 Rect * DAT_00B0FC5C;
 Rect * DAT_00B0FC60;
 Rect * DAT_00B0FC64;
@@ -3135,7 +3180,7 @@ SHPStruct * DAT_00B0FAC8;
 SHPStruct * DAT_00B0FAD4;
 SHPStruct * DAT_00B0FAFC;
 SHPStruct * DAT_00B0FB08;
-namespace OwnerDraw { extern SHPStruct * SideButtonShape; }
+namespace OwnerDraw { SHPStruct * SideButtonShape; }
 
 extern Rect VisibleRect;
 Rect __fastcall Get_Title_Screen_Area(void);

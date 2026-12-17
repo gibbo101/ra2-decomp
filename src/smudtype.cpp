@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "rect.h"
 #include "smudtype.h"
 #include "_map.h"
 #include "_mixfile.h"
@@ -27,7 +28,6 @@
 #include "smudge.h"
 #include "sun.h"
 #include "tactical.h"
-#include "rect.h"
 #include "geometry.h"
 #include "tracker.h"
 

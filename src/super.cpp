@@ -43,8 +43,6 @@
 #include "stringtable.h"
 #include "lightstorm.h"
 
-extern wchar_t DAT_00887734[];
-
 // SYNTHETIC: GAMEMD 0x006CABF0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006CAC10 SYMBOL
@@ -101,7 +99,7 @@ SuperClass::SuperClass(void) :
 	IsSuspended(false),
 	ChargeDrainState(SUSPENDED)
 {
-	UIName = DAT_00887734;
+	UIName = L"";
 	SuperWeapons.Add(this);
 }
 
@@ -466,7 +464,7 @@ void SuperClass::SetCharge(int percentage)
 {
 	if (IsPresent && percentage >= 0 && percentage <= 100) {
 		int time = (CustomChargeTime == -1) ? Class->RechargeTime : CustomChargeTime;
-		int remaining = time - int(time * (percentage * 0.01f));
+		int remaining = time - int(time * (percentage / 100.0f));
 		if (remaining == 0) IsReady = true;
 		Control.Start();
 		Control = remaining;

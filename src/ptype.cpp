@@ -6,7 +6,6 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
-#include "rect.h"
 #include "ptype.h"
 #include "ccini.h"
 #include "findmake.h"
@@ -44,8 +43,6 @@
 
 // SYNTHETIC: GAMEMD 0x00644BC0 SYMBOL
 // _$E38
-
-extern char DAT_00889F64[];
 
 // FUNCTION: GAMEMD 0x00644BE0
 ParticleTypeClass::ParticleTypeClass(char const * ininame) :

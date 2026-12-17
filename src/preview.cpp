@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "preview.h"
+#include "rect.h"
 #include "overtype.h"
 #include "_map.h"
 #include "_surface.h"
@@ -94,8 +95,8 @@ static inline int Min_Ref(int a, int b) { return (b < a) ? b : a; }
 #include "house.h"
 #include "lightcon.h"
 
-extern int DAT_007F5BE4;
-extern int WideScreenThreshold;
+extern const int DAT_007F5BE4;
+extern const int WideScreenThreshold;
 
 // FUNCTION: GAMEMD 0x00640710
 void MapPreviewClass::Blit_Preview(HWND window)

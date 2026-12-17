@@ -5,13 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "astar.h"
 #include "swizzle.h"
 #include "globals.h"
 #include "geometry.h"
 #include "tiberium.h"
 #include "_map.h"
 #include "animtype.h"
-#include "astar.h"
 #include "ccini.h"
 #include "cell.h"
 #include "findmake.h"

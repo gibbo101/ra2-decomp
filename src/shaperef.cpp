@@ -13,10 +13,10 @@
 // SYNTHETIC: GAMEMD 0x0069E070 SYMBOL
 // _$E2
 
-SHPReference * SHPHead;
-static SHPStruct * SHPCache;
-static int SHPCacheSize;
-static int SHPCacheIndex;
+SHPReference * SHPHead = NULL;
+static SHPStruct * SHPCache = NULL;
+static int SHPCacheSize = 0;
+static int SHPCacheIndex = 0;
 int SHPReferenceCount = 1;
 
 // FUNCTION: GAMEMD 0x0069E090

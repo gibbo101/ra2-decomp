@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: MIT
 import itertools
+from pathlib import Path
+import sys
 from types import SimpleNamespace
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from native_wol_bss import order_run, wide_positions
 
@@ -31,9 +35,10 @@ class WolBssTests(unittest.TestCase):
             cursor += widths[positions.index(symbol.value)]
         self.assertEqual(cursor, sum(widths))
 
-    def test_wide_wol_restores_the_channel_and_player_runs(self):
+    @staticmethod
+    def wol_runs():
         # CD runs of adjacent definitions. Each width excludes inter-run alignment.
-        runs = {
+        return {
             0xB73680: (4, 72, 32, 4, 4, 4, 12, 4, 12, 256, 4),
             0xB7381C: (512, 4, 4), 0xB73AA8: (12, 4, 4), 0xB73AC0: (8,),
             0xB73ACC: (4, 4), 0xB73AE0: (4, 4, 12), 0xB73AF8: (56, 4, 128, 32),
@@ -53,9 +58,64 @@ class WolBssTests(unittest.TestCase):
             0xB77E78: (20, 4, 4), 0xB77E98: (4,), 0xB77EA0: (4, 4, 4),
             0xB785C0: (64, 1), 0xB78608: (8,), 0xB78620: (512,),
         }
+
+    def test_wide_wol_restores_the_channel_and_player_runs(self):
+        runs = self.wol_runs()
         for extent, timer, guard in ((18596, 1552, 13624), (18604, 1848, 13632)):
             with self.subTest(extent=extent):
                 self.check_wol_layout(runs, extent, timer, guard)
+
+    def test_complete_storage_keeps_event_statics_common(self):
+        import struct
+        from coff import CoffObject
+        from coffgen import ObjectWriter, read_symbols, REL_DIR32
+        from native_wol_bss import BEGIN, END, OLE, has_complete_storage, order
+
+        names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
+                 0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
+        runs = self.wol_runs()
+        runs[0xB77E18] = (4,)
+        entries = []
+        for va, widths in sorted(runs.items()):
+            for width in widths:
+                size = {0xB76AF0: 4, 0xB77E75: 3}.get(va, width)
+                entries.append((va, size, names.get(va, f"_field_{va:x}")))
+                va += size
+        regular, commons = entries[:-4], entries[-4:]
+        offsets = {OLE: 0}
+        cursor = 4
+        for _, size, name in regular:
+            offsets[name] = cursor
+            cursor += size
+
+        writer = ObjectWriter()
+        writer.sections.append((".bss", 0xC0400080, bytes(18028), list(offsets), False))
+        for _, size, name in commons:
+            writer.add_common(name, size)
+        readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(commons)]
+        writer.sections.append((".text", 0x60500020, bytes(16), ["_read"], False, readers))
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", raw, 40, 0)
+        for index, name, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IhH", raw, table + 18 * index + 8, offsets[name], 1, 0)
+        raw = bytes(raw)
+        self.assertFalse(has_complete_storage(raw))
+        ordered = order(raw, entries, combined=True)
+        self.assertTrue(has_complete_storage(ordered))
+        obj = CoffObject(ordered)
+        self.assertEqual(len(obj.sections), 2)
+        self.assertEqual(len(obj.sections[0].data), END - BEGIN)
+        self.assertEqual(obj.sections[1].relocs, CoffObject(raw).sections[1].relocs)
+        for rel, (_, size, name) in zip(obj.sections[1].relocs, commons, strict=True):
+            sym = obj.by_index[rel.symbol]
+            self.assertEqual((sym.name, sym.section, sym.value), (name, 0, size))
+        self.assertEqual(order(ordered, entries, combined=True), ordered)
+        self.assertEqual(order(raw, entries[:-1], combined=True), raw)
+        va, size, name = entries[-1]
+        for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
+            self.assertEqual(order(raw, entries[:-1] + [bad], combined=True), raw)
 
     def check_wol_layout(self, runs, extent, timer, guard):
         fixed = {0xB78608: timer, 0xB78600: guard, 0xB76AF0: guard + 1,

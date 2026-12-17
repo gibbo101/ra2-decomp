@@ -15,14 +15,9 @@
 #include "vector.h"
 #include <cstdio>
 
-LPDIRECTDRAW DirectDrawObject;
-
 // SYNTHETIC: GAMEMD 0x004A3C10 SYMBOL
 // _$E2
 
-int VideoModeWidth = 0;
-int VideoModeHeight = 0;
-bool SurfacesRestored = false;
 bool WindowedMode;
 
 static PALETTEENTRY PaletteEntries[256];
@@ -30,7 +25,14 @@ static PALETTEENTRY PaletteEntries[256];
 static LPDIRECTDRAWPALETTE	PalettePtr;
 
 static bool CanVblankSync = true;
+
+LPDIRECTDRAW DirectDrawObject = NULL;
 static bool FirstPaletteSet = false;
+LPDIRECTDRAWSURFACE PaletteSurface = NULL;
+bool SurfacesRestored = false;
+int VideoModeWidth = 0;
+int VideoModeHeight = 0;
+int VideoModeBitsPerPixel = 0;
 
 int (*DirectDrawErrorHandler)(HRESULT error) = NULL;
 
@@ -607,5 +609,3 @@ int * EnumDisplayModes(DWORD minw, DWORD minh, DWORD maxw, DWORD maxh, DWORD bit
 // ??0?$VectorClass@PAU_DDSURFACEDESC@@@@QAE@HPBQAU_DDSURFACEDESC@@@Z
 
 unsigned char CurrentPalette[768];
-
-int VideoModeBitsPerPixel = 0;

@@ -14,5 +14,5 @@ class INoticeSink
 class INoticeSource
 {
 	public:
-		virtual void STDMETHODCALLTYPE INoticeSource_Unknown(void) = 0;
+		virtual void Set_Callback(INoticeSink * callback) = 0;
 };

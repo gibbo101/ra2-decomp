@@ -7,6 +7,7 @@
 #include "always.h"
 #include "_rules.h"
 #include "aitrig.h"
+#include "rect.h"
 #include "airctype.h"
 #include "builtype.h"
 #include "crc.h"

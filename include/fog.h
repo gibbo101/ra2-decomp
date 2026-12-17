@@ -50,10 +50,6 @@ class FoggedObjectClass : public AbstractClass
 		ObjectTypeClass *Get_Head_Record_Object_Type(void);
 		virtual Cell Get_Cell(void);
 
-		static DynamicVectorClass<FoggedObjectClass *> FoggyObjects;
-
-		static IndexClass<int, FoggedObjectClass *> FoggedObjectIndex;
-
 	public:
 
 		struct DrawRecord {
@@ -110,6 +106,10 @@ class FoggedObjectClass : public AbstractClass
 		DynamicVectorClass<DrawRecord> Records;
 
 		bool CanDraw;
+
+		static DynamicVectorClass<FoggedObjectClass *> FoggyObjects;
+
+		static IndexClass<int, FoggedObjectClass *> FoggedObjectIndex;
 };
 
 void Draw_Fogged_Objects(Rect const & rect);

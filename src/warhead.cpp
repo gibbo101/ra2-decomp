@@ -5,16 +5,14 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "animtype.h"
+#include "warhead.h"
 #include "globals.h"
 #include "ilocos.h"
-#include "warhead.h"
 #include "_warhead.h"
-#include "animtype.h"
 #include "ccini.h"
 #include "findmake.h"
-#include "partsys.h"
 #include "psystype.h"
-#include "session.h"
 #include "geometry.h"
 #include "stimer.h"
 #include "sun.h"
@@ -25,31 +23,31 @@
 #include "incdec.h"
 
 // SYNTHETIC: GAMEMD 0x0075CC90 SYMBOL
-// _$E18
+// _$E15
 // SYNTHETIC: GAMEMD 0x0075CCC0 SYMBOL
-// _$E21
+// _$E18
 // SYNTHETIC: GAMEMD 0x0075CCE0 SYMBOL
-// _$E24
+// _$E21
 // SYNTHETIC: GAMEMD 0x0075CD00 SYMBOL
-// _$E27
+// _$E24
 // SYNTHETIC: GAMEMD 0x0075CD20 SYMBOL
-// _$E30
+// _$E27
 // SYNTHETIC: GAMEMD 0x0075CD40 SYMBOL
-// _$E33
+// _$E30
 // SYNTHETIC: GAMEMD 0x0075CD60 SYMBOL
-// _$E36
+// _$E33
 // SYNTHETIC: GAMEMD 0x0075CDA0 SYMBOL
-// _$E39
+// _$E36
 // SYNTHETIC: GAMEMD 0x0075CDD0 SYMBOL
-// _$E42
+// _$E39
 // SYNTHETIC: GAMEMD 0x0075CE00 SYMBOL
-// _$E45
+// _$E42
 // SYNTHETIC: GAMEMD 0x0075CE30 SYMBOL
-// _$E48
+// _$E45
 // SYNTHETIC: GAMEMD 0x0075CE40 SYMBOL
-// _$E51
+// _$E48
 // SYNTHETIC: GAMEMD 0x0075CE60 SYMBOL
-// _$E54
+// _$E51
 
 // FUNCTION: GAMEMD 0x0075CE80
 float _Parse_Percentage(const char * string)

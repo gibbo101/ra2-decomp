@@ -4,8 +4,20 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "vector.h"
 
+namespace WorldDominationTour {
+	class Map;
+}
+
+#include "refcount.h"
+#include "surface.h"
 #include "ini.h"
+#include "_surface.h"
+
+typedef VectorClass<Rect> RECT_LIST;
+typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
+
 #include "wdttour.h"
 #include "wdtfaction.h"
 
@@ -14,17 +26,13 @@
 #include "geometry.h"
 #include "rect.h"
 #include "msbinkanim.h"
-#include "surface.h"
 #include "convert.h"
 #include "ccfile.h"
-#include "_surface.h"
 #include "gscreen.h"
 #include "vcursor.h"
 #include "wdtnet.h"
 
 using namespace WorldDominationTour;
-
-extern char DAT_00889F64[];
 
 bool DAT_008487BC = true;
 bool DAT_008487BD = true;
@@ -42,7 +50,7 @@ class MSFrameAnim : public MSAnim
 };
 
 // SYNTHETIC: GAMEMD 0x00767C80 SYMBOL
-// _$E3
+// _$E2
 // SYNTHETIC: GAMEMD 0x00767CA0 SYMBOL
 // _$E6
 // SYNTHETIC: GAMEMD 0x00767CD0 SYMBOL
@@ -130,7 +138,7 @@ Map::Map(int id, int vq_anim, int faction) :
 	BackgroundAnim(NULL),
 	HelpBarAnim(NULL),
 	MaskSurface(NULL),
-	Name(DAT_00889F64),
+	Name(""),
 	Origin(0, 0),
 	CancelAnim(NULL),
 	CancelActive(false),
@@ -464,18 +472,7 @@ unsigned int __fastcall Territory_Index_From_Click_Map_Color(unsigned int value)
 
 Wstring operator+(Wstring const & a, Wstring const & b);
 
-typedef VectorClass<Rect> RECT_LIST;
-typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
-
-inline RECT_ITER Rect_Cursor(RECT_LIST & list)
-{
-	return(Cursor_Of(list));
-}
-
-inline void Rewind(RECT_ITER & it, RECT_LIST & list)
-{
-	it = Rect_Cursor(list);
-}
+inline void Rewind(RECT_ITER & it, RECT_LIST & list);
 
 // FUNCTION: GAMEMD 0x00769550
 void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_name)
@@ -555,6 +552,16 @@ void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_
 	ini.Save(ifile);
 	ifile.Open("..\\code\\wdtmapMD.ini", 2);
 	ini.Save(ifile);
+}
+
+inline RECT_ITER Rect_Cursor(RECT_LIST & list)
+{
+	return(Cursor_Of(list));
+}
+
+inline void Rewind(RECT_ITER & it, RECT_LIST & list)
+{
+	it = Rect_Cursor(list);
 }
 
 // SYNTHETIC: GAMEMD 0x00769BD0

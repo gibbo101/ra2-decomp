@@ -4,7 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #pragma once
 
-#include "rect.h"
+#include "trect.h"
 
 class Surface;
 

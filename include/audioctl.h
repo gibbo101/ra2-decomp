@@ -5,13 +5,13 @@
 #pragma once
 
 class AudioEvent;
-class VocClass;
+class VocEvent;
 
 struct AudioController
 {
 	AudioEvent * Event;
 	unsigned Stamp;
-	VocClass * EventType;
+	VocEvent * EventType;
 	void ** AudioIndex;
 	unsigned Unused;
 
@@ -22,10 +22,10 @@ struct AudioController
 	void End(void);
 	void EndLooping(void);
 
-	void __fastcall SetEvent(AudioEvent * event, VocClass * type);
+	void __fastcall SetEvent(AudioEvent * event, VocEvent * type);
 	AudioEvent * GetEvent(void);
-	VocClass * GetEventType(void);
+	VocEvent * GetEventType(void);
 	static void __fastcall AdjustAudioEventVolume(AudioEvent * event, unsigned volume);
 	static void __fastcall AdjustAudioEventPanning(AudioEvent * event, unsigned panning);
-	static VocClass * __fastcall FUN_00406310(AudioEvent * event);
+	static VocEvent * __fastcall FUN_00406310(AudioEvent * event);
 };

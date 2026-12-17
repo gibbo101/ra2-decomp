@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
+#include "rect.h"
 #include "vanimtype.h"
 #include "animtype.h"
 #include "ccfile.h"

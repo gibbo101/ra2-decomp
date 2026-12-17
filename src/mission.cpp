@@ -4,15 +4,15 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "ftimer.h"
+#include "globals.h"
 #include "geometry.h"
+#include "ftimer.h"
 #include "rect.h"
 #include "mission.h"
 #include "_bench.h"
 #include "_mission.h"
 #include "bench.h"
 #include "ccini.h"
-#include "globals.h"
 #include "incdec.h"
 #include "mono.h"
 #include "bench.hh"

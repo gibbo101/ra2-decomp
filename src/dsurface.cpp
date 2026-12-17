@@ -23,13 +23,13 @@ LPDIRECTDRAWCLIPPER DSurface::Clipper;
 // _$E2
 
 extern LPDIRECTDRAW DirectDrawObject;
-LPDIRECTDRAWSURFACE PaletteSurface;
+namespace Game { bool bDirect3DIsUseable; }
 extern bool WindowedMode;
 extern bool GameInFocus;
 namespace DirectDrawWrap { extern bool DoSmth; extern LPDIRECTDRAW lpDD; }
 LPDIRECTDRAW2 DAT_008A0E00;
 LPDIRECT3D2 DAT_008A0DF4;
-extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
+LPDIRECT3DDEVICE2 DAT_008A0DF8;
 LPDIRECT3DVIEWPORT2 DAT_008A0DFC;
 #pragma comment(lib, "dxguid.lib")
 EXTERN_C const GUID IID_IDirectDraw2;
@@ -40,8 +40,8 @@ EXTERN_C const GUID IID_IDirect3DHALDevice;
 
 Texture3D * DAT_008A0E04;
 Texture3D * DAT_008A0E08;
-extern Texture3D * DAT_008A0E0C;
-extern Texture3DCache * DAT_008A0E10;
+Texture3D * DAT_008A0E0C;
+Texture3DCache * DAT_008A0E10;
 unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
 void __cdecl DebugString(const char * string, ...);
@@ -83,6 +83,13 @@ unsigned short DSurface::EighthbrightMask = 0;
 // _$E38
 // SYNTHETIC: GAMEMD 0x004BA580 SYMBOL
 // _$E41
+
+extern int const DAT_007E85B8 = 256;
+extern int const DAT_007E85BC = 8;
+extern int const DAT_007E85C0 = 7;
+extern int const DAT_007E85C4 = 7;
+extern int const DAT_007E85C8 = 7;
+extern int const DAT_007E85CC = 7;
 
 // FUNCTION: GAMEMD 0x004BA5A0
 DSurface::DSurface(int width, int height, unsigned char system_memory, bool device_3d) :
@@ -3138,7 +3145,6 @@ bool DSurface::AllowHWFill = true;
 bool DSurface::AllowStretchBlits;
 DDPIXELFORMAT DSurface::PixelFormat;
 
-Surface * EightBitSurface;
 
 bool DSurface::OverlappedVideoBlits = true;
 

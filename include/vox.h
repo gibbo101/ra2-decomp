@@ -36,10 +36,6 @@ struct SoundLink
 	void FUN_00407450(void);
 };
 
-template<class T> class DynamicVectorClass;
-class VocClass;
-extern DynamicVectorClass<VocClass *> Vocs;
-
 class VoxClass
 {
 	public:

@@ -45,7 +45,6 @@
 // _$E41
 
 using namespace WorldDominationTour;
-extern char DAT_00889F64[];
 extern int DAT_00B72A18, DAT_00B72A1C, DAT_00B72A20, DAT_00B72A24;
 
 // FUNCTION: GAMEMD 0x0076BE90
@@ -107,7 +106,7 @@ Wstring WorldDominationTour::CampaignProperties::Get_Web_URL(void)
 	if (State.Get()) {
 		url = State->WebURL;
 	} else {
-		url = DAT_00889F64;
+		url = "";
 	}
 	return Wstring(url);
 }

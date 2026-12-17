@@ -56,7 +56,6 @@ import rttimap
 import taillink
 from verify_vtable import VerifyError, parse_coff
 from coff_equivalence import plan_folds
-import native_inheritance
 import paths  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -859,7 +858,6 @@ def plan(objdir, library_names, out, extra_unresolved=(), manifest=None, extents
                 acc, rej = datasource.candidates(path, parsed, data, address_of, resolver, retail, regions, data_search)
                 data_candidates += acc
                 data_rejected += rej
-                data_candidates.extend(native_inheritance.pinned_candidates(path, parsed[0], retail, regions, rtti))
                 acc, rej, nsec, consecutive, thunks = datasource.initialisers(path, parsed, data, resolver, init_slots)
                 init_sections[2] += thunks
                 data_candidates += acc

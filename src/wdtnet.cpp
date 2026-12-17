@@ -448,3 +448,7 @@ bool WDTState::Create_Territories(void *data, int size)
 // TEMPLATE: GAMEMD 0x0076BC60
 // ??0?$rc_ptr@VWDTTerritory@@@@QAE@XZ
 
+
+extern unsigned int const DAT_007F7210 = 0x030C30C0;
+extern int const DAT_007F7214 = 28;
+extern int const DAT_007F7218 = 45;

@@ -72,7 +72,7 @@ class AbstractClass : public IPersistStream, public IRTTITypeInfo, public INotic
 		virtual int STDMETHODCALLTYPE Fetch_ID(void) const override;
 		virtual void STDMETHODCALLTYPE Create_ID(void) override;
 		virtual bool INoticeSink_Unknown(DWORD unknown, DWORD unknown2) override;
-		virtual void STDMETHODCALLTYPE INoticeSource_Unknown(void) override;
+		virtual void Set_Callback(INoticeSink * callback) override;
 
 		virtual void Init(void);
 		void BecomeUntargetable(void);

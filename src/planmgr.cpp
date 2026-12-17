@@ -4,34 +4,36 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
 #include "_surface.h"
 #include <string.h>
+#include "point.h"
 #include "geometry.h"
-#include "fastmath.h"
+#include "notice.h"
+#include "stringtable.h"
+#include "target.h"
+#include "vector.h"
 #include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
 #include "_rect.h"
 #include "rect.h"
 #include "shapeset.h"
-#include "vector.h"
+#include "planning.h"
+#include <stddef.h>
 #include "_tactica.h"
 #include "globals.h"
 #include "house.h"
-#include "tactical.h"
 #include "techno.h"
 #include "foot.h"
+#include "tactical.h"
 #include "event.h"
-#include "target.h"
-#include "planning.h"
-#include <stddef.h>
 #undef LoadString
-#include "stringtable.h"
 #include "voc.h"
 #include "_rules.h"
 #include "rules.h"
-#include "notice.h"
 #include "queue.h"
+#include "fastmath.h"
 #include "mission.h"
 
 void __fastcall Planning_Draw_Node(PlanningNodeClass * node);

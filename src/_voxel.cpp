@@ -5,6 +5,7 @@
 
 #include "always.h"
 
+#include "rect.h"
 #include "_voxel.h"
 
 #include "matrix3d.h"

@@ -6,6 +6,7 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "_rules.h"
+#include "overlay.h"
 #include "_surface.h"
 #include "msanim.h"
 #include "rect.h"
@@ -27,7 +28,6 @@
 #include "findmake.h"
 #include "init.h"
 #include "mixfile.h"
-#include "overlay.h"
 #include "resource.h"
 #include "scenario.h"
 #include "shapeset.h"

@@ -6,12 +6,12 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
+#include "findmake.h"
 #include "swizzle.h"
 #include "taskforc.h"
 #include "ahtoi.h"
 #include "ccini.h"
 #include "crc.h"
-#include "findmake.h"
 #include "globals.h"
 #include "sun.h"
 #include "session.h"

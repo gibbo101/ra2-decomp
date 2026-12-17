@@ -57,8 +57,6 @@
 // SYNTHETIC: GAMEMD 0x00427510 SYMBOL
 // _$E41
 
-extern char DAT_00889F64[];
-
 #include "filesystem.h"
 
 void FUN_005F9710(char * name);
@@ -268,7 +266,7 @@ void AnimTypeClass::Load_Image(TheaterType theater)
 // FUNCTION: GAMEMD 0x00427C90
 char const * AnimTypeClass::Name_From(AnimType anim)
 {
-	if ((unsigned)anim > (unsigned)AnimTypes.Count()) return(DAT_00889F64);
+	if ((unsigned)anim > (unsigned)AnimTypes.Count()) return("");
 
 	return(AnimTypes[anim]->IniName);
 }

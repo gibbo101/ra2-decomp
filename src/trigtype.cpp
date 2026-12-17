@@ -53,6 +53,12 @@
 // SYNTHETIC: GAMEMD 0x00726C60 SYMBOL
 // _$E44
 
+char const * const TriggerTypeClass::INI_NAME = "Triggers";
+
+char const * const TriggerTypeClass::INI_ACTION_NAME = "Actions";
+
+char const * const TriggerTypeClass::INI_EVENT_NAME = "Events";
+
 static char const * PersistentName[3] = {
 	"Volatile",
 	"Semi-persistant",
@@ -561,9 +567,3 @@ HRESULT STDMETHODCALLTYPE TriggerTypeClass::Save(IStream * stream, BOOL cleardir
 // TriggerTypeClass::Fetch_Heap_ID
 // SYNTHETIC: GAMEMD 0x00727CD0
 // ??_GTriggerTypeClass@@UAEPAXI@Z
-
-char const * const TriggerTypeClass::INI_NAME = "Triggers";
-
-char const * const TriggerTypeClass::INI_ACTION_NAME = "Actions";
-
-char const * const TriggerTypeClass::INI_EVENT_NAME = "Events";

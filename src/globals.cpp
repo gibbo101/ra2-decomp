@@ -53,10 +53,6 @@ SpecialDialogType SpecialDialog = SDLG_NONE;
 bool TacticalActive;
 bool UserInputLocked;
 
-wchar_t DAT_00887734[] = L"";
-
-char DAT_00889F64[] = "";
-
 bool Debug_Map = false;
 
 bool UnknownGlobalBool = true;
@@ -1586,8 +1582,3 @@ char BuildNumber[64] = "Insert1Build2Number3Here4   " "\031\000\000\000" "gsmall
 char BuildDate[64] = "Insert1Build2Date3Here4     " "\000\314\203\271ha\301\001" "                           ";
 
 int FPU_FLAG = 0x00000E7F;
-
-float DAT_007E2AC8 = 1.0f;
-extern float const DAT_007EAAE0 = 0.01f;
-
-char const *DAT_00833674 = "SDWRNANM.SHP";

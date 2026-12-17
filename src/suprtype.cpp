@@ -6,8 +6,8 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "rect.h"
-#include "geometry.h"
 #include "suprtype.h"
+#include "geometry.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "building.h"
@@ -27,8 +27,6 @@
 // _$E2
 
 #include "filesystem.h"
-
-extern char DAT_00889F64[];
 
 // SYNTHETIC: GAMEMD 0x006CE380 SYMBOL
 // _$E5

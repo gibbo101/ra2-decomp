@@ -4,27 +4,27 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "windlg.h"
+#include "globals.h"
+#include "ccini.h"
+#include "_rules.h"
+#include <cstdio>
+#include "rules.h"
 #include "geometry.h"
 #include "mpcoop.h"
+#include "windlg.h"
 #include "ccfile.h"
-#include "ccini.h"
 #include "session.h"
 #include "scenario.h"
 #include "house.h"
 #include "houstype.h"
-#include "rules.h"
-#include "_rules.h"
 #include "gadget.h"
 #include "display.h"
 #include "ipxmgr.h"
 #include "wsproto.h"
 #include "tooltip.h"
-#include "globals.h"
 #include "goptions.h"
 #include "event.h"
 #include "queue.h"
-#include <cstdio>
 #include <cstring>
 #include <windows.h>
 #undef LoadString
@@ -33,36 +33,35 @@
 #include "stringtable.h"
 
 // SYNTHETIC: GAMEMD 0x005C10F0 SYMBOL
-// _$E2
+// _$E10
 // SYNTHETIC: GAMEMD 0x005C1120 SYMBOL
-// _$E5
+// _$E13
 // SYNTHETIC: GAMEMD 0x005C1140 SYMBOL
-// _$E8
+// _$E16
 // SYNTHETIC: GAMEMD 0x005C1160 SYMBOL
-// _$E11
+// _$E19
 // SYNTHETIC: GAMEMD 0x005C1180 SYMBOL
-// _$E14
+// _$E22
 // SYNTHETIC: GAMEMD 0x005C11A0 SYMBOL
-// _$E17
+// _$E25
 // SYNTHETIC: GAMEMD 0x005C11C0 SYMBOL
-// _$E20
+// _$E28
 // SYNTHETIC: GAMEMD 0x005C1200 SYMBOL
-// _$E23
+// _$E31
 // SYNTHETIC: GAMEMD 0x005C1230 SYMBOL
-// _$E26
+// _$E34
 // SYNTHETIC: GAMEMD 0x005C1260 SYMBOL
-// _$E29
+// _$E37
 // SYNTHETIC: GAMEMD 0x005C1290 SYMBOL
-// _$E32
+// _$E40
 // SYNTHETIC: GAMEMD 0x005C12A0 SYMBOL
-// _$E35
+// _$E43
 // SYNTHETIC: GAMEMD 0x005C12C0 SYMBOL
-// _$E38
+// _$E46
 // SYNTHETIC: GAMEMD 0x005C12E0 SYMBOL
 // _$E49
 
 extern int DAT_008316A4;
-extern wchar_t DAT_00887734[];
 void __fastcall Fill_Side_Combos(HWND dialog);
 void Update_Network_Dialog_Preview(HWND dialog);
 void PumpGameopts(bool force, bool now);
@@ -299,7 +298,7 @@ void MPCooperative::vt_entry_20(void)
 			if (Session.Players.Count() == 2) {
 				Current->Set_Players(Session.Players[0]->Name, Session.Players[1]->Name);
 			} else {
-				Current->Set_Players(DAT_00887734, DAT_00887734);
+				Current->Set_Players(L"", L"");
 			}
 		}
 	}
@@ -1236,7 +1235,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 			Current = raw ? raw->FUN_0049B660(Session.Players[0]->Name, Session.Players[1]->Name) : 0;
 		}
 	} else if (Session.Players.Count() != 2) {
-		Current->Set_Players(DAT_00887734, DAT_00887734);
+		Current->Set_Players(L"", L"");
 	}
 	if (Campaigns.Count() == 0) {
 		int records;
@@ -1344,7 +1343,7 @@ void MPCooperative::vt_entry_90(void)
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
 			if (count == -1) {
 				if (Current) {
-					Current->Set_Players(DAT_00887734, DAT_00887734);
+					Current->Set_Players(L"", L"");
 				}
 				return;
 			}
@@ -1388,7 +1387,7 @@ void MPCooperative::vt_entry_90(void)
 		PumpGameopts(true, true);
 	}
 	if (Current) {
-		Current->Set_Players(DAT_00887734, DAT_00887734);
+		Current->Set_Players(L"", L"");
 	}
 }
 
@@ -1483,7 +1482,7 @@ bool MPCooperative::vt_entry_A8(void)
 	if (entry) {
 		Field50->Show(stats, Scen->ElapsedTimer.Value(), index < total, side, entry->Title);
 	} else {
-		Field50->Show(stats, Scen->ElapsedTimer.Value(), index < total, side, DAT_00887734);
+		Field50->Show(stats, Scen->ElapsedTimer.Value(), index < total, side, L"");
 	}
 	while (stats.Count()) {
 		if (stats[0]) {

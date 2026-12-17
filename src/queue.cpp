@@ -6,7 +6,10 @@
 #include "always.h"
 #include "_warhead.h"
 #include "geometry.h"
+#include "version.h"
 #include "queue.h"
+#include "ptype.h"
+#include "mono.h"
 #include "_script.h"
 #include "_keyboar.h"
 #include "_logic.h"
@@ -23,7 +26,6 @@
 #include "anim.h"
 #include "animtype.h"
 #include "astar.h"
-#include "blight.h"
 #include "building.h"
 #include "builtype.h"
 #include "bullet.h"
@@ -45,13 +47,11 @@
 #include "incdec.h"
 #include "infantry.h"
 #include "infatype.h"
-#include "internet.h"
 #include "ipxmgr.h"
 #include "keyboard.h"
 #include "language\language.h"
 #include "light.h"
 #include "mainloop.h"
-#include "mono.h"
 #include "msgbox.h"
 #include "msgloop.h"
 #include "netshare.h"
@@ -63,7 +63,6 @@
 #include "particle.h"
 #include "partsys.h"
 #include "psystype.h"
-#include "ptype.h"
 #include "rules.h"
 #include "scenario.h"
 #include "scheme.h"
@@ -88,7 +87,6 @@
 #include "unittype.h"
 #include "vanim.h"
 #include "vanimtype.h"
-#include "version.h"
 #include "voc.h"
 #include "warhead.h"
 #include "waypoint.h"
@@ -99,6 +97,7 @@
 #include "wsproto.h"
 #include "special.hh"
 #include "ownertalk.h"
+#include "blight.h"
 #include <ctime>
 
 // SYNTHETIC: GAMEMD 0x00646A80 SYMBOL
@@ -657,6 +656,9 @@ static int Process_Send_Period(ConnManClass *net)
 	return(1);
 }
 
+int NetMonoMode = 1;
+int NewMonoMode = 1;
+
 static int SyncNameButtonControlsIDs[MAX_PLAYERS] = {
 	0x640, 0x642, 0x641, 0x643, 0x644, 0x645, 0x646, 0x647
 };
@@ -1117,8 +1119,6 @@ extern int g_PingsReceived;
 void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index);
 extern unsigned char DAT_00B04878;
 void Send_Port_Unreachable(void);
-extern wchar_t DAT_00887734[];
-
 #define WAIT_TEXT(label, line) StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Queue.CPP", line)
 
 static inline void Close_Reconnect_Dialog()
@@ -1206,7 +1206,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 						swprintf(buf, WAIT_TEXT("TXT_RECONNECTING_TO", 3914), Session.Players[1]->Name);
 					}
 					_DrawMessage(-1, buf, list);
-					_DrawMessage(-1, DAT_00887734, list);
+					_DrawMessage(-1, L"", list);
 					if (Session.Type == GAME_INTERNET) {
 						wcscpy(buf, WAIT_TEXT("TXT_RECONNECT_HELP3", 3928));
 						wcscat(buf, L" ");
@@ -1214,7 +1214,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 						wcscat(buf, L" ");
 						wcscat(buf, WAIT_TEXT("TXT_RECONNECT_HELP3C", 3932));
 						_DrawMessage(-1, buf, list);
-						_DrawMessage(-1, DAT_00887734, list);
+						_DrawMessage(-1, L"", list);
 					}
 					if (Session.Type == GAME_INTERNET || Session.Type == GAME_IPX) {
 						wcscpy(buf, WAIT_TEXT("TXT_RECONNECT_HELP2", 3939));
@@ -1225,12 +1225,12 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 							wcscat(buf, WAIT_TEXT("TXT_RECONNECT_HELP4", 3945));
 						}
 						_DrawMessage(-1, buf, list);
-						_DrawMessage(-1, DAT_00887734, list);
+						_DrawMessage(-1, L"", list);
 					}
-					_DrawMessage(-1, DAT_00887734, list);
+					_DrawMessage(-1, L"", list);
 					_DrawMessage(-1, WAIT_TEXT("TXT_RECONNECT_HELP5", 3955), list);
 					_DrawMessage(-1, WAIT_TEXT("TXT_RECONNECT_HELP1", 3960), list);
-					_DrawMessage(-1, DAT_00887734, list);
+					_DrawMessage(-1, L"", list);
 				} else {
 					swprintf(buf, WAIT_TEXT("TXT_WAITING_FOR_CONNECTIONS", 3963));
 					_DrawMessage(-1, buf, list);
@@ -3200,6 +3200,8 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 	fprintf(fp, "\n---Player Details---\n");
 
+	static char _NO_NAME[] = "None";
+
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		DAT_00AC51FC = 0;
 		HouseClass *housep = Houses[house];
@@ -3232,7 +3234,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = infp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3241,7 +3243,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 				int navcom_x = 0;
 				int navcom_y = 0;
-				const char *navcom_name = "None";
+				const char *navcom_name = _NO_NAME;
 				AbstractClass *navcom = infp->NavCom;
 				if (navcom != NULL) {
 					navcom_x = navcom->Center_Coord().X;
@@ -3270,7 +3272,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = unitp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3279,7 +3281,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 				int navcom_x = 0;
 				int navcom_y = 0;
-				const char *navcom_name = "None";
+				const char *navcom_name = _NO_NAME;
 				AbstractClass *navcom = unitp->NavCom;
 				if (navcom != NULL) {
 					navcom_x = navcom->Center_Coord().X;
@@ -3308,7 +3310,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = bldgp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3335,7 +3337,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 				AbstractClass *tarcom = airp->TarCom;
 				int tarcom_x = 0;
 				int tarcom_y = 0;
-				const char *tarcom_name = "None";
+				const char *tarcom_name = _NO_NAME;
 				if (tarcom != NULL) {
 					tarcom_x = tarcom->Center_Coord().X;
 					tarcom_y = tarcom->Center_Coord().Y;
@@ -3773,6 +3775,9 @@ void __fastcall Print_CRCs(EventClass *ev)
 	fclose(fp);
 
 }
+char DAT_008373AC[] = "Unknown";
+char DAT_008373B4[] = "Unknown";
+
 
 static void Queue_AI_Normal(void)
 {
@@ -4187,6 +4192,8 @@ void __fastcall Fill_Sync_State(int index)
 	}
 	state->LogicCount = count;
 }
+
+extern int const DAT_007F02A0 = 5;
 
 // FUNCTION: GAMEMD 0x006516F0
 void __fastcall Write_Sync_File(int slot, EventClass *ev)

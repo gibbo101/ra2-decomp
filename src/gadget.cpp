@@ -13,16 +13,16 @@
 #include "xmouse.h"
 #include "rect.h"
 
-GadgetClass * GadgetClass::StuckOn;
-GadgetClass * GadgetClass::LastList;
-GadgetClass * GadgetClass::Focused;
+GadgetClass * GadgetClass::StuckOn = NULL;
+GadgetClass * GadgetClass::LastList = NULL;
+GadgetClass * GadgetClass::Focused = NULL;
 
 // SYNTHETIC: GAMEMD 0x004E12B0 SYMBOL
 // _$E2
 
-extern int WideScreenThreshold;
-extern int DAT_007F5BF4;
-GadgetClass * DAT_008B3E94;
+extern const int WideScreenThreshold;
+extern const int DAT_007F5BF4;
+GadgetClass * DAT_008B3E94 = NULL;
 
 // FUNCTION: GAMEMD 0x004E12D0
 int GadgetClass::Get_Color_Scheme(void)

@@ -4,9 +4,15 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+
+namespace WorldDominationTour {
+	class Campaign;
+}
+
+#include "vector.h"
 #include "rect.h"
-#include "geometry.h"
 #include <math.h>
+#include "geometry.h"
 #include "ccfile.h"
 #include "ini.h"
 #include "wdtcampaign.h"

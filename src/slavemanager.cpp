@@ -208,7 +208,7 @@ void SlaveManagerClass::FUN_006AF6C0(void)
 			case 4: {
 				bool reset = false;
 				if (slave->NavCom != NULL) {
-					if (Cell(slave->NavCom->Center_Coord()).Distance_To(FUN_006B0690()) > Rule->ApproachTargetResetMultiplier) {
+					if (Distance(Cell(slave->NavCom->Center_Coord()), FUN_006B0690()) > Rule->ApproachTargetResetMultiplier) {
 						reset = true;
 					}
 				}
@@ -323,8 +323,8 @@ void SlaveManagerClass::FUN_006AFD60(void)
 		if (!FUN_006B0260()) {
 			Cell target = FUN_006B02C0();
 			Cell cell = FUN_006B0300(target);
-			short nearer = cell.Distance_To(target);
-			short farther = Owner->Get_Cell().Distance_To(target);
+			short nearer = Distance(cell, target);
+			short farther = Distance(Owner->Get_Cell(), target);
 			if (nearer + Rule->SlaveMinerScanCorrection / 256 < farther) {
 				Owner->unknown_bool_4F8 = true;
 				Owner->Assign_Archive_Target(Owner->Get_Cell_Ptr());

@@ -1692,8 +1692,6 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 }
 
 #include "beacon.h"
-extern wchar_t DAT_00887734[];
-extern char DAT_00889F64[];
 bool __fastcall Prep_For_Side(int side);
 void __fastcall FUN_005EE9D0(bool official);
 void Clear_Radar_Events(void);
@@ -1756,12 +1754,12 @@ again:
 
 			Scen->Description[0] = L'\0';
 			if (mini.Is_Present(Scen->ScenarioName, "Name")) {
-				mini.Get_UnicodeString(Scen->ScenarioName, "Name", DAT_00887734, Scen->Description, ARRAY_SIZE(Scen->Description));
+				mini.Get_UnicodeString(Scen->ScenarioName, "Name", L"", Scen->Description, ARRAY_SIZE(Scen->Description));
 			}
 
 			Scen->BriefingText[0] = L'\0';
 			if (mini.Is_Present(Scen->ScenarioName, "Briefing")) {
-				mini.Get_String(Scen->ScenarioName, "Briefing", DAT_00889F64, Scen->BriefingCSF, sizeof(Scen->BriefingCSF));
+				mini.Get_String(Scen->ScenarioName, "Briefing", "", Scen->BriefingCSF, sizeof(Scen->BriefingCSF));
 				if (strlen(Scen->BriefingCSF) != 0) {
 					wcsncpy(Scen->BriefingText, StringTable::LoadString(Scen->BriefingCSF, NULL, "D:\\ra2mdpost\\Scenario.CPP", 0xc5f), ARRAY_SIZE(Scen->BriefingText));
 					Scen->BriefingText[ARRAY_SIZE(Scen->BriefingText) - 1] = L'\0';
@@ -1770,7 +1768,7 @@ again:
 
 			Scen->UIName[0] = '\0';
 			if (mini.Is_Present(Scen->ScenarioName, "UIName")) {
-				mini.Get_String(Scen->ScenarioName, "UIName", DAT_00889F64, Scen->UIName, sizeof(Scen->UIName));
+				mini.Get_String(Scen->ScenarioName, "UIName", "", Scen->UIName, sizeof(Scen->UIName));
 				if (strlen(Scen->UIName) != 0) {
 					wcsncpy(Scen->Description, StringTable::LoadString(Scen->UIName, NULL, "D:\\ra2mdpost\\Scenario.CPP", 0xc6b), ARRAY_SIZE(Scen->Description));
 					Scen->Description[ARRAY_SIZE(Scen->Description) - 1] = L'\0';
@@ -1786,12 +1784,12 @@ again:
 
 			Scen->LSLoadMessage[0] = '\0';
 			if (mini.Is_Present(Scen->ScenarioName, "LSLoadMessage")) {
-				mini.Get_String(Scen->ScenarioName, "LSLoadMessage", DAT_00889F64, Scen->LSLoadMessage, sizeof(Scen->LSLoadMessage));
+				mini.Get_String(Scen->ScenarioName, "LSLoadMessage", "", Scen->LSLoadMessage, sizeof(Scen->LSLoadMessage));
 			}
 
 			Scen->LSBrief[0] = '\0';
 			if (mini.Is_Present(Scen->ScenarioName, "LSLoadBriefing")) {
-				mini.Get_String(Scen->ScenarioName, "LSLoadBriefing", DAT_00889F64, Scen->LSBrief, sizeof(Scen->LSBrief));
+				mini.Get_String(Scen->ScenarioName, "LSLoadBriefing", "", Scen->LSBrief, sizeof(Scen->LSBrief));
 			}
 
 			if (mini.Is_Present(Scen->ScenarioName, "LS640BriefLocX")) {
@@ -1809,17 +1807,17 @@ again:
 
 			Scen->LS640BkgdName[0] = '\0';
 			if (mini.Is_Present(Scen->ScenarioName, "LS640BkgdName")) {
-				mini.Get_String(Scen->ScenarioName, "LS640BkgdName", DAT_00889F64, Scen->LS640BkgdName, sizeof(Scen->LS640BkgdName));
+				mini.Get_String(Scen->ScenarioName, "LS640BkgdName", "", Scen->LS640BkgdName, sizeof(Scen->LS640BkgdName));
 			}
 
 			Scen->LS800BkgdName[0] = '\0';
 			if (mini.Is_Present(Scen->ScenarioName, "LS800BkgdName")) {
-				mini.Get_String(Scen->ScenarioName, "LS800BkgdName", DAT_00889F64, Scen->LS800BkgdName, sizeof(Scen->LS800BkgdName));
+				mini.Get_String(Scen->ScenarioName, "LS800BkgdName", "", Scen->LS800BkgdName, sizeof(Scen->LS800BkgdName));
 			}
 
 			Scen->LS800BkgdPal[0] = '\0';
 			if (mini.Is_Present(Scen->ScenarioName, "LS800BkgdPal")) {
-				mini.Get_String(Scen->ScenarioName, "LS800BkgdPal", DAT_00889F64, Scen->LS800BkgdPal, sizeof(Scen->LS800BkgdPal));
+				mini.Get_String(Scen->ScenarioName, "LS800BkgdPal", "", Scen->LS800BkgdPal, sizeof(Scen->LS800BkgdPal));
 			}
 		}
 	}
@@ -2921,8 +2919,6 @@ bool ScenarioClass::ReadStartPoints(CCINIClass const & ini)
 	return(true);
 }
 
-extern char DAT_00889F64[];
-
 // FUNCTION: GAMEMD 0x00689E90
 bool ScenarioClass::Read_INI(CCINIClass & ini)
 {
@@ -3034,7 +3030,7 @@ bool ScenarioClass::Read_INI(CCINIClass & ini)
 
 	if (Session.Type == GAME_NORMAL) {
 		char player[20];
-		ini.Get_String(BASIC, "Player", DAT_00889F64, player, sizeof(player));
+		ini.Get_String(BASIC, "Player", "", player, sizeof(player));
 		int index = HouseClass::FindIndexByName(player);
 		if (index == -1) {
 			index = 0;
@@ -3482,5 +3478,3 @@ void ScenarioClass::FUN_0068C050(void)
 
 // TEMPLATE: GAMEMD 0x0068C2B0
 // ??4?$VectorClass@VCell@@@@QAEAAV0@ABV0@@Z
-
-bool ScenarioClass::WasGameSaved;

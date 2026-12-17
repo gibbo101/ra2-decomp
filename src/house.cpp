@@ -5,13 +5,16 @@
 
 #define INCLUDE_COM
 #include "always.h"
-extern float DAT_007E2AC8;
-#include "ftimer.h"
+#include "tracker.h"
+#include "team.h"
 #include "rect.h"
 #include "velocity.h"
 #include "geometry.h"
+#include "ftimer.h"
 #include "fastmath.h"
+#include "_house.h"
 #include "techtype.h"
+#include "cpoint.h"
 #include "house.h"
 #include "_logic.h"
 #include "_map.h"
@@ -31,7 +34,6 @@ extern float DAT_007E2AC8;
 #include "ccrand.h"
 #include "cell.h"
 #include "conquer.h"
-#include "cpoint.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "ddist.h"
@@ -71,11 +73,8 @@ extern float DAT_007E2AC8;
 #include "tactical.h"
 #include "tag.h"
 #include "taskforc.h"
-#include "team.h"
-#include "techtype.h"
 #include "temporal.h"
 #include "tiberium.h"
-#include "tracker.h"
 #include "trigger.h"
 #include "trigtype.h"
 #include "unit.h"
@@ -131,6 +130,13 @@ ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 // _$E191
 DynamicVectorClass<HouseClass::BuildChoiceClass *> HouseClass::BuildChoice;
 
+extern int const DAT_007EA778 = 100;
+extern int const DAT_007EA77C = 3000;
+extern int const DAT_007EA780 = 25;
+extern int const DAT_007EA784 = 30;
+extern int const DAT_007EA788 = 3;
+extern int const DAT_007EA78C = 6;
+
 // FUNCTION: GAMEMD 0x004F5190
 HouseClass::HouseClass(NoInitClass const & x) :
 	BASECLASS(x),
@@ -169,8 +175,6 @@ HouseClass::HouseClass(NoInitClass const & x) :
 {
 
 }
-
-extern char DAT_00889F64[];
 
 // FUNCTION: GAMEMD 0x004F54A0
 HouseClass::HouseClass(HouseTypeClass const * type) :
@@ -389,7 +393,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 {
 	int index;
 
-	UINameString = DAT_00889F64;
+	UINameString = "";
 	UIName[0] = L'\0';
 
 	Create_ID();
@@ -780,8 +784,6 @@ DiffType HouseClass::Assign_Handicap(DiffType handicap)
 	return(old);
 }
 
-HouseClass * DAT_0089C374;
-
 // FUNCTION: GAMEMD 0x004F7140
 HouseClass::~HouseClass(void)
 {
@@ -829,8 +831,8 @@ HouseClass::~HouseClass(void)
 	TagPtrTracker.Delete(this);
 	ObjectPtrTracker.Delete(this);
 
-	if (DAT_0089C374 == this) {
-		DAT_0089C374 = NULL;
+	if (UnusedHouse == this) {
+		UnusedHouse = NULL;
 	}
 
 	Houses.Delete(this);
@@ -6469,11 +6471,11 @@ void HouseClass::Calculate_Enemy_Predictions(void)
 	armor = enemy->TotalOwnedVehicleCost + 3000;
 	infantry = enemy->TotalOwnedInfantryCost + 3000;
 
-	range = (int)((Rule->AIForcePredictionFudge[Difficulty] * 0.01f) * air);
+	range = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * air);
 	air += Scen->RandomNumber(-range, range);
-	range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] * 0.01f) * armor);
+	range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * armor);
 	armor += Scen->RandomNumber(-range2, range2);
-	range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] * 0.01f) * infantry);
+	range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * infantry);
 	infantry += Scen->RandomNumber(-range3, range3);
 	if ((total = air + armor + infantry) <= 0) {
 fallback:
@@ -7855,15 +7857,22 @@ void HouseClass::CalculateCostMultipliers(void)
 // FUNCTION: GAMEMD 0x0050C050
 double HouseClass::Speed_Multiplier(TechnoTypeClass const * type) const
 {
+	float multiplier;
 	switch (type->Fetch_RTTI()) {
 	case RTTI_AIRCRAFTTYPE:
-		return Class->SpeedAircraftMult;
+		multiplier = Class->SpeedAircraftMult;
+		break;
 	case RTTI_INFANTRYTYPE:
-		return Class->SpeedInfantryMult;
+		multiplier = Class->SpeedInfantryMult;
+		break;
 	case RTTI_UNITTYPE:
-		return Class->SpeedUnitsMult;
+		multiplier = Class->SpeedUnitsMult;
+		break;
+	default:
+		multiplier = 1.0f;
+		break;
 	}
-	return DAT_007E2AC8;
+	return multiplier;
 }
 
 // FUNCTION: GAMEMD 0x0050C0A0

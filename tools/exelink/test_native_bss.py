@@ -46,27 +46,62 @@ def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1):
 
 
 class NativeBSSTests(unittest.TestCase):
+    def test_cell_joins_only_the_two_verified_cache_sections(self):
+        from native_bss import order_cell_storage
+
+        writer = ObjectWriter()
+        writer.sections.extend([
+            (".bss", 0xC0400080, bytes(409), ["prefix", "locals", "flags"], False),
+            (".bss", 0xC0300080, bytes(9), ["loaded", "shadow", "fog"], False),
+            (".text", 0x60500020, bytes(4), ["draw"], False, [(0, "fog", REL_DIR32)]),
+        ])
+        raw = bytearray(writer.build())
+        table, = struct.unpack_from("<I", raw, 8)
+        offsets = {"prefix": 0, "locals": 363, "flags": 407, "loaded": 0, "shadow": 1, "fog": 5}
+        for header in (20, 60):
+            struct.pack_into("<I", raw, header + 20, 0)
+        for i, name, _, sec, *_ in read_symbols(raw):
+            if name in offsets:
+                struct.pack_into("<IhHB", raw, table + 18 * i + 8, offsets[name], sec, 0, 3)
+        start = 0x89E620
+        bindings = {"prefix": (start, 363), "locals": (start + 376, 44), "flags": (start + 422, 2),
+                    "fog": (start + 368, 4), "shadow": (start + 372, 4), "loaded": (start + 421, 1)}
+        extent = (start, start + 424, 421)
+        gap = ((start + 420, start + 421),)
+        result = order_cell_storage(raw, bindings, extent, gap)
+        obj = CoffObject(result)
+        self.assertEqual([len(s.data) for s in obj.sections[:2]], [424, 0])
+        self.assertEqual(obj.sections[2].relocs, CoffObject(raw).sections[2].relocs)
+        for symbol in obj.symbols:
+            if symbol.name in bindings:
+                self.assertEqual((symbol.section, symbol.value), (1, bindings[symbol.name][0] - start))
+        self.assertEqual(order_cell_storage(raw, bindings, extent, ()), raw)
+        self.assertEqual(order_cell_storage(raw, dict(bindings, fog=(start + 372, 4)), extent, gap), raw)
+        del bindings["flags"]
+        self.assertEqual(order_cell_storage(raw, bindings, extent, gap), raw)
+
     def test_dialog_span_restores_both_dictionaries_and_keeps_the_next_object_fixed(self):
         from native_bss import DIALOG_BLOCKS, stage_dialog_span
 
         with TemporaryDirectory() as temp:
             root = Path(temp)
             inputs, entries = [], {}
-            for owner, size in (("nullmgr.obj", 216), ("objtype.obj", 192), ("ownrdraw.obj", 12226)):
+            for owner, size in (("nullmgr.obj", 216), ("objtype.obj", 192),
+                                ("ovrlight.obj", 456), ("ownrdraw.obj", 12226)):
                 rows = list(DIALOG_BLOCKS[owner])
                 if owner == "ownrdraw.obj":
-                    rows.extend([(1676, 0xAC4898, 4), (1680, 0xAC1CA0, 8), (1688, 0xAC1CAC, 4),
-                                 (12052, 0xAC4620, 4), (12056, 0xAC4888, 12),
+                    rows.extend([(1676, 0xAC4898, 4), (1728, 0xAC1DF8, 12), (11992, 0xAC4848, 56),
                                  (12068, 0xAC4894, 4), (12072, 0xAC4628, 4), (12076, 0xAC489C, 4),
-                                 (12212, 0xAC4624, 4), (12216, 0xAC184C, 4), (12220, 0xAC48E8, 4)])
-                labels = {0xAC12D8: "_CELL_NONE", 0xAC1300: "_COORD_NONE"}
+                                 (12212, 0xAC4624, 4)])
+                labels = {0xAC12D8: "_CELL_NONE", 0xAC1300: "_COORD_NONE",
+                          0xAC17D0: "_CELL_NONE", 0xAC17F0: "_COORD_NONE"}
                 offsets = {labels.get(va, "_field%x" % va): x for x, va, _ in rows}
                 entries[owner] = [(va, w, name) for (_, va, w), name in zip(rows, offsets)]
                 inputs.append(root / owner)
                 inputs[-1].write_bytes(self.dialog_object(list(offsets.items()), size))
 
             for i, name, size in [(1, "object", 132), (3, "obscure", 0), (4, "options", 124),
-                                  (5, "overlay", 212), (6, "overtype", 140), (7, "ovrlight", 456)]:
+                                  (5, "overlay", 212), (6, "overtype", 140)]:
                 path = root / (name + ".obj")
                 writer = ObjectWriter()
                 writer.sections.append((".bss", 0xC0400080, bytes(size), ["_storage"], False))
@@ -74,20 +109,23 @@ class NativeBSSTests(unittest.TestCase):
                 inputs.insert(i, path)
             output = stage_dialog_span(inputs, root, entries)
             blocks = [CoffObject(p.read_bytes()) for p in output if p.name in DIALOG_BLOCKS]
-            self.assertEqual([len(b.sections[0].data) for b in blocks], [200, 184, 12250])
+            self.assertEqual([len(b.sections[0].data) for b in blocks], [200, 184, 448, 12258])
             for p, block in zip((p for p in inputs if p.name in DIALOG_BLOCKS), blocks):
                 self.assertEqual(block.sections[1:], CoffObject(p.read_bytes()).sections[1:])
-            positions = {s.name: s.value + 0xAC1558 for s in blocks[-1].symbols}
+            light = {s.name: s.value for s in blocks[-2].symbols}
+            self.assertEqual(light["_CELL_NONE"], 344)
+            self.assertEqual(light["_COORD_NONE"], 348)
+            self.assertEqual(light["_fieldac1838"], 440)
+            positions = {s.name: s.value + 0xAC17C0 for s in blocks[-1].symbols}
             for va in (0xAC18F8, 0xAC1AF8, 0xAC1B00, 0xAC1B38, 0xAC1B40, 0xAC1B48, 0xAC1B88, 0xAC1BA0):
                 self.assertEqual(positions["_field%x" % va], va)
-            self.assertEqual(positions["_fieldac1cb8"], 0xAC17B8)
-            self.assertEqual(positions["_fieldac1ca0"], 0xAC1C00)
-            self.assertEqual(positions["_fieldac184c"], 0xAC4484)
-            self.assertEqual([positions["_field%x" % va] for va in (0xAC4620, 0xAC4624, 0xAC4628)],
-                             [0xAC4520, 0xAC4524, 0xAC4528])
+            self.assertEqual(positions["_fieldac4848"], 0xAC46B8)
+            self.assertEqual(positions["_fieldac1cb8"], 0xAC17C0)
+            self.assertEqual(positions["_fieldac1ca0"], 0xAC1C28)
+            self.assertEqual(positions["_fieldac4628"], 0xAC4790)
             self.assertEqual(positions["_fieldac4898"], positions["_fieldac4894"] + 4)
             self.assertEqual(positions["_fieldac489c"], positions["_fieldac4898"] + 4)
-            for address in (0xAC184C, 0xAC4620, 0xAC4624, 0xAC4628, 0xAC4894, 0xAC489C):
+            for address in (0xAC4894, 0xAC4628, 0xAC489C):
                 bad = dict(entries)
                 bad["ownrdraw.obj"] = [(va, 2 if va == address else width, name)
                                        for va, width, name in entries["ownrdraw.obj"]]
@@ -453,35 +491,15 @@ class NativeBSSTests(unittest.TestCase):
                 self.assertEqual(order_surface_colors(raw, rows[:-1]), raw)
                 self.assertEqual(order_surface_colors(raw, [(0x008A0DC8, 3, rows[0][2])] + rows[1:]), raw)
 
-    def test_logic_counters_follow_frames_without_growing_the_contribution(self):
-        from native_bss import order_logic_storage
+    def test_abstract_type_literal_occupies_a_four_byte_slot_only_at_the_cd_boundary(self):
+        from native_bss import WIDE_EMPTY
 
-        names = ["_RAD_90", "_rect", "_cell", "_diag", "_rad60", "_CELL_SLOPE_ANGLE",
-                 "_COORD_NONE", "_angle", "_rad45", "_scale", "_center", "_BRIDGE_LEPTON_HEIGHT",
-                 "_pixel", "_LEVEL_LEPTON_H", "?COMRefCount@@3KA", "?FramesThisSecond@@3IA",
-                 "?CurrentFrameRate@FPSCounter@@3IA", "?TotalFramesElapsed@FPSCounter@@3IA",
-                 "?TotalTimeElapsed@FPSCounter@@3IA", "?ReducedEffects@FPSCounter@@3_NA"]
-        widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4, 4, 4, 4, 4, 4, 4]
-        rows = [(0x00ABCCC0 + sum(widths[:i]), widths[i], n) for i, n in enumerate(names)]
-        offsets = dict(zip(names, [16, 40, 56, 96, 8, 136, 80, 32, 0, 64, 120, 144,
-                                   72, 148, 24, 152, 112, 108, 116, 104]))
-        writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(156), names, False))
-        raw = bytearray(writer.build())
-        struct.pack_into("<I", raw, 40, 0)
-        table, = struct.unpack_from("<I", raw, 8)
-        for index, name, *_ in read_symbols(raw):
-            if name in offsets:
-                struct.pack_into("<IHH", raw, table + 18 * index + 8, offsets[name], 1, 0)
-        original = bytes(raw)
-        result = order_logic_storage(original, rows)
-        self.assertEqual(CoffObject(result).sections, CoffObject(original).sections)
-        values = {s.name: s.value for s in CoffObject(result).symbols}
-        self.assertEqual([values[n] for n in names[-7:]], [112, 116, 120, 124, 128, 132, 136])
-        self.assertEqual((values["_CELL_SLOPE_ANGLE"], values["_BRIDGE_LEPTON_HEIGHT"]), (144, 152))
-        self.assertEqual(order_logic_storage(result, rows), result)
-        self.assertEqual(order_logic_storage(original, rows[:-1]), original)
-        self.assertEqual(order_logic_storage(original, rows[:-1] + [(0x00ABCD51, 4, names[-1])]), original)
+        extent = (0x008876C8, 0x00887734, 112)
+        raw = fixture(extra_comdat={WIDE_EMPTY: 2})
+        inside = [(0x00887730, 4, "_first")]
+        self.assertEqual(block_entries(raw, inside + [(0x00887734, 4, WIDE_EMPTY)], extent), inside)
+        self.assertEqual(block_entries(raw, inside + [(0x00887738, 4, WIDE_EMPTY)], extent), [])
+        self.assertEqual(block_entries(raw, inside + [(0x00887734, 8, WIDE_EMPTY)], extent), [])
 
     def test_slope_block_keeps_the_compiled_end_and_height(self):
         from native_bss import order_slope_block
@@ -509,87 +527,6 @@ class NativeBSSTests(unittest.TestCase):
                          [64, 72, 88, 96, 104, 176, 184, 0, 16, 24, 32, 40, 52, 56, 196])
         self.assertEqual(order_slope_block(result, rows, begin), result)
         self.assertEqual(order_slope_block(original, rows[:-1], begin), original)
-
-    def test_abstract_type_literal_occupies_a_four_byte_slot_only_at_the_cd_boundary(self):
-        from native_bss import WIDE_EMPTY
-
-        extent = (0x008876C8, 0x00887734, 112)
-        raw = fixture(extra_comdat={WIDE_EMPTY: 2})
-        inside = [(0x00887730, 4, "_first")]
-        self.assertEqual(block_entries(raw, inside + [(0x00887734, 4, WIDE_EMPTY)], extent), inside)
-        self.assertEqual(block_entries(raw, inside + [(0x00887738, 4, WIDE_EMPTY)], extent), [])
-        self.assertEqual(block_entries(raw, inside + [(0x00887734, 8, WIDE_EMPTY)], extent), [])
-
-    def test_init_run_keeps_the_following_object_aligned_when_the_literal_folds(self):
-        from native_bss import EMPTY_STRINGS, order_init_storage
-
-        # CD address and placement width, compiled offset, named anchors.
-        layout = [
-            (0x00A8F2E0, 8, 16, "_RAD_90"),
-            (0x00A8F2E8, 16, 40, "_RECT_NONE"),
-            (0x00A8F2F8, 8, 56, "_CELL_NONE"),
-            (0x00A8F300, 20, 64, ""),
-            (0x00A8F314, 128, 84, ""),
-            (0x00A8F394, 128, 856, ""),
-            (0x00A8F418, 8, 264, ""),
-            (0x00A8F420, 128, 1112, ""),
-            (0x00A8F4A0, 128, 728, ""),
-            (0x00A8F520, 128, 984, ""),
-            (0x00A8F5A0, 8, 8, ""),
-            (0x00A8F5A8, 8, 1256, ""),
-            (0x00A8F5B4, 128, 332, "?DAT_00A8F5B4@@3PADA"),
-            (0x00A8F638, 16, 248, ""),
-            (0x00A8F648, 8, 32, ""),
-            (0x00A8F654, 256, 472, "?DAT_00A8F654@@3PAGA"),
-            (0x00A8F758, 8, 0, ""),
-            (0x00A8F760, 8, 224, ""),
-            (0x00A8F768, 12, 1240, ""),
-            (0x00A8F774, 4, 1264, ""),
-            (0x00A8F778, 8, 240, ""),
-            (0x00A8F780, 4, 1272, ""),
-            (0x00A8F784, 4, 232, ""),
-            (0x00A8F788, 8, 320, ""),
-            (0x00A8F790, 4, 24, ""),
-            (0x00A8F794, 4, 216, ""),
-            (0x00A8F798, 4, 1268, ""),
-            (0x00A8F7A0, 8, 464, "?DAT_00A8F7A0@@3_KA"),
-            (0x00A8F7A8, 4, 276, ""),
-            (0x00A8F7AC, 1, 1276, ""),
-            (0x00A8F7AD, 3, 312, ""),
-            (0x00A8F7B0, 4, 272, ""),
-            (0x00A8F7B8, 32, 280, ""),
-            (0x00A8F7D8, 4, 328, "?ShowCursorCoordinates@@3_NA"),
-            (0x00B0BCF0, 4, 212, "?DAT_00B0BCF0@@3PBVShapeSet@@B"),
-            (0x00B77E18, 4, 460, "?DAT_00B77E18@@3HA"),
-        ]
-        rows = [(va, size, name or f"_slot{i}", "init.obj") for i, (va, size, _, name) in enumerate(layout)]
-        offsets = {row[2]: item[2] for row, item in zip(rows, layout)}
-        writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(1277), list(offsets), False))
-        for label, data in EMPTY_STRINGS.items():
-            writer.sections.append((".bss", 0xC0301080, data, [label], True))
-        raw = bytearray(writer.build())
-        for index in range(3):
-            struct.pack_into("<I", raw, 40 + 40 * index, 0)
-        table, = struct.unpack_from("<I", raw, 8)
-        for i, name, *_ in read_symbols(raw):
-            if name in offsets or name in EMPTY_STRINGS:
-                struct.pack_into("<I", raw, table + 18 * i + 8, offsets.get(name, 0))
-                struct.pack_into("<H", raw, table + 18 * i + 14, 0)
-        original = bytes(raw)
-        result = order_init_storage(original, rows)
-        obj = CoffObject(result)
-        self.assertEqual(len(obj.sections[0].data), 1288)
-        self.assertEqual(obj.sections[1:], CoffObject(original).sections[1:])
-        values = {symbol.name: symbol.value for symbol in obj.symbols}
-        for va, _, name, _ in rows:
-            if 0x00A8F2F8 <= va <= 0x00A8F7D8:
-                self.assertEqual(values[name], va - 0x00A8F2F8)
-        self.assertEqual(order_init_storage(result, rows), result)
-        self.assertEqual(order_init_storage(original, rows[:-1]), original)
-        for va in (0x00A8F5B0, 0x00A8F650):
-            conflict = rows + [(va, 4, "_other", "other.obj")]
-            self.assertEqual(order_init_storage(original, conflict), original)
 
     def test_audited_block_leaves_both_literal_widths_or_the_atl_triplet_intact(self):
         extent = (0x900000, 0x900008, 8)
@@ -694,37 +631,37 @@ class NativeBSSTests(unittest.TestCase):
         wrong = {**bindings, names[60]: (0x00B730EC, 514)}
         self.assertEqual(order_window_storage(raw, wrong), raw)
 
-    def test_house_window_preserves_external_slots_and_extent(self):
-        from native_bss import order_house_window
-
-        rows = [(0x0089C374, 4, "?DAT_0089C374@@3PAVHouseClass@@A", "house.obj"),
-                (0x00A8F040, 4, "?DAT_00A8F040@@3HA", "house.obj")]
-        cursor = 0x00A8EF58
-        widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4)
-        names = {0: "_RAD_90", 19: "_LEVEL_LEPTON_H"}
-        for i, width in enumerate(widths):
-            if width % 8 == 0:
-                cursor = (cursor + 7) & ~7
-            rows.append((cursor, width, names.get(i, f"_item{i}"), "house.obj"))
-            cursor += width
-        self.assertEqual(cursor, 0x00A8F040)
-        layout = {name: va - 0x00A8EF58 + 16 for va, _, name, _ in rows[2:]}
-        layout.update({rows[0][2]: 0, rows[1][2]: 8})
-        writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(248), list(layout), False))
-        raw = bytearray(writer.build())
-        table, = struct.unpack_from("<I", raw, 8)
-        struct.pack_into("<I", raw, 40, 0)
-        for index, name, *_ in read_symbols(raw):
-            if name in layout:
-                offset = {16: 24, 24: 16}.get(layout[name], layout[name])
-                struct.pack_into("<IhH", raw, table + 18 * index + 8, offset, 1, 0)
-        raw = bytes(raw)
-        fixed = order_house_window(raw, rows)
-        self.assertEqual({s.name: s.value for s in CoffObject(fixed).symbols if s.name in layout}, layout)
-        self.assertEqual(CoffObject(raw).sections, CoffObject(fixed).sections)
-        self.assertEqual(order_house_window(raw, rows[1:]), raw)
-        self.assertEqual(order_house_window(raw, rows + [(0x00A8EF60, 4, "_other", "other.obj")]), raw)
+    def test_house_extent_leaves_only_alignment_after_cell_none(self):
+        # The last dword in Base is no longer a definition in House.
+        # Match the VC6 offsets to the CD order, including the final dword.
+        offsets = (56, 48, 96, 0, 112, 160, 168, 64, 40, 224, 216, 144, 228, 88, 32, 128, 200, 232, 136, 236, 120, 116)
+        widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4, 4)
+        names = {0: "_RAD_90", 2: "_RECT_NONE", 4: "_CELL_NONE", 5: "_CELL_LEPTON_DIAG", 21: "?DAT_00A8F040@@3HA"}
+        fields = [(names.get(i, f"_item{i}"), offset) for i, offset in enumerate(offsets)]
+        raw = self.dialog_object(fields, 240)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            obj = root / "house.obj"
+            obj.write_bytes(raw)
+            paths = SimpleNamespace(ROOT=Path(__file__).resolve().parents[2], RETAIL=obj, TOTALS=obj)
+            image = SimpleNamespace(by_name={".data": (0x00810000, 0x400000, 0, 0x70000)})
+            symbols = [(".data", 0x0089C374, 4, "?UnusedHouse@@3PAVHouseClass@@A", "bss", "base.obj")]
+            cursor = 0x00A8EF58
+            for (name, _), width in zip(fields, widths):
+                if width % 8 == 0:
+                    cursor = (cursor + 7) & ~7
+                symbols.append((".data", cursor, width, name, "bss", obj.name))
+                cursor += width
+            with patch("native_bss.paths", paths), patch("native_bss.Retail", return_value=image):
+                result, = stage([obj], root, root / "out", {"symbols": symbols})
+                fixed = CoffObject(result.read_bytes())
+                self.assertEqual(len(fixed.sections[0].data), 236)
+                self.assertEqual({s.name: s.value for s in fixed.symbols if s.section == 1 and s.name != ".bss"},
+                                 {name: va - 0x00A8EF58 for _, va, _, name, _, _ in symbols[1:]})
+                self.assertEqual(fixed.sections[1], CoffObject(raw).sections[1])
+                self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols[:-1]}), [obj])
+                symbols.append((".data", 0x00A8EF9C, 4, "_other", "bss", "other.obj"))
+                self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols}), [obj])
 
     @staticmethod
     def dialog_object(fields, size):
@@ -893,6 +830,22 @@ class NativeBSSTests(unittest.TestCase):
         for bad in ({**bindings, ptr: (0x00887630, 8)}, {**bindings, "3": bindings["4"]},
                     {**bindings, flag: (0x00B780A0, 8)}):
             self.assertEqual(wsproto_bindings(bad), (bad, None))
+
+    def test_complete_layout_requires_unique_early_and_late_owners(self):
+        from native_bss import COMPANIONS, OWNER_ANCHORS, complete_layout
+
+        counts = dict.fromkeys(COMPANIONS, 1)
+        self.assertTrue(complete_layout(counts, OWNER_ANCHORS))
+        self.assertFalse(complete_layout({**counts, "_xmouse.obj": 2}, OWNER_ANCHORS))
+        self.assertFalse(complete_layout({**counts, "_wsproto.obj": 0}, OWNER_ANCHORS))
+        wrong = {**OWNER_ANCHORS, "init.obj": OWNER_ANCHORS["wonline.obj"]}
+        self.assertFalse(complete_layout(counts, wrong))
+        va, _, name = OWNER_ANCHORS["ownrdraw.obj"][0]
+        wrong = {**OWNER_ANCHORS, "ownrdraw.obj": [(va, 256, name)]}
+        self.assertFalse(complete_layout(counts, wrong))
+        moved = dict(OWNER_ANCHORS)
+        moved["mouse.obj"] = moved.pop("_xmouse.obj")
+        self.assertFalse(complete_layout(counts, moved))
 
     def test_worlddom_restores_cd_spacing_before_writepcx(self):
         from native_bss import worlddom_bindings

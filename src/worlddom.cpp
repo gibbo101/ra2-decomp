@@ -429,25 +429,25 @@ WDTPointer<char> g_WDTUnusedPointer2;
 // _$E100
 // SYNTHETIC: GAMEMD 0x007B0130 SYMBOL
 // _$E98
-rc_ptr<WDTState> DAT_00B77F58;
+rc_ptr<WDTState> g_WDTNewState;
 
 // SYNTHETIC: GAMEMD 0x007B0150 SYMBOL
 // _$E105
 // SYNTHETIC: GAMEMD 0x007B0170 SYMBOL
 // _$E103
-rc_ptr<WDTState> DAT_00B77F70;
+rc_ptr<WDTState> g_WDTResumedState;
 
 // SYNTHETIC: GAMEMD 0x007B0190 SYMBOL
 // _$E110
 // SYNTHETIC: GAMEMD 0x007B01B0 SYMBOL
 // _$E108
-rc_ptr<WorldDominationTour::Campaign> DAT_00B77F68;
+rc_ptr<WorldDominationTour::Campaign> g_WDTNewCampaign;
 
 // SYNTHETIC: GAMEMD 0x007B01D0 SYMBOL
 // _$E115
 // SYNTHETIC: GAMEMD 0x007B01F0 SYMBOL
 // _$E113
-rc_ptr<WorldDominationTour::Campaign> DAT_00B77F78;
+rc_ptr<WorldDominationTour::Campaign> g_WDTResumedCampaign;
 
 rc_ptr<WorldDominationTour::CampaignProperties> __fastcall FUN_0076BE90(rc_ptr<WDTState> const & state);
 rc_ptr<WorldDominationTour::Campaign> __fastcall FUN_00764B30(Wstring const & name, rc_ptr<WorldDominationTour::CampaignProperties> const & props);
@@ -455,27 +455,27 @@ rc_ptr<WorldDominationTour::Campaign> __fastcall FUN_00764B30(Wstring const & na
 // FUNCTION: GAMEMD 0x007B0210
 rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void)
 {
-	return &DAT_00B77F58;
+	return &g_WDTNewState;
 }
 
 // FUNCTION: GAMEMD 0x007B0220
 void __fastcall WDT_Start_New_Campaign(rc_ptr<WDTState> const & state)
 {
-	DAT_00B77F58 = state;
-	DAT_00B77F68 = FUN_00764B30(g_NickName, FUN_0076BE90(state));
+	g_WDTNewState = state;
+	g_WDTNewCampaign = FUN_00764B30(g_NickName, FUN_0076BE90(state));
 }
 
 // FUNCTION: GAMEMD 0x007B0290
 rc_ptr<WDTState> * __cdecl WDT_Get_Resumed_State(void)
 {
-	return &DAT_00B77F70;
+	return &g_WDTResumedState;
 }
 
 // FUNCTION: GAMEMD 0x007B02A0
 void __fastcall WDT_Resume_Campaign(rc_ptr<WDTState> const & state)
 {
-	DAT_00B77F70 = state;
-	DAT_00B77F78 = FUN_00764B30(g_NickName, FUN_0076BE90(state));
+	g_WDTResumedState = state;
+	g_WDTResumedCampaign = FUN_00764B30(g_NickName, FUN_0076BE90(state));
 }
 
 // FUNCTION: GAMEMD 0x007B0310
@@ -505,13 +505,13 @@ void __fastcall FUN_007B0350(char * state)
 // FUNCTION: GAMEMD 0x007B0370
 rc_ptr<WorldDominationTour::Campaign> * __cdecl WDT_Get_New_Campaign(void)
 {
-	return &DAT_00B77F68;
+	return &g_WDTNewCampaign;
 }
 
 // FUNCTION: GAMEMD 0x007B0380
 rc_ptr<WorldDominationTour::Campaign> * __cdecl WDT_Get_Resumed_Campaign(void)
 {
-	return &DAT_00B77F78;
+	return &g_WDTResumedCampaign;
 }
 
 // FUNCTION: GAMEMD 0x007B0390

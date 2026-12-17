@@ -44,8 +44,8 @@ VC6_ORDER = (
     "_IID_IPersist",
     *UUID_SYMBOLS[9:],
     "_IID_IDirect3DHALDevice",
-    "_IID_IStream",
     "_IID_IDirect3DTexture2",
+    "_IID_IStream",
     "_IID_IDirectDraw2",
 )
 

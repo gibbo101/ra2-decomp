@@ -4,9 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "mschoice.h"
-#include "_mixfile.h"
+#include "wstring.h"
 #include "addon.h"
+#include "widewstring.h"
+#include "_mixfile.h"
+#include "mschoice.h"
 #include "ccfile.h"
 #include "ccini.h"
 #include "data.h"

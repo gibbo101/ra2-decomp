@@ -65,6 +65,8 @@ const char * RadarEventNames[RADAREVENT_COUNT] = {
 	"Ally Base Attacked Event",
 };
 
+extern int const DAT_007F0990 = 8;
+
 const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 	{8, 200, 400, true},
 	{8, 200, 400, false},
@@ -193,7 +195,7 @@ void RadarEventClass::Process(void)
 					DurationTimer = Get_Duration();
 				} else {
 					RotationAngle += RotationSpeed;
-					RotationSpeed = MAX(Rule->RadarEventRotationSpeed * (1.0f / 3.0f), RotationSpeed - Rule->RadarEventRotationSpeed * 0.02f);
+					RotationSpeed = MAX(Rule->RadarEventRotationSpeed * (1.0f / 3.0f), RotationSpeed - Rule->RadarEventRotationSpeed / 50.0f);
 				}
 			} else {
 				RotationAngle = RotationSpeed + RotationAngle;

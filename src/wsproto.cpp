@@ -15,7 +15,7 @@
 #include <math.h>
 #include "geometry.h"
 
-WinsockInterfaceClass * PacketTransport;
+extern WinsockInterfaceClass * PacketTransport;
 
 // SYNTHETIC: GAMEMD 0x007B17B0 SYMBOL
 // _$E2

@@ -5,12 +5,13 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "_rules.h"
 #include "swizzle.h"
 #include "incdec.h"
 #include "geometry.h"
+#include "rect.h"
 #include "infatype.h"
 #include "_map.h"
-#include "_rules.h"
 #include "cell.h"
 #include "findmake.h"
 #include "globals.h"
@@ -421,18 +422,6 @@ void InfantryTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsVehicleThief);
 }
 
-template <class T> static inline void Load_List(IStream *stream, TypeList<T> &list)
-{
-	new (&list) TypeList<T>;
-	int count;
-	stream->Read(&count, sizeof(count), 0);
-	for (int index = 0; index < count; index++) {
-		T value;
-		stream->Read(&value, sizeof(value), 0);
-		list.Add(value);
-	}
-}
-
 // FUNCTION: GAMEMD 0x00524960
 HRESULT __stdcall InfantryTypeClass::Load(IStream *stream)
 {
@@ -445,13 +434,13 @@ HRESULT __stdcall InfantryTypeClass::Load(IStream *stream)
 		new (this) InfantryTypeClass(NoInitClass());
 		Fetch_Voxel_Image();
 		Fetch_Normal_Image();
-		Load_List(stream, VoiceComment);
-		Load_List(stream, DeadBodies);
+		VoiceComment.Load(stream);
+		DeadBodies.Load(stream);
 		int index;
 		for (index = 0; index < DeadBodies.Count(); index++) {
 			Swizzle_Pointer(&DeadBodies[index]);
 		}
-		Load_List(stream, DeathAnims);
+		DeathAnims.Load(stream);
 		for (index = 0; index < DeathAnims.Count(); index++) {
 			Swizzle_Pointer(&DeathAnims[index]);
 		}

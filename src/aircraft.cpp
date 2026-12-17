@@ -262,8 +262,8 @@ bool AircraftClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		SecondaryFacing.Set(dir);
 
-		Animation.Set_Rate(1);
-		Animation.Set_Stage(0);
+		Set_Rate(1);
+		Set_Stage(0);
 
 		if (HeightAGL == Class->GetFlightLevel()) {
 			Set_Speed(1);

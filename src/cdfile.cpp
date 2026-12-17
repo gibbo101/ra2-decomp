@@ -12,8 +12,10 @@
 
 HANDLE FindFileHandle = INVALID_HANDLE_VALUE;
 
-CDFileClass::SearchDriveType * CDFileClass::First;
-int CDFileClass::CurrentCDDrive;
+CDFileClass::SearchDriveType * CDFileClass::First = NULL;
+int CDFileClass::CurrentCDDrive = 0;
+int CDFileClass::LastCDDrive = 0;
+char CDFileClass::RawPath[512] = { 0 };
 
 // FUNCTION: GAMEMD 0x0047A9D0
 CDFileClass::CDFileClass(char const * filename) :
@@ -279,7 +281,3 @@ void CDFileClass::Find_Close(void)
 		FindFileHandle = INVALID_HANDLE_VALUE;
 	}
 }
-
-char CDFileClass::RawPath[512];
-
-int  CDFileClass::LastCDDrive = 0;

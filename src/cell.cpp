@@ -973,7 +973,7 @@ void CellClass::Recalc_Attributes(int cell_height)
 				}
 
 				if (tunnel_dir != -1) {
-					static FacingType const _facings[] = { FACING_E, FACING_S, FACING_W, FACING_N };
+					static FacingType _facings[] = { FACING_E, FACING_S, FACING_W, FACING_N };
 					new TubeClass(CellID, _facings[tunnel_dir]);
 				}
 			}
@@ -2324,8 +2324,8 @@ int CellClass::Tiberium_Adjust(bool pregame)
 namespace Powerups {
 	extern int Weights[CRATE_COUNT];
 	extern AnimType Anims[CRATE_COUNT];
-	bool Naval[CRATE_COUNT];
-	double Arguments[CRATE_COUNT];
+	extern bool Naval[CRATE_COUNT];
+	extern double Arguments[CRATE_COUNT];
 }
 
 // FUNCTION: GAMEMD 0x00481A00
@@ -3323,7 +3323,7 @@ FacingType CellClass::Bounce_Direction(Coord const & xorigin) const
 	int dx = CellID.X - origin.X;
 	int dy = CellID.Y - origin.Y;
 
-	static FacingType const facing_lookup[9] = {
+	static FacingType facing_lookup[9] = {
 		FACING_NW, FACING_N,    FACING_NE,
 		FACING_W,  FACING_NONE, FACING_E,
 		FACING_SW, FACING_S,    FACING_SE

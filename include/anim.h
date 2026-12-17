@@ -20,12 +20,11 @@ class LightConvertClass;
 class BulletClass;
 class HouseClass;
 
-class AnimClass : public ObjectClass
+class AnimClass : public ObjectClass, public StageClass
 {
 		typedef ObjectClass BASECLASS;
 
 	public:
-		StageClass Animation;
 		AnimTypeClass * Type;
 		ObjectClass * OwnerObject;
 		unsigned int unknown_D0;

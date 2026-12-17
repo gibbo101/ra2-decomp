@@ -11,6 +11,7 @@
 #include "_surface.h"
 #include "_tactica.h"
 #include "_zbuffer.h"
+#include "rect.h"
 #include "anim.h"
 #include "bsurface.h"
 #include "building.h"
@@ -67,11 +68,10 @@ const double WaveFrequency = 0.11;
 const double WaveAmplitudeFalloff = 51.0;
 const double WaveRockScale = DEG_TO_RAD(360);
 const double WaveSpeedScale = 0.0125;
-const double WaveRange = 512.0;
 
 // SYNTHETIC: GAMEMD 0x0053CA30 SYMBOL
 // _$E127
-double WaveSpeed = ((WaveRange - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
+double WaveSpeed = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
 // SYNTHETIC: GAMEMD 0x0053CA50 SYMBOL
 // _$E130
 double WavePhaseSpeed = WaveSpeed;

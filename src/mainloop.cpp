@@ -325,6 +325,8 @@ extern unsigned TotalFramesElapsed;
 extern unsigned TotalTimeElapsed;
 }
 
+bool ScenarioClass::WasGameSaved;
+
 #include "saveload.h"
 #include "cell.h"
 #include "object.h"

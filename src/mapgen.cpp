@@ -6,23 +6,24 @@
 #include "always.h"
 #include "geometry.h"
 #include "rect.h"
+#include "coord.h"
+#include "_rules.h"
+#include "house.h"
+#include "mapgen.h"
 #include "_keyboar.h"
 #include "_theater.h"
 #include "_map.h"
 #include "_palette.h"
 #include "_tactica.h"
 #include "animtype.h"
-#include "mapgen.h"
 #include "astar.h"
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
 #include "cell.h"
 #include "conquer.h"
-#include "coord.h"
 #include "dbgprint.h"
 #include "fastmath.h"
-#include "house.h"
 #include "houstype.h"
 #include "incdec.h"
 #include "infantry.h"
@@ -43,7 +44,6 @@
 #include "smartdeform.h"
 #include "smudtype.h"
 #include "stringtable.h"
-#include "_rules.h"
 #include "tactical.h"
 #include "tagtype.h"
 #include "terrain.h"
@@ -149,9 +149,7 @@ Point2D DAT_00ABE328[8];
 
 extern int DAT_00ABED40[];
 extern int DAT_00ABED18[];
-extern double const DAT_007ED720 = 0.45;
-extern double const DAT_007ED728 = 0.5;
-extern double const DAT_007ED730 = 0.03;
+static float const _waterfall_chance = 0.25f;
 
 extern bool Debug_Map;
 
@@ -589,11 +587,13 @@ void MapRegionClass::CellData::Reset_Spreads(bool)
 	}
 }
 
+extern double const DAT_007ED6A8 = 2.5;
+
 // FUNCTION: GAMEMD 0x0058C6F0
 double MapRegionClass::Get_Angle_Score(const Cell & cell1, const Cell & cell2, double ref_angle)
 {
-	static const double _angle_weight = 1.5;
 	static const double _length_weight = 0.15;
+	static const double _angle_weight = 1.5;
 
 	int dx = cell2.X - cell1.X;
 	int dy = cell2.Y - cell1.Y;
@@ -613,7 +613,7 @@ double MapRegionClass::Get_Angle_Score(const Cell & cell1, const Cell & cell2, d
 		angle_diff = M_PI * 2 - angle_diff;
 	}
 
-	return(RMG_RANDOM_DOUBLE2(2.5) + _length_weight * length + _angle_weight * angle_diff);
+	return(RMG_RANDOM_DOUBLE2(DAT_007ED6A8) + _length_weight * length + _angle_weight * angle_diff);
 }
 
 static inline bool In_Zone_Map_Bounds(Cell const & cell);
@@ -1697,7 +1697,7 @@ void MapRegionClass::Make_Region_Connections(void)
 				while (total < target && tries < 100) {
 					Cell cell = (*cells)[Pick_Random_UInt(0, cells->Count() - 1)];
 					if (Map.In_Local_Radar(cell)) {
-						total += region2->Connect_Regions_With_Ramp(cell, id2, (float)tries * 0.01f) ? 1 : 0;
+						total += region2->Connect_Regions_With_Ramp(cell, id2, (float)tries / 100.0f) ? 1 : 0;
 					}
 					tries++;
 				}
@@ -1905,6 +1905,8 @@ bool MapRegionClass::Connect_Regions_With_Ramp(Cell const & cell, int region_id,
 
 	return(result);
 }
+
+extern int const DAT_007ED6C0[] = {200, 8, 50, 100, 5, 5};
 
 // FUNCTION: GAMEMD 0x00590FD0
 unsigned MapRegionClass::Build_Neighbor_Region_Mask(Cell const & cell, bool & valid, int unknown, float threshold)
@@ -3466,6 +3468,7 @@ int DAT_0082B094[5] = {100, 100, 100, 100, 50};
 int DAT_0082B0A8[5] = {75, 0, 50, 0, 0};
 int DAT_0082B0BC[5] = {100, 25, 100, 100, 100};
 int DAT_0082B0D0[5] = {100, 100, 100, 100, 20};
+int DAT_0082B0E4[5] = {100, 100, 100, 100, 100};
 int DAT_0082B0F8[5] = {50, 100, 100, 100, 0};
 int DAT_0082B10C[5] = {20, 20, 20, 20, 20};
 int DAT_0082B120[5] = {100, 100, 100, 100, 100};
@@ -3916,8 +3919,6 @@ bool MapSeedClass::Delete_File(const char * file_name)
 	return(BASECLASS::Delete_File(file_name));
 }
 
-extern wchar_t DAT_00887734[];
-
 // FUNCTION: GAMEMD 0x00597D60
 bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 {
@@ -3928,7 +3929,7 @@ bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 			CCFileClass file(ff->cFileName);
 			INIClass ini;
 			if (ini.Load(file, false)) {
-				if (ini.Get_UnicodeString("RandomMap", "Description", DAT_00887734, buffer, 128) > 0) {
+				if (ini.Get_UnicodeString("RandomMap", "Description", L"", buffer, 128) > 0) {
 					wcsncpy(entry->Descr, buffer, 128);
 					entry->Old = false;
 					entry->Valid = true;
@@ -4117,6 +4118,8 @@ char const * DAT_0082B138[18] = {
 char const * DAT_0082B180[7] = {
 	"CIV1", "CIV2", "CIV3", "PICK", "WINI", "BUS", "CAR"
 };
+
+int DAT_0082B19C[5] = {4, 6, 6, 3, 0};
 
 // FUNCTION: GAMEMD 0x00598960
 void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
@@ -4323,7 +4326,8 @@ void MapGeneratorClass::Cleanup(void)
 	Map.Compute_Radar_Image();
 }
 
-static float const _waterfall_chance = 0.25f;
+extern int const DAT_007ED6E8[] = {2, 2, 2, 2, 2, 2, 2, 2};
+extern int const DAT_007ED708[] = {300, 3, 5, 0, 0, 100};
 
 // FUNCTION: GAMEMD 0x00599650
 void MapGeneratorClass::Init_Map(bool full_init)
@@ -4758,8 +4762,6 @@ void MapGeneratorClass::Partition_Rect(DynamicVectorClass<Rect> & rects, int cou
 	}
 }
 
-extern const double RMGRandomScale;
-
 // FUNCTION: GAMEMD 0x0059AD10
 void MapGeneratorClass::Seed_Land_Type0(void)
 {
@@ -4775,7 +4777,8 @@ void MapGeneratorClass::Seed_Land_Type0(void)
 	Clear_Cell_Data_Spreads();
 	while (regions.Count() > 0) {
 		Rect region = regions[0];
-		int count = (int)(((unsigned int)RMGRandom() * RMGRandomScale * 0.05 + 0.45) * (region.Width * region.Height * 2));
+		double const fraction = (unsigned int)RMGRandom() * (1.0 / UINT_MAX);
+		int count = (int)((fraction * 0.05 + 0.45) * (region.Width * region.Height * 2));
 		Point2D center;
 		center.X = region.Width / 2 + region.Height / 2 + region.Y + region.X + 1;
 		center.Y = region.Height / 2 - region.Width / 2 - region.X + Map.PlayRect.Width + region.Y;
@@ -4789,6 +4792,10 @@ void MapGeneratorClass::Seed_Land_Type0(void)
 		regions.Delete_Index(0);
 	}
 }
+
+extern double const DAT_007ED720 = 0.45;
+extern double const DAT_007ED728 = 0.5;
+extern double const DAT_007ED730 = 0.03;
 
 // FUNCTION: GAMEMD 0x0059AFA0
 void MapGeneratorClass::Seed_Land_Type1(void)
@@ -4839,6 +4846,8 @@ void MapGeneratorClass::Seed_Land_Type1(void)
 		seed = Point2D(closest.X, closest.Y);
 	}
 }
+
+extern int const DAT_007ED738 = 100;
 
 extern double const DAT_007ED740 = 0.15;
 extern double const DAT_007ED748 = 0.2;
@@ -5087,8 +5096,7 @@ int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const 
 					if (flag2) {
 						nodes[used].Score = Direction_Weighted_Cell_Distance(moving_seed, adjacent, bounds, center, weight_x, weight_y);
 					} else {
-						double distance = Map_Cell_Distance(adjacent, moving_seed);
-						nodes[used].Score = distance + RMG_RANDOM_DOUBLE(5);
+						nodes[used].Score = Get_Tile_Patch_Score(adjacent, moving_seed);
 					}
 					data.SpreadID = WorkingRegionID;
 					heap->Insert(nodes[used++]);
@@ -5391,6 +5399,8 @@ int MapGeneratorClass::Get_Target_Water_Amount(void)
 	return(0.008 * SeedData.WaterAmount * LocalWidth * LocalHeight + 100.0);
 }
 
+extern int const DAT_007ED758[] = {10, 1, 2};
+
 // FUNCTION: GAMEMD 0x0059D480
 double MapGeneratorClass::Get_Spread_Score(const Cell & cell1, const Cell & cell2, int spread_step) const
 {
@@ -5404,6 +5414,10 @@ double MapGeneratorClass::Get_Spread_Score(const Cell & cell1, const Cell & cell
 
 	return (_random_range * Random_Fraction() + dist * scale - spread_step * _step_weight);
 }
+
+extern int const DAT_007ED770[] = {1, 40};
+
+extern double const DAT_007ED778 = 0.7;
 
 // FUNCTION: GAMEMD 0x0059D510
 bool MapGeneratorClass::Seed_River(const Cell & cell, double start_angle, bool is_branch)
@@ -5593,7 +5607,7 @@ bool MapGeneratorClass::Seed_River(const Cell & cell, double start_angle, bool i
 
 	if (waterfall_count == 0 && success && CellHeight == 4 && !orig_subcall) {
 
-		if (Random_Fraction() < 0.7) {
+		if (Random_Fraction() < DAT_007ED778) {
 
 			Rect bounds(0, 0, MAP_CELL_W, MAP_CELL_H);
 			if (Grow_Water_Region(WorkingRegionID, 0.01f, bounds, seed_cell, true)) {
@@ -6283,6 +6297,8 @@ bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rec
 
 
 
+extern int const DAT_007ED780[] = {12, 4, 8};
+
 // FUNCTION: GAMEMD 0x005A1190
 double MapGeneratorClass::Get_Angle_Score(const Cell & cell1, const Cell & cell2, double ref_angle)
 {
@@ -6598,6 +6614,9 @@ bool MapGeneratorClass::Init_Start_Points(void)
 	return(true);
 }
 
+extern double const DAT_007ED7A0 = 0.2;
+extern int const DAT_007ED7A8[] = {8000, 400};
+
 // FUNCTION: GAMEMD 0x005A23A0
 void MapGeneratorClass::Create_Tiberium(void)
 {
@@ -6770,6 +6789,8 @@ void MapGeneratorClass::Create_Tiberium_Patch(Cell const &cell, int count, int p
 	delete[] nodes;
 	delete queue;
 }
+
+extern int const DAT_007ED7B8 = 500;
 
 // FUNCTION: GAMEMD 0x005A2ED0
 double MapGeneratorClass::Get_Tiberium_Score(const Cell & cell1, const Cell & cell2) const
@@ -6962,6 +6983,8 @@ void MapGeneratorClass::Generate_Hills(void)
 		cptr = Map.Iterate();
 	}
 }
+
+extern int const DAT_007ED7D0 = 10;
 
 // FUNCTION: GAMEMD 0x005A38C0
 void MapGeneratorClass::Seed_Vegetation(void)
@@ -7407,6 +7430,8 @@ DynamicVectorClass<Cell> * MapGeneratorClass::Create_Urban_Area(Cell const & cel
 
 	return(cells);
 }
+
+extern int const DAT_007ED810[] = {20, 10};
 
 // FUNCTION: GAMEMD 0x005A5AE0
 double MapGeneratorClass::Get_Urban_Score(const Cell & cell1, const Cell & cell2) const
@@ -8553,6 +8578,10 @@ bool MapGeneratorClass::Generate_Rural_Roads(const Cell & cell)
 	return false;
 }
 
+extern int const DAT_007ED820[] = {7, 5, 20, 10, 1024};
+
+extern double const DAT_007ED838 = 0.7;
+
 // FUNCTION: GAMEMD 0x005A8F00
 bool MapGeneratorClass::Find_Dirt_Road_Tile(FacingType facing,Cell const &target_cell,int max_connections,IsometricTileType &tile,Cell &origin,int &link_index)
 {
@@ -8567,7 +8596,7 @@ bool MapGeneratorClass::Find_Dirt_Road_Tile(FacingType facing,Cell const &target
 		int tile_count=RoadTileCounts[facing][current-1];
 		int *tile_list=RoadTileLibrary[facing][current-1];
 		int start_index;
-		if(current==2 && Random_Fraction()<0.7) {
+		if(current==2 && Random_Fraction()<DAT_007ED838) {
 			start_index=Pick_Random_UInt(7,tile_count-1);
 		} else {
 			start_index=Pick_Random_UInt(0,tile_count-1);
@@ -8605,6 +8634,8 @@ bool MapGeneratorClass::Find_Dirt_Road_Tile(FacingType facing,Cell const &target
 		}
 	}
 }
+
+extern int const DAT_007ED840 = 8;
 
 // FUNCTION: GAMEMD 0x005A91E0
 void MapGeneratorClass::Generate_Lights(void)

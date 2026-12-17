@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "globals.h"
 #include "geometry.h"
 #include "_rules.h"
 #include "hover.h"
@@ -25,6 +24,7 @@
 #include "tube.h"
 #include "unit.h"
 #include "tube.hh"
+#include "globals.h"
 
 // SYNTHETIC: GAMEMD 0x00513A10 SYMBOL
 // _$E2
