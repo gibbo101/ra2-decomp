@@ -48,7 +48,6 @@ RUNS = {
     "ccini.obj": (0x0081C140, 0x0081C1C0),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
-    "dropship.obj": (0x008203A8, 0x00820491),
     "fog.obj": (0x00822438, 0x008224DB),
     "house.obj": (0x00824418, 0x00824714),
     "houstype.obj": (0x00825080, 0x00825285),
@@ -96,11 +95,9 @@ COMPILED_ENDS = {
     "building.obj": (0x00818D7E,),
     "coopcamp.obj": (0x0081F30F,),
     "convert.obj": (0x0081F040,),
-    # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
-    # back four bytes and the next aligned descriptor still starts at 0x00825B70.
-    "dropship.obj": (0x00820494,),
     "fog.obj": (0x008224E0,),
     "house.obj": (0x00824717,),
+    # INI bracket strings move back four bytes. The next descriptor still starts at 0x00825B70.
     "ini.obj": (0x00825B68,),
     "isotype.obj": (0x00829135,),
     "infatype.obj": (0x008258B0,),
