@@ -70,10 +70,9 @@
 // SYNTHETIC: GAMEMD 0x004CC980 SYMBOL
 // _$E52
 
-extern int const FLY_DROPSHIP_CLIMB = 16;
-extern int const FLY_DROPSHIP_DESCENT = 16;
-extern int const FLY_DROPSHIP_LOW_DESCENT = 6;
-static double const FLY_DROPSHIP_PITCH_STEP = 0.02;
+extern int const DAT_007E89D8 = 16;
+extern int const DAT_007E89DC = 16;
+extern int const DAT_007E89E0 = 6;
 
 // FUNCTION: GAMEMD 0x004CC9A0
 FlyLocomotionClass::FlyLocomotionClass(void) :
@@ -488,8 +487,8 @@ void FlyLocomotionClass::Movement_AI(void)
 
 			if (is_dropship) {
 				int climb = FlightLevel - current_height;
-				if (climb > FLY_DROPSHIP_CLIMB) {
-					climb = FLY_DROPSHIP_CLIMB;
+				if (climb > 16) {
+					climb = 16;
 				}
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			} else {
@@ -509,14 +508,14 @@ void FlyLocomotionClass::Movement_AI(void)
 					int limit = descent / 20 + 10;
 					descent = MIN(MIN(limit, 48), descent);
 				} else if (FlightLevel == LinkedTo->TClass->GetFlightLevel()) {
-					if (current_height > FLY_DROPSHIP_DESCENT) {
-						descent = FLY_DROPSHIP_DESCENT;
+					if (current_height > 16) {
+						descent = 16;
 					} else {
 						descent = current_height;
 					}
 				} else {
-					if (current_height > FLY_DROPSHIP_LOW_DESCENT) {
-						descent = FLY_DROPSHIP_LOW_DESCENT;
+					if (current_height > 6) {
+						descent = 6;
 					} else {
 						descent = current_height;
 					}
@@ -712,7 +711,8 @@ bool FlyLocomotionClass::Process_Landing(void)
 	if (LinkedTo->TClass->IsDropship) {
 		if (height == 0) {
 			if (LinkedTo->PitchAngle > 0) {
-				LinkedTo->PitchAngle = MAX(0.0, LinkedTo->PitchAngle - FLY_DROPSHIP_PITCH_STEP);
+				static const double _dropship_pitch_rate = 0.02;
+				LinkedTo->PitchAngle = MAX(0, LinkedTo->PitchAngle - _dropship_pitch_rate);
 			}
 		}
 		TargetSpeed = 0;

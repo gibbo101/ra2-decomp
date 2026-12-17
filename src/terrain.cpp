@@ -39,7 +39,6 @@
 #include <cstdio>
 
 char const * const TerrainClass::INI_NAME = "Terrain";
-extern int const TiberiumSpawnDamage = 100;
 extern int const DAT_007F51F8 = 100;
 
 // SYNTHETIC: GAMEMD 0x0071B5A0 SYMBOL
@@ -105,8 +104,10 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 
 			if (Class->IsTiberiumSpawn) {
 
-				new AnimClass(Combat_Anim(TiberiumSpawnDamage, Rule->C4Warhead, Map[Get_Coord()].Land_Type(), Get_Coord()), Get_Coord(), 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), Get_Explosion_Z(Get_Coord()));
-				Explosion_Damage(Get_Coord(), TiberiumSpawnDamage, NULL, Rule->C4Warhead, true, NULL);
+				static int const _damage = 100;
+
+				new AnimClass(Combat_Anim(_damage, Rule->C4Warhead, Map[Get_Coord()].Land_Type(), Get_Coord()), Get_Coord(), 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), Get_Explosion_Z(Get_Coord()));
+				Explosion_Damage(Get_Coord(), _damage, NULL, Rule->C4Warhead, true, NULL);
 				Chain_Reaction_Damage(Get_Cell());
 			} else if (IsOnFire) {
 				Shorten_Attached_Anims(this);

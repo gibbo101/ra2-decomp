@@ -329,9 +329,9 @@ address,name,symbol,evidence
 0x00820328,Dropship_Screen::_drop_btn_names,_?_drop_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All three original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x00820334,Dropship_Screen::_green_btn_names,_?_green_btn_names@?1??Dropship_Screen@@YIXXZ@4PAPBDA,All four original pointer-table entries independently resolve to the corresponding compiled filename literals in order.
 0x0087E8A4,AlphaBuffer,?AlphaBuffer@@3PAVABuffer@@A,YRpp Drawing.h ABuffer::Instance at 0x87E8A4; data/symbols.csv agrees; existing real ABuffer type constructor and Fill contracts
-0x0089E7C5,CellShroudShapesLoaded,_CellShroudShapesLoaded,The two retail operands at +0x07 and +0x18 in 0x0047EFE0 independently address this definition in src/cell.cpp.
-0x0089E794,CellShadowShapes,_CellShadowShapes,The two retail operands at +0x2A and +0x51 in 0x0047EFE0 independently address this definition in src/cell.cpp.
-0x0089E790,CellFogShapes,_CellFogShapes,The two retail operands at +0x34 and +0x46 in 0x0047EFE0 independently address this definition in src/cell.cpp.
+0x0089E7C5,CellClass::Draw_Shroud_Or_Fog_Shape::shapes_loaded,src/ra2asm/cell.asm::_?shapes_loaded@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA,The two retail operands at +0x07 and +0x18 in 0x0047EFE0 independently address this private definition.
+0x0089E794,CellClass::Draw_Shroud_Or_Fog_Shape::shadow_shapes,src/ra2asm/cell.asm::_?shadow_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x2A and +0x51 in 0x0047EFE0 independently address this private definition.
+0x0089E790,CellClass::Draw_Shroud_Or_Fog_Shape::fog_shapes,src/ra2asm/cell.asm::_?fog_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B,The two retail operands at +0x34 and +0x46 in 0x0047EFE0 independently address this private definition.
 0x00887644,DepthBuffer,?DepthBuffer@@3PAVZBuffer@@A,YRpp Drawing.h ZBuffer::Instance at 0x887644; data/symbols.csv agrees; existing real ZBuffer type
 0x00887314,LogicalSurface,?LogicalSurface@@3PAVSurface@@A,YRpp Surface.h DSurface::Temp at 0x887314; independently matched GScreenClass::Input 0x004F4320 saves/restores LogicalSurface around Buttons->Input
 0x00840A70,AudioAllowed,?AudioAllowed@@3HA,Parse_Command_Line clears the flag for -noaudio at operand 0x0052F6DC. The load at 0x0052BBC3 passes it to audio initialization. The base RA2 counterpart is AudioAllowed at 0x007F4CC8.
@@ -1771,13 +1771,13 @@ address,name,symbol,evidence
 0x00A8EF98,CELL_NONE,src/house.cpp::_CELL_NONE,Matched initializer _$E35 in src/house.cpp initializes it; 127 references in 39 matched functions agree
 0x00B1CFB8,CELL_NONE,src/unit.cpp::_CELL_NONE,Matched initializer _$E32 in src/unit.cpp initializes it; 92 references in 11 matched functions agree
 0x00A8EFF8,COORD_NONE,src/house.cpp::_COORD_NONE,Matched initializer _$E38 in src/house.cpp initializes it; 80 references in 14 matched functions agree
-0x007F0C84,COMBATDAMAGE,_COMBATDAMAGE,RulesClass::Combat_Damage reads this section pointer at 80 sites. It points to the CombatDamage string.
+0x007F0C84,RulesClass::Combat_Damage::COMBATDAMAGE,src/rules.cpp::_?COMBATDAMAGE@?1??Combat_Damage@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 80 references in 1 matched function agree
 0x00B45BE8,COORD_NONE,src/walk.cpp::_COORD_NONE,Matched initializer _$E53 in src/walk.cpp initializes it; 74 references in 11 matched functions agree
 0x00B0EDC0,_OccupyLists,src/terrtype.cpp::__OccupyLists,Matched initializer _$E109 in src/terrtype.cpp initializes it; 71 references in 3 matched functions agree
 0x00ABD480,CELL_NONE,src/map.cpp::_CELL_NONE,Matched initializer _$E35 in src/map.cpp initializes it; 64 references in 27 matched functions agree
 0x00B0BD50,Queue,src/stats.cpp::_Queue,Matched initializer _$E49 in src/stats.cpp initializes it; 61 references in 6 matched functions agree
 0x008B3D88,CELL_NONE,src/foot.cpp::_CELL_NONE,Matched initializer _$E32 in src/foot.cpp initializes it; 60 references in 26 matched functions agree
-0x007F0CD4,0RulesClass::AI,src/rules.cpp::_?AI@?1??0RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 59 references in 1 matched function agree
+0x007F0CD4,0RulesClass::AI,src/rules.cpp::_?AI@?1??0RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 59 references in 1 matched function agree
 0x00AC1858,OwnerDraw::DefaultHandler::ctrlmessages,src/ownrdraw.cpp::_?ctrlmessages@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@A,Matched initializer _$E122 in src/ownrdraw.cpp initializes it; 58 references in 2 matched functions agree
 0x00ABEE10,COORD_NONE,src/mech.cpp::_COORD_NONE,Matched initializer _$E35 in src/mech.cpp initializes it; 56 references in 8 matched functions agree
 0x00AC1DE0,OwnerDraw::DefaultHandler::hwndarray,src/ownrdraw.cpp::_?hwndarray@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$ArrayList@PAUHWND__@@@@A,Matched initializer _$E123 in src/ownrdraw.cpp initializes it; 44 references in 2 matched functions agree
@@ -1787,7 +1787,7 @@ address,name,symbol,evidence
 0x00ABDC28,MapClass::Close_Object::$S239,src/map.cpp::_?$S239@?1??Close_Object@MapClass@@QBEPAVObjectClass@@ABVCoord@@@Z@4EA,Close_Object tests bit 0 at 0x0056C24F before constructing its static cell offsets and stores the guard byte at 0x0056C27C.
 0x007F0E4C,ScenarioClass::Write_INI::BASIC,src/scenario.cpp::_?BASIC@?1??Write_INI@ScenarioClass@@QBE_NAAVCCINIClass@@_N@Z@4QBDB,In src/scenario.cpp its; src/scenario.cpp .rdata places all 7 referenced symbols at one offset from the exe's; 42 references in 1 matched function agree
 0x00B0EBF8,COORD_NONE,src/teleport.cpp::_COORD_NONE,Matched initializer _$E113 in src/teleport.cpp initializes it; 40 references in 7 matched functions agree
-0x007E89E8,FLY_DROPSHIP_PITCH_STEP,src/fly.cpp::_FLY_DROPSHIP_PITCH_STEP,FlyLocomotionClass::Process_Landing subtracts this 0.02 double from the grounded dropship pitch at operand 0x004CE8EF.
+0x007E89E8,FlyLocomotionClass::Process_Landing::_dropship_pitch_rate,src/fly.cpp::_?_dropship_pitch_rate@?BB@??Process_Landing@FlyLocomotionClass@@QAE_NXZ@4NB,FlyLocomotionClass::Process_Landing subtracts this 0.02 double from the grounded dropship pitch at operand 0x004CE8EF.
 0x008B3C78,COORD_NONE,src/fly.cpp::_COORD_NONE,Matched initializer _$E35 in src/fly.cpp initializes it; 39 references in 9 matched functions agree
 0x00A8F200,COORD_NONE,src/infantry.cpp::_COORD_NONE,Matched initializer _$E35 in src/infantry.cpp initializes it; 39 references in 12 matched functions agree
 0x00ABC5A8,COORD_NONE,src/jumpjet.cpp::_COORD_NONE,Matched initializer _$E136 in src/jumpjet.cpp initializes it; 36 references in 8 matched functions agree
@@ -1799,7 +1799,7 @@ address,name,symbol,evidence
 0x008A03F8,CELL_NONE,src/display.cpp::_CELL_NONE,Matched initializer _$E35 in src/display.cpp initializes it; 30 references in 11 matched functions agree
 0x00889E68,CELL_NONE,src/aircraft.cpp::_CELL_NONE,Matched initializer _$E32 in src/aircraft.cpp initializes it; 29 references in 11 matched functions agree
 0x00ABD470,RECT_NONE,src/map.cpp::_RECT_NONE,Matched initializer _$E2 in src/map.cpp initializes it; 28 references in 3 matched functions agree
-0x007F0CA0,RulesClass::MPlayer::MPLAYER,src/rules.cpp::_?MPLAYER@?1??MPlayer@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 28 references in 1 matched function agree
+0x007F0CA0,RulesClass::MPlayer::MPLAYER,src/rules.cpp::_?MPLAYER@?1??MPlayer@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 28 references in 1 matched function agree
 0x00B0B5B8,CELL_NONE,src/slavemanager.cpp::_CELL_NONE,Matched initializer _$E32 in src/slavemanager.cpp initializes it; 27 references in 10 matched functions agree
 0x0089A178,COORD_NONE,src/anim.cpp::_COORD_NONE,Matched initializer _$E43 in src/anim.cpp initializes it; 25 references in 4 matched functions agree
 0x00ABF6BC,_double_staging_number,src/mpmath.cpp::__double_staging_number,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 24 references in 3 matched functions agree
@@ -1826,7 +1826,7 @@ address,name,symbol,evidence
 0x0089C430,COORD_NONE,src/beacon.cpp::_COORD_NONE,Matched initializer _$E38 in src/beacon.cpp initializes it; 15 references in 4 matched functions agree
 0x00A8F1C0,LEVEL_LEPTON_H,src/hover.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/hover.cpp initializes it; 15 references in 9 matched functions agree
 0x00AC49D8,COORD_NONE,src/particle.cpp::_COORD_NONE,Matched initializer _$E35 in src/particle.cpp initializes it; 15 references in 3 matched functions agree
-0x007F0C80,RulesClass::Crate_Rules::CRATERULES,src/rules.cpp::_?CRATERULES@?1??Crate_Rules@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 15 references in 1 matched function agree
+0x007F0C80,RulesClass::Crate_Rules::CRATERULES,src/rules.cpp::_?CRATERULES@?1??Crate_Rules@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 15 references in 1 matched function agree
 0x00B0CE08,COORD_NONE,src/tactical.cpp::_COORD_NONE,Matched initializer _$E35 in src/tactical.cpp initializes it; 15 references in 5 matched functions agree
 0x00B0F910,COORD_NONE,src/tunnel.cpp::_COORD_NONE,Matched initializer _$E35 in src/tunnel.cpp initializes it; 15 references in 4 matched functions agree
 0x007F6BB0,WaveStep,src/wave.cpp::_WaveStep,Its 4 initial bytes in src/wave.cpp equal the exe's here; 15 references in 2 matched functions agree
@@ -1839,14 +1839,14 @@ address,name,symbol,evidence
 0x00ABCB50,COORD_NONE,src/link2.cpp::_COORD_NONE,Matched initializer _$E35 in src/link2.cpp initializes it; 12 references in 3 matched functions agree
 0x00ABCCD8,CELL_NONE,src/logic.cpp::_CELL_NONE,Matched initializer _$E39 in src/logic.cpp initializes it; 12 references in 2 matched functions agree
 0x00B04E38,COORD_NONE,src/rocket.cpp::_COORD_NONE,Matched initializer _$E35 in src/rocket.cpp initializes it; 12 references in 4 matched functions agree
-0x007F0C98,RulesClass::Read_ColorAdd::COLORADD,src/rules.cpp::_?COLORADD@?1??Read_ColorAdd@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 12 references in 3 matched functions agree
-0x007F0CDC,RulesClass::IQ::IQCONTROL,src/rules.cpp::_?IQCONTROL@?1??IQ@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 12 references in 1 matched function agree
+0x007F0C98,RulesClass::Read_ColorAdd::COLORADD,src/rules.cpp::_?COLORADD@?1??Read_ColorAdd@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 12 references in 3 matched functions agree
+0x007F0CDC,RulesClass::IQ::IQCONTROL,src/rules.cpp::_?IQCONTROL@?1??IQ@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 12 references in 1 matched function agree
 0x00B07BB1,$S172,src/sidebar.cpp::_$S172,Matched initializer _$E170 in src/sidebar.cpp initializes it; 12 references in 6 matched functions agree
 0x00B0E968,COORD_NONE,src/team.cpp::_COORD_NONE,Matched initializer _$E35 in src/team.cpp initializes it; 12 references in 5 matched functions agree
 0x00B1CFA8,RECT_NONE,src/unit.cpp::_RECT_NONE,Matched initializer _$E41 in src/unit.cpp initializes it; 12 references in 3 matched functions agree
 0x0089E748,CELL_NONE,src/cell.cpp::_CELL_NONE,Matched initializer _$E32 in src/cell.cpp initializes it; 11 references in 6 matched functions agree
 0x00AC1360,CELL_NONE,src/object.cpp::_CELL_NONE,Matched initializer _$E32 in src/object.cpp initializes it; 11 references in 2 matched functions agree
-0x007F0C88,RulesClass::Radiation::RADIATION,src/rules.cpp::_?RADIATION@?1??Radiation@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 11 references in 1 matched function agree
+0x007F0C88,RulesClass::Radiation::RADIATION,src/rules.cpp::_?RADIATION@?1??Radiation@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 11 references in 1 matched function agree
 0x0089C278,CELL_NONE,src/astar.cpp::_CELL_NONE,Matched initializer _$E39 in src/astar.cpp initializes it; 10 references in 2 matched functions agree
 0x0089E870,LEVEL_LEPTON_H,src/combat.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/combat.cpp initializes it; 10 references in 6 matched functions agree
 0x008A0820,COORD_NONE,src/droppod.cpp::_COORD_NONE,Matched initializer _$E114 in src/droppod.cpp initializes it; 10 references in 4 matched functions agree
@@ -1875,8 +1875,8 @@ address,name,symbol,evidence
 0x008B3CAC,BRIDGE_LEPTON_HEIGHT,src/fly.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/fly.cpp initializes it; 8 references in 5 matched functions agree
 0x00ABF8C4,_modulus_shift,src/mpmath.cpp::__modulus_shift,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 8 references in 5 matched functions agree
 0x00AC13C8,LEVEL_LEPTON_H,src/object.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/object.cpp initializes it; 8 references in 7 matched functions agree
-0x007F0C78,RulesClass::Special_Weapons::SPECIALWEAPONS,src/rules.cpp::_?SPECIALWEAPONS@?1??Special_Weapons@RulesClass@@QAE_NAAVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 8 references in 1 matched function agree
-0x007F0CE0,RulesClass::Jumpjet_Controls::SECTION,src/rules.cpp::_?SECTION@?1??Jumpjet_Controls@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 8 references in 1 matched function agree
+0x007F0C78,RulesClass::Special_Weapons::SPECIALWEAPONS,src/rules.cpp::_?SPECIALWEAPONS@?1??Special_Weapons@RulesClass@@QAE_NAAVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 8 references in 1 matched function agree
+0x007F0CE0,RulesClass::Jumpjet_Controls::SECTION,src/rules.cpp::_?SECTION@?1??Jumpjet_Controls@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 8 references in 1 matched function agree
 0x00B077A0,RECT_NONE,src/shaperef.cpp::_RECT_NONE,Matched initializer _$E2 in src/shaperef.cpp initializes it; 8 references in 2 matched functions agree
 0x00B0C000,CELL_NONE,src/super.cpp::_CELL_NONE,Matched initializer _$E35 in src/super.cpp initializes it; 8 references in 4 matched functions agree
 0x00B0CD60,RECT_NONE,src/tactical.cpp::_RECT_NONE,Matched initializer _$E41 in src/tactical.cpp initializes it; 8 references in 2 matched functions agree
@@ -1914,11 +1914,11 @@ address,name,symbol,evidence
 0x00B048A8,$S149,src/radar.cpp::_$S149,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B048A8,$S148,src/radar.cpp::_$S148,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B04E18,CELL_NONE,src/rocket.cpp::_CELL_NONE,Matched initializer _$E32 in src/rocket.cpp initializes it; 6 references in 2 matched functions agree
-0x007F0CAC,RulesClass::Do_HouseTypes::HOUSES,src/rules.cpp::_?HOUSES@?1??Do_HouseTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CD0,RulesClass::Do_OverlayTypes::OVERLAYTYPES,src/rules.cpp::_?OVERLAYTYPES@?1??Do_OverlayTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CBC,RulesClass::Do_SuperWeaponTypes::SUPERWEAPONTYPES,src/rules.cpp::_?SUPERWEAPONTYPES@?1??Do_SuperWeaponTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CCC,RulesClass::Do_SmudgeTypes::SMUDGETYPES,src/rules.cpp::_?SMUDGETYPES@?1??Do_SmudgeTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CC4,RulesClass::Do_TerrainTypes::TERRAINTYPES,src/rules.cpp::_?TERRAINTYPES@?1??Do_TerrainTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CAC,RulesClass::Do_HouseTypes::HOUSES,src/rules.cpp::_?HOUSES@?1??Do_HouseTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CD0,RulesClass::Do_OverlayTypes::OVERLAYTYPES,src/rules.cpp::_?OVERLAYTYPES@?1??Do_OverlayTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CBC,RulesClass::Do_SuperWeaponTypes::SUPERWEAPONTYPES,src/rules.cpp::_?SUPERWEAPONTYPES@?1??Do_SuperWeaponTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CCC,RulesClass::Do_SmudgeTypes::SMUDGETYPES,src/rules.cpp::_?SMUDGETYPES@?1??Do_SmudgeTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CC4,RulesClass::Do_TerrainTypes::TERRAINTYPES,src/rules.cpp::_?TERRAINTYPES@?1??Do_TerrainTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
 0x00B07740,COORD_NONE,src/session.cpp::_COORD_NONE,Matched initializer _$E38 in src/session.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0B5D8,COORD_NONE,src/slavemanager.cpp::_COORD_NONE,Matched initializer _$E35 in src/slavemanager.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0B618,CELL_CENTER_COORD,src/slavemanager.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/slavemanager.cpp initializes it; 6 references in 2 matched functions agree
@@ -2532,9 +2532,9 @@ address,name,symbol,evidence
 0x00B05358,CELL_LEPTON_DIAG,src/rules.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E35 in src/rules.cpp initializes it; 4 references in 4 matched functions agree
 0x00B053B0,LEVEL_LEPTON_H,src/rules.cpp::_LEVEL_LEPTON_H,Matched initializer _$E53 in src/rules.cpp initializes it; 4 references in 4 matched functions agree
 0x00B05340,RECT_NONE,src/rules.cpp::_RECT_NONE,Matched initializer _$E10 in src/rules.cpp initializes it; 4 references in 1 matched function agree
-0x007F0CA4,RulesClass::Heap_Maximums::MAXIMUMS,src/rules.cpp::_?MAXIMUMS@?1??Heap_Maximums@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 2 matched functions agree
-0x007F0C8C,RulesClass::Elevation_Model::ELEVATIONMODEL,src/rules.cpp::_?ELEVATIONMODEL@?1??Elevation_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 1 matched function agree
-0x007F0C94,RulesClass::Color_Schemes::COLORS,src/rules.cpp::_?COLORS@?1??Color_Schemes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 1 matched function agree
+0x007F0CA4,RulesClass::Heap_Maximums::MAXIMUMS,src/rules.cpp::_?MAXIMUMS@?1??Heap_Maximums@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 4 references in 2 matched functions agree
+0x007F0C8C,RulesClass::Elevation_Model::ELEVATIONMODEL,src/rules.cpp::_?ELEVATIONMODEL@?1??Elevation_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 4 references in 1 matched function agree
+0x007F0C94,RulesClass::Color_Schemes::COLORS,src/rules.cpp::_?COLORS@?1??Color_Schemes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 4 references in 1 matched function agree
 0x007F0CE4,RulesClass::Do_Movies::MOVIES,src/rules.cpp::_?MOVIES@?1??Do_Movies@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 1 matched function agree
 0x00B053C8,RECT_NONE,src/saveload.cpp::_RECT_NONE,Matched initializer _$E2 in src/saveload.cpp initializes it; 4 references in 1 matched function agree
 0x00B053E0,CELL_LEPTON_DIAG,src/saveload.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E9 in src/saveload.cpp initializes it; 4 references in 4 matched functions agree
@@ -3355,13 +3355,13 @@ address,name,symbol,evidence
 0x007F0C70,ONE_RAD,src/rules.cpp::_ONE_RAD,Its 8 initial bytes in src/rules.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00B05370,COORD_NONE,src/rules.cpp::_COORD_NONE,Matched initializer _$E68 in src/rules.cpp initializes it; 3 references in 1 matched function agree
 0x00B05398,CELL_CENTER_COORD,src/rules.cpp::_CELL_CENTER_COORD,Matched initializer _$E71 in src/rules.cpp initializes it; 3 references in 1 matched function agree
-0x007F0C90,RulesClass::Wall_Model::WALLMODEL,src/rules.cpp::_?WALLMODEL@?1??Wall_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CA8,RulesClass::Do_InfantryTypes::INFANTRYTYPES,src/rules.cpp::_?INFANTRYTYPES@?1??Do_InfantryTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CB0,RulesClass::Do_VehicleTypes::VEHICLETYPES,src/rules.cpp::_?VEHICLETYPES@?1??Do_VehicleTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CB4,RulesClass::Do_AircraftTypes::AIRCRAFTTYPES,src/rules.cpp::_?AIRCRAFTTYPES@?1??Do_AircraftTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CB8,RulesClass::Do_Sides::SIDES,src/rules.cpp::_?SIDES@?1??Do_Sides@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CC0,RulesClass::Do_BuildingTypes::BUILDINGTYPES,src/rules.cpp::_?BUILDINGTYPES@?1??Do_BuildingTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CC8,RulesClass::Do_TeamTypes::TEAMS,src/rules.cpp::_?TEAMS@?1??Do_TeamTypes@RulesClass@@QAE_NAAVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0C90,RulesClass::Wall_Model::WALLMODEL,src/rules.cpp::_?WALLMODEL@?1??Wall_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CA8,RulesClass::Do_InfantryTypes::INFANTRYTYPES,src/rules.cpp::_?INFANTRYTYPES@?1??Do_InfantryTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CB0,RulesClass::Do_VehicleTypes::VEHICLETYPES,src/rules.cpp::_?VEHICLETYPES@?1??Do_VehicleTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CB4,RulesClass::Do_AircraftTypes::AIRCRAFTTYPES,src/rules.cpp::_?AIRCRAFTTYPES@?1??Do_AircraftTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CB8,RulesClass::Do_Sides::SIDES,src/rules.cpp::_?SIDES@?1??Do_Sides@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CC0,RulesClass::Do_BuildingTypes::BUILDINGTYPES,src/rules.cpp::_?BUILDINGTYPES@?1??Do_BuildingTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CC8,RulesClass::Do_TeamTypes::TEAMS,src/rules.cpp::_?TEAMS@?1??Do_TeamTypes@RulesClass@@QAE_NAAVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
 0x007F0E30,ONE_RAD,src/saveload.cpp::_ONE_RAD,Its 8 initial bytes in src/saveload.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00B053F8,COORD_NONE,src/saveload.cpp::_COORD_NONE,Matched initializer _$E42 in src/saveload.cpp initializes it; 3 references in 1 matched function agree
 0x00B05420,CELL_CENTER_COORD,src/saveload.cpp::_CELL_CENTER_COORD,Matched initializer _$E45 in src/saveload.cpp initializes it; 3 references in 1 matched function agree
@@ -4095,7 +4095,7 @@ address,name,symbol,evidence
 0x007ED748,RMGLandType2MaximumFraction,?DAT_007ED748@@3NB,Seed_Land_Type2 uses the upper bound on the land fraction (0.2). YR operand 0x0059B240 and base RA2 operand 0x0057CA20 read the same double. Base RA2 storage: 0x007A5C80.
 0x007ED750,RMGLandType2ChunkFraction,?DAT_007ED750@@3NB,Seed_Land_Type2 uses the fraction used to cap the generated chunk size (0.06). YR operand 0x0059B263 and base RA2 operand 0x0057CA43 read the same double. Base RA2 storage: 0x007A5C88.
 0x007ED990,RMGRegionFillFloor,,Seed_Land_Type0 uses the floor added to the random region fill fraction (0.45). YR operand 0x0059AE87 and base RA2 operand 0x0057C667 read the same double. Base RA2 storage: 0x007A5ED0.
-0x007ED808,TilePatchRandomRange,?TilePatchRandomRange@@3NB,Spread_Land at 0x0059C213 and the tile patch scores at 0x005A4E8F and 0x005A5001 all read the double 5.0 at this address
+0x007ED808,MapGeneratorClass::Get_Tile_Patch_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Tile_Patch_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x007ED818,MapGeneratorClass::Get_Urban_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Urban_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x0082B1B0,MapGeneratorClass::Generate_Rural_Buildings::_names,src/mapgen.cpp::_?_names@?1??Generate_Rural_Buildings@MapGeneratorClass@@QAEXABVCell@@@Z@4PAPBDA,In src/mapgen.cpp its; 2 references in 1 matched function agree
 0x0082B240,MapGeneratorClass::Generate_Rural_Units::_names,src/mapgen.cpp::_?_names@?1??Generate_Rural_Units@MapGeneratorClass@@QAEXABVCell@@@Z@4PAPBDA,In src/mapgen.cpp its; 2 references in 1 matched function agree
@@ -4342,7 +4342,7 @@ address,name,symbol,evidence
 0x00B05360,RAD_60,src/rules.cpp::_RAD_60,Matched initializer _$E47 in src/rules.cpp initializes it; 2 references in 2 matched functions agree
 0x00B05338,RAD_90,src/rules.cpp::_RAD_90,Matched initializer _$E50 in src/rules.cpp initializes it; 2 references in 2 matched functions agree
 0x00B05350,CELL_NONE,src/rules.cpp::_CELL_NONE,Matched initializer _$E65 in src/rules.cpp initializes it; 2 references in 1 matched function agree
-0x007F0CD8,RulesClass::Powerups::POWERUPS,src/rules.cpp::_?POWERUPS@?1??Powerups@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 2 references in 1 matched function agree
+0x007F0CD8,RulesClass::Powerups::POWERUPS,src/rules.cpp::_?POWERUPS@?1??Powerups@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 2 references in 1 matched function agree
 0x00B05430,LEPTONS_PER_PIXEL,src/saveload.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E12 in src/saveload.cpp initializes it; 2 references in 2 matched functions agree
 0x00B053E8,RAD_60,src/saveload.cpp::_RAD_60,Matched initializer _$E21 in src/saveload.cpp initializes it; 2 references in 2 matched functions agree
 0x00B053C0,RAD_90,src/saveload.cpp::_RAD_90,Matched initializer _$E24 in src/saveload.cpp initializes it; 2 references in 2 matched functions agree
@@ -5269,7 +5269,7 @@ address,name,symbol,evidence
 0x00AA0108,RAD_45,src/ionblast.cpp::_RAD_45,Matched initializer _$E11 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A9FFA0,CELL_SLOPE_ANGLE,src/ionblast.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
 0x00A9FFC0,CELL_DIAG_SLOPE_ANGLE,src/ionblast.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/ionblast.cpp initializes it; 1 reference in 1 matched function agrees
-0x007EC050,WaveRange,?WaveRange@@3NB,The IonBlast initializer at 0x0053CA32 and Draw_A_Link_To at 0x0070510E both load the double 512.0 here.
+0x007EC050,WaveRange,src/ionblast.cpp::_WaveRange,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x007EC048,WaveSpeedScale,src/ionblast.cpp::_WaveSpeedScale,Its 8 initial bytes in src/ionblast.cpp equal the exe's here; src/ionblast.cpp .rdata places all 9 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x007EC0B8,ISO_TILE_SIZE,src/ipxconn.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/ipxconn.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00AA0580,PIXELS_PER_LEPTON,src/ipxconn.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E27 in src/ipxconn.cpp initializes it; 1 reference in 1 matched function agrees
@@ -5419,10 +5419,10 @@ address,name,symbol,evidence
 0x0082AF18,MapRegionClass::Build_Neighbor_Region_Mask::_facing_bits,src/mapgen.cpp::_?_facing_bits@?P@??Build_Neighbor_Region_Mask@MapRegionClass@@QAEIABVCell@@AA_NHM@Z@4PAY02HA,Its 36 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082AFC8,MapRegionClass::Build_North_Ramp::ramps,src/mapgen.cpp::_?ramps@?1??Build_North_Ramp@MapRegionClass@@QAE_NABVCell@@0H@Z@4PAHA,Its 40 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082B02C,Map_Seed_Dialog_Proc::_unused,src/mapgen.cpp::_?_unused@?1??Map_Seed_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4HA,Its 4 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
-0x007ED634,MapGeneratorClass::width_min,src/mapgen.cpp::__width_min,Init_Map indexes the seven dimension limits in the same order as the CD.
-0x007ED650,MapGeneratorClass::width_max,src/mapgen.cpp::__width_max,Init_Map indexes the seven dimension limits in the same order as the CD.
-0x007ED66C,MapGeneratorClass::height_min,src/mapgen.cpp::__height_min,Init_Map indexes the seven dimension limits in the same order as the CD.
-0x007ED688,MapGeneratorClass::height_max,src/mapgen.cpp::__height_max,Init_Map indexes the seven dimension limits in the same order as the CD.
+0x007ED634,MapGeneratorClass::Init_Map::_width_min,src/mapgen.cpp::_?_width_min@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED650,MapGeneratorClass::Init_Map::_width_max,src/mapgen.cpp::_?_width_max@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED66C,MapGeneratorClass::Init_Map::_height_min,src/mapgen.cpp::_?_height_min@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007ED688,MapGeneratorClass::Init_Map::_height_max,src/mapgen.cpp::_?_height_max@?1??Init_Map@MapGeneratorClass@@QAEX_N@Z@4QBHB,Its 28 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007ED630,_waterfall_chance,src/mapgen.cpp::__waterfall_chance,Its 4 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0082B5B4,RoadTileCounts,src/mapgen.cpp::_RoadTileCounts,Its 128 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007ED844,MapGeneratorClass::Generate_Lights::_light_counts,src/mapgen.cpp::_?_light_counts@?9??Generate_Lights@MapGeneratorClass@@QAEXXZ@4QBHB,Its 16 initial bytes in src/mapgen.cpp equal the exe's here; 1 reference in 1 matched function agrees
@@ -5668,9 +5668,7 @@ address,name,symbol,evidence
 0x00AC49F0,RAD_45,src/particle.cpp::_RAD_45,Matched initializer _$E11 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC49C8,CELL_SLOPE_ANGLE,src/particle.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC49E8,CELL_DIAG_SLOPE_ANGLE,src/particle.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/particle.cpp initializes it; 1 reference in 1 matched function agrees
-0x007EFB40,ParticleFireStep,?ParticleFireStep@@3NB,Fire_Behavior_AI reads the 0.02 double at operand 0x0062CB5B.
-0x007EFB48,ParticleGasLevelScale,?ParticleGasLevelScale@@3NB,Gas_Motion_AI reads the 2.5 double at operand 0x0062D4D8.
-0x007EFB50,SmokeSpeedDecay,src/partsys.cpp::_SmokeSpeedDecay,Smoke_AI reads the 0.35 float at operand 0x0062F1CC.
+0x007EFB48,ParticleClass::Gas_Motion_AI::_level_scale,src/particle.cpp::_?_level_scale@?1??Gas_Motion_AI@ParticleClass@@QAEXXZ@4NB,Its 8 initial bytes in src/particle.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x007EFB58,ISO_TILE_SIZE,src/partsys.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/partsys.cpp equal the exe's here; src/partsys.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00AC4A78,PIXELS_PER_LEPTON,src/partsys.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees
 0x00AC4A70,RAD_45,src/partsys.cpp::_RAD_45,Matched initializer _$E11 in src/partsys.cpp initializes it; 1 reference in 1 matched function agrees
@@ -5784,10 +5782,10 @@ address,name,symbol,evidence
 0x00B05380,CELL_DIAG_SLOPE_ANGLE,src/rules.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E59 in src/rules.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B053A4,BRIDGE_LEPTON_HEIGHT,src/rules.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E62 in src/rules.cpp initializes it; 1 reference in 1 matched function agrees
 0x00839D68,RulesClass::Land_Types::_lands,src/rules.cpp::_?_lands@?1??Land_Types@RulesClass@@QAE_NABVCCINIClass@@@Z@4PAPBDA,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CEC,RulesClass::Read_AdvancedCommandBar::MPBAR,src/rules.cpp::_?MPBAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CE8,RulesClass::Read_AdvancedCommandBar::BAR,src/rules.cpp::_?BAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CF4,RulesClass::Read_AdvancedCommandBar::NONE,src/rules.cpp::_?NONE@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CF0,RulesClass::Read_AdvancedCommandBar::BUTTONLIST,src/rules.cpp::_?BUTTONLIST@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CEC,RulesClass::Read_AdvancedCommandBar::MPBAR,src/rules.cpp::_?MPBAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CE8,RulesClass::Read_AdvancedCommandBar::BAR,src/rules.cpp::_?BAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CF4,RulesClass::Read_AdvancedCommandBar::NONE,src/rules.cpp::_?NONE@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CF0,RulesClass::Read_AdvancedCommandBar::BUTTONLIST,src/rules.cpp::_?BUTTONLIST@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
 0x007F0E28,ISO_TILE_SIZE,src/saveload.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/saveload.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00B05418,PIXELS_PER_LEPTON,src/saveload.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E15 in src/saveload.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B05410,RAD_45,src/saveload.cpp::_RAD_45,Matched initializer _$E18 in src/saveload.cpp initializes it; 1 reference in 1 matched function agrees
@@ -5907,7 +5905,40 @@ address,name,symbol,evidence
 0x00B0BC80,CELL_SLOPE_ANGLE,src/startup.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCB0,CELL_DIAG_SLOPE_ANGLE,src/startup.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BCD4,BRIDGE_LEPTON_HEIGHT,src/startup.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/startup.cpp initializes it; 1 reference in 1 matched function agrees
-0x007F3718,$T134699,src/startup.cpp::$T134699,The three exception scope words match the original including both handler addresses inside WinMain.
+0x007F3718,WinMain::exception_scope,src/startup.cpp::<seh>@_WinMain@16,The pointer at 0x006BB9A6 names a single scope with enclosing level -1 and WinMain labels at 0x006BE068 and 0x006BE075.
+0x0089C838,BuildingClass::Draw_Radial_Indicator::initialization_flags,src/building.cpp::<guard>@?7??Draw_Radial_Indicator@BuildingClass@@UAEXK@Z@4EA,0x00456750 reads this byte at 0x0045679E and writes it at 0x004567B9 to guard the static white RGB value.
+0x0089DDD0,bullet::initializer_00466320::initialization_flags,src/bullet.cpp::<guard>@0x00466320,The initializer at 0x00466320 tests this guard byte at 0x00466322 and sets it at 0x00466343.
+0x008A03E1,display::initializer_004A8680::initialization_flags,src/display.cpp::<guard>@0x004A8680,The initializer at 0x004A8680 tests this guard byte at 0x004A8682 and sets it at 0x004A8693.
+0x008A03E0,display::initializer_004A8710::initialization_flags,src/display.cpp::<guard>@0x004A8710,The initializer at 0x004A8710 tests this guard byte at 0x004A8712 and sets it at 0x004A8720.
+0x008A0618,DisplayClass::Set_Cursor_Shape::initialization_flags,src/display.cpp::<guard>@?7??Set_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z@4EA,0x004A8BF0 reads this byte at 0x004A8C56 and writes it at 0x004A8C6A to guard the local Cell list.
+0x008A0619,DisplayClass::FUN_004A8D50::initialization_flags,src/display.cpp::<guard>@?7??FUN_004A8D50@DisplayClass@@QAEXPBVCell@@@Z@4EA,0x004A8D50 reads this byte at 0x004A8DB6 and writes it at 0x004A8DCA to guard the local Cell list.
+0x008A3818,empulse::initializer_004C5250::initialization_flags,src/empulse.cpp::<guard>@0x004C5250,The initializer at 0x004C5250 tests this guard byte at 0x004C5252 and sets it at 0x004C5273.
+0x008B3CD5,fog::initializer_004D0790::initialization_flags,src/fog.cpp::<guard>@0x004D0790,The initializer at 0x004D0790 tests this guard byte at 0x004D0792 and sets it at 0x004D07B3.
+0x008B3CD4,fog::initializer_004D0820::initialization_flags,src/fog.cpp::<guard>@0x004D0820,The initializer at 0x004D0820 tests this guard byte at 0x004D0822 and sets it at 0x004D0838.
+0x00A8EF60,house::initializer_004F5130::initialization_flags,src/house.cpp::<guard>@0x004F5130,The initializer at 0x004F5130 tests this guard byte at 0x004F5132 and sets it at 0x004F5153.
+0x00A8F03C,HouseClass::AI::initialization_flags,src/house.cpp::<guard>@?DP@??AI@HouseClass@@UAEXXZ@4EA,0x004F8440 reads this byte at 0x004F886D and writes it at 0x004F8884 to guard the static random side.
+0x00A8F004,HouseClass::Where_To_Place_Building::initialization_flags,src/house.cpp::<guard>@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4EA,0x005060B0 reads this byte at 0x0050670F and writes it at 0x00506727 to guard the scan and step offset arrays. All 4 operands agree.
+0x00A9F9A9,ion::initializer_005395C0::initialization_flags,src/ion.cpp::<guard>@0x005395C0,The initializer at 0x005395C0 tests this guard byte at 0x005395C2 and sets it at 0x005395E3.
+0x00A9FAD8,ionblast::initializer_0053CAB0::initialization_flags,src/ionblast.cpp::<guard>@0x0053CAB0,The initializer at 0x0053CAB0 tests this guard byte at 0x0053CAB2 and sets it at 0x0053CAD3.
+0x00ABC7C8,LaserDrawClass::FUN_005509F0::initialization_flags,src/laser.cpp::<guard>@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4EA,0x005509F0 reads this byte at 0x005509F7 and writes it at 0x00550B0A to guard the local offsets array.
+0x00ABDFB0,mapgen::initializer_0058BC70::initialization_flags,src/mapgen.cpp::<guard>@0x0058BC70,The initializer at 0x0058BC70 tests this guard byte at 0x0058BC72 and sets it at 0x0058BC93.
+0x00AC1470,objtype::initializer_005F7030::initialization_flags,src/objtype.cpp::<guard>@0x005F7030,The initializer at 0x005F7030 tests this guard byte at 0x005F7032 and sets it at 0x005F7053.
+0x00AC4B61,planmgr::initializer_00633620::initialization_flags,src/planmgr.cpp::<guard>@0x00633620,The initializer at 0x00633620 tests this guard byte at 0x00633622 and sets it at 0x00633643.
+0x00AC4B60,planmgr::initializer_006336C0::initialization_flags,src/planmgr.cpp::<guard>@0x006336C0,The initializer at 0x006336C0 tests this guard byte at 0x006336C2 and sets it at 0x006336E3.
+0x00AC4B63,planmgr::initializer_00633760::initialization_flags,src/planmgr.cpp::<guard>@0x00633760,The initializer at 0x00633760 tests this guard byte at 0x00633762 and sets it at 0x00633783.
+0x00AC4E90,MapPreviewClass::Blit_Preview::initialization_flags,src/preview.cpp::<guard>@?4??Blit_Preview@MapPreviewClass@@QAEXPAUHWND__@@@Z@4EA,0x00640710 reads this byte at 0x0064088B and writes it at 0x006408A9 to guard the STARTBUT.SHP shape pointer.
+0x00B05629,scroll::initializer_00692270::initialization_flags,src/scroll.cpp::<guard>@0x00692270,The initializer at 0x00692270 tests this guard byte at 0x00692272 and sets it at 0x00692280.
+0x00B07BB0,sidebar::initializer_006A4C40::initialization_flags,src/sidebar.cpp::<guard>@0x006A4C40,The initializer at 0x006A4C40 tests this guard byte at 0x006A4C42 and sets it at 0x006A4C50.
+0x00B0CD58,tactical::initializer_006D1AA0::initialization_flags,src/tactical.cpp::<guard>@0x006D1AA0,The initializer at 0x006D1AA0 tests this guard byte at 0x006D1AA2 and sets it at 0x006D1AC3.
+0x00B0CD59,tactical::initializer_006D1B50::initialization_flags,src/tactical.cpp::<guard>@0x006D1B50,The initializer at 0x006D1B50 tests this guard byte at 0x006D1B52 and sets it at 0x006D1B73.
+0x00B0CE90,Tactical::Draw_Radial_Indicators::initialization_flags,src/tactical.cpp::<guard>@?P@??Draw_Radial_Indicators@Tactical@@QAEXXZ@4EA,0x006DBE20 reads this byte at 0x006DBEE0 and writes it at 0x006DBEFB to guard the two local black RGB values. All 4 operands agree.
+0x00B0EB30,TechnoClass::Fire_At::initialization_flags,src/techno.cpp::<guard>@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4EA,0x006FDD50 reads this byte at 0x006FDFA9 and writes it at 0x006FE032 to guard the static spray offsets.
+0x00B1D250,vein::initializer_0074C3C0::initialization_flags,src/vein.cpp::<guard>@0x0074C3C0,The initializer at 0x0074C3C0 tests this guard byte at 0x0074C3C2 and sets it at 0x0074C3E3.
+0x00B45D88,WaveClass::Draw_Magnetic::initialization_flags,src/wave.cpp::<guard>@?1??Draw_Magnetic@WaveClass@@AAEXABVCoord@@0@Z@4EA,0x00762070 reads this byte at 0x00762083 and writes it at 0x007620AF to guard the local WaveSize table.
+0x00B77F0C,WDT_Faction_Name::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4EA,0x007AF2A0 reads this byte at 0x007AF2A5 and writes it at 0x007AF2B8 to guard the four static Wstring values. All 8 operands agree.
+0x00B77EC4,WDT_Country_Name::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4EA,0x007AF3D0 reads this byte at 0x007AF3D5 and writes it at 0x007AF3E8 to guard the four static Wstring values. All 8 operands agree.
+0x00AC1B9C,OwnerDraw::ComboDropWindowHandler::initialization_flags,src/ownrdraw.cpp::<guard>@?1??ComboDropWindowHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4EA,The guard for solid_brush is read at 0x0060D541 and written at 0x0060D55B.
+0x00B78600,CChatEventSink::OnPublicGameOptions::initialization_flags,src/wonline.cpp::<guard>@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@4EA,The guard for the local timer is read at 0x007A7EA1 and written at 0x007A7EBB.
 0x007F3F30,ISO_TILE_SIZE,src/stats.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/stats.cpp equal the exe's here; src/stats.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
 0x00B0BD88,PIXELS_PER_LEPTON,src/stats.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E8 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B0BD80,RAD_45,src/stats.cpp::_RAD_45,Matched initializer _$E11 in src/stats.cpp initializes it; 1 reference in 1 matched function agrees
@@ -6461,7 +6492,7 @@ address,name,symbol,evidence
 0x0089C7F0,Find_Unit_Repair_Facility::max_dist,src/building.cpp::_?max_dist@?1??Find_Unit_Repair_Facility@@YIPAVBuildingClass@@PAVHouseClass@@PAVTechnoClass@@@Z@4HA,meastes names the twin's object Find_Unit_Repair_Facility::max_dist at RA2 1.006 0x0084ECEC: 0x00455DD0 and its mutual twin 0x00450F90 (shape 0.97) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x0089E41C,CDFileClass::RawPath,?RawPath@CDFileClass@@0PADA,meastes' earlier tree names the twin's object CDFileClass::RawPath at RA2 1.006 0x008508A4: 0x0047AB10 and its mutual twin 0x0046FE70 (shape 0.87) read it at the aligned instruction; 4 references in 2 matched functions agree
 0x00A83ECC,CellCount,?CellCount@@3HA,meastes names the twin's object CellCount at RA2 1.006 0x00A35F28: 0x00480350 and its mutual twin 0x00475680 (shape 0.96) read it at the aligned instruction; 2 references in 1 matched functions agree
-0x0089E770,CellClass::Get_Height::$S275,src/cell.cpp::_?$S275@?1??Get_Height@CellClass@@QBEHABVPoint2D@@@Z@4EA,The four initialization guard operands in CellClass::Get_Height at offsets 0x0A/0x1E/0x3B/0x56 reference this byte. The RA2 1.006 counterpart is at 0x00850BB8.
+0x0089E770,CellClass::Get_Height::$S276,src/cell.cpp::_?$S276@?1??Get_Height@CellClass@@QBEHABVPoint2D@@@Z@4EA,meastes names the twin's object CellClass::Get_Height::$S285 at RA2 1.006 0x00850BB8: 0x0047B3A0 and its mutual twin 0x004706C0 (shape 0.99) read it at the aligned instruction; 4 references in 1 matched functions agree
 0x0089E7C7,CellClass::Clear_Icon::_init,src/cell.cpp::_?_init@?1??Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z@4_NA,meastes names the twin's object CellClass::Clear_Icon::_init at RA2 1.006 0x00850C47: 0x004814F0 and its mutual twin 0x004767A0 (shape 0.97) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x0089E620,CellClass::Clear_Icon::_large_pattern,src/cell.cpp::_?_large_pattern@?1??Clear_Icon@CellClass@@QBEHW4IsometricTileType@@H@Z@4PAHA,meastes names the twin's object CellClass::Clear_Icon::_large_pattern at RA2 1.006 0x00850AA8: 0x004814F0 and its mutual twin 0x004767A0 (shape 0.97) read it at the aligned instruction; 5 references in 1 matched functions agree
 0x0089E720,CellClass::Get_Height::_level_height,src/cell.cpp::_?_level_height@?1??Get_Height@CellClass@@QBEHABVPoint2D@@@Z@4NA,meastes names the twin's object CellClass::Get_Height::_level_height at RA2 1.006 0x00850BA8: 0x0047B3A0 and its mutual twin 0x004706C0 (shape 0.99) read it at the aligned instruction; 8 references in 1 matched functions agree
@@ -6963,8 +6994,6 @@ address,name,symbol,evidence
 0x007F6628,VEIN_ATTACK_LOOP_CHANCE,?VEIN_ATTACK_LOOP_CHANCE@@3NB,The probability comparison reads this double at operand 0x0074D211.
 0x008399EC,RouterProgram,src/rocket2.cpp::_RouterProgram,OwnerTalkClass::Start_Router passes this mphmd.exe filename to CreateProcess at operand 0x00663FE9. The name precedes the two ConnectionListStruct vector descriptors.
 0x0089C374,UnusedHouse,?UnusedHouse@@3PAVHouseClass@@A,HouseClass::~HouseClass compares and clears this pointer at 0x004F7365 and 0x004F736D. TibSun defines the same pointer in base.cpp.
-0x00828138,AudioRecordMode,src/ipxaddr.cpp::_AudioRecordMode,The fopen call references the wb mode at operand 0x0053E511.
-0x0082813C,AudioStreamMode,src/ipxaddr.cpp::_AudioStreamMode,The fopen call references the rb mode at operand 0x0053E575.
 0x00822B90,LobbyStartTooltip,?LobbyStartTooltip@@3PADA,Multiplayer dialog label STT:HostComboStart referenced at 0x004E4F3D and 0x00606726.
 0x00822BA4,LobbyStart0,?LobbyStart0@@3PADA,Multiplayer dialog label 0 referenced at 0x004E4FA6 and 0x004E5B32.
 0x00822BA8,LobbyStart8,?LobbyStart8@@3PADA,Multiplayer dialog label 8 referenced at 0x004E4F9C.
