@@ -43,11 +43,9 @@ struct MouseThreadInfo {
 };
 
 MouseThreadInfo MouseThread;
-bool AllowNegativeY = false;
-WWMouseClass * _Mouse = NULL;
-HANDLE DAT_00B78168 = NULL;
-int MouseThreadActive = 0;
-bool DAT_00B78170 = false;
+WWMouseClass * _Mouse;
+HANDLE DAT_00B78168;
+int MouseThreadActive;
 
 #include "_surface.h"
 extern ConvertClass * MouseDrawer;
@@ -493,6 +491,8 @@ void WWMouseClass::Conditional_Hide_Mouse(Rect region)
 	Hide_Mouse();
 }
 
+bool AllowNegativeY = false;
+bool DAT_00B78170;
 int __fastcall FUN_0053E720(void);
 
 // FUNCTION: GAMEMD 0x007B9D80
