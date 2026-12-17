@@ -10,8 +10,25 @@
 #include "ccfile.h"
 #include "ini.h"
 #include "wdtcampaign.h"
+#include "vcursor.h"
 
 using namespace WorldDominationTour;
+
+inline CONFLICT_ITER Conflict_Cursor(CONFLICT_LIST & conflicts)
+{
+	return(Cursor_Of(conflicts));
+}
+
+template<class Iter>
+inline Iter Find_Conflict(Iter & it, int index)
+{
+	for (; it; it++) {
+		if (it->Get_Territory_Index() == index) {
+			break;
+		}
+	}
+	return(it);
+}
 
 // SYNTHETIC: GAMEMD 0x00764810 SYMBOL
 // _$E2
@@ -179,13 +196,8 @@ void WorldDominationTour::Campaign::Reset_INI(void)
 // FUNCTION: GAMEMD 0x00765380
 CONFLICT_ITER WorldDominationTour::Campaign::Get_Conflict_Iterator(int index)
 {
-	CONFLICT_ITER it(Conflicts);
-	for (; it; it++) {
-		if (it->Get_Territory_Index() == index) {
-			break;
-		}
-	}
-	return(it);
+	CONFLICT_ITER it = Conflict_Cursor(Conflicts);
+	return(Find_Conflict(it, index));
 }
 
 // FUNCTION: GAMEMD 0x00765410
