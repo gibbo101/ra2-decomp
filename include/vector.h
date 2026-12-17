@@ -220,11 +220,11 @@ class DynamicVectorClass : public VectorClass<T>
 		bool Insert_After(int index, T const & object);
 		bool Insert_After(T const & object, int index);
 
-		bool Delete(T const & object);
+		void Delete_All(void);
 
 		bool Delete_Index(int index);
 
-		void Delete_All(void);
+		bool Delete(T const & object);
 
 		int Set_Growth_Step(int step) {return(GrowthStep = step);};
 

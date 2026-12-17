@@ -4,9 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "target.h"
 #include "_surface.h"
 #include <string.h>
 #include "geometry.h"
+#include "vector.h"
 #include "fastmath.h"
 #include "convert.h"
 #include "draw.h"
@@ -14,7 +16,7 @@
 #include "_rect.h"
 #include "rect.h"
 #include "shapeset.h"
-#include "vector.h"
+#include "planning.h"
 #include "_tactica.h"
 #include "globals.h"
 #include "house.h"
@@ -22,8 +24,6 @@
 #include "techno.h"
 #include "foot.h"
 #include "event.h"
-#include "target.h"
-#include "planning.h"
 #include <stddef.h>
 #undef LoadString
 #include "stringtable.h"

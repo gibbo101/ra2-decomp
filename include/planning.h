@@ -134,8 +134,8 @@ class PlanningTokenClass
 {
 	public:
 		static DynamicVectorClass<EventClass *> Events;
-		static DynamicVectorClass<PlanningTokenClass *> Array;
 		static DynamicVectorClass<TechnoClass *> Technos;
+		static DynamicVectorClass<PlanningTokenClass *> Array;
 
 		PlanningTokenClass(TechnoClass * owner);
 		~PlanningTokenClass();
