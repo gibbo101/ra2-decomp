@@ -331,6 +331,7 @@ address,name,symbol,evidence
 0x0087E8A4,AlphaBuffer,?AlphaBuffer@@3PAVABuffer@@A,YRpp Drawing.h ABuffer::Instance at 0x87E8A4; data/symbols.csv agrees; existing real ABuffer type constructor and Fill contracts
 0x0089E7C5,CellShroudShapesLoaded,_CellShroudShapesLoaded,The two retail operands at +0x07 and +0x18 in 0x0047EFE0 independently address this cache in the Cell module.
 0x0089E794,CellShadowShapes,_CellShadowShapes,The two retail operands at +0x2A and +0x51 in 0x0047EFE0 independently address this cache in the Cell module.
+0x0081CE10,FOG.SHP,??_C@_07BIFH@FOG?4SHP?$AA@,Draw_Shroud_Or_Fog_Shape and Draw_Fog_Shape load this same eight-byte filename at 0x0047F005 and 0x0047F25F.
 0x0089E790,CellFogShapes,_CellFogShapes,The two retail operands at +0x34 and +0x46 in 0x0047EFE0 independently address this cache in the Cell module.
 0x00887644,DepthBuffer,?DepthBuffer@@3PAVZBuffer@@A,YRpp Drawing.h ZBuffer::Instance at 0x887644; data/symbols.csv agrees; existing real ZBuffer type
 0x00887314,LogicalSurface,?LogicalSurface@@3PAVSurface@@A,YRpp Surface.h DSurface::Temp at 0x887314; independently matched GScreenClass::Input 0x004F4320 saves/restores LogicalSurface around Buttons->Input

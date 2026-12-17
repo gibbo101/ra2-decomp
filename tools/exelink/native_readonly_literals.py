@@ -3,8 +3,8 @@
 
 import struct
 
-from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, REL_DIR32, SCN_LNK_COMDAT
+from native_comdats import reorder
 from place_reconstructed import Object
 
 
@@ -33,102 +33,56 @@ def incoming(obj, name):
             for i, (_, index, _) in enumerate(obj.relocations[sec.number - 1]) if index in indices}
 
 
-def place_cell_shroud(obj, paths, cell, private, shared, function, starts, read_retail):
-    # The next writable CD literal belongs to the MASM shroud draw.
-    name = "??_C@_0L@HLOI@SHROUD?4SHP?$AA@"
-    donor = obj.coff.sections[private.section - 1]
-    host = obj.coff.sections[shared.section - 1]
-    if (donor.name not in (".data", ".rdata") or host.name != ".data" or donor.flags & SCN_LNK_COMDAT
-            or not host.flags & SCN_LNK_COMDAT or donor.number == host.number
-            or donor.data != b"FOG.SHP\0SHROUD.SHP\0" or host.data != donor.data[:8]
-            or shared.value or private.value or donor.relocs or host.relocs
-            or obj.lines[donor.number - 1] or obj.lines[host.number - 1]
-            or read_retail(0x0081CE10, 19) != donor.data):
-        return
-    if donor.name == ".rdata" and not any(
-            s.name == ".data" and len(s.data) == 1136 and s.data == read_retail(0x0081C900, 1136)
-            for s in obj.coff.sections):
-        return
-    site = verified_operand(obj, function, 0x0047EFF2, 0x0081CE18, name, starts, read_retail)
-    if site is None:
-        return
-    shroud = obj.coff.by_index[obj.relocations[site[0] - 1][site[1]][1]]
-    if shroud.section != donor.number or shroud.value != 8 or shroud.storage != CLASS_STATIC:
-        return
-    if any(key == private.index for sec in obj.coff.sections if not sec.name.startswith(".debug$")
-           for _, key, _ in obj.relocations[sec.number - 1]):
-        return
-    # A second FOG.SHP COMDAT could discard the contribution carrying the private suffix.
-    for path in paths:
-        if path == cell:
-            continue
-        raw = path.read_bytes()
-        if shared.name.encode() in raw:
-            if path.suffix.lower() != ".obj":
-                return
-            other = CoffObject(raw)
-            if any(s.name == shared.name and s.section > 0 and s.storage == CLASS_EXTERNAL
-                   for s in other.symbols):
-                return
-    for sec, labels in ((host, {shared.index}), (donor, {private.index, shroud.index})):
-        definition = obj.section_definition(sec)
-        if ({s.index for s in obj.coff.symbols if s.section == sec.number}
-                != labels | {definition.index}
-                or any(r.symbol == definition.index for section in obj.coff.sections
-                       for r in section.relocs)):
-            return
-    # The draw routines already share the COMDAT. Keep the private label
-    # there too so the old MASM section contributes no second FOG.SHP.
-    for symbol in (private, shroud):
-        struct.pack_into("<h", obj.records[symbol.index], 12, host.number)
-    for section, data in ((host, donor.data), (donor, b"")):
-        obj.data[section.number - 1] = data
-        struct.pack_into("<I", obj.records[obj.section_definition(section).index + 1], 0, len(data))
-
-
-def share_cell_fog(paths, out, starts, read_retail):
-    # VC6 and MASM each define FOG.SHP. Both retail load sites reference the same address.
-    cells = [path for path in paths if path.name == "cell.obj"]
-    if len(cells) != 1:
-        return paths
-    cell, = cells
-    obj = Object(cell.read_bytes())
-    name = "??_C@_07BIFH@FOG?4SHP?$AA@"
+def order_cell_names(raw, starts, read_retail):
+    """Place the private assembly string after the fog literal used by both draws."""
+    obj = Object(raw)
+    fog = "??_C@_07BIFH@FOG?4SHP?$AA@"
+    shroud = "??_C@_0L@HLOI@SHROUD?4SHP?$AA@"
     args = "@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z"
-    target = 0x0081CE10
-    # The following A3 instruction has another relocation immediately after its opcode.
-    donor = verified_operand(obj, "?Draw_Shroud_Or_Fog_Shape" + args, 0x0047F005,
-                             target, name, starts, read_retail, suffix_size=1)
-    host = verified_operand(obj, "?Draw_Fog_Shape" + args, 0x0047F25F,
-                            target, name, starts, read_retail)
-    if donor is None or host is None:
-        return paths
-
-    section, index = donor
-    offset, old, kind = obj.relocations[section - 1][index]
-    keep = obj.relocations[host[0] - 1][host[1]][1]
-    payload = b"FOG.SHP\0"
-    if read_retail(target, len(payload)) != payload:
-        return paths
-    for symbol_index, storage in ((old, CLASS_STATIC), (keep, CLASS_EXTERNAL)):
-        symbol = obj.coff.by_index[symbol_index]
-        if symbol.section <= 0 or symbol.storage != storage:
-            return paths
-        data = obj.coff.sections[symbol.section - 1].data
-        if data[symbol.value:symbol.value + len(payload)] != payload:
-            return paths
-
-    obj.relocations[section - 1][index] = (offset, keep, kind)
-    place_cell_shroud(obj, paths, cell, obj.coff.by_index[old], obj.coff.by_index[keep],
-                      "?Draw_Shroud_Or_Fog_Shape" + args, starts, read_retail)
-    output = out / "retail-cell-fog" / cell.name
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(obj.build())
-    return [output if path == cell else path for path in paths]
+    draw = "?Draw_Shroud_Or_Fog_Shape" + args
+    sites = (
+        (draw, 0x0047F005, 0x0081CE10, fog, 1),
+        ("?Draw_Fog_Shape" + args, 0x0047F25F, 0x0081CE10, fog, 2),
+        (draw, 0x0047EFF2, 0x0081CE18, shroud, 2),
+    )
+    targets = []
+    for func, site, target, name, suffix in sites:
+        ref = verified_operand(obj, func, site, target, name, starts, read_retail, suffix_size=suffix)
+        if ref is None:
+            return raw
+        section, index = ref
+        targets.append(obj.relocations[section - 1][index][1])
+    if targets[0] != targets[1]:
+        return raw
+    shared, private = (obj.coff.by_index[t] for t in (targets[0], targets[2]))
+    if (shared.storage != CLASS_EXTERNAL or private.storage != CLASS_STATIC
+            or shared.value or private.value or not 0 < shared.section < private.section):
+        return raw
+    first, last = (obj.coff.sections[t.section - 1] for t in (shared, private))
+    if (first.name != ".data" or last.name != ".data" or first.data != b"FOG.SHP\0"
+            or last.data != b"SHROUD.SHP\0" or not first.flags & SCN_LNK_COMDAT
+            or last.flags & SCN_LNK_COMDAT or first.relocs or last.relocs
+            or read_retail(0x0081CE10, 19) != first.data + last.data):
+        return raw
+    between = [s.number for s in obj.coff.sections[shared.section:private.section - 1]
+               if s.name == ".data" and s.data]
+    if not between:
+        return raw
+    return reorder(raw, obj.coff, [[private.section, *between]])
 
 
 def stage(paths, out, rows, read_retail):
     if read_retail is None:
         return paths
-    starts = {row["symbol"]: row["address"] for row in rows}
-    return share_cell_fog(paths, out, starts, read_retail)
+    cells = [path for path in paths if path.name == "cell.obj"]
+    if len(cells) != 1:
+        return paths
+    cell, = cells
+    raw = cell.read_bytes()
+    ordered = order_cell_names(raw, {r["symbol"]: r["address"] for r in rows}, read_retail)
+    if ordered == raw:
+        return paths
+    output = out / "retail-cell-fog" / cell.name
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(ordered)
+    return [output if path == cell else path for path in paths]

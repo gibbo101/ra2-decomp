@@ -13,9 +13,10 @@ externdef	?AlphaBuffer@@3PAVABuffer@@A:dword
 externdef	?TacticalRect@@3V?$TRect@H@@A:dword
 externdef	?DAT_007E4EB8@@3HB:dword
 
-		.const
+externdef	??_C@_07BIFH@FOG?4SHP?$AA@:byte
 
-??_C@_07BIFH@FOG?4SHP?$AA@		db	"FOG.SHP", 0
+		.data
+
 ??_C@_0L@HLOI@SHROUD?4SHP?$AA@	db	"SHROUD.SHP", 0
 
 externdef	C CellShroudShapesLoaded:byte
