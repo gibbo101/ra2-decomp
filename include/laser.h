@@ -18,8 +18,8 @@ class LaserDrawClass : public StageClass
 			int duration, bool blinks, bool fades, float start_intensity, float end_intensity);
 		~LaserDrawClass(void);
 
-		void Draw_It(void);
-		void FUN_005509F0(void);
+		void Draw_Line(void);
+		void Draw_House_Laser(void);
 		void AI(void);
 
 		static void Update_All(void);

@@ -1602,9 +1602,9 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             continue
         reordered = original
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
-        # Placement widths include trailing alignment. The two local static
-        # guards and the boolean flags in these blocks each occupy one byte.
-        if extent and path.name in ("logic.obj", "mainloop.obj"):
+        # Placement widths include trailing alignment. Local static guards
+        # and boolean flags in this block each occupy one byte.
+        if extent and path.name == "logic.obj":
             entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
                        for va, width, name in entries]
         entries = block_entries(original, entries, extent)

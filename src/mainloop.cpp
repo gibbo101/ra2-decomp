@@ -90,6 +90,10 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 // _$E42
 
 bool DAT_00ABCD58;
+int TeamEvent = 0;
+int TeamNumber = 0;
+int LastNetFrameTime = 0;
+bool ScenarioClass::WasGameSaved = false;
 
 // SYNTHETIC: GAMEMD 0x0055CBD0 SYMBOL
 // _$E45
@@ -113,16 +117,16 @@ void FUN_0055CC10(void)
 }
 
 // FUNCTION: GAMEMD 0x0055CC20
-void Motion_Capture(void)
+void Save_Movie(void)
 {
 	if (Debug_MotionCapture) {
 		static Surface ** _array = NULL;
 		static int _sequence = 0;
-		static int _seqsize = Rule->MovieTime * TICKS_PER_MINUTE;
+		static int _seq_frame_count = Rule->MovieTime * TICKS_PER_MINUTE;
 
 		if (_array == NULL) {
-			_array = new Surface * [_seqsize];
-			memset(_array, '\0', _seqsize * sizeof(Surface*));
+			_array = new Surface * [_seq_frame_count];
+			memset(_array, '\0', _seq_frame_count * sizeof(Surface*));
 		}
 
 		if (_array == NULL) {
@@ -165,7 +169,7 @@ void Motion_Capture(void)
 			}
 		}
 
-		if (_sequence < _seqsize) {
+		if (_sequence < _seq_frame_count) {
 			if (_array[_sequence] == NULL) {
 				_array[_sequence] = new BSurface(rect.Width, rect.Height, 2);
 			}
@@ -317,7 +321,7 @@ bool __fastcall Main_Loop_End(void)
 
 extern bool UserInputLocked;
 extern bool GameInFocus;
-unsigned DAT_00ABCE14;
+unsigned ScrollKeys = 0;
 extern unsigned FramesThisSecond;
 namespace FPSCounter {
 extern unsigned CurrentFrameRate;
@@ -325,20 +329,15 @@ extern unsigned TotalFramesElapsed;
 extern unsigned TotalTimeElapsed;
 }
 
-bool ScenarioClass::WasGameSaved;
-
 #include "saveload.h"
 #include "cell.h"
 #include "object.h"
 #include "target.h"
 #include "_keyboar.h"
-int DAT_00ABCE04;
 extern bool DAT_00A8EDDC;
 int DAT_0082A030 = 21;
 float DAT_0082A034 = 2.5f;
 extern int ScenarioInputUnlockFrame;
-int TeamEvent;
-int TeamNumber;
 extern bool Debug_Trap_Check_Heap;
 void Release_Scenario(void);
 int FUN_00407000(void);
@@ -481,7 +480,7 @@ bool Main_Loop(void)
 				FrameTimer = 60 / Session.DesiredFrameRate;
 				NetFrameTimer = 1000 / Session.DesiredFrameRate;
 			}
-			DAT_00ABCE04 = NetFrameTimer;
+			LastNetFrameTime = NetFrameTimer;
 
 			int maxahead = Session.MaxAhead;
 			int worst_latency = 0;
@@ -524,7 +523,7 @@ bool Main_Loop(void)
 			FUN_0053B560();
 			TacticalMap->AI();
 			Map.Render();
-			Sync_Delay();
+			Handle_Delay();
 			DAT_00ABCD58 = false;
 			return !GameActive;
 		}
@@ -577,16 +576,16 @@ bool Main_Loop(void)
 		scroll = Map.PlayRect.Width > Map.PlayRect.Height ? Map.PlayRect.Width : Map.PlayRect.Height;
 		scroll <<= 8;
 	}
-	if (DAT_00ABCE14 & 0x100) {
+	if (ScrollKeys & 0x100) {
 		Map.Scroll_Map(FACING_W, scroll, true);
 	}
-	if (DAT_00ABCE14 & 0x1000) {
+	if (ScrollKeys & 0x1000) {
 		Map.Scroll_Map(FACING_E, scroll, true);
 	}
-	if (DAT_00ABCE14 & 0x01) {
+	if (ScrollKeys & 0x01) {
 		Map.Scroll_Map(FACING_N, scroll, true);
 	}
-	if (DAT_00ABCE14 & 0x10) {
+	if (ScrollKeys & 0x10) {
 		Map.Scroll_Map(FACING_S, scroll, true);
 	}
 
@@ -614,7 +613,7 @@ bool Main_Loop(void)
 			Unlock_Scenario_Input();
 			ScenarioInputUnlockFrame = 0;
 		}
-		Sync_Delay();
+		Handle_Delay();
 		Process_Deferred_Deletion();
 		Planning_Update();
 		DAT_00ABCD58 = false;
@@ -666,18 +665,18 @@ void Keyboard_Process(KeyNumType & input)
 	} else if (plain == KN_TAB) {
 		Map.Zoom_Mode_Control();
 	} else if (plain == KN_LEFT) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x100) : (DAT_00ABCE14 | 0x100);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~0x100) : (ScrollKeys | 0x100);
 	} else if (plain == KN_RIGHT) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x1000) : (DAT_00ABCE14 | 0x1000);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~0x1000) : (ScrollKeys | 0x1000);
 	} else if (plain == KN_UP) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~1) : (DAT_00ABCE14 | 1);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~1) : (ScrollKeys | 1);
 	} else if (plain == KN_DOWN) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x10) : (DAT_00ABCE14 | 0x10);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~0x10) : (ScrollKeys | 0x10);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0055E160
-void Sync_Delay(void)
+void Handle_Delay(void)
 {
 	SpareTicks += FrameTimer;
 
@@ -710,8 +709,8 @@ void Sync_Delay(void)
 		}
 	}
 
-	static CDTimerClass<SystemTimerClass> fps_timer;
-	if (!fps_timer) {
+	static CDTimerClass<SystemTimerClass> _fps_timeout;
+	if (!_fps_timeout) {
 		FPSCounter::CurrentFrameRate = FramesThisSecond;
 		FramesThisSecond = 0;
 		FPSCounter::TotalFramesElapsed += FPSCounter::CurrentFrameRate;
@@ -720,7 +719,7 @@ void Sync_Delay(void)
 			FPSCounter::TotalFramesElapsed = 0;
 			FPSCounter::TotalTimeElapsed = 0;
 		}
-		fps_timer = TIMER_SECOND;
+		_fps_timeout = TIMER_SECOND;
 	}
 }
 
@@ -737,7 +736,7 @@ extern unsigned DAT_008373A0;
 #include "stringtable.h"
 extern BeaconManagerClass BeaconManager;
 extern wchar_t IMEResultString[];
-int DAT_00ABCE18;
+int ChatTarget = 0;
 extern char DAT_00B77E30[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
@@ -792,11 +791,11 @@ void Message_Input(KeyNumType &input)
 			} else {
 				swprintf(txt, StringTable::LoadString("TXT_FROM", 0, "D:\\ra2mdpost\\MainLoop.CPP", 1865), PlayerPtr->UIName);
 				if (ascii == '\r') {
-					DAT_00ABCE18 = 1;
+					ChatTarget = 1;
 				} else if (ascii == '\\') {
-					DAT_00ABCE18 = 3;
+					ChatTarget = 3;
 				} else if (ascii == '\b') {
-					DAT_00ABCE18 = 2;
+					ChatTarget = 2;
 				}
 			}
 			input = KN_NONE;
@@ -825,7 +824,7 @@ void Message_Input(KeyNumType &input)
 	} else if (rc == 2 && Session.Type != GAME_NORMAL) {
 		if (copy_input == KN_ESC) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
-			DAT_00ABCE18 = 0;
+			ChatTarget = 0;
 		} else {
 			Map.Flag_To_Redraw();
 		}
@@ -990,17 +989,17 @@ void Message_Input(KeyNumType &input)
 				}
 
 				count = Houses.Count();
-				if (Session.MultiplayerObserver && (DAT_00ABCE18 == 1 || DAT_00ABCE18 == 2)) {
+				if (Session.MultiplayerObserver && (ChatTarget == 1 || ChatTarget == 2)) {
 					for (i = 0; i < count; i++) {
 						HouseClass *house = Houses[i];
 						if (house && house->Class->IsMultiplay
-							&& ((!Session.PlayerChatEnabled[i] && DAT_00ABCE18 == 1)
-								|| (!Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && DAT_00ABCE18 == 2))) {
+							&& ((!Session.PlayerChatEnabled[i] && ChatTarget == 1)
+								|| (!Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && ChatTarget == 2))) {
 							int scheme = GadgetClass::Get_Color_Scheme();
 							Session.Messages.Add_Message(0, 0,
 								StringTable::LoadString("TXT_OBSERVER_CANT_SEND", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2234),
 								scheme, TPF_TEXT, (int)(Rule->MessageDelay * TICKS_PER_MINUTE), true);
-							DAT_00ABCE18 = 0;
+							ChatTarget = 0;
 							break;
 						}
 					}
@@ -1009,9 +1008,9 @@ void Message_Input(KeyNumType &input)
 				for (i = 0; i < count; i++) {
 					HouseClass *house = Houses[i];
 					if (house && house->Class->IsMultiplay
-						&& ((Session.PlayerChatEnabled[i] && DAT_00ABCE18 == 1)
-							|| (Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && DAT_00ABCE18 == 2)
-							|| DAT_00ABCE18 == 3)) {
+						&& ((Session.PlayerChatEnabled[i] && ChatTarget == 1)
+							|| (Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && ChatTarget == 2)
+							|| ChatTarget == 3)) {
 						int connections = Ipx.Num_Connections();
 						for (int j = 0; j < connections; j++) {
 							int id = Ipx.Connection_ID(j);
@@ -1045,7 +1044,7 @@ void Message_Input(KeyNumType &input)
 	}
 
 	if (rc == 3) {
-		DAT_00ABCE18 = 0;
+		ChatTarget = 0;
 	}
 }
 
@@ -1088,7 +1087,7 @@ void Multiplayer_Debug_Print(bool)
 		swprintf(buffer, L"NFT : %d", NetFrameTimer);
 		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 372), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
 
-		swprintf(buffer, L"LNFT : %d", DAT_00ABCE04);
+		swprintf(buffer, L"LNFT : %d", LastNetFrameTime);
 		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 382), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
 
 		Ipx.Multiplayer_Debug_Print();

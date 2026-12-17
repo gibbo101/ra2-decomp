@@ -40,7 +40,6 @@ RUNS = {
     "ion.obj": (64, 272, 0x00A9FAA0, 0x00A9FA78),
     "ipxgconn.obj": (0, 112, 0x00AA0600, 0x00AA0610),
     "logic.obj": (0, 128, 0x00ABCD10, 0x00ABCD20),
-    "mainloop.obj": (0, 152, 0x00ABCDC8, 0x00ABCD48),
     "map2.obj": (24, 120, 0x00ABDED8, 0x00ABDEC0),
     "map3.obj": (24, 120, 0x00ABDF58, 0x00ABDF40),
     "mapgen.obj": (40, 3504, 0x00ABE328, 0x00ABED40),

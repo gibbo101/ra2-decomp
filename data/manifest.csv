@@ -7829,9 +7829,9 @@ address,size,symbol,source,sha256
 0x00550080,197,?AI@LaserDrawClass@@QAEXXZ,src/laser.cpp,e2edb03a053152d348819955fcf69b10d2c9ae13d935fb8323f53e1b93e83fce
 0x00550150,230,?Update_All@LaserDrawClass@@SIXXZ,src/laser.cpp,91762132b038bac3896b8dd9945b8557dc6d1cf30a30c0e0900ace48401a4bbb
 0x00550240,32,?Draw_All@LaserDrawClass@@SIXXZ,src/laser.cpp,b88910de92c056e1b1c9f4514537c9796bda0b18e446e42a000993fcee69862d
-0x00550260,1906,?Draw_It@LaserDrawClass@@QAEXXZ,src/laser.cpp,7517b1c5fb117d3d228d7700901ec03cb8df66486c12b0dcd8171e91344163fc
+0x00550260,1906,?Draw_Line@LaserDrawClass@@QAEXXZ,src/laser.cpp,7517b1c5fb117d3d228d7700901ec03cb8df66486c12b0dcd8171e91344163fc
 0x005509E0,1,_$E115,src/laser.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
-0x005509F0,2245,?FUN_005509F0@LaserDrawClass@@QAEXXZ,src/laser.cpp,350a5084010c7bd586e6198c5f95438052e62220bfc34afacafeffadbc49c627
+0x005509F0,2245,?Draw_House_Laser@LaserDrawClass@@QAEXXZ,src/laser.cpp,350a5084010c7bd586e6198c5f95438052e62220bfc34afacafeffadbc49c627
 0x005512C0,1,_$E117,src/laser.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x005512D0,42,?Clear@?$DynamicVectorClass@PAVLaserDrawClass@@@@UAEXXZ,src/laser.cpp,824983a18bc707dfb5a682f2b17890e2282ea6c8fa83549a4971753117704227
 0x00551300,27,?ID@?$DynamicVectorClass@PAVLaserDrawClass@@@@UAEHPBQAVLaserDrawClass@@@Z,src/laser.cpp,eeb29d112613b0653ee85b4ff58bddb59157c8b4fc65a386db3052b948d71bbb
@@ -8239,12 +8239,12 @@ address,size,symbol,source,sha256
 0x0055CBF0,6,?Main_Loop_Flag@@YI_NXZ,src/mainloop.cpp,7d215b098cdc58b088c0f5aab27e07fbe571b1e652b49c06fcc4409164ef512a
 0x0055CC00,8,?Enter_Main_Loop@@YIXXZ,src/mainloop.cpp,27824a201a009641edb5c3a593ec5bc0a441c7fb3b7dfe12384f654cf6df2c18
 0x0055CC10,8,?FUN_0055CC10@@YIXXZ,src/mainloop.cpp,48f77ab477df0cbf2609924bf7edd585a07f530ed5e0bfbe908a7899cd6ee14d
-0x0055CC20,742,?Motion_Capture@@YIXXZ,src/mainloop.cpp,ad5a7e610081210f3d7d512c4bcdbb325e02fb872b40b4cce01c298018ab8ab4
+0x0055CC20,742,?Save_Movie@@YIXXZ,src/mainloop.cpp,ad5a7e610081210f3d7d512c4bcdbb325e02fb872b40b4cce01c298018ab8ab4
 0x0055CF10,182,?Disconnect_Gracefully@@YIXXZ,src/mainloop.cpp,c9516ce43cdc1da0a813012ccd3ddb6355a620cc39524c1cb6f705fc86666930
 0x0055CFD0,906,?Main_Loop_End@@YI_NXZ,src/mainloop.cpp,3047a1328f931100a0658dab234f3dc426912a1621dcf73805ae98672690e6b7
 0x0055D360,2940,?Main_Loop@@YI_NXZ,src/mainloop.cpp,f329bdf6634d38b171e5786e2bf1498d61ac0aae73a76bd9d29cf40a8f6d6223
 0x0055DEE0,636,?Keyboard_Process@@YIXAAW4KeyNumType@@@Z,src/mainloop.cpp,2e26da98b7bf79f4fbb86d4cbbdd1321e7edfcf5facf4326ba3102f3589dbfd3
-0x0055E160,676,?Sync_Delay@@YIXXZ,src/mainloop.cpp,e9e5dbabb15b1b5aa998e8ed54f3c3628eedc13ac2e703f444638eb26ea7fafd
+0x0055E160,676,?Handle_Delay@@YIXXZ,src/mainloop.cpp,e9e5dbabb15b1b5aa998e8ed54f3c3628eedc13ac2e703f444638eb26ea7fafd
 0x0055E410,1,_$E146,src/mainloop.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x0055E420,3507,?Message_Input@@YIXAAW4KeyNumType@@@Z,src/mainloop.cpp,afdd38b2bec7972af2a87fcae650762d51acac6ee3b8e9b02a32817c45c958ee
 0x0055F1E0,1189,?Multiplayer_Debug_Print@@YIX_N@Z,src/mainloop.cpp,d5ab2d9f2730b42e8a421ca9be222fbaa5dedc9c2315ec1db55486a35b1b709d

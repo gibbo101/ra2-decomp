@@ -130,20 +130,20 @@ void LaserDrawClass::Update_All(void)
 void LaserDrawClass::Draw_All(void)
 {
 	for (int i = LaserDraws.Count() - 1; i >= 0; i--) {
-		LaserDraws[i]->Draw_It();
+		LaserDraws[i]->Draw_Line();
 	}
 }
 
 // FUNCTION: GAMEMD 0x00550260
-void LaserDrawClass::Draw_It(void)
+void LaserDrawClass::Draw_Line(void)
 {
 	if (Duration > 0) {
 		if (IsHouseColor) {
-			FUN_005509F0();
+			Draw_House_Laser();
 			return;
 		}
 
-		static Point2D _glow_offsets[16] = {
+		static Point2D deltas[16] = {
 			Point2D(0, -1),
 			Point2D(1, 0),
 			Point2D(0, -1),
@@ -216,12 +216,12 @@ void LaserDrawClass::Draw_It(void)
 				if (Blinks) {
 					LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, start_pixel, end_pixel, InnerColor, start_z, end_z, false, true, true, true, current_intensity);
 					if (has_outer_glow) {
-						LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, _glow_offsets[2 * facing] + start_pixel, _glow_offsets[2 * facing] + end_pixel, outer_color, start_z, end_z, false, true, true, true, 1.0f);
-						LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, start_pixel + _glow_offsets[2 * facing + 1], _glow_offsets[2 * facing + 1] + end_pixel, outer_color, start_z, end_z, false, true, true, true, 1.0f);
+						LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, deltas[2 * facing] + start_pixel, deltas[2 * facing] + end_pixel, outer_color, start_z, end_z, false, true, true, true, 1.0f);
+						LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, start_pixel + deltas[2 * facing + 1], deltas[2 * facing + 1] + end_pixel, outer_color, start_z, end_z, false, true, true, true, 1.0f);
 					}
 				} else if (has_outer_glow) {
-					LogicalSurface->DrawRGBMultiplyingLine(TacticalRect, _glow_offsets[2 * facing] + start_pixel, _glow_offsets[2 * facing] + end_pixel, outer_color, current_intensity, start_z, end_z);
-					LogicalSurface->DrawRGBMultiplyingLine(TacticalRect, _glow_offsets[2 * facing + 1] + start_pixel, _glow_offsets[2 * facing + 1] + end_pixel, outer_color, current_intensity, start_z, end_z);
+					LogicalSurface->DrawRGBMultiplyingLine(TacticalRect, deltas[2 * facing] + start_pixel, deltas[2 * facing] + end_pixel, outer_color, current_intensity, start_z, end_z);
+					LogicalSurface->DrawRGBMultiplyingLine(TacticalRect, deltas[2 * facing + 1] + start_pixel, deltas[2 * facing + 1] + end_pixel, outer_color, current_intensity, start_z, end_z);
 					LogicalSurface->DrawRGBMultiplyingLine(TacticalRect, start_pixel, end_pixel, InnerColor, current_intensity, start_z, end_z);
 				} else {
 					LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, start_pixel, end_pixel, InnerColor, start_z, end_z, false, has_r, has_g, has_b, current_intensity);
@@ -232,8 +232,8 @@ void LaserDrawClass::Draw_It(void)
 					start_z, end_z, false);
 
 				if (has_outer_glow) {
-					LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, _glow_offsets[2 * facing] + start_pixel, _glow_offsets[2 * facing] + end_pixel, outer_hicolor, start_z, end_z);
-					LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, start_pixel + _glow_offsets[2 * facing + 1], _glow_offsets[2 * facing + 1] + end_pixel, outer_hicolor, start_z, end_z);
+					LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, deltas[2 * facing] + start_pixel, deltas[2 * facing] + end_pixel, outer_hicolor, start_z, end_z);
+					LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, start_pixel + deltas[2 * facing + 1], deltas[2 * facing + 1] + end_pixel, outer_hicolor, start_z, end_z);
 				}
 			}
 		}
@@ -255,9 +255,9 @@ namespace Game { extern bool bDirect3DIsUseable; }
 extern Texture3DCache * DAT_008A0E10;
 
 // FUNCTION: GAMEMD 0x005509F0
-void LaserDrawClass::FUN_005509F0(void)
+void LaserDrawClass::Draw_House_Laser(void)
 {
-	static Point2D _offsets[16] = {
+	static Point2D offset_table[16] = {
 		Point2D(-1, -1),
 		Point2D(1, 1),
 		Point2D(0, -1),
@@ -321,24 +321,24 @@ void LaserDrawClass::FUN_005509F0(void)
 
 	for (int i = 1; i <= Thickness; i++) {
 		if (facing & 1) {
-			start0.X += _offsets[facing * 2].X;
-			start0.Y += _offsets[facing * 2].Y;
-			start1.X += _offsets[facing * 2 + 1].X;
-			start1.Y += _offsets[facing * 2 + 1].Y;
-			end0.X += _offsets[facing * 2].X;
-			end0.Y += _offsets[facing * 2].Y;
-			end1.X += _offsets[facing * 2 + 1].X;
-			end1.Y += _offsets[facing * 2 + 1].Y;
+			start0.X += offset_table[facing * 2].X;
+			start0.Y += offset_table[facing * 2].Y;
+			start1.X += offset_table[facing * 2 + 1].X;
+			start1.Y += offset_table[facing * 2 + 1].Y;
+			end0.X += offset_table[facing * 2].X;
+			end0.Y += offset_table[facing * 2].Y;
+			end1.X += offset_table[facing * 2 + 1].X;
+			end1.Y += offset_table[facing * 2 + 1].Y;
 		} else if (i & 1) {
-			start0.X += _offsets[facing * 2].X;
-			start1.Y += _offsets[facing * 2 + 1].Y;
-			end0.X += _offsets[facing * 2].X;
-			end1.Y += _offsets[facing * 2 + 1].Y;
+			start0.X += offset_table[facing * 2].X;
+			start1.Y += offset_table[facing * 2 + 1].Y;
+			end0.X += offset_table[facing * 2].X;
+			end1.Y += offset_table[facing * 2 + 1].Y;
 		} else {
-			start0.Y += _offsets[facing * 2].Y;
-			start1.X += _offsets[facing * 2 + 1].X;
-			end0.Y += _offsets[facing * 2].Y;
-			end1.X += _offsets[facing * 2 + 1].X;
+			start0.Y += offset_table[facing * 2].Y;
+			start1.X += offset_table[facing * 2 + 1].X;
+			end0.Y += offset_table[facing * 2].Y;
+			end1.X += offset_table[facing * 2 + 1].X;
 		}
 
 		if (!Game::bDirect3DIsUseable) {

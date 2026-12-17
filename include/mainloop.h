@@ -9,6 +9,6 @@
 bool Main_Loop(void);
 void Keyboard_Process(KeyNumType & input);
 void Message_Input(KeyNumType & input);
-void Sync_Delay(void);
-void Motion_Capture(void);
+void Handle_Delay(void);
+void Save_Movie(void);
 void Multiplayer_Debug_Print(bool noframecheck = false);
