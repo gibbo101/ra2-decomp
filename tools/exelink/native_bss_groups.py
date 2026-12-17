@@ -80,7 +80,6 @@ RUNS = {
     "tactical.obj": (6032, 6112, 0x00B0CD58, 0x00B0CE20),
     "techno.obj": (208, 264, 0x00B0EA90, 0x00B0EB34),
     "txtlabel2.obj": (800, 920, 0x00B0FC44, 0x00B0FAC4),
-    "unit.obj": (0, 304, 0x00B1D000, 0x00B1D0B8),
     "unittype.obj": (0, 120, 0x00B1D110, 0x00B1D120),
     "vanim.obj": (24, 120, 0x00B1D198, 0x00B1D180),
     "vanimtype.obj": (24, 120, 0x00B1D218, 0x00B1D200),

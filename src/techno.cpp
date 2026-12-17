@@ -6088,7 +6088,7 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 			drawrect.Y = drawpoint.Y + shaperect.Y - shapefile->Get_Height() / 2;
 			drawrect.Width = shaperect.Width;
 			drawrect.Height = shaperect.Height;
-			UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, drawrect);
+			UnitCompositeFrameArea = Union(UnitCompositeFrameArea, drawrect);
 		}
 
 		if (House->Is_Player_Control() && IsDisguised()) {
@@ -6219,7 +6219,7 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 		int width = region.Bounds.Width;
 		int height = region.Bounds.Height;
 		if (RTTI == RTTI_UNIT) {
-			UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, Rect(region.Point + point, width, height));
+			UnitCompositeFrameArea = Union(UnitCompositeFrameArea, Rect(region.Point + point, width, height));
 		}
 
 		if (key != -1) {
@@ -6395,7 +6395,7 @@ void TechnoClass::Techno_Blit_Voxel(StaticBufferClass::Entry const & entry, Poin
 	}
 
 	if (RTTI == RTTI_UNIT) {
-		UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, Rect(entry.X + point.X, entry.Y + point.Y, entry.Width, entry.Height));
+		UnitCompositeFrameArea = Union(UnitCompositeFrameArea, Rect(entry.X + point.X, entry.Y + point.Y, entry.Width, entry.Height));
 	}
 
 	if (blitter != NULL) {

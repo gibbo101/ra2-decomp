@@ -45,7 +45,6 @@
 #include "ipiggy.h"
 #include "isotype.h"
 #include "lightcon.h"
-#include "mixfile.h"
 #include "mono.h"
 #include "overlay.h"
 #include "overtype.h"
@@ -122,8 +121,8 @@ extern bool AllowVoice;
 // SYNTHETIC: GAMEMD 0x00735370 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x00735390 SYMBOL
-// _$E282
-Rect UnitCompositeDirtyRect(RECT_NONE);
+// _$E281
+Rect UnitCompositeFrameArea(RECT_NONE);
 
 // FUNCTION: GAMEMD 0x007353C0
 UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
@@ -1292,9 +1291,7 @@ bool UnitClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 // FUNCTION: GAMEMD 0x00738D30
 bool UnitClass::Goto_Clear_Spot(void)
 {
-	if (!Class->DeploysInto) {
-		return(true);
-	}
+	if (!Class->DeploysInto) return(true);
 
 	Mark(MARK_UP);
 
@@ -1302,7 +1299,8 @@ bool UnitClass::Goto_Clear_Spot(void)
 		if (NavCom == NULL && Class->DeploysInto->Legal_Placement(Adjacent_Cell(Center_Coord().As_Cell(), FACING_NW), NULL)) {
 			Mark(MARK_DOWN);
 			return(true);
-		} else if (NavCom == NULL) {
+		}
+		if (NavCom == NULL) {
 			static Cell _offsets[] = {
 				Cell(+0, -1),
 				Cell(+0, -2),
@@ -1367,7 +1365,7 @@ bool UnitClass::Goto_Clear_Spot(void)
 }
 
 // SYNTHETIC: GAMEMD 0x007393B0 SYMBOL
-// _$E285
+// _$E284
 // FUNCTION: GAMEMD 0x007393C0
 bool UnitClass::Try_To_Deploy(void)
 {
@@ -1974,12 +1972,12 @@ void UnitClass::Unit_Blit_Voxel(Surface * surface, Point2D drawpoint, Rect clipr
 	}
 	ConvertClass * converter = ColorSchemes[House->Scheme]->Converter;
 	Blitter const * blitter = converter->Blitter_From_Flags(ShapeFlags_Type(flags));
-	Rect rect(UnitCompositeDirtyRect.X + drawpoint.X - 128,
-		UnitCompositeDirtyRect.Y + drawpoint.Y - 128,
-		UnitCompositeDirtyRect.Width, UnitCompositeDirtyRect.Height);
-	if (fudge && UnitCompositeDirtyRect.Height > UnitCompositeBaseHeight) {
-		Rect source_rect = UnitCompositeDirtyRect;
-		rect.Height = UnitCompositeDirtyRect.Height - UnitCompositeBaseHeight;
+	Rect rect(UnitCompositeFrameArea.X + drawpoint.X - 128,
+		UnitCompositeFrameArea.Y + drawpoint.Y - 128,
+		UnitCompositeFrameArea.Width, UnitCompositeFrameArea.Height);
+	if (fudge && UnitCompositeFrameArea.Height > UnitCompositeBaseHeight) {
+		Rect source_rect = UnitCompositeFrameArea;
+		rect.Height = UnitCompositeFrameArea.Height - UnitCompositeBaseHeight;
 		source_rect.Height = rect.Height;
 		Bit_Blit(*surface, cliprect, rect, *LogicalSurface, LogicalSurface->Get_Rect(), source_rect, *blitter, Get_Z_Adjust() - 5, ZGRAD_GROUND, brightness, tint, predoffset);
 		rect.Y += rect.Height;
@@ -1988,7 +1986,7 @@ void UnitClass::Unit_Blit_Voxel(Surface * surface, Point2D drawpoint, Rect clipr
 		source_rect.Height = UnitCompositeBaseHeight;
 		Bit_Blit(*surface, cliprect, rect, *LogicalSurface, LogicalSurface->Get_Rect(), source_rect, *blitter, Get_Z_Adjust(), ZGRAD_90DEG, brightness, tint, predoffset);
 	} else {
-		Bit_Blit(*surface, cliprect, rect, *LogicalSurface, LogicalSurface->Get_Rect(), UnitCompositeDirtyRect, *blitter, Get_Z_Adjust(), Get_Z_Gradient(), brightness, tint, predoffset);
+		Bit_Blit(*surface, cliprect, rect, *LogicalSurface, LogicalSurface->Get_Rect(), UnitCompositeFrameArea, *blitter, Get_Z_Adjust(), Get_Z_Gradient(), brightness, tint, predoffset);
 	}
 }
 
@@ -2038,7 +2036,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 	int shadowbits = (key >> 5) & 0x3ff;
 	Rect rect = cliprect;
-	UnitCompositeDirtyRect = RECT_NONE;
+	UnitCompositeFrameArea = RECT_NONE;
 
 	if (Class->NoSpawnAlt && SpawnManager->CountDockedSpawns() == 0) {
 		key |= 0x10000;
@@ -2139,7 +2137,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	if (SinkingYOffset > 0) {
 		rect = Intersect(rect, Rect(0, 0, TacticalRect.Width, SinkingYOffset - TacticalMap->TacPixelY));
 	} else if (IsSinking) {
-		SinkingYOffset = TacticalMap->TacPixelY + xdrawpoint.Y + UnitCompositeDirtyRect.Y + UnitCompositeDirtyRect.Height - 128;
+		SinkingYOffset = TacticalMap->TacPixelY + xdrawpoint.Y + UnitCompositeFrameArea.Y + UnitCompositeFrameArea.Height - 128;
 	}
 
 	brightness = Apparent_Brightness(brightness);
@@ -2176,7 +2174,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 	Unit_Blit_Voxel(old_surface, xdrawpoint, rect, brightness, tint);
 
-	Rect dirty = UnitCompositeDirtyRect;
+	Rect dirty = UnitCompositeFrameArea;
 	Surface * composite = LogicalSurface;
 	LogicalSurface = old_surface;
 	TerrainPalette = false;
@@ -2295,7 +2293,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 		Matrix3D nmtx;
 		Rect srect = LogicalSurface->Get_Rect();
 		TerrainPalette = true;
-		UnitCompositeDirtyRect = RECT_NONE;
+		UnitCompositeFrameArea = RECT_NONE;
 
 		voxl = &Class->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
@@ -2350,7 +2348,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 		int apparent_brightness = Apparent_Brightness(brightness);
 		Unit_Blit_Voxel(old_surface, xdrawpoint, xcliprect, apparent_brightness, tint);
-		LogicalSurface->Fill_Rect(UnitCompositeDirtyRect, 0);
+		LogicalSurface->Fill_Rect(UnitCompositeFrameArea, 0);
 		LogicalSurface = old_surface;
 		TerrainPalette = false;
 
@@ -2366,7 +2364,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 // FUNCTION: GAMEMD 0x0073CEC0
 void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 {
-	static ShapeSet const * harvesting_shape = (ShapeSet const *)FileSystem::LoadFile("OREGATH.SHP", false);
+	static ShapeSet const * harvest_frames = (ShapeSet const *)FileSystem::LoadFile("OREGATH.SHP", false);
 
 	Point2D adjusted_point = point;
 	adjusted_point.Y -= IonBlastYDrawOffset;
@@ -2419,7 +2417,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			if (TemporalTargetingMe == NULL) {
 				if (!IsBeingWarpedOut()) {
 					if (!IsWarpingIn()) {
-						Draw_Shape(*LogicalSurface, *AnimDrawer, harvesting_shape, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(0x2a00), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
+						Draw_Shape(*LogicalSurface, *AnimDrawer, harvest_frames, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(0x2a00), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
 					}
 				}
 			}

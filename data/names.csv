@@ -470,7 +470,7 @@ address,name,symbol,evidence
 0x00ABC1D8,IsometricTileTypeClass::RampStart,?RampStart@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/RampBase and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x00ABC2B0,IsometricTileTypeClass::PaveTile,?PaveTile@IsometricTileTypeClass@@2W4IsometricTileType@@A,Read_Control_File (0x00545150) loads General/PaveTile and assigns the matching set's heap ID; Fixup_LAT reads that tile base.
 0x008B4138,Tubes,,0x00727FD0 TubeClass::TubeClass adds this to the vector at 0x008B4138 (mov ecx and call through [0x8b4138])
-0x00B1CFC0,UnitCompositeDirtyRect,?UnitCompositeDirtyRect@@3V?$TRect@H@@A,0x0073B470 UnitClass::Unit_Draw_Voxel reads and writes it at +0/+4/+8/+C
+0x00B1CFC0,UnitCompositeFrameArea,?UnitCompositeFrameArea@@3V?$TRect@H@@A,0x0073B470 UnitClass::Unit_Draw_Voxel reads and writes it at +0/+4/+8/+C
 0x00816328,_AUD_driver,src/wpaudio/drv_dsnd.cpp::__AUD_driver,"drv_dsnd static AudioDriver: NULL then the 11 driver entry points 0x0040A260-0x0040A790; held by _AUD_system_master"
 0x00816358,_AUD_system_master,src/wpaudio/drv_dsnd.cpp::__AUD_system_master,"drv_dsnd static AudioSystemMaster {""Direct Sound Driver V2.0"",0,0,0,'AUDm',load,unload,open,close,&_AUD_driver}; layout equals EA WPAudio AUD_DSoundDriver.cpp"
 0x00816380,AUD_log_table,src/wpaudio/drv_dsnd.cpp::_AUD_log_table,"drv_dsnd static int[101] {-10000,-6644,...,0}, EA AUD_DSoundDriver.cpp's table; read by audioUpdate 0x0040A6D0"
@@ -1755,7 +1755,7 @@ address,name,symbol,evidence
 0x007F7CB0,IID_IEnumConnections,_IID_IEnumConnections,YRpp names this address IIDs::IEnumConnections; 2 references in 2 matched functions agree
 0x00ABD490,MapClass::RadiusOffset,?RadiusOffset@MapClass@@1QBVCell@@B,YRpp names this address Unsorted::CellSpreadTable; 2 references in 1 matched function agree
 0x0083ED14,PlayerColorToColorSchemeLUT,?PlayerColorToColorSchemeLUT@@3PACA,YRpp names this address ColorScheme::PlayerColorToColorSchemeLUT; 2 references in 1 matched function agree
-0x00B1CF98,UnitClass::Draw_It::harvesting_shape,src/unit.cpp::_?harvesting_shape@?1??Draw_It@UnitClass@@UBEXABVPoint2D@@ABV?$TRect@H@@@Z@4PBVShapeSet@@B,YRpp names this address FileSystem::OREGATH_SHP; 2 references in 1 matched function agree
+0x00B1CF98,UnitClass::Draw_It::harvest_frames,src/unit.cpp::_?harvest_frames@?1??Draw_It@UnitClass@@UBEXABVPoint2D@@ABV?$TRect@H@@@Z@4PBVShapeSet@@B,YRpp names this address FileSystem::OREGATH_SHP; 2 references in 1 matched function agree
 0x00B1D2EC,VeinholeMonsterClass::MonsterShape,?MonsterShape@VeinholeMonsterClass@@0PBXB,YRpp names this address VeinholeMonsterClass::VeinSHPData; 2 references in 2 matched functions agree
 0x007E9B40,IID_IFlyControl,_IID_IFlyControl,YRpp names this address IIDs::IFlyControl; 1 reference in 1 matched function agrees
 0x007E9B30,IID_IBlockCipher,_IID_IBlockCipher,All 16 bytes match the Tiberian Sun iblockci_i.c definition in retail GUID order.
@@ -6543,7 +6543,7 @@ address,name,symbol,evidence
 0x00ABE2F0,RECT_NONE,src/mapgen.cpp::_RECT_NONE,meastes names the twin's object RECT_NONE at RA2 1.006 0x00A70080: 0x0059B940 and its mutual twin 0x0057D120 (shape 0.96) read it at the aligned instruction (2 function pairs); 12 references in 3 matched functions agree
 0x00ABFB98,MSVQAnim::Get_Rect::$S15,src/msanim.cpp::_?$S15@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4EA,meastes names the twin's object MSVQAnim::Get_Rect::$S18 at RA2 1.006 0x00A71800: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x00ABFBA0,MSVQAnim::Get_Rect::empty_rect,src/msanim.cpp::_?empty_rect@?1??Get_Rect@MSVQAnim@@UBE?AV?$TRect@H@@XZ@4V3@A,meastes names the twin's object MSVQAnim::Get_Rect::_rect_none at RA2 1.006 0x00A71818: 0x005CD290 and its mutual twin 0x005AE3E0 (shape 0.83) read it at the aligned instruction; 5 references in 1 matched functions agree
-0x00B1D010,UnitClass::Goto_Clear_Spot::_offsets,src/unit.cpp::_?_offsets@?P@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4PAVCell@@A,38 exact relocation sites agree with the existing src/unit.cpp binding at this address.
+0x00B1D010,UnitClass::Goto_Clear_Spot::_offsets,src/unit.cpp::_?_offsets@?N@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4PAVCell@@A,38 exact relocation sites agree with the existing src/unit.cpp binding at this address.
 0x00ABFD70,Game_Modes::$S128,src/multiplayer.cpp::_?$S128@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,33 exact relocation sites agree with the existing src/multiplayer.cpp binding at this address.
 0x00AC1548,OverlayClass::Mark::$S140,src/overlay.cpp::_?$S140@?DO@??Mark@OverlayClass@@UAE_NW4MarkType@@@Z@4EA,8 exact relocation sites agree with the existing src/overlay.cpp binding at this address.
 0x00889F38,AircraftTypeClass::Occupy_List::$S75,src/airctype.cpp::_?$S75@?1??Occupy_List@AircraftTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/airctype.cpp binding at this address.
@@ -6565,8 +6565,8 @@ address,name,symbol,evidence
 0x00B0CDE0,Tactical::Scroll_Map::$S262,src/tactical.cpp::_?$S262@?1??Scroll_Map@Tactical@@QAEXW4FacingType@@H@Z@4EA,2 exact relocation sites agree with the existing src/tactical.cpp binding at this address.
 0x00B0CE00,Tactical::Scroll_Dir::$S264,src/tactical.cpp::_?$S264@?1??Scroll_Dir@Tactical@@QAE?AW4FacingType@@W43@@Z@4EA,2 exact relocation sites agree with the existing src/tactical.cpp binding at this address.
 0x00B0ED60,TerrainTypeClass::Occupy_List::$S111,src/terrtype.cpp::_?$S111@?3??Occupy_List@TerrainTypeClass@@UBEPBVCell@@_N@Z@4EA,2 exact relocation sites agree with the existing src/terrtype.cpp binding at this address.
-0x00B1CF9D,UnitClass::Goto_Clear_Spot::$S285,src/unit.cpp::_?$S285@?P@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4EA,2 exact relocation sites agree with the existing src/unit.cpp binding at this address.
-0x00B1CF9C,UnitClass::Draw_It::$S290,src/unit.cpp::_?$S290@?1??Draw_It@UnitClass@@UBEXABVPoint2D@@ABV?$TRect@H@@@Z@4EA,2 exact relocation sites agree with the existing src/unit.cpp binding at this address.
+0x00B1CF9D,UnitClass::Goto_Clear_Spot::$S283,src/unit.cpp::_?$S283@?N@??Goto_Clear_Spot@UnitClass@@QAE_NXZ@4EA,2 exact relocation sites agree with the existing src/unit.cpp binding at this address.
+0x00B1CF9C,UnitClass::Draw_It::$S288,src/unit.cpp::_?$S288@?1??Draw_It@UnitClass@@UBEXABVPoint2D@@ABV?$TRect@H@@@Z@4EA,2 exact relocation sites agree with the existing src/unit.cpp binding at this address.
 0x00B45DA0,WaveClass::Paint_Basic_Wave::$S130,src/wave.cpp::_?$S130@?1??Paint_Basic_Wave@WaveClass@@AAEXABVCoord@@0@Z@4EA,2 exact relocation sites agree with the existing src/wave.cpp binding at this address.
 0x00ABFD70,Game_Modes::$S134,src/multiplayer.cpp::_?$S134@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,meastes names the twin's object Game_Modes::$S85 at RA2 1.006 0x00A719E0: 0x005D5AC0 and its mutual twin 0x005B6C30 (shape 0.83) read it at the aligned instruction (2 function pairs); 33 references in 9 matched functions agree
 0x00AC0274,AIID,?AIID@@3HA,RobinDigitalPro's m85 tree and meastes name the twin's object AIID at RA2 1.006 0x00A71EA4: 0x005DC350 and its mutual twin 0x005BD070 (shape 0.91) read it at the aligned instruction (2 function pairs); 2 references in 2 matched functions agree

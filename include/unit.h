@@ -167,4 +167,4 @@ inline UnitClass const * AbstractClass::As_UnitClass(void) const
 	return(dynamic_cast<UnitClass const *>(this));
 }
 
-extern Rect UnitCompositeDirtyRect;
+extern Rect UnitCompositeFrameArea;
