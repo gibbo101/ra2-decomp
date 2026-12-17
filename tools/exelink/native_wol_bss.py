@@ -196,6 +196,12 @@ def order_complete(raw, entries, section, symbols, ends, definition):
     # The empty OLE initializer is unreferenced. Retain its complete
     # four-byte slot in the open interval immediately after DAT_00B73A20.
     bindings[OLE] = (0xB73A24, 4)
+    # Placement can include the alignment gap before the WDT dictionary
+    # in the extent of the preceding 32-bit SNMP function pointer.
+    query = "?SnmpExtensionQueryPtr@@3P6GHEPAUSnmpVarBindList@@PAJ1@ZA"
+    teams = "?g_WDTTeams@@3V?$Dictionary@VWstring@@H@@A"
+    if bindings.get(query) == (0xB76678, 8) and bindings.get(teams) == (0xB76680, 56):
+        bindings[query] = (0xB76678, 4)
     if any(r.symbol == slots[OLE].index for sc in obj.coff.sections for r in sc.relocs):
         return raw
     if any(not 0 < bindings[normal_name(s.name)][1] <= end - s.value for s, end in zip(symbols, ends)):

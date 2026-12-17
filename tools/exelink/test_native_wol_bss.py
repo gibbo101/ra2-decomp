@@ -86,6 +86,8 @@ class WolBssTests(unittest.TestCase):
         from native_wol_bss import BEGIN, END, LATE, OLE, has_late_storage, order
 
         names = {va: name for va, _, name in LATE}
+        names[0xB76678] = "?SnmpExtensionQueryPtr@@3P6GHEPAUSnmpVarBindList@@PAJ1@ZA"
+        names[0xB76680] = "?g_WDTTeams@@3V?$Dictionary@VWstring@@H@@A"
         names.update({0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                       0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"})
         # The full inventory moves the word at 0xB77E18 out of Init and
@@ -127,6 +129,9 @@ class WolBssTests(unittest.TestCase):
                 self.assertEqual(obj.sections[sym.section - 1].name, f".bss$y{index}")
             self.assertEqual(order(ordered, entries, combined=True), ordered)
             self.assertEqual(order(raw, entries[:-1], combined=True), raw)
+            for width, expected in ((8, ordered), (12, raw)):
+                padded = [(va, width if va == 0xB76678 else size, name) for va, size, name in entries]
+                self.assertEqual(order(raw, padded, combined=True), expected)
 
     def check_wol_layout(self, runs, extent, timer, guard):
         fixed = {0xB78608: timer, 0xB78600: guard, 0xB76AF0: guard + 1,
