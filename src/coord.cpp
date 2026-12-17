@@ -53,7 +53,7 @@ Cell const AdjacentCell[FACING_COUNT] = {
 
 // SYNTHETIC: GAMEMD 0x0049F3A0 SYMBOL
 // _$E89
-Point2D const AdjacentPoint[FACING_COUNT] = {
+Point2D const AdjacentPoints[FACING_COUNT] = {
 	Point2D(0,              -CELL_LEPTON_H),
 	Point2D(CELL_LEPTON_W,  -CELL_LEPTON_H),
 	Point2D(CELL_LEPTON_W,  0             ),
@@ -90,7 +90,7 @@ Coord Coord_Scatter(Coord const & coord, int distance, bool lock)
 // FUNCTION: GAMEMD 0x0049F550
 Coord Adjacent_Coord_With_Height(Coord const & coord, FacingType dir)
 {
-	Coord newcoord = (coord + AdjacentPoint[(int)dir]);
+	Coord newcoord = (coord + AdjacentPoints[(int)dir]);
 	newcoord.Z += Map.Get_Height_GL(newcoord) - Map.Get_Height_GL(coord);
 	return(newcoord);
 }

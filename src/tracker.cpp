@@ -55,73 +55,73 @@
 // _$E41
 // SYNTHETIC: GAMEMD 0x007252D0 SYMBOL
 // _$E127
-DynamicVectorClass<AbstractClass *> ObjectPtrTracker;
+DynamicVectorClass<AbstractClass *> ObjectClassTracker;
 
 // SYNTHETIC: GAMEMD 0x00725310 SYMBOL
 // _$E125
 // SYNTHETIC: GAMEMD 0x00725350 SYMBOL
 // _$E132
-DynamicVectorClass<AbstractClass *> AbstractTypePtrTracker;
+DynamicVectorClass<AbstractClass *> AbstractTypeClassTracker;
 
 // SYNTHETIC: GAMEMD 0x00725390 SYMBOL
 // _$E130
 // SYNTHETIC: GAMEMD 0x007253D0 SYMBOL
 // _$E137
-DynamicVectorClass<AbstractClass *> TagPtrTracker;
+DynamicVectorClass<AbstractClass *> TagClassTracker;
 
 // SYNTHETIC: GAMEMD 0x00725410 SYMBOL
 // _$E135
 // SYNTHETIC: GAMEMD 0x00725450 SYMBOL
 // _$E142
-DynamicVectorClass<AbstractClass *> TriggerPtrTracker;
+DynamicVectorClass<AbstractClass *> TriggerClassTracker;
 
 // SYNTHETIC: GAMEMD 0x00725490 SYMBOL
 // _$E140
 // SYNTHETIC: GAMEMD 0x007254D0 SYMBOL
 // _$E147
-DynamicVectorClass<AbstractClass *> AnimPtrTracker;
+DynamicVectorClass<AbstractClass *> AnimTracker;
 
 // SYNTHETIC: GAMEMD 0x00725510 SYMBOL
 // _$E145
 // SYNTHETIC: GAMEMD 0x00725550 SYMBOL
 // _$E152
-DynamicVectorClass<AbstractClass *> FactoryPtrTracker;
+DynamicVectorClass<AbstractClass *> FactoryClassTracker;
 
 // SYNTHETIC: GAMEMD 0x00725590 SYMBOL
 // _$E150
 // SYNTHETIC: GAMEMD 0x007255D0 SYMBOL
 // _$E157
-DynamicVectorClass<AbstractClass *> EventActionPtrTracker;
+DynamicVectorClass<AbstractClass *> EventActionTracker;
 
 // SYNTHETIC: GAMEMD 0x00725610 SYMBOL
 // _$E155
 // SYNTHETIC: GAMEMD 0x00725650 SYMBOL
 // _$E162
-DynamicVectorClass<AbstractClass *> WaypointPathPtrTracker;
+DynamicVectorClass<AbstractClass *> WaypointPathClassTracker;
 
 // SYNTHETIC: GAMEMD 0x00725690 SYMBOL
 // _$E160
 // SYNTHETIC: GAMEMD 0x007256D0 SYMBOL
 // _$E167
-DynamicVectorClass<AbstractClass *> TeamPtrTracker;
+DynamicVectorClass<AbstractClass *> TeamClassTracker;
 
 // SYNTHETIC: GAMEMD 0x00725710 SYMBOL
 // _$E165
 // SYNTHETIC: GAMEMD 0x00725750 SYMBOL
 // _$E172
-DynamicVectorClass<AbstractClass *> HousePtrTracker;
+DynamicVectorClass<AbstractClass *> HouseTracker;
 
 // SYNTHETIC: GAMEMD 0x00725790 SYMBOL
 // _$E170
 // SYNTHETIC: GAMEMD 0x007257D0 SYMBOL
 // _$E177
-DynamicVectorClass<AbstractClass *> NeuronPtrTracker;
+DynamicVectorClass<AbstractClass *> NeuronTracker;
 
 // SYNTHETIC: GAMEMD 0x00725810 SYMBOL
 // _$E175
 // SYNTHETIC: GAMEMD 0x00725850 SYMBOL
 // _$E182
-DynamicVectorClass<AbstractClass *> ObjectsToDelete;
+DynamicVectorClass<AbstractClass *> ObjectsToDeleteList;
 
 // SYNTHETIC: GAMEMD 0x00725890 SYMBOL
 // _$E180
@@ -152,23 +152,23 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 	}
 
 	if (rtti == RTTI_HOUSE) {
-		for (index = 0; index < HousePtrTracker.Count(); index++) {
-			HousePtrTracker[index]->Detach(target, all);
+		for (index = 0; index < HouseTracker.Count(); index++) {
+			HouseTracker[index]->Detach(target, all);
 		}
 		Logic.Detach(target, all);
 		return;
 	}
 
 	if (rtti == RTTI_ANIM) {
-		for (index = 0; index < AnimPtrTracker.Count(); index++) {
-			AnimPtrTracker[index]->Detach(target, all);
+		for (index = 0; index < AnimTracker.Count(); index++) {
+			AnimTracker[index]->Detach(target, all);
 		}
 		return;
 	}
 
 	if (target->Is_Object()) {
-		for (index = 0; index < ObjectPtrTracker.Count(); index++) {
-			ObjectPtrTracker[index]->Detach(target, all);
+		for (index = 0; index < ObjectClassTracker.Count(); index++) {
+			ObjectClassTracker[index]->Detach(target, all);
 		}
 		ActiveBombList.PointerGotInvalid((AbstractClass *)target);
 		KamikazeInstance.Remove((AbstractClass *)target);
@@ -187,8 +187,8 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 	}
 
 	if (target->As_AbstractTypeClass() != NULL) {
-		for (index = 0; index < AbstractTypePtrTracker.Count(); index++) {
-			AbstractTypePtrTracker[index]->Detach(target, all);
+		for (index = 0; index < AbstractTypeClassTracker.Count(); index++) {
+			AbstractTypeClassTracker[index]->Detach(target, all);
 		}
 		Rule->Detach(target, all);
 		return;
@@ -197,48 +197,48 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 	switch (rtti)
 	{
 		case RTTI_TAG:
-			for (index = 0; index < TagPtrTracker.Count(); index++) {
-				TagPtrTracker[index]->Detach(target, all);
+			for (index = 0; index < TagClassTracker.Count(); index++) {
+				TagClassTracker[index]->Detach(target, all);
 			}
 			Map.Detach(target, true);
 			Logic.Detach(target, all);
 			break;
 
 		case RTTI_TRIGGER:
-			for (index = 0; index < TriggerPtrTracker.Count(); index++) {
-				TriggerPtrTracker[index]->Detach(target, all);
+			for (index = 0; index < TriggerClassTracker.Count(); index++) {
+				TriggerClassTracker[index]->Detach(target, all);
 			}
 			break;
 
 		case RTTI_FACTORY:
-			for (index = 0; index < FactoryPtrTracker.Count(); index++) {
-				FactoryPtrTracker[index]->Detach(target, all);
+			for (index = 0; index < FactoryClassTracker.Count(); index++) {
+				FactoryClassTracker[index]->Detach(target, all);
 			}
 			Map.Detach(target, true);
 			break;
 
 		case RTTI_EVENT:
 		case RTTI_ACTION:
-			for (index = 0; index < EventActionPtrTracker.Count(); index++) {
-				EventActionPtrTracker[index]->Detach(target, all);
+			for (index = 0; index < EventActionTracker.Count(); index++) {
+				EventActionTracker[index]->Detach(target, all);
 			}
 			break;
 
 		case RTTI_WAYPOINT:
-			for (index = 0; index < WaypointPathPtrTracker.Count(); index++) {
-				WaypointPathPtrTracker[index]->Detach(target, all);
+			for (index = 0; index < WaypointPathClassTracker.Count(); index++) {
+				WaypointPathClassTracker[index]->Detach(target, all);
 			}
 			break;
 
 		case RTTI_TEAM:
-			for (index = 0; index < TeamPtrTracker.Count(); index++) {
-				TeamPtrTracker[index]->Detach(target, all);
+			for (index = 0; index < TeamClassTracker.Count(); index++) {
+				TeamClassTracker[index]->Detach(target, all);
 			}
 			break;
 
 		case RTTI_NEURON:
-			for (index = 0; index < NeuronPtrTracker.Count(); index++) {
-				NeuronPtrTracker[index]->Detach(target, all);
+			for (index = 0; index < NeuronTracker.Count(); index++) {
+				NeuronTracker[index]->Detach(target, all);
 			}
 			break;
 	}
@@ -248,11 +248,11 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 void Process_Deferred_Deletion(void)
 {
 	int index = 0;
-	while (index < ObjectsToDelete.Count()) {
-		AbstractClass *obj = ObjectsToDelete[index];
+	while (index < ObjectsToDeleteList.Count()) {
+		AbstractClass *obj = ObjectsToDeleteList[index];
 		if (obj->Is_Inactive()) {
 			while (true) {
-				if (!ObjectsToDelete.Delete(obj)) {
+				if (!ObjectsToDeleteList.Delete(obj)) {
 					break;
 				}
 			}

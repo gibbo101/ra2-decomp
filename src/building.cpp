@@ -349,8 +349,8 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 
 	Init();
 
-	FactoryPtrTracker.Add(this);
-	AnimPtrTracker.Add(this);
+	FactoryClassTracker.Add(this);
+	AnimTracker.Add(this);
 	TargetTracker.Add_Index(Fetch_ID(), this);
 
 	if (Class != NULL) {
@@ -409,8 +409,8 @@ BuildingClass::~BuildingClass(void)
 	delete Factory;
 	Factory = NULL;
 
-	AnimPtrTracker.Delete(this);
-	FactoryPtrTracker.Delete(this);
+	AnimTracker.Delete(this);
+	FactoryClassTracker.Delete(this);
 	TargetTracker.Remove_Index(Fetch_ID());
 
 	Class = NULL;

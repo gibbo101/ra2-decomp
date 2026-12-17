@@ -113,7 +113,7 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 
 	BulletTypes.Add(this);
 
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x0046BDE0
@@ -126,7 +126,7 @@ BulletTypeClass::BulletTypeClass(NoInitClass const & x) :
 BulletTypeClass::~BulletTypeClass(void)
 {
 	Detach_This_From_All(this, true);
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	BulletTypes.Delete(this);
 }
 

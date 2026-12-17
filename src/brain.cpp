@@ -51,15 +51,15 @@ NeuronClass::NeuronClass(void):
 	MyBrain(NULL),
 	CreationFrame(Frame)
 {
-	TeamPtrTracker.Add(this);
-	AbstractTypePtrTracker.Add(this);
+	TeamClassTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x0043A440
 NeuronClass::~NeuronClass(void)
 {
-	AbstractTypePtrTracker.Delete(this);
-	TeamPtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	TeamClassTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x0043A500

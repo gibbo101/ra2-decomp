@@ -126,8 +126,8 @@ SuperClass::SuperClass(SuperWeaponTypeClass * type, HouseClass * owner) :
 {
 	Create_ID();
 	SuperWeapons.Add(this);
-	AbstractTypePtrTracker.Add(this);
-	HousePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
+	HouseTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006CB120
@@ -137,8 +137,8 @@ SuperClass::~SuperClass(void)
 	DetachAnimation();
 	ShowTimers.Delete(this);
 	SuperWeapons.Delete(this);
-	AbstractTypePtrTracker.Delete(this);
-	HousePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	HouseTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x006CB2E0
@@ -147,10 +147,10 @@ void SuperClass::DetachAnimation(void)
 	if (Animation != NULL) {
 		Animation->RemainingIterations = 0;
 		Animation = NULL;
-		AnimPtrTracker.Delete(this);
+		AnimTracker.Delete(this);
 	}
 	if (AnimationGotInvalid) {
-		AnimPtrTracker.Delete(this);
+		AnimTracker.Delete(this);
 		AnimationGotInvalid = false;
 	}
 }
@@ -162,7 +162,7 @@ void SuperClass::CreateChronoAnim(Coord coords)
 	AnimClass * anim = new AnimClass(Rule->ChronoPlacement, coords + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 	if (anim != NULL) {
 		Animation = anim;
-		AnimPtrTracker.Add(this);
+		AnimTracker.Add(this);
 	}
 }
 
@@ -1009,7 +1009,7 @@ HRESULT STDMETHODCALLTYPE SuperClass::Load(IStream * stream)
 	HRESULT result = BASECLASS::Load(stream);
 	if (SUCCEEDED(result)) {
 		new (this) SuperClass(NoInitClass());
-		if (Animation != NULL) AnimPtrTracker.Add(this);
+		if (Animation != NULL) AnimTracker.Add(this);
 		Swizzle_Pointer(&Class);
 		Swizzle_Pointer(&House);
 		Swizzle_Pointer(&Animation);

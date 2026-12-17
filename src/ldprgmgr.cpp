@@ -558,7 +558,7 @@ void LoadProgressMgr::Draw(void)
 		bool found = false;
 		if (Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
 			CoopCampEntry * entry = NULL;
-			DAT_0089F518.FUN_0049E400(Session.ScenarioFileName, &entry);
+			CoopCampaigns.FUN_0049E400(Session.ScenarioFileName, &entry);
 			if (entry->Text48.length() != 0 && entry->Text44.length() != 0) {
 				FUN_0072B820(entry->Text48.get());
 				drawer = FUN_0072B520();

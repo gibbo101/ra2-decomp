@@ -165,7 +165,7 @@ BulletClass::~BulletClass(void)
 	Detach_This_From_All(this, true);
 
 	if (SpawnNextAnim) {
-		AnimPtrTracker.Delete(this);
+		AnimTracker.Delete(this);
 	}
 
 	if (GameActive) {
@@ -327,7 +327,7 @@ void BulletClass::AI(void)
 
 	if (SpawnNextAnim) {
 		if (NextAnim != NULL) return;
-		AnimPtrTracker.Delete(this);
+		AnimTracker.Delete(this);
 		SpawnNextAnim = false;
 		Bullet_Explodes(false);
 		Delete_Me();
@@ -610,7 +610,7 @@ void BulletClass::AI(void)
 						if (anim_type != NULL) {
 							NextAnim = new AnimClass(anim_type, PositionCoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(PositionCoord));
 							SpawnNextAnim = true;
-							AnimPtrTracker.Add(this);
+							AnimTracker.Add(this);
 							break;
 						}
 					}
@@ -1233,7 +1233,7 @@ HRESULT STDMETHODCALLTYPE BulletClass::Load(IStream * stream)
 	if (SUCCEEDED(result)) {
 		new (this) BulletClass(NoInitClass());
 		if (NextAnim != NULL) {
-			AnimPtrTracker.Add(this);
+			AnimTracker.Add(this);
 		}
 
 		Swizzle_Pointer(&Class);
@@ -1298,7 +1298,7 @@ void BulletClass::Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const &
 	VoxelLibrary * voxlib = voxeldata.VoxLib;
 	MotionLibrary * motlib = voxeldata.MotLib;
 
-	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, transform, VoxelLightSource);
+	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, transform, VoxelLightingVector);
 	VoxelDrawSystem::Reset();
 
 	for (unsigned int i = 0; i < voxlib->Get_Layer_Count(); i++) {

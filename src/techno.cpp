@@ -316,7 +316,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	QueuedVoiceIndex = -1;
 	PlayingVoiceIndex = -1;
 	Technos.Add(this);
-	HousePtrTracker.Add(this);
+	HouseTracker.Add(this);
 	AbstractFlags |= 1;
 	InitialOwner = house;
 	for (int i = 0; i < 8; i++) {
@@ -818,7 +818,7 @@ TechnoClass::~TechnoClass(void)
 	House = NULL;
 	IsOwnedByPlayer = false;
 	Technos.Delete(this);
-	HousePtrTracker.Delete(this);
+	HouseTracker.Delete(this);
 
 	if (BehindAnim != NULL) {
 		BehindAnim->Delete_Me();
@@ -6286,7 +6286,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 	VoxelLibrary * voxlib = voxeldata.VoxLib;
 	MotionLibrary * motlib = voxeldata.MotLib;
 
-	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, mtx2, VoxelCameraMatrix, VoxelLightSource, 3.0f);
+	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, mtx2, VoxelCameraMatrix, VoxelLightingVector, 3.0f);
 	VoxelDrawSystem::Reset();
 
 	for (unsigned layer = 0; layer < voxlib->Get_Layer_Count(); layer++) {

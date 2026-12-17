@@ -660,7 +660,7 @@ int IPXManagerClass::Get_Private_Message(void *buf, int *buflen, int *conn_id)
 }
 
 // FUNCTION: GAMEMD 0x00541680
-bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, int buflen,
+bool IPXManagerClass::Forward_Router_Datagram(CommHeaderType *packet, void *buf, int buflen,
 	char *from, unsigned short port)
 {
 	static unsigned long loopback[2] = {0, htonl(0x7F000001)};
@@ -728,7 +728,7 @@ int IPXManagerClass::Service(void)
 				packet = (CommHeaderType *)CurDataBuf;
 				if (packet->MagicNumber == GlobalChannel->Magic_Num()) {
 
-					if (Forward_Router_Packet(packet, temp_receive_buffer, packetlen, temp_address, port)) {
+					if (Forward_Router_Datagram(packet, temp_receive_buffer, packetlen, temp_address, port)) {
 						continue;
 					}
 
@@ -812,7 +812,7 @@ int IPXManagerClass::Service(void)
 					}
 				} else if (packet->MagicNumber == ProductID) {
 
-					if (Forward_Router_Packet(packet, temp_receive_buffer, packetlen, temp_address, port)) {
+					if (Forward_Router_Datagram(packet, temp_receive_buffer, packetlen, temp_address, port)) {
 						continue;
 					}
 

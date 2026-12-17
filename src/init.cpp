@@ -2155,7 +2155,7 @@ extern MFCD * DAT_00884DD8;
 extern MFCD * DAT_0087E738;
 extern MFCD * DAT_00884E2C;
 extern DynamicVectorClass<MFCD *> ExpandSideMix;
-extern DynamicVectorClass<MFCD *> MoviesMixLocal;
+extern DynamicVectorClass<MFCD *> MoviesMixList;
 
 #include "filesystem.h"
 
@@ -2298,7 +2298,7 @@ bool Init_Secondary_Mixfiles(void)
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
-					MoviesMixLocal.Add(mix);
+					MoviesMixList.Add(mix);
 				}
 			}
 			CDFileClass::Find_Close();
@@ -2310,7 +2310,7 @@ bool Init_Secondary_Mixfiles(void)
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
 				if (mix != NULL) {
-					MoviesMixLocal.Add(mix);
+					MoviesMixList.Add(mix);
 				}
 			}
 			CDFileClass::Find_Close();
@@ -4857,7 +4857,7 @@ void __fastcall FUN_004C29E0(void);
 #include "spawnmgr.h"
 #include "temporal.h"
 
-extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
+extern DynamicVectorClass<AbstractClass *> ObjectsToDeleteList;
 class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
 
@@ -4868,8 +4868,8 @@ extern DynamicVectorClass<BombClass *> Bombs;
 void Delete_All_Objects(void)
 {
 	ScenarioInit++;
-	ObjectsToDelete.Reset_Active();
-	ObjectsToDelete.Clear();
+	ObjectsToDeleteList.Reset_Active();
+	ObjectsToDeleteList.Clear();
 	SHPUnloadAll();
 	while (TargetTracker.Count()) {
 		delete TargetTracker.Fetch_By_Position(0);

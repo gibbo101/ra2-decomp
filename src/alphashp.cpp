@@ -74,7 +74,7 @@ AlphaShapeClass::AlphaShapeClass(ObjectClass * owner, int x, int y) :
 	ImageData = image;
 	DrawRect = Rect(x, y, image->Get_Width(), image->Get_Height());
 	AlphaShapes.Add(this);
-	ObjectPtrTracker.Add(this);
+	ObjectClassTracker.Add(this);
 
 	if (!BrightnessCalculated) {
 		Calculate_Brightness_Table();
@@ -90,7 +90,7 @@ AlphaShapeClass::AlphaShapeClass(void) :
 	IsToDelete(false)
 {
 	AlphaShapes.Add(this);
-	ObjectPtrTracker.Add(this);
+	ObjectClassTracker.Add(this);
 
 	if (!BrightnessCalculated) {
 		Calculate_Brightness_Table();
@@ -107,7 +107,7 @@ AlphaShapeClass::AlphaShapeClass(NoInitClass const & x) :
 AlphaShapeClass::~AlphaShapeClass(void)
 {
 	AlphaShapes.Delete(this);
-	ObjectPtrTracker.Delete(this);
+	ObjectClassTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00420D40

@@ -90,4 +90,4 @@ class CoopCampSource_0049E4F0
 		bool Loaded;
 };
 
-extern CoopCampSource_0049E4F0 DAT_0089F518;
+extern CoopCampSource_0049E4F0 CoopCampaigns;

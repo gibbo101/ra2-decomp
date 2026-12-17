@@ -59,8 +59,6 @@ static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
 bool __fastcall FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
-bool DAT_00ABFDD4;
-bool DAT_00ABFDD5;
 #include "dbgprint.h"
 
 
@@ -68,8 +66,8 @@ bool DAT_00ABFDD5;
 // FUNCTION: GAMEMD 0x005D5AC0
 DynamicVectorClass<MultiplayerGameMode *> & Game_Modes(void)
 {
-	static DynamicVectorClass<MultiplayerGameMode *> modes;
-	return(modes);
+	static DynamicVectorClass<MultiplayerGameMode *> available_game_modes;
+	return(available_game_modes);
 }
 
 // SYNTHETIC: GAMEMD 0x005D5B20 SYMBOL
@@ -435,6 +433,9 @@ static inline bool Is_Observer(HouseClass * house)
 	return(false);
 }
 
+bool ObserverStartAssigned = false;
+bool ObserverStartShared = false;
+
 // FUNCTION: GAMEMD 0x005D6890
 Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied)
 {
@@ -443,13 +444,13 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 		i++;
 	}
 	if (i == coords->Count()) {
-		DAT_00ABFDD4 = false;
-		DAT_00ABFDD5 = false;
+		ObserverStartAssigned = false;
+		ObserverStartShared = false;
 		if (Is_Observer(Houses[house])) {
 			i = Scen->RandomNumber(0, coords->Count() - 1);
 			satisfied[i] = 1;
 			Scen->HouseIndices[i] = house;
-			DAT_00ABFDD4 = true;
+			ObserverStartAssigned = true;
 			DebugString("Observer observing random cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
 			*result = (*coords)[i];
 			return(result);
@@ -461,15 +462,15 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 		*result = (*coords)[i];
 		return(result);
 	}
-	if (DAT_00ABFDD4 && !DAT_00ABFDD5) {
-		DAT_00ABFDD5 = true;
+	if (ObserverStartAssigned && !ObserverStartShared) {
+		ObserverStartShared = true;
 		Scen->HouseIndices[i] = house;
 		*result = (*coords)[i];
 		return(result);
 	}
 	if (Is_Observer(Houses[house])) {
-		DAT_00ABFDD5 = true;
-		DAT_00ABFDD4 = true;
+		ObserverStartShared = true;
+		ObserverStartAssigned = true;
 		DebugString("Observer Observing cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
 		*result = (*coords)[i];
 		return(result);

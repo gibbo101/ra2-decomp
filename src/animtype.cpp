@@ -146,7 +146,7 @@ AnimTypeClass::AnimTypeClass(char const * ininame) :
 	IsFootprint = false;
 
 	AnimTypes.Add(this);
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 
 	HeapID = (AnimType)AnimTypes.ID(this);
 }
@@ -162,7 +162,7 @@ AnimTypeClass::AnimTypeClass(NoInitClass const & x) :
 // FUNCTION: GAMEMD 0x00427880
 AnimTypeClass::~AnimTypeClass(void)
 {
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	AnimTypes.Delete(this);
 }
 

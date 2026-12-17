@@ -68,8 +68,8 @@ TagClass::TagClass(TagTypeClass *type) :
 	IsCurrentlySprung(false)
 {
 	Tags.Add(this);
-	AbstractTypePtrTracker.Add(this);
-	TriggerPtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
+	TriggerClassTracker.Add(this);
 
 	if (type != NULL) {
 		TriggerTypeClass *tt = type->FirstTrigger;
@@ -121,13 +121,13 @@ TagClass::~TagClass(void)
 	TriggerClass *trigger = Trigger;
 	while (trigger != NULL) {
 
-		ObjectsToDelete.Add(trigger);
+		ObjectsToDeleteList.Add(trigger);
 
 		trigger = trigger->LinkedTo;
 	}
 
-	AbstractTypePtrTracker.Delete(this);
-	TriggerPtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	TriggerClassTracker.Delete(this);
 	Tags.Delete(this);
 
 	Detach_This_From_All(this, true);
@@ -137,7 +137,7 @@ TagClass::~TagClass(void)
 void TagClass::Mark_To_Delete(void)
 {
 	IsToDie = true;
-	ObjectsToDelete.Add(this);
+	ObjectsToDeleteList.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006E5290
@@ -266,7 +266,7 @@ bool TagClass::Spring(TEventType event, ObjectClass * object, Cell cell, bool fo
 
 	if (die) {
 		Detach_This_From_All(this, true);
-		ObjectsToDelete.Add(this);
+		ObjectsToDeleteList.Add(this);
 	}
 
 	return(res);

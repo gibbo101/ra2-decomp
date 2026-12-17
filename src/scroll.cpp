@@ -287,7 +287,7 @@ ActionType ScrollClass::What_Action(Cell const & cell, ObjectClass * object, boo
 }
 
 // FUNCTION: GAMEMD 0x00692B60
-void ScrollClass::Scroll_Edge(Point2D const & point)
+void ScrollClass::Auto_Scroll(Point2D const & point)
 {
 	if (IsMouseDown != true) {
 		Point2D p = TacticalRect.Top_Left() + point;
@@ -300,8 +300,8 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 
 		bool player_scrolled = false;
 
-		static DirType dir;
-		static Dir256 direction;
+		static DirType heading;
+		static Dir256 inertia_dir;
 
 		if (Inertia || at_screen_edge) {
 			if (at_screen_edge) {
@@ -331,11 +331,11 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 					alty = height / 2;
 				}
 
-				dir = Direction(Point2D((VisibleRect.Width / 2), (VisibleRect.Height / 2)), Point2D(altx, alty));
-				direction = dir.As_Dir256();
+				heading = Direction(Point2D((VisibleRect.Width / 2), (VisibleRect.Height / 2)), Point2D(altx, alty));
+				inertia_dir = heading.As_Dir256();
 			}
 
-			int control = Dir_Facing(direction);
+			int control = Dir_Facing(inertia_dir);
 
 			static int _rate[9] = {
 				0x00E0*2,
@@ -360,7 +360,7 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 				rate = Bound(rate + 1, 4, (int)(sizeof(_rate) / sizeof(_rate[0])) - 1);
 			}
 
-			FacingType facing = Dir_Facing(direction);
+			FacingType facing = Dir_Facing(inertia_dir);
 
 			int distance = 1;
 
@@ -419,7 +419,7 @@ void ScrollClass::Scroll_AI(void)
 				Map.Mouse_Left_Up(cell, shadow, object, What_Action(cell, object, true));
 			}
 			if (IsEdgeScrollAllowed && !Debug_Map) {
-				Scroll_Edge(point);
+				Auto_Scroll(point);
 			}
 		}
 	}

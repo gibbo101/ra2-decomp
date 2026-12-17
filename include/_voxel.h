@@ -43,8 +43,8 @@ typedef IndexClass<int, StaticBufferClass::Entry *> VoxelIndexClass;
 
 extern bool UseVoxelCache;
 extern Vector3 VoxelShadowLightVector;
-extern float VoxelLightAngle;
-extern Vector3 VoxelLightSource;
+extern float VoxelLightRot;
+extern Vector3 VoxelLightingVector;
 extern float VoxelCameraAngle;
 extern Matrix3D VoxelCameraMatrix;
 extern StaticBufferClass VoxelStaticBuffer;

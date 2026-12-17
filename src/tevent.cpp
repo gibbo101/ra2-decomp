@@ -69,8 +69,8 @@ TEventClass::TEventClass(void) :
 	Events.Add(this);
 	HeapID = Events.ID(this);
 
-	EventActionPtrTracker.Add(this);
-	AbstractTypePtrTracker.Add(this);
+	EventActionTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 
 	Data.Value = 0;
 }
@@ -86,8 +86,8 @@ TEventClass::TEventClass(NoInitClass const & x) :
 TEventClass::~TEventClass(void)
 {
 	Detach_This_From_All(this, true);
-	EventActionPtrTracker.Delete(this);
-	AbstractTypePtrTracker.Delete(this);
+	EventActionTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	Events.Delete(this);
 }
 

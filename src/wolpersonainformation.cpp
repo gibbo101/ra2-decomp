@@ -59,7 +59,7 @@ char __fastcall FUN_00779650(Wstring const * from, WideWstring * to);
 // _$E51
 // SYNTHETIC: GAMEMD 0x00778700 SYMBOL
 // _$E49
-Wstring DAT_00B73590("_Default_");
+Wstring WOLDefaultINISection("_Default_");
 
 // FUNCTION: GAMEMD 0x00778710
 rc_ptr<PlayerProfile> __fastcall FUN_00778710(void)
@@ -81,15 +81,15 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778710(void)
 		INIClass ini;
 		ini.Load(file, false);
 		file.Close();
-		if (ini.Find_Section(DAT_00B73590.text())) {
-			ini.Get_String(DAT_00B73590, "Server", server, server);
-			locale = ini.Get_Int(DAT_00B73590, "Locale", 0);
-			country = ini.Get_Int(DAT_00B73590, "Country", -2);
-			color = ini.Get_Int(DAT_00B73590, "Color", -2);
-			ini.Get_String(DAT_00B73590, "UpdateTime", text, text);
+		if (ini.Find_Section(WOLDefaultINISection.text())) {
+			ini.Get_String(WOLDefaultINISection, "Server", server, server);
+			locale = ini.Get_Int(WOLDefaultINISection, "Locale", 0);
+			country = ini.Get_Int(WOLDefaultINISection, "Country", -2);
+			color = ini.Get_Int(WOLDefaultINISection, "Color", -2);
+			ini.Get_String(WOLDefaultINISection, "UpdateTime", text, text);
 			FUN_00778F30(&text, &timeText);
 			text.clear();
-			ini.Get_String(DAT_00B73590, "UpdateDate", text, text);
+			ini.Get_String(WOLDefaultINISection, "UpdateDate", text, text);
 			FUN_00779650(&text, &dateText);
 		}
 	}
@@ -423,7 +423,7 @@ void PlayerProfile::Save(Wstring const * name)
 	if (IsChanged) {
 		Wstring section(*name);
 		if (!name->length()) {
-			section = DAT_00B73590;
+			section = WOLDefaultINISection;
 		} else {
 			section.toLower();
 			if (!options.Is_Bit1_Clear()) {

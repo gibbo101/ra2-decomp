@@ -234,20 +234,22 @@ bool SurfaceCacheClass::CachePalettedPCX(char const *name)
 // FUNCTION: GAMEMD 0x006BA140
 Surface * SurfaceCacheClass::GetSurface(char const * name, void * palette)
 {
-	Wstring n(name);
-	static SurfaceCacheEntry _x;
+	{
+		Wstring n(name);
+		static SurfaceCacheEntry _x;
 
-	_x.surf = NULL;
+		_x.surf = NULL;
 
-	SurfaceCacheEntry *p = &_x;
-	if (getPointer(n, &p)) {
-		if (p != NULL) {
-			_x = *p;
+		SurfaceCacheEntry *p = &_x;
+		if (getPointer(n, &p)) {
+			if (p != NULL) {
+				_x = *p;
+			}
+			if (palette != NULL) {
+				memcpy(palette, _x.palette, sizeof(_x.palette));
+			}
+			return(_x.surf);
 		}
-		if (palette != NULL) {
-			memcpy(palette, _x.palette, sizeof(_x.palette));
-		}
-		return(_x.surf);
 	}
 	return(NULL);
 }

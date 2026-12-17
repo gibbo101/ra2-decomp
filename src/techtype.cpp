@@ -412,7 +412,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 		TurretWeapon[i] = -1;
 	}
 
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 	TechnoTypes.Add(this);
 }
 
@@ -471,7 +471,7 @@ TechnoTypeClass::~TechnoTypeClass(void)
 		AltCameoData = NULL;
 		AltCameoAllocated = false;
 	}
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	TechnoTypes.Delete(this);
 }
 

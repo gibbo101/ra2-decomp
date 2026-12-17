@@ -171,7 +171,7 @@ IsometricTileClass::~IsometricTileClass(void)
 	Limbo();
 	Class = NULL;
 	IsometricTiles.Delete(this);
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 }
 
 // SYNTHETIC: GAMEMD 0x00543B10

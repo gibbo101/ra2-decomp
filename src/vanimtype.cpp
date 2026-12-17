@@ -87,7 +87,7 @@ VoxelAnimTypeClass::VoxelAnimTypeClass(char const * ininame) :
 	IsInsignificant = true;
 	IsImmune = true;
 	IsFootprint = false;
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 	VoxelAnimTypes.Add(this);
 }
 
@@ -96,7 +96,7 @@ VoxelAnimTypeClass::VoxelAnimTypeClass(char const * ininame) :
 VoxelAnimTypeClass::~VoxelAnimTypeClass(void)
 {
 	Detach_This_From_All(this);
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	VoxelAnimTypes.Delete(this);
 	if (IsSharesSourceData) {
 		Voxel.VoxLib = NULL;

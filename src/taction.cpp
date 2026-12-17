@@ -144,8 +144,8 @@ TActionClass::TActionClass(void) :
 	Actions.Add(this);
 	HeapID = Actions.ID(this);
 
-	AbstractTypePtrTracker.Add(this);
-	EventActionPtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
+	EventActionTracker.Add(this);
 	Text[0] = 0;
 	Data.Value = 0;
 }
@@ -162,8 +162,8 @@ TActionClass::~TActionClass(void)
 {
 	Detach_This_From_All(this, true);
 
-	AbstractTypePtrTracker.Delete(this);
-	EventActionPtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	EventActionTracker.Delete(this);
 	Actions.Delete(this);
 	Text[0] = 0;
 }

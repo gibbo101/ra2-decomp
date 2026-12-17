@@ -15,15 +15,15 @@
 // SYNTHETIC: GAMEMD 0x00776210 SYMBOL
 // _$E3
 
-char *TreeView_Text;
+char *TreeView_EditTextPtr;
 
 HWND TreeView_LastHandle;
 
 static bool s_dragging;
 
-HTREEITEM TreeView_DraggedItem;
+HTREEITEM TreeView_DraggedItem = NULL;
 
-HIMAGELIST TreeView_ImageList;
+HIMAGELIST TreeView_ImageList = NULL;
 
 struct item_data
 {
@@ -249,7 +249,7 @@ void TreeView_set_edit_text(HWND window, char *text, WPARAM limit)
 	HWND ctrl = TreeView_GetEditControl(window);
 	if (ctrl != NULL) {
 		SendMessage(ctrl, EM_SETLIMITTEXT, limit, 0);
-		TreeView_Text = text;
+		TreeView_EditTextPtr = text;
 		TreeView_LastHandle = window;
 	}
 }
@@ -260,13 +260,13 @@ int TreeView_set_item_text(NMTVDISPINFO *info)
 	char * text = info->item.pszText;
 	if (text != NULL) {
 		strtrim(text);
-		strcpy(TreeView_Text, text);
+		strcpy(TreeView_EditTextPtr, text);
 		TVITEMA item;
 		item.hItem = info->item.hItem;
 		item.mask = TVIF_TEXT;
-		item.pszText = TreeView_Text;
+		item.pszText = TreeView_EditTextPtr;
 		TreeView_SetItem(TreeView_LastHandle, &item);
-		return(strlen(TreeView_Text));
+		return(strlen(TreeView_EditTextPtr));
 	}
 	return(0);
 }
@@ -443,17 +443,17 @@ void write_views_to_ini(char const *section, HWND window, INIClass &ini)
 // FUNCTION: GAMEMD 0x00776D40
 const char *Make_Identifier(char *str, int num)
 {
-	static char _buffer[32];
+	static char _TextBuffer[32];
 
 	if ( str )
 	{
-		wsprintf(_buffer, "%s%d", str, num);
+		wsprintf(_TextBuffer, "%s%d", str, num);
 	}
 	else
 	{
-		wsprintf(_buffer, "%d", num);
+		wsprintf(_TextBuffer, "%d", num);
 	}
-	return(_buffer);
+	return(_TextBuffer);
 }
 
 // FUNCTION: GAMEMD 0x00776D80

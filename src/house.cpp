@@ -402,11 +402,11 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 		Scheme = Class->Scheme;
 	}
 
-	AbstractTypePtrTracker.Add(this);
-	FactoryPtrTracker.Add(this);
-	WaypointPathPtrTracker.Add(this);
-	TagPtrTracker.Add(this);
-	ObjectPtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
+	FactoryClassTracker.Add(this);
+	WaypointPathClassTracker.Add(this);
+	TagClassTracker.Add(this);
+	ObjectClassTracker.Add(this);
 
 	HeapID = (HousesType)Houses.Count();
 
@@ -604,7 +604,7 @@ bool STDMETHODCALLTYPE HouseClass::Is_Powered(void)
 IApplication * STDMETHODCALLTYPE HouseClass::Get_Application(void)
 {
 	IApplication *app;
-	ApplicationInstance.QueryInterface(IID_IApplication, (void**)&app);
+	Application.QueryInterface(IID_IApplication, (void**)&app);
 	return(app);
 }
 
@@ -817,11 +817,11 @@ HouseClass::~HouseClass(void)
 
 	PowerEvents = NULL;
 
-	AbstractTypePtrTracker.Delete(this);
-	FactoryPtrTracker.Delete(this);
-	WaypointPathPtrTracker.Delete(this);
-	TagPtrTracker.Delete(this);
-	ObjectPtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	FactoryClassTracker.Delete(this);
+	WaypointPathClassTracker.Delete(this);
+	TagClassTracker.Delete(this);
+	ObjectClassTracker.Delete(this);
 
 	if (UnusedHouse == this) {
 		UnusedHouse = NULL;

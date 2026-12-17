@@ -87,7 +87,6 @@ void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* call
 class AudioEvent;
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 bool __fastcall Psychic_Detector_Covers_Cell(HouseClass * house, CellClass * cell);
-#include "side.h"
 
 namespace FPSCounter { extern unsigned CurrentFrameRate; }
 namespace Detail { unsigned GetMinFrameRate(void); }
@@ -329,7 +328,7 @@ AnimClass::~AnimClass(void)
 		AnimClass::Limbo();
 	}
 
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 
 	if (Type != NULL) {
 		Type->Free_Image();
@@ -614,7 +613,7 @@ Cell const * AnimClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x00423920 SYMBOL
-// _$E171
+// _$E170
 // FUNCTION: GAMEMD 0x00423930
 BounceResultType AnimClass::Bounce_AI(void)
 {
@@ -655,6 +654,7 @@ BounceResultType AnimClass::Bounce_AI(void)
 #include "houstype.h"
 #include "infantry.h"
 #include "infatype.h"
+#include "side.h"
 
 // FUNCTION: GAMEMD 0x00423AC0
 void AnimClass::AI(void)

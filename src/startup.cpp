@@ -179,7 +179,13 @@ namespace DirectDrawWrap { extern bool DoSmth; void DisposeOfStuff(void); }
 void FUN_004C19B0(void);
 extern int ReadyToQuit;
 
-DynamicVectorClass<DWORD> RegisteredClasses;
+DynamicVectorClass<DWORD> COMRegistrationCookies;
+
+namespace Unsorted { HANDLE AppMutex = NULL; }
+HANDLE DAT_00B0BCE8 = NULL;
+DWORD DAT_00B0BCEC = 0;
+ShapeSet const * DAT_00B0BCF0 = NULL;
+bool DAT_00B0BCF4 = false;
 
 // FUNCTION: GAMEMD 0x006BB2E0
 bool SetRegKeyValue(const LPCSTR pszKey, const LPCSTR pszSubkey, const LPCSTR pszValue)
@@ -349,9 +355,6 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
 #include "buff.h"
 extern Buffer * DAT_00A83DB8;
-HANDLE DAT_00B0BCE8;
-DWORD DAT_00B0BCEC;
-namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
 extern MixFileClass * DAT_00884DD8;
@@ -459,14 +462,14 @@ static bool RegisterClasses(void)
 		{ \
 			factory = new TClassFactory<_class>; \
 			CoRegisterClassObject(_clsid, factory, CLSCTX_INPROC_SERVER, REGCLS_MULTIPLEUSE, &dwRegister); \
-			RegisteredClasses.Add(dwRegister); \
+			COMRegistrationCookies.Add(dwRegister); \
 		}
 
 	#define REGISTER_FACT_CLASS(_class, _fact, _clsid) \
 		{ \
 			factory = _fact; \
 			CoRegisterClassObject(_clsid, factory, CLSCTX_INPROC_SERVER, REGCLS_MULTIPLEUSE, &dwRegister); \
-			RegisteredClasses.Add(dwRegister); \
+			COMRegistrationCookies.Add(dwRegister); \
 		}
 
 	REGISTER_FACT_CLASS(TiberianSunClassFactory, &TibSunFactory, CLSID_TiberianSun);
@@ -549,7 +552,7 @@ static bool RegisterClasses(void)
 	REGISTER_CLASS(FoggedObjectClass, CLSID_FoggedObjectClass);
 	REGISTER_CLASS(AlphaShapeClass, CLSID_AlphaShapeClass);
 
-	RegisterActiveObject((IUnknown *)&ApplicationInstance, CLSID_TiberianSun, ACTIVEOBJECT_WEAK, &DAT_00B0BCEC);
+	RegisterActiveObject((IUnknown *)&Application, CLSID_TiberianSun, ACTIVEOBJECT_WEAK, &DAT_00B0BCEC);
 
 	if (failed) {
 		Wide_Message_Box(NULL, START_TEXT("TXT_PREPARECOM_FAILED", 0x652), START_TEXT("TXT_SHORT_TITLE", 0x652), MB_ICONEXCLAMATION);
@@ -951,7 +954,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		RevokeActiveObject(dwRegisterMap, NULL);
 		dwRegisterMap = -1;
 	}
-	CoDisconnectObject((LPUNKNOWN)&ApplicationInstance, 0);
+	CoDisconnectObject((LPUNKNOWN)&Application, 0);
 	OleUninitialize();
 	return(retval);
 }
@@ -1355,10 +1358,10 @@ void __cdecl Prog_End(void)
 		Scen = NULL;
 	}
 
-	for (i = 0; i < RegisteredClasses.Count(); i++) {
-		CoRevokeClassObject(RegisteredClasses[i]);
+	for (i = 0; i < COMRegistrationCookies.Count(); i++) {
+		CoRevokeClassObject(COMRegistrationCookies[i]);
 	}
-	RegisteredClasses.Clear();
+	COMRegistrationCookies.Clear();
 
 	RevokeActiveObject(DAT_00B0BCEC, NULL);
 
@@ -1388,8 +1391,6 @@ void Exit_Process(int code)
 	exit(code);
 }
 
-ShapeSet const * DAT_00B0BCF0;
-bool DAT_00B0BCF4;
 
 // FUNCTION: GAMEMD 0x006BEC60
 void Emergency_Exit(void)
@@ -1410,7 +1411,7 @@ void Emergency_Exit(void)
 		dwRegisterMap = -1;
 	}
 
-	CoDisconnectObject((LPUNKNOWN)&ApplicationInstance, 0);
+	CoDisconnectObject((LPUNKNOWN)&Application, 0);
 
 	OleUninitialize();
 

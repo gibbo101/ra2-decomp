@@ -41,7 +41,7 @@ void Exit_Process(int code);
 // _$E22
 // SYNTHETIC: GAMEMD 0x005B3B10 SYMBOL
 // _$E19
-List<MixFileClass *> MixFileClass::List;
+List<MixFileClass *> MixFileClass::list;
 
 // FUNCTION: GAMEMD 0x005B3C00
 int __cdecl compfunc(void const * ptr1, void const * ptr2)
@@ -108,7 +108,7 @@ MixFileClass::MixFileClass(char const * filename, PKey const * key) :
 
 	DataStart = file.Seek(0, SEEK_CUR) + file.BiasStart;
 
-	List.Add_Tail(this);
+	list.Add_Tail(this);
 }
 
 // FUNCTION: GAMEMD 0x005B3E90
@@ -247,7 +247,7 @@ void MixFileClass::DestroyCache(void)
 // FUNCTION: GAMEMD 0x005B4350
 MixFileClass * MixFileClass::Finder(char const * filename)
 {
-	MixFileClass * ptr = List.First();
+	MixFileClass * ptr = list.First();
 	while (ptr->Is_Valid()) {
 		char path[_MAX_PATH];
 		char name[_MAX_FNAME];
@@ -305,7 +305,7 @@ bool MixFileClass::Offset(char const * filename, void ** realptr, MixFileClass *
 	SubBlock key;
 	key.CRC = crc;
 
-	ptr = List.First();
+	ptr = list.First();
 	while (ptr->Is_Valid()) {
 		SubBlock * block;
 

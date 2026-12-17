@@ -79,7 +79,7 @@ ParticleTypeClass::ParticleTypeClass(char const * ininame) :
 	BehavesLike(BEHAVIOR_NONE)
 {
 	ParticleTypes.Add(this);
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 	IsSentient = false;
 }
 
@@ -96,7 +96,7 @@ ParticleTypeClass::ParticleTypeClass(NoInitClass const & x) :
 ParticleTypeClass::~ParticleTypeClass(void)
 {
 	Detach_This_From_All(this);
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	ParticleTypes.Delete(this);
 }
 

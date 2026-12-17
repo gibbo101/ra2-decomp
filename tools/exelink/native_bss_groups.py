@@ -14,7 +14,6 @@ from data_layout import normal_name
 # have different last definitions in the two verified input layouts.
 RUNS = {
     "_rtti.obj": (56, 120, 0x00887018, 0x00886FF0),
-    "_vanim.obj": (80, 168, 0x008873E0, 0x00887400),
     "abstract.obj": (0, 32, 0x00887698, 0x00887690),
     "bullettype.obj": (24, 120, 0x0089DEC0, 0x0089DEA8),
     "campaign.obj": (24, 104, 0x0089DF30, 0x0089DF18),
@@ -65,7 +64,6 @@ RUNS = {
     "nullmgr.obj": (8, 168, 0x00AC12F0, 0x00AC1300),
     "objtype.obj": (0, 80, 0x00AC1440, 0x00AC13D8),
     "options.obj": (24, 88, 0x00AC14D8, 0x00AC14C8),
-    "overlay.obj": (32, 80, 0x00AC1580, 0x00AC1588),
     "ownrdraw.obj": (872, 12136, 0x00AC48D4, 0x00AC4898, 0x00AC48C0),
     "parasite.obj": (0, 120, 0x00AC4960, 0x00AC4930),
     "partsys.obj": (24, 120, 0x00AC4A68, 0x00AC4A50),
@@ -80,13 +78,10 @@ RUNS = {
     "rules.obj": (0, 64, 0x00B05388, 0x00B05390),
     "saveload.obj": (64, 88, 0x00B05430, 0x00B053F8),
     "sidebar.obj": (32, 328, 0x00B0B4E8, 0x00B0B310),
-    "startup.obj": (0, 160, 0x00B0BCB8, 0x00B0BC88),
     "tab.obj": (0, 3048, 0x00B0C1AC, 0x00B0C1B8, 0x00B0CB70),
     "tactical.obj": (6032, 6112, 0x00B0CD58, 0x00B0CE20),
     "techno.obj": (208, 264, 0x00B0EA90, 0x00B0EB34),
-    "tracker.obj": (0, 416, 0x00B0F6F0, 0x00B0F670),
     "txtlabel2.obj": (800, 920, 0x00B0FC44, 0x00B0FAC4),
-    "uicmnds.obj": (0, 256, 0x00B0FE28, 0x00B0FE08),
     "unit.obj": (0, 304, 0x00B1D000, 0x00B1D0B8),
     "unittype.obj": (0, 120, 0x00B1D110, 0x00B1D120),
     "vanim.obj": (24, 120, 0x00B1D198, 0x00B1D180),
@@ -107,7 +102,6 @@ RUNS = {
     "webbrowser.obj": (64, 88, 0x00B72D00, 0x00B72CC8),
     "windlg.obj": (528, 568, 0x00B72F54, 0x00B72F48),
     "winstub.obj": (24, 120, 0x00B73570, 0x00B732F8),
-    "wolpersonainformation.obj": (24, 136, 0x00B73590, 0x00B735F0),
     "wolpersonainformation2.obj": (0, 96, 0x00B73648, 0x00B73630),
     "wonline.obj": (1160, 17688, 0x00B73680, 0x00B778F8),
     "worlddom.obj": (16, 56, 0x00B77EF8, 0x00B77ED0),
@@ -633,30 +627,6 @@ def pair_slots(offsets, widths, pairs, length):
     return result
 
 
-def tracker_groups(groups):
-    """Keep ObjectsToDelete and ObjectPtrTracker in place and restore the run between them."""
-    if len(groups) != 25 or any(len(group) != 1 for group in groups):
-        return []
-    ordered = sorted(groups, key=lambda group: group[0][0])
-    # The first 22 compiled slots have the CD spacing. ISO_TILE_CENTER_PT
-    # and BRIDGE_LEPTON_HEIGHT each have four extra bytes of alignment.
-    cursor = 0x00B0F5B8
-    for group in ordered[:22]:
-        address, _, size = group[0]
-        if address != cursor:
-            return []
-        cursor += size
-    if (cursor != 0x00B0F738 or ordered[6][0][0] != 0x00B0F630
-            or ordered[11][0][0] != 0x00B0F688 or ordered[13][0][0] != 0x00B0F698
-            or ordered[21][0][0] != 0x00B0F720
-            or [(g[0][0], g[0][2]) for g in ordered[22:]] != [
-                (0x00B0F738, 16), (0x00B0F744, 8), (0x00B0F748, 8)]):
-        return []
-    # Keep the RADIANS_60 through ObjectPtrTracker span together at +120.
-    # The CELL_NONE through AbstractTypePtrTracker span follows it.
-    return ordered[:6] + ordered[11:22] + ordered[6:11] + ordered[22:]
-
-
 def order_groups(raw, entries, run, retained=None):
     """Move whole alignment groups, including their existing internal padding."""
     if run is not LOCALE_RUNS:
@@ -791,10 +761,6 @@ def order_groups(raw, entries, run, retained=None):
         if alignment != 8 or len(section.data) != 18596:
             return raw
         groups = wol_prefix(groups, bindings)
-    elif run == RUNS["tracker.obj"]:
-        if alignment != 8 or len(section.data) != 420:
-            return raw
-        groups = tracker_groups(groups)
     elif fixed:
         groups = fit_groups(groups, fixed, start, end)
     elif run == OWNER_CACHE_RUN:

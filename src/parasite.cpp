@@ -120,7 +120,7 @@ void ParasiteClass::Clear_Grapple(void)
 		GrappleAnim = NULL;
 	}
 	if (GrappleAnimGotInvalid) {
-		AnimPtrTracker.Delete(this);
+		AnimTracker.Delete(this);
 		GrappleAnimGotInvalid = false;
 	}
 }
@@ -132,7 +132,7 @@ HRESULT STDMETHODCALLTYPE ParasiteClass::Load(IStream * stream)
 	if (result >= 0) {
 		new (this) ParasiteClass(NoInitClass());
 		if (GrappleAnim != NULL) {
-			AnimPtrTracker.Add(this);
+			AnimTracker.Add(this);
 		}
 		Swizzle_Pointer(&Owner);
 		Swizzle_Pointer(&Victim);
@@ -225,7 +225,7 @@ void ParasiteClass::UpdateSquid(void)
 					AnimClass * grapple = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
 					if (grapple != NULL) {
 						GrappleAnim = grapple;
-						AnimPtrTracker.Add(this);
+						AnimTracker.Add(this);
 					}
 				}
 			}

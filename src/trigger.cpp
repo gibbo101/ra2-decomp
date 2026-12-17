@@ -61,8 +61,8 @@ TriggerClass::TriggerClass(TriggerTypeClass * trigtype) :
 	IsTripped(0),
 	IsActive(true)
 {
-	AbstractTypePtrTracker.Add(this);
-	TriggerPtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
+	TriggerClassTracker.Add(this);
 	Triggers.Add(this);
 
 	if (Class != NULL)
@@ -85,8 +85,8 @@ TriggerClass::~TriggerClass(void)
 {
 	Detach_This_From_All(this, true);
 	Triggers.Delete(this);
-	AbstractTypePtrTracker.Delete(this);
-	TriggerPtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	TriggerClassTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00726250
@@ -283,7 +283,7 @@ bool TriggerClass::Is_Event_Tripped(int event)
 void TriggerClass::Mark_To_Delete(void)
 {
 	IsToDelete = true;
-	ObjectsToDelete.Add(this);
+	ObjectsToDeleteList.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00726780

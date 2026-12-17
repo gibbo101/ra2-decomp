@@ -318,7 +318,6 @@ def independent_bss(raw, obj, sections):
 # Restore the relative positions without shifting later objects. A complete
 # extent can replace an in-place layout once the next boundary is verified.
 IN_PLACE = {
-    "coord.obj": (0x0089F680, 0x0089F75C, 228),
     "modemhst.obj": (0x00ABF090, 0x00ABF110, 132),
     "radar.obj": (0x00B048A0, 0x00B04A3C, 428),
 }

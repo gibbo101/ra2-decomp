@@ -109,7 +109,7 @@ class FoggedObjectClass : public AbstractClass
 
 		static DynamicVectorClass<FoggedObjectClass *> FoggyObjects;
 
-		static IndexClass<int, FoggedObjectClass *> FoggedObjectIndex;
+		static IndexClass<int, FoggedObjectClass *> FogIDLookupTable;
 };
 
 void Draw_Fogged_Objects(Rect const & rect);

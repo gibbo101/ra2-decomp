@@ -64,7 +64,7 @@ class IPXManagerClass : public ConnManClass
 		virtual int Lobby_Num_Send(void);
 		virtual int Lobby_Num_Receive(void);
 		void Set_Connection_Address(int id, IPXAddressClass *address);
-		bool Forward_Router_Packet(CommHeaderType *packet, void *buf, int buflen,
+		bool Forward_Router_Datagram(CommHeaderType *packet, void *buf, int buflen,
 			char *from, unsigned short port);
 		void Set_Lobby_Address(IPXAddressClass *address);
 		void Global_Channel_Clear_FieldC8(void);

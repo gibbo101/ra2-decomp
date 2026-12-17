@@ -65,7 +65,7 @@ TagTypeClass::TagTypeClass(char const *name) :
 	GivenName = TStringID<48>(IniName);
 	HeapID = TagTypes.Count();
 	TagTypes.Add(this);
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006E5CA0
@@ -86,7 +86,7 @@ TagTypeClass::~TagTypeClass(void)
 			i--;
 		}
 	}
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	TagTypes.Delete(this);
 }
 

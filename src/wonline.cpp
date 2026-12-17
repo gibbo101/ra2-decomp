@@ -3029,7 +3029,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 				SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B766BC, i), (LPARAM)&thecell);
 
 				int campaigns = 0;
-				DAT_0089F518.FUN_0049E4F0(&campaigns);
+				CoopCampaigns.FUN_0049E4F0(&campaigns);
 				int mask = (1 << campaigns) - 1;
 				if ((score.accomplishments & mask) == mask && campaigns > 0) {
 					thecell.type = OwnerDraw::CellData::SURFACE;

@@ -148,7 +148,7 @@ MPCooperative::MPCooperative(WideWstring const & title, WideWstring const & tool
 	vec->Clear();
 	vec->Resize(max, 0);
 	int count;
-	DAT_0089F518.FUN_0049E4F0(&count);
+	CoopCampaigns.FUN_0049E4F0(&count);
 	for (int i = 0; i < count; ++i) {
 		CoopCampaignClass * raw = (CoopCampaignClass *)operator new(sizeof(CoopCampaignClass));
 		CoopCampaignClass * camp = raw ? raw->FUN_0049B610() : 0;
@@ -192,7 +192,7 @@ bool MPCooperative::vt_entry_1C(unsigned a)
 {
 	CoopCampEntry * entry;
 	int index = 0;
-	DAT_0089F518.FUN_0049E3B0(CampaignIndex, &entry);
+	CoopCampaigns.FUN_0049E3B0(CampaignIndex, &entry);
 	if (entry == NULL) {
 		return(true);
 	}
@@ -238,7 +238,7 @@ bool MPCooperative::vt_entry_10(void)
 	vec->Clear();
 	vec->Resize(max, 0);
 	int count;
-	DAT_0089F518.FUN_0049E4F0(&count);
+	CoopCampaigns.FUN_0049E4F0(&count);
 	for (int i = 0; i < count; ++i) {
 		CoopCampaignClass * raw = (CoopCampaignClass *)operator new(sizeof(CoopCampaignClass));
 		CoopCampaignClass * camp = raw ? raw->FUN_0049B610() : 0;
@@ -252,9 +252,9 @@ bool MPCooperative::vt_entry_10(void)
 int __fastcall FUN_005C1980(MPCooperative * coop)
 {
 	int found = -1;
-	for (int i = 0; i < DAT_0089F518.EntryCount; i++) {
+	for (int i = 0; i < CoopCampaigns.EntryCount; i++) {
 		CoopCampEntry * entry;
-		DAT_0089F518.FUN_0049E3B0(i, &entry);
+		CoopCampaigns.FUN_0049E3B0(i, &entry);
 		for (int j = 0; j < 3; j++) {
 			if (Session.Options.ScenarioIndex != 0) {
 				if (strnicmp(Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]), &entry->Names[j * _MAX_PATH], strlen(&entry->Names[j * _MAX_PATH])) == 0) {
@@ -329,7 +329,7 @@ void MPCooperative::vt_entry_20(void)
 		} else {
 			CampaignIndex = map;
 			CoopCampEntry * entry;
-			DAT_0089F518.FUN_0049E3B0(map, &entry);
+			CoopCampaigns.FUN_0049E3B0(map, &entry);
 			void * name = NULL;
 			Current->Get_Map(&name, 0);
 			DebugString("@@@ Looking for %s", Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]));
@@ -362,7 +362,7 @@ int MPCooperative::FirstValidMapIndex(void)
 {
 	int count = 0;
 	void * name = NULL;
-	DAT_0089F518.FUN_0049E4F0(&count);
+	CoopCampaigns.FUN_0049E4F0(&count);
 	if (count != 0) {
 		if (Current == NULL) {
 			CoopCampaignClass * raw = (CoopCampaignClass *)operator new(sizeof(CoopCampaignClass));
@@ -396,7 +396,7 @@ bool MPCooperative::vt_entry_18(void)
 		return(false);
 	}
 	int count;
-	DAT_0089F518.FUN_0049E4F0(&count);
+	CoopCampaigns.FUN_0049E4F0(&count);
 	int selected = Get_Selected_Scenario_Row();
 	if (selected >= count) {
 		if (Session.Players.Count() == 2) {
@@ -423,7 +423,7 @@ bool MPCooperative::vt_entry_18(void)
 	}
 	CoopCampEntry * entry;
 	int index = 0;
-	DAT_0089F518.FUN_0049E3B0(CampaignIndex, &entry);
+	CoopCampaigns.FUN_0049E3B0(CampaignIndex, &entry);
 	if (entry == NULL) {
 		return(false);
 	}
@@ -460,7 +460,7 @@ int MPCooperative::vt_entry_28(void)
 {
 	CoopCampEntry * entry;
 	int index = 0;
-	DAT_0089F518.FUN_0049E3B0(CampaignIndex, &entry);
+	CoopCampaigns.FUN_0049E3B0(CampaignIndex, &entry);
 	if (entry == NULL) {
 		return(-2);
 	}
@@ -618,7 +618,7 @@ void MPCooperative::FUN_005C23B0(HWND dialog, int control)
 	SendMessage(list, 0x14b, 0, 0);
 	CoopCampEntry * entry;
 	int index = 0;
-	DAT_0089F518.FUN_0049E3B0(CampaignIndex, &entry);
+	CoopCampaigns.FUN_0049E3B0(CampaignIndex, &entry);
 	if (entry == NULL || entry->ListA.Count() == 0) {
 		return;
 	}
@@ -658,7 +658,7 @@ void MPCooperative::FUN_005C2500(HWND dialog)
 	int count = Session.ScenarioMaxPlayers;
 	CoopCampEntry * entry;
 	int index = 0;
-	DAT_0089F518.FUN_0049E3B0(CampaignIndex, &entry);
+	CoopCampaigns.FUN_0049E3B0(CampaignIndex, &entry);
 	if (entry == NULL || entry->ListA.Count() == 0) {
 		return;
 	}
@@ -737,7 +737,7 @@ bool MPCooperative::vt_entry_64(void)
 	CoopCampEntry * entry;
 	char buffer[400];
 	char piece[16];
-	DAT_0089F518.FUN_0049E3B0(CampaignIndex, &entry);
+	CoopCampaigns.FUN_0049E3B0(CampaignIndex, &entry);
 	sprintf(buffer, "C1,%d", entry->MapCount);
 	for (int i = 0; i < 8; i++) {
 		int max = Lists[i].Length();
@@ -979,7 +979,7 @@ bool MPCooperative::vt_entry_68(void)
 	CoopCampEntry * entry;
 	int added = 0;
 	int group = 0;
-	DAT_0089F518.FUN_0049E3B0(CampaignIndex, &entry);
+	CoopCampaigns.FUN_0049E3B0(CampaignIndex, &entry);
 	if (entry == NULL) {
 		return(false);
 	}
@@ -1069,7 +1069,7 @@ int MPCooperative::RandomHumanCountryIndex(void)
 	CoopCampEntry * entry;
 	Current->Get_Campaign_Type(&campaign);
 	int group = 0;
-	DAT_0089F518.FUN_0049E3B0(campaign, &entry);
+	CoopCampaigns.FUN_0049E3B0(campaign, &entry);
 	if (entry == NULL) {
 		return(0);
 	}
@@ -1101,7 +1101,7 @@ int MPCooperative::RandomAICountryIndex(void)
 	CoopCampEntry * entry;
 	Current->Get_Campaign_Type(&campaign);
 	int group = 0;
-	DAT_0089F518.FUN_0049E3B0(campaign, &entry);
+	CoopCampaigns.FUN_0049E3B0(campaign, &entry);
 	if (entry == NULL) {
 		return(0);
 	}
@@ -1239,7 +1239,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 	}
 	if (Campaigns.Count() == 0) {
 		int records;
-		DAT_0089F518.FUN_0049E4F0(&records);
+		CoopCampaigns.FUN_0049E4F0(&records);
 		for (int r = 0; r < records; r++) {
 			CoopCampaignClass *raw = (CoopCampaignClass *)operator new(sizeof(CoopCampaignClass));
 			CoopCampaignClass *campaign = raw ? raw->FUN_0049B610() : 0;
@@ -1248,7 +1248,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 		}
 	}
 	DynamicVectorClass<wchar_t *> names;
-	DAT_0089F518.Copy_Description_Names(&names);
+	CoopCampaigns.Copy_Description_Names(&names);
 	int count = names.Length();
 	int i;
 	for (i = 0; i < count; i++) {
@@ -1465,7 +1465,7 @@ bool MPCooperative::vt_entry_A8(void)
 	if (!Current->Get_Campaign_Type(&campaign)) {
 		campaign = -1;
 	} else {
-		DAT_0089F518.FUN_0049E3B0(campaign, &entry);
+		CoopCampaigns.FUN_0049E3B0(campaign, &entry);
 	}
 	int side = -1;
 	if (campaign == 0 || campaign == 1) {
@@ -1524,7 +1524,7 @@ void MPCooperative::vt_entry_A4(unsigned a)
 	if (!Current->Get_Campaign_Type(&campaign)) {
 		campaign = -1;
 	} else {
-		DAT_0089F518.FUN_0049E3B0(campaign, &entry);
+		CoopCampaigns.FUN_0049E3B0(campaign, &entry);
 	}
 	reporter->Send(stats, unused, Options.CampDifficulty, campaign + 1, entry->Title);
 	delete reporter;

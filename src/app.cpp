@@ -42,7 +42,7 @@
 // _$E45
 // SYNTHETIC: GAMEMD 0x00429200 SYMBOL
 // _$E86
-ApplicationClass ApplicationInstance;
+ApplicationClass Application;
 
 // FUNCTION: GAMEMD 0x00429210
 LONG STDMETHODCALLTYPE TiberianSunClassFactory::QueryInterface(REFIID riid, LPVOID *ppvObject)
@@ -77,7 +77,7 @@ HRESULT STDMETHODCALLTYPE TiberianSunClassFactory::CreateInstance(LPUNKNOWN pUnk
 	HRESULT res = E_NOINTERFACE;
 
 	if (riid == IID_IApplication || riid == IID_IUnknown) {
-		IUnknown * iterf = &ApplicationInstance;
+		IUnknown * iterf = &Application;
 		if (iterf == NULL) {
 			return(E_OUTOFMEMORY);
 		}

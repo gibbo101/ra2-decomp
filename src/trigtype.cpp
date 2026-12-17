@@ -79,8 +79,8 @@ TriggerTypeClass::TriggerTypeClass(char const * name) :
 	FirstEvent(NULL),
 	FirstAction(NULL)
 {
-	EventActionPtrTracker.Add(this);
-	AbstractTypePtrTracker.Add(this);
+	EventActionTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 
 	HeapID = TriggerTypes.Count();
 	TriggerTypes.Add(this);
@@ -106,8 +106,8 @@ TriggerTypeClass::~TriggerTypeClass(void)
 		event = next;
 	}
 
-	AbstractTypePtrTracker.Delete(this);
-	EventActionPtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	EventActionTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00726F50

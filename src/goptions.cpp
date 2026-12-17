@@ -105,7 +105,7 @@ char const * DAT_00823FD4[4] = {
 };
 namespace Game { namespace Network { extern int Tournament; } }
 
-static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
+static BOOL OptionsDlg_On_COMMAND(HWND window, WPARAM wparam)
 {
 	HWND handle;
 
@@ -113,7 +113,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 	int * retval = (int *)GetWindowLong(window, DWL_USER);
 
 	static CDTimerClass<SystemTimerClass> SpeedTimer;
-	static CDTimerClass<SystemTimerClass> LatencyTimer;
+	static CDTimerClass<SystemTimerClass> LatencyChangeTimer;
 
 	switch (LOWORD(wparam)) {
 
@@ -174,9 +174,9 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 					if (handle) {
 						int fudge = 3 - SendMessage(handle, TBM_GETPOS, 0, 0);
 						if (fudge != Session.LatencyFudge) {
-							if (!LatencyTimer) {
+							if (!LatencyChangeTimer) {
 								CDTimerClass<SystemTimerClass> fresh(900);
-								LatencyTimer = fresh;
+								LatencyChangeTimer = fresh;
 								OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::LATENCYFUDGE, fudge));
 								DebugString("LATENCYFUDGE event created - %d\n", fudge);
 							} else {
@@ -247,7 +247,7 @@ BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			break;
 
 		case WM_COMMAND:
-			return Game_Options_On_COMMAND(window, wparam);
+			return OptionsDlg_On_COMMAND(window, wparam);
 
 		case WM_HSCROLL: {
 			if (LOWORD(wparam) == SB_THUMBTRACK) {
@@ -335,8 +335,8 @@ int Abort_Dialog(void)
 	return rc;
 }
 
-int DAT_00A8EE7C;
-int DAT_00A8EE80;
+int DAT_00A8EE7C = 0;
+int DAT_00A8EE80 = 0;
 extern void __fastcall FUN_00603E40(HWND dialog, int value);
 
 // FUNCTION: GAMEMD 0x004F18B0

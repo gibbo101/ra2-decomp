@@ -120,9 +120,7 @@ bool OverlayClass::Mark(MarkType mark)
 
 			OverlayType type = Class->HeapID;
 
-			if (cellptr->Ramp > 4 && type != OVERLAY_VEINHOLE_DUMMY) {
-				return(false);
-			}
+			if (cellptr->Ramp > 4 && type != OVERLAY_VEINHOLE_DUMMY) return(false);
 
 			if (type == OVERLAY_BRIDGE1 || type == OVERLAY_BRIDGE2) {
 				if (type == OVERLAY_BRIDGE1) {
@@ -166,9 +164,7 @@ bool OverlayClass::Mark(MarkType mark)
 						Map.Update_Cell_Subzones(cellptr->CellID);
 					}
 
-					if (ToOwn != HOUSE_NONE) {
-						cellptr->Owner = Map.PendingHouse;
-					}
+					if (ToOwn != HOUSE_NONE) cellptr->Owner = Map.PendingHouse;
 
 					for (int face = 0; face < FACING_COUNT; face++) {
 						cellptr->Adjacent_Cell(FacingType(face)).AdjacentObjectCount++;
@@ -180,13 +176,13 @@ bool OverlayClass::Mark(MarkType mark)
 			} else if (Class->HeapID >= OVERLAY_LOWBRIDGE_FAKE_END1 && Class->HeapID <= OVERLAY_LOWBRIDGE_FAKE_END4) {
 				int index = Class->HeapID - OVERLAY_LOWBRIDGE_FAKE_END1;
 
-				static Cell _type_to_offset[4] = {Cell(0, -1), Cell(0, -1), Cell(-1, 0), Cell(-1, 0)};
+				static Cell _start_offset[4] = {Cell(0, -1), Cell(0, -1), Cell(-1, 0), Cell(-1, 0)};
 				static FacingType _type_to_direction[4] = {FACING_S, FACING_S, FACING_E, FACING_E};
 				static OverlayType _type_to_overlay[4] = {
 					OVERLAY_LOWBRIDGE_19, OVERLAY_LOWBRIDGE_21, OVERLAY_LOWBRIDGE_23, OVERLAY_LOWBRIDGE_25
 				};
 				static FacingType _type_to_join_direction[4] = {FACING_W, FACING_E, FACING_S, FACING_N};
-				static Cell _offset_fixup[2][3] = {
+				static Cell _lane_cells[2][3] = {
 					Cell(-1, 0), Cell(0, 0), Cell(1, 0),
 					Cell(0, -1), Cell(0, 0), Cell(0, 1)
 				};
@@ -195,7 +191,7 @@ bool OverlayClass::Mark(MarkType mark)
 					OVERLAY_LOWBRIDGE_23, OVERLAY_LOWBRIDGE_19, OVERLAY_LOWBRIDGE_25, OVERLAY_LOWBRIDGE_21
 				};
 
-				Cell start_cell = cell + _type_to_offset[index];
+				Cell start_cell = cell + _start_offset[index];
 				Cell work_cell = start_cell;
 				FacingType direction = _type_to_direction[index];
 				bool clear = true;
@@ -235,7 +231,7 @@ bool OverlayClass::Mark(MarkType mark)
 						int length = MAX(abs(work_cell.X - start_cell.X), abs(work_cell.Y - start_cell.Y));
 						for (i = length; i > 0; --i) {
 							for (int j = 0; j < 3; j++) {
-								CellClass *cptr = &Map[work_cell + _offset_fixup[(fixup_direction % 4) / 2][j]];
+								CellClass *cptr = &Map[work_cell + _lane_cells[(fixup_direction % 4) / 2][j]];
 								cptr->Overlay = OverlayType(_overlay_fixup[(fixup_direction % 4) / 2] + (Scen->RandomNumber() & 0x03));
 								cptr->OverlayData = j;
 								cptr->Recalc_Attributes();
@@ -247,13 +243,13 @@ bool OverlayClass::Mark(MarkType mark)
 			} else if (Class->HeapID >= OVERLAY_LOWBRIDGE2_FAKE_END1 && Class->HeapID <= OVERLAY_LOWBRIDGE2_FAKE_END4) {
 				int index = Class->HeapID - OVERLAY_LOWBRIDGE2_FAKE_END1;
 
-				static Cell _type_to_offset[4] = {Cell(0, -1), Cell(0, -1), Cell(-1, 0), Cell(-1, 0)};
+				static Cell _start_offset[4] = {Cell(0, -1), Cell(0, -1), Cell(-1, 0), Cell(-1, 0)};
 				static FacingType _type_to_direction[4] = {FACING_S, FACING_S, FACING_E, FACING_E};
 				static OverlayType _type_to_overlay[4] = {
 					OVERLAY_LOWBRIDGE2_19, OVERLAY_LOWBRIDGE2_21, OVERLAY_LOWBRIDGE2_23, OVERLAY_LOWBRIDGE2_25
 				};
 				static FacingType _type_to_join_direction[4] = {FACING_W, FACING_E, FACING_S, FACING_N};
-				static Cell _offset_fixup[2][3] = {
+				static Cell _lane_cells[2][3] = {
 					Cell(-1, 0), Cell(0, 0), Cell(1, 0),
 					Cell(0, -1), Cell(0, 0), Cell(0, 1)
 				};
@@ -262,7 +258,7 @@ bool OverlayClass::Mark(MarkType mark)
 					OVERLAY_LOWBRIDGE2_23, OVERLAY_LOWBRIDGE2_19, OVERLAY_LOWBRIDGE2_25, OVERLAY_LOWBRIDGE2_21
 				};
 
-				Cell start_cell = _type_to_offset[index] + cell;
+				Cell start_cell = _start_offset[index] + cell;
 				Cell work_cell(start_cell);
 				FacingType direction = _type_to_direction[index];
 				bool clear = true;
@@ -302,7 +298,7 @@ bool OverlayClass::Mark(MarkType mark)
 						int length = max(abs(work_cell.X - start_cell.X), abs(work_cell.Y - start_cell.Y));
 						for (i = length; i > 0; --i) {
 							for (int j = 0; j < 3; j++) {
-								CellClass *cptr = &Map[_offset_fixup[(fixup_direction % 4) / 2][j] + work_cell];
+								CellClass *cptr = &Map[_lane_cells[(fixup_direction % 4) / 2][j] + work_cell];
 								cptr->Overlay = OverlayType(_overlay_fixup[(fixup_direction % 4) / 2] + (Scen->RandomNumber() & 0x03));
 								cptr->OverlayData = j;
 								cptr->Recalc_Attributes();

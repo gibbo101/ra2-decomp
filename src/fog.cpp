@@ -76,7 +76,7 @@ DynamicVectorClass<FoggedObjectClass *> FoggedObjectClass::FoggyObjects;
 // _$E134
 // SYNTHETIC: GAMEMD 0x004D0820 SYMBOL
 // _$E131
-IndexClass<int, FoggedObjectClass *> FoggedObjectClass::FoggedObjectIndex;
+IndexClass<int, FoggedObjectClass *> FoggedObjectClass::FogIDLookupTable;
 
 // FUNCTION: GAMEMD 0x004D0860
 FoggedObjectClass::FoggedObjectClass(NoInitClass const & x) :
@@ -126,7 +126,7 @@ FoggedObjectClass::FoggedObjectClass(Coord const & coord, OverlayType type, int 
 
 	Cell cell = Position.As_Cell();
 	int id = cell.As_Int() - RTTI + INT_MAX;
-	FoggedObjectIndex.Add_Index(id, this);
+	FogIDLookupTable.Add_Index(id, this);
 }
 
 // FUNCTION: GAMEMD 0x004D0C40
@@ -159,7 +159,7 @@ FoggedObjectClass::FoggedObjectClass(Coord const & coord, SmudgeType type, int d
 
 	Cell cell = Position.As_Cell();
 	int id = cell.As_Int() - RTTI + INT_MAX;
-	FoggedObjectIndex.Add_Index(id, this);
+	FogIDLookupTable.Add_Index(id, this);
 }
 
 // FUNCTION: GAMEMD 0x004D0EF0
@@ -182,7 +182,7 @@ FoggedObjectClass::FoggedObjectClass(BuildingClass * object, bool fade) :
 
 	Cell cell = Position.As_Cell();
 	int id = cell.As_Int() - RTTI + INT_MAX;
-	FoggedObjectIndex.Add_Index(id, this);
+	FogIDLookupTable.Add_Index(id, this);
 
 	object->IsFogged = true;
 	int shapenum = object->Shape_Number();
@@ -240,7 +240,7 @@ FoggedObjectClass::FoggedObjectClass(TerrainClass * object) :
 
 	Cell cell = Position.As_Cell();
 	int id = cell.As_Int() - RTTI + INT_MAX;
-	FoggedObjectIndex.Add_Index(id, this);
+	FogIDLookupTable.Add_Index(id, this);
 }
 
 // FUNCTION: GAMEMD 0x004D1650
@@ -250,7 +250,7 @@ FoggedObjectClass::~FoggedObjectClass(void)
 
 	Cell cell = Position.As_Cell();
 	int id = cell.As_Int() - RTTI + INT_MAX;
-	FoggedObjectIndex.Remove_Index(id);
+	FogIDLookupTable.Remove_Index(id);
 
 	if (RTTI == RTTI_BUILDING) {
 		BuildingClass *bptr = Map[cell].Cell_Building();
@@ -280,9 +280,9 @@ void Draw_Fogged_Objects(Rect const & rect)
 		return;
 	}
 
-	for (int index = 0; index < FoggedObjectClass::FoggedObjectIndex.Count(); index++) {
+	for (int index = 0; index < FoggedObjectClass::FogIDLookupTable.Count(); index++) {
 
-		FoggedObjectClass * data = FoggedObjectClass::FoggedObjectIndex.Fetch_By_Position(index);
+		FoggedObjectClass * data = FoggedObjectClass::FogIDLookupTable.Fetch_By_Position(index);
 
 		if (!data->CanDraw) {
 			continue;
@@ -532,7 +532,7 @@ HRESULT STDMETHODCALLTYPE FoggedObjectClass::Load(IStream * stream)
 
 		Cell cell = Get_Cell();
 		int id = cell.As_Int() - RTTI + INT_MAX;
-		FoggedObjectIndex.Add_Index(id, this);
+		FogIDLookupTable.Add_Index(id, this);
 	}
 	return(result);
 }

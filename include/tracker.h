@@ -10,16 +10,16 @@ template<class T> class DynamicVectorClass;
 void Detach_This_From_All(AbstractClass const * target, bool all = true);
 void Process_Deferred_Deletion(void);
 
-extern DynamicVectorClass<AbstractClass *> ObjectPtrTracker;
-extern DynamicVectorClass<AbstractClass *> AbstractTypePtrTracker;
-extern DynamicVectorClass<AbstractClass *> TagPtrTracker;
-extern DynamicVectorClass<AbstractClass *> TriggerPtrTracker;
-extern DynamicVectorClass<AbstractClass *> AnimPtrTracker;
-extern DynamicVectorClass<AbstractClass *> FactoryPtrTracker;
-extern DynamicVectorClass<AbstractClass *> EventActionPtrTracker;
-extern DynamicVectorClass<AbstractClass *> WaypointPathPtrTracker;
-extern DynamicVectorClass<AbstractClass *> TeamPtrTracker;
-extern DynamicVectorClass<AbstractClass *> HousePtrTracker;
-extern DynamicVectorClass<AbstractClass *> NeuronPtrTracker;
+extern DynamicVectorClass<AbstractClass *> ObjectClassTracker;
+extern DynamicVectorClass<AbstractClass *> AbstractTypeClassTracker;
+extern DynamicVectorClass<AbstractClass *> TagClassTracker;
+extern DynamicVectorClass<AbstractClass *> TriggerClassTracker;
+extern DynamicVectorClass<AbstractClass *> AnimTracker;
+extern DynamicVectorClass<AbstractClass *> FactoryClassTracker;
+extern DynamicVectorClass<AbstractClass *> EventActionTracker;
+extern DynamicVectorClass<AbstractClass *> WaypointPathClassTracker;
+extern DynamicVectorClass<AbstractClass *> TeamClassTracker;
+extern DynamicVectorClass<AbstractClass *> HouseTracker;
+extern DynamicVectorClass<AbstractClass *> NeuronTracker;
 
-extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
+extern DynamicVectorClass<AbstractClass *> ObjectsToDeleteList;

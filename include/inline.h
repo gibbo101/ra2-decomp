@@ -11,7 +11,7 @@
 #include "sun.h"
 
 extern Cell const							AdjacentCell[FACING_COUNT];
-extern Point2D const						AdjacentPoint[FACING_COUNT];
+extern Point2D const						AdjacentPoints[FACING_COUNT];
 
 inline LEPTON Cell_To_Lepton(int cell_distance)
 {
@@ -116,7 +116,7 @@ inline DirType Direction(Point2D const & coord1, Point2D const & coord2)
 
 inline Coord Adjacent_Cell(Coord const & coord, FacingType dir)
 {
-	return(coord + AdjacentPoint[(int)dir & 0x07]);
+	return(coord + AdjacentPoints[(int)dir & 0x07]);
 }
 
 inline Coord Adjacent_Cell(Coord const & coord, Dir256 dir)

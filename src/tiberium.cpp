@@ -91,14 +91,14 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	HeapID = (TiberiumType)Tiberiums.Count();
 	Tiberiums.Add(this);
 	Debris.Clear();
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00721880
 TiberiumClass::~TiberiumClass(void)
 {
 	Detach_This_From_All(this);
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	Tiberiums.Delete(this);
 
 	delete [] SpreadNodes;

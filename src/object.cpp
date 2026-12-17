@@ -112,9 +112,9 @@ ObjectClass::ObjectClass(void) :
 	AmbientSoundController.Init();
 	CustomSoundController.Init();
 	Objects.Add(this);
-	ObjectPtrTracker.Add(this);
-	AbstractTypePtrTracker.Add(this);
-	TagPtrTracker.Add(this);
+	ObjectClassTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
+	TagClassTracker.Add(this);
 	AbstractFlags |= 2;
 }
 
@@ -130,11 +130,11 @@ ObjectClass::~ObjectClass(void)
 	if (AttachedBomb != NULL) {
 		AttachedBomb->Disarm();
 	}
-	ObjectsToDelete.Delete(this);
+	ObjectsToDeleteList.Delete(this);
 	Objects.Delete(this);
-	ObjectPtrTracker.Delete(this);
-	AbstractTypePtrTracker.Delete(this);
-	TagPtrTracker.Delete(this);
+	ObjectClassTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
+	TagClassTracker.Delete(this);
 	Next = NULL;
 	IsActive = false;
 	AmbientSoundController.Stop();
@@ -1304,7 +1304,7 @@ void ObjectClass::Delete_Me(void)
 	Detach_This_From_All(this, true);
 	Limbo();
 	IsActive = false;
-	ObjectsToDelete.Add(this);
+	ObjectsToDeleteList.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x005F6690

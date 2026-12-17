@@ -128,7 +128,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	DebrisMaximums.Clear();
 
 	Warheads.Add(this);
-	AbstractTypePtrTracker.Add(this);
+	AbstractTypeClassTracker.Add(this);
 
 	for (ArmorType armor = ARMOR_FIRST; armor < ARMOR_COUNT; armor++) {
 		Modifier[armor] = 1;
@@ -148,7 +148,7 @@ WarheadTypeClass::~WarheadTypeClass(void)
 {
 	Detach_This_From_All(this, true);
 	Warheads.Delete(this);
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x0075D3A0

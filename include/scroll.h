@@ -51,6 +51,6 @@ class ScrollClass: public TabClass
 
 		void Scroll_AI(void);
 
-		void Scroll_Edge(Point2D const & point);
+		void Auto_Scroll(Point2D const & point);
 		void Scroll_Coast(Point2D const & point);
 };

@@ -16,12 +16,12 @@
 #include <cstring>
 #include <cctype>
 
-char DAT_0089ED18[1024];
-char DAT_0089F118[1024];
+char QPEncodedOutputBuffer[1024];
+char QPDecodedOutputBuffer[1024];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 #include "dbgprint.h"
 void __fastcall SendPublicGameopts(char const * text);
-char DAT_0089F5D8[128];
+char IniStringBuffer[128];
 
 char __fastcall Hex_Digit(int nibble);
 void __fastcall FUN_0049B7E0(MPlayerScoreType * stats, bool second);
@@ -72,7 +72,7 @@ static inline int HexValue(char c)
 // _$E71
 // SYNTHETIC: GAMEMD 0x0049B420 SYMBOL
 // _$E69
-CoopCampSource_0049E4F0 DAT_0089F518;
+CoopCampSource_0049E4F0 CoopCampaigns;
 
 #include "stringtable.h"
 #include "scenario.h"
@@ -103,22 +103,22 @@ char * __fastcall Quoted_Printable_Encode(char const * text)
 	int i = 0;
 	for (; *p && i < 0x3fd; i++, p++) {
 		if (!isalnum(*p)) {
-			DAT_0089ED18[i++] = '=';
+			QPEncodedOutputBuffer[i++] = '=';
 			int hi = *p >> 4;
-			DAT_0089ED18[i++] = Hex_Digit(hi);
-			DAT_0089ED18[i] = Hex_Digit(*p & 0xf);
+			QPEncodedOutputBuffer[i++] = Hex_Digit(hi);
+			QPEncodedOutputBuffer[i] = Hex_Digit(*p & 0xf);
 		} else {
-			DAT_0089ED18[i] = *p;
+			QPEncodedOutputBuffer[i] = *p;
 		}
 	}
-	DAT_0089ED18[i] = 0;
-	return DAT_0089ED18;
+	QPEncodedOutputBuffer[i] = 0;
+	return QPEncodedOutputBuffer;
 }
 
 // FUNCTION: GAMEMD 0x0049B540
 char * __fastcall FUN_0049B540(char const * text)
 {
-	char * out = DAT_0089F118;
+	char * out = QPDecodedOutputBuffer;
 	for (; *text; text++, out++) {
 		if (*text == '=') {
 			if (!text[1]) {
@@ -137,7 +137,7 @@ char * __fastcall FUN_0049B540(char const * text)
 		}
 	}
 	*out = 0;
-	return DAT_0089F118;
+	return QPDecodedOutputBuffer;
 }
 
 // FUNCTION: GAMEMD 0x0049B610
@@ -438,15 +438,15 @@ bool CoopCampaignClass::FUN_0049C0D0(void)
 	Score2 = ini.Get_Int(section, "Score2", 0);
 	Time = ini.Get_Int(section, "Time", 0);
 	campaign = CampaignType;
-	if (!DAT_0089F518.Loaded) {
-		DAT_0089F518.FUN_0049DB00();
+	if (!CoopCampaigns.Loaded) {
+		CoopCampaigns.FUN_0049DB00();
 	}
-	if (campaign < 0 || campaign >= DAT_0089F518.EntryCount) {
+	if (campaign < 0 || campaign >= CoopCampaigns.EntryCount) {
 		ItemCount = 0;
 		return false;
 	}
 	{
-	CoopCampEntry * entry = &DAT_0089F518.Entries[campaign];
+	CoopCampEntry * entry = &CoopCampaigns.Entries[campaign];
 	ItemCount = entry->MapCount;
 	Items = (void **)operator new(entry->MapCount << 2);
 	for (int n = 0; n < ItemCount; n++) {
@@ -464,7 +464,7 @@ bool CoopCampaignClass::FUN_0049C5A0(void)
 {
 	if (!Field6C || !Name[0] || !Map[0]) return false;
 	CoopCampEntry * entry;
-	if (!DAT_0089F518.FUN_0049E3B0(CampaignType, &entry)) return false;
+	if (!CoopCampaigns.FUN_0049E3B0(CampaignType, &entry)) return false;
 	if (ItemCount == CurrentMap) return true;
 	{
 		char section[100];
@@ -516,9 +516,9 @@ bool CoopCampaignClass::FUN_0049C5A0(void)
 // FUNCTION: GAMEMD 0x0049CAF0
 bool CoopCampaignClass::FUN_0049CAF0(int index)
 {
-	if (!DAT_0089F518.Loaded) DAT_0089F518.FUN_0049DB00();
-	if (index < 0 || index >= DAT_0089F518.EntryCount) return false;
-	CoopCampEntry * entry = &DAT_0089F518.Entries[index];
+	if (!CoopCampaigns.Loaded) CoopCampaigns.FUN_0049DB00();
+	if (index < 0 || index >= CoopCampaigns.EntryCount) return false;
+	CoopCampEntry * entry = &CoopCampaigns.Entries[index];
 	Field6C = true;
 	CurrentMap = -1;
 	Kills1 = 0;
@@ -570,9 +570,9 @@ bool CoopCampaignClass::Add_Score(int index, int time, MPlayerScoreType first, M
 // FUNCTION: GAMEMD 0x0049CCF0
 bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
 {
-	if (!DAT_0089F518.Loaded) DAT_0089F518.FUN_0049DB00();
-	if (index >= 0 && index < DAT_0089F518.EntryCount) {
-		CoopCampEntry * entry = &DAT_0089F518.Entries[index];
+	if (!CoopCampaigns.Loaded) CoopCampaigns.FUN_0049DB00();
+	if (index >= 0 && index < CoopCampaigns.EntryCount) {
+		CoopCampEntry * entry = &CoopCampaigns.Entries[index];
 		CurrentMap = -1;
 		Kills1 = 0;
 		Kills2 = 0;
@@ -598,7 +598,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 		CurrentMap = 0;
 		if (name) {
 			char const * text = name;
-			char * out = DAT_0089F118;
+			char * out = QPDecodedOutputBuffer;
 			for (; *text; text++, out++) {
 				if (*text == '=') {
 					if (!text[1]) break;
@@ -613,12 +613,12 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 				} else *out = *text;
 			}
 			*out = 0;
-			strcpy(Name, DAT_0089F118);
+			strcpy(Name, QPDecodedOutputBuffer);
 		}
 		else Name[0] = 0;
 		if (map) {
 			char const * text = map;
-			char * out = DAT_0089F118;
+			char * out = QPDecodedOutputBuffer;
 			for (; *text; text++, out++) {
 				if (*text == '=') {
 					if (!text[1]) break;
@@ -633,7 +633,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 				} else *out = *text;
 			}
 			*out = 0;
-			strcpy(Map, DAT_0089F118);
+			strcpy(Map, QPDecodedOutputBuffer);
 		}
 		else Map[0] = 0;
 		DebugString("@@@@ SetCampaignInfo saw campaign_type %d\n", CampaignType);
@@ -736,7 +736,7 @@ bool CoopCampaignClass::Send_Campaign_Options(void)
 		return false;
 	}
 	CoopCampEntry * entry;
-	if (!DAT_0089F518.FUN_0049E3B0(CampaignType, &entry)) {
+	if (!CoopCampaigns.FUN_0049E3B0(CampaignType, &entry)) {
 		return false;
 	}
 	char line[0x190];
@@ -812,28 +812,28 @@ void CoopCampSource_0049E4F0::FUN_0049DB00(void)
 				}
 				Ini.Get_String("Campaigns", name, NULL, section, 0x80);
 				int maps = Ini.Get_Int(section, "NumberOfCampaignMaps", 0);
-				if (Ini.Get_String(section, "CampaignName", NULL, DAT_0089F5D8, 0x80)) {
+				if (Ini.Get_String(section, "CampaignName", NULL, IniStringBuffer, 0x80)) {
 #line 1048 "D:\\ra2mdpost\\coopcamp.cpp"
-					wchar_t const * title = StringTable::LoadString(DAT_0089F5D8, NULL, __FILE__, __LINE__);
+					wchar_t const * title = StringTable::LoadString(IniStringBuffer, NULL, __FILE__, __LINE__);
 					Entries[i].Title = new wchar_t[0x81];
 					if (Entries[i].Title) {
 						wcscpy(Entries[i].Title, title);
 					}
 				}
-				Ini.Get_String(section, "CampaignLoadScreen", NULL, DAT_0089F5D8, 0x80);
-				Entries[i].Text44 = DAT_0089F5D8;
-				Ini.Get_String(section, "CampaignLoadScreenPallet", NULL, DAT_0089F5D8, 0x80);
-				Entries[i].Text48 = DAT_0089F5D8;
-				Ini.Get_String(section, "CampaignAI", "Easy", DAT_0089F5D8, 0x80);
-				Entries[i].Extra = new char[strlen(DAT_0089F5D8) + 1];
-				strcpy(Entries[i].Extra, DAT_0089F5D8);
+				Ini.Get_String(section, "CampaignLoadScreen", NULL, IniStringBuffer, 0x80);
+				Entries[i].Text44 = IniStringBuffer;
+				Ini.Get_String(section, "CampaignLoadScreenPallet", NULL, IniStringBuffer, 0x80);
+				Entries[i].Text48 = IniStringBuffer;
+				Ini.Get_String(section, "CampaignAI", "Easy", IniStringBuffer, 0x80);
+				Entries[i].Extra = new char[strlen(IniStringBuffer) + 1];
+				strcpy(Entries[i].Extra, IniStringBuffer);
 				Entries[i].Index = i;
 				Entries[i].MapCount = (char)maps;
 				Entries[i].Names = new char[maps * 0x30c];
 				for (int j = 1; j < maps + 1; j++) {
 					sprintf(key, "Map%d", j);
-					if (Ini.Get_String(section, key, NULL, DAT_0089F5D8, 0x80)) {
-						char * tok = strtok(DAT_0089F5D8, ",");
+					if (Ini.Get_String(section, key, NULL, IniStringBuffer, 0x80)) {
+						char * tok = strtok(IniStringBuffer, ",");
 						if (tok) {
 							strcpy(&Entries[i].Names[(j - 1) * 0x30c], tok);
 						}
@@ -852,8 +852,8 @@ void CoopCampSource_0049E4F0::FUN_0049DB00(void)
 					}
 					Entries[i].ListA.Add(list);
 					sprintf(key, "%s%d", "CampaignPlayer", j);
-					if (Ini.Get_String(section, key, NULL, DAT_0089F5D8, 0x80)) {
-						char * tok = strtok(DAT_0089F5D8, ",");
+					if (Ini.Get_String(section, key, NULL, IniStringBuffer, 0x80)) {
+						char * tok = strtok(IniStringBuffer, ",");
 						if (tok) {
 							char * s = new char[strlen(tok) + 1];
 							strcpy(s, tok);
@@ -871,8 +871,8 @@ void CoopCampSource_0049E4F0::FUN_0049DB00(void)
 					}
 					Entries[i].ListB.Add(list);
 					sprintf(key, "%s%d", "CampaignEnemy", j);
-					if (Ini.Get_String(section, key, NULL, DAT_0089F5D8, 0x80)) {
-						char * tok = strtok(DAT_0089F5D8, ",");
+					if (Ini.Get_String(section, key, NULL, IniStringBuffer, 0x80)) {
+						char * tok = strtok(IniStringBuffer, ",");
 						if (tok) {
 							char * s = new char[strlen(tok) + 1];
 							strcpy(s, tok);

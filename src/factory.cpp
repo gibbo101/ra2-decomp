@@ -69,7 +69,7 @@ FactoryClass::FactoryClass(void) :
 	Factories.Add(this);
 	StageClass::Set_Rate(0);
 	StageClass::Set_Stage(0);
-	ObjectPtrTracker.Add(this);
+	ObjectClassTracker.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x004C9A10
@@ -80,7 +80,7 @@ FactoryClass::~FactoryClass(void)
 	if (GameActive) {
 		Abandon();
 	}
-	ObjectPtrTracker.Delete(this);
+	ObjectClassTracker.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x004C9B20

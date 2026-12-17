@@ -161,7 +161,7 @@ VoxelAnimClass::~VoxelAnimClass(void)
 	Audio4.EndLooping();
 	Audio3.FUN_00405C00();
 	Audio4.FUN_00405C00();
-	AbstractTypePtrTracker.Delete(this);
+	AbstractTypeClassTracker.Delete(this);
 	Class = NULL;
 }
 
@@ -224,7 +224,7 @@ void VoxelAnimClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) cons
 	}
 
 	matrix = BounceClass::Get_Matrix();
-	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, VoxelLightSource);
+	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, VoxelLightingVector);
 	VoxelDrawSystem::Reset();
 	VoxelDrawSystem::Prep_For_Object(voxlib, Class->VoxelIndex, 0, VoxelCameraMatrix * matrix);
 
