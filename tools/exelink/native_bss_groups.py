@@ -60,7 +60,6 @@ RUNS = {
     "multiplayerteam2.obj": (8, 88, 0x00ABFE80, 0x00ABFE90),
     "netdlg.obj": (24, 96, 0x00ABFF38, 0x00ABFF10),
     "nullmgr.obj": (8, 168, 0x00AC12F0, 0x00AC1300),
-    "objtype.obj": (0, 80, 0x00AC1440, 0x00AC13D8),
     "options.obj": (24, 88, 0x00AC14D8, 0x00AC14C8),
     "ownrdraw.obj": (872, 12136, 0x00AC48D4, 0x00AC4898, 0x00AC48C0),
     "parasite.obj": (0, 120, 0x00AC4960, 0x00AC4930),

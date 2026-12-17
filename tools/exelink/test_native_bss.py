@@ -141,7 +141,7 @@ class NativeBSSTests(unittest.TestCase):
                 bad[owner] = [(va, width + 1, name)] + rows[1:]
                 self.assertEqual(stage_dialog_span(inputs, root, bad), inputs)
 
-    def test_native_spotlight_offsets_are_checked_without_staging(self):
+    def test_native_object_type_and_spotlight_offsets_are_checked_without_staging(self):
         from native_bss import stage_dialog_span
 
         with TemporaryDirectory() as temp:
@@ -149,7 +149,7 @@ class NativeBSSTests(unittest.TestCase):
             staged = root / "retail-bss"
             staged.mkdir()
             inputs = []
-            for name, size in (("nullmgr", None), ("object", 132), ("objtype", None),
+            for name, size in (("nullmgr", None), ("object", 132), ("objtype", 188),
                                ("obscure", 0), ("options", 124), ("overlay", 212),
                                ("overtype", 140), ("ovrlight", 452), ("ownrdraw", None)):
                 path = (staged if size is None else root) / (name + ".obj")
@@ -162,9 +162,16 @@ class NativeBSSTests(unittest.TestCase):
             fields = [("_maps", 32), ("_RECT_NONE", 328), ("_mmx", 448)]
             light.write_bytes(self.dialog_object(fields, 452))
             entries = {light.name: [(0xAC1678 + offset, 4, name) for name, offset in fields]}
+            types = inputs[2]
+            members = [("_RECT_NONE", 8), ("_types", 72), ("_flag", 187)]
+            types.write_bytes(self.dialog_object(members, 188))
+            entries[types.name] = [(0xAC13D0 + offset, 1, name) for name, offset in members]
             result = stage_dialog_span(inputs, root, entries, extended=True)
             self.assertIsNot(result, inputs)
             self.assertEqual(result, inputs)
+            types.write_bytes(self.dialog_object(members[:-1] + [("_flag", 186)], 188))
+            self.assertIs(stage_dialog_span(inputs, root, entries, extended=True), inputs)
+            types.write_bytes(self.dialog_object(members, 188))
             light.write_bytes(self.dialog_object(fields[:-1] + [("_mmx", 444)], 452))
             self.assertIs(stage_dialog_span(inputs, root, entries, extended=True), inputs)
 

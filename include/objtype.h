@@ -133,5 +133,5 @@ class ObjectTypeClass : public AbstractTypeClass
 
 		static void const * TalkBubbleShapes;
 
-		static DynamicVectorClass<ObjectTypeClass *> ObjectTypes;
+		static DynamicVectorClass<ObjectTypeClass *> ObjTypeList;
 };

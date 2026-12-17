@@ -1532,7 +1532,7 @@ address,name,symbol,evidence
 0x008A0E88,ElectricBoltSet,?ElectricBoltSet@@3V?$DynamicVectorClass@PAVEBolt@@@@A,Matched initializer _$E93 in src/ebolt.cpp initializes it; 39 references in 5 matched functions agree
 0x0089ECF8,ConvertClass::Drawers,?Drawers@ConvertClass@@2V?$DynamicVectorClass@PAVConvertClass@@@@A,Matched initializer _$E26 in src/convert.cpp initializes it; src/convert.cpp .bss places all 3 referenced symbols at one offset from the exe's; 37 references in 6 matched functions agree
 0x00AA0118,IonBlastClass::IonBlasts,?IonBlasts@IonBlastClass@@2V?$DynamicVectorClass@PAVIonBlastClass@@@@A,Matched initializer _$E133 in src/ionblast.cpp initializes it; 35 references in 7 matched functions agree
-0x00AC1418,ObjectTypeClass::ObjectTypes,?ObjectTypes@ObjectTypeClass@@2V?$DynamicVectorClass@PAVObjectTypeClass@@@@A,Matched initializer _$E87 in src/objtype.cpp initializes it; 35 references in 6 matched functions agree
+0x00AC1418,ObjectTypeClass::ObjTypeList,?ObjTypeList@ObjectTypeClass@@2V?$DynamicVectorClass@PAVObjectTypeClass@@@@A,Matched initializer _$E88 in src/objtype.cpp initializes it; 35 references in 6 matched functions agree
 0x0087F750,IsometricTiles,?IsometricTiles@@3V?$DynamicVectorClass@PAVIsometricTileClass@@@@A,34 references across 2 translation units agree on this base; matched initializer _$E44 in src/_isotile.cpp initializes it
 0x00A8B1E0,Smudges,?Smudges@@3V?$DynamicVectorClass@PAVSmudgeClass@@@@A,34 references across 2 translation units agree on this base; matched initializer _$E142 in src/globals.cpp initializes it
 0x00B0C1C0,CommandBarStatics::Buttons,?Buttons@CommandBarStatics@@2PAVShapeButtonClass@@A,Matched initializer _$E112 in src/tab.cpp initializes it; 34 references in 13 matched functions agree
@@ -4238,7 +4238,7 @@ address,name,symbol,evidence
 0x00AC13F8,RADIANS_60,src/objtype.cpp::_RADIANS_60,Matched initializer _$E14 in src/objtype.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC13D0,ANGLE_90,src/objtype.cpp::_ANGLE_90,Matched initializer _$E17 in src/objtype.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC13E8,CELL_NONE,src/objtype.cpp::_CELL_NONE,Matched initializer _$E32 in src/objtype.cpp initializes it; 2 references in 1 matched function agree
-0x00AC1470,$S89,src/objtype.cpp::_$S89,Matched initializer _$E87 in src/objtype.cpp initializes it; 2 references in 1 matched function agree
+0x00AC1470,$S89,src/objtype.cpp::_$S89,Matched initializer _$E88 in src/objtype.cpp initializes it; 2 references in 1 matched function agree
 0x00AC1500,MAP_PIXEL_SIZE,src/options.cpp::_MAP_PIXEL_SIZE,Matched initializer _$E5 in src/options.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC14B8,RADIANS_60,src/options.cpp::_RADIANS_60,Matched initializer _$E14 in src/options.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC1490,ANGLE_90,src/options.cpp::_ANGLE_90,Matched initializer _$E17 in src/options.cpp initializes it; 2 references in 2 matched functions agree

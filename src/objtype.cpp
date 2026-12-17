@@ -13,7 +13,6 @@
 #include "_rules.h"
 #include "_theater.h"
 #include "aircraft.h"
-#include "airctype.h"
 #include "building.h"
 #include "builtype.h"
 #include "ccfile.h"
@@ -26,6 +25,7 @@
 #include "unittype.h"
 #include "vector.h"
 #include "voc.h"
+#include "filesystem.h"
 #include "rawfile.h"
 #include "data.h"
 #include "techtype.h"
@@ -59,20 +59,21 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F6FD0 SYMBOL
 // _$E41
-bool DAT_00AC1488;
-bool DAT_00AC1489;
-bool DAT_00AC148A;
-bool DAT_00AC148B;
 
-struct FileSystem {
-	static void const * LoadFile(char const * name, bool flag);
-};
+void const * ObjectTypeClass::SelectShapes = 0;
+void const * ObjectTypeClass::PipShapes = 0;
+void const * ObjectTypeClass::Pip2Shapes = 0;
+void const * ObjectTypeClass::TalkBubbleShapes = 0;
+bool DAT_00AC1488 = false;
+bool DAT_00AC1489 = false;
+bool DAT_00AC148A = false;
+bool DAT_00AC148B = false;
 
 // SYNTHETIC: GAMEMD 0x005F6FF0 SYMBOL
-// _$E90
+// _$E91
 // SYNTHETIC: GAMEMD 0x005F7030 SYMBOL
-// _$E87
-DynamicVectorClass<ObjectTypeClass *> ObjectTypeClass::ObjectTypes;
+// _$E88
+DynamicVectorClass<ObjectTypeClass *> ObjectTypeClass::ObjTypeList;
 
 // FUNCTION: GAMEMD 0x005F7090
 ObjectTypeClass::ObjectTypeClass(char const * ininame) :
@@ -112,7 +113,7 @@ ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	GraphicName = IniName;
 	TStringID<24> alpha = TStringID<24>("");
 	AlphaGraphicName = alpha;
-	ObjectTypes.Add(this);
+	ObjTypeList.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x005F7320
@@ -132,7 +133,7 @@ ObjectTypeClass::ObjectTypeClass(NoInitClass const & x) :
 // FUNCTION: GAMEMD 0x005F7400
 ObjectTypeClass::~ObjectTypeClass(void)
 {
-	ObjectTypes.Delete(this);
+	ObjTypeList.Delete(this);
 	if (ImageAllocated && ImageData != NULL) {
 		delete [] (char *)ImageData;
 		ImageData = NULL;
@@ -185,7 +186,7 @@ Cell const * ObjectTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x005F76A0 SYMBOL
-// _$E93
+// _$E94
 // FUNCTION: GAMEMD 0x005F76B0
 void ObjectTypeClass::One_Time(void)
 {
@@ -869,9 +870,9 @@ HRESULT STDMETHODCALLTYPE ObjectTypeClass::GetSizeMax(ULARGE_INTEGER *pcbSize)
 // FUNCTION: GAMEMD 0x005F9990
 ObjectTypeClass const * ObjectTypeClass::From_Name(char const * name)
 {
-	for (int classid = 0; classid < ObjectTypes.Count(); classid++) {
-		if (stricmp(ObjectTypes[classid]->IniName, name) == 0) {
-			return(ObjectTypes[classid]);
+	for (int classid = 0; classid < ObjTypeList.Count(); classid++) {
+		if (stricmp(ObjTypeList[classid]->IniName, name) == 0) {
+			return(ObjTypeList[classid]);
 		}
 	}
 	return(NULL);
@@ -880,8 +881,8 @@ ObjectTypeClass const * ObjectTypeClass::From_Name(char const * name)
 // FUNCTION: GAMEMD 0x005F99E0
 void ObjectTypeClass::Clear_Voxel_Indexes(void)
 {
-	for (int classid = 0; classid < ObjectTypes.Count(); classid++) {
-		ObjectTypes[classid]->Clear_Voxel_Index();
+	for (int classid = 0; classid < ObjTypeList.Count(); classid++) {
+		ObjTypeList[classid]->Clear_Voxel_Index();
 	}
 
 	VoxelStaticBuffer.Reset();
@@ -919,8 +920,3 @@ void ObjectTypeClass::Clear_Voxel_Indexes(void)
 // ??_G?$VectorClass@PAVObjectTypeClass@@@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x005F9E30
 // ??_G?$DynamicVectorClass@PAVObjectTypeClass@@@@UAEPAXI@Z
-
-void const * ObjectTypeClass::SelectShapes;
-void const * ObjectTypeClass::PipShapes;
-void const * ObjectTypeClass::Pip2Shapes;
-void const * ObjectTypeClass::TalkBubbleShapes;

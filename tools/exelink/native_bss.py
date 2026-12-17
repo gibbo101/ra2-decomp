@@ -1106,8 +1106,10 @@ def stage_dialog_span(objects, out, by_owner, *, extended=False):
         return objects
     # The spotlight table now ends at 452. The next 8-byte boundary
     # supplies the remaining four bytes before OwnerDraw.
+    native = {"objtype.obj": 0xAC13D0, "ovrlight.obj": 0xAC1678} if extended else {}
+    type_size = 188 if extended else None
     light_size = 452 if extended else None
-    for path, size in zip(span, (None, 132, None, 0, 124, 212, 140, light_size, None)):
+    for path, size in zip(span, (None, 132, type_size, 0, 124, 212, 140, light_size, None)):
         if size is None:
             continue
         raw = path.read_bytes()
@@ -1118,17 +1120,17 @@ def stage_dialog_span(objects, out, by_owner, *, extended=False):
     pending = {}
     for path in paths:
         raw = path.read_bytes()
-        if extended and path.name == "ovrlight.obj":
-            # VC6 supplies the spotlight offsets. Check every binding in place.
+        if path.name in native:
+            # VC6 supplies these offsets. Check every binding in place.
             obj = CoffObject(raw)
             block, = (s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT)
             actual = sorted((s.value, normal_name(s.name)) for s in obj.symbols
                             if s.section == block.number and s.name != ".bss")
-            bindings = sorted((va - 0xAC1678, name) for va, _, name in by_owner.get(path.name, ()))
+            bindings = sorted((va - native[path.name], name) for va, _, name in by_owner.get(path.name, ()))
             if not actual or actual != bindings:
                 return objects
             continue
-        if extended and path.name in ("nullmgr.obj", "objtype.obj", "ownrdraw.obj"):
+        if extended and path.name in ("nullmgr.obj", "ownrdraw.obj"):
             # The complete extents have already been validated by stage_blocks.
             if not path.is_relative_to(out / "retail-bss"):
                 return objects
@@ -1402,7 +1404,6 @@ FULL_BLOCKS = {
     "init.obj": (0xA8F2E0, 0xA8F7D9, 1265),
     "ion.obj": (0xA9F9A8, 0xA9FAD2, 308),
     "nullmgr.obj": (0xAC1270, 0xAC1348, 212),
-    "objtype.obj": (0xAC13D0, 0xAC148C, 200),
 }
 
 
