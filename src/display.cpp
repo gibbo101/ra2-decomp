@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "_mixfile.h"
+#include "xstraw.h"
 #include "rect.h"
 #include "geometry.h"
 #include "display.h"
@@ -68,7 +69,6 @@
 #include "vox.h"
 #include "waypoint.h"
 #include "xpipe.h"
-#include "xstraw.h"
 #include "zbuffer.h"
 #include "color.hh"
 #include "super.hh"
