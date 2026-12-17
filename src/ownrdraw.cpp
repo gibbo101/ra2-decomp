@@ -12697,7 +12697,7 @@ bool __fastcall FUN_006242B0(HWND control)
 // TEMPLATE: GAMEMD 0x00624760
 // ?getPointer@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@QAEDAAPAUHWND__@@PAPAUWinData@OwnerDraw@@@Z
 
-// SYNTHETIC: GAMEMD 0x006247D0
+// FUNCTION: GAMEMD 0x006247D0
 // ??0CellData@OwnerDraw@@QAE@ABU01@@Z
 
 // TEMPLATE: GAMEMD 0x00624810
@@ -12745,7 +12745,7 @@ bool __fastcall FUN_006242B0(HWND control)
 // TEMPLATE: GAMEMD 0x00625830
 // ?shrink@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@AAEXXZ
 
-// SYNTHETIC: GAMEMD 0x006255F0
+// FUNCTION: GAMEMD 0x006255F0
 // ??0ColumnData@OwnerDraw@@QAE@AAU01@@Z
 
 // TEMPLATE: GAMEMD 0x006258E0
