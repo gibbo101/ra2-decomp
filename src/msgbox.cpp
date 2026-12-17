@@ -28,10 +28,6 @@ namespace UI {
 bool On_WM_MOVING(HWND window, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Message_Box_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall Message_Box_On_WM_COMMAND(HWND window, int id, int control, int notify_code);
-int FUN_00ABFC18;
-int FUN_00ABFC1C;
-int FUN_00ABFC20;
-int FUN_00ABFC24;
 
 // FUNCTION: GAMEMD 0x005D3490
 int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t const * b2txt, wchar_t const * b3txt, bool preserve)

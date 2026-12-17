@@ -60,6 +60,7 @@
 #include "color.hh"
 #include <cmath>
 
+int DAT_0083F8C0 = 2;
 bool SidebarClass::IsToBlitSidebar;
 
 // SYNTHETIC: GAMEMD 0x006A4A00 SYMBOL
@@ -314,8 +315,8 @@ inline ColorScheme * Color_Of(HouseClass * house)
 Ladder * __fastcall FUN_0077DA50(wchar_t const * name);
 
 extern Rect __fastcall FUN_0072AD90(void);
-extern int SidebarWidth;
-extern int DAT_007F5BFC;
+extern const int SidebarWidth;
+extern const int DAT_007F5BFC;
 extern int DAT_00B0B508;
 extern int DAT_00B0B50C;
 extern int DAT_00B0B510;
@@ -2993,15 +2994,6 @@ void SidebarClass::StripClass::FUN_006AC740(int id, int frames)
 
 // SYNTHETIC: GAMEMD 0x006AC890
 // ??_EBuildType@StripClass@SidebarClass@@QAEPAXI@Z
-
-int DAT_007F5BE0 = 640;
-int DAT_007F5BE4 = 800;
-int WideScreenThreshold = 1024;
-int DAT_007F5BEC = 480;
-int DAT_007F5BF0 = 600;
-int DAT_007F5BF4 = 768;
-int SidebarWidth = 168;
-int DAT_007F5BFC = 32;
 
 bool SidebarClass::IsToEraseSidebarMouse = false;
 

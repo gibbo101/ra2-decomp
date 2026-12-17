@@ -149,7 +149,3 @@ int PKey::Decrypt(void const * source, int slen, void * dest) const
 
 // TEMPLATE: GAMEMD 0x00632C40
 // ?Increment@RemainderTable@?$Int@$0EA@@@QAEXG@Z
-
-template<> int Int<64>::Error = 0;
-template<> bool Int<64>::Carry = false;
-template<> bool Int<64>::Borrow = false;

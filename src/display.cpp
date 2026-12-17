@@ -4,6 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_mixfile.h"
+#include "xstraw.h"
 #include "rect.h"
 #include "geometry.h"
 #include "display.h"
@@ -12,7 +14,6 @@
 #include "_convert.h"
 #include "_keyboar.h"
 #include "_map.h"
-#include "_mixfile.h"
 #include "_palette.h"
 #include "_rect.h"
 #include "_rtti.h"
@@ -68,7 +69,6 @@
 #include "vox.h"
 #include "waypoint.h"
 #include "xpipe.h"
-#include "xstraw.h"
 #include "zbuffer.h"
 #include "color.hh"
 #include "super.hh"
@@ -2436,6 +2436,8 @@ void DisplayClass::Write_INI(CCINIClass & ini)
 	}
 	AlternateSurface->Unlock();
 }
+
+extern int const DAT_007E6058 = 5;
 
 // FUNCTION: GAMEMD 0x004ADA30
 int DisplayClass::Stash_Map_State(void * stash, int)

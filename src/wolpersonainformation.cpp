@@ -654,20 +654,17 @@ void PlayerProfile::AddDisconnects(int delta)
 	}
 }
 
-extern char DAT_00889F64[];
-extern wchar_t DAT_00887734[];
-
 // FUNCTION: GAMEMD 0x0077A8D0
 void __fastcall FUN_0077A8D0(HWND dialog, bool clearBadge)
 {
 	HWND item;
 	if (clearBadge) {
 		HWND badge = GetDlgItem(dialog, 0x628);
-		SendMessageA(badge, 0x4b4, 0, (LPARAM)DAT_00889F64);
+		SendMessageA(badge, 0x4b4, 0, (LPARAM)"");
 		InvalidateRect(badge, NULL, 0);
 	}
 	item = GetDlgItem(dialog, 0x6ef);
-	SendMessageA(item, 0x4b2, 0, (LPARAM)DAT_00887734);
+	SendMessageA(item, 0x4b2, 0, (LPARAM)L"");
 	WideWstring unknown(StringTable::LoadString("GUI:UnknownStats", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x37c));
 	item = GetDlgItem(dialog, 0x6f0);
 	SendMessageA(item, 0x4b2, 0, (LPARAM)unknown.text());
@@ -795,7 +792,7 @@ void PlayerProfile::FUN_0077A9F0(HWND dialog, Wstring const * name, bool update)
 		Profile_Text(dialog, 0x6EF, title);
 		delete [] title;
 	} else {
-		Profile_Text(dialog, 0x6EF, DAT_00887734);
+		Profile_Text(dialog, 0x6EF, L"");
 	}
 
 	wchar_t * text = new wchar_t[

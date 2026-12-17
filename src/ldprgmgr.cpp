@@ -50,10 +50,10 @@
 extern int VideoModeWidth;
 extern int VideoModeHeight;
 
-extern int DAT_007F5BE0;
-extern int DAT_007F5BE4;
-extern int DAT_007F5BEC;
-extern int DAT_007F5BF0;
+extern const int DAT_007F5BE0;
+extern const int DAT_007F5BE4;
+extern const int DAT_007F5BEC;
+extern const int DAT_007F5BF0;
 extern PKey FastKey;
 
 void __fastcall FUN_0072B460(void);

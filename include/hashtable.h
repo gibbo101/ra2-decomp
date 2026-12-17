@@ -9,7 +9,7 @@
 template<typename K, typename V>
 struct HashObject {
 		HashObject(void) {}
-		HashObject(K const & key, V const & value) : Key(key), Value(value) {}
+		HashObject(K const & key, V const & value);
 		HashObject(HashObject const & that) : Key(that.Key), Value(that.Value) {}
 
 		bool operator!=(const HashObject & that) const { return(Key != that.Key); }
@@ -21,6 +21,9 @@ struct HashObject {
 
 		V Value;
 };
+
+template<typename K, typename V>
+inline HashObject<K, V>::HashObject(K const & key, V const & value) : Key(key), Value(value) {}
 
 struct HashIterator
 {
@@ -49,7 +52,13 @@ class HashTableClass
 		bool Add_Object(ObjectType const & o, bool head);
 
 		bool Get(const K & key, V & out);
-		bool Remove_Object(const K & key, const V & value);
+		bool Remove_Object(const K & key, const V & value)
+		{
+			BucketType * bucket = &Buckets[key.Hash()];
+			ObjectType a(key, value);
+
+			return(bucket->Delete(a));
+		}
 
 		void Destroy(void);
 		void Clear(void);
@@ -163,15 +172,6 @@ inline bool HashTableClass<K, V>::Get(const K & key, V & out)
 	}
 
 	return(false);
-}
-
-template<typename K, typename V>
-inline bool HashTableClass<K, V>::Remove_Object(const K & key, const V & value)
-{
-	BucketType * bucket = &Buckets[key.Hash()];
-	ObjectType a(key, value);
-
-	return(bucket->Delete(a));
 }
 
 template<typename K, typename V>

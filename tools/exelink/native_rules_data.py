@@ -3,10 +3,12 @@
 
 import struct
 
-from coffgen import REL_DIR32, SCN_LNK_COMDAT
+from collections import defaultdict
+from coff import CoffObject
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, read_symbols
 from hybrid import Retail
 from native_comdats import reorder
-from native_filename_pools import literals
+from native_sections import replace_section, section_by_name, section_symbols
 from place_reconstructed import Object
 import paths
 
@@ -30,17 +32,6 @@ def c_string(read, address, limit):
     return value[:end + 1]
 
 
-def section_symbols(obj, section):
-    definition = obj.section_definition(section)
-    return {s.index: s for s in obj.coff.symbols
-            if s.section == section.number and s.index != definition.index}
-
-
-def section_by_name(obj, name):
-    section, = [s for s in obj.coff.sections if s.name == name and s.data and not s.flags & SCN_LNK_COMDAT]
-    return section
-
-
 def pointer_string(obj, section, offset, reference):
     if (reference.type != REL_DIR32 or reference.offset != offset
             or section.data[offset:offset + POINTER_SIZE] != bytes(POINTER_SIZE)):
@@ -52,12 +43,45 @@ def pointer_string(obj, section, offset, reference):
     return c_string(lambda a, n: payload[a:a + n], literal.value, len(payload) - literal.value)
 
 
-def replace_section(obj, section, payload, relocations):
-    slot = section.number - 1
-    obj.data[slot] = bytes(payload)
-    obj.relocations[slot] = relocations
-    record = obj.section_definition(section).index + 1
-    struct.pack_into("<IH", obj.records[record], 0, len(payload), len(relocations))
+WRITABLE_STRING = 0xC0301040  # Four-byte-aligned writable COMDAT.
+ASSOCIATIVE = 5
+
+
+def literals(raw):
+    obj = CoffObject(raw)
+    table, = struct.unpack_from("<I", raw, 8)
+    sections = defaultdict(list)
+    dependents = set()
+    for record in read_symbols(raw):
+        index, name, value, number, storage, auxiliary = record
+        if number <= 0:
+            continue
+        sections[number].append(record)
+        if (value == 0 and storage == CLASS_STATIC and auxiliary == 1
+                and name == obj.sections[number - 1].name):
+            aux_at = table + 18 * (index + 1)
+            if raw[aux_at + 14] == ASSOCIATIVE:
+                dependents.add(struct.unpack_from("<h", raw, aux_at + 12)[0])
+
+    refs = {r.symbol for sec in obj.sections for r in sec.relocs}
+    found = {}
+    for sec in obj.sections:
+        if (sec.name != ".data" or sec.flags != WRITABLE_STRING or not sec.data
+                or sec.relocs or sec.number in dependents or len(sections[sec.number]) != 2):
+            continue
+        definition, symbol = sorted(sections[sec.number], key=lambda r: r[4] == CLASS_EXTERNAL)
+        def_idx, def_name, def_value, _, storage, aux = definition
+        sym_idx, name, value, _, cls, sym_aux = symbol
+        def_aux = table + 18 * (def_idx + 1)
+        header = 20 + 40 * (sec.number - 1)
+        if ((def_name, def_value, storage, aux) != (".data", 0, CLASS_STATIC, 1)
+                or cls != CLASS_EXTERNAL or value or sym_aux or not name.startswith("??_C@")
+                or raw[def_aux + 14] != COMDAT_ANY or def_idx in refs
+                or struct.unpack_from("<H", raw, header + 34)[0]
+                or obj.by_index[sym_idx].type):
+            continue
+        found[sec.number] = (name, sym_idx, def_aux, sec.data)
+    return found
 
 
 def order_land_names(raw, read):

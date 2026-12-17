@@ -20,6 +20,8 @@
 #include "queue.h"
 #include "wsproto.h"
 
+static char DAT_008399EC[] = "mphmd.exe";
+
 // SYNTHETIC: GAMEMD 0x006635F0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00663620 SYMBOL
@@ -256,7 +258,7 @@ bool OwnerTalkClass::Start_Router(unsigned char * ip)
 			DebugString("Session.PacketRouterAddressTranslate = %s\n", Session.PacketRouterAddressTranslate.As_String(0));
 		}
 	}
-	int result = CreateProcess("mphmd.exe", command, NULL, NULL, FALSE, 0x200, NULL, NULL, &startup, &process);
+	int result = CreateProcess(DAT_008399EC, command, NULL, NULL, FALSE, 0x200, NULL, NULL, &startup, &process);
 	if (!result) {
 		DebugString("CreateProcess failed with error %d, %s\n", GetLastError(), result);
 	} else {

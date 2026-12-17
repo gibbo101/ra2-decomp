@@ -62,6 +62,9 @@ void __fastcall FUN_0053E420(HWND window);
 void __fastcall StreamerThreadFlush(void);
 
 static char ExceptionText[EH_BUFFER_SIZE];
+unsigned int ExceptionReturnStack;
+unsigned int ExceptionReturnAddress;
+unsigned int ExceptionReturnFrame;
 int ExceptionRecursions = -1;
 bool UnusedEHBool = true;
 
@@ -406,7 +409,7 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	int cpu_type = 5;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx, NULL, 0);
-	wsprintf(scrap, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", "Not available");
+	wsprintf(scrap, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", &VendorID);
 	Add_Txt(scrap);
 
 	Add_Txt("\r\nDetails:\r\n");

@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "firewall.h"
 #include "rect.h"
 #include "fastmath.h"
+#include "firewall.h"
 #include "geometry.h"
 #include "netshare.h"
 #include "_rules.h"
@@ -20,15 +20,14 @@
 #include "ipxmgr.h"
 #include "language\language.h"
 #include "lzopipe.h"
-#include "lzostraw.h"
 #include "mapgen.h"
+#include "lzostraw.h"
 #include "modemhst.h"
 #include "netdlg.h"
 #include "netdlg2.h"
-#include "newmenu.h"
 #include "nulldlg.h"
+#include "newmenu.h"
 #include "nullmgr.h"
-#include "ownrdraw.h"
 #include "rules.h"
 #include "scenario.h"
 #include "sendfile.h"
@@ -38,6 +37,7 @@
 #include "windlg.h"
 #include "wolapi\wolapi.h"
 #include "wonline.h"
+#include "ownrdraw.h"
 #include "worlddom.h"
 #include "wstring.h"
 #include "xpipe.h"
@@ -868,7 +868,6 @@ void FUN_005E3AB0(void)
 
 extern bool g_PlayingNetGame;
 extern int g_GameStarted;
-extern wchar_t DAT_00887734[];
 extern NodeNameType * LobbyOpenEntry;
 extern NodeNameType * LobbyClosedEntry;
 extern NodeNameType * LobbyEasyAIEntry;
@@ -1315,7 +1314,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 		bool same_scenario = true;
 		char * scenario_description = strtok(NULL, ",");
-		WideWstring description = (Session.Type == GAME_INTERNET && FUN_0077CF40()) ? WideWstring(DAT_00887734) : Wide_From_7_Bit(scenario_description);
+		WideWstring description = (Session.Type == GAME_INTERNET && FUN_0077CF40()) ? WideWstring(L"") : Wide_From_7_Bit(scenario_description);
 
 		token = strtok(NULL, ",");
 		int old_max = Session.ScenarioMaxPlayers;

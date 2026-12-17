@@ -89,7 +89,7 @@ struct YRVectorData
 	int CapacityIncrement;
 };
 
-class TechnoClass : public RadioClass
+class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 {
 		typedef RadioClass BASECLASS;
 
@@ -97,9 +97,6 @@ class TechnoClass : public RadioClass
 		enum {
 			RAILGUN_STEPS = 50,
 		};
-
-		FlasherClass Flashing;
-		StageClass Animation;
 
 		CargoClass Cargo;
 		TechnoClass * Transporter;

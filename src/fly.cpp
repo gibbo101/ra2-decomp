@@ -70,6 +70,10 @@
 // SYNTHETIC: GAMEMD 0x004CC980 SYMBOL
 // _$E52
 
+extern int const DAT_007E89D8 = 16;
+extern int const DAT_007E89DC = 16;
+extern int const DAT_007E89E0 = 6;
+
 // FUNCTION: GAMEMD 0x004CC9A0
 FlyLocomotionClass::FlyLocomotionClass(void) :
 	BASECLASS(),
@@ -707,7 +711,8 @@ bool FlyLocomotionClass::Process_Landing(void)
 	if (LinkedTo->TClass->IsDropship) {
 		if (height == 0) {
 			if (LinkedTo->PitchAngle > 0) {
-				LinkedTo->PitchAngle = MAX(0.0, LinkedTo->PitchAngle - 0.02);
+				static const double _dropship_pitch_rate = 0.02;
+				LinkedTo->PitchAngle = MAX(0, LinkedTo->PitchAngle - _dropship_pitch_rate);
 			}
 		}
 		TargetSpeed = 0;

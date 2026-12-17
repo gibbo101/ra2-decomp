@@ -231,7 +231,7 @@ void TabClass::DisposeOfArt(void)
 }
 
 #include "scenario.h"
-Rect * DAT_00B0FC58;
+extern Rect * DAT_00B0FC58;
 int DAT_00B0CD38;
 int DAT_00B0CB50;
 int DAT_00B0CD10;
@@ -321,7 +321,7 @@ bool TabClass::Activate(int control)
 
 
 extern Rect * DAT_00B0FC58;
-extern int DAT_007F5BFC;
+extern const int DAT_007F5BFC;
 extern int AttackMoveCommandIndex;
 extern int BeaconCommandIndex;
 extern int CheerCommandIndex;

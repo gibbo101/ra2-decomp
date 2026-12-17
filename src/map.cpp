@@ -5,14 +5,19 @@
 
 #include "always.h"
 #include "rect.h"
-#include "_rect.h"
+#include "coord.h"
 #include "geometry.h"
+#include "_rect.h"
+#include "zone.hh"
 #include "astar.h"
+#include "hashtable.h"
+#include "cell.h"
 #include "houstype.h"
 #include "map.h"
 #include "_alpha.h"
 #include "_map.h"
 #include "_rtti.h"
+#include "house.h"
 #include "_rules.h"
 #include "_tactica.h"
 #include "_zbuffer.h"
@@ -20,13 +25,10 @@
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
-#include "cell.h"
 #include "conquer.h"
 #include "dbgprint.h"
 #include "foot.h"
 #include "globals.h"
-#include "hashtable.h"
-#include "house.h"
 #include "incdec.h"
 #include "inline.h"
 #include "isotype.h"
@@ -11210,20 +11212,6 @@ void __fastcall FUN_00588AC0(MapClass * map)
 
 // TEMPLATE: GAMEMD 0x00589E20
 // ?Add_Object@?$HashTableClass@IUSubzoneConnectionStruct@@@@QAE_NHABU?$HashObject@IUSubzoneConnectionStruct@@@@@Z
-inline bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(int bucket_index, ObjectType const & object)
-{
-	BucketType & bucket = Buckets[bucket_index];
-
-	ObjectType * obj = &bucket[0];
-	for (int index = bucket.Count() - 1; index >= 0; index--) {
-		if ((unsigned int &)object == (unsigned int &)*obj) {
-			return(false);
-		}
-		obj++;
-	}
-	bucket.Add(object);
-	return(true);
-}
 
 // TEMPLATE: GAMEMD 0x00589EB0
 // ??8?$VectorClass@W4PassabilityType@@@@UBE_NABV0@@Z
@@ -11275,15 +11263,8 @@ inline bool HashTableClass<unsigned int, SubzoneConnectionStruct>::Add_Object(in
 // SYNTHETIC: GAMEMD 0x0058A470
 // ??_G?$VectorClass@USubzoneTrackingStruct@@@@UAEPAXI@Z
 
-// FUNCTION: GAMEMD 0x0058A500
-inline SubzoneTrackingStruct & SubzoneTrackingStruct::operator=(const SubzoneTrackingStruct & that)
-{
-	Connections = that.Connections;
-	ParentSubzoneID = that.ParentSubzoneID;
-	Passability = that.Passability;
-	ThreatRegion = that.ThreatRegion;
-	return(*this);
-}
+// SYNTHETIC: GAMEMD 0x0058A500
+// SubzoneTrackingStruct::operator=
 
 // SYNTHETIC: GAMEMD 0x0058A5B0
 // ??_G?$DynamicVectorClass@USubzoneTrackingStruct@@@@UAEPAXI@Z

@@ -4,15 +4,15 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 #pragma once
 
+class CCINIClass;
+class OverlayTypeClass;
+
 #include "isun.h"
 #include "object.h"
 #include "vector.h"
 
 #include "overlay.hh"
 #include "tiberium.hh"
-
-class CCINIClass;
-class OverlayTypeClass;
 
 class OverlayClass : public ObjectClass
 {

@@ -82,6 +82,8 @@ LEPTON ParticleClass::GasWindY[FACING_COUNT] = { -2, -2, 0, 2, 2, 2, 0, -2 };
 // _$E38
 // SYNTHETIC: GAMEMD 0x0062B5C0 SYMBOL
 // _$E41
+extern int const DAT_007EF910 = 50;
+
 // FUNCTION: GAMEMD 0x0062B5E0
 ParticleClass::ParticleClass(ParticleTypeClass const * type, Coord const & origin, Coord const & target, ParticleSystemClass * partsys) :
 	Class(type),

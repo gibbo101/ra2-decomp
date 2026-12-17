@@ -58,16 +58,16 @@ class OrderProbeTests(unittest.TestCase):
             self.assertEqual(retail[1], previous[1])
             self.assertEqual(grouped, build.grouped_profile("*", sources))
 
-    def test_retail_profile_keeps_observer_functions_in_comdats(self):
+    def test_retail_profile_groups_megawealth_and_observer(self):
         import build
         import paths
 
-        sources = [paths.ROOT / "src" / name for name in ("a.cpp", "mpobserver.cpp", "c.asm")]
+        sources = [paths.ROOT / "src" / name for name in ("mpmegawealth.cpp", "mpobserver.cpp", "c.asm")]
         retail, selected = build.grouped_profile(None, sources, retail_text=True)
         grouped, all_cpp = build.grouped_profile("*", sources)
-        self.assertEqual(selected, {"src/a.cpp"})
-        self.assertEqual(all_cpp, {"src/a.cpp", "src/mpobserver.cpp"})
-        self.assertNotEqual(retail, grouped)
+        self.assertEqual(selected, {"src/mpmegawealth.cpp", "src/mpobserver.cpp"})
+        self.assertEqual(selected, all_cpp)
+        self.assertEqual(retail, grouped)
         self.assertNotEqual(retail, paths.OBJDIR)
 
     def test_grouped_flags_invalidate_both_object_profiles(self):

@@ -5,8 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "globals.h"
 #include "geometry.h"
+#include "globals.h"
 #include "overtype.h"
 #include "bullet.h"
 #include "_convert.h"
@@ -79,7 +79,7 @@ extern DynamicVectorClass<BulletClass *> Bullets;
 // SYNTHETIC: GAMEMD 0x004662A0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x004662C0 SYMBOL
-// _$E41
+// _$E46
 DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
 
 double DAT_0081AEF8 = 100.0;

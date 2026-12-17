@@ -9,11 +9,11 @@
 #include "_bench.h"
 #include "_command.h"
 #include "_convert.h"
+#include "_mixfile.h"
 #include "_font.h"
 #include "_keyboar.h"
 #include "_logic.h"
 #include "_map.h"
-#include "_mixfile.h"
 #include "_palette.h"
 #include "_pk.h"
 #include "_rand.h"
@@ -28,6 +28,7 @@
 #include "_voxel.h"
 #include "abstract.h"
 #include "addon.h"
+#include "ccfile.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "alphashp.h"
@@ -39,7 +40,6 @@
 #include "bullet.h"
 #include "bullettype.h"
 #include "campaign.h"
-#include "ccfile.h"
 #include "cctooltip.h"
 #include "cd.h"
 #include "cdcntrl.h"
@@ -49,6 +49,7 @@
 #include "data.h"
 #include "dbgprint.h"
 #include "dialog.h"
+#include "draw.h"
 #include "dsaudio.h"
 #include "dsurface.h"
 #include "egos.h"
@@ -108,6 +109,7 @@
 #include "skirmish.h"
 #include "smudtype.h"
 #include "stimer.h"
+#include <atlbase.h>
 #undef LoadString
 #include "stringtable.h"
 #include "tactical.h"
@@ -224,9 +226,9 @@ void __fastcall FUN_007510D0(INIClass & ini);
 void __fastcall FUN_00753000(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
-namespace Game { bool bVideoBackBuffer = true; }
-int AudioAllowed = 1;
-ShapeSet const * DAT_00B0BCF0;
+namespace Game { extern bool bVideoBackBuffer; }
+extern int AudioAllowed;
+extern ShapeSet const * DAT_00B0BCF0;
 extern bool DAT_00B0BCF4;
 
 static bool Bootstrap(void);
@@ -1773,7 +1775,7 @@ int AudioRecordingMode;
 extern unsigned char DAT_0089E3A0;
 namespace Game { extern unsigned char EnableMPSyncDebug; }
 extern bool DAT_00A8EDDC;
-int DAT_00B77E18;
+extern int DAT_00B77E18;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
 extern bool DAT_00A8ED64;
@@ -2176,8 +2178,9 @@ bool Init_Secondary_Mixfiles(void)
 	if (DAT_00884E18 != NULL) {
 		delete DAT_00884E18;
 	}
-	DAT_00884E18 = new MFCD("GENERMD.MIX", &FastKey);
-	DAT_00884E18->Cache();
+	MFCD * mix = new MFCD("GENERMD.MIX", &FastKey);
+	DAT_00884E18 = mix;
+	mix->Cache();
 	if (DAT_00884E14 != NULL) {
 		delete DAT_00884E14;
 	}
@@ -2368,7 +2371,6 @@ static bool Init_One_Time_Systems(void)
 }
 
 #include "bitfont.h"
-#include "draw.h"
 
 
 

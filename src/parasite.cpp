@@ -54,7 +54,7 @@
 // SYNTHETIC: GAMEMD 0x00629150 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00629170 SYMBOL
-// _$E41
+// _$E46
 // SYNTHETIC: GAMEMD 0x00629190 SYMBOL
 // _$E122
 // SYNTHETIC: GAMEMD 0x006291D0 SYMBOL
@@ -188,8 +188,8 @@ bool ParasiteClass::UpdateGrapple(void)
 			return true;
 		}
 		if (GrappleAnim != NULL) {
-			GrappleAnim->Animation.Set_Rate(128);
-			GrappleAnim->Animation.Set_Stage(GrappleAnimFrame + base + dir.As_Dir8() * 10);
+			GrappleAnim->Set_Rate(128);
+			GrappleAnim->Set_Stage(GrappleAnimFrame + base + dir.As_Dir8() * 10);
 		}
 	}
 	return false;

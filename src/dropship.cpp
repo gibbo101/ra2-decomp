@@ -4,18 +4,17 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_keyboar.h"
 #include "ccrand.h"
 #include "geometry.h"
-#include "dropship.h"
-#include "_alpha.h"
-#include "_keyboar.h"
 #include "_surface.h"
+#include "_alpha.h"
 #include "_zbuffer.h"
 #include "bsurface.h"
 #include "ccfile.h"
 #include "conquer.h"
-#include "convert.h"
 #include "dialog.h"
+#include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
 #include "fastmath.h"
@@ -25,6 +24,7 @@
 #include "keyboard.h"
 #include "misc.h"
 #include "scenario.h"
+#include "dropship.h"
 #include "scheme.h"
 #include "shapebtn.h"
 #include "stimer.h"
@@ -971,8 +971,8 @@ void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoi
 	static const int _width = 110;
 	static const int _height = 15;
 
-	static wchar_t cost_text[40];
-	static wchar_t max_text[40];
+	static wchar_t cost_text[16];
+	static wchar_t max_text[16];
 
 	TextPrintType type = TextPrintType(TPF_6PT_GRAD|TPF_FULLSHADOW);
 	if (center) {

@@ -27,10 +27,22 @@ class DiscreteDistributionClass
 
 		typedef DistributionObject<T *> DIST_OBJ;
 
-		DiscreteDistributionClass(void);
+		DiscreteDistributionClass(void)
+		{
+			Clear();
+		}
+
 		~DiscreteDistributionClass(void) {}
 
-		void Add(T * obj, unsigned int weight);
+		void Add(T * obj, unsigned int weight)
+		{
+			DIST_OBJ entry;
+			entry.Object = obj;
+			entry.Weight = weight;
+			Objects.Add(entry);
+			TotalWeight += weight;
+		}
+
 		void Clear(void);
 		int Count(void) const {return(Objects.Count());};
 		T * Sample(void);
@@ -45,24 +57,6 @@ class DiscreteDistributionClass
 		// The sum of every candidate's weight: the upper bound a sample is picked from.
 		unsigned int TotalWeight;
 };
-
-
-template<typename T>
-inline DiscreteDistributionClass<T>::DiscreteDistributionClass(void)
-{
-	Clear();
-}
-
-
-template<typename T>
-inline void DiscreteDistributionClass<T>::Add(T * obj, unsigned int weight)
-{
-	DIST_OBJ entry;
-	entry.Object = obj;
-	entry.Weight = weight;
-	Objects.Add(entry);
-	TotalWeight += weight;
-}
 
 
 template<typename T>

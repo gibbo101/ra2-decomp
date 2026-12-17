@@ -5,7 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "vector.h"
 #include "geometry.h"
+#include "rect.h"
 #include "builtype.h"
 #include "_map.h"
 #include "_mixfile.h"
@@ -795,7 +797,6 @@ bool BuildingTypeClass::FUN_0045F1D0(ShapeSet const ** shape, int * frame)
 	return(false);
 }
 
-extern char DAT_00889F64[];
 void FUN_005F96B0(char * name, TheaterType theater);
 
 // FUNCTION: GAMEMD 0x0045F230
@@ -828,7 +829,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		}
 	}
 
-	ArtINI.Get_String(Graphic_Name(), "DeployingAnim", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "DeployingAnim", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -841,7 +842,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		}
 	}
 
-	ArtINI.Get_String(Graphic_Name(), "RoofDeployingAnim", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "RoofDeployingAnim", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -854,7 +855,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		}
 	}
 
-	ArtINI.Get_String(Graphic_Name(), "DoorAnim", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "DoorAnim", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -865,7 +866,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		}
 	}
 
-	ArtINI.Get_String(Graphic_Name(), "UnderDoorAnim", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "UnderDoorAnim", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -879,7 +880,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 	}
 
 	Free_Rubble();
-	ArtINI.Get_String(Graphic_Name(), "Rubble", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "Rubble", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -891,7 +892,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		}
 	}
 
-	ArtINI.Get_String(Graphic_Name(), "UnderRoofDoorAnim", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "UnderRoofDoorAnim", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -904,7 +905,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		}
 	}
 
-	ArtINI.Get_String(Graphic_Name(), "SpecialZOverlay", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "SpecialZOverlay", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -915,7 +916,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 		}
 	}
 
-	ArtINI.Get_String(Graphic_Name(), "BibShape", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "BibShape", "", buffer, sizeof(buffer));
 	if (strlen(buffer) != 0) {
 		_makepath(fullname, NULL, NULL, buffer, ".SHP");
 		FUN_005F96B0(fullname, theater);
@@ -929,7 +930,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 	}
 
 	char ext[16];
-	ArtINI.Get_String(Graphic_Name(), "Image", DAT_00889F64, buffer, sizeof(buffer));
+	ArtINI.Get_String(Graphic_Name(), "Image", "", buffer, sizeof(buffer));
 	if (IsTheater && theater != THEATER_NONE) {
 		strcpy(ext, Theaters[theater].Suffix);
 	} else {

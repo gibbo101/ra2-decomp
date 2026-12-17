@@ -9,13 +9,7 @@
 #include "win.h"
 #include "xsurface.h"
 
-enum DSurfaceColorMode {
-	COLORMODE_INVALID = -1,
-	COLORMODE_555,
-	COLORMODE_556,
-	COLORMODE_565,
-	COLORMODE_655,
-};
+#include "colormode.hh"
 
 class DSurface : public XSurface
 {

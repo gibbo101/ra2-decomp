@@ -16,7 +16,7 @@
 
 extern int DAT_00AA05B8, DAT_00AA05BC, DAT_00AA05C0, DAT_00AA05C4;
 extern int DAT_00AA05B8, DAT_00AA05BC, DAT_00AA05C0, DAT_00AA05C4;
-int DAT_00841F3C = 1237;
+extern int DAT_00841F3C;
 #include "ownertalk.h"
 #include "geometry.h"
 

@@ -455,8 +455,6 @@ BeaconClass * BeaconManagerClass::FindSelected(int house)
 }
 
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
-extern char DAT_00889F64[];
-
 #pragma pack(push, 1)
 struct BeaconPacket {
 	int Command;
@@ -568,7 +566,7 @@ void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id,
 		if (message) {
 			wcsncpy(packet.Text, message, 128);
 		} else {
-			wcscpy(packet.Text, Narrow_To_Wide(DAT_00889F64));
+			wcscpy(packet.Text, Narrow_To_Wide(""));
 		}
 		packet.House = (char)PlayerPtr->HeapID;
 		packet.ID = 0xff;

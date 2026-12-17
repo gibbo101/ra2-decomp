@@ -4,7 +4,7 @@
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, section_alignment, set_alignment
 from hybrid import Retail
-from implib import DATA_RW4, _coff
+from implib import DATA_RW4, _coff, _Names, _sym
 import paths
 
 
@@ -13,10 +13,6 @@ TABLE = 0x0084F084
 TABLE_END = 0x008750C4
 CODEC = 0x008758C4
 
-# The same two ranges bracket the tables in base RA2 1.001. Their original
-# declarations are unknown. Neither interval has a verified runtime reference.
-PREFIX = b"\x01" + bytes(2059)
-SUFFIX = bytes(2048)
 TABLE_SYMBOLS = {
     "_sin_tab": 0,
     "_asin_tab": 40976,
@@ -37,15 +33,50 @@ def plain_data(obj):
     return section
 
 
+def storage_sections(obj):
+    """VC6 puts the explicit zero array in .bss. Both ranges are file-backed in the CD."""
+    blocks = {}
+    for section in obj.sections:
+        if not section.data or section.name == ".drectve" or section.name.startswith(".debug$"):
+            continue
+        if section.relocs or section.flags & SCN_LNK_COMDAT:
+            return None
+        labels = [s for s in obj.symbols if s.section == section.number and s.name != section.name]
+        if len(labels) != 1:
+            return None
+        label, = labels
+        if (label.storage != STORAGE_EXTERNAL or label.type or label.value or label.name in blocks
+                or section.name not in (".data", ".bss")):
+            return None
+        blocks[label.name] = section.data
+    if {name: len(data) for name, data in blocks.items()} != {
+            "_DAT_0084E878": TABLE - BEGIN, "_DAT_008750C4": CODEC - TABLE_END}:
+        return None
+    return blocks
+
+
+def data_object(name, payload):
+    names = _Names()
+    symbol = _sym(names, name, 0, 1, STORAGE_EXTERNAL)
+    return _coff([(".data", DATA_RW4, payload, [])], [symbol], bytes(names.table))
+
+
 def stage(objects, out):
     """Write two ordinary data contributions around an already ordered table object."""
-    indexes = [i for i, path in enumerate(objects) if path.name == "fastmathtab.obj"]
+    storage = [path for path in objects if path.name == "fastmathdata.obj"]
+    if len(storage) != 1:
+        return objects
+    blocks = storage_sections(CoffObject(storage[0].read_bytes()))
+    if blocks is None:
+        return objects
+    ordered = [path for path in objects if path != storage[0]]
+    indexes = [i for i, path in enumerate(ordered) if path.name == "fastmathtab.obj"]
     if len(indexes) != 1 or not paths.RETAIL.is_file():
         return objects
     index, = indexes
-    if index + 1 == len(objects) or objects[index + 1].name != "olsosdec.obj":
+    if index + 1 == len(ordered) or ordered[index + 1].name != "olsosdec.obj":
         return objects
-    table_path, codec_path = objects[index:index + 2]
+    table_path, codec_path = ordered[index:index + 2]
     raw = table_path.read_bytes()
     table = CoffObject(raw)
     codec_raw = codec_path.read_bytes()
@@ -65,9 +96,9 @@ def stage(objects, out):
         return objects
 
     retail = Retail(paths.RETAIL)
-    if (retail.fill(BEGIN, TABLE - BEGIN) != PREFIX
+    if (retail.fill(BEGIN, TABLE - BEGIN) != blocks["_DAT_0084E878"]
             or retail.fill(TABLE, TABLE_END - TABLE) != section.data
-            or retail.fill(TABLE_END, CODEC - TABLE_END) != SUFFIX
+            or retail.fill(TABLE_END, CODEC - TABLE_END) != blocks["_DAT_008750C4"]
             or retail.fill(CODEC, len(following.data)) != following.data):
         return objects
 
@@ -75,9 +106,9 @@ def stage(objects, out):
     directory.mkdir(exist_ok=True)
     before, aligned, after = (directory / name for name in
                              ("prefix.obj", table_path.name, "suffix.obj"))
-    before.write_bytes(_coff([(".data", DATA_RW4, PREFIX, [])], []))
+    before.write_bytes(data_object("_DAT_0084E878", blocks["_DAT_0084E878"]))
     # The original tables begin at 4 mod 16. Keep the compiled data, symbols
     # and debug records and lower only this contribution's alignment.
     aligned.write_bytes(set_alignment(raw, section.number, 4))
-    after.write_bytes(_coff([(".data", DATA_RW4, SUFFIX, [])], []))
-    return [*objects[:index], before, aligned, after, *objects[index + 1:]]
+    after.write_bytes(data_object("_DAT_008750C4", blocks["_DAT_008750C4"]))
+    return [*ordered[:index], before, aligned, after, *ordered[index + 1:]]

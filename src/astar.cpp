@@ -4,8 +4,8 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "astar.h"
 #include "_astar.h"
+#include "astar.h"
 #include "cell.h"
 #include "dbgprint.h"
 #include "foot.h"

@@ -8,6 +8,7 @@
 #include "data.h"
 #include "rect.h"
 #include "geometry.h"
+#include "ini.h"
 #include "terrtype.h"
 #include "_map.h"
 #include "_mixfile.h"

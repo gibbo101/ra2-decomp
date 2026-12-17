@@ -109,8 +109,6 @@ void Fill_Slots(void);
 void __fastcall DisplayGameopts(HWND window, int init);
 
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
-extern wchar_t DAT_00887734[];
-
 bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 void FUN_0058BC20(void);
@@ -135,7 +133,7 @@ void __fastcall FUN_005EDDE0(HWND window, bool flag);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 bool __fastcall FUN_005EE100(Wstring const & name);
-char DAT_00ABFF7C[SERIAL_MAX];
+char SerialNumber[SERIAL_MAX];
 extern wchar_t const * DAT_00AC117C;
 extern wchar_t const * DAT_00AC1180;
 extern wchar_t const * DAT_00AC1184;
@@ -185,9 +183,9 @@ void Net2DisplayUsers(void)
 }
 
 void __fastcall FUN_005EA3E0(HWND dialog, bool flag);
-int DAT_00AC01A0;
-int DAT_00AC01D0;
-int DAT_00AC01E0;
+int Net2_g_Col_Name;
+int Net2_g_Col_House;
+int Net2_g_Col_Accept;
 Surface * __fastcall FUN_004E3560(int index);
 bool __fastcall FUN_005E8740(int index);
 int __fastcall FUN_0060D320(HWND dialog);
@@ -290,15 +288,15 @@ void __fastcall _Net2DisplayUsers(bool x)
 			int color = PlayerColorTable[Session.Players[i]->Player.Color];
 			thecell.type = OwnerDraw::CellData::PRIMARY;
 			thecell.color = color;
-			thecell.hint.set(DAT_00887734);
-			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(DAT_00AC01A0, i), (LPARAM)&thecell);
+			thecell.hint.set(L"");
+			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(Net2_g_Col_Name, i), (LPARAM)&thecell);
 
 			thecell.type = OwnerDraw::CellData::SURFACE;
 			thecell.hint.set(hname);
 			thecell.surf = surf;
-			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(DAT_00AC01D0, i), (LPARAM)&thecell);
+			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(Net2_g_Col_House, i), (LPARAM)&thecell);
 
-			thecell.hint.set(DAT_00887734);
+			thecell.hint.set(L"");
 			thecell.type = OwnerDraw::CellData::SURFACE;
 			if (type == 2) {
 				thecell.surf = SurfaceCache.GetSurface("wolhost.pcx", NULL);
@@ -307,7 +305,7 @@ void __fastcall _Net2DisplayUsers(bool x)
 			} else {
 				thecell.type = OwnerDraw::CellData::INVALID;
 			}
-			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(DAT_00AC01E0, i), (LPARAM)&thecell);
+			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(Net2_g_Col_Accept, i), (LPARAM)&thecell);
 		}
 		if (Session.MPGameMode) {
 			Session.MPGameMode->vt_entry_78(win);
@@ -722,7 +720,7 @@ bool Net2Remote_Connect(void)
 	RulesClass::Load_Art_INI();
 	ArtID = RulesClass::Get_Art_Unique_ID();
 	AIID = RulesClass::Get_AI_Unique_ID();
-	Decrypt_Serial(DAT_00ABFF7C);
+	Decrypt_Serial(SerialNumber);
 
 	Ipx.Set_Timing(TIMER_SECOND / 2, (unsigned int)-1, 10 * TIMER_SECOND);
 
@@ -978,7 +976,7 @@ bool Net2Remote_Connect(void)
 				NodeNameType * who = new NodeNameType;
 				memset(who, 0, sizeof(*who));
 				wcscpy(who->Name, Narrow_To_Wide(Session.Handle));
-				strcpy(who->Player.Serial, DAT_00ABFF7C);
+				strcpy(who->Player.Serial, SerialNumber);
 				who->Set_Country(Session.Chosen_House());
 				who->Set_Color(Session.Chosen_Color());
 				who->Set_Start(-2);
@@ -1388,7 +1386,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		chat.Add(who);
 
 		NodeNameType * game = new NodeNameType;
-		wcscpy(game->Name, DAT_00887734);
+		wcscpy(game->Name, L"");
 		game->Game.IsOpen = 0;
 		game->Game.LastTime = 0;
 		Session.Games.Add(game);
@@ -1523,7 +1521,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		GetWindowRect(window, &rect);
 		pt.x -= rect.left;
 		pt.y -= rect.top;
-		wchar_t const * text = DAT_00887734;
+		wchar_t const * text = L"";
 		HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 		if (child) {
 			char const * label = OwnerDraw::GetTooltipStringLabel(window, child);
@@ -1570,7 +1568,7 @@ void __fastcall Send_Chat_Message(HWND window, int printcolor, int color)
 	text[111] = 0;
 	int len = wcslen(text);
 	input = GetDlgItem(window, 0x540);
-	SendMessage(input, 0x4b2, 0, (LPARAM)DAT_00887734);
+	SendMessage(input, 0x4b2, 0, (LPARAM)L"");
 	InvalidateRect(window, NULL, TRUE);
 
 	if (len > 2) {
@@ -1688,7 +1686,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		GetWindowRect(window, &rect);
 		pt.x -= rect.left;
 		pt.y -= rect.top;
-		wchar_t const * text = DAT_00887734;
+		wchar_t const * text = L"";
 		HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 		if (child) {
 			char const * label = OwnerDraw::GetTooltipStringLabel(window, child);
@@ -2078,7 +2076,7 @@ int __fastcall Request_To_Join(int index, char flag)
 	memset(&packet, 0, sizeof(GlobalPacketType));
 	packet.Command = NET_QUERY_JOIN;
 	strcpy(packet.Name, Session.Handle);
-	strcpy(packet.Serial, DAT_00ABFF7C);
+	strcpy(packet.Serial, SerialNumber);
 	packet.PlayerInfo.House = Session.Chosen_House();
 	packet.PlayerInfo.Color = Session.Chosen_Color();
 	packet.PlayerInfo.MinVersion = VerNum.Min_Version();
@@ -2238,7 +2236,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 
 		mypacket.Command = NET_ANSWER_PLAYER;
 		strcpy(mypacket.Name, Session.Handle);
-		strcpy(mypacket.Serial, DAT_00ABFF7C);
+		strcpy(mypacket.Serial, SerialNumber);
 		mypacket.PlayerInfo.House = Session.Chosen_House();
 		mypacket.PlayerInfo.Color = Session.Chosen_Color();
 		mypacket.PlayerInfo.NameCRC = Compute_Name_CRC_W(Session.GameName);
@@ -3019,7 +3017,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		GetWindowRect(window, &rect);
 		pt.x -= rect.left;
 		pt.y -= rect.top;
-		wchar_t const * text = DAT_00887734;
+		wchar_t const * text = L"";
 		HWND child = ChildWindowFromPointEx(window, pt, CWP_SKIPINVISIBLE);
 		if (child) {
 			char const * label = OwnerDraw::GetTooltipStringLabel(window, child);

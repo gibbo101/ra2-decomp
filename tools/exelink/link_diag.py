@@ -202,8 +202,8 @@ def pooled_string(section, definitions):
             and definitions[0].value == 0 and definitions[0].name.startswith("??_C@"))
 
 
-def readonly_definition(path):
-    """Name and size of a data-only object's single read-only definition, if proved by COFF."""
+def readonly_definitions(path):
+    """External offsets and extent of one read-only contribution in a data-only object."""
     from coff import CoffObject, STORAGE_EXTERNAL
 
     obj = CoffObject(path.read_bytes())
@@ -216,8 +216,8 @@ def readonly_definition(path):
     readonly = []
     for sec in sections:
         names = definitions[sec.number]
-        if sec.name == ".rdata" and len(names) == 1 and names[0].value == 0:
-            readonly.append((names[0].name, len(sec.data)))
+        if sec.name == ".rdata" and names:
+            readonly.append((sorted((symbol.value, symbol.name) for symbol in names), len(sec.data)))
         elif not pooled_string(sec, names):
             return None  # LINK pools the string COMDATs. Other contributions need their own evidence.
     return readonly[0] if len(readonly) == 1 else None
@@ -241,10 +241,16 @@ def order_readonly_objects(ordered, code_objects, placement):
     inserts = defaultdict(list)
     moved = set()
     for path in ordered:
-        if path in code_objects or len(spans[path]) != 1:
+        if path in code_objects or not spans[path]:
             continue
-        start, end, name = spans[path][0]
-        if readonly_definition(path) != (name, end - start):
+        # Require an exact cover, including every interior definition. A missing
+        # symbol or a stale size must not move a whole block of constants.
+        parts = sorted(spans[path])
+        if any(left[1] != right[0] for left, right in zip(parts, parts[1:])):
+            continue
+        start, end = parts[0][0], parts[-1][1]
+        offsets = [(lo - start, name) for lo, _, name in parts]
+        if readonly_definitions(path) != (offsets, end - start):
             continue
         if any(owner != path and a < end and b > start for a, b, owner in regions):
             continue
@@ -486,17 +492,11 @@ def stage_retail_inputs(objects, objdir, out, placement):
     """The objects in retail order, with each verified per-object code and data restoration staged."""
     import grouped_aliases
     import native_bss
-    import native_callbacks
+    import native_wol_bss
     import native_comdats
     import native_cpu_data
     import native_fastmath
-    import native_mapgen_literal
-    import native_readonly_data
-    import native_alphashape
     import native_readonly_literals
-    import native_startup
-    import native_stats_bss
-    import native_voc
     import retail_aliases
     import prepare
     from check import decorated_addresses
@@ -513,61 +513,27 @@ def stage_retail_inputs(objects, objdir, out, placement):
                                     decorated_addresses(), prior)
     prior += (out / "folded-aliases",)
     objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
-    prior += (out / "retail-aliases",)
-    objects = native_startup.stage(objects, objdir, out, rows, prior)
-    objects = native_callbacks.stage(objects, out, rows)
-    objects = native_voc.stage(objects, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
-    objects = native_cpu_data.stage(objects, out, read_retail)
+    compact = any(p.parent.name == "retail-wol-bss" and p.name == "wonline.obj" and
+                  native_wol_bss.has_complete_storage(p.read_bytes()) for p in objects)
+    objects = native_cpu_data.stage(objects, out, read_retail, compact=compact)
     objects = native_fastmath.stage(objects, out)
-    objects = native_stats_bss.stage(objects, out, placement)
-    objects = native_readonly_data.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)
-        objects = native_alphashape.stage(objects, out, rows, read_retail)
-        objects = native_mapgen_literal.stage(objects, out, rows, read_retail)
-        objects = native_readonly_literals.stage_tile_patch_weight(objects, out, rows, read_retail)
     return objects
 
 
 def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
-    import native_astar_data
-    import native_base_layout
-    import native_control_layout
-    import native_radar_layout
-    import native_empty_strings
-    from hybrid import Retail
-    import native_filename_pools
-    import native_guids
-    import native_inheritance
-    import native_network_ports
-    import native_rtti
     import native_rules_data
-    import native_scalar_data
-    import native_wol_data
+    import native_rtti
+    import native_astar_data
     import winasm_order
 
-    objects = native_guids.stage(objects, out)
-    objects = native_scalar_data.stage(objects, out)
     objects = native_rules_data.stage(objects, out)
-    objects = native_inheritance.stage(objects, out)
-    # Verify the Building and Foot RTTI records against the restored base classes.
     objects = native_rtti.stage(objects, out, placement)
     objects = native_astar_data.stage(objects, out)
-    objects = native_network_ports.stage(objects, out)
-    objects = native_filename_pools.stage(objects, out)
     rows = project_rows()
-    read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
-    objects = native_base_layout.stage(objects, out, rows, read_retail)
-    objects = native_wol_data.stage(objects, out, placement, rows)
-    if read_retail is not None:
-        objects = native_network_ports.stage_ipx(objects, out, read_retail)
-        objects = native_control_layout.stage(objects, out, rows, read_retail)
-        objects = native_radar_layout.stage(objects, out, rows, read_retail)
-    objects = native_empty_strings.stage(objects, out, placement, read_retail)
-    if read_retail is not None:
-        objects = native_guids.stage_browser(objects, out, read_retail)
     return winasm_order.stage(objects, objdir, out, rows)
 
 

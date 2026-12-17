@@ -1191,13 +1191,7 @@ SfxEntry::~SfxEntry(void)
 }
 
 // FUNCTION: GAMEMD 0x00690F30
-ScoreAnimClass::ScoreAnimClass(int x, int y, void const * data) :
-	XPos(x),
-	YPos(y),
-	Timer(0),
-	DataPtr(data)
-{
-}
+// ScoreAnimClass::ScoreAnimClass
 
 // FUNCTION: GAMEMD 0x00690F70
 // ScoreAnimClass::Stop

@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-extern const float DAT_007EAAE0;
 #include "audlist.h"
 #include "audmem.h"
 #include "rect.h"
@@ -28,7 +27,7 @@ extern const float DAT_007EAAE0;
 #include <string.h>
 #include <stdio.h>
 
-VocClass * __fastcall Audio_Event_Type_Find(char const * name);
+VocEvent * __fastcall Audio_Event_Type_Find(char const * name);
 struct SoundNode : ListNode
 {
 	AudioController Controller;
@@ -46,7 +45,7 @@ extern AudioMemoryPool * DAT_00B1D3A4;
 extern int Audio_Static_Sound_Count;
 extern int Audio_Static_Sound_Maximum;
 
-float __fastcall Volume_At(Coord const & coord, int * panning, VocClass * voc);
+float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc);
 AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
 int __fastcall Audio_Priority_From_Name(char const * name, int * priority);
 int __fastcall Audio_Control_Apply_Keyword(int * control, char const * name);
@@ -67,9 +66,7 @@ AudioMemoryPool * DAT_00B1D3A4;
 int Audio_Static_Sound_Count;
 int Audio_Static_Sound_Maximum;
 
-DynamicVectorClass<VocEntry *> VocArray;
-
-DynamicVectorClass<VocClass *> Vocs;
+DynamicVectorClass<VocClass *> VocArray;
 
 #include "_map.h"
 #include "cell.h"
@@ -111,7 +108,7 @@ void __fastcall AudioEventKill(AudioEvent * event);
 // _$E61
 
 // FUNCTION: GAMEMD 0x00750380
-VocEntry::VocEntry(char const * name)
+VocClass::VocClass(char const * name)
 {
 	Voc = NULL;
 	VocArray.Add(this);
@@ -119,13 +116,13 @@ VocEntry::VocEntry(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x007503F0
-VocEntry::~VocEntry(void)
+VocClass::~VocClass(void)
 {
 	VocArray.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x00750440
-bool VocEntry::Read_INI(INIClass & ini)
+bool VocClass::Read_INI(INIClass & ini)
 {
 	char buffer[2048];
 
@@ -141,7 +138,8 @@ bool VocEntry::Read_INI(INIClass & ini)
 		token = strtok(NULL, " \t\n");
 	}
 
-	float volume = ini.Get_Float(Name(), "Volume", DAT_008464B4) * DAT_007EAAE0;
+	float volume = ini.Get_Float(Name(), "Volume", DAT_008464B4);
+	volume /= 100.0f;
 	if (volume > 1.0) {
 		volume = 1.0f;
 	} else if (volume <= 0.0f) {
@@ -151,7 +149,8 @@ bool VocEntry::Read_INI(INIClass & ini)
 
 	Voc->Audio_Event_Type_Set_Percent(ini.Get_Int(Name(), "VShift", 0));
 
-	float minVolume = ini.Get_Float(Name(), "MinVolume", DAT_008464B8) * DAT_007EAAE0;
+	float minVolume = ini.Get_Float(Name(), "MinVolume", DAT_008464B8);
+	minVolume /= 100.0f;
 	if (minVolume > 1.0) {
 		minVolume = 1.0f;
 	} else if (minVolume <= 0.0f) {
@@ -231,7 +230,7 @@ void * VocClass::PlayGlobal(int voc, float volume, int panning, AudioController 
 		return NULL;
 	}
 
-	VocClass * type = NULL;
+	VocEvent * type = NULL;
 	if (voc >= 0 && voc < VocArray.Count()) {
 		type = VocArray[voc]->Voc;
 	}
@@ -273,7 +272,7 @@ void * VocClass::PlayAt(int voc, Coord const & coord, AudioController * controll
 	}
 
 	AudioEvent * event = NULL;
-	VocClass * type = NULL;
+	VocEvent * type = NULL;
 	if (voc >= 0 && voc < VocArray.Count()) {
 		type = VocArray[voc]->Voc;
 	}
@@ -314,7 +313,7 @@ void * VocClass::PlayAt(int voc, Coord const & coord, AudioController * controll
 }
 
 // FUNCTION: GAMEMD 0x00750AC0
-float __fastcall Volume_At(Coord const & coord, int * panning, VocClass * voc)
+float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc)
 {
 	*panning = 0;
 	float volume = 0.0f;
@@ -381,7 +380,7 @@ AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * cont
 	AudioEvent * event = NULL;
 	if (controller != NULL) {
 		event = controller->GetEvent();
-		VocClass * type = controller->GetEventType();
+		VocEvent * type = controller->GetEventType();
 		if (type != NULL) {
 			int panning;
 			float volume = Volume_At(coord, &panning, type);
@@ -446,7 +445,7 @@ void Sound_Service(void)
 			FUN_00750D40(node->Position, &node->Controller);
 		}
 		if (node->Controller.GetEvent() == NULL) {
-			VocClass * type = node->Controller.GetEventType();
+			VocEvent * type = node->Controller.GetEventType();
 			if (type == NULL || !type->Audio_Event_Type_Loops_Forever()) {
 				ListNodeRemove(node);
 				MemoryPoolReturnItem(DAT_00B1D3A4, node);
@@ -579,9 +578,9 @@ void FUN_007510D0(INIClass & ini)
 		for (int i = 0; i < count; i++) {
 			if (ini.Get_String("SoundList", ini.Get_Entry("SoundList", i), "", name, sizeof(name))) {
 				int index = VocClass::FindIndex(name);
-				VocEntry * entry;
+				VocClass * entry;
 				if (index == -1) {
-					entry = new VocEntry(name);
+					entry = new VocClass(name);
 				} else {
 					entry = VocArray[index];
 				}
@@ -595,7 +594,7 @@ void FUN_007510D0(INIClass & ini)
 void Free_Vocs(void)
 {
 	while (VocArray.Count() > 0) {
-		VocEntry * entry = VocArray[0];
+		VocClass * entry = VocArray[0];
 		if (entry != NULL) {
 			delete entry;
 		}
@@ -623,7 +622,7 @@ int __fastcall VocClass::FindIndex(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00751520
-VocEntry * __fastcall VocClass_From_Name(char const * name)
+VocClass * __fastcall VocClass_From_Name(char const * name)
 {
 	if (name != NULL && stricmp(name, "<none>") != 0) {
 		for (int i = 0; i < VocArray.Count(); i++) {
@@ -641,7 +640,7 @@ char const * __fastcall Voc_Name(int index)
 	if (index < 0 || index >= VocArray.Count()) {
 		return "<none>";
 	}
-	VocClass * voc = VocArray[index]->Voc;
+	VocEvent * voc = VocArray[index]->Voc;
 	if (voc != NULL) {
 		return voc->Audio_Event_Type_Name();
 	}
@@ -649,7 +648,7 @@ char const * __fastcall Voc_Name(int index)
 }
 
 // FUNCTION: GAMEMD 0x007515C0
-int __fastcall FUN_007515C0(VocEntry * entry)
+int __fastcall FUN_007515C0(VocClass * entry)
 {
 	for (int i = 0; i < VocArray.Count(); i++) {
 		if (VocArray[i] == entry) {
@@ -660,13 +659,13 @@ int __fastcall FUN_007515C0(VocEntry * entry)
 }
 
 // FUNCTION: GAMEMD 0x007515F0
-bool __fastcall FUN_007515F0(VocEntry * entry)
+bool __fastcall FUN_007515F0(VocClass * entry)
 {
 	return entry->Voc != NULL;
 }
 
 // FUNCTION: GAMEMD 0x00751600
-char const * VocEntry::Name(void)
+char const * VocClass::Name(void)
 {
 	return Voc != NULL ? Voc->Audio_Event_Type_Name() : "Invalid Voc";
 }
@@ -717,7 +716,7 @@ HRESULT __fastcall Static_Sounds_Load(IStream * stream)
 			result = stream->Read(&entry, sizeof(entry), NULL);
 			if (FAILED(result)) break;
 			if (entry.Index != -1 && entry.Index < VocArray.Count() && entry.Index >= 0) {
-				VocEntry * restored = VocArray[entry.Index];
+				VocClass * restored = VocArray[entry.Index];
 				if (restored->Voc != NULL && restored->Voc->Audio_Event_Type_Loops_Forever()) {
 					VocClass::PlayIndexAtPos(entry.Index, Coord(entry.Position), 0);
 				}

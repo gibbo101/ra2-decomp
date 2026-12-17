@@ -1203,8 +1203,6 @@ void __fastcall FUN_00733380(bool redraw)
 	DAT_00B0FE58 = false;
 }
 
-extern wchar_t DAT_00887734[];
-
 // FUNCTION: GAMEMD 0x007335F0
 bool __fastcall FUN_007335F0(TechnoClass * techno, int unused)
 {
@@ -1223,7 +1221,7 @@ wchar_t const * __fastcall FUN_00733640(int status)
 	if (status == 2) {
 		return StringTable::LoadString("MSG:Healthy", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x648);
 	}
-	return DAT_00887734;
+	return L"";
 }
 
 // FUNCTION: GAMEMD 0x007336A0
@@ -1290,7 +1288,7 @@ wchar_t const * __fastcall FUN_00733930(int level)
 	if (level == 2) {
 		return StringTable::LoadString("MSG:LittleExperience", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x692);
 	}
-	return DAT_00887734;
+	return L"";
 }
 
 // FUNCTION: GAMEMD 0x00733990

@@ -43,6 +43,44 @@ class SelectionRTTITests(unittest.TestCase):
 
 
 class NativeRTTITests(unittest.TestCase):
+    def test_building_descriptors_keep_the_following_underscore(self):
+        from tempfile import TemporaryDirectory
+        import native_rtti
+
+        start, end = native_rtti.RUNS["building.obj"]
+        retail = bytearray()
+        sections = []
+        for name in (".?AV?$VectorClass@PAVInfantryClass@@@@", ".?AV?$DynamicVectorClass@PAVInfantryClass@@@@",
+                     ".?AVBuildingClass@@"):
+            retail.extend(bytes(-len(retail) % 8))
+            data = bytes(8) + name.encode() + b"\0"
+            retail.extend(bytes.fromhex("94957f00") + data[4:])
+            sections.append((".data", 0xC0401040, data, ["??_R0" + name[1:] + "@8"], True,
+                             [(0, "??_7type_info@@6B@", REL_DIR32)]))
+        self.assertEqual(start + len(retail), end)
+        retail.extend(b"_\0\0\0")
+        with TemporaryDirectory() as folder, patch.object(native_rtti, "Retail") as image:
+            root = Path(folder)
+            src = root / "building.obj"
+            image.return_value.fill.side_effect = lambda va, n: retail[va - start:va - start + n]
+
+            def ordered(order, following=b"_\0"):
+                writer = ObjectWriter()
+                writer.sections.extend(sections[i] for i in order)
+                writer.sections.append((".data", 0xC0301040, following, ["_underscore"], True))
+                src.write_bytes(writer.build())
+                with patch.object(native_rtti.paths, "RETAIL", src):
+                    result, = native_rtti.stage([src], root)
+                return result
+
+            self.assertEqual(ordered((0, 1, 2)), src)
+            self.assertEqual(ordered((1, 0, 2)), src)
+            self.assertEqual(ordered((2, 0, 1), b"x\0"), src)
+            result = ordered((2, 0, 1))
+            self.assertNotEqual(result, src)
+            self.assertEqual([s.data for s in CoffObject(result.read_bytes()).sections if s.relocs],
+                             [row[2] for row in sections])
+
     def test_waypoint_path_follows_the_two_vectors(self):
         from native_rtti import COMPILED_ENDS, RUNS
 

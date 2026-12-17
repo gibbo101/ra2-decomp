@@ -66,7 +66,14 @@ char const * LayerName[LAYER_COUNT] = {
 	"Underground", "Surface", "Ground", "Air", "Top",
 };
 
+char const * const ArmorName[ARMOR_COUNT] = {
+	"none", "flak", "plate", "light", "medium", "heavy",
+	"wood", "steel", "concrete", "special_1", "special_2",
+};
+
 namespace Powerups {
+	double Arguments[CRATE_COUNT];
+	bool Naval[CRATE_COUNT];
 	int Weights[CRATE_COUNT] = {
 		50, 20, 1, 3, 5, 5, 20, 1, 1, 10, 10, 10, 1, 3, 1, 1, 1, 1, 1
 	};
@@ -75,11 +82,6 @@ namespace Powerups {
 		ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE, ANIM_NONE
 	};
 }
-
-char const * const ArmorName[ARMOR_COUNT] = {
-	"none", "flak", "plate", "light", "medium", "heavy",
-	"wood", "steel", "concrete", "special_1", "special_2",
-};
 
 char const * const CrateNames[CRATE_COUNT] = {
 	"Money", "Unit", "HealBase", "Cloak", "Explosion", "Napalm",

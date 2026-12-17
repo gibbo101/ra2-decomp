@@ -14,8 +14,8 @@
 #include "_keyboar.h"
 #include "_mixfile.h"
 #include "_rect.h"
-#include "_rules.h"
 #include "smudge.h"
+#include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
 #include "_zbuffer.h"
@@ -346,7 +346,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 
 #include "bitfont.h"
 #include "filesystem.h"
-extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
+extern CCINIClass UIMDINI, RA2MDINI;
 #include "buff.h"
 extern Buffer * DAT_00A83DB8;
 HANDLE DAT_00B0BCE8;
@@ -354,6 +354,10 @@ DWORD DAT_00B0BCEC;
 namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
+extern MixFileClass * DAT_00884DD8;
+extern MixFileClass * DAT_00884DDC;
+extern MixFileClass * DAT_00884DF8;
+extern MixFileClass * DAT_00884DFC;
 extern MixFileClass * DAT_00884E00;
 extern MixFileClass * DAT_00884E04;
 void Mono_Window_Shutdown(void);
@@ -377,7 +381,7 @@ void Audio_Shutdown(void);
 void __cdecl DebugString(char const *, ...);
 extern TiberianSunClassFactory TibSunFactory;
 extern int AudioRecordingMode;
-namespace Game { extern bool bDirect3DIsUseable; extern bool bVideoBackBuffer; }
+namespace Game { extern bool bDirect3DIsUseable; }
 int __fastcall Wide_Message_Box(HWND, wchar_t const *, wchar_t const *, UINT);
 int __fastcall Audio_File_Init(int, int);
 int __fastcall Audio_File_Record(char const *);
@@ -393,6 +397,8 @@ const struct RegStruct {
 	{ &CLSID_BlowfishObject, "blowfish.dll" }
 };
 
+namespace Game { bool bVideoBackBuffer = true; }
+int AudioAllowed = 1;
 DWORD dwRegisterMap = -1;
 
 static void Init_Keys(void)
@@ -522,7 +528,7 @@ static bool RegisterClasses(void)
 	REGISTER_CLASS(DriveLocomotionClass, CLSID_DriveLocomotion);
 	REGISTER_CLASS(JumpjetLocomotionClass, CLSID_JumpjetLocomotion);
 	REGISTER_CLASS(HoverLocomotionClass, CLSID_HoverLocomotion);
-	REGISTER_CLASS(RocketLocomotionClass, LocomotionClass::CLSIDs::Rocket);
+	REGISTER_CLASS(RocketLocomotionClass, CLSID_RocketLocomotion);
 	REGISTER_CLASS(TunnelLocomotionClass, CLSID_TunnelLocomotion);
 	REGISTER_CLASS(WalkLocomotionClass, CLSID_WalkLocomotion);
 	REGISTER_CLASS(DropPodLocomotionClass, CLSID_BallisticLocomotion);
@@ -594,7 +600,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 	}
 }
 
-extern int SidebarWidth;
+extern const int SidebarWidth;
 namespace Powerups { extern bool Naval[19]; }
 int Get_Performance_Profile(void);
 extern "C" void __cdecl set_control_word(void);
@@ -953,10 +959,6 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
 extern ConvertClass * ObserverSidebarDrawer;
-extern MixFileClass * DAT_00884DD8;
-extern MixFileClass * DAT_00884DDC;
-extern MixFileClass * DAT_00884DF8;
-extern MixFileClass * DAT_00884DFC;
 extern MixFileClass * DAT_00884E08;
 extern MixFileClass * DAT_00884E0C;
 extern MixFileClass * DAT_00884E10;
@@ -1055,7 +1057,7 @@ void __cdecl Prog_End(void)
 	AIINI.Clear();
 	ArtINI.Clear();
 	UIMDINI.Clear();
-	DAT_00887058.Clear();
+	EditorINI.Clear();
 	RA2MDINI.Clear();
 	RA2MDINI.Clear();
 
@@ -1386,7 +1388,7 @@ void Exit_Process(int code)
 	exit(code);
 }
 
-extern ShapeSet const * DAT_00B0BCF0;
+ShapeSet const * DAT_00B0BCF0;
 bool DAT_00B0BCF4;
 
 // FUNCTION: GAMEMD 0x006BEC60

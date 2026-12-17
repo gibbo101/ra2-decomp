@@ -59,7 +59,7 @@ namespace OwnerDraw {
 
 	struct ColumnData {
 		ColumnData(void) : xPos(0), width(0), cells() {}
-		inline ColumnData(ColumnData & that);
+		ColumnData(ColumnData & that) : xPos(that.xPos), width(that.width), cells(that.cells) {}
 
 		int xPos;
 

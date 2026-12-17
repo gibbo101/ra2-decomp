@@ -16,19 +16,15 @@ class ColorScheme;
 class Surface;
 class ConvertClass;
 
-class ProgressNotifier
+class ProgressScreenClass : private INoticeSource
 {
-	public:
-		virtual void Set_Callback(INoticeSink * callback);
-
 		INoticeSink * Callback;
-};
 
-class ProgressScreenClass : public ProgressNotifier
-{
 	public:
 		ProgressScreenClass(void);
 		~ProgressScreenClass(void);
+
+		virtual void Set_Callback(INoticeSink * callback) override;
 
 		void Initialize(double progress, char count, void * dialog);
 		void End(void);

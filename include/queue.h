@@ -23,10 +23,38 @@ class QueueClass
 
 		void Init(void);
 
-		int Next(void);
+		int Next(void)
+		{
+			if (Count) {
+				Head = (Head + 1) & (size-1);
+				((int &)Count) = Count - 1;
+			}
+			return(Count);
+		}
 
-		int Add(T const &);
-		int Add(T const &, unsigned long timing);
+		int Add(T const &q)
+		{
+			if (Count < size) {
+				Array[Tail] = q;
+				Timings[Tail] = timeGetTime();
+				Tail = (Tail + 1) & (size-1);
+				((int &)Count) = Count + 1;
+				return(true);
+			}
+			return(false);
+		}
+
+		int Add(T const &q, unsigned long timing)
+		{
+			if (Count < size) {
+				Array[Tail] = q;
+				Timings[Tail] = timing;
+				Tail = (Tail + 1) & (size-1);
+				((int &)Count) = Count + 1;
+				return(true);
+			}
+			return(false);
+		}
 
 		int Add_Head(T const &);
 
@@ -60,32 +88,6 @@ inline void QueueClass<T,size>::Init(void)
 }
 
 template<class T, int size>
-inline int QueueClass<T,size>::Add(T const &q)
-{
-	if (Count < size) {
-		Array[Tail] = q;
-		Timings[Tail] = timeGetTime();
-		Tail = (Tail + 1) & (size-1);
-		((int &)Count) = Count + 1;
-		return(true);
-	}
-	return(false);
-}
-
-template<class T, int size>
-inline int QueueClass<T,size>::Add(T const &q, unsigned long timing)
-{
-	if (Count < size) {
-		Array[Tail] = q;
-		Timings[Tail] = timing;
-		Tail = (Tail + 1) & (size-1);
-		((int &)Count) = Count + 1;
-		return(true);
-	}
-	return(false);
-}
-
-template<class T, int size>
 inline int QueueClass<T,size>::Add_Head(T const &q)
 {
 	if (Count < size) {
@@ -100,16 +102,6 @@ inline int QueueClass<T,size>::Add_Head(T const &q)
 		return(true);
 	}
 	return(false);
-}
-
-template<class T, int size>
-inline int QueueClass<T,size>::Next(void)
-{
-	if (Count) {
-		Head = (Head + 1) & (size-1);
-		((int &)Count) = Count - 1;
-	}
-	return(Count);
 }
 
 template<class T, int size>

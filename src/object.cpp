@@ -224,8 +224,8 @@ void ObjectClass::AI(void)
 					AnimClass * anim = (AnimClass *)this;
 					if (anim->Type->IsFlamingGuy) {
 						anim->FlamingGuyExpire = true;
-						anim->Animation.Set_Rate(1);
-						anim->Animation.Set_Stage(FACING_COUNT * anim->Type->RunningFrames + 1);
+						anim->Set_Rate(1);
+						anim->Set_Stage(FACING_COUNT * anim->Type->RunningFrames + 1);
 						if (Map[Get_Coord()].Land_Type() == LAND_WATER) {
 							new AnimClass(Rule->SplashList[0], Get_Coord() + Coord(0, 0, 3));
 						}

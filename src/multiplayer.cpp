@@ -4,22 +4,23 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include <wchar.h>
+#include "_rules.h"
 #include "geometry.h"
 #include "multiplayer.h"
 #include "ccini.h"
+#include "mpfreeforall.h"
 #include "ccfile.h"
 #include "session.h"
 #include "scenario.h"
+#include "unit.h"
 #include "house.h"
 #include "houstype.h"
 #include "unittype.h"
-#include "unit.h"
 #include "techno.h"
 #include "team.h"
 #include "infatype.h"
 #include "rules.h"
-#include "_rules.h"
-#include <wchar.h>
 #include <windows.h>
 #undef LoadString
 #include "stringtable.h"
@@ -55,8 +56,6 @@
 // _$E56
 
 static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
-extern char DAT_00889F64[];
-
 bool __fastcall FUN_0077D940(void);
 int __fastcall FUN_00623840(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
@@ -747,7 +746,7 @@ void __fastcall Read_Game_Modes(Wstring const & section, MultiplayerGameMode::In
 				Wstring entry = ini.Get_Entry(section, i);
 				int index = entry.toInt();
 				Wstring value;
-				int length = ini.Get_String(section, entry, DAT_00889F64, value);
+				int length = ini.Get_String(section, entry, "", value);
 				if (length <= 0) continue;
 
 				Wstring name;
@@ -812,7 +811,6 @@ MultiplayerGameMode::InitializerBase::~InitializerBase(void)
 
 #include "mpmanbattle.h"
 #include "mpunholyalliance.h"
-#include "mpfreeforall.h"
 #include "mpcoop.h"
 
 #include "mpbattle.h"

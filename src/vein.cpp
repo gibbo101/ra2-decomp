@@ -5,9 +5,10 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "_tactica.h"
+#include "rect.h"
 #include "terrtype.h"
 #include "vein.h"
+#include "_tactica.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "_rect.h"
@@ -95,6 +96,11 @@ inline VeinholeLogic::VeinholeLogic(bool) :
 // _$E200
 DynamicVectorClass<VeinholeMonsterClass *> VeinholeMonsterClass::VeinholeMonsters;
 
+
+extern double const DAT_007F6620 = 0.004;
+extern double const DAT_007F6628 = 0.1;
+extern int const DAT_007F6630 = 5;
+extern int const DAT_007F6634 = 4;
 
 // FUNCTION: GAMEMD 0x0074C420
 VeinholeMonsterClass::VeinholeMonsterClass(NoInitClass const & x) :
@@ -278,7 +284,7 @@ void VeinholeMonsterClass::AI(void)
 				if (Map.Is_Something_Nearby(CellID, 2)) {
 					DesiredState = ALERT;
 				} else if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < 0.004) {
+					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < DAT_007F6620) {
 						Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 						Control.Set_Step(-1);
 					}
@@ -321,7 +327,7 @@ void VeinholeMonsterClass::AI(void)
 		}
 		if (LogicTimer != 0 || IsToPuffGas) {
 			if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-				if (Random_Double(0.0, 1.0) < 0.1) {
+				if (Random_Double(0.0, 1.0) < DAT_007F6628) {
 					Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 					Control.Set_Step(-1);
 				}

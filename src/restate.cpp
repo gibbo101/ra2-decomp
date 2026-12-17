@@ -53,7 +53,6 @@ extern bool ScenarioActive;
 extern bool UserInputLocked;
 char * MissionININame = "MISSIONMD.INI";
 char * BriefingKey = "Briefing";
-extern char DAT_00889F64[];
 wchar_t const * RestateText;
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
@@ -89,7 +88,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		wchar_t const * text;
 		if (found) {
 			char buffer[256];
-			ini.Get_String(section, BriefingKey, DAT_00889F64, buffer, sizeof(buffer));
+			ini.Get_String(section, BriefingKey, "", buffer, sizeof(buffer));
 			text = StringTable::LoadString(buffer, NULL, "D:\\ra2mdpost\\Restate.cpp", 0x87);
 		} else {
 			text = StringTable::LoadString("Brief:Error", NULL, "D:\\ra2mdpost\\Restate.cpp", 0x8a);

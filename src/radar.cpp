@@ -24,8 +24,8 @@
 #include "dsaudio.h"
 #include "dsurface.h"
 #include "goptions.h"
-#include "house.h"
 #include "houstype.h"
+#include "house.h"
 #include "incdec.h"
 #include "infantry.h"
 #include "infatype.h"
@@ -36,8 +36,8 @@
 #include "movies.h"
 #include "revent.h"
 #include "rules.h"
-#include "scheme.h"
 #include "shapebtn.h"
+#include "scheme.h"
 #include "tactical.h"
 #include "voc.h"
 #include "vox.h"
@@ -181,7 +181,7 @@ void RadarClass::Queue_Next_Movie(void)
 #undef LoadString
 #include "stringtable.h"
 
-extern int SidebarWidth;
+extern const int SidebarWidth;
 class SHPStruct;
 extern SHPStruct * RadarAnimShape;
 char const * BriefingButtonShapeName = "DIPLOBTN.SHP";
@@ -2066,16 +2066,15 @@ int StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 void FUN_00731840(int);
 LRESULT FUN_00603DB0(HWND window, bool enabled);
-extern wchar_t DAT_00887734[];
 static int DiplomacyNameIDs[8] = {1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048};
-static const int DiplomacyKillsIDs[8] = {1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056};
-static const int DiplomacyAllianceIDs[8] = {-1, 1743, 1744, 1745, 1746, 1747, 1748, 1749};
-static const int DiplomacyChatIDs[8] = {-1, 1750, 1751, 1752, 1753, 1762, 1763, 1764};
+static int DiplomacyKillsIDs[8] = {1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056};
+static int DiplomacyAllianceIDs[8] = {-1, 1743, 1744, 1745, 1746, 1747, 1748, 1749};
+static int DiplomacyChatIDs[8] = {-1, 1750, 1751, 1752, 1753, 1762, 1763, 1764};
 
 static inline void Clear_Diplomacy_Label(HWND dialog, int id)
 {
 	HWND item = GetDlgItem(dialog, id);
-	SendMessage(item, 0x4b2, 0, (LPARAM)DAT_00887734);
+	SendMessage(item, 0x4b2, 0, (LPARAM)L"");
 }
 static void Hide_Diplomacy_Control(HWND parent, int id)
 {

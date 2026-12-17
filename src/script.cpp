@@ -6,10 +6,8 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "geometry.h"
-
-#include "script.h"
-
 #include "_script.h"
+#include "script.h"
 #include "ccini.h"
 #include "crc.h"
 #include "rect.h"

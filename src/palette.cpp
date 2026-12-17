@@ -4,9 +4,9 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "hashtable.h"
 #include "palette.h"
 #include "hashstr.h"
-#include "hashtable.h"
 #include "vector.h"
 #include "scheme.h"
 #include "_theater.h"
@@ -98,6 +98,8 @@ int PaletteClass::Closest_Color(RGBClass const & rgb) const
 
 #include "filesystem.h"
 
+char const * DAT_0083645C = "SNO";
+char const * DAT_00836460 = "TEM";
 char const * PaletteExtension = "PAL";
 
 class SchemeNode

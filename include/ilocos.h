@@ -17,5 +17,5 @@ EXTERN_C const CLSID CLSID_FlyerLocomotion;
 EXTERN_C const CLSID CLSID_TeleportLocomotion;
 EXTERN_C const CLSID CLSID_MechLocomotion;
 EXTERN_C const CLSID CLSID_JumpjetLocomotion;
-EXTERN_C const CLSID CLSID_LevitateLocomotion;
 EXTERN_C const CLSID CLSID_ShipLocomotion;
+EXTERN_C const CLSID CLSID_RocketLocomotion;

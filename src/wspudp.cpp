@@ -670,5 +670,3 @@ unsigned short UDPInterfaceClass::Get_Port (void)
 // ??_G?$VectorClass@PAE@@UAEPAXI@Z
 // SYNTHETIC: GAMEMD 0x007B45D0
 // ??_G?$DynamicVectorClass@PAE@@UAEPAXI@Z
-
-int UDPInterfaceClass::UDPListenPort = 1234;

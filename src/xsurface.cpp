@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "buff.h"
 #include "swap.h"
 #include "assert.h"
 #include "blit.h"

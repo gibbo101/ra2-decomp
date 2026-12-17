@@ -83,6 +83,8 @@ void Audio_Focus_Regain(void);
 
 extern Mouse * MouseCursor;
 bool DAT_00B73560;
+int DAT_00849E68 = 1;
+ThemeType OldTheme = THEME_NONE;
 
 // SYNTHETIC: GAMEMD 0x007773A0 SYMBOL
 // _$E45
@@ -570,7 +572,7 @@ int __fastcall OwnerDraw::ServiceIMEMessage(HWND hwnd, UINT message, WPARAM wPar
 	return(0);
 }
 
-extern int WideScreenThreshold;
+extern const int WideScreenThreshold;
 void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool flag);
 extern Rect __fastcall Get_Title_Screen_Area(void);
 

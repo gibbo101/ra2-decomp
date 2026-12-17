@@ -17,6 +17,7 @@
 #include "builtype.h"
 #include "ccfile.h"
 #include "coord.h"
+#include "filesystem.h"
 #include "house.h"
 #include "mixfile.h"
 #include "rules.h"
@@ -57,22 +58,16 @@
 // SYNTHETIC: GAMEMD 0x005F6FB0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F6FD0 SYMBOL
-// _$E41
-extern char DAT_00889F64[];
-
+// _$E46
 bool DAT_00AC1488;
 bool DAT_00AC1489;
 bool DAT_00AC148A;
 bool DAT_00AC148B;
 
-struct FileSystem {
-	static void const * LoadFile(char const * name, bool flag);
-};
-
 // SYNTHETIC: GAMEMD 0x005F6FF0 SYMBOL
-// _$E90
+// _$E93
 // SYNTHETIC: GAMEMD 0x005F7030 SYMBOL
-// _$E87
+// _$E90
 DynamicVectorClass<ObjectTypeClass *> ObjectTypeClass::ObjectTypes;
 
 // FUNCTION: GAMEMD 0x005F7090
@@ -111,7 +106,7 @@ ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	LineTrailColorDecrement(16)
 {
 	GraphicName = IniName;
-	TStringID<24> alpha = TStringID<24>(DAT_00889F64);
+	TStringID<24> alpha = TStringID<24>("");
 	AlphaGraphicName = alpha;
 	ObjectTypes.Add(this);
 }
@@ -186,7 +181,7 @@ Cell const * ObjectTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x005F76A0 SYMBOL
-// _$E93
+// _$E96
 // FUNCTION: GAMEMD 0x005F76B0
 void ObjectTypeClass::One_Time(void)
 {
@@ -921,7 +916,7 @@ void ObjectTypeClass::Clear_Voxel_Indexes(void)
 // SYNTHETIC: GAMEMD 0x005F9E30
 // ??_G?$DynamicVectorClass@PAVObjectTypeClass@@@@UAEPAXI@Z
 
-void const * ObjectTypeClass::SelectShapes;
-void const * ObjectTypeClass::PipShapes;
-void const * ObjectTypeClass::Pip2Shapes;
-void const * ObjectTypeClass::TalkBubbleShapes;
+void const * ObjectTypeClass::SelectShapes = 0;
+void const * ObjectTypeClass::PipShapes = 0;
+void const * ObjectTypeClass::Pip2Shapes = 0;
+void const * ObjectTypeClass::TalkBubbleShapes = 0;

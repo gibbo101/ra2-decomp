@@ -5,6 +5,7 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "rect.h"
 #include "unittype.h"
 #include "geometry.h"
 #include "_map.h"
@@ -30,7 +31,8 @@
 #include <cstring>
 #include <stdlib.h>
 
-ConvertClass * EightBitDrawer;
+Surface * EightBitSurface = NULL;
+ConvertClass * EightBitDrawer = NULL;
 
 // SYNTHETIC: GAMEMD 0x00746EC0 SYMBOL
 // _$E2

@@ -30,19 +30,20 @@ def zero_fill(rows):
 
 
 def common_definitions(objects, library, placement):
-    """Only stage the closed run of eight game and 27 CRT COMMONs."""
+    """Only stage the closed run of 12 game and 27 CRT COMMONs."""
     if not placement:
         return None
     rows = sorted((va, size, name, owner) for _, va, size, name, kind, owner in placement["symbols"]
-                  if kind == "bss" and 0x00B78820 <= va < 0x00B79BE4)
+                  if kind == "bss" and 0x00B785C0 <= va < 0x00B79BE4)
     if not rows:
         return None
-    if (len(rows) != 35 or len({r[2] for r in rows}) != len(rows) or rows[0][0] != 0x00B78820
-            or rows[8][0] != 0x00B78840 or rows[-1][:3] != (0x00B79BE0, 4, "__nstream")):
+    if (len(rows) != 39 or len({r[2] for r in rows}) != len(rows) or rows[0][0] != 0x00B785C0
+            or rows[4][0] != 0x00B78820 or rows[12][0] != 0x00B78840
+            or rows[-1][:3] != (0x00B79BE0, 4, "__nstream")):
         raise ValueError("incomplete CRT COMMON layout")
     owners = defaultdict(set)
     for i, (_, width, name, owner) in enumerate(rows):
-        if owner.startswith("LIBCMT.LIB(") != (i >= 8):
+        if owner.startswith("LIBCMT.LIB(") != (i >= 12):
             raise ValueError(f"unexpected CRT COMMON owner for {name}")
         owners[owner].add((name, width))
 

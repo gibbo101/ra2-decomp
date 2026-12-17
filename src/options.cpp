@@ -67,6 +67,36 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 
 #include "movieunlock.h"
 
+MovieUnlockableInfo MovieUnlockableInfo::Common[] = {
+	{"A00_F00E", "Name:IntroMovie", -1},
+};
+
+MovieUnlockableInfo MovieUnlockableInfo::Allied[] = {
+	{"A01_F00e", "Name:All01MD", 2},
+	{"A02_F00e", "Name:All02MD", 2},
+	{"A03_F00e", "Name:All03MD", 2},
+	{"A04_F00e", "Name:All04MD", 2},
+	{"A05_F00e", "Name:All05MD", 2},
+	{"A06_F00e", "Name:All06MD", 2},
+	{"A07_F00e", "Name:All07MD", 2},
+	{"A08_F00e", "Name:AllFinalMovie", 2},
+	{NULL, NULL, 0},
+};
+
+MovieUnlockableInfo MovieUnlockableInfo::Soviet[] = {
+	{"S01_F00e", "Name:Sov01MD", 2},
+	{"S02_F00e", "Name:Sov02MD", 2},
+	{"S03_F00e", "Name:Sov03MD", 2},
+	{"S04_F00e", "Name:Sov04MD", 2},
+	{"S05_F00e", "Name:Sov05MD", 2},
+	{"S06_F00e", "Name:Sov06MD", 2},
+	{"S07_F00e", "Name:Sov07MD", 2},
+	{"S08_F00e", "Name:SovFinalMovie", 2},
+	{NULL, NULL, 0},
+};
+
+char const * const OptionsClass::HotkeyName = "WinHotkeys";
+
 extern CCINIClass RA2MDINI;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioScoreAttribs;
@@ -208,9 +238,6 @@ void OptionsClass::Set_Voice_Volume(float volume, bool feedback)
 	DebugString("VoiceVolume = %f\n", VoiceVolume);
 }
 
-extern wchar_t DAT_00887734[];
-extern char DAT_00889F64[];
-
 // FUNCTION: GAMEMD 0x005FA620
 void OptionsClass::Load_Settings(void)
 {
@@ -285,7 +312,7 @@ void OptionsClass::Load_Settings(void)
 	LastUnlockedSovMovie = -1;
 	LastUnlockedAllMovie = -1;
 	wchar_t netid[200];
-	RA2MDINI.Get_UnicodeString("Network", "NetID", DAT_00887734, netid, 200);
+	RA2MDINI.Get_UnicodeString("Network", "NetID", L"", netid, 200);
 	if (netid[0] != 0) {
 		for (wchar_t * c = netid; *c; c++) {
 			*c = ~*c;
@@ -314,7 +341,7 @@ void OptionsClass::Load_Settings(void)
 
 	Socket = RA2MDINI.Get_Int("Network", "Socket", Socket);
 	NetCard = RA2MDINI.Get_Int("Network", "NetCard", NetCard);
-	RA2MDINI.Get_String("Network", "DestNet", DAT_00889F64, DestNet, sizeof(DestNet));
+	RA2MDINI.Get_String("Network", "DestNet", "", DestNet, sizeof(DestNet));
 
 	DebugString("--------- Complete -------------------------------\n");
 
@@ -544,7 +571,7 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				SendMessage(hotkey, 0x401, 0, 0);
 
 				HWND hotkey_name = GetDlgItem(window, 0x63B);
-				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)L"");
 				return(TRUE);
 			}
 			return(TRUE);
@@ -567,11 +594,11 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 					}
 				}
 				HWND description = GetDlgItem(window, 0x4CB);
-				SendMessage(description, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(description, 0x4B2, 0, (LPARAM)L"");
 				HWND key_label = GetDlgItem(window, 0x63C);
-				SendMessage(key_label, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(key_label, 0x4B2, 0, (LPARAM)L"");
 				HWND hotkey_name = GetDlgItem(window, 0x63B);
-				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)DAT_00887734);
+				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)L"");
 				SendMessage(hotkey_name, LB_SETCURSEL, 0, 0);
 				SendMessage(window, 0x465, 0, 0);
 				return(TRUE);
@@ -644,16 +671,16 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				case 0x4CD:
 					if (HIWORD(wparam) == EN_CHANGE) {
 						HWND error = GetDlgItem(window, 0x63D);
-						SendMessage(error, 0x4B2, 0, (LPARAM)DAT_00887734);
+						SendMessage(error, 0x4B2, 0, (LPARAM)L"");
 						int key = Hotkey_To_Key(SendMessage((HWND)lparam, 0x402, 0, 0));
 						wchar_t const * key_name;
 						if (HotkeyCommands.Is_Present(key)) {
 							key_name = HotkeyCommands[key]->Get_Display_Name();
 							if (key_name == NULL) {
-								key_name = DAT_00887734;
+								key_name = L"";
 							}
 						} else {
-							key_name = DAT_00887734;
+							key_name = L"";
 						}
 						HWND hotkey_name = GetDlgItem(window, 0x63B);
 						SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)key_name);
@@ -764,33 +791,3 @@ void OptionsClass::Fill_Movie_List(HWND list)
 
 // TEMPLATE: GAMEMD 0x005FC120
 // ?Binary_Search@@YIPAUNodeElement@?$IndexClass@HPBVCommandClass@@@@PAU12@HABU12@@Z
-
-MovieUnlockableInfo MovieUnlockableInfo::Common[] = {
-	{"A00_F00E", "Name:IntroMovie", -1},
-};
-
-MovieUnlockableInfo MovieUnlockableInfo::Allied[] = {
-	{"A01_F00e", "Name:All01MD", 2},
-	{"A02_F00e", "Name:All02MD", 2},
-	{"A03_F00e", "Name:All03MD", 2},
-	{"A04_F00e", "Name:All04MD", 2},
-	{"A05_F00e", "Name:All05MD", 2},
-	{"A06_F00e", "Name:All06MD", 2},
-	{"A07_F00e", "Name:All07MD", 2},
-	{"A08_F00e", "Name:AllFinalMovie", 2},
-	{NULL, NULL, 0},
-};
-
-MovieUnlockableInfo MovieUnlockableInfo::Soviet[] = {
-	{"S01_F00e", "Name:Sov01MD", 2},
-	{"S02_F00e", "Name:Sov02MD", 2},
-	{"S03_F00e", "Name:Sov03MD", 2},
-	{"S04_F00e", "Name:Sov04MD", 2},
-	{"S05_F00e", "Name:Sov05MD", 2},
-	{"S06_F00e", "Name:Sov06MD", 2},
-	{"S07_F00e", "Name:Sov07MD", 2},
-	{"S08_F00e", "Name:SovFinalMovie", 2},
-	{NULL, NULL, 0},
-};
-
-char const * const OptionsClass::HotkeyName = "WinHotkeys";

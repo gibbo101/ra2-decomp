@@ -6,7 +6,7 @@ from pathlib import Path
 
 from coffgen import CLASS_EXTERNAL, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_MEM_WRITE
 from native_readonly_literals import incoming, verified_operand
-from native_rules_data import replace_section
+from native_sections import replace_section
 from place_reconstructed import Object
 
 
@@ -20,7 +20,7 @@ USES = ((DETECTOR, "_Detect_MMX_Availability", 0x007C5F3D, (0x007C5F48, 0x007C5F
         (CLASSIFIER, "?FUN_004E6190@@YIHXZ", 0x004E6190, (0x004E61CA, 0x004E6230)))
 
 
-def stage(paths, out, read_retail):
+def stage(paths, out, read_retail, *, compact=False):
     members = {}
     for path in paths:
         suffix = Path(*path.parts[-2:])
@@ -73,10 +73,14 @@ def stage(paths, out, read_retail):
     if payload != read_retail(ADDRESS - insert, len(payload)):
         return paths
 
-    # Leave the classifier's compiled BSS extent alone. Only its model symbol
-    # becomes external to the object. The detector and classifier then use the
-    # same byte inside the assembled CPU flags and vendor string.
+    # The classifier and detector now reference the assembled model byte.
+    # Only the complete layout can also release the old empty contribution.
     struct.pack_into("<Ih", source.records[model.index], 8, 0, 0)
+    if compact:
+        model_def = source.section_definition(bss)
+        if any(r.symbol == model_def.index for sec in source.coff.sections for r in sec.relocs):
+            raise ValueError("CPU model section is still in use")
+        replace_section(source, bss, b"", [])
     struct.pack_into("<I", archive.records[vendor.index], 8, insert + len(bss.data))
     archive.add_symbol(MODEL, insert, data.number, 0, CLASS_EXTERNAL)
     replace_section(archive, data, payload, [])

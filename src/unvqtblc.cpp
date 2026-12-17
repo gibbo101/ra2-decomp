@@ -7,7 +7,7 @@
 #include "unvqtblc.h"
 #include "_vqa.h"
 #include "assert.h"
-#include "dsurface.h"
+#include "colormode.hh"
 
 static bool Hicolor_Set_Color_Mode(int cmode);
 

@@ -548,8 +548,6 @@ bool DAT_0089E04C;
 bool DAT_0089E0A0;
 bool DAT_0089E0A1;
 bool DAT_0089E0A2;
-extern wchar_t DAT_00887734[];
-
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -629,7 +627,7 @@ inline void _Send_Message(HWND window, int printcolor, int color)
 	message[111] = 0;
 	int len = wcslen(message);
 	item = GetDlgItem(window, 0x540);
-	SendMessage(item, 0x4b2, 0, (LPARAM)DAT_00887734);
+	SendMessage(item, 0x4b2, 0, (LPARAM)L"");
 	InvalidateRect(window, NULL, TRUE);
 
 	if (len > 2) {

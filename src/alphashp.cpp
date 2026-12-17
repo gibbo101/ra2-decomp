@@ -312,6 +312,8 @@ void AlphaShapeClass::Draw_In_Area(
 	}
 }
 
+extern const unsigned int DAT_007E322C[] = { 254, 254 };
+
 // FUNCTION: GAMEMD 0x00421350
 void AlphaShapeClass::Draw_All(Rect const & cliprect)
 {

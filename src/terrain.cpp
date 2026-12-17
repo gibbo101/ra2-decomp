@@ -124,6 +124,8 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 }
 
 
+extern int const DAT_007F51F8 = 100;
+
 // FUNCTION: GAMEMD 0x0071BB90
 TerrainClass::TerrainClass(TerrainTypeClass const * type, Cell const & cell) :
 	BASECLASS(),

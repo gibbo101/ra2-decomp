@@ -281,13 +281,28 @@ It preserves every on-disk section byte, including padding. It reconstructs the
 historical Rich product counts, timestamp, debug-stripped flag, debug directory pointer,
 and external-debug filename record. The shipped PE checksum is stale and is preserved.
 The Rich counts describe Westwood's build. The pinned sections still include the artwork
-and retail fill reported by `compare.json`. Independent reproduction by an unpinned
-VC6 link remains a separate milestone. The same final whole-file SHA gate can read a
-strict native link with the three appended VC6 debug streams.
+and retail fill reported by `compare.json`.
+
+### Verify the native CD link
+
+Start in a fresh checkout after the repository's toolchain setup. Supply the patched
+CD 1.001 executable in `orig/gamemd.exe` and the DirectX Foundations 6.1 SDK library
+described above. The script checks both input hashes and leaves existing builds alone.
 
 ```sh
-uv run tools/exelink/retail_cd.py --native build/exelink/strict/strict.exe
+RA2_DXGUID_LIB=/absolute/path/to/LIB/DXGUID.LIB bash tools/exelink/verify_cd.sh
 ```
+
+The ordinary objects supply the hybrid placement map. The native link uses the
+retail-text objects with that map, the retail ordering passes and VC6 LINK with
+`/OPT:NOREF`. These passes still adjust compiler output, including COMDAT, RTTI and
+zero-initialised storage order. The CD comparison also requires the original resources.
+A plain `--strict` link checks symbol resolution separately.
+
+The script reconstructs the CD metadata on `build/exelink/cd/strict.exe`, checks
+the SHA-256 above and compares all 4,813,072 bytes of
+`build/exelink/cd/gamemd-cd-1001.exe` with the input. With the bundled VC6 GUID
+library the same comparison leaves 167,724 differing bytes.
 
 The native option removes the FPO and CodeView streams and writes the historical CD
 debug records. It keeps the linked code, game data, resources, and section extents. The SHA
