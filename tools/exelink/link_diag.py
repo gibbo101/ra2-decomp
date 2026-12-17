@@ -536,6 +536,7 @@ def stage_retail_data(objects, objdir, out, placement):
     import native_radar_layout
     from hybrid import Retail
     import native_inheritance
+    import native_rules_data
     import native_rtti
     import native_scalar_data
     import native_wol_data
@@ -544,6 +545,7 @@ def stage_retail_data(objects, objdir, out, placement):
     objects = native_scalar_data.stage(objects, out)
     objects = native_inheritance.stage(objects, out)
     # Verify the Building and Foot RTTI records against the restored base classes.
+    objects = native_rules_data.stage(objects, out)
     objects = native_rtti.stage(objects, out, placement)
     objects = native_astar_data.stage(objects, out)
     rows = project_rows()

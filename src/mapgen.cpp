@@ -5032,8 +5032,6 @@ bool MapGeneratorClass::Cell_In_Generation_Shape(Cell const & cell, Rect const &
 	return rect.Is_Point_Within(Point2D(cell.X, cell.Y));
 }
 
-extern const double TilePatchRandomRange;
-
 // FUNCTION: GAMEMD 0x0059BBC0
 int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const & seed,
 	bool flag, Cell const & center, double ratio, bool flag2)
@@ -5100,7 +5098,7 @@ int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const 
 						nodes[used].Score = Direction_Weighted_Cell_Distance(moving_seed, adjacent, bounds, center, weight_x, weight_y);
 					} else {
 						double distance = Map_Cell_Distance(adjacent, moving_seed);
-						nodes[used].Score = distance + RMG_RANDOM_DOUBLE(TilePatchRandomRange);
+						nodes[used].Score = distance + RMG_RANDOM_DOUBLE(5);
 					}
 					data.SpreadID = WorkingRegionID;
 					heap->Insert(nodes[used++]);
@@ -7264,15 +7262,15 @@ void MapGeneratorClass::Place_Tile_Patch(CellClass * cellptr, IsometricTileType 
 	delete queue;
 }
 
-const double TilePatchRandomRange = 5.0;
-
 // FUNCTION: GAMEMD 0x005A4FA0
 double MapGeneratorClass::Get_Tile_Patch_Score(const Cell & cell1, const Cell & cell2) const
 {
+	static const double _random_range = 5.0;
+
 	int x = cell1.X - cell2.X;
 	int y = cell1.Y - cell2.Y;
 	double dist = fastmath::sqrt(x * x + y * y);
-	return(RMG_RANDOM_DOUBLE(TilePatchRandomRange) + dist);
+	return(RMG_RANDOM_DOUBLE(_random_range) + dist);
 }
 
 void Init_Dirt_Roads(void);
