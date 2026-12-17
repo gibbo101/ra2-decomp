@@ -86,7 +86,6 @@ RUNS = {
     "unittype.obj": (0, 120, 0x00B1D110, 0x00B1D120),
     "vanim.obj": (24, 120, 0x00B1D198, 0x00B1D180),
     "vanimtype.obj": (24, 120, 0x00B1D218, 0x00B1D200),
-    "voc.obj": (8, 136, 0x00B1D358, 0x00B1D318),
     "walk.obj": (24, 88, 0x00B45BF8, 0x00B45BE8),
     "warhead.obj": (24, 72, 0x00B45C68, 0x00B45C58),
     "wdtcampaign.obj": (24, 88, 0x00B726B8, 0x00B726A8),

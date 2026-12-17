@@ -1250,14 +1250,14 @@ address,name,symbol,evidence
 0x007ED7B0,MapGeneratorClass::Create_Tiberium::_distance_scale,src/mapgen.cpp::_?_distance_scale@?CH@??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4NB,The 8-byte Tiberian Sun local constant matches the double read at 0x005A23A0 + 0x45D.
 0x00818858,_GUID_0000010c_0000_0000_c000_000000000046,,IPersist IID: native 16 bytes 0c01000000000000c000000000000046 agree with 24 annotated COFF references in 11 modules.
 0x0088746C,VoxelLightRot,?VoxelLightRot@@3MA,Set_Voxel_Light_Angle at 0x00754C00 + 0x13.
-0x00B43188,SlopeQuaternions,?SlopeQuaternions@@3PAVQuaternion@@A,Get_Slope_Transition_Matrix at 0x00755A40 + 0x20; Get_Slope_Transition_Matrix at 0x00755A40 + 0x2A.
-0x00B432D8,LightDirectionVectors,?LightDirectionVectors@@3PAVVector3@@A,Apply_Light_Transform at 0x00755B30 + 0x48; Apply_Light_Transform at 0x00755B30 + 0x58.
-0x00B43F10,ScreenSlopeMatrices,?ScreenSlopeMatrices@@3PAVMatrix3D@@A,Get_Screen_Slope_Matrix at 0x00755990 + 0xA; Get_Screen_Slope_Transition_Matrix at 0x007559D0 + 0x17.
+0x00B43188,VoxelSlopeQuats,?VoxelSlopeQuats@@3PAVQuaternion@@A,Get_Slope_Transition_Matrix at 0x00755A40 + 0x20; Get_Slope_Transition_Matrix at 0x00755A40 + 0x2A.
+0x00B432D8,VoxelLightingDirections,?VoxelLightingDirections@@3PAVVector3@@A,Apply_Light_Transform at 0x00755B30 + 0x48; Apply_Light_Transform at 0x00755B30 + 0x58.
+0x00B43F10,VoxelScreenSlopeTransforms,?VoxelScreenSlopeTransforms@@3PAVMatrix3D@@A,Get_Screen_Slope_Matrix at 0x00755990 + 0xA; Get_Screen_Slope_Transition_Matrix at 0x007559D0 + 0x17.
 0x00B44318,IsometricViewMatrix,?IsometricViewMatrix@@3VMatrix3D@@A,Get_Isometric_View_Matrix at 0x00754BE0 + 0xA.
-0x00B44348,ScreenSlopeQuaternions,?ScreenSlopeQuaternions@@3PAVQuaternion@@A,Get_Screen_Slope_Transition_Matrix at 0x007559D0 + 0x38; Get_Screen_Slope_Transition_Matrix at 0x007559D0 + 0x46.
-0x00B444A0,LightTiltVectors,?LightTiltVectors@@3PAVVector3@@A,Apply_Light_Transform at 0x00755B30 + 0x21.
-0x00B450B8,BounceMatrices,?BounceMatrices@@3PAVMatrix3D@@A,Get_Bounce_Matrix at 0x00755C60 + 0x14.
-0x00B45188,SlopeMatrices,?SlopeMatrices@@3PAVMatrix3D@@A,Get_Slope_Matrix at 0x007559B0 + 0xC; Get_Slope_Transition_Matrix at 0x00755A40 + 0x61.
+0x00B44348,ScreenRampQuaternionTable,?ScreenRampQuaternionTable@@3PAVQuaternion@@A,Get_Screen_Slope_Transition_Matrix at 0x007559D0 + 0x38; Get_Screen_Slope_Transition_Matrix at 0x007559D0 + 0x46.
+0x00B444A0,LightElevationAxes,?LightElevationAxes@@3PAVVector3@@A,Apply_Light_Transform at 0x00755B30 + 0x21.
+0x00B450B8,BounceMatrix,?BounceMatrix@@3PAVMatrix3D@@A,Get_Bounce_Matrix at 0x00755C60 + 0x14.
+0x00B45188,VoxelSlopeTransforms,?VoxelSlopeTransforms@@3PAVMatrix3D@@A,Get_Slope_Matrix at 0x007559B0 + 0xC; Get_Slope_Transition_Matrix at 0x00755A40 + 0x61.
 0x004C5EC0,GDI_Ending,?GDI_Ending@@YIXXZ,"TibSun ending.cpp defines GDI_Ending then Nod_Ending with bodies disabled by NEVER; the two one-byte RETs follow the final EMPulse template at0x004C5E70 and precede Enviro at0x004C5EE0, preserving alphabetical translation-unit and archive definition order."
 0x004C5ED0,Nod_Ending,?Nod_Ending@@YIXXZ,"TibSun ending.cpp defines GDI_Ending then Nod_Ending with bodies disabled by NEVER; the two one-byte RETs follow the final EMPulse template at0x004C5E70 and precede Enviro at0x004C5EE0, preserving alphabetical translation-unit and archive definition order."
 0x00AC1BA0,OwnerDraw::SysTabHandler::string1,_?string1@?1??SysTabHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4PADA,"SysTabHandler 0x006137D0 owns the narrow caption buffer: native 0x00613DB3 stores this address in TC_ITEM.pszText, 0x00613DC2 and 0x006140A1 copy text into it, and 0x006140F7 passes it to swprintf. Full-image nearby absolute-reference audit finds only these four uses; native cchTextMax is 64. This binds the base address, not a proven array extent."
@@ -1490,12 +1490,12 @@ address,name,symbol,evidence
 0x00AC1CB8,ODTooltip,?ODTooltip@@3UTooltip@OwnerDraw@@A,Matched initializer _$E119 in src/ownrdraw.cpp initializes it; 90 references in 6 matched functions agree
 0x00B1D290,VeinholeMonsterClass::VeinholeArray,?VeinholeArray@VeinholeMonsterClass@@2V?$DynamicVectorClass@PAVVeinholeMonsterClass@@@@A,Matched initializer _$E197 in src/vein.cpp initializes it; 84 references in 16 matched functions agree
 0x00B72D20,SerialPort,?SerialPort@@3PAVWinModemClass@@A,83 references across 4 translation units agree on this base
-0x00B04DA8,RadarEventClass::RadarEvents,?RadarEvents@RadarEventClass@@2V?$DynamicVectorClass@PAVRadarEventClass@@@@A,Matched initializer _$E110 in src/revent.cpp initializes it; 80 references in 14 matched functions agree
+0x00B04DA8,RadarEventClass::EventTable,?EventTable@RadarEventClass@@2V?$DynamicVectorClass@PAVRadarEventClass@@@@A,Matched initializer _$E110 in src/revent.cpp initializes it; 80 references in 14 matched functions agree
 0x00B0B650,DeformUndoList,?DeformUndoList@@3V?$DynamicVectorClass@UUndoInfoStruct@@@@A,Matched initializer _$E189 in src/smartdeform.cpp initializes it; 79 references in 7 matched functions agree
 0x007F7CA0,IID_IClassFactory,_IID_IClassFactory,78 references across 2 translation units agree on this base
 0x008B40E8,Teams,?Teams@@3V?$DynamicVectorClass@PAVTeamClass@@@@A,75 references across 9 translation units agree on this base; matched initializer _$E182 in src/globals.cpp initializes it
 0x00A8ECA0,TeamTypes,?TeamTypes@@3V?$DynamicVectorClass@PAVTeamTypeClass@@@@A,74 references across 8 translation units agree on this base; matched initializer _$E212 in src/globals.cpp initializes it
-0x00B1D378,VocArray,?VocArray@@3V?$DynamicVectorClass@PAVVocClass@@@@A,Matched initializer _$E63 in src/voc.cpp initializes it; 72 references in 15 matched functions agree
+0x00B1D378,SoundList,?SoundList@@3V?$DynamicVectorClass@PAVVocClass@@@@A,Matched initializer _$E63 in src/voc.cpp initializes it; 72 references in 15 matched functions agree
 0x00B1D4A0,VoxArray,?VoxArray@@3V?$DynamicVectorClass@PAVVoxClass@@@@A,Matched initializer _$E50 in src/vox.cpp initializes it; 69 references in 14 matched functions agree
 0x008B3D10,FoggedObjectClass::FoggyObjects,?FoggyObjects@FoggedObjectClass@@2V?$DynamicVectorClass@PAVFoggedObjectClass@@@@A,68 references across 2 translation units agree on this base; matched initializer _$E125 in src/fog.cpp initializes it
 0x00A8E968,AbstractTypes,?AbstractTypes@@3V?$DynamicVectorClass@PAVAbstractTypeClass@@@@A,66 references across 4 translation units agree on this base; matched initializer _$E317 in src/globals.cpp initializes it
@@ -1658,7 +1658,7 @@ address,name,symbol,evidence
 0x008316D4,IsRandomMap,?IsRandomMap@@3_NA,4 references across 2 translation units agree on this base
 0x00B46254,SineTable,?SineTable@@3PAFA,4 references across 2 translation units agree on this base
 0x0087F6C8,FileSystem_MOUSE_PAL,?FileSystem_MOUSE_PAL@@3PAVConvertClass@@A,4 references across 2 translation units agree on this base
-0x00B04D78,LastRadarEventCell,?LastRadarEventCell@@3VCell@@A,Matched initializer _$E116 in src/revent.cpp initializes it; 4 references in 3 matched functions agree
+0x00B04D78,RecentEventMapCell,?RecentEventMapCell@@3VCell@@A,Matched initializer _$E116 in src/revent.cpp initializes it; 4 references in 3 matched functions agree
 0x008421A8,SubtitleVariables,?SubtitleVariables@@3PAUSubtitleVariable@@A,Src/subtitle2.cpp .data places all 2 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
 0x00B78824,??A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z@4PAU23@A,4 references across 2 translation units agree on this base
 0x00B2D958,VoxelRenderData,?VoxelRenderData@@3PAUVoxelRenderStruct@@A,Matched initializer _$E24 in src/voxdrsys.cpp initializes it; 4 references in 4 matched functions agree
@@ -7033,3 +7033,9 @@ address,name,symbol,evidence
 0x0089F5D8,IniStringBuffer,?IniStringBuffer@@3PADA,Co-op INI string reads use this buffer in src/coopcamp.cpp
 0x00B0FD70,LastCostCycleTypeName,?LastCostCycleTypeName@@3PADA,Cost cycling stores the last type name in this buffer in src/uicmnds.cpp
 0x00B73590,WOLDefaultINISection,?WOLDefaultINISection@@3VWstring@@A,WOLPersonaInformation initializes this Wstring to _Default_ and uses it as an INI section in src/wolpersonainformation.cpp
+0x00B04D48,RadarEventCellsBuffer,?RadarEventCellsBuffer@@3PAVCell@@A,Remember_Radar_Event_Cell at 0x00660B80 writes the eight-cell history and Reset_Radar_Event_Cells clears it.
+0x00B04D88,RecentRadarHead,?RecentRadarHead@@3HA,Remember_Radar_Event_Cell at 0x00660B80 advances this index modulo eight before storing the cell.
+0x00B04DD8,RadarHistoryRecallIndex,?RadarHistoryRecallIndex@@3HA,Recall_Previous_Radar_Event_Cell at 0x00660BE0 steps this cursor backwards through the cell history.
+0x00B1D320,StaticSoundNodeList,?StaticSoundNodeList@@3UListNode@@A,Static sound nodes are inserted here by ListNodeInsert and traversed by ListFirstItem in voc.cpp.
+0x00B1D3A4,StaticSoundPool,?StaticSoundPool@@3PAUAudioMemoryPool@@A,Static sound nodes are allocated from this pool and returned by MemoryPoolReturnItem in voc.cpp.
+0x00B1D3B0,DefaultSoundControl,?DefaultSoundControl@@3HA,VocClass reads this default before parsing the Control keywords in voc.cpp.

@@ -76,7 +76,7 @@ class RadarEventClass
 
 		bool IsVisible;
 
-		static DynamicVectorClass<RadarEventClass *> RadarEvents;
+		static DynamicVectorClass<RadarEventClass *> EventTable;
 };
 
 void Process_Radar_Events(void);
@@ -85,4 +85,4 @@ bool Can_Suppress_Radar_Event(RadarEventType event);
 bool Try_Suppress_Radar_Event(RadarEventType event, int, Cell cell);
 bool No_Radar_Events_Submitted(void);
 
-extern Cell LastRadarEventCell;
+extern Cell RecentEventMapCell;

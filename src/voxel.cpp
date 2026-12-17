@@ -49,21 +49,21 @@ int SomeNumbers[17] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8, 9, 10, 11, 12 };
 
 #pragma warning(disable : 4305)
 
-Matrix3D ScreenSlopeMatrices[RAMP_COUNT];
+Matrix3D VoxelScreenSlopeTransforms[RAMP_COUNT];
 
-Matrix3D SlopeMatrices[RAMP_COUNT];
+Matrix3D VoxelSlopeTransforms[RAMP_COUNT];
 
-Quaternion ScreenSlopeQuaternions[RAMP_COUNT];
+Quaternion ScreenRampQuaternionTable[RAMP_COUNT];
 
-Quaternion SlopeQuaternions[RAMP_COUNT];
+Quaternion VoxelSlopeQuats[RAMP_COUNT];
 
-Matrix3D BounceMatrices[4];
+Matrix3D BounceMatrix[4];
 
 Matrix3D IsometricViewMatrix;
 
-Vector3 LightDirectionVectors[256];
+Vector3 VoxelLightingDirections[256];
 
-Vector3 LightTiltVectors[256];
+Vector3 LightElevationAxes[256];
 
 // SYNTHETIC: GAMEMD 0x00754B20 SYMBOL
 // _$E52
@@ -116,162 +116,162 @@ void Init_Voxel_Matrices(void)
 	Vector3 west(-1, 0, 0);
 	Vector3 south(0, -1, 0);
 
-	ScreenSlopeMatrices[0].Make_Identity();
+	VoxelScreenSlopeTransforms[0].Make_Identity();
 
-	ScreenSlopeMatrices[1] = Matrix3D(5 * pi / 4, slope_diag_angle);
-	ScreenSlopeMatrices[2] = Matrix3D(3 * pi / 4, slope_diag_angle);
-	ScreenSlopeMatrices[3] = Matrix3D(pi / 4, slope_diag_angle);
-	ScreenSlopeMatrices[4] = Matrix3D(7 * pi / 4, slope_diag_angle);
+	VoxelScreenSlopeTransforms[1] = Matrix3D(5 * pi / 4, slope_diag_angle);
+	VoxelScreenSlopeTransforms[2] = Matrix3D(3 * pi / 4, slope_diag_angle);
+	VoxelScreenSlopeTransforms[3] = Matrix3D(pi / 4, slope_diag_angle);
+	VoxelScreenSlopeTransforms[4] = Matrix3D(7 * pi / 4, slope_diag_angle);
 
-	ScreenSlopeQuaternions[1] = Axis_To_Quat(south_west, slope_diag_angle);
-	ScreenSlopeQuaternions[2] = Axis_To_Quat(north_west, slope_diag_angle);
-	ScreenSlopeQuaternions[3] = Axis_To_Quat(north_east, slope_diag_angle);
-	ScreenSlopeQuaternions[4] = Axis_To_Quat(south_east, slope_diag_angle);
+	ScreenRampQuaternionTable[1] = Axis_To_Quat(south_west, slope_diag_angle);
+	ScreenRampQuaternionTable[2] = Axis_To_Quat(north_west, slope_diag_angle);
+	ScreenRampQuaternionTable[3] = Axis_To_Quat(north_east, slope_diag_angle);
+	ScreenRampQuaternionTable[4] = Axis_To_Quat(south_east, slope_diag_angle);
 
-	ScreenSlopeMatrices[5] = Matrix3D(pi, slope_angle);
-	ScreenSlopeMatrices[6] = Matrix3D(pi / 2, slope_angle);
-	ScreenSlopeMatrices[7] = Matrix3D(0.0, slope_angle);
-	ScreenSlopeMatrices[8] = Matrix3D(3 * pi / 2, slope_angle);
+	VoxelScreenSlopeTransforms[5] = Matrix3D(pi, slope_angle);
+	VoxelScreenSlopeTransforms[6] = Matrix3D(pi / 2, slope_angle);
+	VoxelScreenSlopeTransforms[7] = Matrix3D(0.0, slope_angle);
+	VoxelScreenSlopeTransforms[8] = Matrix3D(3 * pi / 2, slope_angle);
 
-	ScreenSlopeQuaternions[5] = Axis_To_Quat(west, slope_angle);
-	ScreenSlopeQuaternions[6] = Axis_To_Quat(north, slope_angle);
-	ScreenSlopeQuaternions[7] = Axis_To_Quat(east, slope_angle);
-	ScreenSlopeQuaternions[8] = Axis_To_Quat(south, slope_angle);
+	ScreenRampQuaternionTable[5] = Axis_To_Quat(west, slope_angle);
+	ScreenRampQuaternionTable[6] = Axis_To_Quat(north, slope_angle);
+	ScreenRampQuaternionTable[7] = Axis_To_Quat(east, slope_angle);
+	ScreenRampQuaternionTable[8] = Axis_To_Quat(south, slope_angle);
 
-	ScreenSlopeMatrices[9] = Matrix3D(pi, slope_angle);
-	ScreenSlopeMatrices[10] = Matrix3D(pi / 2, slope_angle);
-	ScreenSlopeMatrices[11] = Matrix3D(0.0, slope_angle);
-	ScreenSlopeMatrices[12] = Matrix3D(3 * pi / 2, slope_angle);
+	VoxelScreenSlopeTransforms[9] = Matrix3D(pi, slope_angle);
+	VoxelScreenSlopeTransforms[10] = Matrix3D(pi / 2, slope_angle);
+	VoxelScreenSlopeTransforms[11] = Matrix3D(0.0, slope_angle);
+	VoxelScreenSlopeTransforms[12] = Matrix3D(3 * pi / 2, slope_angle);
 
-	ScreenSlopeQuaternions[9] = Axis_To_Quat(west, slope_angle);
-	ScreenSlopeQuaternions[10] = Axis_To_Quat(north, slope_angle);
-	ScreenSlopeQuaternions[11] = Axis_To_Quat(east, slope_angle);
-	ScreenSlopeQuaternions[12] = Axis_To_Quat(south, slope_angle);
+	ScreenRampQuaternionTable[9] = Axis_To_Quat(west, slope_angle);
+	ScreenRampQuaternionTable[10] = Axis_To_Quat(north, slope_angle);
+	ScreenRampQuaternionTable[11] = Axis_To_Quat(east, slope_angle);
+	ScreenRampQuaternionTable[12] = Axis_To_Quat(south, slope_angle);
 
-	ScreenSlopeMatrices[13] = Matrix3D(pi, slope_diag_angle);
-	ScreenSlopeMatrices[14] = Matrix3D(pi / 2, slope_diag_angle);
-	ScreenSlopeMatrices[15] = Matrix3D(0.0, slope_diag_angle);
-	ScreenSlopeMatrices[16] = Matrix3D(3 * pi / 2, slope_diag_angle);
+	VoxelScreenSlopeTransforms[13] = Matrix3D(pi, slope_diag_angle);
+	VoxelScreenSlopeTransforms[14] = Matrix3D(pi / 2, slope_diag_angle);
+	VoxelScreenSlopeTransforms[15] = Matrix3D(0.0, slope_diag_angle);
+	VoxelScreenSlopeTransforms[16] = Matrix3D(3 * pi / 2, slope_diag_angle);
 
-	ScreenSlopeQuaternions[13] = Axis_To_Quat(west, slope_diag_angle);
-	ScreenSlopeQuaternions[14] = Axis_To_Quat(north, slope_diag_angle);
-	ScreenSlopeQuaternions[15] = Axis_To_Quat(east, slope_diag_angle);
-	ScreenSlopeQuaternions[16] = Axis_To_Quat(south, slope_diag_angle);
+	ScreenRampQuaternionTable[13] = Axis_To_Quat(west, slope_diag_angle);
+	ScreenRampQuaternionTable[14] = Axis_To_Quat(north, slope_diag_angle);
+	ScreenRampQuaternionTable[15] = Axis_To_Quat(east, slope_diag_angle);
+	ScreenRampQuaternionTable[16] = Axis_To_Quat(south, slope_diag_angle);
 
-	ScreenSlopeMatrices[17].Make_Identity();
-	ScreenSlopeMatrices[18].Make_Identity();
-	ScreenSlopeMatrices[19].Make_Identity();
-	ScreenSlopeMatrices[20].Make_Identity();
+	VoxelScreenSlopeTransforms[17].Make_Identity();
+	VoxelScreenSlopeTransforms[18].Make_Identity();
+	VoxelScreenSlopeTransforms[19].Make_Identity();
+	VoxelScreenSlopeTransforms[20].Make_Identity();
 
-	ScreenSlopeQuaternions[17].Make_Identity();
-	ScreenSlopeQuaternions[18].Make_Identity();
-	ScreenSlopeQuaternions[19].Make_Identity();
-	ScreenSlopeQuaternions[20].Make_Identity();
+	ScreenRampQuaternionTable[17].Make_Identity();
+	ScreenRampQuaternionTable[18].Make_Identity();
+	ScreenRampQuaternionTable[19].Make_Identity();
+	ScreenRampQuaternionTable[20].Make_Identity();
 
-	for (int i = 0; i < ARRAY_SIZE(LightDirectionVectors); i++) {
+	for (int i = 0; i < ARRAY_SIZE(VoxelLightingDirections); i++) {
 		Matrix3D direction_matrix;
 		direction_matrix.Make_Identity();
 		float theta = i * (float)(2 * pi / 256);
 		direction_matrix.Rotate_Z(theta);
 
-		Vector3 & direction_vec = LightDirectionVectors[i];
-		Vector3 & tilt_vec = LightTiltVectors[i];
+		Vector3 & direction_vec = VoxelLightingDirections[i];
+		Vector3 & tilt_vec = LightElevationAxes[i];
 
 		direction_vec = direction_matrix * Vector3(1, 0, 0);
 
-		tilt_vec = Vector3::Cross_Product(LightDirectionVectors[i], Vector3(0, 0, 1));
+		tilt_vec = Vector3::Cross_Product(VoxelLightingDirections[i], Vector3(0, 0, 1));
 
 		Matrix3D tilt_matrix(tilt_vec, VoxelLightRot);
 		direction_vec = tilt_matrix * direction_vec;
 	}
 
-	SlopeMatrices[0].Make_Identity();
+	VoxelSlopeTransforms[0].Make_Identity();
 
-	SlopeMatrices[1] = Matrix3D(3 * pi / 2, slope_diag_angle);
-	SlopeMatrices[2] = Matrix3D(pi, slope_diag_angle);
-	SlopeMatrices[3] = Matrix3D(pi / 2, slope_diag_angle);
-	SlopeMatrices[4] = Matrix3D(0.0, slope_diag_angle);
+	VoxelSlopeTransforms[1] = Matrix3D(3 * pi / 2, slope_diag_angle);
+	VoxelSlopeTransforms[2] = Matrix3D(pi, slope_diag_angle);
+	VoxelSlopeTransforms[3] = Matrix3D(pi / 2, slope_diag_angle);
+	VoxelSlopeTransforms[4] = Matrix3D(0.0, slope_diag_angle);
 
-	SlopeMatrices[5] = Matrix3D(5 * pi / 4, slope_angle);
-	SlopeMatrices[6] = Matrix3D(3 * pi / 4, slope_angle);
-	SlopeMatrices[7] = Matrix3D(pi / 4, slope_angle);
-	SlopeMatrices[8] = Matrix3D(7 * pi / 4, slope_angle);
+	VoxelSlopeTransforms[5] = Matrix3D(5 * pi / 4, slope_angle);
+	VoxelSlopeTransforms[6] = Matrix3D(3 * pi / 4, slope_angle);
+	VoxelSlopeTransforms[7] = Matrix3D(pi / 4, slope_angle);
+	VoxelSlopeTransforms[8] = Matrix3D(7 * pi / 4, slope_angle);
 
-	SlopeMatrices[9] = Matrix3D(5 * pi / 4, slope_angle);
-	SlopeMatrices[10] = Matrix3D(3 * pi / 4, slope_angle);
-	SlopeMatrices[11] = Matrix3D(pi / 4, slope_angle);
-	SlopeMatrices[12] = Matrix3D(7 * pi / 4, slope_angle);
+	VoxelSlopeTransforms[9] = Matrix3D(5 * pi / 4, slope_angle);
+	VoxelSlopeTransforms[10] = Matrix3D(3 * pi / 4, slope_angle);
+	VoxelSlopeTransforms[11] = Matrix3D(pi / 4, slope_angle);
+	VoxelSlopeTransforms[12] = Matrix3D(7 * pi / 4, slope_angle);
 
-	SlopeMatrices[13] = Matrix3D(5 * pi / 4, slope_diag_angle);
-	SlopeMatrices[14] = Matrix3D(3 * pi / 4, slope_diag_angle);
-	SlopeMatrices[15] = Matrix3D(pi / 4, slope_diag_angle);
-	SlopeMatrices[16] = Matrix3D(7 * pi / 4, slope_diag_angle);
+	VoxelSlopeTransforms[13] = Matrix3D(5 * pi / 4, slope_diag_angle);
+	VoxelSlopeTransforms[14] = Matrix3D(3 * pi / 4, slope_diag_angle);
+	VoxelSlopeTransforms[15] = Matrix3D(pi / 4, slope_diag_angle);
+	VoxelSlopeTransforms[16] = Matrix3D(7 * pi / 4, slope_diag_angle);
 
-	SlopeQuaternions[0].Make_Identity();
+	VoxelSlopeQuats[0].Make_Identity();
 
-	SlopeQuaternions[1] = Axis_To_Quat(south, slope_diag_angle);
-	SlopeQuaternions[2] = Axis_To_Quat(west, slope_diag_angle);
-	SlopeQuaternions[3] = Axis_To_Quat(north, slope_diag_angle);
-	SlopeQuaternions[4] = Axis_To_Quat(east, slope_diag_angle);
+	VoxelSlopeQuats[1] = Axis_To_Quat(south, slope_diag_angle);
+	VoxelSlopeQuats[2] = Axis_To_Quat(west, slope_diag_angle);
+	VoxelSlopeQuats[3] = Axis_To_Quat(north, slope_diag_angle);
+	VoxelSlopeQuats[4] = Axis_To_Quat(east, slope_diag_angle);
 
-	SlopeQuaternions[5] = Axis_To_Quat(south_west, slope_angle);
-	SlopeQuaternions[6] = Axis_To_Quat(north_west, slope_angle);
-	SlopeQuaternions[7] = Axis_To_Quat(north_east, slope_angle);
-	SlopeQuaternions[8] = Axis_To_Quat(south_east, slope_angle);
+	VoxelSlopeQuats[5] = Axis_To_Quat(south_west, slope_angle);
+	VoxelSlopeQuats[6] = Axis_To_Quat(north_west, slope_angle);
+	VoxelSlopeQuats[7] = Axis_To_Quat(north_east, slope_angle);
+	VoxelSlopeQuats[8] = Axis_To_Quat(south_east, slope_angle);
 
-	SlopeQuaternions[9] = Axis_To_Quat(south_west, slope_angle);
-	SlopeQuaternions[10] = Axis_To_Quat(north_west, slope_angle);
-	SlopeQuaternions[11] = Axis_To_Quat(north_east, slope_angle);
-	SlopeQuaternions[12] = Axis_To_Quat(south_east, slope_angle);
+	VoxelSlopeQuats[9] = Axis_To_Quat(south_west, slope_angle);
+	VoxelSlopeQuats[10] = Axis_To_Quat(north_west, slope_angle);
+	VoxelSlopeQuats[11] = Axis_To_Quat(north_east, slope_angle);
+	VoxelSlopeQuats[12] = Axis_To_Quat(south_east, slope_angle);
 
-	SlopeQuaternions[13] = Axis_To_Quat(south_west, slope_diag_angle);
-	SlopeQuaternions[14] = Axis_To_Quat(north_west, slope_diag_angle);
-	SlopeQuaternions[15] = Axis_To_Quat(north_east, slope_diag_angle);
-	SlopeQuaternions[16] = Axis_To_Quat(south_east, slope_diag_angle);
+	VoxelSlopeQuats[13] = Axis_To_Quat(south_west, slope_diag_angle);
+	VoxelSlopeQuats[14] = Axis_To_Quat(north_west, slope_diag_angle);
+	VoxelSlopeQuats[15] = Axis_To_Quat(north_east, slope_diag_angle);
+	VoxelSlopeQuats[16] = Axis_To_Quat(south_east, slope_diag_angle);
 
-	SlopeMatrices[17].Make_Identity();
-	SlopeMatrices[18].Make_Identity();
-	SlopeMatrices[19].Make_Identity();
-	SlopeMatrices[20].Make_Identity();
+	VoxelSlopeTransforms[17].Make_Identity();
+	VoxelSlopeTransforms[18].Make_Identity();
+	VoxelSlopeTransforms[19].Make_Identity();
+	VoxelSlopeTransforms[20].Make_Identity();
 
-	SlopeQuaternions[17].Make_Identity();
-	SlopeQuaternions[18].Make_Identity();
-	SlopeQuaternions[19].Make_Identity();
-	SlopeQuaternions[20].Make_Identity();
+	VoxelSlopeQuats[17].Make_Identity();
+	VoxelSlopeQuats[18].Make_Identity();
+	VoxelSlopeQuats[19].Make_Identity();
+	VoxelSlopeQuats[20].Make_Identity();
 
 	IsometricViewMatrix.Make_Identity();
 	IsometricViewMatrix.Rotate_X(-RADIANS_60);
 	IsometricViewMatrix.Rotate_Z(-ISO_ANGLE_Z);
 
-	for (int j = 0; j < ARRAY_SIZE(BounceMatrices); j++) {
-		BounceMatrices[j].Make_Identity();
+	for (int j = 0; j < ARRAY_SIZE(BounceMatrix); j++) {
+		BounceMatrix[j].Make_Identity();
 	}
 
-	BounceMatrices[0][1].Y = -1.0;
+	BounceMatrix[0][1].Y = -1.0;
 
-	BounceMatrices[1][0].X = 0.0;
-	BounceMatrices[1][0].Y = 1.0;
-	BounceMatrices[1][1].X = 1.0;
-	BounceMatrices[1][1].Y = 0.0;
+	BounceMatrix[1][0].X = 0.0;
+	BounceMatrix[1][0].Y = 1.0;
+	BounceMatrix[1][1].X = 1.0;
+	BounceMatrix[1][1].Y = 0.0;
 
-	BounceMatrices[2][0].X = -1.0;
+	BounceMatrix[2][0].X = -1.0;
 
-	BounceMatrices[3][0].X = 0.0;
-	BounceMatrices[3][0].Y = -1.0;
-	BounceMatrices[3][1].X = -1.0;
-	BounceMatrices[3][1].Y = 0.0;
+	BounceMatrix[3][0].X = 0.0;
+	BounceMatrix[3][0].Y = -1.0;
+	BounceMatrix[3][1].X = -1.0;
+	BounceMatrix[3][1].Y = 0.0;
 }
 
 // FUNCTION: GAMEMD 0x00755990
 void Get_Screen_Slope_Matrix(int ramp, Matrix3D & matrix)
 {
-	matrix = ScreenSlopeMatrices[ramp];
+	matrix = VoxelScreenSlopeTransforms[ramp];
 }
 
 // FUNCTION: GAMEMD 0x007559B0
 Matrix3D Get_Slope_Matrix(int ramp)
 {
-	return(SlopeMatrices[ramp]);
+	return(VoxelSlopeTransforms[ramp]);
 }
 
 // FUNCTION: GAMEMD 0x007559D0
@@ -280,7 +280,7 @@ void Get_Screen_Slope_Transition_Matrix(int oldramp, int newramp, Matrix3D & mat
 	if (oldramp == newramp) {
 		Get_Screen_Slope_Matrix(newramp, matrix);
 	} else {
-		matrix = Build_Matrix3D(Slerp(ScreenSlopeQuaternions[oldramp], ScreenSlopeQuaternions[newramp], time));
+		matrix = Build_Matrix3D(Slerp(ScreenRampQuaternionTable[oldramp], ScreenRampQuaternionTable[newramp], time));
 	}
 }
 
@@ -288,9 +288,9 @@ void Get_Screen_Slope_Transition_Matrix(int oldramp, int newramp, Matrix3D & mat
 Matrix3D Get_Slope_Transition_Matrix(int oldramp, int newramp, double time)
 {
 	if (oldramp != newramp) {
-		return(Build_Matrix3D(Slerp(SlopeQuaternions[oldramp], SlopeQuaternions[newramp], time)));
+		return(Build_Matrix3D(Slerp(VoxelSlopeQuats[oldramp], VoxelSlopeQuats[newramp], time)));
 	} else {
-		return(SlopeMatrices[newramp]);
+		return(VoxelSlopeTransforms[newramp]);
 	}
 }
 
@@ -311,16 +311,16 @@ unsigned char _Direction256(Coord const & coord1, Coord const & coord2)
 // FUNCTION: GAMEMD 0x00755B30
 void Apply_Light_Transform(Matrix3D & matrix, int axis, int angle)
 {
-	Matrix3D mtx(LightTiltVectors[axis], ExtraLightTiltAngles[angle]);
+	Matrix3D mtx(LightElevationAxes[axis], ExtraLightTiltAngles[angle]);
 	matrix = matrix * mtx;
-	matrix.Translate(-3 * LightDirectionVectors[axis]);
+	matrix.Translate(-3 * VoxelLightingDirections[axis]);
 	matrix.Translate(0, 0, 3);
 }
 
 // FUNCTION: GAMEMD 0x00755BF0
 Vector3 Get_Light_Vector(Dir256 dir, int)
 {
-	Vector3& vec = LightDirectionVectors[dir];
+	Vector3& vec = VoxelLightingDirections[dir];
 	return(Vector3(vec.X * 1.5f, vec.Y * 1.5f, vec.Z * 1.5f));
 }
 
@@ -336,5 +336,5 @@ Matrix3D Get_Bounce_Matrix(FacingType facing)
 	if (facing >= FACING_S) {
 		facing = FacingType(facing - FACING_S);
 	}
-	return(BounceMatrices[facing]);
+	return(BounceMatrix[facing]);
 }

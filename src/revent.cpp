@@ -87,31 +87,31 @@ const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 	{8, 200, 600, true},
 };
 
-int DAT_00B04D88;
-int DAT_00B04DD8;
+int RecentRadarHead;
+int RadarHistoryRecallIndex;
 void Remember_Radar_Event_Cell(Cell const & cell);
 
 // SYNTHETIC: GAMEMD 0x0065F9B0 SYMBOL
 // _$E113
 // SYNTHETIC: GAMEMD 0x0065F9F0 SYMBOL
 // _$E110
-DynamicVectorClass<RadarEventClass *> RadarEventClass::RadarEvents;
+DynamicVectorClass<RadarEventClass *> RadarEventClass::EventTable;
 
 // SYNTHETIC: GAMEMD 0x0065FA50 SYMBOL
 // _$E116
-Cell LastRadarEventCell(0,0);
+Cell RecentEventMapCell(0,0);
 
 // SYNTHETIC: GAMEMD 0x0065FA60 SYMBOL
 // _$E119
-Cell DAT_00B04D48[8];
+Cell RadarEventCellsBuffer[8];
 
 // FUNCTION: GAMEMD 0x0065FA70
 bool RadarEventClass::Create(RadarEventType event, Cell cell)
 {
 	if (Can_Suppress_Radar_Event(event)) {
-		for (int index = 0; index < RadarEvents.Count(); index++) {
-			if (RadarEvents[index]->Type == event) {
-				if (cell.Distance_To(RadarEvents[index]->Location) < RadarEvents[index]->Get_Suppression_Distance()) {
+		for (int index = 0; index < EventTable.Count(); index++) {
+			if (EventTable[index]->Type == event) {
+				if (cell.Distance_To(EventTable[index]->Location) < EventTable[index]->Get_Suppression_Distance()) {
 					return(false);
 				}
 			}
@@ -149,28 +149,28 @@ RadarEventClass::RadarEventClass(RadarEventType type, Cell cell):
 	Offset = Map.Cell_To_Radar_Pixel(cell).TopLeft - Map.RadarRect.TopLeft;
 	Radius = MAX(Offset.X, MAX(Offset.Y, MAX(Map.RadarRect.Width - Offset.X, Map.RadarRect.Height - Offset.Y)));
 	Remember_Radar_Event_Cell(cell);
-	RadarEvents.Add(this);
+	EventTable.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x0065FD00
 RadarEventClass::~RadarEventClass(void)
 {
-	RadarEvents.Delete(this);
+	EventTable.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x0065FD50
 void RadarEventClass::Clear(void)
 {
-	for (int i = RadarEvents.Count() - 1; i >= 0; i--) {
-		delete RadarEvents[i];
+	for (int i = EventTable.Count() - 1; i >= 0; i--) {
+		delete EventTable[i];
 	}
 }
 
 // FUNCTION: GAMEMD 0x0065FDD0
 void Process_Radar_Events(void)
 {
-	for (int index = 0; index < RadarEventClass::RadarEvents.Count(); index++) {
-		RadarEventClass::RadarEvents[index]->Process();
+	for (int index = 0; index < RadarEventClass::EventTable.Count(); index++) {
+		RadarEventClass::EventTable[index]->Process();
 	}
 }
 
@@ -220,8 +220,8 @@ void RadarEventClass::Process(void)
 // FUNCTION: GAMEMD 0x00660000
 void RadarEventClass::Draw_Events(void)
 {
-	for (int index = 0; index < RadarEvents.Count(); index++) {
-		RadarEventClass * event = RadarEvents[index];
+	for (int index = 0; index < EventTable.Count(); index++) {
+		RadarEventClass * event = EventTable[index];
 		if (event->VisibilityTimer > 0 || event->IsRotating) {
 			event->Draw();
 		}
@@ -271,9 +271,9 @@ void RadarEventClass::Draw(void)
 // FUNCTION: GAMEMD 0x006603B0
 void RadarEventClass::Remove_Finished(void)
 {
-	for (int index = RadarEvents.Count() - 1; index >= 0; index--) {
-		if (RadarEventClass::RadarEvents[index]->DurationTimer == 0 && !RadarEvents[index]->IsRotating) {
-			delete RadarEventClass::RadarEvents[index];
+	for (int index = EventTable.Count() - 1; index >= 0; index--) {
+		if (RadarEventClass::EventTable[index]->DurationTimer == 0 && !EventTable[index]->IsRotating) {
+			delete RadarEventClass::EventTable[index];
 		}
 	}
 }
@@ -282,9 +282,9 @@ void RadarEventClass::Remove_Finished(void)
 bool Try_Suppress_Radar_Event(RadarEventType event, int, Cell cell)
 {
 	if (Can_Suppress_Radar_Event(event)) {
-		for (int index = 0; index < RadarEventClass::RadarEvents.Count(); index++) {
-			if (RadarEventClass::RadarEvents[index]->Type == event) {
-				if (cell.Distance_To(RadarEventClass::RadarEvents[index]->Location) < RadarEventClass::RadarEvents[index]->Get_Suppression_Distance()) {
+		for (int index = 0; index < RadarEventClass::EventTable.Count(); index++) {
+			if (RadarEventClass::EventTable[index]->Type == event) {
+				if (cell.Distance_To(RadarEventClass::EventTable[index]->Location) < RadarEventClass::EventTable[index]->Get_Suppression_Distance()) {
 					return(true);
 				}
 			}
@@ -296,7 +296,7 @@ bool Try_Suppress_Radar_Event(RadarEventType event, int, Cell cell)
 // FUNCTION: GAMEMD 0x00660530
 bool No_Radar_Events_Submitted(void)
 {
-	if (RadarEventClass::RadarEvents.Count() == 0) {
+	if (RadarEventClass::EventTable.Count() == 0) {
 		return(true);
 	}
 	return(false);
@@ -350,20 +350,20 @@ void RadarEventClass::Get_Event_Rect(Point2D (& event_rect)[4]) const
 // FUNCTION: GAMEMD 0x006607D0
 bool RadarEventClass::Save(IStream * stream)
 {
-	int count = RadarEvents.Count();
+	int count = EventTable.Count();
 
 	if (FAILED(stream->Write(&count, sizeof(count), NULL))) {
 		return(S_OK);
 	}
 
 	for (int index = 0; index < count; index++) {
-		HRESULT hr = stream->Write(RadarEvents[index], sizeof(*RadarEvents[index]), NULL);
+		HRESULT hr = stream->Write(EventTable[index], sizeof(*EventTable[index]), NULL);
 		if (FAILED(hr)) {
 			return(S_OK);
 		}
 	}
 
-	if (SUCCEEDED(stream->Write(&LastRadarEventCell, sizeof(LastRadarEventCell), NULL))) {
+	if (SUCCEEDED(stream->Write(&RecentEventMapCell, sizeof(RecentEventMapCell), NULL))) {
 		return(true);
 	}
 
@@ -373,9 +373,9 @@ bool RadarEventClass::Save(IStream * stream)
 // FUNCTION: GAMEMD 0x00660840
 bool RadarEventClass::Load(IStream * stream)
 {
-	for (int i = RadarEvents.Count() - 1; i >= 0; i--) {
-		delete RadarEvents[i];
-		RadarEvents.Delete_Index(i);
+	for (int i = EventTable.Count() - 1; i >= 0; i--) {
+		delete EventTable[i];
+		EventTable.Delete_Index(i);
 	}
 
 	int count;
@@ -392,7 +392,7 @@ bool RadarEventClass::Load(IStream * stream)
 		}
 	}
 
-	if (SUCCEEDED(stream->Read(&LastRadarEventCell, sizeof(LastRadarEventCell), NULL))) {
+	if (SUCCEEDED(stream->Read(&RecentEventMapCell, sizeof(RecentEventMapCell), NULL))) {
 		return(true);
 	}
 
@@ -466,27 +466,27 @@ int RadarEventClass::Get_Suppression_Distance(void)
 // FUNCTION: GAMEMD 0x00660B00
 void Clear_Radar_Events(void)
 {
-	for (int i = RadarEventClass::RadarEvents.Count() - 1; i >= 0; i--) {
-		delete RadarEventClass::RadarEvents[i];
+	for (int i = RadarEventClass::EventTable.Count() - 1; i >= 0; i--) {
+		delete RadarEventClass::EventTable[i];
 	}
 }
 
 // FUNCTION: GAMEMD 0x00660B80
 void Remember_Radar_Event_Cell(Cell const & cell)
 {
-	DAT_00B04D88 = (DAT_00B04D88 + 1) % 8;
-	DAT_00B04D48[DAT_00B04D88] = cell;
-	DAT_00B04DD8 = DAT_00B04D88;
+	RecentRadarHead = (RecentRadarHead + 1) % 8;
+	RadarEventCellsBuffer[RecentRadarHead] = cell;
+	RadarHistoryRecallIndex = RecentRadarHead;
 }
 
 // FUNCTION: GAMEMD 0x00660BB0
 Cell Recall_Radar_Event_Cell(void)
 {
-	if (DAT_00B04D88 == -1) {
+	if (RecentRadarHead == -1) {
 		return(CELL_NONE);
 	}
-	DAT_00B04DD8 = DAT_00B04D88;
-	return(DAT_00B04D48[DAT_00B04D88]);
+	RadarHistoryRecallIndex = RecentRadarHead;
+	return(RadarEventCellsBuffer[RecentRadarHead]);
 }
 
 // TEMPLATE: GAMEMD 0x00660C80
@@ -532,25 +532,25 @@ Cell Recall_Radar_Event_Cell(void)
 // FUNCTION: GAMEMD 0x00660BE0
 Cell Recall_Previous_Radar_Event_Cell(void)
 {
-	if (DAT_00B04D88 == -1) return CELL_NONE;
-	int previous = DAT_00B04DD8 - 1;
+	if (RecentRadarHead == -1) return CELL_NONE;
+	int previous = RadarHistoryRecallIndex - 1;
 	if (previous < 0) previous += 8;
-	if (DAT_00B04D48[previous] == CELL_NONE) {
-		Cell result = DAT_00B04D48[DAT_00B04D88];
-		DAT_00B04DD8 = DAT_00B04D88;
+	if (RadarEventCellsBuffer[previous] == CELL_NONE) {
+		Cell result = RadarEventCellsBuffer[RecentRadarHead];
+		RadarHistoryRecallIndex = RecentRadarHead;
 		return result;
 	}
-	Cell result = DAT_00B04D48[previous];
-	DAT_00B04DD8 = previous;
+	Cell result = RadarEventCellsBuffer[previous];
+	RadarHistoryRecallIndex = previous;
 	return result;
 }
 
 // FUNCTION: GAMEMD 0x00660C50
 void Reset_Radar_Event_Cells(void)
 {
-	DAT_00B04D88 = -1;
-	DAT_00B04DD8 = -1;
+	RecentRadarHead = -1;
+	RadarHistoryRecallIndex = -1;
 	for (int i = 0; i < 8; i++) {
-		DAT_00B04D48[i] = CELL_NONE;
+		RadarEventCellsBuffer[i] = CELL_NONE;
 	}
 }
