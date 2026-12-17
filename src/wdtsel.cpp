@@ -6,6 +6,10 @@
 #include "always.h"
 #include "language\language.h"
 
+#include "ini.h"
+#include "wdttour.h"
+#include "wdtfaction.h"
+
 #include "_keyboar.h"
 #include "newmenu.h"
 #include "ccfile.h"
@@ -13,7 +17,6 @@
 #include "convert.h"
 #include "data.h"
 #include "globals.h"
-#include "ini.h"
 #include "keyboard.h"
 #include "mschoice.h"
 #include "msfont.h"
@@ -24,15 +27,13 @@
 #include "theme.h"
 #include "vector.h"
 #include "vcursor.h"
-#include "wdttour.h"
-#include "wdtfaction.h"
 #include "worlddom.h"
 
 #define IID_DEFINED
 #include "wolapi\wolapi.h"
 
 // SYNTHETIC: GAMEMD 0x0076C080 SYMBOL
-// _$E8
+// _$E3
 namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x); double __cdecl atan(double x); }
 
 using namespace WorldDominationTour;
@@ -859,10 +860,6 @@ void Selection::End(void)
 
 // TEMPLATE: GAMEMD 0x0076F000
 // ?FUN_0076F000@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z
-inline rc_ptr<Territory> Map::FUN_0076F000(int id)
-{
-	return(Find_Territory_By_ID(&Territories, id));
-}
 
 // TEMPLATE: GAMEMD 0x0076F020
 // ??C?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ

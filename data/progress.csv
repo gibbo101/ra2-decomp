@@ -17671,7 +17671,7 @@ address,name,result,size,source,symbol
 0x0076BFE0,WorldDominationTour::CampaignProperties::Get_Current_Tick,MATCH,15,src/wdtprops.cpp,?Get_Current_Tick@CampaignProperties@WorldDominationTour@@QAEHXZ
 0x0076BFF0,WorldDominationTour::CampaignProperties::Get_Web_URL,MATCH,53,src/wdtprops.cpp,?Get_Web_URL@CampaignProperties@WorldDominationTour@@QAE?AVWstring@@XZ
 0x0076C030,??_GCampaignProperties@WorldDominationTour@@UAEPAXI@Z,MATCH,68,src/wdtprops.cpp,??_GCampaignProperties@WorldDominationTour@@UAEPAXI@Z
-0x0076C080,_$E8,MATCH,23,src/wdtsel.cpp,_$E8
+0x0076C080,_$E3,MATCH,23,src/wdtsel.cpp,_$E3
 0x0076C0A0,_$E15,MATCH,40,src/wdtsel.cpp,_$E15
 0x0076C0D0,_$E18,MATCH,19,src/wdtsel.cpp,_$E18
 0x0076C0F0,_$E21,MATCH,19,src/wdtsel.cpp,_$E21

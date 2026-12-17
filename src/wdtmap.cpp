@@ -12,6 +12,7 @@ namespace WorldDominationTour {
 
 #include "refcount.h"
 #include "surface.h"
+#include "wdtfaction.h"
 #include "ini.h"
 #include "_surface.h"
 
@@ -19,7 +20,6 @@ typedef VectorClass<Rect> RECT_LIST;
 typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
 
 #include "wdttour.h"
-#include "wdtfaction.h"
 
 #include <cstdio>
 #include <math.h>

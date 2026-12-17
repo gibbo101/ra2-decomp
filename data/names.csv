@@ -2765,7 +2765,7 @@ address,name,symbol,evidence
 0x00B72998,RECT_NONE,src/wdtprops.cpp::_RECT_NONE,Matched initializer _$E41 in src/wdtprops.cpp initializes it; 4 references in 1 matched function agree
 0x00B729B0,CELL_LEPTON_DIAG,src/wdtprops.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/wdtprops.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72A08,LEVEL_LEPTON_H,src/wdtprops.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/wdtprops.cpp initializes it; 4 references in 4 matched functions agree
-0x00B72A18,RECT_NONE,src/wdtsel.cpp::_RECT_NONE,Matched initializer _$E8 in src/wdtsel.cpp initializes it; 4 references in 1 matched function agree
+0x00B72A18,RECT_NONE,src/wdtsel.cpp::_RECT_NONE,Matched initializer _$E3 in src/wdtsel.cpp initializes it; 4 references in 1 matched function agree
 0x00B72A30,CELL_LEPTON_DIAG,src/wdtsel.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E15 in src/wdtsel.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72A88,LEVEL_LEPTON_H,src/wdtsel.cpp::_LEVEL_LEPTON_H,Matched initializer _$E33 in src/wdtsel.cpp initializes it; 4 references in 4 matched functions agree
 0x00B72A98,RECT_NONE,src/wdtstate.cpp::_RECT_NONE,Matched initializer _$E2 in src/wdtstate.cpp initializes it; 4 references in 1 matched function agree

@@ -17911,7 +17911,7 @@ address,size,symbol,source,sha256
 0x0076BFE0,15,?Get_Current_Tick@CampaignProperties@WorldDominationTour@@QAEHXZ,src/wdtprops.cpp,8c66057eb4f60c91732a96ca7be1047f4741a0de80d496737712021db5c2311a
 0x0076BFF0,53,?Get_Web_URL@CampaignProperties@WorldDominationTour@@QAE?AVWstring@@XZ,src/wdtprops.cpp,2c5c93c46901b042e2f8869dbeb863d1b53027fdb139b9420f2f4891b0d466d8
 0x0076C030,68,??_GCampaignProperties@WorldDominationTour@@UAEPAXI@Z,src/wdtprops.cpp,388fd681fe6a6797112f01f69a2406ed6bfbbbc13ab9a5a7b07e9282558a43ca
-0x0076C080,23,_$E8,src/wdtsel.cpp,7c059c8e84a33855c9b22e246fe6c2e5d04ccc06e3d8666ca691b527ffb5b8b8
+0x0076C080,23,_$E3,src/wdtsel.cpp,7c059c8e84a33855c9b22e246fe6c2e5d04ccc06e3d8666ca691b527ffb5b8b8
 0x0076C0A0,40,_$E15,src/wdtsel.cpp,9582351ba9b69283bfd4acc770f4d6123d2f2678a40230e50b40d2e5bfe3a6ae
 0x0076C0D0,19,_$E18,src/wdtsel.cpp,70ff56f14b71c2ffffe04ed69f0447ae2ff1bf74086ab2753607a7b8952494d3
 0x0076C0F0,19,_$E21,src/wdtsel.cpp,d16c9ee7c7dadd87d1964148fccb1dd0c7fa6e801da4e3d8f5bc1f6584c549c4

@@ -3364,7 +3364,7 @@ void FUN_0072CF90(void);
 void __fastcall Release_Slot_By_Name(char const * name);
 void __fastcall Close_Wonline_Wait(unsigned int mask);
 
-#include "wdttour.h"
+#include "wdtcampaign.h"
 
 extern int DAT_008316A4;
 extern char DAT_00B76E28[11];
