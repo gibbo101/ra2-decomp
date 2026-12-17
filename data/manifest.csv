@@ -14467,7 +14467,7 @@ address,size,symbol,source,sha256
 0x006CA820,62,??8?$VectorClass@PAVSubTitle@@@@UBE_NABV0@@Z,src/subtitle2.cpp,99fe6bd84f8a1f0d9572ae92ea81f06a015346609cbad0891ad8ecc2749ac66d
 0x006CA860,176,?Resize@?$DynamicVectorClass@PAVSubTitle@@@@UAE_NHPBQAVSubTitle@@@Z,src/subtitle2.cpp,55a7b95b982a7d12468f887912068f4bd41ed2e36648808c01b4d8eeeb0b90b6
 0x006CA910,38,?ID@?$DynamicVectorClass@PAVSubTitle@@@@UAEHABQAVSubTitle@@@Z,src/subtitle2.cpp,f26d5ad5016911e9e8163dda6581e871aa8f94e75e09d2fd64ca9407bd4ef804
-0x006CA940,122,?FUN_006CA940@@YI_NPAVStraw@@PAGH@Z,src/subtitle2.cpp,ca8b76efd2e771ffb1b21173c754e14c20ed7b0e6c79eb74d6150d07486dbbaa
+0x006CA940,122,?Read_Line@@YI_NAAVStraw@@PAGH@Z,src/subtitle2.cpp,ca8b76efd2e771ffb1b21173c754e14c20ed7b0e6c79eb74d6150d07486dbbaa
 0x006CA9C0,73,??_G?$DynamicVectorClass@PAVSubTitle@@@@UAEPAXI@Z,src/subtitle2.cpp,09e857eddfdf21197ca636d240b543721d5c678bfc68201ed7ad3210215faa24
 0x006CAA10,174,?Resize@?$VectorClass@PAVSubTitle@@@@UAE_NHPBQAVSubTitle@@@Z,src/subtitle2.cpp,06b943d41f9ddfba3391e51a3a6abc05cf0ff223ae88f6cc9a7ebcd3d424f08a
 0x006CAAC0,39,?Clear@?$VectorClass@PAVSubTitle@@@@UAEXXZ,src/subtitle2.cpp,9cae7c843be58b095791391d22467b369b7d31c153850c5092c252da0e221a73
