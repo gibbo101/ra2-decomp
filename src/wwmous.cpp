@@ -29,6 +29,8 @@ struct MouseThreadInfo {
 	int Pad;
 	volatile __int64 Delay;
 	volatile int Running;
+	HANDLE ThreadHandle;
+	DWORD ThreadID;
 
 	void Reset(void)
 	{
@@ -40,12 +42,11 @@ struct MouseThreadInfo {
 	}
 };
 
-MouseThreadInfo DAT_00B78138;
+MouseThreadInfo MouseThread;
 WWMouseClass * _Mouse;
 HANDLE DAT_00B78168;
 int MouseThreadActive;
-HANDLE MouseThread;
-DWORD DAT_00B78158;
+
 #include "_surface.h"
 extern ConvertClass * MouseDrawer;
 
@@ -75,18 +76,18 @@ void __cdecl Start_Mouse_Thread(void)
 		DAT_00B78168 = CreateMutexA(0, 0, 0);
 	}
 	if (MouseThreadActive == 0 && DAT_00B78168 != 0) {
-		DAT_00B78138.Reset();
-		MouseThread = CreateThread(0, 0x1000, Mouse_Thread, &DAT_00B78138, 0, &DAT_00B78158);
-		if (MouseThread != 0) {
+		MouseThread.Reset();
+		MouseThread.ThreadHandle = CreateThread(0, 0x1000, Mouse_Thread, &MouseThread, 0, &MouseThread.ThreadID);
+		if (MouseThread.ThreadHandle != 0) {
 			MouseThreadActive = 1;
-			if (SetThreadPriority(MouseThread, 15) == 0) {
+			if (SetThreadPriority(MouseThread.ThreadHandle, 15) == 0) {
 				FormatMessageA(0x1000, 0, GetLastError(), 0, message, 0x400, 0);
 				DebugString("Unable to change the priority of the mouse thread - %s\n", message);
-				while (DAT_00B78138.Done == 0) {
+				while (MouseThread.Done == 0) {
 					Sleep(0);
 				}
-				WaitForSingleObject(MouseThread, 5000);
-				CloseHandle(MouseThread);
+				WaitForSingleObject(MouseThread.ThreadHandle, 5000);
+				CloseHandle(MouseThread.ThreadHandle);
 				MouseThreadActive = 0;
 			}
 		}
@@ -118,12 +119,12 @@ DWORD WINAPI Mouse_Thread(void * param)
 void FUN_007B86B0(void)
 {
 	if (MouseThreadActive != 0) {
-		DAT_00B78138.Stop = 1;
-		while (DAT_00B78138.Done == 0) {
+		MouseThread.Stop = 1;
+		while (MouseThread.Done == 0) {
 			Sleep(0);
 		}
-		WaitForSingleObject(MouseThread, 5000);
-		CloseHandle(MouseThread);
+		WaitForSingleObject(MouseThread.ThreadHandle, 5000);
+		CloseHandle(MouseThread.ThreadHandle);
 		MouseThreadActive = 0;
 	}
 	if (DAT_00B78168 != 0) {
@@ -490,7 +491,7 @@ void WWMouseClass::Conditional_Hide_Mouse(Rect region)
 	Hide_Mouse();
 }
 
-bool AllowNegativeY;
+bool AllowNegativeY = false;
 bool DAT_00B78170;
 int __fastcall FUN_0053E720(void);
 
