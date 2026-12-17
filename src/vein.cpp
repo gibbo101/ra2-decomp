@@ -49,9 +49,9 @@
 
 // SYNTHETIC: GAMEMD 0x0074C170 SYMBOL
 // _$E2
-static bool * GlobalGrowthState = NULL;
-
 void const * VeinholeMonsterClass::MonsterShape = NULL;
+
+static bool * GlobalGrowthState = NULL;
 
 inline VeinholeLogic::VeinholeLogic(bool) :
 	GrowthCount(0),
@@ -94,7 +94,7 @@ inline VeinholeLogic::VeinholeLogic(bool) :
 // _$E197
 // SYNTHETIC: GAMEMD 0x0074C380 SYMBOL
 // _$E200
-DynamicVectorClass<VeinholeMonsterClass *> VeinholeMonsterClass::VeinholeMonsters;
+DynamicVectorClass<VeinholeMonsterClass *> VeinholeMonsterClass::VeinholeArray;
 
 
 extern double const VEIN_IDLE_LOOP_CHANCE = 0.004;
@@ -108,7 +108,7 @@ VeinholeMonsterClass::VeinholeMonsterClass(NoInitClass const & x) :
 	Control(x),
 	LogicTimer(x)
 {
-	VeinholeMonsters.Add(this);
+	VeinholeArray.Add(this);
 	GrowthLogic.GrowthNodes = new CellNode[Rule->MaxVeinholeGrowth];
 	GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rule->MaxVeinholeGrowth);
 	GrowthLogic.GrowthQueue->Clear();
@@ -135,7 +135,7 @@ VeinholeMonsterClass::VeinholeMonsterClass(Cell const & cell) :
 	Create_ID();
 
 	if (Can_Monster_Go_Here(cell)) {
-		VeinholeMonsters.Add(this);
+		VeinholeArray.Add(this);
 
 		if (!ScenarioInit) {
 			static char _ramps[3][3] = {
@@ -216,16 +216,16 @@ VeinholeMonsterClass::~VeinholeMonsterClass(void)
 
 	Clear_Growth_Data(this);
 
-	VeinholeMonsters.Delete(this);
+	VeinholeArray.Delete(this);
 	TargetTracker.Remove_Index(Fetch_ID());
 }
 
 // FUNCTION: GAMEMD 0x0074CD60
 VeinholeMonsterClass * VeinholeMonsterClass::Get_Monster_At(Cell const & cell)
 {
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		if (VeinholeMonsters[i]->CellID == cell) {
-			return(VeinholeMonsters[i]);
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		if (VeinholeArray[i]->CellID == cell) {
+			return(VeinholeArray[i]);
 		}
 	}
 	return(NULL);
@@ -234,9 +234,9 @@ VeinholeMonsterClass * VeinholeMonsterClass::Get_Monster_At(Cell const & cell)
 // FUNCTION: GAMEMD 0x0074CDB0
 VeinholeMonsterClass * VeinholeMonsterClass::Get_Vein_Owner_At(Cell const & cell)
 {
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		if (VeinholeMonsters[i]->GrowthLogic.GrowthState[Map_Cell_Index(cell)]) {
-			return(VeinholeMonsters[i]);
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		if (VeinholeArray[i]->GrowthLogic.GrowthState[Map_Cell_Index(cell)]) {
+			return(VeinholeArray[i]);
 		}
 	}
 	return(NULL);
@@ -245,13 +245,13 @@ VeinholeMonsterClass * VeinholeMonsterClass::Get_Vein_Owner_At(Cell const & cell
 // FUNCTION: GAMEMD 0x0074CDF0
 void VeinholeMonsterClass::Update_All(void)
 {
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		VeinholeMonsters[i]->AI();
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		VeinholeArray[i]->AI();
 	}
 	int j;
-	for (j = VeinholeMonsters.Count() - 1; j >= 0; j--) {
-		if (VeinholeMonsters[j]->IsDead && VeinholeMonsters[j]->GrowthLogic.GrowthQueue->Count() == 0) {
-			delete VeinholeMonsters[j];
+	for (j = VeinholeArray.Count() - 1; j >= 0; j--) {
+		if (VeinholeArray[j]->IsDead && VeinholeArray[j]->GrowthLogic.GrowthQueue->Count() == 0) {
+			delete VeinholeArray[j];
 		}
 	}
 }
@@ -377,8 +377,8 @@ void VeinholeMonsterClass::AI(void)
 // FUNCTION: GAMEMD 0x0074D430
 void VeinholeMonsterClass::Draw_All(void)
 {
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		VeinholeMonsters[i]->Draw_It();
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		VeinholeArray[i]->Draw_It();
 	}
 }
 
@@ -446,8 +446,8 @@ bool VeinholeMonsterClass::Can_Monster_Go_Here(Cell const & cell)
 		return(true);
 	}
 
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		VeinholeMonsterClass * monster = VeinholeMonsters[i];
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		VeinholeMonsterClass * monster = VeinholeArray[i];
 		if (abs(cell.X - monster->CellID.X) < 3 && abs(cell.Y - monster->CellID.Y) < 3) {
 			return(false);
 		}
@@ -473,10 +473,10 @@ bool VeinholeMonsterClass::Can_Monster_Go_Here(Cell const & cell)
 // FUNCTION: GAMEMD 0x0074D760
 void VeinholeMonsterClass::Reset(void)
 {
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		delete VeinholeMonsters[i];
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		delete VeinholeArray[i];
 	}
-	VeinholeMonsters.Clear();
+	VeinholeArray.Clear();
 }
 
 // FUNCTION: GAMEMD 0x0074D7C0
@@ -558,12 +558,12 @@ void VeinholeMonsterClass::Init_Vein_Growth_System(bool clear)
 	if (clear) {
 		Deinit_Vein_Growth_System();
 
-		for (i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-			VeinholeMonsters[i]->GrowthLogic.GrowthNodes = new CellNode[Rule->MaxVeinholeGrowth];
-			VeinholeMonsters[i]->GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rule->MaxVeinholeGrowth);
-			VeinholeMonsters[i]->GrowthLogic.GrowthState = new bool[cell_count];
-			memset(VeinholeMonsters[i]->GrowthLogic.GrowthState, 0, cell_count);
-			VeinholeMonsters[i]->GrowthLogic.GrowthQueue->Clear();
+		for (i = VeinholeArray.Count() - 1; i >= 0; i--) {
+			VeinholeArray[i]->GrowthLogic.GrowthNodes = new CellNode[Rule->MaxVeinholeGrowth];
+			VeinholeArray[i]->GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rule->MaxVeinholeGrowth);
+			VeinholeArray[i]->GrowthLogic.GrowthState = new bool[cell_count];
+			memset(VeinholeArray[i]->GrowthLogic.GrowthState, 0, cell_count);
+			VeinholeArray[i]->GrowthLogic.GrowthQueue->Clear();
 		}
 	}
 
@@ -580,11 +580,11 @@ void VeinholeMonsterClass::Init_Vein_Growth_System(bool clear)
 
 	memset(GlobalGrowthState, 0, cell_count);
 
-	for (i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		if (VeinholeMonsters[i]->IsDead) {
-			VeinholeMonsters[i]->Build_Shrinking_Queue();
+	for (i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		if (VeinholeArray[i]->IsDead) {
+			VeinholeArray[i]->Build_Shrinking_Queue();
 		} else {
-			VeinholeMonsters[i]->Build_Growth_Queue();
+			VeinholeArray[i]->Build_Growth_Queue();
 		}
 	}
 
@@ -602,8 +602,8 @@ void VeinholeMonsterClass::Init_Vein_Growth_System(bool clear)
 // FUNCTION: GAMEMD 0x0074E100
 void VeinholeMonsterClass::Deinit_Vein_Growth_System(void)
 {
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		VeinholeMonsters[i]->Clear_Growth();
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		VeinholeArray[i]->Clear_Growth();
 	}
 	Clear_Global_Data();
 }
@@ -776,9 +776,9 @@ void VeinholeMonsterClass::Destroy_Monster(void)
 // FUNCTION: GAMEMD 0x0074EA30
 void VeinholeMonsterClass::Remove_Dead(void)
 {
-	for (int i = VeinholeMonsters.Count() - 1; i >= 0; i--) {
-		if (VeinholeMonsters[i]->IsDead && VeinholeMonsters[i]->GrowthLogic.GrowthQueue->Count() == 0) {
-			delete VeinholeMonsters[i];
+	for (int i = VeinholeArray.Count() - 1; i >= 0; i--) {
+		if (VeinholeArray[i]->IsDead && VeinholeArray[i]->GrowthLogic.GrowthQueue->Count() == 0) {
+			delete VeinholeArray[i];
 		}
 	}
 }
@@ -845,7 +845,7 @@ bool VeinholeMonsterClass::Load_All(IStream * stream)
 // FUNCTION: GAMEMD 0x0074ED60
 bool VeinholeMonsterClass::Save_All(IStream * stream)
 {
-	int monster_count = VeinholeMonsters.Count();
+	int monster_count = VeinholeArray.Count();
 	if (FAILED(stream->Write(&monster_count, sizeof(monster_count), NULL))) {
 		return(false);
 	}
@@ -856,24 +856,24 @@ bool VeinholeMonsterClass::Save_All(IStream * stream)
 	}
 
 	for (int i = 0; i < monster_count; i++) {
-		LONG id = (LONG)VeinholeMonsters[i];
+		LONG id = (LONG)VeinholeArray[i];
 		if (FAILED(stream->Write(&id, sizeof(id), NULL))) {
 			return(false);
 		}
 
-		if (FAILED(stream->Write(VeinholeMonsters[i], sizeof(VeinholeMonsterClass), NULL))) {
+		if (FAILED(stream->Write(VeinholeArray[i], sizeof(VeinholeMonsterClass), NULL))) {
 			return(false);
 		}
 
-		if (FAILED(stream->Write(VeinholeMonsters[i]->GrowthLogic.GrowthState, cell_count, NULL))) {
+		if (FAILED(stream->Write(VeinholeArray[i]->GrowthLogic.GrowthState, cell_count, NULL))) {
 			return(false);
 		}
 
-		if (FAILED(stream->Write(VeinholeMonsters[i]->GrowthLogic.GrowthNodes, sizeof(CellNode) * Rule->MaxVeinholeGrowth, NULL))) {
+		if (FAILED(stream->Write(VeinholeArray[i]->GrowthLogic.GrowthNodes, sizeof(CellNode) * Rule->MaxVeinholeGrowth, NULL))) {
 			return(false);
 		}
 
-		if (FAILED(VeinholeMonsters[i]->GrowthLogic.GrowthQueue->Save(stream, VeinholeMonsters[i]->GrowthLogic.GrowthNodes))) {
+		if (FAILED(VeinholeArray[i]->GrowthLogic.GrowthQueue->Save(stream, VeinholeArray[i]->GrowthLogic.GrowthNodes))) {
 			return(false);
 		}
 	}

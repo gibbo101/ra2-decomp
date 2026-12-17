@@ -4501,7 +4501,7 @@ void Send_Port_Unreachable(void)
 			char * name = OwnerTalk.Name_From_Index(i);
 			if (name && stricmp(name, FUN_007350C0(Session.Players[0]->Name)) != 0) {
 				DebugString("Sending NET_PORT_UNREACHABLE to %s\n", name);
-				IPXAddressClass address = *OwnerTalk.Address_From_Name(name);
+				IPXAddressClass address = *OwnerTalk.Address_From_Player_Name(name);
 				Ipx.Send_Global_Message(&packet, 0x2f, 1, &address, OwnerTalk.Port_From_Name(name));
 			}
 		}

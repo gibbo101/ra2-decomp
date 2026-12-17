@@ -128,7 +128,7 @@ class BulletClass : public ObjectClass
 		int Range;
 
 		static DynamicVectorClass<BulletClass *> Array;
-		static DynamicVectorClass<BulletClass *> ScalableBullets;
+		static DynamicVectorClass<BulletClass *> ScaledBulletVector;
 
 };
 

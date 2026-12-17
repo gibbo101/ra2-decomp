@@ -15,7 +15,6 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
-#include "aircraft.h"
 #include "anim.h"
 #include "building.h"
 #include "bullettype.h"
@@ -28,7 +27,6 @@
 #include "fly.h"
 #include "house.h"
 #include "houstype.h"
-#include "infantry.h"
 #include "inline.h"
 #include "lightcon.h"
 #include "map.h"
@@ -81,7 +79,7 @@ extern DynamicVectorClass<BulletClass *> Bullets;
 // _$E38
 // SYNTHETIC: GAMEMD 0x004662C0 SYMBOL
 // _$E41
-DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
+DynamicVectorClass<BulletClass *> BulletClass::ScaledBulletVector;
 
 double DAT_0081AEF8 = 100.0;
 int DAT_0081AF00 = -65;
@@ -100,9 +98,9 @@ extern ULONG COMRefCount;
 #include "voc.h"
 
 // SYNTHETIC: GAMEMD 0x004662E0 SYMBOL
-// _$E159
+// _$E155
 // SYNTHETIC: GAMEMD 0x00466320 SYMBOL
-// _$E156
+// _$E152
 // FUNCTION: GAMEMD 0x00466380
 BulletClass::BulletClass(void) :
 	BASECLASS(),
@@ -189,7 +187,11 @@ Cell const * BulletClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x004666B0 SYMBOL
-// _$E164
+// _$E160
+
+#include "aircraft.h"
+#include "infantry.h"
+
 // FUNCTION: GAMEMD 0x004666C0
 bool BulletClass::Mark(MarkType mark)
 {
@@ -721,9 +723,9 @@ void BulletClass::Detach(AbstractClass const * target, bool all)
 	if (all && target->Fetch_RTTI() == RTTI_BULLET) {
 		BulletClass * bullet = (BulletClass *)target;
 		if (bullet->Class->Scalable) {
-			for (int i = 0; i < ScalableBullets.Count(); i++) {
-				if (bullet == ScalableBullets[i]) {
-					ScalableBullets.Delete(bullet);
+			for (int i = 0; i < ScaledBulletVector.Count(); i++) {
+				if (bullet == ScaledBulletVector[i]) {
+					ScaledBulletVector.Delete(bullet);
 					return;
 				}
 			}
@@ -1334,8 +1336,8 @@ WeaponTypeClass * BulletClass::Get_Weapon_Type(void) const
 // FUNCTION: GAMEMD 0x0046B280
 void BulletClass::InitScalable(void)
 {
-	ScalableBullets.Add(this);
-	int extra = ScalableBullets.Count() - 5;
+	ScaledBulletVector.Add(this);
+	int extra = ScaledBulletVector.Count() - 5;
 	if (extra < 0) {
 		extra = 0;
 	}

@@ -602,7 +602,7 @@ void IPX_Call_Back(void)
 							NetNumType net;
 							NetNodeType node;
 							unsigned short port;
-							IPXAddressClass * address = OwnerTalk.Address_From_Name(Session.GPacket.Name);
+							IPXAddressClass * address = OwnerTalk.Address_From_Player_Name(Session.GPacket.Name);
 							address->Get_Address(net, node, &port);
 							((UDPInterfaceClass *)PacketTransport)->Add_Peer(node, port);
 						}

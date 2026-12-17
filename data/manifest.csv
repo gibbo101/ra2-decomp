@@ -2283,13 +2283,13 @@ address,size,symbol,source,sha256
 0x00466280,18,_$E35,src/bullet.cpp,d4fb4babc844801aa94edce0532aacb84fdb5bbe7f8e48944c55df2baf6b366d
 0x004662A0,26,_$E38,src/bullet.cpp,8ebf39a77a68e1a5cfbd817fe95558915810bae76430fd1a68169a7de6cb8310
 0x004662C0,23,_$E41,src/bullet.cpp,8223b7f38bf4b481a5dadc4d3664ae0f97f7ab65542894a978f34140cb59ba34
-0x004662E0,61,_$E159,src/bullet.cpp,f7e01b0c038a60aaef36db284b7b8ccb4ef093726ea0aa32de8afecd0157370f
-0x00466320,88,_$E156,src/bullet.cpp,75cdbc6dde04a33ba026a28622e07e0185ac144a3e9df0953c475ca717efa3fb
+0x004662E0,61,_$E155,src/bullet.cpp,f7e01b0c038a60aaef36db284b7b8ccb4ef093726ea0aa32de8afecd0157370f
+0x00466320,88,_$E152,src/bullet.cpp,75cdbc6dde04a33ba026a28622e07e0185ac144a3e9df0953c475ca717efa3fb
 0x00466380,319,??0BulletClass@@QAE@XZ,src/bullet.cpp,d34b45f8d1251aef80c2aff016e2ceee4104f9324d770d6cd9886bc1a8d798b2
 0x004664C0,160,?Construct@BulletClass@@QAEXPBVBulletTypeClass@@PAVAbstractClass@@PAVTechnoClass@@HPBVWarheadTypeClass@@H_N@Z,src/bullet.cpp,c1cfb8cbd64757640fdabe56acd385929e62b49c6d05568ce677c2ce139f51af
 0x00466560,250,??1BulletClass@@UAE@XZ,src/bullet.cpp,de1df786b226cff05b24c573011321c8642cdbc0deac8b603a675e9631413448
 0x00466660,69,?Occupy_List@BulletClass@@UBEPBVCell@@_N@Z,src/bullet.cpp,df8f11b1f7f435d781949d4ae7b7586fcd15e0e40d6122ec8070a088c86ee723
-0x004666B0,1,_$E164,src/bullet.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x004666B0,1,_$E160,src/bullet.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x004666C0,18,?Mark@BulletClass@@UAE_NW4MarkType@@@Z,src/bullet.cpp,d820a0de43fa2aca8f561398fd10fd275f92132d67a17d617ca1562f2c2fa8b3
 0x004666E0,6422,?AI@BulletClass@@UAEXXZ,src/bullet.cpp,d35ba6cc262005d9dfadc2a319c955960d04d8064718caaf62f83cd81753cc05
 0x00468000,137,?Shape_Number@BulletClass@@UBEHXZ,src/bullet.cpp,f808d9543b06100f768d03fc2840f43536552abf4dbfbfe906c1dd1fe2eff4d2
@@ -10655,7 +10655,7 @@ address,size,symbol,source,sha256
 0x005F5940,524,?Paradrop@ObjectClass@@UAE_NABVCoord@@@Z,src/object.cpp,5fd87c5545a10b284435e46c1511656e686146ba090eb26bbe8f75794c160462
 0x005F5B50,49,?Attach_Tag@ObjectClass@@QAE_NPAVTagClass@@@Z,src/object.cpp,90f5946862e43647cc4900addd912da6d022510dabba9be77d4a2fa412b7bb47
 0x005F5B90,117,?Occupy_List@ObjectClass@@UBEPBVCell@@_N@Z,src/object.cpp,c47ee7ec195ce4c4c5b9bcc7c02792485a42bf803ac366d4153b110508a42dcd
-0x005F5C10,1,_$E159,src/object.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x005F5C10,1,_$E157,src/object.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x005F5C20,51,?Who_Can_Build_Me@ObjectClass@@UBEPAVBuildingClass@@_N0@Z,src/object.cpp,6036ee68a4151797fb5e4b36bf08eaf3429a5345730f31f6b1d3ce15082385a0
 0x005F5C60,32,?Get_Health_Ratio@ObjectClass@@QBENXZ,src/object.cpp,095a50e9e65fad30ddd3ce677f851db5066fd7a8a020e3b2df16bd35d632b953
 0x005F5C80,72,?Set_Health_Ratio@ObjectClass@@QAEXN@Z,src/object.cpp,394a513e57c37609a0bc22e051d58e02086d70489285a90d3c3b0000c887bff0
@@ -10854,7 +10854,7 @@ address,size,symbol,source,sha256
 0x005FE3F0,121,??1OverlayTypeClass@@UAE@XZ,src/overtype.cpp,8613488d458f273045b3d4c997a13f38bb7f6b2afcbce8a673efe2b43192b06c
 0x005FE470,65,?From_Name@OverlayTypeClass@@SI?AW4OverlayType@@PBD@Z,src/overtype.cpp,4a982d9bc2f474a3054703958c54349948c2b509f17f00c888a13e3ab9a576d5
 0x005FE4C0,91,?Occupy_List@OverlayTypeClass@@UBEPBVCell@@_N@Z,src/overtype.cpp,7efe22d082c4ffad98134b90803384d1cdc8fc397b48b41eb84458b9e4dfe3eb
-0x005FE520,1,_$E123,src/overtype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x005FE520,1,_$E126,src/overtype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x005FE530,51,?Create_And_Place@OverlayTypeClass@@UBE_NABVCell@@PAVHouseClass@@@Z,src/overtype.cpp,6ec41f4dcad0e9c48220d4780fe881e5fbc6e28a705626d7fdc32a3694d76720
 0x005FE570,45,?Create_One_Of@OverlayTypeClass@@UBEPAVObjectClass@@PAVHouseClass@@@Z,src/overtype.cpp,b5b8a1bca1bdf25750b99673d0e76bb05f915dfc025421016c286fb63bb979bd
 0x005FE5A0,115,?Draw_It@OverlayTypeClass@@UBEXABVPoint2D@@ABV?$TRect@H@@H@Z,src/overtype.cpp,6be35bfe358ac0f9410b3c8b5c194a25d5d7b1d36ab2f848f9e3e37ad5cf00fe
@@ -12548,7 +12548,7 @@ address,size,symbol,source,sha256
 0x00663DB0,816,?Start_Router@OwnerTalkClass@@QAE_NPAE@Z,src/rocket2.cpp,0e159e899955e9a0848bb6ac237c462b56af1a6f74c4240dd5795300cbe32665
 0x006640E0,337,?Handle_Router_Messages@OwnerTalkClass@@QAEXXZ,src/rocket2.cpp,759bf64201f34a78e4c188ab8b20ebd05eccf9ce3c27f2f546823202f2b1307d
 0x00664240,90,?Set_Address@OwnerTalkClass@@QAEXHPAVIPXAddressClass@@@Z,src/rocket2.cpp,90e9c1b9d046b45cb61f3bb312dc9667ca332883bbd32fa78c37061bcf7c26da
-0x006642A0,210,?Address_From_Name@OwnerTalkClass@@QAEPAVIPXAddressClass@@PBD@Z,src/rocket2.cpp,500faed3d6c8efa8c9d361724a1ef42cad1aaa06f6d4a3556f34f9572d0c0a47
+0x006642A0,210,?Address_From_Player_Name@OwnerTalkClass@@QAEPAVIPXAddressClass@@PBD@Z,src/rocket2.cpp,500faed3d6c8efa8c9d361724a1ef42cad1aaa06f6d4a3556f34f9572d0c0a47
 0x00664380,1,_$E83,src/rocket2.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x00664390,72,?Port_From_Name@OwnerTalkClass@@QAEGPBD@Z,src/rocket2.cpp,0bfc7bf713fa4f701080485cb070a7ac3f2a5b2669a37680ad80eb030d36efa3
 0x006643E0,26,?Name_From_Index@OwnerTalkClass@@QAEPADH@Z,src/rocket2.cpp,8089414680e7db5aab335e9176e6e96615fff9792e7daa232e783151423f0af3
@@ -15895,7 +15895,7 @@ address,size,symbol,source,sha256
 0x0071D530,15,_$E35,src/terrtype.cpp,f756e47ae9e2190556805413bf7274229f90c171fda0dd273ff0ebe79eb2163b
 0x0071D540,18,_$E38,src/terrtype.cpp,b38037a48ee468566acf5c1b55c12ecd56c3b85c5ff64e4e6c670327a2562051
 0x0071D560,26,_$E41,src/terrtype.cpp,c0c82740d567a7936fb7a4dada8484bdb8f8ace900d20b288f5f7f980d05fef3
-0x0071D580,1277,_$E109,src/terrtype.cpp,42cc1f0f8767e340e94293a8344e43230605ff2385f0aef19cfcf01d7ca6c43d
+0x0071D580,1277,_$E113,src/terrtype.cpp,42cc1f0f8767e340e94293a8344e43230605ff2385f0aef19cfcf01d7ca6c43d
 0x0071DA80,327,??0TerrainTypeClass@@QAE@PBD@Z,src/terrtype.cpp,dc48f9dcb3d06277b48ee1538e75d38e4633300a6fc3242e547064d27a672cad
 0x0071DBD0,46,??0TerrainTypeClass@@QAE@ABVNoInitClass@@@Z,src/terrtype.cpp,09e78a4978373d27dbf85bdda30d772d61546c014fb06590bb3b1ce5b24971fc
 0x0071DC00,152,??1TerrainTypeClass@@UAE@XZ,src/terrtype.cpp,cbcc9f4783042437e032195eaf4272e38079dd6063cf639d18fab501b4882f90
@@ -15904,7 +15904,7 @@ address,size,symbol,source,sha256
 0x0071DDD0,49,?Create_And_Place@TerrainTypeClass@@UBE_NABVCell@@PAVHouseClass@@@Z,src/terrtype.cpp,ed02e663a230e9e070358bdb098c4e256c8027c6b0b97267bdbd85045e26fee0
 0x0071DE10,43,?Create_One_Of@TerrainTypeClass@@UBEPAVObjectClass@@PAVHouseClass@@@Z,src/terrtype.cpp,3f31aad246a5719ddb550b737cf8e88cf66a42bb670e878cf22644cbd2f0ae68
 0x0071DE40,79,?Occupy_List@TerrainTypeClass@@UBEPBVCell@@_N@Z,src/terrtype.cpp,ba5720d91fc5564f8746fe1ff1e4a2e3ced0d1d395de4e8bbebbc2154976e58e
-0x0071DE90,1,_$E112,src/terrtype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+0x0071DE90,1,_$E116,src/terrtype.cpp,ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 0x0071DEA0,545,?Read_INI@TerrainTypeClass@@UAE_NAAVCCINIClass@@@Z,src/terrtype.cpp,64cd01f3da70006f2d5b428133cd9c61c6f499b33efe3a2a949ede927c11bee5
 0x0071E0D0,97,?Coord_Fixup@TerrainTypeClass@@UBE?BVCoord@@ABV2@@Z,src/terrtype.cpp,7fbb7fc212df6ceda030048fcd3792269c2206ce00e5afb4dfe77c71a6cff851
 0x0071E140,131,?Compute_CRC@TerrainTypeClass@@UBEXAAVCRCEngine@@@Z,src/terrtype.cpp,eece3397c177ebc01f1e79c0af80f7ee6b6a76af0de357a56440922476989aaf

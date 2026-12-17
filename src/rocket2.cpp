@@ -67,11 +67,10 @@ struct RouterMessageType {
 	unsigned char Command;
 	signed char ID;
 	unsigned long Address;
-	unsigned char Pad[0x3F8];
 };
 #pragma pack(pop)
 
-RouterMessageType RouterMessage;
+static unsigned char LobbyRouterBuf[1024];
 
 
 // SYNTHETIC: GAMEMD 0x00663800 SYMBOL
@@ -288,16 +287,17 @@ void OwnerTalkClass::Handle_Router_Messages(void)
 	unsigned short product_id;
 
 	if (Frame > 0) {
-		while (Ipx.Get_Lobby_Message(&RouterMessage, &length, &address, &product_id)) {
-			if (RouterMessage.Command != 5) {
-				DebugString("Got spurious message %d from the router\n", RouterMessage.Command);
+		while (Ipx.Get_Lobby_Message(LobbyRouterBuf, &length, &address, &product_id)) {
+			RouterMessageType const * message = (RouterMessageType const *)LobbyRouterBuf;
+			if (message->Command != 5) {
+				DebugString("Got spurious message %d from the router\n", message->Command);
 			} else {
 				DebugString("Received change of address notification.\n");
-				int id = RouterMessage.ID;
+				int id = message->ID;
 				NetNumType net;
 				NetNodeType node;
 				memset(node, 0, sizeof(node));
-				*(unsigned long *)node = RouterMessage.Address;
+				*(unsigned long *)node = message->Address;
 				IPXAddressClass new_address;
 				new_address.Set_Address(net, node, 0);
 				OutList.Add(EventClass(PlayerPtr->HeapID, new_address, id));
@@ -322,26 +322,26 @@ void OwnerTalkClass::Set_Address(int id, IPXAddressClass * address)
 }
 
 // FUNCTION: GAMEMD 0x006642A0
-IPXAddressClass * OwnerTalkClass::Address_From_Name(char const * name)
+IPXAddressClass * OwnerTalkClass::Address_From_Player_Name(char const * name)
 {
-	static IPXAddressClass address;
+	static IPXAddressClass ipx_address;
 	NetNodeType node;
 
 	memset(node, 0, sizeof(node));
 
-	address.Set_Node(node);
-	address.Set_Port(0);
+	ipx_address.Set_Node(node);
+	ipx_address.Set_Port(0);
 	for (int i = 0; i < ConnectionList.Count(); i++) {
 		if (stricmp(ConnectionList[i]->Name, name) == 0) {
 			NetNodeType found;
 
 			*(unsigned long *)found = ConnectionList[i]->Address;
-			address.Set_Node(found);
-			address.Set_Port(ConnectionList[i]->Port);
+			ipx_address.Set_Node(found);
+			ipx_address.Set_Port(ConnectionList[i]->Port);
 			break;
 		}
 	}
-	return(&address);
+	return(&ipx_address);
 }
 
 // SYNTHETIC: GAMEMD 0x00664380 SYMBOL

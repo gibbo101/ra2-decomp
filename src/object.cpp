@@ -30,7 +30,6 @@
 #include "linetrail.h"
 #include "logic.h"
 #include "map.h"
-#include "mono.h"
 #include "objtype.h"
 #include "rules.h"
 #include "session.h"
@@ -1027,17 +1026,17 @@ bool ObjectClass::Attach_Tag(TagClass * tag)
 // FUNCTION: GAMEMD 0x005F5B90
 Cell const * ObjectClass::Occupy_List(bool placement) const
 {
-	static Cell const _list[] = {REFRESH_EOL};
+	static Cell const empty_occupy_list[] = {REFRESH_EOL};
 
 	if (Class_Of() == NULL) {
-		return(_list);
+		return(empty_occupy_list);
 	}
 
 	return(Class_Of()->Occupy_List(placement));
 }
 
 // SYNTHETIC: GAMEMD 0x005F5C10 SYMBOL
-// _$E159
+// _$E157
 // FUNCTION: GAMEMD 0x005F5C20
 BuildingClass * ObjectClass::Who_Can_Build_Me(bool intheory, bool legal) const
 {

@@ -16,15 +16,15 @@
 #include "_theater.h"
 #include "ccfile.h"
 #include "ccini.h"
+#include "filesystem.h"
 #include "findmake.h"
 #include "globals.h"
+#include "house.h"
 #include "incdec.h"
-#include "mixfile.h"
 #include "rules.h"
 #include "shapeset.h"
 #include "sun.h"
 #include "terrain.h"
-#include "terrtype.h"
 #include "tracker.h"
 
 #include <math.h>
@@ -58,8 +58,8 @@
 // SYNTHETIC: GAMEMD 0x0071D560 SYMBOL
 // _$E41
 // SYNTHETIC: GAMEMD 0x0071D580 SYMBOL
-// _$E109
-static Cell const _OccupyLists[BSIZE_COUNT][10] = {
+// _$E113
+static Cell const _OccupancyLists[BSIZE_COUNT][10] = {
 	{ Cell(0, 0), REFRESH_EOL },
 	{ Cell(0, 0), Cell(1, 0), REFRESH_EOL },
 	{ Cell(0, 0), Cell(0, 1), REFRESH_EOL },
@@ -183,10 +183,8 @@ Cell const * TerrainTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x0071DE90 SYMBOL
-// _$E112
+// _$E116
 #include "msanim.h"
-
-#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x0071DEA0
 bool TerrainTypeClass::Read_INI(CCINIClass & ini)
@@ -209,7 +207,7 @@ bool TerrainTypeClass::Read_INI(CCINIClass & ini)
 		IsFlammable = ini.Get_Bool(Name(), "IsFlammable", IsFlammable);
 
 		Foundation = ArtINI.Get_BSizeType(Graphic_Name(), "Foundation", Foundation);
-		Occupy = _OccupyLists[Foundation];
+		Occupy = _OccupancyLists[Foundation];
 
 		if (!IsTheater) {
 			char filename[512];
@@ -267,7 +265,7 @@ HRESULT STDMETHODCALLTYPE TerrainTypeClass::Load(IStream * stream)
 
 		Fetch_Voxel_Image();
 		Fetch_Normal_Image();
-		Occupy = _OccupyLists[Foundation];
+		Occupy = _OccupancyLists[Foundation];
 
 		result = S_OK;
 	}

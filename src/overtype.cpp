@@ -32,6 +32,7 @@
 #include "scenario.h"
 #include "shapeset.h"
 #include "swizzle.h"
+#include "tactical.h"
 #include "tracker.h"
 
 
@@ -129,13 +130,13 @@ OverlayType OverlayTypeClass::From_Name(char const * name)
 // FUNCTION: GAMEMD 0x005FE4C0
 Cell const * OverlayTypeClass::Occupy_List(bool) const
 {
-	static Cell const _simple[] = {Cell(0, 0), REFRESH_EOL};
+	static Cell const _occupy_cells[] = {Cell(0, 0), REFRESH_EOL};
 
-	return(_simple);
+	return(_occupy_cells);
 }
 
 // SYNTHETIC: GAMEMD 0x005FE520 SYMBOL
-// _$E123
+// _$E126
 
 #include "filesystem.h"
 

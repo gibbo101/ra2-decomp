@@ -93,7 +93,7 @@ class VeinholeMonsterClass : public ObjectClass
 
 		int VeinCount;
 
-		static DynamicVectorClass<VeinholeMonsterClass *> VeinholeMonsters;
+		static DynamicVectorClass<VeinholeMonsterClass *> VeinholeArray;
 
 		enum {
 			IDLE,

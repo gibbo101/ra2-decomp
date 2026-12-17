@@ -33,7 +33,7 @@ class OwnerTalkClass
 		void Handle_Router_Messages(void);
 		bool Start_Router(unsigned char * node);
 		void Set_Address(int id, IPXAddressClass * address);
-		IPXAddressClass * Address_From_Name(char const * name);
+		IPXAddressClass * Address_From_Player_Name(char const * name);
 		unsigned short Port_From_Name(char const * name);
 		char * Name_From_Index(int index);
 		void Set_Port(int id, unsigned short port);

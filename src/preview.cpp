@@ -12,7 +12,6 @@
 #include "_tactica.h"
 #include "ccfile.h"
 #include "ccini.h"
-#include "cell.h"
 #include "dbgprint.h"
 #include "dsurface.h"
 #include "language\language.h"
@@ -21,8 +20,6 @@
 #include "pcx.h"
 #include "scenario.h"
 #include "surface.h"
-#include "tactical.h"
-#include "terrain.h"
 #include "geometry.h"
 #include "windlg.h"
 #include "xpipe.h"
@@ -119,7 +116,7 @@ void MapPreviewClass::Blit_Preview(HWND window)
 		AlternateSurface->Blit_From(destrect, *SurfacePtr, SurfacePtr->Get_Rect(), false, false);
 
 		bool allocated = false;
-		static ShapeSet * button = Load_Shape_File("STARTBUT.SHP", allocated);
+		static ShapeSet * start_shape = Load_Shape_File("STARTBUT.SHP", allocated);
 		ConvertClass * convert = FUN_0072E280();
 		ColorScheme * scheme = Fetch_Scheme_By_Name("Yellow", 1);
 
@@ -127,14 +124,18 @@ void MapPreviewClass::Blit_Preview(HWND window)
 			for (int i = 0; i < Scen->NumberStartingPoints; i++) {
 				int x = ((Scen->StartingPoints[i].X - Scen->StartX) * 1000 / Scen->Width) * destrect.Width / 1000 + destrect.X;
 				int y = ((Scen->StartingPoints[i].Y - Scen->StartY) * 1000 / Scen->Height) * destrect.Height / 1000 + destrect.Y;
-				if (button != NULL) {
-					Draw_Shape(*AlternateSurface, *convert, button, 0, Point2D(x - 9, y - 6), AlternateSurface->Get_Rect(), (ShapeFlags_Type)0x400);
+				if (start_shape != NULL) {
+					Draw_Shape(*AlternateSurface, *convert, start_shape, 0, Point2D(x - 9, y - 6), AlternateSurface->Get_Rect(), (ShapeFlags_Type)0x400);
 				}
 				Fancy_Text_Print_Wide(L"%d", AlternateSurface, &AlternateSurface->Get_Rect(), &(Point2D const &)Point2D(x - 2, y - 6), scheme, 8, TextPrintType(0x19), i + 1);
 			}
 		}
 	}
 }
+
+#include "terrain.h"
+#include "cell.h"
+#include "tactical.h"
 
 // FUNCTION: GAMEMD 0x00640A40
 void MapPreviewClass::DrawMap(XSurface & surface)
