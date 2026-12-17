@@ -2894,7 +2894,7 @@ void InfantryClass::Read_INI(CCINIClass & ini)
 						infantry->IsAutocreateRecruitable = atoi(validation) != 0;
 					}
 
-					if (&Map[coord] != &InvalidCell && infantry->Unlimbo(coord, dir)) {
+					if (&Map[coord] != &BlubCell && infantry->Unlimbo(coord, dir)) {
 						infantry->Strength = infantry->Class->MaxStrength * (strength / 256.0);
 						if (infantry->Strength > infantry->Class->MaxStrength - 3) infantry->Strength = infantry->Class->MaxStrength;
 						if (infantry->Strength < 1) infantry->Strength = 1;

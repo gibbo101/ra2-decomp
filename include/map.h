@@ -80,7 +80,7 @@ class MapClass: public GScreenClass
 		void AddContentAt(Cell const * coords, TechnoClass * content);
 		void RemoveContentAt(Cell const * coords, TechnoClass * content);
 		int Overpass(bool flag = false);
-		ObjectClass * Close_Object(Coord const & coord) const;
+		ObjectClass * Locate_Object(Coord const & coord) const;
 		Cell Nearby_Location(Cell const & cell, SpeedType speed, int zone=-1, MZoneType check=MZONE_NORMAL, bool checkbridge=false, Point2D dimensions=Point2D(1,1), bool checkoverlay=false, bool checkheight=false, bool checkburrow=false, bool allowunderbridge=true, Cell const & nearto=Cell(0, 0), bool flag=false, bool buildable=false) const;
 		bool Base_Region(Cell const & cell, HousesType & house, ZoneType & zone) const;
 		int Cell_Region(Cell const & cell);
@@ -356,7 +356,7 @@ class MapClass: public GScreenClass
 
 	protected:
 		static Cell const RadiusOffset[];
-		static Cell const OcclusionOffset[];
+		static Cell const OcclusionTable[];
 
 		int	XSize;
 		int	YSize;

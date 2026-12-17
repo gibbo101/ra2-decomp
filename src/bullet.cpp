@@ -1121,7 +1121,7 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 }
 
-namespace Unsorted { extern Cell CellSpreadTable[]; }
+namespace Unsorted { extern Cell OffsetsByRadius[]; }
 
 // FUNCTION: GAMEMD 0x0046A310
 void BulletClass::Shrapnel(void)
@@ -1155,7 +1155,7 @@ void BulletClass::Shrapnel(void)
 	for (int radius = 1; radius <= range; radius++) {
 		int end = MapClass::RadiusCount[radius];
 		for (int index = MapClass::RadiusCount[radius - 1]; index < end; index++) {
-			CellClass * cellptr = &Map[center + Unsorted::CellSpreadTable[index]];
+			CellClass * cellptr = &Map[center + Unsorted::OffsetsByRadius[index]];
 			ObjectClass * object = cellptr->Cell_Occupier();
 			if (object != NULL && object != Payback && Payback != NULL &&
 				!Payback->House->Is_Ally(object)) {

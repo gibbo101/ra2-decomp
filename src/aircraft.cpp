@@ -504,13 +504,13 @@ void AircraftClass::AI(void)
 		return;
 	}
 
-	if (NavCom == &InvalidCell) {
+	if (NavCom == &BlubCell) {
 		Assign_Destination(NULL);
 		Assign_Target(NULL);
 		Enter_Idle_Mode();
 	}
 
-	if (TarCom == &InvalidCell) {
+	if (TarCom == &BlubCell) {
 		Assign_Destination(NULL);
 		Assign_Target(NULL);
 		Enter_Idle_Mode();

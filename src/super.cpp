@@ -778,12 +778,12 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			if (Is_Ready()) {
 				AircraftType plane = AircraftTypeClass::From_Name("PDPLANE");
 				CellClass * cellptr = &Map[cell];
-				if (cellptr != NULL && cellptr != &InvalidCell) {
+				if (cellptr != NULL && cellptr != &BlubCell) {
 					if (cellptr->Is_Tile_Water()) {
 						Cell nearby = Map.Nearby_Location(cell, SPEED_FOOT);
 						if (nearby != CELL_NONE) {
 							CellClass * newcell = &Map[nearby];
-							if (newcell != NULL && newcell != &InvalidCell && !newcell->Is_Tile_Water()) {
+							if (newcell != NULL && newcell != &BlubCell && !newcell->Is_Tile_Water()) {
 								cellptr = newcell;
 							}
 						}
@@ -830,12 +830,12 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			if (Is_Ready()) {
 				AircraftType plane = AircraftTypeClass::From_Name("PDPLANE");
 				CellClass * cellptr = &Map[cell];
-				if (cellptr != NULL && cellptr != &InvalidCell) {
+				if (cellptr != NULL && cellptr != &BlubCell) {
 					if (cellptr->Is_Tile_Water()) {
 						Cell nearby = Map.Nearby_Location(cell, SPEED_FOOT);
 						if (nearby != CELL_NONE) {
 							CellClass * newcell = &Map[nearby];
-							if (newcell != NULL && newcell != &InvalidCell && !newcell->Is_Tile_Water()) {
+							if (newcell != NULL && newcell != &BlubCell && !newcell->Is_Tile_Water()) {
 								cellptr = newcell;
 							}
 						}
@@ -859,7 +859,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			if (Is_Ready()) {
 				AircraftType plane = AircraftTypeClass::From_Name("SPYP");
 				CellClass * cellptr = &Map[cell];
-				if (cellptr != NULL && cellptr != &InvalidCell) {
+				if (cellptr != NULL && cellptr != &BlubCell) {
 					if (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
 						for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
 							if (plane != -1) {

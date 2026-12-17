@@ -1954,7 +1954,7 @@ bool TActionClass::TAction_LIGHTNING_STORM(HouseClass * house, ObjectClass * , T
 	return(false);
 }
 
-namespace Unsorted { extern Cell CellSpreadTable[]; }
+namespace Unsorted { extern Cell OffsetsByRadius[]; }
 
 // FUNCTION: GAMEMD 0x006E36E0
 bool TActionClass::TAction_IRON_CURTAIN(HouseClass *, ObjectClass *, TriggerClass *, Cell const &)
@@ -1965,7 +1965,7 @@ bool TActionClass::TAction_IRON_CURTAIN(HouseClass *, ObjectClass *, TriggerClas
 	new AnimClass(Rule->IronCurtainInvokeAnim, coord + Coord(0, 0, 5));
 	int count = MapClass::RadiusCount[1];
 	for (int index = 0; index < count; index++) {
-		Cell const & offset = Unsorted::CellSpreadTable[index];
+		Cell const & offset = Unsorted::OffsetsByRadius[index];
 		cell = TPoint2D<short>(center.X + offset.X, center.Y + offset.Y);
 		ObjectClass * object = Map[cell].Cell_Occupier();
 		while (object != NULL) {

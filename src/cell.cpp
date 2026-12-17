@@ -860,7 +860,7 @@ void CellClass::Set_Wall_Owner(void)
 // FUNCTION: GAMEMD 0x0047D2B0
 void CellClass::Recalc_Attributes(int cell_height)
 {
-	if (this == &InvalidCell) {
+	if (this == &BlubCell) {
 		return;
 	}
 

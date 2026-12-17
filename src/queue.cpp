@@ -2906,7 +2906,7 @@ void __fastcall Spread_Units_Around_Cell(int start, int count)
 	if (!MirrorList[start].Data.MegaMission.Destination.Is_Valid() || MirrorList[start].Data.MegaMission.Destination != RTTI_CELL) return;
 
 	CellClass * cellptr = MirrorList[start].Data.MegaMission.Destination.As_Cell();
-	if (cellptr == NULL || cellptr == &InvalidCell) return;
+	if (cellptr == NULL || cellptr == &BlubCell) return;
 
 	Cell cell = cellptr->CellID;
 	if (cell == CELL_NONE) return;

@@ -99,7 +99,7 @@ void __cdecl DebugString(char const * format, ...);
 // SYNTHETIC: GAMEMD 0x00561910 SYMBOL
 // _$E214
 namespace Unsorted {
-Cell CellSpreadTable[] = {
+Cell OffsetsByRadius[] = {
 	Cell(0,0),
 	Cell(1,-1),Cell(0,-1),Cell(-1,-1),Cell(-1,0),Cell(1,0),Cell(-1,1),Cell(0,1),Cell(1,1),
 	Cell(-1,-2),Cell(0,-2),Cell(1,-2),Cell(-2,-1),Cell(2,-1),Cell(-2,0),Cell(2,0),Cell(-2,1),Cell(2,1),Cell(-1,2),Cell(0,2),Cell(1,2),
@@ -119,7 +119,7 @@ Cell CellSpreadTable[] = {
 // _$E218
 // SYNTHETIC: GAMEMD 0x005638D0 SYMBOL
 // _$E217
-Cell const MapClass::OcclusionOffset[] = {
+Cell const MapClass::OcclusionTable[] = {
 	Cell(0,0),
 	Cell(-1,1),Cell(0,1),Cell(1,1),Cell(1,0),Cell(-1,0),Cell(1,-1),Cell(0,-1),Cell(-1,-1),
 	Cell(1,1),Cell(0,1),Cell(-1,1),Cell(1,1),Cell(-1,1),Cell(1,0),Cell(-1,0),Cell(1,-1),Cell(-1,-1),Cell(1,-1),Cell(0,-1),Cell(-1,-1),
@@ -137,7 +137,7 @@ Cell const MapClass::OcclusionOffset[] = {
 // _$E223
 // SYNTHETIC: GAMEMD 0x00565080 SYMBOL
 // _$E221
-CellClass InvalidCell;
+CellClass BlubCell;
 
 // FUNCTION: GAMEMD 0x00565090
 MapClass::MapClass(void)
@@ -286,8 +286,8 @@ CellClass & MapClass::operator[](Coord const & coord) const
 		return(*Array[cellnum]);
 	}
 
-	InvalidCell.CellID = Cell(x, y);
-	return(InvalidCell);
+	BlubCell.CellID = Cell(x, y);
+	return(BlubCell);
 }
 
 // FUNCTION: GAMEMD 0x005657A0
@@ -299,8 +299,8 @@ CellClass & MapClass::operator[](Cell const & cell) const
 		return(*Array[cellnum]);
 	}
 
-	InvalidCell.CellID = cell;
-	return(InvalidCell);
+	BlubCell.CellID = cell;
+	return(BlubCell);
 }
 
 // FUNCTION: GAMEMD 0x005657E0
@@ -631,7 +631,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 		Fresh_Map();
 	}
 
-	new(&InvalidCell) CellClass;
+	new(&BlubCell) CellClass;
 	operator delete(cells);
 }
 
@@ -717,8 +717,8 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 
 	int xx = cell.X;
 	int count = MapClass::RadiusCount[sightrange];
-	Cell const * ptr = &Unsorted::CellSpreadTable[0];
-	Cell const * ptr2 = &OcclusionOffset[0];
+	Cell const * ptr = &Unsorted::OffsetsByRadius[0];
+	Cell const * ptr2 = &OcclusionTable[0];
 	if (!Rule->IsRevealByHeight && incremental) {
 		if (sightrange > 2) {
 			ptr += MapClass::RadiusCount[sightrange - 3];
@@ -815,8 +815,8 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 	}
 
 	int count = RadiusCount[sightrange];
-	Cell const * ptr = &Unsorted::CellSpreadTable[0];
-	Cell const * ptr2 = &OcclusionOffset[0];
+	Cell const * ptr = &Unsorted::OffsetsByRadius[0];
+	Cell const * ptr2 = &OcclusionTable[0];
 	if (!Rule->IsRevealByHeight && incremental) {
 		if (sightrange > 2) {
 			ptr += RadiusCount[sightrange - 3];
@@ -905,7 +905,7 @@ void MapClass::RevealArea3(Coord const & coord, int height, int radius, int skip
 		c.X += (Tactical::Z_Lepton_To_Pixel(c.Z) / -30) * CELL_LEPTON;
 		c.Y += (Tactical::Z_Lepton_To_Pixel(c.Z) / -30) * CELL_LEPTON;
 		Cell center = c.As_Cell();
-		Cell const * ptr = Unsorted::CellSpreadTable;
+		Cell const * ptr = Unsorted::OffsetsByRadius;
 		if (height != 0) {
 			ptr += RadiusCount[height - 1];
 		}
@@ -1705,7 +1705,7 @@ int MapClass::Write_Binary_1(Pipe & pipe)
 		if (cellptr) {
 			total += comp.Put(&cellptr->ITType, 2);
 		} else {
-			total += comp.Put(&InvalidCell.ITType, 2);
+			total += comp.Put(&BlubCell.ITType, 2);
 		}
 	}
 
@@ -1714,7 +1714,7 @@ int MapClass::Write_Binary_1(Pipe & pipe)
 		if (cellptr) {
 			total += comp.Put(&cellptr->SubTile, 1);
 		} else {
-			total += comp.Put(&InvalidCell.SubTile, 1);
+			total += comp.Put(&BlubCell.SubTile, 1);
 		}
 	}
 
@@ -1723,7 +1723,7 @@ int MapClass::Write_Binary_1(Pipe & pipe)
 		if (cellptr) {
 			total += comp.Put(&cellptr->Height, 1);
 		} else {
-			total += comp.Put(&InvalidCell.Height, 1);
+			total += comp.Put(&BlubCell.Height, 1);
 		}
 	}
 
@@ -1743,7 +1743,7 @@ int MapClass::Write_Binary_2(Pipe & pipe)
 		CellClass * cellptr = Array[i];
 		if (i != 0 && cellptr) {
 			if (In_Radar(cellptr->Fetch_CellID())) {
-				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &InvalidCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
+				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &BlubCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
 					Cell cell = cellptr->Fetch_CellID();
 					total += comp.Put(&cell, sizeof(cell));
 					total += comp.Put(&cellptr->ITType, sizeof(cellptr->ITType));
@@ -1773,7 +1773,7 @@ int MapClass::Write_Binary_3(Pipe & pipe)
 		CellClass * cellptr = Array[i];
 		if (i != 0 && cellptr) {
 			if (In_Radar(cellptr->Fetch_CellID())) {
-				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &InvalidCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
+				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &BlubCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
 					Cell cell = cellptr->Fetch_CellID();
 					total += pipe.Put(&cell, sizeof(cell));
 					total += pipe.Put(&cellptr->ITType, sizeof(cellptr->ITType));
@@ -1801,7 +1801,7 @@ int MapClass::Write_Binary_4(Pipe & pipe)
 		CellClass * cellptr = Array[i];
 		if (i != 0 && cellptr) {
 			if (In_Radar(cellptr->Fetch_CellID())) {
-				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &InvalidCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
+				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &BlubCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
 					Cell cell = cellptr->Fetch_CellID();
 					total += comp.Put(&cell, sizeof(cell));
 					total += comp.Put(&cellptr->ITType, sizeof(cellptr->ITType));
@@ -1830,7 +1830,7 @@ int MapClass::Write_Binary_5(Pipe & pipe)
 		CellClass * cellptr = Array[i];
 		if (i != 0 && cellptr) {
 			if (In_Radar(cellptr->Fetch_CellID())) {
-				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &InvalidCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
+				if (cellptr->Fetch_CellID() != CELL_NONE && cellptr != &BlubCell && (cellptr->ITType != ISOTILE_NONE || cellptr->Height > 0)) {
 					Cell cell = cellptr->Fetch_CellID();
 					total += comp.Put(&cell, sizeof(cell));
 					total += comp.Put(&cellptr->ITType, sizeof(cellptr->ITType));
@@ -1864,7 +1864,7 @@ bool MapClass::Read_Binary_1(Straw & straw)
 			decomp.Get(&cellptr->ITType, sizeof(cellptr->ITType)/2);
 			cellptr->ITType = IsometricTileTypeClass::Fixup_Tile_Type(cellptr->ITType);
 		} else {
-			decomp.Get(&InvalidCell.ITType, sizeof(InvalidCell.ITType)/2);
+			decomp.Get(&BlubCell.ITType, sizeof(BlubCell.ITType)/2);
 		}
 	}
 
@@ -1873,7 +1873,7 @@ bool MapClass::Read_Binary_1(Straw & straw)
 		if (cellptr != NULL) {
 			decomp.Get(&cellptr->SubTile, sizeof(cellptr->SubTile));
 		} else {
-			decomp.Get(&InvalidCell.SubTile, sizeof(InvalidCell.SubTile));
+			decomp.Get(&BlubCell.SubTile, sizeof(BlubCell.SubTile));
 		}
 	}
 
@@ -1882,11 +1882,11 @@ bool MapClass::Read_Binary_1(Straw & straw)
 		if (cellptr != NULL) {
 			decomp.Get(&cellptr->Height, sizeof(cellptr->Height));
 		} else {
-			decomp.Get(&InvalidCell.Height, sizeof(InvalidCell.Height));
+			decomp.Get(&BlubCell.Height, sizeof(BlubCell.Height));
 		}
 	}
 
-	new (&InvalidCell) CellClass;
+	new (&BlubCell) CellClass;
 	return(true);
 }
 
@@ -1901,7 +1901,7 @@ bool MapClass::Read_Binary_2(Straw & straw)
 
 	while (cell != CELL_NONE) {
 		CellClass * cellptr = &(*this)[cell];
-		if (cellptr != NULL && cellptr != &InvalidCell) {
+		if (cellptr != NULL && cellptr != &BlubCell) {
 			cellptr->ITType = ISOTILE_NONE;
 			decomp.Get(&cellptr->ITType, sizeof(cellptr->ITType));
 			cellptr->ITType = IsometricTileTypeClass::Fixup_Tile_Type(cellptr->ITType);
@@ -1914,7 +1914,7 @@ bool MapClass::Read_Binary_2(Straw & straw)
 		cell = CELL_NONE;
 		decomp.Get(&cell, sizeof(cell));
 	}
-	new (&InvalidCell) CellClass;
+	new (&BlubCell) CellClass;
 	return(true);
 }
 
@@ -1926,7 +1926,7 @@ bool MapClass::Read_Binary_3(Straw & straw)
 
 	while (cell != CELL_NONE) {
 		CellClass * cellptr = &(*this)[cell];
-		if (cellptr != NULL && cellptr != &InvalidCell) {
+		if (cellptr != NULL && cellptr != &BlubCell) {
 			cellptr->ITType = ISOTILE_NONE;
 			straw.Get(&cellptr->ITType, sizeof(cellptr->ITType));
 			cellptr->ITType = IsometricTileTypeClass::Fixup_Tile_Type(cellptr->ITType);
@@ -1939,7 +1939,7 @@ bool MapClass::Read_Binary_3(Straw & straw)
 		cell = CELL_NONE;
 		straw.Get(&cell, sizeof(cell));
 	}
-	new (&InvalidCell) CellClass;
+	new (&BlubCell) CellClass;
 	return(true);
 }
 
@@ -1954,7 +1954,7 @@ bool MapClass::Read_Binary_4(Straw & straw)
 
 	while (cell != CELL_NONE) {
 		CellClass * cellptr = &(*this)[cell];
-		if (cellptr != NULL && cellptr != &InvalidCell) {
+		if (cellptr != NULL && cellptr != &BlubCell) {
 			cellptr->ITType = ISOTILE_NONE;
 			decomp.Get(&cellptr->ITType, sizeof(cellptr->ITType));
 			cellptr->ITType = IsometricTileTypeClass::Fixup_Tile_Type(cellptr->ITType);
@@ -1967,7 +1967,7 @@ bool MapClass::Read_Binary_4(Straw & straw)
 		cell = CELL_NONE;
 		decomp.Get(&cell, sizeof(cell));
 	}
-	new (&InvalidCell) CellClass;
+	new (&BlubCell) CellClass;
 	return(true);
 }
 
@@ -1982,7 +1982,7 @@ bool MapClass::Read_Binary_5(Straw & straw)
 
 	while (cell != CELL_NONE) {
 		CellClass * cellptr = &(*this)[cell];
-		if (cellptr != NULL && cellptr != &InvalidCell) {
+		if (cellptr != NULL && cellptr != &BlubCell) {
 			cellptr->ITType = ISOTILE_NONE;
 			decomp.Get(&cellptr->ITType, sizeof(cellptr->ITType));
 			cellptr->ITType = IsometricTileTypeClass::Fixup_Tile_Type(cellptr->ITType);
@@ -1996,7 +1996,7 @@ bool MapClass::Read_Binary_5(Straw & straw)
 		cell = CELL_NONE;
 		decomp.Get(&cell, sizeof(cell));
 	}
-	new (&InvalidCell) CellClass;
+	new (&BlubCell) CellClass;
 	return(true);
 }
 
@@ -2110,15 +2110,15 @@ int FUN_0056C200(void)
 }
 
 // FUNCTION: GAMEMD 0x0056C210
-ObjectClass * MapClass::Close_Object(Coord const & coord) const
+ObjectClass * MapClass::Locate_Object(Coord const & coord) const
 {
 	ObjectClass * object = 0;
 	int distance = 0;
 	Cell cell = coord.As_Cell();
 
-	static Cell _offsets[] = {Cell(0,0), Cell(-1,0), Cell(1,0), Cell(0,-1), Cell(0,1), Cell(-1,1), Cell(1,1), Cell(1,-1), Cell(-1,-1)};
-	for (int index = 0; index < ARRAY_SIZE(_offsets); index++) {
-		Cell newcell = Cell(cell + _offsets[index]);
+	static Cell local_offsets[] = {Cell(0,0), Cell(-1,0), Cell(1,0), Cell(0,-1), Cell(0,1), Cell(-1,1), Cell(1,1), Cell(1,-1), Cell(-1,-1)};
+	for (int index = 0; index < ARRAY_SIZE(local_offsets); index++) {
+		Cell newcell = Cell(cell + local_offsets[index]);
 		if (In_Radar(newcell)) {
 			for (ObjectClass * o = (*this)[newcell].Cell_Occupier(); o != NULL; o = o->Next) {
 				TechnoClass * t = As_Techno(o);
@@ -3669,7 +3669,7 @@ bool MapClass::Destroy_Train_Bridge_Span(Cell const &cell, FacingType dir, Rect 
 // FUNCTION: GAMEMD 0x00571050
 void MapClass::Destroy_Train_Bridge_Connections(Cell const & cell)
 {
-	CellClass * cellptr = &InvalidCell;
+	CellClass * cellptr = &BlubCell;
 	int facing = FACING_N;
 	for (int index = 0; index < 8; index++) {
 		Cell adjacent = Adjacent_Cell(cell, FacingType(facing));
@@ -5285,7 +5285,7 @@ bool MapClass::Destroy_High_Bridge_Span(Cell const &cell, FacingType dir, Rect *
 // FUNCTION: GAMEMD 0x00576770
 void MapClass::Destroy_High_Bridge_Connections(Cell const & cell)
 {
-	CellClass * cellptr = &InvalidCell;
+	CellClass * cellptr = &BlubCell;
 	int facing = FACING_N;
 	for (int index = 0; index < 8; index++) {
 		Cell adjacent = Adjacent_Cell(cell, FacingType(facing));
@@ -5725,7 +5725,7 @@ void MapClass::Detach(AbstractClass const * target, bool all)
 				index--;
 			}
 		}
-		InvalidCell.Detach(target);
+		BlubCell.Detach(target);
 	}
 
 	if (target->RTTI == RTTI_TAG) {
@@ -6430,7 +6430,7 @@ bool MapClass::Expand_High_Ground(CellClass * cellptr, int region_id)
 
 // SYNTHETIC: GAMEMD 0x00579320 SYMBOL
 // _$E236
-const Cell CliffVariantOffsets[] = {
+const Cell CliffSetCellOffsets[] = {
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
 	Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0), Cell(0, 0),
@@ -6550,7 +6550,7 @@ bool MapClass::Place_Cliff(CellClass * cellptr, int region_id)
 
 	{
 		Cell target = cellptr->Fetch_CellID();
-		target = CliffVariantOffsets[variant - 1] + target;
+		target = CliffSetCellOffsets[variant - 1] + target;
 		Map.Set_Cursor_Pos(target);
 
 		bool success = true;
@@ -6862,7 +6862,7 @@ int ToRegionQuadrants[FACING_COUNT][2] = {
 
 // SYNTHETIC: GAMEMD 0x0057A9C0 SYMBOL
 // _$E240
-Cell ShorePieceOffsets[] = {
+Cell ShorelineOffsets[] = {
 	Cell(0, -1),
 	Cell(0, -1),
 	Cell(0, -1),
@@ -7082,7 +7082,7 @@ bool MapClass::Place_Shore(CellClass * cellptr, int pass, int region_id, bool fl
 		Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::ShorePieces + index - 1];
 
 		Cell cellid = cellptr->Fetch_CellID();
-		Cell cursor = Map.Set_Cursor_Pos(cellid + ShorePieceOffsets[index - 1]);
+		Cell cursor = Map.Set_Cursor_Pos(cellid + ShorelineOffsets[index - 1]);
 
 		bool result = true;
 		if (pass == 1) {
@@ -9576,7 +9576,7 @@ static inline unsigned short Cell_Subzone(MapClass *map, Cell const &cell, int l
 bool MapClass::Build_Reachable_Subzones(CellClass *cptr, int layer, DynamicVectorClass<unsigned short> &connections,
                                         FootClass const *foot)
 {
-	static CellClass *_subzone_flood_stack[64];
+	static CellClass *_reachable_cell_stack[64];
 	static char _subzone_flood_visited[8][8];
 	int dim = 1 << (layer + 1);
 	int facing;
@@ -9589,14 +9589,14 @@ bool MapClass::Build_Reachable_Subzones(CellClass *cptr, int layer, DynamicVecto
 	}
 	unsigned short start_subzone = Cell_Subzone(this, cptr->CellID, layer);
 	unsigned short other_subzone = 0;
-	_subzone_flood_stack[0] = cptr;
+	_reachable_cell_stack[0] = cptr;
 	_subzone_flood_visited[(dim - 1) & cptr->CellID.X][(dim - 1) & cptr->CellID.Y] = 1;
 	int count = 1;
 	int *mzone_table = MZonePassability[foot->TClass->MZone];
 	while (true) {
 		facing = 0;
 		count--;
-		CellClass **slot = &_subzone_flood_stack[count];
+		CellClass **slot = &_reachable_cell_stack[count];
 		CellClass *cur = *slot;
 		while (true) {
 			CellClass *adj = &cur->Adjacent_Cell((FacingType)facing);
@@ -9608,7 +9608,7 @@ bool MapClass::Build_Reachable_Subzones(CellClass *cptr, int layer, DynamicVecto
 				if (adj_subzone == start_subzone) {
 					if (!_subzone_flood_visited[ax][ay]) {
 						_subzone_flood_visited[ax][ay]++;
-						_subzone_flood_stack[count] = adj;
+						_reachable_cell_stack[count] = adj;
 						count++;
 					}
 				} else if (adj_subzone != other_subzone) {
@@ -11339,7 +11339,7 @@ void __fastcall FUN_00588AC0(MapClass * map)
 // SYNTHETIC: GAMEMD 0x00588C10
 // ??4AbstractClass@@QAEAAV0@ABV0@@Z
 
-int LastAdjacentZone;
+int LastAdjacentZone = 0;
 
 int const MapClass::RadiusCount[] = {
 	/* 0  */	1,

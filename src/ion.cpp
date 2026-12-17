@@ -88,7 +88,7 @@ void __fastcall FUN_0053A300(Coord);
 #include "revent.h"
 DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(HashIterator * it);
 int __fastcall SchemeLibrary_Count(void);
-namespace Unsorted { extern Cell CellSpreadTable[]; }
+namespace Unsorted { extern Cell OffsetsByRadius[]; }
 
 #include "ionblast.h"
 
@@ -744,7 +744,7 @@ void FUN_0053B080(void)
 	int count = MapClass::RadiusCount[Rule->DominatorCaptureRange < 10 ? Rule->DominatorCaptureRange : 10];
 	DynamicVectorClass<TechnoClass *> victims;
 	for (int n = 0; n < count; n++) {
-		Cell const * ptr = &Unsorted::CellSpreadTable[n];
+		Cell const * ptr = &Unsorted::OffsetsByRadius[n];
 		Cell entry = *ptr;
 		TechnoClass * techno = Map[entry + PsyDom::Coords].Cell_Techno(Point2D(0, 0), false, NULL);
 		while (techno != NULL) {

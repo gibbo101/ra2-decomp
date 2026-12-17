@@ -92,7 +92,7 @@ EXTERN_C const IID IID_IHouse = {0x941582E0, 0x86DA, 0x11D1, {0xB7, 0x06, 0x00, 
 
 extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
-namespace Unsorted { extern Cell CellSpreadTable[];  }
+namespace Unsorted { extern Cell OffsetsByRadius[];  }
 extern HouseClass * ObserverHouse;
 ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
 
@@ -3889,7 +3889,7 @@ AbstractClass * HouseClass::Find_Juicy_Target(Coord const & coord) const
 	int left = MapClass::RadiusCount[11];
 
 	if (left > 0) {
-		Cell const * ptr = Unsorted::CellSpreadTable;
+		Cell const * ptr = Unsorted::OffsetsByRadius;
 		while (left > 0) {
 			Cell cell = center + *ptr;
 			UnitClass * unit = Map[cell].Cell_Unit(true);
@@ -7112,7 +7112,7 @@ void HouseClass::Fire_GenMutator(SuperClass * super)
 				}
 				CellClass * cellptr = Infantry[i]->Get_Cell_Ptr();
 				for (int j = 0; j <= MapClass::RadiusCount[1]; j++) {
-					Cell cell = cellptr->CellID + Unsorted::CellSpreadTable[j];
+					Cell cell = cellptr->CellID + Unsorted::OffsetsByRadius[j];
 					CellClass * cc = &Map[cell];
 					ObjectClass * object = cc->Cell_Infantry(bridge);
 					if (object == NULL) {
@@ -7165,7 +7165,7 @@ void HouseClass::Fire_PsyDom(SuperClass * super)
 			if (!foot->IsInLimbo) {
 				CellClass * cellptr = foot->Get_Cell_Ptr();
 				for (int j = 0; j <= MapClass::RadiusCount[3]; j++) {
-					Cell cell = Unsorted::CellSpreadTable[j] + cellptr->CellID;
+					Cell cell = Unsorted::OffsetsByRadius[j] + cellptr->CellID;
 					CellClass * cc = &Map[cell];
 					if (cc->Cell_Occupier() == NULL) {
 						continue;
@@ -8322,14 +8322,14 @@ void HouseClass::FUN_0050D6D0(Cell cell)
 	int spread = 0;
 	for (int index = Foots.Count() - 1; index >= 0; index--) {
 		FootClass * foot = Foots[index];
-		Cell trycell = cell + Unsorted::CellSpreadTable[spread];
+		Cell trycell = cell + Unsorted::OffsetsByRadius[spread];
 		if (foot->House == this && foot != NULL && foot->Fetch_RTTI() == RTTI_UNIT && foot->Transporter == NULL) {
 			while (foot->Can_Enter_Cell(&Map[trycell]) != MOVE_OK) {
 				spread++;
 				if (spread > 0x15E) {
 					return;
 				}
-				trycell = cell + Unsorted::CellSpreadTable[spread];
+				trycell = cell + Unsorted::OffsetsByRadius[spread];
 			}
 			if (foot->ChronoWarpTo(Map[trycell].Center_Coord())) {
 				spread++;
@@ -8343,7 +8343,7 @@ void HouseClass::FUN_0050D6D0(Cell cell)
 				if (spread > 0x15E) {
 					return;
 				}
-				trycell = cell + Unsorted::CellSpreadTable[spread];
+				trycell = cell + Unsorted::OffsetsByRadius[spread];
 			}
 			if (foot->ChronoWarpTo(Map[trycell].Closest_Free_Spot(Map[trycell].Center_Coord(), false, false, false))) {
 				spread++;

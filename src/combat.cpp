@@ -100,7 +100,7 @@ void Chain_Reaction_Damage(Cell const & cell)
 {
 }
 
-namespace Unsorted { extern Cell CellSpreadTable[]; }
+namespace Unsorted { extern Cell OffsetsByRadius[]; }
 
 struct DamageGroup {
 	ObjectClass *Target;
@@ -183,7 +183,7 @@ int __fastcall Explosion_Damage(
 	int rings = (int)(warhead->SpreadFactor + 0.99);
 
 	for (int m = 0; m < MapClass::RadiusCount[rings]; m++) {
-		Cell tcell = cell + Unsorted::CellSpreadTable[m];
+		Cell tcell = cell + Unsorted::OffsetsByRadius[m];
 		cptr = &Map[tcell];
 
 		if (cptr->Overlay != -1) {

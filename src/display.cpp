@@ -2730,7 +2730,7 @@ void DisplayClass::Reinit_Cell_Drawers(void)
 	IsometricTileTypeClass::Init_Drawers();
 	Map.Reset_Iterator();
 	CellClass * cptr = Map.Iterate();
-	InvalidCell.Drawer = NULL;
+	BlubCell.Drawer = NULL;
 	while (cptr != NULL) {
 		cptr->Init_Drawer();
 		cptr = Map.Iterate();
