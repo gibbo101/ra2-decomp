@@ -17,20 +17,14 @@
 #include "swap.h"
 #include <math.h>
 
-LPDIRECTDRAWCLIPPER DSurface::Clipper;
+LPDIRECTDRAWCLIPPER DSurface::Clipper = NULL;
 
 // SYNTHETIC: GAMEMD 0x004BA390 SYMBOL
 // _$E2
 
 extern LPDIRECTDRAW DirectDrawObject;
-namespace Game { bool bDirect3DIsUseable; }
 extern bool WindowedMode;
 extern bool GameInFocus;
-namespace DirectDrawWrap { extern bool DoSmth; extern LPDIRECTDRAW lpDD; }
-LPDIRECTDRAW2 DAT_008A0E00;
-LPDIRECT3D2 DAT_008A0DF4;
-LPDIRECT3DDEVICE2 DAT_008A0DF8;
-LPDIRECT3DVIEWPORT2 DAT_008A0DFC;
 #pragma comment(lib, "dxguid.lib")
 EXTERN_C const GUID IID_IDirectDraw2;
 EXTERN_C const GUID IID_IDirect3D2;
@@ -38,10 +32,6 @@ EXTERN_C const GUID IID_IDirect3DHALDevice;
 
 #include "texture3d.h"
 
-Texture3D * DAT_008A0E04;
-Texture3D * DAT_008A0E08;
-Texture3D * DAT_008A0E0C;
-Texture3DCache * DAT_008A0E10;
 unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
 void __cdecl DebugString(const char * string, ...);
@@ -56,6 +46,13 @@ int DSurface::GreenLeft = 0;
 unsigned short DSurface::HalfbrightMask = 0;
 unsigned short DSurface::QuarterbrightMask = 0;
 unsigned short DSurface::EighthbrightMask = 0;
+bool DSurface::AllowStretchBlits = false;
+
+namespace DirectDrawWrap {
+	bool DoSmth = false;
+	extern LPDIRECTDRAW lpDD;
+}
+namespace Game { bool bDirect3DIsUseable = false; }
 
 // SYNTHETIC: GAMEMD 0x004BA3B0 SYMBOL
 // _$E5
@@ -925,7 +922,7 @@ int __fastcall Brighten_Hicolor_Pixel(RGBClass const * rgb, int red_add, int gre
 // FUNCTION: GAMEMD 0x004BC750
 bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const & startpoint, Point2D const & endpoint, RGBClass & color, int start_depth, int end_depth, bool write_depth, bool blend_red, bool blend_green, bool blend_blue, float intensity)
 {
-	static int GradientTable[257];
+	static int LineGradientLookup[257];
 	static bool onetime = false;
 	int r1, g1, b1, r2, g2, b2;
 
@@ -933,7 +930,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 	if (!onetime) {
 		onetime = true;
 		for (int i = 0; i <= 256; i++) {
-			GradientTable[i] = (int)((pow((double)i / 128.0 - 1.0, 3.0) + 1.0) * 128.0);
+			LineGradientLookup[i] = (int)((pow((double)i / 128.0 - 1.0, 3.0) + 1.0) * 128.0);
 		}
 	}
 
@@ -1057,10 +1054,10 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 								if (cov) {
 									int lidx = (int)((double)weight * intensity);
 									int oidx = (int)((double)(256 - weight) * intensity);
-									int f1 = GradientTable[lidx];
-									int bk1 = GradientTable[256 - lidx];
-									int f2 = GradientTable[oidx];
-									int bk2 = GradientTable[256 - oidx];
+									int f1 = LineGradientLookup[lidx];
+									int bk1 = LineGradientLookup[256 - lidx];
+									int f2 = LineGradientLookup[oidx];
+									int bk2 = LineGradientLookup[256 - oidx];
 
 									RGBClass line = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + 2 * xoff));
 									RGBClass neighbor = Deconstruct_Hicolor_Pixel(((unsigned short *)buffer)[xoff + half_pitch]);
@@ -1136,10 +1133,10 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 								if (cov) {
 									int lidx = (int)((double)weight * intensity);
 									int oidx = (int)((double)otherweight * intensity);
-									int f1 = GradientTable[lidx];
-									int bk1 = GradientTable[256 - lidx];
-									int f2 = GradientTable[oidx];
-									int bk2 = GradientTable[256 - oidx];
+									int f1 = LineGradientLookup[lidx];
+									int bk1 = LineGradientLookup[256 - lidx];
+									int f2 = LineGradientLookup[oidx];
+									int bk2 = LineGradientLookup[256 - oidx];
 
 									RGBClass line = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + byteoff));
 									RGBClass neighbor = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + byteoff + 2));
@@ -1223,10 +1220,10 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 								if (cov) {
 									int lidx = (int)((double)weight * intensity);
 									int oidx = (int)((double)otherweight * intensity);
-									int f1 = GradientTable[lidx];
-									int bk1 = GradientTable[256 - lidx];
-									int f2 = GradientTable[oidx];
-									int bk2 = GradientTable[256 - oidx];
+									int f1 = LineGradientLookup[lidx];
+									int bk1 = LineGradientLookup[256 - lidx];
+									int f2 = LineGradientLookup[oidx];
+									int bk2 = LineGradientLookup[256 - oidx];
 
 									RGBClass line = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + 2 * xoff));
 									RGBClass neighbor = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + neighoff));
@@ -1308,10 +1305,10 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 								if (cov) {
 									int lidx = (int)((double)weight * intensity);
 									int oidx = (int)((double)otherweight * intensity);
-									int f1 = GradientTable[lidx];
-									int bk1 = GradientTable[256 - lidx];
-									int f2 = GradientTable[oidx];
-									int bk2 = GradientTable[256 - oidx];
+									int f1 = LineGradientLookup[lidx];
+									int bk1 = LineGradientLookup[256 - lidx];
+									int f2 = LineGradientLookup[oidx];
+									int bk2 = LineGradientLookup[256 - oidx];
 
 									RGBClass line = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + byteoff));
 									RGBClass neighbor = Deconstruct_Hicolor_Pixel(*(unsigned short *)((char *)buffer + byteoff + 2));
@@ -2929,6 +2926,15 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 	return(false);
 }
 
+LPDIRECT3D2 DAT_008A0DF4 = NULL;
+LPDIRECT3DDEVICE2 DAT_008A0DF8 = NULL;
+LPDIRECT3DVIEWPORT2 DAT_008A0DFC = NULL;
+LPDIRECTDRAW2 DAT_008A0E00 = NULL;
+Texture3D * DAT_008A0E04 = NULL;
+Texture3D * DAT_008A0E08 = NULL;
+Texture3D * DAT_008A0E0C = NULL;
+Texture3DCache * DAT_008A0E10 = NULL;
+
 // FUNCTION: GAMEMD 0x004C1440
 int FUN_004C1440(void)
 {
@@ -3142,10 +3148,7 @@ void FUN_004C19B0(void)
 
 int DSurface::PrimaryColorMode = -1;
 bool DSurface::AllowHWFill = true;
-bool DSurface::AllowStretchBlits;
 DDPIXELFORMAT DSurface::PixelFormat;
 
 
 bool DSurface::OverlappedVideoBlits = true;
-
-bool DirectDrawWrap::DoSmth;

@@ -55,22 +55,29 @@ struct DebugPoint {
 
 extern int DAT_00ABF1D8;
 extern int DAT_00ABF1E0;
-DebugPage * MonoPages[8];
-HINSTANCE MonoInstance;
-HWND MonoParent;
-bool MonoWindowAllowed;
-bool MonoWindowRequested;
-bool DAT_00ABF23A;
-DebugPage * DAT_00ABF23C;
-HWND DAT_00ABF240;
-HGDIOBJ DAT_00ABF244;
-TEXTMETRIC DAT_00ABF1C8;
+DebugPage * DebugPageTable[8];
+TEXTMETRIC MonoWindowTextMetrics;
+
+int DAT_00ABF21C = 0;
+int DAT_00ABF220 = 0;
+AudioController * DAT_00ABF224 = NULL;
+int DAT_00ABF228 = 0;
+int DAT_00ABF22C = 0;
+HINSTANCE MonoInstance = NULL;
+HWND MonoParent = NULL;
+bool MonoWindowAllowed = false;
+bool MonoWindowRequested = false;
+bool DAT_00ABF23A = false;
+DebugPage * DAT_00ABF23C = NULL;
+HWND DAT_00ABF240 = NULL;
+HGDIOBJ DAT_00ABF244 = NULL;
+
 extern void Mono_Window_Create(void);
 extern void Mono_Window_Show(void);
 extern void __fastcall FUN_0053E420(HWND);
 extern void __fastcall FUN_0053E3C0(HWND);
-int DAT_00ABF128;
-int DAT_00ABF110;
+int DebugWindowButtonColor;
+int DebugNormalTextColor;
 extern BOOL CALLBACK FUN_005BC6E0(HWND, UINT, WPARAM, LPARAM);
 
 // SYNTHETIC: GAMEMD 0x005BC140 SYMBOL
@@ -88,9 +95,9 @@ void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 	MonoParent = window;
 	MonoWindowAllowed = enabled;
 	for (int i = 0; i < 8; i++) {
-		MonoPages[i] = new DebugPage(i);
+		DebugPageTable[i] = new DebugPage(i);
 	}
-	DAT_00ABF23C = MonoPages[0];
+	DAT_00ABF23C = DebugPageTable[0];
 	Debug_Window_Reset_Pages();
 	if (MonoWindowRequested && MonoWindowAllowed) {
 		if (DAT_00ABF240 == NULL) {
@@ -106,9 +113,9 @@ void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 void Mono_Window_Shutdown(void)
 {
 	for (int i = 0; i < 8; i++) {
-		if (MonoPages[i] != NULL) {
-			delete MonoPages[i];
-			MonoPages[i] = NULL;
+		if (DebugPageTable[i] != NULL) {
+			delete DebugPageTable[i];
+			DebugPageTable[i] = NULL;
 		}
 	}
 	if (DAT_00ABF240 != NULL) {
@@ -171,13 +178,13 @@ DebugPage * FUN_005BC440(void)
 // FUNCTION: GAMEMD 0x005BC450
 DebugPage * __fastcall FUN_005BC450(int index)
 {
-	return MonoPages[index];
+	return DebugPageTable[index];
 }
 
 // FUNCTION: GAMEMD 0x005BC460
 void __fastcall Debug_Window_Select_Page(int index)
 {
-	DebugPage * page = MonoPages[index];
+	DebugPage * page = DebugPageTable[index];
 	DAT_00ABF23C = page;
 	page->Reset();
 	DAT_00ABF23C->Refresh(0, 0, 80, 25);
@@ -187,7 +194,7 @@ void __fastcall Debug_Window_Select_Page(int index)
 void Debug_Window_Reset_Pages(void)
 {
 	for (int i = 0; i < 8; i++) {
-		MonoPages[i]->Reset();
+		DebugPageTable[i]->Reset();
 	}
 }
 
@@ -216,16 +223,16 @@ void Mono_Window_Create(void)
 	strcpy(lf.lfFaceName, font_name);
 	DAT_00ABF244 = CreateFontIndirect(&lf);
 	HGDIOBJ old = SelectObject(dc, DAT_00ABF244);
-	GetTextMetrics(dc, &DAT_00ABF1C8);
+	GetTextMetrics(dc, &MonoWindowTextMetrics);
 	SelectObject(dc, old);
-	DAT_00ABF128 = GetSysColor(COLOR_BTNFACE);
-	DAT_00ABF110 = GetSysColor(COLOR_WINDOWTEXT);
+	DebugWindowButtonColor = GetSysColor(COLOR_BTNFACE);
+	DebugNormalTextColor = GetSysColor(COLOR_WINDOWTEXT);
 
 	RECT rect;
 	rect.left = 0;
 	rect.top = 0;
-	rect.right = DAT_00ABF1C8.tmMaxCharWidth * 79 + 20;
-	rect.bottom = (DAT_00ABF1C8.tmHeight + DAT_00ABF1C8.tmExternalLeading) * 25 + 20;
+	rect.right = MonoWindowTextMetrics.tmMaxCharWidth * 79 + 20;
+	rect.bottom = (MonoWindowTextMetrics.tmExternalLeading + MonoWindowTextMetrics.tmHeight) * 25 + 20;
 	AdjustWindowRect(&rect, WS_CAPTION, FALSE);
 	RECT parent;
 	GetWindowRect(MonoParent, &parent);
@@ -235,12 +242,7 @@ void Mono_Window_Create(void)
 	ReleaseDC(DAT_00ABF240, dc);
 }
 
-AudioController DAT_00ABF198;
-AudioController * DAT_00ABF224;
-int DAT_00ABF220;
-int DAT_00ABF228;
-int DAT_00ABF22C;
-int DAT_00ABF21C;
+AudioController MonoAudio;
 #include "vector.h"
 class VoxClass;
 extern DynamicVectorClass<VoxClass *> VoxArray;
@@ -252,12 +254,12 @@ extern void __fastcall AudioStreamerDestroy(AudioStreamer * as);
 extern int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int flag);
 extern void __fastcall AudioStreamerStop(AudioStreamer * as);
 extern void Audio_Stop_All(void);
-AudioStreamer * DAT_00ABF114[5];
+AudioStreamer * DebugStreamerList[5];
 
 static void Init_Debug_Audio(void)
 {
 	if (DAT_00ABF224 == NULL) {
-		AudioController * controller = &DAT_00ABF198;
+		AudioController * controller = &MonoAudio;
 		DAT_00ABF224 = controller;
 		controller->Init();
 	}
@@ -267,13 +269,13 @@ static void Start_Debug_Stream(void)
 {
 	if (DAT_00ABF228 < 5) {
 		AudioStreamer * stream = AudioStreamerCreate(AudioGetDevice(), 5000);
-		DAT_00ABF114[DAT_00ABF228] = stream;
+		DebugStreamerList[DAT_00ABF228] = stream;
 		if (stream != NULL) {
 			if (AudioStreamerPlayWAV(stream, "intro.wav", 1) != 0) {
 				DAT_00ABF228++;
 				return;
 			}
-			AudioStreamerDestroy(DAT_00ABF114[DAT_00ABF228]);
+			AudioStreamerDestroy(DebugStreamerList[DAT_00ABF228]);
 		}
 	}
 }
@@ -281,10 +283,10 @@ static void Start_Debug_Stream(void)
 static void Stop_Debug_Stream(void)
 {
 	if (DAT_00ABF228 > 0) {
-		AudioStreamer * last = DAT_00ABF114[DAT_00ABF228 - 1];
+		AudioStreamer * last = DebugStreamerList[DAT_00ABF228 - 1];
 		DAT_00ABF228--;
 		AudioStreamerStop(last);
-		AudioStreamerDestroy(DAT_00ABF114[DAT_00ABF228]);
+		AudioStreamerDestroy(DebugStreamerList[DAT_00ABF228]);
 	}
 }
 
@@ -387,7 +389,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (next == 8) {
 				next = 0;
 			}
-			DAT_00ABF23C = MonoPages[next];
+			DAT_00ABF23C = DebugPageTable[next];
 			DAT_00ABF23C->Reset();
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
@@ -398,7 +400,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			if (prev < 0) {
 				prev = 7;
 			}
-			DAT_00ABF23C = MonoPages[prev];
+			DAT_00ABF23C = DebugPageTable[prev];
 			DAT_00ABF23C->Reset();
 			DAT_00ABF23C->Refresh(0, 0, 80, 25);
 			return FALSE;
@@ -418,8 +420,8 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 DebugPoint * DebugPoint::Cell_Origin(int col, int row)
 {
 	DebugPoint p;
-	p.X = DAT_00ABF1C8.tmMaxCharWidth * col + 10;
-	p.Y = (DAT_00ABF1C8.tmHeight + DAT_00ABF1C8.tmExternalLeading) * row + 10;
+	p.X = MonoWindowTextMetrics.tmMaxCharWidth * col + 10;
+	p.Y = (MonoWindowTextMetrics.tmHeight + MonoWindowTextMetrics.tmExternalLeading) * row + 10;
 	*this = p;
 	return this;
 }
@@ -686,11 +688,11 @@ void DebugPage::Draw_Cell(HDC dc, int col, int row)
 	int attr = Attr[col][row];
 	if (attr != Pad[1]) {
 		if (attr == 1) {
-			SetBkColor(dc, DAT_00ABF110);
-			SetTextColor(dc, DAT_00ABF128);
+			SetBkColor(dc, DebugNormalTextColor);
+			SetTextColor(dc, DebugWindowButtonColor);
 		} else {
-			SetBkColor(dc, DAT_00ABF128);
-			SetTextColor(dc, DAT_00ABF110);
+			SetBkColor(dc, DebugWindowButtonColor);
+			SetTextColor(dc, DebugNormalTextColor);
 		}
 		Pad[1] = attr;
 	}
@@ -706,8 +708,8 @@ void DebugPage::Refresh(int x, int y, int w, int h)
 	if (DAT_00ABF23A && this == DAT_00ABF23C) {
 		HDC dc = GetDC(DAT_00ABF240);
 		SetBkMode(dc, OPAQUE);
-		SetBkColor(dc, DAT_00ABF128);
-		SetTextColor(dc, DAT_00ABF110);
+		SetBkColor(dc, DebugWindowButtonColor);
+		SetTextColor(dc, DebugNormalTextColor);
 		if (dc) {
 			HGDIOBJ old = SelectObject(dc, DAT_00ABF244);
 			for (int row = y; row < y + h; row++) {

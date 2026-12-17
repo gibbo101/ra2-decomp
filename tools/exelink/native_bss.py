@@ -1399,7 +1399,6 @@ def complete_layout(count, by_owner):
 
 FULL_BLOCKS = {
     "mouse.obj": (0xABF248, 0xABF2DE, 157),
-    "dsurface.obj": (0x8A0928, 0x8A0E14, 1275),
     "init.obj": (0xA8F2E0, 0xA8F7D9, 1265),
     "ion.obj": (0xA9F9A8, 0xA9FAD2, 308),
     "nullmgr.obj": (0xAC1270, 0xAC1348, 212),

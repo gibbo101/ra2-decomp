@@ -29,7 +29,6 @@ RUNS = {
     "disklaser.obj": (176, 240, 0x008A0260, 0x008A0250),
     "drive.obj": (24, 88, 0x008A07A0, 0x008A0790),
     "droppod.obj": (24, 88, 0x008A0830, 0x008A0820),
-    "dsurface.obj": (16, 1136, 0x008A0928, 0x008A009C),
     "empulse.obj": (64, 160, 0x008A3890, 0x008A38B0),
     "enviro.obj": (0, 128, 0x008A3950, 0x008A38E0),
     "facing.obj": (0, 65648, 0x008B3A50, 0x008B3A60),
