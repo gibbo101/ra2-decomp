@@ -150,10 +150,6 @@ Point2D DAT_00ABE328[8];
 extern int DAT_00ABED40[];
 extern int DAT_00ABED18[];
 static float const _waterfall_chance = 0.25f;
-static const int _width_min[] = {70, 70, 70, 80, 90, 100, 100};
-static const int _width_max[] = {80, 80, 80, 90, 100, 110, 120};
-static const int _height_min[] = {70, 70, 70, 80, 90, 100, 100};
-static const int _height_max[] = {80, 80, 80, 90, 100, 110, 120};
 
 extern bool Debug_Map;
 
@@ -3472,7 +3468,6 @@ int DAT_0082B094[5] = {100, 100, 100, 100, 50};
 int DAT_0082B0A8[5] = {75, 0, 50, 0, 0};
 int DAT_0082B0BC[5] = {100, 25, 100, 100, 100};
 int DAT_0082B0D0[5] = {100, 100, 100, 100, 20};
-// The same nine five-entry rows survive in RA2 at 0x007E0B30.
 int DAT_0082B0E4[5] = {100, 100, 100, 100, 100};
 int DAT_0082B0F8[5] = {50, 100, 100, 100, 0};
 int DAT_0082B10C[5] = {20, 20, 20, 20, 20};
@@ -4124,7 +4119,6 @@ char const * DAT_0082B180[7] = {
 	"CIV1", "CIV2", "CIV3", "PICK", "WINI", "BUS", "CAR"
 };
 
-// After the urban units, RA2 and YR retain the five counts with a zero final entry.
 int DAT_0082B19C[5] = {4, 6, 6, 3, 0};
 
 // FUNCTION: GAMEMD 0x00598960
@@ -4338,6 +4332,11 @@ extern int const DAT_007ED708[] = {300, 3, 5, 0, 0, 100};
 // FUNCTION: GAMEMD 0x00599650
 void MapGeneratorClass::Init_Map(bool full_init)
 {
+	static const int _width_min[] = {70, 70, 70, 80, 90, 100, 100};
+	static const int _width_max[] = {80, 80, 80, 90, 100, 110, 120};
+	static const int _height_min[] = {70, 70, 70, 80, 90, 100, 100};
+	static const int _height_max[] = {80, 80, 80, 90, 100, 110, 120};
+
 	int size_index = SeedData.NumPlayers - 2;
 	float width_frac = SeedData.Width * (1.0f / 3.0f);
 	float height_frac = SeedData.Height * (1.0f / 3.0f);

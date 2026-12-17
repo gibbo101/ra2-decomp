@@ -12,7 +12,7 @@ from native_sections import section_by_name, section_symbols
 from place_reconstructed import Object
 
 
-def sample(addend=16, after=b"_\0"):
+def sample(addend=16, after=b"_\0", order=(2, 0, 1)):
     mask = struct.pack("<4I", 1, 2, 4, 8)
     flags = struct.pack("<2I", 28, 1)
     other = bytes(range(48))
@@ -25,7 +25,8 @@ def sample(addend=16, after=b"_\0"):
         image.extend(bytes(-len(image) % 8))
         image.extend(struct.pack("<II", 0x007F9594, 0) + name + b"\0")
     image += b"_\0\0\0"
-    for name in types[-1:] + types[:2]:
+    for index in order:
+        name = types[index]
         writer.sections.append((".data", 0xC0401040, bytes(8) + name + b"\0",
                                 ["??_R0" + name[1:].decode() + "@8"], True, [(0, "??_7type_info@@6B@", REL_DIR32)]))
     writer.sections.append((".data", 0xC0301040, after, ["_underscore"], True))
@@ -66,6 +67,21 @@ class BaseLayoutTests(unittest.TestCase):
         code = next(s for s in result.coff.sections if s.is_code)
         self.assertEqual(code.data[16:], struct.pack("<I", 16))
         self.assertEqual(result.coff.by_index[code.relocs[-1].symbol].name, BITS)
+
+    def test_already_ordered_descriptors_still_relocate_the_controls(self):
+        raw, read = sample(order=(0, 1, 2))
+        result = Object(building(raw, read))
+        section = section_by_name(result, ".data")
+        self.assertEqual(section.data, read(0x818CA0, 72))
+        self.assertEqual({s.name: s.value for s in section_symbols(result, section).values()},
+                         {BITS: 0, DIRECTION: 16, VISIBLE: 20})
+        self.assertEqual([s.data for s in result.coff.sections[1:]], [s.data for s in Object(raw).coff.sections[1:]])
+
+    def test_reject_other_orders_and_bad_boundaries_even_when_already_ordered(self):
+        with self.assertRaises(ValueError):
+            building(*sample(order=(1, 0, 2)))
+        with self.assertRaises(ValueError):
+            building(*sample(order=(0, 1, 2), after=b"new\0"))
 
     def test_crossing_the_array_or_changing_the_neighbor_rejects_the_run(self):
         for args in ({"addend": 20}, {"after": b"new\0"}):
