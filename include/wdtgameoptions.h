@@ -112,6 +112,11 @@ namespace WorldDominationTour
 	template<class T>
 	class ValueGameOption : public GameOption {
 		public:
+			static rc_ptr<ValueGameOption<T> > __fastcall Create(unsigned int bitmask, int (WDTTerritory::*getter)(void), Wstring string, int priority)
+			{
+				return(rc_ptr<ValueGameOption<T> >(new ValueGameOption<T>(bitmask, getter, string, priority)));
+			}
+
 			ValueGameOption(unsigned int bitmask, int (WDTTerritory::*getter)(void), Wstring string, int priority) :
 				GameOption(bitmask),
 				Priority(priority),
@@ -145,12 +150,6 @@ namespace WorldDominationTour
 			int (WDTTerritory::*Getter)(void);
 			Wstring StringID;
 	};
-
-	template<class T>
-	rc_ptr<ValueGameOption<T> > __fastcall Create(unsigned int bitmask, int (WDTTerritory::*getter)(void), Wstring string, int priority)
-	{
-		return(rc_ptr<ValueGameOption<T> >(new ValueGameOption<T>(bitmask, getter, string, priority)));
-	}
 
 	class NumberOfPlayersGameOption : public GameOption {
 		public:
