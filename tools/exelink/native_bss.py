@@ -139,43 +139,6 @@ def order_globals_storage(raw, entries, *, combined=False):
     return reorder(raw, bindings, (0x008B40C8, 0x00A8EDDD, size), spans)
 
 
-def order_cost_storage(raw, rows):
-    """Keep both full-width Draw_Cost buffers and their geometry initializers separate."""
-    start, end = 0x008A0868, 0x008A0924
-    entries = [(va, width, name) for va, width, name, owner in rows if owner == "dropship.obj"]
-    if (len(entries) != 16 or any(va < end and va + width > start and owner != "dropship.obj"
-                                  for va, width, _, owner in rows)):
-        return raw
-    bindings = {name: (va - start, width) for va, width, name in entries}
-    # The placement map ends both buffers at the first geometry store, but
-    # Draw_Cost formats into two wchar_t[40] arrays. Keep all 80 bytes of each.
-    suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
-    cost = "_?cost_text" + suffix
-    maximum = "_?max_text" + suffix
-    if (len(bindings) != len(entries) or bindings.get("_RAD_90") != (0, 8)
-            or bindings.get(cost) != (8, 32) or bindings.get(maximum) != (88, 32)
-            or bindings.get("_RECT_NONE") != (40, 16) or bindings.get("_CELL_SLOPE_ANGLE") != (80, 8)
-            or bindings.get("_COORD_NONE") != (120, 16) or bindings.get("_PIXELS_PER_LEPTON") != (152, 8)
-            or bindings.get("_CELL_CENTER_COORD") != (160, 12) or bindings.get("_LEVEL_LEPTON_H") != (184, 4)):
-        return raw
-    # After max_text, retain its adjacent COORD_NONE through PIXELS_PER_LEPTON
-    # group, then the earlier displaced RECT_NONE group and the original tail.
-    runs = ((0, 8, 0), (40, 88, 208), (120, 160, 168), (160, 188, 256))
-    for name, (offset, width) in bindings.items():
-        if name in (cost, maximum):
-            bindings[name] = (offset, 80)
-            continue
-        for begin, limit, dest in runs:
-            if begin <= offset < offset + width <= limit:
-                if offset % min(width & -width, 8):
-                    return raw
-                bindings[name] = (dest + offset - begin, width)
-                break
-        else:
-            return raw
-    return reorder(raw, bindings, (0, 288, 288), ((284, 288),))
-
-
 def order_dialog_tables(raw, rows):
     """Give both ninth dialog entries and the startup geometry independent storage."""
     start, end = 0x008B3F28, 0x008B40C8
@@ -466,7 +429,7 @@ def block_start(bindings, reserved):
     return first
 
 
-def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, initializers=None):
+def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_image=None):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
@@ -513,9 +476,8 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, initial
     if origin % alignment or (needs_extent and extent != (origin, end, size)):
         return raw
     widths = {}
-    if initializers is not None:
-        key, retail = initializers
-        widths = startup_widths(raw, key, bindings, retail)
+    if dialog_image is not None:
+        widths = dialog_widths(raw, bindings, dialog_image)
     before = [(names[name].value, widths.get(name, width)) for name, (_, width) in bindings.items()]
     after = [(address - origin, width) for address, width in bindings.values()]
     # Audited unnamed spans occupy space in the retail block but supply no
@@ -1426,6 +1388,7 @@ FULL_BLOCKS = {
     "abstract.obj": (0x887648, 0x8876C4, 128),
     "wsproto.obj": (0xB78020, 0xB780A4, 136),
     "mouse.obj": (0xABF248, 0xABF2DE, 161),
+    "dropship.obj": (0x8A0868, 0x8A0924, 192),
     "dsurface.obj": (0x8A0928, 0x8A0E14, 1263),
     "gscreen.obj": (0xA8EED8, 0xA8EF58, 132),
     "init.obj": (0xA8F2E0, 0xA8F7D9, 1269),
@@ -1609,16 +1572,12 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(ordered)
                 path, original = target, ordered
-        if complete and path.name in ("gdlgsupp.obj", "dropship.obj"):
-            name = path.stem
-            if name == "dropship":
-                span, gaps = (0x8A0868, 0x8A0924, 288), ()
-            else:
-                span, gaps = (0x8B3F28, 0x8B40C8, 416), ((0x8B4000, 0x8B4020),)
+        if complete and path.name == "gdlgsupp.obj":
+            span, gaps = (0x8B3F28, 0x8B40C8, 416), ((0x8B4000, 0x8B4020),)
             binding = {n:(v, w) for v, w, n in entries}
-            raw = reorder(original, binding, span, gaps, initializers=(name, retail.fill))
+            raw = reorder(original, binding, span, gaps, dialog_image=retail.fill)
             if raw == original:
-                raise ValueError("incomplete startup layout in " + name)
+                raise ValueError("incomplete startup layout in gdlgsupp")
             path = out / "retail-bss" / path.name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(raw)
@@ -1633,6 +1592,8 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             continue
         reordered = original
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
+        if path.name == "dropship.obj":
+            extent = FULL_BLOCKS[path.name]
         # Placement widths include trailing alignment. The two local static
         # guards and the boolean flags in these blocks each occupy one byte.
         if extent and path.name in ("logic.obj", "mainloop.obj", "scenario.obj"):
@@ -1673,9 +1634,6 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     reordered = reorder(original, bindings, IN_PLACE[path.name], keep_size=True)
                 else:
                     reordered = reorder(original, bindings, extent, reserved)
-                if (reordered == original and path.name == "dropship.obj" and extent is None
-                        and 0x008A0924 <= data_start + virtual_size):
-                    reordered = order_cost_storage(original, rows)
                 if (reordered == original and path.name == "gdlgsupp.obj" and extent is None
                         and 0x008B40C8 <= data_start + virtual_size):
                     reordered = order_dialog_tables(original, rows)
@@ -1727,41 +1685,28 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
     return stage_keyboard_span(staged, out, by_owner, complete=complete)
 
 
-def startup_widths(raw, key, entries, retail):
-    """Check the live arrays separately from offsets shared only during startup.
-
-    The width in the placement records stops at the first geometry store.
-    No geometry definition in either module may escape its initializers.
-    The actual two text buffers and both nine-entry tables must fit intact.
-    """
+def dialog_widths(raw, entries, retail):
+    """Check that the two nine-entry dialog tables only overlap startup geometry."""
     from place_reconstructed import Object
     obj = Object(raw)
     block, = [s for s in obj.coff.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if key == "dropship":
-        suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
-        spans = {"_?cost_text" + suffix: (0x8A0870, 32, 80),
-                 "_?max_text" + suffix: (0x8A08C0, 32, 80)}
-        start, expected, size = 0x4B67A0, 10, 288
-    elif key == "gdlgsupp":
-        spans = {"?DAT_008B3F30@@3PAUGDNameEntry@@A": (0x8B3F30, 96, 108),
-                 "?DAT_008B3FC0@@3PAUGDLetterEntry@@A": (0x8B3FC0, 64, 64),
-                 "?DAT_008B4038@@3PAUGDColorEntry@@A": (0x8B4038, 96, 108)}
-        start, expected, size = 0x4E3110, 3, 416
-    else:
-        raise ValueError("unsupported startup contribution")
+    spans = {"?DAT_008B3F30@@3PAUGDNameEntry@@A": (0x8B3F30, 96, 108),
+             "?DAT_008B3FC0@@3PAUGDLetterEntry@@A": (0x8B3FC0, 64, 64),
+             "?DAT_008B4038@@3PAUGDColorEntry@@A": (0x8B4038, 96, 108)}
+    start, expected, size = 0x4E3110, 3, 416
     if len(block.data) != size or any(entries.get(n) != (v, w) for n, (v, w, _) in spans.items()):
-        raise ValueError(f"unexpected {key} buffer inventory")
+        raise ValueError("unexpected gdlgsupp buffer inventory")
     by_id = {s.index: s for s in obj.coff.symbols}
     geometry = {i: normal_name(t.name) for i, t in by_id.items()
                 if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in spans}
     aliases = {n for n, (v, _) in entries.items() if any(a < v < a + width for a, _, width in spans.values())}
     if (len(aliases) != expected or not aliases.issubset(geometry.values()) or len(geometry) != 14
             or any(by_id[i].storage != CLASS_STATIC for i in geometry)):
-        raise ValueError(f"unexpected {key} startup definitions")
+        raise ValueError("unexpected gdlgsupp startup definitions")
     crt, = [sec for sec in obj.coff.sections if sec.name == ".CRT$XCU"]
     ctors = [by_id[r.symbol] for r in crt.relocs]
     if len(ctors) != 14 or any(not x.name.startswith("_$E") for x in ctors):
-        raise ValueError(f"unexpected {key} constructor list")
+        raise ValueError("unexpected gdlgsupp constructor list")
     text, = {x.section for x in ctors}
     # Verify every operand against the actual startup code, including the
     # instruction addressing mode. A later reference would make sharing unsafe.
@@ -1775,14 +1720,14 @@ def startup_widths(raw, key, entries, retail):
                 continue
             a = r.offset
             if sec.name != ".text" or sec.number != text or r.type != 6 or not 2 <= a <= 0x205:
-                raise ValueError(f"escaping {key} initializer")
+                raise ValueError("escaping gdlgsupp initializer")
             target, width = entries[geometry[r.symbol]]
             addend, = struct.unpack_from("<I", sec.data, a)
             op = sec.data[a - 2:a]
             if (addend >= width or (op[-1] != 0xA3 and op not in direct)
                     or retail(start + a - 2, 6) != op + struct.pack("<I", target + addend)):
-                raise ValueError(f"unverified {key} initializer operand")
+                raise ValueError("unverified gdlgsupp initializer operand")
             seen.append(r.symbol)
     if len(seen) != 31 or set(seen) != geometry.keys():
-        raise ValueError(f"incomplete {key} startup references")
+        raise ValueError("incomplete gdlgsupp startup references")
     return {n: width for n, (_, _, width) in spans.items()}

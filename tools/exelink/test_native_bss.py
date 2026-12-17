@@ -681,40 +681,41 @@ class NativeBSSTests(unittest.TestCase):
         return bytes(raw)
 
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
-        from native_bss import order_cost_storage
+        from native_bss import complete_block
 
         suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
-        # (name, compiled offset, CD offset, mapped width, independent offset)
+        # (name, compiled offset, CD offset, mapped width)
         fields = [
-            ("_RAD_90", 16, 0, 8, 0),
-            ("_?cost_text" + suffix, 204, 8, 32, 8),
-            ("_RECT_NONE", 32, 40, 16, 208),
-            ("_CELL_NONE", 48, 56, 8, 224),
-            ("_CELL_LEPTON_DIAG", 88, 64, 8, 232),
-            ("_RAD_60", 8, 72, 8, 240),
-            ("_CELL_SLOPE_ANGLE", 192, 80, 8, 248),
-            ("_?max_text" + suffix, 96, 88, 32, 88),
-            ("_COORD_NONE", 72, 120, 16, 168),
-            ("_CELL_DIAG_SLOPE_ANGLE", 24, 136, 8, 184),
-            ("_RAD_45", 0, 144, 8, 192),
-            ("_PIXELS_PER_LEPTON", 56, 152, 8, 200),
-            ("_CELL_CENTER_COORD", 176, 160, 12, 256),
-            ("_BRIDGE_LEPTON_HEIGHT", 200, 172, 4, 268),
-            ("_LEPTONS_PER_PIXEL", 64, 176, 8, 272),
-            ("_LEVEL_LEPTON_H", 284, 184, 4, 280),
+            ("_RAD_90", 16, 0, 8),
+            ("_?cost_text" + suffix, 156, 8, 32),
+            ("_RECT_NONE", 32, 40, 16),
+            ("_CELL_NONE", 48, 56, 8),
+            ("_CELL_LEPTON_DIAG", 88, 64, 8),
+            ("_RAD_60", 8, 72, 8),
+            ("_CELL_SLOPE_ANGLE", 144, 80, 8),
+            ("_?max_text" + suffix, 96, 88, 32),
+            ("_COORD_NONE", 72, 120, 16),
+            ("_CELL_DIAG_SLOPE_ANGLE", 24, 136, 8),
+            ("_RAD_45", 0, 144, 8),
+            ("_PIXELS_PER_LEPTON", 56, 152, 8),
+            ("_CELL_CENTER_COORD", 128, 160, 12),
+            ("_BRIDGE_LEPTON_HEIGHT", 152, 172, 4),
+            ("_LEPTONS_PER_PIXEL", 64, 176, 8),
+            ("_LEVEL_LEPTON_H", 188, 184, 4),
         ]
-        rows = [(0x008A0868 + off, size, n, "dropship.obj") for n, _, off, size, _ in fields]
-        raw = self.dialog_object(fields, 288)
-        result = order_cost_storage(raw, rows)
+        rows = [(0x008A0868 + off, size, n) for n, _, off, size in fields]
+        raw = self.dialog_object(fields, 192)
+        result = complete_block(raw, rows, "dropship.obj")
         obj = CoffObject(result)
-        expected = {n: dest for n, _, _, _, dest in fields}
+        expected = {n: off for n, _, off, _ in fields}
         self.assertEqual({s.name: s.value for s in obj.symbols if s.name in expected}, expected)
-        self.assertEqual(CoffObject(raw).sections, obj.sections)
-        self.assertEqual(order_cost_storage(result, rows), result)
-        self.assertEqual(order_cost_storage(raw, rows[:-1]), raw)
-        self.assertEqual(order_cost_storage(raw, rows + [(0x008A0880, 4, "_x", "other.obj")]), raw)
-        rows[1] = (0x008A0870, 28, fields[1][0], "dropship.obj")
-        self.assertEqual(order_cost_storage(raw, rows), raw)
+        self.assertEqual(len(obj.sections[0].data), 188)
+        for index in (1, 7):
+            overlapping = rows.copy()
+            address, _, name = rows[index]
+            overlapping[index] = (address, 80, name)
+            with self.assertRaises(ValueError):
+                complete_block(raw, overlapping, "dropship.obj")
 
     def test_dialog_geometry_keeps_both_ninth_entries(self):
         from native_bss import order_dialog_tables

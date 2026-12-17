@@ -59,7 +59,6 @@
 #include "nullmgr.h"
 #include "overlay.h"
 #include "overtype.h"
-#include "ownrdraw.h"
 #include "particle.h"
 #include "partsys.h"
 #include "psystype.h"
@@ -1110,6 +1109,7 @@ static int Build_Send_Packet(void *buf, int bufsize, int frame_delay, int num_cm
 
 #include "_surface.h"
 #include "win.h"
+#include "ownrdraw.h"
 BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall Cast_Kick_Vote(int kicker, int kickee);
 void __fastcall Kick_Player_Now(ConnManClass *net, int kickee, FrameSyncStruct * their, bool error);

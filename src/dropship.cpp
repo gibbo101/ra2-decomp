@@ -971,8 +971,8 @@ void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoi
 	static const int _width = 110;
 	static const int _height = 15;
 
-	static wchar_t cost_text[40];
-	static wchar_t max_text[40];
+	static wchar_t cost_text[16];
+	static wchar_t max_text[16];
 
 	TextPrintType type = TextPrintType(TPF_6PT_GRAD|TPF_FULLSHADOW);
 	if (center) {

@@ -10285,10 +10285,10 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 	int message_result = data->TrackBar.result;
 	int dragging = data->TrackBar.dragging;
-	int value = data->TrackBar.value;
-	int thumb_pos = data->TrackBar.thumbPos;
 	int range = data->TrackBar.range;
+	int value = data->TrackBar.value;
 	int minimum = data->TrackBar.minimum;
+	int thumb_pos = data->TrackBar.thumbPos;
 	int step = data->TrackBar.step;
 	int show_numbers = data->TrackBar.showNumbers;
 
@@ -12771,3 +12771,5 @@ bool __fastcall FUN_006242B0(HWND control)
 
 // TEMPLATE: GAMEMD 0x00625A20
 // ?growVector@?$ArrayList@UColumnData@OwnerDraw@@@@AAEDXZ
+
+unsigned char DAT_00AC1BE0[192];

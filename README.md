@@ -26,13 +26,14 @@ checksum) the whole file has the retail CD's SHA-256. This is where its bytes co
 | Zero-initialised data | 98.6% declared | 0.2% | 1.2% undeclared |
 | Resources (dialog, menu and version templates; artwork from your copy) | 16.5% | | 83.5% |
 
-Because everything is pinned to its retail address, the build is not yet relocatable: adding a
-class member or a virtual function and relinking breaks the layout. A plain VC6 link with no
-pinning already succeeds: every object links with no unresolved or duplicate symbols
-(`tools/exelink/link_diag.py --strict`). The next milestone is the original's link order, so
-that this unpinned link reproduces the retail SHA-256 as well. With the objects in the original's
-module order, it already places all 19,353 functions at their original addresses, and the whole
-file is 586,359 bytes from retail, all of them in data placement.
+The pinned build above fixes addresses, so adding a class member can break its layout.
+A plain VC6 link also resolves every symbol. To reproduce the retail CD file with the
+native linker, the retail profile additionally uses a placement map, object and section
+ordering passes, the DirectX 6.1 GUID library, and CD metadata reconstruction. This
+build places all 19,353 functions at their retail addresses and reproduces all 4,813,072
+bytes. See [the native CD verification command](tools/exelink/README.md#verify-the-native-cd-link)
+for the inputs, remaining layout dependencies and comparison.
+
 `docs/PLAN.md` has the method, and `docs/rounds/` records every batch. Live progress,
 updated on every push:
 https://bytematch.dev/gibbo101/ra2-decomp
