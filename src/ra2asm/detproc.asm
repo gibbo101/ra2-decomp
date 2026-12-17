@@ -7,16 +7,17 @@
 ; it also keeps edx and records the processor model.
 
 		.586
-		.model	flat
+		option	language:C
 
-
-		.code
-
+_DATA segment para public use32 'DATA'
 externdef	C UseMMX:byte
 externdef	C CPUType:byte
 externdef	C CPUModel:byte
 externdef	C VendorID:byte
+_DATA ends
 
+_TEXT segment byte public use32 'CODE'
+		assume	ds:_DATA
 
 ; RECONSTRUCTED: GAMEMD 0x007C5F3D
 Detect_MMX_Availability proc C uses ebx ecx edx
@@ -102,5 +103,7 @@ Detect_MMX_Availability proc C uses ebx ecx edx
 
 
 Detect_MMX_Availability endp
+
+_TEXT ends
 
 		end
