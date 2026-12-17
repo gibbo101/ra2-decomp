@@ -88,7 +88,7 @@ inline int BuildingTypeClass::Fetch_Heap_ID(void) const
 // _$E216
 // SYNTHETIC: GAMEMD 0x0045B1C0 SYMBOL
 // _$E193
-Cell const BuildingTypeClass::OccupyLists[BSIZE_COUNT][30] = {
+Cell const BuildingTypeClass::Footprint[BSIZE_COUNT][30] = {
 	/* BSIZE_11 */ { Cell(0,0),REFRESH_EOL },
 	/* BSIZE_21 */ { Cell(0,0),Cell(1,0),REFRESH_EOL },
 	/* BSIZE_12 */ { Cell(0,0),Cell(0,1),REFRESH_EOL },
@@ -117,7 +117,7 @@ Cell const BuildingTypeClass::OccupyLists[BSIZE_COUNT][30] = {
 // _$E241
 // SYNTHETIC: GAMEMD 0x0045C300 SYMBOL
 // _$E218
-Cell const BuildingTypeClass::ExitLists[BSIZE_COUNT][30] = {
+Cell const BuildingTypeClass::BorderLists[BSIZE_COUNT][30] = {
 	/* BSIZE_11 */ { Cell(0,1),Cell(-1,1),Cell(1,1),Cell(-1,0),Cell(1,0),Cell(0,-1),Cell(-1,-1),Cell(1,-1),REFRESH_EOL },
 	/* BSIZE_21 */ { Cell(0,1),Cell(1,1),Cell(-1,1),Cell(2,1),Cell(-1,0),Cell(2,0),Cell(0,-1),Cell(1,-1),Cell(-1,-1),Cell(2,-1),REFRESH_EOL },
 	/* BSIZE_12 */ { Cell(0,2),Cell(1,2),Cell(-1,2),Cell(-1,1),Cell(1,1),Cell(-1,0),Cell(1,0),Cell(0,-1),Cell(-1,-1),Cell(1,-1),REFRESH_EOL },
@@ -1299,8 +1299,8 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
 			AddOccupy[index] = ArtINI.Get_Point(GraphicName, key, Point2D(0xFFFF, 0xFFFF));
 		}
 		QueueingCell = ArtINI.Get_Point(GraphicName, "QueueingCell", Point2D(0, 0));
-		OccupyList = OccupyLists[Size];
-		ExitList = ExitLists[Size];
+		OccupyList = Footprint[Size];
+		ExitList = BorderLists[Size];
 		ArtINI.Get_String(GraphicName, "Buildup", "", key, 16);
 		if (strlen(key) != 0) {
 			strcpy(BuildupFilename, key);
@@ -1583,8 +1583,8 @@ HRESULT STDMETHODCALLTYPE BuildingTypeClass::Load(IStream * stream)
 	Fetch_Normal_Image();
 
 	ToTile = NULL;
-	OccupyList = OccupyLists[Size];
-	ExitList = ExitLists[Size];
+	OccupyList = Footprint[Size];
+	ExitList = BorderLists[Size];
 
 	Swizzle_Pointer(&ToOverlay);
 	Swizzle_Pointer(&FreeUnit);
@@ -1675,7 +1675,7 @@ Cell const * BuildingTypeClass::Exit_List(void) const
 	if (size == BSIZE_33_REF) {
 		size = BSIZE_33;
 	}
-	return(ExitLists[size]);
+	return(BorderLists[size]);
 }
 
 // FUNCTION: GAMEMD 0x00465570
@@ -1987,10 +1987,7 @@ int BuildingTypeClass::SizeHeight[BSIZE_COUNT] = {
 	0
 };
 
-BSurface * CloakingSurface;
-
-void const * BuildingTypeClass::BuildingZShape;
-
-void const * BuildingTypeClass::PowerOffShapes;
-
-void const * BuildingTypeClass::WrenchShapes;
+void const * BuildingTypeClass::BuildingZShape = NULL;
+BSurface * CloakingSurface = NULL;
+void const * BuildingTypeClass::PowerOffShapes = NULL;
+void const * BuildingTypeClass::WrenchShapes = NULL;

@@ -56,9 +56,7 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x0053CA10 SYMBOL
 // _$E42
-int SpiralIndexToSurfaceLUT[289];
-
-int BlastSurfaceStride = 0;
+int SpiralIndexTable[289];
 
 BSurface * BlastSurfaces[80];
 
@@ -71,10 +69,10 @@ const double WaveSpeedScale = 0.0125;
 
 // SYNTHETIC: GAMEMD 0x0053CA30 SYMBOL
 // _$E127
-double WaveSpeed = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
+double BlastWaveRadiusStep = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
 // SYNTHETIC: GAMEMD 0x0053CA50 SYMBOL
 // _$E130
-double WavePhaseSpeed = WaveSpeed;
+double WavePhaseSpeed = BlastWaveRadiusStep;
 
 // SYNTHETIC: GAMEMD 0x0053CA70 SYMBOL
 // _$E136
@@ -323,11 +321,11 @@ void IonBlastClass::One_Time(void)
 			}
 		}
 
-		if (256.0 - WaveSpeed > max_dist) {
-			max_dist += WaveSpeed;
+		if (256.0 - BlastWaveRadiusStep > max_dist) {
+			max_dist += BlastWaveRadiusStep;
 		}
 
-		min_dist = WaveSpeed * 1.2 + min_dist;
+		min_dist = BlastWaveRadiusStep * 1.2 + min_dist;
 
 		if (min_dist > max_dist) {
 			min_dist = max_dist;
@@ -336,6 +334,8 @@ void IonBlastClass::One_Time(void)
 
 	one_time = true;
 }
+
+int BlastSurfaceStride = 0;
 
 // FUNCTION: GAMEMD 0x0053D550
 void IonBlastClass::Clear_All(void)
@@ -398,7 +398,7 @@ void IonBlastClass::Draw_It(void)
 						int index = *sptr++;
 
 						if (index > 0 && *zptr > draw_z) {
-							*dptr = dptr[SpiralIndexToSurfaceLUT[index]];
+							*dptr = dptr[SpiralIndexTable[index]];
 						}
 
 						dptr++;
@@ -421,7 +421,7 @@ void IonBlastClass::Draw_It(void)
 
 						if (index > 0 && *(unsigned short *)DepthBuffer->Get_Buffer_Offset(
 											 Point2D(drect.X + x, drect.Y + y)) > draw_z) {
-							*pixel = pixel[SpiralIndexToSurfaceLUT[index]];
+							*pixel = pixel[SpiralIndexTable[index]];
 						}
 
 						pixel++;
@@ -508,13 +508,13 @@ int Point_To_Spiral_Index(Point2D point)
 // FUNCTION: GAMEMD 0x0053D9F0
 void Calculate_Index_To_Surface_LUT(int stride)
 {
-	SpiralIndexToSurfaceLUT[0] = 0;
+	SpiralIndexTable[0] = 0;
 
 	BlastSurfaceStride = stride;
 
-	for (int index = 1; index < ARRAY_SIZE(SpiralIndexToSurfaceLUT); index++) {
+	for (int index = 1; index < ARRAY_SIZE(SpiralIndexTable); index++) {
 		Point2D point = Spiral_Index_To_Point(index);
-		SpiralIndexToSurfaceLUT[index] = point.X + point.Y * stride;
+		SpiralIndexTable[index] = point.X + point.Y * stride;
 	}
 }
 

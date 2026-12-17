@@ -487,9 +487,9 @@ class BuildingTypeClass : public TechnoTypeClass
 
 	private:
 
-		static Cell const OccupyLists[BSIZE_COUNT][30];
+		static Cell const Footprint[BSIZE_COUNT][30];
 
-		static Cell const ExitLists[BSIZE_COUNT][30];
+		static Cell const BorderLists[BSIZE_COUNT][30];
 
 		void Init_Anim(BStateType state, int start, int count, int rate) const;
 };

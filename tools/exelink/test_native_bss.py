@@ -141,6 +141,33 @@ class NativeBSSTests(unittest.TestCase):
                 bad[owner] = [(va, width + 1, name)] + rows[1:]
                 self.assertEqual(stage_dialog_span(inputs, root, bad), inputs)
 
+    def test_native_spotlight_offsets_are_checked_without_staging(self):
+        from native_bss import stage_dialog_span
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            staged = root / "retail-bss"
+            staged.mkdir()
+            inputs = []
+            for name, size in (("nullmgr", None), ("object", 132), ("objtype", None),
+                               ("obscure", 0), ("options", 124), ("overlay", 212),
+                               ("overtype", 140), ("ovrlight", 452), ("ownrdraw", None)):
+                path = (staged if size is None else root) / (name + ".obj")
+                writer = ObjectWriter()
+                if size:
+                    writer.sections.append((".bss", 0xC0400080, bytes(size), ["_storage"], False))
+                path.write_bytes(writer.build())
+                inputs.append(path)
+            light = inputs[-2]
+            fields = [("_maps", 32), ("_RECT_NONE", 328), ("_mmx", 448)]
+            light.write_bytes(self.dialog_object(fields, 452))
+            entries = {light.name: [(0xAC1678 + offset, 4, name) for name, offset in fields]}
+            result = stage_dialog_span(inputs, root, entries, extended=True)
+            self.assertIsNot(result, inputs)
+            self.assertEqual(result, inputs)
+            light.write_bytes(self.dialog_object(fields[:-1] + [("_mmx", 444)], 452))
+            self.assertIs(stage_dialog_span(inputs, root, entries, extended=True), inputs)
+
     def test_keyboard_alignment_requires_the_four_byte_slot_and_matching_run(self):
         from native_bss import KEYBOARD, order_keyboard_block, stage_keyboard_span
 

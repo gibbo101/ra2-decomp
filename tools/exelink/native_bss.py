@@ -1104,7 +1104,10 @@ def stage_dialog_span(objects, out, by_owner, *, extended=False):
                 "overlay.obj", "overtype.obj", "ovrlight.obj", "ownrdraw.obj")
     if tuple(p.name for p in span) != expected:
         return objects
-    for path, size in zip(span, (None, 132, None, 0, 124, 212, 140, None, None)):
+    # The spotlight table now ends at 452. The next 8-byte boundary
+    # supplies the remaining four bytes before OwnerDraw.
+    light_size = 452 if extended else None
+    for path, size in zip(span, (None, 132, None, 0, 124, 212, 140, light_size, None)):
         if size is None:
             continue
         raw = path.read_bytes()
@@ -1115,8 +1118,18 @@ def stage_dialog_span(objects, out, by_owner, *, extended=False):
     pending = {}
     for path in paths:
         raw = path.read_bytes()
-        if extended and path.name in ("nullmgr.obj", "objtype.obj", "ovrlight.obj", "ownrdraw.obj"):
-            # The two complete extents have already been validated by stage_blocks.
+        if extended and path.name == "ovrlight.obj":
+            # VC6 supplies the spotlight offsets. Check every binding in place.
+            obj = CoffObject(raw)
+            block, = (s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT)
+            actual = sorted((s.value, normal_name(s.name)) for s in obj.symbols
+                            if s.section == block.number and s.name != ".bss")
+            bindings = sorted((va - 0xAC1678, name) for va, _, name in by_owner.get(path.name, ()))
+            if not actual or actual != bindings:
+                return objects
+            continue
+        if extended and path.name in ("nullmgr.obj", "objtype.obj", "ownrdraw.obj"):
+            # The complete extents have already been validated by stage_blocks.
             if not path.is_relative_to(out / "retail-bss"):
                 return objects
             continue

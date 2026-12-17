@@ -55,9 +55,9 @@ DynamicVectorClass<SpotLightClass *> SpotLights;
 // SYNTHETIC: GAMEMD 0x005FF210 SYMBOL
 // _$E113
 
-int *SpotLightMMXBuffer;
+int *SpotLightMMXBuffer = NULL;
 
-BSurface *SpotLightSurfaces[SpotLightClass::SPOTLIGHT_SURFACE_COUNT + SpotLightClass::SPOTLIGHT_EXTRA_SURFACE_COUNT];
+BSurface *SpotLightMaps[SpotLightClass::SPOTLIGHT_SURFACE_COUNT + SpotLightClass::SPOTLIGHT_EXTRA_SURFACE_COUNT];
 
 int SpotLightColorMode = -1;
 
@@ -113,11 +113,11 @@ void SpotLightClass::One_Time(void)
 {
 	int i;
 	int j;
-	static bool _one_time = false;
-	if (!_one_time) {
+	static bool masks_generated;
+	if (!masks_generated) {
 		for (i = 0; i < 64; i++) {
-			if (SpotLightSurfaces[i] == 0) SpotLightSurfaces[i] = new BSurface(256,128,1);
-			SpotLightSurfaces[i]->Fill(0);
+			if (SpotLightMaps[i] == 0) SpotLightMaps[i] = new BSurface(256,128,1);
+			SpotLightMaps[i]->Fill(0);
 			BSurface surface(256,256,1);
 			surface.Fill(0);
 			Point2D center(128,128);
@@ -129,11 +129,11 @@ void SpotLightClass::One_Time(void)
 					surface.Draw_Circle(center,ring,bounds,(color <= 255 ? color : 255));
 			}
 			for (j = 0; j < 128; j++)
-				SpotLightSurfaces[i]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
+				SpotLightMaps[i]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
 		}
 		for (i = 0; i < 10; i++) {
-			if (SpotLightSurfaces[i+64] == 0) SpotLightSurfaces[i+64] = new BSurface(256,128,1);
-			SpotLightSurfaces[i+64]->Fill(0);
+			if (SpotLightMaps[i+64] == 0) SpotLightMaps[i+64] = new BSurface(256,128,1);
+			SpotLightMaps[i+64]->Fill(0);
 			BSurface surface(256,256,1);
 			surface.Fill(0);
 			Point2D center(128,128);
@@ -141,9 +141,9 @@ void SpotLightClass::One_Time(void)
 			int radius = 60*Rule->SpotlightRadius;
 			surface.Draw_Circle(center,i-int(radius/-358.4),bounds,128-i*6);
 			for (j = 0; j < 128; j++)
-				SpotLightSurfaces[i+64]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
+				SpotLightMaps[i+64]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
 		}
-		_one_time = true;
+		masks_generated = true;
 	}
 	SpotLightColorMode = DSurface::Get_Primary_Color_Mode();
 	int cpu_type = 5;
@@ -166,8 +166,8 @@ void SpotLightClass::Clear_All(void)
 		SpotLightMMXBuffer = NULL;
 	}
 	for (int i = 0; i < SPOTLIGHT_SURFACE_COUNT + SPOTLIGHT_EXTRA_SURFACE_COUNT; i++) {
-		delete SpotLightSurfaces[i];
-		SpotLightSurfaces[i] = NULL;
+		delete SpotLightMaps[i];
+		SpotLightMaps[i] = NULL;
 	}
 }
 
@@ -206,7 +206,7 @@ void SpotLightClass::Draw_It(void)
 			if (index < SpotLightClass::SPOTLIGHT_SURFACE_COUNT) {
 				index = index * Size / SpotLightClass::SPOTLIGHT_SURFACE_COUNT;
 			}
-			Surface * ssurf = SpotLightSurfaces[index];
+			Surface * ssurf = SpotLightMaps[index];
 			int stride = dsurf->Stride();
 			bool overlapped = false;
 			Rect srect(0, 0, 255, 127);
