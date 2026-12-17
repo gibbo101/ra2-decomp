@@ -32,7 +32,6 @@ READONLY_RUNS = {
     "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
     "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
     "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
-    "planmgr.obj": (0x00807DF0, 0x008080E4, 0x008080E8, 8),
     "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
     "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
     "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
