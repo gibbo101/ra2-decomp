@@ -1673,7 +1673,10 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
         staged.append(path)
     # Reject unmatched extent changes before trying the in-place group order.
     staged = paired_extents(objects, staged, out / "retail-bss")
-    staged = native_bss_groups.stage(staged, out, by_owner)
+    # With the full inventory, recover_windows orders Sidebar, Techno and
+    # TextLabel directly. Partial layouts still need the individual runs.
+    if not complete:
+        staged = native_bss_groups.stage(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     staged = order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
