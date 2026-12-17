@@ -7,7 +7,6 @@
 #include "always.h"
 #include "geometry.h"
 #include "parasite.h"
-#include "rect.h"
 #include "anim.h"
 #include "crc.h"
 #include "foot.h"
@@ -55,7 +54,7 @@
 // SYNTHETIC: GAMEMD 0x00629150 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00629170 SYMBOL
-// _$E41
+// _$E46
 // SYNTHETIC: GAMEMD 0x00629190 SYMBOL
 // _$E122
 // SYNTHETIC: GAMEMD 0x006291D0 SYMBOL

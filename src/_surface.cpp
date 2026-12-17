@@ -6,18 +6,18 @@
 #include "always.h"
 #include "_surface.h"
 
-Surface * TileSurface = NULL;
-DSurface * SidebarSurface = NULL;
-Surface * Unk1Surface = NULL;
-Surface * VisibleSurface = NULL;
-Surface * HiddenSurface = NULL;
-Surface * AlternateSurface = NULL;
-Surface * LogicalSurface = NULL;
-Surface * Unk2Surface = NULL;
-DSurface * CompositeSurface = NULL;
-Surface * PreviewSurface = NULL;
+Surface * TileSurface;
+DSurface * SidebarSurface;
+Surface * Unk1Surface;
+Surface * VisibleSurface;
+Surface * HiddenSurface;
+Surface * AlternateSurface;
+Surface * LogicalSurface;
+Surface * Unk2Surface;
+DSurface * CompositeSurface;
+Surface * PreviewSurface;
 
 class Tactical;
-Tactical * TacticalMap = NULL;
+Tactical * TacticalMap;
 
 bool HicolorFlag = true;

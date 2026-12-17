@@ -7,7 +7,6 @@
 #include "capmgr.h"
 #include "geometry.h"
 #include "_rules.h"
-#include "rect.h"
 #include "anim.h"
 #include "animtype.h"
 #include "building.h"
@@ -53,7 +52,7 @@ extern "C" const CLSID CLSID_CaptureManagerClass;
 // SYNTHETIC: GAMEMD 0x00471710 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00471730 SYMBOL
-// _$E41
+// _$E46
 // SYNTHETIC: GAMEMD 0x00471750 SYMBOL
 // _$E86
 // SYNTHETIC: GAMEMD 0x00471790 SYMBOL

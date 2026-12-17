@@ -98,8 +98,8 @@ int PaletteClass::Closest_Color(RGBClass const & rgb) const
 
 #include "filesystem.h"
 
-char const * SnowExtensionPointer = "SNO";
-char const * TemperateExtensionPointer = "TEM";
+char const * DAT_0083645C = "SNO";
+char const * DAT_00836460 = "TEM";
 char const * PaletteExtension = "PAL";
 
 class SchemeNode

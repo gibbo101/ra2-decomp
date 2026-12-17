@@ -104,7 +104,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778710(void);
 unsigned int __fastcall Wstring_Hash(Wstring & string);
 #define HASH_ARG (Wstring_Hash)
 
-extern char LobbyPrefix41[];
+extern char DAT_0084A214[];
 class OLEInitializer
 {
 public:
@@ -1628,8 +1628,8 @@ void Refresh_Lobby_List(void)
 	for (int i = 0; i < count; i++) {
 		Channel chan;
 		g_UserChannels.get(chan, i);
-		if (strncmp((char *)chan.name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
-			int number = atol((char *)chan.name + strlen(LobbyPrefix41));
+		if (strncmp((char *)chan.name, DAT_0084A214, strlen(DAT_0084A214)) == 0) {
+			int number = atol((char *)chan.name + strlen(DAT_0084A214));
 			bool current = strcmp((char *)chan.name, (char *)g_CurrentChannel.name) == 0;
 			int copy = number / 8;
 			int slot = number % 8;
@@ -1645,7 +1645,7 @@ void Refresh_Lobby_List(void)
 				int item = SendMessage(list, LB_GETITEMDATA, pos, 0);
 				Channel other;
 				g_UserChannels.get(other, item);
-				if (atol((char *)other.name + strlen(LobbyPrefix41)) > number) {
+				if (atol((char *)other.name + strlen(DAT_0084A214)) > number) {
 					break;
 				}
 			}
@@ -3331,23 +3331,7 @@ public:
 	STDMETHOD(OnStatusUpdate)(int status);
 };
 
-// WOL API identifiers in wolapi_i.c order.
-const IID IID_IRTPatcher = {0x925CDEDE,0x71B9,0x11D1,{0xB1,0xC5,0x00,0x60,0x97,0x17,0x65,0x56}};
-const IID IID_IRTPatcherEvent = {0x925CDEE3,0x71B9,0x11D1,{0xB1,0xC5,0x00,0x60,0x97,0x17,0x65,0x56}};
-const IID IID_IChat = {0x4DD3BAF4,0x7579,0x11D1,{0xB1,0xC6,0x00,0x60,0x97,0x17,0x65,0x56}};
-const IID IID_IChatEvent = {0x4DD3BAF6,0x7579,0x11D1,{0xB1,0xC6,0x00,0x60,0x97,0x17,0x65,0x56}};
-const IID IID_IDownload = {0x0BF5FCEB,0x9F03,0x11D1,{0x9D,0xC7,0x00,0x60,0x97,0xC5,0x43,0x21}};
-const IID IID_IDownloadEvent = {0x6869E99D,0x9FB4,0x11D1,{0x9D,0xC8,0x00,0x60,0x97,0xC5,0x43,0x21}};
-const IID IID_INetUtil = {0xB832B0AA,0xA7D3,0x11D1,{0x97,0xC3,0x00,0x60,0x97,0x06,0xFA,0x0C}};
-const IID IID_INetUtilEvent = {0xB832B0AC,0xA7D3,0x11D1,{0x97,0xC3,0x00,0x60,0x97,0x06,0xFA,0x0C}};
-const IID IID_IChat2 = {0x8B938190,0xEF3F,0x11D1,{0x98,0x08,0x00,0x60,0x97,0x06,0xFA,0x0C}};
-const IID IID_IChat2Event = {0x8B938192,0xEF3F,0x11D1,{0x98,0x08,0x00,0x60,0x97,0x06,0xFA,0x0C}};
-const IID LIBID_WOLAPILib = {0x925CDED1,0x71B9,0x11D1,{0xB1,0xC5,0x00,0x60,0x97,0x17,0x65,0x56}};
-const CLSID CLSID_RTPatcher = {0x925CDEDF,0x71B9,0x11D1,{0xB1,0xC5,0x00,0x60,0x97,0x17,0x65,0x56}};
-const CLSID CLSID_Chat = {0x4DD3BAF5,0x7579,0x11D1,{0xB1,0xC6,0x00,0x60,0x97,0x17,0x65,0x56}};
-const CLSID CLSID_Download = {0xBF6EA206,0x9E55,0x11D1,{0x9D,0xC6,0x00,0x60,0x97,0xC5,0x43,0x21}};
-const CLSID CLSID_NetUtil = {0xB832B0AB,0xA7D3,0x11D1,{0x97,0xC3,0x00,0x60,0x97,0x06,0xFA,0x0C}};
-const CLSID CLSID_Chat2 = {0x8B938191,0xEF3F,0x11D1,{0x98,0x08,0x00,0x60,0x97,0x06,0xFA,0x0C}};
+#include "../reference/tibsun/code/wolapi/wolapi_i.c"
 
 #define APP_REG_KEY "SOFTWARE\\Westwood\\Yuri's Revenge"
 
@@ -3384,8 +3368,8 @@ extern char g_WDTHost[128];
 extern int g_WDTPort;
 extern NodeNameType * LobbyObserverEntry;
 extern NodeNameType * LobbyOpenEntry;
-extern char LobbyPrefix35[];
-extern char LobbyPrefix40[];
+extern char DAT_0084A224[];
+extern char DAT_0084A21C[];
 extern int WestwoodOnline_GameID;
 extern int WestwoodOnline_GameSKU_TS;
 extern char WestwoodOnline_LoginName[16];
@@ -4308,8 +4292,8 @@ public:
 		joinname[0] = 0;
 		if (channel) {
 			FUN_00735060(joinname, (char *)channel->name, -1);
-			if (strncmp((char *)channel->name, LobbyPrefix41, 7) == 0) {
-				int lobby = atol((char *)channel->name + strlen(LobbyPrefix41));
+			if (strncmp((char *)channel->name, DAT_0084A214, 7) == 0) {
+				int lobby = atol((char *)channel->name + strlen(DAT_0084A214));
 				int d = lobby / 8;
 				int m = lobby % 8;
 				if (d == 0) {
@@ -4408,7 +4392,7 @@ public:
 							   joinname);
 			}
 			if (channel->type == 0) {
-				g_CurrentLobby = atol((char *)channel->name + strlen(LobbyPrefix41));
+				g_CurrentLobby = atol((char *)channel->name + strlen(DAT_0084A214));
 				HWND main = WS_Find_Dialog(0x113);
 				if (main) {
 					EnableWindow(GetDlgItem(main, 0x53D), TRUE);
@@ -5492,9 +5476,9 @@ public:
 
 			if (channel) {
 				if (channel->type == 0) {
-					if (!_strnicmp((char *)channel->name, LobbyPrefix40, strlen(LobbyPrefix40)))
+					if (!_strnicmp((char *)channel->name, DAT_0084A21C, strlen(DAT_0084A21C)))
 						status = (WolEntryState)7;
-					else if (!_strnicmp((char *)channel->name, LobbyPrefix35, strlen(LobbyPrefix35)))
+					else if (!_strnicmp((char *)channel->name, DAT_0084A224, strlen(DAT_0084A224)))
 						status = (WolEntryState)8;
 					else
 						status = (WolEntryState)4;
@@ -5512,8 +5496,8 @@ public:
 					DAT_00B76608.add(g_BuddyFindName, *channel);
 
 				strcpy(name, (char *)channel->name);
-				if (!strncmp(name, LobbyPrefix41, 7)) {
-					int value = atol(name + strlen(LobbyPrefix41));
+				if (!strncmp(name, DAT_0084A214, 7)) {
+					int value = atol(name + strlen(DAT_0084A214));
 					int division = value / 8;
 					int remainder = value % 8;
 					if (division == 0)
@@ -5552,8 +5536,8 @@ public:
 
 				if (channel && label) {
 					if (channel->type == 0 &&
-						!strncmp((char *)channel->name, LobbyPrefix41, strlen(LobbyPrefix41))) {
-						int value = atol((char *)channel->name + strlen(LobbyPrefix41));
+						!strncmp((char *)channel->name, DAT_0084A214, strlen(DAT_0084A214))) {
+						int value = atol((char *)channel->name + strlen(DAT_0084A214));
 						int division = value / 8;
 						location.set(g_Lobbies[value % 8]);
 						if (division != 0) {
@@ -5584,8 +5568,8 @@ public:
 
 			if (channel) {
 				if (channel->type == 0 &&
-					!strncmp((char *)channel->name, LobbyPrefix41, strlen(LobbyPrefix41))) {
-					int value = atol((char *)channel->name + strlen(LobbyPrefix41));
+					!strncmp((char *)channel->name, DAT_0084A214, strlen(DAT_0084A214))) {
+					int value = atol((char *)channel->name + strlen(DAT_0084A214));
 					int division = value / 8;
 					int remainder = value % 8;
 					WideWstring lobby(g_Lobbies[remainder]);
@@ -5988,8 +5972,8 @@ public:
 		}
 		static char _kickmessage[64];
 		memset(_kickmessage, 0, sizeof(_kickmessage));
-		if (strnicmp((char *)channel->name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
-			int lobby = atol((char *)channel->name + strlen(LobbyPrefix41));
+		if (strnicmp((char *)channel->name, DAT_0084A214, strlen(DAT_0084A214)) == 0) {
+			int lobby = atol((char *)channel->name + strlen(DAT_0084A214));
 			int copy = lobby / 8;
 			int slot = lobby % 8;
 			if (copy == 0) {
@@ -6294,8 +6278,8 @@ void __fastcall Handle_User_Leave(User *user)
 		}
 		wchar_t name[64];
 		FUN_00735060(name, (char *)g_CurrentChannel.name, -1);
-		if (strncmp((char *)g_CurrentChannel.name, LobbyPrefix41, 7) == 0) {
-			int number = atol((char *)g_CurrentChannel.name + strlen(LobbyPrefix41));
+		if (strncmp((char *)g_CurrentChannel.name, DAT_0084A214, 7) == 0) {
+			int number = atol((char *)g_CurrentChannel.name + strlen(DAT_0084A214));
 			int page = number / 8;
 			int lobby = number % 8;
 			if (page == 0) {
@@ -7243,7 +7227,7 @@ void __fastcall SendPublicGameopts(char const * text);
 
 static inline void Set_Lobby_Number(Channel & chan)
 {
-	g_CurrentLobby = atol((char *)chan.name + strlen(LobbyPrefix41));
+	g_CurrentLobby = atol((char *)chan.name + strlen(DAT_0084A214));
 }
 
 // FUNCTION: GAMEMD 0x00788180
@@ -7284,7 +7268,7 @@ int __fastcall Pick_Lobby(bool flag)
 		delete mix;
 	}
 
-	Wstring lobby = Wstring(LobbyPrefix41) + Wstring_FromInt(g_CurrentLobby, 1);
+	Wstring lobby = Wstring(DAT_0084A214) + Wstring_FromInt(g_CurrentLobby, 1);
 
 	for (i = 0; i < count; i++) {
 		g_UserChannels.get(chan, i);
@@ -7324,7 +7308,7 @@ int __fastcall Pick_Lobby(bool flag)
 				continue;
 			}
 		}
-		if (strncmp((char *)chan.name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
+		if (strncmp((char *)chan.name, DAT_0084A214, strlen(DAT_0084A214)) == 0) {
 			if (!flag || (int)chan.currentUsers <= user_cap) {
 				Set_Lobby_Number(chan);
 				return i;
@@ -7338,7 +7322,7 @@ int __fastcall Pick_Lobby(bool flag)
 
 	if (best != -1) {
 		g_UserChannels.get(chan, best);
-		g_CurrentLobby = atol((char *)chan.name + strlen(LobbyPrefix41));
+		g_CurrentLobby = atol((char *)chan.name + strlen(DAT_0084A214));
 	}
 	return best;
 }
@@ -8283,7 +8267,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						if (g_UserChannels.get(chan, extra)) {
 							if (strcmp((char *)chan.name, (char *)g_CurrentChannel.name) != 0 && strcmp((char *)chan.name, (char *)s_TempChannel.name) != 0) {
 								g_JoinLobbyNow = 1;
-								g_CurrentLobby = atol((char *)chan.name + strlen(LobbyPrefix41));
+								g_CurrentLobby = atol((char *)chan.name + strlen(DAT_0084A214));
 								SetEvent(g_WaitEventHandles[9]);
 								return FALSE;
 							}
@@ -11301,10 +11285,10 @@ static int PlayerDialogValues[] = {
 };
 
 char DAT_0084A210 = 1;
-char LobbyPrefix41[] = "Lob_41_";
-char LobbyPrefix40[] = "Lob_40_";
-char LobbyPrefix35[] = "Lob_35_";
-char LobbyPrefix39[] = "Lob_39_";
+char DAT_0084A214[] = "Lob_41_";
+char DAT_0084A21C[] = "Lob_40_";
+char DAT_0084A224[] = "Lob_35_";
+char DAT_0084A22C[] = "Lob_39_";
 int g_GameSKU = 0x2900;
 bool g_PlaintextPassword = true;
 int DAT_0084A23C = -1;
@@ -14539,8 +14523,8 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 				status.string.set(StringTable::LoadString("WOL:BuddyOnline", 0, "D:\\ra2mdpost\\wonline.cpp", 0x67E9));
 				name.color = status.color = 0xf0f0;
 			} else {
-				if (channel.type == 0 && strncmp((char *)channel.name, LobbyPrefix41, strlen(LobbyPrefix41)) == 0) {
-					int lobby = atol((char *)channel.name + strlen(LobbyPrefix41));
+				if (channel.type == 0 && strncmp((char *)channel.name, DAT_0084A214, strlen(DAT_0084A214)) == 0) {
+					int lobby = atol((char *)channel.name + strlen(DAT_0084A214));
 					int page = lobby / 8;
 
 					WideWstring location(g_Lobbies[lobby % 8]);
@@ -15753,9 +15737,9 @@ int FUN_0079FC40(void)
 
 	Channel chan;
 	memset(&chan, 0, sizeof(chan));
-	char const * prefix = LobbyPrefix39;
+	char const * prefix = DAT_0084A22C;
 	if (Session.WOLWelcomeChoice != 2) {
-		prefix = LobbyPrefix40;
+		prefix = DAT_0084A21C;
 	}
 	int i;
 	for (i = 0; i < g_UserChannels.length(); i++) {

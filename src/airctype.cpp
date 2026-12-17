@@ -7,7 +7,6 @@
 #include "always.h"
 #include "_mixfile.h"
 #include "geometry.h"
-#include "rect.h"
 #include "airctype.h"
 #include "_rules.h"
 #include "aircraft.h"
@@ -51,7 +50,7 @@
 // SYNTHETIC: GAMEMD 0x0041C870 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0041C890 SYMBOL
-// _$E41
+// _$E52
 #include "filesystem.h"
 
 void const * AircraftTypeClass::LRotorData = NULL;

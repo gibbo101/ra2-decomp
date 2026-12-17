@@ -11,7 +11,6 @@
 #include "_surface.h"
 #include "_tactica.h"
 #include "_zbuffer.h"
-#include "rect.h"
 #include "anim.h"
 #include "bsurface.h"
 #include "building.h"
@@ -55,7 +54,7 @@
 // SYNTHETIC: GAMEMD 0x0053C9F0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0053CA10 SYMBOL
-// _$E42
+// _$E47
 int SpiralIndexToSurfaceLUT[289];
 
 int BlastSurfaceStride = 0;

@@ -17,11 +17,11 @@ void __cdecl DebugString(char const *, ...);
 
 int DAT_00833650 = 72;
 char const * DAT_00833654 = "dbak6440.pcx";
-char const * OwnerDrawRadarTransitionName = "RADTRANS.SHP";
-char const * OwnerDrawBarTransitions[] = {
+char const * DAT_00833658 = "RADTRANS.SHP";
+char const * DAT_0083365C[] = {
 	"BTRANSTP.SHP", "BTRANSMD.SHP", "BTRANSBT.SHP"
 };
-char const * OwnerDrawButtonNames[] = {
+char const * DAT_00833668[] = {
 	"AMBTTN.SHP", "SMBTTN.SHP", "TMBTTN.SHP"
 };
 char const * DAT_00833674 = "SDWRNANM.SHP";
@@ -1657,7 +1657,7 @@ WideWstring FUN_00603FC0(HWND window, HWND control, WORD low, WORD high)
 namespace OwnerDraw {
 char const * __fastcall GetTooltipStringLabel(HWND dialog, HWND control);
 }
-extern char LobbyStartTooltip[];
+extern char DAT_00822B90[];
 
 // FUNCTION: GAMEMD 0x00604060
 WideWstring FUN_00604060(HWND window, HWND control)
@@ -1773,7 +1773,7 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 			return "STT:SkirmishComboColor";
 		}
 		if (id == 0x6a3 || id == 0x6a4 || id == 0x6a5 || id == 0x6a6 || id == 0x6a7 || id == 0x6a8 || id == 0x6aa || id == 0x6ab) {
-			return LobbyStartTooltip;
+			return DAT_00822B90;
 		}
 		if (id == 0x76d || id == 0x76e || id == 0x76f || id == 0x770 || id == 0x771 || id == 0x772 || id == 0x773 || id == 0x774) {
 			return "STT:HostComboTeam";
@@ -1873,7 +1873,7 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 			return "STT:HostComboColor";
 		}
 		if (id == 0x6a3 || id == 0x6a4 || id == 0x6a5 || id == 0x6a6 || id == 0x6a7 || id == 0x6a8 || id == 0x6aa || id == 0x6ab) {
-			return LobbyStartTooltip;
+			return DAT_00822B90;
 		}
 		if (id == 0x76d || id == 0x76e || id == 0x76f || id == 0x770 || id == 0x771 || id == 0x772 || id == 0x773 || id == 0x774) {
 			return "STT:HostComboTeam";
@@ -6062,8 +6062,8 @@ void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
 LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	static bool was_in_focus = true;
-	static LONG update_top_left[2] = {0xFFFFFF, 0xFFFFFF};
-	static LONG update_bottom_right[2];
+	static LONG min_update_rect[2] = {0xFFFFFF, 0xFFFFFF};
+	static POINT max_update_rect;
 	static int num_rect_updates;
 	static char in_programmatic_reorder;
 
@@ -6456,17 +6456,17 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 							show_tooltip = TRUE;
 						}
 
-						if (update_top_left[0] >= disp_rect.left) {
-							update_top_left[0] = disp_rect.left;
+						if (min_update_rect[0] >= disp_rect.left) {
+							min_update_rect[0] = disp_rect.left;
 						}
-						if (update_top_left[1] >= disp_rect.top) {
-							update_top_left[1] = disp_rect.top;
+						if (min_update_rect[1] >= disp_rect.top) {
+							min_update_rect[1] = disp_rect.top;
 						}
-						if (update_bottom_right[0] <= disp_rect.right) {
-							update_bottom_right[0] = disp_rect.right;
+						if (max_update_rect.x <= disp_rect.right) {
+							max_update_rect.x = disp_rect.right;
 						}
-						if (update_bottom_right[1] <= disp_rect.bottom) {
-							update_bottom_right[1] = disp_rect.bottom;
+						if (max_update_rect.y <= disp_rect.bottom) {
+							max_update_rect.y = disp_rect.bottom;
 						}
 
 						HWND owner = window;
@@ -6585,7 +6585,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 		if (--num_rect_updates == 0) {
 			if (!data->paintDisabled && anim_state >= 1 && !Is_Web_Browser_Visible()) {
 
-				Rect rect2(update_top_left[0], update_top_left[1], update_bottom_right[0] - update_top_left[0], update_bottom_right[1] - update_top_left[1]);
+				Rect rect2(min_update_rect[0], min_update_rect[1], max_update_rect.x - min_update_rect[0], max_update_rect.y - min_update_rect[1]);
 				Rect screen_rect;
 				screen_rect = rect2;
 
@@ -6595,7 +6595,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 						data->animState = 3;
 					}
 
-					Rect whole_rect(update_top_left[0], update_top_left[1], update_bottom_right[0] - update_top_left[0], update_bottom_right[1] - update_top_left[1]);
+					Rect whole_rect(min_update_rect[0], min_update_rect[1], max_update_rect.x - min_update_rect[0], max_update_rect.y - min_update_rect[1]);
 					screen_rect = whole_rect;
 					screen_rect.X += offset_x;
 					screen_rect.Y += offset_y;
@@ -6632,10 +6632,10 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 				}
 			}
 
-			update_top_left[0] = 0xFFFFFF;
-			update_top_left[1] = 0xFFFFFF;
-			update_bottom_right[0] = 0;
-			update_bottom_right[1] = 0;
+			min_update_rect[0] = 0xFFFFFF;
+			min_update_rect[1] = 0xFFFFFF;
+			max_update_rect.x = 0;
+			max_update_rect.y = 0;
 		}
 	}
 

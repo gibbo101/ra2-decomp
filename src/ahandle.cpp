@@ -27,12 +27,13 @@ LPDIRECTSOUND GetDirectSoundObject(void);
 int FUN_00407000(void);
 
 
-WAVEFORMATEX _restore_format = {0};
-AHANDLE_CALLBACK_1 _AHandleCallbackFunc1 = NULL;
-AHANDLE_CALLBACK_2 _AHandleCallbackFunc2 = NULL;
+Ahandle _handles[Ahandle::MAX_HANDLES];
 
-Ahandle _handles[Ahandle::MAX_HANDLES] = {0};
 bool _restore_primary = false;
+WAVEFORMATEX _restore_format;
+
+AHANDLE_CALLBACK_1 _AHandleCallbackFunc1;
+AHANDLE_CALLBACK_2 _AHandleCallbackFunc2;
 
 long __cdecl Open_Audio_Handler(VQAHandleP *vqap, AhandleInitParams *params, long);
 long __cdecl Close_Audio_Handler(VQAHandleP *vqap);

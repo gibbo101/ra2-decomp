@@ -11,7 +11,6 @@
 #include "weapon.h"
 #include "_rules.h"
 #include "_weapon.h"
-#include "rect.h"
 #include "animtype.h"
 #include "bullettype.h"
 #include "findmake.h"
@@ -52,7 +51,7 @@
 // SYNTHETIC: GAMEMD 0x00771C30 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00771C50 SYMBOL
-// _$E43
+// _$E61
 
 // FUNCTION: GAMEMD 0x00771C70
 WeaponTypeClass::WeaponTypeClass(char const * ininame) :

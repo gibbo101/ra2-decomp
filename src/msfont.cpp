@@ -37,7 +37,7 @@ static int InstanceCount = 0;
 static struct {
 	void * Sample;
 	bool AllocLoaded;
-} Sounds[3] = { 0 };
+} Sounds[3];
 
 // FUNCTION: GAMEMD 0x005D2E00
 MSFont::MSFont(bool use_side_palette) :

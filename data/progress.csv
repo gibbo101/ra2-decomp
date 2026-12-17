@@ -694,7 +694,7 @@ address,name,result,size,source,symbol
 0x0041C840,_$E32,MATCH,15,src/airctype.cpp,_$E32
 0x0041C850,_$E35,MATCH,18,src/airctype.cpp,_$E35
 0x0041C870,_$E38,MATCH,26,src/airctype.cpp,_$E38
-0x0041C890,_$E41,MATCH,23,src/airctype.cpp,_$E41
+0x0041C890,_$E52,MATCH,23,src/airctype.cpp,_$E52
 0x0041C8B0,AircraftTypeClass::AircraftTypeClass,MATCH,312,src/airctype.cpp,??0AircraftTypeClass@@QAE@PBD@Z
 0x0041C9F0,AircraftTypeClass::AircraftTypeClass,MATCH,46,src/airctype.cpp,??0AircraftTypeClass@@QAE@ABVNoInitClass@@@Z
 0x0041CA20,AircraftTypeClass::~AircraftTypeClass,MATCH,121,src/airctype.cpp,??1AircraftTypeClass@@UAE@XZ
@@ -1521,7 +1521,7 @@ address,name,result,size,source,symbol
 0x0043B0E0,_$E32,MATCH,15,src/building.cpp,_$E32
 0x0043B0F0,_$E35,MATCH,18,src/building.cpp,_$E35
 0x0043B110,_$E38,MATCH,26,src/building.cpp,_$E38
-0x0043B130,_$E41,MATCH,23,src/building.cpp,_$E41
+0x0043B130,_$E57,MATCH,23,src/building.cpp,_$E57
 0x0043B150,Building_Player_Detector_Covers_Target,MATCH,865,src/building.cpp,?Building_Player_Detector_Covers_Target@@YI_NPAVTechnoClass@@@Z
 0x0043B4C0,Psychic_Detector_Covers_Cell,MATCH,276,src/building.cpp,?Psychic_Detector_Covers_Cell@@YI_NPAVHouseClass@@PAVCellClass@@@Z
 0x0043B5E0,HouseClass::PsiWarn,MATCH,147,src/building.cpp,?PsiWarn@HouseClass@@SIPAVAnimClass@@PAV1@PAVCellClass@@PAVBulletClass@@PBD@Z
@@ -1922,7 +1922,7 @@ address,name,result,size,source,symbol
 0x00466270,_$E32,MATCH,15,src/bullet.cpp,_$E32
 0x00466280,_$E35,MATCH,18,src/bullet.cpp,_$E35
 0x004662A0,_$E38,MATCH,26,src/bullet.cpp,_$E38
-0x004662C0,_$E41,MATCH,23,src/bullet.cpp,_$E41
+0x004662C0,_$E46,MATCH,23,src/bullet.cpp,_$E46
 0x004662E0,_$E159,MATCH,61,src/bullet.cpp,_$E159
 0x00466320,_$E156,MATCH,88,src/bullet.cpp,_$E156
 0x00466380,BulletClass::BulletClass,MATCH,319,src/bullet.cpp,??0BulletClass@@QAE@XZ
@@ -2101,7 +2101,7 @@ address,name,result,size,source,symbol
 0x004716E0,_$E32,MATCH,15,src/capturemanager.cpp,_$E32
 0x004716F0,_$E35,MATCH,18,src/capturemanager.cpp,_$E35
 0x00471710,_$E38,MATCH,26,src/capturemanager.cpp,_$E38
-0x00471730,_$E41,MATCH,23,src/capturemanager.cpp,_$E41
+0x00471730,_$E46,MATCH,23,src/capturemanager.cpp,_$E46
 0x00471750,_$E86,MATCH,61,src/capturemanager.cpp,_$E86
 0x00471790,_$E84,MATCH,59,src/capturemanager.cpp,_$E84
 0x004717D0,CaptureManagerClass::CaptureManagerClass,MATCH,189,src/capturemanager.cpp,??0CaptureManagerClass@@QAE@PAVTechnoClass@@H_N@Z
@@ -2225,7 +2225,7 @@ address,name,result,size,source,symbol
 0x00474180,_$E32,MATCH,15,src/ccini.cpp,_$E32
 0x00474190,_$E35,MATCH,18,src/ccini.cpp,_$E35
 0x004741B0,_$E38,MATCH,26,src/ccini.cpp,_$E38
-0x004741D0,_$E49,MATCH,23,src/ccini.cpp,_$E49
+0x004741D0,_$E65,MATCH,23,src/ccini.cpp,_$E65
 0x004741F0,CCINIClass::Load,MATCH,301,src/ccini.cpp,?Load@CCINIClass@@QAEHAAVFileClass@@_N1@Z
 0x00474320,CCINIClass::Load,MATCH,266,src/ccini.cpp,?Load@CCINIClass@@QAEHAAVStraw@@_N1@Z
 0x00474430,CCINIClass::Save,MATCH,258,src/ccini.cpp,?Save@CCINIClass@@QBEHAAVFileClass@@_N@Z
@@ -7005,7 +7005,7 @@ address,name,result,size,source,symbol
 0x0053C9C0,_$E32,MATCH,15,src/ionblast.cpp,_$E32
 0x0053C9D0,_$E35,MATCH,18,src/ionblast.cpp,_$E35
 0x0053C9F0,_$E38,MATCH,26,src/ionblast.cpp,_$E38
-0x0053CA10,_$E42,MATCH,23,src/ionblast.cpp,_$E42
+0x0053CA10,_$E47,MATCH,23,src/ionblast.cpp,_$E47
 0x0053CA30,_$E127,MATCH,31,src/ionblast.cpp,_$E127
 0x0053CA50,_$E130,MATCH,23,src/ionblast.cpp,_$E130
 0x0053CA70,_$E136,MATCH,61,src/ionblast.cpp,_$E136
@@ -10365,7 +10365,7 @@ address,name,result,size,source,symbol
 0x005F6F80,_$E32,MATCH,15,src/objtype.cpp,_$E32
 0x005F6F90,_$E35,MATCH,18,src/objtype.cpp,_$E35
 0x005F6FB0,_$E38,MATCH,26,src/objtype.cpp,_$E38
-0x005F6FD0,_$E41,MATCH,23,src/objtype.cpp,_$E41
+0x005F6FD0,_$E46,MATCH,23,src/objtype.cpp,_$E46
 0x005F6FF0,_$E93,MATCH,61,src/objtype.cpp,_$E93
 0x005F7030,_$E90,MATCH,88,src/objtype.cpp,_$E90
 0x005F7090,ObjectTypeClass::ObjectTypeClass,MATCH,647,src/objtype.cpp,??0ObjectTypeClass@@QAE@PBD@Z
@@ -10920,7 +10920,7 @@ address,name,result,size,source,symbol
 0x00629120,_$E32,MATCH,15,src/parasite.cpp,_$E32
 0x00629130,_$E35,MATCH,18,src/parasite.cpp,_$E35
 0x00629150,_$E38,MATCH,26,src/parasite.cpp,_$E38
-0x00629170,_$E41,MATCH,23,src/parasite.cpp,_$E41
+0x00629170,_$E46,MATCH,23,src/parasite.cpp,_$E46
 0x00629190,_$E122,MATCH,61,src/parasite.cpp,_$E122
 0x006291D0,_$E120,MATCH,59,src/parasite.cpp,_$E120
 0x00629210,ParasiteClass::ParasiteClass,MATCH,145,src/parasite.cpp,??0ParasiteClass@@QAE@XZ
@@ -13410,7 +13410,7 @@ address,name,result,size,source,symbol
 0x006B6BA0,_$E32,MATCH,15,src/spawnmanager.cpp,_$E32
 0x006B6BB0,_$E35,MATCH,18,src/spawnmanager.cpp,_$E35
 0x006B6BD0,_$E38,MATCH,26,src/spawnmanager.cpp,_$E38
-0x006B6BF0,_$E43,MATCH,23,src/spawnmanager.cpp,_$E43
+0x006B6BF0,_$E48,MATCH,23,src/spawnmanager.cpp,_$E48
 0x006B6C10,_$E113,MATCH,61,src/spawnmanager.cpp,_$E113
 0x006B6C50,_$E111,MATCH,59,src/spawnmanager.cpp,_$E111
 0x006B6C90,SpawnManagerClass::SpawnManagerClass,MATCH,516,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PAVAircraftTypeClass@@HHH@Z
@@ -15344,7 +15344,7 @@ address,name,result,size,source,symbol
 0x00710A80,_$E32,MATCH,15,src/techtype.cpp,_$E32
 0x00710A90,_$E35,MATCH,18,src/techtype.cpp,_$E35
 0x00710AB0,_$E38,MATCH,26,src/techtype.cpp,_$E38
-0x00710AD0,_$E41,MATCH,23,src/techtype.cpp,_$E41
+0x00710AD0,_$E50,MATCH,23,src/techtype.cpp,_$E50
 0x00710AF0,TechnoTypeClass::TechnoTypeClass,MATCH,3406,src/techtype.cpp,??0TechnoTypeClass@@QAE@PBDW4SpeedType@@@Z
 0x00711840,TechnoTypeClass::TechnoTypeClass,MATCH,663,src/techtype.cpp,??0TechnoTypeClass@@QAE@ABVNoInitClass@@@Z
 0x00711AE0,TechnoTypeClass::~TechnoTypeClass,MATCH,916,src/techtype.cpp,??1TechnoTypeClass@@UAE@XZ
@@ -15588,7 +15588,7 @@ address,name,result,size,source,symbol
 0x0071E5B0,_$E32,MATCH,15,src/tevent.cpp,_$E32
 0x0071E5C0,_$E35,MATCH,18,src/tevent.cpp,_$E35
 0x0071E5E0,_$E38,MATCH,26,src/tevent.cpp,_$E38
-0x0071E600,_$E41,MATCH,23,src/tevent.cpp,_$E41
+0x0071E600,_$E57,MATCH,23,src/tevent.cpp,_$E57
 0x0071E620,_$E79,MATCH,61,src/tevent.cpp,_$E79
 0x0071E660,_$E77,MATCH,59,src/tevent.cpp,_$E77
 0x0071E6A0,TEventClass::TEventClass,MATCH,352,src/tevent.cpp,??0TEventClass@@QAE@XZ
@@ -17851,7 +17851,7 @@ address,name,result,size,source,symbol
 0x00771C00,_$E32,MATCH,15,src/weapon.cpp,_$E32
 0x00771C10,_$E35,MATCH,18,src/weapon.cpp,_$E35
 0x00771C30,_$E38,MATCH,26,src/weapon.cpp,_$E38
-0x00771C50,_$E43,MATCH,23,src/weapon.cpp,_$E43
+0x00771C50,_$E61,MATCH,23,src/weapon.cpp,_$E61
 0x00771C70,WeaponTypeClass::WeaponTypeClass,MATCH,641,src/weapon.cpp,??0WeaponTypeClass@@QAE@PBD@Z
 0x00771F00,WeaponTypeClass::WeaponTypeClass,MATCH,73,src/weapon.cpp,??0WeaponTypeClass@@QAE@ABVNoInitClass@@@Z
 0x00771F50,WeaponTypeClass::~WeaponTypeClass,MATCH,302,src/weapon.cpp,??1WeaponTypeClass@@UAE@XZ

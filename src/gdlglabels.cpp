@@ -4,18 +4,18 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 // Start positions and team labels used by the multiplayer dialog.
-char LobbyStartTooltip[] = "STT:HostComboStart";
-char LobbyStart0[] = "0";
-char LobbyStart8[] = "8";
-char LobbyStart7[] = "7";
-char LobbyStart6[] = "6";
-char LobbyStart5[] = "5";
-char LobbyStart4[] = "4";
-char LobbyStart3[] = "3";
-char LobbyStart2[] = "2";
-char LobbyStart1[] = "1";
-char LobbyTeamD[] = "LETTER_D";
-char LobbyTeamC[] = "LETTER_C";
-char LobbyTeamB[] = "LETTER_B";
-char LobbyTeamA[] = "LETTER_A";
-char LobbyNoTeam[] = "GUI:NoneAsSymbols";
+char DAT_00822B90[] = "STT:HostComboStart";
+char DAT_00822BA4[] = "0";
+char DAT_00822BA8[] = "8";
+char DAT_00822BAC[] = "7";
+char DAT_00822BB0[] = "6";
+char DAT_00822BB4[] = "5";
+char DAT_00822BB8[] = "4";
+char DAT_00822BBC[] = "3";
+char DAT_00822BC0[] = "2";
+char DAT_00822BC4[] = "1";
+char DAT_00822BC8[] = "LETTER_D";
+char DAT_00822BD4[] = "LETTER_C";
+char DAT_00822BE0[] = "LETTER_B";
+char DAT_00822BEC[] = "LETTER_A";
+char DAT_00822BF8[] = "GUI:NoneAsSymbols";

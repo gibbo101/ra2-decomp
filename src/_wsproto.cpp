@@ -6,4 +6,4 @@
 #include "always.h"
 #include "_wsproto.h"
 
-WinsockInterfaceClass * PacketTransport;
+WinsockInterfaceClass * PacketTransport = 0;

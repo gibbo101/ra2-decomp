@@ -7,7 +7,6 @@
 #include "always.h"
 #include "tevent.h"
 #include "geometry.h"
-#include "rect.h"
 #include "building.h"
 #include "builtype.h"
 #include "globals.h"
@@ -50,7 +49,7 @@
 // SYNTHETIC: GAMEMD 0x0071E5E0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0071E600 SYMBOL
-// _$E41
+// _$E57
 // SYNTHETIC: GAMEMD 0x0071E620 SYMBOL
 // _$E79
 // SYNTHETIC: GAMEMD 0x0071E660 SYMBOL

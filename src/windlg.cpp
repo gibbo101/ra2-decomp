@@ -16,10 +16,7 @@
 #include <windows.h>
 
 WSDialogStruct g_Dialogs[64];
-HWND g_TopWindow = NULL;
-int g_TopWindowID = 0;
-int g_LastResponse = 0;
-int g_DialogCount = 0;
+int g_DialogCount;
 
 // SYNTHETIC: GAMEMD 0x00775670 SYMBOL
 // _$E2
@@ -300,8 +297,8 @@ void Resize_Dialogs(HWND window)
 // FUNCTION: GAMEMD 0x00775BC0
 BOOL CALLBACK Resize_Dialog(HWND window, LPARAM lParam)
 {
-	static int resize_dialog_width = 0;
-	static int resize_dialog_height = 0;
+	static int resize_dialog_width;
+	static int resize_dialog_height;
 	static int resize_dialog_scale_x = 300;
 	static int resize_dialog_scale_y = 163;
 
@@ -446,3 +443,7 @@ HFONT Ez_Create_Font (HDC hdc, const char * face_name, int decipt_width,
 	RestoreDC (hdc, -1);
 	return(hFont);
 }
+
+HWND g_TopWindow;
+int g_TopWindowID;
+int g_LastResponse;

@@ -8,7 +8,6 @@
 #include "geometry.h"
 #include <math.h>
 
-#include "rect.h"
 #include "techtype.h"
 #include "voc.h"
 
@@ -68,7 +67,7 @@
 // SYNTHETIC: GAMEMD 0x00710AB0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x00710AD0 SYMBOL
-// _$E41
+// _$E50
 
 
 #include "filesystem.h"

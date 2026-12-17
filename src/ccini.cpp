@@ -14,7 +14,6 @@
 #include "ccini.h"
 #include "_rtti.h"
 #include "_source.h"
-#include "rect.h"
 #include "_theater.h"
 #include "airctype.h"
 #include "builtype.h"
@@ -78,7 +77,7 @@ char const * const ActionName[ACTION_COUNT] = {
 // SYNTHETIC: GAMEMD 0x004741B0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x004741D0 SYMBOL
-// _$E49
+// _$E65
 
 int __fastcall FUN_00510FB0(char const * name);
 bool FUN_00510F60(int index);

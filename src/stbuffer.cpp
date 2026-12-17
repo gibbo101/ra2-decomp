@@ -31,7 +31,7 @@ StaticBufferClass::~StaticBufferClass(void)
 
 
 
-static char CompressionBuffer[256] = { 0 };
+static char CompressionBuffer[256];
 
 // FUNCTION: GAMEMD 0x006C89E0
 StaticBufferClass::Entry * StaticBufferClass::Add(Surface & surface, SurfaceRegion const & region)

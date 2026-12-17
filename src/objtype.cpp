@@ -6,7 +6,6 @@
 #include "always.h"
 #include "globals.h"
 #include "geometry.h"
-#include "rect.h"
 #include "objtype.h"
 #include "sun.h"
 #include "_mixfile.h"
@@ -59,7 +58,7 @@
 // SYNTHETIC: GAMEMD 0x005F6FB0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x005F6FD0 SYMBOL
-// _$E41
+// _$E46
 bool DAT_00AC1488;
 bool DAT_00AC1489;
 bool DAT_00AC148A;

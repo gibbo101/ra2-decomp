@@ -6,7 +6,6 @@
 #include "geometry.h"
 #include "spawnmgr.h"
 #include "weapon.h"
-#include "rect.h"
 #include "animtype.h"
 #include "anim.h"
 #include "cell.h"
@@ -50,7 +49,7 @@
 // SYNTHETIC: GAMEMD 0x006B6BD0 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x006B6BF0 SYMBOL
-// _$E43
+// _$E48
 extern "C" const CLSID CLSID_SpawnManagerClass;
 
 // SYNTHETIC: GAMEMD 0x006B6C10 SYMBOL

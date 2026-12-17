@@ -5,9 +5,8 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "geometry.h"
-#include "rect.h"
 #include "ftimer.h"
+#include "geometry.h"
 #include "builtype.h"
 #include "tracker.h"
 #include "building.h"
@@ -119,7 +118,7 @@ static int DAT_00818CA0[] = { 1 << 0, 1 << 1, 1 << 2, 1 << 3 };
 // SYNTHETIC: GAMEMD 0x0043B110 SYMBOL
 // _$E38
 // SYNTHETIC: GAMEMD 0x0043B130 SYMBOL
-// _$E41
+// _$E57
 class Reestablish
 {
 public:
