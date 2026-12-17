@@ -457,7 +457,7 @@ void ParticleSystemClass::Smoke_AI(void)
 
 extern int const DAT_007EFB68 = 12;
 
-extern short SineTable[];
+extern short SineLookupTable[];
 
 static int _FireStepX[FACING_COUNT] = { 1,  1,  0, -1, -1, -1,  0,  1 };
 static int _FireStepY[FACING_COUNT] = { 0,  1,  1,  1,  0, -1, -1, -1 };
@@ -625,7 +625,7 @@ void ParticleSystemClass::Fire_AI(void)
 			divisor = 1;
 		}
 
-		int offset = (int)((double)(12 * SineTable[index]) / ((float)divisor * 3.0f));
+		int offset = (int)((double)(12 * SineLookupTable[index]) / ((float)divisor * 3.0f));
 
 		FacingType face = Facing_Between_Points(Get_Coord(), SpawnCoord);
 

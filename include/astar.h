@@ -100,7 +100,7 @@ class AStarClass
 		double Get_Movement_Cost(CellClass ** from, CellClass ** to, bool bridge, MoveType move, FootClass * foot);
 		void Apply_Path_Collision_Avoidance(FootClass * foot);
 		FootClass * Find_Moving_Blocker(Cell const & cell, int cell_height);
-		PathStruct * Build_Final_Path(RegularOpenNode * nodes, FacingType * moves);
+		PathStruct * Build_Best_Route(RegularOpenNode * nodes, FacingType * moves);
 		void Cut_Corners(PathStruct * path, FootClass * foot);
 		int Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsigned int * heights, int initial_first_leg_length, int initial_second_leg_length, Cell & cell);
 		void Optimize_Moves(PathStruct * path, FootClass * foot);
@@ -178,4 +178,4 @@ Cell Follow_Path(Cell const & cell, int count, FacingType const * path);
 int Map_Cell_Index(Cell const & cell);
 int Map_Cell_Count(void);
 
-extern int AStarFacingToOffset[FACING_COUNT];
+extern int MapFacingToOffset[FACING_COUNT];

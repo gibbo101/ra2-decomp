@@ -1069,7 +1069,7 @@ address,name,result,size,source,symbol
 0x0042A6D0,AStarClass::AStarClass,MATCH,554,src/astar.cpp,??0AStarClass@@QAE@XZ
 0x0042A900,AStarClass::~AStarClass,MATCH,317,src/astar.cpp,??1AStarClass@@QAE@XZ
 0x0042AA40,Facing_Between,MATCH,71,src/astar.cpp,?Facing_Between@@YI?AW4FacingType@@ABVCell@@0@Z
-0x0042AA90,AStarClass::Build_Final_Path,MATCH,345,src/astar.cpp,?Build_Final_Path@AStarClass@@AAEPAUPathStruct@@PAURegularOpenNode@1@PAW4FacingType@@@Z
+0x0042AA90,AStarClass::Build_Best_Route,MATCH,345,src/astar.cpp,?Build_Best_Route@AStarClass@@AAEPAUPathStruct@@PAURegularOpenNode@1@PAW4FacingType@@@Z
 0x0042ABF0,_$E117,MATCH,1,src/astar.cpp,_$E117
 0x0042AC00,AStarClass::Update_Map_Dimensions,MATCH,237,src/astar.cpp,?Update_Map_Dimensions@AStarClass@@QAEXABV?$TRect@H@@@Z
 0x0042ACF0,AStarClass::Apply_Path_Collision_Avoidance,MATCH,899,src/astar.cpp,?Apply_Path_Collision_Avoidance@AStarClass@@AAEXPAVFootClass@@@Z
@@ -9967,7 +9967,7 @@ address,name,result,size,source,symbol
 0x005DF180,Options_Dialog_Proc,MATCH,648,src/netdlg2.cpp,?Options_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z
 0x005DF410,Request_To_Join,MATCH,1193,src/netdlg2.cpp,?Request_To_Join@@YIHHD@Z
 0x005DF8C0,Unjoin_Game,MATCH,281,src/netdlg2.cpp,?Unjoin_Game@@YIXH@Z
-0x005DF9E0,Send_Join_Queries,MATCH,1006,src/netdlg2.cpp,?Send_Join_Queries@@YIXHHHH@Z
+0x005DF9E0,Send_Game_Requests,MATCH,1006,src/netdlg2.cpp,?Send_Game_Requests@@YIXHHHH@Z
 0x005DFDD0,_$E131,MATCH,1,src/netdlg2.cpp,_$E131
 0x005DFDE0,_$E130,MATCH,1,src/netdlg2.cpp,_$E130
 0x005DFDF0,_$E129,MATCH,1,src/netdlg2.cpp,_$E129
@@ -17289,9 +17289,9 @@ address,name,result,size,source,symbol
 0x007610A0,WaveClass::FUN_007610A0,MATCH,44,src/wave.cpp,?FUN_007610A0@WaveClass@@AAEXXZ
 0x007610D0,WaveClass::Laser_AI,MATCH,31,src/wave.cpp,?Laser_AI@WaveClass@@AAEXXZ
 0x007610F0,WaveClass::Wave_Recalc_Affected_Cells,MATCH,1359,src/wave.cpp,?Wave_Recalc_Affected_Cells@WaveClass@@AAEXXZ
-0x00761640,WaveClass::Draw_NonMagnetic,MATCH,2580,src/wave.cpp,?Draw_NonMagnetic@WaveClass@@AAEXABVCoord@@0@Z
+0x00761640,WaveClass::Paint_Basic_Wave,MATCH,2580,src/wave.cpp,?Paint_Basic_Wave@WaveClass@@AAEXABVCoord@@0@Z
 0x00762060,_$E131,MATCH,1,src/wave.cpp,_$E131
-0x00762070,WaveClass::Draw_Magnetic,MATCH,2661,src/wave.cpp,?Draw_Magnetic@WaveClass@@AAEXABVCoord@@0@Z
+0x00762070,WaveClass::Paint_Mag_Beam,MATCH,2661,src/wave.cpp,?Paint_Mag_Beam@WaveClass@@AAEXABVCoord@@0@Z
 0x00762AE0,_$E133,MATCH,1,src/wave.cpp,_$E133
 0x00762AF0,WaveClass::Update_Wave,MATCH,1786,src/wave.cpp,?Update_Wave@WaveClass@@AAEXXZ
 0x007631F0,WaveClass::Fetch_RTTI,MATCH,6,src/wave.cpp,?Fetch_RTTI@WaveClass@@UBE?AW4RTTIType@@XZ

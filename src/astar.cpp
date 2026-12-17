@@ -34,8 +34,8 @@
 
 // SYNTHETIC: GAMEMD 0x00429570 SYMBOL
 // _$E2
-static unsigned int CellHeights[2000];
-unsigned int MapCellStride;
+static unsigned int AStarCellHeights[2000];
+unsigned int MapCellStride = 0;
 inline Cell Next_Cell(Cell const & cell, FacingType facing)
 {
 	if (facing == TUNNEL) {
@@ -345,7 +345,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 			Cell & neighbor_id = neighbor_cell->CellID;
 			int node_index;
 			if (face != TUNNEL) {
-				node_index = from_index + AStarFacingToOffset[face];
+				node_index = from_index + MapFacingToOffset[face];
 			} else {
 				node_index = neighbor_id.X + MapCellStride * neighbor_id.Y;
 			}
@@ -436,7 +436,7 @@ breakout:
 		return(NULL);
 	}
 
-	PathStruct * final_path = Build_Final_Path(working_node, moves);
+	PathStruct * final_path = Build_Best_Route(working_node, moves);
 	Cut_Corners(final_path, foot);
 	Optimize_Moves(final_path, foot);
 
@@ -652,24 +652,24 @@ FacingType Facing_Between(Cell const & cell1, Cell const & cell2)
 }
 
 // FUNCTION: GAMEMD 0x0042AA90
-PathStruct * AStarClass::Build_Final_Path(RegularOpenNode *final_node, FacingType *moves)
+PathStruct * AStarClass::Build_Best_Route(RegularOpenNode *final_node, FacingType *moves)
 {
-	static PathStruct path;
+	static PathStruct final_path;
 
-	path.Cost			= int(final_node->Score);
-	path.Length 		= final_node->PathLength;
-	path.Overlap		= 0;
-	path.LastOverlap.X	= 0;
-	path.LastOverlap.Y	= 0;
-	path.Command 		= moves;
-	path.Height			= CellHeights;
+	final_path.Cost			= int(final_node->Score);
+	final_path.Length 		= final_node->PathLength;
+	final_path.Overlap		= 0;
+	final_path.LastOverlap.X	= 0;
+	final_path.LastOverlap.Y	= 0;
+	final_path.Command 		= moves;
+	final_path.Height			= AStarCellHeights;
 
 	RegularNode * current = final_node->Node;
 	RegularNode * parent = current->Parent;
 
 	for (int i = (final_node->PathLength - 2); i >= 0; i--) {
 		if (parent != NULL) {
-			CellHeights[i] = parent->CellHeight;
+			AStarCellHeights[i] = parent->CellHeight;
 			moves[i] = Facing_Between((*current->CellSlot)->CellID, (*parent->CellSlot)->CellID);
 		}
 		current = current->Parent;
@@ -678,12 +678,12 @@ PathStruct * AStarClass::Build_Final_Path(RegularOpenNode *final_node, FacingTyp
 
 	moves[final_node->PathLength - 1] = FACING_NONE;
 
-	path.Start = (*current->CellSlot)->CellID;
+	final_path.Start = (*current->CellSlot)->CellID;
 
-	if (path.Cost == 0) {
-		path.Cost = 1;
+	if (final_path.Cost == 0) {
+		final_path.Cost = 1;
 	}
-	return(&path);
+	return(&final_path);
 }
 
 // SYNTHETIC: GAMEMD 0x0042ABF0 SYMBOL
@@ -715,14 +715,14 @@ void AStarClass::Update_Map_Dimensions(Rect const & dimensions)
 	RegularMovementCosts = new float[count];
 	RegularBridgeMovementCosts = new float[count];
 
-	AStarFacingToOffset[FACING_N]	= -MapCellStride;
-	AStarFacingToOffset[FACING_NE]	= 1 - MapCellStride;
-	AStarFacingToOffset[FACING_E]	= +1;
-	AStarFacingToOffset[FACING_SE]	= MapCellStride + 1;
-	AStarFacingToOffset[FACING_S]	= +MapCellStride;
-	AStarFacingToOffset[FACING_SW]	= MapCellStride - 1;
-	AStarFacingToOffset[FACING_W]	= -1;
-	AStarFacingToOffset[FACING_NW]	= -1 - MapCellStride;
+	MapFacingToOffset[FACING_N]	= -MapCellStride;
+	MapFacingToOffset[FACING_NE]	= 1 - MapCellStride;
+	MapFacingToOffset[FACING_E]	= +1;
+	MapFacingToOffset[FACING_SE]	= MapCellStride + 1;
+	MapFacingToOffset[FACING_S]	= +MapCellStride;
+	MapFacingToOffset[FACING_SW]	= MapCellStride - 1;
+	MapFacingToOffset[FACING_W]	= -1;
+	MapFacingToOffset[FACING_NW]	= -1 - MapCellStride;
 }
 
 // FUNCTION: GAMEMD 0x0042ACF0
@@ -1803,4 +1803,4 @@ int AStarClass::Test_Cell_Walk(Cell const & from, Cell const & to, FootClass con
 // TEMPLATE: GAMEMD 0x0042DD60
 // ??0?$VectorClass@G@@QAE@HPBG@Z
 
-int AStarFacingToOffset[FACING_COUNT];
+int MapFacingToOffset[FACING_COUNT];

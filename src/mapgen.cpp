@@ -949,7 +949,7 @@ bool MapRegionClass::Split_Region(void)
 				if (CellData::Get_Region(ncell) == -2 && CellData::Get_Spread(ncell) != -3 && Map[ncell].Is_Tile_Clear()) {
 					newnode->Element = ncell;
 					newnode->Score = Get_Angle_Score(seed, ncell, dist);
-					MapRegionClass::Get_Cell_Data(cell_index + AStarFacingToOffset[j]).SpreadID = -3;
+					MapRegionClass::Get_Cell_Data(cell_index + MapFacingToOffset[j]).SpreadID = -3;
 					node_count++;
 					queue->Insert(*newnode++);
 				}

@@ -57,8 +57,8 @@ class WaveClass : public ObjectClass
 		void Sonic_AI(void);
 		void Wave_Recalc_Affected_Cells(void);
 		void Build_Wave_Shape(Coord const & coord1, Coord const & coord2);
-		void Draw_Magnetic(Coord const & coord1, Coord const & coord2);
-		void Draw_NonMagnetic(Coord const & coord1, Coord const & coord2);
+		void Paint_Mag_Beam(Coord const & coord1, Coord const & coord2);
+		void Paint_Basic_Wave(Coord const & coord1, Coord const & coord2);
 		void Update_Wave(void);
 		void Wave_Shape_AI(void);
 		void Sonic_Damage(Coord const & coord);

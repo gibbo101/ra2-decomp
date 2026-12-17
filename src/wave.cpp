@@ -71,11 +71,11 @@ enum {
 	_INTENSITY_TABLE_OFFSET = 110,
 };
 
-unsigned short RadiusTable[_RADIUS_TABLE_SIZE][_RADIUS_TABLE_SIZE];
-extern short SineTable[_SINE_TABLE_SIZE];
-short SineTable2[496];
-extern int IntensityTable[_INTENSITY_TABLE_SIZE];
-bool _tables_calculated;
+unsigned short DistanceTable[_RADIUS_TABLE_SIZE][_RADIUS_TABLE_SIZE];
+extern short SineLookupTable[_SINE_TABLE_SIZE];
+short MagnetronSineTable[496];
+extern int BeamIntensity[_INTENSITY_TABLE_SIZE];
+bool _tables_calculated = false;
 
 const float WaveStep = 0.05f;
 static const float WaveLengthFactor[] = { 1.0f, 1.05f, 1.05f, 1.0f };
@@ -112,9 +112,9 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 	}
 
 	if (Type == 3) {
-		Draw_Magnetic(source_coord, target_coord);
+		Paint_Mag_Beam(source_coord, target_coord);
 	} else {
-		Draw_NonMagnetic(source_coord, target_coord);
+		Paint_Basic_Wave(source_coord, target_coord);
 	}
 	DrawData.Points = NULL;
 	Direction = Facing_Between_Points(WaveStartMiddle, WaveEndRight);
@@ -162,10 +162,10 @@ WaveClass::~WaveClass(void)
 // FUNCTION: GAMEMD 0x0075EDF0
 void WaveClass::Set_Sonic_Pixel(int x, int xoff, int y, unsigned short * buffer) const
 {
-	int radius = RadiusTable[y][abs(x - WaveStartMiddle.X - xoff)];
-	int amplitude = abs(SineTable[WaveEC + radius]);
+	int radius = DistanceTable[y][abs(x - WaveStartMiddle.X - xoff)];
+	int amplitude = abs(SineLookupTable[WaveEC + radius]);
 	unsigned short color = buffer[WaveIntensityTable[amplitude]];
-	int mult = IntensityTable[amplitude];
+	int mult = BeamIntensity[amplitude];
 
 	RGBClass rgb = DSurface::Deconstruct_Hicolor_Pixel(color);
 	int red = rgb.Get_Red();
@@ -195,21 +195,21 @@ void WaveClass::Init_Statics(void)
 
 	for (int x = 0; x < _RADIUS_TABLE_SIZE; x++) {
 		for (int y = 0; y < _RADIUS_TABLE_SIZE; y++) {
-			RadiusTable[x][y] = fastmath::sqrt(x * x + y * y);
+			DistanceTable[x][y] = fastmath::sqrt(x * x + y * y);
 		}
 	}
 
 	int i;
 	for (i = 0; i < _SINE_TABLE_SIZE; i++) {
-		SineTable[i] = (short)(fastmath::sin(i * 0.125) * 12 + 0.49);
+		SineLookupTable[i] = (short)(fastmath::sin(i * 0.125) * 12 + 0.49);
 	}
 
 	for (i = 0; i < 496; i++) {
-		SineTable2[i] = (short)(fastmath::sin(i * 0.1) * 12 + 0.49);
+		MagnetronSineTable[i] = (short)(fastmath::sin(i * 0.1) * 12 + 0.49);
 	}
 
 	for (i = 0; i < _INTENSITY_TABLE_SIZE; i++) {
-		IntensityTable[i] = _INTENSITY_TABLE_OFFSET + (i * 8);
+		BeamIntensity[i] = _INTENSITY_TABLE_OFFSET + (i * 8);
 	}
 }
 
@@ -683,11 +683,11 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 // FUNCTION: GAMEMD 0x00760190
 void WaveClass::FUN_00760190(int x, int xoff, int y, unsigned short * buffer) const
 {
-	int radius = RadiusTable[y][abs(x - WaveStartMiddle.X - xoff)];
-	int amplitude = abs(SineTable2[WaveEC + radius]);
+	int radius = DistanceTable[y][abs(x - WaveStartMiddle.X - xoff)];
+	int amplitude = abs(MagnetronSineTable[WaveEC + radius]);
 	if (amplitude >= 9) amplitude = 9;
 	unsigned short color = buffer[WaveIntensityTable[amplitude]];
-	int mult = IntensityTable[amplitude];
+	int mult = BeamIntensity[amplitude];
 
 	RGBClass rgb = DSurface::Deconstruct_Hicolor_Pixel(color);
 	int red = rgb.Get_Red();
@@ -1125,9 +1125,9 @@ static inline void Lerp_From(Coord & point, Coord const & origin, float t)
 }
 
 // FUNCTION: GAMEMD 0x00761640
-void WaveClass::Draw_NonMagnetic(Coord const & source_coord, Coord const & target_coord)
+void WaveClass::Paint_Basic_Wave(Coord const & source_coord, Coord const & target_coord)
 {
-	static Vector3 WaveSize[][4] = {
+	static Vector3 Corners[][4] = {
 		{Vector3(-30.0, -100.0, 0.0), Vector3(-30.0, 100.0, 0.0), Vector3(30.0, -100.0, 0.0),
 		 Vector3(30.0, 100.0, 0.0)},
 		{Vector3(-34.0, -44.0, 0.0), Vector3(-34.0, 44.0, 0.0), Vector3(34.0, -44.0, 0.0),
@@ -1170,10 +1170,10 @@ void WaveClass::Draw_NonMagnetic(Coord const & source_coord, Coord const & targe
 
 	Vector3 far_offset(distance2d_f, 0, 0);
 	Vector3 near_offset(0, 0, 0);
-	Vector3 end_left = WaveSize[Type][0] + far_offset;
-	Vector3 end_right = WaveSize[Type][1] + far_offset;
-	Vector3 start_left = WaveSize[Type][2] + near_offset;
-	Vector3 start_right = WaveSize[Type][3] + near_offset;
+	Vector3 end_left = Corners[Type][0] + far_offset;
+	Vector3 end_right = Corners[Type][1] + far_offset;
+	Vector3 start_left = Corners[Type][2] + near_offset;
+	Vector3 start_right = Corners[Type][3] + near_offset;
 
 	double dz = end_coord.Z - start_coord.Z;
 
@@ -1233,9 +1233,9 @@ void WaveClass::Draw_NonMagnetic(Coord const & source_coord, Coord const & targe
 // SYNTHETIC: GAMEMD 0x00762060 SYMBOL
 // _$E131
 // FUNCTION: GAMEMD 0x00762070
-void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_coord)
+void WaveClass::Paint_Mag_Beam(Coord const & source_coord, Coord const & target_coord)
 {
-	static Vector3 WaveSize[][4] = {
+	static Vector3 Corners[][4] = {
 		{Vector3(-30.0, -100.0, 0.0), Vector3(-30.0, 100.0, 0.0), Vector3(30.0, -100.0, 0.0),
 		 Vector3(30.0, 100.0, 0.0)},
 		{Vector3(-34.0, -44.0, 0.0), Vector3(-34.0, 44.0, 0.0), Vector3(34.0, -44.0, 0.0),
@@ -1276,10 +1276,10 @@ void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_c
 	Vector3 far_offset(distance2d_f, 0, 0);
 	Vector3 near_offset(0, 0, 0);
 
-	Vector3 end_left = WaveSize[Type][0] + far_offset;
-	Vector3 end_right = WaveSize[Type][1] + far_offset;
-	Vector3 start_left = WaveSize[Type][2] + near_offset;
-	Vector3 start_right = WaveSize[Type][3] + near_offset;
+	Vector3 end_left = Corners[Type][0] + far_offset;
+	Vector3 end_right = Corners[Type][1] + far_offset;
+	Vector3 start_left = Corners[Type][2] + near_offset;
+	Vector3 start_right = Corners[Type][3] + near_offset;
 
 	double dz = end_coord.Z - start_coord.Z;
 
@@ -1364,11 +1364,11 @@ void WaveClass::Update_Wave(void)
 
 	if (IsWaveActive) {
 		if (Type == 3 && Target != NULL && Target->RTTI == RTTI_UNIT) {
-			Draw_Magnetic(Target->As_Coord(), Source->Fire_Coord(0, Coord(0, 0, 0)));
+			Paint_Mag_Beam(Target->As_Coord(), Source->Fire_Coord(0, Coord(0, 0, 0)));
 		} else if (Type == 3) {
-			Draw_Magnetic(Source->Fire_Coord(0, Coord(0, 0, 0)), Target->As_Coord());
+			Paint_Mag_Beam(Source->Fire_Coord(0, Coord(0, 0, 0)), Target->As_Coord());
 		} else {
-			Draw_NonMagnetic(Source->Fire_Coord(0, Coord(0, 0, 0)), Target->As_Coord());
+			Paint_Basic_Wave(Source->Fire_Coord(0, Coord(0, 0, 0)), Target->As_Coord());
 		}
 	}
 
@@ -1429,6 +1429,6 @@ RTTIType WaveClass::Fetch_RTTI(void) const
 // TEMPLATE: GAMEMD 0x00763330
 // ?Add@?$DynamicVectorClass@PAVCellClass@@@@QAE_NABQAVCellClass@@@Z
 
-int IntensityTable[_INTENSITY_TABLE_SIZE];
+int BeamIntensity[_INTENSITY_TABLE_SIZE];
 
-short SineTable[_SINE_TABLE_SIZE];
+short SineLookupTable[_SINE_TABLE_SIZE];
