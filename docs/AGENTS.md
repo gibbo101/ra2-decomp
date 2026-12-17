@@ -695,6 +695,10 @@ Each entry: what the diff showed, then the source change that fixed it.
   cut them to the comment rules (two `//` lines of behaviour) before landing.
 - Every file builds with NDEBUG, as the original did: the exe holds no assert, and a header
   inline's assert compiles to nothing. A source file never defines NDEBUG itself (C4005).
+- VC6's RTTI descriptor order and some `??_R3` attribute bits follow the length of the Wine
+  prefix's TEMP path, where CL writes its temporary files; only lengths 27-30 give the CD's
+  order. `tools/wineenv.sh` pins TEMP to a 30-character path, so compare descriptor order
+  only between builds that use it.
 - A heap-sensitive match flips with the weighted count of declarations before the
   function, not their names: 1 per variable, typedef, forward declaration or data member
   (named or unnamed), 2 per `enum`, 1 plus its parameter count per function declaration
