@@ -7,10 +7,9 @@
 ; steps the tile shape by the span width at +0, where Tiberian Sun steps it by 48.
 
 		.386
-		.model	flat, c
+		option	language:C
 
-
-		.code
+_TEXT segment para public use32 'CODE'
 
 ; RECONSTRUCTED: GAMEMD 0x007C60C0
 Iso_Blit_Asm1 PROC C uses ebx esi edi ecx ebp \
@@ -123,5 +122,7 @@ Iso_Blit_Asm1 PROC C uses ebx esi edi ecx ebp \
 	ret
 
 	Iso_Blit_Asm1 endp
+
+_TEXT ends
 
 		end
