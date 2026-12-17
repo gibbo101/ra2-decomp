@@ -20,7 +20,8 @@ class NativeFastMathTests(unittest.TestCase):
         table = root / "fastmathtab.obj"
         codec = root / "olsosdec.obj"
         self.storage = root / "fastmathdata.obj"
-        self.paths = [table, codec, self.storage]
+        self.tail = root / "fastmathtail.obj"
+        self.paths = [table, codec, self.storage, self.tail]
         self.prefix = b"\x01" + bytes(2059)
         self.suffix = bytes(2048)
         self.write_storage(self.prefix, self.suffix)
@@ -48,18 +49,20 @@ class NativeFastMathTests(unittest.TestCase):
         self.enterContext(patch.object(fastmath, "Retail",
                                      return_value=SimpleNamespace(fill=self.fill)))
 
-    def write_storage(self, prefix, suffix):
-        names = _Names()
-        symbols = [_sym(names, "_DAT_008750C4", 0, 1, 2), _sym(names, "_DAT_0084E878", 0, 2, 2)]
-        self.storage.write_bytes(_coff([(".bss", DATA_RW4, suffix, []), (".data", DATA_RW4, prefix, [])],
-                                        symbols, bytes(names.table)))
+    def write_storage(self, prefix, suffix, tail_section=".data"):
+        for path, name, section, data in ((self.storage, "_DAT_0084E878", ".data", prefix),
+                                         (self.tail, "_DAT_008750C4", tail_section, suffix)):
+            names = _Names()
+            symbol = _sym(names, name, 0, 1, 2)
+            path.write_bytes(_coff([(section, DATA_RW4, data, [])], [symbol], bytes(names.table)))
 
     def fill(self, start, size):
         return self.ranges.get(start, b"")[:size]
 
     def test_retains_both_ranges_at_dword_alignment(self):
         first, table, last, codec = fastmath.stage(self.paths, self.out)
-        self.assertEqual(codec, self.paths[1])
+        self.assertEqual((first, last, codec), (self.storage, self.tail, self.paths[1]))
+        self.assertEqual(list(table.parent.iterdir()), [table])
         for path, expected in zip((first, table, last),
                                   (self.prefix, self.table_data, self.suffix)):
             raw = path.read_bytes()
@@ -71,10 +74,17 @@ class NativeFastMathTests(unittest.TestCase):
         for path, name in ((first, "_DAT_0084E878"), (last, "_DAT_008750C4")):
             self.assertEqual([s.name for s in CoffObject(path.read_bytes()).symbols], [name])
 
-    def test_missing_or_changed_definition_cannot_be_replaced_by_retail_bytes(self):
-        self.write_storage(bytes(len(self.prefix)), self.suffix)
-        for objects in (self.paths, self.paths[:2], self.paths + [self.storage]):
+    def test_reject_missing_or_duplicate_inputs(self):
+        for objects in (self.paths[:-1], self.paths[:2] + [self.tail], self.paths + [self.storage],
+                        self.paths + [self.tail]):
             self.assertEqual(fastmath.stage(objects, self.out), objects)
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_refuse_zero_fill_in_bss_or_wrong_prefix(self):
+        self.write_storage(self.prefix, self.suffix, ".bss")
+        self.assertEqual(fastmath.stage(self.paths, self.out), self.paths)
+        self.write_storage(bytes(len(self.prefix)), self.suffix)
+        self.assertEqual(fastmath.stage(self.paths, self.out), self.paths)
         self.assertEqual(list(self.out.iterdir()), [])
 
     def test_stale_retail_data_leaves_the_object_list_unchanged(self):
