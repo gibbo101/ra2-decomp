@@ -8970,35 +8970,6 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 	ColumnData * column;
 	wchar_t converted[0x1400];
 	switch (message) {
-		case OD_GETCELLTIP: {
-			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
-			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
-			ArrayList<ColumnData> * columns = data->ListBox.columns;
-			if (columns == NULL) return 0;
-			int x = LOWORD(wparam);
-			column = NULL;
-			int best_x = 0;
-			int best = -1;
-			int row = HIWORD(wparam) / item_height + data->ListBox.topIndex;
-			for (int col = 0; col < columns->length(); ++col) {
-				columns->getPointer(&column, col);
-				if (column->xPos <= x && column->xPos > best_x) {
-					best = col;
-					best_x = column->xPos;
-				}
-			}
-			if (best == -1) return 0;
-			if (row < 0 || row >= count) return 0;
-			columns->getPointer(&column, best);
-			if (column == NULL) return 0;
-			CellData * cell = NULL;
-			if (column->cells.getPointer(&cell, row) && cell != NULL && lparam != 0) {
-				wcscpy((wchar_t *)lparam, cell->hint.get());
-				if (!wcslen(cell->hint.get())) return 1;
-			}
-			return 0;
-		}
-
 		case WM_USER + 196:
 		case WM_USER + 197:
 		case WM_USER + 198:
@@ -9059,6 +9030,35 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			parent = GetParent(window);
 			SendMessage(parent, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), LBN_SELCHANGE), (LPARAM)window);
 			return(0);
+		}
+
+		case OD_GETCELLTIP: {
+			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
+			int item_height = SendMessage(window, LB_GETITEMHEIGHT, 0, 0);
+			ArrayList<ColumnData> * columns = data->ListBox.columns;
+			if (columns == NULL) return 0;
+			int x = LOWORD(wparam);
+			column = NULL;
+			int best_x = 0;
+			int best = -1;
+			int row = HIWORD(wparam) / item_height + data->ListBox.topIndex;
+			for (int col = 0; col < columns->length(); ++col) {
+				columns->getPointer(&column, col);
+				if (column->xPos <= x && column->xPos > best_x) {
+					best = col;
+					best_x = column->xPos;
+				}
+			}
+			if (best == -1) return 0;
+			if (row < 0 || row >= count) return 0;
+			columns->getPointer(&column, best);
+			if (column == NULL) return 0;
+			CellData * cell = NULL;
+			if (column->cells.getPointer(&cell, row) && cell != NULL && lparam != 0) {
+				wcscpy((wchar_t *)lparam, cell->hint.get());
+				if (!wcslen(cell->hint.get())) return 1;
+			}
+			return 0;
 		}
 
 		case WM_USER + 199:
@@ -10285,10 +10285,10 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 	int message_result = data->TrackBar.result;
 	int dragging = data->TrackBar.dragging;
-	int range = data->TrackBar.range;
 	int value = data->TrackBar.value;
-	int minimum = data->TrackBar.minimum;
 	int thumb_pos = data->TrackBar.thumbPos;
+	int range = data->TrackBar.range;
+	int minimum = data->TrackBar.minimum;
 	int step = data->TrackBar.step;
 	int show_numbers = data->TrackBar.showNumbers;
 
@@ -10303,10 +10303,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 	if (!range) {
 		WNDPROC proc = NULL;
-		WNDPROC *found = NULL;
-		if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-			proc = *found;
-		}
+		OwnerDraw::DialogProcs.getValue(window, proc);
 
 		range = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
 		minimum = CallWindowProc(proc, window, TBM_GETRANGEMIN, 0, 0);
@@ -10364,10 +10361,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		case WM_NCHITTEST:
 		case WM_GETDLGCODE: {
 			WNDPROC proc = NULL;
-			WNDPROC *found = NULL;
-			if (OwnerDraw::DialogProcs.getPointer(window, &found) && found) {
-				proc = *found;
-			}
+			OwnerDraw::DialogProcs.getValue(window, proc);
 			return CallWindowProc(proc, window, message, wparam, lparam);
 		}
 
