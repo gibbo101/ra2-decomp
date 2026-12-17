@@ -176,7 +176,7 @@ void Map::Load(INIClass const & ini, Selection * selection, bool value)
 	ini.Get_String("MAPS", Wstring_FromInt(ID), "", name);
 
 	Wstring section;
-	ini.Get_String(name, WDT_Faction_Name(Faction), "", section);
+	ini.Get_String(name, WDT_Get_Faction_Name(Faction), "", section);
 
 	Wstring art;
 	bool found = ini.Get_String(section, "Art_" + Wstring_FromInt(VideoModeWidth), "", art) > 0;

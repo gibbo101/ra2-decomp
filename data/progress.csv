@@ -18598,12 +18598,12 @@ address,name,result,size,source,symbol
 0x007AF250,_$E43,MATCH,15,src/worlddom.cpp,_$E43
 0x007AF260,_$E46,MATCH,18,src/worlddom.cpp,_$E46
 0x007AF280,_$E49,MATCH,26,src/worlddom.cpp,_$E49
-0x007AF2A0,WDT_Faction_Name,MATCH,231,src/worlddom.cpp,?WDT_Faction_Name@@YIAAVWstring@@H@Z
+0x007AF2A0,WDT_Get_Faction_Name,MATCH,231,src/worlddom.cpp,?WDT_Get_Faction_Name@@YIAAVWstring@@H@Z
 0x007AF390,_$E76,MATCH,10,src/worlddom.cpp,_$E76
 0x007AF3A0,_$E75,MATCH,10,src/worlddom.cpp,_$E75
 0x007AF3B0,_$E74,MATCH,10,src/worlddom.cpp,_$E74
 0x007AF3C0,_$E73,MATCH,10,src/worlddom.cpp,_$E73
-0x007AF3D0,WDT_Country_Name,MATCH,231,src/worlddom.cpp,?WDT_Country_Name@@YIAAVWstring@@H@Z
+0x007AF3D0,WDT_Country_Abbreviation,MATCH,231,src/worlddom.cpp,?WDT_Country_Abbreviation@@YIAAVWstring@@H@Z
 0x007AF4C0,_$E81,MATCH,10,src/worlddom.cpp,_$E81
 0x007AF4D0,_$E80,MATCH,10,src/worlddom.cpp,_$E80
 0x007AF4E0,_$E79,MATCH,10,src/worlddom.cpp,_$E79

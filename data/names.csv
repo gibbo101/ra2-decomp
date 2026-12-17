@@ -1680,8 +1680,8 @@ address,name,symbol,evidence
 0x00A8F244,InfantryShadowShape,?DAT_00A8F244@@3PBVShapeSet@@B,InfantryClass::Draw_It tests this pointer at 0x005194F0 and stores the INFSHDW.SHP load result at 0x00519507. It reads the same pointer for Draw_Shape at 0x00519569.
 0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E353 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
 0x00B05478,UnusedScenarioTimer,?UnusedScenarioTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E279 in src/scenario.cpp initializes it; 3 references in 1 matched function agree
-0x00B77F54,g_WDTUnusedPointer1,?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer1. Initializer 0x007B0090 and exit callback 0x007B00B0 and accessors 0x007B0310 and 0x007B0320 use the same owning pointer.
-0x00B77F60,g_WDTUnusedPointer2,?g_WDTUnusedPointer2@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer2. Initializer 0x007B00D0 and exit callback 0x007B00F0 and accessors 0x007B0340 and 0x007B0350 use the same owning pointer.
+0x00B77F54,WorldDominationReservedFirstPtr,?WorldDominationReservedFirstPtr@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer1. Initializer 0x007B0090 and exit callback 0x007B00B0 and accessors 0x007B0310 and 0x007B0320 use the same owning pointer.
+0x00B77F60,WorldDominationReservedSecondPtr,?WorldDominationReservedSecondPtr@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer2. Initializer 0x007B00D0 and exit callback 0x007B00F0 and accessors 0x007B0340 and 0x007B0350 use the same owning pointer.
 0x0087F7B8,GameMap,?GameMap@@3V?$_com_ptr_t@V?$_com_IIID@UIGameMap@@$1?IID_IGameMap@@3U_GUID@@B@@@@A,Matched initializer _$E88 in src/_map.cpp initializes it; 2 references in 2 matched functions agree
 0x007E9AE0,IID_IRTTITypeInfo,_IID_IRTTITypeInfo,2 references across 2 translation units agree on this base
 0x007E9B20,IID_ISwizzle,_IID_ISwizzle,2 references across 2 translation units agree on this base
@@ -3611,14 +3611,14 @@ address,name,symbol,evidence
 0x007F7910,ONE_RAD,src/worlddom.cpp::_ONE_RAD,Its 8 initial bytes in src/worlddom.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00B77F10,COORD_NONE,src/worlddom.cpp::_COORD_NONE,Matched initializer _$E46 in src/worlddom.cpp initializes it; 3 references in 1 matched function agree
 0x00B77F48,ISO_TILE_CENTER_PT,src/worlddom.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E49 in src/worlddom.cpp initializes it; 3 references in 1 matched function agree
-0x00B77F20,WDT_Faction_Name::dis,src/worlddom.cpp::_?dis@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E73 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77F08,WDT_Faction_Name::all,src/worlddom.cpp::_?all@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E74 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77F30,WDT_Faction_Name::sov,src/worlddom.cpp::_?sov@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E75 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77EF0,WDT_Faction_Name::xx,src/worlddom.cpp::_?xx@?4??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E76 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77EC0,WDT_Country_Name::na,src/worlddom.cpp::_?na@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E78 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77EC8,WDT_Country_Name::eu,src/worlddom.cpp::_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E79 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77F1C,WDT_Country_Name::as,src/worlddom.cpp::_?as@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E80 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77EB0,WDT_Country_Name::xx,src/worlddom.cpp::_?xx@?3??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E81 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F20,WDT_Get_Faction_Name::dis_string,src/worlddom.cpp::_?dis_string@?1??WDT_Get_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E73 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F08,WDT_Get_Faction_Name::all,src/worlddom.cpp::_?all@?1??WDT_Get_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E74 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F30,WDT_Get_Faction_Name::sov_tag,src/worlddom.cpp::_?sov_tag@?1??WDT_Get_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E75 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77EF0,WDT_Get_Faction_Name::xx_tag,src/worlddom.cpp::_?xx_tag@?4??WDT_Get_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E76 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77EC0,WDT_Country_Abbreviation::_na_code,src/worlddom.cpp::_?_na_code@?1??WDT_Country_Abbreviation@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E78 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77EC8,WDT_Country_Abbreviation::_europe_tag,src/worlddom.cpp::_?_europe_tag@?1??WDT_Country_Abbreviation@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E79 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F1C,WDT_Country_Abbreviation::_asia_name,src/worlddom.cpp::_?_asia_name@?1??WDT_Country_Abbreviation@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E80 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77EB0,WDT_Country_Abbreviation::xx_tag,src/worlddom.cpp::_?xx_tag@?3??WDT_Country_Abbreviation@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E81 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x007E1700,ONE_RAD,src/wpaudio/audevent.cpp::_ONE_RAD,Its 8 initial bytes in src/wpaudio/audevent.cpp equal the exe's here; src/wpaudio/audevent.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0087E238,COORD_NONE,src/wpaudio/audevent.cpp::_COORD_NONE,Matched initializer _$E38 in src/wpaudio/audevent.cpp initializes it; 3 references in 1 matched function agree
 0x0087E270,ISO_TILE_CENTER_PT,src/wpaudio/audevent.cpp::_ISO_TILE_CENTER_PT,Matched initializer _$E41 in src/wpaudio/audevent.cpp initializes it; 3 references in 1 matched function agree
@@ -5938,8 +5938,8 @@ address,name,symbol,evidence
 0x00B0EB30,TechnoClass::Fire_At::initialization_flags,src/techno.cpp::<guard>@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4EA,0x006FDD50 reads this byte at 0x006FDFA9 and writes it at 0x006FE032 to guard the static spray offsets.
 0x00B1D250,vein::initializer_0074C3C0::initialization_flags,src/vein.cpp::<guard>@0x0074C3C0,The initializer at 0x0074C3C0 tests this guard byte at 0x0074C3C2 and sets it at 0x0074C3E3.
 0x00B45D88,WaveClass::Paint_Mag_Beam::initialization_flags,src/wave.cpp::<guard>@?1??Paint_Mag_Beam@WaveClass@@AAEXABVCoord@@0@Z@4EA,0x00762070 reads this byte at 0x00762083 and writes it at 0x007620AF to guard the local Corners table.
-0x00B77F0C,WDT_Faction_Name::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4EA,0x007AF2A0 reads this byte at 0x007AF2A5 and writes it at 0x007AF2B8 to guard the four static Wstring values. All 8 operands agree.
-0x00B77EC4,WDT_Country_Name::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4EA,0x007AF3D0 reads this byte at 0x007AF3D5 and writes it at 0x007AF3E8 to guard the four static Wstring values. All 8 operands agree.
+0x00B77F0C,WDT_Get_Faction_Name::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Get_Faction_Name@@YIAAVWstring@@H@Z@4EA,0x007AF2A0 reads this byte at 0x007AF2A5 and writes it at 0x007AF2B8 to guard the four static Wstring values. All 8 operands agree.
+0x00B77EC4,WDT_Country_Abbreviation::initialization_flags,src/worlddom.cpp::<guard>@?1??WDT_Country_Abbreviation@@YIAAVWstring@@H@Z@4EA,0x007AF3D0 reads this byte at 0x007AF3D5 and writes it at 0x007AF3E8 to guard the four static Wstring values. All 8 operands agree.
 0x00AC1B9C,OwnerDraw::ComboDropWindowHandler::initialization_flags,src/ownrdraw.cpp::<guard>@?1??ComboDropWindowHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4EA,The guard for solid_brush is read at 0x0060D541 and written at 0x0060D55B.
 0x00B78600,CChatEventSink::OnPublicGameOptions::initialization_flags,src/wonline.cpp::<guard>@?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@4EA,The guard for the local timer is read at 0x007A7EA1 and written at 0x007A7EBB.
 0x007F3F30,ISO_TILE_SIZE,src/stats.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/stats.cpp equal the exe's here; src/stats.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 1 reference in 1 matched function agrees
@@ -7054,3 +7054,9 @@ address,name,symbol,evidence
 0x00ABF128,DebugWindowButtonColor,?DebugWindowButtonColor@@3HA,Mono_Window_Create at 0x005BC530 saves COLOR_BTNFACE for the debug window background.
 0x00ABF114,DebugStreamerList,?DebugStreamerList@@3PAPAUAudioStreamer@@A,Start_Debug_Stream stores AudioStreamer pointers by stream index in motlib.cpp.
 0x00ABF110,DebugNormalTextColor,?DebugNormalTextColor@@3HA,Mono_Window_Create at 0x005BC530 reads COLOR_WINDOWTEXT into this variable.
+0x00B77F98,g_WDTChosenTheater,?g_WDTChosenTheater@@3HA,The menu at 0x007AFB90 stores the result of WDT_Theater_Choice_Menu here.
+0x00B77F94,g_WDTChosenSide,?g_WDTChosenSide@@3HA,The menu at 0x007AFB90 passes this side to Set_Faction and WDT_Theater_Choice_Menu.
+0x00B77F78,g_WDTResumedGameCampaignData,?g_WDTResumedGameCampaignData@@3V?$rc_ptr@VCampaign@WorldDominationTour@@@@A,WDT_Get_Resumed_Campaign at 0x007B0380 returns the address of this reference.
+0x00B77F70,g_WDTResumedGameStateData,?g_WDTResumedGameStateData@@3V?$rc_ptr@VWDTState@@@@A,WDT_Resume_Campaign at 0x007B02A0 retains the resumed game state.
+0x00B77F68,g_WDTNewTourCampaignRef,?g_WDTNewTourCampaignRef@@3V?$rc_ptr@VCampaign@WorldDominationTour@@@@A,WDT_Get_New_Campaign at 0x007B0370 returns the address of this reference.
+0x00B77F58,g_WDTNewGameStateData,?g_WDTNewGameStateData@@3V?$rc_ptr@VWDTState@@@@A,WDT_Start_New_Campaign at 0x007B0220 retains the new game state.

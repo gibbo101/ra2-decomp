@@ -4,4 +4,4 @@
 
 class Wstring;
 
-Wstring & __fastcall WDT_Faction_Name(int faction);
+Wstring & __fastcall WDT_Get_Faction_Name(int faction);

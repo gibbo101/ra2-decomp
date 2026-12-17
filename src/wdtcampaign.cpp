@@ -48,7 +48,7 @@ using namespace WorldDominationTour;
 // SYNTHETIC: GAMEMD 0x00764A00 SYMBOL
 // _$E41
 
-Wstring & __fastcall WDT_Country_Name(int index);
+Wstring & __fastcall WDT_Country_Abbreviation(int index);
 // FUNCTION: GAMEMD 0x00764A20
 int WDT_Get_Campaign_ID(Wstring const & section)
 {
@@ -106,7 +106,7 @@ Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &proper
 		CycleID = (saved_id < 0) ? 0 : saved_id;
 		if (CycleID == properties->Get_Cycle_ID()) {
 			for (int faction = 0; faction < 4; faction++) {
-				Wstring key = Wstring("LastDay") + WDT_Country_Name(faction);
+				Wstring key = Wstring("LastDay") + WDT_Country_Abbreviation(faction);
 				int day = ini.Get_Int(Name, key, 0);
 				PreviousTicks[faction] = (day < 0) ? 0 : day;
 			}
@@ -159,7 +159,7 @@ void WorldDominationTour::Campaign::Write_INI(int index)
 	PreviousTicks[index] = Properties->Get_Current_Tick();
 	INIClass ini;
 	Load_History_Out(ini);
-	Wstring key = Wstring("LastDay") + WDT_Country_Name(index);
+	Wstring key = Wstring("LastDay") + WDT_Country_Abbreviation(index);
 	ini.Put_Int(Name, "CampaignID", CycleID);
 	ini.Put_Int(Name, key, PreviousTicks[index]);
 	CDFileClass file;
@@ -174,7 +174,7 @@ void WorldDominationTour::Campaign::Reset_INI(void)
 	Load_History_Out(ini);
 	ini.Put_Int(Name, "CampaignID", 0);
 	for (int i = 0; i < 4; i++) {
-		Wstring key = Wstring("LastDay") + WDT_Country_Name(i);
+		Wstring key = Wstring("LastDay") + WDT_Country_Abbreviation(i);
 		ini.Put_Int(Name, key, 0);
 	}
 	CDFileClass file;

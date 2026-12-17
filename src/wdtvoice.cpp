@@ -113,7 +113,7 @@ void Voices::Init(INIClass const & ini, Wstring const & section)
 // WorldDominationTour::Voices::Init_Standalone
 void Voices::Init_Standalone(INIClass const & ini, Wstring const & section, int voice, Wstring const & name)
 {
-	Wstring entry = operator+(WDT_Faction_Name(Side), name);
+	Wstring entry = operator+(WDT_Get_Faction_Name(Side), name);
 	Wstring result;
 	{
 		Wstring none("");
@@ -219,7 +219,7 @@ bool Voices::Category::Pick_Emphasis_Sound(int side, int outcome, Wstring & out)
 // WorldDominationTour::Voices::Category::Read_Voiceover
 void Voices::Category::Read_Voiceover(INIClass const & ini, Wstring const & section, int side, int outcome, Wstring const & name)
 {
-	Wstring entry = operator+(WDT_Faction_Name(side), Name).operator+(name);
+	Wstring entry = operator+(WDT_Get_Faction_Name(side), Name).operator+(name);
 	Wstring result;
 	{
 		Wstring none("");

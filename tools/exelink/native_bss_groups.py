@@ -101,7 +101,6 @@ RUNS = {
     "winstub.obj": (24, 120, 0x00B73570, 0x00B732F8),
     "wolpersonainformation2.obj": (0, 96, 0x00B73648, 0x00B73630),
     "wonline.obj": (1160, 17688, 0x00B73680, 0x00B778F8),
-    "worlddom.obj": (16, 56, 0x00B77EF8, 0x00B77ED0),
     "wsproto.obj": (0, 104, 0x00B78070, 0x00B78040),
 }
 
