@@ -203,10 +203,10 @@ void ObjectClass::AI(void)
 		if (!IsInLimbo) {
 			if (IsAnimAttached) {
 				Riser.Z -= 1;
-				Riser.Z = MAX(Riser.Z, Rule->ParachuteMaxFallRate);
+				Riser.Z = MAX(Riser.Z, Rules->ParachuteMaxFallRate);
 			} else {
 				Riser.Z -= GRAVITY;
-				Riser.Z = MAX(Riser.Z, Rule->NoParachuteMaxFallRate);
+				Riser.Z = MAX(Riser.Z, Rules->NoParachuteMaxFallRate);
 			}
 
 			if (layer != In_Which_Layer()) {
@@ -216,7 +216,7 @@ void ObjectClass::AI(void)
 			if (!IsFalling) {
 				if (IsToExplode && Strength > 0) {
 					int damage = Strength;
-					Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+					Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, true);
 				}
 
 				if (Fetch_RTTI() == RTTI_ANIM) {
@@ -226,7 +226,7 @@ void ObjectClass::AI(void)
 						anim->Set_Rate(1);
 						anim->Set_Stage(FACING_COUNT * anim->Type->RunningFrames + 1);
 						if (Map[Get_Coord()].Land_Type() == LAND_WATER) {
-							new AnimClass(Rule->SplashList[0], Get_Coord() + Coord(0, 0, 3));
+							new AnimClass(Rules->SplashList[0], Get_Coord() + Coord(0, 0, 3));
 						}
 					}
 				}
@@ -277,7 +277,7 @@ LayerType ObjectClass::In_Which_Layer(void) const
 	if (!In_Air()) {
 		return(LAYER_GROUND);
 	}
-	if (HeightAGL < Rule->JumpjetCruiseHeight) {
+	if (HeightAGL < Rules->JumpjetCruiseHeight) {
 		return(LAYER_AIR);
 	}
 	return(LAYER_TOP);
@@ -661,12 +661,12 @@ bool ObjectClass::Unlimbo(Coord const & coord, Dir256 )
 					if (Class_Of()->UseLineTrail) {
 						LineTrailer = new LineTrail();
 						if (LineTrailer) {
-							RGBClass color = Rule->LineTrailColorOverride;
+							RGBClass color = Rules->LineTrailColorOverride;
 							if (color.Get_Red() == 0 && color.Get_Green() == 0 && color.Get_Blue() == 0) {
 								RGBClass c = Class_Of()->LineTrailColor;
 								LineTrailer->Color = c;
 							} else {
-								RGBClass c = Rule->LineTrailColorOverride;
+								RGBClass c = Rules->LineTrailColorOverride;
 								LineTrailer->Color = c;
 							}
 							LineTrailer->Set_Decrement(Class_Of()->LineTrailColorDecrement);
@@ -748,7 +748,7 @@ RadioMessageType ObjectClass::Receive_Message(RadioClass *, RadioMessageType mes
 			return(RADIO_ROGER);
 
 		case RADIO_NEED_REPAIR:
-			if (HealthRatio >= Rule->ConditionGreen) {
+			if (HealthRatio >= Rules->ConditionGreen) {
 				return(RADIO_NEGATIVE);
 			}
 			return(RADIO_ROGER);
@@ -803,7 +803,7 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			damage = oldstrength;
 		}
 
-		if (oldstrength > maxstrength * Rule->ConditionRed && (oldstrength - damage) < maxstrength * Rule->ConditionRed) {
+		if (oldstrength > maxstrength * Rules->ConditionRed && (oldstrength - damage) < maxstrength * Rules->ConditionRed) {
 			result = RESULT_MAJOR;
 		}
 
@@ -812,7 +812,7 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		if (Strength <= 0 && RTTI == RTTI_INFANTRY && !forced) {
 			InfantryClass * inf = (InfantryClass*)this;
 			if (inf->Class->IsCyborg && !inf->IsProne) {
-				new AnimClass(Rule->InfantryExplode, Get_Coord(), 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(Rules->InfantryExplode, Get_Coord(), 0, 1, ShapeFlags_Type(0x600), 0, false);
 				int strength = inf->Class->MaxStrength;
 				strength *= 0.25;
 				Strength = strength;
@@ -984,11 +984,11 @@ bool ObjectClass::Paradrop(Coord const & coord)
 					Set_Coord(coord);
 
 					if (Fetch_RTTI() == RTTI_BULLET) {
-						anim = new AnimClass(Rule->BombParachute, coord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+						anim = new AnimClass(Rules->BombParachute, coord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
 					} else {
 						Coord drop = coord;
 						drop.Z += 75;
-						anim = new AnimClass(Rule->Parachute, drop, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+						anim = new AnimClass(Rules->Parachute, drop, 0, 1, (ShapeFlags_Type)0x600, 0, false);
 						Parachute = anim;
 					}
 					if (anim != NULL) {
@@ -1063,19 +1063,19 @@ void ObjectClass::Set_Health_Ratio(double health)
 // FUNCTION: GAMEMD 0x005F5CD0
 bool ObjectClass::Is_Red_HP(void) const
 {
-	return(HealthRatio <= Rule->ConditionRed && Strength > 0);
+	return(HealthRatio <= Rules->ConditionRed && Strength > 0);
 }
 
 // FUNCTION: GAMEMD 0x005F5D20
 bool ObjectClass::Is_Yellow_HP(void) const
 {
-	return(HealthRatio > Rule->ConditionRed && HealthRatio <= Rule->ConditionYellow);
+	return(HealthRatio > Rules->ConditionRed && HealthRatio <= Rules->ConditionYellow);
 }
 
 // FUNCTION: GAMEMD 0x005F5D90
 bool ObjectClass::Is_Green_HP(void) const
 {
-	return(HealthRatio > Rule->ConditionYellow);
+	return(HealthRatio > Rules->ConditionYellow);
 }
 
 // FUNCTION: GAMEMD 0x005F5DD0

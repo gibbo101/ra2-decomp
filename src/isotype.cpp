@@ -1615,7 +1615,7 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 										IsoDrawData.RowRunLength += ISO_DRAW_WIDTH;
 									}
 								} else if (fog) {
-									if (!Rule->IsBlendedFog) {
+									if (!Rules->IsBlendedFog) {
 
 										for (int row = 0; row < IsoDrawData.SpanHeight; ++row) {
 											int rowoff = *IsoDrawData.RowSrcOffset;
@@ -1759,7 +1759,7 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 										IsoDrawData.RowStartCol += ISO_DRAW_WIDTH;
 										IsoDrawData.RowRunLength += ISO_DRAW_WIDTH;
 									}
-								} else if (fog && !Rule->IsBlendedFog) {
+								} else if (fog && !Rules->IsBlendedFog) {
 
 										for (int row = 0; row < IsoDrawData.SpanHeight; ++row) {
 											int rowoff = *IsoDrawData.RowSrcOffset;

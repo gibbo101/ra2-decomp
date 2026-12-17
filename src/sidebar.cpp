@@ -1105,10 +1105,10 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 		FUN_006A6290(PlayerPtr->CurBuildings > 0);
 		if (input == (102 | KN_BUTTON)) {
-			VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000, NULL);
+			VocClass::PlayGlobal(Rules->GUIMainButtonSound, 1.0f, 0x2000, NULL);
 			Sell_Mode_Control(-1);
 		} else if (input == (101 | KN_BUTTON)) {
-			VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000, NULL);
+			VocClass::PlayGlobal(Rules->GUIMainButtonSound, 1.0f, 0x2000, NULL);
 			Repair_Mode_Control(-1);
 		} else if (input < (203 | KN_BUTTON) || input >= (207 | KN_BUTTON)) {
 			int key = input & ~KN_UNK;
@@ -1116,22 +1116,22 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 				Upgrade.IsPressed = false;
 				bool paged = Column[ActiveTabIndex].Page(false);
 				if (!paged) {
-					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000, NULL);
 				} else {
-					VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rules->GUITabSound, 1.0f, 0x2000, NULL);
 				}
 			} else if (key == (Waypoint.ID | KN_BUTTON)) {
 				Waypoint.IsPressed = false;
 				bool paged = Column[ActiveTabIndex].Page(true);
 				if (!paged) {
-					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000, NULL);
 				} else {
-					VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rules->GUITabSound, 1.0f, 0x2000, NULL);
 				}
 			}
 		} else {
 			SetTab(input - (203 | KN_BUTTON));
-			VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, 0x2000, NULL);
+			VocClass::PlayGlobal(Rules->GUITabSound, 1.0f, 0x2000, NULL);
 		}
 		bool redraw = false;
 		for (int index = 0; index < STRIPS; index++) {
@@ -2322,7 +2322,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 		}
 		if (flags & LEFTPRESS) {
 			if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
-				VocClass::PlayGlobal(Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+				VocClass::PlayGlobal(Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 				SuperClass *super = PlayerPtr->SuperWeapon[spc];
 				if (super->CanFire()) {
 					if (PlayerPtr->SuperWeapon[spc]->Class->Action == ACTION_NONE) {
@@ -2367,7 +2367,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 				}
 				if (!factory->Is_Building()) {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 					VoxClass::Play("EVA_Canceled", -1, -1);
 					if (multiple) {
 						OutList.Add(EventClass(
@@ -2380,7 +2380,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					}
 				} else {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 					VoxClass::Play("EVA_OnHold", -1, -1);
 					OutList.Add(EventClass(
 						PlayerPtr->HeapID, EventClass::SUSPEND,
@@ -2392,7 +2392,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					Strip->Buildables[index].unknown_10 = 2;
 					Strip->Flag_To_Redraw();
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 					VoxClass::Play("EVA_OnHold", -1, -1);
 					OutList.Add(EventClass(
 						PlayerPtr->HeapID, EventClass::SUSPEND,
@@ -2402,7 +2402,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					PlayerPtr->Fetch_Factory(kind, choice->Naval, arg);
 				if (fptr != 0 && fptr->Is_Queued(choice)) {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 					if (multiple) {
 						OutList.Add(EventClass(
 							PlayerPtr->HeapID, EventClass::ABANDON_ALL,
@@ -2427,7 +2427,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 						}
 					} else {
 						VocClass::PlayGlobal(
-							Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+							Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 						BuildingClass *builder =
 							pending->Who_Can_Build_Me(false, false);
 						if (!builder) {
@@ -2446,7 +2446,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					}
 				} else {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 					if (kind == RTTI_INFANTRYTYPE) {
 						VoxClass::Play("EVA_Training", -1, -1);
 					} else {
@@ -2508,7 +2508,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					bool started = false;
 					if (!limited) {
 						VocClass::PlayGlobal(
-							Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+							Rules->GUIBuildSound, 1.0f, 0x2000, NULL);
 						if (factory == 0 && !queued) {
 							PlayerPtr->FUN_005005B0(kind, choice->Naval, arg);
 							started = true;
@@ -2535,7 +2535,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 									if (tech->Fetch_RTTI() == RTTI_BUILDINGTYPE
 										&& ((BuildingTypeClass const *)tech)->IsWall) {
 										time = time
-											* Rule->WallBuildSpeedCoefficient;
+											* Rules->WallBuildSpeedCoefficient;
 									}
 									int least = ahead + 15;
 									if (time <= least) {

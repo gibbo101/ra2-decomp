@@ -719,7 +719,7 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 	int count = MapClass::RadiusCount[sightrange];
 	Cell const * ptr = &Unsorted::OffsetsByRadius[0];
 	Cell const * ptr2 = &OcclusionTable[0];
-	if (!Rule->IsRevealByHeight && incremental) {
+	if (!Rules->IsRevealByHeight && incremental) {
 		if (sightrange > 2) {
 			ptr += MapClass::RadiusCount[sightrange - 3];
 			ptr2 += MapClass::RadiusCount[sightrange - 3];
@@ -735,7 +735,7 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 			}
 		}
 		if (house != PlayerPtr) {
-			if (house->Is_Ally(PlayerPtr) && Rule->IsAllyReveal) {
+			if (house->Is_Ally(PlayerPtr) && Rules->IsAllyReveal) {
 				house = PlayerPtr;
 			}
 		}
@@ -757,7 +757,7 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 		if (Distance(newcell, cell) > sightrange) continue;
 
 		CellClass * cellptr = &(*this)[newcell];
-		if (byheight && Rule->IsRevealByHeight) {
+		if (byheight && Rules->IsRevealByHeight) {
 			Cell offcell;
 			offcell.X = newcell.X - hoffset.X;
 			offcell.Y = newcell.Y - hoffset.Y;
@@ -817,7 +817,7 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 	int count = RadiusCount[sightrange];
 	Cell const * ptr = &Unsorted::OffsetsByRadius[0];
 	Cell const * ptr2 = &OcclusionTable[0];
-	if (!Rule->IsRevealByHeight && incremental) {
+	if (!Rules->IsRevealByHeight && incremental) {
 		if (sightrange > 2) {
 			ptr += RadiusCount[sightrange - 3];
 			ptr2 += RadiusCount[sightrange - 3];
@@ -833,7 +833,7 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 			}
 		}
 		if (house != PlayerPtr) {
-			if (house->Is_Ally(PlayerPtr) && Rule->IsAllyReveal) {
+			if (house->Is_Ally(PlayerPtr) && Rules->IsAllyReveal) {
 				house = PlayerPtr;
 			}
 		}
@@ -853,7 +853,7 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 		if (Distance(newcell, cell) > sightrange) continue;
 
 		CellClass * cellptr = &(*this)[newcell];
-		if (byheight && Rule->IsRevealByHeight) {
+		if (byheight && Rules->IsRevealByHeight) {
 			Cell offcell;
 			offcell.X = newcell.X - hoffset.X;
 			offcell.Y = newcell.Y - hoffset.Y;
@@ -4940,7 +4940,7 @@ void MapClass::FUN_00575220(Cell const & cell)
 				coord.Z = LEVEL_LEPTON_H * cellptr->Height;
 				coord.X += Random_Double(-0.5, 0.5) * 50;
 				coord.Y += Random_Double(-0.5, 0.5) * 50;
-				new AnimClass(Rule->BridgeExplosions[Random_Pick(0, Rule->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
+				new AnimClass(Rules->BridgeExplosions[Random_Pick(0, Rules->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
 				tmp = Cell(tmp.X, tmp.Y + 1);
 			}
 		}
@@ -4995,7 +4995,7 @@ void MapClass::FUN_00575540(Cell const & cell)
 				coord.Z = LEVEL_LEPTON_H * cellptr->Height;
 				coord.X += Random_Double(-0.5, 0.5) * 50;
 				coord.Y += Random_Double(-0.5, 0.5) * 50;
-				new AnimClass(Rule->BridgeExplosions[Random_Pick(0, Rule->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
+				new AnimClass(Rules->BridgeExplosions[Random_Pick(0, Rules->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
 				tmp = Cell(tmp.X + 1, tmp.Y);
 			}
 		}
@@ -5050,7 +5050,7 @@ void MapClass::FUN_00575870(Cell const & cell)
 				coord.Z = LEVEL_LEPTON_H * cellptr->Height;
 				coord.X += Random_Double(-0.5, 0.5) * 50;
 				coord.Y += Random_Double(-0.5, 0.5) * 50;
-				new AnimClass(Rule->BridgeExplosions[Random_Pick(0, Rule->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
+				new AnimClass(Rules->BridgeExplosions[Random_Pick(0, Rules->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
 				tmp = Cell(tmp.X, tmp.Y + 1);
 			}
 		}
@@ -5105,7 +5105,7 @@ void MapClass::FUN_00575BA0(Cell const & cell)
 				coord.Z = LEVEL_LEPTON_H * cellptr->Height;
 				coord.X += Random_Double(-0.5, 0.5) * 50;
 				coord.Y += Random_Double(-0.5, 0.5) * 50;
-				new AnimClass(Rule->BridgeExplosions[Random_Pick(0, Rule->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
+				new AnimClass(Rules->BridgeExplosions[Random_Pick(0, Rules->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
 				tmp = Cell(tmp.X + 1, tmp.Y);
 			}
 		}

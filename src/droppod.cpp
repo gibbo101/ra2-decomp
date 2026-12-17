@@ -88,16 +88,16 @@ boolean STDMETHODCALLTYPE DropPodLocomotionClass::Process(void)
 	Coord smoke_coord = coord;
 
 	int speed = LinkedTo->HeightAGL / 10 + 2;
-	if (Rule->DropPodSpeed > speed) {
-		speed = Rule->DropPodSpeed;
+	if (Rules->DropPodSpeed > speed) {
+		speed = Rules->DropPodSpeed;
 	}
 
 	if (Flipped) {
-		coord.X += fastmath::cos(Rule->DropPodAngle) * speed;
+		coord.X += fastmath::cos(Rules->DropPodAngle) * speed;
 	} else {
-		coord.X -= fastmath::cos(Rule->DropPodAngle) * speed;
+		coord.X -= fastmath::cos(Rules->DropPodAngle) * speed;
 	}
-	coord.Z -= fastmath::sin(Rule->DropPodAngle) * speed;
+	coord.Z -= fastmath::sin(Rules->DropPodAngle) * speed;
 
 	int height = LinkedTo->HeightAGL;
 	FootClass * linked = LinkedTo;
@@ -111,14 +111,14 @@ boolean STDMETHODCALLTYPE DropPodLocomotionClass::Process(void)
 		End_Piggyback(&LinkedTo->Locomotion);
 
 		if (!linked->Unlimbo(coord, DIR_N)) {
-			Explosion_Damage(coord, 100, LinkedTo, Rule->C4Warhead, true, NULL);
-			new AnimClass(Combat_Anim(100, Rule->C4Warhead, LAND_CLEAR, coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord));
+			Explosion_Damage(coord, 100, LinkedTo, Rules->C4Warhead, true, NULL);
+			new AnimClass(Combat_Anim(100, Rules->C4Warhead, LAND_CLEAR, coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord));
 		} else {
-			new AnimClass(Rule->DropPodPuff, coord);
+			new AnimClass(Rules->DropPodPuff, coord);
 			if (Flipped) {
-				new AnimClass(Rule->DropPod[1], coord);
+				new AnimClass(Rules->DropPod[1], coord);
 			} else {
-				new AnimClass(Rule->DropPod[0], coord);
+				new AnimClass(Rules->DropPod[0], coord);
 			}
 			linked->Mark(MARK_DOWN);
 			linked->HeightAGL = 0;
@@ -129,7 +129,7 @@ boolean STDMETHODCALLTYPE DropPodLocomotionClass::Process(void)
 		Release();
 	} else {
 		LinkedTo->PositionCoord = coord;
-		WeaponTypeClass const * weapon = Rule->DropPodWeapon;
+		WeaponTypeClass const * weapon = Rules->DropPodWeapon;
 
 		if (weapon != NULL) {
 			if (Frame % 6 == 0) {
@@ -157,12 +157,12 @@ void STDMETHODCALLTYPE DropPodLocomotionClass::Move_To(CoordStruct to)
 		DestinationCoord.Z = Map.Get_Height_GL(DestinationCoord);
 
 		Coord dropcoord = DestinationCoord;
-		dropcoord.Z += Rule->DropPodHeight;
-		dropcoord.X += (double)Rule->DropPodHeight / fastmath::tan(Rule->DropPodAngle);
+		dropcoord.Z += Rules->DropPodHeight;
+		dropcoord.X += (double)Rules->DropPodHeight / fastmath::tan(Rules->DropPodAngle);
 
 		if (!Map.In_Local_Radar(dropcoord)) {
 			Flipped = true;
-			dropcoord.X = DestinationCoord.X - (double)Rule->DropPodHeight / fastmath::tan(Rule->DropPodAngle);
+			dropcoord.X = DestinationCoord.X - (double)Rules->DropPodHeight / fastmath::tan(Rules->DropPodAngle);
 		}
 
 		LinkedTo->PositionCoord = dropcoord;
@@ -170,7 +170,7 @@ void STDMETHODCALLTYPE DropPodLocomotionClass::Move_To(CoordStruct to)
 		if (LinkedTo->Unlimbo(dropcoord, DIR_S)) {
 			LinkedTo->PositionCoord = dropcoord;
 			LinkedTo->PrimaryFacing.Set(DIR_S << 8);
-			new AnimClass(Rule->AtmosphereEntry, dropcoord);
+			new AnimClass(Rules->AtmosphereEntry, dropcoord);
 		} else {
 			LinkedTo->Unlimbo(dropcoord, DIR_S);
 		}

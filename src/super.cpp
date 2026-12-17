@@ -159,7 +159,7 @@ void SuperClass::DetachAnimation(void)
 void SuperClass::CreateChronoAnim(Coord coords)
 {
 	DetachAnimation();
-	AnimClass * anim = new AnimClass(Rule->ChronoPlacement, coords + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+	AnimClass * anim = new AnimClass(Rules->ChronoPlacement, coords + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 	if (anim != NULL) {
 		Animation = anim;
 		AnimTracker.Add(this);
@@ -252,12 +252,12 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		if (House->Is_Human_Player()) {
 			if (ChargeDrainState == FIRESTORM_ON) {
 				ChargeDrainState = READY;
-				Control = Charge_Time(this) - Control.Value() / Rule->ChargeToDrainRatio;
+				Control = Charge_Time(this) - Control.Value() / Rules->ChargeToDrainRatio;
 				return(false);
 			}
 			if (ChargeDrainState == READY) {
 				ChargeDrainState = FIRESTORM_ON;
-				Control = (Charge_Time(this) - Control.Value()) * Rule->ChargeToDrainRatio;
+				Control = (Charge_Time(this) - Control.Value()) * Rules->ChargeToDrainRatio;
 				Launch(cell, player);
 				return(false);
 			}
@@ -386,7 +386,7 @@ int SuperClass::Anim_Stage(void) const
 		int stage;
 		if (Class->UseChargeDrain) {
 			if (ChargeDrainState == FIRESTORM_ON) {
-				stage = ANIMATION_STAGES * (1 - double(Charge_Time(this) * Rule->ChargeToDrainRatio - Control.Value()) / (Charge_Time(this) * Rule->ChargeToDrainRatio));
+				stage = ANIMATION_STAGES * (1 - double(Charge_Time(this) * Rules->ChargeToDrainRatio - Control.Value()) / (Charge_Time(this) * Rules->ChargeToDrainRatio));
 			} else {
 				stage = ANIMATION_STAGES * (double(Charge_Time(this) - Control.Value()) / Charge_Time(this));
 			}
@@ -601,8 +601,8 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				from.Z += BRIDGE_LEPTON_HEIGHT;
 			}
 			DetachAnimation();
-			new AnimClass(Rule->ChronoBlastDest, to + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
-			new AnimClass(Rule->ChronoBlast, from + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(Rules->ChronoBlastDest, to + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(Rules->ChronoBlast, from + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 			for (int index = 0; index < 9; index++) {
 				Cell const & offset = SuperWeaponCellOffsets[index];
 				ObjectClass * object;
@@ -629,7 +629,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					}
 					if (foot->Techno_Type_Class()->Organic && !foot->Techno_Type_Class()->Teleporter && !foot->In_Air()) {
 						int damage = foot->Techno_Type_Class()->MaxStrength;
-						foot->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, House);
+						foot->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, false, House);
 					} else if (!foot->IsIronCurtained() && !foot->IsImmobilized && !foot->IsBeingWarpedOut() && !foot->IsWarpingIn() && !bunkered) {
 					if (foot->BunkerLinkedItem != NULL && foot->BunkerLinkedItem->Fetch_RTTI() == RTTI_BUILDING) {
 						As_Building(foot->BunkerLinkedItem)->ClearBunker();
@@ -682,7 +682,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 
 		case SUPER_LIGHTNING_STORM:
 			if (Is_Ready()) {
-				IonStormClass::Ion_Storm_Begin(Rule->LightningStormDuration, Rule->LightningDeferment, cell, House);
+				IonStormClass::Ion_Storm_Begin(Rules->LightningStormDuration, Rules->LightningDeferment, cell, House);
 				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_LightningStormCreated");
 				}
@@ -700,7 +700,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_PsychicDominatorActivated");
 				}
-				VocClass::PlayIndexAtPos(Rule->PsychicDominatorActivateSound, Map[cell].Center_Coord(), 0);
+				VocClass::PlayIndexAtPos(Rules->PsychicDominatorActivateSound, Map[cell].Center_Coord(), 0);
 				if (player) {
 					Ready_Voice("EVA_PsychicDominatorReady");
 					return;
@@ -714,7 +714,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (Map[cell].IsUnderBridge) {
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
-				new AnimClass(Rule->IronCurtainInvokeAnim, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+				new AnimClass(Rules->IronCurtainInvokeAnim, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_IronCurtainActivated");
 				}
@@ -730,7 +730,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					while (object != NULL) {
 						FootClass * foot = As_Foot(object);
 						if (foot == NULL || !foot->IsImmobilized) {
-							object->IronCurtain(Rule->IronCurtainDuration, House, false);
+							object->IronCurtain(Rules->IronCurtainDuration, House, false);
 						}
 						object = object->Next;
 					}
@@ -748,21 +748,21 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (Map[cell].IsUnderBridge) {
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
-				new AnimClass(Rule->ForceShieldInvokeAnim, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
-				SpecialSoundDuration = Rule->ForceShieldDuration - Rule->ForceShieldPlayFadeSoundTime;
+				new AnimClass(Rules->ForceShieldInvokeAnim, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+				SpecialSoundDuration = Rules->ForceShieldDuration - Rules->ForceShieldPlayFadeSoundTime;
 				*(Coord *)SpecialSoundLocation = coord;
 				if (Class->StartSound != -1) {
 					VocClass::PlayAt(Class->StartSound, coord, NULL);
 				}
-				House->CreatePowerOutage(Rule->ForceShieldBlackoutDuration);
+				House->CreatePowerOutage(Rules->ForceShieldBlackoutDuration);
 				Coord center = Map[cell].Center_Coord();
-				int radius = Rule->ForceShieldRadius * 256;
+				int radius = Rules->ForceShieldRadius * 256;
 				if (center != COORD_NONE && center != ISO_TILE_CENTER_PT) {
 					for (int index = Buildings.Count() - 1; index >= 0; index--) {
 						BuildingClass * building = Buildings[index];
 						if (building->House->Is_Ally(House)) {
 							if (Distance(center, building->Center_Coord()) < radius) {
-								building->IronCurtain(Rule->ForceShieldDuration, House, true);
+								building->IronCurtain(Rules->ForceShieldDuration, House, true);
 							}
 						}
 					}
@@ -789,11 +789,11 @@ void SuperClass::Launch(Cell const & cell, bool player)
 						}
 					}
 					if (House->ActLike == 0) {
-						if (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
-							for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
-								int infantry = Rule->AllyParaDropInf[index]->HeapID;
+						if (Rules->AllyParaDropInf.Count() == Rules->AllyParaDropNum.Count()) {
+							for (int index = 0; index < Rules->AllyParaDropInf.Count(); index++) {
+								int infantry = Rules->AllyParaDropInf[index]->HeapID;
 								if (plane != -1 && infantry != -1) {
-									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->AllyParaDropNum[index]);
+									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rules->AllyParaDropNum[index]);
 								}
 							}
 						}
@@ -802,19 +802,19 @@ void SuperClass::Launch(Cell const & cell, bool player)
 							return;
 						}
 					} else if (House->ActLike == 2) {
-						if (Rule->YuriParaDropInf.Count() == Rule->YuriParaDropNum.Count()) {
-							for (int index = 0; index < Rule->YuriParaDropInf.Count(); index++) {
-								int infantry = Rule->YuriParaDropInf[index]->HeapID;
+						if (Rules->YuriParaDropInf.Count() == Rules->YuriParaDropNum.Count()) {
+							for (int index = 0; index < Rules->YuriParaDropInf.Count(); index++) {
+								int infantry = Rules->YuriParaDropInf[index]->HeapID;
 								if (plane != -1 && infantry != -1) {
-									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->YuriParaDropNum[index]);
+									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rules->YuriParaDropNum[index]);
 								}
 							}
 						}
 					} else {
-						for (int index = 0; index < Rule->SovParaDropInf.Count(); index++) {
-							int infantry = Rule->SovParaDropInf[index]->HeapID;
+						for (int index = 0; index < Rules->SovParaDropInf.Count(); index++) {
+							int infantry = Rules->SovParaDropInf[index]->HeapID;
 							if (plane != -1 && infantry != -1) {
-								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->SovParaDropNum[index]);
+								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rules->SovParaDropNum[index]);
 							}
 						}
 					}
@@ -840,11 +840,11 @@ void SuperClass::Launch(Cell const & cell, bool player)
 							}
 						}
 					}
-					if (Rule->AmerParaDropInf.Count() == Rule->AmerParaDropNum.Count()) {
-						for (int index = 0; index < Rule->AmerParaDropInf.Count(); index++) {
-							int infantry = Rule->AmerParaDropInf[index]->HeapID;
+					if (Rules->AmerParaDropInf.Count() == Rules->AmerParaDropNum.Count()) {
+						for (int index = 0; index < Rules->AmerParaDropInf.Count(); index++) {
+							int infantry = Rules->AmerParaDropInf[index]->HeapID;
 							if (plane != -1 && infantry != -1) {
-								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->AmerParaDropNum[index]);
+								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rules->AmerParaDropNum[index]);
 							}
 						}
 					}
@@ -860,8 +860,8 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				AircraftType plane = AircraftTypeClass::From_Name("SPYP");
 				CellClass * cellptr = &Map[cell];
 				if (cellptr != NULL && cellptr != &BlubCell) {
-					if (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
-						for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
+					if (Rules->AllyParaDropInf.Count() == Rules->AllyParaDropNum.Count()) {
+						for (int index = 0; index < Rules->AllyParaDropInf.Count(); index++) {
 							if (plane != -1) {
 								Create_Spy_Planes(House, plane, 1, MISSION_SPYPLANE_APPROACH, cellptr, NULL);
 							}
@@ -878,9 +878,9 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			if (Is_Ready()) {
 				CellClass * cellptr = &Map[cell];
 				Coord coord = cellptr->Center_Coord();
-				Map.RevealArea2(&coord, Rule->PsychicRevealRadius, House, false, false, false, false, false);
-				Map.RevealArea2(&coord, Rule->PsychicRevealRadius, House, false, false, false, false, true);
-				VocClass::PlayIndexAtPos(Rule->PsychicRevealActivateSound, cellptr->Center_Coord(), 0);
+				Map.RevealArea2(&coord, Rules->PsychicRevealRadius, House, false, false, false, false, false);
+				Map.RevealArea2(&coord, Rules->PsychicRevealRadius, House, false, false, false, false, true);
+				VocClass::PlayIndexAtPos(Rules->PsychicRevealActivateSound, cellptr->Center_Coord(), 0);
 				if (player) {
 					Ready_Voice("EVA_PsychicRevealReady");
 				}
@@ -893,14 +893,14 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (Map[cell].IsUnderBridge) {
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
-				new AnimClass(Rule->IonBlast, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+				new AnimClass(Rules->IonBlast, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_GeneticMutatorActivated");
 				}
-				VocClass::PlayIndexAtPos(Rule->GeneticMutatorActivateSound, coord, 0);
+				VocClass::PlayIndexAtPos(Rules->GeneticMutatorActivateSound, coord, 0);
 				RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, cell);
-				if (Rule->MutateExplosion) {
-					Explosion_Damage(coord, 10000, NULL, Rule->MutateExplosionWarhead, false, House);
+				if (Rules->MutateExplosion) {
+					Explosion_Damage(coord, 10000, NULL, Rules->MutateExplosionWarhead, false, House);
 				} else {
 					for (int index = 0; index < 9; index++) {
 						Cell const & offset = SuperWeaponCellOffsets[index];
@@ -910,7 +910,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 							InfantryClass * infantry = As_Infantry(object);
 							if (infantry != NULL) {
 								int damage = infantry->Techno_Type_Class()->MaxStrength;
-								infantry->Take_Damage(damage, 0, Rule->MutateWarhead, NULL, true, false, House);
+								infantry->Take_Damage(damage, 0, Rules->MutateWarhead, NULL, true, false, House);
 							}
 							object = next;
 						}
@@ -945,7 +945,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 						if (!Session.MultiplayerObserver) {
 							VoxClass::Play("EVA_NuclearMissileLaunched");
 						}
-						VocClass::PlayIndexAtPos(Rule->DigSound, sound, 0);
+						VocClass::PlayIndexAtPos(Rules->DigSound, sound, 0);
 					}
 					if (player) {
 						Ready_Voice("EVA_NuclearMissileReady");
@@ -965,7 +965,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 								launchsite->Commence();
 								House->NukeDest = cell;
 								launchsite->LastSuperWeaponIndex = Class->Type;
-								VocClass::PlayIndexAtPos(Rule->DigSound, sound, 0);
+								VocClass::PlayIndexAtPos(Rules->DigSound, sound, 0);
 								if (!Session.MultiplayerObserver) {
 									VoxClass::Play("EVA_NuclearMissileLaunched");
 								}

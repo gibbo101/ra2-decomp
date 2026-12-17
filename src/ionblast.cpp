@@ -123,17 +123,17 @@ void IonBlastClass::AI()
 		if (Lifetime == 0) {
 			if (Map[Position].Land_Type() == 2) {
 				new AnimClass(
-					Rule->SplashList[Rule->SplashList.Count() - 1],
+					Rules->SplashList[Rules->SplashList.Count() - 1],
 					Position + Coord(0, 0, 5), 0, 1,
 					ShapeFlags_Type(SHAPE_CENTER | SHAPE_WIN_REL), 0);
 			} else {
 				new AnimClass(
-					Rule->IonBlast, Position + Coord(0, 0, 5), 0, 1,
+					Rules->IonBlast, Position + Coord(0, 0, 5), 0, 1,
 					ShapeFlags_Type(SHAPE_CENTER | SHAPE_WIN_REL), 0);
 			}
 
 			new AnimClass(
-				Rule->IonBeam, Position + Coord(0, 0, 5), 0, 1,
+				Rules->IonBeam, Position + Coord(0, 0, 5), 0, 1,
 				ShapeFlags_Type(SHAPE_CENTER | SHAPE_WIN_REL), 0);
 
 			if (Map[Position].IsUnderBridge) {
@@ -141,16 +141,16 @@ void IonBlastClass::AI()
 					Position.X, Position.Y,
 					BRIDGE_LEPTON_HEIGHT + Position.Z);
 				Explosion_Damage(
-					coord, Rule->IonCannonDamage, 0,
-					Rule->IonCannonWarhead, 1);
+					coord, Rules->IonCannonDamage, 0,
+					Rules->IonCannonWarhead, 1);
 			}
 
 			Explosion_Damage(
-				Position, Rule->IonCannonDamage, 0,
-				Rule->IonCannonWarhead, 1);
+				Position, Rules->IonCannonDamage, 0,
+				Rules->IonCannonWarhead, 1);
 			Combat_Lighting(
-				Position, Rule->IonCannonDamage,
-				Rule->IonCannonWarhead, 0, 0);
+				Position, Rules->IonCannonDamage,
+				Rules->IonCannonWarhead, 0, 0);
 		}
 
 		Cell const &center = Position.As_Cell();

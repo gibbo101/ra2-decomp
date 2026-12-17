@@ -582,9 +582,9 @@ void __fastcall DisplayGameopts(HWND window, BOOL initialize)
 			}
 		}
 		SendDlgItemMessage(window, 0x529, TBM_SETRANGE, TRUE, MAKELONG(0, 6));
-		SendDlgItemMessage(window, 0x402, TBM_SETRANGE, TRUE, MAKELONG(Rule->MinMoney, Rule->MPMaxMoney));
-		SendDlgItemMessage(window, 0x402, OD_SETTRACKSTEP, 0, Rule->MoneyIncrement);
-		SendDlgItemMessage(window, 0x54f, TBM_SETRANGE, TRUE, MAKELONG(Rule->MinUnitCount, Rule->MaxUnitCount));
+		SendDlgItemMessage(window, 0x402, TBM_SETRANGE, TRUE, MAKELONG(Rules->MinMoney, Rules->MPMaxMoney));
+		SendDlgItemMessage(window, 0x402, OD_SETTRACKSTEP, 0, Rules->MoneyIncrement);
+		SendDlgItemMessage(window, 0x54f, TBM_SETRANGE, TRUE, MAKELONG(Rules->MinUnitCount, Rules->MaxUnitCount));
 	}
 
 	SendDlgItemMessage(window, 0x529, TBM_SETPOS, TRUE, 6 - game_speed);
@@ -5000,21 +5000,21 @@ bool __fastcall FUN_005EE100(Wstring const & name)
 	return name == DAT_00831704 || name == DAT_00831708 || name == DAT_0083170C || name == DAT_00831710 || name == DAT_00831714 || name == DAT_00831718 || name == DAT_0083171C;
 }
 
-extern CCINIClass RA2MDINI;
+extern CCINIClass SettingsINI;
 namespace Game { extern int ObserverMode; }
 
 // FUNCTION: GAMEMD 0x005EE190
 void Load_Observer_Mode(void)
 {
-	Game::ObserverMode = RA2MDINI.Get_Int("MultiPlayer", "ObserverMode", 0);
+	Game::ObserverMode = SettingsINI.Get_Int("MultiPlayer", "ObserverMode", 0);
 }
 
 // FUNCTION: GAMEMD 0x005EE1B0
 void Write_Observer_Mode(void)
 {
 	RawFileClass file("RA2MD.INI");
-	RA2MDINI.Put_Int("MultiPlayer", "ObserverMode", Game::ObserverMode, 0);
-	RA2MDINI.Save(file, false);
+	SettingsINI.Put_Int("MultiPlayer", "ObserverMode", Game::ObserverMode, 0);
+	SettingsINI.Save(file, false);
 }
 
 void __fastcall FUN_00603D30(HWND item, Surface * surface);

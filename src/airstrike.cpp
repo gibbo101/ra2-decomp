@@ -106,7 +106,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 		}
 		if (ptr == Owner) {
 			if (unknown_bool_3D && Owner != NULL && FirstObject != NULL && Owner->House->Is_Player_Control()) {
-				VocClass::PlayAt(Rule->AirstrikeAbortSound, FirstObject->Get_Coord());
+				VocClass::PlayAt(Rules->AirstrikeAbortSound, FirstObject->Get_Coord());
 			}
 			ClearTarget();
 			while (FirstObject != NULL) {
@@ -213,7 +213,7 @@ void AirstrikeClass::FUN_0041D860(ObjectClass * target)
 	unknown_bool_3D = true;
 	PlanesReleased = 0;
 	int type = AirstrikeTeamType->HeapID;
-	int infantrytype = Rule->SovParaDropInf[0]->HeapID;
+	int infantrytype = Rules->SovParaDropInf[0]->HeapID;
 	int count;
 	if (Owner->Veterancy.Is_Elite()) {
 		count = EliteAirstrikeTeam;
@@ -226,16 +226,16 @@ void AirstrikeClass::FUN_0041D860(ObjectClass * target)
 	PlanesLeft = PlaneCount = Create_Airstrike_Planes(Owner->Owner_HouseClass(), type, count, MISSION_ATTACK, cellptr, NULL, infantrytype, 0, this);
 	if (PlanesLeft != 0) {
 		if (FirstObject != NULL) {
-			VocClass::PlayAt(Rule->AirstrikeAttackVoice, FirstObject->Get_Coord());
+			VocClass::PlayAt(Rules->AirstrikeAttackVoice, FirstObject->Get_Coord());
 		}
 		Target = target;
 		if (target != NULL && target->Fetch_RTTI() == RTTI_BUILDING) {
 			BuildingClass * building = (BuildingClass *)target;
 			building->Airstrike = this;
 			building->StartAirstrikeTimer(100000);
-			building->ColorAdd = Rule->ColorAdd[Rule->LaserTargetColor].Get_Red();
-			building->ColorAddG = Rule->ColorAdd[Rule->LaserTargetColor].Get_Green();
-			building->ColorAddB = Rule->ColorAdd[Rule->LaserTargetColor].Get_Blue();
+			building->ColorAdd = Rules->ColorAdd[Rules->LaserTargetColor].Get_Red();
+			building->ColorAddG = Rules->ColorAdd[Rules->LaserTargetColor].Get_Green();
+			building->ColorAddB = Rules->ColorAdd[Rules->LaserTargetColor].Get_Blue();
 			building->unknown_int_6FC = 1;
 			building->Mark(MARK_CHANGE);
 		}

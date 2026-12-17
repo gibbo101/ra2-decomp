@@ -206,7 +206,7 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	Set_Stage(0);
 
 	if (Type->Layer == LAYER_AIR || Type->Layer == LAYER_TOP) {
-		Height = Rule->FlightLevel;
+		Height = Rules->FlightLevel;
 	} else {
 		HeightAGL = 0;
 	}
@@ -255,9 +255,9 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 		}
 	}
 
-	if (Type == Rule->FlareAnim) {
-		Map.RevealArea2((Coord *)&coord, Rule->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 0);
-		Map.RevealArea2((Coord *)&coord, Rule->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 1);
+	if (Type == Rules->FlareAnim) {
+		Map.RevealArea2((Coord *)&coord, Rules->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 0);
+		Map.RevealArea2((Coord *)&coord, Rules->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 1);
 	}
 
 	loop = MAX(loop, 1);
@@ -540,9 +540,9 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 				BuildingClass * building = Map[Center_Coord()].Cell_Building();
 				if (building != NULL) {
 					if (building->Airstrike != NULL) {
-						BYTE red = Rule->ColorAdd[Rule->LaserTargetColor].Get_Red();
-						BYTE green = Rule->ColorAdd[Rule->LaserTargetColor].Get_Green();
-						BYTE blue = Rule->ColorAdd[Rule->LaserTargetColor].Get_Blue();
+						BYTE red = Rules->ColorAdd[Rules->LaserTargetColor].Get_Red();
+						BYTE green = Rules->ColorAdd[Rules->LaserTargetColor].Get_Green();
+						BYTE blue = Rules->ColorAdd[Rules->LaserTargetColor].Get_Blue();
 						switch (DSurface::Get_Primary_Color_Mode()) {
 						case 2: tint = (((red << 6) | green) << 5) | blue;
 							// Fall through to accumulate the packed colors.
@@ -552,9 +552,9 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 						}
 					}
 					if (building->IsIronCurtained() && building->ForceShielded == 1) {
-						BYTE red = Rule->ColorAdd[Rule->ForceShieldColor].Get_Red();
-						BYTE green = Rule->ColorAdd[Rule->ForceShieldColor].Get_Green();
-						BYTE blue = Rule->ColorAdd[Rule->ForceShieldColor].Get_Blue();
+						BYTE red = Rules->ColorAdd[Rules->ForceShieldColor].Get_Red();
+						BYTE green = Rules->ColorAdd[Rules->ForceShieldColor].Get_Green();
+						BYTE blue = Rules->ColorAdd[Rules->ForceShieldColor].Get_Blue();
 						switch (DSurface::Get_Primary_Color_Mode()) {
 						case 2: tint |= (((red << 6) | green) << 5) | blue;
 							// Fall through to accumulate the packed colors.
@@ -672,7 +672,7 @@ void AnimClass::AI(void)
 		Invisible = !Psychic_Detector_Covers_Cell(Owner, &Map[Center_Coord()]);
 	}
 
-	if (Type == Rule->Behind) {
+	if (Type == Rules->Behind) {
 		if (!Options.ShowHidden) {
 			Invisible = true;
 		} else {
@@ -705,10 +705,10 @@ void AnimClass::AI(void)
 
 			if (water && !bridge) {
 				if (Type->IsMeteor) {
-					new AnimClass(Rule->SplashList[Rule->SplashList.Count()-1], PositionCoord + Coord(0, 0, 3));
+					new AnimClass(Rules->SplashList[Rules->SplashList.Count()-1], PositionCoord + Coord(0, 0, 3));
 				} else {
-					new AnimClass(Rule->Wake, PositionCoord);
-					new AnimClass(Rule->SplashList[0], PositionCoord + Coord(0, 0, 3));
+					new AnimClass(Rules->Wake, PositionCoord);
+					new AnimClass(Rules->SplashList[0], PositionCoord + Coord(0, 0, 3));
 				}
 			} else {
 				if (Type->ExpireAnim != NULL) {
@@ -759,7 +759,7 @@ void AnimClass::AI(void)
 		}
 	}
 
-	if (Type == Rule->FlareAnim && Map[Center_Coord()].Cell_Building()) {
+	if (Type == Rules->FlareAnim && Map[Center_Coord()].Cell_Building()) {
 		UnableToContinue = true;
 	}
 
@@ -812,9 +812,9 @@ void AnimClass::AI(void)
 					int damage = Accum;
 					Accum -= damage;
 					if (strcmp(Type->IniName, "INVISO") == 0) {
-						Explosion_Damage(Center_Coord(), damage, NULL, Rule->C4Warhead, true, NULL);
+						Explosion_Damage(Center_Coord(), damage, NULL, Rules->C4Warhead, true, NULL);
 					} else {
-						Explosion_Damage(Center_Coord(), damage, NULL, Rule->FlameDamage2, true, NULL);
+						Explosion_Damage(Center_Coord(), damage, NULL, Rules->FlameDamage2, true, NULL);
 					}
 					if (!IsActive) {
 						return;
@@ -874,7 +874,7 @@ void AnimClass::AI(void)
 						Start();
 					} else if (Type->MakeInfantry != -1) {
 						Clear_Occupy_Bit(PositionCoord);
-						if (Type->MakeInfantry <= Rule->AnimToInfantry.Count()) {
+						if (Type->MakeInfantry <= Rules->AnimToInfantry.Count()) {
 							if (Owner == NULL || Owner->IsDefeated) {
 								int count = Houses.Count();
 								SideType side = SideClass::From_Name("Civilian");
@@ -886,7 +886,7 @@ void AnimClass::AI(void)
 								}
 							}
 							if (Owner != NULL) {
-								InfantryClass * infantry = (InfantryClass *)InfantryTypes[Rule->AnimToInfantry[Type->MakeInfantry]->HeapID]->Create_One_Of(Owner);
+								InfantryClass * infantry = (InfantryClass *)InfantryTypes[Rules->AnimToInfantry[Type->MakeInfantry]->HeapID]->Create_One_Of(Owner);
 								if (infantry->Unlimbo(PositionCoord, DIR_SE)) {
 									Cell cell = Center_Coord().As_Cell();
 									CellClass * cellptr = &Map[cell];
@@ -1011,7 +1011,7 @@ void AnimClass::Start(void)
 				debris->TintColor = cptr->Brightness;
 			}
 
-			Explosion_Damage(PositionCoord, Rule->TiberiumExplosionDamage, NULL, Rule->C4Warhead, false, NULL);
+			Explosion_Damage(PositionCoord, Rules->TiberiumExplosionDamage, NULL, Rules->C4Warhead, false, NULL);
 
 			cptr->Recalc_Attributes();
 			Map.Update_Cell_Zone(cptr->CellID);
@@ -1090,7 +1090,7 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 void AnimClass::Do_Atom_Damage(HousesType ownerhouse, Cell const & cell)
 {
 	Coord coord(cell.X * 256 + 128, cell.Y * 256 + 128, 0);
-	Explosion_Damage(coord, Rule->AtomDamage, NULL, Rule->NukeWarhead, false, NULL);
+	Explosion_Damage(coord, Rules->AtomDamage, NULL, Rules->NukeWarhead, false, NULL);
 	if (Session.Type == GAME_NORMAL) {
 		Set_Palette(GamePalette, 30, Call_Back);
 	}

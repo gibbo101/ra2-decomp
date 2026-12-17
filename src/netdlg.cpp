@@ -119,7 +119,7 @@ void __fastcall Destroy_Connection(int id, int error)
 	}
 
 	if (wcslen(txt)) {
-		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(0x4046), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 		Map.Flag_To_Redraw();
 	}
 

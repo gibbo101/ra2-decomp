@@ -137,9 +137,9 @@ bool Can_Suppress_Radar_Event(RadarEventType event)
 RadarEventClass::RadarEventClass(RadarEventType type, Cell cell):
 	Type(type),
 	RotationAngle((float)DEG_TO_RAD(45)),
-	RotationSpeed(Rule->RadarEventRotationSpeed),
+	RotationSpeed(Rules->RadarEventRotationSpeed),
 	ColorFactor(0),
-	ColorSpeed(Rule->RadarEventColorSpeed),
+	ColorSpeed(Rules->RadarEventColorSpeed),
 	Location(cell),
 	DurationTimer(0),
 	VisibilityTimer(0),
@@ -183,10 +183,10 @@ void RadarEventClass::Process(void)
 		}
 
 		Plot();
-		Radius = MAX(Radius - Rule->RadarEventSpeed, Rule->RadarEventMinRadius);
+		Radius = MAX(Radius - Rules->RadarEventSpeed, Rules->RadarEventMinRadius);
 		float normalized_angle = RotationAngle + (M_PI / 4) - (int)((RotationAngle + (M_PI / 4)) * (2 / M_PI)) * M_PI / 2;
 		if (IsRotating) {
-			if (fabs(Radius - Rule->RadarEventMinRadius) < 0.01) {
+			if (fabs(Radius - Rules->RadarEventMinRadius) < 0.01) {
 				if (normalized_angle < RotationSpeed) {
 					RotationAngle = normalized_angle + RotationAngle;
 					IsRotating = false;
@@ -195,7 +195,7 @@ void RadarEventClass::Process(void)
 					DurationTimer = Get_Duration();
 				} else {
 					RotationAngle += RotationSpeed;
-					RotationSpeed = MAX(Rule->RadarEventRotationSpeed * (1.0f / 3.0f), RotationSpeed - Rule->RadarEventRotationSpeed / 50.0f);
+					RotationSpeed = MAX(Rules->RadarEventRotationSpeed * (1.0f / 3.0f), RotationSpeed - Rules->RadarEventRotationSpeed / 50.0f);
 				}
 			} else {
 				RotationAngle = RotationSpeed + RotationAngle;

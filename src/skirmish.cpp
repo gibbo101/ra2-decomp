@@ -633,8 +633,8 @@ bool Skirmish_Mode_Dialog(void)
 {
 	int result = -1;
 
-	Rule->Do_HouseTypes(*RuleINI);
-	Rule->Do_Sides(*RuleINI);
+	Rules->Do_HouseTypes(*RuleINI);
+	Rules->Do_Sides(*RuleINI);
 	for (int i = 0; i < HouseTypes.Count(); i++) {
 		HouseTypes[i]->Read_INI(*RuleINI);
 	}
@@ -922,14 +922,14 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 
 	handle = GetDlgItem(window, 0x511);
 	if (handle) {
-		SendMessage(handle, 0x406, 1, MAKELONG(Rule->MinMoney, Rule->MPMaxMoney));
+		SendMessage(handle, 0x406, 1, MAKELONG(Rules->MinMoney, Rules->MPMaxMoney));
 		SendMessage(handle, 0x405, 1, Session.Options.Credits);
-		SendMessage(handle, 0x4ab, 0, Rule->MoneyIncrement);
+		SendMessage(handle, 0x4ab, 0, Rules->MoneyIncrement);
 	}
 
 	handle = GetDlgItem(window, 0x50c);
 	if (handle) {
-		SendMessage(handle, 0x406, 1, MAKELONG(Rule->MinUnitCount, Rule->MaxUnitCount));
+		SendMessage(handle, 0x406, 1, MAKELONG(Rules->MinUnitCount, Rules->MaxUnitCount));
 		SendMessage(handle, 0x405, 1, Session.Options.UnitCount);
 	}
 

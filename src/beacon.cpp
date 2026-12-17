@@ -338,7 +338,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP1", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32b), PlayerPtr->Scheme, TextPrintType(0x4046), 0xe1, false);
 			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP2", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32c), PlayerPtr->Scheme, TextPrintType(0x4046), 0xe1, false);
 			VoxClass::Play("EVA_BeaconPlaced", -1, -1);
-			VocClass::PlayGlobal(Rule->PlaceBeaconSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->PlaceBeaconSound, 1.0f, 0x2000);
 
 			GlobalPacketType packet;
 			packet.Command = (NetCommandType)0x20;

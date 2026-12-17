@@ -496,7 +496,7 @@ void EventClass::Execute(void)
 				coord.Z += BRIDGE_LEPTON_HEIGHT;
 			}
 			if (Data.Anim.What == ANIM_NONE) {
-				anim = new AnimClass(Rule->MoveFlash, coord);
+				anim = new AnimClass(Rules->MoveFlash, coord);
 			} else {
 				anim = new AnimClass(AnimTypes[Data.Anim.What], coord);
 			}
@@ -755,7 +755,7 @@ void EventClass::Execute(void)
 				str = StringTable::LoadString("TXT_PLAYER_CHANGED_SPEED", NULL, "D:\\ra2mdpost\\Event.CPP", 1427);
 				if (str != NULL && wcslen(str) != 0) {
 					swprintf(msg, str, house->UIName);
-					Session.Messages.Add_Message(NULL, 0, msg, house->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rule->MessageDelay * TICKS_PER_MINUTE, false);
+					Session.Messages.Add_Message(NULL, 0, msg, house->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rules->MessageDelay * TICKS_PER_MINUTE, false);
 				}
 			}
 			break;
@@ -892,7 +892,7 @@ void EventClass::Execute(void)
 				str = StringTable::LoadString("TXT_PLAYER_CHANGED_LATENCY", NULL, "D:\\ra2mdpost\\Event.CPP", 1744);
 				if (str != NULL && wcslen(str) != 0) {
 					swprintf(msg, str, house->UIName);
-					Session.Messages.Add_Message(NULL, 0, msg, house->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rule->MessageDelay * TICKS_PER_MINUTE, false);
+					Session.Messages.Add_Message(NULL, 0, msg, house->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rules->MessageDelay * TICKS_PER_MINUTE, false);
 				}
 			}
 			break;

@@ -714,7 +714,7 @@ bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOIN
 			object->ChronoDestCoords = coord;
 			object->Locomotion->Move_To(coord);
 			object->WarpingOut = true;
-			object->ChronoLockRemaining = Rule->ChronoReinfDelay;
+			object->ChronoLockRemaining = Rules->ChronoReinfDelay;
 			object->Next = placed;
 			placed = object;
 			object = next;

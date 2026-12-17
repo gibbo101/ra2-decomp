@@ -570,7 +570,7 @@ bool MultiplayerGameMode::Create_Starting_Objects(void)
 		for (int u = 0; u < UnitTypes.Count(); u++) {
 			UnitTypeClass * type = UnitTypes[u];
 			if (type->IsAllowedToStartInMultiplayer && (amount & type->Ownable) && type->Level <= BuildLevel) {
-				if (!Rule->BaseUnit.Is_In_List(type)) {
+				if (!Rules->BaseUnit.Is_In_List(type)) {
 					count++;
 					total += type->Raw_Cost();
 				}
@@ -621,7 +621,7 @@ bool MultiplayerGameMode::SpawnBaseUnits(HouseClass * house, unsigned unused)
 	if (!Session.Options.Bases) {
 		return(true);
 	}
-	UnitTypeClass const * type = house->Get_First_Ownable(Rule->BaseUnit);
+	UnitTypeClass const * type = house->Get_First_Ownable(Rules->BaseUnit);
 	if (type != NULL) {
 		UnitClass * unit = new UnitClass(type, house);
 		if (unit != NULL) {
@@ -648,7 +648,7 @@ bool MultiplayerGameMode::GenerateStartingUnits(HouseClass * house, int & amount
 		for (int i = 0; i < UnitTypes.Count(); i++) {
 			UnitTypeClass * type = UnitTypes[i];
 			if (type->IsAllowedToStartInMultiplayer && (type->Ownable & owner) && type->Level <= house->Control.TechLevel) {
-				if (!Rule->BaseUnit.Is_In_List(type)) {
+				if (!Rules->BaseUnit.Is_In_List(type)) {
 					units.Add(type);
 				}
 			}

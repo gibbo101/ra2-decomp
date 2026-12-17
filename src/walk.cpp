@@ -182,7 +182,7 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 					return;
 				}
 
-				LinkedTo->PathDelay = Rule->PathDelay * TICKS_PER_MINUTE;
+				LinkedTo->PathDelay = Rules->PathDelay * TICKS_PER_MINUTE;
 
 				if (!LinkedTo->Basic_Path(DestinationCoord.As_Cell(), 0, 0)) {
 					IsReallyMoving = false;
@@ -194,14 +194,14 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 
 					LinkedTo->On_Movement_Blocked();
 
-					if (LinkedTo->Distance(DestinationCoord) < Rule->CloseEnoughDistance && !LinkedTo->IsTethered) {
+					if (LinkedTo->Distance(DestinationCoord) < Rules->CloseEnoughDistance && !LinkedTo->IsTethered) {
 						LinkedTo->Assign_Destination(NULL);
 					} else {
 						if (LinkedTo->TryTryAgain) {
 							LinkedTo->TryTryAgain--;
 						} else {
 							if (LinkedTo->IsNewNavCom) {
-								VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+								VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 							}
 							LinkedTo->IsNewNavCom = false;
 
@@ -293,7 +293,7 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 						}
 
 
-						if (LinkedTo->Distance(DestinationCoord) < Rule->CloseEnoughDistance &&
+						if (LinkedTo->Distance(DestinationCoord) < Rules->CloseEnoughDistance &&
 							!LinkedTo->HasAnyLink() &&
 							abs(DestinationCoord.Z - LinkedTo->Get_Coord().Z) < 2 * LEVEL_LEPTON_H &&
 							Map[LinkedTo->Get_Coord()].Land_Type() != LAND_TUNNEL) {
@@ -313,7 +313,7 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 					if (move == MOVE_MOVING_BLOCK) {
 						if (!LinkedTo->IsToPathAroundBlockage) {
 							LinkedTo->IsToPathAroundBlockage = true;
-							LinkedTo->BlockagePathDelay = Rule->BlockagePathDelay;
+							LinkedTo->BlockagePathDelay = Rules->BlockagePathDelay;
 						}
 
 						if (LinkedTo->PathDelay != 0) {
@@ -322,7 +322,7 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 
 						bool blocked = LinkedTo->IsToPathAroundBlockage && LinkedTo->BlockagePathDelay == 0;
 						bool found = LinkedTo->Basic_Path(DestinationCoord.As_Cell(), 0, blocked ? 2 : 1);
-						LinkedTo->PathDelay = Rule->PathDelay * TICKS_PER_MINUTE;
+						LinkedTo->PathDelay = Rules->PathDelay * TICKS_PER_MINUTE;
 
 						if (!found) {
 							if (!LinkedTo->Is_In_Same_Zone(DestinationCoord)) {

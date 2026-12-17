@@ -63,7 +63,7 @@ TextLabelClass::TextLabelClass(wchar_t * txt, int x, int y, int color, TextPrint
 {
 }
 
-extern RulesClass *Rule;
+extern RulesClass *Rules;
 
 void __fastcall FUN_00623880(Surface *surface, Rect *rect, wchar_t *text, int cursor, BitFont *font, unsigned color,
                              int *scroll, int focused, int mask, int draw, int unknown);
@@ -107,7 +107,7 @@ int TextLabelClass::Draw_Me(int forced)
 						AnimTiming = now;
 					}
 					if (AnimPos <= length) {
-						VocClass::PlayGlobal(Rule->MessageCharTyped, 1.0f, 0x2000, 0);
+						VocClass::PlayGlobal(Rules->MessageCharTyped, 1.0f, 0x2000, 0);
 					}
 				}
 				FUN_00623880(LogicalSurface, &rect, Text, length, font, color, &ScrollPosition, Has_Focus(), 0, 1,

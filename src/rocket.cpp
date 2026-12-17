@@ -151,12 +151,12 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 	bool exploded = false;
 	AircraftTypeClass const * type = ((AircraftClass *)LinkedTo)->Class;
 	RocketStruct const * data;
-	if (type == Rule->V3Rocket.Type) {
-		data = &Rule->V3Rocket;
-	} else if (type == Rule->CMisl.Type) {
-		data = &Rule->CMisl;
+	if (type == Rules->V3Rocket.Type) {
+		data = &Rules->V3Rocket;
+	} else if (type == Rules->CMisl.Type) {
+		data = &Rules->CMisl;
 	} else {
-		data = &Rule->DMisl;
+		data = &Rules->DMisl;
 	}
 
 	switch (MissionState) {
@@ -164,7 +164,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 			CurrentSpeed = 0.0;
 			TechnoClass * spawner = LinkedTo->SpawnOwner;
 			IsElite = spawner != NULL && spawner->Veterancy.Is_Elite();
-			if (data->Type == Rule->CMisl.Type) {
+			if (data->Type == Rules->CMisl.Type) {
 				if (TrailerTimer == 0) {
 					new AnimClass(AnimTypes[AnimTypeClass::From_Name(DAT_008399AC)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(0x600), -10, false);
 					TrailerTimer = 24;
@@ -179,7 +179,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 				Unknown50 = true;
 			}
 			if (MissionTimer.Progress() == 1.0) {
-				MissionState = (data->Type == Rule->CMisl.Type) ? 6 : 2;
+				MissionState = (data->Type == Rules->CMisl.Type) ? 6 : 2;
 				MissionTimer = data->TiltFrames;
 			}
 			break;
@@ -353,15 +353,15 @@ void RocketLocomotionClass::Detonate(void)
 	AircraftTypeClass const * type = ((AircraftClass *)LinkedTo)->Class;
 	RocketStruct const * data;
 	WarheadTypeClass const * warhead;
-	if (type == Rule->V3Rocket.Type) {
-		data = &Rule->V3Rocket;
-		warhead = IsElite ? Rule->V3EliteWarhead : Rule->V3Warhead;
-	} else if (type == Rule->CMisl.Type) {
-		data = &Rule->CMisl;
-		warhead = IsElite ? Rule->CMislEliteWarhead : Rule->CMislWarhead;
+	if (type == Rules->V3Rocket.Type) {
+		data = &Rules->V3Rocket;
+		warhead = IsElite ? Rules->V3EliteWarhead : Rules->V3Warhead;
+	} else if (type == Rules->CMisl.Type) {
+		data = &Rules->CMisl;
+		warhead = IsElite ? Rules->CMislEliteWarhead : Rules->CMislWarhead;
 	} else {
-		data = &Rule->DMisl;
-		warhead = IsElite ? Rule->DMislEliteWarhead : Rule->DMislWarhead;
+		data = &Rules->DMisl;
+		warhead = IsElite ? Rules->DMislEliteWarhead : Rules->DMislWarhead;
 	}
 	Coord coord = Position_At(data->BodyLength);
 	Cell cell = coord;
@@ -377,12 +377,12 @@ void STDMETHODCALLTYPE RocketLocomotionClass::Move_To(CoordStruct to)
 {
 	AircraftTypeClass const * type = ((AircraftClass *)LinkedTo)->Class;
 	RocketStruct const * data;
-	if (type == Rule->V3Rocket.Type) {
-		data = &Rule->V3Rocket;
-	} else if (type == Rule->CMisl.Type) {
-		data = &Rule->CMisl;
+	if (type == Rules->V3Rocket.Type) {
+		data = &Rules->V3Rocket;
+	} else if (type == Rules->CMisl.Type) {
+		data = &Rules->CMisl;
 	} else {
-		data = &Rule->DMisl;
+		data = &Rules->DMisl;
 	}
 	if (MovingDestination == COORD_NONE) {
 		if (data->PauseFrames != 0) {
@@ -435,12 +435,12 @@ Matrix3DStruct STDMETHODCALLTYPE RocketLocomotionClass::Draw_Matrix(int * key)
 		mtx.Rotate_Y(-CurrentPitch);
 		AircraftTypeClass const * type = ((AircraftClass *)LinkedTo)->Class;
 		RocketStruct const * data;
-		if (type == Rule->V3Rocket.Type) {
-			data = &Rule->V3Rocket;
-		} else if (type == Rule->CMisl.Type) {
-			data = &Rule->CMisl;
+		if (type == Rules->V3Rocket.Type) {
+			data = &Rules->V3Rocket;
+		} else if (type == Rules->CMisl.Type) {
+			data = &Rules->CMisl;
 		} else {
-			data = &Rule->DMisl;
+			data = &Rules->DMisl;
 		}
 		float final = data->PitchFinal * 1.5707963267948966;
 		if (key != NULL) {

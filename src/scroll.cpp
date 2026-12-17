@@ -369,7 +369,7 @@ void ScrollClass::Auto_Scroll(Point2D const & point)
 			} else {
 				Override_Mouse_Shape((MouseType)(MOUSE_N + control), false);
 
-				distance = int(_rate[rate] * Rule->ScrollMultiplier);
+				distance = int(_rate[rate] * Rules->ScrollMultiplier);
 				Scroll_Map(facing, distance, true);
 
 				if (Counter == 0 && player_scrolled) {

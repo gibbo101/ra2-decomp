@@ -169,8 +169,8 @@ void LogicClass::AI(void)
 	Scen->IsAmbientLightChanged = false;
 	Scen->IsCrateBeenPickedUp = false;
 
-	if (Rule->IsShroudGrow && Rule->ShroudRate != 0 && Scen->ShroudTimer == 0) {
-		Scen->ShroudTimer = TICKS_PER_MINUTE * Rule->ShroudRate;
+	if (Rules->IsShroudGrow && Rules->ShroudRate != 0 && Scen->ShroudTimer == 0) {
+		Scen->ShroudTimer = TICKS_PER_MINUTE * Rules->ShroudRate;
 		Map.Encroach_Shadow();
 	}
 
@@ -178,23 +178,23 @@ void LogicClass::AI(void)
 		Map.FUN_00578100();
 	}
 
-	if (Scen->Special.IsFogOfWar && Rule->FogRate != 0 && Scen->FogTimer == 0) {
-		Scen->FogTimer = TICKS_PER_MINUTE * Rule->FogRate;
+	if (Scen->Special.IsFogOfWar && Rules->FogRate != 0 && Scen->FogTimer == 0) {
+		Scen->FogTimer = TICKS_PER_MINUTE * Rules->FogRate;
 		Map.Encroach_Fog();
 	}
 
-	if (Scen->DesiredAmbientLight != Scen->CurrentAmbientLight && Rule->AmbientLightChangeRate != 0 && Scen->AmbientChangeTimer == 0) {
+	if (Scen->DesiredAmbientLight != Scen->CurrentAmbientLight && Rules->AmbientLightChangeRate != 0 && Scen->AmbientChangeTimer == 0) {
 		if (NukeFlash::IsFadingIn() || FUN_0053A120() || ChronoScreenEffect::Active()) {
 			Scen->AmbientChangeTimer = Scen->NukeAmbientChangeRate;
 		} else if (PsyDom::Active()) {
 			Scen->AmbientChangeTimer = Scen->DominatorAmbientChangeRate;
 		} else {
-			Scen->AmbientChangeTimer = TICKS_PER_MINUTE * Rule->AmbientLightChangeRate;
+			Scen->AmbientChangeTimer = TICKS_PER_MINUTE * Rules->AmbientLightChangeRate;
 		}
 
 		Scen->DesiredAmbientLight = MAX(Scen->DesiredAmbientLight, 0);
 
-		int value = 100.0 * Rule->AmbientLightChangeStep;
+		int value = 100.0 * Rules->AmbientLightChangeStep;
 
 		if (Scen->DesiredAmbientLight < Scen->CurrentAmbientLight) {
 			Scen->CurrentAmbientLight -= value;
@@ -273,13 +273,13 @@ void LogicClass::AI(void)
 // FUNCTION: GAMEMD 0x0055B720
 void LogicClass::Environment_AI(void)
 {
-	if (Rule->IsShroudGrow && Rule->ShroudRate != 0 && Scen->ShroudTimer == 0) {
-		Scen->ShroudTimer = TICKS_PER_MINUTE * Rule->ShroudRate;
+	if (Rules->IsShroudGrow && Rules->ShroudRate != 0 && Scen->ShroudTimer == 0) {
+		Scen->ShroudTimer = TICKS_PER_MINUTE * Rules->ShroudRate;
 		Map.Encroach_Shadow();
 	}
 
-	if (Scen->Special.IsFogOfWar && Rule->FogRate != 0 && Scen->FogTimer == 0) {
-		Scen->FogTimer = TICKS_PER_MINUTE * Rule->FogRate;
+	if (Scen->Special.IsFogOfWar && Rules->FogRate != 0 && Scen->FogTimer == 0) {
+		Scen->FogTimer = TICKS_PER_MINUTE * Rules->FogRate;
 		Map.Encroach_Fog();
 	}
 

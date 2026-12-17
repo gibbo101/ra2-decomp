@@ -113,24 +113,24 @@ void CaptureManagerClass::HandleOverload(void)
 		return;
 	}
 	int stage = 0;
-	while (ControlNodes.Count() > Rule->OverloadCount[stage]) {
-		if (stage >= Rule->OverloadCount.Count() - 1) break;
+	while (ControlNodes.Count() > Rules->OverloadCount[stage]) {
+		if (stage >= Rules->OverloadCount.Count() - 1) break;
 		++stage;
 	}
-	OverloadDamageDelay = Rule->OverloadFrames[stage];
-	int damage = Rule->OverloadDamage[stage];
+	OverloadDamageDelay = Rules->OverloadFrames[stage];
+	int damage = Rules->OverloadDamage[stage];
 	if (damage > 0) {
 		OverloadPipState = 10;
-		Owner->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false, false, NULL);
+		Owner->Take_Damage(damage, 0, Rules->C4Warhead, NULL, false, false, NULL);
 		if (!OverloadDeathSoundPlayed) {
-			VocClass::PlayAt(Rule->MasterMindOverloadDeathSound, Owner->PositionCoord, NULL);
+			VocClass::PlayAt(Rules->MasterMindOverloadDeathSound, Owner->PositionCoord, NULL);
 			OverloadDeathSoundPlayed = true;
 		}
 		for (int i = 0; i < 5; ++i) {
 			Coord where(Owner->PositionCoord.X + Random_Pick(-200, 200),
 				Owner->PositionCoord.Y + Random_Pick(-200, 200),
 				Owner->PositionCoord.Z + 100);
-			new ParticleSystemClass(Rule->DefaultSparkSystem, where);
+			new ParticleSystemClass(Rules->DefaultSparkSystem, where);
 		}
 		if (stage > 0 && Owner->IsActive) {
 			float rate = 0.015f;
@@ -201,7 +201,7 @@ bool CaptureManagerClass::CaptureUnit(AbstractClass * target)
 	node->OriginalOwner = previous;
 	ControlNodes.Add(node);
 	techno->MindControlledBy = Owner;
-	node->LinkDrawTimer = Rule->MindControlAttackLineFrames;
+	node->LinkDrawTimer = Rules->MindControlAttackLineFrames;
 
 	if (techno != NULL && techno->RTTI == RTTI_UNIT && ((techno->RTTI == RTTI_UNIT) ? (UnitClass *)techno : NULL)->Class->IsSimpleDeployer && techno->CurrentMission == MISSION_UNLOAD) {
 	} else if (techno->CurrentMission != MISSION_DECONSTRUCTION && techno->CurrentMission != MISSION_CONSTRUCTION) {
@@ -219,7 +219,7 @@ bool CaptureManagerClass::CaptureUnit(AbstractClass * target)
 		building = NULL;
 		ring = techno->Center_Coord() + Coord(0, 0, techno->Techno_Type_Class()->MindControlRingOffset);
 	}
-	AnimClass * anim = new AnimClass(Rule->ControlledAnimationType, ring, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+	AnimClass * anim = new AnimClass(Rules->ControlledAnimationType, ring, 0, 1, (ShapeFlags_Type)0x600, 0, false);
 	techno->MindControlRingAnim = anim;
 	if (anim != NULL) {
 		anim->Attach_To(techno);
@@ -259,8 +259,8 @@ bool CaptureManagerClass::FreeUnit(TechnoClass * techno)
 			int sound = techno->Techno_Type_Class()->MindClearedSound;
 			if (sound != -1) {
 				VocClass::PlayAt(techno->Techno_Type_Class()->MindClearedSound, techno->PositionCoord);
-			} else if (Rule->MindClearedSound != -1) {
-				VocClass::PlayAt(Rule->MindClearedSound, techno->PositionCoord);
+			} else if (Rules->MindClearedSound != -1) {
+				VocClass::PlayAt(Rules->MindClearedSound, techno->PositionCoord);
 			}
 			techno->Captured(node->OriginalOwner, true);
 			DecideUnitFate(techno);
@@ -412,18 +412,18 @@ void CaptureManagerClass::DecideUnitFate(TechnoClass * techno)
 	int decision = 0;
 	int reason;
 	TypeList<int> * list;
-	if (Owner->House->Available_Money() < Rule->AICaptureLowMoneyMark) {
+	if (Owner->House->Available_Money() < Rules->AICaptureLowMoneyMark) {
 		reason = 0;
-		list = &Rule->AICaptureLowMoney;
+		list = &Rules->AICaptureLowMoney;
 	} else if (Owner->House->Power_Fraction() < 1.0) {
 		reason = 1;
-		list = &Rule->AICaptureLowPower;
-	} else if ((float)techno->Strength / techno->Techno_Type_Class()->MaxStrength < Rule->AICaptureWoundedMark) {
+		list = &Rules->AICaptureLowPower;
+	} else if ((float)techno->Strength / techno->Techno_Type_Class()->MaxStrength < Rules->AICaptureWoundedMark) {
 		reason = 2;
-		list = &Rule->AICaptureWounded;
+		list = &Rules->AICaptureWounded;
 	} else {
 		reason = 3;
-		list = &Rule->AICaptureNormal;
+		list = &Rules->AICaptureNormal;
 	}
 
 	int roll = Scen->RandomNumber(1, 100);

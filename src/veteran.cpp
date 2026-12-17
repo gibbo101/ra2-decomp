@@ -56,8 +56,8 @@ VeterancyClass::~VeterancyClass(void)
 // FUNCTION: GAMEMD 0x0074FF50
 void VeterancyClass::Made_A_Kill(int cost, int value)
 {
-	Experience += value / (cost * Rule->VeteranRatio);
-	Experience = MIN(Experience, Rule->VeteranCap);
+	Experience += value / (cost * Rules->VeteranRatio);
+	Experience = MIN(Experience, Rules->VeteranCap);
 }
 
 // FUNCTION: GAMEMD 0x0074FF90

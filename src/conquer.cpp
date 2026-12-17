@@ -632,9 +632,9 @@ void IPX_Call_Back(void)
 								(wchar_t *)Session.GPacket.Message.Buf,
 								Session.Color_Index_To_Scheme(Session.GPacket.Message.Color),
 								(TextPrintType)(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW),
-								int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+								int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 
-							VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+							VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 
 							Map.Flag_To_Redraw(GS_REDRAW_ALL);
 

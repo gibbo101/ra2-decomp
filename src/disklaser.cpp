@@ -197,8 +197,8 @@ void DiskLaserClass::AI(void)
 		Point2D const & pd = DrawCoords[id];
 		Coord a = fire + pa;
 		Coord c = fire + pc;
-		if (Progress == 0 && Rule->DiskLaserChargeUp != -1) {
-			VocClass::PlayAt(Rule->DiskLaserChargeUp, a);
+		if (Progress == 0 && Rules->DiskLaserChargeUp != -1) {
+			VocClass::PlayAt(Rules->DiskLaserChargeUp, a);
 		}
 		new LaserDrawClass(a, c, 0, true, *inner, *outer, *spread, duration, false, true, 1.0f, 0.5f);
 		a = fire + pb;

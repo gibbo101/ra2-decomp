@@ -63,7 +63,7 @@ JumpjetLocomotionClass::JumpjetLocomotionClass(void) :
 	HeadToCoord(COORD_NONE),
 	IsMoving(false),
 	CurrentState(GROUNDED),
-	Facing(Rule->JumpjetTurnRate),
+	Facing(Rules->JumpjetTurnRate),
 	CurrentSpeed(0.0),
 	TargetSpeed(0.0),
 	FlightLevel(0),
@@ -224,7 +224,7 @@ void STDMETHODCALLTYPE JumpjetLocomotionClass::Stop_Moving(void)
 			Move_To(nearby_coord);
 		} else {
 			if (LinkedTo->Strength > 0) {
-				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true);
+				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rules->C4Warhead, NULL, true, true);
 				HeadToCoord = COORD_NONE;
 			}
 		}
@@ -599,8 +599,8 @@ void JumpjetLocomotionClass::Process_Descent(void)
 
 	FootClass * foot = LinkedTo;
 	if (foot != NULL && foot->Fetch_RTTI() == RTTI_UNIT && ((UnitClass *)foot)->Class->IsSimpleDeployer && !LinkedTo->IsAttackedByLocomotor) {
-		if (Facing.Current() != DirType((Dir256)Rule->DeployDir)) {
-			Facing.Set_Desired(DirType((Dir256)Rule->DeployDir));
+		if (Facing.Current() != DirType((Dir256)Rules->DeployDir)) {
+			Facing.Set_Desired(DirType((Dir256)Rules->DeployDir));
 		}
 	}
 
@@ -730,11 +730,11 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 						landed = true;
 					} else {
 						if (LinkedTo->BeingManipulatedBy != NULL) {
-							obj->Take_Damage(obj->Strength, 0, Rule->CrushWarhead, LinkedTo->BeingManipulatedBy, true, false, NULL);
+							obj->Take_Damage(obj->Strength, 0, Rules->CrushWarhead, LinkedTo->BeingManipulatedBy, true, false, NULL);
 						} else if (LinkedTo->ChronoWarpedByHouse != NULL) {
-							obj->Take_Damage(obj->Strength, 0, Rule->CrushWarhead, LinkedTo, true, false, LinkedTo->ChronoWarpedByHouse);
+							obj->Take_Damage(obj->Strength, 0, Rules->CrushWarhead, LinkedTo, true, false, LinkedTo->ChronoWarpedByHouse);
 						} else {
-							obj->Take_Damage(obj->Strength, 0, Rule->CrushWarhead, LinkedTo, true, false, NULL);
+							obj->Take_Damage(obj->Strength, 0, Rules->CrushWarhead, LinkedTo, true, false, NULL);
 						}
 						landed = true;
 					}

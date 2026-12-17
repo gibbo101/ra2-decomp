@@ -262,7 +262,7 @@ void ParasiteClass::UpdateSquid(void)
 		case 4:
 		{
 			Victim->AngleRotatedSideways = 0;
-			int count = Rule->SplashList.Count();
+			int count = Rules->SplashList.Count();
 			double rad = -Victim->PrimaryFacing.Current().As_Radian();
 			double cosine = fastmath::cos(rad);
 			double sine = fastmath::sin(rad);
@@ -275,7 +275,7 @@ void ParasiteClass::UpdateSquid(void)
 				int ox = (int)(dx * cosine - dy * sine);
 				int oy = (int)(dx * sine + dy * cosine);
 				Coord splash = coord + Coord(ox, oy, 0);
-				new AnimClass(Rule->SplashList[Scen->RandomNumber(0, count - 1)], splash, 2, 1, ShapeFlags_Type(0x600), -10, false);
+				new AnimClass(Rules->SplashList[Scen->RandomNumber(0, count - 1)], splash, 2, 1, ShapeFlags_Type(0x600), -10, false);
 			}
 			if (warhead->Culling && (Victim->GetHealthStatus() == HEALTH_RED || (Victim->GetHealthStatus() == HEALTH_YELLOW && Owner->Veterancy.Is_Elite()))) {
 				if (Owner->Techno_Type_Class()->IsTrainable) {
@@ -335,7 +335,7 @@ void FootClass::CreateWakes(Coord coords)
 		int ox = (int)(dx * cosine - dy * sine);
 		int oy = (int)(dx * sine + dy * cosine);
 		Coord wake = coords + Coord(ox, oy, 0);
-		new AnimClass(Rule->Wake, wake, 0, 1, ShapeFlags_Type(0x600), 0, false);
+		new AnimClass(Rules->Wake, wake, 0, 1, ShapeFlags_Type(0x600), 0, false);
 	}
 }
 
@@ -362,7 +362,7 @@ void ParasiteClass::AI(void)
 		damage = Victim->Strength;
 		Victim->Take_Damage(damage, 0, warhead, Owner, true, true, NULL);
 	} else {
-		new ParticleSystemClass(Rule->DefaultSparkSystem, coord, NULL, NULL, COORD_NONE, NULL);
+		new ParticleSystemClass(Rules->DefaultSparkSystem, coord, NULL, NULL, COORD_NONE, NULL);
 		DirType dir = Victim->PrimaryFacing.Current();
 		if (weapon->Anim.Count() != 0) {
 			AnimTypeClass const * type = weapon->Anim[dir.As_Dir8()];

@@ -666,15 +666,15 @@ bool TActionClass::TAction_FORCE_END(HouseClass * , ObjectClass * , TriggerClass
 bool TActionClass::TAction_DAMAGE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	int damage = 100;
-	Explosion_Damage(Waypoint_As_Coord(), damage, NULL, Rule->C4Warhead, true, NULL);
+	Explosion_Damage(Waypoint_As_Coord(), damage, NULL, Rules->C4Warhead, true, NULL);
 	damage = 100;
-	Explosion_Damage(Waypoint_As_Coord() + Coord(CELL_LEPTON_W/3, CELL_LEPTON_H/3, 0), damage, NULL, Rule->C4Warhead, true, NULL);
+	Explosion_Damage(Waypoint_As_Coord() + Coord(CELL_LEPTON_W/3, CELL_LEPTON_H/3, 0), damage, NULL, Rules->C4Warhead, true, NULL);
 	damage = 100;
-	Explosion_Damage(Waypoint_As_Coord() + Coord(-CELL_LEPTON_W/3, CELL_LEPTON_H/3, 0), damage, NULL, Rule->C4Warhead, true, NULL);
+	Explosion_Damage(Waypoint_As_Coord() + Coord(-CELL_LEPTON_W/3, CELL_LEPTON_H/3, 0), damage, NULL, Rules->C4Warhead, true, NULL);
 	damage = 100;
-	Explosion_Damage(Waypoint_As_Coord() + Coord(CELL_LEPTON_W/3, -CELL_LEPTON_H/3, 0), damage, NULL, Rule->C4Warhead, true, NULL);
+	Explosion_Damage(Waypoint_As_Coord() + Coord(CELL_LEPTON_W/3, -CELL_LEPTON_H/3, 0), damage, NULL, Rules->C4Warhead, true, NULL);
 	damage = 100;
-	Explosion_Damage(Waypoint_As_Coord() + Coord(-CELL_LEPTON_W/3, -CELL_LEPTON_H/3, 0), damage, NULL, Rule->C4Warhead, true, NULL);
+	Explosion_Damage(Waypoint_As_Coord() + Coord(-CELL_LEPTON_W/3, -CELL_LEPTON_H/3, 0), damage, NULL, Rules->C4Warhead, true, NULL);
 
 	if (Scen->Is_Valid_Waypoint(Data.Value)) {
 		Cell cell = Scen->Get_Waypoint_Cell(Data.Value);
@@ -694,7 +694,7 @@ bool TActionClass::TAction_DAMAGE(HouseClass * , ObjectClass * , TriggerClass * 
 // FUNCTION: GAMEMD 0x006E0790
 bool TActionClass::TAction_LIGHT_SMALL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	WarheadTypeClass const * warhead = Rule->C4Warhead;
+	WarheadTypeClass const * warhead = Rules->C4Warhead;
 	Combat_Lighting(Waypoint_As_Coord(), 50, warhead, false, 0);
 	return(true);
 }
@@ -702,7 +702,7 @@ bool TActionClass::TAction_LIGHT_SMALL(HouseClass * , ObjectClass * , TriggerCla
 // FUNCTION: GAMEMD 0x006E07F0
 bool TActionClass::TAction_LIGHT_MEDIUM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	WarheadTypeClass const * warhead = Rule->C4Warhead;
+	WarheadTypeClass const * warhead = Rules->C4Warhead;
 	Combat_Lighting(Waypoint_As_Coord(), 100, warhead, false, 0);
 	return(true);
 }
@@ -710,7 +710,7 @@ bool TActionClass::TAction_LIGHT_MEDIUM(HouseClass * , ObjectClass * , TriggerCl
 // FUNCTION: GAMEMD 0x006E0850
 bool TActionClass::TAction_LIGHT_LARGE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	WarheadTypeClass const * warhead = Rule->C4Warhead;
+	WarheadTypeClass const * warhead = Rules->C4Warhead;
 	Combat_Lighting(Waypoint_As_Coord(), 300, warhead, false, 0);
 	return(true);
 }
@@ -878,7 +878,7 @@ bool TActionClass::TAction_TEXT_TRIGGER(HouseClass * , ObjectClass * , TriggerCl
 	int side = Scen->PlayerSideIndex;
 	int scheme = Session.Color_Index_To_Scheme(side == 0 ? 2 : (side == 1 ? 1 : 5));
 	if (label != NULL) {
-		Session.Messages.Add_Message(NULL, 0, StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\TAction.CPP", 1766), scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+		Session.Messages.Add_Message(NULL, 0, StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\TAction.CPP", 1766), scheme, TextPrintType(0x4046), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 	}
 	return(true);
 }
@@ -965,11 +965,11 @@ bool TActionClass::TAction_REVEAL_SOME(HouseClass * , ObjectClass * , TriggerCla
 		int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
 		{
 			Coord c1 = Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-			Map.RevealArea2(&c1, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, false);
+			Map.RevealArea2(&c1, Rules->RevealTriggerRadius, PlayerPtr, false, false, false, true, false);
 		}
 		{
 			Coord c2 = Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-			Map.RevealArea2(&c2, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, true);
+			Map.RevealArea2(&c2, Rules->RevealTriggerRadius, PlayerPtr, false, false, false, true, true);
 		}
 	}
 	return(true);
@@ -1198,7 +1198,7 @@ bool TActionClass::TAction_REVEAL_AROUND_WAYPOINT(HouseClass * , ObjectClass * ,
 	if (!PlayerPtr->IsVisionary) {
 		Cell waypoint = Scen->Get_Waypoint_Cell(Data.Value);
 		int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
-		Map.Shroud_Gap_Area(Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H), Rule->RevealTriggerRadius);
+		Map.Shroud_Gap_Area(Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H), Rules->RevealTriggerRadius);
 		Map.FUN_00578100();
 	}
 	return(true);
@@ -1253,7 +1253,7 @@ bool TActionClass::TAction_DZ(HouseClass * , ObjectClass * , TriggerClass * , Ce
 		coord.Z += BRIDGE_LEPTON_HEIGHT;
 	}
 
-	AnimClass * anim = new AnimClass(Rule->FlareAnim, coord);
+	AnimClass * anim = new AnimClass(Rules->FlareAnim, coord);
 	anim->IsInert = true;
 	return(true);
 }
@@ -1363,7 +1363,7 @@ bool TActionClass::TAction_DESTROY_OBJECT(HouseClass * , ObjectClass * , Trigger
 			TechnoClass * techno = Technos[index];
 			if (techno->Strength > 0 && techno->IsActive && techno->IsDown && !techno->IsInLimbo && techno->Tag != NULL && techno->Tag->Is_Trigger_Attached(trig)) {
 				int damage = techno->Strength;
-				techno->Take_Damage(damage, 0, Rule->C4Warhead, 0, true);
+				techno->Take_Damage(damage, 0, Rules->C4Warhead, 0, true);
 				any = true;
 				process = true;
 				index--;
@@ -1472,7 +1472,7 @@ bool TActionClass::TAction_ION_STORM_START(HouseClass * , ObjectClass * , Trigge
 	if (IonStormClass::Is_Ion_Storm_Active()) {
 		return(false);
 	}
-	IonStormClass::Ion_Storm_Begin(Data.Value, Rule->LightningDeferment, CELL_NONE, NULL);
+	IonStormClass::Ion_Storm_Begin(Data.Value, Rules->LightningDeferment, CELL_NONE, NULL);
 	return(true);
 }
 
@@ -1550,7 +1550,7 @@ bool TActionClass::TAction_CENTER_ON_BASE(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2860
 bool TActionClass::TAction_ZOOM_IN(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	TacticalMap->ZoomFactor = Rule->ZoomInFactor;
+	TacticalMap->ZoomFactor = Rules->ZoomInFactor;
 	UserInputLocked = true;
 	Keyboard->Clear();
 
@@ -1733,14 +1733,14 @@ bool TActionClass::TAction_METEOR_SHOWER(HouseClass * , ObjectClass * , TriggerC
 // FUNCTION: GAMEMD 0x006E2E20
 bool TActionClass::TAction_SET_AMBIENT_STEP(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Rule->AmbientLightChangeStep = (double)Data.Float;
+	Rules->AmbientLightChangeStep = (double)Data.Float;
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x006E2E40
 bool TActionClass::TAction_SET_AMBIENT_RATE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Rule->AmbientLightChangeRate = (double)Data.Float;
+	Rules->AmbientLightChangeRate = (double)Data.Float;
 	return(true);
 }
 
@@ -1948,7 +1948,7 @@ bool TActionClass::TAction_LIGHTNING_STORM(HouseClass * house, ObjectClass * , T
 	}
 	Cell cell = coord.As_Cell();
 	if (!IonStormClass::Is_Ion_Storm_Active()) {
-		IonStormClass::Ion_Storm_Begin(Rule->LightningStormDuration, Rule->LightningDeferment, cell, house);
+		IonStormClass::Ion_Storm_Begin(Rules->LightningStormDuration, Rules->LightningDeferment, cell, house);
 		return(true);
 	}
 	return(false);
@@ -1962,14 +1962,14 @@ bool TActionClass::TAction_IRON_CURTAIN(HouseClass *, ObjectClass *, TriggerClas
 	Cell cell;
 	Cell center = Scen->Get_Waypoint_Cell(EffectLocation);
 	Coord coord = Map[center].Center_Coord();
-	new AnimClass(Rule->IronCurtainInvokeAnim, coord + Coord(0, 0, 5));
+	new AnimClass(Rules->IronCurtainInvokeAnim, coord + Coord(0, 0, 5));
 	int count = MapClass::RadiusCount[1];
 	for (int index = 0; index < count; index++) {
 		Cell const & offset = Unsorted::OffsetsByRadius[index];
 		cell = TPoint2D<short>(center.X + offset.X, center.Y + offset.Y);
 		ObjectClass * object = Map[cell].Cell_Occupier();
 		while (object != NULL) {
-			object->IronCurtain(Rule->IronCurtainDuration, NULL, false);
+			object->IronCurtain(Rules->IronCurtainDuration, NULL, false);
 			object = object->Next;
 		}
 	}

@@ -8,7 +8,7 @@
 #include "geometry.h"
 #include "_rules.h"
 
-RulesClass * Rule;
+RulesClass * Rules;
 
 CCINIClass * RuleINI;
 
@@ -40,10 +40,10 @@ CCINIClass * RuleINI;
 // _$E46
 
 CCINIClass ArtINI;
-CCINIClass UIMDINI;
+CCINIClass UIINI;
 CCINIClass AIINI;
-CCINIClass DAT_00887058;
-CCINIClass RA2MDINI;
+CCINIClass EditorINI;
+CCINIClass SettingsINI;
 
 // SYNTHETIC: GAMEMD 0x0040DFB0 SYMBOL
 // _$E51

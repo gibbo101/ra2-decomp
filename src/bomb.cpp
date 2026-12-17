@@ -74,7 +74,7 @@ BombClass::BombClass(void) :
 	Target = NULL;
 	Harmless = false;
 	Audio.Init();
-	TickSound = Rule->BombTickingSound;
+	TickSound = Rules->BombTickingSound;
 	Bombs.Add(this);
 }
 
@@ -104,8 +104,8 @@ void BombClass::Detonate(void)
 			Target->BombVisible = false;
 			Harmless = true;
 			Coord coord = Target->Position;
-			Explosion_Damage(coord, Rule->IvanDamage, Owner, Rule->IvanWarhead, true, NULL);
-			new AnimClass(Combat_Anim(Rule->IvanDamage, Rule->IvanWarhead, Map[Cell(coord)].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord));
+			Explosion_Damage(coord, Rules->IvanDamage, Owner, Rules->IvanWarhead, true, NULL);
+			new AnimClass(Combat_Anim(Rules->IvanDamage, Rules->IvanWarhead, Map[Cell(coord)].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord));
 			if (Target != NULL && Target->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)Target)->Class->IsBridgeRepairHut) {
 				bool found = false;
 				for (int y = -2; y < 3; y++) {
@@ -157,8 +157,8 @@ BOOL BombClass::Is_Death_Bomb(void) const
 int BombClass::Get_Current_Flicker_Frame(void) const
 {
 	if (DeathBomb == 1) return(12);
-	int rate = Rule->IvanIconFlickerRate;
-	int stage = (::Frame - PlantingFrame) / (Rule->IvanTimedDelay / 6);
+	int rate = Rules->IvanIconFlickerRate;
+	int stage = (::Frame - PlantingFrame) / (Rules->IvanTimedDelay / 6);
 	stage *= 2;
 	if (::Frame % (rate * 2) >= rate) stage++;
 	if (stage >= 12) stage = 11;
@@ -289,14 +289,14 @@ void BombListClass::Plant(TechnoClass * source, ObjectClass * target)
 			bomb->Owner = source;
 			bomb->Target = target;
 			bomb->PlantingFrame = ::Frame;
-			bomb->DetonationFrame = Rule->IvanTimedDelay + bomb->PlantingFrame;
+			bomb->DetonationFrame = Rules->IvanTimedDelay + bomb->PlantingFrame;
 			bomb->DeathBomb = false;
 			target->AttachedBomb = bomb;
 			Bombs.Add(bomb);
 			UpdateDelay = 1;
-			if (Rule->BombAttachSound != -1 && source->House->Is_Player_Control()) {
+			if (Rules->BombAttachSound != -1 && source->House->Is_Player_Control()) {
 				Coord coord = target->Position;
-				VocClass::PlayAt(Rule->BombAttachSound, coord, NULL);
+				VocClass::PlayAt(Rules->BombAttachSound, coord, NULL);
 			}
 		}
 	}

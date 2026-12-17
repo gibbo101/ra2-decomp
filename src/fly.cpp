@@ -235,7 +235,7 @@ void STDMETHODCALLTYPE FlyLocomotionClass::Stop_Moving(void)
 		FootClass * foot = LinkedTo;
 		if (foot != NULL && foot->Fetch_RTTI() == RTTI_AIRCRAFT) {
 			if (cell == CELL_NONE) {
-				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true, false);
+				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rules->C4Warhead, NULL, true, true, false);
 				DestinationCoord = COORD_NONE;
 			} else {
 				AbstractClass * target;
@@ -262,7 +262,7 @@ void STDMETHODCALLTYPE FlyLocomotionClass::Stop_Moving(void)
 				}
 			} else {
 				if (LinkedTo->Strength > 0) {
-					LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true, false);
+					LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rules->C4Warhead, NULL, true, true, false);
 					DestinationCoord = COORD_NONE;
 				}
 			}
@@ -411,10 +411,10 @@ void FlyLocomotionClass::Movement_AI(void)
 				int voc;
 				if (Map[cell].Land_Type() != LAND_WATER) {
 					voc = LinkedTo->TClass->ImpactLandSound;
-					if (voc == -1) voc = Rule->ImpactLandSound;
+					if (voc == -1) voc = Rules->ImpactLandSound;
 				} else {
 					voc = LinkedTo->TClass->ImpactWaterSound;
-					if (voc == -1) voc = Rule->ImpactWaterSound;
+					if (voc == -1) voc = Rules->ImpactWaterSound;
 				}
 				if (voc != -1) {
 					VocClass::PlayAt(voc, LinkedTo->PositionCoord, NULL);
@@ -422,12 +422,12 @@ void FlyLocomotionClass::Movement_AI(void)
 				LinkedTo->Delete_Me();
 				return;
 			} else {
-				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true, false);
+				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rules->C4Warhead, NULL, true, true, false);
 				anim_cell = newcoord.As_Cell();
 
-				new AnimClass(Combat_Anim(damage, Rule->C4Warhead, Map[anim_cell].Land_Type(), coord), newcoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(newcoord));
-				Combat_Lighting(newcoord, damage, Rule->C4Warhead, false);
-				Explosion_Damage(newcoord, damage, NULL, Rule->C4Warhead, true);
+				new AnimClass(Combat_Anim(damage, Rules->C4Warhead, Map[anim_cell].Land_Type(), coord), newcoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(newcoord));
+				Combat_Lighting(newcoord, damage, Rules->C4Warhead, false);
+				Explosion_Damage(newcoord, damage, NULL, Rules->C4Warhead, true);
 			}
 			return;
 		}
@@ -746,7 +746,7 @@ bool FlyLocomotionClass::Process_Landing(void)
 	}
 
 	if (!ok) {
-		LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true, false);
+		LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rules->C4Warhead, NULL, true, true, false);
 		DestinationCoord = COORD_NONE;
 		bool result = false;
 		return(result);

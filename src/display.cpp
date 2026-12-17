@@ -2607,7 +2607,7 @@ void DisplayClass::Reveal_Technos(bool units_only, bool is_fog)
 						tech->CreateGap();
 					}
 				}
-			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rule->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
+			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rules->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
 				tech->UpdateSight(false, is_fog, false, NULL, 0);
 				Coord c = tech->Position;
 					Map.RevealArea3(c, 0, tech->LastSightRange + 3, 0);
@@ -2638,7 +2638,7 @@ void DisplayClass::Update_Technos_Visibility(bool units_only, bool is_fog)
 						tech->DestroyGap();
 					}
 				}
-			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rule->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
+			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rules->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
 				tech->vt_entry_48C(false, is_fog, false, NULL);
 			} else if (tech->Techno_Type_Class()->GapGenerator) {
 				tech->DestroyGap();
@@ -2660,7 +2660,7 @@ void DisplayClass::All_To_Look(bool units_only, bool is_fog)
 				if (tech->IsDiscoveredByPlayer) {
 					tech->Look(false, is_fog);
 				}
-			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rule->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
+			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rules->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
 				tech->Look(is_fog, false);
 			}
 		}
@@ -2678,7 +2678,7 @@ void DisplayClass::Constrained_Look(Coord const & center, LEPTON distance)
 					tech->Look();
 				}
 			} else {
-				if (tech->Fetch_RTTI() == RTTI_BUILDING && Rule->IsAllyReveal && tech->House->Is_Ally(PlayerPtr) &&
+				if (tech->Fetch_RTTI() == RTTI_BUILDING && Rules->IsAllyReveal && tech->House->Is_Ally(PlayerPtr) &&
 					Distance(tech->Center_Coord(), center) <= (tech->Techno_Type_Class()->SightRange * CELL_LEPTON_W) + distance) {
 					tech->Look();
 				}

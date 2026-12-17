@@ -788,7 +788,7 @@ void __fastcall ViewHTML(const char * name, int no_ask)
 	}
 }
 
-extern CCINIClass RA2MDINI;
+extern CCINIClass SettingsINI;
 int g_AllowPage;
 int g_AllowFind;
 int g_LangFilter;
@@ -801,15 +801,15 @@ void __fastcall Update_Observer_Buttons(HWND dialog);
 // FUNCTION: GAMEMD 0x0077DED0
 void Read_WOL_Settings(void)
 {
-	g_AllowPage = RA2MDINI.Get_Int("WOnline", "AllowPage", 1);
-	g_AllowFind = RA2MDINI.Get_Int("WOnline", "AllowFind", 1);
-	g_LangFilter = RA2MDINI.Get_Int("WOnline", "LangFilter", 1);
-	g_LobbyMusic = RA2MDINI.Get_Int("WOnline", "LobMusic", 1);
-	g_ShowAllChannels = RA2MDINI.Get_Int("WOnline", "ShowAll", 1);
-	DAT_00B779DC = RA2MDINI.Get_Int("WOnline", "DisplayAsian", 1);
-	DAT_00B779C0 = RA2MDINI.Get_Int("WOnline", "DisplayLatin", 1);
-	DAT_00B76AF0 = RA2MDINI.Get_Bool("WOnline", "DisplayBuddies", false);
-	DAT_00B73AD0 = RA2MDINI.Get_Bool("WOnline", "DisplayClan", false);
+	g_AllowPage = SettingsINI.Get_Int("WOnline", "AllowPage", 1);
+	g_AllowFind = SettingsINI.Get_Int("WOnline", "AllowFind", 1);
+	g_LangFilter = SettingsINI.Get_Int("WOnline", "LangFilter", 1);
+	g_LobbyMusic = SettingsINI.Get_Int("WOnline", "LobMusic", 1);
+	g_ShowAllChannels = SettingsINI.Get_Int("WOnline", "ShowAll", 1);
+	DAT_00B779DC = SettingsINI.Get_Int("WOnline", "DisplayAsian", 1);
+	DAT_00B779C0 = SettingsINI.Get_Int("WOnline", "DisplayLatin", 1);
+	DAT_00B76AF0 = SettingsINI.Get_Bool("WOnline", "DisplayBuddies", false);
+	DAT_00B73AD0 = SettingsINI.Get_Bool("WOnline", "DisplayClan", false);
 	Load_Observer_Mode();
 }
 
@@ -817,16 +817,16 @@ void Read_WOL_Settings(void)
 void Write_WOL_Settings(void)
 {
 	RawFileClass file("RA2MD.INI");
-	RA2MDINI.Put_Int("WOnline", "AllowPage", g_AllowPage);
-	RA2MDINI.Put_Int("WOnline", "AllowFind", g_AllowFind);
-	RA2MDINI.Put_Int("WOnline", "LangFilter", g_LangFilter);
-	RA2MDINI.Put_Int("WOnline", "LobMusic", g_LobbyMusic);
-	RA2MDINI.Put_Int("WOnline", "ShowAll", g_ShowAllChannels);
-	RA2MDINI.Put_Int("WOnline", "DisplayAsian", DAT_00B779DC);
-	RA2MDINI.Put_Int("WOnline", "DisplayLatin", DAT_00B779C0);
-	RA2MDINI.Put_Bool("WOnline", "DisplayBuddies", DAT_00B76AF0);
-	RA2MDINI.Put_Bool("WOnline", "DisplayClan", DAT_00B73AD0);
-	RA2MDINI.Save(file, false);
+	SettingsINI.Put_Int("WOnline", "AllowPage", g_AllowPage);
+	SettingsINI.Put_Int("WOnline", "AllowFind", g_AllowFind);
+	SettingsINI.Put_Int("WOnline", "LangFilter", g_LangFilter);
+	SettingsINI.Put_Int("WOnline", "LobMusic", g_LobbyMusic);
+	SettingsINI.Put_Int("WOnline", "ShowAll", g_ShowAllChannels);
+	SettingsINI.Put_Int("WOnline", "DisplayAsian", DAT_00B779DC);
+	SettingsINI.Put_Int("WOnline", "DisplayLatin", DAT_00B779C0);
+	SettingsINI.Put_Bool("WOnline", "DisplayBuddies", DAT_00B76AF0);
+	SettingsINI.Put_Bool("WOnline", "DisplayClan", DAT_00B73AD0);
+	SettingsINI.Save(file, false);
 	Write_Observer_Mode();
 }
 
@@ -4481,7 +4481,7 @@ public:
 			}
 		} else {
 			if (g_CurrentChannel.type == 41) {
-				VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, 0x2000, 0);
+				VocClass::PlayGlobal(Rules->PlayerJoined, 1.0f, 0x2000, 0);
 			}
 			if (channel->type != 0 && (g_GameStartRequested || g_GameStarted != 0 || g_StartGameReceived)) {
 				g_pChat->RequestUserKick(user);
@@ -5353,8 +5353,8 @@ public:
 			wchar_t message[256];
 			swprintf(message, L"(%hs) %s", user->name, wide.get());
 			int scheme = GadgetClass::Get_Color_Scheme();
-			Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
-			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_HOW_TO_REPLY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1F82), scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+			Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
+			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_HOW_TO_REPLY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1F82), scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 			Map.Flag_To_Redraw(GS_REDRAW_DIRTY);
 			SMessagePrintf(ColorPaged, L"(%hs) %s", user->name, wide.get());
 			DAT_00B76478 = 300;
@@ -5385,7 +5385,7 @@ public:
 		if (DAT_00B77E40) {
 			g_pChat->RequestPrivateUnicodeMessage(user, DAT_00B76230.get());
 		}
-		VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 		return 0;
 	}
 
@@ -5411,7 +5411,7 @@ public:
 			wchar_t message[256];
 			swprintf(message, L"(%hs) %s", user->name, text);
 			int scheme = GadgetClass::Get_Color_Scheme();
-			Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+			Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 			Map.Flag_To_Redraw(GS_REDRAW_DIRTY);
 			SMessagePrintf(ColorPaged, L"(%hs) %s", user->name, text);
 		} else {
@@ -5439,7 +5439,7 @@ public:
 		if (DAT_00B77E40) {
 			g_pChat->RequestPrivateUnicodeMessage(user, DAT_00B76230.get());
 		}
-		VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 		return 0;
 	}
 
@@ -5472,7 +5472,7 @@ public:
 		}
 		if (Session.Is_In_Game()) {
 			int scheme = GadgetClass::Get_Color_Scheme();
-			Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+			Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 		}
 		return 0;
 	}
@@ -5638,7 +5638,7 @@ public:
 				int color = GadgetClass::Get_Color_Scheme();
 				Session.Messages.Add_Message(
 					0, 0, text, color, TextPrintType(0x16),
-					(int)(Rule->MessageDelay * 900.0), false);
+					(int)(Rules->MessageDelay * 900.0), false);
 			}
 			DAT_00B76E28[0] = 0;
 			return 0;
@@ -5671,7 +5671,7 @@ public:
 				message[0] = 0;
 				swprintf(message, StringTable::LoadString("TXT_WOL_CONNLOST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x210C));
 				int scheme = GadgetClass::Get_Color_Scheme();
-				Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 				Map.Flag_To_Redraw(GS_REDRAW_DIRTY);
 				g_ConnectionLost = 1;
 				g_ChannelCount = 0;
@@ -6285,7 +6285,7 @@ void __fastcall Handle_User_Leave(User *user)
 {
 	stricmp(g_NickName.get(), (char *)user->name);
 	if (g_CurrentChannel.type != 0) {
-		VocClass::PlayGlobal(Rule->PlayerLeft, 1.0f, 0x2000, 0);
+		VocClass::PlayGlobal(Rules->PlayerLeft, 1.0f, 0x2000, 0);
 	}
 	if (user->flags & 0x8000) {
 		DebugString("Local user leaving channel\n");
@@ -8030,7 +8030,7 @@ int __fastcall Parse_Online_Command(wchar_t * input)
 			}
 			if (Session.Is_In_Game()) {
 				int scheme = GadgetClass::Get_Color_Scheme();
-				Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 			}
 			result = 1;
 		}
@@ -8091,7 +8091,7 @@ int __fastcall Parse_Page_Command(wchar_t * input)
 				result = 1;
 			} else {
 				int scheme = GadgetClass::Get_Color_Scheme();
-				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_OBSERVER_CANT_PAGE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2ECA), scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_OBSERVER_CANT_PAGE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2ECA), scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 				result = 2;
 			}
 		}
@@ -8165,13 +8165,13 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 				}
 				if (Session.Is_In_Game()) {
 					int scheme = GadgetClass::Get_Color_Scheme();
-					Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+					Session.Messages.Add_Message(NULL, 0, message, scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 				}
 				result = 2;
 			}
 		} else {
 			int scheme = GadgetClass::Get_Color_Scheme();
-			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_OBSERVER_CANT_PAGE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2F2A), scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_OBSERVER_CANT_PAGE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2F2A), scheme, TextPrintType(0x16), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 			result = 2;
 		}
 		delete copy;

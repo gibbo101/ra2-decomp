@@ -110,11 +110,11 @@ void CreditClass::Graphic_Logic(bool forced)
 			int color = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C);
 			Fancy_Text_Print_Wide(Format_Time(Current), SidebarSurface, &SidebarSurface->Get_Rect(), &Point2D(xx, 2), color, TBLACK, TextPrintType(flags));
 		} else {
-			if (IsAudible && Rule->CreditTicks.Count() >= 2) {
+			if (IsAudible && Rules->CreditTicks.Count() >= 2) {
 				if (IsUp) {
-					VocClass::PlayGlobal(Rule->CreditTicks[0], .5f, 0x2000);
+					VocClass::PlayGlobal(Rules->CreditTicks[0], .5f, 0x2000);
 				} else {
-					VocClass::PlayGlobal(Rule->CreditTicks[1], .5f, 0x2000);
+					VocClass::PlayGlobal(Rules->CreditTicks[1], .5f, 0x2000);
 				}
 			}
 

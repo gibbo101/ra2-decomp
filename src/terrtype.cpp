@@ -193,7 +193,7 @@ bool TerrainTypeClass::Read_INI(CCINIClass & ini)
 	if (BASECLASS::Read_INI(ini)) {
 
 		if (MaxStrength == -1) {
-			MaxStrength = Rule->TreeStrength;
+			MaxStrength = Rules->TreeStrength;
 		}
 
 		IsVeinhole = ini.Get_Bool(Name(), "IsVeinhole", IsVeinhole);

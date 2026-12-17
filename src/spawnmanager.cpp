@@ -77,7 +77,7 @@ SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass cons
 		}
 		control->Unit = (AircraftClass *)SpawnType->Create_One_Of(Owner->Owner_HouseClass());
 		if (control->Unit) {
-			if (SpawnType == Rule->V3Rocket.Type || SpawnType == Rule->DMisl.Type || SpawnType == Rule->CMisl.Type) {
+			if (SpawnType == Rules->V3Rocket.Type || SpawnType == Rules->DMisl.Type || SpawnType == Rules->CMisl.Type) {
 				control->IsSpawnMissile = 1;
 			} else {
 				control->IsSpawnMissile = 0;
@@ -224,13 +224,13 @@ void SpawnManagerClass::AI()
 					coord = Owner->Fire_Coord(which, Coord(0, 0, 0));
 				}
 				coord.Z += 10;
-				if (SpawnType == Rule->CMisl.Type) {
+				if (SpawnType == Rules->CMisl.Type) {
 					coord.X -= DAT_0084009C;
 					coord.Y -= DAT_008400A0;
 				}
 				unit->Unlimbo(
 					coord, Owner->PrimaryFacing.Current().As_Dir256());
-				if (SpawnType == Rule->CMisl.Type) {
+				if (SpawnType == Rules->CMisl.Type) {
 					new AnimClass(
 						AnimTypes[AnimTypeClass::From_Name(DAT_00840098)],
 						unit->PositionCoord, 2, 1,
@@ -329,9 +329,9 @@ void SpawnManagerClass::AI()
 			if (!SpawnedNodes[i]->SpawnTimer.Value()) {
 				SpawnedNodes[i]->Unit = (AircraftClass *)
 					SpawnType->Create_One_Of(Owner->Owner_HouseClass());
-				if (SpawnType == Rule->V3Rocket.Type ||
-					SpawnType == Rule->DMisl.Type ||
-					SpawnType == Rule->CMisl.Type) {
+				if (SpawnType == Rules->V3Rocket.Type ||
+					SpawnType == Rules->DMisl.Type ||
+					SpawnType == Rules->CMisl.Type) {
 					SpawnedNodes[i]->IsSpawnMissile = 1;
 				} else {
 					SpawnedNodes[i]->IsSpawnMissile = 0;
@@ -380,14 +380,14 @@ void SpawnManagerClass::AI()
 					KamikazeInstance.UpdateTimer = 2;
 					if (SpawnedNodes[index]->IsSpawnMissile == 1) {
 						SpawnedNodes[index]->Status = 1;
-						if (SpawnType == Rule->V3Rocket.Type) {
+						if (SpawnType == Rules->V3Rocket.Type) {
 							SpawnedNodes[index]->SpawnTimer =
-								Rule->V3Rocket.PauseFrames +
-								Rule->V3Rocket.TiltFrames;
+								Rules->V3Rocket.PauseFrames +
+								Rules->V3Rocket.TiltFrames;
 						} else {
 							SpawnedNodes[index]->SpawnTimer =
-								Rule->DMisl.PauseFrames +
-								Rule->DMisl.TiltFrames;
+								Rules->DMisl.PauseFrames +
+								Rules->DMisl.TiltFrames;
 						}
 					} else {
 						UnlinkPointer(SpawnedNodes[index]->Unit);

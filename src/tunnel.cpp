@@ -143,7 +143,7 @@ void STDMETHODCALLTYPE TunnelLocomotionClass::Stop_Moving(void)
 				}
 
 				if (nearby == CELL_NONE) {
-					LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true);
+					LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rules->C4Warhead, NULL, true, true);
 					DestinationCoord = COORD_NONE;
 				} else {
 					DestinationCoord = nearby;
@@ -251,10 +251,10 @@ void TunnelLocomotionClass::ProcessPreDigIn(void)
 		if (dir != LinkedTo->PrimaryFacing.Current()) {
 			Do_Turn((DirStruct &)dir);
 		} else {
-			DigTimer = ((64.0 / LinkedTo->TClass->ROT) / Rule->TunnelSpeed);
+			DigTimer = ((64.0 / LinkedTo->TClass->ROT) / Rules->TunnelSpeed);
 			State = STATE_DIGGING_IN;
-			VocClass::PlayAt(Rule->DigSound, LinkedTo->PositionCoord, NULL);
-			new AnimClass(Rule->Dig, LinkedTo->PositionCoord);
+			VocClass::PlayAt(Rules->DigSound, LinkedTo->PositionCoord, NULL);
+			new AnimClass(Rules->Dig, LinkedTo->PositionCoord);
 			IsUnderground = false;
 		}
 	}
@@ -266,8 +266,8 @@ void TunnelLocomotionClass::ProcessDiggingIn(void)
 	if (DigTimer.Progress() == 1.0) {
 		LinkedTo->Set_Speed(1.0);
 		State = STATE_DUG_IN;
-		VocClass::PlayAt(Rule->DigSound, LinkedTo->PositionCoord, NULL);
-		new AnimClass(Rule->Dig, LinkedTo->PositionCoord);
+		VocClass::PlayAt(Rules->DigSound, LinkedTo->PositionCoord, NULL);
+		new AnimClass(Rules->Dig, LinkedTo->PositionCoord);
 		LinkedTo->Detach_All(false);
 	}
 }
@@ -290,7 +290,7 @@ void TunnelLocomotionClass::ProcessDugIn(void)
 
 	if (coord.Z > mheight) {
 
-		int speed = int(LinkedTo->Current_Speed() * Rule->TunnelSpeed);
+		int speed = int(LinkedTo->Current_Speed() * Rules->TunnelSpeed);
 		if (speed <= 5) {
 			speed = 5;
 		}
@@ -323,13 +323,13 @@ void TunnelLocomotionClass::ProcessDigging(void)
 				                           false, false, true);
 			}
 			if (cell == CELL_NONE) {
-				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true, NULL);
+				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rules->C4Warhead, NULL, true, true, NULL);
 				return;
 			}
 			Move_To(Coord(cell, 0));
 		} else {
 			if (LinkedTo->HeightAGL > -50) {
-				VocClass::PlayAt(Rule->DigSound, LinkedTo->PositionCoord, NULL);
+				VocClass::PlayAt(Rules->DigSound, LinkedTo->PositionCoord, NULL);
 			}
 			State = STATE_PRE_DIG_OUT;
 			LinkedTo->Mark(MARK_DOWN);
@@ -355,7 +355,7 @@ void TunnelLocomotionClass::ProcessPreDigOut(void)
 	if (coord.Z < mheight) {
 		int height = LinkedTo->HeightAGL;
 
-		int speed = int(LinkedTo->Current_Speed() * Rule->TunnelSpeed);
+		int speed = int(LinkedTo->Current_Speed() * Rules->TunnelSpeed);
 		if (speed <= 5) {
 			speed = 5;
 		}
@@ -366,8 +366,8 @@ void TunnelLocomotionClass::ProcessPreDigOut(void)
 		LinkedTo->PositionCoord = coord;
 
 		if (height <= -50 && LinkedTo->HeightAGL > -50) {
-			VocClass::PlayAt(Rule->DigSound, LinkedTo->PositionCoord, NULL);
-			new AnimClass(Rule->Dig, LinkedTo->PositionCoord);
+			VocClass::PlayAt(Rules->DigSound, LinkedTo->PositionCoord, NULL);
+			new AnimClass(Rules->Dig, LinkedTo->PositionCoord);
 		}
 	} else {
 		LinkedTo->Look();

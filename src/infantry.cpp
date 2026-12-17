@@ -286,26 +286,26 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 		if (forced && Class->IsCyborg) {
 			delthis = true;
 			if (IsToExplode) {
-				new AnimClass(Rule->InfantryExplode, PositionCoord);
+				new AnimClass(Rules->InfantryExplode, PositionCoord);
 			}
 		}
 
 		if (HeightAGL <= 10 && Map[(Coord const &)PositionCoord].Land_Type() == LAND_WATER && IsToExplode) {
-			new AnimClass(Rule->Wake, PositionCoord);
-			new AnimClass(Rule->SplashList[0], PositionCoord + Coord(0,0,3));
+			new AnimClass(Rules->Wake, PositionCoord);
+			new AnimClass(Rules->SplashList[0], PositionCoord + Coord(0,0,3));
 			delthis = true;
 		} else if (Class->IsCyborg && IsProne) {
-			new AnimClass(Rule->InfantryExplode, PositionCoord);
+			new AnimClass(Rules->InfantryExplode, PositionCoord);
 			delthis = true;
 		} else if (Class->JumpJet) {
-			new AnimClass(Rule->InfantryExplode, PositionCoord);
+			new AnimClass(Rules->InfantryExplode, PositionCoord);
 			delthis = true;
 		} else {
 			int infdeath = warhead->InfantryDeath;
 
 			if (Doing == 0x21) {
 				if (infdeath == 8) {
-					AnimClass * anim = new AnimClass(Rule->InfantryVirus, PositionCoord);
+					AnimClass * anim = new AnimClass(Rules->InfantryVirus, PositionCoord);
 					GasSystem->Spawn_Particle(ParticleTypes[anim->Type->SpawnsParticle], PositionCoord);
 					if (anim != NULL) {
 						delete anim;
@@ -329,7 +329,7 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 			} else if (Class->NotHuman) {
 				Do_Action(DO_GUN_DEATH, true);
 				if (infdeath == 8) {
-					AnimClass * anim = new AnimClass(Rule->InfantryVirus, PositionCoord);
+					AnimClass * anim = new AnimClass(Rules->InfantryVirus, PositionCoord);
 					GasSystem->Spawn_Particle(ParticleTypes[anim->Type->SpawnsParticle], PositionCoord);
 					if (anim != NULL) {
 						delete anim;
@@ -351,12 +351,12 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						break;
 
 					case 3:
-						new AnimClass(Rule->InfantryExplode, PositionCoord);
+						new AnimClass(Rules->InfantryExplode, PositionCoord);
 						delthis = true;
 						break;
 
 					case 4:
-						new AnimClass(Rule->FlamingInfantry, PositionCoord);
+						new AnimClass(Rules->FlamingInfantry, PositionCoord);
 						delthis = true;
 						break;
 
@@ -366,17 +366,17 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						break;
 
 					case 6:
-						new AnimClass(Rule->InfantryHeadPop, PositionCoord);
+						new AnimClass(Rules->InfantryHeadPop, PositionCoord);
 						delthis = true;
 						break;
 
 					case 7:
-						new AnimClass(Rule->InfantryNuked, PositionCoord);
+						new AnimClass(Rules->InfantryNuked, PositionCoord);
 						delthis = true;
 						break;
 
 					case 8: {
-						AnimClass * anim = new AnimClass(Rule->InfantryVirus, PositionCoord);
+						AnimClass * anim = new AnimClass(Rules->InfantryVirus, PositionCoord);
 						if (source != NULL) {
 							anim->FUN_00424CA0(source->House);
 						} else if (house != NULL) {
@@ -400,7 +400,7 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 							break;
 						}
 						Set_Occupy_Bit(PositionCoord);
-						AnimClass * anim = new AnimClass(Rule->InfantryMutate, PositionCoord);
+						AnimClass * anim = new AnimClass(Rules->InfantryMutate, PositionCoord);
 						if (source != NULL) {
 							anim->FUN_00424CA0(source->House);
 							anim->LightConvert = ColorSchemes[source->House->Scheme]->Converter;
@@ -414,7 +414,7 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 					}
 
 					case 10:
-						new AnimClass(Rule->InfantryBrute, PositionCoord);
+						new AnimClass(Rules->InfantryBrute, PositionCoord);
 						delthis = true;
 						break;
 				}
@@ -454,8 +454,8 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 		} else {
 			if (!Class->IsFearless && !Has_Ability(ABILITY_FEARLESS)) {
 				int morefear = 50;
-				if (HealthRatio > Rule->ConditionRed) morefear /= 2;
-				if (HealthRatio > Rule->ConditionYellow) morefear /= 2;
+				if (HealthRatio > Rules->ConditionRed) morefear /= 2;
+				if (HealthRatio > Rules->ConditionYellow) morefear /= 2;
 				Fear = FearType(MIN((int)Fear + morefear, 300));
 			}
 		}
@@ -513,9 +513,9 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 
 	WORD tint = 0;
 	if (TechnoClass::Berzerk) {
-		BYTE red = Rule->ColorAdd[Rule->BerserkColor].Get_Red();
-		BYTE green = Rule->ColorAdd[Rule->BerserkColor].Get_Green();
-		BYTE blue = Rule->ColorAdd[Rule->BerserkColor].Get_Blue();
+		BYTE red = Rules->ColorAdd[Rules->BerserkColor].Get_Red();
+		BYTE green = Rules->ColorAdd[Rules->BerserkColor].Get_Green();
+		BYTE blue = Rules->ColorAdd[Rules->BerserkColor].Get_Blue();
 		switch (DSurface::Get_Primary_Color_Mode()) {
 		case 2:
 			tint = (((red << 6) | green) << 5) | blue;
@@ -582,7 +582,7 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 			} else {
 				brightness = Map[tcell].Brightness + (Map[(Coord const &)PositionCoord].IsOvershadowed ? -500 : 0);
 			}
-			brightness += Rule->ExtraInfantryLight;
+			brightness += Rules->ExtraInfantryLight;
 
 			int height = HeightAGL;
 			CellClass *cellptr = &Map[(Coord const &)PositionCoord];
@@ -666,10 +666,10 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 					Tag->Spring(TEVENT_DESTROYED_ANY, this);
 				}
 				if (building->Class->Grinding) {
-					VocClass::PlayAt(Rule->EnterGrinderSound, Center_Coord(), 0);
+					VocClass::PlayAt(Rules->EnterGrinderSound, Center_Coord(), 0);
 					if (building->Anim_Active(BANIM_ACTIVE_ONE)) {
 						building->End_Anim(BANIM_ACTIVE_ONE);
-						building->PlayNthAnim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rule->ConditionYellow, false, 0);
+						building->PlayNthAnim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rules->ConditionYellow, false, 0);
 					}
 				}
 				Delete_Me();
@@ -719,8 +719,8 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						if (House->Is_Player_Control() && RadarEventClass::Create(RADAREVENT_BRIDGE_REPAIRED, PositionCell)) {
 							VoxClass::Play("EVA_BridgeRepaired");
 						}
-						if (Rule->RepairBridgeSound != -1) {
-							VocClass::PlayAt(Rule->RepairBridgeSound, tech->PositionCoord, 0);
+						if (Rules->RepairBridgeSound != -1) {
+							VocClass::PlayAt(Rules->RepairBridgeSound, tech->PositionCoord, 0);
 						}
 
 						bool train = false;
@@ -757,10 +757,10 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 							iscapturable = tech->Class->IsCaptureable;
 						}
 
-						if (Session.Type != GAME_NORMAL && Session.Options.CrapEngineers && tech->HealthRatio > Rule->ConditionRed) {
-							int maxdamage = tech->Strength - int(tech->Techno_Type_Class()->MaxStrength * Rule->ConditionRed / 2);
-							int damage = MIN(tech->Techno_Type_Class()->MaxStrength * ((1 - Rule->ConditionRed / 2) / 2), maxdamage);
-							tech->Take_Damage(damage, 0, Rule->C4Warhead, this, true);
+						if (Session.Type != GAME_NORMAL && Session.Options.CrapEngineers && tech->HealthRatio > Rules->ConditionRed) {
+							int maxdamage = tech->Strength - int(tech->Techno_Type_Class()->MaxStrength * Rules->ConditionRed / 2);
+							int damage = MIN(tech->Techno_Type_Class()->MaxStrength * ((1 - Rules->ConditionRed / 2) / 2), maxdamage);
+							tech->Take_Damage(damage, 0, Rules->C4Warhead, this, true);
 						} else if (iscapturable) {
 							if (tech->CurrentMission == MISSION_DECONSTRUCTION) {
 								Assign_Destination(NULL, true);
@@ -847,7 +847,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						MindControlledBy->CaptureManager->FreeUnit(this);
 					}
 					if (((BuildingClass *)techno)->Class->InfantryAbsorb) {
-						VocClass::PlayAt(Rule->EnterBioReactorSound, Center_Coord(), 0);
+						VocClass::PlayAt(Rules->EnterBioReactorSound, Center_Coord(), 0);
 						Absorbed = true;
 					}
 					Limbo();
@@ -906,8 +906,8 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						return;
 					}
 					building->IsGoingToBlow = true;
-					building->Clicked_As_Target((Rule->C4Delay * TICKS_PER_MINUTE) / 2);
-					building->CountDown = Rule->C4Delay * TICKS_PER_MINUTE;
+					building->Clicked_As_Target((Rules->C4Delay * TICKS_PER_MINUTE) / 2);
+					building->CountDown = Rules->C4Delay * TICKS_PER_MINUTE;
 					building->WhomToRepay = this;
 				}
 				AbortMotion();
@@ -917,7 +917,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 				return;
 			} else {
 				if (&Map[Center_Coord()] == NavCom) {
-					Explosion_Damage(PositionCoord, Rule->BridgeStrength, this, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rules->BridgeStrength, this, Rules->C4Warhead, true, NULL);
 
 					Stop_Driver();
 					Scatter(Adjacent_Cell(PositionCoord, (FacingType)PrimaryFacing.Current().As_Dir8()), true, true);
@@ -926,8 +926,8 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 					if (NavCom == NULL || Map[NavCom->Center_Coord()].Land_Type() == LAND_WATER) {
 						Mark(MARK_DOWN);
 					}
-					Explosion_Damage(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
-					Explosion_Damage(PositionCoord, Rule->BridgeStrength, NULL, Rule->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rules->BridgeStrength, NULL, Rules->C4Warhead, true, NULL);
+					Explosion_Damage(PositionCoord, Rules->BridgeStrength, NULL, Rules->C4Warhead, true, NULL);
 					if (!IsActive) {
 						return;
 					}
@@ -968,7 +968,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 		LandType land = cellptr->Land_Type();
 		if (!Locomotion->Is_Moving() && !Class->IsBomber && !Has_Ability(ABILITY_C4) && (land == LAND_ROCK || land == LAND_WATER) && (!IsOnBridge || !cellptr->IsUnderBridge)) {
 			int damage = Strength;
-			Take_Damage(damage, 0, Rule->C4Warhead, NULL, true);
+			Take_Damage(damage, 0, Rules->C4Warhead, NULL, true);
 			return;
 		}
 	}
@@ -1303,8 +1303,8 @@ void InfantryClass::AI(void)
 	}
 
 	if (IsBeingWarpedOut() || IsWarpingIn()) {
-		if (Frame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
-			new AnimClass(Rule->ChronoSparkle1, PositionCoord + Coord(0x78, 0x78, 0), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+		if (Frame % 24 == 0 && Rules->ChronoSparkle1 != NULL) {
+			new AnimClass(Rules->ChronoSparkle1, PositionCoord + Coord(0x78, 0x78, 0), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 		}
 	}
 
@@ -1715,7 +1715,7 @@ FireErrorType InfantryClass::Can_Fire(AbstractClass * target, int which, bool ch
 	}
 	if (Combat_Damage() < 0) {
 		InfantryClass * infantry = As_Infantry(target);
-		if (infantry == NULL || infantry->HealthRatio >= Rule->ConditionGreen) {
+		if (infantry == NULL || infantry->HealthRatio >= Rules->ConditionGreen) {
 			return FIRE_ILLEGAL;
 		}
 	}
@@ -1802,7 +1802,7 @@ bool InfantryClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 					order = MISSION_GUARD;
 				}
 			} else {
-				if (House->IQ < Rule->IQGuardArea && CurrentMission != MISSION_GUARD_AREA) {
+				if (House->IQ < Rules->IQGuardArea && CurrentMission != MISSION_GUARD_AREA) {
 					order = MISSION_GUARD;
 				} else if (SlaveOwner != NULL) {
 					order = MISSION_GUARD;
@@ -1827,7 +1827,7 @@ bool InfantryClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 bool InfantryClass::Random_Animate(void)
 {
 	if (Is_Ready_To_Random_Animate()) {
-		IdleTimer = (int)Random_Double(Rule->RandomAnimateTime * (TICKS_PER_MINUTE/2), Rule->RandomAnimateTime * (TICKS_PER_MINUTE*2));
+		IdleTimer = (int)Random_Double(Rules->RandomAnimateTime * (TICKS_PER_MINUTE/2), Rules->RandomAnimateTime * (TICKS_PER_MINUTE*2));
 
 		if (Class->IsFraidyCat && !House->Is_Human_Player() && Fear > 0x32) {
 			Scatter(COORD_NONE, true);
@@ -1897,7 +1897,7 @@ void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 
 	if (Doing != DO_NOTHING && Doing != 0x1f && !MasterDoControls[Doing].Interrupt) return;
 
-	if (!Rule->IsScatter && !Has_Ability(ABILITY_SCATTER) && !nokidding && House->Is_Human_Player() && !forced && Team == NULL) return;
+	if (!Rules->IsScatter && !Has_Ability(ABILITY_SCATTER) && !nokidding && House->Is_Human_Player() && !forced && Team == NULL) return;
 
 	if (forced || Class->IsFraidyCat) {
 		FacingType toface;
@@ -2254,7 +2254,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		if (!House->Is_Ally(bldg)) {
 			if (!bldg->House->Class->IsMultiplayPassive || !bldg->Class->CanBeOccupied || bldg->IsBeingWarpedOut()) {
 				if (bldg->Class->IsCaptureable) {
-					if (bldg->HealthRatio > Rule->EngineerCaptureLevel) {
+					if (bldg->HealthRatio > Rules->EngineerCaptureLevel) {
 						return(ACTION_DAMAGE);
 					}
 					return(ACTION_CAPTURE);
@@ -2263,11 +2263,11 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 			}
 		}
 		if (bldg->Class->IsHospital) {
-			if (HealthRatio < Rule->ConditionGreen) {
+			if (HealthRatio < Rules->ConditionGreen) {
 				return(ACTION_ENTER);
 			}
 		}
-		if (bldg->HealthRatio == Rule->ConditionGreen) {
+		if (bldg->HealthRatio == Rules->ConditionGreen) {
 			return(bldg->Class->Grinding ? ACTION_EATEN : ACTION_NO_GREPAIR);
 		}
 		return(ACTION_GREPAIR);
@@ -2286,7 +2286,7 @@ not_engineer_building:
 		if (House->Is_Ally(object)) {
 			if (object->Fetch_RTTI() == RTTI_INFANTRY) {
 				if (object != this) {
-					if (object->HealthRatio < Rule->ConditionGreen) {
+					if (object->HealthRatio < Rules->ConditionGreen) {
 						return(ACTION_HEAL);
 					}
 				} else {
@@ -2310,7 +2310,7 @@ not_engineer_building:
 			return(ACTION_SELECT);
 		}
 		if (((TechnoClass const *)object)->House != House) {
-			if (Scen->Special.IsHarvesterImmune && Rule->HarvesterUnit.Is_In_List((UnitTypeClass const *)object)) {
+			if (Scen->Special.IsHarvesterImmune && Rules->HarvesterUnit.Is_In_List((UnitTypeClass const *)object)) {
 				return(ACTION_SELECT);
 			}
 			return(ACTION_CAPTURE);
@@ -3043,7 +3043,7 @@ void InfantryClass::Firing_AI(void)
 					if (Combat_Damage(primary) < 0) {
 						AbstractClass * obj = TarCom;
 						if (obj != NULL && (obj->AbstractFlags & 2) && obj->Fetch_RTTI() == RTTI_INFANTRY) {
-							if (((ObjectClass *)obj)->HealthRatio >= Rule->ConditionGreen) {
+							if (((ObjectClass *)obj)->HealthRatio >= Rules->ConditionGreen) {
 								Assign_Target(NULL);
 							}
 						} else {
@@ -3122,7 +3122,7 @@ deployed_idle:
 
 			if (TarCom != NULL) {
 				WeaponDataStruct const * wdata = Get_Class_Weapon_Data(0);
-				if (wdata->Weapon->MaxSpeed < Rule->Incoming) {
+				if (wdata->Weapon->MaxSpeed < Rules->Incoming) {
 					Map[TarCom->Center_Coord()].Incoming(PositionCoord, true);
 				}
 			}
@@ -3173,7 +3173,7 @@ void InfantryClass::Doing_AI(void)
 					if (Class->DeadBodies.Count() > 0) {
 						new AnimClass(Class->DeadBodies.Pick(Scen->RandomNumber), Center_Coord());
 					} else if (!Class->NotHuman) {
-						new AnimClass(Rule->DeadBodies.Pick(Scen->RandomNumber), Center_Coord());
+						new AnimClass(Rules->DeadBodies.Pick(Scen->RandomNumber), Center_Coord());
 					}
 					Delete_Me();
 				}
@@ -3326,7 +3326,7 @@ deployed:
 		return(-1);
 	}
 
-	if (!Owner_HouseClass()->Is_Human_Player() && Class->Deployer && Class->DeployFire && Class->UndeployDelay <= -1 && NavCom == NULL && CurrentMissionStartTime + Rule->AIAutoDeployFrameDelay[House->Difficulty] < Frame) {
+	if (!Owner_HouseClass()->Is_Human_Player() && Class->Deployer && Class->DeployFire && Class->UndeployDelay <= -1 && NavCom == NULL && CurrentMissionStartTime + Rules->AIAutoDeployFrameDelay[House->Difficulty] < Frame) {
 		if (ArchiveTarget != NULL) {
 			if (ArchiveTarget->Center_Coord().As_Cell() != Center_Coord().As_Cell()) {
 				return(-1);
@@ -3748,7 +3748,7 @@ int InfantryClass::Deploy_Or_Stop(void)
 int InfantryClass::IronCurtain(int duration, HouseClass * source, bool force_shield)
 {
 	int damage = Class->MaxStrength;
-	return(Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, source));
+	return(Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, false, source));
 }
 
 // FUNCTION: GAMEMD 0x00522640
@@ -3760,13 +3760,13 @@ ObjectTypeClass * InfantryClass::GetDisguise(bool against_allies) const
 	if (Disguise == NULL) {
 		if (PlayerPtr != NULL) {
 			if (PlayerPtr->ActLike == 0) {
-				return((ObjectTypeClass *)Rule->AlliedDisguise);
+				return((ObjectTypeClass *)Rules->AlliedDisguise);
 			}
 			if (PlayerPtr->ActLike == 1) {
-				return((ObjectTypeClass *)Rule->SovietDisguise);
+				return((ObjectTypeClass *)Rules->SovietDisguise);
 			}
 		}
-		return((ObjectTypeClass *)Rule->ThirdDisguise);
+		return((ObjectTypeClass *)Rules->ThirdDisguise);
 	}
 	return(Disguise);
 }
@@ -3810,11 +3810,11 @@ void InfantryClass::ClearDisguise(void)
 		Disguised = true;
 		DisguisedAsHouse = House;
 		if (House->ActLike == 0) {
-			Disguise = (ObjectTypeClass *)Rule->AlliedDisguise;
+			Disguise = (ObjectTypeClass *)Rules->AlliedDisguise;
 		} else if (House->ActLike == 1) {
-			Disguise = (ObjectTypeClass *)Rule->SovietDisguise;
+			Disguise = (ObjectTypeClass *)Rules->SovietDisguise;
 		} else {
-			Disguise = (ObjectTypeClass *)Rule->ThirdDisguise;
+			Disguise = (ObjectTypeClass *)Rules->ThirdDisguise;
 		}
 	} else {
 		Disguised = false;
@@ -3865,7 +3865,7 @@ void InfantryClass::FUN_00522910(BuildingClass * building)
 			building->Mark(MARK_CHANGE);
 			if (House->Is_Player_Control()) {
 				VoxClass::Play("EVA_StructureGarrisoned");
-				VocClass::PlayAt(Rule->BuildingGarrisonedSound, Center_Coord(), 0);
+				VocClass::PlayAt(Rules->BuildingGarrisonedSound, Center_Coord(), 0);
 			}
 		}
 		if (House->IsHuman) {
@@ -3982,7 +3982,7 @@ void InfantryClass::FUN_00522D50(TechnoClass * building)
 		HouseClass * house = building->House;
 		int purifiers = house->NumOrePurifiers;
 		if (!house->IsHuman && Session.Type != GAME_NORMAL) {
-			purifiers += Rule->AIVirtualPurifiers[house->Difficulty];
+			purifiers += Rules->AIVirtualPurifiers[house->Difficulty];
 		}
 		float amount;
 		if (slot != -1) {
@@ -3990,7 +3990,7 @@ void InfantryClass::FUN_00522D50(TechnoClass * building)
 		} else {
 			amount = 0;
 		}
-		float bonus = purifiers * Rule->PurifierBonus * amount;
+		float bonus = purifiers * Rules->PurifierBonus * amount;
 		if (slot != -1) {
 			float removed = Storage.Decrease_Amount(amount, slot);
 			if (removed > 0) {

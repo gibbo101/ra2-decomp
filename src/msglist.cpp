@@ -219,7 +219,7 @@ TextLabelClass * MessageListClass::Add_Message(wchar_t const * name, int id, wch
 		delete txtlabel;
 		return NULL;
 	}
-	if (!singleplayer) VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000, NULL);
+	if (!singleplayer) VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000, NULL);
 	if (MessageList) txtlabel->Add_Tail(*MessageList);
 	else MessageList = txtlabel;
 	Compute_Y();

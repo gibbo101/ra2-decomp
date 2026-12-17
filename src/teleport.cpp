@@ -138,14 +138,14 @@ bool TeleportLocomotionClass::Clear_Arrival(Coord to, bool flag)
 			if (!obj->IsIronCurtained() && obj->RTTI == RTTI_INFANTRY && LinkedTo->RTTI == RTTI_INFANTRY) {
 				if (to == obj->Center_Coord()) {
 					int damage = obj->Techno_Type_Class()->MaxStrength;
-					obj->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
+					obj->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, false, NULL);
 				}
 			} else if (!obj->IsIronCurtained() && obj->Is_Foot()) {
 				int damage = obj->Techno_Type_Class()->MaxStrength;
-				obj->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
+				obj->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, false, NULL);
 			} else if (obj->IsIronCurtained()) {
 				int damage = LinkedTo->Techno_Type_Class()->MaxStrength;
-				LinkedTo->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
+				LinkedTo->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, false, NULL);
 			} else if (!obj->Is_Foot()) {
 				skip = true;
 			}
@@ -205,7 +205,7 @@ void TeleportLocomotionClass::Check_Landing(Coord to)
 	while (obj != NULL) {
 		if (obj->IsIronCurtained()) {
 			int damage = LinkedTo->Techno_Type_Class()->MaxStrength;
-			LinkedTo->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
+			LinkedTo->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, false, NULL);
 		}
 		obj = obj->Next;
 	}
@@ -254,7 +254,7 @@ void TeleportLocomotionClass::Check_Landing(Coord to)
 			}
 		} else {
 			int damage = LinkedTo->Techno_Type_Class()->MaxStrength;
-			LinkedTo->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
+			LinkedTo->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, false, NULL);
 		}
 	}
 }
@@ -363,7 +363,7 @@ void STDMETHODCALLTYPE TeleportLocomotionClass::Do_Turn(DirStruct coord)
 static inline void Chrono_Out_Sound(FootClass * object)
 {
 	int sound = object->Techno_Type_Class()->ChronoOutSound;
-	if (sound != -1 || (sound = Rule->ChronoOutSound) != -1) {
+	if (sound != -1 || (sound = Rules->ChronoOutSound) != -1) {
 		VocClass::PlayAt(sound, object->PositionCoord);
 	}
 }
@@ -371,7 +371,7 @@ static inline void Chrono_Out_Sound(FootClass * object)
 static inline void Chrono_In_Sound(FootClass * object)
 {
 	int sound = object->Techno_Type_Class()->ChronoInSound;
-	if (sound != -1 || (sound = Rule->ChronoInSound) != -1) {
+	if (sound != -1 || (sound = Rules->ChronoInSound) != -1) {
 		VocClass::PlayAt(sound, object->PositionCoord);
 	}
 }
@@ -405,16 +405,16 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 					}
 				}
 
-				new AnimClass(Rule->WarpOut, LinkedTo->PositionCoord);
+				new AnimClass(Rules->WarpOut, LinkedTo->PositionCoord);
 
 				int distance = (LinkedTo->Center_Coord() - LastCoords).Length();
 				Timer = 0;
-				if (Rule->ChronoTrigger) {
-					Timer = distance / Rule->ChronoDistanceFactor;
+				if (Rules->ChronoTrigger) {
+					Timer = distance / Rules->ChronoDistanceFactor;
 				}
-				Timer = (Timer > Rule->ChronoMinimumDelay) ? Timer : Rule->ChronoMinimumDelay;
-				if (distance < Rule->ChronoRangeMinimum) {
-					Timer = Rule->ChronoMinimumDelay;
+				Timer = (Timer > Rules->ChronoMinimumDelay) ? Timer : Rules->ChronoMinimumDelay;
+				if (distance < Rules->ChronoRangeMinimum) {
+					Timer = Rules->ChronoMinimumDelay;
 				}
 
 				LinkedTo->WarpingOut = true;
@@ -446,7 +446,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 				Stop_Moving();
 				cell->Goodie_Check(LinkedTo);
 				LinkedTo->Assign_Destination(NULL, true);
-				new AnimClass(Rule->WarpOut, LinkedTo->PositionCoord);
+				new AnimClass(Rules->WarpOut, LinkedTo->PositionCoord);
 				LinkedTo->unknown_280 = 0;
 				return(false);
 			}
@@ -465,7 +465,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 	}
 
 	if (State == 2) {
-		new AnimClass(Rule->WarpOut, LinkedTo->PositionCoord);
+		new AnimClass(Rules->WarpOut, LinkedTo->PositionCoord);
 		LinkedTo->Mark(MARK_UP);
 		Chrono_Out_Sound(LinkedTo);
 		LinkedTo->WarpingOut = true;
@@ -485,7 +485,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		if (Clear_Arrival(LinkedTo->ChronoDestCoords, false)) {
 			State++;
 		}
-		LinkedTo->ChronoLockRemaining = Rule->ChronoDelay;
+		LinkedTo->ChronoLockRemaining = Rules->ChronoDelay;
 		return(false);
 	}
 
@@ -517,7 +517,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 			LinkedTo->Assign_Archive_Target(NULL);
 			LinkedTo->Assign_Destination(NULL, true);
 			Timer = LinkedTo->ChronoLockRemaining;
-			new AnimClass(Rule->WarpOut, LinkedTo->PositionCoord);
+			new AnimClass(Rules->WarpOut, LinkedTo->PositionCoord);
 			State++;
 			return(false);
 		}

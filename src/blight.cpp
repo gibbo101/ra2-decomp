@@ -120,7 +120,7 @@ void BuildingLightClass::Draw_It(Point2D const & point, Rect const & cliprect) c
 	int planar_dist = Distance(Owner->Center_Coord());
 	int stage = Sweep_Stage();
 
-	if (planar_dist > Rule->SpotlightLocationRadius && Behavior == LIGHT_BEHAVIOR_FOLLOW) {
+	if (planar_dist > Rules->SpotlightLocationRadius && Behavior == LIGHT_BEHAVIOR_FOLLOW) {
 		int radius = stage + 80;
 		radius = (radius > 0) ? radius : 0;
 		spotlight->Set_Radius(min(radius, 89));
@@ -198,24 +198,24 @@ void BuildingLightClass::AI()
 	case LIGHT_BEHAVIOR_SWEEP: {
 		Speed += Acceleration;
 		if (IsOppositeDirection) {
-			if (Speed > Rule->SpotlightAngle / 2) {
-				Acceleration -= Rule->SpotlightAcceleration;
+			if (Speed > Rules->SpotlightAngle / 2) {
+				Acceleration -= Rules->SpotlightAcceleration;
 				if (Acceleration < 0) {
 					Acceleration = 0;
 					IsOppositeDirection = false;
 				}
-			} else if (Acceleration < Rule->SpotlightSpeed) {
-				Acceleration += Rule->SpotlightAcceleration;
+			} else if (Acceleration < Rules->SpotlightSpeed) {
+				Acceleration += Rules->SpotlightAcceleration;
 			}
 		} else {
-			if (Speed < Rule->SpotlightAngle / -2) {
-				Acceleration += Rule->SpotlightAcceleration;
+			if (Speed < Rules->SpotlightAngle / -2) {
+				Acceleration += Rules->SpotlightAcceleration;
 				if (Acceleration > 0.0) {
 					Acceleration = 0.0;
 					IsOppositeDirection = true;
 				}
-			} else if (-Rule->SpotlightSpeed < Acceleration) {
-				Acceleration -= Rule->SpotlightAcceleration;
+			} else if (-Rules->SpotlightSpeed < Acceleration) {
+				Acceleration -= Rules->SpotlightAcceleration;
 			}
 		}
 
@@ -237,7 +237,7 @@ void BuildingLightClass::AI()
 
 	case LIGHT_BEHAVIOR_CIRCLE: {
 		Coord owner_coord = Owner->PositionCoord;
-		Speed += Rule->SpotlightSpeed * 4;
+		Speed += Rules->SpotlightSpeed * 4;
 		if (Speed > 6.283185307179586) {
 			Speed -= 6.283185307179586;
 		}
@@ -262,7 +262,7 @@ void BuildingLightClass::AI()
 		following = Target;
 		if (following != 0 && following->IsActive) {
 			int dist = following->Distance(Owner->Center_Coord());
-			if (dist < Rule->SpotlightMovementRadius) {
+			if (dist < Rules->SpotlightMovementRadius) {
 				coord = Lerp(
 					Get_Coord(), following->Get_Coord(), 0.25f);
 				break;
@@ -377,10 +377,10 @@ void BuildingLightClass::Detach(AbstractClass const * target, bool all)
 // FUNCTION: GAMEMD 0x00436A40
 void BuildingLightClass::Init_Rotation_Arc(TechnoClass * owner)
 {
-	Coord target = Move_Coord(owner->PositionCoord, owner->PrimaryFacing.Current(), Rule->SpotlightLocationRadius);
+	Coord target = Move_Coord(owner->PositionCoord, owner->PrimaryFacing.Current(), Rules->SpotlightLocationRadius);
 	RotationTarget = target;
 
-	RotationPivot = Move_Coord(owner->PositionCoord, owner->PrimaryFacing.Current(), -Rule->SpotlightMovementRadius);
+	RotationPivot = Move_Coord(owner->PositionCoord, owner->PrimaryFacing.Current(), -Rules->SpotlightMovementRadius);
 
 	PositionCoord = target;
 }
@@ -426,7 +426,7 @@ void BuildingLightClass::Set_Behavior_Type(LightBehaviorType type)
 int BuildingLightClass::Detection_Radius(void) const
 {
 	static const double _scale = 5.973333333333333;
-	int radius = int(Sweep_Stage() * _scale) + Rule->SpotlightRadius;
+	int radius = int(Sweep_Stage() * _scale) + Rules->SpotlightRadius;
 	return(radius);
 }
 
@@ -434,12 +434,12 @@ int BuildingLightClass::Detection_Radius(void) const
 int BuildingLightClass::Sweep_Stage(void) const
 {
 	int dist = Distance_To(Owner);
-	int radius = Rule->SpotlightLocationRadius;
+	int radius = Rules->SpotlightLocationRadius;
 	if (dist < radius) {
 		return(0);
 	}
 	return((dist - radius)
-		/ ((Rule->SpotlightMovementRadius - radius) / 10));
+		/ ((Rules->SpotlightMovementRadius - radius) / 10));
 }
 
 // FUNCTION: GAMEMD 0x00436F40

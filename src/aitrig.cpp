@@ -194,7 +194,7 @@ bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool
 		return(false);
 	}
 
-	if (enemy == NULL || (Rule->UseMinDefenseRule && house->BaseDefenseTeamCount < Rule->MinimumAIDefensiveTeams[house->Difficulty])) {
+	if (enemy == NULL || (Rules->UseMinDefenseRule && house->BaseDefenseTeamCount < Rules->MinimumAIDefensiveTeams[house->Difficulty])) {
 		if (!basedefense) {
 			return(false);
 		}
@@ -577,7 +577,7 @@ bool AITriggerTypeClass::IronCurtainCharged(HouseClass *house, HouseClass *enemy
 				if (super != NULL && super->IsPresent) {
 					int remaining = super->Control.Value();
 					double total = super->GetRechargeTime();
-					if (remaining / total <= 1.0f - Rule->AIMinorSuperReadyPercent) {
+					if (remaining / total <= 1.0f - Rules->AIMinorSuperReadyPercent) {
 						return(true);
 					}
 				}
@@ -598,7 +598,7 @@ bool AITriggerTypeClass::ChronoSphereCharged(HouseClass *house, HouseClass *enem
 				if (super != NULL && super->IsPresent) {
 					int remaining = super->Control.Value();
 					double total = super->GetRechargeTime();
-					if (remaining / total <= 1.0f - Rule->AIMinorSuperReadyPercent) {
+					if (remaining / total <= 1.0f - Rules->AIMinorSuperReadyPercent) {
 						return(true);
 					}
 				}
@@ -1033,7 +1033,7 @@ void AITriggerTypeClass::Record_Success(void)
 			weight = 0.0;
 		}
 	}
-	CurWeight = CurWeight + weight + Rule->AITriggerSuccessWeightDelta;
+	CurWeight = CurWeight + weight + Rules->AITriggerSuccessWeightDelta;
 
 	if (CurWeight < MinWeight) {
 		CurWeight = MinWeight;
@@ -1052,12 +1052,12 @@ void AITriggerTypeClass::Record_Failure(void)
 {
 	double weight = 0;
 	if (TimesExecuted > 0) {
-		weight = (double)TimesExecuted * ((double)TimesSucceded / (double)TimesExecuted - 0.5) * Rule->AITriggerTrackRecordCoefficient;
+		weight = (double)TimesExecuted * ((double)TimesSucceded / (double)TimesExecuted - 0.5) * Rules->AITriggerTrackRecordCoefficient;
 		if (weight > 0.0) {
 			weight = 0.0;
 		}
 	}
-	CurWeight = CurWeight + weight + Rule->AITriggerFailureWeightDelta;
+	CurWeight = CurWeight + weight + Rules->AITriggerFailureWeightDelta;
 
 	if (CurWeight < MinWeight) {
 		CurWeight = MinWeight;

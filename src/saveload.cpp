@@ -346,7 +346,7 @@ bool Put_All(IStream * stream, int save_net)
 
 	Scen->Save(stream);
 	Environment.Save(stream);
-	Rule->Save(stream);
+	Rules->Save(stream);
 
 	res = Save_Vector(stream, AnimTypes);
 	if (FAILED(res)) {
@@ -753,7 +753,7 @@ bool Get_All(IStream * stream, bool save_net)
 
 	Init_Theater(Scen->Theater);
 
-	Rule->Load(stream);
+	Rules->Load(stream);
 
 	res = Load_Vector(stream);
 	if (FAILED(res)) {

@@ -463,8 +463,8 @@ boolean STDMETHODCALLTYPE ShipLocomotionClass::Process(void)
 
 	if (Is_Moving_Now() && (Frame % 8) == 0) {
 		if (!LinkedTo->Techno_Type_Class()->Underwater && !LinkedTo->IsOnBridge && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
-			if (Rule->Wake != NULL) {
-				new AnimClass(Rule->Wake, LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+			if (Rules->Wake != NULL) {
+				new AnimClass(Rules->Wake, LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(0x600), 0, false);
 			}
 		}
 	}
@@ -731,9 +731,9 @@ bool ShipLocomotionClass::While_Moving(bool just_started)
 								ObjectClass * next = occupier->Next;
 								if (!occupier->IsCrushable(LinkedTo)) {
 									int strength = 10000;
-									occupier->Take_Damage(strength, 0, Rule->C4Warhead, NULL, true, true);
+									occupier->Take_Damage(strength, 0, Rules->C4Warhead, NULL, true, true);
 									strength = 20;
-									unit->Take_Damage(strength, 0, Rule->C4Warhead, NULL, true, false);
+									unit->Take_Damage(strength, 0, Rules->C4Warhead, NULL, true, false);
 								}
 								occupier = next;
 							}
@@ -999,7 +999,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 		if (LinkedTo->PathDelay != 0) {
 			return false;
 		}
-		LinkedTo->PathDelay = CDTimerClass<FrameTimerClass>((int)(Rule->PathDelay * TICKS_PER_MINUTE));
+		LinkedTo->PathDelay = CDTimerClass<FrameTimerClass>((int)(Rules->PathDelay * TICKS_PER_MINUTE));
 
 		if (!LinkedTo->Basic_Path(DestinationCoord.As_Cell(), 0, 0)) {
 			if (LinkedTo == NULL) {
@@ -1015,7 +1015,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 				return false;
 
 			if (!LinkedTo->Is_On_Priority_Mission() &&
-				LinkedTo->Distance(DestinationCoord) < Rule->CloseEnoughDistance &&
+				LinkedTo->Distance(DestinationCoord) < Rules->CloseEnoughDistance &&
 				(LinkedTo->Get_Mission() == MISSION_MOVE || LinkedTo->Get_Mission() == MISSION_GUARD_AREA)) {
 				Stop_Driver();
 				if (Abandon_Navigation())
@@ -1037,7 +1037,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 							Point2D(0, 0), altitude > Map.Get_Height_GL(cell) + 2 * LEVEL_LEPTON_H);
 						if (blockage != NULL && LinkedTo->House->Is_Ally(blockage) &&
 							!LinkedTo->Techno_Type_Class()->IsTrain) {
-							if (LinkedTo->Distance(DestinationCoord) < Rule->CloseEnoughDistance &&
+							if (LinkedTo->Distance(DestinationCoord) < Rules->CloseEnoughDistance &&
 								!LinkedTo->HasAnyLink()) {
 								if (abs(DestinationCoord.Z - LinkedTo->PositionCoord.Z) < 2 * LEVEL_LEPTON_H) {
 									if (Map[LinkedTo->Get_Coord()].Land_Type() != LAND_TUNNEL) {
@@ -1065,7 +1065,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					if (!LinkedTo->IsActive)
 						return false;
 					if (LinkedTo->IsNewNavCom)
-						VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, 0);
+						VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000, 0);
 					LinkedTo->IsNewNavCom = false;
 				}
 			}
@@ -1099,7 +1099,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					Point2D(0, 0), LinkedTo->Get_Coord().Z > Map.Get_Height_GL(cell) + 2 * LEVEL_LEPTON_H);
 				if (blockage != NULL && LinkedTo->House->Is_Ally(blockage) &&
 					!LinkedTo->Techno_Type_Class()->IsTrain) {
-					if (LinkedTo->Distance(DestinationCoord) < Rule->CloseEnoughDistance &&
+					if (LinkedTo->Distance(DestinationCoord) < Rules->CloseEnoughDistance &&
 						!LinkedTo->HasAnyLink()) {
 						if (abs(DestinationCoord.Z - LinkedTo->PositionCoord.Z) < 2 * LEVEL_LEPTON_H) {
 							if (Map[LinkedTo->Get_Coord()].Land_Type() != LAND_TUNNEL) {
@@ -1175,7 +1175,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 						LinkedTo->PathDelay = CDTimerClass<FrameTimerClass>(0);
 						return Start_Of_Move(stop_processing, false, false);
 					}
-					if (LinkedTo->Distance(DestinationCoord) >= Rule->CloseEnoughDistance ||
+					if (LinkedTo->Distance(DestinationCoord) >= Rules->CloseEnoughDistance ||
 						abs(DestinationCoord.Z - LinkedTo->PositionCoord.Z) >= 2 * LEVEL_LEPTON_H ||
 						Map[LinkedTo->Get_Coord()].Land_Type() == LAND_TUNNEL) {
 						bool is_bridge =
@@ -1203,7 +1203,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 			if (cando == MOVE_MOVING_BLOCK) {
 				if (!LinkedTo->IsToPathAroundBlockage) {
 					LinkedTo->IsToPathAroundBlockage = true;
-					LinkedTo->BlockagePathDelay = CDTimerClass<FrameTimerClass>(Rule->BlockagePathDelay);
+					LinkedTo->BlockagePathDelay = CDTimerClass<FrameTimerClass>(Rules->BlockagePathDelay);
 				}
 				if (LinkedTo->PathDelay == 0) {
 					bool around_blockage = LinkedTo->IsToPathAroundBlockage && LinkedTo->BlockagePathDelay == 0;
@@ -1214,7 +1214,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					}
 					if (ok || LinkedTo->Is_In_Same_Zone(DestinationCoord)) {
 						LinkedTo->PathDelay =
-							CDTimerClass<FrameTimerClass>((int)(Rule->PathDelay * TICKS_PER_MINUTE));
+							CDTimerClass<FrameTimerClass>((int)(Rules->PathDelay * TICKS_PER_MINUTE));
 						return true;
 					}
 					LinkedTo->Assign_Destination(NULL, true);
@@ -1239,7 +1239,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 				}
 			} else {
 				if (LinkedTo->IsNewNavCom)
-					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, 0);
+					VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000, 0);
 			}
 
 			if (cando == MOVE_NO && retry) {
@@ -1275,21 +1275,21 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 		int unitheight = Map.Get_Height_GL(LinkedTo->PositionCoord);
 		if (destheight > unitheight && LinkedTo->Fetch_RTTI() == RTTI_UNIT) {
 			if (LinkedTo->Techno_Type_Class()->Speed == SPEED_TRACK) {
-				speed *= Rule->TrackedUphill;
+				speed *= Rules->TrackedUphill;
 			} else {
-				speed *= Rule->WheeledUphill;
+				speed *= Rules->WheeledUphill;
 			}
 		} else if (destheight < unitheight && LinkedTo->Fetch_RTTI() == RTTI_UNIT) {
 			if (LinkedTo->Techno_Type_Class()->Speed == SPEED_TRACK) {
-				speed *= Rule->TrackedDownhill;
+				speed *= Rules->TrackedDownhill;
 			} else {
-				speed *= Rule->WheeledDownhill;
+				speed *= Rules->WheeledDownhill;
 			}
 		}
 		if (speed == 0.0)
 			speed = 0.5;
 
-		if (LinkedTo->Get_Health_Ratio() <= Rule->ConditionYellow) {
+		if (LinkedTo->Get_Health_Ratio() <= Rules->ConditionYellow) {
 			speed *= 0.75;
 		}
 		if (TrackNumber < FACING_COUNT * FACING_COUNT) {
@@ -1379,7 +1379,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 							LinkedTo->PathDelay = CDTimerClass<FrameTimerClass>(0);
 							return Start_Of_Move(stop_processing, false, false);
 						}
-						if (LinkedTo->Distance(DestinationCoord) >= Rule->CloseEnoughDistance ||
+						if (LinkedTo->Distance(DestinationCoord) >= Rules->CloseEnoughDistance ||
 							abs(DestinationCoord.Z - LinkedTo->PositionCoord.Z) >= 2 * LEVEL_LEPTON_H ||
 							Map[LinkedTo->Get_Coord()].Land_Type() == LAND_TUNNEL) {
 							CellClass *cellptr = &Map[destcell];

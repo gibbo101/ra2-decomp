@@ -640,7 +640,7 @@ int BuildingTypeClass::Max_Pips(void) const
 	switch (PipScale) {
 		case PIPSCALE_TIBERIUM:
 			if (IsWeeder) {
-				return(Bound((int)(Rule->WeedCapacity), 0, maxpips));
+				return(Bound((int)(Rules->WeedCapacity), 0, maxpips));
 			} else {
 				return(Bound((int)(Capacity), 0, maxpips));
 			}
@@ -658,8 +658,8 @@ int BuildingTypeClass::Raw_Cost(void) const
 {
 	int cost = BASECLASS::Raw_Cost();
 
-	if (this == Rule->PadAircraft[0]->Dock[0] && !Rule->IsSeparate) {
-		cost -= (Rule->PadAircraft[0]->Raw_Cost() + Rule->PadAircraft[1]->Raw_Cost())/2;
+	if (this == Rules->PadAircraft[0]->Dock[0] && !Rules->IsSeparate) {
+		cost -= (Rules->PadAircraft[0]->Raw_Cost() + Rules->PadAircraft[1]->Raw_Cost())/2;
 	}
 	if (FreeUnit != NULL) {
 		cost -= FreeUnit->Raw_Cost();
@@ -673,8 +673,8 @@ int BuildingTypeClass::Cost_Of(HouseClass * house) const
 {
 	int cost = BASECLASS::Cost_Of(house);
 
-	if (this == Rule->PadAircraft[0]->Dock[0] && !Rule->IsSeparate) {
-		cost += (Rule->PadAircraft[0]->Cost_Of(house) + Rule->PadAircraft[1]->Cost_Of(house))/2;
+	if (this == Rules->PadAircraft[0]->Dock[0] && !Rules->IsSeparate) {
+		cost += (Rules->PadAircraft[0]->Cost_Of(house) + Rules->PadAircraft[1]->Cost_Of(house))/2;
 	}
 	if (FreeUnit != NULL) {
 		cost += FreeUnit->Cost_Of(house);
@@ -695,7 +695,7 @@ int BuildingTypeClass::Flush_For_Placement(Cell const & cell, HouseClass * house
 
 			if (Map.In_Radar(newcell)) {
 				CellClass & cptr = Map[newcell];
-				if (cptr.Overlay != OVERLAY_NONE && (this != Rule->WallTower || cptr.Overlay != OVERLAY_BRICK_WALL)) {
+				if (cptr.Overlay != OVERLAY_NONE && (this != Rules->WallTower || cptr.Overlay != OVERLAY_BRICK_WALL)) {
 					return(2);
 				}
 				ObjectClass * occupier = cptr.Cell_Occupier();
@@ -822,7 +822,7 @@ void BuildingTypeClass::Fetch_Building_Normal_Image(TheaterType theater)
 					count = GateStages + 1;
 				}
 				if (count > 0) {
-					timedelay = (Rule->BuildupTime * TICKS_PER_MINUTE) / count;
+					timedelay = (Rules->BuildupTime * TICKS_PER_MINUTE) / count;
 				}
 				Init_Anim(BSTATE_CONSTRUCTION, 0, count, timedelay);
 			}
@@ -1781,7 +1781,7 @@ void const * BuildingTypeClass::Get_Buildup_Data(void) const
 					count = GateStages + 1;
 				}
 				if (count > 0) {
-					timedelay = (Rule->BuildupTime * TICKS_PER_MINUTE) / count;
+					timedelay = (Rules->BuildupTime * TICKS_PER_MINUTE) / count;
 				}
 				Init_Anim(BSTATE_CONSTRUCTION, 0, count, timedelay);
 			}

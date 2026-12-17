@@ -206,8 +206,8 @@ SUGGESTED_TEAM_LIST TeamTypeClass::Suggested_New_Team(HouseClass * house, bool)
 		}
 
 		skip_base_defense = false;
-		if (team_count < Rule->TotalAITeamCap[house->Difficulty] || defense_team_count < team_count / 2) {
-			if (defense_team_count > Rule->MaximumAIDefensiveTeams[house->Difficulty]) {
+		if (team_count < Rules->TotalAITeamCap[house->Difficulty] || defense_team_count < team_count / 2) {
+			if (defense_team_count > Rules->MaximumAIDefensiveTeams[house->Difficulty]) {
 				skip_base_defense = true;
 			}
 		} else {
@@ -231,7 +231,7 @@ SUGGESTED_TEAM_LIST TeamTypeClass::Suggested_New_Team(HouseClass * house, bool)
 			}
 		}
 
-		if (team_count < Rule->TotalAITeamCap[house->Difficulty]) {
+		if (team_count < Rules->TotalAITeamCap[house->Difficulty]) {
 			DiscreteDistributionClass<AITriggerTypeClass> trigdist;
 			bool found_override = false;
 			for (i = 0; i < AITriggerTypes.Count(); i++) {

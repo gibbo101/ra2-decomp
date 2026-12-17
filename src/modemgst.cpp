@@ -261,7 +261,7 @@ void ModemGuest::InitDialog(void)
 	}
 	control = GetDlgItem(_Dialog, IDC_MODEM_UNITCOUNT);
 	if (control) {
-		Slider_SetRange(control, Rule->MinUnitCount, Rule->MaxUnitCount);
+		Slider_SetRange(control, Rules->MinUnitCount, Rules->MaxUnitCount);
 		Slider_SetPos(control, Session.Options.UnitCount);
 	}
 	DebugString("UnitCount: %d\n", Session.Options.UnitCount);
@@ -273,7 +273,7 @@ void ModemGuest::InitDialog(void)
 	DebugString("TechLevel: %d\n", BuildLevel);
 	control = GetDlgItem(_Dialog, IDC_CREDITS);
 	if (control) {
-		Slider_SetRange(control, Rule->MinMoney, Rule->MPMaxMoney);
+		Slider_SetRange(control, Rules->MinMoney, Rules->MPMaxMoney);
 		Slider_SetPos(control, Session.Options.Credits);
 	}
 	DebugString("Credits: %d\n", Session.Options.Credits);
@@ -589,7 +589,7 @@ void ModemGuest::SetSettings(void)
 		Button_Enable(handle, TRUE);
 	}
 
-	VocClass::PlayGlobal(Rule->OptionsChanged, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rules->OptionsChanged, 1.0f, 0x2000);
 }
 
 // FUNCTION: GAMEMD 0x005B5E90
@@ -780,7 +780,7 @@ bool ModemGuest::Receive(void)
 				DebugString("Received serial message\n");
 				name = Narrow_To_Wide(receivepacket.Name);
 				DrawMessage(name, receivepacket.ID, receivepacket.Message.Message);
-				VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 				break;
 
 			case (SERIAL_TIMING):

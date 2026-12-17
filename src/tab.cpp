@@ -398,11 +398,11 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 			FUN_00732950();
 		}
 	} else if (key == 0x80F0) {
-		VocClass::PlayGlobal(Rule->GUICloseSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->GUICloseSound, 1.0f, 0x2000);
 		Close_Thumb();
 	} else if (key == 0x80F1) {
 		if (!Session.MultiplayerObserver) {
-			VocClass::PlayGlobal(Rule->GUIOpenSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->GUIOpenSound, 1.0f, 0x2000);
 			Open_Thumb();
 		}
 	} else if (key >= 0xC0D6 && key < 0xC0EF) {

@@ -193,7 +193,7 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 		break;
 	case 0x4ec:
 		Score_SFX.Stop();
-		Score_SFX.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->ScoreAnimSound, 1.0f, 0x2000), NULL);
+		Score_SFX.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rules->ScoreAnimSound, 1.0f, 0x2000), NULL);
 		SendDlgItemMessage(window, 0x72b, 0x4d3, 0, 0);
 		break;
 	}

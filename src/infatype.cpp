@@ -367,7 +367,7 @@ Point3D InfantryTypeClass::Lepton_Dimensions(void) const
 // FUNCTION: GAMEMD 0x00524790
 int InfantryTypeClass::Repair_Step(void) const
 {
-	return(Rule->IRepairStep);
+	return(Rules->IRepairStep);
 }
 
 // FUNCTION: GAMEMD 0x005247A0

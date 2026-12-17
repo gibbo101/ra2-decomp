@@ -197,7 +197,7 @@ void FUN_00730AF0(void)
 		if (Is_Target_Building(first) && first->GetOccupantCount() > 0 && first->House->Is_Player_Control()) {
 			object = CurrentObject[0];
 			if (object && (object->AbstractFlags & 1) && ((TechnoClass *)object)->ClickedEvent(EventClass::DEPLOY)) {
-				VocClass::PlayGlobal(Rule->DeploySound, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rules->DeploySound, 1.0f, 0x2000);
 			}
 			return;
 		}
@@ -245,7 +245,7 @@ void FUN_00730AF0(void)
 		}
 	}
 	if (played) {
-		VocClass::PlayGlobal(Rule->DeploySound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->DeploySound, 1.0f, 0x2000);
 	}
 }
 
@@ -278,7 +278,7 @@ void FUN_00730D60(void)
 			}
 		}
 		if (ok) {
-			VocClass::PlayGlobal(Rule->GuardSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->GuardSound, 1.0f, 0x2000);
 		}
 	}
 }
@@ -299,7 +299,7 @@ void FUN_00730EA0(void)
 			}
 		}
 		if (ok) {
-			VocClass::PlayGlobal(Rule->StopSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->StopSound, 1.0f, 0x2000);
 		}
 	}
 }
@@ -307,7 +307,7 @@ void FUN_00730EA0(void)
 // FUNCTION: GAMEMD 0x00730F30
 void FUN_00730F30(void)
 {
-	if (!Session.MultiplayerObserver && Rule->MaximumCheerRate + LastCheerFrame < ::Frame) {
+	if (!Session.MultiplayerObserver && Rules->MaximumCheerRate + LastCheerFrame < ::Frame) {
 		OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::ALL_CHEER));
 		LastCheerFrame = ::Frame;
 	}
@@ -329,7 +329,7 @@ void FUN_00730FE0(void)
 			}
 		}
 		if (ok) {
-			VocClass::PlayGlobal(Rule->ScatterSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->ScatterSound, 1.0f, 0x2000);
 		}
 	}
 }
@@ -405,7 +405,7 @@ void __fastcall FUN_007311C0(int group)
 		TechnoClass * techno = Technos[i];
 		if (techno && !techno->IsInLimbo && techno->Group == group - 1 && Player_Owned(techno) && !techno->IsSelected) {
 			techno->Select();
-			techno->RadarFlashTimer = Rule->RadarCombatFlashTime;
+			techno->RadarFlashTimer = Rules->RadarCombatFlashTime;
 			AllowVoice = false;
 		}
 	}
@@ -477,7 +477,7 @@ void FUN_007315A0(void)
 		for (int j = Units.Count() - 1; j >= 0; j--) {
 			UnitClass * unit = Units[j];
 			if (unit && !unit->IsInLimbo && unit->House->Is_Player_Control()) {
-				if (Rule->BaseUnit.Is_In_List(unit->Class)) {
+				if (Rules->BaseUnit.Is_In_List(unit->Class)) {
 					yard = unit->Center_Coord();
 					break;
 				}
@@ -504,7 +504,7 @@ place:
 // FUNCTION: GAMEMD 0x00731840
 void __fastcall FUN_00731840(int house)
 {
-	if (Session.Type != GAME_NORMAL && !Scen->Special.IsAllianceFixed && Rule->AlliesAllowed && Rule->AllyChangeAllowed) {
+	if (Session.Type != GAME_NORMAL && !Scen->Special.IsAllianceFixed && Rules->AlliesAllowed && Rules->AllyChangeAllowed) {
 		OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::ALLY, house));
 	}
 }

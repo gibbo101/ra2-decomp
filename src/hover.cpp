@@ -93,14 +93,14 @@ void HoverLocomotionClass::Gravity_AI(void)
 	if (LinkedTo->Path[0] != FACING_NONE) {
 		int mheight = Map.Get_Height_GL(LinkedTo->PositionCoord);
 		if (Map.Get_Height_GL(Adjacent_Cell(LinkedTo->PositionCoord, LinkedTo->Path[0])) > mheight) {
-			clearance -= Rule->HoverHeight;
+			clearance -= Rules->HoverHeight;
 		}
 	}
 
 	height = (int)(height + Bounciness);
 	int id = LinkedTo->Fetch_ID();
 
-	double bob_time_span = (id & 1 ? 1.0 : 1.1) * Rule->HoverBob * TICKS_PER_MINUTE;
+	double bob_time_span = (id & 1 ? 1.0 : 1.1) * Rules->HoverBob * TICKS_PER_MINUTE;
 
 	double bob_angle = fastmath::sin((double)((Frame + 2 * id) % (int)bob_time_span) * DEG_TO_RAD(360) / bob_time_span);
 
@@ -115,16 +115,16 @@ void HoverLocomotionClass::Gravity_AI(void)
 	LinkedTo->HeightAGL = height;
 	LinkedTo->IsDown = wasdown;
 
-	if (clearance < Rule->HoverHeight) {
+	if (clearance < Rules->HoverHeight) {
 		if (BASECLASS::Is_Powered()) {
-			Bounciness += ((double)Rule->HoverHeight + (double)Rule->HoverHeight - (double)clearance) / (double)Rule->HoverHeight * (double)Rule->Gravity;
+			Bounciness += ((double)Rules->HoverHeight + (double)Rules->HoverHeight - (double)clearance) / (double)Rules->HoverHeight * (double)Rules->Gravity;
 		}
-		if (clearance < Rule->HoverHeight / 4) {
-			Bounciness += (double)(Rule->Gravity / 3);
+		if (clearance < Rules->HoverHeight / 4) {
+			Bounciness += (double)(Rules->Gravity / 3);
 		}
 	}
-	Bounciness -= Rule->Gravity;
-	Bounciness *= Rule->HoverDampen;
+	Bounciness -= Rules->Gravity;
+	Bounciness *= Rules->HoverDampen;
 }
 
 // FUNCTION: GAMEMD 0x00513F40
@@ -289,8 +289,8 @@ boolean STDMETHODCALLTYPE HoverLocomotionClass::Process(void)
 
 	if (Is_Moving_Now() && (Frame % 10) == 0) {
 		if (!LinkedTo->IsOnBridge && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
-			if (Rule->Wake != NULL) {
-				new AnimClass(Rule->Wake, LinkedTo->Get_Coord(), 0, 1, ShapeFlags_Type(0x600), 0);
+			if (Rules->Wake != NULL) {
+				new AnimClass(Rules->Wake, LinkedTo->Get_Coord(), 0, 1, ShapeFlags_Type(0x600), 0);
 			}
 		}
 	}
@@ -492,7 +492,7 @@ MoveType HoverLocomotionClass::While_Moving(bool first_pass)
 				Start_Of_Move(0);
 				ok = While_Moving(false);
 			} else {
-				if (LinkedTo->Center_Coord().Distance_To(DestinationCoord) < Rule->CloseEnoughDistance && abs(DestinationCoord.Z - LinkedTo->PositionCoord.Z) < 2 * LEVEL_LEPTON_H && Map[LinkedTo->Get_Coord()].Land_Type() != LAND_TUNNEL) {
+				if (LinkedTo->Center_Coord().Distance_To(DestinationCoord) < Rules->CloseEnoughDistance && abs(DestinationCoord.Z - LinkedTo->PositionCoord.Z) < 2 * LEVEL_LEPTON_H && Map[LinkedTo->Get_Coord()].Land_Type() != LAND_TUNNEL) {
 					Stop_Moving();
 					LinkedTo->Assign_Destination(NULL);
 					return(MOVE_NO);
@@ -547,7 +547,7 @@ MoveType HoverLocomotionClass::While_Moving(bool first_pass)
 			Stop_Driver();
 			if (!LinkedTo->IsToPathAroundBlockage) {
 				LinkedTo->IsToPathAroundBlockage = true;
-				LinkedTo->BlockagePathDelay = Rule->BlockagePathDelay;
+				LinkedTo->BlockagePathDelay = Rules->BlockagePathDelay;
 			}
 			if (LinkedTo->PathDelay == 0) {
 				LinkedTo->Path[0] = FACING_NONE;
@@ -613,19 +613,19 @@ void HoverLocomotionClass::Motion_AI(void)
 		if (Height > 0) {
 			Boost = 1;
 			if (LinkedTo->Path[0] != FACING_NONE && LinkedTo->Path[0] == LinkedTo->Path[1]) {
-				Boost = Rule->HoverBoost;
+				Boost = Rules->HoverBoost;
 			}
 		}
 
 		double accel = MIN(1, Boost * Height);
 
 		if (accel > Acceleration) {
-			Acceleration += 1.0 / (Rule->HoverAcceleration * TICKS_PER_MINUTE);
+			Acceleration += 1.0 / (Rules->HoverAcceleration * TICKS_PER_MINUTE);
 			Acceleration = MIN(Acceleration, accel);
 		}
 
 		if (accel < Acceleration) {
-			Acceleration -= 1.0 / (Rule->HoverBrake * TICKS_PER_MINUTE);
+			Acceleration -= 1.0 / (Rules->HoverBrake * TICKS_PER_MINUTE);
 			Acceleration = MAX(Acceleration, 0);
 		}
 
@@ -734,7 +734,7 @@ void HoverLocomotionClass::Start_Of_Move(int num)
 		}
 
 		if (!LinkedTo->Basic_Path(DestinationCoord.As_Cell(), 0, num)) {
-			LinkedTo->PathDelay = Rule->PathDelay * TICKS_PER_MINUTE;
+			LinkedTo->PathDelay = Rules->PathDelay * TICKS_PER_MINUTE;
 
 			if (!LinkedTo->Is_In_Same_Zone(DestinationCoord)) {
 				LinkedTo->Assign_Destination(NULL);
@@ -743,7 +743,7 @@ void HoverLocomotionClass::Start_Of_Move(int num)
 
 			if (!LinkedTo->Is_On_Priority_Mission() &&
 				LinkedTo->Center_Coord().Distance_To(DestinationCoord) <
-					Rule->CloseEnoughDistance &&
+					Rules->CloseEnoughDistance &&
 				(LinkedTo->Mission == MISSION_MOVE ||
 				 LinkedTo->Mission == MISSION_GUARD_AREA)) {
 				LinkedTo->Assign_Destination(NULL);
@@ -756,7 +756,7 @@ void HoverLocomotionClass::Start_Of_Move(int num)
 					if (!LinkedTo->IsActive) return;
 					if (LinkedTo->IsNewNavCom) {
 						VocClass::PlayGlobal(
-							Rule->ScoldSound, 1.0f, 0x2000);
+							Rules->ScoldSound, 1.0f, 0x2000);
 					}
 					LinkedTo->IsNewNavCom = false;
 				}
@@ -779,7 +779,7 @@ void HoverLocomotionClass::Start_Of_Move(int num)
 			Stop_Moving();
 			return;
 		} else {
-			LinkedTo->PathDelay = Rule->PathDelay * TICKS_PER_MINUTE;
+			LinkedTo->PathDelay = Rules->PathDelay * TICKS_PER_MINUTE;
 
 			Cell cell =
 				Adjacent_Cell(LinkedTo->Center_Coord().As_Cell(), LinkedTo->Path[0]);
@@ -799,7 +799,7 @@ void HoverLocomotionClass::Start_Of_Move(int num)
 
 					if (blockage && LinkedTo->House->Is_Ally(blockage)) {
 						int distance = LinkedTo->Distance(DestinationCoord);
-						if (distance < Rule->CloseEnoughDistance &&
+						if (distance < Rules->CloseEnoughDistance &&
 							!LinkedTo->HasAnyLink() &&
 							abs(DestinationCoord.Z -
 								LinkedTo->PositionCoord.Z) <

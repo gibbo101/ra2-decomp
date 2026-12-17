@@ -358,7 +358,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		}
 
 		brightness *= (HeightAGL / (2 * LEVEL_LEPTON_H));
-		int newbrightness = brightness + Map[coord].Brightness + Rule->ExtraAircraftLight;
+		int newbrightness = brightness + Map[coord].Brightness + Rules->ExtraAircraftLight;
 
 		key = frame & 0x1f;
 		matrix = Locomotion->Draw_Matrix(&key);
@@ -436,8 +436,8 @@ void AircraftClass::AI(void)
 	}
 
 	if (IsBeingWarpedOut() || IsWarpingIn()) {
-		if (Frame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
-			new AnimClass(Rule->ChronoSparkle1, PositionCoord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+		if (Frame % 24 == 0 && Rules->ChronoSparkle1 != NULL) {
+			new AnimClass(Rules->ChronoSparkle1, PositionCoord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
 		}
 	}
 
@@ -483,7 +483,7 @@ void AircraftClass::AI(void)
 			int dy = Scen->RandomNumber(-170, 170);
 			int dx = Scen->RandomNumber(-170, 170);
 			coord = PositionCoord + Coord(dx, dy, -HeightAGL);
-			new AnimClass(Rule->Wake, coord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(Rules->Wake, coord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
 		}
 	}
 
@@ -527,7 +527,7 @@ void AircraftClass::AI(void)
 		}
 	}
 
-	if (HealthRatio < Rule->ConditionRed && HeightAGL > 0) {
+	if (HealthRatio < Rules->ConditionRed && HeightAGL > 0) {
 		if (Percent_Chance(Strength != 0 ? 10 : 80)) {
 			new AnimClass(AnimTypes[AnimTypeClass::From_Name("SGRYSMK1")], PositionCoord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
 		}
@@ -657,7 +657,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_APPROACH(void)
 		vt_entry_48C(0, 0, 0, 0);
 		UpdateSight(0, 0, 0, 0, Get_Class_Weapon_Data(0)->Weapon->Attack);
 		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, false);
-		VocClass::PlayAt(Rule->SpyPlaneCamera, PositionCoord);
+		VocClass::PlayAt(Rules->SpyPlaneCamera, PositionCoord);
 	}
 
 	if (dist <= 0x300) {
@@ -669,7 +669,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_APPROACH(void)
 			Assign_Destination(&Map[cell], true);
 		}
 	}
-	return(Rule->SpyPlaneCameraFrames);
+	return(Rules->SpyPlaneCameraFrames);
 }
 
 // FUNCTION: GAMEMD 0x004157C0
@@ -707,7 +707,7 @@ int AircraftClass::Do_MISSION_PARADROP_APPROACH(void)
 		return(3);
 	}
 
-	if (Planar_Distance(TarCom) <= Rule->ParadropRadius) {
+	if (Planar_Distance(TarCom) <= Rules->ParadropRadius) {
 		QueueMission(MISSION_PARADROP_OVERFLY, false);
 		NumParadropsLeft--;
 	}
@@ -719,7 +719,7 @@ int AircraftClass::Do_MISSION_PARADROP_OVERFLY(void)
 {
 	IsLockedStraight = true;
 	if (TarCom != NULL && Cargo.Is_Something_Attached()) {
-		if (Planar_Distance(TarCom) > Rule->ParadropRadius) {
+		if (Planar_Distance(TarCom) > Rules->ParadropRadius) {
 			IsLockedStraight = false;
 			if (NumParadropsLeft > 0) {
 				QueueMission(MISSION_PARADROP_APPROACH, false);
@@ -804,7 +804,7 @@ int AircraftClass::Paradrop_Cargo(void)
 				drop.X = sub.X;
 				drop.Y = sub.Y;
 				if (passenger->Paradrop(drop)) {
-					VocClass::PlayAt(Rule->ChuteSound, PositionCoord);
+					VocClass::PlayAt(Rules->ChuteSound, PositionCoord);
 					passenger->LastAdjacencyCell = Map[drop].Center_Coord().As_Cell();
 					if (Team != NULL) {
 						Team->Remove(passenger, -1, false);
@@ -860,8 +860,8 @@ BulletClass * AircraftClass::Fire_At(AbstractClass * target, int which)
 				Map.Is_Shrouded(Aircraft_Coord_Offset(PositionCoord, Coord(2 * CELL_LEPTON_W, -2 * CELL_LEPTON_H))) ||
 				Map.Is_Shrouded(Aircraft_Coord_Offset(PositionCoord, Coord(2 * CELL_LEPTON_W, -2 * CELL_LEPTON_H))) ||
 				Map.Is_Shrouded(target->Center_Coord())) {
-				Reveal_Aircraft_Coord(PositionCoord, Rule->AttackingAircraftSightRange, House, false);
-				Reveal_Aircraft_Coord(PositionCoord, Rule->AttackingAircraftSightRange, House, true);
+				Reveal_Aircraft_Coord(PositionCoord, Rules->AttackingAircraftSightRange, House, false);
+				Reveal_Aircraft_Coord(PositionCoord, Rules->AttackingAircraftSightRange, House, true);
 			}
 		}
 	}
@@ -1587,7 +1587,7 @@ ActionType AircraftClass::What_Action(Cell const & cell, bool check_fog, bool di
 // FUNCTION: GAMEMD 0x00417FD0
 Dir256 AircraftClass::Pose_Dir(void) const
 {
-	return(Rule->PoseDir);
+	return(Rules->PoseDir);
 }
 
 // FUNCTION: GAMEMD 0x00417FE0
@@ -1707,7 +1707,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 							if (Is_Fighter()) {
 								Status = FIRE_AT_TARGET;
 							} else {
-								Status = Rule->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
+								Status = Rules->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
 							}
 						} else {
 							Status = PICK_ATTACK_LOCATION;
@@ -1771,7 +1771,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 						Status = RETURN_TO_BASE;
 					} else {
 						if (IsCloseEnoughToAttack(TarCom) && !Is_Strafe()) {
-							Status = Rule->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
+							Status = Rules->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
 						} else {
 							Status = PICK_ATTACK_LOCATION;
 						}
@@ -1785,7 +1785,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 					Fire_At(TarCom, What_Weapon_Should_I_Use(TarCom));
 					Map[TarCom->Center_Coord()].Incoming(PositionCoord, true);
 					if (Ammo) {
-						Status = Rule->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
+						Status = Rules->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
 					} else {
 						Status = RETURN_TO_BASE;
 					}
@@ -1798,7 +1798,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 						if (!IsCloseEnoughToAttack(TarCom)) {
 							Status = PICK_ATTACK_LOCATION;
 						} else {
-							Status = Rule->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
+							Status = Rules->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
 						}
 					}
 					break;
@@ -1971,7 +1971,7 @@ AbstractClass * AircraftClass::New_LZ(AbstractClass * oldlz) const
 			return(oldlz);
 		}
 
-		for (int radius = 0; radius < Rule->LZScanRadius / CELL_LEPTON_W; radius++) {
+		for (int radius = 0; radius < Rules->LZScanRadius / CELL_LEPTON_W; radius++) {
 			FacingType modifier = Random_Pick(FACING_N, FACING_NW);
 			Cell lastcell(0, 0);
 
@@ -2718,11 +2718,11 @@ void AircraftClass::Look(bool incremental, bool dont_map)
 		Map.RevealArea2(&coord, sight_range, House, incremental, dont_map, false, true, true);
 	} else {
 		if (Scen->Special.IsFogOfWar) {
-			sight_range = Rule->AircraftFogReveal;
+			sight_range = Rules->AircraftFogReveal;
 			coord = PositionCoord;
-			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), false);
+			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rules->FlightLevel / 2), false);
 			coord = PositionCoord;
-			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), true);
+			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rules->FlightLevel / 2), true);
 		}
 	}
 }
@@ -2941,7 +2941,7 @@ LONG STDMETHODCALLTYPE AircraftClass::Landing_Direction(void)
 	if (Cargo.Is_Something_Attached()) {
 		return(SecondaryFacing.Current().As_Dir8());
 	}
-	return(Rule->PoseDir);
+	return(Rules->PoseDir);
 }
 
 // FUNCTION: GAMEMD 0x0041B7D0
@@ -3017,7 +3017,7 @@ bool AircraftClass::IsStrange(void) const
 // FUNCTION: GAMEMD 0x0041B920
 bool AircraftClass::In_Air(void) const
 {
-	if (Class == Rule->V3Rocket.Type || Class == Rule->DMisl.Type) {
+	if (Class == Rules->V3Rocket.Type || Class == Rules->DMisl.Type) {
 		return(Locomotion->Is_Moving_Now() != 0);
 	}
 	return(BASECLASS::In_Air());
@@ -3026,7 +3026,7 @@ bool AircraftClass::In_Air(void) const
 // FUNCTION: GAMEMD 0x0041B980
 bool AircraftClass::On_Ground(void) const
 {
-	if (Class == Rule->V3Rocket.Type || Class == Rule->DMisl.Type) {
+	if (Class == Rules->V3Rocket.Type || Class == Rules->DMisl.Type) {
 		return(Locomotion->Is_Moving_Now() == 0);
 	}
 	return(BASECLASS::On_Ground());
@@ -3138,8 +3138,8 @@ extern BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, Abst
 bool AircraftClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 {
 	if (IsAttackedByLocomotor) {
-		int strength = Rule->CurrentStrengthDamage ? Strength : Class->MaxStrength;
-		int damage = (int)(strength * Rule->FallingDamageMultiplier);
+		int strength = Rules->CurrentStrengthDamage ? Strength : Class->MaxStrength;
+		int damage = (int)(strength * Rules->FallingDamageMultiplier);
 		if (damage < 0) damage = 0;
 
 		TechnoClass * payback = this;
@@ -3147,7 +3147,7 @@ bool AircraftClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 			payback = BeingManipulatedBy;
 		}
 
-		BulletClass * bullet = Create_Bullet(Rule->DeathWeapon->Bullet, this, payback, damage, Rule->C4Warhead, 0, true);
+		BulletClass * bullet = Create_Bullet(Rules->DeathWeapon->Bullet, this, payback, damage, Rules->C4Warhead, 0, true);
 		Coord coord = Center_Coord();
 		coord.Z -= Get_Height_AGL();
 		if (bullet != NULL) {
@@ -3163,7 +3163,7 @@ bool AircraftClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 		}
 
 		coord = Center_Coord();
-		bullet = Create_Bullet(Rule->DeathWeapon->Bullet, this, payback, damage, Rule->C4Warhead, 0, true);
+		bullet = Create_Bullet(Rules->DeathWeapon->Bullet, this, payback, damage, Rules->C4Warhead, 0, true);
 		if (bullet != NULL) {
 			bullet->Limbo();
 			bullet->Detonate(coord);

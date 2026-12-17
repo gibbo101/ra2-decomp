@@ -164,7 +164,7 @@ void RadSiteClass::SetSpread(int spread)
 void RadSiteClass::SetRadLevel(int level)
 {
 	RadLevel = level;
-	RadDuration = Rule->RadDurationMultiple * level;
+	RadDuration = Rules->RadDurationMultiple * level;
 	RadTimeLeft = RadDuration;
 }
 
@@ -186,7 +186,7 @@ void RadSiteClass::Add(int level)
 	int current = (int)(a * b / c);
 	Deactivate();
 	RadLevel = current + level;
-	RadDuration = Rule->RadDurationMultiple * RadLevel;
+	RadDuration = Rules->RadDurationMultiple * RadLevel;
 	RadTimeLeft = RadDuration;
 	Activate();
 }
@@ -194,14 +194,14 @@ void RadSiteClass::Add(int level)
 // FUNCTION: GAMEMD 0x0065B580
 void RadSiteClass::Activate(void)
 {
-	int leveldelay = Rule->RadLevelDelay;
-	int lightdelay = Rule->RadLightDelay;
+	int leveldelay = Rules->RadLevelDelay;
+	int lightdelay = Rules->RadLightDelay;
 	RadLevelTimer = leveldelay;
 	RadLightTimer = lightdelay;
 
-	int green = Rule->RadColor.Get_Green();
-	int blue = Rule->RadColor.Get_Blue();
-	int red = Rule->RadColor.Get_Red();
+	int green = Rules->RadColor.Get_Green();
+	int blue = Rules->RadColor.Get_Blue();
+	int red = Rules->RadColor.Get_Red();
 	if (Scen->Theater == THEATER_SNOW) {
 		red = blue = -128;
 	}
@@ -210,16 +210,16 @@ void RadSiteClass::Activate(void)
 	int b = blue * 1000 / 255;
 	int visibility = SpreadInLeptons;
 	double light = RadLevel;
-	light *= Rule->RadLightFactor;
+	light *= Rules->RadLightFactor;
 	light = (2000.0 < light) ? 2000.0 : light;
 	int intensity = (int)light;
-	double tr = r * Rule->RadTintFactor;
+	double tr = r * Rules->RadTintFactor;
 	tr = (2000.0 < tr) ? 2000.0 : tr;
 	int tintr = (int)tr;
-	double tg = g * Rule->RadTintFactor;
+	double tg = g * Rules->RadTintFactor;
 	tg = (2000.0 < tg) ? 2000.0 : tg;
 	int tintg = (int)tg;
-	double tb = b * Rule->RadTintFactor;
+	double tb = b * Rules->RadTintFactor;
 	tb = (2000.0 < tb) ? 2000.0 : tb;
 	int tintb = (int)tb;
 
@@ -248,11 +248,11 @@ void RadSiteClass::AI(void)
 	RadTimeLeft--;
 	if (RadLevelTimer.Value() == 0) {
 		DecreaseRadiation();
-		RadLevelTimer = Rule->RadLevelDelay;
+		RadLevelTimer = Rules->RadLevelDelay;
 	}
 	if (RadLightTimer.Value() == 0) {
 		DecreaseLight();
-		RadLightTimer = Rule->RadLightDelay;
+		RadLightTimer = Rules->RadLightDelay;
 	}
 	if (RadTimeLeft <= 0) {
 		delete this;
@@ -305,7 +305,7 @@ void RadSiteClass::Radiate(void)
 // FUNCTION: GAMEMD 0x0065BB50
 void RadSiteClass::Deactivate(void)
 {
-	int steps = RadTimeLeft / Rule->RadLevelDelay + 1;
+	int steps = RadTimeLeft / Rules->RadLevelDelay + 1;
 	int x0 = BaseCell.X - Spread;
 	int y0 = BaseCell.Y - Spread;
 	int xend = x0 + Spread * 2 + 1;

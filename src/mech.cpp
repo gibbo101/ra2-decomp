@@ -147,7 +147,7 @@ void MechLocomotionClass::Movement_AI(bool continue_moving)
 					return;
 				}
 
-				LinkedTo->PathDelay = Rule->PathDelay * TICKS_PER_MINUTE;
+				LinkedTo->PathDelay = Rules->PathDelay * TICKS_PER_MINUTE;
 
 				if (!LinkedTo->Basic_Path(DestinationCoord.As_Cell(), 0, 0)) {
 
@@ -158,7 +158,7 @@ void MechLocomotionClass::Movement_AI(bool continue_moving)
 
 					int dist = Distance(LinkedTo->Center_Coord(), DestinationCoord);
 
-					if (dist < (int)Rule->CloseEnoughDistance && !LinkedTo->IsTethered) {
+					if (dist < (int)Rules->CloseEnoughDistance && !LinkedTo->IsTethered) {
 						LinkedTo->Assign_Destination(NULL);
 					} else {
 
@@ -167,7 +167,7 @@ void MechLocomotionClass::Movement_AI(bool continue_moving)
 						} else {
 
 							if (LinkedTo->IsNewNavCom) {
-								VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+								VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 							}
 							LinkedTo->IsNewNavCom = false;
 
@@ -265,7 +265,7 @@ void MechLocomotionClass::Movement_AI(bool continue_moving)
 
 						int dist = LinkedTo->Distance(DestinationCoord);
 
-						if (dist < (int)Rule->CloseEnoughDistance && !LinkedTo->HasAnyLink()
+						if (dist < (int)Rules->CloseEnoughDistance && !LinkedTo->HasAnyLink()
 							&& abs(DestinationCoord.Z - LinkedTo->Get_Coord().Z) < 2 * LEVEL_LEPTON_H
 							&& Map[LinkedTo->Get_Coord()].Land_Type() != LAND_TUNNEL) {
 
@@ -286,7 +286,7 @@ void MechLocomotionClass::Movement_AI(bool continue_moving)
 
 						if (!LinkedTo->IsToPathAroundBlockage) {
 							LinkedTo->IsToPathAroundBlockage = true;
-							LinkedTo->BlockagePathDelay = Rule->BlockagePathDelay;
+							LinkedTo->BlockagePathDelay = Rules->BlockagePathDelay;
 						}
 
 						if (LinkedTo->PathDelay == 0) {
@@ -294,7 +294,7 @@ void MechLocomotionClass::Movement_AI(bool continue_moving)
 							bool blockage_expired = LinkedTo->IsToPathAroundBlockage && LinkedTo->BlockagePathDelay == 0;
 
 							bool path_ok = LinkedTo->Basic_Path(DestinationCoord.As_Cell(), 0, blockage_expired ? 2 : 1);
-							LinkedTo->PathDelay = Rule->PathDelay * TICKS_PER_MINUTE;
+							LinkedTo->PathDelay = Rules->PathDelay * TICKS_PER_MINUTE;
 
 							if (!path_ok) {
 								if (!LinkedTo->Is_In_Same_Zone(DestinationCoord)) {

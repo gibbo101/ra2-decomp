@@ -218,7 +218,7 @@ address,name,symbol,evidence
 0x0071A4E0,TemporalClass::TemporalClass,??0TemporalClass@@QAE@PAVTechnoClass@@@Z,YRpp TemporalClass(TechnoClass*); the owner overload
 0x00AC1678,SpotLights,,YRpp SpotlightClass::Array; SpotLightClass's constructor 0x005FF250 adds itself through it (vtable call, Count at 0xAC1688)
 0x00473500,CargoClass::IndexOf,?IndexOf@CargoClass@@QBEHPBVObjectClass@@@Z,YRpp PassengersClass::IndexOf (TS CargoClass); called by InfantryClass::Fire_Coord 0x00523250
-0x008871E0,Rule,,YRpp RulesClass::Instance; read by 0x006AE2C0 (TibSun Skirmish_Mode_Dialog)
+0x008871E0,Rules,?Rules@@3PAVRulesClass@@A,YRpp RulesClass::Instance; read by 0x006AE2C0 (TibSun Skirmish_Mode_Dialog)
 0x00887048,RuleINI,,YRpp CCINIClass::INI_Rules; read by 0x006AE2C0 (TibSun Skirmish_Mode_Dialog)
 0x00AC1154,MultiplayerMapPreview,,deleted through MapPreviewClass::~MapPreviewClass 0x006406F0 in 0x006AE2C0 (TibSun Skirmish_Mode_Dialog)
 0x0041D300,AirstrikeClass::AirstrikeClass,??0AirstrikeClass@@QAE@XZ,"no-argument constructor (plain ret, this only, stores vtable 0x7E29A8 and adds itself to Array); called by TClassFactory<AirstrikeClass>::CreateInstance 0x006C0890"
@@ -1551,11 +1551,11 @@ address,name,symbol,evidence
 0x00B1D5E0,VoxelDrawZBuffer,_VoxelDrawZBuffer,24 references across 2 translation units agree on this base; matched initializer _$E12 in src/voxdrsys.cpp initializes it
 0x00B0CDE8,Tactical::ShadowControls,?ShadowControls@Tactical@@2V?$DynamicVectorClass@PAVShadowControlClass@@@@A,Matched initializer _$E250 in src/tactical.cpp initializes it; 22 references in 3 matched functions agree
 0x00A8E7B0,CryptRandom,?CryptRandom@@3VRandomStraw@@A,21 references across 3 translation units agree on this base; matched initializer _$E338 in src/globals.cpp initializes it
-0x00887208,UIMDINI,?UIMDINI@@3VCCINIClass@@A,20 references across 2 translation units agree on this base; matched initializer _$E54 in src/_rules.cpp initializes it
+0x00887208,UIINI,?UIINI@@3VCCINIClass@@A,20 references across 2 translation units agree on this base; matched initializer _$E54 in src/_rules.cpp initializes it
 0x008316A8,PlayerColorTable,?PlayerColorTable@@3PAKA,20 references across 4 translation units agree on this base
 0x00AC1344,ModemDialogIsOpen,?ModemDialogIsOpen@@3_NA,20 references across 2 translation units agree on this base
 0x00B2FB60,LastRenderRect,?LastRenderRect@@3V?$TRect@H@@A,Matched initializer _$E21 in src/voxdrsys.cpp initializes it; 20 references in 4 matched functions agree
-0x008870C0,RA2MDINI,?RA2MDINI@@3VCCINIClass@@A,Matched initializer _$E69 in src/_rules.cpp initializes it; 19 references in 2 matched functions agree
+0x008870C0,SettingsINI,?SettingsINI@@3VCCINIClass@@A,Matched initializer _$E69 in src/_rules.cpp initializes it; 19 references in 2 matched functions agree
 0x00B05638,ScrollClass::Counter,?Counter@ScrollClass@@0V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E141 in src/scroll.cpp initializes it; 17 references in 2 matched functions agree
 0x00A8EC38,Waves,?Waves@@3V?$DynamicVectorClass@PAVWaveClass@@@@A,16 references across 3 translation units agree on this base; matched initializer _$E122 in src/globals.cpp initializes it
 0x00AC1288,ModemRXString,?ModemRXString@@3PADA,15 references across 3 translation units agree on this base
@@ -6670,7 +6670,7 @@ address,name,symbol,evidence
 0x0087E81C,initialized,src/wpaudio/audplay.cpp::_initialized,meastes' earlier tree names the twin's object Audio_Streamer_Initialized at RA2 1.006 0x0083152C: 0x00407550 and its mutual twin 0x00407480 (shape 0.99) read it at the aligned instruction (4 function pairs); 12 references in 11 matched functions agree
 0x0087E7F8,streamLock,src/wpaudio/audplay.cpp::_streamLock,meastes' earlier tree names the twin's object Audio_Stream_Lock at RA2 1.006 0x00831508: 0x00407550 and its mutual twin 0x00407480 (shape 0.99) read it at the aligned instruction (3 function pairs); 32 references in 13 matched functions agree
 0x00887128,INI_AI,?INI_AI@@3VCCINIClass@@A,"YRpp names this address CCINIClass::INI_AI; data/names.csv binds AIINI, the same CCINIClass, here (matched initializer _$E59 in src/_rules.cpp); 1 reference in 1 matched function agrees"
-0x00887208,INI_UIMD,?INI_UIMD@@3VCCINIClass@@A,"YRpp names this address CCINIClass::INI_UIMD; data/names.csv binds UIMDINI, the same CCINIClass, here (matched initializer _$E54 in src/_rules.cpp); 1 reference in 1 matched function agrees"
+0x00887208,INI_UIMD,?INI_UIMD@@3VCCINIClass@@A,"YRpp names this address CCINIClass::INI_UIMD; data/names.csv binds UIINI, the same CCINIClass, here (matched initializer _$E54 in src/_rules.cpp); 1 reference in 1 matched function agrees"
 0x00B7882C,"IndexClass<int, INIClass::INISection *>::operator[]::x",?x@?4???A?$IndexClass@HPAUINISection@INIClass@@@@QBEABQAUINISection@INIClass@@ABH@Z@4PAU23@A,The missing-section paths in Find_Section (0x0052690C) and Find_Entry (0x00526C78) take the address of this fallback pointer. The const index operator in TibSun index.h returns its function-local static on a miss.
 0x00B78830,"IndexClass<int, INIClass::INIEntry *>::operator[]::x",?x@?4???A?$IndexClass@HPAUINIEntry@INIClass@@@@QBEABQAUINIEntry@INIClass@@ABH@Z@4PAU23@A,Find_Entry selects this address on an entry-index miss at 0x00526CA2 and returns the pointer stored there at 0x00526CA8. The section-index miss in the same function uses the separate INISection specialization.
 0x00B78828,??A?$IndexClass@HPAVAbstractClass@@@@QBEABQAVAbstractClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPAVAbstractClass@@@@QBEABQAVAbstractClass@@ABH@Z@4PAV2@A,meastes names the twin's object IndexClass<int, AbstractClass *>::operator[]::x (same decorated name) at RA2 1.006 0x00B2B628: 0x006E6E20 and its mutual twin 0x006B5810 (shape 0.94) read it at the aligned instruction (6 function pairs); 20 references in 20 matched functions agree
@@ -7060,3 +7060,4 @@ address,name,symbol,evidence
 0x00B77F70,g_WDTResumedGameStateData,?g_WDTResumedGameStateData@@3V?$rc_ptr@VWDTState@@@@A,WDT_Resume_Campaign at 0x007B02A0 retains the resumed game state.
 0x00B77F68,g_WDTNewTourCampaignRef,?g_WDTNewTourCampaignRef@@3V?$rc_ptr@VCampaign@WorldDominationTour@@@@A,WDT_Get_New_Campaign at 0x007B0370 returns the address of this reference.
 0x00B77F58,g_WDTNewGameStateData,?g_WDTNewGameStateData@@3V?$rc_ptr@VWDTState@@@@A,WDT_Start_New_Campaign at 0x007B0220 retains the new game state.
+0x00887058,EditorINI,?EditorINI@@3VCCINIClass@@A,The fourth CCINIClass in _rules.cpp is cleared between UIINI and SettingsINI in Prog_End. The name is inferred from the corresponding EditorINI and ConfigINI pair in TibSun.

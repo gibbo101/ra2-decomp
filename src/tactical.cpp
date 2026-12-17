@@ -364,7 +364,7 @@ void Tactical::AI(void)
 		}
 
 		if (WaypointAnimTimer == 0) {
-			WaypointAnimTimer = Rule->WaypointAnimationSpeed;
+			WaypointAnimTimer = Rules->WaypointAnimationSpeed;
 			WaypointAnimCounter++;
 		}
 	}

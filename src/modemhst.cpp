@@ -311,15 +311,15 @@ void ModemHost::InitDialog(void)
 	if (first_time == true) {
 		first_time = false;
 		Special.Initialize();
-		Session.Options.Credits = Rule->MPMoney;
-		Session.Options.Bases = Rule->IsMPBasesOn;
-		Session.Options.BridgeDestruction = Rule->IsMPBridgeDestruction;
-		Session.Options.Goodies = Rule->IsMPCrates;
+		Session.Options.Credits = Rules->MPMoney;
+		Session.Options.Bases = Rules->IsMPBasesOn;
+		Session.Options.BridgeDestruction = Rules->IsMPBridgeDestruction;
+		Session.Options.Goodies = Rules->IsMPCrates;
 		Session.Options.AIPlayers = 0;
-		Session.Options.UnitCount = Rule->MPUnitCount;
+		Session.Options.UnitCount = Rules->MPUnitCount;
 		Session.Options.ShortGame = false;
-		Session.Options.SWAllowed = Rule->SuperWeaponsAllowed;
-		Session.Options.BuildOffAlly = Rule->BuildOffAlly;
+		Session.Options.SWAllowed = Rules->SuperWeaponsAllowed;
+		Session.Options.BuildOffAlly = Rules->BuildOffAlly;
 		Session.Options.GameSpeed = Options.GameSpeed;
 		Session.Options.CrapEngineers = false;
 	}
@@ -368,7 +368,7 @@ void ModemHost::InitDialog(void)
 
 	handle = GetDlgItem(_Dialog, IDC_MODEM_UNITCOUNT);
 	if (handle) {
-		SetSliderRangeAndPos(handle, Rule->MinUnitCount, Rule->MaxUnitCount, Session.Options.UnitCount);
+		SetSliderRangeAndPos(handle, Rules->MinUnitCount, Rules->MaxUnitCount, Session.Options.UnitCount);
 	}
 	DebugString("UnitCount: %d\n", Session.Options.UnitCount);
 
@@ -380,7 +380,7 @@ void ModemHost::InitDialog(void)
 
 	handle = GetDlgItem(_Dialog, IDC_CREDITS);
 	if (handle) {
-		SetSliderRangeAndPos(handle, Rule->MinMoney, Rule->MPMaxMoney, Session.Options.Credits);
+		SetSliderRangeAndPos(handle, Rules->MinMoney, Rules->MPMaxMoney, Session.Options.Credits);
 		SendMessage(handle, OD_SETTRACKSTEP, 0, 250);
 	}
 	DebugString("Credits: %d\n", Session.Options.Credits);
@@ -469,7 +469,7 @@ void ModemHost::InitDialog(void)
 	srand(NonCriticalRandomNumber(1, 0x7fff));
 	Seed = rand();
 
-	Special.IsCaptureTheFlag = Rule->IsMPCaptureTheFlag;
+	Special.IsCaptureTheFlag = Rules->IsMPCaptureTheFlag;
 
 	if (MultiplayerMapPreview != NULL) {
 		delete MultiplayerMapPreview;
@@ -735,7 +735,7 @@ void ModemHost::SetOther(const wchar_t * name, int color, int house)
 			SendMessage(handle, OD_SETCOLOR, 0, (color >= 0 && color < MAX_PLAYERS ? PlayerColorTable[color] : ColorMe));
 		}
 
-		VocClass::PlayGlobal(Rule->OptionsChanged, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->OptionsChanged, 1.0f, 0x2000);
 	}
 
 	Transmit = true;
@@ -1164,7 +1164,7 @@ bool ModemHost::Receive(bool silent)
 				DrawMessage(name, receivepacket.ID, receivepacket.Message.Message);
 
 				if (!silent) {
-					VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 				}
 				break;
 

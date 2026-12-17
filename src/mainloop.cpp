@@ -122,7 +122,7 @@ void Save_Movie(void)
 	if (Debug_MotionCapture) {
 		static Surface ** _array = NULL;
 		static int _sequence = 0;
-		static int _seq_frame_count = Rule->MovieTime * TICKS_PER_MINUTE;
+		static int _seq_frame_count = Rules->MovieTime * TICKS_PER_MINUTE;
 
 		if (_array == NULL) {
 			_array = new Surface * [_seq_frame_count];
@@ -891,15 +891,15 @@ void Message_Input(KeyNumType &input)
 							if (wcslen(name) == 0) {
 								Session.Messages.Add_Message(0, -1,
 									StringTable::LoadString("TXT_NO_NAME_SPECIFIED", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2067),
-									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 							} else if (wcslen(p) == 0) {
 								Session.Messages.Add_Message(0, -1,
 									StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2072),
-									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 							} else {
 								swprintf(command2, L"%s > %s", Session.Players[0]->Name, name);
 								Session.Messages.Add_Message(command2, Session.PrefColor, p,
-									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 							}
 							if (rc == 4) {
 								wchar_t *buf = Session.Messages.Get_Edit_Buf();
@@ -942,14 +942,14 @@ void Message_Input(KeyNumType &input)
 							if (wcslen(Narrow_To_Wide(DAT_00B77E30)) == 0) {
 								Session.Messages.Add_Message(0, Session.PrefColor,
 									StringTable::LoadString("TXT_NAME_NOT_SPECIFIED", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2136),
-									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 							} else if (wcslen(p) > 0) {
 								Session.Messages.Add_Message(prefix, Session.PrefColor, p,
-									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 							} else {
 								Session.Messages.Add_Message(0, Session.PrefColor,
 									StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2149),
-									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 							}
 							if (rc == 4) {
 								wchar_t *buf = Session.Messages.Get_Edit_Buf();
@@ -998,7 +998,7 @@ void Message_Input(KeyNumType &input)
 							int scheme = GadgetClass::Get_Color_Scheme();
 							Session.Messages.Add_Message(0, 0,
 								StringTable::LoadString("TXT_OBSERVER_CANT_SEND", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2234),
-								scheme, TPF_TEXT, (int)(Rule->MessageDelay * TICKS_PER_MINUTE), true);
+								scheme, TPF_TEXT, (int)(Rules->MessageDelay * TICKS_PER_MINUTE), true);
 							ChatTarget = 0;
 							break;
 						}
@@ -1036,7 +1036,7 @@ void Message_Input(KeyNumType &input)
 				wchar_t *from = Narrow_To_Wide(Session.GPacket.Name);
 				Session.Messages.Add_Message(from, Session.GPacket.Message.Color,
 					(wchar_t *)Session.GPacket.Message.Buf, Session.Color_Index_To_Scheme(Session.GPacket.Message.Color),
-					TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+					TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 				wcscpy(Session.LastMessage, (wchar_t *)Session.GPacket.Message.Buf);
 			}
 		}

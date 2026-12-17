@@ -773,7 +773,7 @@ bool Net2Remote_Connect(void)
 					JoinState = JOIN_NOTHING;
 					Send_Game_Requests(0, 0, 1, 0);
 					PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_REQUEST_DENIED", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x57e));
-					VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rules->SystemError, 1.0f, 0x2000);
 					HWND top = WS_Top_Window();
 					if (top) {
 						EnableWindow(top, TRUE);
@@ -2035,18 +2035,18 @@ int __fastcall Request_To_Join(int index, char flag)
 {
 	if (index < 1) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_MUST_SELECT_GAME", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xe80));
-		VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->SystemError, 1.0f, 0x2000);
 		return(false);
 	}
 	if (Session.Games.Count() <= 1 || index > Session.Games.Count()) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_NOTHING_TO_JOIN", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xe87));
-		VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->SystemError, 1.0f, 0x2000);
 		return(false);
 	}
 
 	if (strlen(Session.Handle) == 0) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_NAME_ERROR", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xe8f));
-		VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->SystemError, 1.0f, 0x2000);
 		return(false);
 	}
 
@@ -2059,13 +2059,13 @@ int __fastcall Request_To_Join(int index, char flag)
 		strcmp(Session.Handle, FUN_007350C0(DAT_00AC1194)) == 0 ||
 		FUN_005EE100(Session.Handle)) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("ERROR:NameIsReservedWord", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xe9e));
-		VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->SystemError, 1.0f, 0x2000);
 		return(false);
 	}
 
 	if (!Session.Games[index]->Game.IsOpen) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_GAME_IS_CLOSED", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xea6));
-		VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->SystemError, 1.0f, 0x2000);
 		return(false);
 	}
 
@@ -2335,10 +2335,10 @@ static void Get_Join_Responses(void)
 						if (JoinState < JOIN_CONFIRMED) {
 							if (Session.Games[i]->Game.IsOpen) {
 								swprintf(txt, StringTable::LoadString("TXT_S_FORMED_NEW_GAME", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x108a), Narrow_To_Wide(Session.GPacket.Name));
-								VocClass::PlayGlobal(Rule->GameForming, 1.0f, 0x2000);
+								VocClass::PlayGlobal(Rules->GameForming, 1.0f, 0x2000);
 							} else {
 								swprintf(txt, StringTable::LoadString("TXT_GAME_NOW_IN_PROGRESS", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x108f), Narrow_To_Wide(Session.GPacket.Name));
-								VocClass::PlayGlobal(Rule->GameClosed, 1.0f, 0x2000);
+								VocClass::PlayGlobal(Rules->GameClosed, 1.0f, 0x2000);
 							}
 							PMessagePrintf(ColorSystem, txt);
 						}
@@ -2366,7 +2366,7 @@ static void Get_Join_Responses(void)
 				if (Session.GPacket.GameInfo.IsOpen && JoinState < JOIN_CONFIRMED) {
 					swprintf(txt, StringTable::LoadString("TXT_S_FORMED_NEW_GAME", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x10b8), Narrow_To_Wide(Session.GPacket.Name));
 					PMessagePrintf(ColorSystem, txt);
-					VocClass::PlayGlobal(Rule->GameForming, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rules->GameForming, 1.0f, 0x2000);
 				}
 
 				display_users = true;
@@ -2423,7 +2423,7 @@ static void Get_Join_Responses(void)
 				display_users = true;
 
 				if (JoinState >= JOIN_CONFIRMED) {
-					VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rules->PlayerJoined, 1.0f, 0x2000);
 				}
 			}
 			continue;
@@ -2524,7 +2524,7 @@ static void Get_Join_Responses(void)
 			}
 			if (JoinState == JOIN_REJECTED) {
 				PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_REQUEST_DENIED", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x11bc));
-				VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rules->SystemError, 1.0f, 0x2000);
 
 				wchar_t const * item = NULL;
 				if (why == 0) {
@@ -2683,7 +2683,7 @@ static void Get_Join_Responses(void)
 					player_removed = true;
 
 					if (JoinState >= JOIN_CONFIRMED) {
-						VocClass::PlayGlobal(Rule->PlayerLeft, 1.0f, 0x2000);
+						VocClass::PlayGlobal(Rules->PlayerLeft, 1.0f, 0x2000);
 					}
 				}
 			}
@@ -2785,11 +2785,11 @@ static void Get_Join_Responses(void)
 			if (JoinState == JOIN_CONFIRMED) {
 				if (Session.GPacket.Message.NameCRC == Compute_Name_CRC_W(Session.GameName)) {
 					PMessagePrintf(color, L"[%s] %s", Narrow_To_Wide(Session.GPacket.Name), Session.GPacket.Message.Buf);
-					VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 				}
 			} else {
 				PMessagePrintf(color, L"[%s] %s", Narrow_To_Wide(Session.GPacket.Name), Session.GPacket.Message.Buf);
-				VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 			}
 			continue;
 		}
@@ -2946,7 +2946,7 @@ static void Get_Join_Responses(void)
 
 					Ipx.Send_Global_Message(&packet, sizeof(GlobalPacketType), 1, &Session.GAddress);
 
-					VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rules->PlayerJoined, 1.0f, 0x2000);
 
 					if (Session.MPGameMode) {
 						int value = Session.MPGameMode->vt_entry_98();

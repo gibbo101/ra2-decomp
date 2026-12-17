@@ -251,7 +251,7 @@ void EBolt::Fire(Coord start, Coord end, int zadjust)
 	unknown_18 = zadjust;
 	Random = NonCriticalRandomNumber(0, 0x100);
 	ElectricBoltSet.Add(this);
-	new ParticleSystemClass(Rule->DefaultSparkSystem, end, NULL, NULL, COORD_NONE, NULL);
+	new ParticleSystemClass(Rules->DefaultSparkSystem, end, NULL, NULL, COORD_NONE, NULL);
 }
 
 // FUNCTION: GAMEMD 0x004C2B40

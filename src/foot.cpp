@@ -306,7 +306,7 @@ bool FootClass::Basic_Path(Cell cell, int path_offset, int avoidance)
 	}
 
 	int dist = Distance(Coord(cell));
-	int checkdist = Team != NULL ? Team->Stray_Distance() : Rule->CloseEnoughDistance;
+	int checkdist = Team != NULL ? Team->Stray_Distance() : Rules->CloseEnoughDistance;
 	int maxdist = 0;
 
 	bool istrain = Techno_Type_Class()->IsTrain;
@@ -394,7 +394,7 @@ bool FootClass::Basic_Path(Cell cell, int path_offset, int avoidance)
 		return(true);
 	}
 
-	PathDelay = Rule->PathDelay * TICKS_PER_MINUTE;
+	PathDelay = Rules->PathDelay * TICKS_PER_MINUTE;
 
 	Stop_Driver();
 
@@ -503,7 +503,7 @@ int FootClass::Do_MISSION_PATROL(void)
 			ObjectClass * optr = As_Object(TarCom);
 			int primary = What_Weapon_Should_I_Use(optr);
 
-			if (Is_Renovator() && optr != NULL && optr->RTTI == RTTI_BUILDING && House->Is_Ally(((TechnoClass *)optr)->House) && optr->HealthRatio > Rule->ConditionRed) {
+			if (Is_Renovator() && optr != NULL && optr->RTTI == RTTI_BUILDING && House->Is_Ally(((TechnoClass *)optr)->House) && optr->HealthRatio > Rules->ConditionRed) {
 				Assign_Target(NULL);
 			} else if (optr != NULL && (In_Range(optr, primary) || Search.Test_Cell_Walk(PatrolCell->CellID, Cell(optr->Destination_Coord()), this, PatrolCell->IsUnderBridge, optr->Is_Moving_Onto_Bridge(), MZONE_NONE) < dist)) {
 				Approach_Target();
@@ -888,7 +888,7 @@ AbstractClass * FootClass::Approach_Target(bool force)
 
 		if (NavCom != NULL) {
 			if (TarCom != NULL && Techno_Type_Class()->CanRecalcApproachTarget && !inrange) {
-				if (NavCom->Center_Coord().Distance_To(TarCom->Center_Coord()) > Rule->ApproachTargetResetMultiplier * maxrange && !force) {
+				if (NavCom->Center_Coord().Distance_To(TarCom->Center_Coord()) > Rules->ApproachTargetResetMultiplier * maxrange && !force) {
 					unknown_5A0 = NULL;
 					NavCom = NULL;
 				}
@@ -1179,7 +1179,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 		int maxrange = (int)(Threat_Range(1) * 1.1);
 
 		if (ArchiveTarget->Is_Foot()) {
-			maxrange = Rule->GuardModeStray;
+			maxrange = Rules->GuardModeStray;
 		}
 		if (ArchiveTarget != NULL) {
 			if (!IsFiring && NavCom == NULL && Distance(ArchiveTarget) > maxrange) {
@@ -1419,7 +1419,7 @@ bool FootClass::Active_Click_With(ActionType action, ObjectClass * object, bool 
 					center.Z = Map.Get_Height_GL(center);
 				}
 
-				if (((Techno_Type_Class()->IsSubterranean && !Rule->IsShroudedSubteranneanMovesAllowed) || RTTI == RTTI_AIRCRAFT) && Map.Is_Shrouded(center)) {
+				if (((Techno_Type_Class()->IsSubterranean && !Rules->IsShroudedSubteranneanMovesAllowed) || RTTI == RTTI_AIRCRAFT) && Map.Is_Shrouded(center)) {
 					break;
 				}
 
@@ -1529,9 +1529,9 @@ bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell con
 				int scenid = Scen->UniqueID;
 				if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
 					Scen->UniqueID = -3;
-					((AnimTypeClass *)Rule->MoveFlash)->YSortAdjust = -5000;
+					((AnimTypeClass *)Rules->MoveFlash)->YSortAdjust = -5000;
 				}
-				AnimClass * moveflash = new AnimClass(Rule->MoveFlash, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+				AnimClass * moveflash = new AnimClass(Rules->MoveFlash, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
 				if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
 					Scen->UniqueID = scenid;
 					Anims.Delete(moveflash);
@@ -1775,7 +1775,7 @@ void FootClass::Per_Cell_Process(PCPType why)
 			if (building->Class->IsLaserFence && building->LaserFenceFrame < 8) {
 				RTTIType rtti = RTTI;
 				if (rtti > RTTI_NONE && (rtti <= RTTI_AIRCRAFT || rtti == RTTI_INFANTRY) && Strength > 0) {
-					Take_Damage(Strength, 0, Rule->C4Warhead, building, true, true);
+					Take_Damage(Strength, 0, Rules->C4Warhead, building, true, true);
 				}
 			}
 		}
@@ -2012,7 +2012,7 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 	}
 
 	IsToPathAroundBlockage = false;
-	BlockagePathDelay = Rule->BlockagePathDelay;
+	BlockagePathDelay = Rules->BlockagePathDelay;
 	PathDelay = 0;
 }
 
@@ -2287,7 +2287,7 @@ void FootClass::Sell_Back(int control)
 	if (control != 0) {
 		if (House->Is_Player_Control()) {
 			VoxClass::Play("EVA_UnitSold", -1, -1);
-			VocClass::PlayGlobal(Rule->SellSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->SellSound, 1.0f, 0x2000);
 		}
 		House->Refund_Money(Refund_Amount());
 		Stun();
@@ -2469,12 +2469,12 @@ void FootClass::AI(void)
 	if (IsActive) {
 		IsIdle = false;
 
-		if (Frame % Rule->RadApplicationDelay == 0 && !Techno_Type_Class()->ImmuneToRadiation && !In_Air() && !IsInLimbo) {
+		if (Frame % Rules->RadApplicationDelay == 0 && !Techno_Type_Class()->ImmuneToRadiation && !In_Air() && !IsInLimbo) {
 			Cell cell = Center_Coord();
 			int rad = Map[cell].GetRadLevel();
 			if (rad > 0) {
-				int damage = (int)(rad * Rule->RadLevelFactor);
-				Take_Damage(damage, 0, Rule->RadSiteWarhead, NULL, false, true, NULL);
+				int damage = (int)(rad * Rules->RadLevelFactor);
+				Take_Damage(damage, 0, Rules->RadSiteWarhead, NULL, false, true, NULL);
 				if (!IsActive) {
 					return;
 				}
@@ -2568,8 +2568,8 @@ walked:
 				}
 				if (Techno_Type_Class()->SinkingSound != -1) {
 					VocClass::PlayAt(Techno_Type_Class()->SinkingSound, PositionCoord, &MoveSoundAudioController);
-				} else if (Rule->SinkingSound != -1) {
-					VocClass::PlayAt(Rule->SinkingSound, PositionCoord, &MoveSoundAudioController);
+				} else if (Rules->SinkingSound != -1) {
+					VocClass::PlayAt(Rules->SinkingSound, PositionCoord, &MoveSoundAudioController);
 				}
 			} else if (!IsMoveSoundPlaying) {
 				MoveSoundAudioController.EndLooping();
@@ -2681,7 +2681,7 @@ int FootClass::Current_Speed(void)
 {
 	int speed = Get_Max_Speed() * House->Speed_Multiplier(TClass) * SpeedBias;
 	if (Has_Ability(ABILITY_FASTER)) {
-		speed *= Rule->VeteranSpeed;
+		speed *= Rules->VeteranSpeed;
 	}
 	speed *= Speed;
 	if (RTTI == RTTI_UNIT && ((UnitClass *)this)->Flagged != HOUSE_NONE) {
@@ -3868,7 +3868,7 @@ int FootClass::IronCurtain(int duration, HouseClass * source, bool force_shield)
 {
 	if (Techno_Type_Class()->Organic) {
 		int damage = Techno_Type_Class()->MaxStrength;
-		return(Take_Damage(damage, 0, Rule->C4Warhead, NULL, false, false, NULL));
+		return(Take_Damage(damage, 0, Rules->C4Warhead, NULL, false, false, NULL));
 	}
 	if (ParasiteEatingMe != NULL) {
 		ParasiteEatingMe->ParasiteImUsing->SuppressionTimer = 50;

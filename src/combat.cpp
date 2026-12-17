@@ -92,7 +92,7 @@ int Modify_Damage(int damage, WarheadTypeClass const * warhead, ArmorType armor,
 
 	damage = MAX(damage, 0);
 	damage = (int)(damage * warhead->Modifier[armor]);
-	return(MIN(damage, Rule->MaxDamage));
+	return(MIN(damage, Rules->MaxDamage));
 }
 
 // FUNCTION: GAMEMD 0x00489270
@@ -128,7 +128,7 @@ int __fastcall Explosion_Damage(
 	int range = (int)(warhead->SpreadFactor * 256.0f);
 	bool crush = false;
 
-	if (warhead == Rule->CrushWarhead) {
+	if (warhead == Rules->CrushWarhead) {
 		crush = true;
 	}
 
@@ -221,7 +221,7 @@ int __fastcall Explosion_Damage(
 				object->IsActive) {
 				if (object->Fetch_RTTI() == RTTI_UNIT &&
 					Scen->Special.IsHarvesterImmune) {
-					if (Rule->HarvesterUnit.Is_In_List(
+					if (Rules->HarvesterUnit.Is_In_List(
 							(UnitTypeClass *)object->Class_Of())) {
 						continue;
 					}
@@ -343,7 +343,7 @@ int __fastcall Explosion_Damage(
 		}
 	}
 
-	bool ion = warhead == Rule->IonCannonWarhead;
+	bool ion = warhead == Rules->IonCannonWarhead;
 	cptr = &Map[cell];
 
 	if (Scen->Special.IsDestroyBridges &&
@@ -375,8 +375,8 @@ int __fastcall Explosion_Damage(
 				 coord.Z > BRIDGE_LEPTON_HEIGHT +
 					LEVEL_LEPTON_H * (cptr->Height - 2))) {
 				if (warhead->IsWallDestroyer &&
-					(warhead == Rule->IonCannonWarhead ||
-					 Random_Pick(1, Rule->BridgeStrength) < strength)) {
+					(warhead == Rules->IonCannonWarhead ||
+					 Random_Pick(1, Rules->BridgeStrength) < strength)) {
 					bool damaged = Map.Damage_Bridge(cell);
 					int tries = 3;
 
@@ -416,8 +416,8 @@ int __fastcall Explosion_Damage(
 				 coord.Z > BRIDGE_LEPTON_HEIGHT +
 					LEVEL_LEPTON_H * (cptr->Height - 2))) {
 				if (warhead->IsWallDestroyer &&
-					(warhead == Rule->IonCannonWarhead ||
-					 Random_Pick(1, Rule->BridgeStrength) < strength)) {
+					(warhead == Rules->IonCannonWarhead ||
+					 Random_Pick(1, Rules->BridgeStrength) < strength)) {
 					bool damaged = Map.Damage_Bridge(cell);
 					int tries = 3;
 
@@ -440,8 +440,8 @@ int __fastcall Explosion_Damage(
 		}
 
 		if (cptr->Overlay >= OVERLAY_LOWBRIDGE_01 && cptr->Overlay <= OVERLAY_LOWBRIDGE_26) {
-			if (warhead == Rule->IonCannonWarhead ||
-				Random_Pick(1, Rule->BridgeStrength) < strength) {
+			if (warhead == Rules->IonCannonWarhead ||
+				Random_Pick(1, Rules->BridgeStrength) < strength) {
 				if (Map.Damage_Low_Bridge(cell)) {
 					cptr->BecomeUntargetable();
 				}
@@ -449,8 +449,8 @@ int __fastcall Explosion_Damage(
 		}
 
 		if (cptr->Overlay >= 0xCD && cptr->Overlay <= 0xE6) {
-			if (warhead == Rule->IonCannonWarhead ||
-				Random_Pick(1, Rule->BridgeStrength) < strength) {
+			if (warhead == Rules->IonCannonWarhead ||
+				Random_Pick(1, Rules->BridgeStrength) < strength) {
 				if (Map.FUN_0057CCF0(cell)) {
 					cptr->BecomeUntargetable();
 				}
@@ -468,24 +468,24 @@ int __fastcall Explosion_Damage(
 		cptr->BecomeUntargetable();
 
 		new AnimClass(
-			Rule->BarrelExplode, coord, 0, 1,
+			Rules->BarrelExplode, coord, 0, 1,
 			ShapeFlags_Type(SHAPE_WIN_REL | SHAPE_CENTER),
 			0, false);
 
 		Explosion_Damage(
-			coord, Rule->AmmoCrateDamage, (TechnoClass *)0,
-			Rule->C4Warhead, true, house);
+			coord, Rules->AmmoCrateDamage, (TechnoClass *)0,
+			Rules->C4Warhead, true, house);
 
-		for (i = 0; i < Rule->BarrelDebris.Count(); i++) {
+		for (i = 0; i < Rules->BarrelDebris.Count(); i++) {
 			if (Percent_Chance(15)) {
-				new VoxelAnimClass(Rule->BarrelDebris[i], coord, 0);
+				new VoxelAnimClass(Rules->BarrelDebris[i], coord, 0);
 				break;
 			}
 		}
 
 		if (Percent_Chance(25)) {
 			(new ParticleSystemClass(
-				Rule->BarrelParticle, coord, 0, 0, COORD_NONE))
+				Rules->BarrelParticle, coord, 0, 0, COORD_NONE))
 				->Spawn_Held_Particle(coord, coord);
 		}
 	}
@@ -508,15 +508,15 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 	}
 
 	if (land == LAND_WATER && warhead->IsConventional && !Map[coord].IsUnderBridge && coord.Z < Map.Get_Height_GL(coord) + LEVEL_LEPTON_H * 2) {
-		if (Rule->SplashList.Count()) {
-			int val = MIN(damage, 35 * Rule->SplashList.Count() - 1);
-			return(Rule->SplashList[val / 35]);
+		if (Rules->SplashList.Count()) {
+			int val = MIN(damage, 35 * Rules->SplashList.Count() - 1);
+			return(Rules->SplashList[val / 35]);
 		}
 		return(NULL);
 	}
 
-	if (warhead == Rule->LightningWarhead) {
-		return(Rule->WeatherConBoltExplosion);
+	if (warhead == Rules->LightningWarhead) {
+		return(Rules->WeatherConBoltExplosion);
 	}
 
 	if (warhead->ExplosionSet.Count()) {
@@ -719,7 +719,7 @@ int Get_Explosion_Z(Coord coord)
 // FUNCTION: GAMEMD 0x0048ACF0
 double Get_Floater_Gravity(void)
 {
-	return(Rule->Gravity * 0.5);
+	return(Rules->Gravity * 0.5);
 }
 
 // TEMPLATE: GAMEMD 0x0048AD10

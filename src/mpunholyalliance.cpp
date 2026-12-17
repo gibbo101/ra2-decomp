@@ -82,8 +82,8 @@ bool UnholyAlliance::vt_entry_18(void)
 bool UnholyAlliance::SpawnBaseUnits(HouseClass * house, unsigned unused)
 {
 	bool failed = false;
-	for (int i = Rule->BaseUnit.Count() - 1; i >= 0; i--) {
-		UnitTypeClass const * type = Rule->BaseUnit[i];
+	for (int i = Rules->BaseUnit.Count() - 1; i >= 0; i--) {
+		UnitTypeClass const * type = Rules->BaseUnit[i];
 		if (!type) {
 			failed = true;
 			continue;

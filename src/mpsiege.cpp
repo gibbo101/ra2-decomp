@@ -199,7 +199,7 @@ bool MultiplayerSiege::SpawnBaseUnits(HouseClass * house, unsigned unused)
 	if (Session.Players[i]->Slot.SpectatorFlag != 1) {
 		return(MultiplayerGameMode::SpawnBaseUnits(house, unused));
 	}
-	BuildingTypeClass const * type = (BuildingTypeClass const *)house->FirstBuildableFromArray(Rule->BuildConst);
+	BuildingTypeClass const * type = (BuildingTypeClass const *)house->FirstBuildableFromArray(Rules->BuildConst);
 	if (type != NULL) {
 		BuildingClass * building = new BuildingClass(type, house);
 		if (building != NULL) {

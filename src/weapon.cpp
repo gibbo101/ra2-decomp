@@ -238,7 +238,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass & ini)
 void WeaponTypeClass::Init_Max_Speed(void)
 {
 	if (Bullet != NULL && Bullet->ROT == 0) {
-		double gravity = Rule->Gravity;
+		double gravity = Rules->Gravity;
 		if (Bullet->IsFloater) {
 			gravity = Get_Floater_Gravity();
 		}
@@ -387,7 +387,7 @@ WeaponType WeaponTypeClass::From_Name(char const * name)
 int WeaponTypeClass::Get_Speed(int range) const
 {
 	if (Bullet != NULL && Bullet->ROT == 0) {
-		double gravity = Bullet->IsFloater ? Get_Floater_Gravity() : (double)Rule->Gravity;
+		double gravity = Bullet->IsFloater ? Get_Floater_Gravity() : (double)Rules->Gravity;
 		return(Calculate_Projectile_Speed(range, gravity));
 	}
 	return(MaxSpeed);

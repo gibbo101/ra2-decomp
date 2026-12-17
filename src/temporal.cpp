@@ -150,7 +150,7 @@ void TemporalClass::AI(void)
 	}
 
 	if (Owner != NULL && Owner->InOpenToppedTransport && Target != NULL) {
-		if (Owner->Center_Coord().Distance_To(Target->Center_Coord()) > (Rule->OpenToppedWarpDistance << 8)) {
+		if (Owner->Center_Coord().Distance_To(Target->Center_Coord()) > (Rules->OpenToppedWarpDistance << 8)) {
 			LetGo();
 			return;
 		}
@@ -164,7 +164,7 @@ void TemporalClass::AI(void)
 	if (Target == NULL) {
 		FUN_0071ADB0();
 	} else {
-		new AnimClass(Rule->WarpAway, Coord(Target->Position), 0, 1, ShapeFlags_Type(0x600), 0, false);
+		new AnimClass(Rules->WarpAway, Coord(Target->Position), 0, 1, ShapeFlags_Type(0x600), 0, false);
 	}
 
 	if (Target != NULL) {

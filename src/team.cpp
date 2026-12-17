@@ -121,7 +121,7 @@ static inline bool _Conscript(TeamClass * team, FootClass * unit)
 {
 	if (_Is_It_Breathing(unit) && !unit->IsInitiated) {
 		TeamMissionType action = team->Script->Get_Current_Mission().Mission;
-		int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+		int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rules->RelaxedStray : Rules->StrayDistance;
 		if (unit->Distance(team->Zone) > stray) {
 			if (unit->NavCom == NULL) {
 				unit->QueueMission(MISSION_MOVE, false);
@@ -319,7 +319,7 @@ void TeamClass::AI(void)
 		}
 	}
 
-	if (Member == NULL && (IsHasBeen || Session.Type != GAME_NORMAL && Frame - CreationFrame > Rule->DissolveUnfilledTeamDelay)) {
+	if (Member == NULL && (IsHasBeen || Session.Type != GAME_NORMAL && Frame - CreationFrame > Rules->DissolveUnfilledTeamDelay)) {
 		if (IsLeaveMap) {
 			for (int index = 0; index < LogicTags.Count(); index++) {
 				TagClass * trig = LogicTags[index];
@@ -1159,7 +1159,7 @@ bool TeamClass::Coordinate_Regroup(void)
 
 		if (_Is_It_Playing(unit)) {
 			TeamMissionType action = Script->Get_Current_Mission().Mission;
-			int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+			int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rules->RelaxedStray : Rules->StrayDistance;
 			if (unit->Distance(Zone) > stray) {
 				if (unit->Mission == MISSION_GUARD_AREA && unit->TarCom != NULL) {
 					goto hold;
@@ -1216,7 +1216,7 @@ void TeamClass::Coordinate_Move(void)
 
 				if (_Is_It_Playing(unit) && unit->Mission != MISSION_UNLOAD && unit->MissionQueue != MISSION_UNLOAD) {
 					TeamMissionType action = Script->Get_Current_Mission().Mission;
-					int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+					int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rules->RelaxedStray : Rules->StrayDistance;
 					if (unit->In_Air()) {
 						stray *= 2;
 					}
@@ -1256,7 +1256,7 @@ void TeamClass::Coordinate_Move(void)
 						}
 						finished = false;
 					} else {
-						if (unit->Mission == MISSION_MOVE && (unit->NavCom == NULL || (unit->Distance(unit->NavCom) <= Rule->CloseEnoughDistance && !unit->Locomotion->Is_Moving()))) {
+						if (unit->Mission == MISSION_MOVE && (unit->NavCom == NULL || (unit->Distance(unit->NavCom) <= Rules->CloseEnoughDistance && !unit->Locomotion->Is_Moving()))) {
 							if (unit->TarCom == NULL) {
 								unit->Assign_Destination(NULL);
 								unit->Enter_Idle_Mode();
@@ -1299,7 +1299,7 @@ bool TeamClass::Lagging_Units(void)
 
 		if (_Is_It_Playing(unit)) {
 			TeamMissionType action = Script->Get_Current_Mission().Mission;
-			int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+			int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rules->RelaxedStray : Rules->StrayDistance;
 			if (unit->RTTI == RTTI_AIRCRAFT) {
 				stray *= 3;
 			}
@@ -1358,7 +1358,7 @@ void TeamClass::Suspend_Teams(int priority, HouseClass const * house)
 				team->Remove(team->Member);
 			}
 			team->IsAltered = team->JustAltered = true;
-			team->SuspendTimer = Rule->SuspendDelay * TICKS_PER_MINUTE;
+			team->SuspendTimer = Rules->SuspendDelay * TICKS_PER_MINUTE;
 			team->Suspended = true;
 		}
 	}
@@ -1702,7 +1702,7 @@ void TeamClass::TMission_PATROL(TeamMissionClass * mission, bool first_time)
 		}
 	}
 
-	if (Frame % int(Rule->PatrolTime * TICKS_PER_MINUTE) == 0) {
+	if (Frame % int(Rules->PatrolTime * TICKS_PER_MINUTE) == 0) {
 		FootClass * leader = Fetch_A_Leader();
 		if (leader != NULL) {
 			AbstractClass * target = leader->Greatest_Threat(ThreatType(THREAT_NORMAL | THREAT_RANGE), leader->PositionCoord, false);
@@ -1934,7 +1934,7 @@ void TeamClass::TMission_DO(TeamMissionClass * mission, bool)
 		if (_Is_It_Playing(unit)) {
 			if (unit->TarCom == NULL && unit->NavCom == NULL) {
 				TeamMissionType action = Script->Get_Current_Mission().Mission;
-				int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+				int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rules->RelaxedStray : Rules->StrayDistance;
 				if (unit->Distance(Zone) > stray * 2 && do_mission != MISSION_GUARD_AREA) {
 					unit->QueueMission(MISSION_MOVE, false);
 					unit->Assign_Destination(Zone, true);
@@ -2161,7 +2161,7 @@ void TeamClass::TMission_SELF_DESTRUCT(TeamMissionClass * mission, bool)
 		while (unit != NULL) {
 			if (unit->Strength > 0 && unit->IsActive && unit->IsDown && !unit->IsInLimbo) {
 				int damage = unit->Strength;
-				unit->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true);
+				unit->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true);
 				doit = true;
 			}
 			unit = unit->Member;
@@ -2187,7 +2187,7 @@ void TeamClass::TMission_DESTROY_MEMBERS(TeamMissionClass * mission, bool)
 void TeamClass::TMission_ION_STORM_START(TeamMissionClass * mission, bool)
 {
 	if (!IonStormClass::Is_Ion_Storm_Active()) {
-		IonStormClass::Ion_Storm_Begin(mission->Data.Value, Rule->LightningDeferment, CELL_NONE, NULL);
+		IonStormClass::Ion_Storm_Begin(mission->Data.Value, Rules->LightningDeferment, CELL_NONE, NULL);
 	}
 	IsNextMission = true;
 }
@@ -2703,7 +2703,7 @@ void TeamClass::TMission_TALK_BUBBLE(TeamMissionClass * mission, bool first_time
 static inline void Find_Gathering_Cell(
 	Coord const & base, DirType dir, FootClass const * leader, Cell & cell)
 {
-	Coord gather = Move_Coord(base, dir, Cell_To_Lepton(Rule->AISafeDistance));
+	Coord gather = Move_Coord(base, dir, Cell_To_Lepton(Rules->AISafeDistance));
 	cell = Cell(gather.X / CELL_LEPTON_W, gather.Y / CELL_LEPTON_H);
 	cell = Map.Nearby_Location(
 		cell, leader->TClass->Speed, -1, MZONE_NORMAL, false, Point2D(3, 3));
@@ -2812,7 +2812,7 @@ void TeamClass::TMission_IRON_CURTAIN(TeamMissionClass * mission, bool)
 	int left = super->Control;
 	double recharge = super->GetRechargeTime();
 	if (super->Is_Present()) {
-		if ((double)left / recharge <= 1.0f - Rule->AIMinorSuperReadyPercent) {
+		if ((double)left / recharge <= 1.0f - Rules->AIMinorSuperReadyPercent) {
 			return;
 		}
 	}
@@ -2858,7 +2858,7 @@ void TeamClass::TMission_CHRONO_BUILDING(TeamMissionClass * mission, bool)
 				int left = sphere->Control;
 				double recharge = sphere->GetRechargeTime();
 				if (sphere->IsPresent) {
-					if ((double)left / recharge <= 1.0f - Rule->AIMinorSuperReadyPercent) {
+					if ((double)left / recharge <= 1.0f - Rules->AIMinorSuperReadyPercent) {
 						return;
 					}
 				}
@@ -2901,7 +2901,7 @@ void TeamClass::TMission_CHRONO_ATTACK(TeamMissionClass * mission, bool)
 				int left = sphere->Control;
 				double recharge = sphere->GetRechargeTime();
 				if (sphere->IsPresent) {
-					if ((double)left / recharge <= 1.0f - Rule->AIMinorSuperReadyPercent) {
+					if ((double)left / recharge <= 1.0f - Rules->AIMinorSuperReadyPercent) {
 						return;
 					}
 				}
@@ -2919,7 +2919,7 @@ void TeamClass::TMission_CHRONO_ATTACK(TeamMissionClass * mission, bool)
 int TeamClass::Stray_Distance(void)
 {
 	TeamMissionType action = Script->Get_Current_Mission().Mission;
-	return((action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance);
+	return((action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rules->RelaxedStray : Rules->StrayDistance);
 }
 
 // FUNCTION: GAMEMD 0x006F03F0

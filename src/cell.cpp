@@ -580,7 +580,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 
 		if (Overlay == 2 || Overlay == 0) {
 			if (what != 0) {
-				if (what->ToOverlay != 0 && what->ToOverlay->HeapID == Overlay && OverlayData >= 0x10 || what == Rule->WallTower || what == Rule->GDIGateOne || what == Rule->GDIGateTwo) {
+				if (what->ToOverlay != 0 && what->ToOverlay->HeapID == Overlay && OverlayData >= 0x10 || what == Rules->WallTower || what == Rules->GDIGateOne || what == Rules->GDIGateTwo) {
 					if (owner == who) {
 						return true;
 					}
@@ -590,7 +590,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 
 		if (Overlay == 0x1A) {
 			if (what != 0) {
-				if ((what->ToOverlay != 0 && what->ToOverlay->HeapID == 0x1A && OverlayData >= 0x10) || what == Rule->NodGateOne || what == Rule->NodGateTwo) {
+				if ((what->ToOverlay != 0 && what->ToOverlay->HeapID == 0x1A && OverlayData >= 0x10) || what == Rules->NodGateOne || what == Rules->NodGateTwo) {
 					if (owner == who) {
 						return true;
 					}
@@ -882,14 +882,14 @@ void CellClass::Recalc_Attributes(int cell_height)
 				Overlay = OVERLAY_NONE;
 				OverlayData = 0;
 			}
-			if (Rule->CliffBackImpassability != 0) {
+			if (Rules->CliffBackImpassability != 0) {
 				if (Height + 4 <= Map[CellID + Cell(+0, -1)].Height
 				|| (Height + 4 <= Map[CellID + Cell(-1, +0)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(+2, +2)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(+1, +1)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(-1, +1)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(+1, -1)].Height)) {
-					if (Rule->CliffBackImpassability == 2) {
+					if (Rules->CliffBackImpassability == 2) {
 						Land = LAND_ROCK;
 					}
 				}
@@ -921,14 +921,14 @@ void CellClass::Recalc_Attributes(int cell_height)
 			SubTile = 0;
 			Land = LAND_CLEAR;
 			Ramp = RAMP_NONE;
-			if (Rule->CliffBackImpassability != 0) {
+			if (Rules->CliffBackImpassability != 0) {
 				if (Height + 4 <= Map[CellID + Cell(+0, -1)].Height
 				|| (Height + 4 <= Map[CellID + Cell(-1, +0)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(+2, +2)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(+1, +1)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(-1, +1)].Height)
 				|| (Height + 4 <= Map[CellID + Cell(+1, -1)].Height)) {
-					if (Rule->CliffBackImpassability == 2 && Land == LAND_CLEAR) {
+					if (Rules->CliffBackImpassability == 2 && Land == LAND_CLEAR) {
 						Land = LAND_ROCK;
 					}
 				}
@@ -1016,14 +1016,14 @@ void CellClass::Recalc_Attributes(int cell_height)
 		Ramp = RAMP_NONE;
 	}
 
-	if (Rule->CliffBackImpassability != 0) {
+	if (Rules->CliffBackImpassability != 0) {
 		if (Height + 4 <= Map[CellID + Cell(+0, -1)].Height
 		|| (Height + 4 <= Map[CellID + Cell(-1, +0)].Height)
 		|| (Height + 4 <= Map[CellID + Cell(+2, +2)].Height)
 		|| (Height + 4 <= Map[CellID + Cell(+1, +1)].Height)
 		|| (Height + 4 <= Map[CellID + Cell(-1, +1)].Height)
 		|| (Height + 4 <= Map[CellID + Cell(+1, -1)].Height)) {
-			if (Rule->CliffBackImpassability == 2) {
+			if (Rules->CliffBackImpassability == 2) {
 				if (Land == LAND_CLEAR || Land == LAND_WATER || Land == LAND_BEACH || Land == LAND_ICE) {
 					Land = LAND_ROCK;
 				}
@@ -1044,7 +1044,7 @@ void CellClass::Destroy_Bridge(void)
 		ObjectClass * occupier = Cell_Occupier();
 		while (occupier != NULL) {
 			ObjectClass * next = occupier->Next;
-			occupier->Take_Damage(occupier->Strength, 0, Rule->C4Warhead, NULL, true, true);
+			occupier->Take_Damage(occupier->Strength, 0, Rules->C4Warhead, NULL, true, true);
 			occupier = next;
 		}
 
@@ -1057,17 +1057,17 @@ void CellClass::Destroy_Bridge(void)
 
 		Map.PendingBridgeCells.Add(CellID);
 
-		if (Rule->BridgeExplosions.Count() > 0 && Random_Double(0.0, 1.0) < 0.95) {
+		if (Rules->BridgeExplosions.Count() > 0 && Random_Double(0.0, 1.0) < 0.95) {
 			Coord coord = CellID;
 			coord.Z = LEVEL_LEPTON_H * Height + BRIDGE_LEPTON_HEIGHT;
 			coord.X += Random_Double(-0.5, 0.5) * 50;
 			coord.Y += Random_Double(-0.5, 0.5) * 50;
 
 			if (Random_Double(0.0, 1.0) < 0.5) {
-				new AnimClass(Rule->MetallicDebris[Random_Pick(0, Rule->MetallicDebris.Count() - 1)], coord);
+				new AnimClass(Rules->MetallicDebris[Random_Pick(0, Rules->MetallicDebris.Count() - 1)], coord);
 			}
 
-			new AnimClass(Rule->BridgeExplosions[Random_Pick(0, Rule->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
+			new AnimClass(Rules->BridgeExplosions[Random_Pick(0, Rules->BridgeExplosions.Count() - 1)], coord, Random_Pick(1, 5));
 		}
 	}
 }
@@ -1856,9 +1856,9 @@ bool CellClass::Has_Wall_Or_Gate(OverlayType type, FacingType facing) const
 			if (obj->Fetch_RTTI() == RTTI_BUILDING) {
 				BuildingTypeClass * btype = obj->Class;
 				if (obj->Strength > 0) {
-					if ((btype == Rule->GDIGateOne && (facing == FACING_E || facing == FACING_W)) ||
-						(btype == Rule->GDIGateTwo && (facing == FACING_N || facing == FACING_S)) ||
-						(btype == Rule->WallTower)) {
+					if ((btype == Rules->GDIGateOne && (facing == FACING_E || facing == FACING_W)) ||
+						(btype == Rules->GDIGateTwo && (facing == FACING_N || facing == FACING_S)) ||
+						(btype == Rules->WallTower)) {
 						return(true);
 					}
 				}
@@ -1873,8 +1873,8 @@ bool CellClass::Has_Wall_Or_Gate(OverlayType type, FacingType facing) const
 			if (obj->Fetch_RTTI() == RTTI_BUILDING) {
 				BuildingTypeClass * btype = obj->Class;
 				if (obj->Strength > 0) {
-					if ((btype == Rule->NodGateOne && (facing == FACING_E || facing == FACING_W)) ||
-						(btype == Rule->NodGateTwo && (facing == FACING_N || facing == FACING_S))) {
+					if ((btype == Rules->NodGateOne && (facing == FACING_E || facing == FACING_W)) ||
+						(btype == Rules->NodGateTwo && (facing == FACING_N || facing == FACING_S))) {
 						return(true);
 					}
 				}
@@ -2259,8 +2259,8 @@ void CellClass::Incoming(Coord const & threat, bool forced, bool nokidding, bool
 
 	for (int i = 0; i < objs.Count(); i++) {
 		techno = Dynamic_Cast<TechnoClass *>(objs[i]);
-		if (elite || nokidding || Rule->IsScatter ||
-			(techno != NULL && ((techno->Has_Ability(ABILITY_SCATTER) || techno->House->IQ >= Rule->IQScatter)))) {
+		if (elite || nokidding || Rules->IsScatter ||
+			(techno != NULL && ((techno->Has_Ability(ABILITY_SCATTER) || techno->House->IQ >= Rules->IQScatter)))) {
 			objs[i]->Scatter(threat, forced, nokidding);
 		}
 	}
@@ -2371,14 +2371,14 @@ bool CellClass::Goodie_Check(FootClass * object)
 		}
 		if (Session.Type == GAME_NORMAL) {
 			if (OverlayData == 0) {
-				force_money = Rule->SoloCrateMoney;
-				if (OverlayTypes[Overlay] == Rule->CrateImg) powerup = Rule->SilverCrate;
-				if (OverlayTypes[Overlay] == Rule->WoodCrateImg) powerup = Rule->WoodCrate;
-				if (OverlayTypes[Overlay] == Rule->WaterCrateImg) powerup = Rule->WaterCrate;
+				force_money = Rules->SoloCrateMoney;
+				if (OverlayTypes[Overlay] == Rules->CrateImg) powerup = Rules->SilverCrate;
+				if (OverlayTypes[Overlay] == Rules->WoodCrateImg) powerup = Rules->WoodCrate;
+				if (OverlayTypes[Overlay] == Rules->WaterCrateImg) powerup = Rules->WaterCrate;
 			}
 		} else {
 			HouseClass * house = object->House;
-			UnitTypeClass const * base_unit = house->Get_First_Ownable(Rule->BaseUnit);
+			UnitTypeClass const * base_unit = house->Get_First_Ownable(Rules->BaseUnit);
 			if (house->CurBuildings == 0 &&
 					house->Available_Money() > 1500 &&
 					house->UQuantity.Value(base_unit->HeapID) == 0 &&
@@ -2472,7 +2472,7 @@ bool CellClass::Goodie_Check(FootClass * object)
 			case CRATE_REVEAL:
 				DebugString("Crate at %d,%d contains 'reveal'\n", CellID.X, CellID.Y);
 				Map.Reveal(object->House);
-				VocClass::PlayAt(Rule->CrateRevealSound, Cell_Coord());
+				VocClass::PlayAt(Rules->CrateRevealSound, Cell_Coord());
 				break;
 
 			case CRATE_MONEY:
@@ -2487,7 +2487,7 @@ crate_money:
 					PlayerPtr->Refund_Money(force_money);
 				}
 				if (object->House->Is_Player_Control()) {
-					VocClass::PlayAt(Rule->CrateMoneySound, Cell_Coord());
+					VocClass::PlayAt(Rules->CrateMoneySound, Cell_Coord());
 				}
 				break;
 
@@ -2496,23 +2496,23 @@ crate_money:
 				UnitTypeClass const * utp = NULL;
 
 				if (force_mcv) {
-					utp = object->House->Get_First_Ownable(Rule->BaseUnit);
+					utp = object->House->Get_First_Ownable(Rules->BaseUnit);
 				}
 
-				if (utp == NULL && (object->House->BQuantity.Value(Rule->BuildRefinery[0]->HeapID) > 0 ||
-						object->House->BQuantity.Value(Rule->BuildRefinery[1]->HeapID) > 0) &&
-						object->House->UQuantity.Value(Rule->HarvesterUnit[0]->HeapID) == 0 &&
-						object->House->UQuantity.Value(Rule->HarvesterUnit[1]->HeapID) == 0) {
-					utp = object->House->Get_First_Ownable(Rule->HarvesterUnit);
+				if (utp == NULL && (object->House->BQuantity.Value(Rules->BuildRefinery[0]->HeapID) > 0 ||
+						object->House->BQuantity.Value(Rules->BuildRefinery[1]->HeapID) > 0) &&
+						object->House->UQuantity.Value(Rules->HarvesterUnit[0]->HeapID) == 0 &&
+						object->House->UQuantity.Value(Rules->HarvesterUnit[1]->HeapID) == 0) {
+					utp = object->House->Get_First_Ownable(Rules->HarvesterUnit);
 				}
 
-				if (Rule->UnitCrateType != NULL) {
-					utp = Rule->UnitCrateType;
+				if (Rules->UnitCrateType != NULL) {
+					utp = Rules->UnitCrateType;
 				}
 
 				while (utp == NULL) {
 					utp = UnitTypes[Random_Pick(UNIT_FIRST, (UnitType)(UnitTypes.Count() - 1))];
-					bool is_base = Rule->BaseUnit.Is_In_List(utp);
+					bool is_base = Rules->BaseUnit.Is_In_List(utp);
 					bool human = object->House->Is_Human_Player();
 					if (utp->CrateGoodie && (Session.Options.Bases || !is_base) &&
 							(!Session.Options.Bases || !is_base || human || force_mcv)) {
@@ -2526,7 +2526,7 @@ crate_money:
 					if (goodie_unit != NULL) {
 						if (goodie_unit->Unlimbo(Cell_Coord())) {
 							if (object->House->Is_Player_Control()) {
-								VocClass::PlayAt(Rule->CrateUnitSound, Cell_Coord());
+								VocClass::PlayAt(Rules->CrateUnitSound, Cell_Coord());
 							}
 							return(false);
 						}
@@ -2534,7 +2534,7 @@ crate_money:
 						Cell cell = Map.Nearby_Location(Fetch_CellID(), goodie_unit->Class->Speed);
 						if (cell != CELL_NONE && goodie_unit->Unlimbo(cell)) {
 							if (object->House->Is_Player_Control()) {
-								VocClass::PlayAt(Rule->CrateUnitSound, Cell_Coord());
+								VocClass::PlayAt(Rules->CrateUnitSound, Cell_Coord());
 							}
 							return(false);
 						}
@@ -2554,15 +2554,15 @@ crate_money:
 				damage = data;
 				if (object != NULL) {
 					int d = damage;
-					object->Take_Damage(d, 0, Rule->C4Warhead, 0, true);
+					object->Take_Damage(d, 0, Rules->C4Warhead, 0, true);
 				}
 				for (index = 0; index < 5; index++) {
 					Coord frag_coord = Coord_Scatter(Cell_Coord(), Random_Pick(0, 2 * CELL_LEPTON));
-					Explosion_Damage(frag_coord, damage, NULL, Rule->C4Warhead);
-					AnimTypeClass const * anim = Combat_Anim(damage, Rule->C4Warhead, LAND_CLEAR, frag_coord);
+					Explosion_Damage(frag_coord, damage, NULL, Rules->C4Warhead);
+					AnimTypeClass const * anim = Combat_Anim(damage, Rules->C4Warhead, LAND_CLEAR, frag_coord);
 					new AnimClass(anim, frag_coord, 0, 1,
 						ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), Get_Explosion_Z(frag_coord));
-					Combat_Lighting(frag_coord, damage, Rule->C4Warhead, false);
+					Combat_Lighting(frag_coord, damage, Rules->C4Warhead, false);
 				}
 				break;
 
@@ -2573,9 +2573,9 @@ crate_money:
 				damage = data;
 				if (object != NULL) {
 					int d = damage;
-					object->Take_Damage(d, 0, Rule->FlameDamage, NULL, true);
+					object->Take_Damage(d, 0, Rules->FlameDamage, NULL, true);
 				}
-				Explosion_Damage(coord, damage, NULL, Rule->FlameDamage);
+				Explosion_Damage(coord, damage, NULL, Rules->FlameDamage);
 				break;
 
 			case CRATE_CLOAK: {
@@ -2585,7 +2585,7 @@ crate_money:
 					ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
 
 					if (obj != NULL && obj->IsDown && obj->Is_Techno() &&
-							Distance(Cell_Coord(), obj->Center_Coord()) < Rule->CrateRadius) {
+							Distance(Cell_Coord(), obj->Center_Coord()) < Rules->CrateRadius) {
 						((TechnoClass *)obj)->IsCloakable = true;
 					}
 				}
@@ -2599,7 +2599,7 @@ crate_money:
 					ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
 
 					if (obj != NULL && obj->IsDown && obj->Is_Techno() &&
-							Distance(Cell_Coord(), obj->Center_Coord()) < Rule->CrateRadius &&
+							Distance(Cell_Coord(), obj->Center_Coord()) < Rules->CrateRadius &&
 							((TechnoClass *)obj)->Techno_Type_Class()->IsTrainable) {
 						for (int count = 0; count < data; count++) {
 							VeterancyClass * vet = &((TechnoClass *)obj)->Veterancy;
@@ -2610,7 +2610,7 @@ crate_money:
 					}
 				}
 				if (object->House->Is_Player_Control()) {
-					VocClass::PlayAt(Rule->CratePromoteSound, Cell_Coord());
+					VocClass::PlayAt(Rules->CratePromoteSound, Cell_Coord());
 				}
 				break;
 			}
@@ -2618,14 +2618,14 @@ crate_money:
 			case CRATE_HEAL_BASE:
 				DebugString("Crate at %d,%d contains base healing\n", CellID.X, CellID.Y);
 				if (object->House->Is_Player_Control()) {
-					VocClass::PlayAt(Rule->HealCrateSound, Cell_Coord());
+					VocClass::PlayAt(Rules->HealCrateSound, Cell_Coord());
 				}
 				for (index = 0; index < Logic.Count(); index++) {
 					ObjectClass * obj = Logic[index];
 
 					if (obj && object->Is_Techno() && object->House == obj->Owner_HouseClass()) {
 						int damage = obj->Strength - obj->Class_Of()->MaxStrength;
-						obj->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+						obj->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, true);
 					}
 				}
 				break;
@@ -2653,7 +2653,7 @@ crate_money:
 					ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][index];
 
 					if (obj != NULL && obj->Is_Techno() &&
-							Distance(Cell_Coord(), obj->Center_Coord()) < Rule->CrateRadius &&
+							Distance(Cell_Coord(), obj->Center_Coord()) < Rules->CrateRadius &&
 							((TechnoClass *)obj)->ArmorBias == 1) {
 						double val = ((TechnoClass *)obj)->ArmorBias * data;
 						((TechnoClass *)obj)->ArmorBias = val;
@@ -2662,7 +2662,7 @@ crate_money:
 				}
 				if (tospeak) VoxClass::Play("EVA_UnitArmorUpgraded");
 				if (object->House->Is_Player_Control()) {
-					VocClass::PlayAt(Rule->CrateArmourSound, Cell_Coord());
+					VocClass::PlayAt(Rules->CrateArmourSound, Cell_Coord());
 				}
 				break;
 
@@ -2672,7 +2672,7 @@ crate_money:
 					ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][index];
 
 					if (obj && obj->Is_Foot() &&
-							Distance(Cell_Coord(), obj->Center_Coord()) < Rule->CrateRadius &&
+							Distance(Cell_Coord(), obj->Center_Coord()) < Rules->CrateRadius &&
 							((FootClass *)obj)->SpeedBias == 1 &&
 							obj->Fetch_RTTI() != RTTI_AIRCRAFT) {
 						double val = ((FootClass *)obj)->SpeedBias * data;
@@ -2682,7 +2682,7 @@ crate_money:
 				}
 				if (tospeak) VoxClass::Play("EVA_UnitSpeedUpgraded");
 				if (object->House->Is_Player_Control()) {
-					VocClass::PlayAt(Rule->CrateSpeedSound, Cell_Coord());
+					VocClass::PlayAt(Rules->CrateSpeedSound, Cell_Coord());
 				}
 				break;
 
@@ -2692,7 +2692,7 @@ crate_money:
 					ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][index];
 
 					if (obj && obj->Is_Techno() &&
-							Distance(Cell_Coord(), obj->Center_Coord()) < Rule->CrateRadius &&
+							Distance(Cell_Coord(), obj->Center_Coord()) < Rules->CrateRadius &&
 							((TechnoClass *)obj)->FirepowerBias == 1) {
 						double val = ((TechnoClass *)obj)->FirepowerBias * data;
 						((TechnoClass *)obj)->FirepowerBias = val;
@@ -2701,7 +2701,7 @@ crate_money:
 				}
 				if (tospeak) VoxClass::Play("EVA_UnitFirePowerUpgraded");
 				if (object->House->Is_Player_Control()) {
-					VocClass::PlayAt(Rule->CrateFireSound, Cell_Coord());
+					VocClass::PlayAt(Rules->CrateFireSound, Cell_Coord());
 				}
 				break;
 
@@ -4035,7 +4035,7 @@ void CellClass::Trigger_Veins(void)
 			if (occupier->HeightAGL <= 5 && occupier->Is_Techno() &&
 				!occupier->TClass->IsImmuneToVeins && !((TechnoClass *)occupier)->Has_Ability(ABILITY_VEIN_PROOF)) {
 
-				new AnimClass(Rule->VeinAttack, Cell_Coord() - Coord(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2));
+				new AnimClass(Rules->VeinAttack, Cell_Coord() - Coord(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2));
 				IsAnimAttached = true;
 			}
 			occupier = occupier->Next;
@@ -4346,7 +4346,7 @@ void CellClass::On_Bridge_Collapse(void)
 							FootClass * foot = (FootClass *)object;
 							if (foot->Locomotion->Is_Moving_Here(coord)) {
 								int damage = foot->Strength;
-								foot->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+								foot->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, true);
 							}
 						}
 						object = next;
@@ -4358,7 +4358,7 @@ void CellClass::On_Bridge_Collapse(void)
 							FootClass * foot = (FootClass *)object;
 							if (foot->Locomotion->Is_Moving_Here(coord)) {
 								int damage = foot->Strength;
-								foot->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+								foot->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, true);
 							}
 						}
 						object = next;
@@ -4391,7 +4391,7 @@ void CellClass::Kill_Illegal_Occupiers(bool kill_jumpjets)
 			(kill_jumpjets && object && (object->AbstractFlags & 1) && ((TechnoClass *)object)->Techno_Type_Class()->JumpJet) ||
 			(object && object->Fetch_RTTI() == RTTI_AIRCRAFT)) {
 			int damage = object->Strength;
-			object->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+			object->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, true);
 		}
 		object = next;
 	}
@@ -4407,7 +4407,7 @@ void CellClass::Kill_Illegal_Occupiers(bool kill_jumpjets)
 						FootClass * foot = (FootClass *)object;
 						if (foot->Locomotion->Is_Moving_Here(coord) && foot->Can_Enter_Cell(this) == MOVE_NO) {
 							int damage = foot->Strength;
-							foot->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+							foot->Take_Damage(damage, 0, Rules->C4Warhead, NULL, true, true);
 						}
 					}
 					object = object->Next;
@@ -4455,7 +4455,7 @@ bool CellClass::IsRadiated(void) const
 // FUNCTION: GAMEMD 0x00487CB0
 int CellClass::GetRadLevel(void) const
 {
-	return((int)MIN(RadLevel, (double)Rule->RadLevelMax));
+	return((int)MIN(RadLevel, (double)Rules->RadLevelMax));
 }
 
 // FUNCTION: GAMEMD 0x00487CE0

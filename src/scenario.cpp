@@ -775,7 +775,7 @@ bool Read_Scenario(char const * fname)
 		read_ok = Read_Scenario_INI(name, true);
 	}
 
-	if (!Rule->Shroud) {
+	if (!Rules->Shroud) {
 		Map.Reveal_The_Map(NULL);
 	}
 
@@ -947,22 +947,22 @@ void Fill_In_Data(void)
 		GasSystem = new ParticleSystemClass(ParticleSystemTypes[ParticleSystemTypeClass::From_Name("GasCloudSys")], Coord(Cell(10, 10)));
 	}
 
-	if (Rule->OreTwinkle != NULL) {
+	if (Rules->OreTwinkle != NULL) {
 		Map.Reset_Iterator();
 		CellClass * cell = Map.Iterate();
 		while (cell != NULL) {
 			if (cell->Tiberium_Value() != 0) {
-				int chance = Rule->OreTwinkleChance - 1;
+				int chance = Rules->OreTwinkleChance - 1;
 				if (Scen->RandomNumber(0, chance) == 0) {
-					new AnimClass(Rule->OreTwinkle, cell->Center_Coord());
+					new AnimClass(Rules->OreTwinkle, cell->Center_Coord());
 				}
 			}
 			cell = Map.Iterate();
 		}
 	}
 
-	Set_Frame_Rate_Limit(Rule->DetailMinFrameRateNormal);
-	FUN_0055AF50(Rule->DetailBufferZoneWidth);
+	Set_Frame_Rate_Limit(Rules->DetailMinFrameRateNormal);
+	FUN_0055AF50(Rules->DetailBufferZoneWidth);
 }
 
 // FUNCTION: GAMEMD 0x00685120
@@ -1629,7 +1629,7 @@ static void Remove_AI_Players(void)
 // FUNCTION: GAMEMD 0x00686890
 void Multiplayer_Last_Minute_Fixups(bool official)
 {
-	if ((Session.Options.AIPlayers + Session.Players.Count() < Rule->MaxPlayers) && !Debug_Map) {
+	if ((Session.Options.AIPlayers + Session.Players.Count() < Rules->MaxPlayers) && !Debug_Map) {
 		Remove_AI_Players();
 	}
 	Call_Back();
@@ -1649,8 +1649,8 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 	Call_Back();
 
 	if (Session.Options.Goodies) {
-		int count = MAX(Rule->CrateMinimum, Session.NumPlayers);
-		count = MIN(count, Rule->CrateMaximum);
+		int count = MAX(Rules->CrateMinimum, Session.NumPlayers);
+		count = MIN(count, Rules->CrateMaximum);
 		for (int index = 0; index < count; index++) {
 			Map.Place_Random_Crate();
 		}
@@ -1665,10 +1665,10 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 		Houses[i]->Base.House = Houses[i];
 
 		if (!Houses[i]->IsHuman && !Houses[i]->Class->IsMultiplayPassive) {
-			Houses[i]->PickEnemyTimer = Rule->AIHateDelays[Houses[i]->Difficulty];
+			Houses[i]->PickEnemyTimer = Rules->AIHateDelays[Houses[i]->Difficulty];
 
 			int available_money = Houses[i]->Available_Money();
-			Houses[i]->Refund_Money((int)((Rule->MultiplayerAICreditMultipliers[Houses[i]->Difficulty] / 100.0) * available_money));
+			Houses[i]->Refund_Money((int)((Rules->MultiplayerAICreditMultipliers[Houses[i]->Difficulty] / 100.0) * available_money));
 		}
 
 		if (Houses[i]->Class->IsMultiplayPassive) {
@@ -1696,7 +1696,7 @@ bool __fastcall Prep_For_Side(int side);
 void __fastcall FUN_005EE9D0(bool official);
 void Clear_Radar_Events(void);
 extern BeaconManagerClass BeaconManager;
-extern CCINIClass UIMDINI;
+extern CCINIClass UIINI;
 
 int FUN_0068BFE0(void);
 
@@ -1743,7 +1743,7 @@ again:
 
 			if (cfile.Is_Available()) {
 				mini.Load(cfile, false);
-				Rule->Addition(mini);
+				Rules->Addition(mini);
 			}
 			cfile.Close();
 		}
@@ -1836,8 +1836,8 @@ again:
 			}
 		}
 
-		Rule->Do_HouseTypes(*RuleINI);
-		Rule->General(*RuleINI);
+		Rules->Do_HouseTypes(*RuleINI);
+		Rules->General(*RuleINI);
 		for (i = 0; i < HouseTypes.Count(); i++) {
 			HouseTypes[i]->Read_INI(*RuleINI);
 		}
@@ -1880,17 +1880,17 @@ again:
 	Init_Theater(Scen->Theater);
 	Session.Update_Progress(30);
 
-	Rule->Read_AdvancedCommandBar(UIMDINI, Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
+	Rules->Read_AdvancedCommandBar(UIINI, Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
 	Session.Update_Progress(31);
 
-	Rule->Initialize(*RuleINI);
+	Rules->Initialize(*RuleINI);
 	Session.Update_Progress(35);
 	Call_Back();
 
 	Scen->Read_Global_INI(*RuleINI);
 	Call_Back();
 
-	Rule->Addition(ini);
+	Rules->Addition(ini);
 	Session.Update_Progress(45);
 
 	ScenarioCRC = 0;
@@ -2041,7 +2041,7 @@ again:
 
 			if (cfile.Is_Available() == true) {
 				mini.Load(cfile, false);
-				Rule->Addition(mini);
+				Rules->Addition(mini);
 			}
 		}
 	}
@@ -2241,11 +2241,11 @@ void Assign_Houses(void)
 			wcscpy(housep->UIName, StringTable::LoadString("TXT_COMPUTER", NULL, "D:\\ra2mdpost\\Scenario.CPP", 4032));
 
 			if (Session.Type != GAME_NORMAL) {
-				housep->IQ = Rule->MaxIQ;
+				housep->IQ = Rules->MaxIQ;
 			}
 
 			int difficulty = Session.Options.AISlots.Difficulties[slot];
-			if (Session.Players.Count() > 1 && Rule->IsCompEasyBonus && difficulty > 0) {
+			if (Session.Players.Count() > 1 && Rules->IsCompEasyBonus && difficulty > 0) {
 				difficulty--;
 			}
 			housep->Assign_Handicap((DiffType)difficulty);
@@ -2330,7 +2330,7 @@ void Create_Units(bool official)
 	for (int u = 0; u < UnitTypes.Count(); u++) {
 		UnitTypeClass * utype = UnitTypes[u];
 		if (utype->IsAllowedToStartInMultiplayer) {
-			if (!Rule->BaseUnit.Is_In_List(utype)) {
+			if (!Rules->BaseUnit.Is_In_List(utype)) {
 				total_cost += utype->Raw_Cost();
 				total_objs++;
 			}
@@ -2370,7 +2370,7 @@ void Create_Units(bool official)
 			UnitTypeClass * utype = UnitTypes[unit];
 			if (utype->IsAllowedToStartInMultiplayer) {
 				if (utype->Level <= hptr->Control.TechLevel && (utype->Ownable & mask)) {
-					if (!Rule->BaseUnit.Is_In_List(utype)) {
+					if (!Rules->BaseUnit.Is_In_List(utype)) {
 						units.Add(utype);
 					}
 				}
@@ -2422,7 +2422,7 @@ void Create_Units(bool official)
 		hptr->Set_Base_Spawn_Cell(centroid);
 
 		if (Session.Options.Bases) {
-			TechnoClass * obj = new UnitClass(hptr->Get_First_Ownable(Rule->BaseUnit), hptr);
+			TechnoClass * obj = new UnitClass(hptr->Get_First_Ownable(Rules->BaseUnit), hptr);
 			if (!obj->Unlimbo(Coord(centroid), DIR_N)) {
 				if (!Scan_Place_Object(obj, centroid, 1)) {
 					delete obj;
@@ -3441,9 +3441,9 @@ extern DynamicVectorClass<BuildingClass *> DAT_008B41E0;
 void ScenarioClass::FUN_0068C050(void)
 {
 	TechnoTypeClass const * type = NULL;
-	if (DAT_008B41E0.Count() > 0 && Rule->SecretSum > 0 && Rule->SecretSum >= DAT_008B41E0.Count()) {
+	if (DAT_008B41E0.Count() > 0 && Rules->SecretSum > 0 && Rules->SecretSum >= DAT_008B41E0.Count()) {
 		DynamicVectorClass<int> choices;
-		for (int index = 0; index < Rule->SecretSum; index++) {
+		for (int index = 0; index < Rules->SecretSum; index++) {
 			choices.Add(index);
 		}
 
@@ -3451,18 +3451,18 @@ void ScenarioClass::FUN_0068C050(void)
 			int pick = Scen->RandomNumber(0, choices.Count() - 1);
 			choices.Delete_Index(pick);
 
-			if (pick + 1 > Rule->SecretInfantry.Count()) {
-				pick -= Rule->SecretInfantry.Count();
-				if (pick + 1 > Rule->SecretUnits.Count()) {
-					pick -= Rule->SecretUnits.Count();
-					if (pick + 1 <= Rule->SecretBuildings.Count()) {
-						type = Rule->SecretBuildings[pick];
+			if (pick + 1 > Rules->SecretInfantry.Count()) {
+				pick -= Rules->SecretInfantry.Count();
+				if (pick + 1 > Rules->SecretUnits.Count()) {
+					pick -= Rules->SecretUnits.Count();
+					if (pick + 1 <= Rules->SecretBuildings.Count()) {
+						type = Rules->SecretBuildings[pick];
 					}
 				} else {
-					type = Rule->SecretUnits[pick];
+					type = Rules->SecretUnits[pick];
 				}
 			} else {
-				type = Rule->SecretInfantry[pick];
+				type = Rules->SecretInfantry[pick];
 			}
 			if (type != NULL) {
 				DAT_008B41E0[lab]->SecretProduction = const_cast<TechnoTypeClass *>(type);

@@ -264,8 +264,8 @@ int Init_Game(int, char *[])
 		DebugString("Failed to instantiate Scenario!\n");
 		return -1;
 	}
-	Rule = new RulesClass;
-	if (Rule == NULL) {
+	Rules = new RulesClass;
+	if (Rules == NULL) {
 		DebugString("Failed to instantiate Rules!\n");
 		return -1;
 	}
@@ -362,12 +362,12 @@ int Init_Game(int, char *[])
 		DebugString("Failed to initialize Rules!\n");
 		return -1;
 	}
-	Rule->Do_AnimTypes(*RuleINI);
+	Rules->Do_AnimTypes(*RuleINI);
 	for (int anim = 0; anim < AnimTypes.Count(); ++anim) {
 		AnimTypeClass *type = AnimTypes[anim];
 		type->Read_INI(ArtINI);
 	}
-	Rule->Do_BuildingTypes(*RuleINI);
+	Rules->Do_BuildingTypes(*RuleINI);
 	for (int building = 0; building < BuildingTypes.Count(); ++building) {
 		BuildingTypeClass *type = BuildingTypes[building];
 		type->Read_INI(*RuleINI);
@@ -375,7 +375,7 @@ int Init_Game(int, char *[])
 	while (AudioGetTime() < DAT_00A8F788) {
 	}
 	FUN_0052CB50();
-	Session.MaxPlayers = Rule->MaxPlayers;
+	Session.MaxPlayers = Rules->MaxPlayers;
 	GadgetClass::Set_Color_Scheme(DEFAULT_GADGET_SCHEME);
 	Session.GamesPlayed = 0;
 	Session.NumScores = 0;
@@ -467,7 +467,7 @@ BOOL CALLBACK Rules_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 // FUNCTION: GAMEMD 0x0052CD70
 bool Init_Rules(void)
 {
-	DynamicVectorClass<CCINIClass *> Rules;
+	DynamicVectorClass<CCINIClass *> rule_files;
 
 	bool found = false;
 	WIN32_FIND_DATA fd;
@@ -486,9 +486,9 @@ bool Init_Rules(void)
 
 			if (stricmp(name, "RULESMD.INI") == 0) {
 				found = true;
-				Rules.Add_Head(rule);
+				rule_files.Add_Head(rule);
 			} else {
-				Rules.Add(rule);
+				rule_files.Add(rule);
 			}
 		}
 
@@ -505,10 +505,10 @@ bool Init_Rules(void)
 		CCFileClass file("RULESMD.INI");
 		CCINIClass * rule = new CCINIClass;
 		rule->Load(file, false, false);
-		Rules.Add_Head(rule);
+		rule_files.Add_Head(rule);
 	}
 
-	if (Rules.Count() <= 0) {
+	if (rule_files.Count() <= 0) {
 		return false;
 	}
 
@@ -518,40 +518,40 @@ bool Init_Rules(void)
 		return false;
 	}
 
-	if (Rules.Count() == 1) {
-		RuleINI = Rules[0];
+	if (rule_files.Count() == 1) {
+		RuleINI = rule_files[0];
 	} else {
-		int rules_choice = DialogBoxParam(ProgramInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
+		int rules_choice = DialogBoxParam(ProgramInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&rule_files);
 		if (rules_choice == -1) {
 			rules_choice = 0;
 		}
-		RuleINI = Rules[rules_choice];
+		RuleINI = rule_files[rules_choice];
 	}
 
-	Rule->Color_Schemes(*RuleINI);
-	Rule->Read_ColorAdd(*RuleINI);
-	Rule->Do_Movies(ArtINI);
-	Rule->Audio_Visual_Rules(*RuleINI);
-	Rule->MPlayer(*RuleINI);
+	Rules->Color_Schemes(*RuleINI);
+	Rules->Read_ColorAdd(*RuleINI);
+	Rules->Do_Movies(ArtINI);
+	Rules->Audio_Visual_Rules(*RuleINI);
+	Rules->MPlayer(*RuleINI);
 
-	Session.Options.Credits = Rule->MPMoney;
-	Session.Options.UnitCount = Rule->MPUnitCount;
-	BuildLevel = Rule->MPBuildLevel;
-	Session.Options.GameSpeed = Rule->GameSpeed;
-	Session.Options.AIDifficulty = (DiffType)Rule->AIDifficultyStruct;
-	Session.Options.AIPlayers = Rule->AIPlayers;
-	Session.Options.BridgeDestruction = Rule->IsMPBridgeDestruction;
-	Session.Options.Bases = Rule->IsMPBasesOn;
-	Session.Options.Goodies = Rule->IsMPCrates;
-	Session.Options.CTF = Rule->IsMPCaptureTheFlag;
-	Session.Options.HarvTruce = Rule->HarvesterTruce;
-	Session.Options.CrapEngineers = Rule->MultiEngineer;
-	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
-	Session.Options.ShortGame = Rule->ShortGame;
-	Session.Options.SWAllowed = Rule->SuperWeaponsAllowed;
-	Session.Options.BuildOffAlly = Rule->BuildOffAlly;
-	Session.Options.FogOfWar = Rule->FogOfWar;
-	Session.Options.MCVRedeploy = Rule->MCVRedeploys;
+	Session.Options.Credits = Rules->MPMoney;
+	Session.Options.UnitCount = Rules->MPUnitCount;
+	BuildLevel = Rules->MPBuildLevel;
+	Session.Options.GameSpeed = Rules->GameSpeed;
+	Session.Options.AIDifficulty = (DiffType)Rules->AIDifficultyStruct;
+	Session.Options.AIPlayers = Rules->AIPlayers;
+	Session.Options.BridgeDestruction = Rules->IsMPBridgeDestruction;
+	Session.Options.Bases = Rules->IsMPBasesOn;
+	Session.Options.Goodies = Rules->IsMPCrates;
+	Session.Options.CTF = Rules->IsMPCaptureTheFlag;
+	Session.Options.HarvTruce = Rules->HarvesterTruce;
+	Session.Options.CrapEngineers = Rules->MultiEngineer;
+	Session.Options.AlliesAllowed = Rules->AlliesAllowed;
+	Session.Options.ShortGame = Rules->ShortGame;
+	Session.Options.SWAllowed = Rules->SuperWeaponsAllowed;
+	Session.Options.BuildOffAlly = Rules->BuildOffAlly;
+	Session.Options.FogOfWar = Rules->FogOfWar;
+	Session.Options.MCVRedeploy = Rules->MCVRedeploys;
 
 	CCFileClass lang_file("LANGRULE.INI");
 	if (lang_file.Is_Available() == true) {
@@ -559,12 +559,12 @@ bool Init_Rules(void)
 		if (lang_ini.Load(lang_file, true, false) > 1) {
 			return false;
 		}
-		Rule->Addition(lang_ini);
+		Rules->Addition(lang_ini);
 	}
 
-	for (int index = 0; index < Rules.Count(); index++) {
-		if (Rules[index] != RuleINI) {
-			delete Rules[index];
+	for (int index = 0; index < rule_files.Count(); index++) {
+		if (rule_files[index] != RuleINI) {
+			delete rule_files[index];
 		}
 	}
 
@@ -1572,7 +1572,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			if (child) {
 				int id = GetDlgCtrlID(child);
 				if (id == 0x6EA || id == 0x6EC || id == 0x6EB) {
-					VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rules->GUIMainButtonSound, 1.0f, 0x2000);
 					DAT_00A8F7B0 = child;
 					SetCapture(window);
 				}
@@ -1702,7 +1702,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	return(0);
 }
 
-extern CCINIClass RA2MDINI;
+extern CCINIClass SettingsINI;
 
 // FUNCTION: GAMEMD 0x0052F3F0
 bool Start_Network_Session(void)
@@ -1755,9 +1755,9 @@ bool Start_Network_Session(void)
 	}
 
 	RawFileClass file("RA2MD.INI");
-	RA2MDINI.Put_Int("MultiPlayer", "PortBase", Session.PortBase, 0);
-	RA2MDINI.Put_Int("MultiPlayer", "PortPool", FirewallHelper.Port, 0);
-	RA2MDINI.Save(file, false);
+	SettingsINI.Put_Int("MultiPlayer", "PortBase", Session.PortBase, 0);
+	SettingsINI.Put_Int("MultiPlayer", "PortPool", FirewallHelper.Port, 0);
+	SettingsINI.Save(file, false);
 	OwnerTalk.Reset();
 	Session.NetOpen = true;
 	return(success);
@@ -2665,7 +2665,7 @@ int Main_Menu(unsigned int timeout)
 				int input = Keyboard->Get();
 				if ((input & 0x800) == 0) {
 					if (Cheat_Key_Process((char)input) == true) {
-						VocClass::PlayGlobal(Rule->OptionsChanged, 1.0f, 0x2000);
+						VocClass::PlayGlobal(Rules->OptionsChanged, 1.0f, 0x2000);
 						Title_Screen_Restore(true);
 					}
 				}
@@ -5161,7 +5161,7 @@ extern MFCD * DAT_00884E68;
 extern MFCD * DAT_00884E70;
 extern MFCD * DAT_00884E74;
 extern MFCD * DAT_00884E78;
-extern CCINIClass UIMDINI;
+extern CCINIClass UIINI;
 void Set_EVA_Index(int index);
 void FUN_0072F350(void);
 void __fastcall FUN_0072F440(int side);
@@ -5243,8 +5243,8 @@ bool __fastcall Prep_For_Side(int side)
 	FUN_0072F440(disk);
 
 	CCFileClass uimd("UIMD.INI");
-	if (UIMDINI.Load(uimd, false, false)) {
-		Rule->Read_AdvancedCommandBar(UIMDINI, Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
+	if (UIINI.Load(uimd, false, false)) {
+		Rules->Read_AdvancedCommandBar(UIINI, Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
 		Map.TabClass::Init_For_House();
 		return(true);
 	}

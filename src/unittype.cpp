@@ -362,7 +362,7 @@ Coord const UnitTypeClass::Coord_Fixup(Coord const & coord) const
 // FUNCTION: GAMEMD 0x00747F20
 int UnitTypeClass::Repair_Step(void) const
 {
-	return(Rule->RepairStep);
+	return(Rules->RepairStep);
 }
 
 // FUNCTION: GAMEMD 0x00747F30

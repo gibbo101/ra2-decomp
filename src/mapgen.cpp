@@ -2860,7 +2860,7 @@ void MapRegionClass::Place_Neutral_Building(void)
 	bool placed = false;
 	int tries = 0;
 
-	BuildingClass * building = new BuildingClass(Rule->NeutralTechBuildings[Pick_Random_UInt(0, Rule->NeutralTechBuildings.Count() - 1)], neutral);
+	BuildingClass * building = new BuildingClass(Rules->NeutralTechBuildings[Pick_Random_UInt(0, Rules->NeutralTechBuildings.Count() - 1)], neutral);
 
 	while (!placed) {
 		if (tries >= 100) {
@@ -4528,7 +4528,7 @@ void MapGeneratorClass::Init_Map(bool full_init)
 		if (RMGCallback != NULL) RMGCallback();
 
 		if (MapSeeder == NULL || theater != last || changed) {
-			Rule->Initialize(*RuleINI);
+			Rules->Initialize(*RuleINI);
 			Scen->Read_Global_INI(*RuleINI);
 		}
 
@@ -8721,7 +8721,7 @@ void MapGeneratorClass::Generate_Neutral_Buildings(void)
 		bool placed = false;
 		int tries = 0;
 
-		BuildingClass * building = new BuildingClass(Rule->NeutralTechBuildings[Pick_Random_UInt(0, Rule->NeutralTechBuildings.Count() - 1)], neutral);
+		BuildingClass * building = new BuildingClass(Rules->NeutralTechBuildings[Pick_Random_UInt(0, Rules->NeutralTechBuildings.Count() - 1)], neutral);
 
 		for (; !placed; ++tries) {
 			if (tries >= 100) {

@@ -57,7 +57,7 @@ inline VeinholeLogic::VeinholeLogic(bool) :
 	GrowthCount(0),
 	GrowthQueue(NULL),
 	GrowthNodes(NULL),
-	GrowthTimer(Rule->VeinholeGrowthRate),
+	GrowthTimer(Rules->VeinholeGrowthRate),
 	GrowthState(NULL)
 {
 }
@@ -109,8 +109,8 @@ VeinholeMonsterClass::VeinholeMonsterClass(NoInitClass const & x) :
 	LogicTimer(x)
 {
 	VeinholeArray.Add(this);
-	GrowthLogic.GrowthNodes = new CellNode[Rule->MaxVeinholeGrowth];
-	GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rule->MaxVeinholeGrowth);
+	GrowthLogic.GrowthNodes = new CellNode[Rules->MaxVeinholeGrowth];
+	GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rules->MaxVeinholeGrowth);
 	GrowthLogic.GrowthQueue->Clear();
 	if (GlobalGrowthState == NULL) {
 		GlobalGrowthState = new bool [Map_Cell_Count()];
@@ -162,8 +162,8 @@ VeinholeMonsterClass::VeinholeMonsterClass(Cell const & cell) :
 		Control.Set_Step(0);
 		Control.Set_Stage(-1);
 
-		GrowthLogic.GrowthNodes = new CellNode[Rule->MaxVeinholeGrowth];
-		GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rule->MaxVeinholeGrowth);
+		GrowthLogic.GrowthNodes = new CellNode[Rules->MaxVeinholeGrowth];
+		GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rules->MaxVeinholeGrowth);
 		GrowthLogic.GrowthQueue->Clear();
 
 		if (GlobalGrowthState == NULL) {
@@ -175,7 +175,7 @@ VeinholeMonsterClass::VeinholeMonsterClass(Cell const & cell) :
 		coord.Z = Map.Get_Height_GL(coord);
 		Unlimbo(coord);
 
-		Strength = Rule->VeinholeTypeClass->MaxStrength;
+		Strength = Rules->VeinholeTypeClass->MaxStrength;
 
 		TargetTracker.Add_Index(Fetch_ID(), this);
 	}
@@ -350,10 +350,10 @@ void VeinholeMonsterClass::AI(void)
 	if (GrowthLogic.GrowthTimer == 0) {
 		if (!IsDead) {
 			Grow();
-			GrowthLogic.GrowthTimer = Rule->VeinholeGrowthRate;
+			GrowthLogic.GrowthTimer = Rules->VeinholeGrowthRate;
 		} else {
 			Shrink();
-			GrowthLogic.GrowthTimer = Rule->VeinholeShrinkRate;
+			GrowthLogic.GrowthTimer = Rules->VeinholeShrinkRate;
 		}
 	}
 
@@ -482,7 +482,7 @@ void VeinholeMonsterClass::Reset(void)
 // FUNCTION: GAMEMD 0x0074D7C0
 void VeinholeMonsterClass::Grow(void)
 {
-	if (GrowthLogic.GrowthQueue && GrowthLogic.GrowthCount <= Rule->MaxVeinholeGrowth - 40 && VeinCount <= Rule->MaxVeinholeGrowth - 100 && Scen->IsVeinGrowth) {
+	if (GrowthLogic.GrowthQueue && GrowthLogic.GrowthCount <= Rules->MaxVeinholeGrowth - 40 && VeinCount <= Rules->MaxVeinholeGrowth - 100 && Scen->IsVeinGrowth) {
 		int index = 0;
 		int count = (abs(Scen->RandomNumber) % 5) + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
@@ -510,7 +510,7 @@ void VeinholeMonsterClass::Grow(void)
 						if (abs(adj_cell.Height - cell.Height) < 2) {
 							int cindex = Map_Cell_Index(adjacent);
 							if (cindex >= 0 && cindex < Map_Cell_Count()) {
-								if (adj_cell.Can_Place_Veins() && !GlobalGrowthState[cindex] && GrowthLogic.GrowthCount < Rule->MaxVeinholeGrowth) {
+								if (adj_cell.Can_Place_Veins() && !GlobalGrowthState[cindex] && GrowthLogic.GrowthCount < Rules->MaxVeinholeGrowth) {
 									GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Element = adjacent;
 									GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Score = float(Frame / 50 + abs(Scen->RandomNumber() % 50) + 1);
 									GlobalGrowthState[cindex] = true;
@@ -559,8 +559,8 @@ void VeinholeMonsterClass::Init_Vein_Growth_System(bool clear)
 		Deinit_Vein_Growth_System();
 
 		for (i = VeinholeArray.Count() - 1; i >= 0; i--) {
-			VeinholeArray[i]->GrowthLogic.GrowthNodes = new CellNode[Rule->MaxVeinholeGrowth];
-			VeinholeArray[i]->GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rule->MaxVeinholeGrowth);
+			VeinholeArray[i]->GrowthLogic.GrowthNodes = new CellNode[Rules->MaxVeinholeGrowth];
+			VeinholeArray[i]->GrowthLogic.GrowthQueue = new PriorityQueueClass<CellNode>(Rules->MaxVeinholeGrowth);
 			VeinholeArray[i]->GrowthLogic.GrowthState = new bool[cell_count];
 			memset(VeinholeArray[i]->GrowthLogic.GrowthState, 0, cell_count);
 			VeinholeArray[i]->GrowthLogic.GrowthQueue->Clear();
@@ -635,7 +635,7 @@ void VeinholeMonsterClass::Build_Growth_Queue(void)
 					if (cellptr->OverlayData >= OVERLAYDATA_FIRST_SOLID_VEIN && cellptr->OverlayData <= OVERLAYDATA_FIRST_SOLID_VEIN + 3) {
 						VeinCount++;
 					} else {
-						if (GrowthLogic.GrowthCount < Rule->MaxVeinholeGrowth) {
+						if (GrowthLogic.GrowthCount < Rules->MaxVeinholeGrowth) {
 							GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Element = cellptr->CellID;
 							GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Score = 0;
 							GrowthLogic.GrowthQueue->Insert(GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount++]);
@@ -659,7 +659,7 @@ void VeinholeMonsterClass::Build_Growth_Queue(void)
 					cells.Add(adjacent->CellID);
 					VeinCount++;
 				} else {
-					if (GrowthLogic.GrowthCount < Rule->MaxVeinholeGrowth) {
+					if (GrowthLogic.GrowthCount < Rules->MaxVeinholeGrowth) {
 						GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Element = adjacent->CellID;
 						GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Score = 0;
 						GrowthLogic.GrowthQueue->Insert(GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount++]);
@@ -692,7 +692,7 @@ void VeinholeMonsterClass::Build_Shrinking_Queue(void)
 		if (iter->Overlay == OVERLAY_VEINS && iter->OverlayData >= OVERLAYDATA_FIRST_SOLID_VEIN) {
 			int index = Map_Cell_Index(iter->CellID);
 			if (index >= 0 && index < Map_Cell_Count() && GrowthLogic.GrowthState[index]) {
-				if (GrowthLogic.GrowthCount < Rule->MaxVeinholeGrowth) {
+				if (GrowthLogic.GrowthCount < Rules->MaxVeinholeGrowth) {
 					GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Element = iter->CellID;
 					GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Score = 1000 - Point2D(iter->CellID.X, iter->CellID.Y).Distance_To(Point2D(CellID.X, CellID.Y));
 					GrowthLogic.GrowthQueue->Insert(GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount++]);
@@ -826,7 +826,7 @@ bool VeinholeMonsterClass::Load_All(IStream * stream)
 		}
 		monster->GrowthLogic.GrowthState = state;
 
-		if (FAILED(stream->Read(nodes, sizeof(CellNode) * Rule->MaxVeinholeGrowth, NULL))) {
+		if (FAILED(stream->Read(nodes, sizeof(CellNode) * Rules->MaxVeinholeGrowth, NULL))) {
 			return(false);
 		}
 		monster->GrowthLogic.GrowthNodes = nodes;
@@ -869,7 +869,7 @@ bool VeinholeMonsterClass::Save_All(IStream * stream)
 			return(false);
 		}
 
-		if (FAILED(stream->Write(VeinholeArray[i]->GrowthLogic.GrowthNodes, sizeof(CellNode) * Rule->MaxVeinholeGrowth, NULL))) {
+		if (FAILED(stream->Write(VeinholeArray[i]->GrowthLogic.GrowthNodes, sizeof(CellNode) * Rules->MaxVeinholeGrowth, NULL))) {
 			return(false);
 		}
 
@@ -890,7 +890,7 @@ HRESULT STDMETHODCALLTYPE VeinholeMonsterClass::Save(IStream * stream, BOOL clea
 // FUNCTION: GAMEMD 0x0074EF00
 ObjectTypeClass const * VeinholeMonsterClass::Class_Of(void) const
 {
-	return(Rule->VeinholeTypeClass);
+	return(Rules->VeinholeTypeClass);
 }
 
 // FUNCTION: GAMEMD 0x0074EF10
@@ -931,7 +931,7 @@ void VeinholeMonsterClass::Reduce_Veins_At(CellClass * cellptr)
 				GrowthLogic.GrowthState[cindex] = false;
 				GlobalGrowthState[cindex] = false;
 			} else if (!IsDead) {
-				if (GrowthLogic.GrowthCount < Rule->MaxVeinholeGrowth) {
+				if (GrowthLogic.GrowthCount < Rules->MaxVeinholeGrowth) {
 					GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Element = cell;
 					GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount].Score = float(Frame / 50 + abs(Scen->RandomNumber() % 50) + 1);
 					GrowthLogic.GrowthQueue->Insert(GrowthLogic.GrowthNodes[GrowthLogic.GrowthCount++]);

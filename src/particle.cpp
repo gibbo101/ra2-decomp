@@ -234,7 +234,7 @@ void ParticleClass::Gas_Behavior_AI(void)
 		Vector3 position(coord.X, coord.Y, coord.Z);
 		Vector3 &velocity = GasVelocity;
 		velocity = Vector3(0, 0, -2);
-		Ballistic_Move(position, velocity, Rule->Gravity, 1.0, 0.0);
+		Ballistic_Move(position, velocity, Rules->Gravity, 1.0, 0.0);
 
 		if (Get_Height_AGL() > 5 && (Frame % 2) == 0) {
 			GasDrift.Z = MAX(-5, GasDrift.Z - 1);
@@ -333,10 +333,10 @@ void ParticleClass::Smoke_Behavior_AI(void)
 void ParticleClass::Spark_Behavior_AI(void)
 {
 	Coord coord = PositionCoord;
-	MovementDirection.Z -= Rule->Gravity;
+	MovementDirection.Z -= Rules->Gravity;
 	Vector3 velocity(MovementDirection.X, MovementDirection.Y, MovementDirection.Z);
 	Vector3 position(coord.X, coord.Y, coord.Z);
-	if (Ballistic_Move(position, velocity, Rule->Gravity, 1.0, 0.0)) {
+	if (Ballistic_Move(position, velocity, Rules->Gravity, 1.0, 0.0)) {
 		IsToDie = true;
 	}
 
@@ -496,7 +496,7 @@ void ParticleClass::Smoke_Motion_AI(void)
 	Coord coord = Get_Coord();
 
 	if (Class->WindEffect > 0 && (::Frame % (10 / Class->WindEffect)) == 0) {
-		coord += Coord(SmokeWindX[Rule->WindDirection], SmokeWindY[Rule->WindDirection]);
+		coord += Coord(SmokeWindX[Rules->WindDirection], SmokeWindY[Rules->WindDirection]);
 	}
 
 	if ((unsigned)::Frame % 2 != 0) {
@@ -531,8 +531,8 @@ void ParticleClass::Gas_Motion_AI(void)
 	int wind_effect = Class->WindEffect;
 
 	Point2D wind;
-	wind.X = GasWindX[Rule->WindDirection] * wind_effect;
-	wind.Y = GasWindY[Rule->WindDirection] * wind_effect;
+	wind.X = GasWindX[Rules->WindDirection] * wind_effect;
+	wind.Y = GasWindY[Rules->WindDirection] * wind_effect;
 
 	coord.X += wind.X;
 	coord.Y += wind.Y;

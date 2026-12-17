@@ -1641,7 +1641,7 @@ void __fastcall Planning_Begin(void)
 {
 	if (!PlanningNodeClass::PlanningModeActive) {
 		PlanningNodeClass::PlanningModeActive = true;
-		VocClass::PlayGlobal(Rule->StartPlanningModeSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->StartPlanningModeSound, 1.0f, 0x2000);
 		if (DAT_00AC4B80) {
 			DAT_00AC4B80->INoticeSink_Unknown(0x11c7, 0);
 		}
@@ -1658,7 +1658,7 @@ void __fastcall Planning_End(void)
 		DAT_00AC4C38 = 0;
 		DAT_00AC4BF0 = 0;
 		PlanningNodeClass::PlanningModeActive = false;
-		VocClass::PlayGlobal(Rule->EndPlanningModeSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->EndPlanningModeSound, 1.0f, 0x2000);
 		if (DAT_00AC4B80) {
 			DAT_00AC4B80->INoticeSink_Unknown(0x11c8, 0);
 		}
@@ -1845,7 +1845,7 @@ bool __fastcall Planning_Add_Order(TechnoClass * techno, EventClass * event)
 		node->Add_Member(techno, event);
 	}
 	if (mine) {
-		VocClass::PlayGlobal(Rule->AddPlanningModeCommandSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->AddPlanningModeCommandSound, 1.0f, 0x2000);
 	}
 	return true;
 }
@@ -2148,7 +2148,7 @@ bool __fastcall Planning_Can_Add(void)
 				DAT_00AC4C08 = true;
 				wchar_t const * text = StringTable::LoadString("MSG:PlannerMaximum", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 				FUN_00730A90(text, 0x1e0);
-				VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 			}
 			return false;
 		}
@@ -2449,24 +2449,24 @@ void __fastcall Planning_Refuse_Event(EventClass * event)
 			DAT_00AC4C08 = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoDeploy", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			FUN_00730A90(text, 0x1e0);
-			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 		}
 	} else if (event->Type == EventClass::IDLE) {
 		if (!DAT_00AC4C08) {
 			DAT_00AC4C08 = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoStop", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			FUN_00730A90(text, 0x1e0);
-			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 		}
 	} else if (event->Type == EventClass::SCATTER) {
 		if (!DAT_00AC4C08) {
 			DAT_00AC4C08 = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoScatter", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			FUN_00730A90(text, 0x1e0);
-			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 		}
 	}
-	VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 }
 
 // FUNCTION: GAMEMD 0x0063A0D0
@@ -2522,7 +2522,7 @@ void __fastcall Planning_Refuse(char const * name)
 	if (!DAT_00AC4C08) {
 		DAT_00AC4C08 = true;
 		Planning_Message(name);
-		VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->ScoldSound, 1.0f, 0x2000);
 	}
 }
 

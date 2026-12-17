@@ -309,7 +309,7 @@ void WaveClass::Sonic_Damage(Coord const & coord)
 		}
 
 		if (cptr->Is_Tile_Destroyable_Cliff()) {
-			int chance = Rule->CollapseChance;
+			int chance = Rules->CollapseChance;
 			if (Random_Pick(0, 99) < chance) {
 				Map.Collapse_Cliff(cptr);
 			}

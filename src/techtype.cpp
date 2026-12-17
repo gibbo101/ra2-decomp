@@ -510,7 +510,7 @@ int TechnoTypeClass::Get_Ownable(void) const
 // FUNCTION: GAMEMD 0x00711EE0
 int TechnoTypeClass::Time_To_Build(void) const
 {
-	return(Cost * Rule->BuildSpeedBias * (TICKS_PER_MINUTE / 1000.));
+	return(Cost * Rules->BuildSpeedBias * (TICKS_PER_MINUTE / 1000.));
 }
 
 // FUNCTION: GAMEMD 0x00711F00
@@ -527,7 +527,7 @@ int TechnoTypeClass::Cost_Of(HouseClass * house) const
 // FUNCTION: GAMEMD 0x00711F60
 int TechnoTypeClass::GetRefund(HouseClass * house, bool unknown) const
 {
-	float refund = Rule->RefundPercent;
+	float refund = Rules->RefundPercent;
 	if (unknown) {
 		refund = 1.0f;
 	}
@@ -567,14 +567,14 @@ void const * TechnoTypeClass::Get_Cameo_Data(void) const
 // FUNCTION: GAMEMD 0x007120D0
 int TechnoTypeClass::Repair_Cost(void) const
 {
-	int cost = (Raw_Cost()/(MaxStrength/Rule->RepairStep)) * Rule->RepairPercent;
+	int cost = (Raw_Cost()/(MaxStrength/Rules->RepairStep)) * Rules->RepairPercent;
 	return(MAX(cost, 1));
 }
 
 // FUNCTION: GAMEMD 0x00712120
 int TechnoTypeClass::Repair_Step(void) const
 {
-	return(Rule->RepairStep);
+	return(Rules->RepairStep);
 }
 
 // FUNCTION: GAMEMD 0x00712130
@@ -960,11 +960,11 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 		ZFudgeBridge = ini.Get_Int(IniName, "ZFudgeBridge", ZFudgeBridge);
 		VeteranAbilities = ini.Get_Abilities(IniName, "VeteranAbilities", VeteranAbilities);
 		EliteAbilities = ini.Get_Abilities(IniName, "EliteAbilities", EliteAbilities);
-		MyEffectivenessCoefficient = ini.Get_Float(IniName, "MyEffectivenessCoefficient", MyEffectivenessCoefficient == 0 ? Rule->MyEffectivenessCoefficientDefault : MyEffectivenessCoefficient);
-		TargetEffectivenessCoefficient = ini.Get_Float(IniName, "TargetEffectivenessCoefficient", TargetEffectivenessCoefficient == 0 ? Rule->TargetEffectivenessCoefficientDefault : TargetEffectivenessCoefficient);
-		TargetSpecialThreatCoefficient = ini.Get_Float(IniName, "TargetSpecialThreatCoefficient", TargetSpecialThreatCoefficient == 0 ? Rule->TargetSpecialThreatCoefficientDefault : TargetSpecialThreatCoefficient);
-		TargetStrengthCoefficient = ini.Get_Float(IniName, "TargetStrengthCoefficient", TargetStrengthCoefficient == 0 ? Rule->TargetStrengthCoefficientDefault : TargetStrengthCoefficient);
-		TargetDistanceCoefficient = ini.Get_Float(IniName, "TargetDistanceCoefficient", TargetDistanceCoefficient == 0 ? Rule->TargetDistanceCoefficientDefault : TargetDistanceCoefficient);
+		MyEffectivenessCoefficient = ini.Get_Float(IniName, "MyEffectivenessCoefficient", MyEffectivenessCoefficient == 0 ? Rules->MyEffectivenessCoefficientDefault : MyEffectivenessCoefficient);
+		TargetEffectivenessCoefficient = ini.Get_Float(IniName, "TargetEffectivenessCoefficient", TargetEffectivenessCoefficient == 0 ? Rules->TargetEffectivenessCoefficientDefault : TargetEffectivenessCoefficient);
+		TargetSpecialThreatCoefficient = ini.Get_Float(IniName, "TargetSpecialThreatCoefficient", TargetSpecialThreatCoefficient == 0 ? Rules->TargetSpecialThreatCoefficientDefault : TargetSpecialThreatCoefficient);
+		TargetStrengthCoefficient = ini.Get_Float(IniName, "TargetStrengthCoefficient", TargetStrengthCoefficient == 0 ? Rules->TargetStrengthCoefficientDefault : TargetStrengthCoefficient);
+		TargetDistanceCoefficient = ini.Get_Float(IniName, "TargetDistanceCoefficient", TargetDistanceCoefficient == 0 ? Rules->TargetDistanceCoefficientDefault : TargetDistanceCoefficient);
 		SpecialThreatValue = ini.Get_Float(IniName, "SpecialThreatValue", SpecialThreatValue);
 		IsSelectableCombatant = ini.Get_Bool(IniName, "IsSelectableCombatant", IsSelectableCombatant);
 		UseBuffer = ArtINI.Get_Bool(IniName, "UseBuffer", UseBuffer);
@@ -1440,7 +1440,7 @@ YRWeaponDataStruct * TechnoTypeClass::GetEliteWeapon(int index)
 int TechnoTypeClass::GetFlightLevel(void) const
 {
 	if (FlightLevel == -1) {
-		return(Rule->FlightLevel);
+		return(Rules->FlightLevel);
 	}
 	return(FlightLevel);
 }

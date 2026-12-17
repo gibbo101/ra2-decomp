@@ -360,12 +360,12 @@ void IonStormClass::Ion_Storm_Begin(int duration, int deferment, Cell cell, Hous
 		PlayerPtr->RecalcRadar = true;
 	}
 	FUN_0053C280();
-	if (Rule->LightningPrintText) {
+	if (Rules->LightningPrintText) {
 		int scheme = 3;
 		if (PlayerPtr) {
 			scheme = PlayerPtr->Scheme;
 		}
-		VocClass::PlayGlobal(Rule->StormSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->StormSound, 1.0f, 0x2000);
 		Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_LIGHTNING_STORM", NULL, "D:\\ra2mdpost\\Ion.cpp", 0x213), scheme, TextPrintType(0x4046), 150, false);
 	}
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
@@ -425,12 +425,12 @@ bool HouseClass::IonSensitivesShouldBeOffline(void) const
 void IonStormClass::Lightning_Bolt(Cell cell)
 {
 	CellClass * cellptr = &Map[cell];
-	int half = ((short const *)Rule->WeatherConBolts[0]->Get_Image_Data())[2] / 2;
+	int half = ((short const *)Rules->WeatherConBolts[0]->Get_Image_Data())[2] / 2;
 	int zz = Tactical::Pixel_To_Z_Lepton(half);
 	int bheight = (cellptr->IsUnderBridge ? BRIDGE_LEPTON_HEIGHT : 0);
 	Coord coord(cell, zz + bheight + cellptr->Height * LEVEL_LEPTON_H);
 	if (coord != COORD_NONE) {
-		AnimTypeClass const * type = Rule->WeatherConClouds.Pick(Scen->RandomNumber);
+		AnimTypeClass const * type = Rules->WeatherConClouds.Pick(Scen->RandomNumber);
 		AnimClass * anim = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
 		LightningStorm::CloudsManifesting.Add(anim);
 		LightningStorm::CloudsPresent.Add(anim);
@@ -442,7 +442,7 @@ void __fastcall FUN_0053A300(Coord coord)
 {
 	CellClass &cellptr = Map[coord];
 	Coord center = Coord(cellptr.Cell_Coord());
-	AnimTypeClass const *type = Rule->WeatherConBolts.Pick(Scen->RandomNumber);
+	AnimTypeClass const *type = Rules->WeatherConBolts.Pick(Scen->RandomNumber);
 	AnimClass *bolt = new AnimClass(type, center, 0, 1, ShapeFlags_Type(0x600), 0, false);
 	LightningStorm::BoltsPresent.Add(bolt);
 
@@ -452,13 +452,13 @@ void __fastcall FUN_0053A300(Coord coord)
 	if (where == COORD_NONE) {
 		return;
 	}
-	if (Rule->LightningSounds.Count() > 0) {
+	if (Rules->LightningSounds.Count() > 0) {
 		int sound = Scen->RandomNumber();
-		VocClass::PlayAt(Rule->LightningSounds[(unsigned)sound % Rule->LightningSounds.Count()], where, NULL);
+		VocClass::PlayAt(Rules->LightningSounds[(unsigned)sound % Rules->LightningSounds.Count()], where, NULL);
 	}
 	LandType land = cellptr.Land_Type();
-	int damage = Rule->LightningDamage;
-	AnimTypeClass const *anim = Combat_Anim(damage, Rule->LightningWarhead, land, where);
+	int damage = Rules->LightningDamage;
+	AnimTypeClass const *anim = Combat_Anim(damage, Rules->LightningWarhead, land, where);
 	new AnimClass(anim, where, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(where), false);
 
 	bool changed = false;
@@ -475,8 +475,8 @@ void __fastcall FUN_0053A300(Coord coord)
 			break;
 		}
 	}
-	Combat_Lighting(where, damage, Rule->LightningWarhead, false, 0);
-	Explosion_Damage(where, damage, NULL, Rule->LightningWarhead, true, LightningStorm::Owner);
+	Combat_Lighting(where, damage, Rules->LightningWarhead, false, 0);
+	Explosion_Damage(where, damage, NULL, Rules->LightningWarhead, true, LightningStorm::Owner);
 	if (building != cellptr.Cell_Building() || object != cellptr.Cell_Techno(Point2D(0, 0), false, NULL) ||
 	    cellptr.Height != level) {
 		changed = true;
@@ -484,7 +484,7 @@ void __fastcall FUN_0053A300(Coord coord)
 	if (!sheltered && changed) {
 		int count = Random_Pick(2, 4);
 		for (int index = 0; index < count; index++) {
-			new AnimClass(Rule->MetallicDebris[Random_Pick(0, Rule->MetallicDebris.Count() - 1)], where, 0, 1,
+			new AnimClass(Rules->MetallicDebris[Random_Pick(0, Rules->MetallicDebris.Count() - 1)], where, 0, 1,
 			              ShapeFlags_Type(0x600), 0, false);
 		}
 	}
@@ -541,11 +541,11 @@ void IonStormClass::AI(void)
 			LightningStorm::TimeToEnd = true;
 			return;
 		}
-		if (::Frame % Rule->LightningHitDelay == 0) {
+		if (::Frame % Rules->LightningHitDelay == 0) {
 			IonStormClass::Lightning_Bolt(LightningStorm::Coords);
 		}
-		if (::Frame % Rule->LightningScatterDelay == 0) {
-			int spread = Rule->LightningCellSpread >> 1;
+		if (::Frame % Rules->LightningScatterDelay == 0) {
+			int spread = Rules->LightningCellSpread >> 1;
 			int lo = -spread;
 			int tries;
 			Cell target;
@@ -561,7 +561,7 @@ void IonStormClass::AI(void)
 					if (dx < 0) dx = -dx;
 					int dy = target.Y - cc.Y;
 					if (dy < 0) dy = -dy;
-					if (dx + dy < Rule->LightningSeparation) {
+					if (dx + dy < Rules->LightningSeparation) {
 						blocked = true;
 						break;
 					}
@@ -578,7 +578,7 @@ void IonStormClass::AI(void)
 		LightningStorm::Deferment--;
 		if (LightningStorm::Deferment == 0) {
 			IonStormClass::Ion_Storm_Begin(LightningStorm::Duration, 0, LightningStorm::Coords, LightningStorm::Owner);
-		} else if (LightningStorm::Deferment % 225 == 0 && Rule->LightningPrintText) {
+		} else if (LightningStorm::Deferment % 225 == 0 && Rules->LightningPrintText) {
 			int scheme = 3;
 			if (PlayerPtr) {
 				scheme = PlayerPtr->Scheme;
@@ -663,12 +663,12 @@ void LightningStorm::PrintMessage(void)
 // FUNCTION: GAMEMD 0x0053AE50
 void __fastcall FUN_0053AE50(HouseClass * owner, Cell cell)
 {
-	if (Rule->DominatorFirstAnim == NULL || Rule->DominatorSecondAnim == NULL) {
+	if (Rules->DominatorFirstAnim == NULL || Rules->DominatorSecondAnim == NULL) {
 		return;
 	}
 	PsyDom::Coords = cell;
 	PsyDom::Owner = owner;
-	AnimTypeClass const * type = Rule->DominatorFirstAnim;
+	AnimTypeClass const * type = Rules->DominatorFirstAnim;
 	Coord coord = Map[PsyDom::Coords].Center_Coord();
 	coord.Z += 750;
 	PsyDom::Anim = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
@@ -696,7 +696,7 @@ void FUN_0053AF40(void)
 			{
 			anim = PsyDom::Anim;
 			float ratio = (float)anim->Fetch_Stage() / ((SHPStruct const *)PsyDom::Anim->Type->Get_Image_Data())->Get_Count();
-			if (ratio >= Rule->DominatorFireAtPercentage * 0.01) {
+			if (ratio >= Rules->DominatorFireAtPercentage * 0.01) {
 				PsyDom::Status = 3;
 				FUN_0053B080();
 			}
@@ -737,11 +737,11 @@ void FUN_0053B080(void)
 {
 	IonBlastClass * blast = new IonBlastClass(Map[PsyDom::Coords].Center_Coord());
 	blast->DisableIonBeam = 1;
-	AnimTypeClass const * type = Rule->DominatorSecondAnim;
+	AnimTypeClass const * type = Rules->DominatorSecondAnim;
 	Coord coord = Map[PsyDom::Coords].Center_Coord();
 	PsyDom::Anim = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
-	Explosion_Damage(coord, Rule->DominatorDamage, NULL, Rule->DominatorWarhead, true, LightningStorm::Owner);
-	int count = MapClass::RadiusCount[Rule->DominatorCaptureRange < 10 ? Rule->DominatorCaptureRange : 10];
+	Explosion_Damage(coord, Rules->DominatorDamage, NULL, Rules->DominatorWarhead, true, LightningStorm::Owner);
+	int count = MapClass::RadiusCount[Rules->DominatorCaptureRange < 10 ? Rules->DominatorCaptureRange : 10];
 	DynamicVectorClass<TechnoClass *> victims;
 	for (int n = 0; n < count; n++) {
 		Cell const * ptr = &Unsorted::OffsetsByRadius[n];
@@ -756,7 +756,7 @@ void FUN_0053B080(void)
 				techno->MindControlledByAUnit = true;
 				int ring = techno->Techno_Type_Class()->MindControlRingOffset;
 				Coord center = techno->Center_Coord() + Coord(0, 0, ring);
-				AnimClass * anim = new AnimClass(Rule->PermaControlledAnimationType, center, 0, 1, ShapeFlags_Type(0x600), 0, false);
+				AnimClass * anim = new AnimClass(Rules->PermaControlledAnimationType, center, 0, 1, ShapeFlags_Type(0x600), 0, false);
 				techno->MindControlRingAnim = anim;
 				if (anim != NULL) {
 					anim->Attach_To(techno);
@@ -833,7 +833,7 @@ void __fastcall FUN_0053B460(int duration)
 		Audio_Stop_Events();
 		Speech_Stop(true);
 		DAT_00A9F9B8.Init();
-		VocClass::PlayGlobal(Rule->LetsDoTheTimeWarpOutAgain, 1.0f, 0x2000, &DAT_00A9F9B8);
+		VocClass::PlayGlobal(Rules->LetsDoTheTimeWarpOutAgain, 1.0f, 0x2000, &DAT_00A9F9B8);
 		FUN_007518C0(false);
 		DAT_00A9FAD1 = Scen->IsInputLocked;
 		Lock_Scenario_Input();
@@ -874,7 +874,7 @@ void FUN_0053B560(void)
 			DAT_00A9FAB0 = 3;
 			FUN_007518C0(true);
 			DAT_00A9F9B8.EndLooping();
-			VocClass::PlayGlobal(Rule->LetsDoTheTimeWarpInAgain, 1.0f, 0x2000, &DAT_00A9F9B8);
+			VocClass::PlayGlobal(Rules->LetsDoTheTimeWarpInAgain, 1.0f, 0x2000, &DAT_00A9F9B8);
 			FUN_007518C0(false);
 		}
 		break;

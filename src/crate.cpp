@@ -67,7 +67,7 @@ bool CrateClass::Create_Crate(Cell const & cell)
 	if (Put_Crate(loc)) {
 		TacticalMap->Flag_Cell(Map[cell]);
 		Location = loc;
-		Timer = int(Random_Double(Rule->CrateTime * (TICKS_PER_MINUTE / 2), Rule->CrateTime * (TICKS_PER_MINUTE * 2)));
+		Timer = int(Random_Double(Rules->CrateTime * (TICKS_PER_MINUTE / 2), Rules->CrateTime * (TICKS_PER_MINUTE * 2)));
 		Timer.Start();
 		return (true);
 	}
@@ -85,9 +85,9 @@ bool CrateClass::Put_Crate(Cell & cell)
 
 		if (cellptr->Overlay == OVERLAY_NONE) {
 			if (Map[cell].Land_Type() == LAND_WATER) {
-				new OverlayClass(Rule->WaterCrateImg, cell);
+				new OverlayClass(Rules->WaterCrateImg, cell);
 			} else {
-				new OverlayClass(Rule->WoodCrateImg, cell);
+				new OverlayClass(Rules->WoodCrateImg, cell);
 			}
 
 			Rect rect = Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect());
@@ -113,9 +113,9 @@ bool CrateClass::Get_Crate(Cell const & cell)
 		CellClass * cellptr = &Map[cell];
 
 		if (cellptr->Overlay != OVERLAY_NONE) {
-			if (OverlayTypes[cellptr->Overlay] == Rule->WoodCrateImg ||
-				OverlayTypes[cellptr->Overlay] == Rule->CrateImg ||
-				OverlayTypes[cellptr->Overlay] == Rule->WaterCrateImg) {
+			if (OverlayTypes[cellptr->Overlay] == Rules->WoodCrateImg ||
+				OverlayTypes[cellptr->Overlay] == Rules->CrateImg ||
+				OverlayTypes[cellptr->Overlay] == Rules->WaterCrateImg) {
 
 				Rect dirty = Union(cellptr->Overlay_Render_Rect(), cellptr->Overlay_Shadow_Render_Rect());
 				dirty.Y -= TacticalRect.Y;

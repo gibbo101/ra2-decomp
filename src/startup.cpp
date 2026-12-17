@@ -352,7 +352,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 
 #include "bitfont.h"
 #include "filesystem.h"
-extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
+extern CCINIClass UIINI, SettingsINI;
 #include "buff.h"
 extern Buffer * DAT_00A83DB8;
 #include "stringtable.h"
@@ -563,12 +563,12 @@ static bool RegisterClasses(void)
 
 static void Read_Setup_Options(RawFileClass *config_file)
 {
-	RA2MDINI.Load(*config_file, false, false);
-	Game::bVideoBackBuffer = RA2MDINI.Get_Bool("Video", "VideoBackBuffer", true);
-	Debug_IngameModeChange = RA2MDINI.Get_Bool("Video", "AllowModeToggle", false);
-	Options.ScreenWidth = RA2MDINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
-	Options.ScreenHeight = RA2MDINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
-	int socket = RA2MDINI.Get_Int("Network", "Socket", 0);
+	SettingsINI.Load(*config_file, false, false);
+	Game::bVideoBackBuffer = SettingsINI.Get_Bool("Video", "VideoBackBuffer", true);
+	Debug_IngameModeChange = SettingsINI.Get_Bool("Video", "AllowModeToggle", false);
+	Options.ScreenWidth = SettingsINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
+	Options.ScreenHeight = SettingsINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+	int socket = SettingsINI.Get_Int("Network", "Socket", 0);
 	if (socket > 0) {
 		socket += 0x4000;
 		if (socket >= 0x4000 && socket < 0x8000) {
@@ -578,7 +578,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 	char netbuf[INIClass::MAX_LINE_LENGTH];
 	memset(netbuf, 0, sizeof(netbuf));
 	char *netptr = netbuf;
-	bool found = RA2MDINI.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
+	bool found = SettingsINI.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
 	if (found && netptr != NULL && strlen(netbuf)) {
 		NetNumType net;
 		NetNodeType node;
@@ -905,16 +905,16 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		mouse->Hide_Mouse();
 		CDFileClass::Set_CD_Drive(CDList.Get_First_CD_Drive());
 		Get_Performance_Profile();
-		Special.IsFromInstall = RA2MDINI.Get_Bool("Intro", "Play", true);
+		Special.IsFromInstall = SettingsINI.Get_Bool("Intro", "Play", true);
 		WOLOptionsClass wolopt;
 		if (!wolopt.Is_Bit0_Clear() && !wolopt.Is_Bit2_Clear() && !wolopt.Is_Bit1_Clear()) {
 			Special.Bit3 = true;
 		}
 		if (Special.IsFromInstall == true) {
-			RA2MDINI.Put_Bool("Intro", "Play", false);
+			SettingsINI.Put_Bool("Intro", "Play", false);
 			cfile->Close();
 			cfile->Open();
-			RA2MDINI.Save(*cfile, false);
+			SettingsINI.Save(*cfile, false);
 		}
 		cfile->Close();
 		delete cfile;
@@ -1059,10 +1059,10 @@ void __cdecl Prog_End(void)
 	}
 	AIINI.Clear();
 	ArtINI.Clear();
-	UIMDINI.Clear();
-	DAT_00887058.Clear();
-	RA2MDINI.Clear();
-	RA2MDINI.Clear();
+	UIINI.Clear();
+	EditorINI.Clear();
+	SettingsINI.Clear();
+	SettingsINI.Clear();
 
 	SpotLightClass::Clear_All();
 	IonBlastClass::Clear_All();
@@ -1349,9 +1349,9 @@ void __cdecl Prog_End(void)
 		delete DAT_00A83DB8;
 		DAT_00A83DB8 = NULL;
 	}
-	if (Rule != NULL) {
-		delete Rule;
-		Rule = NULL;
+	if (Rules != NULL) {
+		delete Rules;
+		Rules = NULL;
 	}
 	if (Scen != NULL) {
 		delete Scen;

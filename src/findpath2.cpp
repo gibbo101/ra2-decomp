@@ -152,7 +152,7 @@ bool TrajectoryHelper::IsWallHit(CellClass const * source, CellClass const * che
 {
 	bool iswall = check->Overlay != OVERLAY_NONE && OverlayTypes[check->Overlay]->IsWall;
 	if (check != target && iswall && source->Height <= target->Height) {
-		if (Rule->AlliedWallTransparency && Houses[check->Owner] != NULL && Houses[check->Owner]->Is_Ally(owner)) {
+		if (Rules->AlliedWallTransparency && Houses[check->Owner] != NULL && Houses[check->Owner]->Is_Ally(owner)) {
 			return(false);
 		}
 		return(true);

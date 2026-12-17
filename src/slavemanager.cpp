@@ -167,7 +167,7 @@ void SlaveManagerClass::FUN_006AF6C0(void)
 		}
 		switch (node->State) {
 			case 1: {
-				Cell cell = slave->ScanForTiberium(Rule->SlaveMinerSlaveScan / CELL_LEPTON_W, false);
+				Cell cell = slave->ScanForTiberium(Rules->SlaveMinerSlaveScan / CELL_LEPTON_W, false);
 				if (cell != CELL_NONE) {
 					slave->Assign_Destination(&Map[cell]);
 					slave->QueueMission(MISSION_MOVE, false);
@@ -208,7 +208,7 @@ void SlaveManagerClass::FUN_006AF6C0(void)
 			case 4: {
 				bool reset = false;
 				if (slave->NavCom != NULL) {
-					if (Distance(Cell(slave->NavCom->Center_Coord()), FUN_006B0690()) > Rule->ApproachTargetResetMultiplier) {
+					if (Distance(Cell(slave->NavCom->Center_Coord()), FUN_006B0690()) > Rules->ApproachTargetResetMultiplier) {
 						reset = true;
 					}
 				}
@@ -325,7 +325,7 @@ void SlaveManagerClass::FUN_006AFD60(void)
 			Cell cell = FUN_006B0300(target);
 			short nearer = Distance(cell, target);
 			short farther = Distance(Owner->Get_Cell(), target);
-			if (nearer + Rule->SlaveMinerScanCorrection / 256 < farther) {
+			if (nearer + Rules->SlaveMinerScanCorrection / 256 < farther) {
 				Owner->unknown_bool_4F8 = true;
 				Owner->Assign_Archive_Target(Owner->Get_Cell_Ptr());
 				Owner->QueueMission(MISSION_DECONSTRUCTION, false);
@@ -346,14 +346,14 @@ void SlaveManagerClass::FUN_006AFD60(void)
 // FUNCTION: GAMEMD 0x006B0260
 bool SlaveManagerClass::FUN_006B0260(void)
 {
-	Cell cell = Owner->ScanForTiberium(Rule->SlaveMinerShortScan / 256, false);
+	Cell cell = Owner->ScanForTiberium(Rules->SlaveMinerShortScan / 256, false);
 	return cell != CELL_NONE;
 }
 
 // FUNCTION: GAMEMD 0x006B02C0
 Cell SlaveManagerClass::FUN_006B02C0(void)
 {
-	return Owner->ScanForTiberium(Rule->SlaveMinerLongScan / 256, true);
+	return Owner->ScanForTiberium(Rules->SlaveMinerLongScan / 256, true);
 }
 
 // FUNCTION: GAMEMD 0x006B0300
@@ -532,7 +532,7 @@ void SlaveManagerClass::Killed(TechnoClass * killer, HouseClass * owner)
 					house = civilian;
 				} else {
 					int damage = slave->Strength;
-					slave->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false, false, NULL);
+					slave->Take_Damage(damage, 0, Rules->C4Warhead, NULL, false, false, NULL);
 					continue;
 				}
 				slave->Captured(house, true);
@@ -544,8 +544,8 @@ void SlaveManagerClass::Killed(TechnoClass * killer, HouseClass * owner)
 			}
 		}
 	}
-	if (GameActive && first != NULL && !ScenarioInit && Rule->SlavesFreeSound != -1) {
-		VocClass::PlayAt(Rule->SlavesFreeSound, Coord(first->Position));
+	if (GameActive && first != NULL && !ScenarioInit && Rules->SlavesFreeSound != -1) {
+		VocClass::PlayAt(Rules->SlavesFreeSound, Coord(first->Position));
 	}
 	Owner = NULL;
 }
@@ -629,8 +629,8 @@ bool SlaveManagerClass::ShouldWakeUpNow(void)
 		if (Owner->Get_Cell_Ptr()->Land_Type() == LAND_TIBERIUM) {
 			return true;
 		}
-		if (Rule->SlaveMinerKickFrameDelay + LastScanFrame < ::Frame) {
-			Cell cell = Owner->ScanForTiberium(Rule->SlaveMinerShortScan / 256, false);
+		if (Rules->SlaveMinerKickFrameDelay + LastScanFrame < ::Frame) {
+			Cell cell = Owner->ScanForTiberium(Rules->SlaveMinerShortScan / 256, false);
 			if (cell != CELL_NONE) {
 				return true;
 			}

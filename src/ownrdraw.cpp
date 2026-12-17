@@ -956,7 +956,7 @@ int Typed_Char_Sound(HWND dialog, HWND control)
 {
 	int type = FUN_0060D320(dialog);
 	int id = GetDlgCtrlID(control);
-	return (Has_Main_Screen_Animation(type) && id == 0x6f4) ? Rule->MessageCharTyped : -1;
+	return (Has_Main_Screen_Animation(type) && id == 0x6f4) ? Rules->MessageCharTyped : -1;
 }
 
 inline bool Is_Flag_Control_A_Type(int type)
@@ -3313,7 +3313,7 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 	}
 	delete [] order;
 	if (reverse) {
-		VocClass::PlayGlobal(Rule->ShellButtonSlideSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->ShellButtonSlideSound, 1.0f, 0x2000);
 		while (MouseCursor->Get_Mouse_State()) {
 			MouseCursor->Show_Mouse();
 		}
@@ -3361,7 +3361,7 @@ bool FUN_00608070(HWND dialog)
 	if (!armed || !visible) {
 		return false;
 	}
-	VocClass::PlayGlobal(Rule->GUIMoveOutSound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rules->GUIMoveOutSound, 1.0f, 0x2000);
 	bool wasEnabled = IsWindowEnabled(dialog) != 0;
 	EnableWindow(dialog, FALSE);
 	EnumChildWindows(dialog, FUN_00606800, 1);
@@ -3409,7 +3409,7 @@ bool RunOpenAnimationIfNeeded(HWND dialog)
 	if (!armed || !visible) {
 		return false;
 	}
-	VocClass::PlayGlobal(Rule->GUIMoveInSound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rules->GUIMoveInSound, 1.0f, 0x2000);
 	bool wasEnabled = IsWindowEnabled(dialog) != 0;
 	EnableWindow(dialog, FALSE);
 	EnumChildWindows(dialog, FUN_00606800, 1);
@@ -5440,7 +5440,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			SendMessageA(data->attachedWindow, message, wparam, lparam);
 			break;
 		}
-		VocClass::PlayGlobal(Rule->GUIComboCloseSound, 1.0f, 0x2000, 0);
+		VocClass::PlayGlobal(Rules->GUIComboCloseSound, 1.0f, 0x2000, 0);
 		if (x >= 0 && y >= 0 && x <= client.right && y <= client.bottom) {
 			int item_height = SendMessageA(DAT_00AC48D0, 0x154, 0, 0);
 			int item_count = SendMessageA(DAT_00AC48D0, 0x146, 0, 0);
@@ -6748,7 +6748,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 		if (data->skipDraw) {
 			return 0;
 		}
-		VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->GUIMainButtonSound, 1.0f, 0x2000);
 		break;
 
 	case WM_ACTIVATE:
@@ -6859,7 +6859,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 			if (style & WS_DISABLED) {
 				updown = 'u';
 			} else if (updown == 'd' && _prev_state == 'u') {
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rules->GenericClick, 1.0f, 0x2000);
 			}
 			_prev_state = updown;
 
@@ -8086,7 +8086,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 			int checked = data->CheckBox.checkState != 1;
 			data->CheckBox.checkState = checked;
 			InvalidateRect(window, NULL, FALSE);
-			VocClass::PlayGlobal(Rule->GUICheckboxSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->GUICheckboxSound, 1.0f, 0x2000);
 			HWND parent = GetParent(window);
 			SendMessage(parent, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), checked), (LPARAM)window);
 			return(0);
@@ -8300,7 +8300,7 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 		if (data->CheckBox.checkState == 0) {
 			data->CheckBox.checkState = 1;
 			InvalidateRect(window, NULL, TRUE);
-			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->GenericClick, 1.0f, 0x2000);
 			break;
 		}
 		return 0;
@@ -8540,7 +8540,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 
 	case WM_LBUTTONDOWN:
 	case WM_LBUTTONDBLCLK:
-		VocClass::PlayGlobal(Rule->GUIComboOpenSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rules->GUIComboOpenSound, 1.0f, 0x2000);
 		if ((unsigned short)LOWORD(lparam) > client_rect.right - 20) {
 			BOOL show = (SendMessage(window, CB_GETDROPPEDSTATE, 0, 0) != 1);
 			PostMessage(window, CB_SHOWDROPDOWN, show, 0);
@@ -9417,10 +9417,10 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			LRESULT paint_disabled = SendMessage(window, OD_DISABLEPAINT, 0, TRUE);
 			if (style & LBS_MULTIPLESEL) {
 				int select = (SendMessage(window, LB_GETSEL, index, 0) == 0);
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
+				VocClass::PlayGlobal(Rules->GenericClick, 1.0f, 0x2000, 0);
 				SendMessage(window, LB_SETSEL, select, index);
 			} else if (!(style & LBS_NOSEL)) {
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
+				VocClass::PlayGlobal(Rules->GenericClick, 1.0f, 0x2000, 0);
 				SendMessage(window, LB_SETCURSEL, index, 0);
 			}
 			SendMessage(window, OD_DISABLEPAINT, 0, paint_disabled);
@@ -10599,7 +10599,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		SendMessage(parent, WM_HSCROLL, MAKEWPARAM(TB_THUMBTRACK, value + minimum), (LPARAM)window);
 
 		if (play_click == true && !data->TrackBar.clickSuppress) {
-			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->GenericClick, 1.0f, 0x2000);
 		}
 	}
 

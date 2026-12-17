@@ -1815,14 +1815,14 @@ RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_t
 	if (serial_packet->Command == SERIAL_MESSAGE) {
 		wchar_t *name = Narrow_To_Wide(serial_packet->Name);
 		if (!Session.Messages.Concat_Message(name,
-			serial_packet->ID, serial_packet->Message.Message, int(Rule->MessageDelay * TICKS_PER_MINUTE))) {
+			serial_packet->ID, serial_packet->Message.Message, int(Rules->MessageDelay * TICKS_PER_MINUTE))) {
 			name = Narrow_To_Wide(serial_packet->Name);
 			Session.Messages.Add_Message(name,
 				serial_packet->ID, serial_packet->Message.Message,
 				serial_packet->ID,
-				TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				TextPrintType(0x4046), int(Rules->MessageDelay * TICKS_PER_MINUTE), false);
 
-			VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rules->IncomingMessage, 1.0f, 0x2000);
 		}
 
 		if (wcslen(serial_packet->Message.Message)) {
@@ -2790,7 +2790,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 						}
 						if (Session.Play && DoList[j].Type == EventClass::EXIT) {
 							hptr->IsHuman = false;
-							hptr->IQ = Rule->MaxIQ;
+							hptr->IQ = Rules->MaxIQ;
 							HouseClass::Computer_Paranoid();
 							hptr->IniName = TStringID<HOUSE_NAME_MAX>("Computer");
 #line 5672 "D:\\ra2mdpost\\Queue.CPP"

@@ -138,7 +138,7 @@ void SpotLightClass::One_Time(void)
 			surface.Fill(0);
 			Point2D center(128,128);
 			Rect bounds(0,0,255,255);
-			int radius = 60*Rule->SpotlightRadius;
+			int radius = 60*Rules->SpotlightRadius;
 			surface.Draw_Circle(center,i-int(radius/-358.4),bounds,128-i*6);
 			for (j = 0; j < 128; j++)
 				SpotLightMaps[i+64]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);

@@ -1332,7 +1332,7 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 	if (RadarMode == RMODE_MOVIE) {
 		RadarState = RSTATE_MOVIE_DONE;
 		Radar_Activate(SuspendedRadarMode, 0);
-		Set_Frame_Rate_Limit(Rule->DetailMinFrameRateNormal);
+		Set_Frame_Rate_Limit(Rules->DetailMinFrameRateNormal);
 	}
 }
 
@@ -1373,7 +1373,7 @@ void RadarClass::Plot_Radar_Pixel(Point2D const & point)
 		}
 		int color = house ? DSurface::Build_Hicolor_Pixel(house->RemapColorRGB) : Fetch_Scheme_By_Name("LightGrey", 1)->Bright;
 		int flash = techno->RadarFlashTimer;
-		if (flash > 0 && (flash - 1) / Rule->FlashFrameTime % 2 == 1 && techno->House == PlayerPtr) {
+		if (flash > 0 && (flash - 1) / Rules->FlashFrameTime % 2 == 1 && techno->House == PlayerPtr) {
 			RadarSurface->Put_Pixel(point, ~color);
 		} else {
 			RadarSurface->Put_Pixel(point, color);
@@ -1700,7 +1700,7 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 			RadarState = RSTATE_ACTIVATING;
 			unknown_14C0.EndLooping();
 			if (sound) {
-				VocType voc = Rule->RadarOn;
+				VocType voc = Rules->RadarOn;
 				VocClass::PlayGlobal(voc, 1.0f, 0x2000);
 			}
 			DebugString("Radar: ACTIVATING\n");
@@ -1709,7 +1709,7 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 		unknown_14C0.EndLooping();
 		RadarState = RSTATE_DEACTIVATING;
 		if (sound) {
-			VocType voc = Rule->RadarOff;
+			VocType voc = Rules->RadarOff;
 			VocClass::PlayGlobal(voc, 1.0f, 0x2000);
 		}
 		DebugString("Radar: DEACTIVING\n");
@@ -1955,8 +1955,8 @@ void RadarClass::Update_Transmission(void)
 				}
 				Radar_Activate(3, false);
 				unknown_14C0.EndLooping();
-				unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
-				Set_Frame_Rate_Limit(Rule->DetailMinFrameRateMovie);
+				unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rules->MovieOn, 1.0f, 0x2000), NULL);
+				Set_Frame_Rate_Limit(Rules->DetailMinFrameRateMovie);
 			}
 			break;
 	}
@@ -2008,7 +2008,7 @@ void RadarClass::Play_Movie(void)
 		if (has) {
 			DebugString("Radar: Next movie.\n");
 			unknown_14C0.EndLooping();
-			unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
+			unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rules->MovieOn, 1.0f, 0x2000), NULL);
 			RadarState = RSTATE_NEXT_MOVIE;
 			RadarAnimFrame = RADAR_ACTIVATED_FRAME;
 		}
@@ -2023,8 +2023,8 @@ void RadarClass::Play_Movie(void)
 		Movie_Audio_Resume();
 		hold = has;
 		unknown_14C0.EndLooping();
-		unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOff, 1.0f, 0x2000), NULL);
-		Set_Frame_Rate_Limit(Rule->DetailMinFrameRateNormal);
+		unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rules->MovieOff, 1.0f, 0x2000), NULL);
+		Set_Frame_Rate_Limit(Rules->DetailMinFrameRateNormal);
 		IsToRedraw = true;
 	}
 
@@ -2127,7 +2127,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 			}
 			HouseClass * house;
 			if (houseIndex < count && (house = Houses[houseIndex]) != NULL && house->Class->IsMultiplay) {
-				if (!Rule->AlliesAllowed || ObserverHouse == PlayerPtr || Session.WOLWelcomeChoice == 2) {
+				if (!Rules->AlliesAllowed || ObserverHouse == PlayerPtr || Session.WOLWelcomeChoice == 2) {
 					ShowWindow(allianceControl, SW_HIDE);
 				} else {
 					FUN_00603DB0(allianceControl, true);

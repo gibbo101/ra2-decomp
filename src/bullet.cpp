@@ -402,7 +402,7 @@ void BulletClass::AI(void)
 		if (TarCom != NULL && (TarCom->AbstractFlags & 2)) {
 			target_coord = ((ObjectClass *)TarCom)->Target_Coord();
 		}
-		double & rotvar = Rule->MissileROTVar;
+		double & rotvar = Rules->MissileROTVar;
 		double phase = ((Frame + Fetch_ID()) % TICKS_PER_SECOND) * (1.0 / TICKS_PER_SECOND);
 		int rot = (fastmath::sin(phase * DEG_TO_RAD(360)) * rotvar + (rotvar + 1)) * Class->ROT;
 		if (Center_Coord().Distance_To(target_coord) < CELL_LEPTON) {
@@ -427,7 +427,7 @@ void BulletClass::AI(void)
 				coord = target_coord;
 			}
 		}
-		if (target_coord == COORD_NONE && HeightAGL >= Rule->MissileSafetyAltitude) {
+		if (target_coord == COORD_NONE && HeightAGL >= Rules->MissileSafetyAltitude) {
 			forced = true;
 			impact = IMPACT_NORMAL;
 		}
@@ -471,7 +471,7 @@ void BulletClass::AI(void)
 			impact = IMPACT_NORMAL;
 		}
 		TVelocity3D<double> position(coord.X, coord.Y, coord.Z);
-		double gravity = Rule->Gravity;
+		double gravity = Rules->Gravity;
 		if (Class->IsFloater) {
 			gravity = Get_Floater_Gravity();
 		}
@@ -752,7 +752,7 @@ bool BulletClass::Unlimbo(Coord const & coord, TVelocity3D<double> const & veloc
 			float vertical = coord.Z - tcoord.Z;
 			delta.Z = vertical;
 			float distance = delta.Length();
-			int scatter = Random_Pick(0, Rule->BallisticScatter * 2);
+			int scatter = Random_Pick(0, Rules->BallisticScatter * 2);
 			scatter *= (int)distance;
 			scatter /= WeaponType->Range;
 			double scatter_angle = Random_Double(0.0, M_PI * 2.0);
@@ -919,9 +919,9 @@ void BulletClass::Detonate(Coord const & coord)
 				object->Tag->Spring(TEVENT_ATTACKED, object, CELL_NONE, false, Payback);
 				object->Tag->Spring(TEVENT_ATTACKED_BY, object, CELL_NONE, false, Payback);
 			}
-			if (Payback->CaptureManager->CaptureUnit(TarCom) && Rule->YuriMindControlSound != -1) {
+			if (Payback->CaptureManager->CaptureUnit(TarCom) && Rules->YuriMindControlSound != -1) {
 				if (Payback->House->Is_Player_Control() || player) {
-					VocClass::PlayAt(Rule->YuriMindControlSound, object->PositionCoord);
+					VocClass::PlayAt(Rules->YuriMindControlSound, object->PositionCoord);
 				}
 			}
 		}
@@ -990,7 +990,7 @@ void BulletClass::Detonate(Coord const & coord)
 	} else if (Warhead->DirectRocker && TarCom != NULL && TarCom->Fetch_RTTI() == RTTI_UNIT) {
 		TechnoClass * techno = As_Techno(TarCom);
 		if (Payback != NULL && techno != NULL && !techno->IsIronCurtained()) {
-			double force = MIN(((DamageMultiplier * Strength) >> 8) * Rule->DirectRockingCoefficient / DAT_0081AEF8, 4.0);
+			double force = MIN(((DamageMultiplier * Strength) >> 8) * Rules->DirectRockingCoefficient / DAT_0081AEF8, 4.0);
 			Coord tcoord = techno->PositionCoord;
 			Coord pcoord = Payback->PositionCoord;
 			TPoint3D<float> dir((float)(pcoord.X - tcoord.X), (float)(pcoord.Y - tcoord.Y), (float)(pcoord.Z - tcoord.Z));
@@ -1056,7 +1056,7 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	if (nullified) {
-		AnimTypeClass const * nullanim = Rule->WeaponNullifyAnim;
+		AnimTypeClass const * nullanim = Rules->WeaponNullifyAnim;
 		if (nullanim != NULL) {
 			new AnimClass(nullanim, blast, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(blast));
 		}
@@ -1065,7 +1065,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	if (anim != NULL) {
 		AnimClass * aptr = new AnimClass(anim, blast, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(blast));
-		if (aptr == NULL && Warhead == Rule->NukeWarhead) {
+		if (aptr == NULL && Warhead == Rules->NukeWarhead) {
 			HousesType house = HOUSE_NONE;
 			if (Payback != NULL) {
 				house = Payback->House->Class->House;
@@ -1093,7 +1093,7 @@ void BulletClass::Detonate(Coord const & coord)
 		}
 		if (Warhead->DebrisTypes.Count() == 0) {
 			for (; count > 0; count--) {
-				new AnimClass(Rule->MetallicDebris[Random_Pick(0, Rule->MetallicDebris.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(Rules->MetallicDebris[Random_Pick(0, Rules->MetallicDebris.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(0x600), 0, false);
 			}
 		}
 	}

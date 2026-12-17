@@ -190,7 +190,7 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		for (index = 0; index < AbstractTypeClassTracker.Count(); index++) {
 			AbstractTypeClassTracker[index]->Detach(target, all);
 		}
-		Rule->Detach(target, all);
+		Rules->Detach(target, all);
 		return;
 	}
 
