@@ -123,10 +123,10 @@ void Conflict::Init_Game_Options(void)
 {
 	WDTGameOptionList.Clear();
 
-	WDTGameOptionList.Add(rc_ptr<GameOption>(Create<unsigned char>(0x10000, &WDTTerritory::WDT_Get_Tech_Level, Wstring("WDT:TechLevel"), 0)));
+	WDTGameOptionList.Add(rc_ptr<GameOption>(ValueGameOption<unsigned char>::Create(0x10000, &WDTTerritory::WDT_Get_Tech_Level, Wstring("WDT:TechLevel"), 0)));
 	WDTGameOptionList.Add(rc_ptr<GameOption>(FUN_00767460(0x10, Wstring("WDT:NoBases"), 0, Wstring("WDT:Bases"), 1)));
 	WDTGameOptionList.Add(rc_ptr<GameOption>(FUN_00767460(0x400, Wstring("WDT:NotShortGame"), 1, Wstring("WDT:ShortGame"), 0)));
-	WDTGameOptionList.Add(rc_ptr<GameOption>(Create<unsigned char>(0x8000, &WDTTerritory::WDT_Get_Unit_Count, Wstring("WDT:UnitCount"), 0)));
+	WDTGameOptionList.Add(rc_ptr<GameOption>(ValueGameOption<unsigned char>::Create(0x8000, &WDTTerritory::WDT_Get_Unit_Count, Wstring("WDT:UnitCount"), 0)));
 	WDTGameOptionList.Add(rc_ptr<GameOption>(FUN_00767460(0x20, Wstring("WDT:NoRedeployMCV"), 1, Wstring("WDT:RedeployableMCV"), 0)));
 	WDTGameOptionList.Add(rc_ptr<GameOption>(FUN_00767460(0x100, Wstring("WDT:NoCrates"), 1, Wstring("WDT:Crates"), 1)));
 	WDTGameOptionList.Add(FUN_007676F0(0xc000000));
@@ -191,7 +191,7 @@ WideWstring Conflict::Process_Game_Options(void)
 // ?ID@?$DynamicVectorClass@V?$rc_ptr@VGameOption@WorldDominationTour@@@@@@UAEHPBV?$rc_ptr@VGameOption@WorldDominationTour@@@@@Z
 
 // TEMPLATE: GAMEMD 0x00766880
-// ?Create@WorldDominationTour@@YI?AV?$rc_ptr@V?$ValueGameOption@E@WorldDominationTour@@@@IP8WDTTerritory@@AEHXZVWstring@@H@Z
+// ?Create@?$ValueGameOption@E@WorldDominationTour@@SI?AV?$rc_ptr@V?$ValueGameOption@E@WorldDominationTour@@@@IP8WDTTerritory@@AEHXZVWstring@@H@Z
 
 // TEMPLATE: GAMEMD 0x00766A10
 // ??0?$ValueGameOption@E@WorldDominationTour@@QAE@IP8WDTTerritory@@AEHXZVWstring@@H@Z

@@ -17683,7 +17683,7 @@ address,size,symbol,source,sha256
 0x00766800,43,?Clear@?$DynamicVectorClass@V?$rc_ptr@VGameOption@WorldDominationTour@@@@@@UAEXXZ,src/wdtconflict.cpp,48610c29e7a5d4cefba3d64b58fd183e3031e8a8a747301896a619c4e7e5f27b
 0x00766830,27,?ID@?$DynamicVectorClass@V?$rc_ptr@VGameOption@WorldDominationTour@@@@@@UAEHPBV?$rc_ptr@VGameOption@WorldDominationTour@@@@@Z,src/wdtconflict.cpp,b5dbb22bab6aedc462b40d12ffee42a1fd4725233b80807364583e3679159ad4
 0x00766850,47,?GetItem@?$VectorClass@V?$rc_ptr@VGameOption@WorldDominationTour@@@@@@UBE?AV?$rc_ptr@VGameOption@WorldDominationTour@@@@H@Z,src/wdtconflict.cpp,cfc11b48f8245fa47bf6eb691a375cae9be9e9eaabf7de378e73a867bf589b27
-0x00766880,98,?Create@WorldDominationTour@@YI?AV?$rc_ptr@V?$ValueGameOption@E@WorldDominationTour@@@@IP8WDTTerritory@@AEHXZVWstring@@H@Z,src/wdtconflict.cpp,120c4673c832989c5ec50faef475f3b03fbe0710cb675c7305327f9d8280e3d4
+0x00766880,98,?Create@?$ValueGameOption@E@WorldDominationTour@@SI?AV?$rc_ptr@V?$ValueGameOption@E@WorldDominationTour@@@@IP8WDTTerritory@@AEHXZVWstring@@H@Z,src/wdtconflict.cpp,120c4673c832989c5ec50faef475f3b03fbe0710cb675c7305327f9d8280e3d4
 0x007668F0,11,??1?$rc_ptr@VGameOption@WorldDominationTour@@@@UAE@XZ,src/wdtconflict.cpp,0738d27dea3d4079b5285ff3e09c859c637179b5dc80c84769617c604aabaaed
 0x00766900,11,??1?$rc_ptr@VFlagGameOption@WorldDominationTour@@@@UAE@XZ,src/wdtconflict.cpp,2270e7ca6e4476863cbf94a2849c56f16bfffca860e1b42006fe254e29561768
 0x00766910,11,??1?$rc_ptr@VMapSizeGameOption@WorldDominationTour@@@@UAE@XZ,src/wdtconflict.cpp,24554af6cd526872a33ff1852adb1a412628a729e27a2ec134eee8c76fafe9f8
