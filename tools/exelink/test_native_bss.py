@@ -717,6 +717,36 @@ class NativeBSSTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 complete_block(raw, overlapping, "dropship.obj")
 
+    def test_dialog_overlap_requires_both_ninth_entry_stores(self):
+        from native_bss import verify_dialog_stores
+
+        start = 0x4E3110
+        code = bytearray(0x2000)
+        code[0x139E:0x13A3] = b"\xA3" + struct.pack("<I", 96)
+        code[0x1E90:0x1E96] = b"\xC7\x05" + struct.pack("<I", 96)
+        symbols = [SimpleNamespace(name="?DAT_008B4038@@3PAUGDColorEntry@@A"),
+                   SimpleNamespace(name="?DAT_008B3F30@@3PAUGDNameEntry@@A")]
+        section = SimpleNamespace(data=code, relocs=[
+            SimpleNamespace(offset=0x139F, symbol=0, type=REL_DIR32),
+            SimpleNamespace(offset=0x1E92, symbol=1, type=REL_DIR32)])
+        cd = {0x4E44AE: b"\xA3" + struct.pack("<I", 0x8B4098),
+              0x4E4FA0: b"\xC7\x05" + struct.pack("<I", 0x8B3F90)}
+
+        def check():
+            verify_dialog_stores(section, symbols, lambda va, n: cd[va][:n], start)
+
+        check()
+        code[0x139F] = 84
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            check()
+        code[0x139F] = 96
+        cd[0x4E4FA0] = b"\xC7\x05" + struct.pack("<I", 0x8B3F84)
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            check()
+        section.relocs.pop()
+        with self.assertRaisesRegex(ValueError, "missing"):
+            check()
+
     def test_dialog_geometry_keeps_both_ninth_entries(self):
         from native_bss import order_dialog_tables
 
