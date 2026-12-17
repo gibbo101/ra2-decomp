@@ -924,7 +924,7 @@ def order_rules_windows(raw, bindings):
     # and the slope angle. Keep AIINI and ArtINI adjacent as at 887128/887180.
     ai = "?AIINI@@3VCCINIClass@@A"
     art = "?ArtINI@@3VCCINIClass@@A"
-    ini = "?DAT_00887058@@3VCCINIClass@@A"
+    ini = "?EditorINI@@3VCCINIClass@@A"
     if (bindings.get(ini) == (0x00887058, 88)
             and bindings.get(ai) == (0x00887128, 88)
             and bindings.get(art) == (0x00887180, 88)

@@ -217,7 +217,7 @@ class NativeBSSTests(unittest.TestCase):
             (0x00887048, 4, "?RuleINI@@3PAVCCINIClass@@A", 112),
             (0x0088704C, 4, "_CELL_NONE", 128),
             (0x00887050, 8, "_CELL_LEPTON_DIAG", 144),
-            (0x00887058, 88, "?DAT_00887058@@3VCCINIClass@@A", 152),
+            (0x00887058, 88, "?EditorINI@@3VCCINIClass@@A", 152),
             (0x008870B0, 8, "_RAD_60", 8),
             (0x008870B8, 8, "_CELL_SLOPE_ANGLE", 440),
             (0x008870C0, 88, "?RA2MDINI@@3VCCINIClass@@A", 448),
@@ -317,7 +317,7 @@ class NativeBSSTests(unittest.TestCase):
         return original, bindings
 
     def test_rules_ini_run_requires_verified_slots(self):
-        ini = "?DAT_00887058@@3VCCINIClass@@A"
+        ini = "?EditorINI@@3VCCINIClass@@A"
         ai = "?AIINI@@3VCCINIClass@@A"
         art = "?ArtINI@@3VCCINIClass@@A"
         original, bindings = self.rules_fixture([(ini, 264, 88), (art, 352, 88)])

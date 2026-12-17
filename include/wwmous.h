@@ -33,7 +33,11 @@ class WWMouseClass : public Mouse {
 		virtual int Get_Mouse_X(void) const override { return field_1C; }
 		virtual int Get_Mouse_Y(void) const override { return field_20; }
 		virtual Point2D Get_Mouse_Point(void) const override { return Point2D(field_1C, field_20); }
-		virtual void Set_Mouse_Point(int x, int y) override;
+		virtual void Set_Mouse_Point(int x, int y) override
+		{
+			field_1C = x;
+			field_20 = y;
+		}
 		virtual void Draw_Mouse(Surface * scr, bool issidebarsurface = false) override;
 		virtual void Erase_Mouse(Surface * scr, bool issidebarsurface = false) override;
 		virtual void Convert_Coordinate(int & x, int & y) const override;
@@ -77,9 +81,3 @@ class WWMouseClass : public Mouse {
 		unsigned long field_90;
 		unsigned long field_94;
 };
-
-inline void WWMouseClass::Set_Mouse_Point(int x, int y)
-{
-	field_1C = x;
-	field_20 = y;
-}

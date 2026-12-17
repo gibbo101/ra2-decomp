@@ -346,7 +346,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 
 #include "bitfont.h"
 #include "filesystem.h"
-extern CCINIClass AIINI, UIMDINI, DAT_00887058, RA2MDINI;
+extern CCINIClass UIMDINI, RA2MDINI;
 #include "buff.h"
 extern Buffer * DAT_00A83DB8;
 HANDLE DAT_00B0BCE8;
@@ -1057,7 +1057,7 @@ void __cdecl Prog_End(void)
 	AIINI.Clear();
 	ArtINI.Clear();
 	UIMDINI.Clear();
-	DAT_00887058.Clear();
+	EditorINI.Clear();
 	RA2MDINI.Clear();
 	RA2MDINI.Clear();
 
