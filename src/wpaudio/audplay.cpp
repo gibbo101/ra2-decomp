@@ -85,10 +85,8 @@ struct StreamThread
 	volatile int quit;
 	volatile int count;
 	volatile int done;
-	int unusedC;
 	volatile TimeStamp interval;
 	volatile int running;
-	int unused1C;
 	AudioServiceInfo info;
 };
 
