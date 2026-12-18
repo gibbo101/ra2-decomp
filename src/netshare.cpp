@@ -311,8 +311,9 @@ void _DrawMessage(int color, const wchar_t * message, HWND window)
 // FUNCTION: GAMEMD 0x005E29A0
 void _SetMessageString(HWND window, const wchar_t * message, int length, int color)
 {
-	static wchar_t buffer[512];
-	memset(buffer, 0, sizeof(buffer));
+	static wchar_t buffer[1024];
+	// The original clears 1024 bytes, half the wide buffer.
+	memset(buffer, 0, 1024);
 	wcsncpy(buffer, message, length);
 	wchar_t * line_end = wcschr(buffer, L'\r');
 	if (line_end != NULL) {
