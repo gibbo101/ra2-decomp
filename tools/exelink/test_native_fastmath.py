@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from coff import CoffObject
-from coffgen import section_alignment, set_alignment
+from coffgen import CLASS_EXTERNAL, CLASS_STATIC, read_symbols, section_alignment, set_alignment
 from implib import DATA_RW4, _coff, _Names, _sym
 import native_fastmath as fastmath
 
@@ -53,9 +53,10 @@ class NativeFastMathTests(unittest.TestCase):
         for path, name, section, data in ((self.storage, "_DAT_0084E878", ".data", prefix),
                                          (self.tail, "_DAT_008750C4", tail_section, suffix)):
             names = _Names()
-            symbol = _sym(names, name, 0, 1, 2)
+            records = [_sym(names, section, 0, 1, CLASS_STATIC, 1), struct.pack("<I14x", len(data)),
+                       _sym(names, name, 0, 1, CLASS_EXTERNAL)]
             flags = 0xC0300080 if section == ".bss" else DATA_RW4
-            path.write_bytes(_coff([(section, flags, data, [])], [symbol], bytes(names.table)))
+            path.write_bytes(_coff([(section, flags, data, [])], records, bytes(names.table)))
 
     def fill(self, start, size):
         return self.ranges.get(start, b"")[:size]
@@ -75,7 +76,23 @@ class NativeFastMathTests(unittest.TestCase):
         self.assertEqual(section_alignment(self.paths[1].read_bytes(), 1), 16)
 
         for path, name in ((first, "_DAT_0084E878"), (last, "_DAT_008750C4")):
-            self.assertEqual([s.name for s in CoffObject(path.read_bytes()).symbols], [name])
+            self.assertEqual([s.name for s in CoffObject(path.read_bytes()).symbols], [".data", name])
+
+    def test_preserves_compiler_directives_and_tail_symbol_indices(self):
+        names = _Names()
+        directives = b"-defaultlib:LIBCMT "
+        symbols = [_sym(names, "@comp.id", 42, -1, CLASS_STATIC),
+                   _sym(names, ".bss", 0, 2, CLASS_STATIC, 1), struct.pack("<I14x", len(self.suffix)),
+                   _sym(names, "_DAT_008750C4", 0, 2, CLASS_EXTERNAL)]
+        raw = _coff([(".drectve", 0x100A00, directives, []), (".bss", 0xC0300080, self.suffix, [])],
+                    symbols, bytes(names.table))
+        self.tail.write_bytes(raw)
+        _, _, tail, _ = fastmath.stage(self.paths, self.out)
+        result = tail.read_bytes()
+        self.assertEqual(CoffObject(result).sections[0].data, directives)
+        self.assertEqual(CoffObject(result).sections[1].data, self.suffix)
+        self.assertEqual(list(read_symbols(result)), [(i, ".data" if n == ".bss" else n, v, sec, cl, aux)
+                                                       for i, n, v, sec, cl, aux in read_symbols(raw)])
 
     def test_zero_array_moves_from_the_bss_run_to_the_end_of_the_tables(self):
         prefix, table, tail, codec = self.paths

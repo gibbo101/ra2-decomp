@@ -4,7 +4,7 @@
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, section_alignment, set_alignment
 from hybrid import Retail
-from implib import DATA_RW4, _coff, _Names, _sym
+from place_reconstructed import Object
 import paths
 
 
@@ -47,6 +47,17 @@ def contribution(path, retail, start, end, labels, alignment, *, bss=False):
     return raw, section
 
 
+def file_backed_zeros(raw, section):
+    """Keep the compiler's definition, symbol indices and directives when backing BSS."""
+    obj = Object(raw)
+    definition = obj.section_definition(section)
+    header = obj.headers[section.number - 1]
+    header[0] = b".data"
+    header[9] = (header[9] & ~SCN_CNT_UNINITIALIZED_DATA) | SCN_CNT_INITIALIZED_DATA
+    obj.records[definition.index][:8] = b".data".ljust(8, b"\0")
+    return obj.build()
+
+
 def stage(objects, out):
     """Keep the compiled prefix and supply the file-backed zeros after the tables."""
     names = [p.name for p in objects]
@@ -86,9 +97,7 @@ def stage(objects, out):
     aligned.write_bytes(set_alignment(raw, tables.number, 4))
     result[index + 1] = aligned
     # VC6 emits the zero array as BSS. The CD stores it in the file before wCODECIndexTab.
-    names = _Names()
-    symbol = _sym(names, "_DAT_008750C4", 0, 1, STORAGE_EXTERNAL)
     tail = aligned.parent / after.name
-    tail.write_bytes(_coff([(".data", DATA_RW4, zeros[1].data, [])], [symbol], bytes(names.table)))
+    tail.write_bytes(file_backed_zeros(*zeros))
     result.insert(index + 2, tail)
     return result
