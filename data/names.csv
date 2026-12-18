@@ -687,7 +687,7 @@ address,name,symbol,evidence
 0x00B73550,MainWindow,?MainWindow@@3PAUHWND__@@A,Matched ScrollClass::Message_Handler (0x006930A0) passes this HWND to SetCapture and YRpp identifies Game::hWnd at this address
 0x00B0C110,Swizzler,?Swizzler@@3VSwizzleManagerClass@@A,SwizzleManagerClass::Instance in YRpp; 340 references across 74 translation units agree on this base
 0x00A8E7AC,ScenarioInit,?ScenarioInit@@3HA,Unsorted::ScenarioInit in YRpp; 208 references across 30 translation units agree on this base
-0x007F0C7C,AUDIOVISUAL,_AUDIOVISUAL,RulesClass::Audio_Visual_Rules reads this section pointer at 0x006691E0. It points to the AudioVisual string at 0x00839EA8.
+0x007F0C7C,RulesClass::Audio_Visual_Rules::AUDIOVISUAL,src/rules.cpp::_?AUDIOVISUAL@?1??Audio_Visual_Rules@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,RulesClass::Audio_Visual_Rules reads this section pointer at 0x006691E0. It points to the AudioVisual string at 0x00839EA8.
 0x0089F75C,LauncherMessage,_LauncherMessage,NotifyLauncher and DispatchLauncherMessage store the mapped view here and ShutDown unmaps it.
 0x007F6BB4,WaveLengthFactor,_WaveLengthFactor,Indexed by WaveType for both endpoints in 0x00761640 and 0x00762070 with four image values 1.0 1.05 1.05 1.0
 0x00B45DA8,WaveClass::Draw_NonMagnetic::WaveSize,_?WaveSize@?1??Draw_NonMagnetic@WaveClass@@AAEXABVCoord@@0@Z@4PAY03VVector3@@A,0x00761640 initializes sixteen local Vector3 corners and indexes four corners per wave type
@@ -1774,13 +1774,13 @@ address,name,symbol,evidence
 0x00A8EF98,CELL_NONE,src/house.cpp::_CELL_NONE,Matched initializer _$E35 in src/house.cpp initializes it; 127 references in 39 matched functions agree
 0x00B1CFB8,CELL_NONE,src/unit.cpp::_CELL_NONE,Matched initializer _$E32 in src/unit.cpp initializes it; 92 references in 11 matched functions agree
 0x00A8EFF8,COORD_NONE,src/house.cpp::_COORD_NONE,Matched initializer _$E38 in src/house.cpp initializes it; 80 references in 14 matched functions agree
-0x007F0C84,RulesClass::Combat_Damage::COMBATDAMAGE,src/rules.cpp::_?COMBATDAMAGE@?1??Combat_Damage@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 80 references in 1 matched function agree
+0x007F0C84,RulesClass::Combat_Damage::COMBATDAMAGE,src/rules.cpp::_?COMBATDAMAGE@?1??Combat_Damage@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 80 references in 1 matched function agree
 0x00B45BE8,COORD_NONE,src/walk.cpp::_COORD_NONE,Matched initializer _$E53 in src/walk.cpp initializes it; 74 references in 11 matched functions agree
 0x00B0EDC0,_OccupyLists,src/terrtype.cpp::__OccupyLists,Matched initializer _$E109 in src/terrtype.cpp initializes it; 71 references in 3 matched functions agree
 0x00ABD480,CELL_NONE,src/map.cpp::_CELL_NONE,Matched initializer _$E35 in src/map.cpp initializes it; 64 references in 27 matched functions agree
 0x00B0BD50,Queue,src/stats.cpp::_Queue,Matched initializer _$E49 in src/stats.cpp initializes it; 61 references in 6 matched functions agree
 0x008B3D88,CELL_NONE,src/foot.cpp::_CELL_NONE,Matched initializer _$E32 in src/foot.cpp initializes it; 60 references in 26 matched functions agree
-0x007F0CD4,0RulesClass::AI,src/rules.cpp::_?AI@?1??0RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 59 references in 1 matched function agree
+0x007F0CD4,0RulesClass::AI,src/rules.cpp::_?AI@?1??0RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 59 references in 1 matched function agree
 0x00AC1858,OwnerDraw::DefaultHandler::ctrlmessages,src/ownrdraw.cpp::_?ctrlmessages@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@A,Matched initializer _$E122 in src/ownrdraw.cpp initializes it; 58 references in 2 matched functions agree
 0x00ABEE10,COORD_NONE,src/mech.cpp::_COORD_NONE,Matched initializer _$E35 in src/mech.cpp initializes it; 56 references in 8 matched functions agree
 0x00AC1DE0,OwnerDraw::DefaultHandler::hwndarray,src/ownrdraw.cpp::_?hwndarray@?L@??DefaultHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$ArrayList@PAUHWND__@@@@A,Matched initializer _$E123 in src/ownrdraw.cpp initializes it; 44 references in 2 matched functions agree

@@ -1045,11 +1045,10 @@ bool RulesClass::Special_Weapons(CCINIClass & ini)
 	return(false);
 }
 
-static char const * AUDIOVISUAL = "AudioVisual";
-
 // FUNCTION: GAMEMD 0x006691E0
 bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 {
+	static char const * const AUDIOVISUAL = "AudioVisual";
 	if (ini.Is_Present(AUDIOVISUAL)) {
 		DetailMinFrameRateNormal = ini.Get_Int(AUDIOVISUAL, "DetailMinFrameRateNormal", DetailMinFrameRateNormal);
 		DetailMinFrameRateMovie = ini.Get_Int(AUDIOVISUAL, "DetailMinFrameRateMovie", DetailMinFrameRateMovie);
@@ -1059,86 +1058,46 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		DropPodPuff = TGet_Class(ini, AUDIOVISUAL, "DropPodPuff", DropPodPuff);
 		WaypointAnimationSpeed = ini.Get_Int(AUDIOVISUAL, "WaypointAnimationSpeed", WaypointAnimationSpeed);
 		VeinAttack = TGet_Class(ini, AUDIOVISUAL, "VeinAttack", VeinAttack);
-		VocType dig_sound = ini.Get_VocType(AUDIOVISUAL, "DigSound", DigSound);
-		DigSound = dig_sound;
-		VocType gui_main_button_sound = ini.Get_VocType(AUDIOVISUAL, "GUIMainButtonSound", (VocType)GUIMainButtonSound);
-		GUIMainButtonSound = gui_main_button_sound;
-		VocType gui_build_sound = ini.Get_VocType(AUDIOVISUAL, "GUIBuildSound", (VocType)GUIBuildSound);
-		GUIBuildSound = gui_build_sound;
-		VocType gui_tab_sound = ini.Get_VocType(AUDIOVISUAL, "GUITabSound", (VocType)GUITabSound);
-		GUITabSound = gui_tab_sound;
-		VocType gui_open_sound = ini.Get_VocType(AUDIOVISUAL, "GUIOpenSound", (VocType)GUIOpenSound);
-		GUIOpenSound = gui_open_sound;
-		VocType gui_close_sound = ini.Get_VocType(AUDIOVISUAL, "GUICloseSound", (VocType)GUICloseSound);
-		GUICloseSound = gui_close_sound;
-		VocType gui_move_out_sound = ini.Get_VocType(AUDIOVISUAL, "GUIMoveOutSound", (VocType)GUIMoveOutSound);
-		GUIMoveOutSound = gui_move_out_sound;
-		VocType gui_move_in_sound = ini.Get_VocType(AUDIOVISUAL, "GUIMoveInSound", (VocType)GUIMoveInSound);
-		GUIMoveInSound = gui_move_in_sound;
-		VocType gui_combo_open_sound = ini.Get_VocType(AUDIOVISUAL, "GUIComboOpenSound", (VocType)GUIComboOpenSound);
-		GUIComboOpenSound = gui_combo_open_sound;
-		VocType gui_combo_close_sound = ini.Get_VocType(AUDIOVISUAL, "GUIComboCloseSound", (VocType)GUIComboCloseSound);
-		GUIComboCloseSound = gui_combo_close_sound;
-		VocType gui_checkbox_sound = ini.Get_VocType(AUDIOVISUAL, "GUICheckboxSound", (VocType)GUICheckboxSound);
-		GUICheckboxSound = gui_checkbox_sound;
-		VocType score_anim_sound = ini.Get_VocType(AUDIOVISUAL, "ScoreAnimSound", (VocType)ScoreAnimSound);
-		ScoreAnimSound = score_anim_sound;
-		VocType cheer_sound = ini.Get_VocType(AUDIOVISUAL, "CheerSound", (VocType)CheerSound);
-		CheerSound = cheer_sound;
-		VocType default_chrono_sound = ini.Get_VocType(AUDIOVISUAL, "DefaultChronoSound", (VocType)DefaultChronoSound);
-		DefaultChronoSound = default_chrono_sound;
-		VocType start_planning_mode_sound = ini.Get_VocType(AUDIOVISUAL, "StartPlanningModeSound", (VocType)StartPlanningModeSound);
-		StartPlanningModeSound = start_planning_mode_sound;
-		VocType end_planning_mode_sound = ini.Get_VocType(AUDIOVISUAL, "EndPlanningModeSound", (VocType)EndPlanningModeSound);
-		EndPlanningModeSound = end_planning_mode_sound;
-		VocType crate_money_sound = ini.Get_VocType(AUDIOVISUAL, "CrateMoneySound", (VocType)CrateMoneySound);
-		CrateMoneySound = crate_money_sound;
-		VocType crate_reveal_sound = ini.Get_VocType(AUDIOVISUAL, "CrateRevealSound", (VocType)CrateRevealSound);
-		CrateRevealSound = crate_reveal_sound;
-		VocType crate_fire_sound = ini.Get_VocType(AUDIOVISUAL, "CrateFireSound", (VocType)CrateFireSound);
-		CrateFireSound = crate_fire_sound;
-		VocType crate_armour_sound = ini.Get_VocType(AUDIOVISUAL, "CrateArmourSound", (VocType)CrateArmourSound);
-		CrateArmourSound = crate_armour_sound;
-		VocType crate_speed_sound = ini.Get_VocType(AUDIOVISUAL, "CrateSpeedSound", (VocType)CrateSpeedSound);
-		CrateSpeedSound = crate_speed_sound;
-		VocType crate_unit_sound = ini.Get_VocType(AUDIOVISUAL, "CrateUnitSound", (VocType)CrateUnitSound);
-		CrateUnitSound = crate_unit_sound;
-		VocType crate_promote_sound = ini.Get_VocType(AUDIOVISUAL, "CratePromoteSound", (VocType)CratePromoteSound);
-		CratePromoteSound = crate_promote_sound;
-		VocType impact_water_sound = ini.Get_VocType(AUDIOVISUAL, "ImpactWaterSound", (VocType)ImpactWaterSound);
-		ImpactWaterSound = impact_water_sound;
-		VocType impact_land_sound = ini.Get_VocType(AUDIOVISUAL, "ImpactLandSound", (VocType)ImpactLandSound);
-		ImpactLandSound = impact_land_sound;
-		VocType sinking_sound = ini.Get_VocType(AUDIOVISUAL, "SinkingSound", (VocType)SinkingSound);
-		SinkingSound = sinking_sound;
-		VocType chrono_in_sound = ini.Get_VocType(AUDIOVISUAL, "ChronoInSound", (VocType)ChronoInSound);
-		ChronoInSound = chrono_in_sound;
-		VocType chrono_out_sound = ini.Get_VocType(AUDIOVISUAL, "ChronoOutSound", (VocType)ChronoOutSound);
-		ChronoOutSound = chrono_out_sound;
-		VocType bomb_ticking_sound = ini.Get_VocType(AUDIOVISUAL, "BombTickingSound", (VocType)BombTickingSound);
-		BombTickingSound = bomb_ticking_sound;
-		VocType bomb_attach_sound = ini.Get_VocType(AUDIOVISUAL, "BombAttachSound", (VocType)BombAttachSound);
-		BombAttachSound = bomb_attach_sound;
-		VocType yuri_mind_control_sound = ini.Get_VocType(AUDIOVISUAL, "YuriMindControlSound", (VocType)YuriMindControlSound);
-		YuriMindControlSound = yuri_mind_control_sound;
-		VocType add_planning_mode_command_sound = ini.Get_VocType(AUDIOVISUAL, "AddPlanningModeCommandSound", (VocType)AddPlanningModeCommandSound);
-		AddPlanningModeCommandSound = add_planning_mode_command_sound;
-		VocType execute_plan_sound = ini.Get_VocType(AUDIOVISUAL, "ExecutePlanSound", (VocType)ExecutePlanSound);
-		ExecutePlanSound = execute_plan_sound;
-		VocType place_beacon_sound = ini.Get_VocType(AUDIOVISUAL, "PlaceBeaconSound", (VocType)PlaceBeaconSound);
-		PlaceBeaconSound = place_beacon_sound;
-		VocType building_garrisoned_sound = ini.Get_VocType(AUDIOVISUAL, "BuildingGarrisonedSound", (VocType)BuildingGarrisonedSound);
-		BuildingGarrisonedSound = building_garrisoned_sound;
-		VocType building_abandoned_sound = ini.Get_VocType(AUDIOVISUAL, "BuildingAbandonedSound", (VocType)BuildingAbandonedSound);
-		BuildingAbandonedSound = building_abandoned_sound;
-		VocType building_repaired_sound = ini.Get_VocType(AUDIOVISUAL, "BuildingRepairedSound", (VocType)BuildingRepairedSound);
-		BuildingRepairedSound = building_repaired_sound;
-		VocType base_under_attack_sound = ini.Get_VocType(AUDIOVISUAL, "BaseUnderAttackSound", (VocType)BaseUnderAttackSound);
-		BaseUnderAttackSound = base_under_attack_sound;
-		VocType upgrade_veteran_sound = ini.Get_VocType(AUDIOVISUAL, "UpgradeVeteranSound", (VocType)UpgradeVeteranSound);
-		UpgradeVeteranSound = upgrade_veteran_sound;
-		VocType upgrade_elite_sound = ini.Get_VocType(AUDIOVISUAL, "UpgradeEliteSound", (VocType)UpgradeEliteSound);
-		UpgradeEliteSound = upgrade_elite_sound;
+		DigSound = ini.Get_VocType(AUDIOVISUAL, "DigSound", DigSound);
+		GUIMainButtonSound = ini.Get_VocType(AUDIOVISUAL, "GUIMainButtonSound", (VocType)GUIMainButtonSound);
+		GUIBuildSound = ini.Get_VocType(AUDIOVISUAL, "GUIBuildSound", (VocType)GUIBuildSound);
+		GUITabSound = ini.Get_VocType(AUDIOVISUAL, "GUITabSound", (VocType)GUITabSound);
+		GUIOpenSound = ini.Get_VocType(AUDIOVISUAL, "GUIOpenSound", (VocType)GUIOpenSound);
+		GUICloseSound = ini.Get_VocType(AUDIOVISUAL, "GUICloseSound", (VocType)GUICloseSound);
+		GUIMoveOutSound = ini.Get_VocType(AUDIOVISUAL, "GUIMoveOutSound", (VocType)GUIMoveOutSound);
+		GUIMoveInSound = ini.Get_VocType(AUDIOVISUAL, "GUIMoveInSound", (VocType)GUIMoveInSound);
+		GUIComboOpenSound = ini.Get_VocType(AUDIOVISUAL, "GUIComboOpenSound", (VocType)GUIComboOpenSound);
+		GUIComboCloseSound = ini.Get_VocType(AUDIOVISUAL, "GUIComboCloseSound", (VocType)GUIComboCloseSound);
+		GUICheckboxSound = ini.Get_VocType(AUDIOVISUAL, "GUICheckboxSound", (VocType)GUICheckboxSound);
+		ScoreAnimSound = ini.Get_VocType(AUDIOVISUAL, "ScoreAnimSound", (VocType)ScoreAnimSound);
+		CheerSound = ini.Get_VocType(AUDIOVISUAL, "CheerSound", (VocType)CheerSound);
+		DefaultChronoSound = ini.Get_VocType(AUDIOVISUAL, "DefaultChronoSound", (VocType)DefaultChronoSound);
+		StartPlanningModeSound = ini.Get_VocType(AUDIOVISUAL, "StartPlanningModeSound", (VocType)StartPlanningModeSound);
+		EndPlanningModeSound = ini.Get_VocType(AUDIOVISUAL, "EndPlanningModeSound", (VocType)EndPlanningModeSound);
+		CrateMoneySound = ini.Get_VocType(AUDIOVISUAL, "CrateMoneySound", (VocType)CrateMoneySound);
+		CrateRevealSound = ini.Get_VocType(AUDIOVISUAL, "CrateRevealSound", (VocType)CrateRevealSound);
+		CrateFireSound = ini.Get_VocType(AUDIOVISUAL, "CrateFireSound", (VocType)CrateFireSound);
+		CrateArmourSound = ini.Get_VocType(AUDIOVISUAL, "CrateArmourSound", (VocType)CrateArmourSound);
+		CrateSpeedSound = ini.Get_VocType(AUDIOVISUAL, "CrateSpeedSound", (VocType)CrateSpeedSound);
+		CrateUnitSound = ini.Get_VocType(AUDIOVISUAL, "CrateUnitSound", (VocType)CrateUnitSound);
+		CratePromoteSound = ini.Get_VocType(AUDIOVISUAL, "CratePromoteSound", (VocType)CratePromoteSound);
+		ImpactWaterSound = ini.Get_VocType(AUDIOVISUAL, "ImpactWaterSound", (VocType)ImpactWaterSound);
+		ImpactLandSound = ini.Get_VocType(AUDIOVISUAL, "ImpactLandSound", (VocType)ImpactLandSound);
+		SinkingSound = ini.Get_VocType(AUDIOVISUAL, "SinkingSound", (VocType)SinkingSound);
+		ChronoInSound = ini.Get_VocType(AUDIOVISUAL, "ChronoInSound", (VocType)ChronoInSound);
+		ChronoOutSound = ini.Get_VocType(AUDIOVISUAL, "ChronoOutSound", (VocType)ChronoOutSound);
+		BombTickingSound = ini.Get_VocType(AUDIOVISUAL, "BombTickingSound", (VocType)BombTickingSound);
+		BombAttachSound = ini.Get_VocType(AUDIOVISUAL, "BombAttachSound", (VocType)BombAttachSound);
+		YuriMindControlSound = ini.Get_VocType(AUDIOVISUAL, "YuriMindControlSound", (VocType)YuriMindControlSound);
+		AddPlanningModeCommandSound = ini.Get_VocType(AUDIOVISUAL, "AddPlanningModeCommandSound", (VocType)AddPlanningModeCommandSound);
+		ExecutePlanSound = ini.Get_VocType(AUDIOVISUAL, "ExecutePlanSound", (VocType)ExecutePlanSound);
+		PlaceBeaconSound = ini.Get_VocType(AUDIOVISUAL, "PlaceBeaconSound", (VocType)PlaceBeaconSound);
+		BuildingGarrisonedSound = ini.Get_VocType(AUDIOVISUAL, "BuildingGarrisonedSound", (VocType)BuildingGarrisonedSound);
+		BuildingAbandonedSound = ini.Get_VocType(AUDIOVISUAL, "BuildingAbandonedSound", (VocType)BuildingAbandonedSound);
+		BuildingRepairedSound = ini.Get_VocType(AUDIOVISUAL, "BuildingRepairedSound", (VocType)BuildingRepairedSound);
+		BaseUnderAttackSound = ini.Get_VocType(AUDIOVISUAL, "BaseUnderAttackSound", (VocType)BaseUnderAttackSound);
+		UpgradeVeteranSound = ini.Get_VocType(AUDIOVISUAL, "UpgradeVeteranSound", (VocType)UpgradeVeteranSound);
+		UpgradeEliteSound = ini.Get_VocType(AUDIOVISUAL, "UpgradeEliteSound", (VocType)UpgradeEliteSound);
 		VocType voice_ifv_repair = ini.Get_VocType(AUDIOVISUAL, "VoiceIFVRepair", (VocType)VoiceIFVRepair);
 		VoiceIFVRepair = voice_ifv_repair;
 		VocType slaves_free_sound = ini.Get_VocType(AUDIOVISUAL, "SlavesFreeSound", (VocType)SlavesFreeSound);
@@ -1209,7 +1168,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		VocType gate_down = ini.Get_VocType(AUDIOVISUAL, "GateDown", GateDownSound);
 		GateDownSound = gate_down;
 		IsShroudGrow = ini.Get_Bool(AUDIOVISUAL, "ShroudGrow", IsShroudGrow);
-		double scroll_multiplier = ini.Get_Float(AUDIOVISUAL, "ScrollMultiplier", ScrollMultiplier);
+		double const scroll_multiplier = ini.Get_Float(AUDIOVISUAL, "ScrollMultiplier", ScrollMultiplier);
 		ScrollMultiplier = scroll_multiplier;
 		ShakeScreen = ini.Get_Int(AUDIOVISUAL, "ShakeScreen", ShakeScreen);
 		VocType cloak_sound = ini.Get_VocType(AUDIOVISUAL, "CloakSound", CloakSound);
@@ -1283,40 +1242,40 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		LargeFire = TGet_Class(ini, AUDIOVISUAL, "LargeFire", LargeFire);
 		IsAllyReveal = ini.Get_Bool(AUDIOVISUAL, "AllyReveal", IsAllyReveal);
 		ConditionGreen = 1.0;
-		double condition_red = ini.Get_Float(AUDIOVISUAL, "ConditionRed", ConditionRed);
+		double const condition_red = ini.Get_Float(AUDIOVISUAL, "ConditionRed", ConditionRed);
 		ConditionRed = condition_red;
-		double condition_yellow = ini.Get_Float(AUDIOVISUAL, "ConditionYellow", ConditionYellow);
+		double const condition_yellow = ini.Get_Float(AUDIOVISUAL, "ConditionYellow", ConditionYellow);
 		ConditionYellow = condition_yellow;
 		DropZoneRadius = ini.Get_Lepton(AUDIOVISUAL, "DropZoneRadius", DropZoneRadius);
 		IsHealthBar = ini.Get_Bool(AUDIOVISUAL, "EnemyHealth", IsHealthBar);
 		Gravity = ini.Get_Int(AUDIOVISUAL, "Gravity", Gravity);
-		double idle_action_frequency = ini.Get_Float(AUDIOVISUAL, "IdleActionFrequency", RandomAnimateTime);
+		double const idle_action_frequency = ini.Get_Float(AUDIOVISUAL, "IdleActionFrequency", RandomAnimateTime);
 		RandomAnimateTime = idle_action_frequency;
-		double message_delay = ini.Get_Float(AUDIOVISUAL, "MessageDelay", MessageDelay);
+		double const message_delay = ini.Get_Float(AUDIOVISUAL, "MessageDelay", MessageDelay);
 		MessageDelay = message_delay;
-		double movie_time = ini.Get_Float(AUDIOVISUAL, "MovieTime", MovieTime);
+		double const movie_time = ini.Get_Float(AUDIOVISUAL, "MovieTime", MovieTime);
 		MovieTime = movie_time;
 		IsNamed = ini.Get_Bool(AUDIOVISUAL, "NamedCivilians", IsNamed);
-		double savour_delay = ini.Get_Float(AUDIOVISUAL, "SavourDelay", SavourDelay);
+		double const savour_delay = ini.Get_Float(AUDIOVISUAL, "SavourDelay", SavourDelay);
 		SavourDelay = savour_delay;
-		double shroud_rate = ini.Get_Float(AUDIOVISUAL, "ShroudRate", ShroudRate);
+		double const shroud_rate = ini.Get_Float(AUDIOVISUAL, "ShroudRate", ShroudRate);
 		ShroudRate = shroud_rate;
-		double fog_rate = ini.Get_Float(AUDIOVISUAL, "FogRate", FogRate);
+		double const fog_rate = ini.Get_Float(AUDIOVISUAL, "FogRate", FogRate);
 		FogRate = fog_rate;
-		double vein_growth_rate = ini.Get_Float(AUDIOVISUAL, "VeinGrowthRate", VeinGrowthRate);
+		double const vein_growth_rate = ini.Get_Float(AUDIOVISUAL, "VeinGrowthRate", VeinGrowthRate);
 		VeinGrowthRate = vein_growth_rate;
-		double ice_growth_rate = ini.Get_Float(AUDIOVISUAL, "IceGrowthRate", IceGrowthRate);
+		double const ice_growth_rate = ini.Get_Float(AUDIOVISUAL, "IceGrowthRate", IceGrowthRate);
 		IceGrowthRate = ice_growth_rate;
 		IceSolidifyDelay = ini.Get_Int(AUDIOVISUAL, "IceSolidifyFrameTime", IceSolidifyDelay);
 		IceCrackSounds.Clear();
 		IceCrackSounds = ini.Get_VocType_List(ini, AUDIOVISUAL, "IceCrackSounds", IceCrackSounds);
-		double ambient_change_rate = ini.Get_Float(AUDIOVISUAL, "AmbientChangeRate", AmbientLightChangeRate);
+		double const ambient_change_rate = ini.Get_Float(AUDIOVISUAL, "AmbientChangeRate", AmbientLightChangeRate);
 		AmbientLightChangeRate = ambient_change_rate;
-		double ambient_change_step = ini.Get_Float(AUDIOVISUAL, "AmbientChangeStep", AmbientLightChangeStep);
+		double const ambient_change_step = ini.Get_Float(AUDIOVISUAL, "AmbientChangeStep", AmbientLightChangeStep);
 		AmbientLightChangeStep = ambient_change_step;
-		double speak_delay = ini.Get_Float(AUDIOVISUAL, "SpeakDelay", SpeakDelay);
+		double const speak_delay = ini.Get_Float(AUDIOVISUAL, "SpeakDelay", SpeakDelay);
 		SpeakDelay = speak_delay;
-		double timer_warning = ini.Get_Float(AUDIOVISUAL, "TimerWarning", TimerWarning);
+		double const timer_warning = ini.Get_Float(AUDIOVISUAL, "TimerWarning", TimerWarning);
 		TimerWarning = timer_warning;
 		ExtraUnitLight = (int)(NORMAL_LIGHT * ini.Get_Float(AUDIOVISUAL, "ExtraUnitLight", ExtraUnitLight / NORMAL_LIGHT));
 		ExtraInfantryLight = (int)(NORMAL_LIGHT * ini.Get_Float(AUDIOVISUAL, "ExtraInfantryLight", ExtraInfantryLight / NORMAL_LIGHT));
@@ -1330,9 +1289,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		IronCurtainColor = ini.Get_Int(AUDIOVISUAL, "IronCurtainColor", IronCurtainColor);
 		BerserkColor = ini.Get_Int(AUDIOVISUAL, "BerserkColor", BerserkColor);
 		ForceShieldColor = ini.Get_Int(AUDIOVISUAL, "ForceShieldColor", ForceShieldColor);
-		double direct_rocking_coefficient = ini.Get_Float(AUDIOVISUAL, "DirectRockingCoefficient", DirectRockingCoefficient);
+		double const direct_rocking_coefficient = ini.Get_Float(AUDIOVISUAL, "DirectRockingCoefficient", DirectRockingCoefficient);
 		DirectRockingCoefficient = direct_rocking_coefficient;
-		double fall_back_coefficient = ini.Get_Float(AUDIOVISUAL, "FallBackCoefficient", FallBackCoefficient);
+		double const fall_back_coefficient = ini.Get_Float(AUDIOVISUAL, "FallBackCoefficient", FallBackCoefficient);
 		FallBackCoefficient = fall_back_coefficient;
 		return(true);
 	}
@@ -1366,7 +1325,7 @@ bool RulesClass::Crate_Rules(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x0066BBB0
 bool RulesClass::Combat_Damage(CCINIClass const & ini)
 {
-	static char const * COMBATDAMAGE = "CombatDamage";
+	static char const * const COMBATDAMAGE = "CombatDamage";
 	if (ini.Is_Present(COMBATDAMAGE)) {
 		AmmoCrateDamage = ini.Get_Int(COMBATDAMAGE, "AmmoCrateDamage", AmmoCrateDamage);
 		IonCannonDamage = ini.Get_Int(COMBATDAMAGE, "IonCannonDamage", IonCannonDamage);
@@ -1398,12 +1357,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 				? WarheadTypeClass::Find_Or_Make(name) : fallback;
 		}
 		CMislWarhead = TGet_Class(ini, COMBATDAMAGE, "CMislWarhead", CMislWarhead);
-		{
-			char name[128];
-			WarheadTypeClass const * fallback = CMislWarhead;
-			CMislEliteWarhead = ini.Get_String(COMBATDAMAGE, "CMislEliteWarhead", "", name, sizeof(name))
-				? WarheadTypeClass::Find_Or_Make(name) : fallback;
-		}
+		CMislEliteWarhead = TGet_Class(ini, COMBATDAMAGE, "CMislEliteWarhead", CMislWarhead);
 		IvanWarhead = TGet_Class(ini, COMBATDAMAGE, "IvanWarhead", IvanWarhead);
 		CanDetonateTimeBomb = ini.Get_Bool(COMBATDAMAGE, "CanDetonateTimeBomb", CanDetonateTimeBomb);
 		CanDetonateDeathBomb = ini.Get_Bool(COMBATDAMAGE, "CanDetonateDeathBomb", CanDetonateDeathBomb);
@@ -2245,24 +2199,12 @@ bool RulesClass::Do_ParticleSystemTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672AE0
 bool RulesClass::AI(CCINIClass const & ini)
 {
-	static char const * AI = "AI";
+	static char const * const AI = "AI";
 	if (ini.Is_Present(AI)) {
-		{
-			TypeList<BuildingTypeClass const *> const & parsed = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildConst", BuildConst);
-			BuildConst = parsed;
-		}
-		{
-			TypeList<BuildingTypeClass const *> const & parsed = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildPower", BuildPower);
-			BuildPower = parsed;
-		}
-		{
-			TypeList<BuildingTypeClass const *> const & parsed = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildRefinery", BuildRefinery);
-			BuildRefinery = parsed;
-		}
-		{
-			TypeList<BuildingTypeClass const *> const & parsed = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildBarracks", BuildBarracks);
-			BuildBarracks = parsed;
-		}
+		BuildConst = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildConst", BuildConst);
+		BuildPower = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildPower", BuildPower);
+		BuildRefinery = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildRefinery", BuildRefinery);
+		BuildBarracks = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildBarracks", BuildBarracks);
 		{
 			TypeList<BuildingTypeClass const *> const & parsed = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildTech", BuildTech);
 			BuildTech = parsed;
