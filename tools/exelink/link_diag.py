@@ -491,9 +491,7 @@ def manifest_includes(objects, rows):
 def stage_retail_inputs(objects, objdir, out, placement):
     """The objects in retail order, with each verified per-object code and data restoration staged."""
     import native_bss
-    import native_wol_bss
     import native_comdats
-    import native_cpu_data
     import native_fastmath
     import native_readonly_literals
     from hybrid import Retail
@@ -505,9 +503,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
     objects = native_comdats.stage(objects, objdir, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
-    compact = any(p.parent.name == "retail-wol-bss" and p.name == "wonline.obj" and
-                  native_wol_bss.has_complete_storage(p.read_bytes()) for p in objects)
-    objects = native_cpu_data.stage(objects, out, read_retail, compact=compact)
     objects = native_fastmath.stage(objects, out)
     if read_retail is not None:
         objects = native_readonly_literals.stage(objects, out, rows, read_retail)

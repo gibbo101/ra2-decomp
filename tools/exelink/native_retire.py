@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Remove verified dead VC6 COMDATs without leaving mixed section characteristics."""
+"""Retire superseded COFF sections and remap the remaining symbols."""
 
 import struct
 
@@ -12,6 +12,30 @@ def discard(raw, retired):
     obj = Object(raw)
     if not retired or not retired <= {s.number for s in obj.coff.sections if s.flags & SCN_LNK_COMDAT}:
         raise ValueError("expected retired COMDATs")
+    return _discard(obj, retired)
+
+
+def retire_data(raw, names):
+    """Leave the archive's callers referring to the reconstructed public definitions."""
+    obj = Object(raw)
+    retired = set()
+    for sec in obj.coff.sections:
+        if sec.name != ".data" or not sec.data:
+            continue
+        labels = [s for s in obj.coff.symbols if s.section == sec.number and s.name != sec.name]
+        if not any(s.storage == CLASS_EXTERNAL and s.name in names for s in labels):
+            continue
+        if (sec.relocs or sec.flags & SCN_LNK_COMDAT or min(s.value for s in labels) != 0
+                or any(s.storage != CLASS_EXTERNAL or s.name not in names or obj.extents[s.index]
+                       for s in labels)):
+            raise ValueError("incomplete replacement of assembly data")
+        for s in labels:
+            struct.pack_into("<Ih", obj.records[s.index], 8, 0, 0)
+        retired.add(sec.number)
+    return _discard(Object(obj.build()), retired) if retired else raw
+
+
+def _discard(obj, retired):
     live = {s.number for s in obj.coff.sections} - retired
     sections = {old: new for new, old in enumerate(sorted(live), 1)}
     # VC6 may emit an undefined declaration as well as the COMDAT key.

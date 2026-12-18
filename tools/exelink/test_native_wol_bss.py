@@ -35,7 +35,7 @@ class WolBssTests(unittest.TestCase):
         import struct
         from coff import CoffObject
         from coffgen import ObjectWriter, read_symbols, REL_DIR32
-        from native_wol_bss import BEGIN, END, OLE, has_complete_storage, order
+        from native_wol_bss import BEGIN, END, OLE, order
 
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                  0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
@@ -50,10 +50,17 @@ class WolBssTests(unittest.TestCase):
         regular, commons = entries[:-4], entries[-4:]
         offsets = {OLE: 0}
         cursor = 4
+        # Distribute the compiled block's padding at aligned boundaries.
+        padding = 18028 - cursor - sum(size for _, size, _ in regular)
         for _, size, name in regular:
+            gap = -cursor % 8
+            if size >= 8 and gap <= padding:
+                cursor += gap
+                padding -= gap
             offsets[name] = cursor
             cursor += size
 
+        self.assertEqual(cursor, 18028)
         writer = ObjectWriter()
         writer.sections.append((".bss", 0xC0400080, bytes(18028), list(offsets), False))
         for _, size, name in commons:
@@ -67,9 +74,7 @@ class WolBssTests(unittest.TestCase):
             if name in offsets:
                 struct.pack_into("<IhH", raw, table + 18 * index + 8, offsets[name], 1, 0)
         raw = bytes(raw)
-        self.assertFalse(has_complete_storage(raw))
         ordered = order(raw, entries)
-        self.assertTrue(has_complete_storage(ordered))
         obj = CoffObject(ordered)
         self.assertEqual(len(obj.sections), 2)
         self.assertEqual(len(obj.sections[0].data), END - BEGIN)
@@ -82,3 +87,15 @@ class WolBssTests(unittest.TestCase):
         va, size, name = entries[-1]
         for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
             self.assertEqual(order(raw, entries[:-1] + [bad]), raw)
+
+        # Moving the unnamed OLE slot requires it to have no readers.
+        ole = next(i for i, name, *_ in read_symbols(raw) if name == OLE)
+        altered = bytearray(raw)
+        relocations, = struct.unpack_from("<I", raw, 20 + 40 + 24)
+        struct.pack_into("<I", altered, relocations + 4, ole)
+        self.assertEqual(order(bytes(altered), entries), bytes(altered))
+
+        # Keep the symbol inventory and count, but move a variable into a reserved gap.
+        moved = [(0xB73818 if va == 0xB73A20 else va, w, n) for va, w, n in entries]
+        self.assertNotEqual(moved, entries)
+        self.assertEqual(order(raw, moved), raw)
