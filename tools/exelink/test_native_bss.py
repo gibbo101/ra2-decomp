@@ -357,11 +357,11 @@ class NativeBSSTests(unittest.TestCase):
         return bytes(raw)
 
     def test_techno_block_keeps_only_verified_common_storage_separate(self):
-        from native_bss import complete_block
+        from native_bss import block_layouts, complete_block
 
         raw = fixture(first_size=268, common=("_index", 4))
         rows = [(0xB0EA30, 4, "_second"), (0xB0EA34, 268, "_first"), (0xB78824, 4, "_index")]
-        obj = CoffObject(complete_block(raw, rows, "techno.obj"))
+        obj = CoffObject(complete_block(raw, rows, "techno.obj", block_layouts()))
         symbols = {s.name: (s.section, s.value) for s in obj.symbols}
         self.assertEqual(symbols["_index"], (0, 4))
         self.assertEqual(symbols["_second"], (1, 0))
@@ -369,10 +369,10 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
         for extra in ((0xB78824, 8, "_index"), (0xB78824, 4, "_unknown")):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
-                complete_block(raw, rows[:2] + [extra], "techno.obj")
+                complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
 
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
-        from native_bss import complete_block
+        from native_bss import block_layouts, complete_block
 
         suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
         # (name, compiled offset, CD offset, mapped width)
@@ -396,7 +396,7 @@ class NativeBSSTests(unittest.TestCase):
         ]
         rows = [(0x008A0868 + off, size, n) for n, _, off, size in fields]
         raw = self.dialog_object(fields, 192)
-        result = complete_block(raw, rows, "dropship.obj")
+        result = complete_block(raw, rows, "dropship.obj", block_layouts())
         obj = CoffObject(result)
         expected = {n: off for n, _, off, _ in fields}
         self.assertEqual({s.name: s.value for s in obj.symbols if s.name in expected}, expected)
@@ -406,7 +406,7 @@ class NativeBSSTests(unittest.TestCase):
             address, _, name = rows[index]
             overlapping[index] = (address, 80, name)
             with self.assertRaises(ValueError):
-                complete_block(raw, overlapping, "dropship.obj")
+                complete_block(raw, overlapping, "dropship.obj", block_layouts())
 
     def test_dialog_overlap_requires_both_ninth_entry_stores(self):
         from native_bss import verify_dialog_stores

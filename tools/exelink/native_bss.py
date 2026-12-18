@@ -116,19 +116,6 @@ def independent_bss(raw, obj, sections):
     return {}
 
 
-# Restore the relative positions without shifting later objects. A complete
-# extent can replace an in-place layout once the next boundary is verified.
-IN_PLACE = {
-    "coord.obj": (0x0089F680, 0x0089F75C, 224),
-    "modemhst.obj": (0x00ABF090, 0x00ABF110, 136),
-    "msglist.obj": (0x00ABFC10, 0x00ABFC8C, 128),
-    "phoneed.obj": (0x00AC4AB0, 0x00AC4B2C, 128),
-    "radar.obj": (0x00B048A0, 0x00B04A3C, 420),
-    "vein.obj": (0x00B1D250, 0x00B1D2F4, 172),
-    "vqa.obj": (0x00B45B10, 0x00B45BA5, 153),
-}
-
-
 # Geometry-only modules share one sequence of CD slots, widths including alignment after
 # Cell and Coord. The last height ends at +124; in VC6 hash order the same span is 128 bytes.
 GEOMETRY_SLOTS = (
@@ -367,9 +354,7 @@ def paired_extents(objects, staged, directory):
     return staged
 
 
-def stage(objects, objdir, out, placement):
-    if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
-        return objects
+def block_layouts():
     extents = {}
     for filename in ("native_bss_extents.csv", "native_bss_unnamed.csv"):
         with (paths.ROOT / "data" / filename).open(newline="") as file:
@@ -378,17 +363,10 @@ def stage(objects, objdir, out, placement):
                 reserved = tuple(tuple(int(va, 16) for va in interval.split(":"))
                                  for interval in range_text.split("|") if interval)
                 extent = (int(row["retail_begin"], 16), int(row["retail_end"], 16), int(row["compiled_size"]))
+                if row["object"] in extents:
+                    raise ValueError(f"duplicate BSS extent for {row['object']}")
                 extents[row["object"]] = extent, reserved
-    rows = [(va, size, normal_name(name), owner) for _, va, size, name, kind, owner
-            in placement["symbols"] if kind == "bss"]
-    by_owner = defaultdict(list)
-    for address, size, name, owner in rows:
-        by_owner[owner].append((address, size, name))
-    retail = Retail(paths.RETAIL)
-    object_names = Counter(obj.name for obj in objects)
-    complete = complete_layout(object_names, by_owner)
-    return stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names,
-                        complete=complete)
+    return extents
 
 
 # The early pointer owners, dialog split and WOL definitions distinguish
@@ -421,29 +399,18 @@ def complete_layout(count, by_owner):
     return sorted(actual) == sorted(expected)
 
 
-FULL_BLOCKS = {
-    "wsproto.obj": (0xB78020, 0xB780A4, 136),
-    "mouse.obj": (0xABF248, 0xABF2DE, 161),
-    "dropship.obj": (0x8A0868, 0x8A0924, 192),
-    "dsurface.obj": (0x8A0928, 0x8A0E14, 1263),
-    "emember.obj": (0x8A3788, 0x8A3814, 144),
-    "gscreen.obj": (0xA8EED8, 0xA8EF58, 132),
-    "init.obj": (0xA8F2E0, 0xA8F7D9, 1269),
-    "ion.obj": (0xA9F9A8, 0xA9FAD2, 312),
-    "nullmgr.obj": (0xAC1270, 0xAC1348, 216),
-    "objtype.obj": (0xAC13D0, 0xAC148C, 188),
-    "sidebar.obj": (0xB078B0, 0xB0B51A, 15508),
-    "techno.obj": (0xB0EA30, 0xB0EB40, 272),
-    "txtlabel2.obj": (0xB0F9D8, 0xB0FD70, 924),
-    "unittype.obj": (0xB1D0C0, 0xB1D14C, 144),
-}
+# These contributions require the full set of surrounding owners. Dropship
+# also has a verified standalone extent for partial links.
+REQUIRED = {name + ".obj" for name in (
+    "wsproto mouse dropship dsurface emember gscreen init ion nullmgr objtype sidebar "
+    "techno txtlabel2 unittype gdlgsupp").split()}
 
 
-def complete_block(raw, entries, owner):
+def complete_block(raw, entries, owner, layouts, retail=None):
     """Use placement widths except for typed objects followed by alignment."""
+    extent, gaps = layouts[owner]
     if owner == "techno.obj":
-        # Its separate IndexClass static belongs to COMMON, outside this block.
-        entries = block_entries(raw, entries, FULL_BLOCKS[owner])
+        entries = block_entries(raw, entries, extent)
     bindings = {}
     for va, width, name in entries:
         if owner == "init.obj":
@@ -453,123 +420,99 @@ def complete_block(raw, entries, owner):
                 continue
         if name.endswith("@@3_NA") or va in (0xA8F7D8, 0xA8F7AD, 0xB07BB1, 0xB0B519):
             width = 1
+        if name in bindings:
+            raise ValueError(f"duplicate BSS symbol in {owner}")
         bindings[name] = va, width
-    gaps = {
-        "nullmgr.obj": ((0xAC12E8, 0xAC12F0),),
-        "txtlabel2.obj": ((0xB0FB18, 0xB0FB19),),
-        "init.obj": ((0xA8F5B0, 0xA8F5B4), (0xA8F650, 0xA8F654)),
-    }
-    result = reorder(raw, bindings, FULL_BLOCKS[owner], gaps.get(owner, ()))
+    image = retail.fill if owner == "gdlgsupp.obj" else None
+    result = reorder(raw, bindings, extent, gaps, dialog_image=image)
     if result == raw:
-        raise ValueError("unrecognized BSS block in %s (%d)" % (owner, len(bindings)))
+        raise ValueError(f"unrecognized BSS block in {owner}")
     return result
 
 
-def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names, *, complete=False):
-    data_start, virtual_size, _, raw_size = retail.by_name[".data"]
-    qualified_names = Counter(obj.parent.name + "/" + obj.name for obj in objects)
+def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, rows, symbols):
+    """Check the whole interval, including unnamed spans and file-backed zero fill."""
+    if extent and owner in ("logic.obj", "mainloop.obj", "scenario.obj"):
+        entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
+                   for va, width, name in entries]
+    entries = block_entries(raw, entries, extent)
+    bindings = {name: (va, width) for va, width, name in entries}
+    if len(bindings) != len(entries) or len(entries) < 2:
+        return raw
+    begin = block_start(bindings, reserved)
+    end = extent[1] if reserved else max(va + width for va, width, _ in entries)
+    start, size, _, backed = retail.by_name[".data"]
+    if (not start <= begin < end <= start + size
+            or any(va < end and va + w > begin and src != owner for va, w, _, src in rows)
+            or any(lo < va + w and va < hi for lo, hi in reserved for _, va, w, _, _, _ in symbols)):
+        return raw
+    tail = min(end, start + backed)
+    if begin < tail:
+        if (not extent or extent[:2] != (begin, end) or any(retail.fill(begin, tail - begin))
+                or any(k != "bss" and va < tail and va + w > begin for _, va, w, _, k, _ in symbols)):
+            return raw
+    return reorder(raw, bindings, extent, reserved, keep_size=keep_size)
 
+
+def stage(objects, objdir, out, placement):
+    if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
+        return objects
+    rows = [(va, size, normal_name(name), owner) for _, va, size, name, kind, owner
+            in placement["symbols"] if kind == "bss"]
+    by_owner = defaultdict(list)
+    for address, size, name, owner in rows:
+        by_owner[owner].append((address, size, name))
+    extents = block_layouts()
+    retail = Retail(paths.RETAIL)
+    counts = Counter(p.name for p in objects)
+    qualified = Counter(p.parent.name + "/" + p.name for p in objects)
+    complete = complete_layout(counts, by_owner)
+    required = REQUIRED | {"globals.obj", "wonline.obj", "abstract.obj"} if complete else set()
     if not complete:
-        extents = {k: v for k, v in extents.items() if k != "ownrdraw.obj"}
+        for name in (REQUIRED | {"ownrdraw.obj"}) - {"dropship.obj"}:
+            extents.pop(name, None)
     starts = sorted(va for va, size, _, _ in rows if size > 0)
-    staged = []
-    for path in objects:
-        entries = by_owner[path.name]
-        owner = path.parent.name + "/" + path.name
-        specific = owner in extents and qualified_names[owner] == 1
-        if complete and len(entries) < 2 and (path.name in FULL_BLOCKS or
-                                               path.name in ("globals.obj", "gdlgsupp.obj", "wonline.obj")):
-            raise ValueError(f"incomplete BSS layout in {path.name}")
-        if len(entries) < 2 or (object_names[path.name] != 1 and not specific):
-            staged.append(path)
+    staged = list(objects)
+    for i, path in enumerate(objects):
+        owner = path.name
+        key = path.parent.name + "/" + owner
+        entries = by_owner[owner]
+        specific = key in extents and qualified[key] == 1
+        if len(entries) < 2 or (counts[owner] != 1 and not specific):
+            if owner in required:
+                raise ValueError(f"incomplete BSS layout in {owner}")
             continue
-        original = path.read_bytes()
-        if complete and path.name == "wonline.obj":
-            ordered = native_wol_bss.order(original, entries)
-            if ordered == original:
-                raise ValueError("incomplete WOL storage or detached records")
-            target = out / "retail-wol-bss" / path.name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(ordered)
-            staged.append(target)
+        raw = path.read_bytes()
+        if complete and owner == "wonline.obj":
+            ordered = native_wol_bss.order(raw, entries)
+        elif complete and owner == "globals.obj":
+            start, size, _, backed = retail.by_name[".data"]
+            if start + backed > 0x8B40C8 or start + size < 0xA8EDE0:
+                raise ValueError("Globals storage outside zero fill")
+            ordered = order_globals_storage(raw, entries)
+        elif complete and owner in REQUIRED:
+            ordered = complete_block(raw, entries, owner, extents, retail)
+        else:
+            extent, gaps = extents.get(key if specific else owner, (None, ()))
+            keep = False
+            if not extent and (complete or owner != "abstract.obj"):
+                extent, keep = geometry_extent(entries, starts) or (None, False)
+            if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
+                raise ValueError("unrecognized Abstract geometry block")
+            ordered = ordinary_block(raw, entries, owner, extent, gaps, complete and keep,
+                                     retail, rows, placement["symbols"])
+        if ordered == raw:
+            if owner in required:
+                raise ValueError(f"unrecognized BSS layout in {owner}")
             continue
-        if complete and path.name == "gdlgsupp.obj":
-            span, gaps = (0x8B3F28, 0x8B40C8, 416), ((0x8B4000, 0x8B4020),)
-            binding = {n:(v, w) for v, w, n in entries}
-            raw = reorder(original, binding, span, gaps, dialog_image=retail.fill)
-            if raw == original:
-                raise ValueError("incomplete startup layout in gdlgsupp")
-            path = out / "retail-bss" / path.name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(raw)
-            staged.append(path)
-            continue
-        if complete and path.name in FULL_BLOCKS:
-            original = complete_block(original, entries, path.name)
-            target = out / "retail-bss" / path.name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(original)
-            staged.append(target)
-            continue
-        reordered = original
-        extent, reserved = extents.get(owner if specific else path.name, (None, ()))
-        if path.name == "dropship.obj":
-            extent = FULL_BLOCKS[path.name]
-        keep_size = False
-        if extent is None and (complete or path.name != "abstract.obj"):
-            layout = geometry_extent(entries, starts)
-            if layout:
-                extent, keep_size = layout
-        if complete and path.name == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
-            raise ValueError("unrecognized Abstract geometry block")
-        # Placement widths include trailing alignment. The two local static
-        # guards and the boolean flags in these blocks each occupy one byte.
-        if extent and path.name in ("logic.obj", "mainloop.obj", "scenario.obj"):
-            entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
-                       for va, width, name in entries]
-        entries = block_entries(original, entries, extent)
-        raw_end = data_start + raw_size
-        if len(entries) >= 2:
-            bindings = {name: (address, size) for address, size, name in entries}
-            begin = block_start(bindings, reserved)
-            end = extent[1] if reserved else max(address + size for address, size, _ in entries)
-            overlap = any(va < end and va + size > begin and owner != path.name
-                          for va, size, _, owner in rows)
-            in_tail = False
-            # The CD's file-backed alignment tail includes early zero-filled
-            # globals. Require an audited extent and no initialized owner.
-            if extent and extent[:2] == (begin, end) and data_start <= begin < min(end, raw_end):
-                tail_end = min(end, raw_end)
-                in_tail = (not any(retail.fill(begin, tail_end - begin))
-                           and not any(kind != "bss" and va < tail_end and va + width > begin
-                                       for _, va, width, _, kind, _ in placement["symbols"]))
-            if (len(bindings) == len(entries) and not overlap and (raw_end <= begin or in_tail)
-                    and begin < end <= data_start + virtual_size):
-                if reserved and any(start < va + width and va < end
-                                    for start, end in reserved
-                                    for _, va, width, _, _, _ in placement["symbols"]):
-                    staged.append(path)
-                    continue
-                if extent is None and path.name in IN_PLACE:
-                    reordered = reorder(original, bindings, IN_PLACE[path.name], keep_size=True)
-                else:
-                    reordered = reorder(original, bindings, extent, reserved, keep_size=complete and keep_size)
-        if complete and path.name == "abstract.obj" and reordered == original:
-            raise ValueError("incomplete Abstract BSS layout")
-        if (complete and path.name == "globals.obj" and reordered == original and extent is None
-                and raw_end <= 0x008B40C8 and 0x00A8EDE0 <= data_start + virtual_size):
-            reordered = order_globals_storage(original, entries)
-            if reordered == original:
-                raise ValueError("incomplete Globals storage")
-        if reordered != original:
-            name = path.relative_to(objdir) if path.is_relative_to(objdir) else path.name
-            target = out / "retail-bss" / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(reordered)
-            path = target
-        staged.append(path)
+        if owner == "wonline.obj" and complete:
+            target = out / "retail-wol-bss" / owner
+        else:
+            target = out / "retail-bss" / (path.relative_to(objdir) if path.is_relative_to(objdir) else owner)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(ordered)
+        staged[i] = target
     staged = paired_extents(objects, staged, out / "retail-bss")
-    # The keyboard and dialog spans require the complete set of neighbours.
     if complete:
         verify_dialog_span(staged, out)
         return stage_keyboard_span(staged, out, by_owner)
