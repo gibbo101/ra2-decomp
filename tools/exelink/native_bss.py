@@ -34,7 +34,7 @@ def dense(ranges, size, alignment, exact_padding=False):
 
 def order_globals_storage(raw, entries):
     """Restore the queue and scenario runs in the existing Globals contribution."""
-    size = 0x1DAD20
+    size = 0x1DAD1D
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
@@ -43,32 +43,35 @@ def order_globals_storage(raw, entries):
                if s.section == blocks[0].number and s.name != ".bss"}
     slots = {va: (offsets.get(name), width) for va, width, name in entries}
     anchors = {
-        0x008B4100: (0x40, 8), 0x00A8EB18: (0x1DAA88, 8),
+        0x008B4100: (0x40, 8), 0x00A8EB18: (0x1DAA7C, 4),
         0x008B41F8: (0x148, 1884176), 0x00A80240: (0x1CC190, 136), 0x00A802C8: (0x1CC218, 14736),
         0x00A83C58: (0x1CFBA8, 16), 0x00A83C68: (0x1CFBB8, 24),
         0x00A83C80: (0x1CFBD0, 24), 0x00A83C98: (0x1CFBE8, 24),
         0x00A83CB8: (0x1CFC00, 24), 0x00A83CD0: (0x1CFC18, 4),
-        0x00A83ED0: (0x1CFC20, 29452), 0x00A8B238: (0x1D7180, 12508),
-        0x00A8E7B0: (0x1DA718, 276), 0x00A8E9A8: (0x1DA908, 24),
-        0x00A8E9C0: (0x1DA920, 176), 0x00A8EA70: (0x1DA9D0, 116),
-        0x00A8EB60: (0x1DAAC8, 184), 0x00A8ECE0: (0x1DAC30, 72),
-        0x00A8ED5C: (0x1DACAC, 1), 0x00A8ED61: (0x1DACB1, 1), 0x00A8ED63: (0x1DACB2, 1),
-        0x00A8ED40: (0x1DAC90, 24), 0x00A8ED84: (0x1DACC8, 4),
-        0x00A8E958: (0x1CC188, 8), 0x00A8EDA0: (0x1DACE4, 4),
-        0x00A8EDA4: (0x1DACE8, 4), 0x00A8EDA8: (0x1DACEC, 40), 0x00A8EDD0: (0x1DAD14, 4),
-        0x00A8EDD4: (0x1DAD18, 4), 0x00A8EDD8: (0x1DAD1C, 4),
+        0x00A83ED0: (0x1CFC20, 29452), 0x00A8B238: (0x1D7178, 12508),
+        0x00A8E7B0: (0x1DA710, 276), 0x00A8E9A8: (0x1DA900, 24),
+        0x00A8E9C0: (0x1DA918, 176), 0x00A8EA70: (0x1DA9C8, 116),
+        0x00A8EB60: (0x1DAAB8, 184), 0x00A8ECE0: (0x1DAC20, 72),
+        0x00A8E958: (0x1CC188, 8), 0x00A8ED40: (0x1DAC80, 24),
     }
-    if (len(entries) != len(slots) or len(slots) != 159 or any(k is None for k, _ in slots.values())
+    if (len(entries) != len(slots) or len(slots) != 161 or any(k is None for k, _ in slots.values())
             or any(slots.get(va) != pair for va, pair in anchors.items())
             or not dense(slots.values(), size, 8, exact_padding=True)):
+        return raw
+
+    # From LEVEL_LEPTON_H to the last flag VC6 emits the CD sequence intact.
+    # Require a single displacement for every slot, including alignment.
+    start, end = 0xA8ED58, 0xA8EDDD
+    tail = [(va, offset, width) for va, (offset, width) in slots.items() if va >= start]
+    if (len(tail) != 47 or sum(w for _, _, w in tail) != end - start
+            or any(va - offset != end - size for va, offset, _ in tail)):
         return raw
 
     bindings = {name: (va, 1 if name.endswith("@@3_NA") else width)
                 for va, width, name in entries}
     spans = ((0x8B4170, 0x8B4178), (0xA83CB0, 0xA83CB8),
-             (0xA83CD7, 0xA83CD9), (0xA83E28, 0xA83E30),
-             (0xA8ED62, 0xA8ED63), (0xA8ED88, 0xA8ED8C))
-    return reorder(raw, bindings, (0x008B40C8, 0x00A8EDDD, size), spans)
+             (0xA83CD7, 0xA83CD9), (0xA83E28, 0xA83E30))
+    return reorder(raw, bindings, (0x008B40C8, end, size), spans)
 
 
 def alignment_gap(cursor, offset, maximum):

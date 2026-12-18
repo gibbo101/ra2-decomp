@@ -1068,6 +1068,7 @@ address,name,symbol,evidence
 0x008A00AC,VideoModeBitsPerPixel,?VideoModeBitsPerPixel@@3HA,Set_Video_Mode at 0x004A42F0 (src/ddraw.cpp) writes its bits_per_pixel argument here at 0x004A442F; Reset_Video_Mode at 0x004A44F0 clears the same field at 0x004A455D. YRpp names it Drawing::RenderBitsPerPixel.
 0x00A8E8C8,TibSunFactory,?TibSunFactory@@3VTiberianSunClassFactory@@A,The TibSunFactory initializer at 0x004E7CE0 (src/globals.cpp) stores TiberianSunClassFactory vtable 0x007EA564 at this address; src/globals.cpp declares the object with that class.
 0x00A8E960,Special,?Special@@3VSpecialClass@@A,Choose_Side at 0x00539320 (src/intro.cpp) tests Special.IsFromInstall in this object. PregameSetup at 0x005E7460 (src/netshare.cpp) independently reads it at 0x005E74B0 and writes it at 0x005E74D4.
+0x00A8ED62,Debug_Rotate,?Debug_Rotate@@3_NA,Inferred from Red Alert GLOBALS.CPP immediately after Debug_MotionCapture. YR has one byte before Debug_IngameModeChange. No direct reference found.
 0x00A8ED63,Debug_IngameModeChange,?Debug_IngameModeChange@@3_NA,OptionsClass::Load_Settings at 0x005FA620 (src/options.cpp) reads Debug_IngameModeChange at 0x005FA972 and writes the resulting option at 0x005FA990; both native operands reference this byte.
 0x00A8EDA4,LogLevel,?LogLevel@@3HA,Inferred from TibSun globals.cpp. Its timing globals fill the 52 bytes between SpecialDialog and ReadyToQuit in declaration order with VC6 alignment.
 0x00A8EDA8,LogLevelTime,?LogLevelTime@@3PAIA,Inferred from the TibSun timing globals. MAX_LOG_LEVEL is 10 and the unsigned int array occupies 40 bytes.
@@ -1595,6 +1596,7 @@ address,name,symbol,evidence
 0x00B2D928,VoxelSurface,?VoxelSurface@@3VBSurface@@A,Matched initializer _$E5 in src/voxdrsys.cpp initializes it; 10 references in 3 matched functions agree
 0x00822CF8,LastTheater,?LastTheater@@3W4TheaterType@@A,9 references across 5 translation units agree on this base
 0x008A06F8,DisplayClass::TacButton,?TacButton@DisplayClass@@1VTacticalClass@1@A,Matched initializer _$E237 in src/display.cpp initializes it; 9 references in 4 matched functions agree
+0x00A8ED88,SpecialFlag,?SpecialFlag@@3_NA,Inferred from the bool declared in globals.h and defined in Red Alert and TibSun. VC6 places three alignment bytes before _dialog_count. No direct reference found.
 0x00A8ED8C,_dialog_count,?_dialog_count@@3HA,9 references across 3 translation units agree on this base
 0x007EEF28,ColorSystem,?ColorSystem@@3KB,9 references across 2 translation units agree on this base
 0x00B2D7F0,VoxelZSurface,?VoxelZSurface@@3VBSurface@@A,Matched initializer _$E10 in src/voxdrsys.cpp initializes it; 9 references in 2 matched functions agree
