@@ -34,7 +34,7 @@ def dense(ranges, size, alignment, exact_padding=False):
 
 def order_globals_storage(raw, entries):
     """Restore the queue and scenario runs in the existing Globals contribution."""
-    size = 0x1DAD1D
+    size = 0x1DAD35
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
@@ -43,18 +43,18 @@ def order_globals_storage(raw, entries):
                if s.section == blocks[0].number and s.name != ".bss"}
     slots = {va: (offsets.get(name), width) for va, width, name in entries}
     anchors = {
-        0x008B4100: (0x40, 8), 0x00A8EB18: (0x1DAA7C, 4),
-        0x008B41F8: (0x148, 1884176), 0x00A80240: (0x1CC190, 136), 0x00A802C8: (0x1CC218, 14736),
-        0x00A83C58: (0x1CFBA8, 16), 0x00A83C68: (0x1CFBB8, 24),
-        0x00A83C80: (0x1CFBD0, 24), 0x00A83C98: (0x1CFBE8, 24),
-        0x00A83CB8: (0x1CFC00, 24), 0x00A83CD0: (0x1CFC18, 4),
-        0x00A83ED0: (0x1CFC20, 29452), 0x00A8B238: (0x1D7178, 12508),
-        0x00A8E7B0: (0x1DA710, 276), 0x00A8E9A8: (0x1DA900, 24),
-        0x00A8E9C0: (0x1DA918, 176), 0x00A8EA70: (0x1DA9C8, 116),
-        0x00A8EB60: (0x1DAAB8, 184), 0x00A8ECE0: (0x1DAC20, 72),
-        0x00A8E958: (0x1CC188, 8), 0x00A8ED40: (0x1DAC80, 24),
+        0x008B4100: (0x40, 8), 0x00A8EB18: (0x1DAA94, 4),
+        0x008B41F8: (0x150, 1884176), 0x00A80240: (0x1CC198, 136), 0x00A802C8: (0x1CC220, 14736),
+        0x00A83C58: (0x1CFBB0, 16), 0x00A83C68: (0x1CFBC0, 24),
+        0x00A83C80: (0x1CFBD8, 24), 0x00A83C98: (0x1CFBF0, 24),
+        0x00A83CB8: (0x1CFC08, 24), 0x00A83CD0: (0x1CFC20, 4),
+        0x00A83ED0: (0x1CFC28, 29452), 0x00A8B238: (0x1D7180, 12508),
+        0x00A8E7B0: (0x1DA718, 276), 0x00A8E9A8: (0x1DA918, 24),
+        0x00A8E9C0: (0x1DA930, 176), 0x00A8EA70: (0x1DA9E0, 116),
+        0x00A8EB60: (0x1DAAD0, 184), 0x00A8ECE0: (0x1DAC38, 72),
+        0x00A8E958: (0x1CC190, 8), 0x00A8ED40: (0x1DAC98, 24),
     }
-    if (len(entries) != len(slots) or len(slots) != 161 or any(k is None for k, _ in slots.values())
+    if (len(entries) != len(slots) or len(slots) != 165 or any(k is None for k, _ in slots.values())
             or any(slots.get(va) != pair for va, pair in anchors.items())
             or not dense(slots.values(), size, 8, exact_padding=True)):
         return raw
@@ -69,9 +69,13 @@ def order_globals_storage(raw, entries):
 
     bindings = {name: (va, 1 if name.endswith("@@3_NA") else width)
                 for va, width, name in entries}
-    spans = ((0x8B4170, 0x8B4178), (0xA83CB0, 0xA83CB8),
-             (0xA83CD7, 0xA83CD9), (0xA83E28, 0xA83E30))
-    return reorder(raw, bindings, (0x008B40C8, end, size), spans)
+    # The address-named storage is unreferenced in the CD.
+    inferred = {f"?DAT_{va:08X}@@3PAEA": (va, w) for va, w in
+                ((0x8B4170, 8), (0xA83CB0, 8), (0xA83CD7, 2), (0xA83E28, 8))}
+    if (not inferred.items() <= bindings.items()
+            or any(obj.by_index[r.symbol].name in inferred for s in obj.sections for r in s.relocs)):
+        return raw
+    return reorder(raw, bindings, (0x008B40C8, end, size))
 
 
 def alignment_gap(cursor, offset, maximum):

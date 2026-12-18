@@ -1612,3 +1612,9 @@ char BuildNumber[64] = "Insert1Build2Number3Here4   " "\031\000\000\000" "gsmall
 char BuildDate[64] = "Insert1Build2Date3Here4     " "\000\314\203\271ha\301\001" "                           ";
 
 int FPU_FLAG = 0x00000E7F;
+
+// Unreferenced storage between known CD symbols. The element types are unknown.
+unsigned char DAT_008B4170[8];
+unsigned char DAT_00A83CB0[8];
+unsigned char DAT_00A83CD7[2];
+unsigned char DAT_00A83E28[8];
