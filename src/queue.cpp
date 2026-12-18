@@ -11,6 +11,7 @@
 #include "ptype.h"
 #include "mono.h"
 #include "_script.h"
+#include "_surface.h"
 #include "_keyboar.h"
 #include "_logic.h"
 #include "_map.h"
@@ -25,6 +26,7 @@
 #include "airctype.h"
 #include "anim.h"
 #include "animtype.h"
+#include "blight.h"
 #include "astar.h"
 #include "building.h"
 #include "builtype.h"
@@ -59,6 +61,7 @@
 #include "nullmgr.h"
 #include "overlay.h"
 #include "overtype.h"
+#include "ownrdraw.h"
 #include "particle.h"
 #include "partsys.h"
 #include "psystype.h"
@@ -96,7 +99,6 @@
 #include "wsproto.h"
 #include "special.hh"
 #include "ownertalk.h"
-#include "blight.h"
 #include <ctime>
 
 // SYNTHETIC: GAMEMD 0x00646A80 SYMBOL
@@ -1107,9 +1109,7 @@ static int Build_Send_Packet(void *buf, int bufsize, int frame_delay, int num_cm
 	return(size);
 }
 
-#include "_surface.h"
 #include "win.h"
-#include "ownrdraw.h"
 BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall Cast_Kick_Vote(int kicker, int kickee);
 void __fastcall Kick_Player_Now(ConnManClass *net, int kickee, FrameSyncStruct * their, bool error);

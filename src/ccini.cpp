@@ -5,8 +5,6 @@
 
 #include "always.h"
 #include "vox.h"
-#include "xpipe.h"
-#include "shapipe.h"
 #include "conquer.h"
 #include "geometry.h"
 #include "globals.h"
@@ -25,6 +23,7 @@
 #include "infatype.h"
 #include "movie.h"
 #include "scheme.h"
+#include "shapipe.h"
 #include "side.h"
 #include "target.h"
 #include "theme.h"
@@ -32,6 +31,7 @@
 #include "veteran.h"
 #include "voc.h"
 #include "weapon.h"
+#include "xpipe.h"
 #include "xstraw.h"
 
 char const * const ActionName[ACTION_COUNT] = {
