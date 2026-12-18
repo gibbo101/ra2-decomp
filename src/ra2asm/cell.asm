@@ -13,20 +13,16 @@ externdef	?AlphaBuffer@@3PAVABuffer@@A:dword
 externdef	?TacticalRect@@3V?$TRect@H@@A:dword
 externdef	?DAT_007E4EB8@@3HB:dword
 
-		.const
+externdef	??_C@_07BIFH@FOG?4SHP?$AA@:byte
 
-??_C@_07BIFH@FOG?4SHP?$AA@		db	"FOG.SHP", 0
+		.data
+
 ??_C@_0L@HLOI@SHROUD?4SHP?$AA@	db	"SHROUD.SHP", 0
 
-		.data?
+externdef	C CellShroudShapesLoaded:byte
+externdef	C CellShadowShapes:dword
+externdef	C CellFogShapes:dword
 
-_?shapes_loaded@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA	db	?
-_?shadow_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B	dd	?
-_?fog_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B	dd	?
-
-shapes_loaded	textequ	<_?shapes_loaded@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA>
-shadow_shapes	textequ	<_?shadow_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B>
-fog_shapes	textequ	<_?fog_shapes@?1??Draw_Shroud_Or_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4PBVSHPStruct@@B>
 LoadFile	textequ	<?LoadFile@FileSystem@@SIPBXPBD_N@Z>
 GetFrameBounds	textequ	<?GetFrameBounds@SHPStruct@@QBE?AV?$TRect@H@@H@Z>
 GetPixels	textequ	<?GetPixels@SHPStruct@@QBEPAEH@Z>
@@ -46,28 +42,28 @@ SKIP_PIXEL	textequ	<?DAT_007E4EB8@@3HB>
 		push	ebp
 		mov	ebp, esp
 		sub	esp, 34h
-		mov	al, byte ptr [shapes_loaded]
+		mov	al, byte ptr [CellShroudShapesLoaded]
 		test	al, al
 		jnz	loaded
 		xor	dl, dl
 		mov	ecx, offset ??_C@_0L@HLOI@SHROUD?4SHP?$AA@
-		mov	byte ptr [shapes_loaded], 1
+		mov	byte ptr [CellShroudShapesLoaded], 1
 		call	LoadFile
 		xor	dl, dl
 		mov	ecx, offset ??_C@_07BIFH@FOG?4SHP?$AA@
-		mov	[shadow_shapes], eax
+		mov	[CellShadowShapes], eax
 		call	LoadFile
-		mov	[fog_shapes], eax
+		mov	[CellFogShapes], eax
 loaded:
 		mov	eax, [Scen]
 		mov	ecx, [eax]
 		test	ch, 10h
 		jz	shroud
-		mov	ecx, [fog_shapes]
+		mov	ecx, [CellFogShapes]
 		mov	[ebp-4], ecx
 		jmp	have_shapes
 shroud:
-		mov	edx, [shadow_shapes]
+		mov	edx, [CellShadowShapes]
 		mov	[ebp-4], edx
 have_shapes:
 		mov	eax, [ebp+10h]

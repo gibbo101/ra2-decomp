@@ -141,6 +141,8 @@ double BounceClass::Get_Remaining_Motion(void) const
 // FUNCTION: GAMEMD 0x00439B00
 BounceResultType BounceClass::AI(void)
 {
+	static const double _min_motion = 2.5;
+
 	BounceResultType bounce_result = BOUNCE_MOVING;
 
 	Vector3 & position = MyCoord;
@@ -179,7 +181,7 @@ BounceResultType BounceClass::AI(void)
 	Rotation = Rotation * AngularVelocity;
 
 	double remaining_motion = Get_Remaining_Motion();
-	if (remaining_motion < 2.5) {
+	if (remaining_motion < _min_motion) {
 		bounce_result = BOUNCE_SETTLED;
 	}
 	return(bounce_result);
