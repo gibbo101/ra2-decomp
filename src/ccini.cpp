@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_theater.h"
 #include "vox.h"
 #include "conquer.h"
 #include "geometry.h"
@@ -12,7 +13,6 @@
 #include "ccini.h"
 #include "_rtti.h"
 #include "_source.h"
-#include "_theater.h"
 #include "airctype.h"
 #include "builtype.h"
 #include "category.h"
