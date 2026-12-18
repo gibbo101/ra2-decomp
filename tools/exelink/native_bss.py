@@ -129,9 +129,8 @@ IN_PLACE = {
 }
 
 
-# Geometry-only modules share one sequence of CD slots. Widths include
-# alignment after Cell and Coord. The last height ends at +124, while
-# the same definitions in VC6 hash order occupy 128 bytes.
+# Geometry-only modules share one sequence of CD slots, widths including alignment after
+# Cell and Coord. The last height ends at +124; in VC6 hash order the same span is 128 bytes.
 GEOMETRY_SLOTS = (
     ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
     ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
@@ -783,9 +782,8 @@ def dialog_widths(raw, entries, retail):
     if len(ctors) != 14 or any(not x.name.startswith("_$E") for x in ctors):
         raise ValueError("unexpected gdlgsupp constructor list")
     text, = {x.section for x in ctors}
-    # The CD writes the ninth start label and Gray abbreviation over the
-    # geometry after startup. Check both stores before permitting that reuse.
-    # An ordinary relink keeps the full arrays and independent constants.
+    # The CD writes the ninth start label and Gray abbreviation over the geometry after
+    # startup; both stores must be present before that reuse. Other links keep them separate.
     verify_dialog_stores(obj.coff.sections[text - 1], by_id, retail, start)
     # Verify every operand against the actual startup code, including the
     # instruction addressing mode. A later reference would make sharing unsafe.
