@@ -1325,16 +1325,17 @@ def stage(objects, objdir, out, placement):
     complete = complete_layout(object_names, by_owner)
     staged = stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retail, object_names,
                           complete=complete)
+    if complete:
+        return staged
+
+    # Only partial layouts need the individual runs below. Whole blocks
+    # already place these definitions, including the geometry constants.
     for index, path in enumerate(staged):
         if object_names[path.name] != 1:
             continue
         if path.name == "dsurface.obj":
             raw = path.read_bytes()
             ordered = order_surface_colors(raw, by_owner[path.name])
-        elif path.name == "emember.obj" and complete:
-            raw = path.read_bytes()
-            bindings = {name: (va, size) for va, size, name in by_owner[path.name]}
-            ordered = reorder(raw, bindings, (0x8A3788, 0x8A3814, 144))
         elif path.name in ("emember.obj", "enviro.obj"):
             raw = path.read_bytes()
             begin = 0x008A3788 if path.name == "emember.obj" else 0x008A38B8
@@ -1349,8 +1350,6 @@ def stage(objects, objdir, out, placement):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(ordered)
             staged[index] = target
-    if complete:
-        return recover_windows(staged, by_owner, out)
     return pair_cursor_depth(staged, out, rows)
 
 
@@ -1390,17 +1389,24 @@ FULL_BLOCKS = {
     "mouse.obj": (0xABF248, 0xABF2DE, 161),
     "dropship.obj": (0x8A0868, 0x8A0924, 192),
     "dsurface.obj": (0x8A0928, 0x8A0E14, 1263),
+    "emember.obj": (0x8A3788, 0x8A3814, 144),
     "gscreen.obj": (0xA8EED8, 0xA8EF58, 132),
     "init.obj": (0xA8F2E0, 0xA8F7D9, 1269),
     "ion.obj": (0xA9F9A8, 0xA9FAD2, 312),
     "nullmgr.obj": (0xAC1270, 0xAC1348, 216),
     "objtype.obj": (0xAC13D0, 0xAC148C, 188),
+    "sidebar.obj": (0xB078B0, 0xB0B51A, 15508),
+    "techno.obj": (0xB0EA30, 0xB0EB40, 272),
+    "txtlabel2.obj": (0xB0F9D8, 0xB0FD70, 924),
     "unittype.obj": (0xB1D0C0, 0xB1D14C, 144),
 }
 
 
 def complete_block(raw, entries, owner):
     """Use placement widths except for typed objects followed by alignment."""
+    if owner == "techno.obj":
+        # Its separate IndexClass static belongs to COMMON, outside this block.
+        entries = block_entries(raw, entries, FULL_BLOCKS[owner])
     bindings = {}
     for va, width, name in entries:
         if owner == "abstract.obj" and name in ("_CELL_NONE", "_COORD_NONE"):
@@ -1410,58 +1416,17 @@ def complete_block(raw, entries, owner):
                 width = 4
             if name in (WIDE_EMPTY, "?_pModule@ATL@@3PAVCComModule@1@A"):
                 continue
-        if name.endswith("@@3_NA") or va in (0xA8F7D8, 0xA8F7AD):
+        if name.endswith("@@3_NA") or va in (0xA8F7D8, 0xA8F7AD, 0xB07BB1, 0xB0B519):
             width = 1
         bindings[name] = va, width
     gaps = {
         "nullmgr.obj": ((0xAC12E8, 0xAC12F0),),
+        "txtlabel2.obj": ((0xB0FB18, 0xB0FB19),),
         "init.obj": ((0xA8F5B0, 0xA8F5B4), (0xA8F650, 0xA8F654)),
     }
     result = reorder(raw, bindings, FULL_BLOCKS[owner], gaps.get(owner, ()))
     if result == raw:
         raise ValueError("unrecognized BSS block in %s (%d)" % (owner, len(bindings)))
-    return result
-
-
-def recover_windows(objects, by_owner, out):
-    """Finish the blocks whose live definitions exclude folded sections."""
-    extents = {
-        "txtlabel2.obj": (0xB0F9D8, 920, 924),
-        "techno.obj": (0xB0EA30, 272, 272),
-        "sidebar.obj": (0xB078B0, 15466, 15508),
-    }
-    result = []
-    for path in objects:
-        if path.name not in extents:
-            result.append(path)
-            continue
-        origin, width, old = extents[path.name]
-        raw = path.read_bytes()
-        block = CoffObject(raw)
-        sections = [s for s in block.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-        if len(sections) != 1:
-            raise ValueError(f"ambiguous BSS in {path.name}")
-        section, = sections
-        entries = {name: (va, size) for va, size, name in by_owner[path.name]}
-        bindings = {}
-        for sym in block.symbols:
-            if sym.section != section.number or sym.name == ".bss":
-                continue
-            name = normal_name(sym.name)
-            if name not in entries or name in bindings:
-                raise ValueError(f"unverified BSS symbol in {path.name}: {name}")
-            va, size = entries[name]
-            if name.endswith("@@3_NA") or va in (0xB0B519, 0xB07BB1):
-                size = 1
-            bindings[name] = va, size
-        spans = ((0xB0FB18, 0xB0FB19),) if path.name == "txtlabel2.obj" else ()
-        changed = reorder(raw, bindings, (origin, origin + width, old), spans)
-        if changed == raw:
-            raise ValueError(f"incomplete BSS layout in {path.name}")
-        target = out / "retail-bss-runs" / path.name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(changed)
-        result.append(target)
     return result
 
 
@@ -1559,6 +1524,8 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
         entries = by_owner[path.name]
         owner = path.parent.name + "/" + path.name
         specific = owner in extents and qualified_names[owner] == 1
+        if complete and path.name in FULL_BLOCKS and len(entries) < 2:
+            raise ValueError(f"incomplete BSS layout in {path.name}")
         if len(entries) < 2 or (object_names[path.name] != 1 and not specific):
             staged.append(path)
             continue
@@ -1673,7 +1640,9 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
         staged.append(path)
     # Reject unmatched extent changes before trying the in-place group order.
     staged = paired_extents(objects, staged, out / "retail-bss")
-    staged = native_bss_groups.stage(staged, out, by_owner)
+    # Only partial layouts still need the individual runs.
+    if not complete:
+        staged = native_bss_groups.stage(staged, out, by_owner)
     initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
                    if section == ".data" and kind == "global"]
     staged = order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)

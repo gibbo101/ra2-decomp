@@ -598,7 +598,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             if keep:
                 roots = native_crt.retained_symbols(layout, staged, order_callbacks=retail_order and "/OPT:REF" in flags)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
-            elif retail_order and "/OPT:NOREF" in flags:
+            elif retail_order and "/OPT:NOREF" in flags and commons is None:
+                # The complete COMMON layout already roots setlocale, which
+                # brings in the locale mapping code. LINK retains the startup.
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
