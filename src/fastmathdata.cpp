@@ -3,5 +3,4 @@
 
 extern "C" {
 unsigned char DAT_0084E878[2060] = { 1 };
-unsigned char DAT_008750C4[2048] = { 0 };
 }
