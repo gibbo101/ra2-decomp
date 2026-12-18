@@ -17019,3 +17019,14 @@ char TCPStateNames[][32] = {
 	"TIME_WAIT",
 	"DELETE_TCB",
 };
+
+// Unreferenced WOL storage. Only the extents are inferred.
+unsigned char DAT_00B73818[4];
+char DAT_00B73A28[128];
+unsigned char DAT_00B73AC8[4];
+unsigned char DAT_00B73AD4[12];
+char DAT_00B73CF4[MAX_PATH];
+unsigned char DAT_00B7616C[16];
+unsigned char DAT_00B77AC4[12];
+unsigned char DAT_00B77D78[8];
+unsigned char DAT_00B77E24[2];
