@@ -44,7 +44,6 @@ READONLY_RUNS = {
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
-    "building.obj": (0x00818CF8, 0x00818D7C),
     "ccini.obj": (0x0081C140, 0x0081C1C0),
     "convert.obj": (0x0081DC30, 0x0081F039),
     "coopcamp.obj": (0x0081F240, 0x0081F309),
@@ -93,7 +92,6 @@ COMPILED_ENDS = {
     "wdtsel.obj": (0x00849054,),
     "astar.obj": (0x008188AE,),
     "base.obj": (0x00818990,),
-    "building.obj": (0x00818D7E,),
     "coopcamp.obj": (0x0081F30F,),
     "convert.obj": (0x0081F040,),
     # DropShip aligns the next string at 0x00820494 in either order. INI's bracket strings move
@@ -178,28 +176,6 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
         retail = next_retail + size
     return False
 
-def mpcoop_tail(raw, obj, found, earlier, prefix, staged, read_retail):
-    """Require the campaign strings to absorb the shifted descriptor boundary."""
-    folded = {sec.number for name, sec in found.items() if earlier.get(name) == sec.data}
-
-    def shared_strings(unit):
-        # CoopCamp has earlier COMDAT copies of both literals.
-        for sym in unit.symbols:
-            if (sym.section <= 0 or sym.value or sym.storage != STORAGE_EXTERNAL
-                    or not sym.name.startswith("??_C@")):
-                continue
-            section = unit.sections[sym.section - 1]
-            if (section.name == ".data" and section.flags & SCN_LNK_COMDAT and not section.relocs
-                    and section.data in (b",\0", b"@@@@ Sent\n\0")):
-                yield (sym.name, section.data), section.number
-
-    shared = {key for path in staged if path.name == "coopcamp.obj"
-              for key, _ in shared_strings(CoffObject(path.read_bytes()))}
-    folded.update(number for key, number in shared_strings(obj) if key in shared)
-    tail = (s for s in obj.sections[max(prefix):] if s.number not in folded)
-    return verified_string_tail(raw, tail, 0x0082DC14, 0x0082DC15, 0x0082DF68, read_retail)
-
-
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                    following_alignment=1, trailing_strings=None, compiled_ends=(), accept_ordered=False):
     """Require the full retail extent and no intervening selected data contribution."""
@@ -254,30 +230,6 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
             return []
     return numbers
 
-
-def building_boundary(raw, obj, group, read_retail):
-    """Only the two infantry vectors can move ahead of BuildingClass."""
-    if len(group) != 3 or sorted(group) != group[-1:] + group[:2]:
-        return False
-    following = next((s for s in obj.sections[max(group):] if s.name == ".data" and s.data), None)
-    return (following is not None and following.data == b"_\0" and not following.relocs
-            and section_alignment(raw, following.number) == 4 and read_retail(0x00818D7C, 4) == b"_\0\0\0")
-
-
-def house_prefix(raw, obj, candidates, earlier, read_retail):
-    """Verify all 15 House descriptors but leave the three TeamType descriptors in place."""
-    start, end = RUNS["house.obj"]
-    # CodeView ends with Vector, not TypeList, putting TXT_LOW_POWER four bytes later.
-    # Order the prefix separately to keep the following strings' addresses.
-    order = verified_order(raw, obj, candidates, earlier, start, end, read_retail,
-                           compiled_ends=(0x00824717,))
-    if len(order) != 15 or max(order[:12]) > min(order[12:]):
-        return []
-    # The next aligned descriptor must absorb the difference between
-    # HouseClass and the StartingTechno vector at the end of the prefix.
-    boundary = 0x00824680
-    return verified_order(raw, obj, candidates, earlier, start, boundary, read_retail,
-                          trailing_strings=boundary)
 
 def readonly_symbols(obj):
     return {s.name: obj.sections[s.section - 1] for s in obj.symbols
@@ -408,20 +360,9 @@ def stage(objects, out, placement=None):
                                              retail.fill, compiled_ends=(0x008302CC,))
                     if vectors:
                         groups.append(vectors)
-                if path.name == "mpcoop.obj":
-                    # With MPCooperative last the campaign strings start four bytes
-                    # early. Both orders reach the score vectors at 0x0082DF68.
-                    prefix = verified_order(raw, obj, found, earlier, 0x0082DB18, 0x0082DC15,
-                                            retail.fill, compiled_ends=(0x0082DC14,))
-                    if prefix and mpcoop_tail(raw, obj, found, earlier, prefix, staged, retail.fill):
-                        groups.append(prefix)
                 group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
                                        following_alignment=alignment, trailing_strings=tail,
                                        compiled_ends=COMPILED_ENDS.get(path.name, ()))
-                if group and path.name == "building.obj" and not building_boundary(raw, obj, group, retail.fill):
-                    group = []
-                if not group and path.name == "house.obj":
-                    group = house_prefix(raw, obj, candidates, earlier, retail.fill)
                 if group:
                     groups.append(group)
                 if groups:

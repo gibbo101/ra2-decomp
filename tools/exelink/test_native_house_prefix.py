@@ -7,11 +7,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import RUNS, descriptors, house_prefix, verified_order
+from native_rtti import COMPILED_ENDS, RUNS, descriptors, verified_order
 
 
-class HousePrefixTests(unittest.TestCase):
-    def test_house_prefix_ends_at_the_aligned_team_type_group(self):
+class HouseDescriptorTests(unittest.TestCase):
+    def test_house_requires_the_complete_descriptor_run(self):
         start, end = RUNS["house.obj"]
         names = [
             ".?AV?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@",
@@ -50,11 +50,15 @@ class HousePrefixTests(unittest.TestCase):
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
             self.assertEqual(verified_order(raw, obj, found, {}, start, end, read), [])
-            expected = [indices.index(i) + 1 for i in range(12)] if alignment == 8 else []
-            self.assertEqual(house_prefix(raw, obj, found, {}, read), expected)
+
+            def order(prior):
+                return verified_order(raw, obj, found, prior, start, end, read,
+                                      compiled_ends=COMPILED_ENDS["house.obj"])
+
+            self.assertEqual(order({}), [indices.index(i) + 1 for i in range(15)])
             for offset in (0, len(retail) - 2):
                 retail[offset] ^= 1
-                self.assertEqual(house_prefix(raw, obj, found, {}, read), [])
+                self.assertEqual(order({}), [])
                 retail[offset] ^= 1
             prior = {"??_R0" + names[-1][1:] + "@8": bytes(8) + names[-1].encode() + b"\0"}
-            self.assertEqual(house_prefix(raw, obj, found, prior, read), [])
+            self.assertEqual(order(prior), [])
