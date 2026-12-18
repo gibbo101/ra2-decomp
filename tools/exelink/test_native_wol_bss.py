@@ -40,7 +40,12 @@ class WolBssTests(unittest.TestCase):
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                  0xB73A24: OLE, 0xB73A28: "?DAT_00B73A28@@3PADA", 0xB73CF4: "?DAT_00B73CF4@@3PADA",
                  0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
+        storage = {0xB73818: 4, 0xB73AC8: 4, 0xB73AD4: 12, 0xB7616C: 16,
+                   0xB77AC4: 12, 0xB77D78: 8, 0xB77E24: 2}
         runs = self.wol_runs()
+        for va, width in storage.items():
+            names[va] = f"?DAT_{va:08X}@@3PAEA"
+            runs[va] = (width,)
         runs[0xB77E18] = (4,)
         entries = []
         for va, widths in sorted(runs.items()):
@@ -52,7 +57,7 @@ class WolBssTests(unittest.TestCase):
         offsets = {}
         cursor = 0
         # Distribute the compiled block's padding at aligned boundaries.
-        padding = 18412 - cursor - sum(size for _, size, _ in regular)
+        padding = 18468 - cursor - sum(size for _, size, _ in regular)
         for _, size, name in regular:
             gap = -cursor % 8
             if size >= 8 and gap <= padding:
@@ -61,9 +66,9 @@ class WolBssTests(unittest.TestCase):
             offsets[name] = cursor
             cursor += size
 
-        self.assertEqual(cursor, 18412)
+        self.assertEqual(cursor, 18468)
         writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(18412), list(offsets), False))
+        writer.sections.append((".bss", 0xC0400080, bytes(18468), list(offsets), False))
         for _, size, name in commons:
             writer.add_common(name, size)
         readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(commons)]
@@ -92,12 +97,12 @@ class WolBssTests(unittest.TestCase):
         # A real reference would invalidate the inferred allocation.
         indices = {name: i for i, name, *_ in read_symbols(raw)}
         relocations, = struct.unpack_from("<I", raw, 20 + 40 + 24)
-        for va in (0xB73A24, 0xB73A28, 0xB73CF4):
+        for va in (0xB73A24, 0xB73A28, 0xB73CF4, *storage):
             altered = bytearray(raw)
             struct.pack_into("<I", altered, relocations + 4, indices[names[va]])
             self.assertEqual(order(bytes(altered), entries), bytes(altered))
 
-        # Keep the symbol inventory and count, but move a variable into a reserved gap.
+        # Keep the symbol inventory and count, but overlap an inferred definition.
         moved = [(0xB73818 if va == 0xB73A20 else va, w, n) for va, w, n in entries]
         self.assertNotEqual(moved, entries)
         self.assertEqual(order(raw, moved), raw)

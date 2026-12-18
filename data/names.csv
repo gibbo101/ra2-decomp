@@ -1124,6 +1124,7 @@ address,name,symbol,evidence
 0x00B778D8,g_Servers,,"static-init order (first list, ArrayList<Server>, the only one) = TibSun L150 order; confirmed: OnServerList IRC addTail = TibSun L2726, Request_WDT_Server_List setEmpty = TibSun L10259"
 0x00B777A0,g_WDTTeamLookupQueue,,WOL_Wait_Callback (L1343 vs TibSun L1087) >200 clear / removeTail / RequestUserTeam block = TibSun L1127; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear
 0x00B765F8,g_UserLocaleLookupQueue,,WOL_Wait_Callback (L1343 vs TibSun L1087) RequestUserLocale block = TibSun L1175; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear
+0x00B77AC4,DAT_00B77AC4,?DAT_00B77AC4@@3PAEA,Inferred extent between SnmpUtilMemFreePtr and g_LastErrorMessage. No known references.
 0x00B77AD0,g_LastErrorMessage,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '[0] = 0' = TibSun L1337; FUN_0077F120 swprintf(TXT_CANT_CONNECT) error text; RA2 widens to wchar_t; confirmed: OnServerList swprintf(TXT_NO_SERV_LIST) = TibSun L2730, OnConnection TXT_LOGIN_USED/BADPASS = TibSun L3076-3106"
 0x00B77DC0,g_IgnoreNetStatus,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot between g_GameStartRequested and g_ShowMOTD; confirmed: Initialize_Wonline (Login_WOL head) sets 1 = TibSun L4970, Logout_WOnline sets 1 = TibSun L4806, OnNetStatus gate = TibSun L4146"
 0x00B77DD0,g_ChannelCount,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot = TibSun L1405; Handle_User_Leave '= 0' = TibSun L4738; Leave_Channel / Join_Lobby wait loop
@@ -1131,6 +1132,7 @@ address,name,symbol,evidence
 0x0084A238,g_PlaintextPassword,?g_PlaintextPassword@@3_NA,Connect_To_Server reads this flag at operand 0x00786585 for RequestConnection. Both YR and base RA2 initialize the flag to true after the SKU.
 0x00B77AC0,SnmpUtilMemFreePtr,,"Find_Local_Address GetProcAddress(snmpapi_dll,""SnmpUtilMemFree"") L6996; same Westwood routine as Renegade/Generals"
 0x00B768C0,g_BattleClansLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st ladder clear; static-init order (1st of 3 ladder dicts)
+0x00B77D78,DAT_00B77D78,?DAT_00B77D78@@3PAEA,Inferred extent between LEVEL_LEPTON_H and g_GeneralLadderDict. No known references.
 0x00B77D80,g_GeneralLadderDict,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 'g_ActiveLadder = &DAT_00B77D80' in else branch = TibSun L1336; static-init order 3rd
 0x00B76680,g_WDTTeams,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear after team queue = TibSun L1302; static-init order (Dictionary<Wstring,int> before g_WDTTeamLookupQueue)"
 0x00B75E58,g_GameServer,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st Server memset after the two Channel memsets = TibSun L1342; confirmed: OnServerList (FUN_007A41C0) GAM branch memcpy + conndata = TibSun L2803
@@ -1145,6 +1147,7 @@ address,name,symbol,evidence
 0x00B769C8,g_WDTServer,?g_WDTServer@@3UServer@@A,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd Server memset; Request_WDT_Cycle tests 0x00B76A2C = DAT_00B769C8+0x64 = Server::conndata = TibSun L10323 'g_WDTServer.conndata == NULL'
 0x00B77DE4,g_OwnSquadID,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) squad block = TibSun L1402; also read in WOL_Find_Page_Dialog_Proc and WOL_New_Game_Dialog_Proc where TibSun reads g_OwnSquadID (L7607, L8157)"
 0x00B77E64,g_UserConsent,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot = TibSun L1421; OnAgeCheck stores consent
+0x00B7616C,DAT_00B7616C,?DAT_00B7616C@@3PAEA,Inferred extent between the latency tooltip and g_LastChannelLocaleRequestTime. No known references. Base RA2 has the same 0x210 spacing from g_PingTooltip to g_LastChannelLocaleRequestTime.
 0x00B7617C,g_LastChannelLocaleRequestTime,,WOL_Wait_Callback (L1343 vs TibSun L1087) locale-queue throttle = TibSun L1175-1225; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291)
 0x00B76180,g_LastWDTUserTeamRequestTime,,WOL_Wait_Callback (L1343 vs TibSun L1087) team-queue throttle = TibSun L1127-1170; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291)
 0x00B73BD8,g_WDT_NodWinEmphasisSounds,,"Init_WDT_Sounds: 1st clear, takes _sound_names[0..2] = TibSun L10523/10533; Deinit 1st; static-init order 1st of 8"
@@ -1173,6 +1176,7 @@ address,name,symbol,evidence
 0x00B77E10,g_WDTSoundsInited,,"Init_WDT_Sounds guard + '= 1' at end, Deinit '= 0' = TibSun L10409/10471/10488"
 0x00B77DF0,g_OnNewNickResult,,NewLogin after RequestNewNick + wait: 'if (X >= 0) done' = TS 5635 FAILED(g_OnNewNickResult); OnNewNick sets it (TS 2442)
 0x00B77DF4,g_AgeCheckResult,,NewLogin 'if (X == 0x80040100) TXT_REQUIRED_FIELD' = TS 5649 g_AgeCheckResult == NETUTIL_E_INVALIDFIELD; OnAgeCheck sets it (TS 2474). Type int vs HRESULT(long)
+0x00B73AD4,DAT_00B73AD4,?DAT_00B73AD4@@3PAEA,Inferred extent between the aligned DisplayClan flag and g_MessageOfTheDay. No known references.
 0x00B73AE0,g_MessageOfTheDay,,OnConnection success: if (DAT_0084A1B8 /*g_ShowMOTD*/) DAT_00B73AE0 = motd (src 11353-11354) = ts 3063-3064 g_MessageOfTheDay = strdup(motd); type differs (Wstring vs char*)
 0x00B7792C,SnmpExtensionInitPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionInit"") L6993; same Westwood routine as Renegade/Generals"
 0x00B76678,SnmpExtensionQueryPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionQuery"") L6994; same Westwood routine as Renegade/Generals"
@@ -2843,6 +2847,7 @@ address,name,symbol,evidence
 0x00B0CBF8,TabClass::Draw_It::last_spot,src/tab.cpp::_?last_spot@?1??Draw_It@TabClass@@UAEX_N@Z@4VPoint2D@@A,The matched tab.cpp operand at 0x006D0A4A resolves to this static. All 6 operands agree on this base.
 0x00B72F60,WindowsVersionInfo::Version_String::version,src/winfix.cpp::_?version@?1??Version_String@WindowsVersionInfo@@QAEPADXZ@4PADA,The matched winfix.cpp operand at 0x00776F6F resolves to this static. All 6 operands agree on this base.
 0x00B73060,Make_Identifier::_buffer,src/winfix.cpp::_?_buffer@?1??Make_Identifier@@YIPBDPADH@Z@4PADA,The matched winfix.cpp operand at 0x00776D4C resolves to this static. All 4 operands agree on this base.
+0x00B73818,DAT_00B73818,?DAT_00B73818@@3PAEA,Inferred extent between GameStockKeepingUnit and sel_user_indexes. No known references.
 0x00B7381C,Send_Chat_Action::sel_user_indexes,src/wonline.cpp::_?sel_user_indexes@?1??Send_Chat_Action@@YIHABVWideWstring@@@Z@4PAHA,The matched wonline.cpp operand at 0x0077E31E resolves to this static. All 2 operands agree on this base.
 0x00B766C0,Send_Chat_Message::sel_user_indexes,src/wonline.cpp::_?sel_user_indexes@?1??Send_Chat_Message@@YIHABVWideWstring@@@Z@4PAHA,The matched wonline.cpp operand at 0x0077E1EE resolves to this static. All 2 operands agree on this base.
 0x00B76C24,Encode_Game_Options::player_options,src/wonline.cpp::_?player_options@?1??Encode_Game_Options@@YIXPAD@Z@4PADA,The matched wonline.cpp operand at 0x0077E55B resolves to this static. All 9 operands agree on this base.
@@ -6474,6 +6479,7 @@ address,name,symbol,evidence
 0x00B73A28,DAT_00B73A28,?DAT_00B73A28@@3PADA,Inferred 128-byte extent before g_BuddyList. The same separation from the WDT SKU occurs in RA2 1.006. No known references or confirmed element type.
 0x00B73CF4,DAT_00B73CF4,?DAT_00B73CF4@@3PADA,Inferred MAX_PATH-sized extent after s_TempChannel and before RECT_NONE. RA2 1.006 has the same distance from the pending channel to g_Col_Name. No known references or confirmed use.
 0x00B73AA8,g_BuddyList,?g_BuddyList@@3V?$ArrayList@VWstring@@@@A,meastes' RA2 1.006 tree names its twin 0x00B26920 g_BuddyList; 4 twin function pairs reference the two at the same operand (YR 0x00780110~RA2 0x0073E8D0 1.0; YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079C520~RA2 0x00756790 1.0)
+0x00B73AC8,DAT_00B73AC8,?DAT_00B73AC8@@3PAEA,Inferred extent between RAD_90 and g_BuddyFindName. No known references. Base RA2 also places g_BuddyFindName 0x24 bytes after g_BuddyList.
 0x00B73ACC,g_BuddyFindName,?g_BuddyFindName@@3VWstring@@A,meastes' RA2 1.006 tree names its twin 0x00B26944 g_BuddyFindName; 4 twin function pairs reference the two at the same operand (YR 0x0079C3A0~RA2 0x00756610 1.0; YR 0x0079C650~RA2 0x007568C0 1.0; YR 0x0079C8D0~RA2 0x00756B40 1.0)
 0x00B73BB4,g_ConnectionStatus,?g_ConnectionStatus@@3PAHA,meastes' RA2 1.006 tree names its twin 0x00B26A2C g_ConnectionStatus; 3 twin function pairs reference the two at the same operand (YR 0x00793460~RA2 0x0074DD20 1.0; YR 0x00793490~RA2 0x0074DD50 0.97; YR 0x00795CD0~RA2 0x00750330 0.973)
 0x00B75F54,g_PlayerChecked,?g_PlayerChecked@@3PADA,meastes' RA2 1.006 tree names its twin 0x00B28DCC g_PlayerChecked; 2 twin function pairs reference the two at the same operand (YR 0x007931F0~RA2 0x0074DAB0 1.0; YR 0x00793280~RA2 0x0074DB40 0.971)
@@ -6488,6 +6494,7 @@ address,name,symbol,evidence
 0x00B778C8,g_BuddyRefreshTime,?g_BuddyRefreshTime@@3HA,meastes' RA2 1.006 tree names its twin 0x00B2A6F0 g_BuddyRefreshTime; 3 twin function pairs reference the two at the same operand (YR 0x0079CE70~RA2 0x007570E0 1.0; YR 0x0079D4E0~RA2 0x00757720 0.994; YR 0x0079E520~RA2 0x00758750 0.998)
 0x00B779B0,g_BuddyAddQueue,?g_BuddyAddQueue@@3V?$ArrayList@VWstring@@@@A,meastes' RA2 1.006 tree names its twin 0x00B2A7D8 g_BuddyAddQueue; 4 twin function pairs reference the two at the same operand (YR 0x0079C650~RA2 0x007568C0 1.0; YR 0x0079C8D0~RA2 0x00756B40 1.0; YR 0x0079D2F0~RA2 0x00757530 1.0)
 0x00B779D0,g_BuddyFindTime,?g_BuddyFindTime@@3HA,meastes' RA2 1.006 tree names its twin 0x00B2A7F8 g_BuddyFindTime; 4 twin function pairs reference the two at the same operand (YR 0x0079C3A0~RA2 0x00756610 1.0; YR 0x0079C650~RA2 0x007568C0 1.0; YR 0x0079C8D0~RA2 0x00756B40 1.0)
+0x00B77E24,DAT_00B77E24,?DAT_00B77E24@@3PAEA,Inferred extent between CurrentManglerServer and g_StartGameRunning. No known references.
 0x00B77E26,g_StartGameRunning,?g_StartGameRunning@@3_NA,meastes' RA2 1.006 tree names its twin 0x00B2AC44 g_StartGameRunning; 2 twin function pairs reference the two at the same operand (YR 0x0077F900~RA2 0x0073E100 0.968; YR 0x007A7B60~RA2 0x00761570 0.98)
 0x00B77E27,g_StartGameReceived,?g_StartGameReceived@@3_NA,meastes' RA2 1.006 tree names its twin 0x00B2AC45 g_StartGameReceived; 2 twin function pairs reference the two at the same operand (YR 0x0077F900~RA2 0x0073E100 0.968; YR 0x007A7B60~RA2 0x00761570 0.98)
 0x0088776C,_AHandleCallbackFunc1,?_AHandleCallbackFunc1@@3P6AJPAU_VQAHandle@@@ZA,meastes' earlier tree names the twin's object _AHandleCallbackFunc1 at RA2 1.006 0x00839D84: 0x00411DF0 and its mutual twin 0x00411B70 (shape 1.00) read it at the aligned instruction; 4 references in 3 matched functions agree
