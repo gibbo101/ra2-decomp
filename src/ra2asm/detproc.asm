@@ -10,10 +10,14 @@
 		option	language:C
 
 _DATA segment para public use32 'DATA'
-externdef	C UseMMX:byte
-externdef	C CPUType:byte
-externdef	C CPUModel:byte
-externdef	C VendorID:byte
+public C UseCMOV, HasCMOV, UseMMX, CPUType, CPUModel, VendorID
+
+UseCMOV     db  0
+HasCMOV     db  0
+UseMMX      db  0
+CPUType     db  0
+CPUModel    db  0
+VendorID    db  "Not available",0,0,0,0,0,0
 _DATA ends
 
 _TEXT segment byte public use32 'CODE'
