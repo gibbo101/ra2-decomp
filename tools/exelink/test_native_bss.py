@@ -398,6 +398,33 @@ class NativeBSSTests(unittest.TestCase):
         self.assertNotEqual(reordered, original)
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
+    def test_geometry_block_ends_at_the_next_contribution(self):
+        from native_bss import GEOMETRY_SLOTS, geometry_extent
+
+        begin = 0x8B3E98
+        offsets = [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]
+        fields = [(name, offset) for (name, _), offset in zip(GEOMETRY_SLOTS, offsets)]
+        raw = self.dialog_object(fields, 128)
+        target = [0, 8, 24, 32, 40, 48, 56, 72, 80, 88, 96, 108, 112, 120]
+        rows = [(begin + off, width, name) for off, (name, width) in zip(target, GEOMETRY_SLOTS)]
+        bindings = {name: (va, width) for va, width, name in rows}
+        starts = [va for va, _, _ in rows]
+        for distance in (124, 128):
+            with self.subTest(distance=distance):
+                extent, keep = geometry_extent(rows[::-1], starts + [begin + distance])
+                result = reorder(raw, bindings, extent, keep_size=keep)
+                obj = CoffObject(result)
+                self.assertEqual(len(obj.sections[0].data), distance)
+                self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
+                self.assertEqual({s.name: s.value for s in obj.symbols if s.name in bindings},
+                                 {name: va - begin for name, (va, _) in bindings.items()})
+
+        for tail in ([], [125], [126, 128], [128, 128], [132]):
+            self.assertIsNone(geometry_extent(rows, starts + [begin + x for x in tail]))
+        for bad in (rows[:-1], rows + rows[:1], [(begin, 8, "_other")] + rows[1:],
+                    [(begin, 4, "_RAD_90")] + rows[1:], [(begin + 4, 8, "_RAD_90")] + rows[1:]):
+            self.assertIsNone(geometry_extent(bad, starts + [begin + 128]))
+
     def test_geometry_runs_preserve_size_and_anchors(self):
         from native_bss import order_geometry_block
 

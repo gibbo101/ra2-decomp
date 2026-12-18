@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Restore the retail offsets within completely verified native BSS blocks."""
 
+from bisect import bisect_left
 from collections import Counter, defaultdict
 import csv
 import struct
@@ -276,6 +277,39 @@ IN_PLACE = {
 }
 
 
+# Geometry-only modules share one sequence of CD slots. Widths include
+# alignment after Cell and Coord. The last height ends at +124, while
+# the same definitions in VC6 hash order occupy 128 bytes.
+GEOMETRY_SLOTS = (
+    ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
+    ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
+    ("_CELL_DIAG_SLOPE_ANGLE", 8), ("_RAD_45", 8), ("_PIXELS_PER_LEPTON", 8),
+    ("_CELL_CENTER_COORD", 12), ("_BRIDGE_LEPTON_HEIGHT", 4),
+    ("_LEPTONS_PER_PIXEL", 8), ("_LEVEL_LEPTON_H", 4),
+)
+
+
+def geometry_extent(entries, starts):
+    """Recognize the complete geometry block at its verified placement."""
+    if len(entries) != len(GEOMETRY_SLOTS):
+        return None
+    slots = sorted(entries)
+    begin = cursor = slots[0][0]
+    if begin % 8:
+        return None
+    for entry, (name, width) in zip(slots, GEOMETRY_SLOTS):
+        if entry != (cursor, width, name):
+            return None
+        cursor += width
+    # The four tight neighbours leave no room for VC6's trailing word.
+    # Keep both COFF size fields when the next block starts at +128.
+    i = bisect_left(starts, cursor)
+    if (i == len(starts) or starts[i] not in (cursor, begin + 128)
+            or (i + 1 < len(starts) and starts[i + 1] == starts[i])):
+        return None
+    return (begin, cursor, 128), starts[i] == begin + 128
+
+
 # The seven CD contributions have identical geometry constants, including
 # twelve bytes for CELL_CENTER_COORD directly before BRIDGE_LEPTON_HEIGHT.
 GEOMETRY_BLOCKS = {
@@ -294,7 +328,7 @@ def order_geometry_block(raw, entries, begin):
     positions = {normal_name(s.name): s.value for s in obj.symbols
                  if s.section == blocks[0].number and s.name != ".bss"}
     slots = sorted(entries)
-    widths = [8, 16, 8, 8, 8, 8, 16, 8, 8, 8, 12, 4, 8, 4]
+    widths = [width for _, width in GEOMETRY_SLOTS]
     if [w for _, w, _ in slots] != widths or len(positions) != len(slots):
         return raw
     cursor = begin
@@ -1110,12 +1144,16 @@ def stage_dialog_span(objects, out, by_owner, *, extended=False):
                 "overlay.obj", "overtype.obj", "ovrlight.obj", "ownrdraw.obj")
     if tuple(p.name for p in span) != expected:
         return objects
-    for path, size in zip(span, (None, 132, None, 0, 124, 212, 140, None, None)):
+    # A full link keeps Options' trailing alignment before Overlay.
+    options_size = 128 if extended else 124
+    for path, size in zip(span, (None, 132, None, 0, options_size, 212, 140, None, None)):
         if size is None:
             continue
         raw = path.read_bytes()
         blocks = [(len(s.data), section_alignment(raw, s.number)) for s in CoffObject(raw).sections
                   if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+        if extended and path.name == "options.obj" and not path.is_relative_to(out / "retail-bss"):
+            return objects
         if blocks != ([(size, 8)] if size else []):
             return objects
     pending = {}
@@ -1385,7 +1423,6 @@ def complete_layout(count, by_owner):
 
 
 FULL_BLOCKS = {
-    "abstract.obj": (0x887648, 0x8876C4, 128),
     "wsproto.obj": (0xB78020, 0xB780A4, 136),
     "mouse.obj": (0xABF248, 0xABF2DE, 161),
     "dropship.obj": (0x8A0868, 0x8A0924, 192),
@@ -1403,8 +1440,6 @@ def complete_block(raw, entries, owner):
     """Use placement widths except for typed objects followed by alignment."""
     bindings = {}
     for va, width, name in entries:
-        if owner == "abstract.obj" and name in ("_CELL_NONE", "_COORD_NONE"):
-            width = 4 if name == "_CELL_NONE" else 12
         if owner == "init.obj":
             if va == 0xA8F2F8:
                 width = 4
@@ -1554,6 +1589,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
     if not complete:
         extents = {k: v for k, v in extents.items() if k != "ownrdraw.obj"}
     objects = order_depth_storage(objects, out, placement, retail)
+    starts = sorted(va for va, size, _, _ in rows if size > 0)
     staged = []
     for path in objects:
         entries = by_owner[path.name]
@@ -1594,6 +1630,13 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
         extent, reserved = extents.get(owner if specific else path.name, (None, ()))
         if path.name == "dropship.obj":
             extent = FULL_BLOCKS[path.name]
+        keep_size = False
+        if extent is None and (complete or path.name != "abstract.obj"):
+            layout = geometry_extent(entries, starts)
+            if layout:
+                extent, keep_size = layout
+        if complete and path.name == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
+            raise ValueError("unrecognized Abstract geometry block")
         # Placement widths include trailing alignment. The two local static
         # guards and the boolean flags in these blocks each occupy one byte.
         if extent and path.name in ("logic.obj", "mainloop.obj", "scenario.obj"):
@@ -1633,7 +1676,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                 elif extent is None and path.name in IN_PLACE:
                     reordered = reorder(original, bindings, IN_PLACE[path.name], keep_size=True)
                 else:
-                    reordered = reorder(original, bindings, extent, reserved)
+                    reordered = reorder(original, bindings, extent, reserved, keep_size=complete and keep_size)
                 if (reordered == original and path.name == "gdlgsupp.obj" and extent is None
                         and 0x008B40C8 <= data_start + virtual_size):
                     reordered = order_dialog_tables(original, rows)
@@ -1645,6 +1688,8 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                     and len(bindings) == len(entries) and raw_end <= begin == 0x00A9F9A8
                     and end == 0x00A9FAD5 <= data_start + virtual_size):
                 reordered = order_storm_storage(original, bindings, rows)
+        if complete and path.name == "abstract.obj" and reordered == original:
+            raise ValueError("incomplete Abstract BSS layout")
         if (path.name == "globals.obj" and reordered == original and extent is None
                 and raw_end <= 0x008B40C8 and 0x00A8EDE0 <= data_start + virtual_size):
             reordered = order_globals_storage(original, entries, combined=complete)
