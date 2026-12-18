@@ -49,24 +49,27 @@ class NativeFastMathTests(unittest.TestCase):
         self.enterContext(patch.object(fastmath, "Retail",
                                      return_value=SimpleNamespace(fill=self.fill)))
 
-    def write_storage(self, prefix, suffix, tail_section=".data"):
+    def write_storage(self, prefix, suffix, tail_section=".bss"):
         for path, name, section, data in ((self.storage, "_DAT_0084E878", ".data", prefix),
                                          (self.tail, "_DAT_008750C4", tail_section, suffix)):
             names = _Names()
             symbol = _sym(names, name, 0, 1, 2)
-            path.write_bytes(_coff([(section, DATA_RW4, data, [])], [symbol], bytes(names.table)))
+            flags = 0xC0300080 if section == ".bss" else DATA_RW4
+            path.write_bytes(_coff([(section, flags, data, [])], [symbol], bytes(names.table)))
 
     def fill(self, start, size):
         return self.ranges.get(start, b"")[:size]
 
     def test_retains_both_ranges_at_dword_alignment(self):
         first, table, last, codec = fastmath.stage(self.paths, self.out)
-        self.assertEqual((first, last, codec), (self.storage, self.tail, self.paths[-1]))
-        self.assertEqual(list(table.parent.iterdir()), [table])
+        self.assertEqual((first, codec), (self.storage, self.paths[-1]))
+        self.assertCountEqual(table.parent.iterdir(), [table, last])
+        self.assertEqual(CoffObject(self.tail.read_bytes()).sections[0].name, ".bss")
         for path, expected in zip((first, table, last),
                                   (self.prefix, self.table_data, self.suffix)):
             raw = path.read_bytes()
             section, = CoffObject(raw).sections
+            self.assertEqual(section.name, ".data")
             self.assertEqual(section.data, expected)
             self.assertEqual(section_alignment(raw, section.number), 4)
         self.assertEqual(section_alignment(self.paths[1].read_bytes(), 1), 16)
@@ -74,14 +77,21 @@ class NativeFastMathTests(unittest.TestCase):
         for path, name in ((first, "_DAT_0084E878"), (last, "_DAT_008750C4")):
             self.assertEqual([s.name for s in CoffObject(path.read_bytes()).symbols], [name])
 
+    def test_zero_array_moves_from_the_bss_run_to_the_end_of_the_tables(self):
+        prefix, table, tail, codec = self.paths
+        first, aligned, last, following = fastmath.stage([prefix, table, codec, tail], self.out)
+        self.assertEqual((first, following), (prefix, codec))
+        self.assertEqual((aligned.name, last.name), (table.name, tail.name))
+        self.assertEqual(CoffObject(last.read_bytes()).sections[0].data, self.suffix)
+
     def test_reject_missing_or_duplicate_inputs(self):
         for objects in (self.paths[1:], self.paths[:2] + self.paths[3:], self.paths + [self.storage],
                         self.paths + [self.tail]):
             self.assertEqual(fastmath.stage(objects, self.out), objects)
         self.assertEqual(list(self.out.iterdir()), [])
 
-    def test_refuse_zero_fill_in_bss_or_wrong_prefix(self):
-        self.write_storage(self.prefix, self.suffix, ".bss")
+    def test_refuse_wrong_storage_class_or_wrong_prefix(self):
+        self.write_storage(self.prefix, self.suffix, ".data")
         self.assertEqual(fastmath.stage(self.paths, self.out), self.paths)
         self.write_storage(bytes(len(self.prefix)), self.suffix)
         self.assertEqual(fastmath.stage(self.paths, self.out), self.paths)
