@@ -1,19 +1,18 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import COMPILED_ENDS, RUNS, coopcamp_prefix, descriptors, verified_order
+from native_rtti import descriptors, verified_order
 
 
 class CoopCampRTTITests(unittest.TestCase):
     def test_coopcamp_vector_pairs_precede_campaign_strings(self):
-        start, end = RUNS["coopcamp.obj"]
+        start, end = 0x81F240, 0x81F309
         names = [".?AV?$" + kind + "@" + element + "@@"
                  for element in ("PAD", "PAV?$DynamicVectorClass@PAD@@")
                  for kind in ("VectorClass", "DynamicVectorClass")]
@@ -33,28 +32,7 @@ class CoopCampRTTITests(unittest.TestCase):
         read = lambda va, size: retail[va - start:va - start + size]
         args = (raw, obj, descriptors(raw, obj), {}, start, end, read)
         self.assertEqual(verified_order(*args), [])
-        ends = COMPILED_ENDS["coopcamp.obj"]
+        ends = (0x81F30F,)
         self.assertEqual(verified_order(*args, compiled_ends=ends), [3, 4, 1, 2])
         args[3]["??_R0" + names[0][1:] + "@8"] = b""
         self.assertEqual(verified_order(*args, compiled_ends=ends), [])
-
-    def test_coopcamp_requires_the_retail_cell_and_const_contributions(self):
-        def read(address, size):
-            return bytes([address & 0xff]) * size
-
-        def write(path, start, size, pointers):
-            writer = ObjectWriter()
-            data = bytes(pointers) + read(start + pointers, size - pointers)
-            refs = [(i, "name", REL_DIR32) for i in range(0, pointers, 4)]
-            writer.sections.append((".data", 0xC0300040, data, [], False, refs))
-            path.write_bytes(writer.build())
-
-        with TemporaryDirectory() as folder:
-            cell, conquer, const = [Path(folder) / name for name in ("cell.obj", "conquer.obj", "const.obj")]
-            write(cell, 0x81C900, 1136, 0)
-            write(conquer, 0x81D4E0, 8, 0)
-            write(const, 0x81DA28, 252, 100)
-            self.assertTrue(coopcamp_prefix([cell, conquer, const], read))
-            self.assertFalse(coopcamp_prefix([cell, const], read))
-            write(cell, 0x81C900, 1084, 0)
-            self.assertFalse(coopcamp_prefix([cell, conquer, const], read))

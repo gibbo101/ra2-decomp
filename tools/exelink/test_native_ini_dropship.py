@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import COMPILED_ENDS, RUNS, descriptors, verified_order
+from native_rtti import descriptors, verified_order
 
 
 class IniDropShipTests(unittest.TestCase):
@@ -17,8 +17,8 @@ class IniDropShipTests(unittest.TestCase):
                    for kind in ("$VectorClass", "$DynamicVectorClass")]
         ini = [".?AV?$List@PAUINIEntry@INIClass@@@@", ".?AV?$Node@PAUINIEntry@INIClass@@@@",
                ".?AUINIEntry@INIClass@@", ".?AV?$Node@PAUINISection@INIClass@@@@", ".?AUINISection@INIClass@@"]
-        # Keep the former Dropship layout as a fixture for an unaligned end.
-        cases = (("ini.obj", ini, (3, 4, 0, 1, 2), RUNS["ini.obj"], COMPILED_ENDS["ini.obj"]),
+        # Keep both former layouts as fixtures for unaligned ends.
+        cases = (("ini.obj", ini, (3, 4, 0, 1, 2), (0x825A90, 0x825B62), (0x825B68,)),
                  ("dropship.obj", vectors, (2, 3, 0, 1), (0x008203A8, 0x00820491), (0x00820494,)))
         for owner, types, emitted, (start, end), compiled_ends in cases:
             with self.subTest(owner=owner):
