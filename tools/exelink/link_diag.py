@@ -41,8 +41,7 @@ Usage:
 """
 
 import argparse
-from collections import defaultdict
-from functools import cache
+from collections import Counter, defaultdict
 import json
 import os
 from pathlib import Path
@@ -80,8 +79,6 @@ DUPLICATE = re.compile(r'^(?P<obj>.*?) : (?:error|warning) LNK2005: (?:"(?P<text
                        r'already defined in (?P<other>\S+)\s*$')
 CALLCONV_FN = re.compile(r"__(?:thiscall|cdecl|stdcall|fastcall) [^(*]*\(")
 REL32 = 0x14
-SCN_COMDAT = 0x1000
-SCN_UNINITIALISED = 0x80
 STORAGE_STATIC = 3
 
 
@@ -197,192 +194,98 @@ def project_rows():
             for r in prepare.manifest_rows()]
 
 
-def pooled_string(section, definitions):
-    return (section.name == ".data" and section.flags & SCN_COMDAT and len(definitions) == 1
-            and definitions[0].value == 0 and definitions[0].name.startswith("??_C@"))
+# A data-only translation unit has no function from which to infer its
+# module. Record its place in the link list, between consecutive code
+# inputs. Paths are relative to src/, including the subdirectory where
+# several modules have the same basename.
+DATA_RUNS = (
+    ("_isotile", "_keyboar", "_logic"),
+    ("_milsectmr", "_mission", "_mixfile"),
+    ("_script", "_source", "_surface", "_theater", "_timer"),
+    ("_winfix", "_wsproto", "_xmouse"),
+    ("_xmouse", "_zbuffer", "abstract"),
+    ("gdlgsupp", "gdlglabels", "ra2_i", "getcd"),
+    ("int", "internet", "interpal"),
+    ("statbtn", "netports", "stats"),
+    ("txtlabel2", "screenconst", "uicmnds"),
+    ("vqalib/task", "vqalib/vertag", "vqalib/timer"),
+    ("isoasm", "fastmathdata", "asmdata/fastmathtab", "olsosdec"),
+)
 
 
-def readonly_definitions(path):
-    """External offsets and extent of one read-only contribution in a data-only object."""
+def verified_data_object(path, slots, read_retail):
+    """Check each storage block against its full inventory of mapped definitions."""
     from coff import CoffObject, STORAGE_EXTERNAL
+    from coffgen import SCN_LNK_COMDAT
 
     obj = CoffObject(path.read_bytes())
-    sections = [sec for sec in obj.sections
-                if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
-    definitions = defaultdict(list)
-    for sym in obj.symbols:
-        if sym.section > 0 and sym.storage == STORAGE_EXTERNAL:
-            definitions[sym.section].append(sym)
-    readonly = []
-    for sec in sections:
-        names = definitions[sec.number]
-        if sec.name == ".rdata" and names:
-            readonly.append((sorted((symbol.value, symbol.name) for symbol in names), len(sec.data)))
-        elif not pooled_string(sec, names):
-            return None  # LINK pools the string COMDATs. Other contributions need their own evidence.
-    return readonly[0] if len(readonly) == 1 else None
+    labels = defaultdict(list)
+    for s in obj.symbols:
+        if s.section > 0 and s.name != obj.sections[s.section - 1].name:
+            labels[s.section].append(s)
+    seen = set()
+    for section in obj.sections:
+        if not section.data or section.name.startswith((".debug$", ".drectve")):
+            continue
+        names = labels[section.number]
+        if section.flags & SCN_LNK_COMDAT:
+            if (section.name == ".data" and len(names) == 1 and not names[0].value
+                    and names[0].storage == STORAGE_EXTERNAL and names[0].name.startswith("??_C@")):
+                continue  # LINK chooses the pooled copy independently.
+            return False
+        if (section.is_code or section.name in seen or section.name not in slots
+                or any(s.storage != STORAGE_EXTERNAL for s in names)):
+            return False
+        seen.add(section.name)
+        rows = sorted(slots[section.name])
+        start = rows[0][0]
+        end = rows[-1][1]
+        if any(a[1] != b[0] for a, b in zip(rows, rows[1:])) or end - start != len(section.data):
+            return False
+        if section.name == ".bss":
+            # The BSS pass checks widths and assigns the final offsets later.
+            if (section.relocs or sorted(s.name for s in names) != sorted(n for _, _, n in rows)
+                    or sorted(s.value for s in names) != [va - start for va, _, _ in rows]):
+                return False
+        elif sorted((s.value, s.name) for s in names) != [(va - start, n) for va, _, n in rows]:
+            return False
+        elif read_retail and not section.relocs and read_retail(start, end - start) != section.data:
+            return False
+    return bool(seen) and seen == slots.keys()
 
 
-def order_readonly_objects(ordered, code_objects, placement):
-    """Place verified read-only objects without changing the relative order of code objects."""
-    owners = defaultdict(list)
-    for path in ordered:
-        owners[path.name.lower()].append(path)
-    spans = defaultdict(list)
-    for section, start, size, name, _, owner in placement["symbols"]:
-        matches = owners[owner.lower()]
-        if section == ".rdata" and size > 0 and len(matches) == 1:
-            spans[matches[0]].append((start, start + size, name))
-
-    regions = [(start, end, path) for path, symbols in spans.items()
-               for start, end, _ in symbols]
-    anchors = [(start, end, path) for start, end, path in regions if path in code_objects]
-    ranks = {path: i for i, path in enumerate(ordered)}
-    inserts = defaultdict(list)
+def insert_data_objects(objdir, ordered, code, placement, read_retail=None):
+    """Insert complete runs only. Never change the order of code-bearing inputs."""
+    owners = Counter(p.name for p in ordered)
+    slots = defaultdict(lambda: defaultdict(list))
+    for section, va, size, name, kind, owner in placement["symbols"]:
+        if size > 0 and kind not in ("string", "initialiser"):
+            slots[owner][".bss" if kind == "bss" else section].append((va, va + size, name))
+    inserts = {}
     moved = set()
-    for path in ordered:
-        if path in code_objects or not spans[path]:
+    ranges = sorted((lo, hi, owner) for owner, sections in slots.items()
+                    for rows in sections.values() for lo, hi, _ in rows)
+    overlap = set()
+    end, previous = 0, None
+    for lo, hi, owner in ranges:
+        if lo < end:
+            overlap.update((previous, owner))
+        if hi > end:
+            end, previous = hi, owner
+    for run in DATA_RUNS:
+        before, *middle, after = [objdir / "src" / (name + ".obj") for name in run]
+        if (before not in code or after not in code or before not in ordered or after not in ordered
+                or ordered.index(before) + 1 != ordered.index(after)
+                or any(p in code or p not in ordered or owners[p.name] != 1 or p.name in overlap
+                       for p in middle)):
             continue
-        # Require an exact cover, including every interior definition. A missing
-        # symbol or a stale size must not move a whole block of constants.
-        parts = sorted(spans[path])
-        if any(left[1] != right[0] for left, right in zip(parts, parts[1:])):
-            continue
-        start, end = parts[0][0], parts[-1][1]
-        offsets = [(lo - start, name) for lo, _, name in parts]
-        if readonly_definitions(path) != (offsets, end - start):
-            continue
-        if any(owner != path and a < end and b > start for a, b, owner in regions):
-            continue
-        # Use the nearest completed contribution on each side. Leave ambiguous
-        # boundaries and data whose neighbours disagree with the code order alone.
-        left = max((b for _, b, _ in anchors if b <= start), default=None)
-        right = min((a for a, _, _ in anchors if a >= end), default=None)
-        before = {p for _, b, p in anchors if b == left}
-        after = {p for a, _, p in anchors if a == right}
-        if len(before) == 1 and len(after) == 1:
-            first, last = next(iter(before)), next(iter(after))
-            if ranks[first] < ranks[last]:
-                inserts[first].append((start, path))
-                moved.add(path)
-    return [item for path in ordered if path not in moved
-            for item in (path, *(p for _, p in sorted(inserts[path])))]
+        if all(verified_data_object(p, slots[p.name], read_retail) for p in middle):
+            inserts[after] = middle
+            moved.update(middle)
+    return [p for path in ordered if path not in moved for p in (*inserts.get(path, ()), path)]
 
 
-def order_writable_objects(ordered, code_objects, placement):
-    """Place objects with one .data block using their complete range and verified neighbours."""
-    from coff import CoffObject, STORAGE_EXTERNAL
-
-    owners = defaultdict(list)
-    for path in ordered:
-        owners[path.name.lower()].append(path)
-
-    @cache
-    def object_info(path):
-        obj = CoffObject(path.read_bytes())
-        external = defaultdict(list)
-        for sym in obj.symbols:
-            if sym.section > 0 and sym.storage == STORAGE_EXTERNAL:
-                external[sym.section].append(sym)
-        contributions = {sec.number: sec for sec in obj.sections if sec.data
-                         and not sec.name.startswith((".debug$", ".drectve"))
-                         and not pooled_string(sec, external[sec.number])}
-        plain = {num: len(sec.data) for num, sec in contributions.items()
-                 if sec.name == ".data" and not sec.is_code
-                 and not sec.flags & (SCN_COMDAT | SCN_UNINITIALISED)}
-        definitions = {sym.name: (sym.value, plain[sym.section]) for sym in obj.symbols
-                       if sym.section in plain and sym.storage in (STORAGE_EXTERNAL, STORAGE_STATIC)
-                       and sym.name != ".data"}
-        # A recorded TypeDescriptor gives an additional boundary even though
-        # LINK retains that definition as a .data COMDAT.
-        for num, sec in contributions.items():
-            if sec.name == ".data" and sec.flags & SCN_COMDAT and not sec.is_code:
-                for sym in external[num]:
-                    if sym.value == 0 and sym.name.startswith("??_R0"):
-                        definitions[sym.name] = (0, len(sec.data))
-        extent = next(iter(plain.values())) if len(contributions) == len(plain) == 1 else 0
-        strings = {external[sec.number][0].name: len(sec.data) for sec in obj.sections
-                   if pooled_string(sec, external[sec.number])}
-        return definitions, extent, strings
-
-    evidence = [(start, start + size, name, owners[owner.lower()])
-                for section, start, size, name, kind, owner in placement["symbols"]
-                if section == ".data" and kind in ("global", "rtti") and size > 0
-                and owner.lower() in owners]
-    candidates = {}
-    for path in ordered:
-        if path in code_objects or not any(path in paths for _, _, _, paths in evidence):
-            continue
-        definitions, extent, _ = object_info(path)
-        if not extent:
-            continue
-        spans = sorted((start, end, name) for start, end, name, paths in evidence if paths == [path])
-        if not spans:
-            continue
-        start = spans[0][0]
-        cursor = start
-        for lo, hi, name in spans:
-            if lo != cursor or definitions.get(name) != (lo - start, extent):
-                break
-            cursor = hi
-        else:
-            if cursor == start + extent:
-                candidates[path] = (start, cursor)
-    if not candidates:
-        return ordered
-
-    anchors = []
-    for lo, hi, name, paths in evidence:
-        # The object name alone may name both an archived and a reconstructed
-        # object. Require a matching current definition in the relevant section.
-        providers = []
-        for path in paths:
-            if path in code_objects:
-                field = object_info(path)[0].get(name)
-                if field and hi - lo <= field[1] - field[0]:
-                    providers.append(path)
-        if len(providers) == 1:
-            anchors.append((lo, hi, providers[0]))
-
-    ranks = {path: index for index, path in enumerate(ordered)}
-    inserts = defaultdict(list)
-    moved = set()
-    # Some tables follow a string pool without a gap. Inserting them just
-    # before the next global lets intervening aligned objects split the pair.
-    strings = defaultdict(list)
-    for section, lo, size, name, kind, owner in placement["symbols"]:
-        if section == ".data" and kind == "string" and size > 0:
-            strings[lo + size].append((owner.lower(), name, size))
-    for path, (start, end) in candidates.items():
-        if any(lo < end and hi > start for lo, hi, _ in anchors):
-            continue
-        if any(other != path and lo < end and hi > start
-               for other, (lo, hi) in candidates.items()):
-            continue
-        left = max((hi for _, hi, _ in anchors if hi <= start), default=None)
-        right = min((lo for lo, _, _ in anchors if lo >= end), default=None)
-        before = {owner for _, hi, owner in anchors if hi == left}
-        after = {owner for lo, _, owner in anchors if lo == right}
-        if len(before) == len(after) == 1:
-            first, last = next(iter(before)), next(iter(after))
-            if ranks[first] < ranks[last]:
-                if len(strings[start]) == 1:
-                    owner, name, size = strings[start][0]
-                    matches = [p for p in owners[owner] if p in code_objects
-                               and object_info(p)[2].get(name) == size]
-                    if len(matches) == 1 and ranks[first] <= ranks[matches[0]] < ranks[last]:
-                        last = ordered[ranks[matches[0]] + 1]
-                inserts[last].append((start, path))
-                moved.add(path)
-    result = []
-    for path in ordered:
-        result.extend(item for _, item in sorted(inserts[path]))
-        if path not in moved:
-            result.append(path)
-    return result
-
-
-def retail_object_order(objdir, objects, rows, placement=None):
+def retail_object_order(objdir, objects, rows, placement=None, read_retail=None):
     sources = [o.relative_to(objdir).with_suffix("").as_posix() for o in objects]
     stems = {Path(r["source"]).with_suffix("").as_posix(): r["source"] for r in rows}
     ordered = order_probe.retail_order([stems.get(s, s) for s in sources], rows,
@@ -391,8 +294,7 @@ def retail_object_order(objdir, objects, rows, placement=None):
     if placement is None:
         return paths_in_order
     code_objects = {objdir / Path(s).with_suffix(".obj") for s in stems}
-    paths_in_order = order_readonly_objects(paths_in_order, code_objects, placement)
-    return order_writable_objects(paths_in_order, code_objects, placement)
+    return insert_data_objects(objdir, paths_in_order, code_objects, placement, read_retail)
 
 
 def warn_vc6_dxguid(found):
@@ -500,7 +402,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
 
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
-    objects = retail_object_order(objdir, objects, rows, placement)
+    objects = retail_object_order(objdir, objects, rows, placement, read_retail)
     # Stages that find their objects by source path also accept the copies earlier stages wrote.
     objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
     objects = native_comdats.stage(objects, objdir, out, rows)

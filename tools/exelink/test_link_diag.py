@@ -237,112 +237,68 @@ class LinkDiagTests(unittest.TestCase):
         self.assertEqual(link_diag.retail_object_order(objdir, objects, rows),
                          [objects[2], objects[0], objects[1]])
 
-    def test_readonly_run_requires_contiguous_spans_and_matching_symbol_offsets(self):
+    def test_data_only_run_keeps_compiler_order_of_code_and_is_idempotent(self):
+        from coffgen import ObjectWriter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            left, source, surface, theater, right = [
+                root / "src" / (name + ".obj") for name in ("_script", "_source", "_surface", "_theater", "_timer")]
+            rows = []
+            for path in (source, theater):
+                writer = ObjectWriter()
+                writer.sections.append((".rdata", 0x40300040, b"abcd", [path.stem], False))
+                writer.sections.append((".data", 0xC0301040, b"Air\0", ["??_C@pool"], True))
+                path.write_bytes(writer.build())
+                rows.append((".rdata", 0x1000 + 4 * len(rows), 4, path.stem, "global", path.name))
+            writer = ObjectWriter()
+            writer.sections.extend([(".data", 0xC0100040, b"\1", ["_flag"], False),
+                                    (".bss", 0xC0300080, bytes(4), ["_tile"], False)])
+            surface.write_bytes(writer.build())
+            rows.extend([(".data", 0x2000, 1, "_flag", "global", surface.name),
+                         (".data", 0x4000, 4, "_tile", "bss", surface.name)])
+            original = [left, right, theater, source, surface]
+            expected = [left, source, surface, theater, right]
+
+            def order(objects, symbols=rows, code=(left, right), read=None):
+                return link_diag.insert_data_objects(root, objects, code, {"symbols": symbols}, read)
+
+            self.assertEqual(order(original), expected)
+            self.assertEqual(order(expected), expected)
+            for objects in ([right, left, surface, source, theater], original[1:], original[:-1],
+                            original + [root / surface.name], [left, root / "other.obj", *original[1:]]):
+                self.assertEqual(order(objects), objects)
+            self.assertEqual(order(original, code=(left, right, source)), original)
+            self.assertEqual(order(original, read=lambda address, size: bytes(size)), original)
+            for i in range(len(rows)):
+                self.assertEqual(order(original, rows[:i] + rows[i+1:]), original)
+            for extra in (rows[0], (".data", 0x4000, 4, "_other", "bss", "other.obj")):
+                self.assertEqual(order(original, rows + [extra]), original)
+            writer.sections.append((".text", 0x60300020, b"\xc3", ["_code"], False))
+            surface.write_bytes(writer.build())
+            self.assertEqual(order(original), original)
+
+    def test_link_list_checks_interior_offsets_and_full_extent(self):
         from implib import _coff, _Names, _sym
 
         with tempfile.TemporaryDirectory() as tmp:
-            left, right, block = [Path(tmp) / name for name in ("left.obj", "right.obj", "block.obj")]
+            root = Path(tmp)
+            (root / "src").mkdir()
+            left, data, right = [root / "src" / (n + ".obj") for n in ("statbtn", "netports", "stats")]
             names = _Names()
-            symbols = [_sym(names, "a", 0, 1, 2), _sym(names, "b", 16, 1, 2)]
-            block.write_bytes(_coff([(".rdata", 0x40400040, bytes(32), [])], symbols, bytes(names.table)))
-            original = [left, right, block]
-            rows = [
-                [".rdata", 0x100, 8, "before", "global", left.name],
-                [".rdata", 0x128, 8, "after", "global", right.name],
-                [".rdata", 0x118, 16, "b", "global", block.name],
-                [".rdata", 0x108, 16, "a", "global", block.name],
-            ]
+            symbols = [_sym(names, "first", 0, 1, 2), _sym(names, "second", 8, 1, 2)]
+            data.write_bytes(_coff([(".data", 0xC0300040, bytes(16), [])], symbols, bytes(names.table)))
+            original = [left, right, data]
 
-            def order():
-                return link_diag.order_readonly_objects(original, {left, right}, {"symbols": rows})
+            def order(offset, size):
+                rows = [(".data", 0x100, 8, "first", "global", data.name),
+                        (".data", 0x100 + offset, size, "second", "global", data.name)]
+                return link_diag.insert_data_objects(root, original, {left, right}, {"symbols": rows})
 
-            self.assertEqual(order(), [left, block, right])
-            rows[3][2] = 12
-            self.assertEqual(order(), original)  # Unverified gap.
-            rows[2][1:3] = [0x114, 20]
-            self.assertEqual(order(), original)  # Right extent, wrong symbol offset.
-
-    def test_readonly_objects_use_data_anchors_in_existing_code_order(self):
-        from implib import _coff, _Names, _sym
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            left, middle, right, unverified, late, early = [
-                root / (name + ".obj")
-                for name in ("left", "middle", "right", "unverified", "late", "early")
-            ]
-            original = [left, middle, right, unverified, late, early]
-            for path in (early, late, unverified):
-                names = _Names()
-                sections = [(".rdata", 0x40300040, bytes(8), []),
-                            (".data", 0xC0301040, b"text\0", [])]
-                symbols = [_sym(names, path.stem, 0, 1, 2),
-                           _sym(names, "??_C@literal", 0, 2, 2)]
-                path.write_bytes(_coff(sections, symbols, bytes(names.table)))
-            anchors = {left, middle, right}
-            placement = {"symbols": [
-                [".rdata", 0x100, 8, "a", "global", "left.obj"],
-                [".rdata", 0x108, 8, "early", "global", "early.obj"],
-                [".rdata", 0x110, 8, "late", "global", "late.obj"],
-                [".rdata", 0x118, 4, "stale", "global", "unverified.obj"],
-                [".rdata", 0x120, 8, "b", "global", "right.obj"],
-            ]}
-            self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement),
-                             [left, early, late, middle, right, unverified])
-            # The placement cannot reverse an order already established by code.
-            reversed_order = [right, middle, left, unverified, late, early]
-            self.assertEqual(link_diag.order_readonly_objects(reversed_order, anchors, placement),
-                             reversed_order)
-            # A second owner at the same boundary leaves the gap ambiguous.
-            placement["symbols"].append([".rdata", 0x120, 8, "c", "global", "middle.obj"])
-            self.assertEqual(link_diag.order_readonly_objects(original, anchors, placement), original)
-
-    def test_writable_data_only_object_uses_verified_data_neighbours(self):
-        from implib import _coff, _Names, _sym
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            left, other, pooled, right, table = (
-                root / name for name in ("cpu.obj", "recovered/cpu.obj", "pool.obj",
-                                         "codec.obj", "tables.obj")
-            )
-            other.parent.mkdir()
-            for path, symbols, sections in [
-                (left, [("cpu", 0)], [(".data", 0xC0300040, bytes(8), [])]),
-                (other, [("cpu", 0)], [(".text", 0x60300020, bytes(8), [])]),
-                (pooled, [("??_C@pool", 0)], [(".data", 0xC0301040, bytes(8), [])]),
-                (right, [("??_R0?AVCodec@@@8", 0)], [(".data", 0xC0401040, bytes(8), [])]),
-                (table, [("first", 0), ("second", 8)], [(".data", 0xC0300040, bytes(16), [])]),
-            ]:
-                names = _Names()
-                entries = [_sym(names, name, value, 1, 2) for name, value in symbols]
-                if path == table:
-                    sections.append((".data", 0xC0301040, b"text\0", []))
-                    entries.append(_sym(names, "??_C@table", 0, 2, 2))
-                path.write_bytes(_coff(sections, entries, bytes(names.table)))
-            original = [left, other, pooled, right, table]
-            code = {left, other, pooled, right}
-            placement = {"symbols": [
-                [".data", 0x100, 8, "cpu", "global", "cpu.obj"],
-                [".data", 0x100, 8, "??_C@pool", "global", "pool.obj"],
-                [".data", 0x108, 8, "first", "global", "tables.obj"],
-                [".data", 0x110, 8, "second", "global", "tables.obj"],
-                [".data", 0x118, 8, "??_R0?AVCodec@@@8", "rtti", "codec.obj"],
-            ]}
-            self.assertEqual(link_diag.order_writable_objects(original, code, placement),
-                             [left, other, pooled, table, right])
-            # An adjacent verified string must not be separated from the
-            # table by another object's alignment, even without data there.
-            placement["symbols"][1][4] = "string"
-            separated = [left, pooled, other, right, table]
-            self.assertEqual(link_diag.order_writable_objects(separated, code, placement),
-                             [left, pooled, table, other, right])
-            placement["symbols"][1][1:3] = [0x104, 4]
-            self.assertEqual(link_diag.order_writable_objects(separated, code, placement),
-                             [left, pooled, other, table, right])
-            # The same owner and symbol sizes do not suffice if their offsets changed.
-            placement["symbols"][3][1] += 1
-            self.assertEqual(link_diag.order_writable_objects(original, code, placement), original)
+            self.assertEqual(order(8, 8), [left, data, right])
+            for offset, size in [(4, 12), (12, 4), (8, 4), (8, 0)]:
+                self.assertEqual(order(offset, size), original)
 
     def test_data_layout_needs_a_placement(self):
         with tempfile.TemporaryDirectory() as tmp:

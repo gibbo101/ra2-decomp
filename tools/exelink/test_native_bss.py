@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, order_data_only, order_mixed_storage, reorder, stage
+from native_bss import block_entries, reorder, stage
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -653,136 +653,6 @@ class NativeBSSTests(unittest.TestCase):
         for outlier in ((0x901000, 8, "_common"), (0x900006, 4, "_common"), (0x901000, 4, "_missing")):
             with self.subTest(outlier=outlier):
                 self.assertEqual(block_entries(raw, [*inside, outlier], extent), [])
-
-    def test_orders_a_standalone_definition_at_the_next_aligned_block(self):
-        with TemporaryDirectory() as directory:
-            stand = Path(directory) / "single.obj"
-            neighbour = Path(directory) / "next.obj"
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0300080, bytes(1), ["_flag"], False))
-            raw = bytearray(writer.build())
-            struct.pack_into("<I", raw, 40, 0)
-            stand.write_bytes(raw)
-            raw = bytearray(fixture())
-            struct.pack_into("<I", raw, 20 + 36, 0xC0400080)
-            neighbour.write_bytes(raw)
-
-            rows = [(0x900000, 1, "_flag", stand.name), (0x900008, 4, "_first", neighbour.name)]
-            self.assertEqual(order_data_only([neighbour, stand], rows), [stand, neighbour])
-            for misplaced in (
-                (0x900010, 4, "_first", neighbour.name),  # a hole larger than alignment
-                (0x900008, 4, "_second", neighbour.name),  # inside the next block
-                (0x900000, 4, "_first", neighbour.name),  # overlapping ownership
-            ):
-                with self.subTest(misplaced=misplaced):
-                    self.assertEqual(order_data_only([neighbour, stand], [rows[0], misplaced]),
-                                     [neighbour, stand])
-
-    def test_orders_depth_storage_only_when_both_sections_agree(self):
-        with TemporaryDirectory() as directory:
-            out = Path(directory)
-            depth = out / "_zbuffer.obj"
-            abstract = out / "abstract.obj"
-            pointer = "?DepthBuffer@@3PAVZBuffer@@A"
-            gradients = "?ZGradients@@3PAUZGradStruct@@A"
-            writer = ObjectWriter()
-            writer.sections.extend((
-                (".data", 0xC0300040, bytes(range(96)), [gradients], False),
-                (".bss", 0xC0300080, bytes(4), [pointer], False),
-            ))
-            depth.write_bytes(writer.build())
-            rows = [(".data", 0x817710, 96, gradients, "global", depth.name),
-                    (".data", 0x817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
-                    (".bss", 0x887644, 4, pointer, "bss", depth.name)]
-            mouse = out / "_xmouse.obj"
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0400080, bytes(20), ["_RECT_NONE", "_cursor"], False))
-            raw = bytearray(writer.build())
-            table, = struct.unpack_from("<I", raw, 8)
-            for i, name, *_ in read_symbols(raw):
-                if name == "_cursor":
-                    struct.pack_into("<I", raw, table + 18 * i + 8, 16)
-            mouse.write_bytes(raw)
-            rows.extend([
-                (".bss", 0x887630, 16, "_RECT_NONE", "bss", mouse.name),
-                (".bss", 0x887640, 4, "_cursor", "bss", mouse.name),
-                (".bss", 0x887648, 8, "_RAD_90", "bss", abstract.name),
-            ])
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0400080, bytes(128), ["_RAD_90"], False))
-            raw = writer.build()
-            abstract.write_bytes(raw)
-            retail = SimpleNamespace(fill=lambda va, size: bytes(range(size)))
-            objects = [mouse, abstract, depth]
-            result = order_mixed_storage(objects, {"symbols": rows}, retail)
-            self.assertEqual(result, [mouse, depth, abstract])
-            self.assertEqual(abstract.read_bytes(), raw)
-            self.assertEqual(order_mixed_storage(result, {"symbols": rows}, retail), result)
-            relocated = [(section, va + 0x1000, *rest) for section, va, *rest in rows]
-            relocated.append((".data", 0x812354, 4, "_init", "initialiser", abstract.name))
-            self.assertEqual(order_mixed_storage(objects, {"symbols": relocated}, retail), result)
-            for extra in [(".data", 0x817700, 4, "_early", "global", abstract.name),
-                          (".data", 0x817720, 1, "_other", "global", mouse.name),
-                          (".bss", 0x887645, 1, "_other", "bss", mouse.name)]:
-                self.assertEqual(order_mixed_storage(objects, {"symbols": rows + [extra]}, retail), objects)
-            stale = rows[:3] + [(*rows[3][:-1], abstract.name)] + rows[4:]
-            self.assertEqual(order_mixed_storage(objects, {"symbols": stale}, retail), objects)
-            for i in range(len(rows)):
-                placement = {"symbols": rows[:i] + rows[i+1:]}
-                self.assertEqual(order_mixed_storage(objects, placement, retail), objects)
-            retail.fill = lambda va, size: bytes(size)
-            self.assertEqual(order_mixed_storage(objects, {"symbols": rows}, retail), objects)
-
-    def test_orders_surface_after_the_verified_script_boundary(self):
-        with TemporaryDirectory() as directory:
-            surface = Path(directory) / "_surface.obj"
-            script = Path(directory) / "_script.obj"
-            source = Path(directory) / "_source.obj"
-            names = [f"_surface_{index}" for index in range(10)] + ["?TacticalMap@@3PAVTactical@@A"]
-            flag = "?HicolorFlag@@3_NA"
-            writer = ObjectWriter()
-            writer.sections.extend((
-                (".bss", 0xC0300080, bytes(44), names, False),
-                (".data", 0xC0100040, b"\1", [flag], False),
-            ))
-            raw = bytearray(writer.build())
-            table, = struct.unpack_from("<I", raw, 8)
-            for index, name, *_ in read_symbols(raw):
-                if name in names:
-                    struct.pack_into("<I", raw, table + 18 * index + 8, names.index(name) * 4)
-            surface.write_bytes(raw)
-
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0400080, bytes(132), ["_prefix", "_LEVEL_LEPTON_H"], False))
-            raw = bytearray(writer.build())
-            table, = struct.unpack_from("<I", raw, 8)
-            index, = [index for index, name, *_ in read_symbols(raw) if name == "_LEVEL_LEPTON_H"]
-            struct.pack_into("<I", raw, table + 18 * index + 8, 128)
-            script.write_bytes(raw)
-
-            writer = ObjectWriter()
-            writer.sections.append((".data", 0xC0300040, b"Air\0", ["_direction"], False))
-            source.write_bytes(writer.build())
-
-            rows = [(0x8872FC + i * 4, 4, name, surface.name) for i, name in enumerate(names)]
-            rows.append((0x887278, 128, "_prefix", script.name))
-            rows.append((0x8872F8, 4, "_LEVEL_LEPTON_H", script.name))
-            objects = [surface, script, source]
-            symbols = [(".data", addr, width, name, "bss", owner) for addr, width, name, owner in rows]
-            symbols.extend([(".data", 0x8175AC, 4, "_direction", "string", source.name),
-                            (".data", 0x8175B0, 1, flag, "global", surface.name)])
-            retail = SimpleNamespace(fill=lambda va, size: b"\1")
-            placed = order_mixed_storage(objects, {"symbols": symbols}, retail)
-            self.assertEqual(placed, [script, source, surface])
-            for i in range(len(symbols)):
-                partial = {"symbols": symbols[:i] + symbols[i + 1:]}
-                self.assertEqual(order_mixed_storage(objects, partial, retail), objects)
-            ambiguous = objects + [source]
-            self.assertEqual(order_mixed_storage(ambiguous, {"symbols": symbols}, retail), ambiguous)
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0300080, bytes(4), ["_stray"], False))
-            source.write_bytes(writer.build())
-            self.assertEqual(order_mixed_storage(objects, {"symbols": symbols}, retail), objects)
 
     def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
         raw = bytearray(fixture())
