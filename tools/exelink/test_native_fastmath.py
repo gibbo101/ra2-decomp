@@ -21,7 +21,7 @@ class NativeFastMathTests(unittest.TestCase):
         codec = root / "olsosdec.obj"
         self.storage = root / "fastmathdata.obj"
         self.tail = root / "fastmathtail.obj"
-        self.paths = [table, codec, self.storage, self.tail]
+        self.paths = [self.storage, table, self.tail, codec]
         self.prefix = b"\x01" + bytes(2059)
         self.suffix = bytes(2048)
         self.write_storage(self.prefix, self.suffix)
@@ -61,7 +61,7 @@ class NativeFastMathTests(unittest.TestCase):
 
     def test_retains_both_ranges_at_dword_alignment(self):
         first, table, last, codec = fastmath.stage(self.paths, self.out)
-        self.assertEqual((first, last, codec), (self.storage, self.tail, self.paths[1]))
+        self.assertEqual((first, last, codec), (self.storage, self.tail, self.paths[-1]))
         self.assertEqual(list(table.parent.iterdir()), [table])
         for path, expected in zip((first, table, last),
                                   (self.prefix, self.table_data, self.suffix)):
@@ -69,13 +69,13 @@ class NativeFastMathTests(unittest.TestCase):
             section, = CoffObject(raw).sections
             self.assertEqual(section.data, expected)
             self.assertEqual(section_alignment(raw, section.number), 4)
-        self.assertEqual(section_alignment(self.paths[0].read_bytes(), 1), 16)
+        self.assertEqual(section_alignment(self.paths[1].read_bytes(), 1), 16)
 
         for path, name in ((first, "_DAT_0084E878"), (last, "_DAT_008750C4")):
             self.assertEqual([s.name for s in CoffObject(path.read_bytes()).symbols], [name])
 
     def test_reject_missing_or_duplicate_inputs(self):
-        for objects in (self.paths[:-1], self.paths[:2] + [self.tail], self.paths + [self.storage],
+        for objects in (self.paths[1:], self.paths[:2] + self.paths[3:], self.paths + [self.storage],
                         self.paths + [self.tail]):
             self.assertEqual(fastmath.stage(objects, self.out), objects)
         self.assertEqual(list(self.out.iterdir()), [])
@@ -89,6 +89,14 @@ class NativeFastMathTests(unittest.TestCase):
 
     def test_stale_retail_data_leaves_the_object_list_unchanged(self):
         self.ranges[fastmath.TABLE_END] = struct.pack("<I", 2) + self.suffix[4:]
+        self.assertEqual(fastmath.stage(self.paths, self.out), self.paths)
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_does_not_reorder_storage_or_rewrite_an_already_aligned_table(self):
+        first, table, last, codec = self.paths
+        unordered = [table, codec, first, last]
+        self.assertEqual(fastmath.stage(unordered, self.out), unordered)
+        table.write_bytes(set_alignment(table.read_bytes(), 1, 4))
         self.assertEqual(fastmath.stage(self.paths, self.out), self.paths)
         self.assertEqual(list(self.out.iterdir()), [])
 
