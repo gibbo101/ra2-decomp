@@ -23,10 +23,8 @@ struct StreamerThreadData {
 	volatile int Stop;
 	volatile int Ticks;
 	volatile int Done;
-	int : 32;
 	volatile __int64 Period;
 	volatile int Flag;
-	int : 32;
 	AudioServiceInfo Timer;
 };
 
