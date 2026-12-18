@@ -17020,7 +17020,7 @@ char TCPStateNames[][32] = {
 	"DELETE_TCB",
 };
 
-// Unreferenced WOL storage. Only the extents are inferred.
+// WOL storage that no code references.
 unsigned char DAT_00B73818[4];
 char DAT_00B73A28[128];
 unsigned char DAT_00B73AC8[4];

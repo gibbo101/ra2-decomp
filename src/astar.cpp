@@ -225,7 +225,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 		0.007f,
 		0.004f,
 		0.008f,
-		0.0f, // Inferred TUNNEL slot. Tunnel moves use distance directly.
+		0.0f, // TUNNEL: tunnel moves use the distance alone.
 	};
 
 	int tries = 0;

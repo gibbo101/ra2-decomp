@@ -194,10 +194,8 @@ def project_rows():
             for r in prepare.manifest_rows()]
 
 
-# A data-only translation unit has no function from which to infer its
-# module. Record its place in the link list, between consecutive code
-# inputs. Paths are relative to src/, including the subdirectory where
-# several modules have the same basename.
+# Data-only translation units sit between consecutive code inputs in the link list.
+# Paths are relative to src/, with the subdirectory where basenames repeat.
 DATA_RUNS = (
     ("_isotile", "_keyboar", "_logic"),
     ("_milsectmr", "_mission", "_mixfile"),

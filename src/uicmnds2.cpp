@@ -180,8 +180,8 @@ int __fastcall StringTable::LoadFile(char const * filename)
 
 void * DAT_00B1CF8C;
 
-// Inferred from the BSS spans and the three narrow buffers and double-length
-// wide buffer in Generals' GameTextManager. Only the first and last are referenced.
+// Two narrow buffers and one double-length wide buffer.
+// Only the first and last are referenced.
 char DAT_00B1BF38[0x1000];
 char DAT_00B11EA0[0x1000];
 char DAT_00B12EA8[0x1000];

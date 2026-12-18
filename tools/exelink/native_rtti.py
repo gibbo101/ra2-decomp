@@ -12,10 +12,8 @@ from hybrid import Retail
 from native_comdats import code_signature, reorder, selectable_sections
 
 
-# Writable type descriptors can be verified directly from the CD, even
-# without the hybrid placement map. The other RTTI records need that map.
-# Each run ends before the next string or descriptor group. Require an
-# identical extent unless a different compiled end or string tail is verified.
+# Writable descriptors verify against the CD alone; other RTTI records need the placement map.
+# Each run ends before the next string or descriptor group, unless another end is verified.
 RUNS = {
     "astar.obj": ((0x818868, 0x8188AD, {"compiled_ends": (0x8188AE,)}),),
     "ccini.obj": ((0x81BF80, 0x81BFE0, {"trailing_strings": 0x81BFE0}),

@@ -14,8 +14,8 @@
 
 namespace Game { bool IsReadingAudioFile; }
 
-// Unreferenced BSS between the audio flag and Reinf's first geometry constant
-// (0x00B04C20). RawFile ownership is inferred. The original use is unknown.
+// Storage that no code references, between the audio flag
+// and Reinf's first geometry constant.
 static unsigned char DAT_00B04BF0[48] = { 0 };
 
 // FUNCTION: GAMEMD 0x0065CA00

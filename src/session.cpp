@@ -45,7 +45,7 @@ extern unsigned char const DAT_007F11A0[16] = {0};
 
 MultiplayerGameMode * First_Game_Mode(void);
 extern CCINIClass RA2MDINI;
-// The wide element type is inferred from the gap between the Session geometry constants.
+// One wide description per scenario slot.
 wchar_t SessionClass::Descriptions[100][40];
 
 char const * SessionClass::DialMethodCheck[ DIAL_METHODS ] = {
