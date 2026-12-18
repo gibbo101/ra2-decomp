@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Retain the unnamed initialized ranges adjoining the CD fast-math tables."""
+"""Verify and align the archived fast-math tables in their compiled data run."""
 
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, section_alignment, set_alignment
@@ -8,6 +8,7 @@ from implib import DATA_RW4, _coff, _Names, _sym
 import paths
 
 
+SCN_CNT_UNINITIALIZED_DATA = 0x80
 BEGIN = 0x0084E878
 TABLE = 0x0084F084
 TABLE_END = 0x008750C4
@@ -22,93 +23,72 @@ TABLE_SYMBOLS = {
 }
 
 
-def plain_data(obj):
-    sections = [s for s in obj.sections if s.name == ".data" and s.data]
-    if len(sections) != 1:
+def contribution(path, retail, start, end, labels, alignment, *, bss=False):
+    """Require one contribution with all its symbols and bytes intact."""
+    raw = path.read_bytes()
+    obj = CoffObject(raw)
+    live = [s for s in obj.sections if s.data and s.name != ".drectve" and not s.name.startswith(".debug$")]
+    if len(live) != 1:
         return None
-    section, = sections
-    if (not section.flags & SCN_CNT_INITIALIZED_DATA
-            or section.flags & SCN_LNK_COMDAT or section.relocs):
+    section, = live
+    if bss:
+        if section.name != ".bss" or not section.flags & SCN_CNT_UNINITIALIZED_DATA or any(section.data):
+            return None
+    elif section.name != ".data" or not section.flags & SCN_CNT_INITIALIZED_DATA:
         return None
-    return section
-
-
-def storage_sections(obj):
-    """VC6 puts the explicit zero array in .bss. Both ranges are file-backed in the CD."""
-    blocks = {}
-    for section in obj.sections:
-        if not section.data or section.name == ".drectve" or section.name.startswith(".debug$"):
-            continue
-        if section.relocs or section.flags & SCN_LNK_COMDAT:
-            return None
-        labels = [s for s in obj.symbols if s.section == section.number and s.name != section.name]
-        if len(labels) != 1:
-            return None
-        label, = labels
-        if (label.storage != STORAGE_EXTERNAL or label.type or label.value or label.name in blocks
-                or section.name not in (".data", ".bss")):
-            return None
-        blocks[label.name] = section.data
-    if {name: len(data) for name, data in blocks.items()} != {
-            "_DAT_0084E878": TABLE - BEGIN, "_DAT_008750C4": CODEC - TABLE_END}:
+    if (section.flags & SCN_LNK_COMDAT or section.relocs
+            or section_alignment(raw, section.number) != alignment
+            or len(section.data) != end - start or section.data != retail.fill(start, end - start)):
         return None
-    return blocks
-
-
-def data_object(name, payload):
-    names = _Names()
-    symbol = _sym(names, name, 0, 1, STORAGE_EXTERNAL)
-    return _coff([(".data", DATA_RW4, payload, [])], [symbol], bytes(names.table))
+    symbols = [s for s in obj.symbols if s.section == section.number and s.name != section.name]
+    if (len(symbols) != len(labels) or {s.name: s.value for s in symbols} != labels
+            or any(s.storage != STORAGE_EXTERNAL or s.type for s in symbols)):
+        return None
+    return raw, section
 
 
 def stage(objects, out):
-    """Write two ordinary data contributions around an already ordered table object."""
-    storage = [path for path in objects if path.name == "fastmathdata.obj"]
-    if len(storage) != 1:
+    """Keep the compiled prefix and supply the file-backed zeros after the tables."""
+    names = [p.name for p in objects]
+    run = ["fastmathdata.obj", "fastmathtab.obj", "olsosdec.obj"]
+    if any(names.count(name) != 1 for name in (*run, "fastmathtail.obj")) or not paths.RETAIL.is_file():
         return objects
-    blocks = storage_sections(CoffObject(storage[0].read_bytes()))
-    if blocks is None:
+    after = objects[names.index("fastmathtail.obj")]
+    result = [p for p in objects if p != after]
+    index = next(i for i, p in enumerate(result) if p.name == run[0])
+    if [p.name for p in result[index:index + 3]] != run:
         return objects
-    ordered = [path for path in objects if path != storage[0]]
-    indexes = [i for i, path in enumerate(ordered) if path.name == "fastmathtab.obj"]
-    if len(indexes) != 1 or not paths.RETAIL.is_file():
-        return objects
-    index, = indexes
-    if index + 1 == len(ordered) or ordered[index + 1].name != "olsosdec.obj":
-        return objects
-    table_path, codec_path = ordered[index:index + 2]
-    raw = table_path.read_bytes()
-    table = CoffObject(raw)
-    codec_raw = codec_path.read_bytes()
-    codec = CoffObject(codec_raw)
-    section, following = plain_data(table), plain_data(codec)
-    if (section is None or following is None or len(following.data) != 210
-            or section_alignment(codec_raw, following.number) != 4):
-        return objects
-    if any(s.data and not s.name.startswith(".debug$") and s != section for s in table.sections):
-        return objects
-    symbols = [s for s in table.symbols if s.section == section.number and s.name != ".data"]
-    if (len(symbols) != len(TABLE_SYMBOLS) or {s.name: s.value for s in symbols} != TABLE_SYMBOLS
-            or any(s.storage != STORAGE_EXTERNAL or s.type != 0 for s in symbols)):
-        return objects
-    if not any(s.name == "wCODECIndexTab" and s.section == following.number and s.value == 0
-               for s in codec.symbols):
-        return objects
-
+    before, table, codec = result[index:index + 3]
     retail = Retail(paths.RETAIL)
-    if (retail.fill(BEGIN, TABLE - BEGIN) != blocks["_DAT_0084E878"]
-            or retail.fill(TABLE, TABLE_END - TABLE) != section.data
-            or retail.fill(TABLE_END, CODEC - TABLE_END) != blocks["_DAT_008750C4"]
-            or retail.fill(CODEC, len(following.data)) != following.data):
+    zeros = contribution(after, retail, TABLE_END, CODEC, {"_DAT_008750C4": 0}, 4, bss=True)
+    if not zeros or not contribution(before, retail, BEGIN, TABLE, {"_DAT_0084E878": 0}, 4):
+        return objects
+    raw = codec.read_bytes()
+    obj = CoffObject(raw)
+    data = [s for s in obj.sections if s.name == ".data" and s.data]
+    if len(data) != 1:
+        return objects
+    section, = data
+    if (not section.flags & SCN_CNT_INITIALIZED_DATA or section.flags & SCN_LNK_COMDAT
+            or section.relocs or section_alignment(raw, section.number) != 4
+            or len(section.data) != 210 or section.data != retail.fill(CODEC, 210)
+            or not any(s.name == "wCODECIndexTab" and s.section == section.number and s.value == 0
+                       for s in obj.symbols)):
         return objects
 
-    directory = out / "fastmath-storage"
-    directory.mkdir(exist_ok=True)
-    before, aligned, after = (directory / name for name in
-                             ("prefix.obj", table_path.name, "suffix.obj"))
-    before.write_bytes(data_object("_DAT_0084E878", blocks["_DAT_0084E878"]))
-    # The original tables begin at 4 mod 16. Keep the compiled data, symbols
-    # and debug records and lower only this contribution's alignment.
-    aligned.write_bytes(set_alignment(raw, section.number, 4))
-    after.write_bytes(data_object("_DAT_008750C4", blocks["_DAT_008750C4"]))
-    return [*ordered[:index], before, aligned, after, *ordered[index + 1:]]
+    verified = contribution(table, retail, TABLE, TABLE_END, TABLE_SYMBOLS, 16)
+    if not verified:
+        return objects
+    raw, tables = verified
+    # MASM emits paragraph alignment. The five CD tables start at 4 mod 16.
+    aligned = out / "fastmath-storage" / table.name
+    aligned.parent.mkdir(exist_ok=True)
+    aligned.write_bytes(set_alignment(raw, tables.number, 4))
+    result[index + 1] = aligned
+    # VC6 emits the zero array as BSS. The CD stores it in the file before wCODECIndexTab.
+    names = _Names()
+    symbol = _sym(names, "_DAT_008750C4", 0, 1, STORAGE_EXTERNAL)
+    tail = aligned.parent / after.name
+    tail.write_bytes(_coff([(".data", DATA_RW4, zeros[1].data, [])], [symbol], bytes(names.table)))
+    result.insert(index + 2, tail)
+    return result
