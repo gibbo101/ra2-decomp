@@ -690,42 +690,7 @@ def reorder_player_storage(raw, rows):
 
 
 
-def compact_abstract(raw, rows):
-    """Keep the leading RAD_90 and the CD runs inside the shared aligned footprint."""
-    anchors = {name: (va, width) for _, va, width, name, kind, owner in rows
-               if owner == "abstract.obj" and kind == "bss"}
-    if (len(anchors) != 15 or anchors.get("_RAD_90") != (0x00887648, 8)
-            or anchors.get("_RECT_NONE") != (0x00887630, 16)
-            or anchors.get("_RECT_NONE_2") != (0x00887650, 16)
-            or anchors.get("_CELL_NONE") != (0x00887660, 8)
-            or anchors.get("_COORD_NONE") != (0x00887680, 16)
-            or anchors.get("_CELL_DIAG_SLOPE_ANGLE") != (0x00887690, 8)
-            or anchors.get("_LEVEL_LEPTON_H") != (0x008876C0, 4)):
-        return raw
-    # Cell and Coord each occupy four bytes less than their CD slots.
-    # Keep the rectangle and CELL_LEPTON_DIAG at their section offsets.
-    targets = {"_RAD_90": (0, 8), "_CELL_NONE": (76, 4), "_RECT_NONE": (24, 16),
-               "_RECT_NONE_2": (104, 16), "_COORD_NONE": (120, 12)}
-    for name, (va, width) in anchors.items():
-        if name in targets:
-            continue
-        if 0x00887690 <= va < va + width <= 0x008876A0:
-            pos = 8 + va - 0x00887690
-        elif 0x008876A0 <= va < va + width <= 0x008876C4:
-            pos = 40 + va - 0x008876A0
-        elif 0x00887668 <= va < va + width <= 0x00887680:
-            pos = 80 + va - 0x00887668
-        else:
-            return raw
-        if pos % min(width & -width, 8):
-            return raw
-        targets[name] = pos, width
-    if sum(size for _, size in targets.values()) != 132:
-        return raw
-    return reorder(raw, targets, (0, 132, 144))
-
-
-def order_depth_storage(objects, out, placement, retail):
+def order_depth_storage(objects, placement, retail):
     """Both ZGradients and DepthBuffer end at the first Abstract contribution."""
     paths = {name: [p for p in objects if p.name == name] for name in ("_zbuffer.obj", "abstract.obj")}
     if not all(len(group) == 1 for group in paths.values()):
@@ -758,7 +723,6 @@ def order_depth_storage(objects, out, placement, retail):
             or sorted(labels) != [(pointer, 0, bss.number, STORAGE_EXTERNAL),
                                   (initialized, 0, data.number, STORAGE_EXTERNAL)]):
         return objects
-    original = abstract.read_bytes()
     # The separate _xmouse contribution carries its own RECT_NONE.
     # The depth pointer follows the cursor and immediately precedes Abstract.
     if {(va, size, name, owner) for _, va, size, name, kind, owner in symbols
@@ -769,16 +733,7 @@ def order_depth_storage(objects, out, placement, retail):
         result = [p for p in objects if p != depth]
         result.insert(result.index(abstract), depth)
         return result
-    ordered = compact_abstract(original, symbols)
-    if ordered == original:
-        return objects
-    target = out / "depth-bss" / abstract.name
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(ordered)
-    result = [p for p in objects if p != depth]
-    index = result.index(abstract)
-    result[index:index + 1] = [depth, target]
-    return result
+    return objects
 
 
 def order_data_only(objects, rows):
@@ -1553,7 +1508,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
 
     if not complete:
         extents = {k: v for k, v in extents.items() if k != "ownrdraw.obj"}
-    objects = order_depth_storage(objects, out, placement, retail)
+    objects = order_depth_storage(objects, placement, retail)
     staged = []
     for path in objects:
         entries = by_owner[path.name]
