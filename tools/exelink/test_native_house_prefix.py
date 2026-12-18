@@ -7,12 +7,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import COMPILED_ENDS, RUNS, descriptors, verified_order
+from native_rtti import RUNS, descriptors, verified_order
 
 
 class HouseDescriptorTests(unittest.TestCase):
     def test_house_requires_the_complete_descriptor_run(self):
-        start, end = RUNS["house.obj"]
+        (start, end, options), = RUNS["house.obj"]
         names = [
             ".?AV?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@",
             ".?AV?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@",
@@ -52,8 +52,7 @@ class HouseDescriptorTests(unittest.TestCase):
             self.assertEqual(verified_order(raw, obj, found, {}, start, end, read), [])
 
             def order(prior):
-                return verified_order(raw, obj, found, prior, start, end, read,
-                                      compiled_ends=COMPILED_ENDS["house.obj"])
+                return verified_order(raw, obj, found, prior, start, end, read, **options)
 
             self.assertEqual(order({}), [indices.index(i) + 1 for i in range(15)])
             for offset in (0, len(retail) - 2):

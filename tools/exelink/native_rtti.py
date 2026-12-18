@@ -7,100 +7,27 @@ import struct
 
 import paths
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import REL_DIR32, SCN_LNK_COMDAT, section_alignment
+from coffgen import REL_DIR32, section_alignment
 from hybrid import Retail
 from native_comdats import code_signature, reorder, selectable_sections
 
 
 # Writable type descriptors can be verified directly from the CD, even
 # without the hybrid placement map. The other RTTI records need that map.
+# Each run ends before the next string or descriptor group. Require an
+# identical extent unless a different compiled end or string tail is verified.
 RUNS = {
-    "astar.obj": (0x00818868, 0x008188AD),
-    "base.obj": (0x008188B8, 0x0081898B),
-    "ccini.obj": (0x0081C140, 0x0081C1C0),
-    "convert.obj": (0x0081DC30, 0x0081F039),
-    "coopcamp.obj": (0x0081F240, 0x0081F309),
-    "fog.obj": (0x00822438, 0x008224DB),
-    "house.obj": (0x00824418, 0x00824714),
-    "houstype.obj": (0x00825080, 0x00825285),
-    "infatype.obj": (0x008257F8, 0x008258AC),
-    "ini.obj": (0x00825A90, 0x00825B62),
-    "init.obj": (0x00826978, 0x00826F83),
-    "isotype.obj": (0x00829030, 0x00829137),
-    "loaddlg.obj": (0x00829E18, 0x00829E9F),
-    "map.obj": (0x0082AA88, 0x0082ACA7),
-    "mpcoop.obj": (0x0082DF68, 0x0082DFD9),
-    "mschoice.obj": (0x00830380, 0x008304A4),
-    "multiplayer.obj": (0x00830A28, 0x00830BC9),
-    "rules.obj": (0x00839EC8, 0x0083A0B9),
-    "waypoint.obj": (0x00847F48, 0x00847FD0),
-    "wdtcampaign.obj": (0x00847FE8, 0x0084819C),
-    "wdtconflict.obj": (0x008484D0, 0x00848606),
-    "wdtmap.obj": (0x008487C0, 0x008489C0),
-    "wdtsel.obj": (0x00848F78, 0x00849056),
+    "astar.obj": ((0x818868, 0x8188AD, {"compiled_ends": (0x8188AE,)}),),
+    "ccini.obj": ((0x81BF80, 0x81BFE0, {"trailing_strings": 0x81BFE0}),
+                  (0x81C140, 0x81C1C0, {"trailing_strings": 0x81C1C0})),
+    "convert.obj": ((0x81DC30, 0x81F039, {"compiled_ends": (0x81F040,)}),),
+    "house.obj": ((0x824418, 0x824714, {"compiled_ends": (0x824717,)}),),
+    "houstype.obj": ((0x825080, 0x825285, {}),),
+    "init.obj": ((0x826978, 0x826F83, {"trailing_strings": 0x8270B0}),),
+    "map.obj": ((0x82AA88, 0x82ACA7, {"trailing_strings": 0x82ACA8}),),
+    "wdtconflict.obj": ((0x848368, 0x84842A, {"trailing_strings": 0x8484D0}),),
+    "wdtsel.obj": ((0x848F78, 0x849056, {"compiled_ends": (0x849054,)}),),
 }
-
-# These runs have the same extent after aligning the following contribution.
-FOLLOWING_ALIGNMENTS = {
-    "map.obj": 8,
-    "mpcoop.obj": 4,
-    "wdtcampaign.obj": 4,
-    "wdtconflict.obj": 8,
-}
-STRING_BOUNDARIES = {
-    "ccini.obj": 0x0081C1C0,
-    "init.obj": 0x008270B0,
-    "map.obj": 0x0082ACA8,
-    "mpcoop.obj": 0x0082DFDC,
-    "multiplayer.obj": 0x00830BCC,
-    "wdtcampaign.obj": 0x0084819C,
-    "wdtconflict.obj": 0x00848608,
-}
-
-# These complete descriptor runs end at different offsets before ordering
-# because the two profiles can emit a different last descriptor.
-COMPILED_ENDS = {
-    # The reversed cursor descriptors put TargetZoom four bytes early.
-    "wdtsel.obj": (0x00849054,),
-    "astar.obj": (0x008188AE,),
-    "base.obj": (0x00818990,),
-    "coopcamp.obj": (0x0081F30F,),
-    "convert.obj": (0x0081F040,),
-    "fog.obj": (0x008224E0,),
-    "house.obj": (0x00824717,),
-    # INI bracket strings move back four bytes. The next descriptor still starts at 0x00825B70.
-    "ini.obj": (0x00825B68,),
-    "isotype.obj": (0x00829135,),
-    "infatype.obj": (0x008258B0,),
-    "multiplayer.obj": (0x00830BCC, 0x00830BD0),
-    # The DiskID list ends at F604 when VC6 emits it after the Wstring vector.
-    "waypoint.obj": (0x00847FCC,),
-}
-
-
-def coopcamp_prefix(objects, read_retail):
-    """Require the Cell, Conquer and Const data sizes that precede the vector pairs,
-    with the facing tables in Cell and the layer names and crate tables in Const."""
-    expected = {
-        "cell.obj": (0x0081C900, 1136, 0),
-        "conquer.obj": (0x0081D4E0, 8, 0),
-        "const.obj": (0x0081DA28, 252, 100),
-    }
-    sources = [path for path in objects if path.name in expected]
-    if [path.name for path in sources] != list(expected):
-        return False
-    for path in sources:
-        start, size, pointers = expected[path.name]
-        sections = [s for s in CoffObject(path.read_bytes()).sections
-                    if s.name == ".data" and s.data and not s.flags & SCN_LNK_COMDAT]
-        if len(sections) != 1 or len(sections[0].data) != size:
-            return False
-        section = sections[0]
-        if sorted((r.offset, r.type) for r in section.relocs) != [(i, REL_DIR32) for i in range(0, pointers, 4)]:
-            return False
-        if section.data[pointers:] != read_retail(start + pointers, size - pointers):
-            return False
-    return True
 
 
 def descriptors(raw, obj):
@@ -142,7 +69,7 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
 
 
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
-                   following_alignment=1, trailing_strings=None, compiled_ends=()):
+                   trailing_strings=None, compiled_ends=()):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -174,26 +101,16 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
     if any(section.name == ".data" and section.number not in numbers and section.number not in folded
            for section in obj.sections[min(numbers) - 1:max(numbers)]):
         return []
-    # Require either an audited input extent or the same aligned boundary in
-    # both orders.
     cursor = start
     for section in sorted(order, key=lambda section: section.number):
         alignment = section_alignment(raw, section.number)
         cursor = ((cursor + alignment - 1) & ~(alignment - 1)) + len(section.data)
-    if cursor in compiled_ends:
+    if cursor == end or cursor in compiled_ends:
         return numbers
-    if cursor != end and trailing_strings is not None:
-        if not verified_string_tail(raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
-            return []
-    elif cursor != end:
-        boundary = (end + following_alignment - 1) & ~(following_alignment - 1)
-        linked_boundary = (cursor + following_alignment - 1) & ~(following_alignment - 1)
-        if linked_boundary != boundary or read_retail(end, boundary - end) != bytes(boundary - end):
-            return []
-        if any(section.name == ".data" and section.data and section.number not in folded
-               for section in obj.sections[max(numbers):]):
-            return []
-    return numbers
+    if trailing_strings is not None and verified_string_tail(
+            raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
+        return numbers
+    return []
 
 
 def readonly_symbols(obj):
@@ -276,14 +193,6 @@ def readonly_order(raw, obj, original, earlier, read_retail, anchors, selected, 
     return order
 
 
-# Some modules contain a second run separated from the first by string literals.
-EXTRA_RUNS = {
-    "ccini.obj": (0x0081BF80, 0x0081BFE0, {"trailing_strings": 0x0081BFE0}),
-    "wdtconflict.obj": (0x00848368, 0x0084842A, {"trailing_strings": 0x008484D0}),
-    "mschoice.obj": (0x00830198, 0x008302CB, {"compiled_ends": (0x008302CC,)}),
-}
-
-
 def stage(objects, out, placement=None):
     """Order both kinds of RTTI together, keeping LINK's first definitions."""
     if not paths.RETAIL.is_file():
@@ -300,14 +209,8 @@ def stage(objects, out, placement=None):
             records = readonly_symbols(obj)
             groups = [readonly_order(raw, obj, records, readonly_earlier, read, anchors, block, following)
                       for block, following in runs.get(path.name, ())]
-            if path.name in EXTRA_RUNS:
-                start, end, options = EXTRA_RUNS[path.name]
+            for start, end, options in RUNS.get(path.name, ()):
                 groups.append(verified_order(raw, obj, found, earlier, start, end, read, **options))
-            if path.name in RUNS and (path.name != "coopcamp.obj" or coopcamp_prefix(staged, read)):
-                groups.append(verified_order(raw, obj, found, earlier, *RUNS[path.name], read,
-                                             following_alignment=FOLLOWING_ALIGNMENTS.get(path.name, 1),
-                                             trailing_strings=STRING_BOUNDARIES.get(path.name),
-                                             compiled_ends=COMPILED_ENDS.get(path.name, ())))
             for name, section in records.items():
                 if name not in readonly_earlier:
                     readonly_earlier[name] = code_signature(obj, section)

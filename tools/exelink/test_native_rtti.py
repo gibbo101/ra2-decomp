@@ -2,7 +2,6 @@
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -21,9 +20,9 @@ def mapped_order(raw, obj, placement, earlier, read, owner):
 
 class SelectionRTTITests(unittest.TestCase):
     def test_wdt_selection_animation_cursor_precedes_territory_cursor(self):
-        from native_rtti import COMPILED_ENDS, RUNS
+        from native_rtti import RUNS
 
-        start, end = RUNS["wdtsel.obj"]
+        (start, end, options), = RUNS["wdtsel.obj"]
         names = [
             ".?AV?$VectorCursor@PAVMSAnim@@V?$DynamicVectorClass@PAVMSAnim@@@@@@",
             ".?AV?$VectorCursor@V?$rc_ptr@VTerritory@WorldDominationTour@@@@"
@@ -44,7 +43,7 @@ class SelectionRTTITests(unittest.TestCase):
         args = (raw, obj, found, {}, start, end, lambda va, n: retail[va - start:va - start + n])
         self.assertEqual(start + len(retail), end)
         self.assertEqual(verified_order(*args), [])
-        ends = COMPILED_ENDS["wdtsel.obj"]
+        ends = options["compiled_ends"]
         self.assertEqual(verified_order(*args, compiled_ends=ends), [2, 1])
         retail[76] = 1
         self.assertEqual(verified_order(*args, compiled_ends=ends), [])
@@ -52,9 +51,7 @@ class SelectionRTTITests(unittest.TestCase):
 
 class NativeRTTITests(unittest.TestCase):
     def test_waypoint_path_follows_the_two_vectors(self):
-        from native_rtti import COMPILED_ENDS, RUNS
-
-        start, end = RUNS["waypoint.obj"]
+        start, end = 0x847F48, 0x847FD0
         self.assertEqual((start, end), (0x847F48, 0x847FD0))
         pointer = bytes.fromhex("34128000")
         names = [".?AV?$VectorClass@VWaypointClass@@@@",
@@ -75,57 +72,29 @@ class NativeRTTITests(unittest.TestCase):
         obj = CoffObject(raw)
         args = (raw, obj, descriptors(raw, obj), {}, start, end, read)
         self.assertEqual(verified_order(*args), [])
-        ends = COMPILED_ENDS["waypoint.obj"]
+        ends = (0x847FCC,)
         self.assertEqual(verified_order(*args, compiled_ends=ends), [2, 3, 1])
         retail[45] = 1
         self.assertEqual(verified_order(*args, compiled_ends=ends), [])
 
-    def test_mpcoop_orders_only_the_score_vectors(self):
-        from tempfile import TemporaryDirectory
-        import native_rtti
+    def test_string_tail_must_absorb_the_descriptor_length_difference(self):
+        from native_rtti import verified_string_tail
 
-        names = [".?AVMPCooperative@@", ".?AV?$VectorClass@PAVCoopCampaignClass@@@@",
-                 ".?AV?$DynamicVectorClass@PAVCoopCampaignClass@@@@",
-                 ".?AV?$VectorClass@PAUNodeNameType@@@@", ".?AV?$DynamicVectorClass@PAUNodeNameType@@@@",
-                 ".?AV?$VectorClass@PAUMPlayerScoreType@@@@", ".?AV?$DynamicVectorClass@PAUMPlayerScoreType@@@@"]
-        start = 0x82DB18
-        retail = bytearray()
-        sections = []
-        for i, name in enumerate(names):
-            if i == 5:
-                self.assertEqual(start + len(retail), 0x82DC15)
-                retail.extend(bytes(0x82DF68 - start - len(retail)))
-            retail.extend(bytes(-len(retail) % 8))
-            body = bytes(8) + name.encode() + b"\0"
-            retail.extend(bytes.fromhex("34128000") + body[4:])
-            sections.append((".data", 0xC0400040, body, ["??_R0" + name[1:] + "@8"], True,
-                             [(0, "??_7type_info@@6B@", REL_DIR32)]))
-        self.assertEqual(start + len(retail), 0x82DFD9)
-        retail.extend(bytes(3))
         writer = ObjectWriter()
-        strings = b"C" * (0x82DF68 - 0x82DC18 - 1) + b"\0"
-        retail[0x82DC18 - start:0x82DF68 - start] = strings
-        writer.sections.extend(sections[i] for i in (1, 2, 3, 4, 0))
-        writer.sections.append((".data", 0xC0300040, strings, [], False))
-        writer.sections.extend(sections[i] for i in (6, 5))
-        writer.sections.append((".data", 0xC0300040, b"tail", [], False))
-        with TemporaryDirectory() as folder, patch.object(native_rtti, "Retail") as image:
-            root = Path(folder)
-            src = root / "mpcoop.obj"
-            src.write_bytes(writer.build())
-            image.return_value.fill.side_effect = lambda va, n: retail[va - start:va - start + n]
+        writer.sections.append((".data", 0xC0300040, b"one\0", [], False))
+        writer.sections.append((".data", 0xC0300040, b"next", [], False))
+        raw = writer.build()
+        sections = CoffObject(raw).sections
+        image = bytearray(b"\0one\0next")
 
-            def ordered():
-                with patch.object(native_rtti.paths, "RETAIL", src):
-                    result, = native_rtti.stage([src], root)
-                return [s.data for s in CoffObject(result.read_bytes()).sections if s.relocs]
+        def check(compiled):
+            return verified_string_tail(raw, sections, compiled, 0x1003, 0x1008,
+                                        lambda va, n: image[va - 0x1003:va - 0x1003 + n])
 
-            expected = [sections[i][2] for i in (1, 2, 3, 4, 0, 5, 6)]
-            self.assertEqual(ordered(), expected)
-            retail[0x82DC18 - start] ^= 1
-            self.assertEqual(ordered(), expected)
-            retail[0x82DF68 - start + 10] ^= 1
-            self.assertEqual(ordered(), [sections[i][2] for i in (1, 2, 3, 4, 0, 6, 5)])
+        self.assertTrue(check(0x1002))
+        self.assertFalse(check(0x1000))
+        image[2] ^= 1
+        self.assertFalse(check(0x1002))
 
     def test_only_audited_input_extents_allow_moving_the_following_contribution(self):
         start = 0x800000
