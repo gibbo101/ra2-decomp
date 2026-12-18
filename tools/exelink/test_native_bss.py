@@ -18,8 +18,10 @@ from native_bss import (PLAYER_NEXT, PLAYER_STORAGE, PLAYER_WINDOW, RULES_WINDOW
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
 
-def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1):
+def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1, common=None):
     writer = ObjectWriter()
+    if common:
+        writer.add_common(*common)
     writer.sections.extend((
         (".bss", 0xC0300080, bytes(first_size + 4), ["_first", "_second"], False),
         (".text", 0x60500020, bytes(4), ["_use"], False, [(0, target, REL_DIR32)]),
@@ -706,6 +708,21 @@ class NativeBSSTests(unittest.TestCase):
             if name in offsets:
                 struct.pack_into("<IhH", raw, table + 18 * i + 8, offsets[name], 1, 0)
         return bytes(raw)
+
+    def test_techno_block_keeps_only_verified_common_storage_separate(self):
+        from native_bss import complete_block
+
+        raw = fixture(first_size=268, common=("_index", 4))
+        rows = [(0xB0EA30, 4, "_second"), (0xB0EA34, 268, "_first"), (0xB78824, 4, "_index")]
+        obj = CoffObject(complete_block(raw, rows, "techno.obj"))
+        symbols = {s.name: (s.section, s.value) for s in obj.symbols}
+        self.assertEqual(symbols["_index"], (0, 4))
+        self.assertEqual(symbols["_second"], (1, 0))
+        self.assertEqual(symbols["_first"], (1, 4))
+        self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
+        for extra in ((0xB78824, 8, "_index"), (0xB78824, 4, "_unknown")):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                complete_block(raw, rows[:2] + [extra], "techno.obj")
 
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
         from native_bss import complete_block
