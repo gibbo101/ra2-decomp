@@ -4340,6 +4340,7 @@ address,name,symbol,evidence
 0x00B04B70,CELL_NONE,src/radsite.cpp::_CELL_NONE,Matched initializer _$E34 in src/radsite.cpp initializes it; 2 references in 1 matched function agree
 0x00B04C90,LEPTONS_PER_PIXEL,src/reinf.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/reinf.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04C48,RAD_60,src/reinf.cpp::_RAD_60,Matched initializer _$E14 in src/reinf.cpp initializes it; 2 references in 2 matched functions agree
+0x00B04BF0,DAT_00B04BF0,src/rawfile.cpp::_DAT_00B04BF0,Inferred from link order. The 48 unreferenced bytes follow the aligned Game::IsReadingAudioFile slot at 0x00B04BEC and end at Reinf RAD_90. Original type and ownership unknown.
 0x00B04C20,RAD_90,src/reinf.cpp::_RAD_90,Matched initializer _$E17 in src/reinf.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04D18,LEPTONS_PER_PIXEL,src/restate.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E21 in src/restate.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04CD0,RAD_60,src/restate.cpp::_RAD_60,Matched initializer _$E30 in src/restate.cpp initializes it; 2 references in 2 matched functions agree
