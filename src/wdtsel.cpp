@@ -7,8 +7,8 @@
 #include "language\language.h"
 
 #include "ini.h"
-#include "wdttour.h"
 #include "wdtfaction.h"
+#include "wdttour.h"
 
 #include "_keyboar.h"
 #include "newmenu.h"

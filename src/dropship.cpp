@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "dropship.h"
+#include "conquer.h"
 #include "_keyboar.h"
 #include "ccrand.h"
 #include "geometry.h"
@@ -14,7 +15,6 @@
 #include "_zbuffer.h"
 #include "bsurface.h"
 #include "ccfile.h"
-#include "conquer.h"
 #include "dialog.h"
 #include "convert.h"
 #include "draw.h"
