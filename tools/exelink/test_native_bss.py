@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32, read_symbols
-from native_bss import block_entries, order_data_only, order_surface_storage, reorder, stage
+from native_bss import block_entries, reorder, stage
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
@@ -357,11 +357,11 @@ class NativeBSSTests(unittest.TestCase):
         return bytes(raw)
 
     def test_techno_block_keeps_only_verified_common_storage_separate(self):
-        from native_bss import complete_block
+        from native_bss import block_layouts, complete_block
 
         raw = fixture(first_size=268, common=("_index", 4))
         rows = [(0xB0EA30, 4, "_second"), (0xB0EA34, 268, "_first"), (0xB78824, 4, "_index")]
-        obj = CoffObject(complete_block(raw, rows, "techno.obj"))
+        obj = CoffObject(complete_block(raw, rows, "techno.obj", block_layouts()))
         symbols = {s.name: (s.section, s.value) for s in obj.symbols}
         self.assertEqual(symbols["_index"], (0, 4))
         self.assertEqual(symbols["_second"], (1, 0))
@@ -369,10 +369,10 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
         for extra in ((0xB78824, 8, "_index"), (0xB78824, 4, "_unknown")):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
-                complete_block(raw, rows[:2] + [extra], "techno.obj")
+                complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
 
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
-        from native_bss import complete_block
+        from native_bss import block_layouts, complete_block
 
         suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
         # (name, compiled offset, CD offset, mapped width)
@@ -396,7 +396,7 @@ class NativeBSSTests(unittest.TestCase):
         ]
         rows = [(0x008A0868 + off, size, n) for n, _, off, size in fields]
         raw = self.dialog_object(fields, 192)
-        result = complete_block(raw, rows, "dropship.obj")
+        result = complete_block(raw, rows, "dropship.obj", block_layouts())
         obj = CoffObject(result)
         expected = {n: off for n, _, off, _ in fields}
         self.assertEqual({s.name: s.value for s in obj.symbols if s.name in expected}, expected)
@@ -406,7 +406,7 @@ class NativeBSSTests(unittest.TestCase):
             address, _, name = rows[index]
             overlapping[index] = (address, 80, name)
             with self.assertRaises(ValueError):
-                complete_block(raw, overlapping, "dropship.obj")
+                complete_block(raw, overlapping, "dropship.obj", block_layouts())
 
     def test_dialog_overlap_requires_both_ninth_entry_stores(self):
         from native_bss import verify_dialog_stores
@@ -653,110 +653,6 @@ class NativeBSSTests(unittest.TestCase):
         for outlier in ((0x901000, 8, "_common"), (0x900006, 4, "_common"), (0x901000, 4, "_missing")):
             with self.subTest(outlier=outlier):
                 self.assertEqual(block_entries(raw, [*inside, outlier], extent), [])
-
-    def test_orders_a_standalone_definition_at_the_next_aligned_block(self):
-        with TemporaryDirectory() as directory:
-            stand = Path(directory) / "single.obj"
-            neighbour = Path(directory) / "next.obj"
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0300080, bytes(1), ["_flag"], False))
-            raw = bytearray(writer.build())
-            struct.pack_into("<I", raw, 40, 0)
-            stand.write_bytes(raw)
-            raw = bytearray(fixture())
-            struct.pack_into("<I", raw, 20 + 36, 0xC0400080)
-            neighbour.write_bytes(raw)
-
-            rows = [(0x900000, 1, "_flag", stand.name), (0x900008, 4, "_first", neighbour.name)]
-            self.assertEqual(order_data_only([neighbour, stand], rows), [stand, neighbour])
-            for misplaced in (
-                (0x900010, 4, "_first", neighbour.name),  # a hole larger than alignment
-                (0x900008, 4, "_second", neighbour.name),  # inside the next block
-                (0x900000, 4, "_first", neighbour.name),  # overlapping ownership
-            ):
-                with self.subTest(misplaced=misplaced):
-                    self.assertEqual(order_data_only([neighbour, stand], [rows[0], misplaced]),
-                                     [neighbour, stand])
-
-    def test_orders_depth_storage_only_when_both_sections_agree(self):
-        from native_bss import order_depth_storage
-        with TemporaryDirectory() as directory:
-            out = Path(directory)
-            depth = out / "_zbuffer.obj"
-            abstract = out / "abstract.obj"
-            pointer = "?DepthBuffer@@3PAVZBuffer@@A"
-            gradients = "?ZGradients@@3PAUZGradStruct@@A"
-            writer = ObjectWriter()
-            writer.sections.extend((
-                (".data", 0xC0300040, bytes(range(96)), [gradients], False),
-                (".bss", 0xC0300080, bytes(4), [pointer], False),
-            ))
-            depth.write_bytes(writer.build())
-            rows = [(".data", 0x817710, 96, gradients, "global", depth.name),
-                    (".data", 0x817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
-                    (".bss", 0x887644, 4, pointer, "bss", depth.name)]
-            mouse = out / "_xmouse.obj"
-            rows.extend([
-                (".bss", 0x887630, 16, "_RECT_NONE", "bss", mouse.name),
-                (".bss", 0x887640, 4, "?MouseCursor@@3PAVMouse@@A", "bss", mouse.name),
-                (".bss", 0x887648, 8, "_RAD_90", "bss", abstract.name),
-            ])
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0400080, bytes(128), ["_RAD_90"], False))
-            raw = writer.build()
-            abstract.write_bytes(raw)
-            retail = SimpleNamespace(fill=lambda va, size: bytes(range(size)))
-            objects = [mouse, abstract, depth]
-            result = order_depth_storage(objects, {"symbols": rows}, retail)
-            self.assertEqual(result, [mouse, depth, abstract])
-            self.assertEqual(abstract.read_bytes(), raw)
-            stale = rows[:3] + [(*rows[3][:-1], abstract.name)] + rows[4:]
-            self.assertEqual(order_depth_storage(objects, {"symbols": stale}, retail), objects)
-            for i in range(len(rows)):
-                placement = {"symbols": rows[:i] + rows[i+1:]}
-                self.assertEqual(order_depth_storage(objects, placement, retail), objects)
-            retail.fill = lambda va, size: bytes(size)
-            self.assertEqual(order_depth_storage(objects, {"symbols": rows}, retail), objects)
-
-    def test_orders_surface_after_the_verified_script_boundary(self):
-        with TemporaryDirectory() as directory:
-            surface = Path(directory) / "_surface.obj"
-            script = Path(directory) / "_script.obj"
-            source = Path(directory) / "_source.obj"
-            names = [f"_surface_{index}" for index in range(10)] + ["?TacticalMap@@3PAVTactical@@A"]
-            flag = "?HicolorFlag@@3_NA"
-            writer = ObjectWriter()
-            writer.sections.extend((
-                (".bss", 0xC0300080, bytes(44), names, False),
-                (".data", 0xC0100040, b"\1", [flag], False),
-            ))
-            raw = bytearray(writer.build())
-            table, = struct.unpack_from("<I", raw, 8)
-            for index, name, *_ in read_symbols(raw):
-                if name in names:
-                    struct.pack_into("<I", raw, table + 18 * index + 8, names.index(name) * 4)
-            surface.write_bytes(raw)
-
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0400080, bytes(132), ["_LEVEL_LEPTON_H"], False))
-            raw = bytearray(writer.build())
-            table, = struct.unpack_from("<I", raw, 8)
-            index, = [index for index, name, *_ in read_symbols(raw) if name == "_LEVEL_LEPTON_H"]
-            struct.pack_into("<I", raw, table + 18 * index + 8, 128)
-            script.write_bytes(raw)
-
-            writer = ObjectWriter()
-            writer.sections.append((".data", 0xC0300040, b"Air\0", ["_direction"], False))
-            source.write_bytes(writer.build())
-
-            rows = [(0x8872FC + i * 4, 4, name, surface.name) for i, name in enumerate(names)]
-            rows.append((0x8872F8, 4, "_LEVEL_LEPTON_H", script.name))
-            objects = [surface, script, source]
-            initialized = [(0x8175B0, 1, flag, surface.name)]
-            retail = type("Retail", (), {"fill": lambda self, start, size: b"\1"})()
-            self.assertEqual(order_surface_storage(objects, rows, initialized, retail), [script, source, surface])
-            self.assertEqual(order_surface_storage(objects, rows[1:], initialized, retail), objects)
-            self.assertEqual(order_surface_storage(objects, rows, [], retail), objects)
 
     def test_leaves_sections_referenced_through_the_section_symbol_untouched(self):
         raw = bytearray(fixture())
