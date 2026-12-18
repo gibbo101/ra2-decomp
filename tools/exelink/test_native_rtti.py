@@ -8,7 +8,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import READONLY_RUNS, descriptors, readonly_order, verified_order
+from native_rtti import descriptors, readonly_order, readonly_runs, readonly_symbols, verified_order
+
+
+def mapped_order(raw, obj, placement, earlier, read, owner):
+    anchors, runs = readonly_runs(placement)
+    if owner not in runs:
+        return []
+    (block, following), = runs[owner]
+    return readonly_order(raw, obj, readonly_symbols(obj), earlier, read, anchors, block, following)
 
 
 class SelectionRTTITests(unittest.TestCase):
@@ -153,9 +161,9 @@ class NativeRTTITests(unittest.TestCase):
             (".rdata", start + 4, 8, second, "rtti", owner),
         ]}
         read = lambda va, size: retail[va - start:va - start + size]
-        with patch.dict(READONLY_RUNS, {owner: (start, end, end, 4)}):
-            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
-            self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
+        placement["symbols"].append((".rdata", end, 4, "next", "global", "other.obj"))
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [2, 1])
+        self.assertEqual(mapped_order(raw, obj, placement, {first: b""}, read, owner), [])
 
     def test_readonly_run_requires_same_owner_and_first_definition(self):
         start = 0x7FA4B0
@@ -172,15 +180,15 @@ class NativeRTTITests(unittest.TestCase):
             (".rdata", start + 4, 8, second, "rtti", "animtype.obj"),
         ]}
         owner = "animtype.obj"
-        with patch.dict(READONLY_RUNS, {owner: (start, start + 12, start + 16, 8)}):
-            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
-            self.assertEqual(readonly_order(raw, obj, placement, {first: b""}, read, owner), [])
-            placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
-            self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+        placement["symbols"].append((".rdata", start + 16, 4, "next", "global", "other.obj"))
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [2, 1])
+        self.assertEqual(mapped_order(raw, obj, placement, {first: b""}, read, owner), [])
+        placement["symbols"][1] = (".rdata", start + 4, 8, second, "rtti", "other.obj")
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [])
 
     def test_house_readonly_records_require_the_complete_chain_and_matching_neighbor(self):
         owner = "house.obj"
-        start, end, following, alignment = READONLY_RUNS[owner]
+        start, end, following = 0x802808, 0x802EB4, 0x802EB8
         first, second = "??_R4HouseClass@@6BIHouse@@@", "??_R3HouseClass@@8"
         writer = ObjectWriter()
         size = end - start - 20
@@ -195,13 +203,16 @@ class NativeRTTITests(unittest.TestCase):
             (".rdata", start, 20, first, "rtti", owner),
             (".rdata", start + 20, size, second, "rtti", owner),
         ]}
-        self.assertEqual(alignment, 8)
-        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [2, 1])
+        placement["symbols"].append((".rdata", following, 4, "next", "global", "other.obj"))
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [2, 1])
         retail[16] ^= 4
-        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [])
         retail[16] ^= 4
         retail[-1] = 1
-        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [])
         retail[-1] = 0
+        placement["symbols"].append((".data", start + 0x1000, 4, second, "global", "other.obj"))
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [])
         placement["symbols"].pop()
-        self.assertEqual(readonly_order(raw, obj, placement, {}, read, owner), [])
+        placement["symbols"].pop()
+        self.assertEqual(mapped_order(raw, obj, placement, {}, read, owner), [])

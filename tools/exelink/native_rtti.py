@@ -2,45 +2,18 @@
 """Keep audited native RTTI runs in their original order."""
 
 from collections import defaultdict
+from itertools import groupby
 import struct
 
 import paths
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import CLASS_STATIC, COMDAT_ANY, REL_DIR32, SCN_LNK_COMDAT, read_symbols, section_alignment
+from coffgen import REL_DIR32, SCN_LNK_COMDAT, section_alignment
 from hybrid import Retail
-from native_comdats import code_signature, reorder
+from native_comdats import code_signature, reorder, selectable_sections
 
 
-# Complete spans of type descriptors in the CD link. Some runs are already
-# ordered in one compiler profile and need no staging there.
-READONLY_RUNS = {
-    "abstract.obj": (0x007FAF90, 0x007FB174, 0x007FB178, 8),
-    "astar.obj": (0x007FBC30, 0x007FBD5C, 0x007FBD60, 8),
-    "building.obj": (0x007FC248, 0x007FC56C, 0x007FC570, 8),
-    "ccini.obj": (0x007FCC78, 0x007FCFDC, 0x007FCFE0, 8),
-    "convert.obj": (0x007FD320, 0x007FF50C, 0x007FF510, 8),
-    "coopcamp.obj": (0x007FF510, 0x007FF5DC, 0x007FF5DC, 4),
-    "display.obj": (0x007FFC08, 0x007FFDCC, 0x007FFDD0, 8),
-    "dropship.obj": (0x008000C0, 0x00800224, 0x00800228, 8),
-    "fog.obj": (0x008006D0, 0x00800814, 0x00800818, 8),
-    "house.obj": (0x00802808, 0x00802EB4, 0x00802EB8, 8),
-    "houstype.obj": (0x00802EB8, 0x00803224, 0x00803228, 8),
-    "init.obj": (0x00803858, 0x00804764, 0x00804768, 8),
-    "isotype.obj": (0x00804A88, 0x00804C6C, 0x00804C70, 8),
-    "loaddlg.obj": (0x00805320, 0x008053FC, 0x00805400, 8),
-    "map.obj": (0x008054A0, 0x0080586C, 0x00805870, 8),
-    "mpcoop.obj": (0x00806108, 0x0080631C, 0x00806320, 8),
-    "mschoice.obj": (0x00806870, 0x00806BCC, 0x00806BCC, 4),
-    "multiplayer.obj": (0x00806ED8, 0x0080725C, 0x0080725C, 4),
-    "rules.obj": (0x00808A18, 0x00808CCC, 0x00808CD0, 8),
-    "waypoint.obj": (0x0080D430, 0x0080D60C, 0x0080D610, 8),
-    "wdtcampaign.obj": (0x0080D660, 0x0080D884, 0x0080D888, 8),
-    "wdtconflict.obj": (0x0080D8D0, 0x0080DBDC, 0x0080DBE0, 8),
-    "wdtmap.obj": (0x0080DDC0, 0x0080DF3C, 0x0080DF40, 8),
-    "wdtsel.obj": (0x0080E1A8, 0x0080E2CC, 0x0080E2D0, 8),
-    "wonline.obj": (0x0080E768, 0x0080E92C, 0x0080E930, 8),
-}
-
+# Writable type descriptors can be verified directly from the CD, even
+# without the hybrid placement map. The other RTTI records need that map.
 RUNS = {
     "astar.obj": (0x00818868, 0x008188AD),
     "base.obj": (0x008188B8, 0x0081898B),
@@ -132,12 +105,7 @@ def coopcamp_prefix(objects, read_retail):
 
 def descriptors(raw, obj):
     """Find ordinary type descriptors with one relocation to type_info."""
-    table, = struct.unpack_from("<I", raw, 8)
-    any_sections = {
-        number for index, name, value, number, storage, auxiliary in read_symbols(raw)
-        if number > 0 and name == ".data" and value == 0 and storage == CLASS_STATIC
-        and auxiliary == 1 and raw[table + 18 * index + 32] == COMDAT_ANY
-    }
+    any_sections = selectable_sections(raw, ".data")
     result = {}
     for symbol in obj.symbols:
         if (symbol.storage != STORAGE_EXTERNAL or symbol.value != 0 or symbol.section not in any_sections
@@ -151,7 +119,6 @@ def descriptors(raw, obj):
             continue
         result[symbol.name] = section
     return result
-
 
 
 def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail):
@@ -173,8 +140,9 @@ def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail)
         retail = next_retail + size
     return False
 
+
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
-                   following_alignment=1, trailing_strings=None, compiled_ends=(), accept_ordered=False):
+                   following_alignment=1, trailing_strings=None, compiled_ends=()):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -199,7 +167,7 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
                 return []
             position = rounded
     numbers = [section.number for section in order]
-    if len(set(numbers)) != len(numbers) or (not accept_ordered and numbers == sorted(numbers)):
+    if not numbers or len(set(numbers)) != len(numbers) or numbers == sorted(numbers):
         return []
     folded = {section.number for name, section in original.items()
               if earlier.get(name) == section.data}
@@ -235,28 +203,41 @@ def readonly_symbols(obj):
             and obj.sections[s.section - 1].name == ".rdata$r"}
 
 
-def readonly_order(raw, obj, placement, earlier, read_retail, owner):
-    """Verify one complete RTTI run and the identity of every pointer."""
-    start, end, following, following_alignment = READONLY_RUNS[owner]
-    selected = []
+def readonly_runs(placement):
+    """Index consecutive RTTI records by contributing object and retain the next boundary."""
     anchors = defaultdict(set)
-    for section, va, size, name, kind, compiled_in in placement["symbols"]:
+    records = []
+    for section, va, size, name, kind, owner in (placement or {}).get("symbols", ()):
         anchors[name].add(va)
-        if section == ".rdata" and start <= va < end:
-            if kind != "rtti" or compiled_in != owner:
-                return []
-            selected.append((va, size, name))
-    if not selected:
-        return []
+        if section == ".rdata" and size:
+            records.append((va, size, name, owner if kind == "rtti" else None))
+    runs = defaultdict(list)
+    records.sort(key=lambda row: row[0])
+    cursor = 0
+    for owner, items in groupby(records, key=lambda row: row[3]):
+        block = list(items)
+        previous_end = sum(records[cursor - 1][:2]) if cursor else 0
+        cursor += len(block)
+        if owner and len(block) > 1 and cursor < len(records) and block[0][0] >= previous_end:
+            runs[owner].append((block, records[cursor][0]))
+    return anchors, runs
 
-    symbol_table, = struct.unpack_from("<I", raw, 8)
-    plain = {n for i, name, value, n, storage, auxiliary in read_symbols(raw)
-             if n > 0 and name == ".rdata$r" and value == 0 and storage == CLASS_STATIC
-             and auxiliary == 1 and raw[symbol_table + 18 * i + 32] == COMDAT_ANY}
-    original = readonly_symbols(obj)
-    order = []
+
+def readonly_order(raw, obj, original, earlier, read_retail, anchors, selected, following):
+    """Verify a whole record run including its pointers, alignment and following boundary."""
+    start = selected[0][0]
+    end = selected[-1][0] + selected[-1][1]
+    if following not in (end, (end + 3) & ~3, (end + 7) & ~7):
+        return []
+    if any(anchors[name] != {va} for va, _, name, _ in selected):
+        return []
+    order = [original[name].number for _, _, name, _ in selected if name in original]
+    chosen = set(order)
+    if len(chosen) != len(selected) or order == sorted(order):
+        return []
+    plain = selectable_sections(raw, ".rdata$r")
     cursor = start
-    for va, size, name in sorted(selected):
+    for va, size, name, _ in selected:
         section = original.get(name)
         if (section is None or section.number not in plain or name in earlier
                 or len(section.data) != size):
@@ -273,17 +254,13 @@ def readonly_order(raw, obj, placement, earlier, read_retail, owner):
             target = obj.by_index[rel.symbol]
             value, = struct.unpack_from("<I", expected, rel.offset)
             addend, = struct.unpack_from("<I", actual, rel.offset)
-            if value - addend not in anchors[target.name]:
+            if anchors[target.name] != {value - addend}:
                 return []
             struct.pack_into("<I", actual, rel.offset, value)
         if actual != expected:
             return []
-        order.append(section.number)
         cursor = va + size
 
-    chosen = set(order)
-    if cursor != end or len(chosen) != len(order) or order == sorted(order):
-        return []
     copies = {section.number for name, section in original.items()
               if earlier.get(name) is not None and code_signature(obj, section) == earlier[name]}
     if any(section.name == ".rdata$r" and section.data and section.number not in chosen | copies
@@ -294,81 +271,51 @@ def readonly_order(raw, obj, placement, earlier, read_retail, owner):
         section = obj.sections[number - 1]
         alignment = section_alignment(raw, number)
         compiled = ((compiled + alignment - 1) & -alignment) + len(section.data)
-    aligned_end = (compiled + following_alignment - 1) & -following_alignment
-    if aligned_end != following or read_retail(cursor, following - cursor) != bytes(following - cursor):
+    if compiled != end or read_retail(end, following - end) != bytes(following - end):
         return []
     return order
 
 
+# Some modules contain a second run separated from the first by string literals.
+EXTRA_RUNS = {
+    "ccini.obj": (0x0081BF80, 0x0081BFE0, {"trailing_strings": 0x0081BFE0}),
+    "wdtconflict.obj": (0x00848368, 0x0084842A, {"trailing_strings": 0x008484D0}),
+    "mschoice.obj": (0x00830198, 0x008302CB, {"compiled_ends": (0x008302CC,)}),
+}
+
+
 def stage(objects, out, placement=None):
-    """Write staged object copies and preserve the link's first COMDAT definitions."""
+    """Order both kinds of RTTI together, keeping LINK's first definitions."""
     if not paths.RETAIL.is_file():
         return objects
-    retail = Retail(paths.RETAIL)
-    earlier = {}
-    readonly_earlier = {}
-    last_readonly = max((i for i, path in enumerate(objects) if path.name in READONLY_RUNS),
-                        default=-1) if placement else -1
+    read = Retail(paths.RETAIL).fill
+    anchors, runs = readonly_runs(placement)
+    earlier, readonly_earlier = {}, {}
     staged = []
-    for i, path in enumerate(objects):
+    for path in objects:
         raw = path.read_bytes()
         if b"??_R0" in raw:
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
-            if i <= last_readonly and path.name in READONLY_RUNS:
-                group = readonly_order(raw, obj, placement, readonly_earlier, retail.fill, path.name)
-                if group:
-                    changed = reorder(raw, obj, [group])
-                    if changed != raw:
-                        path = out / "ordered-rtti" / path.name
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_bytes(changed)
-                        raw, obj = changed, CoffObject(changed)
-                        found = descriptors(raw, obj)
-            if i < last_readonly:
-                for name, section in readonly_symbols(obj).items():
-                    if name not in readonly_earlier:
-                        readonly_earlier[name] = code_signature(obj, section)
-            if path.name in RUNS:
-                alignment = FOLLOWING_ALIGNMENTS.get(path.name, 1)
-                tail = STRING_BOUNDARIES.get(path.name)
-                candidates = found
-                if path.name == "coopcamp.obj" and not coopcamp_prefix(staged, retail.fill):
-                    candidates = {}
-                groups = []
-                if path.name == "ccini.obj":
-                    # Pipe and SHAPipe precede Straw and FileStraw. Either order
-                    # reaches the Digest literal at the same aligned boundary.
-                    streams = verified_order(raw, obj, found, earlier, 0x0081BF80, 0x0081BFE0,
-                                             retail.fill, trailing_strings=0x0081BFE0)
-                    if streams:
-                        groups.append(streams)
-                if path.name == "wdtconflict.obj":
-                    # Flag, base and value options precede the WDT strings.
-                    # Both orders reach the vector cursor at the same address.
-                    options = verified_order(raw, obj, found, earlier, 0x00848368, 0x0084842A,
-                                             retail.fill, trailing_strings=0x008484D0)
-                    if options:
-                        groups.append(options)
-                if path.name == "mschoice.obj":
-                    # The animation vectors precede the stage and sound vectors.
-                    # Both orders reach the aligned Sounds literal at 0x008302CC.
-                    vectors = verified_order(raw, obj, found, earlier, 0x00830198, 0x008302CB,
-                                             retail.fill, compiled_ends=(0x008302CC,))
-                    if vectors:
-                        groups.append(vectors)
-                group = verified_order(raw, obj, candidates, earlier, *RUNS[path.name], retail.fill,
-                                       following_alignment=alignment, trailing_strings=tail,
-                                       compiled_ends=COMPILED_ENDS.get(path.name, ()))
-                if group:
-                    groups.append(group)
-                if groups:
-                    changed = reorder(raw, obj, groups)
-                    if changed != raw:
-                        path = out / "ordered-rtti" / path.name
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_bytes(changed)
+            records = readonly_symbols(obj)
+            groups = [readonly_order(raw, obj, records, readonly_earlier, read, anchors, block, following)
+                      for block, following in runs.get(path.name, ())]
+            if path.name in EXTRA_RUNS:
+                start, end, options = EXTRA_RUNS[path.name]
+                groups.append(verified_order(raw, obj, found, earlier, start, end, read, **options))
+            if path.name in RUNS and (path.name != "coopcamp.obj" or coopcamp_prefix(staged, read)):
+                groups.append(verified_order(raw, obj, found, earlier, *RUNS[path.name], read,
+                                             following_alignment=FOLLOWING_ALIGNMENTS.get(path.name, 1),
+                                             trailing_strings=STRING_BOUNDARIES.get(path.name),
+                                             compiled_ends=COMPILED_ENDS.get(path.name, ())))
+            for name, section in records.items():
+                if name not in readonly_earlier:
+                    readonly_earlier[name] = code_signature(obj, section)
             for name, section in found.items():
                 earlier.setdefault(name, section.data)
+            if any(groups):
+                path = out / "ordered-rtti" / path.name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(reorder(raw, obj, [g for g in groups if g]))
         staged.append(path)
     return staged

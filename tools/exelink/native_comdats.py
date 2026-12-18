@@ -44,16 +44,20 @@ def code_signature(obj, section):
     return section.data, section.flags, relocs
 
 
+def selectable_sections(data, section_name):
+    """Section numbers marked IMAGE_COMDAT_SELECT_ANY in the COFF auxiliary record."""
+    table, = struct.unpack_from("<I", data, 8)
+    return {section for index, name, value, section, storage, auxiliary in read_symbols(data)
+            if section > 0 and name == section_name and value == 0 and storage == CLASS_STATIC
+            and auxiliary == 1 and data[table + 18 * index + 32] == COMDAT_ANY}
+
+
 def code_slots(data, obj, entries, text, base, earlier):
     definitions = defaultdict(list)
     for symbol in obj.symbols:
         if symbol.storage == STORAGE_EXTERNAL and symbol.section > 0 and symbol.value == 0:
             definitions[symbol.section].append(symbol.name)
-    table, = struct.unpack_from("<I", data, 8)
-    any_sections = {section for index, name, value, section, storage, auxiliary in read_symbols(data)
-                    if section > 0 and name == ".text" and value == 0 and storage == CLASS_STATIC
-                    and auxiliary == 1 and data[table + 18 * index + 32] == COMDAT_ANY}
-
+    any_sections = selectable_sections(data, ".text")
     parts, first_definitions = [], {}
     for section in obj.sections:
         if not section.is_code or not section.data:
