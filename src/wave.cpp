@@ -1352,7 +1352,7 @@ void WaveClass::Update_Wave(void)
 
 	if (Target != NULL && Source != NULL && WaveEC != (int)(1.0 / WaveStep) && Source->TarCom == Target) {
 		if (Type != 3) {
-			if ((Source->PositionCoord - Target->As_Coord()).Length() > CELL_LEPTON_DIAG * 6.0) {
+			if ((Source->PositionCoord - Target->As_Coord()).Length() > TILE_LEPTON_DIAG * 6.0) {
 				IsWaveActive = false;
 				ShouldEnd = true;
 			}

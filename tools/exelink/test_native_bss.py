@@ -64,45 +64,54 @@ class NativeBSSTests(unittest.TestCase):
 
         # Compiled offset, CD address and slot size, in compiler order.
         rows = [
-            (0x0, 0x8B40C8, 24), (0x18, 0x8B40E8, 24), (0x30, 0xA8ECD8, 8), (0x38, 0xA8EB20, 8),
-            (0x40, 0xA83DB0, 8), (0x48, 0x8B4108, 24), (0x60, 0x8B4120, 24), (0x78, 0x8B4168, 8),
-            (0x80, 0x8B41E0, 24), (0x98, 0xA83CD9, 3), (0xA0, 0x8B4138, 24), (0xB8, 0x8B4150, 24),
-            (0xD0, 0x8B40E0, 8), (0xD8, 0x8B4190, 24), (0xF0, 0x8B4178, 24), (0x108, 0x8B41A8, 24),
-            (0x120, 0x8B41C0, 8), (0x128, 0x8B41C8, 24), (0x140, 0x8B41F8, 1884176), (0x1CC150, 0xA80208, 24),
-            (0x1CC168, 0xA80228, 24), (0x1CC180, 0xA8E958, 8), (0x1CC188, 0xA802C8, 14736),
-            (0x1CFB18, 0xA83C58, 16), (0x1CFB28, 0xA83C68, 24), (0x1CFB40, 0xA83C80, 24),
-            (0x1CFB58, 0xA83C98, 24), (0x1CFB70, 0xA83CB8, 24), (0x1CFB88, 0xA83CD0, 4),
-            (0x1CFB90, 0xA83ED0, 29452), (0x1D6E9C, 0xA8ED78, 4), (0x1D6EA0, 0xA83CE0, 24),
-            (0x1D6EB8, 0xA83CF8, 24), (0x1D6ED0, 0xA83D10, 48), (0x1D6F00, 0xA8ED9C, 1), (0x1D6F08, 0xA83D50, 24),
-            (0x1D6F20, 0xA83D48, 1), (0x1D6F21, 0xA83D49, 3), (0x1D6F24, 0xA83D4C, 4), (0x1D6F28, 0xA83D68, 24),
-            (0x1D6F40, 0xA8E8C8, 8), (0x1D6F48, 0xA83D80, 24), (0x1D6F60, 0xA83D98, 24), (0x1D6F78, 0xA83E00, 24),
-            (0x1D6F90, 0xA83DC8, 24), (0x1D6FA8, 0xA83DE8, 24), (0x1D6FC0, 0xA80220, 8), (0x1D6FC8, 0xA83E18, 16),
-            (0x1D6FD8, 0xA83E30, 24), (0x1D6FF0, 0xA83CDC, 4), (0x1D6FF4, 0xA83E48, 128), (0x1D7074, 0xA83ECC, 4),
-            (0x1D7078, 0xA8B1DC, 4), (0x1D7080, 0xA8B1E0, 24), (0x1D7098, 0xA8ED64, 4), (0x1D709C, 0xA8B1F8, 4),
-            (0x1D70A0, 0xA8ED81, 3), (0x1D70A8, 0xA8EB58, 8), (0x1D70B0, 0xA8EAE4, 4), (0x1D70B8, 0xA8B200, 24),
-            (0x1D70D0, 0xA83DBC, 4), (0x1D70D8, 0xA8B218, 24), (0x1D70F0, 0xA8B230, 8),
-            (0x1D70F8, 0xA8B238, 12508), (0x1DA1D4, 0xA8E314, 4), (0x1DA1D8, 0xA8E318, 24),
-            (0x1DA1F0, 0xA8EC90, 4), (0x1DA1F8, 0xA8E330, 24), (0x1DA210, 0xA8E348, 24), (0x1DA228, 0xA8E360, 24),
-            (0x1DA240, 0xA8EC98, 8), (0x1DA248, 0xA8E378, 8), (0x1DA250, 0xA8E380, 16), (0x1DA260, 0xA83D40, 8),
-            (0x1DA268, 0xA8E390, 24), (0x1DA280, 0xA8E3A8, 1024), (0x1DA680, 0xA8E7A8, 4),
-            (0x1DA684, 0xA8E7AC, 4), (0x1DA688, 0xA83DC0, 8), (0x1DA690, 0xA8E7B0, 276), (0x1DA7A4, 0xA83DB8, 4),
-            (0x1DA7A8, 0xA8E8D0, 24), (0x1DA7C0, 0xA83EC8, 4), (0x1DA7C8, 0xA8E8E8, 112), (0x1DA838, 0xA8E960, 8),
-            (0x1DA840, 0xA8E968, 24), (0x1DA858, 0xA8E8C4, 4), (0x1DA860, 0xA8E988, 24), (0x1DA878, 0xA83CD4, 3),
-            (0x1DA87B, 0xA8E9A0, 1), (0x1DA87C, 0xA8E980, 4), (0x1DA880, 0xA8E9A8, 24), (0x1DA898, 0xA8E9C0, 176),
-            (0x1DA948, 0xA8EA70, 116), (0x1DA9C0, 0xA8EAE8, 24), (0x1DA9D8, 0xA8EB00, 24),
-            (0x1DA9F0, 0xA8EC68, 12), (0x1DA9FC, 0xA8ED8C, 4), (0x1DAA00, 0xA83DE0, 8), (0x1DAA08, 0xA8EB28, 24),
-            (0x1DAA20, 0xA8EB40, 24), (0x1DAA38, 0xA8EB60, 184), (0x1DAAF0, 0xA8EC18, 24),
-            (0x1DAB08, 0xA8EC30, 4), (0x1DAB0C, 0xA8EC34, 4), (0x1DAB10, 0xA8EC38, 24), (0x1DAB28, 0xA8EC50, 24),
-            (0x1DAB40, 0xA8EC74, 4), (0x1DAB48, 0xA8EC78, 24), (0x1DAB60, 0xA8EC94, 4), (0x1DAB68, 0xA8ECA0, 24),
-            (0x1DAB80, 0xA8ECB8, 24), (0x1DAB98, 0xA8ECD0, 1), (0x1DAB99, 0xA8EDDC, 4), (0x1DABA0, 0xA8ECE0, 72),
-            (0x1DABE8, 0xA8ED28, 24), (0x1DAC00, 0xA8ED40, 24), (0x1DAC18, 0xA8ED58, 4), (0x1DAC1C, 0xA8ED84, 4),
-            (0x1DAC20, 0xA8ED90, 1), (0x1DAC21, 0xA8ED80, 1), (0x1DAC24, 0xA8EDA0, 4),
-            (0x1DAC28, 0xA8ED6B, 1), (0x1DAC29, 0xA8ED5C, 1), (0x1DAC2C, 0xA8ED94, 4),
-            (0x1DAC30, 0xA8ED98, 4), (0x1DAC34, 0xA8ED63, 1), (0x1DAC35, 0xA8ED61, 1), (0x1DAC36, 0xA8ED74, 1),
-            (0x1DAC37, 0xA8ED72, 1), (0x1DAC38, 0xA8ED91, 3), (0x1DAC3C, 0xA8ED7C, 4), (0x1DAC40, 0xA8EDD8, 4),
+            (0x0, 0x8B40C8, 24), (0x18, 0x8B40E8, 24), (0x30, 0xA8ECD8, 8), (0x38, 0x8B4108, 24),
+            (0x50, 0x8B4120, 24), (0x68, 0x8B4168, 8), (0x70, 0x8B41E0, 24), (0x88, 0xA83CD9, 3),
+            (0x90, 0x8B4138, 24), (0xA8, 0x8B4150, 24), (0xC0, 0x8B40E0, 8), (0xC8, 0x8B4190, 24),
+            (0xE0, 0x8B4178, 24), (0xF8, 0x8B41A8, 24), (0x110, 0x8B41C0, 8), (0x118, 0x8B41C8, 24),
+            (0x130, 0x8B41F8, 1884176), (0x1CC140, 0xA80208, 24), (0x1CC158, 0xA80228, 24),
+            (0x1CC170, 0xA802C8, 14736), (0x1CFB00, 0xA83C58, 16), (0x1CFB10, 0xA83C68, 24),
+            (0x1CFB28, 0xA83C80, 24), (0x1CFB40, 0xA83C98, 24), (0x1CFB58, 0xA83CB8, 24),
+            (0x1CFB70, 0xA83CD0, 4), (0x1CFB78, 0xA83ED0, 29452), (0x1D6E84, 0xA8ED78, 4),
+            (0x1D6E88, 0xA83CE0, 24), (0x1D6EA0, 0xA83CF8, 24), (0x1D6EB8, 0xA83D40, 8),
+            (0x1D6EC0, 0xA83D10, 48), (0x1D6EF0, 0xA8ED9C, 1), (0x1D6EF8, 0xA83D50, 24),
+            (0x1D6F10, 0xA83D48, 1), (0x1D6F11, 0xA83D49, 3), (0x1D6F14, 0xA83D4C, 4),
+            (0x1D6F18, 0xA83D68, 24), (0x1D6F30, 0xA8E8C8, 8), (0x1D6F38, 0xA83D80, 24),
+            (0x1D6F50, 0xA83D98, 24), (0x1D6F68, 0xA83DB0, 8), (0x1D6F70, 0xA83E00, 24),
+            (0x1D6F88, 0xA83DC8, 24), (0x1D6FA0, 0xA83DE8, 24), (0x1D6FB8, 0xA80220, 8),
+            (0x1D6FC0, 0xA83E18, 16), (0x1D6FD0, 0xA83E30, 24), (0x1D6FE8, 0xA83CDC, 4),
+            (0x1D6FEC, 0xA83E48, 128), (0x1D706C, 0xA83ECC, 4), (0x1D7070, 0xA8B1DC, 4),
+            (0x1D7078, 0xA8B1E0, 24), (0x1D7090, 0xA8ED64, 4), (0x1D7094, 0xA8B1F8, 4),
+            (0x1D7098, 0xA8ED81, 1), (0x1D7099, 0xA8EAE4, 4), (0x1D70A0, 0xA8B200, 24),
+            (0x1D70B8, 0xA83DBC, 4), (0x1D70C0, 0xA83DE0, 8), (0x1D70C8, 0xA8B218, 24),
+            (0x1D70E0, 0xA8B230, 8), (0x1D70E8, 0xA8B238, 12508), (0x1DA1C4, 0xA8E314, 4),
+            (0x1DA1C8, 0xA8E318, 24), (0x1DA1E0, 0xA8EC90, 4), (0x1DA1E8, 0xA8E330, 24),
+            (0x1DA200, 0xA8E348, 24), (0x1DA218, 0xA8E360, 24), (0x1DA230, 0xA8E378, 8),
+            (0x1DA238, 0xA8E380, 16), (0x1DA248, 0xA8E390, 24), (0x1DA260, 0xA8E3A8, 1024),
+            (0x1DA660, 0xA8E7A8, 4), (0x1DA664, 0xA8E7AC, 4), (0x1DA668, 0xA83DC0, 8),
+            (0x1DA670, 0xA8E7B0, 276), (0x1DA784, 0xA83DB8, 4), (0x1DA788, 0xA8E8D0, 24),
+            (0x1DA7A0, 0xA8E958, 8), (0x1DA7A8, 0xA83EC8, 4), (0x1DA7B0, 0xA8E8E8, 112),
+            (0x1DA820, 0xA8E960, 8), (0x1DA828, 0xA8E968, 24), (0x1DA840, 0xA8E8C4, 4),
+            (0x1DA848, 0xA8E988, 24), (0x1DA860, 0xA83CD4, 5), (0x1DA868, 0xA8EB20, 8),
+            (0x1DA870, 0xA8E9A0, 1), (0x1DA871, 0xA8E980, 7), (0x1DA878, 0xA8E9A8, 24),
+            (0x1DA890, 0xA8E9C0, 176), (0x1DA940, 0xA8EA70, 116), (0x1DA9B8, 0xA8EAE8, 24),
+            (0x1DA9D0, 0xA8EB58, 8), (0x1DA9D8, 0xA8EB00, 24), (0x1DA9F0, 0xA8EC68, 12),
+            (0x1DA9FC, 0xA8ED8C, 4), (0x1DAA00, 0xA8EB28, 24), (0x1DAA18, 0xA8EB40, 24),
+            (0x1DAA30, 0xA8EB60, 184), (0x1DAAE8, 0xA8EC18, 24), (0x1DAB00, 0xA8EC30, 4),
+            (0x1DAB04, 0xA8EC34, 4), (0x1DAB08, 0xA8EC38, 24), (0x1DAB20, 0xA8EC50, 24),
+            (0x1DAB38, 0xA8EC74, 4), (0x1DAB40, 0xA8EC78, 24), (0x1DAB58, 0xA8EC94, 4),
+            (0x1DAB60, 0xA8ECA0, 24), (0x1DAB78, 0xA8ECB8, 24), (0x1DAB90, 0xA8ECD0, 1),
+            (0x1DAB91, 0xA8EDDC, 4), (0x1DAB98, 0xA8EC98, 8), (0x1DABA0, 0xA8ECE0, 72),
+            (0x1DABE8, 0xA8ED28, 24), (0x1DAC00, 0xA8ED40, 24), (0x1DAC18, 0xA8ED58, 4),
+            (0x1DAC1C, 0xA8ED84, 4), (0x1DAC20, 0xA8ED90, 1), (0x1DAC21, 0xA8ED80, 1),
+            (0x1DAC24, 0xA8EDA0, 4), (0x1DAC28, 0xA8ED6B, 1), (0x1DAC29, 0xA8ED5C, 1),
+            (0x1DAC2C, 0xA8ED94, 4), (0x1DAC30, 0xA8ED98, 4), (0x1DAC34, 0xA8ED63, 1),
+            (0x1DAC35, 0xA8ED61, 1), (0x1DAC36, 0xA8ED74, 1), (0x1DAC37, 0xA8ED72, 1),
+            (0x1DAC38, 0xA8ED91, 3), (0x1DAC3C, 0xA8ED7C, 4), (0x1DAC40, 0xA8EDD8, 4),
             (0x1DAC44, 0xA8ED5D, 1), (0x1DAC45, 0xA8ED9D, 1),
         ]
         names = {0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA"}
+        for va in (0xA83CD4, 0xA8E980):
+            names[va] = f"?DAT_{va:08X}@@3VRGBClass@@A"
         for va in (0x8B41C0, 0xA83D49, 0xA8ED64, 0xA8ED81, 0xA8E378, 0xA8EC74, 0xA8EDDC, 0xA8ED91):
             names[va] = f"?flag_{va:x}@@3_NA"
         slots = {names.get(va, f"_{va:x}"): (off, va, size) for off, va, size in rows}
@@ -129,7 +138,7 @@ class NativeBSSTests(unittest.TestCase):
             paths = [directory / (name + ".obj") for name in
                      ("nullmgr", "object", "objtype", "obscure", "options", "overlay",
                       "overtype", "ovrlight", "ownrdraw")]
-            for path, size in zip(paths, (None, 132, None, 0, 128, 212, 140, None, None)):
+            for path, size in zip(paths, (None, 132, None, 0, 124, 212, 140, None, None)):
                 if size is None:
                     continue
                 writer = ObjectWriter()
@@ -170,8 +179,10 @@ class NativeBSSTests(unittest.TestCase):
 
             # Only Keyboard and Warhead still require the paired change.
             offsets = [0] + list(range(32, 129, 8))
-            slots = {f"_entry{i}": (offset,) for i, offset in enumerate(offsets)}
-            paths[3].write_bytes(self.group_fixture(slots, 136))
+            compiled = offsets.copy()
+            compiled[1], compiled[2] = compiled[2], compiled[1]
+            slots = {f"_entry{i}": (offset,) for i, offset in enumerate(compiled)}
+            paths[3].write_bytes(self.group_fixture(slots, 132))
             widths = [32] + [8] * 12 + [4]
             by_owner["_warhead.obj"] = [(0x887480 + off, width, name)
                                          for off, width, name in zip(offsets, widths, slots)]
@@ -179,6 +190,11 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual([i for i, (before, after) in enumerate(zip(paths, staged)) if before != after], [0, 3])
             self.assertEqual(staged[0].read_bytes(), updated)
             self.assertEqual(len(CoffObject(staged[3].read_bytes()).sections[0].data), 132)
+
+            slots = {f"_entry{i}": (offset,) for i, offset in enumerate(offsets)}
+            paths[3].write_bytes(self.group_fixture(slots, 132))
+            direct = stage_keyboard_span(paths, root, by_owner)
+            self.assertEqual(direct, [staged[0], *paths[1:]])
 
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
@@ -199,7 +215,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
     def test_geometry_block_ends_at_the_next_contribution(self):
-        from native_bss import GEOMETRY_SLOTS, geometry_extent
+        from native_bss import GEOMETRY_SLOTS, geometry_extent, is_direct
 
         begin = 0x8B3E98
         offsets = [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]
@@ -209,10 +225,19 @@ class NativeBSSTests(unittest.TestCase):
         rows = [(begin + off, width, name) for off, (name, width) in zip(target, GEOMETRY_SLOTS)]
         bindings = {name: (va, width) for va, width, name in rows}
         starts = [va for va, _, _ in rows]
+        direct = self.dialog_object([(name, va - begin) for va, _, name in rows], 124)
+        self.assertTrue(is_direct(direct, rows))
+        self.assertFalse(is_direct(raw, rows))
+        self.assertFalse(is_direct(direct, rows[:-1]))
+        self.assertFalse(is_direct(direct, rows[:1] * 2 + rows[2:]))
         for distance in (124, 128):
             with self.subTest(distance=distance):
                 extent, keep = geometry_extent(rows[::-1], starts + [begin + distance])
-                result = reorder(raw, bindings, extent, keep_size=keep)
+                self.assertEqual(extent, (begin, begin + 124, 124))
+                self.assertFalse(keep)
+                self.assertEqual(reorder(direct, bindings, extent), direct)
+                # Also exercise compaction of an input with a trailing word.
+                result = reorder(raw, bindings, (begin, begin + 124, 128), keep_size=distance == 128)
                 obj = CoffObject(result)
                 self.assertEqual(len(obj.sections[0].data), distance)
                 self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
@@ -310,11 +335,11 @@ class NativeBSSTests(unittest.TestCase):
     def test_house_extent_leaves_only_alignment_after_cell_none(self):
         # The last dword in Base is no longer a definition in House.
         # Match the VC6 offsets to the CD order, including the final dword.
-        offsets = (56, 48, 96, 0, 112, 160, 168, 64, 40, 224, 216, 144, 228, 88, 32, 128, 200, 232, 136, 236, 120, 116)
+        offsets = (40, 32, 72, 0, 88, 96, 152, 48, 112, 212, 120, 128, 216, 144, 184, 192, 200, 220, 224, 232, 108, 104)
         widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4, 4)
-        names = {0: "_RAD_90", 2: "_RECT_NONE", 4: "_CELL_NONE", 5: "_CELL_LEPTON_DIAG", 21: "?DAT_00A8F040@@3HA"}
+        names = {0: "_RAD_90", 2: "_RECT_NONE", 4: "_CELL_NONE", 5: "_TILE_LEPTON_DIAG", 21: "?DAT_00A8F040@@3HA"}
         fields = [(names.get(i, f"_item{i}"), offset) for i, offset in enumerate(offsets)]
-        raw = self.dialog_object(fields, 240)
+        raw = self.dialog_object(fields, 236)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             obj = root / "house.obj"
@@ -377,25 +402,25 @@ class NativeBSSTests(unittest.TestCase):
         suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
         # (name, compiled offset, CD offset, mapped width)
         fields = [
-            ("_RAD_90", 16, 0, 8),
-            ("_?cost_text" + suffix, 156, 8, 32),
-            ("_RECT_NONE", 32, 40, 16),
-            ("_CELL_NONE", 48, 56, 8),
-            ("_CELL_LEPTON_DIAG", 88, 64, 8),
-            ("_RAD_60", 8, 72, 8),
-            ("_CELL_SLOPE_ANGLE", 144, 80, 8),
-            ("_?max_text" + suffix, 96, 88, 32),
-            ("_COORD_NONE", 72, 120, 16),
-            ("_CELL_DIAG_SLOPE_ANGLE", 24, 136, 8),
-            ("_RAD_45", 0, 144, 8),
-            ("_PIXELS_PER_LEPTON", 56, 152, 8),
+            ("_RAD_90", 0, 0, 8),
+            ("_?cost_text" + suffix, 144, 8, 32),
+            ("_RECT_NONE", 8, 40, 16),
+            ("_CELL_NONE", 24, 56, 8),
+            ("_TILE_LEPTON_DIAG", 32, 64, 8),
+            ("_ANG_60", 40, 72, 8),
+            ("_LEVEL_SLOPE_RADS", 48, 80, 8),
+            ("_?max_text" + suffix, 68, 88, 32),
+            ("_COORD_NONE", 56, 120, 12),
+            ("_CELL_DIAGONAL_INCLINE", 104, 136, 8),
+            ("_ANG45D", 112, 144, 8),
+            ("_MAP_PX_PER_LEPTON", 120, 152, 8),
             ("_CELL_CENTER_COORD", 128, 160, 12),
-            ("_BRIDGE_LEPTON_HEIGHT", 152, 172, 4),
-            ("_LEPTONS_PER_PIXEL", 64, 176, 8),
-            ("_LEVEL_LEPTON_H", 188, 184, 4),
+            ("_BRIDGE_LEPTON_HEIGHT", 140, 172, 4),
+            ("_PIXELS_TO_LEPTONS", 176, 176, 8),
+            ("_LEVEL_LEPTON_H", 184, 184, 4),
         ]
         rows = [(0x008A0868 + off, size, n) for n, _, off, size in fields]
-        raw = self.dialog_object(fields, 192)
+        raw = self.dialog_object(fields, 188)
         result = complete_block(raw, rows, "dropship.obj", block_layouts())
         obj = CoffObject(result)
         expected = {n: off for n, _, off, _ in fields}

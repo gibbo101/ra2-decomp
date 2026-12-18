@@ -34,15 +34,15 @@ def order(raw, entries):
             or {n: w for _, w, n in entries if n in commons} != commons):
         return raw
     bindings = {normal_name(n): (va, w) for va, w, n in entries if n not in commons}
-    if (len(bindings) != 232 or sum(w for _, w in bindings.values()) != 17927
+    if (len(bindings) != 232 or sum(w for _, w in bindings.values()) != 17930
             or bindings.get("?DAT_00B73680@@3HA") != (BEGIN, 4)
             or bindings.get("?g_ChanListQueue@@3V?$ArrayList@I@@A") != (0xB76520, 12)
             or bindings.get("?DAT_00B77E18@@3HA") != (0xB77E18, 4)
-            or bindings.get("?DAT_00B77E75@@3DA") != (0xB77E75, 3)
+            or bindings.get("?DAT_00B77E75@@3DA") != (0xB77E75, 2)
             or max(va + w for va, w in bindings.values()) != END - 4):
         return raw
     # The unreferenced OLE initializer occupies the slot after DAT_00B73A20.
     if OLE in bindings or any(obj.by_index[r.symbol].name == OLE for s in obj.sections for r in s.relocs):
         return raw
     bindings[OLE] = (0xB73A24, 4)
-    return reorder(raw, bindings, (BEGIN, END, 18028), GAPS)
+    return reorder(raw, bindings, (BEGIN, END, 18020), GAPS)

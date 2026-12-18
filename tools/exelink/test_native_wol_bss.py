@@ -21,7 +21,7 @@ class WolBssTests(unittest.TestCase):
             0xB765F8: (12, 4, 56, 56, 4), 0xB76680: (56, 4, 4, 512, 56) + (4,) * 7 + (64, 4, 4),
             0xB76960: (16, 12), 0xB76980: (16, 56, 248, 4, 4, 4), 0xB76AD0: (16, 12, 4, 3),
             0xB76AF4: (4, 8, 12, 4, 268, 4, 4, 512, 4, 12, 4, 4),
-            0xB76E40: (2368,) + (4,) * 7, 0xB777A0: (12,), 0xB777B0: (108,),
+            0xB76E40: (2368,) + (4,) * 7, 0xB777A0: (12,), 0xB777B0: (112,),
             0xB77820: (12, 4, 16, 128, 8, 4, 4, 4),
             0xB778D8: (16, 8, 4, 4, 4, 4, 12, 32, 4, 128, 12) + (4,) * 9 + (16, 4, 4, 12, 132, 4, 4, 4, 44, 4),
             0xB77AD0: (512, 4), 0xB77CD8: (8, 4, 4, 128, 4, 4, 4, 4),
@@ -44,14 +44,14 @@ class WolBssTests(unittest.TestCase):
         entries = []
         for va, widths in sorted(runs.items()):
             for width in widths:
-                size = {0xB76AF0: 4, 0xB77E75: 3}.get(va, width)
+                size = {0xB76AF0: 4, 0xB77E75: 2}.get(va, width)
                 entries.append((va, size, names.get(va, f"_field_{va:x}")))
                 va += size
         regular, commons = entries[:-4], entries[-4:]
         offsets = {OLE: 0}
         cursor = 4
         # Distribute the compiled block's padding at aligned boundaries.
-        padding = 18028 - cursor - sum(size for _, size, _ in regular)
+        padding = 18020 - cursor - sum(size for _, size, _ in regular)
         for _, size, name in regular:
             gap = -cursor % 8
             if size >= 8 and gap <= padding:
@@ -60,9 +60,9 @@ class WolBssTests(unittest.TestCase):
             offsets[name] = cursor
             cursor += size
 
-        self.assertEqual(cursor, 18028)
+        self.assertEqual(cursor, 18020)
         writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(18028), list(offsets), False))
+        writer.sections.append((".bss", 0xC0400080, bytes(18020), list(offsets), False))
         for _, size, name in commons:
             writer.add_common(name, size)
         readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(commons)]

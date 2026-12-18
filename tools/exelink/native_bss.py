@@ -41,18 +41,21 @@ def order_globals_storage(raw, entries):
         return raw
     offsets = {normal_name(s.name): s.value for s in obj.symbols
                if s.section == blocks[0].number and s.name != ".bss"}
+    # The inferred span of each three-byte RGB value can include alignment.
+    entries = [(va, 3 if name.endswith("@@3VRGBClass@@A") and width >= 3 else width, name)
+               for va, width, name in entries]
     slots = {va: (offsets.get(name), width) for va, width, name in entries}
     anchors = {
-        0x008B41F8: (0x140, 1884176), 0x00A802C8: (0x1CC188, 14736),
-        0x00A83C58: (0x1CFB18, 16), 0x00A83C68: (0x1CFB28, 24),
-        0x00A83C80: (0x1CFB40, 24), 0x00A83C98: (0x1CFB58, 24),
-        0x00A83CB8: (0x1CFB70, 24), 0x00A83CD0: (0x1CFB88, 4),
-        0x00A83ED0: (0x1CFB90, 29452), 0x00A8B238: (0x1D70F8, 12508),
-        0x00A8E7B0: (0x1DA690, 276), 0x00A8E9A8: (0x1DA880, 24),
-        0x00A8E9C0: (0x1DA898, 176), 0x00A8EA70: (0x1DA948, 116),
-        0x00A8EB60: (0x1DAA38, 184), 0x00A8ECE0: (0x1DABA0, 72),
+        0x008B41F8: (0x130, 1884176), 0x00A802C8: (0x1CC170, 14736),
+        0x00A83C58: (0x1CFB00, 16), 0x00A83C68: (0x1CFB10, 24),
+        0x00A83C80: (0x1CFB28, 24), 0x00A83C98: (0x1CFB40, 24),
+        0x00A83CB8: (0x1CFB58, 24), 0x00A83CD0: (0x1CFB70, 4),
+        0x00A83ED0: (0x1CFB78, 29452), 0x00A8B238: (0x1D70E8, 12508),
+        0x00A8E7B0: (0x1DA670, 276), 0x00A8E9A8: (0x1DA878, 24),
+        0x00A8E9C0: (0x1DA890, 176), 0x00A8EA70: (0x1DA940, 116),
+        0x00A8EB60: (0x1DAA30, 184), 0x00A8ECE0: (0x1DABA0, 72),
         0x00A8ED40: (0x1DAC00, 24), 0x00A8ED84: (0x1DAC1C, 4),
-        0x00A8E958: (0x1CC180, 8), 0x00A8EDD8: (0x1DAC40, 4),
+        0x00A8E958: (0x1DA7A0, 8), 0x00A8EDD8: (0x1DAC40, 4),
     }
     if (len(entries) != len(slots) or len(slots) != 135 or any(k is None for k, _ in slots.values())
             or any(slots.get(va) != pair for va, pair in anchors.items())
@@ -117,13 +120,13 @@ def independent_bss(raw, obj, sections):
 
 
 # Geometry-only modules share one sequence of CD slots, widths including alignment after
-# Cell and Coord. The last height ends at +124; in VC6 hash order the same span is 128 bytes.
+# Cell and Coord. The final height now ends at +124 in the native object too.
 GEOMETRY_SLOTS = (
-    ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
-    ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
-    ("_CELL_DIAG_SLOPE_ANGLE", 8), ("_RAD_45", 8), ("_PIXELS_PER_LEPTON", 8),
+    ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_TILE_LEPTON_DIAG", 8),
+    ("_ANG_60", 8), ("_LEVEL_SLOPE_RADS", 8), ("_COORD_NONE", 16),
+    ("_CELL_DIAGONAL_INCLINE", 8), ("_ANG45D", 8), ("_MAP_PX_PER_LEPTON", 8),
     ("_CELL_CENTER_COORD", 12), ("_BRIDGE_LEPTON_HEIGHT", 4),
-    ("_LEPTONS_PER_PIXEL", 8), ("_LEVEL_LEPTON_H", 4),
+    ("_PIXELS_TO_LEPTONS", 8), ("_LEVEL_LEPTON_H", 4),
 )
 
 
@@ -139,13 +142,12 @@ def geometry_extent(entries, starts):
         if entry != (cursor, width, name):
             return None
         cursor += width
-    # The four tight neighbours leave no room for VC6's trailing word.
-    # Keep both COFF size fields when the next block starts at +128.
+    # A following object can require four bytes of alignment.
     i = bisect_left(starts, cursor)
     if (i == len(starts) or starts[i] not in (cursor, begin + 128)
             or (i + 1 < len(starts) and starts[i + 1] == starts[i])):
         return None
-    return (begin, cursor, 128), starts[i] == begin + 128
+    return (begin, cursor, 124), False
 
 
 def block_start(bindings, reserved):
@@ -262,7 +264,7 @@ def order_keyboard_block(raw, owner, entries):
         return raw
     if section.flags != 0xC0400080:
         return raw
-    if owner == "_warhead.obj" and size == 136 and len(entries) == 14:
+    if owner == "_warhead.obj" and size == 132 and len(entries) == 14:
         return reorder(raw, bindings, (0x00887480, 0x00887504, size))
     return raw
 
@@ -275,8 +277,8 @@ def verify_dialog_span(objects, out):
     if (tuple(p.name for p in span) != owners
             or objects.index(span[-1]) - objects.index(span[0]) != len(owners) - 1):
         raise ValueError("incomplete retail dialog storage group")
-    for path, size in zip(span, (None, 132, None, 0, 128, 212, 140, None, None)):
-        if (size is None or path.name == "options.obj") and not path.is_relative_to(out / "retail-bss"):
+    for path, size in zip(span, (None, 132, None, 0, 124, 212, 140, None, None)):
+        if size is None and not path.is_relative_to(out / "retail-bss"):
             raise ValueError(f"unstaged dialog block in {path.name}")
         if size is None:
             continue
@@ -299,6 +301,9 @@ def stage_keyboard_span(objects, out, by_owner):
             raw = path.read_bytes()
             updated = order_keyboard_block(raw, path.name, by_owner.get(path.name, ()))
             if updated == raw:
+                if (path.name == "_warhead.obj" and is_direct(raw, by_owner.get(path.name, ()))
+                        and min(by_owner[path.name])[0] == 0x887480 and len(by_owner[path.name]) == 14):
+                    continue
                 return objects
             pending[path] = updated
     directory = out / "retail-keyboard"
@@ -409,6 +414,8 @@ REQUIRED = {name + ".obj" for name in (
 def complete_block(raw, entries, owner, layouts, retail=None):
     """Use placement widths except for typed objects followed by alignment."""
     extent, gaps = layouts[owner]
+    if owner == "wsproto.obj":
+        entries = typed_slots(entries)
     if owner == "techno.obj":
         entries = block_entries(raw, entries, extent)
     bindings = {}
@@ -425,9 +432,21 @@ def complete_block(raw, entries, owner, layouts, retail=None):
         bindings[name] = va, width
     image = retail.fill if owner == "gdlgsupp.obj" else None
     result = reorder(raw, bindings, extent, gaps, dialog_image=image)
-    if result == raw:
+    if result == raw and not (owner == "gscreen.obj" and is_direct(raw, entries)):
         raise ValueError(f"unrecognized BSS block in {owner}")
     return result
+
+
+def typed_slots(entries):
+    """Exclude trailing alignment from ordinary int and bool definitions."""
+    def width(name, span):
+        if name.endswith("@@3HA") and span >= 4:
+            return 4
+        if name.endswith("@@3_NA") and span >= 1:
+            return 1
+        return span
+
+    return [(va, width(name, span), name) for va, span, name in entries]
 
 
 def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, rows, symbols):
@@ -435,6 +454,8 @@ def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, row
     if extent and owner in ("logic.obj", "mainloop.obj", "scenario.obj"):
         entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
                    for va, width, name in entries]
+    if owner in ("worlddom.obj", "planmgr.obj"):
+        entries = typed_slots(entries)
     entries = block_entries(raw, entries, extent)
     bindings = {name: (va, width) for va, width, name in entries}
     if len(bindings) != len(entries) or len(entries) < 2:
@@ -452,6 +473,24 @@ def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, row
                 or any(k != "bss" and va < tail and va + w > begin for _, va, w, _, k, _ in symbols)):
             return raw
     return reorder(raw, bindings, extent, reserved, keep_size=keep_size)
+
+
+def is_direct(raw, entries):
+    """Accept an untouched block only when its storage and all offsets already agree."""
+    if not entries or any(w <= 0 for va, w, n in entries):
+        return False
+    obj = CoffObject(raw)
+    blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+    if len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8:
+        return False
+    floor = min(va for va, _, _ in entries)
+    end = max(va + w for va, w, _ in entries)
+    return (len({n for _, _, n in entries}) == len(entries)
+            and dense([(va - floor, w) for va, w, n in entries], end - floor, 8)
+            and floor % 8 == 0 and end - floor == len(blocks[0].data)
+            and sorted((t.value, normal_name(t.name)) for t in obj.symbols
+                       if t.section == blocks[0].number and t.name != ".bss")
+            == sorted((va - floor, n) for va, _, n in entries))
 
 
 def stage(objects, objdir, out, placement):
@@ -497,12 +536,15 @@ def stage(objects, objdir, out, placement):
             keep = False
             if not extent and (complete or owner != "abstract.obj"):
                 extent, keep = geometry_extent(entries, starts) or (None, False)
-            if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
+            if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 124):
                 raise ValueError("unrecognized Abstract geometry block")
             ordered = ordinary_block(raw, entries, owner, extent, gaps, complete and keep,
                                      retail, rows, placement["symbols"])
         if ordered == raw:
-            if owner in required:
+            if complete and owner in ("abstract.obj", "gscreen.obj", "options.obj"):
+                if not is_direct(raw, entries):
+                    raise ValueError(f"unrecognized direct BSS layout in {owner}")
+            elif owner in required:
                 raise ValueError(f"unrecognized BSS layout in {owner}")
             continue
         if owner == "wonline.obj" and complete:
@@ -527,7 +569,7 @@ def dialog_widths(raw, entries, retail):
     spans = {"?DAT_008B3F30@@3PAUGDNameEntry@@A": (0x8B3F30, 96, 108),
              "?DAT_008B3FC0@@3PAUGDLetterEntry@@A": (0x8B3FC0, 64, 64),
              "?DAT_008B4038@@3PAUGDColorEntry@@A": (0x8B4038, 96, 108)}
-    start, size = 0x4E3110, 416
+    start, size = 0x4E3110, 412
     if len(block.data) != size or any(entries.get(n) != (v, w) for n, (v, w, _) in spans.items()):
         raise ValueError("unexpected gdlgsupp buffer inventory")
     by_id = {s.index: s for s in obj.coff.symbols}
@@ -535,8 +577,8 @@ def dialog_widths(raw, entries, retail):
                 if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in spans}
     aliases = {n: (v, w) for n, (v, w) in entries.items()
                if any(a < v < a + width for a, _, width in spans.values())}
-    if (aliases != {"_RECT_NONE": (0x8B3F90, 16), "_RAD_45": (0x8B4098, 8),
-                    "_PIXELS_PER_LEPTON": (0x8B40A0, 8)}
+    if (aliases != {"_RECT_NONE": (0x8B3F90, 16), "_ANG45D": (0x8B4098, 8),
+                    "_MAP_PX_PER_LEPTON": (0x8B40A0, 8)}
             or not aliases.keys() <= set(geometry.values()) or len(geometry) != 14
             or any(by_id[i].storage != CLASS_STATIC for i in geometry)):
         raise ValueError("unexpected gdlgsupp startup definitions")
