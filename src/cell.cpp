@@ -1383,6 +1383,13 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 	return(ok);
 }
 
+// Cached by Draw_Shroud_Or_Fog_Shape in ra2asm/cell.asm.
+extern "C" {
+	bool CellShroudShapesLoaded = false;
+	SHPStruct const * CellShadowShapes = NULL;
+	SHPStruct const * CellFogShapes = NULL;
+}
+
 // FUNCTION: GAMEMD 0x0047F250
 void CellClass::Draw_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect, int shapenum)
 {

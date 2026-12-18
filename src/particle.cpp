@@ -524,7 +524,7 @@ void ParticleClass::Smoke_Motion_AI(void)
 // FUNCTION: GAMEMD 0x0062D3F0
 void ParticleClass::Gas_Motion_AI(void)
 {
-	static const double _level_scale = 2.5;
+	const double _level_scale = 2.5;
 
 	Coord coord = PositionCoord;
 	Coord previous_coord = coord;
