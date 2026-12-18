@@ -34,7 +34,7 @@ def dense(ranges, size, alignment, exact_padding=False):
 
 def order_globals_storage(raw, entries):
     """Restore the queue and scenario runs in the existing Globals contribution."""
-    size = 0x1DAC46
+    size = 0x1DAC78
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
@@ -52,9 +52,11 @@ def order_globals_storage(raw, entries):
         0x00A8E9C0: (0x1DA898, 176), 0x00A8EA70: (0x1DA948, 116),
         0x00A8EB60: (0x1DAA38, 184), 0x00A8ECE0: (0x1DABA0, 72),
         0x00A8ED40: (0x1DAC00, 24), 0x00A8ED84: (0x1DAC1C, 4),
-        0x00A8E958: (0x1CC180, 8), 0x00A8EDD8: (0x1DAC40, 4),
+        0x00A8E958: (0x1CC180, 8), 0x00A8EDA0: (0x1DAC3C, 4),
+        0x00A8EDA4: (0x1DAC40, 4), 0x00A8EDA8: (0x1DAC44, 40), 0x00A8EDD0: (0x1DAC6C, 4),
+        0x00A8EDD4: (0x1DAC70, 4), 0x00A8EDD8: (0x1DAC74, 4),
     }
-    if (len(entries) != len(slots) or len(slots) != 135 or any(k is None for k, _ in slots.values())
+    if (len(entries) != len(slots) or len(slots) != 139 or any(k is None for k, _ in slots.values())
             or any(slots.get(va) != pair for va, pair in anchors.items())
             or not dense(slots.values(), size, 8, exact_padding=True)):
         return raw
@@ -66,7 +68,7 @@ def order_globals_storage(raw, entries):
     spans = ((0x8B4100, 0x8B4108), (0x8B4170, 0x8B4178), (0xA80240, 0xA802C8), (0xA83CB0, 0xA83CB8),
              (0xA83CD7, 0xA83CD9), (0xA83E28, 0xA83E30), (0xA8EB18, 0xA8EB20),
              (0xA8ED5E, 0xA8ED61), (0xA8ED62, 0xA8ED63), (0xA8ED65, 0xA8ED6B),
-             (0xA8ED6C, 0xA8ED72), (0xA8ED88, 0xA8ED8C), (0xA8EDA4, 0xA8EDD8))
+             (0xA8ED6C, 0xA8ED72), (0xA8ED88, 0xA8ED8C))
     return reorder(raw, bindings, (0x008B40C8, 0x00A8EDDD, size), spans)
 
 

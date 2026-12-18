@@ -49,7 +49,6 @@ bool GameActive;
 bool GameInFocus = false;
 bool DAT_00A8ED81;
 
-SpecialDialogType SpecialDialog = SDLG_NONE;
 bool TacticalActive;
 bool UserInputLocked;
 
@@ -1550,7 +1549,6 @@ int LParam;
 int MapTriggerID;
 int NewINIFormat = 0;
 int NewMaxAheadFrame1;
-int ReadyToQuit = 0;
 int SpareTicks;
 int TargetScan;
 
@@ -1569,6 +1567,15 @@ bool ScoresPresent;
 int DAT_00A8EC90;
 
 bool drag_select_aborted = false;
+
+SpecialDialogType SpecialDialog = SDLG_NONE;
+
+int LogLevel = 0;
+unsigned int LogLevelTime[MAX_LOG_LEVEL] = { 0 };
+unsigned int LogLastTime = 0;
+bool LogDump_Print = false;
+
+int ReadyToQuit = 0;
 
 bool DAT_00A8ED64;
 

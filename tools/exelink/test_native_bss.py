@@ -96,18 +96,20 @@ class NativeBSSTests(unittest.TestCase):
             (0x1DAB40, 0xA8EC74, 4), (0x1DAB48, 0xA8EC78, 24), (0x1DAB60, 0xA8EC94, 4), (0x1DAB68, 0xA8ECA0, 24),
             (0x1DAB80, 0xA8ECB8, 24), (0x1DAB98, 0xA8ECD0, 1), (0x1DAB99, 0xA8EDDC, 4), (0x1DABA0, 0xA8ECE0, 72),
             (0x1DABE8, 0xA8ED28, 24), (0x1DAC00, 0xA8ED40, 24), (0x1DAC18, 0xA8ED58, 4), (0x1DAC1C, 0xA8ED84, 4),
-            (0x1DAC20, 0xA8ED90, 1), (0x1DAC21, 0xA8ED80, 1), (0x1DAC24, 0xA8EDA0, 4),
-            (0x1DAC28, 0xA8ED6B, 1), (0x1DAC29, 0xA8ED5C, 1), (0x1DAC2C, 0xA8ED94, 4),
-            (0x1DAC30, 0xA8ED98, 4), (0x1DAC34, 0xA8ED63, 1), (0x1DAC35, 0xA8ED61, 1), (0x1DAC36, 0xA8ED74, 1),
-            (0x1DAC37, 0xA8ED72, 1), (0x1DAC38, 0xA8ED91, 3), (0x1DAC3C, 0xA8ED7C, 4), (0x1DAC40, 0xA8EDD8, 4),
-            (0x1DAC44, 0xA8ED5D, 1), (0x1DAC45, 0xA8ED9D, 1),
+            (0x1DAC20, 0xA8ED90, 1), (0x1DAC21, 0xA8ED80, 1), (0x1DAC22, 0xA8ED6B, 1), (0x1DAC23, 0xA8ED5C, 1),
+            (0x1DAC24, 0xA8ED94, 4), (0x1DAC28, 0xA8ED98, 4), (0x1DAC2C, 0xA8ED63, 1),
+            (0x1DAC2D, 0xA8ED61, 1), (0x1DAC2E, 0xA8ED74, 1), (0x1DAC2F, 0xA8ED72, 1),
+            (0x1DAC30, 0xA8ED91, 3), (0x1DAC34, 0xA8ED7C, 4), (0x1DAC38, 0xA8ED5D, 1),
+            (0x1DAC39, 0xA8ED9D, 3), (0x1DAC3C, 0xA8EDA0, 4), (0x1DAC40, 0xA8EDA4, 4),
+            (0x1DAC44, 0xA8EDA8, 40), (0x1DAC6C, 0xA8EDD0, 4), (0x1DAC70, 0xA8EDD4, 4),
+            (0x1DAC74, 0xA8EDD8, 4),
         ]
         names = {0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA"}
-        for va in (0x8B41C0, 0xA83D49, 0xA8ED64, 0xA8ED81, 0xA8E378, 0xA8EC74, 0xA8EDDC, 0xA8ED91):
+        for va in (0x8B41C0, 0xA83D49, 0xA8ED64, 0xA8ED81, 0xA8E378, 0xA8EC74, 0xA8EDDC, 0xA8ED91, 0xA8ED9D, 0xA8EDD4):
             names[va] = f"?flag_{va:x}@@3_NA"
         slots = {names.get(va, f"_{va:x}"): (off, va, size) for off, va, size in rows}
         entries = [(va, size, name) for name, (_, va, size) in slots.items()]
-        raw = self.group_fixture(slots, 0x1DAC46)
+        raw = self.group_fixture(slots, 0x1DAC78)
         ordered = order_globals_storage(raw, entries)
         combined = CoffObject(ordered)
         self.assertEqual(len(combined.sections[0].data), 0xA8EDDD - 0x8B40C8)
@@ -115,7 +117,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(offsets, {va: va - 0x8B40C8 for _, va, _ in slots.values()})
         self.assertEqual(order_globals_storage(ordered, entries), ordered)
         self.assertEqual(order_globals_storage(raw, entries[:-1]), raw)
-        for target in (0xA83C58, 0xA83C98, 0xA83CB8, 0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40):
+        for target in (0xA83C58, 0xA83C98, 0xA83CB8, 0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40, 0xA8EDA8):
             bad = [(va, size - 4 if va == target else size, name) for va, size, name in entries]
             self.assertEqual(order_globals_storage(raw, bad), raw)
 
