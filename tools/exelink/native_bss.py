@@ -124,8 +124,8 @@ def independent_bss(raw, obj, sections):
     return {}
 
 
-# Geometry-only modules share one sequence of CD slots, widths including alignment after
-# Cell and Coord. The last height ends at +124; in VC6 hash order the same span is 128 bytes.
+# Relative CD order. In geometry-only blocks these widths include the alignment
+# after Cell and Coord. Other modules may place globals between the constants.
 GEOMETRY_SLOTS = (
     ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
     ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
@@ -137,23 +137,40 @@ GEOMETRY_SLOTS = (
 
 def geometry_extent(entries, starts):
     """Recognize the complete geometry block at its verified placement."""
-    if len(entries) != len(GEOMETRY_SLOTS):
+    if len(entries) < len(GEOMETRY_SLOTS):
         return None
     slots = sorted(entries)
-    begin = cursor = slots[0][0]
-    if begin % 8:
+    begin = slots[0][0]
+    end = slots[-1][0] + slots[-1][1]
+    if begin % 8 or end % 8 != 4:
         return None
-    for entry, (name, width) in zip(slots, GEOMETRY_SLOTS):
-        if entry != (cursor, width, name):
+    i = bisect_left(starts, end)
+    if i == len(starts) or (i + 1 < len(starts) and starts[i + 1] == starts[i]):
+        return None
+
+    if len(slots) == len(GEOMETRY_SLOTS):
+        # Four tight neighbours leave no room for VC6's trailing word.
+        cursor = begin
+        for entry, (name, width) in zip(slots, GEOMETRY_SLOTS):
+            if entry != (cursor, width, name):
+                return None
+            cursor += width
+        if starts[i] not in (end, end + 4):
             return None
-        cursor += width
-    # The four tight neighbours leave no room for VC6's trailing word.
-    # Keep both COFF size fields when the next block starts at +128.
-    i = bisect_left(starts, cursor)
-    if (i == len(starts) or starts[i] not in (cursor, begin + 128)
-            or (i + 1 < len(starts) and starts[i + 1] == starts[i])):
-        return None
-    return (begin, cursor, 128), starts[i] == begin + 128
+    else:
+        # Mixed blocks qualify only in place. reorder checks both dense
+        # layouts and requires the COFF length to reach this exact boundary.
+        widths = dict(GEOMETRY_SLOTS)
+        geometry = [(va, w, n) for va, w, n in slots if n in widths]
+        if starts[i] != end + 4 or [n for _, _, n in geometry] != list(widths):
+            return None
+        # Placement may count the alignment word following a Cell or Coord.
+        variable = {"_CELL_NONE": (4, 8), "_COORD_NONE": (12, 16), "_CELL_CENTER_COORD": (12, 16)}
+        for va, width, name in geometry:
+            alignment = 8 if widths[name] == 8 and name != "_CELL_NONE" else 4
+            if va % alignment or width not in variable.get(name, (widths[name],)):
+                return None
+    return (begin, end, end + 4 - begin), starts[i] == end + 4
 
 
 def block_start(bindings, reserved):
@@ -283,8 +300,9 @@ def verify_dialog_span(objects, out):
     if (tuple(p.name for p in span) != owners
             or objects.index(span[-1]) - objects.index(span[0]) != len(owners) - 1):
         raise ValueError("incomplete retail dialog storage group")
-    for path, size in zip(span, (None, 132, None, 0, 128, 212, 140, None, None)):
-        if (size is None or path.name == "options.obj") and not path.is_relative_to(out / "retail-bss"):
+    for path, size in zip(span, (None, 136, None, 0, 128, 216, 140, None, None)):
+        if ((size is None or path.name in ("object.obj", "options.obj", "overlay.obj"))
+                and not path.is_relative_to(out / "retail-bss")):
             raise ValueError(f"unstaged dialog block in {path.name}")
         if size is None:
             continue
