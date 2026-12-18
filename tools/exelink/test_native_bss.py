@@ -141,7 +141,7 @@ class NativeBSSTests(unittest.TestCase):
             paths = [directory / (name + ".obj") for name in
                      ("nullmgr", "object", "objtype", "obscure", "options", "overlay",
                       "overtype", "ovrlight", "ownrdraw")]
-            for path, size in zip(paths, (None, 132, None, 0, 128, 212, 140, None, None)):
+            for path, size in zip(paths, (None, 136, None, 0, 128, 216, 140, None, None)):
                 if size is None:
                     continue
                 writer = ObjectWriter()
@@ -149,6 +149,7 @@ class NativeBSSTests(unittest.TestCase):
                 path.write_bytes(writer.build())
             verify_dialog_span(paths, root)
             for altered in (paths[1:], paths + paths[:1], [root / paths[0].name, *paths[1:]],
+                            [paths[0], root / "object.obj", *paths[2:]],
                             paths[:4] + [root / "extra.obj"] + paths[4:]):
                 with self.assertRaises(ValueError):
                     verify_dialog_span(altered, root)
@@ -211,7 +212,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
     def test_geometry_block_ends_at_the_next_contribution(self):
-        from native_bss import GEOMETRY_SLOTS, geometry_extent
+        from native_bss import GEOMETRY_SLOTS, checked_reorder, geometry_extent
 
         begin = 0x8B3E98
         offsets = [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]
@@ -231,11 +232,54 @@ class NativeBSSTests(unittest.TestCase):
                 self.assertEqual({s.name: s.value for s in obj.symbols if s.name in bindings},
                                  {name: va - begin for name, (va, _) in bindings.items()})
 
+        # An aligned neighbour accepts either native length. An unverified
+        # input must remain distinguishable from an already ordered one.
+        extent, keep = geometry_extent(rows, starts + [begin + 128])
+        ordered = [(name, va - begin) for va, _, name in rows]
+        for size in (124, 128):
+            original = self.dialog_object(ordered, size)
+            self.assertIs(checked_reorder(original, bindings, extent, (), keep_size=keep), original)
+            corrupt = bytearray(original)
+            table, = struct.unpack_from("<I", original, 8)
+            section = next(i for i, name, *_ in read_symbols(original) if name == ".bss")
+            struct.pack_into("<I", corrupt, table + 18 * (section + 1), size + 4)
+            self.assertIsNone(checked_reorder(bytes(corrupt), bindings, extent, (), keep_size=keep))
+        for bad in (self.dialog_object(ordered, 132), self.dialog_object(ordered[:-1], 124)):
+            self.assertIsNone(checked_reorder(bad, bindings, extent, (), keep_size=True))
+
         for tail in ([], [125], [126, 128], [128, 128], [132]):
             self.assertIsNone(geometry_extent(rows, starts + [begin + x for x in tail]))
         for bad in (rows[:-1], rows + rows[:1], [(begin, 8, "_other")] + rows[1:],
                     [(begin, 4, "_RAD_90")] + rows[1:], [(begin + 4, 8, "_RAD_90")] + rows[1:]):
             self.assertIsNone(geometry_extent(bad, starts + [begin + 128]))
+
+    def test_mixed_geometry_preserves_both_coff_lengths_only_at_an_aligned_boundary(self):
+        from native_bss import GEOMETRY_SLOTS, geometry_extent
+
+        begin = 0x87E8B0
+        # AStar's search object sits between RAD_90 and RECT_NONE in the CD.
+        fields = [("_search", 0)] + [(name, 3200 + off) for (name, _), off in zip(
+            GEOMETRY_SLOTS, [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124])]
+        raw = self.dialog_object(fields, 3328)
+        rows = [(begin + 8, 3200, "_search")]
+        for off, (name, width) in zip([0, 8, 24, 32, 40, 48, 56, 72, 80, 88, 96, 108, 112, 120],
+                                      GEOMETRY_SLOTS):
+            rows.append((begin + off + (3200 if off else 0), width, name))
+        starts = sorted(va for va, _, _ in rows)
+        boundary = begin + 3328
+        extent, keep = geometry_extent(rows, starts + [boundary])
+        self.assertTrue(keep)
+        bindings = {name: (va, width) for va, width, name in rows}
+        result = reorder(raw, bindings, extent, keep_size=keep)
+        self.assertNotEqual(raw, result)
+        self.assertEqual(result, self.dialog_object([(n, bindings[n][0] - begin) for n, _ in fields], 3328))
+        wrong_size = self.dialog_object(fields, 3332)
+        self.assertEqual(reorder(wrong_size, bindings, extent, keep_size=keep), wrong_size)
+        for tail in ([], [boundary - 4], [boundary, boundary], [boundary + 8]):
+            self.assertIsNone(geometry_extent(rows, starts + tail))
+        for name in ("_RECT_NONE", "_unknown"):
+            bad = rows[:1] + [(begin, 8, name)] + rows[2:]
+            self.assertIsNone(geometry_extent(bad, starts + [boundary]))
 
     def test_abstract_type_literal_occupies_a_four_byte_slot_only_at_the_cd_boundary(self):
         from native_bss import WIDE_EMPTY
@@ -324,7 +368,11 @@ class NativeBSSTests(unittest.TestCase):
         # Match the VC6 offsets to the CD order, including the final dword.
         offsets = (56, 48, 96, 0, 112, 160, 168, 64, 40, 224, 216, 144, 228, 88, 32, 128, 200, 232, 136, 236, 120, 116)
         widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4, 4)
-        names = {0: "_RAD_90", 2: "_RECT_NONE", 4: "_CELL_NONE", 5: "_CELL_LEPTON_DIAG", 21: "?DAT_00A8F040@@3HA"}
+        from native_bss import GEOMETRY_SLOTS
+
+        positions = (0, 2, 4, 5, 8, 10, 11, 13, 14, 15, 16, 17, 18, 19)
+        names = {i: name for i, (name, _) in zip(positions, GEOMETRY_SLOTS)}
+        names[21] = "?DAT_00A8F040@@3HA"
         fields = [(names.get(i, f"_item{i}"), offset) for i, offset in enumerate(offsets)]
         raw = self.dialog_object(fields, 240)
         with TemporaryDirectory() as tmp:
@@ -334,6 +382,7 @@ class NativeBSSTests(unittest.TestCase):
             paths = SimpleNamespace(ROOT=Path(__file__).resolve().parents[2], RETAIL=obj, TOTALS=obj)
             image = SimpleNamespace(by_name={".data": (0x00810000, 0x400000, 0, 0x70000)})
             symbols = [(".data", 0x0089C374, 4, "?UnusedHouse@@3PAVHouseClass@@A", "bss", "base.obj")]
+            symbols.insert(0, (".data", 0x00A8F048, 8, "_next", "bss", "next.obj"))
             cursor = 0x00A8EF58
             for (name, _), width in zip(fields, widths):
                 if width % 8 == 0:
@@ -345,7 +394,7 @@ class NativeBSSTests(unittest.TestCase):
                 fixed = CoffObject(result.read_bytes())
                 self.assertEqual(len(fixed.sections[0].data), 236)
                 self.assertEqual({s.name: s.value for s in fixed.symbols if s.section == 1 and s.name != ".bss"},
-                                 {name: va - 0x00A8EF58 for _, va, _, name, _, _ in symbols[1:]})
+                                 {name: va - 0x00A8EF58 for _, va, _, name, _, _ in symbols[2:]})
                 self.assertEqual(fixed.sections[1], CoffObject(raw).sections[1])
                 self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols[:-1]}), [obj])
                 symbols.append((".data", 0x00A8EF9C, 4, "_other", "bss", "other.obj"))
