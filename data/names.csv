@@ -1068,6 +1068,10 @@ address,name,symbol,evidence
 0x00A8E8C8,TibSunFactory,?TibSunFactory@@3VTiberianSunClassFactory@@A,The TibSunFactory initializer at 0x004E7CE0 (src/globals.cpp) stores TiberianSunClassFactory vtable 0x007EA564 at this address; src/globals.cpp declares the object with that class.
 0x00A8E960,Special,?Special@@3VSpecialClass@@A,Choose_Side at 0x00539320 (src/intro.cpp) tests Special.IsFromInstall in this object. PregameSetup at 0x005E7460 (src/netshare.cpp) independently reads it at 0x005E74B0 and writes it at 0x005E74D4.
 0x00A8ED63,Debug_IngameModeChange,?Debug_IngameModeChange@@3_NA,OptionsClass::Load_Settings at 0x005FA620 (src/options.cpp) reads Debug_IngameModeChange at 0x005FA972 and writes the resulting option at 0x005FA990; both native operands reference this byte.
+0x00A8EDA4,LogLevel,?LogLevel@@3HA,Inferred from TibSun globals.cpp. Its timing globals fill the 52 bytes between SpecialDialog and ReadyToQuit in declaration order with VC6 alignment.
+0x00A8EDA8,LogLevelTime,?LogLevelTime@@3PAIA,Inferred from the TibSun timing globals. MAX_LOG_LEVEL is 10 and the unsigned int array occupies 40 bytes.
+0x00A8EDD0,LogLastTime,?LogLastTime@@3IA,Inferred from the unsigned int following LogLevelTime in TibSun globals.cpp.
+0x00A8EDD4,LogDump_Print,?LogDump_Print@@3_NA,Inferred from the final timing flag in TibSun globals.cpp. Three alignment bytes precede ReadyToQuit at 0x00A8EDD8.
 0x00A8EDD8,ReadyToQuit,?ReadyToQuit@@3HA,Emergency_Exit at 0x006BEC60 (src/startup.cpp) sets ReadyToQuit at 0x006BEC72 and tests it at 0x006BEC8C while pumping messages; both native operands reference this int.
 0x00A8F7AC,NoExceptionHandler,?NoExceptionHandler@@3_NA,YRpp Unsorted.h declares Game::DontSetExceptionHandler as a bool at 0x00A8F7AC. TibSun startup.cpp uses the original NoExceptionHandler name for the condition around Main_Game exception handling; YR tests this same byte before entering its SEH block.
 0x00B0BC88,RegisteredClasses,?RegisteredClasses@@3V?$DynamicVectorClass@K@@A,The DynamicVectorClass<DWORD> initialization at 0x006BB260 and cleanup at 0x006BB2A0 in src/startup.cpp operate on RegisteredClasses at this address; the cleanup stores its vector vtable at 0x006BB2A8. YRpp independently names the same object Game::COMClasses.
@@ -6539,6 +6543,24 @@ address,name,symbol,evidence
 0x00ABCA80,LightSourceClass::Process_Lighting::_pending_remaining,src/light.cpp::_?_pending_remaining@?1??Process_Lighting@LightSourceClass@@SIXH_N@Z@4HA,meastes names the twin's object LightSourceClass::Process_Lighting::_pending_remaining at RA2 1.006 0x00A6E880: 0x00554D50 and its mutual twin 0x00537830 (shape 0.98) read it at the aligned instruction; 5 references in 1 matched functions agree
 0x00ABCA74,LightSourceClass::Process_Lighting::_update_frames,src/light.cpp::_?_update_frames@?1??Process_Lighting@LightSourceClass@@SIXH_N@Z@4IA,meastes names the twin's object LightSourceClass::Process_Lighting::_update_frames at RA2 1.006 0x00A6E874: 0x00554D50 and its mutual twin 0x00537830 (shape 0.98) read it at the aligned instruction; 4 references in 1 matched functions agree
 0x00A8ED61,Debug_MotionCapture,?Debug_MotionCapture@@3_NA,meastes' earlier tree names the twin's object Debug_MotionCapture at RA2 1.006 0x00A40D09: 0x0055CC20 and its mutual twin 0x0053F460 (shape 0.91) read it at the aligned instruction; 3 references in 1 matched functions agree
+0x00A8ED5E,Debug_Create_Maps,?Debug_Create_Maps@@3_NA,Inferred from the three TibSun globals.cpp flags between Debug_ForceScenario and Debug_MotionCapture.
+0x00A8ED5F,Debug_SpeedBuild,?Debug_SpeedBuild@@3_NA,Inferred from the three TibSun globals.cpp flags between Debug_ForceScenario and Debug_MotionCapture.
+0x00A8ED60,Debug_Inert,?Debug_Inert@@3_NA,Inferred from the three TibSun globals.cpp flags between Debug_ForceScenario and Debug_MotionCapture.
+0x00A8ED64,Debug_Quiet,?Debug_Quiet@@3_NA,YR Init sets this flag for -XQ as in TibSun. Theme and Vox check it before playing audio.
+0x00A8ED65,Debug_Cheat,?Debug_Cheat@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Quiet and Debug_Map.
+0x00A8ED66,Debug_Remap,?Debug_Remap@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Quiet and Debug_Map.
+0x00A8ED67,Debug_Icon,?Debug_Icon@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Quiet and Debug_Map.
+0x00A8ED68,Debug_Flag,?Debug_Flag@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Quiet and Debug_Map.
+0x00A8ED69,Debug_Lose,?Debug_Lose@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Quiet and Debug_Map.
+0x00A8ED6A,Debug_Win,?Debug_Win@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Quiet and Debug_Map.
+0x00A8ED6C,Debug_Passable,?Debug_Passable@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Map and Debug_Trap_Check_Heap.
+0x00A8ED6D,Debug_Unshroud,?Debug_Unshroud@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Map and Debug_Trap_Check_Heap.
+0x00A8ED6E,Debug_Threat,?Debug_Threat@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Map and Debug_Trap_Check_Heap.
+0x00A8ED6F,Debug_Find_Path,?Debug_Find_Path@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Map and Debug_Trap_Check_Heap.
+0x00A8ED70,Debug_Check_Map,?Debug_Check_Map@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Map and Debug_Trap_Check_Heap.
+0x00A8ED71,Debug_Playtest,?Debug_Playtest@@3_NA,Inferred from the six TibSun globals.cpp flags between Debug_Map and Debug_Trap_Check_Heap.
+0x00A8ED73,Debug_Modem_Dump,?Debug_Modem_Dump@@3_NA,Inferred from the TibSun flag between Debug_Trap_Check_Heap and Debug_Print_Events.
+0x00A8ED75,Debug_Console,?Debug_Console@@3_NA,Inferred from the final flag after Debug_Print_Events in TibSun globals.cpp before GasSystem alignment.
 0x00ABCD94,Sync_Delay::$S146,src/mainloop.cpp::_?$S146@?BJ@??Sync_Delay@@YIXXZ@4EA,meastes names the twin's object Sync_Delay::$S176 at RA2 1.006 0x00A6EB81: 0x0055E160 and its mutual twin 0x00540960 (shape 0.97) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x00ABCF5C,Display_Options_Dialog_Proc::_modes,src/mainopt.cpp::_?_modes@?1??Display_Options_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4PAHA,meastes names the twin's object Display_Options_Dialog_Body::_modes at RA2 1.006 0x00A6ED14: 0x00561400 and its mutual twin 0x00543C40 (shape 0.86) read it at the aligned instruction; 6 references in 1 matched functions agree
 0x00ABDA68,MapClass::Build_Reachable_Subzones::_subzone_flood_stack,src/map.cpp::_?_subzone_flood_stack@?1??Build_Reachable_Subzones@MapClass@@QAE_NPAVCellClass@@HAAV?$DynamicVectorClass@G@@PBVFootClass@@@Z@4PAPAV3@A,meastes names the twin's object MapClass::Build_Reachable_Subzones::_subzone_flood_stack at RA2 1.006 0x00A6F820: 0x005840C0 and its mutual twin 0x00565EB0 (shape 0.99) read it at the aligned instruction; 3 references in 1 matched functions agree
