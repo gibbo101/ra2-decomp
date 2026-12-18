@@ -212,7 +212,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
     def test_geometry_block_ends_at_the_next_contribution(self):
-        from native_bss import GEOMETRY_SLOTS, geometry_extent
+        from native_bss import GEOMETRY_SLOTS, checked_reorder, geometry_extent
 
         begin = 0x8B3E98
         offsets = [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]
@@ -231,6 +231,21 @@ class NativeBSSTests(unittest.TestCase):
                 self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
                 self.assertEqual({s.name: s.value for s in obj.symbols if s.name in bindings},
                                  {name: va - begin for name, (va, _) in bindings.items()})
+
+        # An aligned neighbour accepts either native length. An unverified
+        # input must remain distinguishable from an already ordered one.
+        extent, keep = geometry_extent(rows, starts + [begin + 128])
+        ordered = [(name, va - begin) for va, _, name in rows]
+        for size in (124, 128):
+            original = self.dialog_object(ordered, size)
+            self.assertIs(checked_reorder(original, bindings, extent, (), keep_size=keep), original)
+            corrupt = bytearray(original)
+            table, = struct.unpack_from("<I", original, 8)
+            section = next(i for i, name, *_ in read_symbols(original) if name == ".bss")
+            struct.pack_into("<I", corrupt, table + 18 * (section + 1), size + 4)
+            self.assertIsNone(checked_reorder(bytes(corrupt), bindings, extent, (), keep_size=keep))
+        for bad in (self.dialog_object(ordered, 132), self.dialog_object(ordered[:-1], 124)):
+            self.assertIsNone(checked_reorder(bad, bindings, extent, (), keep_size=True))
 
         for tail in ([], [125], [126, 128], [128, 128], [132]):
             self.assertIsNone(geometry_extent(rows, starts + [begin + x for x in tail]))
