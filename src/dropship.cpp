@@ -4,13 +4,13 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "_surface.h"
 #include "dropship.h"
 #include "conquer.h"
 #include "_keyboar.h"
 #include "ccrand.h"
 #include "geometry.h"
 #include "_palette.h"
-#include "_surface.h"
 #include "_alpha.h"
 #include "_zbuffer.h"
 #include "bsurface.h"

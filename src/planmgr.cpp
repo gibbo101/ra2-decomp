@@ -6,10 +6,10 @@
 #include "always.h"
 
 #include "_surface.h"
-#include <string.h>
 #include "geometry.h"
-#include "notice.h"
+#include <string.h>
 #include "stringtable.h"
+#include "notice.h"
 #include "target.h"
 #include "convert.h"
 #include "draw.h"

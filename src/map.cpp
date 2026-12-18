@@ -5,10 +5,10 @@
 
 #include "always.h"
 #include "conquer.h"
+#include "_rect.h"
 #include "rect.h"
 #include "coord.h"
 #include "geometry.h"
-#include "_rect.h"
 #include "zone.hh"
 #include "astar.h"
 #include "hashtable.h"
