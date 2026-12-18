@@ -301,6 +301,11 @@ retail-text objects with that map, the retail ordering passes and VC6 LINK with
 zero-initialised storage order. The CD comparison also requires the original resources.
 A plain `--strict` link checks symbol resolution separately.
 
+Partial placement maps can still order independently verified BSS blocks.
+When a block cannot be verified, the linker skips it. It no longer tries to
+pack fragments of earlier layouts into the available space. The dialog and
+keyboard spans require the complete set of neighbouring objects.
+
 The script reconstructs the CD metadata on `build/exelink/cd/strict.exe`, checks
 the SHA-256 above and compares all 4,813,072 bytes of
 `build/exelink/cd/gamemd-cd-1001.exe` with the input. With the bundled VC6 GUID
