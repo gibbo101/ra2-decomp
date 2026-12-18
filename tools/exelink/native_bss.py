@@ -246,52 +246,6 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_
     return bytes(result)
 
 
-def order_depth_storage(objects, placement, retail):
-    """Both ZGradients and DepthBuffer end at the first Abstract contribution."""
-    paths = {name: [p for p in objects if p.name == name] for name in ("_zbuffer.obj", "abstract.obj")}
-    if not all(len(group) == 1 for group in paths.values()):
-        return objects
-    depth, = paths["_zbuffer.obj"]
-    abstract, = paths["abstract.obj"]
-    symbols = placement["symbols"]
-    initialized = "?ZGradients@@3PAUZGradStruct@@A"
-    pointer = "?DepthBuffer@@3PAVZBuffer@@A"
-    rows = {(va, size, name, kind, owner) for _, va, size, name, kind, owner in symbols
-            if 0x00817710 <= va < 0x00817771 or 0x00887644 <= va < 0x00887649}
-    if rows != {(0x00817710, 96, initialized, "global", depth.name),
-                (0x00817770, 28, "??_R0?AUIRTTITypeInfo@@@8", "rtti", abstract.name),
-                (0x00887644, 4, pointer, "bss", depth.name),
-                (0x00887648, 8, "_RAD_90", "bss", abstract.name)}:
-        return objects
-
-    raw = depth.read_bytes()
-    obj = CoffObject(raw)
-    live = [s for s in obj.sections if s.data and not s.name.startswith((".debug$", ".drectve"))]
-    if (sorted(s.name for s in live) != [".bss", ".data"]
-            or any(s.is_code or s.relocs or s.flags & SCN_LNK_COMDAT for s in live)):
-        return objects
-    bss, data = sorted(live, key=lambda sec: sec.name)
-    labels = [(s.name, s.value, s.section, s.storage) for s in obj.symbols
-              if s.section in (bss.number, data.number) and s.name not in (".bss", ".data")]
-    if (not bss.flags & UNINITIALIZED_DATA or data.flags & UNINITIALIZED_DATA
-            or len(bss.data) != 4 or section_alignment(raw, bss.number) != 4
-            or data.data != retail.fill(0x00817710, 96)
-            or sorted(labels) != [(pointer, 0, bss.number, STORAGE_EXTERNAL),
-                                  (initialized, 0, data.number, STORAGE_EXTERNAL)]):
-        return objects
-    # The separate _xmouse contribution carries its own RECT_NONE.
-    # The depth pointer follows the cursor and immediately precedes Abstract.
-    if {(va, size, name, owner) for _, va, size, name, kind, owner in symbols
-            if kind == "bss" and va < 0x00887648 and va + size > 0x00887630} == {
-            (0x00887630, 16, "_RECT_NONE", "_xmouse.obj"),
-            (0x00887640, 4, "?MouseCursor@@3PAVMouse@@A", "_xmouse.obj"),
-            (0x00887644, 4, pointer, depth.name)}:
-        result = [p for p in objects if p != depth]
-        result.insert(result.index(abstract), depth)
-        return result
-    return objects
-
-
 def order_data_only(objects, rows):
     """Place a standalone BSS definition immediately before its verified neighbour."""
     by_owner = defaultdict(list)
@@ -480,67 +434,96 @@ def paired_extents(objects, staged, directory):
     return staged
 
 
-def order_surface_storage(objects, rows, initialized_rows, retail):
-    """Place the data-only Surface contribution after the verified Script block."""
-    surface = [path for path in objects if path.name == "_surface.obj"]
-    script = [path for path in objects if path.name == "_script.obj"]
-    source = [path for path in objects if path.name == "_source.obj"]
-    if len(surface) != 1 or len(script) != 1 or len(source) != 1:
-        return objects
-    surface, = surface
-    script, = script
-    source, = source
+def order_mixed_storage(objects, placement, retail):
+    """Insert data-only objects where the BSS and initialized contributions agree."""
+    owners = defaultdict(list)
+    for path in objects:
+        owners[path.name].append(path)
+    bss, data = defaultdict(list), defaultdict(list)
+    for section, va, size, name, kind, owner in placement["symbols"]:
+        if kind == "bss":
+            bss[owner].append((va, size, normal_name(name)))
+        elif section == ".data" and size and kind != "initialiser":
+            # CRT initializers share the PE section but have a separate ordering.
+            data[owner].append((va, size, name))
 
-    raw = surface.read_bytes()
-    obj = CoffObject(raw)
-    live = [sec for sec in obj.sections
-            if sec.data and not sec.name.startswith((".debug$", ".drectve"))]
-    if sorted(sec.name for sec in live) != [".bss", ".data"]:
-        return objects
-    bss, data = sorted(live, key=lambda sec: sec.name)
-    if (not bss.flags & UNINITIALIZED_DATA or data.flags & UNINITIALIZED_DATA
-            or any(sec.is_code or sec.relocs or sec.flags & SCN_LNK_COMDAT for sec in live)):
-        return objects
+    def matches(obj, block, rows):
+        slots = sorted(rows)
+        base = cursor = slots[0][0]
+        for va, width, _ in slots:
+            if va != cursor or width <= 0:
+                return False
+            cursor += width
+        labels = [(s.value, normal_name(s.name)) for s in obj.symbols
+                  if s.section == block.number and s.name != block.name]
+        return (cursor - base == len(block.data)
+                and sorted(labels) == [(va - base, name) for va, _, name in slots])
 
-    start, end = 0x008872FC, 0x00887328
-    definitions = {(normal_name(sym.name), sym.value) for sym in obj.symbols
-                   if sym.section == bss.number and sym.name != ".bss"}
-    expected = {(name, va - start) for va, width, name, owner in rows
-                if owner == surface.name and width == 4}
-    if (len(bss.data) != end - start or start % section_alignment(raw, bss.number)
-            or expected != definitions or {value for _, value in expected} != set(range(0, end - start, 4))
-            or any(va < end and va + width > start and owner != surface.name
-                   for va, width, _, owner in rows)):
-        return objects
+    result = list(objects)
+    for owner in sorted(bss.keys() & data.keys()):
+        if len(owners[owner]) != 1 or len(data[owner]) != 1:
+            continue
+        path, = owners[owner]
+        raw = path.read_bytes()
+        obj = CoffObject(raw)
+        live = [s for s in obj.sections if s.data and not s.name.startswith((".debug$", ".drectve"))]
+        if (sorted(s.name for s in live) != [".bss", ".data"]
+                or any(s.is_code or s.relocs or s.flags & SCN_LNK_COMDAT for s in live)):
+            continue
+        zero, initialized = sorted(live, key=lambda s: s.name)
+        start = min(bss[owner])[0]
+        address, size, _ = data[owner][0]
+        if (not zero.flags & UNINITIALIZED_DATA or initialized.flags & UNINITIALIZED_DATA
+                or any(s.storage != STORAGE_EXTERNAL for s in obj.symbols
+                       if s.section in (zero.number, initialized.number) and s.name not in (".data", ".bss"))
+                or start % section_alignment(raw, zero.number)
+                or address % section_alignment(raw, initialized.number)
+                or not matches(obj, zero, bss[owner]) or not matches(obj, initialized, data[owner])
+                or initialized.data != retail.fill(address, size)):
+            continue
 
-    flag = "?HicolorFlag@@3_NA"
-    initialized = [(sym.name, sym.value) for sym in obj.symbols
-                   if sym.section == data.number and sym.name != ".data"]
-    if (initialized != [(flag, 0)] or (0x008175B0, len(data.data), flag, surface.name) not in initialized_rows
-            or len(data.data) != 1 or data.data != retail.fill(0x008175B0, 1)):
-        return objects
+        # The preceding BSS block must end at this address after its own
+        # symbols have been ordered. Require the map to account for every label.
+        end = start + len(zero.data)
+        prior = [key for key, entries in bss.items() for va, n, _ in entries if va + n == start]
+        if len(prior) != 1 or len(owners[prior[0]]) != 1:
+            continue
+        previous, = owners[prior[0]]
+        neighbour = CoffObject(previous.read_bytes())
+        blocks = [s for s in neighbour.sections if s.name == ".bss" and s.data]
+        if len(blocks) != 1:
+            continue
+        block, = blocks
+        entries = bss[previous.name]
+        if min(entries)[0] + len(block.data) != start or not matches(neighbour, block, entries):
+            continue
 
-    previous = CoffObject(script.read_bytes())
-    blocks = [sec for sec in previous.sections if sec.name == ".bss" and sec.data]
-    if len(blocks) != 1:
-        return objects
-    block, = blocks
-    tail = [(sym.value, sym.section) for sym in previous.symbols if sym.name == "_LEVEL_LEPTON_H"]
-    if (len(block.data) != 132 or tail != [(128, block.number)]
-            or (start - 4, 4, "_LEVEL_LEPTON_H", script.name) not in rows):
-        return objects
-
-    # The reinforcement names precede HicolorFlag in initialized storage.
-    # Their object has no BSS between the Script and Surface contributions.
-    if any(sec.data and (sec.is_code or sec.flags & UNINITIALIZED_DATA)
-           for sec in CoffObject(source.read_bytes()).sections):
-        return objects
-    ordered = [path for path in objects if path != surface]
-    after_script = ordered.index(script) + 1
-    if after_script == len(ordered) or ordered[after_script] != source:
-        return objects
-    ordered.insert(after_script + 1, surface)
-    return ordered
+        # Find the earliest legal insertion point in the existing code and
+        # read-only order. Both writable ranges must agree with that position.
+        rest = [p for p in result if p != path]
+        index = rest.index(previous) + 1
+        if index == len(rest):
+            continue
+        following = rest[index]
+        if len(owners[following.name]) != 1:
+            continue
+        if not (min(bss.get(following.name, ()), default=(None,))[0] == end
+                and min(data.get(following.name, ()), default=(None,))[0] == address + size):
+            # An initialized contribution (e.g. a string pool) can intervene
+            # only if it has no code or BSS and ends at our aligned start.
+            spans = data.get(following.name)
+            if (not spans or not alignment_gap(max(v + n for v, n, _ in spans), address,
+                                              section_alignment(raw, initialized.number))
+                    or any(s.data and (s.is_code or s.flags & UNINITIALIZED_DATA)
+                           for s in CoffObject(following.read_bytes()).sections)):
+                continue
+            index += 1
+        if any(va < hi and va + n > lo for parts, lo, hi in ((bss, start, end), (data, address, address + size))
+               for key, entries in parts.items() if key != owner for va, n, _ in entries):
+            continue
+        rest.insert(index, path)
+        result = rest
+    return result
 
 
 def stage(objects, objdir, out, placement):
@@ -647,7 +630,6 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
 
     if not complete:
         extents = {k: v for k, v in extents.items() if k != "ownrdraw.obj"}
-    objects = order_depth_storage(objects, placement, retail)
     starts = sorted(va for va, size, _, _ in rows if size > 0)
     staged = []
     for path in objects:
@@ -746,9 +728,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
             path = target
         staged.append(path)
     staged = paired_extents(objects, staged, out / "retail-bss")
-    initialized = [(va, size, name, owner) for section, va, size, name, kind, owner in placement["symbols"]
-                   if section == ".data" and kind == "global"]
-    staged = order_surface_storage(order_data_only(staged, rows), rows, initialized, retail)
+    staged = order_mixed_storage(order_data_only(staged, rows), placement, retail)
     # The keyboard and dialog spans require the complete set of neighbours.
     if complete:
         verify_dialog_span(staged, out)
