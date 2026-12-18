@@ -540,48 +540,6 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_
     return bytes(result)
 
 
-def order_cell_storage(raw, bindings, extent, reserved):
-    """Order the C++ and reconstructed shroud caches as a single Cell BSS block."""
-    if extent != (0x0089E620, 0x0089E7C8, 421) or reserved != ((0x0089E7C4, 0x0089E7C5),):
-        return raw
-    obj = CoffObject(raw)
-    blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
-    if [(len(s.data), s.flags) for s in blocks] != [(409, 0xC0400080), (9, 0xC0300080)]:
-        return raw
-    host, cache = blocks
-    records = list(read_symbols(raw))
-    definitions = {}
-    for block in blocks:
-        labels = [i for i, name, value, section, storage, aux in records
-                  if section == block.number and (name, value, storage, aux) == (".bss", 0, CLASS_STATIC, 1)]
-        if len(labels) != 1 or block.relocs:
-            return raw
-        definitions[block.number] = labels[0]
-    if any(r.symbol in definitions.values() for s in obj.sections for r in s.relocs):
-        return raw
-    variables = [s for s in obj.symbols if s.section == cache.number and s.name != ".bss"]
-    if (len(variables) != 3 or any(s.storage != CLASS_STATIC or s.type for s in variables)
-            or {s.value: bindings.get(normal_name(s.name)) for s in variables} != {
-                0: (0x0089E7C5, 1), 1: (0x0089E794, 4), 5: (0x0089E790, 4)}):
-        return raw
-    # MASM aligns the second section to four bytes. Join the sections at
-    # that boundary before checking both complete layouts with reorder().
-    table, = struct.unpack_from("<I", raw, 8)
-    joined = bytearray(raw)
-    for block, size in ((host, 421), (cache, 0)):
-        header = 20 + 40 * (block.number - 1)
-        aux = table + 18 * (definitions[block.number] + 1)
-        if (struct.unpack_from("<IHH", raw, aux) != (len(block.data), 0, 0)
-                or struct.unpack_from("<I", raw, header + 20)[0]):
-            return raw
-        struct.pack_into("<I", joined, header + 16, size)
-        struct.pack_into("<I", joined, aux, size)
-    for symbol in variables:
-        struct.pack_into("<Ih", joined, table + 18 * symbol.index + 8, 412 + symbol.value, host.number)
-    ordered = reorder(bytes(joined), bindings, extent, reserved)
-    return raw if ordered == joined else ordered
-
-
 def order_globals_tail(raw, entries):
     """Order Globals from the last colour through the frame and dialog flags."""
     obj = CoffObject(raw)
@@ -1638,9 +1596,7 @@ def stage_blocks(objects, objdir, out, placement, extents, rows, by_owner, retai
                                     for _, va, width, _, _, _ in placement["symbols"]):
                     staged.append(path)
                     continue
-                if path.name == "cell.obj" and extent:
-                    reordered = order_cell_storage(original, bindings, extent, reserved)
-                elif extent is None and path.name in IN_PLACE:
+                if extent is None and path.name in IN_PLACE:
                     reordered = reorder(original, bindings, IN_PLACE[path.name], keep_size=True)
                 else:
                     reordered = reorder(original, bindings, extent, reserved, keep_size=complete and keep_size)
