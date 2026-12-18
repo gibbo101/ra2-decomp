@@ -36,6 +36,32 @@
 #include "trigtype.h"
 #include "tube.h"
 
+bool ScenarioActive = false;
+bool Debug_ForceScenario = false;
+bool Debug_Create_Maps = false;
+bool Debug_SpeedBuild = false;
+bool Debug_Inert = false;
+bool Debug_MotionCapture = false;
+bool Debug_IngameModeChange = false;
+bool Debug_Quiet = false;
+bool Debug_Cheat = false;
+bool Debug_Remap = false;
+bool Debug_Icon = false;
+bool Debug_Flag = false;
+bool Debug_Lose = false;
+bool Debug_Win = false;
+bool Debug_Map = false;
+bool Debug_Passable = false;
+bool Debug_Unshroud = false;
+bool Debug_Threat = false;
+bool Debug_Find_Path = false;
+bool Debug_Check_Map = false;
+bool Debug_Playtest = false;
+bool Debug_Trap_Check_Heap = false;
+bool Debug_Modem_Dump = false;
+bool Debug_Print_Events = false;
+bool Debug_Console = false;
+
 int Frame = 0;
 bool VisceroidsAsSnoBees = false;
 int _dialog_count;
@@ -52,13 +78,9 @@ bool DAT_00A8ED81;
 bool TacticalActive;
 bool UserInputLocked;
 
-bool Debug_Map = false;
-
 bool UnknownGlobalBool = true;
 bool DrawShapeShadows = true;
 bool AllowVoice = true;
-
-bool ScenarioActive = false;
 
 int BuildLevel = 10;
 bool PlayerAborts;
@@ -1539,10 +1561,6 @@ RGBClass DAT_00A8E980(255,255,0);
 
 
 int CustomSeed = 0;
-bool Debug_IngameModeChange = false;
-bool Debug_MotionCapture = false;
-bool Debug_Print_Events = false;
-bool Debug_Trap_Check_Heap = false;
 ParticleSystemClass * GasSystem;
 bool Just4Fun = false;
 int LParam;
@@ -1553,8 +1571,6 @@ int SpareTicks;
 int TargetScan;
 
 int CellCount;
-
-bool Debug_ForceScenario = false;
 
 char Debug_ScenarioName[128];
 
@@ -1576,8 +1592,6 @@ unsigned int LogLastTime = 0;
 bool LogDump_Print = false;
 
 int ReadyToQuit = 0;
-
-bool DAT_00A8ED64;
 
 bool DAT_00A8EDDC;
 

@@ -1778,7 +1778,7 @@ extern bool DAT_00A8EDDC;
 extern int DAT_00B77E18;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
-extern bool DAT_00A8ED64;
+extern bool Debug_Quiet;
 void __fastcall FUN_00734F50(int value);
 void __fastcall FUN_00734F80(int value);
 void __fastcall FUN_007B2720(int value);
@@ -1935,7 +1935,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 				char code = *string++;
 				switch (toupper(code)) {
 					case 'Q':
-						DAT_00A8ED64 = true;
+						Debug_Quiet = true;
 						break;
 					default:
 						_putws(StringTable::LoadString("TXT_INVALID", NULL, "D:\\ra2mdpost\\Init.CPP", 0xE94));

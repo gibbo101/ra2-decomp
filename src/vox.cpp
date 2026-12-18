@@ -83,7 +83,7 @@ AudioStreamer * DAT_00B1D4CC;
 unsigned __int64 DAT_00B1D4D0;
 int DAT_00B1D3B8;
 int DAT_00B1D3E0;
-extern bool DAT_00A8ED64;
+extern bool Debug_Quiet;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioGroupAttribs2;
 void Flush_Speech(void);
@@ -297,7 +297,7 @@ void VoxClass::Play(char const * name, int a, int b)
 // FUNCTION: GAMEMD 0x00752760
 void Speak_AI(void)
 {
-	if (DAT_00A8ED64 || !FUN_00407000() || !DAT_00B1D4CC || AudioStreamerIsPlaying(DAT_00B1D4CC)) {
+	if (Debug_Quiet || !FUN_00407000() || !DAT_00B1D4CC || AudioStreamerIsPlaying(DAT_00B1D4CC)) {
 		return;
 	}
 	if (AudioGetTime() <= DAT_00B1D4D0 + AudioStreamerEndTimeStamp(DAT_00B1D4CC) || DAT_00B1D428) {
