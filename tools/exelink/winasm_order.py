@@ -15,10 +15,9 @@ import paths
 
 
 TAIL_ALIGNMENT = (
-    ("_Clip_Rect", 16), ("_General_sosCODECInitStream", 16),
+    ("_Clip_Rect", 16),
     ("_Asm_Ripple_Deform_Points", 16), ("_sosCODECInitStream", 16),
     ("_ASM_UnVQ1_C1_TABLE", 16), ("_ASM_UnVQ_4x2", 16),
-    ("_VQA_sosCODECInitStream", 16), ("_OLD_VQA_LCW_Uncompress", 16),
     ("_Adjust_Color_565", 512), ("_MMX_Brighten_Color_565", 128),
 )
 TRAILING_ASSEMBLER_FILL = {
