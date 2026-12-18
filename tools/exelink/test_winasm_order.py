@@ -1,31 +1,30 @@
 # SPDX-License-Identifier: MIT
-"""WinASM ordering only changes selected section names and alignment."""
+"""WinASM alignment and LINK COMDAT ordering."""
 
 import unittest
 
 from coff import CoffObject
 from coffgen import ObjectWriter, section_alignment
+from comdatize import comdatize
 from test_comdatize import grouped_object
-from winasm_order import align_code, configure
+from winasm_order import align_code, mmx_order
 
 
 class WinasmOrderTests(unittest.TestCase):
-    def test_suffix_follows_its_section_symbol(self):
-        obj = grouped_object()
-        staged = configure(obj, [("_routine", ".text$mmx", ".text$mn", 64)])
-        before, after = CoffObject(obj), CoffObject(staged)
-        self.assertEqual(after.sections[0], before.sections[0])
-        self.assertEqual(after.sections[1].name, ".text$mn")
-        self.assertEqual(after.sections[1].data, before.sections[1].data)
-        self.assertEqual(after.sections[1].relocs, before.sections[1].relocs)
-        self.assertEqual(section_alignment(staged, 2), 64)
-        self.assertEqual([(s.name, s.section, s.value) for s in after.symbols],
-                         [(".text", 1, 0), (".text$mn", 2, 0), ("_routine", 2, 0)])
+    def test_link_order_uses_addresses_and_strips_only_the_c_prefix(self):
+        keys = ["_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular_Normals_ASM",
+                "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3"]
+        catalogue = {keys[i]: {"address": i * 64} for i in reversed(range(len(keys)))}
+        catalogue["_Asm_Interpolate"] = {"address": 321}
+        self.assertEqual(mmx_order(catalogue), [
+            "Adjust_Color_565", "MMX_Brighten_Color_565", "Draw_Voxel_Regular_Normals_ASM",
+            "Draw_Voxel_Regular_UNUSED_ASM", "_Int3"])
 
-    def test_retains_the_named_contribution_when_only_changing_alignment(self):
-        staged = configure(grouped_object(), [("_routine", ".text$mmx", None, 1)])
+    def test_alignment_preserves_the_mmx_section_name(self):
+        raw = grouped_object(b"\xc3").replace(b"_routine", b"__Int3\0\0")
+        staged = align_code(comdatize(raw)[0], "__Int3", 0, 16, lambda a, n: b"\xc3")
         self.assertEqual(CoffObject(staged).sections[1].name, ".text$mmx")
-        self.assertEqual(section_alignment(staged, 2), 1)
+        self.assertEqual(section_alignment(staged, 2), 16)
 
     def test_discards_proved_trailing_masm_alignment_nop(self):
         writer = ObjectWriter()
@@ -42,5 +41,7 @@ class WinasmOrderTests(unittest.TestCase):
             align_code(writer.build(), "_routine", 0, 16, read_retail, 1, b"\x90" * len(fill))
 
     def test_rejects_a_mismatched_contribution(self):
-        with self.assertRaisesRegex(ValueError, "not the expected WinASM section"):
-            configure(grouped_object(), [("_routine", ".text$mycode", ".text$mo", 16)])
+        writer = ObjectWriter()
+        writer.add_code_comdat(["__Int3"], 1, fill=b"\xc3")
+        with self.assertRaisesRegex(ValueError, "MMX contribution"):
+            align_code(writer.build(), "__Int3", 0, 16, lambda a, n: b"\xc3")

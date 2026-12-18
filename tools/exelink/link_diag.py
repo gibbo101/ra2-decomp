@@ -447,7 +447,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
     if retail_order:
-        objects = stage_retail_data(objects, objdir, out, placement)
+        objects, order = stage_retail_data(objects, objdir, out, placement)
+        if order:
+            order_file = out / "winasm.order"
+            order_file.write_text("\n".join(order) + "\n", encoding="ascii")
+            lines.append(f'"/ORDER:@{wine_path(order_file)}"')
     runtime = TOOL_LIBS
     staged = []
     if retail_imports:
