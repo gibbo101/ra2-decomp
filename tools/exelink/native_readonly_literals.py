@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Resolve shared shroud and fog literals in the reconstructed Cell draw code."""
+"""Verify literal references and place private strings imported with reconstructed code."""
 
 import struct
 
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, REL_DIR32, SCN_LNK_COMDAT
 from native_comdats import reorder
-from place_reconstructed import Object
 
 
 def verified_operand(obj, function, address, target, literal, starts, read_retail, *, suffix_size=2):
@@ -33,56 +32,53 @@ def incoming(obj, name):
             for i, (_, index, _) in enumerate(obj.relocations[sec.number - 1]) if index in indices}
 
 
-def order_cell_names(raw, starts, read_retail):
-    """Place the private assembly string after the fog literal used by both draws."""
-    obj = Object(raw)
-    fog = "??_C@_07BIFH@FOG?4SHP?$AA@"
-    shroud = "??_C@_0L@HLOI@SHROUD?4SHP?$AA@"
-    args = "@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z"
-    draw = "?Draw_Shroud_Or_Fog_Shape" + args
-    sites = (
-        (draw, 0x0047F005, 0x0081CE10, fog, 1),
-        ("?Draw_Fog_Shape" + args, 0x0047F25F, 0x0081CE10, fog, 2),
-        (draw, 0x0047EFF2, 0x0081CE18, shroud, 2),
-    )
-    targets = []
-    for func, site, target, name, suffix in sites:
-        ref = verified_operand(obj, func, site, target, name, starts, read_retail, suffix_size=suffix)
-        if ref is None:
+def order_imported_string(raw, obj, entry, following, owner, placement, read_retail):
+    """Place an appended assembly string beside the pooled literal shared by both routines."""
+    last = obj.coff.sections[-1]
+    if last.name != ".data" or not last.data or last.relocs or last.flags & SCN_LNK_COMDAT:
+        return raw
+    slots = [(va, size, name) for sec, va, size, name, kind, source in placement["symbols"]
+             if sec == ".data" and source == owner and kind == "string" and size > 0]
+    private = [s for s in obj.coff.symbols if s.section == last.number and s.name != last.name]
+    if len(private) != 1 or private[0].storage != CLASS_STATIC or private[0].value:
+        return raw
+    mapped = [(va, size) for va, size, name in slots if name == private[0].name]
+    if len(mapped) != 1 or mapped[0][1] != len(last.data):
+        return raw
+    address, width = mapped[0]
+    neighbours = [(va, name) for va, size, name in slots if va + size == address]
+    if len(neighbours) != 1:
+        return raw
+    start, name = neighbours[0]
+    shared = obj.externals.get(name)
+    if (not shared or shared.value or not 0 < shared.section < last.number
+            or sum(label == name for _, _, label in slots) != 1
+            or any(va < address + width and va + size > start
+                   for va, size, label in slots if label not in (name, private[0].name))):
+        return raw
+    first = obj.coff.sections[shared.section - 1]
+    if (first.name != ".data" or first.relocs or not first.flags & SCN_LNK_COMDAT
+            or start + len(first.data) != address
+            or read_retail(start, address + width - start) != first.data + last.data):
+        return raw
+
+    # Require a single direct reference to each literal in the donor and
+    # an independent reference to the pooled literal in its C++ neighbour.
+    for row, symbol, target in ((entry, private[0], address), (entry, shared, start), (following, shared, start)):
+        function = obj.externals.get(row["symbol"])
+        if not function or function.section <= 0:
             return raw
-        section, index = ref
-        targets.append(obj.relocations[section - 1][index][1])
-    if targets[0] != targets[1]:
-        return raw
-    shared, private = (obj.coff.by_index[t] for t in (targets[0], targets[2]))
-    if (shared.storage != CLASS_EXTERNAL or private.storage != CLASS_STATIC
-            or shared.value or private.value or not 0 < shared.section < private.section):
-        return raw
-    first, last = (obj.coff.sections[t.section - 1] for t in (shared, private))
-    if (first.name != ".data" or last.name != ".data" or first.data != b"FOG.SHP\0"
-            or last.data != b"SHROUD.SHP\0" or not first.flags & SCN_LNK_COMDAT
-            or last.flags & SCN_LNK_COMDAT or first.relocs or last.relocs
-            or read_retail(0x0081CE10, 19) != first.data + last.data):
-        return raw
-    between = [s.number for s in obj.coff.sections[shared.section:private.section - 1]
-               if s.name == ".data" and s.data]
-    if not between:
-        return raw
-    return reorder(raw, obj.coff, [[private.section, *between]])
-
-
-def stage(paths, out, rows, read_retail):
-    if read_retail is None:
-        return paths
-    cells = [path for path in paths if path.name == "cell.obj"]
-    if len(cells) != 1:
-        return paths
-    cell, = cells
-    raw = cell.read_bytes()
-    ordered = order_cell_names(raw, {r["symbol"]: r["address"] for r in rows}, read_retail)
-    if ordered == raw:
-        return paths
-    output = out / "retail-cell-fog" / cell.name
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(ordered)
-    return [output if path == cell else path for path in paths]
+        section = obj.coff.sections[function.section - 1]
+        offsets = [r.offset for r in section.relocs if r.symbol == symbol.index
+                   and function.value <= r.offset < function.value + row["size"]]
+        if len(offsets) != 1:
+            return raw
+        offset, = offsets
+        site = row["address"] + offset - function.value
+        # A second address operand can start one opcode byte after this one.
+        suffix = 1 if any(r.offset == offset + 5 for r in section.relocs) else 2
+        if verified_operand(obj, row["symbol"], site, target, symbol.name,
+                            {row["symbol"]: row["address"]}, read_retail, suffix_size=suffix) is None:
+            return raw
+    between = [s.number for s in obj.coff.sections[shared.section:-1] if s.name == ".data" and s.data]
+    return reorder(raw, obj.coff, [[last.number, *between]]) if between else raw
