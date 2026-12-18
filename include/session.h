@@ -703,7 +703,7 @@ class SessionClass
 		int Winner;
 		int CurGame;
 
-		static char Descriptions[100][40];
+		static wchar_t Descriptions[100][40];
 		static int CountMin[2];
 		static int CountMax[2];
 
