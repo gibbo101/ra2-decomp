@@ -35,6 +35,7 @@
 #include "trigger.h"
 #include "trigtype.h"
 #include "tube.h"
+#include <vqaplay.h>
 
 bool ScenarioActive = false;
 bool Debug_ForceScenario = false;
@@ -61,6 +62,8 @@ bool Debug_Trap_Check_Heap = false;
 bool Debug_Modem_Dump = false;
 bool Debug_Print_Events = false;
 bool Debug_Console = false;
+
+VQAConfig AnimControl;
 
 int Frame = 0;
 bool VisceroidsAsSnoBees = false;
