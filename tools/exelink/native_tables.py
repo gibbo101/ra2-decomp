@@ -5,8 +5,6 @@ from collections import Counter, defaultdict
 import struct
 
 from coffgen import CLASS_STATIC, REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, section_alignment
-from hybrid import Retail
-import paths
 from place_reconstructed import Object
 
 
@@ -62,26 +60,3 @@ def space_tables(raw, rows, read_retail, *, base, sizes, names, uses, alignment)
     obj.data[section.number - 1] = expanded
     struct.pack_into("<I", obj.records[definition.index + 1], 0, len(expanded))
     return obj.build()
-
-
-def stage_astar(objects, out, rows):
-    candidates = [path for path in objects if path.name == "astar.obj"]
-    if len(candidates) != 1 or not paths.RETAIL.is_file():
-        return objects
-    original, = candidates
-    names = (
-        "_?_costs@?1??Get_Movement_Cost@AStarClass@@AAENPAPAVCellClass@@0_NW4MoveType@@PAVFootClass@@@Z@4PAMA",
-        "_?_facing_costs@?1??Find_Path_Regular@AStarClass@@AAEPAUPathStruct@@ABVCell@@0PAVFootClass@@PAW4FacingType@@H_N@Z@4PAMA",
-        "_?_table@?1??Facing_Between@@YI?AW4FacingType@@ABVCell@@0@Z@4PAY02W42@A",
-    )
-    # Both references to Facing_Between's table enter at its middle row.
-    aligned = space_tables(original.read_bytes(), rows, Retail(paths.RETAIL).fill,
-                           base=0x0081870C, sizes=(32, 32, 36), names=names, alignment=4,
-                           uses={(0, 0): 1, (32, 0): 1, (64, 16): 2})
-    if aligned is None:
-        return objects
-    directory = out / "astar-writable"
-    directory.mkdir(exist_ok=True)
-    target = directory / original.name
-    target.write_bytes(aligned)
-    return [target if path == original else path for path in objects]
