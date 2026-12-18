@@ -6853,6 +6853,7 @@ address,name,symbol,evidence
 0x007F9560,IID_IKsControl,_IID_IKsControl,devicetopology.h declares {28F54685-06FD-11D2-B27A-00A0C9223196}. Its 16-byte little-endian encoding occurs only at this address in retail.
 0x007F9570,KSDATAFORMAT_SUBTYPE_MIDI,_KSDATAFORMAT_SUBTYPE_MIDI,dmksctrl.h declares {1D262760-E957-11CF-A5D6-28DB04C10000}. Its 16-byte little-endian encoding occurs only at this address in retail.
 0x007F9580,KSDATAFORMAT_SUBTYPE_DIRECTMUSIC,_KSDATAFORMAT_SUBTYPE_DIRECTMUSIC,dmksctrl.h declares {1A82F8BC-3F8B-11D2-B774-0060083316C1}. Its 16-byte little-endian encoding occurs only at this address in retail.
+0x0089F970,D3DRenderTarget,?D3DRenderTarget@@3PAUIDirectDrawSurface@@A,Texture3DCache::Flush compares at 0x004A36B9 and clears at 0x004A36DD after detaching the surface. The store at 0x004A3711 follows a successful SetRenderTarget call.
 0x0089F974,LanguageResources,?LanguageResources@@3PAUHINSTANCE__@@A,The data.obj definition and the original operand at 0x6bebeb in src/startup.cpp identify this storage.
 0x00B0B6DC,_ramp_corners0,src/smartdeform.cpp::__ramp_corners0,Entry 0 of the terrain ramp table points here. Its four heights match the archived corner table.
 0x0083FDD8,_ramp_corners1,src/smartdeform.cpp::__ramp_corners1,Entry 1 of the terrain ramp table points here. Its four heights match the archived corner table.
