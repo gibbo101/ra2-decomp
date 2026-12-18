@@ -1251,7 +1251,7 @@ void AnimClass::Flaming_Guy_AI(void)
 	static const int _max_distance = 18;
 	static const int _max_tries = 7;
 	static const int _frame_divisor = 3;
-	static const int _min_stage = 0;
+	const int _min_stage = 0;
 
 	if (!FlamingGuyExpire) {
 		Set_Rate(0);

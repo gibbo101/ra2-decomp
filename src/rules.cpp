@@ -1028,7 +1028,7 @@ bool RulesClass::Addition(CCINIClass & ini)
 // FUNCTION: GAMEMD 0x00668FB0
 bool RulesClass::Special_Weapons(CCINIClass & ini)
 {
-	static char const * SPECIALWEAPONS = "SpecialWeapons";
+	static char const * const SPECIALWEAPONS = "SpecialWeapons";
 	if (ini.Is_Present(SPECIALWEAPONS)) {
 		NukeWarhead = TGet_Class(ini, SPECIALWEAPONS, "NukeWarhead", NukeWarhead);
 		NukeProjectile = TGet_Class(ini, SPECIALWEAPONS, "NukeProjectile", NukeProjectile);
@@ -1342,7 +1342,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x0066B900
 bool RulesClass::Crate_Rules(CCINIClass const & ini)
 {
-	static char const * CRATERULES = "CrateRules";
+	static char const * const CRATERULES = "CrateRules";
 	if (ini.Is_Present(CRATERULES)) {
 		IsFreeMCV = ini.Get_Bool(CRATERULES, "FreeMCV", IsFreeMCV);
 		WoodCrateImg = TGet_Class(ini, CRATERULES, "WoodCrateImg", WoodCrateImg);
@@ -1472,7 +1472,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x0066CF70
 bool RulesClass::Radiation(CCINIClass const & ini)
 {
-	static char const * RADIATION = "Radiation";
+	static char const * const RADIATION = "Radiation";
 	if (ini.Is_Present(RADIATION)) {
 		RadDurationMultiple = ini.Get_Int(RADIATION, "RadDurationMultiple", RadDurationMultiple);
 		RadApplicationDelay = ini.Get_Int(RADIATION, "RadApplicationDelay", RadApplicationDelay);
@@ -1492,7 +1492,7 @@ bool RulesClass::Radiation(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x0066D150
 bool RulesClass::Elevation_Model(CCINIClass const & ini)
 {
-	static char const * ELEVATIONMODEL = "ElevationModel";
+	static char const * const ELEVATIONMODEL = "ElevationModel";
 	if (ini.Is_Present(ELEVATIONMODEL)) {
 		ElevationIncrement = ini.Get_Int(ELEVATIONMODEL, "ElevationIncrement", ElevationIncrement);
 		ElevationIncrementBonus = ini.Get_Float(ELEVATIONMODEL, "ElevationIncrementBonus", ElevationIncrementBonus);
@@ -1505,7 +1505,7 @@ bool RulesClass::Elevation_Model(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x0066D1F0
 bool RulesClass::Wall_Model(CCINIClass const & ini)
 {
-	static char const * WALLMODEL = "WallModel";
+	static char const * const WALLMODEL = "WallModel";
 	if (ini.Is_Present(WALLMODEL)) {
 		AlliedWallTransparency = ini.Get_Bool(WALLMODEL, "AlliedWallTransparency", AlliedWallTransparency);
 		WallPenetratorThreshold = ini.Get_Float(WALLMODEL, "WallPenetratorThreshold", WallPenetratorThreshold);
@@ -1536,7 +1536,7 @@ void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const *
 // FUNCTION: GAMEMD 0x0066D3A0
 bool RulesClass::Color_Schemes(CCINIClass const & ini)
 {
-	static char const * COLORS = "Colors";
+	static char const * const COLORS = "Colors";
 	if (ini.Is_Present(COLORS)) {
 		int count = ini.Entry_Count(COLORS);
 		for (int i = 0; i < count; i++) {
@@ -1554,7 +1554,7 @@ bool RulesClass::Color_Schemes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x0066D480
 bool RulesClass::Read_ColorAdd(CCINIClass const & ini)
 {
-	static char const * COLORADD = "ColorAdd";
+	static char const * const COLORADD = "ColorAdd";
 	if (ini.Is_Present(COLORADD)) {
 		int count = ini.Entry_Count(COLORADD);
 		for (int index = 0; index < count; index++) {
@@ -1965,7 +1965,7 @@ bool RulesClass::General(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00671EA0
 bool RulesClass::MPlayer(CCINIClass const & ini)
 {
-	static char const * MPLAYER = "MultiplayerDialogSettings";
+	static char const * const MPLAYER = "MultiplayerDialogSettings";
 	if (ini.Is_Present(MPLAYER)) {
 		MinMoney = ini.Get_Int(MPLAYER, "MinMoney", MinMoney);
 		MPMoney = ini.Get_Int(MPLAYER, "Money", MPMoney);
@@ -2002,7 +2002,7 @@ bool RulesClass::MPlayer(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672230
 bool RulesClass::Heap_Maximums(CCINIClass const & ini)
 {
-	static char const * MAXIMUMS = "Maximums";
+	static char const * const MAXIMUMS = "Maximums";
 	if (ini.Is_Present(MAXIMUMS)) {
 		MaxPlayers = ini.Get_Int(MAXIMUMS, "Players", MaxPlayers);
 	}
@@ -2012,7 +2012,7 @@ bool RulesClass::Heap_Maximums(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672280
 bool RulesClass::Do_InfantryTypes(CCINIClass const & ini)
 {
-	static char const * INFANTRYTYPES = "InfantryTypes";
+	static char const * const INFANTRYTYPES = "InfantryTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(INFANTRYTYPES);
 	for (int i = 0; i < count; i++) {
@@ -2026,7 +2026,7 @@ bool RulesClass::Do_InfantryTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x006722F0
 bool RulesClass::Do_HouseTypes(CCINIClass const & ini)
 {
-	static char const * HOUSES = "Countries";
+	static char const * const HOUSES = "Countries";
 	char buffer[32];
 	int count = ini.Entry_Count(HOUSES);
 	for (int i = 0; i < count; i++) {
@@ -2040,7 +2040,7 @@ bool RulesClass::Do_HouseTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672360
 bool RulesClass::Do_VehicleTypes(CCINIClass const & ini)
 {
-	static char const * VEHICLETYPES = "VehicleTypes";
+	static char const * const VEHICLETYPES = "VehicleTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(VEHICLETYPES);
 	for (int i = 0; i < count; i++) {
@@ -2054,7 +2054,7 @@ bool RulesClass::Do_VehicleTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x006723D0
 bool RulesClass::Do_AircraftTypes(CCINIClass const & ini)
 {
-	static char const * AIRCRAFTTYPES = "AircraftTypes";
+	static char const * const AIRCRAFTTYPES = "AircraftTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(AIRCRAFTTYPES);
 	for (int i = 0; i < count; i++) {
@@ -2068,7 +2068,7 @@ bool RulesClass::Do_AircraftTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672440
 bool RulesClass::Do_Sides(CCINIClass const & ini)
 {
-	static char const * SIDES = "Sides";
+	static char const * const SIDES = "Sides";
 	int count = ini.Entry_Count(SIDES);
 	DebugString("Processing sides.\n");
 	for (int i = 0; i < count; i++) {
@@ -2094,7 +2094,7 @@ bool RulesClass::Do_Sides(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x006725F0
 bool RulesClass::Do_SuperWeaponTypes(CCINIClass const & ini)
 {
-	static char const * SUPERWEAPONTYPES = "SuperWeaponTypes";
+	static char const * const SUPERWEAPONTYPES = "SuperWeaponTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(SUPERWEAPONTYPES);
 	for (int i = 0; i < count; i++) {
@@ -2108,7 +2108,7 @@ bool RulesClass::Do_SuperWeaponTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672660
 bool RulesClass::Do_BuildingTypes(CCINIClass const & ini)
 {
-	static char const * BUILDINGTYPES = "BuildingTypes";
+	static char const * const BUILDINGTYPES = "BuildingTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(BUILDINGTYPES);
 	for (int i = 0; i < count; i++) {
@@ -2122,7 +2122,7 @@ bool RulesClass::Do_BuildingTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x006726D0
 bool RulesClass::Do_TerrainTypes(CCINIClass const & ini)
 {
-	static char const * TERRAINTYPES = "TerrainTypes";
+	static char const * const TERRAINTYPES = "TerrainTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(TERRAINTYPES);
 	for (int i = 0; i < count; i++) {
@@ -2136,7 +2136,7 @@ bool RulesClass::Do_TerrainTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672740
 bool RulesClass::Do_TeamTypes(CCINIClass & ini)
 {
-	static char const * TEAMS = "Teams";
+	static char const * const TEAMS = "Teams";
 	int count = ini.Entry_Count(TEAMS);
 	for (int i = 0; i < count; i++) {
 		TeamTypeClass * team = TGet_Class<TeamTypeClass>(ini, TEAMS, ini.Get_Entry(TEAMS, i), NULL);
@@ -2148,7 +2148,7 @@ bool RulesClass::Do_TeamTypes(CCINIClass & ini)
 // FUNCTION: GAMEMD 0x006727D0
 bool RulesClass::Do_SmudgeTypes(CCINIClass const & ini)
 {
-	static char const * SMUDGETYPES = "SmudgeTypes";
+	static char const * const SMUDGETYPES = "SmudgeTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(SMUDGETYPES);
 	for (int i = 0; i < count; i++) {
@@ -2162,7 +2162,7 @@ bool RulesClass::Do_SmudgeTypes(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00672840
 bool RulesClass::Do_OverlayTypes(CCINIClass const & ini)
 {
-	static char const * OVERLAYTYPES = "OverlayTypes";
+	static char const * const OVERLAYTYPES = "OverlayTypes";
 	char buffer[32];
 	int count = ini.Entry_Count(OVERLAYTYPES);
 	for (int i = 0; i < count; i++) {
@@ -2345,7 +2345,7 @@ bool RulesClass::AI(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00673E80
 bool RulesClass::Powerups(CCINIClass const & ini)
 {
-	static char const * POWERUPS = "Powerups";
+	static char const * const POWERUPS = "Powerups";
 	if (ini.Is_Present(POWERUPS)) {
 		for (int crate = 0; crate < 19; crate++) {
 			char buffer[128];
@@ -2412,7 +2412,7 @@ bool RulesClass::Land_Types(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00674240
 bool RulesClass::IQ(CCINIClass const & ini)
 {
-	static char const * IQCONTROL = "IQ";
+	static char const * const IQCONTROL = "IQ";
 	if (ini.Is_Present(IQCONTROL)) {
 		MaxIQ = ini.Get_Int(IQCONTROL, "MaxIQLevels", MaxIQ);
 		IQSuperWeapons = ini.Get_Int(IQCONTROL, "SuperWeapons", IQSuperWeapons);
@@ -2433,7 +2433,7 @@ bool RulesClass::IQ(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x006743D0
 bool RulesClass::Jumpjet_Controls(CCINIClass const & ini)
 {
-	static char const * SECTION = "JumpjetControls";
+	static char const * const SECTION = "JumpjetControls";
 	if (ini.Is_Present(SECTION)) {
 		JumpjetTurnRate = ini.Get_Int(SECTION, "TurnRate", JumpjetTurnRate);
 		JumpjetSpeed = ini.Get_Int(SECTION, "Speed", JumpjetSpeed);
@@ -2482,10 +2482,10 @@ void __fastcall FUN_006CFDB0(int count);
 // FUNCTION: GAMEMD 0x00674650
 bool RulesClass::Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplayer)
 {
-	static char const * BAR = "AdvancedCommandBar";
-	static char const * MPBAR = "MultiplayerAdvancedCommandBar";
-	static char const * BUTTONLIST = "ButtonList";
-	static char const * NONE = "";
+	static char const * const BAR = "AdvancedCommandBar";
+	static char const * const MPBAR = "MultiplayerAdvancedCommandBar";
+	static char const * const BUTTONLIST = "ButtonList";
+	static char const * const NONE = "";
 	char const * section = multiplayer ? MPBAR : BAR;
 	char buffer[512];
 	if (ini.Is_Present(section)) {

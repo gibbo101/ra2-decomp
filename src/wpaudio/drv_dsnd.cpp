@@ -104,7 +104,7 @@ struct AudioThread
 static AudioThread thread;
 static AudioLock drv_ref;
 static CRITICAL_SECTION thread_access;
-static int thread_created;
+static int thread_created = 0;
 
 static int __fastcall audioLoad(AudioSystem * system);
 static void __fastcall audioUnload(AudioSystem * system);

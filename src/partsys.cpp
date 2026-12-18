@@ -5,6 +5,9 @@
 
 #define INCLUDE_COM
 #include "always.h"
+
+static float const _smoke_speed_decay = 0.35f;
+
 #include "ftimer.h"
 #include "globals.h"
 #include "geometry.h"
@@ -440,7 +443,7 @@ void ParticleSystemClass::Smoke_AI(void)
 					if (SpawnFrames > Class->SpawnTranslucencyCutoff) {
 						npart->Translucency += 25;
 					}
-					npart->Speed = npart->Speed - (SpawnFrames - Class->SpawnFrames) * 0.35f;
+					npart->Speed = npart->Speed - (SpawnFrames - Class->SpawnFrames) * _smoke_speed_decay;
 					if (npart->Speed < 2.0) {
 						npart->Speed = 2.0f;
 					}

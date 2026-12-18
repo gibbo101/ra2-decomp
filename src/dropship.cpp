@@ -4,9 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "dropship.h"
 #include "_keyboar.h"
 #include "ccrand.h"
 #include "geometry.h"
+#include "_palette.h"
 #include "_surface.h"
 #include "_alpha.h"
 #include "_zbuffer.h"
@@ -24,7 +26,6 @@
 #include "keyboard.h"
 #include "misc.h"
 #include "scenario.h"
-#include "dropship.h"
 #include "scheme.h"
 #include "shapebtn.h"
 #include "stimer.h"
@@ -40,7 +41,6 @@
 #include <climits>
 #include <cstring>
 #include "_convert.h"
-#include "_palette.h"
 
 void Draw_Cost(int cost, int maxcost, Surface & surface, Point2D const & drawpoint, wchar_t const * title, bool center, ConvertClass & drawer, Blitter const * blitter);
 void Draw_Unit_Info(Surface * surface, ConvertClass * drawer, TechnoTypeClass * techtype, bool allowed);

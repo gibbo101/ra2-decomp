@@ -349,8 +349,7 @@ def retained_symbols(layout, staged_imports, *, order_callbacks=False):
 
 def noref_order_roots(layout):
     """Keep the CD extraction order for startup and locale data under LINK 6."""
-    # The default compiler profile needs both roots to reproduce the retail
-    # read-only and import extents. Use the same pair for CodeView.
+    # Fallback for links without the complete CRT COMMON layout.
     roots = (
         ("_WinMainCRTStartup", "wincrt0.obj", 0x007CD80F),
         ("___crtLCMapStringW", "w_map.obj", 0x007DA2B6),

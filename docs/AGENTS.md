@@ -585,8 +585,9 @@ Each entry: what the diff showed, then the source change that fixed it.
   explicit instantiation and read the COMDAT order with tools/coff.py.
 - A null test then `push 1; call` on a class with no virtual destructor is `delete p`:
   annotate the callee as SYNTHETIC `??_GClass@@QAEPAXI@Z`, never a new member.
-- One address called with two argument types is two overloads the linker folded: declare
-  both (HouseClass::Get_First_Ownable takes unit and building type vectors at 0x00505310).
+- Check the argument types in the retail callers before inferring folded overloads.
+  All five calls to HouseClass::Get_First_Ownable (0x00505310) pass unit lists.
+  The building lists go to FirstBuildableFromArray (0x005051E0) in YR.
 - A class's RTTI also names its real base: LoadProgressMgr derives from INoticeSink, which
   retired a stand-in callback class that only matched through a cast.
 - A call kept out of line only by a declared, never-defined overload (a `User const *`

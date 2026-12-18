@@ -5,7 +5,6 @@
 
 #define INCLUDE_COM
 #include "always.h"
-#include "tracker.h"
 #include "ftimer.h"
 #include "team.h"
 #include "rect.h"
@@ -75,6 +74,7 @@
 #include "taskforc.h"
 #include "temporal.h"
 #include "tiberium.h"
+#include "tracker.h"
 #include "trigger.h"
 #include "trigtype.h"
 #include "unit.h"
@@ -704,20 +704,12 @@ LONG STDMETHODCALLTYPE HouseClass::Apparent_Category_Power(CategoryType category
 	return(quantity);
 }
 
-static inline Coord Base_Coord(Cell base)
-{
-	if (base == CELL_NONE) {
-		return(COORD_NONE);
-	}
-	return(Map[base].Center_Coord());
-}
-
 // FUNCTION: GAMEMD 0x004F6BC0
 CellStruct STDMETHODCALLTYPE HouseClass::Base_Center(void)
 {
 	Cell cell;
-	cell.X = Base_Coord(Get_Base_Center()).X / CELL_LEPTON_W;
-	cell.Y = Base_Coord(Get_Base_Center()).Y / CELL_LEPTON_H;
+	cell.X = FUN_0050DF30().X / CELL_LEPTON_W;
+	cell.Y = FUN_0050DF30().Y / CELL_LEPTON_H;
 	return((CellStruct &)cell);
 }
 
@@ -725,8 +717,8 @@ CellStruct STDMETHODCALLTYPE HouseClass::Base_Center(void)
 CellStruct STDMETHODCALLTYPE HouseClass::Apparent_Base_Center(void)
 {
 	Cell cell;
-	cell.X = Base_Coord(Get_Base_Center()).X / CELL_LEPTON_W;
-	cell.Y = Base_Coord(Get_Base_Center()).Y / CELL_LEPTON_H;
+	cell.X = FUN_0050DF30().X / CELL_LEPTON_W;
+	cell.Y = FUN_0050DF30().Y / CELL_LEPTON_H;
 	return((CellStruct &)cell);
 }
 
@@ -5686,18 +5678,6 @@ TechnoTypeClass const * HouseClass::FirstBuildableFromArray(DynamicVectorClass<B
 }
 
 // FUNCTION: GAMEMD 0x00505310
-BuildingTypeClass const * HouseClass::Get_First_Ownable(DynamicVectorClass<BuildingTypeClass const *> const & vector) const
-{
-	int owners = 1 << HouseTypeClass::From_Name(Class->ParentCountry);
-	for (int i = 0; i < vector.Count(); i++) {
-		if (owners & vector[i]->Ownable) {
-			return(vector[i]);
-		}
-	}
-
-	return(NULL);
-}
-
 UnitTypeClass const * HouseClass::Get_First_Ownable(DynamicVectorClass<UnitTypeClass const *> const & vector) const
 {
 	int owners = 1 << HouseTypeClass::From_Name(Class->ParentCountry);
@@ -8514,10 +8494,11 @@ SourceType HouseClass::FUN_0050DB00(BuildingClass * building)
 // FUNCTION: GAMEMD 0x0050DEF0
 Cell HouseClass::Get_Base_Center(void) const
 {
-	if ((TPoint2D<short> const &)BaseCenter == CELL_NONE) {
+	if (BaseCenter == CELL_NONE) {
 		return(BaseSpawnCell);
+	} else {
+		return(BaseCenter);
 	}
-	return(BaseCenter);
 }
 
 // FUNCTION: GAMEMD 0x0050DF30
@@ -8525,10 +8506,11 @@ Coord HouseClass::FUN_0050DF30(void) const
 {
 	Cell base;
 	base = Get_Base_Center();
-	if ((TPoint2D<short> const &)base == CELL_NONE) {
+	if (base == CELL_NONE) {
 		return(COORD_NONE);
+	} else {
+		return(Map[base].Center_Coord());
 	}
-	return(Map[base].Center_Coord());
 }
 
 // FUNCTION: GAMEMD 0x0050DFE0
@@ -8665,8 +8647,8 @@ int HouseClass::Fetch_Heap_ID(void) const
 // FUNCTION: GAMEMD 0x0050E450
 // BaseNodeClass::BaseNodeClass
 
-// TEMPLATE: GAMEMD 0x0050E470
-// ??8?$TPoint2D@F@@QBE_NABV0@@Z
+// FUNCTION: GAMEMD 0x0050E470
+// ??8Cell@@QBE_NABV0@@Z
 
 // TEMPLATE: GAMEMD 0x0050E4A0
 // ?Clear@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEXXZ

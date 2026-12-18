@@ -23,7 +23,7 @@ extern LPDIRECTDRAW2 DAT_008A0E00;
 extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
 #pragma comment(lib, "dxguid.lib")
 EXTERN_C const GUID IID_IDirect3DTexture2;
-LPDIRECTDRAWSURFACE DAT_0089F970;
+LPDIRECTDRAWSURFACE D3DRenderTarget;
 
 static DWORD DAT_0081FC60[3] = {
 	DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE,
@@ -201,17 +201,17 @@ HRESULT Texture3DCache::Flush(LPDIRECTDRAWSURFACE target)
 	if (DAT_008A0E08 == NULL || DAT_008A0E08->Surface == NULL) return(-1);
 
 	HRESULT result;
-	if (DAT_0089F970 != target) {
-		if (DAT_0089F970 != NULL) {
-			result = DAT_0089F970->DeleteAttachedSurface(0, DAT_008A0E08->Surface);
+	if (D3DRenderTarget != target) {
+		if (D3DRenderTarget != NULL) {
+			result = D3DRenderTarget->DeleteAttachedSurface(0, DAT_008A0E08->Surface);
 			if (result != 0) return(result);
-			DAT_0089F970 = NULL;
+			D3DRenderTarget = NULL;
 		}
 		result = target->AddAttachedSurface(DAT_008A0E08->Surface);
 		if (result != 0) return(result);
 		result = DAT_008A0DF8->SetRenderTarget(target, 0);
 		if (result != 0) return(result);
-		DAT_0089F970 = target;
+		D3DRenderTarget = target;
 	}
 
 	LPDIRECT3DTEXTURE2 texture;

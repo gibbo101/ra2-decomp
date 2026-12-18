@@ -1,166 +1,11 @@
 # SPDX-License-Identifier: MIT
 """Order the compiled WOL BSS slots that have known CD addresses."""
 
-from collections import defaultdict
 import struct
 
 from coff import CoffObject
 from coffgen import CLASS_EXTERNAL, CLASS_STATIC, SCN_LNK_COMDAT, section_alignment
 from data_layout import normal_name
-
-
-def order_run(slots, alignment):
-    """Return (symbol, offset) pairs, retaining each whole slot and its alignment."""
-    if len(slots) < 2:
-        return []
-    # Each slot connects its starting and ending residues modulo the section
-    # alignment. The original order is a complete path. Walk the edges in CD
-    # order and splice cycles on return to obtain the earliest feasible order.
-    edges = defaultdict(list)
-    for address, symbol, width in sorted(slots, key=lambda slot: slot[0], reverse=True):
-        edges[symbol.value % alignment].append((symbol, width))
-    offset = slots[0][1].value
-    path = [(offset % alignment, None)]
-    reverse = []
-    while path:
-        residue, incoming = path[-1]
-        if edges[residue]:
-            slot = edges[residue].pop()
-            path.append(((residue + slot[1]) % alignment, slot))
-        else:
-            path.pop()
-            if incoming is not None:
-                reverse.append(incoming)
-    positions = []
-    for symbol, width in reversed(reverse):
-        positions.append((symbol, offset))
-        offset += width
-    return positions
-
-
-# Keep the final WOL records together through the WorldDom boundary.
-# The channel queue remains at +12800. The displaced tail starts after
-# the packed player records in both compiler layouts.
-TAIL = 0xB77E0C
-TAIL_OFFSET = 18412
-WIDE_SIZE = TAIL_OFFSET + (0xB77EB0 - TAIL)
-
-
-def wide_positions(slots, extent):
-    """Keep the wait, chat, channel and player runs at their CD distances from ChanListQueue."""
-    # Identify the detached OnPublicGameOptions timer and byte guard,
-    # the adjacent records and the unbound OLE initializer before moving them.
-    origin = 0xB76520 - 12800
-    if extent == 18596:
-        timer, guard = 1552, 13624
-    elif extent == 18604:
-        timer, guard = 1848, 13632
-    else:
-        return {}
-    anchors = {0xB78608: (timer, 8), 0xB78600: (guard, 1), 0xB76AF0: (guard + 1, 3),
-               0xB76AF4: (guard + 4, 4), 0xB76188: (guard + 8, 12), 0: (guard + 20, 4)}
-    widths = {0xB73684: 72, 0xB73BE8: 268, 0xB73E40: 4, 0xB73E44: 8192,
-              0xB75E58: 260, 0xB76520: 12, 0xB766C0: 512, 0xB76E40: 2368,
-              0xB77900: 12, 0xB77AD0: 512, 0xB77CD8: 8, 0xB77D70: 4, 0xB77D74: 4,
-              0xB77D80: 56, 0xB77E00: 4, 0xB77E04: 4, 0xB77E08: 4, TAIL: 4,
-              0xB77EA8: 4, 0xB785C0: 64, 0xB78620: 512}
-    retained = {}
-    pending = []
-    end = 0
-    for va in sorted(slots):
-        offset, size = slots[va]
-        if va < end or size <= 0 or size != widths.pop(va, size):
-            return {}
-        end = va + size
-        if va in anchors and (offset, size) != anchors.pop(va):
-            return {}
-        # Keep the two words after the packed ladder dictionary and the
-        # existing LEPTONS_PER_PIXEL slot in the gap before MessageOfTheDay.
-        if va in (0xB77D70, 0xB77D74):
-            offset = 18400 + (va - 0xB77D70)
-        elif va == 0xB77CD8:
-            offset = 0xB73AD8 - origin
-        elif TAIL <= va < 0xB77EB0:
-            offset = TAIL_OFFSET + va - TAIL
-        elif 0xB73680 <= va < 0xB77AD0 and va != 0xB73BE8:
-            offset = va - origin
-        elif 0xB77AD0 <= va < TAIL or va in (0, 0xB73BE8, 0xB785C0, 0xB78600, 0xB78608, 0xB78620):
-            pending.append((va, size))
-            continue
-        else:
-            return {}
-        if offset in retained:
-            return {}
-        retained[offset] = va, size
-    if widths or anchors or sum(size for _, size in slots.values()) != 18510:
-        return {}
-
-    # The 512-byte error and key buffers fit before the wait globals
-    # and in the temporary channel span. Keep small records in CD order.
-    # The three checksums are written and consumed together.
-    pending = [(va, 12 if va == 0xB77E00 else size) for va, size in pending
-               if va not in (0xB77E04, 0xB77E08)]
-    pending.sort(key=lambda item: -item[1] if item[1] > 4 else 0)
-    result = {}
-    gaps = []
-    cursor = 0
-    for limit in [*sorted(retained), WIDE_SIZE]:
-        if limit - cursor > 4:
-            cursor = fill_window(cursor, limit, pending, result)
-        if not 0 <= limit - cursor <= 4:
-            return {}
-        if cursor < limit:
-            gaps.append((cursor, limit))
-        if limit in retained:
-            va, size = retained[limit]
-            result[va] = limit
-            cursor = limit + size
-    # Only the remaining small definitions need inter-record alignment space.
-    for start, limit in reversed(gaps):
-        fill_window(start, limit, pending, result)
-    if pending:
-        return {}
-    for delta in (4, 8):
-        result[0xB77E00 + delta] = result[0xB77E00] + delta
-    if result[0xB77D80] + 56 != result[0xB77D70]:
-        return {}
-    return result
-
-
-def fill_window(cursor, limit, pending, result):
-    """Fit whole records without exceeding the next retained definition."""
-    while cursor < limit:
-        for i, (va, size) in enumerate(pending):
-            alignment = min(8, size & -size)
-            start = (cursor + alignment - 1) & -alignment
-            if start + size <= limit:
-                result[va] = start
-                cursor = start + size
-                pending.pop(i)
-                break
-        else:
-            break
-    return cursor
-
-
-def wide_order(symbols, ends, entries):
-    """Recognise the two WOL layouts with 235 known bindings and one OLE initializer."""
-    if len(symbols) != 236 or len(entries) != 235:
-        return []
-    bindings = {normal_name(name): (va, size) for va, size, name in entries}
-    # The OLE initializer has no CD binding. Account for its full slot.
-    bindings["?g_OLEInitializer@@3VOLEInitializer@@A"] = (0, 4)
-    slots = {}
-    members = {}
-    for symbol, end in zip(symbols, ends):
-        va, size = bindings.get(normal_name(symbol.name), (None, 0))
-        if va is None or va in slots or not 0 < size <= end - symbol.value:
-            return []
-        slots[va] = symbol.value, size
-        members[va] = symbol
-    positions = wide_positions(slots, ends[-1])
-    return [(members[va], offset) for va, offset in positions.items()]
-
 
 
 BEGIN, END = 0xB73680, 0xB77EB0
@@ -222,7 +67,7 @@ def order_complete(raw, obj, entries, section, symbols, ends, definition):
     return bytes(result)
 
 
-def order(raw, entries, *, combined=False):
+def order(raw, entries):
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(sections) != 1:
@@ -247,43 +92,4 @@ def order(raw, entries, *, combined=False):
             or by_name.get("?g_ChanListQueue@@3V?$ArrayList@I@@A") != 0x00B76520):
         return raw
     ends = [s.value for s in symbols[1:]] + [len(section.data)]
-    if combined:
-        return order_complete(raw, obj, entries, section, symbols, ends, defs[0])
-    result = bytearray(raw)
-    table, = struct.unpack_from("<I", raw, 8)
-    run = []
-    if len(section.data) in (18596, 18604):
-        # The empty OLE initializer has no CD address. Only repack its slot
-        # when its constructor and destructor take no address of the object.
-        ole = next((s for s in symbols if s.name == "?g_OLEInitializer@@3VOLEInitializer@@A"), None)
-        if ole and any(r.symbol == ole.index for sc in obj.sections for r in sc.relocs):
-            return raw
-        positions = wide_order(symbols, ends, entries)
-        if positions:
-            # Drop only unused inter-record space. LINK reads the section
-            # size and the COFF auxiliary record must describe the same span.
-            header = 20 + 40 * (section.number - 1)
-            auxiliary = table + 18 * (defs[0].index + 1)
-            if (section.flags != 0xC0400080 or defs[0].storage != CLASS_STATIC
-                    or defs[0].value or struct.unpack_from("<I", raw, header + 20)[0]
-                    or raw[auxiliary - 1] != 1
-                    or struct.unpack_from("<IHH", raw, auxiliary) != (len(section.data), 0, 0)):
-                return raw
-            struct.pack_into("<I", result, header + 16, WIDE_SIZE)
-            struct.pack_into("<I", result, auxiliary, WIDE_SIZE)
-            for member, offset in positions:
-                struct.pack_into("<I", result, table + 18 * member.index + 8, offset)
-            return bytes(result)
-    for symbol, end in zip(symbols, ends):
-        if end <= symbol.value:
-            return raw
-        va = by_name.get(normal_name(symbol.name), 0)
-        if 0x00B73680 <= va < 0x00B77EB0:
-            run.append((va, symbol, end - symbol.value))
-        else:
-            for member, offset in order_run(run, alignment):
-                struct.pack_into("<I", result, table + 18 * member.index + 8, offset)
-            run = []
-    for member, offset in order_run(run, alignment):
-        struct.pack_into("<I", result, table + 18 * member.index + 8, offset)
-    return bytes(result)
+    return order_complete(raw, obj, entries, section, symbols, ends, defs[0])

@@ -287,7 +287,9 @@ and retail fill reported by `compare.json`.
 
 Start in a fresh checkout after the repository's toolchain setup. Supply the patched
 CD 1.001 executable in `orig/gamemd.exe` and the DirectX Foundations 6.1 SDK library
-described above. The script checks both input hashes and leaves existing builds alone.
+described above. Only this CD build works. Steam, EA App and other executables
+fail the input hash check even if renamed to `gamemd.exe`. The script checks both
+input hashes before compiling and leaves existing builds alone.
 
 ```sh
 RA2_DXGUID_LIB=/absolute/path/to/LIB/DXGUID.LIB bash tools/exelink/verify_cd.sh
@@ -298,6 +300,11 @@ retail-text objects with that map, the retail ordering passes and VC6 LINK with
 `/OPT:NOREF`. These passes still adjust compiler output, including COMDAT, RTTI and
 zero-initialised storage order. The CD comparison also requires the original resources.
 A plain `--strict` link checks symbol resolution separately.
+
+Partial placement maps can still order independently verified BSS blocks.
+When a block cannot be verified, the linker skips it. It no longer tries to
+pack fragments of earlier layouts into the available space. The dialog and
+keyboard spans require the complete set of neighbouring objects.
 
 The script reconstructs the CD metadata on `build/exelink/cd/strict.exe`, checks
 the SHA-256 above and compares all 4,813,072 bytes of

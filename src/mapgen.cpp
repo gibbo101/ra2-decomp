@@ -6,15 +6,14 @@
 #include "always.h"
 #include "geometry.h"
 #include "rect.h"
-#include "coord.h"
 #include "_rules.h"
 #include "house.h"
 #include "mapgen.h"
 #include "_keyboar.h"
-#include "_theater.h"
 #include "_map.h"
 #include "_palette.h"
 #include "_tactica.h"
+#include "_theater.h"
 #include "animtype.h"
 #include "astar.h"
 #include "building.h"
@@ -22,10 +21,13 @@
 #include "ccrand.h"
 #include "cell.h"
 #include "conquer.h"
+#include "coord.h"
+#include "data.h"
 #include "dbgprint.h"
 #include "fastmath.h"
 #include "houstype.h"
 #include "incdec.h"
+#include "findmake.h"
 #include "infantry.h"
 #include "infatype.h"
 #include "index.h"
@@ -34,8 +36,10 @@
 #include "isotype.h"
 #include "keyboard.h"
 #include "language\language.h"
+#include "netshare.h"
 #include "nodes.h"
 #include "overtype.h"
+#include "ownrdraw.h"
 #include "pcx.h"
 #include "preview.h"
 #include "progress.h"
@@ -150,6 +154,13 @@ Point2D DAT_00ABE328[8];
 extern int DAT_00ABED40[];
 extern int DAT_00ABED18[];
 static float const _waterfall_chance = 0.25f;
+
+namespace MapSize {
+	static int const _width_min[] = {70, 70, 70, 80, 90, 100, 100};
+	static int const _width_max[] = {80, 80, 80, 90, 100, 110, 120};
+	static int const _height_min[] = {70, 70, 70, 80, 90, 100, 100};
+	static int const _height_max[] = {80, 80, 80, 90, 100, 110, 120};
+}
 
 extern bool Debug_Map;
 
@@ -4069,7 +4080,6 @@ static inline void Initialize_Map_Progress(HWND dialog)
 	Show_Progress_Control(dialog, SW_SHOW);
 }
 
-#include "findmake.h"
 // FUNCTION: GAMEMD 0x005981F0
 void MapGeneratorClass::Load_Settings(void)
 {
@@ -4332,11 +4342,6 @@ extern int const DAT_007ED708[] = {300, 3, 5, 0, 0, 100};
 // FUNCTION: GAMEMD 0x00599650
 void MapGeneratorClass::Init_Map(bool full_init)
 {
-	static const int _width_min[] = {70, 70, 70, 80, 90, 100, 100};
-	static const int _width_max[] = {80, 80, 80, 90, 100, 110, 120};
-	static const int _height_min[] = {70, 70, 70, 80, 90, 100, 100};
-	static const int _height_max[] = {80, 80, 80, 90, 100, 110, 120};
-
 	int size_index = SeedData.NumPlayers - 2;
 	float width_frac = SeedData.Width * (1.0f / 3.0f);
 	float height_frac = SeedData.Height * (1.0f / 3.0f);
@@ -4348,8 +4353,8 @@ void MapGeneratorClass::Init_Map(bool full_init)
 		height_frac = MIN(height_frac, 1.2);
 	}
 
-	LocalWidth = (int)(_width_min[size_index] * (1.0f - width_frac) + _width_max[size_index] * width_frac);
-	LocalHeight = (int)(_height_min[size_index] * (1.0f - height_frac) + _height_max[size_index] * height_frac);
+	LocalWidth = (int)(MapSize::_width_min[size_index] * (1.0f - width_frac) + MapSize::_width_max[size_index] * width_frac);
+	LocalHeight = (int)(MapSize::_height_min[size_index] * (1.0f - height_frac) + MapSize::_height_max[size_index] * height_frac);
 
 	Rect size(0, 0, LocalWidth + 4, LocalHeight + 12);
 	Rect lsize(2, 5, LocalWidth, LocalHeight);
