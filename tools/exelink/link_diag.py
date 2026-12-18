@@ -395,19 +395,16 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_bss
     import native_comdats
     import native_fastmath
-    import native_readonly_literals
     from hybrid import Retail
 
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
     objects = retail_object_order(objdir, objects, rows, placement, read_retail)
     # Stages that find their objects by source path also accept the copies earlier stages wrote.
-    objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
+    objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail, placement=placement)
     objects = native_comdats.stage(objects, objdir, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
     objects = native_fastmath.stage(objects, out)
-    if read_retail is not None:
-        objects = native_readonly_literals.stage(objects, out, rows, read_retail)
     return objects
 
 

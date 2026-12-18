@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coffgen import CLASS_STATIC, ObjectWriter, REL_DIR32, REL_REL32
-from native_readonly_literals import order_cell_names, verified_operand
+from native_readonly_literals import order_imported_string, verified_operand
 from place_reconstructed import Object
 
 
@@ -40,7 +40,10 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         args = "@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z"
         draw = "?Draw_Shroud_Or_Fog_Shape" + args
         other = "?Draw_Fog_Shape" + args
-        starts = {draw: 0x47EFE0, other: 0x47F250}
+        entry = dict(symbol=draw, address=0x47EFE0, size=48)
+        following = dict(symbol=other, address=0x47F250, size=24)
+        slots = [(".data", 0x81CE10, 8, fog, "string", "test.obj"),
+                 (".data", 0x81CE18, 11, shroud, "string", "test.obj")]
         writer = ObjectWriter()
         writer.add_code_comdat([draw], 48, fill=bytes(48),
                                relocs=[(18, fog, REL_DIR32), (37, fog, REL_DIR32)])
@@ -60,14 +63,24 @@ class NativeReadonlyLiteralTests(unittest.TestCase):
         def read(addr, size):
             return retail[addr][:size]
 
-        moved = order_cell_names(raw, starts, read)
+        def order(data, rows=slots):
+            return order_imported_string(data, Object(data), entry, following, "test.obj", {"symbols": rows}, read)
+
+        for incomplete in [slots[:1], slots[1:], slots + slots[:1], slots + slots[1:]]:
+            self.assertEqual(order(raw, incomplete), raw)
+        overlap = (".data", 0x81CE13, 4, "alias", "string", "test.obj")
+        self.assertEqual(order(raw, slots + [overlap]), raw)
+        stale = Object(raw)
+        stale.relocations[0][0] = (18, index, REL_REL32)
+        self.assertEqual(order(stale.build()), stale.build())
+        moved = order(raw)
         result = Object(moved)
         self.assertEqual(result.data[2:], [b"FOG.SHP\0", b"SHROUD.SHP\0", b"other\0"])
         self.assertEqual(result.relocations[:2], obj.relocations[:2])
         self.assertEqual(result.coff.by_index[index].section, 4)
-        self.assertEqual(order_cell_names(moved, starts, read), moved)
+        self.assertEqual(order(moved), moved)
         for addr, payload in retail.items():
             with self.subTest(addr=addr):
                 retail[addr] = bytes([payload[0] ^ 1]) + payload[1:]
-                self.assertEqual(order_cell_names(raw, starts, read), raw)
+                self.assertEqual(order(raw), raw)
                 retail[addr] = payload
