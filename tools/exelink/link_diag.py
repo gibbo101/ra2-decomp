@@ -490,16 +490,12 @@ def manifest_includes(objects, rows):
 
 def stage_retail_inputs(objects, objdir, out, placement):
     """The objects in retail order, with each verified per-object code and data restoration staged."""
-    import grouped_aliases
     import native_bss
     import native_wol_bss
     import native_comdats
     import native_cpu_data
     import native_fastmath
     import native_readonly_literals
-    import retail_aliases
-    import prepare
-    from check import decorated_addresses
     from hybrid import Retail
 
     rows = project_rows()
@@ -508,11 +504,6 @@ def stage_retail_inputs(objects, objdir, out, placement):
     # Stages that find their objects by source path also accept the copies earlier stages wrote.
     objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail)
     objects = native_comdats.stage(objects, objdir, out, rows)
-    prior = (out / "reconstructed", out / "ordered-comdats")
-    objects = grouped_aliases.stage(objects, objdir, out, prepare.manifest_rows(),
-                                    decorated_addresses(), prior)
-    prior += (out / "folded-aliases",)
-    objects = retail_aliases.stage(objects, objdir, out, paths.ROOT / "data/manifest.csv", prior)
     objects = native_bss.stage(objects, objdir, out, placement)
     compact = any(p.parent.name == "retail-wol-bss" and p.name == "wonline.obj" and
                   native_wol_bss.has_complete_storage(p.read_bytes()) for p in objects)

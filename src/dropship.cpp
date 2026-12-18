@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "dropship.h"
 #include "_keyboar.h"
 #include "ccrand.h"
 #include "geometry.h"
@@ -25,7 +26,6 @@
 #include "keyboard.h"
 #include "misc.h"
 #include "scenario.h"
-#include "dropship.h"
 #include "scheme.h"
 #include "shapebtn.h"
 #include "stimer.h"

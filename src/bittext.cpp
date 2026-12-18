@@ -9,10 +9,6 @@
 #include "bitfont.h"
 #include "rgb.h"
 
-struct Drawing {
-	static int RGB_To_Int(int red, int green, int blue);
-};
-
 extern RGBClass WhiteColor;
 
 inline RGBClass Int_To_RGB(int color)
@@ -21,11 +17,6 @@ inline RGBClass Int_To_RGB(int color)
 		(unsigned char)((unsigned short)color >> DSurface::RedRight) << DSurface::RedLeft,
 		(unsigned char)((unsigned short)color >> DSurface::GreenRight) << DSurface::GreenLeft,
 		(unsigned char)((unsigned short)color >> DSurface::BlueRight) << DSurface::BlueLeft);
-}
-
-inline int RGB_To_Int(RGBClass const & rgb)
-{
-	return Drawing::RGB_To_Int(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
 }
 
 inline int Align_Offset(int w, int width, int flags)
@@ -55,7 +46,7 @@ inline bool Draw_Line(BitFont * font, wchar_t const * & start, wchar_t const * e
 				if (remain < fade) {
 					RGBClass rgb = Int_To_RGB(color);
 					rgb.Adjust((255 / fade) * (fade - remain), WhiteColor);
-					c = RGB_To_Int(rgb);
+					c = DSurface::Build_Hicolor_Pixel(rgb);
 				}
 			}
 		}
@@ -225,7 +216,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 									if (remain < a10) {
 										RGBClass rgb = Int_To_RGB(color);
 										rgb.Adjust((255 / a10) * (a10 - remain), WhiteColor);
-										c = RGB_To_Int(rgb);
+										c = DSurface::Build_Hicolor_Pixel(rgb);
 									}
 								}
 							}
@@ -267,7 +258,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 				if (remain < a10) {
 					RGBClass rgb = Int_To_RGB(color);
 					rgb.Adjust((255 / a10) * (a10 - remain), WhiteColor);
-					c = RGB_To_Int(rgb);
+					c = DSurface::Build_Hicolor_Pixel(rgb);
 				}
 			}
 		}
@@ -343,9 +334,4 @@ void __stdcall Release_Font(BitFont * font)
 // ??0RGBClass@@QAE@EEE@Z
 
 // FUNCTION: GAMEMD 0x004355D0
-inline int Drawing::RGB_To_Int(int red, int green, int blue)
-{
-	return ((red >> DSurface::RedLeft) << DSurface::RedRight)
-		| ((green >> DSurface::GreenLeft) << DSurface::GreenRight)
-		| ((blue >> DSurface::BlueLeft) << DSurface::BlueRight);
-}
+// ?Build_Hicolor_Pixel@DSurface@@SIHHHH@Z

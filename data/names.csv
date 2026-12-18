@@ -224,14 +224,14 @@ address,name,symbol,evidence
 0x0041D300,AirstrikeClass::AirstrikeClass,??0AirstrikeClass@@QAE@XZ,"no-argument constructor (plain ret, this only, stores vtable 0x7E29A8 and adds itself to Array); called by TClassFactory<AirstrikeClass>::CreateInstance 0x006C0890"
 0x0041D380,AirstrikeClass::AirstrikeClass,??0AirstrikeClass@@QAE@PAVTechnoClass@@@Z,YRpp AirstrikeClass(TechnoClass* pOwner); the owner overload
 0x006B6EA0,SpawnManagerClass::SpawnManagerClass,??0SpawnManagerClass@@QAE@XZ,"no-argument constructor (plain ret, stores vtable 0x7F3650 and adds itself to Array); called by TClassFactory<SpawnManagerClass>::CreateInstance 0x006C0A10"
-0x006B6C90,SpawnManagerClass::SpawnManagerClass,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PAVAircraftTypeClass@@HHH@Z,"YRpp SpawnManagerClass(TechnoClass* pOwner, AircraftTypeClass* pSpawnType, int nMaxNodes, int RegenRate, int ReloadRate); the owner overload"
+0x006B6C90,SpawnManagerClass::SpawnManagerClass,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PBVAircraftTypeClass@@HHH@Z,TechnoClass passes the Spawns aircraft type. SpawnManagerClass reads it through the const Create_One_Of interface.
 0x005581A0,GaugeClass::GaugeClass,??0GaugeClass@@QAE@ABV0@@Z,copy constructor: stores vtable 0x7E9384 (RTTI .?AVGaugeClass@@) and copies ControlClass and +0x2C..+0x38 with ret 4; YRpp calls it SliderClass::SliderClass
 0x006B1B20,SliderClass::SliderClass,??0SliderClass@@QAE@IHHHHH@Z,stores SliderClass vtable 0x007ED21C and ends ret 0x18; 0x00557230 ListClass::ListClass matched with TibSun source
 0x00887640,MouseCursor,?MouseCursor@@3PAVMouse@@A,_xmouse.h's MouseCursor; WWKeyboardClass::Message_Handler 0x0054F790 calls its +0x44 Convert_Coordinate; YRpp WWMouseClass::Instance
 0x00A8ED9C,UserInputLocked,,YRpp Unsorted::UserInputLocked; read by WWKeyboardClass Put_Mouse_Message and Put_Wheel_Message
 0x006AF360,SlaveManagerClass::SlaveManagerClass,??0SlaveManagerClass@@QAE@XZ,no-argument constructor (plain ret); called by TClassFactory<SlaveManagerClass>::CreateInstance 0x006C0B90
 0x00471890,CaptureManagerClass::CaptureManagerClass,??0CaptureManagerClass@@QAE@XZ,no-argument constructor (plain ret); called by TClassFactory<CaptureManagerClass>::CreateInstance 0x006C0D10
-0x006AF1A0,SlaveManagerClass::SlaveManagerClass,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PAVInfantryTypeClass@@HHH@Z,YRpp SlaveManagerClass(owner; type; number; regen; reload) with ret 0x14; called by TechnoClass::Init 0x006F3F40
+0x006AF1A0,SlaveManagerClass::SlaveManagerClass,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PBVInfantryTypeClass@@HHH@Z,TechnoClass::Init at 0x006F3F40 passes the Enslaves infantry type. SlaveManagerClass reads it through the const Create_One_Of interface.
 0x004717D0,CaptureManagerClass::CaptureManagerClass,??0CaptureManagerClass@@QAE@PAVTechnoClass@@H_N@Z,YRpp CaptureManagerClass(owner; damage; infinite) with ret 0xC; called by TechnoClass::Init 0x006F3F40
 0x0047E040,CellClass::Set_Under_Bridge,,TS name; byte-identical twin of Set_Under_Rail_Bridge 0x0047E470; the road-bridge destroy paths in map.cpp call this one
 0x0047E470,CellClass::Set_Under_Rail_Bridge,,byte-identical twin of Set_Under_Bridge 0x0047E040; called from the train-bridge destroy paths 0x0056EF50 and 0x0056F2F0
@@ -408,7 +408,7 @@ address,name,symbol,evidence
 0x004A17C0,CrateClass::Create_Crate,,"called by 0x0056BD40 MapClass::Place_Random_Crate, matched with TibSun source"
 0x004A1AA0,CrateClass::Get_Crate,,"called by 0x004A1750 CrateClass::Remove_It, matched with TibSun source"
 0x00489280,Explosion_Damage,?Explosion_Damage@@YIHABVCoord@@HPAVTechnoClass@@PBVWarheadTypeClass@@_NPAVHouseClass@@@Z,"YRpp MapClass::DamageArea at 0x00489280 takes the explosion coordinates, damage, attacker, warhead, chain-reaction flag and source house. Goodie_Check calls it for gas, explosives and napalm."
-0x00505310,HouseClass::Get_First_Ownable,?Get_First_Ownable@HouseClass@@QBEPBVUnitTypeClass@@ABV?$DynamicVectorClass@PBVUnitTypeClass@@@@@Z,The unit-type overload compiles to the same 79 bytes as the matched building-type overload at 0x00505310. Goodie_Check passes the BaseUnit and HarvesterUnit vectors.
+0x00505310,HouseClass::Get_First_Ownable,?Get_First_Ownable@HouseClass@@QBEPBVUnitTypeClass@@ABV?$DynamicVectorClass@PBVUnitTypeClass@@@@@Z,Goodie_Check makes three direct calls. SpawnBaseUnits and Create_Units each make one. All pass the BaseUnit or HarvesterUnit lists of unit types.
 0x004A2600,CreditClass::AI,,"called for Credits.AI(false) in 0x006D0680 TabClass::AI, matched"
 0x00551E50,LCW_Comp,,"called for LCW_Comp in 0x005522D0 LCWPipe::Flush and 0x00552490 LCWStraw::Get, matched with TibSun source"
 0x0055C0E0,lzo1x_decompress,,"called by 0x0055C350 LZOPipe::Put and 0x0055C7C0 LZOStraw::Get, matched with TibSun source"
@@ -6966,9 +6966,9 @@ address,name,symbol,evidence
 0x0083ED04,SessionClass::CallWaitStringIDs,?CallWaitStringIDs@SessionClass@@2PAPBDA,Load_Call_Wait_Strings at 0x006977C0 indexes four writable pointer slots at 0x0083ED04 holding the call waiting string IDs.
 0x00846064,VeinholeMonsterClass::AI::_unused_bools,src/vein.cpp::_?_unused_bools@?1??AI@VeinholeMonsterClass@@UAEXXZ@4PA_NA,The 12-byte boolean table matches at vein.obj .data + 0x11C. The preceding five AI tables and the constructor's ramps table agree on the section base 0x00845F48.
 0x00849E20,WindowsVersionInfo::Version_String::_unknown,src/winfix.cpp::_?_unknown@?1??Version_String@WindowsVersionInfo@@QAEPADXZ@4PADA,The nine bytes of Unknown followed by a space and NUL match at winfix.obj .data + 0x38. All four version strings put the section base at 0x00849DE8.
-0x0050E470,Cell::operator==,??8Cell@@QBE_NABV0@@Z,"The out-of-line Cell comparison compiles to the same 35 bytes as TPoint2D<short>::operator==. The retail calls at 0x00514459 (HoverLocomotionClass::Process), 0x0058F3AA (MapRegionClass::Connect_Regions_With_Bridge) and 0x006DF4EF (TActionClass::operator()) all call this address."
-0x0067BAC0,TGet_Class<InfantryTypeClass>,?TGet_Class@@YIPAVInfantryTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714DE7 targets the earlier verified Rules COMDAT
-0x0067BD30,TGet_Class<AircraftTypeClass>,?TGet_Class@@YIPAVAircraftTypeClass@@ABVCCINIClass@@PBD1PAV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
+0x0050E470,Cell::operator==,??8Cell@@QBE_NABV0@@Z,House compares base cells using the same 35-byte Cell equality as the calls at 0x00514459 (Hover) and 0x0058F3AA (MapGen) and 0x006DF4EF (TAction).
+0x0067BAC0,TGet_Class<InfantryTypeClass const>,?TGet_Class@@YIPBVInfantryTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z,TechnoTypeClass::Read_INI call at 0x00714DE7 targets the earlier verified Rules COMDAT
+0x0067BD30,TGet_Class<AircraftTypeClass const>,?TGet_Class@@YIPBVAircraftTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
 0x0087F6D0,ObserverSidebarDrawer,?ObserverSidebarDrawer@@3PAVConvertClass@@A,Sidebar constructs this conversion table from the observer palette and uses it to draw the observer logo and flags. The pointer follows the other conversion tables in CD storage.
 0x007E9AD0,CLSID_RocketLocomotion,_CLSID_RocketLocomotion,The compiled 16-byte Rocket CLSID equals the retail GUID. The operands at 0x006633E2 and 0x006BD213 independently agree.
 0x00833658,RADTRANS_SHP_Filename,,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.

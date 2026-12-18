@@ -1698,7 +1698,7 @@ address,size,symbol,source,sha256
 0x00435530,40,?Release_Font@@YGXPAVBitFont@@@Z,src/bittext.cpp,13a4a0e7d279febb0310fa48c98593c42f90ec80f8ae87d49b98fd54fd1a1d94
 0x00435560,69,??_GBitText@@UAEPAXI@Z,src/bittext.cpp,6564ad0a3193afaaf7384d2850c52160a3c2cb903ef5ca7300de36fbcbcca87b
 0x004355B0,25,??0RGBClass@@QAE@EEE@Z,src/bittext.cpp,b7d215e1d08a46db2474d52c3b3155f5af849cca78017d6a23dd85e3701a994c
-0x004355D0,63,?RGB_To_Int@Drawing@@SIHHHH@Z,src/bittext.cpp,12871c9391aa3e1e1e557668eb41f14092c18cfb9b3bcd9a79eefa7298293ada
+0x004355D0,63,?Build_Hicolor_Pixel@DSurface@@SIHHHH@Z,src/bittext.cpp,12871c9391aa3e1e1e557668eb41f14092c18cfb9b3bcd9a79eefa7298293ada
 0x00435610,40,_$E2,src/blight.cpp,88080362c5e90a4146ddc9e4aa68e5d66f12c6c567e078c6505113631b2fb161
 0x00435640,19,_$E5,src/blight.cpp,7c16b9b57b6829f34ec4863fb611e4dd4bcd77d168a500c0feb8ef23bd96e7f9
 0x00435660,19,_$E8,src/blight.cpp,1859f8de302092a6258e59cd302fd4a34f58c3c756a9737e2e4c6650aa4b0571
@@ -6173,7 +6173,7 @@ address,size,symbol,source,sha256
 0x005048A0,2270,?FUN_005048A0@HouseClass@@QAEXH@Z,src/house.cpp,ea3143dc42d4b261a767d8296d47f21d0f19caafb0f07461ed6b451b1df1fe74
 0x00505180,95,?Begin_Construction@HouseClass@@QAEXXZ,src/house.cpp,5048aa50ad240f1db8edbbd98c0a2f52e8dcbc8cd10aa18c7c5ff4f665721467
 0x005051E0,291,?FirstBuildableFromArray@HouseClass@@QBEPBVTechnoTypeClass@@ABV?$DynamicVectorClass@PBVBuildingTypeClass@@@@@Z,src/house.cpp,72f87b189ac38a75c3c4f7b4bcc2bf39534cf0cb951b5d43fd234c19e7ea2e85
-0x00505310,79,?Get_First_Ownable@HouseClass@@QBEPBVBuildingTypeClass@@ABV?$DynamicVectorClass@PBVBuildingTypeClass@@@@@Z,src/house.cpp,9379e9613688c83bfdfe9d40983b9ae45bcd5683d89bfc7e88c28f3cc5c65331
+0x00505310,79,?Get_First_Ownable@HouseClass@@QBEPBVUnitTypeClass@@ABV?$DynamicVectorClass@PBVUnitTypeClass@@@@@Z,src/house.cpp,9379e9613688c83bfdfe9d40983b9ae45bcd5683d89bfc7e88c28f3cc5c65331
 0x00505360,324,?AI_Has_Prerequisites@HouseClass@@QBE_NPBVTechnoTypeClass@@AAV?$DynamicVectorClass@PBVBuildingTypeClass@@@@H@Z,src/house.cpp,38ea8cfc31d55488372e7355fd5a973efef144d54fd9e3dcf1f5a8cc9acca5c0
 0x005054B0,2755,?Make_Base_Nodes@HouseClass@@QAEXXZ,src/house.cpp,977aedf7e15d28968cc04ce026d300a71b189edaf31ccee1311cce7376953d1e
 0x00505F80,66,?Base_Cell_Weight_By_Distance@HouseClass@@SIHABV1@ABVCell@@HH@Z,src/house.cpp,9d75bf44bac3974f01b45ea26cc079f835f71cbc805713843be8de588fe6eee7
@@ -6283,7 +6283,7 @@ address,size,symbol,source,sha256
 0x0050E3A0,143,?Move_Coord@@YI?AVCoord@@ABV1@ABVDirType@@H@Z,src/house.cpp,fea71845d416e6e5d2d1023f821da3851a21ead6bc4fc6637f2cf54771775242
 0x0050E430,23,?FUN_0050E430@RGBClass@@QAEXEEE@Z,src/house.cpp,c068bd1ae9ec33fa6f21fd5c1f60a9f5a294b305e7a8d1a2caffafa420faedc2
 0x0050E450,28,??0BaseNodeClass@@QAE@W4StructType@@ABVCell@@@Z,src/house.cpp,c419ee6fcde31f07f7ced98a391741530805c09de54899ad439f1046a591f01c
-0x0050E470,35,??8?$TPoint2D@F@@QBE_NABV0@@Z,src/house.cpp,94e3ef9ef2fee4d7cf1c8213fca072c5cdf1cfcb38980bfa7ca42ea9cc295335
+0x0050E470,35,??8Cell@@QBE_NABV0@@Z,src/house.cpp,94e3ef9ef2fee4d7cf1c8213fca072c5cdf1cfcb38980bfa7ca42ea9cc295335
 0x0050E4A0,42,?Clear@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEXXZ,src/house.cpp,ed7ad195de368fbc8a68d7cebeb579408390ec1f9d67879b0586acbaa1086d5a
 0x0050E4D0,27,?ID@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEHPBQBVBuildingTypeClass@@@Z,src/house.cpp,eeb29d112613b0653ee85b4ff58bddb59157c8b4fc65a386db3052b948d71bbb
 0x0050E4F0,13,?GetItem@?$VectorClass@PBVBuildingTypeClass@@@@UBEPBVBuildingTypeClass@@H@Z,src/house.cpp,da1c0b5074b32d4e80b5f5f042a075a73f60de8e9432201ad45100959599be93
@@ -13558,7 +13558,7 @@ address,size,symbol,source,sha256
 0x006AF100,23,_$E49,src/slavemanager.cpp,b925e03936043d2e70d5a4070ebd64bb3e7de755f8d974cb7691f8772224859b
 0x006AF120,61,_$E74,src/slavemanager.cpp,c5536cbc82668a406fd764cf50ea2e8086d8b1c23b839288fed13f6b41e5dc37
 0x006AF160,59,_$E72,src/slavemanager.cpp,e71b9a4c8f09b85ef93594ee0c07fa2a59773384cb97d90fbc18ad30429e1a15
-0x006AF1A0,440,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PAVInfantryTypeClass@@HHH@Z,src/slavemanager.cpp,f750ef5330f8a6206fe742dd35b0be1818aaee5297f70bbae469db8d73d14176
+0x006AF1A0,440,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PBVInfantryTypeClass@@HHH@Z,src/slavemanager.cpp,f750ef5330f8a6206fe742dd35b0be1818aaee5297f70bbae469db8d73d14176
 0x006AF360,210,??0SlaveManagerClass@@QAE@XZ,src/slavemanager.cpp,4d335e6596434ff7086fcd1649537d5166ab10243fcc05413500eb0a16c412ff
 0x006AF440,90,??0SlaveManagerClass@@QAE@ABVNoInitClass@@@Z,src/slavemanager.cpp,1ded8368d2347b076db8e61d7ca2c3fc1c4fa0d211ddb6c8ebfdce1a13c7e06e
 0x006AF4A0,217,??1SlaveManagerClass@@UAE@XZ,src/slavemanager.cpp,0c05fd68ff4c83ac7c6e805a51395c6f4073647428bf54723f17480575f96c18
@@ -13755,7 +13755,7 @@ address,size,symbol,source,sha256
 0x006B6BF0,23,_$E48,src/spawnmanager.cpp,a6e8056462b664d67c7cf857c730c240c402115332b0aba316f2c152f01dc853
 0x006B6C10,61,_$E113,src/spawnmanager.cpp,dd5997764beea85a141b474e74574c960cf14be8dbfed86a4821c19d8b527fb4
 0x006B6C50,59,_$E111,src/spawnmanager.cpp,d3dcabef32478d25e975338300f9db2e209b5a7a39170dac37d5fc03a3cd1b9f
-0x006B6C90,516,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PAVAircraftTypeClass@@HHH@Z,src/spawnmanager.cpp,695cea9dc3a1106ffb37a36e9e8d0a791d91c766caee10e6136b05ad6354c0cd
+0x006B6C90,516,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PBVAircraftTypeClass@@HHH@Z,src/spawnmanager.cpp,695cea9dc3a1106ffb37a36e9e8d0a791d91c766caee10e6136b05ad6354c0cd
 0x006B6EA0,241,??0SpawnManagerClass@@QAE@XZ,src/spawnmanager.cpp,1c900efb80e1a3b2a8cb84980247f5c546f3d0e522f56b82b6238782e6d186d5
 0x006B6FA0,102,??0SpawnManagerClass@@QAE@ABVNoInitClass@@@Z,src/spawnmanager.cpp,447fc95a1fe5ab3bd0ecab8e259ffe85bc5b18b9f47621a8dd394d574c22dbe2
 0x006B7010,231,??1SpawnManagerClass@@UAE@XZ,src/spawnmanager.cpp,b980ff04338b6ffc8676fff36a7151cd8e84ade927477ad68303bd22fa8011d0

@@ -35,7 +35,7 @@ class SpawnManagerClass : public AbstractClass
 		};
 
 		TechnoClass * Owner;
-		AircraftTypeClass * SpawnType;
+		AircraftTypeClass const * SpawnType;
 		int SpawnCount;
 		int RegenRate;
 		int ReloadRate;
@@ -47,7 +47,7 @@ class SpawnManagerClass : public AbstractClass
 		int Status;
 
 		SpawnManagerClass(void);
-		SpawnManagerClass(TechnoClass * owner, AircraftTypeClass * type, int number, int regen, int reload);
+		SpawnManagerClass(TechnoClass * owner, AircraftTypeClass const * type, int number, int regen, int reload);
 		SpawnManagerClass(NoInitClass const & x);
 		virtual ~SpawnManagerClass(void) override;
 
