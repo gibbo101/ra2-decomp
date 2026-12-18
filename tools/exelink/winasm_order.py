@@ -5,9 +5,9 @@ from pathlib import Path
 import struct
 
 from coff import CoffObject
-from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, SCN_CNT_INITIALIZED_DATA,
+from coffgen import (CLASS_EXTERNAL, SCN_CNT_INITIALIZED_DATA,
                      SCN_LNK_COMDAT, read_symbols, section_alignment,
-                     set_alignment, set_section_names, truncate_section)
+                     set_alignment, truncate_section)
 from hybrid import Retail
 from native_tables import space_tables
 import paths
@@ -36,31 +36,15 @@ DEFORMATION_STATE = {"_DeformPointHeight": 0, "_DeformPointWidth": 4,
                      "_DeformPointXAdd": 8, "_DeformPointYAdd": 12}
 
 
-def configure(data, groups):
-    """Set the ordering suffix and alignment of each named code contribution."""
-    obj = CoffObject(data)
-    definitions = read_symbols(data)
-    symbol_offset = struct.unpack_from("<I", data, 8)[0]
-    result = bytearray(data)
-    seen = set()
-    for entry, old_name, new_name, alignment in groups:
-        entries = [s for s in obj.symbols if s.name == entry and s.section > 0 and s.storage == CLASS_EXTERNAL]
-        if len(entries) != 1 or entries[0].value != 0:
-            raise ValueError(f"{entry} must start a unique WinASM code section")
-        section = obj.sections[entries[0].section - 1]
-        if section.name != old_name or not section.is_code or not section.data or section.number in seen:
-            raise ValueError(f"{entry} is not the expected WinASM section {old_name}")
-        seen.add(section.number)
-        if new_name is not None:
-            indices = [index for index, name, value, number, storage, aux in definitions
-                       if (name, value, number, storage, aux) == (old_name, 0, section.number, CLASS_STATIC, 1)]
-            if len(indices) != 1:
-                raise ValueError(f"missing section definition for {entry}")
-            result = bytearray(set_section_names(result, {section.number: new_name}))
-            struct.pack_into("<8s", result, symbol_offset + 18 * indices[0], new_name.encode("ascii"))
-        if alignment is not None:
-            result = bytearray(set_alignment(result, section.number, alignment))
-    return bytes(result)
+# Each key starts one COMDAT in the shared .text$mmx group. Interpolation
+# follows in its own .text$mycode group, outside the /ORDER list.
+MMX_KEYS = ("_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular_Normals_ASM",
+            "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3")
+
+
+def mmx_order(catalogue):
+    """LINK 6 supplies one leading underscore for these C symbols."""
+    return [key[1:] for key in sorted(MMX_KEYS, key=lambda key: catalogue[key]["address"])]
 
 
 def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b""):
@@ -69,6 +53,10 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
     symbol, = [s for s in obj.symbols if s.name == entry and s.section > 0
                and s.value == 0 and s.storage == CLASS_EXTERNAL]
     section = obj.sections[symbol.section - 1]
+    if entry in MMX_KEYS and (section.name != ".text$mmx" or not section.flags & SCN_LNK_COMDAT):
+        raise ValueError(f"expected a WinASM MMX contribution for {entry}")
+    if entry == "_Asm_Interpolate" and section.name != ".text$mycode":
+        raise ValueError("expected the WinASM interpolation group")
     if not section.is_code or address % alignment:
         raise ValueError(f"invalid alignment for {entry}")
     if code_size is None:
@@ -179,8 +167,15 @@ def stage(objects, objdir, out, rows):
     selected = {obj for obj in objects}
     catalogue = {row["symbol"]: row for row in rows if row["source"].endswith(".asm")}
     retail = Retail(paths.RETAIL) if paths.RETAIL.is_file() else None
+    order = []
+    alignments = TAIL_ALIGNMENT
+    if (retail is not None and objdir / "src/winasm.obj" in selected
+            and objdir / "src/ra2asm/winasm.obj" in selected):
+        order = mmx_order(catalogue)
+        alignments += (("_Draw_Voxel_Regular_Normals_ASM", 64), ("_Draw_Voxel_Regular_UNUSED_ASM", 8),
+                       ("__Int3", 16), ("_Asm_Interpolate", 1))
     if retail is not None:
-        for entry, alignment in TAIL_ALIGNMENT:
+        for entry, alignment in alignments:
             row = catalogue.get(entry)
             if row is None:
                 continue
@@ -196,25 +191,6 @@ def stage(objects, objdir, out, rows):
             staged[path] = align_code(data, entry, row["address"], alignment, retail.fill, code_size, assembler_fill)
 
     archive = objdir / "src/winasm.obj"
-    reconstruction = objdir / "src/ra2asm/winasm.obj"
-
-    # LINK sorts .text$ contributions by suffix before joining them into .text.
-    # Keep the MMX group and reconstructed voxel code in their existing family;
-    # the unused voxel routines and Int3 are the last two groups before mycode.
-    # The rebuilt voxel group starts on a 64-byte boundary. Int3 ends at the
-    # very next byte, where the byte-aligned interpolation group begins.
-    groups = {
-        archive: (
-            ("_Draw_Voxel_Regular_UNUSED_ASM", ".text$mmx", ".text$mn", None),
-            ("__Int3", ".text$mmx", ".text$mo", 16),
-            ("_Asm_Interpolate", ".text$mycode", None, 1),
-        ),
-        reconstruction: (("_Draw_Voxel_Regular_Normals_ASM", ".text$mmx", None, 64),),
-    }
-    if archive in selected and reconstruction in selected:
-        for path, layout in groups.items():
-            data = staged[path] if path in staged else path.read_bytes()
-            staged[path] = configure(data, layout)
     outputs = {}
     for path, data in staged.items():
         target = out / "ordered-asm" / path.relative_to(objdir)
@@ -224,4 +200,4 @@ def stage(objects, objdir, out, rows):
     ordered = [outputs.get(path, path) for path in objects]
     if retail is not None and archive in outputs:
         ordered = move_line_buffers(ordered, outputs[archive], out, retail.fill, rows)
-    return ordered
+    return ordered, order

@@ -196,7 +196,7 @@ class LinkDiagTests(unittest.TestCase):
                   patch("hybrid.Retail") as retail,
                   patch("native_sdk_guids.stage", return_value=archives) as stage,
                   patch.object(link_diag, "stage_retail_inputs", return_value=[]) as inputs,
-                  patch.object(link_diag, "stage_retail_data", return_value=[]) as data,
+                  patch.object(link_diag, "stage_retail_data", return_value=([], ["_Int3"])) as data,
                   patch.object(link_diag.paths, "dxguid_override", return_value=None),
                   patch("native_resources.build", return_value=out / "resources.obj"),
                   patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
@@ -205,6 +205,8 @@ class LinkDiagTests(unittest.TestCase):
                                           keep_manifest=False)
             inputs.assert_called_once()
             data.assert_called_once()
+            self.assertIn(f'"/ORDER:@{link_diag.wine_path(out / "winasm.order")}"', args)
+            self.assertEqual((out / "winasm.order").read_text(), "_Int3\n")
             self.assertEqual(crt.call_args.args[0], {"schema": 1})
             self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
             self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
