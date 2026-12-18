@@ -1338,7 +1338,7 @@ address,name,result,size,source,symbol
 0x00435530,Release_Font,MATCH,40,src/bittext.cpp,?Release_Font@@YGXPAVBitFont@@@Z
 0x00435560,??_GBitText@@UAEPAXI@Z,MATCH,69,src/bittext.cpp,??_GBitText@@UAEPAXI@Z
 0x004355B0,??0RGBClass@@QAE@EEE@Z,MATCH,25,src/bittext.cpp,??0RGBClass@@QAE@EEE@Z
-0x004355D0,Drawing::RGB_To_Int,MATCH,63,src/bittext.cpp,?RGB_To_Int@Drawing@@SIHHHH@Z
+0x004355D0,?Build_Hicolor_Pixel@DSurface@@SIHHHH@Z,MATCH,63,src/bittext.cpp,?Build_Hicolor_Pixel@DSurface@@SIHHHH@Z
 0x00435610,_$E2,MATCH,40,src/blight.cpp,_$E2
 0x00435640,_$E5,MATCH,19,src/blight.cpp,_$E5
 0x00435660,_$E8,MATCH,19,src/blight.cpp,_$E8
@@ -5821,7 +5821,7 @@ address,name,result,size,source,symbol
 0x005048A0,HouseClass::FUN_005048A0,MATCH,2270,src/house.cpp,?FUN_005048A0@HouseClass@@QAEXH@Z
 0x00505180,HouseClass::Begin_Construction,MATCH,95,src/house.cpp,?Begin_Construction@HouseClass@@QAEXXZ
 0x005051E0,HouseClass::FirstBuildableFromArray,MATCH,291,src/house.cpp,?FirstBuildableFromArray@HouseClass@@QBEPBVTechnoTypeClass@@ABV?$DynamicVectorClass@PBVBuildingTypeClass@@@@@Z
-0x00505310,HouseClass::Get_First_Ownable,MATCH,79,src/house.cpp,?Get_First_Ownable@HouseClass@@QBEPBVBuildingTypeClass@@ABV?$DynamicVectorClass@PBVBuildingTypeClass@@@@@Z
+0x00505310,HouseClass::Get_First_Ownable,MATCH,79,src/house.cpp,?Get_First_Ownable@HouseClass@@QBEPBVUnitTypeClass@@ABV?$DynamicVectorClass@PBVUnitTypeClass@@@@@Z
 0x00505360,HouseClass::AI_Has_Prerequisites,MATCH,324,src/house.cpp,?AI_Has_Prerequisites@HouseClass@@QBE_NPBVTechnoTypeClass@@AAV?$DynamicVectorClass@PBVBuildingTypeClass@@@@H@Z
 0x005054B0,HouseClass::Make_Base_Nodes,MATCH,2755,src/house.cpp,?Make_Base_Nodes@HouseClass@@QAEXXZ
 0x00505F80,HouseClass::Base_Cell_Weight_By_Distance,MATCH,66,src/house.cpp,?Base_Cell_Weight_By_Distance@HouseClass@@SIHABV1@ABVCell@@HH@Z
@@ -5931,7 +5931,7 @@ address,name,result,size,source,symbol
 0x0050E3A0,?Move_Coord@@YI?AVCoord@@ABV1@ABVDirType@@H@Z,MATCH,143,src/house.cpp,?Move_Coord@@YI?AVCoord@@ABV1@ABVDirType@@H@Z
 0x0050E430,RGBClass::FUN_0050E430,MATCH,23,src/house.cpp,?FUN_0050E430@RGBClass@@QAEXEEE@Z
 0x0050E450,BaseNodeClass::BaseNodeClass,MATCH,28,src/house.cpp,??0BaseNodeClass@@QAE@W4StructType@@ABVCell@@@Z
-0x0050E470,??8?$TPoint2D@F@@QBE_NABV0@@Z,MATCH,35,src/house.cpp,??8?$TPoint2D@F@@QBE_NABV0@@Z
+0x0050E470,??8Cell@@QBE_NABV0@@Z,MATCH,35,src/house.cpp,??8Cell@@QBE_NABV0@@Z
 0x0050E4A0,?Clear@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEXXZ,MATCH,42,src/house.cpp,?Clear@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEXXZ
 0x0050E4D0,?ID@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEHPBQBVBuildingTypeClass@@@Z,MATCH,27,src/house.cpp,?ID@?$DynamicVectorClass@PBVBuildingTypeClass@@@@UAEHPBQBVBuildingTypeClass@@@Z
 0x0050E4F0,?GetItem@?$VectorClass@PBVBuildingTypeClass@@@@UBEPBVBuildingTypeClass@@H@Z,MATCH,13,src/house.cpp,?GetItem@?$VectorClass@PBVBuildingTypeClass@@@@UBEPBVBuildingTypeClass@@H@Z
@@ -13213,7 +13213,7 @@ address,name,result,size,source,symbol
 0x006AF100,_$E49,MATCH,23,src/slavemanager.cpp,_$E49
 0x006AF120,_$E74,MATCH,61,src/slavemanager.cpp,_$E74
 0x006AF160,_$E72,MATCH,59,src/slavemanager.cpp,_$E72
-0x006AF1A0,SlaveManagerClass::SlaveManagerClass,MATCH,440,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PAVInfantryTypeClass@@HHH@Z
+0x006AF1A0,SlaveManagerClass::SlaveManagerClass,MATCH,440,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@PAVTechnoClass@@PBVInfantryTypeClass@@HHH@Z
 0x006AF360,SlaveManagerClass::SlaveManagerClass,MATCH,210,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@XZ
 0x006AF440,SlaveManagerClass::SlaveManagerClass,MATCH,90,src/slavemanager.cpp,??0SlaveManagerClass@@QAE@ABVNoInitClass@@@Z
 0x006AF4A0,SlaveManagerClass::~SlaveManagerClass,MATCH,217,src/slavemanager.cpp,??1SlaveManagerClass@@UAE@XZ
@@ -13413,7 +13413,7 @@ address,name,result,size,source,symbol
 0x006B6BF0,_$E48,MATCH,23,src/spawnmanager.cpp,_$E48
 0x006B6C10,_$E113,MATCH,61,src/spawnmanager.cpp,_$E113
 0x006B6C50,_$E111,MATCH,59,src/spawnmanager.cpp,_$E111
-0x006B6C90,SpawnManagerClass::SpawnManagerClass,MATCH,516,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PAVAircraftTypeClass@@HHH@Z
+0x006B6C90,SpawnManagerClass::SpawnManagerClass,MATCH,516,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@PAVTechnoClass@@PBVAircraftTypeClass@@HHH@Z
 0x006B6EA0,SpawnManagerClass::SpawnManagerClass,MATCH,241,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@XZ
 0x006B6FA0,SpawnManagerClass::SpawnManagerClass,MATCH,102,src/spawnmanager.cpp,??0SpawnManagerClass@@QAE@ABVNoInitClass@@@Z
 0x006B7010,SpawnManagerClass::~SpawnManagerClass,MATCH,231,src/spawnmanager.cpp,??1SpawnManagerClass@@UAE@XZ

@@ -26,6 +26,7 @@
 #include "fastmath.h"
 #include "houstype.h"
 #include "incdec.h"
+#include "findmake.h"
 #include "infantry.h"
 #include "infatype.h"
 #include "index.h"
@@ -4069,7 +4070,6 @@ static inline void Initialize_Map_Progress(HWND dialog)
 	Show_Progress_Control(dialog, SW_SHOW);
 }
 
-#include "findmake.h"
 // FUNCTION: GAMEMD 0x005981F0
 void MapGeneratorClass::Load_Settings(void)
 {

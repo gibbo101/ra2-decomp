@@ -809,11 +809,10 @@ MultiplayerGameMode::InitializerBase::~InitializerBase(void)
 {
 }
 
+#include "mpbattle.h"
 #include "mpmanbattle.h"
 #include "mpunholyalliance.h"
 #include "mpcoop.h"
-
-#include "mpbattle.h"
 
 template<class Mode>
 class MultiplayerGameMode::Initializer : public MultiplayerGameMode::InitializerBase

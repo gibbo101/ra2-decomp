@@ -30,8 +30,8 @@ class AirstrikeClass : public AbstractClass
 		int EliteAirstrikeRechargeTime;
 		TechnoClass * Owner;
 		ObjectClass * Target;
-		AircraftTypeClass * AirstrikeTeamType;
-		AircraftTypeClass * EliteAirstrikeTeamType;
+		AircraftTypeClass const * AirstrikeTeamType;
+		AircraftTypeClass const * EliteAirstrikeTeamType;
 		FootClass * FirstObject;
 
 		AirstrikeClass(void);
