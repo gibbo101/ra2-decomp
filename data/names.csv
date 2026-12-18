@@ -126,6 +126,7 @@ address,name,symbol,evidence
 0x00558790,LoadOptionsClass::~LoadOptionsClass,??1LoadOptionsClass@@UAE@XZ,plain destructor (vptr store, then the Files vector); 0x0055A0D0 is the deleting destructor that calls it
 0x0075EBE0,WaveClass::WaveClass,??0WaveClass@@QAE@XZ,no-argument constructor; called by TClassFactory<WaveClass>::CreateInstance 0x006BF090
 0x008B41F8,DoList,,EventClass queue of 0x4000 entries (YRpp EventClass::DoList); Queue_AI 0x00647260 adds to it
+0x00A80240,AnimControl,?AnimControl@@3U_VQAConfig@@A,Inferred from Red Alert GLOBALS.CPP and the commented TibSun globals.h declaration. VQAConfig occupies the 136 bytes between Houses and OutList. VC6 hashes AnimControl to 209 between 202 and 212. No direct YR references found.
 0x00A802C8,OutList,,EventClass queue of 128 entries (YRpp EventClass::OutList)
 0x00B0CCB0,CommandBarStatics::ButtonA,,first initialiser $E96 0x006CFC00 constructs it; TabClass::Init_IO stores ID 0xF0 into it
 0x00B0CC40,CommandBarStatics::ButtonB,,constructed by initialiser 0x006CFC40
@@ -436,6 +437,7 @@ address,name,symbol,evidence
 0x00B0F5D8,TeamPtrTracker,,"TibSun tracker.cpp global; walked by 0x007258D0 Detach_This_From_All, matched with TibSun source"
 0x00B0F6C8,HousePtrTracker,,"TibSun tracker.cpp global; walked by 0x007258D0 Detach_This_From_All, matched with TibSun source"
 0x00B0F6F0,NeuronPtrTracker,,"TibSun tracker.cpp global; walked by 0x007258D0 Detach_This_From_All, matched with TibSun source"
+0x00A83CB0,DAT_00A83CB0,?DAT_00A83CB0@@3PAEA,Inferred extent between HouseTypes and SuperWeapons. No known references.
 0x00A83CB8,SuperWeapons,,"TibSun globals.cpp vector; built by initialiser 0x004E78E0 with atexit stub 0x004E7920 as a plain global, matched; SuperClass ctor 0x006CAF90 adds to it"
 0x00A83D50,ShowTimers,,"plain global vector built by initialiser 0x004E7960 with atexit stub 0x004E79A0, matched in globals.cpp"
 0x008A0208,DiskLasers,,"YRpp DiskLaserClass::Array; walked by 0x007258D0 Detach_This_From_All, matched"
@@ -867,6 +869,7 @@ address,name,symbol,evidence
 0x006F79A0,TechnoClass::Area_Modify,?Area_Modify@TechnoClass@@QBENABVCell@@@Z,TibSun area-scan multiplier; YR caller consumes an x87 double after the four-edge area scan
 0x00ABAD30,IsometricTileTypeClass::BridgeMiddle1,?BridgeMiddle1@IsometricTileTypeClass@@2W4IsometricTileType@@A,TibSun declaration and consistent relocations in existing matched src/map.cpp functions
 0x00AA1028,IsometricTileTypeClass::BridgeMiddle2,?BridgeMiddle2@IsometricTileTypeClass@@2W4IsometricTileType@@A,TibSun declaration and consistent relocations in existing matched src/map.cpp functions
+0x00A83CD7,DAT_00A83CD7,?DAT_00A83CD7@@3PAEA,Inferred extent between the grey RGB triplet and BlackColor. No known references.
 0x00A83CD9,BlackColor,?BlackColor@@3VRGBClass@@B,"TibSun rgb.cpp defines RGBClass const BlackColor(0,0,0); independently matched PaletteClass::Adjust 0x006260F0 and Partial_Adjust 0x00626170 both reference this RGB; matched globals initializer 0x004E8120 initializes all three bytes to zero."
 0x00886B88,NonCriticalRandomNumber,?NonCriticalRandomNumber@@3VRandom2Class@@A,YRpp Randomizer::Global; independently matched Game::InitRandom 0x0052FC20 seeds this global and CellClass::Clear_Icon 0x004814F0 draws from it.
 0x00886980,FastKey,?FastKey@@3VPKey@@A,Independent matched _palette.cpp PKey initializer _$E35 at 0x0040D9C0 constructs Modulus at 0x00886980 and Exponent at +0x100 and initializes BitPrecision at +0x200
@@ -1067,6 +1070,7 @@ address,name,symbol,evidence
 0x008A00AC,VideoModeBitsPerPixel,?VideoModeBitsPerPixel@@3HA,Set_Video_Mode at 0x004A42F0 (src/ddraw.cpp) writes its bits_per_pixel argument here at 0x004A442F; Reset_Video_Mode at 0x004A44F0 clears the same field at 0x004A455D. YRpp names it Drawing::RenderBitsPerPixel.
 0x00A8E8C8,TibSunFactory,?TibSunFactory@@3VTiberianSunClassFactory@@A,The TibSunFactory initializer at 0x004E7CE0 (src/globals.cpp) stores TiberianSunClassFactory vtable 0x007EA564 at this address; src/globals.cpp declares the object with that class.
 0x00A8E960,Special,?Special@@3VSpecialClass@@A,Choose_Side at 0x00539320 (src/intro.cpp) tests Special.IsFromInstall in this object. PregameSetup at 0x005E7460 (src/netshare.cpp) independently reads it at 0x005E74B0 and writes it at 0x005E74D4.
+0x00A8ED62,Debug_Rotate,?Debug_Rotate@@3_NA,Inferred from Red Alert GLOBALS.CPP immediately after Debug_MotionCapture. YR has one byte before Debug_IngameModeChange. No direct reference found.
 0x00A8ED63,Debug_IngameModeChange,?Debug_IngameModeChange@@3_NA,OptionsClass::Load_Settings at 0x005FA620 (src/options.cpp) reads Debug_IngameModeChange at 0x005FA972 and writes the resulting option at 0x005FA990; both native operands reference this byte.
 0x00A8EDA4,LogLevel,?LogLevel@@3HA,Inferred from TibSun globals.cpp. Its timing globals fill the 52 bytes between SpecialDialog and ReadyToQuit in declaration order with VC6 alignment.
 0x00A8EDA8,LogLevelTime,?LogLevelTime@@3PAIA,Inferred from the TibSun timing globals. MAX_LOG_LEVEL is 10 and the unsigned int array occupies 40 bytes.
@@ -1513,6 +1517,7 @@ address,name,symbol,evidence
 0x00A8B200,AITriggerTypes,?AITriggerTypes@@3V?$DynamicVectorClass@PAVAITriggerTypeClass@@@@A,63 references across 5 translation units agree on this base; matched initializer _$E92 in src/globals.cpp initializes it
 0x00A83CF8,Campaigns,?Campaigns@@3V?$DynamicVectorClass@PAVCampaignClass@@@@A,63 references across 5 translation units agree on this base; matched initializer _$E192 in src/globals.cpp initializes it
 0x00B0E780,TagTypes,?TagTypes@@3V?$DynamicVectorClass@PAVTagTypeClass@@@@A,60 references across 5 translation units agree on this base; matched initializer _$E56 in src/tagtype.cpp initializes it
+0x008B4170,DAT_008B4170,?DAT_008B4170@@3PAEA,Inferred extent between RAD_90 and TriggerTypes. No known references.
 0x008B4178,TriggerTypes,?TriggerTypes@@3V?$DynamicVectorClass@PAVTriggerTypeClass@@@@A,58 references across 5 translation units agree on this base; matched initializer _$E97 in src/globals.cpp initializes it
 0x008B40C8,LogicTags,?LogicTags@@3V?$DynamicVectorClass@PAVTagClass@@@@A,58 references across 6 translation units agree on this base; matched initializer _$E383 in src/globals.cpp initializes it
 0x0088A0F0,AlphaShapes,?AlphaShapes@@3V?$DynamicVectorClass@PAVAlphaShapeClass@@@@A,56 references across 2 translation units agree on this base; matched initializer _$E55 in src/alphashp.cpp initializes it
@@ -1527,6 +1532,7 @@ address,name,symbol,evidence
 0x00887388,VoxelAnims,?VoxelAnims@@3V?$DynamicVectorClass@PAVVoxelAnimClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E47 in src/_vanim.cpp initializes it
 0x00A8EB00,TechnoTypes,?TechnoTypes@@3V?$DynamicVectorClass@PAVTechnoTypeClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E307 in src/globals.cpp initializes it
 0x00A8E988,Terrains,?Terrains@@3V?$DynamicVectorClass@PAVTerrainClass@@@@A,49 references across 5 translation units agree on this base; matched initializer _$E147 in src/globals.cpp initializes it
+0x00A83E28,DAT_00A83E28,?DAT_00A83E28@@3PAEA,Inferred extent between CreditDisplay and Factories. No known references.
 0x00A83E30,Factories,?Factories@@3V?$DynamicVectorClass@PAVFactoryClass@@@@A,47 references across 5 translation units agree on this base; matched initializer _$E187 in src/globals.cpp initializes it
 0x008A3870,EMPulseClass::EMPulses,?EMPulses@EMPulseClass@@2V?$DynamicVectorClass@PAVEMPulseClass@@@@A,46 references across 3 translation units agree on this base; matched initializer _$E127 in src/empulse.cpp initializes it
 0x00ABCA40,LightSourceClass::PendingCells,?PendingCells@LightSourceClass@@0V?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@A,Matched initializer _$E167 in src/light.cpp initializes it; 46 references in 5 matched functions agree
@@ -1598,6 +1604,7 @@ address,name,symbol,evidence
 0x00B2D928,VoxelSurface,?VoxelSurface@@3VBSurface@@A,Matched initializer _$E5 in src/voxdrsys.cpp initializes it; 10 references in 3 matched functions agree
 0x00822CF8,LastTheater,?LastTheater@@3W4TheaterType@@A,9 references across 5 translation units agree on this base
 0x008A06F8,DisplayClass::TacButton,?TacButton@DisplayClass@@1VTacticalClass@1@A,Matched initializer _$E237 in src/display.cpp initializes it; 9 references in 4 matched functions agree
+0x00A8ED88,SpecialFlag,?SpecialFlag@@3_NA,Inferred from the bool declared in globals.h and defined in Red Alert and TibSun. VC6 places three alignment bytes before _dialog_count. No direct reference found.
 0x00A8ED8C,_dialog_count,?_dialog_count@@3HA,9 references across 3 translation units agree on this base
 0x007EEF28,ColorSystem,?ColorSystem@@3KB,9 references across 2 translation units agree on this base
 0x00B2D7F0,VoxelZSurface,?VoxelZSurface@@3VBSurface@@A,Matched initializer _$E10 in src/voxdrsys.cpp initializes it; 9 references in 2 matched functions agree
@@ -6697,6 +6704,8 @@ address,name,symbol,evidence
 0x008A0948,DSurface::PixelFormat,?PixelFormat@DSurface@@1U_DDPIXELFORMAT@@A,meastes' earlier tree names the twin's object PrimaryPixelFormat_852b38 at RA2 1.006 0x00852B38: 0x004BA770 and its mutual twin 0x004AA660 (shape 0.94) read it at the aligned instruction; 4 references in 1 matched functions agree
 0x00ABCD40,FramesThisSecond,?FramesThisSecond@@3IA,meastes' earlier tree names the twin's object unknown_frames_this_second_a6eb18 at RA2 1.006 0x00A6EB18: 0x0055AFB0 and its mutual twin 0x0053D890 (shape 0.89) read it at the aligned instruction; 2 references in 1 matched functions agree
 0x00A8E314,SpareTicks,?SpareTicks@@3HA,meastes' earlier tree names the twin's object unknown_spare_ticks_a4031c at RA2 1.006 0x00A4031C: 0x0055E160 and its mutual twin 0x00540960 (shape 0.97) read it at the aligned instruction; 2 references in 1 matched functions agree
+0x008B4100,PathCount,?PathCount@@3HA,Inferred profiling counter in TibSun globals.cpp. VC6 bucket 48 is between Teams (38) and Units (50). Four alignment bytes follow the int.
+0x00A8EB18,SidebarRedraws,?SidebarRedraws@@3HA,Inferred profiling counter in TibSun globals.cpp and declared in globals.h. VC6 bucket 805 is between TechnoTypes (780) and VoxelAnimTypes (815). Four alignment bytes precede RAD_45.
 0x00ABF10C,_ModemHost,?_ModemHost@@3PAVModemHost@@A,meastes' earlier tree names the twin's object unknown_modem_host_a70de4 at RA2 1.006 0x00A70DE4: 0x005B77E0 and its mutual twin 0x00598E10 (shape 0.99) read it at the aligned instruction; 4 references in 2 matched functions agree
 0x00B2D5E0,MinVoxelBounds,?MinVoxelBounds@@3VVector3@@A,Reset stores +10000.0f to all three components at 0x00753F35-0x00753F40. Prep_For_Object updates each lower bound at 0x00754241-0x00754283.
 0x00B2D948,MaxVoxelBounds,?MaxVoxelBounds@@3VVector3@@A,Reset stores -10000.0f to all three components at 0x00753F6D-0x00753F78. Prep_For_Object updates each upper bound at 0x0075428B-0x007542CD.

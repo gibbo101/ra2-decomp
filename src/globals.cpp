@@ -35,6 +35,7 @@
 #include "trigger.h"
 #include "trigtype.h"
 #include "tube.h"
+#include <vqaplay.h>
 
 bool ScenarioActive = false;
 bool Debug_ForceScenario = false;
@@ -42,6 +43,7 @@ bool Debug_Create_Maps = false;
 bool Debug_SpeedBuild = false;
 bool Debug_Inert = false;
 bool Debug_MotionCapture = false;
+bool Debug_Rotate = false;
 bool Debug_IngameModeChange = false;
 bool Debug_Quiet = false;
 bool Debug_Cheat = false;
@@ -62,9 +64,23 @@ bool Debug_Modem_Dump = false;
 bool Debug_Print_Events = false;
 bool Debug_Console = false;
 
+ParticleSystemClass * GasSystem = NULL;
+int NewINIFormat = 0;
+bool GameInFocus = false;
+bool DAT_00A8ED81 = false;
+
 int Frame = 0;
+bool SpecialFlag = false;
+int _dialog_count = 0;
+
 bool VisceroidsAsSnoBees = false;
-int _dialog_count;
+bool Just4Fun = false;
+int Seed = 0;
+int CustomSeed = 0;
+bool UserInputLocked = false;
+
+VQAConfig AnimControl;
+
 SpecialClass Special;
 
 unsigned int ScenarioCRC;
@@ -72,11 +88,8 @@ int ScenarioInit;
 class Buffer;
 Buffer * DAT_00A83DB8;
 bool GameActive;
-bool GameInFocus = false;
-bool DAT_00A8ED81;
 
 bool TacticalActive;
-bool UserInputLocked;
 
 bool UnknownGlobalBool = true;
 bool DrawShapeShadows = true;
@@ -415,7 +428,6 @@ MissionControlClass MissionControl[MISSION_COUNT];
 // SYNTHETIC: GAMEMD 0x004E7D10 SYMBOL
 // _$E340
 RandomStraw CryptRandom;
-int Seed = 0;
 
 // SYNTHETIC: GAMEMD 0x004E7D30 SYMBOL
 // _$E338
@@ -1560,17 +1572,14 @@ RGBClass DAT_00A8E980(255,255,0);
 // ??_G?$DynamicVectorClass@PAVAbstractTypeClass@@@@UAEPAXI@Z
 
 
-int CustomSeed = 0;
-ParticleSystemClass * GasSystem;
-bool Just4Fun = false;
 int LParam;
 int MapTriggerID;
-int NewINIFormat = 0;
 int NewMaxAheadFrame1;
 int SpareTicks;
-int TargetScan;
-
+int PathCount;
 int CellCount;
+int TargetScan;
+int SidebarRedraws;
 
 char Debug_ScenarioName[128];
 
@@ -1593,7 +1602,7 @@ bool LogDump_Print = false;
 
 int ReadyToQuit = 0;
 
-bool DAT_00A8EDDC;
+bool DAT_00A8EDDC = false;
 
 
 int NewMaxAheadFrame2;
@@ -1603,3 +1612,9 @@ char BuildNumber[64] = "Insert1Build2Number3Here4   " "\031\000\000\000" "gsmall
 char BuildDate[64] = "Insert1Build2Date3Here4     " "\000\314\203\271ha\301\001" "                           ";
 
 int FPU_FLAG = 0x00000E7F;
+
+// Unreferenced storage between known CD symbols. The element types are unknown.
+unsigned char DAT_008B4170[8];
+unsigned char DAT_00A83CB0[8];
+unsigned char DAT_00A83CD7[2];
+unsigned char DAT_00A83E28[8];
