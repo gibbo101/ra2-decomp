@@ -12,9 +12,9 @@ class WolBssTests(unittest.TestCase):
         # CD runs of adjacent definitions. Each width excludes inter-run alignment.
         return {
             0xB73680: (4, 72, 32, 4, 4, 4, 12, 4, 12, 256, 4),
-            0xB7381C: (512, 4, 4), 0xB73AA8: (12, 4, 4), 0xB73AC0: (8,),
+            0xB7381C: (512, 4, 4, 4, 128), 0xB73AA8: (12, 4, 4), 0xB73AC0: (8,),
             0xB73ACC: (4, 4), 0xB73AE0: (4, 4, 12), 0xB73AF8: (56, 4, 128, 32),
-            0xB73BD8: (12,), 0xB73BE8: (268,), 0xB73DF8: (16, 4),
+            0xB73BD8: (12,), 0xB73BE8: (268, 260), 0xB73DF8: (16, 4),
             0xB73E10: (12, 32, 4, 4, 8192), 0xB75E48: (8, 4), 0xB75E58: (260, 4, 8, 4, 512),
             0xB7617C: (4, 4, 4, 12, 4, 4, 4, 8, 128, 4, 4, 4, 4, 256, 256, 4, 4, 32, 8, 4, 4, 4, 4, 12),
             0xB76488: (136, 12), 0xB76520: (12,), 0xB76530: (56, 132, 4, 4),
@@ -38,6 +38,7 @@ class WolBssTests(unittest.TestCase):
         from native_wol_bss import BEGIN, END, OLE, order
 
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
+                 0xB73A24: OLE, 0xB73A28: "?DAT_00B73A28@@3PADA", 0xB73CF4: "?DAT_00B73CF4@@3PADA",
                  0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
         runs = self.wol_runs()
         runs[0xB77E18] = (4,)
@@ -48,10 +49,10 @@ class WolBssTests(unittest.TestCase):
                 entries.append((va, size, names.get(va, f"_field_{va:x}")))
                 va += size
         regular, commons = entries[:-4], entries[-4:]
-        offsets = {OLE: 0}
-        cursor = 4
+        offsets = {}
+        cursor = 0
         # Distribute the compiled block's padding at aligned boundaries.
-        padding = 18028 - cursor - sum(size for _, size, _ in regular)
+        padding = 18412 - cursor - sum(size for _, size, _ in regular)
         for _, size, name in regular:
             gap = -cursor % 8
             if size >= 8 and gap <= padding:
@@ -60,9 +61,9 @@ class WolBssTests(unittest.TestCase):
             offsets[name] = cursor
             cursor += size
 
-        self.assertEqual(cursor, 18028)
+        self.assertEqual(cursor, 18412)
         writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(18028), list(offsets), False))
+        writer.sections.append((".bss", 0xC0400080, bytes(18412), list(offsets), False))
         for _, size, name in commons:
             writer.add_common(name, size)
         readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(commons)]
@@ -88,12 +89,13 @@ class WolBssTests(unittest.TestCase):
         for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
             self.assertEqual(order(raw, entries[:-1] + [bad]), raw)
 
-        # Moving the unnamed OLE slot requires it to have no readers.
-        ole = next(i for i, name, *_ in read_symbols(raw) if name == OLE)
-        altered = bytearray(raw)
+        # A real reference would invalidate the inferred allocation.
+        indices = {name: i for i, name, *_ in read_symbols(raw)}
         relocations, = struct.unpack_from("<I", raw, 20 + 40 + 24)
-        struct.pack_into("<I", altered, relocations + 4, ole)
-        self.assertEqual(order(bytes(altered), entries), bytes(altered))
+        for va in (0xB73A24, 0xB73A28, 0xB73CF4):
+            altered = bytearray(raw)
+            struct.pack_into("<I", altered, relocations + 4, indices[names[va]])
+            self.assertEqual(order(bytes(altered), entries), bytes(altered))
 
         # Keep the symbol inventory and count, but move a variable into a reserved gap.
         moved = [(0xB73818 if va == 0xB73A20 else va, w, n) for va, w, n in entries]

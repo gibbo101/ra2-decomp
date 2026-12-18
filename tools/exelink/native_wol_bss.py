@@ -16,8 +16,8 @@ def event_commons(obj):
 
 # Gaps between the ordinary definitions in the CD. The four event
 # handler statics are COMMONs and follow this block in the linked image.
-GAPS = ((0xB73818, 0xB7381C), (0xB73A28, 0xB73AA8), (0xB73AC8, 0xB73ACC),
-        (0xB73AD4, 0xB73AE0), (0xB73CF4, 0xB73DF8), (0xB7616C, 0xB7617C),
+GAPS = ((0xB73818, 0xB7381C), (0xB73AC8, 0xB73ACC),
+        (0xB73AD4, 0xB73AE0), (0xB7616C, 0xB7617C),
         (0xB77AC4, 0xB77AD0), (0xB77D78, 0xB77D80), (0xB77E24, 0xB77E26))
 
 
@@ -26,7 +26,7 @@ def order(raw, entries):
 
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(blocks) != 1 or blocks[0].flags != 0xC0400080 or len(entries) != 236:
+    if len(blocks) != 1 or blocks[0].flags != 0xC0400080 or len(entries) != 239:
         return raw
     commons = event_commons(obj)
     if (sorted((va, w) for va, w, n in entries if n in commons) !=
@@ -34,15 +34,17 @@ def order(raw, entries):
             or {n: w for _, w, n in entries if n in commons} != commons):
         return raw
     bindings = {normal_name(n): (va, w) for va, w, n in entries if n not in commons}
-    if (len(bindings) != 232 or sum(w for _, w in bindings.values()) != 17927
+    if (len(bindings) != 235 or sum(w for _, w in bindings.values()) != 18319
             or bindings.get("?DAT_00B73680@@3HA") != (BEGIN, 4)
             or bindings.get("?g_ChanListQueue@@3V?$ArrayList@I@@A") != (0xB76520, 12)
             or bindings.get("?DAT_00B77E18@@3HA") != (0xB77E18, 4)
             or bindings.get("?DAT_00B77E75@@3DA") != (0xB77E75, 3)
             or max(va + w for va, w in bindings.values()) != END - 4):
         return raw
-    # The unreferenced OLE initializer occupies the slot after DAT_00B73A20.
-    if OLE in bindings or any(obj.by_index[r.symbol].name == OLE for s in obj.sections for r in s.relocs):
+    # The initializer and the two inferred extents have no known readers.
+    inferred = {OLE: (0xB73A24, 4), "?DAT_00B73A28@@3PADA": (0xB73A28, 128),
+                "?DAT_00B73CF4@@3PADA": (0xB73CF4, 260)}
+    if (not inferred.items() <= bindings.items()
+            or any(obj.by_index[r.symbol].name in inferred for s in obj.sections for r in s.relocs)):
         return raw
-    bindings[OLE] = (0xB73A24, 4)
-    return reorder(raw, bindings, (BEGIN, END, 18028), GAPS)
+    return reorder(raw, bindings, (BEGIN, END, 18412), GAPS)
