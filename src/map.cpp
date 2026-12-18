@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "conquer.h"
 #include "rect.h"
 #include "coord.h"
 #include "geometry.h"
@@ -25,7 +26,6 @@
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
-#include "conquer.h"
 #include "dbgprint.h"
 #include "foot.h"
 #include "globals.h"
