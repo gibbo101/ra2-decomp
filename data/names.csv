@@ -1802,7 +1802,7 @@ address,name,symbol,evidence
 0x008A03F8,CELL_NONE,src/display.cpp::_CELL_NONE,Matched initializer _$E35 in src/display.cpp initializes it; 30 references in 11 matched functions agree
 0x00889E68,CELL_NONE,src/aircraft.cpp::_CELL_NONE,Matched initializer _$E32 in src/aircraft.cpp initializes it; 29 references in 11 matched functions agree
 0x00ABD470,RECT_NONE,src/map.cpp::_RECT_NONE,Matched initializer _$E2 in src/map.cpp initializes it; 28 references in 3 matched functions agree
-0x007F0CA0,RulesClass::MPlayer::MPLAYER,src/rules.cpp::_?MPLAYER@?1??MPlayer@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 28 references in 1 matched function agree
+0x007F0CA0,RulesClass::MPlayer::MPLAYER,src/rules.cpp::_?MPLAYER@?1??MPlayer@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 28 references in 1 matched function agree
 0x00B0B5B8,CELL_NONE,src/slavemanager.cpp::_CELL_NONE,Matched initializer _$E32 in src/slavemanager.cpp initializes it; 27 references in 10 matched functions agree
 0x0089A178,COORD_NONE,src/anim.cpp::_COORD_NONE,Matched initializer _$E43 in src/anim.cpp initializes it; 25 references in 4 matched functions agree
 0x00ABF6BC,_double_staging_number,src/mpmath.cpp::__double_staging_number,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 24 references in 3 matched functions agree
@@ -1829,7 +1829,7 @@ address,name,symbol,evidence
 0x0089C430,COORD_NONE,src/beacon.cpp::_COORD_NONE,Matched initializer _$E38 in src/beacon.cpp initializes it; 15 references in 4 matched functions agree
 0x00A8F1C0,LEVEL_LEPTON_H,src/hover.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/hover.cpp initializes it; 15 references in 9 matched functions agree
 0x00AC49D8,COORD_NONE,src/particle.cpp::_COORD_NONE,Matched initializer _$E35 in src/particle.cpp initializes it; 15 references in 3 matched functions agree
-0x007F0C80,RulesClass::Crate_Rules::CRATERULES,src/rules.cpp::_?CRATERULES@?1??Crate_Rules@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 15 references in 1 matched function agree
+0x007F0C80,RulesClass::Crate_Rules::CRATERULES,src/rules.cpp::_?CRATERULES@?1??Crate_Rules@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 15 references in 1 matched function agree
 0x00B0CE08,COORD_NONE,src/tactical.cpp::_COORD_NONE,Matched initializer _$E35 in src/tactical.cpp initializes it; 15 references in 5 matched functions agree
 0x00B0F910,COORD_NONE,src/tunnel.cpp::_COORD_NONE,Matched initializer _$E35 in src/tunnel.cpp initializes it; 15 references in 4 matched functions agree
 0x007F6BB0,WaveStep,src/wave.cpp::_WaveStep,Its 4 initial bytes in src/wave.cpp equal the exe's here; 15 references in 2 matched functions agree
@@ -1842,14 +1842,14 @@ address,name,symbol,evidence
 0x00ABCB50,COORD_NONE,src/link2.cpp::_COORD_NONE,Matched initializer _$E35 in src/link2.cpp initializes it; 12 references in 3 matched functions agree
 0x00ABCCD8,CELL_NONE,src/logic.cpp::_CELL_NONE,Matched initializer _$E39 in src/logic.cpp initializes it; 12 references in 2 matched functions agree
 0x00B04E38,COORD_NONE,src/rocket.cpp::_COORD_NONE,Matched initializer _$E35 in src/rocket.cpp initializes it; 12 references in 4 matched functions agree
-0x007F0C98,RulesClass::Read_ColorAdd::COLORADD,src/rules.cpp::_?COLORADD@?1??Read_ColorAdd@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 12 references in 3 matched functions agree
-0x007F0CDC,RulesClass::IQ::IQCONTROL,src/rules.cpp::_?IQCONTROL@?1??IQ@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 12 references in 1 matched function agree
+0x007F0C98,RulesClass::Read_ColorAdd::COLORADD,src/rules.cpp::_?COLORADD@?1??Read_ColorAdd@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 12 references in 3 matched functions agree
+0x007F0CDC,RulesClass::IQ::IQCONTROL,src/rules.cpp::_?IQCONTROL@?1??IQ@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 12 references in 1 matched function agree
 0x00B07BB1,$S172,src/sidebar.cpp::_$S172,Matched initializer _$E170 in src/sidebar.cpp initializes it; 12 references in 6 matched functions agree
 0x00B0E968,COORD_NONE,src/team.cpp::_COORD_NONE,Matched initializer _$E35 in src/team.cpp initializes it; 12 references in 5 matched functions agree
 0x00B1CFA8,RECT_NONE,src/unit.cpp::_RECT_NONE,Matched initializer _$E41 in src/unit.cpp initializes it; 12 references in 3 matched functions agree
 0x0089E748,CELL_NONE,src/cell.cpp::_CELL_NONE,Matched initializer _$E32 in src/cell.cpp initializes it; 11 references in 6 matched functions agree
 0x00AC1360,CELL_NONE,src/object.cpp::_CELL_NONE,Matched initializer _$E32 in src/object.cpp initializes it; 11 references in 2 matched functions agree
-0x007F0C88,RulesClass::Radiation::RADIATION,src/rules.cpp::_?RADIATION@?1??Radiation@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 11 references in 1 matched function agree
+0x007F0C88,RulesClass::Radiation::RADIATION,src/rules.cpp::_?RADIATION@?1??Radiation@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 11 references in 1 matched function agree
 0x0089C278,CELL_NONE,src/astar.cpp::_CELL_NONE,Matched initializer _$E39 in src/astar.cpp initializes it; 10 references in 2 matched functions agree
 0x0089E870,LEVEL_LEPTON_H,src/combat.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/combat.cpp initializes it; 10 references in 6 matched functions agree
 0x008A0820,COORD_NONE,src/droppod.cpp::_COORD_NONE,Matched initializer _$E114 in src/droppod.cpp initializes it; 10 references in 4 matched functions agree
@@ -1878,8 +1878,8 @@ address,name,symbol,evidence
 0x008B3CAC,BRIDGE_LEPTON_HEIGHT,src/fly.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/fly.cpp initializes it; 8 references in 5 matched functions agree
 0x00ABF8C4,_modulus_shift,src/mpmath.cpp::__modulus_shift,Src/mpmath.cpp .bss places all 9 referenced symbols at one offset from the exe's; 8 references in 5 matched functions agree
 0x00AC13C8,LEVEL_LEPTON_H,src/object.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/object.cpp initializes it; 8 references in 7 matched functions agree
-0x007F0C78,RulesClass::Special_Weapons::SPECIALWEAPONS,src/rules.cpp::_?SPECIALWEAPONS@?1??Special_Weapons@RulesClass@@QAE_NAAVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 8 references in 1 matched function agree
-0x007F0CE0,RulesClass::Jumpjet_Controls::SECTION,src/rules.cpp::_?SECTION@?1??Jumpjet_Controls@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 8 references in 1 matched function agree
+0x007F0C78,RulesClass::Special_Weapons::SPECIALWEAPONS,src/rules.cpp::_?SPECIALWEAPONS@?1??Special_Weapons@RulesClass@@QAE_NAAVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 8 references in 1 matched function agree
+0x007F0CE0,RulesClass::Jumpjet_Controls::SECTION,src/rules.cpp::_?SECTION@?1??Jumpjet_Controls@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 8 references in 1 matched function agree
 0x00B077A0,RECT_NONE,src/shaperef.cpp::_RECT_NONE,Matched initializer _$E2 in src/shaperef.cpp initializes it; 8 references in 2 matched functions agree
 0x00B0C000,CELL_NONE,src/super.cpp::_CELL_NONE,Matched initializer _$E35 in src/super.cpp initializes it; 8 references in 4 matched functions agree
 0x00B0CD60,RECT_NONE,src/tactical.cpp::_RECT_NONE,Matched initializer _$E41 in src/tactical.cpp initializes it; 8 references in 2 matched functions agree
@@ -1917,11 +1917,11 @@ address,name,symbol,evidence
 0x00B048A8,$S149,src/radar.cpp::_$S149,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B048A8,$S148,src/radar.cpp::_$S148,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B04E18,CELL_NONE,src/rocket.cpp::_CELL_NONE,Matched initializer _$E32 in src/rocket.cpp initializes it; 6 references in 2 matched functions agree
-0x007F0CAC,RulesClass::Do_HouseTypes::HOUSES,src/rules.cpp::_?HOUSES@?1??Do_HouseTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CD0,RulesClass::Do_OverlayTypes::OVERLAYTYPES,src/rules.cpp::_?OVERLAYTYPES@?1??Do_OverlayTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CBC,RulesClass::Do_SuperWeaponTypes::SUPERWEAPONTYPES,src/rules.cpp::_?SUPERWEAPONTYPES@?1??Do_SuperWeaponTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CCC,RulesClass::Do_SmudgeTypes::SMUDGETYPES,src/rules.cpp::_?SMUDGETYPES@?1??Do_SmudgeTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
-0x007F0CC4,RulesClass::Do_TerrainTypes::TERRAINTYPES,src/rules.cpp::_?TERRAINTYPES@?1??Do_TerrainTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CAC,RulesClass::Do_HouseTypes::HOUSES,src/rules.cpp::_?HOUSES@?1??Do_HouseTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CD0,RulesClass::Do_OverlayTypes::OVERLAYTYPES,src/rules.cpp::_?OVERLAYTYPES@?1??Do_OverlayTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CBC,RulesClass::Do_SuperWeaponTypes::SUPERWEAPONTYPES,src/rules.cpp::_?SUPERWEAPONTYPES@?1??Do_SuperWeaponTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CCC,RulesClass::Do_SmudgeTypes::SMUDGETYPES,src/rules.cpp::_?SMUDGETYPES@?1??Do_SmudgeTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
+0x007F0CC4,RulesClass::Do_TerrainTypes::TERRAINTYPES,src/rules.cpp::_?TERRAINTYPES@?1??Do_TerrainTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 6 references in 2 matched functions agree
 0x00B07740,COORD_NONE,src/session.cpp::_COORD_NONE,Matched initializer _$E38 in src/session.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0B5D8,COORD_NONE,src/slavemanager.cpp::_COORD_NONE,Matched initializer _$E35 in src/slavemanager.cpp initializes it; 6 references in 2 matched functions agree
 0x00B0B618,CELL_CENTER_COORD,src/slavemanager.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/slavemanager.cpp initializes it; 6 references in 2 matched functions agree
@@ -2535,9 +2535,9 @@ address,name,symbol,evidence
 0x00B05358,CELL_LEPTON_DIAG,src/rules.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E35 in src/rules.cpp initializes it; 4 references in 4 matched functions agree
 0x00B053B0,LEVEL_LEPTON_H,src/rules.cpp::_LEVEL_LEPTON_H,Matched initializer _$E53 in src/rules.cpp initializes it; 4 references in 4 matched functions agree
 0x00B05340,RECT_NONE,src/rules.cpp::_RECT_NONE,Matched initializer _$E10 in src/rules.cpp initializes it; 4 references in 1 matched function agree
-0x007F0CA4,RulesClass::Heap_Maximums::MAXIMUMS,src/rules.cpp::_?MAXIMUMS@?1??Heap_Maximums@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 4 references in 2 matched functions agree
-0x007F0C8C,RulesClass::Elevation_Model::ELEVATIONMODEL,src/rules.cpp::_?ELEVATIONMODEL@?1??Elevation_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 4 references in 1 matched function agree
-0x007F0C94,RulesClass::Color_Schemes::COLORS,src/rules.cpp::_?COLORS@?1??Color_Schemes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 4 references in 1 matched function agree
+0x007F0CA4,RulesClass::Heap_Maximums::MAXIMUMS,src/rules.cpp::_?MAXIMUMS@?1??Heap_Maximums@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 2 matched functions agree
+0x007F0C8C,RulesClass::Elevation_Model::ELEVATIONMODEL,src/rules.cpp::_?ELEVATIONMODEL@?1??Elevation_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 1 matched function agree
+0x007F0C94,RulesClass::Color_Schemes::COLORS,src/rules.cpp::_?COLORS@?1??Color_Schemes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 1 matched function agree
 0x007F0CE4,RulesClass::Do_Movies::MOVIES,src/rules.cpp::_?MOVIES@?1??Do_Movies@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 4 references in 1 matched function agree
 0x00B053C8,RECT_NONE,src/saveload.cpp::_RECT_NONE,Matched initializer _$E2 in src/saveload.cpp initializes it; 4 references in 1 matched function agree
 0x00B053E0,CELL_LEPTON_DIAG,src/saveload.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E9 in src/saveload.cpp initializes it; 4 references in 4 matched functions agree
@@ -3358,13 +3358,13 @@ address,name,symbol,evidence
 0x007F0C70,ONE_RAD,src/rules.cpp::_ONE_RAD,Its 8 initial bytes in src/rules.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00B05370,COORD_NONE,src/rules.cpp::_COORD_NONE,Matched initializer _$E68 in src/rules.cpp initializes it; 3 references in 1 matched function agree
 0x00B05398,CELL_CENTER_COORD,src/rules.cpp::_CELL_CENTER_COORD,Matched initializer _$E71 in src/rules.cpp initializes it; 3 references in 1 matched function agree
-0x007F0C90,RulesClass::Wall_Model::WALLMODEL,src/rules.cpp::_?WALLMODEL@?1??Wall_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CA8,RulesClass::Do_InfantryTypes::INFANTRYTYPES,src/rules.cpp::_?INFANTRYTYPES@?1??Do_InfantryTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CB0,RulesClass::Do_VehicleTypes::VEHICLETYPES,src/rules.cpp::_?VEHICLETYPES@?1??Do_VehicleTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CB4,RulesClass::Do_AircraftTypes::AIRCRAFTTYPES,src/rules.cpp::_?AIRCRAFTTYPES@?1??Do_AircraftTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CB8,RulesClass::Do_Sides::SIDES,src/rules.cpp::_?SIDES@?1??Do_Sides@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CC0,RulesClass::Do_BuildingTypes::BUILDINGTYPES,src/rules.cpp::_?BUILDINGTYPES@?1??Do_BuildingTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
-0x007F0CC8,RulesClass::Do_TeamTypes::TEAMS,src/rules.cpp::_?TEAMS@?1??Do_TeamTypes@RulesClass@@QAE_NAAVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0C90,RulesClass::Wall_Model::WALLMODEL,src/rules.cpp::_?WALLMODEL@?1??Wall_Model@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CA8,RulesClass::Do_InfantryTypes::INFANTRYTYPES,src/rules.cpp::_?INFANTRYTYPES@?1??Do_InfantryTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CB0,RulesClass::Do_VehicleTypes::VEHICLETYPES,src/rules.cpp::_?VEHICLETYPES@?1??Do_VehicleTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CB4,RulesClass::Do_AircraftTypes::AIRCRAFTTYPES,src/rules.cpp::_?AIRCRAFTTYPES@?1??Do_AircraftTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CB8,RulesClass::Do_Sides::SIDES,src/rules.cpp::_?SIDES@?1??Do_Sides@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CC0,RulesClass::Do_BuildingTypes::BUILDINGTYPES,src/rules.cpp::_?BUILDINGTYPES@?1??Do_BuildingTypes@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
+0x007F0CC8,RulesClass::Do_TeamTypes::TEAMS,src/rules.cpp::_?TEAMS@?1??Do_TeamTypes@RulesClass@@QAE_NAAVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 3 references in 1 matched function agree
 0x007F0E30,ONE_RAD,src/saveload.cpp::_ONE_RAD,Its 8 initial bytes in src/saveload.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00B053F8,COORD_NONE,src/saveload.cpp::_COORD_NONE,Matched initializer _$E42 in src/saveload.cpp initializes it; 3 references in 1 matched function agree
 0x00B05420,CELL_CENTER_COORD,src/saveload.cpp::_CELL_CENTER_COORD,Matched initializer _$E45 in src/saveload.cpp initializes it; 3 references in 1 matched function agree
@@ -4345,7 +4345,7 @@ address,name,symbol,evidence
 0x00B05360,RAD_60,src/rules.cpp::_RAD_60,Matched initializer _$E47 in src/rules.cpp initializes it; 2 references in 2 matched functions agree
 0x00B05338,RAD_90,src/rules.cpp::_RAD_90,Matched initializer _$E50 in src/rules.cpp initializes it; 2 references in 2 matched functions agree
 0x00B05350,CELL_NONE,src/rules.cpp::_CELL_NONE,Matched initializer _$E65 in src/rules.cpp initializes it; 2 references in 1 matched function agree
-0x007F0CD8,RulesClass::Powerups::POWERUPS,src/rules.cpp::_?POWERUPS@?1??Powerups@RulesClass@@QAE_NABVCCINIClass@@@Z@4PBDB,In src/rules.cpp its; 2 references in 1 matched function agree
+0x007F0CD8,RulesClass::Powerups::POWERUPS,src/rules.cpp::_?POWERUPS@?1??Powerups@RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 2 references in 1 matched function agree
 0x00B05430,LEPTONS_PER_PIXEL,src/saveload.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E12 in src/saveload.cpp initializes it; 2 references in 2 matched functions agree
 0x00B053E8,RAD_60,src/saveload.cpp::_RAD_60,Matched initializer _$E21 in src/saveload.cpp initializes it; 2 references in 2 matched functions agree
 0x00B053C0,RAD_90,src/saveload.cpp::_RAD_90,Matched initializer _$E24 in src/saveload.cpp initializes it; 2 references in 2 matched functions agree
@@ -5786,10 +5786,10 @@ address,name,symbol,evidence
 0x00B05380,CELL_DIAG_SLOPE_ANGLE,src/rules.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E59 in src/rules.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B053A4,BRIDGE_LEPTON_HEIGHT,src/rules.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E62 in src/rules.cpp initializes it; 1 reference in 1 matched function agrees
 0x00839D68,RulesClass::Land_Types::_lands,src/rules.cpp::_?_lands@?1??Land_Types@RulesClass@@QAE_NABVCCINIClass@@@Z@4PAPBDA,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CEC,RulesClass::Read_AdvancedCommandBar::MPBAR,src/rules.cpp::_?MPBAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CE8,RulesClass::Read_AdvancedCommandBar::BAR,src/rules.cpp::_?BAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CF4,RulesClass::Read_AdvancedCommandBar::NONE,src/rules.cpp::_?NONE@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
-0x007F0CF0,RulesClass::Read_AdvancedCommandBar::BUTTONLIST,src/rules.cpp::_?BUTTONLIST@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4PBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CEC,RulesClass::Read_AdvancedCommandBar::MPBAR,src/rules.cpp::_?MPBAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CE8,RulesClass::Read_AdvancedCommandBar::BAR,src/rules.cpp::_?BAR@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CF4,RulesClass::Read_AdvancedCommandBar::NONE,src/rules.cpp::_?NONE@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
+0x007F0CF0,RulesClass::Read_AdvancedCommandBar::BUTTONLIST,src/rules.cpp::_?BUTTONLIST@?1??Read_AdvancedCommandBar@RulesClass@@QAE_NABVCCINIClass@@_N@Z@4QBDB,In src/rules.cpp its; 1 reference in 1 matched function agrees
 0x007F0E28,ISO_TILE_SIZE,src/saveload.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/saveload.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x00B05418,PIXELS_PER_LEPTON,src/saveload.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E15 in src/saveload.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B05410,RAD_45,src/saveload.cpp::_RAD_45,Matched initializer _$E18 in src/saveload.cpp initializes it; 1 reference in 1 matched function agrees
