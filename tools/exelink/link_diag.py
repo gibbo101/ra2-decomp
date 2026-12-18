@@ -411,11 +411,9 @@ def stage_retail_inputs(objects, objdir, out, placement):
 def stage_retail_data(objects, objdir, out, placement):
     """Staged copies that restore retail data contributions after the code order is fixed."""
     import native_rtti
-    import native_astar_data
     import winasm_order
 
     objects = native_rtti.stage(objects, out, placement)
-    objects = native_astar_data.stage(objects, out)
     rows = project_rows()
     return winasm_order.stage(objects, objdir, out, rows)
 

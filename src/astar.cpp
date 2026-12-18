@@ -216,7 +216,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 {
 	FacingType face;
 
-	static float _facing_costs[FACING_COUNT] = {
+	static float _facing_costs[TUNNEL + 1] = {
 		0.001f,
 		0.005f,
 		0.002f,
@@ -225,6 +225,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 		0.007f,
 		0.004f,
 		0.008f,
+		0.0f, // Inferred TUNNEL slot. Tunnel moves use distance directly.
 	};
 
 	int tries = 0;
@@ -287,10 +288,10 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 	bool is_train = false;
 	if (foot->TClass->IsTrain) {
 		is_train = true;
-		for (face = FACING_FIRST; face <= FACING_COUNT; face++) {
+		for (face = FACING_FIRST; face <= TUNNEL; face++) {
 			int facing_diff = foot->PrimaryFacing.Current().As_Dir8() - face;
 			int abs_diff = abs(facing_diff);
-			if (abs_diff > FACING_E && abs_diff < FACING_W && face != FACING_COUNT) {
+			if (abs_diff > FACING_E && abs_diff < FACING_W && face != TUNNEL) {
 				CellClass * & neighbor = from_pptr[_offsets[face]];
 				int neighbor_index = neighbor->CellID.X + MapCellStride * neighbor->CellID.Y;
 				if (CurrentCellHeight > neighbor->Height + 1) {
@@ -319,7 +320,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 		RegularOpenNode * temp_node = NULL;
 		int from_index = from_id.X + MapCellStride * from_id.Y;
 
-		for (face = FACING_FIRST; face <= FACING_COUNT; face++) {
+		for (face = FACING_FIRST; face <= TUNNEL; face++) {
 
 			CellClass ** neighbor_slot;
 			if (face == TUNNEL) {
