@@ -1571,9 +1571,10 @@ int MapTriggerID;
 int NewINIFormat = 0;
 int NewMaxAheadFrame1;
 int SpareTicks;
-int TargetScan;
-
+int PathCount;
 int CellCount;
+int TargetScan;
+int SidebarRedraws;
 
 char Debug_ScenarioName[128];
 
