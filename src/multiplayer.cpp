@@ -5,10 +5,10 @@
 
 #include "always.h"
 #include <wchar.h>
-#include "_rules.h"
-#include "geometry.h"
 #include "multiplayer.h"
+#include "geometry.h"
 #include "ccini.h"
+#include "_rules.h"
 #include "mpfreeforall.h"
 #include "ccfile.h"
 #include "session.h"

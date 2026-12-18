@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "swap.h"
 #include "_astar.h"
 #include "astar.h"
 #include "cell.h"
@@ -15,7 +16,6 @@
 #include "infatype.h"
 #include "inline.h"
 #include "mouse.h"
-#include "swap.h"
 #include "tube.h"
 #include "unit.h"
 #include "unittype.h"

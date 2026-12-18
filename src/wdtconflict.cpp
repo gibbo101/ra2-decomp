@@ -5,11 +5,11 @@
 
 #include "always.h"
 
+#include "wdtgameoptions.h"
 #include "refcount.h"
 #include "data.h"
 #include "language\language.h"
 #include "wdtconflict.h"
-#include "wdtgameoptions.h"
 #undef LoadString
 #include "stringtable.h"
 #include <stdio.h>

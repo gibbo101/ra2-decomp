@@ -5,9 +5,10 @@
 
 #define INCLUDE_COM
 #include "always.h"
+#include "cast.h"
+#include "rect.h"
 #include "ftimer.h"
 #include "team.h"
-#include "rect.h"
 #include "velocity.h"
 #include "geometry.h"
 #include "fastmath.h"
@@ -53,7 +54,6 @@
 #include "mono.h"
 #include "mouse.h"
 #include "multiplayer.h"
-#include "cast.h"
 #undef LoadString
 #include "overtype.h"
 #include "quarry.h"
