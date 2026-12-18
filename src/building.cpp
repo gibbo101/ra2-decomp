@@ -8244,7 +8244,7 @@ BuildingClass * Find_Unit_Repair_Facility(HouseClass * house, TechnoClass * obj)
 	BuildingClass * best_bld = NULL;
 	int best_dist = 0x7FFFFFFF;
 
-	static int max_dist = int(CELL_LEPTON_DIAG * 20.0);
+	static int max_dist = int(TILE_LEPTON_DIAG * 20.0);
 
 	int count = house->UnitRepairStations.Count();
 	for (int i = 0; i < count; i++) {

@@ -14,17 +14,17 @@ const int ISO_TILE_PIXEL_W = 60;
 const int ISO_TILE_PIXEL_H = 30;
 const double ONE_RAD = M_PI / 180.0;
 
-const double CELL_LEPTON_DIAG = fastmath::sqrt(pow((double)CELL_LEPTON_H, 2) * 2);
-const double LEPTONS_PER_PIXEL = CELL_LEPTON_DIAG / ISO_TILE_SIZE;
-const double PIXELS_PER_LEPTON = 1.0 / LEPTONS_PER_PIXEL;
+const double TILE_LEPTON_DIAG = fastmath::sqrt(pow((double)CELL_LEPTON_H, 2) * 2);
+const double PIXELS_TO_LEPTONS = TILE_LEPTON_DIAG / ISO_TILE_SIZE;
+const double MAP_PX_PER_LEPTON = 1.0 / PIXELS_TO_LEPTONS;
 
-const double RAD_45 = ONE_RAD * 45;
-const double RAD_60 = ONE_RAD * 60;
+const double ANG45D = ONE_RAD * 45;
+const double ANG_60 = ONE_RAD * 60;
 const double RAD_90 = ONE_RAD * 90;
 
-const int LEVEL_LEPTON_H = (int)(fastmath::tan(RAD_90 - RAD_60) * CELL_LEPTON_DIAG * 0.5);
-const double CELL_SLOPE_ANGLE = fastmath::atan(LEVEL_LEPTON_H * (1 / (double)CELL_LEPTON_H));
-const double CELL_DIAG_SLOPE_ANGLE = fastmath::atan((LEVEL_LEPTON_H * 2) / CELL_LEPTON_DIAG);
+const int LEVEL_LEPTON_H = (int)(fastmath::tan(RAD_90 - ANG_60) * TILE_LEPTON_DIAG * 0.5);
+const double LEVEL_SLOPE_RADS = fastmath::atan(LEVEL_LEPTON_H * (1 / (double)CELL_LEPTON_H));
+const double CELL_DIAGONAL_INCLINE = fastmath::atan((LEVEL_LEPTON_H * 2) / TILE_LEPTON_DIAG);
 const int BRIDGE_LEPTON_HEIGHT = (int)((LEVEL_LEPTON_H * BRIDGE_CELL_HEIGHT) + 0.5);
 
 // WOL keeps its null cell inside address-sensitive readiness storage.

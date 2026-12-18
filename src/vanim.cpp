@@ -347,7 +347,7 @@ void VoxelAnimClass::AI(void)
 	}
 	if (Class->TrailerAnim != 0 && Frame % 2 == 0) {
 		new AnimClass(Class->TrailerAnim,
-			Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * CELL_LEPTON_DIAG * 0.019245008972988385 + 0.5)),
+			Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * TILE_LEPTON_DIAG * 0.019245008972988385 + 0.5)),
 			1, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 	}
 	int result = BounceClass::AI();

@@ -21,7 +21,7 @@ class WolBssTests(unittest.TestCase):
             0xB765F8: (12, 4, 56, 56, 4), 0xB76680: (56, 4, 4, 512, 56) + (4,) * 7 + (64, 4, 4),
             0xB76960: (16, 12), 0xB76980: (16, 56, 248, 4, 4, 4), 0xB76AD0: (16, 12, 4, 3),
             0xB76AF4: (4, 8, 12, 4, 268, 4, 4, 512, 4, 12, 4, 4),
-            0xB76E40: (2368,) + (4,) * 7, 0xB777A0: (12,), 0xB777B0: (108,),
+            0xB76E40: (2368,) + (4,) * 7, 0xB777A0: (12,), 0xB777B0: (112,),
             0xB77820: (12, 4, 16, 128, 8, 4, 4, 4),
             0xB778D8: (16, 8, 4, 4, 4, 4, 12, 32, 4, 128, 12) + (4,) * 9 + (16, 4, 4, 12, 132, 4, 4, 4, 44, 4),
             0xB77AD0: (512, 4), 0xB77CD8: (8, 4, 4, 128, 4, 4, 4, 4),
@@ -35,7 +35,7 @@ class WolBssTests(unittest.TestCase):
         import struct
         from coff import CoffObject
         from coffgen import ObjectWriter, read_symbols, REL_DIR32
-        from native_wol_bss import BEGIN, END, OLE, has_complete_storage, order
+        from native_wol_bss import BEGIN, END, OLE, order
 
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                  0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
@@ -44,18 +44,25 @@ class WolBssTests(unittest.TestCase):
         entries = []
         for va, widths in sorted(runs.items()):
             for width in widths:
-                size = {0xB76AF0: 4, 0xB77E75: 3}.get(va, width)
+                size = {0xB76AF0: 4, 0xB77E75: 2}.get(va, width)
                 entries.append((va, size, names.get(va, f"_field_{va:x}")))
                 va += size
         regular, commons = entries[:-4], entries[-4:]
         offsets = {OLE: 0}
         cursor = 4
+        # Distribute the compiled block's padding at aligned boundaries.
+        padding = 18020 - cursor - sum(size for _, size, _ in regular)
         for _, size, name in regular:
+            gap = -cursor % 8
+            if size >= 8 and gap <= padding:
+                cursor += gap
+                padding -= gap
             offsets[name] = cursor
             cursor += size
 
+        self.assertEqual(cursor, 18020)
         writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0400080, bytes(18028), list(offsets), False))
+        writer.sections.append((".bss", 0xC0400080, bytes(18020), list(offsets), False))
         for _, size, name in commons:
             writer.add_common(name, size)
         readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(commons)]
@@ -67,9 +74,7 @@ class WolBssTests(unittest.TestCase):
             if name in offsets:
                 struct.pack_into("<IhH", raw, table + 18 * index + 8, offsets[name], 1, 0)
         raw = bytes(raw)
-        self.assertFalse(has_complete_storage(raw))
         ordered = order(raw, entries)
-        self.assertTrue(has_complete_storage(ordered))
         obj = CoffObject(ordered)
         self.assertEqual(len(obj.sections), 2)
         self.assertEqual(len(obj.sections[0].data), END - BEGIN)
@@ -82,3 +87,15 @@ class WolBssTests(unittest.TestCase):
         va, size, name = entries[-1]
         for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
             self.assertEqual(order(raw, entries[:-1] + [bad]), raw)
+
+        # Moving the unnamed OLE slot requires it to have no readers.
+        ole = next(i for i, name, *_ in read_symbols(raw) if name == OLE)
+        altered = bytearray(raw)
+        relocations, = struct.unpack_from("<I", raw, 20 + 40 + 24)
+        struct.pack_into("<I", altered, relocations + 4, ole)
+        self.assertEqual(order(bytes(altered), entries), bytes(altered))
+
+        # Keep the symbol inventory and count, but move a variable into a reserved gap.
+        moved = [(0xB73818 if va == 0xB73A20 else va, w, n) for va, w, n in entries]
+        self.assertNotEqual(moved, entries)
+        self.assertEqual(order(raw, moved), raw)
