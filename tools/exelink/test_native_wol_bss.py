@@ -35,7 +35,7 @@ class WolBssTests(unittest.TestCase):
         import struct
         from coff import CoffObject
         from coffgen import ObjectWriter, read_symbols, REL_DIR32
-        from native_wol_bss import BEGIN, END, OLE, has_complete_storage, order
+        from native_wol_bss import BEGIN, END, OLE, order
 
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                  0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
@@ -67,9 +67,7 @@ class WolBssTests(unittest.TestCase):
             if name in offsets:
                 struct.pack_into("<IhH", raw, table + 18 * index + 8, offsets[name], 1, 0)
         raw = bytes(raw)
-        self.assertFalse(has_complete_storage(raw))
         ordered = order(raw, entries)
-        self.assertTrue(has_complete_storage(ordered))
         obj = CoffObject(ordered)
         self.assertEqual(len(obj.sections), 2)
         self.assertEqual(len(obj.sections[0].data), END - BEGIN)

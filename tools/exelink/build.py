@@ -8,7 +8,8 @@ address; it changes how the code is packaged, not the code. Each archived .asm i
 same way as the checker does, split where data/asm_objects.csv says the original began a new object
 at one of its routines, and then comdatize.py marks its .text a COMDAT for the same reason. An archive
 routine that src/ra2asm/ rebuilds as the original has it is retired from the archive's object, so the
-rebuilt one is the only definition. Writes
+rebuilt one is the only definition. Complete public data blocks can likewise be replaced by
+the corresponding YR module. Writes
 build/exelink/obj/objects.json, the object index the link reads:
 {"objects": [{"source": "src/x.cpp", "object": "src/x.obj"}, ...], "success": true}.
 
@@ -29,6 +30,7 @@ import paths  # noqa: E402
 import check  # noqa: E402
 import coffgen  # noqa: E402
 import comdatize  # noqa: E402
+from native_retire import retire_data
 from order_probe import grouped_flags
 
 
@@ -36,15 +38,16 @@ def sources():
     return sorted(p for ext in ("*.cpp", "*.asm") for p in (paths.ROOT / "src").rglob(ext))
 
 
-def reconstructed_routines(objdir):
-    """The routines the objects of src/ra2asm/ in `objdir` define."""
-    names = set()
+def reconstructed_exports(objdir):
+    """Record the owner as well as the names for incremental archive retirement."""
+    exports = {}
     for src in sources():
         obj = objdir / src.relative_to(paths.ROOT).with_suffix(".obj")
         if check.is_reconstructed(src) and obj.is_file():
-            names |= {name for _, name, _, section, scl, _ in coffgen.read_symbols(obj.read_bytes())
-                      if section > 0 and scl == coffgen.CLASS_EXTERNAL}
-    return names
+            exports[src.relative_to(paths.ROOT / "src/ra2asm").as_posix()] = sorted(
+                name for _, name, _, section, scl, _ in coffgen.read_symbols(obj.read_bytes())
+                if section > 0 and scl == coffgen.CLASS_EXTERNAL)
+    return exports
 
 
 # /Z7 retains function-local scalar constants in the retail read-only data.
@@ -100,7 +103,7 @@ def main(argv=None):
     # Refresh cached assembly once, including any interrupted MASM output.
     cached_asm = [src for src in all_sources if args.only and src.suffix == ".asm" and src not in todo
                   and (objdir / src.relative_to(paths.ROOT).with_suffix(".obj")).is_file()]
-    if "reconstructed_routines" not in previous:
+    if "reconstructed_exports" not in previous:
         todo.extend(cached_asm)
         cached_asm = []
     headers = check.prepare_headers(None)
@@ -129,19 +132,23 @@ def main(argv=None):
         index_path.unlink(missing_ok=True)
         with ThreadPoolExecutor(args.jobs) as pool:
             list(pool.map(one, todo))
-            rebuilt = reconstructed_routines(objdir)
-            if sorted(rebuilt) != previous.get("reconstructed_routines"):
+            rebuilt = reconstructed_exports(objdir)
+            if rebuilt != previous.get("reconstructed_exports"):
                 # Retirement changes symbols and section flags irreversibly. Reassemble
                 # the archived objects when a reconstruction gains or loses an export.
                 list(pool.map(one, (src for src in cached_asm if not check.is_reconstructed(src))))
     finally:
         shutil.rmtree(headers, ignore_errors=True)
+    routines = set().union(*rebuilt.values())
     for src, obj in assembled:   # MASM writes one plain .text; make it a COMDAT /ORDER can place
         data = obj.read_bytes()
         for symbol in starts.get(src.relative_to(paths.ROOT).as_posix(), ()):
             data = comdatize.split(data, symbol)
         if not check.is_reconstructed(src):
-            data = comdatize.retire(data, rebuilt)
+            data = comdatize.retire(data, routines)
+            owner = src.relative_to(paths.ROOT / "src").as_posix()
+            if owner in rebuilt:
+                data = retire_data(data, rebuilt[owner])
         obj.write_bytes(comdatize.ungroup_retired(comdatize.comdatize(data)[0]))
     objects = []
     for src in all_sources:
@@ -149,7 +156,7 @@ def main(argv=None):
         if (objdir / rel.with_suffix(".obj")).is_file():
             objects.append({"source": rel.as_posix(), "object": rel.with_suffix(".obj").as_posix()})
     index = {"objects": objects, "success": not failed and len(objects) == len(all_sources)}
-    index["reconstructed_routines"] = sorted(rebuilt)
+    index["reconstructed_exports"] = rebuilt
     index_path.write_text(json.dumps(index, indent=1) + "\n")
     print(f"{len(objects)} objects in {objdir}; {len(failed)} sources failed")
     for rel, tail in failed:

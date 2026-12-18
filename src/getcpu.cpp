@@ -14,6 +14,7 @@ extern "C" {
 	bool __cdecl Detect_CMOV_Availability (void);
 
 	extern char CPUType;
+	extern char CPUModel;
 	extern char VendorID;
 }
 
@@ -29,10 +30,6 @@ void Get_CPU_Type(int & cpu_type, bool & mmx, char * vendor_id, int vendor_id_le
 		char * vendor_ptr = &VendorID;
 		strncpy(vendor_id, vendor_ptr, vendor_id_length);
 	}
-}
-
-extern "C" {
-char CPUModel;
 }
 
 // FUNCTION: GAMEMD 0x004E6190
