@@ -1693,14 +1693,17 @@ def dialog_widths(raw, entries, retail):
     spans = {"?DAT_008B3F30@@3PAUGDNameEntry@@A": (0x8B3F30, 96, 108),
              "?DAT_008B3FC0@@3PAUGDLetterEntry@@A": (0x8B3FC0, 64, 64),
              "?DAT_008B4038@@3PAUGDColorEntry@@A": (0x8B4038, 96, 108)}
-    start, expected, size = 0x4E3110, 3, 416
+    start, size = 0x4E3110, 416
     if len(block.data) != size or any(entries.get(n) != (v, w) for n, (v, w, _) in spans.items()):
         raise ValueError("unexpected gdlgsupp buffer inventory")
     by_id = {s.index: s for s in obj.coff.symbols}
     geometry = {i: normal_name(t.name) for i, t in by_id.items()
                 if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in spans}
-    aliases = {n for n, (v, _) in entries.items() if any(a < v < a + width for a, _, width in spans.values())}
-    if (len(aliases) != expected or not aliases.issubset(geometry.values()) or len(geometry) != 14
+    aliases = {n: (v, w) for n, (v, w) in entries.items()
+               if any(a < v < a + width for a, _, width in spans.values())}
+    if (aliases != {"_RECT_NONE": (0x8B3F90, 16), "_RAD_45": (0x8B4098, 8),
+                    "_PIXELS_PER_LEPTON": (0x8B40A0, 8)}
+            or not aliases.keys() <= set(geometry.values()) or len(geometry) != 14
             or any(by_id[i].storage != CLASS_STATIC for i in geometry)):
         raise ValueError("unexpected gdlgsupp startup definitions")
     crt, = [sec for sec in obj.coff.sections if sec.name == ".CRT$XCU"]
@@ -1708,6 +1711,10 @@ def dialog_widths(raw, entries, retail):
     if len(ctors) != 14 or any(not x.name.startswith("_$E") for x in ctors):
         raise ValueError("unexpected gdlgsupp constructor list")
     text, = {x.section for x in ctors}
+    # The CD writes the ninth start label and Gray abbreviation over the
+    # geometry after startup. Check both stores before permitting that reuse.
+    # An ordinary relink keeps the full arrays and independent constants.
+    verify_dialog_stores(obj.coff.sections[text - 1], by_id, retail, start)
     # Verify every operand against the actual startup code, including the
     # instruction addressing mode. A later reference would make sharing unsafe.
     direct = {bytes.fromhex(k) for k in ("dd1d", "dd05", "dc25", "dc0d", "dc35", "c705", "51a1", "db05")}
@@ -1731,3 +1738,21 @@ def dialog_widths(raw, entries, retail):
     if len(seen) != 31 or set(seen) != geometry.keys():
         raise ValueError("incomplete gdlgsupp startup references")
     return {n: width for n, (_, _, width) in spans.items()}
+
+
+def verify_dialog_stores(section, symbols, retail, start):
+    stores = {
+        0x4E4FA2: ("?DAT_008B3F30@@3PAUGDNameEntry@@A", b"\xC7\x05", 0x8B3F90),
+        0x4E44AF: ("?DAT_008B4038@@3PAUGDColorEntry@@A", b"\xA3", 0x8B4098),
+    }
+    for r in section.relocs:
+        va = start + r.offset
+        if va not in stores:
+            continue
+        table, op, address = stores.pop(va)
+        if (r.type != 6 or normal_name(symbols[r.symbol].name) != table
+                or section.data[r.offset - len(op):r.offset + 4] != op + struct.pack("<I", 8 * 12)
+                or retail(va - len(op), len(op) + 4) != op + struct.pack("<I", address)):
+            raise ValueError("unverified ninth dialog entry")
+    if stores:
+        raise ValueError("missing ninth dialog entry")
