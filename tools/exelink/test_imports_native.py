@@ -150,7 +150,7 @@ class NativeImportTests(unittest.TestCase):
             out = root / "crt"
             out.mkdir()
             writer = ObjectWriter()
-            writer.add_code_comdat([entry], 2, align=2)
+            writer.add_code_comdat([entry], 2, align=16)
             assembly = root / "vqa_uncomp.obj"
             assembly.write_bytes(writer.build())
             retail.return_value.fill.return_value = CoffObject(assembly.read_bytes()).sections[0].data
@@ -168,21 +168,16 @@ class NativeImportTests(unittest.TestCase):
 
             winasm = root / "ra2asm/winasm.obj"
             winasm.parent.mkdir()
-            empty = ObjectWriter()
-            empty.sections.append((".text", 0x60500020, b"", [], False))
-            winasm.write_bytes(empty.build())
             with self.assertRaisesRegex(ValueError, "archived program imports"):
                 stage_program_tail(*args, plain=True)
             args = layout, [assembly, winasm], [], out, rows, root / "retail.exe"
             with self.assertRaisesRegex(ValueError, "noncontiguous program import run"):
                 stage_program_tail(dict(layout, thunks=[]), *args[1:], plain=True)
-            first, staged = stage_program_tail(*args, plain=True)
-            self.assertEqual(first, winasm)
-            self.assertEqual(CoffObject(staged.read_bytes()).sections[0].name, ".text")
-            self.assertEqual(section_alignment(staged.read_bytes(), 1), 16)
-            self.assertEqual(section_alignment(assembly.read_bytes(), 1), 2)
-            winasm.write_bytes(assembly.read_bytes())
-            with self.assertRaisesRegex(ValueError, "plain WinASM code"):
+            self.assertEqual(stage_program_tail(*args, plain=True), [assembly, winasm])
+            writer = ObjectWriter()
+            writer.add_code_comdat([entry], 2, align=2)
+            assembly.write_bytes(writer.build())
+            with self.assertRaisesRegex(ValueError, "final VQA"):
                 stage_program_tail(*args, plain=True)
 
     def test_recorded_ordinal_jump_resolves_to_its_decorated_name(self):

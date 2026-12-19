@@ -29,15 +29,15 @@ def subsection_order(layout, *, plain_tail=False, natural=False):
               if plain_tail or int(row["addr"], 16) >= base]
     jumps = {addr for addr, _ in thunks}
     addresses = [int(row["addr"], 16) for row in sections] + [addr for addr in jumps if addr >= base]
-    if (len(addresses) > len(GROUPS) or len(set(addresses)) != len(addresses)
+    if ((not natural and len(addresses) > len(GROUPS)) or len(set(addresses)) != len(addresses)
             or any(addr < base for addr in addresses) or len(jumps) != len(thunks)
             or len({name for _, name in thunks}) != len(thunks)):
         raise ValueError("invalid CRT tail order")
-    labels = dict(zip(sorted(addresses), GROUPS))
     if natural:
-        # NOREF with OLDNAMES in the archive list needs no code subsections.
-        labels = dict.fromkeys([*addresses, *jumps], ".text")
-    elif plain_tail:
+        # Validate the stock member and thunk inventory without assigning an order.
+        return sections, {name: (addr, ".text") for addr, name in thunks}, None
+    labels = dict(zip(sorted(addresses), GROUPS))
+    if plain_tail:
         # LINK extracts one member per jump. Only separate runs interrupted by CRT code.
         for address in sorted(jumps):
             if address < base:
@@ -47,16 +47,23 @@ def subsection_order(layout, *, plain_tail=False, natural=False):
     return sections, {name: (addr, labels[addr]) for addr, name in thunks}, labels
 
 
-def write_archive(source, destination, edit):
+def write_archive(source, destination, edit, *, verify_only=False):
     """Rewrite equal-size payloads, keeping both archive indexes valid byte for byte."""
     original = source.read_bytes()
-    data = bytearray(original)
+    data = None
     for index, (name, start, end) in enumerate(archive_entries(original)):
-        body = edit(index, name, original[start:end])
+        member = original[start:end]
+        body = edit(index, name, member)
+        if body == member:
+            continue
+        if verify_only:
+            raise ValueError(f"{source.name}({name}): expected an unmodified runtime member")
+        if data is None:
+            data = bytearray(original)
         if len(body) != end - start:
             raise ValueError(f"{source.name}({name}): reordered archive member changed size")
         data[start:end] = body
-    if data == original:
+    if data is None:
         return source
     destination.write_bytes(data)
     return destination
@@ -167,7 +174,7 @@ def stage_writable(body, member, blocks, names, read_retail):
 
 
 def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
-                  read_retail=None, retained=()):
+                  read_retail=None, retained=(), verify_only=False):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -195,7 +202,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
                     [tuple(symbol) for symbol in row["symbols"]]):
                 raise ValueError(f"{archive.name}({name}): CRT layout does not match archive section {row['section']}")
             address = int(row["addr"], 16)
-            if labels[address] != ".text":
+            if labels is not None and labels[address] != ".text":
                 names[section["index"]] = labels[address]
             else:
                 if original is None:
@@ -210,7 +217,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
             body = stage_readonly(body, name, blocks, names, read_retail)
         return set_section_names(body, names) if names else body
 
-    staged = write_archive(archive, directory / archive.name, order_member)
+    staged = write_archive(archive, directory / archive.name, order_member, verify_only=verify_only)
     if members or writable_by_member or readonly_by_member or retained:
         raise ValueError(f"{archive.name}: CRT layout names absent archive members")
     return staged
@@ -277,27 +284,16 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference, *, 
                 and row["source"] == "src/vqa_uncomp.asm"]
     assembly_data = assembly.read_bytes()
     tail, = [section for section in code_sections(assembly_data) if (entry, 0, True) in section["symbols"]]
-    if (address % 16 or tail["align"] != 2 or address + tail["size"] != early[0][0]
+    if (address % 16 or tail["align"] != 16 or address + tail["size"] != early[0][0]
             or tail["data"] != Retail(reference).fill(address, tail["size"])):
         raise ValueError("final VQA code contribution does not end at the retail import run")
 
-    staged_assembly = directory / assembly.name
     if plain:
-        # The LCW split starts a separate 16-byte-aligned object in the CD.
-        # WinASM's empty .text would align the following import jumps as well.
-        # Its actual code sorts separately in .text$mmx.
         if CoffObject(assembly_data).sections[tail["index"] - 1].name != ".text":
             raise ValueError("expected plain VQA code")
-        index = objects.index(assembly)
-        objects = list(objects)
-        if index + 1 < len(objects) and objects[index + 1].parts[-2:] == ("ra2asm", "winasm.obj"):
-            winasm = objects[index + 1]
-            if any(s.name == ".text" and s.data for s in CoffObject(winasm.read_bytes()).sections):
-                raise ValueError("unexpected plain WinASM code after VQA")
-            objects[index:index + 2] = [winasm, assembly]
-        staged_assembly.write_bytes(set_alignment(assembly_data, tail["index"], 16))
-    else:
-        staged_assembly.write_bytes(set_section_names(assembly_data, {tail["index"]: PROGRAM_TAIL}))
+        return objects
+    staged_assembly = directory / assembly.name
+    staged_assembly.write_bytes(set_section_names(assembly_data, {tail["index"]: PROGRAM_TAIL}))
     return [staged_assembly if path == assembly else path for path in objects]
 
 
@@ -317,8 +313,9 @@ def archive_code_order(rows, labels, boundary):
         if address < boundary:
             if library != "libcmt.lib":
                 raise ValueError("unexpected member before COMSUPP")
-            labels[address] = ".text"
-        else:
+            if labels is not None:
+                labels[address] = ".text"
+        elif labels is not None:
             # For grouped REF code, split at alignment gaps or LINK aligns
             # the whole run to its strictest member. NOREF stays in .text.
             if library != previous_library or address != previous_end:
@@ -381,6 +378,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         if root_order == "address":
             data_roots.update(before)
     return ([stage_runtime(path, directory, sections, labels, alignments,
+                           verify_only=labels is None and direct_sdk,
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)

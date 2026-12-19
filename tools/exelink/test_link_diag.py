@@ -243,6 +243,24 @@ class LinkDiagTests(unittest.TestCase):
             self.assertEqual(crt.call_args.kwargs["root_order"], "natural")
             self.assertFalse(any("/INCLUDE:" in arg or "commons.obj" in arg for arg in args))
 
+    def test_complete_noref_needs_no_prepared_crt_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp).resolve()
+            vqa = out / "vqa_uncomp.obj"
+            with (patch.object(link_diag.paths, "WORK", out),
+                  patch.object(link_diag.paths, "LIBDIR", out),
+                  patch.object(link_diag, "sdk_libraries", return_value=((), True)),
+                  patch.object(link_diag, "stage_retail_inputs", return_value=[vqa]),
+                  patch.object(link_diag, "stage_retail_data", return_value=([vqa], [])),
+                  patch.object(link_diag, "project_rows", return_value=[]),
+                  patch("native_crt_common.common_definitions", return_value=b"commons"),
+                  patch("native_crt.stage") as crt):
+                args, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--opt", "NOREF"])
+            crt.assert_not_called()
+            self.assertEqual(args[-4:], [f'"{link_diag.wine_path(out / name)}"' for name in
+                                         ("LIBCMT.LIB", "OLDNAMES.LIB", "COMSUPP.LIB", "LIBCPMT.LIB")])
+            self.assertFalse(any("/INCLUDE:" in arg or "native-crt" in arg for arg in args))
+
     def test_manifest_roots_and_crt_order_with_and_without_ref(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp).resolve()

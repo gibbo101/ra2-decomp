@@ -8,11 +8,9 @@
 
 .686P	; Pentium Pro and above enables CMOV
 .mmx
-.model	flat, C ;MODEL USE32 FLAT
-
-		; alignment has to be 'page' so that I can use 'align 32' below
-		_TEXT$mmx segment page public use32 'CODE';codeseg
-
+; Declare the MMX segment explicitly. .model also opens an empty, paragraph-
+; aligned _TEXT that pads the import jumps after VQA.
+option language:C
 
 ; externs
 EXTERN C VoxelPixelDeltaTable : PTR WORD ; short [256][2]	 ; Defined in voxlib.cpp
@@ -21,6 +19,9 @@ EXTERN C VoxelDrawBuffer : BYTE ; uchar [65536]				; Defined in voxdrsys.cpp
 EXTERN C VoxelPaletteTranslateTable : BYTE ;  uchar [32][256]  ; Defined in voxdrsys.cpp
 EXTERNDEF C UseCMOV : BYTE
 EXTERNDEF C UseMMX : BYTE
+
+		; alignment has to be 'page' so that I can use 'align 32' below
+		_TEXT$mmx segment page public use32 'CODE';codeseg
 
 
 ; structs
