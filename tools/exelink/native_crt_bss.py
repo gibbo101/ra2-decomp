@@ -79,19 +79,8 @@ def data_only_roots(order, anchors, exports):
     return before
 
 
-def contributes_data(body, obj):
-    """Even an empty, over-aligned MASM section can align the next contribution."""
-    for section in obj.sections:
-        name = section.name.split("$", 1)[0]
-        if name in (".data", ".bss", ".rdata", ".CRT") and section.data:
-            return True
-        if name in (".data", ".bss") and section_alignment(body, section.number) > 4:
-            return True
-    return False
-
-
-def data_order_roots(anchors, contributors, before):
-    """Request data members through COMSUPP, leaving later LIBCMT dependencies to LINK."""
+def member_roots(anchors, before):
+    """Request one symbol per code member through COMSUPP, leaving later LIBCMT dependencies to LINK."""
     roots = {}
     seen_comsupp = False
     for (lib, _), name in anchors.items():
@@ -100,8 +89,7 @@ def data_order_roots(anchors, contributors, before):
         elif seen_comsupp:
             # Rooting the console routines pulls them into the first LIBCMT scan.
             break
-        if name in contributors or name in before:
-            roots[name] = before.get(name, [])
+        roots[name] = before.get(name, [])
     if not seen_comsupp or before.keys() - roots.keys():
         raise ValueError("incomplete CRT data root order")
     return roots
@@ -109,7 +97,7 @@ def data_order_roots(anchors, contributors, before):
 
 def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
     """Resolve local and cross-member pointers without changing any archive payload."""
-    address_order = root_order in ("address", "data")
+    address_order = root_order in ("address", "members")
     anchors = {}
     if address_order:
         for row in sorted(rows, key=lambda r: int(r["addr"], 16)):
@@ -117,7 +105,6 @@ def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
                 key = row["library"].casefold(), row["member_index"]
                 anchors.setdefault(key, min(row["symbols"], key=lambda item: item[1])[0])
     data_exports = {}
-    contributors = set()
     sources = defaultdict(dict)
     for row in rows:
         sources[row["library"].casefold(), row["member_index"]][row["section"]] = int(row["addr"], 16)
@@ -140,8 +127,6 @@ def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
                 continue
             body = archive[begin:end]
             obj = CoffObject(body)
-            if root_order == "data" and (lib, index) in anchors and contributes_data(body, obj):
-                contributors.add(anchors[lib, index])
             if address_order and (lib, index) not in anchors:
                 # The first exported symbol suffices to extract the entire member.
                 for symbol in sorted(obj.symbols, key=lambda s: (s.value, s.name)):
@@ -185,8 +170,8 @@ def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
         before = data_only_roots(order, anchors, data_exports)
         for anchor, names in data_only_roots(initialized, anchors, data_exports).items():
             before[anchor].extend(names)
-        if root_order == "data":
-            return {}, data_order_roots(anchors, contributors, before)
+        if root_order == "members":
+            return {}, member_roots(anchors, before)
         return {}, before
     return ordered_suffix(order, locale, keep_manifest=root_order in ("name", "callbacks")), {}
 

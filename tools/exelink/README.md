@@ -201,7 +201,11 @@ The default object and checker profiles keep their existing flags.
 - `--retail-imports` stages the IAT and lookup tables in retail order. With `--retail-order`,
   the first run of import thunks follows the program code, with CRT thunks still in archives.
   If `prepare.py` has written `build/exelink/inputs/crt_tail_layout.json`, `--retail-link`
-  orders the CRT archive sections and the later thunk runs via named `.text$` subsections.
+  uses the recorded CRT member order. In complete NOREF and manifest REF/NOICF links,
+  the VQA tail, program import jumps and first LIBCMT run share plain `.text`. NOREF
+  requests one symbol per code member through COMSUPP plus the data-only members.
+  COMSUPP uses one code group and later LIBCMT members use one each. Later import
+  jumps and diagnostic links still use ordered `.text$` subsections.
   The staged archives keep their original index, symbols and COMDAT selection. Use
   `--crt-layout PATH` to select a layout from a separate prepared build.
 - `.rsrc`: LINK writes the CD's resource layout. The digital release's `.rsrc` was rewritten after

@@ -93,7 +93,7 @@ def writable_blocks(path, read_retail, *, common_layout=False, root_order=None):
     # Only the full REF manifest pulls the console members ahead of COMSUPP.
     if root_order == "address":
         first_grouped = "getch.obj"
-    elif root_order == "data":
+    elif root_order == "members":
         first_grouped = None
     plain = common_layout
     cursor = WRITABLE_START
@@ -109,7 +109,7 @@ def writable_blocks(path, read_retail, *, common_layout=False, root_order=None):
                 or read_retail(cursor, address - cursor) != bytes(address - cursor)):
             raise ValueError("invalid CRT writable block or alignment gap")
         member = row["member"].casefold()
-        if member == "wincrt0.obj" and root_order in ("address", "data"):
+        if member == "wincrt0.obj" and root_order in ("address", "members"):
             align_plain = True
         if member == first_grouped:
             plain = False
@@ -172,6 +172,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         code = {s["index"]: s for s in code_sections(body)} if index in members else {}
         names = {}
         names.update(retained.pop(index, {}))
+        original = None
         for row in members.pop(index, ()):
             section = code.get(row["section"])
             if (row["member"] != name or section is None or
@@ -181,7 +182,13 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
                     [tuple(symbol) for symbol in row["symbols"]]):
                 raise ValueError(f"{archive.name}({name}): CRT layout does not match archive section {row['section']}")
             address = int(row["addr"], 16)
-            names[section["index"]] = labels[address]
+            if labels[address] != ".text":
+                names[section["index"]] = labels[address]
+            else:
+                if original is None:
+                    original = CoffObject(body)
+                if original.sections[section["index"] - 1].name != ".text":
+                    raise ValueError(f"{name}: expected plain CRT code")
             if address in alignments:
                 body = set_alignment(body, section["index"], alignments[address])
         if blocks := writable_by_member.pop(index, ()):
@@ -224,22 +231,25 @@ def verified_imports(archives, thunks):
     return archives
 
 
-def stage_program_tail(layout, objects, imports, directory, rows, reference):
+def stage_program_tail(layout, objects, imports, directory, rows, reference, *, plain=False):
     """Keep the last VQA body and the first import run in the same LINK group."""
     program = next((path for path in imports if path.name == "native-program-thunks.obj"), None)
     assembly = next((path for path in objects if path.name == "vqa_uncomp.obj"), None)
     if program is None or assembly is None:
+        if plain:
+            raise ValueError("missing plain program tail")
         return objects
 
     start = int(layout["tail_start"], 16)
     early = sorted((int(row["addr"], 16), row["name"])
                    for row in layout["thunks"] if int(row["addr"], 16) < start)
+    group = ".text" if plain else PROGRAM_TAIL
     program_data = program.read_bytes()
     thunks = code_sections(program_data)
     sections = CoffObject(program_data).sections
-    if (not early or len(early) != len(thunks)
+    if (not early or len(early) != len(thunks) or early[-1][0] + len(THUNK) != start
             or any(address != early[0][0] + n * len(THUNK)
-                   or sections[section["index"] - 1].name != PROGRAM_TAIL
+                   or sections[section["index"] - 1].name != group
                    or section["data"] != THUNK or section["align"] != 2
                    or [(name, offset) for name, offset, external in section["symbols"] if external]
                    != [(name, 0)]
@@ -257,15 +267,52 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             or tail["data"] != Retail(reference).fill(address, tail["size"])):
         raise ValueError("final VQA code contribution does not end at the retail import run")
 
-    # The preceding .text ends on a 16-byte boundary: keep MASM's two-byte alignment and
-    # share the thunks' subsection so LINK adds no padding before the first jump.
     staged_assembly = directory / assembly.name
-    staged_assembly.write_bytes(set_section_names(assembly_data, {tail["index"]: PROGRAM_TAIL}))
+    if plain:
+        # The LCW split starts a separate 16-byte-aligned object in the CD.
+        # WinASM's empty .text would align the following import jumps as well.
+        # Its actual code sorts separately in .text$mmx.
+        if CoffObject(assembly_data).sections[tail["index"] - 1].name != ".text":
+            raise ValueError("expected plain VQA code")
+        index = objects.index(assembly)
+        objects = list(objects)
+        if index + 1 < len(objects) and objects[index + 1].parts[-2:] == ("ra2asm", "winasm.obj"):
+            winasm = objects[index + 1]
+            if any(s.name == ".text" and s.data for s in CoffObject(winasm.read_bytes()).sections):
+                raise ValueError("unexpected plain WinASM code after VQA")
+            objects[index:index + 2] = [winasm, assembly]
+        staged_assembly.write_bytes(set_alignment(assembly_data, tail["index"], 16))
+    else:
+        staged_assembly.write_bytes(set_section_names(assembly_data, {tail["index"]: PROGRAM_TAIL}))
     return [staged_assembly if path == assembly else path for path in objects]
 
 
+def archive_code_order(rows, labels, boundary):
+    """The first LIBCMT scan follows the program in .text. Only group the later runs."""
+    groups = {}
+    previous = None
+    last_section = {}
+    for row in sorted(rows, key=lambda row: int(row["addr"], 16)):
+        address = int(row["addr"], 16)
+        library = row["library"].casefold()
+        member = library, row["member_index"]
+        if member in last_section and (previous != member or row["section"] <= last_section[member]):
+            raise ValueError("CRT code does not follow archive member order")
+        previous = member
+        last_section[member] = row["section"]
+        if address < boundary:
+            if library != "libcmt.lib":
+                raise ValueError("unexpected member before COMSUPP")
+            labels[address] = ".text"
+        else:
+            # COMSUPP is extracted in order. The later LIBCMT members are
+            # discovered on demand, but each preserves its own section order.
+            key = library if library == "comsupp.lib" else member
+            labels[address] = groups.setdefault(key, labels[address])
+
+
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False, root_order=None, direct_sdk=False, data_roots=None):
+          order_bss=False, root_order=None, direct_sdk=False, data_roots=None, plain_tail=False):
     """Stage verified archive copies and collect data-only roots for address-ordered links."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -281,9 +328,15 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
     if order_bss and (read_retail is None or {"libcmt.lib", "comsupp.lib"} - known):
         raise ValueError("CRT BSS requires both runtime archives and the retail executable")
     alignments = runtime_alignments(sections, read_retail)
-    address_order = root_order in ("address", "data")
+    address_order = root_order in ("address", "members")
     if address_order and (not order_bss or data_roots is None):
         raise ValueError("CRT address order requires the complete data layout")
+    if plain_tail:
+        if not address_order or len(alignments) != 1:
+            raise ValueError("plain CRT code requires ordered members and a verified COMSUPP boundary")
+        archive_code_order(sections, labels, next(iter(alignments)))
+        # LINK already aligns the end of the first archive scan.
+        alignments = {}
     writable = {}
     if writable_layout is not None:
         if read_retail is None:
@@ -318,7 +371,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
 
 def retained_symbols(layout, staged_imports, *, order="name", before=None):
     """Keep the retail program thunks and each identified CRT contribution."""
-    if order == "data":
+    if order == "members":
         if not before:
             raise ValueError("missing CRT data roots")
         return [root for name, extra in before.items() for root in (*extra, name)]
