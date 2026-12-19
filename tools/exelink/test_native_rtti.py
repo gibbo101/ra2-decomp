@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import descriptors, readonly_order, readonly_runs, readonly_symbols, verified_order
+from native_rtti import (descriptors, readonly_order, readonly_runs, readonly_symbols,
+                         verified_order, writable_orders)
 
 
 def mapped_order(raw, obj, placement, earlier, read, owner):
@@ -20,9 +21,7 @@ def mapped_order(raw, obj, placement, earlier, read, owner):
 
 class SelectionRTTITests(unittest.TestCase):
     def test_wdt_selection_animation_cursor_precedes_territory_cursor(self):
-        from native_rtti import RUNS
-
-        (start, end, options), = RUNS["wdtsel.obj"]
+        start, end = 0x848F78, 0x849056
         names = [
             ".?AV?$VectorCursor@PAVMSAnim@@V?$DynamicVectorClass@PAVMSAnim@@@@@@",
             ".?AV?$VectorCursor@V?$rc_ptr@VTerritory@WorldDominationTour@@@@"
@@ -43,10 +42,66 @@ class SelectionRTTITests(unittest.TestCase):
         args = (raw, obj, found, {}, start, end, lambda va, n: retail[va - start:va - start + n])
         self.assertEqual(start + len(retail), end)
         self.assertEqual(verified_order(*args), [])
-        ends = options["compiled_ends"]
+        ends = (0x849054,)
         self.assertEqual(verified_order(*args, compiled_ends=ends), [2, 1])
+        addresses = {"??_7type_info@@6B@": 0x7F9594, "??_R0" + names[0][1:] + "@8": start,
+                     "??_R0" + names[1][1:] + "@8": start + 80}
+        self.assertEqual(list(writable_orders(raw, obj, found, {}, addresses, args[-1])), [[2, 1]])
         retail[76] = 1
         self.assertEqual(verified_order(*args, compiled_ends=ends), [])
+
+
+class WritableRunTests(unittest.TestCase):
+    def setUp(self):
+        self.addresses = {"??_7type_info@@6B@": 0x800000}
+        self.image = bytearray()
+        self.names = {}
+        for key in ("A", "B", "C"):
+            name = ".?AV" + key + "@@"
+            symbol = "??_R0" + name[1:] + "@8"
+            self.names[key] = symbol
+            self.addresses[symbol] = 0x810000 + len(self.image)
+            self.image.extend(bytes.fromhex("00008000") + bytes(4) + name.encode() + b"\0")
+
+    def orders(self, emitted="CAB", earlier=None):
+        writer = ObjectWriter()
+        for key in emitted:
+            if key == "-":
+                writer.sections.append((".data", 0xC0300040, b"str\0", [], False))
+                continue
+            body = bytes(8) + b".?AV" + key.encode() + b"@@\0"
+            writer.sections.append((".data", 0xC0400040, body, [self.names[key]], True,
+                                    [(0, "??_7type_info@@6B@", REL_DIR32)]))
+        raw = writer.build()
+        obj = CoffObject(raw)
+
+        def read(va, size):
+            return self.image[va - 0x810000:va - 0x810000 + size]
+
+        return list(writable_orders(raw, obj, descriptors(raw, obj), earlier or {}, self.addresses, read))
+
+    def test_full_run_needs_unique_addresses_and_the_type_info_vtable(self):
+        self.assertEqual(self.orders(), [[2, 3, 1]])
+        self.assertEqual(self.orders("ABC"), [])
+        for bad in (0x810000, 0x810018, 0x810040):
+            self.addresses[self.names["B"]] = bad
+            self.assertEqual(self.orders(), [])
+        del self.addresses[self.names["B"]]
+        self.assertEqual(self.orders(), [])
+        self.addresses[self.names["B"]] = 0x810010
+        self.addresses["??_7type_info@@6B@"] += 4
+        self.assertEqual(self.orders(), [])
+
+    def test_only_identical_earlier_definitions_can_be_skipped(self):
+        self.assertEqual(self.orders("BCA", {self.names["C"]: bytes(8) + b".?AVC@@\0"}), [[3, 1]])
+        self.assertEqual(self.orders("BCA", {self.names["C"]: b"different"}), [])
+        self.assertEqual(self.orders("B-A"), [])
+        self.assertEqual(self.orders("ABA"), [])
+
+    def test_reject_unmapped_gaps_and_mismatched_descriptor_bytes(self):
+        self.assertEqual(self.orders("CA"), [])
+        self.image[-2] ^= 1
+        self.assertEqual(self.orders(), [])
 
 
 class NativeRTTITests(unittest.TestCase):

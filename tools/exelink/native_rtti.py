@@ -6,26 +6,12 @@ from itertools import groupby
 import struct
 
 import paths
+import prepare
+import rttimap
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import REL_DIR32, section_alignment
 from hybrid import Retail
 from native_comdats import code_signature, reorder, selectable_sections
-
-
-# Writable descriptors verify against the CD alone; other RTTI records need the placement map.
-# Each run ends before the next string or descriptor group, unless another end is verified.
-RUNS = {
-    "astar.obj": ((0x818868, 0x8188AD, {"compiled_ends": (0x8188AE,)}),),
-    "ccini.obj": ((0x81BF80, 0x81BFE0, {"trailing_strings": 0x81BFE0}),
-                  (0x81C140, 0x81C1C0, {"trailing_strings": 0x81C1C0})),
-    "convert.obj": ((0x81DC30, 0x81F039, {"compiled_ends": (0x81F040,)}),),
-    "house.obj": ((0x824418, 0x824714, {"compiled_ends": (0x824717,)}),),
-    "houstype.obj": ((0x825080, 0x825285, {}),),
-    "init.obj": ((0x826978, 0x826F83, {"trailing_strings": 0x8270B0}),),
-    "map.obj": ((0x82AA88, 0x82ACA7, {"trailing_strings": 0x82ACA8}),),
-    "wdtconflict.obj": ((0x848368, 0x84842A, {"trailing_strings": 0x8484D0}),),
-    "wdtsel.obj": ((0x848F78, 0x849056, {"compiled_ends": (0x849054,)}),),
-}
 
 
 def descriptors(raw, obj):
@@ -109,6 +95,67 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
             raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
         return numbers
     return []
+
+
+def descriptor_extent(raw, obj, order, offsets):
+    """Require an unbroken eight-byte packing and derive both unpadded ends."""
+    end = offsets[order[0]]
+    for number in order:
+        if offsets[number] != ((end + 7) & ~7) or section_alignment(raw, number) != 8:
+            return None
+        end = offsets[number] + len(obj.sections[number - 1].data)
+    # Only the final record lacks trailing padding. The aligned footprint
+    # stays fixed, but COFF and the CD can have different last records.
+    compiled_last = obj.sections[max(order) - 1]
+    return end, ((end + 7) & ~7) - (-len(compiled_last.data) % 8)
+
+
+def writable_orders(raw, obj, found, earlier, addresses, read):
+    """Find complete runs of type descriptors in both COFF and the pinned image."""
+    vtable = addresses.get(rttimap.TYPE_INFO_VTABLE)
+    names = {s.number: name for name, s in found.items()}
+    if not vtable or len(names) != len(found):
+        return
+    # A name with two definitions in this object has no unique COFF slot.
+    if sum(s.section > 0 and s.name in found for s in obj.symbols) != len(found):
+        return
+    # Only identical earlier definitions can be skipped within a run.
+    data = [s for s in obj.sections if s.name == ".data"
+            and earlier.get(names.get(s.number)) != s.data]
+    for eligible, block in groupby(data, lambda s: s.number in names):
+        if not eligible:
+            continue
+        sections = list(block)
+        if any(names[s.number] in earlier or names[s.number] not in addresses for s in sections):
+            continue
+        offsets = {s.number: addresses[names[s.number]] for s in sections}
+        order = sorted(offsets, key=offsets.get)
+        if order == list(offsets):
+            continue
+        start = offsets[order[0]]
+        if start % 8 or read(start, 4) != struct.pack("<I", vtable):
+            continue
+        extent = descriptor_extent(raw, obj, order, offsets)
+        if extent is None:
+            continue
+        end, compiled = extent
+        following = data[data.index(sections[-1]) + 1:]
+        ends, boundary = (), None
+        if not following or following[0].number in names:
+            ends = (compiled,)
+        else:
+            # If the next string cannot absorb the tail, check through
+            # the strings to the next retained type descriptor.
+            align = section_alignment(raw, following[0].number)
+            first = (end + align - 1) & -align
+            if first == ((compiled + align - 1) & -align):
+                boundary = first
+            else:
+                boundary = next((addresses.get(names[s.number]) for s in following
+                                 if s.number in names), None)
+        if verified_order(raw, obj, found, earlier, start, end, read,
+                          compiled_ends=ends, trailing_strings=boundary) == order:
+            yield order
 
 
 def readonly_symbols(obj):
@@ -195,7 +242,11 @@ def stage(objects, out, placement=None):
     """Order both kinds of RTTI together, keeping LINK's first definitions."""
     if not paths.RETAIL.is_file():
         return objects
-    read = Retail(paths.RETAIL).fill
+    retail = Retail(paths.RETAIL)
+    read = retail.fill
+    graph = prepare.rtti_classes(retail.pe)
+    addresses = rttimap.RttiNames(retail, graph["classes"],
+                                  bare=graph["type_descriptors_without_locator"]).names
     anchors, runs = readonly_runs(placement)
     earlier, readonly_earlier = {}, {}
     staged = []
@@ -207,8 +258,7 @@ def stage(objects, out, placement=None):
             records = readonly_symbols(obj)
             groups = [readonly_order(raw, obj, records, readonly_earlier, read, anchors, block, following)
                       for block, following in runs.get(path.name, ())]
-            for start, end, options in RUNS.get(path.name, ()):
-                groups.append(verified_order(raw, obj, found, earlier, start, end, read, **options))
+            groups.extend(writable_orders(raw, obj, found, earlier, addresses, read))
             for name, section in records.items():
                 if name not in readonly_earlier:
                     readonly_earlier[name] = code_signature(obj, section)

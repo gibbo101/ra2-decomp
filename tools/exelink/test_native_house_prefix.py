@@ -7,12 +7,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
 from coffgen import ObjectWriter, REL_DIR32
-from native_rtti import RUNS, descriptors, verified_order
+from native_rtti import descriptors, verified_order, writable_orders
 
 
 class HouseDescriptorTests(unittest.TestCase):
     def test_house_requires_the_complete_descriptor_run(self):
-        (start, end, options), = RUNS["house.obj"]
+        start, end = 0x824418, 0x824714
         names = [
             ".?AV?$VectorClass@PAUBuildChoiceClass@HouseClass@@@@",
             ".?AV?$DynamicVectorClass@PAUBuildChoiceClass@HouseClass@@@@",
@@ -31,8 +31,10 @@ class HouseDescriptorTests(unittest.TestCase):
             ".?AV?$TypeList@PBVTeamTypeClass@@@@",
         ]
         retail = bytearray()
+        addresses = {"??_7type_info@@6B@": 0x7F9594}
         for name in names:
             retail.extend(bytes(-len(retail) % 8))
+            addresses["??_R0" + name[1:] + "@8"] = start + len(retail)
             retail.extend(bytes.fromhex("94957f00") + bytes(4) + name.encode() + b"\0")
         self.assertEqual(start + len(retail), end)
         read = lambda va, n: retail[va - start:va - start + n]
@@ -52,9 +54,11 @@ class HouseDescriptorTests(unittest.TestCase):
             self.assertEqual(verified_order(raw, obj, found, {}, start, end, read), [])
 
             def order(prior):
-                return verified_order(raw, obj, found, prior, start, end, read, **options)
+                return verified_order(raw, obj, found, prior, start, end, read, compiled_ends=(0x824717,))
 
             self.assertEqual(order({}), [indices.index(i) + 1 for i in range(15)])
+            self.assertEqual(list(writable_orders(raw, obj, found, {}, addresses, read)),
+                             [order({})] if alignment == 8 else [])
             for offset in (0, len(retail) - 2):
                 retail[offset] ^= 1
                 self.assertEqual(order({}), [])
