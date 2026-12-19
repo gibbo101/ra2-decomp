@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import struct
 import unittest
+from unittest.mock import patch
 
 from coff import CoffObject
 from coffgen import CLASS_WEAK_EXTERNAL, REL_DIR32, WEAK_EXTERN_SEARCH_ALIAS, section_alignment
@@ -61,6 +62,42 @@ class NativeImportTests(unittest.TestCase):
                 self.assertEqual((reloc.offset, reloc.symbol, reloc.type, kind), (2, target, REL_DIR32, WEAK_EXTERN_SEARCH_ALIAS))
                 self.assertEqual(obj.by_index[target].name, "__native_iat_" + entry.symbol)
 
+    def test_archive_members_use_their_final_sections_and_keep_both_indexes(self):
+        from native_crt import verified_imports
+
+        names = NAMED.symbol, ORDINAL.symbol
+        sections = {names[0]: ".text$03", names[1]: ".text$04"}
+        thunks = {name: (0x1000 + i * 6, sections[name]) for i, name in enumerate(names)}
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "kernel32.lib"
+            for group in ((), names):
+                with self.subTest(grouped=bool(group)):
+                    raw = thunk_library(LAYOUT[0], crt_group=group, sections=sections)
+                    path.write_bytes(raw)
+                    self.assertEqual(verified_imports([path], thunks), [path])
+                    self.assertEqual(path.read_bytes(), raw)
+                    self.assertEqual(archive_symbols(path), {*names, *("__imp_" + n for n in names)})
+                    emitted = [CoffObject(member).sections[0].name for _, member in archive_members(path)]
+                    self.assertEqual(emitted, [".text$03"] if group else [".text$03", ".text$04"])
+
+    def test_reject_missing_misgrouped_and_duplicate_imports(self):
+        from native_crt import verified_imports
+
+        sections = {NAMED.symbol: ".text$00", ORDINAL.symbol: ".text$01"}
+        thunks = {name: (0x1000 + i * 6, section) for i, (name, section) in enumerate(sections.items())}
+        with self.assertRaisesRegex(ValueError, "missing CRT import section"):
+            thunk_library(LAYOUT[0], sections={})
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "kernel32.lib"
+            path.write_bytes(thunk_library(LAYOUT[0]))
+            with self.assertRaisesRegex(ValueError, "unexpected CRT import thunk"):
+                verified_imports([path], thunks)
+            path.write_bytes(thunk_library(LAYOUT[0], sections=sections))
+            with self.assertRaisesRegex(ValueError, "layout differs"):
+                verified_imports([path, path], thunks)
+            with self.assertRaisesRegex(ValueError, "absent from archives"):
+                verified_imports([], thunks)
+
     def test_catalog_keeps_the_program_and_locale_runs_separate(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "library.csv"
@@ -86,6 +123,48 @@ class NativeImportTests(unittest.TestCase):
         self.assertEqual([definitions[n] for n in ("_Program", "_Locale", "_Handle")], [(1, 0), (2, 0), (2, 6)])
         self.assertEqual([(r.offset, obj.by_index[r.symbol].name) for r in obj.sections[1].relocs],
                          [(2, "__native_iat__Locale"), (8, "__native_iat__Handle")])
+
+    def test_program_group_keeps_separate_thunks_and_iat_relocations(self):
+        from native_crt import PROGRAM_TAIL
+
+        groups = [("_First",), ("_Second",)]
+        self.assertEqual([s.name for s in CoffObject(thunk_object(groups)).sections], [".text"] * 2)
+        raw = thunk_object(groups, section=PROGRAM_TAIL)
+        obj = CoffObject(raw)
+        self.assertEqual([s.name for s in obj.sections], [PROGRAM_TAIL] * 2)
+        for section, (name,) in zip(obj.sections, groups, strict=True):
+            self.assertEqual(section_alignment(raw, section.number), 2)
+            reloc, = section.relocs
+            self.assertEqual((reloc.offset, reloc.type, obj.by_index[reloc.symbol].name),
+                             (2, REL_DIR32, "__native_iat_" + name))
+
+    def test_program_tail_only_renames_the_assembly_section(self):
+        from coffgen import ObjectWriter, set_section_names
+        from native_crt import PROGRAM_TAIL, stage_program_tail
+
+        entry = "_OLD_VQA_LCW_Uncompress"
+        rows = [{"symbol": entry, "source": "src/vqa_uncomp.asm", "address": 0x1000}]
+        layout = {"tail_start": "0x1008", "thunks": [{"addr": "0x1002", "name": "_First"}]}
+        with TemporaryDirectory() as folder, patch("hybrid.Retail") as retail:
+            root = Path(folder)
+            out = root / "crt"
+            out.mkdir()
+            writer = ObjectWriter()
+            writer.add_code_comdat([entry], 2, align=2)
+            assembly = root / "vqa_uncomp.obj"
+            assembly.write_bytes(writer.build())
+            retail.return_value.fill.return_value = CoffObject(assembly.read_bytes()).sections[0].data
+            program = root / "native-program-thunks.obj"
+            original = thunk_object([("_First",)], section=PROGRAM_TAIL)
+            program.write_bytes(original)
+            args = layout, [assembly], [program], out, rows, root / "retail.exe"
+            staged, = stage_program_tail(*args)
+            self.assertEqual(staged.read_bytes(), set_section_names(assembly.read_bytes(), {1: PROGRAM_TAIL}))
+            self.assertEqual(program.read_bytes(), original)
+            self.assertFalse((out / program.name).exists())
+            program.write_bytes(thunk_object([("_First",)]))
+            with self.assertRaisesRegex(ValueError, "program import run"):
+                stage_program_tail(*args)
 
     def test_recorded_ordinal_jump_resolves_to_its_decorated_name(self):
         code = b"\xff\x25" + struct.pack("<I", 0x400000 + LAYOUT[0].iat_rva + 4)

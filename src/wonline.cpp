@@ -3315,6 +3315,7 @@ void __fastcall Close_Wonline_Wait(unsigned int mask);
 
 #include "wdtcampaign.h"
 
+void Init_Lobby_Entries(void);
 extern int DAT_008316A4;
 extern char DAT_00B76E28[11];
 extern char DAT_00B77E30[16];
@@ -6558,7 +6559,6 @@ bool Get_WDT_State_Silent(void)
 	return false;
 }
 
-void Init_Lobby_Entries(void);
 int __fastcall Startup_Chat(HINSTANCE instance);
 
 // FUNCTION: GAMEMD 0x00786390

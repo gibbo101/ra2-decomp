@@ -192,14 +192,24 @@ class NativeBSSTests(unittest.TestCase):
             # Only Keyboard and Warhead still require the paired change.
             offsets = [0] + list(range(32, 129, 8))
             slots = {f"_entry{i}": (offset,) for i, offset in enumerate(offsets)}
+            slots["_entry1"], slots["_entry2"] = slots["_entry2"], slots["_entry1"]
             paths[3].write_bytes(self.group_fixture(slots, 136))
             widths = [32] + [8] * 12 + [4]
             by_owner["_warhead.obj"] = [(0x887480 + off, width, name)
                                          for off, width, name in zip(offsets, widths, slots)]
+            for starts in ([], [0x887504], [0x887508, 0x887508], [0x887510]):
+                by_owner["_weapon.obj"] = [(va, 8, "_next") for va in starts]
+                self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
+            by_owner["_weapon.obj"] = [(0x887508, 8, "_next")]
+            by_owner["extra.obj"] = [(0x887504, 4, "_occupied")]
+            self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
+            del by_owner["extra.obj"]
+            self.assertFalse((root / "retail-keyboard").exists())
             staged = stage_keyboard_span(paths, root, by_owner)
             self.assertEqual([i for i, (before, after) in enumerate(zip(paths, staged)) if before != after], [0, 3])
             self.assertEqual(staged[0].read_bytes(), updated)
-            self.assertEqual(len(CoffObject(staged[3].read_bytes()).sections[0].data), 132)
+            expected = {name: (offset,) for name, offset in zip(slots, offsets)}
+            self.assertEqual(staged[3].read_bytes(), self.group_fixture(expected, 136))
 
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
@@ -322,6 +332,28 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(block_entries(raw, inside + [(0x00887734, 4, WIDE_EMPTY)], extent), inside)
         self.assertEqual(block_entries(raw, inside + [(0x00887738, 4, WIDE_EMPTY)], extent), [])
         self.assertEqual(block_entries(raw, inside + [(0x00887734, 8, WIDE_EMPTY)], extent), [])
+
+    def test_atl_roots_require_the_complete_selectany_group_and_exact_gap(self):
+        from native_bss import retained_atl_bss
+
+        create = "?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA"
+        libid = "?m_libid@CComModule@ATL@@2U_GUID@@A"
+        module = "?_pModule@ATL@@3PAVCComModule@1@A"
+        labels = {create: 4, libid: 16, module: 4}
+        before = (".data", 0x900004, 4, "_last", "bss", "init.obj")
+        after = (".data", 0x90001C, 4, module, "bss", "init.obj")
+        placement = {"symbols": [after, before]}
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "init.obj"
+            path.write_bytes(fixture(extra_comdat=labels))
+            self.assertEqual(retained_atl_bss([path], placement), (create, libid))
+            self.assertEqual(retained_atl_bss([path, path], placement), ())
+            self.assertEqual(retained_atl_bss([path], None), ())
+            moved = (".data", 0x900020, *after[2:])
+            self.assertEqual(retained_atl_bss([path], {"symbols": [before, moved]}), ())
+            for bad in ({create: 4, module: 4}, {**labels, libid: 12}, {libid: 16, create: 4, module: 4}):
+                path.write_bytes(fixture(extra_comdat=bad))
+                self.assertEqual(retained_atl_bss([path], placement), ())
 
     def test_audited_block_leaves_both_literal_widths_or_the_atl_triplet_intact(self):
         extent = (0x900000, 0x900008, 8)

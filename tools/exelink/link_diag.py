@@ -416,6 +416,23 @@ def stage_retail_data(objects, objdir, out, placement):
     return winasm_order.stage(objects, objdir, out, rows)
 
 
+def sdk_libraries(out, retail_crt, keep):
+    """Return the explicit SDK inputs and whether the GUIDs stay in plain .rdata."""
+    override = paths.dxguid_override()
+    dxguid = override or paths.LIBDIR / "DXGUID.LIB"
+    uuid = paths.LIBDIR / "UUID.LIB"
+    if retail_crt and uuid.is_file() and dxguid.is_file():
+        from hybrid import Retail
+        import native_sdk_guids
+
+        archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill,
+                                          keep_manifest=keep)
+        if len(archives) == 2:
+            return archives, archives == (uuid, dxguid)
+    # Keep implicit SDK search unless an override was explicitly requested.
+    return ((override,) if override else ()), False
+
+
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
              debug=False, retail_imports=False, crt_layout=None, placement=None):
     vc6, env = toolenv()
@@ -433,9 +450,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
     lines = LINK_FLAGS + flags + (RETAIL_DEBUG if debug else [])
     if retail_order and "/OPT:REF" in flags:
+        import native_bss
         import native_guids
 
         lines.extend(f'"/INCLUDE:{name}"' for name in native_guids.retained_atl_guids(objects))
+        lines.extend(f'"/INCLUDE:{name}"' for name in native_bss.retained_atl_bss(objects, placement))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
     lines += includes
     if artwork_from is not None:
@@ -448,38 +467,60 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             order_file = out / "winasm.order"
             order_file.write_text("\n".join(order) + "\n", encoding="ascii")
             lines.append(f'"/ORDER:@{wine_path(order_file)}"')
+    sdk, direct_sdk = sdk_libraries(out, retail_order and crt_layout is not None, keep)
     runtime = TOOL_LIBS
     staged = []
     if retail_imports:
         import imports_native
+        import native_crt
+
         catalog = paths.ROOT / "data/library.csv" if retail_order else None
-        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
-                                                 IMPORT_LIBS + ["binkw32.lib"], catalog)
+        layout = json.loads(crt_layout.read_text()) if crt_layout is not None else None
+        archive_sections = None
         if crt_layout is not None:
-            import native_crt
-            layout = json.loads(crt_layout.read_text())
+            _, thunks, _ = native_crt.subsection_order(layout)
+            archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
+        group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
+        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
+                                                 IMPORT_LIBS + ["binkw32.lib"], catalog,
+                                                 program_section=native_crt.PROGRAM_TAIL if group_tail else ".text",
+                                                 archive_sections=archive_sections)
+        if crt_layout is not None:
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
             from native_crt_common import common_definitions
 
             commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement) if retail_order else None
+            # A complete NOREF link already keeps the runtime and imports.
+            # Keep the project manifest independent of CRT archive extraction.
+            noref = "/OPT:NOREF" in flags and "/OPT:REF" not in flags
+            root_order = None
+            if keep and (commons is None or not noref):
+                # Ordering roots changes the representative chosen by identical
+                # COMDAT folding. Use CD order only with a complete, non-folding link.
+                root_order = "callbacks" if retail_order else "name"
+                options = {flag for flag in flags if flag.startswith("/OPT:")}
+                if commons is not None and options == {"/OPT:REF", "/OPT:NOICF"}:
+                    root_order = "address"
+            data_roots = {}
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
-                                                       retained_bss=commons is not None and "/OPT:NOREF" in flags,
+                                                       root_order=root_order, data_roots=data_roots,
+                                                       direct_sdk=direct_sdk,
                                                        writable_layout=writable, readonly_layout=readonly)
-            if retail_order:
-                objects, staged = native_crt.stage_program_tail(
+            if group_tail:
+                objects = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
             if commons is not None:
                 common_obj = out / "native-crt" / "commons.obj"
                 common_obj.write_bytes(commons)
                 staged = [*staged, common_obj]
-                # Under NOREF, setlocal.obj's staged COMMON counters do not pull in its code.
-                if "/OPT:NOREF" in flags:
+                # COMMON counters alone do not extract setlocal.obj.
+                if root_order is None and "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
-            if keep:
-                roots = native_crt.retained_symbols(layout, staged, order_callbacks=retail_order and "/OPT:REF" in flags)
+            if root_order is not None:
+                roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 # The complete COMMON layout already roots setlocale, which
@@ -492,24 +533,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
     lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
-    dxguid = paths.dxguid_override()
-    override = dxguid is not None
-    if not override and retail_order and crt_layout is not None:
-        dxguid = paths.LIBDIR / "DXGUID.LIB"
-    if dxguid is not None and (override or dxguid.is_file()):
-        archives = (dxguid,)
-        if retail_order and crt_layout is not None:
-            from hybrid import Retail
-            import native_sdk_guids
-
-            uuid = paths.LIBDIR / "UUID.LIB"
-            if uuid.is_file():
-                archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill,
-                                                  keep_manifest=keep)
-        # Without an override, preserve the implicit library search unless
-        # both the SDK and system archive passed the layout checks.
-        if override or len(archives) == 2:
-            runtime = [*(f'"{wine_path(path)}"' for path in archives), *runtime]
+    runtime = [*(f'"{wine_path(path)}"' for path in sdk), *runtime]
     lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],

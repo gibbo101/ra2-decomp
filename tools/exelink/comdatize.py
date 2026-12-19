@@ -9,8 +9,8 @@ IMAGE_SCN_LNK_COMDAT and sets the selection byte of its section-symbol aux recor
 the symbol table defines in it; where that is a file-local label (the archived objects
 define helpers before the public routine at offset 0), the public routine's entry is swapped
 ahead of it and every relocation's symbol index follows. The bytes are left alone.
-split() first cuts a code section where the original began a new object at one of its
-routines (build.py reads those from data/asm_objects.csv), so each part is placed on its own.
+split() cuts a code section at a routine boundary. For archive inputs, retire() combines
+the object starts from data/asm_objects.csv with the boundaries of replaced runs.
 retire() takes out of an archive object the routines src/ra2asm/ rebuilds as the original has
 them: they go to sections of their own as statics, which nothing binds and LINK leaves out.
 
@@ -133,23 +133,32 @@ def split(data, symbol):
     return bytes(header) + b"".join(heads) + bytes(blob) + b"".join(bytes(r) for r in table) + strtab
 
 
-def retire(data, names):
-    """Copy of the object in which each code routine in `names` is a static named "$retired$" and
+def retire(data, names, starts=()):
+    """Split at `starts` and isolate replaced runs. Each routine in `names` becomes a static named "$retired$" and
     its name, in a section that holds no other routine. A relocation from outside those sections
     that targets one is refused."""
     data = bytes(data)
     names = set(names)
-    while True:
-        symbols = list(coffgen.read_symbols(data))
-        routines = {}
-        for idx, name, value, section, scl, _ in symbols:
-            if section > 0 and scl == coffgen.CLASS_EXTERNAL:
-                routines.setdefault(section, []).append((value, name))
-        cut = next((b for section, defs in routines.items() if code_section(data, section)
-                    for a, b in zip(sorted(defs), sorted(defs)[1:]) if (a[1] in names) != (b[1] in names)), None)
-        if cut is None:
-            break
-        data = split(data, cut[1])
+    # split appends each new section. Cut at object and retirement boundaries
+    # together, in source order, so the surviving runs stay in that order.
+    symbols = coffgen.read_symbols(data)
+    cuts = set(starts)
+    routines = {}
+    for _, name, value, section, scl, _ in symbols:
+        if section > 0 and scl == coffgen.CLASS_EXTERNAL and code_section(data, section):
+            routines.setdefault(section, []).append((value, name))
+    for entries in routines.values():
+        entries.sort()
+        for (_, left), (_, right) in zip(entries, entries[1:]):
+            if (left in names) != (right in names):
+                cuts.add(right)
+    positions = {name: (section, value) for _, name, value, section, _, _ in symbols if section > 0}
+    if missing := cuts - positions.keys():
+        raise ValueError(f"{min(missing)} is not defined")
+    for name in sorted(cuts, key=positions.__getitem__):
+        data = split(data, name)
+    if cuts:
+        symbols = coffgen.read_symbols(data)
     retired = {idx: section for idx, name, _, section, scl, _ in symbols
                if section > 0 and scl == coffgen.CLASS_EXTERNAL and name in names and code_section(data, section)}
     # ungroup_retired removes whole sections, including private labels and

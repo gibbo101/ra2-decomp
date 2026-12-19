@@ -113,6 +113,30 @@ def folded_bss_label(raw, obj, section):
     return labels[0].name
 
 
+def retained_atl_bss(objects, placement):
+    """Keep the two unreferenced ATL definitions immediately before _pModule under /OPT:REF."""
+    inputs = [path for path in objects if path.name == "init.obj"]
+    if len(inputs) != 1 or not placement:
+        return ()
+    entries = sorted((va, width, name) for _, va, width, name, kind, owner in placement["symbols"]
+                     if kind == "bss" and owner == "init.obj")
+    # Only _pModule is referenced in the CD. The gap after the last ordinary
+    # global must account for both preceding selectany contributions exactly.
+    *unused, module = ATL_BSS
+    if len(entries) < 2 or entries[-1][1:] != (ATL_BSS[module], module):
+        return ()
+    start, width, _ = entries[-2]
+    if entries[-1][0] - (start + width) != sum(ATL_BSS[name] for name in unused):
+        return ()
+    raw = inputs[0].read_bytes()
+    obj = CoffObject(raw)
+    folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
+    labels = independent_bss(raw, obj, folded)
+    if [name for name in labels if name in ATL_BSS] != list(ATL_BSS):
+        return ()
+    return tuple(unused)
+
+
 def independent_bss(raw, obj, sections):
     """Accept folded empty strings, the ATL triplet, or both complete sets."""
     labels = {folded_bss_label(raw, obj, s): len(s.data) for s in sections}
@@ -287,6 +311,7 @@ def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, compile
 # The level height, Keyboard and Logic start eight bytes apart in both games
 # (YR 87F768/70/78 and RA2 832460/68/70). The latter excludes 16 alignment.
 KEYBOARD = "?Keyboard@@3PAUKeyboardClass@@A"
+WARHEAD_EXTENT = (0x00887480, 0x00887504, 136)
 KEYBOARD_SPAN = ("_keyboar.obj", "_rtti.obj", "_rules.obj", "_warhead.obj", "_weapon.obj")
 
 
@@ -313,8 +338,8 @@ def order_keyboard_block(raw, owner, entries):
         return raw
     if section.flags != 0xC0400080:
         return raw
-    if owner == "_warhead.obj" and size == 136 and len(entries) == 14:
-        return reorder(raw, bindings, (0x00887480, 0x00887504, size))
+    if owner == "_warhead.obj" and size == WARHEAD_EXTENT[2] and len(entries) == 14:
+        return reorder(raw, bindings, WARHEAD_EXTENT, keep_size=True)
     return raw
 
 
@@ -342,10 +367,18 @@ def verify_dialog_span(objects, out):
 
 
 def stage_keyboard_span(objects, out, by_owner):
-    """The keyboard alignment and shorter geometry tail keep WinFix fixed together."""
+    """Stage Keyboard and Warhead together, keeping the VC6 tail before Weapon."""
     if ([f.name for f in objects if f.name in KEYBOARD_SPAN] != list(KEYBOARD_SPAN)
             or (0x0087F768, 4, "_LEVEL_LEPTON_H") not in by_owner.get("_isotile.obj", ())
             or (0x0087F778, 24, "?Logic@@3VLogicClass@@A") not in by_owner.get("_logic.obj", ())):
+        return objects
+    # The last Warhead definition ends four bytes before Weapon. VC6's
+    # full section occupies exactly the space LINK would otherwise pad.
+    begin, end, size = WARHEAD_EXTENT
+    boundary = begin + size
+    neighbours = [(owner, va) for owner, entries in by_owner.items()
+                  for va, width, _ in entries if width > 0 and va <= boundary and va + width > end]
+    if neighbours != [("_weapon.obj", boundary)]:
         return objects
     pending = {}
     for path in objects:

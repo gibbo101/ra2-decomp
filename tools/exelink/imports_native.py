@@ -183,7 +183,7 @@ def canonical_thunk_names(reference, layout, groups):
     return tuple(result)
 
 
-def thunk_object(groups):
+def thunk_object(groups, *, section=".text"):
     """Build import COMDATs, one per group, with weak aliases to the staged IAT."""
     writer = ObjectWriter()
     for group in groups:
@@ -196,11 +196,11 @@ def thunk_object(groups):
             writer.add_alias("__imp_" + name, target)
         # LINK 6 starts a native import thunk on a two-byte boundary.
         writer.add_code_comdat([group[0]], len(THUNK) * len(group), align=2, fill=THUNK * len(group),
-                              relocs=fixups, interior_labels=labels[1:])
+                              section=section, relocs=fixups, interior_labels=labels[1:])
     return writer.build()
 
 
-def thunk_library(lib, program=frozenset(), crt_group=()):
+def thunk_library(lib, program=frozenset(), crt_group=(), *, sections=None):
     """Archive the remaining thunks under both entry points LINK can request."""
     placed = program | set(crt_group)
     groups = [(entry.symbol,) for entry in lib.entries if entry.symbol not in placed]
@@ -208,12 +208,20 @@ def thunk_library(lib, program=frozenset(), crt_group=()):
         groups.append(crt_group)
     if not groups:
         return None
-    members = [(thunk_object([group]), [name for symbol in group for name in (symbol, "__imp_" + symbol)])
-               for group in groups]
+    members = []
+    for group in groups:
+        # The locale run is one COMDAT with interior labels. Its first
+        # symbol selects the section for the whole archive member.
+        if sections is not None and group[0] not in sections:
+            raise ValueError(f"missing CRT import section for {group[0]}")
+        section = sections[group[0]] if sections is not None else ".text"
+        names = [name for symbol in group for name in (symbol, "__imp_" + symbol)]
+        members.append((thunk_object([group], section=section), names))
     return implib.write_archive(lib.name, members)
 
 
-def stage(reference, libdir, directory, libraries, catalog=None):
+def stage(reference, libdir, directory, libraries, catalog=None, *, program_section=".text",
+          archive_sections=None):
     """Stage the IAT, optional ordered program thunks and remaining import archives."""
     layout = read_layout(reference, import_order.linker_symbols(libdir))
     by_name = {Path(lib.name).with_suffix(".lib").name.casefold(): lib for lib in layout}
@@ -237,12 +245,13 @@ def stage(reference, libdir, directory, libraries, catalog=None):
     objects = [slots]
     if program:
         path = directory / "native-program-thunks.obj"
-        path.write_bytes(thunk_object((name,) for name in program))
+        path.write_bytes(thunk_object(((name,) for name in program), section=program_section))
         objects.append(path)
     outputs = []
     for name in libraries:
         key = name.casefold()
-        archive = thunk_library(by_name[key], early, crt_group if key in crt_libraries else ())
+        archive = thunk_library(by_name[key], early, crt_group if key in crt_libraries else (),
+                                sections=archive_sections)
         if archive is not None:
             path = directory / name
             path.write_bytes(archive)

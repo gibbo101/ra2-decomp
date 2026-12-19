@@ -10305,9 +10305,9 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		WNDPROC proc = NULL;
 		OwnerDraw::DialogProcs.getValue(window, proc);
 
-		range = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
+		int maximum = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
 		minimum = CallWindowProc(proc, window, TBM_GETRANGEMIN, 0, 0);
-		range -= minimum;
+		range = maximum - minimum;
 		value = CallWindowProc(proc, window, TBM_GETPOS, 0, 0) - minimum;
 		thumb_pos = value * slider_width / range;
 		if (!range) {
@@ -12697,7 +12697,7 @@ bool __fastcall FUN_006242B0(HWND control)
 // TEMPLATE: GAMEMD 0x00624760
 // ?getPointer@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@QAEDAAPAUHWND__@@PAPAUWinData@OwnerDraw@@@Z
 
-// FUNCTION: GAMEMD 0x006247D0
+// SYNTHETIC: GAMEMD 0x006247D0
 // ??0CellData@OwnerDraw@@QAE@ABU01@@Z
 
 // TEMPLATE: GAMEMD 0x00624810
@@ -12745,7 +12745,7 @@ bool __fastcall FUN_006242B0(HWND control)
 // TEMPLATE: GAMEMD 0x00625830
 // ?shrink@?$Dictionary@PAUHWND__@@UWinData@OwnerDraw@@@@AAEXXZ
 
-// FUNCTION: GAMEMD 0x006255F0
+// SYNTHETIC: GAMEMD 0x006255F0
 // ??0ColumnData@OwnerDraw@@QAE@AAU01@@Z
 
 // TEMPLATE: GAMEMD 0x006258E0

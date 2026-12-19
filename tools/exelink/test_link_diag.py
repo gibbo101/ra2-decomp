@@ -123,12 +123,16 @@ class LinkDiagTests(unittest.TestCase):
         with (patch.object(link_diag, "object_paths", return_value=[]),
               patch.object(link_diag, "archive_symbols", return_value=set()),
               patch.object(link_diag, "layout_report", return_value=({}, {})),
+              patch("native_crt.subsection_order", return_value=([], {"_First@0": (0x1000, ".text$00")}, {})) as order,
               patch.object(imports_native, "stage",
-                           return_value=([out / "slots.obj"], [out / "thunks.lib"])),
+                           return_value=([out / "slots.obj"], [out / "thunks.lib"])) as imports,
               patch.object(link_diag, "imports_match", side_effect=list(retail_match)),
               patch.object(link_diag.subprocess, "run", side_effect=run)):
             with patch("builtins.print"):
                 link_diag.main(["--strict", "--out", str(out), *extra])
+            if imports.called:
+                expected = {"_First@0": ".text$00"} if order.called else None
+                self.assertEqual(imports.call_args.kwargs["archive_sections"], expected)
         return rsps
 
     def test_strict_link_does_not_report_a_previous_map(self):
@@ -183,7 +187,7 @@ class LinkDiagTests(unittest.TestCase):
             layout = Path(tmp) / "crt_tail_layout.json"
             layout.write_text('{"schema": 1}')
             runtime = out / "native-crt/LIBCMT.LIB"
-            thunks = out / "native-crt/KERNEL32.LIB"
+            thunks = out / "thunks.lib"
             libdir = Path(tmp) / "lib"
             libdir.mkdir()
             uuid, dxguid = libdir / "UUID.LIB", libdir / "DXGUID.LIB"
@@ -214,6 +218,62 @@ class LinkDiagTests(unittest.TestCase):
             positions = [args.index(f'"{link_diag.wine_path(p)}"') for p in (thunks, *archives, runtime)]
             self.assertEqual(positions, sorted(positions))
             self.assertNotIn("LIBCMT.LIB", args)
+
+    def test_manifest_roots_and_crt_order_with_and_without_ref(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp).resolve()
+            layout = out / "layout.json"
+            layout.write_text('{"schema": 1}')
+            for opt, commons, order in ((None, b"commons", "address"), ("REF", b"commons", "callbacks"),
+                                        ("NOREF", b"commons", None), ("NOREF", None, "callbacks"),
+                                        (None, None, "callbacks")):
+                with (self.subTest(opt=opt, commons=commons), patch.object(link_diag.paths, "WORK", out),
+                      patch.object(link_diag.paths, "LIBDIR", out),
+                      patch.object(link_diag.paths, "dxguid_override", return_value=None),
+                      patch.object(link_diag, "stage_retail_inputs", return_value=[]),
+                      patch.object(link_diag, "stage_retail_data", return_value=([], [])),
+                      patch.object(link_diag, "project_rows", return_value=[]),
+                      patch.object(link_diag, "manifest_includes", return_value=['"/INCLUDE:_game"']),
+                      patch("native_crt_common.common_definitions", return_value=commons),
+                      patch("native_bss.retained_atl_bss", return_value=("_atl",)),
+                      patch("native_crt.stage", return_value=([], [])) as crt,
+                      patch("native_crt.retained_symbols", return_value=[]) as roots):
+                    (out / "native-crt").mkdir(exist_ok=True)
+                    flags = ["--retail-order", "--retail-imports", "--keep-manifest", "--crt-layout", str(layout)]
+                    if opt:
+                        flags.extend(["--opt", opt])
+                    args, = self.strict_rsp(out, flags)
+                    self.assertEqual('"/INCLUDE:_atl"' in args, opt != "NOREF")
+                    self.assertIn('"/INCLUDE:_game"', args)
+                    self.assertEqual(crt.call_args.kwargs["order_bss"], commons is not None)
+                    self.assertEqual(crt.call_args.kwargs["root_order"], order)
+                    self.assertEqual('"/INCLUDE:_setlocale"' in args, order is None)
+                    if order is not None:
+                        staged = [out / "slots.obj"]
+                        if commons is not None:
+                            staged.append(out / "native-crt/commons.obj")
+                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={})
+                    else:
+                        roots.assert_not_called()
+
+    def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            uuid, dx = root / "UUID.LIB", root / "DXGUID.LIB"
+            uuid.touch()
+            dx.touch()
+            with (patch.object(link_diag.paths, "LIBDIR", root),
+                  patch.object(link_diag.paths, "dxguid_override", return_value=None) as override,
+                  patch("hybrid.Retail"), patch("native_sdk_guids.stage") as stage):
+                stage.return_value = (uuid, dx)
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((uuid, dx), True))
+                staged = root / "out" / uuid.name, root / "out" / dx.name
+                stage.return_value = staged
+                self.assertEqual(link_diag.sdk_libraries(root, True, True), (staged, False))
+                stage.return_value = (dx,)
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((), False))
+                override.return_value = dx
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((dx,), False))
 
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):

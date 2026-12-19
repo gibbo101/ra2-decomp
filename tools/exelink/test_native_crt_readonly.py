@@ -32,6 +32,40 @@ class NativeCrtReadonlyTests(unittest.TestCase):
         self.assertEqual(len(result), len(raw))
         self.assertEqual(result[:56] + result[60:], raw[:56] + raw[60:])
 
+    def test_plain_readonly_prefix_requires_direct_sdk_and_common_layout(self):
+        source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
+        for direct, common, keep, count in ((True, True, False, 56), (True, True, True, 1),
+                                            (False, True, False, 0), (True, False, False, 0)):
+            with self.subTest(direct=direct, common=common, keep=keep):
+                layout = readonly_blocks(source, lambda _, size: bytes(size), direct_sdk=direct,
+                                         common_layout=common, keep_manifest=keep)
+                blocks = sorted((b for lib in layout.values() for group in lib.values() for b in group),
+                                key=lambda b: b.address)
+                self.assertEqual([b for b in blocks if b.subsection == ".rdata"], blocks[:count])
+                self.assertEqual(blocks[0].alignment, 4 if count else 16)
+
+    def test_address_order_keeps_plain_readonly_through_comraise(self):
+        source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
+        layout = readonly_blocks(source, lambda _, size: bytes(size), direct_sdk=True,
+                                 common_layout=True, address_order=True)
+        blocks = sorted((b for lib in layout.values() for group in lib.values() for b in group),
+                        key=lambda b: b.address)
+        self.assertEqual([b for b in blocks if b.subsection == ".rdata"], blocks[:264])
+        self.assertTrue(blocks[263].member.endswith("comraise.obj"))
+        self.assertEqual(blocks[264].subsection, ".rdata$R")
+        self.assertTrue(blocks[264].member.endswith("initcon.obj"))
+        self.assertEqual([b.section for b in layout["libcmt.lib"][262] if b.address in (0x7F98E4, 0x7F98E8)],
+                         [3, 4])
+
+    def test_plain_readonly_block_still_checks_the_archive(self):
+        block = BLOCK._replace(subsection=".rdata", alignment=BLOCK.compiled_alignment)
+        names = {}
+        raw = fixture()
+        self.assertEqual(stage_readonly(raw, MEMBER, [block], names, lambda *_: RETAIL), raw)
+        self.assertEqual(names, {})
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            stage_readonly(raw, MEMBER, [block], {}, lambda *_: bytes(8))
+
     def test_rejects_different_compiled_data_or_renamed_target(self):
         for raw in (fixture(bytes(4)+b"FAIL"), fixture(target="_other")):
             with self.assertRaisesRegex(ValueError, "unexpected CRT read-only relocations|payload differs"):
@@ -39,7 +73,7 @@ class NativeCrtReadonlyTests(unittest.TestCase):
 
     def test_compare_literals_follow_common_and_precede_map(self):
         source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
-        blocks = readonly_blocks(source, lambda address, size: bytes(size))["libcmt.lib"]
+        blocks = readonly_blocks(source, lambda address, size: bytes(size), keep_manifest=True)["libcmt.lib"]
         common = blocks[601][-1]
         literal, wide = blocks[259][:2]
         table = blocks[262][0]
@@ -52,8 +86,42 @@ class NativeCrtReadonlyTests(unittest.TestCase):
         self.assertLess(literal.subsection, table.subsection)
         self.assertEqual(table.address, 0x007F98F0)
         self.assertEqual(table.alignment, table.compiled_alignment)
-        for index in (262, 263, 316, 319, 320):
-            self.assertEqual([b[1:] for b in blocks[index][-2:]], [literal[1:], wide[1:]])
+
+        members = {259: "a_cmp.obj", 262: "a_map.obj", 319: "w_map.obj"}
+        for keep, common, owners in ((True, True, [259]), (True, False, [259]),
+                                     (False, True, [262]), (False, False, [262, 319])):
+            layout = readonly_blocks(source, lambda address, size: bytes(size),
+                                     keep_manifest=keep, common_layout=common)
+            runtime = layout["libcmt.lib"]
+            selected = {i: [b for b in entries if b.subsection == ".rdata$9"]
+                        for i, entries in runtime.items()}
+            self.assertEqual(sorted(i for i, pair in selected.items() if pair), owners)
+            for i in owners:
+                self.assertEqual([b[1:] for b in selected[i]], [literal[1:], wide[1:]])
+                self.assertTrue(all(b.member.endswith(members[i]) for b in selected[i]))
+
+    def test_rtti_uses_archive_sections_until_extraction_order_diverges(self):
+        source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
+        for keep, expected in ((False, 24), (True, 4)):
+            layout = readonly_blocks(source, lambda address, size: bytes(size), keep_manifest=keep)
+            rtti = [b for archive in layout.values() for entries in archive.values()
+                    for b in entries if b.address >= RTTI_START]
+            self.assertEqual(len(rtti), 24)
+            preserved = [b for b in rtti if b.subsection == ".rdata$r"]
+            self.assertEqual(len(preserved), expected)
+            if keep:
+                self.assertTrue(all(b.member.endswith("typinfo.obj") for b in preserved))
+
+    def test_unmodified_rtti_still_checks_payload(self):
+        writer = ObjectWriter()
+        writer.sections.append((".rdata$r", 0x40300040, b"RTTI", ["_item"], False))
+        raw = writer.build()
+        block = ReadonlyBlock(MEMBER, 1, RTTI_START, 4, 4, 4, ".rdata$r", ())
+        names = {}
+        self.assertEqual(stage_readonly(raw, MEMBER, [block], names, lambda *_: b"RTTI"), raw)
+        self.assertEqual(names, {})
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            stage_readonly(raw, MEMBER, [block], names, lambda *_: b"FAIL")
 
     def test_compare_literal_keys_must_match_even_with_the_right_size(self):
         for address, width, key in ((0x007F98E4, 2, "??_C@_01A@?$AA?$AA@"),
@@ -81,8 +149,8 @@ class NativeCrtReadonlyTests(unittest.TestCase):
                 return bytes(size)
             blocks = readonly_blocks(copy, read_retail)
             count = sum(len(entries) for archive in blocks.values() for entries in archive.values())
-            self.assertEqual(count, 300)
-            self.assertEqual(blocks["libcmt.lib"][77][-1].subsection, ".rdata$s")
+            self.assertEqual(count, 292)
+            self.assertEqual(blocks["libcmt.lib"][77][-1].subsection, ".rdata$r")
             copy.write_text(catalogue.replace(",8,4,16,.rdata$0,", ",8,4,8,.rdata$0,", 1),
                             encoding="ascii")
             with self.assertRaisesRegex(ValueError, "alignment gap"):

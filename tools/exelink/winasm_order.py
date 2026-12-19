@@ -17,7 +17,7 @@ TAIL_ALIGNMENT = (
     ("_Clip_Rect", 16),
     ("_Asm_Ripple_Deform_Points", 16), ("_sosCODECInitStream", 16),
     ("_ASM_UnVQ1_C1_TABLE", 16), ("_ASM_UnVQ_4x2", 16),
-    ("_Adjust_Color_565", 512), ("_MMX_Brighten_Color_565", 128),
+    ("_Adjust_Color_565", None), ("_MMX_Brighten_Color_565", None),
 )
 TRAILING_ASSEMBLER_FILL = {
     "_Adjust_Color_565": ("_Brighten_Color_555", bytes.fromhex("8da424000000008da424000000008d642400")),
@@ -41,9 +41,23 @@ MMX_KEYS = ("_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular
             "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3")
 
 
-def mmx_order(catalogue):
-    """LINK 6 supplies one leading underscore for these C symbols."""
-    return [key[1:] for key in sorted(MMX_KEYS, key=lambda key: catalogue[key]["address"])]
+def mmx_order(catalogue, inputs):
+    """Order only the prefix before the longest suffix already in LINK input order."""
+    keys = sorted(MMX_KEYS, key=lambda key: catalogue[key]["address"])
+    positions = {}
+    for index, data in enumerate(inputs):
+        for _, name, offset, section, storage, _ in read_symbols(data):
+            if name in keys and section > 0 and storage == CLASS_EXTERNAL and offset == 0:
+                if name in positions:
+                    raise ValueError(f"duplicate MMX contribution for {name}")
+                positions[name] = (index, section)
+    if missing := set(keys) - positions.keys():
+        raise ValueError(f"missing MMX contribution for {min(missing)}")
+    # LINK appends all unlisted contributions in object and section order.
+    count = len(keys) - 1
+    while count and positions[keys[count - 1]] < positions[keys[count]]:
+        count -= 1
+    return [key[1:] for key in keys[:count]]  # LINK supplies the leading underscore.
 
 
 def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b""):
@@ -56,6 +70,13 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
         raise ValueError(f"expected a WinASM MMX contribution for {entry}")
     if entry == "_Asm_Interpolate" and section.name != ".text$mycode":
         raise ValueError("expected the WinASM interpolation group")
+    assembled = section_alignment(data, section.number)
+    if alignment is None:
+        # Keep the alignment of split contributions. For page-aligned MASM
+        # groups, retain the strongest alignment the retail address allows.
+        alignment = assembled
+        if assembled == 4096 and address % assembled:
+            alignment = address & -address
     if not section.is_code or address % alignment:
         raise ValueError(f"invalid alignment for {entry}")
     if code_size is None:
@@ -74,6 +95,8 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
             raise ValueError(f"unproved assembler fill after {entry}")
         # LINK supplies the retail INT3 fill before the next aligned group.
         data = truncate_section(data, section.number, code_size)
+    if alignment == assembled:
+        return data
     return set_alignment(data, section.number, alignment)
 
 
@@ -90,35 +113,38 @@ def codec_storage(raw, read_retail, address, size):
     return section
 
 
-def align_deformation_state(objects, following, out, read_retail):
+def object_bytes(path, staged):
+    """Use any code edits already made to this object when checking its data."""
+    return staged[path] if path in staged else path.read_bytes()
+
+
+def align_deformation_state(objects, following, staged, read_retail):
     """Restore the checked boundary between the two SOS table contributions."""
     index = objects.index(following)
     if index < 2:
-        return objects
+        return
     previous, path = objects[index - 2:index]
     if (previous.name, path.name) != ("olsosdec.obj", "smartdeform_.obj"):
-        return objects
+        return
     end = GENERAL_SOS_TABLE_START + 210
     padding = DEFORMATION_STATE_START - end
     if (read_retail(end, padding) != bytes(padding)
-            or codec_storage(previous.read_bytes(), read_retail, GENERAL_SOS_TABLE_START, 210) is None):
-        return objects
-    raw = path.read_bytes()
+            or codec_storage(object_bytes(previous, staged), read_retail, GENERAL_SOS_TABLE_START, 210) is None):
+        return
+    raw = object_bytes(path, staged)
     block = codec_storage(raw, read_retail, DEFORMATION_STATE_START, SOS_TABLE_START - DEFORMATION_STATE_START)
     if block is None or section_alignment(raw, block.number) != 4:
-        return objects
+        return
     symbols = {name: value for _, name, value, sec, storage, aux in read_symbols(raw)
                if sec == block.number and storage == CLASS_EXTERNAL and not aux}
     if symbols != DEFORMATION_STATE:
-        return objects
+        return
     # The complete General SOS tables end at 0x00875996. LINK supplies the
     # ten zero bytes to the 16-byte boundary before these assembled fields.
-    target = out / path.name
-    target.write_bytes(set_alignment(raw, block.number, 16))
-    return [target if obj == path else obj for obj in objects]
+    staged[path] = set_alignment(raw, block.number, 16)
 
 
-def move_line_buffers(objects, source, out, read_retail, rows):
+def move_line_buffers(objects, source, staged, read_retail, rows):
     """Place WinASM's assembled line buffers between the two SOS decoder tables."""
     neighbours = {name: [path for path in objects if path.name == name]
                   for name in ("soscodec.obj", "vqa_sos.obj")}
@@ -129,7 +155,7 @@ def move_line_buffers(objects, source, out, read_retail, rows):
     if objects.count(source) != 1 or not objects.index(previous) < position < objects.index(source):
         return objects
 
-    raw = source.read_bytes()
+    raw = staged[source]
     if any(s.data and s.is_code and not s.name.startswith(".text$") for s in CoffObject(raw).sections):
         return objects
     buffers = space_tables(raw, rows, read_retail, base=BUFFER_START, sizes=(2560,) * 3,
@@ -138,25 +164,22 @@ def move_line_buffers(objects, source, out, read_retail, rows):
     if buffers is None:
         return objects
 
-    if codec_storage(previous.read_bytes(), read_retail, SOS_TABLE_START, 9060) is None:
+    if codec_storage(object_bytes(previous, staged), read_retail, SOS_TABLE_START, 9060) is None:
         return objects
-    audio = following.read_bytes()
+    audio = object_bytes(following, staged)
     successor = codec_storage(audio, read_retail, VQA_TABLE_START, 9056)
     codec_end = SOS_TABLE_START + 9060
     if successor is None or read_retail(codec_end, VQA_TABLE_START - codec_end) != bytes(VQA_TABLE_START - codec_end):
         return objects
 
-    directory = out / "winasm-storage"
-    directory.mkdir(exist_ok=True)
     # LINK orders WinASM's code by section suffix. Move its writable data
     # with the object so all three labels and all six references stay local.
-    winasm = directory / source.name
-    winasm.write_bytes(buffers)
-    vqa = directory / following.name
-    vqa.write_bytes(set_alignment(audio, successor.number, 16))
-    objects = align_deformation_state(objects, previous, directory, read_retail)
-    result = [vqa if path == following else path for path in objects if path != source]
-    result.insert(position, winasm)
+    staged[source] = buffers
+    staged[following] = set_alignment(audio, successor.number, 16)
+    align_deformation_state(objects, previous, staged, read_retail)
+    result = list(objects)
+    result.remove(source)
+    result.insert(position, source)
     return result
 
 
@@ -168,11 +191,11 @@ def stage(objects, objdir, out, rows):
     retail = Retail(paths.RETAIL) if paths.RETAIL.is_file() else None
     order = []
     alignments = TAIL_ALIGNMENT
-    if (retail is not None and objdir / "src/winasm.obj" in selected
-            and objdir / "src/ra2asm/winasm.obj" in selected):
-        order = mmx_order(catalogue)
-        alignments += (("_Draw_Voxel_Regular_Normals_ASM", 64), ("_Draw_Voxel_Regular_UNUSED_ASM", 8),
-                       ("__Int3", 16), ("_Asm_Interpolate", 1))
+    archive = objdir / "src/winasm.obj"
+    have_mmx = retail is not None and archive in selected and objdir / "src/ra2asm/winasm.obj" in selected
+    if have_mmx:
+        alignments += (("_Draw_Voxel_Regular_Normals_ASM", None), ("_Draw_Voxel_Regular_UNUSED_ASM", None),
+                       ("__Int3", 16), ("_Asm_Interpolate", None))
     if retail is not None:
         for entry, alignment in alignments:
             row = catalogue.get(entry)
@@ -186,17 +209,18 @@ def stage(objects, objdir, out, rows):
                 last_name, assembler_fill = TRAILING_ASSEMBLER_FILL[entry]
                 last = catalogue[last_name]
                 code_size = last["address"] + last["size"] - row["address"]
-            data = staged[path] if path in staged else path.read_bytes()
+            data = object_bytes(path, staged)
             staged[path] = align_code(data, entry, row["address"], alignment, retail.fill, code_size, assembler_fill)
 
-    archive = objdir / "src/winasm.obj"
+        if archive in staged:
+            objects = move_line_buffers(objects, archive, staged, retail.fill, rows)
+        if have_mmx:
+            order = mmx_order(catalogue, (object_bytes(p, staged) for p in objects if p.name == "winasm.obj"))
+
     outputs = {}
     for path, data in staged.items():
-        target = out / "ordered-asm" / path.relative_to(objdir)
+        target = out / "ordered-asm" / (path.relative_to(objdir) if path.is_relative_to(objdir) else path.name)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         outputs[path] = target
-    ordered = [outputs.get(path, path) for path in objects]
-    if retail is not None and archive in outputs:
-        ordered = move_line_buffers(ordered, outputs[archive], out, retail.fill, rows)
-    return ordered, order
+    return [outputs.get(path, path) for path in objects], order
