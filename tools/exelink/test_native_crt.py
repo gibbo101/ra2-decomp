@@ -220,6 +220,34 @@ class NativeCrtTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing from retail layout"):
                 retained_symbols(layout, [program], order="address")
 
+    def test_data_only_members_precede_the_next_code_member(self):
+        from native_crt import retained_symbols
+        from native_crt_bss import data_only_roots
+
+        a, b, c = [("libcmt.lib", index, 1) for index in range(3)]
+        exports = {a: "_first", b: "_second"}
+        before = data_only_roots([a, (*a[:2], 2), b, c], {c[:2]: "_f"}, exports)
+        self.assertEqual(before, {"_f": ["_first", "_second"]})
+        with tempfile.TemporaryDirectory() as tmp:
+            layout, _, _ = fixture(Path(tmp))
+            self.assertEqual(retained_symbols(layout, [], order="address", before=before),
+                             ["_First@0", "_Second@0", "_first", "_second", "_f"])
+            with self.assertRaisesRegex(ValueError, "missing CRT data anchor"):
+                retained_symbols(layout, [], order="address", before={"_missing": ["_first"]})
+        with self.assertRaisesRegex(ValueError, "missing following"):
+            data_only_roots([a, b], {}, exports)
+        with self.assertRaisesRegex(ValueError, "missing CRT data-only export"):
+            data_only_roots([a, c], {c[:2]: "_f"}, {})
+
+    def test_address_order_places_writable_data_through_comraise(self):
+        from native_crt import writable_blocks
+
+        path = Path(__file__).resolve().parents[2] / "data/native_crt_writable.csv"
+        layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=True, address_order=True)
+        blocks = sorted((b for lib in layout.values() for b in lib.values()), key=lambda b: b.address)
+        self.assertEqual([b for b in blocks if b.subsection == ".data"], blocks[:53])
+        self.assertEqual([b.member for b in blocks[52:]], ["comraise.obj", "getch.obj", "initcon.obj"])
+
     def test_noref_roots_require_the_verified_crt_members(self):
         startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",
                    "addr": "0x007cd80f", "symbols": [["_WinMainCRTStartup", 0]]}

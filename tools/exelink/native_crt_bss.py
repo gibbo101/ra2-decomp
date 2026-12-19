@@ -56,8 +56,38 @@ def section_bases(blocks, exports, pointers, read_retail):
     return bases, sites
 
 
-def retained_sections(runtime, rows, writable, read_retail, *, keep_manifest=False):
+def data_only_roots(order, anchors, exports):
+    """Request each data-only member just before its next code-bearing neighbour."""
+    before = defaultdict(list)
+    pending = []
+    seen = set()
+    for key in order:
+        member = key[:2]
+        if member in seen:
+            continue
+        seen.add(member)
+        if member in anchors:
+            if pending:
+                before[anchors[member]].extend(pending)
+                pending = []
+        elif key in exports:
+            pending.append(exports[key])
+        else:
+            raise ValueError("missing CRT data-only export")
+    if pending:
+        raise ValueError("missing following CRT code member")
+    return before
+
+
+def retained_sections(runtime, rows, writable, read_retail, *, keep_manifest=False, address_order=False):
     """Resolve local and cross-member pointers without changing any archive payload."""
+    anchors = {}
+    if address_order:
+        for row in sorted(rows, key=lambda r: int(r["addr"], 16)):
+            if row["symbols"]:
+                key = row["library"].casefold(), row["member_index"]
+                anchors.setdefault(key, min(row["symbols"], key=lambda item: item[1])[0])
+    data_exports = {}
     sources = defaultdict(dict)
     for row in rows:
         sources[row["library"].casefold(), row["member_index"]][row["section"]] = int(row["addr"], 16)
@@ -80,6 +110,11 @@ def retained_sections(runtime, rows, writable, read_retail, *, keep_manifest=Fal
                 continue
             body = archive[begin:end]
             obj = CoffObject(body)
+            if address_order and (lib, index) not in anchors:
+                # The first exported symbol suffices to extract the entire member.
+                for symbol in sorted(obj.symbols, key=lambda s: (s.value, s.name)):
+                    if symbol.storage == STORAGE_EXTERNAL and symbol.section > 0:
+                        data_exports.setdefault((lib, index, symbol.section), symbol.name)
             for sec in obj.sections:
                 if sec.name != ".bss" or not sec.data:
                     continue
@@ -112,7 +147,14 @@ def retained_sections(runtime, rows, writable, read_retail, *, keep_manifest=Fal
     if len(sites) != 409 or len(blocks) != 41 or unreferenced is None:
         raise ValueError("incomplete retained CRT BSS")
     order = order_blocks(blocks, bases, unreferenced, START, END)
-    return ordered_suffix(order, locale, keep_manifest=keep_manifest)
+    if address_order:
+        initialized = sorted(((lib, index, section) for lib, records in writable.items()
+                              for index, section in records), key=lambda k: sources[k[:2]][k[2]])
+        before = data_only_roots(order, anchors, data_exports)
+        for anchor, names in data_only_roots(initialized, anchors, data_exports).items():
+            before[anchor].extend(names)
+        return {}, before
+    return ordered_suffix(order, locale, keep_manifest=keep_manifest), {}
 
 
 def ordered_suffix(order, locale, *, keep_manifest):

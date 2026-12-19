@@ -44,16 +44,16 @@ class NativeCrtReadonlyTests(unittest.TestCase):
                 self.assertEqual([b for b in blocks if b.subsection == ".rdata"], blocks[:count])
                 self.assertEqual(blocks[0].alignment, 4 if count else 16)
 
-    def test_address_order_keeps_plain_readonly_through_timeset(self):
+    def test_address_order_keeps_plain_readonly_through_comraise(self):
         source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
         layout = readonly_blocks(source, lambda _, size: bytes(size), direct_sdk=True,
                                  common_layout=True, address_order=True)
         blocks = sorted((b for lib in layout.values() for group in lib.values() for b in group),
                         key=lambda b: b.address)
-        self.assertEqual([b for b in blocks if b.subsection == ".rdata"], blocks[:80])
-        self.assertTrue(blocks[79].member.endswith("timeset.obj"))
-        self.assertEqual(blocks[80].subsection, ".rdata$D")
-        self.assertTrue(blocks[80].member.endswith("tzset.obj"))
+        self.assertEqual([b for b in blocks if b.subsection == ".rdata"], blocks[:264])
+        self.assertTrue(blocks[263].member.endswith("comraise.obj"))
+        self.assertEqual(blocks[264].subsection, ".rdata$R")
+        self.assertTrue(blocks[264].member.endswith("initcon.obj"))
         self.assertEqual([b.section for b in layout["libcmt.lib"][262] if b.address in (0x7F98E4, 0x7F98E8)],
                          [3, 4])
 

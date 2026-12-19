@@ -80,7 +80,7 @@ class WritableBlock(NamedTuple):
     align_plain: bool = False
 
 
-def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=False):
+def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=False, address_order=False):
     """Order the verified LIBCMT and COMSUPP writable contributions."""
     with path.open(newline="", encoding="ascii") as source:
         rows = sorted(csv.DictReader(source), key=lambda row: int(row["address"], 16))
@@ -90,8 +90,13 @@ def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=Fal
     # With manifest roots, fpinit still follows typinfo but needs its
     # 16-byte boundary. The next member (pow) arrives out of order.
     first_grouped = "pow.obj" if keep_manifest else "wincrt0.obj"
+    # With data-only roots, LINK places all but the two LIBCMT members
+    # that must follow COMSUPP. Preserve the checked spacing in that run.
+    if address_order:
+        first_grouped = "getch.obj"
     plain = common_layout
     cursor = WRITABLE_START
+    align_plain = False
     for index, row in enumerate(rows):
         address, size = int(row["address"], 16), int(row["size"])
         library = row["library"].casefold()
@@ -103,12 +108,14 @@ def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=Fal
                 or read_retail(cursor, address - cursor) != bytes(address - cursor)):
             raise ValueError("invalid CRT writable block or alignment gap")
         member = row["member"].casefold()
+        if member == "wincrt0.obj" and address_order:
+            align_plain = True
         if member == first_grouped:
             plain = False
         subsection = ".data" if plain else f".data${index:02x}"
         blocks[library][identity] = WritableBlock(
             member, identity[1], address, size, cursor, alignment, subsection,
-            align_plain=plain and keep_manifest and member == "fpinit.obj")
+            align_plain=plain and (align_plain or (keep_manifest and member == "fpinit.obj")))
         cursor = address + size
     if (plain or not rows or int(rows[0]["address"], 16) != WRITABLE_START
             or cursor != WRITABLE_END or len(rows) > 256):
@@ -254,8 +261,8 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             [staged_program if path == program else path for path in imports])
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False, root_order=None, direct_sdk=False):
-    """Stage archive copies with verified section order and alignment."""
+          order_bss=False, root_order=None, direct_sdk=False, data_roots=None):
+    """Stage verified archive copies and collect data-only roots for address-ordered links."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
     if {row["library"].casefold() for row in sections} - known:
@@ -270,14 +277,16 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
     if order_bss and (read_retail is None or {"libcmt.lib", "comsupp.lib"} - known):
         raise ValueError("CRT BSS requires both runtime archives and the retail executable")
     alignments = runtime_alignments(sections, read_retail)
-    # Address-ordered roots extract the same writable and BSS prefixes as NOREF.
+    address_order = root_order == "address"
+    if address_order and (not order_bss or data_roots is None):
+        raise ValueError("CRT address order requires the complete data layout")
     keep_manifest = root_order in ("name", "callbacks")
     writable = {}
     if writable_layout is not None:
         if read_retail is None:
             raise ValueError("CRT writable order requires the retail executable")
         writable = writable_blocks(writable_layout, read_retail, common_layout=order_bss,
-                                   keep_manifest=keep_manifest)
+                                   keep_manifest=keep_manifest, address_order=address_order)
         if writable.keys() - known:
             raise ValueError("CRT writable layout names an archive outside the link")
     readonly = {}
@@ -286,7 +295,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
             raise ValueError("CRT read-only order requires the retail executable")
         readonly = readonly_blocks(readonly_layout, read_retail, keep_manifest=keep_manifest,
                                    common_layout=order_bss, direct_sdk=direct_sdk,
-                                   address_order=root_order == "address")
+                                   address_order=address_order)
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
     retained = {}
@@ -295,7 +304,10 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
 
         if not writable:
             raise ValueError("retained CRT BSS requires the COMMON and writable layouts")
-        retained = retained_sections(runtime, sections, writable, read_retail, keep_manifest=keep_manifest)
+        retained, before = retained_sections(runtime, sections, writable, read_retail,
+                                             keep_manifest=keep_manifest, address_order=address_order)
+        if address_order:
+            data_roots.update(before)
     return ([stage_runtime(path, directory, sections, labels, alignments,
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
@@ -303,7 +315,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
              for path in runtime], stage_imports(imports, directory, thunks))
 
 
-def retained_symbols(layout, staged_imports, *, order="name"):
+def retained_symbols(layout, staged_imports, *, order="name", before=None):
     """Keep the retail program thunks and each identified CRT contribution."""
     sections, late_thunks, _ = subsection_order(layout)
     names = set(late_thunks)
@@ -332,7 +344,12 @@ def retained_symbols(layout, staged_imports, *, order="name"):
                 priority[symbol] = -1 if member == "onexit.obj" else 1
     if order == "address" and names - priority.keys():
         raise ValueError("CRT root missing from retail layout")
-    return sorted(names, key=lambda name: (priority.get(name, 0), name))
+    ordered = sorted(names, key=lambda name: (priority.get(name, 0), name))
+    if not before:
+        return ordered
+    if order != "address" or before.keys() - names:
+        raise ValueError("missing CRT data anchor")
+    return [root for name in ordered for root in (*before.get(name, ()), name)]
 
 
 def noref_order_roots(layout):

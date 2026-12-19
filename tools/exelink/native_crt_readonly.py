@@ -46,13 +46,13 @@ def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=Fal
     groups = []
     identities = set()
     # Direct SDK GUIDs end at START. The first out-of-order group is
-    # tzset with address-ordered roots, rtti with callback priority,
+    # initcon after COMSUPP with address-ordered roots, rtti with callback priority,
     # or setlocal with normal archive extraction.
     plain = ()
     if direct_sdk and common_layout:
         first_grouped = ".rdata$1" if keep_manifest else ".rdata$4"
         if address_order:
-            first_grouped = ".rdata$D"
+            first_grouped = ".rdata$R"
         plain = GROUPS[:GROUPS.index(first_grouped)]
     cursor, end = START, END
     for row in rows:

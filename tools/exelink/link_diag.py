@@ -494,10 +494,12 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 options = {flag for flag in flags if flag.startswith("/OPT:")}
                 if commons is not None and options == {"/OPT:REF", "/OPT:NOICF"}:
                     root_order = "address"
+            data_roots = {}
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
-                                                       root_order=root_order, direct_sdk=direct_sdk,
+                                                       root_order=root_order, data_roots=data_roots,
+                                                       direct_sdk=direct_sdk,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
@@ -510,7 +512,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 if root_order is None and "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
             if root_order is not None:
-                roots = native_crt.retained_symbols(layout, staged, order=root_order)
+                roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 # The complete COMMON layout already roots setlocale, which

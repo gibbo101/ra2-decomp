@@ -248,7 +248,7 @@ class LinkDiagTests(unittest.TestCase):
                         staged = [out / "slots.obj"]
                         if commons is not None:
                             staged.append(out / "native-crt/commons.obj")
-                        roots.assert_called_once_with({"schema": 1}, staged, order=order)
+                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={})
                     else:
                         roots.assert_not_called()
 
