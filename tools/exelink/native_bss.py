@@ -135,9 +135,13 @@ GEOMETRY_SLOTS = (
 )
 
 
+# Some modules include the geometry constants without rect.h's rectangle.
+GEOMETRY_WITHOUT_RECT = tuple(slot for slot in GEOMETRY_SLOTS if slot[0] != "_RECT_NONE")
+
+
 def geometry_extent(entries, starts):
     """Recognize the complete geometry block at its verified placement."""
-    if len(entries) < len(GEOMETRY_SLOTS):
+    if len(entries) < len(GEOMETRY_WITHOUT_RECT):
         return None
     slots = sorted(entries)
     begin = slots[0][0]
@@ -148,10 +152,16 @@ def geometry_extent(entries, starts):
     if i == len(starts) or (i + 1 < len(starts) and starts[i + 1] == starts[i]):
         return None
 
-    if len(slots) == len(GEOMETRY_SLOTS):
-        # Four tight neighbours leave no room for VC6's trailing word.
+    if len(slots) <= len(GEOMETRY_SLOTS):
+        expected = GEOMETRY_SLOTS
+        if len(slots) == len(GEOMETRY_WITHOUT_RECT):
+            # The 13 constants occupy 108 bytes. Accept only a full 112-byte
+            # contribution, never a resize into a following literal.
+            if starts[i] != end + 4:
+                return None
+            expected = GEOMETRY_WITHOUT_RECT
         cursor = begin
-        for entry, (name, width) in zip(slots, GEOMETRY_SLOTS):
+        for entry, (name, width) in zip(slots, expected):
             if entry != (cursor, width, name):
                 return None
             cursor += width

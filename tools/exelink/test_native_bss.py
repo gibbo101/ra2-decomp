@@ -253,6 +253,30 @@ class NativeBSSTests(unittest.TestCase):
                     [(begin, 4, "_RAD_90")] + rows[1:], [(begin + 4, 8, "_RAD_90")] + rows[1:]):
             self.assertIsNone(geometry_extent(bad, starts + [begin + 128]))
 
+    def test_geometry_without_rect_keeps_the_compiled_length(self):
+        from native_bss import GEOMETRY_SLOTS, geometry_extent
+
+        begin = 0x89C780  # brain.obj
+        slots = [slot for slot in GEOMETRY_SLOTS if slot[0] != "_RECT_NONE"]
+        offsets = [16, 32, 72, 8, 96, 56, 24, 0, 40, 80, 104, 48, 108]
+        target = [0, 8, 16, 24, 32, 40, 56, 64, 72, 80, 92, 96, 104]
+        fields = [(name, off) for (name, _), off in zip(slots, offsets)]
+        rows = [(begin + off, width, name) for (name, width), off in zip(slots, target)]
+        starts = [va for va, _, _ in rows]
+        extent, keep = geometry_extent(rows[::-1], starts + [begin + 112])
+        self.assertEqual(extent, (begin, begin + 108, 112))
+        self.assertTrue(keep)
+        bindings = {name: (va, width) for va, width, name in rows}
+        result = reorder(self.dialog_object(fields, 112), bindings, extent, keep_size=keep)
+        expected = [(name, off) for (name, _), off in zip(slots, target)]
+        self.assertEqual(result, self.dialog_object(expected, 112))
+
+        for tail in ([], [108], [110], [112, 112], [120]):
+            self.assertIsNone(geometry_extent(rows, starts + [begin + x for x in tail]))
+        for bad in (rows[:-1], [(begin, 8, "_RECT_NONE")] + rows[1:],
+                    [(begin, 4, "_RAD_90")] + rows[1:]):
+            self.assertIsNone(geometry_extent(bad, starts + [begin + 112]))
+
     def test_mixed_geometry_preserves_both_coff_lengths_only_at_an_aligned_boundary(self):
         from native_bss import GEOMETRY_SLOTS, geometry_extent
 
