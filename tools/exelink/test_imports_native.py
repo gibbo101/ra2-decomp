@@ -171,7 +171,11 @@ class NativeImportTests(unittest.TestCase):
             empty = ObjectWriter()
             empty.sections.append((".text", 0x60500020, b"", [], False))
             winasm.write_bytes(empty.build())
-            args[1].append(winasm)
+            with self.assertRaisesRegex(ValueError, "archived program imports"):
+                stage_program_tail(*args, plain=True)
+            args = layout, [assembly, winasm], [], out, rows, root / "retail.exe"
+            with self.assertRaisesRegex(ValueError, "noncontiguous program import run"):
+                stage_program_tail(dict(layout, thunks=[]), *args[1:], plain=True)
             first, staged = stage_program_tail(*args, plain=True)
             self.assertEqual(first, winasm)
             self.assertEqual(CoffObject(staged.read_bytes()).sections[0].name, ".text")
