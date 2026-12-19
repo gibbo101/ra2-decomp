@@ -7,7 +7,7 @@ import csv
 import struct
 
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
+from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
                      read_symbols, section_alignment)
 from data_layout import normal_name
 from hybrid import Retail
@@ -196,12 +196,12 @@ def block_start(bindings, reserved):
     return first
 
 
-def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_image=None):
+def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, compiled_widths=None):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
-    return checked_reorder(raw, bindings, extent, reserved, keep_size=keep_size, dialog_image=dialog_image) or raw
+    return checked_reorder(raw, bindings, extent, reserved, keep_size=keep_size, compiled_widths=compiled_widths) or raw
 
 
-def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, dialog_image=None):
+def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, compiled_widths=None):
     """Return None for an invalid input and the original bytes for a verified layout already in order."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
@@ -247,9 +247,7 @@ def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, dialog_
     needs_extent = check_padding or reserved or separate or end % alignment
     if origin % alignment:
         return None
-    widths = {}
-    if dialog_image is not None:
-        widths = dialog_widths(raw, bindings, dialog_image)
+    widths = compiled_widths or {}
     before = [(names[name].value, widths.get(name, width)) for name, (_, width) in bindings.items()]
     after = [(address - origin, width) for address, width in bindings.values()]
     # Audited unnamed spans occupy space in the retail block but supply no
@@ -489,6 +487,9 @@ def packed_geometry_size(entries, aligned=()):
                 return None
             width = actual
             alignment = 8 if width >= 8 else 4
+        elif width == 4 and name.endswith("@4VRGBClass@@A"):
+            # The fourth byte after a local RGB triple is alignment.
+            width, alignment = 3, 1
         elif 1 <= width <= 4 and name.endswith(("@@3_NA", "@@2_NA", "@4EA")):
             # A byte flag can carry up to three trailing padding bytes in placement.
             alignment = 1
@@ -519,9 +520,13 @@ def interior_spans(entries):
         if size == w == width == 4 and va % 4 == 0 and "@@3" in left and "@@3" in right:
             spans.append((lo, after))
         elif not alignment_gap(lo, after, 8):
-            # A missing byte, a geometry-sized slot or a gap matching
-            # both adjacent arrays cannot be explained by alignment.
-            if (size == 1 or size == GEOMETRY_WIDTHS.get(right)
+            # A four-byte hole starting on an eight-byte boundary is
+            # not alignment between a larger field and the next word.
+            if size == 4 and lo % 8 == 0 and w >= 8 and width >= 4:
+                spans.append((lo, after))
+            elif left.endswith("@@3PAUGDLetterEntry@@A") and size * 2 == w and right == "_COORD_NONE":
+                spans.append((lo, after))
+            elif (size == 1 or size == GEOMETRY_WIDTHS.get(right)
                     or (size == w == width and left.endswith("@@3PAHA") and right.endswith("@@3PAHA"))):
                 spans.append((lo, after))
     return tuple(spans)
@@ -531,17 +536,68 @@ def spans_occupied(spans, symbols):
     return any(lo < va + w and va < hi for lo, hi in spans for _, va, w, _, _, _ in symbols)
 
 
-def text_supports_slots(retail, slots, reserved):
+def array_end_compare(obj, code, name, width, address):
+    """Recognize the relocated end test in Tactical::Detach's array walk."""
+    # add eax, sizeof(Selectable); cmp eax, end; jl ...
+    prefix = bytes.fromhex("83c00c3d")
+    operand = struct.pack("<I", address)
+    if code.count(operand) != 1 or prefix + operand + b"\x7c" not in code:
+        return False
+    for section in obj.sections:
+        if section.name != ".text":
+            continue
+        for r in section.relocs:
+            if r.type != REL_DIR32 or normal_name(obj.by_index[r.symbol].name) != name:
+                continue
+            i = r.offset
+            if i >= 4 and section.data[i - 4:i + 5] == prefix + struct.pack("<I", width) + b"\x7c":
+                return True
+    return False
+
+
+def text_supports_slots(retail, slots, reserved, obj):
     """Cross-check absolute addresses in the pinned image, in addition to checking packing."""
     if retail is None or ".text" not in retail.by_name:
         return False
     start, length, _, _ = retail.by_name[".text"]
     code = retail.fill(start, length)
-    return (all(struct.pack("<I", va) in code for va, _, _ in slots)
-            and not any(struct.pack("<I", va) in code for lo, hi in reserved for va in range(lo, hi)))
+    if not all(struct.pack("<I", va) in code for va, _, _ in slots):
+        return False
+    limits = {a + w: (n, w) for a, w, n in slots if n.startswith("?SelectableObjects@Tactical@@2PAU")}
+    for lo, hi in reserved:
+        if lo in limits:
+            name, width = limits[lo]
+            if not array_end_compare(obj, code, name, width, lo):
+                return False
+            lo += 1
+        if any(struct.pack("<I", va) in code for va in range(lo, hi)):
+            return False
+    return True
 
 
-def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()):
+def atl_boundary(raw, obj, end, starts, entries):
+    """Verify Init's trailing ATL group through its mapped module pointer."""
+    cursor = end
+    remaining = set(ATL_BSS)
+    for section in obj.sections:
+        if section.name != ".bss" or not section.flags & SCN_LNK_COMDAT:
+            continue
+        name = folded_bss_label(raw, obj, section)
+        if name not in ATL_BSS:
+            continue
+        remaining.remove(name)
+        alignment = section_alignment(raw, section.number)
+        cursor = (cursor + alignment - 1) & -alignment
+        if name == "?_pModule@ATL@@3PAVCComModule@1@A":
+            i = bisect_left(starts, end)
+            return (not remaining and (cursor, ATL_BSS[name], name) in entries
+                    and i < len(starts) and starts[i] == cursor
+                    and next_aligned_block(cursor, starts, alignment))
+        cursor += len(section.data)
+    return False
+
+
+def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=(), compiled_widths=None):
     """Check the section against its neighbours and the two symbol orders."""
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
@@ -556,6 +612,9 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     folded = independent_bss(raw, obj, [s for s in sections if s.flags & SCN_LNK_COMDAT])
     literals = folded.keys() & EMPTY_STRINGS.keys()
     slots = sorted((va, w, n) for va, w, n in entries if (n, w) not in commons and n not in literals)
+    atl = ATL_BSS.keys() <= folded.keys() and any(n in ATL_BSS for _, _, n in slots)
+    if atl:
+        slots = [(va, w, n) for va, w, n in slots if n not in ATL_BSS]
     if not slots:
         return None
     begin = slots[0][0]
@@ -577,6 +636,9 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
         # Blocks with gaps must justify them independently below.
         if not reserved and (len(sections) != 1 or end % 8 != 4 or begin + size != end + 4):
             return None
+    elif atl:
+        if not atl_boundary(raw, obj, end, starts, entries):
+            return None
     elif not next_aligned_block(end, starts):
         if end % 8 != 4 or not next_aligned_block(end, starts, 4):
             return None
@@ -587,10 +649,10 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     if reserved or starts is None:
         # Require the full geometry sequence and validate the mapped
         # addresses independently of the packing checks below.
-        if (reserved != interior_spans(slots) or len(entries) != len(slots)
+        if (reserved != interior_spans(slots) or len(entries) != len(slots) + int(atl)
                 or len(folded) != len(sections) - 1
                 or len(slots) <= len(GEOMETRY_WITHOUT_RECT) or begin < zero_fill
-                or not text_supports_slots(retail, slots, reserved)):
+                or not text_supports_slots(retail, slots, reserved, obj)):
             return None
     if size == end - begin and not reserved:
         # Fully aligned single sections already work without an extent.
@@ -628,10 +690,17 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     aligned = {n for va, _, n in slots if va % 8 == offsets[n] % 8 == 0}
     target = [(va - begin, w, n) for va, w, n in slots]
     target.extend((lo - begin, hi - lo, "") for lo, hi in reserved)
-    compiled = [(offsets[n], w, n) for _, w, n in slots]
+    widths = compiled_widths or {}
+    compiled = [(offsets[n], widths.get(n, w), n) for _, w, n in slots]
     if (packed_geometry_size(target, aligned) != end - begin
             or packed_geometry_size(compiled, aligned) != size):
         return None
+    if widths:
+        # The dialog tables share startup storage. Preserve the original
+        # section including its final alignment up to Globals.
+        if size != ((end - begin + 7) & -8) or not next_aligned_block(end, starts):
+            return None
+        end = begin + size
     return begin, end, size
 
 
@@ -642,39 +711,34 @@ REQUIRED = {name + ".obj" for name in (
     "techno txtlabel2 unittype gdlgsupp").split()}
 
 
-def complete_block(raw, entries, owner, layouts, retail=None, *, starts=(), symbols=None):
+def complete_block(raw, entries, owner, retail, *, starts=(), symbols=None):
     """Use placement widths except for typed objects followed by alignment."""
-    extent, gaps = layouts.get(owner, (None, ()))
     bindings = {}
     for va, width, name in entries:
-        if owner == "init.obj":
-            if va == 0xA8F2F8:
-                width = 4
-            if name in (WIDE_EMPTY, "?_pModule@ATL@@3PAVCComModule@1@A"):
-                continue
-        if name.endswith("@@3_NA") or va in (0xA8F7D8, 0xA8F7AD, 0xB07BB1, 0xB0B519):
+        if (name.endswith("@@3_NA") or (owner == "init.obj" and name.endswith("@@3EA"))
+                or va in (0xB07BB1, 0xB0B519)):
             width = 1
         if name in bindings:
             raise ValueError(f"duplicate BSS symbol in {owner}")
         bindings[name] = va, width
+    if not bindings or retail is None:
+        raise ValueError(f"missing BSS layout in {owner}")
+    start, _, _, backed = retail.by_name[".data"]
+    widths = dialog_widths(raw, bindings, retail.fill) if owner == "gdlgsupp.obj" else None
+    fields = [(va, width, name) for name, (va, width) in bindings.items()]
+    gaps = interior_spans(entries)
+    if gaps and (symbols is None or spans_occupied(gaps, symbols)):
+        raise ValueError(f"unverified BSS gap in {owner}")
+    # Preserve padding in placement except where Init's final byte
+    # determines the alignment of the following ATL contributions.
+    mapped = entries if gaps and owner != "init.obj" else fields
+    extent = compiled_extent(raw, mapped, starts, start + backed, retail=retail,
+                             reserved=gaps, compiled_widths=widths)
     if extent is None:
-        if not bindings or retail is None:
-            raise ValueError(f"missing BSS layout in {owner}")
-        start, _, _, backed = retail.by_name[".data"]
-        fields = [(va, width, name) for name, (va, width) in bindings.items()]
-        gaps = interior_spans(entries)
-        if gaps and (symbols is None or spans_occupied(gaps, symbols)):
-            raise ValueError(f"unverified BSS gap in {owner}")
-        # Placement includes padding on byte flags. Keep it when checking
-        # the mapped span, then bind the actual flag widths for reordering.
-        extent = compiled_extent(raw, entries if gaps else fields, starts, start + backed,
-                                 retail=retail, reserved=gaps)
-        if extent is None:
-            raise ValueError(f"unrecognized BSS extent in {owner}")
-        bindings = {n: (va, w) for va, w, n in block_entries(raw, fields, extent)}
-    image = retail.fill if owner == "gdlgsupp.obj" else None
+        raise ValueError(f"unrecognized BSS extent in {owner}")
+    bindings = {n: (va, w) for va, w, n in block_entries(raw, fields, extent)}
     keep = fits_before_next_block(extent, gaps, starts)
-    result = reorder(raw, bindings, extent, gaps, keep_size=keep, dialog_image=image)
+    result = reorder(raw, bindings, extent, gaps, keep_size=keep, compiled_widths=widths)
     if result == raw:
         raise ValueError(f"unrecognized BSS block in {owner}")
     return result
@@ -717,8 +781,7 @@ def stage(objects, objdir, out, placement):
     geometry = {"abstract.obj", "options.obj"}
     required = REQUIRED | {"globals.obj", "wonline.obj"} | geometry if complete else set()
     if not complete:
-        for name in REQUIRED | {"ownrdraw.obj"}:
-            extents.pop(name, None)
+        extents.pop("ownrdraw.obj", None)
     # A contribution may open with an audited unnamed span before its
     # first symbol, as OwnerDraw does immediately after OverlayLight.
     starts = [va for va, size, _, _ in rows if size > 0]
@@ -753,7 +816,7 @@ def stage(objects, objdir, out, placement):
                 raise ValueError("Globals storage outside zero fill")
             ordered = order_globals_storage(raw, entries)
         elif complete and owner in REQUIRED:
-            ordered = complete_block(raw, entries, owner, extents, retail, starts=starts,
+            ordered = complete_block(raw, entries, owner, retail, starts=starts,
                                      symbols=placement["symbols"])
         else:
             extent, gaps = extents.get(key if specific else owner, (None, ()))

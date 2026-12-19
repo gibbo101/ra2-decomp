@@ -458,7 +458,7 @@ class NativeBSSTests(unittest.TestCase):
         retail = SimpleNamespace(by_name={".data": (0xB0EA30, 0x100000, 0, 0)})
 
         def order(entries):
-            return complete_block(raw, entries, "techno.obj", {}, retail, starts=[0xB0EB40])
+            return complete_block(raw, entries, "techno.obj", retail, starts=[0xB0EB40])
 
         obj = CoffObject(order(rows))
         symbols = {s.name: (s.section, s.value) for s in obj.symbols}
@@ -608,10 +608,10 @@ class NativeBSSTests(unittest.TestCase):
         retail = SimpleNamespace(by_name={".data": (base, 64, 0, 0)})
         raw = self.group_fixture({"?flag@@3_NA": (0,), "_RECT_NONE": (8,)}, 24)
         rows = [(base, 16, "_RECT_NONE"), (base + 16, 4, "?flag@@3_NA")]
-        result = complete_block(raw, rows, "objtype.obj", {}, retail, starts=[base + 24])
+        result = complete_block(raw, rows, "objtype.obj", retail, starts=[base + 24])
         self.assertEqual(result, self.group_fixture({"?flag@@3_NA": (16,), "_RECT_NONE": (0,)}, 24))
         with self.assertRaises(ValueError):
-            complete_block(raw, rows, "objtype.obj", {}, retail, starts=[base + 20])
+            complete_block(raw, rows, "objtype.obj", retail, starts=[base + 20])
 
     def test_mixed_geometry_packing_explains_a_shorter_or_longer_section(self):
         from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, compiled_extent
@@ -778,7 +778,7 @@ class NativeBSSTests(unittest.TestCase):
         symbols = [(".data", va, w, n, "bss", "nullmgr.obj") for va, w, n in rows]
 
         def stage_block(mapped):
-            return complete_block(raw, rows, "nullmgr.obj", {}, image, starts=[end], symbols=mapped)
+            return complete_block(raw, rows, "nullmgr.obj", image, starts=[end], symbols=mapped)
 
         bindings = {n: (va, 1 if n.endswith("@@3_NA") else w) for va, w, n in rows}
         expected = reorder(raw, bindings, (base, end, offset), ((base + 40, base + 48),))
@@ -788,6 +788,64 @@ class NativeBSSTests(unittest.TestCase):
         for bad in (None, symbols + [clash]):
             with self.assertRaisesRegex(ValueError, "unverified BSS gap"):
                 stage_block(bad)
+
+    def test_init_boundary_follows_the_aligned_atl_sections(self):
+        from native_bss import ATL_BSS, atl_boundary
+
+        raw = bytearray(fixture(extra_comdat=ATL_BSS))
+        # The GUID between the two four-byte fields is eight-byte aligned.
+        struct.pack_into("<I", raw, 20 + 3 * 40 + 36, 0xC0401080)
+        obj = CoffObject(raw)
+        end = 0x900011
+        module = 0x900028
+        entries = [(module, 4, "?_pModule@ATL@@3PAVCComModule@1@A")]
+        self.assertTrue(atl_boundary(raw, obj, end, [module], entries))
+        for starts in ([], [module - 4], [module - 4, module], [module, module], [module + 4]):
+            self.assertFalse(atl_boundary(raw, obj, end, starts, entries))
+        self.assertFalse(atl_boundary(raw, obj, end, [module], []))
+
+    def test_array_limit_requires_the_same_relocated_compare(self):
+        from native_bss import text_supports_slots
+
+        base, width = 0x900000, 6000
+        limit = base + width
+        name = "?SelectableObjects@Tactical@@2PAUSelectable@1@A"
+        slots = [(base, width, name)]
+        gaps = [(limit, limit + 4)]
+
+        def loop(operand):
+            return bytes.fromhex("83c00c3d") + struct.pack("<I", operand) + bytes.fromhex("7cec")
+
+        def accepts(code, addend=width, target=name):
+            writer = ObjectWriter()
+            writer.sections.append((".text", 0x60500020, loop(addend), ["_walk"], False,
+                                    [(4, target, REL_DIR32)]))
+            data = struct.pack("<I", base) + code
+            image = SimpleNamespace(by_name={".text": (0, len(data), 0, len(data))},
+                                    fill=lambda va, n: data[va:va + n])
+            return text_supports_slots(image, slots, gaps, CoffObject(writer.build()))
+
+        self.assertTrue(accepts(loop(limit)))
+        self.assertFalse(accepts(loop(limit), addend=width - 4))
+        self.assertFalse(accepts(loop(limit), target="_other"))
+        for bad in (b"", loop(limit)[1:], loop(limit) * 2, loop(limit) + loop(limit + 1)):
+            self.assertFalse(accepts(bad))
+
+    def test_dialog_gap_requires_the_letter_table_and_coordinate(self):
+        from native_bss import GEOMETRY_SLOTS, interior_spans
+
+        rows = []
+        offset = 0
+        for name, width in GEOMETRY_SLOTS:
+            if name == "_COORD_NONE":
+                table = (offset, 64, "?letters@@3PAUGDLetterEntry@@A")
+                rows.append(table)
+                offset += 96
+            rows.append((offset, width, name))
+            offset += width
+        self.assertEqual(interior_spans(rows), ((table[0] + 64, table[0] + 96),))
+        rows[rows.index(table)] = (table[0], 64, "?other@@3PAHA")
+        self.assertFalse(interior_spans(rows))
 
     def test_interior_word_needs_two_packings_and_unoccupied_storage(self):
         from native_bss import GEOMETRY_SLOTS
@@ -820,7 +878,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(self.partial_stage("sample.obj", short, rows), short)
 
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
-        from native_bss import block_layouts, complete_block
+        from native_bss import complete_block
 
         suffix = "@?1??Draw_Cost@@YIXHHAAVSurface@@ABVPoint2D@@PBG_NAAVConvertClass@@PBVBlitter@@@Z@4PAGA"
         # (name, compiled offset, CD offset, mapped width)
@@ -853,14 +911,14 @@ class NativeBSSTests(unittest.TestCase):
         # With DSurface present, preserve both VC6 length fields and move only the symbols.
         starts = [va for va, _, _ in rows] + [0x008A0928]
         retail = SimpleNamespace(by_name={".data": (0x800000, 0x400000, 0, 0)})
-        retained = complete_block(raw, rows, "dropship.obj", block_layouts(), retail, starts=starts)
+        retained = complete_block(raw, rows, "dropship.obj", retail, starts=starts)
         self.assertEqual(retained, self.dialog_object(list(expected.items()), 192))
         for index in (1, 7):
             overlapping = rows.copy()
             address, _, name = rows[index]
             overlapping[index] = (address, 80, name)
             with self.assertRaises(ValueError):
-                complete_block(raw, overlapping, "dropship.obj", block_layouts(), retail, starts=starts)
+                complete_block(raw, overlapping, "dropship.obj", retail, starts=starts)
 
     def test_dialog_overlap_requires_both_ninth_entry_stores(self):
         from native_bss import verify_dialog_stores
