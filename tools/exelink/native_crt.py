@@ -326,7 +326,8 @@ def archive_code_order(rows, labels, boundary):
 
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False, root_order=None, direct_sdk=False, data_roots=None, plain_tail=False):
+          order_bss=False, root_order=None, direct_sdk=False, data_roots=None, plain_tail=False,
+          stock_imports=False):
     """Stage verified archive copies and collect data-only roots for address-ordered links."""
     sections, thunks, labels = subsection_order(layout, plain_tail=plain_tail,
                                                 natural=plain_tail and root_order == "natural")
@@ -377,12 +378,16 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         retained, before = retained_sections(runtime, sections, writable, read_retail, root_order=root_order)
         if root_order == "address":
             data_roots.update(before)
+    # Stock SDK libraries use short imports. The strict link checks the
+    # slots in the resulting PE instead of checking synthetic jump bodies.
+    if stock_imports and not (plain_tail and direct_sdk and root_order == "natural"):
+        raise ValueError("stock imports require a complete native NOREF link")
     return ([stage_runtime(path, directory, sections, labels, alignments,
                            verify_only=labels is None and direct_sdk,
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
-             for path in runtime], verified_imports(imports, thunks))
+             for path in runtime], imports if stock_imports else verified_imports(imports, thunks))
 
 
 def retained_symbols(layout, staged_imports, *, order="name", before=None, plain_tail=False):

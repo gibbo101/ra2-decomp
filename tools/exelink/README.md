@@ -198,7 +198,17 @@ The default object and checker profiles keep their existing flags.
   adds a COFF entry, which the original lacks. Every entry in the original has a file offset and
   no address, and its CodeView entry is about 30 MB long, which means the CodeView data was in
   the image rather than in a PDB. The `.rdata` drift then starts at the `ISO_TILE_PIXEL` copies.
-- `--retail-imports` stages the IAT and lookup tables in retail order.
+- To let LINK build the import tables, run `tools/setup_link_runtime.sh` once
+  after toolchain setup. It takes the 1998 `MSVCRT.DLL` from the cached VS6
+  disc and creates a separate `toolchain/wineprefix-link` for LINK. Only
+  complete `--opt NOREF` retail links with the original SDK use that prefix.
+  They pass the 14 VC6 import libraries and the library built from
+  `binkw32.def` directly to LINK. There is no generated slot object or
+  replacement jump archive. The strict link checks every resulting IAT slot.
+  With Wine's built-in runtime the same inputs placed 298 of 371 slots
+  differently. The compiler continues to use its usual prefix.
+- Without that prefix or in other profiles, `--retail-imports` stages the
+  IAT and lookup tables in retail order.
   If `prepare.py` has written `build/exelink/inputs/crt_tail_layout.json`, `--retail-link`
   checks the CRT contributions against that layout. Complete NOREF and manifest
   REF/NOICF links put each import jump in its own archive member.
