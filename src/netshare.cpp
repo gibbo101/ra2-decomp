@@ -615,7 +615,7 @@ void PumpGameopts(bool force, bool now)
 	static int _last_unit_count = -1;
 	static bool _last_scenario_is_official = true;
 	static unsigned int _last_scenario_file_length = -1;
-	static wchar_t _last_scenario_description[45];
+	static wchar_t _last_scenario_description[DESCRIP_MAX];
 	static char _last_scenario_file_name[14];
 	static char _last_scenario_digest[33];
 

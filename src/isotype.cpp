@@ -151,7 +151,7 @@ void * IsometricTileTypeClass::CellShadowShapes;
 
 int TileSetLookupCount;
 
-int TileSetIDLookup[255];
+int TileSetIDLookup[256];
 
 PaletteClass IsoTilePalette;
 

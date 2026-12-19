@@ -47,15 +47,23 @@ def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1, co
 
 class NativeBSSTests(unittest.TestCase):
     @staticmethod
-    def group_fixture(slots, size, reader=None):
+    def group_fixture(slots, size, reader=None, common=None, literal=None):
         writer = ObjectWriter()
+        if common:
+            writer.add_common(*common)
         writer.sections.append((".bss", 0xC0400080, bytes(size), list(slots), False))
+        if literal:
+            writer.sections.append((".bss", 0xC0301080, bytes(literal[1]), [literal[0]], True))
         if reader:
             writer.sections.append((".text", 0x60500020, bytes(4), ["_read"], False, [(0, reader, REL_DIR32)]))
         raw = bytearray(writer.build())
         table, = struct.unpack_from("<I", raw, 8)
         struct.pack_into("<I", raw, 40, 0)
+        if literal:
+            struct.pack_into("<I", raw, 80, 0)
         for index, name, *_ in read_symbols(raw):
+            if literal and name == literal[0]:
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
             if name in slots:
                 struct.pack_into("<I", raw, table + 18 * index + 8, slots[name][0])
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
@@ -474,11 +482,17 @@ class NativeBSSTests(unittest.TestCase):
         return bytes(raw)
 
     def test_techno_block_keeps_only_verified_common_storage_separate(self):
-        from native_bss import block_layouts, complete_block
+        from coffgen import set_alignment
+        from native_bss import complete_block
 
-        raw = fixture(first_size=268, common=("_index", 4))
+        raw = set_alignment(fixture(first_size=268, common=("_index", 4)), 1, 8)
         rows = [(0xB0EA30, 4, "_second"), (0xB0EA34, 268, "_first"), (0xB78824, 4, "_index")]
-        obj = CoffObject(complete_block(raw, rows, "techno.obj", block_layouts()))
+        retail = SimpleNamespace(by_name={".data": (0xB0EA30, 0x100000, 0, 0)})
+
+        def order(entries):
+            return complete_block(raw, entries, "techno.obj", {}, retail, starts=[0xB0EB40])
+
+        obj = CoffObject(order(rows))
         symbols = {s.name: (s.section, s.value) for s in obj.symbols}
         self.assertEqual(symbols["_index"], (0, 4))
         self.assertEqual(symbols["_second"], (1, 0))
@@ -486,39 +500,242 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
         for extra in ((0xB78824, 8, "_index"), (0xB78824, 4, "_unknown")):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
-                complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
+                order(rows[:2] + [extra])
 
-    def test_exact_extent_needs_matching_lengths_and_one_aligned_neighbour(self):
-        from native_bss import exact_extent, ordinary_block
+    def test_adjacent_literal_can_bound_a_growing_block(self):
+        from native_bss import compiled_extent
+
+        begin = 0x900000
+        end = begin + 28
+        literal = "??_C@_00A@?$AA@"
+        fields = {"_RECT_NONE": (0,), "_value": (16,), "_last": (20,)}
+        raw = self.group_fixture(fields, 24, literal=(literal, 1))
+        rows = [(begin, 4, "_value"), (begin + 8, 16, "_RECT_NONE"), (begin + 24, 4, "_last")]
+        starts = [end, end + 4]
+        self.assertEqual(compiled_extent(raw, rows + [(end, 1, literal)], starts, begin),
+                         (begin, end, 24))
+        for extra in ((end, 2, literal), (end, 1, "_other"), (end - 1, 1, literal)):
+            self.assertIsNone(compiled_extent(raw, rows + [extra], starts, begin))
+        self.assertIsNone(compiled_extent(raw, rows, starts, begin))
+
+    def test_pointer_vector_requires_known_widths_and_both_orders(self):
+        from native_bss import compiled_extent
+
+        base = 0x900000
+        vector = "?List@@3V?$DynamicVectorClass@PAVItem@@@@A"
+        pointer = "?Current@@3PAVItem@@A"
+        raw = self.group_fixture({pointer: (0,), vector: (8,)}, 32)
+        rows = [(base, 24, vector), (base + 24, 4, pointer)]
+        self.assertEqual(compiled_extent(raw, rows, [base + 32], base), (base, base + 28, 32))
+        for width in (20, 28):
+            other = [(base, width, vector), (base + width, 4, pointer)]
+            self.assertIsNone(compiled_extent(raw, other, [base + 32], base))
+
+    def test_crossing_into_zero_fill_requires_a_zero_prefix(self):
+        from native_bss import compiled_extent
+
+        base = 0x900000
+        raw = self.group_fixture({"_RECT_NONE": (0,), "_value": (16,)}, 20)
+        rows = [(base, 4, "_value"), (base + 8, 16, "_RECT_NONE")]
+        image = SimpleNamespace(by_name={".data": (base, 0x1000, 0, 8)}, fill=lambda _, n: bytes(n))
+        self.assertEqual(compiled_extent(raw, rows, [base + 24], base + 8, retail=image),
+                         (base, base + 24, 20))
+        self.assertIsNone(compiled_extent(raw, rows, [base + 24], base + 24, retail=image))
+        image.fill = lambda _, n: bytes(n - 1) + b"X"
+        self.assertIsNone(compiled_extent(raw, rows, [base + 24], base + 8, retail=image))
+
+    def test_duplicate_basename_requires_one_contributor_and_a_known_boundary(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = [root / name / "audio.obj" for name in ("a", "b")] + [root / "play.obj"]
+            raw = self.group_fixture({"_RECT_NONE": (0,), "_value": (16,)}, 20)
+            empty = ObjectWriter()
+            empty.sections.append((".text", 0x60500020, bytes(4), ["_play"], False))
+            for path in paths:
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(empty.build())
+            paths[0].write_bytes(raw)
+            base = 0x900000
+            symbols = [(".data", base, 4, "_value", "bss", "audio.obj"),
+                       (".data", base + 8, 16, "_RECT_NONE", "bss", "audio.obj"),
+                       (".data", base + 32, 4, "_next", "bss", "play.obj")]
+            layouts = {"play.obj": ((base + 24, base + 36, 12), ((base + 24, base + 32),))}
+            image = SimpleNamespace(by_name={".data": (base, 0x1000, 0, 0)})
+            files = SimpleNamespace(RETAIL=paths[0], TOTALS=paths[1])
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.block_layouts", return_value=layouts),
+                  patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span"),
+                  patch("native_bss.stage_keyboard_span", side_effect=lambda staged, *_: staged)):
+                staged = stage(paths, root, root / "out", {"symbols": symbols})
+                self.assertNotEqual(staged[0], paths[0])
+                self.assertEqual(staged[1:], paths[1:])
+                paths[1].write_bytes(raw)
+                self.assertEqual(stage(paths, root, root / "out", {"symbols": symbols}), paths)
+                paths[1].write_bytes(empty.build())
+                layouts.clear()
+                self.assertEqual(stage(paths, root, root / "out", {"symbols": symbols}), paths)
+
+    def test_rectangle_only_header_after_a_four_byte_global(self):
+        from native_bss import compiled_extent
+
+        # bfiofile2 has the volume before the rectangle on CD and after it in VC6.
+        begin = 0x900000
+        fields = {"_RECT_NONE": (0,), "_volume": (16,)}
+        raw = self.group_fixture(fields, 20)
+        rows = [(begin, 4, "_volume"), (begin + 8, 16, "_RECT_NONE")]
+        starts = [begin, begin + 8, begin + 24]
+        self.assertEqual(compiled_extent(raw, rows, starts, begin), (begin, begin + 24, 20))
+        for name in ("_RAD_90", "_other"):
+            # A lone angle or an unrelated field does not establish a rectangle block.
+            other = self.group_fixture({name: (0,), "_volume": (8,)}, 12)
+            self.assertIsNone(compiled_extent(other, [rows[0], (begin + 8, 8, name)],
+                                              [begin, begin + 8, begin + 16], begin))
+
+    def test_geometry_alignment_uses_storage_width_before_padding(self):
+        from native_bss import packed_geometry_size
+
+        for name, width in (("_RECT_NONE", 16), ("_COORD_NONE", 12), ("_CELL_CENTER_COORD", 12)):
+            with self.subTest(name=name):
+                first = (0, 4, "_value")
+                self.assertEqual(packed_geometry_size([first, (8, width, name)]), 8 + width)
+                self.assertIsNone(packed_geometry_size([first, (4, width, name)]))
+        self.assertEqual(packed_geometry_size([(0, 4, "_value"), (4, 4, "_CELL_NONE")]), 8)
+
+    def test_mixed_fields_need_one_alignment_that_explains_both_orders(self):
+        from native_bss import compiled_extent
+
+        base = 0x900000
+        for width, offset in ((12, 8), (16, 4)):
+            raw = self.group_fixture({"_first": (0,), "_field": (offset,), "_RECT_NONE": (24,)}, 40)
+            rows = [(base, 16, "_RECT_NONE"), (base + 16, width, "_field"), (base + 16 + width, 4, "_first")]
+            end = base + 20 + width
+            self.assertEqual(compiled_extent(raw, rows, [base + 40 if width == 16 else end], base),
+                             (base, end, 40))
+        # The 12-byte field needs eight-byte alignment in COFF but only
+        # four could produce the proposed placement after _first.
+        raw = self.group_fixture({"_first": (0,), "_field": (8,), "_RECT_NONE": (24,)}, 40)
+        bad = [(base, 16, "_RECT_NONE"), (base + 16, 4, "_first"), (base + 20, 12, "_field")]
+        self.assertIsNone(compiled_extent(raw, bad, [base + 32], base))
+
+    def test_shorter_block_can_end_at_a_unique_four_byte_neighbour(self):
+        from native_bss import compiled_extent, fits_before_next_block
+
+        base = 0x900000
+        raw = self.group_fixture({"_first": (0,), "_RECT_NONE": (8,)}, 24, common=("_index", 4))
+        inside = [(base, 16, "_RECT_NONE"), (base + 16, 4, "_first")]
+        rows = inside + [(base + 256, 4, "_index")]
+        end = base + 20
+        extent = compiled_extent(raw, rows, [end], base)
+        self.assertEqual(extent, (base, end, 24))
+        self.assertFalse(fits_before_next_block(extent, (), [end]))
+        for starts in ([], [end, end], [end + 1], [end + 8]):
+            self.assertIsNone(compiled_extent(raw, rows, starts, base))
+        for extra in ((base + 256, 8, "_index"), (base + 256, 4, "_other"), (end - 2, 4, "_index")):
+            self.assertIsNone(compiled_extent(raw, inside + [extra], [end], base))
+
+    def test_required_block_checks_the_typed_flag_before_deriving_its_extent(self):
+        from native_bss import complete_block
+
+        base = 0x900000
+        retail = SimpleNamespace(by_name={".data": (base, 64, 0, 0)})
+        raw = self.group_fixture({"?flag@@3_NA": (0,), "_RECT_NONE": (8,)}, 24)
+        rows = [(base, 16, "_RECT_NONE"), (base + 16, 4, "?flag@@3_NA")]
+        result = complete_block(raw, rows, "objtype.obj", {}, retail, starts=[base + 24])
+        self.assertEqual(result, self.group_fixture({"?flag@@3_NA": (16,), "_RECT_NONE": (0,)}, 24))
+        with self.assertRaises(ValueError):
+            complete_block(raw, rows, "objtype.obj", {}, retail, starts=[base + 20])
+
+    def test_mixed_geometry_packing_explains_a_shorter_or_longer_section(self):
+        from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, compiled_extent
+
+        # SpawnManagers follows the bridge height in VC6 and precedes the level height on CD.
+        # Weapons follows the slope angle in VC6 and precedes the bridge height on CD.
+        for slots, offsets, target, extra, size, span in (
+            (GEOMETRY_SLOTS, [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 152],
+             [0, 8, 24, 32, 40, 48, 56, 72, 80, 88, 96, 108, 112, 144], (128, 120), 156, 148),
+            (GEOMETRY_WITHOUT_RECT, [16, 32, 72, 8, 96, 56, 24, 0, 40, 80, 128, 48, 132],
+             [0, 8, 16, 24, 32, 40, 56, 64, 72, 80, 120, 128, 136], (104, 96), 136, 140),
+        ):
+            begin = 0x900000
+            fields = {name: (off,) for (name, _), off in zip(slots, offsets)}
+            fields["_vector"] = (extra[0],)
+            raw = self.group_fixture(fields, size)
+            rows = [(begin + off, 16 if name == "_CELL_CENTER_COORD" and span == 140 else width, name)
+                    for (name, width), off in zip(slots, target)]
+            rows.append((begin + extra[1], 24, "_vector"))
+            boundary = begin + span + 4
+            starts = sorted(va for va, _, _ in rows) + [boundary]
+            extent = compiled_extent(raw, rows[::-1], starts, begin)
+            self.assertEqual(extent, (begin, begin + span, size))
+            result = reorder(raw, {n: (a, w) for a, w, n in rows}, extent)
+            self.assertEqual(len(CoffObject(result).sections[0].data), span)
+            for bad in (rows[:-1], rows + rows[:1], [(begin, 4, "_RAD_90")] + rows[1:],
+                        rows[:-1] + [(begin + extra[1] - 4, 24, "_vector")]):
+                self.assertIsNone(compiled_extent(raw, bad, starts, begin))
+            # An extra word can equal the mapped span for Weapons. Even if
+            # the lengths match, the final gap is not valid alignment.
+            padded = self.group_fixture(fields, size + 4)
+            candidate = compiled_extent(padded, rows, starts, begin)
+            self.assertEqual(reorder(padded, {n: (a, w) for a, w, n in rows}, candidate,
+                                     keep_size=True), padded)
+            for bad in (self.group_fixture(fields, size + 8),
+                        self.group_fixture(dict(fields, _vector=(extra[0] - 4,)), size)):
+                self.assertIsNone(compiled_extent(bad, rows, starts, begin))
+            self.assertIsNone(compiled_extent(raw, rows, starts + [boundary], begin))
+
+    def test_second_empty_rectangle_must_fill_the_normal_geometry_slot(self):
+        from native_bss import GEOMETRY_SLOTS, compiled_extent
+
+        # _vanim has the header rectangle at the start, followed by ToolTips.
+        base = 0x900000
+        fields = [("_RECT_NONE", 16), ("_tips", 4), ("_RAD_90", 8), ("_SecondRectNone", 16),
+                  ("_anims", 24), ("_CELL_NONE", 4), *GEOMETRY_SLOTS[3:]]
+        offsets = [32, 72, 16, 88, 48, 76, 128, 8, 152, 112, 24, 0, 80, 136, 160, 104, 164]
+        target = [0, 16, 24, 32, 48, 72, 80, 88, 96, 104, 120, 128, 136, 144, 156, 160, 168]
+        raw = self.group_fixture({n: (o,) for (n, _), o in zip(fields, offsets)}, 168)
+        rows = [(base + o, width, n) for (n, width), o in zip(fields, target)]
+        self.assertEqual(compiled_extent(raw, rows, [base + 176], base), (base, base + 172, 168))
+        for index in (0, 3):
+            bad = rows.copy()
+            va, _, name = bad[index]
+            bad[index] = (va, 12, name)
+            self.assertIsNone(compiled_extent(raw, bad, [base + 176], base))
+        # Swapping the equal-sized rectangles preserves packing but changes their roles.
+        rows[0] = (base, 16, "_SecondRectNone")
+        rows[3] = (base + 32, 16, "_RECT_NONE")
+        self.assertIsNone(compiled_extent(raw, rows, [base + 176], base))
+
+    def test_compiled_extent_needs_matching_lengths_and_one_aligned_neighbour(self):
+        from native_bss import compiled_extent, ordinary_block
 
         begin = 0x900000
         rows = [(begin, 4, "_second"), (begin + 4, 8, "_first")]
         retail = SimpleNamespace(by_name={".data": (begin, 64, 0, 0)})
         raw = self.group_fixture({"_first": (0,), "_second": (8,)}, 12)
-        extent = exact_extent(raw, rows[::-1], [begin + 16], begin)
+        extent = compiled_extent(raw, rows[::-1], [begin + 16], begin)
         self.assertEqual(extent, (begin, begin + 12, 12))
         result = ordinary_block(raw, rows, "test.obj", extent, (), True, retail, [], [])
         self.assertEqual(result, self.group_fixture({"_first": (4,), "_second": (0,)}, 12))
         for tail in ([], [12], [14, 16], [16, 16], [24]):
-            self.assertIsNone(exact_extent(raw, rows, [begin + n for n in tail], begin))
-        self.assertIsNone(exact_extent(raw, rows, [begin + 16], begin + 4))
+            self.assertIsNone(compiled_extent(raw, rows, [begin + n for n in tail], begin))
+        self.assertIsNone(compiled_extent(raw, rows, [begin + 16], begin + 4))
         padded = self.group_fixture({"_first": (0,), "_second": (8,)}, 16)
-        self.assertIsNone(exact_extent(padded, rows, [begin + 16], begin))
+        self.assertIsNone(compiled_extent(padded, rows, [begin + 16], begin))
         damaged = bytearray(raw)
         table, = struct.unpack_from("<I", raw, 8)
         struct.pack_into("<I", damaged, table + 18, 16)
         self.assertIsNone(ordinary_block(damaged, rows, "test.obj", extent, (), True, retail, [], []))
 
-    def test_exact_extent_preserves_only_recognized_folded_sections(self):
+    def test_compiled_extent_preserves_only_recognized_folded_sections(self):
         from coffgen import set_alignment
-        from native_bss import exact_extent, ordinary_block
+        from native_bss import compiled_extent, ordinary_block
 
         begin = 0x900000
         rows = [(va, width, name) for name, (va, width) in BINDINGS.items()]
         retail = SimpleNamespace(by_name={".data": (begin, 64, 0, 0)})
         for name in ("??_C@_00A@?$AA@", "_unknown"):
             raw = set_alignment(fixture(extra_comdat=name), 1, 8)
-            extent = exact_extent(raw, rows, [begin + 8], begin)
+            extent = compiled_extent(raw, rows, [begin + 8], begin)
             self.assertEqual(extent, (begin, begin + 8, 8))
             result = ordinary_block(raw, rows, "test.obj", extent, (), True, retail, [], [])
             if name == "_unknown":
@@ -541,6 +758,52 @@ class NativeBSSTests(unittest.TestCase):
         for length in (size - 4, size - 3, size + 2):
             self.assertFalse(fits_before_next_block((begin, end, length), (), [boundary]))
         self.assertFalse(fits_before_next_block(extent, [(begin, begin + 8)], [boundary]))
+
+    def partial_stage(self, owner, raw, rows, *, extra=(), code=None):
+        if code is None:
+            code = b"".join(struct.pack("<I", va) for va, _, _ in rows)
+        image = SimpleNamespace(by_name={".data": (0x800000, 0x400000, 0, 0), ".text": (0, len(code), 0, len(code))},
+                                fill=lambda va, n: code[va:va + n])
+        symbols = [(".data", va, width, name, "bss", owner) for va, width, name in rows]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / owner
+            path.write_bytes(raw)
+            files = SimpleNamespace(RETAIL=path, TOTALS=path)
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.block_layouts", return_value={})):
+                result, = stage([path], root, root / "out", {"symbols": symbols + list(extra)})
+                return result.read_bytes()
+
+    def test_interior_word_needs_two_packings_and_unoccupied_storage(self):
+        from native_bss import GEOMETRY_SLOTS
+
+        base = 0x900000
+        left, right = "?left@@3HA", "?right@@3HA"
+        fields = {}
+        rows = []
+        offset = 0
+        for name, width in (*GEOMETRY_SLOTS, (left, 4), (right, 4)):
+            fields[name] = (offset,)
+            rows.append((base + offset + (4 if name == right else 0), width, name))
+            offset += width
+        raw = self.group_fixture(fields, offset)
+        word = base + offset - 4
+        bindings = {n: (va, w) for va, w, n in rows}
+        expected = reorder(raw, bindings, (base, base + offset + 4, offset), ((word, word + 4),))
+        self.assertNotEqual(expected, raw)
+        code = b"".join(struct.pack("<I", va) for va, _, _ in rows)
+        self.assertEqual(self.partial_stage("sample.obj", raw, rows), expected)
+        for bad in (code[4:], code[:-4], code + struct.pack("<I", word + 1)):
+            self.assertEqual(self.partial_stage("sample.obj", raw, rows, code=bad), raw)
+        for kind in ("global", "bss"):
+            clash = (".data", word + 2, 1, "_occupied", kind, "other.obj")
+            self.assertEqual(self.partial_stage("sample.obj", raw, rows, extra=[clash]), raw)
+        for bad in (rows[:-1], rows[:-1] + [(word + 8, 4, right)],
+                    rows[:-1] + [(word + 4, 2, right)]):
+            self.assertEqual(self.partial_stage("sample.obj", raw, bad), raw)
+        short = self.group_fixture(fields, offset + 4)
+        self.assertEqual(self.partial_stage("sample.obj", short, rows), short)
 
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
         from native_bss import block_layouts, complete_block
@@ -567,21 +830,23 @@ class NativeBSSTests(unittest.TestCase):
         ]
         rows = [(0x008A0868 + off, size, n) for n, _, off, size in fields]
         raw = self.dialog_object(fields, 192)
-        result = complete_block(raw, rows, "dropship.obj", block_layouts())
+        result = self.partial_stage("dropship.obj", raw, rows)
+        self.assertEqual(self.partial_stage("dropship.obj", raw, rows, code=b""), raw)
         obj = CoffObject(result)
         expected = {n: off for n, _, off, _ in fields}
         self.assertEqual({s.name: s.value for s in obj.symbols if s.name in expected}, expected)
         self.assertEqual(len(obj.sections[0].data), 188)
         # With DSurface present, preserve both VC6 length fields and move only the symbols.
         starts = [va for va, _, _ in rows] + [0x008A0928]
-        retained = complete_block(raw, rows, "dropship.obj", block_layouts(), starts=starts)
+        retail = SimpleNamespace(by_name={".data": (0x800000, 0x400000, 0, 0)})
+        retained = complete_block(raw, rows, "dropship.obj", block_layouts(), retail, starts=starts)
         self.assertEqual(retained, self.dialog_object(list(expected.items()), 192))
         for index in (1, 7):
             overlapping = rows.copy()
             address, _, name = rows[index]
             overlapping[index] = (address, 80, name)
             with self.assertRaises(ValueError):
-                complete_block(raw, overlapping, "dropship.obj", block_layouts())
+                complete_block(raw, overlapping, "dropship.obj", block_layouts(), retail, starts=starts)
 
     def test_dialog_overlap_requires_both_ninth_entry_stores(self):
         from native_bss import verify_dialog_stores
@@ -703,7 +968,6 @@ class NativeBSSTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "data").mkdir()
-            (root / "data/native_bss_extents.csv").touch()
             (root / "data/native_bss_unnamed.csv").write_text(
                 "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
                 "sample.obj,0x900000,0x900010,8,0x900000:0x900008\n", encoding="ascii")
@@ -753,7 +1017,6 @@ class NativeBSSTests(unittest.TestCase):
             root = Path(tmp)
             for name in ("data", "wpaudio", "vqalib"):
                 (root / name).mkdir()
-            (root / "data/native_bss_extents.csv").touch()
             (root / "data/native_bss_unnamed.csv").write_text(
                 "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
                 "wpaudio/audio.obj,0x900000,0x900010,8,0x900004:0x90000C\n",
@@ -785,9 +1048,8 @@ class NativeBSSTests(unittest.TestCase):
             obj = root / "auddev.obj"
             obj.write_bytes(fixture())
             (root / "data").mkdir()
-            (root / "data/native_bss_unnamed.csv").touch()
-            extent = root / "data/native_bss_extents.csv"
-            extent.write_text("object,retail_begin,retail_end,compiled_size\nauddev.obj,0x900000,0x900008,8\n")
+            extent = root / "data/native_bss_unnamed.csv"
+            extent.write_text("object,retail_begin,retail_end,compiled_size,unnamed_spans\nauddev.obj,0x900000,0x900008,8,\n")
             files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
             symbols = [(".data", va, size, name, "bss", obj.name) for name, (va, size) in BINDINGS.items()]
             image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
@@ -841,7 +1103,6 @@ class PairedExtentsTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "data").mkdir()
-            (root / "data/native_bss_extents.csv").touch()
             (root / "data/native_bss_unnamed.csv").write_text(
                 "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
                 "tactical.obj,0x900000,0x900010,8,0x900004:0x90000C\n", encoding="ascii")
