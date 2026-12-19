@@ -215,6 +215,62 @@ class LinkDiagTests(unittest.TestCase):
             self.assertEqual(positions, sorted(positions))
             self.assertNotIn("LIBCMT.LIB", args)
 
+    def test_manifest_roots_and_crt_order_with_and_without_ref(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp).resolve()
+            layout = out / "layout.json"
+            layout.write_text('{"schema": 1}')
+            for opt, commons, order in ((None, b"commons", "address"), ("REF", b"commons", "callbacks"),
+                                        ("NOREF", b"commons", None), ("NOREF", None, "callbacks"),
+                                        (None, None, "callbacks")):
+                with (self.subTest(opt=opt, commons=commons), patch.object(link_diag.paths, "WORK", out),
+                      patch.object(link_diag.paths, "LIBDIR", out),
+                      patch.object(link_diag.paths, "dxguid_override", return_value=None),
+                      patch.object(link_diag, "stage_retail_inputs", return_value=[]),
+                      patch.object(link_diag, "stage_retail_data", return_value=([], [])),
+                      patch.object(link_diag, "project_rows", return_value=[]),
+                      patch.object(link_diag, "manifest_includes", return_value=['"/INCLUDE:_game"']),
+                      patch("native_crt_common.common_definitions", return_value=commons),
+                      patch("native_bss.retained_atl_bss", return_value=("_atl",)),
+                      patch("native_crt.stage", return_value=([], [])) as crt,
+                      patch("native_crt.retained_symbols", return_value=[]) as roots):
+                    (out / "native-crt").mkdir(exist_ok=True)
+                    flags = ["--retail-order", "--retail-imports", "--keep-manifest", "--crt-layout", str(layout)]
+                    if opt:
+                        flags.extend(["--opt", opt])
+                    args, = self.strict_rsp(out, flags)
+                    self.assertEqual('"/INCLUDE:_atl"' in args, opt != "NOREF")
+                    self.assertIn('"/INCLUDE:_game"', args)
+                    self.assertEqual(crt.call_args.kwargs["order_bss"], commons is not None)
+                    self.assertEqual(crt.call_args.kwargs["root_order"], order)
+                    self.assertEqual('"/INCLUDE:_setlocale"' in args, order is None)
+                    if order is not None:
+                        staged = [out / "slots.obj"]
+                        if commons is not None:
+                            staged.append(out / "native-crt/commons.obj")
+                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={})
+                    else:
+                        roots.assert_not_called()
+
+    def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            uuid, dx = root / "UUID.LIB", root / "DXGUID.LIB"
+            uuid.touch()
+            dx.touch()
+            with (patch.object(link_diag.paths, "LIBDIR", root),
+                  patch.object(link_diag.paths, "dxguid_override", return_value=None) as override,
+                  patch("hybrid.Retail"), patch("native_sdk_guids.stage") as stage):
+                stage.return_value = (uuid, dx)
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((uuid, dx), True))
+                staged = root / "out" / uuid.name, root / "out" / dx.name
+                stage.return_value = staged
+                self.assertEqual(link_diag.sdk_libraries(root, True, True), (staged, False))
+                stage.return_value = (dx,)
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((), False))
+                override.return_value = dx
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((dx,), False))
+
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):
             with self.subTest(flag=flag), patch("sys.stderr"), self.assertRaises(SystemExit):

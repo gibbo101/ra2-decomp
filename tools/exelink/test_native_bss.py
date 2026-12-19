@@ -325,6 +325,28 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(block_entries(raw, inside + [(0x00887738, 4, WIDE_EMPTY)], extent), [])
         self.assertEqual(block_entries(raw, inside + [(0x00887734, 8, WIDE_EMPTY)], extent), [])
 
+    def test_atl_roots_require_the_complete_selectany_group_and_exact_gap(self):
+        from native_bss import retained_atl_bss
+
+        create = "?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA"
+        libid = "?m_libid@CComModule@ATL@@2U_GUID@@A"
+        module = "?_pModule@ATL@@3PAVCComModule@1@A"
+        labels = {create: 4, libid: 16, module: 4}
+        before = (".data", 0x900004, 4, "_last", "bss", "init.obj")
+        after = (".data", 0x90001C, 4, module, "bss", "init.obj")
+        placement = {"symbols": [after, before]}
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "init.obj"
+            path.write_bytes(fixture(extra_comdat=labels))
+            self.assertEqual(retained_atl_bss([path], placement), (create, libid))
+            self.assertEqual(retained_atl_bss([path, path], placement), ())
+            self.assertEqual(retained_atl_bss([path], None), ())
+            moved = (".data", 0x900020, *after[2:])
+            self.assertEqual(retained_atl_bss([path], {"symbols": [before, moved]}), ())
+            for bad in ({create: 4, module: 4}, {**labels, libid: 12}, {libid: 16, create: 4, module: 4}):
+                path.write_bytes(fixture(extra_comdat=bad))
+                self.assertEqual(retained_atl_bss([path], placement), ())
+
     def test_audited_block_leaves_both_literal_widths_or_the_atl_triplet_intact(self):
         extent = (0x900000, 0x900008, 8)
         literals = {"??_C@_00A@?$AA@": 1, "??_C@_11A@?$AA?$AA@": 2}

@@ -43,32 +43,6 @@ class NativeCrtTests(unittest.TestCase):
             expected[start:end] = set_section_names(archive[start:end], {1: name})
         self.assertEqual(staged.read_bytes(), bytes(expected))
 
-    def test_bss_tail_requires_the_retail_pointer_and_its_local_relocation(self):
-        from coffgen import ObjectWriter, REL_DIR32, REL_REL32
-        from native_crt import order_bss_tail
-
-        def member(kind=REL_DIR32, target="_table", size=12):
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0300080, bytes(size), ["_table"], False))
-            writer.add_code_comdat(["_f"], 16, fill=0, relocs=[(5, target, kind)])
-            return writer.build()
-
-        def checked(body, base=0x7DAE9F, target=0xB78580):
-            def read(site, width):
-                self.assertEqual((site, width), (0x7DAEA4, 4))
-                return target.to_bytes(4, "little")
-
-            return order_bss_tail(body, "crtmbox.obj", 0, {2: base}, read)
-
-        self.assertEqual(checked(member()), {1: ".bss$00"})
-        for raw in (member(REL_REL32), member(target="_f"), member(size=8)):
-            with self.assertRaisesRegex(ValueError, "CRT BSS"):
-                checked(raw)
-        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
-            checked(member(), base=0x7DAEA0)
-        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
-            checked(member(), target=0xB78584)
-
     def test_retained_bss_reconciles_local_and_external_pointers(self):
         from coff import Reloc, Section, Symbol, REL_DIR32, REL_REL32, STORAGE_EXTERNAL
         from native_crt_bss import section_bases
@@ -116,6 +90,18 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no unique"):
             order_blocks(blocks, anchors, "orphan", 0x1000, 0x1014)
 
+    def test_retained_bss_keeps_the_plain_prefix_before_setlocal(self):
+        from native_crt_bss import ordered_suffix
+
+        order = [("libcmt.lib", i, 2) for i in range(9)] + [("comsupp.lib", 1, 3)]
+        locale = order[8]
+        suffix = ordered_suffix(order, locale, keep_manifest=False)
+        self.assertEqual(suffix, {"libcmt.lib": {8: {2: ".bss$08"}}, "comsupp.lib": {1: {3: ".bss$09"}}})
+        full = ordered_suffix(order, locale, keep_manifest=True)
+        self.assertEqual(len(full["libcmt.lib"]), 9)
+        self.assertEqual(full["libcmt.lib"][0], {2: ".bss$00"})
+        self.assertEqual(ordered_suffix(order, None, keep_manifest=False), full)
+
     def test_crt_commons_have_no_file_payload_and_keep_their_alignment(self):
         from coff import CoffObject
         from native_crt_common import common_definitions, zero_fill
@@ -155,6 +141,44 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "payload differs"):
             stage_writable(body, "copy.obj", [block], {}, lambda _, size: bytes(size))
 
+    def test_writable_prefix_follows_archive_extraction(self):
+        from native_crt import writable_blocks
+
+        path = Path(__file__).resolve().parents[2] / "data/native_crt_writable.csv"
+        for common, keep, count, first in ((True, False, 11, "wincrt0.obj"), (True, True, 2, "pow.obj"),
+                                           (False, False, 0, "typinfo.obj"), (False, True, 0, "typinfo.obj")):
+            with self.subTest(common=common, keep=keep):
+                layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=common,
+                                         keep_manifest=keep)
+                blocks = sorted((b for lib in layout.values() for b in lib.values()), key=lambda b: b.address)
+                self.assertEqual(len(blocks), 55)
+                self.assertEqual(blocks[count].member, first)
+                self.assertEqual([b.member for b in blocks if b.align_plain],
+                                 ["fpinit.obj"] if common and keep else [])
+                for index, block in enumerate(blocks):
+                    expected = ".data" if index < count else f".data${index:02x}"
+                    self.assertEqual(block.subsection, expected)
+
+    def test_plain_fpinit_can_keep_its_name_and_gain_alignment(self):
+        body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
+        block = WritableBlock("fpinit.obj", 1, 0x1010, 4, 0x1008, 16, ".data", align_plain=True)
+        names = {}
+        changed = stage_writable(body, "fpinit.obj", [block], names, lambda *_: b"abcd")
+        self.assertEqual(names, {})
+        self.assertEqual(section_alignment(changed, 1), 16)
+        self.assertEqual(changed[:56] + changed[60:], body[:56] + body[60:])
+
+    def test_plain_writable_block_is_verified_without_realigning_it(self):
+        body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
+        block = WritableBlock("copy.obj", 1, 0x1010, 4, 0x1008, 16, ".data")
+        names = {}
+        self.assertEqual(stage_writable(body, "copy.obj", [block], names, lambda *_: b"abcd"), body)
+        self.assertEqual(names, {})
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            stage_writable(body, "copy.obj", [block], {}, lambda *_: b"FAIL")
+        with self.assertRaisesRegex(ValueError, "spacing"):
+            stage_writable(body, "copy.obj", [block._replace(address=0x1020)], {}, lambda *_: b"abcd")
+
     def test_runtime_alignment_requires_the_original_int3_fill(self):
         rows = [
             {"addr": "0x100A", "len": 23, "symbols": [["_abort", 0]]},
@@ -178,8 +202,51 @@ class NativeCrtTests(unittest.TestCase):
                      symbols=[[symbol, 0]]) for i, (member, symbol) in enumerate(names)]
         layout = dict(schema=1, tail_start="0x1000", unnamed_thunks=0, sections=rows, thunks=[])
         self.assertEqual(retained_symbols(layout, []), sorted(symbol for _, symbol in names))
-        self.assertEqual(retained_symbols(layout, [], order_callbacks=True),
+        self.assertEqual(retained_symbols(layout, [], order="callbacks"),
                          ["___onexitinit", "_atexit", "___initstdio", "__rmtmp", "___initconin", "___termcon"])
+
+    def test_address_order_merges_retained_thunks_and_sections(self):
+        from native_crt import retained_symbols
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, _, _ = fixture(root)
+            program = root / "native-program-thunks.obj"
+            program.write_bytes(thunk_object([["_Program@0"]]))
+            layout["sections"].append(dict(addr="0x1002", symbols=[["_alias", 6], ["_Z", 1]]))
+            self.assertEqual(retained_symbols(layout, [program], order="address"),
+                             ["_Program@0", "_First@0", "_Z", "_Second@0", "_f"])
+            layout["thunks"].pop(0)
+            with self.assertRaisesRegex(ValueError, "missing from retail layout"):
+                retained_symbols(layout, [program], order="address")
+
+    def test_data_only_members_precede_the_next_code_member(self):
+        from native_crt import retained_symbols
+        from native_crt_bss import data_only_roots
+
+        a, b, c = [("libcmt.lib", index, 1) for index in range(3)]
+        exports = {a: "_first", b: "_second"}
+        before = data_only_roots([a, (*a[:2], 2), b, c], {c[:2]: "_f"}, exports)
+        self.assertEqual(before, {"_f": ["_first", "_second"]})
+        with tempfile.TemporaryDirectory() as tmp:
+            layout, _, _ = fixture(Path(tmp))
+            self.assertEqual(retained_symbols(layout, [], order="address", before=before),
+                             ["_First@0", "_Second@0", "_first", "_second", "_f"])
+            with self.assertRaisesRegex(ValueError, "missing CRT data anchor"):
+                retained_symbols(layout, [], order="address", before={"_missing": ["_first"]})
+        with self.assertRaisesRegex(ValueError, "missing following"):
+            data_only_roots([a, b], {}, exports)
+        with self.assertRaisesRegex(ValueError, "missing CRT data-only export"):
+            data_only_roots([a, c], {c[:2]: "_f"}, {})
+
+    def test_address_order_places_writable_data_through_comraise(self):
+        from native_crt import writable_blocks
+
+        path = Path(__file__).resolve().parents[2] / "data/native_crt_writable.csv"
+        layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=True, address_order=True)
+        blocks = sorted((b for lib in layout.values() for b in lib.values()), key=lambda b: b.address)
+        self.assertEqual([b for b in blocks if b.subsection == ".data"], blocks[:53])
+        self.assertEqual([b.member for b in blocks[52:]], ["comraise.obj", "getch.obj", "initcon.obj"])
 
     def test_noref_roots_require_the_verified_crt_members(self):
         startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",

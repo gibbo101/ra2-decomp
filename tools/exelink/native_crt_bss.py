@@ -56,8 +56,38 @@ def section_bases(blocks, exports, pointers, read_retail):
     return bases, sites
 
 
-def retained_sections(runtime, rows, writable, read_retail):
+def data_only_roots(order, anchors, exports):
+    """Request each data-only member just before its next code-bearing neighbour."""
+    before = defaultdict(list)
+    pending = []
+    seen = set()
+    for key in order:
+        member = key[:2]
+        if member in seen:
+            continue
+        seen.add(member)
+        if member in anchors:
+            if pending:
+                before[anchors[member]].extend(pending)
+                pending = []
+        elif key in exports:
+            pending.append(exports[key])
+        else:
+            raise ValueError("missing CRT data-only export")
+    if pending:
+        raise ValueError("missing following CRT code member")
+    return before
+
+
+def retained_sections(runtime, rows, writable, read_retail, *, keep_manifest=False, address_order=False):
     """Resolve local and cross-member pointers without changing any archive payload."""
+    anchors = {}
+    if address_order:
+        for row in sorted(rows, key=lambda r: int(r["addr"], 16)):
+            if row["symbols"]:
+                key = row["library"].casefold(), row["member_index"]
+                anchors.setdefault(key, min(row["symbols"], key=lambda item: item[1])[0])
+    data_exports = {}
     sources = defaultdict(dict)
     for row in rows:
         sources[row["library"].casefold(), row["member_index"]][row["section"]] = int(row["addr"], 16)
@@ -66,7 +96,7 @@ def retained_sections(runtime, rows, writable, read_retail):
             sources[library, index][number] = block.address
 
     blocks, exports, pointers = {}, {}, []
-    unreferenced = None
+    unreferenced = locale = None
     for path in runtime:
         lib = path.name.casefold()
         if lib not in ("libcmt.lib", "comsupp.lib"):
@@ -80,6 +110,11 @@ def retained_sections(runtime, rows, writable, read_retail):
                 continue
             body = archive[begin:end]
             obj = CoffObject(body)
+            if address_order and (lib, index) not in anchors:
+                # The first exported symbol suffices to extract the entire member.
+                for symbol in sorted(obj.symbols, key=lambda s: (s.value, s.name)):
+                    if symbol.storage == STORAGE_EXTERNAL and symbol.section > 0:
+                        data_exports.setdefault((lib, index, symbol.section), symbol.name)
             for sec in obj.sections:
                 if sec.name != ".bss" or not sec.data:
                     continue
@@ -88,6 +123,8 @@ def retained_sections(runtime, rows, writable, read_retail):
                 key = lib, index, sec.number
                 blocks[key] = len(sec.data), section_alignment(body, sec.number)
                 definitions = [s for s in obj.symbols if s.section == sec.number and s.name != ".bss"]
+                if lib == "libcmt.lib" and stem == "setlocal.obj":
+                    locale = key
                 if stem == "rmtmp.obj":
                     if (blocks[key] != (4, 4)
                             or [(s.name, s.value) for s in definitions] != [("__old_pfxlen", 0)]):
@@ -110,7 +147,23 @@ def retained_sections(runtime, rows, writable, read_retail):
     if len(sites) != 409 or len(blocks) != 41 or unreferenced is None:
         raise ValueError("incomplete retained CRT BSS")
     order = order_blocks(blocks, bases, unreferenced, START, END)
+    if address_order:
+        initialized = sorted(((lib, index, section) for lib, records in writable.items()
+                              for index, section in records), key=lambda k: sources[k[:2]][k[2]])
+        before = data_only_roots(order, anchors, data_exports)
+        for anchor, names in data_only_roots(initialized, anchors, data_exports).items():
+            before[anchor].extend(names)
+        return {}, before
+    return ordered_suffix(order, locale, keep_manifest=keep_manifest), {}
+
+
+def ordered_suffix(order, locale, *, keep_manifest):
+    """Keep plain .bss up to the first member pulled out of CD order."""
+    # With /OPT:NOREF, /INCLUDE:_setlocale pulls setlocal.obj ahead of
+    # fpinit.obj. The eight earlier CD blocks already link in order.
+    # --keep-manifest adds other roots that change archive extraction.
+    first = 0 if keep_manifest or locale is None else order.index(locale)
     result = defaultdict(lambda: defaultdict(dict))
-    for rank, (library, member, number) in enumerate(order):
+    for rank, (library, member, number) in enumerate(order[first:], first):
         result[library][member][number] = f".bss${rank:02x}"
     return result
