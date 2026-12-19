@@ -41,11 +41,23 @@ MMX_KEYS = ("_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular
             "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3")
 
 
-def mmx_order(catalogue):
-    """LINK 6 supplies one leading underscore for these C symbols."""
-    # LINK appends the sole remaining MMX contribution after the ordered prefix.
+def mmx_order(catalogue, inputs):
+    """Order only the prefix before the longest suffix already in LINK input order."""
     keys = sorted(MMX_KEYS, key=lambda key: catalogue[key]["address"])
-    return [key[1:] for key in keys[:-1]]
+    positions = {}
+    for index, data in enumerate(inputs):
+        for _, name, offset, section, storage, _ in read_symbols(data):
+            if name in keys and section > 0 and storage == CLASS_EXTERNAL and offset == 0:
+                if name in positions:
+                    raise ValueError(f"duplicate MMX contribution for {name}")
+                positions[name] = (index, section)
+    if missing := set(keys) - positions.keys():
+        raise ValueError(f"missing MMX contribution for {min(missing)}")
+    # LINK appends all unlisted contributions in object and section order.
+    count = len(keys) - 1
+    while count and positions[keys[count - 1]] < positions[keys[count]]:
+        count -= 1
+    return [key[1:] for key in keys[:count]]  # LINK supplies the leading underscore.
 
 
 def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b""):
@@ -179,9 +191,9 @@ def stage(objects, objdir, out, rows):
     retail = Retail(paths.RETAIL) if paths.RETAIL.is_file() else None
     order = []
     alignments = TAIL_ALIGNMENT
-    if (retail is not None and objdir / "src/winasm.obj" in selected
-            and objdir / "src/ra2asm/winasm.obj" in selected):
-        order = mmx_order(catalogue)
+    archive = objdir / "src/winasm.obj"
+    have_mmx = retail is not None and archive in selected and objdir / "src/ra2asm/winasm.obj" in selected
+    if have_mmx:
         alignments += (("_Draw_Voxel_Regular_Normals_ASM", None), ("_Draw_Voxel_Regular_UNUSED_ASM", None),
                        ("__Int3", 16), ("_Asm_Interpolate", None))
     if retail is not None:
@@ -200,7 +212,6 @@ def stage(objects, objdir, out, rows):
             data = staged[path] if path in staged else path.read_bytes()
             staged[path] = align_code(data, entry, row["address"], alignment, retail.fill, code_size, assembler_fill)
 
-    archive = objdir / "src/winasm.obj"
     outputs = {}
     for path, data in staged.items():
         target = out / "ordered-asm" / path.relative_to(objdir)
@@ -210,4 +221,6 @@ def stage(objects, objdir, out, rows):
     ordered = [outputs.get(path, path) for path in objects]
     if retail is not None and archive in outputs:
         ordered = move_line_buffers(ordered, outputs[archive], out, retail.fill, rows)
+    if have_mmx:
+        order = mmx_order(catalogue, (p.read_bytes() for p in ordered if p.name == "winasm.obj"))
     return ordered, order

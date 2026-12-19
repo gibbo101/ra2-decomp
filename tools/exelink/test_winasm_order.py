@@ -11,16 +11,28 @@ from winasm_order import align_code, mmx_order
 
 
 class WinasmOrderTests(unittest.TestCase):
-    def test_link_order_leaves_the_last_mmx_contribution_to_link(self):
+    def test_link_order_keeps_the_longest_ordered_mmx_suffix(self):
         keys = ["_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular_Normals_ASM",
                 "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3"]
         catalogue = {keys[i]: {"address": i * 64} for i in reversed(range(len(keys)))}
         catalogue["_Asm_Interpolate"] = {"address": 321}
-        self.assertEqual(mmx_order(catalogue), [
-            "Adjust_Color_565", "MMX_Brighten_Color_565", "Draw_Voxel_Regular_Normals_ASM",
-            "Draw_Voxel_Regular_UNUSED_ASM"])
-        catalogue["__Int3"]["address"] = 160
-        self.assertEqual(mmx_order(catalogue)[-1], "_Int3")
+
+        def group(*indices):
+            writer = ObjectWriter()
+            for index in indices:
+                writer.add_code_comdat([keys[index]], 16)
+            return writer.build()
+
+        prefix = ["Adjust_Color_565", "MMX_Brighten_Color_565", "Draw_Voxel_Regular_Normals_ASM"]
+        self.assertEqual(mmx_order(catalogue, [group(0, 1, 3, 4), group(2)]), prefix)
+        # Older incremental builds split Int3 before the unused voxel code.
+        self.assertEqual(mmx_order(catalogue, [group(0, 1, 4, 3), group(2)]),
+                         prefix + ["Draw_Voxel_Regular_UNUSED_ASM"])
+        self.assertEqual(mmx_order(catalogue, [group(0, 1), group(2, 3, 4)]), [])
+        with self.assertRaisesRegex(ValueError, "missing MMX"):
+            mmx_order(catalogue, [group(0, 1, 3, 4)])
+        with self.assertRaisesRegex(ValueError, "duplicate MMX"):
+            mmx_order(catalogue, [group(0, 1, 3, 4), group(2, 3)])
 
     def test_keeps_split_alignment_and_checks_code(self):
         raw = set_alignment(comdatize(grouped_object(b"\xc3"))[0], 2, 8)
