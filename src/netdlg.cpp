@@ -221,7 +221,7 @@ unsigned int Compute_Name_CRC_W(wchar_t *name)
 	unsigned int i;
 
 	wcscpy(buf, name);
-	_wcsupr(buf);
+	wcsupr(buf);
 
 	for (i = 0; i < wcslen(buf); i++) {
 		Add_CRC(&crc, (unsigned int)buf[i]);

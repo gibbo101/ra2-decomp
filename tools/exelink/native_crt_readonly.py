@@ -44,7 +44,7 @@ def readonly_blocks(path, read_retail, *, root_order=None, common_layout=False, 
     blocks = defaultdict(lambda: defaultdict(list))
     groups = []
     identities = set()
-    # With NOREF data roots, even initcon follows COMSUPP naturally.
+    # In a complete NOREF link, initcon follows COMSUPP naturally.
     # Keep the separate RTTI run starting at .rdata$s.
     keep_manifest = root_order in ("name", "callbacks")
     plain = ()
@@ -52,7 +52,7 @@ def readonly_blocks(path, read_retail, *, root_order=None, common_layout=False, 
         first_grouped = ".rdata$1" if keep_manifest else ".rdata$4"
         if root_order == "address":
             first_grouped = ".rdata$R"
-        elif root_order == "members":
+        elif root_order == "natural":
             first_grouped = ".rdata$s"
         plain = GROUPS[:GROUPS.index(first_grouped)]
     cursor, end = START, END

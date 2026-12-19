@@ -8577,9 +8577,9 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			if (result != CB_ERR) {
 				OwnerDraw::WinNode *item = (OwnerDraw::WinNode *)result;
 				if (message == 0x4B9 || message == 0x4BF) {
-					found_it = (_wcsicmp((wchar_t const *)lparam, item->text) == 0);
+					found_it = (wcsicmp((wchar_t const *)lparam, item->text) == 0);
 				} else {
-					found_it = (_wcsnicmp((wchar_t const *)lparam, item->text, wcslen((wchar_t const *)lparam)) == 0);
+					found_it = (wcsnicmp((wchar_t const *)lparam, item->text, wcslen((wchar_t const *)lparam)) == 0);
 				}
 				result = i;
 			}
@@ -8988,9 +8988,9 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				if (result != -1) {
 					WinNode * node = (WinNode *)result;
 					if (message == WM_USER + 197 || message == WM_USER + 202) {
-						found = (_wcsicmp((wchar_t *)lparam, node->text) == 0);
+						found = (wcsicmp((wchar_t *)lparam, node->text) == 0);
 					} else {
-						found = (_wcsnicmp((wchar_t *)lparam, node->text, wcslen((wchar_t *)lparam)) == 0);
+						found = (wcsnicmp((wchar_t *)lparam, node->text, wcslen((wchar_t *)lparam)) == 0);
 					}
 					result = index;
 				}

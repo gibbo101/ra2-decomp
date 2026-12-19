@@ -79,25 +79,9 @@ def data_only_roots(order, anchors, exports):
     return before
 
 
-def member_roots(anchors, before):
-    """Request one symbol per code member through COMSUPP, leaving later LIBCMT dependencies to LINK."""
-    roots = {}
-    seen_comsupp = False
-    for (lib, _), name in anchors.items():
-        if lib == "comsupp.lib":
-            seen_comsupp = True
-        elif seen_comsupp:
-            # Rooting the console routines pulls them into the first LIBCMT scan.
-            break
-        roots[name] = before.get(name, [])
-    if not seen_comsupp or before.keys() - roots.keys():
-        raise ValueError("incomplete CRT data root order")
-    return roots
-
-
 def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
     """Resolve local and cross-member pointers without changing any archive payload."""
-    address_order = root_order in ("address", "members")
+    address_order = root_order == "address"
     anchors = {}
     if address_order:
         for row in sorted(rows, key=lambda r: int(r["addr"], 16)):
@@ -164,14 +148,14 @@ def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
     if len(sites) != 409 or len(blocks) != 41 or unreferenced is None:
         raise ValueError("incomplete retained CRT BSS")
     order = order_blocks(blocks, bases, unreferenced, START, END)
+    if root_order == "natural":
+        return {}, {}
     if address_order:
         initialized = sorted(((lib, index, section) for lib, records in writable.items()
                               for index, section in records), key=lambda k: sources[k[:2]][k[2]])
         before = data_only_roots(order, anchors, data_exports)
         for anchor, names in data_only_roots(initialized, anchors, data_exports).items():
             before[anchor].extend(names)
-        if root_order == "members":
-            return {}, member_roots(anchors, before)
         return {}, before
     return ordered_suffix(order, locale, keep_manifest=root_order in ("name", "callbacks")), {}
 

@@ -1126,7 +1126,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
 			Point2D const missing(0xFFFF, 0xFFFF);
 			for (index = 0; index < MaxNumberOccupants; index++) {
 				strcpy(key, "MuzzleFlash");
-				_itoa(index, number, 10);
+				itoa(index, number, 10);
 				MuzzleFlash[index] = ArtINI.Get_Point(GraphicName, strcat(key, number), Point2D(0xFFFF, 0xFFFF));
 				if (MuzzleFlash[index] == missing) {
 					MuzzleFlash[index] = Point2D(0, 0);
@@ -1134,7 +1134,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
 			}
 			for (index = 0; index < 8; index++) {
 				strcpy(key, "DamageFireOffset");
-				_itoa(index, number, 10);
+				itoa(index, number, 10);
 				DamageFireOffset[index] =
 					ArtINI.Get_Point(GraphicName, strcat(key, number), Point2D(0xFFFF, 0xFFFF));
 				if (DamageFireOffset[index] == missing) {

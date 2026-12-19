@@ -361,7 +361,7 @@ SessionClass::SessionClass(void) :
 void SessionClass::Load_Call_Wait_Strings(void)
 {
 	for (int i = 0; i < CALL_WAIT_STRINGS_NUM; i++) {
-		CallWaitStrings.Add(_wcsdup(StringTable::LoadString(CallWaitStringIDs[i], NULL, "D:\\ra2mdpost\\Session.CPP", 593)));
+		CallWaitStrings.Add(wcsdup(StringTable::LoadString(CallWaitStringIDs[i], NULL, "D:\\ra2mdpost\\Session.CPP", 593)));
 	}
 }
 
@@ -673,7 +673,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 		tokenptr = strtok(buf, "|");
 		if (tokenptr) {
 			FUN_00735060(phone->Name, tokenptr, -1);
-			_wcsupr(phone->Name);
+			wcsupr(phone->Name);
 		} else {
 			phone->Name[0] = 0;
 		}
