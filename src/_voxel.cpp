@@ -13,8 +13,8 @@
 
 bool UseVoxelCache;
 Vector3 VoxelShadowLightVector;
-float VoxelLightAngle;
-Vector3 VoxelLightSource;
+float VoxelLightYAngle;
+Vector3 VoxelLightRay;
 float VoxelCameraAngle;
 Matrix3D VoxelCameraMatrix;
 StaticBufferClass VoxelStaticBuffer(4000000);

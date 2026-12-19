@@ -1265,7 +1265,7 @@ address,name,symbol,evidence
 0x007ED798,MapGeneratorClass::Get_Angle_Score::_angle_weight,_?_angle_weight@?1??Get_Angle_Score@MapGeneratorClass@@QAENABVCell@@0N@Z@4NB,Angle-difference weight read by Get_Angle_Score at 0x005A1190 + 0xC2.
 0x007ED7B0,MapGeneratorClass::Create_Tiberium::_distance_scale,src/mapgen.cpp::_?_distance_scale@?CH@??Create_Tiberium@MapGeneratorClass@@QAEXXZ@4NB,The 8-byte Tiberian Sun local constant matches the double read at 0x005A23A0 + 0x45D.
 0x00818858,_GUID_0000010c_0000_0000_c000_000000000046,,IPersist IID: native 16 bytes 0c01000000000000c000000000000046 agree with 24 annotated COFF references in 11 modules.
-0x0088746C,VoxelLightAngle,?VoxelLightAngle@@3MA,Set_Voxel_Light_Angle at 0x00754C00 + 0x13.
+0x0088746C,VoxelLightYAngle,?VoxelLightYAngle@@3MA,Inferred name. The setter rotates the light vector about Y. Set_Voxel_Light_Angle at 0x00754C00 + 0x13.
 0x00B43188,SlopeQuaternions,?SlopeQuaternions@@3PAVQuaternion@@A,Get_Slope_Transition_Matrix at 0x00755A40 + 0x20; Get_Slope_Transition_Matrix at 0x00755A40 + 0x2A.
 0x00B432D8,LightDirectionVectors,?LightDirectionVectors@@3PAVVector3@@A,Apply_Light_Transform at 0x00755B30 + 0x48; Apply_Light_Transform at 0x00755B30 + 0x58.
 0x00B43F10,ScreenSlopeMatrices,?ScreenSlopeMatrices@@3PAVMatrix3D@@A,Get_Screen_Slope_Matrix at 0x00755990 + 0xA; Get_Screen_Slope_Transition_Matrix at 0x007559D0 + 0x17.
@@ -1619,7 +1619,7 @@ address,name,symbol,evidence
 0x007ED358,IID_ILocomotion,_IID_ILocomotion,8 references across 8 translation units agree on this base
 0x00822410,_GUID_820f501c_4f39_11d2_9b70_00104b972fe8,__GUID_820f501c_4f39_11d2_9b70_00104b972fe8,Its 16 initial bytes in src/fly.cpp equal the exe's here; 8 references in 7 matched functions agree
 0x0089DDC0,CloakingSurface,?CloakingSurface@@3PAVBSurface@@A,7 references across 2 translation units agree on this base
-0x00887470,VoxelLightSource,?VoxelLightSource@@3VVector3@@A,7 references across 4 translation units agree on this base
+0x00887470,VoxelLightRay,?VoxelLightRay@@3VVector3@@A,Inferred name for the rotated light direction passed to Precalculate_Light. 7 references across 4 translation units agree on this base
 0x0089E414,CDFileClass::CurrentCDDrive,?CurrentCDDrive@CDFileClass@@0HA,7 references across 3 translation units agree on this base
 0x00ABC2C8,IsometricTileTypeClass::DestroyableCliffs,?DestroyableCliffs@IsometricTileTypeClass@@2W4IsometricTileType@@A,7 references across 3 translation units agree on this base
 0x008B3E8C,GadgetClass::LastList,?LastList@GadgetClass@@1PAV1@A,7 references across 2 translation units agree on this base

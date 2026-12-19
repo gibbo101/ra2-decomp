@@ -92,10 +92,10 @@ Matrix3D Get_Isometric_View_Matrix(void)
 void Set_Voxel_Light_Angle(float angle)
 {
 	Matrix3D mtx(true);
-	VoxelLightAngle = angle;
+	VoxelLightYAngle = angle;
 	mtx.Rotate_Y(angle);
-	VoxelLightSource = mtx * Vector3(-0.707106f, -0.707106f, 0);
-	VoxelShadowLightVector = Vector3(-6 * VoxelLightSource.X, 0, 0);
+	VoxelLightRay = mtx * Vector3(-0.707106f, -0.707106f, 0);
+	VoxelShadowLightVector = Vector3(-6 * VoxelLightRay.X, 0, 0);
 }
 
 // FUNCTION: GAMEMD 0x00754CB0
@@ -181,7 +181,7 @@ void Init_Voxel_Matrices(void)
 
 		tilt_vec = Vector3::Cross_Product(LightDirectionVectors[i], Vector3(0, 0, 1));
 
-		Matrix3D tilt_matrix(tilt_vec, VoxelLightAngle);
+		Matrix3D tilt_matrix(tilt_vec, VoxelLightYAngle);
 		direction_vec = tilt_matrix * direction_vec;
 	}
 
