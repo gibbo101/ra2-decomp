@@ -228,9 +228,11 @@ The default object and checker profiles keep their existing flags.
   placement map, `--opt NOREF` and the DirectX 6.1 SDK override.
 - Rebuild `src/ra2asm/winasm.asm` in cached object directories. Its explicit
   MMX segment avoids the empty, 16-byte-aligned `.text` MASM creates with
-  `.model`. The VQA split still needs 16-byte alignment, applied with the
-  other assembly contributions. LINK can now take VQA followed by WinASM
-  without padding the first import jump.
+  `.model`. For adjacent archived `.text` contributions, the staging pass
+  raises alignment to 16 only when the assembled alignment falls short,
+  the next paragraph matches the mapped start and the entire gap is INT3
+  padding. This also covers splits within a single object, including VQA.
+  LINK can take VQA followed by WinASM without padding the first import jump.
 - The archived WinASM MMX segment contains six routines that YR replaces.
   Assembly retirement already splits the segment on both sides of that run.
   Python stages the surviving sections as two inputs around the rebuilt voxel
