@@ -56,7 +56,7 @@ def section_bases(blocks, exports, pointers, read_retail):
     return bases, sites
 
 
-def retained_sections(runtime, rows, writable, read_retail):
+def retained_sections(runtime, rows, writable, read_retail, *, keep_manifest=False):
     """Resolve local and cross-member pointers without changing any archive payload."""
     sources = defaultdict(dict)
     for row in rows:
@@ -66,7 +66,7 @@ def retained_sections(runtime, rows, writable, read_retail):
             sources[library, index][number] = block.address
 
     blocks, exports, pointers = {}, {}, []
-    unreferenced = None
+    unreferenced = locale = None
     for path in runtime:
         lib = path.name.casefold()
         if lib not in ("libcmt.lib", "comsupp.lib"):
@@ -88,6 +88,8 @@ def retained_sections(runtime, rows, writable, read_retail):
                 key = lib, index, sec.number
                 blocks[key] = len(sec.data), section_alignment(body, sec.number)
                 definitions = [s for s in obj.symbols if s.section == sec.number and s.name != ".bss"]
+                if lib == "libcmt.lib" and stem == "setlocal.obj":
+                    locale = key
                 if stem == "rmtmp.obj":
                     if (blocks[key] != (4, 4)
                             or [(s.name, s.value) for s in definitions] != [("__old_pfxlen", 0)]):
@@ -110,7 +112,16 @@ def retained_sections(runtime, rows, writable, read_retail):
     if len(sites) != 409 or len(blocks) != 41 or unreferenced is None:
         raise ValueError("incomplete retained CRT BSS")
     order = order_blocks(blocks, bases, unreferenced, START, END)
+    return ordered_suffix(order, locale, keep_manifest=keep_manifest)
+
+
+def ordered_suffix(order, locale, *, keep_manifest):
+    """Keep plain .bss up to the first member pulled out of CD order."""
+    # With /OPT:NOREF, /INCLUDE:_setlocale pulls setlocal.obj ahead of
+    # fpinit.obj. The eight earlier CD blocks already link in order.
+    # --keep-manifest adds other roots that change archive extraction.
+    first = 0 if keep_manifest or locale is None else order.index(locale)
     result = defaultdict(lambda: defaultdict(dict))
-    for rank, (library, member, number) in enumerate(order):
+    for rank, (library, member, number) in enumerate(order[first:], first):
         result[library][member][number] = f".bss${rank:02x}"
     return result

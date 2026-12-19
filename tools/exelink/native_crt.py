@@ -278,7 +278,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             [staged_program if path == program else path for path in imports])
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False, retained_bss=False):
+          order_bss=False, retained_bss=False, keep_manifest=False):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -314,7 +314,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
 
         if not order_bss or not writable:
             raise ValueError("retained CRT BSS requires the COMMON and writable layouts")
-        retained = retained_sections(runtime, sections, writable, read_retail)
+        retained = retained_sections(runtime, sections, writable, read_retail, keep_manifest=keep_manifest)
     return ([stage_runtime(path, directory, sections, labels, alignments,
                            order_bss=order_bss and not retained_bss,
                            retained=retained.get(path.name.casefold(), ()),

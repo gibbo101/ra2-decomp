@@ -215,6 +215,25 @@ class LinkDiagTests(unittest.TestCase):
             self.assertEqual(positions, sorted(positions))
             self.assertNotIn("LIBCMT.LIB", args)
 
+    def test_manifest_roots_keep_retail_callback_order_with_and_without_ref(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            layout = out / "layout.json"
+            layout.write_text('{"schema": 1}')
+            for opt in ("REF", "NOREF"):
+                with (self.subTest(opt=opt), patch.object(link_diag.paths, "WORK", out),
+                      patch.object(link_diag.paths, "LIBDIR", out),
+                      patch.object(link_diag.paths, "dxguid_override", return_value=None),
+                      patch.object(link_diag, "stage_retail_inputs", return_value=[]),
+                      patch.object(link_diag, "stage_retail_data", return_value=([], [])),
+                      patch.object(link_diag, "project_rows", return_value=[]),
+                      patch("native_crt.stage", return_value=([], [])) as crt,
+                      patch("native_crt.retained_symbols", return_value=[]) as roots):
+                    self.strict_rsp(out, ["--retail-order", "--retail-imports", "--keep-manifest",
+                                          "--crt-layout", str(layout), "--opt", opt])
+                    self.assertTrue(crt.call_args.kwargs["keep_manifest"])
+                    roots.assert_called_once_with({"schema": 1}, [out / "slots.obj"], order_callbacks=True)
+
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):
             with self.subTest(flag=flag), patch("sys.stderr"), self.assertRaises(SystemExit):

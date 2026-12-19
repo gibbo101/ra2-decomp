@@ -116,6 +116,18 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no unique"):
             order_blocks(blocks, anchors, "orphan", 0x1000, 0x1014)
 
+    def test_retained_bss_keeps_the_plain_prefix_before_setlocal(self):
+        from native_crt_bss import ordered_suffix
+
+        order = [("libcmt.lib", i, 2) for i in range(9)] + [("comsupp.lib", 1, 3)]
+        locale = order[8]
+        suffix = ordered_suffix(order, locale, keep_manifest=False)
+        self.assertEqual(suffix, {"libcmt.lib": {8: {2: ".bss$08"}}, "comsupp.lib": {1: {3: ".bss$09"}}})
+        full = ordered_suffix(order, locale, keep_manifest=True)
+        self.assertEqual(len(full["libcmt.lib"]), 9)
+        self.assertEqual(full["libcmt.lib"][0], {2: ".bss$00"})
+        self.assertEqual(ordered_suffix(order, None, keep_manifest=False), full)
+
     def test_crt_commons_have_no_file_payload_and_keep_their_alignment(self):
         from coff import CoffObject
         from native_crt_common import common_definitions, zero_fill
