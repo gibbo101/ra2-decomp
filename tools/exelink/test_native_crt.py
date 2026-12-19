@@ -102,33 +102,14 @@ class NativeCrtTests(unittest.TestCase):
         self.assertEqual(full["libcmt.lib"][0], {2: ".bss$00"})
         self.assertEqual(ordered_suffix(order, None, keep_manifest=False), full)
 
-    def test_noref_selects_data_callbacks_and_alignment(self):
-        from coff import CoffObject
-        from coffgen import ObjectWriter
-        from native_crt_bss import contributes_data
-
-        for name, flags, payload, selected in [
-                (".text", 0x60500020, b"\xc3", False),
-                (".data", 0xC0300040, b"", False),
-                (".data", 0xC0500040, b"", True),
-                (".bss", 0xC0300080, bytes(4), True),
-                (".CRT$XCU", 0x40300040, bytes(4), True),
-                (".rdata$r", 0x40300040, b"X", True),
-                (".debug$S", 0x42100040, b"X", False)]:
-            with self.subTest(section=name, flags=flags):
-                writer = ObjectWriter()
-                writer.sections.append((name, flags, payload, [], False))
-                raw = writer.build()
-                self.assertEqual(contributes_data(raw, CoffObject(raw)), selected)
-
     def test_noref_retains_data_only_members_before_their_anchors(self):
         from native_crt import retained_symbols
 
         before = {"_z": ["_first", "_second"], "_a": []}
-        self.assertEqual(retained_symbols({}, [], order="data", before=before),
+        self.assertEqual(retained_symbols({}, [], order="members", before=before),
                          ["_first", "_second", "_z", "_a"])
         with self.assertRaisesRegex(ValueError, "missing CRT data roots"):
-            retained_symbols({}, [], order="data", before={})
+            retained_symbols({}, [], order="members", before={})
 
     def test_crt_commons_have_no_file_payload_and_keep_their_alignment(self):
         from coff import CoffObject
@@ -227,6 +208,27 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "spacing"):
             stage_writable(body, "copy.obj", [block._replace(address=0x1020)], {}, lambda *_: b"abcd")
 
+    def test_archive_code_order_preserves_plain_prefix_and_late_member_order(self):
+        from native_crt import archive_code_order
+
+        rows = [dict(addr=hex(i), library=library, member_index=member, section=section)
+                for i, (library, member, section) in enumerate([
+                    ("LIBCMT.LIB", 8, 1), ("LIBCMT.LIB", 8, 3),
+                    ("COMSUPP.LIB", 2, 3), ("COMSUPP.LIB", 1, 2),
+                    ("LIBCMT.LIB", 7, 2), ("LIBCMT.LIB", 7, 4), ("LIBCMT.LIB", 5, 1)])]
+        labels = {i: f".text${i}" for i in range(len(rows))}
+        archive_code_order(rows[::-1], labels, 2)
+        self.assertEqual(list(labels.values()),
+                         [".text", ".text", ".text$2", ".text$2", ".text$4", ".text$4", ".text$6"])
+        with self.assertRaisesRegex(ValueError, "before COMSUPP"):
+            archive_code_order(rows, labels, 3)
+        rows[-1]["member_index"] = 8
+        with self.assertRaisesRegex(ValueError, "member order"):
+            archive_code_order(rows, labels, 2)
+        rows[-1]["member_index"] = 7
+        with self.assertRaisesRegex(ValueError, "member order"):
+            archive_code_order(rows, labels, 2)
+
     def test_runtime_alignment_requires_the_original_int3_fill(self):
         rows = [
             {"addr": "0x100A", "len": 23, "symbols": [["_abort", 0]]},
@@ -296,19 +298,18 @@ class NativeCrtTests(unittest.TestCase):
         self.assertEqual([b for b in blocks if b.subsection == ".data"], blocks[:53])
         self.assertEqual([b.member for b in blocks[52:]], ["comraise.obj", "getch.obj", "initcon.obj"])
 
-        layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=True, root_order="data")
+        layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=True, root_order="members")
         self.assertEqual({b.subsection for lib in layout.values() for b in lib.values()}, {".data"})
 
     def test_noref_defers_the_second_libcmt_scan(self):
-        from native_crt_bss import data_order_roots
+        from native_crt_bss import member_roots
 
         anchors = {("libcmt.lib", 1): "_code", ("libcmt.lib", 2): "_anchor",
                    ("comsupp.lib", 1): "_com", ("libcmt.lib", 3): "_late"}
-        contributors = {"_com", "_late"}
-        roots = data_order_roots(anchors, contributors, {"_anchor": ["_data"]})
-        self.assertEqual(list(roots.items()), [("_anchor", ["_data"]), ("_com", [])])
+        roots = member_roots(anchors, {"_anchor": ["_data"]})
+        self.assertEqual(list(roots.items()), [("_code", []), ("_anchor", ["_data"]), ("_com", [])])
         with self.assertRaisesRegex(ValueError, "incomplete CRT data root order"):
-            data_order_roots(anchors, contributors, {"_late": ["_data"]})
+            member_roots(anchors, {"_late": ["_data"]})
 
     def test_noref_roots_require_the_verified_crt_members(self):
         startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",

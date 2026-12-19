@@ -480,11 +480,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         if crt_layout is not None:
             _, thunks, _ = native_crt.subsection_order(layout)
             archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
-        group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
-        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
-                                                 IMPORT_LIBS + ["binkw32.lib"], catalog,
-                                                 program_section=native_crt.PROGRAM_TAIL if group_tail else ".text",
-                                                 archive_sections=archive_sections)
+        root_order = None
         if crt_layout is not None:
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
@@ -493,27 +489,34 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement) if retail_order else None
             options = {flag for flag in flags if flag.startswith("/OPT:")}
             noref = "/OPT:NOREF" in options and "/OPT:REF" not in options
-            root_order = None
             if commons is not None and options == {"/OPT:NOREF"}:
-                # LINK retains the code. Only request the CRT members needed for data order.
-                root_order = "data"
+                # LINK retains the code. Request each archive member once.
+                root_order = "members"
             elif keep and (commons is None or not noref):
                 # Ordering roots changes the representative chosen by identical
                 # COMDAT folding. Use CD order only with a complete, non-folding link.
                 root_order = "callbacks" if retail_order else "name"
                 if commons is not None and options == {"/OPT:REF", "/OPT:NOICF"}:
                     root_order = "address"
+        group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
+        plain_tail = group_tail and root_order in ("address", "members")
+        program_section = native_crt.PROGRAM_TAIL if group_tail and not plain_tail else ".text"
+        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
+                                                 IMPORT_LIBS + ["binkw32.lib"], catalog,
+                                                 program_section=program_section,
+                                                 archive_sections=archive_sections)
+        if crt_layout is not None:
             data_roots = {}
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
                                                        root_order=root_order, data_roots=data_roots,
-                                                       direct_sdk=direct_sdk,
+                                                       direct_sdk=direct_sdk, plain_tail=plain_tail,
                                                        writable_layout=writable, readonly_layout=readonly)
             if group_tail:
                 objects = native_crt.stage_program_tail(
-                    layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
-            if commons is not None and root_order not in ("address", "data"):
+                    layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL, plain=plain_tail)
+            if commons is not None and root_order not in ("address", "members"):
                 common_obj = out / "native-crt" / "commons.obj"
                 common_obj.write_bytes(zero_fill(commons))
                 staged = [*staged, common_obj]

@@ -138,7 +138,7 @@ class NativeImportTests(unittest.TestCase):
             self.assertEqual((reloc.offset, reloc.type, obj.by_index[reloc.symbol].name),
                              (2, REL_DIR32, "__native_iat_" + name))
 
-    def test_program_tail_only_renames_the_assembly_section(self):
+    def test_program_tail_uses_plain_code_or_a_shared_fallback_group(self):
         from coffgen import ObjectWriter, set_section_names
         from native_crt import PROGRAM_TAIL, stage_program_tail
 
@@ -165,6 +165,21 @@ class NativeImportTests(unittest.TestCase):
             program.write_bytes(thunk_object([("_First",)]))
             with self.assertRaisesRegex(ValueError, "program import run"):
                 stage_program_tail(*args)
+
+            winasm = root / "ra2asm/winasm.obj"
+            winasm.parent.mkdir()
+            empty = ObjectWriter()
+            empty.sections.append((".text", 0x60500020, b"", [], False))
+            winasm.write_bytes(empty.build())
+            args[1].append(winasm)
+            first, staged = stage_program_tail(*args, plain=True)
+            self.assertEqual(first, winasm)
+            self.assertEqual(CoffObject(staged.read_bytes()).sections[0].name, ".text")
+            self.assertEqual(section_alignment(staged.read_bytes(), 1), 16)
+            self.assertEqual(section_alignment(assembly.read_bytes(), 1), 2)
+            winasm.write_bytes(assembly.read_bytes())
+            with self.assertRaisesRegex(ValueError, "plain WinASM code"):
+                stage_program_tail(*args, plain=True)
 
     def test_recorded_ordinal_jump_resolves_to_its_decorated_name(self):
         code = b"\xff\x25" + struct.pack("<I", 0x400000 + LAYOUT[0].iat_rva + 4)

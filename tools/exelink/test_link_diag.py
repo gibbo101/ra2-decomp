@@ -225,7 +225,7 @@ class LinkDiagTests(unittest.TestCase):
             layout = out / "layout.json"
             layout.write_text('{"schema": 1}')
             for opt, commons, order in ((None, b"commons", "address"), ("REF", b"commons", "callbacks"),
-                                        ("NOREF", b"commons", "data"), ("NOREF", None, "callbacks"),
+                                        ("NOREF", b"commons", "members"), ("NOREF", None, "callbacks"),
                                         (None, None, "callbacks")):
                 with (self.subTest(opt=opt, commons=commons), patch.object(link_diag.paths, "WORK", out),
                       patch.object(link_diag.paths, "LIBDIR", out),
