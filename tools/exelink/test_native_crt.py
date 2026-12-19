@@ -140,8 +140,28 @@ class NativeCrtTests(unittest.TestCase):
             root = Path(tmp)
             layout, runtime, imports = fixture(root)
             after_runtime, after_imports = stage(layout, runtime, imports, root / "ordered")
-            self.check_archive(runtime[0], after_runtime[0], [".text$02", ".text$lz"])
+            self.check_archive(runtime[0], after_runtime[0], [".text$02", ".text"])
             self.check_archive(imports[0], after_imports[0], [".text$00"])
+
+    def test_unmapped_code_keeps_its_subsection_and_untouched_library(self):
+        from coffgen import ObjectWriter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, runtime, imports = fixture(root)
+            writer = ObjectWriter()
+            writer.add_code_comdat(["_f"], 1)
+            writer.add_code_comdat(["_other"], 2, section=".text$x")
+            member = layout["sections"][0]
+            member["comdat"] = True
+            runtime[0].write_bytes(write_archive(member["member"], [(writer.build(), ["_f", "_other"])]))
+            other = root / "LIBCPMT.LIB"
+            other.write_bytes(write_archive("unused.obj", [(obj_with_text(b"\xc3"), ["_f"])]))
+            ordered = root / "ordered"
+            staged, _ = stage(layout, [*runtime, other], imports, ordered)
+            self.check_archive(runtime[0], staged[0], [".text$02"])
+            self.assertEqual(staged[1], other)
+            self.assertFalse((ordered / other.name).exists())
 
     def test_writable_order_keeps_payload_and_checks_the_retail_bytes(self):
         body = _coff([(".data", DATA_RW4, b"abcd", [])], [])

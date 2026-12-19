@@ -17,7 +17,6 @@ from native_crt_readonly import readonly_blocks, stage_readonly
 GROUPS = tuple(f".text${major}{minor}" for major, minor in
                product("0123456789abcdefghijk", "0123456789abcdefghijklmnopqrstuvwxyz"))
 PROGRAM_TAIL = ".text$0"
-UNPLACED = ".text$lz"
 
 
 def subsection_order(layout):
@@ -44,6 +43,8 @@ def write_archive(source, destination, edit):
         if len(body) != end - start:
             raise ValueError(f"{source.name}({name}): reordered archive member changed size")
         data[start:end] = body
+    if data == original:
+        return source
     destination.write_bytes(data)
     return destination
 
@@ -179,8 +180,10 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
     retained = dict(retained)
     readonly_by_member = dict(readonly)
     def order_member(index, name, body):
-        code = {section["index"]: section for section in code_sections(body)}
-        names = dict.fromkeys(code, UNPLACED)
+        # Only the catalogued contributions need a LINK subgroup. Leave
+        # unselected code in its original section, even in a mixed member.
+        code = {s["index"]: s for s in code_sections(body)} if index in members else {}
+        names = {}
         names.update(retained.pop(index, {}))
         if (order := tail.pop(PureWindowsPath(name).name.casefold(), None)) is not None:
             addresses = {row["section"]: int(row["addr"], 16) for row in members.get(index, ())}
@@ -202,7 +205,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
             body = stage_writable(body, name, blocks, names, read_retail)
         if blocks := readonly_by_member.pop(index, ()):
             body = stage_readonly(body, name, blocks, names, read_retail)
-        return set_section_names(body, names)
+        return set_section_names(body, names) if names else body
 
     staged = write_archive(archive, directory / archive.name, order_member)
     if members or writable_by_member or readonly_by_member or tail or retained:
