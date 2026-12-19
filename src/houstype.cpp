@@ -6,19 +6,19 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "globals.h"
+#include "house.hh"
 #include "rect.h"
 #include "vector.h"
-#include "house.hh"
 #include "findmake.h"
 #include "geometry.h"
 #include "comtypes.h"
 #include "coord.h"
+#include "swizzle.h"
 #include "houstype.h"
 #include "ccini.h"
 #include "crc.h"
 #include "side.h"
 #include "sun.h"
-#include "swizzle.h"
 #include "tracker.h"
 #include <cmath>
 
