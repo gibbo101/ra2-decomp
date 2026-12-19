@@ -240,6 +240,25 @@ class LinkDiagTests(unittest.TestCase):
                     roots.assert_called_once_with({"schema": 1}, [out / "slots.obj", out / "native-crt/commons.obj"],
                                                   order_callbacks=True)
 
+    def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            uuid, dx = root / "UUID.LIB", root / "DXGUID.LIB"
+            uuid.touch()
+            dx.touch()
+            with (patch.object(link_diag.paths, "LIBDIR", root),
+                  patch.object(link_diag.paths, "dxguid_override", return_value=None) as override,
+                  patch("hybrid.Retail"), patch("native_sdk_guids.stage") as stage):
+                stage.return_value = (uuid, dx)
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((uuid, dx), True))
+                staged = root / "out" / uuid.name, root / "out" / dx.name
+                stage.return_value = staged
+                self.assertEqual(link_diag.sdk_libraries(root, True, True), (staged, False))
+                stage.return_value = (dx,)
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((), False))
+                override.return_value = dx
+                self.assertEqual(link_diag.sdk_libraries(root, True, False), ((dx,), False))
+
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):
             with self.subTest(flag=flag), patch("sys.stderr"), self.assertRaises(SystemExit):

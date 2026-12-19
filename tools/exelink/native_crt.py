@@ -251,7 +251,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             [staged_program if path == program else path for path in imports])
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False, keep_manifest=False):
+          order_bss=False, keep_manifest=False, direct_sdk=False):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -280,7 +280,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         if read_retail is None:
             raise ValueError("CRT read-only order requires the retail executable")
         readonly = readonly_blocks(readonly_layout, read_retail, keep_manifest=keep_manifest,
-                                   common_layout=order_bss)
+                                   common_layout=order_bss, direct_sdk=direct_sdk)
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
     retained = {}

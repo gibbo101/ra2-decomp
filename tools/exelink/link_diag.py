@@ -416,6 +416,23 @@ def stage_retail_data(objects, objdir, out, placement):
     return winasm_order.stage(objects, objdir, out, rows)
 
 
+def sdk_libraries(out, retail_crt, keep):
+    """Return the explicit SDK inputs and whether the GUIDs stay in plain .rdata."""
+    override = paths.dxguid_override()
+    dxguid = override or paths.LIBDIR / "DXGUID.LIB"
+    uuid = paths.LIBDIR / "UUID.LIB"
+    if retail_crt and uuid.is_file() and dxguid.is_file():
+        from hybrid import Retail
+        import native_sdk_guids
+
+        archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill,
+                                          keep_manifest=keep)
+        if len(archives) == 2:
+            return archives, archives == (uuid, dxguid)
+    # Keep implicit SDK search unless an override was explicitly requested.
+    return ((override,) if override else ()), False
+
+
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
              debug=False, retail_imports=False, crt_layout=None, placement=None):
     vc6, env = toolenv()
@@ -450,6 +467,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             order_file = out / "winasm.order"
             order_file.write_text("\n".join(order) + "\n", encoding="ascii")
             lines.append(f'"/ORDER:@{wine_path(order_file)}"')
+    sdk, direct_sdk = sdk_libraries(out, retail_order and crt_layout is not None, keep)
     runtime = TOOL_LIBS
     staged = []
     if retail_imports:
@@ -468,7 +486,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
-                                                       keep_manifest=keep,
+                                                       keep_manifest=keep, direct_sdk=direct_sdk,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
@@ -477,8 +495,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 common_obj = out / "native-crt" / "commons.obj"
                 common_obj.write_bytes(commons)
                 staged = [*staged, common_obj]
-                # Under NOREF, setlocal.obj's staged COMMON counters do not pull in its code.
-                if "/OPT:NOREF" in flags:
+                # The manifest already roots _setlocale. Staged COMMON counters alone do not.
+                if not keep and "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
             if keep:
                 roots = native_crt.retained_symbols(layout, staged, order_callbacks=retail_order)
@@ -494,24 +512,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
     lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
-    dxguid = paths.dxguid_override()
-    override = dxguid is not None
-    if not override and retail_order and crt_layout is not None:
-        dxguid = paths.LIBDIR / "DXGUID.LIB"
-    if dxguid is not None and (override or dxguid.is_file()):
-        archives = (dxguid,)
-        if retail_order and crt_layout is not None:
-            from hybrid import Retail
-            import native_sdk_guids
-
-            uuid = paths.LIBDIR / "UUID.LIB"
-            if uuid.is_file():
-                archives = native_sdk_guids.stage(uuid, dxguid, out / "native-sdk", Retail(paths.RETAIL).fill,
-                                                  keep_manifest=keep)
-        # Without an override, preserve the implicit library search unless
-        # both the SDK and system archive passed the layout checks.
-        if override or len(archives) == 2:
-            runtime = [*(f'"{wine_path(path)}"' for path in archives), *runtime]
+    runtime = [*(f'"{wine_path(path)}"' for path in sdk), *runtime]
     lines += imports + runtime if retail_order else runtime + imports
     rsp.write_text("\r\n".join(lines) + "\r\n", encoding="latin-1")
     proc = subprocess.run(["wine", str(paths.BIN / "LINK.EXE"), "@" + wine_path(rsp)],

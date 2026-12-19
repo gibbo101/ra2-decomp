@@ -37,13 +37,17 @@ def check_end(cursor, end):
         raise ValueError("incomplete CRT read-only layout")
 
 
-def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=False):
+def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=False, direct_sdk=False):
     """Read the complete retail run, verifying member order and alignment gaps."""
     with path.open(newline="", encoding="ascii") as source:
         rows = list(csv.DictReader(source))
     blocks = defaultdict(lambda: defaultdict(list))
     groups = []
     identities = set()
+    # Direct SDK GUIDs end at START. With the COMMON layout LINK then
+    # extracts typinfo, rtti, strftime and wincrt0 in CD order. Manifest
+    # roots change that order after typinfo. Staged GUIDs must sort first.
+    plain = GROUPS[:1 if keep_manifest else 4] if direct_sdk and common_layout else ()
     cursor, end = START, END
     for row in rows:
         address, size = int(row["address"], 16), int(row["size"])
@@ -78,6 +82,9 @@ def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=Fal
         if prior and (row["member"].casefold() != prior[-1].member
                       or same_group and number <= prior[-1].section):
             raise ValueError("invalid CRT read-only section order")
+        if subsection in plain:
+            subsection = ".rdata"
+            alignment = compiled
         # LINK already extracts the RTTI members in CD order without the
         # manifest. With its extra roots, only typinfo can stay in .rdata$r.
         if address >= RTTI_START and (not keep_manifest or subsection == ".rdata$s"):

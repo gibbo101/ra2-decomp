@@ -32,6 +32,27 @@ class NativeCrtReadonlyTests(unittest.TestCase):
         self.assertEqual(len(result), len(raw))
         self.assertEqual(result[:56] + result[60:], raw[:56] + raw[60:])
 
+    def test_plain_readonly_prefix_requires_direct_sdk_and_common_layout(self):
+        source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
+        for direct, common, keep, count in ((True, True, False, 56), (True, True, True, 1),
+                                            (False, True, False, 0), (True, False, False, 0)):
+            with self.subTest(direct=direct, common=common, keep=keep):
+                layout = readonly_blocks(source, lambda _, size: bytes(size), direct_sdk=direct,
+                                         common_layout=common, keep_manifest=keep)
+                blocks = sorted((b for lib in layout.values() for group in lib.values() for b in group),
+                                key=lambda b: b.address)
+                self.assertEqual([b for b in blocks if b.subsection == ".rdata"], blocks[:count])
+                self.assertEqual(blocks[0].alignment, 4 if count else 16)
+
+    def test_plain_readonly_block_still_checks_the_archive(self):
+        block = BLOCK._replace(subsection=".rdata", alignment=BLOCK.compiled_alignment)
+        names = {}
+        raw = fixture()
+        self.assertEqual(stage_readonly(raw, MEMBER, [block], names, lambda *_: RETAIL), raw)
+        self.assertEqual(names, {})
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            stage_readonly(raw, MEMBER, [block], {}, lambda *_: bytes(8))
+
     def test_rejects_different_compiled_data_or_renamed_target(self):
         for raw in (fixture(bytes(4)+b"FAIL"), fixture(target="_other")):
             with self.assertRaisesRegex(ValueError, "unexpected CRT read-only relocations|payload differs"):
