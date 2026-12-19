@@ -1,7 +1,4 @@
 object,retail_begin,retail_end,compiled_size
 vox.obj,0x00B1D3B8,0x00B1D4DC,272
-isotype.obj,0x00AA0738,0x00ABC560,114208
-netshare.obj,0x00AC0278,0x00AC11D0,3952
-_vanim.obj,0x00887358,0x00887404,168
 winstub.obj,0x00B730B0,0x00B73574,1220
 dropship.obj,0x008A0868,0x008A0924,192

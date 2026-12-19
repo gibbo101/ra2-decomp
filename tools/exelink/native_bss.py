@@ -136,7 +136,7 @@ GEOMETRY_SLOTS = (
 
 
 # Separate the object widths from the trailing alignment counted in placement.
-GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12)
+GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12, _SecondRectNone=16)
 GEOMETRY_PADDED = {"_CELL_NONE", "_COORD_NONE", "_CELL_CENTER_COORD"}
 
 
@@ -551,9 +551,14 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None):
         return begin, end, size
 
     # Resizing requires a known set of fields in both orders.
-    # Require the entire sequence and verify every field in both orders.
     geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
-    expected = GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT
+    expected = [n for n, _ in (GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT)]
+    # _vanim defines a second empty Rect at the usual position after RAD_90.
+    # Its header rectangle leads the block. Check both widths in the packer.
+    if "_SecondRectNone" in geometry:
+        if slots[0][2] != "_RECT_NONE":
+            return None
+        expected = ["_RECT_NONE", "_RAD_90", "_SecondRectNone", *expected[2:]]
     if len(geometry) == len(slots) and (not literal_tail or len(geometry) == 1):
         return None
     if not geometry:
@@ -563,7 +568,7 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None):
         if any(not ((w == 24 and "@@3V?$DynamicVectorClass@PA" in n) or (w == 4 and "@@3PA" in n))
                for _, w, n in slots):
             return None
-    elif geometry not in (["_RECT_NONE"], [n for n, _ in expected]):
+    elif geometry not in (["_RECT_NONE"], expected):
         return None
     definitions = [s for s in obj.symbols if s.section == block.number and s.name != ".bss"]
     offsets = {normal_name(s.name): s.value for s in definitions}
