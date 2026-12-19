@@ -124,8 +124,8 @@ def independent_bss(raw, obj, sections):
     return {}
 
 
-# Geometry-only modules share one sequence of CD slots, widths including alignment after
-# Cell and Coord. The last height ends at +124; in VC6 hash order the same span is 128 bytes.
+# Relative CD order. In geometry-only blocks these widths include the alignment
+# after Cell and Coord. Other modules may place globals between the constants.
 GEOMETRY_SLOTS = (
     ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
     ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
@@ -135,25 +135,52 @@ GEOMETRY_SLOTS = (
 )
 
 
+# Some modules include the geometry constants without rect.h's rectangle.
+GEOMETRY_WITHOUT_RECT = tuple(slot for slot in GEOMETRY_SLOTS if slot[0] != "_RECT_NONE")
+
+
 def geometry_extent(entries, starts):
     """Recognize the complete geometry block at its verified placement."""
-    if len(entries) != len(GEOMETRY_SLOTS):
+    if len(entries) < len(GEOMETRY_WITHOUT_RECT):
         return None
     slots = sorted(entries)
-    begin = cursor = slots[0][0]
-    if begin % 8:
+    begin = slots[0][0]
+    end = slots[-1][0] + slots[-1][1]
+    if begin % 8 or end % 8 != 4:
         return None
-    for entry, (name, width) in zip(slots, GEOMETRY_SLOTS):
-        if entry != (cursor, width, name):
+    i = bisect_left(starts, end)
+    if i == len(starts) or (i + 1 < len(starts) and starts[i + 1] == starts[i]):
+        return None
+
+    if len(slots) <= len(GEOMETRY_SLOTS):
+        expected = GEOMETRY_SLOTS
+        if len(slots) == len(GEOMETRY_WITHOUT_RECT):
+            # The 13 constants occupy 108 bytes. Accept only a full 112-byte
+            # contribution, never a resize into a following literal.
+            if starts[i] != end + 4:
+                return None
+            expected = GEOMETRY_WITHOUT_RECT
+        cursor = begin
+        for entry, (name, width) in zip(slots, expected):
+            if entry != (cursor, width, name):
+                return None
+            cursor += width
+        if starts[i] not in (end, end + 4):
             return None
-        cursor += width
-    # The four tight neighbours leave no room for VC6's trailing word.
-    # Keep both COFF size fields when the next block starts at +128.
-    i = bisect_left(starts, cursor)
-    if (i == len(starts) or starts[i] not in (cursor, begin + 128)
-            or (i + 1 < len(starts) and starts[i + 1] == starts[i])):
-        return None
-    return (begin, cursor, 128), starts[i] == begin + 128
+    else:
+        # Mixed blocks qualify only in place. reorder checks both dense
+        # layouts and requires the COFF length to reach this exact boundary.
+        widths = dict(GEOMETRY_SLOTS)
+        geometry = [(va, w, n) for va, w, n in slots if n in widths]
+        if starts[i] != end + 4 or [n for _, _, n in geometry] != list(widths):
+            return None
+        # Placement may count the alignment word following a Cell or Coord.
+        variable = {"_CELL_NONE": (4, 8), "_COORD_NONE": (12, 16), "_CELL_CENTER_COORD": (12, 16)}
+        for va, width, name in geometry:
+            alignment = 8 if widths[name] == 8 and name != "_CELL_NONE" else 4
+            if va % alignment or width not in variable.get(name, (widths[name],)):
+                return None
+    return (begin, end, end + 4 - begin), starts[i] == end + 4
 
 
 def block_start(bindings, reserved):
@@ -166,9 +193,14 @@ def block_start(bindings, reserved):
 
 def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_image=None):
     """Move verified BSS definitions, resizing only when all extent evidence agrees."""
+    return checked_reorder(raw, bindings, extent, reserved, keep_size=keep_size, dialog_image=dialog_image) or raw
+
+
+def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, dialog_image=None):
+    """Return None for an invalid input and the original bytes for a verified layout already in order."""
     machine, _, _, _, _, optional = struct.unpack_from("<HHIIIH", raw)
     if machine != I386 or optional:
-        return raw
+        return None
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data
                 and (not reserved or not s.flags & SCN_LNK_COMDAT)]
@@ -176,29 +208,29 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_
     if separate:
         folded = [s for s in sections if s.flags & SCN_LNK_COMDAT]
         if not independent_bss(raw, obj, folded):
-            return raw
+            return None
         sections = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
     if len(sections) != 1 or any(s.flags & SCN_LNK_NRELOC_OVFL for s in obj.sections):
-        return raw
+        return None
     section, = sections
     header = 20 + 40 * (section.number - 1)
     size, raw_ptr = struct.unpack_from("<II", raw, header + 16)
     if (not section.flags & UNINITIALIZED_DATA or section.flags & SCN_LNK_COMDAT
             or raw_ptr or section.relocs):
-        return raw
+        return None
     definitions = [s for s in obj.symbols if s.section == section.number and s.name != ".bss"]
     names = {normal_name(s.name): s for s in definitions}
     if (len(names) != len(definitions) or names.keys() != bindings.keys()
             or any(s.storage not in (CLASS_STATIC, STORAGE_EXTERNAL) or s.type != 0 for s in definitions)):
-        return raw
+        return None
     section_symbols = [i for i, name, value, sec, storage, aux in read_symbols(raw)
                        if sec == section.number and name == ".bss" and value == 0
                        and storage == CLASS_STATIC and aux == 1]
     if len(section_symbols) != 1:
-        return raw
+        return None
     section_symbol, = section_symbols
     if any(r.symbol == section_symbol for s in obj.sections for r in s.relocs):
-        return raw
+        return None
 
     origin = block_start(bindings, reserved)
     alignment = section_alignment(raw, section.number)
@@ -208,8 +240,8 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_
     resizing = target_size != size
     check_padding = resizing or keep_size
     needs_extent = check_padding or reserved or separate or end % alignment
-    if origin % alignment or (needs_extent and extent != (origin, end, size)):
-        return raw
+    if origin % alignment:
+        return None
     widths = {}
     if dialog_image is not None:
         widths = dialog_widths(raw, bindings, dialog_image)
@@ -220,22 +252,30 @@ def reorder(raw, bindings, extent=None, reserved=(), *, keep_size=False, dialog_
     after.extend((start - origin, end - start) for start, end in reserved)
     if (not dense(before, size, alignment, exact_padding=check_padding)
             or not dense(after, target_size, alignment, exact_padding=check_padding)):
-        return raw
-    if before == after and not resizing:
-        return raw
+        return None
 
     table, = struct.unpack_from("<I", raw, 8)
-    result = bytearray(raw)
-    if resizing:
+    in_place = before == after and (not resizing or keep_size)
+    if in_place and keep_size and alignment != 8:
+        return None
+    if needs_extent and extent != (origin, end, size):
+        # A native block may end at the last definition, before the
+        # alignment that the compiled extent normally includes.
+        if not (in_place and keep_size and size == target_size
+                and extent == (origin, end, (size + alignment - 1) & -alignment)):
+            return None
+    if resizing or in_place or keep_size:
         auxiliary = table + 18 * (section_symbol + 1)
         if struct.unpack_from("<IHH", raw, auxiliary) != (size, 0, 0):
-            return raw
-        if keep_size:
-            if not 0 < size - target_size <= alignment:
-                return raw
-        else:
-            struct.pack_into("<I", result, header + 16, target_size)
-            struct.pack_into("<I", result, auxiliary, target_size)
+            return None
+    if resizing and keep_size and not 0 < size - target_size <= alignment:
+        return None
+    if in_place:
+        return raw
+    result = bytearray(raw)
+    if resizing and not keep_size:
+        struct.pack_into("<I", result, header + 16, target_size)
+        struct.pack_into("<I", result, auxiliary, target_size)
     for name, (address, _) in bindings.items():
         struct.pack_into("<I", result, table + 18 * names[name].index + 8, address - origin)
     return bytes(result)
@@ -283,14 +323,17 @@ def verify_dialog_span(objects, out):
     if (tuple(p.name for p in span) != owners
             or objects.index(span[-1]) - objects.index(span[0]) != len(owners) - 1):
         raise ValueError("incomplete retail dialog storage group")
-    for path, size in zip(span, (None, 132, None, 0, 128, 212, 140, None, None)):
-        if (size is None or path.name == "options.obj") and not path.is_relative_to(out / "retail-bss"):
+    for path, size in zip(span, (None, 136, None, 0, 128, 216, 140, None, None)):
+        if ((size is None or path.name in ("object.obj", "overlay.obj"))
+                and not path.is_relative_to(out / "retail-bss")):
             raise ValueError(f"unstaged dialog block in {path.name}")
         if size is None:
             continue
         raw = path.read_bytes()
         blocks = [(len(s.data), section_alignment(raw, s.number)) for s in CoffObject(raw).sections
                   if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
+        if path.name == "options.obj" and blocks == [(124, 8)]:
+            continue
         if blocks != ([(size, 8)] if size else []):
             raise ValueError(f"unexpected dialog storage in {path.name}")
 
@@ -407,6 +450,39 @@ def complete_layout(count, by_owner):
     return sorted(actual) == sorted(expected)
 
 
+def next_aligned_block(end, starts):
+    """Require a unique next definition at the eight-byte boundary."""
+    boundary = (end + 7) & ~7
+    i = bisect_left(starts, end)
+    return (i < len(starts) and starts[i] == boundary
+            and (i + 1 == len(starts) or starts[i + 1] != boundary))
+
+
+def fits_before_next_block(extent, gaps, starts):
+    """Keep an audited COFF tail only within the next eight-byte boundary."""
+    if not extent or gaps:
+        return False
+    begin, end, size = extent
+    boundary = (end + 7) & ~7
+    return (begin % 8 == 0 and begin < end < begin + size <= boundary
+            and next_aligned_block(end, starts))
+
+
+def exact_extent(raw, entries, starts, zero_fill):
+    """Use the ordinary COFF length when the placed definitions fill it exactly."""
+    begin = min(va for va, _, _ in entries)
+    end = max(va + width for va, width, _ in entries)
+    if begin < zero_fill or begin % 8 or not next_aligned_block(end, starts):
+        return None
+    sections = [s for s in CoffObject(raw).sections if s.name == ".bss" and s.data]
+    blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
+    # Fully aligned single sections already work without an extent.
+    if (len(blocks) != 1 or (len(sections) == 1 and end % 8 == 0)
+            or section_alignment(raw, blocks[0].number) != 8 or len(blocks[0].data) != end - begin):
+        return None
+    return begin, end, end - begin
+
+
 # These contributions require the full set of surrounding owners. Dropship
 # also has a verified standalone extent for partial links.
 REQUIRED = {name + ".obj" for name in (
@@ -414,7 +490,7 @@ REQUIRED = {name + ".obj" for name in (
     "techno txtlabel2 unittype gdlgsupp").split()}
 
 
-def complete_block(raw, entries, owner, layouts, retail=None):
+def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
     """Use placement widths except for typed objects followed by alignment."""
     extent, gaps = layouts[owner]
     if owner == "techno.obj":
@@ -432,7 +508,8 @@ def complete_block(raw, entries, owner, layouts, retail=None):
             raise ValueError(f"duplicate BSS symbol in {owner}")
         bindings[name] = va, width
     image = retail.fill if owner == "gdlgsupp.obj" else None
-    result = reorder(raw, bindings, extent, gaps, dialog_image=image)
+    keep = fits_before_next_block(extent, gaps, starts)
+    result = reorder(raw, bindings, extent, gaps, keep_size=keep, dialog_image=image)
     if result == raw:
         raise ValueError(f"unrecognized BSS block in {owner}")
     return result
@@ -446,20 +523,20 @@ def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, row
     entries = block_entries(raw, entries, extent)
     bindings = {name: (va, width) for va, width, name in entries}
     if len(bindings) != len(entries) or len(entries) < 2:
-        return raw
+        return None
     begin = block_start(bindings, reserved)
     end = extent[1] if reserved else max(va + width for va, width, _ in entries)
     start, size, _, backed = retail.by_name[".data"]
     if (not start <= begin < end <= start + size
             or any(va < end and va + w > begin and src != owner for va, w, _, src in rows)
             or any(lo < va + w and va < hi for lo, hi in reserved for _, va, w, _, _, _ in symbols)):
-        return raw
+        return None
     tail = min(end, start + backed)
     if begin < tail:
         if (not extent or extent[:2] != (begin, end) or any(retail.fill(begin, tail - begin))
                 or any(k != "bss" and va < tail and va + w > begin for _, va, w, _, k, _ in symbols)):
-            return raw
-    return reorder(raw, bindings, extent, reserved, keep_size=keep_size)
+            return None
+    return checked_reorder(raw, bindings, extent, reserved, keep_size=keep_size)
 
 
 def stage(objects, objdir, out, placement):
@@ -475,7 +552,8 @@ def stage(objects, objdir, out, placement):
     counts = Counter(p.name for p in objects)
     qualified = Counter(p.parent.name + "/" + p.name for p in objects)
     complete = complete_layout(counts, by_owner)
-    required = REQUIRED | {"globals.obj", "wonline.obj", "abstract.obj"} if complete else set()
+    geometry = {"abstract.obj", "options.obj"}
+    required = REQUIRED | {"globals.obj", "wonline.obj"} | geometry if complete else set()
     if not complete:
         for name in (REQUIRED | {"ownrdraw.obj"}) - {"dropship.obj"}:
             extents.pop(name, None)
@@ -499,17 +577,26 @@ def stage(objects, objdir, out, placement):
                 raise ValueError("Globals storage outside zero fill")
             ordered = order_globals_storage(raw, entries)
         elif complete and owner in REQUIRED:
-            ordered = complete_block(raw, entries, owner, extents, retail)
+            ordered = complete_block(raw, entries, owner, extents, retail, starts=starts)
         else:
             extent, gaps = extents.get(key if specific else owner, (None, ()))
-            keep = False
+            keep = fits_before_next_block(extent, gaps, starts)
+            if complete and not extent and owner not in geometry:
+                start, _, _, backed = retail.by_name[".data"]
+                extent = exact_extent(raw, entries, starts, start + backed)
+                keep = extent is not None
             if not extent and (complete or owner != "abstract.obj"):
                 extent, keep = geometry_extent(entries, starts) or (None, False)
             if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
                 raise ValueError("unrecognized Abstract geometry block")
             ordered = ordinary_block(raw, entries, owner, extent, gaps, complete and keep,
                                      retail, rows, placement["symbols"])
-        if ordered == raw:
+            if complete and owner in geometry:
+                if not keep or len(entries) != len(GEOMETRY_SLOTS):
+                    raise ValueError(f"unexpected geometry layout in {owner}")
+                if ordered == raw:
+                    continue
+        if ordered is None or ordered == raw:
             if owner in required:
                 raise ValueError(f"unrecognized BSS layout in {owner}")
             continue
