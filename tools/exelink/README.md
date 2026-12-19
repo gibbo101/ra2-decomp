@@ -83,10 +83,12 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
 
 - `--retail-order` passes the objects in the original's module order. Each source sorts by
   its first function inside the module of `data/modules.csv` holding most of its functions.
-  With a placement map, the short link list in `link_diag.DATA_RUNS` places
-  data-only inputs between consecutive code modules. Each run needs both
-  neighbors and complete, non-overlapping definitions for every storage block.
-  Missing inputs stay in the default order. The list contains no addresses.
+  With a placement map, an individual data-only input can go between two
+  consecutive code inputs if they are its immediate storage neighbors in at
+  least one section and all other sections agree. Five runs still need
+  explicit neighbors in `link_diag.DATA_RUNS` because they contain multiple
+  data inputs or lack adjacent anchors. Every run needs complete, non-overlapping
+  definitions for every storage block. Ambiguous gaps keep the default order.
   The import libraries then precede the runtime libraries, so the game's import thunks
   start the library tail as in the original.
   When the prepared retail image is available, the linker also orders adjacent
