@@ -43,9 +43,11 @@ struct MouseThreadInfo {
 };
 
 MouseThreadInfo MouseThread;
-WWMouseClass * _Mouse;
-HANDLE DAT_00B78168;
-int MouseThreadActive;
+bool AllowNegativeY = false;
+WWMouseClass * _Mouse = NULL;
+HANDLE MouseMutex = NULL;
+int MouseThreadActive = 0;
+bool ForceMouseUpdate = false;
 
 #include "_surface.h"
 extern ConvertClass * MouseDrawer;
@@ -54,7 +56,7 @@ static void Block_Mouse(void);
 
 static inline void Unblock_Mouse(void)
 {
-	ReleaseMutex(DAT_00B78168);
+	ReleaseMutex(MouseMutex);
 }
 
 // FUNCTION: GAMEMD 0x007B84D0
@@ -72,10 +74,10 @@ DWORD WINAPI Mouse_Thread(void * param);
 void __cdecl Start_Mouse_Thread(void)
 {
 	char message[1024];
-	if (DAT_00B78168 == 0) {
-		DAT_00B78168 = CreateMutexA(0, 0, 0);
+	if (MouseMutex == 0) {
+		MouseMutex = CreateMutexA(0, 0, 0);
 	}
-	if (MouseThreadActive == 0 && DAT_00B78168 != 0) {
+	if (MouseThreadActive == 0 && MouseMutex != 0) {
 		MouseThread.Reset();
 		MouseThread.ThreadHandle = CreateThread(0, 0x1000, Mouse_Thread, &MouseThread, 0, &MouseThread.ThreadID);
 		if (MouseThread.ThreadHandle != 0) {
@@ -127,9 +129,9 @@ void FUN_007B86B0(void)
 		CloseHandle(MouseThread.ThreadHandle);
 		MouseThreadActive = 0;
 	}
-	if (DAT_00B78168 != 0) {
-		CloseHandle(DAT_00B78168);
-		DAT_00B78168 = 0;
+	if (MouseMutex != 0) {
+		CloseHandle(MouseMutex);
+		MouseMutex = 0;
 	}
 }
 
@@ -491,8 +493,6 @@ void WWMouseClass::Conditional_Hide_Mouse(Rect region)
 	Hide_Mouse();
 }
 
-bool AllowNegativeY = false;
-bool DAT_00B78170;
 int __fastcall FUN_0053E720(void);
 
 // FUNCTION: GAMEMD 0x007B9D80
@@ -555,13 +555,13 @@ void WWMouseClass::Process_Mouse(void)
 			field_1C = x;
 			field_20 = y;
 		}
-		if (!Surface->entry_64() && !DAT_00B78170) {
+		if (!Surface->entry_64() && !ForceMouseUpdate) {
 			MouseX = x;
 			MouseY = y;
-			DAT_00B78170 = true;
+			ForceMouseUpdate = true;
 		} else {
-			Update_Mouse_Position(x, y, DAT_00B78170);
-			DAT_00B78170 = false;
+			Update_Mouse_Position(x, y, ForceMouseUpdate);
+			ForceMouseUpdate = false;
 		}
 		Unblock_Mouse();
 	}
@@ -571,7 +571,7 @@ void WWMouseClass::Process_Mouse(void)
 #line 1274 "D:\\ra2mdpost\\wwmous.cpp"
 static void Block_Mouse(void)
 {
-	if (WaitForSingleObject(DAT_00B78168, 10000) == WAIT_TIMEOUT) {
+	if (WaitForSingleObject(MouseMutex, 10000) == WAIT_TIMEOUT) {
 		DebugString("Warning: Probable deadlock occurred on MouseMutex. %s, line %d\n", __FILE__, __LINE__);
 	}
 }
