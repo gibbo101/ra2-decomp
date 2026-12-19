@@ -554,14 +554,26 @@ void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_
 	ini.Save(ifile);
 }
 
-inline RECT_ITER Rect_Cursor(RECT_LIST & list)
+template <>
+inline RECT_ITER & RECT_ITER::operator=(RECT_ITER const & that)
 {
-	return(Cursor_Of(list));
+	Vector = that.Vector;
+	Cursor = that.Cursor;
+	return(*this);
 }
+
+template<class T>
+struct CursorFactory
+{
+	static VectorCursor<T, VectorClass<T> > First(VectorClass<T> & list)
+	{
+		return(Cursor_Of(list));
+	}
+};
 
 inline void Rewind(RECT_ITER & it, RECT_LIST & list)
 {
-	it = Rect_Cursor(list);
+	it = CursorFactory<Rect>::First(list);
 }
 
 // SYNTHETIC: GAMEMD 0x00769BD0
@@ -601,8 +613,8 @@ inline void Rewind(RECT_ITER & it, RECT_LIST & list)
 // TEMPLATE: GAMEMD 0x00769D60
 // ??B?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UBE_NXZ
 
-// FUNCTION: GAMEMD 0x00769D70
-// Rect_Cursor
+// TEMPLATE: GAMEMD 0x00769D70
+// ?First@?$CursorFactory@V?$TRect@H@@@@SI?AV?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@AAV?$VectorClass@V?$TRect@H@@@@@Z
 
 // SYNTHETIC: GAMEMD 0x00769D90
 // ??_G?$rc_ptr@VMap@WorldDominationTour@@@@UAEPAXI@Z

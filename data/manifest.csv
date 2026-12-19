@@ -17814,7 +17814,7 @@ address,size,symbol,source,sha256
 0x00769D20,13,?GetItem@?$VectorClass@PAUAnimationPalette@Map@WorldDominationTour@@@@UBEPAUAnimationPalette@Map@WorldDominationTour@@H@Z,src/wdtmap.cpp,da1c0b5074b32d4e80b5f5f042a075a73f60de8e9432201ad45100959599be93
 0x00769D30,40,?GetItem@?$VectorClass@VCentroid@WorldDominationTour@@@@UBE?AVCentroid@WorldDominationTour@@H@Z,src/wdtmap.cpp,0a628aea233e5e008872b6299e87205d87498a61c1deb0804f83daa179addb82
 0x00769D60,14,??B?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UBE_NXZ,src/wdtmap.cpp,e46812ccc89d38450582276359da63fc018f87cfacfc644f0e2749121eab2a55
-0x00769D70,19,?Rect_Cursor@@YI?AV?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@AAV?$VectorClass@V?$TRect@H@@@@@Z,src/wdtmap.cpp,2eec467189e9896bf9ad668192bc3853da74b8bb98feeab07d616e0f6add6863
+0x00769D70,19,?First@?$CursorFactory@V?$TRect@H@@@@SI?AV?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@AAV?$VectorClass@V?$TRect@H@@@@@Z,src/wdtmap.cpp,2eec467189e9896bf9ad668192bc3853da74b8bb98feeab07d616e0f6add6863
 0x00769D90,36,??_G?$rc_ptr@VMap@WorldDominationTour@@@@UAEPAXI@Z,src/wdtmap.cpp,f927781d4e82c28ccc08d468404204efe5d9af3b36847b243a3f26b8bc12ee8a
 0x00769DC0,32,??_G?$VectorCursor@V?$TRect@H@@V?$VectorClass@V?$TRect@H@@@@@@UAEPAXI@Z,src/wdtmap.cpp,bc7306a34a97a188e56e4aef523ba3e0e03706795c8313f1432d4a3475c65d91
 0x00769DE0,70,??8?$VectorClass@V?$rc_ptr@VTerritory@WorldDominationTour@@@@@@UBE_NABV0@@Z,src/wdtmap.cpp,32b3a7c3ebf46f5bb251418608db3aa033113ebfc9316dbfd9203cb0974097d2

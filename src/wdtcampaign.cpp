@@ -49,6 +49,12 @@ using namespace WorldDominationTour;
 // _$E41
 
 Wstring & __fastcall WDT_Country_Name(int index);
+
+inline bool Matches_Territory(CONFLICT_ITER const & it, int index)
+{
+	return(it->Get_Territory_Index() == index);
+}
+
 // FUNCTION: GAMEMD 0x00764A20
 int WDT_Get_Campaign_ID(Wstring const & section)
 {
@@ -182,16 +188,22 @@ void WorldDominationTour::Campaign::Reset_INI(void)
 	ini.Save(file);
 }
 
-// FUNCTION: GAMEMD 0x00765380
-CONFLICT_ITER WorldDominationTour::Campaign::Get_Conflict_Iterator(int index)
+template<class Predicate>
+inline CONFLICT_ITER Find_Conflict(CONFLICT_LIST & conflicts, int index, Predicate matches)
 {
-	CONFLICT_ITER it(Conflicts);
+	CONFLICT_ITER it(conflicts);
 	for (; it; it++) {
-		if (it->Get_Territory_Index() == index) {
+		if (matches(it, index)) {
 			break;
 		}
 	}
 	return(it);
+}
+
+// FUNCTION: GAMEMD 0x00765380
+CONFLICT_ITER WorldDominationTour::Campaign::Get_Conflict_Iterator(int index)
+{
+	return(Find_Conflict(Conflicts, index, Matches_Territory));
 }
 
 // FUNCTION: GAMEMD 0x00765410

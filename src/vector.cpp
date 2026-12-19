@@ -8,6 +8,18 @@
 #include <cstring>
 #include <new.h>
 
+template <>
+inline unsigned char VectorClass<unsigned char>::GetItem(int i) const
+{
+	return((*this)[i]);
+}
+
+template <>
+inline VectorClass<unsigned char>::~VectorClass(void)
+{
+	Clear();
+}
+
 // FUNCTION: GAMEMD 0x0074BBA0
 BooleanVectorClass::BooleanVectorClass(unsigned size, unsigned char * array) :
 	BitCount(size),
