@@ -220,14 +220,15 @@ class LinkDiagTests(unittest.TestCase):
             out = Path(tmp).resolve()
             layout = out / "layout.json"
             layout.write_text('{"schema": 1}')
-            for opt in ("REF", "NOREF"):
-                with (self.subTest(opt=opt), patch.object(link_diag.paths, "WORK", out),
+            for opt, commons in (("REF", b"commons"), ("NOREF", b"commons"), ("NOREF", None)):
+                with (self.subTest(opt=opt, commons=commons), patch.object(link_diag.paths, "WORK", out),
                       patch.object(link_diag.paths, "LIBDIR", out),
                       patch.object(link_diag.paths, "dxguid_override", return_value=None),
                       patch.object(link_diag, "stage_retail_inputs", return_value=[]),
                       patch.object(link_diag, "stage_retail_data", return_value=([], [])),
                       patch.object(link_diag, "project_rows", return_value=[]),
-                      patch("native_crt_common.common_definitions", return_value=b"commons"),
+                      patch.object(link_diag, "manifest_includes", return_value=['"/INCLUDE:_game"']),
+                      patch("native_crt_common.common_definitions", return_value=commons),
                       patch("native_bss.retained_atl_bss", return_value=("_atl",)),
                       patch("native_crt.stage", return_value=([], [])) as crt,
                       patch("native_crt.retained_symbols", return_value=[]) as roots):
@@ -235,10 +236,18 @@ class LinkDiagTests(unittest.TestCase):
                     args, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--keep-manifest",
                                                   "--crt-layout", str(layout), "--opt", opt])
                     self.assertEqual('"/INCLUDE:_atl"' in args, opt == "REF")
-                    self.assertTrue(crt.call_args.kwargs["order_bss"])
-                    self.assertTrue(crt.call_args.kwargs["keep_manifest"])
-                    roots.assert_called_once_with({"schema": 1}, [out / "slots.obj", out / "native-crt/commons.obj"],
-                                                  order_callbacks=True)
+                    self.assertIn('"/INCLUDE:_game"', args)
+                    keep_crt = opt == "REF" or commons is None
+                    self.assertEqual(crt.call_args.kwargs["order_bss"], commons is not None)
+                    self.assertEqual(crt.call_args.kwargs["keep_manifest"], keep_crt)
+                    self.assertEqual('"/INCLUDE:_setlocale"' in args, not keep_crt)
+                    if keep_crt:
+                        staged = [out / "slots.obj"]
+                        if commons is not None:
+                            staged.append(out / "native-crt/commons.obj")
+                        roots.assert_called_once_with({"schema": 1}, staged, order_callbacks=True)
+                    else:
+                        roots.assert_not_called()
 
     def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
         with tempfile.TemporaryDirectory() as tmp:

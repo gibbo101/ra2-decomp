@@ -483,10 +483,14 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             from native_crt_common import common_definitions
 
             commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement) if retail_order else None
+            # A complete NOREF link already keeps the runtime and imports.
+            # Keep the project manifest independent of CRT archive extraction.
+            noref = "/OPT:NOREF" in flags and "/OPT:REF" not in flags
+            keep_crt = keep and (commons is None or not noref)
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
-                                                       keep_manifest=keep, direct_sdk=direct_sdk,
+                                                       keep_manifest=keep_crt, direct_sdk=direct_sdk,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
@@ -495,10 +499,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 common_obj = out / "native-crt" / "commons.obj"
                 common_obj.write_bytes(commons)
                 staged = [*staged, common_obj]
-                # The manifest already roots _setlocale. Staged COMMON counters alone do not.
-                if not keep and "/OPT:NOREF" in flags:
+                # COMMON counters alone do not extract setlocal.obj.
+                if not keep_crt and "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
-            if keep:
+            if keep_crt:
                 roots = native_crt.retained_symbols(layout, staged, order_callbacks=retail_order)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:

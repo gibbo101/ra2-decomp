@@ -145,7 +145,7 @@ class NativeCrtTests(unittest.TestCase):
         from native_crt import writable_blocks
 
         path = Path(__file__).resolve().parents[2] / "data/native_crt_writable.csv"
-        for common, keep, count, first in ((True, False, 11, "wincrt0.obj"), (True, True, 1, "fpinit.obj"),
+        for common, keep, count, first in ((True, False, 11, "wincrt0.obj"), (True, True, 2, "pow.obj"),
                                            (False, False, 0, "typinfo.obj"), (False, True, 0, "typinfo.obj")):
             with self.subTest(common=common, keep=keep):
                 layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=common,
@@ -153,9 +153,20 @@ class NativeCrtTests(unittest.TestCase):
                 blocks = sorted((b for lib in layout.values() for b in lib.values()), key=lambda b: b.address)
                 self.assertEqual(len(blocks), 55)
                 self.assertEqual(blocks[count].member, first)
+                self.assertEqual([b.member for b in blocks if b.align_plain],
+                                 ["fpinit.obj"] if common and keep else [])
                 for index, block in enumerate(blocks):
                     expected = ".data" if index < count else f".data${index:02x}"
                     self.assertEqual(block.subsection, expected)
+
+    def test_plain_fpinit_can_keep_its_name_and_gain_alignment(self):
+        body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
+        block = WritableBlock("fpinit.obj", 1, 0x1010, 4, 0x1008, 16, ".data", align_plain=True)
+        names = {}
+        changed = stage_writable(body, "fpinit.obj", [block], names, lambda *_: b"abcd")
+        self.assertEqual(names, {})
+        self.assertEqual(section_alignment(changed, 1), 16)
+        self.assertEqual(changed[:56] + changed[60:], body[:56] + body[60:])
 
     def test_plain_writable_block_is_verified_without_realigning_it(self):
         body = _coff([(".data", DATA_RW4, b"abcd", [])], [])

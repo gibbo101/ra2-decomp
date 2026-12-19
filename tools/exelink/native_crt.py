@@ -77,6 +77,7 @@ class WritableBlock(NamedTuple):
     previous_end: int
     alignment: int
     subsection: str
+    align_plain: bool = False
 
 
 def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=False):
@@ -86,8 +87,9 @@ def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=Fal
     blocks = defaultdict(dict)
     # In the complete link, plain .data already matches through strftime.
     # Including wincrt0 there shifts mlock's __locktable by eight bytes.
-    # Manifest roots change extraction earlier, at fpinit.
-    first_grouped = "fpinit.obj" if keep_manifest else "wincrt0.obj"
+    # With manifest roots, fpinit still follows typinfo but needs its
+    # 16-byte boundary. The next member (pow) arrives out of order.
+    first_grouped = "pow.obj" if keep_manifest else "wincrt0.obj"
     plain = common_layout
     cursor = WRITABLE_START
     for index, row in enumerate(rows):
@@ -105,7 +107,8 @@ def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=Fal
             plain = False
         subsection = ".data" if plain else f".data${index:02x}"
         blocks[library][identity] = WritableBlock(
-            member, identity[1], address, size, cursor, alignment, subsection)
+            member, identity[1], address, size, cursor, alignment, subsection,
+            align_plain=plain and keep_manifest and member == "fpinit.obj")
         cursor = address + size
     if (plain or not rows or int(rows[0]["address"], 16) != WRITABLE_START
             or cursor != WRITABLE_END or len(rows) > 256):
@@ -137,8 +140,8 @@ def stage_writable(body, member, blocks, names, read_retail):
             raise ValueError(f"{member}: CRT writable section cannot reproduce the retail spacing")
         if block.subsection != section.name:
             names[block.section] = block.subsection
-            if alignment != compiled:
-                body = set_alignment(body, block.section, alignment)
+        if alignment != compiled and (block.subsection != section.name or block.align_plain):
+            body = set_alignment(body, block.section, alignment)
     return body
 
 
