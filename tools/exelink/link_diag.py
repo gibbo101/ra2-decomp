@@ -472,12 +472,20 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     staged = []
     if retail_imports:
         import imports_native
+        import native_crt
+
         catalog = paths.ROOT / "data/library.csv" if retail_order else None
-        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
-                                                 IMPORT_LIBS + ["binkw32.lib"], catalog)
+        layout = json.loads(crt_layout.read_text()) if crt_layout is not None else None
+        archive_sections = None
         if crt_layout is not None:
-            import native_crt
-            layout = json.loads(crt_layout.read_text())
+            _, thunks, _ = native_crt.subsection_order(layout)
+            archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
+        group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
+        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
+                                                 IMPORT_LIBS + ["binkw32.lib"], catalog,
+                                                 program_section=native_crt.PROGRAM_TAIL if group_tail else ".text",
+                                                 archive_sections=archive_sections)
+        if crt_layout is not None:
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
             from native_crt_common import common_definitions
@@ -501,8 +509,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                                                        root_order=root_order, data_roots=data_roots,
                                                        direct_sdk=direct_sdk,
                                                        writable_layout=writable, readonly_layout=readonly)
-            if retail_order:
-                objects, staged = native_crt.stage_program_tail(
+            if group_tail:
+                objects = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
             if commons is not None:
                 common_obj = out / "native-crt" / "commons.obj"

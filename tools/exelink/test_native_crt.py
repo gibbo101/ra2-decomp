@@ -21,7 +21,7 @@ def fixture(root):
     imports = root / "KERNEL32.LIB"
     names = ["_First@0", "_Second@0"]
     imports.write_bytes(write_archive("KERNEL32.dll", [
-        (thunk_object([names]), [*names, *("__imp_" + name for name in names)])
+        (thunk_object([names], section=".text$00"), [*names, *("__imp_" + name for name in names)])
     ]))
     layout = {
         "schema": 1, "tail_start": "0x1000", "unnamed_thunks": 0,

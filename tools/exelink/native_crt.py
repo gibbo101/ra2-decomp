@@ -196,15 +196,17 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
     return staged
 
 
-def stage_imports(archives, directory, thunks):
+def verified_imports(archives, thunks):
+    """Check the generated archives in place, including every interior label."""
     seen = set()
 
-    def order_member(_index, name, body):
-        names = {}
+    def verify_member(name, body):
+        sections = CoffObject(body).sections
         for section in code_sections(body):
             entries = sorted((offset, symbol) for symbol, offset, external in section["symbols"] if external)
             start = thunks.get(entries[0][1]) if entries else None
-            if start is None or section["data"] != THUNK * len(entries):
+            if (start is None or section["data"] != THUNK * len(entries)
+                    or sections[section["index"] - 1].name != start[1]):
                 raise ValueError(f"{name}: unexpected CRT import thunk")
             for index, (offset, symbol) in enumerate(entries):
                 target = thunks.get(symbol)
@@ -212,14 +214,14 @@ def stage_imports(archives, directory, thunks):
                         or target[0] != start[0] + offset):
                     raise ValueError(f"{name}: CRT import thunk layout differs at {symbol}")
                 seen.add(symbol)
-            names[section["index"]] = start[1]
-        return set_section_names(body, names)
 
-    staged = [write_archive(path, directory / path.name, order_member) for path in archives]
+    for path in archives:
+        raw = path.read_bytes()
+        for name, start, end in archive_entries(raw):
+            verify_member(name, raw[start:end])
     if missing := thunks.keys() - seen:
         raise ValueError("CRT import thunks absent from archives: " + ", ".join(sorted(missing)))
-    return staged
-
+    return archives
 
 
 def stage_program_tail(layout, objects, imports, directory, rows, reference):
@@ -227,15 +229,17 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
     program = next((path for path in imports if path.name == "native-program-thunks.obj"), None)
     assembly = next((path for path in objects if path.name == "vqa_uncomp.obj"), None)
     if program is None or assembly is None:
-        return objects, imports
+        return objects
 
     start = int(layout["tail_start"], 16)
     early = sorted((int(row["addr"], 16), row["name"])
                    for row in layout["thunks"] if int(row["addr"], 16) < start)
     program_data = program.read_bytes()
-    thunks = list(code_sections(program_data))
+    thunks = code_sections(program_data)
+    sections = CoffObject(program_data).sections
     if (not early or len(early) != len(thunks)
             or any(address != early[0][0] + n * len(THUNK)
+                   or sections[section["index"] - 1].name != PROGRAM_TAIL
                    or section["data"] != THUNK or section["align"] != 2
                    or [(name, offset) for name, offset, external in section["symbols"] if external]
                    != [(name, 0)]
@@ -249,19 +253,17 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
                 and row["source"] == "src/vqa_uncomp.asm"]
     assembly_data = assembly.read_bytes()
     tail, = [section for section in code_sections(assembly_data) if (entry, 0, True) in section["symbols"]]
-    if (address % 16 or address + tail["size"] != early[0][0]
+    if (address % 16 or tail["align"] != 2 or address + tail["size"] != early[0][0]
             or tail["data"] != Retail(reference).fill(address, tail["size"])):
         raise ValueError("final VQA code contribution does not end at the retail import run")
 
-    # LINK rounds the end of a subsection to its maximum alignment. Sharing a
-    # subsection avoids padding between the VQA body and the two-byte thunks.
-    staged_assembly, staged_program = directory / assembly.name, directory / program.name
-    staged_assembly.write_bytes(set_section_names(set_alignment(assembly_data, tail["index"], 16),
-                                                  {tail["index"]: PROGRAM_TAIL}))
-    staged_program.write_bytes(set_section_names(program_data, {section["index"]: PROGRAM_TAIL
-                                                                for section in thunks}))
-    return ([staged_assembly if path == assembly else path for path in objects],
-            [staged_program if path == program else path for path in imports])
+    # The preceding .text already ends on a 16-byte boundary. Keep the
+    # assembler's two-byte alignment and share the thunks' subsection so
+    # LINK does not pad between the last VQA routine and the first jump.
+    staged_assembly = directory / assembly.name
+    staged_assembly.write_bytes(set_section_names(assembly_data, {tail["index"]: PROGRAM_TAIL}))
+    return [staged_assembly if path == assembly else path for path in objects]
+
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
           order_bss=False, root_order=None, direct_sdk=False, data_roots=None):
@@ -315,7 +317,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
-             for path in runtime], stage_imports(imports, directory, thunks))
+             for path in runtime], verified_imports(imports, thunks))
 
 
 def retained_symbols(layout, staged_imports, *, order="name", before=None):
