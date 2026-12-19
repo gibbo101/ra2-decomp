@@ -183,7 +183,7 @@ def canonical_thunk_names(reference, layout, groups):
     return tuple(result)
 
 
-def thunk_object(groups):
+def thunk_object(groups, *, section=".text"):
     """Build import COMDATs, one per group, with weak aliases to the staged IAT."""
     writer = ObjectWriter()
     for group in groups:
@@ -196,7 +196,7 @@ def thunk_object(groups):
             writer.add_alias("__imp_" + name, target)
         # LINK 6 starts a native import thunk on a two-byte boundary.
         writer.add_code_comdat([group[0]], len(THUNK) * len(group), align=2, fill=THUNK * len(group),
-                              relocs=fixups, interior_labels=labels[1:])
+                              section=section, relocs=fixups, interior_labels=labels[1:])
     return writer.build()
 
 
@@ -213,7 +213,7 @@ def thunk_library(lib, program=frozenset(), crt_group=()):
     return implib.write_archive(lib.name, members)
 
 
-def stage(reference, libdir, directory, libraries, catalog=None):
+def stage(reference, libdir, directory, libraries, catalog=None, *, program_section=".text"):
     """Stage the IAT, optional ordered program thunks and remaining import archives."""
     layout = read_layout(reference, import_order.linker_symbols(libdir))
     by_name = {Path(lib.name).with_suffix(".lib").name.casefold(): lib for lib in layout}
@@ -237,7 +237,7 @@ def stage(reference, libdir, directory, libraries, catalog=None):
     objects = [slots]
     if program:
         path = directory / "native-program-thunks.obj"
-        path.write_bytes(thunk_object((name,) for name in program))
+        path.write_bytes(thunk_object(((name,) for name in program), section=program_section))
         objects.append(path)
     outputs = []
     for name in libraries:

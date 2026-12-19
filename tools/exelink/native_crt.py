@@ -241,15 +241,17 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
     program = next((path for path in imports if path.name == "native-program-thunks.obj"), None)
     assembly = next((path for path in objects if path.name == "vqa_uncomp.obj"), None)
     if program is None or assembly is None:
-        return objects, imports
+        return objects
 
     start = int(layout["tail_start"], 16)
     early = sorted((int(row["addr"], 16), row["name"])
                    for row in layout["thunks"] if int(row["addr"], 16) < start)
     program_data = program.read_bytes()
-    thunks = list(code_sections(program_data))
+    thunks = code_sections(program_data)
+    sections = CoffObject(program_data).sections
     if (not early or len(early) != len(thunks)
             or any(address != early[0][0] + n * len(THUNK)
+                   or sections[section["index"] - 1].name != PROGRAM_TAIL
                    or section["data"] != THUNK or section["align"] != 2
                    or [(name, offset) for name, offset, external in section["symbols"] if external]
                    != [(name, 0)]
@@ -263,19 +265,17 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
                 and row["source"] == "src/vqa_uncomp.asm"]
     assembly_data = assembly.read_bytes()
     tail, = [section for section in code_sections(assembly_data) if (entry, 0, True) in section["symbols"]]
-    if (address % 16 or address + tail["size"] != early[0][0]
+    if (address % 16 or tail["align"] != 2 or address + tail["size"] != early[0][0]
             or tail["data"] != Retail(reference).fill(address, tail["size"])):
         raise ValueError("final VQA code contribution does not end at the retail import run")
 
-    # LINK rounds the end of a subsection to its maximum alignment. Sharing a
-    # subsection avoids padding between the VQA body and the two-byte thunks.
-    staged_assembly, staged_program = directory / assembly.name, directory / program.name
-    staged_assembly.write_bytes(set_section_names(set_alignment(assembly_data, tail["index"], 16),
-                                                  {tail["index"]: PROGRAM_TAIL}))
-    staged_program.write_bytes(set_section_names(program_data, {section["index"]: PROGRAM_TAIL
-                                                                for section in thunks}))
-    return ([staged_assembly if path == assembly else path for path in objects],
-            [staged_program if path == program else path for path in imports])
+    # The preceding .text already ends on a 16-byte boundary. Keep the
+    # assembler's two-byte alignment and share the thunks' subsection so
+    # LINK does not pad between the last VQA routine and the first jump.
+    staged_assembly = directory / assembly.name
+    staged_assembly.write_bytes(set_section_names(assembly_data, {tail["index"]: PROGRAM_TAIL}))
+    return [staged_assembly if path == assembly else path for path in objects]
+
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
           order_bss=False, retained_bss=False):
