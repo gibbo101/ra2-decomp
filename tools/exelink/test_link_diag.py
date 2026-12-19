@@ -255,7 +255,7 @@ class LinkDiagTests(unittest.TestCase):
                     self.assertEqual(any("commons.obj" in arg for arg in args), fallback)
                     if fallback:
                         staged.append(out / "native-crt/commons.obj")
-                    roots.assert_called_once_with({"schema": 1}, staged, order=order, before={})
+                    roots.assert_called_once_with({"schema": 1}, staged, order=order, before={}, plain_tail=False)
 
     def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
         with tempfile.TemporaryDirectory() as tmp:

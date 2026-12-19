@@ -474,12 +474,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         import imports_native
         import native_crt
 
-        catalog = paths.ROOT / "data/library.csv" if retail_order else None
         layout = json.loads(crt_layout.read_text()) if crt_layout is not None else None
-        archive_sections = None
-        if crt_layout is not None:
-            _, thunks, _ = native_crt.subsection_order(layout)
-            archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
         root_order = None
         if crt_layout is not None:
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
@@ -500,6 +495,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                     root_order = "address"
         group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
         plain_tail = group_tail and root_order in ("address", "members")
+        catalog = paths.ROOT / "data/library.csv" if retail_order and not plain_tail else None
+        archive_sections = None
+        if crt_layout is not None:
+            _, thunks, _ = native_crt.subsection_order(layout, plain_tail=plain_tail)
+            archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
         program_section = native_crt.PROGRAM_TAIL if group_tail and not plain_tail else ".text"
         staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
                                                  IMPORT_LIBS + ["binkw32.lib"], catalog,
@@ -524,7 +524,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 if root_order is None and "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
             if root_order is not None:
-                roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots)
+                roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots,
+                                                    plain_tail=plain_tail)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))

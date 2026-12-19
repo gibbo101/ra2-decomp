@@ -198,14 +198,17 @@ The default object and checker profiles keep their existing flags.
   adds a COFF entry, which the original lacks. Every entry in the original has a file offset and
   no address, and its CodeView entry is about 30 MB long, which means the CodeView data was in
   the image rather than in a PDB. The `.rdata` drift then starts at the `ISO_TILE_PIXEL` copies.
-- `--retail-imports` stages the IAT and lookup tables in retail order. With `--retail-order`,
-  the first run of import thunks follows the program code, with CRT thunks still in archives.
+- `--retail-imports` stages the IAT and lookup tables in retail order.
   If `prepare.py` has written `build/exelink/inputs/crt_tail_layout.json`, `--retail-link`
-  uses the recorded CRT member order. In complete NOREF and manifest REF/NOICF links,
-  the VQA tail, program import jumps and first LIBCMT run share plain `.text`. NOREF
-  requests one symbol per code member through COMSUPP plus the data-only members.
-  COMSUPP uses one code group and later LIBCMT members use one each. Later import
-  jumps and diagnostic links still use ordered `.text$` subsections.
+  uses the recorded CRT member order. Complete NOREF and manifest REF/NOICF links
+  put each import jump in its own archive member. LINK orders the 306 program jumps
+  in plain `.text` between the VQA tail and the first LIBCMT run. The remaining 65
+  jumps share two `.text$` groups, one per contiguous run. COMSUPP uses one group.
+  NOREF requests one symbol per code member through COMSUPP plus the data-only
+  members. Later LIBCMT members each need a group in NOREF. Manifest REF/NOICF
+  retains jumps and code in address order, so those members share two groups
+  split at the alignment gap. Diagnostic links retain the finer ordering, including
+  the catalog-based program object and locale group when using `--retail-order`.
   The staged archives keep their original index, symbols and COMDAT selection. Use
   `--crt-layout PATH` to select a layout from a separate prepared build.
 - `.rsrc`: LINK writes the CD's resource layout. The digital release's `.rsrc` was rewritten after

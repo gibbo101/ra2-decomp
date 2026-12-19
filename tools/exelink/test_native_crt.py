@@ -208,6 +208,31 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "spacing"):
             stage_writable(body, "copy.obj", [block._replace(address=0x1020)], {}, lambda *_: b"abcd")
 
+    def test_plain_tail_archives_program_imports_and_groups_contiguous_late_jumps(self):
+        from native_crt import retained_symbols
+
+        with tempfile.TemporaryDirectory() as tmp:
+            layout, _, _ = fixture(Path(tmp))
+        layout["thunks"].insert(0, dict(addr="0x1020", name="_Last@0"))
+        _, thunks, _ = subsection_order(layout, plain_tail=True)
+        self.assertEqual(thunks, {"_Program@0": (0xFFA, ".text"), "_First@0": (0x1000, ".text$00"),
+                                  "_Second@0": (0x1006, ".text$00"), "_Last@0": (0x1020, ".text$03")})
+        self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True),
+                         ["_Program@0", "_First@0", "_Second@0", "_f", "_Last@0"])
+        for addr, name in (("0x0FFA", "_Other@0"), ("0x0FF4", "_Last@0")):
+            bad = dict(layout, thunks=[*layout["thunks"], dict(addr=addr, name=name)])
+            with self.assertRaisesRegex(ValueError, "invalid CRT tail order"):
+                subsection_order(bad, plain_tail=True)
+
+    def test_address_roots_share_late_code_groups_up_to_alignment_gaps(self):
+        from native_crt import archive_code_order
+
+        rows = [dict(addr=hex(addr), library="LIBCMT.LIB", member_index=i, section=1, len=4)
+                for i, addr in enumerate((4, 8, 16, 20))]
+        labels = {addr: str(addr) for addr in (4, 8, 16, 20)}
+        archive_code_order(rows[::-1], labels, 4, address_roots=True)
+        self.assertEqual(list(labels.values()), ["4", "4", "16", "16"])
+
     def test_archive_code_order_preserves_plain_prefix_and_late_member_order(self):
         from native_crt import archive_code_order
 
