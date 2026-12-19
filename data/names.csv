@@ -271,6 +271,7 @@ address,name,symbol,evidence
 0x00B077B8,SHPCacheSize,,0x0069E210 zeroes it with the cache
 0x00B077BC,SHPCacheIndex,,0x0069E210 zeroes it with the cache
 0x0083F870,SHPReferenceCount,,0x0069E430 copies it into Index (+0x14) then increments it; .data initial value 1
+0x007C8D20,_strcmpi,__strcmpi,VC6 LIBCMT stricmp.obj defines __strcmpi and __stricmp at offset zero in the same section. Both AudioIDX comparisons reference this address.
 0x007C8D20,stricmp,,"CRT stricmp, called by the wonline functions"
 0x00774070,Is_Web_Browser_Visible,?Is_Web_Browser_Visible@@YI_NXZ,Windows_Procedure at 0x00777750 calls the matched predicate and tests AL. OwnerDraw::DefaultHandler at 0x0061261A calls the same target and tests AL.
 0x00775700,WS_Create_Dialog,,"windlg WS_Create_Dialog (TibSun windlg.h), called by wonline"
@@ -1753,6 +1754,7 @@ address,name,symbol,evidence
 0x007DDE50,strrev,_strrev,"OLDNAMES alias of __strrev, which data/library.csv places here (LIBCMT strrev.obj); 2 references agree"
 0x007DD1D7,getch,_getch,"OLDNAMES alias of __getch, which data/library.csv places here (LIBCMT getch.obj); 1 reference agrees"
 0x007D468C,itoa,_itoa,"OLDNAMES alias of __itoa, which data/library.csv places here (LIBCMT xtoa.obj); 1 reference agrees"
+0x007DDE13,wcsdup,_wcsdup,VC6 OLDNAMES alias of __wcsdup in LIBCMT wcsdup.obj. The NetShare and WOnline calls target this address.
 0x007DDCD6,wcsupr,_wcsupr,"OLDNAMES alias of __wcsupr, which data/library.csv places here (LIBCMT wcsupr.obj); 1 reference agrees"
 0x007D5433,open,_open,"OLDNAMES alias of __open, which data/library.csv places here (LIBCMT open.obj); 1 reference agrees"
 0x007DDF78,filelength,_filelength,"OLDNAMES alias of __filelength, which data/library.csv places here (LIBCMT flength.obj); 1 reference agrees"

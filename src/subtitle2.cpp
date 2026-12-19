@@ -117,11 +117,11 @@ bool SubTitleParserClass::Find_Movie_Entry(char const * moviename)
 	mbstowcs(movie, moviename, 32);
 	wchar_t * line;
 	while ((line = Get_Next_Line()) != NULL) {
-		if (_wcsnicmp(line, L"BeginMovie", wcslen(L"BeginMovie")) == 0) {
+		if (wcsnicmp(line, L"BeginMovie", wcslen(L"BeginMovie")) == 0) {
 			wchar_t * name = wcschr(line, L' ');
 			if (name) {
 				wcstrim(name);
-				if (_wcsicmp(name, movie) == 0) {
+				if (wcsicmp(name, movie) == 0) {
 					DebugString("Found movie entry %s\n", moviename);
 					return true;
 				}

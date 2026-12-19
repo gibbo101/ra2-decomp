@@ -264,7 +264,7 @@ void _DrawMessage(int color, const wchar_t * message, HWND window)
 			}
 		}
 
-		wchar_t * copy = _wcsdup(message);
+		wchar_t * copy = wcsdup(message);
 		copy[length] = 0;
 		BitFont::Instance->GetTextDimension(copy, (int *)&l.size.cx, (int *)&l.size.cy, 0);
 		free(copy);

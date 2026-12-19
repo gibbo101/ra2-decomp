@@ -414,7 +414,7 @@ int __fastcall FUN_0077D350(wchar_t const * text)
 {
 	wchar_t buffer[256];
 	swprintf(buffer, StringTable::LoadString("TXT_BUDDY_FILTER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x369));
-	return _wcsnicmp(text, buffer, wcslen(buffer)) == 0;
+	return wcsnicmp(text, buffer, wcslen(buffer)) == 0;
 }
 
 // FUNCTION: GAMEMD 0x0077D3A0
@@ -422,7 +422,7 @@ int __fastcall FUN_0077D3A0(wchar_t const * text)
 {
 	wchar_t buffer[256];
 	swprintf(buffer, StringTable::LoadString("TXT_CLAN_FILTER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x36F));
-	return _wcsnicmp(text, buffer, wcslen(buffer)) == 0;
+	return wcsnicmp(text, buffer, wcslen(buffer)) == 0;
 }
 
 // FUNCTION: GAMEMD 0x0077D3F0
@@ -5482,9 +5482,9 @@ public:
 
 			if (channel) {
 				if (channel->type == 0) {
-					if (!_strnicmp((char *)channel->name, DAT_0084A21C, strlen(DAT_0084A21C)))
+					if (!strnicmp((char *)channel->name, DAT_0084A21C, strlen(DAT_0084A21C)))
 						status = (WolEntryState)7;
-					else if (!_strnicmp((char *)channel->name, DAT_0084A224, strlen(DAT_0084A224)))
+					else if (!strnicmp((char *)channel->name, DAT_0084A224, strlen(DAT_0084A224)))
 						status = (WolEntryState)8;
 					else
 						status = (WolEntryState)4;
@@ -5978,7 +5978,7 @@ public:
 		}
 		static char _kickmessage[64];
 		memset(_kickmessage, 0, sizeof(_kickmessage));
-		if (strnicmp((char *)channel->name, DAT_0084A214, strlen(DAT_0084A214)) == 0) {
+		if (_strnicmp((char *)channel->name, DAT_0084A214, strlen(DAT_0084A214)) == 0) {
 			int lobby = atol((char *)channel->name + strlen(DAT_0084A214));
 			int copy = lobby / 8;
 			int slot = lobby % 8;
@@ -7266,7 +7266,7 @@ int __fastcall Pick_Lobby(bool flag)
 		}
 		ini.Get_String(buf, "Name", "A territory", name, sizeof(buf));
 		FUN_00735060(wide_name, name, -1);
-		_tername = _wcsdup(wide_name);
+		_tername = wcsdup(wide_name);
 		delete mix;
 	}
 

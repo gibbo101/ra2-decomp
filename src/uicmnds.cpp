@@ -683,7 +683,7 @@ void __fastcall FUN_00731D90(wchar_t * buffer, wchar_t const * name)
 	wchar_t upper[100];
 	if (DAT_00B0FE6C->Count() && name) {
 		wcscpy(upper, name);
-		_wcsupr(upper);
+		wcsupr(upper);
 		int count = CurrentObject.Count();
 		if (count == 0) {
 			swprintf(buffer, StringTable::LoadString("MSG:NoUnitsSel", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x408), upper);

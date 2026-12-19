@@ -485,8 +485,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             options = {flag for flag in flags if flag.startswith("/OPT:")}
             noref = "/OPT:NOREF" in options and "/OPT:REF" not in options
             if commons is not None and options == {"/OPT:NOREF"}:
-                # LINK retains the code. Request each archive member once.
-                root_order = "members"
+                # The game references pull in the CRT in CD order, including its data-only members.
+                root_order = "natural"
             elif keep and (commons is None or not noref):
                 # Ordering roots changes the representative chosen by identical
                 # COMDAT folding. Use CD order only with a complete, non-folding link.
@@ -494,11 +494,12 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 if commons is not None and options == {"/OPT:REF", "/OPT:NOICF"}:
                     root_order = "address"
         group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
-        plain_tail = group_tail and root_order in ("address", "members")
+        plain_tail = group_tail and root_order in ("address", "natural")
+        natural = plain_tail and root_order == "natural"
         catalog = paths.ROOT / "data/library.csv" if retail_order and not plain_tail else None
         archive_sections = None
         if crt_layout is not None:
-            _, thunks, _ = native_crt.subsection_order(layout, plain_tail=plain_tail)
+            _, thunks, _ = native_crt.subsection_order(layout, plain_tail=plain_tail, natural=natural)
             archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
         program_section = native_crt.PROGRAM_TAIL if group_tail and not plain_tail else ".text"
         staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
@@ -516,19 +517,23 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             if group_tail:
                 objects = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL, plain=plain_tail)
-            if commons is not None and root_order not in ("address", "members"):
+            if commons is not None and root_order not in ("address", "natural"):
                 common_obj = out / "native-crt" / "commons.obj"
                 common_obj.write_bytes(zero_fill(commons))
                 staged = [*staged, common_obj]
                 # COMMON counters alone do not extract setlocal.obj.
                 if root_order is None and "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
-            if root_order is not None:
+            if root_order not in (None, "natural"):
                 roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots,
                                                     plain_tail=plain_tail)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
+            if natural:
+                # Search the VC6 aliases after LIBCMT, before COMSUPP. Leaving
+                # OLDNAMES implicit moves the alignment gap past COMSUPP.
+                staged_runtime.insert(TOOL_LIBS.index("COMSUPP.LIB"), paths.LIBDIR / "OLDNAMES.LIB")
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:

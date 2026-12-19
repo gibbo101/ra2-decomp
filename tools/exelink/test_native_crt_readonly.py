@@ -60,7 +60,7 @@ class NativeCrtReadonlyTests(unittest.TestCase):
     def test_data_roots_keep_initcon_plain_without_moving_rtti(self):
         source = Path(__file__).resolve().parents[2] / "data/native_crt_readonly.csv"
         layout = readonly_blocks(source, lambda _, size: bytes(size), direct_sdk=True,
-                                 common_layout=True, root_order="members")
+                                 common_layout=True, root_order="natural")
         blocks = sorted((b for lib in layout.values() for group in lib.values() for b in group),
                         key=lambda b: b.address)
         self.assertEqual([b for b in blocks if b.subsection == ".rdata"], blocks[:266])

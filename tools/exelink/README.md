@@ -200,15 +200,23 @@ The default object and checker profiles keep their existing flags.
   the image rather than in a PDB. The `.rdata` drift then starts at the `ISO_TILE_PIXEL` copies.
 - `--retail-imports` stages the IAT and lookup tables in retail order.
   If `prepare.py` has written `build/exelink/inputs/crt_tail_layout.json`, `--retail-link`
-  uses the recorded CRT member order. Complete NOREF and manifest REF/NOICF links
-  put each import jump in its own archive member. LINK orders the 306 program jumps
-  in plain `.text` between the VQA tail and the first LIBCMT run. The remaining 65
-  jumps share two `.text$` groups, one per contiguous run. COMSUPP uses one group.
-  NOREF requests one symbol per code member through COMSUPP plus the data-only
-  members. Later LIBCMT members each need a group in NOREF. Manifest REF/NOICF
-  retains jumps and code in address order, so those members share two groups
-  split at the alignment gap. Diagnostic links retain the finer ordering, including
-  the catalog-based program object and locale group when using `--retail-order`.
+  checks the CRT contributions against that layout. Complete NOREF and manifest
+  REF/NOICF links put each import jump in its own archive member.
+- With the original SDK, complete NOREF links use the unmodified VC6 runtime
+  archives. LINK searches LIBCMT, OLDNAMES, COMSUPP and LIBCPMT in that order.
+  Leaving OLDNAMES implicit moves an alignment gap past COMSUPP. All 585 CRT
+  code sections and 371 import jumps share plain `.text` with the program.
+  NOREF needs no CRT `/INCLUDE` directives. VC6 can resolve two
+  spellings to the same address on different library scans. AudioIDX uses
+  `_strcmpi` from stricmp.obj directly. BuildingType uses `itoa`, and the wide
+  string calls use the OLDNAMES spellings such as `wcsdup`. In WOnline the
+  first direct `_strnicmp` reference follows `ctime`. These spellings reproduce
+  the extraction order. The original source spellings are unknown.
+- Manifest REF/NOICF retains jumps and code in address order. The 306 program
+  jumps and first LIBCMT run share plain `.text`. The 65 later jumps use two
+  groups, COMSUPP uses one and the late LIBCMT members use two. Diagnostic links
+  retain finer ordering, including the catalog-based program object and locale
+  group with `--retail-order`.
   The staged archives keep their original index, symbols and COMDAT selection. Use
   `--crt-layout PATH` to select a layout from a separate prepared build.
 - `.rsrc`: LINK writes the CD's resource layout. The digital release's `.rsrc` was rewritten after
