@@ -354,8 +354,8 @@ DWORD DAT_00B0BCEC;
 namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
-extern MixFileClass * DAT_00884DD8;
-extern MixFileClass * DAT_00884DDC;
+extern MixFileClass * MultiMDMix;
+extern MixFileClass * MultiMix;
 extern MixFileClass * DAT_00884DF8;
 extern MixFileClass * DAT_00884DFC;
 extern MixFileClass * DAT_00884E00;
@@ -420,7 +420,7 @@ void Free_Mouse_Shapes(void);
 void Net2Shutdown_Network(void);
 void Free_Vocs(void);
 extern DynamicVectorClass<MixFileClass *> ExpandMix;
-extern DynamicVectorClass<MixFileClass *> ExpandSpeechMix;
+extern DynamicVectorClass<MixFileClass *> ExpandYROMix;
 
 static bool RegisterClasses(void)
 {
@@ -1265,9 +1265,9 @@ void __cdecl Prog_End(void)
 		delete DAT_00884E6C;
 		DAT_00884E6C = NULL;
 	}
-	while (ExpandSpeechMix.Count() > 0) {
-		delete ExpandSpeechMix[0];
-		ExpandSpeechMix.Delete_Index(0);
+	while (ExpandYROMix.Count() > 0) {
+		delete ExpandYROMix[0];
+		ExpandYROMix.Delete_Index(0);
 	}
 	if (DAT_00884E64 != NULL) {
 		delete DAT_00884E64;
@@ -1277,13 +1277,13 @@ void __cdecl Prog_End(void)
 		delete DAT_00884E60;
 		DAT_00884E60 = NULL;
 	}
-	if (DAT_00884DDC != NULL) {
-		delete DAT_00884DDC;
-		DAT_00884DDC = NULL;
+	if (MultiMix != NULL) {
+		delete MultiMix;
+		MultiMix = NULL;
 	}
-	if (DAT_00884DD8 != NULL) {
-		delete DAT_00884DD8;
-		DAT_00884DD8 = NULL;
+	if (MultiMDMix != NULL) {
+		delete MultiMDMix;
+		MultiMDMix = NULL;
 	}
 	if (DAT_00884E74 != NULL) {
 		delete DAT_00884E74;
