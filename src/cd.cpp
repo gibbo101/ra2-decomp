@@ -32,8 +32,8 @@ void __cdecl DebugString(char const * format, ...);
 
 extern MixFileClass * DAT_00884E2C;
 extern MixFileClass * ScoresMix;
-extern MixFileClass * DAT_00884DDC;
-extern MixFileClass * DAT_00884DD8;
+extern MixFileClass * MultiMix;
+extern MixFileClass * MultiMDMix;
 extern MixFileClass * DAT_00884E64;
 extern MixFileClass * DAT_00884E60;
 extern MixFileClass * DAT_00884E34;
@@ -137,16 +137,16 @@ bool CD::Swap(DiskID disk)
 		ScoresMix = NULL;
 	}
 
-	if (DAT_00884DDC) {
-		DebugString("     Releasing %s\n", DAT_00884DDC->Filename);
-		delete DAT_00884DDC;
-		DAT_00884DDC = NULL;
+	if (MultiMix) {
+		DebugString("     Releasing %s\n", MultiMix->Filename);
+		delete MultiMix;
+		MultiMix = NULL;
 	}
 
-	if (DAT_00884DD8) {
-		DebugString("     Releasing %s\n", DAT_00884DD8->Filename);
-		delete DAT_00884DD8;
-		DAT_00884DD8 = NULL;
+	if (MultiMDMix) {
+		DebugString("     Releasing %s\n", MultiMDMix->Filename);
+		delete MultiMDMix;
+		MultiMDMix = NULL;
 	}
 
 	if (DAT_00884E64) {
@@ -189,11 +189,11 @@ bool CD::Swap(DiskID disk)
 	}
 
 	DebugString("     Initializing New Multi.Mix\n");
-	DAT_00884DD8 = new MixFileClass("MULTIMD.MIX", &FastKey);
+	MultiMDMix = new MixFileClass("MULTIMD.MIX", &FastKey);
 
 	DebugString("     Initializing Multi.Mix\n");
-	DAT_00884DDC = new MixFileClass("MULTI.MIX", &FastKey);
-	if (!DAT_00884DDC) {
+	MultiMix = new MixFileClass("MULTI.MIX", &FastKey);
+	if (!MultiMix) {
 		DebugString("     FAILED!\n");
 		return(false);
 	}

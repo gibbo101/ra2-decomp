@@ -1579,8 +1579,10 @@ address,name,symbol,evidence
 0x00A8EC38,Waves,?Waves@@3V?$DynamicVectorClass@PAVWaveClass@@@@A,16 references across 3 translation units agree on this base; matched initializer _$E122 in src/globals.cpp initializes it
 0x00AC1288,ModemRXString,?ModemRXString@@3PADA,15 references across 3 translation units agree on this base
 0x007EEF44,ColorMe,?ColorMe@@3KB,15 references across 2 translation units agree on this base
-0x00884DC0,ExpandSpeechMix,?ExpandSpeechMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Matched initializer _$E7 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
-0x00884DA8,ExpandSideMix,?ExpandSideMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Matched initializer _$E12 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
+0x00884DC0,ExpandYROMix,?ExpandYROMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Read_Scenario_Descriptions adds YRO archives with multiplayer map descriptions to this vector. Inferred name. Matched initializer _$E7 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
+0x00884DA8,ExpandMapsMix,?ExpandMapsMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Init_Secondary_Mixfiles adds additional MAPSMD and MAPS archives to this vector. Inferred name. Matched initializer _$E12 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
+0x00884DD8,MultiMDMix,?MultiMDMix@@3PAVMixFileClass@@A,CD::Swap and Init_Secondary_Mixfiles store the MULTIMD.MIX archive here. Inferred name.
+0x00884DDC,MultiMix,?MultiMix@@3PAVMixFileClass@@A,CD::Swap stores MULTI.MIX here. The TibSun _mixfile.h declaration uses MultiMix for this archive.
 0x00884DE0,MoviesMixLocal,?MoviesMixLocal@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,Matched initializer _$E17 in src/_mixfile.cpp initializes it; 13 references in 2 matched functions agree
 0x008B3E88,GadgetClass::StuckOn,?StuckOn@GadgetClass@@1PAV1@A,13 references across 2 translation units agree on this base
 0x00A8EC50,Overlays,?Overlays@@3V?$DynamicVectorClass@PAVOverlayClass@@@@A,Matched initializer _$E132 in src/globals.cpp initializes it; 13 references in 2 matched functions agree
