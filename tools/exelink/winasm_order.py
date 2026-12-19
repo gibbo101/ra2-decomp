@@ -17,7 +17,7 @@ TAIL_ALIGNMENT = (
     ("_Clip_Rect", 16),
     ("_Asm_Ripple_Deform_Points", 16), ("_sosCODECInitStream", 16),
     ("_ASM_UnVQ1_C1_TABLE", 16), ("_ASM_UnVQ_4x2", 16),
-    ("_Adjust_Color_565", 512), ("_MMX_Brighten_Color_565", 128),
+    ("_Adjust_Color_565", None), ("_MMX_Brighten_Color_565", None),
 )
 TRAILING_ASSEMBLER_FILL = {
     "_Adjust_Color_565": ("_Brighten_Color_555", bytes.fromhex("8da424000000008da424000000008d642400")),
@@ -43,7 +43,9 @@ MMX_KEYS = ("_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular
 
 def mmx_order(catalogue):
     """LINK 6 supplies one leading underscore for these C symbols."""
-    return [key[1:] for key in sorted(MMX_KEYS, key=lambda key: catalogue[key]["address"])]
+    # LINK appends the sole remaining MMX contribution after the ordered prefix.
+    keys = sorted(MMX_KEYS, key=lambda key: catalogue[key]["address"])
+    return [key[1:] for key in keys[:-1]]
 
 
 def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b""):
@@ -56,6 +58,13 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
         raise ValueError(f"expected a WinASM MMX contribution for {entry}")
     if entry == "_Asm_Interpolate" and section.name != ".text$mycode":
         raise ValueError("expected the WinASM interpolation group")
+    assembled = section_alignment(data, section.number)
+    if alignment is None:
+        # Keep the alignment of split contributions. For page-aligned MASM
+        # groups, retain the strongest alignment the retail address allows.
+        alignment = assembled
+        if assembled == 4096 and address % assembled:
+            alignment = address & -address
     if not section.is_code or address % alignment:
         raise ValueError(f"invalid alignment for {entry}")
     if code_size is None:
@@ -74,6 +83,8 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
             raise ValueError(f"unproved assembler fill after {entry}")
         # LINK supplies the retail INT3 fill before the next aligned group.
         data = truncate_section(data, section.number, code_size)
+    if alignment == assembled:
+        return data
     return set_alignment(data, section.number, alignment)
 
 
@@ -171,8 +182,8 @@ def stage(objects, objdir, out, rows):
     if (retail is not None and objdir / "src/winasm.obj" in selected
             and objdir / "src/ra2asm/winasm.obj" in selected):
         order = mmx_order(catalogue)
-        alignments += (("_Draw_Voxel_Regular_Normals_ASM", 64), ("_Draw_Voxel_Regular_UNUSED_ASM", 8),
-                       ("__Int3", 16), ("_Asm_Interpolate", 1))
+        alignments += (("_Draw_Voxel_Regular_Normals_ASM", None), ("_Draw_Voxel_Regular_UNUSED_ASM", None),
+                       ("__Int3", 16), ("_Asm_Interpolate", None))
     if retail is not None:
         for entry, alignment in alignments:
             row = catalogue.get(entry)

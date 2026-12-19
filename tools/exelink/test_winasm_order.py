@@ -4,21 +4,37 @@
 import unittest
 
 from coff import CoffObject
-from coffgen import ObjectWriter, section_alignment
+from coffgen import ObjectWriter, section_alignment, set_alignment
 from comdatize import comdatize
 from test_comdatize import grouped_object
 from winasm_order import align_code, mmx_order
 
 
 class WinasmOrderTests(unittest.TestCase):
-    def test_link_order_uses_addresses_and_strips_only_the_c_prefix(self):
+    def test_link_order_leaves_the_last_mmx_contribution_to_link(self):
         keys = ["_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular_Normals_ASM",
                 "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3"]
         catalogue = {keys[i]: {"address": i * 64} for i in reversed(range(len(keys)))}
         catalogue["_Asm_Interpolate"] = {"address": 321}
         self.assertEqual(mmx_order(catalogue), [
             "Adjust_Color_565", "MMX_Brighten_Color_565", "Draw_Voxel_Regular_Normals_ASM",
-            "Draw_Voxel_Regular_UNUSED_ASM", "_Int3"])
+            "Draw_Voxel_Regular_UNUSED_ASM"])
+        catalogue["__Int3"]["address"] = 160
+        self.assertEqual(mmx_order(catalogue)[-1], "_Int3")
+
+    def test_keeps_split_alignment_and_checks_code(self):
+        raw = set_alignment(comdatize(grouped_object(b"\xc3"))[0], 2, 8)
+        self.assertIs(align_code(raw, "_routine", 0x200, None, lambda a, n: b"\xc3"), raw)
+        with self.assertRaisesRegex(ValueError, "code extent"):
+            align_code(raw, "_routine", 0x200, None, lambda a, n: b"\xcc")
+        with self.assertRaisesRegex(ValueError, "invalid alignment"):
+            align_code(raw, "_routine", 0x204, None, lambda a, n: b"\xc3")
+
+    def test_page_alignment_is_limited_by_the_group_address(self):
+        raw = set_alignment(comdatize(grouped_object(b"\xc3"))[0], 2, 4096)
+        for address, expected in [(0x7DE200, 512), (0x7DF7C0, 64), (0x7E0001, 1), (0x800000, 4096)]:
+            staged = align_code(raw, "_routine", address, None, lambda a, n: b"\xc3")
+            self.assertEqual(staged, set_alignment(raw, 2, expected))
 
     def test_alignment_preserves_the_mmx_section_name(self):
         raw = grouped_object(b"\xc3").replace(b"_routine", b"__Int3\0\0")
