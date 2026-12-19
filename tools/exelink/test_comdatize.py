@@ -167,6 +167,17 @@ class ComdatizeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "section 2 refers to a retired routine"):
             comdatize.retire(with_private_label(), {"_public"})
 
+    def test_object_and_retirement_cuts_follow_code_offsets(self):
+        writer = coffgen.ObjectWriter()
+        writer.add_code_comdat(["_first"], 64, interior_labels=[("_last", 48), ("_old", 16), ("_live", 32)])
+        raw = writer.build()
+        result = comdatize.retire(raw, {"_old"}, ["_last", "_old"])
+        sections = {name: sec for _, name, _, sec, storage, _ in coffgen.read_symbols(result)
+                    if storage == coffgen.CLASS_EXTERNAL}
+        self.assertEqual(sections, {"_first": 1, "_live": 3, "_last": 4})
+        with self.assertRaisesRegex(ValueError, "_missing is not defined"):
+            comdatize.retire(raw, set(), ["_missing"])
+
     def test_retiring_nothing_changes_nothing(self):
         self.assertEqual(comdatize.retire(two_routine_object(), {"_other"}), two_routine_object())
 

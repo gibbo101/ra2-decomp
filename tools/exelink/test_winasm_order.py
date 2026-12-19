@@ -1,24 +1,82 @@
 # SPDX-License-Identifier: MIT
 """WinASM alignment and LINK COMDAT ordering."""
 
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from coff import CoffObject
-from coffgen import ObjectWriter, section_alignment
+from coffgen import ObjectWriter, section_alignment, set_alignment
 from comdatize import comdatize
+from implib import DATA_RW4, _coff
 from test_comdatize import grouped_object
+import winasm_order
 from winasm_order import align_code, mmx_order
 
 
 class WinasmOrderTests(unittest.TestCase):
-    def test_link_order_uses_addresses_and_strips_only_the_c_prefix(self):
+    def test_link_order_keeps_the_longest_ordered_mmx_suffix(self):
         keys = ["_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular_Normals_ASM",
                 "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3"]
         catalogue = {keys[i]: {"address": i * 64} for i in reversed(range(len(keys)))}
         catalogue["_Asm_Interpolate"] = {"address": 321}
-        self.assertEqual(mmx_order(catalogue), [
-            "Adjust_Color_565", "MMX_Brighten_Color_565", "Draw_Voxel_Regular_Normals_ASM",
-            "Draw_Voxel_Regular_UNUSED_ASM", "_Int3"])
+
+        def group(*indices):
+            writer = ObjectWriter()
+            for index in indices:
+                writer.add_code_comdat([keys[index]], 16)
+            return writer.build()
+
+        prefix = ["Adjust_Color_565", "MMX_Brighten_Color_565", "Draw_Voxel_Regular_Normals_ASM"]
+        self.assertEqual(mmx_order(catalogue, [group(0, 1, 3, 4), group(2)]), prefix)
+        # Older incremental builds split Int3 before the unused voxel code.
+        self.assertEqual(mmx_order(catalogue, [group(0, 1, 4, 3), group(2)]),
+                         prefix + ["Draw_Voxel_Regular_UNUSED_ASM"])
+        self.assertEqual(mmx_order(catalogue, [group(0, 1), group(2, 3, 4)]), [])
+        with self.assertRaisesRegex(ValueError, "missing MMX"):
+            mmx_order(catalogue, [group(0, 1, 3, 4)])
+        with self.assertRaisesRegex(ValueError, "duplicate MMX"):
+            mmx_order(catalogue, [group(0, 1, 3, 4), group(2, 3)])
+
+    def test_line_buffers_use_staged_code_and_only_commit_after_both_neighbours_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prev, audio, source = (root / name for name in ("soscodec.obj", "vqa_sos.obj", "winasm.obj"))
+            objects = [prev, audio, source]
+            code = _coff([(".data", DATA_RW4, bytes(12), [])], [])
+            table = _coff([(".data", DATA_RW4, bytes(9056), [])], [])
+            staged = {source: code, prev: _coff([(".data", DATA_RW4, bytes(9060), [])], [])}
+
+            def place():
+                return winasm_order.move_line_buffers(objects, source, staged, lambda _, size: bytes(size), [])
+
+            with patch.object(winasm_order, "space_tables", return_value=b"expanded") as expand:
+                audio.write_bytes(code)
+                self.assertEqual(place(), objects)
+                self.assertEqual(staged[source], code)
+                self.assertNotIn(audio, staged)
+                audio.write_bytes(table)
+                self.assertEqual(place(), [prev, source, audio])
+                self.assertIs(expand.call_args.args[0], code)
+                self.assertEqual(staged[source], b"expanded")
+                self.assertEqual(staged[audio], set_alignment(table, 1, 16))
+                self.assertEqual(audio.read_bytes(), table)
+                self.assertEqual(list(root.iterdir()), [audio])
+
+    def test_keeps_split_alignment_and_checks_code(self):
+        raw = set_alignment(comdatize(grouped_object(b"\xc3"))[0], 2, 8)
+        self.assertIs(align_code(raw, "_routine", 0x200, None, lambda a, n: b"\xc3"), raw)
+        with self.assertRaisesRegex(ValueError, "code extent"):
+            align_code(raw, "_routine", 0x200, None, lambda a, n: b"\xcc")
+        with self.assertRaisesRegex(ValueError, "invalid alignment"):
+            align_code(raw, "_routine", 0x204, None, lambda a, n: b"\xc3")
+
+    def test_page_alignment_is_limited_by_the_group_address(self):
+        raw = set_alignment(comdatize(grouped_object(b"\xc3"))[0], 2, 4096)
+        for address, expected in [(0x7DE200, 512), (0x7DF7C0, 64), (0x7E0001, 1), (0x800000, 4096)]:
+            staged = align_code(raw, "_routine", address, None, lambda a, n: b"\xc3")
+            self.assertEqual(staged, set_alignment(raw, 2, expected))
 
     def test_alignment_preserves_the_mmx_section_name(self):
         raw = grouped_object(b"\xc3").replace(b"_routine", b"__Int3\0\0")

@@ -142,10 +142,12 @@ def main(argv=None):
     routines = set().union(*rebuilt.values())
     for src, obj in assembled:   # MASM writes one plain .text; make it a COMDAT /ORDER can place
         data = obj.read_bytes()
-        for symbol in starts.get(src.relative_to(paths.ROOT).as_posix(), ()):
-            data = comdatize.split(data, symbol)
-        if not check.is_reconstructed(src):
-            data = comdatize.retire(data, routines)
+        boundaries = starts.get(src.relative_to(paths.ROOT).as_posix(), ())
+        if check.is_reconstructed(src):
+            for symbol in boundaries:
+                data = comdatize.split(data, symbol)
+        else:
+            data = comdatize.retire(data, routines, boundaries)
             owner = src.relative_to(paths.ROOT / "src").as_posix()
             if owner in rebuilt:
                 data = retire_data(data, rebuilt[owner])
