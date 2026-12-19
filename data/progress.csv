@@ -14112,7 +14112,7 @@ address,name,result,size,source,symbol
 0x006CA1E0,SubTitleParserClass::Find_Movie_Entry,MATCH,302,src/subtitle2.cpp,?Find_Movie_Entry@SubTitleParserClass@@AAE_NPBD@Z
 0x006CA310,SubTitleParserClass::Parse_Sub_Title,MATCH,390,src/subtitle2.cpp,?Parse_Sub_Title@SubTitleParserClass@@AAE_NPAGPAVSubTitle@@@Z
 0x006CA4A0,Dispatch_Variable,MATCH,78,src/subtitle2.cpp,?Dispatch_Variable@@YGXPBGPAGPAVSubTitle@@@Z
-0x006CA940,FUN_006CA940,MATCH,122,src/subtitle2.cpp,?FUN_006CA940@@YI_NPAVStraw@@PAGH@Z
+0x006CA940,?Read_Line@?$LineReader@G@@SI_NAAVStraw@@PAGH@Z,MATCH,122,src/subtitle2.cpp,?Read_Line@?$LineReader@G@@SI_NAAVStraw@@PAGH@Z
 0x006CA4F0,SubTitleParserClass::Get_Next_Line,MATCH,172,src/subtitle2.cpp,?Get_Next_Line@SubTitleParserClass@@AAEPAGXZ
 0x006CA5A0,Decode_Time_String,MATCH,196,src/subtitle2.cpp,?Decode_Time_String@@YIKPAG@Z
 0x006CA670,Parse_Time,MATCH,12,src/subtitle2.cpp,?Parse_Time@@YIXPAGPAVSubTitle@@@Z

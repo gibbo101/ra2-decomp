@@ -6,7 +6,7 @@
 #include "always.h"
 #include "subparse.h"
 #include "subtitle.h"
-#include "straw.h"
+#include "linereader.h"
 #include "vector.h"
 #include <cstddef>
 #include <stdlib.h>
@@ -211,36 +211,15 @@ void __stdcall Dispatch_Variable(wchar_t const * name, wchar_t * value, SubTitle
 	}
 }
 
-// FUNCTION: GAMEMD 0x006CA940
-inline bool __fastcall FUN_006CA940(Straw * straw, wchar_t * buffer, int length)
-{
-	buffer[0] = 0;
-	bool eof = false;
-	int count = 0;
-
-	while (count < length) {
-		wchar_t c;
-		if (straw->Get(&c, 2) != 2) {
-			eof = true;
-			break;
-		}
-		if (c == 0xA) {
-			break;
-		}
-		if (c != 0xD) {
-			buffer[count++] = c;
-		}
-	}
-	buffer[count] = 0;
-	return eof;
-}
+// TEMPLATE: GAMEMD 0x006CA940
+// ?Read_Line@?$LineReader@G@@SI_NAAVStraw@@PAGH@Z
 
 // FUNCTION: GAMEMD 0x006CA4F0
 wchar_t * SubTitleParserClass::Get_Next_Line(void)
 {
 	bool eof = false;
 	while (!eof) {
-		eof = FUN_006CA940(&mInput, mBuffer, 1024);
+		eof = LineReader<wchar_t>::Read_Line(mInput, mBuffer, 1024);
 		++mLineNumber;
 		wchar_t * line = wcstrim(mBuffer);
 		if (wcslen(line) > 0 && *line != L';') return line;

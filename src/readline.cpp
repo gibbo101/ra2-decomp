@@ -5,6 +5,7 @@
 
 #include "always.h"
 #include "readline.h"
+#include "linereader.h"
 #include "wwfile.h"
 #include "xstraw.h"
 #include <cstring>
@@ -27,14 +28,14 @@ int Read_Line(Straw & file, char * buffer, int len, bool & eof)
 	int count = 0;
 	for (;;) {
 		char c;
-		if (file.Get(&c, sizeof(c)) != sizeof(c)) {
+		if (!LineReader<char>::Read_Char(file, c)) {
 			eof = true;
 			buffer[count] = '\0';
 			break;
 		}
 
-		if (c == '\x0A') break;
-		if (c != '\x0D' && count+1 < len) {
+		if (c == '\n') break;
+		if (c != '\r' && count+1 < len) {
 			buffer[count++] = c;
 		}
 	}
