@@ -8,9 +8,9 @@
 #include "mixfile.h"
 #include "bsearch.h"
 #include "buff.h"
+#include "conquer.h"
 #include "ccfile.h"
 #include "cd.h"
-#include "conquer.h"
 #include "crc.h"
 #include "data.h"
 #include "globals.h"
@@ -31,7 +31,7 @@ struct CacheNode {
 	void * Value;
 };
 
-static CacheNode * DAT_00ABF00C = NULL;
+static CacheNode * CacheTreeRoot = NULL;
 void Exit_Process(int code);
 
 #include "msanim.h"
@@ -41,7 +41,7 @@ void Exit_Process(int code);
 // _$E22
 // SYNTHETIC: GAMEMD 0x005B3B10 SYMBOL
 // _$E19
-List<MixFileClass *> MixFileClass::List;
+List<MixFileClass *> MixFileClass::MixArchives;
 
 // FUNCTION: GAMEMD 0x005B3C00
 int __cdecl compfunc(void const * ptr1, void const * ptr2)
@@ -108,7 +108,7 @@ MixFileClass::MixFileClass(char const * filename, PKey const * key) :
 
 	DataStart = file.Seek(0, SEEK_CUR) + file.BiasStart;
 
-	List.Add_Tail(this);
+	MixArchives.Add_Tail(this);
 }
 
 // FUNCTION: GAMEMD 0x005B3E90
@@ -205,7 +205,7 @@ void const * FileSystem::LoadFile(char const * name, bool as_shape)
 	CRCEngine crc;
 	int id = crc(upper, strlen(upper));
 
-	CacheNode * node = CacheTree_Find(id, DAT_00ABF00C);
+	CacheNode * node = CacheTree_Find(id, CacheTreeRoot);
 	if (node) return(node->Value);
 
 	CCFileClass file(name);
@@ -213,7 +213,7 @@ void const * FileSystem::LoadFile(char const * name, bool as_shape)
 
 	node = new CacheNode;
 	node->Key = id;
-	CacheTree_Insert(node, &DAT_00ABF00C);
+	CacheTree_Insert(node, &CacheTreeRoot);
 
 	void * data;
 	if (!as_shape && strstr(upper, ".SHP") == NULL) {
@@ -234,20 +234,20 @@ void Uncache_Shape(char const * name)
 
 	CRCEngine crc;
 	int id = crc(upper, strlen(upper));
-	CacheTree_Clear(id, DAT_00ABF00C);
+	CacheTree_Clear(id, CacheTreeRoot);
 }
 
 // FUNCTION: GAMEMD 0x005B4310
 void MixFileClass::DestroyCache(void)
 {
-	CacheTree_Destroy(DAT_00ABF00C);
-	DAT_00ABF00C = NULL;
+	CacheTree_Destroy(CacheTreeRoot);
+	CacheTreeRoot = NULL;
 }
 
 // FUNCTION: GAMEMD 0x005B4350
 MixFileClass * MixFileClass::Finder(char const * filename)
 {
-	MixFileClass * ptr = List.First();
+	MixFileClass * ptr = MixArchives.First();
 	while (ptr->Is_Valid()) {
 		char path[_MAX_PATH];
 		char name[_MAX_FNAME];
@@ -305,7 +305,7 @@ bool MixFileClass::Offset(char const * filename, void ** realptr, MixFileClass *
 	SubBlock key;
 	key.CRC = crc;
 
-	ptr = List.First();
+	ptr = MixArchives.First();
 	while (ptr->Is_Valid()) {
 		SubBlock * block;
 

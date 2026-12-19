@@ -64,5 +64,5 @@ class MixFileClass : public Node<MixFileClass *>
 
 		void * Data;
 
-		static List<MixFileClass *> List;
+		static List<MixFileClass *> MixArchives;
 };
