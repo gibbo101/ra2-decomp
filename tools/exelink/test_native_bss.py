@@ -578,7 +578,7 @@ class NativeBSSTests(unittest.TestCase):
     def test_rectangle_only_header_after_a_four_byte_global(self):
         from native_bss import compiled_extent
 
-        # bfiofile2 has the volume before the rectangle on CD and after it in VC6.
+        # Model the former bfiofile2 layout with the volume after the rectangle.
         begin = 0x900000
         fields = {"_RECT_NONE": (0,), "_volume": (16,)}
         raw = self.group_fixture(fields, 20)

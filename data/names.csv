@@ -751,7 +751,7 @@ address,name,symbol,evidence
 0x004335E0,Bit_Stuff,,"same function as Red Alert 2 1.006 0x00430DA0 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x004336C0,Bit_Unstuff,,"same function as Red Alert 2 1.006 0x00430E80 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00433770,Bit_Unstuff_String,,"same function as Red Alert 2 1.006 0x00430F30 (compiled from src/bfiofile2.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
-0x0089C490,BinkVolume,,"same global as Red Alert 2 1.006 0x0084E9A8 (inferred: referenced by matched src/bfiofile2.cpp (5 referen), which RedAlert2 rebuilds byte for byte"
+0x0089C490,BinkVoiceVolume,?BinkVoiceVolume@@3MA,The movie player caches Options.VoiceVolume at this address and scales it by 32768 for BinkSetVolume. Corresponds to BinkVolume at 0x0084E9A8 in Red Alert 2 1.006. The YR spelling is inferred.
 0x00AA0430,MessageLoopCount,,"same global as Red Alert 2 1.006 0x00A52298 (inferred: referenced by matched src/msgloop.cpp (10 referenc), which RedAlert2 rebuilds byte for byte"
 0x0053E770,Peek_Windows_Message,,"same function as Red Alert 2 1.006 0x00522ED0 (inferred: referenced by matched src/msgloop.cpp (7 reference), which RedAlert2 rebuilds byte for byte"
 0x0053E730,Get_Windows_Message,,"same function as Red Alert 2 1.006 0x00522E90 (inferred: referenced by matched src/msgloop.cpp (4 reference), which RedAlert2 rebuilds byte for byte"
@@ -880,6 +880,8 @@ address,name,symbol,evidence
 0x00A8ECE0,VerNum,?VerNum@@3VVersionClass@@A,Matched initializer 0x004E7DC0 constructs VerNum at this address via VersionClass::VersionClass 0x0074F730; YRpp VersionClass::Instance independently agrees
 0x00ABCF60,MapClass::OcclusionOffset,?OcclusionOffset@MapClass@@1QBVCell@@B,Matched initializer at 0x005638D0 writes 309 consecutive Cells at this base.
 0x00822724,GadgetClass::CurrentColorScheme,?CurrentColorScheme@GadgetClass@@2PBDB,Matched GadgetClass::Get_Color_Scheme at 0x004E12D0 reads this pointer to the default Grey scheme.
+0x008A0F58,CreditsBackgroundSurface,?CreditsBackgroundSurface@@3PAVSurface@@A,The credits code allocates this surface at the visible dimensions and uses it as the background for scrolling text. Inferred name.
+0x008A0F5C,ExpandedLine,src/egos.cpp::_ExpandedLine,Expand_Credits_Labels writes the expanded credits line here and returns the buffer to the EgoClass constructor call. Inferred name.
 0x008A3770,EgoList,?EgoList@@3V?$DynamicVectorClass@PAVEgoClass@@@@A,Matched EgoList initializer at 0x004C3C50 and destructor at 0x004C3C10 access the same vector at thirteen sites.
 0x0089F978,WindowedMode,?WindowedMode@@3_NA,YRpp GameOptionsClass.h identifies WindowedMode here. Matched display and window routines use the global bool declaration.
 0x0076C290,WorldDominationTour::Selection::Selection,??0Selection@WorldDominationTour@@QAE@ABV?$rc_ptr@VCampaign@WorldDominationTour@@@@H@Z,Matched presentation entry 0x0076ECD0 constructs a Selection here. This routine calls the MSEngine constructor and installs the Selection vtable at 0x007F72B4.
