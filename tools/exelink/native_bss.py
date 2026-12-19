@@ -284,6 +284,7 @@ def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, dialog_
 # The level height, Keyboard and Logic start eight bytes apart in both games
 # (YR 87F768/70/78 and RA2 832460/68/70). The latter excludes 16 alignment.
 KEYBOARD = "?Keyboard@@3PAUKeyboardClass@@A"
+WARHEAD_EXTENT = (0x00887480, 0x00887504, 136)
 KEYBOARD_SPAN = ("_keyboar.obj", "_rtti.obj", "_rules.obj", "_warhead.obj", "_weapon.obj")
 
 
@@ -310,8 +311,8 @@ def order_keyboard_block(raw, owner, entries):
         return raw
     if section.flags != 0xC0400080:
         return raw
-    if owner == "_warhead.obj" and size == 136 and len(entries) == 14:
-        return reorder(raw, bindings, (0x00887480, 0x00887504, size))
+    if owner == "_warhead.obj" and size == WARHEAD_EXTENT[2] and len(entries) == 14:
+        return reorder(raw, bindings, WARHEAD_EXTENT, keep_size=True)
     return raw
 
 
@@ -339,10 +340,18 @@ def verify_dialog_span(objects, out):
 
 
 def stage_keyboard_span(objects, out, by_owner):
-    """The keyboard alignment and shorter geometry tail keep WinFix fixed together."""
+    """Stage Keyboard and Warhead together, keeping the VC6 tail before Weapon."""
     if ([f.name for f in objects if f.name in KEYBOARD_SPAN] != list(KEYBOARD_SPAN)
             or (0x0087F768, 4, "_LEVEL_LEPTON_H") not in by_owner.get("_isotile.obj", ())
             or (0x0087F778, 24, "?Logic@@3VLogicClass@@A") not in by_owner.get("_logic.obj", ())):
+        return objects
+    # The last Warhead definition ends four bytes before Weapon. VC6's
+    # full section occupies exactly the space LINK would otherwise pad.
+    begin, end, size = WARHEAD_EXTENT
+    boundary = begin + size
+    neighbours = [(owner, va) for owner, entries in by_owner.items()
+                  for va, width, _ in entries if width > 0 and va <= boundary and va + width > end]
+    if neighbours != [("_weapon.obj", boundary)]:
         return objects
     pending = {}
     for path in objects:
