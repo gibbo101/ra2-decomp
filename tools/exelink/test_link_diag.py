@@ -225,7 +225,7 @@ class LinkDiagTests(unittest.TestCase):
             layout = out / "layout.json"
             layout.write_text('{"schema": 1}')
             for opt, commons, order in ((None, b"commons", "address"), ("REF", b"commons", "callbacks"),
-                                        ("NOREF", b"commons", None), ("NOREF", None, "callbacks"),
+                                        ("NOREF", b"commons", "data"), ("NOREF", None, "callbacks"),
                                         (None, None, "callbacks")):
                 with (self.subTest(opt=opt, commons=commons), patch.object(link_diag.paths, "WORK", out),
                       patch.object(link_diag.paths, "LIBDIR", out),
@@ -235,6 +235,7 @@ class LinkDiagTests(unittest.TestCase):
                       patch.object(link_diag, "project_rows", return_value=[]),
                       patch.object(link_diag, "manifest_includes", return_value=['"/INCLUDE:_game"']),
                       patch("native_crt_common.common_definitions", return_value=commons),
+                      patch("native_crt_common.zero_fill", return_value=b"commons") as generate,
                       patch("native_bss.retained_atl_bss", return_value=("_atl",)),
                       patch("native_crt.stage", return_value=([], [])) as crt,
                       patch("native_crt.retained_symbols", return_value=[]) as roots):
@@ -248,13 +249,13 @@ class LinkDiagTests(unittest.TestCase):
                     self.assertEqual(crt.call_args.kwargs["order_bss"], commons is not None)
                     self.assertEqual(crt.call_args.kwargs["root_order"], order)
                     self.assertEqual('"/INCLUDE:_setlocale"' in args, order is None)
-                    if order is not None:
-                        staged = [out / "slots.obj"]
-                        if commons is not None:
-                            staged.append(out / "native-crt/commons.obj")
-                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={})
-                    else:
-                        roots.assert_not_called()
+                    staged = [out / "slots.obj"]
+                    fallback = commons is not None and order == "callbacks"
+                    self.assertEqual(generate.called, fallback)
+                    self.assertEqual(any("commons.obj" in arg for arg in args), fallback)
+                    if fallback:
+                        staged.append(out / "native-crt/commons.obj")
+                    roots.assert_called_once_with({"schema": 1}, staged, order=order, before={})
 
     def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
         with tempfile.TemporaryDirectory() as tmp:
