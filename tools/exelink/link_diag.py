@@ -488,18 +488,19 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         if crt_layout is not None:
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
-            from native_crt_common import common_definitions
+            from native_crt_common import common_definitions, zero_fill
 
             commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement) if retail_order else None
-            # A complete NOREF link already keeps the runtime and imports.
-            # Keep the project manifest independent of CRT archive extraction.
-            noref = "/OPT:NOREF" in flags and "/OPT:REF" not in flags
+            options = {flag for flag in flags if flag.startswith("/OPT:")}
+            noref = "/OPT:NOREF" in options and "/OPT:REF" not in options
             root_order = None
-            if keep and (commons is None or not noref):
+            if commons is not None and options == {"/OPT:NOREF"}:
+                # LINK retains the code. Only request the CRT members needed for data order.
+                root_order = "data"
+            elif keep and (commons is None or not noref):
                 # Ordering roots changes the representative chosen by identical
                 # COMDAT folding. Use CD order only with a complete, non-folding link.
                 root_order = "callbacks" if retail_order else "name"
-                options = {flag for flag in flags if flag.startswith("/OPT:")}
                 if commons is not None and options == {"/OPT:REF", "/OPT:NOICF"}:
                     root_order = "address"
             data_roots = {}
@@ -512,9 +513,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             if group_tail:
                 objects = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL)
-            if commons is not None:
+            if commons is not None and root_order not in ("address", "data"):
                 common_obj = out / "native-crt" / "commons.obj"
-                common_obj.write_bytes(commons)
+                common_obj.write_bytes(zero_fill(commons))
                 staged = [*staged, common_obj]
                 # COMMON counters alone do not extract setlocal.obj.
                 if root_order is None and "/OPT:NOREF" in flags:
@@ -523,8 +524,6 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
-                # The complete COMMON layout already roots setlocale, which
-                # brings in the locale mapping code. LINK retains the startup.
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]

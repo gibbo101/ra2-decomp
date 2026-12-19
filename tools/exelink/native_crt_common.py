@@ -9,16 +9,26 @@ from crt_ident import archive_entries
 from implib import _Names, _sym
 
 
-def zero_fill(rows):
-    """Emit external zero-fill definitions with VC6 COMMON alignment and no raw data."""
-    names = _Names()
-    headers, symbols = bytearray(), bytearray()
+def common_alignment(width):
+    return 32 if width > 16 else 16 if width > 8 else 8 if width > 4 else 4
+
+
+def verify_spacing(rows):
     cursor = rows[0][0]
-    for i, (address, width, symbol) in enumerate(rows):
-        alignment = 32 if width > 16 else 16 if width > 8 else 8 if width > 4 else 4
+    for address, width, symbol in rows:
+        alignment = common_alignment(width)
         if width <= 0 or (cursor + alignment - 1) & -alignment != address:
             raise ValueError(f"unexpected CRT COMMON spacing for {symbol}")
         cursor = address + width
+
+
+def zero_fill(rows):
+    """Back COMMONs explicitly for diagnostic links with unordered archive extraction."""
+    verify_spacing(rows)
+    names = _Names()
+    headers, symbols = bytearray(), bytearray()
+    for i, (_, width, symbol) in enumerate(rows):
+        alignment = common_alignment(width)
         section = f".bss$z{i:02x}"
         flags = 0xC0000080 | alignment.bit_length() << 20
         headers += struct.pack("<8s8xI16xI", section.encode(), width, flags)
@@ -30,7 +40,7 @@ def zero_fill(rows):
 
 
 def common_definitions(objects, library, placement):
-    """Only stage the closed run of 12 game and 27 CRT COMMONs."""
+    """Verify the closed run of 12 game and 27 CRT COMMONs."""
     if not placement:
         return None
     rows = sorted((va, size, name, owner) for _, va, size, name, kind, owner in placement["symbols"]
@@ -64,4 +74,6 @@ def common_definitions(objects, library, placement):
         verify(owner, raw[begin:end])
     if owners:
         raise ValueError("missing CRT COMMON owners")
-    return zero_fill([r[:3] for r in rows])
+    definitions = [r[:3] for r in rows]
+    verify_spacing(definitions)
+    return definitions

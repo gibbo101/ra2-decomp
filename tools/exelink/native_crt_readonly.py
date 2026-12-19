@@ -37,21 +37,23 @@ def check_end(cursor, end):
         raise ValueError("incomplete CRT read-only layout")
 
 
-def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=False, direct_sdk=False,
-                    address_order=False):
+def readonly_blocks(path, read_retail, *, root_order=None, common_layout=False, direct_sdk=False):
     """Read the complete retail run, verifying member order and alignment gaps."""
     with path.open(newline="", encoding="ascii") as source:
         rows = list(csv.DictReader(source))
     blocks = defaultdict(lambda: defaultdict(list))
     groups = []
     identities = set()
-    # Direct SDK GUIDs end at START. The first out-of-order group is initcon (address-ordered
-    # roots), rtti (callback priority) or setlocal (normal archive extraction).
+    # With NOREF data roots, even initcon follows COMSUPP naturally.
+    # Keep the separate RTTI run starting at .rdata$s.
+    keep_manifest = root_order in ("name", "callbacks")
     plain = ()
     if direct_sdk and common_layout:
         first_grouped = ".rdata$1" if keep_manifest else ".rdata$4"
-        if address_order:
+        if root_order == "address":
             first_grouped = ".rdata$R"
+        elif root_order == "data":
+            first_grouped = ".rdata$s"
         plain = GROUPS[:GROUPS.index(first_grouped)]
     cursor, end = START, END
     for row in rows:
