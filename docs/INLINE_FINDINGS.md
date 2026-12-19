@@ -1,6 +1,6 @@
 # Inline forms: findings from the YR tree
 
-Results of testing candidate header forms against every call site in this tree (YR 1.001, C2 8447), in the exchange format of `docs/INLINE_RESEARCH_OPENTS.md`: candidate body, sites tested, the inline decision per site, and each regressed function classed (a) wrong inline decision or different operations, or (b) scheduling only. Nothing here has landed in `src/` yet unless a section says so.
+Results of testing candidate header forms against YR call sites (YR 1.001, C2 8447), in the exchange format of `docs/INLINE_RESEARCH_OPENTS.md`: candidate body, sites tested, the inline decision per site, and each regressed function classed (a) wrong inline decision or different operations, or (b) scheduling only. Each section describes the source at the time of the experiment. Different source forms can produce identical bytes, so a match alone cannot identify the original spelling.
 
 ## Distance and direction (2 December 2026)
 
@@ -20,7 +20,7 @@ Candidate bodies over the 18 files that call a two-argument Distance, local copi
 | F2 `Coord(c1 - c2).Length()` ("converted") | 10 (incl. Close_Object 0x0056C210, Basic_Path 0x004D3920, mech Movement_AI 0x005B01C0, Goodie_Check, Which_Zone, Where_To_Place_Building, SuperClass::Launch, Can_Demolish) |
 | F3 named `Coord diff` | 14 (incl. BulletClass::AI, Explosion_Damage, Constrained_Look, Vector_Closest_Object, Close_Object, Basic_Path) |
 
-F1 is the true body: Close_Object and Basic_Path (OpenTS open question 3) match only with it; about 40 sites in 16 files match with F1 as written.
+Only F1 matched both Close_Object and Basic_Path among the three candidates (OpenTS open question 3). About 40 sites in 16 files match with F1 as written.
 
 Sites still needing a local form under F1:
 
@@ -46,7 +46,7 @@ The body as written (dead `if (equal) Facing = 0;` before the atan2) gives four 
 2. inlined, compare inlined but kept: Aircraft Do_MISSION_ATTACK 0x00417FE0 (compare at 0x0041823D);
 3. inlined, operator== a call to 0x00517310: hover Process, Motion_AI, Infantry Start_Driver;
 4. the member itself called (0x004265B0) from the five callers above.
-So the comparison is in the source and its presence follows the per-site inline decision.
+The comparison in this candidate accounts for all four outcomes. Whether it survives depends on which calls expand.
 Parameter types: `TPoint2D<int> const &` with the qualified `TPoint2D<int>::operator==` spelling: every caller matches. `TPoint2D<int>` with a plain `==`: Motion_AI 0x00515ED0 loses (a) (operator== inlines where the exe calls it: the plain operator is a smaller expression than the qualified call). `Point2D const &`: does not compile (a Coord converts to Point2D and to Cell equally: ambiguous). The qualified spelling fits.
 Local one-level wrappers all lose (a) when replaced by TibSun's site spelling: anim `_Direction` (Flaming_Guy_AI: 0x004265B0 no longer emitted), fly `_Direction` (Nearing_Target 51.1%), infantry `_Direction` (Tunnel_AI 62.2%), unit `_Direction` (Tunnel_AI 64.7%; Desired_Load_Dir 67.0%), hover `Facing_To` (Process 70.3%, Motion_AI 60.2%). Infantry Tunnel_AI: no flip with 12 extra sites after or 12x8 units spent before, so nesting depth, not pool. No natural form found; the wrappers stay.
 
@@ -67,7 +67,7 @@ Header body pinned by 0x0050E3A0. coord.cpp `_Move_Coord` is a pure forwarder: a
 | Tunnel_AI 0x0051B350 | (none) | REMATCH `_Tube_Divisor` next to the Direction wrappers |
 
 ### Summary for OpenTS
-TibSun's `Distance` body `(a - b).Length()` is right: Close_Object and Basic_Path match only with it, and the converted variant breaks them. Every YR site that still needs a variant is either the TPoint3D<int>(int,int,int) constructor (0x41C230) kept out of line by the budget, or a scheduling-only swap of Length's three x87 loads. DirType::Direction is right as written, including the qualified TPoint2D<int>::operator== (a plain == or Point2D parameters break hover Motion_AI); whether the compare survives follows each site's inline decision, but the sites where the member or its operator== stays a call need one more inline level than TibSun's spelling gives, and the natural source for that level is still open.
+Among the tested `Distance` bodies, only TibSun's `(a - b).Length()` matches both Close_Object and Basic_Path. Every YR site that still needs a variant is either the TPoint3D<int>(int,int,int) constructor (0x41C230) kept out of line by the budget, or a scheduling-only swap of Length's three x87 loads. The tested `DirType::Direction` body uses the qualified `TPoint2D<int>::operator==`. A plain `==` or Point2D parameters break hover Motion_AI. Sites where the member or its `operator==` stays a call needed one more inline level than TibSun's spelling gave. The source of that level was still open in this pass.
 
 ## DirType and Facing conversions (2 December 2026)
 
@@ -93,7 +93,7 @@ Neither is derived from the other: As_Dir8 (and Round_To_8, As_Axis) reads Raw, 
 | C2 rounded: `return DirType(facing).As_Dir256();` | TibSun's exactly (`Unlimbo(PositionCoord, Facing_Dir(...))`, `PrimaryFacing.Set(Facing_Dir(...))`) | 2, both (a): New_LZ 0x00418E20 74.2%, Nearing_Target 0x004CEFB0 87.2% (rounding emitted where the exe has none) |
 | C1 `DirType Facing_Dir(FacingType)` returning `DirType(facing)` | `Facing_Dir(x).As_Dir256()` at rounded sites | 2: Nearing_Target 68.3% (a) (operator>= 0x004D03D0 inlined; same with `DirType(Facing_Dir(x))`), Random_Animate 0x0051CDB0 95.3% (b) |
 
-C0 is the true body. The rounded sites are not a Facing_Dir variant: they are the `DirType(facing).As_Dir256()` idiom that TibSun's Connect_Laser_Fence already uses, needed wherever a FacingType goes to a Dir256 parameter (Unlimbo). Exit_Object and the three Random_Animate sites match written that way, without Facing_Dir. For OpenTS: TS's Exit_Object should match with `DirType(_toface[face]).As_Dir256()` and no selector.
+Only C0 preserved all matches across the 50 modules. Exit_Object and the three Random_Animate sites match with `DirType(facing).As_Dir256()` in place of Facing_Dir for the rounded conversion. TibSun's Connect_Laser_Fence uses the same idiom. For TS's Exit_Object, try `DirType(_toface[face]).As_Dir256()` without a selector.
 
 ### Facing_Add and the signed-facing Adjacent_Cell
 Facing_Add `(FacingType)((first + second) & 7)` with int parameters (TibSun facing.h, unchanged here). The YR tree has no signed-facing Adjacent_Cell: FlyLocomotionClass::Process_Landing 0x004CE840 matches with `::Adjacent_Cell(cell, FacingType(fa))` and the header's `& 7` body, so one canonical form covers it. Three written-out `(FacingType)((a + b) & 7)` (UnitClass::Do_MISSION_UNLOAD 0x0073D630, BuildingClass::Do_MISSION_UNLOAD 0x0044D880, BulletClass::Detonate 0x004690B0) match as Facing_Add.
@@ -161,7 +161,7 @@ Pattern: every (a) is an inline-level shift. TibSun's spelling adds or removes o
 Bounce Get_Bounce_Coord, Get_Remaining_Motion and AI's impact coords; anim's ExpireAnim `Coord(bouncecoord.X, ...)`; particle Railgun_Behavior_AI's `Coord pos(PrecisePosition.X, ...)`, Gas/Spark `Vector3 position(coord.X, ...)`, FireMoveDelta; bullet's helper (`old_coord`/`new_coord`, member-wise `(int)` result as TibSun); missile's `Point3D(frame_velocity.X, ...)`; techno Fire_Coord's `Coord(firevec.X, -firevec.Y, firevec.Z)`, Rock's member-wise vec1 and the railgun line's Vector3s; building's barrel; bounce Init's member-wise MyCoord; Lerp's body. Their inline decisions are in the exe facts above.
 
 ### For OpenTS
-`Coord c(v.X, v.Y, v.Z)` is the right spelling; whether Coord's constructor and its base expand is the caller's budget. In YR the step that OpenTS wraps in pragmas leaves Coord::Coord(int,int,int) a call in all four functions, and this tree gets that with no pragma from a shared inline step (ballistic.h, one more nesting level) plus a one-site margin in BounceClass::AI. If TS's exe also calls an out-of-line Coord(int,int,int) at those sites, a shared step inline is the likely source form behind the pragma regions.
+Gas and Spark match with `Coord c(v.X, v.Y, v.Z)`. BounceClass::AI needs the indexed `position[i]` form in these tests. The caller's budget affects whether Coord's constructor and its base expand. In YR the step that OpenTS wraps in pragmas leaves Coord::Coord(int,int,int) a call in all four functions, and this tree gets that with no pragma from a shared inline step (ballistic.h, one more nesting level) plus a one-site margin in BounceClass::AI. If TS's exe also calls an out-of-line Coord(int,int,int) at those sites, a shared step inline is the likely source form behind the pragma regions.
 
 ### Kept
 Headers unchanged. Source: V1, V2 (vanim.cpp), K1 (combat.cpp), K2 (bullet.cpp): TibSun's implicit conversions in place of `(int)` casts. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings, no lost MATCH.
@@ -184,7 +184,7 @@ Headers unchanged. Source: V1, V2 (vanim.cpp), K1 (combat.cpp), K2 (bullet.cpp):
 | Is_Low_Bridge, Is_Low_Bridge2 | 31 each | 2 each | Repair_Low_Bridge_EW/NS, FUN_005800D0/600 |
 | Set_Bridge_Middle_State, Set_Bridge_End_State, Unregister_Subzone_Connections | 0 | 58, 32, 6 | always calls |
 
-- mapgen.cpp: My_In_Radar 74 expanded, 37 called (all in the eight Build_*_Ramp functions, inside their expanded Flatten_Area); Get_Region 44 / 2 (Split_Region); Destroy_Cell_Regions 6 / 1 (Generate_Starting_Points); Sample_Truncated_Normal and its local copy 18 / 0.
+- `mapgen.cpp` has 74 expansions and 37 calls to `My_In_Radar`. The eight ramp builders account for 36 calls. The other is at `0x00594BE9` in `Generate_Starting_Points`. `Get_Region` has 44 expansions and 2 calls (Split_Region), `Destroy_Cell_Regions` has 6 and 1 (Generate_Starting_Points), and `Sample_Truncated_Normal` and its local copy have 18 and 0.
 
 ### MapClass::operator[](Cell)
 TibSun's body (`cellnum = cell.X + cell.Y * MAP_CELL_H`; `cellnum >= 0 && cellnum < MAP_CELL_TOTAL && Array[cellnum] != NULL`; else the invalid cell) is the true form. Variants that compile to the same out-of-line bytes, judged on all 498 sites in map.cpp:
@@ -243,7 +243,7 @@ Source: map.cpp `Update_Pathfinding_1()` to `Zone_Reset()` (and scenario.cpp), t
 
 ### Exe facts
 - 0x004265B0 DirType::Direction is called from the same sites in all three games: YR (Flaming_Guy_AI, Nearing_Target x2, both Tunnel_AI x2, Desired_Load_Dir), RA2 1.006 0x00423EF0 (the same functions; Nearing_Target once) and TS 2.03 0x004D9EB0 (Desired_Load_Dir twin 0x006568E0, infantry Tunnel_AI twin 0x004D4830 at its first site; its second site expands the member and calls TPoint2D<int>::operator== 0x00417570). The level is older than YR.
-- At a call site written directly in the caller the member always expands: Desired_Load_Dir with TibSun's `direction.Direction(Center_Coord(), passenger->Center_Coord())` keeps it inline with 40 trivial inline sites after it, and with spend probes until they stop expanding (7 x 32 units). Only a call nested one level down is cut, as the budget model in docs/AGENTS.md predicts (a nested expansion gets a share of the pool divided by the sites left).
+- The member expanded at every direct site tested. Desired_Load_Dir with TibSun's `direction.Direction(Center_Coord(), passenger->Center_Coord())` keeps it inline with 40 trivial inline sites after it, and with spend probes until they stop expanding (7 x 32 units). Only a call nested one level down is cut, as the budget model in docs/AGENTS.md predicts (a nested expansion gets a share of the pool divided by the sites left).
 - The level returns the DirType by value: after each call the exe copies `*result` into the variable's slot (`mov ecx, [eax]; mov [esp+0x3c], ecx`, 0x0051B3DF).
 - TPoint2D<T>::operator== has no body in point.h here; foot, unit, aircraft, hover, house and anim define it, so in every other module the member's compare is a call wherever the member expands. TibSun's point.h, and the RA2 1.001 decomp's, define it in the class.
 
@@ -365,6 +365,8 @@ Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions 
 
 ## CCINIClass::Get_VocType (3 December 2026)
 
+The original experiments in this section used the 3 December source. By `4d3d9f8`, [`RulesClass::Audio_Visual_Rules`](https://github.com/gibbo101/ra2-decomp/blob/4d3d9f8d9db62ed62f7cbe4182fc02fd6484459a/src/rules.cpp#L1049-L1300) used `ini.Get_VocType` for all 103 scalar sound reads. [`TechnoTypeClass::Read_INI`](https://github.com/gibbo101/ra2-decomp/blob/4d3d9f8d9db62ed62f7cbe4182fc02fd6484459a/src/techtype.cpp#L711-L761) still used `Read_Sound` at 34 sites.
+
 ### Exe facts
 - No out-of-line Get_VocType in gamemd.exe. Every site expands to `ReadString; test; je; lea ecx, buf; call 0x007514D0; cmp eax, -1; jne/je; mov eax, fallback`, with a 0x80-byte buffer. The TS-era VocType fields (DigSound, CloakSound, AuxSound1) and the RA2-era int fields (GUIMainButtonSound, CreateSound) expand identically.
 - 0x007514D0 (YRpp's VocClass::FindIndex) has TibSun's `VocClass::From_Name` body: a null test, then a stricmp loop returning the index or -1.
@@ -397,14 +399,14 @@ Every Read_INI and Audio_Visual_Rules loss is (a) in kind: inline decisions only
 - Explicit same-type casts (`(VocType)DigSound`), TibSun's `ConditionGreen = 1;` and a function-local `static char const * AUDIOVISUAL` (TibSun's place) change nothing.
 
 ### AudioVisual sound-site replay
-- The matched body contains 103 direct calls to 0x007514D0. They correspond to 77 integer fields using Read_Sound and 26 VocType fields using Get_VocType. Replacing all 77 integer reads with Get_VocType still emits all 103 lookups. The changed constructor, assignment and Clear calls belong to the list reads that follow or interrupt the scalar reads.
+- The matched body contains 103 direct calls to 0x007514D0. In the tested source, 77 integer fields used `Read_Sound` and 26 VocType fields used `Get_VocType`. Replacing all 77 integer reads with Get_VocType still emits all 103 lookups. The changed constructor, assignment and Clear calls belong to the list reads that follow or interrupt the scalar reads.
 - A replay restricted to the scalar sound reads estimates 62 nodes for Read_Sound, 36 for Sound_From_Name and 73 for Get_VocType. Counting the 162 unqualified assignment targets as members gives a caller estimate of 4,500 nodes. With those inputs, inlinecost predicts expansion of all 103 scalar readers in both forms, as VC6 does. The list helpers need their own call trees to predict their decisions.
-- A source-order diagnostic keeps the first N integer reads in their current form and uses Get_VocType for the rest. The 68/77 form produces 10,004 bytes, the 69/77 form 9,997 bytes, and the 70/77 form matches all 10,016 bytes. This crossover measures the budget for that specific field order.
+- A source-order diagnostic keeps the first N integer reads as `Read_Sound` calls and uses Get_VocType for the rest. The 68/77 form produces 10,004 bytes, the 69/77 form 9,997 bytes, and the 70/77 form matches all 10,016 bytes. This crossover measures the budget for that specific field order.
 - On the all-Get_VocType form, injecting 1, 4, 16 and 64 calls to one external void function before DigSound leaves all 103 scalar lookups expanded. Excluding the probe itself, the one-call run retains the original direct-call sequence of this form. The four-call run changes two call targets in the aggregate; at 64 calls the vector/list sequence still differs from retail.
 
 ### The list calls in Audio_Visual_Rules
 
-With all 103 sound fields using `Get_VocType`, the three `Get_VocType_List`
+In the all-`Get_VocType` experiment, the three `Get_VocType_List`
 calls still take their defaults by value. At CreditTicks and LightningSounds,
 VC6 calls the same list reader and base-vector assignment as retail. When the
 returned temporary goes out of scope, VC6 calls `VectorClass<int>::Clear`;
@@ -422,8 +424,8 @@ as in TibSun, gives 18,790 bytes. The ordered relocation targets in General
 are identical. After aligning branches and relocations, the first different instruction is
 at 0x0066E756. Retail saves the address of PrerequisitePower on the stack
 before copying the default. Writing the 77 reader bodies in place with the field as the fallback
-gives 11,044 bytes in Audio_Visual_Rules and an exact General. The rematch
-remains open. [Single-level reader and facing conversion](https://github.com/MiaoGua/ra2-decomp/blob/cb5e11068afb3a78f17b3d2837b46b91cb1f83ef/src/rules.cpp#L1040)
+gives 11,044 bytes in Audio_Visual_Rules and an exact General. This experiment
+left the rematch open. [Single-level reader and facing conversion](https://github.com/MiaoGua/ra2-decomp/blob/cb5e11068afb3a78f17b3d2837b46b91cb1f83ef/src/rules.cpp#L1040)
 
 TechnoTypeClass::Read_INI (0x00712170) makes two direct assignments from
 `Get_BuildingType_List`. Its matching 16,337-byte body keeps the first
@@ -436,19 +438,19 @@ bytes with the single-level sound reader). Restoring TibSun's explicit
 
 
 ### Kept
-Nothing in `src/` or `include/`: no single body matches both callers. The evidence points to two mechanisms in the original's AudioVisual reader (two-level for RA2's int fields, Get_VocType for TS's VocType fields, exactly the tree's split), but no natural two-level source is known. REMATCH gains the techtype `sound_section` row. Gate on the unchanged sources: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.
+None of the single-body candidates tested in this pass matched both callers. We kept the source unchanged and added the techtype `sound_section` row to REMATCH. The check at the time (`nice -n 19 uv run tools/checkall.py`) exited 0 with "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed" and 10 class warnings.
 
-### Open
+### Open at the time of the experiment
 - A natural two-level form for the RA2-era sound reads: one inline level that every int-field read adds and no TS-era read does.
 - Retyping RA2's int sound fields as VocType (TibSun's type, no casts) brings Read_INI to within 1..2 conversions (T3, T10) but costs Audio_Visual_Rules; worth retrying with any new rules form.
 - 0x007514D0 is TibSun's VocClass::From_Name; the YRpp name FindIndex could be retired for it (returns VocType, removes the casts).
 
 ## Inline cost weights (3 December 2026)
 
-OpenTS open question 1 (and the tiny-leaf criterion, and how `available` depends on the caller), measured with synthetic probes under the game flags (`/O2 /Ob2 /Gr /GR /MT`, C2 8447). Each weight is pinned exactly: m copies of the statement plus j fillers of known weight in one explicit-inline leaf, the expand/call threshold read for j = 0..15, and the single integer that fits every case kept. `tools/inlinecost.py` holds the weights, the token estimator and the budget replay (`decide`).
+OpenTS open question 1 (and the tiny-leaf criterion, and how `available` depends on the caller), measured with synthetic probes under the game flags (`/O2 /Ob2 /Gr /GR /MT`, C2 8447). To infer each weight, we put m copies of a statement plus j fillers of known weight in one explicit-inline leaf. We measured the expansion threshold for j = 0..15 and kept the integer weight that fit all tested cases. `tools/inlinecost.py` holds the weights, the token estimator and the budget replay (`decide`).
 
 ### Units
-- The units are the compiler's own: integer expression-tree nodes. OpenTS's normalization is the same scale: their update `x = (x * 33u) ^ p[i]` (p a parameter) weighs 13, their leaf costs 13N + 17, and the single-site capacity is exactly 983 + 17 = 1000.
+- The model counts integer expression-tree nodes inferred from expansion thresholds. The probes do not establish how VC6 represents costs internally. OpenTS's normalization uses the same scale. Their update `x = (x * 33u) ^ p[i]` (p a parameter) weighs 13, their leaf costs 13N + 17, and the single-site capacity is exactly 983 + 17 = 1000.
 - The unit of inlinebudget and docs/AGENTS.md ("166-unit floor", spend probes of S units) is one `f(1);` statement, 6 nodes. A spend probe of S = 8 has own size 60 and its statement adds 6 own (12 pool above the floor): 48 nodes net per probe. The trivial probe is tiny: it costs nothing and adds one site.
 
 ### Weights (nodes; a statement's cost is the sum of its parts)
@@ -481,12 +483,17 @@ OpenTS open question 1 (and the tiny-leaf criterion, and how `available` depends
 Floats and doubles weigh as ints. 96 statements were pinned; the token estimator reproduces 89 exactly, and the other 7 need types (virtual calls, an argument conversion, by-value class results, deleting a class with a destructor).
 
 ### The budget, with these weights
+
+These rules describe how `inlinecost.decide` models eligible call sites under the tested flags.
+
 - **Own size** of a function: its scaffold plus every statement, with its inline calls counted as calls.
 - **Pool** of a caller = max(1000, 2 × own size). This answers question 3: P counts in the same nodes, twice. OpenTS's `50 + 24S + 26P` is `2 × (17 + 12S + 13P) + 16`; with 34 in place of 50 their family fits 600 of 600 fresh cases (50: 578).
-- **Cost** of an expansion = the callee's own size. A top-level site expands if its cost fits what is left of the pool; sites are taken in source order, and a site that stays a call costs nothing.
-- **Tiny rule**: own size ≤ 40 always expands and costs nothing (one-update leaf 30, an empty or one-store inline). The boundary is on own size, not body: 24 nodes of body with one parameter, 23 with two, 18 in a member, 26 in a void function. A tiny site still counts as a site, and its call statement still adds to the caller's own size, which is why ninety one-update calls raised the large leaves that fit.
-- **Plain (/Ob2 auto) cap**: own size ≤ 174; a plain helper under it is budgeted like an explicit inline, one over it is never a candidate.
+- **Expansion cost** equals the callee's own size except for tiny candidates. A top-level candidate expands if its cost fits the remaining pool. The model visits statements in source order and handles [sites in call arguments](#sites-in-call-arguments) from right to left. A callee that stays out of line spends no budget itself.
+- **Tiny candidates** with own size ≤ 40 expand for free in the model. The one-update leaf has own size 30. After counting the scaffold and return statement, the probes left room for 24 more nodes with one parameter, 23 with two, 18 in a member and 26 in a void function. A tiny site still counts as a site, and its call statement still adds to the caller's own size, which is why ninety one-update calls raised the large leaves that fit.
+- **Plain helpers** with own size ≤ 174 are budgeted like explicit inlines under `/Ob2`. The model excludes larger plain helpers.
 - **Nested sites**: when a site expands, its own candidate sites share floor(left / N), N being the candidate sites from it to the end of its level, itself included. Tiny sites and inline sites over the pool count in N; extern calls and over-cap plain calls do not. Inside a level each site is checked against that share's running remainder, so a site after a child never changes the child's own decision, only the budget of the child's children.
+
+**Depth limit.** A zero budget charge does not guarantee expansion. In a probe with the same flags, `outer(x)` called a chain of tiny `inline unsigned` helpers, each adding `1u`. VC6 expanded all eight helpers in an eight-helper chain. With nine, it expanded the outer eight and left a call to the innermost helper. `decide` predicts full expansion in both cases because it does not track depth. [OpenTS's depth probes](INLINE_RESEARCH_OPENTS.md#order-nesting-and-depth) also found a lower limit for heavier wrappers.
 
 ### Coverage
 - Calibration: about 130 statement lattices; the single-site capacity (202 cases); pool and per-site cost (87 multi-site cases, 17 caller mixes pinned to within 5 nodes); tiny rule (4 scaffolds x 20 sizes, 79 sites each); plain cap (60 cases); nesting (678 cases). Every calibration case fits.
@@ -520,7 +527,7 @@ decisions with VC6 with zero differences.
 ### Open
 - Not measured: `goto` and labels, bit-fields, `__int64`, and arrays of classes with `new[]`/`delete[]`.
 - The weights are for `/Ob2` with the game flags; `/Ob1` modules were not probed.
-- Audio_Visual_Rules (2..8 units short) and BounceClass::AI were not replayed: their natural forms live in headers. The Get_VocType note that extra extern calls before the sounds change nothing is worth re-reading against the pool rule, under which each extern call statement in the caller raises a pool above its floor by twice its weight.
+- The full call trees for `Audio_Visual_Rules` and `BounceClass::AI` were not replayed. The [AudioVisual replay](#audiovisual-sound-site-replay) covers only the 103 scalar sound reads. Extra external calls left those lookups expanded, but four extra calls changed some vector/list calls. In the model, external calls contribute to caller size and can increase the pool even though they are excluded from N.
 
 ## TVelocity2D and TVelocity3D (7 December 2026)
 
@@ -538,9 +545,9 @@ decisions with VC6 with zero differences.
 No constructor has an out-of-line copy. Frames: Fire_At 0x6c, BulletClass::AI 0x198, Projectile_Motion 0x8c.
 
 ### Against TibSun's velocity.h
-- `TVelocity3D(x, y, z)`: YR's `: BASECLASS(x, y), Z(z)` is true. TibSun's TVelocity2D temporary shrinks Fire_At's frame to 0x64 (86.3%) and adds 49 bytes to BulletClass::AI (80.9%).
-- Set_Speed: YR's two locals are true. TibSun's single `speed_ratio` loses Shrapnel (99.7%) and Do_MISSION_MISSILE (99.8%), (b); `*this *= speed / Speed()` keeps operator*= a call where the exe expands it, (a) in four functions.
-- Magnitude is a YR member of its own. Its parenthesised `(X*X)+(Y*Y)+(Z*Z)` and Speed's `X*X+Y*Y+Z*Z` both appear in BulletClass::AI; Speed() at the Magnitude sites loses AI and Projectile_Motion, (b).
+- `TVelocity3D(x, y, z)`: YR's `: BASECLASS(x, y), Z(z)` matches both tested frames. TibSun's TVelocity2D temporary shrinks Fire_At's frame to 0x64 (86.3%) and adds 49 bytes to BulletClass::AI (80.9%).
+- Set_Speed: YR's two-local form preserved all tested matches. TibSun's single `speed_ratio` loses Shrapnel (99.7%) and Do_MISSION_MISSILE (99.8%), (b); `*this *= speed / Speed()` keeps operator*= a call where the exe expands it, (a) in four functions.
+- A separate Magnitude member fits the YR sites. Its parenthesised `(X*X)+(Y*Y)+(Z*Z)` and Speed's `X*X+Y*Y+Z*Z` both appear in BulletClass::AI; Speed() at the Magnitude sites loses AI and Projectile_Motion, (b).
 - YR's `TVelocity3D(BASECLASS const & planar, T z)` replaces TibSun's `(double angle, T magnitude)`. Projectile_Motion and BulletClass::AI need it: TibSun's spellings give 93.3% (a) and 86.6%. Declaring TibSun's angle constructor unused flips Print_CRCs and WinMain by declaration weight; the exe has no evidence either way.
 - Set_Yaw, Get_Pitch, Set_Pitch, Horizontal_Speed, Nonzero_Check, Yaw, Pitch, Get_Yaw, operator+= and operator*= are TibSun's bodies unchanged.
 
@@ -548,7 +555,7 @@ No constructor has an out-of-line copy. Frames: Fire_At 0x6c, BulletClass::AI 0x
 Get_Pitch or Set_Yaw moved out of the class, or the planar constructor moved in, changes no inline decision; only declaration weight flips Print_CRCs and WinMain. The exe cannot tell in-class from out-of-class bodies, so the TibSun-style in-class inlines stay.
 
 ### For OpenTS (question 6)
-Set_Yaw, Get_Pitch, Set_Pitch, Set_Speed and Horizontal_Speed are inline members. The out-of-line copies are COMDAT instances emitted where a caller's budget refused a site, not non-inline definitions: Get_Pitch is called only when nested in an expanded Set_Pitch or as a late argument in a large function, and Set_Yaw always expands. YR's base-initialising TVelocity3D constructor gives the real frames, the opposite direction to TibSun's.
+The reconstruction defines Set_Yaw, Get_Pitch, Set_Pitch, Set_Speed and Horizontal_Speed as inline members. VC6 can still emit out-of-line COMDAT copies. The surviving calls are consistent with the budget model. In these tests, Get_Pitch stays a call inside an expanded Set_Pitch or as a late argument in a large function. Set_Yaw expands at all eight sites. YR's base-initialising TVelocity3D constructor reproduces the observed frames.
 
 ### Kept
 velocity.h unchanged.
