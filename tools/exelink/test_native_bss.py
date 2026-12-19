@@ -47,17 +47,23 @@ def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1, co
 
 class NativeBSSTests(unittest.TestCase):
     @staticmethod
-    def group_fixture(slots, size, reader=None, common=None):
+    def group_fixture(slots, size, reader=None, common=None, literal=None):
         writer = ObjectWriter()
         if common:
             writer.add_common(*common)
         writer.sections.append((".bss", 0xC0400080, bytes(size), list(slots), False))
+        if literal:
+            writer.sections.append((".bss", 0xC0301080, bytes(literal[1]), [literal[0]], True))
         if reader:
             writer.sections.append((".text", 0x60500020, bytes(4), ["_read"], False, [(0, reader, REL_DIR32)]))
         raw = bytearray(writer.build())
         table, = struct.unpack_from("<I", raw, 8)
         struct.pack_into("<I", raw, 40, 0)
+        if literal:
+            struct.pack_into("<I", raw, 80, 0)
         for index, name, *_ in read_symbols(raw):
+            if literal and name == literal[0]:
+                struct.pack_into("<H", raw, table + 18 * index + 14, 0)
             if name in slots:
                 struct.pack_into("<I", raw, table + 18 * index + 8, slots[name][0])
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
@@ -444,11 +450,17 @@ class NativeBSSTests(unittest.TestCase):
         return bytes(raw)
 
     def test_techno_block_keeps_only_verified_common_storage_separate(self):
-        from native_bss import block_layouts, complete_block
+        from coffgen import set_alignment
+        from native_bss import complete_block
 
-        raw = fixture(first_size=268, common=("_index", 4))
+        raw = set_alignment(fixture(first_size=268, common=("_index", 4)), 1, 8)
         rows = [(0xB0EA30, 4, "_second"), (0xB0EA34, 268, "_first"), (0xB78824, 4, "_index")]
-        obj = CoffObject(complete_block(raw, rows, "techno.obj", block_layouts()))
+        retail = SimpleNamespace(by_name={".data": (0xB0EA30, 0x100000, 0, 0)})
+
+        def order(entries):
+            return complete_block(raw, entries, "techno.obj", {}, retail, starts=[0xB0EB40])
+
+        obj = CoffObject(order(rows))
         symbols = {s.name: (s.section, s.value) for s in obj.symbols}
         self.assertEqual(symbols["_index"], (0, 4))
         self.assertEqual(symbols["_second"], (1, 0))
@@ -456,7 +468,80 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(obj.sections[1], CoffObject(raw).sections[1])
         for extra in ((0xB78824, 8, "_index"), (0xB78824, 4, "_unknown")):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
-                complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
+                order(rows[:2] + [extra])
+
+    def test_adjacent_literal_can_bound_a_growing_block(self):
+        from native_bss import compiled_extent
+
+        begin = 0x900000
+        end = begin + 28
+        literal = "??_C@_00A@?$AA@"
+        fields = {"_RECT_NONE": (0,), "_value": (16,), "_last": (20,)}
+        raw = self.group_fixture(fields, 24, literal=(literal, 1))
+        rows = [(begin, 4, "_value"), (begin + 8, 16, "_RECT_NONE"), (begin + 24, 4, "_last")]
+        starts = [end, end + 4]
+        self.assertEqual(compiled_extent(raw, rows + [(end, 1, literal)], starts, begin),
+                         (begin, end, 24))
+        for extra in ((end, 2, literal), (end, 1, "_other"), (end - 1, 1, literal)):
+            self.assertIsNone(compiled_extent(raw, rows + [extra], starts, begin))
+        self.assertIsNone(compiled_extent(raw, rows, starts, begin))
+
+    def test_pointer_vector_requires_known_widths_and_both_orders(self):
+        from native_bss import compiled_extent
+
+        base = 0x900000
+        vector = "?List@@3V?$DynamicVectorClass@PAVItem@@@@A"
+        pointer = "?Current@@3PAVItem@@A"
+        raw = self.group_fixture({pointer: (0,), vector: (8,)}, 32)
+        rows = [(base, 24, vector), (base + 24, 4, pointer)]
+        self.assertEqual(compiled_extent(raw, rows, [base + 32], base), (base, base + 28, 32))
+        for width in (20, 28):
+            other = [(base, width, vector), (base + width, 4, pointer)]
+            self.assertIsNone(compiled_extent(raw, other, [base + 32], base))
+
+    def test_crossing_into_zero_fill_requires_a_zero_prefix(self):
+        from native_bss import compiled_extent
+
+        base = 0x900000
+        raw = self.group_fixture({"_RECT_NONE": (0,), "_value": (16,)}, 20)
+        rows = [(base, 4, "_value"), (base + 8, 16, "_RECT_NONE")]
+        image = SimpleNamespace(by_name={".data": (base, 0x1000, 0, 8)}, fill=lambda _, n: bytes(n))
+        self.assertEqual(compiled_extent(raw, rows, [base + 24], base + 8, retail=image),
+                         (base, base + 24, 20))
+        self.assertIsNone(compiled_extent(raw, rows, [base + 24], base + 24, retail=image))
+        image.fill = lambda _, n: bytes(n - 1) + b"X"
+        self.assertIsNone(compiled_extent(raw, rows, [base + 24], base + 8, retail=image))
+
+    def test_duplicate_basename_requires_one_contributor_and_a_known_boundary(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = [root / name / "audio.obj" for name in ("a", "b")] + [root / "play.obj"]
+            raw = self.group_fixture({"_RECT_NONE": (0,), "_value": (16,)}, 20)
+            empty = ObjectWriter()
+            empty.sections.append((".text", 0x60500020, bytes(4), ["_play"], False))
+            for path in paths:
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(empty.build())
+            paths[0].write_bytes(raw)
+            base = 0x900000
+            symbols = [(".data", base, 4, "_value", "bss", "audio.obj"),
+                       (".data", base + 8, 16, "_RECT_NONE", "bss", "audio.obj"),
+                       (".data", base + 32, 4, "_next", "bss", "play.obj")]
+            layouts = {"play.obj": ((base + 24, base + 36, 12), ((base + 24, base + 32),))}
+            image = SimpleNamespace(by_name={".data": (base, 0x1000, 0, 0)})
+            files = SimpleNamespace(RETAIL=paths[0], TOTALS=paths[1])
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.block_layouts", return_value=layouts),
+                  patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span"),
+                  patch("native_bss.stage_keyboard_span", side_effect=lambda staged, *_: staged)):
+                staged = stage(paths, root, root / "out", {"symbols": symbols})
+                self.assertNotEqual(staged[0], paths[0])
+                self.assertEqual(staged[1:], paths[1:])
+                paths[1].write_bytes(raw)
+                self.assertEqual(stage(paths, root, root / "out", {"symbols": symbols}), paths)
+                paths[1].write_bytes(empty.build())
+                layouts.clear()
+                self.assertEqual(stage(paths, root, root / "out", {"symbols": symbols}), paths)
 
     def test_rectangle_only_header_after_a_four_byte_global(self):
         from native_bss import compiled_extent

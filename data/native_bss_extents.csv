@@ -1,15 +1,7 @@
 object,retail_begin,retail_end,compiled_size
-abstype.obj,0x008876C8,0x00887734,112
-airctype.obj,0x00889ED0,0x00889F64,144
-auddev.obj,0x0087DD88,0x0087DE34,172
-audevent.obj,0x0087DE38,0x0087E2B8,1164
-wpaudio/audio.obj,0x0087E2B8,0x0087E768,1216
 vox.obj,0x00B1D3B8,0x00B1D4DC,272
-ovrlight.obj,0x00AC1678,0x00AC1840,457
-_mixfile.obj,0x00884D90,0x00884E7C,240
 isotype.obj,0x00AA0738,0x00ABC560,114208
 netshare.obj,0x00AC0278,0x00AC11D0,3952
 _vanim.obj,0x00887358,0x00887404,168
 winstub.obj,0x00B730B0,0x00B73574,1220
 dropship.obj,0x008A0868,0x008A0924,192
-techno.obj,0x00B0EA30,0x00B0EB40,272

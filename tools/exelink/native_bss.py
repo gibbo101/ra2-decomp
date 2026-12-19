@@ -391,9 +391,9 @@ def block_entries(raw, entries, extent):
     # section from its own geometry constants.
     folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
     independent = independent_bss(raw, obj, folded)
-    # AbstractType's two-byte empty literal occupies a four-byte CD slot.
-    if (extent == (0x008876C8, 0x00887734, 112) and independent.get(WIDE_EMPTY) == 2
-            and (0x00887734, 4, WIDE_EMPTY) in entries):
+    # Placement can include the alignment after an adjacent wide empty literal.
+    if (end % 8 == 4 and begin + extent[2] == end + 4 and independent.get(WIDE_EMPTY) == 2
+            and (end, 4, WIDE_EMPTY) in entries):
         independent[WIDE_EMPTY] = 4
     separate.update(independent.items())
     if any(separate[name, size] != 1 for size, name in outside):
@@ -506,7 +506,7 @@ def packed_geometry_size(entries, aligned=()):
     return cursor
 
 
-def compiled_extent(raw, entries, starts, zero_fill):
+def compiled_extent(raw, entries, starts, zero_fill, *, retail=None):
     """Check the section against its neighbours and the two symbol orders."""
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
@@ -515,32 +515,55 @@ def compiled_extent(raw, entries, starts, zero_fill):
         return None
     block = blocks[0]
     size = len(block.data)
-    # LINK allocates COMMON symbols separately. Exclude only an exact
-    # name and size match, and verify those rows lie outside this section.
+    # LINK allocates COMMONs and folded empty literals separately. Verify
+    # their sizes and positions with block_entries before accepting the span.
     commons = common_symbols(obj)
-    slots = sorted((va, w, n) for va, w, n in entries if (n, w) not in commons)
+    folded = independent_bss(raw, obj, [s for s in sections if s.flags & SCN_LNK_COMDAT])
+    literals = folded.keys() & EMPTY_STRINGS.keys()
+    slots = sorted((va, w, n) for va, w, n in entries if (n, w) not in commons and n not in literals)
     if not slots:
         return None
     begin = slots[0][0]
     end = max(va + width for va, width, _ in slots)
-    if begin < zero_fill or begin % 8:
+    if begin % 8:
         return None
-    # A four-byte-aligned neighbour can immediately follow a shorter
-    # mixed block. Both field orders must still explain the shrink below.
+    # Some audio globals straddle the last file-backed page. The caller
+    # also checks the complete span for competing data and BSS owners.
+    if begin < zero_fill:
+        if retail is None or begin < retail.by_name[".data"][0] or end <= zero_fill:
+            return None
+        if any(retail.fill(begin, zero_fill - begin)):
+            return None
+    # A four-byte-aligned neighbour can follow a shorter mixed block.
+    # An adjacent folded literal also supplies a verified boundary.
+    literal_tail = any(va == end and n in literals for va, _, n in entries)
     if not next_aligned_block(end, starts):
-        if size <= end - begin or end % 8 != 4 or not next_aligned_block(end, starts, 4):
+        if end % 8 != 4 or not next_aligned_block(end, starts, 4):
+            return None
+        if size <= end - begin and not literal_tail:
             return None
     if len(slots) != len(entries) and sorted(block_entries(raw, entries, (begin, end, size))) != slots:
         return None
     if size == end - begin:
         # Fully aligned single sections already work without an extent.
-        return None if len(sections) == 1 and end % 8 == 0 else (begin, end, size)
+        if len(sections) == 1 and end % 8 == 0 and len(slots) == len(entries):
+            return None
+        return begin, end, size
 
-    # Mixed blocks include rect.h alone, geometry without rect.h, or both.
+    # Resizing requires a known set of fields in both orders.
     # Require the entire sequence and verify every field in both orders.
     geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
     expected = GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT
-    if len(geometry) == len(slots) or geometry not in (["_RECT_NONE"], [n for n, _ in expected]):
+    if len(geometry) == len(slots) and (not literal_tail or len(geometry) == 1):
+        return None
+    if not geometry:
+        # A vector of pointers and individual pointers have fixed VC6 widths.
+        if not any("@@3V?$DynamicVectorClass@PA" in n for _, _, n in slots):
+            return None
+        if any(not ((w == 24 and "@@3V?$DynamicVectorClass@PA" in n) or (w == 4 and "@@3PA" in n))
+               for _, w, n in slots):
+            return None
+    elif geometry not in (["_RECT_NONE"], [n for n, _ in expected]):
         return None
     definitions = [s for s in obj.symbols if s.section == block.number and s.name != ".bss"]
     offsets = {normal_name(s.name): s.value for s in definitions}
@@ -566,8 +589,6 @@ REQUIRED = {name + ".obj" for name in (
 def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
     """Use placement widths except for typed objects followed by alignment."""
     extent, gaps = layouts.get(owner, (None, ()))
-    if owner == "techno.obj":
-        entries = block_entries(raw, entries, extent)
     bindings = {}
     for va, width, name in entries:
         if owner == "init.obj":
@@ -588,6 +609,7 @@ def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
         extent = compiled_extent(raw, fields, starts, start + backed)
         if extent is None:
             raise ValueError(f"unrecognized BSS extent in {owner}")
+        bindings = {n: (va, w) for va, w, n in block_entries(raw, fields, extent)}
     image = retail.fill if owner == "gdlgsupp.obj" else None
     keep = fits_before_next_block(extent, gaps, starts)
     result = reorder(raw, bindings, extent, gaps, keep_size=keep, dialog_image=image)
@@ -635,14 +657,28 @@ def stage(objects, objdir, out, placement):
     if not complete:
         for name in (REQUIRED | {"ownrdraw.obj"}) - {"dropship.obj"}:
             extents.pop(name, None)
-    starts = sorted(va for va, size, _, _ in rows if size > 0)
+    # A contribution may open with an audited unnamed span before its
+    # first symbol, as OwnerDraw does immediately after OverlayLight.
+    starts = [va for va, size, _, _ in rows if size > 0]
+    if complete:
+        starts.extend(begin for name, ((begin, _, _), gaps) in extents.items()
+                      if counts[name] == 1 and by_owner.get(name) and gaps and gaps[0][0] == begin)
+    starts.sort()
+    # A library object can share a basename with a game object but
+    # contribute no BSS. Never choose between two contributing objects.
+    candidates = defaultdict(list)
+    if complete:
+        for path in objects:
+            if counts[path.name] > 1 and path.name in by_owner and path.name not in extents:
+                if any(s.name == ".bss" and s.data for s in CoffObject(path.read_bytes()).sections):
+                    candidates[path.name].append(path)
     staged = list(objects)
     for i, path in enumerate(objects):
         owner = path.name
         key = path.parent.name + "/" + owner
         entries = by_owner[owner]
         specific = key in extents and qualified[key] == 1
-        if len(entries) < 2 or (counts[owner] != 1 and not specific):
+        if len(entries) < 2 or (counts[owner] != 1 and not specific and candidates[owner] != [path]):
             if owner in required:
                 raise ValueError(f"incomplete BSS layout in {owner}")
             continue
@@ -665,7 +701,7 @@ def stage(objects, objdir, out, placement):
             # Warhead and Keyboard must be staged together by stage_keyboard_span.
             if complete and not extent and owner not in geometry and owner != "_warhead.obj":
                 start, _, _, backed = retail.by_name[".data"]
-                extent = compiled_extent(raw, entries, starts, start + backed)
+                extent = compiled_extent(raw, entries, starts, start + backed, retail=retail)
                 if extent:
                     begin, end, size = extent
                     keep = size == end - begin or fits_before_next_block(extent, (), starts)
