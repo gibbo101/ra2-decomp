@@ -33,10 +33,10 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
 - `build.py` compiles exactly as `tools/check.py` does, plus `/Gy`. `/Gy` puts every function
   in its own COMDAT so `/ORDER` can place it; it changes how code is packaged, not the code.
   The default build also gives MASM code a COMDAT key for `/ORDER`.
-  With `--retail-text`, assembly stays in ordinary sections. The native link
-  gives keys only to the three MMX contributions in `winasm.order`. The
-  archive splits, retirement of replaced code and assembly alignment checks
-  still apply. A partial retail rebuild refreshes older assembly objects once.
+  With `--retail-text`, all MASM code stays in ordinary sections. The native
+  link uses no `/ORDER` file. The archive splits, retirement of replaced code
+  and assembly alignment checks still apply. A partial retail rebuild refreshes
+  older assembly objects once.
   Plain assembly survives `/OPT:REF` and identical code folding, so diagnostic
   links can retain routines that the previous COMDAT conversion discarded.
 - `src/asmdata/` contains archived data-only assembly objects. The function checker skips them.
@@ -230,8 +230,14 @@ The default object and checker profiles keep their existing flags.
   MMX segment avoids the empty, 16-byte-aligned `.text` MASM creates with
   `.model`. The VQA split still needs 16-byte alignment, applied with the
   other assembly contributions. LINK can now take VQA followed by WinASM
-  without padding the first import jump. The three-entry MMX `/ORDER`
-  still interleaves the reconstructed and archived voxel code.
+  without padding the first import jump.
+- The archived WinASM MMX segment contains six routines that YR replaces.
+  Assembly retirement already splits the segment on both sides of that run.
+  Python stages the surviving sections as two inputs around the rebuilt voxel
+  object. The first keeps the colour routines, interpolation and line buffers.
+  The second carries the two unused voxel routines and Int3. LINK joins the
+  ordinary `.text$mmx` contributions in input order. The split rejects any
+  relocation between the two pieces and leaves the cached objects untouched.
 - VC6 can resolve two
   spellings to the same address on different library scans. AudioIDX uses
   `_strcmpi` from stricmp.obj directly. BuildingType uses `itoa`, and the wide

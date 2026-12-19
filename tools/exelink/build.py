@@ -6,8 +6,8 @@ Each .cpp is compiled as tools/check.py compiles it (the fixed flags, the header
 directory it prepares) plus /Gy, which puts every function in its own COMDAT so /ORDER can place it at its
 address; it changes how the code is packaged, not the code. Each archived .asm is assembled the
 same way as the checker does, split where data/asm_objects.csv says the original began a new object
-at one of its routines. The retail text profile keeps MASM code in ordinary sections until
-LINK needs an /ORDER key. Other profiles mark all code for function ordering. An archive
+at one of its routines. The retail text profile keeps MASM code in ordinary sections.
+Other profiles mark all code for function ordering. An archive
 routine that src/ra2asm/ rebuilds as the original has it is retired from the archive's object, so the
 rebuilt one is the only definition. Complete public data blocks can likewise be replaced by
 the corresponding YR module. Writes
