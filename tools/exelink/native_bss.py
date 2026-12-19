@@ -416,16 +416,14 @@ def paired_extents(objects, staged, directory):
 
 def block_layouts():
     extents = {}
-    for filename in ("native_bss_extents.csv", "native_bss_unnamed.csv"):
-        with (paths.ROOT / "data" / filename).open(newline="") as file:
-            for row in csv.DictReader(file):
-                range_text = row.get("unnamed_spans") or ""
-                reserved = tuple(tuple(int(va, 16) for va in interval.split(":"))
-                                 for interval in range_text.split("|") if interval)
-                extent = (int(row["retail_begin"], 16), int(row["retail_end"], 16), int(row["compiled_size"]))
-                if row["object"] in extents:
-                    raise ValueError(f"duplicate BSS extent for {row['object']}")
-                extents[row["object"]] = extent, reserved
+    with (paths.ROOT / "data/native_bss_unnamed.csv").open(newline="") as file:
+        for row in csv.DictReader(file):
+            reserved = tuple(tuple(int(va, 16) for va in interval.split(":"))
+                             for interval in row["unnamed_spans"].split("|") if interval)
+            extent = (int(row["retail_begin"], 16), int(row["retail_end"], 16), int(row["compiled_size"]))
+            if row["object"] in extents:
+                raise ValueError(f"duplicate BSS extent for {row['object']}")
+            extents[row["object"]] = extent, reserved
     return extents
 
 
@@ -506,7 +504,28 @@ def packed_geometry_size(entries, aligned=()):
     return cursor
 
 
-def compiled_extent(raw, entries, starts, zero_fill, *, retail=None):
+def interior_word(entries):
+    """Locate a possible unnamed word between two four-byte globals."""
+    if len(entries) < len(GEOMETRY_WITHOUT_RECT) + 2:
+        return ()
+    slots = sorted(entries)
+    words = [(va + 4, va + 8) for (va, w, left), (after, width, right) in zip(slots, slots[1:])
+             if w == width == 4 and va % 4 == 0 and after == va + 8
+             and "@@3" in left and "@@3" in right]
+    return tuple(words)
+
+
+def text_supports_slots(retail, slots, reserved):
+    """Cross-check absolute addresses in the pinned image, in addition to checking packing."""
+    if retail is None or ".text" not in retail.by_name:
+        return False
+    start, length, _, _ = retail.by_name[".text"]
+    code = retail.fill(start, length)
+    return (all(struct.pack("<I", va) in code for va, _, _ in slots)
+            and not any(struct.pack("<I", va) in code for lo, hi in reserved for va in range(lo, hi)))
+
+
+def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()):
     """Check the section against its neighbours and the two symbol orders."""
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
@@ -537,14 +556,28 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None):
     # A four-byte-aligned neighbour can follow a shorter mixed block.
     # An adjacent folded literal also supplies a verified boundary.
     literal_tail = any(va == end and n in literals for va, _, n in entries)
-    if not next_aligned_block(end, starts):
+    if starts is None:
+        # Dropship without DSurface can shrink within the same aligned footprint.
+        # Blocks with an unnamed word must prove that word independently below.
+        if not reserved and (len(sections) != 1 or end % 8 != 4 or begin + size != end + 4):
+            return None
+    elif not next_aligned_block(end, starts):
         if end % 8 != 4 or not next_aligned_block(end, starts, 4):
             return None
         if size <= end - begin and not literal_tail:
             return None
     if len(slots) != len(entries) and sorted(block_entries(raw, entries, (begin, end, size))) != slots:
         return None
-    if size == end - begin:
+    if reserved or starts is None:
+        # Vox and Winstub each have one unclaimed word. Require a complete
+        # geometry sequence, both packings and an address check for every
+        # field. ordinary_block also excludes overlapping placement symbols.
+        if (len(reserved) > 1 or reserved != interior_word(slots) or len(entries) != len(slots)
+                or len(folded) != len(sections) - 1
+                or len(slots) <= len(GEOMETRY_WITHOUT_RECT) or begin < zero_fill
+                or not text_supports_slots(retail, slots, reserved)):
+            return None
+    if size == end - begin and not reserved:
         # Fully aligned single sections already work without an extent.
         if len(sections) == 1 and end % 8 == 0 and len(slots) == len(entries):
             return None
@@ -553,6 +586,8 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None):
     # Resizing requires a known set of fields in both orders.
     geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
     expected = [n for n, _ in (GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT)]
+    if (reserved or starts is None) and geometry != expected:
+        return None
     # _vanim defines a second empty Rect at the usual position after RAD_90.
     # Its header rectangle leads the block. Check both widths in the packer.
     if "_SecondRectNone" in geometry:
@@ -577,6 +612,7 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None):
         return None
     aligned = {n for va, _, n in slots if va % 8 == offsets[n] % 8 == 0}
     target = [(va - begin, w, n) for va, w, n in slots]
+    target.extend((lo - begin, hi - lo, "") for lo, hi in reserved)
     compiled = [(offsets[n], w, n) for _, w, n in slots]
     if (packed_geometry_size(target, aligned) != end - begin
             or packed_geometry_size(compiled, aligned) != size):
@@ -660,7 +696,7 @@ def stage(objects, objdir, out, placement):
     geometry = {"abstract.obj", "options.obj"}
     required = REQUIRED | {"globals.obj", "wonline.obj"} | geometry if complete else set()
     if not complete:
-        for name in (REQUIRED | {"ownrdraw.obj"}) - {"dropship.obj"}:
+        for name in REQUIRED | {"ownrdraw.obj"}:
             extents.pop(name, None)
     # A contribution may open with an audited unnamed span before its
     # first symbol, as OwnerDraw does immediately after OverlayLight.
@@ -704,12 +740,17 @@ def stage(objects, objdir, out, placement):
                            for va, width, name in entries]
             keep = fits_before_next_block(extent, gaps, starts)
             # Warhead and Keyboard must be staged together by stage_keyboard_span.
-            if complete and not extent and owner not in geometry and owner != "_warhead.obj":
-                start, _, _, backed = retail.by_name[".data"]
-                extent = compiled_extent(raw, entries, starts, start + backed, retail=retail)
-                if extent:
-                    begin, end, size = extent
-                    keep = size == end - begin or fits_before_next_block(extent, (), starts)
+            if not extent and owner not in geometry and owner != "_warhead.obj":
+                gaps = interior_word(entries)
+                if complete or gaps or owner == "dropship.obj":
+                    start, _, _, backed = retail.by_name[".data"]
+                    extent = compiled_extent(raw, entries, starts if complete else None,
+                                             start + backed, retail=retail, reserved=gaps)
+                    if not extent and (gaps or not complete):
+                        continue
+                    if extent:
+                        begin, end, size = extent
+                        keep = size == end - begin or fits_before_next_block(extent, gaps, starts)
             if not extent and (complete or owner != "abstract.obj"):
                 extent, keep = geometry_extent(entries, starts) or (None, False)
             if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):

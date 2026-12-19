@@ -727,6 +727,52 @@ class NativeBSSTests(unittest.TestCase):
             self.assertFalse(fits_before_next_block((begin, end, length), (), [boundary]))
         self.assertFalse(fits_before_next_block(extent, [(begin, begin + 8)], [boundary]))
 
+    def partial_stage(self, owner, raw, rows, *, extra=(), code=None):
+        if code is None:
+            code = b"".join(struct.pack("<I", va) for va, _, _ in rows)
+        image = SimpleNamespace(by_name={".data": (0x800000, 0x400000, 0, 0), ".text": (0, len(code), 0, len(code))},
+                                fill=lambda va, n: code[va:va + n])
+        symbols = [(".data", va, width, name, "bss", owner) for va, width, name in rows]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / owner
+            path.write_bytes(raw)
+            files = SimpleNamespace(RETAIL=path, TOTALS=path)
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.block_layouts", return_value={})):
+                result, = stage([path], root, root / "out", {"symbols": symbols + list(extra)})
+                return result.read_bytes()
+
+    def test_interior_word_needs_two_packings_and_unoccupied_storage(self):
+        from native_bss import GEOMETRY_SLOTS
+
+        base = 0x900000
+        left, right = "?left@@3HA", "?right@@3HA"
+        fields = {}
+        rows = []
+        offset = 0
+        for name, width in (*GEOMETRY_SLOTS, (left, 4), (right, 4)):
+            fields[name] = (offset,)
+            rows.append((base + offset + (4 if name == right else 0), width, name))
+            offset += width
+        raw = self.group_fixture(fields, offset)
+        word = base + offset - 4
+        bindings = {n: (va, w) for va, w, n in rows}
+        expected = reorder(raw, bindings, (base, base + offset + 4, offset), ((word, word + 4),))
+        self.assertNotEqual(expected, raw)
+        code = b"".join(struct.pack("<I", va) for va, _, _ in rows)
+        self.assertEqual(self.partial_stage("sample.obj", raw, rows), expected)
+        for bad in (code[4:], code[:-4], code + struct.pack("<I", word + 1)):
+            self.assertEqual(self.partial_stage("sample.obj", raw, rows, code=bad), raw)
+        for kind in ("global", "bss"):
+            clash = (".data", word + 2, 1, "_occupied", kind, "other.obj")
+            self.assertEqual(self.partial_stage("sample.obj", raw, rows, extra=[clash]), raw)
+        for bad in (rows[:-1], rows[:-1] + [(word + 8, 4, right)],
+                    rows[:-1] + [(word + 4, 2, right)]):
+            self.assertEqual(self.partial_stage("sample.obj", raw, bad), raw)
+        short = self.group_fixture(fields, offset + 4)
+        self.assertEqual(self.partial_stage("sample.obj", short, rows), short)
+
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
         from native_bss import block_layouts, complete_block
 
@@ -752,21 +798,23 @@ class NativeBSSTests(unittest.TestCase):
         ]
         rows = [(0x008A0868 + off, size, n) for n, _, off, size in fields]
         raw = self.dialog_object(fields, 192)
-        result = complete_block(raw, rows, "dropship.obj", block_layouts())
+        result = self.partial_stage("dropship.obj", raw, rows)
+        self.assertEqual(self.partial_stage("dropship.obj", raw, rows, code=b""), raw)
         obj = CoffObject(result)
         expected = {n: off for n, _, off, _ in fields}
         self.assertEqual({s.name: s.value for s in obj.symbols if s.name in expected}, expected)
         self.assertEqual(len(obj.sections[0].data), 188)
         # With DSurface present, preserve both VC6 length fields and move only the symbols.
         starts = [va for va, _, _ in rows] + [0x008A0928]
-        retained = complete_block(raw, rows, "dropship.obj", block_layouts(), starts=starts)
+        retail = SimpleNamespace(by_name={".data": (0x800000, 0x400000, 0, 0)})
+        retained = complete_block(raw, rows, "dropship.obj", block_layouts(), retail, starts=starts)
         self.assertEqual(retained, self.dialog_object(list(expected.items()), 192))
         for index in (1, 7):
             overlapping = rows.copy()
             address, _, name = rows[index]
             overlapping[index] = (address, 80, name)
             with self.assertRaises(ValueError):
-                complete_block(raw, overlapping, "dropship.obj", block_layouts())
+                complete_block(raw, overlapping, "dropship.obj", block_layouts(), retail, starts=starts)
 
     def test_dialog_overlap_requires_both_ninth_entry_stores(self):
         from native_bss import verify_dialog_stores
@@ -888,7 +936,6 @@ class NativeBSSTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "data").mkdir()
-            (root / "data/native_bss_extents.csv").touch()
             (root / "data/native_bss_unnamed.csv").write_text(
                 "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
                 "sample.obj,0x900000,0x900010,8,0x900000:0x900008\n", encoding="ascii")
@@ -938,7 +985,6 @@ class NativeBSSTests(unittest.TestCase):
             root = Path(tmp)
             for name in ("data", "wpaudio", "vqalib"):
                 (root / name).mkdir()
-            (root / "data/native_bss_extents.csv").touch()
             (root / "data/native_bss_unnamed.csv").write_text(
                 "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
                 "wpaudio/audio.obj,0x900000,0x900010,8,0x900004:0x90000C\n",
@@ -970,9 +1016,8 @@ class NativeBSSTests(unittest.TestCase):
             obj = root / "auddev.obj"
             obj.write_bytes(fixture())
             (root / "data").mkdir()
-            (root / "data/native_bss_unnamed.csv").touch()
-            extent = root / "data/native_bss_extents.csv"
-            extent.write_text("object,retail_begin,retail_end,compiled_size\nauddev.obj,0x900000,0x900008,8\n")
+            extent = root / "data/native_bss_unnamed.csv"
+            extent.write_text("object,retail_begin,retail_end,compiled_size,unnamed_spans\nauddev.obj,0x900000,0x900008,8,\n")
             files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
             symbols = [(".data", va, size, name, "bss", obj.name) for name, (va, size) in BINDINGS.items()]
             image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
@@ -1026,7 +1071,6 @@ class PairedExtentsTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "data").mkdir()
-            (root / "data/native_bss_extents.csv").touch()
             (root / "data/native_bss_unnamed.csv").write_text(
                 "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
                 "tactical.obj,0x900000,0x900010,8,0x900004:0x90000C\n", encoding="ascii")
