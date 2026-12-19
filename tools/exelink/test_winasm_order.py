@@ -78,6 +78,24 @@ class WinasmOrderTests(unittest.TestCase):
             staged = align_code(raw, "_routine", address, None, lambda a, n: b"\xc3")
             self.assertEqual(staged, set_alignment(raw, 2, expected))
 
+    def test_vqa_split_is_aligned_before_runtime_staging(self):
+        entry = "_OLD_VQA_LCW_Uncompress"
+        writer = ObjectWriter()
+        writer.add_code_comdat([entry], 1, align=2, fill=b"\xc3")
+        raw = writer.build()
+        staged = align_code(raw, entry, 0x7C8110, 16, lambda a, n: b"\xc3")
+        self.assertEqual(staged, set_alignment(raw, 1, 16))
+        with self.assertRaisesRegex(ValueError, "split VQA"):
+            align_code(staged, entry, 0x7C8110, 16, lambda a, n: b"\xc3")
+
+    def test_stale_voxel_object_would_align_the_import_run(self):
+        from coffgen import rename_symbols
+
+        entry = "_Draw_Voxel_Regular_Normals_ASM"
+        raw, _ = rename_symbols(comdatize(grouped_object())[0], {"_routine": entry})
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            align_code(raw, entry, 0x7DF7C0, None, lambda a, n: bytes(n))
+
     def test_alignment_preserves_the_mmx_section_name(self):
         raw = grouped_object(b"\xc3").replace(b"_routine", b"__Int3\0\0")
         staged = align_code(comdatize(raw)[0], "__Int3", 0, 16, lambda a, n: b"\xc3")

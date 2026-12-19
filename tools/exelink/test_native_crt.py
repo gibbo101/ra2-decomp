@@ -220,8 +220,20 @@ class NativeCrtTests(unittest.TestCase):
             layout, _, _ = fixture(Path(tmp))
         _, thunks, labels = subsection_order(layout, plain_tail=True, natural=True)
         self.assertEqual(set(thunks), {"_Program@0", "_First@0", "_Second@0"})
-        self.assertEqual(set(labels.values()), {".text"})
+        self.assertIsNone(labels)
         self.assertEqual({group for _, group in thunks.values()}, {".text"})
+
+    def test_verification_cannot_rewrite_a_runtime_member(self):
+        from native_crt import write_archive
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, (runtime,), _ = fixture(root)
+            output = root / "staged.lib"
+            self.assertEqual(write_archive(runtime, output, lambda i, n, body: body, verify_only=True), runtime)
+            with self.assertRaisesRegex(ValueError, "unmodified runtime member"):
+                write_archive(runtime, output, lambda i, n, body: body[::-1], verify_only=True)
+            self.assertFalse(output.exists())
 
     def test_late_code_groups_stop_at_alignment_gaps(self):
         from native_crt import archive_code_order

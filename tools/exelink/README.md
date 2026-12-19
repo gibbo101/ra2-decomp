@@ -206,7 +206,18 @@ The default object and checker profiles keep their existing flags.
   archives. LINK searches LIBCMT, OLDNAMES, COMSUPP and LIBCPMT in that order.
   Leaving OLDNAMES implicit moves an alignment gap past COMSUPP. All 585 CRT
   code sections and 371 import jumps share plain `.text` with the program.
-  NOREF needs no CRT `/INCLUDE` directives. VC6 can resolve two
+  NOREF needs no CRT `/INCLUDE` directives or prepared CRT order. When
+  supplied, the CRT layout verifies the stock archives. To test without it,
+  replace `--retail-link` with `--retail-order --retail-imports --retail-debug
+  --artwork-from orig/gamemd.exe` and omit `--crt-layout`. Keep the complete
+  placement map, `--opt NOREF` and the DirectX 6.1 SDK override.
+- Rebuild `src/ra2asm/winasm.asm` in cached object directories. Its explicit
+  MMX segment avoids the empty, 16-byte-aligned `.text` MASM creates with
+  `.model`. The VQA split still needs 16-byte alignment, applied with the
+  other assembly contributions. LINK can now take VQA followed by WinASM
+  without padding the first import jump. The three-entry MMX `/ORDER`
+  still interleaves the reconstructed and archived voxel code.
+- VC6 can resolve two
   spellings to the same address on different library scans. AudioIDX uses
   `_strcmpi` from stricmp.obj directly. BuildingType uses `itoa`, and the wide
   string calls use the OLDNAMES spellings such as `wcsdup`. In WOnline the

@@ -27,10 +27,9 @@ contributions can be verified. It binds verified project vtable slots to the ori
 pure virtual handler.
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
-stages the descriptor and lookup tables in retail order. With --retail-order it
-places the program thunks in their recorded order and keeps the CRT thunks in archives.
-With a prepared CRT tail layout, --retail-link interleaves those thunks with the runtime
-sections using ordered COFF subsections. --crt-layout can supply a prepared layout explicitly.
+stages the descriptor and lookup tables in retail order. Complete retail NOREF links let
+LINK extract runtime members and individual import jumps. A prepared CRT layout checks
+those inputs and supplies ordering for other profiles. --crt-layout selects it explicitly.
 --retail-link combines --retail-order, --retail-debug, --retail-imports and artwork from the original.
 
 Usage:
@@ -467,48 +466,51 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             order_file = out / "winasm.order"
             order_file.write_text("\n".join(order) + "\n", encoding="ascii")
             lines.append(f'"/ORDER:@{wine_path(order_file)}"')
-    sdk, direct_sdk = sdk_libraries(out, retail_order and crt_layout is not None, keep)
+    options = {flag for flag in flags if flag.startswith("/OPT:")}
+    have_tail = retail_order and retail_imports and any(p.name == "vqa_uncomp.obj" for p in objects)
+    commons = None
+    if retail_order and (crt_layout is not None or (have_tail and options == {"/OPT:NOREF"})):
+        from native_crt_common import common_definitions
+
+        commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement)
+    natural = commons is not None and options == {"/OPT:NOREF"}
+    sdk, direct_sdk = sdk_libraries(out, retail_order and (crt_layout is not None or natural), keep)
     runtime = TOOL_LIBS
     staged = []
     if retail_imports:
         import imports_native
         import native_crt
+        from native_crt_common import zero_fill
 
         layout = json.loads(crt_layout.read_text()) if crt_layout is not None else None
-        root_order = None
+        root_order = "natural" if natural else None
         if crt_layout is not None:
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
-            from native_crt_common import common_definitions, zero_fill
-
-            commons = common_definitions(objects, paths.LIBDIR / "LIBCMT.LIB", placement) if retail_order else None
-            options = {flag for flag in flags if flag.startswith("/OPT:")}
             noref = "/OPT:NOREF" in options and "/OPT:REF" not in options
-            if commons is not None and options == {"/OPT:NOREF"}:
-                # The game references pull in the CRT in CD order, including its data-only members.
-                root_order = "natural"
-            elif keep and (commons is None or not noref):
+            if keep and (commons is None or not noref):
                 # Ordering roots changes the representative chosen by identical
                 # COMDAT folding. Use CD order only with a complete, non-folding link.
                 root_order = "callbacks" if retail_order else "name"
                 if commons is not None and options == {"/OPT:REF", "/OPT:NOICF"}:
                     root_order = "address"
-        group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
-        plain_tail = group_tail and root_order in ("address", "natural")
-        natural = plain_tail and root_order == "natural"
+        group_tail = have_tail and crt_layout is not None
+        plain_tail = have_tail and root_order in ("address", "natural")
+        natural_tail = have_tail and natural
         catalog = paths.ROOT / "data/library.csv" if retail_order and not plain_tail else None
         archive_sections = None
-        if crt_layout is not None:
-            _, thunks, _ = native_crt.subsection_order(layout, plain_tail=plain_tail, natural=natural)
+        if crt_layout is not None and not natural_tail:
+            _, thunks, _ = native_crt.subsection_order(layout, plain_tail=plain_tail)
             archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
         program_section = native_crt.PROGRAM_TAIL if group_tail and not plain_tail else ".text"
         staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
                                                  IMPORT_LIBS + ["binkw32.lib"], catalog,
                                                  program_section=program_section,
                                                  archive_sections=archive_sections)
+        staged_runtime = [paths.LIBDIR / name for name in TOOL_LIBS]
         if crt_layout is not None:
             data_roots = {}
-            staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
+            staged_runtime, archives = native_crt.stage(layout, staged_runtime,
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
                                                        root_order=root_order, data_roots=data_roots,
@@ -530,10 +532,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
-            if natural:
-                # Search the VC6 aliases after LIBCMT, before COMSUPP. Leaving
-                # OLDNAMES implicit moves the alignment gap past COMSUPP.
-                staged_runtime.insert(TOOL_LIBS.index("COMSUPP.LIB"), paths.LIBDIR / "OLDNAMES.LIB")
+        if natural_tail:
+            # Leaving OLDNAMES implicit moves the alignment gap past COMSUPP.
+            staged_runtime.insert(TOOL_LIBS.index("COMSUPP.LIB"), paths.LIBDIR / "OLDNAMES.LIB")
+        if natural_tail or crt_layout is not None:
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:

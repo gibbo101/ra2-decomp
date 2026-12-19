@@ -17,6 +17,7 @@ TAIL_ALIGNMENT = (
     ("_Clip_Rect", 16),
     ("_Asm_Ripple_Deform_Points", 16), ("_sosCODECInitStream", 16),
     ("_ASM_UnVQ1_C1_TABLE", 16), ("_ASM_UnVQ_4x2", 16),
+    ("_OLD_VQA_LCW_Uncompress", 16),
     ("_Adjust_Color_565", None), ("_MMX_Brighten_Color_565", None),
 )
 TRAILING_ASSEMBLER_FILL = {
@@ -66,11 +67,15 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
     symbol, = [s for s in obj.symbols if s.name == entry and s.section > 0
                and s.value == 0 and s.storage == CLASS_EXTERNAL]
     section = obj.sections[symbol.section - 1]
+    assembled = section_alignment(data, section.number)
+    if entry == "_OLD_VQA_LCW_Uncompress" and (section.name != ".text" or assembled != 2):
+        raise ValueError("expected the split VQA code contribution")
+    if entry == "_Draw_Voxel_Regular_Normals_ASM" and any(s.name == ".text" for s in obj.sections):
+        raise ValueError("unexpected plain WinASM section, rebuild src/ra2asm/winasm.asm")
     if entry in MMX_KEYS and (section.name != ".text$mmx" or not section.flags & SCN_LNK_COMDAT):
         raise ValueError(f"expected a WinASM MMX contribution for {entry}")
     if entry == "_Asm_Interpolate" and section.name != ".text$mycode":
         raise ValueError("expected the WinASM interpolation group")
-    assembled = section_alignment(data, section.number)
     if alignment is None:
         # Keep the alignment of split contributions. For page-aligned MASM
         # groups, retain the strongest alignment the retail address allows.
