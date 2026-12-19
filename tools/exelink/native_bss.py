@@ -489,8 +489,8 @@ def packed_geometry_size(entries, aligned=()):
                 return None
             width = actual
             alignment = 8 if width >= 8 else 4
-        elif width == 4 and name.endswith(("@@3_NA", "@@2_NA", "@4EA")):
-            # A byte flag can carry three trailing padding bytes in placement.
+        elif 1 <= width <= 4 and name.endswith(("@@3_NA", "@@2_NA", "@4EA")):
+            # A byte flag can carry up to three trailing padding bytes in placement.
             alignment = 1
         elif width >= 8 and width % 4 == 0:
             # An array of ints can start at +4, while a 12-byte object
@@ -504,15 +504,31 @@ def packed_geometry_size(entries, aligned=()):
     return cursor
 
 
-def interior_word(entries):
-    """Locate a possible unnamed word between two four-byte globals."""
+def interior_spans(entries):
+    """Find candidate holes in mixed geometry, subject to both packing checks."""
     if len(entries) < len(GEOMETRY_WITHOUT_RECT) + 2:
         return ()
     slots = sorted(entries)
-    words = [(va + 4, va + 8) for (va, w, left), (after, width, right) in zip(slots, slots[1:])
-             if w == width == 4 and va % 4 == 0 and after == va + 8
-             and "@@3" in left and "@@3" in right]
-    return tuple(words)
+    spans = []
+    for (va, w, left), (after, width, right) in zip(slots, slots[1:]):
+        lo = va + w
+        size = after - lo
+        if size <= 0:
+            continue
+        # Word-sized globals can leave a hole even at an eight-byte boundary.
+        if size == w == width == 4 and va % 4 == 0 and "@@3" in left and "@@3" in right:
+            spans.append((lo, after))
+        elif not alignment_gap(lo, after, 8):
+            # A missing byte, a geometry-sized slot or a gap matching
+            # both adjacent arrays cannot be explained by alignment.
+            if (size == 1 or size == GEOMETRY_WIDTHS.get(right)
+                    or (size == w == width and left.endswith("@@3PAHA") and right.endswith("@@3PAHA"))):
+                spans.append((lo, after))
+    return tuple(spans)
+
+
+def spans_occupied(spans, symbols):
+    return any(lo < va + w and va < hi for lo, hi in spans for _, va, w, _, _, _ in symbols)
 
 
 def text_supports_slots(retail, slots, reserved):
@@ -558,7 +574,7 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     literal_tail = any(va == end and n in literals for va, _, n in entries)
     if starts is None:
         # Dropship without DSurface can shrink within the same aligned footprint.
-        # Blocks with an unnamed word must prove that word independently below.
+        # Blocks with gaps must justify them independently below.
         if not reserved and (len(sections) != 1 or end % 8 != 4 or begin + size != end + 4):
             return None
     elif not next_aligned_block(end, starts):
@@ -569,10 +585,9 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     if len(slots) != len(entries) and sorted(block_entries(raw, entries, (begin, end, size))) != slots:
         return None
     if reserved or starts is None:
-        # Vox and Winstub each have one unclaimed word. Require a complete
-        # geometry sequence, both packings and an address check for every
-        # field. ordinary_block also excludes overlapping placement symbols.
-        if (len(reserved) > 1 or reserved != interior_word(slots) or len(entries) != len(slots)
+        # Require the full geometry sequence and validate the mapped
+        # addresses independently of the packing checks below.
+        if (reserved != interior_spans(slots) or len(entries) != len(slots)
                 or len(folded) != len(sections) - 1
                 or len(slots) <= len(GEOMETRY_WITHOUT_RECT) or begin < zero_fill
                 or not text_supports_slots(retail, slots, reserved)):
@@ -627,7 +642,7 @@ REQUIRED = {name + ".obj" for name in (
     "techno txtlabel2 unittype gdlgsupp").split()}
 
 
-def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
+def complete_block(raw, entries, owner, layouts, retail=None, *, starts=(), symbols=None):
     """Use placement widths except for typed objects followed by alignment."""
     extent, gaps = layouts.get(owner, (None, ()))
     bindings = {}
@@ -647,7 +662,13 @@ def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
             raise ValueError(f"missing BSS layout in {owner}")
         start, _, _, backed = retail.by_name[".data"]
         fields = [(va, width, name) for name, (va, width) in bindings.items()]
-        extent = compiled_extent(raw, fields, starts, start + backed)
+        gaps = interior_spans(entries)
+        if gaps and (symbols is None or spans_occupied(gaps, symbols)):
+            raise ValueError(f"unverified BSS gap in {owner}")
+        # Placement includes padding on byte flags. Keep it when checking
+        # the mapped span, then bind the actual flag widths for reordering.
+        extent = compiled_extent(raw, entries if gaps else fields, starts, start + backed,
+                                 retail=retail, reserved=gaps)
         if extent is None:
             raise ValueError(f"unrecognized BSS extent in {owner}")
         bindings = {n: (va, w) for va, w, n in block_entries(raw, fields, extent)}
@@ -670,7 +691,7 @@ def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, row
     start, size, _, backed = retail.by_name[".data"]
     if (not start <= begin < end <= start + size
             or any(va < end and va + w > begin and src != owner for va, w, _, src in rows)
-            or any(lo < va + w and va < hi for lo, hi in reserved for _, va, w, _, _, _ in symbols)):
+            or spans_occupied(reserved, symbols)):
         return None
     tail = min(end, start + backed)
     if begin < tail:
@@ -732,7 +753,8 @@ def stage(objects, objdir, out, placement):
                 raise ValueError("Globals storage outside zero fill")
             ordered = order_globals_storage(raw, entries)
         elif complete and owner in REQUIRED:
-            ordered = complete_block(raw, entries, owner, extents, retail, starts=starts)
+            ordered = complete_block(raw, entries, owner, extents, retail, starts=starts,
+                                     symbols=placement["symbols"])
         else:
             extent, gaps = extents.get(key if specific else owner, (None, ()))
             if (complete or extent) and owner in ("logic.obj", "mainloop.obj", "scenario.obj"):
@@ -741,7 +763,9 @@ def stage(objects, objdir, out, placement):
             keep = fits_before_next_block(extent, gaps, starts)
             # Warhead and Keyboard must be staged together by stage_keyboard_span.
             if not extent and owner not in geometry and owner != "_warhead.obj":
-                gaps = interior_word(entries)
+                gaps = interior_spans(entries) if owner not in REQUIRED else ()
+                if gaps and counts[owner] != 1:
+                    continue
                 if complete or gaps or owner == "dropship.obj":
                     start, _, _, backed = retail.by_name[".data"]
                     extent = compiled_extent(raw, entries, starts if complete else None,

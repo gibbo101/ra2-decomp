@@ -743,6 +743,52 @@ class NativeBSSTests(unittest.TestCase):
                 result, = stage([path], root, root / "out", {"symbols": symbols + list(extra)})
                 return result.read_bytes()
 
+    def test_mixed_geometry_gaps_require_matching_neighbours(self):
+        from native_bss import GEOMETRY_SLOTS, interior_spans, packed_geometry_size
+
+        rows = []
+        end = 0x900000
+        for name, width in GEOMETRY_SLOTS:
+            rows.append((end, width, name))
+            end += width
+        self.assertEqual(interior_spans(rows + [(end + 1, 1, "_flag")]), ((end, end + 1),))
+        left = (end, 20, "?left@@3PAHA")
+        right = (end + 40, 20, "?right@@3PAHA")
+        self.assertEqual(interior_spans(rows + [left, right]), ((end + 20, end + 40),))
+        for other in ((end + 36, 20, right[2]), (right[0], 16, right[2]), (right[0], 20, "?right@@3PADA")):
+            self.assertFalse(interior_spans(rows + [left, other]))
+        self.assertEqual(packed_geometry_size([(0, 1, "_x"), (1, 2, "?flag@@3_NA")]), 3)
+        self.assertIsNone(packed_geometry_size([(0, 1, "_x"), (1, 2, "_short")]))
+
+    def test_required_geometry_gap_preserves_padded_end_and_rejects_collisions(self):
+        from native_bss import GEOMETRY_SLOTS, complete_block
+
+        base = 0x900000
+        offset = 0
+        fields, rows = {}, []
+        for name, width in (*GEOMETRY_SLOTS, ("?flag@@3_NA", 4)):
+            fields[name] = (offset,)
+            rows.append((base + offset + (8 if offset >= 40 else 0), width, name))
+            offset += width
+        raw = self.group_fixture(fields, offset)
+        end = base + offset + 8
+        code = b"".join(struct.pack("<I", va) for va, _, _ in rows)
+        image = SimpleNamespace(by_name={".data": (0x800000, 0x400000, 0, 0), ".text": (0, len(code), 0, len(code))},
+                                fill=lambda va, n: code[va:va + n])
+        symbols = [(".data", va, w, n, "bss", "nullmgr.obj") for va, w, n in rows]
+
+        def stage_block(mapped):
+            return complete_block(raw, rows, "nullmgr.obj", {}, image, starts=[end], symbols=mapped)
+
+        bindings = {n: (va, 1 if n.endswith("@@3_NA") else w) for va, w, n in rows}
+        expected = reorder(raw, bindings, (base, end, offset), ((base + 40, base + 48),))
+        self.assertNotEqual(expected, raw)
+        self.assertEqual(stage_block(symbols), expected)
+        clash = (".data", base + 47, 1, "_occupied", "global", "other.obj")
+        for bad in (None, symbols + [clash]):
+            with self.assertRaisesRegex(ValueError, "unverified BSS gap"):
+                stage_block(bad)
+
     def test_interior_word_needs_two_packings_and_unoccupied_storage(self):
         from native_bss import GEOMETRY_SLOTS
 
