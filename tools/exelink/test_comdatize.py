@@ -125,6 +125,14 @@ class ComdatizeTests(unittest.TestCase):
         symptr = struct.unpack_from("<I", out, 8)[0]
         self.assertEqual(out[symptr + 18 * 3 + 14], coffgen.COMDAT_ANY)
 
+    def test_only_selected_section_becomes_a_comdat(self):
+        raw = comdatize.split(two_routine_object(), "_second")
+        out, count = comdatize.comdatize(raw, sections={2})
+        self.assertEqual(count, 1)
+        self.assertEqual(out[:60], raw[:60])
+        self.assertTrue(struct.unpack_from("<I", out, 96)[0] & coffgen.SCN_LNK_COMDAT)
+        self.assertEqual(comdatize.comdatize(out, sections={2}), (out, 0))
+
     def test_idempotent(self):
         once, _ = comdatize.comdatize(ml_shaped_object())
         twice, count = comdatize.comdatize(once)
@@ -144,6 +152,20 @@ class ComdatizeTests(unittest.TestCase):
         self.assertNotIn("$retired$_second", symbols)
         self.assertEqual(symbols["_first"][2:5], (0, 1, coffgen.CLASS_EXTERNAL))
         self.assertEqual(struct.unpack_from("<H", out, 2)[0], 1)
+
+    def test_retirement_needs_no_comdat_on_plain_assembly(self):
+        raw = comdatize.retire(two_routine_object(), {"_second"})
+        out = comdatize.ungroup_retired(raw)
+        self.assertEqual(struct.unpack_from("<H", out, 2)[0], 1)
+        self.assertFalse(struct.unpack_from("<I", out, 56)[0] & coffgen.SCN_LNK_COMDAT)
+        self.assertEqual([name for _, name, _, _, storage, _ in coffgen.read_symbols(out)
+                          if storage == coffgen.CLASS_EXTERNAL], ["_first"])
+
+    def test_retirement_refuses_a_live_public_in_the_same_section(self):
+        raw = two_routine_object()
+        raw, _ = coffgen.rename_symbols(raw, {"_second": "$retired$_second"}, retarget=False)
+        with self.assertRaisesRegex(ValueError, "private retired"):
+            comdatize.ungroup_retired(raw)
 
     def test_retiring_a_routine_another_one_refers_to_is_refused(self):
         with self.assertRaises(ValueError):

@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from coff import CoffObject
-from coffgen import ObjectWriter, section_alignment, set_alignment
+from coffgen import ObjectWriter, SCN_LNK_COMDAT, section_alignment, set_alignment
 from comdatize import comdatize
 from implib import DATA_RW4, _coff
 from test_comdatize import grouped_object
@@ -101,6 +101,13 @@ class WinasmOrderTests(unittest.TestCase):
         staged = align_code(comdatize(raw)[0], "__Int3", 0, 16, lambda a, n: b"\xc3")
         self.assertEqual(CoffObject(staged).sections[1].name, ".text$mmx")
         self.assertEqual(section_alignment(staged, 2), 16)
+
+    def test_only_ordered_mmx_code_needs_a_key(self):
+        raw = grouped_object(b"\xc3").replace(b"_routine", b"__Int3\0\0")
+        for ordered in (False, True):
+            out = align_code(raw, "__Int3", 0, 16, lambda a, n: b"\xc3", ordered=ordered)
+            self.assertEqual(bool(CoffObject(out).sections[1].flags & SCN_LNK_COMDAT), ordered)
+            self.assertEqual(out, comdatize(raw)[0] if ordered else raw)
 
     def test_discards_proved_trailing_masm_alignment_nop(self):
         writer = ObjectWriter()

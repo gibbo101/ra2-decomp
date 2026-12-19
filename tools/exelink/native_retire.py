@@ -15,6 +15,16 @@ def discard(raw, retired):
     return _discard(obj, retired)
 
 
+def discard_assembly(raw, retired):
+    """Remove the isolated MASM runs that retire() has made file-local."""
+    obj = Object(raw)
+    code = {s.number for s in obj.coff.sections if s.is_code}
+    if not retired <= code or any(s.section in retired and s.storage == CLASS_EXTERNAL
+                                  for s in obj.coff.symbols):
+        raise ValueError("expected private retired assembly code")
+    return _discard(obj, retired)
+
+
 def retire_data(raw, names):
     """Leave the archive's callers referring to the reconstructed public definitions."""
     obj = Object(raw)

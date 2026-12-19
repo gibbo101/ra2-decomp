@@ -4,6 +4,7 @@
 from pathlib import Path
 import struct
 
+from comdatize import comdatize
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, SCN_CNT_INITIALIZED_DATA,
                      SCN_LNK_COMDAT, read_symbols, section_alignment,
@@ -36,7 +37,7 @@ DEFORMATION_STATE = {"_DeformPointHeight": 0, "_DeformPointWidth": 4,
                      "_DeformPointXAdd": 8, "_DeformPointYAdd": 12}
 
 
-# Each key starts one COMDAT in the shared .text$mmx group. Interpolation
+# Each key starts one contribution in the shared .text$mmx group. Interpolation
 # follows in its own .text$mycode group, outside the /ORDER list.
 MMX_KEYS = ("_Adjust_Color_565", "_MMX_Brighten_Color_565", "_Draw_Voxel_Regular_Normals_ASM",
             "_Draw_Voxel_Regular_UNUSED_ASM", "__Int3")
@@ -61,7 +62,7 @@ def mmx_order(catalogue, inputs):
     return [key[1:] for key in keys[:count]]  # LINK supplies the leading underscore.
 
 
-def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b""):
+def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b"", *, ordered=False):
     """Check the full input contribution before changing its alignment."""
     obj = CoffObject(data)
     symbol, = [s for s in obj.symbols if s.name == entry and s.section > 0
@@ -72,7 +73,7 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
         raise ValueError("expected the split VQA code contribution")
     if entry == "_Draw_Voxel_Regular_Normals_ASM" and any(s.name == ".text" for s in obj.sections):
         raise ValueError("unexpected plain WinASM section, rebuild src/ra2asm/winasm.asm")
-    if entry in MMX_KEYS and (section.name != ".text$mmx" or not section.flags & SCN_LNK_COMDAT):
+    if entry in MMX_KEYS and section.name != ".text$mmx":
         raise ValueError(f"expected a WinASM MMX contribution for {entry}")
     if entry == "_Asm_Interpolate" and section.name != ".text$mycode":
         raise ValueError("expected the WinASM interpolation group")
@@ -100,6 +101,9 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
             raise ValueError(f"unproved assembler fill after {entry}")
         # LINK supplies the retail INT3 fill before the next aligned group.
         data = truncate_section(data, section.number, code_size)
+    if ordered:
+        # LINK needs a COMDAT key only for entries actually named by /ORDER.
+        data, _ = comdatize(data, sections={section.number})
     if alignment == assembled:
         return data
     return set_alignment(data, section.number, alignment)
@@ -199,6 +203,7 @@ def stage(objects, objdir, out, rows):
     archive = objdir / "src/winasm.obj"
     have_mmx = retail is not None and archive in selected and objdir / "src/ra2asm/winasm.obj" in selected
     if have_mmx:
+        order = mmx_order(catalogue, (p.read_bytes() for p in objects if p.name == "winasm.obj"))
         alignments += (("_Draw_Voxel_Regular_Normals_ASM", None), ("_Draw_Voxel_Regular_UNUSED_ASM", None),
                        ("__Int3", 16), ("_Asm_Interpolate", None))
     if retail is not None:
@@ -215,12 +220,11 @@ def stage(objects, objdir, out, rows):
                 last = catalogue[last_name]
                 code_size = last["address"] + last["size"] - row["address"]
             data = object_bytes(path, staged)
-            staged[path] = align_code(data, entry, row["address"], alignment, retail.fill, code_size, assembler_fill)
+            staged[path] = align_code(data, entry, row["address"], alignment, retail.fill,
+                                      code_size, assembler_fill, ordered=entry[1:] in order)
 
         if archive in staged:
             objects = move_line_buffers(objects, archive, staged, retail.fill, rows)
-        if have_mmx:
-            order = mmx_order(catalogue, (object_bytes(p, staged) for p in objects if p.name == "winasm.obj"))
 
     outputs = {}
     for path, data in staged.items():

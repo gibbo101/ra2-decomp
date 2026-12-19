@@ -32,8 +32,13 @@ uv run tools/exelink/link.py --hybrid --source-data --search-literals
   against that file, so the target is retail 1.001 whichever build you own.
 - `build.py` compiles exactly as `tools/check.py` does, plus `/Gy`. `/Gy` puts every function
   in its own COMDAT so `/ORDER` can place it; it changes how code is packaged, not the code.
-  Archived `.asm` objects get `comdatize.py`, which marks their `.text` a COMDAT keyed on the
-  routine at offset 0.
+  The default build also gives MASM code a COMDAT key for `/ORDER`.
+  With `--retail-text`, assembly stays in ordinary sections. The native link
+  gives keys only to the three MMX contributions in `winasm.order`. The
+  archive splits, retirement of replaced code and assembly alignment checks
+  still apply. A partial retail rebuild refreshes older assembly objects once.
+  Plain assembly survives `/OPT:REF` and identical code folding, so diagnostic
+  links can retain routines that the previous COMDAT conversion discarded.
 - `src/asmdata/` contains archived data-only assembly objects. The function checker skips them.
   The source-data link checks their compiled data against the original at the addresses
   recorded in `data/names.csv`.

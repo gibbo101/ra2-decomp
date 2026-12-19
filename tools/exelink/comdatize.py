@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: MIT
 """COFF post-pass for objects written by the toolchain's ml.exe (MASM 6.15).
 
-ml emits one non-COMDAT .text section per object, and LINK cannot place such a section through
-/ORDER (warning LNK4065). The original hand-written assembly objects are one COMDAT-like unit
-each, so this pass marks every non-empty executable .text or .text$ section
-IMAGE_SCN_LNK_COMDAT and sets the selection byte of its section-symbol aux record to ANY. LINK keys a COMDAT on the first symbol
-the symbol table defines in it; where that is a file-local label (the archived objects
-define helpers before the public routine at offset 0), the public routine's entry is swapped
-ahead of it and every relocation's symbol index follows. The bytes are left alone.
+LINK cannot place plain MASM sections through /ORDER (warning LNK4065). By default
+this pass marks every non-empty executable .text or .text$ section as a COMDAT.
+The retail text profile selects only the sections named by /ORDER during staging.
+For each conversion, set IMAGE_SCN_LNK_COMDAT and the section symbol's auxiliary
+selection byte to ANY. LINK keys a COMDAT on its first defined symbol. Where that
+is a file-local label, move the public routine at offset zero ahead of it and
+update relocation indices. The code bytes are left alone.
 split() cuts a code section at a routine boundary. For archive inputs, retire() combines
 the object starts from data/asm_objects.csv with the boundaries of replaced runs.
-retire() takes out of an archive object the routines src/ra2asm/ rebuilds as the original has
-them: they go to sections of their own as statics, which nothing binds and LINK leaves out.
+retire() isolates routines rebuilt by src/ra2asm/ in private sections, which
+ungroup_retired() removes before the link.
 
 Usage: comdatize.py IN.obj [OUT.obj]    (in place when OUT is omitted)
 """
@@ -24,8 +24,8 @@ import coffgen
 CNT_CODE = coffgen.SCN_CNT_CODE
 
 
-def comdatize(data):
-    """Return (object bytes, number of sections converted)."""
+def comdatize(data, *, sections=None):
+    """Return object bytes and count, optionally converting only selected section numbers."""
     data = bytearray(data)
     if struct.unpack_from("<H", data, 0)[0] != coffgen.I386:
         raise ValueError("not an i386 COFF object")
@@ -34,6 +34,8 @@ def comdatize(data):
     converted = 0
     strtab = symptr + 18 * struct.unpack_from("<I", data, 12)[0]
     for idx in range(1, nsec + 1):
+        if sections is not None and idx not in sections:
+            continue
         off = 20 + 40 * (idx - 1)
         name = section_name(data, off, strtab)
         flags = struct.unpack_from("<I", data, off + 36)[0]
@@ -184,10 +186,10 @@ def retire(data, names, starts=()):
 
 def ungroup_retired(data):
     """Drop retired routines completely, including their grouped-section alignment."""
-    from native_retire import discard
+    from native_retire import discard_assembly
     sections = {section for _, name, _, section, _, _ in coffgen.read_symbols(data)
                 if section > 0 and name.startswith("$retired$")}
-    return discard(data, sections) if sections else data
+    return discard_assembly(data, sections) if sections else data
 
 
 def code_section(data, section):

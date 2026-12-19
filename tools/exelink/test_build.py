@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import build
+from coff import CoffObject
 from test_comdatize import ml_shaped_object
 
 
@@ -62,6 +63,20 @@ class PartialBuildTests(unittest.TestCase):
         self.compile.reset_mock()
         self.assertEqual(build.main(["--only", str(self.other)]), 0)
         self.assertEqual(self.compile.call_count, 1)
+
+    def test_retail_text_refreshes_legacy_assembly_once(self):
+        with patch.object(build, "grouped_profile", return_value=(self.objdir, set())):
+            self.assertEqual(build.main([]), 0)
+            path = self.objdir / "src/archive.obj"
+            self.assertTrue(CoffObject(path.read_bytes()).sections[0].flags & build.coffgen.SCN_LNK_COMDAT)
+            self.compile.reset_mock()
+            args = ["--retail-text", "--only", str(self.other)]
+            self.assertEqual(build.main(args), 0)
+            self.assertEqual(self.compile.call_count, 2)
+            self.assertEqual(path.read_bytes(), ml_shaped_object())
+            self.compile.reset_mock()
+            self.assertEqual(build.main(args), 0)
+            self.assertEqual(self.compile.call_count, 1)
 
     def test_postprocessing_failure_invalidates_previous_success(self):
         self.assertEqual(build.main([]), 0)
