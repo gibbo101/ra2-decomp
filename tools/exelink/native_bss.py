@@ -310,36 +310,25 @@ def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, compile
 # The level height, Keyboard and Logic start eight bytes apart in both games
 # (YR 87F768/70/78 and RA2 832460/68/70). The latter excludes 16 alignment.
 KEYBOARD = "?Keyboard@@3PAUKeyboardClass@@A"
-WARHEAD_EXTENT = (0x00887480, 0x00887504, 136)
 KEYBOARD_SPAN = ("_keyboar.obj", "_rtti.obj", "_rules.obj", "_warhead.obj", "_weapon.obj")
 
 
-def order_keyboard_block(raw, owner, entries):
-    """Reorder only the verified shapes between Keyboard and WinFix."""
+def align_keyboard(raw):
+    """Accept only the single uninitialised Keyboard pointer, possibly already aligned."""
     from coffgen import set_alignment
 
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
     if len(sections) != 1:
-        return raw
+        return None
     section, = sections
-    size = len(section.data)
-    offsets = {normal_name(s.name): s.value for s in obj.symbols
-               if s.section == section.number and s.name != ".bss"}
-    bindings = {name: (va, width) for va, width, name in entries}
-    if offsets.keys() != bindings.keys() or len(entries) != len(bindings):
-        return raw
-    if owner == "_keyboar.obj":
-        if (offsets == {KEYBOARD: 0} and bindings == {KEYBOARD: (0x0087F770, 4)}
-                and size == 4 and section.flags == 0xC0300080 and not section.relocs
-                and not struct.unpack_from("<I", raw, 40 + 40 * (section.number - 1))[0]):
-            return set_alignment(raw, section.number, 8)
-        return raw
-    if section.flags != 0xC0400080:
-        return raw
-    if owner == "_warhead.obj" and size == WARHEAD_EXTENT[2] and len(entries) == 14:
-        return reorder(raw, bindings, WARHEAD_EXTENT, keep_size=True)
-    return raw
+    labels = [(normal_name(s.name), s.value, s.storage, s.type) for s in obj.symbols
+              if s.section == section.number and s.name != ".bss"]
+    if (labels != [(KEYBOARD, 0, STORAGE_EXTERNAL, 0)] or len(section.data) != 4
+            or section.flags not in (0xC0300080, 0xC0400080) or section.relocs
+            or struct.unpack_from("<I", raw, 40 + 40 * (section.number - 1))[0]):
+        return None
+    return set_alignment(raw, section.number, 8)
 
 
 def verify_dialog_span(objects, out):
@@ -365,28 +354,60 @@ def verify_dialog_span(objects, out):
             raise ValueError(f"unexpected dialog storage in {path.name}")
 
 
-def stage_keyboard_span(objects, out, by_owner):
-    """Stage Keyboard and Warhead together, keeping the VC6 tail before Weapon."""
-    if ([f.name for f in objects if f.name in KEYBOARD_SPAN] != list(KEYBOARD_SPAN)
-            or (0x0087F768, 4, "_LEVEL_LEPTON_H") not in by_owner.get("_isotile.obj", ())
-            or (0x0087F778, 24, "?Logic@@3VLogicClass@@A") not in by_owner.get("_logic.obj", ())):
+def stage_keyboard_span(objects, out, by_owner, starts, retail):
+    """Verify both contributions before staging either one."""
+    span = [p for p in objects if p.name in KEYBOARD_SPAN]
+    keyboard = by_owner.get("_keyboar.obj", ())
+    if tuple(p.name for p in span) != KEYBOARD_SPAN or len(keyboard) != 1:
         return objects
-    # The last Warhead definition ends four bytes before Weapon. VC6's
-    # full section occupies exactly the space LINK would otherwise pad.
-    begin, end, size = WARHEAD_EXTENT
-    boundary = begin + size
-    neighbours = [(owner, va) for owner, entries in by_owner.items()
-                  for va, width, _ in entries if width > 0 and va <= boundary and va + width > end]
-    if neighbours != [("_weapon.obj", boundary)]:
+    key, _, _, warhead, _ = span
+    address, width, name = keyboard[0]
+    start, size, _, backed = retail.by_name[".data"]
+    if (width, name) != (4, KEYBOARD) or address % 8 or address - 8 < start + backed:
+        return objects
+    neighbours = sorted((va, w, n, owner) for owner, slots in by_owner.items() for va, w, n in slots
+                        if w > 0 and va < address + 8 + 24 and va + w > address - 8)
+    if neighbours != [(address - 8, 4, "_LEVEL_LEPTON_H", "_isotile.obj"),
+                      (address, width, name, key.name),
+                      (address + 8, 24, "?Logic@@3VLogicClass@@A", "_logic.obj")]:
+        return objects
+
+    # The mixed geometry packer verifies both orders. Keep VC6's tail
+    # only when it fills the gap up to Weapon's first definition.
+    entries = by_owner.get(warhead.name, ())
+    geometry = tuple((n, w) for _, w, n in sorted(entries) if n in GEOMETRY_WIDTHS)
+    other = [(w, n) for _, w, n in entries if n not in GEOMETRY_WIDTHS]
+    if (geometry != GEOMETRY_WITHOUT_RECT
+            or other != [(24, "?Warheads@@3V?$DynamicVectorClass@PAVWarheadTypeClass@@@@A")]):
+        return objects
+    raw = warhead.read_bytes()
+    extent = compiled_extent(raw, entries, starts, start + backed)
+    if not extent:
+        return objects
+    begin, end, length = extent
+    boundary = (end + 7) & -8
+    if (not address + 8 + 24 <= begin < boundary <= start + size
+            or not next_aligned_block(end, starts) or begin + length not in (end, boundary)):
+        return objects
+    if not any(va == boundary and w > 0 for va, w, _ in by_owner.get("_weapon.obj", ())):
+        return objects
+    if any(va < boundary and va + w > begin for owner, slots in by_owner.items()
+           if owner != warhead.name for va, w, _ in slots if w > 0):
+        return objects
+
+    bindings = {n: (va, w) for va, w, n in entries}
+    ordered = checked_reorder(raw, bindings, extent, (), keep_size=True)
+    original = key.read_bytes()
+    aligned = align_keyboard(original)
+    if ordered is None or aligned is None:
         return objects
     pending = {}
-    for path in objects:
-        if path.name in ("_keyboar.obj", "_warhead.obj"):
-            raw = path.read_bytes()
-            updated = order_keyboard_block(raw, path.name, by_owner.get(path.name, ()))
-            if updated == raw:
-                return objects
-            pending[path] = updated
+    if original != aligned:
+        pending[key] = aligned
+    if raw != ordered:
+        pending[warhead] = ordered
+    if not pending:
+        return objects
     directory = out / "retail-keyboard"
     directory.mkdir(parents=True, exist_ok=True)
     for path, raw in pending.items():
@@ -961,7 +982,7 @@ def stage(objects, objdir, out, placement):
     staged = paired_extents(objects, staged, out / "retail-bss")
     if complete:
         verify_dialog_span(staged, out)
-        return stage_keyboard_span(staged, out, by_owner)
+        return stage_keyboard_span(staged, out, by_owner, starts, retail)
     return staged
 
 
