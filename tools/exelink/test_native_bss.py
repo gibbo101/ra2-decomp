@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
-from coffgen import ObjectWriter, REL_DIR32, read_symbols
+from coffgen import ObjectWriter, REL_DIR32, REL_REL32, read_symbols
 from native_bss import block_entries, reorder, stage
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
@@ -54,7 +54,10 @@ class NativeBSSTests(unittest.TestCase):
         writer.sections.append((".bss", 0xC0400080, bytes(size), list(slots), False))
         if literal:
             writer.sections.append((".bss", 0xC0301080, bytes(literal[1]), [literal[0]], True))
-        if reader:
+        if isinstance(reader, list):
+            relocs = [(1 + 5 * i, n, REL_DIR32) for i, n in enumerate(reader)]
+            writer.sections.append((".text", 0x60500020, b"\xb8\x01\0\0\0" * len(reader), ["_read"], False, relocs))
+        elif reader:
             writer.sections.append((".text", 0x60500020, bytes(4), ["_read"], False, [(0, reader, REL_DIR32)]))
         raw = bytearray(writer.build())
         table, = struct.unpack_from("<I", raw, 8)
@@ -68,6 +71,26 @@ class NativeBSSTests(unittest.TestCase):
                 struct.pack_into("<I", raw, table + 18 * index + 8, slots[name][0])
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
+
+    def test_globals_operands_require_unambiguous_instructions_and_dir32(self):
+        from native_bss import globals_references
+
+        operand = struct.pack("<I", 0x900004)
+        code = b"\xb8" + operand + b"\x90"
+        rel = SimpleNamespace(type=REL_DIR32, offset=1, symbol=1)
+        section = SimpleNamespace(data=b"\xb8" + bytes(4) + b"\x90", is_code=True, relocs=[rel])
+        obj = SimpleNamespace(sections=[section], by_index={1: SimpleNamespace(name="_first")})
+        self.assertEqual(globals_references(obj, BINDINGS, code), {"_first"})
+        self.assertIsNone(globals_references(obj, BINDINGS, code * 2))
+        self.assertIsNone(globals_references(obj, BINDINGS, code[:-1] + b"\xcc"))
+        self.assertIsNone(globals_references(obj, BINDINGS, b"\xb8" + bytes(4) + b"\x90"))
+        section.relocs.append(rel)
+        self.assertIsNone(globals_references(obj, BINDINGS, code))
+        section.relocs.pop()
+        rel.offset = 3
+        self.assertIsNone(globals_references(obj, BINDINGS, code))
+        rel.offset, rel.type = 1, REL_REL32
+        self.assertIsNone(globals_references(obj, BINDINGS, code))
 
     def test_globals_rejoins_anims_to_the_player_and_session_runs(self):
         from native_bss import order_globals_storage
@@ -113,31 +136,59 @@ class NativeBSSTests(unittest.TestCase):
             rows.append((offset, va, width))
             offset += width
             va += width
-        names = {0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA"}
+        names = {
+            0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA", 0xA8ED58: "_LEVEL_LEPTON_H",
+            0x8B40E8: "?Teams@", 0x8B4100: "?PathCount@@3HA", 0x8B4108: "?Units@",
+            0xA80228: "?Houses@", 0xA80240: "?AnimControl@@3U_VQAConfig@@A", 0xA802C8: "?OutList@",
+            0xA8EB00: "?TechnoTypes@", 0xA8EB18: "?SidebarRedraws@@3HA", 0xA8EB20: "_RAD_45",
+        }
         for va in (0x8B4170, 0xA83CB0, 0xA83CD7, 0xA83E28):
             names[va] = f"?DAT_{va:08X}@@3PAEA"
         for va in (0x8B41C0, 0xA83D49, 0xA8E378, 0xA8EC74, 0xA8ECD0, 0xA8ED75, 0xA8ED81, 0xA8ED88, 0xA8ED91, 0xA8ED9D, 0xA8EDD4):
             names[va] = f"?flag_{va:x}@@3_NA"
         slots = {names.get(va, f"_{va:x}"): (off, va, size) for off, va, size in rows}
         entries = [(va, size, name) for name, (_, va, size) in slots.items()]
-        raw = self.group_fixture(slots, 0x1DAD35)
-        ordered = order_globals_storage(raw, entries)
+        starts = sorted([va for va, _, _ in entries] + [0xA8EDE0])
+        refs = [names[v] for v in (0xA8ED58, 0x8B40E8, 0x8B4108, 0xA80228, 0xA802C8, 0xA8EB00, 0xA8EB20)]
+        refs += [n for n in slots if n not in names.values()][:89 - len(refs)]
+
+        def image(readers):
+            return b"".join(b"\xb8" + struct.pack("<I", slots[n][1] + 1) for n in readers)
+
+        def order(obj, rows, code=image(refs), boundaries=starts):
+            retail = SimpleNamespace(by_name={".data": (0x800000, 0x300000, 0, 0x10000),
+                                              ".text": (0x401000, len(code), 0, len(code))},
+                                     fill=lambda va, width: code)
+            return order_globals_storage(obj, rows, retail, boundaries)
+
+        raw = self.group_fixture(slots, 0x1DAD35, refs)
+        ordered = order(raw, entries)
         combined = CoffObject(ordered)
         self.assertEqual(len(combined.sections[0].data), 0xA8EDDD - 0x8B40C8)
         offsets = {slots[s.name][1]: s.value for s in combined.symbols if s.name in slots}
         self.assertEqual(offsets, {va: va - 0x8B40C8 for _, va, _ in slots.values()})
-        self.assertEqual(order_globals_storage(ordered, entries), ordered)
-        self.assertEqual(order_globals_storage(raw, entries[:-1]), raw)
+        self.assertEqual(order(ordered, entries), ordered)
+        self.assertIsNone(order(raw, entries[:-1]))
+        self.assertIsNone(order(raw, entries, boundaries=starts[:-1]))
+        self.assertIsNone(order(raw, entries, boundaries=sorted(starts + [0x8B4101])))
+        self.assertIsNone(order(raw, entries, image(refs) * 2))
+        self.assertIsNone(order(raw, entries, image(refs[::-1])))
+        self.assertIsNone(order(raw, entries, image(refs)[:-1]))
+        # The same widths and boundaries cannot hide a swapped pair of vectors.
+        swapped = [(0x8B4108 if va == 0x8B40E8 else 0x8B40E8 if va == 0x8B4108 else va, w, n)
+                   for va, w, n in entries]
+        self.assertIsNone(order(raw, swapped))
         # Swapping adjacent flags leaves both blocks dense but breaks the native sequence.
         swapped = [(va ^ 1 if va in (0xA8ED62, 0xA8ED63) else va, size, name)
                    for va, size, name in entries]
-        self.assertEqual(order_globals_storage(raw, swapped), raw)
+        self.assertIsNone(order(raw, swapped))
         # Newly referenced storage requires a fresh identification.
-        referenced = self.group_fixture(slots, 0x1DAD35, names[0xA83CD7])
-        self.assertEqual(order_globals_storage(referenced, entries), referenced)
+        changed = refs[:-1] + [names[0xA83CD7]]
+        referenced = self.group_fixture(slots, 0x1DAD35, changed)
+        self.assertIsNone(order(referenced, entries, image(changed)))
         for target in (0x8B4100, 0xA8EB18, 0xA80240, 0xA83C58, 0xA83C98, 0xA83CB8, 0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40, 0xA8ED61, 0xA8EDA8):
             bad = [(va, size - 4 if va == target else size, name) for va, size, name in entries]
-            self.assertEqual(order_globals_storage(raw, bad), raw)
+            self.assertIsNone(order(raw, bad))
 
     def test_dialog_span_requires_complete_owners_and_aligned_intervening_blocks(self):
         from native_bss import verify_dialog_span

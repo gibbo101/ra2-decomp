@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 import struct
 
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
+from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
                      read_symbols, section_alignment)
 from data_layout import normal_name
 from hybrid import Retail
@@ -31,50 +31,108 @@ def dense(ranges, size, alignment, exact_padding=False):
             and (not exact_padding or alignment_gap(cursor, size, alignment)))
 
 
-def order_globals_storage(raw, entries):
-    """Restore the queue and scenario runs in the existing Globals contribution."""
-    size = 0x1DAD35
+def globals_references(obj, bindings, code):
+    """Locate Globals' local initializers by their non-relocated instructions."""
+    from crt_ident import candidates, runs
+
+    seen = set()
+    for section in obj.sections:
+        local = []
+        for rel in section.relocs:
+            symbol = obj.by_index.get(rel.symbol)
+            if symbol is None:
+                return None
+            name = normal_name(symbol.name)
+            if name in bindings:
+                local.append((rel, name))
+        if not local:
+            continue
+        if not section.is_code:
+            return None
+        mask = bytearray(len(section.data))
+        for rel in section.relocs:
+            i = rel.offset
+            if (rel.type not in (REL_DIR32, REL_REL32) or i + 4 > len(mask)
+                    or any(mask[i:i + 4])):
+                return None
+            mask[i:i + 4] = b"\x01" * 4
+        part = {"size": len(mask), "data": section.data, "mask": mask}
+        part["runs"] = runs(part)
+        matches = candidates(part, code)
+        if len(matches) != 1:
+            return None
+        for rel, name in local:
+            if rel.type != REL_DIR32:
+                return None
+            addend, = struct.unpack_from("<I", section.data, rel.offset)
+            operand, = struct.unpack_from("<I", code, matches[0] + rel.offset)
+            if ((operand - addend) & 0xffffffff) != bindings[name][0]:
+                return None
+            seen.add(name)
+    return seen
+
+
+def order_globals_storage(raw, entries, retail, starts):
+    """Verify Globals against its initializers, the flag run and adjacent BSS."""
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
-        return raw
+    if len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8 or len(entries) != 165:
+        return None
+    block, = blocks
+    size = len(block.data)
     offsets = {normal_name(s.name): s.value for s in obj.symbols
-               if s.section == blocks[0].number and s.name != ".bss"}
-    slots = {va: (offsets.get(name), width) for va, width, name in entries}
-    anchors = {
-        0x008B4100: (0x40, 8), 0x00A8EB18: (0x1DAA94, 4),
-        0x008B41F8: (0x150, 1884176), 0x00A80240: (0x1CC198, 136), 0x00A802C8: (0x1CC220, 14736),
-        0x00A83C58: (0x1CFBB0, 16), 0x00A83C68: (0x1CFBC0, 24),
-        0x00A83C80: (0x1CFBD8, 24), 0x00A83C98: (0x1CFBF0, 24),
-        0x00A83CB8: (0x1CFC08, 24), 0x00A83CD0: (0x1CFC20, 4),
-        0x00A83ED0: (0x1CFC28, 29452), 0x00A8B238: (0x1D7180, 12508),
-        0x00A8E7B0: (0x1DA718, 276), 0x00A8E9A8: (0x1DA918, 24),
-        0x00A8E9C0: (0x1DA930, 176), 0x00A8EA70: (0x1DA9E0, 116),
-        0x00A8EB60: (0x1DAAD0, 184), 0x00A8ECE0: (0x1DAC38, 72),
-        0x00A8E958: (0x1CC190, 8), 0x00A8ED40: (0x1DAC98, 24),
+               if s.section == block.number and s.name != ".bss"}
+    slots = {name: (va, width) for va, width, name in entries}
+    if (len(slots) != len(entries) or slots.keys() != offsets.keys()
+            or any(n.startswith("?DAT_") and not n.startswith(f"?DAT_{va:08X}@@")
+                   for n, (va, _) in slots.items())):
+        return None
+
+    ordered = sorted(entries)
+    begin = ordered[0][0]
+    end = ordered[-1][0] + ordered[-1][1]
+    start, length, _, backed = retail.by_name[".data"]
+    if (begin < start + backed or end > start + length
+            or starts[bisect_left(starts, begin):bisect_left(starts, end)] != [v for v, _, _ in ordered]
+            or not next_aligned_block(end, starts)):
+        return None
+
+    # Placement includes alignment after some flags. Verify the recorded
+    # widths before narrowing those flags to their actual C++ size.
+    # Two RGB slots, SidebarRedraws and GameActive leave alignment gaps.
+    gaps = [v - va - w for (va, w, _), (v, _, _) in zip(ordered, ordered[1:]) if v != va + w]
+    if (sorted(gaps) != [4, 4, 4, 7]
+            or not dense([(offsets[n], w) for _, w, n in ordered], size, 8, exact_padding=True)):
+        return None
+    tail = ordered[-47:]
+    if (tail[0][2] != "_LEVEL_LEPTON_H" or sum(w for _, w, _ in tail) != end - tail[0][0]
+            or any(va - offsets[n] != end - size for va, _, n in tail)):
+        return None
+
+    text, length, _, _ = retail.by_name[".text"]
+    seen = globals_references(obj, slots, retail.fill(text, length))
+    if seen is None or len(seen) != 89 or "_LEVEL_LEPTON_H" not in seen:
+        return None
+    # The two profiling counters and VQA config have no initializer of
+    # their own. Each lies between two independently verified operands.
+    neighbors = {
+        "?PathCount@@3HA": ("?Teams@", 8, "?Units@"),
+        "?AnimControl@@3U_VQAConfig@@A": ("?Houses@", 136, "?OutList@"),
+        "?SidebarRedraws@@3HA": ("?TechnoTypes@", 4, "_RAD_45"),
     }
-    if (len(entries) != len(slots) or len(slots) != 165 or any(k is None for k, _ in slots.values())
-            or any(slots.get(va) != pair for va, pair in anchors.items())
-            or not dense(slots.values(), size, 8, exact_padding=True)):
-        return raw
-
-    # From LEVEL_LEPTON_H to the last flag VC6 emits the CD sequence intact.
-    # Require a single displacement for every slot, including alignment.
-    start, end = 0xA8ED58, 0xA8EDDD
-    tail = [(va, offset, width) for va, (offset, width) in slots.items() if va >= start]
-    if (len(tail) != 47 or sum(w for _, _, w in tail) != end - start
-            or any(va - offset != end - size for va, offset, _ in tail)):
-        return raw
-
-    bindings = {name: (va, 1 if name.endswith("@@3_NA") else width)
-                for va, width, name in entries}
-    # The address-named storage is unreferenced in the CD.
-    inferred = {f"?DAT_{va:08X}@@3PAEA": (va, w) for va, w in
-                ((0x8B4170, 8), (0xA83CB0, 8), (0xA83CD7, 2), (0xA83E28, 8))}
-    if (not inferred.items() <= bindings.items()
-            or any(obj.by_index[r.symbol].name in inferred for s in obj.sections for r in s.relocs)):
-        return raw
-    return reorder(raw, bindings, (0x008B40C8, end, size))
+    for (_, _, left), (_, width, name), (_, _, right) in zip(ordered, ordered[1:], ordered[2:]):
+        if name in neighbors:
+            before, expected, after = neighbors.pop(name)
+            if (width != expected or left not in seen or right not in seen
+                    or not left.startswith(before) or not right.startswith(after)):
+                return None
+    if neighbors:
+        return None
+    buffers = {n for n in slots if n.startswith("?DAT_") and n.endswith("@@3PAEA")}
+    if sorted(slots[n][1] for n in buffers) != [2, 8, 8, 8] or seen & buffers:
+        return None
+    bindings = {n: (va, 1 if n.endswith("@@3_NA") else w) for va, w, n in ordered}
+    return checked_reorder(raw, bindings, (begin, end, size), ())
 
 
 def alignment_gap(cursor, offset, maximum):
@@ -909,10 +967,9 @@ def stage(objects, objdir, out, placement):
         if complete and owner == "wonline.obj":
             ordered = native_wol_bss.order(raw, entries)
         elif complete and owner == "globals.obj":
-            start, size, _, backed = retail.by_name[".data"]
-            if start + backed > 0x8B40C8 or start + size < 0xA8EDE0:
-                raise ValueError("Globals storage outside zero fill")
-            ordered = order_globals_storage(raw, entries)
+            ordered = order_globals_storage(raw, entries, retail, starts)
+            if ordered == raw:
+                continue
         elif complete and owner in REQUIRED:
             ordered = complete_block(raw, entries, owner, retail, starts=starts,
                                      symbols=placement["symbols"])
