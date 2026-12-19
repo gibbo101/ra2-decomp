@@ -355,6 +355,25 @@ class NativeBSSTests(unittest.TestCase):
                 path.write_bytes(fixture(extra_comdat=bad))
                 self.assertEqual(retained_atl_bss([path], placement), ())
 
+    def test_atl_roots_skip_only_storage_supplied_by_guid_alignment(self):
+        from coffgen import set_alignment
+        from native_bss import ATL_BSS, retained_atl_bss
+
+        create, libid, module = ATL_BSS
+        before = (".data", 0x900008, 4, "_last", "bss", "init.obj")
+        after = (".data", 0x900020, 4, module, "bss", "init.obj")
+        placement = {"symbols": [before, after]}
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "init.obj"
+            raw = fixture(extra_comdat=ATL_BSS)
+            path.write_bytes(raw)
+            self.assertEqual(retained_atl_bss([path], placement), (create, libid))
+            path.write_bytes(set_alignment(raw, 4, 8))
+            self.assertEqual(retained_atl_bss([path], placement), (libid,))
+            # Moving both addresses preserves the gap but violates the GUID alignment.
+            shifted = [(sec, va + 4, w, n, k, o) for sec, va, w, n, k, o in placement["symbols"]]
+            self.assertEqual(retained_atl_bss([path], {"symbols": shifted}), ())
+
     def test_audited_block_leaves_both_literal_widths_or_the_atl_triplet_intact(self):
         extent = (0x900000, 0x900008, 8)
         literals = {"??_C@_00A@?$AA@": 1, "??_C@_11A@?$AA?$AA@": 2}
