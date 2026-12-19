@@ -1,17 +1,14 @@
 # SPDX-License-Identifier: MIT
-"""Keep audited native RTTI runs in their original order."""
+"""Identify out-of-order RTTI runs for layout checks."""
 
 from collections import defaultdict
 from itertools import groupby
 import struct
 
-import paths
-import prepare
 import rttimap
-from coff import CoffObject, STORAGE_EXTERNAL
+from coff import STORAGE_EXTERNAL
 from coffgen import REL_DIR32, section_alignment
-from hybrid import Retail
-from native_comdats import code_signature, reorder, selectable_sections
+from native_comdats import code_signature, selectable_sections
 
 
 def descriptors(raw, obj):
@@ -236,37 +233,3 @@ def readonly_order(raw, obj, original, earlier, read_retail, anchors, selected, 
     if compiled != end or read_retail(end, following - end) != bytes(following - end):
         return []
     return order
-
-
-def stage(objects, out, placement=None):
-    """Order both kinds of RTTI together, keeping LINK's first definitions."""
-    if not paths.RETAIL.is_file():
-        return objects
-    retail = Retail(paths.RETAIL)
-    read = retail.fill
-    graph = prepare.rtti_classes(retail.pe)
-    addresses = rttimap.RttiNames(retail, graph["classes"],
-                                  bare=graph["type_descriptors_without_locator"]).names
-    anchors, runs = readonly_runs(placement)
-    earlier, readonly_earlier = {}, {}
-    staged = []
-    for path in objects:
-        raw = path.read_bytes()
-        if b"??_R0" in raw:
-            obj = CoffObject(raw)
-            found = descriptors(raw, obj)
-            records = readonly_symbols(obj)
-            groups = [readonly_order(raw, obj, records, readonly_earlier, read, anchors, block, following)
-                      for block, following in runs.get(path.name, ())]
-            groups.extend(writable_orders(raw, obj, found, earlier, addresses, read))
-            for name, section in records.items():
-                if name not in readonly_earlier:
-                    readonly_earlier[name] = code_signature(obj, section)
-            for name, section in found.items():
-                earlier.setdefault(name, section.data)
-            if any(groups):
-                path = out / "ordered-rtti" / path.name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(reorder(raw, obj, [g for g in groups if g]))
-        staged.append(path)
-    return staged

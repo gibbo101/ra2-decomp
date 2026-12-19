@@ -2163,6 +2163,47 @@ unsigned char * FileSystem::GRFXTXT_PAL;
 SHPStruct * FileSystem::GRFXTXT_SHP;
 ConvertClass * FileSystem::GRFXTXT_Convert;
 
+// VC6 emits RTTI for this group in reverse declaration order. Keep these
+// declarations together so Init_Commands can register commands in game order.
+class MultiplayerDebugCommandClass;
+class GuardCommandClass;
+class SidebarDownCommandClass;
+class ToggleSellCommandClass;
+class MultiplayerSyncCommandClass;
+class ScatterCommandClass;
+class NextObjectCommandClass;
+class View1CommandClass;
+class SetView3CommandClass;
+class View2CommandClass;
+class TypeSelectCommandClass;
+class CreateTeamCommandClass;
+class SetView4CommandClass;
+class View3CommandClass;
+class HealthNavCommandClass;
+class SetStructureTabCommandClass;
+class FollowCommandClass;
+class View4CommandClass;
+class VeterancyNavCommandClass;
+class SetDefenseTabCommandClass;
+class CenterViewCommandClass;
+class SetView1CommandClass;
+class PrevObjectCommandClass;
+class SetInfantryTabCommandClass;
+class OptionsCommandClass;
+class CenterBaseCommandClass;
+class SetView2CommandClass;
+class PlanningModeCommandClass;
+class StopCommandClass;
+class SetUnitTabCommandClass;
+class BeaconPlacementCommandClass;
+class AllianceCommandClass;
+class AllToCheerCommandClass;
+class CenterREventCommandClass;
+class CombatantSelectCommandClass;
+class DeployCommandClass;
+class SidebarUpCommandClass;
+class ToggleRepairCommandClass;
+
 // FUNCTION: GAMEMD 0x00530460
 bool Init_Secondary_Mixfiles(void)
 {

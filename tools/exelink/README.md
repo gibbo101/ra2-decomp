@@ -348,8 +348,11 @@ RA2_DXGUID_LIB=/absolute/path/to/LIB/DXGUID.LIB bash tools/exelink/verify_cd.sh
 
 The ordinary objects supply the hybrid placement map. The native link uses the
 retail-text objects with that map, the retail ordering passes and VC6 LINK with
-`/OPT:NOREF`. These passes still adjust compiler output, including COMDAT, RTTI and
-zero-initialised storage order. The CD comparison also requires the original resources.
+`/OPT:NOREF`. These passes still adjust compiler output, including code COMDAT
+and zero-initialised storage order. VC6 emits the RTTI records in CD order.
+Recheck the CD match after changing the command declarations in `init.cpp` or the
+includes and blitter aliases in `convert.cpp`. The CD comparison also requires the
+original resources.
 A plain `--strict` link checks symbol resolution separately.
 
 Partial placement maps can still order independently verified BSS blocks.
