@@ -14,6 +14,12 @@
 #include "_tactica.h"
 #include "_voxel.h"
 
+template<class Vector>
+inline void Ballistic_Advance(Vector & position, Vector const & velocity)
+{
+	position += velocity;
+}
+
 inline bool Ballistic_Move(Vector3 & position, Vector3 & velocity, double gravity, double elasticity, double max_velocity)
 {
 	velocity.Z = velocity.Z - gravity;
@@ -26,7 +32,7 @@ inline bool Ballistic_Move(Vector3 & position, Vector3 & velocity, double gravit
 	}
 
 	Coord previous_coord(position[0], position[1], position[2]);
-	position += velocity;
+	Ballistic_Advance(position, velocity);
 	Coord current_coord(position[0], position[1], position[2]);
 
 	int ground_height = Map.Get_Height_GL(current_coord);

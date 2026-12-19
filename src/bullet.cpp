@@ -16,6 +16,7 @@
 #include "_tactica.h"
 #include "aircraft.h"
 #include "anim.h"
+#include "ballistic.h"
 #include "building.h"
 #include "bullettype.h"
 #include "ccrand.h"
@@ -215,7 +216,7 @@ static inline Coord Ballistic_Move(TVelocity3D<double> & position, TVelocity3D<d
 		}
 	}
 	Coord old_coord(position.X, position.Y, position.Z);
-	position += velocity;
+	Ballistic_Advance(position, velocity);
 	Coord new_coord(position.X, position.Y, position.Z);
 	int height = Map.Get_Height_GL(new_coord);
 	int bridge_height = height + BRIDGE_LEPTON_HEIGHT;
