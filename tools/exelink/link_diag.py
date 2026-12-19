@@ -481,11 +481,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         resources = native_resources.build(artwork_from, out)
         lines.append(f'"{wine_path(resources)}"')
     if retail_order:
-        objects, order = stage_retail_data(objects, objdir, out, placement)
-        if order:
-            order_file = out / "winasm.order"
-            order_file.write_text("\n".join(order) + "\n", encoding="ascii")
-            lines.append(f'"/ORDER:@{wine_path(order_file)}"')
+        objects = stage_retail_data(objects, objdir, out, placement)
     options = {flag for flag in flags if flag.startswith("/OPT:")}
     have_tail = retail_order and retail_imports and any(p.name == "vqa_uncomp.obj" for p in objects)
     commons = None

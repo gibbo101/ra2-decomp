@@ -4,7 +4,7 @@
 
 LINK cannot place plain MASM sections through /ORDER (warning LNK4065). By default
 this pass marks every non-empty executable .text or .text$ section as a COMDAT.
-The retail text profile selects only the sections named by /ORDER during staging.
+The retail text profile skips this pass.
 For each conversion, set IMAGE_SCN_LNK_COMDAT and the section symbol's auxiliary
 selection byte to ANY. LINK keys a COMDAT on its first defined symbol. Where that
 is a file-local label, move the public routine at offset zero ahead of it and
@@ -24,8 +24,8 @@ import coffgen
 CNT_CODE = coffgen.SCN_CNT_CODE
 
 
-def comdatize(data, *, sections=None):
-    """Return object bytes and count, optionally converting only selected section numbers."""
+def comdatize(data):
+    """Return object bytes and the number of sections converted."""
     data = bytearray(data)
     if struct.unpack_from("<H", data, 0)[0] != coffgen.I386:
         raise ValueError("not an i386 COFF object")
@@ -34,8 +34,6 @@ def comdatize(data, *, sections=None):
     converted = 0
     strtab = symptr + 18 * struct.unpack_from("<I", data, 12)[0]
     for idx in range(1, nsec + 1):
-        if sections is not None and idx not in sections:
-            continue
         off = 20 + 40 * (idx - 1)
         name = section_name(data, off, strtab)
         flags = struct.unpack_from("<I", data, off + 36)[0]
