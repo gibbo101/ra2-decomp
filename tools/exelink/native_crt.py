@@ -79,11 +79,16 @@ class WritableBlock(NamedTuple):
     subsection: str
 
 
-def writable_blocks(path, read_retail):
+def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=False):
     """Order the verified LIBCMT and COMSUPP writable contributions."""
     with path.open(newline="", encoding="ascii") as source:
         rows = sorted(csv.DictReader(source), key=lambda row: int(row["address"], 16))
     blocks = defaultdict(dict)
+    # In the complete link, plain .data already matches through strftime.
+    # Including wincrt0 there shifts mlock's __locktable by eight bytes.
+    # Manifest roots change extraction earlier, at fpinit.
+    first_grouped = "fpinit.obj" if keep_manifest else "wincrt0.obj"
+    plain = common_layout
     cursor = WRITABLE_START
     for index, row in enumerate(rows):
         address, size = int(row["address"], 16), int(row["size"])
@@ -95,17 +100,21 @@ def writable_blocks(path, read_retail):
                 or alignment is None or identity in blocks[library]
                 or read_retail(cursor, address - cursor) != bytes(address - cursor)):
             raise ValueError("invalid CRT writable block or alignment gap")
+        member = row["member"].casefold()
+        if member == first_grouped:
+            plain = False
+        subsection = ".data" if plain else f".data${index:02x}"
         blocks[library][identity] = WritableBlock(
-            row["member"].casefold(), identity[1], address, size, cursor, alignment, f".data${index:02x}")
+            member, identity[1], address, size, cursor, alignment, subsection)
         cursor = address + size
-    if (not rows or int(rows[0]["address"], 16) != WRITABLE_START
+    if (plain or not rows or int(rows[0]["address"], 16) != WRITABLE_START
             or cursor != WRITABLE_END or len(rows) > 256):
         raise ValueError("incomplete CRT writable layout")
     return blocks
 
 
 def stage_writable(body, member, blocks, names, read_retail):
-    """Validate the archived payload and stage a new subsection name and alignment."""
+    """Check every archived payload, including those LINK places without edits."""
     obj = CoffObject(body)
     for block in blocks:
         if (PureWindowsPath(member).name.casefold() != block.member
@@ -122,11 +131,14 @@ def stage_writable(body, member, blocks, names, read_retail):
             expected[reloc.offset:reloc.offset + 4] = section.data[reloc.offset:reloc.offset + 4]
         if expected != section.data:
             raise ValueError(f"{member}: CRT writable payload differs from retail")
-        alignment = max(block.alignment, section_alignment(body, block.section))
+        compiled = section_alignment(body, block.section)
+        alignment = max(block.alignment, compiled)
         if (block.previous_end + alignment - 1) & -alignment != block.address:
             raise ValueError(f"{member}: CRT writable section cannot reproduce the retail spacing")
-        names[block.section] = block.subsection
-        body = set_alignment(body, block.section, alignment)
+        if block.subsection != section.name:
+            names[block.section] = block.subsection
+            if alignment != compiled:
+                body = set_alignment(body, block.section, alignment)
     return body
 
 
@@ -259,7 +271,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
     if writable_layout is not None:
         if read_retail is None:
             raise ValueError("CRT writable order requires the retail executable")
-        writable = writable_blocks(writable_layout, read_retail)
+        writable = writable_blocks(writable_layout, read_retail, common_layout=order_bss,
+                                   keep_manifest=keep_manifest)
         if writable.keys() - known:
             raise ValueError("CRT writable layout names an archive outside the link")
     readonly = {}

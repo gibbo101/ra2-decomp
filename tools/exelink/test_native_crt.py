@@ -141,6 +141,33 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "payload differs"):
             stage_writable(body, "copy.obj", [block], {}, lambda _, size: bytes(size))
 
+    def test_writable_prefix_follows_archive_extraction(self):
+        from native_crt import writable_blocks
+
+        path = Path(__file__).resolve().parents[2] / "data/native_crt_writable.csv"
+        for common, keep, count, first in ((True, False, 11, "wincrt0.obj"), (True, True, 1, "fpinit.obj"),
+                                           (False, False, 0, "typinfo.obj"), (False, True, 0, "typinfo.obj")):
+            with self.subTest(common=common, keep=keep):
+                layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=common,
+                                         keep_manifest=keep)
+                blocks = sorted((b for lib in layout.values() for b in lib.values()), key=lambda b: b.address)
+                self.assertEqual(len(blocks), 55)
+                self.assertEqual(blocks[count].member, first)
+                for index, block in enumerate(blocks):
+                    expected = ".data" if index < count else f".data${index:02x}"
+                    self.assertEqual(block.subsection, expected)
+
+    def test_plain_writable_block_is_verified_without_realigning_it(self):
+        body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
+        block = WritableBlock("copy.obj", 1, 0x1010, 4, 0x1008, 16, ".data")
+        names = {}
+        self.assertEqual(stage_writable(body, "copy.obj", [block], names, lambda *_: b"abcd"), body)
+        self.assertEqual(names, {})
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            stage_writable(body, "copy.obj", [block], {}, lambda *_: b"FAIL")
+        with self.assertRaisesRegex(ValueError, "spacing"):
+            stage_writable(body, "copy.obj", [block._replace(address=0x1020)], {}, lambda *_: b"abcd")
+
     def test_runtime_alignment_requires_the_original_int3_fill(self):
         rows = [
             {"addr": "0x100A", "len": 23, "symbols": [["_abort", 0]]},
