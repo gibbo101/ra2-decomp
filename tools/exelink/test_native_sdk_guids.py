@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from coff import CoffObject
-from coffgen import CLASS_EXTERNAL, section_alignment, set_alignment, set_section_names
+from coffgen import CLASS_EXTERNAL, set_alignment, set_section_names
 from crt_ident import archive_entries
 from implib import _Names, _coff, _sym, write_archive
 import native_sdk_guids as sdk
@@ -82,7 +82,7 @@ class NativeSdkGuidsTests(unittest.TestCase):
             self.assertEqual(sdk.stage(uuid, dx, root / "bad", lambda va, _: blocks[va]), (dx,))
             self.assertFalse((root / "bad").exists())
 
-    def test_stage_changes_only_section_headers_for_the_matching_sdk(self):
+    def test_verified_full_sdk_links_original_archives_in_both_modes(self):
         dx_names = ("_DX_A", "_DX_B")
         uuid_names = sdk.UUID_SYMBOLS
         uuid_payload = [bytes([i]) * sdk.GUID_SIZE for i in range(len(uuid_names))]
@@ -97,20 +97,20 @@ class NativeSdkGuidsTests(unittest.TestCase):
                 (fixture_object([name], data), [name]) for name, data in zip(uuid_names, uuid_payload, strict=True)
             ]))
             dx.write_bytes(write_archive("dxguid.obj", [(fixture_object(dx_names, dx_payload), dx_names)]))
-            out = root/"ordered"
-            staged = sdk.stage(uuid, dx, out, lambda address, _: blocks[address])
-            self.assertEqual(staged, (out/uuid.name, out/dx.name))
-            for original, result in zip((uuid, dx), staged, strict=True):
-                before = original.read_bytes()
-                expected = bytearray(before)
-                for index, (_, start, stop) in enumerate(archive_entries(before)):
-                    body = set_section_names(before[start:stop], {1: sdk.SUBSECTION})
-                    if original == uuid and index == 0:
-                        body = set_alignment(body, 1, 16)
-                        self.assertEqual(section_alignment(body, 1), 16)
-                    expected[start:stop] = body
-                self.assertEqual(result.read_bytes(), expected)
+            originals = uuid.read_bytes(), dx.read_bytes()
+            out = root / "ordered"
+            for keep in (False, True):
+                with self.subTest(keep_manifest=keep):
+                    staged = sdk.stage(uuid, dx, out, lambda address, _: blocks[address], keep_manifest=keep)
+                    self.assertEqual(staged, (uuid, dx))
+                    self.assertFalse(out.exists())
+                    self.assertEqual((uuid.read_bytes(), dx.read_bytes()), originals)
 
+            # A matching DXGUID member alone must not bypass UUID verification.
+            blocks[sdk.UUID_ADDRESS] = bytes([255]) * sdk.GUID_SIZE
+            self.assertEqual(sdk.stage(uuid, dx, out, lambda address, _: blocks[address]), (dx,))
+            self.assertFalse(out.exists())
+            blocks[sdk.UUID_ADDRESS] = uuid_payload[0]
             blocks[sdk.DXGUID_ADDRESS] = bytes(len(dx_payload))
             other = root/"unsupported"
             self.assertEqual(sdk.stage(uuid, dx, other, lambda address, _: blocks[address]), (dx,))

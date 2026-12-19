@@ -25,7 +25,6 @@ UUID_SYMBOLS = (
 GUID_SIZE = 16
 DXGUID_ADDRESS = UUID_ADDRESS + len(UUID_SYMBOLS) * GUID_SIZE
 DXGUID_COUNT = 391
-SUBSECTION = ".rdata$!"
 
 # CD addresses of the four GUIDs referenced from the individual VC6 members.
 VC6_IDS = {
@@ -91,7 +90,7 @@ def readonly_guid_section(obj, address, count, read_retail):
 
 
 def stage(uuid, dxguid, directory, read_retail, *, keep_manifest=False):
-    """Reorder supported archive members while preserving linker indexes and payloads."""
+    """Verify both archives and order only the compact VC6 GUID set."""
     directx = dxguid.read_bytes()
     dx_sections = {}
     for index, (name, start, stop) in enumerate(archive_entries(directx)):
@@ -105,7 +104,6 @@ def stage(uuid, dxguid, directory, read_retail, *, keep_manifest=False):
 
     compact = not dx_sections
     if compact:
-        slots = VC6_MANIFEST_ORDER if keep_manifest else VC6_ORDER
         dx_sections = individual_sections(directx, read_retail)
         if not dx_sections:
             return (dxguid,)
@@ -134,19 +132,22 @@ def stage(uuid, dxguid, directory, read_retail, *, keep_manifest=False):
     if expected:
         return (dxguid,)
 
+    # LINK already extracts the UUID run followed by the full DXGUID
+    # member in CD order, with the correct alignment in plain .rdata.
+    if not compact:
+        return uuid, dxguid
+
+    slots = VC6_MANIFEST_ORDER if keep_manifest else VC6_ORDER
+
     def order(sections):
         def edit(index, _name, body):
             if index not in sections:
                 return body
             section, symbol = sections[index]
-            group = SUBSECTION
-            first = symbol == UUID_SYMBOLS[0]
-            if compact:
-                # LINK sorts these subsections before the CRT's .rdata$0.
-                slot = slots.index(symbol)
-                group = ".rdata$" + chr(ord("!") + slot)
-                first = slot == 0
-            if first:
+            # LINK sorts these subsections before the CRT's .rdata$0.
+            slot = slots.index(symbol)
+            group = ".rdata$" + chr(ord("!") + slot)
+            if slot == 0:
                 body = set_alignment(body, section, 16)
             return set_section_names(body, {section: group})
         return edit
