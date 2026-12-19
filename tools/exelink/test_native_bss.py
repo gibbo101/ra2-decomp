@@ -559,11 +559,11 @@ class NativeBSSTests(unittest.TestCase):
             symbols = [(".data", base, 4, "_value", "bss", "audio.obj"),
                        (".data", base + 8, 16, "_RECT_NONE", "bss", "audio.obj"),
                        (".data", base + 32, 4, "_next", "bss", "play.obj")]
-            layouts = {"play.obj": ((base + 24, base + 36, 12), ((base + 24, base + 32),))}
+            layouts = {paths[2]: ((base + 24, base + 36, 12), ((base + 24, base + 32),))}
             image = SimpleNamespace(by_name={".data": (base, 0x1000, 0, 0)})
             files = SimpleNamespace(RETAIL=paths[0], TOTALS=paths[1])
             with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
-                  patch("native_bss.block_layouts", return_value=layouts),
+                  patch("native_bss.leading_layouts", return_value=layouts),
                   patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span"),
                   patch("native_bss.stage_keyboard_span", side_effect=lambda staged, *_: staged)):
                 staged = stage(paths, root, root / "out", {"symbols": symbols})
@@ -770,8 +770,7 @@ class NativeBSSTests(unittest.TestCase):
             path = root / owner
             path.write_bytes(raw)
             files = SimpleNamespace(RETAIL=path, TOTALS=path)
-            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
-                  patch("native_bss.block_layouts", return_value={})):
+            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
                 result, = stage([path], root, root / "out", {"symbols": symbols + list(extra)})
                 return result.read_bytes()
 
@@ -1068,13 +1067,65 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(reorder(original, bindings, extent, spans + ((0x900004, 0x900008),)), original)
         self.assertEqual(reorder(original, bindings, reserved=spans), original)
 
+    def test_owner_draw_needs_both_neighbours_and_an_unreferenced_buffer(self):
+        from native_bss import GEOMETRY_SLOTS, OWNER_ANCHORS, leading_layouts
+
+        anchor, = OWNER_ANCHORS["ownrdraw.obj"]
+        buffer = "?DAT_00AC1BE0@@3PAEA"
+        begin = anchor[0] - 64
+        fields = [*GEOMETRY_SLOTS[:5], (anchor[2], anchor[1]), (buffer, 192), *GEOMETRY_SLOTS[5:]]
+        offsets, rows = {}, []
+        cursor = 0
+        for name, width in fields:
+            offsets[name] = (cursor,)
+            rows.append((begin + cursor + (8 if cursor < 48 else 16), width, name))
+            cursor += width
+        end = begin + cursor + 16
+        following = (end + 7) & -8
+        code = b"".join(struct.pack("<I", va) for va, _, n in rows if n != buffer)
+        image = SimpleNamespace(by_name={".data": (0x800000, 0x400000, 0, 0), ".text": (0, len(code), 0, len(code))},
+                                fill=lambda va, n: code[va:va + n])
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ownrdraw.obj"
+            path.write_bytes(self.group_fixture(offsets, cursor))
+            owners = {path.name: rows, "ovrlight.obj": [(begin - 8, 8, "_before")],
+                      "palette.obj": [(following, 4, "_after")]}
+
+            def layouts(mapping, complete=True):
+                starts = sorted(va for entries in mapping.values() for va, _, _ in entries)
+                return leading_layouts([path], mapping, starts, image, complete)
+
+            self.assertEqual(layouts(owners)[path], ((begin, end, cursor),
+                             ((begin, begin + 8), (anchor[0] - 8, anchor[0]))))
+            self.assertFalse(layouts(owners, complete=False))
+            for missing in ("ovrlight.obj", "palette.obj"):
+                self.assertFalse(layouts({**owners, missing: []}))
+            self.assertFalse(layouts({**owners, "other.obj": [(end, 1, "_collision")]}))
+            path.write_bytes(self.group_fixture(offsets, cursor, reader=buffer))
+            self.assertFalse(layouts(owners))
+
+    def test_audplay_leaves_trailing_int_padding_to_link(self):
+        # The leading eight bytes have no symbol. Placement includes
+        # four bytes of alignment in the final int before AudTimer.
+        base = 0x900000
+        rows = [(base + 8, 128, "_thread"), (base + 136, 4, "_threadHandle"),
+                (base + 140, 4, "_threadId"), (base + 144, 24, "_streamLock"),
+                (base + 168, 12, "_streams"), (base + 180, 4, "_initialized"),
+                (base + 184, 8, "_threadCreated")]
+        offsets = [32, 168, 164, 0, 176, 160, 24]
+        raw = self.group_fixture({n: (off,) for (_, _, n), off in zip(rows, offsets)}, 188)
+        expected = self.group_fixture({n: (va - base,) for va, _, n in rows}, 188)
+        self.assertNotEqual(expected, raw)
+        self.assertEqual(self.partial_stage("audplay.obj", raw, rows), expected)
+        self.assertEqual(self.partial_stage("audplay.obj", raw, rows[:-1]), raw)
+        self.assertEqual(self.partial_stage("audplay.obj", raw, rows, code=b""), raw)
+        for kind in ("bss", "global"):
+            conflict = (".data", base + 7, 1, "_other", kind, "other.obj")
+            self.assertEqual(self.partial_stage("audplay.obj", raw, rows, extra=[conflict]), raw)
+
     def test_leading_span_checks_file_bytes_before_the_first_label(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "data").mkdir()
-            (root / "data/native_bss_unnamed.csv").write_text(
-                "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
-                "sample.obj,0x900000,0x900010,8,0x900000:0x900008\n", encoding="ascii")
             obj = root / "sample.obj"
             obj.write_bytes(fixture())
             symbols = [(".data", 0x900008, 4, "_second", "bss", obj.name),
@@ -1082,7 +1133,9 @@ class NativeBSSTests(unittest.TestCase):
             files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
             image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
                                     fill=lambda _, size: bytes(size))
-            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+            layouts = {obj: ((0x900000, 0x900010, 8), ((0x900000, 0x900008),))}
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.leading_layouts", return_value=layouts)):
                 def run(rows):
                     return stage([obj], root, root / "stage", {"symbols": rows})
 
@@ -1119,12 +1172,8 @@ class NativeBSSTests(unittest.TestCase):
     def test_file_backed_bss_requires_zero_bytes_and_a_qualified_owner(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in ("data", "wpaudio", "vqalib"):
+            for name in ("wpaudio", "vqalib"):
                 (root / name).mkdir()
-            (root / "data/native_bss_unnamed.csv").write_text(
-                "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
-                "wpaudio/audio.obj,0x900000,0x900010,8,0x900004:0x90000C\n",
-                encoding="ascii")
             work = [root / name / "audio.obj" for name in ("wpaudio", "vqalib")]
             for path in work:
                 path.write_bytes(fixture())
@@ -1136,7 +1185,9 @@ class NativeBSSTests(unittest.TestCase):
                        (".data", 0x90000C, 4, "_first", "bss", "audio.obj")]
             image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
                                     fill=lambda _, size: bytes(size))
-            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+            layouts = {work[0]: ((0x900000, 0x900010, 8), ((0x900004, 0x90000C),))}
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.leading_layouts", return_value=layouts)):
                 staged = stage(work, root, root / "stage", {"symbols": symbols})
                 self.assertNotEqual(staged[0], work[0])
                 self.assertEqual(staged[1], work[1])
@@ -1151,14 +1202,13 @@ class NativeBSSTests(unittest.TestCase):
             root = Path(tmp)
             obj = root / "auddev.obj"
             obj.write_bytes(fixture())
-            (root / "data").mkdir()
-            extent = root / "data/native_bss_unnamed.csv"
-            extent.write_text("object,retail_begin,retail_end,compiled_size,unnamed_spans\nauddev.obj,0x900000,0x900008,8,\n")
             files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
             symbols = [(".data", va, size, name, "bss", obj.name) for name, (va, size) in BINDINGS.items()]
             image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x108)},
                                     fill=lambda _, size: bytes(size))
-            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+            layouts = {obj: ((0x900000, 0x900008, 8), ())}
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.leading_layouts", return_value=layouts)):
                 result, = stage([obj], root, root / "out", {"symbols": symbols})
                 self.assertEqual(result.read_bytes(), reorder(obj.read_bytes(), BINDINGS))
                 conflict = (".data", 0x900003, 1, "value", "global", "other.obj")
@@ -1166,7 +1216,7 @@ class NativeBSSTests(unittest.TestCase):
                 image.fill = lambda _, size: b"\x01" * size
                 self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols}), [obj])
                 image.fill = lambda _, size: bytes(size)
-                extent.write_text("")
+                layouts.clear()
                 self.assertEqual(stage([obj], root, root / "out", {"symbols": symbols}), [obj])
 
     def test_verified_extent_can_end_before_the_next_section_alignment(self):
@@ -1206,17 +1256,15 @@ class PairedExtentsTests(unittest.TestCase):
     def test_missing_tab_leaves_unpaired_tactical_block_intact(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "data").mkdir()
-            (root / "data/native_bss_unnamed.csv").write_text(
-                "object,retail_begin,retail_end,compiled_size,unnamed_spans\n"
-                "tactical.obj,0x900000,0x900010,8,0x900004:0x90000C\n", encoding="ascii")
             obj = root / "tactical.obj"
             obj.write_bytes(fixture())
             files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
             image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x100)})
             symbols = [(".data", 0x90000C, 4, "_first", "bss", obj.name),
                        (".data", 0x900000, 4, "_second", "bss", obj.name)]
-            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+            layouts = {obj: ((0x900000, 0x900010, 8), ((0x900004, 0x90000C),))}
+            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                  patch("native_bss.leading_layouts", return_value=layouts)):
                 path, = stage([obj], root, root / "out", {"symbols": symbols})
             self.assertEqual(path, obj)
             self.assertEqual(path.read_bytes(), fixture())
