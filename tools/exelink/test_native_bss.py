@@ -633,6 +633,36 @@ class NativeBSSTests(unittest.TestCase):
         for extra in ((base + 256, 8, "_index"), (base + 256, 4, "_other"), (end - 2, 4, "_index")):
             self.assertIsNone(compiled_extent(raw, inside + [extra], [end], base))
 
+    def test_field_widths_use_types_instead_of_addresses(self):
+        from native_bss import field_widths
+
+        rows = [(0x900000, 4, "?visible@Panel@@2_NA"), (0x900004, 4, "?flag@@3_NA"),
+                (0x900008, 8, "?byte@@3EA"), (0x900010, 3, "_?guard@?1??f@@YAXXZ@4EA"),
+                (0xB07BB1, 4, "_int"), (0xB0B519, 4, "?counter@@3HA")]
+        self.assertEqual([width for _, width, _ in field_widths(b"", rows)], [1, 1, 1, 1, 4, 4])
+
+    def test_local_static_guard_requires_direct_byte_reads_and_writes(self):
+        from coffgen import CLASS_EXTERNAL, CLASS_STATIC
+        from native_bss import field_widths
+
+        def width(load=0x8A, store=0x88, modrm=0x0D, addend=0, storage=CLASS_STATIC, name="_$S42"):
+            writer = ObjectWriter()
+            writer.sections.append((".bss", 0xC0300080, bytes(4), [name], False))
+            code = struct.pack("<BBIBBI", load, modrm, addend, store, 0x15, 0)
+            writer.sections.append((".text", 0x60500020, code, ["_use"], False,
+                                    [(2, name, REL_DIR32), (8, name, REL_DIR32)]))
+            raw = bytearray(writer.build())
+            table, = struct.unpack_from("<I", raw, 8)
+            index, = [i for i, n, *_ in read_symbols(raw) if n == name]
+            struct.pack_into("<HB", raw, table + 18 * index + 14, 0, storage)
+            return field_widths(raw, [(0x900010, 4, name)])[0][1]
+
+        self.assertEqual(width(), 1)
+        for args in (dict(load=0x8B), dict(store=0x89), dict(store=0x8A), dict(modrm=0x05 + 0x40),
+                     dict(addend=1), dict(storage=CLASS_EXTERNAL), dict(name="_$Something")):
+            with self.subTest(args=args):
+                self.assertEqual(width(**args), 4)
+
     def test_required_block_checks_the_typed_flag_before_deriving_its_extent(self):
         from native_bss import complete_block
 

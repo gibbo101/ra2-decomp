@@ -810,13 +810,52 @@ REQUIRED = {name + ".obj" for name in (
     "techno txtlabel2 unittype gdlgsupp").split()}
 
 
+def byte_guard(obj, name):
+    """Require direct byte loads and stores of a VC6 local-static guard."""
+    definitions = [s for s in obj.symbols if s.name == name and s.section > 0]
+    if len(definitions) != 1:
+        return False
+    symbol, = definitions
+    if symbol.storage != CLASS_STATIC or symbol.type or obj.sections[symbol.section - 1].name != ".bss":
+        return False
+    operations = set()
+    for section in obj.sections:
+        if section.name.startswith(".debug$"):
+            continue
+        for r in section.relocs:
+            if r.symbol != symbol.index:
+                continue
+            i = r.offset
+            # mov r8, [disp32] or mov [disp32], r8, with no addend.
+            if (not section.is_code or r.type != REL_DIR32 or i < 2
+                    or section.data[i - 1] & 0xC7 != 5 or section.data[i:i + 4] != bytes(4)):
+                return False
+            operations.add(section.data[i - 2])
+    return operations == {0x8A, 0x88}
+
+
+def field_widths(raw, entries):
+    """Separate byte fields from padding counted in their placement slots."""
+    fields = []
+    obj = None
+    for va, width, name in entries:
+        if 1 < width <= 8:
+            if name.endswith(("@@3_NA", "@@2_NA", "@@3EA", "@4EA")):
+                width = 1
+            elif name.startswith("_$S") and name[3:].isdigit():
+                if obj is None:
+                    obj = CoffObject(raw)
+                if byte_guard(obj, name):
+                    width = 1
+        fields.append((va, width, name))
+    return fields
+
+
 def complete_block(raw, entries, owner, retail, *, starts=(), symbols=None):
     """Use placement widths except for typed objects followed by alignment."""
+    fields = field_widths(raw, entries)
     bindings = {}
-    for va, width, name in entries:
-        if (name.endswith("@@3_NA") or (owner == "init.obj" and name.endswith("@@3EA"))
-                or va in (0xB07BB1, 0xB0B519)):
-            width = 1
+    for va, width, name in fields:
         if name in bindings:
             raise ValueError(f"duplicate BSS symbol in {owner}")
         bindings[name] = va, width
@@ -824,13 +863,12 @@ def complete_block(raw, entries, owner, retail, *, starts=(), symbols=None):
         raise ValueError(f"missing BSS layout in {owner}")
     start, _, _, backed = retail.by_name[".data"]
     widths = dialog_widths(raw, bindings, retail.fill) if owner == "gdlgsupp.obj" else None
-    fields = [(va, width, name) for name, (va, width) in bindings.items()]
     gaps = interior_spans(entries)
     if gaps and (symbols is None or spans_occupied(gaps, symbols)):
         raise ValueError(f"unverified BSS gap in {owner}")
     # Preserve padding in placement except where Init's final byte
     # determines the alignment of the following ATL contributions.
-    mapped = entries if gaps and owner != "init.obj" else fields
+    mapped = entries if gaps and ATL_BSS.keys().isdisjoint(bindings) else fields
     extent = compiled_extent(raw, mapped, starts, start + backed, retail=retail,
                              reserved=gaps, compiled_widths=widths)
     if extent is None:
@@ -918,9 +956,8 @@ def stage(objects, objdir, out, placement):
                                      symbols=placement["symbols"])
         else:
             extent, gaps = extents.get(path, (None, ()))
-            if (complete or extent) and owner in ("logic.obj", "mainloop.obj", "scenario.obj"):
-                entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
-                           for va, width, name in entries]
+            if complete or extent:
+                entries = field_widths(raw, entries)
             keep = fits_before_next_block(extent, gaps, starts)
             # Warhead and Keyboard must be staged together by stage_keyboard_span.
             if not extent and owner not in geometry and owner != "_warhead.obj":
