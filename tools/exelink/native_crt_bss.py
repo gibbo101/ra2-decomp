@@ -159,9 +159,8 @@ def retained_sections(runtime, rows, writable, read_retail, *, keep_manifest=Fal
 
 def ordered_suffix(order, locale, *, keep_manifest):
     """Keep plain .bss up to the first member pulled out of CD order."""
-    # With /OPT:NOREF, /INCLUDE:_setlocale pulls setlocal.obj ahead of
-    # fpinit.obj. The eight earlier CD blocks already link in order.
-    # --keep-manifest adds other roots that change archive extraction.
+    # /INCLUDE:_setlocale pulls setlocal.obj ahead of fpinit.obj; earlier blocks link in order.
+    # --keep-manifest roots change archive extraction, so the whole run is ordered then.
     first = 0 if keep_manifest or locale is None else order.index(locale)
     result = defaultdict(lambda: defaultdict(dict))
     for rank, (library, member, number) in enumerate(order[first:], first):

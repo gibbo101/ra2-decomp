@@ -45,9 +45,8 @@ def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=Fal
     blocks = defaultdict(lambda: defaultdict(list))
     groups = []
     identities = set()
-    # Direct SDK GUIDs end at START. The first out-of-order group is
-    # initcon after COMSUPP with address-ordered roots, rtti with callback priority,
-    # or setlocal with normal archive extraction.
+    # Direct SDK GUIDs end at START. The first out-of-order group is initcon (address-ordered
+    # roots), rtti (callback priority) or setlocal (normal archive extraction).
     plain = ()
     if direct_sdk and common_layout:
         first_grouped = ".rdata$1" if keep_manifest else ".rdata$4"

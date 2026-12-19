@@ -86,10 +86,8 @@ def writable_blocks(path, read_retail, *, common_layout=False, keep_manifest=Fal
     with path.open(newline="", encoding="ascii") as source:
         rows = sorted(csv.DictReader(source), key=lambda row: int(row["address"], 16))
     blocks = defaultdict(dict)
-    # In the complete link, plain .data already matches through strftime.
-    # Including wincrt0 there shifts mlock's __locktable by eight bytes.
-    # With manifest roots, fpinit still follows typinfo but needs its
-    # 16-byte boundary. The next member (pow) arrives out of order.
+    # Plain .data matches through strftime; grouping wincrt0 would shift mlock's __locktable.
+    # With manifest roots, pow is the first member out of order (fpinit keeps its boundary).
     first_grouped = "pow.obj" if keep_manifest else "wincrt0.obj"
     # With data-only roots, LINK places all but the two LIBCMT members
     # that must follow COMSUPP. Preserve the checked spacing in that run.
@@ -257,9 +255,8 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             or tail["data"] != Retail(reference).fill(address, tail["size"])):
         raise ValueError("final VQA code contribution does not end at the retail import run")
 
-    # The preceding .text already ends on a 16-byte boundary. Keep the
-    # assembler's two-byte alignment and share the thunks' subsection so
-    # LINK does not pad between the last VQA routine and the first jump.
+    # The preceding .text ends on a 16-byte boundary: keep MASM's two-byte alignment and
+    # share the thunks' subsection so LINK adds no padding before the first jump.
     staged_assembly = directory / assembly.name
     staged_assembly.write_bytes(set_section_names(assembly_data, {tail["index"]: PROGRAM_TAIL}))
     return [staged_assembly if path == assembly else path for path in objects]
