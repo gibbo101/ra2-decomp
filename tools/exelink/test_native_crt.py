@@ -43,32 +43,6 @@ class NativeCrtTests(unittest.TestCase):
             expected[start:end] = set_section_names(archive[start:end], {1: name})
         self.assertEqual(staged.read_bytes(), bytes(expected))
 
-    def test_bss_tail_requires_the_retail_pointer_and_its_local_relocation(self):
-        from coffgen import ObjectWriter, REL_DIR32, REL_REL32
-        from native_crt import order_bss_tail
-
-        def member(kind=REL_DIR32, target="_table", size=12):
-            writer = ObjectWriter()
-            writer.sections.append((".bss", 0xC0300080, bytes(size), ["_table"], False))
-            writer.add_code_comdat(["_f"], 16, fill=0, relocs=[(5, target, kind)])
-            return writer.build()
-
-        def checked(body, base=0x7DAE9F, target=0xB78580):
-            def read(site, width):
-                self.assertEqual((site, width), (0x7DAEA4, 4))
-                return target.to_bytes(4, "little")
-
-            return order_bss_tail(body, "crtmbox.obj", 0, {2: base}, read)
-
-        self.assertEqual(checked(member()), {1: ".bss$00"})
-        for raw in (member(REL_REL32), member(target="_f"), member(size=8)):
-            with self.assertRaisesRegex(ValueError, "CRT BSS"):
-                checked(raw)
-        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
-            checked(member(), base=0x7DAEA0)
-        with self.assertRaisesRegex(ValueError, "CRT BSS pointer"):
-            checked(member(), target=0xB78584)
-
     def test_retained_bss_reconciles_local_and_external_pointers(self):
         from coff import Reloc, Section, Symbol, REL_DIR32, REL_REL32, STORAGE_EXTERNAL
         from native_crt_bss import section_bases

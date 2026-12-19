@@ -433,9 +433,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         flags = [f for f in flags if not f.startswith("/OPT:")] + ["/OPT:" + o for o in opt]
     lines = LINK_FLAGS + flags + (RETAIL_DEBUG if debug else [])
     if retail_order and "/OPT:REF" in flags:
+        import native_bss
         import native_guids
 
         lines.extend(f'"/INCLUDE:{name}"' for name in native_guids.retained_atl_guids(objects))
+        lines.extend(f'"/INCLUDE:{name}"' for name in native_bss.retained_atl_bss(objects, placement))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
     lines += includes
     if artwork_from is not None:
@@ -466,7 +468,6 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
-                                                       retained_bss=commons is not None and "/OPT:NOREF" in flags,
                                                        keep_manifest=keep,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:

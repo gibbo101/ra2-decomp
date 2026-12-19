@@ -113,6 +113,30 @@ def folded_bss_label(raw, obj, section):
     return labels[0].name
 
 
+def retained_atl_bss(objects, placement):
+    """Keep the two unreferenced ATL definitions immediately before _pModule under /OPT:REF."""
+    inputs = [path for path in objects if path.name == "init.obj"]
+    if len(inputs) != 1 or not placement:
+        return ()
+    entries = sorted((va, width, name) for _, va, width, name, kind, owner in placement["symbols"]
+                     if kind == "bss" and owner == "init.obj")
+    # Only _pModule is referenced in the CD. The gap after the last ordinary
+    # global must account for both preceding selectany contributions exactly.
+    *unused, module = ATL_BSS
+    if len(entries) < 2 or entries[-1][1:] != (ATL_BSS[module], module):
+        return ()
+    start, width, _ = entries[-2]
+    if entries[-1][0] - (start + width) != sum(ATL_BSS[name] for name in unused):
+        return ()
+    raw = inputs[0].read_bytes()
+    obj = CoffObject(raw)
+    folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
+    labels = independent_bss(raw, obj, folded)
+    if [name for name in labels if name in ATL_BSS] != list(ATL_BSS):
+        return ()
+    return tuple(unused)
+
+
 def independent_bss(raw, obj, sections):
     """Accept folded empty strings, the ATL triplet, or both complete sets."""
     labels = {folded_bss_label(raw, obj, s): len(s.data) for s in sections}

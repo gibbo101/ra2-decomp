@@ -215,9 +215,9 @@ class LinkDiagTests(unittest.TestCase):
             self.assertEqual(positions, sorted(positions))
             self.assertNotIn("LIBCMT.LIB", args)
 
-    def test_manifest_roots_keep_retail_callback_order_with_and_without_ref(self):
+    def test_manifest_roots_and_crt_order_with_and_without_ref(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)
+            out = Path(tmp).resolve()
             layout = out / "layout.json"
             layout.write_text('{"schema": 1}')
             for opt in ("REF", "NOREF"):
@@ -227,12 +227,18 @@ class LinkDiagTests(unittest.TestCase):
                       patch.object(link_diag, "stage_retail_inputs", return_value=[]),
                       patch.object(link_diag, "stage_retail_data", return_value=([], [])),
                       patch.object(link_diag, "project_rows", return_value=[]),
+                      patch("native_crt_common.common_definitions", return_value=b"commons"),
+                      patch("native_bss.retained_atl_bss", return_value=("_atl",)),
                       patch("native_crt.stage", return_value=([], [])) as crt,
                       patch("native_crt.retained_symbols", return_value=[]) as roots):
-                    self.strict_rsp(out, ["--retail-order", "--retail-imports", "--keep-manifest",
-                                          "--crt-layout", str(layout), "--opt", opt])
+                    (out / "native-crt").mkdir(exist_ok=True)
+                    args, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--keep-manifest",
+                                                  "--crt-layout", str(layout), "--opt", opt])
+                    self.assertEqual('"/INCLUDE:_atl"' in args, opt == "REF")
+                    self.assertTrue(crt.call_args.kwargs["order_bss"])
                     self.assertTrue(crt.call_args.kwargs["keep_manifest"])
-                    roots.assert_called_once_with({"schema": 1}, [out / "slots.obj"], order_callbacks=True)
+                    roots.assert_called_once_with({"schema": 1}, [out / "slots.obj", out / "native-crt/commons.obj"],
+                                                  order_callbacks=True)
 
     def test_retail_options_need_a_strict_link(self):
         for flag in ("--retail-debug", "--retail-imports", "--retail-link"):

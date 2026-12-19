@@ -130,41 +130,8 @@ def stage_writable(body, member, blocks, names, read_retail):
     return body
 
 
-# The six uninitialised contributions /OPT:REF scatters (five LIBCMT, COMSUPP's null GUID), each
-# with its member's pointer: archive, member, pointer section, offset, CD site, target, width.
-BSS_TAIL = (
-    ("libcmt.lib", "crtmbox.obj", 2, 0x005, 0x007DAEA4, 0x00B78580, 12),
-    ("libcmt.lib", "inithelp.obj", 1, 0x0CF, 0x007DAFF7, 0x00B7858C, 8),
-    ("libcmt.lib", "lconv.obj", 1, 0x00C, 0x0087D5F4, 0x00B78594, 1),
-    ("libcmt.lib", "w_loc.obj", 2, 0x027, 0x007DC4F0, 0x00B78598, 4),
-    ("libcmt.lib", "a_loc.obj", 2, 0x027, 0x007DC603, 0x00B7859C, 4),
-    ("comsupp.lib", "comsupp.obj", 11, 0x284, 0x007DCA4F, 0x00B785A0, 16),
-)
-
-
-def order_bss_tail(body, member, order, addresses, read_retail):
-    """Check the CD pointer's source and target before naming a zero-fill section."""
-    _, _, section, offset, site, address, size = BSS_TAIL[order]
-    obj = CoffObject(body)
-    matches = [s for s in obj.sections if s.name == ".bss" and s.data]
-    if (len(matches) != 1 or matches[0].data != bytes(size) or matches[0].relocs
-            or matches[0].flags != (0xC0401080 if size == 16 else 0xC0300080)):
-        raise ValueError(f"{member}: unexpected CRT BSS section")
-    source = obj.sections[section - 1] if section <= len(obj.sections) else None
-    if (source is None or addresses.get(section) != site - offset
-            or source.data[offset:offset + 4] != bytes(4)
-            or read_retail(site, 4) != address.to_bytes(4, "little")):
-        raise ValueError(f"{member}: unexpected CRT BSS pointer at {site:#x}")
-    relocs = [r for r in source.relocs if r.offset == offset]
-    if (len(relocs) != 1 or relocs[0].type != REL_DIR32
-            or obj.by_index[relocs[0].symbol].section != matches[0].number
-            or obj.by_index[relocs[0].symbol].value != 0):
-        raise ValueError(f"{member}: unexpected CRT BSS relocation")
-    return {matches[0].number: f".bss${order:02x}"}
-
-
 def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
-                  read_retail=None, order_bss=False, retained=()):
+                  read_retail=None, retained=()):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -174,18 +141,12 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
     for (index, _), block in dict(writable).items():
         writable_by_member[index].append(block)
 
-    tail = {name: i for i, (lib, name, *_) in enumerate(BSS_TAIL)
-            if order_bss and lib == archive.name.casefold()}
     retained = dict(retained)
     readonly_by_member = dict(readonly)
     def order_member(index, name, body):
         code = {section["index"]: section for section in code_sections(body)}
         names = dict.fromkeys(code, UNPLACED)
         names.update(retained.pop(index, {}))
-        if (order := tail.pop(PureWindowsPath(name).name.casefold(), None)) is not None:
-            addresses = {row["section"]: int(row["addr"], 16) for row in members.get(index, ())}
-            addresses.update((b.section, b.address) for b in writable_by_member.get(index, ()))
-            names.update(order_bss_tail(body, name, order, addresses, read_retail))
         for row in members.pop(index, ()):
             section = code.get(row["section"])
             if (row["member"] != name or section is None or
@@ -205,7 +166,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         return set_section_names(body, names)
 
     staged = write_archive(archive, directory / archive.name, order_member)
-    if members or writable_by_member or readonly_by_member or tail or retained:
+    if members or writable_by_member or readonly_by_member or retained:
         raise ValueError(f"{archive.name}: CRT layout names absent archive members")
     return staged
 
@@ -278,7 +239,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             [staged_program if path == program else path for path in imports])
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False, retained_bss=False, keep_manifest=False):
+          order_bss=False, keep_manifest=False):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -291,8 +252,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         from hybrid import Retail
 
         read_retail = Retail(reference).fill
-    if order_bss and (read_retail is None or {row[0] for row in BSS_TAIL} - known):
-        raise ValueError("CRT BSS tail requires both runtime archives and the retail executable")
+    if order_bss and (read_retail is None or {"libcmt.lib", "comsupp.lib"} - known):
+        raise ValueError("CRT BSS requires both runtime archives and the retail executable")
     alignments = runtime_alignments(sections, read_retail)
     writable = {}
     if writable_layout is not None:
@@ -309,14 +270,13 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
     retained = {}
-    if retained_bss:
+    if order_bss:
         from native_crt_bss import retained_sections
 
-        if not order_bss or not writable:
+        if not writable:
             raise ValueError("retained CRT BSS requires the COMMON and writable layouts")
         retained = retained_sections(runtime, sections, writable, read_retail, keep_manifest=keep_manifest)
     return ([stage_runtime(path, directory, sections, labels, alignments,
-                           order_bss=order_bss and not retained_bss,
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
