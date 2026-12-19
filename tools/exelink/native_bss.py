@@ -450,6 +450,19 @@ def complete_layout(count, by_owner):
     return sorted(actual) == sorted(expected)
 
 
+def fits_before_next_block(extent, gaps, starts):
+    """Keep an audited COFF tail only within the next eight-byte boundary."""
+    if not extent or gaps:
+        return False
+    begin, end, size = extent
+    boundary = (end + 7) & ~7
+    if begin % 8 or not begin < end < begin + size <= boundary:
+        return False
+    i = bisect_left(starts, end)
+    return (i < len(starts) and starts[i] == boundary
+            and (i + 1 == len(starts) or starts[i + 1] != boundary))
+
+
 # These contributions require the full set of surrounding owners. Dropship
 # also has a verified standalone extent for partial links.
 REQUIRED = {name + ".obj" for name in (
@@ -457,7 +470,7 @@ REQUIRED = {name + ".obj" for name in (
     "techno txtlabel2 unittype gdlgsupp").split()}
 
 
-def complete_block(raw, entries, owner, layouts, retail=None):
+def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
     """Use placement widths except for typed objects followed by alignment."""
     extent, gaps = layouts[owner]
     if owner == "techno.obj":
@@ -475,7 +488,8 @@ def complete_block(raw, entries, owner, layouts, retail=None):
             raise ValueError(f"duplicate BSS symbol in {owner}")
         bindings[name] = va, width
     image = retail.fill if owner == "gdlgsupp.obj" else None
-    result = reorder(raw, bindings, extent, gaps, dialog_image=image)
+    keep = fits_before_next_block(extent, gaps, starts)
+    result = reorder(raw, bindings, extent, gaps, keep_size=keep, dialog_image=image)
     if result == raw:
         raise ValueError(f"unrecognized BSS block in {owner}")
     return result
@@ -543,10 +557,10 @@ def stage(objects, objdir, out, placement):
                 raise ValueError("Globals storage outside zero fill")
             ordered = order_globals_storage(raw, entries)
         elif complete and owner in REQUIRED:
-            ordered = complete_block(raw, entries, owner, extents, retail)
+            ordered = complete_block(raw, entries, owner, extents, retail, starts=starts)
         else:
             extent, gaps = extents.get(key if specific else owner, (None, ()))
-            keep = False
+            keep = fits_before_next_block(extent, gaps, starts)
             if not extent and (complete or owner != "abstract.obj"):
                 extent, keep = geometry_extent(entries, starts) or (None, False)
             if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):

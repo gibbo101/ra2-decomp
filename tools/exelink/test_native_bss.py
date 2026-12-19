@@ -456,6 +456,21 @@ class NativeBSSTests(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
 
+    def test_audited_tail_must_fit_before_one_aligned_neighbour(self):
+        from native_bss import fits_before_next_block
+
+        # The compiled DSurface ends one byte short of EBolt. Its last
+        # pointer in CD order ends four bytes before EBolt.
+        begin, end, size = 0x8A0928, 0x8A0E14, 1263
+        extent = (begin, end, size)
+        boundary = 0x8A0E18
+        self.assertTrue(fits_before_next_block(extent, (), [begin, boundary, boundary + 8]))
+        for tail in ([], [end], [end + 2, boundary], [boundary, boundary], [boundary + 8]):
+            self.assertFalse(fits_before_next_block(extent, (), [begin] + tail))
+        for length in (size - 4, size - 3, size + 2):
+            self.assertFalse(fits_before_next_block((begin, end, length), (), [boundary]))
+        self.assertFalse(fits_before_next_block(extent, [(begin, begin + 8)], [boundary]))
+
     def test_cost_storage_keeps_full_buffers_and_geometry(self):
         from native_bss import block_layouts, complete_block
 
@@ -486,6 +501,10 @@ class NativeBSSTests(unittest.TestCase):
         expected = {n: off for n, _, off, _ in fields}
         self.assertEqual({s.name: s.value for s in obj.symbols if s.name in expected}, expected)
         self.assertEqual(len(obj.sections[0].data), 188)
+        # With DSurface present, preserve both VC6 length fields and move only the symbols.
+        starts = [va for va, _, _ in rows] + [0x008A0928]
+        retained = complete_block(raw, rows, "dropship.obj", block_layouts(), starts=starts)
+        self.assertEqual(retained, self.dialog_object(list(expected.items()), 192))
         for index in (1, 7):
             overlapping = rows.copy()
             address, _, name = rows[index]
