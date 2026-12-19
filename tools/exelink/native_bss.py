@@ -602,9 +602,8 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     if len(slots) != len(entries) and sorted(block_entries(raw, entries, (begin, end, size))) != slots:
         return None
     if reserved or starts is None:
-        # Vox and Winstub each have one unclaimed word. Require a complete
-        # geometry sequence, both packings and an address check for every
-        # field. ordinary_block also excludes overlapping placement symbols.
+        # Vox and Winstub each have one unclaimed word: require the whole geometry sequence,
+        # both packings and every field's address. ordinary_block excludes overlapping symbols.
         if (len(reserved) > 1 or reserved != interior_word(slots) or len(entries) != len(slots)
                 or len(folded) != len(sections) - 1
                 or len(slots) <= len(GEOMETRY_WITHOUT_RECT) or begin < zero_fill
