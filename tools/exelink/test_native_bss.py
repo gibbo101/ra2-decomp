@@ -456,6 +456,32 @@ class NativeBSSTests(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
 
+    def test_rectangle_only_header_after_a_four_byte_global(self):
+        from native_bss import compiled_extent
+
+        # bfiofile2 has the volume before the rectangle on CD and after it in VC6.
+        begin = 0x900000
+        fields = {"_RECT_NONE": (0,), "_volume": (16,)}
+        raw = self.group_fixture(fields, 20)
+        rows = [(begin, 4, "_volume"), (begin + 8, 16, "_RECT_NONE")]
+        starts = [begin, begin + 8, begin + 24]
+        self.assertEqual(compiled_extent(raw, rows, starts, begin), (begin, begin + 24, 20))
+        for name in ("_RAD_90", "_other"):
+            # A lone angle or an unrelated field does not establish a rectangle block.
+            other = self.group_fixture({name: (0,), "_volume": (8,)}, 12)
+            self.assertIsNone(compiled_extent(other, [rows[0], (begin + 8, 8, name)],
+                                              [begin, begin + 8, begin + 16], begin))
+
+    def test_geometry_alignment_uses_storage_width_before_padding(self):
+        from native_bss import packed_geometry_size
+
+        for name, width in (("_RECT_NONE", 16), ("_COORD_NONE", 12), ("_CELL_CENTER_COORD", 12)):
+            with self.subTest(name=name):
+                first = (0, 4, "_value")
+                self.assertEqual(packed_geometry_size([first, (8, width, name)]), 8 + width)
+                self.assertIsNone(packed_geometry_size([first, (4, width, name)]))
+        self.assertEqual(packed_geometry_size([(0, 4, "_value"), (4, 4, "_CELL_NONE")]), 8)
+
     def test_mixed_geometry_packing_explains_a_shorter_or_longer_section(self):
         from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, compiled_extent
 

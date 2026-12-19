@@ -480,13 +480,13 @@ def packed_geometry_size(entries):
         if width <= 0:
             return None
         if name in GEOMETRY_WIDTHS:
-            # Doubles align to eight. The two ints and the coordinate and
-            # rectangle types occupy multiples of four in these blocks.
+            # VC6 starts the 12-byte coordinates and 16-byte rectangle on
+            # eight-byte boundaries too. Cell and the two ints take four.
             actual = GEOMETRY_WIDTHS[name]
             if width != actual and not (name in GEOMETRY_PADDED and width == actual + 4):
                 return None
             width = actual
-            alignment = 8 if width == 8 else 4
+            alignment = 8 if width >= 8 else 4
         else:
             # Only accept other spans that fit their largest power-of-two
             # alignment (capped at the contribution's alignment) in both orders.
@@ -515,12 +515,11 @@ def compiled_extent(raw, entries, starts, zero_fill):
         # Fully aligned single sections already work without an extent.
         return None if len(sections) == 1 and end % 8 == 0 else (begin, end, size)
 
-    # Reordering mixed blocks can add or remove alignment gaps.
-    # Require the complete geometry sequence and account for every byte in
-    # both orders, including the last field. Pure geometry has its own check.
+    # Mixed blocks include rect.h alone, geometry without rect.h, or both.
+    # Require the entire sequence and verify every field in both orders.
     geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
     expected = GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT
-    if len(geometry) == len(slots) or geometry != [n for n, _ in expected]:
+    if len(geometry) == len(slots) or geometry not in (["_RECT_NONE"], [n for n, _ in expected]):
         return None
     definitions = [s for s in obj.symbols if s.section == block.number and s.name != ".bss"]
     offsets = {normal_name(s.name): s.value for s in definitions}
