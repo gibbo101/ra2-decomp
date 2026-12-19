@@ -456,6 +456,45 @@ class NativeBSSTests(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
 
+    def test_exact_extent_needs_matching_lengths_and_one_aligned_neighbour(self):
+        from native_bss import exact_extent, ordinary_block
+
+        begin = 0x900000
+        rows = [(begin, 4, "_second"), (begin + 4, 8, "_first")]
+        retail = SimpleNamespace(by_name={".data": (begin, 64, 0, 0)})
+        raw = self.group_fixture({"_first": (0,), "_second": (8,)}, 12)
+        extent = exact_extent(raw, rows[::-1], [begin + 16], begin)
+        self.assertEqual(extent, (begin, begin + 12, 12))
+        result = ordinary_block(raw, rows, "test.obj", extent, (), True, retail, [], [])
+        self.assertEqual(result, self.group_fixture({"_first": (4,), "_second": (0,)}, 12))
+        for tail in ([], [12], [14, 16], [16, 16], [24]):
+            self.assertIsNone(exact_extent(raw, rows, [begin + n for n in tail], begin))
+        self.assertIsNone(exact_extent(raw, rows, [begin + 16], begin + 4))
+        padded = self.group_fixture({"_first": (0,), "_second": (8,)}, 16)
+        self.assertIsNone(exact_extent(padded, rows, [begin + 16], begin))
+        damaged = bytearray(raw)
+        table, = struct.unpack_from("<I", raw, 8)
+        struct.pack_into("<I", damaged, table + 18, 16)
+        self.assertIsNone(ordinary_block(damaged, rows, "test.obj", extent, (), True, retail, [], []))
+
+    def test_exact_extent_preserves_only_recognized_folded_sections(self):
+        from coffgen import set_alignment
+        from native_bss import exact_extent, ordinary_block
+
+        begin = 0x900000
+        rows = [(va, width, name) for name, (va, width) in BINDINGS.items()]
+        retail = SimpleNamespace(by_name={".data": (begin, 64, 0, 0)})
+        for name in ("??_C@_00A@?$AA@", "_unknown"):
+            raw = set_alignment(fixture(extra_comdat=name), 1, 8)
+            extent = exact_extent(raw, rows, [begin + 8], begin)
+            self.assertEqual(extent, (begin, begin + 8, 8))
+            result = ordinary_block(raw, rows, "test.obj", extent, (), True, retail, [], [])
+            if name == "_unknown":
+                self.assertIsNone(result)
+            else:
+                self.assertNotEqual(result, raw)
+                self.assertEqual(CoffObject(result).sections, CoffObject(raw).sections)
+
     def test_audited_tail_must_fit_before_one_aligned_neighbour(self):
         from native_bss import fits_before_next_block
 

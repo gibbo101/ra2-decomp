@@ -264,7 +264,7 @@ def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, dialog_
         if not (in_place and keep_size and size == target_size
                 and extent == (origin, end, (size + alignment - 1) & -alignment)):
             return None
-    if resizing or in_place:
+    if resizing or in_place or keep_size:
         auxiliary = table + 18 * (section_symbol + 1)
         if struct.unpack_from("<IHH", raw, auxiliary) != (size, 0, 0):
             return None
@@ -450,17 +450,37 @@ def complete_layout(count, by_owner):
     return sorted(actual) == sorted(expected)
 
 
+def next_aligned_block(end, starts):
+    """Require a unique next definition at the eight-byte boundary."""
+    boundary = (end + 7) & ~7
+    i = bisect_left(starts, end)
+    return (i < len(starts) and starts[i] == boundary
+            and (i + 1 == len(starts) or starts[i + 1] != boundary))
+
+
 def fits_before_next_block(extent, gaps, starts):
     """Keep an audited COFF tail only within the next eight-byte boundary."""
     if not extent or gaps:
         return False
     begin, end, size = extent
     boundary = (end + 7) & ~7
-    if begin % 8 or not begin < end < begin + size <= boundary:
-        return False
-    i = bisect_left(starts, end)
-    return (i < len(starts) and starts[i] == boundary
-            and (i + 1 == len(starts) or starts[i + 1] != boundary))
+    return (begin % 8 == 0 and begin < end < begin + size <= boundary
+            and next_aligned_block(end, starts))
+
+
+def exact_extent(raw, entries, starts, zero_fill):
+    """Use the ordinary COFF length when the placed definitions fill it exactly."""
+    begin = min(va for va, _, _ in entries)
+    end = max(va + width for va, width, _ in entries)
+    if begin < zero_fill or begin % 8 or not next_aligned_block(end, starts):
+        return None
+    sections = [s for s in CoffObject(raw).sections if s.name == ".bss" and s.data]
+    blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
+    # Fully aligned single sections already work without an extent.
+    if (len(blocks) != 1 or (len(sections) == 1 and end % 8 == 0)
+            or section_alignment(raw, blocks[0].number) != 8 or len(blocks[0].data) != end - begin):
+        return None
+    return begin, end, end - begin
 
 
 # These contributions require the full set of surrounding owners. Dropship
@@ -561,6 +581,10 @@ def stage(objects, objdir, out, placement):
         else:
             extent, gaps = extents.get(key if specific else owner, (None, ()))
             keep = fits_before_next_block(extent, gaps, starts)
+            if complete and not extent and owner not in geometry:
+                start, _, _, backed = retail.by_name[".data"]
+                extent = exact_extent(raw, entries, starts, start + backed)
+                keep = extent is not None
             if not extent and (complete or owner != "abstract.obj"):
                 extent, keep = geometry_extent(entries, starts) or (None, False)
             if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
