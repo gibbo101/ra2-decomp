@@ -455,12 +455,17 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         import native_crt
 
         catalog = paths.ROOT / "data/library.csv" if retail_order else None
+        layout = json.loads(crt_layout.read_text()) if crt_layout is not None else None
+        archive_sections = None
+        if crt_layout is not None:
+            _, thunks, _ = native_crt.subsection_order(layout)
+            archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
         group_tail = retail_order and crt_layout is not None and any(p.name == "vqa_uncomp.obj" for p in objects)
         staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
                                                  IMPORT_LIBS + ["binkw32.lib"], catalog,
-                                                 program_section=native_crt.PROGRAM_TAIL if group_tail else ".text")
+                                                 program_section=native_crt.PROGRAM_TAIL if group_tail else ".text",
+                                                 archive_sections=archive_sections)
         if crt_layout is not None:
-            layout = json.loads(crt_layout.read_text())
             writable = paths.ROOT / "data/native_crt_writable.csv" if retail_order else None
             readonly = paths.ROOT / "data/native_crt_readonly.csv" if retail_order else None
             from native_crt_common import common_definitions

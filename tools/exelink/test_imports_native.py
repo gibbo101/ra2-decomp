@@ -62,6 +62,42 @@ class NativeImportTests(unittest.TestCase):
                 self.assertEqual((reloc.offset, reloc.symbol, reloc.type, kind), (2, target, REL_DIR32, WEAK_EXTERN_SEARCH_ALIAS))
                 self.assertEqual(obj.by_index[target].name, "__native_iat_" + entry.symbol)
 
+    def test_archive_members_use_their_final_sections_and_keep_both_indexes(self):
+        from native_crt import verified_imports
+
+        names = NAMED.symbol, ORDINAL.symbol
+        sections = {names[0]: ".text$03", names[1]: ".text$04"}
+        thunks = {name: (0x1000 + i * 6, sections[name]) for i, name in enumerate(names)}
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "kernel32.lib"
+            for group in ((), names):
+                with self.subTest(grouped=bool(group)):
+                    raw = thunk_library(LAYOUT[0], crt_group=group, sections=sections)
+                    path.write_bytes(raw)
+                    self.assertEqual(verified_imports([path], thunks), [path])
+                    self.assertEqual(path.read_bytes(), raw)
+                    self.assertEqual(archive_symbols(path), {*names, *("__imp_" + n for n in names)})
+                    emitted = [CoffObject(member).sections[0].name for _, member in archive_members(path)]
+                    self.assertEqual(emitted, [".text$03"] if group else [".text$03", ".text$04"])
+
+    def test_reject_missing_misgrouped_and_duplicate_imports(self):
+        from native_crt import verified_imports
+
+        sections = {NAMED.symbol: ".text$00", ORDINAL.symbol: ".text$01"}
+        thunks = {name: (0x1000 + i * 6, section) for i, (name, section) in enumerate(sections.items())}
+        with self.assertRaisesRegex(ValueError, "missing CRT import section"):
+            thunk_library(LAYOUT[0], sections={})
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "kernel32.lib"
+            path.write_bytes(thunk_library(LAYOUT[0]))
+            with self.assertRaisesRegex(ValueError, "unexpected CRT import thunk"):
+                verified_imports([path], thunks)
+            path.write_bytes(thunk_library(LAYOUT[0], sections=sections))
+            with self.assertRaisesRegex(ValueError, "layout differs"):
+                verified_imports([path, path], thunks)
+            with self.assertRaisesRegex(ValueError, "absent from archives"):
+                verified_imports([], thunks)
+
     def test_catalog_keeps_the_program_and_locale_runs_separate(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "library.csv"

@@ -200,7 +200,7 @@ def thunk_object(groups, *, section=".text"):
     return writer.build()
 
 
-def thunk_library(lib, program=frozenset(), crt_group=()):
+def thunk_library(lib, program=frozenset(), crt_group=(), *, sections=None):
     """Archive the remaining thunks under both entry points LINK can request."""
     placed = program | set(crt_group)
     groups = [(entry.symbol,) for entry in lib.entries if entry.symbol not in placed]
@@ -208,12 +208,20 @@ def thunk_library(lib, program=frozenset(), crt_group=()):
         groups.append(crt_group)
     if not groups:
         return None
-    members = [(thunk_object([group]), [name for symbol in group for name in (symbol, "__imp_" + symbol)])
-               for group in groups]
+    members = []
+    for group in groups:
+        # The locale run is one COMDAT with interior labels. Its first
+        # symbol selects the section for the whole archive member.
+        if sections is not None and group[0] not in sections:
+            raise ValueError(f"missing CRT import section for {group[0]}")
+        section = sections[group[0]] if sections is not None else ".text"
+        names = [name for symbol in group for name in (symbol, "__imp_" + symbol)]
+        members.append((thunk_object([group], section=section), names))
     return implib.write_archive(lib.name, members)
 
 
-def stage(reference, libdir, directory, libraries, catalog=None, *, program_section=".text"):
+def stage(reference, libdir, directory, libraries, catalog=None, *, program_section=".text",
+          archive_sections=None):
     """Stage the IAT, optional ordered program thunks and remaining import archives."""
     layout = read_layout(reference, import_order.linker_symbols(libdir))
     by_name = {Path(lib.name).with_suffix(".lib").name.casefold(): lib for lib in layout}
@@ -242,7 +250,8 @@ def stage(reference, libdir, directory, libraries, catalog=None, *, program_sect
     outputs = []
     for name in libraries:
         key = name.casefold()
-        archive = thunk_library(by_name[key], early, crt_group if key in crt_libraries else ())
+        archive = thunk_library(by_name[key], early, crt_group if key in crt_libraries else (),
+                                sections=archive_sections)
         if archive is not None:
             path = directory / name
             path.write_bytes(archive)

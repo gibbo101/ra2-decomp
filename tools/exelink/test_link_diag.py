@@ -123,12 +123,16 @@ class LinkDiagTests(unittest.TestCase):
         with (patch.object(link_diag, "object_paths", return_value=[]),
               patch.object(link_diag, "archive_symbols", return_value=set()),
               patch.object(link_diag, "layout_report", return_value=({}, {})),
+              patch("native_crt.subsection_order", return_value=([], {"_First@0": (0x1000, ".text$00")}, {})) as order,
               patch.object(imports_native, "stage",
-                           return_value=([out / "slots.obj"], [out / "thunks.lib"])),
+                           return_value=([out / "slots.obj"], [out / "thunks.lib"])) as imports,
               patch.object(link_diag, "imports_match", side_effect=list(retail_match)),
               patch.object(link_diag.subprocess, "run", side_effect=run)):
             with patch("builtins.print"):
                 link_diag.main(["--strict", "--out", str(out), *extra])
+            if imports.called:
+                expected = {"_First@0": ".text$00"} if order.called else None
+                self.assertEqual(imports.call_args.kwargs["archive_sections"], expected)
         return rsps
 
     def test_strict_link_does_not_report_a_previous_map(self):
@@ -183,7 +187,7 @@ class LinkDiagTests(unittest.TestCase):
             layout = Path(tmp) / "crt_tail_layout.json"
             layout.write_text('{"schema": 1}')
             runtime = out / "native-crt/LIBCMT.LIB"
-            thunks = out / "native-crt/KERNEL32.LIB"
+            thunks = out / "thunks.lib"
             libdir = Path(tmp) / "lib"
             libdir.mkdir()
             uuid, dxguid = libdir / "UUID.LIB", libdir / "DXGUID.LIB"

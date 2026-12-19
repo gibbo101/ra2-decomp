@@ -210,15 +210,17 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
     return staged
 
 
-def stage_imports(archives, directory, thunks):
+def verified_imports(archives, thunks):
+    """Check the generated archives in place, including every interior label."""
     seen = set()
 
-    def order_member(_index, name, body):
-        names = {}
+    def verify_member(name, body):
+        sections = CoffObject(body).sections
         for section in code_sections(body):
             entries = sorted((offset, symbol) for symbol, offset, external in section["symbols"] if external)
             start = thunks.get(entries[0][1]) if entries else None
-            if start is None or section["data"] != THUNK * len(entries):
+            if (start is None or section["data"] != THUNK * len(entries)
+                    or sections[section["index"] - 1].name != start[1]):
                 raise ValueError(f"{name}: unexpected CRT import thunk")
             for index, (offset, symbol) in enumerate(entries):
                 target = thunks.get(symbol)
@@ -226,14 +228,14 @@ def stage_imports(archives, directory, thunks):
                         or target[0] != start[0] + offset):
                     raise ValueError(f"{name}: CRT import thunk layout differs at {symbol}")
                 seen.add(symbol)
-            names[section["index"]] = start[1]
-        return set_section_names(body, names)
 
-    staged = [write_archive(path, directory / path.name, order_member) for path in archives]
+    for path in archives:
+        raw = path.read_bytes()
+        for name, start, end in archive_entries(raw):
+            verify_member(name, raw[start:end])
     if missing := thunks.keys() - seen:
         raise ValueError("CRT import thunks absent from archives: " + ", ".join(sorted(missing)))
-    return staged
-
+    return archives
 
 
 def stage_program_tail(layout, objects, imports, directory, rows, reference):
@@ -320,7 +322,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
-             for path in runtime], stage_imports(imports, directory, thunks))
+             for path in runtime], verified_imports(imports, thunks))
 
 
 def retained_symbols(layout, staged_imports, *, order_callbacks=False):
