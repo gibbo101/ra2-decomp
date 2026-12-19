@@ -456,37 +456,75 @@ class NativeBSSTests(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 complete_block(raw, rows[:2] + [extra], "techno.obj", block_layouts())
 
-    def test_exact_extent_needs_matching_lengths_and_one_aligned_neighbour(self):
-        from native_bss import exact_extent, ordinary_block
+    def test_mixed_geometry_packing_explains_a_shorter_or_longer_section(self):
+        from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, compiled_extent
+
+        # SpawnManagers follows the bridge height in VC6 and precedes the level height on CD.
+        # Weapons follows the slope angle in VC6 and precedes the bridge height on CD.
+        for slots, offsets, target, extra, size, span in (
+            (GEOMETRY_SLOTS, [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 152],
+             [0, 8, 24, 32, 40, 48, 56, 72, 80, 88, 96, 108, 112, 144], (128, 120), 156, 148),
+            (GEOMETRY_WITHOUT_RECT, [16, 32, 72, 8, 96, 56, 24, 0, 40, 80, 128, 48, 132],
+             [0, 8, 16, 24, 32, 40, 56, 64, 72, 80, 120, 128, 136], (104, 96), 136, 140),
+        ):
+            begin = 0x900000
+            fields = {name: (off,) for (name, _), off in zip(slots, offsets)}
+            fields["_vector"] = (extra[0],)
+            raw = self.group_fixture(fields, size)
+            rows = [(begin + off, 16 if name == "_CELL_CENTER_COORD" and span == 140 else width, name)
+                    for (name, width), off in zip(slots, target)]
+            rows.append((begin + extra[1], 24, "_vector"))
+            boundary = begin + span + 4
+            starts = sorted(va for va, _, _ in rows) + [boundary]
+            extent = compiled_extent(raw, rows[::-1], starts, begin)
+            self.assertEqual(extent, (begin, begin + span, size))
+            result = reorder(raw, {n: (a, w) for a, w, n in rows}, extent)
+            self.assertEqual(len(CoffObject(result).sections[0].data), span)
+            for bad in (rows[:-1], rows + rows[:1], [(begin, 4, "_RAD_90")] + rows[1:],
+                        rows[:-1] + [(begin + extra[1] - 4, 24, "_vector")]):
+                self.assertIsNone(compiled_extent(raw, bad, starts, begin))
+            # An extra word can equal the mapped span for Weapons. Even if
+            # the lengths match, the final gap is not valid alignment.
+            padded = self.group_fixture(fields, size + 4)
+            candidate = compiled_extent(padded, rows, starts, begin)
+            self.assertEqual(reorder(padded, {n: (a, w) for a, w, n in rows}, candidate,
+                                     keep_size=True), padded)
+            for bad in (self.group_fixture(fields, size + 8),
+                        self.group_fixture(dict(fields, _vector=(extra[0] - 4,)), size)):
+                self.assertIsNone(compiled_extent(bad, rows, starts, begin))
+            self.assertIsNone(compiled_extent(raw, rows, starts + [boundary], begin))
+
+    def test_compiled_extent_needs_matching_lengths_and_one_aligned_neighbour(self):
+        from native_bss import compiled_extent, ordinary_block
 
         begin = 0x900000
         rows = [(begin, 4, "_second"), (begin + 4, 8, "_first")]
         retail = SimpleNamespace(by_name={".data": (begin, 64, 0, 0)})
         raw = self.group_fixture({"_first": (0,), "_second": (8,)}, 12)
-        extent = exact_extent(raw, rows[::-1], [begin + 16], begin)
+        extent = compiled_extent(raw, rows[::-1], [begin + 16], begin)
         self.assertEqual(extent, (begin, begin + 12, 12))
         result = ordinary_block(raw, rows, "test.obj", extent, (), True, retail, [], [])
         self.assertEqual(result, self.group_fixture({"_first": (4,), "_second": (0,)}, 12))
         for tail in ([], [12], [14, 16], [16, 16], [24]):
-            self.assertIsNone(exact_extent(raw, rows, [begin + n for n in tail], begin))
-        self.assertIsNone(exact_extent(raw, rows, [begin + 16], begin + 4))
+            self.assertIsNone(compiled_extent(raw, rows, [begin + n for n in tail], begin))
+        self.assertIsNone(compiled_extent(raw, rows, [begin + 16], begin + 4))
         padded = self.group_fixture({"_first": (0,), "_second": (8,)}, 16)
-        self.assertIsNone(exact_extent(padded, rows, [begin + 16], begin))
+        self.assertIsNone(compiled_extent(padded, rows, [begin + 16], begin))
         damaged = bytearray(raw)
         table, = struct.unpack_from("<I", raw, 8)
         struct.pack_into("<I", damaged, table + 18, 16)
         self.assertIsNone(ordinary_block(damaged, rows, "test.obj", extent, (), True, retail, [], []))
 
-    def test_exact_extent_preserves_only_recognized_folded_sections(self):
+    def test_compiled_extent_preserves_only_recognized_folded_sections(self):
         from coffgen import set_alignment
-        from native_bss import exact_extent, ordinary_block
+        from native_bss import compiled_extent, ordinary_block
 
         begin = 0x900000
         rows = [(va, width, name) for name, (va, width) in BINDINGS.items()]
         retail = SimpleNamespace(by_name={".data": (begin, 64, 0, 0)})
         for name in ("??_C@_00A@?$AA@", "_unknown"):
             raw = set_alignment(fixture(extra_comdat=name), 1, 8)
-            extent = exact_extent(raw, rows, [begin + 8], begin)
+            extent = compiled_extent(raw, rows, [begin + 8], begin)
             self.assertEqual(extent, (begin, begin + 8, 8))
             result = ordinary_block(raw, rows, "test.obj", extent, (), True, retail, [], [])
             if name == "_unknown":

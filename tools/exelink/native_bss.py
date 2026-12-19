@@ -135,6 +135,11 @@ GEOMETRY_SLOTS = (
 )
 
 
+# Separate the object widths from the trailing alignment counted in placement.
+GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12)
+GEOMETRY_PADDED = {"_CELL_NONE", "_COORD_NONE", "_CELL_CENTER_COORD"}
+
+
 # Some modules include the geometry constants without rect.h's rectangle.
 GEOMETRY_WITHOUT_RECT = tuple(slot for slot in GEOMETRY_SLOTS if slot[0] != "_RECT_NONE")
 
@@ -468,19 +473,64 @@ def fits_before_next_block(extent, gaps, starts):
             and next_aligned_block(end, starts))
 
 
-def exact_extent(raw, entries, starts, zero_fill):
-    """Use the ordinary COFF length when the placed definitions fill it exactly."""
-    begin = min(va for va, _, _ in entries)
-    end = max(va + width for va, width, _ in entries)
+def packed_geometry_size(entries):
+    """Check the offsets by packing the same fields in the supplied order."""
+    cursor = 0
+    for offset, width, name in sorted(entries):
+        if width <= 0:
+            return None
+        if name in GEOMETRY_WIDTHS:
+            # Doubles align to eight. The two ints and the coordinate and
+            # rectangle types occupy multiples of four in these blocks.
+            actual = GEOMETRY_WIDTHS[name]
+            if width != actual and not (name in GEOMETRY_PADDED and width == actual + 4):
+                return None
+            width = actual
+            alignment = 8 if width == 8 else 4
+        else:
+            # Only accept other spans that fit their largest power-of-two
+            # alignment (capped at the contribution's alignment) in both orders.
+            alignment = min(8, width & -width)
+        if offset != ((cursor + alignment - 1) & -alignment):
+            return None
+        cursor = offset + width
+    return cursor
+
+
+def compiled_extent(raw, entries, starts, zero_fill):
+    """Check the section against its neighbours and the two symbol orders."""
+    slots = sorted(entries)
+    begin = slots[0][0]
+    end = max(va + width for va, width, _ in slots)
     if begin < zero_fill or begin % 8 or not next_aligned_block(end, starts):
         return None
-    sections = [s for s in CoffObject(raw).sections if s.name == ".bss" and s.data]
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data]
     blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
-    # Fully aligned single sections already work without an extent.
-    if (len(blocks) != 1 or (len(sections) == 1 and end % 8 == 0)
-            or section_alignment(raw, blocks[0].number) != 8 or len(blocks[0].data) != end - begin):
+    if len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8:
         return None
-    return begin, end, end - begin
+    block = blocks[0]
+    size = len(block.data)
+    if size == end - begin:
+        # Fully aligned single sections already work without an extent.
+        return None if len(sections) == 1 and end % 8 == 0 else (begin, end, size)
+
+    # Reordering mixed blocks can add or remove alignment gaps.
+    # Require the complete geometry sequence and account for every byte in
+    # both orders, including the last field. Pure geometry has its own check.
+    geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
+    expected = GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT
+    if len(geometry) == len(slots) or geometry != [n for n, _ in expected]:
+        return None
+    definitions = [s for s in obj.symbols if s.section == block.number and s.name != ".bss"]
+    offsets = {normal_name(s.name): s.value for s in definitions}
+    if (len(definitions) != len(offsets) or len(offsets) != len(slots)
+            or offsets.keys() != {n for _, _, n in slots}):
+        return None
+    if (packed_geometry_size((va - begin, w, n) for va, w, n in slots) != end - begin
+            or packed_geometry_size((offsets[n], w, n) for _, w, n in slots) != size):
+        return None
+    return begin, end, size
 
 
 # These contributions require the full set of surrounding owners. Dropship
@@ -581,10 +631,13 @@ def stage(objects, objdir, out, placement):
         else:
             extent, gaps = extents.get(key if specific else owner, (None, ()))
             keep = fits_before_next_block(extent, gaps, starts)
-            if complete and not extent and owner not in geometry:
+            # Warhead and Keyboard must be staged together by stage_keyboard_span.
+            if complete and not extent and owner not in geometry and owner != "_warhead.obj":
                 start, _, _, backed = retail.by_name[".data"]
-                extent = exact_extent(raw, entries, starts, start + backed)
-                keep = extent is not None
+                extent = compiled_extent(raw, entries, starts, start + backed)
+                if extent:
+                    begin, end, size = extent
+                    keep = size == end - begin or fits_before_next_block(extent, (), starts)
             if not extent and (complete or owner != "abstract.obj"):
                 extent, keep = geometry_extent(entries, starts) or (None, False)
             if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
