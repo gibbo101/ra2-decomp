@@ -47,8 +47,10 @@ def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1, co
 
 class NativeBSSTests(unittest.TestCase):
     @staticmethod
-    def group_fixture(slots, size, reader=None):
+    def group_fixture(slots, size, reader=None, common=None):
         writer = ObjectWriter()
+        if common:
+            writer.add_common(*common)
         writer.sections.append((".bss", 0xC0400080, bytes(size), list(slots), False))
         if reader:
             writer.sections.append((".text", 0x60500020, bytes(4), ["_read"], False, [(0, reader, REL_DIR32)]))
@@ -481,6 +483,50 @@ class NativeBSSTests(unittest.TestCase):
                 self.assertEqual(packed_geometry_size([first, (8, width, name)]), 8 + width)
                 self.assertIsNone(packed_geometry_size([first, (4, width, name)]))
         self.assertEqual(packed_geometry_size([(0, 4, "_value"), (4, 4, "_CELL_NONE")]), 8)
+
+    def test_mixed_fields_need_one_alignment_that_explains_both_orders(self):
+        from native_bss import compiled_extent
+
+        base = 0x900000
+        for width, offset in ((12, 8), (16, 4)):
+            raw = self.group_fixture({"_first": (0,), "_field": (offset,), "_RECT_NONE": (24,)}, 40)
+            rows = [(base, 16, "_RECT_NONE"), (base + 16, width, "_field"), (base + 16 + width, 4, "_first")]
+            end = base + 20 + width
+            self.assertEqual(compiled_extent(raw, rows, [base + 40 if width == 16 else end], base),
+                             (base, end, 40))
+        # The 12-byte field needs eight-byte alignment in COFF but only
+        # four could produce the proposed placement after _first.
+        raw = self.group_fixture({"_first": (0,), "_field": (8,), "_RECT_NONE": (24,)}, 40)
+        bad = [(base, 16, "_RECT_NONE"), (base + 16, 4, "_first"), (base + 20, 12, "_field")]
+        self.assertIsNone(compiled_extent(raw, bad, [base + 32], base))
+
+    def test_shorter_block_can_end_at_a_unique_four_byte_neighbour(self):
+        from native_bss import compiled_extent, fits_before_next_block
+
+        base = 0x900000
+        raw = self.group_fixture({"_first": (0,), "_RECT_NONE": (8,)}, 24, common=("_index", 4))
+        inside = [(base, 16, "_RECT_NONE"), (base + 16, 4, "_first")]
+        rows = inside + [(base + 256, 4, "_index")]
+        end = base + 20
+        extent = compiled_extent(raw, rows, [end], base)
+        self.assertEqual(extent, (base, end, 24))
+        self.assertFalse(fits_before_next_block(extent, (), [end]))
+        for starts in ([], [end, end], [end + 1], [end + 8]):
+            self.assertIsNone(compiled_extent(raw, rows, starts, base))
+        for extra in ((base + 256, 8, "_index"), (base + 256, 4, "_other"), (end - 2, 4, "_index")):
+            self.assertIsNone(compiled_extent(raw, inside + [extra], [end], base))
+
+    def test_required_block_checks_the_typed_flag_before_deriving_its_extent(self):
+        from native_bss import complete_block
+
+        base = 0x900000
+        retail = SimpleNamespace(by_name={".data": (base, 64, 0, 0)})
+        raw = self.group_fixture({"?flag@@3_NA": (0,), "_RECT_NONE": (8,)}, 24)
+        rows = [(base, 16, "_RECT_NONE"), (base + 16, 4, "?flag@@3_NA")]
+        result = complete_block(raw, rows, "objtype.obj", {}, retail, starts=[base + 24])
+        self.assertEqual(result, self.group_fixture({"?flag@@3_NA": (16,), "_RECT_NONE": (0,)}, 24))
+        with self.assertRaises(ValueError):
+            complete_block(raw, rows, "objtype.obj", {}, retail, starts=[base + 20])
 
     def test_mixed_geometry_packing_explains_a_shorter_or_longer_section(self):
         from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, compiled_extent

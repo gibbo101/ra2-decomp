@@ -364,6 +364,11 @@ def stage_keyboard_span(objects, out, by_owner):
     return [directory / path.name if path in pending else path for path in objects]
 
 
+def common_symbols(obj):
+    return Counter((normal_name(s.name), s.value) for s in obj.symbols
+                   if s.section == 0 and s.storage == STORAGE_EXTERNAL and s.type == 0 and s.value > 0)
+
+
 def block_entries(raw, entries, extent):
     """Separate verified Commons and folded definitions outside the audited block."""
     if extent is None:
@@ -381,8 +386,7 @@ def block_entries(raw, entries, extent):
     if not outside:
         return inside
     obj = CoffObject(raw)
-    separate = Counter((normal_name(s.name), s.value) for s in obj.symbols
-                       if s.section == 0 and s.storage == STORAGE_EXTERNAL and s.type == 0 and s.value > 0)
+    separate = common_symbols(obj)
     # WebBrowser supplies the folded ATL module pointer in a different
     # section from its own geometry constants.
     folded = [s for s in obj.sections if s.name == ".bss" and s.data and s.flags & SCN_LNK_COMDAT]
@@ -455,9 +459,9 @@ def complete_layout(count, by_owner):
     return sorted(actual) == sorted(expected)
 
 
-def next_aligned_block(end, starts):
-    """Require a unique next definition at the eight-byte boundary."""
-    boundary = (end + 7) & ~7
+def next_aligned_block(end, starts, alignment=8):
+    """Require a unique next definition at the given boundary."""
+    boundary = (end + alignment - 1) & -alignment
     i = bisect_left(starts, end)
     return (i < len(starts) and starts[i] == boundary
             and (i + 1 == len(starts) or starts[i + 1] != boundary))
@@ -473,7 +477,7 @@ def fits_before_next_block(extent, gaps, starts):
             and next_aligned_block(end, starts))
 
 
-def packed_geometry_size(entries):
+def packed_geometry_size(entries, aligned=()):
     """Check the offsets by packing the same fields in the supplied order."""
     cursor = 0
     for offset, width, name in sorted(entries):
@@ -487,9 +491,14 @@ def packed_geometry_size(entries):
                 return None
             width = actual
             alignment = 8 if width >= 8 else 4
+        elif width == 4 and name.endswith(("@@3_NA", "@@2_NA", "@4EA")):
+            # A byte flag can carry three trailing padding bytes in placement.
+            alignment = 1
+        elif width >= 8 and width % 4 == 0:
+            # An array of ints can start at +4, while a 12-byte object
+            # can require eight. Use one alignment for both orders.
+            alignment = 8 if name in aligned else 4
         else:
-            # Only accept other spans that fit their largest power-of-two
-            # alignment (capped at the contribution's alignment) in both orders.
             alignment = min(8, width & -width)
         if offset != ((cursor + alignment - 1) & -alignment):
             return None
@@ -499,11 +508,6 @@ def packed_geometry_size(entries):
 
 def compiled_extent(raw, entries, starts, zero_fill):
     """Check the section against its neighbours and the two symbol orders."""
-    slots = sorted(entries)
-    begin = slots[0][0]
-    end = max(va + width for va, width, _ in slots)
-    if begin < zero_fill or begin % 8 or not next_aligned_block(end, starts):
-        return None
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
     blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
@@ -511,6 +515,23 @@ def compiled_extent(raw, entries, starts, zero_fill):
         return None
     block = blocks[0]
     size = len(block.data)
+    # LINK allocates COMMON symbols separately. Exclude only an exact
+    # name and size match, and verify those rows lie outside this section.
+    commons = common_symbols(obj)
+    slots = sorted((va, w, n) for va, w, n in entries if (n, w) not in commons)
+    if not slots:
+        return None
+    begin = slots[0][0]
+    end = max(va + width for va, width, _ in slots)
+    if begin < zero_fill or begin % 8:
+        return None
+    # A four-byte-aligned neighbour can immediately follow a shorter
+    # mixed block. Both field orders must still explain the shrink below.
+    if not next_aligned_block(end, starts):
+        if size <= end - begin or end % 8 != 4 or not next_aligned_block(end, starts, 4):
+            return None
+    if len(slots) != len(entries) and sorted(block_entries(raw, entries, (begin, end, size))) != slots:
+        return None
     if size == end - begin:
         # Fully aligned single sections already work without an extent.
         return None if len(sections) == 1 and end % 8 == 0 else (begin, end, size)
@@ -526,8 +547,11 @@ def compiled_extent(raw, entries, starts, zero_fill):
     if (len(definitions) != len(offsets) or len(offsets) != len(slots)
             or offsets.keys() != {n for _, _, n in slots}):
         return None
-    if (packed_geometry_size((va - begin, w, n) for va, w, n in slots) != end - begin
-            or packed_geometry_size((offsets[n], w, n) for _, w, n in slots) != size):
+    aligned = {n for va, _, n in slots if va % 8 == offsets[n] % 8 == 0}
+    target = [(va - begin, w, n) for va, w, n in slots]
+    compiled = [(offsets[n], w, n) for _, w, n in slots]
+    if (packed_geometry_size(target, aligned) != end - begin
+            or packed_geometry_size(compiled, aligned) != size):
         return None
     return begin, end, size
 
@@ -541,7 +565,7 @@ REQUIRED = {name + ".obj" for name in (
 
 def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
     """Use placement widths except for typed objects followed by alignment."""
-    extent, gaps = layouts[owner]
+    extent, gaps = layouts.get(owner, (None, ()))
     if owner == "techno.obj":
         entries = block_entries(raw, entries, extent)
     bindings = {}
@@ -556,6 +580,14 @@ def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
         if name in bindings:
             raise ValueError(f"duplicate BSS symbol in {owner}")
         bindings[name] = va, width
+    if extent is None:
+        if not bindings or retail is None:
+            raise ValueError(f"missing BSS layout in {owner}")
+        start, _, _, backed = retail.by_name[".data"]
+        fields = [(va, width, name) for name, (va, width) in bindings.items()]
+        extent = compiled_extent(raw, fields, starts, start + backed)
+        if extent is None:
+            raise ValueError(f"unrecognized BSS extent in {owner}")
     image = retail.fill if owner == "gdlgsupp.obj" else None
     keep = fits_before_next_block(extent, gaps, starts)
     result = reorder(raw, bindings, extent, gaps, keep_size=keep, dialog_image=image)
@@ -566,9 +598,6 @@ def complete_block(raw, entries, owner, layouts, retail=None, *, starts=()):
 
 def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, rows, symbols):
     """Check the whole interval, including unnamed spans and file-backed zero fill."""
-    if extent and owner in ("logic.obj", "mainloop.obj", "scenario.obj"):
-        entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
-                   for va, width, name in entries]
     entries = block_entries(raw, entries, extent)
     bindings = {name: (va, width) for va, width, name in entries}
     if len(bindings) != len(entries) or len(entries) < 2:
@@ -629,6 +658,9 @@ def stage(objects, objdir, out, placement):
             ordered = complete_block(raw, entries, owner, extents, retail, starts=starts)
         else:
             extent, gaps = extents.get(key if specific else owner, (None, ()))
+            if (complete or extent) and owner in ("logic.obj", "mainloop.obj", "scenario.obj"):
+                entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
+                           for va, width, name in entries]
             keep = fits_before_next_block(extent, gaps, starts)
             # Warhead and Keyboard must be staged together by stage_keyboard_span.
             if complete and not extent and owner not in geometry and owner != "_warhead.obj":
