@@ -266,7 +266,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
     if readonly_layout is not None:
         if read_retail is None:
             raise ValueError("CRT read-only order requires the retail executable")
-        readonly = readonly_blocks(readonly_layout, read_retail)
+        readonly = readonly_blocks(readonly_layout, read_retail, keep_manifest=keep_manifest,
+                                   common_layout=order_bss)
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
     retained = {}

@@ -37,7 +37,7 @@ def check_end(cursor, end):
         raise ValueError("incomplete CRT read-only layout")
 
 
-def readonly_blocks(path, read_retail):
+def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=False):
     """Read the complete retail run, verifying member order and alignment gaps."""
     with path.open(newline="", encoding="ascii") as source:
         rows = list(csv.DictReader(source))
@@ -70,13 +70,18 @@ def readonly_blocks(path, read_retail):
             raise ValueError("invalid CRT read-only block or alignment gap")
         key = library, index, subsection
         prior = blocks[library][index]
-        if not groups or key != groups[-1]:
+        same_group = bool(groups) and key == groups[-1]
+        if not same_group:
             if len(groups) >= len(GROUPS) or subsection != GROUPS[len(groups)]:
                 raise ValueError("invalid CRT read-only member order")
             groups.append(key)
         if prior and (row["member"].casefold() != prior[-1].member
-                      or subsection == prior[-1].subsection and number <= prior[-1].section):
+                      or same_group and number <= prior[-1].section):
             raise ValueError("invalid CRT read-only section order")
+        # LINK already extracts the RTTI members in CD order without the
+        # manifest. With its extra roots, only typinfo can stay in .rdata$r.
+        if address >= RTTI_START and (not keep_manifest or subsection == ".rdata$s"):
+            subsection = ".rdata$r"
         prior.append(ReadonlyBlock(row["member"].casefold(), number, address, size, compiled,
                                    alignment, subsection, relocations))
         identities.add(identity)
@@ -86,16 +91,21 @@ def readonly_blocks(path, read_retail):
             or read_retail(cursor, RTTI_END - cursor) != bytes(RTTI_END - cursor)):
         raise ValueError("incomplete CRT read-only layout")
 
-    # REF selects a_cmp and NOREF selects w_map. Both literals come from
-    # the same six members, and either selection must preserve their order.
+    # Manifest roots select the catalogued a_cmp literals. Otherwise a_map
+    # wins, except when the NOREF fallback explicitly roots w_map.
     runtime = blocks["libcmt.lib"]
     literals = [b for b in runtime[259] if b.address in COMPARE_LITERALS]
     if [(b.section, b.address, b.size, b.subsection) for b in literals] != [
             (3, 0x007F98E4, 2, ".rdata$9"), (4, 0x007F98E8, 4, ".rdata$9")]:
         raise ValueError("unexpected CRT compare literals")
-    for index, stem in ((262, "a_map"), (263, "a_str"), (316, "w_cmp"), (319, "w_map"), (320, "w_str")):
-        member = rf"build\intel\mt_obj\{stem}.obj"
-        runtime[index].extend(b._replace(member=member) for b in literals)
+    if not keep_manifest:
+        runtime[259] = [b for b in runtime[259] if b.address not in COMPARE_LITERALS]
+        owners = (262,) if common_layout else (262, 319)
+        for index in owners:
+            if not runtime[index]:
+                raise ValueError("missing CRT map member")
+            member = runtime[index][0].member
+            runtime[index].extend(b._replace(member=member) for b in literals)
     return blocks
 
 
@@ -125,7 +135,8 @@ def stage_readonly(body, member, blocks, names, read_retail):
             expected[offset:offset + 4] = section.data[offset:offset + 4]
         if expected != section.data:
             raise ValueError(f"{member}: CRT read-only payload differs from retail")
-        names[block.section] = block.subsection
+        if block.subsection != section.name:
+            names[block.section] = block.subsection
         if block.alignment != block.compiled_alignment:
             body = set_alignment(body, block.section, block.alignment)
     return body
