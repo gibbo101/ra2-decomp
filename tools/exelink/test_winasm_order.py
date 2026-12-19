@@ -1,12 +1,17 @@
 # SPDX-License-Identifier: MIT
 """WinASM alignment and LINK COMDAT ordering."""
 
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from coff import CoffObject
 from coffgen import ObjectWriter, section_alignment, set_alignment
 from comdatize import comdatize
+from implib import DATA_RW4, _coff
 from test_comdatize import grouped_object
+import winasm_order
 from winasm_order import align_code, mmx_order
 
 
@@ -33,6 +38,31 @@ class WinasmOrderTests(unittest.TestCase):
             mmx_order(catalogue, [group(0, 1, 3, 4)])
         with self.assertRaisesRegex(ValueError, "duplicate MMX"):
             mmx_order(catalogue, [group(0, 1, 3, 4), group(2, 3)])
+
+    def test_line_buffers_use_staged_code_and_only_commit_after_both_neighbours_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prev, audio, source = (root / name for name in ("soscodec.obj", "vqa_sos.obj", "winasm.obj"))
+            objects = [prev, audio, source]
+            code = _coff([(".data", DATA_RW4, bytes(12), [])], [])
+            table = _coff([(".data", DATA_RW4, bytes(9056), [])], [])
+            staged = {source: code, prev: _coff([(".data", DATA_RW4, bytes(9060), [])], [])}
+
+            def place():
+                return winasm_order.move_line_buffers(objects, source, staged, lambda _, size: bytes(size), [])
+
+            with patch.object(winasm_order, "space_tables", return_value=b"expanded") as expand:
+                audio.write_bytes(code)
+                self.assertEqual(place(), objects)
+                self.assertEqual(staged[source], code)
+                self.assertNotIn(audio, staged)
+                audio.write_bytes(table)
+                self.assertEqual(place(), [prev, source, audio])
+                self.assertIs(expand.call_args.args[0], code)
+                self.assertEqual(staged[source], b"expanded")
+                self.assertEqual(staged[audio], set_alignment(table, 1, 16))
+                self.assertEqual(audio.read_bytes(), table)
+                self.assertEqual(list(root.iterdir()), [audio])
 
     def test_keeps_split_alignment_and_checks_code(self):
         raw = set_alignment(comdatize(grouped_object(b"\xc3"))[0], 2, 8)
