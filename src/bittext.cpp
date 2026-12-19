@@ -58,9 +58,6 @@ inline bool Draw_Line(BitFont * font, wchar_t const * & start, wchar_t const * e
 	return true;
 }
 
-BitText * BitText::Instance;
-BitFont * BitFont::Instance;
-
 void Create_Font(void);
 void Destroy_Font(void);
 void __stdcall Release_Font(BitFont * font);
@@ -326,6 +323,8 @@ void __stdcall Release_Font(BitFont * font)
 		BitFont::Instance = 0;
 	}
 }
+
+BitFont * BitFont::Instance = 0;
 
 // SYNTHETIC: GAMEMD 0x00435560
 // ??_GBitText@@UAEPAXI@Z
