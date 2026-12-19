@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Check link_diag's log parsing and symbol classification without Wine or retail bytes."""
 
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -247,7 +248,8 @@ class LinkDiagTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp).resolve()
             vqa = out / "vqa_uncomp.obj"
-            with (patch.object(link_diag.paths, "WORK", out),
+            with (patch.object(link_diag, "LINK_PREFIX", out / "prefix"),
+                  patch.object(link_diag.paths, "WORK", out),
                   patch.object(link_diag.paths, "LIBDIR", out),
                   patch.object(link_diag, "sdk_libraries", return_value=((), True)),
                   patch.object(link_diag, "stage_retail_inputs", return_value=[vqa]),
@@ -256,10 +258,32 @@ class LinkDiagTests(unittest.TestCase):
                   patch("native_crt_common.common_definitions", return_value=b"commons"),
                   patch("native_crt.stage") as crt):
                 args, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--opt", "NOREF"])
+                self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
+                link_diag.LINK_PREFIX.mkdir()
+                with patch.object(link_diag, "link_runtime", return_value={}) as select:
+                    stock, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--opt", "NOREF"])
+                select.assert_called_once()
+                self.assertEqual(stock[-19:-4], [f'"{link_diag.wine_path(out / name)}"' for name in
+                                                 [*link_diag.IMPORT_LIBS, "binkw32.lib"]])
+                self.assertFalse(any("slots.obj" in arg or "thunks.lib" in arg for arg in stock))
             crt.assert_not_called()
             self.assertEqual(args[-4:], [f'"{link_diag.wine_path(out / name)}"' for name in
                                          ("LIBCMT.LIB", "OLDNAMES.LIB", "COMSUPP.LIB", "LIBCPMT.LIB")])
             self.assertFalse(any("/INCLUDE:" in arg or "native-crt" in arg for arg in args))
+
+    def test_link_runtime_is_private_and_requires_the_pinned_dll(self):
+        original = {"WINEPREFIX": "compiler", "WINEDLLOVERRIDES": "other=b"}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(link_diag, "LINK_PREFIX", Path(tmp)):
+            for folder in ("system32", "syswow64"):
+                dll = Path(tmp) / "drive_c/windows" / folder / "msvcrt.dll"
+                dll.parent.mkdir(parents=True)
+                dll.write_bytes(b"runtime")
+                with self.assertRaisesRegex(ValueError, "unexpected VC6 LINK runtime"):
+                    link_diag.link_runtime(original)
+                with patch.object(link_diag, "LINK_CRT_SHA256", hashlib.sha256(b"runtime").hexdigest()):
+                    self.assertEqual(link_diag.link_runtime(original),
+                                     {"WINEPREFIX": tmp, "WINEDLLOVERRIDES": "other=b;msvcrt=n,b"})
+        self.assertEqual(original, {"WINEPREFIX": "compiler", "WINEDLLOVERRIDES": "other=b"})
 
     def test_manifest_roots_and_crt_order_with_and_without_ref(self):
         with tempfile.TemporaryDirectory() as tmp:

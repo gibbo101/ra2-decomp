@@ -27,9 +27,10 @@ contributions can be verified. It binds verified project vtable slots to the ori
 pure virtual handler.
 
 --retail-debug links /DEBUG /PDB:NONE, which stores the original's debug directory. --retail-imports
-stages the descriptor and lookup tables in retail order. Complete retail NOREF links let
-LINK extract runtime members and individual import jumps. A prepared CRT layout checks
-those inputs and supplies ordering for other profiles. --crt-layout selects it explicitly.
+requires retail import slots. With the optional VC6 LINK runtime and original SDK,
+complete NOREF links use the stock import libraries. Otherwise the tool stages the tables.
+A prepared CRT layout checks the runtime and supplies ordering for other profiles.
+--crt-layout selects it explicitly.
 --retail-link combines --retail-order, --retail-debug, --retail-imports and artwork from the original.
 
 Usage:
@@ -41,6 +42,7 @@ Usage:
 
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -432,6 +434,24 @@ def sdk_libraries(out, retail_crt, keep):
     return ((override,) if override else ()), False
 
 
+LINK_PREFIX = ROOT / "toolchain/wineprefix-link"
+LINK_CRT_SHA256 = "fb6260b07c05bdbcb6928156da514be5b6b69f095b335692ba46c561d85bd5f8"
+
+
+def link_runtime(env):
+    """Select the VS6 host runtime only for the LINK subprocess."""
+    windows = LINK_PREFIX / "drive_c/windows"
+    system = windows / "syswow64"
+    if not system.is_dir():
+        system = windows / "system32"
+    dll = system / "msvcrt.dll"
+    if hashlib.sha256(dll.read_bytes()).hexdigest() != LINK_CRT_SHA256:
+        raise ValueError(f"unexpected VC6 LINK runtime in {dll}")
+    overrides = env.get("WINEDLLOVERRIDES", "")
+    return dict(env, WINEPREFIX=str(LINK_PREFIX),
+                WINEDLLOVERRIDES=(overrides + ";" if overrides else "") + "msvcrt=n,b")
+
+
 def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, opt=None, keep=False,
              debug=False, retail_imports=False, crt_layout=None, placement=None):
     vc6, env = toolenv()
@@ -503,10 +523,17 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             _, thunks, _ = native_crt.subsection_order(layout, plain_tail=plain_tail)
             archive_sections = {symbol: section for symbol, (_, section) in thunks.items()}
         program_section = native_crt.PROGRAM_TAIL if group_tail and not plain_tail else ".text"
-        staged, archives = imports_native.stage(paths.RETAIL, paths.LIBDIR, out / "native-imports",
-                                                 IMPORT_LIBS + ["binkw32.lib"], catalog,
-                                                 program_section=program_section,
-                                                 archive_sections=archive_sections)
+        # The 1998 CRT used by LINK gives the retail slot order from stock
+        # import libraries. The same link under Wine's CRT permutes the slots.
+        stock_imports = natural_tail and direct_sdk and LINK_PREFIX.is_dir()
+        if stock_imports:
+            env = link_runtime(env)
+            archives = [paths.LIBDIR / name for name in IMPORT_LIBS]
+            archives.append(build_bink_lib(vc6, env, out))
+        else:
+            staged, archives = imports_native.stage(
+                paths.RETAIL, paths.LIBDIR, out / "native-imports", IMPORT_LIBS + ["binkw32.lib"], catalog,
+                program_section=program_section, archive_sections=archive_sections)
         staged_runtime = [paths.LIBDIR / name for name in TOOL_LIBS]
         if crt_layout is not None:
             data_roots = {}
@@ -515,6 +542,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                                                        order_bss=commons is not None,
                                                        root_order=root_order, data_roots=data_roots,
                                                        direct_sdk=direct_sdk, plain_tail=plain_tail,
+                                                       stock_imports=stock_imports,
                                                        writable_layout=writable, readonly_layout=readonly)
             if group_tail:
                 objects = native_crt.stage_program_tail(
