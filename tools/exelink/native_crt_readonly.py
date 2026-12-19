@@ -37,17 +37,23 @@ def check_end(cursor, end):
         raise ValueError("incomplete CRT read-only layout")
 
 
-def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=False, direct_sdk=False):
+def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=False, direct_sdk=False,
+                    address_order=False):
     """Read the complete retail run, verifying member order and alignment gaps."""
     with path.open(newline="", encoding="ascii") as source:
         rows = list(csv.DictReader(source))
     blocks = defaultdict(lambda: defaultdict(list))
     groups = []
     identities = set()
-    # Direct SDK GUIDs end at START. With the COMMON layout LINK then
-    # extracts typinfo, rtti, strftime and wincrt0 in CD order. Manifest
-    # roots change that order after typinfo. Staged GUIDs must sort first.
-    plain = GROUPS[:1 if keep_manifest else 4] if direct_sdk and common_layout else ()
+    # Direct SDK GUIDs end at START. The first out-of-order group is
+    # tzset with address-ordered roots, rtti with callback priority,
+    # or setlocal with normal archive extraction.
+    plain = ()
+    if direct_sdk and common_layout:
+        first_grouped = ".rdata$1" if keep_manifest else ".rdata$4"
+        if address_order:
+            first_grouped = ".rdata$D"
+        plain = GROUPS[:GROUPS.index(first_grouped)]
     cursor, end = START, END
     for row in rows:
         address, size = int(row["address"], 16), int(row["size"])
@@ -85,8 +91,7 @@ def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=Fal
         if subsection in plain:
             subsection = ".rdata"
             alignment = compiled
-        # LINK already extracts the RTTI members in CD order without the
-        # manifest. With its extra roots, only typinfo can stay in .rdata$r.
+        # Only the callback-priority fallback needs to reorder RTTI after typinfo.
         if address >= RTTI_START and (not keep_manifest or subsection == ".rdata$s"):
             subsection = ".rdata$r"
         prior.append(ReadonlyBlock(row["member"].casefold(), number, address, size, compiled,
@@ -98,12 +103,13 @@ def readonly_blocks(path, read_retail, *, keep_manifest=False, common_layout=Fal
             or read_retail(cursor, RTTI_END - cursor) != bytes(RTTI_END - cursor)):
         raise ValueError("incomplete CRT read-only layout")
 
-    # Manifest roots select the catalogued a_cmp literals. Otherwise a_map
-    # wins, except when the NOREF fallback explicitly roots w_map.
+    # Callback priority selects the catalogued a_cmp literals. Otherwise
+    # a_map wins, except when the NOREF fallback explicitly roots w_map.
     runtime = blocks["libcmt.lib"]
     literals = [b for b in runtime[259] if b.address in COMPARE_LITERALS]
+    group = ".rdata" if ".rdata$9" in plain else ".rdata$9"
     if [(b.section, b.address, b.size, b.subsection) for b in literals] != [
-            (3, 0x007F98E4, 2, ".rdata$9"), (4, 0x007F98E8, 4, ".rdata$9")]:
+            (3, 0x007F98E4, 2, group), (4, 0x007F98E8, 4, group)]:
         raise ValueError("unexpected CRT compare literals")
     if not keep_manifest:
         runtime[259] = [b for b in runtime[259] if b.address not in COMPARE_LITERALS]

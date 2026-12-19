@@ -254,7 +254,7 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference):
             [staged_program if path == program else path for path in imports])
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
-          order_bss=False, keep_manifest=False, direct_sdk=False):
+          order_bss=False, root_order=None, direct_sdk=False):
     """Stage archive copies with verified section order and alignment."""
     sections, thunks, labels = subsection_order(layout)
     known = {path.name.casefold() for path in runtime}
@@ -270,6 +270,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
     if order_bss and (read_retail is None or {"libcmt.lib", "comsupp.lib"} - known):
         raise ValueError("CRT BSS requires both runtime archives and the retail executable")
     alignments = runtime_alignments(sections, read_retail)
+    # Address-ordered roots extract the same writable and BSS prefixes as NOREF.
+    keep_manifest = root_order in ("name", "callbacks")
     writable = {}
     if writable_layout is not None:
         if read_retail is None:
@@ -283,7 +285,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         if read_retail is None:
             raise ValueError("CRT read-only order requires the retail executable")
         readonly = readonly_blocks(readonly_layout, read_retail, keep_manifest=keep_manifest,
-                                   common_layout=order_bss, direct_sdk=direct_sdk)
+                                   common_layout=order_bss, direct_sdk=direct_sdk,
+                                   address_order=root_order == "address")
         if readonly.keys() - known:
             raise ValueError("CRT read-only layout names an archive outside the link")
     retained = {}
@@ -300,7 +303,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
              for path in runtime], stage_imports(imports, directory, thunks))
 
 
-def retained_symbols(layout, staged_imports, *, order_callbacks=False):
+def retained_symbols(layout, staged_imports, *, order="name"):
     """Keep the retail program thunks and each identified CRT contribution."""
     sections, late_thunks, _ = subsection_order(layout)
     names = set(late_thunks)
@@ -309,18 +312,26 @@ def retained_symbols(layout, staged_imports, *, order_callbacks=False):
             continue
         for section in code_sections(path.read_bytes()):
             names.update(symbol for symbol, _, external in section["symbols"] if external)
-    # LINK orders equal .CRT suffixes by archive extraction, so onexit precedes _file
-    # (.CRT$XIC, 0x815DAC) and initcon follows rmtmp (.CRT$XPX, 0x815DC4).
+    # LINK orders equal .CRT suffixes by archive extraction. CD order puts
+    # onexit before _file and rmtmp before initcon without member overrides.
     priority = {}
+    if order == "address":
+        priority.update((row["name"], int(row["addr"], 16)) for row in layout["thunks"])
+    elif order not in ("name", "callbacks"):
+        raise ValueError("unknown CRT root order")
     for row in sections:
         if not row["symbols"]:
             continue
-        symbol, _ = min(row["symbols"], key=lambda item: item[1])
+        symbol, offset = min(row["symbols"], key=lambda item: item[1])
         names.add(symbol)
-        if order_callbacks and row["library"].lower() == "libcmt.lib":
+        if order == "address":
+            priority[symbol] = int(row["addr"], 16) + offset
+        elif order == "callbacks" and row["library"].lower() == "libcmt.lib":
             member = PureWindowsPath(row["member"]).name.lower()
             if member in ("onexit.obj", "initcon.obj"):
                 priority[symbol] = -1 if member == "onexit.obj" else 1
+    if order == "address" and names - priority.keys():
+        raise ValueError("CRT root missing from retail layout")
     return sorted(names, key=lambda name: (priority.get(name, 0), name))
 
 

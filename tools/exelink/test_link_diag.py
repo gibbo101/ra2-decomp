@@ -220,7 +220,9 @@ class LinkDiagTests(unittest.TestCase):
             out = Path(tmp).resolve()
             layout = out / "layout.json"
             layout.write_text('{"schema": 1}')
-            for opt, commons in (("REF", b"commons"), ("NOREF", b"commons"), ("NOREF", None)):
+            for opt, commons, order in ((None, b"commons", "address"), ("REF", b"commons", "callbacks"),
+                                        ("NOREF", b"commons", None), ("NOREF", None, "callbacks"),
+                                        (None, None, "callbacks")):
                 with (self.subTest(opt=opt, commons=commons), patch.object(link_diag.paths, "WORK", out),
                       patch.object(link_diag.paths, "LIBDIR", out),
                       patch.object(link_diag.paths, "dxguid_override", return_value=None),
@@ -233,19 +235,20 @@ class LinkDiagTests(unittest.TestCase):
                       patch("native_crt.stage", return_value=([], [])) as crt,
                       patch("native_crt.retained_symbols", return_value=[]) as roots):
                     (out / "native-crt").mkdir(exist_ok=True)
-                    args, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--keep-manifest",
-                                                  "--crt-layout", str(layout), "--opt", opt])
-                    self.assertEqual('"/INCLUDE:_atl"' in args, opt == "REF")
+                    flags = ["--retail-order", "--retail-imports", "--keep-manifest", "--crt-layout", str(layout)]
+                    if opt:
+                        flags.extend(["--opt", opt])
+                    args, = self.strict_rsp(out, flags)
+                    self.assertEqual('"/INCLUDE:_atl"' in args, opt != "NOREF")
                     self.assertIn('"/INCLUDE:_game"', args)
-                    keep_crt = opt == "REF" or commons is None
                     self.assertEqual(crt.call_args.kwargs["order_bss"], commons is not None)
-                    self.assertEqual(crt.call_args.kwargs["keep_manifest"], keep_crt)
-                    self.assertEqual('"/INCLUDE:_setlocale"' in args, not keep_crt)
-                    if keep_crt:
+                    self.assertEqual(crt.call_args.kwargs["root_order"], order)
+                    self.assertEqual('"/INCLUDE:_setlocale"' in args, order is None)
+                    if order is not None:
                         staged = [out / "slots.obj"]
                         if commons is not None:
                             staged.append(out / "native-crt/commons.obj")
-                        roots.assert_called_once_with({"schema": 1}, staged, order_callbacks=True)
+                        roots.assert_called_once_with({"schema": 1}, staged, order=order)
                     else:
                         roots.assert_not_called()
 

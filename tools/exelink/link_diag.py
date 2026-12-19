@@ -486,11 +486,18 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             # A complete NOREF link already keeps the runtime and imports.
             # Keep the project manifest independent of CRT archive extraction.
             noref = "/OPT:NOREF" in flags and "/OPT:REF" not in flags
-            keep_crt = keep and (commons is None or not noref)
+            root_order = None
+            if keep and (commons is None or not noref):
+                # Ordering roots changes the representative chosen by identical
+                # COMDAT folding. Use CD order only with a complete, non-folding link.
+                root_order = "callbacks" if retail_order else "name"
+                options = {flag for flag in flags if flag.startswith("/OPT:")}
+                if commons is not None and options == {"/OPT:REF", "/OPT:NOICF"}:
+                    root_order = "address"
             staged_runtime, archives = native_crt.stage(layout, [paths.LIBDIR / name for name in TOOL_LIBS],
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
-                                                       keep_manifest=keep_crt, direct_sdk=direct_sdk,
+                                                       root_order=root_order, direct_sdk=direct_sdk,
                                                        writable_layout=writable, readonly_layout=readonly)
             if retail_order:
                 objects, staged = native_crt.stage_program_tail(
@@ -500,10 +507,10 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 common_obj.write_bytes(commons)
                 staged = [*staged, common_obj]
                 # COMMON counters alone do not extract setlocal.obj.
-                if not keep_crt and "/OPT:NOREF" in flags:
+                if root_order is None and "/OPT:NOREF" in flags:
                     lines.insert(0, '"/INCLUDE:_setlocale"')
-            if keep_crt:
-                roots = native_crt.retained_symbols(layout, staged, order_callbacks=retail_order)
+            if root_order is not None:
+                roots = native_crt.retained_symbols(layout, staged, order=root_order)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 # The complete COMMON layout already roots setlocale, which

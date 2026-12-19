@@ -202,8 +202,23 @@ class NativeCrtTests(unittest.TestCase):
                      symbols=[[symbol, 0]]) for i, (member, symbol) in enumerate(names)]
         layout = dict(schema=1, tail_start="0x1000", unnamed_thunks=0, sections=rows, thunks=[])
         self.assertEqual(retained_symbols(layout, []), sorted(symbol for _, symbol in names))
-        self.assertEqual(retained_symbols(layout, [], order_callbacks=True),
+        self.assertEqual(retained_symbols(layout, [], order="callbacks"),
                          ["___onexitinit", "_atexit", "___initstdio", "__rmtmp", "___initconin", "___termcon"])
+
+    def test_address_order_merges_retained_thunks_and_sections(self):
+        from native_crt import retained_symbols
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, _, _ = fixture(root)
+            program = root / "native-program-thunks.obj"
+            program.write_bytes(thunk_object([["_Program@0"]]))
+            layout["sections"].append(dict(addr="0x1002", symbols=[["_alias", 6], ["_Z", 1]]))
+            self.assertEqual(retained_symbols(layout, [program], order="address"),
+                             ["_Program@0", "_First@0", "_Z", "_Second@0", "_f"])
+            layout["thunks"].pop(0)
+            with self.assertRaisesRegex(ValueError, "missing from retail layout"):
+                retained_symbols(layout, [program], order="address")
 
     def test_noref_roots_require_the_verified_crt_members(self):
         startup = {"library": "LIBCMT.LIB", "member": r"build\intel\wincrt0.obj",
