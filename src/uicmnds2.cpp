@@ -38,6 +38,19 @@ class StringTable
 		static void Unload(void);
 };
 
+int StringTable::MaxLabelLen = 0;
+int DAT_00B1CF60 = 0;
+char * StringTable::FileName = NULL;
+int StringTable::LabelCount = 0;
+int StringTable::ValueCount = 0;
+CSFLabel * StringTable::Labels = NULL;
+wchar_t ** StringTable::Values = NULL;
+char ** StringTable::ExtraValues = NULL;
+int StringTable::IsLoaded = 0;
+int DAT_00B1CF84 = 0;
+CSFString * StringTable::LastLoadedString = NULL;
+void * DAT_00B1CF8C = NULL;
+
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 
@@ -177,8 +190,6 @@ int __fastcall StringTable::LoadFile(char const * filename)
 	RandomMapGen.SeedData.Reload_Description();
 	return 1;
 }
-
-void * DAT_00B1CF8C;
 
 // Two narrow buffers and one double-length wide buffer.
 // Only the first and last are referenced.
@@ -373,9 +384,6 @@ int Is_Language_English(void)
 	return stricmp(letter, "e") == 0;
 }
 
-int DAT_00B1CF84;
-int DAT_00B1CF60;
-
 // FUNCTION: GAMEMD 0x00734F50
 void __fastcall FUN_00734F50(int value)
 {
@@ -450,8 +458,8 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int max)
 
 char DAT_00B0FE94[8][0x400];
 wchar_t DAT_00B13F24[8][0x400];
-int DAT_00B1CF90;
-int DAT_00B1CF94;
+int DAT_00B1CF90 = 0;
+int DAT_00B1CF94 = 0;
 
 // FUNCTION: GAMEMD 0x007350C0
 char * __fastcall FUN_007350C0(wchar_t const * text)
@@ -480,12 +488,3 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text)
 }
 
 CSFLanguages StringTable::Language = CSF_UNKNOWN;
-int StringTable::MaxLabelLen;
-char * StringTable::FileName;
-int StringTable::LabelCount;
-int StringTable::ValueCount;
-CSFLabel * StringTable::Labels;
-wchar_t ** StringTable::Values;
-char ** StringTable::ExtraValues;
-int StringTable::IsLoaded;
-CSFString * StringTable::LastLoadedString;
