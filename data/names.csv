@@ -7068,6 +7068,7 @@ address,name,symbol,evidence
 0x00822BF8,DAT_00822BF8,?DAT_00822BF8@@3PADA,Multiplayer dialog label GUI:NoneAsSymbols referenced at 0x004E5BF7 and 0x004E5CF9.
 0x007F5C00,DAT_007F5C00,?DAT_007F5C00@@3HB,The final read-only word after the eight display constants is 15 before the alignment gap at 0x007F5C04. No direct code reference is known.
 0x0084E878,DAT_0084E878,_DAT_0084E878,2060 initialized bytes from the end of the CPU data to sin_tab match the range at 0x007E98F8 in base RA2 1.001
+0x00816844,DAT_00816844,?DAT_00816844@@3EA,The native map places _alpha.obj's single initialized byte between the last drv_dsnd.obj string and the first _astar.obj type descriptor at 0x00816848. The CD byte is 1. No direct code reference is known.
 0x008750C4,DAT_008750C4,_DAT_008750C4,2048 zero bytes between sqrt_tab and wCODECIndexTab match the range at 0x00810144 in base RA2 1.001
 0x00ABFF7C,SerialNumber,?SerialNumber@@3PADA,Decrypt_Serial writes the local serial copied into packets in netdlg2.cpp.
 0x00AC01A0,Net2_g_Col_Name,?Net2_g_Col_Name@@3HA,0x005DAFE0 sets the primary cell of the player row in control 0x53E.
