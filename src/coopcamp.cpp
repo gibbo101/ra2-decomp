@@ -16,8 +16,8 @@
 #include <cstring>
 #include <cctype>
 
-char DAT_0089ED18[1024];
-char DAT_0089F118[1024];
+char QPEncodedOutputBuffer[1024];
+char QPDecodedOutputBuffer[1024];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 #include "dbgprint.h"
 void __fastcall SendPublicGameopts(char const * text);
@@ -103,22 +103,22 @@ char * __fastcall Quoted_Printable_Encode(char const * text)
 	int i = 0;
 	for (; *p && i < 0x3fd; i++, p++) {
 		if (!isalnum(*p)) {
-			DAT_0089ED18[i++] = '=';
+			QPEncodedOutputBuffer[i++] = '=';
 			int hi = *p >> 4;
-			DAT_0089ED18[i++] = Hex_Digit(hi);
-			DAT_0089ED18[i] = Hex_Digit(*p & 0xf);
+			QPEncodedOutputBuffer[i++] = Hex_Digit(hi);
+			QPEncodedOutputBuffer[i] = Hex_Digit(*p & 0xf);
 		} else {
-			DAT_0089ED18[i] = *p;
+			QPEncodedOutputBuffer[i] = *p;
 		}
 	}
-	DAT_0089ED18[i] = 0;
-	return DAT_0089ED18;
+	QPEncodedOutputBuffer[i] = 0;
+	return QPEncodedOutputBuffer;
 }
 
 // FUNCTION: GAMEMD 0x0049B540
 char * __fastcall FUN_0049B540(char const * text)
 {
-	char * out = DAT_0089F118;
+	char * out = QPDecodedOutputBuffer;
 	for (; *text; text++, out++) {
 		if (*text == '=') {
 			if (!text[1]) {
@@ -137,7 +137,7 @@ char * __fastcall FUN_0049B540(char const * text)
 		}
 	}
 	*out = 0;
-	return DAT_0089F118;
+	return QPDecodedOutputBuffer;
 }
 
 // FUNCTION: GAMEMD 0x0049B610
@@ -598,7 +598,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 		CurrentMap = 0;
 		if (name) {
 			char const * text = name;
-			char * out = DAT_0089F118;
+			char * out = QPDecodedOutputBuffer;
 			for (; *text; text++, out++) {
 				if (*text == '=') {
 					if (!text[1]) break;
@@ -613,12 +613,12 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 				} else *out = *text;
 			}
 			*out = 0;
-			strcpy(Name, DAT_0089F118);
+			strcpy(Name, QPDecodedOutputBuffer);
 		}
 		else Name[0] = 0;
 		if (map) {
 			char const * text = map;
-			char * out = DAT_0089F118;
+			char * out = QPDecodedOutputBuffer;
 			for (; *text; text++, out++) {
 				if (*text == '=') {
 					if (!text[1]) break;
@@ -633,7 +633,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 				} else *out = *text;
 			}
 			*out = 0;
-			strcpy(Map, DAT_0089F118);
+			strcpy(Map, QPDecodedOutputBuffer);
 		}
 		else Map[0] = 0;
 		DebugString("@@@@ SetCampaignInfo saw campaign_type %d\n", CampaignType);

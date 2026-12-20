@@ -5208,7 +5208,7 @@ void FUN_0060D440(void)
 {
 }
 
-int DAT_00AC48CC;
+int ComboDropClassesRegistered;
 namespace OwnerDraw { LRESULT CALLBACK ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 LRESULT CALLBACK FUN_0060D520(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 namespace UI { void RegisterComboDropAndNewEditClasses(void); }
@@ -5217,10 +5217,10 @@ namespace UI { void RegisterComboDropAndNewEditClasses(void); }
 // UI::RegisterComboDropAndNewEditClasses
 void UI::RegisterComboDropAndNewEditClasses(void)
 {
-	if (DAT_00AC48CC == 1) {
+	if (ComboDropClassesRegistered == 1) {
 		return;
 	}
-	DAT_00AC48CC = 1;
+	ComboDropClassesRegistered = 1;
 	WNDCLASS wc;
 	memset(&wc, 0, sizeof(wc));
 	wc.style = CS_HREDRAW | CS_VREDRAW;
@@ -5257,7 +5257,7 @@ LRESULT CALLBACK FUN_0060D520(HWND window, UINT message, WPARAM wparam, LPARAM l
 namespace OwnerDraw {
 void DrawBeveledBorder(Surface & surface, Rect const & rect, int offset, int color);
 BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam);
-int CachedSurfaceCount;
+int CachedSurfaceCount = 0;
 extern HWND ComboDropActiveParentHwnd;
 extern HWND ComboDropActiveDropHwnd;
 int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8);
@@ -6045,9 +6045,13 @@ bool OwnerDraw::End_Tooltip(void)
 	return true;
 }
 
+unsigned short ODRComponentMask = 0;
+unsigned short ODGComponentMask = 0;
+unsigned short ODBComponentMask = 0;
+
 namespace OwnerDraw {
-HWND ComboDropActiveDropHwnd;
-HWND ComboDropActiveParentHwnd;
+HWND ComboDropActiveDropHwnd = NULL;
+HWND ComboDropActiveParentHwnd = NULL;
 int __fastcall ServiceIMEMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int GetIMEResult(void);
 void CancelIMEComposition(void);
@@ -10774,10 +10778,6 @@ void __fastcall UI::GetKeyboardKeyString(unsigned short key, wchar_t *buffer)
 		swprintf(buffer, L"%hs", text);
 	}
 }
-
-unsigned short ODRComponentMask = 0;
-unsigned short ODGComponentMask = 0;
-unsigned short ODBComponentMask = 0;
 
 // FUNCTION: GAMEMD 0x0061F190
 void ODInitMasks(void)
