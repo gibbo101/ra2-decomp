@@ -2780,12 +2780,12 @@ void Init_Lobby_Entries(void)
 
 
 
-wchar_t DAT_00AC0D44[170];
-wchar_t DAT_00AC0B94[170];
-char DAT_00AC0AC8[4 * MAX_PLAYERS + 1];
-char DAT_00AC0AEC[4 * MAX_PLAYERS + 1];
-char DAT_00AC0EA4[4 * MAX_PLAYERS + 1];
-char DAT_00AC0B10[4 * MAX_PLAYERS + 1];
+wchar_t PreviousLobbyNameList[170];
+wchar_t LobbyNameList[170];
+char PreviousLobbyColorList[4 * MAX_PLAYERS + 1];
+char LobbyColorList[4 * MAX_PLAYERS + 1];
+char PreviousLobbyCountryList[4 * MAX_PLAYERS + 1];
+char LobbyCountryList[4 * MAX_PLAYERS + 1];
 
 // FUNCTION: GAMEMD 0x005E8A20
 void FUN_005E8A20(void)
@@ -2837,10 +2837,10 @@ void Fill_Slots(void)
 // FUNCTION: GAMEMD 0x005E8B40
 void Clear_Slot_Lists(void)
 {
-	DAT_00AC0AC8[0] = 0;
-	DAT_00AC0AEC[0] = 0;
-	DAT_00AC0EA4[0] = 0;
-	DAT_00AC0B10[0] = 0;
+	PreviousLobbyColorList[0] = 0;
+	LobbyColorList[0] = 0;
+	PreviousLobbyCountryList[0] = 0;
+	LobbyCountryList[0] = 0;
 }
 
 // FUNCTION: GAMEMD 0x005E8B60
@@ -2849,8 +2849,8 @@ void Reset_Slots(void)
 	Fill_Slots();
 	Session.LocalSlot = -1;
 	Session.Options.FUN_0069B540();
-	DAT_00AC0D44[0] = 0;
-	DAT_00AC0B94[0] = 0;
+	PreviousLobbyNameList[0] = 0;
+	LobbyNameList[0] = 0;
 }
 
 // FUNCTION: GAMEMD 0x005E8BF0
@@ -3505,10 +3505,10 @@ void __fastcall FUN_005EACD0(char * buffer);
 void __fastcall FUN_005EAEE0(HWND dialog);
 void __fastcall FUN_005EADA0(HWND dialog);
 void __fastcall FUN_005EAE40(HWND dialog);
-char DAT_00AC0B6C[4 * MAX_PLAYERS + 1];
-char DAT_00AC0A9C[4 * MAX_PLAYERS + 1];
-char DAT_00AC0B48[4 * MAX_PLAYERS + 1];
-char DAT_00AC0278[4 * MAX_PLAYERS + 1];
+char LobbyStartPositionList[4 * MAX_PLAYERS + 1];
+char PreviousLobbyStartPositionList[4 * MAX_PLAYERS + 1];
+char LobbyAllianceList[4 * MAX_PLAYERS + 1];
+char PreviousLobbyAllianceList[4 * MAX_PLAYERS + 1];
 int __fastcall FUN_004E3320(int index);
 Surface * __fastcall FUN_004E3560(int index);
 int __fastcall FUN_005EA920(int index);
@@ -3687,14 +3687,14 @@ static inline void Update_Country_Combos(HWND dialog)
 
 static inline bool Country_List_Changed(void)
 {
-	strcpy(DAT_00AC0EA4, DAT_00AC0B10);
-	DAT_00AC0B10[0] = '\0';
+	strcpy(PreviousLobbyCountryList, LobbyCountryList);
+	LobbyCountryList[0] = '\0';
 	for (int i = 0; i < 8; i++) {
 		char text[4];
 		sprintf(text, "%d,", FUN_005EA920(i));
-		strcat(DAT_00AC0B10, text);
+		strcat(LobbyCountryList, text);
 	}
-	return(strcmp(DAT_00AC0EA4, DAT_00AC0B10) != 0);
+	return(strcmp(PreviousLobbyCountryList, LobbyCountryList) != 0);
 }
 
 // FUNCTION: GAMEMD 0x005EA3E0
@@ -3720,9 +3720,9 @@ void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 		Session.MPGameMode->vt_entry_78(dialog);
 	}
 	FUN_005EA2A0(dialog);
-	wcscpy(DAT_00AC0D44, DAT_00AC0B94);
-	FUN_005E8DC0(DAT_00AC0B94);
-	if (wcscmp(DAT_00AC0D44, DAT_00AC0B94) != 0) {
+	wcscpy(PreviousLobbyNameList, LobbyNameList);
+	FUN_005E8DC0(LobbyNameList);
+	if (wcscmp(PreviousLobbyNameList, LobbyNameList) != 0) {
 		Refill_Slot_Combos(dialog);
 		if (Session.Type == GAME_INTERNET) {
 			Store_Slot_Pings();
@@ -3732,19 +3732,19 @@ void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 	if (Country_List_Changed()) {
 		Update_Country_Combos(dialog);
 	}
-	strcpy(DAT_00AC0AC8, DAT_00AC0AEC);
-	FUN_005EAB30(DAT_00AC0AEC);
-	if (strcmp(DAT_00AC0AC8, DAT_00AC0AEC) != 0) {
+	strcpy(PreviousLobbyColorList, LobbyColorList);
+	FUN_005EAB30(LobbyColorList);
+	if (strcmp(PreviousLobbyColorList, LobbyColorList) != 0) {
 		FUN_005EAEE0(dialog);
 	}
-	strcpy(DAT_00AC0A9C, DAT_00AC0B6C);
-	FUN_005EAC00(DAT_00AC0B6C);
-	if (strcmp(DAT_00AC0A9C, DAT_00AC0B6C) != 0) {
+	strcpy(PreviousLobbyStartPositionList, LobbyStartPositionList);
+	FUN_005EAC00(LobbyStartPositionList);
+	if (strcmp(PreviousLobbyStartPositionList, LobbyStartPositionList) != 0) {
 		FUN_005EADA0(dialog);
 	}
-	strcpy(DAT_00AC0278, DAT_00AC0B48);
-	FUN_005EACD0(DAT_00AC0B48);
-	if (strcmp(DAT_00AC0278, DAT_00AC0B48) != 0) {
+	strcpy(PreviousLobbyAllianceList, LobbyAllianceList);
+	FUN_005EACD0(LobbyAllianceList);
+	if (strcmp(PreviousLobbyAllianceList, LobbyAllianceList) != 0) {
 		FUN_005EAE40(dialog);
 	}
 }
