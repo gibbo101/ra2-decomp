@@ -226,7 +226,7 @@ ArrayList<Wstring> g_BuddyAddQueue;
 
 // FUNCTION: GAMEMD 0x0077CA00
 // FUNCTION: GAMEMD 0x0077CA20
-Wstring g_ActiveBuddyRefreshHandle;
+Wstring g_WOLFriendQueryName;
 
 // FUNCTION: GAMEMD 0x0077CA30
 // FUNCTION: GAMEMD 0x0077CA50
@@ -3322,10 +3322,11 @@ extern char DAT_00B77E30[16];
 extern bool DAT_00B77E40;
 extern int g_BuddyFindTime;
 extern int g_CurrentLobby;
-extern char g_LadderServerHost[128];
+extern char g_LadderQueryHost[128];
 extern int g_RankPort;
 extern int g_LastIgnoredStatus;
 extern int g_ListIconHeight;
+extern int g_WOnlineClientSKU;
 extern char g_WOLSavedMatchStartParameters[256];
 extern long g_OnConnectionResult;
 extern bool g_PlaintextPassword;
@@ -3782,7 +3783,7 @@ public:
 extern char g_GameServerHost[];
 int g_GameHostServicePort;
 char g_SecondGAMHost[128];
-int g_GamePort2;
+int g_WOLSecondaryGAMHostPort;
 char DAT_00B73E44[64][128];
 extern int DAT_00B77E18;
 extern int DAT_00B77E1C;
@@ -3816,13 +3817,6 @@ static inline WideWstring Widen(char const * text)
 
 extern int IsColorChangePending;
 
-namespace Game
-{
-namespace Network
-{
-int GameStockKeepingUnit;
-}
-}
 extern int WestwoodOnline_StartTime;
 char WestwoodOnline_UserName[16];
 
@@ -3922,7 +3916,7 @@ public:
 				strtok(token, ";");
 				host = strtok(NULL, ";");
 				if (host != NULL) {
-					strcpy(g_LadderServerHost, host);
+					strcpy(g_LadderQueryHost, host);
 				}
 				port = strtok(NULL, ";");
 				if (port != NULL) {
@@ -3943,7 +3937,7 @@ public:
 					g_GameHostServicePort = atol(port);
 				}
 				g_SecondGAMHost[0] = 0;
-				g_GamePort2 = 0;
+				g_WOLSecondaryGAMHostPort = 0;
 				game_srv_found = 1;
 			} else if (strcmp((char *)tmp->connlabel, "GAM") == 0 && game_srv_found == 1) {
 				char * host;
@@ -3957,7 +3951,7 @@ public:
 				}
 				port = strtok(NULL, ";");
 				if (port != NULL) {
-					g_GamePort2 = atol(port);
+					g_WOLSecondaryGAMHostPort = atol(port);
 				}
 				game_srv_found = 2;
 			} else if (strcmp((char *)tmp->connlabel, "WDT") == 0) {
@@ -4113,7 +4107,7 @@ public:
 		Wstring key((char *)squad->abbreviation);
 		key.toLower();
 		if (!g_BattleClansLadderDict.contains(key)) {
-			g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, (char *)squad->abbreviation, 0x802100, -1, 0, 0);
+			g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, (char *)squad->abbreviation, 0x802100, -1, 0, 0);
 		}
 		if (g_SquadInfoRequests == 0) {
 			Draw_Player_List(0, false);
@@ -4512,11 +4506,11 @@ public:
 					}
 				}
 				if (!g_ActiveLadder->contains(ladder_name)) {
-					g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, ladder_name.get(),
+					g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, ladder_name.get(),
 												  g_GameSKU & 0xFFFF00, -1, 0, 0);
 				}
 				if (!DAT_00B76640.contains(ladder_name)) {
-					g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, ladder_name.get(),
+					g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, ladder_name.get(),
 												 g_GameSKU & 0xFFFF00);
 				}
 			}
@@ -4709,7 +4703,7 @@ public:
 				Wstring abbrev((char *)users->squadabbrev);
 				abbrev.toLower();
 				if (!g_BattleClansLadderDict.contains(abbrev)) {
-					g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, (char *)users->squadabbrev, 0x802100, -1, 0, 0);
+					g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, (char *)users->squadabbrev, 0x802100, -1, 0, 0);
 				}
 			}
 
@@ -4750,8 +4744,8 @@ public:
 			}
 
 			if (batch_count > 20) {
-				g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
-				g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
+				g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
+				g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
 				batch_count = 0;
 				memset(keys, 0, sizeof(keys));
 			}
@@ -4779,8 +4773,8 @@ public:
 		}
 
 		if (strlen(keys)) {
-			g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
-			g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
+			g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
+			g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
 		}
 
 		if (g_WOLLocalChannel.type != 0) {
@@ -4899,7 +4893,7 @@ public:
 			WS_Destroy_Dialog(dialog, 0);
 			WestwoodOnline_GameID = game_id;
 			WestwoodOnline_GameSKU_TS = g_GameSKU;
-			Game::Network::GameStockKeepingUnit = 0x2300;
+			g_WOnlineClientSKU = 0x2300;
 			WestwoodOnline_Tournament = g_WOLLocalChannel.tournament;
 			if (FUN_0077D970())
 				WestwoodOnline_Tournament = 2;
@@ -5472,8 +5466,8 @@ public:
 		HWND find_dialog = WS_Find_Dialog(0xCF);
 		WolEntryState status = WOL_ENTRY_STATE_NONE;
 
-		if (g_ActiveBuddyRefreshHandle.length() != 0) {
-			g_BuddyStatus.getValue(g_ActiveBuddyRefreshHandle, status);
+		if (g_WOLFriendQueryName.length() != 0) {
+			g_BuddyStatus.getValue(g_WOLFriendQueryName, status);
 
 			char name[64];
 			name[0] = 0;
@@ -5496,8 +5490,8 @@ public:
 					}
 				}
 
-				if (g_ActiveBuddyRefreshHandle.length() > 0)
-					DAT_00B76608.add(g_ActiveBuddyRefreshHandle, *channel);
+				if (g_WOLFriendQueryName.length() > 0)
+					DAT_00B76608.add(g_WOLFriendQueryName, *channel);
 
 				strcpy(name, (char *)channel->name);
 				if (!strncmp(name, DAT_0084A214, 7)) {
@@ -5510,8 +5504,8 @@ public:
 						sprintf(name, "%s %d", g_Lobbies[remainder], division + 1);
 				}
 			} else {
-				if (g_ActiveBuddyRefreshHandle.length() > 0) {
-					DAT_00B76608.remove(g_ActiveBuddyRefreshHandle);
+				if (g_WOLFriendQueryName.length() > 0) {
+					DAT_00B76608.remove(g_WOLFriendQueryName);
 				}
 
 				if (result == 0x40131) {
@@ -5523,9 +5517,9 @@ public:
 				}
 			}
 
-			if (g_ActiveBuddyRefreshHandle.length() > 0) {
-				g_BuddyStatus.add(g_ActiveBuddyRefreshHandle, status);
-				g_ActiveBuddyRefreshHandle.clear();
+			if (g_WOLFriendQueryName.length() > 0) {
+				g_BuddyStatus.add(g_WOLFriendQueryName, status);
+				g_WOLFriendQueryName.clear();
 				HWND dialog = WS_Find_Dialog(0x116);
 				if (dialog) Refresh_Buddy_List(dialog);
 			}
@@ -5788,8 +5782,8 @@ public:
 			}
 
 			if (counter > 20) {
-				g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
-				g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
+				g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
+				g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
 				counter = 0;
 				memset(keys, 0, sizeof(keys) - 1);
 			}
@@ -5797,8 +5791,8 @@ public:
 		}
 
 		if (counter != 0) {
-			g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
-			g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
+			g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00, -1, 0, 0);
+			g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, keys, g_GameSKU & 0xFFFF00);
 			memset(keys, 0, sizeof(keys) - 1);
 		}
 
@@ -6595,7 +6589,7 @@ int __fastcall Run_Dialog_Control(int id, DLGPROC proc, OwnerDraw::DialogControl
 BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int Select_WDT_Location(void);
 int g_RankPort;
-char g_LadderServerHost[128];
+char g_LadderQueryHost[128];
 void __fastcall FUN_00779F10(Wstring const & value);
 
 static inline Wstring Strip_Server_Prefix(Server * server)
@@ -6704,9 +6698,9 @@ bool __fastcall Connect_To_Server(Server * server)
 	Session.Set_Color(profile.Get()->Field20, false);
 	Session.Write_MultiPlayer_Settings();
 	FUN_00779F10(g_NickName);
-	if (g_pNetUtil != NULL && strlen(g_LadderServerHost) != 0) {
-		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
-		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
+	if (g_pNetUtil != NULL && strlen(g_LadderQueryHost) != 0) {
+		g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
+		g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
 	}
 	for (int j = 0; j < 18; j++) {
 		ResetEvent(g_WOLServiceEvents[j]);
@@ -9745,22 +9739,22 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	return g_PlayerStatsHintText;
 }
 
-wchar_t DAT_00B75F6C[256];
+wchar_t g_OnlineLatencyIconTip[256];
 
 // FUNCTION: GAMEMD 0x0078F5C0
 wchar_t * __fastcall Ping_Tooltip(wchar_t const * name)
 {
 	int ping = g_PlayerPings[Find_Slot_By_Name(name)];
 	if (ping < 0) {
-		swprintf(DAT_00B75F6C, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_NOPING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7D), name, StringTable::LoadString("TXT_UNKNOWN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7D), StringTable::LoadString("TXT_UNKNOWN_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7D));
+		swprintf(g_OnlineLatencyIconTip, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_NOPING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7D), name, StringTable::LoadString("TXT_UNKNOWN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7D), StringTable::LoadString("TXT_UNKNOWN_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7D));
 	} else if (ping < 300) {
-		swprintf(DAT_00B75F6C, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7F), name, StringTable::LoadString("TXT_GOOD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7F), ping);
+		swprintf(g_OnlineLatencyIconTip, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7F), name, StringTable::LoadString("TXT_GOOD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D7F), ping);
 	} else if (ping < 500) {
-		swprintf(DAT_00B75F6C, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D81), name, StringTable::LoadString("TXT_FAIR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D81), ping);
+		swprintf(g_OnlineLatencyIconTip, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D81), name, StringTable::LoadString("TXT_FAIR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D81), ping);
 	} else {
-		swprintf(DAT_00B75F6C, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D83), name, StringTable::LoadString("TXT_POOR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D83), ping);
+		swprintf(g_OnlineLatencyIconTip, StringTable::LoadString("TXT_LATENCY_ICON_TOOLTIP_PING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D83), name, StringTable::LoadString("TXT_POOR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3D83), ping);
 	}
-	return DAT_00B75F6C;
+	return g_OnlineLatencyIconTip;
 }
 
 // FUNCTION: GAMEMD 0x0078F6B0
@@ -12860,6 +12854,7 @@ namespace Game {
 	}
 }
 int WestwoodOnline_GameSKU_TS;
+int g_WOnlineClientSKU;
 char WestwoodOnline_LoginName[16];
 
 // FUNCTION: GAMEMD 0x007970D0
@@ -13654,9 +13649,9 @@ int FUN_00798DE0(void)
 {
 	WOLOptionsClass options;
 	Darken_Surface(NULL, true);
-	if (g_pNetUtil && strlen(g_LadderServerHost) != 0 && g_NickName.length() > 0) {
-		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, NULL, NULL);
-		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
+	if (g_pNetUtil && strlen(g_LadderQueryHost) != 0 && g_NickName.length() > 0) {
+		g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, NULL, NULL);
+		g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
 	}
 	FUN_0072C7E0();
 	if (options.Is_Bit1_Clear()) {
@@ -14030,9 +14025,9 @@ int FUN_00799D30(void)
 			default:
 				return -2;
 		}
-		if (g_pNetUtil && strlen(g_LadderServerHost) && g_NickName.length() > 0) {
-			g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
-			g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
+		if (g_pNetUtil && strlen(g_LadderQueryHost) && g_NickName.length() > 0) {
+			g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
+			g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
 		}
 		FUN_0072C9C0();
 		SimpleWonlineDialogControl control;
@@ -14807,20 +14802,20 @@ void __fastcall Update_Buddy_Profile(HWND dialog)
 // FUNCTION: GAMEMD 0x0079C3A0
 void Request_Next_Buddy_Find(void)
 {
-	if (g_ActiveBuddyRefreshHandle.length() > 0) {
+	if (g_WOLFriendQueryName.length() > 0) {
 		if ((unsigned int)(time(NULL) - g_BuddyFindTime) < 5) {
 			return;
 		}
-		g_ActiveBuddyRefreshHandle.clear();
+		g_WOLFriendQueryName.clear();
 	}
 	if (g_BuddyRefreshNames.length() == 0) {
 		return;
 	}
-	g_BuddyRefreshNames.removeHead(g_ActiveBuddyRefreshHandle);
+	g_BuddyRefreshNames.removeHead(g_WOLFriendQueryName);
 	g_BuddyFindTime = time(NULL);
 	User user;
 	memset(&user, 0, sizeof(user));
-	strcpy((char *)user.name, g_ActiveBuddyRefreshHandle.get());
+	strcpy((char *)user.name, g_WOLFriendQueryName.get());
 	g_pChat->RequestFind(&user);
 }
 
@@ -14939,8 +14934,8 @@ void Request_Buddy_Ladders(void)
 		}
 		keys += name;
 	}
-	g_pNetUtil->RequestLadderList(g_LadderServerHost, g_RankPort, keys.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
-	g_pNetUtil->RequestHighscore(g_LadderServerHost, g_RankPort, keys.get(), g_GameSKU & 0xFFFF00);
+	g_pNetUtil->RequestLadderList(g_LadderQueryHost, g_RankPort, keys.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
+	g_pNetUtil->RequestHighscore(g_LadderQueryHost, g_RankPort, keys.get(), g_GameSKU & 0xFFFF00);
 }
 
 // FUNCTION: GAMEMD 0x0079D2F0

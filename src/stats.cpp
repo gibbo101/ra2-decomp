@@ -154,7 +154,7 @@ void Queue_Send(void)
 extern HouseClass * ObserverHouse;
 extern int WestwoodOnline_GameID;
 extern int WestwoodOnline_GameSKU_TS;
-namespace Game { namespace Network { extern int GameStockKeepingUnit; } }
+extern int g_WOnlineClientSKU;
 extern int WestwoodOnline_Tournament;
 extern int g_PingsSent;
 extern int g_PingsReceived;
@@ -164,7 +164,7 @@ extern char WestwoodOnline_LoginName[];
 extern Wstring g_NickName;
 extern unsigned char DAT_00A8F900;
 extern char g_SecondGAMHost[];
-extern int g_GamePort2;
+extern int g_WOLSecondaryGAMHostPort;
 extern LPDIRECTDRAW DirectDrawObject;
 #include "dbgprint.h"
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
@@ -238,7 +238,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		if (wdt) {
 			stats.Add_Field("GSKU", (unsigned int)WestwoodOnline_GameSKU_TS);
 		} else {
-			stats.Add_Field("GSKU", (unsigned int)Game::Network::GameStockKeepingUnit);
+			stats.Add_Field("GSKU", (unsigned int)g_WOnlineClientSKU);
 		}
 	} else {
 		stats.Add_Field("GSKU", (unsigned int)WestwoodOnline_GameSKU_TS);
@@ -570,7 +570,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 
 	if (g_pNetUtil != NULL) {
 		if (wdt) {
-			g_pNetUtil->RequestGameresSend(g_SecondGAMHost, g_GamePort2, (unsigned char*)packet, packet_size);
+			g_pNetUtil->RequestGameresSend(g_SecondGAMHost, g_WOLSecondaryGAMHostPort, (unsigned char*)packet, packet_size);
 		} else {
 			g_pNetUtil->RequestGameresSend(g_GameServerHost, g_GameHostServicePort, (unsigned char*)packet, packet_size);
 		}
