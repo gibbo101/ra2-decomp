@@ -407,7 +407,7 @@ DynamicVectorClass<AbstractTypeClass *> AbstractTypes;
 // _$E317
 // SYNTHETIC: GAMEMD 0x004E7BE0 SYMBOL
 // _$E324
-DynamicVectorClass<BuildingClass *> DAT_008B41E0;
+DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 
 // SYNTHETIC: GAMEMD 0x004E7C20 SYMBOL
 // _$E322

@@ -3435,19 +3435,19 @@ int ScenarioClass::FUN_0068C030(int index) const
 	return(-1);
 }
 
-extern DynamicVectorClass<BuildingClass *> DAT_008B41E0;
+extern DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 
 // FUNCTION: GAMEMD 0x0068C050
 void ScenarioClass::FUN_0068C050(void)
 {
 	TechnoTypeClass const * type = NULL;
-	if (DAT_008B41E0.Count() > 0 && Rule->SecretSum > 0 && Rule->SecretSum >= DAT_008B41E0.Count()) {
+	if (SecretLaboratoryVector.Count() > 0 && Rule->SecretSum > 0 && Rule->SecretSum >= SecretLaboratoryVector.Count()) {
 		DynamicVectorClass<int> choices;
 		for (int index = 0; index < Rule->SecretSum; index++) {
 			choices.Add(index);
 		}
 
-		for (int lab = 0; lab < DAT_008B41E0.Count(); lab++) {
+		for (int lab = 0; lab < SecretLaboratoryVector.Count(); lab++) {
 			int pick = Scen->RandomNumber(0, choices.Count() - 1);
 			choices.Delete_Index(pick);
 
@@ -3465,7 +3465,7 @@ void ScenarioClass::FUN_0068C050(void)
 				type = Rule->SecretInfantry[pick];
 			}
 			if (type != NULL) {
-				DAT_008B41E0[lab]->SecretProduction = const_cast<TechnoTypeClass *>(type);
+				SecretLaboratoryVector[lab]->SecretProduction = const_cast<TechnoTypeClass *>(type);
 			}
 		}
 	}

@@ -359,7 +359,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	}
 }
 
-extern DynamicVectorClass<BuildingClass *> DAT_008B41E0;
+extern DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 
 // FUNCTION: GAMEMD 0x0043BCF0
 BuildingClass::~BuildingClass(void)
@@ -378,7 +378,7 @@ BuildingClass::~BuildingClass(void)
 	Detach_This_From_All(this, true);
 	Limbo();
 	Buildings.Delete(this);
-	DAT_008B41E0.Delete(this);
+	SecretLaboratoryVector.Delete(this);
 	End_Anim(BANIM_ALL);
 	Class->Free_Buildup_Data();
 	Remove_Damage_Fires();
@@ -2314,7 +2314,7 @@ void BuildingClass::Init(void)
 		}
 	}
 	if (Class != NULL && Class->SecretLab) {
-		DAT_008B41E0.Add(this);
+		SecretLaboratoryVector.Add(this);
 	}
 }
 
