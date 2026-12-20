@@ -24,7 +24,7 @@
 #include <cstdio>
 
 char const * const BaseClass::INI_NAME = "Base";
-HouseClass *UnusedHouse = NULL;
+HouseClass *UnusedHouse;
 
 // SYNTHETIC: GAMEMD 0x0042E430 SYMBOL
 // _$E2

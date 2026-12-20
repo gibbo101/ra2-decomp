@@ -56,8 +56,8 @@ struct DebugPoint {
 extern int DAT_00ABF1D8;
 extern int DAT_00ABF1E0;
 DebugPage * MonoPages[8];
-HINSTANCE MonoInstance;
-HWND MonoParent;
+HINSTANCE MonoInstance = NULL;
+HWND MonoParent = NULL;
 bool MonoWindowAllowed;
 bool MonoWindowRequested;
 bool DAT_00ABF23A;

@@ -65,7 +65,7 @@ char * Net2HostPCX = "wolhost.pcx";
 char * Net2AcceptPCX = "wolacpt.pcx";
 bool Net2IsGameListActive = true;
 
-bool Net2GameStarted = false;
+bool Net2GameStarted;
 
 int RulesID;
 
