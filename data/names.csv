@@ -3345,6 +3345,20 @@ address,name,symbol,evidence
 0x00ABDF48,COORD_NONE,src/map3.cpp::_COORD_NONE,Matched initializer _$E38 in src/map3.cpp initializes it; 3 references in 1 matched function agree
 0x00ABDF70,CELL_CENTER_COORD,src/map3.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/map3.cpp initializes it; 3 references in 1 matched function agree
 0x007ED628,ONE_RAD,src/mapgen.cpp::_ONE_RAD,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 3 references in 3 matched functions agree
+0x007ED6C0,DAT_007ED6C0,?DAT_007ED6C0@@3QBHB,The six integers at mapgen.obj .rdata +0xA0 end at the lo and hi bounds for Build_Neighbor_Region_Mask. The 564-byte section matches retail uniquely at 0x007ED620.
+0x007ED6E8,DAT_007ED6E8,?DAT_007ED6E8@@3QBHB,The eight copies of 2 at mapgen.obj .rdata +0xC8 follow the hi bound at 0x007ED6E0. The next six integers complete a unique 56-byte sequence.
+0x007ED708,DAT_007ED708,?DAT_007ED708@@3QBHB,The six integers at mapgen.obj .rdata +0xE8 complete the unique 56-byte run starting at 0x007ED6E8 and end at the 0.45 land fraction.
+0x007ED738,DAT_007ED738,?DAT_007ED738@@3HB,VC6 emits 100 at mapgen.obj .rdata +0x118 between the verified 0.03 and 0.15 fractions. Four alignment bytes precede the latter double.
+0x007ED758,DAT_007ED758,?DAT_007ED758@@3QBHB,"The three integers 10, 1 and 2 at mapgen.obj .rdata +0x138 fill the gap between the 0.06 fraction and Get_Spread_Score::scale."
+0x007ED770,DAT_007ED770,?DAT_007ED770@@3QBHB,VC6 emits 1 and 40 at mapgen.obj .rdata +0x150 between Get_Spread_Score::_step_weight and the double at 0x007ED778.
+0x007ED780,DAT_007ED780,?DAT_007ED780@@3QBHB,"The three integers 12, 4 and 8 at mapgen.obj .rdata +0x160 precede four alignment bytes and Get_Angle_Score::_random_weight."
+0x007ED7A0,DAT_007ED7A0,?DAT_007ED7A0@@3NB,VC6 emits 0.2 at mapgen.obj .rdata +0x180 after Get_Angle_Score::_angle_weight. The double and following integer pair match a unique 16-byte run.
+0x007ED7A8,DAT_007ED7A8,?DAT_007ED7A8@@3QBHB,VC6 emits 8000 and 400 at mapgen.obj .rdata +0x188 immediately before Create_Tiberium::_distance_scale. The run starting at 0x007ED7A0 is unique.
+0x007ED7B8,DAT_007ED7B8,?DAT_007ED7B8@@3HB,VC6 emits 500 at mapgen.obj .rdata +0x198 between Create_Tiberium::_distance_scale and Get_Tiberium_Score::_random_range with four alignment bytes.
+0x007ED7D0,DAT_007ED7D0,?DAT_007ED7D0@@3HB,VC6 emits 10 at mapgen.obj .rdata +0x1B0 between Seed_Hill_Heights::scale and Seed_Vegetation::rough with four alignment bytes.
+0x007ED810,DAT_007ED810,?DAT_007ED810@@3QBHB,VC6 emits 20 and 10 at +0x1F0 in mapgen.obj .rdata. The 564-byte section matches retail uniquely at 0x007ED620.
+0x007ED820,DAT_007ED820,?DAT_007ED820@@3QBHB,The five integers at +0x200 in mapgen.obj .rdata precede four alignment bytes and the double at 0x007ED838. The 564-byte section matches retail uniquely at 0x007ED620.
+0x007ED840,DAT_007ED840,?DAT_007ED840@@3HB,VC6 emits 8 at +0x220 in mapgen.obj .rdata. The 564-byte section matches retail uniquely at 0x007ED620.
 0x00ABECB8,COORD_NONE,src/mapgen.cpp::_COORD_NONE,Matched initializer _$E35 in src/mapgen.cpp initializes it; 3 references in 1 matched function agree
 0x00ABECE8,CELL_CENTER_COORD,src/mapgen.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/mapgen.cpp initializes it; 3 references in 1 matched function agree
 0x007EDB40,ONE_RAD,src/mapsel.cpp::_ONE_RAD,Its 8 initial bytes in src/mapsel.cpp equal the exe's here; 3 references in 3 matched functions agree
@@ -7078,11 +7092,13 @@ address,name,symbol,evidence
 0x0082B0A8,MapSeedWaterAmountMin,?DAT_0082B0A8@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for WaterAmount by map type at CD operand 0x00597272.
 0x0082B0BC,MapSeedWaterAmountMax,?DAT_0082B0BC@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for WaterAmount by map type at CD operand 0x0059726B.
 0x0082B0D0,MapSeedAccessibilityMax,?DAT_0082B0D0@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Accessibility by map type at CD operand 0x005972C2.
+0x0082B0E4,DAT_0082B0E4,?DAT_0082B0E4@@3PAHA,Five integers initialized to 100 occupy mapgen.obj .data +0x1D0 between MapSeedAccessibilityMax and MapSeedCitiesMax. All 64 placed symbols agree on the section base 0x0082AF14.
 0x0082B0F8,MapSeedCitiesMax,?DAT_0082B0F8@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Cities by map type at CD operand 0x005972A5.
 0x0082B10C,MapSeedHillsMin,?DAT_0082B10C@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Hills by map type at CD operand 0x0059728F.
 0x0082B120,MapSeedHillsMax,?DAT_0082B120@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Hills by map type at CD operand 0x00597288.
 0x0082B138,MapGenUrbanBuildingNames,?DAT_0082B138@@3PAPBDA,The CD operand at 0x005A65CB addresses the 18 urban type names from CITY01 to CITY18 in src/mapgen.cpp. All pointers and strings match in order.
 0x0082B180,MapGenUrbanUnitNames,?DAT_0082B180@@3PAPBDA,The CD operand at 0x005A69DB addresses the 7 urban type names from CIV1 to CAR in src/mapgen.cpp. All pointers and strings match in order.
+0x0082B19C,DAT_0082B19C,?DAT_0082B19C@@3PAHA,"The five integers 4, 6, 6, 3 and 0 occupy mapgen.obj .data +0x288 between the urban unit and rural building name tables. The relocated 1824-byte section matches retail uniquely at 0x0082AF14."
 0x00ABED18,MapSeedAccessibilityMin,?DAT_00ABED18@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Accessibility by map type at CD operand 0x005972C9.
 0x00ABED40,MapSeedCitiesMin,?DAT_00ABED40@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cities by map type at CD operand 0x005972AC.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
