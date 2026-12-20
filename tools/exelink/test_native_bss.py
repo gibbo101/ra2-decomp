@@ -951,35 +951,67 @@ class NativeBSSTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 complete_block(raw, overlapping, "dropship.obj", retail, starts=starts)
 
-    def test_dialog_overlap_requires_both_ninth_entry_stores(self):
-        from native_bss import verify_dialog_stores
+    def test_dialog_tables_require_the_two_startup_overlaps(self):
+        from native_bss import DIALOG_COLORS, DIALOG_STARTS, DIALOG_TEAMS, GEOMETRY_SLOTS, dialog_tables
 
-        start = 0x4E3110
-        code = bytearray(0x2000)
-        code[0x139E:0x13A3] = b"\xA3" + struct.pack("<I", 96)
-        code[0x1E90:0x1E96] = b"\xC7\x05" + struct.pack("<I", 96)
-        symbols = [SimpleNamespace(name="?DAT_008B4038@@3PAUGDColorEntry@@A"),
-                   SimpleNamespace(name="?DAT_008B3F30@@3PAUGDNameEntry@@A")]
-        section = SimpleNamespace(data=code, relocs=[
-            SimpleNamespace(offset=0x139F, symbol=0, type=REL_DIR32),
-            SimpleNamespace(offset=0x1E92, symbol=1, type=REL_DIR32)])
-        cd = {0x4E44AE: b"\xA3" + struct.pack("<I", 0x8B4098),
-              0x4E4FA0: b"\xC7\x05" + struct.pack("<I", 0x8B3F90)}
+        entries = {name: (0x2000 + 16 * i, width) for i, (name, width) in enumerate(GEOMETRY_SLOTS)}
+        entries.update({DIALOG_STARTS: (0x1000, 96), DIALOG_TEAMS: (0x1100, 64),
+                        DIALOG_COLORS: (0x1200, 96), "_RECT_NONE": (0x1060, 16),
+                        "_RAD_45": (0x1260, 8), "_PIXELS_PER_LEPTON": (0x1268, 8)})
+        self.assertEqual(dialog_tables(entries), {DIALOG_STARTS: 108, DIALOG_TEAMS: 64, DIALOG_COLORS: 108})
+        for name, value in [(DIALOG_STARTS, (0x1000, 108)), (DIALOG_TEAMS, (0x1100, 60)),
+                            ("_RECT_NONE", (0x1064, 16)), ("_PIXELS_PER_LEPTON", (0x1270, 8)),
+                            ("_CELL_NONE", (0x1104, 4)), ("_RAD_45", (0x1260, 4))]:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                dialog_tables({**entries, name: value})
 
-        def check():
-            verify_dialog_stores(section, symbols, lambda va, n: cd[va][:n], start)
+    def test_dialog_initializers_require_one_consistent_text_base(self):
+        from native_bss import dialog_initializers
+
+        ctors = [SimpleNamespace(name="_$E1", value=0), SimpleNamespace(name="_$E2", value=32)]
+        first = dict(tu="src/gdlgsupp.cpp", sym="_$E1", addr="0x410000", len="0x17")
+        second = dict(first, sym="_$E2", addr="0x410020")
+        rows = [second, dict(first, tu="src/other.cpp"), first]
+        self.assertEqual(dialog_initializers(ctors, rows), (0x410000, [(0, 23), (32, 55)]))
+        for bad in ([first], [first, first], [first, dict(second, addr="0x410024")],
+                    [dict(first, len="0x21"), second], [first, dict(second, len="0")]):
+            with self.subTest(rows=bad), self.assertRaises(ValueError):
+                dialog_initializers(ctors, bad)
+
+    def test_dialog_overlap_requires_all_three_store_sequences(self):
+        from native_bss import DIALOG_COLORS, DIALOG_STARTS, DIALOG_TEAMS, verify_dialog_stores
+
+        start = 0x410000
+        code = bytearray(32)
+        cd = bytearray(code)
+        entries = {DIALOG_COLORS: (0x8000, 96), DIALOG_STARTS: (0x9000, 96), DIALOG_TEAMS: (0xA000, 64)}
+        symbols = [SimpleNamespace(name=n) for n in entries]
+        relocs = []
+        for index, ops in enumerate(([b"\xA3"] * 9, [b"\xC7\x05"] * 9, [b"\xA3"] * 4 + [b"\xC7\x05"])):
+            address = entries[symbols[index].name][0]
+            for i, op in enumerate(ops):
+                relocs.append(SimpleNamespace(offset=len(code) + len(op), symbol=index, type=REL_DIR32))
+                code.extend(op + struct.pack("<I", i * 12))
+                cd.extend(op + struct.pack("<I", address + i * 12))
+
+        def check(records=relocs, end=32):
+            section = SimpleNamespace(data=code, relocs=records)
+            verify_dialog_stores(section, symbols, lambda va, n: cd[va-start:va-start+n], start, end, entries)
 
         check()
-        code[0x139F] = 84
-        with self.assertRaisesRegex(ValueError, "unverified"):
-            check()
-        code[0x139F] = 96
-        cd[0x4E4FA0] = b"\xC7\x05" + struct.pack("<I", 0x8B3F84)
-        with self.assertRaisesRegex(ValueError, "unverified"):
-            check()
-        section.relocs.pop()
+        for i, reloc in enumerate(relocs):
+            with self.subTest(store=i):
+                for payload in (code, cd):
+                    payload[reloc.offset] ^= 1
+                    with self.assertRaisesRegex(ValueError, "unverified"):
+                        check()
+                    payload[reloc.offset] ^= 1
         with self.assertRaisesRegex(ValueError, "missing"):
-            check()
+            check(relocs[:-1])
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            check(relocs + relocs[-1:])
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            check(end=33)
 
     def test_requires_full_non_overlapping_layout_with_same_extent(self):
         original = fixture()
