@@ -68,7 +68,7 @@ void PumpGameopts(bool force, bool now);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
-extern bool DAT_0089E04C;
+extern bool AdvanceToNextMission;
 int __fastcall Get_Selected_Scenario_Row(void);
 int __fastcall Coop_House_From_Name(char const * name);
 #include "dbgprint.h"
@@ -1491,8 +1491,8 @@ bool MPCooperative::vt_entry_A8(void)
 		stats[0] = NULL;
 		stats.Delete_Index(0);
 	}
-	bool result = DAT_0089E04C;
-	DAT_0089E04C = false;
+	bool result = AdvanceToNextMission;
+	AdvanceToNextMission = false;
 	return(result);
 }
 

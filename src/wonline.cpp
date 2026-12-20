@@ -16976,7 +16976,7 @@ inline HRESULT CDownloadEventSink::OnQueryResume(void)
 
 char g_GameServerHost[128];
 
-// Lobby, channel and squad request state.
+// Online session, lobby, channel and squad request state.
 
 int g_LadderPos = 0;
 int DAT_00B77D70 = 0;

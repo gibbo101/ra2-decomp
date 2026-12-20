@@ -62,7 +62,7 @@ extern bool Debug_Map;
 // SYNTHETIC: GAMEMD 0x004F4010 SYMBOL
 // _$E2
 
-GadgetClass * GScreenClass::Buttons = NULL;
+GadgetClass * GScreenClass::Buttons;
 
 #include "texture3d.h"
 
