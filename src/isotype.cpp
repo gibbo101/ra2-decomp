@@ -147,7 +147,7 @@ enum {
 
 ShapeSet * SlopeZShapes[4];
 
-void * IsometricTileTypeClass::CellShadowShapes;
+void * IsometricTileTypeClass::CellShadowShapes = NULL;
 
 int TileSetLookupCount;
 
@@ -1358,8 +1358,8 @@ enum { ISO_DRAW_WIDTH = 60, ISO_DRAW_HEIGHT = 29 };
 unsigned short _iso_row_offsets[ISO_DRAW_WIDTH*ISO_DRAW_HEIGHT];
 unsigned char _iso_start_cols[ISO_DRAW_WIDTH*ISO_DRAW_HEIGHT];
 unsigned char _iso_run_lengths[ISO_DRAW_WIDTH][ISO_DRAW_WIDTH*ISO_DRAW_HEIGHT];
-char IsoSpanTablesBuilt;
-char IsoTileUseAsmDrawFunc;
+char IsoTileUseAsmDrawFunc = 0;
+char IsoSpanTablesBuilt = 0;
 extern "C" void __cdecl Iso_Blit_Asm2(IsoBlitState *state);
 
 // FUNCTION: GAMEMD 0x00547CF0
