@@ -555,7 +555,7 @@ address,name,symbol,evidence
 0x00B0B328,SidebarClass::Upgrade,,Static constructor 0x006A4D40 loads this address; Init_IO assigns ID 201 and R-DN.SHP
 0x00886F90,SidebarRect,,YRpp Surface.h SidebarBounds; TibSun _rect.h SidebarRect; matched CCToolTip::Reset 0x00478DB0 uses the same X/Width fields
 0x0088731C,CompositeSurface,,YRpp Surface.h Composite; TibSun _surface.h CompositeSurface; CCToolTip::Draw 0x00478E30
-0x00A9FA9C,DAT_00A9FA9C_Surface,?DAT_00A9FA9C_Surface@@3PAVDSurface@@A,Matched setup 0x0053BAF0 stores its newly constructed DSurface here; matched teardown 0x0053BB80 deletes and clears the same pointer
+0x00A9FA9C,TimeWarpSnapshot,?TimeWarpSnapshot@@3PAVDSurface@@A,Matched setup 0x0053BAF0 stores its newly constructed DSurface here; matched teardown 0x0053BB80 deletes and clears the same pointer
 0x00B078B0,SidebarObserverHouseName,?DAT_00B078B0@@3PAGA,StripClass::Draw_It copies the observed house UI name to this buffer at 0x006AA2DA and prints it at 0x006AA397.
 0x00B079B0,SidebarDisabledHelpText,?DAT_00B079B0@@3PAGA,SidebarClass::Help_Text formats the disabled tooltip into this buffer at 0x006AC27E and returns it at 0x006AC28B.
 0x00B0B474,SidebarADDONShape,?DAT_00B0B474@@3PAXA,Init_For_House stores the ADDON.SHP pointer at 0x006A5A44. Draw_It reads it at 0x006A6E3B.
@@ -7066,7 +7066,29 @@ address,name,symbol,evidence
 0x008A0E08,Direct3DZBuffer,?DAT_008A0E08@@3PAVTexture3D@@A,Setup at 0x004C16A0 stores a type 1 Texture3D at 0x004C1950. Its constructor requests a 16-bit Z buffer. Texture3DCache::Flush attaches its surface via 0x004A36D8.
 0x008A0E0C,OverrideTexture,?DAT_008A0E0C@@3PAVTexture3D@@A,Texture3DCache::Flush selects this optional texture at 0x004A3716 in preference to the radial texture. Blit_Display checks it at 0x004F45F9 and 0x004F4611.
 0x008A0E10,TextureCache,?DAT_008A0E10@@3PAVTexture3DCache@@A,Setup stores the new Texture3DCache at 0x004C1983. Blit_Display adds two triangles via 0x004F4710 and 0x004F4720 then flushes via 0x004F4739.
-0x00A9FA94,SuppressVisibleSurfaceUpdate,?DAT_00A9FA94@@3_NA,The time warp render sets and clears this flag at 0x0053B666 and 0x0053B685 around Map.Render. Blit_Display tests it at 0x004F474F before Update_Visible_Surface.
+0x00A9F9B8,TimeWarpAudio,?TimeWarpAudio@@3UAudioController@@A,The time warp starts this controller with LetsDoTheTimeWarpOutAgain at 0x0053B460 and reuses it for the return sound at 0x0053B560.
+0x00A9FA98,TimeWarpTicksLeft,?TimeWarpTicksLeft@@3HA,0x0053B560 decrements this phase countdown and reloads it with 45 or the saved duration.
+0x00A9FAA0,TimeWarpTwist,?TimeWarpTwist@@3MA,The time warp at 0x0053BBA0 accumulates the twist speed into this angle factor and scales it by distance.
+0x00A9FAA4,TimeWarpTwistSpeed,?TimeWarpTwistSpeed@@3MA,At 0x0053BBA0 each simulated step adds 0.002 to this value before adding it to the twist.
+0x00A9FAA8,TimeWarpDuration,?TimeWarpDuration@@3HA,0x0053B460 saves the duration for the return phase and 0x0053BBA0 uses it to scale alpha.
+0x00A9FAAC,TimeWarpSavedSurface,?TimeWarpSavedSurface@@3PAVDSurface@@A,0x0053B560 saves and restores CompositeSurface around the render into the time warp snapshot.
+0x00A9FAB0,TimeWarpPhase,?TimeWarpPhase@@3HA,"The switch at 0x0053B560 advances through the outgoing effect, wait and return phases before going idle."
+0x00A9FAD1,TimeWarpWasInputLocked,?TimeWarpWasInputLocked@@3_NA,0x0053B460 saves Scen->IsInputLocked so 0x0053B560 can decide whether to unlock input.
+0x00AC4B80,PlanningNoticeSink,?PlanningNoticeSink@@3PAVINoticeSink@@A,0x00637060 sets the sink notified with 0x11C7 and 0x11C8 on planning mode changes.
+0x00AC4B84,PlanningHouseCounts,?PlanningHouseCounts@@3PAHA,Planning_Count and Planning_Uncount index these 24 counters by house slot. Planning_Unlist_Techno obtains the slot from Planning_House.
+0x00AC4BF0,PlanningHighlightedNode,?PlanningHighlightedNode@@3PAVPlanningNodeClass@@A,0x0063B080 sets the node drawn with Frame_Lead_Box_Outer and used for member highlighting.
+0x00AC4BF4,PlanningHintCounts,?PlanningHintCounts@@3PAHA,Planning_Intro and Planning_Help share five counters for the three introduction messages and the loop and delete hints.
+0x00AC4C08,PlanningRefusalShown,?PlanningRefusalShown@@3_NA,Planning_Refuse_Event tests this flag before displaying a refusal. The planning update clears it after processing the queue.
+0x00AC4C38,PlanningSelectedNode,?PlanningSelectedNode@@3PAVPlanningNodeClass@@A,0x0063AD30 and 0x0063AD40 set and get the selection checked by Planning_Mouse_Move.
+0x00AC4C3C,PlanningRejectedHoverAddress,?PlanningRejectedHoverAddress@@3HA,Planning_Hover stores the node address as an int when it rejects the node for hovering at 0x00638E60.
+0x00AC4C90,PlanningPendingRefusal,?PlanningPendingRefusal@@3HA,0x0063A4A0 stores the command refusal code consumed after Planning_Process_Queue and reset to -1.
+0x00AC4CB0,PlanningMouseHeld,?PlanningMouseHeld@@3_NA,Planning_Mouse_Down sets this flag and 0x0063AB00 clears it. Planning_Hover skips processing while the button is down.
+0x00AC4CC8,PlanningLoopSelectionHandled,?PlanningLoopSelectionHandled@@3_NA,Planning_Close_Loop uses this flag to handle player selection once per command.
+0x00AC4CCC,PlanningHoverNode,?PlanningHoverNode@@3PAVPlanningNodeClass@@A,Planning_Hover stores the eligible node under the cursor for Frame_Lead_Box.
+0x00AC4CD0,PlanningSelectionHandled,?PlanningSelectionHandled@@3_NA,Planning_Path_Append uses this flag to select or unselect the last node once per command.
+0x00AC4CF5,PlanningClearingTokens,?PlanningClearingTokens@@3_NA,Planning_Reset_State sets this flag while deleting tokens so Planning_Unlist_Token skips individual removals.
+0x00AC4CF6,PlanningSelectingMembers,?PlanningSelectingMembers@@3_NA,0x00637840 guards against recursion while selecting the other members of the last planning node.
+0x00A9FA94,SuppressVisibleSurfaceUpdate,?SuppressVisibleSurfaceUpdate@@3_NA,The time warp render sets and clears this flag at 0x0053B666 and 0x0053B685 around Map.Render. Blit_Display tests it at 0x004F474F before Update_Visible_Surface.
 0x007F6620,DAT_007F6620,?DAT_007F6620@@3NB,The probability comparison reads this double at operand 0x0074CF8B.
 0x007F6628,DAT_007F6628,?DAT_007F6628@@3NB,The probability comparison reads this double at operand 0x0074D211.
 0x008399EC,DAT_008399EC,src/rocket2.cpp::_DAT_008399EC,OwnerTalkClass::Start_Router passes this mphmd.exe filename to CreateProcess at operand 0x00663FE9. The name precedes the two ConnectionListStruct vector descriptors.

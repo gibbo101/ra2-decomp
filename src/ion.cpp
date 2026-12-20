@@ -76,8 +76,8 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00539540 SYMBOL
 // _$E47
-int DAT_00A9FA98;
-int DAT_00A9FAB0;
+int TimeWarpTicksLeft;
+int TimeWarpPhase;
 void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
 void __fastcall FUN_0053C280(void);
 void __fastcall FUN_0053AC50(void);
@@ -120,7 +120,7 @@ DynamicVectorClass<AnimClass const *> LightningStorm::BoltsPresent;
 // _$E176
 #include "dsurface.h"
 
-DSurface * DAT_00A9FA9C;
+DSurface * TimeWarpSnapshot;
 
 // FUNCTION: GAMEMD 0x00539760
 void IonStormClass::Init(void)
@@ -142,12 +142,12 @@ void IonStormClass::Init(void)
 	LightningStorm::CloudsPresent.Clear();
 	LightningStorm::BoltsPresent.Clear();
 	Scen->DesiredAmbientLight = Scen->AmbientLight;
-	if (DAT_00A9FA9C != NULL) {
-		delete DAT_00A9FA9C;
+	if (TimeWarpSnapshot != NULL) {
+		delete TimeWarpSnapshot;
 	}
-	DAT_00A9FA98 = 0;
-	DAT_00A9FA9C = NULL;
-	DAT_00A9FAB0 = 0;
+	TimeWarpTicksLeft = 0;
+	TimeWarpSnapshot = NULL;
+	TimeWarpPhase = 0;
 	FUN_0053AD00(-1, -1, -1, 0);
 }
 
@@ -313,7 +313,7 @@ HRESULT IonStormClass::Load(IStream * stream)
 		Swizzle_Pointer(&LightningStorm::BoltsPresent[j3]);
 	}
 
-	DAT_00A9FA9C = NULL;
+	TimeWarpSnapshot = NULL;
 	return(hr);
 }
 
@@ -801,14 +801,14 @@ void PsyDom::PrintMessage(void)
 #include "dsurface.h"
 
 
-float DAT_00A9FAA0;
-float DAT_00A9FAA4;
+float TimeWarpTwist;
+float TimeWarpTwistSpeed;
 
-bool DAT_00A9FA94;
-DSurface * DAT_00A9FAAC;
-int DAT_00A9FAA8;
-bool DAT_00A9FAD1;
-AudioController DAT_00A9F9B8;
+bool SuppressVisibleSurfaceUpdate = false;
+DSurface * TimeWarpSavedSurface;
+int TimeWarpDuration;
+bool TimeWarpWasInputLocked = false;
+AudioController TimeWarpAudio;
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);
 void __fastcall FUN_007518C0(bool enabled);
@@ -827,15 +827,15 @@ void __fastcall FUN_0053B460(int duration)
 {
 	if (duration > 0) {
 		FUN_0053BAF0();
-		DAT_00A9FA98 = duration;
-		DAT_00A9FAA8 = duration;
-		DAT_00A9FAB0 = 1;
+		TimeWarpTicksLeft = duration;
+		TimeWarpDuration = duration;
+		TimeWarpPhase = 1;
 		Audio_Stop_Events();
 		Speech_Stop(true);
-		DAT_00A9F9B8.Init();
-		VocClass::PlayGlobal(Rule->LetsDoTheTimeWarpOutAgain, 1.0f, 0x2000, &DAT_00A9F9B8);
+		TimeWarpAudio.Init();
+		VocClass::PlayGlobal(Rule->LetsDoTheTimeWarpOutAgain, 1.0f, 0x2000, &TimeWarpAudio);
 		FUN_007518C0(false);
-		DAT_00A9FAD1 = Scen->IsInputLocked;
+		TimeWarpWasInputLocked = Scen->IsInputLocked;
 		Lock_Scenario_Input();
 		Add_Speech_Hold();
 	}
@@ -844,54 +844,54 @@ void __fastcall FUN_0053B460(int duration)
 // FUNCTION: GAMEMD 0x0053B560
 void FUN_0053B560(void)
 {
-	switch (DAT_00A9FAB0) {
+	switch (TimeWarpPhase) {
 	case 0:
 		goto done;
 	case 1:
 		FUN_0053BBA0(false);
-		if (--DAT_00A9FA98 == 0) {
-			DAT_00A9FAB0 = 2;
-			DAT_00A9FA98 = 45;
+		if (--TimeWarpTicksLeft == 0) {
+			TimeWarpPhase = 2;
+			TimeWarpTicksLeft = 45;
 		}
 		break;
 	case 2:
 		CompositeSurface->Fill_Rect(TacticalRect, TacticalRect, DSurface::Build_Hicolor_Pixel(255, 255, 255));
-		DAT_00A9FA98--;
-		if (DAT_00A9FA98 == 1) {
+		TimeWarpTicksLeft--;
+		if (TimeWarpTicksLeft == 1) {
 			Hold_Scenario(0);
 		}
-		if (DAT_00A9FA98 == 0) {
+		if (TimeWarpTicksLeft == 0) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
-			DAT_00A9FA9C->Fill(0);
-			DAT_00A9FAAC = CompositeSurface;
-			CompositeSurface = DAT_00A9FA9C;
-			DAT_00A9FAB0 = 0;
-			DAT_00A9FA94 = true;
+			TimeWarpSnapshot->Fill(0);
+			TimeWarpSavedSurface = CompositeSurface;
+			CompositeSurface = TimeWarpSnapshot;
+			TimeWarpPhase = 0;
+			SuppressVisibleSurfaceUpdate = true;
 			Map.Render();
-			DAT_00A9FA94 = false;
-			CompositeSurface = DAT_00A9FAAC;
-			DAT_00A9FA98 = DAT_00A9FAA8;
-			DAT_00A9FAB0 = 3;
+			SuppressVisibleSurfaceUpdate = false;
+			CompositeSurface = TimeWarpSavedSurface;
+			TimeWarpTicksLeft = TimeWarpDuration;
+			TimeWarpPhase = 3;
 			FUN_007518C0(true);
-			DAT_00A9F9B8.EndLooping();
-			VocClass::PlayGlobal(Rule->LetsDoTheTimeWarpInAgain, 1.0f, 0x2000, &DAT_00A9F9B8);
+			TimeWarpAudio.EndLooping();
+			VocClass::PlayGlobal(Rule->LetsDoTheTimeWarpInAgain, 1.0f, 0x2000, &TimeWarpAudio);
 			FUN_007518C0(false);
 		}
 		break;
 	case 3:
 		FUN_0053BBA0(true);
-		if (--DAT_00A9FA98 == 0) {
+		if (--TimeWarpTicksLeft == 0) {
 			Release_Scenario();
-			DAT_00A9F9B8.EndLooping();
-			DAT_00A9F9B8.SetEvent(NULL, NULL);
-			DAT_00A9F9B8.FUN_00405C00();
+			TimeWarpAudio.EndLooping();
+			TimeWarpAudio.SetEvent(NULL, NULL);
+			TimeWarpAudio.FUN_00405C00();
 			FUN_007518C0(true);
 			Remove_Speech_Hold();
-			if (!DAT_00A9FAD1) {
+			if (!TimeWarpWasInputLocked) {
 				Unlock_Scenario_Input();
 			}
-			DAT_00A9FAB0 = 0;
-			CompositeSurface->Blit_From(*DAT_00A9FA9C, false, true);
+			TimeWarpPhase = 0;
+			CompositeSurface->Blit_From(*TimeWarpSnapshot, false, true);
 			FUN_0053BB80();
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
@@ -905,7 +905,7 @@ extern const int DAT_007F5BFC;
 // FUNCTION: GAMEMD 0x0053B780
 void __fastcall FUN_0053B780(DSurface * surface)
 {
-	if (DAT_00A9FAB0 != 3) {
+	if (TimeWarpPhase != 3) {
 		return;
 	}
 	int width = surface->Get_Width();
@@ -913,7 +913,7 @@ void __fastcall FUN_0053B780(DSurface * surface)
 	int pad = (surface->Stride() - width * 2) / 2;
 	height -= DAT_007F5BFC;
 	void * buffer = surface->Lock(Point2D(0, 0));
-	unsigned short alpha = DAT_00A9FA98 * 255 / DAT_00A9FAA8;
+	unsigned short alpha = TimeWarpTicksLeft * 255 / TimeWarpDuration;
 	switch (DSurface::Get_Primary_Color_Mode()) {
 	case 1: {
 		int row;
@@ -988,13 +988,13 @@ void __fastcall FUN_0053B780(DSurface * surface)
 // FUNCTION: GAMEMD 0x0053BAD0
 bool ChronoScreenEffect::Active(void)
 {
-	return DAT_00A9FAB0 != 0;
+	return TimeWarpPhase != 0;
 }
 
 // FUNCTION: GAMEMD 0x0053BAE0
 bool FUN_0053BAE0(void)
 {
-	return DAT_00A9FAB0 != 0;
+	return TimeWarpPhase != 0;
 }
 
 
@@ -1002,23 +1002,23 @@ bool FUN_0053BAE0(void)
 // FUNCTION: GAMEMD 0x0053BAF0
 void FUN_0053BAF0(void)
 {
-	if (DAT_00A9FA9C != NULL) {
-		delete DAT_00A9FA9C;
-		DAT_00A9FA9C = NULL;
+	if (TimeWarpSnapshot != NULL) {
+		delete TimeWarpSnapshot;
+		TimeWarpSnapshot = NULL;
 	}
-	DAT_00A9FA9C = new DSurface(CompositeSurface->Get_Width(), CompositeSurface->Get_Height(), true, false);
-	DAT_00A9FA9C->Blit_From(*CompositeSurface, false, true);
-	DAT_00A9FAA0 = 0;
-	DAT_00A9FAA4 = 0;
+	TimeWarpSnapshot = new DSurface(CompositeSurface->Get_Width(), CompositeSurface->Get_Height(), true, false);
+	TimeWarpSnapshot->Blit_From(*CompositeSurface, false, true);
+	TimeWarpTwist = 0;
+	TimeWarpTwistSpeed = 0;
 }
 
 // FUNCTION: GAMEMD 0x0053BB80
 void FUN_0053BB80(void)
 {
-	if (DAT_00A9FA9C != NULL) {
-		delete DAT_00A9FA9C;
+	if (TimeWarpSnapshot != NULL) {
+		delete TimeWarpSnapshot;
 	}
-	DAT_00A9FA9C = NULL;
+	TimeWarpSnapshot = NULL;
 }
 
 void __fastcall FUN_0053C0A0(unsigned short * dest, unsigned short const * source,
@@ -1027,28 +1027,28 @@ void __fastcall FUN_0053C0A0(unsigned short * dest, unsigned short const * sourc
 // FUNCTION: GAMEMD 0x0053BBA0
 void __fastcall FUN_0053BBA0(bool forward)
 {
-	int width = DAT_00A9FA9C->Get_Width();
-	int height = DAT_00A9FA9C->Get_Height() - DAT_007F5BFC;
-	int bytes_per_pixel = DAT_00A9FA9C->Bytes_Per_Pixel();
-	int source_stride = DAT_00A9FA9C->Stride() / bytes_per_pixel;
+	int width = TimeWarpSnapshot->Get_Width();
+	int height = TimeWarpSnapshot->Get_Height() - DAT_007F5BFC;
+	int bytes_per_pixel = TimeWarpSnapshot->Bytes_Per_Pixel();
+	int source_stride = TimeWarpSnapshot->Stride() / bytes_per_pixel;
 	int dest_pad = (CompositeSurface->Stride() - width * bytes_per_pixel) / bytes_per_pixel;
 	unsigned short * dest = (unsigned short *)CompositeSurface->Lock(Point2D(0, 0));
-	unsigned short const * source = (unsigned short const *)DAT_00A9FA9C->Lock(Point2D(0, 0));
+	unsigned short const * source = (unsigned short const *)TimeWarpSnapshot->Lock(Point2D(0, 0));
 
 	if (dest != NULL && source != NULL) {
-		DAT_00A9FAA4 = 0.0f;
-		DAT_00A9FAA0 = 0.0f;
+		TimeWarpTwistSpeed = 0.0f;
+		TimeWarpTwist = 0.0f;
 		int step;
 		if (!forward) {
-			step = DAT_00A9FAA8 - DAT_00A9FA98;
+			step = TimeWarpDuration - TimeWarpTicksLeft;
 		} else {
-			step = DAT_00A9FA98;
+			step = TimeWarpTicksLeft;
 		}
 		for (int i = 0; i < step; i++) {
-			DAT_00A9FAA4 += 0.002;
-			DAT_00A9FAA0 += DAT_00A9FAA4;
+			TimeWarpTwistSpeed += 0.002;
+			TimeWarpTwist += TimeWarpTwistSpeed;
 		}
-		unsigned short alpha = step * 255 / DAT_00A9FAA8;
+		unsigned short alpha = step * 255 / TimeWarpDuration;
 
 		switch (DSurface::Get_Primary_Color_Mode()) {
 		case COLORMODE_565:
@@ -1067,7 +1067,7 @@ void __fastcall FUN_0053BBA0(bool forward)
 				for (int col = width; col > 0; col--) {
 					float falloff = (1.0f - (x * x + y * y) / radius_squared) * 5.0f;
 					float angle = falloff * falloff;
-					angle *= DAT_00A9FAA0;
+					angle *= TimeWarpTwist;
 					float cosine = fastmath::cosf(angle);
 					float sine = fastmath::sinf(angle);
 					int source_x = WWMath::Float_To_Long(cosine * x + sine * y + center_x);
@@ -1112,7 +1112,7 @@ void __fastcall FUN_0053BBA0(bool forward)
 				for (int col = width; col > 0; col--) {
 					float falloff = (1.0f - (x * x + y * y) / radius_squared) * 5.0f;
 					float angle = falloff * falloff;
-					angle *= DAT_00A9FAA0;
+					angle *= TimeWarpTwist;
 					float cosine = fastmath::cosf(angle);
 					float sine = fastmath::sinf(angle);
 					int source_x = WWMath::Float_To_Long(cosine * x + sine * y + center_x);
@@ -1147,7 +1147,7 @@ void __fastcall FUN_0053BBA0(bool forward)
 		}
 	}
 
-	DAT_00A9FA9C->Unlock();
+	TimeWarpSnapshot->Unlock();
 	CompositeSurface->Unlock();
 }
 
@@ -1164,7 +1164,7 @@ void __fastcall FUN_0053C0A0(unsigned short * dest, unsigned short const * sourc
 		float x = -center_x;
 		for (int col = width; col > 0; col--) {
 			float falloff = (1.0f - (x * x + y * y) / radius_squared) * 5.0f;
-			float angle = DAT_00A9FAA0 * falloff * falloff;
+			float angle = TimeWarpTwist * falloff * falloff;
 			float cosine = fastmath::cosf(angle);
 			float sine = fastmath::sinf(angle);
 			int source_x = WWMath::Float_To_Long(cosine * x + sine * y + center_x);
@@ -1199,7 +1199,7 @@ void __fastcall FUN_0053C0A0(unsigned short * dest, unsigned short const * sourc
 // FUNCTION: GAMEMD 0x0053C280
 void __fastcall FUN_0053C280(void)
 {
-	if (NukeFlash::Status != 1 && DAT_00A9FAB0 == 0) {
+	if (NukeFlash::Status != 1 && TimeWarpPhase == 0) {
 		if (LightningStorm::Active) {
 			Scen->DesiredAmbientLight = Scen->IonAmbientLight;
 			FUN_0053AD00(Scen->IonLighting.RedTint * 1000 / 100, Scen->IonLighting.GreenTint * 1000 / 100, Scen->IonLighting.BlueTint * 1000 / 100, true);
