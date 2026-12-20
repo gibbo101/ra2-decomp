@@ -2463,6 +2463,10 @@ address,name,symbol,evidence
 0x00AC01C0,CELL_LEPTON_DIAG,src/netdlg2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E27 in src/netdlg2.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC0258,LEVEL_LEPTON_H,src/netdlg2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/netdlg2.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC0268,Net2GameStarted,?Net2GameStarted@@3_NA,Net2Remote_Connect clears the byte at 0x005DC3B3. MPlayer_Host_Dialog_Proc sets it at 0x005DE83F when starting the game and tests it before accepting slot changes. TibSun netdlg2.cpp names the same flag.
+0x00AC0D30,LastPreviewedScenarioIndex,?LastPreviewedScenarioIndex@@3HA,Scenario_Select_Callback (0x005E66F0) compares this with the selected scenario index before updating the preview and saves the index afterwards.
+0x00AC0D40,ScenarioDialogHandle,?ScenarioDialogHandle@@3PAUHWND__@@A,Get_Selected_Scenario_Row (0x005E66D0) queries list 0x553 in this window. It holds the result of WS_Create_Dialog for template 0x6B.
+0x00AC0EC8,SavedScenarioDescription,?SavedScenarioDescription@@3PAGA,Save_Scenario_Name copies the selected mission description here. Scenario_DlgProc passes the buffer to Select_Scenario_By_Name.
+0x00AC10E0,SavedScenarioIndex,?SavedScenarioIndex@@3HA,Scenario_DlgProc saves Session.Options.ScenarioIndex here. Scenario_Select_Callback restores it after updating the preview.
 0x00AC0278,PreviousLobbyAllianceList,?PreviousLobbyAllianceList@@3PADA,0x005EA3E0 saves this copy of the lobby alliances before 0x005EACD0 rebuilds the list for comparison.
 0x00AC0A9C,PreviousLobbyStartPositionList,?PreviousLobbyStartPositionList@@3PADA,0x005EA3E0 saves this copy of the lobby starting positions before 0x005EAC00 rebuilds the list for comparison.
 0x00AC0AC8,PreviousLobbyColorList,?PreviousLobbyColorList@@3PADA,0x005EA3E0 saves this copy of the lobby colors before 0x005EAB30 rebuilds the list for comparison.
