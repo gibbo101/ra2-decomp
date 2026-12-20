@@ -1450,41 +1450,36 @@ class NativeBSSTests(unittest.TestCase):
         struct.pack_into("<I", raw, reloc + 4, 0)  # the .bss section symbol
         self.assertEqual(reorder(bytes(raw), BINDINGS), bytes(raw))
 
+    def test_tab_and_tactical_stage_independently_at_compiled_size(self):
+        for name in ("tab.obj", "tactical.obj"):
+            with self.subTest(name=name), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                obj = root / name
+                obj.write_bytes(fixture())
+                files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
+                image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x100)})
+                symbols = [(".data", va, width, symbol, "bss", name)
+                           for symbol, (va, width) in BINDINGS.items()]
+                with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+                    path, = stage([obj], root, root / "out", {"symbols": symbols})
+                self.assertNotEqual(path, obj)
+                self.assertEqual(path.read_bytes(), reorder(fixture(), BINDINGS))
 
-class PairedExtentsTests(unittest.TestCase):
-    def test_missing_tab_leaves_unpaired_tactical_block_intact(self):
-        with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            obj = root / "tactical.obj"
-            obj.write_bytes(fixture())
-            files = SimpleNamespace(ROOT=root, RETAIL=obj, TOTALS=obj)
-            image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x100)})
-            symbols = [(".data", 0x90000C, 4, "_first", "bss", obj.name),
-                       (".data", 0x900000, 4, "_second", "bss", obj.name)]
-            layouts = {obj: ((0x900000, 0x900010, 8), ((0x900004, 0x90000C),))}
-            with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
-                  patch("native_bss.leading_layouts", return_value=layouts)):
-                path, = stage([obj], root, root / "out", {"symbols": symbols})
-            self.assertEqual(path, obj)
-            self.assertEqual(path.read_bytes(), fixture())
+    def test_rejects_size_changes_even_with_a_verified_extent(self):
+        from native_bss import ordinary_block
 
-    def test_only_accepts_both_extents_together(self):
-        from native_bss import paired_extents
-
-        directory = Path("out/retail-bss")
-        tab, tactical, other = Path("tab.obj"), Path("tactical.obj"), Path("other.obj")
-        changed = [directory / "src" / tab, directory / tactical, directory / other]
-        original = [tab, tactical, other]
-        self.assertEqual(paired_extents(original, changed.copy(), directory), changed)
-        for first, second in [(tab, changed[1]), (changed[0], tactical), (tab, tactical)]:
-            self.assertEqual(paired_extents(original, [first, second, changed[2]], directory),
-                             [tab, tactical, changed[2]])
-        self.assertEqual(paired_extents([tab], changed[:1], directory), [tab])
-        self.assertEqual(paired_extents(original + [tab], changed + [tab], directory),
-                         [tab, tactical, changed[2], tab])
-        grouped = Path("out/retail-bss-groups/tab.obj")
-        self.assertEqual(paired_extents(original, [grouped, *changed[1:]], directory),
-                         [grouped, tactical, changed[2]])
+        image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x100)})
+        compact = {"_wide": (0, 8), "_word": (8, 4)}
+        padded = {"_word": (0, 4), "_wide": (8, 8)}
+        for before, after, size, target in ((compact, padded, 12, 16), (padded, compact, 16, 12)):
+            raw = self.group_fixture(before, size)
+            entries = [(0x900000 + offset, width, name) for name, (offset, width) in after.items()]
+            extent = (0x900000, 0x900000 + target, size)
+            args = (extent, (), False, image, [], [])
+            self.assertIsNotNone(ordinary_block(raw, entries, "other.obj", *args))
+            for owner in ("tab.obj", "tactical.obj"):
+                with self.subTest(owner=owner, size=size):
+                    self.assertIsNone(ordinary_block(raw, entries, owner, *args))
 
 
 if __name__ == "__main__":
