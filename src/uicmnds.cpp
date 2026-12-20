@@ -1305,7 +1305,7 @@ int __fastcall FUN_00733990(int value)
 	return value == 1 ? 2 : 0;
 }
 
-char DAT_00B0FD70[100];
+char LastTypeID[100];
 char * __fastcall Pick_Type_By_Cost(TechnoList * items, char const * preferred, int limit, int * best);
 int __fastcall FUN_00733C60(TechnoClass * techno, char const * name);
 
@@ -1321,7 +1321,7 @@ void __fastcall FUN_007339B0(bool redraw)
 		FUN_006DA740(TacticalMap);
 		type = Pick_Type_By_Cost(DAT_00B0FE6C, NULL, INT_MAX, &cost);
 	} else {
-		type = Pick_Type_By_Cost(DAT_00B0FE6C, DAT_00B0FD70, DAT_00B0FE70, &cost);
+		type = Pick_Type_By_Cost(DAT_00B0FE6C, LastTypeID, DAT_00B0FE70, &cost);
 		if (redraw) FUN_006DA740(TacticalMap);
 	}
 	TechnoList * list = DAT_00B0FE6C;
@@ -1341,7 +1341,7 @@ void __fastcall FUN_007339B0(bool redraw)
 	FUN_00731D90(text, name);
 	FUN_00730A90(text, 240);
 	DAT_00B0FE70 = cost;
-	strcpy(DAT_00B0FD70, type);
+	strcpy(LastTypeID, type);
 	if (type) delete [] type;
 	int remaining = all->Count();
 	Unsorted::NavCycleMode = 0;

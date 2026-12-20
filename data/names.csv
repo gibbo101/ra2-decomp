@@ -50,6 +50,9 @@ address,name,symbol,evidence
 0x00A9FFC8,BlastSurfaces,?BlastSurfaces@@3PAPAVBSurface@@A,Existing matched IonBlastClass::Clear_All at 0x0053D550 deletes and clears the 80 BSurface pointers at this base; relocations at +0x2 and +0x1D.
 0x00A9FAE8,SpiralIndexToSurfaceLUT,?SpiralIndexToSurfaceLUT@@3PAHA,"Existing matched Calculate_Index_To_Surface_LUT at 0x0053D9F0 initializes this 289-entry int array; references at +0x5, +0x1E and +0x40."
 0x007D5408,strdup,_strdup,YRpp CRT.h strdup and the name duplication in SfxEntry::SfxEntry at 0x00690EF0
+0x008B41E0,SecretLaboratoryVector,?SecretLaboratoryVector@@3V?$DynamicVectorClass@PAVBuildingClass@@@@A,"Inferred. Buildings with SecretLab set register here. Scenario assigns SecretProduction through this list, which Put_All and Get_All serialize separately from the per-house lists."
+0x00ABF460,UsedPlayerColors,?UsedPlayerColors@@3PAHA,Inferred. Stores each co-op player color before the dialog assigns unused colors to the remaining slots.
+0x00B0FD70,LastTypeID,?LastTypeID@@3PADA,Inferred. The type selection command saves the identifier returned by Pick_Type_By_Cost and passes it back on the next cycle.
 0x00691160,DynamicVectorClass<ScoreAnimClass *>::Add,?Add@?$DynamicVectorClass@PAVScoreAnimClass@@@@QAE_NABQAVScoreAnimClass@@@Z,Presentation calls this address for its six ScoreObjs adds; the ScoreSnds adds are inlined so no SfxEntry pointer specialization is emitted
 0x00720B20,ThemeClass::Queue_Song,,0x006EDEF0 TeamClass::TMission_PLAY_MUSIC matched with TibSun source
 0x007E7B28,DriveLocomotionClass::TrackControl,?TrackControl@DriveLocomotionClass@@0QBUTurnTrackType@1@B,The matched Drive Mark_Track and Will_Jump_Tracks use this table to select the track and its flags.
