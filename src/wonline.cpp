@@ -1033,9 +1033,9 @@ void __fastcall Parse_Channel_Info(char * text, int * first, int * second, int *
 extern bool g_GameStartRequested;
 extern int g_IsChannelCreator;
 extern int DAT_00B77E14;
-int DAT_00B73A20;
+int g_CurrentMatchmakingState;
 extern int DAT_00B77D70;
-int DAT_00B77A88;
+int g_MatchStateTimestamp;
 
 void __fastcall Draw_Player_List(int keep_selection, bool flag);
 
@@ -1088,9 +1088,9 @@ void __fastcall SetPlayerAccepted(Wstring const & who, int status)
 			head = temp;
 		}
 		DAT_00B77E14 = 0;
-		DAT_00B73A20 = 9;
+		g_CurrentMatchmakingState = 9;
 		DAT_00B77D70 = 90;
-		DAT_00B77A88 = time(0);
+		g_MatchStateTimestamp = time(0);
 		g_pChat->RequestGameStart(head);
 		g_GameStartRequested = true;
 		temp = head;
@@ -1388,10 +1388,10 @@ bool WOL_Wait_Callback(void)
 		counter++;
 		if (counter == 100) break;
 	}
-	if (FUN_0077CF40() && DAT_00B77D70 != -1 && DAT_00B73A20 != 1 && DAT_00B73A20 != 0 && DAT_00B73A20 != 11) {
-		if ((unsigned)(time(NULL) - DAT_00B77A88) > (unsigned)DAT_00B77D70) {
-			if (DAT_00B73A20 != 5) {
-				if (DAT_00B73A20 >= 2 && DAT_00B73A20 <= 4) {
+	if (FUN_0077CF40() && DAT_00B77D70 != -1 && g_CurrentMatchmakingState != 1 && g_CurrentMatchmakingState != 0 && g_CurrentMatchmakingState != 11) {
+		if ((unsigned)(time(NULL) - g_MatchStateTimestamp) > (unsigned)DAT_00B77D70) {
+			if (g_CurrentMatchmakingState != 5) {
+				if (g_CurrentMatchmakingState >= 2 && g_CurrentMatchmakingState <= 4) {
 					Set_Match_State(0, -1, 2);
 				} else {
 					PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchTimeout", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x97A));
@@ -1552,9 +1552,9 @@ void Reset_WOL_Globals(void)
 	memset(&g_WDTServer, 0, sizeof(g_WDTServer));
 	g_LastErrorMessage[0] = 0;
 	DAT_00B77E14 = 0;
-	DAT_00B73A20 = 1;
+	g_CurrentMatchmakingState = 1;
 	DAT_00B77D70 = -1;
-	DAT_00B77A88 = time(NULL);
+	g_MatchStateTimestamp = time(NULL);
 	g_CurrentServerIndex = 0;
 	g_TargetServerIndex = 0;
 	g_IsChannelCreator = 0;
@@ -2839,7 +2839,7 @@ int DAT_00B76910;
 int DAT_00B77798;
 int DAT_00B768F8;
 int DAT_00B76AC0;
-int DAT_00B73680;
+int g_DialogBuddyDisplayState;
 int DAT_00B77790;
 
 // FUNCTION: GAMEMD 0x00783C80
@@ -3746,7 +3746,7 @@ public:
 			DebugString("Received Ping\n");
 			g_MatchPingsReceived++;
 			if (g_MatchPingsReceived >= g_PingsPending.length()) {
-				if (DAT_00B73A20 == 4 || DAT_00B73A20 == 5) {
+				if (g_CurrentMatchmakingState == 4 || g_CurrentMatchmakingState == 5) {
 					Send_Pending_Ping_Report();
 				}
 				Service_Pending_Player_Pings();
@@ -7402,8 +7402,8 @@ void FUN_0072C420(void);
 void FUN_0072C470(void);
 BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-int DAT_00B73A1C;
-int DAT_00B73AB8;
+int g_PlayerBirthMonthIndex;
+int g_PlayerBirthDay;
 int DAT_00B7782C;
 int DAT_00B76228;
 
@@ -7493,8 +7493,8 @@ first_nick_retry:
 	if (WS_Wait_Dialog(dlg, (bool (*)(void))FUN_0077D710, 0, 1, 1) == 1) {
 	email[0] = 0;
 	strcpy(email, DAT_00B76E34.get());
-	month = DAT_00B73A1C + 1;
-	day = DAT_00B73AB8;
+	month = g_PlayerBirthMonthIndex + 1;
+	day = g_PlayerBirthDay;
 	year = DAT_00B7782C;
 	newsletter = DAT_00B76228;
 	if (month <= 0) {
@@ -8432,7 +8432,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						g_ShowAllChannels = DAT_00B77798;
 						DAT_00B779DC = DAT_00B768F8;
 						DAT_00B779C0 = DAT_00B76AC0;
-						DAT_00B76AF0 = DAT_00B73680 != 0;
+						DAT_00B76AF0 = g_DialogBuddyDisplayState != 0;
 						DAT_00B73AD0 = DAT_00B77790 != 0;
 						Write_WOL_Settings();
 						Apply_WOL_Settings();
@@ -9254,8 +9254,8 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 int __fastcall FUN_0060D320(HWND dialog);
 
-extern int DAT_00B73A1C;
-extern int DAT_00B73AB8;
+extern int g_PlayerBirthMonthIndex;
+extern int g_PlayerBirthDay;
 extern int DAT_00B7782C;
 extern int DAT_00B76228;
 
@@ -9287,38 +9287,38 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						if (item) {
 							FUN_00623E40(item, &DAT_00B73B30);
 							if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3ADF))) == 0) {
-								DAT_00B73A1C = 0;
+								g_PlayerBirthMonthIndex = 0;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE1))) == 0) {
-								DAT_00B73A1C = 1;
+								g_PlayerBirthMonthIndex = 1;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE3))) == 0) {
-								DAT_00B73A1C = 2;
+								g_PlayerBirthMonthIndex = 2;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE5))) == 0) {
-								DAT_00B73A1C = 3;
+								g_PlayerBirthMonthIndex = 3;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE7))) == 0) {
-								DAT_00B73A1C = 4;
+								g_PlayerBirthMonthIndex = 4;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE9))) == 0) {
-								DAT_00B73A1C = 5;
+								g_PlayerBirthMonthIndex = 5;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEB))) == 0) {
-								DAT_00B73A1C = 6;
+								g_PlayerBirthMonthIndex = 6;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AED))) == 0) {
-								DAT_00B73A1C = 7;
+								g_PlayerBirthMonthIndex = 7;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEF))) == 0) {
-								DAT_00B73A1C = 8;
+								g_PlayerBirthMonthIndex = 8;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF1))) == 0) {
-								DAT_00B73A1C = 9;
+								g_PlayerBirthMonthIndex = 9;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF3))) == 0) {
-								DAT_00B73A1C = 10;
+								g_PlayerBirthMonthIndex = 10;
 							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF5))) == 0) {
-								DAT_00B73A1C = 11;
+								g_PlayerBirthMonthIndex = 11;
 							}
 						} else {
-							DAT_00B73A1C = 0;
+							g_PlayerBirthMonthIndex = 0;
 						}
 						DAT_00B7622C.clear();
 						item = GetDlgItem(window, 0x62F);
 						if (item) {
 							FUN_00623E40(item, &DAT_00B7622C);
-							DAT_00B73AB8 = atol(DAT_00B7622C.get());
+							g_PlayerBirthDay = atol(DAT_00B7622C.get());
 						}
 						DAT_00B76908.clear();
 						item = GetDlgItem(window, 0x630);
@@ -9468,7 +9468,7 @@ extern int DAT_00B76958;
 extern int DAT_00B76910;
 extern int DAT_00B768F8;
 extern int DAT_00B76AC0;
-extern int DAT_00B73680;
+extern int g_DialogBuddyDisplayState;
 extern int * DAT_00B77E98;
 namespace OwnerDraw {
 	void __fastcall DrawCampaignMenuTransition(HWND window, bool reverse);
@@ -9545,10 +9545,10 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 						if (item) {
 							DAT_00B76AC0 = SendMessage(item, 0xF0, 0, 0);
 						}
-						DAT_00B73680 = 0;
+						g_DialogBuddyDisplayState = 0;
 						item = GetDlgItem(window, 0x774);
 						if (item) {
-							DAT_00B73680 = SendMessage(item, 0xF0, 0, 0);
+							g_DialogBuddyDisplayState = SendMessage(item, 0xF0, 0, 0);
 						}
 						DAT_00B77790 = 0;
 						item = GetDlgItem(window, 0x775);
@@ -15685,9 +15685,9 @@ int FUN_0079F140(bool first_time)
 void __fastcall Set_Match_State(int a, int b, int c)
 {
 	DAT_00B77E14 = c;
-	DAT_00B73A20 = a;
+	g_CurrentMatchmakingState = a;
 	DAT_00B77D70 = b;
-	DAT_00B77A88 = time(NULL);
+	g_MatchStateTimestamp = time(NULL);
 }
 
 void FUN_0072BE80(void);
@@ -15751,7 +15751,7 @@ int FUN_0079FC40(void)
 	FUN_0079D4E0();
 
 	while (true) {
-		if (DAT_00B73A20 == 2) {
+		if (g_CurrentMatchmakingState == 2) {
 			long joined;
 			{
 				Wstring key("zotclot9");
@@ -15764,7 +15764,7 @@ int FUN_0079FC40(void)
 			}
 			Set_Match_State(3, 20, 0);
 		}
-		if (DAT_00B73A20 == 3) {
+		if (g_CurrentMatchmakingState == 3) {
 			if (strcmp((char *)chan.name, (char *)g_CurrentChannel.name) == 0) {
 				FUN_007A0690();
 			}
@@ -15783,7 +15783,7 @@ int FUN_0079FC40(void)
 			continue;
 		}
 		if (index == 5) {
-			if (DAT_00B73A20 == 0) {
+			if (g_CurrentMatchmakingState == 0) {
 				Leave_Channel(0x40, 0);
 				switch (DAT_00B77E14) {
 					case 1:
@@ -15827,7 +15827,7 @@ done:
 	if (match) {
 		WS_Destroy_Dialog(match, 0);
 	}
-	if (DAT_00B73A20 != 11) {
+	if (g_CurrentMatchmakingState != 11) {
 		Set_Match_State(1, -1, 0);
 	}
 	Leave_Channel(0x40, 1);
@@ -16232,7 +16232,7 @@ void __fastcall Handle_Matchmaking_Command(char const * message, bool strict)
 		return;
 	}
 	if (strnicmp(message, "Working", 7) == 0) {
-		if (DAT_00B73A20 == 4) {
+		if (g_CurrentMatchmakingState == 4) {
 			Set_Match_State(5, 0xB4, 0);
 		}
 		PMessagePrintf(ColorSystem, StringTable::LoadString("GUI:MatchingProgress2", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x7026));
@@ -16404,7 +16404,7 @@ BOOL CALLBACK WOL_Match_Wait_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case 0x5C0:
-					if (DAT_00B73A20 == 0xB) {
+					if (g_CurrentMatchmakingState == 0xB) {
 						WS_Destroy_Dialog(window, 0);
 						return FALSE;
 					}
